@@ -7,7 +7,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * The whois answer the peers table shortens into a cell.
+ * <p>The whois answer the peers table shortens into a cell.
  *
  * <p>The shortening is a table of lower-case ASCII phrases: the registry names
  * an operator recognises become their acronyms, and the corporate suffixes come
@@ -21,11 +21,11 @@ import org.junit.Test;
  */
 public class ProfileOrganizerRendererWhoisTest {
 
-    /** The shortening is a static decision over the lookup's answer. */
+    /** <p>The shortening is a static decision over the lookup's answer. */
     public ProfileOrganizerRendererWhoisTest() {}
 
     /**
-     * Shortens one answer and checks the text the cell would show, naming the
+     * <p>Shortens one answer and checks the text the cell would show, naming the
      * answer in the failure so a long registry string is readable there.
      *
      * @param expected the text the cell should hold
@@ -36,7 +36,7 @@ public class ProfileOrganizerRendererWhoisTest {
     }
 
     /**
-     * The registries the operator knows are shown by acronym, in whatever case
+     * <p>The registries the operator knows are shown by acronym, in whatever case
      * the whois answer wrote them in.
      */
     @Test
@@ -47,7 +47,7 @@ public class ProfileOrganizerRendererWhoisTest {
     }
 
     /**
-     * The parenthesised blocks a whois answer carries are cut, and the
+     * <p>The parenthesised blocks a whois answer carries are cut, and the
      * corporate suffixes come off what is left.
      */
     @Test
@@ -58,7 +58,7 @@ public class ProfileOrganizerRendererWhoisTest {
     }
 
     /**
-     * An answer that needs nothing done to it comes back trimmed and folded, so
+     * <p>An answer that needs nothing done to it comes back trimmed and folded, so
      * the cell never carries leading space from the lookup's formatting.
      */
     @Test
@@ -68,7 +68,7 @@ public class ProfileOrganizerRendererWhoisTest {
     }
 
     /**
-     * Under a Turkish default locale the suffix table still has to match:
+     * <p>Under a Turkish default locale the suffix table still has to match:
      * "INC" folds to a dotless ı otherwise, and the cell keeps the suffix the
      * shortening exists to remove.
      */

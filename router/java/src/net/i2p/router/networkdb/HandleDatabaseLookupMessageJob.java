@@ -34,31 +34,31 @@ import net.i2p.router.networkdb.kademlia.MessageWrapper;
 import net.i2p.util.Log;
 
 /**
- * Handle a lookup for a key received from a remote peer.  Needs to be implemented
+ * <p>Handle a lookup for a key received from a remote peer.  Needs to be implemented
  * to send back replies, etc
  * Unused directly - see kademlia/ for extension.
  */
 public class HandleDatabaseLookupMessageJob extends JobImpl {
-    /** The log for the lookup job. */
+    /** <p>The log for the lookup job. */
     private final Log _log;
-    /** The lookup message being handled. */
+    /** <p>The lookup message being handled. */
     private final DatabaseLookupMessage _message;
-    /** True once the reply key was used. */
+    /** <p>True once the reply key was used. */
     private boolean _replyKeyConsumed;
-    /** Our own router hash. */
+    /** <p>Our own router hash. */
     private final Hash _us;
-    /** The bloom filter xor of the message id. */
+    /** <p>The bloom filter xor of the message id. */
     private final long _msgIDBloomXor;
 
-    /** Most routers returned in a reply. */
+    /** <p>Most routers returned in a reply. */
     private static final int MAX_ROUTERS_RETURNED = 3;
-    /** Time allowed for sending a reply. */
+    /** <p>Time allowed for sending a reply. */
     private static final int REPLY_TIMEOUT = 60*1000;
-    /** The priority of the reply messages. */
+    /** <p>The priority of the reply messages. */
     private static final int MESSAGE_PRIORITY = OutNetMessage.PRIORITY_NETDB_REPLY;
 
     /**
-     * Replies we encrypted with the requester's reply tag before sending them
+     * <p>Replies we encrypted with the requester's reply tag before sending them
      * back through the reply tunnel. The rate of this is the only place the
      * encrypted-reply path stays visible once its per-reply record moved to
      * debug, since the floodfill handler's own reply line does not say whether
@@ -67,13 +67,13 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     public static final String STAT_REPLIES_ENCRYPTED = "netDb.lookupRepliesEncrypted";
 
     /**
-     * If a routerInfo structure isn't this recent, don't send it out.
+     * <p>If a routerInfo structure isn't this recent, don't send it out.
      * Equal to KNDF.ROUTER_INFO_EXPIRATION_FLOODFILL.
      */
     public static final long EXPIRE_DELAY = 60*60*1000L;
 
     /**
-     * Creates a new HandleDatabaseLookupMessageJob.
+     * <p>Creates a new HandleDatabaseLookupMessageJob.
      *
      * @param ctx the router context
      * @param receivedMessage the received message
@@ -135,14 +135,14 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
                                                lookupType == DatabaseLookupMessage.Type.LS)) {
             LeaseSet ls = (LeaseSet) dbe;
             /**
-             * Answer any request for a LeaseSet if it has been published to us.
+             * <p>Answer any request for a LeaseSet if it has been published to us.
              * getReceivedAsPublished:
              * - false for received over a client tunnel(if associated with a client, goes to client subDB)
              * - true for received in a DatabaseStoreMessage unsolicited(goes to main Db).
              */
             if (ls != null && ls.getReceivedAsPublished()) {
                 /**
-                 * Answer anything that was stored to us directly.
+                 * <p>Answer anything that was stored to us directly.
                  * (i.e. "received as published" - not the result of a query).
                  * LeaseSets received over a client tunnel will be routed into subDbs.
                  * subDbs are responsible for publishing their "own" client LeaseSets.
@@ -217,7 +217,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     }
 
     /**
-     * Closest to the message's search key,
+     * <p>Closest to the message's search key,
      * honoring the message's dontInclude set.
      * Will not include us.
      * Side effect - adds us to the message's dontInclude set.
@@ -245,7 +245,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     }
 
     /**
-     * Sends the data that was found.
+     * <p>Sends the data that was found.
      *
      * @param key the key that was searched
      * @param data the entry that was found
@@ -273,7 +273,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     }
 
     /**
-     * Send the closest routers to the requesting peer.
+     * <p>Send the closest routers to the requesting peer.
      *
      * @param key the search key
      * @param routerHashes the set of router hashes to send
@@ -298,7 +298,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     }
 
     /**
-     * Send an I2NP message to the specified peer.
+     * <p>Send an I2NP message to the specified peer.
      *
      * @param message the I2NP message being sent as the reply
      * @param toPeer the destination peer
@@ -317,7 +317,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     }
 
     /**
-     * Sends the message through the reply tunnel.
+     * <p>Sends the message through the reply tunnel.
      *
      * @param message the message to send
      * @param toPeer the peer to send to
@@ -375,7 +375,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     }
 
     /**
-     * The record for a reply we encrypted with the requester's reply tag on its
+     * <p>The record for a reply we encrypted with the requester's reply tag on its
      * way back through the reply tunnel. Both reply paths build the same line,
      * differing only in the cipher and the kind of tag, so the shape lives here
      * once. The peer hash keeps its brackets because it is the one value the

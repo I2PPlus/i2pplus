@@ -11,7 +11,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Message selector for matching search operation responses from specific peers.
+ * <p>Message selector for matching search operation responses from specific peers.
  * <p>
  * Filters incoming DatabaseStoreMessage and DatabaseSearchReplyMessage
  * to identify responses corresponding to ongoing search operations.
@@ -24,25 +24,25 @@ import net.i2p.util.Log;
  * between sent queries and received replies.
  */
 class SearchMessageSelector implements MessageSelector {
-    /** The log for the selector. */
+    /** <p>The log for the selector. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The next selector id. */
+    /** <p>The next selector id. */
     private static final AtomicInteger __searchSelectorId = new AtomicInteger();
-    /** The peer being searched for. */
+    /** <p>The peer being searched for. */
     private final Hash _peer;
-    /** True once a matching message was found. */
+    /** <p>True once a matching message was found. */
     private volatile boolean _found;
-    /** The id of this selector. */
+    /** <p>The id of this selector. */
     private final int _id;
-    /** When the selector expires. */
+    /** <p>When the selector expires. */
     private final long _exp;
-    /** The state of the search. */
+    /** <p>The state of the search. */
     private final SearchState _state;
 
     /**
-     * Claims a selector id and records the peer, deadline and search state.
+     * <p>Claims a selector id and records the peer, deadline and search state.
      *
      * @param context the router context supplying the log and the search state
      * @param peer the router the search replies are expected from
@@ -61,7 +61,7 @@ class SearchMessageSelector implements MessageSelector {
     }
 
     /**
-     * Debug description of this selector.
+     * <p>Debug description of this selector.
      */
     @Override
     public String toString() {
@@ -70,7 +70,7 @@ class SearchMessageSelector implements MessageSelector {
     }
 
     /**
-     * Continue matching until the search expires or the value is found.
+     * <p>Continue matching until the search expires or the value is found.
      */
     public boolean continueMatching() {
         boolean expired = _context.clock().now() > _exp;
@@ -92,7 +92,7 @@ class SearchMessageSelector implements MessageSelector {
     }
 
     /**
-     * Absolute time when this selector stops matching.
+     * <p>Absolute time when this selector stops matching.
      *
      * @return the time in milliseconds after the epoch at which matching stops,
      *         taken from the expiration passed to the constructor
@@ -101,7 +101,7 @@ class SearchMessageSelector implements MessageSelector {
     public long getExpiration() { return _exp; }
 
     /**
-     * Whether the message is a store for the searched key.
+     * <p>Whether the message is a store for the searched key.
      *
      * @return true for a DatabaseStoreMessage carrying the searched key, or a
      *         DatabaseSearchReplyMessage from the queried peer for that key; either

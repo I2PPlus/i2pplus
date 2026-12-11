@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the series stroke.
+ * <p>Tests the series stroke.
  *
  * <p>Every plotted series is dotted, on a single-stat graph as well as a multi-series one,
  * so a graph looks the same whether it plots one stat or several. Overlapping series are
@@ -22,7 +22,7 @@ public class RrdGraphGeneratorMultilineTest {
         return RrdGraphConstants.seriesStroke(2, width);
     }
 
-    /** A lone series is solid: there is nothing for dots to separate it from. */
+    /** <p>A lone series is solid: there is nothing for dots to separate it from. */
     @Test
     public void aLoneSeriesIsSolid() {
         assertNull(((BasicStroke) RrdGraphConstants.seriesStroke(1, 1f)).getDashArray());
@@ -43,7 +43,7 @@ public class RrdGraphGeneratorMultilineTest {
     }
 
     /**
-     * A round cap adds half the stroke width to both ends of every dash, so the visible
+     * <p>A round cap adds half the stroke width to both ends of every dash, so the visible
      * gap is the pattern gap minus the width. With a one-on-one-off pattern at 1.5px the
      * ink is 2.5px in a 2px period and consecutive dots overlap: dotted in the markup,
      * solid on screen. The gap has to clear the width.
@@ -68,7 +68,7 @@ public class RrdGraphGeneratorMultilineTest {
                      ((BasicStroke) stroke(4f)).getDashArray()[0], 0f);
     }
 
-    /** The user asked for this explicitly: caps and joins both curved. */
+    /** <p>The user asked for this explicitly: caps and joins both curved. */
     @Test
     public void capsAreRoundSoEachDashReadsAsADot() {
         assertEquals("a butt cap draws a 1px rectangle, not a dot",

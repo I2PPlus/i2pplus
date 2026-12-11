@@ -20,13 +20,13 @@ import com.google.zxing.FormatException;
 import com.google.zxing.common.BitMatrix;
 
 /**
- * See ISO 18004:2006 Annex D
+ * <p>See ISO 18004:2006 Annex D
  *
  */
 public final class Version {
 
   /**
-   * See ISO 18004:2006 Annex D.
+   * <p>See ISO 18004:2006 Annex D.
    * Element i represents the raw version bits that specify version i + 7
    */
   private static final int[] VERSION_DECODE_INFO = {
@@ -39,20 +39,20 @@ public final class Version {
       0x2542E, 0x26A64, 0x27541, 0x28C69
   };
 
-  /** All the QR code versions. */
+  /** <p>All the QR code versions. */
   private static final Version[] VERSIONS = buildVersions();
 
-  /** The number of this version. */
+  /** <p>The number of this version. */
   private final int versionNumber;
-  /** The centers of the alignment patterns. */
+  /** <p>The centers of the alignment patterns. */
   private final int[] alignmentPatternCenters;
-  /** The error correction blocks, by level. */
+  /** <p>The error correction blocks, by level. */
   private final ECBlocks[] ecBlocks;
-  /** The total number of codewords. */
+  /** <p>The total number of codewords. */
   private final int totalCodewords;
 
   /**
-   * Encapsulates the data for one symbol version.
+   * <p>Encapsulates the data for one symbol version.
    *
    * @param versionNumber the symbol version, from 1 through 40
    * @param alignmentPatternCenters alignment pattern coordinates
@@ -74,7 +74,7 @@ public final class Version {
   }
 
   /**
-   * Gets the version number.
+   * <p>Gets the version number.
    *
    * @return the version number
    */
@@ -83,7 +83,7 @@ public final class Version {
   }
 
   /**
-   * Gets the alignment pattern centers.
+   * <p>Gets the alignment pattern centers.
    *
    * @return the alignment pattern centers
    */
@@ -92,7 +92,7 @@ public final class Version {
   }
 
   /**
-   * Gets the total codewords.
+   * <p>Gets the total codewords.
    *
    * @return the total codewords
    */
@@ -101,7 +101,7 @@ public final class Version {
   }
 
   /**
-   * Gets the dimension for the version.
+   * <p>Gets the dimension for the version.
    *
    * @return the dimension for version
    */
@@ -110,7 +110,7 @@ public final class Version {
   }
 
   /**
-   * Gets the EC blocks for the error correction level.
+   * <p>Gets the EC blocks for the error correction level.
    *
    * @param ecLevel the error correction level whose block layout to look up
    * @return the e c blocks for level
@@ -138,7 +138,7 @@ public final class Version {
   }
 
   /**
-   * Gets the version for the version number.
+   * <p>Gets the version for the version number.
    *
    * @param versionNumber the symbol version to look up, from 1 through 40
    * @return the version for number
@@ -151,7 +151,7 @@ public final class Version {
   }
 
   /**
-   * Decodes the version information from the raw version bits.
+   * <p>Decodes the version information from the raw version bits.
    *
    * @param versionBits raw version bits
    * @return the version they encode, or null if none is within 3 bits of them
@@ -183,7 +183,7 @@ public final class Version {
   }
 
   /**
-   * See ISO 18004:2006 Annex E
+   * <p>See ISO 18004:2006 Annex E
    *
    * @return a matrix of this version's dimension with the finder, separator, alignment,
    *         timing and version information patterns marked
@@ -233,13 +233,13 @@ public final class Version {
    * will be the same across all blocks within one version.</p>
    */
   public static final class ECBlocks {
-    /** Error correction codewords per block. */
+    /** <p>Error correction codewords per block. */
     private final int ecCodewordsPerBlock;
-    /** The block counts, by block type. */
+    /** <p>The block counts, by block type. */
     private final ECB[] ecBlocks;
 
     /**
-     * Creates the block layout for one error correction level of this version.
+     * <p>Creates the block layout for one error correction level of this version.
      *
      * @param ecCodewordsPerBlock EC codewords per block
      * @param ecBlocks the groups of equal-sized blocks this version splits its codewords into
@@ -250,7 +250,7 @@ public final class Version {
     }
 
     /**
-     * Gets the EC codewords per block.
+     * <p>Gets the EC codewords per block.
      *
      * @return the e c codewords per block
      */
@@ -259,7 +259,7 @@ public final class Version {
     }
 
     /**
-     * Gets the number of blocks across all groups.
+     * <p>Gets the number of blocks across all groups.
      *
      * @return the num blocks
      */
@@ -272,7 +272,7 @@ public final class Version {
     }
 
     /**
-     * Gets the total EC codewords across every block.
+     * <p>Gets the total EC codewords across every block.
      *
      * @return the total e c codewords
      */
@@ -281,7 +281,7 @@ public final class Version {
     }
 
     /**
-     * Gets the EC block groups.
+     * <p>Gets the EC block groups.
      *
      * @return the e c blocks
      */
@@ -296,13 +296,13 @@ public final class Version {
    * parameters is used consecutively in the QR code version's format.</p>
    */
   public static final class ECB {
-    /** The number of blocks of the type. */
+    /** <p>The number of blocks of the type. */
     private final int count;
-    /** Data codewords per block of the type. */
+    /** <p>Data codewords per block of the type. */
     private final int dataCodewords;
 
     /**
-     * Creates one group of identically sized error correction blocks.
+     * <p>Creates one group of identically sized error correction blocks.
      *
      * @param count the number of identically sized blocks in this group
      * @param dataCodewords the number of data codewords carried by each of those blocks
@@ -313,7 +313,7 @@ public final class Version {
     }
 
     /**
-     * Gets the number of blocks in this group.
+     * <p>Gets the number of blocks in this group.
      *
      * @return the number of blocks in this group
      */
@@ -322,7 +322,7 @@ public final class Version {
     }
 
     /**
-     * Gets the data codewords carried by each block in this group.
+     * <p>Gets the data codewords carried by each block in this group.
      *
      * @return the data codewords
      */
@@ -332,7 +332,7 @@ public final class Version {
   }
 
   /**
-   * Return the symbol version number in decimal.
+   * <p>Return the symbol version number in decimal.
    */
   @Override
   public String toString() {
@@ -340,7 +340,7 @@ public final class Version {
   }
 
   /**
-   * See ISO 18004:2006 6.5.1 Table 9
+   * <p>See ISO 18004:2006 6.5.1 Table 9
    *
    * @return the table of all QR code symbol versions, 1 through 40
    */

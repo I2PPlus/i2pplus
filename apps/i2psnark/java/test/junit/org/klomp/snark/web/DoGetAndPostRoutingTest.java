@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the doGetAndPost path classifiers extracted from the request
+ * <p>Tests for the doGetAndPost path classifiers extracted from the request
  * router: AJAX endpoints, index-page detection, and unmanaged-path gating.
  *
  * @since 0.9.71+

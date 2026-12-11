@@ -26,7 +26,7 @@ import org.eclipse.jetty.http.HttpHeader;
 import org.junit.Test;
 
 /**
- * The two choices the eepsite's error handler makes from the client's headers:
+ * <p>The two choices the eepsite's error handler makes from the client's headers:
  * which content type to write an error body as, and which charset to write it
  * in. Both are taken from a header the attacker sends, and Jetty's own handler
  * ranks those headers by quality with a sort that is quadratic in the number of
@@ -38,17 +38,17 @@ import org.junit.Test;
  */
 public class ErrorPageAcceptDecisionTest {
 
-    /** Runs the decisions; it holds no state. */
+    /** <p>Runs the decisions; it holds no state. */
     public ErrorPageAcceptDecisionTest() {}
 
-    /** One value, one name, in the order it was sent. */
+    /** <p>One value, one name, in the order it was sent. */
     @Test
     public void oneValueIsOneName() {
         assertEquals(Arrays.asList("text/html"), I2PErrorPageErrorHandler.headerValues(Arrays.asList("text/html")));
     }
 
     /**
-     * A comma-separated value is one name per element, in the client's order:
+     * <p>A comma-separated value is one name per element, in the client's order:
      * the order is what decides the answer now that the quality values are not
      * ranked.
      */
@@ -58,7 +58,7 @@ public class ErrorPageAcceptDecisionTest {
         assertEquals(Arrays.asList("text/html", "application/xhtml+xml", "*/*"), values);
     }
 
-    /** Several header lines are concatenated, first line first. */
+    /** <p>Several header lines are concatenated, first line first. */
     @Test
     public void severalLinesConcatenate() {
         List<String> values = I2PErrorPageErrorHandler.headerValues(Arrays.asList("text/plain", "text/html"));
@@ -66,7 +66,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * A parameter after a semicolon is not part of the name, and dropping it is
+     * <p>A parameter after a semicolon is not part of the name, and dropping it is
      * what removes the <code>q</code> value along with everything else the client
      * attached.
      */
@@ -76,7 +76,7 @@ public class ErrorPageAcceptDecisionTest {
         assertEquals(Arrays.asList("text/html", "text/plain"), values);
     }
 
-    /** Whitespace and empty elements - a trailing comma, ",," - carry no name. */
+    /** <p>Whitespace and empty elements - a trailing comma, ",," - carry no name. */
     @Test
     public void blanksAreDropped() {
         List<String> values = I2PErrorPageErrorHandler.headerValues(Arrays.asList("  text/html , , text/plain, "));
@@ -85,7 +85,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * The shape the report's lab used to price the sort - 300 elements in one
+     * <p>The shape the report's lab used to price the sort - 300 elements in one
      * header - is read in full and in order, so nothing is silently truncated to
      * make it cheap.
      */
@@ -102,14 +102,14 @@ public class ErrorPageAcceptDecisionTest {
         assertEquals("t299", values.get(299));
     }
 
-    /** A bare <code>*</code> means no preference, and UTF-8 answers that best. */
+    /** <p>A bare <code>*</code> means no preference, and UTF-8 answers that best. */
     @Test
     public void aWildcardCharsetIsAnsweredWithUtf8() {
         assertEquals(StandardCharsets.UTF_8.name(), I2PErrorPageErrorHandler.preferredCharset(Arrays.asList("*")));
         assertEquals(StandardCharsets.UTF_8.name(), I2PErrorPageErrorHandler.preferredCharset(Arrays.asList("nosuch", "*")));
     }
 
-    /** The first name this JVM can encode with wins, in the client's order. */
+    /** <p>The first name this JVM can encode with wins, in the client's order. */
     @Test
     public void theFirstUsableCharsetWins() {
         assertEquals(StandardCharsets.ISO_8859_1.name(),
@@ -118,7 +118,7 @@ public class ErrorPageAcceptDecisionTest {
                      I2PErrorPageErrorHandler.preferredCharset(Arrays.asList("UTF-8", "ISO-8859-1")));
     }
 
-    /** A name is reported as the JVM spells it, so the header cannot pick an alias at random. */
+    /** <p>A name is reported as the JVM spells it, so the header cannot pick an alias at random. */
     @Test
     public void theCharsetIsReportedByItsCanonicalName() {
         assertEquals(StandardCharsets.UTF_8.name(), I2PErrorPageErrorHandler.preferredCharset(Arrays.asList("utf-8")));
@@ -126,7 +126,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * A name that is not a name, and a name no JVM here can encode with, are
+     * <p>A name that is not a name, and a name no JVM here can encode with, are
      * skipped rather than answered with: an encoding the JVM does not have would
      * fail the response for every host.
      */
@@ -138,7 +138,7 @@ public class ErrorPageAcceptDecisionTest {
                      I2PErrorPageErrorHandler.preferredCharset(Arrays.asList("x-i2p-made-up", "UTF-8")));
     }
 
-    /** Nothing usable at all means no writer, which is what Jetty does too. */
+    /** <p>Nothing usable at all means no writer, which is what Jetty does too. */
     @Test
     public void noUsableCharsetMeansNoWriter() {
         assertNull(I2PErrorPageErrorHandler.preferredCharset(Collections.<String> emptyList()));
@@ -146,7 +146,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * The handler asks {@link HttpFields} for the header values and treats an
+     * <p>The handler asks {@link HttpFields} for the header values and treats an
      * empty list as "the client sent no such header", so that has to be what an
      * absent header comes back as - not null.
      */
@@ -163,7 +163,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * A header repeated on several lines comes back as one value per line, which
+     * <p>A header repeated on several lines comes back as one value per line, which
      * is what the single pass over the values then reads in order.
      */
     @Test
@@ -183,7 +183,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * The six argument form writes a body for three types and nothing at all for
+     * <p>The six argument form writes a body for three types and nothing at all for
      * any other, and it marks the request handled before Jetty's loop can move
      * on, so a type outside this set can only ever buy an empty error page.
      */
@@ -198,7 +198,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * The load-bearing case: a scripted client that asks for JSON first and HTML
+     * <p>The load-bearing case: a scripted client that asks for JSON first and HTML
      * second still gets the HTML page. Picking the first name the client wrote
      * chose application/json, the six argument form wrote nothing for it, and the
      * client got an empty body beside its 404 - the HTML it had also asked for.
@@ -212,7 +212,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * The quality is honoured, in one pass rather than by Jetty's quadratic
+     * <p>The quality is honoured, in one pass rather than by Jetty's quadratic
      * sort: the most-wanted writable type wins even when the client named it
      * second, and a type the client named first but wanted less gets passed over.
      */
@@ -229,7 +229,7 @@ public class ErrorPageAcceptDecisionTest {
                              Arrays.asList("text/html;q=0.2, text/*;q=0.7")));
     }
 
-    /** Equal quality, as a browser sends it, leaves the client's own order. */
+    /** <p>Equal quality, as a browser sends it, leaves the client's own order. */
     @Test
     public void aTieGoesToTheClientOrder() {
         assertEquals("text/*",
@@ -242,7 +242,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * A type the client rejected with q=0 is dropped, as Jetty's own sort drops
+     * <p>A type the client rejected with q=0 is dropped, as Jetty's own sort drops
      * it: serving a page in the one form the sender refused is not a preference
      * the sender asked for.
      */
@@ -256,7 +256,7 @@ public class ErrorPageAcceptDecisionTest {
         assertNull(I2PErrorPageErrorHandler.preferredType(Arrays.asList("text/html;q=nonsense")));
     }
 
-    /** A header naming nothing this class can write means no body at all. */
+    /** <p>A header naming nothing this class can write means no body at all. */
     @Test
     public void nothingWritableMeansNoType() {
         assertNull(I2PErrorPageErrorHandler.preferredType(Arrays.asList("application/json")));
@@ -266,7 +266,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * The quality is read from anywhere in the parameters after the type, and a
+     * <p>The quality is read from anywhere in the parameters after the type, and a
      * parameter that is not q leaves the entry wanted as usual - a browser sends
      * text/html with a level or a charset beside it.
      */
@@ -283,7 +283,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * A response whose output stream has already been taken - normal for an
+     * <p>A response whose output stream has already been taken - normal for an
      * error page written after the handler started a body - gives no writer
      * rather than an IllegalStateException out of the handler and into the
      * container. Jetty's own loop catches per charset and falls through to null.
@@ -302,7 +302,7 @@ public class ErrorPageAcceptDecisionTest {
     }
 
     /**
-     * The same response taken in order: the first charset that works is the one
+     * <p>The same response taken in order: the first charset that works is the one
      * used, and a name the JVM cannot encode is never put on the response. With
      * no header at all the default is the ISO-8859-1 Jetty would have used.
      *

@@ -62,7 +62,7 @@ import static javax.lang.model.element.Modifier.SYNCHRONIZED;
 public class Signatures {
 
     /**
-     * A package's annotations, or nothing at all.
+     * <p>A package's annotations, or nothing at all.
      *
      * The standard doclet also prints the declaration line - "package net.i2p.data" -
      * and this doclet does not: the page heading and the navigation have already named
@@ -323,7 +323,7 @@ public class Signatures {
     }
 
     /**
-     * A content builder for member signatures.
+     * <p>A content builder for member signatures.
      */
     static class MemberSignature {
 
@@ -342,7 +342,7 @@ public class Signatures {
         private static final int RETURN_TYPE_MAX_LINE_LENGTH = 50;
 
         /**
-         * Creates a new member signature builder.
+         * <p>Creates a new member signature builder.
          *
          * @param element the element for which to create a signature
          * @param memberWriter the member writer
@@ -354,7 +354,7 @@ public class Signatures {
         }
 
         /**
-         * Set the type parameters for an executable member.
+         * <p>Set the type parameters for an executable member.
          *
          * @param typeParameters the type parameters to add.
          * @return this instance
@@ -365,7 +365,7 @@ public class Signatures {
         }
 
         /**
-         * Set the return type for an executable member.
+         * <p>Set the return type for an executable member.
          *
          * @param returnType the return type to add.
          * @return this instance
@@ -376,7 +376,7 @@ public class Signatures {
         }
 
         /**
-         * Set the type information for a non-executable member.
+         * <p>Set the type information for a non-executable member.
          *
          * @param type the type of the member.
          * @return this instance
@@ -387,7 +387,7 @@ public class Signatures {
         }
 
         /**
-         * Set the parameter information of an executable member.
+         * <p>Set the parameter information of an executable member.
          *
          * @param content the parameter information.
          * @return this instance
@@ -398,7 +398,7 @@ public class Signatures {
         }
 
         /**
-         * Set the exception information of an executable member.
+         * <p>Set the exception information of an executable member.
          *
          * @param content the exception information
          * @return this instance
@@ -409,7 +409,7 @@ public class Signatures {
         }
 
         /**
-         * Set the annotation information of a member.
+         * <p>Set the annotation information of a member.
          *
          * @param content the exception information
          * @return this instance
@@ -420,7 +420,7 @@ public class Signatures {
         }
 
         /**
-         * Returns an HTML tree containing the member signature.
+         * <p>Returns an HTML tree containing the member signature.
          *
          * @return an HTML tree containing the member signature
          */
@@ -477,7 +477,7 @@ public class Signatures {
         }
 
         /**
-         * Adds the modifiers for the member. The modifiers are ordered as specified
+         * <p>Adds the modifiers for the member. The modifiers are ordered as specified
          * by <em>The Java Language Specification</em>.
          *
          * @param target the content to which the modifier information will be added
@@ -510,7 +510,7 @@ public class Signatures {
         }
 
         /**
-         * Appends the type parameter information to the HTML tree.
+         * <p>Appends the type parameter information to the HTML tree.
          *
          * @param target            the HTML tree
          * @param lastLineSeparator index of last line separator in the HTML tree
@@ -538,7 +538,7 @@ public class Signatures {
         }
 
         /**
-         * Appends the parameters and exceptions information to the HTML tree.
+         * <p>Appends the parameters and exceptions information to the HTML tree.
          *
          * @param target            the HTML tree
          * @param lastLineSeparator the index of the last line separator in the HTML tree

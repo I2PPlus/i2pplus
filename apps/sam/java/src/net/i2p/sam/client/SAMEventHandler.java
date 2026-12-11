@@ -7,35 +7,35 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Simple helper implementation of a the SAMClientEventListener.
+ * <p>Simple helper implementation of a the SAMClientEventListener.
  *
  */
 public class SAMEventHandler extends SAMClientEventListenerImpl {
-    /** Logger for the SAM event handling. */
+    /** <p>Logger for the SAM event handling. */
     private final Log _log;
-    /** True if the hello succeeded, null while waiting. */
+    /** <p>True if the hello succeeded, null while waiting. */
     private Boolean _helloOk;
-    /** The SAM version reported by the hello. */
+    /** <p>The SAM version reported by the hello. */
     private String _version;
-    /** Lock for waiting on the hello reply. */
+    /** <p>Lock for waiting on the hello reply. */
     private final Object _helloLock = new Object();
-    /** True if session create succeeded, null while waiting. */
+    /** <p>True if session create succeeded, null while waiting. */
     private Boolean _sessionCreateOk;
-    /** True if session add succeeded, null while waiting. */
+    /** <p>True if session add succeeded, null while waiting. */
     private Boolean _sessionAddOk;
-    /** True if stream status succeeded, null while waiting. */
+    /** <p>True if stream status succeeded, null while waiting. */
     private Boolean _streamStatusOk;
-    /** Lock for waiting on the session create reply. */
+    /** <p>Lock for waiting on the session create reply. */
     private final Object _sessionCreateLock = new Object();
-    /** Lock for waiting on the naming reply. */
+    /** <p>Lock for waiting on the naming reply. */
     private final Object _namingReplyLock = new Object();
-    /** Lock for waiting on the stream status reply. */
+    /** <p>Lock for waiting on the stream status reply. */
     private final Object _streamStatusLock = new Object();
-    /** The naming replies received, by name. */
+    /** <p>The naming replies received, by name. */
     private final Map<String,String> _namingReplies = new HashMap<>();
 
     /**
-     * Binds the log this handler reports unhandled messages to.
+     * <p>Binds the log this handler reports unhandled messages to.
      * @param ctx the context whose log manager supplies the logger for this handler
      */
     public SAMEventHandler(I2PAppContext ctx) {
@@ -43,7 +43,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Records the HELLO outcome and version, then wakes any waiter.
+     * <p>Records the HELLO outcome and version, then wakes any waiter.
      */
     @Override
     public void helloReplyReceived(boolean ok, String version) {
@@ -57,7 +57,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
         }
     }
 
-    /** May be called twice, first for CREATE and second for ADD. */
+    /** <p>May be called twice, first for CREATE and second for ADD. */
     @Override
     public void sessionStatusReceived(String result, String destination, String msg) {
         synchronized (_sessionCreateLock) {
@@ -75,7 +75,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Files a naming reply under its name, value on success and result otherwise.
+     * <p>Files a naming reply under its name, value on success and result otherwise.
      */
     @Override
     public void namingReplyReceived(String name, String result, String value, String msg) {
@@ -89,7 +89,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Records the session status result, then wakes any waiter.
+     * <p>Records the session status result, then wakes any waiter.
      */
     @Override
     public void streamStatusReceived(String result, String id, String message) {
@@ -103,7 +103,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Logs a message this handler has no handling for.
+     * <p>Logs a message this handler has no handling for.
      */
     @Override
     public void unknownMessageReceived(String major, String minor, Properties params) {
@@ -113,7 +113,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
 
 
     /**
-     * Wait for the connection to be established, returning the server version if everything
+     * <p>Wait for the connection to be established, returning the server version if everything
      * went ok.
      * @return SAM server version if everything ok, or null on failure
      */
@@ -134,7 +134,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Wait for the session to be created, returning true if everything went ok.
+     * <p>Wait for the session to be created, returning true if everything went ok.
      *
      * @return true if everything ok
      */
@@ -155,7 +155,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Wait for the session to be added, returning true if everything went ok.
+     * <p>Wait for the session to be added, returning true if everything went ok.
      *
      * @return true if everything ok
      * @since 0.9.25
@@ -177,7 +177,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Wait for the stream to be created, returning true if everything went ok.
+     * <p>Wait for the stream to be created, returning true if everything went ok.
      *
      * @return true if everything ok
      */
@@ -198,7 +198,7 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
     }
 
     /**
-     * Return the destination found matching the name, or null if the key was
+     * <p>Return the destination found matching the name, or null if the key was
      * not able to be retrieved.
      *
      * @param name name to be looked for, or "ME"

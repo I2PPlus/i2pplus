@@ -4,29 +4,29 @@ package net.metanotion.util.skiplist;
 import java.io.Flushable;
 
 /**
- * Represents a span or node in a skip list data structure.
+ * <p>Represents a span or node in a skip list data structure.
  * Contains arrays of keys and values at a specific level in the skip list.
  *
  * @param <K> type of keys, must be comparable
  * @param <V> type of values
  */
 public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
-    /** Maximum number of entries in a span (limited by BlockFile.spanSize) */
+    /** <p>Maximum number of entries in a span (limited by BlockFile.spanSize) */
     public static final int MAX_SIZE = 256;
 
-    /** Number of keys in this span */
+    /** <p>Number of keys in this span */
     public int nKeys = 0;
-    /** Array of keys */
+    /** <p>Array of keys */
     public K[] keys;
-    /** Array of values */
+    /** <p>Array of values */
     public V[] vals;
-    /** Next and previous spans */
+    /** <p>Next and previous spans */
     public SkipSpan<K, V> next;
-    /** Previous span */
+    /** <p>Previous span */
     public SkipSpan<K, V> prev;
 
     /**
-     * Create a new instance of this span type.
+     * <p>Create a new instance of this span type.
      *
      * @param sl the SkipList to create the span for
      * @return a new SkipSpan instance
@@ -34,24 +34,24 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     public SkipSpan<K, V> newInstance(SkipList<K, V> sl) { return new SkipSpan<>(keys.length); }
 
     /**
-     * Mark this instance as killed.
+     * <p>Mark this instance as killed.
      */
     public void killInstance() { /* no-op */ }
 
     /**
-     * Flush this span to disk.
+     * <p>Flush this span to disk.
      */
     public void flush() { /* no-op */ }
 
     /**
-     * Protected constructor for subclasses.
+     * <p>Protected constructor for subclasses.
      */
     protected SkipSpan() {
         // Protected constructor for subclasses
     }
 
     /**
-     * Create a new SkipSpan with the specified capacity.
+     * <p>Create a new SkipSpan with the specified capacity.
      *
      * @param size the maximum number of key-value pairs
      * @throws IllegalArgumentException if size too big or too small
@@ -65,7 +65,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Dump all data from this span to the end.
+     * <p>Dump all data from this span to the end.
      *
      * @return a string representation of this span and all following spans
      */
@@ -82,7 +82,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Finds the key among this span's entries.
+     * <p>Finds the key among this span's entries.
      *
      * @param key the key to look for
      * @return where it is, or where it belongs
@@ -107,7 +107,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Get the end span of this chain.
+     * <p>Get the end span of this chain.
      *
      * @return the last SkipSpan in the chain
      */
@@ -117,7 +117,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Get the span containing the given key.
+     * <p>Get the span containing the given key.
      *
      * @param key the key to locate, compared using its natural ordering
      * @param search search parameters and results
@@ -141,7 +141,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Get the value associated with the given key.
+     * <p>Get the value associated with the given key.
      *
      * @param key the key whose associated value is wanted
      * @return the value, or null if not found
@@ -158,7 +158,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Moves entries left to close a hole.
+     * <p>Moves entries left to close a hole.
      *
      * @param hole the entry removed to make room
      */
@@ -171,7 +171,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Moves entries right to open a hole.
+     * <p>Moves entries right to open a hole.
      *
      * @param start where the hole is opened
      */
@@ -184,7 +184,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Divides this span in two at a point.
+     * <p>Divides this span in two at a point.
      *
      * @param loc where to split
      * @param key the key being inserted
@@ -226,7 +226,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Insert a span at the given position.
+     * <p>Insert a span at the given position.
      *
      * @param loc the index in this span's key and value arrays to insert at
      * @param key the key to insert
@@ -250,7 +250,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Put a key-value pair into this span.
+     * <p>Put a key-value pair into this span.
      *
      * @param key the key to store the value under
      * @param val the value
@@ -305,7 +305,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Remove a key-value pair from this span.
+     * <p>Remove a key-value pair from this span.
      *
      * @param key the key whose entry is to be deleted
      * @param sl the list to shrink if this span empties out
@@ -376,7 +376,7 @@ public class SkipSpan<K extends Comparable<? super K>, V> implements Flushable {
     }
 
     /**
-     * Get the first key in this span.
+     * <p>Get the first key in this span.
      *
      * @return the first key, or null if empty
      */

@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Modified and simplified for I2P
+ * <p>Modified and simplified for I2P
  *
  * <p>
  * The class {@code DatabaseReader} provides a reader for the GeoIP2 database
@@ -54,14 +54,14 @@ import java.util.Map;
  */
 public class DatabaseReader implements Closeable {
 
-    /** The open database file. */
+    /** <p>The open database file. */
     private final Reader reader;
 
-    /** Languages to prefer in the results. */
+    /** <p>Languages to prefer in the results. */
     private final List<String> locales;
 
     /**
-     * Opens the database the builder describes.
+     * <p>Opens the database the builder describes.
      *
      * @param builder the builder describing where the database is
      * @throws IOException if the database cannot be read
@@ -94,20 +94,20 @@ public class DatabaseReader implements Closeable {
      * </p>
      */
     public static final class Builder {
-        /** Database */
+        /** <p>Database */
         final File database;
-        /** Stream */
+        /** <p>Stream */
         final InputStream stream;
 
-        /** Locales */
+        /** <p>Locales */
         List<String> locales = Collections.singletonList("en");
-        /** Mode */
+        /** <p>Mode */
         FileMode mode = FileMode.MEMORY_MAPPED;
-        /** Cache */
+        /** <p>Cache */
         NodeCache cache = NoCache.getInstance();
 
         /**
-         * Build a reader that reads the database from the stream.
+         * <p>Build a reader that reads the database from the stream.
          *
          * @param stream the stream containing the GeoIP2 database to use.
          */
@@ -117,7 +117,7 @@ public class DatabaseReader implements Closeable {
         }
 
         /**
-         * Build a reader that memory-maps the database file.
+         * <p>Build a reader that memory-maps the database file.
          *
          * @param database the GeoIP2 database file to use.
          */
@@ -127,7 +127,7 @@ public class DatabaseReader implements Closeable {
         }
 
         /**
-         * Set the locale preference order for name properties.
+         * <p>Set the locale preference order for name properties.
          *
          * @param val List of locale codes to use in name property from most
          *            preferred to least preferred.
@@ -139,7 +139,7 @@ public class DatabaseReader implements Closeable {
         }
 
         /**
-         * Set the node cache used to hold decoded search-tree nodes.
+         * <p>Set the node cache used to hold decoded search-tree nodes.
          *
          * @param cache backing cache instance
          * @return Builder object
@@ -150,7 +150,7 @@ public class DatabaseReader implements Closeable {
         }
 
         /**
-         * {@link FileMode#MEMORY}, but you provided a different
+         * <p>{@link FileMode#MEMORY}, but you provided a different
          * FileMode to this method.
          *
          * @param val The file mode used to open the GeoIP2 database
@@ -167,7 +167,7 @@ public class DatabaseReader implements Closeable {
         }
 
         /**
-         * Build a reader from the fields set on this builder.
+         * <p>Build a reader from the fields set on this builder.
          *
          * @return an instance of {@code DatabaseReader} created from these fields
          * @throws IOException if there is an error reading the database
@@ -178,7 +178,7 @@ public class DatabaseReader implements Closeable {
     }
 
     /**
-     * Returns a map containing:
+     * <p>Returns a map containing:
      *
      * <ul><li>continent: Map containing:
      * <ul><li>code: String
@@ -239,7 +239,7 @@ public class DatabaseReader implements Closeable {
     }
 
     /**
-     * Looks up the two-letter ISO country code recorded for an address.
+     * <p>Looks up the two-letter ISO country code recorded for an address.
      *
      * @param ipAddress IPv4 or IPv6 address
      * @return the two-letter ISO country code, or null if the address has no country record
@@ -263,7 +263,7 @@ public class DatabaseReader implements Closeable {
     }
 
     /**
-     * I2P -
+     * <p>I2P -
      * Write all IPv4 address ranges for the given country to out.
      *
      * @param country ISO 3166-1 alpha-2 code, matched case-insensitively
@@ -277,7 +277,7 @@ public class DatabaseReader implements Closeable {
     }
 
     /**
-     * Get the metadata recorded in the database, including its build epoch
+     * <p>Get the metadata recorded in the database, including its build epoch
      * and the node count of the search tree.
      *
      * @return the metadata for the open MaxMind DB file.

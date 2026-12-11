@@ -20,7 +20,7 @@ import net.i2p.data.SimpleDataStructure;
 import org.junit.Test;
 
 /**
- * Tests that a received packet is signature-checked against the bytes it arrived
+ * <p>Tests that a received packet is signature-checked against the bytes it arrived
  * in, without rebuilding a second copy of it.
  *
  * <p>Background: {@code verifyWithKey()} has to hash the packet with the
@@ -54,20 +54,20 @@ import org.junit.Test;
  */
 public class PacketSignatureInPlaceTest {
 
-    /** Sig type used to sign and verify, available without jbigi. */
+    /** <p>Sig type used to sign and verify, available without jbigi. */
     private static final SigType KEY_TYPE = SigType.EdDSA_SHA512_Ed25519;
 
-    /** Bytes between the start of the packet and its options. */
+    /** <p>Bytes between the start of the packet and its options. */
     private static final int HEADER_SIZE = 22;
 
     /**
-     * Offset the packet is placed at inside the buffer it is read from, so a
+     * <p>Offset the packet is placed at inside the buffer it is read from, so a
      * verification that assumed offset 0 would fail here instead of at 3am.
      */
     private static final int BUFFER_OFFSET = 16;
 
     /**
-     * Deterministic payload of {@code len} bytes, so the expected bytes of a
+     * <p>Deterministic payload of {@code len} bytes, so the expected bytes of a
      * packet do not depend on the seed.
      *
      * @param len how many payload bytes to generate
@@ -82,7 +82,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * The unsigned packet every test is built from: fixed stream, sequence and
+     * <p>The unsigned packet every test is built from: fixed stream, sequence and
      * ack numbers, no FROM option, so {@code verifySignature()} uses the key it
      * is handed, one flag with no option bytes, and the given payload.
      *
@@ -103,7 +103,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * Signature over the packet as it will be hashed: rebuilt with the signature
+     * <p>Signature over the packet as it will be hashed: rebuilt with the signature
      * space zeroed, which is what the sender signs.
      *
      * @param ctx context for the signing engine
@@ -119,7 +119,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * The signing key pair, generated fresh per test so no key material is
+     * <p>The signing key pair, generated fresh per test so no key material is
      * shared between them.
      *
      * @param ctx context for the key generator
@@ -131,7 +131,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * Wire bytes of a signed packet, placed at {@link #BUFFER_OFFSET} inside a
+     * <p>Wire bytes of a signed packet, placed at {@link #BUFFER_OFFSET} inside a
      * larger buffer, the way the dispatcher hands one packet out of a pooled
      * buffer.
      *
@@ -151,7 +151,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * Read the packet in {@code buf} back the way the receive path does.
+     * <p>Read the packet in {@code buf} back the way the receive path does.
      *
      * @param buf buffer whose packet occupies {@code [BUFFER_OFFSET, length)}
      * @return the parsed packet
@@ -163,7 +163,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * Where the signature's option bytes sit inside a packet that carries only
+     * <p>Where the signature's option bytes sit inside a packet that carries only
      * this signature as an option: the last thing before the payload.
      *
      * @param buf buffer whose packet occupies {@code [BUFFER_OFFSET, length)}
@@ -176,7 +176,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * A signed packet that arrived in a buffer verifies with real crypto, with
+     * <p>A signed packet that arrived in a buffer verifies with real crypto, with
      * no scratch buffer handed to it - the whole point of hashing in place.
      *
      * @throws GeneralSecurityException if the test key pair could not be generated
@@ -196,7 +196,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * The bytes hashed in place have to be the bytes the rebuild path would have
+     * <p>The bytes hashed in place have to be the bytes the rebuild path would have
      * hashed, or the two paths disagree about a signature and a packet verifies
      * one way and not the other.
      *
@@ -230,7 +230,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * Hashing in place borrows the packet's own buffer, so the zeroed signature
+     * <p>Hashing in place borrows the packet's own buffer, so the zeroed signature
      * region has to be put back: the payload the packet carries is read after
      * verification, by a different thread on some connections.
      *
@@ -262,7 +262,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * A payload byte changed in flight still fails: the signature covers the
+     * <p>A payload byte changed in flight still fails: the signature covers the
      * payload where it lies, exactly as it covered the rebuilt copy.
      *
      * @throws GeneralSecurityException if the test key pair could not be generated
@@ -283,7 +283,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * A signature byte changed in flight still fails, and the borrowed bytes are
+     * <p>A signature byte changed in flight still fails, and the borrowed bytes are
      * given back even on the failing path.
      *
      * @throws GeneralSecurityException if the test key pair could not be generated
@@ -308,7 +308,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * A packet truncated by one byte is refused: the reader takes whatever
+     * <p>A packet truncated by one byte is refused: the reader takes whatever
      * payload is left, so the bytes it hashes are not the bytes the sender
      * signed.
      *
@@ -332,7 +332,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * The in-place gate refuses to hash past the end of the packet as it
+     * <p>The in-place gate refuses to hash past the end of the packet as it
      * arrived, which is the only thing standing between a mis-sized packet and a
      * hash over the rest of the pooled buffer.
      *
@@ -357,7 +357,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * The largest packet the protocol allows verifies in place, which is the case
+     * <p>The largest packet the protocol allows verifies in place, which is the case
      * the removed copy was paid for.
      *
      * @throws GeneralSecurityException if the test key pair could not be generated
@@ -379,7 +379,7 @@ public class PacketSignatureInPlaceTest {
     }
 
     /**
-     * The path gate: only a packet we read from a buffer we still hold, that is
+     * <p>The path gate: only a packet we read from a buffer we still hold, that is
      * signed, and whose length we can reproduce, is hashed where it lies.
      */
     @Test

@@ -50,7 +50,7 @@ import org.klomp.snark.bencode.BEncoder;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * Kademlia Remote Procedure Call implementation for BitTorrent DHT (BEP 5) adapted for I2P.
+ * <p>Kademlia Remote Procedure Call implementation for BitTorrent DHT (BEP 5) adapted for I2P.
  *
  * <p>This class implements the DHT node communication protocol used for decentralized peer
  * discovery in BitTorrent networks. It handles:
@@ -96,28 +96,28 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
  */
 public class KRPC implements I2PSessionMuxedListener, DHT {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the DHT. */
+    /** <p>Logger for the DHT. */
     private final Log _log;
 
-    /** Our tracker. */
+    /** <p>Our tracker. */
     private final DHTTracker _tracker;
 
-    /** Who we know. */
+    /** <p>Who we know. */
     private final DHTNodes _knownNodes;
 
-    /** Index to sent queries awaiting reply. */
+    /** <p>Index to sent queries awaiting reply. */
     private final ConcurrentHashMap<MsgID, ReplyWaiter> _sentQueries;
 
-    /** Index to outgoing tokens we generated, sent in reply to a get_peers query. */
+    /** <p>Index to outgoing tokens we generated, sent in reply to a get_peers query. */
     private final ConcurrentHashMap<Token, NodeInfo> _outgoingTokens;
 
-    /** Index to incoming opaque tokens, received in a peers or nodes reply. */
+    /** <p>Index to incoming opaque tokens, received in a peers or nodes reply. */
     private final ConcurrentHashMap<NID, Token> _incomingTokens;
 
     /**
-     * Nodes that have failed to answer, keyed by node id. A map rather than a set because
+     * <p>Nodes that have failed to answer, keyed by node id. A map rather than a set because
      * a set keeps the key instance that was inserted first, while a later failure for the
      * same node arrives as a different {@link NID} object - refreshing the count has to
      * land on the entry the cleaner reads, or a node we keep failing on is pruned while it
@@ -127,89 +127,89 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      */
     private final ConcurrentHashMap<NID, BlacklistMark> _blacklist;
 
-    /** Infohashes this instance serves tracker queries for, empty when serving all. */
+    /** <p>Infohashes this instance serves tracker queries for, empty when serving all. */
     private final Set<InfoHash> _servedTorrents = new CopyOnWriteArraySet<>();
 
-    /** False to answer no tracker queries, keeping the instance routing-only. */
+    /** <p>False to answer no tracker queries, keeping the instance routing-only. */
     private volatile boolean _serveAll = true;
 
-    /** Queued cleanup event, kept for cancellation. */
+    /** <p>Queued cleanup event, kept for cancellation. */
     private SimpleTimer2.TimedEvent _cleaner;
-    /** Queued exploration event, kept for cancellation. */
+    /** <p>Queued exploration event, kept for cancellation. */
     private SimpleTimer2.TimedEvent _explorer;
 
-    /** Hook to inject and receive datagrams. */
+    /** <p>Hook to inject and receive datagrams. */
     protected I2PSession _session;
 
     /**
-     * Snark's destination cache, shared so a node the dial path has already failed to
+     * <p>Snark's destination cache, shared so a node the dial path has already failed to
      * resolve is not searched for again by the DHT, and vice versa. Null for a KRPC built
      * without one, which then keeps only the copy it stores on each node.
      */
     private final DestCache _destCache;
 
-    /** 20 byte random id. */
+    /** <p>20 byte random id. */
     private final byte[] _myID;
 
-    /** 20 byte random id. */
+    /** <p>20 byte random id. */
     private final NID _myNID;
 
-    /** 20 byte random id + 32 byte Hash + 2 byte port. */
+    /** <p>20 byte random id + 32 byte Hash + 2 byte port. */
     private final NodeInfo _myNodeInfo;
 
-    /** Unsigned datagrams. */
+    /** <p>Unsigned datagrams. */
     protected int _rPort;
 
-    /** Signed datagrams. */
+    /** <p>Signed datagrams. */
     protected int _qPort;
 
-    /** File storing known DHT nodes. */
+    /** <p>File storing known DHT nodes. */
     private final File _dhtFile;
-    /** Backup copy of the node file. */
+    /** <p>Backup copy of the node file. */
     private final File _backupDhtFile;
-    /** True between {@link #start()} and stop(), so the reply threads know to keep going. */
+    /** <p>True between {@link #start()} and stop(), so the reply threads know to keep going. */
     protected volatile boolean _isRunning;
-    /** True once the DHT has been joined. */
+    /** <p>True once the DHT has been joined. */
     private volatile boolean _hasBootstrapped;
 
-    /** Stats. */
+    /** <p>Stats. */
     private final AtomicLong _rxPkts = new AtomicLong();
 
-    /** DHT packets sent. */
+    /** <p>DHT packets sent. */
     private final AtomicLong _txPkts = new AtomicLong();
-    /** DHT bytes received. */
+    /** <p>DHT bytes received. */
     private final AtomicLong _rxBytes = new AtomicLong();
-    /** DHT bytes sent. */
+    /** <p>DHT bytes sent. */
     private final AtomicLong _txBytes = new AtomicLong();
 
     /**
-     * Datagrams read off the session and waiting to be parsed and answered. The session's
+     * <p>Datagrams read off the session and waiting to be parsed and answered. The session's
      * listener thread reads them and hands them over rather than working on them itself: that
      * thread carries every other message of the torrent's session, so a get_peers flood that
      * keeps it busy stalls the torrent's streaming as well as its DHT.
      */
     private final BlockingQueue<RxMessage> _rxQueue = new ArrayBlockingQueue<>(RX_QUEUE);
 
-    /** Datagrams dropped because the receive worker could not keep up. */
+    /** <p>Datagrams dropped because the receive worker could not keep up. */
     private final AtomicLong _rxDropped = new AtomicLong();
-    /** When the last "queue full" warning was logged. */
+    /** <p>When the last "queue full" warning was logged. */
     private volatile long _lastRxDropWarn;
 
-    /** The thread parsing and answering received datagrams, null while the DHT is stopped. */
+    /** <p>The thread parsing and answering received datagrams, null while the DHT is stopped. */
     private Receiver _receiver;
-    /** When the DHT was started. */
+    /** <p>When the DHT was started. */
     private long _started;
-    /** When the node list was last saved. */
+    /** <p>When the node list was last saved. */
     private long _nodesLastSaved;
 
-    /** All-zero NID used for pings. */
+    /** <p>All-zero NID used for pings. */
     public static final NID FAKE_NID = new NID(new byte[NID.HASH_LENGTH]);
 
-    /** Max number of nodes to return. BEP 5 says 8. */
+    /** <p>Max number of nodes to return. BEP 5 says 8. */
     private static final int K = 8;
 
     /**
-     * Max number of peers one get_peers message carries, in either direction - the reply
+     * <p>Max number of peers one get_peers message carries, in either direction - the reply
      * we send, and the reply we accept. BEP 5 bounds neither. The requester queries the
      * {@link #K} closest nodes and asks again later, so one reply does not have to hold
      * the whole swarm, and every entry is a 32-byte hash in a UDP packet: 64 addresses is
@@ -224,7 +224,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     static final int MAX_PEERS = 64;
 
     /**
-     * How many peer addresses one incoming get_peers reply may carry before the rest are
+     * <p>How many peer addresses one incoming get_peers reply may carry before the rest are
      * dropped. A partial hash is not an address, so it is not counted.
      *
      * @param offered how many addresses the reply holds
@@ -235,20 +235,20 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         return Math.min(offered, MAX_PEERS);
     }
 
-    /** Overloads error codes which start with 201. */
+    /** <p>Overloads error codes which start with 201. */
     private static final int REPLY_NONE = 0;
 
-    /** Reply code for a ping response. */
+    /** <p>Reply code for a ping response. */
     private static final int REPLY_PONG = 1;
-    /** Reply code for a peer response. */
+    /** <p>Reply code for a peer response. */
     private static final int REPLY_PEERS = 2;
-    /** Reply code for a node response. */
+    /** <p>Reply code for a node response. */
     private static final int REPLY_NODES = 3;
-    /** Reply code for a network failure. */
+    /** <p>Reply code for a network failure. */
     private static final int REPLY_NETWORK_FAIL = 4;
 
     /**
-     * The word for a reply type, so a log line never prints a bare code. The word
+     * <p>The word for a reply type, so a log line never prints a bare code. The word
      * is the greppable term - {@code "Type: peers"} finds every peer reply - so the
      * number is not repeated beside it.
      *
@@ -269,7 +269,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * The node ids of a collection of nodes, for the sub-list form of
+     * <p>The node ids of a collection of nodes, for the sub-list form of
      * {@link SnarkLogFormatter#nodeList}. A list line names a node by its id
      * only, so the port in {@code NodeInfo.toString()} does not eat the node's
      * share of the line.
@@ -287,22 +287,22 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * When true, generated NIDs must satisfy a cryptographic puzzle.
+     * <p>When true, generated NIDs must satisfy a cryptographic puzzle.
      */
     public static final boolean SECURE_NID = true;
 
-    /** How long since generated do we delete - BEP 5 says 10 minutes. */
+    /** <p>How long since generated do we delete - BEP 5 says 10 minutes. */
     private static final long MAX_TOKEN_AGE = 10 * (long) 60 * 1000;
 
-    /** Age limit for inbound crypto tokens. */
+    /** <p>Age limit for inbound crypto tokens. */
     private static final long MAX_INBOUND_TOKEN_AGE = MAX_TOKEN_AGE - 2 * 60 * 1000;
-    /** Outbound crypto tokens held at once. */
+    /** <p>Outbound crypto tokens held at once. */
     static final int MAX_OUTBOUND_TOKENS = 5000;
-    /** Cap on stored inbound tokens, enforced at put time as well as in the cleaner. */
+    /** <p>Cap on stored inbound tokens, enforced at put time as well as in the cleaner. */
     private static final int MAX_INBOUND_TOKENS = 5000;
 
     /**
-     * Datagrams the receive worker may have waiting in front of it. This is the throttle the
+     * <p>Datagrams the receive worker may have waiting in front of it. This is the throttle the
      * receive path always lacked: past it a datagram is dropped rather than queued, and the
      * session's listener thread is never allowed to wait.
      * <p>Two hundred and fifty-six, not sixty-four. On a live router on 2026-12-08 the
@@ -320,7 +320,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     static final int RX_QUEUE = 256;
 
     /**
-     * How long since sent we wait for a reply before treating the query as unanswered.
+     * <p>How long since sent we wait for a reply before treating the query as unanswered.
      * Measured on this router over 171 minutes: 15,000 DHT queries, 3,556 of them
      * unanswered - 24% - spread over 867 distinct nodes, and 34% of those nodes failed
      * exactly once. A node that answers slowly is not a deaf node, and at 75 seconds a
@@ -337,7 +337,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     static final long DEFAULT_QUERY_TIMEOUT = (long) 180 * 1000;
 
     /**
-     * How long one step of an exploration waits for one node before moving on. It has to
+     * <p>How long one step of an exploration waits for one node before moving on. It has to
      * outlast {@link #DEFAULT_QUERY_TIMEOUT}: a shorter wait gives up while the query is
      * still pending, so the reply, if it ever arrives, lands on a waiter nobody is waiting
      * on, and the step reports an answer that never came. Measured on this router, the
@@ -349,14 +349,14 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      */
     static final long EXPLORE_NODE_WAIT = DEFAULT_QUERY_TIMEOUT + 5 * 1000L;
 
-    /** Timeout for a destination lookup. */
+    /** <p>Timeout for a destination lookup. */
     private static final long DEST_LOOKUP_TIMEOUT = (long) 10 * 1000;
 
-    /** Stagger with other cleaners. */
+    /** <p>Stagger with other cleaners. */
     private static final long CLEAN_TIME = (long) 63 * 1000;
 
     /**
-     * Interval between DHT explorations. Package-visible so the blacklist window can be
+     * <p>Interval between DHT explorations. Package-visible so the blacklist window can be
      * pinned against it by test: a mark that expires before this pass runs is never seen
      * by the walk that would use it.
      *
@@ -365,7 +365,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     static final long EXPLORE_TIME = 10 * (long) 60 * 1000;
 
     /**
-     * How long a node stays blacklisted for the lightest offence - it failed to answer
+     * <p>How long a node stays blacklisted for the lightest offence - it failed to answer
      * {@link #BLACKLIST_FAILS} queries in a row. The mark has to outlast the walk that
      * would otherwise try it again: the explorer runs every {@link #EXPLORE_TIME}, so this
      * is a whole explore pass plus half again - the old five minutes always expired before
@@ -378,7 +378,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     static final long BLACKLIST_MINOR_TIME = 15 * (long) 60 * 1000;
 
     /**
-     * How long a node stays blacklisted for the heaviest offence - it keeps handing us data
+     * <p>How long a node stays blacklisted for the heaviest offence - it keeps handing us data
      * we cannot use. A node that answers nothing costs one attempt and a wait; a node that
      * answers with garbage costs the parse, a routing-table entry that cannot be trusted,
      * and every later query that believes what it said. So the mark for that offence
@@ -391,7 +391,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     static final long BLACKLIST_MAJOR_TIME = 60 * (long) 60 * 1000;
 
     /**
-     * Unanswered queries a node must rack up before the walks step over it. One lost
+     * <p>Unanswered queries a node must rack up before the walks step over it. One lost
      * datagram is not proof a node has gone away: measured over 171 minutes, 867 distinct
      * nodes failed to answer a query and 295 of them - 34% - failed exactly once, while
      * 135 nodes that had been marked went on to answer again. Marking on the first failure
@@ -406,7 +406,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     static final int BLACKLIST_FAILS = 5;
 
     /**
-     * How close together those unanswered queries have to be to count as one run. It is
+     * <p>How close together those unanswered queries have to be to count as one run. It is
      * exactly {@link #BLACKLIST_FAILS} query timeouts, so a node that is queried
      * continuously and never answers reaches the bar inside a single window, while a node
      * that fails once every half hour never does. A gap longer than this restarts the run.
@@ -416,23 +416,23 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      */
     static final long BLACKLIST_FAIL_WINDOW = BLACKLIST_FAILS * DEFAULT_QUERY_TIMEOUT;
 
-    /** Peers held in the DHT blacklist. */
+    /** <p>Peers held in the DHT blacklist. */
     private static final int BLACKLIST_MAX_PEERS = 500;
-    /** How often the local dht node list is saved, in milliseconds. */
+    /** <p>How often the local dht node list is saved, in milliseconds. */
     private static final long NODES_SAVE_TIME =
             30 * (long) 60 * 1000;
     /**
-     * File suffix for DHT persistent storage.
+     * <p>File suffix for DHT persistent storage.
      */
     public static final String DHT_FILE_SUFFIX = ".dht.dat";
 
-    /** Crypto tags sent per session. */
+    /** <p>Crypto tags sent per session. */
     private static final int SEND_CRYPTO_TAGS = 8;
-    /** Tag count below which more are sent. */
+    /** <p>Tag count below which more are sent. */
     private static final int LOW_CRYPTO_TAGS = 4;
 
     /**
-     * Create the DHT instance.
+     * <p>Create the DHT instance.
      *
      * @param ctx the I2P context supplying the log manager and random source
      * @param baseName generally "i2psnark"
@@ -443,7 +443,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Create the DHT instance sharing snark's destination answers.
+     * <p>Create the DHT instance sharing snark's destination answers.
      *
      * @param ctx the I2P context supplying the log manager and random source
      * @param baseName generally "i2psnark"
@@ -457,7 +457,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Create the DHT instance sharing state.
+     * <p>Create the DHT instance sharing state.
      *
      * @param ctx the I2P context, supplying the log manager, random source and router
      * @param baseName generally "i2psnark"
@@ -471,7 +471,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Create the DHT instance sharing state and destination answers.
+     * <p>Create the DHT instance sharing state and destination answers.
      *
      * @param ctx the I2P context, supplying the log manager, random source and router
      * @param baseName generally "i2psnark"
@@ -528,7 +528,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Whether tracker queries (get_peers and announce_peer) are served for the
+     * <p>Whether tracker queries (get_peers and announce_peer) are served for the
      * given infohash: all infohashes for the main instance in single-dest
      * mode, only the configured torrents for a per-torrent instance.
      *
@@ -540,7 +540,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Whether tracker queries are served for every infohash. Multi-dest
+     * <p>Whether tracker queries are served for every infohash. Multi-dest
      * mode passes false, keeping the main instance a routing-table-only node
      * so probing the primary destination never reveals torrents hosted on
      * per-torrent destinations.
@@ -555,7 +555,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Serve tracker queries for the given infohash in addition to any already
+     * <p>Serve tracker queries for the given infohash in addition to any already
      * served. A per-torrent DHT instance registers its own torrent; a pooled
      * destination registers each torrent assigned to it, so probing one
      * destination never reveals torrents hosted elsewhere.
@@ -568,7 +568,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Stop serving tracker queries for the given infohash. Called when a
+     * <p>Stop serving tracker queries for the given infohash. Called when a
      * torrent is removed from a pooled destination.
      *
      * @param ih the infohash to stop serving
@@ -578,7 +578,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Known nodes, not estimated total network size.
+     * <p>Known nodes, not estimated total network size.
      *
      * @return the number of known nodes
      */
@@ -587,7 +587,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * The UDP query port.
+     * <p>The UDP query port.
      *
      * @return the port number
      */
@@ -596,7 +596,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * The UDP response port.
+     * <p>The UDP response port.
      *
      * @return the port number
      */
@@ -605,7 +605,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Datagrams dropped because the receive queue was full, since this instance started.
+     * <p>Datagrams dropped because the receive queue was full, since this instance started.
      *
      * @return the count, 0 while the receive worker has always kept up
      * @since 0.9.72+
@@ -615,7 +615,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Ping. We don't have a NID yet so the node is presumed to be absent from our DHT.
+     * <p>Ping. We don't have a NID yet so the node is presumed to be absent from our DHT.
      * Non-blocking, does not wait for pong. If and when the pong is received the node will be
      * inserted in our DHT.
      */
@@ -625,7 +625,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Bootstrapping or background thread. Blocking! This is almost the same as getPeers().
+     * <p>Bootstrapping or background thread. Blocking! This is almost the same as getPeers().
      *
      * @param target the key we are searching for
      * @param maxNodes how many to contact
@@ -704,7 +704,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Local lookup only.
+     * <p>Local lookup only.
      *
      * @param ih a 20-byte info hash
      * @param max max to return
@@ -716,7 +716,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Find peers for a torrent, announcing to the closest annMax nodes found. This is an
+     * <p>Find peers for a torrent, announcing to the closest annMax nodes found. This is an
      * iterative lookup in the DHT. Blocking! Caller should run in a thread.
      *
      * @param ih the Info Hash (torrent)
@@ -741,7 +741,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Find peers for a torrent and leave the swarm alone - the same iterative get_peers
+     * <p>Find peers for a torrent and leave the swarm alone - the same iterative get_peers
      * as {@link #getPeersAndAnnounce}, with no announce afterwards. A torrent that is
      * only looking the metadata up holds no data for this swarm and is deleted minutes
      * later, so announcing it spends one announce_peer round trip per node and gets
@@ -760,7 +760,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * The iterative get_peers, with the announce that follows it optional.
+     * <p>The iterative get_peers, with the announce that follows it optional.
      *
      * @param ih the Info Hash (torrent)
      * @param max maximum number of peers to return
@@ -962,7 +962,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Announce to ourselves. Non-blocking.
+     * <p>Announce to ourselves. Non-blocking.
      *
      * @param ih the Info Hash (torrent)
      */
@@ -972,7 +972,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Announce somebody else we know about to ourselves. Non-blocking.
+     * <p>Announce somebody else we know about to ourselves. Non-blocking.
      *
      * @param ih the Info Hash (torrent)
      * @param peerHash the peer's Hash
@@ -983,7 +983,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Remove reference to ourselves in the local tracker. Use when shutting down the torrent
+     * <p>Remove reference to ourselves in the local tracker. Use when shutting down the torrent
      * locally. Non-blocking.
      *
      * @param ih the Info Hash (torrent)
@@ -994,7 +994,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Not recommended - use {@link #getPeersAndAnnounce}.
+     * <p>Not recommended - use {@link #getPeersAndAnnounce}.
      *
      * <p>Announce to the closest peers in the local DHT. This is NOT iterative - call getPeers()
      * first to get the closest peers into the local DHT. Blocking unless maxWait &lt;= 0 Caller
@@ -1028,6 +1028,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
+     * <p>
      * Announce to a single DHT peer. Blocking unless maxWait &lt;= 0 Caller should run in a thread.
      * For best results do a getPeers() first so we have a token.
      *
@@ -1099,7 +1100,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Start the DHT. Loads the DHT from file. Can't be restarted after stopping.
+     * <p>Start the DHT. Loads the DHT from file. Can't be restarted after stopping.
      */
     public synchronized void start() {
         if (_isRunning) return;
@@ -1125,7 +1126,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         _nodesLastSaved = _started;
     }
 
-    /** Stop everything. */
+    /** <p>Stop everything. */
     public synchronized void stop() {
         if (!_isRunning) return;
         _isRunning = false;
@@ -1158,7 +1159,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Clears the tracker and DHT data. Call after saving DHT data to disk.
+     * <p>Clears the tracker and DHT data. Call after saving DHT data to disk.
      */
     public void clear() {
         _tracker.stop();
@@ -1166,7 +1167,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Debug info, HTML formatted.
+     * <p>Debug info, HTML formatted.
      *
      * @return HTML string with DHT status information
      */
@@ -1217,7 +1218,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * How many nodes the walks are stepping over right now - the runs that have reached the
+     * <p>How many nodes the walks are stepping over right now - the runs that have reached the
      * blacklist bar, not every run still counting toward it. Counting the map itself would
      * report a node that has missed one reply as blacklisted.
      *
@@ -1235,7 +1236,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a ping query to a node, on the query port.
+     * <p>Send a ping query to a node, on the query port.
      * Blocking if we have to look up the dest for the nodeinfo.
      *
      * @param nInfo who to send it to
@@ -1253,7 +1254,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a find_node query to a node, on the query port.
+     * <p>Send a find_node query to a node, on the query port.
      * Blocking if we have to look up the dest for the nodeinfo.
      *
      * @param nInfo who to send it to
@@ -1274,7 +1275,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a get_peers query to a node, on the query port.
+     * <p>Send a get_peers query to a node, on the query port.
      * Blocking if we have to look up the dest for the nodeinfo.
      *
      * @param nInfo who to send it to
@@ -1306,7 +1307,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send an announce_peer query to a node, on the response port.
+     * <p>Send an announce_peer query to a node, on the response port.
      * Non-blocking, will fail if we don't have the dest for the nodeinfo.
      *
      * @param nInfo who to send it to
@@ -1334,7 +1335,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a pong response, on the response port used by all responses.
+     * <p>Send a pong response, on the response port used by all responses.
      *
      * @param nInfo who to send it to
      * @param msgID the message ID to respond to
@@ -1351,7 +1352,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a nodes response (no token).
+     * <p>Send a nodes response (no token).
      *
      * @param nInfo who to send it to
      * @param msgID the message ID to respond to
@@ -1363,7 +1364,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a nodes response (token is null for find_node, non-null for get_peers).
+     * <p>Send a nodes response (token is null for find_node, non-null for get_peers).
      *
      * @param nInfo who to send it to
      * @param msgID the message ID to respond to
@@ -1376,7 +1377,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a nodes response, optionally with BEP 33 scrape bloom filters.
+     * <p>Send a nodes response, optionally with BEP 33 scrape bloom filters.
      *
      * @param nInfo who to send it to
      * @param msgID the message ID to respond to
@@ -1406,7 +1407,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a peers response, optionally with BEP 33 scrape bloom filters.
+     * <p>Send a peers response, optionally with BEP 33 scrape bloom filters.
      *
      * @param nInfo who to send it to
      * @param msgID the message ID to respond to
@@ -1436,7 +1437,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
 
 
     /**
-     * Send a query message.
+     * <p>Send a query message.
      * Blocking if repliable and we must lookup b32.
      *
      * @param nInfo who to send it to
@@ -1498,7 +1499,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Send a response message.
+     * <p>Send a response message.
      *
      * @param nInfo who to send it to
      * @param msgID the message ID to respond to
@@ -1538,7 +1539,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * The destination for a node that lacks one: from snark's shared destination cache
+     * <p>The destination for a node that lacks one: from snark's shared destination cache
      * when it holds an answer, otherwise from a network-database search whose answer goes
      * back there. Blocking only when the search runs. Package-visible so the sharing can
      * be pinned by test.
@@ -1599,7 +1600,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Attach a resolved destination to a node, and say what was wrong when the
+     * <p>Attach a resolved destination to a node, and say what was wrong when the
      * destination is not the one the node's hash names.
      *
      * <p>Both ways of getting here can produce a mismatch that is not our bug: a
@@ -1640,7 +1641,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Lowest-level send message call.
+     * <p>Lowest-level send message call.
      *
      * @param dest the destination to send to
      * @param toPort the port to send to
@@ -1716,7 +1717,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Hand one received datagram to the receive thread. This runs on the session's
+     * <p>Hand one received datagram to the receive thread. This runs on the session's
      * listener thread, so it does nothing but queue the bytes: past the bounded queue a
      * datagram is dropped and counted rather than queued, which is the throttle the
      * receive path never had. The sender retransmits a repliable query, and a reply to
@@ -1744,7 +1745,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Dissect and handle one queued datagram. Runs on the receive thread, so the
+     * <p>Dissect and handle one queued datagram. Runs on the receive thread, so the
      * per-destination work and the reply send stay off the listener thread.
      *
      * @param msg the datagram taken off the queue
@@ -1771,7 +1772,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Handle an incoming datagram.
+     * <p>Handle an incoming datagram.
      *
      * @param from dest or null if it didn't come in on signed port
      * @param fromPort the sender's port, 1-65535 or 0 if unspecified
@@ -1839,11 +1840,11 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
     }
 
-    /** When the last full stack trace for a receive error was logged. */
+    /** <p>When the last full stack trace for a receive error was logged. */
     private volatile long _lastReceiveErrorLog;
 
     /**
-     * Handle and respond to an incoming query. Adds sender to our DHT.
+     * <p>Handle and respond to an incoming query. Adds sender to our DHT.
      *
      * @param msgID the message ID
      * @param dest the sender's destination, may be null for announce_peer method only
@@ -1936,7 +1937,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Remove any entries equal to ourselves from a list of candidate nodes.
+     * <p>Remove any entries equal to ourselves from a list of candidate nodes.
      * Peers may echo our own node entry back to us (we include our NID in every
      * query), and we must never query, respond to, or announce to ourselves.
      * Near-misses (same hash with a different NID or port) are kept; they are
@@ -1958,7 +1959,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Called when anything at all arrives from a node: it puts the node in the routing
+     * <p>Called when anything at all arrives from a node: it puts the node in the routing
      * table, restarts its run of unanswered queries, and takes it off the blacklist, so a
      * node that starts answering again is back in play for the next lookup. The exception
      * is a node marked for sending us unusable data - answering is what that node does, so
@@ -2009,7 +2010,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Called for bootstrap or for all nodes in a receiveNodes reply. Package private for
+     * <p>Called for bootstrap or for all nodes in a receiveNodes reply. Package private for
      * PersistDHT.
      *
      * @param nInfo the node heard about, whose NID timestamp is refreshed when newly added
@@ -2031,7 +2032,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * One unanswered query for this node. The node joins the blacklist - the set the
+     * <p>One unanswered query for this node. The node joins the blacklist - the set the
      * iterative walks step over - once {@link #BLACKLIST_FAILS} of its queries have gone
      * unanswered inside {@link #BLACKLIST_FAIL_WINDOW}, and it leaves again as soon as it
      * answers anything. The routing-table eviction is unchanged: {@link NID#timeout()}
@@ -2092,7 +2093,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * True if this node is on the blacklist - it has failed to answer
+     * <p>True if this node is on the blacklist - it has failed to answer
      * {@link #BLACKLIST_FAILS} queries inside {@link #BLACKLIST_FAIL_WINDOW}, or it has
      * handed us data we could not use, and its mark has not expired yet. The iterative
      * lookups step over these nodes instead of spending one of their limited attempts, and
@@ -2110,7 +2111,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * When this node reached the blacklist bar, or -1 if it has not. The age is what the
+     * <p>When this node reached the blacklist bar, or -1 if it has not. The age is what the
      * cleaner expires, and it is held in the map rather than on the node id, so a failure
      * arriving as a different {@link NID} instance for the same node refreshes the entry
      * the cleaner reads instead of leaving the old one to expire. Package private for the
@@ -2126,7 +2127,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * How many unanswered queries this node has counted in its current run. Package private
+     * <p>How many unanswered queries this node has counted in its current run. Package private
      * for the tests.
      *
      * @param nid the node id to look up
@@ -2139,7 +2140,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Called when a node answers and what it answers with is unusable - a node list with
+     * <p>Called when a node answers and what it answers with is unusable - a node list with
      * entries that do not parse. Unlike a timeout this is not a node having a bad minute:
      * it is a node that talks to us and talks nonsense, and that costs the parse, a
      * routing-table entry we cannot trust, and every later query that believes what it
@@ -2177,7 +2178,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * When a node's current mark stops holding the walks over, or -1 if it is not marked.
+     * <p>When a node's current mark stops holding the walks over, or -1 if it is not marked.
      * Package private for the tests, which pin the escalation: fifteen minutes for a deaf
      * node, doubling to an hour for one that keeps sending us unusable data.
      *
@@ -2191,30 +2192,30 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * One node's standing with us: its run of unanswered queries, how many heavy offences
+     * <p>One node's standing with us: its run of unanswered queries, how many heavy offences
      * it has racked up, and when its mark expires. Held in {@link #_blacklist} rather than
      * on the {@link NID} so that a fresh {@link NodeInfo} for the same node, as every
      * parsed reply hands the walk, counts into the same record instead of starting a new one.
      */
     static class BlacklistMark {
 
-        /** When this run began; a gap past {@link #BLACKLIST_FAIL_WINDOW} starts a new one. */
+        /** <p>When this run began; a gap past {@link #BLACKLIST_FAIL_WINDOW} starts a new one. */
         long _windowStart;
 
-        /** Unanswered queries counted in this run, counting from one. */
+        /** <p>Unanswered queries counted in this run, counting from one. */
         int _fails;
 
-        /** When this run last reached the bar, or 0 while it has not. */
+        /** <p>When this run last reached the bar, or 0 while it has not. */
         long _markedAt;
 
-        /** When the mark stops holding the walks over, in millis. */
+        /** <p>When the mark stops holding the walks over, in millis. */
         long _expiresAt;
 
-        /** Times this node has been marked for a heavy offence, counting from zero. */
+        /** <p>Times this node has been marked for a heavy offence, counting from zero. */
         int _majorOffences;
 
         /**
-         * Opens a record at the time of a node's first recent failure, with nothing
+         * <p>Opens a record at the time of a node's first recent failure, with nothing
          * counted yet - the caller counts it.
          *
          * @param now the time of that failure, in millis
@@ -2227,7 +2228,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
-         * How long to hold the mark, escalating with the offence. A node that is deaf, or
+         * <p>How long to hold the mark, escalating with the offence. A node that is deaf, or
          * that hands us unusable data for the first time, is held for
          * {@link #BLACKLIST_MINOR_TIME}; each further bad reply doubles that, up to
          * {@link #BLACKLIST_MAJOR_TIME}.
@@ -2247,7 +2248,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Handle and respond to the query.
+     * <p>Handle and respond to the query.
      *
      * @param msgID the message ID of the query
      * @param nInfo the node the query came from
@@ -2261,7 +2262,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Handle and respond to the query.
+     * <p>Handle and respond to the query.
      *
      * @param msgID the message ID of the query
      * @param nInfo the node the query came from
@@ -2289,7 +2290,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Pack the given nodes' data into a single byte array for a nodes response.
+     * <p>Pack the given nodes' data into a single byte array for a nodes response.
      *
      * @param nodes the nodes to pack
      * @return the packed node data
@@ -2304,7 +2305,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Handle and respond to the query.
+     * <p>Handle and respond to the query.
      *
      * @param msgID the message ID of the query
      * @param nInfo the node the query came from
@@ -2384,7 +2385,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Remember a token we are about to hand out, so the announce that comes back with it
+     * <p>Remember a token we are about to hand out, so the announce that comes back with it
      * can be traced to the node it was given to.
      *
      * @param token the token to remember
@@ -2406,7 +2407,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Whether the outbound token map can take another token.
+     * <p>Whether the outbound token map can take another token.
      *
      * @param size how many tokens the map holds now
      * @param cap the bound the map is held to
@@ -2418,6 +2419,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
+     * <p>
      * Handle and respond to the query. We have no node info here, it came on response port, we have
      * to get it from the token. So we can't verify that it came from the same peer, as BEP 5
      * specifies.
@@ -2457,7 +2459,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Handle the response and alert whoever sent the query it is responding to. Adds sender
+     * <p>Handle the response and alert whoever sent the query it is responding to. Adds sender
      * nodeinfo to our DHT.
      *
      * @param waiter the reply waiter for the original query
@@ -2540,7 +2542,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Receive concatenated 54-byte NodeInfos and return as a list. Adds all received nodeinfos
+     * <p>Receive concatenated 54-byte NodeInfos and return as a list. Adds all received nodeinfos
      * to our DHT.
      *
      * @param nInfo the peer the node list arrived from, used for logging only
@@ -2595,7 +2597,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Receive 32-byte hashes as peer list.
+     * <p>Receive 32-byte hashes as peer list.
      *
      * @param nInfo the peer the hash list arrived from, used for logging only
      * @param peers the list of peer hash values
@@ -2632,7 +2634,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * If node info was previously created with the dummy NID, replace it with the received NID.
+     * <p>If node info was previously created with the dummy NID, replace it with the received NID.
      *
      * @param nInfo the node the pong arrived from
      * @param nid the node ID from the reply, replacing the dummy NID if one was in use
@@ -2652,7 +2654,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Handle an error response.
+     * <p>Handle an error response.
      *
      * @param waiter the reply waiter for the original query
      * @param error the error data (1st item is error code, 2nd is message string)
@@ -2669,24 +2671,25 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         waiter.gotReply(errorCode, errorString); // this calls heardFrom()
     }
 
-    /** Callback for replies. */
+    /** <p>Callback for replies. */
     protected class ReplyWaiter extends SimpleTimer2.TimedEvent {
-        /** The message id being tracked. */
+        /** <p>The message id being tracked. */
         private final MsgID mid;
-        /** The node the request was sent to. */
+        /** <p>The node the request was sent to. */
         private final NodeInfo sentTo;
-        /** Runnable run when the reply arrives. */
+        /** <p>Runnable run when the reply arrives. */
         private final Runnable onReply;
-        /** Runnable run when the reply times out. */
+        /** <p>Runnable run when the reply times out. */
         private final Runnable onTimeout;
-        /** Reply code received, zero until it arrives. */
+        /** <p>Reply code received, zero until it arrives. */
         private volatile int replyCode;
-        /** Object sent with the request. */
+        /** <p>Object sent with the request. */
         private Object sentObject;
-        /** Object returned by the reply. */
+        /** <p>Object returned by the reply. */
         private Object replyObject;
 
         /**
+         * <p>
          * Either wait on this object with a timeout, or use non-null Runnables. Any sent data to be
          * remembered may be stored by {@link #setSentObject}. Reply object may be in getReplyObject().
          *
@@ -2704,7 +2707,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
-         * The destination the packet was sent to.
+         * <p>The destination the packet was sent to.
          *
          * @return the sent to
          */
@@ -2713,7 +2716,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
-         * Only used for get_peers, to save the Info Hash.
+         * <p>Only used for get_peers, to save the Info Hash.
          *
          * @param o the payload remembered alongside the query, read back by {@link #getSentObject()}
          */
@@ -2722,7 +2725,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
-         * The object stored with setSentObject().
+         * <p>The object stored with setSentObject().
          *
          * @return that stored with setSentObject()
          */
@@ -2731,7 +2734,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
-         * Should contain null if getReplyCode is REPLY_PONG. Should contain List&lt;Hash&gt; if
+         * <p>Should contain null if getReplyCode is REPLY_PONG. Should contain List&lt;Hash&gt; if
          * getReplyCode is REPLY_PEERS. Should contain List&lt;NodeInfo&gt; if getReplyCode is
          * REPLY_NODES. Should contain String if getReplyCode is &gt; 200.
          *
@@ -2742,7 +2745,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
-         * If nonzero, we got a reply, and {@link #getReplyObject()} may contain something.
+         * <p>If nonzero, we got a reply, and {@link #getReplyObject()} may contain something.
          *
          * @return code or 0 if no error
          */
@@ -2751,6 +2754,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
+         * <p>
          * Will notify this and run onReply. Also removes from _sentQueries and calls {@link #heardFrom}.
          * @param code the reply status code, as returned by {@link #getReplyCode()}
          * @param o the parsed reply payload, stored in getReplyObject()
@@ -2772,7 +2776,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
             }
         }
 
-        /** Timer callback on timeout. */
+        /** <p>Timer callback on timeout. */
         public void timeReached() {
             _sentQueries.remove(mid);
             if (onTimeout != null) {
@@ -2793,6 +2797,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
+         * <p>
          * Will notify this but not run onReply or onTimeout, or remove from _sentQueries, or call
          * heardFrom().
          */
@@ -2806,7 +2811,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Instruct the client that the given session has received a message.
+     * <p>Instruct the client that the given session has received a message.
      *
      * <p>Will be called only if you register via addMuxedSessionListener(). Will be called only for
      * the proto(s) and toPort(s) you register for.
@@ -2845,12 +2850,12 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
     }
 
-    /** For non-muxed. */
+    /** <p>For non-muxed. */
     @Override
     public void messageAvailable(I2PSession session, int msgId, long size) { /* no-op */ }
 
     /**
-     * Handle a reportAbuse message from the session.
+     * <p>Handle a reportAbuse message from the session.
      *
      * @param session the I2P session that reported the abuse, used only for context
      * @param severity the abuse severity
@@ -2859,7 +2864,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     public void reportAbuse(I2PSession session, int severity) { /* no-op */ }
 
     /**
-     * Handle a session disconnect.
+     * <p>Handle a session disconnect.
      *
      * @param session the I2P session that closed
      */
@@ -2872,7 +2877,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Handle a session error.
+     * <p>Handle a session error.
      *
      * @param session the I2P session that reported the error
      * @param message the error message
@@ -2886,7 +2891,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Drop expired outbound tokens, then trim toward MAX_OUTBOUND_TOKENS if
+     * <p>Drop expired outbound tokens, then trim toward MAX_OUTBOUND_TOKENS if
      * still over. Shared by the periodic cleaner and the put-time guard in
      * handleGetPeers, so a flood between cleaner runs cannot grow the map
      * without bound.
@@ -2909,21 +2914,21 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * One received datagram, waiting for the receive thread to work on it.
+     * <p>One received datagram, waiting for the receive thread to work on it.
      *
      * @since 0.9.72+
      */
     private static class RxMessage {
 
-        /** The port we received it on, {@link KRPC#_qPort} or {@link KRPC#_rPort}. */
+        /** <p>The port we received it on, {@link KRPC#_qPort} or {@link KRPC#_rPort}. */
         final int _toPort;
-        /** The sender's port, 1-65535 or 0 if unspecified. */
+        /** <p>The sender's port, 1-65535 or 0 if unspecified. */
         final int _fromPort;
-        /** The datagram payload, signed or raw, as read off the session. */
+        /** <p>The datagram payload, signed or raw, as read off the session. */
         final byte[] _payload;
 
         /**
-         * One message as it arrived, before it is decrypted and dispatched.
+         * <p>One message as it arrived, before it is decrypted and dispatched.
          *
          * @param toPort the port we received it on, {@link KRPC#_qPort} or {@link KRPC#_rPort}
          * @param fromPort the sender's port, 0 if it was not specified
@@ -2937,7 +2942,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * Takes datagrams off the receive queue and answers them. One thread, as the
+     * <p>Takes datagrams off the receive queue and answers them. One thread, as the
      * listener thread was before: the routing table, the token maps and the reply sends
      * are written by this thread alone, so nothing here needs a lock the listener did
      * not already hold. It exits when {@link #stop()} clears the running flag and
@@ -2947,10 +2952,10 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      */
     private class Receiver extends I2PAppThread {
 
-        /** How long to wait for a datagram before checking whether to keep going. */
+        /** <p>How long to wait for a datagram before checking whether to keep going. */
         private static final long RX_POLL_TIMEOUT = 1000;
 
-        /** Starts the thread. */
+        /** <p>Starts the thread. */
         Receiver() {
             super("DHTReceive");
             setDaemon(true);
@@ -2958,7 +2963,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
 
         /**
-         * Handles datagrams until the DHT stops. A datagram that cannot be parsed is
+         * <p>Handles datagrams until the DHT stops. A datagram that cannot be parsed is
          * logged by {@link #process(RxMessage)}, and anything else that throws is
          * caught here so one bad packet cannot leave the DHT deaf for the rest of the
          * torrent's uptime.
@@ -2984,10 +2989,10 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
     }
 
-    /** Periodic expiry pass over the nodes, the tokens and the blacklist. */
+    /** <p>Periodic expiry pass over the nodes, the tokens and the blacklist. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
 
-        /** Schedules the periodic cleanup pass. */
+        /** <p>Schedules the periodic cleanup pass. */
         public Cleaner() {
             super(SimpleTimer2.getInstance(), 7 * CLEAN_TIME);
         }
@@ -3069,11 +3074,11 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
     }
 
-    /** Fire off explorer thread. */
+    /** <p>Fire off explorer thread. */
     private class Explorer extends SimpleTimer2.TimedEvent {
 
         /**
-         * Schedules the next DHT exploration.
+         * <p>Schedules the next DHT exploration.
          *
          * @param delay the initial delay
          */
@@ -3093,10 +3098,10 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         }
     }
 
-    /** Explorer thread. */
+    /** <p>Explorer thread. */
     private class ExplorerThread implements Runnable {
 
-        /** Runs one DHT exploration. */
+        /** <p>Runs one DHT exploration. */
         private ExplorerThread() {}
         public void run() {
             // a throwing explore() or bootstrap must not end the explore

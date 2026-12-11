@@ -6,7 +6,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests the console form rate limiter's window.
+ * <p>Tests the console form rate limiter's window.
  * <p>
  * The limiter exists to slow down nonce guessing on a failed form submission.
  * It used to reset the POST count when a window expired without moving the
@@ -34,7 +34,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * Charge n POSTs in the current window.
+     * <p>Charge n POSTs in the current window.
      *
      * @param n how many to charge
      * @return how many were allowed
@@ -48,7 +48,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * The first submission opens a window and is allowed.
+     * <p>The first submission opens a window and is allowed.
      */
     @Test
     public void testFirstSubmissionAllowed() {
@@ -57,7 +57,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * A window admits MAX submissions and no more - the whole point.
+     * <p>A window admits MAX submissions and no more - the whole point.
      */
     @Test
     public void testBudgetExhaustedInsideTheWindow() {
@@ -67,7 +67,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * Once the window passes, submissions are admitted again - and the new
+     * <p>Once the window passes, submissions are admitted again - and the new
      * window is charged from the first one, not left at the old count.
      */
     @Test
@@ -80,7 +80,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * The regression: the limiter must still be limiting in the second, third
+     * <p>The regression: the limiter must still be limiting in the second, third
      * and fourth windows. With the window start never moving, every call past
      * the first minute took the expired branch and returned allowed, so an
      * attacker submitting one POST per minute was never counted twice.
@@ -96,7 +96,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * A POST just before the window boundary is still counted against the old
+     * <p>A POST just before the window boundary is still counted against the old
      * window, so the budget cannot be doubled by straddling the edge.
      */
     @Test
@@ -108,7 +108,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * Distinct keys must not share a budget - otherwise one noisy client
+     * <p>Distinct keys must not share a budget - otherwise one noisy client
      * locks everyone else out of the console.
      */
     @Test
@@ -122,7 +122,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * With no key to charge, the submission is allowed - the caller has nothing
+     * <p>With no key to charge, the submission is allowed - the caller has nothing
      * to attribute it to, and refusing every anonymous POST would break the
      * console for its one local user.
      */
@@ -136,7 +136,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * Idle budgets are reclaimed, live ones are not - the map has to stay
+     * <p>Idle budgets are reclaimed, live ones are not - the map has to stay
      * bounded without dropping a client that is still submitting.
      */
     @Test
@@ -150,7 +150,7 @@ public class FormRateLimitTest {
     }
 
     /**
-     * Exactly two windows of idleness is the reclaim point, not one less.
+     * <p>Exactly two windows of idleness is the reclaim point, not one less.
      */
     @Test
     public void testCleanupKeepsEntriesUnderTheIdleThreshold() {

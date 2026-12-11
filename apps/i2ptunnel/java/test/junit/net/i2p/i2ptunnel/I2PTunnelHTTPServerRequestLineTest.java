@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What the HTTP server log carries about a request it forwards.
+ * <p>What the HTTP server log carries about a request it forwards.
  *
  * <p>At info the server dumped the whole request header block for every request
  * - three or four lines each, 2,132 records in an 18-minute ring - the same text
@@ -20,17 +20,17 @@ import org.junit.Test;
 public class I2PTunnelHTTPServerRequestLineTest {
 
     /**
-     * Runs the cases. The helper under test is static and holds nothing, so no
+     * <p>Runs the cases. The helper under test is static and holds nothing, so no
      * tunnel or socket is needed.
      */
     public I2PTunnelHTTPServerRequestLineTest() {
     }
 
-    /** The tunnel label, as the server builds it: nickname then bracketed address. */
+    /** <p>The tunnel label, as the server builds it: nickname then bracketed address. */
     private static final String TUNNEL = "ZzzOT [by7luzwh]";
 
     /**
-     * One line, naming the request and the tunnel it arrived on.
+     * <p>One line, naming the request and the tunnel it arrived on.
      */
     @Test
     public void oneLineNamesTheRequestAndTheTunnel() {
@@ -41,7 +41,7 @@ public class I2PTunnelHTTPServerRequestLineTest {
     }
 
     /**
-     * The header block is not part of the info line - it is debug detail, and
+     * <p>The header block is not part of the info line - it is debug detail, and
      * duplicating it at info is what made every request cost several lines.
      */
     @Test
@@ -53,7 +53,7 @@ public class I2PTunnelHTTPServerRequestLineTest {
     }
 
     /**
-     * The tunnel is named once. The old line put the label in the head and then
+     * <p>The tunnel is named once. The old line put the label in the head and then
      * again after the arrow.
      */
     @Test
@@ -64,7 +64,7 @@ public class I2PTunnelHTTPServerRequestLineTest {
     }
 
     /**
-     * A HEAD request is reported like any other - the old info arm skipped
+     * <p>A HEAD request is reported like any other - the old info arm skipped
      * anything whose command contained "head", so a HEAD left no record at all.
      */
     @Test
@@ -74,7 +74,7 @@ public class I2PTunnelHTTPServerRequestLineTest {
     }
 
     /**
-     * The brackets on the line are only the ones around the destination prefix -
+     * <p>The brackets on the line are only the ones around the destination prefix -
      * the form the console linkifier turns into a link.
      */
     @Test
@@ -87,7 +87,7 @@ public class I2PTunnelHTTPServerRequestLineTest {
     }
 
     /**
-     * The arrow points at words, not at a value: the outcome of the request is
+     * <p>The arrow points at words, not at a value: the outcome of the request is
      * stated before the measurements follow it.
      */
     @Test

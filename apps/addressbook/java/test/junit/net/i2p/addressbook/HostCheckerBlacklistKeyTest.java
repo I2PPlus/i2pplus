@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins {@code HostChecker.blacklistKey(String)}: the fold a blacklisted host is
+ * <p>Pins {@code HostChecker.blacklistKey(String)}: the fold a blacklisted host is
  * stored with, and the fold the lookup uses, must be the same one and must not
  * depend on the JVM's default locale.
  *
@@ -27,27 +27,27 @@ public class HostCheckerBlacklistKeyTest {
     private Locale _saved;
 
     /**
-     * Runs the cases; the rule under test is a static function. Saves the default
+     * <p>Runs the cases; the rule under test is a static function. Saves the default
      * locale so a case that changes it cannot leak into another test.
      *
      * @since 0.9.72+
      */
     public HostCheckerBlacklistKeyTest() {}
 
-    /** Remembers the JVM default locale before any case changes it. */
+    /** <p>Remembers the JVM default locale before any case changes it. */
     @Before
     public void saveLocale() {
         _saved = Locale.getDefault();
     }
 
-    /** Puts the JVM default locale back. */
+    /** <p>Puts the JVM default locale back. */
     @After
     public void restoreLocale() {
         Locale.setDefault(_saved);
     }
 
     /**
-     * The key for a host is its trimmed, lower-case form - the ordinary case, in
+     * <p>The key for a host is its trimmed, lower-case form - the ordinary case, in
      * the ordinary locale.
      */
     @Test
@@ -57,7 +57,7 @@ public class HostCheckerBlacklistKeyTest {
     }
 
     /**
-     * Under Turkish, the default-locale fold turns an ASCII 'I' into a dotless ı,
+     * <p>Under Turkish, the default-locale fold turns an ASCII 'I' into a dotless ı,
      * so the stored form and the looked-up form of the same host stop being equal.
      * This is the bug: the file entry and the check disagree, and the host is not
      * recognised as blacklisted.
@@ -71,7 +71,7 @@ public class HostCheckerBlacklistKeyTest {
     }
 
     /**
-     * The two sides of the lookup must agree with each other, not merely be
+     * <p>The two sides of the lookup must agree with each other, not merely be
      * lower-case: the file entry and the host being checked fold to one key.
      */
     @Test
@@ -83,7 +83,7 @@ public class HostCheckerBlacklistKeyTest {
     }
 
     /**
-     * Azerbaijani folds the same way as Turkish, and the dotted capital I folds to
+     * <p>Azerbaijani folds the same way as Turkish, and the dotted capital I folds to
      * an 'i' plus a combining mark under the default locale, which changes the
      * length of the key as well as its letters.
      */
@@ -94,7 +94,7 @@ public class HostCheckerBlacklistKeyTest {
     }
 
     /**
-     * An entry that is only whitespace folds to the empty string, which is what
+     * <p>An entry that is only whitespace folds to the empty string, which is what
      * the loader tests for before adding it to the set.
      */
     @Test

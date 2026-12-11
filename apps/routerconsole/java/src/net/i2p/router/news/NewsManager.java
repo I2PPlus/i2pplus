@@ -24,7 +24,7 @@ import net.i2p.util.TranslateReader;
 import org.cybergarage.xml.Node;
 
 /**
- * Manages I2P router news entries with in-memory storage and disk persistence.
+ * <p>Manages I2P router news entries with in-memory storage and disk persistence.
  * <p>
  * Maintains current news entries in memory while providing methods
  * to add new entries and persist them to disk storage. Handles
@@ -39,27 +39,27 @@ import org.cybergarage.xml.Node;
  */
 public class NewsManager implements ClientApp {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The log for the news. */
+    /** <p>The log for the news. */
     private final Log _log;
-    /** The manager registering the news app. */
+    /** <p>The manager registering the news app. */
     private final ClientAppManager _cmgr;
-    /** The state of the news client app. */
+    /** <p>The state of the news client app. */
     private volatile ClientAppState _state = UNINITIALIZED;
-    /** The current news entries. */
+    /** <p>The current news entries. */
     private List<NewsEntry> _currentNews;
 
 
     /**
-     * ClientApp name this manager registers under with the update manager.
+     * <p>ClientApp name this manager registers under with the update manager.
      */
     public static final String APP_NAME = "news";
-    /** The bundle of the translated news strings. */
+    /** <p>The bundle of the translated news strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.news.messages";
 
     /**
-     * Create a news manager and mark it initialized; no news is fetched until
+     * <p>Create a news manager and mark it initialized; no news is fetched until
      * the client app is started.
      *
      * @param ctx the application context supplying the log manager and config
@@ -75,7 +75,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * Return the current news entries, loading them from disk on first call.
+     * <p>Return the current news entries, loading them from disk on first call.
      *
      * @return non-null, sorted by updated date, newest first
      */
@@ -94,7 +94,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * Store each entry.
+     * <p>Store each entry.
      * Old entries are always overwritten, as they may change even without the updated date changing.
      * Does NOT update the NewsEntry list.
      *
@@ -106,7 +106,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * Add or replace each entry in the list.
+     * <p>Add or replace each entry in the list.
      * Does NOT store them to disk.
      *
      * @param entries the entries to add or replace, matched against existing entries
@@ -133,7 +133,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * ClientApp interface method. Loads the persisted news, sets the state to
+     * <p>ClientApp interface method. Loads the persisted news, sets the state to
      * running, and registers for state change notifications.
      */
     @Override
@@ -146,14 +146,14 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @param args unused; the {@link ClientApp} contract allows stopArgs from
      * {@code clients.config}, but shutdown only sets the state to STOPPED
      */
     @Override
     public synchronized void shutdown(String[] args) {changeState(STOPPED);}
     /**
-     * Current app state.
+     * <p>Current app state.
      *
      * @return the current {@link ClientAppState}, {@code INITIALIZED} once
      * constructed and {@code STARTING}, {@code RUNNING} or
@@ -162,14 +162,14 @@ public class NewsManager implements ClientApp {
     @Override
     public ClientAppState getState() {return _state;}
     /**
-     * The app's internal name.
+     * <p>The app's internal name.
      *
      * @return the app name {@code news}, the key this app is registered under
      */
     @Override
     public String getName() {return APP_NAME;}
     /**
-     * The app's display name.
+     * <p>The app's display name.
      *
      * @return the display name
      */
@@ -177,7 +177,7 @@ public class NewsManager implements ClientApp {
     public String getDisplayName() {return "News Manager";}
 
     /**
-     * Changes the state of the client app.
+     * <p>Changes the state of the client app.
      *
      * @param state the new state
      */
@@ -187,7 +187,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * Reads the news saved by a previous run.
+     * <p>Reads the news saved by a previous run.
      *
      * @return the saved entries
      */
@@ -199,7 +199,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * The initial (Welcome to I2P) news.
+     * <p>The initial (Welcome to I2P) news.
      *
      * @return entry with first-installed date stamp, or null
      * @since 0.9.28
@@ -214,7 +214,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * Reads the news shipped with the router.
+     * <p>Reads the news shipped with the router.
      *
      * @return the built-in entries
      */
@@ -242,7 +242,7 @@ public class NewsManager implements ClientApp {
     }
 
     /**
-     * Used for initialNews.xml and news.xml.
+     * <p>Used for initialNews.xml and news.xml.
      *
      * @param newsContent the raw news file contents to scan for headings
      * @param addMissingDiv true for initialNews, false for news.xml

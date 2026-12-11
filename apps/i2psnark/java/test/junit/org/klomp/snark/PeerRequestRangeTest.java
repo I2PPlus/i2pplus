@@ -11,7 +11,7 @@ import java.io.IOException;
 import org.junit.Test;
 
 /**
- * Pins that a requested block has to fit inside the piece it names.
+ * <p>Pins that a requested block has to fit inside the piece it names.
  *
  * <p>The request gate checked that the block starts inside the piece and that its
  * length is under the part cap, but never that it ends there. A peer asking for
@@ -26,24 +26,24 @@ import org.junit.Test;
  */
 public class PeerRequestRangeTest {
 
-    /** Piece length of the fixture torrent. */
+    /** <p>Piece length of the fixture torrent. */
     private static final int PIECE_LEN = 16384;
 
-    /** Total length of the fixture torrent, which leaves the last piece short. */
+    /** <p>Total length of the fixture torrent, which leaves the last piece short. */
     private static final long TOTAL_LEN = 30000L;
 
-    /** Bytes in the final piece of the fixture torrent. */
+    /** <p>Bytes in the final piece of the fixture torrent. */
     private static final int LAST_LEN = (int) (TOTAL_LEN - PIECE_LEN);
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PeerRequestRangeTest() {}
 
     /**
-     * An unchoked peer state on the two-piece fixture torrent, asking through the
+     * <p>An unchoked peer state on the two-piece fixture torrent, asking through the
      * given connection. Unchoked so the request reaches the range check rather than
      * the choke guard.
      *
@@ -63,7 +63,7 @@ public class PeerRequestRangeTest {
     }
 
     /**
-     * A connection that accepts everything queued to it, so the only reason a block
+     * <p>A connection that accepts everything queued to it, so the only reason a block
      * does not reach it is the gate under test.
      *
      * @return a mocked send connection with an empty queue
@@ -75,7 +75,7 @@ public class PeerRequestRangeTest {
     }
 
     /**
-     * The defect: one byte past the end of the piece. The start is inside, the length
+     * <p>The defect: one byte past the end of the piece. The start is inside, the length
      * is under the cap, and the read walks into the next piece.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -89,7 +89,7 @@ public class PeerRequestRangeTest {
     }
 
     /**
-     * The same request with the last byte of the piece is served: the gate refuses
+     * <p>The same request with the last byte of the piece is served: the gate refuses
      * overruns, not blocks that end exactly on the piece boundary.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -103,7 +103,7 @@ public class PeerRequestRangeTest {
     }
 
     /**
-     * A whole block that starts inside a piece and ends past it is refused too - this
+     * <p>A whole block that starts inside a piece and ends past it is refused too - this
      * is the shape that served bytes belonging to the following pieces.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -117,7 +117,7 @@ public class PeerRequestRangeTest {
     }
 
     /**
-     * The final piece is short, so a block that fits the nominal piece length runs off
+     * <p>The final piece is short, so a block that fits the nominal piece length runs off
      * the end of the torrent, which is where the storage layer throws.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -132,7 +132,7 @@ public class PeerRequestRangeTest {
     }
 
     /**
-     * A block covering the whole short final piece is served, so the gate does not
+     * <p>A block covering the whole short final piece is served, so the gate does not
      * refuse the last piece's legitimate tail reads.
      *
      * @throws Throwable on a bencode error in the fixture

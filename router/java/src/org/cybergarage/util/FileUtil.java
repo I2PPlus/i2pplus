@@ -11,18 +11,19 @@ import java.io.FileInputStream;
 import java.util.Locale;
 
 /**
+ * <p>
  * Utility class for file operations and XML file detection. This class provides static methods for
  * loading file contents into byte arrays and checking if files have XML extensions.
  */
 public final class FileUtil {
     /**
-     * Constructor. The loaders and the extension test below are static functions
+     * <p>Constructor. The loaders and the extension test below are static functions
      * of their file arguments, so an instance carries no state.
      */
     public FileUtil() {}
 
     /**
-     * Loads the entire contents of a file into a byte array.
+     * <p>Loads the entire contents of a file into a byte array.
      *
      * @param fileName the path to the file to load
      * @return the file contents as a byte array, or empty array if an error occurs
@@ -38,7 +39,7 @@ public final class FileUtil {
     }
 
     /**
-     * Loads the entire contents of a File object into a byte array.
+     * <p>Loads the entire contents of a File object into a byte array.
      *
      * @param file the File object to load
      * @return the file contents as a byte array, or empty array if an error occurs
@@ -54,7 +55,7 @@ public final class FileUtil {
     }
 
     /**
-     * Loads the entire contents of a FileInputStream into a byte array.
+     * <p>Loads the entire contents of a FileInputStream into a byte array.
      *
      * @param fin the FileInputStream to read from
      * @return the stream contents as a byte array, or empty array if an error occurs
@@ -81,7 +82,7 @@ public final class FileUtil {
     }
 
     /**
-     * Checks if a filename has an XML extension.
+     * <p>Checks if a filename has an XML extension.
      *
      * @param name the filename to check
      * @return true if the filename ends with ".xml" (case-insensitive), false otherwise

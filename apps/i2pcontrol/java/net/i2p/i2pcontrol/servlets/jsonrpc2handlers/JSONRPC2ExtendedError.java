@@ -10,7 +10,7 @@ import com.thetransactioncompany.jsonrpc2.JSONRPC2Error;
  */
 
 /**
- * Represents a JSON-RPC 2.0 error that occured during the processing of a
+ * <p>Represents a JSON-RPC 2.0 error that occured during the processing of a
  * request. The implementation defined errors below use the reserved
  * range -32099 .. -32000.
  *
@@ -62,30 +62,30 @@ import com.thetransactioncompany.jsonrpc2.JSONRPC2Error;
  */
 public class JSONRPC2ExtendedError extends JSONRPC2Error {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = -6574632977222371077L;
 
-    /** Invalid password provided. */
+    /** <p>Invalid password provided. */
     public static final JSONRPC2Error INVALID_PASSWORD = new JSONRPC2ExtendedError(-32001, "Invalid password provided.");
 
-    /** No authentication token presented. */
+    /** <p>No authentication token presented. */
     public static final JSONRPC2Error NO_TOKEN = new JSONRPC2ExtendedError(-32002, "No authentication token presented.");
 
-    /** Authentication token doesn't exist. */
+    /** <p>Authentication token doesn't exist. */
     public static final JSONRPC2Error INVALID_TOKEN = new JSONRPC2ExtendedError(-32003, "Authentication token doesn't exist.");
 
-    /** Provided authentication token was expired and will be removed. */
+    /** <p>Provided authentication token was expired and will be removed. */
     public static final JSONRPC2Error TOKEN_EXPIRED = new JSONRPC2ExtendedError(-32004, "Provided authentication token was expired and will be removed.");
 
-    /** The version of the I2PControl API wasn't specified, but is required to be specified. */
+    /** <p>The version of the I2PControl API wasn't specified, but is required to be specified. */
     public static final JSONRPC2Error UNSPECIFIED_API_VERSION = new JSONRPC2ExtendedError(-32005, "The version of the I2PControl API wasn't specified, but is required to be specified.");
 
-    /** The version of the I2PControl API specified is not supported by I2PControl. */
+    /** <p>The version of the I2PControl API specified is not supported by I2PControl. */
     public static final JSONRPC2Error UNSUPPORTED_API_VERSION = new JSONRPC2ExtendedError(-32006, "The version of the I2PControl API specified is not supported by I2PControl.");
 
 
     /**
-     * Creates a new JSON-RPC 2.0 error with the specified code and
+     * <p>Creates a new JSON-RPC 2.0 error with the specified code and
      * message. The optional data is omitted.
      *
      * @param code    The error code (standard pre-defined or
@@ -98,7 +98,7 @@ public class JSONRPC2ExtendedError extends JSONRPC2Error {
 
 
     /**
-     * Creates a new JSON-RPC 2.0 error with the specified code,
+     * <p>Creates a new JSON-RPC 2.0 error with the specified code,
      * message and data.
      *
      * @param code    The error code (standard pre-defined or

@@ -8,24 +8,24 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Exercises {@link MessageValidator}'s two gates: the message-id duplicate
+ * <p>Exercises {@link MessageValidator}'s two gates: the message-id duplicate
  * filter and the expiry window built from {@link Router#CLOCK_FUDGE_FACTOR}.
  */
 public class MessageValidatorTest {
 
     /**
-     * A holder for one {@link MessageValidator}, built fresh for each test
+     * <p>A holder for one {@link MessageValidator}, built fresh for each test
      * method so the duplicate filter starts empty.
      */
     public MessageValidatorTest() {}
 
-    /** Shared context, skipped when the suite runs without one. */
+    /** <p>Shared context, skipped when the suite runs without one. */
     private static RouterContext _context;
-    /** Validator under test, built fresh for each test method. */
+    /** <p>Validator under test, built fresh for each test method. */
     private MessageValidator _validator;
 
     /**
-     * Grab the shared router context once for the class, and skip every test
+     * <p>Grab the shared router context once for the class, and skip every test
      * if the validator needs one that the suite cannot provide.
      */
     @BeforeClass
@@ -35,7 +35,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * Build a fresh validator for the test method, with its duplicate filter
+     * <p>Build a fresh validator for the test method, with its duplicate filter
      * empty.
      */
     @Before
@@ -46,7 +46,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * A message id the filter has not seen, expiring a minute out, passes.
+     * <p>A message id the filter has not seen, expiring a minute out, passes.
      */
     @Test
     public void testValidMessage() {
@@ -56,7 +56,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * A message three fudge factors past its expiry is rejected, well outside
+     * <p>A message three fudge factors past its expiry is rejected, well outside
      * the 1.5 fudge factors of clock slack the validator grants.
      */
     @Test
@@ -68,7 +68,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * A message expiring five fudge factors out is rejected: the future window
+     * <p>A message expiring five fudge factors out is rejected: the future window
      * is four fudge factors, so a peer cannot park a message in the NetDb
      * filter for an arbitrarily long time.
      */
@@ -81,7 +81,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * A message id seen twice inside its validity window is rejected the
+     * <p>A message id seen twice inside its validity window is rejected the
      * second time, and says so in words.
      */
     @Test
@@ -97,7 +97,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * Distinct message ids inside one validity window are not duplicates of
+     * <p>Distinct message ids inside one validity window are not duplicates of
      * each other.
      */
     @Test
@@ -111,7 +111,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * The expiration-only overload accepts a message that is still live and
+     * <p>The expiration-only overload accepts a message that is still live and
      * rejects one already past the fudge window, without consulting the id
      * filter at all.
      */
@@ -123,7 +123,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * One fudge factor past expiry is still accepted: the rejection threshold
+     * <p>One fudge factor past expiry is still accepted: the rejection threshold
      * is 1.5 fudge factors, the clock slack granted to a peer before its
      * messages are dropped.
      */
@@ -135,7 +135,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * The expiry reason carries a duration a reader can use, not a raw
+     * <p>The expiry reason carries a duration a reader can use, not a raw
      * millisecond count to divide by hand at 3am.
      */
     @Test
@@ -150,7 +150,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * The future-window reason names the wait as a duration as well, and keeps
+     * <p>The future-window reason names the wait as a duration as well, and keeps
      * it out of a parenthetical so it reads as a key-value segment beside the
      * rest of the line.
      */
@@ -167,7 +167,7 @@ public class MessageValidatorTest {
     }
 
     /**
-     * Restarting the validator empties the duplicate filter, so a message id
+     * <p>Restarting the validator empties the duplicate filter, so a message id
      * seen before the shutdown is accepted again afterwards.
      */
     @Test

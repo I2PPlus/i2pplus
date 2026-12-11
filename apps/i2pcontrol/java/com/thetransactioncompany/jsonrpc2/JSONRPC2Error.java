@@ -4,7 +4,7 @@ package com.thetransactioncompany.jsonrpc2;
 import org.json.simple.JsonObject;
 
 /**
- * Represents a JSON-RPC 2.0 error that occurred during the processing of a
+ * <p>Represents a JSON-RPC 2.0 error that occurred during the processing of a
  * request. This class is immutable.
  *
  * <p>The protocol expects error objects to be structured like this:
@@ -53,55 +53,55 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Serial version UID.
+	 * <p>Serial version UID.
 	 */
 	private static final long serialVersionUID = 4682571044532698806L;
 
 
 	/**
-	 * JSON parse error (-32700).
+	 * <p>JSON parse error (-32700).
 	 */
 	public static final JSONRPC2Error PARSE_ERROR = new JSONRPC2Error(-32700, "JSON parse error");
 
 
 	/**
-	 * Invalid JSON-RPC 2.0 request error (-32600).
+	 * <p>Invalid JSON-RPC 2.0 request error (-32600).
 	 */
 	public static final JSONRPC2Error INVALID_REQUEST = new JSONRPC2Error(-32600, "Invalid request");
 
 
 	/**
-	 * Method not found error (-32601).
+	 * <p>Method not found error (-32601).
 	 */
 	public static final JSONRPC2Error METHOD_NOT_FOUND = new JSONRPC2Error(-32601, "Method not found");
 
 
 	/**
-	 * Invalid parameters error (-32602).
+	 * <p>Invalid parameters error (-32602).
 	 */
 	public static final JSONRPC2Error INVALID_PARAMS = new JSONRPC2Error(-32602, "Invalid parameters");
 
 
 	/**
-	 * Internal JSON-RPC 2.0 error (-32603).
+	 * <p>Internal JSON-RPC 2.0 error (-32603).
 	 */
 	public static final JSONRPC2Error INTERNAL_ERROR = new JSONRPC2Error(-32603, "Internal error");
 
 
 	/**
-	 * The error code.
+	 * <p>The error code.
 	 */
 	private final int code;
 
 
 	/**
-	 * The optional error data.
+	 * <p>The optional error data.
 	 */
 	private final Object data;
 
 
 	/**
-	 * Appends the specified string to the message of a JSON-RPC 2.0 error.
+	 * <p>Appends the specified string to the message of a JSON-RPC 2.0 error.
 	 *
 	 * @param err The JSON-RPC 2.0 error. Must not be {@code null}.
 	 * @param apx The string to append to the original error message.
@@ -116,7 +116,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Sets the specified data to a JSON-RPC 2.0 error.
+	 * <p>Sets the specified data to a JSON-RPC 2.0 error.
 	 *
 	 * @param err  The JSON-RPC 2.0 error to have its data field set. Must
 	 *             not be {@code null}.
@@ -133,7 +133,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 error with the specified code and
+	 * <p>Creates a new JSON-RPC 2.0 error with the specified code and
 	 * message. The optional data is omitted.
 	 *
 	 * @param code    The error code (standard pre-defined or
@@ -147,7 +147,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 error with the specified code,
+	 * <p>Creates a new JSON-RPC 2.0 error with the specified code,
 	 * message and data.
 	 *
 	 * @param code    The error code (standard pre-defined or
@@ -165,7 +165,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Gets the JSON-RPC 2.0 error code.
+	 * <p>Gets the JSON-RPC 2.0 error code.
 	 *
 	 * @return The error code.
 	 */
@@ -176,7 +176,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Gets the JSON-RPC 2.0 error data.
+	 * <p>Gets the JSON-RPC 2.0 error data.
 	 *
 	 * @return The error data, {@code null} if none was specified.
 	 */
@@ -187,7 +187,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Sets the specified data to a JSON-RPC 2.0 error.
+	 * <p>Sets the specified data to a JSON-RPC 2.0 error.
 	 *
 	 * @param data Optional error data, must <a href="#map">map</a> to a
 	 *             valid JSON type.
@@ -201,7 +201,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Appends the specified string to the message of this JSON-RPC 2.0
+	 * <p>Appends the specified string to the message of this JSON-RPC 2.0
 	 * error.
 	 *
 	 * @param apx The string to append to the original error message.
@@ -215,7 +215,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Encode the error as a JSON object.
+	 * <p>Encode the error as a JSON object.
 	 *
 	 * @return A JSON object representation of this error object,
 	 *         as produced by {@link #toJSONObject}.
@@ -230,7 +230,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Returns a JSON object representation of this JSON-RPC 2.0 error.
+	 * <p>Returns a JSON object representation of this JSON-RPC 2.0 error.
 	 *
 	 * @return A JSON object representing this error object.
 	 */
@@ -248,7 +248,7 @@ public class JSONRPC2Error extends Exception {
 
 
 	/**
-	 * Serialises the error object to a JSON string.
+	 * <p>Serialises the error object to a JSON string.
 	 *
 	 * @return A JSON-encoded string representing this error object.
 	 */
@@ -260,7 +260,7 @@ public class JSONRPC2Error extends Exception {
 
 
  /**
-  * Overrides {@code Object.equals()}.
+  * <p>Overrides {@code Object.equals()}.
   *
   * @param object The object to compare to.
   *

@@ -30,36 +30,36 @@ import net.i2p.util.SecureFileOutputStream;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Bean for managing address book blacklist entries.
+ * <p>Bean for managing address book blacklist entries.
  * Supports hostnames, b32, and b64 addresses.
  */
 public class BlacklistBean extends BaseBean {
-    /** Blacklist bean for address blacklisting. */
+    /** <p>Blacklist bean for address blacklisting. */
     public BlacklistBean() {}
-    /** Path of the blacklist file. */
+    /** <p>Path of the blacklist file. */
     private String fileName;
-    /** The blacklist contents read from the file. */
+    /** <p>The blacklist contents read from the file. */
     private String content;
-    /** Contents shared between requests until the file changes. */
+    /** <p>Contents shared between requests until the file changes. */
     private static String cachedContent = null;
-    /** Modification time of the file the cache was read at. */
+    /** <p>Modification time of the file the cache was read at. */
     private static long lastModified = 0;
 
     /**
-     * The blacklist lines of {@link #cachedLinesContent} as a set, for O(1)
+     * <p>The blacklist lines of {@link #cachedLinesContent} as a set, for O(1)
      * exact-match lookups. Shared across bean instances, so a new bean does
      * not re-split the content per request; rebuilt when the content changes.
      */
     private static Set<String> cachedLines = null;
-    /** The content {@link #cachedLines} was built from. */
+    /** <p>The content {@link #cachedLines} was built from. */
     private static String cachedLinesContent = null;
-    /** Name of the blacklist file in the router directory. */
+    /** <p>Name of the blacklist file in the router directory. */
     private static final String BLACKLIST_FILE = "blacklist.txt";
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(BlacklistBean.class);
 
     /**
-     * Pattern to validate I2P addresses (hostnames, b32, b64). b64
+     * <p>Pattern to validate I2P addresses (hostnames, b32, b64). b64
      * destinations vary with key type: EdDSA ~128 chars, DSA 516 chars.
      */
     private static final Pattern I2P_ADDRESS_PATTERN = Pattern.compile(
@@ -69,7 +69,7 @@ public class BlacklistBean extends BaseBean {
     );
 
     /**
-     * Blacklist file path.
+     * <p>Blacklist file path.
      * @return the absolute path to the blacklist file
      */
     public String getFileName() {
@@ -80,7 +80,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * The file holding the host blacklist.
+     * <p>The file holding the host blacklist.
      * @return blacklist.txt in the addressbook directory
      */
     private File blacklistFile() {
@@ -88,14 +88,14 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Reload blacklist from file.
+     * <p>Reload blacklist from file.
      */
     private void reloadBlacklist() {
         synchronized(BlacklistBean.class) {locked_reloadBlacklist();}
     }
 
     /**
-     * Reload blacklist from file (synchronized wrapper).
+     * <p>Reload blacklist from file (synchronized wrapper).
      */
     private void locked_reloadBlacklist() {
         File file = blacklistFile();
@@ -152,14 +152,14 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Save blacklist to file.
+     * <p>Save blacklist to file.
      */
     private void save() {
         synchronized(BlacklistBean.class) {locked_save();}
     }
 
     /**
-     * Save blacklist to file (synchronized wrapper).
+     * <p>Save blacklist to file (synchronized wrapper).
      */
     private void locked_save() {
         File file = blacklistFile();
@@ -187,7 +187,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Check if an address is a valid I2P address.
+     * <p>Check if an address is a valid I2P address.
      * @param address the string to test for I2P address format
      * @return true if the address is a valid I2P address format, false otherwise
      */
@@ -199,7 +199,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * The blacklist lines of {@code content} as a lowercased set, for exact-match
+     * <p>The blacklist lines of {@code content} as a lowercased set, for exact-match
      * lookups. Rebuilt only when the content string changes, and shared across
      * bean instances so a fresh bean does not re-split the whole blacklist.
      * The set holds every trimmed line, including blanks and comments, so its
@@ -227,7 +227,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Check if an address is blacklisted.
+     * <p>Check if an address is blacklisted.
      * @param address the b32 address to look up, compared case-insensitively
      * @return true if the address is in the blacklist, false otherwise
      */
@@ -246,7 +246,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Check if an address is blacklisted, also considering the address-book
+     * <p>Check if an address is blacklisted, also considering the address-book
      * destination already known for it. This is the bulk-list check: the
      * alternate forms (b64 and b32) come from the caller's destination, so no
      * naming-service lookups are needed. A null destination falls back to
@@ -279,7 +279,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Check if a hostname is blacklisted (exact match).
+     * <p>Check if a hostname is blacklisted (exact match).
      * @param hostname the hostname to look for an exact match on
      * @return true if the hostname is in the blacklist, false otherwise
      */
@@ -288,7 +288,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Check if a b32 address is blacklisted (exact match or hostname match).
+     * <p>Check if a b32 address is blacklisted (exact match or hostname match).
      * @param b32 the b32 address to check
      * @return true if the b32 address or its resolved hostname is in the blacklist, false otherwise
      */
@@ -321,7 +321,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Check if a b64 address is blacklisted (exact match or hostname/b32 match).
+     * <p>Check if a b64 address is blacklisted (exact match or hostname/b32 match).
      * @param b64 the b64 address to check
      * @return true if the b64 address or its resolved names are in the blacklist, false otherwise
      */
@@ -363,7 +363,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Enhanced blacklist check that tries hostname, b32, and b64 variations.
+     * <p>Enhanced blacklist check that tries hostname, b32, and b64 variations.
      * @param address the address to try as hostname, b32 and b64 in turn
      * @return true if the address is found in the blacklist in any form, false otherwise
      */
@@ -404,7 +404,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Status messages for the UI.
+     * <p>Status messages for the UI.
      * @return HTML formatted status message
      */
     public String getMessages() {
@@ -429,7 +429,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Set the blacklist content.
+     * <p>Set the blacklist content.
      * @param content the new blacklist content
      */
     public void setContent(String content) {
@@ -437,7 +437,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Current blacklist content.
+     * <p>Current blacklist content.
      * @return the blacklist content, or empty string if not loaded
      */
     public String getContent() {
@@ -448,7 +448,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Add entries to the blacklist.
+     * <p>Add entries to the blacklist.
      * @param entries List of hostnames or addresses to add to the blacklist
      * @return Number of entries successfully added
      */
@@ -478,7 +478,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Load content directly from file, bypassing cache.
+     * <p>Load content directly from file, bypassing cache.
      * @return the file contents as a string, or empty string if file doesn't exist
      */
     private String loadContentFromFile() {
@@ -509,7 +509,7 @@ public class BlacklistBean extends BaseBean {
     }
 
     /**
-     * Append new entries to file.
+     * <p>Append new entries to file.
      * @param newEntries the entries to add
      * @param currentContent the current content of the file
      */

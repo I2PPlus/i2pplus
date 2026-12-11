@@ -8,7 +8,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * Tests that the extension table is matched by the extension, not by the
+ * <p>Tests that the extension table is matched by the extension, not by the
  * extension as the JVM's default locale happens to fold it.
  *
  * <p>The table is lowercase ASCII, so a URL is folded to lower case before it is
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class MimeTypeDetectorCaseTest {
 
     /**
-     * The table is lowercase and a plain lowercase URL matches it. This is the
+     * <p>The table is lowercase and a plain lowercase URL matches it. This is the
      * case that worked before the fold named a locale and is pinned so the fix
      * cannot break it.
      */
@@ -35,7 +35,7 @@ public class MimeTypeDetectorCaseTest {
     }
 
     /**
-     * An upper-case extension matches too - the URL is folded first - for the
+     * <p>An upper-case extension matches too - the URL is folded first - for the
      * extensions with no I in them, which every locale folds the same way.
      */
     @Test
@@ -46,7 +46,7 @@ public class MimeTypeDetectorCaseTest {
     }
 
     /**
-     * The extensions that carry an I are the ones at risk, so they are pinned on
+     * <p>The extensions that carry an I are the ones at risk, so they are pinned on
      * their own, in the default locale this build runs in.
      */
     @Test
@@ -57,7 +57,7 @@ public class MimeTypeDetectorCaseTest {
     }
 
     /**
-     * A query string is cut before the extension is compared, upper case and all.
+     * <p>A query string is cut before the extension is compared, upper case and all.
      */
     @Test
     public void testQueryStringIsCutBeforeTheExtension() {
@@ -66,7 +66,7 @@ public class MimeTypeDetectorCaseTest {
     }
 
     /**
-     * An extension the table does not hold is the safe default, and so is a
+     * <p>An extension the table does not hold is the safe default, and so is a
      * missing URL - neither is a locale question, and both are pinned so a fix
      * aimed at the fold cannot turn them into a null.
      */
@@ -78,7 +78,7 @@ public class MimeTypeDetectorCaseTest {
     }
 
     /**
-     * Under a Turkish default locale the fold is where the answer changes:
+     * <p>Under a Turkish default locale the fold is where the answer changes:
      * "TIF".toLowerCase() is "tıf" and "AVIF".toLowerCase() is "avıf", so the
      * entries for those types are unreachable unless the fold names a locale.
      */
@@ -99,7 +99,7 @@ public class MimeTypeDetectorCaseTest {
     }
 
     /**
-     * The same fold decides the caching whitelist, which is keyed by MIME type,
+     * <p>The same fold decides the caching whitelist, which is keyed by MIME type,
      * so a type that came out wrong because of the locale also misses the
      * immutable-cache entry. Pinned here as one chain: URL to type to rule.
      */

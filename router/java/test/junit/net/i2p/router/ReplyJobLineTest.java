@@ -12,7 +12,7 @@ import net.i2p.data.i2np.DatabaseStoreMessage;
 import net.i2p.data.i2np.I2NPMessage;
 
 /**
- * What the router says when it schedules the job that handles an incoming reply.
+ * <p>What the router says when it schedules the job that handles an incoming reply.
  *
  * <p>The record ran 852 times in eleven minutes and reported the class of the
  * message registry's wrapper - {@code OutNetMessage}, the same word on every line
@@ -25,20 +25,20 @@ import net.i2p.data.i2np.I2NPMessage;
  */
 public class ReplyJobLineTest {
 
-    /** The router context the job and the registry entry need. */
+    /** <p>The router context the job and the registry entry need. */
     private final RouterContext _ctx;
 
     /**
-     * Builds a context for the job and the outbound message.
+     * <p>Builds a context for the job and the outbound message.
      */
     public ReplyJobLineTest() {
         _ctx = RouterTestHelper.newContext();
     }
 
-    /** A job of a distinct class, as the job queue hands one over. */
+    /** <p>A job of a distinct class, as the job queue hands one over. */
     private static class MatchJob extends JobImpl {
         /**
-         * Registers the job with the context.
+         * <p>Registers the job with the context.
          *
          * @param ctx the router context
          */
@@ -47,14 +47,14 @@ public class ReplyJobLineTest {
         }
 
         /**
-         * Does nothing - the line is built before the job runs.
+         * <p>Does nothing - the line is built before the job runs.
          */
         @Override
         public void runJob() {
         }
 
         /**
-         * Names the job for the job queue's own reports.
+         * <p>Names the job for the job queue's own reports.
          *
          * @return the job's name
          */
@@ -64,7 +64,7 @@ public class ReplyJobLineTest {
         }
     }
 
-    /** A peer hash with predictable bytes. */
+    /** <p>A peer hash with predictable bytes. */
     private static Hash peerHash() {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) (i + 1);}
@@ -72,7 +72,7 @@ public class ReplyJobLineTest {
     }
 
     /**
-     * Builds the record under test.
+     * <p>Builds the record under test.
      *
      * @param original the message we sent, wrapped as the registry holds it
      * @return the record for scheduling that message's reply job
@@ -84,7 +84,7 @@ public class ReplyJobLineTest {
     }
 
     /**
-     * The message we were waiting for is named by its own class, not by the class
+     * <p>The message we were waiting for is named by its own class, not by the class
      * of the registry's wrapper - a line that says {@code OutNetMessage} on every
      * pass says nothing at all.
      */
@@ -97,7 +97,7 @@ public class ReplyJobLineTest {
     }
 
     /**
-     * A registry placeholder with no message says so instead of printing the
+     * <p>A registry placeholder with no message says so instead of printing the
      * wrapper's class or a bare null.
      */
     @Test
@@ -108,7 +108,7 @@ public class ReplyJobLineTest {
     }
 
     /**
-     * The job is named by its id and its class, with no brackets around either -
+     * <p>The job is named by its id and its class, with no brackets around either -
      * the console log viewer reads a bracketed value as a hash and renders this as
      * a broken link.
      */
@@ -123,7 +123,7 @@ public class ReplyJobLineTest {
     }
 
     /**
-     * The only brackets on the record are the sender's hash, the one value the log
+     * <p>The only brackets on the record are the sender's hash, the one value the log
      * viewer resolves, and it is the six characters of a router hash, not a full
      * base64 key.
      */
@@ -136,7 +136,7 @@ public class ReplyJobLineTest {
     }
 
     /**
-     * The reply's class and its message id are named values on their own lines, not
+     * <p>The reply's class and its message id are named values on their own lines, not
      * prose run on after the job - the old line read "for original message class X
      * with reply message class Y" with no separator between the two classes.
      */
@@ -151,7 +151,7 @@ public class ReplyJobLineTest {
     }
 
     /**
-     * Every emitted line fits the log budget, with the longest class names and the
+     * <p>Every emitted line fits the log budget, with the longest class names and the
      * widest message id the fields can carry.
      */
     @Test

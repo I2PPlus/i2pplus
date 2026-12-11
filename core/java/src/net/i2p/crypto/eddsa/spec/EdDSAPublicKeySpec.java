@@ -5,20 +5,20 @@ import net.i2p.crypto.eddsa.math.GroupElement;
 import java.security.spec.KeySpec;
 
 /**
- * EdDSA public key specification.
+ * <p>EdDSA public key specification.
  *
  * @since 0.9.15
  */
 public class EdDSAPublicKeySpec implements KeySpec {
-    /** The public key's point. */
+    /** <p>The public key's point. */
     private final GroupElement A;
-    /** The negated point, computed on first use. */
+    /** <p>The negated point, computed on first use. */
     private GroupElement Aneg = null;
-    /** The curve parameters the key belongs to. */
+    /** <p>The curve parameters the key belongs to. */
     private final EdDSAParameterSpec spec;
 
     /**
-     * Create a new EdDSA public key specification from a byte array.
+     * <p>Create a new EdDSA public key specification from a byte array.
      *
      * @param pk the public key
      * @param spec the parameter specification for this key
@@ -32,7 +32,7 @@ public class EdDSAPublicKeySpec implements KeySpec {
     }
 
     /**
-     * Public key specification from a group element.
+     * <p>Public key specification from a group element.
      *
      * @param aPoint The public key group element.
      * @param spec The parameter specification for this key.
@@ -43,7 +43,7 @@ public class EdDSAPublicKeySpec implements KeySpec {
     }
 
     /**
-     * Returns the public key group element.
+     * <p>Returns the public key group element.
      *
      * @return the public key group element
      */
@@ -52,7 +52,7 @@ public class EdDSAPublicKeySpec implements KeySpec {
     }
 
     /**
-     * Returns the negation of the public key group element.
+     * <p>Returns the negation of the public key group element.
      * The result is lazily computed and cached.
      *
      * @return the negated public key group element
@@ -68,7 +68,7 @@ public class EdDSAPublicKeySpec implements KeySpec {
     }
 
     /**
-     * Returns the parameter specification for this key.
+     * <p>Returns the parameter specification for this key.
      *
      * @return the parameter specification
      */

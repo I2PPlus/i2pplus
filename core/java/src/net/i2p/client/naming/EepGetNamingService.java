@@ -16,7 +16,7 @@ import net.i2p.data.Destination;
 import net.i2p.util.EepGet;
 
 /**
- * A network-based naming service using HTTP, with in-memory caching.
+ * <p>A network-based naming service using HTTP, with in-memory caching.
  * Fetches from one or more remote (in-i2p) CGI services using HTTP GET.
  * <p>
  * The remote HTTP service takes a CGI parameter and must return (only) the
@@ -37,15 +37,15 @@ import net.i2p.util.EepGet;
  */
 public class EepGetNamingService extends DummyNamingService {
 
-    /** Property listing the naming sites to query. */
+    /** <p>Property listing the naming sites to query. */
     private static final String PROP_EEPGET_LIST = "i2p.naming.eepget.list";
-    /** The naming sites queried when the property is unset. */
+    /** <p>The naming sites queried when the property is unset. */
     private static final String DEFAULT_EEPGET_LIST = "http://i2host.i2p/cgi-bin/i2hostquery?";
-    /** Characters allowed in a name being looked up. */
+    /** <p>Characters allowed in a name being looked up. */
     private static final Pattern VALID_DEST_CHARS = Pattern.compile("[a-zA-Z0-9~-]");
 
     /**
-     * The naming service should only be constructed and accessed through the
+     * <p>The naming service should only be constructed and accessed through the
      * application context.  This constructor should only be used by the
      * appropriate application context itself.
      *
@@ -56,7 +56,7 @@ public class EepGetNamingService extends DummyNamingService {
     }
 
     /**
-     * Reads the naming sites from the config.
+     * <p>Reads the naming sites from the config.
      *
      * @return the sites to try, in order
      */
@@ -104,11 +104,11 @@ public class EepGetNamingService extends DummyNamingService {
     }
 
     // FIXME allow larger Dests for non-null Certs
-    /** Largest response accepted for a destination, allowing for the headers. */
+    /** <p>Largest response accepted for a destination, allowing for the headers. */
     private static final int MAX_RESPONSE = DEST_SIZE + 68 + 10; // allow for hostname= and some trailing stuff
 
     /**
-     * Fetches one destination from a naming site.
+     * <p>Fetches one destination from a naming site.
      *
      * @param url the site's query URL
      * @param hostname the name being looked up

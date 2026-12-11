@@ -11,7 +11,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Handles match processing for flood-only search operations.
+ * <p>Handles match processing for flood-only search operations.
  * <p>
  * This job processes responses to flood-only searches, determining success or failure
  * based on received database store messages. It coordinates with the parent search job
@@ -21,15 +21,15 @@ import net.i2p.util.Log;
  * search strategies where responses are processed asynchronously.
  */
 class FloodOnlyLookupMatchJob extends JobImpl implements ReplyJob {
-    /** The log. */
+    /** <p>The log. */
     protected final Log _log;
-    /** The parent search job. */
+    /** <p>The parent search job. */
     protected final FloodSearchJob _search;
-    /** Whether the match was successful. */
+    /** <p>Whether the match was successful. */
     protected volatile boolean _success;
 
     /**
-     * Match job for a flood-only search.
+     * <p>Match job for a flood-only search.
      *
      * @param ctx the router context
      * @param job the parent flood search job
@@ -54,7 +54,7 @@ class FloodOnlyLookupMatchJob extends JobImpl implements ReplyJob {
     }
 
     /**
-     * What one NetDb search ended up doing, in the words the reader needs to act
+     * <p>What one NetDb search ended up doing, in the words the reader needs to act
      * on: the entry arrived from a peer, or it did not and the failure job runs.
      * <p>
      * The pair written before this one said "Search for key [x] found locally",

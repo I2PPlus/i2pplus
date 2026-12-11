@@ -26,7 +26,7 @@
 package jdk.javadoc.internal.html;
 
 /**
- * An abstraction for the type-safe representation and use of CSS class names.
+ * <p>An abstraction for the type-safe representation and use of CSS class names.
  *
  * @apiNote
  * Despite the name, implementations of this interface provide values for the HTML

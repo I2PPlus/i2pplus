@@ -16,7 +16,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins who gets a free upload slot. The unchoke used to walk the peer list in order and
+ * <p>Pins who gets a free upload slot. The unchoke used to walk the peer list in order and
  * prefer only the peer that has us unchoked, so below the slot cap upload policy was
  * first-come-first-served: no step anywhere ranked peers by what they were actually
  * getting out of us. Slots are now ranked by the rate we have been sending each peer, with
@@ -27,24 +27,24 @@ import net.i2p.I2PAppContext;
  */
 public class UnchokeRankingTest {
 
-    /** Piece length in bytes for the fixture torrent. */
+    /** <p>Piece length in bytes for the fixture torrent. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
-    /** Pieces in the fixture torrent. */
+    /** <p>Pieces in the fixture torrent. */
     private static final int PIECES = 64;
 
-    /** Seconds per checker pass, from {@code PeerCoordinator.CHECK_PERIOD}. */
+    /** <p>Seconds per checker pass, from {@code PeerCoordinator.CHECK_PERIOD}. */
     private static final long PASS_SECONDS = PeerCoordinator.CHECK_PERIOD / 1000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public UnchokeRankingTest() {}
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -71,7 +71,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * The fixture metainfo, rebuilt per call so each test owns its own copy.
+     * <p>The fixture metainfo, rebuilt per call so each test owns its own copy.
      *
      * @return the metainfo parsed from the fixture torrent
      * @throws Throwable on a torrent the parser rejects
@@ -81,7 +81,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk and no coordinator listener. The
+     * <p>A coordinator over a torrent with nothing on disk and no coordinator listener. The
      * caller must halt it to stop the checker timer.
      *
      * @param mi the metainfo to build the storage from
@@ -96,7 +96,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * A bandwidth listener that reports no limit, so nothing narrows the slot count.
+     * <p>A bandwidth listener that reports no limit, so nothing narrows the slot count.
      */
     private static class NullBWL implements BandwidthListener {
 
@@ -148,7 +148,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * Bytes to record for one checker pass to put a peer at the given upload rate from us.
+     * <p>Bytes to record for one checker pass to put a peer at the given upload rate from us.
      *
      * @param bps the rate to record, in bytes per second
      * @return the byte count for one pass that yields that rate
@@ -160,7 +160,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * A peer that is choking us and wants pieces from us, so a candidate for a free upload
+     * <p>A peer that is choking us and wants pieces from us, so a candidate for a free upload
      * slot, with an upload rate from us already sampled.
      *
      * @param mi the torrent the peer is on
@@ -191,7 +191,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * A peer we are already unchoking, at the given upload rate, so it counts against the
+     * <p>A peer we are already unchoking, at the given upload rate, so it counts against the
      * slots held for peers we are serving.
      *
      * @param mi the torrent the peer is on
@@ -207,7 +207,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * The rate floor is a real threshold, not a rounding artefact: one byte per second
+     * <p>The rate floor is a real threshold, not a rounding artefact: one byte per second
      * below it is not served, at it is.
      */
     @Test
@@ -218,7 +218,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * The reservation never vanishes for a small slot count and never swallows the pool for
+     * <p>The reservation never vanishes for a small slot count and never swallows the pool for
      * a large one.
      */
     @Test
@@ -231,7 +231,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * The reservation only takes over once the peers we are serving hold more than all but
+     * <p>The reservation only takes over once the peers we are serving hold more than all but
      * the reserved slots.
      */
     @Test
@@ -244,7 +244,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * The ranking puts a peer that has us unchoked ahead of one that has us choked, and
+     * <p>The ranking puts a peer that has us unchoked ahead of one that has us choked, and
      * within that ranks by the rate we have been sending, fastest first.
      *
      * @throws Throwable on fixture construction failure
@@ -262,7 +262,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * The ranking is antisymmetric, so a sort of the candidate list cannot order a pair both
+     * <p>The ranking is antisymmetric, so a sort of the candidate list cannot order a pair both
      * ways.
      *
      * @throws Throwable on fixture construction failure
@@ -283,7 +283,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * The faster-served candidate takes the slot, which is the ranking the unchoke never
+     * <p>The faster-served candidate takes the slot, which is the ranking the unchoke never
      * had: it used to take whoever stood at the head of the peer list.
      *
      * @throws Throwable on fixture construction failure
@@ -308,7 +308,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * A peer that has us unchoked outranks a faster peer that has us choked, so the ranking
+     * <p>A peer that has us unchoked outranks a faster peer that has us choked, so the ranking
      * stays tit-for-tat rather than becoming a pure auction.
      *
      * @throws Throwable on fixture construction failure
@@ -333,7 +333,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * Once the peers we are serving hold more than all but the reserved slots, the next slot
+     * <p>Once the peers we are serving hold more than all but the reserved slots, the next slot
      * goes to a peer we are not serving at all, which is how a peer that joined late ever
      * gets its first piece.
      *
@@ -369,7 +369,7 @@ public class UnchokeRankingTest {
     }
 
     /**
-     * While the peers we are serving hold few slots, a peer we have served recently outranks
+     * <p>While the peers we are serving hold few slots, a peer we have served recently outranks
      * a newcomer, so the reservation does not turn into a lottery that ignores service.
      *
      * @throws Throwable on fixture construction failure

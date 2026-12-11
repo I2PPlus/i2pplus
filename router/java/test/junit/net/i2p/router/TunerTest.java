@@ -14,7 +14,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 
 /**
- * Comprehensive tests for the Tuner auto-tuning framework.
+ * <p>Comprehensive tests for the Tuner auto-tuning framework.
  * Tests static utilities, SystemHealth scoring, BaseParam lifecycle,
  * refreshRanges clamping, and computeTarget logic for critical params.
  *
@@ -33,7 +33,7 @@ public class TunerTest {
     }
 
     /**
-     * Inline clamp to match SystemHealth.clamp (private static).
+     * <p>Inline clamp to match SystemHealth.clamp (private static).
      *
      * @param v the score to constrain, any finite double
      * @return {@code v} forced into the 0.0 to 1.0 score range
@@ -252,7 +252,7 @@ public class TunerTest {
     }
 
     /**
-     * Mirrors Tuner.SystemHealth.scoreGhostPeers' ratio mapping, taking the band
+     * <p>Mirrors Tuner.SystemHealth.scoreGhostPeers' ratio mapping, taking the band
      * constants from Tuner rather than repeating them, so a change to either
      * constant fails here instead of being silently mirrored away.
      *
@@ -644,7 +644,7 @@ public class TunerTest {
     }
 
     /**
-     * A saturated factor must not zero the aggregate: with the old unfloored
+     * <p>A saturated factor must not zero the aggregate: with the old unfloored
      * geometric mean one 0.0 factor pinned health to "Degraded (0%)" forever.
      */
     @Test
@@ -710,7 +710,7 @@ public class TunerTest {
     // =====================================================================
 
     /**
-     * Inline the RequestHighLoadLagParam computeTarget logic.
+     * <p>Inline the RequestHighLoadLagParam computeTarget logic.
      * Params: min=200, max=5000, step=100.
      * Dead-band: observed &gt; 200 → tighten, observed &lt; 50 → loosen.
      *
@@ -779,7 +779,7 @@ public class TunerTest {
     // =====================================================================
 
     /**
-     * Inline the RequestModerateLoadLagParam computeTarget logic.
+     * <p>Inline the RequestModerateLoadLagParam computeTarget logic.
      * Params: min=100, max=3000, step=50.
      * Primary: jobLag &gt; 100 → tighten, jobLag &lt; 30 AND readyJobs &lt; 5 → loosen.
      * Ceiling: always stays below highLoadLagMs - step.
@@ -910,7 +910,7 @@ public class TunerTest {
     private static final int SH_MIN = 2, SH_MAX = 512;
 
     /**
-     * Saturated pool: active pinned near the ceiling while the queue backs up,
+     * <p>Saturated pool: active pinned near the ceiling while the queue backs up,
      * with no CPU pressure and a LOW local connect time (handlers stalled on the
      * inbound I2P write — the starvation case). Must grow aggressively.
      */
@@ -926,7 +926,7 @@ public class TunerTest {
     }
 
     /**
-     * Saturated pool at the ceiling: aggressive growth is clamped to the max.
+     * <p>Saturated pool at the ceiling: aggressive growth is clamped to the max.
      */
     @Test
     public void testServerHandlerSaturatedCeilingEnforced() {
@@ -940,7 +940,7 @@ public class TunerTest {
     }
 
     /**
-     * Not saturated (active well below ceiling) but queue deeper than the pool:
+     * <p>Not saturated (active well below ceiling) but queue deeper than the pool:
      * decisive growth — more tasks waiting than threads can run, even without
      * latency-bound or saturation signals.
      */
@@ -956,7 +956,7 @@ public class TunerTest {
     }
 
     /**
-     * Backlog above the absolute threshold but still under the pool size: the
+     * <p>Backlog above the absolute threshold but still under the pool size: the
      * moderate (non-latency-bound) step, not the decisive queue-exceeds-pool step.
      */
     @Test
@@ -971,7 +971,7 @@ public class TunerTest {
     }
 
     /**
-     * CPU pressure (jobLag &gt; 100) vetoes growth even under saturation: we must not
+     * <p>CPU pressure (jobLag &gt; 100) vetoes growth even under saturation: we must not
      * add handler threads to a box that is already swap/busy.
      */
     @Test
@@ -986,7 +986,7 @@ public class TunerTest {
     }
 
     /**
-     * Handlers blocking &gt;10s (local connect path) triggers the largest growth,
+     * <p>Handlers blocking &gt;10s (local connect path) triggers the largest growth,
      * matching the pre-existing emergency branch.
      */
     @Test
@@ -1001,7 +1001,7 @@ public class TunerTest {
     }
 
     /**
-     * Saturated pool deep into its growth: ramp scales with pool size so the
+     * <p>Saturated pool deep into its growth: ramp scales with pool size so the
      * proportional step climbs toward the ceiling quickly (not a fixed +4).
      */
     @Test
@@ -1016,7 +1016,7 @@ public class TunerTest {
     }
 
     /**
-     * Saturated under a high SYN-expire rate: the accept queue is losing SYNs to
+     * <p>Saturated under a high SYN-expire rate: the accept queue is losing SYNs to
      * timeout (transport-latency bound). Additional handler threads would all stall
      * on the same slow I2P write, so growth is restrained to a modest +2 instead of
      * the proportional step. Avoid overshoot on a bottleneck more threads can't widen.
@@ -1033,7 +1033,7 @@ public class TunerTest {
     }
 
     /**
-     * Queue backlog under a high SYN-expire rate is likewise transport-bound: grow
+     * <p>Queue backlog under a high SYN-expire rate is likewise transport-bound: grow
      * modestly (+2) rather than the proportional step. A low expire rate falls through
      * to the normal proportional growth path.
      */
@@ -1057,7 +1057,7 @@ public class TunerTest {
     }
 
     /**
-     * Latency-bound but the backlog exceeds the pool size: the queue itself is
+     * <p>Latency-bound but the backlog exceeds the pool size: the queue itself is
      * the bottleneck (more tasks waiting than threads), so grow decisively
      * (+max(current/2, 8)) instead of the restrained +2 step.
      */
@@ -1073,7 +1073,7 @@ public class TunerTest {
     }
 
     /**
-     * Idle pool (tiny queue, fast handlers) shrinks back toward the floor.
+     * <p>Idle pool (tiny queue, fast handlers) shrinks back toward the floor.
      */
     @Test
     public void testServerHandlerShrinksWhenIdle() {
@@ -1087,7 +1087,7 @@ public class TunerTest {
     }
 
     /**
-     * Missing stats (all NaN) leave the pool unchanged rather than guessing.
+     * <p>Missing stats (all NaN) leave the pool unchanged rather than guessing.
      */
     @Test
     public void testServerHandlerNaNSignalsHold() {
@@ -1099,7 +1099,7 @@ public class TunerTest {
     }
 
     /**
-     * Mid-size pool with a backlog above the relative saturation floor but below
+     * <p>Mid-size pool with a backlog above the relative saturation floor but below
      * the old fixed-50 threshold: must grow so Tuner stays ahead of the accept
      * gate's drain-ETA (gate denies at ~30s drain while old Tuner waited for &gt;50).
      */
@@ -1116,7 +1116,7 @@ public class TunerTest {
     }
 
     /**
-     * Backlog above the relative floor (current/2, min 32) grows even when not
+     * <p>Backlog above the relative floor (current/2, min 32) grows even when not
      * fully saturated — the queue is the bottleneck before every thread is busy.
      */
     @Test
@@ -1133,7 +1133,7 @@ public class TunerTest {
     }
 
     /**
-     * Backlog under the relative floor on a healthy pool: hold (no thrash).
+     * <p>Backlog under the relative floor on a healthy pool: hold (no thrash).
      */
     @Test
     public void testServerHandlerHoldsWhenBacklogUnderFloor() {
@@ -1154,7 +1154,7 @@ public class TunerTest {
     private static final int SQ_MIN = 16, SQ_MAX = 65536;
 
     /**
-     * Backlog crowding or exceeding the current capacity grows the buffer by half.
+     * <p>Backlog crowding or exceeding the current capacity grows the buffer by half.
      */
     @Test
     public void testQueueCapacityGrowsAtCrowding() {
@@ -1166,7 +1166,7 @@ public class TunerTest {
     }
 
     /**
-     * Meaningful backlog (clear of the cap) with no CPU pressure grows by a quarter.
+     * <p>Meaningful backlog (clear of the cap) with no CPU pressure grows by a quarter.
      */
     @Test
     public void testQueueCapacityGrowsOnBacklog() {
@@ -1178,7 +1178,7 @@ public class TunerTest {
     }
 
     /**
-     * Growth is clamped to the ceiling even under heavy crowding.
+     * <p>Growth is clamped to the ceiling even under heavy crowding.
      */
     @Test
     public void testQueueCapacityCeilingEnforced() {
@@ -1189,7 +1189,7 @@ public class TunerTest {
     }
 
     /**
-     * CPU pressure (jobLag &gt; 100) vetoes the &gt;50 backlog growth, but NOT the
+     * <p>CPU pressure (jobLag &gt; 100) vetoes the &gt;50 backlog growth, but NOT the
      * crowding case (queueDepth &gt;= current): at/over capacity we must still widen
      * the admission buffer to avoid rejecting connections, even on a busy box.
      */
@@ -1209,7 +1209,7 @@ public class TunerTest {
     }
 
 /**
- * Consistently near-empty backlog converges the buffer toward the idle floor,
+ * <p>Consistently near-empty backlog converges the buffer toward the idle floor,
  * not the hard min: an oversized buffer shrinks one step down toward
  * SERVER_BACKLOG_IDLE_FLOOR.
  */
@@ -1224,7 +1224,7 @@ public class TunerTest {
     }
 
     /**
-     * A too-small buffer (even the previously-collapsed 16) grows one step back up
+     * <p>A too-small buffer (even the previously-collapsed 16) grows one step back up
      * toward the idle floor on a quiet box, healing the floor-collapse rather than
      * lingering at the hard min. Regression guard for the idle ratchet-to-16 bug:
      * 16 + max(16/4, 128) = 144, then successive cycles converge to the floor.
@@ -1238,7 +1238,7 @@ public class TunerTest {
     }
 
     /**
-     * The buffer already settled at the idle floor is left untouched when idle.
+     * <p>The buffer already settled at the idle floor is left untouched when idle.
      */
     @Test
     public void testQueueCapacityStaysAtIdleFloor() {
@@ -1249,7 +1249,7 @@ public class TunerTest {
     }
 
     /**
-     * Missing stats (NaN) leave the queue capacity unchanged rather than guessing.
+     * <p>Missing stats (NaN) leave the queue capacity unchanged rather than guessing.
      */
     @Test
     public void testQueueCapacityNaNSignalsHold() {
@@ -1259,7 +1259,7 @@ public class TunerTest {
     }
 
     /**
-     * Repeated idle cycles from a collapsed floor converge to the idle floor and
+     * <p>Repeated idle cycles from a collapsed floor converge to the idle floor and
      * then stop: the buffer can never be parked at the hard 16 min by autotuning.
      */
     @Test
@@ -1275,7 +1275,7 @@ public class TunerTest {
     // i2ptunnel.maxConnections decision (computeClientMaxConnections)
     // =====================================================================
 
-    /** Shedding is the primary raise signal: grow decisively toward the ceiling. */
+    /** <p>Shedding is the primary raise signal: grow decisively toward the ceiling. */
     @Test
     public void testClientMaxConnectionsSheddingGrows() {
         int next = Tuner.computeClientMaxConnections(96, 32, 1024, 5.0, 10.0, 1024);
@@ -1283,7 +1283,7 @@ public class TunerTest {
         assertTrue("Shedding raise must not exceed ceiling", next <= 1024);
     }
 
-    /** Shedding rises fast: at least ~1.5x current (double step) so bursts are absorbed. */
+    /** <p>Shedding rises fast: at least ~1.5x current (double step) so bursts are absorbed. */
     @Test
     public void testClientMaxConnectionsSheddingRisesFast() {
         int current = 256;
@@ -1292,7 +1292,7 @@ public class TunerTest {
                    next >= current + current / 2);
     }
 
-    /** Idle decays slowly: much smaller step than the shed rise (asymmetric response). */
+    /** <p>Idle decays slowly: much smaller step than the shed rise (asymmetric response). */
     @Test
     public void testClientMaxConnectionsIdleDecaysSlowly() {
         int current = 512;
@@ -1305,7 +1305,7 @@ public class TunerTest {
                    rise > decayed);
     }
 
-    /** Shedding with a saturated executor still raises: the worker pool is floored at the
+    /** <p>Shedding with a saturated executor still raises: the worker pool is floored at the
      * gate (TunnelControllerGroup.setClientRunnerMax), so growing the gate pulls the
      * executor ceiling up and serves the burst instead of the old no-op that left it shedding. */
     @Test
@@ -1315,14 +1315,14 @@ public class TunerTest {
                    next > 96);
     }
 
-    /** Heavy executor load with headroom but no shed raises more gently. */
+    /** <p>Heavy executor load with headroom but no shed raises more gently. */
     @Test
     public void testClientMaxConnectionsExecutorBusyGrows() {
         int next = Tuner.computeClientMaxConnections(96, 32, 1024, 0.0, 800.0, 1024);
         assertTrue("Executor at 78% should raise, got " + next, next > 96);
     }
 
-    /** Healthy load with real activity grows slowly to absorb bursts. */
+    /** <p>Healthy load with real activity grows slowly to absorb bursts. */
     @Test
     public void testClientMaxConnectionsHealthyActivityGrowsSlowly() {
         int next = Tuner.computeClientMaxConnections(96, 32, 1024, 0.0, 60.0, 1024);
@@ -1330,7 +1330,7 @@ public class TunerTest {
         assertTrue("Healthy growth should be modest", next <= 104);
     }
 
-    /** Idle: shed and load near zero eases the cap back toward the floor. */
+    /** <p>Idle: shed and load near zero eases the cap back toward the floor. */
     @Test
     public void testClientMaxConnectionsIdleShrinks() {
         int next = Tuner.computeClientMaxConnections(512, 32, 1024, 0.0, 0.0, 1024);
@@ -1338,26 +1338,26 @@ public class TunerTest {
         assertTrue("Idle shrink must respect the floor", next >= 32);
     }
 
-    /** Idle at the floor stays put (no oscillation). */
+    /** <p>Idle at the floor stays put (no oscillation). */
     @Test
     public void testClientMaxConnectionsAtFloorStays() {
         assertEquals(32, Tuner.computeClientMaxConnections(32, 32, 1024, 0.0, 0.0, 1024));
     }
 
-    /** Ceiling clamp: shedding at the ceiling cannot overflow. */
+    /** <p>Ceiling clamp: shedding at the ceiling cannot overflow. */
     @Test
     public void testClientMaxConnectionsSheddingAtCeilingClamps() {
         assertEquals(1024, Tuner.computeClientMaxConnections(1024, 32, 1024, 5.0, 100.0, 1024));
     }
 
-    /** NaN observed stat (router just started, no data yet) is neutral: no change. */
+    /** <p>NaN observed stat (router just started, no data yet) is neutral: no change. */
     @Test
     public void testClientMaxConnectionsNaNStatIsNeutral() {
         assertEquals(96, Tuner.computeClientMaxConnections(96, 32, 1024,
                            Double.NaN, Double.NaN, 1024));
     }
 
-    /** Unknown executor ceiling (maxRunner &lt;= 0) is treated as not saturated. */
+    /** <p>Unknown executor ceiling (maxRunner &lt;= 0) is treated as not saturated. */
     @Test
     public void testClientMaxConnectionsUnknownMaxRunner() {
         // maxRunner = -1 (reflector not resolved) must not send us into a shed-no-op
@@ -1372,32 +1372,32 @@ public class TunerTest {
     private static final int RX_MIN = 2;
     private static final int RX_MAX = 8;
 
-    /** Producer backlog on a full shard queue ramps one shard (throughput). */
+    /** <p>Producer backlog on a full shard queue ramps one shard (throughput). */
     @Test
     public void testReceiveWorkersGrowOnBacklog() {
         assertEquals(5, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 1.0, 0.0, Double.NaN, Double.NaN));
     }
 
-    /** Backlog with CPU pressure holds: more threads would only lengthen queues. */
+    /** <p>Backlog with CPU pressure holds: more threads would only lengthen queues. */
     @Test
     public void testReceiveWorkersCpuPressureHoldsGrow() {
         assertEquals(4, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 1.0, 0.0, Double.NaN, 250.0));
     }
 
-    /** Lossy path does not veto growth — the backlog is the bottleneck signal. */
+    /** <p>Lossy path does not veto growth — the backlog is the bottleneck signal. */
     @Test
     public void testReceiveWorkersGrowDespiteLoss() {
         assertEquals(4, Tuner.computeReceiveWorkers(3, RX_MIN, RX_MAX, 1.0, 0.0, 75.0, Double.NaN));
     }
 
-    /** Growth is clamped to the ceiling. */
+    /** <p>Growth is clamped to the ceiling. */
     @Test
     public void testReceiveWorkersGrowClampedAtMax() {
         assertEquals(RX_MAX, Tuner.computeReceiveWorkers(RX_MAX, RX_MIN, RX_MAX, 1.0, 0.0, Double.NaN, Double.NaN));
     }
 
     /**
-     * A shard queue that holds entries without ever refusing ramps one shard -
+     * <p>A shard queue that holds entries without ever refusing ramps one shard -
      * the refusal event only fires on a full queue, by which point every
      * packet in it has already waited past the workers the pool could have had.
      */
@@ -1410,7 +1410,7 @@ public class TunerTest {
     }
 
     /**
-     * Between the quiet threshold and the build threshold the pool holds: a
+     * <p>Between the quiet threshold and the build threshold the pool holds: a
      * deadband, so grow and reclaim cannot trade places across one another.
      */
     @Test
@@ -1420,44 +1420,44 @@ public class TunerTest {
                                                     Tuner.RECEIVE_QUEUE_BUILD_DEPTH - 0.01, Double.NaN, Double.NaN));
     }
 
-    /** A deep queue with the CPU pegged holds — more threads only lengthen queues. */
+    /** <p>A deep queue with the CPU pegged holds — more threads only lengthen queues. */
     @Test
     public void testReceiveWorkersCpuPressureHoldsDeepQueue() {
         assertEquals(4, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 0.0, 5.0, Double.NaN, 250.0));
     }
 
-    /** Near-empty shard queue reclaims precisely one shard (latency). */
+    /** <p>Near-empty shard queue reclaims precisely one shard (latency). */
     @Test
     public void testReceiveWorkersDecayWhenQuiet() {
         assertEquals(4, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.0, Double.NaN, Double.NaN));
         assertEquals(4, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.25, Double.NaN, Double.NaN));
     }
 
-    /** Decay never goes below the floor. */
+    /** <p>Decay never goes below the floor. */
     @Test
     public void testReceiveWorkersDecayClampedAtMin() {
         assertEquals(RX_MIN, Tuner.computeReceiveWorkers(RX_MIN, RX_MIN, RX_MAX, Double.NaN, 0.0, Double.NaN, Double.NaN));
     }
 
-    /** A lossy path (rtxRatio &gt; 50 = &gt;5% resends) holds the pool: retransmit work still needs capacity (reliability). */
+    /** <p>A lossy path (rtxRatio &gt; 50 = &gt;5% resends) holds the pool: retransmit work still needs capacity (reliability). */
     @Test
     public void testReceiveWorkersLossyHoldsDecay() {
         assertEquals(5, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.0, 75.0, Double.NaN));
     }
 
-    /** CPU pressure also holds decay — a swap/pegged box keeps its current sizing. */
+    /** <p>CPU pressure also holds decay — a swap/pegged box keeps its current sizing. */
     @Test
     public void testReceiveWorkersCpuPressureHoldsDecay() {
         assertEquals(5, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.0, Double.NaN, 120.0));
     }
 
-    /** Unknowns (no events recorded yet) hold current — never churn an idle manager. */
+    /** <p>Unknowns (no events recorded yet) hold current — never churn an idle manager. */
     @Test
     public void testReceiveWorkersNoDataHolds() {
         assertEquals(4, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, Double.NaN, Double.NaN, Double.NaN, Double.NaN));
     }
 
-    /** Contradictory signals resolve to growth (safety: backlog outranks quiet). */
+    /** <p>Contradictory signals resolve to growth (safety: backlog outranks quiet). */
     @Test
     public void testReceiveWorkersBacklogOutranksQuiet() {
         assertEquals(5, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 1.0, 0.0, Double.NaN, Double.NaN));
@@ -1468,7 +1468,7 @@ public class TunerTest {
     // =====================================================================
 
     /**
-     * Refusing clients (cap dropped streams for conn limit) raises the ceiling two
+     * <p>Refusing clients (cap dropped streams for conn limit) raises the ceiling two
      * steps so legitimate bursts get let through instead of dropped.
      */
     @Test
@@ -1477,14 +1477,14 @@ public class TunerTest {
         assertEquals(320, Tuner.streamCeilingTarget(Double.NaN, 256, 16, 512, 32, true, false));
     }
 
-    /** Refusing is capped at the ceiling, never above max. */
+    /** <p>Refusing is capped at the ceiling, never above max. */
     @Test
     public void testStreamCeilingRefusingCeilingClamped() {
         // current near max; +2 steps would exceed 512
         assertEquals(512, Tuner.streamCeilingTarget(Double.NaN, 480, 16, 512, 32, true, false));
     }
 
-    /** Refusals during distress do NOT raise (box already starved; hold then step down). */
+    /** <p>Refusals during distress do NOT raise (box already starved; hold then step down). */
     @Test
     public void testStreamCeilingRefusingUnderDistressDoesNotRaise() {
         // distress is checked as the dominant condition so we never pile on a starved box
@@ -1493,44 +1493,44 @@ public class TunerTest {
         assertTrue("Must not raise under distress, got " + target, target <= cur);
     }
 
-    /** Demand climbing to within 2 steps of the ceiling adds one step of headroom. */
+    /** <p>Demand climbing to within 2 steps of the ceiling adds one step of headroom. */
     @Test
     public void testStreamCeilingDemandClimbingAddsHeadroom() {
         // current 288, active 256 >= 288 - 64 -> +32 to 320
         assertEquals(320, Tuner.streamCeilingTarget(256, 288, 16, 512, 32, false, false));
     }
 
-    /** Demand far under the ceiling falls through to the relax-up path. */
+    /** <p>Demand far under the ceiling falls through to the relax-up path. */
     @Test
     public void testStreamCeilingDemandLowRelaxesUp() {
         assertEquals(320, Tuner.streamCeilingTarget(16, 288, 16, 512, 32, false, false));
     }
 
-    /** Idle (active = NaN) still eases the ceiling back up toward the user ceiling. */
+    /** <p>Idle (active = NaN) still eases the ceiling back up toward the user ceiling. */
     @Test
     public void testStreamCeilingIdleRelaxesUp() {
         assertEquals(320, Tuner.streamCeilingTarget(Double.NaN, 288, 16, 512, 32, false, false));
     }
 
-    /** Distress steps the ceiling down a single step, never below the floor. */
+    /** <p>Distress steps the ceiling down a single step, never below the floor. */
     @Test
     public void testStreamCeilingDistressStepsDownOneStep() {
         assertEquals(256, Tuner.streamCeilingTarget(Double.NaN, 288, 16, 512, 32, false, true));
     }
 
-    /** Distress is floored at min so we never wedge the local service to zero. */
+    /** <p>Distress is floored at min so we never wedge the local service to zero. */
     @Test
     public void testStreamCeilingDistressFloorEnforced() {
         assertEquals(16, Tuner.streamCeilingTarget(Double.NaN, 32, 16, 512, 32, false, true));
     }
 
-    /** Healthy state relaxes right to the top of the working range in one step. */
+    /** <p>Healthy state relaxes right to the top of the working range in one step. */
     @Test
     public void testStreamCeilingHealthyRelaxesToMax() {
         assertEquals(512, Tuner.streamCeilingTarget(Double.NaN, 480, 16, 512, 32, false, false));
     }
 
-    /** Configured step sizes are honored in the refusal branch. */
+    /** <p>Configured step sizes are honored in the refusal branch. */
     @Test
     public void testStreamCeilingNonstandardStepRefusing() {
         // a step of 10 used by other tunables: +20 on refuse
@@ -1541,46 +1541,46 @@ public class TunerTest {
     // Section 10: Streaming BDP window target tests
     // =====================================================================
 
-    /** BDP uses the real streaming message size (1730), not the legacy 4096:
+    /** <p>BDP uses the real streaming message size (1730), not the legacy 4096:
      * 1 MB/s at 1 s RTT fits the pipe in 578 window slots, not 244. */
     @Test
     public void testBdpTargetUsesRealMessageSize() {
         assertEquals(578, Tuner.computeStreamingBdpTarget(1_000_000.0, 1000.0, 1730, 128, 4096));
     }
 
-    /** 8 MB/s at 0.5 s RTT is reachable: 2312 window slots saturate the pipe. */
+    /** <p>8 MB/s at 0.5 s RTT is reachable: 2312 window slots saturate the pipe. */
     @Test
     public void testBdpTargetReachesEightMbsAtHalfSecondRtt() {
         assertEquals(2312, Tuner.computeStreamingBdpTarget(8_000_000.0, 500.0, 1730, 128, 4096));
     }
 
-    /** High bandwidth is clamped to the absolute streaming window cap (4096). */
+    /** <p>High bandwidth is clamped to the absolute streaming window cap (4096). */
     @Test
     public void testBdpTargetClampedToCeiling() {
         assertEquals(4096, Tuner.computeStreamingBdpTarget(12_000_000.0, 1000.0, 1730, 128, 4096));
     }
 
-    /** A target below the floor is clamped up to the floor (never zero). */
+    /** <p>A target below the floor is clamped up to the floor (never zero). */
     @Test
     public void testBdpTargetClampedToFloor() {
         assertEquals(128, Tuner.computeStreamingBdpTarget(1000.0, 1000.0, 1730, 128, 4096));
     }
 
-    /** The runtime clamps the configured message size to &gt;= 512 before calling us;
+    /** <p>The runtime clamps the configured message size to &gt;= 512 before calling us;
      * 1 MB/s at 1 s RTT then yields 1953 slots and stays within range. */
     @Test
     public void testBdpTargetSaneWithFloorMessageSize() {
         assertEquals(1953, Tuner.computeStreamingBdpTarget(1_000_000.0, 1000.0, 512, 128, 4096));
     }
 
-    /** No bandwidth signal → no usable target. */
+    /** <p>No bandwidth signal → no usable target. */
     @Test
     public void testBdpTargetNoBandwidthReturnsNoSignal() {
         assertEquals(-1, Tuner.computeStreamingBdpTarget(Double.NaN, 1000.0, 1730, 128, 4096));
         assertEquals(-1, Tuner.computeStreamingBdpTarget(0.0, 1000.0, 1730, 128, 4096));
     }
 
-    /** RTT too short to measure (&lt;= 100 ms) → no usable target. */
+    /** <p>RTT too short to measure (&lt;= 100 ms) → no usable target. */
     @Test
     public void testBdpTargetShortRttReturnsNoSignal() {
         assertEquals(-1, Tuner.computeStreamingBdpTarget(1_000_000.0, 100.0, 1730, 128, 4096));
@@ -1592,7 +1592,7 @@ public class TunerTest {
 
     // params: current, min, max, step, defaultValue, failLifetime, lossRate, memPct
 
-    /** Clean path with strong heap headroom climbs four steps toward the cap —
+    /** <p>Clean path with strong heap headroom climbs four steps toward the cap —
      * the hyper-responsive ramp lever (NaN memory reads as no pressure). */
     @Test
     public void testMaxWindowCleanClimbsFourSteps() {
@@ -1603,7 +1603,7 @@ public class TunerTest {
                                                                  Double.NaN, Double.NaN, 25.0));
     }
 
-    /** At the absolute cap, a clean path holds (no overshoot). */
+    /** <p>At the absolute cap, a clean path holds (no overshoot). */
     @Test
     public void testMaxWindowAtCapHolds() {
         assertEquals(4096, Tuner.computeStreamingMaxWindowTarget(4096, 128, 4096, 128, 512,
@@ -1612,7 +1612,7 @@ public class TunerTest {
                                                                   Double.NaN, Double.NaN, Double.NaN));
     }
 
-    /** REGRESSION: the former code shrunk the ceiling when measured bandwidth was
+    /** <p>REGRESSION: the former code shrunk the ceiling when measured bandwidth was
      * below current — a low average read THROUGH the cap, so the cap ratcheted
      * itself down in a spiral. A clean path at a normal ceiling must climb, not
      * shrink, regardless of how low the bandwidth average is. */
@@ -1624,14 +1624,14 @@ public class TunerTest {
                                                                   Double.NaN, Double.NaN, Double.NaN));
     }
 
-    /** Retransmission loss at/above the 60% severe threshold shrinks half a step. */
+    /** <p>Retransmission loss at/above the 60% severe threshold shrinks half a step. */
     @Test
     public void testMaxWindowShrinksOnDuplicates() {
         assertEquals(960, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
                                                                 Double.NaN, 0.6, Double.NaN));
     }
 
-    /** Loss under the 20% threshold is tunnel churn, not a full path: the
+    /** <p>Loss under the 20% threshold is tunnel churn, not a full path: the
      * ceiling keeps climbing instead of backing off. */
     @Test
     public void testMaxWindowMildLossStillClimbs() {
@@ -1639,7 +1639,7 @@ public class TunerTest {
                                                                  Double.NaN, 0.19, Double.NaN));
     }
 
-    /** Gateway congestion (send-message-failure lifetime) shrinks half a step. */
+    /** <p>Gateway congestion (send-message-failure lifetime) shrinks half a step. */
     @Test
     public void testMaxWindowShrinksOnCongestion() {
         assertEquals(960, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
@@ -1648,7 +1648,7 @@ public class TunerTest {
                                                                 9000.0, Double.NaN, Double.NaN));
     }
 
-    /** The heap-headroom ladder: four steps below 40%, two below 50%, hold at
+    /** <p>The heap-headroom ladder: four steps below 40%, two below 50%, hold at
      * 50% and above, shrink above 60%. The hold-at-50% rung is what makes the
      * large increments safe. A big jump can never be the event that pushes
      * the heap into pressure. */
@@ -1673,7 +1673,7 @@ public class TunerTest {
                                                                 Double.NaN, Double.NaN, 60.1));
     }
 
-    /** A negative signal under strong headroom still shrinks — the ladder only
+    /** <p>A negative signal under strong headroom still shrinks — the ladder only
      * ever gates climbs. */
     @Test
     public void testMaxWindowNegativeSignalBeatsStrongHeadroom() {
@@ -1681,7 +1681,7 @@ public class TunerTest {
                                                                 Double.NaN, 0.6, 25.0));
     }
 
-    /** Below the recovery floor (max(min, default/2)) and healthy, climb two steps
+    /** <p>Below the recovery floor (max(min, default/2)) and healthy, climb two steps
      * toward the factory default. */
     @Test
     public void testMaxWindowBelowFloorClimbsToDefault() {
@@ -1689,7 +1689,7 @@ public class TunerTest {
                                                                 Double.NaN, Double.NaN, Double.NaN));
     }
 
-    /** Under loss the ceiling never sinks below the recovery floor. */
+    /** <p>Under loss the ceiling never sinks below the recovery floor. */
     @Test
     public void testMaxWindowShrinkFlooredAtRecovery() {
         assertEquals(256, Tuner.computeStreamingMaxWindowTarget(300, 128, 4096, 128, 512,
@@ -1698,7 +1698,7 @@ public class TunerTest {
                                                                 Double.NaN, 0.6, Double.NaN));
     }
 
-    /** Missing signals are treated as clean (never a reason to shrink). */
+    /** <p>Missing signals are treated as clean (never a reason to shrink). */
     @Test
     public void testMaxWindowMissingSignalsTreatClean() {
         assertEquals(1024, Tuner.computeStreamingMaxWindowTarget(512, 128, 4096, 128, 512,
@@ -1712,7 +1712,7 @@ public class TunerTest {
     // Section 7: refreshDefault/autoRevertToDefault stale-default fix
     // =====================================================================
 
-    /** refreshDefault() ignores stale persisted defaults. */
+    /** <p>refreshDefault() ignores stale persisted defaults. */
     @Test
     public void testRefreshDefaultIgnoresStale() {
         Tuner.AutotuneConfig config = new Tuner.AutotuneConfig(_ctx);
@@ -1732,7 +1732,7 @@ public class TunerTest {
         param.update();
     }
 
-    /** TestParam with factory default 100 and stale persisted default 500. */
+    /** <p>TestParam with factory default 100 and stale persisted default 500. */
     private static class StaleDefaultParam extends Tuner.BaseParam {
         StaleDefaultParam(RouterContext ctx, Tuner.AutotuneConfig config) {
             super("stale.param.testRefreshDefaultIgnoresStale", "Stale test", "Test",
@@ -1766,7 +1766,7 @@ public class TunerTest {
     // =====================================================================
 
     /**
-     * getAdditionalStat5Min() is what the congestion tuner reads for
+     * <p>getAdditionalStat5Min() is what the congestion tuner reads for
      * {@code stream.rtxRatio} and {@code stream.rtxRatioBytes}. It returns NaN unless the stat
      * was registered with a five-minute period, so a writer that only offers
      * minute/ten-minute/hour periods (what ConnectionManager did before
@@ -1814,7 +1814,7 @@ public class TunerTest {
     }
 
     /**
-     * Pretend a rate's period has elapsed so coalesce() publishes the current
+     * <p>Pretend a rate's period has elapsed so coalesce() publishes the current
      * window into the last-period counters the readers consult.
      *
      * @param rate rate to age, must not be null
@@ -1830,7 +1830,7 @@ public class TunerTest {
     }
 
     /**
-     * Exposes the protected five-minute reader from {@link Tuner.BaseParam},
+     * <p>Exposes the protected five-minute reader from {@link Tuner.BaseParam},
      * the exact path the congestion parameters use.
      */
     private static class StatReader extends Tuner.BaseParam {

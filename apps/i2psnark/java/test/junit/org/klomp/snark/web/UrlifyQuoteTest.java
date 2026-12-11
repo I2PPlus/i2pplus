@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * urlify() embeds its argument in a double-quoted href attribute. urlEncode()
+ * <p>urlify() embeds its argument in a double-quoted href attribute. urlEncode()
  * escaped &lt;, &gt;, ; and spaces but not a literal double quote, so a URL
  * containing one closed the attribute early and the remainder of the URL became
  * new attributes on the anchor. The display text was already escaped by
@@ -18,7 +18,7 @@ import org.junit.Test;
 public class UrlifyQuoteTest {
 
     /**
-     * Counts raw double quotes - the anchor's own delimiters are the only legal ones.
+     * <p>Counts raw double quotes - the anchor's own delimiters are the only legal ones.
      *
      * @param s the generated anchor markup to scan
      * @return the number of raw double-quote characters in the markup
@@ -31,7 +31,7 @@ public class UrlifyQuoteTest {
         return n;
     }
 
-    /** The payload: a quote, then a space, then an event handler attribute. */
+    /** <p>The payload: a quote, then a space, then an event handler attribute. */
     @Test
     public void testQuoteCannotBreakOutOfHref() {
         String out = I2PSnarkServlet.urlify("http://e.example/\" onmouseover=\"alert(1)");
@@ -40,7 +40,7 @@ public class UrlifyQuoteTest {
         assertTrue(out, out.contains("%22"));
     }
 
-    /** The injected attribute must land inside the href value, not beside it. */
+    /** <p>The injected attribute must land inside the href value, not beside it. */
     @Test
     public void testInjectedAttributeStaysInsideTheUrl() {
         String out = I2PSnarkServlet.urlify("http://e.example/\" onclick=\"x");
@@ -55,7 +55,7 @@ public class UrlifyQuoteTest {
                     out.indexOf("target=_blank") < end);
     }
 
-    /** A battery of quote-bearing URLs: none may add a quote to the anchor. */
+    /** <p>A battery of quote-bearing URLs: none may add a quote to the anchor. */
     @Test
     public void testHostileUrlsKeepTheAnchorWellFormed() {
         String[] urls = {
@@ -75,7 +75,7 @@ public class UrlifyQuoteTest {
         }
     }
 
-    /** A long URL with quotes is truncated and still well formed. */
+    /** <p>A long URL with quotes is truncated and still well formed. */
     @Test
     public void testTruncatedUrlStaysWellFormed() {
         String url = "http://e.example/" + repeat('a', 200) + "\" onmouseover=\"alert(1)";
@@ -84,7 +84,7 @@ public class UrlifyQuoteTest {
         assertTrue(out, out.contains("&hellip;"));
     }
 
-    /** Existing escaping behaviour is unchanged - only the quote was missing. */
+    /** <p>Existing escaping behaviour is unchanged - only the quote was missing. */
     @Test
     public void testOtherEscapesUnchanged() {
         String out = I2PSnarkServlet.urlify("http://e.example/a;b c<d>e[f]g&h");
@@ -98,7 +98,7 @@ public class UrlifyQuoteTest {
         assertEquals(2, quotes(out));
     }
 
-    /** A plain URL round-trips into a normal anchor. */
+    /** <p>A plain URL round-trips into a normal anchor. */
     @Test
     public void testPlainUrl() {
         String out = I2PSnarkServlet.urlify("http://e.example/torrent/file.torrent");

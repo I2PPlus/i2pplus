@@ -13,7 +13,7 @@ import net.i2p.i2ptunnel.util.LimitOutputStream.DoneCallback;
 import net.i2p.util.Log;
 
 /**
- * Gunzip implementation per
+ * <p>Gunzip implementation per
  * <a href="https://www.rfc-editor.org/rfc/rfc1952">RFC 1952</a>, reusing
  * java's standard CRC32 and Inflater and InflaterOutputStream implementations.
  * <p>
@@ -28,75 +28,75 @@ import net.i2p.util.Log;
  * @since 0.9.21, public since 0.9.50 for LocalHTTPServer, moved to util in 0.9.62
  */
 public class GunzipOutputStream extends InflaterOutputStream {
-    /** Size of the gzip footer, in bytes. */
+    /** <p>Size of the gzip footer, in bytes. */
     private static final int FOOTER_SIZE = 8; // CRC32 + ISIZE
-    /** One-byte read buffer. */
+    /** <p>One-byte read buffer. */
     private final byte[] _buf1 = new byte[1];
-    /** True once the gzip stream is complete. */
+    /** <p>True once the gzip stream is complete. */
     private boolean _complete;
-    /** True once the footer checks passed. */
+    /** <p>True once the footer checks passed. */
     private boolean _validated;
-    /** Footer bytes read so far. */
+    /** <p>Footer bytes read so far. */
     private final byte[] _footer = new byte[FOOTER_SIZE];
-    /** Total bytes fed to the stream. */
+    /** <p>Total bytes fed to the stream. */
     private long _bytesReceived;
-    /** Byte count when the stream completed. */
+    /** <p>Byte count when the stream completed. */
     private long _bytesReceivedAtCompletion;
 
     /**
-     * State of the gzip header parse.
+     * <p>State of the gzip header parse.
      */
     private enum HeaderState {
-        /** First magic byte expected. */
+        /** <p>First magic byte expected. */
         MB1,
-        /** Second magic byte expected. */
+        /** <p>Second magic byte expected. */
         MB2,
-        /** Compression format byte expected. */
+        /** <p>Compression format byte expected. */
         CF,
-        /** First modification time byte, ignored. */
+        /** <p>First modification time byte, ignored. */
         MT0,
-        /** Second modification time byte, ignored. */
+        /** <p>Second modification time byte, ignored. */
         MT1,
-        /** Third modification time byte, ignored. */
+        /** <p>Third modification time byte, ignored. */
         MT2,
-        /** Fourth modification time byte, ignored. */
+        /** <p>Fourth modification time byte, ignored. */
         MT3,
-        /** Extended flags byte expected. */
+        /** <p>Extended flags byte expected. */
         EF,
-        /** Operating system byte, ignored. */
+        /** <p>Operating system byte, ignored. */
         OS,
-        /** Header flags byte, saved for later fields. */
+        /** <p>Header flags byte, saved for later fields. */
         FLAGS,
-        /** Low byte of the extra header length. */
+        /** <p>Low byte of the extra header length. */
         EH1,
-        /** High byte of the extra header length. */
+        /** <p>High byte of the extra header length. */
         EH2,
-        /** Extra header body bytes. */
+        /** <p>Extra header body bytes. */
         EHDATA,
-        /** File name field, ends at a NUL. */
+        /** <p>File name field, ends at a NUL. */
         NAME,
-        /** Comment field, ends at a NUL. */
+        /** <p>Comment field, ends at a NUL. */
         COMMENT,
-        /** First header CRC byte. */
+        /** <p>First header CRC byte. */
         CRC1,
-        /** Second header CRC byte. */
+        /** <p>Second header CRC byte. */
         CRC2,
-        /** Header complete, compressed data follows. */
+        /** <p>Header complete, compressed data follows. */
         DONE
     }
-    /** Current state of the header parse. */
+    /** <p>Current state of the header parse. */
     private HeaderState _state = HeaderState.MB1;
-    /** The gzip flags read from the header. */
+    /** <p>The gzip flags read from the header. */
     private int _flags;
-    /** Bytes left of the extra header field. */
+    /** <p>Bytes left of the extra header field. */
     private int _extHdrToRead;
-    /** Callback run when the stream completes. */
+    /** <p>Callback run when the stream completes. */
     private final DoneCallback _callback;
-    /** Logger for the gunzip stream. */
+    /** <p>Logger for the gunzip stream. */
     private final Log _log;
 
     /**
-     * Build a new Gunzip stream.
+     * <p>Build a new Gunzip stream.
      * @param uncompressedStream the sink the decompressed bytes are written to
      * @throws IOException if the underlying CRC32/Deflater stream cannot be created
      */
@@ -105,7 +105,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * With a callback when done.
+     * <p>With a callback when done.
      *
      * @param uncompressedStream the sink the decompressed bytes are written to
      * @param cb may be null
@@ -175,7 +175,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * Inflater statistic.
+     * <p>Inflater statistic.
      * @return the total read
      */
     public long getTotalRead() {
@@ -187,7 +187,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * Inflater statistic.
+     * <p>Inflater statistic.
      * @return the total expanded
      */
     public long getTotalExpanded() {
@@ -200,7 +200,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * Inflater statistic.
+     * <p>Inflater statistic.
      * @return the number of inflated bytes still buffered inside the inflater,
      * or 0 if the inflater is unavailable
      */
@@ -214,7 +214,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * Inflater statistic.
+     * <p>Inflater statistic.
      * @return true if the inflater has finished decompressing the compressed
      * input; also true if the inflater is unavailable
      */
@@ -244,7 +244,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * Check the gzip CRC and size trailer.
+     * <p>Check the gzip CRC and size trailer.
      *
      * @throws IOException on CRC or length check fail
      */
@@ -276,7 +276,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * Make sure the header is valid, throwing an IOException if it is bad.
+     * <p>Make sure the header is valid, throwing an IOException if it is bad.
      * Pushes through the state machine, checking as we go.
      * Call for each byte until HeaderState is DONE.
      *
@@ -422,16 +422,16 @@ public class GunzipOutputStream extends InflaterOutputStream {
     }
 
     /**
-     * Calculate CRC32 along the way.
+     * <p>Calculate CRC32 along the way.
      * @since 0.9.61
      */
     private static class CRC32OutputStream extends FilterOutputStream {
 
-        /** Running CRC of the data written. */
+        /** <p>Running CRC of the data written. */
         private final CRC32 _crc32;
 
         /**
-         * Wraps a stream, tracking its CRC.
+         * <p>Wraps a stream, tracking its CRC.
          *
          * @param out the stream to wrap
          */
@@ -453,7 +453,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
         }
 
         /**
-         * Returns the CRC of the data written.
+         * <p>Returns the CRC of the data written.
          *
          * @return the CRC32 value
          */

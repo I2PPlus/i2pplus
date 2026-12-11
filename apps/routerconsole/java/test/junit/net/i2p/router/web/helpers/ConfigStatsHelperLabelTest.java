@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNotEquals;
 import org.junit.Test;
 
 /**
- * Tests for {@link ConfigStatsHelper#statLabel(String)}.
+ * <p>Tests for {@link ConfigStatsHelper#statLabel(String)}.
  *
  * <p>The configstats page used to cut a stat name at its first dot and then run the
  * abbreviation chain over what was left. That reads correctly for a subsystem path such
@@ -19,7 +19,7 @@ import org.junit.Test;
  */
 public class ConfigStatsHelperLabelTest {
 
-    /** The subsystem a dotted stat name lives under is dropped; the section states it. */
+    /** <p>The subsystem a dotted stat name lives under is dropped; the section states it. */
     @Test
     public void testSubsystemPrefixIsDropped() {
         assertEquals("fastPeers", ConfigStatsHelper.statLabel("router.fastPeers"));
@@ -27,14 +27,14 @@ public class ConfigStatsHelperLabelTest {
         assertEquals("sendRate", ConfigStatsHelper.statLabel("bw.sendRate"));
     }
 
-    /** The regression: a pool's dots belong to its name, so nothing after them is cut. */
+    /** <p>The regression: a pool's dots belong to its name, so nothing after them is cut. */
     @Test
     public void testDottedPoolNameIsShownWhole() {
         assertEquals("[harry.i2p] InBps", ConfigStatsHelper.statLabel("[harry.i2p] InBps"));
         assertEquals("[update.skank] OutBps", ConfigStatsHelper.statLabel("[update.skank] OutBps"));
     }
 
-    /** Four dotted services must never collapse onto one shared label. */
+    /** <p>Four dotted services must never collapse onto one shared label. */
     @Test
     public void testFourServicesKeepFourLabels() {
         String[] pools = {"[harry.i2p] InBps", "[skank.i2p] InBps",
@@ -49,7 +49,7 @@ public class ConfigStatsHelperLabelTest {
         }
     }
 
-    /** Abbreviations aimed at stat names must not reach into a tunnel's own name. */
+    /** <p>Abbreviations aimed at stat names must not reach into a tunnel's own name. */
     @Test
     public void testDottedPoolNameResistsTheAbbreviationChain() {
         // "con." is stripped from subsystem paths; "console" is a plausible tunnel name.
@@ -57,21 +57,21 @@ public class ConfigStatsHelperLabelTest {
         assertEquals("[foo.data.i2p] OutBps", ConfigStatsHelper.statLabel("[foo.data.i2p] OutBps"));
     }
 
-    /** A pool without a dot still gets the abbreviation it has always had. */
+    /** <p>A pool without a dot still gets the abbreviation it has always had. */
     @Test
     public void testNoDotPoolNameIsStillAbbreviated() {
         assertEquals("[Expl] InBps", ConfigStatsHelper.statLabel("[Exploratory] InBps"));
         assertEquals("[Purokishi] OutBps", ConfigStatsHelper.statLabel("[Purokishi] OutBps"));
     }
 
-    /** The participating rates are shortened after their subsystem is dropped. */
+    /** <p>The participating rates are shortened after their subsystem is dropped. */
     @Test
     public void testParticipatingIsShortened() {
         assertEquals("part InBps", ConfigStatsHelper.statLabel("tunnel.participating InBps"));
         assertEquals("part OutBps", ConfigStatsHelper.statLabel("tunnel.participating OutBps"));
     }
 
-    /** A null name renders as nothing rather than throwing in the page. */
+    /** <p>A null name renders as nothing rather than throwing in the page. */
     @Test
     public void testNullIsEmpty() {
         assertEquals("", ConfigStatsHelper.statLabel(null));

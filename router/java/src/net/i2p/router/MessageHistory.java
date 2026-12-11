@@ -17,6 +17,7 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
 
 /**
+ * <p>
  * Logs router message traffic for debugging and network analysis. Records inbound and outbound messages with timestamps when enabled, providing detailed traffic history for troubleshooting.
  * <p>This is always instantiated in context and WriteJob runs every minute,
  * (except on Android, we don't set up the WriteJob)
@@ -24,41 +25,41 @@ import net.i2p.util.SystemVersion;
  * It generates a LARGE log file.</p>
  */
 public class MessageHistory {
-    /** Logger for the message history. */
+    /** <p>Logger for the message history. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The entries not yet written to the file. */
+    /** <p>The entries not yet written to the file. */
     private final Queue<String> _unwrittenEntries; // list of raw entries (strings) yet to be written
-    /** The file the entries are written to. */
+    /** <p>The file the entries are written to. */
     private String _historyFile; // where to write
-    /** The router hash, written into each entry. */
+    /** <p>The router hash, written into each entry. */
     private String _localIdent; // placed in each entry to uniquely identify the local router
-    /** True while logging is enabled. */
+    /** <p>True while logging is enabled. */
     private volatile boolean _doLog; // true == we want to log
-    /** True to pause the writes briefly. */
+    /** <p>True to pause the writes briefly. */
     private volatile boolean _doPause; // true == briefly stop writing data to the log (used while submitting it)
-    /** Job reopening the history file. */
+    /** <p>Job reopening the history file. */
     private final ReinitializeJob _reinitializeJob;
-    /** Job writing the queued entries. */
+    /** <p>Job writing the queued entries. */
     private final WriteJob _writeJob;
-    /** True until the first write completes. */
+    /** <p>True until the first write completes. */
     private volatile boolean _firstPass;
 
-    /** The platform line separator bytes. */
+    /** <p>The platform line separator bytes. */
     private static final byte[] NL = DataHelper.getUTF8(System.getProperty("line.separator"));
-    /** Entries forcing a write to the file. */
+    /** <p>Entries forcing a write to the file. */
     private static final int FLUSH_SIZE = 1000; // write out at least once every 1000 entries
 
-    /** Config property determining whether we want to debug with the message history - default false. */
+    /** <p>Config property determining whether we want to debug with the message history - default false. */
     public static final String PROP_KEEP_MESSAGE_HISTORY = "router.keepHistory";
-    /** Config property determining where we want to log the message history, if we're keeping one. */
+    /** <p>Config property determining where we want to log the message history, if we're keeping one. */
     public static final String PROP_MESSAGE_HISTORY_FILENAME = "router.historyFilename";
-    /** Default file name for the message history log. */
+    /** <p>Default file name for the message history log. */
     public static final String DEFAULT_MESSAGE_HISTORY_FILENAME = "messageHistory.txt";
 
     /**
-     * Message history for the given context.
+     * <p>Message history for the given context.
      *
      * @param context the router context
      */
@@ -73,7 +74,7 @@ public class MessageHistory {
     }
 
     /**
-     * Shutdown the message history.
+     * <p>Shutdown the message history.
      *
      * @since 0.8.12
      */
@@ -86,27 +87,27 @@ public class MessageHistory {
     }
 
     /**
-     * Whether the history logging is turned on.
+     * <p>Whether the history logging is turned on.
      *
      * @return true if the entries are being logged
      */
     public boolean getDoLog() { return _doLog; }
 
     /**
-     * History file name.
+     * <p>History file name.
      *
      * @return the path of the history log file
      */
     String getFilename() { return _historyFile; }
 
-    /** Reads the logging settings from the config. */
+    /** <p>Reads the logging settings from the config. */
     private void updateSettings() {
         _doLog = _context.getBooleanProperty(PROP_KEEP_MESSAGE_HISTORY);
         _historyFile = _context.getProperty(PROP_MESSAGE_HISTORY_FILENAME, DEFAULT_MESSAGE_HISTORY_FILENAME);
     }
 
     /**
-     * Initialize the message history according to the router's configuration.
+     * <p>Initialize the message history according to the router's configuration.
      * Call this whenever the router identity changes.
      *
      * @param forceReinitialize whether to force reinit
@@ -143,20 +144,20 @@ public class MessageHistory {
         }
     }
 
-    /** Job reopening the history file. */
+    /** <p>Job reopening the history file. */
     private final class ReinitializeJob extends JobImpl {
-        /** Builds the reinitialize job. */
+        /** <p>Builds the reinitialize job. */
         private ReinitializeJob() {
             super(MessageHistory.this._context);
         }
         /**
-         * Reinitialize the message history when the router identity changes.
+         * <p>Reinitialize the message history when the router identity changes.
          */
         public void runJob() {
             initialize(true);
         }
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name shown in job queue listings and logs
          */
@@ -164,7 +165,7 @@ public class MessageHistory {
     }
 
     /**
-     * The local router has joined the given tunnel operating in the given state.
+     * <p>The local router has joined the given tunnel operating in the given state.
      *
      * @param state {"free inbound", "allocated inbound", "inactive inbound", "outbound", "participant", "pending"}
      * @param tunnel the tunnel that was joined; a null value logs nothing
@@ -176,7 +177,7 @@ public class MessageHistory {
     }
 
     /**
-     * The local router has joined the given tunnel operating in the given state.
+     * <p>The local router has joined the given tunnel operating in the given state.
      *
      * @param state {"free inbound", "allocated inbound", "inactive inbound", "outbound", "participant", "pending"}
      * @param tunnel the tunnel that was joined; a null value logs nothing
@@ -188,7 +189,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that a message was dispatched to a tunnel.
+     * <p>Note that a message was dispatched to a tunnel.
      *
      * @param info description of what was dispatched, logged verbatim
      */
@@ -199,7 +200,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that a message was dispatched to a tunnel.
+     * <p>Note that a message was dispatched to a tunnel.
      *
      * @param messageId the message ID
      * @param tunnelId the tunnel ID
@@ -211,7 +212,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that a message was dispatched to a tunnel.
+     * <p>Note that a message was dispatched to a tunnel.
      *
      * @param messageId the message ID
      * @param tunnelId the tunnel ID
@@ -228,7 +229,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that a message was dispatched to a tunnel.
+     * <p>Note that a message was dispatched to a tunnel.
      *
      * @param messageId the message ID
      * @param innerMessageId the inner message ID
@@ -241,7 +242,7 @@ public class MessageHistory {
     }
 
     /**
-     * The local router has detected a failure in the given tunnel.
+     * <p>The local router has detected a failure in the given tunnel.
      *
      * @param tunnel the tunnel that failed; a null value logs nothing
      */
@@ -252,6 +253,7 @@ public class MessageHistory {
     }
 
     /**
+     * <p>
      * Note that we have reason to believe that the given tunnel is valid, since we could do something
      * through it in the given amount of time.
      *
@@ -265,7 +267,7 @@ public class MessageHistory {
     }
 
     /**
-     * The peer did not accept the tunnel join for the given reason.
+     * <p>The peer did not accept the tunnel join for the given reason.
      *
      * @param peer the router that rejected the join
      * @param tunnel the tunnel whose join was refused
@@ -286,7 +288,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that a router rejected our request to participate in a tunnel.
+     * <p>Note that a router rejected our request to participate in a tunnel.
      *
      * @param peer the router that refused to take part
      * @param msg the rejection message reported by the peer
@@ -298,7 +300,7 @@ public class MessageHistory {
     }
 
     /**
-     * The peer did not accept the tunnel join for the given reason (this may be because
+     * <p>The peer did not accept the tunnel join for the given reason (this may be because
      * of a timeout or an explicit refusal).
      *
      * @param peer the peer we tried to build the tunnel with
@@ -311,7 +313,7 @@ public class MessageHistory {
     }
 
     /**
-     * We don't know about the given tunnel, so we are dropping a message sent to us by the
+     * <p>We don't know about the given tunnel, so we are dropping a message sent to us by the
      * given router.
      *
      * @param id tunnel ID we received a message for
@@ -325,7 +327,7 @@ public class MessageHistory {
     }
 
     /**
-     * We received another message we weren't waiting for and don't know how to handle.
+     * <p>We received another message we weren't waiting for and don't know how to handle.
      *
      * @param message the unexpected message that arrived
      * @param from the peer that sent it, or null if the sender is unknown
@@ -347,7 +349,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that an inbound message was dropped.
+     * <p>Note that an inbound message was dropped.
      *
      * @param messageId message ID dropped
      * @param from peer that sent the message (if known)
@@ -369,7 +371,7 @@ public class MessageHistory {
     }
 
     /**
-     * The message wanted a reply but no reply came in the time expected.
+     * <p>The message wanted a reply but no reply came in the time expected.
      *
      * @param sentMessage message sent that didn't receive a reply
      */
@@ -380,7 +382,7 @@ public class MessageHistory {
     }
 
     /**
-     * There was an error processing the given message that was received.
+     * <p>There was an error processing the given message that was received.
      *
      * @param messageId the ID of the message whose processing failed
      * @param messageType type of message received
@@ -392,7 +394,7 @@ public class MessageHistory {
     }
 
     /**
-     * We banlisted the peer.
+     * <p>We banlisted the peer.
      *
      * @param peer the peer added to the banlist
      * @param reason the ban reason recorded alongside the peer
@@ -404,7 +406,7 @@ public class MessageHistory {
     }
 
     /**
-     * We unbanlisted the peer.
+     * <p>We unbanlisted the peer.
      *
      * @param peer the peer removed from the banlist
      */
@@ -415,7 +417,7 @@ public class MessageHistory {
     }
 
     /**
-     * We just sent a message to the peer.
+     * <p>We just sent a message to the peer.
      *
      * @param messageType class name for the message object (e.g. DatabaseFindNearestMessage, TunnelMessage, etc)
      * @param messageId the unique message id of the message being sent (not including any tunnel or garlic wrapped
@@ -444,7 +446,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that we just received a message from the peer.
+     * <p>Note that we just received a message from the peer.
      *
      * @param messageType class name for the message object (e.g. DatabaseFindNearestMessage, TunnelMessage, etc)
      * @param messageId the unique message id of the message received (not including any tunnel or garlic wrapped
@@ -467,7 +469,7 @@ public class MessageHistory {
         addEntry(buf.toString());
     }
     /**
-     * Note that we just received a message with no known origin.
+     * <p>Note that we just received a message with no known origin.
      *
      * @param messageType class name for the message object (e.g. DatabaseFindNearestMessage, TunnelMessage, etc)
      * @param messageId the unique message id of the message received
@@ -479,7 +481,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that we're wrapping the given message within another message (via tunnel/garlic).
+     * <p>Note that we're wrapping the given message within another message (via tunnel/garlic).
      *
      * @param bodyMessageType class name for the message contained (e.g. DatabaseFindNearestMessage, DataMessage, etc)
      * @param bodyMessageId the unique message id of the message
@@ -492,7 +494,7 @@ public class MessageHistory {
     }
 
     /**
-     * Receive a payload message to distribute to a client.
+     * <p>Receive a payload message to distribute to a client.
      *
      * @param messageId the ID of the payload message received
      */
@@ -502,7 +504,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that the sending of a payload message completed (successfully or as a failure).
+     * <p>Note that the sending of a payload message completed (successfully or as a failure).
      *
      * @param messageId message that the payload message was sent in
      * @param successfullySent whether the message was delivered to the peer successfully
@@ -514,7 +516,7 @@ public class MessageHistory {
     }
 
     /**
-     * Note that we received a fragment of a tunneled message.
+     * <p>Note that we received a fragment of a tunneled message.
      *
      * @param messageId message ID the fragment belongs to
      * @param fragmentId the index of this fragment within the message, not a message ID
@@ -526,7 +528,7 @@ public class MessageHistory {
         addEntry(getPrefix() + "Received fragment " + fragmentId + " in " + messageId + " Status: " + status.toString());
     }
     /**
-     * Note that all fragments of a tunneled message were received.
+     * <p>Note that all fragments of a tunneled message were received.
      *
      * @param messageId message ID that completed
      */
@@ -536,7 +538,7 @@ public class MessageHistory {
         addEntry(getPrefix() + "Received fragmented message completely: " + messageId);
     }
     /**
-     * Note that a fragmented message was dropped.
+     * <p>Note that a fragmented message was dropped.
      *
      * @param messageId message ID dropped
      * @param status the reason it was dropped
@@ -547,7 +549,7 @@ public class MessageHistory {
         addEntry(getPrefix() + "Fragmented message dropped: " + messageId + " " + status);
     }
     /**
-     * Note that a message was split into fragments.
+     * <p>Note that a message was split into fragments.
      *
      * @param messageId message ID fragmented
      * @param numFragments number of fragments
@@ -568,7 +570,7 @@ public class MessageHistory {
         addEntry(buf.toString());
     }
     /**
-     * Note that a message was split into fragments.
+     * <p>Note that a message was split into fragments.
      *
      * @param messageId message ID fragmented
      * @param numFragments number of fragments
@@ -592,7 +594,7 @@ public class MessageHistory {
         addEntry(buf.toString());
     }
     /**
-     * Note that a data message for an unknown tunnel was dropped.
+     * <p>Note that a data message for an unknown tunnel was dropped.
      *
      * @param msgId message ID dropped
      * @param tunnelId tunnel ID the message was for
@@ -603,7 +605,7 @@ public class MessageHistory {
         addEntry(getPrefix() + "Dropping data message " + msgId + " for UNKNOWN tunnel " + tunnelId);
     }
     /**
-     * Note that a gateway message for an unknown tunnel was dropped.
+     * <p>Note that a gateway message for an unknown tunnel was dropped.
      *
      * @param msgId message ID dropped
      * @param tunnelId tunnel ID the message was for
@@ -615,7 +617,7 @@ public class MessageHistory {
     }
 
     /**
-     * Prettify the hash by doing a base64 and returning the first 6 characters.
+     * <p>Prettify the hash by doing a base64 and returning the first 6 characters.
      *
      * @param router the router hash to prettify, may be null
      * @return the first 6 characters of the hash in base64 form, or "UNKNOWN" if the
@@ -629,7 +631,7 @@ public class MessageHistory {
     }
 
     /**
-     * Returns the prefix naming this router.
+     * <p>Returns the prefix naming this router.
      *
      * @return the prefix text
      */
@@ -638,7 +640,7 @@ public class MessageHistory {
     }
 
     /**
-     * Formats a time for a history entry.
+     * <p>Formats a time for a history entry.
      *
      * @param when the time to format
      * @return the formatted text
@@ -648,7 +650,7 @@ public class MessageHistory {
     }
 
     /**
-     * Responsible for adding the entry, flushing if necessary.
+     * <p>Responsible for adding the entry, flushing if necessary.
      * This is the only thing that adds to _unwrittenEntries.
      *
      * @param entry the log entry line to add, ignored if null
@@ -662,7 +664,7 @@ public class MessageHistory {
     }
 
     /**
-     * Write out any unwritten entries, and clear the pending list.
+     * <p>Write out any unwritten entries, and clear the pending list.
      */
     private void flushEntries() {
         if (!_doLog)
@@ -672,7 +674,7 @@ public class MessageHistory {
     }
 
     /**
-     * Actually write the specified entries.
+     * <p>Actually write the specified entries.
      *
      */
     private synchronized void writeEntries() {
@@ -690,25 +692,25 @@ public class MessageHistory {
         }
     }
 
-    /** Write out the message history once per minute, if not sooner. */
+    /** <p>Write out the message history once per minute, if not sooner. */
     private static final long WRITE_DELAY = 60*1000L;
-    /** Job writing the queued entries to the file. */
+    /** <p>Job writing the queued entries to the file. */
     private class WriteJob extends JobImpl {
         /**
-         * The write job that flushes the pending message history.
+         * <p>The write job that flushes the pending message history.
          */
         public WriteJob() {
             super(MessageHistory.this._context);
         }
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name shown in job queue listings and logs, suffixed with
          *         "(disabled)" while message history logging is turned off
          */
         public String getName() { return _doLog ? "Message Debug Log" : "Message Debug Log (disabled)"; }
         /**
-         * Flush pending entries, refresh settings, and reschedule.
+         * <p>Flush pending entries, refresh settings, and reschedule.
          */
         public void runJob() {
             flushEntries();

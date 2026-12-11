@@ -6,17 +6,17 @@ import java.io.Serializable;
 import java.util.Comparator;
 
 /**
- * Help sort Hashes in relation to a base key using the XOR metric.
+ * <p>Help sort Hashes in relation to a base key using the XOR metric.
  *
  * @param <T> type of SimpleDataStructure objects being compared
  * @since 0.9.2 in i2psnark, moved to core in 0.9.10
  */
 public class XORComparator<T extends SimpleDataStructure> implements Comparator<T>, Serializable {
-    /** Key to compare distances with. */
+    /** <p>Key to compare distances with. */
     private final byte[] _base;
 
     /**
-     * Create a comparator with the given target key.
+     * <p>Create a comparator with the given target key.
      *
      * @param target key to compare distances with
      */
@@ -25,7 +25,7 @@ public class XORComparator<T extends SimpleDataStructure> implements Comparator<
     }
 
     /**
-     * Compare two entries by XOR distance to the base key.
+     * <p>Compare two entries by XOR distance to the base key.
      */
     @Override
     public int compare(T lhs, T rhs) {

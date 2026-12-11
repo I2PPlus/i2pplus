@@ -10,23 +10,23 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 
 /**
- * Generates 3x3 geometric identicons from hash codes using
+ * <p>Generates 3x3 geometric identicons from hash codes using
  * symmetric and rotated patch patterns.
  */
 public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
 
-    /** Patch shapes per identicon. */
+    /** <p>Patch shapes per identicon. */
     private static final int PATCH_GRIDS = 5;
-    /** Default patch size, in pixels. */
+    /** <p>Default patch size, in pixels. */
     private static final float DEFAULT_PATCH_SIZE = 20.0f;
-    /** Flag of a symmetric patch shape. */
+    /** <p>Flag of a symmetric patch shape. */
     private static final byte PATCH_SYMMETRIC = 1;
-    /** Flag of an inverted patch shape. */
+    /** <p>Flag of an inverted patch shape. */
     private static final byte PATCH_INVERTED = 2;
-    /** Patch coordinate starting a new subpath. */
+    /** <p>Patch coordinate starting a new subpath. */
     private static final int PATCH_MOVETO = -1;
 
-    /** The patch shape coordinates, by shape. */
+    /** <p>The patch shape coordinates, by shape. */
     private static final int[][] PATCH_TYPES = {
             {0, 4, 24, 20},
             {0, 4, 20},
@@ -46,7 +46,7 @@ public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
             {0, 4, 24, 20}
     };
 
-    /** The flags of each patch shape. */
+    /** <p>The flags of each patch shape. */
     private static final byte[] PATCH_FLAGS = {
             PATCH_SYMMETRIC, 0, 0, 0,
             PATCH_SYMMETRIC, 0, 0, 0,
@@ -54,27 +54,27 @@ public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
             0, 0, 0, PATCH_SYMMETRIC + PATCH_INVERTED
     };
 
-    /** The patch shapes allowed in the center. */
+    /** <p>The patch shapes allowed in the center. */
     private static final int[] CENTER_PATCH_TYPES = {0, 4, 8, 15};
 
-    /** The patch size, in pixels. */
+    /** <p>The patch size, in pixels. */
     private float patchSize;
-    /** The scaled shapes of the identicon. */
+    /** <p>The scaled shapes of the identicon. */
     private GeneralPath[] patchShapes;
-    /** Half the patch line width, for centering. */
+    /** <p>Half the patch line width, for centering. */
     private float patchOffset;
-    /** The background color of the image. */
+    /** <p>The background color of the image. */
     private Color backgroundColor = Color.WHITE;
 
     /**
-     * Constructs a renderer with the default patch size.
+     * <p>Constructs a renderer with the default patch size.
      */
     public NineBlockIdenticonRenderer2() {
         setPatchSize(DEFAULT_PATCH_SIZE);
     }
 
     /**
-     * Set the size for each patch and rebuild the patch shapes.
+     * <p>Set the size for each patch and rebuild the patch shapes.
      *
      * @param size the edge length in pixels of one patch of the 3x3 grid
      */
@@ -108,7 +108,7 @@ public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
     }
 
     /**
-     * Render an identicon from an integer hash code.
+     * <p>Render an identicon from an integer hash code.
      *
      * @param code hash code driving the pattern, colours, and rotations
      * @param size image edge length in pixels
@@ -120,7 +120,7 @@ public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
     }
 
     /**
-     * Draws the nine patch image for a hash code.
+     * <p>Draws the nine patch image for a hash code.
      *
      * @param code the hash code driving the pattern
      * @param size the image size, in pixels
@@ -166,7 +166,7 @@ public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
     }
 
     /**
-     * Draws one patch of the image.
+     * <p>Draws one patch of the image.
      *
      * @param g the graphics to draw on
      * @param x the left edge of the patch
@@ -211,7 +211,7 @@ public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
     }
 
     /**
-     * Measures how far apart two colors are.
+     * <p>Measures how far apart two colors are.
      *
      * @param c1 the first color
      * @param c2 the second color
@@ -225,7 +225,7 @@ public class NineBlockIdenticonRenderer2 implements IdenticonRenderer {
     }
 
     /**
-     * Returns the color opposite on the wheel.
+     * <p>Returns the color opposite on the wheel.
      *
      * @param color the color to complement
      * @return the complementary color

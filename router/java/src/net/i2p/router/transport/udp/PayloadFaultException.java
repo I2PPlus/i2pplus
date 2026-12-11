@@ -3,7 +3,7 @@ package net.i2p.router.transport.udp;
 import net.i2p.data.DataFormatException;
 
 /**
- * A payload block that is wrong on its face, before anything is done with it: an
+ * <p>A payload block that is wrong on its face, before anything is done with it: an
  * ADDRESS block whose value cannot be a destination, or an OPTIONS block carrying
  * less than the 12 bytes of options the specification requires.
  *
@@ -20,29 +20,29 @@ import net.i2p.data.DataFormatException;
  */
 class PayloadFaultException extends DataFormatException {
 
-    /** Serial version UID for this serializable class. */
+    /** <p>Serial version UID for this serializable class. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * What is wrong with the block. Each member carries the words the log shows,
+     * <p>What is wrong with the block. Each member carries the words the log shows,
      * so the finding does not depend on the reader knowing block type numbers.
      */
     enum Fault {
 
-        /** An ADDRESS block whose IP is all zeros, 0.0.0.0 or the IPv6 equivalent. */
+        /** <p>An ADDRESS block whose IP is all zeros, 0.0.0.0 or the IPv6 equivalent. */
         ZERO_ADDRESS("Address block is all zeros"),
 
-        /** An ADDRESS block with no port to send to. */
+        /** <p>An ADDRESS block with no port to send to. */
         NO_PORT("Address block has no port"),
 
-        /** An OPTIONS block carrying less than the 12 bytes the spec requires. */
+        /** <p>An OPTIONS block carrying less than the 12 bytes the spec requires. */
         SHORT_OPTIONS("Options block is shorter than 12 bytes");
 
-        /** The words this fault is logged with. */
+        /** <p>The words this fault is logged with. */
         private final String _words;
 
         /**
-         * Name the fault and give it the words to be read.
+         * <p>Name the fault and give it the words to be read.
          *
          * @param words the finding as the log shows it
          */
@@ -51,7 +51,7 @@ class PayloadFaultException extends DataFormatException {
         }
 
         /**
-         * The finding in words, for the log line and for a test to pin.
+         * <p>The finding in words, for the log line and for a test to pin.
          *
          * @return the words, never null or empty
          */
@@ -60,11 +60,11 @@ class PayloadFaultException extends DataFormatException {
         }
     }
 
-    /** What is wrong with the block. */
+    /** <p>What is wrong with the block. */
     private final Fault _fault;
 
     /**
-     * Carry one block fault, with the words the log shows for it.
+     * <p>Carry one block fault, with the words the log shows for it.
      *
      * @param fault what is wrong with the block; the message is its words
      */
@@ -76,7 +76,7 @@ class PayloadFaultException extends DataFormatException {
     }
 
     /**
-     * What is wrong with the block.
+     * <p>What is wrong with the block.
      *
      * @return the fault, never null
      */

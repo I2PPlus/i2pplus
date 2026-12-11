@@ -7,7 +7,7 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Pins how big a block we ask a peer for. Snark has always asked for PARTSIZE while serving up
+ * <p>Pins how big a block we ask a peer for. Snark has always asked for PARTSIZE while serving up
  * to MAX_PARTSIZE, so the BEP 6 large-block allowance was receive-only: a peer that could answer
  * with 128 KiB in one message got eight requests and eight replies for the same bytes. The size
  * is now taken from the peer's own rate, but only for a peer carrying the BEP 6 FAST option bit,
@@ -19,26 +19,26 @@ import org.junit.Test;
  */
 public class RequestSizeTest {
 
-    /** Chunk size we ask by default. */
+    /** <p>Chunk size we ask by default. */
     private static final int PART = PeerState.PARTSIZE;
 
-    /** Largest block a BEP 6 peer may be asked for. */
+    /** <p>Largest block a BEP 6 peer may be asked for. */
     private static final int MAXPART = PeerState.MAX_PARTSIZE;
 
-    /** Sub-block granularity requests are handed out in. */
+    /** <p>Sub-block granularity requests are handed out in. */
     private static final int SUB = PartialPiece.SUB_PARTSIZE;
 
-    /** Window floor in blocks. */
+    /** <p>Window floor in blocks. */
     private static final int MIN = PeerState.MIN_PIPELINE;
 
-    /** Window ceiling in blocks. */
+    /** <p>Window ceiling in blocks. */
     private static final int MAX = PeerState.MAX_PIPELINE;
 
-    /** Seconds of data kept in flight with a peer. */
+    /** <p>Seconds of data kept in flight with a peer. */
     private static final int RTT = PeerState.REQUEST_RTT_SECONDS;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decisions under test are static and carry no state.
      *
      * @since 0.9.72+
@@ -46,7 +46,7 @@ public class RequestSizeTest {
     public RequestSizeTest() {}
 
     /**
-     * The block size to ask of a peer at the given rate.
+     * <p>The block size to ask of a peer at the given rate.
      *
      * @param rate the peer's measured download rate in bytes per second
      * @param fast whether the peer carries the BEP 6 FAST option bit
@@ -57,7 +57,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * A peer that does not carry the FAST option bit is never asked for more than the chunk
+     * <p>A peer that does not carry the FAST option bit is never asked for more than the chunk
      * size, however fast it is: BEP 6 only allows the big request of peers that announced it,
      * and a peer that has not may choke rather than answer.
      */
@@ -69,7 +69,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * A fast peer with no rate sample yet is asked for the chunk size, so the first blocks on a
+     * <p>A fast peer with no rate sample yet is asked for the chunk size, so the first blocks on a
      * fresh connection are the ordinary small ones and the size only grows once the checker has
      * measured the peer.
      */
@@ -80,7 +80,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * A fast peer that cannot move a big block inside the window is still asked for the chunk
+     * <p>A fast peer that cannot move a big block inside the window is still asked for the chunk
      * size: enlarging the block past that only delays piece completion.
      */
     @Test
@@ -93,6 +93,7 @@ public class RequestSizeTest {
     }
 
     /**
+     * <p>
      * Past the threshold the block grows with the peer's rate, stays a whole number of sub-blocks
      * so the merge loop cannot overshoot it, and never passes the configured cap.
      */
@@ -112,7 +113,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * The coupling the change has to keep: counted in the blocks actually asked for, the window
+     * <p>The coupling the change has to keep: counted in the blocks actually asked for, the window
      * never drops below its floor, so a bigger block buys fewer messages rather than fewer bytes
      * in flight.
      */
@@ -130,7 +131,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * The win is the message count: the same bytes in flight arrive in fewer, larger blocks, so
+     * <p>The win is the message count: the same bytes in flight arrive in fewer, larger blocks, so
      * the peer answers a quarter as many requests.
      */
     @Test
@@ -148,7 +149,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * A memory-resident partial piece of the given length.
+     * <p>A memory-resident partial piece of the given length.
      *
      * @param len piece length in bytes
      * @return the partial piece, fully in memory
@@ -158,7 +159,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * The merge cap is what bounds a request: with the default chunk size a run of empty
+     * <p>The merge cap is what bounds a request: with the default chunk size a run of empty
      * sub-blocks yields one chunk, and with a BEP 6 cap it yields that many chunks in one
      * request, which is the eight round trips saved.
      */
@@ -178,6 +179,7 @@ public class RequestSizeTest {
     }
 
     /**
+     * <p>
      * A capped request still stops at the end of the piece, so the tail block is never padded out
      * past the piece length.
      */
@@ -189,7 +191,7 @@ public class RequestSizeTest {
     }
 
     /**
-     * Requesting with a cap claims the sub-blocks it covers, so a second call on the same piece
+     * <p>Requesting with a cap claims the sub-blocks it covers, so a second call on the same piece
      * starts after them rather than handing the same bytes to another peer.
      */
     @Test

@@ -19,7 +19,7 @@ import net.i2p.stat.StatManager;
 import net.i2p.util.LogManager;
 
 /**
- * Tests for GhostPeerManager:
+ * <p>Tests for GhostPeerManager:
  * - peers are excluded only after the timeout threshold
  * - exclusions expire after one flat cooldown, in every build-success state
  * - repeat timeouts never lengthen that cooldown
@@ -30,27 +30,27 @@ import net.i2p.util.LogManager;
 public class GhostPeerManagerTest {
 
     /**
-     * Runs the cases. Each builds its own manager over a mocked context.
+     * <p>Runs the cases. Each builds its own manager over a mocked context.
      */
     public GhostPeerManagerTest() {
     }
 
-    /** Fixed clock value every case starts from, in ms. */
+    /** <p>Fixed clock value every case starts from, in ms. */
     private static final long NOW = 1_000_000_000L;
 
-    /** The mocked router context the manager under test reads its properties from. */
+    /** <p>The mocked router context the manager under test reads its properties from. */
     private RouterContext _ctx;
-    /** The controllable clock that drives cooldown expiry. */
+    /** <p>The controllable clock that drives cooldown expiry. */
     private Clock _clock;
-    /** The profile organizer supplying the build success rate. */
+    /** <p>The profile organizer supplying the build success rate. */
     private ProfileOrganizer _organizer;
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private GhostPeerManager _mgr;
-    /** Scratch config dir handed to the mocked context. */
+    /** <p>Scratch config dir handed to the mocked context. */
     private File _tmpDir;
 
     /**
-     * Builds a manager over a mocked context with the shipped cooldown and a
+     * <p>Builds a manager over a mocked context with the shipped cooldown and a
      * one-strike threshold, so a case can test one behaviour at a time.
      */
     @Before
@@ -92,7 +92,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * Removes the scratch config dir.
+     * <p>Removes the scratch config dir.
      */
     @After
     public void tearDown() {
@@ -104,7 +104,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * A hash the netdb does not hold, padded to length so no context is needed.
+     * <p>A hash the netdb does not hold, padded to length so no context is needed.
      *
      * @param b the byte to vary per caller
      * @return a hash whose first two bytes are b and 5-b
@@ -117,7 +117,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * Distinct across the full int range (hash(int) wraps every 256).
+     * <p>Distinct across the full int range (hash(int) wraps every 256).
      *
      * @param i the value to derive a hash from; its low four bytes are copied in
      *          little-endian order, so no two values collide
@@ -133,7 +133,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * A peer is excluded as soon as its strikes reach the configured threshold.
+     * <p>A peer is excluded as soon as its strikes reach the configured threshold.
      */
     @Test
     public void testMarkedAfterThresholdTimeouts() {
@@ -144,7 +144,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * With the shipped thresholds - two strikes on evidence, four on ambiguous
+     * <p>With the shipped thresholds - two strikes on evidence, four on ambiguous
      * silence - an ambiguous no-reply excludes only once the same silence has
      * repeated, while a verified failure still excludes at two. One event of the
      * ambiguous kind, the commonest outcome of asking a peer anything on a
@@ -180,7 +180,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * An exclusion lapses when the cooldown has run, and the peer is selectable
+     * <p>An exclusion lapses when the cooldown has run, and the peer is selectable
      * again.
      */
     @Test
@@ -197,7 +197,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * A poor build success rate does not lengthen or shorten the exclusion.
+     * <p>A poor build success rate does not lengthen or shorten the exclusion.
      */
     @Test
     public void testCooldownIsFlatUnderStress() {
@@ -216,7 +216,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * The exclusion runs for the cooldown granted at mark time, whatever the build
+     * <p>The exclusion runs for the cooldown granted at mark time, whatever the build
      * success becomes afterwards.
      */
     @Test
@@ -231,7 +231,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * A peer that builds a tunnel successfully is released at once.
+     * <p>A peer that builds a tunnel successfully is released at once.
      */
     @Test
     public void testSuccessClearsGhost() {
@@ -243,7 +243,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * clearGhost releases a marked peer before its cooldown has run.
+     * <p>clearGhost releases a marked peer before its cooldown has run.
      */
     @Test
     public void testClearGhost() {
@@ -255,7 +255,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * Our own hash and a null are never recorded, so the router cannot exclude
+     * <p>Our own hash and a null are never recorded, so the router cannot exclude
      * itself.
      */
     @Test
@@ -272,7 +272,7 @@ public class GhostPeerManagerTest {
     // --- flat cooldown: no escalation for repeat timeouts ---
 
     /**
-     * A repeat timeout re-marks the peer for the same flat window, not a longer
+     * <p>A repeat timeout re-marks the peer for the same flat window, not a longer
      * one.
      */
     @Test
@@ -295,7 +295,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * Six repeats inside the decay window still grant one cooldown each, never a
+     * <p>Six repeats inside the decay window still grant one cooldown each, never a
      * longer one.
      */
     @Test
@@ -317,7 +317,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * Strikes older than the decay window stop counting, so the count starts over.
+     * <p>Strikes older than the decay window stop counting, so the count starts over.
      */
     @Test
     public void testOffenseDecaysAfterWindow() {
@@ -332,7 +332,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * A success wipes the strike history, not just the exclusion.
+     * <p>A success wipes the strike history, not just the exclusion.
      */
     @Test
     public void testSuccessClearsOffenseHistory() {
@@ -345,7 +345,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * An expired but unpruned entry is re-marked rather than silently ignored.
+     * <p>An expired but unpruned entry is re-marked rather than silently ignored.
      */
     @Test
     public void testExpiredMarkKeepsWorkingAsExclusionBoundary() {
@@ -362,7 +362,7 @@ public class GhostPeerManagerTest {
     // --- threshold gating (i2p.tunnel.ghostPeer.timeoutThreshold > 1) ---
 
     /**
-     * The default is two consecutive timeouts, not one. A build timeout is the
+     * <p>The default is two consecutive timeouts, not one. A build timeout is the
      * commonest transient outcome of asking a peer for a tunnel on a congested
      * path — a router measured at 52% build success times out on roughly half of
      * its requests — so one of them says more about the path than about the peer,
@@ -387,7 +387,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * The property stays tunable, so an operator who wants the old one-strike
+     * <p>The property stays tunable, so an operator who wants the old one-strike
      * behaviour can have it.
      */
     @Test
@@ -399,7 +399,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * Rebuild the manager with a custom timeout threshold and cooldown,
+     * <p>Rebuild the manager with a custom timeout threshold and cooldown,
      * keeping every other property at its real default.
      *
      * @param threshold the timeouts a peer must accumulate before it is marked a
@@ -417,7 +417,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * At threshold two the first strike is recorded and the peer stays selectable.
+     * <p>At threshold two the first strike is recorded and the peer stays selectable.
      */
     @Test
     public void testThresholdTwoTracksButDoesNotExcludeFirstStrike() {
@@ -435,7 +435,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * A strike that lands after the history has decayed does not revoke an
+     * <p>A strike that lands after the history has decayed does not revoke an
      * exclusion granted earlier.
      */
     @Test
@@ -463,7 +463,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * A flood of distinct peers is pruned to the tracked-peer bound rather than
+     * <p>A flood of distinct peers is pruned to the tracked-peer bound rather than
      * growing without limit.
      */
     @Test
@@ -477,7 +477,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * The cached active count is recomputed when the earliest exclusion lapses.
+     * <p>The cached active count is recomputed when the earliest exclusion lapses.
      */
     @Test
     public void testGhostCountCacheFollowsStaggeredExpiry() {
@@ -498,7 +498,7 @@ public class GhostPeerManagerTest {
     // --- active-set cap (0.9.71+) ---
 
     /**
-     * A timeout burst cannot exclude more peers than the active-set cap allows.
+     * <p>A timeout burst cannot exclude more peers than the active-set cap allows.
      */
     @Test
     public void testActiveGhostCountIsCapped() {
@@ -517,7 +517,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * Dropping an exclusion to honour the cap keeps the peer's strike history.
+     * <p>Dropping an exclusion to honour the cap keeps the peer's strike history.
      */
     @Test
     public void testActiveCapKeepsOffenseHistory() {
@@ -546,7 +546,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * The active count stays exact through marks, successes, clears and re-marks.
+     * <p>The active count stays exact through marks, successes, clears and re-marks.
      */
     @Test
     public void testActiveCountStaysConsistentUnderMixedOps() {
@@ -587,7 +587,7 @@ public class GhostPeerManagerTest {
     // --- pure helpers ---
 
     /**
-     * A cached due-time bucket rounds up to the next whole second, and re-bucketing
+     * <p>A cached due-time bucket rounds up to the next whole second, and re-bucketing
      * an already bucketed value leaves it alone.
      */
     @Test
@@ -605,7 +605,7 @@ public class GhostPeerManagerTest {
     }
 
     /**
-     * The strike counter increments inside the decay window and resets outside it,
+     * <p>The strike counter increments inside the decay window and resets outside it,
      * on a skewed clock, or from a negative input.
      */
     @Test

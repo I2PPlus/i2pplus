@@ -5,38 +5,38 @@ import java.util.Locale;
 import net.i2p.util.FileUtil;
 
 /**
- * Helper for including static content files in router console pages.
+ * <p>Helper for including static content files in router console pages.
  * @since 0.9.35
  */
 public class ContentHelper extends HelperBase {
 
     /**
-     * Constructor, used by the console to build the bean before the setters
+     * <p>Constructor, used by the console to build the bean before the setters
      * below populate it. Nothing is selected until {@link #setPage} supplies a file,
      * and {@link #getContent()} has nothing to read before that.
      */
     public ContentHelper() {}
 
     /**
-     * Absolute path of the content file to include, empty until set.
+     * <p>Absolute path of the content file to include, empty until set.
      */
     protected String _page;
-    /** Most lines shown on the page. */
+    /** <p>Most lines shown on the page. */
     private int _maxLines;
-    /** True to show the start of the log, not the end. */
+    /** <p>True to show the start of the log, not the end. */
     private boolean _startAtBeginning;
-    /** Language of the page being rendered. */
+    /** <p>Language of the page being rendered. */
     private String _lang;
 
     /**
-     * Caution, use absolute paths only, do not assume files are in CWD.
+     * <p>Caution, use absolute paths only, do not assume files are in CWD.
      *
      * @param page the absolute path of the content file to include, resolved by
      * {@link #filename()} to a localized variant such as file_lang.ext when one exists
      */
     public void setPage(String page) { _page = page; }
     /**
-     * Chooses which end of the file to keep when trimming to maxLines.
+     * <p>Chooses which end of the file to keep when trimming to maxLines.
      *
      * @param moo parsed as a boolean: true keeps the first lines of the file,
      *            false (the default) keeps the last
@@ -45,7 +45,7 @@ public class ContentHelper extends HelperBase {
         _startAtBeginning = Boolean.parseBoolean(moo);
     }
     /**
-     * Bean property setter, intentionally a no-op. An earlier version
+     * <p>Bean property setter, intentionally a no-op. An earlier version
      * persisted the language here for the desktopgui, but that bypassed the
      * CSRF nonce check; language is now handled by {@link CSSHelper}.
      *
@@ -57,7 +57,7 @@ public class ContentHelper extends HelperBase {
     }
 
     /**
-     * Limits how many lines of the file are read in.
+     * <p>Limits how many lines of the file are read in.
      *
      * @param lines the maximum number of lines to keep, parsed as an integer;
      *              null or any non-numeric value means unlimited
@@ -74,7 +74,7 @@ public class ContentHelper extends HelperBase {
         }
     }
     /**
-     * Return the raw text of the resolved page file.
+     * <p>Return the raw text of the resolved page file.
      *
      * @return the file text, or an empty string if it cannot be read
      */
@@ -86,7 +86,7 @@ public class ContentHelper extends HelperBase {
             return str;
     }
     /**
-     * Return the page text escaped for HTML and wrapped in a "pre" element.
+     * <p>Return the page text escaped for HTML and wrapped in a "pre" element.
      *
      * @return the text content
      */
@@ -111,7 +111,7 @@ public class ContentHelper extends HelperBase {
     }
 
     /**
-     * Convert file.ext to file_lang.ext if it exists.
+     * <p>Convert file.ext to file_lang.ext if it exists.
      * Get lang from the cgi lang param, then properties, then from the default locale.
      * _context must be set to check the property.
      *

@@ -1,17 +1,17 @@
 package org.rrd4j.core;
 
 /**
- * An exception indicating a corrupted RRD.
+ * <p>An exception indicating a corrupted RRD.
  *
  * @since 3.4
  */
 public class InvalidRrdException extends RrdException {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Reports corruption found in an RRD, with no underlying cause.
+     * <p>Reports corruption found in an RRD, with no underlying cause.
      *
      * @param message the detail message naming the corruption found
      */
@@ -20,7 +20,7 @@ public class InvalidRrdException extends RrdException {
     }
 
     /**
-     * Reports corruption found in an RRD, keeping the failure that caused it.
+     * <p>Reports corruption found in an RRD, keeping the failure that caused it.
      *
      * @param message the detail message naming the corruption found
      * @param cause the underlying failure that made the RRD unreadable

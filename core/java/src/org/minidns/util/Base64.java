@@ -11,22 +11,22 @@
 package org.minidns.util;
 
 /**
- * Minimal Base64 encoder utility class.
+ * <p>Minimal Base64 encoder utility class.
  * Provides basic Base64 encoding functionality using standard Base64 alphabet with padding.
  */
 public final class Base64 {
-    /** The 64 characters used as digits */
+    /** <p>The 64 characters used as digits */
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    /** Padding appended to reach a whole quantum. */
+    /** <p>Padding appended to reach a whole quantum. */
     private static final String PADDING = "==";
 
     /**
-     * Do not allow to instantiate Base64
+     * <p>Do not allow to instantiate Base64
      */
     private Base64() {}
 
     /**
-     * Encodes the given byte array to a Base64 string.
+     * <p>Encodes the given byte array to a Base64 string.
      *
      * @param bytes the byte array to encode
      * @return the Base64 encoded string

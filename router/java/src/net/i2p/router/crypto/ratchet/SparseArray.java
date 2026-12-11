@@ -2,6 +2,7 @@
 package net.i2p.router.crypto.ratchet;
 
 /**
+ * <p>
  * Memory-efficient sparse array implementation for integer-to-object mappings using binary search lookup, optimized for collections with up to hundreds of items
  * <p>Note that this container keeps its mappings in an array data structure, using
  * a binary search to find keys. The implementation is not intended to be appropriate
@@ -29,31 +30,31 @@ package net.i2p.router.crypto.ratchet;
 
 @SuppressWarnings("ReferenceEquality")
 class SparseArray<E> implements Cloneable {
-    /** The empty key array. */
+    /** <p>The empty key array. */
     private static final char[] EMPTY_CHARS = new char[0];
-    /** The empty value array. */
+    /** <p>The empty value array. */
     private static final Object[] EMPTY_OBJECTS = new Object[0];
-    /** The marker of a deleted value. */
+    /** <p>The marker of a deleted value. */
     private static final Object DELETED = new Object();
-    /** True when deleted entries await collection. */
+    /** <p>True when deleted entries await collection. */
     private boolean mGarbage = false;
 
-    /** The array of keys. */
+    /** <p>The array of keys. */
     private char[] mKeys;
-    /** The array of values. */
+    /** <p>The array of values. */
     private Object[] mValues;
-    /** The number of entries. */
+    /** <p>The number of entries. */
     private int mSize;
 
     /**
-     * Creates a new SparseArray containing no mappings.
+     * <p>Creates a new SparseArray containing no mappings.
      */
     public SparseArray() {
         this(10);
     }
 
     /**
-     * Creates a new SparseArray containing no mappings that will not
+     * <p>Creates a new SparseArray containing no mappings that will not
      * require any additional memory allocation to store the specified
      * number of mappings.  If you supply an initial capacity of 0, the
      * sparse array will be initialized with a light-weight representation
@@ -73,7 +74,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Returns a shallow copy of this SparseArray with deep-copied key and
+     * <p>Returns a shallow copy of this SparseArray with deep-copied key and
      * value arrays so the clone's internal arrays are independent of the
      * original's.
      *
@@ -93,7 +94,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Object mapped from the specified key, or <code>null</code>
+     * <p>Object mapped from the specified key, or <code>null</code>
      * if no such mapping has been made.
      *
      * @param key 0 MIN, 65535 MAX
@@ -104,7 +105,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Object mapped from the specified key, or the specified Object
+     * <p>Object mapped from the specified key, or the specified Object
      * if no such mapping has been made.
      *
      * @param key 0 MIN, 65535 MAX
@@ -125,7 +126,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Removes the mapping from the specified key, if there was any.
+     * <p>Removes the mapping from the specified key, if there was any.
      *
      * @param key 0 MIN, 65535 MAX
      */
@@ -141,7 +142,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Removes the mapping from the specified key, if there was any, returning the old value.
+     * <p>Removes the mapping from the specified key, if there was any, returning the old value.
      *
      * @param key 0 MIN, 65535 MAX
      * @return the value removed from the array, or null if the key was not mapped
@@ -162,7 +163,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Alias for {@link #delete(int)}.
+     * <p>Alias for {@link #delete(int)}.
      *
      * @param key 0 MIN, 65535 MAX
      */
@@ -171,7 +172,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Removes the mapping at the specified index.
+     * <p>Removes the mapping at the specified index.
      * <p>For indices outside of the range <code>0...size()-1</code>,
      * a {@link ArrayIndexOutOfBoundsException} is thrown.
      * </p>
@@ -191,7 +192,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Remove a range of mappings as a batch.
+     * <p>Remove a range of mappings as a batch.
      *
      * @param index Index to begin at
      * @param size Number of mappings to remove
@@ -205,7 +206,7 @@ class SparseArray<E> implements Cloneable {
         }
     }
 
-    /** Removes the deleted entries. */
+    /** <p>Removes the deleted entries. */
     private void gc() {
         // Log.e("SparseArray", "gc start with " + mSize);
 
@@ -235,7 +236,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Adds a mapping from the specified key to the specified value,
+     * <p>Adds a mapping from the specified key to the specified value,
      * replacing the previous mapping from the specified key if there
      * was one.
      *
@@ -272,7 +273,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Returns the number of key-value mappings that this SparseArray
+     * <p>Returns the number of key-value mappings that this SparseArray
      * currently stores.
      *
      * @return the number of live mappings, 0 for an empty array
@@ -286,7 +287,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Given an index in the range <code>0...size()-1</code>, returns
+     * <p>Given an index in the range <code>0...size()-1</code>, returns
      * the key from the <code>index</code>th key-value mapping that this
      * SparseArray stores.
      * <p>The keys corresponding to indices in ascending order are guaranteed to
@@ -314,7 +315,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Given an index in the range <code>0...size()-1</code>, returns
+     * <p>Given an index in the range <code>0...size()-1</code>, returns
      * the value from the <code>index</code>th key-value mapping that this
      * SparseArray stores.
      * <p>The values corresponding to indices in ascending order are guaranteed
@@ -344,7 +345,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Given an index in the range <code>0...size()-1</code>, sets a new
+     * <p>Given an index in the range <code>0...size()-1</code>, sets a new
      * value for the <code>index</code>th key-value mapping that this
      * SparseArray stores.
      * <p>For indices outside of the range <code>0...size()-1</code>,
@@ -368,7 +369,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Returns the index for which {@link #keyAt} would return the
+     * <p>Returns the index for which {@link #keyAt} would return the
      * specified key, or a negative number if the specified
      * key is not mapped.
      *
@@ -386,7 +387,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Returns an index for which {@link #valueAt} would return the
+     * <p>Returns an index for which {@link #valueAt} would return the
      * specified value, or a negative number if no keys map to the
      * specified value.
      * <p>Beware that this is a linear search, unlike lookups by key,
@@ -413,7 +414,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Returns an index for which {@link #valueAt} would return the
+     * <p>Returns an index for which {@link #valueAt} would return the
      * specified value, or a negative number if no keys map to the
      * specified value.
      * <p>Beware that this is a linear search, unlike lookups by key,
@@ -444,7 +445,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Removes all key-value mappings from this SparseArray.
+     * <p>Removes all key-value mappings from this SparseArray.
      */
     public void clear() {
         int n = mSize;
@@ -459,7 +460,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * Puts a key/value pair into the array, optimizing for the case where
+     * <p>Puts a key/value pair into the array, optimizing for the case where
      * the key is greater than all existing keys in the array.
      *
      * @param key 0 MIN, 65535 MAX
@@ -483,7 +484,7 @@ class SparseArray<E> implements Cloneable {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * <p>This implementation composes a string by iterating over its mappings. If
      * this map contains itself as a value, the string "(this Map)"
      * will appear in its place.

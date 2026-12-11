@@ -20,7 +20,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Throttles incoming tunnel requests earlier than ParticipatingThrottler,
+ * <p>Throttles incoming tunnel requests earlier than ParticipatingThrottler,
  * with higher limits and more frequent cleanup.
  * <p>
  * Checks various router characteristics and decides whether to throttle,
@@ -30,365 +30,365 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.5
  */
 public class RequestThrottler {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext context;
-    /** Build requests counted per peer. */
+    /** <p>Build requests counted per peer. */
     private final ObjectCounter<Hash> counter;
-    /** Logger for throttling decisions. */
+    /** <p>Logger for throttling decisions. */
     private final Log _log;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private BanLogger _banLogger;
-    /** When our firewall status was last checked. */
+    /** <p>When our firewall status was last checked. */
     private volatile long lastFirewallCheckTime;
-    /** Cached result of the firewall status check. */
+    /** <p>Cached result of the firewall status check. */
     private volatile boolean cachedFirewalledStatus;
-    /** Interval between firewall status checks. */
+    /** <p>Interval between firewall status checks. */
     private static final long FIREWALL_CHECK_INTERVAL = 10*60*1000L; // Check every 10 minutes
 
-    /** When the config values were last re-read. */
+    /** <p>When the config values were last re-read. */
     private volatile long lastPropertyCheckTime;
-    /** Cached flag for whether to throttle at all. */
+    /** <p>Cached flag for whether to throttle at all. */
     private volatile Boolean cachedShouldThrottle;
-    /** Cached flag for disconnecting excessive requesters. */
+    /** <p>Cached flag for disconnecting excessive requesters. */
     private volatile Boolean cachedShouldDisconnect;
-    /** Cached flag for rejecting old routers. */
+    /** <p>Cached flag for rejecting old routers. */
     private volatile Boolean cachedShouldBlockOldRouters;
-    /** Cached flag for banning excessive requesters. */
+    /** <p>Cached flag for banning excessive requesters. */
     private volatile boolean cachedShouldBanExcessive = true;
-    /** Interval between config re-reads. */
+    /** <p>Interval between config re-reads. */
     private static final long PROPERTY_CHECK_INTERVAL = 30*1000L; // Check every 30 seconds
 
     /**
-     * Minimum request limit per peer.
+     * <p>Minimum request limit per peer.
      *
      * @since 0.9.70+
      */
     public static volatile int _reqMinLimit = 10;
     /**
-     * Maximum request limit per peer.
+     * <p>Maximum request limit per peer.
      *
      * @since 0.9.70+
      */
     public static volatile int _reqMaxLimit = 300;
     /**
-     * Request limit as percentage of participating tunnel count.
+     * <p>Request limit as percentage of participating tunnel count.
      *
      * @since 0.9.70+
      */
     public static volatile int _reqPercentLimit = 20;
     /**
-     * Burst threshold for 1-second sliding window (requests per second).
+     * <p>Burst threshold for 1-second sliding window (requests per second).
      *
      * @since 0.9.70+
      */
     public static volatile int _reqBurst1sThreshold = 10;
     /**
-     * Rejection threshold: start rejecting at count/limit ratio this high (30-100, default 70%).
+     * <p>Rejection threshold: start rejecting at count/limit ratio this high (30-100, default 70%).
      *
      * @since 0.9.70+
      */
     public static volatile int _reqRejectThreshold = 70;
     /**
-     * Rejection steepness: 100=linear ramp, 200=quadratic.
+     * <p>Rejection steepness: 100=linear ramp, 200=quadratic.
      *
      * @since 0.9.70+
      */
     public static volatile int _reqRejectSteepness = 200;
     /**
-     * Load weight: how much load inflates effective ratio (0-300%, default 100%).
+     * <p>Load weight: how much load inflates effective ratio (0-300%, default 100%).
      *
      * @since 0.9.70+
      */
     public static volatile int _reqLoadWeight = 100;
 
     /**
-     * High-load job lag threshold (ms)
+     * <p>High-load job lag threshold (ms)
      *
      * @since 0.9.70+
      */
     public static volatile int _highLoadLagMs = 1000;
     /**
-     * High-load CPU threshold (percent)
+     * <p>High-load CPU threshold (percent)
      *
      * @since 0.9.70+
      */
     public static volatile int _highLoadCpuPct = 95;
     /**
-     * High-load system load threshold (percent, normalized by cores)
+     * <p>High-load system load threshold (percent, normalized by cores)
      *
      * @since 0.9.70+
      */
     public static volatile int _highLoadSysLoadPct = 90;
     /**
-     * Moderate-load job lag threshold (ms)
+     * <p>Moderate-load job lag threshold (ms)
      *
      * @since 0.9.70+
      */
     public static volatile int _moderateLoadLagMs = 500;
     /**
-     * Moderate-load CPU threshold (percent)
+     * <p>Moderate-load CPU threshold (percent)
      *
      * @since 0.9.70+
      */
     public static volatile int _moderateLoadCpuPct = 90;
     /**
-     * Moderate-load system load threshold (percent, normalized by cores)
+     * <p>Moderate-load system load threshold (percent, normalized by cores)
      *
      * @since 0.9.70+
      */
     public static volatile int _moderateLoadSysLoadPct = 80;
     /**
-     * Duration (ms) moderate load must persist before disconnecting low-share peers
+     * <p>Duration (ms) moderate load must persist before disconnecting low-share peers
      *
      * @since 0.9.70+
      */
     public static volatile long _sustainedModerateLoadMs = 60_000;
 
     /**
-     * The minimum request limit per peer.
+     * <p>The minimum request limit per peer.
      *
      * @return the minimum limit
      * @since 0.9.70+
      */
     public static int getRequestMinLimit() { return _reqMinLimit; }
     /**
-     * The minimum request limit per peer.
+     * <p>The minimum request limit per peer.
      *
      * @param val the minimum limit (clamped to 1-100)
      * @since 0.9.70+
      */
     public static void setRequestMinLimit(int val) { _reqMinLimit = Math.max(1, Math.min(100, val)); }
     /**
-     * The maximum request limit per peer.
+     * <p>The maximum request limit per peer.
      *
      * @return the maximum limit
      * @since 0.9.70+
      */
     public static int getRequestMaxLimit() { return _reqMaxLimit; }
     /**
-     * The maximum request limit per peer.
+     * <p>The maximum request limit per peer.
      *
      * @param val the maximum limit (clamped to 10-1000)
      * @since 0.9.70+
      */
     public static void setRequestMaxLimit(int val) { _reqMaxLimit = Math.max(10, Math.min(1000, val)); }
     /**
-     * The request limit as percentage of participating tunnel count.
+     * <p>The request limit as percentage of participating tunnel count.
      *
      * @return the percentage limit
      * @since 0.9.70+
      */
     public static int getRequestPctLimit() { return _reqPercentLimit; }
     /**
-     * The request limit as percentage of participating tunnel count.
+     * <p>The request limit as percentage of participating tunnel count.
      *
      * @param val the percentage limit (clamped to 1-100)
      * @since 0.9.70+
      */
     public static void setRequestPctLimit(int val) { _reqPercentLimit = Math.max(1, Math.min(100, val)); }
     /**
-     * The burst threshold for 1-second sliding window.
+     * <p>The burst threshold for 1-second sliding window.
      *
      * @return the burst threshold (requests per second)
      * @since 0.9.70+
      */
     public static int getRequestBurst1sThreshold() { return _reqBurst1sThreshold; }
     /**
-     * The burst threshold for 1-second sliding window.
+     * <p>The burst threshold for 1-second sliding window.
      *
      * @param val the burst threshold (clamped to 1-100)
      * @since 0.9.70+
      */
     public static void setRequestBurst1sThreshold(int val) { _reqBurst1sThreshold = Math.max(1, Math.min(100, val)); }
     /**
-     * The rejection threshold (30-100, default 70%).
+     * <p>The rejection threshold (30-100, default 70%).
      *
      * @return the rejection threshold percentage
      * @since 0.9.70+
      */
     public static int getRequestRejectThreshold() { return _reqRejectThreshold; }
     /**
-     * The rejection threshold percentage.
+     * <p>The rejection threshold percentage.
      *
      * @param val the rejection threshold (clamped to 30-100)
      * @since 0.9.70+
      */
     public static void setRequestRejectThreshold(int val) { _reqRejectThreshold = Math.max(30, Math.min(100, val)); }
     /**
-     * The rejection steepness (100=linear ramp, 200=quadratic).
+     * <p>The rejection steepness (100=linear ramp, 200=quadratic).
      *
      * @return the rejection steepness value
      * @since 0.9.70+
      */
     public static int getRequestRejectSteepness() { return _reqRejectSteepness; }
     /**
-     * The rejection steepness (100=linear, 500=max curve).
+     * <p>The rejection steepness (100=linear, 500=max curve).
      *
      * @param val the steepness value (clamped to 100-500)
      * @since 0.9.70+
      */
     public static void setRequestRejectSteepness(int val) { _reqRejectSteepness = Math.max(100, Math.min(500, val)); }
     /**
-     * The load weight (how much load inflates effective ratio, 0-300%).
+     * <p>The load weight (how much load inflates effective ratio, 0-300%).
      *
      * @return the load weight percentage
      * @since 0.9.70+
      */
     public static int getRequestLoadWeight() { return _reqLoadWeight; }
     /**
-     * The load weight percentage.
+     * <p>The load weight percentage.
      *
      * @param val the load weight (clamped to 0-300)
      * @since 0.9.70+
      */
     public static void setRequestLoadWeight(int val) { _reqLoadWeight = Math.max(0, Math.min(300, val)); }
     /**
-     * The high-load job lag threshold in milliseconds.
+     * <p>The high-load job lag threshold in milliseconds.
      *
      * @return the high-load lag threshold (ms)
      * @since 0.9.70+
      */
     public static int getHighLoadLagMs() { return _highLoadLagMs; }
     /**
-     * The high-load job lag threshold in milliseconds.
+     * <p>The high-load job lag threshold in milliseconds.
      *
      * @param val the high-load lag threshold (clamped to 200-5000)
      * @since 0.9.70+
      */
     public static void setHighLoadLagMs(int val) { _highLoadLagMs = Math.max(200, Math.min(5000, val)); }
     /**
-     * The high-load CPU threshold percentage.
+     * <p>The high-load CPU threshold percentage.
      *
      * @return the high-load CPU percentage
      * @since 0.9.70+
      */
     public static int getHighLoadCpuPct() { return _highLoadCpuPct; }
     /**
-     * The high-load CPU threshold percentage.
+     * <p>The high-load CPU threshold percentage.
      *
      * @param val the CPU percentage (clamped to 50-100)
      * @since 0.9.70+
      */
     public static void setHighLoadCpuPct(int val) { _highLoadCpuPct = Math.max(50, Math.min(100, val)); }
     /**
-     * The high-load system load threshold percentage (normalized by cores).
+     * <p>The high-load system load threshold percentage (normalized by cores).
      *
      * @return the high-load system load percentage
      * @since 0.9.70+
      */
     public static int getHighLoadSysLoadPct() { return _highLoadSysLoadPct; }
     /**
-     * The high-load system load threshold percentage.
+     * <p>The high-load system load threshold percentage.
      *
      * @param val the system load percentage (clamped to 50-100)
      * @since 0.9.70+
      */
     public static void setHighLoadSysLoadPct(int val) { _highLoadSysLoadPct = Math.max(50, Math.min(100, val)); }
     /**
-     * The moderate-load job lag threshold in milliseconds.
+     * <p>The moderate-load job lag threshold in milliseconds.
      *
      * @return the moderate-load lag threshold (ms)
      * @since 0.9.70+
      */
     public static int getModerateLoadLagMs() { return _moderateLoadLagMs; }
     /**
-     * The moderate-load job lag threshold in milliseconds.
+     * <p>The moderate-load job lag threshold in milliseconds.
      *
      * @param val the moderate-load lag threshold (clamped to 100-3000)
      * @since 0.9.70+
      */
     public static void setModerateLoadLagMs(int val) { _moderateLoadLagMs = Math.max(100, Math.min(3000, val)); }
     /**
-     * The moderate-load CPU threshold percentage.
+     * <p>The moderate-load CPU threshold percentage.
      *
      * @return the moderate-load CPU percentage
      * @since 0.9.70+
      */
     public static int getModerateLoadCpuPct() { return _moderateLoadCpuPct; }
     /**
-     * The moderate-load CPU threshold percentage.
+     * <p>The moderate-load CPU threshold percentage.
      *
      * @param val the CPU percentage (clamped to 40-100)
      * @since 0.9.70+
      */
     public static void setModerateLoadCpuPct(int val) { _moderateLoadCpuPct = Math.max(40, Math.min(100, val)); }
     /**
-     * The moderate-load system load threshold percentage (normalized by cores).
+     * <p>The moderate-load system load threshold percentage (normalized by cores).
      *
      * @return the moderate-load system load percentage
      * @since 0.9.70+
      */
     public static int getModerateLoadSysLoadPct() { return _moderateLoadSysLoadPct; }
     /**
-     * The moderate-load system load threshold percentage.
+     * <p>The moderate-load system load threshold percentage.
      *
      * @param val the system load percentage (clamped to 30-100)
      * @since 0.9.70+
      */
     public static void setModerateLoadSysLoadPct(int val) { _moderateLoadSysLoadPct = Math.max(30, Math.min(100, val)); }
     /**
-     * The duration (ms) moderate load must persist before disconnecting low-share peers.
+     * <p>The duration (ms) moderate load must persist before disconnecting low-share peers.
      *
      * @return the sustained moderate load duration (ms)
      * @since 0.9.70+
      */
     public static long getSustainedModerateLoadMs() { return _sustainedModerateLoadMs; }
     /**
-     * The duration (ms) moderate load must persist before disconnecting low-share peers.
+     * <p>The duration (ms) moderate load must persist before disconnecting low-share peers.
      *
      * @param val the sustained moderate load duration (clamped to 10-300s)
      * @since 0.9.70+
      */
     public static void setSustainedModerateLoadMs(long val) { _sustainedModerateLoadMs = Math.max(10_000, Math.min(300_000, val)); }
 
-    /** Interval between request count resets. */
+    /** <p>Interval between request count resets. */
     private static final long CLEAN_TIME = 90 * 1000L; // Reset limits every 90 seconds
-    /** Ban length for LU prev-hops under load. */
+    /** <p>Ban length for LU prev-hops under load. */
     private static final long LU_BAN_MS = 5 * 60 * 1000L;
-    /** Burst offenses before a ban issues; earlier offenses only throttle the request. */
+    /** <p>Burst offenses before a ban issues; earlier offenses only throttle the request. */
     private static final int BURST_BAN_OFFENSES = 3;
-    /** Ban length for the first banning burst offense, scaling with further offenses. */
+    /** <p>Ban length for the first banning burst offense, scaling with further offenses. */
     private static final long BURST_BAN_BASE_MS = 5 * 60 * 1000L;
-    /** Ceiling for burst bans. */
+    /** <p>Ceiling for burst bans. */
     private static final long BURST_BAN_MAX_MS = 30 * 60 * 1000L;
-    /** Rate stat periods for the throttle statistics. */
+    /** <p>Rate stat periods for the throttle statistics. */
     private static final long[] RATES = { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
-    /** Length of the burst detection window. */
+    /** <p>Length of the burst detection window. */
     private static final long BURST_WINDOW_MS = 10 * 1000L; // 10 second sliding window
-    /** Buckets in the burst window, one second each. */
+    /** <p>Buckets in the burst window, one second each. */
     private static final int BURST_BUCKET_COUNT = 10; // 1 second per bucket
-    /** Lowest burst threshold allowed. */
+    /** <p>Lowest burst threshold allowed. */
     private static final int BURST_THRESHOLD_MIN = 50; // Minimum burst threshold
-    /** Highest burst threshold allowed. */
+    /** <p>Highest burst threshold allowed. */
     private static final int BURST_THRESHOLD_MAX = 200; // Maximum burst threshold
-    /** Share of the 90 second limit used as the burst threshold. */
+    /** <p>Share of the 90 second limit used as the burst threshold. */
     private static final double BURST_THRESHOLD_PERCENT = 0.50; // 50% of 90s limit scaled to 10s window
-    /** Idle time before burst offenses are forgotten. */
+    /** <p>Idle time before burst offenses are forgotten. */
     private static final long BURST_OFFENSE_RESET = 15 * 60 * 1000L; // Reset after 15 minutes
 
-    /** Sliding window counter for burst detection. */
+    /** <p>Sliding window counter for burst detection. */
     private final BurstWindowCounter _burstCounter;
-    /** Burst offenses recorded per peer. */
+    /** <p>Burst offenses recorded per peer. */
     private final Map<Hash, BurstOffenseRecord> _burstOffenses = new ConcurrentHashMap<>();
 
-    /** When the request load first reached the moderate level. */
+    /** <p>When the request load first reached the moderate level. */
     private volatile long _moderateLoadStart;
 
-    /** Whether count-based transit throttling applies when the property is unset. */
+    /** <p>Whether count-based transit throttling applies when the property is unset. */
     static final boolean DEFAULT_SHOULD_THROTTLE = true;
-    /** Enables counting transit requests and rejecting or dropping over-limit peers. */
+    /** <p>Enables counting transit requests and rejecting or dropping over-limit peers. */
     static final String PROP_SHOULD_THROTTLE = "router.enableTransitThrottle";
-    /** Whether a throttled peer also has its session dropped, when the property is unset. */
+    /** <p>Whether a throttled peer also has its session dropped, when the property is unset. */
     static final boolean DEFAULT_SHOULD_DISCONNECT = false;
     /**
-     * Drops the transport session of a peer whose transit request was throttled,
+     * <p>Drops the transport session of a peer whose transit request was throttled,
      * on both the burst path and the probability-reject path.
      */
     static final String PROP_SHOULD_DISCONNECT = "router.enableImmediateDisconnect";
 
     /**
-     * Probability of enforcing the LU prev-hop ban at a given load score:
+     * <p>Probability of enforcing the LU prev-hop ban at a given load score:
      * zero when idle, linear up to full enforcement at 50% load and beyond,
      * so unloaded routers carry LU traffic while loaded ones shed it.
      *
@@ -402,7 +402,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Effective single-second burst threshold for a peer: the configured
+     * <p>Effective single-second burst threshold for a peer: the configured
      * floor, raised so peers whose limit permits heavy traffic are not
      * banned for bursts that limit allows (one tenth of the 90-second
      * request limit as a per-second ceiling).
@@ -417,7 +417,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Ban length for a repeated burst offense: zero for the first
+     * <p>Ban length for a repeated burst offense: zero for the first
      * {@link #BURST_BAN_OFFENSES} - 1 offenses (throttle-only), then five
      * minutes growing by five minutes per further offense, capped at
      * thirty minutes.
@@ -433,7 +433,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Ban length for a burst offense, or zero when the operator has the
+     * <p>Ban length for a burst offense, or zero when the operator has the
      * build-request bans switched off. The offense is counted either way, so an
      * operator who turns the bans on sees the history behind the first ban.
      * <p>
@@ -450,17 +450,17 @@ public class RequestThrottler {
         return bansEnabled ? burstBanDurationMs(offenses) : 0;
     }
 
-    /** Rejecting old routers is on by default. */
+    /** <p>Rejecting old routers is on by default. */
     private static final boolean DEFAULT_BLOCK_OLD_ROUTERS = true;
-    /** Config key for rejecting routers with old profiles. */
+    /** <p>Config key for rejecting routers with old profiles. */
     private static final String PROP_BLOCK_OLD_ROUTERS = "router.blockOldRouters";
-    /** Banning excessive requesters is off by default. */
+    /** <p>Banning excessive requesters is off by default. */
     static final boolean DEFAULT_BAN_EXCESSIVE_REQUESTS = false;
-    /** Config key turning the excessive request ban on or off. */
+    /** <p>Config key turning the excessive request ban on or off. */
     private static final String PROP_BAN_EXCESSIVE_REQUESTS = "router.banlist.enableExcessiveTunnelRequestsBan";
 
     /**
-     * Constrain a configured property to an allowed range. Used so a single
+     * <p>Constrain a configured property to an allowed range. Used so a single
      * expression both reads the property and clamps it, rather than storing
      * the raw value and overwriting it on the next line.
      *
@@ -474,7 +474,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Creates a new RequestThrottler bound to the given router context.
+     * <p>Creates a new RequestThrottler bound to the given router context.
      * Initializes the request counter, burst detector, ban logger, and
      * configures tunable parameters from router properties.
      *
@@ -513,7 +513,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Checks if the given router's tunnel requests should be throttled.
+     * <p>Checks if the given router's tunnel requests should be throttled.
      * Increments the request count and evaluates limits, router capabilities,
      * blocking policies, version, and system load to decide throttling.
      *
@@ -718,13 +718,13 @@ public class RequestThrottler {
     }
 
     /**
-     * Periodic timer event that clears the request counts to reset throttling.
+     * <p>Periodic timer event that clears the request counts to reset throttling.
      * Reschedules itself each run so the counter is cleared every CLEAN_TIME; without
      * the reschedule the counter would clear only once then grow unbounded, leaking
      * memory and eventually rejecting requests on stale accumulated counts.
      */
     private class Cleaner extends SimpleTimer2.TimedEvent {
-        /** Schedules the periodic counter cleanup. */
+        /** <p>Schedules the periodic counter cleanup. */
         public Cleaner() { super(context.simpleTimer2()); }
         @Override
         public void timeReached() {
@@ -739,17 +739,17 @@ public class RequestThrottler {
     }
 
     /**
-     * Timer event that forces disconnection from a router after a delay.
+     * <p>Timer event that forces disconnection from a router after a delay.
      *
      * @since 0.9.52
      */
     private class Disconnector extends SimpleTimer2.TimedEvent {
-        /** The router to disconnect. */
+        /** <p>The router to disconnect. */
         private final Hash h;
-        /** The router's version, for the log. */
+        /** <p>The router's version, for the log. */
         private final String version;
         /**
-         * Prepares to disconnect one router.
+         * <p>Prepares to disconnect one router.
          *
          * @param h the router to disconnect
          * @param version the router's version for the log
@@ -762,7 +762,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Checks whether a router is known to be unreachable.
+     * <p>Checks whether a router is known to be unreachable.
      *
      * @param ri the router info
      * @return true if the router is unreachable
@@ -773,7 +773,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Checks if router has low bandwidth sharing capabilities.
+     * <p>Checks if router has low bandwidth sharing capabilities.
      *
      * @param ri the router to check, null returns false
      * @return whether low share
@@ -787,7 +787,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Checks if router has high bandwidth capabilities.
+     * <p>Checks if router has high bandwidth capabilities.
      *
      * @param ri the router to check, null returns false
      * @return true if the router advertises BW256, BW512 or unbounded bandwidth
@@ -801,7 +801,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Updates cached property values to avoid repeated property lookups.
+     * <p>Updates cached property values to avoid repeated property lookups.
      */
     private void updateCachedProperties() {
         long now = context.clock().now();
@@ -815,7 +815,7 @@ public class RequestThrottler {
     }
 
     /**
-     * Checks if we are firewalled, with caching to avoid repeated commSystem status checks.
+     * <p>Checks if we are firewalled, with caching to avoid repeated commSystem status checks.
      *
      * @return true if firewalled, false otherwise
      * @since 0.9.68+
@@ -836,21 +836,21 @@ public class RequestThrottler {
     }
 
     /**
-     * Sliding window counter for burst detection.
+     * <p>Sliding window counter for burst detection.
      * Tracks per-peer request counts using 1-second buckets in a 10-second window.
      */
     static class BurstWindowCounter {
-        /** Buckets making up the window. */
+        /** <p>Buckets making up the window. */
         private final int bucketCount;
-        /** Length of one bucket. */
+        /** <p>Length of one bucket. */
         private final long bucketSizeMs;
-        /** Per-peer request counts by bucket. */
+        /** <p>Per-peer request counts by bucket. */
         private final Map<Hash, AtomicIntegerArray> peerBuckets;
-        /** When the bucket maps were last pruned. */
+        /** <p>When the bucket maps were last pruned. */
         private final AtomicLong lastCleanupTime;
 
         /**
-         * Divide the window into equal time buckets.
+         * <p>Divide the window into equal time buckets.
          *
          * @param windowSizeMs total window length in ms
          * @param bucketCount equal time buckets covering the window
@@ -863,7 +863,7 @@ public class RequestThrottler {
         }
 
         /**
-         * Record one request from the peer and return the fresh window total.
+         * <p>Record one request from the peer and return the fresh window total.
          * Sweeps aged-out peers when the last sweep is over a minute old.
          *
          * @param h the requesting peer's hash
@@ -881,7 +881,7 @@ public class RequestThrottler {
         }
 
         /**
-         * Window total for the peer without recording a request.
+         * <p>Window total for the peer without recording a request.
          *
          * @param h the peer's hash
          * @return requests within the window, 0 if never seen
@@ -895,7 +895,7 @@ public class RequestThrottler {
         }
 
         /**
-         * Count in the current bucket only, not the whole window.
+         * <p>Count in the current bucket only, not the whole window.
          *
          * @param h the peer's hash
          * @return this bucket's count, 0 if never seen
@@ -909,7 +909,7 @@ public class RequestThrottler {
         }
 
         /**
-         * Whether the peer's window total exceeds a burst limit derived
+         * <p>Whether the peer's window total exceeds a burst limit derived
          * from its normal limit (clamped between the min and max).
          *
          * @param h the peer's hash
@@ -924,7 +924,7 @@ public class RequestThrottler {
         }
 
         /**
-         * Sums one peer's counts across the whole window.
+         * <p>Sums one peer's counts across the whole window.
          *
          * @param array the peer's bucket counts
          * @param currentBucket the bucket being written now
@@ -939,7 +939,7 @@ public class RequestThrottler {
         }
 
         /**
-         * Drop peers whose current and previous buckets are both zero.
+         * <p>Drop peers whose current and previous buckets are both zero.
          * CAS-claimed so concurrent callers mostly skip the sweep.
          *
          * @param now current time in ms
@@ -960,24 +960,24 @@ public class RequestThrottler {
     }
 
     /**
-     * Tracks burst offense history for escalation.
+     * <p>Tracks burst offense history for escalation.
      */
     private static class BurstOffenseRecord {
-        /** Holds one source's burst offenses. */
+        /** <p>Holds one source's burst offenses. */
         private BurstOffenseRecord() {}
-        /** Burst offenses in a row for this peer. */
+        /** <p>Burst offenses in a row for this peer. */
         private final AtomicInteger consecutiveOffenses = new AtomicInteger(0);
-        /** When the last burst offense was recorded. */
+        /** <p>When the last burst offense was recorded. */
         private volatile long lastOffenseTime = 0;
 
-        /** Records one more burst offense for this peer. */
+        /** <p>Records one more burst offense for this peer. */
         void recordOffense() {
             consecutiveOffenses.incrementAndGet();
             lastOffenseTime = System.currentTimeMillis();
         }
 
         /**
-         * Returns the offenses in a row for this peer.
+         * <p>Returns the offenses in a row for this peer.
          *
          * @return the consecutive offense count
          */

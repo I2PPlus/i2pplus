@@ -17,25 +17,25 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Defines the message a client sends to a router when destroying
+ * <p>Defines the message a client sends to a router when destroying
  * existing session.
  *
  */
 public class DisconnectMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type ID written to the wire header.
+     * <p>I2CP message type ID written to the wire header.
      */
     public static final int MESSAGE_TYPE = 30;
-    /** Why the router closed the connection, as shown to the client. */
+    /** <p>Why the router closed the connection, as shown to the client. */
     private String _reason;
 
     /**
-     * Builds the disconnect with no reason; used by I2CP deserialization.
+     * <p>Builds the disconnect with no reason; used by I2CP deserialization.
      */
     public DisconnectMessage() { /* required for I2CP deserialization */ }
 
     /**
-     * Reason the client gave for closing the session.
+     * <p>Reason the client gave for closing the session.
      * @return the reason text, or null if the message was built without one
      */
     public String getReason() {
@@ -43,7 +43,7 @@ public class DisconnectMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reason for the disconnect.
+     * <p>Reason for the disconnect.
      * @param reason the reason the client is closing the session, written into the message body and shown by the router in its session logs; null when no reason is given
      */
     public void setReason(String reason) {
@@ -51,7 +51,7 @@ public class DisconnectMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -59,7 +59,7 @@ public class DisconnectMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -75,14 +75,14 @@ public class DisconnectMessage extends I2CPMessageImpl {
     }
 
     /**
-     * I2CP message type sent for this message.
+     * <p>I2CP message type sent for this message.
      * @return the I2CP message type ID, always {@link #MESSAGE_TYPE}
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

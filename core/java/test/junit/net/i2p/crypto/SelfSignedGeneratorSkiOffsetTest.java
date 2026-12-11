@@ -10,7 +10,7 @@ import java.security.PublicKey;
 import org.junit.Test;
 
 /**
- * The DER header skip that decides which bytes the SKI/AKI is hashed over.
+ * <p>The DER header skip that decides which bytes the SKI/AKI is hashed over.
  * A long-form DER length octet's low 7 bits count the <em>following</em> length
  * octets, but the code added the 0x80 flag bit itself - 128 - so every DSA and
  * RSA certificate hashed a window starting 127 bytes into the key encoding.
@@ -19,7 +19,7 @@ import org.junit.Test;
  */
 public class SelfSignedGeneratorSkiOffsetTest {
 
-    /** Short-form length: nothing to skip beyond the one header octet. */
+    /** <p>Short-form length: nothing to skip beyond the one header octet. */
     @Test
     public void testShortFormLength() {
         // 0x30 SEQUENCE, 0x2A = 42 bytes, short form
@@ -28,7 +28,7 @@ public class SelfSignedGeneratorSkiOffsetTest {
         assertEquals(3, SelfSignedGenerator.skiOffset(new byte[] {0x30, (byte) 0x7F, 0x30, 0x05, 0x06}));
     }
 
-    /** Long form with one following length octet. */
+    /** <p>Long form with one following length octet. */
     @Test
     public void testLongFormOneLengthOctet() {
         // 0x81 = one following octet (0xAF = 175)
@@ -36,7 +36,7 @@ public class SelfSignedGeneratorSkiOffsetTest {
         assertEquals(4, SelfSignedGenerator.skiOffset(der));
     }
 
-    /** Long form with two following length octets. */
+    /** <p>Long form with two following length octets. */
     @Test
     public void testLongFormTwoLengthOctets() {
         // 0x82 = two following octets (0x0126 = 294)
@@ -45,7 +45,7 @@ public class SelfSignedGeneratorSkiOffsetTest {
     }
 
     /**
-     * A real RSA SPKI is long-form with two length octets. Before the fix the
+     * <p>A real RSA SPKI is long-form with two length octets. Before the fix the
      * offset was 131, which for a 294-byte encoding hashed the wrong 163 bytes.
      *
      * @throws Exception on RSA key pair generation failure
@@ -61,7 +61,7 @@ public class SelfSignedGeneratorSkiOffsetTest {
     }
 
     /**
-     * A real DSA SPKI is long form, so it went through the broken branch.
+     * <p>A real DSA SPKI is long form, so it went through the broken branch.
      *
      * @throws Exception on DSA key pair generation failure
      */
@@ -77,7 +77,7 @@ public class SelfSignedGeneratorSkiOffsetTest {
     }
 
     /**
-     * Ed25519's 44-byte SPKI is short form, which is why it never showed the bug.
+     * <p>Ed25519's 44-byte SPKI is short form, which is why it never showed the bug.
      *
      * @throws Exception on key pair generation failure other than a missing
      *                   Ed25519 algorithm, which is caught and skipped
@@ -95,7 +95,7 @@ public class SelfSignedGeneratorSkiOffsetTest {
     }
 
     /**
-     * The general invariant over several real key types: the offset is always
+     * <p>The general invariant over several real key types: the offset is always
      * just past the header, never a fixed 128-byte jump.
      *
      * @throws Exception on key pair generation failure other than a missing

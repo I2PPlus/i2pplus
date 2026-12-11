@@ -16,33 +16,33 @@ import java.util.Set;
 import org.rrd4j.core.RrdException;
 
 /**
- * Instances of this class model <a href="https://oss.oetiker.ch/rrdtool/">Round
+ * <p>Instances of this class model <a href="https://oss.oetiker.ch/rrdtool/">Round
  * Robin Database</a> (RRD) files.
  *
  * @version $Revision: 1.1 $
  */
 public class RRDatabase implements Closeable {
 
-    /** The RRD file */
+    /** <p>The RRD file */
     final RRDFile rrdFile;
 
-    /** The RRD file's name. */
+    /** <p>The RRD file's name. */
     private final String name;
-    /** The header */
+    /** <p>The header */
     final Header header;
-    /** The file's data sources. */
+    /** <p>The file's data sources. */
     private final ArrayList<DataSource> dataSources;
-    /** The file's archives. */
+    /** <p>The file's archives. */
     private final ArrayList<Archive> archives;
 
-    /** Timestamp of last data modification */
+    /** <p>Timestamp of last data modification */
     final Date lastUpdate;
 
-    /** Data source name to index */
+    /** <p>Data source name to index */
     private final Map<String, Integer> nameindex;
 
     /**
-     * Creates a database to read from.
+     * <p>Creates a database to read from.
      *
      * @param name the filename of the file to read from.
      * @throws java.io.IOException if an I/O error occurs.
@@ -52,7 +52,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Creates a database to read from.
+     * <p>Creates a database to read from.
      *
      * @param file the file to read from.
      * @throws java.io.IOException if an I/O error occurs.
@@ -117,7 +117,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns the <code>Header</code> for this database.
+     * <p>Returns the <code>Header</code> for this database.
      *
      * @return the <code>Header</code> for this database.
      */
@@ -126,7 +126,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns the names of the data sources defined in the database header.
+     * <p>Returns the names of the data sources defined in the database header.
      *
      * @return a {@link java.util.Set} object.
      */
@@ -135,6 +135,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
+     * <p>
      * Returns the date this database was last updated. To convert this date to the form returned by
      * <code>rrdtool last</code> call Date.getTime() and divide the result by 1000.
      *
@@ -145,7 +146,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns the <code>DataSource</code> at the specified position in this database.
+     * <p>Returns the <code>DataSource</code> at the specified position in this database.
      *
      * @param index index of <code>DataSource</code> to return.
      * @return the <code>DataSource</code> at the specified position in this database
@@ -155,7 +156,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns an iterator over the data sources in this database in proper sequence.
+     * <p>Returns an iterator over the data sources in this database in proper sequence.
      *
      * @return an iterator over the data sources in this database in proper sequence.
      */
@@ -164,7 +165,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns the <code>Archive</code> at the specified position in this database.
+     * <p>Returns the <code>Archive</code> at the specified position in this database.
      *
      * @param index index of <code>Archive</code> to return.
      * @return the <code>Archive</code> at the specified position in this database.
@@ -174,7 +175,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Look up an archive by its name.
+     * <p>Look up an archive by its name.
      *
      * @param name a {@link java.lang.String} object.
      * @return a {@link org.rrd4j.core.jrrd.Archive} object.
@@ -184,7 +185,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns an iterator over the archives in this database in proper sequence.
+     * <p>Returns an iterator over the archives in this database in proper sequence.
      *
      * @return an iterator over the archives in this database in proper sequence.
      */
@@ -193,7 +194,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns the number of archives in this database.
+     * <p>Returns the number of archives in this database.
      *
      * @return the number of archives in this database.
      */
@@ -202,6 +203,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
+     * <p>
      * Returns an iterator over the archives in this database of the given type in proper sequence.
      *
      * @param type the consolidation function that should have been applied to the data.
@@ -212,7 +214,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Collect the archives consolidated with the given function, in definition order.
+     * <p>Collect the archives consolidated with the given function, in definition order.
      *
      * @param type the consolidation function whose archives to collect
      * @return the matching archives, empty if the database holds none
@@ -231,7 +233,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Closes this database stream and releases any associated system resources.
+     * <p>Closes this database stream and releases any associated system resources.
      *
      * @throws java.io.IOException if an I/O error occurs.
      */
@@ -240,7 +242,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Outputs the header information of the database to the given print stream using the default
+     * <p>Outputs the header information of the database to the given print stream using the default
      * number format. The default format for <code>double</code> is 0.0000000000E0.
      *
      * @param s the PrintStream to print the header information to.
@@ -253,6 +255,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
+     * <p>
      * Returns data from the database corresponding to the given consolidation function and a step
      * size of 1.
      *
@@ -275,7 +278,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns data from the database corresponding to the given consolidation function.
+     * <p>Returns data from the database corresponding to the given consolidation function.
      *
      * @param type the consolidation function that should have been applied to the data.
      * @param startDate a {@link java.util.Date} object.
@@ -295,7 +298,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Read consolidated data over a time range at a given step.
+     * <p>Read consolidated data over a time range at a given step.
      *
      * @param type a {@link org.rrd4j.core.jrrd.ConsolidationFunctionType} object.
      * @param startTime seconds since epoch
@@ -355,7 +358,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Chooses the archive that answers a request most accurately, almost a
+     * <p>Chooses the archive that answers a request most accurately, almost a
      * verbatim copy of the original C code by Tobias Oetiker.
      *
      * @param start the requested start time
@@ -422,7 +425,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Outputs the header information of the database to the given print stream using the given
+     * <p>Outputs the header information of the database to the given print stream using the given
      * number format. The format is almost identical to that produced by <a
      * href="https://oss.oetiker.ch/rrdtool/doc/rrdinfo.en.html">rrdtool
      * info</a>
@@ -455,7 +458,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Outputs the content of the database to the given print stream as a stream of XML. The XML
+     * <p>Outputs the content of the database to the given print stream as a stream of XML. The XML
      * format is almost identical to that produced by <a
      * href="https://oss.oetiker.ch/rrdtool/doc/rrddump.en.html">rrdtool
      * dump</a>
@@ -504,7 +507,7 @@ public class RRDatabase implements Closeable {
     }
 
     /**
-     * Returns a summary the contents of this database.
+     * <p>Returns a summary the contents of this database.
      *
      * @return a summary of the information contained in this database.
      */

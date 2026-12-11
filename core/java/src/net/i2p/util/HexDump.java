@@ -15,27 +15,27 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
- * Hexdump class (well, it's actually a namespace with some functions,
+ * <p>Hexdump class (well, it's actually a namespace with some functions,
  * but let's stick with java terminology :-).  These methods generate
  * an output that resembles `hexdump -C` (Windows users: do you
  * remember `debug` in the DOS age?).
  *
  */
 public class HexDump {
-    /** Utility class. */
+    /** <p>Utility class. */
     private HexDump() {}
 
-    /** Width of the offset column. */
+    /** <p>Width of the offset column. */
     private static final int FORMAT_OFFSET_PADDING = 8;
-    /** Bytes shown on one line. */
+    /** <p>Bytes shown on one line. */
     private static final int FORMAT_BYTES_PER_ROW = 16;
-    /** Width of one formatted line. */
+    /** <p>Width of one formatted line. */
     private static final int OUTPUT_BYTES_PER_ROW = 79;
-    /** Digits used when writing hex. */
+    /** <p>Digits used when writing hex. */
     private static final byte[] HEXCHARS = DataHelper.getASCII("0123456789abcdef");
 
     /**
-     * Dump a byte array in a String.
+     * <p>Dump a byte array in a String.
      *
      * @param data Data to be dumped
      * @return the hexdump as a String
@@ -45,7 +45,7 @@ public class HexDump {
     }
 
     /**
-     * Dump a byte array in a String.
+     * <p>Dump a byte array in a String.
      *
      * @param data Data to be dumped
      * @param off  Offset from the beginning of <code>data</code>
@@ -65,7 +65,7 @@ public class HexDump {
     }
 
     /**
-     * Dump a byte array through a stream.
+     * <p>Dump a byte array through a stream.
      *
      * @param data Data to be dumped
      * @param out  receives the dump as offset, hex and printable-ASCII columns; not closed or flushed
@@ -76,7 +76,7 @@ public class HexDump {
     }
 
     /**
-     * Dump a byte array through a stream.
+     * <p>Dump a byte array through a stream.
      *
      * @param data Data to be dumped
      * @param off  Offset from the beginning of <code>data</code>

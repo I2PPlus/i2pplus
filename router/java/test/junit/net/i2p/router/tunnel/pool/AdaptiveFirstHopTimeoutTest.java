@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * The first-hop timeout the build controller picks from the recent first-hop
+ * <p>The first-hop timeout the build controller picks from the recent first-hop
  * success rate.
  * <p>
  * The step is a control loop: a first hop that answers gets a shorter wait for
@@ -21,11 +21,11 @@ import org.junit.Test;
  */
 public class AdaptiveFirstHopTimeoutTest {
 
-    /** Runs the step and clamp cases. */
+    /** <p>Runs the step and clamp cases. */
     public AdaptiveFirstHopTimeoutTest() {}
 
     /**
-     * A first hop answering more than 85% of the time earns two seconds back.
+     * <p>A first hop answering more than 85% of the time earns two seconds back.
      */
     @Test
     public void testHighSuccessShortensTheWait() {
@@ -34,7 +34,7 @@ public class AdaptiveFirstHopTimeoutTest {
     }
 
     /**
-     * 70-85% leaves the configured timeout alone - good enough to keep, not good
+     * <p>70-85% leaves the configured timeout alone - good enough to keep, not good
      * enough to cut.
      */
     @Test
@@ -44,7 +44,7 @@ public class AdaptiveFirstHopTimeoutTest {
     }
 
     /**
-     * 50-70% adds two seconds.
+     * <p>50-70% adds two seconds.
      */
     @Test
     public void testMidSuccessAddsTwoSeconds() {
@@ -53,7 +53,7 @@ public class AdaptiveFirstHopTimeoutTest {
     }
 
     /**
-     * Half or fewer answered: three seconds, the widest allowance.
+     * <p>Half or fewer answered: three seconds, the widest allowance.
      */
     @Test
     public void testLowSuccessAddsThreeSeconds() {
@@ -62,7 +62,7 @@ public class AdaptiveFirstHopTimeoutTest {
     }
 
     /**
-     * A base above the ceiling comes back inside it - the case the field-stepping
+     * <p>A base above the ceiling comes back inside it - the case the field-stepping
      * version published to the build dispatch before the clamp ran.
      */
     @Test
@@ -74,7 +74,7 @@ public class AdaptiveFirstHopTimeoutTest {
     }
 
     /**
-     * A base below the floor comes back inside it, even on the shortening step
+     * <p>A base below the floor comes back inside it, even on the shortening step
      * that would otherwise push it further down.
      */
     @Test
@@ -86,7 +86,7 @@ public class AdaptiveFirstHopTimeoutTest {
     }
 
     /**
-     * Every band edge is exclusive at the top: a rate sitting exactly on an edge
+     * <p>Every band edge is exclusive at the top: a rate sitting exactly on an edge
      * falls to the slower band below it.
      */
     @Test

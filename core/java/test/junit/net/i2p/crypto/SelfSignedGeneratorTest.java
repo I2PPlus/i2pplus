@@ -11,7 +11,7 @@ import java.util.EnumSet;
 import org.junit.Test;
 
 /**
- * Tests for {@link SelfSignedGenerator}, which had no automated coverage at all.
+ * <p>Tests for {@link SelfSignedGenerator}, which had no automated coverage at all.
  *
  * <p>The only exercise of this class was a {@code test(String, SigType)} helper
  * that sat commented out in {@code main()}: it generated a certificate for every
@@ -36,7 +36,7 @@ public class SelfSignedGeneratorTest {
     private static final int VALID_DAYS = 3652;
 
     /**
-     * The signature types {@code generate()} can actually build a certificate
+     * <p>The signature types {@code generate()} can actually build a certificate
      * for.
      *
      * <p>RedDSA is excluded on purpose: {@link SigType#isAvailable} reports it
@@ -66,7 +66,7 @@ public class SelfSignedGeneratorTest {
     }
 
     /**
-     * Extract the CN from a certificate subject.
+     * <p>Extract the CN from a certificate subject.
      *
      * <p>{@code getName()} returns RFC2253 form, where the common name is the
      * leading element and may or may not carry a literal {@code CN=} prefix, so
@@ -84,7 +84,7 @@ public class SelfSignedGeneratorTest {
     }
 
     /**
-     * Every available signature type produces a self-signed certificate whose
+     * <p>Every available signature type produces a self-signed certificate whose
      * signature verifies against the key it carries.
      *
      * <p>This is the core of the removed helper: the DER is assembled by hand in
@@ -125,7 +125,7 @@ public class SelfSignedGeneratorTest {
     }
 
     /**
-     * The generated certificate carries the requested common name and is valid
+     * <p>The generated certificate carries the requested common name and is valid
      * now. A certificate whose notBefore/notAfter are wrong would still parse and
      * verify, so check the dates and the subject explicitly.
      *
@@ -147,7 +147,7 @@ public class SelfSignedGeneratorTest {
     }
 
     /**
-     * The returned CRL is a real CRL signed by the certificate key, and is not
+     * <p>The returned CRL is a real CRL signed by the certificate key, and is not
      * the certificate bytes re-parsed. {@code genCRL()} rebuilds the structure by
      * hand, so this is the check that its TBS encoding is coherent.
      *
@@ -175,7 +175,7 @@ public class SelfSignedGeneratorTest {
     }
 
     /**
-     * The altNames overload adds the requested names. The no-altNames overload
+     * <p>The altNames overload adds the requested names. The no-altNames overload
      * must still work and must not fail when the set is absent.
      *
      * @throws Exception on key generation or certificate verification failure
@@ -198,7 +198,7 @@ public class SelfSignedGeneratorTest {
     }
 
     /**
-     * {@code renew()} reuses the existing private key rather than making a new
+     * <p>{@code renew()} reuses the existing private key rather than making a new
      * one, so the renewed certificate must carry the same public key.
      *
      * @throws Exception on certificate generation, renewal or signature
@@ -219,7 +219,7 @@ public class SelfSignedGeneratorTest {
     }
 
     /**
-     * The first signature type the router supports.
+     * <p>The first signature type the router supports.
      *
      * @return the first available signature type, or skip the test if none is
      */

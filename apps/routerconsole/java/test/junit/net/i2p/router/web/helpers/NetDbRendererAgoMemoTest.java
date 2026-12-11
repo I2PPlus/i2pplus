@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests for {@link NetDbRenderer.AgoMemo}, the per-render memo behind the netdb "{0} ago" cells.
+ * <p>Tests for {@link NetDbRenderer.AgoMemo}, the per-render memo behind the netdb "{0} ago" cells.
  *
  * <p>{@code Translate.getString} rebuilds a {@link java.text.MessageFormat} and re-parses the
  * pattern on every call, and the netdb row renderer asks for this text once or twice per known
@@ -21,12 +21,12 @@ import org.junit.Test;
  */
 public class NetDbRendererAgoMemoTest {
 
-    /** A translator that records how often the expensive path actually ran. */
+    /** <p>A translator that records how often the expensive path actually ran. */
     private static final class Counting {
         final AtomicInteger calls = new AtomicInteger();
 
         /**
-         * Builds the "{0} ago" text and records that the expensive path ran.
+         * <p>Builds the "{0} ago" text and records that the expensive path ran.
          *
          * @param duration the formatted age, e.g. {@code 5m}
          * @return the translated text, here just the age followed by " ago"
@@ -37,7 +37,7 @@ public class NetDbRendererAgoMemoTest {
         }
     }
 
-    /** The memo must hand back exactly what the translator produced. */
+    /** <p>The memo must hand back exactly what the translator produced. */
     @Test
     public void testMatchesTranslator() {
         NetDbRenderer.AgoMemo memo = new NetDbRenderer.AgoMemo();
@@ -47,7 +47,7 @@ public class NetDbRendererAgoMemoTest {
         assertEquals(2, counting.calls.get());
     }
 
-    /** A repeated age must not re-enter the translator, which is the whole point of the memo. */
+    /** <p>A repeated age must not re-enter the translator, which is the whole point of the memo. */
     @Test
     public void testRepeatedDurationIsMemoized() {
         NetDbRenderer.AgoMemo memo = new NetDbRenderer.AgoMemo();
@@ -59,7 +59,7 @@ public class NetDbRendererAgoMemoTest {
     }
 
     /**
-     * Dynamic ages must stay distinct: the cache is keyed on the pattern key, so two different
+     * <p>Dynamic ages must stay distinct: the cache is keyed on the pattern key, so two different
      * durations cannot collide on one memoized result.
      */
     @Test
@@ -76,7 +76,7 @@ public class NetDbRendererAgoMemoTest {
         assertEquals(5, counting.calls.get());
     }
 
-    /** A language change must invalidate every entry, or rows would show the previous language. */
+    /** <p>A language change must invalidate every entry, or rows would show the previous language. */
     @Test
     public void testLanguageChangeInvalidates() {
         NetDbRenderer.AgoMemo memo = new NetDbRenderer.AgoMemo();
@@ -88,7 +88,7 @@ public class NetDbRendererAgoMemoTest {
         assertEquals("5m ago", memo.ago("5m", "en", d -> d + " ago"));
     }
 
-    /** A null duration or translator yields null rather than poisoning the cache. */
+    /** <p>A null duration or translator yields null rather than poisoning the cache. */
     @Test
     public void testNullsAreNotCached() {
         NetDbRenderer.AgoMemo memo = new NetDbRenderer.AgoMemo();
@@ -100,7 +100,7 @@ public class NetDbRendererAgoMemoTest {
     }
 
     /**
-     * The netdb renderer runs its rows on the common pool, so the memo has to hold up under
+     * <p>The netdb renderer runs its rows on the common pool, so the memo has to hold up under
      * concurrent readers: every thread must observe its own correct translation.
      *
      * @throws InterruptedException if the wait for the reader threads is interrupted

@@ -3,17 +3,17 @@ package org.rrd4j.data;
 import java.util.Arrays;
 
 /**
- * RRD VDEF (Variable Definition) implementation.<br>
+ * <p>RRD VDEF (Variable Definition) implementation.<br>
  * Creates computed data sources by applying aggregation functions to existing data sources.
  */
 class VDef extends Source implements NonRrdSource {
-    /** Name other definitions use to refer to this one. */
+    /** <p>Name other definitions use to refer to this one. */
     private final String defName;
-    /** The variable holding the defined value. */
+    /** <p>The variable holding the defined value. */
     private final Variable var;
 
     /**
-     * Create a computed data source backed by an aggregation over another source.
+     * <p>Create a computed data source backed by an aggregation over another source.
      *
      * @param name the name this source is published under
      * @param defName the name of the source this variable aggregates
@@ -26,7 +26,7 @@ class VDef extends Source implements NonRrdSource {
     }
 
     /**
-     * Read the def name this source is published under.
+     * <p>Read the def name this source is published under.
      * @return the def name
      */
     String getDefName() {
@@ -34,7 +34,7 @@ class VDef extends Source implements NonRrdSource {
     }
 
     /**
-     * Aggregate the named source over the requested time range into this variable.
+     * <p>Aggregate the named source over the requested time range into this variable.
      *
      * @param tStart start time for calculation
      * @param tEnd end time for calculation
@@ -47,7 +47,7 @@ class VDef extends Source implements NonRrdSource {
     }
 
     /**
-     * Value from the wrapped variable.
+     * <p>Value from the wrapped variable.
      * @return the value the wrapped Variable currently reports
      */
     public Variable.Value getValue() {

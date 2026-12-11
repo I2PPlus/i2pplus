@@ -14,7 +14,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Reusing an introducer we already published has to check that the peer behind
+ * <p>Reusing an introducer we already published has to check that the peer behind
  * the tag is still the peer that tag was issued to, and renew that peer's
  * introducer keepalive window. The fresh-pick path renews it; the reuse path did
  * not, so a peer we keep publishing as an introducer can be expired out from
@@ -24,10 +24,10 @@ import org.junit.Test;
  */
 public class IntroductionManagerReuseTest {
 
-    /** Context for the manager's clock and netdb. */
+    /** <p>Context for the manager's clock and netdb. */
     private static RouterContext _ctx;
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private IntroductionManager _im;
 
     @BeforeClass
@@ -42,7 +42,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * A published introducer whose peer is still connected, of the right family,
+     * <p>A published introducer whose peer is still connected, of the right family,
      * and matches the published hash is reused - and reusing it renews the
      * keepalive window the expiry loop honours.
      */
@@ -57,7 +57,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * A tag issued to an IPv6 peer does not cover an IPv4 address we are
+     * <p>A tag issued to an IPv6 peer does not cover an IPv4 address we are
      * publishing introducers for.
      */
     @Test
@@ -71,7 +71,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * The tag alone is not proof: if the published hash is another router, the
+     * <p>The tag alone is not proof: if the published hash is another router, the
      * tag belongs to a peer we are no longer holding.
      */
     @Test
@@ -84,7 +84,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * A tag left in the published address after its peer disconnected must not be
+     * <p>A tag left in the published address after its peer disconnected must not be
      * reused, and must not renew any keepalive.
      */
     @Test
@@ -97,7 +97,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * A connected peer registered as an inbound introducer.
+     * <p>A connected peer registered as an inbound introducer.
      *
      * @param h the peer's router hash
      * @param ipv6 the peer's address family
@@ -114,7 +114,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * An SSU2 router address publishing one introducer.
+     * <p>An SSU2 router address publishing one introducer.
      *
      * @param tag the introducer tag
      * @param h the introducer's hash
@@ -131,7 +131,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * One hour from now, comfortably past the reuse margin.
+     * <p>One hour from now, comfortably past the reuse margin.
      *
      * @return the expiration in seconds since the epoch
      */
@@ -140,7 +140,7 @@ public class IntroductionManagerReuseTest {
     }
 
     /**
-     * A distinct router hash.
+     * <p>A distinct router hash.
      *
      * @param b the first byte, so the hashes differ
      * @return a hash differing from the others only in its first byte

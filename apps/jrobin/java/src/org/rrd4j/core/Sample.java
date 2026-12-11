@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.StringTokenizer;
 
 /**
- * Class to represent data source values for the given timestamp. Objects of this class are never
+ * <p>Class to represent data source values for the given timestamp. Objects of this class are never
  * created directly (no public constructor is provided). For RRD update semantics see the
  * <a href="https://oss.oetiker.ch/rrdtool/doc/rrdupdate.en.html">rrdupdate</a> man page.
  *
@@ -25,17 +25,17 @@ import java.util.StringTokenizer;
  *
  */
 public class Sample {
-    /** The database the sample belongs to. */
+    /** <p>The database the sample belongs to. */
     private final RrdDb parentDb;
-    /** Time the sample was taken. */
+    /** <p>Time the sample was taken. */
     private long time;
-    /** Data sources named in the sample. */
+    /** <p>Data sources named in the sample. */
     private final String[] dsNames;
-    /** Values read for those sources. */
+    /** <p>Values read for those sources. */
     private final double[] values;
 
     /**
-     * Creates a new sample for the specified RRD database and time.
+     * <p>Creates a new sample for the specified RRD database and time.
      *
      * @param parentDb the parent RRD database
      * @param time the timestamp for this sample
@@ -50,13 +50,13 @@ public class Sample {
         clearValues();
     }
 
-    /** Clears all values in the sample by setting them to NaN. */
+    /** <p>Clears all values in the sample by setting them to NaN. */
     private void clearValues() {
         Arrays.fill(values, Double.NaN);
     }
 
     /**
-     * Sets single data source value in the sample.
+     * <p>Sets single data source value in the sample.
      *
      * @param dsName Data source name.
      * @param value Data source value.
@@ -74,6 +74,7 @@ public class Sample {
     }
 
     /**
+     * <p>
      * Sets single datasource value using data source index. Data sources are indexed by the order
      * specified during RRD creation (zero-based).
      *
@@ -91,6 +92,7 @@ public class Sample {
     }
 
     /**
+     * <p>
      * Sets some (possibly all) data source values in bulk. Data source values are assigned in the
      * order of their definition inside the RRD.
      *
@@ -113,7 +115,7 @@ public class Sample {
     }
 
     /**
-     * Returns all current data source values in the sample.
+     * <p>Returns all current data source values in the sample.
      *
      * @return Data source values.
      */
@@ -122,7 +124,7 @@ public class Sample {
     }
 
     /**
-     * Returns sample timestamp (in seconds, without milliseconds).
+     * <p>Returns sample timestamp (in seconds, without milliseconds).
      *
      * @return the sample time in seconds since the epoch, milliseconds truncated
      */
@@ -131,7 +133,7 @@ public class Sample {
     }
 
     /**
-     * Sets sample timestamp. Timestamp should be defined in seconds (without milliseconds).
+     * <p>Sets sample timestamp. Timestamp should be defined in seconds (without milliseconds).
      *
      * @param time New sample timestamp.
      * @return This <code>Sample</code> object
@@ -142,6 +144,7 @@ public class Sample {
     }
 
     /**
+     * <p>
      * Returns an array of all data source names. If you try to set value for the data source name
      * not in this array, an exception is thrown.
      *
@@ -152,6 +155,7 @@ public class Sample {
     }
 
     /**
+     * <p>
      * Sets sample timestamp and data source values in a fashion similar to RRDTool. Argument string
      * should be composed in the following way: <code>timestamp:value1:value2:...:valueN</code>.
      *
@@ -204,7 +208,7 @@ public class Sample {
     }
 
     /**
-     * Stores sample in the corresponding RRD. If the update operation succeeds, all datasource
+     * <p>Stores sample in the corresponding RRD. If the update operation succeeds, all datasource
      * values in the sample will be set to Double.NaN (unknown) values.
      *
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -215,6 +219,7 @@ public class Sample {
     }
 
     /**
+     * <p>
      * Creates sample with the timestamp and data source values supplied in the argument string and
      * stores sample in the corresponding RRD. This method is just a shortcut for:
      *
@@ -235,7 +240,7 @@ public class Sample {
     }
 
     /**
-     * Dumps sample content using the syntax of RRDTool's update command.
+     * <p>Dumps sample content using the syntax of RRDTool's update command.
      *
      * @return the sample as an RRDTool update command line
      */
@@ -250,7 +255,7 @@ public class Sample {
     }
 
     /**
-     * Render this sample using the syntax of RRDTool's update command, quoting
+     * <p>Render this sample using the syntax of RRDTool's update command, quoting
      * the backing database path and listing every data source value in order.
      *
      * @return the rrdtool update command text

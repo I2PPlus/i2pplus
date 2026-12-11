@@ -18,7 +18,7 @@ import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.server.handler.gzip.GzipHandler;
 
 /**
- * Block certain Host headers to prevent DNS rebinding attacks.
+ * <p>Block certain Host headers to prevent DNS rebinding attacks.
  * <p>
  * This Handler wraps the ContextHandlerCollection, which handles
  * all the webapps (not just routerconsole).
@@ -28,19 +28,19 @@ import org.eclipse.jetty.server.handler.gzip.GzipHandler;
  */
 public class HostCheckHandler extends GzipHandler
 {
-    /** The context reading the settings. */
+    /** <p>The context reading the settings. */
     private final I2PAppContext _context;
-    /** Gives the console's configured addresses. */
+    /** <p>Gives the console's configured addresses. */
     private final PortMapper _portMapper;
-    /** Host names the console answers on. */
+    /** <p>Host names the console answers on. */
     private final Set<String> _listenHosts;
-    /** Property asking for HTTP requests to be redirected. */
+    /** <p>Property asking for HTTP requests to be redirected. */
     private static final String PROP_REDIRECT = "routerconsole.redirectToHTTPS";
-    /** Property enabling response compression. */
+    /** <p>Property enabling response compression. */
     private static final String PROP_GZIP = "routerconsole.enableCompression";
 
     /**
-     * MUST call {@link #setListenHosts} afterwards.
+     * <p>MUST call {@link #setListenHosts} afterwards.
      *
      * @param ctx the context used to resolve console ports, properties and logging
      */
@@ -70,7 +70,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * Set the legal hosts.
+     * <p>Set the legal hosts.
      * Not synched. Call this BEFORE starting.
      * Names are matched case-insensitively, as a Host header is, so they are folded
      * on the way in. An empty set allows only the loopback names and IP addresses,
@@ -87,7 +87,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * The host names a Host header may carry when the console is bound to the given
+     * <p>The host names a Host header may carry when the console is bound to the given
      * addresses. A wildcard bind widens which of the router's addresses answer, not
      * which names are believed, so the localhost names and the operator's allowlist
      * are added whatever was bound. Clearing the set on a wildcard instead turned
@@ -124,7 +124,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * Block by Host header,
+     * <p>Block by Host header,
      * redirect HTTP to HTTPS,
      * pass everything else to the delegate.
      */
@@ -185,7 +185,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * Should we allow a request with this Host header?
+     * <p>Should we allow a request with this Host header?
      * <p>
      * ref: https://en.wikipedia.org/wiki/DNS_rebinding
      *
@@ -197,7 +197,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * Should we allow a request with this Host header, given the hosts the console
+     * <p>Should we allow a request with this Host header, given the hosts the console
      * is listening on? An empty set is not "everything is allowed" - it is the
      * caller having named nothing, and a rebinding check that turns itself off when
      * nothing was configured is a check that fails open.
@@ -228,7 +228,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * Strip [] and port from a host header.
+     * <p>Strip [] and port from a host header.
      *
      * @param host the HTTP Host header non-null
      * @return the host with IPv6 brackets and any port removed
@@ -248,7 +248,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * Should this POST pass the Origin check? The rule itself lives in
+     * <p>Should this POST pass the Origin check? The rule itself lives in
      * {@link OriginCheck}, because the webapps apply the same one to their own
      * pages and a copy that drifts locks a webapp's own forms out.
      *
@@ -260,7 +260,7 @@ public class HostCheckHandler extends GzipHandler
     }
 
     /**
-     * Redirect to HTTPS.
+     * <p>Redirect to HTTPS.
      *
      * @param httpsPort the port to redirect the browser to
      * @param httpRequest the request whose server name, URI and query string form the target

@@ -13,58 +13,58 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Instances of this class model an archive section of an RRD file.
+ * <p>Instances of this class model an archive section of an RRD file.
  *
  * @version $Revision: 1.1 $
  */
 public class Archive {
 
-    /** Indexes the CDP fields of an archive. */
+    /** <p>Indexes the CDP fields of an archive. */
     private enum rra_par_en {
-        /** The consolidated primary value. */
+        /** <p>The consolidated primary value. */
         RRA_cdp_xff_val,
-        /** The smoothing coefficient. */
+        /** <p>The smoothing coefficient. */
         RRA_hw_alpha
     }
 
-    /** The parent RRD database. */
+    /** <p>The parent RRD database. */
     final RRDatabase db;
 
-    /** Header offset within file in bytes. */
+    /** <p>Header offset within file in bytes. */
     final long headerOffset;
 
-    /** Header size in bytes. */
+    /** <p>Header size in bytes. */
     private final long headerSize;
 
-    /** Data offset within file in bytes. */
+    /** <p>Data offset within file in bytes. */
     long dataOffset;
 
-    /** Consolidation function type for this archive. */
+    /** <p>Consolidation function type for this archive. */
     private final ConsolidationFunctionType type;
 
-    /** Data row count. */
+    /** <p>Data row count. */
     final int rowCount;
 
-    /** Number of primary data points per consolidated data point. */
+    /** <p>Number of primary data points per consolidated data point. */
     final int pdpCount;
 
-    /** X-Files factor for this archive. */
+    /** <p>X-Files factor for this archive. */
     final double xff;
 
     /// Following fields are initialized during RRDatabase construction
     /// and in fact immutable
 
-    /** Consolidation data points status blocks. */
+    /** <p>Consolidation data points status blocks. */
     List<CDPStatusBlock> cdpStatusBlocks;
 
-    /** Row for last modification time of database. */
+    /** <p>Row for last modification time of database. */
     int currentRow;
 
-    /** Cached content */
+    /** <p>Cached content */
     private double[][] values;
 
     /**
-     * Create an Archive from an RRD file.
+     * <p>Create an Archive from an RRD file.
      * @param db the RRD database
      */
     Archive(RRDatabase db) {
@@ -88,7 +88,7 @@ public class Archive {
     }
 
     /**
-     * Returns the type of function used to calculate the consolidated data point.
+     * <p>Returns the type of function used to calculate the consolidated data point.
      *
      * @return the type of function used to calculate the consolidated data point.
      */
@@ -97,7 +97,7 @@ public class Archive {
     }
 
     /**
-     * Loads CDP status blocks from the RRD file.
+     * <p>Loads CDP status blocks from the RRD file.
      *
      * @param file The RRD file to read from.
      * @param numBlocks The number of CDP status blocks to load.
@@ -112,7 +112,7 @@ public class Archive {
     }
 
     /**
-     * Returns the <code>CDPStatusBlock</code> at the specified position in this archive.
+     * <p>Returns the <code>CDPStatusBlock</code> at the specified position in this archive.
      *
      * @param index index of <code>CDPStatusBlock</code> to return.
      * @return the <code>CDPStatusBlock</code> at the specified position in this archive.
@@ -122,7 +122,7 @@ public class Archive {
     }
 
     /**
-     * Returns an iterator over the CDP status blocks in this archive in proper sequence.
+     * <p>Returns an iterator over the CDP status blocks in this archive in proper sequence.
      *
      * @return an iterator over the CDP status blocks in this archive in proper sequence.
      * @see CDPStatusBlock
@@ -132,7 +132,7 @@ public class Archive {
     }
 
     /**
-     * Loads the current row index from the RRD file.
+     * <p>Loads the current row index from the RRD file.
      *
      * @param file The RRD file to read from.
      */
@@ -141,7 +141,7 @@ public class Archive {
     }
 
     /**
-     * Loads archive data from the RRD file, skipping to the next archive.
+     * <p>Loads archive data from the RRD file, skipping to the next archive.
      *
      * @param file The RRD file to read from.
      * @param dsCount Number of data sources in the database.
@@ -155,7 +155,7 @@ public class Archive {
     }
 
     /**
-     * Loads archive data from a data chunk.
+     * <p>Loads archive data from a data chunk.
      *
      * @param chunk The data chunk containing archive data.
      */
@@ -208,7 +208,7 @@ public class Archive {
     }
 
     /**
-     * Prints information about this archive to the specified print stream.
+     * <p>Prints information about this archive to the specified print stream.
      *
      * @param s Print stream to write to.
      * @param numberFormat Number format for displaying values.
@@ -252,7 +252,7 @@ public class Archive {
     }
 
     /**
-     * Writes XML representation of this archive to the specified print stream.
+     * <p>Writes XML representation of this archive to the specified print stream.
      *
      * @param s Print stream to write to.
      */
@@ -335,7 +335,7 @@ public class Archive {
     }
 
     /**
-     * Getter for the field <code>values</code>.
+     * <p>Getter for the field <code>values</code>.
      *
      * @return an array of double.
      */
@@ -361,7 +361,7 @@ public class Archive {
     }
 
     /**
-     * Returns the number of primary data points required for a consolidated data point in this
+     * <p>Returns the number of primary data points required for a consolidated data point in this
      * archive.
      *
      * @return the number of primary data points required for a consolidated data point in this
@@ -372,7 +372,7 @@ public class Archive {
     }
 
     /**
-     * Returns the number of entries in this archive.
+     * <p>Returns the number of entries in this archive.
      *
      * @return the number of entries in this archive.
      */
@@ -381,7 +381,7 @@ public class Archive {
     }
 
     /**
-     * Returns the X-Files Factor for this archive.
+     * <p>Returns the X-Files Factor for this archive.
      *
      * @return the X-Files Factor for this archive.
      */
@@ -390,7 +390,7 @@ public class Archive {
     }
 
     /**
-     * Returns a summary the contents of this archive.
+     * <p>Returns a summary the contents of this archive.
      *
      * @return a summary of the information contained in this archive.
      */

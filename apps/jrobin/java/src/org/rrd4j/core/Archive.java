@@ -4,6 +4,7 @@ import java.io.IOException;
 import org.rrd4j.ConsolFun;
 
 /**
+ * <p>
  * Class to represent single RRD archive in a RRD with its internal state. Normally, you don't need
  * methods to manipulate archive objects directly because Rrd4j framework does it automatically for
  * you.
@@ -14,25 +15,25 @@ import org.rrd4j.ConsolFun;
  *
  */
 public class Archive implements RrdUpdater<Archive> {
-    /** The database the archive belongs to. */
+    /** <p>The database the archive belongs to. */
     private final RrdDb parentDb;
 
-    /** How raw values are consolidated, from the definition. */
+    /** <p>How raw values are consolidated, from the definition. */
     private final RrdEnum<Archive, ConsolFun> consolFun;
-    /** X-files factor */
+    /** <p>X-files factor */
     protected final RrdDouble<Archive> xff;
-    /** Number of archive steps */
+    /** <p>Number of archive steps */
     protected final RrdInt<Archive> steps;
-    /** Number of archive rows */
+    /** <p>Number of archive rows */
     protected final RrdInt<Archive> rows;
 
-    /** The stored values, one ring per data source. */
+    /** <p>The stored values, one ring per data source. */
     private final Robin[] robins;
-    /** Consolidation state, one per data source. */
+    /** <p>Consolidation state, one per data source. */
     private final ArcState[] states;
 
     /**
-     * Create an archive with the given definition.
+     * <p>Create an archive with the given definition.
      * @param parentDb the parent RRD database
      * @param arcDef archive definition, or null for uninitialized
      * @throws java.io.IOException if an I/O error occurs
@@ -85,7 +86,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Create an archive by importing from XML data.
+     * <p>Create an archive by importing from XML data.
      * @param parentDb the parent RRD database
      * @param reader data importer for XML restore
      * @param arcIndex which archive definition in the XML to import
@@ -109,6 +110,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
+     * <p>
      * Returns archive time step in seconds. Archive step is equal to RRD step multiplied with the
      * number of archive steps.
      *
@@ -120,7 +122,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Returns a string representation of the archive information.
+     * <p>Returns a string representation of the archive information.
      *
      * @return a string containing archive information
      * @throws java.io.IOException if an I/O error occurs
@@ -149,7 +151,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Returns the parent RRD database.
+     * <p>Returns the parent RRD database.
      *
      * @return the parent RRD database
      */
@@ -158,7 +160,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Archives a value for the specified datasource.
+     * <p>Archives a value for the specified datasource.
      *
      * @param dsIndex index of the datasource
      * @param value value to archive
@@ -194,7 +196,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Folds one sample into the archive's state.
+     * <p>Folds one sample into the archive's state.
      *
      * @param state the state to update
      * @param value the sample's value
@@ -228,7 +230,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Writes the consolidated value at the end of a step.
+     * <p>Writes the consolidated value at the end of a step.
      *
      * @param state the state to consolidate
      * @param robin where the value is stored
@@ -253,6 +255,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
+     * <p>
      * Returns archive consolidation function ("AVERAGE", "MIN", "MAX", "FIRST", "LAST" or "TOTAL").
      *
      * @return Archive consolidation function.
@@ -263,7 +266,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Returns archive X-files factor.
+     * <p>Returns archive X-files factor.
      *
      * @return Archive X-files factor (between 0 and 1).
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -273,7 +276,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Returns the number of archive steps.
+     * <p>Returns the number of archive steps.
      *
      * @return Number of archive steps.
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -283,7 +286,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Returns the number of archive rows.
+     * <p>Returns the number of archive rows.
      *
      * @return Number of archive rows.
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -293,7 +296,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Returns current starting timestamp. This value is not constant.
+     * <p>Returns current starting timestamp. This value is not constant.
      *
      * @return Timestamp corresponding to the first archive row
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -306,7 +309,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Returns current ending timestamp. This value is not constant.
+     * <p>Returns current ending timestamp. This value is not constant.
      *
      * @return Timestamp corresponding to the last archive row
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -318,6 +321,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
+     * <p>
      * Returns the underlying archive state object. Each datasource has its corresponding ArcState
      * object (archive states are managed independently for each RRD datasource).
      *
@@ -329,6 +333,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
+     * <p>
      * Returns the underlying round robin archive. Robins are used to store actual archive values on
      * a per-datasource basis.
      *
@@ -340,7 +345,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Fetch data from the archive.
+     * <p>Fetch data from the archive.
      * @param request the fetch request
      * @return fetch data result
      * @throws java.io.IOException if an I/O error occurs
@@ -396,7 +401,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Append the archive data as XML.
+     * <p>Append the archive data as XML.
      * @param writer the XML writer
      * @throws java.io.IOException if an I/O error occurs
      */
@@ -449,7 +454,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Sets X-files factor to a new value.
+     * <p>Sets X-files factor to a new value.
      *
      * @param xff New X-files factor value. Must be &gt;= 0 and &lt; 1.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -463,6 +468,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
+     * <p>
      * Returns the underlying storage (backend) object which actually performs all I/O operations.
      *
      * @return I/O backend object
@@ -472,7 +478,7 @@ public class Archive implements RrdUpdater<Archive> {
     }
 
     /**
-     * Required to implement RrdUpdater interface. You should never call this method directly.
+     * <p>Required to implement RrdUpdater interface. You should never call this method directly.
      *
      * @return Allocator object
      */

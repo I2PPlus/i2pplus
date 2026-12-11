@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Where the concurrency restore threshold should be moved, the timeout rate below
+ * <p>Where the concurrency restore threshold should be moved, the timeout rate below
  * which the build ceiling climbs back and a dispatch pass drains its queued builds
  * instead of rationing them.
  *
@@ -19,17 +19,17 @@ import org.junit.Test;
  */
 public class TunerRestoreThresholdTargetTest {
 
-    /** The parameter's own bounds. */
+    /** <p>The parameter's own bounds. */
     private static final int MIN = 5;
     private static final int MAX = 45;
 
     /**
-     * Builds nothing; the rule under test is static and this class holds no state.
+     * <p>Builds nothing; the rule under test is static and this class holds no state.
      */
     public TunerRestoreThresholdTargetTest() {
     }
 
-    /** No data holds the value rather than moving it on the strength of nothing. */
+    /** <p>No data holds the value rather than moving it on the strength of nothing. */
     @Test
     public void noDataHoldsTheValue() {
         assertEquals(15, Tuner.restoreThresholdTarget(15, 50, Double.NaN, true, MIN, MAX));
@@ -37,7 +37,7 @@ public class TunerRestoreThresholdTargetTest {
     }
 
     /**
-     * Timeouts above the throttle edge mean the band is doing its job - the ceiling
+     * <p>Timeouts above the throttle edge mean the band is doing its job - the ceiling
      * is being cut, and it should not climb back until the rate falls further.
      */
     @Test
@@ -47,7 +47,7 @@ public class TunerRestoreThresholdTargetTest {
     }
 
     /**
-     * Timeouts below the current threshold while pools still want builds raises it:
+     * <p>Timeouts below the current threshold while pools still want builds raises it:
      * the rationing is costing pools builds and relieving nothing.
      */
     @Test
@@ -56,7 +56,7 @@ public class TunerRestoreThresholdTargetTest {
     }
 
     /**
-     * Nothing to raise it for: a healthy network whose pools are already at target
+     * <p>Nothing to raise it for: a healthy network whose pools are already at target
      * has no starvation to trade against, and the value stays put.
      */
     @Test
@@ -65,7 +65,7 @@ public class TunerRestoreThresholdTargetTest {
     }
 
     /**
-     * The raise never reaches the throttle edge - the two are a hysteresis pair, and
+     * <p>The raise never reaches the throttle edge - the two are a hysteresis pair, and
      * a restore threshold at or above the throttle threshold would let one reading
      * both cut the ceiling and restore it.
      */
@@ -76,7 +76,7 @@ public class TunerRestoreThresholdTargetTest {
     }
 
     /**
-     * A value left above the ceiling by the other edge moving underneath it is pulled
+     * <p>A value left above the ceiling by the other edge moving underneath it is pulled
      * back in one cycle, without waiting for a raise or a lower to ask for it.
      */
     @Test
@@ -84,7 +84,7 @@ public class TunerRestoreThresholdTargetTest {
         assertEquals(40, Tuner.restoreThresholdTarget(45, 45, 44, false, MIN, MAX));
     }
 
-    /** The parameter's own bounds hold in both directions. */
+    /** <p>The parameter's own bounds hold in both directions. */
     @Test
     public void theRangeHolds() {
         assertEquals(MIN, Tuner.restoreThresholdTarget(MIN, 50, 99, false, MIN, MAX));
@@ -92,7 +92,7 @@ public class TunerRestoreThresholdTargetTest {
     }
 
     /**
-     * A rate sitting between the restore threshold and the throttle edge is the
+     * <p>A rate sitting between the restore threshold and the throttle edge is the
      * middle of the band: neither branch fires and the value is left where it is.
      */
     @Test

@@ -22,7 +22,7 @@ import net.i2p.i2ptunnel.TunnelController;
 import net.i2p.i2ptunnel.TunnelControllerGroup;
 
 /**
- * Tests {@link StreamHelper#countStreams}: open sockets are counted per
+ * <p>Tests {@link StreamHelper#countStreams}: open sockets are counted per
  * direction, closed sockets and closed tasks are skipped, and a null group
  * (router not yet initialized) yields null.
  *

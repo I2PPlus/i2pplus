@@ -9,26 +9,26 @@ package net.i2p.util;
  */
 
 /**
- * Keep track of a log entry, unformatted.
+ * <p>Keep track of a log entry, unformatted.
  */
 class LogRecord {
-    /** When the message was logged. */
+    /** <p>When the message was logged. */
     private final long _date;
-    /** The class that logged the message. */
+    /** <p>The class that logged the message. */
     private final Class<?> _source;
-    /** The logger's name. */
+    /** <p>The logger's name. */
     private final String _name;
-    /** The thread that logged the message. */
+    /** <p>The thread that logged the message. */
     private final String _threadName;
-    /** The message's priority. */
+    /** <p>The message's priority. */
     private final int _priority;
-    /** The message text. */
+    /** <p>The message text. */
     private final String _message;
-    /** The exception logged with the message, if any. */
+    /** <p>The exception logged with the message, if any. */
     private final Throwable _throwable;
 
     /**
-     * Captures one log entry, stamping it with the current time.
+     * <p>Captures one log entry, stamping it with the current time.
      *
      * @param src the class the entry was logged from
      * @param name the display name of the logger that wrote the entry
@@ -48,7 +48,7 @@ class LogRecord {
     }
 
     /**
-     * Time the record was created.
+     * <p>Time the record was created.
      *
      * @return the creation time in ms on the router clock
      */
@@ -57,7 +57,7 @@ class LogRecord {
     }
 
     /**
-     * Class the record is from.
+     * <p>Class the record is from.
      *
      * @return the Class&lt;?&gt; the entry was logged from
      */
@@ -66,7 +66,7 @@ class LogRecord {
     }
 
     /**
-     * Name the record is from.
+     * <p>Name the record is from.
      *
      * @return the source name
      */
@@ -75,7 +75,7 @@ class LogRecord {
     }
 
     /**
-     * Thread the record was created on.
+     * <p>Thread the record was created on.
      *
      * @return the thread name
      */
@@ -84,7 +84,7 @@ class LogRecord {
     }
 
     /**
-     * Log priority of the record.
+     * <p>Log priority of the record.
      *
      * @return one of the Log.WARN-style priority constants
      */
@@ -93,7 +93,7 @@ class LogRecord {
     }
 
     /**
-     * Message text.
+     * <p>Message text.
      *
      * @return the unformatted message text
      */
@@ -102,7 +102,7 @@ class LogRecord {
     }
 
     /**
-     * Throwable attached to the record, if any.
+     * <p>Throwable attached to the record, if any.
      *
      * @return the associated exception, or null when the entry carries none
      */
@@ -110,11 +110,11 @@ class LogRecord {
         return _throwable;
     }
 
-    /** Message prefix length used to match repeats. */
+    /** <p>Message prefix length used to match repeats. */
     private static final int MATCH_LEN = 40;
 
     /**
-     * Matches source class, first part of message string, and throwable class only.
+     * <p>Matches source class, first part of message string, and throwable class only.
      * Used only by {@link LogWriter} to eliminate dups.
      *
      * @since 0.9.3
@@ -127,7 +127,7 @@ class LogRecord {
     }
 
     /**
-     * Hash code derived from the message.
+     * <p>Hash code derived from the message.
      *
      * @return the hash code
      */

@@ -11,7 +11,7 @@ import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * A "synthetic" queue that does not store data but estimates the average queue size
+ * <p>A "synthetic" queue that does not store data but estimates the average queue size
  * assuming a fixed output bandwidth, and applies the Random Early Detection (RED)
  * algorithm to decide probabilistically whether to accept or drop packets.
  * <p>
@@ -41,23 +41,23 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class SyntheticREDQueue implements BandwidthEstimator {
 
-    /** Largest drop probability used. */
+    /** <p>Largest drop probability used. */
     private static volatile float _maxDropProbability = 0.005f;
-    /** Divisor of the queue size decay. */
+    /** <p>Divisor of the queue size decay. */
     private static final int DECAY_FACTOR = 8;
-    /** Smallest round trip time assumed, in ms. */
+    /** <p>Smallest round trip time assumed, in ms. */
     private static final int WESTWOOD_RTT_MIN = 50; // ms
 
-    /** Divisor giving the low queue threshold. */
+    /** <p>Divisor giving the low queue threshold. */
     private static final int DEFAULT_LOW_THRESHOLD_DIV = 4;
-    /** Divisor giving the high queue threshold. */
+    /** <p>Divisor giving the high queue threshold. */
     private static final int DEFAULT_HIGH_THRESHOLD_DIV = 2;
 
-    /** Active instances for dynamic tuning — weak refs prevent leak when tunnels expire. */
+    /** <p>Active instances for dynamic tuning — weak refs prevent leak when tunnels expire. */
     private static final CopyOnWriteArrayList<WeakReference<SyntheticREDQueue>> INSTANCES = new CopyOnWriteArrayList<>();
 
     /**
-     * Remove this instance from the tuning list.
+     * <p>Remove this instance from the tuning list.
      * Called when the owning tunnel/queue is no longer active.
      *
      * @since 0.9.70+
@@ -67,7 +67,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Remove cleared (GC'd) weak references from the list.
+     * <p>Remove cleared (GC'd) weak references from the list.
      *
      * @since 0.9.70+
      */
@@ -76,7 +76,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Update max drop probability on all active instances.
+     * <p>Update max drop probability on all active instances.
      *
      * @param probability new max drop probability (0.0 - 1.0)
      * @since 0.9.70+
@@ -91,7 +91,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Update min threshold on all active instances.
+     * <p>Update min threshold on all active instances.
      *
      * @param threshold new minimum threshold in bytes (must be less than max)
      * @since 0.9.70+
@@ -107,7 +107,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Update max threshold on all active instances.
+     * <p>Update max threshold on all active instances.
      *
      * @param threshold new maximum threshold in bytes (must be greater than min)
      * @since 0.9.70+
@@ -123,7 +123,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns current max drop probability across all instances.
+     * <p>Returns current max drop probability across all instances.
      *
      * @return the current max drop probability
      * @since 0.9.70+
@@ -133,7 +133,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns the minimum threshold from the first active instance, or -1 if none.
+     * <p>Returns the minimum threshold from the first active instance, or -1 if none.
      *
      * @return the current min threshold
      * @since 0.9.70+
@@ -147,7 +147,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns the maximum threshold from the first active instance, or -1 if none.
+     * <p>Returns the maximum threshold from the first active instance, or -1 if none.
      *
      * @return the current max threshold
      * @since 0.9.70+
@@ -161,7 +161,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns a snapshot of all active SyntheticREDQueue instances.
+     * <p>Returns a snapshot of all active SyntheticREDQueue instances.
      *
      * @return the instances still strongly reachable, as the rest are held
      *         weakly
@@ -176,44 +176,44 @@ public class SyntheticREDQueue implements BandwidthEstimator {
         return result;
     }
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the queue. */
+    /** <p>Logger for the queue. */
     private final Log _log;
-    /** Random source for the drop decisions. */
+    /** <p>Random source for the drop decisions. */
     private final Random _random;
 
-    /** When the last ack was received. */
+    /** <p>When the last ack was received. */
     private volatile long _lastAckTime;
-    /** Filtered bandwidth-delay estimate. */
+    /** <p>Filtered bandwidth-delay estimate. */
     private volatile float _bKFiltered;
-    /** Unsmoothed bandwidth-delay estimate. */
+    /** <p>Unsmoothed bandwidth-delay estimate. */
     private float _bKNonSmoothed;
-    /** Bytes acknowledged in the current period. */
+    /** <p>Bytes acknowledged in the current period. */
     private volatile int _bytesAcked;
 
-    /** Packets dropped since the last ack, -1 if none. */
+    /** <p>Packets dropped since the last ack, -1 if none. */
     private int _dropCount = -1;
-    /** Average queue size estimate. */
+    /** <p>Average queue size estimate. */
     private volatile float _avgQueueSize;
-    /** Current queue size estimate. */
+    /** <p>Current queue size estimate. */
     private float _queueSizeEstimate;
-    /** Bytes queued but not sent yet. */
+    /** <p>Bytes queued but not sent yet. */
     private int _newDataSize;
-    /** When the queue estimate was last updated. */
+    /** <p>When the queue estimate was last updated. */
     private volatile long _lastQueueUpdateTime;
 
-    /** Queue size where dropping starts. */
+    /** <p>Queue size where dropping starts. */
     private int _minThresholdBytes;
-    /** Queue size where dropping is certain. */
+    /** <p>Queue size where dropping is certain. */
     private int _maxThresholdBytes;
-    /** The link bandwidth, in bytes per second. */
+    /** <p>The link bandwidth, in bytes per second. */
     private final int _bandwidthBps;
-    /** The link bandwidth, in bytes per ms. */
+    /** <p>The link bandwidth, in bytes per ms. */
     private final float _bandwidthBytesPerMs;
 
     /**
-     * With default queue size thresholds based on bandwidth.
+     * <p>With default queue size thresholds based on bandwidth.
      *
      * @param ctx the I2P application context
      * @param bwBps nominal output bandwidth in bytes per second
@@ -223,7 +223,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * With the given bandwidth and queue size thresholds.
+     * <p>With the given bandwidth and queue size thresholds.
      * <p>
      * Queue size thresholds:
      * - minThB: queue size in bytes to start probabilistically dropping packets
@@ -263,7 +263,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Maximum bandwidth this queue is configured for.
+     * <p>Maximum bandwidth this queue is configured for.
      *
      * @return the configured maximum bandwidth in bytes per second
      */
@@ -272,7 +272,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns the current minimum threshold in bytes.
+     * <p>Returns the current minimum threshold in bytes.
      *
      * @return the min threshold
      * @since 0.9.70+
@@ -282,7 +282,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns the current maximum threshold in bytes.
+     * <p>Returns the current maximum threshold in bytes.
      *
      * @return the max threshold
      * @since 0.9.70+
@@ -292,7 +292,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * The ceiling on the random drop probability for this queue.
+     * <p>The ceiling on the random drop probability for this queue.
      *
      * @return the max drop probability
      * @since 0.9.70+
@@ -302,7 +302,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Unconditionally accepts the given packet size.
+     * <p>Unconditionally accepts the given packet size.
      * Updates queue size and bandwidth estimates accordingly.
      *
      * @param size size of packet in bytes
@@ -313,7 +313,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Offer a packet to the queue.
+     * <p>Offer a packet to the queue.
      * <p>
      * The decision to accept or drop the packet is made based on RED algorithm using
      * the current average queue size and the offered packet size with a drop probability.
@@ -329,7 +329,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Core synchronized update method that processes incoming byte packets,
+     * <p>Core synchronized update method that processes incoming byte packets,
      * decides whether to accept or drop them based on queue size and probabilistic dropping,
      * and updates bandwidth and queue statistics accordingly.
      *
@@ -425,7 +425,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns the current bandwidth estimate in bytes/ms.
+     * <p>Returns the current bandwidth estimate in bytes/ms.
      * Updates estimate if enough time elapsed since last update.
      *
      * @return bandwidth estimate in bytes/ms
@@ -436,7 +436,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns the current estimated average queue size in bytes.
+     * <p>Returns the current estimated average queue size in bytes.
      * Updates estimate if enough time elapsed since last update.
      *
      * @return queue size estimate in bytes
@@ -446,7 +446,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Computes and updates the bandwidth estimate applying the Westwood EWMA filter.
+     * <p>Computes and updates the bandwidth estimate applying the Westwood EWMA filter.
      * Resets acknowledged byte count after update.
      *
      * @param now current time in milliseconds
@@ -463,7 +463,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Applies an exponential weighted moving average (EWMA) decay to the bandwidth estimate,
+     * <p>Applies an exponential weighted moving average (EWMA) decay to the bandwidth estimate,
      * simulating bandwidth reduction when no packets have been received.
      */
     private void decayBandwidth() {
@@ -472,6 +472,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
+     * <p>
      * Applies EWMA decay to the queue size estimate to simulate queue draining over the given RTT.
      * Ensures queue size estimate does not drop below zero.
      *
@@ -486,7 +487,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Updates the bandwidth estimate based on newly acknowledged bytes and elapsed time,
+     * <p>Updates the bandwidth estimate based on newly acknowledged bytes and elapsed time,
      * applying Westwood EWMA filtering and injecting decay for periods with no packets.
      *
      * @param time current time in milliseconds
@@ -517,7 +518,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Updates the average queue size estimator with new data sizes and elapsed time,
+     * <p>Updates the average queue size estimator with new data sizes and elapsed time,
      * applying EWMA filtering and decay to reflect queue drainage.
      *
      * @param time current time in milliseconds
@@ -562,7 +563,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Applies a Westwood exponential weighted moving average (EWMA) filter,
+     * <p>Applies a Westwood exponential weighted moving average (EWMA) filter,
      * combining previous and new sample values with a weighted average.
      *
      * @param oldVal previous filtered value
@@ -574,7 +575,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns the bandwidth estimate, the average queue size, and the configured
+     * <p>Returns the bandwidth estimate, the average queue size, and the configured
      * limit as log-line segments, each led by the "\n* " continuation marker the
      * router logs use between values. The caller appends this directly to a log
      * message, so it supplies the leading separator itself and needs no label.
@@ -595,7 +596,7 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * Returns a cut-down status string with the bandwidth estimate and the configured limit,
+     * <p>Returns a cut-down status string with the bandwidth estimate and the configured limit,
      * omitting the average queue size. The queue size is an internal RED estimator depth, useful
      * when diagnosing the estimator at DEBUG but noise on an operator-facing summary row, so the
      * I2PSnark netstatus debug section uses this form instead of {@link #toString}.

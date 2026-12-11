@@ -6,7 +6,7 @@
 package org.cybergarage.xml;
 
 /**
- * Utility class for XML character escaping and unescaping operations.
+ * <p>Utility class for XML character escaping and unescaping operations.
  *
  * <p>This class provides static methods to escape and unescape XML special characters to ensure
  * valid XML output and proper parsing of XML content.
@@ -25,21 +25,21 @@ package org.cybergarage.xml;
  */
 public class XML {
     /**
-     * The escape and encode helpers below and the content-type constants are all static,
+     * <p>The escape and encode helpers below and the content-type constants are all static,
      * so an instance carries nothing.
      */
     public XML() {}
 
     /**
-     * Content type applied to XML payloads sent by UPnP and SOAP responses.
+     * <p>Content type applied to XML payloads sent by UPnP and SOAP responses.
      */
     public static final String DEFAULT_CONTENT_TYPE = "text/xml; charset=\"utf-8\"";
     /**
-     * Language tag applied to XML payloads when none is specified.
+     * <p>Language tag applied to XML payloads when none is specified.
      */
     public static final String DEFAULT_CONTENT_LANGUAGE = "en";
     /**
-     * CHARSET_UTF8.
+     * <p>CHARSET_UTF8.
      */
     public static final String CHARSET_UTF8 = "utf-8";
 
@@ -48,7 +48,7 @@ public class XML {
     ////////////////////////////////////////////////
 
     /**
-     * Escapes XML special characters in the input string.
+     * <p>Escapes XML special characters in the input string.
      *
      * <p>This method replaces the following characters with their XML entities:
      *
@@ -107,7 +107,7 @@ public class XML {
     }
 
     /**
-     * Escapes XML special characters in the input string, including quotes.
+     * <p>Escapes XML special characters in the input string, including quotes.
      *
      * <p>This is a convenience method that calls {@link #escapeXMLChars(String, boolean)} with
      * quote set to true.
@@ -124,7 +124,7 @@ public class XML {
     ////////////////////////////////////////////////
 
     /**
-     * Unescapes XML entities in the input string.
+     * <p>Unescapes XML entities in the input string.
      *
      * <p>This method replaces the following XML entities with their characters:
      *

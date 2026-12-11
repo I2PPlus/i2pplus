@@ -9,22 +9,22 @@ package net.i2p;
  */
 
 /**
- * Expose a version string.
+ * <p>Expose a version string.
  * <p>
  * See also: RouterVersion, VersionComparator, and the update subsystem.
  */
 public class CoreVersion {
 
     /**
-     * Private constructor to prevent instantiation.
+     * <p>Private constructor to prevent instantiation.
      */
     private CoreVersion() {}
 
-    /** Build identifier. */
+    /** <p>Build identifier. */
     public static final String ID = "Git";
 
     /**
-     * The version used when checking for router updates, and exchanged between
+     * <p>The version used when checking for router updates, and exchanged between
      * router and client over I2CP. This is the marketing and user-visible version.
      * <p>
      * If we ever need a point release for a specific architecture only, append ".1" to VERSION
@@ -35,7 +35,7 @@ public class CoreVersion {
     public static final String VERSION = "2.14.1";
 
     /**
-     * The version published in the netdb via StatisticsManager. This is the API version.
+     * <p>The version published in the netdb via StatisticsManager. This is the API version.
      * <p>
      * It must not go to 1.x for several years, because through 0.9.49, the Sybil analyzer
      * blocked releases that didn't start with "0.9."
@@ -50,7 +50,7 @@ public class CoreVersion {
     public static final String PUBLISHED_VERSION = "0.9.71";
 
     /**
-     * For Vuze.
+     * <p>For Vuze.
      *
      * @return the full version string, as required by Vuze
      * @since 0.9.19
@@ -60,7 +60,7 @@ public class CoreVersion {
     }
 
     /**
-     * Entry point for CLI version display.
+     * <p>Entry point for CLI version display.
      * @param args command line arguments, unused; the version is always
      *             printed for both the core and the published API
      */

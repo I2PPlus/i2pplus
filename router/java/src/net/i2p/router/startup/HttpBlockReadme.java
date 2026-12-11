@@ -10,7 +10,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * The <code>readme.txt</code> that says how the HTTP blocklist directory is used.
+ * <p>The <code>readme.txt</code> that says how the HTTP blocklist directory is used.
  * One of its two files is the operator's own - a list of URL text to refuse, in a
  * format nothing else in the data directory explains - and the other is written by
  * the tunnels, so the directory describes both.
@@ -23,13 +23,13 @@ import net.i2p.util.SecureFileOutputStream;
 public class HttpBlockReadme {
 
     /**
-     * Name of the file describing the blocklist directory, written in the directory
+     * <p>Name of the file describing the blocklist directory, written in the directory
      * itself so it travels with a copy of it.
      */
     static final String README = "readme.txt";
 
     /**
-     * The lines of the readme, each short enough to read in a terminal. Package
+     * <p>The lines of the readme, each short enough to read in a terminal. Package
      * visible so a test can pin the width and the names it documents.
      */
     static final String[] TEXT = {
@@ -72,7 +72,7 @@ public class HttpBlockReadme {
     };
 
     /**
-     * Writes the blocklist directory's readme if it is not there yet. Called on
+     * <p>Writes the blocklist directory's readme if it is not there yet. Called on
      * every start, so an installation that predates the directory gets it too.
      *
      * @param ctx the context whose blocklist directory is described
@@ -84,7 +84,7 @@ public class HttpBlockReadme {
     }
 
     /**
-     * Writes the readme into one directory, leaving an existing file alone.
+     * <p>Writes the readme into one directory, leaving an existing file alone.
      *
      * @param dir the directory to describe
      * @return true if the readme was written
@@ -106,7 +106,7 @@ public class HttpBlockReadme {
     }
 
     /**
-     * Nothing to construct - this is the readme's text and the one call that writes it.
+     * <p>Nothing to construct - this is the readme's text and the one call that writes it.
      */
     private HttpBlockReadme() {}
 }

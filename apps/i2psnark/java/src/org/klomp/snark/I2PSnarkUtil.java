@@ -62,7 +62,7 @@ import org.klomp.snark.dht.TorrentKRPC;
 
 import java.nio.charset.StandardCharsets;
 /**
- * I2P-specific utilities and context management for I2PSnark.
+ * <p>I2P-specific utilities and context management for I2PSnark.
  *
  * <p>This class provides I2P network integration and serves as a context object for I2PSnark
  * operations. It handles:
@@ -86,108 +86,108 @@ import java.nio.charset.StandardCharsets;
  * @since 0.1.0
  */
 public class I2PSnarkUtil implements DisconnectListener, DestCache {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the webapp's operations. */
+    /** <p>Logger for the webapp's operations. */
     private final Log _log;
-    /** Webapp name used in config keys. */
+    /** <p>Webapp name used in config keys. */
     private final String _baseName;
-    /** Whether downloads go through the proxy. */
+    /** <p>Whether downloads go through the proxy. */
     private boolean _shouldProxy;
-    /** Host of the outproxy or proxy. */
+    /** <p>Host of the outproxy or proxy. */
     private String _proxyHost;
-    /** Port of the outproxy or proxy. */
+    /** <p>Port of the outproxy or proxy. */
     private int _proxyPort;
-    /** Host of the I2CP router. */
+    /** <p>Host of the I2CP router. */
     private String _i2cpHost;
-    /** Port of the I2CP router. */
+    /** <p>Port of the I2CP router. */
     private int _i2cpPort;
-    /** Extra I2CP session options from the config. */
+    /** <p>Extra I2CP session options from the config. */
     private final Map<String, String> _opts;
     /**
-     * The shared session. Cleared by {@link #disconnect} and {@link #sessionDisconnected},
+     * <p>The shared session. Cleared by {@link #disconnect} and {@link #sessionDisconnected},
      * both of which hold the instance monitor, while unsynchronized readers run on request and
      * peer threads: a reader that null-checks the field and then dereferences it again can
      * still see null on the second read. Read it once into a local and use the local.
      */
     private volatile I2PSocketManager _manager;
-    /** Whether a session connection is in progress. */
+    /** <p>Whether a session connection is in progress. */
     private volatile boolean _connecting;
-    /** Peers banned for bad data. */
+    /** <p>Peers banned for bad data. */
     private final Set<Hash> _banlist;
-    /** Maximum uploaders per torrent. */
+    /** <p>Maximum uploaders per torrent. */
     private int _maxUploaders;
-    /** Maximum upload bandwidth in KBps. */
+    /** <p>Maximum upload bandwidth in KBps. */
     private int _maxUpBW;
-    /** Maximum connections per torrent. */
+    /** <p>Maximum connections per torrent. */
     private int _maxConnections;
-    /** Discard-ratio auto-ban toggle, set by {@link SnarkManager} from config. */
+    /** <p>Discard-ratio auto-ban toggle, set by {@link SnarkManager} from config. */
     private volatile boolean _banDiscardRatio;
-    /** Discard-ratio auto-ban period in ms, set by SnarkManager from config. */
+    /** <p>Discard-ratio auto-ban period in ms, set by SnarkManager from config. */
     private volatile long _banDiscardPeriod;
-    /** Directory for temp and torrent files. */
+    /** <p>Directory for temp and torrent files. */
     private final File _tmpDir;
-    /** Shortest delay before starting a torrent. */
+    /** <p>Shortest delay before starting a torrent. */
     private int _startupDelayMin;
-    /** Longest delay before starting a torrent. */
+    /** <p>Longest delay before starting a torrent. */
     private int _startupDelayMax;
-    /** Whether the console panels start collapsed. */
+    /** <p>Whether the console panels start collapsed. */
     private boolean _collapsePanels;
-    /** Whether the status filter row is shown. */
+    /** <p>Whether the status filter row is shown. */
     private boolean _showStatusFilter;
-    /** Whether the lightbox image viewer is on. */
+    /** <p>Whether the lightbox image viewer is on. */
     private boolean _enableLightbox;
-    /** Whether the add and create tabs are shown. */
+    /** <p>Whether the add and create tabs are shown. */
     private boolean _enableAddCreate;
-    /** Whether open trackers are used. */
+    /** <p>Whether open trackers are used. */
     private boolean _shouldUseOT;
-    /** Whether the DHT is used. */
+    /** <p>Whether the DHT is used. */
     private boolean _shouldUseDHT;
-    /** Whether torrent ratings are enabled. */
+    /** <p>Whether torrent ratings are enabled. */
     private boolean _enableRatings;
-    /** Whether torrent comments are enabled. */
+    /** <p>Whether torrent comments are enabled. */
     private boolean _enableComments;
-    /** Name used when posting comments. */
+    /** <p>Name used when posting comments. */
     private String _commentsName;
-    /** Whether downloaded files are served publicly. */
+    /** <p>Whether downloaded files are served publicly. */
     private boolean _areFilesPublic;
-    /** Whether files are preallocated on add. */
+    /** <p>Whether files are preallocated on add. */
     private boolean _shouldPreallocateFiles = true;
-    /** Whether the torrent's file names are kept as-is. */
+    /** <p>Whether the torrent's file names are kept as-is. */
     private boolean _preserveFileNames;
-    /** Whether files are padded against size analysis. */
+    /** <p>Whether files are padded against size analysis. */
     private boolean _shouldPadFiles = false;
-    /** Whether zzzot metadata lookups are hidden from the torrent list. */
+    /** <p>Whether zzzot metadata lookups are hidden from the torrent list. */
     private boolean _hideLookups = false;
-    /** Configured temp directory path. */
+    /** <p>Configured temp directory path. */
     private String _tempDirProp;
-    /** Whether inbound hop counts vary per torrent. */
+    /** <p>Whether inbound hop counts vary per torrent. */
     private boolean _varyInboundHops;
-    /** Whether outbound hop counts vary per torrent. */
+    /** <p>Whether outbound hop counts vary per torrent. */
     private boolean _varyOutboundHops;
-    /** The open tracker URLs. */
+    /** <p>The open tracker URLs. */
     private List<String> _openTrackers;
-    /** The DHT instance for peer discovery. */
+    /** <p>The DHT instance for peer discovery. */
     private DHT _dht;
-    /** Whether UDP trackers are enabled. */
+    /** <p>Whether UDP trackers are enabled. */
     private boolean _enableUDP = ENABLE_UDP_TRACKER;
-    /** The UDP tracker client, when enabled. */
+    /** <p>The UDP tracker client, when enabled. */
     private UDPTrackerClient _udpTracker;
     /**
-     * What we remember about the BEP 15 (udp) support of the http trackers,
+     * <p>What we remember about the BEP 15 (udp) support of the http trackers,
      * and the probe that finds it out. Set by SnarkManager.
      */
     private volatile TrackerProbe _trackerProbe;
-    /** Whether each torrent gets its own destination. */
+    /** <p>Whether each torrent gets its own destination. */
     private boolean _multiDest;
-    /** Maximum shared destinations in multi-dest mode, 0 for one per torrent. */
+    /** <p>Maximum shared destinations in multi-dest mode, 0 for one per torrent. */
     private int _maxDest = SnarkManager.DEFAULT_MULTI_DEST_MAX;
-    /** Whether a tracker metadata lookup is outstanding; holds the tunnel floor while true. */
+    /** <p>Whether a tracker metadata lookup is outstanding; holds the tunnel floor while true. */
     private volatile boolean _lookupPending;
-    /** Per-run random salt mixing pool assignments so the grouping is unlearnable. */
+    /** <p>Per-run random salt mixing pool assignments so the grouping is unlearnable. */
     private final int _destSalt;
     /**
-     * Client identity spoofing setting. Empty (the default) means random
+     * <p>Client identity spoofing setting. Empty (the default) means random
      * profiles per pool when multi-dest is on and no spoofing otherwise;
      * "random" forces random selection in all modes. "i2psnark" forces the
      * classic identity even in multi-dest mode; a profile name always
@@ -195,66 +195,66 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
      * changes mid-run, so running torrents keep a consistent identity.
      */
     private volatile String _clientIdSetting = "";
-    /** Restricted candidate set for random selection, empty for all. */
+    /** <p>Restricted candidate set for random selection, empty for all. */
     private volatile List<ClientID.Profile> _clientIdCandidates = Collections.emptyList();
-    /** The profile for the shared destination, when multi-dest is off. */
+    /** <p>The profile for the shared destination, when multi-dest is off. */
     private ClientID.Profile _sharedClientId;
-    /** Profiles by pool index, so all torrents in a pool share one identity. */
+    /** <p>Profiles by pool index, so all torrents in a pool share one identity. */
     private final ConcurrentHashMap<Integer, ClientID.Profile> _poolClientIds =
             new ConcurrentHashMap<Integer, ClientID.Profile>();
-    /** Profiles by info hash for dedicated destinations in multi-dest mode. */
+    /** <p>Profiles by info hash for dedicated destinations in multi-dest mode. */
     private final ConcurrentHashMap<String, ClientID.Profile> _dedicatedClientIds =
             new ConcurrentHashMap<String, ClientID.Profile>();
-    /** Sequential pool number for the tunnel nickname, one per pool destination created. */
+    /** <p>Sequential pool number for the tunnel nickname, one per pool destination created. */
     private int _nextPoolNum;
-    /** Per-torrent destinations by info hash. */
+    /** <p>Per-torrent destinations by info hash. */
     private final Map<String, TorrentDest> _torrentDests = new ConcurrentHashMap<>();
-    /** When the webapp started. */
+    /** <p>When the webapp started. */
     private long _startedTime;
-    /** Listener for session disconnects. */
+    /** <p>Listener for session disconnects. */
     private final DisconnectListener _discon;
-    /** Maximum files allowed per torrent. */
+    /** <p>Maximum files allowed per torrent. */
     private int _maxFilesPerTorrent = SnarkManager.DEFAULT_MAX_FILES_PER_TORRENT;
-    /** Target address for API requests. */
+    /** <p>Target address for API requests. */
     private String _apiTarget;
-    /** API key for remote control requests. */
+    /** <p>API key for remote control requests. */
     private String _apiKey;
-    /** The connect timeout for downloads is 75 seconds. */
+    /** <p>The connect timeout for downloads is 75 seconds. */
     private static final int EEPGET_CONNECT_TIMEOUT = 75 * 1000;
-    /** The short connect timeout for quick fetches is 30 seconds. */
+    /** <p>The short connect timeout for quick fetches is 30 seconds. */
     private static final int EEPGET_CONNECT_TIMEOUT_SHORT = 30 * 1000;
-    /** Default for the collapsible page panels: start them collapsed. */
+    /** <p>Default for the collapsible page panels: start them collapsed. */
     public static final boolean DEFAULT_COLLAPSE_PANELS = true;
-    /** Default for the torrents-page status filter: hide it. */
+    /** <p>Default for the torrents-page status filter: hide it. */
     public static final boolean DEFAULT_SHOW_STATUSFILTER = false;
-    /** Default for the image lightbox viewer: load it. */
+    /** <p>Default for the image lightbox viewer: load it. */
     public static final boolean DEFAULT_ENABLE_LIGHTBOX = true;
-    /** Default for the add-torrent and create-torrent forms: show them only on page one. */
+    /** <p>Default for the add-torrent and create-torrent forms: show them only on page one. */
     public static final boolean DEFAULT_ENABLE_ADDCREATE = false;
-    /** Default for open trackers: announce to them as backups. */
+    /** <p>Default for open trackers: announce to them as backups. */
     public static final boolean DEFAULT_USE_OPENTRACKERS = true;
-    /** Default for inbound tunnels: a fixed hop count. */
+    /** <p>Default for inbound tunnels: a fixed hop count. */
     public static final boolean DEFAULT_VARY_INBOUND_HOPS = false;
-    /** Default for outbound tunnels: a fixed hop count. */
+    /** <p>Default for outbound tunnels: a fixed hop count. */
     public static final boolean DEFAULT_VARY_OUTBOUND_HOPS = false;
-    /** Ceiling on the peers one torrent will hold at once. */
+    /** <p>Ceiling on the peers one torrent will hold at once. */
     public static final int MAX_CONNECTIONS = 300; // per torrent
 
-    /** How long a peer dial may take to connect, in ms (5 minutes). */
+    /** <p>How long a peer dial may take to connect, in ms (5 minutes). */
     static final long CONNECT_TIMEOUT_MS = 300000L;
 
     /**
-     * The cap the streaming layer puts on the connect window, in ms. It has to be at least
+     * <p>The cap the streaming layer puts on the connect window, in ms. It has to be at least
      * {@link #CONNECT_TIMEOUT_MS} for that timeout to be reachable: streaming clamps the
      * window to this cap, and its own default is 75 s.
      */
     static final long MAX_CONNECT_TIMEOUT_MS = CONNECT_TIMEOUT_MS;
 
-    /** Idle time before streaming acts on a stream, in ms (3 minutes). */
+    /** <p>Idle time before streaming acts on a stream, in ms (3 minutes). */
     static final long STREAMING_INACTIVITY_MS = 180000L;
 
     /**
-     * What streaming does with a stream idle for {@link #STREAMING_INACTIVITY_MS}: 2, send a
+     * <p>What streaming does with a stream idle for {@link #STREAMING_INACTIVITY_MS}: 2, send a
      * keepalive. The other values are 0, do nothing, and 1, disconnect. Snark, not the
      * transport, decides when a peer is dropped - see {@link PeerCoordinator#MAX_INACTIVE} -
      * and disconnecting here dropped a non-seed peer at 3 minutes, before that policy could
@@ -263,17 +263,17 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
      */
     static final int STREAMING_INACTIVITY_ACTION = 2;
     /**
-     * Bandwidth throttle property.
+     * <p>Bandwidth throttle property.
      */
     public static final String PROP_MAX_BW = "i2cp.outboundBytesPerSecond";
-    /** Default for the DHT: participate in it. */
+    /** <p>Default for the DHT: participate in it. */
     public static final boolean DEFAULT_USE_DHT = true;
     /**
-     * User agent for eepget requests.
+     * <p>User agent for eepget requests.
      */
     public static final String EEPGET_USER_AGENT = "I2PSnark";
     /**
-     * Client identity spoofing setting: empty (default, identify as I2PSnark),
+     * <p>Client identity spoofing setting: empty (default, identify as I2PSnark),
      * "random" to pick a random known client profile per destination per run,
      * or the name of a known client to always impersonate it.
      *
@@ -281,15 +281,15 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
      */
     public static final String PROP_CLIENT_ID = "i2psnark.clientId";
     /**
-     * Optional comma-separated subset of client names to choose from when
+     * <p>Optional comma-separated subset of client names to choose from when
      * {@link #PROP_CLIENT_ID} is "random"; unknown names are ignored.
      *
      * @since 0.9.71+
      */
     public static final String PROP_CLIENT_IDS = "i2psnark.clientIds";
-    /** Whether UDP tracker support is built in. */
+    /** <p>Whether UDP tracker support is built in. */
     private static final boolean ENABLE_UDP_TRACKER = true;
-    /** The I2CP options not shown on the config page. */
+    /** <p>The I2CP options not shown on the config page. */
     private static final List<String> HIDDEN_I2CP_OPTS =
             Arrays.asList(
                     new String[] {
@@ -301,7 +301,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
                     });
 
     /**
-     * Create a utility instance bound to the given context, with the default
+     * <p>Create a utility instance bound to the given context, with the default
      * base name and no disconnect listener.
      *
      * @param ctx the I2P context to take logging, randomness and the temp directory from
@@ -311,7 +311,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Create a utility instance bound to the given context.
+     * <p>Create a utility instance bound to the given context.
      *
      * @param ctx the I2P context to take logging, randomness and the temp directory from
      * @param baseName generally "i2psnark"
@@ -352,7 +352,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The context this utility is bound to.
+     * <p>The context this utility is bound to.
      *
      * @return the I2PAppContext this utility was constructed with
      * @since 0.9.1
@@ -362,7 +362,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Configure the I2CP connection parameters.
+     * <p>Configure the I2CP connection parameters.
      *
      * @param i2cpHost may be null for no change
      * @param i2cpPort may be 0 for no change
@@ -402,7 +402,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Set the maximum number of uploaders per torrent.
+     * <p>Set the maximum number of uploaders per torrent.
      *
      * @param limit the maximum number of uploaders
      */
@@ -411,7 +411,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * This updates ALL the session options (not just the bw) and tells the router.
+     * <p>This updates ALL the session options (not just the bw) and tells the router.
      *
      * @param limit maximum upload bandwidth per torrent in KB/s
      */
@@ -434,7 +434,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Set the maximum number of connections per torrent.
+     * <p>Set the maximum number of connections per torrent.
      *
      * @param limit the maximum number of connections
      */
@@ -443,7 +443,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether to disconnect peers that cancel most of what they request.
+     * <p>Whether to disconnect peers that cancel most of what they request.
      *
      * @return true if the discard-ratio auto-ban is enabled
      * @since 0.9.71+
@@ -453,7 +453,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether to disconnect peers that cancel most of what they request.
+     * <p>Whether to disconnect peers that cancel most of what they request.
      *
      * @param ban true to enable the discard-ratio auto-ban
      * @since 0.9.71+
@@ -463,7 +463,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Duration of the ban applied to peers with an excessive discard ratio.
+     * <p>Duration of the ban applied to peers with an excessive discard ratio.
      *
      * @return the ban period in milliseconds
      * @since 0.9.71+
@@ -473,7 +473,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Set the duration of the ban applied to peers with an excessive discard ratio.
+     * <p>Set the duration of the ban applied to peers with an excessive discard ratio.
      *
      * @param period the ban period in milliseconds
      * @since 0.9.71+
@@ -483,7 +483,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Is the given destination hash banned?
+     * <p>Is the given destination hash banned?
      *
      * @param h destination hash being tested
      * @return true if banned
@@ -494,7 +494,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Ban the given destination hash for the given period.
+     * <p>Ban the given destination hash for the given period.
      * Does not remove any existing ban of the same hash.
      *
      * @param h destination hash to ban
@@ -507,7 +507,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Set the minimum startup delay before auto-starting torrents.
+     * <p>Set the minimum startup delay before auto-starting torrents.
      *
      * @param minutes the minimum startup delay in minutes
      */
@@ -516,7 +516,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Set the maximum startup delay before auto-starting torrents.
+     * <p>Set the maximum startup delay before auto-starting torrents.
      *
      * @param minutes the maximum startup delay in minutes
      */
@@ -525,7 +525,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The I2CP host configured.
+     * <p>The I2CP host configured.
      *
      * @return the i2 c p host
      */
@@ -534,7 +534,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The I2CP port configured.
+     * <p>The I2CP port configured.
      *
      * @return the i2 c p port
      */
@@ -543,7 +543,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * A copy of the I2CP options.
+     * <p>A copy of the I2CP options.
      *
      * @return a copy of the live option map, safe to modify
      */
@@ -554,7 +554,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The EepProxy host configured.
+     * <p>The EepProxy host configured.
      *
      * @return the eep proxy host
      */
@@ -563,7 +563,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The EepProxy port configured.
+     * <p>The EepProxy port configured.
      *
      * @return the eep proxy port
      */
@@ -572,7 +572,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether an EepProxy is configured.
+     * <p>Whether an EepProxy is configured.
      *
      * @return the eep proxy set
      */
@@ -581,7 +581,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The maximum number of uploaders per torrent.
+     * <p>The maximum number of uploaders per torrent.
      *
      * @return the max uploaders
      */
@@ -590,7 +590,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The maximum upload bandwidth per torrent.
+     * <p>The maximum upload bandwidth per torrent.
      *
      * @return maximum upload bandwidth per torrent in KB/s
      */
@@ -599,7 +599,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The maximum number of connections per torrent.
+     * <p>The maximum number of connections per torrent.
      *
      * @return the max connections
      */
@@ -608,7 +608,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The minimum startup delay in minutes.
+     * <p>The minimum startup delay in minutes.
      *
      * @return the minimum startup delay
      * @since 0.9.71+
@@ -618,7 +618,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The maximum startup delay in minutes.
+     * <p>The maximum startup delay in minutes.
      *
      * @return the maximum startup delay
      * @since 0.9.71+
@@ -628,7 +628,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether files in the data directory are world-readable.
+     * <p>Whether files in the data directory are world-readable.
      *
      * @return the files public
      * @since 0.8.9
@@ -638,7 +638,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether files in the data directory are world-readable.
+     * <p>Whether files in the data directory are world-readable.
      *
      * @param yes true to make data directory files world-readable
      * @since 0.8.9
@@ -648,7 +648,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether new torrents preallocate their storage files.
+     * <p>Whether new torrents preallocate their storage files.
      *
      * @return the preallocate files
      * @since 0.9.66+
@@ -658,7 +658,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether new torrents preallocate their storage files.
+     * <p>Whether new torrents preallocate their storage files.
      *
      * @param yes true to preallocate storage for new torrents
      * @since 0.9.66+
@@ -668,7 +668,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether to preserve original torrent file names (true) or remap to
+     * <p>Whether to preserve original torrent file names (true) or remap to
      * a safe charset (false, default).
      *
      * @return true if original file names are preserved
@@ -679,7 +679,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether to preserve original torrent file names.
+     * <p>Whether to preserve original torrent file names.
      *
      * @param yes true to keep the torrent's own file names, false to remap to a safe charset
      * @since 0.9.71+
@@ -689,7 +689,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether BEP 47 padding files are added to new torrents created by
+     * <p>Whether BEP 47 padding files are added to new torrents created by
      * I2PSnark, so each file except the last ends on a piece boundary.
      * Set by SnarkManager when the config is loaded or re-read; consumed
      * by Storage when creating torrents.
@@ -702,7 +702,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Sets whether BEP 47 padding files are added to new torrents.
+     * <p>Sets whether BEP 47 padding files are added to new torrents.
      *
      * @param yes true to pad new torrents so each file ends on a piece boundary
      * @since 0.9.71+
@@ -712,7 +712,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the transient zzzot metadata lookups are hidden from the torrent
+     * <p>Whether the transient zzzot metadata lookups are hidden from the torrent
      * list. A lookup probes only for a torrent's name and size, so it is not a
      * download the user started, and with the zzzot hashlist active it appears
      * and disappears in the list on every request. Set by SnarkManager from
@@ -727,7 +727,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Sets whether the transient zzzot metadata lookups are hidden.
+     * <p>Sets whether the transient zzzot metadata lookups are hidden.
      *
      * @param yes true to hide zzzot lookups from the torrent list
      * @since 0.9.72+
@@ -737,7 +737,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The staging directory configured via {@code i2psnark.tempDir} in
+     * <p>The staging directory configured via {@code i2psnark.tempDir} in
      * i2psnark.config, or null if the staging feature is disabled. Set by
      * SnarkManager at startup and from the I2PSnark configuration page;
      * consumed by Storage.
@@ -750,7 +750,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Sets the staging directory (or null to disable the feature). The value
+     * <p>Sets the staging directory (or null to disable the feature). The value
      * should already be trimmed and unquoted.
      *
      * @param tempDir staging directory, already trimmed and unquoted, or null to disable
@@ -761,7 +761,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The temporary directory used for downloads in progress.
+     * <p>The temporary directory used for downloads in progress.
      *
      * @return the temp dir
      * @since 0.9.1
@@ -771,7 +771,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Maximum number of files a torrent may contain.
+     * <p>Maximum number of files a torrent may contain.
      *
      * @return the max files per torrent
      * @since 0.9.58
@@ -781,7 +781,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Maximum number of files a torrent may contain.
+     * <p>Maximum number of files a torrent may contain.
      *
      * @param max the maximum number of files, raised to 1 if less
      * @since 0.9.58
@@ -791,7 +791,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The API target base path.
+     * <p>The API target base path.
      *
      * @return the a p i target
      * @since 0.9.67
@@ -801,7 +801,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The API key, or null if not set.
+     * <p>The API key, or null if not set.
      *
      * @return the a p i key
      * @since 0.9.67
@@ -811,7 +811,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Configure the API target and key.
+     * <p>Configure the API target and key.
      *
      * @param target the API target base path
      * @param key the API key
@@ -823,7 +823,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether both an API target and key are configured.
+     * <p>Whether both an API target and key are configured.
      *
      * @return whether a p i key is present
      * @since 0.9.67
@@ -836,7 +836,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether hops are randomly varied for inbound torrent tunnels.
+     * <p>Whether hops are randomly varied for inbound torrent tunnels.
      *
      * @return the vary inbound hops
      * @since 0.9.64+
@@ -846,7 +846,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether hops are randomly varied for outbound torrent tunnels.
+     * <p>Whether hops are randomly varied for outbound torrent tunnels.
      *
      * @return the vary outbound hops
      * @since 0.9.64+
@@ -856,7 +856,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether hops are randomly varied for inbound torrent tunnels.
+     * <p>Whether hops are randomly varied for inbound torrent tunnels.
      *
      * @param yes true to randomize the hop count of inbound torrent tunnels
      * @since 0.9.64+
@@ -866,7 +866,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether hops are randomly varied for outbound torrent tunnels.
+     * <p>Whether hops are randomly varied for outbound torrent tunnels.
      *
      * @param yes true to randomize the hop count of outbound torrent tunnels
      * @since 0.9.64+
@@ -876,7 +876,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Connect to the router, if we aren't already.
+     * <p>Connect to the router, if we aren't already.
      *
      * @return true if connected
      */
@@ -910,7 +910,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Build the session properties for a new I2PSocketManager.
+     * <p>Build the session properties for a new I2PSocketManager.
      *
      * @param nickname the tunnel nickname to assign, or null to leave the configured nickname
      * @param capTunnels whether to cap the tunnel quantities at two, used for the shared session
@@ -1045,7 +1045,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether each torrent runs on its own destination.
+     * <p>Whether each torrent runs on its own destination.
      *
      * @return true if each torrent has its own destination
      * @since 0.9.71+
@@ -1055,7 +1055,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether a metadata lookup requested by a tracker such as zzzot is outstanding.
+     * <p>Whether a metadata lookup requested by a tracker such as zzzot is outstanding.
      *
      * <p>Set by {@link SnarkManager} as lookups are submitted and cleared as they resolve or are
      * swept. Consulted by {@link IdleChecker} to hold the tunnel floor: trackers use these
@@ -1072,7 +1072,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Record whether any tracker lookup is outstanding.
+     * <p>Record whether any tracker lookup is outstanding.
      *
      * @param pending true while at least one lookup is in flight
      * @since 0.9.71+
@@ -1082,7 +1082,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The number of shared pool slots, so a caller can bucket torrents by pool without
+     * <p>The number of shared pool slots, so a caller can bucket torrents by pool without
      * recomputing {@link #getPoolIndex(byte[])} per torrent per peer.
      *
      * @return the configured pool count, 0 when pooling is off
@@ -1093,7 +1093,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether each torrent runs on its own destination. Also reapplies the DHT
+     * <p>Whether each torrent runs on its own destination. Also reapplies the DHT
      * serving mode, which in multi-dest mode answers no tracker queries.
      *
      * @param multiDest true to give each torrent a destination of its own
@@ -1105,7 +1105,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The maximum number of per-torrent destinations in multi-dest mode, 0 for one
+     * <p>The maximum number of per-torrent destinations in multi-dest mode, 0 for one
      * destination per torrent.
      *
      * @return the maximum number of per-torrent destinations
@@ -1116,7 +1116,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Configure the maximum number of per-torrent destinations, 0-1000; zero is unlimited.
+     * <p>Configure the maximum number of per-torrent destinations, 0-1000; zero is unlimited.
      *
      * @param maxDest the maximum number of destinations, 0-1000; zero is unlimited
      * @since 0.9.71+
@@ -1126,7 +1126,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Client identity spoofing. Empty (default): random known client profiles
+     * <p>Client identity spoofing. Empty (default): random known client profiles
      * per pool in multi-dest mode, classic I2PSnark identity otherwise.
      * "random": random profiles in all modes. "i2psnark": classic identity
      * even in multi-dest mode. Any other value: the name of a known client to
@@ -1140,7 +1140,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Restrict the candidate set for random client selection. Unknown names
+     * <p>Restrict the candidate set for random client selection. Unknown names
      * are dropped; an empty list selects from all known clients.
      *
      * @param candidates the parsed candidate list, may be empty
@@ -1152,7 +1152,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The spoofed client identity for the torrent's destination, or null when
+     * <p>The spoofed client identity for the torrent's destination, or null when
      * identifying as I2PSnark. All torrents sharing a destination share one
      * identity: a single profile per run when multi-dest is off, one profile
      * per pool index otherwise, and one profile per torrent for dedicated
@@ -1181,7 +1181,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The HTTP User-Agent to send for the torrent's requests: the spoofed
+     * <p>The HTTP User-Agent to send for the torrent's requests: the spoofed
      * profile's UA when spoofing is on, else the default I2PSnark UA.
      *
      * @param ih the torrent's info hash, or null
@@ -1194,7 +1194,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The lazily-resolved profile for the shared destination; synchronized so
+     * <p>The lazily-resolved profile for the shared destination; synchronized so
      * concurrent first uses cannot pick different profiles.
      *
      * @return the profile, or null if the setting names no known client
@@ -1207,7 +1207,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Resolve the configured setting to a profile: unset or "random" picks
+     * <p>Resolve the configured setting to a profile: unset or "random" picks
      * randomly from the candidate set, "i2psnark" explicitly keeps the classic
      * identity, and a client name selects that profile. Unknown names log a
      * warning and disable spoofing rather than sending inconsistent strings.
@@ -1230,7 +1230,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Apply the multi-dest serving mode to the main DHT instance: in multi-dest mode it
+     * <p>Apply the multi-dest serving mode to the main DHT instance: in multi-dest mode it
      * answers no tracker queries, keeping it a routing-table-only node so probing the
      * primary destination never reveals torrents hosted on per-torrent destinations.
      */
@@ -1241,7 +1241,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The tunnel nickname for a torrent's destination, "I2PSnark - &lt;name&gt;" with the
+     * <p>The tunnel nickname for a torrent's destination, "I2PSnark - &lt;name&gt;" with the
      * name reduced to just the content title, truncated to {@link #MAX_NAME_LENGTH} characters
      * plus an ellipsis. Parentheses and brackets with anything inside them (year, resolution,
      * release group), a metadata tail after the first dash, file extensions and common quality
@@ -1282,33 +1282,33 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         return "I2PSnark - " + nick;
     }
 
-    /** Longest torrent name accepted. */
+    /** <p>Longest torrent name accepted. */
     private static final int MAX_NAME_LENGTH = 64;
 
-    /** Parenthesized and bracketed segments, e.g. "(2026)", "[WEBRip]". */
+    /** <p>Parenthesized and bracketed segments, e.g. "(2026)", "[WEBRip]". */
     private static final Pattern PAREN_SEGMENTS = Pattern.compile("\\([^()]*\\)|\\[[^\\[\\]]*\\]");
-    /** Common quality tokens (resolution, codec, source). */
+    /** <p>Common quality tokens (resolution, codec, source). */
     private static final Pattern QUALITY_TOKENS = Pattern.compile(
             "(?i)(?<=[.\\-_ ]|^)(?:1080p|2160p|720p|480p|4k|8k|x264|x265|h264|h265|hevc" +
             "|xvid|divx|web-dl|webdl|webrip|hdtv|pdtv|bluray|bdrip|brrip|dvdrip|remux" +
             "|proper|repack|internal|10bit|12bit|8bit|aac|ac3|eac3|dts|ddp5\\.1|dd5\\.1|5\\.1" +
             "|7\\.1|atmos|hdr10|hdr)(?=[.\\-_ ]|$)");
-    /** A trailing file extension. */
+    /** <p>A trailing file extension. */
     private static final Pattern TRAILING_EXTENSION = Pattern.compile(
             "(?i)\\.(?:mkv|mp4|avi|wmv|flv|webm|m4v|mov|mpg|mpeg|ts|m2ts|mp3|flac|m4a|ogg|opus|wav|wma|aac|ac3|dts|zip|rar|7z|tar|iso|torrent|srt|sub|nfo|txt|jpg|jpeg|png|gif|bmp|webp)$");
-    /** Any alphanumeric run (release-tag check). */
+    /** <p>Any alphanumeric run (release-tag check). */
     private static final Pattern ALPHANUMERIC = Pattern.compile("[A-Za-z0-9]+");
-    /** All-caps acronym check. */
+    /** <p>All-caps acronym check. */
     private static final Pattern ALLCAPS = Pattern.compile("[A-Z0-9]+");
-    /** Runs of two or more dots. */
+    /** <p>Runs of two or more dots. */
     private static final Pattern MULTIPLE_DOTS = Pattern.compile("\\.{2,}");
-    /** Runs of whitespace. */
+    /** <p>Runs of whitespace. */
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
-    /** Leading or trailing dots and dashes. */
+    /** <p>Leading or trailing dots and dashes. */
     private static final Pattern LEADING_TRAILING = Pattern.compile("^[.\\-]+|[.\\-]+$");
 
     /**
-     * The destination for a torrent, creating the destination and session on first use,
+     * <p>The destination for a torrent, creating the destination and session on first use,
      * or assigning the torrent to a shared pool when the configured maximum number of
      * destinations is exceeded. Only used when multi-dest is enabled.
      *
@@ -1365,7 +1365,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Tunnel nickname for a shared pool, "I2PSnark - Pool &lt;n&gt;", with the pool's member
+     * <p>Tunnel nickname for a shared pool, "I2PSnark - Pool &lt;n&gt;", with the pool's member
      * names carried in the i2psnark.poolMembers session property for the pool tooltip.
      * Single-torrent pools keep their torrent's nickname instead. This is applied by
      * TorrentDest only when a second torrent joins the pool.
@@ -1378,7 +1378,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Pool index that would be assigned to the torrent, -1 when pooling is off.
+     * <p>Pool index that would be assigned to the torrent, -1 when pooling is off.
      * Deterministic within a run, so batch starts can compute pool membership up
      * front; matches the assignment in {@link #getOrCreateTorrentDest}.
      *
@@ -1394,7 +1394,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Pool index for a torrent: the info hash mixed with a per-run random salt, so torrents
+     * <p>Pool index for a torrent: the info hash mixed with a per-run random salt, so torrents
      * share destinations stably within a run but the grouping cannot be predicted or
      * verified from the publicly known info hashes.
      *
@@ -1406,7 +1406,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Remove and destroy the destination for a torrent, destroying a pooled destination
+     * <p>Remove and destroy the destination for a torrent, destroying a pooled destination
      * only when its last torrent is removed.
      *
      * @param key Base64 encoding of the torrent's info hash
@@ -1426,7 +1426,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * All active transient destinations, for the tunnel quantity ramp in the IdleChecker.
+     * <p>All active transient destinations, for the tunnel quantity ramp in the IdleChecker.
      *
      * @return all active transient destinations, never null
      * @since 0.9.71+
@@ -1436,7 +1436,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The inbound and outbound tunnel counts allocated to our sessions, summed
+     * <p>The inbound and outbound tunnel counts allocated to our sessions, summed
      * over the primary session and all per-torrent destinations, so both grow
      * with the number of sessions in multi-dest mode. Inbound tunnels are
      * counted exactly as the number of leases in each session's current lease
@@ -1483,11 +1483,11 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         return new int[] {in, out};
     }
 
-    /** Router default for outbound.quantity when a session sets none. */
+    /** <p>Router default for outbound.quantity when a session sets none. */
     private static final int DEFAULT_OUTBOUND_QUANTITY = 2;
 
     /**
-     * Destroy all transient destinations. Called on shutdown.
+     * <p>Destroy all transient destinations. Called on shutdown.
      *
      * @since 0.9.71+
      */
@@ -1499,7 +1499,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The transient destination for the torrent, or null if none.
+     * <p>The transient destination for the torrent, or null if none.
      *
      * @param ih the torrent's info hash, or null
      * @return the transient destination for the torrent, or null
@@ -1512,7 +1512,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The socket manager for the torrent's destination, or the shared manager when
+     * <p>The socket manager for the torrent's destination, or the shared manager when
      * multi-dest is disabled or the torrent has no destination.
      *
      * @param ih the torrent's info hash
@@ -1528,7 +1528,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The server socket for the torrent's destination, or the shared server socket
+     * <p>The server socket for the torrent's destination, or the shared server socket
      * when multi-dest is disabled or the torrent has no destination.
      *
      * @param ih the torrent's info hash
@@ -1544,7 +1544,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The destination for the torrent, or the shared destination when multi-dest
+     * <p>The destination for the torrent, or the shared destination when multi-dest
      * is disabled or the torrent has no destination.
      *
      * @param ih the torrent's info hash
@@ -1560,7 +1560,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Full Base64 of the destination for the torrent.
+     * <p>Full Base64 of the destination for the torrent.
      *
      * @param ih the torrent's info hash, or null for the shared destination
      * @return the destination string, or the shared destination string
@@ -1575,7 +1575,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The DHT instance for the torrent, on the torrent's own destination, or the
+     * <p>The DHT instance for the torrent, on the torrent's own destination, or the
      * shared DHT instance when multi-dest is disabled or the DHT is disabled.
      *
      * @param ih the torrent's info hash
@@ -1594,7 +1594,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The main DHT instance, or null if disabled.
+     * <p>The main DHT instance, or null if disabled.
      *
      * @return the instance when the DHT is a KRPC, else null
      */
@@ -1606,7 +1606,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The UDP tracker client for the torrent's destination, or the shared client
+     * <p>The UDP tracker client for the torrent's destination, or the shared client
      * when the torrent has no destination.
      *
      * @param ih the torrent's info hash
@@ -1622,7 +1622,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Handle the I2CP session being disconnected, dropping the manager reference.
+     * <p>Handle the I2CP session being disconnected, dropping the manager reference.
      */
     @Override
     public void sessionDisconnected() {
@@ -1640,7 +1640,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The main DHT instance, or null if disabled or not started.
+     * <p>The main DHT instance, or null if disabled or not started.
      *
      * @return null if disabled or not started
      * @since 0.8.4
@@ -1650,7 +1650,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The shared UDP tracker client, or null if disabled or not started.
+     * <p>The shared UDP tracker client, or null if disabled or not started.
      *
      * @return null if disabled or not started
      * @since 0.9.14
@@ -1660,7 +1660,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * What we remember about the BEP 15 (udp) support of the trackers we
+     * <p>What we remember about the BEP 15 (udp) support of the trackers we
      * announce to over http, and the probe that finds it out. Set by
      * SnarkManager, which owns the config file the verdicts are kept in;
      * consumed by TrackerClient while building a torrent's announce set.
@@ -1673,7 +1673,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Sets the BEP 15 support cache and prober.
+     * <p>Sets the BEP 15 support cache and prober.
      *
      * @param probe the probe, not null
      * @since 0.9.72+
@@ -1683,7 +1683,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the shared I2CP session is up.
+     * <p>Whether the shared I2CP session is up.
      *
      * @return true if a session manager has been created for the shared session
      */
@@ -1692,7 +1692,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether an I2CP connection attempt is in progress.
+     * <p>Whether an I2CP connection attempt is in progress.
      *
      * @return true if no manager exists yet but a connection attempt is underway
      * @since 0.9.1
@@ -1702,7 +1702,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * For FetchAndAdd.
+     * <p>For FetchAndAdd.
      *
      * @return null if not connected
      * @since 0.9.1
@@ -1712,7 +1712,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Tear down the shared session and every per-torrent destination.
+     * <p>Tear down the shared session and every per-torrent destination.
      *
      * <p>The manager is taken into a local and the field cleared before it is destroyed, so
      * that a reader which gets there after this point sees no manager at all rather than one
@@ -1746,7 +1746,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * When did we connect to the network? For RPC.
+     * <p>When did we connect to the network? For RPC.
      *
      * @return 0 if not connected
      * @since 0.9.30
@@ -1756,7 +1756,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Connect to the given peer over the shared destination.
+     * <p>Connect to the given peer over the shared destination.
      *
      * @param peer the peer to dial, whose destination must not be ours or banlisted
      * @return the connected socket, or null if the connection could not be established
@@ -1768,7 +1768,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Connect to the given destination through the torrent's own destination, or the shared
+     * <p>Connect to the given destination through the torrent's own destination, or the shared
      * destination if multi-dest is disabled or the torrent has no destination yet.
      *
      * @param peer the peer to dial, whose destination must not be ours or banlisted
@@ -1789,7 +1789,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Connect to the given destination via the given socket manager.
+     * <p>Connect to the given destination via the given socket manager.
      *
      * @param peer the peer to connect to, its address must be known
      * @param mgr the socket manager to connect with, null throws
@@ -1842,13 +1842,13 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         }
     }
 
-    /** Unbans a peer after a delay. */
+    /** <p>Unbans a peer after a delay. */
     private class Unbanlist extends SimpleTimer2.TimedEvent {
-        /** The peer to unban. */
+        /** <p>The peer to unban. */
         private Hash _dest;
 
         /**
-         * Prepares to unban a peer later.
+         * <p>Prepares to unban a peer later.
          *
          * @param dest the peer to unban
          */
@@ -1862,7 +1862,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch the given URL, returning the file it is stored in, or null on error. No retries.
+     * <p>Fetch the given URL, returning the file it is stored in, or null on error. No retries.
      *
      * @param url the URL to fetch
      * @return the file it is stored in, or null on error
@@ -1872,7 +1872,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch the given URL to a file.
+     * <p>Fetch the given URL to a file.
      *
      * @param url the URL to fetch
      * @param rewrite if true, convert http://KEY.i2p/foo/announce to http://i2p/KEY/foo/announce
@@ -1883,7 +1883,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch the given URL to a file.
+     * <p>Fetch the given URL to a file.
      *
      * @param url the URL to fetch
      * @param retries if &gt; 0, set timeout to a few seconds
@@ -1894,7 +1894,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch the given URL through the torrent's own destination, which must
+     * <p>Fetch the given URL through the torrent's own destination, which must
      * already exist or nothing is fetched.
      *
      * @param url the URL to fetch
@@ -1913,7 +1913,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch the given URL to a file.
+     * <p>Fetch the given URL to a file.
      *
      * @param url the URL to fetch
      * @param rewrite if true, convert http://KEY.i2p/foo/announce to http://i2p/KEY/foo/announce
@@ -1925,7 +1925,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch and log the result, naming the tracker and the torrent in the short
+     * <p>Fetch and log the result, naming the tracker and the torrent in the short
      * forms every other snark log uses.
      *
      * @param get the eepget to fetch
@@ -1952,7 +1952,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The standard tail of every fetch log line: the tracker the URL names and the
+     * <p>The standard tail of every fetch log line: the tracker the URL names and the
      * torrent it asks about, both in the short forms the rest of the snark logs
      * use. An announce URL is a host plus 40 characters of percent-encoded query,
      * and none of that is greppable or comparable by eye.
@@ -1968,7 +1968,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The tracker a fetch URL names, host only - the scheme and path are the same
+     * <p>The tracker a fetch URL names, host only - the scheme and path are the same
      * on every request to a given tracker, and the query is the part that varies
      * without meaning anything to a reader.
      *
@@ -1999,7 +1999,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The torrent a fetch URL asks about, from its {@code info_hash} query
+     * <p>The torrent a fetch URL asks about, from its {@code info_hash} query
      * parameter, in the eight hex characters the rest of the snark logs use for an
      * info hash. The parameter is percent-encoded raw bytes, so the URL itself
      * shows forty characters of {@code %b1%d2…} that no reader can compare.
@@ -2046,7 +2046,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch the given URL to a temporary file through the given socket manager.
+     * <p>Fetch the given URL to a temporary file through the given socket manager.
      *
      * @param url the URL to fetch
      * @param rewrite if true, convert http://KEY.i2p/foo/announce to http://i2p/KEY/foo/announce
@@ -2104,7 +2104,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch to memory.
+     * <p>Fetch to memory.
      *
      * @param url the URL to fetch
      * @param rewrite if true, convert http://KEY.i2p/foo/announce to http://i2p/KEY/foo/announce
@@ -2122,7 +2122,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The shared-session memory fetch, with no log line, for the caller that has
+     * <p>The shared-session memory fetch, with no log line, for the caller that has
      * already written its own - the per-torrent get() names the session it chose
      * and why, and logging one fetch twice only costs a line.
      *
@@ -2166,7 +2166,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Fetch to memory through the torrent's own destination.
+     * <p>Fetch to memory through the torrent's own destination.
      *
      * @param url the URL to fetch
      * @param rewrite if true, convert http://KEY.i2p/foo/announce to http://i2p/KEY/foo/announce
@@ -2227,7 +2227,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The shared server socket.
+     * <p>The shared server socket.
      *
      * @return the server socket
      */
@@ -2241,7 +2241,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Full Base64 of the Destination.
+     * <p>Full Base64 of the Destination.
      *
      * @return the our IP string
      */
@@ -2254,7 +2254,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The shared destination.
+     * <p>The shared destination.
      *
      * @return dest or null
      * @since 0.8.4
@@ -2272,7 +2272,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Resolves a base64-encoded destination string. Does not use naming service.
+     * <p>Resolves a base64-encoded destination string. Does not use naming service.
      *
      * @param ip destination string, with or without .i2p suffix
      * @return the Destination, or null if parsing fails
@@ -2300,11 +2300,11 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         }
     }
 
-    /** Length of a base32 hash without the suffix. */
+    /** <p>Length of a base32 hash without the suffix. */
     private static final int BASE32_HASH_LENGTH = 52; // 1 + Hash.HASH_LENGTH * 8 / 5
 
     /**
-     * How long one <code>.b32.i2p</code> lookup waits for the router's answer, in millis. The
+     * <p>How long one <code>.b32.i2p</code> lookup waits for the router's answer, in millis. The
      * wait is also the deadline of the router's own search - <code>lookupDest()</code> passes it
      * through as the search's expiration - and a search allows each floodfill it asks eight
      * seconds, shortened to whatever is left of the deadline with a two-second floor. Ten
@@ -2320,7 +2320,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     static final long DEST_LOOKUP_TIMEOUT_MS = 60 * 1000L;
 
     /**
-     * How long a destination resolved for a <code>.b32.i2p</code> hash is reused, in millis.
+     * <p>How long a destination resolved for a <code>.b32.i2p</code> hash is reused, in millis.
      * A running destination keeps its key, and the tracker, the DHT and PEX all keep
      * re-advertising the same peers for the life of a torrent, so without a cache every dial
      * to a hash-only peer id pays for the same lookup again - up to a minute of a connection
@@ -2337,7 +2337,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     static final long DEST_CACHE_POSITIVE_MS = 10 * 60 * 1000L;
 
     /**
-     * The first wait before asking again about a hash that did not resolve. Each later wait
+     * <p>The first wait before asking again about a hash that did not resolve. Each later wait
      * doubles, so the four attempts land at 0, 30, 90 and 210 seconds: a peer whose destination
      * is published a moment after we first ask becomes dialable inside that window, while a peer
      * that has simply gone away is not asked about five times a minute for the life of the
@@ -2348,14 +2348,14 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     static final long DEST_RETRY_BASE_MS = 30 * 1000L;
 
     /**
-     * How many times a hash is asked about before it is left alone.
+     * <p>How many times a hash is asked about before it is left alone.
      *
      * @since 0.9.72+
      */
     static final int DEST_RETRY_ATTEMPTS = 4;
 
     /**
-     * How long a hash is left alone once its attempts are used up, in millis. A peer that has
+     * <p>How long a hash is left alone once its attempts are used up, in millis. A peer that has
      * just stopped running is still advertised by the swarm for a while, so the answer is kept;
      * briefly, so a peer that comes back under a new destination is dialable again.
      *
@@ -2364,7 +2364,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     static final long DEST_CACHE_NEGATIVE_MS = 5 * 60 * 1000L;
 
     /**
-     * Fewest answers {@link #_destCache} keeps before sweeping the expired ones, the floor of
+     * <p>Fewest answers {@link #_destCache} keeps before sweeping the expired ones, the floor of
      * the heap-scaled figure from {@link #destCacheMax(long)}.
      *
      * @since 0.9.72+
@@ -2372,7 +2372,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     static final int DEST_CACHE_MIN = 512;
 
     /**
-     * Most answers {@link #_destCache} keeps, however much heap the router has. This is the
+     * <p>Most answers {@link #_destCache} keeps, however much heap the router has. This is the
      * OOM guard: at {@link #DEST_CACHE_ENTRY_BYTES} an entry, the ceiling is 16 MB of
      * destinations no matter how large the heap is.
      *
@@ -2381,21 +2381,21 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     static final int DEST_CACHE_LIMIT = 16384;
 
     /**
-     * What one cache entry costs, on the worst assumption that it holds a resolved destination
+     * <p>What one cache entry costs, on the worst assumption that it holds a resolved destination
      * rather than a miss: the 256-byte key, the signing key and certificate structure, and the
      * hash key and expiry alongside it.
      */
     private static final int DEST_CACHE_ENTRY_BYTES = 1024;
 
     /**
-     * Share of the maximum heap the destination cache may hold, as a denominator - a two
+     * <p>Share of the maximum heap the destination cache may hold, as a denominator - a two
      * hundredth of it. The cache is a lookup-time saving, not a store worth arguing heap with
      * the tunnel pools or the transit buffers over.
      */
     private static final int DEST_CACHE_HEAP_DIVISOR = 200;
 
     /**
-     * How many answers the destination cache holds before the expired ones are swept, scaled
+     * <p>How many answers the destination cache holds before the expired ones are swept, scaled
      * from the heap rather than fixed. A fixed 512 was sized for a handful of torrents: two
      * thousand torrents with a swarm of a dozen-odd peers each name some 25,000 distinct
      * destinations, so the map sits at the cap with every entry still fresh, and every hash
@@ -2418,36 +2418,36 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Entries {@link #_destCache} holds before the expired ones are swept, so a torrent shown
+     * <p>Entries {@link #_destCache} holds before the expired ones are swept, so a torrent shown
      * a long tail of dead peers cannot grow the map for the life of the router.
      */
     private final int _destCacheMax = destCacheMax(SystemVersion.getMaxMemory());
 
     /**
-     * Hash to the answer of a previous <code>.b32.i2p</code> lookup and the time that answer
+     * <p>Hash to the answer of a previous <code>.b32.i2p</code> lookup and the time that answer
      * stops being reused. Never persisted: a router restart is a fair chance to ask again.
      */
     private final Map<Hash, CachedDest> _destCache = new ConcurrentHashMap<>(16);
 
     /**
-     * One <code>.b32.i2p</code> lookup answer, kept in {@link #_destCache}.
+     * <p>One <code>.b32.i2p</code> lookup answer, kept in {@link #_destCache}.
      */
     private static class CachedDest {
 
-        /** The destination that was resolved, null if the hash did not resolve. */
+        /** <p>The destination that was resolved, null if the hash did not resolve. */
         final Destination dest;
 
-        /** When this answer stops being reused, in millis. */
+        /** <p>When this answer stops being reused, in millis. */
         final long expires;
 
         /**
-         * How many attempts the next one is, counted from 0, so the backoff continues across
+         * <p>How many attempts the next one is, counted from 0, so the backoff continues across
          * the waits; 0 again once the attempts are used up and the quiet period starts over.
          */
         final int attempts;
 
         /**
-         * Records one lookup answer, when it stops being reused, and the attempt number
+         * <p>Records one lookup answer, when it stops being reused, and the attempt number
          * the next lookup continues from.
          *
          * @param dest the destination that was resolved, or null if the hash did not resolve
@@ -2462,7 +2462,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * How long one lookup answer stays reusable: hours for a destination we resolved, and for a
+     * <p>How long one lookup answer stays reusable: hours for a destination we resolved, and for a
      * hash that did not resolve, the wait before the next attempt - doubling until the attempts
      * are used up, then the quiet period. A peer that is gone may come back with a new key while
      * a destination we dialled does not change underneath us.
@@ -2481,7 +2481,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The attempt number the next lookup about this hash is, so the backoff continues across
+     * <p>The attempt number the next lookup about this hash is, so the backoff continues across
      * the waits instead of restarting. It goes back to 0 once the attempts are used up and the
      * quiet period starts over.
      *
@@ -2494,7 +2494,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether a cached answer is still used.
+     * <p>Whether a cached answer is still used.
      *
      * @param expires the time the answer stops being reused, in millis
      * @param now the current time, in millis
@@ -2506,7 +2506,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Remembers what one <code>.b32.i2p</code> lookup returned, including "nothing", and keeps
+     * <p>Remembers what one <code>.b32.i2p</code> lookup returned, including "nothing", and keeps
      * the map bounded by dropping the answers that have already expired once it is over the
      * cap. An entry that is still fresh is never dropped, so the map may sit at the cap.
      *
@@ -2524,7 +2524,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Entries held by the destination cache, for the tests.
+     * <p>Entries held by the destination cache, for the tests.
      *
      * @return the number of cached answers
      */
@@ -2533,7 +2533,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The cap the destination cache is working to, for the tests.
+     * <p>The cap the destination cache is working to, for the tests.
      *
      * @return entries before the expired ones are swept
      */
@@ -2542,7 +2542,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The attempt number the next lookup about this hash is recorded as, so a test can see the
+     * <p>The attempt number the next lookup about this hash is recorded as, so a test can see the
      * backoff continuing across the waits instead of restarting.
      *
      * @param h the hash to read the entry for
@@ -2554,7 +2554,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * How long a peer with this destination hash is still held as unresolvable. The tracker, PEX
+     * <p>How long a peer with this destination hash is still held as unresolvable. The tracker, PEX
      * and the DHT keep re-advertising the same peers for the life of a torrent, so this is what
      * tells the dial path to leave one alone instead of starting another connection that dies on
      * the cached answer. A hash we resolved, or one we have not asked about yet, is dialable now.
@@ -2577,7 +2577,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The destination this hash resolved earlier, as long as that answer is still fresh.
+     * <p>The destination this hash resolved earlier, as long as that answer is still fresh.
      * A hash that was asked about and did not resolve has no destination to hand back, so
      * this returns null for it and {@link #destLookupQuiet(Hash)} is what says the answer
      * was "nothing" and how long to hold that answer.
@@ -2599,7 +2599,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Drops a cached destination after a connect to it failed.
+     * <p>Drops a cached destination after a connect to it failed.
      * <p>A failed connect is evidence the answer we are holding no longer works, and the
      * lease set behind it expires in ten minutes regardless. Keeping the entry makes every
      * later dial reuse a destination the router has itself lost, which routes the connect into
@@ -2618,7 +2618,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Records what a lookup about this hash answered, continuing the backoff ladder from
+     * <p>Records what a lookup about this hash answered, continuing the backoff ladder from
      * any answer already held. Both the dial path and the DHT call this, so one dead peer
      * costs one search and one wait, not one per subsystem.
      *
@@ -2641,7 +2641,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The hash a <code>.b32.i2p</code> address names, or null if this is not one or the
+     * <p>The hash a <code>.b32.i2p</code> address names, or null if this is not one or the
      * address does not decode.
      *
      * @param ip the address to read, an <code>.i2p</code> name
@@ -2656,7 +2656,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Base64 Hash or Hash.i2p or name.i2p using naming service. A <code>.b32.i2p</code>
+     * <p>Base64 Hash or Hash.i2p or name.i2p using naming service. A <code>.b32.i2p</code>
      * answer, including "nothing", is cached and reused while it is fresh.
      *
      * @param ip destination string: base64, a .b32.i2p address, or a name.i2p hostname
@@ -2750,7 +2750,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Look up a destination by name. Uses naming service for .i2p names, raw base64 otherwise.
+     * <p>Look up a destination by name. Uses naming service for .i2p names, raw base64 otherwise.
      *
      * @param name hostname or base64 destination
      * @return the base64-encoded destination, or null if not found
@@ -2764,7 +2764,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Given http://KEY.i2p/foo/announce turn it into http://i2p/KEY/foo/announce Given
+     * <p>Given http://KEY.i2p/foo/announce turn it into http://i2p/KEY/foo/announce Given
      * http://tracker.blah.i2p/foo/announce leave it alone.
      *
      * @param origAnnounce the tracker's announce URL, expected to begin with "http://"
@@ -2786,7 +2786,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Replace a known tracker host with its symbolic name and strip the leading
+     * <p>Replace a known tracker host with its symbolic name and strip the leading
      * scheme, for display purposes. The name table lives in
      * {@link SnarkLogFormatter#trackerName(String)}, shared with the log lines so a
      * tracker is named the same way in the console and in the log.
@@ -2814,7 +2814,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Configure the open tracker announce URLs to use as backups.
+     * <p>Configure the open tracker announce URLs to use as backups.
      *
      * @param ot non-null list of announce URLs
      */
@@ -2823,7 +2823,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * List of open tracker announce URLs to use as backups.
+     * <p>List of open tracker announce URLs to use as backups.
      *
      * @return non-null, possibly unmodifiable, empty if disabled
      */
@@ -2835,7 +2835,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Is this announce URL probably for an open tracker?
+     * <p>Is this announce URL probably for an open tracker?
      *
      * @param url announce URL, whose host is matched against the known open trackers
      * @return whether known open tracker
@@ -2852,7 +2852,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * List of open tracker announce URLs to use as backups even if disabled.
+     * <p>List of open tracker announce URLs to use as backups even if disabled.
      *
      * @return non-null
      * @since 0.9.4
@@ -2862,7 +2862,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether open trackers are used as backups.
+     * <p>Whether open trackers are used as backups.
      *
      * @param yes true to announce to the open trackers as backups
      */
@@ -2871,7 +2871,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether open trackers are used as backups.
+     * <p>Whether open trackers are used as backups.
      *
      * @return whether use open trackers
      */
@@ -2880,7 +2880,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Enable or disable the DHT, starting it against the shared session when it is enabled
+     * <p>Enable or disable the DHT, starting it against the shared session when it is enabled
      * for the first time.
      *
      * @param yes true to use the DHT
@@ -2898,7 +2898,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the DHT is used.
+     * <p>Whether the DHT is used.
      *
      * @return whether use DHT
      */
@@ -2907,7 +2907,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether to announce to UDP trackers, and to run the UDP tracker client.
+     * <p>Whether to announce to UDP trackers, and to run the UDP tracker client.
      *
      * @param yes true to use UDP trackers
      * @since 0.9.67
@@ -2917,7 +2917,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether UDP trackers are used.
+     * <p>Whether UDP trackers are used.
      *
      * @return whether udp trackers are enabled
      * @since 0.9.67
@@ -2927,7 +2927,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether to collect and show peer ratings.
+     * <p>Whether to collect and show peer ratings.
      *
      * @param yes true to collect ratings
      * @since 0.9.31
@@ -2937,7 +2937,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether peer ratings are collected and shown.
+     * <p>Whether peer ratings are collected and shown.
      *
      * @return whether ratings are enabled
      * @since 0.9.31
@@ -2947,7 +2947,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether to fetch and show peer comments.
+     * <p>Whether to fetch and show peer comments.
      *
      * @param yes true to fetch comments
      * @since 0.9.31
@@ -2957,7 +2957,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether peer comments are fetched and shown.
+     * <p>Whether peer comments are fetched and shown.
      *
      * @return whether comments are enabled
      * @since 0.9.31
@@ -2967,7 +2967,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Set the name to post comments and ratings under.
+     * <p>Set the name to post comments and ratings under.
      *
      * @param name the author name shown on our own comments and ratings
      * @since 0.9.31
@@ -2977,7 +2977,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * The comments file name.
+     * <p>The comments file name.
      *
      * @return non-null, "" if none
      * @since 0.9.31
@@ -2987,7 +2987,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether any peer-supplied data is fetched, that is comments or ratings.
+     * <p>Whether any peer-supplied data is fetched, that is comments or ratings.
      *
      * @return whether comments or ratings are enabled
      * @since 0.9.31
@@ -2997,7 +2997,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the page panels start collapsed.
+     * <p>Whether the page panels start collapsed.
      *
      * @return whether panels start collapsed
      * @since 0.9.32
@@ -3007,7 +3007,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the page panels start collapsed.
+     * <p>Whether the page panels start collapsed.
      *
      * @param yes true to start the panels collapsed
      * @since 0.9.32
@@ -3017,7 +3017,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the torrents-page status filter is shown.
+     * <p>Whether the torrents-page status filter is shown.
      *
      * @return whether the status filter is shown
      * @since 0.9.34+
@@ -3027,7 +3027,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the torrents-page status filter is shown.
+     * <p>Whether the torrents-page status filter is shown.
      *
      * @param yes true to show the status filter
      * @since 0.9.34+
@@ -3037,7 +3037,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the image lightbox viewer is loaded.
+     * <p>Whether the image lightbox viewer is loaded.
      *
      * @return whether the lightbox is enabled
      * @since 0.9.34+
@@ -3047,7 +3047,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the image lightbox viewer is loaded.
+     * <p>Whether the image lightbox viewer is loaded.
      *
      * @param yes true to load the lightbox viewer
      * @since 0.9.34
@@ -3057,7 +3057,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the add-torrent and create-torrent forms show past page one.
+     * <p>Whether the add-torrent and create-torrent forms show past page one.
      *
      * @return whether the add/create forms are enabled
      * @since 0.9.38+
@@ -3067,7 +3067,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the add-torrent and create-torrent forms show past page one.
+     * <p>Whether the add-torrent and create-torrent forms show past page one.
      *
      * @param yes true to keep the add/create forms on every page
      * @since 0.9.38+
@@ -3077,7 +3077,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the hop count of inbound torrent tunnels is randomized.
+     * <p>Whether the hop count of inbound torrent tunnels is randomized.
      *
      * @return whether inbound hop counts vary
      * @since 0.9.64+
@@ -3087,7 +3087,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the hop count of outbound torrent tunnels is randomized.
+     * <p>Whether the hop count of outbound torrent tunnels is randomized.
      *
      * @return whether outbound hop counts vary
      * @since 0.9.64+
@@ -3097,7 +3097,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the hop count of inbound torrent tunnels is randomized.
+     * <p>Whether the hop count of inbound torrent tunnels is randomized.
      *
      * @param yes true to randomize the inbound hop count
      * @since 0.9.64+
@@ -3107,7 +3107,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Whether the hop count of outbound torrent tunnels is randomized.
+     * <p>Whether the hop count of outbound torrent tunnels is randomized.
      *
      * @param yes true to randomize the outbound hop count
      * @since 0.9.64+
@@ -3117,7 +3117,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Lower-case hex, two chars per byte, leading zero bytes preserved.
+     * <p>Lower-case hex, two chars per byte, leading zero bytes preserved.
      *
      * <p>Delegates to {@link DataHelper#toString(byte[])}, which is the canonical
      * formatter and differs from {@link DataHelper#toHexString(byte[])} in exactly
@@ -3133,7 +3133,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Parse an int, returning the default on null or parse failure.
+     * <p>Parse an int, returning the default on null or parse failure.
      *
      * @param s may be null
      * @param dflt returned on failure
@@ -3147,7 +3147,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Parse a long, returning the default on null or parse failure.
+     * <p>Parse a long, returning the default on null or parse failure.
      *
      * @param s may be null
      * @param dflt returned on failure
@@ -3160,11 +3160,11 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         catch (NumberFormatException nfe) {return dflt;}
     }
 
-    /** Bundle holding the webapp's translated strings. */
+    /** <p>Bundle holding the webapp's translated strings. */
     private static final String BUNDLE_NAME = "org.klomp.snark.web.messages";
 
     /**
-     * A translated string for the given key.
+     * <p>A translated string for the given key.
      *
      * @param key the message bundle key to look up
      * @return the translated string, in the {@code routerconsole.lang} property if set,
@@ -3175,6 +3175,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
+     * <p>
      * Translate a string with a parameter This is a lot more expensive than getString(s, ctx), so
      * use sparingly.
      *
@@ -3190,7 +3191,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Translate a string with two parameters. Like the single-parameter form
+     * <p>Translate a string with two parameters. Like the single-parameter form
      * this is a lot more expensive than getString(s, ctx), so use sparingly.
      *
      * @param s string to be translated containing {0} and {1} Single quotes
@@ -3204,7 +3205,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * A translated plural string for the given count.
+     * <p>A translated plural string for the given count.
      *
      * @param n the count, selects singular or plural form
      * @param s the singular form
@@ -3216,16 +3217,16 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         return Translate.getString(n, s, p, _context, BUNDLE_NAME);
     }
 
-    /** True to sync data to disk, off on android and arm. */
+    /** <p>True to sync data to disk, off on android and arm. */
     private static final boolean SHOULD_SYNC =
             !(SystemVersion.isAndroid() || SystemVersion.isARM());
-    /** Characters not allowed in a config key. */
+    /** <p>Characters not allowed in a config key. */
     private static final Pattern ILLEGAL_KEY = Pattern.compile("[#=\\r\\n;]");
-    /** Characters not allowed in a config value. */
+    /** <p>Characters not allowed in a config value. */
     private static final Pattern ILLEGAL_VALUE = Pattern.compile("[\\r\\n]");
 
     /**
-     * Load a properties file written by {@link #storeProps}: UTF-8, "key=value" per line.
+     * <p>Load a properties file written by {@link #storeProps}: UTF-8, "key=value" per line.
      * Blank lines, lines starting with '#' or ';', and lines with no '=' are ignored; for
      * the rest, everything after the first '=' is the value.
      *
@@ -3262,7 +3263,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
     }
 
     /**
-     * Write the properties to a file, in the format {@link #loadProps} reads: UTF-8, one
+     * <p>Write the properties to a file, in the format {@link #loadProps} reads: UTF-8, one
      * "key=value" per line, with a two-line header. Entries whose key contains one of
      * "#;=\r\n" or whose value contains CR or LF are skipped, and the first such key is
      * reported in the IOException thrown after the rest of the file has been written.

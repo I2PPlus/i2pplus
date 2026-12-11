@@ -18,7 +18,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests the pool maintenance floor ({@link TunnelPool#getEffectiveTarget})
+ * <p>Tests the pool maintenance floor ({@link TunnelPool#getEffectiveTarget})
  * and the LeaseSet quality comparator ({@link TunnelPool#QUALITY_COMPARATOR})
  * that back the build → publish → prune tunnel maintenance loop.
  *
@@ -34,7 +34,7 @@ public class TunnelPoolTargetTest {
     }
 
     /**
-     * Real pool over a real context; manager and peer selector are mocks.
+     * <p>Real pool over a real context; manager and peer selector are mocks.
      *
      * @param settings pool configuration (quantity, length, nickname) the pool is built with
      * @return a live TunnelPool over the shared test context
@@ -45,7 +45,7 @@ public class TunnelPoolTargetTest {
         return new TunnelPool(_ctx, mgr, settings, sel);
     }
 
-    /** A quantity-1 pool must still maintain 2 tunnels per direction. */
+    /** <p>A quantity-1 pool must still maintain 2 tunnels per direction. */
     @Test
     public void testFloorAppliesToSmallQuantity() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -54,7 +54,7 @@ public class TunnelPoolTargetTest {
         assertEquals(2, createPool(settings).getEffectiveTarget());
     }
 
-    /** Configured quantities at or above the floor are kept as-is. */
+    /** <p>Configured quantities at or above the floor are kept as-is. */
     @Test
     public void testConfiguredQuantityAboveFloorUnchanged() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -63,7 +63,7 @@ public class TunnelPoolTargetTest {
         assertEquals(3, createPool(settings).getEffectiveTarget());
     }
 
-    /** Expressly zero-hop pools keep their configured quantity. */
+    /** <p>Expressly zero-hop pools keep their configured quantity. */
     @Test
     public void testZeroHopPoolKeepsQuantity() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -74,7 +74,7 @@ public class TunnelPoolTargetTest {
         assertEquals(1, createPool(settings).getEffectiveTarget());
     }
 
-    /** LengthOverride 0 is an explicit zero-hop configuration. */
+    /** <p>LengthOverride 0 is an explicit zero-hop configuration. */
     @Test
     public void testLengthOverrideZeroIsZeroHop() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -86,7 +86,7 @@ public class TunnelPoolTargetTest {
         assertEquals(1, createPool(settings).getEffectiveTarget());
     }
 
-    /** A normal multi-hop pool is not zero-hop. */
+    /** <p>A normal multi-hop pool is not zero-hop. */
     @Test
     public void testMultiHopNotZeroHop() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -96,7 +96,7 @@ public class TunnelPoolTargetTest {
         assertFalse(settings.isZeroHop());
     }
 
-    /** Ping pools keep their configured quantity — they're short-lived test tunnels. */
+    /** <p>Ping pools keep their configured quantity — they're short-lived test tunnels. */
     @Test
     public void testPingPoolKeepsQuantity() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -107,7 +107,7 @@ public class TunnelPoolTargetTest {
     }
 
     /**
-     * Build a real tunnel config with the given age, latency and failure
+     * <p>Build a real tunnel config with the given age, latency and failure
      * count for comparator ordering tests.
      *
      * @param expiration absolute end time of the tunnel, in ms since the epoch
@@ -137,7 +137,7 @@ public class TunnelPoolTargetTest {
     }
 
     /**
-     * Fresher tunnels sort first — the LeaseSet should hold the longest-lived leases.
+     * <p>Fresher tunnels sort first — the LeaseSet should hold the longest-lived leases.
      *
      * @throws Exception if the pool or a tunnel config cannot be built
      */
@@ -155,7 +155,7 @@ public class TunnelPoolTargetTest {
     }
 
     /**
-     * Among same-age tunnels, lower latency wins.
+     * <p>Among same-age tunnels, lower latency wins.
      *
      * @throws Exception if the pool or a tunnel config cannot be built
      */
@@ -173,7 +173,7 @@ public class TunnelPoolTargetTest {
     }
 
     /**
-     * Tunnels without latency measurements sort after measured ones.
+     * <p>Tunnels without latency measurements sort after measured ones.
      *
      * @throws Exception if the pool or a tunnel config cannot be built
      */
@@ -191,7 +191,7 @@ public class TunnelPoolTargetTest {
     }
 
     /**
-     * Among tunnels with identical age and latency, fewer failures wins.
+     * <p>Among tunnels with identical age and latency, fewer failures wins.
      *
      * @throws Exception if reflection on the private {@code _failures} counter fails
      */

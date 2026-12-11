@@ -17,7 +17,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins the semantics of the combined NetDb responsiveness rate in
+ * <p>Pins the semantics of the combined NetDb responsiveness rate in
  * {@link DBHistory}.
  *
  * <p>{@link DBHistory#getFailedLookupRate} is one rate covering both lookups
@@ -48,7 +48,7 @@ public class DBHistoryMetricTest {
     }
 
     /**
-     * Total event count recorded in the 1 hour bucket.
+     * <p>Total event count recorded in the 1 hour bucket.
      *
      * @param hist the history whose combined lookup and store rate is sampled
      * @return the number of events added to the 1 hour rate bucket, lookups and
@@ -61,7 +61,7 @@ public class DBHistoryMetricTest {
     }
 
     /**
-     * Fraction of the 1 hour bucket that was recorded as a failure. The lifetime
+     * <p>Fraction of the 1 hour bucket that was recorded as a failure. The lifetime
      * average is used because {@link Rate#getAverageValue} only reflects data
      * that has already been coalesced into a completed period.
      *
@@ -94,7 +94,7 @@ public class DBHistoryMetricTest {
     }
 
     /**
-     * A verified store is a success for the combined rate, but is deliberately
+     * <p>A verified store is a success for the combined rate, but is deliberately
      * not counted in the lookup counters.
      */
     @Test
@@ -108,7 +108,7 @@ public class DBHistoryMetricTest {
     }
 
     /**
-     * A failed store verify is a failure for the combined rate, but is
+     * <p>A failed store verify is a failure for the combined rate, but is
      * deliberately not counted in the lookup counters.
      */
     @Test
@@ -121,7 +121,7 @@ public class DBHistoryMetricTest {
         assertEquals(0L, hist.getFailedLookups());
     }
 
-    /** The rate is a single combined rate, so lookups and stores share it. */
+    /** <p>The rate is a single combined rate, so lookups and stores share it. */
     @Test
     public void testLookupsAndStoresShareOneRate() {
         DBHistory hist = new DBHistory(_ctx, _group);

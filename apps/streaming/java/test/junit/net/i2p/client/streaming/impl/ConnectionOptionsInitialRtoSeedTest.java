@@ -7,7 +7,7 @@ import java.util.Properties;
 import org.junit.Test;
 
 /**
- * Tests for the retransmit timeout a connection starts with before it has
+ * <p>Tests for the retransmit timeout a connection starts with before it has
  * measured anything, {@link ConnectionOptions#initialRtoMs(int)}. The seed used
  * to be the initial-RTO constant on its own and never went through the bounds
  * {@code computeRTO()} applies to a computed RTO, so a router whose Tuner had
@@ -17,24 +17,24 @@ import org.junit.Test;
 public class ConnectionOptionsInitialRtoSeedTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The router-wide bounds each case moves are always restored.
      *
      * @since 0.9.72+
      */
     public ConnectionOptionsInitialRtoSeedTest() {}
 
-    /** The shipped initial RTO, the value the seed used to be. */
+    /** <p>The shipped initial RTO, the value the seed used to be. */
     private static final int SHIPPED_INITIAL_RTO = 9000;
 
-    /** The shipped resend-delay floor, the pair's low bound. */
+    /** <p>The shipped resend-delay floor, the pair's low bound. */
     private static final int SHIPPED_MIN_RESEND_DELAY = 100;
 
-    /** The shipped resend-delay ceiling, the pair's high bound. */
+    /** <p>The shipped resend-delay ceiling, the pair's high bound. */
     private static final int SHIPPED_MAX_RESEND_DELAY = 20000;
 
     /**
-     * The seed is the same 1.5x derivation {@code computeRTO()} uses for a
+     * <p>The seed is the same 1.5x derivation {@code computeRTO()} uses for a
      * connection's first sample, applied to the initial RTT estimate - so a
      * connection's first loss costs one and a half round trips of the path it
      * already assumes, not a separate constant.
@@ -53,7 +53,7 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * A slower assumed path raises the seed in step, up to the configured initial
+     * <p>A slower assumed path raises the seed in step, up to the configured initial
      * RTO, which stays the ceiling on it.
      */
     @Test
@@ -70,7 +70,7 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * The seed goes through the same clamp as a computed RTO. This is the live
+     * <p>The seed goes through the same clamp as a computed RTO. This is the live
      * case: the Tuner had moved Max Resend Delay to 2,005ms and Min Resend Delay
      * to 1,062ms, and the seed still read 9,000ms - the same quantity bounded two
      * ways, with the looser bound winning on exactly the fresh connections that
@@ -92,7 +92,7 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * The Tuner keeps its knob in both directions: lowering the initial RTO below
+     * <p>The Tuner keeps its knob in both directions: lowering the initial RTO below
      * what the RTT estimate implies lowers the seed, and raising it cannot lift
      * the seed past the estimate.
      */
@@ -110,7 +110,7 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * A connection's options actually carry the seed, so the change reaches the
+     * <p>A connection's options actually carry the seed, so the change reaches the
      * retransmit timer and not just the helper.
      */
     @Test
@@ -127,7 +127,7 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * An explicit per-socket initial RTO still wins outright - it is what
+     * <p>An explicit per-socket initial RTO still wins outright - it is what
      * I2PSnark and the IRC client use to ask for a longer first timeout, and the
      * seed must not second-guess a caller that named a value.
      */
@@ -145,7 +145,7 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * The seed survives a copy, and a copy still carries the source's measured
+     * <p>The seed survives a copy, and a copy still carries the source's measured
      * RTO rather than re-seeding - tunnel failover hands the next attempt the
      * options of the attempt before it.
      */
@@ -166,19 +166,19 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * The floor in effect before {@link #pinShippedBounds()} moved the pair, for
+     * <p>The floor in effect before {@link #pinShippedBounds()} moved the pair, for
      * {@link #restoreBounds()} to put back.
      */
     private int _savedMinResendDelay;
 
-    /** The ceiling in effect before {@link #pinShippedBounds()} moved the pair. */
+    /** <p>The ceiling in effect before {@link #pinShippedBounds()} moved the pair. */
     private int _savedMaxResendDelay;
 
-    /** The initial RTO in effect before {@link #pinShippedBounds()} moved it. */
+    /** <p>The initial RTO in effect before {@link #pinShippedBounds()} moved it. */
     private int _savedInitialRTO;
 
     /**
-     * Sets the router-wide resend-delay pair and initial RTO to their shipped
+     * <p>Sets the router-wide resend-delay pair and initial RTO to their shipped
      * values, so every case sees a known clamp whatever an earlier test class
      * left behind, and remembers what to put back.
      */
@@ -192,7 +192,7 @@ public class ConnectionOptionsInitialRtoSeedTest {
     }
 
     /**
-     * Puts the router-wide values back, so a case that moved the clamp cannot leak
+     * <p>Puts the router-wide values back, so a case that moved the clamp cannot leak
      * it into the next test class in the same JVM.
      */
     private void restoreBounds() {

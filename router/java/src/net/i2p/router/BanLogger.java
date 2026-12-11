@@ -32,7 +32,7 @@ import net.i2p.router.transport.TransportImpl;
 import net.i2p.util.Log;
 
 /**
- * Dedicated logger for all ban events.
+ * <p>Dedicated logger for all ban events.
  * Writes to sessionbans.txt in the router's data directory.
  * <p>
  * This allows analysis of ban patterns without parsing {@code router.log}.
@@ -40,13 +40,13 @@ import net.i2p.util.Log;
  * @since 0.9.68
  */
 public class BanLogger {
-    /** The router context. */
+    /** <p>The router context. */
     private RouterContext _context;
-    /** Logger for the ban messages. */
+    /** <p>Logger for the ban messages. */
     private Log _log;
-    /** File the ban records are written to. */
+    /** <p>File the ban records are written to. */
     private File _logFile;
-    /** Per-thread formatter for the record dates. */
+    /** <p>Per-thread formatter for the record dates. */
     private final ThreadLocal<DateFormat> _dateFormat = new ThreadLocal<DateFormat>() {
         @Override
         protected DateFormat initialValue() {
@@ -55,38 +55,38 @@ public class BanLogger {
             return fmt;
         }
     };
-    /** Bans recorded by this instance. */
+    /** <p>Bans recorded by this instance. */
     private AtomicInteger _banCount;
-    /** When this instance started recording. */
+    /** <p>When this instance started recording. */
     private long _startTime;
-    /** Lock for writing the log file. */
+    /** <p>Lock for writing the log file. */
     private final Object _writeLock = new Object();
-    /** The single instance of the logger. */
+    /** <p>The single instance of the logger. */
     private static BanLogger self;
 
-    /** Directory holding the ban logs. */
+    /** <p>Directory holding the ban logs. */
     private static final String LOG_DIR = "sessionbans";
-    /** Name of the current ban log file. */
+    /** <p>Name of the current ban log file. */
     private static final String LOG_FILENAME = "sessionbans.txt";
-    /** Prefix of the archived ban log names. */
+    /** <p>Prefix of the archived ban log names. */
     private static final String ARCHIVE_PREFIX = "sessionbans-";
-    /** Config key for the archive count kept. */
+    /** <p>Config key for the archive count kept. */
     private static final String PROP_MAX_ARCHIVES = "router.banlogger.maxArchives";
-    /** Splits a ban record on the pipe separators. */
+    /** <p>Splits a ban record on the pipe separators. */
     private static final Pattern PIPE_SPLIT = Pattern.compile("\\s*\\|\\s*");
-    /** Archives kept by default. */
+    /** <p>Archives kept by default. */
     private static final int DEFAULT_MAX_ARCHIVES = 10;
-    /** Writer for the current ban log file. */
+    /** <p>Writer for the current ban log file. */
     private static volatile PrintWriter writer;
-    /** True once the log file was opened. */
+    /** <p>True once the log file was opened. */
     private static volatile boolean initialized = false;
-    /** True once the old global log was archived. */
+    /** <p>True once the old global log was archived. */
     private static volatile boolean globalArchiveDone = false;
-    /** True once the file header was written. */
+    /** <p>True once the file header was written. */
     private static volatile boolean headerWritten = false;
 
     /**
-     * The ban log file this router writes: <code>sessionbans/sessionbans.txt</code>
+     * <p>The ban log file this router writes: <code>sessionbans/sessionbans.txt</code>
      * under the log directory. Public so that the console's ban page reads the one
      * path the logger writes, instead of rebuilding it from its own idea of where
      * the ban logs live.
@@ -99,13 +99,13 @@ public class BanLogger {
         return new File(new File(context.getLogDir(), LOG_DIR), LOG_FILENAME);
     }
 
-    /** No-arg constructor for deferred initialization. */
+    /** <p>No-arg constructor for deferred initialization. */
     public BanLogger() {
         _banCount = new AtomicInteger();
     }
 
     /**
-     * Constructor with context for immediate initialization.
+     * <p>Constructor with context for immediate initialization.
      *
      * @param context the router context
      */
@@ -115,7 +115,7 @@ public class BanLogger {
     }
 
     /**
-     * Initialize the logger. Safe to call multiple times.
+     * <p>Initialize the logger. Safe to call multiple times.
      *
      * @param context the router context
      */
@@ -150,7 +150,7 @@ public class BanLogger {
     }
 
     /**
-     * Check if an IP already has an active ban in sessionbans.txt.
+     * <p>Check if an IP already has an active ban in sessionbans.txt.
      *
      * @param ip the address to search for, without a port; null is never banned
      * @return true if a hash-less ban line for this IP has not expired yet
@@ -185,7 +185,7 @@ public class BanLogger {
     }
 
     /**
-     * Check if the logger is initialized.
+     * <p>Check if the logger is initialized.
      *
      * @return true if initialized
      */
@@ -194,7 +194,7 @@ public class BanLogger {
     }
 
     /**
-     * The singleton instance of BanLogger.
+     * <p>The singleton instance of BanLogger.
      * May return null if not initialized yet.
      *
      * @return the singleton instance, or null if not initialized
@@ -204,7 +204,7 @@ public class BanLogger {
     }
 
     /**
-     * Archive an existing log file from a previous session.
+     * <p>Archive an existing log file from a previous session.
      * Called during initialization before opening a new writer.
      */
     private void archiveExisting() {
@@ -226,7 +226,7 @@ public class BanLogger {
     }
 
     /**
-     * Archive the current log when closing.
+     * <p>Archive the current log when closing.
      * Uses the router start time to timestamp the archive.
      */
     public void archiveIfNeeded() {
@@ -248,7 +248,7 @@ public class BanLogger {
     }
 
     /**
-     * Clean up old archives, keeping only the configured maximum.
+     * <p>Clean up old archives, keeping only the configured maximum.
      */
     private void cleanupOldArchives() {
         if (_context == null || _logFile == null) {return;}
@@ -288,7 +288,7 @@ public class BanLogger {
     }
 
     /**
-     * Log the router start time.
+     * <p>Log the router start time.
      */
     private void logStartTime() {
         if (writer == null) {return;}
@@ -312,7 +312,7 @@ public class BanLogger {
     }
 
     /**
-     * Initialize the log file writer.
+     * <p>Initialize the log file writer.
      */
     private void openWriter() {
         synchronized (_writeLock) {
@@ -326,7 +326,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a ban by hash with IP address.
+     * <p>Log a ban by hash with IP address.
      *
      * @param hash Router hash (may be null)
      * @param ip IP address with port (format: "1.2.3.4:5678" or "ipv6:port")
@@ -346,7 +346,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a ban with {@link RouterInfo} for direct caps extraction.
+     * <p>Log a ban with {@link RouterInfo} for direct caps extraction.
      * Prefer this when the RouterInfo is available at the callsite,
      * to avoid a NetDB lookup that may fail if the RI was never stored.
      * <p>When the caller has no address, the record takes it from the RouterInfo
@@ -384,7 +384,7 @@ public class BanLogger {
     }
 
 /**
- * Log a ban by IP only (ignores hash).
+ * <p>Log a ban by IP only (ignores hash).
  *
  * @param ip IP address with port (format: "1.2.3.4:5678" or "ipv6:port")
  * @param reason Reason for the ban
@@ -395,7 +395,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a ban by IP only (no router hash available).
+     * <p>Log a ban by IP only (no router hash available).
      * Uses "UNKNOWN" for the hash column.
      *
      * @param ip IP address with port (format: "1.2.3.4:5678" or "ipv6:port")
@@ -408,7 +408,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a permanent ban (forever).
+     * <p>Log a permanent ban (forever).
      *
      * @param hash Router hash (may be null)
      * @param ip IP address with port (format: "1.2.3.4:5678" or "ipv6:port")
@@ -426,7 +426,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a permanent ban with RouterInfo for direct caps extraction.
+     * <p>Log a permanent ban with RouterInfo for direct caps extraction.
      *
      * @param hash Router hash (may be null)
      * @param ip IP address with port (format: "1.2.3.4:5678" or "ipv6:port")
@@ -456,7 +456,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a permanent ban by IP only.
+     * <p>Log a permanent ban by IP only.
      *
      * @param ip IP address with port (format: "1.2.3.4:5678" or "ipv6:port")
      * @param reason Reason for the ban
@@ -466,7 +466,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a ban by hash with {@link RouterContext} (IP will be looked up from banlist).
+     * <p>Log a ban by hash with {@link RouterContext} (IP will be looked up from banlist).
      *
      * @param hash Router hash (may be null)
      * @param context Router context for IP lookup
@@ -479,7 +479,7 @@ public class BanLogger {
     }
 
     /**
-     * Log a permanent ban with RouterContext.
+     * <p>Log a permanent ban with RouterContext.
      *
      * @param hash Router hash (may be null)
      * @param context Router context for IP lookup
@@ -491,7 +491,7 @@ public class BanLogger {
     }
 
     /**
-     * Capabilities string from RouterInfo for the given hash.
+     * <p>Capabilities string from RouterInfo for the given hash.
      *
      * @param hash the router to look up in the local NetDb, null yields an empty string
      * @return caps string or empty string
@@ -509,7 +509,7 @@ public class BanLogger {
     }
 
     /**
-     * Version string from RouterInfo for the given hash.
+     * <p>Version string from RouterInfo for the given hash.
      *
      * @param hash the router whose version is looked up in the local NetDb, null yields an
      *             empty string
@@ -528,7 +528,7 @@ public class BanLogger {
     }
 
     /**
-     * Extract the bare IP (strip port) from an "ip:port" or "[ipv6]:port" string.
+     * <p>Extract the bare IP (strip port) from an "ip:port" or "[ipv6]:port" string.
      *
      * @param ipPort the address and port as stored in the ban log
      * @return the address without its port, or null for null, empty or "UNKNOWN" input
@@ -549,7 +549,7 @@ public class BanLogger {
     }
 
     /**
-     * Country code from IP using GeoIP.
+     * <p>Country code from IP using GeoIP.
      *
      * @param ipPort the banned address with port; the port is stripped before the lookup
      * @return country code or empty string
@@ -569,7 +569,7 @@ public class BanLogger {
     }
 
     /**
-     * Hostname or ASN org name from IP using the local ASN database.
+     * <p>Hostname or ASN org name from IP using the local ASN database.
      * Non-blocking — uses cached results or fast local MMDB lookup.
      *
      * @param ipPort the banned address with port; the port is stripped before the lookup
@@ -590,7 +590,7 @@ public class BanLogger {
     }
 
     /**
-     * IP address from banlist for the given hash.
+     * <p>IP address from banlist for the given hash.
      *
      * @param hash the router to look up, null yields "UNKNOWN"
      * @param context the context whose NetDb is searched, unused when the hash is null
@@ -614,7 +614,7 @@ public class BanLogger {
     }
 
     /**
-     * The address to record for a ban, preferring what the caller knew.
+     * <p>The address to record for a ban, preferring what the caller knew.
      * <p>Handing over a RouterInfo without an address is the common shape - the
      * transports and the netdb ban a router with its RouterInfo in scope and the
      * address they reached it on not - and those calls then wrote the literal
@@ -644,7 +644,7 @@ public class BanLogger {
     }
 
     /**
-     * Whether an address column names an address rather than the placeholder.
+     * <p>Whether an address column names an address rather than the placeholder.
      *
      * @param ipPort the address with port, possibly null or empty
      * @return true if there is an address to record and to look up
@@ -655,7 +655,7 @@ public class BanLogger {
     }
 
     /**
-     * Schedule an async network lookup for a RouterInfo that was not locally
+     * <p>Schedule an async network lookup for a RouterInfo that was not locally
      * cached when the ban was logged. When the lookup completes, write a second
      * line to sessionbans.txt with the actual IP, caps, and version, then evict
      * the RouterInfo from the netdb (we only fetched it for logging).
@@ -714,7 +714,7 @@ public class BanLogger {
     }
 
     /**
-     * Internal method to write the log entry.
+     * <p>Internal method to write the log entry.
      * Skips logging if this IP already has an active ban in sessionbans.txt,
      * or if this hash is already banlisted.
      *
@@ -773,7 +773,7 @@ public class BanLogger {
     }
 
     /**
-     * Format duration in milliseconds to human-readable string.
+     * <p>Format duration in milliseconds to human-readable string.
      *
      * @param durationMs the ban length in milliseconds, 0 or less means permanent
      * @return the length with a unit suffix of ms, m, h or d, or "FOREVER" for a permanent ban
@@ -794,7 +794,7 @@ public class BanLogger {
     }
 
     /**
-     * Parse duration string to expiration timestamp.
+     * <p>Parse duration string to expiration timestamp.
      *
      * @param durationStr the duration as written in the log: "FOREVER", or a number with an
      *                    optional ms, m, h or d suffix; null or empty means already expired
@@ -831,7 +831,7 @@ public class BanLogger {
     }
 
     /**
-     * The log file path.
+     * <p>The log file path.
      *
      * @return the log file
      */
@@ -840,7 +840,7 @@ public class BanLogger {
     }
 
     /**
-     * Shutdown the ban logger — close the writer and release resources.
+     * <p>Shutdown the ban logger — close the writer and release resources.
      * Safe to call multiple times.
      * @since 0.9.70+
      */
@@ -860,7 +860,7 @@ public class BanLogger {
     }
 
     /**
-     * Flush the log writer.
+     * <p>Flush the log writer.
      */
     public void flush() {
         synchronized (_writeLock) {
@@ -871,7 +871,7 @@ public class BanLogger {
     }
 
     /**
-     * Close the log writer and archive if there are entries.
+     * <p>Close the log writer and archive if there are entries.
      */
     public void close() {
         synchronized (_writeLock) {

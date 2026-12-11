@@ -12,7 +12,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Pins the peak-throughput contract in {@link PeerProfile}.
+ * <p>Pins the peak-throughput contract in {@link PeerProfile}.
  *
  * <p>Peak throughput records demonstrated capability, not recency, so
  * coalescing folds a new measurement in but never erases an existing peak.
@@ -48,7 +48,7 @@ public class PeerProfilePeakDecayTest {
         }
     }
 
-    /** A peak recorded from a measurement survives coalescing untouched. */
+    /** <p>A peak recorded from a measurement survives coalescing untouched. */
     @Test
     public void testCoalescePreservesPeak() {
         PeerProfile prof = newProfile();
@@ -63,7 +63,7 @@ public class PeerProfilePeakDecayTest {
     }
 
     /**
-     * Repeated coalescing is idempotent for peak values: nothing erodes them no
+     * <p>Repeated coalescing is idempotent for peak values: nothing erodes them no
      * matter how many reorganize cycles pass.
      */
     @Test
@@ -77,7 +77,7 @@ public class PeerProfilePeakDecayTest {
         assertEquals(before, prof.getPeakTunnel1mThroughputKBps(), 0.0001f);
     }
 
-    /** coalesceStats() must not erode peaks either. */
+    /** <p>coalesceStats() must not erode peaks either. */
     @Test
     public void testCoalesceStatsDoesNotErodePeak() {
         PeerProfile prof = newProfile();

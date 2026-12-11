@@ -8,7 +8,7 @@ import java.util.List;
 import junit.framework.TestCase;
 
 /**
- * Invariants of {@link Fixups}, the pending-reference table used while packing.
+ * <p>Invariants of {@link Fixups}, the pending-reference table used while packing.
  *
  * Converted from the {@code main()} self-test that used to live in Fixups.java.
  * That method was never invoked by anything, so none of these invariants were
@@ -19,7 +19,7 @@ import junit.framework.TestCase;
 public class FixupsTest extends TestCase {
 
     /**
-     * Mirrors the private {@code Fixups.U1_FORMAT}/{@code U2_FORMAT}. They are
+     * <p>Mirrors the private {@code Fixups.U1_FORMAT}/{@code U2_FORMAT}. They are
      * private to the class under test, so the values are restated here and
      * checked against the package-visible {@link Fixups#fmtLen} in
      * {@link #testFmtLenMatchesFormatConstants} so they cannot silently drift.
@@ -27,17 +27,17 @@ public class FixupsTest extends TestCase {
     private static final int U1_FORMAT = 1;
     private static final int U2_FORMAT = 0;
 
-    /** Populated by {@link #build} so the expectations can be derived, not hardcoded. */
+    /** <p>Populated by {@link #build} so the expectations can be derived, not hardcoded. */
     private byte[] bytes;
     private Fixups fixups;
     private int[] locs;
     private int[] fmts;
     private int iptr;
-    /** The entries the fixups point at, in insertion order. */
+    /** <p>The entries the fixups point at, in insertion order. */
     private final List<ConstantPool.Entry> entries = new ArrayList<ConstantPool.Entry>();
 
     /**
-     * ConstantPool's entry factory reaches into {@link Utils#getTLGlobals},
+     * <p>ConstantPool's entry factory reaches into {@link Utils#getTLGlobals},
      * which is only populated while a pack or unpack is in flight. Stand up the
      * same context the engine would, so the factory works outside a real pack.
      */
@@ -54,7 +54,7 @@ public class FixupsTest extends TestCase {
     }
 
     /**
-     * Lays down a byte pattern with fixups sprinkled through it, deliberately
+     * <p>Lays down a byte pattern with fixups sprinkled through it, deliberately
      * packing the first ten close together so both formats and the overflow
      * growth paths are exercised.
      */
@@ -137,7 +137,7 @@ public class FixupsTest extends TestCase {
     }
 
     /**
-     * finishRefs() rewrites each fixup location in place. Every other byte must
+     * <p>finishRefs() rewrites each fixup location in place. Every other byte must
      * come through untouched, which is what the original self-test checked by
      * printing mismatches.
      *

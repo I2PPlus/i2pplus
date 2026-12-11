@@ -3,12 +3,12 @@ package org.freenetproject;
 import java.util.Map;
 
 /**
- * Callback called by port forwarding plugins to indicate success or failure.
+ * <p>Callback called by port forwarding plugins to indicate success or failure.
  */
 public interface ForwardPortCallback {
 
 	/**
-	 * Called to indicate status on one or more forwarded ports.
+	 * <p>Called to indicate status on one or more forwarded ports.
 	 *
 	 * @param statuses the port status map
 	 */

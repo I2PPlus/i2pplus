@@ -35,7 +35,7 @@ import net.i2p.util.Log;
 import net.i2p.util.RandomSource;
 
 /**
- * The quality pre-filter both selectors share: swap hops with no fresh build
+ * <p>The quality pre-filter both selectors share: swap hops with no fresh build
  * proof for proven responders, then drop the hops still failing the reliability
  * gate while surplus hops remain.
  * <p>
@@ -62,7 +62,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     private TunnelManagerFacade _tunnelManager;
     private Hash _us;
 
-    /** Runs the shared filter; it holds no state of its own. */
+    /** <p>Runs the shared filter; it holds no state of its own. */
     public TunnelPeerSelectorQualityFilterTest() {}
 
     @Before
@@ -107,7 +107,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * Deterministic 32-byte hash seeded from the given string, built without an
+     * <p>Deterministic 32-byte hash seeded from the given string, built without an
      * I2PAppContext: {@link Hash#create} routes through SDSCache, which needs a
      * live context and fails standalone.
      *
@@ -127,7 +127,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * Records fresh build proof for a peer.
+     * <p>Records fresh build proof for a peer.
      *
      * @param peer the peer that answered a build reply
      * @param age how long ago it answered, ms
@@ -137,7 +137,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * A profile that fails the reliability gate: an acceptance ratio under the
+     * <p>A profile that fails the reliability gate: an acceptance ratio under the
      * floor is enough, whatever its activity looks like.
      *
      * @param peer the peer the profile belongs to
@@ -151,7 +151,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * A pool holding one tunnel whose hop list is gateway-first, the order
+     * <p>A pool holding one tunnel whose hop list is gateway-first, the order
      * {@link TunnelInfo#getPeer(int)} uses.
      *
      * @param peers hops, gateway first
@@ -171,7 +171,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     // ---- hasUnprovenHop ------------------------------------------------------
 
     /**
-     * Every replaceable slot carrying fresh proof means the swap can change
+     * <p>Every replaceable slot carrying fresh proof means the swap can change
      * nothing, and collecting candidates is a proof-map scan plus a netdb lookup
      * per candidate.
      */
@@ -184,7 +184,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertFalse(TunnelPeerSelector.hasUnprovenHop(Arrays.asList(a, b), 0, 2, NOW));
     }
 
-    /** Proof past the window is no proof: the hop is replaceable. */
+    /** <p>Proof past the window is no proof: the hop is replaceable. */
     @Test
     public void staleProofCountsAsUnproven() {
         Hash a = h("aaaaaa");
@@ -192,14 +192,14 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertTrue(TunnelPeerSelector.hasUnprovenHop(Arrays.asList(a), 0, 1, NOW));
     }
 
-    /** A peer with no entry at all has never answered a build for us. */
+    /** <p>A peer with no entry at all has never answered a build for us. */
     @Test
     public void unknownPeerCountsAsUnproven() {
         assertTrue(TunnelPeerSelector.hasUnprovenHop(Arrays.asList(h("zzzzzz")), 0, 1, NOW));
     }
 
     /**
-     * A protected slot is not the caller's to swap, so an unproven peer sitting in
+     * <p>A protected slot is not the caller's to swap, so an unproven peer sitting in
      * one must not pull in candidates the swap cannot use.
      */
     @Test
@@ -214,7 +214,7 @@ public class TunnelPeerSelectorQualityFilterTest {
                    TunnelPeerSelector.hasUnprovenHop(hops, 1, 2, NOW));
     }
 
-    /** An empty or out-of-range window asks about no hops, and cannot throw. */
+    /** <p>An empty or out-of-range window asks about no hops, and cannot throw. */
     @Test
     public void emptyRangeHasNoUnprovenHop() {
         Hash a = h("aaaaaa");
@@ -227,7 +227,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     // ---- positionalConflicts ------------------------------------------------
 
     /**
-     * An inbound selection's gateway is the LAST hop (the list is endpoint-first),
+     * <p>An inbound selection's gateway is the LAST hop (the list is endpoint-first),
      * and a peer already exiting one of our outbound tunnels beside it gives one
      * peer both ends of our traffic.
      */
@@ -247,7 +247,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertEquals(Collections.singleton(gateway), conflicts);
     }
 
-    /** An outbound selection's endpoint is the FIRST hop, and the mirror rule applies. */
+    /** <p>An outbound selection's endpoint is the FIRST hop, and the mirror rule applies. */
     @Test
     public void outboundEndpointAlreadyEnteringInboundTunnelIsAConflict() {
         Hash dest = h("dest");
@@ -263,7 +263,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * Holding the same role in two tunnels is not correlation. Reading the wrong
+     * <p>Holding the same role in two tunnels is not correlation. Reading the wrong
      * end of the selection - the case before this was shared - compared a peer's
      * gateway against the gateways and never found the pairing that matters.
      */
@@ -284,7 +284,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertTrue(TunnelPeerSelector.positionalConflicts(_ctx, outbound, false, dest).isEmpty());
     }
 
-    /** Our own gateway and endpoint hops are never conflicts with ourselves. */
+    /** <p>Our own gateway and endpoint hops are never conflicts with ourselves. */
     @Test
     public void ourOwnHopsAreNotCollected() {
         Hash dest = h("dest");
@@ -299,7 +299,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertTrue(TunnelPeerSelector.positionalConflicts(_ctx, nonSelf, false, dest).isEmpty());
     }
 
-    /** No destination means no pools to correlate against - an exploratory draw. */
+    /** <p>No destination means no pools to correlate against - an exploratory draw. */
     @Test
     public void noDestinationHasNoConflicts() {
         List<Hash> nonSelf = Arrays.asList(h("aaaaaa"), h("bbbbbb"));
@@ -307,7 +307,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         verify(_tunnelManager, never()).getInboundPool(any(Hash.class));
     }
 
-    /** Nothing selected, nothing to conflict. */
+    /** <p>Nothing selected, nothing to conflict. */
     @Test
     public void emptySelectionHasNoConflicts() {
         assertTrue(TunnelPeerSelector.positionalConflicts(_ctx, Collections.<Hash> emptyList(),
@@ -317,7 +317,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     // ---- qualityPreFilter ---------------------------------------------------
 
     /**
-     * The measured case: a hop that has never answered a build request is
+     * <p>The measured case: a hop that has never answered a build request is
      * replaced in place by a peer that has, so the build is not spent on a peer
      * already known to stay silent.
      */
@@ -338,7 +338,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * A client pool protects the slot its own role checks filled. A proven
+     * <p>A client pool protects the slot its own role checks filled. A proven
      * candidate never went through them, so it must not land there.
      */
     @Test
@@ -356,7 +356,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * Nothing to swap and nothing unreliable: the list is untouched, the answer is
+     * <p>Nothing to swap and nothing unreliable: the list is untouched, the answer is
      * no, and no candidate is looked up - the pools are warm most of the time and
      * the scan is not free.
      */
@@ -376,7 +376,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * A hop the reliability gate rejects is dropped while a surplus remains, and
+     * <p>A hop the reliability gate rejects is dropped while a surplus remains, and
      * kept when it would leave the tunnel too short to build.
      */
     @Test
@@ -404,7 +404,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * A peer with no profile is unknown, not poor, and is never dropped: the
+     * <p>A peer with no profile is unknown, not poor, and is never dropped: the
      * exploratory pools would otherwise starve before the network is known.
      */
     @Test
@@ -423,7 +423,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * A candidate already active in this pool's tunnels is not a swap candidate:
+     * <p>A candidate already active in this pool's tunnels is not a swap candidate:
      * a tunnel must not hold the same peer twice.
      */
     @Test
@@ -440,7 +440,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertEquals(fresh, hops.get(0));
     }
 
-    /** A peer on selection cooldown is not a swap candidate either. */
+    /** <p>A peer on selection cooldown is not a swap candidate either. */
     @Test
     public void cooldownPeerIsNotASwapCandidate() {
         Hash silent = h("silenc");
@@ -456,7 +456,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertEquals(fresh, hops.get(0));
     }
 
-    /** A banlisted peer would only have its build refused downstream. */
+    /** <p>A banlisted peer would only have its build refused downstream. */
     @Test
     public void banlistedPeerIsNotASwapCandidate() {
         Hash silent = h("silenc");
@@ -473,7 +473,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * Proof older than the window does not qualify a candidate: a peer that
+     * <p>Proof older than the window does not qualify a candidate: a peer that
      * answered months ago says nothing about answering now.
      */
     @Test
@@ -489,7 +489,7 @@ public class TunnelPeerSelectorQualityFilterTest {
         assertEquals(silent, hops.get(0));
     }
 
-    /** Nothing selected: nothing to filter, and no exception from an empty list. */
+    /** <p>Nothing selected: nothing to filter, and no exception from an empty list. */
     @Test
     public void emptySelectionChangesNothing() {
         assertFalse(TunnelPeerSelector.qualityPreFilter(_log, _ctx, new ArrayList<Hash>(), 0, 0,
@@ -498,7 +498,7 @@ public class TunnelPeerSelectorQualityFilterTest {
     }
 
     /**
-     * The row names the pool that ran the filter and what it did, so the swap
+     * <p>The row names the pool that ran the filter and what it did, so the swap
      * count can be read per selector from the log.
      */
     @Test

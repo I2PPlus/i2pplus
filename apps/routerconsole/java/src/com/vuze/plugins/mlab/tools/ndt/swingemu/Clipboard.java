@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.datatransfer.Clipboard for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.datatransfer.Clipboard for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a system clipboard
  * to allow the NDT tool to run in headless environments. The clipboard can
@@ -25,12 +25,12 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 public class Clipboard {
 
 	/**
-	 * Creates a new Clipboard instance.
+	 * <p>Creates a new Clipboard instance.
 	 */
 	public Clipboard() {}
 
 	/**
-	 * Set the clipboard contents. This is a no-op stub.
+	 * <p>Set the clipboard contents. This is a no-op stub.
 	 * @param s the StringSelection to set
 	 * @param t the StringSelection to set
 	 */

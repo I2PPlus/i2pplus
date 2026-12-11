@@ -4,17 +4,18 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /**
+ * <p>
  * This class is used to read a unival from a file unival is a rrdtool type, defined in rrd_format.h
  *
  */
 class UnivalArray {
-    /** The buffer holding the array's values. */
+    /** <p>The buffer holding the array's values. */
     private final ByteBuffer buffer;
-    /** Size in bytes of one native long. */
+    /** <p>Size in bytes of one native long. */
     private final int sizeoflong;
 
     /**
-     * Read an UnivalArray from a rrd native file at the current position
+     * <p>Read an UnivalArray from a rrd native file at the current position
      *
      * @param file the RRdFile, read from its current position after aligning
      * @param size the numer of elements in the array
@@ -29,7 +30,7 @@ class UnivalArray {
     }
 
     /**
-     * Reads the long stored at the slot the enum's ordinal selects.
+     * <p>Reads the long stored at the slot the enum's ordinal selects.
      *
      * @param e a {@link java.lang.Enum} object.
      * @return the value from that slot, widened to 64 bits when the file uses
@@ -42,7 +43,7 @@ class UnivalArray {
     }
 
     /**
-     * Reads the double stored at the slot the enum's ordinal selects.
+     * <p>Reads the double stored at the slot the enum's ordinal selects.
      *
      * @param e a {@link java.lang.Enum} object.
      * @return the eight-byte floating point value stored at that slot

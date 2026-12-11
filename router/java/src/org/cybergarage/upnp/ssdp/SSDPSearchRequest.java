@@ -10,7 +10,7 @@ import org.cybergarage.net.*;
 import org.cybergarage.upnp.device.*;
 
 /**
- * Represents an SSDP M-SEARCH request for device discovery.
+ * <p>Represents an SSDP M-SEARCH request for device discovery.
  *
  * <p>This class extends SSDPRequest to handle M-SEARCH messages used by UPnP control points to
  * discover devices and services on the network. It manages the creation and configuration of search
@@ -38,7 +38,7 @@ public class SSDPSearchRequest extends SSDPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Build an M-SEARCH announcing the given search target and wait time.
+     * <p>Build an M-SEARCH announcing the given search target and wait time.
      *
      * @param serachTarget the search target to advertise in the ST header, e.g. a device type
      * @param mx the MX maximum wait time in seconds advertised to the responders
@@ -53,7 +53,7 @@ public class SSDPSearchRequest extends SSDPRequest {
     }
 
     /**
-     * Build an M-SEARCH for the given search target at the default wait time.
+     * <p>Build an M-SEARCH for the given search target at the default wait time.
      *
      * @param serachTarget the search target to advertise, using the default MX wait time
      */
@@ -62,7 +62,7 @@ public class SSDPSearchRequest extends SSDPRequest {
     }
 
     /**
-     * Build an M-SEARCH for the root device, the usual first discovery step.
+     * <p>Build an M-SEARCH for the root device, the usual first discovery step.
      */
     public SSDPSearchRequest() {
         this(ST.ROOT_DEVICE);
@@ -73,7 +73,7 @@ public class SSDPSearchRequest extends SSDPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Aim the search at the SSDP multicast group, v4 or v6 by bind address.
+     * <p>Aim the search at the SSDP multicast group, v4 or v6 by bind address.
      *
      * @param bindAddr the local address to bind to; an IPv6 address selects the IPv6 group
      */

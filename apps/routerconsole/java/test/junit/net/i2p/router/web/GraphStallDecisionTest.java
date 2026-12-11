@@ -10,7 +10,7 @@ import net.i2p.stat.RateSummaryListener;
 import org.junit.Test;
 
 /**
- * Tests for the graph write-stall decision logic: which listeners are judged stalled and
+ * <p>Tests for the graph write-stall decision logic: which listeners are judged stalled and
  * why, which of them get rebuilt, and how the diagnosis is worded in the log.
  *
  * <p>The production symptom this pins down was 25 of 25 listeners reported as "not written
@@ -20,15 +20,15 @@ import org.junit.Test;
  */
 public class GraphStallDecisionTest {
 
-    /** Fixed clock so nothing depends on wall time. Graphing "began" at 1,000,000. */
+    /** <p>Fixed clock so nothing depends on wall time. Graphing "began" at 1,000,000. */
     private static final long STARTED = 1_000_000L;
-    /** "Now" well past any threshold these tests exercise. */
+    /** <p>"Now" well past any threshold these tests exercise. */
     private static final long NOW = STARTED + 3_600_000L;
-    /** A typical 60s rate period. */
+    /** <p>A typical 60s rate period. */
     private static final long PERIOD = 60_000L;
 
     /**
-     * A write that just landed, so only the elapsed time can make it stale.
+     * <p>A write that just landed, so only the elapsed time can make it stale.
      *
      * @return a last-write timestamp 1s before NOW, far below the 2x-period stall threshold
      */
@@ -36,7 +36,7 @@ public class GraphStallDecisionTest {
 
     ///////////// classifyStaleness
 
-    /** A listener writing on schedule is not reported. */
+    /** <p>A listener writing on schedule is not reported. */
     @Test
     public void testFreshWriteIsHealthy() {
         assertEquals(StaleCause.OK,
@@ -44,7 +44,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * The 2x boundary is exclusive: at exactly twice the period the next sample is still
+     * <p>The 2x boundary is exclusive: at exactly twice the period the next sample is still
      * merely due, so nothing is reported. One millisecond later it is a genuine stall.
      */
     @Test
@@ -57,7 +57,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * Registered and previously written, but writes stopped: the ambiguous case, and the
+     * <p>Registered and previously written, but writes stopped: the ambiguous case, and the
      * one that has to report the real write age rather than the instance age.
      */
     @Test
@@ -67,7 +67,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * The lost-registration fault (A2): still attached with an open RRD, so it renders and
+     * <p>The lost-registration fault (A2): still attached with an open RRD, so it renders and
      * is not detached, but the Rate points elsewhere and it can never be called again.
      * Reported with no age threshold at all - the fault exists the moment ownership is lost.
      */
@@ -78,7 +78,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * An unregistered listener is reported as unregistered even when it has also never
+     * <p>An unregistered listener is reported as unregistered even when it has also never
      * written: the registration is the actionable cause, and re-arming fixes both symptoms.
      */
     @Test
@@ -88,6 +88,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
+     * <p>
      * Never written since the listener attached is its own cause, and the age that matters is the
      * instance age. Until 2x the period has elapsed since the listener attached there is nothing to
      * judge, so a startup window is not mistaken for a stall.
@@ -101,7 +102,7 @@ public class GraphStallDecisionTest {
                      GraphGenerator.classifyStaleness(false, true, 0L, insideGrace + 1, STARTED, PERIOD));
     }
 
-    /** A detached listener is rebuilt on the same tick, so it is never counted as stalled. */
+    /** <p>A detached listener is rebuilt on the same tick, so it is never counted as stalled. */
     @Test
     public void testDetachedIsNotReportedAsStalled() {
         assertEquals(StaleCause.OK,
@@ -111,7 +112,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * Sub-minute periods are floored, so a fast rate that coalesces every 250ms is judged
+     * <p>Sub-minute periods are floored, so a fast rate that coalesces every 250ms is judged
      * against 60s rather than 500ms and is not flagged from its first tick.
      */
     @Test
@@ -125,7 +126,7 @@ public class GraphStallDecisionTest {
                                                       NOW, STARTED, fast));
     }
 
-    /** A longer period is used as-is, not floored down to {@link GraphGenerator#MIN_STALENESS_PERIOD_MS}. */
+    /** <p>A longer period is used as-is, not floored down to {@link GraphGenerator#MIN_STALENESS_PERIOD_MS}. */
     @Test
     public void testLongerPeriodIsUsedUnchanged() {
         long fiveMin = 300_000L;
@@ -139,14 +140,14 @@ public class GraphStallDecisionTest {
 
     ///////////// staleAge
 
-    /** With a write on record the age is measured from that write. */
+    /** <p>With a write on record the age is measured from that write. */
     @Test
     public void testStaleAgeMeasuredFromLastWrite() {
         long lastWrite = NOW - 900_000L;
         assertEquals(900_000L, GraphGenerator.staleAge(NOW, STARTED, lastWrite));
     }
 
-    /** With no write on record the age is measured from graphing start, never negative. */
+    /** <p>With no write on record the age is measured from graphing start, never negative. */
     @Test
     public void testStaleAgeFallsBackToInstanceAge() {
         assertEquals(900_000L, GraphGenerator.staleAge(STARTED + 900_000L, STARTED, 0L));
@@ -154,7 +155,7 @@ public class GraphStallDecisionTest {
         assertEquals(0L, GraphGenerator.staleAge(STARTED - 5_000L, STARTED, 0L));
     }
 
-    /** Each age is labelled with the event it is measured from. */
+    /** <p>Each age is labelled with the event it is measured from. */
     @Test
     public void testStaleAgeOriginWording() {
         assertEquals("since last write", GraphGenerator.staleAgeOrigin(true));
@@ -164,7 +165,7 @@ public class GraphStallDecisionTest {
     ///////////// refineForIdleRate
 
     /**
-     * A rate with no events in its last period had nothing to write, so nothing is lost.
+     * <p>A rate with no events in its last period had nothing to write, so nothing is lost.
      *
      * <p>This is the split that stops the false alarm: a stat nothing in the router ever
      * updates produced a permanent, unfixable ERROR claiming its graphs were stalled.
@@ -175,7 +176,7 @@ public class GraphStallDecisionTest {
                      GraphGenerator.refineForIdleRate(StaleCause.NEVER_WRITTEN, 0L));
     }
 
-    /** Once the rate has events there was a sample to write, so the write path is at fault. */
+    /** <p>Once the rate has events there was a sample to write, so the write path is at fault. */
     @Test
     public void testFedRateThatNeverWroteIsStillAFault() {
         assertEquals(StaleCause.NEVER_WRITTEN,
@@ -183,7 +184,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * A rate that stopped feeding after writing is idle, not broken.
+     * <p>A rate that stopped feeding after writing is idle, not broken.
      *
      * <p>This is the stopped-service case: the listener wrote for a while, then the rate
      * went empty because the service behind it went away. Reporting that as
@@ -196,14 +197,14 @@ public class GraphStallDecisionTest {
                      GraphGenerator.refineForIdleRate(StaleCause.WRITES_STOPPED, 0L));
     }
 
-    /** A rate still producing events means the listener really did stop writing. */
+    /** <p>A rate still producing events means the listener really did stop writing. */
     @Test
     public void testFedRateThatStoppedWritingIsStillAFault() {
         assertEquals(StaleCause.WRITES_STOPPED,
                      GraphGenerator.refineForIdleRate(StaleCause.WRITES_STOPPED, 1L));
     }
 
-    /** Refinement only ever touches a listener that failed to write. */
+    /** <p>Refinement only ever touches a listener that failed to write. */
     @Test
     public void testRefinementLeavesOtherCausesAlone() {
         assertEquals(StaleCause.UNREGISTERED,
@@ -214,7 +215,7 @@ public class GraphStallDecisionTest {
         assertEquals(StaleCause.OK, GraphGenerator.refineForIdleRate(StaleCause.OK, 1L));
     }
 
-    /** An idle rate records nothing because nothing is happening, so it is not a fault. */
+    /** <p>An idle rate records nothing because nothing is happening, so it is not a fault. */
     @Test
     public void testIsFaultExcludesIdleRate() {
         assertFalse(StaleCause.RATE_IDLE.isFault());
@@ -228,7 +229,7 @@ public class GraphStallDecisionTest {
     ///////////// CauseTally names
 
     /**
-     * A count with no names leaves the operator to match every rate on the page against
+     * <p>A count with no names leaves the operator to match every rate on the page against
      * the stalled graphs by hand, which is the work the report exists to save.
      */
     @Test
@@ -242,7 +243,7 @@ public class GraphStallDecisionTest {
                      + " bw.sendRate, tunnel.lifetime", tally.describe());
     }
 
-    /** Past a handful of names, the rest are summarised rather than left to guesswork. */
+    /** <p>Past a handful of names, the rest are summarised rather than left to guesswork. */
     @Test
     public void testNamedTallyTruncatesLongLists() {
         CauseTally tally = new CauseTally(StaleCause.WRITES_STOPPED);
@@ -253,7 +254,7 @@ public class GraphStallDecisionTest {
         assertEquals("stat0, stat1, stat2, stat3, stat4 and 3 more", tally.names());
     }
 
-    /** An unnamed tally keeps the original wording, so nothing is appended for its own sake. */
+    /** <p>An unnamed tally keeps the original wording, so nothing is appended for its own sake. */
     @Test
     public void testUnnamedTallyIsUnchanged() {
         CauseTally tally = new CauseTally(StaleCause.NEVER_WRITTEN);
@@ -264,7 +265,7 @@ public class GraphStallDecisionTest {
 
     ///////////// ownsRegistration
 
-    /** The live listener owns the registration. */
+    /** <p>The live listener owns the registration. */
     @Test
     public void testOwnsRegistrationWhenSelfIsRegistered() {
         RateSummaryListener self = stubListener();
@@ -272,7 +273,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * The A2 defect in one assertion: a teardown that is not the registered instance must
+     * <p>The A2 defect in one assertion: a teardown that is not the registered instance must
      * not clear the registration, or the live listener is silenced with no error anywhere.
      */
     @Test
@@ -283,7 +284,7 @@ public class GraphStallDecisionTest {
         assertFalse(GraphListener.ownsRegistration(other, live));
     }
 
-    /** Nobody registered is not ownership either. */
+    /** <p>Nobody registered is not ownership either. */
     @Test
     public void testOwnsRegistrationFalseWhenUnregistered() {
         RateSummaryListener self = stubListener();
@@ -292,13 +293,13 @@ public class GraphStallDecisionTest {
 
     ///////////// needsRevive
 
-    /** A mapped, attached, registered listener is healthy and must not be rebuilt. */
+    /** <p>A mapped, attached, registered listener is healthy and must not be rebuilt. */
     @Test
     public void testNeedsReviveFalseWhenHealthy() {
         assertFalse(GraphGenerator.needsRevive(true, false, true));
     }
 
-    /** Every fault that silently stops recording asks for a rebuild. */
+    /** <p>Every fault that silently stops recording asks for a rebuild. */
     @Test
     public void testNeedsReviveCoversAllThreeFaults() {
         // mapping lost its listener entirely
@@ -313,7 +314,7 @@ public class GraphStallDecisionTest {
 
     ///////////// formatStaleness
 
-    /** The grep-able prefix and single-line shape survive the rewrite. */
+    /** <p>The grep-able prefix and single-line shape survive the rewrite. */
     @Test
     public void testMessageKeepsPrefixAndUsesTheLogContinuationForm() {
         CauseTally neverWritten = new CauseTally(StaleCause.NEVER_WRITTEN);
@@ -334,7 +335,7 @@ public class GraphStallDecisionTest {
         }
     }
 
-    /** Counts are attributed per cause, and the total is their sum. */
+    /** <p>Counts are attributed per cause, and the total is their sum. */
     @Test
     public void testCountsAttributedPerCause() {
         CauseTally neverWritten = new CauseTally(StaleCause.NEVER_WRITTEN);
@@ -356,7 +357,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * A listener that has never written is quoted with its instance age, so the report
+     * <p>A listener that has never written is quoted with its instance age, so the report
      * cannot be read as "the last write was 30 minutes ago" for a graph that never wrote
      * at all.
      */
@@ -370,7 +371,7 @@ public class GraphStallDecisionTest {
         assertTrue(msg, msg.contains("never_written=1 (oldest 1830s since the listener attached)"));
     }
 
-    /** Writes that stopped are quoted with the real write age. */
+    /** <p>Writes that stopped are quoted with the real write age. */
     @Test
     public void testStoppedWritesReportWriteAge() {
         CauseTally neverWritten = new CauseTally(StaleCause.NEVER_WRITTEN);
@@ -381,7 +382,7 @@ public class GraphStallDecisionTest {
         assertTrue(msg, msg.contains("writes_stopped=1 (oldest 900s since last write)"));
     }
 
-    /** An empty cause reports its count only, with no misleading zero-second age. */
+    /** <p>An empty cause reports its count only, with no misleading zero-second age. */
     @Test
     public void testEmptyCauseOmitsAge() {
         CauseTally neverWritten = new CauseTally(StaleCause.NEVER_WRITTEN);
@@ -392,7 +393,7 @@ public class GraphStallDecisionTest {
         assertFalse(msg, msg.contains("oldest 0s"));
     }
 
-    /** A tally keeps the oldest age, not the most recent one recorded. */
+    /** <p>A tally keeps the oldest age, not the most recent one recorded. */
     @Test
     public void testTallyKeepsOldestAge() {
         CauseTally tally = new CauseTally(StaleCause.WRITES_STOPPED);
@@ -403,7 +404,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * End to end over the decision path: a mixed listener set must be tallied into the
+     * <p>End to end over the decision path: a mixed listener set must be tallied into the
      * three causes and named in the line, which is the whole point of the rewrite.
      */
     @Test
@@ -437,7 +438,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * The per-listener attribution the sync task performs, mirroring its loop over
+     * <p>The per-listener attribution the sync task performs, mirroring its loop over
      * {@link GraphGenerator#classifyStaleness} so the tally wiring is covered too.
      */
     private static final class Tallies {
@@ -468,7 +469,7 @@ public class GraphStallDecisionTest {
     }
 
     /**
-     * A summary listener stub; identity is all the ownership test cares about.
+     * <p>A summary listener stub; identity is all the ownership test cares about.
      *
      * @return a stateless listener, told apart only by its object identity
      */

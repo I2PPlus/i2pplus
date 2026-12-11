@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * The single-file naming service - one hosts file, read and written by name. The name
+ * <p>The single-file naming service - one hosts file, read and written by name. The name
  * resolves against the context's addressbook directory, so the fixtures give the
  * context a scratch data directory instead of letting it write in the source tree.
  *
@@ -23,14 +23,14 @@ import java.util.Properties;
 public class SingleFileNamingServiceTest extends TestCase {
 
     /**
-     * Runs one naming-service case; each case gets its own scratch data directory
+     * <p>Runs one naming-service case; each case gets its own scratch data directory
      * from setUp().
      */
     public SingleFileNamingServiceTest() {}
 
-    /** The context the service resolves a relative file name against. */
+    /** <p>The context the service resolves a relative file name against. */
     private I2PAppContext _context;
-    /** The scratch directory standing in for the data directory. */
+    /** <p>The scratch directory standing in for the data directory. */
     private File _dataDir;
 
     @Override
@@ -55,7 +55,7 @@ public class SingleFileNamingServiceTest extends TestCase {
     }
 
     /**
-     * Removes the scratch directory and the directories the context created in it.
+     * <p>Removes the scratch directory and the directories the context created in it.
      *
      * @param dir the directory to remove
      */
@@ -71,7 +71,7 @@ public class SingleFileNamingServiceTest extends TestCase {
     }
 
     /**
-     * A name is added, replaced and removed, and the forward and reverse lookups
+     * <p>A name is added, replaced and removed, and the forward and reverse lookups
      * follow the file: an empty file reads as no entries and no name, and a replaced
      * name leaves the destination it no longer points at unresolvable.
      *
@@ -125,7 +125,7 @@ public class SingleFileNamingServiceTest extends TestCase {
     }
 
     /**
-     * A limit, a skip and a startsWith filter page through the five names of a book,
+     * <p>A limit, a skip and a startsWith filter page through the five names of a book,
      * each applied in the order the service applies them, and with none of them the
      * whole book comes back.
      *

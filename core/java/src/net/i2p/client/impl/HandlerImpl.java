@@ -13,19 +13,19 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Base class for handling I2CP messages.
+ * <p>Base class for handling I2CP messages.
  *
  */
 abstract class HandlerImpl implements I2CPMessageHandler {
-    /** The logger. */
+    /** <p>The logger. */
     protected final Log _log;
-    /** The message type this handler is registered for. */
+    /** <p>The message type this handler is registered for. */
     private final int _type;
-    /** The application context. */
+    /** <p>The application context. */
     protected final I2PAppContext _context;
 
     /**
-     * Store the app context and handler message type.
+     * <p>Store the app context and handler message type.
      *
      * @param context the application context, whose log manager supplies the handler logger
      * @param type the I2CP message type this handler is registered for
@@ -37,7 +37,7 @@ abstract class HandlerImpl implements I2CPMessageHandler {
     }
 
     /**
-     * Return the message type.
+     * <p>Return the message type.
      *
      * @return the message type this handler was registered for
      */

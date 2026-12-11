@@ -6,7 +6,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the first-hop quality ladder.
+ * <p>Tests the first-hop quality ladder.
  *
  * The ladder relaxes its reachability requirement as attempts accumulate, and
  * the relaxation is why a gateway can be selected with no transport session.
@@ -18,7 +18,7 @@ public class ClientPeerSelectorFirstHopTierTest {
 
     private static final int CONNECTING_PREF_ATTEMPTS = 5;
 
-    /** Inside startup grace the ladder never advances, however many attempts. */
+    /** <p>Inside startup grace the ladder never advances, however many attempts. */
     @Test
     public void startupHoldsTheTierFlat() {
         for (int attempts = 1; attempts <= 16; attempts++) {
@@ -28,7 +28,7 @@ public class ClientPeerSelectorFirstHopTierTest {
     }
 
     /**
-     * The reachable-gate window: up to CONNECTING_PREF_ATTEMPTS the ladder
+     * <p>The reachable-gate window: up to CONNECTING_PREF_ATTEMPTS the ladder
      * stays at or below tier 1, which is where {@code isEstablished} and
      * {@code isConnecting} are enforced.
      */
@@ -44,7 +44,7 @@ public class ClientPeerSelectorFirstHopTierTest {
     }
 
     /**
-     * The defect: after the connecting-preference window the ladder reaches
+     * <p>The defect: after the connecting-preference window the ladder reaches
      * tier 2, where nothing requires the gateway to have a transport session.
      * A peer selected there cannot receive a build request.
      */
@@ -59,7 +59,7 @@ public class ClientPeerSelectorFirstHopTierTest {
         assertEquals("one attempt past the window the gate is gone", 2, tier);
     }
 
-    /** The unchecked tier is where the remaining attempts of the 16 land. */
+    /** <p>The unchecked tier is where the remaining attempts of the 16 land. */
     @Test
     public void mostOfTheBudgetSpentUnchecked() {
         int tier = 0;
@@ -71,7 +71,7 @@ public class ClientPeerSelectorFirstHopTierTest {
         assertEquals("11 of 16 attempts carry no transport requirement", 11, unchecked);
     }
 
-    /** The current tier is the floor, so a relaxed ladder never tightens back. */
+    /** <p>The current tier is the floor, so a relaxed ladder never tightens back. */
     @Test
     public void ladderNeverTightens() {
         int tier = ClientPeerSelector.firstHopQualityTier(16, false, 0);
@@ -80,7 +80,7 @@ public class ClientPeerSelectorFirstHopTierTest {
                      ClientPeerSelector.firstHopQualityTier(1, false, tier));
     }
 
-    /** Attempts beyond both thresholds stay at tier 2 rather than escalating. */
+    /** <p>Attempts beyond both thresholds stay at tier 2 rather than escalating. */
     @Test
     public void ladderIsBoundedAtTwo() {
         int tier = 0;

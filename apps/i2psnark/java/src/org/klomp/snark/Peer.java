@@ -27,7 +27,7 @@ import org.klomp.snark.bencode.BEValue;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * Represents a peer in the BitTorrent network, managing all public information and communication
+ * <p>Represents a peer in the BitTorrent network, managing all public information and communication
  * with that peer.
  *
  * <p>This class handles:
@@ -44,108 +44,109 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
  * connections.
  */
 public class Peer implements Comparable<Peer>, BandwidthListener {
-    /** Logger for this peer instance. */
+    /** <p>Logger for this peer instance. */
     protected final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
-    /** The remote peer's id. */
+    /** <p>The remote peer's id. */
     private final PeerID peerID;
 
-    /** Our 20-byte peer id. */
+    /** <p>Our 20-byte peer id. */
     private final byte[] my_id;
-    /** SHA-1 of this torrent's info dictionary, sent in the handshake and checked against the remote copy. */
+    /** <p>SHA-1 of this torrent's info dictionary, sent in the handshake and checked against the remote copy. */
     protected final byte[] infohash;
 
     /**
-     * Will start out null in magnet mode. Volatile: reassigned when the
+     * <p>Will start out null in magnet mode. Volatile: reassigned when the
      * metadata arrives, read by the peer's connection threads.
      */
     protected volatile MetaInfo metainfo;
 
-    /** The handshake map received from the peer. */
+    /** <p>The handshake map received from the peer. */
     private Map<String, BEValue> handshakeMap;
 
-    /** Stream reading the data from the peer. */
+    /** <p>Stream reading the data from the peer. */
     private DataInputStream din;
-    /** Stream writing the data to the peer. */
+    /** <p>Stream writing the data to the peer. */
     private DataOutputStream dout;
 
-    /** Running counters. */
+    /** <p>Running counters. */
     private final AtomicLong downloaded = new AtomicLong();
 
-    /** Bytes uploaded to this peer. */
+    /** <p>Bytes uploaded to this peer. */
     private final AtomicLong uploaded = new AtomicLong();
 
     /**
-     * ` Keeps state for in/out connections. Non-null when the handshake was successful, the
+     * <p>` Keeps state for in/out connections. Non-null when the handshake was successful, the
      * connection setup and runs. Do not access directly. All actions should be through Peer
      * methods.
      */
     volatile PeerState state;
 
-    /** Shared across all peers on this torrent. */
+    /** <p>Shared across all peers on this torrent. */
     MagnetState magnetState;
 
     /**
-     * The socket connected to the peer. Volatile: published by the connect
+     * <p>The socket connected to the peer. Volatile: published by the connect
      * thread and closed by disconnect() on whichever thread dropped the peer,
      * which may be while the connect thread is still inside connect().
      */
     private volatile I2PSocket sock;
 
-    /** True to deregister the peer when it disconnects. */
+    /** <p>True to deregister the peer when it disconnects. */
     private boolean deregister = true;
-    /** Counter numbering the peer objects. */
+    /** <p>Counter numbering the peer objects. */
     private static final AtomicLong __id = new AtomicLong();
-    /** This peer's id, for the logs. */
+    /** <p>This peer's id, for the logs. */
     private final long _id;
-    /** True once the peer has been disconnected. */
+    /** <p>True once the peer has been disconnected. */
     private final AtomicBoolean _disconnected = new AtomicBoolean();
     /**
-     * Why this connection ended, in the words the log shows. The first cause recorded wins -
+     * <p>Why this connection ended, in the words the log shows. The first cause recorded wins -
      * the cause ends the connection, and the cleanup cascade that follows must not overwrite it
      * with a generic label.
      */
     private volatile String _endReason;
     /**
-     * The choke and interest bits the last check pass reported about this peer, -1 before the
+     * <p>The choke and interest bits the last check pass reported about this peer, -1 before the
      * first pass. The checker prints its per-peer matrix only when these move: every connected
      * peer printed it on every pass, thousands of lines saying the same thing.
      */
     private volatile int _checkedState = -1;
 
-    /** How often to recompute upload slots and UI download speeds. */
+    /** <p>How often to recompute upload slots and UI download speeds. */
     static final long CHECK_PERIOD = PeerCoordinator.CHECK_PERIOD; // 40 seconds
-    /** Number of samples in the upload/download rate windows. */
+    /** <p>Number of samples in the upload/download rate windows. */
     static final int RATE_DEPTH =
             PeerCoordinator.RATE_DEPTH; // make following arrays RATE_DEPTH long
-    /** Upload totals at the rate stat boundaries. */
+    /** <p>Upload totals at the rate stat boundaries. */
     private final long[] uploaded_old = {-1, -1, -1};
-    /** Download totals at the rate stat boundaries. */
+    /** <p>Download totals at the rate stat boundaries. */
     private final long[] downloaded_old = {-1, -1, -1};
 
-    /** Protocol name sent in the handshake. */
+    /** <p>Protocol name sent in the handshake. */
     private static final byte[] HANDSHAKE = DataHelper.getASCII("BitTorrent protocol");
-    /** Extension protocol option bit. */
+    /** <p>Extension protocol option bit. */
     private static final long OPTION_EXTENSION = 0x0000000000100000L;
-    /** Fast extension option bit. */
+    /** <p>Fast extension option bit. */
     private static final long OPTION_FAST = 0x0000000000000004L;
-    /** Options negotiated with the peer. */
+    /** <p>Options negotiated with the peer. */
     private long options;
-    /** True if we accepted the connection. */
+    /** <p>True if we accepted the connection. */
     private final boolean _isIncoming;
-    /** True if the peer only receives uploads. */
+    /** <p>True if the peer only receives uploads. */
     private volatile boolean _uploadOnly;
-    /** Pieces the peer told us it does not have. */
+    /** <p>Pieces the peer told us it does not have. */
     private final DontHaveMemo _dontHave = new DontHaveMemo();
-    /** Comments sent to the peer so far. */
+    /** <p>Comments sent to the peer so far. */
     private int _totalCommentsSent;
-    /** Maximum pipelined requests for the peer. */
+    /** <p>Maximum pipelined requests for the peer. */
     private int _maxPipeline = PeerState.MIN_PIPELINE;
-    /** When the peer connected. */
+    /** <p>When the peer connected. */
     private long connected;
-    /** When PEX was last sent to the peer. */
+    /** <p>When PEX was last sent to the peer. */
     private long pexLastSent;
 
     /**
+     * <p>
      * Outgoing connection. Creates a disconnected peer given a PeerID, your own id and the relevant
      * MetaInfo.
      *
@@ -164,6 +165,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
+     * <p>
      * Incoming connection. Creates a unconnected peer from the input and output stream got from the
      * socket. Note that the complete handshake (which can take some time or block indefinitely) is
      * done in the calling Thread to get the remote peer id. To completely start the connection call
@@ -200,7 +202,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns whether this is an incoming connection (initiated by the remote peer).
+     * <p>Returns whether this is an incoming connection (initiated by the remote peer).
      *
      * @return true if incoming, false if outgoing
      * @since 0.9.30
@@ -210,7 +212,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * The peer declared itself a partial seed (BEP 21 upload_only).
+     * <p>The peer declared itself a partial seed (BEP 21 upload_only).
      *
      * <p>A partial seed has some files but does not want to download anything more.
      *
@@ -222,7 +224,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether the peer declared itself a partial seed (BEP 21 upload_only).
+     * <p>Whether the peer declared itself a partial seed (BEP 21 upload_only).
      *
      * <p>A partial seed has some files but does not want to download anything more.
      *
@@ -234,7 +236,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Remember that this peer said it no longer has the piece (BEP 54 dont_have), so it is not
+     * <p>Remember that this peer said it no longer has the piece (BEP 54 dont_have), so it is not
      * re-requested from this peer until the remembered state expires, even if it re-announces HAVE.
      *
      * @param piece the piece index
@@ -245,7 +247,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether this peer recently said it does not have the piece (BEP 54 dont_have).
+     * <p>Whether this peer recently said it does not have the piece (BEP 54 dont_have).
      *
      * @param piece the piece index
      * @return true if within the retention window
@@ -256,7 +258,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * This peer's ID, assigned when it was created.
+     * <p>This peer's ID, assigned when it was created.
      *
      * @return the peer ID this peer was created with
      */
@@ -265,7 +267,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * The peer for this class's log lines - the bracketed destination hash the
+     * <p>The peer for this class's log lines - the bracketed destination hash the
      * console log viewer links. {@link #toString()} is a four-character peer id,
      * a four-character public-key prefix and an internal counter, which matches
      * neither of the two bracketed shapes the viewer parses, so every line that
@@ -286,7 +288,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * The torrent key for this peer's log lines - the capped name once the
+     * <p>The torrent key for this peer's log lines - the capped name once the
      * metadata arrives, the info hash prefix while a magnet fetch is still
      * running. A peer's lines are otherwise unattributable: one download runs
      * dozens of peers at once and the reader needs to know which torrent a
@@ -298,7 +300,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
         return " * Torrent: " + SnarkLogFormatter.torrent(metainfo, infohash);
     }
 
-    /** Returns the String representation of the peerID. */
+    /** <p>Returns the String representation of the peerID. */
     @Override
     public String toString() {
         if (peerID != null) {
@@ -309,7 +311,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Socket debug string, for debug printing.
+     * <p>Socket debug string, for debug printing.
      *
      * @return socket debug string (for debug printing)
      */
@@ -326,7 +328,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * The I2PSocket of this connection, or null if never connected.
+     * <p>The I2PSocket of this connection, or null if never connected.
      *
      * @return the socket backing this connection, or null if never connected
      */
@@ -334,13 +336,13 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
         return sock;
     }
 
-    /** The hash code of a Peer is the hash code of the peerID. */
+    /** <p>The hash code of a Peer is the hash code of the peerID. */
     @Override
     public int hashCode() {
         return peerID.hashCode() ^ (7777 * (int) _id);
     }
 
-    /** Two Peers are equal when they have the same PeerID. All other properties are ignored. */
+    /** <p>Two Peers are equal when they have the same PeerID. All other properties are ignored. */
     @Override
     public boolean equals(Object o) {
         if (o instanceof Peer) {
@@ -352,7 +354,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Compares this peer to another by {@link PeerID}, then by internal ID.
+     * <p>Compares this peer to another by {@link PeerID}, then by internal ID.
      *
      * @param p the peer to compare to
      * @return a negative, zero, or positive integer
@@ -369,7 +371,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Runs the connection to the other peer. This method does not return until the connection is
+     * <p>Runs the connection to the other peer. This method does not return until the connection is
      * terminated.
      *
      * <p>When the connection is correctly started the connected() method of the given PeerListener
@@ -562,11 +564,11 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
         }
     }
 
-    /** Bound on the socket read timeout while reading the handshake, to avoid hanging a thread on a stalled peer. */
+    /** <p>Bound on the socket read timeout while reading the handshake, to avoid hanging a thread on a stalled peer. */
     private static final long HANDSHAKE_READ_TIMEOUT = (long) 45 * 1000;
 
     /**
-     * Wrap a socket's input stream in a buffer, as the accepted connection's stream
+     * <p>Wrap a socket's input stream in a buffer, as the accepted connection's stream
      * already is. Each primitive a {@code DataInputStream} reads is a separate call on
      * the stream beneath it, so framing one PIECE message costs four calls against the
      * streaming socket and a REQUEST costs three, each one a lock acquisition and a
@@ -582,7 +584,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Perform the handshake over the data streams and return the ID reported by the other side.
+     * <p>Perform the handshake over the data streams and return the ID reported by the other side.
      *
      * @param in the socket input stream to read the peer's handshake from
      * @param out the socket output stream to write our handshake to
@@ -657,7 +659,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns whether the peer supports the FAST protocol extension (BEP 6).
+     * <p>Returns whether the peer supports the FAST protocol extension (BEP 6).
      *
      * @return true if FAST extension is supported
      * @since 0.9.21
@@ -667,7 +669,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the I2P destination of the connected peer.
+     * <p>Returns the I2P destination of the connected peer.
      *
      * @return the peer's Destination, or null if not connected
      * @since 0.8.4
@@ -680,7 +682,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the shared magnet state across all peers on this torrent.
+     * <p>Returns the shared magnet state across all peers on this torrent.
      * Callers must synchronize on the returned object.
      *
      * @return the magnet state (non-null)
@@ -691,7 +693,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the extension handshake data from the peer.
+     * <p>Returns the extension handshake data from the peer.
      *
      * @return the handshake map, or null if not yet received
      * @since 0.8.4
@@ -701,7 +703,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Store the extension handshake data and update the request pipeline limit.
+     * <p>Store the extension handshake data and update the request pipeline limit.
      *
      * @param map the handshake map (non-null)
      * @since 0.8.4
@@ -722,7 +724,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the maximum request pipeline depth negotiated with the peer.
+     * <p>Returns the maximum request pipeline depth negotiated with the peer.
      *
      * @return the max pipeline depth, bounded by MIN_PIPELINE and MAX_PIPELINE
      * @since 0.9.47
@@ -732,7 +734,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Sends a protocol extension message to the peer.
+     * <p>Sends a protocol extension message to the peer.
      *
      * @param type the extension message type
      * @param payload the extension message payload
@@ -746,7 +748,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Switches from magnet mode to normal mode with metainfo.
+     * <p>Switches from magnet mode to normal mode with metainfo.
      *
      * @param meta the metainfo to set
      * @since 0.8.4
@@ -760,7 +762,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns whether the peer is in active communication.
+     * <p>Returns whether the peer is in active communication.
      *
      * @return true if the peer has an active PeerState
      */
@@ -769,7 +771,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Records why this connection is ending. The coordinator writes one line when it takes the
+     * <p>Records why this connection is ending. The coordinator writes one line when it takes the
      * peer out of its lists, and that line has no other way to know what ended the connection -
      * the cause is only visible at the site that caught it. The first reason recorded wins.
      *
@@ -783,7 +785,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Why this connection ended, for the log. Where nothing recorded a cause, this says what the
+     * <p>Why this connection ended, for the log. Where nothing recorded a cause, this says what the
      * peer's own state shows: a peer that never finished its handshake was dropped while we were
      * dialing it, one that did was closed by the reader or by us.
      *
@@ -799,7 +801,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * The choke and interest bits the last check pass reported.
+     * <p>The choke and interest bits the last check pass reported.
      *
      * @return the packed state from {@link PeerCheckerTask#checkState}, or -1 if this peer has
      *         not been checked yet
@@ -810,7 +812,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Records the choke and interest bits a check pass reported, so the next pass can tell
+     * <p>Records the choke and interest bits a check pass reported, so the next pass can tell
      * whether it has anything new to say about this peer.
      *
      * @param state the packed state from {@link PeerCheckerTask#checkState}
@@ -821,7 +823,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Disconnects this peer if it was connected.
+     * <p>Disconnects this peer if it was connected.
      * {@link org.klomp.snark.PeerListener#disconnected} will be called when the
      * connection is completely terminated. If deregister is true, partial pieces
      * will be returned.
@@ -835,7 +837,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Disconnects this peer, closing the socket and cleaning up state.
+     * <p>Disconnects this peer, closing the socket and cleaning up state.
      * Partial pieces are returned if deregister is true.
      */
     void disconnect() {
@@ -880,7 +882,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Close a socket this peer is giving up on. disconnect() uses it for the
+     * <p>Close a socket this peer is giving up on. disconnect() uses it for the
      * socket it can see, and the connect thread uses it for one a concurrent
      * disconnect() could not see because it had not been published yet - left
      * open, it stays open until its own read timeout fires.
@@ -902,7 +904,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Notifies the peer that we have a new piece.
+     * <p>Notifies the peer that we have a new piece.
      *
      * @param piece the piece index
      */
@@ -914,6 +916,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
+     * <p>
      * Tell the other side that we are no longer interested in any of the outstanding requests (if
      * any) for this piece.
      *
@@ -928,7 +931,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Update the request queue. Call after adding wanted pieces.
+     * <p>Update the request queue. Call after adding wanted pieces.
      *
      * @since 0.8.1
      */
@@ -940,7 +943,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether or not the peer is interested in pieces we have.
+     * <p>Whether or not the peer is interested in pieces we have.
      *
      * @return true if interested, false if not connected
      */
@@ -950,7 +953,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether or not the peer has pieces we want from it.
+     * <p>Whether or not the peer has pieces we want from it.
      *
      * @return true if interesting, false if not connected
      */
@@ -960,7 +963,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether we are choking the peer. Defaults to true. When choke is false and the
+     * <p>Whether we are choking the peer. Defaults to true. When choke is false and the
      * peer requests some pieces we upload them, otherwise requests of this peer are ignored.
      *
      * @param choke true to choke (stop uploading), false to unchoke (allow uploads)
@@ -973,7 +976,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether or not we are choking the peer.
+     * <p>Whether or not we are choking the peer.
      *
      * @return true when choking or not connected
      */
@@ -983,7 +986,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether or not the peer choked us.
+     * <p>Whether or not the peer choked us.
      *
      * @return true when choked or not connected
      */
@@ -993,7 +996,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Whether or not the peer is snubbing us (unchoked but not requesting).
+     * <p>Whether or not the peer is snubbing us (unchoked but not requesting).
      *
      * @return true if snubbing, false if not connected
      * @since 0.9.71+
@@ -1004,7 +1007,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * BandwidthListener interface - increments the download counter for this peer.
+     * <p>BandwidthListener interface - increments the download counter for this peer.
      *
      * @param size the number of bytes downloaded
      * @since 0.8.4
@@ -1016,7 +1019,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Increments the upload counter for this peer.
+     * <p>Increments the upload counter for this peer.
      *
      * @param size the number of bytes uploaded
      * @since 0.8.4
@@ -1030,7 +1033,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the number of bytes that have been downloaded. Can be reset to zero with <code>
+     * <p>Returns the number of bytes that have been downloaded. Can be reset to zero with <code>
      * resetCounters()</code> which is called every CHECK_PERIOD by {@link PeerCheckerTask}.
      * @return the downloaded byte count since the last counter reset
      */
@@ -1039,7 +1042,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the number of bytes that have been uploaded. Can be reset to zero with <code>
+     * <p>Returns the number of bytes that have been uploaded. Can be reset to zero with <code>
      * resetCounters()</code> which is called every CHECK_PERIOD by PeerCheckerTask.
      * @return the uploaded byte count since the last counter reset
      */
@@ -1048,7 +1051,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the average rate in Bps.
+     * <p>Returns the average rate in Bps.
      *
      * @return average upload rate in bytes per second
      */
@@ -1057,7 +1060,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the average rate in Bps.
+     * <p>Returns the average rate in Bps.
      *
      * @return average download rate in bytes per second
      */
@@ -1066,7 +1069,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Should we send this many bytes? Do NOT call {@link #uploaded} after this.
+     * <p>Should we send this many bytes? Do NOT call {@link #uploaded} after this.
      *
      * @return true if the bandwidth listener allows the send, which is then counted
      * @since 0.9.62
@@ -1084,7 +1087,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Should we request this many bytes?
+     * <p>Should we request this many bytes?
      *
      * @param size the number of bytes about to be requested
      * @return true if the bandwidth listener allows this peer to request them
@@ -1099,7 +1102,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Should we request this many bytes? Only true for this peer, which is how a callback
+     * <p>Should we request this many bytes? Only true for this peer, which is how a callback
      * that was handed one peer is prevented from answering for another.
      *
      * @param peer the peer the callback was invoked for
@@ -1119,7 +1122,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Current limit in Bps.
+     * <p>Current limit in Bps.
      *
      * @return the up b w limit
      * @since 0.9.62
@@ -1133,7 +1136,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Is snark as a whole over its limit?
+     * <p>Is snark as a whole over its limit?
      *
      * @since 0.9.62
      */
@@ -1146,7 +1149,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Current limit in Bps.
+     * <p>Current limit in Bps.
      *
      * @return the down b w limit
      * @since 0.9.62
@@ -1160,7 +1163,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Are we currently over the limit?
+     * <p>Are we currently over the limit?
      *
      * @since 0.9.62
      */
@@ -1173,7 +1176,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Push the total uploaded/downloaded onto a RATE_DEPTH deep stack.
+     * <p>Push the total uploaded/downloaded onto a RATE_DEPTH deep stack.
      * Resets the downloaded and uploaded counters to zero.
      */
     void setRateHistory() {
@@ -1184,7 +1187,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the time in milliseconds since the last activity on either
+     * <p>Returns the time in milliseconds since the last activity on either
      * the incoming or outgoing connection.
      *
      * @return inactive time in ms, or -1 if not connected
@@ -1206,7 +1209,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * The max inactive time.
+     * <p>The max inactive time.
      *
      * @return inactivity limit in ms before the peer is disconnected
      */
@@ -1216,7 +1219,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
                 : PeerCoordinator.MAX_INACTIVE;
     }
 
-    /** Send keepalive. */
+    /** <p>Send keepalive. */
     public void keepAlive() {
         PeerState s = state;
         if (s != null) {
@@ -1225,7 +1228,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Retransmit outstanding requests if necessary
+     * <p>Retransmit outstanding requests if necessary
      * Does nothing if {@link #supportsFast()}.
      */
     public void retransmitRequests() {
@@ -1238,7 +1241,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Return how much the peer has.
+     * <p>Return how much the peer has.
      *
      * @return number of completed pieces (not bytes)
      */
@@ -1251,7 +1254,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Return if a peer is a seeder.
+     * <p>Return if a peer is a seeder.
      *
      * @return true if the peer has all pieces
      */
@@ -1264,7 +1267,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the total number of UT comments sent to this peer.
+     * <p>Returns the total number of UT comments sent to this peer.
      *
      * @return the comment count
      * @since 0.9.31
@@ -1274,7 +1277,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Store the total number of UT comments sent to this peer.
+     * <p>Store the total number of UT comments sent to this peer.
      *
      * @param count the count to set
      * @since 0.9.31
@@ -1284,7 +1287,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns whether this is a web peer.
+     * <p>Returns whether this is a web peer.
      *
      * @return false (base Peer is never a web peer)
      * @since 0.9.49
@@ -1294,7 +1297,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the timestamp when the handshake completed.
+     * <p>Returns the timestamp when the handshake completed.
      *
      * @return the connection timestamp in milliseconds
      * @since 0.9.63
@@ -1304,7 +1307,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Returns the timestamp when PEX peers were last sent to this peer.
+     * <p>Returns the timestamp when PEX peers were last sent to this peer.
      *
      * @return the last PEX timestamp in milliseconds
      * @since 0.9.63
@@ -1314,7 +1317,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
     }
 
     /**
-     * Store the timestamp when PEX peers were last sent to this peer.
+     * <p>Store the timestamp when PEX peers were last sent to this peer.
      *
      * @param now the current timestamp in milliseconds
      * @since 0.9.63

@@ -2,17 +2,17 @@
 package i2p.susi.util;
 
 /**
- * Hex table utilities for byte-to-string conversion.
+ * <p>Hex table utilities for byte-to-string conversion.
  */
 public class HexTable {
     /**
-     * Constructor. The lookup table is built once in the static initializer,
+     * <p>Constructor. The lookup table is built once in the static initializer,
      * so an instance holds nothing.
      */
     public HexTable() {}
 
     /**
-     * Three character strings, upper case, e.g. "=0A"
+     * <p>Three character strings, upper case, e.g. "=0A"
      * WARNING: This array is public for backward compatibility but should be treated as immutable.
      */
     public static final String[] table = new String[256];
@@ -26,7 +26,7 @@ public class HexTable {
     }
 
     /**
-     * Get hex string for the given byte value.
+     * <p>Get hex string for the given byte value.
      * @param b byte value (0-255)
      * @return hex string, e.g. "=0A"
      */
@@ -38,7 +38,7 @@ public class HexTable {
     }
 
     /**
-     * Direct access to table entry for backward compatibility.
+     * <p>Direct access to table entry for backward compatibility.
      * @param index a byte value between 0 and 255
      * @return hex string at that index
      */
@@ -50,7 +50,7 @@ public class HexTable {
     }
 
     /**
-     * Get a copy of the hex table for safe access.
+     * <p>Get a copy of the hex table for safe access.
      * @return a copy of the hex table array
      */
     public static String[] getTable() {
@@ -58,7 +58,7 @@ public class HexTable {
     }
 
     /**
-     * Convert an integer to its hexadecimal string representation.
+     * <p>Convert an integer to its hexadecimal string representation.
      *
      * @param b the value (0-255)
      * @return the hex string without leading zeros

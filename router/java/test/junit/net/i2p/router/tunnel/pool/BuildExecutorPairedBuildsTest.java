@@ -19,7 +19,7 @@ import net.i2p.router.tunnel.TCConfig;
 import org.junit.Test;
 
 /**
- * Unit tests for the pure build-accounting helpers extracted from
+ * <p>Unit tests for the pure build-accounting helpers extracted from
  * {@link net.i2p.router.tunnel.pool.BuildExecutor#calculatePairedBuilds}.
  *
  * @since 0.9.71+
@@ -45,7 +45,7 @@ public class BuildExecutorPairedBuildsTest {
     }
 
     /**
-     * Production failure path: increment the counter, then refresh the status.
+     * <p>Production failure path: increment the counter, then refresh the status.
      *
      * @param cfg the tunnel config whose test-failure count is bumped and status set to failed
      */

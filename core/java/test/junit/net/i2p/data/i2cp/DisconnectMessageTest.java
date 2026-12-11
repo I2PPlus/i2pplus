@@ -12,7 +12,7 @@ package net.i2p.data.i2cp;
 import net.i2p.data.DataFormatException;
 
 /**
- * Tests DisconnectMessage serialization.
+ * <p>Tests DisconnectMessage serialization.
  *
  */
 public class DisconnectMessageTest extends I2CPTstBase {

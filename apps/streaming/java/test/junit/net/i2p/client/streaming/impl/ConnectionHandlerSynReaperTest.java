@@ -12,7 +12,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 
 /**
- * Tests for the SYN accept-queue reaper mechanics that replaced the two
+ * <p>Tests for the SYN accept-queue reaper mechanics that replaced the two
  * per-SYN {@code TimedEvent}s (one at enqueue, one at dequeue).
  *
  * <p>The old model posted O(n) timer events per second under a SYN flood on
@@ -28,22 +28,22 @@ import org.mockito.ArgumentCaptor;
 public class ConnectionHandlerSynReaperTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
      */
     public ConnectionHandlerSynReaperTest() {}
 
-    /** Context supplying the log and the accept-worker count. */
+    /** <p>Context supplying the log and the accept-worker count. */
     private I2PAppContext _ctx;
-    /** Manager the handler reports to; never touched by these tests. */
+    /** <p>Manager the handler reports to; never touched by these tests. */
     private ConnectionManager _mgr;
-    /** Timer the handler arms its sweeper on, captured rather than run. */
+    /** <p>Timer the handler arms its sweeper on, captured rather than run. */
     private SimpleTimer2 _timer;
 
     /**
-     * Collaborators bare enough to build a handler against: nothing here runs a
+     * <p>Collaborators bare enough to build a handler against: nothing here runs a
      * worker or a timer pass, it only records what the handler arms.
      */
     @Before
@@ -56,7 +56,7 @@ public class ConnectionHandlerSynReaperTest {
         _timer = mock(SimpleTimer2.class);
     }
 
-    /** The whole window must pass before a queued SYN counts as expired. */
+    /** <p>The whole window must pass before a queued SYN counts as expired. */
     @Test
     public void testNotExpiredBeforeWindowElapses() {
         long enqueued = 1000;
@@ -67,7 +67,7 @@ public class ConnectionHandlerSynReaperTest {
         assertTrue(e.expired(11000));     // exact end of window
     }
 
-    /** The window is inclusive: the end of it is already expired. */
+    /** <p>The window is inclusive: the end of it is already expired. */
     @Test
     public void testExpiredOnceWindowElapses() {
         long enqueued = 7000;
@@ -77,7 +77,7 @@ public class ConnectionHandlerSynReaperTest {
         assertTrue(e.expired(12001));
     }
 
-    /** A clock step backwards must not expire a SYN that has not waited. */
+    /** <p>A clock step backwards must not expire a SYN that has not waited. */
     @Test
     public void testClockSkewBackwardsIsNotExpired() {
         long enqueued = 5000;
@@ -87,7 +87,7 @@ public class ConnectionHandlerSynReaperTest {
     }
 
     /**
-     * The window quoted to the client at enqueue is the one the reaper re-quotes,
+     * <p>The window quoted to the client at enqueue is the one the reaper re-quotes,
      * so both snapshot fields survive the periodic scan untouched.
      */
     @Test
@@ -101,7 +101,7 @@ public class ConnectionHandlerSynReaperTest {
         assertEquals(enqueued, e.enqueuedMs);
     }
 
-    /** Reaping lag must stay a rounding error against the shortest timeout. */
+    /** <p>Reaping lag must stay a rounding error against the shortest timeout. */
     @Test
     public void testSweepIntervalBelowAnyStressFloor() {
         // The sweep adds at most one interval of overshoot to an expiry; it
@@ -111,7 +111,7 @@ public class ConnectionHandlerSynReaperTest {
     }
 
     /**
-     * One sweeper for the handler's life, not one per activation.
+     * <p>One sweeper for the handler's life, not one per activation.
      *
      * <p>The sweeper re-arms itself from its own pass while the handler is
      * active, so an activation that lands before the previous period's sweeper
@@ -143,7 +143,7 @@ public class ConnectionHandlerSynReaperTest {
     }
 
     /**
-     * The period's sweeper is cancelled on the way out, so it cannot sweep a
+     * <p>The period's sweeper is cancelled on the way out, so it cannot sweep a
      * queue the next period has already cleared, and cannot add a worker to a
      * handler that is shutting its pool down.
      *

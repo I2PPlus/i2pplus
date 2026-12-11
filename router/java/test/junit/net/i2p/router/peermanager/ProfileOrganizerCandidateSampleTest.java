@@ -6,7 +6,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the configurable candidate-sample floor added alongside
+ * <p>Tests the configurable candidate-sample floor added alongside
  * {@link ProfileOrganizer#maxCandidateSample(int, int, int)}.
  *
  * <p>The cap arithmetic itself is covered by
@@ -24,7 +24,7 @@ public class ProfileOrganizerCandidateSampleTest {
     private static final int FLOOR = ProfileOrganizer.DEFAULT_MIN_CANDIDATE_SAMPLE;
 
     /**
-     * Every first-hop and last-hop call passes {@code howMany = 1}, and a
+     * <p>Every first-hop and last-hop call passes {@code howMany = 1}, and a
      * 3-hop client tunnel fills 2 middle hops — so in practice the floor
      * governs and the scaled term never engages.
      */
@@ -36,14 +36,14 @@ public class ProfileOrganizerCandidateSampleTest {
         }
     }
 
-    /** The shipped default is 256, raised from the previous 64. */
+    /** <p>The shipped default is 256, raised from the previous 64. */
     @Test
     public void shippedFloorIsTwoFiftySix() {
         assertEquals(256, FLOOR);
     }
 
     /**
-     * The scaled term only takes over once {@code howMany * 20} exceeds the
+     * <p>The scaled term only takes over once {@code howMany * 20} exceeds the
      * floor, which at 256 is {@code howMany >= 13}.  At the 64 floor it was 4,
      * so this documents how much further out the crossover now sits.
      */
@@ -56,7 +56,7 @@ public class ProfileOrganizerCandidateSampleTest {
     }
 
     /**
-     * The floor is deliberately capped well below a full tier scan, so a
+     * <p>The floor is deliberately capped well below a full tier scan, so a
      * misconfigured value cannot turn every selection into an O(tier) walk.
      */
     @Test
@@ -65,7 +65,7 @@ public class ProfileOrganizerCandidateSampleTest {
                    ProfileOrganizer.MAX_CANDIDATE_SAMPLE < 4096);
     }
 
-    /** Both ends of the clamp are enforced, and the default survives a round trip. */
+    /** <p>Both ends of the clamp are enforced, and the default survives a round trip. */
     @Test
     public void configuredFloorIsClampedAtBothEnds() {
         ProfileOrganizer.setMinCandidateSample(1);

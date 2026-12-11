@@ -13,24 +13,25 @@ import java.util.Locale;
 import org.cybergarage.util.Debug;
 
 /**
- * Represents an HTTP header field with a name and value. This class provides methods to parse,
+ * <p>Represents an HTTP header field with a name and value. This class provides methods to parse,
  * manipulate, and extract HTTP headers from various data sources including strings, byte arrays,
  * and readers.
  */
 public class HTTPHeader {
     /**
+     * <p>
      * Maximum length for HTTP header lines to prevent excessive memory usage. Headers longer than
      * this limit will be truncated during parsing.
      */
     private static int MAX_LENGTH = 1024;
 
-    /** The header's field name. */
+    /** <p>The header's field name. */
     private String name;
-    /** The header's field value. */
+    /** <p>The header's field value. */
     private String value;
 
     /**
-     * Creates a new HTTPHeader with the specified name and value.
+     * <p>Creates a new HTTPHeader with the specified name and value.
      *
      * @param name the header name
      * @param value the header value
@@ -41,7 +42,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Creates a new HTTPHeader by parsing a header line string. The line should be in the format
+     * <p>Creates a new HTTPHeader by parsing a header line string. The line should be in the format
      * "Name: Value".
      *
      * @param lineStr the header line to parse
@@ -73,7 +74,7 @@ public class HTTPHeader {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the header name.
+     * <p>Sets the header name.
      *
      * @param name the header name to set
      */
@@ -82,7 +83,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Sets the header value.
+     * <p>Sets the header value.
      *
      * @param value the header value to set
      */
@@ -91,7 +92,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Gets the header name.
+     * <p>Gets the header name.
      *
      * @return the header name
      */
@@ -100,7 +101,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Gets the header value.
+     * <p>Gets the header value.
      *
      * @return the header value
      */
@@ -109,7 +110,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Checks if this header has a valid name.
+     * <p>Checks if this header has a valid name.
      *
      * @return true if the header has a non-null, non-empty name
      */
@@ -123,7 +124,7 @@ public class HTTPHeader {
     ////////////////////////////////////////////////
 
     /**
-     * Reads from a LineNumberReader to find the value of a header with the specified name. The
+     * <p>Reads from a LineNumberReader to find the value of a header with the specified name. The
      * search is case-insensitive.
      *
      * @param reader the LineNumberReader to read from
@@ -155,7 +156,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Extracts the value of a header with the specified name from a string. The search is
+     * <p>Extracts the value of a header with the specified name from a string. The search is
      * case-insensitive.
      *
      * @param data the string containing HTTP headers
@@ -173,7 +174,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Extracts the value of a header with the specified name from a byte array. The search is
+     * <p>Extracts the value of a header with the specified name from a byte array. The search is
      * case-insensitive.
      *
      * @param data the byte array containing HTTP headers
@@ -185,7 +186,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Extracts the integer value of a header with the specified name from a string.
+     * <p>Extracts the integer value of a header with the specified name from a string.
      *
      * @param data the string containing HTTP headers
      * @param name the name of the header to find
@@ -200,7 +201,7 @@ public class HTTPHeader {
     }
 
     /**
-     * Extracts the integer value of a header with the specified name from a byte array.
+     * <p>Extracts the integer value of a header with the specified name from a byte array.
      *
      * @param data the byte array containing HTTP headers
      * @param name the name of the header to find

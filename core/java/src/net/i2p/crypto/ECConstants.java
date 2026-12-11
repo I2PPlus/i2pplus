@@ -15,23 +15,23 @@ import java.security.spec.EllipticCurve;
 import net.i2p.util.NativeBigInteger;
 
 /**
- * Constants for elliptic curves, from NIST FIPS 186-4 (2013) / ANSI X9.62.
+ * <p>Constants for elliptic curves, from NIST FIPS 186-4 (2013) / ANSI X9.62.
  *
  * @since 0.9.9
  */
 final class ECConstants {
 
     /**
-     * Constructor. The curve, domain and provider lookups below all run in the
+     * <p>Constructor. The curve, domain and provider lookups below all run in the
      * static initializer, so an instance holds nothing.
      */
     ECConstants() {}
 
-    /** True to log the parameter verification. */
+    /** <p>True to log the parameter verification. */
     private static final boolean DEBUG = false;
 
     /**
-     * Logs a debug message.
+     * <p>Logs a debug message.
      *
      * @param s the message to log
      */
@@ -40,7 +40,7 @@ final class ECConstants {
     }
 
     /**
-     * Logs a debug message with a cause.
+     * <p>Logs a debug message with a cause.
      *
      * @param s the message to log
      * @param t the error to log with the message
@@ -53,7 +53,7 @@ final class ECConstants {
         }
     }
 
-    /** True when Bouncy Castle is present. */
+    /** <p>True when Bouncy Castle is present. */
     private static final boolean BC_AVAILABLE;
 
     static {
@@ -78,44 +78,44 @@ final class ECConstants {
     }
 
     /**
-     * Return whether Bouncy Castle is available.
+     * <p>Return whether Bouncy Castle is available.
      * @return whether BC available
      */
     public static boolean isBCAvailable() { return BC_AVAILABLE; }
 
-    /** The parameters of one elliptic curve. */
+    /** <p>The parameters of one elliptic curve. */
     private static class ECParms {
         /**
-         * Prime modulus p.
+         * <p>Prime modulus p.
          */
         public final String ps;
         /**
-         * Order n.
+         * <p>Order n.
          */
         public final String ns;
         /**
-         * Seed for the SHA-1 based generation algorithm.
+         * <p>Seed for the SHA-1 based generation algorithm.
          */
         public final String ss;
         /**
-         * Coefficient b.
+         * <p>Coefficient b.
          */
         public final String bs;
         /**
-         * Base point x coordinate (Gx).
+         * <p>Base point x coordinate (Gx).
          */
         public final String gxs;
         /**
-         * Base point y coordinate (Gy).
+         * <p>Base point y coordinate (Gy).
          */
         public final String gys;
-        /** The A coefficient of the curve, minus three. */
+        /** <p>The A coefficient of the curve, minus three. */
         private static final BigInteger A = new NativeBigInteger("-3");
-        /** The cofactor of the curve, one. */
+        /** <p>The cofactor of the curve, one. */
         private static final int H = 1;
 
         /**
-         * P and N in decimal, no spaces;
+         * <p>P and N in decimal, no spaces;
          * Seed, B, Gx, Gy in hex, spaces allowed.
          *
          * @param pss prime p, decimal
@@ -130,7 +130,7 @@ final class ECConstants {
         }
 
         /**
-         * Generate the EC parameter spec.
+         * <p>Generate the EC parameter spec.
          *
          * @return the EC parameter spec
          */
@@ -154,7 +154,7 @@ final class ECConstants {
 
 
 
-    /** The parameters of the P-256 curve. */
+    /** <p>The parameters of the P-256 curve. */
     private static final ECParms PARM_P256 = new ECParms(
         // P N Seed B Gx Gy
             "1157920892103562487626974469494075735300861434152903141955" +
@@ -171,7 +171,7 @@ final class ECConstants {
     );
 
 
-    /** The parameters of the P-384 curve. */
+    /** <p>The parameters of the P-384 curve. */
     private static final ECParms PARM_P384 = new ECParms(
         // P N Seed B Gx Gy
             "3940200619639447921227904010014361380507973927046544666794" +
@@ -188,7 +188,7 @@ final class ECConstants {
     );
 
 
-    /** The parameters of the P-521 curve. */
+    /** <p>The parameters of the P-521 curve. */
     private static final ECParms PARM_P521 = new ECParms(
             "686479766013060971498190079908139321726943530014330540939" +
             "446345918554318339765605212255964066145455497729631139148" +
@@ -209,7 +209,7 @@ final class ECConstants {
     );
 
     /**
-     * Generate a spec from a curve name.
+     * <p>Generate a spec from a curve name.
      *
      * @param name the standard curve name, e.g. secp256r1
      * @return null if fail
@@ -246,7 +246,7 @@ final class ECConstants {
     }
 
     /**
-     * Tries curve name1, then name2, then creates new from parms.
+     * <p>Tries curve name1, then name2, then creates new from parms.
      *
      * @param name1 the first standard curve name to try
      * @param name2 null to skip
@@ -267,21 +267,21 @@ final class ECConstants {
     }
 
     /**
-     * P256_SPEC.
+     * <p>P256_SPEC.
      */
     public static final ECParameterSpec P256_SPEC = genSpec("secp256r1", "P-256", PARM_P256);
     /**
-     * P384_SPEC.
+     * <p>P384_SPEC.
      */
     public static final ECParameterSpec P384_SPEC = genSpec("secp384r1", "P-384", PARM_P384);
     /**
-     * P521_SPEC.
+     * <p>P521_SPEC.
      */
     public static final ECParameterSpec P521_SPEC = genSpec("secp521r1", "P-521", PARM_P521);
 
 
     /**
-     * There is no {@link java.security.spec.ECParameterSpec#equals}.
+     * <p>There is no {@link java.security.spec.ECParameterSpec#equals}.
      * Needed to load family keys on Android via {@link net.i2p.crypto.SigUtil#fromJavaKey}.
      *
      * @param s1 the spec being compared; null is tolerated only if {@code s2} is also null

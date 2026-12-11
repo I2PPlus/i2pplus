@@ -8,7 +8,7 @@ import java.util.Properties;
 import org.junit.Test;
 
 /**
- * The first line of a SAM connection decides whether there is a SAM session at
+ * <p>The first line of a SAM connection decides whether there is a SAM session at
  * all. Anything that is not {@code HELLO VERSION}, a browser's
  * {@code POST / HTTP/1.1} to the SAM port included, used to be logged and then
  * answered with {@code HELLO REPLY RESULT=OK}, so the lines that followed it ran
@@ -18,10 +18,10 @@ import org.junit.Test;
  */
 public class SAMHelloGateTest {
 
-    /** Holds no state; each case parses one line. */
+    /** <p>Holds no state; each case parses one line. */
     public SAMHelloGateTest() {}
 
-    /** The hello the protocol defines, with and without the optional range. */
+    /** <p>The hello the protocol defines, with and without the optional range. */
     @Test
     public void aSamHelloPassesTheGate() {
         assertTrue(hello("HELLO VERSION"));
@@ -30,7 +30,7 @@ public class SAMHelloGateTest {
     }
 
     /**
-     * A browser reaching the SAM port, and a SAM command sent before the
+     * <p>A browser reaching the SAM port, and a SAM command sent before the
      * hello. None of these open a session.
      */
     @Test

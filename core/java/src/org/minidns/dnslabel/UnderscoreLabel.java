@@ -11,13 +11,13 @@
 package org.minidns.dnslabel;
 
 /**
- * A DNS label which begins with an underscore ('_').
+ * <p>A DNS label which begins with an underscore ('_').
  *
  */
 public final class UnderscoreLabel extends NonLdhLabel {
 
     /**
-     * Create label
+     * <p>Create label
      *
      * @param label the label text, which must start with an underscore
      */
@@ -26,7 +26,7 @@ public final class UnderscoreLabel extends NonLdhLabel {
     }
 
     /**
-     * Test for the DNS label form service records use (for example _tcp, _sip and
+     * <p>Test for the DNS label form service records use (for example _tcp, _sip and
      * _xmpp-client), which is any label whose first character is an underscore.
      *
      * @param label the label to test

@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the coupling between the two halves of the pool recovery pair - the
+ * <p>Tests the coupling between the two halves of the pool recovery pair - the
  * consecutive-failure count that starts a cool-off and the cool-off itself.
  * <p>Each half hill-climbs on the same build success rate and each moves in its
  * punishing direction when builds look weak: the count falls, the cool lengthens.
@@ -22,20 +22,20 @@ import org.junit.Test;
  */
 public class TunerPoolRecoveryPairTest {
 
-    /** The shipped floor for the consecutive-failure count. */
+    /** <p>The shipped floor for the consecutive-failure count. */
     private static final int FLOOR = 5;
-    /** The ceiling for the pool cool-off, one build round. */
+    /** <p>The ceiling for the pool cool-off, one build round. */
     private static final int COOL_CEILING_MS = Tuner.POOL_BACKOFF_CEILING_MS;
 
     /**
-     * JUnit creates one instance per test method; every value under test is
+     * <p>JUnit creates one instance per test method; every value under test is
      * passed in, so the instance holds no state.
      */
     public TunerPoolRecoveryPairTest() {
     }
 
     /**
-     * The measured live state is the corner: the count at its floor and the cool
+     * <p>The measured live state is the corner: the count at its floor and the cool
      * at its ceiling.
      */
     @Test
@@ -43,20 +43,20 @@ public class TunerPoolRecoveryPairTest {
         assertTrue(Tuner.poolRecoveryPairAtCorner(5, FLOOR, 15_000, COOL_CEILING_MS));
     }
 
-    /** A count one step above its floor is not the corner - the pair has room. */
+    /** <p>A count one step above its floor is not the corner - the pair has room. */
     @Test
     public void aCountAboveTheFloorIsNotTheCorner() {
         assertFalse(Tuner.poolRecoveryPairAtCorner(FLOOR + 2, FLOOR, 15_000, COOL_CEILING_MS));
     }
 
-    /** A short cool is not the corner however sensitive the count is. */
+    /** <p>A short cool is not the corner however sensitive the count is. */
     @Test
     public void aShortCoolIsNotTheCorner() {
         assertFalse(Tuner.poolRecoveryPairAtCorner(FLOOR, FLOOR, 1_000, COOL_CEILING_MS));
     }
 
     /**
-     * The boundary is half the ceiling: the ceiling is itself one build round, so
+     * <p>The boundary is half the ceiling: the ceiling is itself one build round, so
      * half of it is already long enough to cost a pool a pass of the tuning cycle.
      */
     @Test
@@ -66,7 +66,7 @@ public class TunerPoolRecoveryPairTest {
     }
 
     /**
-     * The escape has to be reachable: the count's range must be wide enough above
+     * <p>The escape has to be reachable: the count's range must be wide enough above
      * its floor that walking tolerance up actually leaves the corner.
      */
     @Test

@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * When the adaptive build timeout is recalculated from the sliding results window
+ * <p>When the adaptive build timeout is recalculated from the sliding results window
  * (A16). The trigger used to re-read the shared write counter and test it twice,
  * so with builds recorded concurrently the counter could pass the boundary
  * between the two reads - or between one thread's write and its check - and no
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class AdaptiveTimeoutRecalcTest {
 
     /**
-     * Nothing is recalculated before a full period of builds has been recorded.
+     * <p>Nothing is recalculated before a full period of builds has been recorded.
      */
     @Test
     public void testNothingFiresBeforeTheFirstPeriod() {
@@ -32,7 +32,7 @@ public class AdaptiveTimeoutRecalcTest {
     }
 
     /**
-     * Exactly one recalculation per period, on the nose.
+     * <p>Exactly one recalculation per period, on the nose.
      */
     @Test
     public void testExactlyOneFirePerPeriod() {
@@ -49,7 +49,7 @@ public class AdaptiveTimeoutRecalcTest {
     }
 
     /**
-     * Builds are recorded from several pool threads at once. Each build owns one
+     * <p>Builds are recorded from several pool threads at once. Each build owns one
      * sequence number, so the periods still each get exactly one recalculation no
      * matter how the threads interleave - the property the counter re-read lost.
      *

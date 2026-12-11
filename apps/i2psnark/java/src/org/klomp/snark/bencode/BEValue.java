@@ -13,18 +13,19 @@ import net.i2p.data.DataHelper;
 
 import java.nio.charset.StandardCharsets;
 /**
+ * <p>
  * Holds different types that a bencoded byte array can represent. You need to call the correct get
  * method to get the correct java type object. If the BEValue wasn't actually of the requested type
  * you will get a InvalidBEncodingException.
  */
 public class BEValue {
     /**
-     * The decoded value - a byte array, a Number, a List or a Map.
+     * <p>The decoded value - a byte array, a Number, a List or a Map.
      */
     private final Object value;
 
     /**
-     * Creates a new BEValue wrapping a byte array.
+     * <p>Creates a new BEValue wrapping a byte array.
      *
      * @param value the byte array value to wrap
      */
@@ -33,7 +34,7 @@ public class BEValue {
     }
 
     /**
-     * Creates a new BEValue wrapping a Number.
+     * <p>Creates a new BEValue wrapping a Number.
      *
      * @param value the Number value to wrap
      */
@@ -42,7 +43,7 @@ public class BEValue {
     }
 
     /**
-     * Creates a new BEValue wrapping a List.
+     * <p>Creates a new BEValue wrapping a List.
      *
      * @param value the List value to wrap
      */
@@ -51,7 +52,7 @@ public class BEValue {
     }
 
     /**
-     * Creates a new BEValue wrapping a Map.
+     * <p>Creates a new BEValue wrapping a Map.
      *
      * @param value the Map value to wrap
      */
@@ -60,6 +61,7 @@ public class BEValue {
     }
 
     /**
+     * <p>
      * Returns this BEValue as a String. This operation only succeeds when the BEValue is a byte[],
      * otherwise it will throw a InvalidBEncodingException. The byte[] will be interpreted as UTF-8
      * encoded characters.
@@ -76,6 +78,7 @@ public class BEValue {
     }
 
     /**
+     * <p>
      * Returns this BEValue as a byte[]. This operation only succeeds when the BEValue is actually a
      * byte[], otherwise it will throw a InvalidBEncodingException.
      *
@@ -91,6 +94,7 @@ public class BEValue {
     }
 
     /**
+     * <p>
      * Returns this BEValue as a Number. This operation only succeeds when the BEValue is actually a
      * Number, otherwise it will throw a InvalidBEncodingException.
      *
@@ -106,7 +110,7 @@ public class BEValue {
     }
 
     /**
-     * Returns this BEValue as int. This operation only succeeds when the BEValue is actually a
+     * <p>Returns this BEValue as int. This operation only succeeds when the BEValue is actually a
      * Number, otherwise it will throw a InvalidBEncodingException. The returned int is the result
      * of {@code Number.intValue()}.
      *
@@ -118,7 +122,7 @@ public class BEValue {
     }
 
     /**
-     * Returns this BEValue as long. This operation only succeeds when the BEValue is actually a
+     * <p>Returns this BEValue as long. This operation only succeeds when the BEValue is actually a
      * Number, otherwise it will throw a InvalidBEncodingException. The returned long is the result
      * of {@code Number.longValue()}.
      *
@@ -130,6 +134,7 @@ public class BEValue {
     }
 
     /**
+     * <p>
      * Returns this BEValue as a List of BEValues. This operation only succeeds when the BEValue is
      * actually a List, otherwise it will throw a InvalidBEncodingException.
      *
@@ -146,7 +151,7 @@ public class BEValue {
     }
 
     /**
-     * Returns this BEValue as a Map of BEValue keys and BEValue values. This operation only
+     * <p>Returns this BEValue as a Map of BEValue keys and BEValue values. This operation only
      * succeeds when the BEValue is actually a Map, otherwise it will throw a
      * InvalidBEncodingException.
      *
@@ -163,7 +168,7 @@ public class BEValue {
     }
 
     /**
-     * Returns the untyped value contained in this BEValue.
+     * <p>Returns the untyped value contained in this BEValue.
      *
      * @return the underlying value (byte[], Number, List, or Map)
      */

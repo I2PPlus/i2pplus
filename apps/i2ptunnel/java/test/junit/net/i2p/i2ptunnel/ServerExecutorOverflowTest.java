@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.Test;
 
 /**
- * {@link TunnelControllerGroup#createServerExecutor(int, AtomicLong)} overflow
+ * <p>{@link TunnelControllerGroup#createServerExecutor(int, AtomicLong)} overflow
  * semantics.
  *
  * <p>Regression guard for the accept-loop starvation bug: the shared server
@@ -28,7 +28,7 @@ import org.junit.Test;
 public class ServerExecutorOverflowTest {
 
     /**
-     * The bounded queue (1024) must be FULL before a submission is rejected; a
+     * <p>The bounded queue (1024) must be FULL before a submission is rejected; a
      * rejection must surface as a {@link RejectedExecutionException} rather than
      * running the handler inline on the submitting (accept-loop) thread.
      *
@@ -70,7 +70,7 @@ public class ServerExecutorOverflowTest {
     }
 
     /**
-     * A pool with free capacity still accepts and runs the task (no regression of
+     * <p>A pool with free capacity still accepts and runs the task (no regression of
      * normal dispatching).
      */
     @Test
@@ -91,7 +91,7 @@ public class ServerExecutorOverflowTest {
     }
 
     /**
-     * Worker threads are daemon (verified across normal test runs) and named.
+     * <p>Worker threads are daemon (verified across normal test runs) and named.
      *
      * @throws InterruptedException if the wait for the task to report its thread is
      *                              interrupted
@@ -114,7 +114,7 @@ public class ServerExecutorOverflowTest {
     }
 
     /**
-     * Idle core threads must expire after the keepalive period, not live
+     * <p>Idle core threads must expire after the keepalive period, not live
      * forever.  Without {@code allowCoreThreadTimeOut(true)}, the
      * core==max pool with LinkedBlockingQueue never reclaims threads,
      * causing unbounded growth (1200+ TunSvEx threads under load).
@@ -156,7 +156,7 @@ public class ServerExecutorOverflowTest {
     }
 
     /**
-     * Blocks a pool worker until the test releases it, restoring the interrupt flag
+     * <p>Blocks a pool worker until the test releases it, restoring the interrupt flag
      * rather than letting an interrupt escape the task.
      *
      * @param l the latch the worker waits on until the test counts it down

@@ -21,7 +21,7 @@ import net.i2p.util.EventDispatcher;
 import net.i2p.util.Log;
 
 /**
- * Base client class that sets up an I2P Datagram server destination.
+ * <p>Base client class that sets up an I2P Datagram server destination.
  * The UDP side is not implemented here, as there are at least
  * two possibilities:
  * <p>
@@ -43,32 +43,32 @@ import net.i2p.util.Log;
 
 public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sink {
 
-    /** The log this server writes to, distinct from the console-bound {@link #l}. */
+    /** <p>The log this server writes to, distinct from the console-bound {@link #l}. */
     private final Log _log;
 
-    /** Held while shutting down and reconfiguring, so those cannot overlap. */
+    /** <p>Held while shutting down and reconfiguring, so those cannot overlap. */
     private final Object lock = new Object();
 
-    /** Held while a read or write is in flight on the client's socket. */
+    /** <p>Held while a read or write is in flight on the client's socket. */
     protected Object slock = new Object();
 
-    /** The logging facility the owning tunnel reports through. */
+    /** <p>The logging facility the owning tunnel reports through. */
     protected Logging l;
 
-    /** Reads wait forever unless the config says otherwise. */
+    /** <p>Reads wait forever unless the config says otherwise. */
     private static final long DEFAULT_READ_TIMEOUT = -1;
-    /** Default timeout to 3 minutes - override if desired. */
+    /** <p>Default timeout to 3 minutes - override if desired. */
     protected long readTimeout = DEFAULT_READ_TIMEOUT;
 
-    /** The session carrying the datagrams. */
+    /** <p>The session carrying the datagrams. */
     private I2PSession _session;
-    /** Reads datagrams arriving from I2P. */
+    /** <p>Reads datagrams arriving from I2P. */
     private Source _i2pSource;
-    /** Sends datagrams out over I2P. */
+    /** <p>Sends datagrams out over I2P. */
     private Sink _i2pSink;
 
     /**
-     * Creates a UDP server tunnel using the private key in the given file.
+     * <p>Creates a UDP server tunnel using the private key in the given file.
      *
      * @param privkey file containing the private key for the destination
      * @param privkeyname name of the private key file
@@ -91,7 +91,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Opens the session and wires up the source and sink.
+     * <p>Opens the session and wires up the source and sink.
      *
      * @param privData the private key data to open with
      * @param l where to log
@@ -116,7 +116,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Starts the tunnel and begins processing datagrams.
+     * <p>Starts the tunnel and begins processing datagrams.
      * Classes should override to start UDP side as well.
      *
      * @since 0.9.53
@@ -134,7 +134,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Sets the read idle timeout for newly-created connections (in
+     * <p>Sets the read idle timeout for newly-created connections (in
      * milliseconds). After this time expires without data being received from
      * the I2P network, the connection itself will be closed.
      *
@@ -145,7 +145,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Read idle timeout for newly-created connections (in milliseconds).
+     * <p>Read idle timeout for newly-created connections (in milliseconds).
      *
      * @return the read timeout used for connections, or -1 for no timeout
      */
@@ -154,7 +154,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Closes the tunnel and destroys the session.
+     * <p>Closes the tunnel and destroys the session.
      *
      * @param forced if true, force immediate close without graceful shutdown
      * @return true if closed successfully
@@ -184,7 +184,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Sets the receiver of the UDP datagrams from I2P.
+     * <p>Sets the receiver of the UDP datagrams from I2P.
      * Subclass must call this after constructor and before {@link #start()}.
      *
      * @param s the sink to receive incoming datagrams
@@ -195,7 +195,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Starts the I2P source to begin receiving datagrams.
+     * <p>Starts the I2P source to begin receiving datagrams.
      *
      * @since 0.9.53
      */
@@ -204,7 +204,7 @@ public class I2PTunnelUDPServerBase extends I2PTunnelTask implements Source, Sin
     }
 
     /**
-     * Sends data through the I2P sink.
+     * <p>Sends data through the I2P sink.
      *
      * @param to the destination to send to
      * @param fromPort I2CP source port, 0-65535

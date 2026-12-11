@@ -59,85 +59,85 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.ThreadNames;
 
 /**
- * Bridge the router and the client - managing state for a client.
+ * <p>Bridge the router and the client - managing state for a client.
  * <p>
  * As of release 0.9.21, multiple sessions are supported on a single
  * I2CP connection. These sessions share tunnels and some configuration.
  *
  */
 class ClientConnectionRunner {
-    /** Logger for the runner. */
+    /** <p>Logger for the runner. */
     protected final Log _log;
-    /** Router context. */
+    /** <p>Router context. */
     protected final RouterContext _context;
-    /** Client manager managing this runner. */
+    /** <p>Client manager managing this runner. */
     protected final ClientManager _manager;
-    /** Socket for this particular peer connection. */
+    /** <p>Socket for this particular peer connection. */
     private final Socket _socket;
-    /** Output stream of the socket that I2CP messages bound to the client should be written to. */
+    /** <p>Output stream of the socket that I2CP messages bound to the client should be written to. */
     private OutputStream _out;
 
-    /** The client's sessions, by destination hash. */
+    /** <p>The client's sessions, by destination hash. */
     private final ConcurrentHashMap<Hash, SessionParams> _sessions;
 
-    /** The client's version string. */
+    /** <p>The client's version string. */
     private String _clientVersion;
     /**
-     * Mapping of MessageId to Payload, storing messages for retrieval.
+     * <p>Mapping of MessageId to Payload, storing messages for retrieval.
      * Unused for {@code i2cp.fastReceive} = "true" (_dontSendMSMOnRecive = true).
      */
     private final Map<MessageId, Payload> _messages;
-    /** Lease set publish failures in a row. */
+    /** <p>Lease set publish failures in a row. */
     private int _consecutiveLeaseRequestFails;
-    /** When a lease set publish last failed. */
+    /** <p>When a lease set publish last failed. */
     private long _lastLeaseFailTime;
     /**
-     * Set of messageIds created but not yet ACCEPTED.
+     * <p>Set of messageIds created but not yet ACCEPTED.
      * Unused for {@code i2cp.messageReliability} = "none" (_dontSendMSM = true).
      */
     private final Set<MessageId> _acceptedPending;
-    /** Reads and processes incoming I2CP messages from the client. */
+    /** <p>Reads and processes incoming I2CP messages from the client. */
     protected I2CPMessageReader _reader;
-    /** Used for all sessions, which must all have the same crypto keys. */
+    /** <p>Used for all sessions, which must all have the same crypto keys. */
     private SessionKeyManager _sessionKeyManager;
-    /** Used for leaseSets sent to and received from this client. */
+    /** <p>Used for leaseSets sent to and received from this client. */
     private FloodfillNetworkDatabaseFacade _floodfillNetworkDatabaseFacade;
     /**
-     * This contains the last 10 MessageIds that have had their (non-ack) status
+     * <p>This contains the last 10 MessageIds that have had their (non-ack) status
      * delivered to the client (so that we can be sure only to update when necessary).
      */
     private final List<MessageId> _alreadyProcessed;
-    /** The thread writing replies to the client. */
+    /** <p>The thread writing replies to the client. */
     private ClientWriterRunner _writer;
-    /** True once the connection has been shut down. */
+    /** <p>True once the connection has been shut down. */
     private volatile boolean _dead;
-    /** For outbound traffic. True if {@code i2cp.messageReliability} = "none". @since 0.8.1. */
+    /** <p>For outbound traffic. True if {@code i2cp.messageReliability} = "none". @since 0.8.1. */
     private boolean _dontSendMSM;
-    /** For inbound traffic. True if {@code i2cp.fastReceive} = "true". @since 0.9.4. */
+    /** <p>For inbound traffic. True if {@code i2cp.fastReceive} = "true". @since 0.9.4. */
     private boolean _dontSendMSMOnReceive;
-    /** Counter handing out message ids. */
+    /** <p>Counter handing out message ids. */
     private final AtomicInteger _messageId; // messageId counter
-    /** Hash of the client's encrypted lease set. */
+    /** <p>Hash of the client's encrypted lease set. */
     private Hash _encryptedLSHash;
 
-    /** Largest message id before wrapping. */
+    /** <p>Largest message id before wrapping. */
     private static final int MAX_MESSAGE_ID = 0x4000000;
 
     /**
-     * Disconnect after this many consecutive LeaseSet request failures.
+     * <p>Disconnect after this many consecutive LeaseSet request failures.
      * Increased from 5 to 10 to tolerate brief I2CP stalls without mass-disconnect;
      * see {@link #failLeaseRequest(LeaseRequestState)} decay handling.
      */
     private static final int MAX_LEASE_FAILS = 10;
-    /** Reset consecutive-fail counter if this much time has elapsed since last failure. */
+    /** <p>Reset consecutive-fail counter if this much time has elapsed since last failure. */
     private static final long LEASE_FAIL_DECAY_MS = 5*60*1000;
-    /** Socket buffer size, in bytes. */
+    /** <p>Socket buffer size, in bytes. */
     private static final int BUF_SIZE = 32*1024;
-    /** Sessions allowed per client connection. */
+    /** <p>Sessions allowed per client connection. */
     private static final int MAX_SESSIONS = 4;
 
     /**
-     * Maximum number of unclaimed messages to buffer per client connection.
+     * <p>Maximum number of unclaimed messages to buffer per client connection.
      * Prevents unbounded memory growth if the client is slow to consume.
      *
      * @since 0.9.70
@@ -145,39 +145,39 @@ class ClientConnectionRunner {
     private static final int MAX_BUFFERED_MESSAGES = 1024;
 
     /**
-     * Config keys for tag counts and send options.
+     * <p>Config keys for tag counts and send options.
      *
      * @since 0.9.2
      */
     private static final String PROP_TAGS = "crypto.tagsToSend";
-    /** Config key for the low tag threshold. */
+    /** <p>Config key for the low tag threshold. */
     private static final String PROP_THRESH = "crypto.lowTagThreshold";
 
     /**
-     * For multisession.
+     * <p>For multisession.
      *
      * @since 0.9.21
      */
     private static class SessionParams {
-        /** The session's destination. */
+        /** <p>The session's destination. */
         final Destination dest;
-        /** True for the client's primary session. */
+        /** <p>True for the client's primary session. */
         final boolean isPrimary;
-        /** Id identifying the session in the stream. */
+        /** <p>Id identifying the session in the stream. */
         SessionId sessionId;
-        /** The session's negotiated config. */
+        /** <p>The session's negotiated config. */
         SessionConfig config;
-        /** State of the current lease set request. */
+        /** <p>State of the current lease set request. */
         LeaseRequestState leaseRequest;
-        /** Timer re-requesting the lease set. */
+        /** <p>Timer re-requesting the lease set. */
         Rerequest rerequestTimer;
-        /** Current lease set, possibly decrypted. */
+        /** <p>Current lease set, possibly decrypted. */
         LeaseSet currentLeaseSet;
-        /** Encrypted lease set, present only if the client uses encrypted lease sets. */
+        /** <p>Encrypted lease set, present only if the client uses encrypted lease sets. */
         LeaseSet currentEncryptedLeaseSet;
 
         /**
-         * Holds one client session's state.
+         * <p>Holds one client session's state.
          *
          * @param d the session's destination
          * @param isPrimary true for the primary session
@@ -189,7 +189,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Create a new runner against the given socket.
+     * <p>Create a new runner against the given socket.
      *
      * @param context the router context
      * @param manager the client manager
@@ -208,12 +208,12 @@ class ClientConnectionRunner {
         _messageId = new AtomicInteger(_context.random().nextInt());
     }
 
-    /** Counter naming the client connections. */
-    /** The writer thread numbers, harvested back when a writer thread finishes. */
+    /** <p>Counter naming the client connections. */
+    /** <p>The writer thread numbers, harvested back when a writer thread finishes. */
     private static final ThreadNames.Pool _writerNames = new ThreadNames.Pool();
 
     /**
-     * Actually run the connection - listen for I2CP messages and respond.  This
+     * <p>Actually run the connection - listen for I2CP messages and respond.  This
      * is the main driver for this class, though it gets all its meat from the
      * {@link net.i2p.data.i2cp.I2CPMessageReader I2CPMessageReader}.
      *
@@ -232,7 +232,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Allow override for testing.
+     * <p>Allow override for testing.
      *
      * @return the message event listener
      * @since 0.9.8
@@ -242,7 +242,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Die a horrible death. Cannot be restarted.
+     * <p>Die a horrible death. Cannot be restarted.
      */
     public synchronized void stopRunning() {
         if (_dead) return;
@@ -289,7 +289,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * The address of the client socket.
+     * <p>The address of the client socket.
      *
      * @return the client's InetAddress
      * @since 0.9.66
@@ -299,7 +299,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Current client's config,
+     * <p>Current client's config,
      * will be null if session not found
      * IS subsession aware.
      *
@@ -315,7 +315,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Current client's config,
+     * <p>Current client's config,
      * will be null if session not found
      * IS subsession aware.
      * Returns null if id is null.
@@ -335,7 +335,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Primary client's config,
+     * <p>Primary client's config,
      * will be null if session not set up.
      *
      * @return the primary config, or null if not set up
@@ -350,7 +350,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * The client version.
+     * <p>The client version.
      *
      * @param version the client version string
      * @since 0.9.7
@@ -360,7 +360,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * The client version.
+     * <p>The client version.
      *
      * @return null if unknown or less than 0.8.7
      * @since 0.9.7
@@ -370,7 +370,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * The current client's SessionKeyManager.
+     * <p>The current client's SessionKeyManager.
      * As of 0.9.44, returned implementation varies based on supported encryption types.
      *
      * @return the session key manager
@@ -378,7 +378,7 @@ class ClientConnectionRunner {
     public SessionKeyManager getSessionKeyManager() { return _sessionKeyManager; }
 
     /**
-     * Currently allocated leaseSet.
+     * <p>Currently allocated leaseSet.
      * IS subsession aware. Returns primary leaseset only.
      *
      * @param h the session hash
@@ -393,7 +393,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Equivalent to {@link #getConfig}.getDestination().calculateHash();
+     * <p>Equivalent to {@link #getConfig}.getDestination().calculateHash();
      * will be null before session is established
      * Not subsession aware. Returns primary session hash.
      * Don't use if you can help it.
@@ -407,7 +407,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Return the hash for the given ID.
+     * <p>Return the hash for the given ID.
      *
      * @param id the session id
      * @return hash or null if unknown
@@ -422,7 +422,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Return the dest for the given ID.
+     * <p>Return the dest for the given ID.
      *
      * @param id the session id
      * @return dest or null if unknown
@@ -437,7 +437,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Subsession aware.
+     * <p>Subsession aware.
      *
      * @param h the local target
      * @return current client's sessionId or null if not yet set or not a valid hash
@@ -450,7 +450,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Subsession aware.
+     * <p>Subsession aware.
      *
      * @return all current client's sessionIds, non-null
      * @since 0.9.21
@@ -465,7 +465,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Subsession aware.
+     * <p>Subsession aware.
      *
      * @return all current client's destinations, non-null
      * @since 0.9.21
@@ -477,7 +477,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * To be called only by {@link ClientManager}.
+     * <p>To be called only by {@link ClientManager}.
      *
      * @param hash for the session
      * @param id the session id to set
@@ -493,7 +493,7 @@ class ClientConnectionRunner {
      }
 
     /**
-     * Kill the session. Caller must kill runner if none left.
+     * <p>Kill the session. Caller must kill runner if none left.
      * If the session is primary and there are subsessions, this removes all subsessions also.
      *
      * @param id the session id to remove
@@ -554,7 +554,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Data for the current leaseRequest, or null if there is no active leaseSet request.
+     * <p>Data for the current leaseRequest, or null if there is no active leaseSet request.
      * Not subsession aware. Returns primary ID only.
      *
      * @param h the session hash
@@ -568,7 +568,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Fail the given lease request and track consecutive failures.
+     * <p>Fail the given lease request and track consecutive failures.
      * The counter decays after {@link #LEASE_FAIL_DECAY_MS} of no failures,
      * so a brief I2CP stall does not permanently prime a disconnect.
      * Counter resets to zero on successful LeaseSet receipt.
@@ -616,14 +616,14 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Already closed?
+     * <p>Already closed?
      *
      * @return true if the runner is dead
      */
     boolean isDead() { return _dead; }
 
     /**
-     * Only call if _dontSendMSMOnReceive is false, otherwise will always be null.
+     * <p>Only call if _dontSendMSMOnReceive is false, otherwise will always be null.
      *
      * @param id the message id
      * @return the payload, or null
@@ -633,7 +633,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Only call if _dontSendMSMOnReceive is false.
+     * <p>Only call if _dontSendMSMOnReceive is false.
      *
      * @param id the message id
      * @param payload the payload to store
@@ -660,7 +660,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Only call if _dontSendMSMOnReceive is false.
+     * <p>Only call if _dontSendMSMOnReceive is false.
      *
      * @param id the message id to remove
      */
@@ -669,7 +669,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Caller must send a SessionStatusMessage to the client with the returned code.
+     * <p>Caller must send a SessionStatusMessage to the client with the returned code.
      * Caller must call disconnectClient() on failure.
      * Side effect: Sets the session ID.
      *
@@ -788,7 +788,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Send a notification to the client that their message (id specified) was
+     * <p>Send a notification to the client that their message (id specified) was
      * delivered (or failed delivery)
      * Note that this sends the Guaranteed status codes, even though we only support best effort.
      * Doesn't do anything if {@code i2cp.messageReliability} = "none"
@@ -810,7 +810,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Called after a new leaseSet is granted by the client and the NetworkDb has been
+     * <p>Called after a new leaseSet is granted by the client and the NetworkDb has been
      * updated.  This takes care of all the LeaseRequestState stuff (including firing any jobs).
      *
      * @param ls if encrypted, the encrypted LS, not the decrypted one
@@ -852,7 +852,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Call after destinationEstablished(),
+     * <p>Call after destinationEstablished(),
      * when an encrypted leaseset is created, so we know it's local.
      * Add to the clients list. Check for a dup hash.
      * Caller must call runner.disconnectClient() on failure.
@@ -876,7 +876,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Send a DisconnectMessage and log with level Log.ERROR.
+     * <p>Send a DisconnectMessage and log with level Log.ERROR.
      * This is always bad.
      * See {@link net.i2p.router.client.ClientMessageEventListener#handleCreateSession}
      * for why we don't send a SessionStatusMessage when we do this.
@@ -886,7 +886,7 @@ class ClientConnectionRunner {
     void disconnectClient(String reason) {disconnectClient(reason, Log.ERROR);}
 
     /**
-     * Disconnect the client with the given reason and log level.
+     * <p>Disconnect the client with the given reason and log level.
      *
      * @param reason will be truncated to 255 bytes
      * @param logLevel accepted but never read; the disconnect is logged at WARN
@@ -913,7 +913,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Distribute the message.  If the dest is local, it blocks until its passed
+     * <p>Distribute the message.  If the dest is local, it blocks until its passed
      * to the target ClientConnectionRunner (which then fires it into a MessageReceivedJob).
      * If the dest is remote, it blocks until it is added into the ClientMessagePool.
      *
@@ -947,7 +947,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Send a notification to the client that their message (id specified) was accepted
+     * <p>Send a notification to the client that their message (id specified) was accepted
      * for delivery (but not necessarily delivered)
      * Doesn't do anything if {@code i2cp.messageReliability} = "none"
      * or if the nonce is 0.
@@ -976,7 +976,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Synchronously deliver the message to the current runner
+     * <p>Synchronously deliver the message to the current runner
      * <p>
      * Failure indication is available as of 0.9.29.
      * Fails on e.g. queue overflow to client, client dead, etc.
@@ -993,7 +993,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Synchronously deliver the message to the current runner
+     * <p>Synchronously deliver the message to the current runner
      * <p>
      * Failure indication is available as of 0.9.29.
      * Fails on e.g. queue overflow to client, client dead, etc.
@@ -1015,7 +1015,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Send async abuse message to the client.
+     * <p>Send async abuse message to the client.
      *
      * @param dest the offending destination
      * @param reason the human-readable description of the abuse
@@ -1027,7 +1027,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Re-queue the pending lease request after netdb publish() rejected the
+     * <p>Re-queue the pending lease request after netdb publish() rejected the
      * client's LeaseSet as expired (client clock skew or slow signing). The
      * same LeaseRequestState is re-run so the session slot, callbacks, and
      * deadline stay intact while the job recomputes lease end times against
@@ -1057,7 +1057,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Request that a particular client authorize the Leases contained in the
+     * <p>Request that a particular client authorize the Leases contained in the
      * LeaseSet, after which the onCreateJob is queued up.  If that doesn't occur
      * within the timeout specified, queue up the onFailedJob.  This call does not
      * block.
@@ -1218,21 +1218,21 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Re-requests a lease set until it is published.
+     * <p>Re-requests a lease set until it is published.
      */
     @SuppressWarnings("ReferenceEquality")
     private class Rerequest extends SimpleTimer2.TimedEvent {
-        /** The lease set being published. */
+        /** <p>The lease set being published. */
         private final LeaseSet _ls;
-        /** When the re-request gives up. */
+        /** <p>When the re-request gives up. */
         private final long _expirationTime;
-        /** Job run when the publish succeeds. */
+        /** <p>Job run when the publish succeeds. */
         private final Job _onCreate;
-        /** Job run when the publish fails. */
+        /** <p>Job run when the publish fails. */
         private final Job _onFailed;
 
         /**
-         * Caller must schedule().
+         * <p>Caller must schedule().
          *
          * @param ls dest must be set
          * @param expirationTime when the re-request gives up
@@ -1266,7 +1266,7 @@ class ClientConnectionRunner {
         }
     }
 
-    /** The client was disconnected. */
+    /** <p>The client was disconnected. */
     void disconnected() {
         if (_log.shouldWarn())
             _log.warn("Client disconnected -> Stopping the connection runner");
@@ -1274,14 +1274,14 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Check if the runner is dead.
+     * <p>Check if the runner is dead.
      *
      * @return true if the runner is dead
      */
     boolean getIsDead() { return _dead; }
 
     /**
-     * Not thread-safe. Blocking. Only used for external sockets.
+     * <p>Not thread-safe. Blocking. Only used for external sockets.
      * ClientWriterRunner thread is the only caller.
      * Others must use doSend().
      *
@@ -1310,7 +1310,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Actually send the I2CPMessage to the peer through the socket.
+     * <p>Actually send the I2CPMessage to the peer through the socket.
      *
      * @param msg the message to send
      * @throws I2CPMessageException if the message could not be sent
@@ -1322,7 +1322,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Send a message, allowing the transport up to timeoutMs to accept it.
+     * <p>Send a message, allowing the transport up to timeoutMs to accept it.
      * <p>For messages whose loss costs more than a short wait. The default is
      * {@link #doSend}: a socket-backed runner hands the message to a writer thread
      * that buffers it regardless, so there is nothing to wait for here. Subclasses
@@ -1338,7 +1338,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * Get the next message id.
+     * <p>Get the next message id.
      *
      * @return the next id
      */
@@ -1348,7 +1348,7 @@ class ClientConnectionRunner {
     }
 
     /**
-     * True if the client has already been sent the ACCEPTED state for the given
+     * <p>True if the client has already been sent the ACCEPTED state for the given
      * message id, false otherwise.
      *
      * @param id the message id whose ACCEPTED notification state is queried
@@ -1361,16 +1361,16 @@ class ClientConnectionRunner {
     }
 
     /**
-     * If the message hasn't been state=ACCEPTED yet, we shouldn't send an update
+     * <p>If the message hasn't been state=ACCEPTED yet, we shouldn't send an update
      * since the client doesn't know the message id (and we don't know the nonce).
      * So, we just wait REQUEUE_DELAY ms before trying again.
      */
     private static final long REQUEUE_DELAY = 500;
-    /** Status update requeues before it is dropped. */
+    /** <p>Status update requeues before it is dropped. */
     private static final int MAX_REQUEUE = 60;  // retries
 
     /**
-     * The FloodfillNetworkDatabaseFacade for this runner, the client netDb.
+     * <p>The FloodfillNetworkDatabaseFacade for this runner, the client netDb.
      * <p>
      * If a session has not been created yet, it will return null.
      *
@@ -1381,23 +1381,23 @@ class ClientConnectionRunner {
         return _floodfillNetworkDatabaseFacade;
     }
 
-    /** Sends a message status update to the client. */
+    /** <p>Sends a message status update to the client. */
     private class MessageDeliveryStatusUpdate extends JobImpl {
-        /** The session the message belongs to. */
+        /** <p>The session the message belongs to. */
         private final SessionId _sessId;
-        /** The message being updated. */
+        /** <p>The message being updated. */
         private final MessageId _messageId;
-        /** Nonce the client matches the update to. */
+        /** <p>Nonce the client matches the update to. */
         private final long _messageNonce;
-        /** The status code to report. */
+        /** <p>The status code to report. */
         private final int _status;
-        /** When the update was last queued. */
+        /** <p>When the update was last queued. */
         private long _lastTried;
-        /** Times the update has been requeued. */
+        /** <p>Times the update has been requeued. */
         private int _requeueCount;
 
         /**
-         * Do not use for status = STATUS_SEND_ACCEPTED; use ackSendMessage() for that.
+         * <p>Do not use for status = STATUS_SEND_ACCEPTED; use ackSendMessage() for that.
          *
          * @param sid the session the message belongs to
          * @param id the router's ID for this message
@@ -1415,6 +1415,7 @@ class ClientConnectionRunner {
         public String getName() { return "Update Message Delivery Status"; }
 
         /**
+         * <p>
          * Note that this sends the Guaranteed status codes, even though we only support best effort.
          */
         public void runJob() {
@@ -1506,7 +1507,7 @@ class ClientConnectionRunner {
         }
 
         /**
-         * Delay this update and put it back on the job queue, or give up on it.
+         * <p>Delay this update and put it back on the job queue, or give up on it.
          * <p>Both reasons for failing are temporary - the client has not been told the message
          * id yet, or its queue is full - so the update is worth another pass. The delay grows
          * with the attempt count so that a message which will never be accepted cannot spin

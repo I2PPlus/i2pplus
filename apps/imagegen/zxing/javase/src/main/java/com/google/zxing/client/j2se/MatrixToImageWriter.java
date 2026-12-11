@@ -24,21 +24,21 @@ import java.nio.file.Path;
 import javax.imageio.ImageIO;
 
 /**
- * Writes a {@link BitMatrix} to {@link BufferedImage},
+ * <p>Writes a {@link BitMatrix} to {@link BufferedImage},
  * file or stream. Provided here instead of core since it depends on
  * Java SE libraries.
  *
  */
 public final class MatrixToImageWriter {
 
-  /** The config used when the caller supplies none */
+  /** <p>The config used when the caller supplies none */
   private static final MatrixToImageConfig DEFAULT_CONFIG = new MatrixToImageConfig();
 
-  /** Utility class, not intended for instantiation. */
+  /** <p>Utility class, not intended for instantiation. */
   private MatrixToImageWriter() {}
 
   /**
-   * Renders a {@link BitMatrix} as an image, where "false" bits are rendered
+   * <p>Renders a {@link BitMatrix} as an image, where "false" bits are rendered
    * as white, and "true" bits are rendered as black. Uses default configuration.
    *
    * @param matrix {@link BitMatrix} to write
@@ -49,7 +49,7 @@ public final class MatrixToImageWriter {
   }
 
   /**
-   * As {@link #toBufferedImage(BitMatrix)}, but allows customization of the output.
+   * <p>As {@link #toBufferedImage(BitMatrix)}, but allows customization of the output.
    *
    * @param matrix {@link BitMatrix} to write
    * @param config the {@link MatrixToImageConfig} supplying the colors and color model
@@ -73,7 +73,7 @@ public final class MatrixToImageWriter {
   }
 
   /**
-   * Writes a {@link BitMatrix} to a file with default configuration.
+   * <p>Writes a {@link BitMatrix} to a file with default configuration.
    *
    * @param matrix {@link BitMatrix} to write
    * @param format the ImageIO format name, e.g. PNG
@@ -86,7 +86,7 @@ public final class MatrixToImageWriter {
   }
 
   /**
-   * As {@link #writeToPath(BitMatrix, String, Path)}, but allows customization of the output.
+   * <p>As {@link #writeToPath(BitMatrix, String, Path)}, but allows customization of the output.
    *
    * @param matrix {@link BitMatrix} to write
    * @param format the ImageIO format name, e.g. PNG
@@ -103,7 +103,7 @@ public final class MatrixToImageWriter {
   }
 
   /**
-   * Writes a {@link BitMatrix} to a stream with default configuration.
+   * <p>Writes a {@link BitMatrix} to a stream with default configuration.
    *
    * @param matrix {@link BitMatrix} to write
    * @param format the ImageIO format name, e.g. PNG
@@ -116,6 +116,7 @@ public final class MatrixToImageWriter {
   }
 
   /**
+   * <p>
    * As {@link #writeToStream(BitMatrix, String, OutputStream)}, but allows customization of the output.
    *
    * @param matrix {@link BitMatrix} to write

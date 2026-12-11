@@ -17,7 +17,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests that {@link ConnectionManager#shutdown} takes permanent ownership of
+ * <p>Tests that {@link ConnectionManager#shutdown} takes permanent ownership of
  * its BanExpiry sweeper.
  *
  * <p>The sweeper re-arms itself from inside timeReached(), and
@@ -52,7 +52,7 @@ public class ConnectionManagerShutdownTest {
     }
 
     /**
-     * The private BanExpiry instance the manager owns.
+     * <p>The private BanExpiry instance the manager owns.
      *
      * @return the sweeper as an {@link Object}, since {@code BanExpiry} is a private
      *         inner class the test cannot name
@@ -65,7 +65,7 @@ public class ConnectionManagerShutdownTest {
     }
 
     /**
-     * Calls a no-argument method the test cannot reach directly, because it is
+     * <p>Calls a no-argument method the test cannot reach directly, because it is
      * declared on a private class.
      *
      * @param target the object to invoke the method on
@@ -80,7 +80,7 @@ public class ConnectionManagerShutdownTest {
     }
 
     /**
-     * Current SimpleTimer2.TimedEvent state, read by name because the enum is
+     * <p>Current SimpleTimer2.TimedEvent state, read by name because the enum is
      * private to SimpleTimer2. Expected values: IDLE, SCHEDULED, RUNNING, CANCELLED.
      *
      * @param event the timer event whose state to read, typically the manager's sweeper

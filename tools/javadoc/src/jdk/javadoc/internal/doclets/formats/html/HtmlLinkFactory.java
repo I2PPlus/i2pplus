@@ -59,7 +59,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * A factory that returns a link given the information about it.
+ * <p>A factory that returns a link given the information about it.
  */
 public class HtmlLinkFactory {
 
@@ -68,7 +68,7 @@ public class HtmlLinkFactory {
     private final Utils utils;
 
     /**
-     * Constructs a new link factory.
+     * <p>Constructs a new link factory.
      *
      * @param writer the HTML doclet writer
      */
@@ -79,14 +79,14 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * {@return a new instance of a content object}
+     * <p>{@return a new instance of a content object}
      */
     protected Content newContent() {
         return new ContentBuilder();
     }
 
     /**
-     * Constructs a link from the given link information.
+     * <p>Constructs a link from the given link information.
      *
      * @param linkInfo the information about the link.
      * @return the link.
@@ -229,7 +229,7 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * Returns a link to the given class.
+     * <p>Returns a link to the given class.
      *
      * @param linkInfo the information about the link to construct
      * @return the link for the given class.
@@ -328,7 +328,7 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * Returns the style naming the kind of a type, the same name the page declaring
+     * <p>Returns the style naming the kind of a type, the same name the page declaring
      * that type carries so that one stylesheet rule serves both: the glyph in front of
      * a type in a listing and the glyph in its own page's title bar are the same artwork.
      *
@@ -346,7 +346,7 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * Adds PREVIEW and RESTRICTED superscript labels. Depending on the parameter values,
+     * <p>Adds PREVIEW and RESTRICTED superscript labels. Depending on the parameter values,
      * labels will be formatted as local or external links or plain text.
      *
      * @param content the content to add to
@@ -376,6 +376,7 @@ public class HtmlLinkFactory {
     }
 
     /**
+     * <p>
      * Returns PREVIEW or RESTRICTED superscript as either local or external link or as plain text.
      *
      * @param fileName local file name to link to, or null if no local link target
@@ -395,7 +396,7 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * Returns links to the type parameters.
+     * <p>Returns links to the type parameters.
      *
      * @param linkInfo the information about the link to construct
      * @return the links to the type parameters
@@ -444,7 +445,7 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * Returns links to the type annotations.
+     * <p>Returns links to the type annotations.
      *
      * @param linkInfo the information about the link to construct
      * @return the links to the type annotations
@@ -481,7 +482,7 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * Given a class, return the appropriate tool tip.
+     * <p>Given a class, return the appropriate tool tip.
      *
      * @param typeElement the class to get the tool tip for.
      * @param isTypeParamLink true if link target is a type parameter
@@ -508,7 +509,7 @@ public class HtmlLinkFactory {
     }
 
     /**
-     * Return path to the given file name in the given package. So if the name
+     * <p>Return path to the given file name in the given package. So if the name
      * passed is "Object.html" and the name of the package is "java.lang", and
      * if the relative path is "../.." then returned string will be
      * "../../java/lang/Object.html"

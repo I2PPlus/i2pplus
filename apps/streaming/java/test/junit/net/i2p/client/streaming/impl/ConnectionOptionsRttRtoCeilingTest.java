@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the ceiling a connection's retransmit timers may use when the router-wide
+ * <p>Pins the ceiling a connection's retransmit timers may use when the router-wide
  * ceiling sits under that path's own round trip.
  *
  * <p>{@code maxRTO} and {@code maxResendDelay} are router-wide numbers, taken from
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class ConnectionOptionsRttRtoCeilingTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class holds only the measured fixtures the pure ceiling is called
      * with.
      *
@@ -30,7 +30,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     public ConnectionOptionsRttRtoCeilingTest() {}
 
     /**
-     * The measured case: a ceiling under the path's own RTT-derived timeout is
+     * <p>The measured case: a ceiling under the path's own RTT-derived timeout is
      * raised to it, so the timer cannot expire before its ACK returns.
      */
     @Test
@@ -40,7 +40,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
         assertEquals(3286, ConnectionOptions.rtoCeilingFor(2856, 3286));
     }
 
-    /** No RTT evidence leaves the configured ceiling exactly as it is. */
+    /** <p>No RTT evidence leaves the configured ceiling exactly as it is. */
     @Test
     public void testNoEvidenceKeepsTheConfiguredCeiling() {
         assertEquals(2856, ConnectionOptions.rtoCeilingFor(2856, -1));
@@ -48,7 +48,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     }
 
     /**
-     * A path faster than the ceiling does not pull the ceiling down — the raise is
+     * <p>A path faster than the ceiling does not pull the ceiling down — the raise is
      * one way, and a large configured ceiling is not an invitation to shorten a
      * timer.
      */
@@ -59,7 +59,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     }
 
     /**
-     * The raise is a round trip with headroom, not the full RFC 6298 figure. A
+     * <p>The raise is a round trip with headroom, not the full RFC 6298 figure. A
      * deviation term is not a round trip, and a wild one must not lift a
      * router-wide ceiling on its own: 500ms of RTT with 7500ms of deviation asks
      * RFC 6298 for 30500ms and asks the path for 750ms.
@@ -71,7 +71,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     }
 
     /**
-     * The raise is bounded by the ceiling the setters themselves apply, so one
+     * <p>The raise is bounded by the ceiling the setters themselves apply, so one
      * pathological sample cannot hand a connection an unbounded timer. A ceiling
      * the operator set above that bound is left alone - the bound is on the raise.
      */
@@ -84,7 +84,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     }
 
     /**
-     * A ceiling already above the path's timeout is left alone — the raise is one
+     * <p>A ceiling already above the path's timeout is left alone — the raise is one
      * way, and a large configured ceiling is not an invitation to shorten a timer.
      */
     @Test
@@ -93,7 +93,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     }
 
     /**
-     * The headroom a paced sender needs is its round trip plus the time to put a
+     * <p>The headroom a paced sender needs is its round trip plus the time to put a
      * whole window on the fabric, not the round trip alone. Measured on a live
      * router on 2026-12-06: a 591ms path emitting a 40-message window at 36 KB/s
      * needs 2.1s, and the ceiling parked at its 1000ms floor retransmitted about
@@ -108,7 +108,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     }
 
     /**
-     * No RTT measurement is no evidence at all, however long the window takes to
+     * <p>No RTT measurement is no evidence at all, however long the window takes to
      * emit: the emission time is measured against a path this connection has not
      * yet timed.
      */
@@ -119,7 +119,7 @@ public class ConnectionOptionsRttRtoCeilingTest {
     }
 
     /**
-     * The emission term feeds the same one-way raise as the round trip does, so a
+     * <p>The emission term feeds the same one-way raise as the round trip does, so a
      * fast path with a wide window still cannot be pushed under its own ceiling.
      */
     @Test

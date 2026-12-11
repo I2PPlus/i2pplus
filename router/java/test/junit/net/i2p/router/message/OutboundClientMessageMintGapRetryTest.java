@@ -9,7 +9,7 @@ import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 import org.junit.Test;
 
 /**
- * Whether a send to a destination this router hosts waits for its own LeaseSet
+ * <p>Whether a send to a destination this router hosts waits for its own LeaseSet
  * to be republished instead of failing.
  * <p>
  * publish() mirrors a locally hosted LeaseSet into the main NetDb, so a send
@@ -25,11 +25,11 @@ import org.junit.Test;
  */
 public class OutboundClientMessageMintGapRetryTest {
 
-    /** A fixed instant for every deadline in these tests. */
+    /** <p>A fixed instant for every deadline in these tests. */
     private static final long NOW = 1_700_000_000_000L;
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -38,7 +38,7 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
-     * Only the mint gap waits. A lookup that searched the network, one held by
+     * <p>Only the mint gap waits. A lookup that searched the network, one held by
      * the negative cache, one rejected by store validation and one on a NetDb
      * that never started each have their own answer and no pending republish.
      *
@@ -65,7 +65,7 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
-     * The budget is finite: the last allowed wait is still taken, the next one
+     * <p>The budget is finite: the last allowed wait is still taken, the next one
      * is refused, so a destination whose republish never lands is failed after
      * the budget rather than held until the message expires.
      *
@@ -85,7 +85,7 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
-     * A retry that lands after the message has expired is only a delay, so the
+     * <p>A retry that lands after the message has expired is only a delay, so the
      * deadline is tested with the wait added, not against the moment the lookup
      * failed.
      *
@@ -104,7 +104,7 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
-     * The whole loop, replayed: a send keeps waiting while the budget and the
+     * <p>The whole loop, replayed: a send keeps waiting while the budget and the
      * deadline allow and then fails, so the added delay before the client is
      * told is bounded by the budget rather than by the message's lifetime.
      *
@@ -129,7 +129,7 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
-     * The budget has to outlast what it is waiting for. A destination whose pool
+     * <p>The budget has to outlast what it is waiting for. A destination whose pool
      * lost every inbound tunnel needs one rebuild and republish before anything
      * can be signed, measured at 60 s from the drop to the republished LeaseSet,
      * and the ladder on a live router reached the old cap of 8 waits (16 s) with
@@ -146,7 +146,7 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
-     * A send with little life left is not extended past it: the budget is the
+     * <p>A send with little life left is not extended past it: the budget is the
      * ceiling only while the message still has a future to be sent into, so a
      * short-lived send stops waiting at its own expiry instead.
      *
@@ -168,7 +168,7 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
-     * One re-sign request per gap: never asked before gets asked, a request that
+     * <p>One re-sign request per gap: never asked before gets asked, a request that
      * lands exactly on the interval is due, and anything inside it is not - so a
      * destination whose LeaseSet is missing under a burst of sends is asked once,
      * not once per message.

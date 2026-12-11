@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests whether a parameter sitting on an end of its band is a tuning finding.
+ * <p>Tests whether a parameter sitting on an end of its band is a tuning finding.
  * <p>A pinned tally is meant to find a ladder the band is stopping. A parameter
  * whose shipped default already lies on that same end is holding the value it
  * ships with, and its own rule is what keeps it there. Measured on a live
@@ -24,25 +24,25 @@ import org.junit.Test;
 public class TunerPinnedAtDefaultTest {
 
     /**
-     * JUnit creates one instance per test method; every value under test is
+     * <p>JUnit creates one instance per test method; every value under test is
      * passed in, so the instance holds no state.
      */
     public TunerPinnedAtDefaultTest() {
     }
 
-    /** The measured live case: default 5,000ms, band 4,000-5,000, sitting at the ceiling. */
+    /** <p>The measured live case: default 5,000ms, band 4,000-5,000, sitting at the ceiling. */
     @Test
     public void testCeilingHoldingTheDefaultIsNotAFinding() {
         assertTrue(Tuner.pinnedAtDefault(1, 5000, 4000, 5000));
     }
 
-    /** The same parameter pushed to its floor is a finding - the default is not there. */
+    /** <p>The same parameter pushed to its floor is a finding - the default is not there. */
     @Test
     public void testFloorAwayFromTheDefaultIsAFinding() {
         assertFalse(Tuner.pinnedAtDefault(-1, 5000, 4000, 5000));
     }
 
-    /** A default at the floor makes the floor the untuned state and the ceiling a finding. */
+    /** <p>A default at the floor makes the floor the untuned state and the ceiling a finding. */
     @Test
     public void testDefaultAtTheFloor() {
         assertTrue(Tuner.pinnedAtDefault(-1, 4000, 4000, 5000));
@@ -50,7 +50,7 @@ public class TunerPinnedAtDefaultTest {
     }
 
     /**
-     * A default outside the band is judged where the band puts it, not by the
+     * <p>A default outside the band is judged where the band puts it, not by the
      * number itself: a shipped default of 8,000ms against a band of 1,000-1,323
      * sits at the ceiling once clamped, so the ceiling is the untuned state.
      */
@@ -62,7 +62,7 @@ public class TunerPinnedAtDefaultTest {
     }
 
     /**
-     * A band collapsed to a single value - floor equal to ceiling - has no room
+     * <p>A band collapsed to a single value - floor equal to ceiling - has no room
      * to be pinned in either direction, and both ends are the untuned state.
      */
     @Test
@@ -72,7 +72,7 @@ public class TunerPinnedAtDefaultTest {
     }
 
     /**
-     * A default in the middle of the band leaves both ends findings - neither end
+     * <p>A default in the middle of the band leaves both ends findings - neither end
      * is where the parameter would sit untuned.
      */
     @Test

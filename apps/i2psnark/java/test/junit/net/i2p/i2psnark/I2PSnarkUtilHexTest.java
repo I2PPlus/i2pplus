@@ -10,7 +10,7 @@ import net.i2p.data.DataHelper;
 import org.klomp.snark.I2PSnarkUtil;
 
 /**
- * Tests for {@link I2PSnarkUtil#toHex(byte[])}, the info-hash hex formatter
+ * <p>Tests for {@link I2PSnarkUtil#toHex(byte[])}, the info-hash hex formatter
  * that used to build a StringBuilder with {@code Integer.toHexString} per byte
  * and now delegates to the canonical {@link DataHelper#toString(byte[])}.
  *
@@ -22,7 +22,7 @@ import org.klomp.snark.I2PSnarkUtil;
 public class I2PSnarkUtilHexTest {
 
     /**
-     * The former implementation: one Integer.toHexString per byte.
+     * <p>The former implementation: one Integer.toHexString per byte.
      *
      * @param b the raw bytes to format, any length
      * @return the lower-case hex string, exactly two digits per byte
@@ -62,7 +62,7 @@ public class I2PSnarkUtilHexTest {
     }
 
     /**
-     * Pins why this delegates to DataHelper.toString rather than to
+     * <p>Pins why this delegates to DataHelper.toString rather than to
      * DataHelper.toHexString: a zero byte must still occupy two hex digits,
      * which the BigInteger-backed conversion drops.
      */

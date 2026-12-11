@@ -5,20 +5,20 @@ import org.rrd4j.core.Util;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Represents a plot element that obtains data from a named source. Extends PlotElement to handle
+ * <p>Represents a plot element that obtains data from a named source. Extends PlotElement to handle
  * data assignment, stacking, and value calculations. Supports parent-child relationships for
  * stacked graph elements and provides value range calculations.
  */
 class SourcedPlotElement extends PlotElement {
-    /** The source name. */
+    /** <p>The source name. */
     final String srcName;
-    /** The parent element, or null. */
+    /** <p>The parent element, or null. */
     final SourcedPlotElement parent;
-    /** The values. */
+    /** <p>The values. */
     double[] values;
 
     /**
-     * Create a SourcedPlotElement.
+     * <p>Create a SourcedPlotElement.
      *
      * @param srcName the source name
      * @param color the paint color
@@ -30,7 +30,7 @@ class SourcedPlotElement extends PlotElement {
     }
 
     /**
-     * Create a SourcedPlotElement with a parent.
+     * <p>Create a SourcedPlotElement with a parent.
      *
      * @param srcName the source name
      * @param color the paint color
@@ -43,7 +43,7 @@ class SourcedPlotElement extends PlotElement {
     }
 
     /**
-     * Assign values from the data processor.
+     * <p>Assign values from the data processor.
      *
      * @param dproc the data processor
      */
@@ -56,7 +56,7 @@ class SourcedPlotElement extends PlotElement {
     }
 
     /**
-     * Stack values on top of parent values.
+     * <p>Stack values on top of parent values.
      *
      * @param dproc the data processor
      * @return the stacked values
@@ -78,7 +78,7 @@ class SourcedPlotElement extends PlotElement {
     }
 
     /**
-     * Get the parent's color.
+     * <p>Get the parent's color.
      *
      * @return the parent's color, or null
      */
@@ -87,7 +87,7 @@ class SourcedPlotElement extends PlotElement {
     }
 
     /**
-     * Get the values.
+     * <p>Get the values.
      *
      * @return the backing array itself, not a copy
      */
@@ -96,7 +96,7 @@ class SourcedPlotElement extends PlotElement {
     }
 
     /**
-     * Get the minimum value.
+     * <p>Get the minimum value.
      *
      * @return the minimum value
      */
@@ -105,7 +105,7 @@ class SourcedPlotElement extends PlotElement {
     }
 
     /**
-     * Get the maximum value.
+     * <p>Get the maximum value.
      *
      * @return the maximum value
      */

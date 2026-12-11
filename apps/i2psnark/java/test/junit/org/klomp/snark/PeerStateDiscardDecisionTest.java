@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for PeerState.shouldBanForDiscardRatio, the decision that bans a peer
+ * <p>Tests for PeerState.shouldBanForDiscardRatio, the decision that bans a peer
  * cancelling most of what it is served. Both sides must be windowed volumes:
  * the pre-fix code compared lifetime cancelled bytes against Peer's rolling
  * 5-second uploaded counter, so any long-lived healthy peer eventually tripped

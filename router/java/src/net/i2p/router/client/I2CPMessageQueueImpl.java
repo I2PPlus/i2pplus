@@ -8,7 +8,7 @@ import net.i2p.internal.I2CPMessageQueue;
 import net.i2p.util.Log;
 
 /**
- * Contains the methods to talk to a router or client via I2CP,
+ * <p>Contains the methods to talk to a router or client via I2CP,
  * when both are in the same JVM.
  * This interface contains methods to access two queues,
  * one for transmission and one for receiving.
@@ -21,22 +21,22 @@ import net.i2p.util.Log;
  * @since 0.8.3
  */
 class I2CPMessageQueueImpl extends I2CPMessageQueue {
-    /** Queue this end reads from; the peer writes to it. */
+    /** <p>Queue this end reads from; the peer writes to it. */
     private final BlockingQueue<I2CPMessage> _in;
-    /** Queue this end writes to; the peer reads from it. */
+    /** <p>Queue this end writes to; the peer reads from it. */
     private final BlockingQueue<I2CPMessage> _out;
     /**
-     * The wrapper the peer end uses, or null for a stand-alone queue. Neither wrapper can
+     * <p>The wrapper the peer end uses, or null for a stand-alone queue. Neither wrapper can
      * see the other's close state, or reach the reader sitting on the other end, without it.
      */
     private volatile I2CPMessageQueueImpl _peer;
-    /** Registered by this end's reader; a writer on the peer end runs it after queueing. */
+    /** <p>Registered by this end's reader; a writer on the peer end runs it after queueing. */
     private volatile Runnable _wakeHook;
-    /** True once either end has closed, so _out will never be drained again. */
+    /** <p>True once either end has closed, so _out will never be drained again. */
     private volatile boolean _closed;
 
     /**
-     * Wrap a pair of queues as an I2CP message queue.
+     * <p>Wrap a pair of queues as an I2CP message queue.
      *
      * @param in the queue messages from the client arrive on
      * @param out the queue messages to the client are written to
@@ -47,7 +47,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     }
 
     /**
-     * Cross-link the two wrappers built over one pair of queues.
+     * <p>Cross-link the two wrappers built over one pair of queues.
      * <p>Each end holds its own wrapper with the queues swapped, so a close at one end and a
      * reader at the other are otherwise invisible to each other. Call after constructing both.
      *
@@ -61,7 +61,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     }
 
     /**
-     * Send a message, nonblocking.
+     * <p>Send a message, nonblocking.
      *
      * @return success (false if no space available)
      */
@@ -73,7 +73,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     }
 
     /**
-     * Send a message, blocking.
+     * <p>Send a message, blocking.
      *
      * @param timeout how long to wait for space (ms)
      * @return success (false if no space available or if timed out)
@@ -89,7 +89,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     }
 
     /**
-     * Receive a message, non-blocking.
+     * <p>Receive a message, non-blocking.
      *
      * @return message or null if none available
      */
@@ -97,7 +97,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     public I2CPMessage poll() {return _in.poll();}
 
     /**
-     * Messages waiting for this end to read.
+     * <p>Messages waiting for this end to read.
      *
      * @return messages on this end's read side, waiting to be received
      * @since 0.9.71+
@@ -106,7 +106,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     public int pending() {return _in.size();}
 
     /**
-     * Slots left on the side this end writes to.
+     * <p>Slots left on the side this end writes to.
      *
      * @return how many more messages offer() will accept; {@link Integer#MAX_VALUE} when unbounded
      * @since 0.9.71+
@@ -115,7 +115,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     public int remainingCapacity() {return _out.remainingCapacity();}
 
     /**
-     * Messages this end has queued that the peer has not taken yet.
+     * <p>Messages this end has queued that the peer has not taken yet.
      * <p>This is the same queue {@link #offer} writes to and {@link #remainingCapacity()}
      * measures, so a value equal to the capacity is exactly why an offer failed.
      *
@@ -126,7 +126,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     public int writeBacklog() {return _out.size();}
 
     /**
-     * Whether either end has closed this queue.
+     * <p>Whether either end has closed this queue.
      *
      * @return true once {@link #close()} has run at either end, so a failed offer is
      *         permanent rather than momentary backpressure
@@ -136,7 +136,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     public boolean isClosed() {return _closed;}
 
     /**
-     * Register the callback a writer on the peer end runs after queueing a message for
+     * <p>Register the callback a writer on the peer end runs after queueing a message for
      * this end to read.
      *
      * @param hook the callback, or null to unregister it
@@ -146,12 +146,12 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     public void setWakeHook(Runnable hook) {_wakeHook = hook;}
 
     /**
-     * Send a message, blocking until space is available.
+     * <p>Send a message, blocking until space is available.
      */
     public void put(I2CPMessage msg) throws InterruptedException {_out.put(msg);}
 
     /**
-     * Receive a message, blocking until one is available.
+     * <p>Receive a message, blocking until one is available.
      *
      * @return the next message from the inbound side of the queue
      * @throws InterruptedException if the calling thread is interrupted while
@@ -160,7 +160,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     public I2CPMessage take() throws InterruptedException {return _in.take();}
 
     /**
-     * Mark the queue closed at both ends, then queue the poison message that stops the
+     * <p>Mark the queue closed at both ends, then queue the poison message that stops the
      * peer's reader.
      * <p>The flag is set first, and on both wrappers, because the usual reason to close is
      * that the peer has already gone and the poison no longer fits in a full queue. The close
@@ -176,7 +176,7 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
     }
 
     /**
-     * Hand the peer's reader to whoever serves it, now that _out holds another message.
+     * <p>Hand the peer's reader to whoever serves it, now that _out holds another message.
      * <p>Runs on the writer's thread, which may be a transport or job-queue thread, so the
      * hook is expected to be a non-blocking offer. A hook that throws is reported and
      * dropped: the message is already queued, and losing the wake-up only delays the reader

@@ -43,7 +43,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
- * Control block for publishing Pack200 options to the other classes.
+ * <p>Control block for publishing Pack200 options to the other classes.
  */
 
 final class PropMap implements SortedMap<String, String>  {

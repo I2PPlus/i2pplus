@@ -36,7 +36,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * Processes and stores DatabaseStoreMessage data in the floodfill network database.
+ * <p>Processes and stores DatabaseStoreMessage data in the floodfill network database.
  * <p>
  * Handles incoming database store operations for both RouterInfo and LeaseSet
  * entries with comprehensive validation, filtering, and storage logic. Implements
@@ -51,35 +51,35 @@ import net.i2p.util.VersionComparator;
  * maintains detailed statistics for store operation performance and security.
  */
 class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
-    /** Logger for the floodfill store job. */
+    /** <p>Logger for the floodfill store job. */
     private final Log _log;
-    /** Logs the misbehaving routers. */
+    /** <p>Logs the misbehaving routers. */
     private final BanLogger _banLogger;
-    /** The store message being handled. */
+    /** <p>The store message being handled. */
     private final DatabaseStoreMessage _message;
-    /** The sender's router identity. */
+    /** <p>The sender's router identity. */
     private final RouterIdentity _from;
-    /** The sender's hash, computed when needed. */
+    /** <p>The sender's hash, computed when needed. */
     private Hash _fromHash;
-    /** The floodfill network database. */
+    /** <p>The floodfill network database. */
     private final FloodfillNetworkDatabaseFacade _facade;
     /**
-     * Stat name for a peer storing our own client's LeaseSet into the client
+     * <p>Stat name for a peer storing our own client's LeaseSet into the client
      * subDB that owns it - the store is refused without blaming the peer, and
      * this counter is the only record that it happened.
      */
     static final String STAT_LOCAL_LS_TO_LOCAL_CLIENT = "netDb.storeLocalLeaseSetToLocalClient";
-    /** Time allowed for the sender's reply. */
+    /** <p>Time allowed for the sender's reply. */
     private static final int REPLY_TIMEOUT = (int) (60L * 1000);
-    /** Send priority of the store replies. */
+    /** <p>Send priority of the store replies. */
     private static final int MESSAGE_PRIORITY = OutNetMessage.PRIORITY_NETDB_REPLY;
     /**
-     * Most routers the entry is sent to, lower than the explorers'
+     * <p>Most routers the entry is sent to, lower than the explorers'
      * limit since exploration registers no reply job.
      */
     static final int LIMIT_ROUTERS = SystemVersion.isSlow() ? 1000 : 4000;
     /**
-     * Multiple of LIMIT_ROUTERS at which the fast-router admission stops
+     * <p>Multiple of LIMIT_ROUTERS at which the fast-router admission stops
      * exempting a new entry from the fill-level drop probability. The bandwidth
      * tier that makes a router "fast" is written into its own RouterInfo by its
      * signer, so minted identities all claim it; with no ceiling they are stored
@@ -87,13 +87,13 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      * all.
      */
     private static final int FAST_ADMISSION_CEILING = 2;
-    /** The bloom filter XOR of the message ids. */
+    /** <p>The bloom filter XOR of the message ids. */
     private final long _msgIDBloomXor;
-    /** Delay before a reply is resent. */
+    /** <p>Delay before a reply is resent. */
     private static final int RESEND_DELAY = 500;
 
     /**
-     * Handle an incoming floodfill DatabaseStoreMessage.
+     * <p>Handle an incoming floodfill DatabaseStoreMessage.
      *
      * @param ctx router context supplying the log manager and base job services
      * @param receivedMessage must never have reply token set if it came down a tunnel
@@ -138,7 +138,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
 
             try {
                 /**
-                 * With the introduction of segmented netDb, the handling of
+                 * <p>With the introduction of segmented netDb, the handling of
                  * local LeaseSets has changed substantially, based on the role
                  * being assumed.
                  * Role #1) The 'floodfill' netDb when the router is a FloodFill
@@ -167,7 +167,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                  */
                 LeaseSet ls = (LeaseSet) entry;
                 /**
-                 * If this was received as a response to a query,
+                 * <p>If this was received as a response to a query,
                  * FloodOnlyLookupMatchJob called setReceivedAsReply(),
                  * and we are seeing this only as a duplicate,
                  * so we don't set the receivedAsPublished() flag.
@@ -180,7 +180,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     if (!ls.getReceivedAsReply()) {ls.setReceivedAsPublished();}
                 } else {
                     /**
-                     * A client subDB whose owner tries to store its own
+                     * <p>A client subDB whose owner tries to store its own
                      * LeaseSet is rejected: resolve the LeaseSet hash in the
                      * netDbSegmentor and compare it to the owning _facade.  If
                      * they are equal, reject the store without blaming the peer.
@@ -197,7 +197,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 LeaseSet match = _facade.store(key, ls);
                 if (match == null || KademliaNetworkDatabaseFacade.isNewer(ls, match)) {wasNew = true;}
                 /**
-                 * The FloodOnlyLookupSelector goes away after the first good reply
+                 * <p>The FloodOnlyLookupSelector goes away after the first good reply
                  * So on the second reply, FloodOnlyMatchJob is not called to set ReceivedAsReply.
                  * So then we think it's an unsolicited store.
                  * So we should skip this.
@@ -257,21 +257,21 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
             }
             try {
                 /**
-                 * Never store our RouterInfo received from somebody else.
+                 * <p>Never store our RouterInfo received from somebody else.
                  * This generally happens from a FloodfillVerifyStoreJob.
                  * If it is valid, it shouldn't be newer than what we have - unless
                  * somebody has our keys...
                  */
                 if (isUs) {
                     /**
-                     * This is initiated by PeerTestJob from another peer
+                     * <p>This is initiated by PeerTestJob from another peer
                      * throw rather than return, so that we send the ack below (prevent easy attack).
                      */
                     dontBlamePeer = true;
                     throw new IllegalArgumentException("Router [" + key.toShortBase64() + "] attempted to store our RouterInfo");
                 }
                 /**
-                 * The key is chosen by whoever sent the message and is not
+                 * <p>The key is chosen by whoever sent the message and is not
                  * covered by the entry's signature, so a RouterInfo whose
                  * identity hash differs from it says nothing about the router
                  * the key names. Every ban below names the key, so check the
@@ -290,6 +290,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                                                        "] does not match the RouterInfo identity [" + idStr + ']');
                 }
                 /**
+                 * <p>
                  * If we're in the client netDb context, log a warning since this is not expected.
                  * This is probably impossible but log it if we ever see it so it can be investigated.
                  */
@@ -655,7 +656,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
     }
 
     /**
-     * Whether a RouterInfo is the entry its store message's key names, i.e. the
+     * <p>Whether a RouterInfo is the entry its store message's key names, i.e. the
      * key equals the hash of the entry's own identity. The key is picked by the
      * sender and is not covered by the entry's signature, so a mismatch is not
      * evidence against the router the key names — it only shows the message
@@ -675,7 +676,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
     }
 
     /**
-     * Whether a new RouterInfo is admitted past the fill-level drop probability
+     * <p>Whether a new RouterInfo is admitted past the fill-level drop probability
      * because it declares itself fast. The bandwidth tier and the version that
      * qualify it are written by the entry's own signer, so they are a claim and
      * not evidence, and the exemption is bounded by
@@ -695,7 +696,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
     }
 
     /**
-     * Sends the store reply to the sender.
+     * <p>Sends the store reply to the sender.
      *
      * @param storedKey the key that was stored
      */

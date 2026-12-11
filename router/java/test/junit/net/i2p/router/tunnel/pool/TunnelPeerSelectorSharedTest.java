@@ -17,7 +17,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Unit tests for the peer-selection helpers shared between
+ * <p>Unit tests for the peer-selection helpers shared between
  * ClientPeerSelector and ExploratoryPeerSelector via TunnelPeerSelector.
  *
  * @since 0.9.71+

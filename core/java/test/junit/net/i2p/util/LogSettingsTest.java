@@ -10,7 +10,7 @@ import java.io.IOException;
 import java.util.Properties;
 
 /**
- * Tests how {@code logger.record.*} entries are resolved to a class's log level.
+ * <p>Tests how {@code logger.record.*} entries are resolved to a class's log level.
  *
  * <p>Two rules are non-obvious and were previously untested:
  * <ul>
@@ -33,10 +33,10 @@ import java.util.Properties;
  */
 public class LogSettingsTest extends TestCase {
 
-    /** Scratch directory for the per-test logger config. */
+    /** <p>Scratch directory for the per-test logger config. */
     private static final File TMPDIR = new File(System.getProperty("java.io.tmpdir"));
 
-    /** This class's own log name, the thing the rules are applied to. */
+    /** <p>This class's own log name, the thing the rules are applied to. */
     private static final String US = "net.i2p.util.LogSettingsTest";
 
     private Properties p;
@@ -45,7 +45,7 @@ public class LogSettingsTest extends TestCase {
     private File f;
 
     /**
-     * Initializes the test fixture.
+     * <p>Initializes the test fixture.
      *
      * Called before every test case method.
      */
@@ -72,7 +72,7 @@ public class LogSettingsTest extends TestCase {
     }
 
     /**
-     * Write the config and make the LogManager actually re-read it.
+     * <p>Write the config and make the LogManager actually re-read it.
      *
      * <p>{@code loadConfig()} returns early unless the file's mtime is strictly
      * newer than its last read, and it compares a millisecond clock against a
@@ -92,7 +92,7 @@ public class LogSettingsTest extends TestCase {
     }
 
     /**
-     * An exact entry for this class applies to it.
+     * <p>An exact entry for this class applies to it.
      *
      * @throws IOException if the scratch logger config cannot be written
      */
@@ -105,7 +105,7 @@ public class LogSettingsTest extends TestCase {
     }
 
     /**
-     * The most specific matching entry wins over a broader one. A router config
+     * <p>The most specific matching entry wins over a broader one. A router config
      * routinely sets a package-wide level and then overrides one noisy class.
      *
      * @throws IOException if the scratch logger config cannot be written
@@ -120,7 +120,7 @@ public class LogSettingsTest extends TestCase {
     }
 
     /**
-     * A root name that is only a character-wise prefix must not match. Without the
+     * <p>A root name that is only a character-wise prefix must not match. Without the
      * boundary check, {@code net.i2p.util.LogSettingsTes} would capture this
      * class - and any class whose name happens to continue with those letters.
      *
@@ -142,7 +142,7 @@ public class LogSettingsTest extends TestCase {
     }
 
     /**
-     * A longer sibling name that merely shares this prefix is also not captured.
+     * <p>A longer sibling name that merely shares this prefix is also not captured.
      *
      * @throws IOException if the scratch logger config cannot be written
      */
@@ -157,7 +157,7 @@ public class LogSettingsTest extends TestCase {
     }
 
     /**
-     * With no matching entry the class falls back to {@code logger.defaultLevel}.
+     * <p>With no matching entry the class falls back to {@code logger.defaultLevel}.
      *
      * @throws IOException if the scratch logger config cannot be written
      */

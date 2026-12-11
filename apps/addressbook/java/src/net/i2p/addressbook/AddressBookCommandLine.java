@@ -7,7 +7,7 @@ import net.i2p.CoreVersion;
 import net.i2p.util.CommandLine;
 
 /**
- * Simple command line access to various utilities.
+ * <p>Simple command line access to various utilities.
  * Not a public API. Subject to change.
  * Apps and plugins should use specific classes.
  *
@@ -15,7 +15,7 @@ import net.i2p.util.CommandLine;
  */
 public class AddressBookCommandLine extends CommandLine {
 
-    /** List of address book specific classes. */
+    /** <p>List of address book specific classes. */
     protected static final List<String> ACLASSES = Arrays.asList(new String[] {
         "net.i2p.addressbook.HostTxtParser",
         "net.i2p.router.naming.BlockfileNamingService",
@@ -23,14 +23,14 @@ public class AddressBookCommandLine extends CommandLine {
     });
 
     /**
-     * Protected constructor for subclass use.
+     * <p>Protected constructor for subclass use.
      */
     protected AddressBookCommandLine() {
         // Protected constructor for subclass use
     }
 
     /**
-     * Main entry point for address book command line interface.
+     * <p>Main entry point for address book command line interface.
      * @param args command line arguments
      */
     public static void main(String[] args) {
@@ -43,7 +43,7 @@ public class AddressBookCommandLine extends CommandLine {
     }
 
     /**
-     * Prints the version line, the usage line, and every available command.
+     * <p>Prints the version line, the usage line, and every available command.
      *
      * @param classes the command classes to list
      */

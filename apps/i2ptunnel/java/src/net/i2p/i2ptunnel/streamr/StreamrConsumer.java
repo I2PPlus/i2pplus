@@ -8,12 +8,13 @@ import net.i2p.i2ptunnel.udpTunnel.I2PTunnelUDPClientBase;
 import net.i2p.util.EventDispatcher;
 
 /**
- * Streamr consumer that acts as an I2P client and UDP server,
+ * <p>Streamr consumer that acts as an I2P client and UDP server,
  * receiving data from I2P destinations and forwarding it to a configured UDP host/port.
  */
 public class StreamrConsumer extends I2PTunnelUDPClientBase {
 
     /**
+     * <p>
      * Creates a Streamr consumer that receives data from I2P and forwards it to a UDP destination.
      *
      * @param host UDP destination hostname
@@ -39,7 +40,7 @@ public class StreamrConsumer extends I2PTunnelUDPClientBase {
     }
 
     /**
-     * Starts the consumer and begins receiving data.
+     * <p>Starts the consumer and begins receiving data.
      * @since 0.9.53
      */
     @Override
@@ -50,7 +51,7 @@ public class StreamrConsumer extends I2PTunnelUDPClientBase {
     }
 
     /**
-     * Stops the consumer and releases resources.
+     * <p>Stops the consumer and releases resources.
      * @param forced if true, forces immediate close
      * @return true if closed successfully
      * @since 0.9.53
@@ -62,8 +63,8 @@ public class StreamrConsumer extends I2PTunnelUDPClientBase {
         return super.close(forced);
     }
 
-    /** Where received messages are delivered. */
+    /** <p>Where received messages are delivered. */
     private final UDPSink sink;
-    /** Sends the keep-alive pings. */
+    /** <p>Sends the keep-alive pings. */
     private final Pinger pinger;
 }

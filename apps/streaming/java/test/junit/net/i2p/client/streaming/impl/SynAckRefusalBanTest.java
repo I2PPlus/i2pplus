@@ -17,7 +17,7 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * A peer refused at the door for an hour must be held out, not refused again.
+ * <p>A peer refused at the door for an hour must be held out, not refused again.
  *
  * <p>The SYN-ACK cooldown gate decides per packet: while a peer's cooldown runs,
  * every SYN it sends is refused, and the cooldown is renewed by the peer's own
@@ -31,14 +31,14 @@ import net.i2p.data.Hash;
  */
 public class SynAckRefusalBanTest {
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private ConnectionManager _manager;
 
-    /** Context for the clock the manager reads. */
+    /** <p>Context for the clock the manager reads. */
     private I2PAppContext _ctx;
 
     /**
-     * A manager over a mocked session, with no accept workers running.
+     * <p>A manager over a mocked session, with no accept workers running.
      */
     @Before
     public void setUp() {
@@ -52,7 +52,7 @@ public class SynAckRefusalBanTest {
     }
 
     /**
-     * Stops the manager's sweepers.
+     * <p>Stops the manager's sweepers.
      */
     @After
     public void tearDown() {
@@ -65,7 +65,7 @@ public class SynAckRefusalBanTest {
     // ---------- the tally ----------
 
     /**
-     * The first refusal opens the window and counts one; later refusals add to it
+     * <p>The first refusal opens the window and counts one; later refusals add to it
      * and leave the window start alone.
      */
     @Test
@@ -81,7 +81,7 @@ public class SynAckRefusalBanTest {
     }
 
     /**
-     * Once the window has passed, the next refusal starts a new one rather than
+     * <p>Once the window has passed, the next refusal starts a new one rather than
      * adding to a count from an hour ago.
      */
     @Test
@@ -97,7 +97,7 @@ public class SynAckRefusalBanTest {
     // ---------- the trigger ----------
 
     /**
-     * The ban fires on the limit itself, not before it, and a limit of zero or
+     * <p>The ban fires on the limit itself, not before it, and a limit of zero or
      * less turns the gate off entirely.
      */
     @Test
@@ -111,7 +111,7 @@ public class SynAckRefusalBanTest {
     }
 
     /**
-     * One cooldown window's refusals do not trigger the ban on their own: the peer
+     * <p>One cooldown window's refusals do not trigger the ban on their own: the peer
      * has to keep it up across windows. The longest cooldown is
      * {@code synAckCooldownMaxMs}, 2 minutes, and a peer at one SYN a second spends
      * at most that many refusals inside it.
@@ -128,7 +128,7 @@ public class SynAckRefusalBanTest {
     // ---------- the ban ----------
 
     /**
-     * Refusing a peer past the limit bans it, and the hold is an hour — long
+     * <p>Refusing a peer past the limit bans it, and the hold is an hour — long
      * enough that the peer's retry loop ends rather than restarts.
      */
     @Test
@@ -148,7 +148,7 @@ public class SynAckRefusalBanTest {
     }
 
     /**
-     * The tally is spent when it bans: the peer starts the next window from one
+     * <p>The tally is spent when it bans: the peer starts the next window from one
      * refusal, not from the count that just triggered.
      */
     @Test
@@ -162,7 +162,7 @@ public class SynAckRefusalBanTest {
         assertEquals("the count restarts", 1, _manager.noteSynAckRefusal(peer, now + 1000L));
     }
 
-    /** A null peer, which a SYN with no sender carries, counts nothing. */
+    /** <p>A null peer, which a SYN with no sender carries, counts nothing. */
     @Test
     public void testNoPeerCountsNothing() {
         long now = _ctx.clock().now();

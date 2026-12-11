@@ -26,7 +26,7 @@ import net.i2p.util.OrderedProperties;
 import java.util.Properties;
 
 /**
- * Handle I2CP RequestVariableLeaseSetMessage from the router by granting all leases,
+ * <p>Handle I2CP RequestVariableLeaseSetMessage from the router by granting all leases,
  * retaining the individual expiration time for each lease.
  *
  * @since 0.9.7
@@ -34,7 +34,7 @@ import java.util.Properties;
 class RequestVariableLeaseSetMessageHandler extends RequestLeaseSetMessageHandler {
 
     /**
-     * Sets up the handler for the variable-lease-set message type.
+     * <p>Sets up the handler for the variable-lease-set message type.
      *
      * @param context application context shared with the rest of the I2CP handler chain
      */
@@ -43,7 +43,7 @@ class RequestVariableLeaseSetMessageHandler extends RequestLeaseSetMessageHandle
     }
 
     /**
-     * Handle an incoming I2CP message, tracking how many prompt re-runs a
+     * <p>Handle an incoming I2CP message, tracking how many prompt re-runs a
      * transient signing failure has already scheduled for this request.
      *
      * @param message the request from the router

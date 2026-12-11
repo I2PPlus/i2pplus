@@ -8,7 +8,7 @@ package org.cybergarage.upnp.xml;
 import org.cybergarage.upnp.control.*;
 
 /**
- * Data container for UPnP state variable information.
+ * <p>Data container for UPnP state variable information.
  *
  * <p>This class extends NodeData to represent state variable definitions from UPnP service
  * descriptions. It encapsulates metadata about state variables including their current values, data
@@ -31,7 +31,7 @@ import org.cybergarage.upnp.control.*;
  */
 public class StateVariableData extends NodeData {
     /**
-     * Creates a variable with no value, listener or response attached.
+     * <p>Creates a variable with no value, listener or response attached.
      */
     public StateVariableData() {}
 
@@ -42,7 +42,7 @@ public class StateVariableData extends NodeData {
     private String value = "";
 
     /**
-     * Fetches the value this variable currently holds.
+     * <p>Fetches the value this variable currently holds.
      *
      * @return the current value, empty until a query response supplies one
      */
@@ -51,7 +51,7 @@ public class StateVariableData extends NodeData {
     }
 
     /**
-     * Records the value this variable holds.
+     * <p>Records the value this variable holds.
      *
      * @param value the value to hold for this variable
      */
@@ -66,7 +66,7 @@ public class StateVariableData extends NodeData {
     private QueryListener queryListener = null;
 
     /**
-     * Fetches the listener notified when this variable is queried.
+     * <p>Fetches the listener notified when this variable is queried.
      *
      * @return the listener notified when this variable is queried, or null if
      *         none is registered
@@ -76,7 +76,7 @@ public class StateVariableData extends NodeData {
     }
 
     /**
-     * Registers the listener notified on each query of this variable.
+     * <p>Registers the listener notified on each query of this variable.
      *
      * @param queryListener the listener to notify on each query
      */
@@ -91,7 +91,7 @@ public class StateVariableData extends NodeData {
     private QueryResponse queryRes = null;
 
     /**
-     * Fetches the response to the last query of this variable.
+     * <p>Fetches the response to the last query of this variable.
      *
      * @return the response from the last query, or null if never queried
      */
@@ -100,7 +100,7 @@ public class StateVariableData extends NodeData {
     }
 
     /**
-     * Retains a response to the last query of this variable.
+     * <p>Retains a response to the last query of this variable.
      *
      * @param res the response to retain for this variable
      */

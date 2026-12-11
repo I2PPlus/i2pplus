@@ -12,7 +12,7 @@ package net.i2p.data.i2cp;
 import net.i2p.data.DataFormatException;
 
 /**
- * Tests ReceiveMessageBeginMessage serialization.
+ * <p>Tests ReceiveMessageBeginMessage serialization.
  *
  */
 public class ReceiveMessageBeginMessageTest extends I2CPTstBase {

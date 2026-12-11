@@ -1,7 +1,7 @@
 package net.i2p.i2ptunnel.socks;
 
 /**
- * Wrapper for adding SOCKS protocol headers to UDP datagrams.
+ * <p>Wrapper for adding SOCKS protocol headers to UDP datagrams.
  * <p>
  * This class implements Source and Sink interfaces to wrap outgoing
  * UDP packets with SOCKS headers according to RFC 1928. It maintains
@@ -22,17 +22,17 @@ import net.i2p.i2ptunnel.udp.*;
 import net.i2p.util.Log;
 
 /**
- * Put a SOCKS header on a datagram
+ * <p>Put a SOCKS header on a datagram
  * Ref: RFC 1928.
  */
 public class SOCKSUDPWrapper implements Source, Sink {
-    /** Where the wrapped datagram is sent. */
+    /** <p>Where the wrapped datagram is sent. */
     private Sink sink;
-    /** Headers remembered for each peer address */
+    /** <p>Headers remembered for each peer address */
     private final Map<I2PSocketAddress, SOCKSHeader> cache;
 
     /**
-     * Create a wrapper sharing an existing per-destination header cache.
+     * <p>Create a wrapper sharing an existing per-destination header cache.
      *
      * @param cache the header cache to reuse for outgoing datagrams, keyed by
      *              destination address
@@ -42,7 +42,7 @@ public class SOCKSUDPWrapper implements Source, Sink {
     }
 
     /**
-     * Sets the sink for outgoing wrapped UDP datagrams.
+     * <p>Sets the sink for outgoing wrapped UDP datagrams.
      *
      * @param sink the sink to receive SOCKS-wrapped datagrams
      * @since 0.9.53
@@ -53,14 +53,14 @@ public class SOCKSUDPWrapper implements Source, Sink {
     }
 
     /**
-     * Starts the wrapper. No-op for this implementation.
+     * <p>Starts the wrapper. No-op for this implementation.
      *
      * @since 0.9.53
      */
     public void start() { /* no-op */ }
 
     /**
-     * Use the cached header, which should have the host string and port
+     * <p>Use the cached header, which should have the host string and port
      * <p>
      * May throw RuntimeException from underlying sink.
      * @throws RuntimeException if the wrapped sink fails to send the data

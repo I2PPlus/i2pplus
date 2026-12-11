@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the entry/lookup semantics of DecayingBloomFilter.
+ * <p>Tests for the entry/lookup semantics of DecayingBloomFilter.
  *
  * Replaces the benchmark scaffolding that was previously commented out in
  * DecayingBloomFilter: the old main()/testByLong()/testByBytes() only timed
@@ -40,20 +40,20 @@ public class DecayingBloomFilterTest {
             filter.stopDecaying();
     }
 
-    /** A new entry is not reported as a duplicate, and is then known. */
+    /** <p>A new entry is not reported as a duplicate, and is then known. */
     @Test
     public void testAddIsKnown() {
         assertFalse("first add is not a duplicate", filter.add(12345L));
         assertTrue(filter.isKnown(12345L));
     }
 
-    /** A freshly built filter knows nothing. */
+    /** <p>A freshly built filter knows nothing. */
     @Test
     public void testEmptyFilterKnowsNothing() {
         assertFalse(filter.isKnown(1L));
     }
 
-    /** Re-adding an existing entry reports a duplicate, and keeps it known. */
+    /** <p>Re-adding an existing entry reports a duplicate, and keeps it known. */
     @Test
     public void testDuplicateAdd() {
         assertFalse(filter.add(777L));
@@ -61,7 +61,7 @@ public class DecayingBloomFilterTest {
         assertTrue(filter.isKnown(777L));
     }
 
-    /** Every inserted entry must be reported known: no false negatives. */
+    /** <p>Every inserted entry must be reported known: no false negatives. */
     @Test
     public void testNoFalseNegatives() {
         int count = 500;
@@ -73,7 +73,7 @@ public class DecayingBloomFilterTest {
     }
 
     /**
-     * Negative and extreme long values are remembered.
+     * <p>Negative and extreme long values are remembered.
      *
      * Long.MIN_VALUE used to throw: the encoder computed 0 - entry, which
      * overflows back to Long.MIN_VALUE, and {@code DataHelper.toLong()} rejects
@@ -89,7 +89,7 @@ public class DecayingBloomFilterTest {
     }
 
     /**
-     * A long and its negation must stay distinct. The sign is carried in the
+     * <p>A long and its negation must stay distinct. The sign is carried in the
      * top bit of the first byte, which is spare only because toLong() is big
      * endian and so the magnitude's high bit is always clear. The magnitudes
      * below bracket the bit-55 boundary where that would stop holding.
@@ -111,7 +111,7 @@ public class DecayingBloomFilterTest {
     }
 
     /**
-     * Every supported entryBytes must accept an entry. The extender count
+     * <p>Every supported entryBytes must accept an entry. The extender count
      * used to be computed with ceiling division, so any size that did not
      * divide 32 overran the 32 byte hash buffer and threw "Result is too short".
      */
@@ -144,7 +144,7 @@ public class DecayingBloomFilterTest {
     }
 
     /**
-     * The accept boundary is part of the contract: 16 and 32 must work, 17
+     * <p>The accept boundary is part of the contract: 16 and 32 must work, 17
      * cannot be stretched to the 32 hashed bytes and must be refused up front.
      */
     @Test
@@ -160,7 +160,7 @@ public class DecayingBloomFilterTest {
     }
 
     /**
-     * Sizes that cannot be stretched to the 32 hashed bytes are rejected up
+     * <p>Sizes that cannot be stretched to the 32 hashed bytes are rejected up
      * front: 17-31 would need a partial trailing extender block, and hashing
      * them unextended overruns KeySelector's word selectors.
      */
@@ -178,7 +178,7 @@ public class DecayingBloomFilterTest {
     }
 
     /**
-     * A read-only probe must not be counted as a duplicate. isKnown() used to
+     * <p>A read-only probe must not be counted as a duplicate. isKnown() used to
      * increment the duplicate counter, inflating the statistic and the
      * "false positives" figure logged at decay.
      */
@@ -195,7 +195,7 @@ public class DecayingBloomFilterTest {
         assertEquals(afterAdd + 1, filter.getCurrentDuplicateCount());
     }
 
-    /** clear() forgets everything. */
+    /** <p>clear() forgets everything. */
     @Test
     public void testClear() {
         filter.add(4242L);
@@ -204,7 +204,7 @@ public class DecayingBloomFilterTest {
         assertFalse(filter.isKnown(4242L));
     }
 
-    /** Byte-array adds must match the configured entry size. */
+    /** <p>Byte-array adds must match the configured entry size. */
     @Test
     public void testByteEntrySizeEnforced() {
         try {
@@ -215,7 +215,7 @@ public class DecayingBloomFilterTest {
         }
     }
 
-    /** The three argument add() rejects a null entry. */
+    /** <p>The three argument add() rejects a null entry. */
     @Test
     public void testNullByteEntryRejected() {
         try {
@@ -226,7 +226,7 @@ public class DecayingBloomFilterTest {
         }
     }
 
-    /** A correctly sized byte array is accepted. */
+    /** <p>A correctly sized byte array is accepted. */
     @Test
     public void testByteEntryAccepted() {
         byte[] v = new byte[8];
@@ -234,7 +234,7 @@ public class DecayingBloomFilterTest {
         assertFalse(filter.add(v, 0, v.length));
     }
 
-    /** stopDecaying() is safe to call more than once. */
+    /** <p>stopDecaying() is safe to call more than once. */
     @Test
     public void testStopDecayingIdempotent() {
         filter.add(1L);
@@ -242,7 +242,7 @@ public class DecayingBloomFilterTest {
         filter.stopDecaying();
     }
 
-    /** byte[] isKnown(): check-only lookup, must not add the entry. */
+    /** <p>byte[] isKnown(): check-only lookup, must not add the entry. */
     @Test
     public void testIsKnownBytes() {
         byte[] v = new byte[8];

@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * The decisions the host checker makes from its configuration and the size of
+ * <p>The decisions the host checker makes from its configuration and the size of
  * the address book: whether the periodic check runs at all, which proxy the
  * HEAD fallback goes through, and how many names one cycle probes.
  *
@@ -27,16 +27,16 @@ import org.junit.Test;
  */
 public class HostCheckerProbeDecisionTest {
 
-    /** Runs the decisions; it holds no state. */
+    /** <p>Runs the decisions; it holds no state. */
     public HostCheckerProbeDecisionTest() {}
 
-    /** The plain affirmative turns the periodic check on. */
+    /** <p>The plain affirmative turns the periodic check on. */
     @Test
     public void trueEnablesTheCheck() {
         assertTrue(HostChecker.parseEnabled("true"));
     }
 
-    /** The affirmative is read without regard to case, and its common aliases work. */
+    /** <p>The affirmative is read without regard to case, and its common aliases work. */
     @Test
     public void otherAffirmativesEnableTheCheck() {
         assertTrue(HostChecker.parseEnabled("TRUE"));
@@ -47,7 +47,7 @@ public class HostCheckerProbeDecisionTest {
     }
 
     /**
-     * Anything that is not an affirmative leaves the check off, including a
+     * <p>Anything that is not an affirmative leaves the check off, including a
      * misspelling - a typo in the value must not start a cycle of probes nobody
      * asked for.
      */
@@ -62,7 +62,7 @@ public class HostCheckerProbeDecisionTest {
         assertFalse(HostChecker.parseEnabled(null));
     }
 
-    /** A port in range is used as given, including the two ends of the range. */
+    /** <p>A port in range is used as given, including the two ends of the range. */
     @Test
     public void aPortInRangeIsUsed() {
         assertEquals(4447, HostChecker.parseProxyPort("4447", 4444));
@@ -71,7 +71,7 @@ public class HostCheckerProbeDecisionTest {
     }
 
     /**
-     * A value a socket cannot be opened on keeps the port already in effect: a
+     * <p>A value a socket cannot be opened on keeps the port already in effect: a
      * port 0 or a negative port would fail the HEAD for every host in the book.
      */
     @Test
@@ -83,7 +83,7 @@ public class HostCheckerProbeDecisionTest {
         assertEquals(4444, HostChecker.parseProxyPort("", 4444));
     }
 
-    /** A book at or under the limit is probed in full. */
+    /** <p>A book at or under the limit is probed in full. */
     @Test
     public void aSmallBookIsProbedInFull() {
         List<String> names = Arrays.asList("a.i2p", "b.i2p", "c.i2p");
@@ -93,7 +93,7 @@ public class HostCheckerProbeDecisionTest {
         assertEquals(none, HostChecker.probeSet(none, 3));
     }
 
-    /** A book over the limit is cut to the limit, at the front of the shuffled list. */
+    /** <p>A book over the limit is cut to the limit, at the front of the shuffled list. */
     @Test
     public void aLargeBookIsCutToTheLimit() {
         List<String> names = new ArrayList<>();
@@ -107,7 +107,7 @@ public class HostCheckerProbeDecisionTest {
     }
 
     /**
-     * The cut is a prefix, which is what makes a large book sampled rather than
+     * <p>The cut is a prefix, which is what makes a large book sampled rather than
      * truncated: the names are shuffled before the cut, so a different subset is
      * probed each cycle.
      */
@@ -122,7 +122,7 @@ public class HostCheckerProbeDecisionTest {
         assertEquals(names.subList(0, 200), probed);
     }
 
-    /** A limit of zero probes nothing, and a negative limit cannot probe a negative count. */
+    /** <p>A limit of zero probes nothing, and a negative limit cannot probe a negative count. */
     @Test
     public void aLimitOfZeroProbesNothing() {
         List<String> names = Arrays.asList("a.i2p", "b.i2p");
@@ -131,7 +131,7 @@ public class HostCheckerProbeDecisionTest {
     }
 
     /**
-     * The limit keeps the worst case - every probed host silent, each holding a
+     * <p>The limit keeps the worst case - every probed host silent, each holding a
      * slot for the ping timeout plus the HEAD fallback - inside the default
      * interval between cycles at the default concurrency.
      */

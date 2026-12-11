@@ -33,7 +33,7 @@ import java.util.Iterator;
 import java.util.Objects;
 
 /**
- * Collection of relocatable constant pool references.
+ * <p>Collection of relocatable constant pool references.
  * It operates with respect to a particular byte array,
  * and stores some of its state in the bytes themselves.
  * <p>
@@ -239,7 +239,7 @@ final class Fixups extends AbstractCollection<Fixups.Fixup> {
         add(pc, U2_FORMAT, ref);
     }
 
-    /** Simple and necessary tuple to present each fixup. */
+    /** <p>Simple and necessary tuple to present each fixup. */
     public static
     class Fixup implements Comparable<Fixup> {
         int desc;         // location and format of reloc

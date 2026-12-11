@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Whether a whole-number share rate is recognised without reading its decimal
+ * <p>Whether a whole-number share rate is recognised without reading its decimal
  * separator (§S-04).
  * The console formats numbers in the reader's own locale, so the share rate on
  * the config page is rendered with a comma by a German or Russian JVM. The code
@@ -21,27 +21,27 @@ import org.junit.Test;
  */
 public class ConfigNetHelperShareRateTest {
 
-    /** The locale the JVM had before the test replaced it. */
+    /** <p>The locale the JVM had before the test replaced it. */
     private Locale _saved;
 
-    /** Runs the cases; it holds no state of its own. */
+    /** <p>Runs the cases; it holds no state of its own. */
     public ConfigNetHelperShareRateTest() {
     }
 
-    /** Remembers the machine's locale so each case may replace it. */
+    /** <p>Remembers the machine's locale so each case may replace it. */
     @Before
     public void setUp() {
         _saved = Locale.getDefault();
     }
 
-    /** Puts the remembered locale back. */
+    /** <p>Puts the remembered locale back. */
     @After
     public void tearDown() {
         Locale.setDefault(_saved);
     }
 
     /**
-     * A whole-number rate is shown without a fraction, in a locale that writes
+     * <p>A whole-number rate is shown without a fraction, in a locale that writes
      * the separator as a comma - the case the string match missed.
      */
     @Test
@@ -54,7 +54,7 @@ public class ConfigNetHelperShareRateTest {
     }
 
     /**
-     * The same holds in the dot locale the old match happened to work in, so
+     * <p>The same holds in the dot locale the old match happened to work in, so
      * the fix does not change what an English console shows.
      */
     @Test
@@ -64,7 +64,7 @@ public class ConfigNetHelperShareRateTest {
     }
 
     /**
-     * A rate with a fraction keeps two decimals, written the way the reader's
+     * <p>A rate with a fraction keeps two decimals, written the way the reader's
      * locale writes them.
      */
     @Test
@@ -76,7 +76,7 @@ public class ConfigNetHelperShareRateTest {
     }
 
     /**
-     * The rates the bandwidth presets actually produce are not whole numbers,
+     * <p>The rates the bandwidth presets actually produce are not whole numbers,
      * and none of them is allowed to lose or gain a digit between locales -
      * only the separator may differ.
      */

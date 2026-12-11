@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * How many never-asked peers one selection may take from the not-failing pool.
+ * <p>How many never-asked peers one selection may take from the not-failing pool.
  * <p>
  * That pool is where exploratory builds profile new peers, and an uncapped
  * first pass filled every slot of a multi-hop draw with them. Measured on a
@@ -19,11 +19,11 @@ import org.junit.Test;
  */
 public class ProfileOrganizerUnprovenBudgetTest {
 
-    /** Runs the budget decisions; the class holds no state. */
+    /** <p>Runs the budget decisions; the class holds no state. */
     public ProfileOrganizerUnprovenBudgetTest() {
     }
 
-    /** A never-asked peer takes a slot for as long as the budget lasts. */
+    /** <p>A never-asked peer takes a slot for as long as the budget lasts. */
     @Test
     public void unprovenPeerTakesSlotWhileBudgetLasts() {
         assertTrue(ProfileOrganizer.takesUnprovenSlot(true, 0, 1));
@@ -32,7 +32,7 @@ public class ProfileOrganizerUnprovenBudgetTest {
     }
 
     /**
-     * A peer we have asked to build before is not what the first pass is for;
+     * <p>A peer we have asked to build before is not what the first pass is for;
      * it is picked in the second pass, alongside everything else selectable.
      */
     @Test
@@ -41,14 +41,14 @@ public class ProfileOrganizerUnprovenBudgetTest {
         assertFalse(ProfileOrganizer.takesUnprovenSlot(false, 1, 3));
     }
 
-    /** Once the budget is spent, the remaining slots go to known peers. */
+    /** <p>Once the budget is spent, the remaining slots go to known peers. */
     @Test
     public void spentBudgetStopsTheUnprovenPass() {
         assertFalse(ProfileOrganizer.takesUnprovenSlot(true, 1, 1));
         assertFalse(ProfileOrganizer.takesUnprovenSlot(true, 2, 1));
     }
 
-    /** A zero budget - the hop next to us - takes no unknown peer at all. */
+    /** <p>A zero budget - the hop next to us - takes no unknown peer at all. */
     @Test
     public void zeroBudgetTakesNoUnknowns() {
         assertFalse(ProfileOrganizer.takesUnprovenSlot(true, 0, 0));
@@ -56,7 +56,7 @@ public class ProfileOrganizerUnprovenBudgetTest {
     }
 
     /**
-     * A budget as large as the draw is the old uncapped behaviour, kept for an
+     * <p>A budget as large as the draw is the old uncapped behaviour, kept for an
      * operator who wants every middle hop to be a new peer.
      */
     @Test

@@ -22,7 +22,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Tests that one thin-pool shortfall dispatches one pre-emergency burst.
+ * <p>Tests that one thin-pool shortfall dispatches one pre-emergency burst.
  * <p>The burst is paced by a timestamp floor, and the floor used to be written
  * after the dispatch loop. Every JobQueue thread that reached the shortfall
  * before the first burst finished read the same old timestamp, passed the floor,
@@ -36,21 +36,21 @@ import net.i2p.router.TunnelPoolSettings;
  */
 public class TunnelPoolBurstClaimTest {
 
-    /** Threads to release on the same shortfall at once. */
+    /** <p>Threads to release on the same shortfall at once. */
     private static final int THREADS = 8;
 
     private RouterContext _ctx;
     private TunnelPoolSettings _settings;
 
     /**
-     * JUnit creates one instance per test method; the fixture is rebuilt in
+     * <p>JUnit creates one instance per test method; the fixture is rebuilt in
      * {@link #setUp()} so nothing is carried between tests.
      */
     public TunnelPoolBurstClaimTest() {
     }
 
     /**
-     * A client pool of eight tunnels with no tunnels in it, so every ensure
+     * <p>A client pool of eight tunnels with no tunnels in it, so every ensure
      * pass lands in the pre-emergency branch.
      */
     @Before
@@ -63,7 +63,7 @@ public class TunnelPoolBurstClaimTest {
     }
 
     /**
-     * Eight threads released together over one empty pool must produce one
+     * <p>Eight threads released together over one empty pool must produce one
      * burst, not eight.
      */
     @Test

@@ -4,21 +4,21 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Base class for connection state schedulers. Provides common utilities
+ * <p>Base class for connection state schedulers. Provides common utilities
  * for rescheduling events and logging.
  */
 abstract class SchedulerImpl implements TaskScheduler {
     /**
-     * Application context the scheduled connections live in.
+     * <p>Application context the scheduled connections live in.
      */
     protected final I2PAppContext _context;
     /**
-     * Logger scoped to this scheduler class.
+     * <p>Logger scoped to this scheduler class.
      */
     protected final Log _log;
 
     /**
-     * Create a new scheduler with the given context.
+     * <p>Create a new scheduler with the given context.
      *
      * @param ctx the application context
      */
@@ -28,7 +28,7 @@ abstract class SchedulerImpl implements TaskScheduler {
     }
 
     /**
-     * Schedule a connection event to occur after the specified delay.
+     * <p>Schedule a connection event to occur after the specified delay.
      *
      * @param msToWait the delay in milliseconds
      * @param con the connection to reschedule
@@ -38,7 +38,7 @@ abstract class SchedulerImpl implements TaskScheduler {
     }
 
     /**
-     * Name of the scheduler class.
+     * <p>Name of the scheduler class.
      */
     @Override
     public String toString() {

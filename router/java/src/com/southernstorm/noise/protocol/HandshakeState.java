@@ -7,213 +7,213 @@ import javax.crypto.ShortBufferException;
 import net.i2p.crypto.KeyFactory;
 
 /**
- * Interface to a Noise handshake.
+ * <p>Interface to a Noise handshake.
  */
 public class HandshakeState implements Destroyable, Cloneable {
 
-    /** The symmetric state carrying the keys. */
+    /** <p>The symmetric state carrying the keys. */
     private final SymmetricState symmetric;
-    /** True for the initiator of the handshake. */
+    /** <p>True for the initiator of the handshake. */
     private final boolean isInitiator;
-    /** Our static key pair for the handshake. */
+    /** <p>Our static key pair for the handshake. */
     private DHState localKeyPair;
-    /** Our ephemeral key pair for the handshake. */
+    /** <p>Our ephemeral key pair for the handshake. */
     private DHState localEphemeral;
-    /** Our hybrid key pair for the handshake. */
+    /** <p>Our hybrid key pair for the handshake. */
     private DHState localHybrid;
-    /** The peer's static key, once received. */
+    /** <p>The peer's static key, once received. */
     private DHState remotePublicKey;
-    /** The peer's ephemeral key, once received. */
+    /** <p>The peer's ephemeral key, once received. */
     private DHState remoteEphemeral;
-    /** The peer's hybrid key, once received. */
+    /** <p>The peer's hybrid key, once received. */
     private DHState remoteHybrid;
-    /** The next action allowed in the pattern. */
+    /** <p>The next action allowed in the pattern. */
     private int action;
-    /** The key types the pattern requires. */
+    /** <p>The key types the pattern requires. */
     private final int requirements;
-    /** Position within the pattern tokens. */
+    /** <p>Position within the pattern tokens. */
     private int patternIndex;
-    /** True once the state was cloned for writing. */
+    /** <p>True once the state was cloned for writing. */
     private boolean wasCloned;
-    /** True once the state was destroyed. */
+    /** <p>True once the state was destroyed. */
     private boolean isDestroyed;
 
     /**
-     * Enumerated value that indicates that the handshake object
+     * <p>Enumerated value that indicates that the handshake object
      * is handling the initiator role.
      */
     public static final int INITIATOR = 1;
 
     /**
-     * Enumerated value that indicates that the handshake object
+     * <p>Enumerated value that indicates that the handshake object
      * is handling the responder role.
      */
     public static final int RESPONDER = 2;
 
     /**
-     * No action is required of the application yet because the
+     * <p>No action is required of the application yet because the
      * handshake has not started.
      */
     public static final int NO_ACTION = 0;
 
     /**
-     * The HandshakeState expects the application to write the
+     * <p>The HandshakeState expects the application to write the
      * next message payload for the handshake.
      */
     public static final int WRITE_MESSAGE = 1;
 
     /**
-     * The HandshakeState expects the application to read the
+     * <p>The HandshakeState expects the application to read the
      * next message payload from the handshake.
      */
     public static final int READ_MESSAGE = 2;
 
     /**
-     * The handshake has failed due to some kind of error.
+     * <p>The handshake has failed due to some kind of error.
      */
     public static final int FAILED = 3;
 
     /**
-     * The handshake is over and the application is expected to call
+     * <p>The handshake is over and the application is expected to call
      * split() and begin data session communications.
      */
     public static final int SPLIT = 4;
 
     /**
-     * The handshake is complete and the data session ciphers
+     * <p>The handshake is complete and the data session ciphers
      * have been split() out successfully.
      */
     public static final int COMPLETE = 5;
 
-    /** I2P for debugging */
+    /** <p>I2P for debugging */
     private static final String[] STATE_NAMES = { "NO_ACTION", "WRITE_MESSAGE", "READ_MESSAGE", "FAILED", "SPLIT", "COMPLETE" };
 
     /**
-     * Local static keypair is required for the handshake.
+     * <p>Local static keypair is required for the handshake.
      */
     private static final int LOCAL_REQUIRED = 0x01;
 
     /**
-     * Remote static keypai is required for the handshake.
+     * <p>Remote static keypai is required for the handshake.
      */
     private static final int REMOTE_REQUIRED = 0x02;
 
     /**
-     * Ephemeral key for fallback pre-message has been provided.
+     * <p>Ephemeral key for fallback pre-message has been provided.
      */
     private static final int FALLBACK_PREMSG = 0x08;
 
     /**
-     * The local public key is part of the pre-message.
+     * <p>The local public key is part of the pre-message.
      */
     private static final int LOCAL_PREMSG = 0x10;
 
     /**
-     * The remote public key is part of the pre-message.
+     * <p>The remote public key is part of the pre-message.
      */
     private static final int REMOTE_PREMSG = 0x20;
 
     /**
-     * Fallback is possible from this pattern (two-way, ends in "K").
+     * <p>Fallback is possible from this pattern (two-way, ends in "K").
      */
     private static final int FALLBACK_POSSIBLE = 0x40;
 
-    /** NTCP2 */
+    /** <p>NTCP2 */
     public static final String protocolName = "Noise_XKaesobfse+hs2+hs3_25519_ChaChaPoly_SHA256";
-    /** Ratchet */
+    /** <p>Ratchet */
     public static final String protocolName2 = "Noise_IKelg2+hs2_25519_ChaChaPoly_SHA256";
-    /** Tunnels */
+    /** <p>Tunnels */
     public static final String protocolName3 = "Noise_N_25519_ChaChaPoly_SHA256";
-    /** SSU2 */
+    /** <p>SSU2 */
         public static final String protocolName4 = "Noise_XKchaobfse+hs1+hs2+hs3_25519_ChaChaPoly_SHA256";
     /**
-     * Hybrid Ratchet
+     * <p>Hybrid Ratchet
      * @since 0.9.67
      */
     public static final String protocolName5 = "Noise_IKhfselg2_25519+MLKEM512_ChaChaPoly_SHA256";
     /**
-     * protocolName6.
+     * <p>protocolName6.
      */
     public static final String protocolName6 = "Noise_IKhfselg2_25519+MLKEM768_ChaChaPoly_SHA256";
     /**
-     * protocolName7.
+     * <p>protocolName7.
      */
     public static final String protocolName7 = "Noise_IKhfselg2_25519+MLKEM1024_ChaChaPoly_SHA256";
     /**
-     * Hybrid NTCP2
+     * <p>Hybrid NTCP2
      * @since 0.9.69
      */
     public static final String protocolName8 = "Noise_XKhfsaesobfse+hs2+hs3_25519+MLKEM512_ChaChaPoly_SHA256";
     /**
-     * protocolName9.
+     * <p>protocolName9.
      */
     public static final String protocolName9 = "Noise_XKhfsaesobfse+hs2+hs3_25519+MLKEM768_ChaChaPoly_SHA256";
     /**
-     * protocolName10.
+     * <p>protocolName10.
      */
     public static final String protocolName10 = "Noise_XKhfsaesobfse+hs2+hs3_25519+MLKEM1024_ChaChaPoly_SHA256";
     /**
-     * Hybrid SSU2
+     * <p>Hybrid SSU2
      * @since 0.9.69
      */
     public static final String protocolName11 = "Noise_XKhfschaobfse+hs1+hs2+hs3_25519+MLKEM512_ChaChaPoly_SHA256";
     /**
-     * protocolName12.
+     * <p>protocolName12.
      */
     public static final String protocolName12 = "Noise_XKhfschaobfse+hs1+hs2+hs3_25519+MLKEM768_ChaChaPoly_SHA256";
-    /** The handshake pattern being run. */
+    /** <p>The handshake pattern being run. */
     private final NoiseInit.PatternID patternId;
-    /** NTCP2 */
+    /** <p>NTCP2 */
     public static final String PATTERN_ID_XK = "XK";
-    /** Ratchet */
+    /** <p>Ratchet */
     public static final String PATTERN_ID_IK = "IK";
-    /** Tunnels */
+    /** <p>Tunnels */
     public static final String PATTERN_ID_N = "N";
-    /** same as N but no post-mixHash needed */
+    /** <p>same as N but no post-mixHash needed */
     public static final String PATTERN_ID_N_NO_RESPONSE = "N!";
-    /** SSU2 */
+    /** <p>SSU2 */
     public static final String PATTERN_ID_XK_SSU2 = "XK-SSU2";
     /**
-     * Hybrid Ratchet
+     * <p>Hybrid Ratchet
      * @since 0.9.67
      */
     public static final String PATTERN_ID_IKHFS_512 = "IKhfs512";
     /**
-     * PATTERN_ID_IKHFS_768.
+     * <p>PATTERN_ID_IKHFS_768.
      */
     public static final String PATTERN_ID_IKHFS_768 = "IKhfs768";
     /**
-     * PATTERN_ID_IKHFS_1024.
+     * <p>PATTERN_ID_IKHFS_1024.
      */
     public static final String PATTERN_ID_IKHFS_1024 = "IKhfs1024";
     /**
-     * Hybrid NTCP2
+     * <p>Hybrid NTCP2
      * @since 0.9.69
      */
     public static final String PATTERN_ID_XKHFS_512 = "XKhfs512";
     /**
-     * PATTERN_ID_XKHFS_768.
+     * <p>PATTERN_ID_XKHFS_768.
      */
     public static final String PATTERN_ID_XKHFS_768 = "XKhfs768";
     /**
-     * PATTERN_ID_XKHFS_1024.
+     * <p>PATTERN_ID_XKHFS_1024.
      */
     public static final String PATTERN_ID_XKHFS_1024 = "XKhfs1024";
     /**
-     * Hybrid SSU2
+     * <p>Hybrid SSU2
      * @since 0.9.69
      */
 public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     /**
-     * PATTERN_ID_XKHFS_768_SSU2.
+     * <p>PATTERN_ID_XKHFS_768_SSU2.
      */
     public static final String PATTERN_ID_XKHFS_768_SSU2 = "XKhfs768-SSU2";
 
-    /** The token list of the handshake pattern. */
+    /** <p>The token list of the handshake pattern. */
     private final short[] pattern;
 
     /**
-     * Creates a new Noise handshake.
+     * <p>Creates a new Noise handshake.
      * Noise protocol name is hardcoded.
      * Not for PQ Alice side.
      *
@@ -233,7 +233,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Creates a new Noise handshake.
+     * <p>Creates a new Noise handshake.
      * Noise protocol name is hardcoded.
      *
      * @param patternId XK, IK, or N
@@ -292,7 +292,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Copy constructor for cloning
+     * <p>Copy constructor for cloning
      * @param o the state to clone, whose symmetric state and DH key pairs are copied
      * @throws CloneNotSupportedException if the handshake has already split or completed
      * @since 0.9.44
@@ -351,7 +351,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the name of the Noise protocol.
+     * <p>Gets the name of the Noise protocol.
      *
      * @return The protocol name.
      */
@@ -361,7 +361,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the role for this handshake.
+     * <p>Gets the role for this handshake.
      *
      * @return The role, HandshakeState.INITIATOR or HandshakeState.RESPONDER.
      */
@@ -371,7 +371,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the keypair object for the local static key.
+     * <p>Gets the keypair object for the local static key.
      *
      * @return The keypair, or null if a local static key is not required.
      */
@@ -381,7 +381,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the keypair object for the local ephemeral key.
+     * <p>Gets the keypair object for the local ephemeral key.
      *
      * I2P
      *
@@ -394,7 +394,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Determine if this handshake requires a local static key.
+     * <p>Determine if this handshake requires a local static key.
      *
      * @return true if a local static key is needed; false if not.
      *
@@ -410,7 +410,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Determine if this handshake has already been configured
+     * <p>Determine if this handshake has already been configured
      * with a local static key.
      *
      * @return true if the local static key has been configured;
@@ -425,7 +425,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the public key object for the remote static key.
+     * <p>Gets the public key object for the remote static key.
      *
      * @return The public key, or null if a remote static key
      *         is not required.
@@ -436,7 +436,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Determine if this handshake requires a remote static key.
+     * <p>Determine if this handshake requires a remote static key.
      *
      * @return true if a remote static key is needed; false if not.
      *
@@ -452,7 +452,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Determine if this handshake has already been configured
+     * <p>Determine if this handshake has already been configured
      * with a remote static key.
      *
      * @return true if the remote static key has been configured;
@@ -467,7 +467,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the keypair object for the local hybrid key.
+     * <p>Gets the keypair object for the local hybrid key.
      *
      * I2P
      *
@@ -480,7 +480,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the keypair object for the remote hybrid key.
+     * <p>Gets the keypair object for the remote hybrid key.
      *
      * I2P
      *
@@ -493,7 +493,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Starts the handshake running.
+     * <p>Starts the handshake running.
      *
      * This function is called after all of the handshake parameters have been
      * provided to the HandshakeState object.  This function should be followed
@@ -558,7 +558,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the next action that the application should perform for
+     * <p>Gets the next action that the application should perform for
      * the handshake part of the protocol.
      *
      * @return One of HandshakeState.NO_ACTION, HandshakeState.WRITE_MESSAGE,
@@ -571,7 +571,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Mixes the result of a Diffie-Hellman calculation into the chaining key.
+     * <p>Mixes the result of a Diffie-Hellman calculation into the chaining key.
      *
      * @param local Local private key object.
      * @param remote Remote public key object.
@@ -591,7 +591,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Writes a message payload during the handshake.
+     * <p>Writes a message payload during the handshake.
      *
      * Payload (plaintext) and message (encrypted) may be in the same buffer if the payload
      * if offset enough past the message offset to leave room for the
@@ -820,7 +820,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Reads a message payload during the handshake.
+     * <p>Reads a message payload during the handshake.
      *
      * Payload (plaintext) and message (encrypted) may be in the same buffer
      * and have the same offset.
@@ -1025,7 +1025,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Splits the transport encryption CipherState objects out of
+     * <p>Splits the transport encryption CipherState objects out of
      * this HandshakeState object once the handshake completes.
      *
      * @return The pair of ciphers for sending and receiving.
@@ -1046,7 +1046,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Splits the transport encryption CipherState objects out of
+     * <p>Splits the transport encryption CipherState objects out of
      * this HandshakeObject after mixing in a secondary symmetric key.
      *
      * @param secondaryKey The buffer containing the secondary key.
@@ -1076,7 +1076,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Gets the current value of the handshake hash.
+     * <p>Gets the current value of the handshake hash.
      *
      * @return The handshake hash.  This must not be modified by the caller.
      *
@@ -1092,7 +1092,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Marks this state destroyed and destroys the symmetric state and keys.
+     * <p>Marks this state destroyed and destroys the symmetric state and keys.
      */
     @Override
     public synchronized void destroy() {
@@ -1114,7 +1114,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * Computes the requirements for a handshake.
+     * <p>Computes the requirements for a handshake.
      *
      * @param flags The flags from the handshake's pattern.
      * @param prefix The prefix from the protocol name; typically
@@ -1143,7 +1143,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * I2P for mixing in padding in messages 1 and 2
+     * <p>I2P for mixing in padding in messages 1 and 2
      * @param data the buffer holding the bytes to mix into the handshake hash
      * @param offset index into data of the first byte to mix in
      * @param length count of bytes to mix in starting at offset
@@ -1153,7 +1153,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * I2P for getting chaining key for siphash calc
+     * <p>I2P for getting chaining key for siphash calc
      * @return a copy of the current chaining key, not the internal array
      */
     public byte[] getChainingKey() {
@@ -1161,7 +1161,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * I2P
+     * <p>I2P
      * Must be called before both eph. keys set.
      * @since 0.9.44
      */
@@ -1173,7 +1173,7 @@ public static final String PATTERN_ID_XKHFS_512_SSU2 = "XKhfs512-SSU2";
     }
 
     /**
-     * I2P debug
+     * <p>I2P debug
      */
     @Override
     public String toString() {

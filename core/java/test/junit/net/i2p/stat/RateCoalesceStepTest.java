@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the coalesce step arithmetic: {@link Rate#archiveStep},
+ * <p>Tests for the coalesce step arithmetic: {@link Rate#archiveStep},
  * {@link Rate#coalesceDueMs} and {@link Rate#isBacklogCollapse}.
  *
  * <p>This is the crux of the change. A rate's RRD is created with an archive step
@@ -22,10 +22,10 @@ import static org.junit.Assert.*;
  */
 public class RateCoalesceStepTest {
 
-    /** The router's default graph period. */
+    /** <p>The router's default graph period. */
     private static final long PERIOD = 60000;
 
-    /** A grid origin deliberately off any step boundary. */
+    /** <p>A grid origin deliberately off any step boundary. */
     private static final long OFF_GRID = 1_700_000_123_456L;
 
     @Test
@@ -39,7 +39,7 @@ public class RateCoalesceStepTest {
     }
 
     /**
-     * With a 1s period, a step is a whole second, so the formula degenerates to
+     * <p>With a 1s period, a step is a whole second, so the formula degenerates to
      * the timestamp itself. Pinned because the tests for {@code Rate} rely on that
      * to compare steps by comparing stamps.
      */
@@ -55,7 +55,7 @@ public class RateCoalesceStepTest {
     }
 
     /**
-     * The property that makes the grid a grid: consecutive coalesces are exactly
+     * <p>The property that makes the grid a grid: consecutive coalesces are exactly
      * one period apart on the timestamp, therefore exactly one step apart in the
      * archive — however far off the step boundary the rate was created.
      */
@@ -75,7 +75,7 @@ public class RateCoalesceStepTest {
     }
 
     /**
-     * The defect being fixed, shown rather than described. A tick that arrives 10s
+     * <p>The defect being fixed, shown rather than described. A tick that arrives 10s
      * late is well inside one period, so nothing collapses and no data is missing —
      * this is the ordinary case with a 50s timer on a 60s period, not an edge case.
      * Stamping it with the current clock nevertheless lands it in the step the
@@ -119,7 +119,7 @@ public class RateCoalesceStepTest {
     }
 
     /**
-     * A collapse needs the backlog to exceed a whole period, so a timer that
+     * <p>A collapse needs the backlog to exceed a whole period, so a timer that
      * overshoots by less than one period never loses a step to collapse — the
      * common late case stays on the grid.
      */
@@ -132,7 +132,7 @@ public class RateCoalesceStepTest {
     }
 
     /**
-     * The collapse threshold is two periods measured from the last coalesce, so a
+     * <p>The collapse threshold is two periods measured from the last coalesce, so a
      * rate with period {@code p} tolerates a timer gap of {@code 2p} and collapses
      * beyond it. Pins the constant so a future edit to the slack cannot silently
      * halve the tolerance.
@@ -146,7 +146,7 @@ public class RateCoalesceStepTest {
     }
 
     /**
-     * {@link Rate#coalesce} only reaches these helpers once the period is due
+     * <p>{@link Rate#coalesce} only reaches these helpers once the period is due
      * minus slack, so an early visit never advances the grid and never collapses.
      */
     @Test

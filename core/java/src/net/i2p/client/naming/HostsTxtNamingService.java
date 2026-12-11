@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.StringTokenizer;
 
 /**
- * A naming service based on multiple "hosts.txt" files.
+ * <p>A naming service based on multiple "hosts.txt" files.
  * Supports .b32.i2p and {b64} lookups.
  * Supports caching.
  * All host names are converted to lower case.
@@ -27,7 +27,7 @@ import java.util.StringTokenizer;
 public class HostsTxtNamingService extends MetaNamingService {
 
     /**
-     * The naming service should only be constructed and accessed through the
+     * <p>The naming service should only be constructed and accessed through the
      * application context.  This constructor should only be used by the
      * appropriate application context itself.
      *
@@ -41,16 +41,16 @@ public class HostsTxtNamingService extends MetaNamingService {
     }
 
     /**
-     * If this system property is specified, the tunnel will read the
+     * <p>If this system property is specified, the tunnel will read the
      * given file for hostname=destKey values when resolving names.
      */
     public static final String PROP_HOSTS_FILE = "i2p.hostsfilelist";
 
-    /** Default hosts.txt filenames. */
+    /** <p>Default hosts.txt filenames. */
     public static final String DEFAULT_HOSTS_FILE = "privatehosts.txt,userhosts.txt,hosts.txt";
 
     /**
-     * The hosts files configured for this service.
+     * <p>The hosts files configured for this service.
      * @return the file names, empty if none are configured
      */
     private List<String> getFilenames() {
@@ -84,7 +84,7 @@ public class HostsTxtNamingService extends MetaNamingService {
     }
 
     /**
-     * All services aggregated, unless options contains
+     * <p>All services aggregated, unless options contains
      * the property "file", in which case only for that file.
      * @return the hostnames from the selected file, or from every service if no file is named
      */

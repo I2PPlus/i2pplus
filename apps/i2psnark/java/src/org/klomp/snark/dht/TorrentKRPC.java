@@ -5,7 +5,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.I2PSession;
 
 /**
- * A DHT instance for one or more torrents on a shared transient I2P session and
+ * <p>A DHT instance for one or more torrents on a shared transient I2P session and
  * destination. Shares the main instance's routing table, tracker, and blacklist, but
  * generates its own NID, query ports, and token maps, so that tokens issued for one
  * destination can never authorize an announce from another, which would make remote
@@ -18,7 +18,7 @@ import net.i2p.client.I2PSession;
 public class TorrentKRPC extends KRPC {
 
     /**
-     * Create a DHT instance on a torrent's transient destination.
+     * <p>Create a DHT instance on a torrent's transient destination.
      *
      * @param ctx the application context owning the session and logging
      * @param shared the main DHT instance, whose routing table, tracker, and blacklist are
@@ -35,7 +35,7 @@ public class TorrentKRPC extends KRPC {
     }
 
     /**
-     * Registers the datagram listeners on this instance's own session and ports, without
+     * <p>Registers the datagram listeners on this instance's own session and ports, without
      * loading the DHT file or starting the cleaner, explorer, tracker, and routing table,
      * which remain the job of the main instance.
      */
@@ -50,7 +50,7 @@ public class TorrentKRPC extends KRPC {
     }
 
     /**
-     * Unregisters the datagram listeners, leaving the shared routing table, tracker, and
+     * <p>Unregisters the datagram listeners, leaving the shared routing table, tracker, and
      * blacklist running for the main instance.
      */
     @Override

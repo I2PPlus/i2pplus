@@ -6,7 +6,7 @@ import net.i2p.crypto.eddsa.math.*;
 import java.util.Arrays;
 
 /**
- * Class to represent a field element of the finite field $p = 2^{255} - 19$ elements.
+ * <p>Class to represent a field element of the finite field $p = 2^{255} - 19$ elements.
  * <p>
  * An element $t$, entries $t[0] \dots t[9]$, represents the integer
  * $t[0]+2^{26} t[1]+2^{51} t[2]+2^{77} t[3]+2^{102} t[4]+\dots+2^{230} t[9]$.
@@ -14,12 +14,12 @@ import java.util.Arrays;
  */
 public class Ed25519FieldElement extends FieldElement {
     /**
-     * Variable is package private for encoding.
+     * <p>Variable is package private for encoding.
      */
     final int[] t;
 
     /**
-     * Creates a field element.
+     * <p>Creates a field element.
      *
      * @param f The underlying field, must be the finite field with $p = 2^{255} - 19$ elements
      * @param t The $2^{25.5}$ bit representation of the field element.
@@ -31,7 +31,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * Copy the source field element's data into this element's array.
+     * <p>Copy the source field element's data into this element's array.
      * Package-private accumulator support. Allows reuse of a single
      * field element instance across multiple operations instead of
      * allocating a new int[10] + wrapper for each op.
@@ -44,7 +44,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * Add a field element into this element's array in place.
+     * <p>Add a field element into this element's array in place.
      * Package-private accumulator support.
      *
      * @param val the field element to add
@@ -56,7 +56,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * Subtract a field element from this element's array in place.
+     * <p>Subtract a field element from this element's array in place.
      * Package-private accumulator support.
      *
      * @param val the field element to subtract
@@ -68,7 +68,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * Return a new field element with a copy of this element's data.
+     * <p>Return a new field element with a copy of this element's data.
      * Package-private accumulator support — call this to extract the
      * final result after a sequence of in-place operations.
      *
@@ -81,11 +81,11 @@ public class Ed25519FieldElement extends FieldElement {
         return new Ed25519FieldElement(f, copy);
     }
 
-    /** A 32-byte array of zeroes, for comparisons. */
+    /** <p>A 32-byte array of zeroes, for comparisons. */
     private static final byte[] ZERO = new byte[32];
 
     /**
-     * Whether or not the field element is non-zero.
+     * <p>Whether or not the field element is non-zero.
      *
      * @return 1 if it is non-zero, 0 otherwise.
      */
@@ -96,7 +96,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * $h = f + g$
+     * <p>$h = f + g$
      * <p>
      * Preconditions:
      * </p><ul>
@@ -123,7 +123,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * $h = f - g$
+     * <p>$h = f - g$
      * <p>
      * Can overlap $h$ with $f$ or $g$.
      * <p>
@@ -153,7 +153,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * $h = -f$
+     * <p>$h = -f$
      * <p>
      * Preconditions:
      * </p><ul>
@@ -177,7 +177,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * $h = f * g$
+     * <p>$h = f * g$
      * <p>
      * Can overlap $h$ with $f$ or $g$.
      * <p>
@@ -333,7 +333,7 @@ public class Ed25519FieldElement extends FieldElement {
         long f9g938 = f92 * (long) g919;
 
         /**
-         * Remember: 2^255 congruent 19 modulo p.
+         * <p>Remember: 2^255 congruent 19 modulo p.
          * h = h0 * 2^0 + h1 * 2^26 + h2 * 2^(26+25) + h3 * 2^(26+25+26) + ... + h9 * 2^(5*26+5*25).
          * So to get the real number we would have to multiply the coefficients with the corresponding powers of 2.
          * To get an idea what is going on below, look at the calculation of h0:
@@ -451,7 +451,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * $h = f * f$
+     * <p>$h = f * f$
      * <p>
      * Can overlap $h$ with $f$.
      * <p>
@@ -550,6 +550,7 @@ public class Ed25519FieldElement extends FieldElement {
         long f9f938 = f9 * (long) f938;
 
         /**
+         * <p>
          * Same procedure as in multiply, but this time we have a higher symmetry leading to less summands.
          * e.g. f1f9_76 really stands for f1 * 2^26 * f9 * 2^230 + f9 * 2^230 + f1 * 2^26 congruent 2 * 2 * 19 * f1 * f9  2^0 modulo p.
          */
@@ -632,7 +633,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * $h = 2 * f * f$
+     * <p>$h = 2 * f * f$
      * <p>
      * Can overlap $h$ with $f$.
      * <p>
@@ -819,7 +820,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * Invert this field element.
+     * <p>Invert this field element.
      * <p>
      * The inverse is found via Fermat's little theorem:<br>
      * $a^p \cong a \mod p$ and therefore $a^{(p-2)} \cong a^{-1} \mod p$.
@@ -944,7 +945,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * This field element to the power of $(2^{252} - 3)$.
+     * <p>This field element to the power of $(2^{252} - 3)$.
      * This is a helper function for calculating the square root.
      *
      * @return This field element to the power of $(2^{252} - 3)$.
@@ -1065,7 +1066,7 @@ public class Ed25519FieldElement extends FieldElement {
     }
 
     /**
-     * Constant-time conditional move. Well, actually it is a conditional copy.
+     * <p>Constant-time conditional move. Well, actually it is a conditional copy.
      * Logic is inspired by the SUPERCOP implementation at:
      * https://github.com/floodyberry/supercop/blob/master/crypto_sign/ed25519/ref10/fe_cmov.c
      *

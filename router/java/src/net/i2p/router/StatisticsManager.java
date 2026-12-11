@@ -24,32 +24,33 @@ import net.i2p.stat.RateStat;
 import net.i2p.util.Log;
 
 /**
+ * <p>
  * Collects and publishes router performance statistics to the network database. Provides bandwidth, tunnel, and peer metrics for router capability advertising.
  */
 public class StatisticsManager {
-    /** The log for the statistics. */
+    /** <p>The log for the statistics. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The network id to report. */
+    /** <p>The network id to report. */
     private final String _networkID;
 
     /**
-     * Config property controlling whether to publish peer rankings.
+     * <p>Config property controlling whether to publish peer rankings.
      */
     public static final String PROP_PUBLISH_RANKINGS = "router.publishPeerRankings";
-    /** Enhance anonymity by only including build stats one out of this many times. */
+    /** <p>Enhance anonymity by only including build stats one out of this many times. */
     private static final int RANDOM_INCLUDE_STATS = 1024;
-    /** Whether the simple stats format is used. */
+    /** <p>Whether the simple stats format is used. */
     private static final boolean SIMPLE_STATS = true;
 
-    /** The number format of the stats. */
+    /** <p>The number format of the stats. */
     private final DecimalFormat _fmt;
-    /** The percent format of the stats. */
+    /** <p>The percent format of the stats. */
     private final DecimalFormat _pct;
 
     /**
-     * Captures the router context and prepares the number and percentage formatters.
+     * <p>Captures the router context and prepares the number and percentage formatters.
      *
      * @param context the router context supplying the identity, rates and config
      */
@@ -65,7 +66,7 @@ public class StatisticsManager {
     }
 
     /**
-     * Retrieve a snapshot of the statistics that should be published.
+     * <p>Retrieve a snapshot of the statistics that should be published.
      * <p>
      * This includes all standard options (as of 0.9.24, network ID and caps).
      * @return the statistics as an unsigned Properties set
@@ -76,7 +77,7 @@ public class StatisticsManager {
     }
 
     /**
-     * Retrieve a snapshot of the statistics that should be published.
+     * <p>Retrieve a snapshot of the statistics that should be published.
      * <p>
      * This includes all standard options (as of 0.9.24, network ID and caps).
      *
@@ -149,7 +150,7 @@ public class StatisticsManager {
     }
 
     /**
-     * Include a named rate's data in the published stats.
+     * <p>Include a named rate's data in the published stats.
      *
      * @param rateName the rate to include
      * @param stats the properties to add to
@@ -184,7 +185,7 @@ public class StatisticsManager {
     }
 
     /**
-     * Simple format, only what stats.i2p needs:
+     * <p>Simple format, only what stats.i2p needs:
      * <pre>
      *  average
      * </pre>
@@ -235,11 +236,11 @@ public class StatisticsManager {
         return buf.toString();
     }
 
-    /** The names of the tunnel build stats. */
+    /** <p>The names of the tunnel build stats. */
     private static final String[] tunnelStats = { "Expire", "Reject", "Success" };
 
     /**
-     * Add tunnel build rates with some mods to hide absolute quantities
+     * <p>Add tunnel build rates with some mods to hide absolute quantities
      * In particular, report counts normalized to 100 (i.e. a percentage).
      *
      * @param tunnelType the tunnel type in the rate name, e.g. Exploratory
@@ -270,7 +271,7 @@ public class StatisticsManager {
     }
 
     /**
-     * Simple format, only what stats.i2p needs:
+     * <p>Simple format, only what stats.i2p needs:
      * <pre>
      *  0;0;0;percent or event count
      * </pre>
@@ -298,7 +299,7 @@ public class StatisticsManager {
     }
 
     /**
-     * The period label of a rate.
+     * <p>The period label of a rate.
      *
      * @param rate the rate to label
      * @return the formatted period
@@ -306,7 +307,7 @@ public class StatisticsManager {
     private static String getPeriod(Rate rate) { return DataHelper.formatDuration(rate.getPeriod()); }
 
     /**
-     * Formats a number for the stats.
+     * <p>Formats a number for the stats.
      *
      * @param num the number to format
      * @return the formatted text
@@ -317,7 +318,7 @@ public class StatisticsManager {
     }
 
     /**
-     * Formats a percentage for the stats.
+     * <p>Formats a percentage for the stats.
      *
      * @param num the percentage to format
      * @return the formatted text
@@ -328,7 +329,7 @@ public class StatisticsManager {
     }
 
     /**
-     * Render the status in HTML. Intentionally a no-op.
+     * <p>Render the status in HTML. Intentionally a no-op.
      *
      * @param out accepted and left untouched, since this implementation renders nothing
      */

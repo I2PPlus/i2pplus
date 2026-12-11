@@ -12,7 +12,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for taking snark's bandwidth caps from the router it is connected to. Snark's own caps
+ * <p>Tests for taking snark's bandwidth caps from the router it is connected to. Snark's own caps
  * default to numbers the router will never move - the router's defaults are 1024 KB/s in and 128
  * KB/s out - so snark queues bytes that sit in its own buffers until they time out. The option is
  * off by default, and a router that publishes no limit for a direction leaves snark's own cap in
@@ -23,26 +23,26 @@ import org.junit.Test;
 public class RouterBandwidthTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public RouterBandwidthTest() {}
 
-    /** The router's own limit keys, as FIFOBandwidthRefiller names them. */
+    /** <p>The router's own limit keys, as FIFOBandwidthRefiller names them. */
     private static final String PROP_IN = "i2np.bandwidth.inboundKBytesPerSecond";
 
-    /** The router's outbound limit key. */
+    /** <p>The router's outbound limit key. */
     private static final String PROP_OUT = "i2np.bandwidth.outboundKBytesPerSecond";
 
-    /** The manager the config is loaded into. */
+    /** <p>The manager the config is loaded into. */
     private SnarkManager mgr;
 
-    /** The scratch I2P directory tree the manager is built in. */
+    /** <p>The scratch I2P directory tree the manager is built in. */
     private File baseDir;
 
     /**
-     * Builds a manager that is not started, in a scratch directory tree, so its config can be
+     * <p>Builds a manager that is not started, in a scratch directory tree, so its config can be
      * loaded without a router or a session.
      */
     @Before
@@ -59,7 +59,7 @@ public class RouterBandwidthTest {
     }
 
     /**
-     * Removes the scratch tree the manager was built in.
+     * <p>Removes the scratch tree the manager was built in.
      */
     @After
     public void tearDown() {
@@ -73,7 +73,7 @@ public class RouterBandwidthTest {
     }
 
     /**
-     * A router limit is used for that direction.
+     * <p>A router limit is used for that direction.
      */
     @Test
     public void testARouterLimitIsUsed() {
@@ -82,6 +82,7 @@ public class RouterBandwidthTest {
     }
 
     /**
+     * <p>
      * A router that is unlimited, or that publishes no limit at all - a standalone snark - leaves
      * snark's own cap standing.
      */
@@ -92,7 +93,7 @@ public class RouterBandwidthTest {
     }
 
     /**
-     * Following the router is not a one-way ratchet: a router allowed more than snark's own cap
+     * <p>Following the router is not a one-way ratchet: a router allowed more than snark's own cap
      * raises it, because the point is to match what the router can move.
      */
     @Test
@@ -101,7 +102,7 @@ public class RouterBandwidthTest {
     }
 
     /**
-     * With the option on, loading the config applies the router's numbers to both directions;
+     * <p>With the option on, loading the config applies the router's numbers to both directions;
      * with it off, snark's own numbers stand.
      *
      * @throws Exception if the private config or manager fields cannot be reached
@@ -120,7 +121,7 @@ public class RouterBandwidthTest {
     }
 
     /**
-     * Writes one config entry.
+     * <p>Writes one config entry.
      *
      * @param key the config key
      * @param value the value to store
@@ -134,7 +135,7 @@ public class RouterBandwidthTest {
     }
 
     /**
-     * The bandwidth cap snark settled on for one direction.
+     * <p>The bandwidth cap snark settled on for one direction.
      *
      * @param direction "down" or "up"
      * @return the cap, in bytes per second

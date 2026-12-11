@@ -6,22 +6,22 @@ import net.i2p.client.datagram.I2PDatagramMaker;
 import net.i2p.data.Destination;
 
 /**
- * I2P sink implementation that sends datagrams to any destination
+ * <p>I2P sink implementation that sends datagrams to any destination
  * specified in each {@link #send} call, rather than a fixed destination.
  * <p>Supports both repliable and raw datagram modes. When not in raw mode,
  * data is wrapped with {@link I2PDatagramMaker} before sending.</p>
  */
 public class I2PSinkAnywhere implements Sink {
 
-    /** True when datagrams are sent without I2P datagram wrapping. */
+    /** <p>True when datagrams are sent without I2P datagram wrapping. */
     protected final boolean raw;
-    /** The session datagrams are sent over. */
+    /** <p>The session datagrams are sent over. */
     protected final I2PSession sess;
-    /** Wraps outgoing datagrams, or null in raw mode. */
+    /** <p>Wraps outgoing datagrams, or null in raw mode. */
     protected final I2PDatagramMaker maker;
 
     /**
-     * Creates a repliable (non-raw) sink for the given session.
+     * <p>Creates a repliable (non-raw) sink for the given session.
      *
      * @param sess the I2P session to send through
      */
@@ -30,7 +30,7 @@ public class I2PSinkAnywhere implements Sink {
     }
 
     /**
-     * Creates a sink for the given session.
+     * <p>Creates a sink for the given session.
      *
      * @param sess the I2P session to send through
      * @param raw true for raw datagrams, false for repliable
@@ -48,7 +48,7 @@ public class I2PSinkAnywhere implements Sink {
     }
 
     /**
-     * Sends data to the specified destination using default ports.
+     * <p>Sends data to the specified destination using default ports.
      *
      * @param to the destination to send to
      * @param data the data to send
@@ -59,7 +59,7 @@ public class I2PSinkAnywhere implements Sink {
     }
 
     /**
-     * Sends data to the specified destination using the given ports.
+     * <p>Sends data to the specified destination using the given ports.
      *
      * @param to the destination to send to
      * @param fromPort I2CP source port, 0-65535

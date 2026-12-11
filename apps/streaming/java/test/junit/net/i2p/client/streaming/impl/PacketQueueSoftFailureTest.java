@@ -6,7 +6,7 @@ import net.i2p.data.i2cp.MessageStatusMessage;
 import org.junit.Test;
 
 /**
- * Pins which router-side send failures implicate the outbound tunnel, and so
+ * <p>Pins which router-side send failures implicate the outbound tunnel, and so
  * which of them may spend a tunnel rotation when the message is retransmitted.
  *
  * <p>{@link Connection#scheduleSoftFailureRetransmit()} arms a fresh outbound
@@ -37,7 +37,7 @@ public class PacketQueueSoftFailureTest {
                         MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET));
     }
 
-    /** The three soft failures that are about the tunnel or the path into it. */
+    /** <p>The three soft failures that are about the tunnel or the path into it. */
     @Test
     public void testTunnelSideSoftFailuresRotate() {
         assertTrue(PacketQueue.softFailureMeansBadTunnel(
@@ -48,7 +48,7 @@ public class PacketQueueSoftFailureTest {
                        MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL));
     }
 
-    /** A guaranteed-delivery failure means the message never left: replace the tunnel. */
+    /** <p>A guaranteed-delivery failure means the message never left: replace the tunnel. */
     @Test
     public void testGuaranteedFailureRotates() {
         assertTrue(PacketQueue.softFailureMeansBadTunnel(
@@ -56,7 +56,7 @@ public class PacketQueueSoftFailureTest {
     }
 
     /**
-     * The classification is only consulted where a retransmit is scheduled, so
+     * <p>The classification is only consulted where a retransmit is scheduled, so
      * every other code keeps the existing behaviour of the retransmit path and
      * nothing here has to enumerate them. Pinning the two the handler treats
      * apart keeps a future case from silently inheriting the LeaseSet answer.
@@ -71,7 +71,7 @@ public class PacketQueueSoftFailureTest {
     }
 
     /**
-     * The measured shape: the No-LeaseSet statuses of that window were 2.9 times
+     * <p>The measured shape: the No-LeaseSet statuses of that window were 2.9 times
      * the build timeouts they were competing with for pool capacity, which is
      * what makes the wasted rotation worth pinning down.
      */
@@ -84,7 +84,7 @@ public class PacketQueueSoftFailureTest {
     }
 
     /**
-     * The five codes where the router says the message did not leave resend at
+     * <p>The five codes where the router says the message did not leave resend at
      * once, whatever the connection's state: waiting a full RTO to send another
      * copy spends a round trip of a handshake on a fact the router already told
      * us.
@@ -103,7 +103,7 @@ public class PacketQueueSoftFailureTest {
     }
 
     /**
-     * A best-effort failure of a SYN is a dropped SYN: measured live on
+     * <p>A best-effort failure of a SYN is a dropped SYN: measured live on
      * 2026-12-06, 22 failed connects to one destination carried 7 of these
      * statuses, each one logged, dropped from the status map, and left to wait
      * out the SYN interval before another probe went out.
@@ -115,7 +115,7 @@ public class PacketQueueSoftFailureTest {
     }
 
     /**
-     * The same status on a stream that is carrying data does not resend now: its
+     * <p>The same status on a stream that is carrying data does not resend now: its
      * next retransmit is already armed at the RTO, and the report guarantees
      * nothing about whether the packet was lost, so acting on it rotates a
      * working tunnel for a guess.
@@ -127,7 +127,7 @@ public class PacketQueueSoftFailureTest {
     }
 
     /**
-     * The hard failures are not retransmit-and-continue cases at all - the
+     * <p>The hard failures are not retransmit-and-continue cases at all - the
      * handler ends the stream or reports it - so they must not pick up an
      * immediate resend by falling through a default.
      */
@@ -148,7 +148,7 @@ public class PacketQueueSoftFailureTest {
     }
 
     /**
-     * The measured shape of the connect-phase gap: 7 of the 22 failed connects
+     * <p>The measured shape of the connect-phase gap: 7 of the 22 failed connects
      * to one destination were told the send had failed, and none of them sent
      * another probe until their interval expired.
      */

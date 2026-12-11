@@ -38,7 +38,7 @@ import net.i2p.util.Log;
 import net.i2p.util.LogManager;
 
 /**
- * Verifies the republish dispatch for local LeaseSets that are not published
+ * <p>Verifies the republish dispatch for local LeaseSets that are not published
  * to the network ({@code i2cp.dontPublishLeaseSet}, e.g. the HTTP proxy).
  * Such clients must have their local copy re-minted on the lease timescale,
  * never failed as if they had stopped.
@@ -46,26 +46,26 @@ import net.i2p.util.LogManager;
 public class RepublishLeaseSetJobTest {
 
     /**
-     * The republish dispatch cases. Each case builds its own job against the
+     * <p>The republish dispatch cases. Each case builds its own job against the
      * mocks assembled in {@link #setUp()}, so the instance holds no state.
      */
     public RepublishLeaseSetJobTest() {
     }
 
-    /** A clock value every case shares, past the startup grace window. */
+    /** <p>A clock value every case shares, past the startup grace window. */
     private static final long NOW = 1_000_000_000L;
 
-    /** The mocked context every job under test is built against. */
+    /** <p>The mocked context every job under test is built against. */
     private RouterContext _ctx;
-    /** The client manager, asked whether this destination publishes at all. */
+    /** <p>The client manager, asked whether this destination publishes at all. */
     private ClientManagerFacade _cm;
-    /** The facade the job stores through and claims its publishing slot from. */
+    /** <p>The facade the job stores through and claims its publishing slot from. */
     private KademliaNetworkDatabaseFacade _facade;
-    /** The queue the job hands its successor to. */
+    /** <p>The queue the job hands its successor to. */
     private JobQueue _jobQueue;
 
     /**
-     * Assembles the mocks: a router past the startup grace window, a clock
+     * <p>Assembles the mocks: a router past the startup grace window, a clock
      * parked at {@link #NOW}, inbound pool settings with a target of 2, and a
      * facade that accepts the publishing job.
      */
@@ -112,7 +112,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * An active local client whose LeaseSet is not published to the network
+     * <p>An active local client whose LeaseSet is not published to the network
      * must keep the republish cycle alive so the local copy is re-minted
      * before its ~6-minute lease expires.  It must never floodfill, never be
      * failed, and never stop publishing.
@@ -141,7 +141,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A client whose I2CP session is closed by close-on-idle but whose tunnel
+     * <p>A client whose I2CP session is closed by close-on-idle but whose tunnel
      * pools still exist must keep the local re-mint cycle alive. The
      * isTrackedLocal() gate prevents treating a temporarily-closed session as
      * a stop, so the local copy is not failed and publishing is not stopped.
@@ -164,7 +164,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * An active local publishing client must still floodfill — the local-only
+     * <p>An active local publishing client must still floodfill — the local-only
      * fast path must not swallow the normal publish path.
      */
     @Test
@@ -188,7 +188,7 @@ public class RepublishLeaseSetJobTest {
     }
 
 /**
- * A publishing client whose stored LeaseSet is expiring must never flood
+ * <p>A publishing client whose stored LeaseSet is expiring must never flood
  * the near-expiry copy to the network — it would die before propagation.
  * Instead the job must request a re-mint from the pool's current tunnels
  * (whose LS expiry extends beyond the stored copy) and reschedule.
@@ -230,7 +230,7 @@ public class RepublishLeaseSetJobTest {
     }
 
 /**
- * An expiring LeaseSet whose pool holds too few fresh tunnels must NOT
+ * <p>An expiring LeaseSet whose pool holds too few fresh tunnels must NOT
  * re-mint — the re-mint gate only fires when the pool can actually extend
  * the lease past the fresh window.  Below target minus one, and still
  * outside the emergency re-mint window, the job defers, requests fresh
@@ -273,7 +273,7 @@ public class RepublishLeaseSetJobTest {
     }
 
 /**
- * A pool stuck below target must not defer forever: after
+ * <p>A pool stuck below target must not defer forever: after
  * MAX_REMINT_DEFERS consecutive deferred cycles (each outside the
  * emergency window) it falls back to a thin re-mint that still extends
  * the stored copy's expiry, then resets the deferral counter so the next
@@ -328,7 +328,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * Inside the emergency re-mint window a pool stuck below target must
+     * <p>Inside the emergency re-mint window a pool stuck below target must
      * re-mint immediately on its single viable lease rather than defer. A
      * thin-but-alive public LeaseSet beats letting the copy lapse while the
      * deferral waits for capacity.  The required-count gate and the deferral
@@ -366,7 +366,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * Inside the emergency window a pool holding no viable leases must still
+     * <p>Inside the emergency window a pool holding no viable leases must still
      * NOT re-mint — re-signing near-dead leases would not push expiry forward.
      * The job keeps deferring and requesting fresh builds so the next cycle
      * (or the handleExpiredLeaseSet rebuild) can produce a real copy.
@@ -398,7 +398,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A publishing client whose stored LeaseSet is expiring but whose pool has
+     * <p>A publishing client whose stored LeaseSet is expiring but whose pool has
      * no usable LeaseSet right now must NOT flood the dying copy either —
      * it requests the client to build fresh tunnels and reschedules.
      */
@@ -425,7 +425,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A client that is no longer local, should not publish, AND has no tunnel
+     * <p>A client that is no longer local, should not publish, AND has no tunnel
      * pools left has truly stopped — its LeaseSet is failed and publishing
      * stopped.  The isTrackedLocal() gate keeps the re-mint cycle alive only
      * while a pool still exists (close-on-idle), so a pool-less destination
@@ -455,7 +455,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A publishing client that is no longer local gets the normal
+     * <p>A publishing client that is no longer local gets the normal
      * not-local cleanup: the stored LeaseSet is failed (dropping any stale
      * raw-store copy) and publishing stopped.
      */
@@ -476,7 +476,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * The deferral-bounded fallback may not sign a copy that dies before the one
+     * <p>The deferral-bounded fallback may not sign a copy that dies before the one
      * it replaces. A pool of aging tunnels can hold every lease the target asks
      * for and still offer a shorter-lived set than what is published, and
      * swapping the longer copy for the shorter one is how a live router lost one
@@ -522,7 +522,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A fallback copy that lives exactly as long as the published one is still
+     * <p>A fallback copy that lives exactly as long as the published one is still
      * worth signing: rotating the leases is what makes the floodfill re-flood the
      * set, and an equal horizon cannot shorten anything.
      */
@@ -561,7 +561,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * The pure horizon test behind that decision: equal or longer is publishable,
+     * <p>The pure horizon test behind that decision: equal or longer is publishable,
      * anything shorter is not, and the comparison is on remaining life, not on
      * absolute lease dates, so a clock that moves between the two reads cannot
      * change the verdict.
@@ -578,7 +578,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A local destination whose LeaseSet is missing, on a pool that already holds
+     * <p>A local destination whose LeaseSet is missing, on a pool that already holds
      * leases it could sign, must be nudged even while builds are in flight. The
      * hold-off assumed the pool's build-complete hook would land the LeaseSet; on
      * a live router that state lasted minutes - the HTTP Proxy pool failed six
@@ -612,7 +612,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * The hold-off still applies to a pool with nothing signable yet: it re-signs
+     * <p>The hold-off still applies to a pool with nothing signable yet: it re-signs
      * on the build that gives it something, and a request now is dropped.
      */
     @Test
@@ -643,7 +643,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * The two pure decisions behind that path: a pool with leases to sign is
+     * <p>The two pure decisions behind that path: a pool with leases to sign is
      * always nudged, a busy pool without them is not, and a quiet pool always is;
      * and the same pool state picks the retry interval, so a destination waiting
      * only on a re-sign is asked again in a third of the time.
@@ -662,7 +662,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A unique hash per scenario so the static per-destination job state
+     * <p>A unique hash per scenario so the static per-destination job state
      * cannot leak between test methods.
      *
      * @param salt the first byte of the hash
@@ -675,7 +675,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A valid, unexpired local LeaseSet mock for a local client.
+     * <p>A valid, unexpired local LeaseSet mock for a local client.
      *
      * @param hash the destination hash
      * @return the mocked LeaseSet
@@ -685,7 +685,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A valid local LeaseSet mock with an explicit latest-lease date.
+     * <p>A valid local LeaseSet mock with an explicit latest-lease date.
      *
      * @param hash the destination hash
      * @param latestLeaseDate the expiry the mocked LeaseSet reports
@@ -704,7 +704,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * Stubs a mocked LeaseSet to carry count leases, all ending at endDate.
+     * <p>Stubs a mocked LeaseSet to carry count leases, all ending at endDate.
      * <p>The re-mint gate compares the two copies lease by lease, so a mock that
      * reports a count with nothing behind it reads as a copy whose routes died in
      * 1970, and every fresh copy out-dates it.
@@ -723,7 +723,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * A pool LeaseSet mock whose leases all extend to the given date, so the
+     * <p>A pool LeaseSet mock whose leases all extend to the given date, so the
      * re-mint gate's fresh-lease count matches the given count.
      *
      * @param latestLeaseDate the expiry every lease reports
@@ -744,7 +744,7 @@ public class RepublishLeaseSetJobTest {
     }
 
     /**
-     * Tunnel pool settings with the given quantity.
+     * <p>Tunnel pool settings with the given quantity.
      *
      * @param quantity the target lease count
      * @return the mocked settings

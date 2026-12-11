@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Pins how a transport's own outbound packet queue reaches the severe-latency
+ * <p>Pins how a transport's own outbound packet queue reaches the severe-latency
  * line, via {@link TransportImpl#queueClause(int, long)}.
  *
  * <p>The line already carried {@code Queued}, the wait in the router's send
@@ -31,13 +31,13 @@ import org.junit.Test;
 public class SendQueueClauseTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the clause builder is pure, so nothing is set up.
      */
     public SendQueueClauseTest() {}
 
     /**
-     * An empty queue is the healthy state and says nothing: a line ending in
+     * <p>An empty queue is the healthy state and says nothing: a line ending in
      * "0 packets * Queue delay: 0ms" spends a reader's attention on a number
      * that carries no information.
      */
@@ -49,7 +49,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * A queued packet is named as a count of packets, and the wait carries its
+     * <p>A queued packet is named as a count of packets, and the wait carries its
      * unit from the house formatter - a bare number of seconds is a figure the
      * reader has to convert.
      */
@@ -63,7 +63,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * A queue that is deep but moving, and one that is shallow and stuck, are
+     * <p>A queue that is deep but moving, and one that is shallow and stuck, are
      * different findings and both have to be expressible: the depth cap is not
      * the limit that hurts, the delay is.
      */
@@ -80,7 +80,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * The segments sit beside the ones the base line already writes, after the
+     * <p>The segments sit beside the ones the base line already writes, after the
      * arrow, and never in brackets: the console linkifier reads a bracketed
      * token as a hash.
      */
@@ -98,7 +98,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * A queue with packets but no measured wait yet still reports the depth,
+     * <p>A queue with packets but no measured wait yet still reports the depth,
      * and the delay renders as zero rather than being dropped: the reader has
      * to know the queue is not empty.
      */
@@ -112,7 +112,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * A peer with nothing queued for it says nothing, the same way the sender
+     * <p>A peer with nothing queued for it says nothing, the same way the sender
      * queue does.
      */
     @Test
@@ -123,7 +123,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * The per-peer queue is the wait the sender queue could not report: on a
+     * <p>The per-peer queue is the wait the sender queue could not report: on a
      * live router, 79 severe-latency lines carried no sender clause at all,
      * while the messages behind them had waited between 60s and 5m, because
      * those messages sat in the peer's queue, not on the wire path.
@@ -138,7 +138,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * A peer queue whose age is not sampled reports the count without the age.
+     * <p>A peer queue whose age is not sampled reports the count without the age.
      * The transport caches the age of messages that have started sending, so a
      * queue of messages still waiting to start has no figure to print - and
      * <code>Peer wait: 0ms</code> would read as "not waiting", which is a
@@ -154,7 +154,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * Nothing queued adds no report at all - an empty continuation line is
+     * <p>Nothing queued adds no report at all - an empty continuation line is
      * noise on a line that already says the queue was empty.
      */
     @Test
@@ -163,7 +163,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * A queue report that fits joins the line it belongs to: a continuation
+     * <p>A queue report that fits joins the line it belongs to: a continuation
      * holding one segment spends a line for six words, and the measured records
      * did exactly that - 62 of them carried a lone "Peer queue: N messages"
      * under a line that had room beside it.
@@ -179,7 +179,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * A report that would run the row past the column is wrapped onto its own
+     * <p>A report that would run the row past the column is wrapped onto its own
      * continuation line, and the wrapped line still fits in it - the segments
      * are re-joined after the wrap to check that, not assumed.
      */
@@ -203,7 +203,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * The send-pool wait is dropped when it repeats the total: every one of 62
+     * <p>The send-pool wait is dropped when it repeats the total: every one of 62
      * measured records printed "80s from creation to completion" and then
      * "Queued: 80s", the same number twice on one row.
      */
@@ -214,7 +214,7 @@ public class SendQueueClauseTest {
     }
 
     /**
-     * Where the pool is not the whole wait, the difference is the finding and
+     * <p>Where the pool is not the whole wait, the difference is the finding and
      * stays on the line with its unit.
      */
     @Test

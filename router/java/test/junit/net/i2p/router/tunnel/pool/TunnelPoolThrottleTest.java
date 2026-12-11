@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for ensure/deficit throttle decisions
+ * <p>Tests for ensure/deficit throttle decisions
  * ({@link TunnelPool#isEnsureThrottled(long, long, int, int, boolean)},
  * {@link TunnelPool#isDeficitThrottled(long, long, int, int, boolean)}, and the
  * healthySafe/safeActive split {@link TunnelPool#isDeficitThrottled(long, long, int, int, int, boolean)}
@@ -84,7 +84,7 @@ public class TunnelPoolThrottleTest {
     }
 
     /**
-     * The pre-emergency shape: a pool carrying non-healthy tunnels that cannot
+     * <p>The pre-emergency shape: a pool carrying non-healthy tunnels that cannot
      * be advertised (usable &gt; 1) while healthy is below a quarter of target,
      * with builds already in flight. The burst must fire at most once per
      * collapse floor, because a batch of builds expiring together reaches this
@@ -104,7 +104,7 @@ public class TunnelPoolThrottleTest {
     }
 
     /**
-     * The counterweight: an empty pool with nothing in flight must not wait on
+     * <p>The counterweight: an empty pool with nothing in flight must not wait on
      * any floor, or the outage is extended while nothing consumes capacity.
      */
     @Test

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the starvation-first policy for next-hop lookup concurrency tuning:
+ * <p>Tests the starvation-first policy for next-hop lookup concurrency tuning:
  * queue/drop pressure with a responsive netdb raises the limit aggressively,
  * genuinely slow lookups without backlog lower it, mixed signals hold.
  *

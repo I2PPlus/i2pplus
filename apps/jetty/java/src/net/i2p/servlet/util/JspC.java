@@ -13,7 +13,7 @@ import java.util.jar.Manifest;
 import net.i2p.util.VersionComparator;
 
 /**
- * Build-time wrapper that calls org.apache.jasper.JspC reflectively and
+ * <p>Build-time wrapper that calls org.apache.jasper.JspC reflectively and
  * then exits, so the build does not depend on the Jasper API at compile time.
  *
  * The build forks a JVM to run this. Running JspC in-process does not
@@ -34,26 +34,26 @@ import net.i2p.util.VersionComparator;
  */
 public class JspC {
     /**
-     * Constructor. The build script drives compilation through {@link #main}, reading
+     * <p>Constructor. The build script drives compilation through {@link #main}, reading
      * every option from the system properties and arguments, so an instance
      * carries no state.
      */
     public JspC() {}
 
-    /** First Tomcat 8.x version to support multiple threads and the -threadCount arg. */
+    /** <p>First Tomcat 8.x version to support multiple threads and the -threadCount arg. */
     private static final String THREADS_VERSION_8 = "8.5.33";
-    /** First Tomcat 9.x version to support multiple threads and the -threadCount arg. */
+    /** <p>First Tomcat 9.x version to support multiple threads and the -threadCount arg. */
     private static final String THREADS_VERSION_9 = "9.0.11";
-    /** True to try to make the generated web.xml byte-for-byte reproducible. */
+    /** <p>True to try to make the generated web.xml byte-for-byte reproducible. */
     private static final boolean REPRODUCIBLE = Boolean.parseBoolean(System.getProperty("build.reproducible"));
-    /** True to get the Tomcat version out of the jasper jar's manifest instead of ours. */
+    /** <p>True to get the Tomcat version out of the jasper jar's manifest instead of ours. */
     private static final boolean SYSTEM_TOMCAT = Boolean.parseBoolean(System.getProperty("with-libtomcat8-java")) ||
                                                  Boolean.parseBoolean(System.getProperty("with-libtomcat9-java"));
-    /** Path to the Jasper jar, used when the system's own Tomcat is in play. */
+    /** <p>Path to the Jasper jar, used when the system's own Tomcat is in play. */
     private static final String JASPER_JAR = System.getProperty("jasper.jar");
 
     /**
-     * Runs Tomcat JspC with the given arguments, rewriting them
+     * <p>Runs Tomcat JspC with the given arguments, rewriting them
      * when build.reproducible is set.
      *
      * @param args arguments forwarded to org.apache.jasper.JspC, after {@link #fixupArgs}
@@ -76,7 +76,7 @@ public class JspC {
     }
 
     /**
-     * Only call this if we want reproducible builds.
+     * <p>Only call this if we want reproducible builds.
      *
      * Convert "-webapp dir/" arguments in the args to
      * a sorted list of files, for reproducible builds.
@@ -160,7 +160,7 @@ public class JspC {
     }
 
     /**
-     * Recursively collect the *.jsp files under dir, sorted.
+     * <p>Recursively collect the *.jsp files under dir, sorted.
      *
      * @param dir the directory to scan
      * @param files the list the sorted .jsp files are added to
@@ -180,7 +180,7 @@ public class JspC {
     }
 
     /**
-     * Jar manifest attributes
+     * <p>Jar manifest attributes
      * @param f the jar file path whose META-INF/MANIFEST.MF is read
      * @return null if not found
      */

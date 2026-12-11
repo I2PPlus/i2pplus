@@ -22,7 +22,7 @@ import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
 /**
- * An outbound packet's payload comes from a shared ByteCache, and
+ * <p>An outbound packet's payload comes from a shared ByteCache, and
  * releasePayload() hands it back as soon as the packet is ACKed or cancelled. A
  * retransmit that checks writeReleased() and then copies the payload outside
  * that release's critical section can be overtaken: the buffer goes back to the
@@ -35,11 +35,11 @@ import static org.mockito.Mockito.*;
  */
 public class PacketPayloadReleaseRaceTest {
 
-    /** A payload long enough that a copy of it is worth racing. */
+    /** <p>A payload long enough that a copy of it is worth racing. */
     private static final byte[] PATTERN = pattern();
 
     /**
-     * releasePayload() must not slip in while the send path holds the packet's
+     * <p>releasePayload() must not slip in while the send path holds the packet's
      * monitor to serialize it.
      *
      * @throws Exception if the wait for the thread that releases the payload is
@@ -67,7 +67,7 @@ public class PacketPayloadReleaseRaceTest {
     }
 
     /**
-     * The buffer does go back to the pool, so the exclusion above is not
+     * <p>The buffer does go back to the pool, so the exclusion above is not
      * accidental - the next acquire() finds it again.
      */
     @Test
@@ -81,7 +81,7 @@ public class PacketPayloadReleaseRaceTest {
     }
 
     /**
-     * ACK the packet while its payload is mid-copy, then hand the freed buffer
+     * <p>ACK the packet while its payload is mid-copy, then hand the freed buffer
      * to a new owner that fills it with something else. The ACK has to wait for
      * the copy, and what goes out has to be the payload the packet was built
      * with.
@@ -152,7 +152,7 @@ public class PacketPayloadReleaseRaceTest {
     }
 
     /**
-     * A packet that stops inside the payload copy, so the ACK can be aimed at
+     * <p>A packet that stops inside the payload copy, so the ACK can be aimed at
      * the middle of it instead of hoping to land there.
      */
     private static class GatedPacketLocal extends PacketLocal {
@@ -176,7 +176,7 @@ public class PacketPayloadReleaseRaceTest {
     }
 
     /**
-     * The payload is the last thing a plain packet serializes, so it occupies
+     * <p>The payload is the last thing a plain packet serializes, so it occupies
      * the tail of what was handed to the session. Compare that tail against the
      * pattern the packet was built with.
      *
@@ -200,7 +200,7 @@ public class PacketPayloadReleaseRaceTest {
     }
 
     /**
-     * enqueue() records send sizes every TELEMETRY_SAMPLE_PERIOD sends; create
+     * <p>enqueue() records send sizes every TELEMETRY_SAMPLE_PERIOD sends; create
      * the rates so the test does not have to log about missing ones.
      *
      * @param ctx the context whose stat manager records the streaming rates
@@ -228,7 +228,7 @@ public class PacketPayloadReleaseRaceTest {
     }
 
     /**
-     * A packet holding one pooled payload buffer.
+     * <p>A packet holding one pooled payload buffer.
      *
      * @return a PacketLocal with a MAX_PAYLOAD_SIZE payload set
      */

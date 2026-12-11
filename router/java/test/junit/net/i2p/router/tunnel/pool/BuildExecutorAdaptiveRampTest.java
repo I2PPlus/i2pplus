@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The adaptive build-timeout ladder and the concurrency throttle ramp.
+ * <p>The adaptive build-timeout ladder and the concurrency throttle ramp.
  *
  * <p>Both were rewritten after review found the high-timeout branch of the ladder
  * unreachable above 50% success, the throttle's documented 60% floor unreachable,
@@ -22,14 +22,14 @@ public class BuildExecutorAdaptiveRampTest {
     private static final long MODERATE_RECOVERY_MS = 2 * 1000L;
     private static final long LOW_SUCCESS_RECOVERY_MS = 5 * 1000L;
 
-    /** Base concurrency on a 24-core host, the shape the review worked from. */
+    /** <p>Base concurrency on a 24-core host, the shape the review worked from. */
     private static final int BASE = 96;
     private static final double THROTTLE_FLOOR_RATIO = 0.60;
 
     // ---- ladder: the ordering fix ----
 
     /**
-     * The timeout rate is no longer an input to the deadline. It used to add 7s, on the
+     * <p>The timeout rate is no longer an input to the deadline. It used to add 7s, on the
      * theory that timeouts were premature. That was true while the establishment deadline
      * was abandoning 117 handshakes a minute, and false once it was fixed. The signal now
      * drives the concurrency throttle instead, which reduces occupancy rather than
@@ -56,7 +56,7 @@ public class BuildExecutorAdaptiveRampTest {
     }
 
     /**
-     * The band edges are strict inequalities, so a success rate sitting exactly on a
+     * <p>The band edges are strict inequalities, so a success rate sitting exactly on a
      * boundary falls to the next band down: 0.85 is not above 0.85 but is above 0.70,
      * so it takes the no-adjustment band, while 0.70 is above neither and drops to the
      * moderate band. These are the boundaries the ladder has always used and are pinned
@@ -83,7 +83,7 @@ public class BuildExecutorAdaptiveRampTest {
     // ---- throttle ramp ----
 
     /**
-     * The regression: the old form took 80% of base and clamped with 60% of base,
+     * <p>The regression: the old form took 80% of base and clamped with 60% of base,
      * which can never bind, so every crossing produced the same value.
      */
     @Test
@@ -96,7 +96,7 @@ public class BuildExecutorAdaptiveRampTest {
         assertEquals("third crossing must still go lower", 57, third);
     }
 
-    /** The documented 60% floor is now actually reachable and actually holds. */
+    /** <p>The documented 60% floor is now actually reachable and actually holds. */
     @Test
     public void throttleFloorIsReachableAndHolds() {
         int value = BASE;
@@ -117,7 +117,7 @@ public class BuildExecutorAdaptiveRampTest {
         }
     }
 
-    /** A single crossing stays mild, so a transient spike is not over-corrected. */
+    /** <p>A single crossing stays mild, so a transient spike is not over-corrected. */
     @Test
     public void singleCrossingIsShallow() {
         assertEquals(76, BuildExecutor.throttledConcurrency(96, 96));
@@ -126,7 +126,7 @@ public class BuildExecutorAdaptiveRampTest {
     // ---- restore ramp ----
 
     /**
-     * The regression: the old quarter-step took a 20% cut back to base in one
+     * <p>The regression: the old quarter-step took a 20% cut back to base in one
      * window, making the throttle and the restore symmetric.
      */
     @Test
@@ -158,7 +158,7 @@ public class BuildExecutorAdaptiveRampTest {
     }
 
     /**
-     * From the throttled floor, every legal base makes progress. setMaxConcurrentBuilds
+     * <p>From the throttled floor, every legal base makes progress. setMaxConcurrentBuilds
      * clamps to a minimum of 8, so bases below that are not reachable and are not
      * exercised here.
      */
@@ -175,7 +175,7 @@ public class BuildExecutorAdaptiveRampTest {
     // ---- the two must not fight each other ----
 
     /**
-     * A sustained timeout storm walks down to the floor and stops there; a subsequent
+     * <p>A sustained timeout storm walks down to the floor and stops there; a subsequent
      * clean window walks back up without either control overshooting.
      */
     @Test
@@ -198,7 +198,7 @@ public class BuildExecutorAdaptiveRampTest {
     // ---- the ceiling stays inside the range the throttle works in ----
 
     /**
-     * The live shape: a ceiling walked down to 9 under a base of 16, left there
+     * <p>The live shape: a ceiling walked down to 9 under a base of 16, left there
      * after the base became 48. Its floor at that base is 28, so 9 was not a
      * cut the throttle chose - it was a leftover, and it held for all 60 windows
      * of one run because the restore gate needs a quiet reply path this router
@@ -209,14 +209,14 @@ public class BuildExecutorAdaptiveRampTest {
         assertEquals(28, BuildExecutor.clampConcurrencyCeiling(9, 48));
     }
 
-    /** A ceiling above the configured base is cut back to it. */
+    /** <p>A ceiling above the configured base is cut back to it. */
     @Test
     public void ceilingAboveTheBaseIsCutToTheBase() {
         assertEquals(48, BuildExecutor.clampConcurrencyCeiling(60, 48));
         assertEquals(1, BuildExecutor.clampConcurrencyCeiling(9, 1));
     }
 
-    /** A ceiling already inside the range is left exactly where the throttle put it. */
+    /** <p>A ceiling already inside the range is left exactly where the throttle put it. */
     @Test
     public void ceilingInsideTheRangeIsUntouched() {
         for (int current = 28; current <= 48; current++) {
@@ -226,7 +226,7 @@ public class BuildExecutorAdaptiveRampTest {
     }
 
     /**
-     * The ratchet, end to end: throttle down under one base, let the base grow,
+     * <p>The ratchet, end to end: throttle down under one base, let the base grow,
      * and the ceiling must follow the new base's floor rather than stay stranded
      * at the old base's value.
      */
@@ -241,7 +241,7 @@ public class BuildExecutorAdaptiveRampTest {
         assertEquals("lifted to the floor of the current base", 28, value);
     }
 
-    /** Applying the clamp twice changes nothing, so it is safe every window. */
+    /** <p>Applying the clamp twice changes nothing, so it is safe every window. */
     @Test
     public void clampIsIdempotent() {
         for (int current = 0; current <= 120; current += 5) {
@@ -251,7 +251,7 @@ public class BuildExecutorAdaptiveRampTest {
         }
     }
 
-    /** A base of zero means nothing is configured; the ceiling is left alone. */
+    /** <p>A base of zero means nothing is configured; the ceiling is left alone. */
     @Test
     public void noBaseLeavesTheCeilingAlone() {
         assertEquals(9, BuildExecutor.clampConcurrencyCeiling(9, 0));

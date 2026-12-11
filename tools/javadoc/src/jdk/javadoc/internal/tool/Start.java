@@ -72,12 +72,12 @@ import static javax.tools.DocumentationTool.Location.*;
 import static jdk.javadoc.internal.tool.Main.Result.*;
 
 /**
- * Main program of Javadoc.
+ * <p>Main program of Javadoc.
  * Previously named "Main".
  */
 public class Start {
 
-    /** Context for this invocation. */
+    /** <p>Context for this invocation. */
     private final Context context;
 
     private static final String ProgramName = "javadoc";
@@ -96,7 +96,7 @@ public class Start {
     private Locale locale;
 
     /**
-     * In API mode, exceptions thrown while calling the doclet are
+     * <p>In API mode, exceptions thrown while calling the doclet are
      * propagated using ClientCodeException.
      */
     private boolean apiMode;
@@ -286,15 +286,15 @@ public class Start {
     // The following constants are intended to format the output to
     // be similar to that of the java launcher: i.e. "java -help".
 
-    /** The indent for the option synopsis. */
+    /** <p>The indent for the option synopsis. */
     private static final String SMALL_INDENT = " ".repeat(4);
-    /** The automatic indent for the description. */
+    /** <p>The automatic indent for the description. */
     private static final String LARGE_INDENT = " ".repeat(18);
-    /** The space allowed for the synopsis, if the description is to be shown on the same line. */
+    /** <p>The space allowed for the synopsis, if the description is to be shown on the same line. */
     private static final int DEFAULT_SYNOPSIS_WIDTH = 13;
-    /** The nominal maximum line length, when seeing if text will fit on a line. */
+    /** <p>The nominal maximum line length, when seeing if text will fit on a line. */
     private static final int DEFAULT_MAX_LINE_LENGTH = 80;
-    /** The format for a single-line help entry. */
+    /** <p>The format for a single-line help entry. */
     private static final String COMPACT_FORMAT = SMALL_INDENT + "%-" + DEFAULT_SYNOPSIS_WIDTH + "s %s";
 
     void showOption(List<String> names, String parameters, String description) {
@@ -334,7 +334,7 @@ public class Start {
 
 
     /**
-     * Main program - external wrapper.
+     * <p>Main program - external wrapper.
      */
     Result begin(String... argv) {
         // Preprocess @file arguments
@@ -481,7 +481,7 @@ public class Start {
     }
 
     /**
-     * Main program - internal
+     * <p>Main program - internal
      */
     private Result parseAndExecute(List<String> argList, Iterable<? extends JavaFileObject> fileObjects)
             throws ToolException, OptionException, com.sun.tools.javac.main.Option.InvalidValueException
@@ -717,7 +717,7 @@ public class Start {
     }
 
     /**
-     * Performs an initial pass over the options, primarily to determine
+     * <p>Performs an initial pass over the options, primarily to determine
      * the doclet to be used (if any), so that it may participate in the
      * main round of option decoding. This avoids having to specify that
      * the options to specify the doclet should appear before any options
@@ -906,7 +906,7 @@ public class Start {
     }
 
     /**
-     * Check the one arg option.
+     * <p>Check the one arg option.
      * Error and exit if one argument is not provided.
      */
     private void checkOneArg(List<String> args, int index) throws OptionException {
@@ -921,7 +921,7 @@ public class Start {
     }
 
     /**
-     * Get the locale if specified on the command line
+     * <p>Get the locale if specified on the command line
      * else return null and if locale option is not used
      * then return default locale.
      */

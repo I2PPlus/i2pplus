@@ -11,12 +11,12 @@ import java.io.OutputStream;
 import java.io.Writer;
 
 /**
- * See also: <a href="https://en.wikipedia.org/wiki/Quoted-printable">Quoted-printable</a>
+ * <p>See also: <a href="https://en.wikipedia.org/wiki/Quoted-printable">Quoted-printable</a>
  */
 public class QuotedPrintable extends Encoding {
 
 	/**
-	 * A bare instance is ready to encode or decode; the only inherited state is the
+	 * <p>A bare instance is ready to encode or decode; the only inherited state is the
 	 * logger that Encoding's constructor sets up from the global context.
 	 */
 	public QuotedPrintable() {}
@@ -26,11 +26,11 @@ public class QuotedPrintable extends Encoding {
 		return "quoted-printable";
 	}
 
-	/** Initial buffer size for decoded output. */
+	/** <p>Initial buffer size for decoded output. */
 	private static int BUFSIZE = 2;
 
 	/**
-	 * Encode the bytes as quoted-printable.
+	 * <p>Encode the bytes as quoted-printable.
 	 *
 	 * @return Base64-encoded String.
 	 * @throws EncodingException if encoding fails
@@ -45,7 +45,7 @@ public class QuotedPrintable extends Encoding {
 	}
 
 	/**
-	 * More efficient than super.
+	 * <p>More efficient than super.
 	 *
 	 * @param in the stream of bytes to read and encode
 	 * @see Base64#encode(String)
@@ -126,7 +126,7 @@ public class QuotedPrintable extends Encoding {
 	}
 
 	/**
-	 * Decode quoted-printable input into the buffer.
+	 * <p>Decode quoted-printable input into the buffer.
 	 *
 	 * @since 0.9.34
 	 */

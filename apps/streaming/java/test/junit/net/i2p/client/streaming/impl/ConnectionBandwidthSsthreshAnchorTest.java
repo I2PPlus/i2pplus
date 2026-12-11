@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the bandwidth-derived slow-start threshold anchor in
+ * <p>Tests the bandwidth-derived slow-start threshold anchor in
  * {@link Connection#bandwidthSsthreshAnchor(float, int, int, int)}.
  *
  * <p>The anchor estimates the packets the pipe can hold as measured bandwidth
@@ -22,7 +22,7 @@ import org.junit.Test;
  */
 public class ConnectionBandwidthSsthreshAnchorTest {
 
-    /** The anchor never falls below the caller's floor, even with no bandwidth evidence. */
+    /** <p>The anchor never falls below the caller's floor, even with no bandwidth evidence. */
     @Test
     public void testAnchorNeverBelowFloor() {
         assertEquals(16, Connection.bandwidthSsthreshAnchor(0f, 500, 2, 16));
@@ -30,7 +30,7 @@ public class ConnectionBandwidthSsthreshAnchorTest {
         assertEquals(16, Connection.bandwidthSsthreshAnchor(0.001f, 100, 2, 16));
     }
 
-    /** A sub-second min-RTT is floored to the 1s anchor RTT. */
+    /** <p>A sub-second min-RTT is floored to the 1s anchor RTT. */
     @Test
     public void testSubSecondMinRttIsFloored() {
         // identical anchors at 500ms and exactly 1000ms raw min-RTT
@@ -39,14 +39,14 @@ public class ConnectionBandwidthSsthreshAnchorTest {
         assertEquals(2000, Connection.bandwidthSsthreshAnchor(1f, 400, 2, 16));
     }
 
-    /** A healthy pipe's anchor is well above the 16-packet degenerate floor. */
+    /** <p>A healthy pipe's anchor is well above the 16-packet degenerate floor. */
     @Test
     public void testHealthyPathAnchorIsLarge() {
         // 1 packet/ms (~1MB/s @ 1KB packets) on a fast floor: anchor 2000
         assertEquals(2000, Connection.bandwidthSsthreshAnchor(1f, 400, 2, 16));
     }
 
-    /** A young window with a low early bandwidth reading still recovers high. */
+    /** <p>A young window with a low early bandwidth reading still recovers high. */
     @Test
     public void testLowEarlyBandwidthEscapesFloor() {
         // 0.1 packets/ms (100KB/s) on a sub-second min-RTT -> 200, not 16
@@ -54,21 +54,21 @@ public class ConnectionBandwidthSsthreshAnchorTest {
         assertEquals(100, Connection.bandwidthSsthreshAnchor(0.1f, 400, 1, 16));
     }
 
-    /** Even an already-degraded pipe rises above the 16-packet lock. */
+    /** <p>Even an already-degraded pipe rises above the 16-packet lock. */
     @Test
     public void testDegradedPipeRisesAboveLock() {
         // ~10KB/s reading (0.01 packets/ms) -> 20, above the 16-packet floor
         assertEquals(20, Connection.bandwidthSsthreshAnchor(0.01f, 400, 2, 16));
     }
 
-    /** Above the anchor floor the anchor scales with the actual min-RTT. */
+    /** <p>Above the anchor floor the anchor scales with the actual min-RTT. */
     @Test
     public void testActualMinRttAboveFloorScales() {
         assertEquals(3000, Connection.bandwidthSsthreshAnchor(1f, 1500, 2, 16));
         assertEquals(5000, Connection.bandwidthSsthreshAnchor(1f, 2500, 2, 16));
     }
 
-    /** The growth factor is honored at the top (the maxSS clamp lives at the callers). */
+    /** <p>The growth factor is honored at the top (the maxSS clamp lives at the callers). */
     @Test
     public void testFactorIsApplied() {
         assertEquals(1000, Connection.bandwidthSsthreshAnchor(1f, 500, 1, 16));
@@ -76,7 +76,7 @@ public class ConnectionBandwidthSsthreshAnchorTest {
         assertEquals(4000, Connection.bandwidthSsthreshAnchor(1f, 500, 4, 16));
     }
 
-    /** Rounding: fractional bandwidth estimates round to the nearest packet. */
+    /** <p>Rounding: fractional bandwidth estimates round to the nearest packet. */
     @Test
     public void testFractionalBandwidthRounds() {
         // 0.5 packets/ms * 1000ms * 1 == 500
@@ -87,7 +87,7 @@ public class ConnectionBandwidthSsthreshAnchorTest {
         assertEquals(451, Connection.bandwidthSsthreshAnchor(0.451f, 500, 1, 16));
     }
 
-    /** Degenerate inputs behave safely: an unknown/zero min-RTT floors to the
+    /** <p>Degenerate inputs behave safely: an unknown/zero min-RTT floors to the
      * healthy 1s anchor (never a degenerate small anchor), and a zero factor
      * still respects the floor. */
     @Test
@@ -101,7 +101,7 @@ public class ConnectionBandwidthSsthreshAnchorTest {
     }
 
     /**
-     * The never-measured sentinel. _minRtt starts at Integer.MAX_VALUE, so a plain
+     * <p>The never-measured sentinel. _minRtt starts at Integer.MAX_VALUE, so a plain
      * max() against the 1s floor passes 24 days of round trip straight into the BDP
      * product. Observed in the live router as 48804 "MinRTT: 2147483647" lines, so
      * this is not a hypothetical input.
@@ -116,7 +116,7 @@ public class ConnectionBandwidthSsthreshAnchorTest {
     }
 
     /**
-     * The sentinel must not be allowed to reach the BDP product even at a bandwidth
+     * <p>The sentinel must not be allowed to reach the BDP product even at a bandwidth
      * where the arithmetic would overflow into a small anchor: the floor wins before
      * any multiplication can wrap.
      */
@@ -130,7 +130,7 @@ public class ConnectionBandwidthSsthreshAnchorTest {
     }
 
     /**
-     * A real measurement is used as-is. The fix must not throw away valid readings,
+     * <p>A real measurement is used as-is. The fix must not throw away valid readings,
      * so a plausible min-RTT above the floor still scales the anchor.
      */
     @Test
@@ -143,7 +143,7 @@ public class ConnectionBandwidthSsthreshAnchorTest {
     }
 
     /**
-     * Just past the plausible ceiling the value is treated as the sentinel and
+     * <p>Just past the plausible ceiling the value is treated as the sentinel and
      * floored, so a stale or corrupt reading cannot inflate the anchor.
      */
     @Test

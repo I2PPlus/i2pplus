@@ -10,28 +10,28 @@ import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Thread to do outbound filtering.
+ * <p>Thread to do outbound filtering.
  * Moved from I2PTunnelIRCClient.java.
  *
  * @since 0.8.9
  */
 public class IrcOutboundFilter implements Runnable {
 
-    /** The local IRC client's socket. */
+    /** <p>The local IRC client's socket. */
     private final Socket local;
-    /** The I2P socket to the IRC server. */
+    /** <p>The I2P socket to the IRC server. */
     private final I2PSocket remote;
-    /** Holds the PONG token expected back from the IRC server, staged by the outbound filter's PING rewrite. */
+    /** <p>Holds the PONG token expected back from the IRC server, staged by the outbound filter's PING rewrite. */
     private final StringBuffer expectedPong;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Rewrites DCC lines for I2P addresses. */
+    /** <p>Rewrites DCC lines for I2P addresses. */
     private final DCCHelper _dccHelper;
-    /** Shared teardown bookkeeping for the session this filter shares with the other one. */
+    /** <p>Shared teardown bookkeeping for the session this filter shares with the other one. */
     private final IrcSession _session;
 
     /**
-     * Create an outbound filter without DCC support.
+     * <p>Create an outbound filter without DCC support.
      *
      * @param lcl the local socket
      * @param rem the remote I2P socket
@@ -43,7 +43,7 @@ public class IrcOutboundFilter implements Runnable {
     }
 
     /**
-     * Create an outbound filter with optional DCC support.
+     * <p>Create an outbound filter with optional DCC support.
      *
      * @param lcl the local socket
      * @param rem the remote I2P socket
@@ -57,7 +57,7 @@ public class IrcOutboundFilter implements Runnable {
     }
 
     /**
-     * Create an outbound filter sharing one session record with the inbound
+     * <p>Create an outbound filter sharing one session record with the inbound
      * filter, so the session is reported once however it ends.
      *
      * @param lcl the local socket
@@ -79,7 +79,7 @@ public class IrcOutboundFilter implements Runnable {
     }
 
     /**
-     * Run the outbound filter loop. Reads lines from the local socket,
+     * <p>Run the outbound filter loop. Reads lines from the local socket,
      * applies outbound filtering, and writes allowed messages to the remote I2P socket.
      */
     @Override

@@ -19,44 +19,44 @@ import net.i2p.client.streaming.I2PSocketManagerFactory;
 import net.i2p.data.Destination;
 
 /**
- * Simple command-line ping tool
+ * <p>Simple command-line ping tool
  * Provides I2PIng-compatible functionality with direct I2PSocketManager usage.
  */
 public class HostPing {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Resolver of the local destination names. */
+    /** <p>Resolver of the local destination names. */
     private final NamingService _namingService;
 
-    /** Pings sent by default. */
+    /** <p>Pings sent by default. */
     private static final int DEFAULT_COUNT = 10;
-    /** Time allowed for one reply, in ms. */
+    /** <p>Time allowed for one reply, in ms. */
     private static final int DEFAULT_TIMEOUT = 8000;
-    /** Default lease set encryption types to try. */
+    /** <p>Default lease set encryption types to try. */
     private static final String DEFAULT_LEASESET_TYPE = "6,4";
-    /** Matches a full destination in a command line argument. */
+    /** <p>Matches a full destination in a command line argument. */
     private static final Pattern DEST_PATTERN = Pattern.compile("^[A-Za-z0-9~\\-]+$");
-    /** Matches a base32 address in a command line argument. */
+    /** <p>Matches a base32 address in a command line argument. */
     private static final Pattern B32_PATTERN = Pattern.compile("^[a-z2-7]+$");
-    /** Matches a hostname to resolve in a command line argument. */
+    /** <p>Matches a hostname to resolve in a command line argument. */
     private static final Pattern HOSTNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9\\-]+$");
-    /** Splits a command line argument on the equals sign. */
+    /** <p>Splits a command line argument on the equals sign. */
     private static final Pattern EQUALS_SPLIT = Pattern.compile("=");
 
-    /** Number of pings to send. */
+    /** <p>Number of pings to send. */
     private int _count = DEFAULT_COUNT;
-    /** Time allowed for one reply, in ms. */
+    /** <p>Time allowed for one reply, in ms. */
     private int _timeout = DEFAULT_TIMEOUT;
-    /** The lease set encryption types to try. */
+    /** <p>The lease set encryption types to try. */
     private String _leaseSetType = DEFAULT_LEASESET_TYPE;
-    /** True to send the pings one after another. */
+    /** <p>True to send the pings one after another. */
     private boolean _consecutiveMode = false;
-    /** True to print the debug detail. */
+    /** <p>True to print the debug detail. */
     private boolean _debug = false;
 
     /**
-     * The client session every ping of one run shares, built on first use and
+     * <p>The client session every ping of one run shares, built on first use and
      * released when the run ends. Null between runs.
      *
      * @since 0.9.72+
@@ -64,7 +64,7 @@ public class HostPing {
     private I2PSocketManager _manager;
 
     /**
-     * Default constructor, uses global context.
+     * <p>Default constructor, uses global context.
      */
     public HostPing() {
         _context = I2PAppContext.getGlobalContext();
@@ -72,7 +72,7 @@ public class HostPing {
     }
 
     /**
-     * Ping a single destination.
+     * <p>Ping a single destination.
      * @param destination the .i2p hostname, b32, or b64 address
      * @return 0 if all pings succeeded, 1 otherwise
      */
@@ -93,7 +93,7 @@ public class HostPing {
     }
 
     /**
-     * Multiple ping mode like I2PIng's default behavior.
+     * <p>Multiple ping mode like I2PIng's default behavior.
      *
      * @param destination the destination to ping, in any naming service format
      * @return 0 if at least one ping got a pong, 1 if all of them failed
@@ -130,7 +130,7 @@ public class HostPing {
     }
 
     /**
-     * Consecutive mode - requires 5 consecutive successes.
+     * <p>Consecutive mode - requires 5 consecutive successes.
      *
      * @param destination the destination to ping, in any naming service format
      * @return 0 once 5 consecutive pings succeeded, 1 if the attempt budget ran out first
@@ -172,7 +172,7 @@ public class HostPing {
     }
 
     /**
-     * Single ping attempt using {@link I2PSocketManager}.
+     * <p>Single ping attempt using {@link I2PSocketManager}.
      *
      * @param hostname the destination to look up and ping
      * @return the response time in ms, or -1 if the lookup, connect or pong failed
@@ -217,7 +217,7 @@ public class HostPing {
     }
 
     /**
-     * The client session every ping of this run shares, built once on demand.
+     * <p>The client session every ping of this run shares, built once on demand.
      * <p>Each attempt used to create its own and destroy it again, and a session
      * is a destination plus an inbound and an outbound tunnel: a 10-ping run
      * therefore asked the router for 20 tunnel builds and released 20, and a
@@ -254,7 +254,7 @@ public class HostPing {
     }
 
     /**
-     * Releases the session and the tunnels this run built.
+     * <p>Releases the session and the tunnels this run built.
      */
     private void closeManager() {
         if (_manager == null) {return;}
@@ -270,7 +270,7 @@ public class HostPing {
     }
 
     /**
-     * Print summary in I2PIng format.
+     * <p>Print summary in I2PIng format.
      *
      * @param destination the destination name printed in the summary
      * @param successCount the number of pings that got a pong
@@ -301,7 +301,7 @@ public class HostPing {
     }
 
     /**
-     * Ping all destinations listed in a file (one per line).
+     * <p>Ping all destinations listed in a file (one per line).
      * @param filename path to the file
      * @return 0 if at least one destination was reachable, 1 otherwise
      */
@@ -334,7 +334,7 @@ public class HostPing {
     }
 
     /**
-     * Read destinations from file.
+     * <p>Read destinations from file.
      *
      * @param filename the file to read, one destination per line
      * @return the valid destinations extracted from the lines, empty if the file is
@@ -393,7 +393,7 @@ public class HostPing {
     }
 
     /**
-     * Validate destination format (B64, B32, or .i2p).
+     * <p>Validate destination format (B64, B32, or .i2p).
      *
      * @param dest the destination string to check, null or empty is invalid
      * @return whether valid destination
@@ -426,7 +426,7 @@ public class HostPing {
     }
 
     /**
-     * Command line interface.
+     * <p>Command line interface.
      * @param args the command line: -n count, -t timeoutMs, -ls leaseSetType, -c, -d, -h or -l hostsFile,
               --help, plus any bare .b32.i2p destinations to ping
      */
@@ -513,7 +513,7 @@ public class HostPing {
     }
 
     /**
-     * Print help message.
+     * <p>Print help message.
      */
     private static void printHelp() {
         System.out.println("HostPing - I2P destination ping tool using HostChecker");

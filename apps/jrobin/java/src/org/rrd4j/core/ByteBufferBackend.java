@@ -6,6 +6,7 @@ import java.nio.CharBuffer;
 import java.util.Arrays;
 
 /**
+ * <p>
  * A backend that store and provides access to data using a {@link java.nio.ByteBuffer}, using java
  * internal methods for long, integer and others types.
  *
@@ -13,14 +14,14 @@ import java.util.Arrays;
  */
 public abstract class ByteBufferBackend extends RrdBackend {
 
-    /** True while the buffer holds changes not yet written. */
+    /** <p>True while the buffer holds changes not yet written. */
     private volatile boolean dirty = false;
 
-    /** The file contents held in memory. */
+    /** <p>The file contents held in memory. */
     private ByteBuffer byteBuffer;
 
     /**
-     * Constructs a ByteBufferBackend with the given file path.
+     * <p>Constructs a ByteBufferBackend with the given file path.
      *
      * @param path the file path
      */
@@ -29,7 +30,7 @@ public abstract class ByteBufferBackend extends RrdBackend {
     }
 
     /**
-     * Set the byte buffer to use for backing storage.
+     * <p>Set the byte buffer to use for backing storage.
      *
      * @param byteBuffer the byte buffer to set
      */
@@ -39,7 +40,7 @@ public abstract class ByteBufferBackend extends RrdBackend {
     }
 
     /**
-     * Writes bytes to the underlying RRD file on the disk
+     * <p>Writes bytes to the underlying RRD file on the disk
      *
      * @param offset Starting file offset
      * @param b Bytes to be written.
@@ -115,7 +116,7 @@ public abstract class ByteBufferBackend extends RrdBackend {
     }
 
     /**
-     * Reads a number of bytes from the RRD file on the disk
+     * <p>Reads a number of bytes from the RRD file on the disk
      *
      * @param offset Starting file offset
      * @param b Buffer which receives bytes read from the file.
@@ -177,7 +178,7 @@ public abstract class ByteBufferBackend extends RrdBackend {
     }
 
     /**
-     * Ensure that the conversion from long offset to integer offset will not overflow
+     * <p>Ensure that the conversion from long offset to integer offset will not overflow
      *
      * @param offset the position in the file, from 0 to Integer.MAX_VALUE
      * @throws RrdException if the backing buffer is null (empty rrd)
@@ -193,7 +194,7 @@ public abstract class ByteBufferBackend extends RrdBackend {
     }
 
     /**
-     * Check whether the buffer has been modified since the last sync.
+     * <p>Check whether the buffer has been modified since the last sync.
      *
      * @return true if the buffer has been modified since last sync
      */

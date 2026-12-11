@@ -15,12 +15,12 @@ import org.minidns.idna.MiniDnsIdna;
 import java.util.Locale;
 
 /**
- * A label that begins with "xn--" and follows the LDH rule.
+ * <p>A label that begins with "xn--" and follows the LDH rule.
  */
 public abstract class XnLabel extends ReservedLdhLabel {
 
     /**
-     * Stores the label in its ACE punycode form as a reserved LDH label.
+     * <p>Stores the label in its ACE punycode form as a reserved LDH label.
      *
      * @param label the reserved LDH label, already in its internal ACE (punycode) form
      */
@@ -29,7 +29,7 @@ public abstract class XnLabel extends ReservedLdhLabel {
     }
 
     /**
-     * Create an LdhLabel from an internal (ACE) representation.
+     * <p>Create an LdhLabel from an internal (ACE) representation.
      *
      * @param label the ACE label
      * @return an {@link ALabel}, or a {@link FakeALabel} if the label decodes to itself
@@ -47,7 +47,7 @@ public abstract class XnLabel extends ReservedLdhLabel {
     }
 
     /**
-     * Check if a label is an XN label.
+     * <p>Check if a label is an XN label.
      * @param label the label to check
      * @return true if the label is an XN label
      */
@@ -59,7 +59,7 @@ public abstract class XnLabel extends ReservedLdhLabel {
     }
 
     /**
-     * Check if a label is an XN label internally.
+     * <p>Check if a label is an XN label internally.
      * @param label the label to check
      * @return true if the label is an XN label
      */

@@ -22,14 +22,14 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 
 /**
- * Manage all interactions with clients.
+ * <p>Manage all interactions with clients.
  *
  */
 public class DummyClientManagerFacade extends ClientManagerFacade {
-    /** The router context the dummy facade reports on. */
+    /** <p>The router context the dummy facade reports on. */
     private RouterContext _context;
     /**
-     * Initializes this facade with the router context.
+     * <p>Initializes this facade with the router context.
      *
      * @param ctx the router context
      */
@@ -48,7 +48,7 @@ public class DummyClientManagerFacade extends ClientManagerFacade {
     }
     @Override
     public void startup() { /* Intentionally empty - dummy implementation */ }
-    /** Prevents further client connections from being accepted. */
+    /** <p>Prevents further client connections from being accepted. */
     public void stopAcceptingClients() { /* Intentionally empty - dummy implementation */ }
     public void shutdown() { /* Intentionally empty - dummy implementation */ }
     @Override
@@ -63,7 +63,7 @@ public class DummyClientManagerFacade extends ClientManagerFacade {
     public void requestLeaseSet(Hash dest, LeaseSet set) { /* Intentionally empty - dummy implementation */ }
 
     /**
-     * Return the floodfill network database facade.
+     * <p>Return the floodfill network database facade.
      *
      * @return the client floodfill network database facade
      * @since 0.9.61
@@ -73,7 +73,7 @@ public class DummyClientManagerFacade extends ClientManagerFacade {
     }
 
     /**
-     * Return the set of primary hashes.
+     * <p>Return the set of primary hashes.
      *
      * @return the primary hashes
      * @since 0.9.61

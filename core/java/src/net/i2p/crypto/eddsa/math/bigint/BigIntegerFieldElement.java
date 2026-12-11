@@ -7,19 +7,19 @@ import java.io.Serializable;
 import java.math.BigInteger;
 
 /**
- * A particular element of the field \Z/(2^255-19).
+ * <p>A particular element of the field \Z/(2^255-19).
  */
 public class BigIntegerFieldElement extends FieldElement implements Serializable {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 4890398908392808L;
 
     /**
-     * Variable is package private for encoding.
+     * <p>Variable is package private for encoding.
      */
     final BigInteger bi;
 
     /**
-     * Creates a new field element from a BigInteger value.
+     * <p>Creates a new field element from a BigInteger value.
      *
      * @param f the field this element belongs to
      * @param bi the BigInteger value
@@ -65,7 +65,7 @@ public class BigIntegerFieldElement extends FieldElement implements Serializable
     }
 
     /**
-     * Divide by a BigInteger.
+     * <p>Divide by a BigInteger.
      *
      * @param val the value to divide by
      * @return the quotient, reduced to the range 0 to q-1
@@ -96,7 +96,7 @@ public class BigIntegerFieldElement extends FieldElement implements Serializable
     }
 
     /**
-     * Return this field element modulo m.
+     * <p>Return this field element modulo m.
      *
      * @param m the modulus, in practice the field prime {@code f.getQ()}
      * @return this element reduced modulo m
@@ -106,7 +106,7 @@ public class BigIntegerFieldElement extends FieldElement implements Serializable
     }
 
     /**
-     * Return this field element to the power e modulo m.
+     * <p>Return this field element to the power e modulo m.
      *
      * @param e the exponent, which must not be negative
      * @param m the modulus, in practice the field prime {@code f.getQ()}
@@ -117,7 +117,7 @@ public class BigIntegerFieldElement extends FieldElement implements Serializable
     }
 
     /**
-     * Return this field element to the power e.
+     * <p>Return this field element to the power e.
      *
      * @param e the exponent, which must not be negative
      * @return this element raised to the power e, reduced modulo the field's q
@@ -132,7 +132,7 @@ public class BigIntegerFieldElement extends FieldElement implements Serializable
     }
 
     /**
-     * Conditional move.
+     * <p>Conditional move.
      *
      * @since 0.9.36
      */

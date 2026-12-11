@@ -18,7 +18,7 @@ import net.i2p.router.crypto.pqc.MLKEM;
 import net.i2p.router.transport.crypto.X25519KeyFactory;
 
 /**
- * Round-trips a real SSU2 session request through the Noise stack to pin the
+ * <p>Round-trips a real SSU2 session request through the Noise stack to pin the
  * two things the send path has to get right for the post-quantum versions.
  *
  * <p>First, the payload blocks must be staged past the Noise F token. Noise
@@ -36,11 +36,11 @@ import net.i2p.router.transport.crypto.X25519KeyFactory;
  */
 public class SSU2PQMsgStagingTest {
 
-    /** Payload blocks as written by the send path: date/time (7) plus an empty padding block (3). */
+    /** <p>Payload blocks as written by the send path: date/time (7) plus an empty padding block (3). */
     private static final byte[] BLOCKS = new byte[] {3, 0, 4, 0x12, 0x34, 0x56, 0x78, 1, 0, 0};
 
     /**
-     * The blocks must arrive at Bob unchanged when staged at the offset the
+     * <p>The blocks must arrive at Bob unchanged when staged at the offset the
      * send path uses, for every version.
      *
      * @throws Exception if the keys cannot be built or the handshake read fails
@@ -55,7 +55,7 @@ public class SSU2PQMsgStagingTest {
     }
 
     /**
-     * The non-PQ staging position is only correct without a PQ frame - that is
+     * <p>The non-PQ staging position is only correct without a PQ frame - that is
      * the regression this pins.
      *
      * @throws Exception if the keys cannot be built or the handshake read fails
@@ -72,7 +72,7 @@ public class SSU2PQMsgStagingTest {
     }
 
     /**
-     * Alice has to hash the peer's router hash, as Bob hashes his own, or the
+     * <p>Alice has to hash the peer's router hash, as Bob hashes his own, or the
      * handshake hashes diverge and Bob's AEAD check fails.
      *
      * @throws Exception if the keys cannot be built or the handshake read fails
@@ -89,7 +89,7 @@ public class SSU2PQMsgStagingTest {
     }
 
     /**
-     * Writes the session request as Alice with the blocks staged at payloadOff,
+     * <p>Writes the session request as Alice with the blocks staged at payloadOff,
      * measured from the start of the long header exactly as the send path
      * measures it, then reads it back as Bob and returns what he recovered.
      *

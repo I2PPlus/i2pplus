@@ -17,7 +17,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * An expiring build and its arriving reply must not both win.
+ * <p>An expiring build and its arriving reply must not both win.
  *
  * <p>The expiry sweep moves a build from the building map to the recently-building
  * map and the reply thread removes it from the other direction, and the sweep
@@ -32,21 +32,21 @@ import net.i2p.router.TunnelPoolSettings;
  */
 public class BuildExecutorExpiryClaimTest {
 
-    /** Context for the executor's clock, stats and logging. */
+    /** <p>Context for the executor's clock, stats and logging. */
     private static RouterContext _ctx;
 
-    /** Rounds of the claim-versus-reply race. */
+    /** <p>Rounds of the claim-versus-reply race. */
     private static final int RACE_ROUNDS = 200;
 
     /**
-     * A fixture group for the building-map claim; it holds no state.
+     * <p>A fixture group for the building-map claim; it holds no state.
      *
      * @since 0.9.72+
      */
     public BuildExecutorExpiryClaimTest() {}
 
     /**
-     * A context to build executors and configs over.
+     * <p>A context to build executors and configs over.
      */
     @BeforeClass
     public static void setUp() {
@@ -55,7 +55,7 @@ public class BuildExecutorExpiryClaimTest {
     }
 
     /**
-     * The defect: the reply thread had already taken the build out of the building
+     * <p>The defect: the reply thread had already taken the build out of the building
      * map, and the sweep claimed it anyway, charging a timeout for a build that
      * joined and putting it back where the reply thread had just removed it.
      *
@@ -76,7 +76,7 @@ public class BuildExecutorExpiryClaimTest {
     }
 
     /**
-     * The ordinary case still works: an expired build is claimed once, out of the
+     * <p>The ordinary case still works: an expired build is claimed once, out of the
      * building map and into the recently-building map, and a second claim of the
      * same entry finds nothing.
      *
@@ -96,7 +96,7 @@ public class BuildExecutorExpiryClaimTest {
     }
 
     /**
-     * A reply id already in the recently-building map is counted, not a veto: the
+     * <p>A reply id already in the recently-building map is counted, not a veto: the
      * eviction happens, and the entry already there - the one a late reply may
      * still be matched against - is not replaced.
      *
@@ -117,7 +117,7 @@ public class BuildExecutorExpiryClaimTest {
     }
 
     /**
-     * A different config under the same reply id is not the entry the sweep found:
+     * <p>A different config under the same reply id is not the entry the sweep found:
      * claiming compares the value, not just the key.
      *
      * @throws Exception if a private building map cannot be reached
@@ -136,7 +136,7 @@ public class BuildExecutorExpiryClaimTest {
     }
 
     /**
-     * The race itself, run until it is hit: whoever wins, the build must end up out
+     * <p>The race itself, run until it is hit: whoever wins, the build must end up out
      * of both maps. A sweep that claims an entry the reply thread already removed
      * puts it back, and that is what this catches.
      *
@@ -174,7 +174,7 @@ public class BuildExecutorExpiryClaimTest {
     }
 
     /**
-     * Waits for the start signal, reporting an interrupt as a failure rather than
+     * <p>Waits for the start signal, reporting an interrupt as a failure rather than
      * swallowing it.
      *
      * @param go the latch every racer waits on
@@ -206,7 +206,7 @@ public class BuildExecutorExpiryClaimTest {
     }
 
     /**
-     * Read one of the executor's private building maps.
+     * <p>Read one of the executor's private building maps.
      *
      * @param exec the executor whose map is read
      * @param name the field name on BuildExecutor

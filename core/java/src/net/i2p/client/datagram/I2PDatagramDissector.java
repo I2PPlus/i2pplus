@@ -21,43 +21,43 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
 /**
- * Class for dissecting I2P repliable datagrams, checking the authenticity of
+ * <p>Class for dissecting I2P repliable datagrams, checking the authenticity of
  * the sender.  Note that objects of this class are NOT THREAD SAFE!
  *
  */
 public final class I2PDatagramDissector {
 
-    /** Largest datagram buffer allocated. */
+    /** <p>Largest datagram buffer allocated. */
     private static final int DGRAM_BUFSIZE = 32768;
-    /** Smallest size of a valid datagram. */
+    /** <p>Smallest size of a valid datagram. */
     private static final int MIN_DGRAM_SIZE = 387 + 40;
 
-    /** The engine verifying the signature. */
+    /** <p>The engine verifying the signature. */
     private final DSAEngine dsaEng = DSAEngine.getInstance();
-    /** The hash of the payload. */
+    /** <p>The hash of the payload. */
     private final SHA256Generator hashGen = SHA256Generator.getInstance();
 
-    /** The hash received with the datagram. */
+    /** <p>The hash received with the datagram. */
     private byte[] rxHash;
-    /** The signature received with the datagram. */
+    /** <p>The signature received with the datagram. */
     private Signature rxSign;
-    /** The destination received with the datagram. */
+    /** <p>The destination received with the datagram. */
     private Destination rxDest;
-    /** The buffer holding the payload. */
+    /** <p>The buffer holding the payload. */
     private final byte[] rxPayload = new byte[DGRAM_BUFSIZE];
-    /** Length of the received payload. */
+    /** <p>Length of the received payload. */
     private int rxPayloadLen;
-    /** True when the datagram passed the checks. */
+    /** <p>True when the datagram passed the checks. */
     private boolean valid;
 
     /**
-     * Crate a new I2P repliable datagram dissector.
+     * <p>Crate a new I2P repliable datagram dissector.
      */
     public I2PDatagramDissector() { // nop
     }
 
     /**
-     * Load an I2P repliable datagram into the dissector.
+     * <p>Load an I2P repliable datagram into the dissector.
      * Does NOT verify the signature.
      * <p>
      * Format is:
@@ -115,7 +115,7 @@ public final class I2PDatagramDissector {
     }
 
     /**
-     * The payload carried by an I2P repliable datagram (previously loaded
+     * <p>The payload carried by an I2P repliable datagram (previously loaded
      * with the {@link #loadI2PDatagram} method), verifying the datagram signature.
      *
      * @return A byte array containing the datagram payload
@@ -129,7 +129,7 @@ public final class I2PDatagramDissector {
     }
 
     /**
-     * The sender of an I2P repliable datagram (previously loaded with the
+     * <p>The sender of an I2P repliable datagram (previously loaded with the
      * loadI2PDatagram() method), verifying the datagram signature.
      *
      * @return The Destination of the I2P repliable datagram sender
@@ -143,7 +143,7 @@ public final class I2PDatagramDissector {
     }
 
     /**
-     * Extract the hash of the payload of an I2P repliable datagram (previously
+     * <p>Extract the hash of the payload of an I2P repliable datagram (previously
      * loaded with the loadI2PDatagram() method), verifying the datagram
      * signature.
      * <p>
@@ -159,7 +159,7 @@ public final class I2PDatagramDissector {
     }
 
     /**
-     * Extract the payload carried by an I2P repliable datagram (previously
+     * <p>Extract the payload carried by an I2P repliable datagram (previously
      * loaded with the loadI2PDatagram() method), without verifying the
      * datagram signature.
      *
@@ -173,7 +173,7 @@ public final class I2PDatagramDissector {
     }
 
     /**
-     * Extract the sender of an I2P repliable datagram (previously loaded with
+     * <p>Extract the sender of an I2P repliable datagram (previously loaded with
      * the loadI2PDatagram() method), without verifying the datagram signature.
      *
      * @return The Destination of the I2P repliable datagram sender
@@ -183,7 +183,7 @@ public final class I2PDatagramDissector {
     }
 
     /**
-     * Extract the hash of the payload of an I2P repliable datagram (previously
+     * <p>Extract the hash of the payload of an I2P repliable datagram (previously
      * loaded with the loadI2PDatagram() method), without verifying the datagram
      * signature.
      * <p>
@@ -200,7 +200,7 @@ public final class I2PDatagramDissector {
     }
 
     /**
-     * Verify the signature of this datagram (previously loaded with the
+     * <p>Verify the signature of this datagram (previously loaded with the
      * loadI2PDatagram() method).
      *
      * @throws I2PInvalidDatagramException if the signature is invalid

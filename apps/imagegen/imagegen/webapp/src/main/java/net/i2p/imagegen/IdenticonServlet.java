@@ -20,7 +20,7 @@ import net.i2p.util.ConvertToHash;
 import net.i2p.util.Log;
 
 /**
- * This servlet generates <i>identicon</i> (visual identifier) images ranging
+ * <p>This servlet generates <i>identicon</i> (visual identifier) images ranging
  * from 16x16 to 1024x1024 in size.
  *
  * <h2>Supported Image Formats</h2>
@@ -62,44 +62,44 @@ import net.i2p.util.Log;
 public class IdenticonServlet extends HttpServlet {
 
     /**
-     * Constructor. Jetty instantiates the servlet reflectively with no arguments
+     * <p>Constructor. Jetty instantiates the servlet reflectively with no arguments
      * and configures it through init parameters, so a bare instance is expected.
      */
     public IdenticonServlet() {}
 
-    /** Fixed id, the servlet is never serialized across versions. */
+    /** <p>Fixed id, the servlet is never serialized across versions. */
     private static final long serialVersionUID = -3507466186902317988L;
-    /** Init parameter naming the cache version. */
+    /** <p>Init parameter naming the cache version. */
     private static final String INIT_PARAM_VERSION = "version";
-    /** Init parameter naming the cache implementation. */
+    /** <p>Init parameter naming the cache implementation. */
     private static final String INIT_PARAM_CACHE_PROVIDER = "cacheProvider";
-    /** Request parameter naming the identicon size. */
+    /** <p>Request parameter naming the identicon size. */
     private static final String PARAM_IDENTICON_SIZE_SHORT = "s";
-    /** Request parameter naming the identicon seed. */
+    /** <p>Request parameter naming the identicon seed. */
     private static final String PARAM_IDENTICON_CODE_SHORT = "c";
-    /** Image format the servlet writes identicons in. */
+    /** <p>Image format the servlet writes identicons in. */
     private static final String IDENTICON_IMAGE_FORMAT = "PNG";
-    /** Content type sent with an identicon. */
+    /** <p>Content type sent with an identicon. */
     private static final String IDENTICON_IMAGE_MIMETYPE = "image/png";
-    /** Identicons are cached for 24 hours by default. */
+    /** <p>Identicons are cached for 24 hours by default. */
     private static final long DEFAULT_IDENTICON_EXPIRES_IN_MILLIS = 24 * 60 * (long) 60 * 1000;
-    /** Requested size when the "s" parameter is missing or unparsable. */
+    /** <p>Requested size when the "s" parameter is missing or unparsable. */
     static final int DEFAULT_IDENTICON_SIZE = 32;
-    /** Smallest size the renderer is asked for; smaller requests are clamped up. */
+    /** <p>Smallest size the renderer is asked for; smaller requests are clamped up. */
     static final int MIN_IDENTICON_SIZE = 16;
-    /** Largest size the renderer is asked for; larger requests are clamped down. */
+    /** <p>Largest size the renderer is asked for; larger requests are clamped down. */
     static final int MAX_IDENTICON_SIZE = 1024;
-    /** Rendering version, folded into the ETag so rendering changes force a refresh. */
+    /** <p>Rendering version, folded into the ETag so rendering changes force a refresh. */
     private int version = 1;
-    /** Draws the PNG for a given code and size. */
+    /** <p>Draws the PNG for a given code and size. */
     private final IdenticonRenderer renderer = new NineBlockIdenticonRenderer2();
-    /** Optional rendered-image cache; null disables caching. */
+    /** <p>Optional rendered-image cache; null disables caching. */
     private IdenticonCache cache;
-    /** How long a cached image stays fresh, in milliseconds. */
+    /** <p>How long a cached image stays fresh, in milliseconds. */
     private long identiconExpiresInMillis = DEFAULT_IDENTICON_EXPIRES_IN_MILLIS;
 
     /**
-     * Load configuration from servlet initialization parameters.
+     * <p>Load configuration from servlet initialization parameters.
      */
     @Override
     public void init(ServletConfig cfg) throws ServletException {
@@ -130,7 +130,7 @@ public class IdenticonServlet extends HttpServlet {
     }
 
     /**
-     * Resolve the requested pixel size, clamping it to the supported range.
+     * <p>Resolve the requested pixel size, clamping it to the supported range.
      *
      * @param sizeParam the "s" request parameter, may be null
      * @return {@link #MIN_IDENTICON_SIZE} to {@link #MAX_IDENTICON_SIZE},
@@ -151,7 +151,7 @@ public class IdenticonServlet extends HttpServlet {
     }
 
     /**
-     * Convert the "c" request parameter to the int the renderer works with:
+     * <p>Convert the "c" request parameter to the int the renderer works with:
      * a number is used as-is, a base32 or base64 hash is reduced to its
      * Java hashCode, and anything else is hashed as a string.
      *
@@ -170,7 +170,7 @@ public class IdenticonServlet extends HttpServlet {
     }
 
     /**
-     * Handle GET request: generate identicon image.
+     * <p>Handle GET request: generate identicon image.
      */
     @Override
     protected void doGet(HttpServletRequest request,

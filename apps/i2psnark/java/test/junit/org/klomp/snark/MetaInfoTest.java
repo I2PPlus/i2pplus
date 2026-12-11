@@ -14,7 +14,7 @@ import org.klomp.snark.bencode.BDecoder;
 import org.klomp.snark.bencode.BEValue;
 
 /**
- * Tests for MetaInfo, the torrent-metadata parser: field extraction,
+ * <p>Tests for MetaInfo, the torrent-metadata parser: field extraction,
  * piece-length computation, piece-hash verification, and a full
  * bencode round-trip preserving the info hash.
  */
@@ -24,7 +24,7 @@ public class MetaInfoTest {
     private static final long TOTAL_LENGTH = 30000L;
 
     /**
-     * SHA1 of the piece data used as the stored piece hash.
+     * <p>SHA1 of the piece data used as the stored piece hash.
      *
      * @param data the piece bytes to hash
      * @return the 20-byte SHA-1 digest of the data
@@ -41,7 +41,7 @@ public class MetaInfoTest {
     }
 
     /**
-     * Build a bencoded single-file torrent byte stream.
+     * <p>Build a bencoded single-file torrent byte stream.
      *
      * @param pieceHashes the raw piece hash bytes, 20 per piece, concatenated
      * @return the complete torrent file as ISO-8859-1 encoded bencode
@@ -61,7 +61,7 @@ public class MetaInfoTest {
     }
 
     /**
-     * Build a bencoded multi-file torrent byte stream with per-file BEP 47 attributes.
+     * <p>Build a bencoded multi-file torrent byte stream with per-file BEP 47 attributes.
      *
      * @param pieceHashes the raw piece hash bytes, 20 per piece, concatenated
      * @param fileLengths the byte length of each file, one entry per file
@@ -97,7 +97,7 @@ public class MetaInfoTest {
     }
 
     /**
-     * Close the info dict, append the piece hash bytes, and close the root dict.
+     * <p>Close the info dict, append the piece hash bytes, and close the root dict.
      *
      * @param sb the bencode written so far, ending just before the pieces value
      * @param pieceHashes the raw piece hash bytes appended after the pieces prefix
@@ -208,7 +208,7 @@ public class MetaInfoTest {
     }
 
     /**
-     * GetDataLength excludes BEP 47 padding files; getTotalLength includes them.
+     * <p>GetDataLength excludes BEP 47 padding files; getTotalLength includes them.
      *
      * @throws Throwable on torrent parse failure
      */
@@ -224,7 +224,7 @@ public class MetaInfoTest {
     }
 
     /**
-     * GetDataLength equals getTotalLength for torrents without padding files.
+     * <p>GetDataLength equals getTotalLength for torrents without padding files.
      *
      * @throws Throwable on torrent parse failure
      */

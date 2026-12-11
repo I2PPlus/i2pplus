@@ -11,14 +11,15 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.xml.*;
 
 /**
+ * <p>
  * Represents a UPnP control response. Extends SOAPResponse to provide UPnP-specific error handling
  * and fault response functionality.
  */
 public class ControlResponse extends SOAPResponse {
-    /** Default fault code for UPnP errors */
+    /** <p>Default fault code for UPnP errors */
     public static final String FAULT_CODE = "Client";
 
-    /** Default fault string for UPnP errors */
+    /** <p>Default fault string for UPnP errors */
     public static final String FAULT_STRING = "UPnPError";
 
     ////////////////////////////////////////////////
@@ -30,7 +31,7 @@ public class ControlResponse extends SOAPResponse {
     }
 
     /**
-     * Constructs a ControlResponse from a SOAP response.
+     * <p>Constructs a ControlResponse from a SOAP response.
      *
      * @param soapRes the SOAP response to wrap
      */
@@ -43,7 +44,7 @@ public class ControlResponse extends SOAPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets a fault response with the specified error code and description.
+     * <p>Sets a fault response with the specified error code and description.
      *
      * @param errCode the UPnP error code
      * @param errDescr the error description
@@ -60,6 +61,7 @@ public class ControlResponse extends SOAPResponse {
     }
 
     /**
+     * <p>
      * Sets a fault response with the specified error code. The error description is automatically
      * generated from the error code.
      *
@@ -74,7 +76,7 @@ public class ControlResponse extends SOAPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Builds the SOAP fault node for an error.
+     * <p>Builds the SOAP fault node for an error.
      *
      * @param errCode the UPnP error code
      * @param errDescr the description of the error
@@ -123,7 +125,7 @@ public class ControlResponse extends SOAPResponse {
     private UPnPStatus upnpErr = new UPnPStatus();
 
     /**
-     * Gets the UPnP error node from the fault detail.
+     * <p>Gets the UPnP error node from the fault detail.
      *
      * @return the UPnP error node, or null if not found
      */
@@ -134,7 +136,7 @@ public class ControlResponse extends SOAPResponse {
     }
 
     /**
-     * Gets the UPnP error code node.
+     * <p>Gets the UPnP error code node.
      *
      * @return the error code node, or null if not found
      */
@@ -145,7 +147,7 @@ public class ControlResponse extends SOAPResponse {
     }
 
     /**
-     * Gets the UPnP error description node.
+     * <p>Gets the UPnP error description node.
      *
      * @return the error description node, or null if not found
      */
@@ -156,7 +158,7 @@ public class ControlResponse extends SOAPResponse {
     }
 
     /**
-     * Gets the UPnP error code from the response.
+     * <p>Gets the UPnP error code from the response.
      *
      * @return the error code, or -1 if not found or invalid
      */
@@ -172,7 +174,7 @@ public class ControlResponse extends SOAPResponse {
     }
 
     /**
-     * Gets the UPnP error description from the response.
+     * <p>Gets the UPnP error description from the response.
      *
      * @return the error description, or empty string if not found
      */
@@ -183,7 +185,7 @@ public class ControlResponse extends SOAPResponse {
     }
 
     /**
-     * Gets the complete UPnP error status from the response.
+     * <p>Gets the complete UPnP error status from the response.
      *
      * @return a UPnPStatus object containing the error code and description
      */

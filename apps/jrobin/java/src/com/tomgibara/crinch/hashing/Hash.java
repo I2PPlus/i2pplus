@@ -19,6 +19,7 @@ package com.tomgibara.crinch.hashing;
 import java.math.BigInteger;
 
 /**
+ * <p>
  * Implementations of this interface can generate one hash value for a given object. Depending upon
  * the implementation, null values may be supported.
  *
@@ -27,13 +28,14 @@ import java.math.BigInteger;
 public interface Hash<T> {
 
     /**
-     * Returns the hash range for this hash function.
+     * <p>Returns the hash range for this hash function.
      *
      * @return the hash range
      */
     HashRange getRange();
 
     /**
+     * <p>
      * The hash value as a {@link BigInteger}. This method may be useful in circumstances where the
      * generated hash is too large to be accommodated in a single primitive value, eg. if
      * cryptographic hashes are being used.
@@ -45,7 +47,7 @@ public interface Hash<T> {
     BigInteger hashAsBigInt(T value) throws IllegalArgumentException;
 
     /**
-     * The hash value as an int. This method should provide better performance for integer-ranged
+     * <p>The hash value as an int. This method should provide better performance for integer-ranged
      * hashes. This value is not guaranteed to lie within the indicated {@link
      * com.tomgibara.crinch.hashing.HashRange}.
      *
@@ -56,7 +58,7 @@ public interface Hash<T> {
     int hashAsInt(T value) throws IllegalArgumentException;
 
     /**
-     * The hash value as a long. This method should provide better performance for long-ranged
+     * <p>The hash value as a long. This method should provide better performance for long-ranged
      * hashes. This value is not guaranteed to lie within the indicated {@link
      * com.tomgibara.crinch.hashing.HashRange}.
      *

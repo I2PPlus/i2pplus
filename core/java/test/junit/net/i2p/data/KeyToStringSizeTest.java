@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The key classes' toString()s report the size, never the bytes. The base
+ * <p>The key classes' toString()s report the size, never the bytes. The base
  * form inherited from {@link SimpleDataStructure} prints any structure of 32
  * bytes or less in full base64, which is exactly the size of an AES session
  * key, so every log site that concatenated a SessionKey echoed the key.
@@ -16,11 +16,11 @@ import org.junit.Test;
  */
 public class KeyToStringSizeTest {
 
-    /** Deterministic key bytes, so the leaked string is knowable. */
+    /** <p>Deterministic key bytes, so the leaked string is knowable. */
     private static final byte[] KEY_DATA = keyData();
 
     /**
-     * A fresh test instance per method, as JUnit builds one per test; the
+     * <p>A fresh test instance per method, as JUnit builds one per test; the
      * class carries only the fixed key bytes.
      *
      * @since 0.9.72+
@@ -28,7 +28,7 @@ public class KeyToStringSizeTest {
     public KeyToStringSizeTest() {}
 
     /**
-     * Deterministic key bytes.
+     * <p>Deterministic key bytes.
      *
      * @return 32 bytes
      */
@@ -41,7 +41,7 @@ public class KeyToStringSizeTest {
     }
 
     /**
-     * A session key renders as its size, not its base64.
+     * <p>A session key renders as its size, not its base64.
      */
     @Test
     public void testSessionKeyReportsSize() {
@@ -52,7 +52,7 @@ public class KeyToStringSizeTest {
     }
 
     /**
-     * A session key with no data says so, as the base form does for a
+     * <p>A session key with no data says so, as the base form does for a
      * destroyed key.
      */
     @Test
@@ -63,7 +63,7 @@ public class KeyToStringSizeTest {
     }
 
     /**
-     * A private key renders as its type and size, not its base64.
+     * <p>A private key renders as its type and size, not its base64.
      */
     @Test
     public void testPrivateKeyReportsSize() {

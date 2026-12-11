@@ -18,30 +18,30 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * DNS SRV (Service) record payload for service discovery.<br>
+ * <p>DNS SRV (Service) record payload for service discovery.<br>
  * Specifies the location of services for a given domain with priority,
  * weight, and port information for load balancing.
  */
 public class SRV extends RRWithTarget implements Comparable<SRV> {
 
     /**
-     * The priority of this service. Lower values mean higher priority.
+     * <p>The priority of this service. Lower values mean higher priority.
      */
     public final int priority;
 
     /**
-     * The weight of this service. Services with the same priority should be
+     * <p>The weight of this service. Services with the same priority should be
      * balanced based on weight.
      */
     public final int weight;
 
     /**
-     * The target port.
+     * <p>The target port.
      */
     public final int port;
 
     /**
-     * Reads an SRV record body from the stream.
+     * <p>Reads an SRV record body from the stream.
      *
      * @param dis stream positioned at the start of the SRV record fields
      * @param data the whole message being parsed, used to resolve names
@@ -59,7 +59,7 @@ public class SRV extends RRWithTarget implements Comparable<SRV> {
     }
 
     /**
-     * Builds an SRV record from a textual target hostname.
+     * <p>Builds an SRV record from a textual target hostname.
      *
      * @param priority lower values are tried first among records of equal weight
      * @param weight relative likelihood of this record among equals
@@ -71,7 +71,7 @@ public class SRV extends RRWithTarget implements Comparable<SRV> {
     }
 
     /**
-     * Builds an SRV record from an already-parsed target hostname.
+     * <p>Builds an SRV record from an already-parsed target hostname.
      *
      * @param priority lower values are tried first among records of equal weight
      * @param weight relative likelihood of this record among equals
@@ -86,6 +86,7 @@ public class SRV extends RRWithTarget implements Comparable<SRV> {
     }
 
     /**
+     * <p>
      * Check if the service is available at this domain. This checks f the target points to the root label. As per RFC
      * 2782 the service is decidedly not available if there is only a single SRV answer pointing to the root label. From
      * RFC 2782:
@@ -99,7 +100,7 @@ public class SRV extends RRWithTarget implements Comparable<SRV> {
     }
 
     /**
-     * Writes the priority, weight, port and target name.
+     * <p>Writes the priority, weight, port and target name.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -110,7 +111,7 @@ public class SRV extends RRWithTarget implements Comparable<SRV> {
     }
 
     /**
-     * Renders the priority, weight, port and target.
+     * <p>Renders the priority, weight, port and target.
      */
     @Override
     public String toString() {
@@ -118,7 +119,7 @@ public class SRV extends RRWithTarget implements Comparable<SRV> {
     }
 
     /**
-     * Returns the DNS record type of this record.
+     * <p>Returns the DNS record type of this record.
      */
     @Override
     public TYPE getType() {
@@ -126,7 +127,7 @@ public class SRV extends RRWithTarget implements Comparable<SRV> {
     }
 
     /**
-     * Orders by priority first, then by weight, per RFC 2782.
+     * <p>Orders by priority first, then by weight, per RFC 2782.
      */
     @Override
     public int compareTo(SRV other) {

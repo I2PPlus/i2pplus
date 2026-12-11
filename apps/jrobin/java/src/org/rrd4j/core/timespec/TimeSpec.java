@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 
 /**
- * Represents time specifications parsed from at-style date strings.
+ * <p>Represents time specifications parsed from at-style date strings.
  *
  * <p>This class stores the result of parsing time specifications in the format used by RRDTool and
  * described in detail on the rrdfetch man page. It supports both absolute timestamps and relative
@@ -39,36 +39,38 @@ import java.util.GregorianCalendar;
  *
  */
 public class TimeSpec {
-    /** Time specification represents an absolute date/time. */
+    /** <p>Time specification represents an absolute date/time. */
     static final int TYPE_ABSOLUTE = 0;
-    /** Time specification is relative to the start of the time range. */
+    /** <p>Time specification is relative to the start of the time range. */
     static final int TYPE_START = 1;
-    /** Time specification is relative to the end of the time range. */
+    /** <p>Time specification is relative to the end of the time range. */
     static final int TYPE_END = 2;
     /**
-     * Which of the three forms above this spec takes; an absolute date/time unless a parser
+     * <p>Which of the three forms above this spec takes; an absolute date/time unless a parser
      * says otherwise.
      */
     int type = TYPE_ABSOLUTE;
     /**
-     * Broken-down date and wall-clock time of the instant this spec resolves to, following
+     * <p>Broken-down date and wall-clock time of the instant this spec resolves to, following
      * {@link GregorianCalendar} conventions: {@code month} counts from 0 for January, and
      * {@code sec} holds whole seconds with no sub-second part.
      */
     int year, month, day, hour, min, sec;
-    /** Day of week, 0 for Sunday through 6 for Saturday, used to resolve weekday names. */
+    /** <p>Day of week, 0 for Sunday through 6 for Saturday, used to resolve weekday names. */
     int wday;
     /**
+     * <p>
      * Offset from the context's instant, in the same units as the components above: {@code dmonth}
      * is a whole number of months, the rest whole years, days, hours, minutes and seconds.
      */
     int dyear, dmonth, dday, dhour, dmin, dsec;
-    /** The at-style text this spec was parsed from, echoed in resolution error messages. */
+    /** <p>The at-style text this spec was parsed from, echoed in resolution error messages. */
     final String dateString;
-    /** Absolute spec this one resolves against, wired up by {@link #getTimes}. */
+    /** <p>Absolute spec this one resolves against, wired up by {@link #getTimes}. */
     TimeSpec context;
 
     /**
+     * <p>
      * Creates an empty spec bound to the text it will be parsed from; {@link TimeParser} fills in
      * the time components afterwards.
      *
@@ -79,7 +81,7 @@ public class TimeSpec {
     }
 
     /**
-     * Initializes this TimeSpec with local time components from a timestamp.
+     * <p>Initializes this TimeSpec with local time components from a timestamp.
      *
      * <p>This helper method converts a Unix timestamp (seconds since epoch) into individual time
      * components (year, month, day, hour, minute, second) and day of week. This is used to
@@ -100,7 +102,7 @@ public class TimeSpec {
     }
 
     /**
-     * Resolves this spec against its context, applying the relative offsets.
+     * <p>Resolves this spec against its context, applying the relative offsets.
      *
      * @return the resolved instant, with the offsets applied
      * @throws IllegalStateException if a relative spec has no absolute context to resolve against
@@ -132,7 +134,7 @@ public class TimeSpec {
     }
 
     /**
-     * Returns the corresponding timestamp (seconds since Epoch). Example:
+     * <p>Returns the corresponding timestamp (seconds since Epoch). Example:
      *
      * <pre>
      * TimeParser p = new TimeParser("now-1day");
@@ -147,7 +149,7 @@ public class TimeSpec {
     }
 
     /**
-     * Returns a debug string representation of this TimeSpec.
+     * <p>Returns a debug string representation of this TimeSpec.
      *
      * <p>This method formats the TimeSpec for debugging purposes, showing both the absolute time
      * components and the relative delta components in a compact format.
@@ -184,7 +186,7 @@ public class TimeSpec {
     }
 
     /**
-     * Use this static method to resolve relative time references and obtain the corresponding
+     * <p>Use this static method to resolve relative time references and obtain the corresponding
      * Calendar objects. Example:
      *
      * <pre>
@@ -209,7 +211,7 @@ public class TimeSpec {
     }
 
     /**
-     * Use this static method to resolve relative time references and obtain the corresponding
+     * <p>Use this static method to resolve relative time references and obtain the corresponding
      * timestamps (seconds since epoch). Example:
      *
      * <pre>

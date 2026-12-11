@@ -40,12 +40,12 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Writes field documentation in HTML format.
+ * <p>Writes field documentation in HTML format.
  */
 public class FieldWriter extends AbstractMemberWriter {
 
     /**
-     * The index of the current field that is being documented at this point
+     * <p>The index of the current field that is being documented at this point
      * in time.
      */
     private VariableElement currentElement;
@@ -69,7 +69,7 @@ public class FieldWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the field documentation.
+     * <p>Build the field documentation.
      *
      * @param target the content to which the documentation will be added
      */
@@ -112,7 +112,7 @@ public class FieldWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the comments for the field.  Do nothing if
+     * <p>Build the comments for the field.  Do nothing if
      * {@link BaseOptions#noComment()} is set to true.
      *
      * @param fieldContent the content to which the documentation will be added
@@ -124,7 +124,7 @@ public class FieldWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the tag information.
+     * <p>Build the tag information.
      *
      * @param fieldContent the content to which the documentation will be added
      */

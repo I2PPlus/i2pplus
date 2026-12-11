@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The two pure decisions behind a No LeaseSet status: {@link
+ * <p>The two pure decisions behind a No LeaseSet status: {@link
  * Connection#noLeaseSetAbandonsConnect(int, boolean, int)} - when a connect has
  * been told often enough to stop attempting it - and {@link
  * Connection#hardDisconnectCause(String, String)} reporting that reason on the
@@ -25,7 +25,7 @@ import org.junit.Test;
 public class ConnectionNoLeaseSetGiveUpTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the production limit
      * the pure decision is called with.
      *
@@ -33,11 +33,11 @@ public class ConnectionNoLeaseSetGiveUpTest {
      */
     public ConnectionNoLeaseSetGiveUpTest() {}
 
-    /** The production give-up count, so the boundary cases track the real gate. */
+    /** <p>The production give-up count, so the boundary cases track the real gate. */
     private static final int LIMIT = Connection.NO_LEASESET_STATUS_LIMIT;
 
     /**
-     * Reports below the limit keep the connect alive: the first report is routine
+     * <p>Reports below the limit keep the connect alive: the first report is routine
      * for a destination the netDB has not fetched yet, and the router is now
      * holding the send while it searches.
      */
@@ -49,7 +49,7 @@ public class ConnectionNoLeaseSetGiveUpTest {
     }
 
     /**
-     * The limit is exact: the report that reaches it ends the connect, since the
+     * <p>The limit is exact: the report that reaches it ends the connect, since the
      * router has now searched, held the send, and failed both.
      */
     @Test
@@ -59,7 +59,7 @@ public class ConnectionNoLeaseSetGiveUpTest {
     }
 
     /**
-     * An established connection is never abandoned on this status: it is already
+     * <p>An established connection is never abandoned on this status: it is already
      * carrying acknowledged data, so the LeaseSet it was sent through works and a
      * later send that cannot be routed is not evidence that the stream is dead.
      */
@@ -71,7 +71,7 @@ public class ConnectionNoLeaseSetGiveUpTest {
     }
 
     /**
-     * A status count of zero - the state a fresh connection carries - never
+     * <p>A status count of zero - the state a fresh connection carries - never
      * abandons under the production limit; a limit of zero is the degenerate
      * gate, where every report reaches it.
      */
@@ -84,7 +84,7 @@ public class ConnectionNoLeaseSetGiveUpTest {
     }
 
     /**
-     * The disconnect line says what actually stopped the connect. Reporting the
+     * <p>The disconnect line says what actually stopped the connect. Reporting the
      * SYN timeout here blames the peer for a destination this router has no
      * LeaseSet for, which is the misdiagnosis that hid 154 of 267 failed connects
      * in the window measured above.

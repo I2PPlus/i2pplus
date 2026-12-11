@@ -12,7 +12,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The stats {@link TunnelDispatcher} caches handles to must exist on a default
+ * <p>The stats {@link TunnelDispatcher} caches handles to must exist on a default
  * install.
  *
  * <p>{@code dispatch()} calls {@code addData()} on the cached handles with no null
@@ -31,20 +31,20 @@ import org.junit.Test;
  */
 public class TunnelDispatcherStatRegistrationTest {
 
-    /** The names cached as hot-path handles and used unguarded. */
+    /** <p>The names cached as hot-path handles and used unguarded. */
     private static final String[] CACHED_HANDLES = {
         "tunnel.dispatchInbound",
         "tunnel.dispatchParticipant",
         "tunnel.dispatchEndpoint",
     };
 
-    /** Router context with {@code stat.full} unset, the default-install state. */
+    /** <p>Router context with {@code stat.full} unset, the default-install state. */
     private RouterContext _ctx;
 
-    /** The dispatcher under test, whose constructor registers the stats. */
+    /** <p>The dispatcher under test, whose constructor registers the stats. */
     private TunnelDispatcher _dispatcher;
 
-    /** Builds an isolated context and a dispatcher over it. */
+    /** <p>Builds an isolated context and a dispatcher over it. */
     @Before
     public void setUp() {
         _ctx = RouterTestHelper.newContext();
@@ -52,14 +52,14 @@ public class TunnelDispatcherStatRegistrationTest {
         _dispatcher = new TunnelDispatcher(_ctx);
     }
 
-    /** Stops the dispatcher's pumper and cleanup job. */
+    /** <p>Stops the dispatcher's pumper and cleanup job. */
     @After
     public void tearDown() {
         if (_dispatcher != null)
             _dispatcher.shutdown();
     }
 
-    /** The premise of the rest of the class: optional stats are skipped here. */
+    /** <p>The premise of the rest of the class: optional stats are skipped here. */
     @Test
     public void contextSkipsOptionalStats() {
         assertTrue("a plain registration would be skipped in this context",
@@ -67,7 +67,7 @@ public class TunnelDispatcherStatRegistrationTest {
     }
 
     /**
-     * Every cached handle's name is in the table after construction, so the field
+     * <p>Every cached handle's name is in the table after construction, so the field
      * the dispatcher dereferences is never null.
      */
     @Test

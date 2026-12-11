@@ -48,137 +48,137 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
 
 /**
- * Sybil attack analysis implementation.
+ * <p>Sybil attack analysis implementation.
  *
  * @since 0.9.38 split out from SybilRenderer
  */
 public class Analysis extends JobImpl implements RouterApp, Runnable {
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the sybil analysis. */
+    /** <p>Logger for the sybil analysis. */
     private final Log _log;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private BanLogger _banLogger;
-    /** Manager that starts and stops this analysis. */
+    /** <p>Manager that starts and stops this analysis. */
     private final ClientAppManager _cmgr;
-    /** Saves the analysis results to disk. */
+    /** <p>Saves the analysis results to disk. */
     private final PersistSybil _persister;
-    /** Current state of the analysis client app. */
+    /** <p>Current state of the analysis client app. */
     private volatile ClientAppState _state = UNINITIALIZED;
-    /** Formatter for the displayed scores. */
+    /** <p>Formatter for the displayed scores. */
     private final DecimalFormat fmt = new DecimalFormat("#0.00");
-    /** Whether an analysis pass has completed. */
+    /** <p>Whether an analysis pass has completed. */
     private boolean _wasRun;
-    /** Family names exempt from the /24 points. */
+    /** <p>Family names exempt from the /24 points. */
     private final List<String> _familyExemptPoints24 = new ArrayList<>(2);
 
     /**
-     * The name we register with the ClientAppManager.
+     * <p>The name we register with the ClientAppManager.
      */
     public static final String APP_NAME = "Sybil Scan";
-    /** Property to set the scan frequency. */
+    /** <p>Property to set the scan frequency. */
     public static final String PROP_FREQUENCY = "router.sybilFrequency";
-    /** Property to set the threshold. */
+    /** <p>Property to set the threshold. */
     public static final String PROP_THRESHOLD = "router.sybilThreshold";
-    /** Property to enable blocking. */
+    /** <p>Property to enable blocking. */
     public static final String PROP_BLOCK = "router.sybilEnableBlocking";
-    /** Property to analyze all peers. */
+    /** <p>Property to analyze all peers. */
     public static final String PROP_NONFF = "router.sybilAnalyzeAll";
-    /** Property to set the block period. */
+    /** <p>Property to set the block period. */
     public static final String PROP_BLOCKTIME = "router.sybilBlockPeriod";
-    /** Property to set the delete old period. */
+    /** <p>Property to set the delete old period. */
     public static final String PROP_REMOVETIME = "router.sybilDeleteOld";
-    /** Shortest interval between analysis runs, one hour. */
+    /** <p>Shortest interval between analysis runs, one hour. */
     private static final long MIN_FREQUENCY = 60*60*1000L;
-    /** Router uptime needed before the first run is 75 minutes. */
+    /** <p>Router uptime needed before the first run is 75 minutes. */
     private static final long MIN_UPTIME = 75*60*1000L;
-    /** Default scan frequency. */
+    /** <p>Default scan frequency. */
     public static final long DEFAULT_FREQUENCY = 4*60*60*1000L;
 
-    /** Maximum pairs to analyze. */
+    /** <p>Maximum pairs to analyze. */
     public static final int PAIRMAX = 20;
-    /** Maximum entries to process. */
+    /** <p>Maximum entries to process. */
     public static final int MAX = 10;
-    /** Points for a /32 pair, scaled by group size. */
+    /** <p>Points for a /32 pair, scaled by group size. */
     private static final double POINTS32 = 5.0;
-    /** Points for a /24 pair, scaled by group size. */
+    /** <p>Points for a /24 pair, scaled by group size. */
     private static final double POINTS24 = 4.0;
-    /** Points for a /16 pair, scaled by group size. */
+    /** <p>Points for a /16 pair, scaled by group size. */
     private static final double POINTS16 = 0.25;
-    /** Points for a US /32 pair. */
+    /** <p>Points for a US /32 pair. */
     private static final double POINTS_US32 = 25.0;
-    /** Points for a US /24 pair. */
+    /** <p>Points for a US /24 pair. */
     private static final double POINTS_US24 = 20.0;
-    /** Points for a US /16 pair. */
+    /** <p>Points for a US /16 pair. */
     private static final double POINTS_US16 = 10.0;
 
-    /** Points for a US IPv6 /64 pair. */
+    /** <p>Points for a US IPv6 /64 pair. */
     private static final double POINTS_V6_US64 = 12.5;
-    /** Points for a US IPv6 /48 pair. */
+    /** <p>Points for a US IPv6 /48 pair. */
     private static final double POINTS_V6_US48 = 5.0;
-    /** Points for an IPv6 /64 pair. */
+    /** <p>Points for an IPv6 /64 pair. */
     private static final double POINTS64 = 2.0;
-    /** Points for an IPv6 /48 pair. */
+    /** <p>Points for an IPv6 /48 pair. */
     private static final double POINTS48 = 0.5;
 
-    /** Points removed for routers in the same family. */
+    /** <p>Points removed for routers in the same family. */
     private static final double POINTS_FAMILY = -20.0;
-    /** Points removed for a verified family match. */
+    /** <p>Points removed for a verified family match. */
     private static final double POINTS_FAMILY_VERIFIED = POINTS_FAMILY * 10;
-    /** Points removed when neither router is a floodfill. */
+    /** <p>Points removed when neither router is a floodfill. */
     private static final double POINTS_NONFF = -5.0;
-    /** Points added for a family mismatch. */
+    /** <p>Points added for a family mismatch. */
     private static final double POINTS_BAD_FAMILY = 75.0;
-    /** Points added when our family does not match. */
+    /** <p>Points added when our family does not match. */
     private static final double POINTS_BAD_OUR_FAMILY = 100.0;
-    /** Points removed when our family matches. */
+    /** <p>Points removed when our family matches. */
     private static final double POINTS_OUR_FAMILY = -100.0;
-    /** Points added for a different router version. */
+    /** <p>Points added for a different router version. */
     private static final double POINTS_BAD_VERSION = 30.0;
-    /** Points added for an unreachable router. */
+    /** <p>Points added for an unreachable router. */
     private static final double POINTS_UNREACHABLE = 10.0;
-    /** Points added for a recently seen router. */
+    /** <p>Points added for a recently seen router. */
     private static final double POINTS_NEW = 4.0;
-    /** Points added for a banlisted router, below the permanent ban threshold. */
+    /** <p>Points added for a banlisted router, below the permanent ban threshold. */
     private static final double POINTS_BANLIST = 5.0;
 
-    /** Minimum close value for family detection. */
+    /** <p>Minimum close value for family detection. */
     public static final double MIN_CLOSE = 242.0;
-    /** Multiplier for the pair distance points. */
+    /** <p>Multiplier for the pair distance points. */
     private static final double PAIR_DISTANCE_FACTOR = 2.0;
-    /** Multiplier for points against our own key. */
+    /** <p>Multiplier for points against our own key. */
     private static final double OUR_KEY_FACTOR = 4.0;
-    /** Multiplier for the version difference points. */
+    /** <p>Multiplier for the version difference points. */
     private static final double VERSION_FACTOR = 2.0;
 
-    /** Default is blocking enabled. */
+    /** <p>Default is blocking enabled. */
     public static final boolean DEFAULT_BLOCK = true;
-    /** Default block threshold. */
+    /** <p>Default block threshold. */
     public static final double DEFAULT_BLOCK_THRESHOLD = 35.0;
-    /** Default block time. */
+    /** <p>Default block time. */
     public static final long DEFAULT_BLOCK_TIME = 24*60*60*1000L;
-    /** Default remove time. */
+    /** <p>Default remove time. */
     public static final long DEFAULT_REMOVE_TIME = 24*60*60*1000L;
-    /** Short remove time. */
+    /** <p>Short remove time. */
     public static final long SHORT_REMOVE_TIME = 12*60*60*1000L;
-    /** Minimum points to block. */
+    /** <p>Minimum points to block. */
     public static final float MIN_BLOCK_POINTS = 12.01f;
     /**
-     * The label a Sybil ban carries. The console's ban table matches a cause
+     * <p>The label a Sybil ban carries. The console's ban table matches a cause
      * against it before looking for an address in the parentheses that follow,
      * so the label and that match have to stay in step.
      */
     private static final String CAUSE_LABEL = "Sybil Analysis";
-    /** IPv6 loopback address, never scored. */
+    /** <p>IPv6 loopback address, never scored. */
     private static final byte[] IPV6_LOCALHOST = new byte[16];
     static { IPV6_LOCALHOST[15] = 1; }
-    /** NAT64 prefix seen from i2pd routers. */
+    /** <p>NAT64 prefix seen from i2pd routers. */
     private static final byte[] IPV6_NAT64 = new byte[16];
     static { IPV6_NAT64[1] = 0x64; IPV6_NAT64[2] = (byte) 0xff; IPV6_NAT64[3] = (byte) 0x9b; }
 
     /**
-     * Use {@link #getInstance(RouterContext)} instead.
+     * <p>Use {@link #getInstance(RouterContext)} instead.
      *
      * @param ctx the router context
      * @param mgr the client app manager the app is registered with
@@ -197,7 +197,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Singleton Analysis instance, creating it if necessary.
+     * <p>Singleton Analysis instance, creating it if necessary.
      *
      * @param ctx the router context
      * @return non-null, creates new if not already registered
@@ -215,19 +215,19 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Persistence handler for storing and retrieving Sybil analysis data.
+     * <p>Persistence handler for storing and retrieving Sybil analysis data.
      *
      * @return the PersistSybil instance used by this analysis
      */
     public PersistSybil getPersister() { return _persister; }
 
     /**
-     * Load the persisted blocklist and tell the router.
+     * <p>Load the persisted blocklist and tell the router.
      *
      * @since 0.9.50
      */
     private class InitJob extends JobImpl {
-        /** Schedules the first analysis pass. */
+        /** <p>Schedules the first analysis pass. */
         public InitJob() { super(_context); }
 
         public String getName() { return "Load Sybil Blocklist"; }
@@ -274,7 +274,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Executes the background Sybil analysis, stores results, and removes old data.
+     * <p>Executes the background Sybil analysis, stores results, and removes old data.
      *
      * @since 0.9.58
      */
@@ -296,7 +296,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
 
 
     /**
-     * Initializes and starts the Sybil analysis service.
+     * <p>Initializes and starts the Sybil analysis service.
      * Registers with the ClientAppManager, loads persisted blocklist data,
      * and schedules the first analysis run.
      */
@@ -313,7 +313,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Stops the Sybil analysis service and changes state to STOPPED.
+     * <p>Stops the Sybil analysis service and changes state to STOPPED.
      *
      * @param args not used, present only to satisfy the Service interface
      */
@@ -329,7 +329,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Current state of this application.
+     * <p>Current state of this application.
      *
      * @return the current ClientAppState
      */
@@ -338,7 +338,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Application name.
+     * <p>Application name.
      *
      * @return the constant APP_NAME
      */
@@ -347,7 +347,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Display name for this application.
+     * <p>Display name for this application.
      *
      * @return the display name {@code "Sybil Analyzer"}
      */
@@ -358,7 +358,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     /////// end ClientApp methods
 
     /**
-     * Records the new app state and notifies the console manager.
+     * <p>Records the new app state and notifies the console manager.
      *
      * @param state the new state of the client app
      */
@@ -369,7 +369,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Schedules the next Sybil analysis run based on configured frequency,
+     * <p>Schedules the next Sybil analysis run based on configured frequency,
      * router uptime, and previous run time.
      */
     public synchronized void schedule() {
@@ -396,12 +396,12 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
         }
     }
 
-    /** Orders router infos by distance from us in the keyspace. */
+    /** <p>Orders router infos by distance from us in the keyspace. */
     private static class RouterInfoRoutingKeyComparator implements Comparator<RouterInfo>, Serializable {
-         /** Our hash, the distance reference. */
+         /** <p>Our hash, the distance reference. */
          private final transient Hash _us;
          /**
-          * Comparator using the routing key.
+          * <p>Comparator using the routing key.
           *
           * @param us ROUTING KEY
           */
@@ -414,7 +414,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Adds scored points for one router.
+     * <p>Adds scored points for one router.
      *
      * @param points the score map
      * @param h the router hash
@@ -431,7 +431,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Returns all floodfill routers, excluding our own router.
+     * <p>Returns all floodfill routers, excluding our own router.
      *
      * @param us our router hash to exclude from the results
      * @return list of floodfill RouterInfo objects
@@ -451,7 +451,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Returns all routers in the network DB, excluding our own router.
+     * <p>Returns all routers in the network DB, excluding our own router.
      *
      * @param us our router hash to exclude from the results
      * @return list of all RouterInfo objects
@@ -469,7 +469,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Calculates the average minimum distance from 200 random routing keys
+     * <p>Calculates the average minimum distance from 200 random routing keys
      * to the closest router in the provided list.
      *
      * @param ris the list of router infos to analyze
@@ -489,7 +489,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Analyze threats. No output. Return separate maps for each cause instead?
+     * <p>Analyze threats. No output. Return separate maps for each cause instead?
      *
      * @param includeAll false for floodfills only
      * @return map of router hash to Points containing sybil analysis results
@@ -559,19 +559,19 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * A dummy list that always returns true on add.
+     * <p>A dummy list that always returns true on add.
      *
      * @since 0.9.57
      */
     private static class DummyList extends ArrayList<RouterInfo> {
-        /** Creates an empty placeholder list. */
+        /** <p>Creates an empty placeholder list. */
         public DummyList() { super(0); }
         @Override
         public boolean add(RouterInfo ri) { return true; }
     }
 
     /**
-     * Blocklist and Banlist if configured.
+     * <p>Blocklist and Banlist if configured.
      *
      * @param points the per-router scores, those at or over the threshold are banned
      * @since 0.9.41
@@ -618,7 +618,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * The cause recorded for a router the analysis blocks: the analysis' name
+     * <p>The cause recorded for a router the analysis blocks: the analysis' name
      * and the score that reached the threshold, and nothing the peer chose to
      * call itself. The cause is shown in the console's ban table and searched
      * there for an address, and it used to carry the RouterInfo's version
@@ -637,7 +637,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Calculate average pairwise distance between floodfills and identifies routers that are
+     * <p>Calculate average pairwise distance between floodfills and identifies routers that are
      * unusually close to each other.
      *
      * @param ris the list of router infos to analyze
@@ -688,11 +688,11 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
         return avg;
     }
 
-    /** One past the largest routing key, for wrap-around math. */
+    /** <p>One past the largest routing key, for wrap-around math. */
     private static final BigInteger BI_MAX = (new BigInteger("2")).pow(256);
 
     /**
-     * Finds the keyspace distance to the nearest listed router.
+     * <p>Finds the keyspace distance to the nearest listed router.
      *
      * @param h the router hash
      * @param ris routers ordered by distance
@@ -708,7 +708,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * IPv4 only.
+     * <p>IPv4 only.
      *
      * @param ri the router whose addresses are scanned
      * @return the first 4-byte address, or null if the router has none
@@ -722,7 +722,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * IPv6 only.
+     * <p>IPv6 only.
      *
      * @param ri the router whose addresses are scanned
      * @return the IPv6, skipping the localhost and NAT64 forms i2pd gets wrong, or null when
@@ -742,7 +742,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Categorize routers by their proximity to our IP address, grouping them by /32, /24, /16
+     * <p>Categorize routers by their proximity to our IP address, grouping them by /32, /24, /16
      * for IPv4 and /64, /48 for IPv6.
      *
      * @param ris the list of router infos to analyze
@@ -851,7 +851,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Categorize routers by their IP address to identify routers sharing the same IP.
+     * <p>Categorize routers by their IP address to identify routers sharing the same IP.
      *
      * @param ris the list of router infos to analyze
      * @param points map to accumulate sybil points
@@ -905,7 +905,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Categorize routers by their /24 subnet to identify routers in the same /24 network.
+     * <p>Categorize routers by their /24 subnet to identify routers in the same /24 network.
      *
      * @param ris the list of router infos to analyze
      * @param points map to accumulate sybil points
@@ -963,7 +963,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Categorize routers by their /16 subnet to identify routers in the same /16 network.
+     * <p>Categorize routers by their /16 subnet to identify routers in the same /16 network.
      *
      * @param ris the list of router infos to analyze
      * @param points map to accumulate sybil points
@@ -1011,7 +1011,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Categorize routers by their IPv6 /64 subnet to identify routers in the same /64 network.
+     * <p>Categorize routers by their IPv6 /64 subnet to identify routers in the same /64 network.
      *
      * @param ris the list of router infos to analyze
      * @param points map to accumulate sybil points
@@ -1081,7 +1081,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Categorize routers by their IPv6 /48 subnet to identify routers in the same /48 network.
+     * <p>Categorize routers by their IPv6 /48 subnet to identify routers in the same /48 network.
      *
      * @param ris the list of router infos to analyze
      * @param points map to accumulate sybil points
@@ -1144,7 +1144,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Categorize routers by their router family to identify routers in the same family.
+     * <p>Categorize routers by their router family to identify routers in the same family.
      * Routers in verified families receive fewer points.
      *
      * @param ris the list of router infos to analyze
@@ -1236,11 +1236,11 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
         return rv;
     }
 
-    /** One day in milliseconds. */
+    /** <p>One day in milliseconds. */
     private static final long DAY = 24*60*60*1000L;
 
     /**
-     * Analyzes router profiles and adds Sybil points for banlisted, newly observed,
+     * <p>Analyzes router profiles and adds Sybil points for banlisted, newly observed,
      * or poorly performing routers.
      *
      * @param ris the list of router infos to analyze
@@ -1298,7 +1298,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Analyzes router versions and adds Sybil points for old, unreachable,
+     * <p>Analyzes router versions and adds Sybil points for old, unreachable,
      * or non-floodfill routers.
      *
      * @param ris the list of router infos to analyze
@@ -1348,7 +1348,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Build the version comparison report.
+     * <p>Build the version comparison report.
      *
      * @param us the local router hash
      * @param usName the local router's display name, already HTML escaped
@@ -1376,7 +1376,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * For debugging
+     * <p>For debugging
      * http://forums.sun.com/thread.jspa?threadID=597652
      *
      * @param a the value to take the base 2 logarithm of
@@ -1387,11 +1387,11 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
         return Util.biLog2(a);
     }
 
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Translates a console string.
+     * <p>Translates a console string.
      *
      * @param s the string to translate
      * @return the translated text
@@ -1401,7 +1401,7 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
     }
 
     /**
-     * Translate a string with a parameter
+     * <p>Translate a string with a parameter
      * This is a lot more expensive than _t(s), so use sparingly.
      *
      * @param s string to be translated containing {0}

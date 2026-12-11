@@ -54,7 +54,7 @@ import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 import jdk.javadoc.internal.doclets.toolkit.Resources;
 
 /**
- * Process and manage "-link" and "-linkoffline" to external packages. The
+ * <p>Process and manage "-link" and "-linkoffline" to external packages. The
  * options "-link" and "-linkoffline" both depend on the fact that Javadoc now
  * generates "package-list"(lists all the packages which are getting
  * documented) file in the current or the destination directory, while
@@ -63,14 +63,14 @@ import jdk.javadoc.internal.doclets.toolkit.Resources;
 public class Extern {
 
     /**
-     * Map element names onto Extern Item objects.
+     * <p>Map element names onto Extern Item objects.
      * Lazily initialized.
      */
     private Map<String, Item> moduleItems = new HashMap<>();
     private Map<String, Map<String, Item>> packageItems = new HashMap<>();
 
     /**
-     * The global configuration information for this run.
+     * <p>The global configuration information for this run.
      */
     private final BaseConfiguration configuration;
 
@@ -79,38 +79,38 @@ public class Extern {
     private final Utils utils;
 
     /**
-     * True if we are using -linkoffline and false if -link is used instead.
+     * <p>True if we are using -linkoffline and false if -link is used instead.
      */
     private boolean linkoffline = false;
 
     /**
-     * Stores the info for one external doc set
+     * <p>Stores the info for one external doc set
      */
     private static class Item {
 
         /**
-         * Element name, found in the "element-list" file in the {@link #path}.
+         * <p>Element name, found in the "element-list" file in the {@link #path}.
          */
         final String elementName;
 
         /**
-         * The URL or the directory path at which the element documentation will be
+         * <p>The URL or the directory path at which the element documentation will be
          * available.
          */
         final DocPath path;
 
         /**
-         * If given path is directory path then true else if it is a URL then false.
+         * <p>If given path is directory path then true else if it is a URL then false.
          */
         final boolean relative;
 
         /**
-         * Indicates that docs use old-form of anchors.
+         * <p>Indicates that docs use old-form of anchors.
          */
         final boolean useOldFormId;
 
         /**
-         * Constructor to build a Extern Item object and map it with the element name.
+         * <p>Constructor to build a Extern Item object and map it with the element name.
          * If the same element name is found in the map, then the first mapped
          * Item object or offline location will be retained.
          *
@@ -127,7 +127,7 @@ public class Extern {
         }
 
         /**
-         * String representation of "this" with elementname and the path.
+         * <p>String representation of "this" with elementname and the path.
          */
         @Override
         public String toString() {
@@ -142,7 +142,7 @@ public class Extern {
     }
 
     /**
-     * Determine if a element item is externally documented.
+     * <p>Determine if a element item is externally documented.
      *
      * @param element an Element.
      * @return true if the element is externally documented
@@ -160,7 +160,7 @@ public class Extern {
     }
 
     /**
-     * Determine if a element item is a module or not.
+     * <p>Determine if a element item is a module or not.
      *
      * @param elementName name of the element.
      * @return true if the element is a module
@@ -171,7 +171,7 @@ public class Extern {
     }
 
     /**
-     * Convert a link to be an external link if appropriate.
+     * <p>Convert a link to be an external link if appropriate.
      *
      * @param element The element .
      * @param relativepath    The relative path.
@@ -197,7 +197,7 @@ public class Extern {
     }
 
     /**
-     * Build the extern element list from given URL or the directory path,
+     * <p>Build the extern element list from given URL or the directory path,
      * as specified with the "-link" flag.
      * Flag error if the "-link" or "-linkoffline" option is already used.
      *
@@ -211,7 +211,7 @@ public class Extern {
     }
 
     /**
-     * Build the extern element list from given URL or the directory path,
+     * <p>Build the extern element list from given URL or the directory path,
      * as specified with the "-linkoffline" flag.
      * Flag error if the "-link" or "-linkoffline" option is already used.
      *
@@ -227,7 +227,7 @@ public class Extern {
     }
 
     /**
-     * Check whether links to platform documentation are configured. If not then configure
+     * <p>Check whether links to platform documentation are configured. If not then configure
      * links using the documentation URL defined in {@code linkPlatformProperties} or the
      * default documentation URL if that parameter is {@code null}.
      *
@@ -275,7 +275,7 @@ public class Extern {
     }
 
     /**
-     * Checks if platform docs for the specified version use old-form anchors.
+     * <p>Checks if platform docs for the specified version use old-form anchors.
      * Old-form anchors are used by Oracle docs for JDKs 8 and 9.
      * It can be checked on https://docs.oracle.com/javase/<version>/docs/api
      *
@@ -287,7 +287,7 @@ public class Extern {
     }
 
     /**
-     * Return the resource path for the package or element list for the given {@code version}.
+     * <p>Return the resource path for the package or element list for the given {@code version}.
      * @param version the platform version number
      * @return the resource path
      */
@@ -299,7 +299,7 @@ public class Extern {
     }
 
     /**
-     * Return the default URL for the platform API documentation for the given {@code version}.
+     * <p>Return the default URL for the platform API documentation for the given {@code version}.
      * @param version the platform version number
      * @return the URL as String
      */
@@ -313,7 +313,7 @@ public class Extern {
     }
 
     /**
-     * Retrieve and return the custom URL for the platform API documentation for the given
+     * <p>Retrieve and return the custom URL for the platform API documentation for the given
      * {@code version} from the properties file at {@code linkPlatformProperties}.
      * @param version the platform version number
      * @param linkPlatformProperties path pointing to a properties file
@@ -344,7 +344,7 @@ public class Extern {
     }
 
     /**
-     * Return the source version number used in the current execution of javadoc.
+     * <p>Return the source version number used in the current execution of javadoc.
      * @return the source version number
      */
     private int getSourceVersionNumber() {
@@ -356,7 +356,7 @@ public class Extern {
     }
 
     /**
-     * Return true if the given {@code sourceVersion} is the same as the current doclet version
+     * <p>Return true if the given {@code sourceVersion} is the same as the current doclet version
      * and is a pre-release version.
      * @param sourceVersion the source version number
      * @return true if it is a pre-release version
@@ -404,7 +404,7 @@ public class Extern {
     }
 
     /**
-     * Get the Extern Item object associated with this element name.
+     * <p>Get the Extern Item object associated with this element name.
      *
      * @param element Element
      */
@@ -422,14 +422,14 @@ public class Extern {
     }
 
     /**
-     * If the URL or Directory path is missing end file separator, add that.
+     * <p>If the URL or Directory path is missing end file separator, add that.
      */
     private String adjustEndFileSeparator(String url) {
         return url.endsWith("/") ? url : url + '/';
     }
 
     /**
-     * Fetch the URL and read the "element-list" file.
+     * <p>Fetch the URL and read the "element-list" file.
      *
      * @param urlpath        Path to the elements.
      * @param elemlisturlpath URL or the path to the "element-list" file.
@@ -448,7 +448,7 @@ public class Extern {
     }
 
     /**
-     * Fetch the URL and read the "package-list" file.
+     * <p>Fetch the URL and read the "package-list" file.
      *
      * @param urlpath        Path to the packages.
      * @param elemlisturlpath URL or the path to the "package-list" file.
@@ -467,7 +467,7 @@ public class Extern {
     }
 
     /**
-     * Read the "element-list" file which is available locally.
+     * <p>Read the "element-list" file which is available locally.
      *
      * @param path URL or directory path to the elements.
      * @param elemListPath Path to the local "element-list" file.
@@ -511,7 +511,7 @@ public class Extern {
     }
 
     /**
-     * Read the file "element-list" and for each element name found, create
+     * <p>Read the file "element-list" and for each element name found, create
      * Extern object and associate it with the element name in the map.
      *
      * The file is decoded as UTF-8 rather than with the platform charset: it was
@@ -568,7 +568,7 @@ public class Extern {
     }
 
     /**
-     * Check if the external documentation format matches our internal model of the code.
+     * <p>Check if the external documentation format matches our internal model of the code.
      * Returns the module name to use for external reference lookup according to the actual
      * modularity of the external package (and regardless of modularity of documentation).
      *
@@ -622,7 +622,7 @@ public class Extern {
     }
 
     /**
-     * Open a stream to a URL, following a limited number of redirects
+     * <p>Open a stream to a URL, following a limited number of redirects
      * if necessary.
      *
      * @param url the URL
@@ -699,7 +699,7 @@ public class Extern {
     }
 
     /**
-     * Converts a name to an old-form HTML name (old-form id).
+     * <p>Converts a name to an old-form HTML name (old-form id).
      *
      * @param name the string that needs to be converted to a valid HTML name
      * @return old-form HTML name

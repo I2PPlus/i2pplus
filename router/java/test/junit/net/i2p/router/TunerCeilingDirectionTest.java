@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the ceiling's direction decision with a dead-band between shrink and
+ * <p>Tests the ceiling's direction decision with a dead-band between shrink and
  * climb, and the confirm count that turns a reading into a direction.
  *
  * <p>Before this, one threshold served both directions, so a small-sample loss
@@ -23,14 +23,14 @@ public class TunerCeilingDirectionTest {
 
     private static final double LOSSY = 0.20;
 
-    /** Well above the threshold, with confirmation: shrink. */
+    /** <p>Well above the threshold, with confirmation: shrink. */
     @Test
     public void aboveThresholdAndConfirmedShrinks() {
         assertEquals(Tuner.CEILING_SHRINK,
                      Tuner.ceilingDirection(0.40, 1, 0));
     }
 
-    /** Well below the climb band, with confirmation: climb. */
+    /** <p>Well below the climb band, with confirmation: climb. */
     @Test
     public void belowClimbBandAndConfirmedClimbs() {
         assertEquals(Tuner.CEILING_CLIMB,
@@ -38,7 +38,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * The dead-band. Strictly between the climb band (inclusive at half the lossy
+     * <p>The dead-band. Strictly between the climb band (inclusive at half the lossy
      * threshold) and the shrink threshold the honest answer is "unchanged", which
      * is what lets the ceiling rest at an intermediate value. 0.10 is the climb
      * boundary itself, not the dead-band. It is pinned by
@@ -52,7 +52,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * The climb band is inclusive at its own boundary: exactly at half the lossy
+     * <p>The climb band is inclusive at its own boundary: exactly at half the lossy
      * threshold is already climbable, so the band is the closed interval on that
      * side and open on the shrink side.
      */
@@ -68,7 +68,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * The confirm count. A first reading in a direction is not yet a direction —
+     * <p>The confirm count. A first reading in a direction is not yet a direction —
      * that is what stops one period of a small-sample ratio moving the ceiling.
      */
     @Test
@@ -77,7 +77,7 @@ public class TunerCeilingDirectionTest {
         assertEquals(Tuner.CEILING_HOLD, Tuner.ceilingDirection(0.02, 0, 0));
     }
 
-    /** The second consecutive window releases the move. */
+    /** <p>The second consecutive window releases the move. */
     @Test
     public void secondWindowReleasesTheMove() {
         assertEquals(Tuner.CEILING_SHRINK, Tuner.ceilingDirection(0.40, 1, 0));
@@ -85,7 +85,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * A long streak confirms without over-shooting: the count saturates its job at
+     * <p>A long streak confirms without over-shooting: the count saturates its job at
      * the confirm count and does not grow the step with it.
      */
     @Test
@@ -95,7 +95,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * A missing signal holds. Treating NaN as clean would climb on no evidence,
+     * <p>A missing signal holds. Treating NaN as clean would climb on no evidence,
      * which is the failure mode this codebase has been bitten by repeatedly.
      */
     @Test
@@ -105,7 +105,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * A streak in the opposite direction does not confirm: the counts are per
+     * <p>A streak in the opposite direction does not confirm: the counts are per
      * direction, so a history of climbing never authorises a shrink.
      */
     @Test
@@ -115,7 +115,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * The band is monotone in the rate: as the reading rises the decision can only
+     * <p>The band is monotone in the rate: as the reading rises the decision can only
      * move climb -&gt; hold -&gt; shrink, never the other way. The direction values are
      * ordered CLIMB(-1) &lt; HOLD(0) &lt; SHRINK(1), so the sequence must be
      * non-decreasing in the rate.
@@ -137,7 +137,7 @@ public class TunerCeilingDirectionTest {
         }
     }
 
-    /** The band is derived from the shared lossy threshold, not a second literal. */
+    /** <p>The band is derived from the shared lossy threshold, not a second literal. */
     @Test
     public void bandIsDerivedFromTheSharedThreshold() {
         // half of the lossy threshold is the climb boundary
@@ -147,7 +147,7 @@ public class TunerCeilingDirectionTest {
     }
 
     /**
-     * The accumulation sequence the caller must produce: a sustained loss signal
+     * <p>The accumulation sequence the caller must produce: a sustained loss signal
      * moves the ceiling on the second window, and a sustained clean signal moves
      * it back.
      * <p>This is the sequence that deadlocked before the fix. The confirm counts

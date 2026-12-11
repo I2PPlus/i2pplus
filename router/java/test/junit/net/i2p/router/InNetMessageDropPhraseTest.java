@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins how {@link InNetMessagePool} words a dropped message.
+ * <p>Pins how {@link InNetMessagePool} words a dropped message.
  *
  * <p>The reason the validator returns used to be pasted after an arrow, so the
  * entry said the same thing twice - "Dropping DbLookupMessage [XOR MsgID 123]
@@ -19,17 +19,17 @@ import org.junit.Test;
  */
 public class InNetMessageDropPhraseTest {
 
-    /** A realistic class name, so the length assertions measure real text. */
+    /** <p>A realistic class name, so the length assertions measure real text. */
     private static final String NAME = "DatabaseLookupMessage";
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the phrase builder is pure, so nothing is set up.
      */
     public InNetMessageDropPhraseTest() {}
 
     /**
-     * A duplicate is named in the subject instead of repeated after an arrow -
+     * <p>A duplicate is named in the subject instead of repeated after an arrow -
      * "dropping" and "duplicate message" said the same thing in two places.
      */
     @Test
@@ -39,7 +39,7 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * An expired message is named the same way, and the phrase carries no
+     * <p>An expired message is named the same way, and the phrase carries no
      * duration: the validator's reason holds "Expired 5m ago", and the pool
      * prints that number once, from its own expiry segment.
      */
@@ -52,7 +52,7 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * The future-dated reason arrives with its own {@code * Expires in:}
+     * <p>The future-dated reason arrives with its own {@code * Expires in:}
      * segment, which is the same number the pool's expiry segment prints, so
      * the phrase keeps the finding and leaves the number to the segment.
      */
@@ -68,7 +68,7 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * A reason this class does not recognise is still reported in full, after
+     * <p>A reason this class does not recognise is still reported in full, after
      * the arrow - condensing must not swallow a new cause.
      */
     @Test
@@ -78,7 +78,7 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * The defect, stated as the comparison. The pre-fix drop was two entries
+     * <p>The defect, stated as the comparison. The pre-fix drop was two entries
      * running to three rendered lines: the validator named the duplicate and its
      * id, the pool named the duplicate again, asserted every drop was a
      * DbLookupMessage, and put the real class on a continuation line.
@@ -103,7 +103,7 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * The whole point: the duplicate entry, which used to be two log entries
+     * <p>The whole point: the duplicate entry, which used to be two log entries
      * running to three rendered lines, is one entry on one line, and it still
      * names the class, the id and the expiry.
      */
@@ -121,7 +121,7 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * The full duplicate row - phrase, XOR id, expiry and the running count -
+     * <p>The full duplicate row - phrase, XOR id, expiry and the running count -
      * stays inside the guide's width on every rendered line, measured with the
      * longest class name this path drops in practice.
      */
@@ -137,7 +137,7 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * Counts a repeated fragment, so a duplicated segment shows up as a failure
+     * <p>Counts a repeated fragment, so a duplicated segment shows up as a failure
      * rather than as prose a reader has to compare by eye.
      *
      * @param haystack the rendered text

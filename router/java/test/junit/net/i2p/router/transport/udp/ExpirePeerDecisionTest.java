@@ -8,7 +8,7 @@ import net.i2p.router.CommSystemFacade.Status;
 import org.junit.Test;
 
 /**
- * Pins peer-expiry / firewall-keepalive decision logic extracted from
+ * <p>Pins peer-expiry / firewall-keepalive decision logic extracted from
  * {@code UDPTransport.ExpirePeerEvent.timeReached()}. All helpers are pure static
  * functions in UDPTransport; no router context is required.
  *

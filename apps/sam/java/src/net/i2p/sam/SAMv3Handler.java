@@ -25,30 +25,30 @@ import net.i2p.data.Destination;
 import net.i2p.util.PasswordManager;
 
 /**
- * Class able to handle a SAM version 3 client connection.
+ * <p>Class able to handle a SAM version 3 client connection.
  */
 
 class SAMv3Handler extends SAMv1Handler
 {
 
-    /** I2P session. */
+    /** <p>I2P session. */
     private Session session;
     // TODO remove singleton, hang off SAMBridge like dgserver
-    /** Global session-id to handler map shared by every SAMv3 bridge. */
+    /** <p>Global session-id to handler map shared by every SAMv3 bridge. */
     public static final SessionsDB sSessionsHash = new SessionsDB();
-    /** Stolen socket. */
+    /** <p>Stolen socket. */
     volatile boolean stolenSocket;
-    /** Stream forwarding socket. */
+    /** <p>Stream forwarding socket. */
     volatile boolean streamForwardingSocket;
-    /** True once the SESSION CREATE has fully initialized; guards against race in execStreamMessage. */
+    /** <p>True once the SESSION CREATE has fully initialized; guards against race in execStreamMessage. */
     private volatile boolean sessionReady;
-    /** Package-visible so {@link SAMHandlerPool} can read it. */
+    /** <p>Package-visible so {@link SAMHandlerPool} can read it. */
     final boolean sendPorts;
-    /** Authentication error message. */
+    /** <p>Authentication error message. */
     private static final String AUTH_ERROR = "AUTH STATUS RESULT=I2P_ERROR";
 
     /**
-     * Create a new SAM version 3 handler.  This constructor expects
+     * <p>Create a new SAM version 3 handler.  This constructor expects
      * that the SAM HELLO message has been still answered (and
      * stripped) from the socket input stream.
      *
@@ -64,7 +64,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Create a new SAM version 3 handler.  This constructor expects
+     * <p>Create a new SAM version 3 handler.  This constructor expects
      * that the SAM HELLO message has been still answered (and
      * stripped) from the socket input stream.
      *
@@ -85,7 +85,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Verify the SAM protocol version is supported by this handler.
+     * <p>Verify the SAM protocol version is supported by this handler.
      *
      * @return true if the major version matches this handler's version
      */
@@ -95,7 +95,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Get the IP address of the connected SAM client.
+     * <p>Get the IP address of the connected SAM client.
      *
      * @return the client's IP address as a string
      */
@@ -104,7 +104,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Whether a client data stream has been taken over by this handler.
+     * <p>Whether a client data stream has been taken over by this handler.
      *
      * @return true if the handler has an active data stream (stolen or forwarding)
      */
@@ -113,7 +113,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * For SAMv3StreamSession connect and accept.
+     * <p>For SAMv3StreamSession connect and accept.
      */
     public void stealSocket() {
         stolenSocket = true;
@@ -130,7 +130,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * For SAMv3StreamSession.
+     * <p>For SAMv3StreamSession.
      * @return the bridge owning this handler
      * @since 0.9.20
      */
@@ -139,7 +139,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * For SAMv3DatagramServer.
+     * <p>For SAMv3DatagramServer.
      * @return may be null
      * @since 0.9.24
      */
@@ -148,7 +148,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * For subsessions created by {@link MasterSession}.
+     * <p>For subsessions created by {@link MasterSession}.
      * @param sess the raw session to route reply traffic to
      * @since 0.9.25
      */
@@ -157,7 +157,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * For subsessions created by MasterSession.
+     * <p>For subsessions created by MasterSession.
      * @param sess the datagram session to route reply traffic to
      * @since 0.9.25
      */
@@ -166,7 +166,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * For subsessions created by MasterSession.
+     * <p>For subsessions created by MasterSession.
      * @param sess the stream session to route reply traffic to; setting it also
      * marks the session ready
      * @since 0.9.25
@@ -176,7 +176,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Process a single complete command line dispatched by the pool
+     * <p>Process a single complete command line dispatched by the pool
      * or the legacy {@link #handle()} loop. Returns false to signal the caller
      * that the handler should stop.
      *
@@ -254,7 +254,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Legacy handle() method. Not used when the handler is managed by
+     * <p>Legacy handle() method. Not used when the handler is managed by
      * {@link SAMHandlerPool}, which dispatches via processLine().
      * Retained to fulfill the abstract contract in {@link SAMHandler}.
      */
@@ -270,7 +270,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Stop the SAM handler, close the socket (unless stolen),
+     * <p>Stop the SAM handler, close the socket (unless stolen),
      * unregister from the bridge and the handler pool.
      *
      * @since 0.9.20
@@ -307,7 +307,7 @@ class SAMv3Handler extends SAMv1Handler
         bridge.unregister(this);
     }
 
-    /** Terminate the handler. */
+    /** <p>Terminate the handler. */
     private void die() {
         SessionRecord rec = null;
 
@@ -371,7 +371,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Parse and execute a SESSION message.
+     * <p>Parse and execute a SESSION message.
      *
      * @param opcode the SESSION sub-command (e.g. CREATE, ADD, REMOVE)
      * @param props the parsed message properties
@@ -395,7 +395,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Execute SESSION CREATE — generates or validates a destination,
+     * <p>Execute SESSION CREATE — generates or validates a destination,
      * registers the nick, builds tunnels, and creates the session object.
      *
      * @param nick validated session ID
@@ -484,7 +484,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Resolve TRANSIENT or validate a user-supplied private key.
+     * <p>Resolve TRANSIENT or validate a user-supplied private key.
      *
      * @param dest DESTINATION value, may be "TRANSIENT"
      * @param props properties (SIGNATURE_TYPE consumed if TRANSIENT)
@@ -514,7 +514,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Create and start the session object for the given style.
+     * <p>Create and start the session object for the given style.
      * Blocks in the session constructors while tunnels are built.
      *
      * @param style session style: RAW, DATAGRAM, DATAGRAM2, DATAGRAM3, STREAM,
@@ -559,7 +559,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Execute SESSION ADD or REMOVE for MASTER sessions.
+     * <p>Execute SESSION ADD or REMOVE for MASTER sessions.
      *
      * @param opcode the sub-command, ADD or REMOVE
      * @param nick session ID of the sub-session to add or remove
@@ -578,7 +578,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Create a stream session for a login.
+     * <p>Create a stream session for a login.
      *
      * @param login nickname of the registered session to reuse
      * @return the new, not yet started, stream session
@@ -595,7 +595,7 @@ class SAMv3Handler extends SAMv1Handler
         }
 
     /**
-     * Parse and execute a STREAM message.
+     * <p>Parse and execute a STREAM message.
      *
      * @param opcode the STREAM sub-command (e.g. CONNECT, ACCEPT, FORWARD)
      * @param props the parsed message properties
@@ -683,7 +683,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Parse and execute a STREAM CONNECT message.
+     * <p>Parse and execute a STREAM CONNECT message.
      * Dispatches the blocking I2P socket connect to a shared connector pool
      * so the caller's worker thread is never blocked. Error responses
      * (CONNECTION_REFUSED, CANT_REACH_PEER, TIMEOUT, etc.) are sent
@@ -730,7 +730,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Exec stream forward incoming.
+     * <p>Exec stream forward incoming.
      *
      * @param props the parsed message properties, including the receiver PORT
      *              and SILENT flag
@@ -756,7 +756,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Execute STREAM ACCEPT.  Sends "OK" synchronously and starts the
+     * <p>Execute STREAM ACCEPT.  Sends "OK" synchronously and starts the
      * blocking accept in a background thread.  Result (TIMEOUT, I2P_ERROR,
      * or the actual streaming data) arrives asynchronously.
      *
@@ -787,7 +787,7 @@ class SAMv3Handler extends SAMv1Handler
 
 
     /**
-     * Send a STREAM STATUS RESULT line to the SAM client, unless verbose is false.
+     * <p>Send a STREAM STATUS RESULT line to the SAM client, unless verbose is false.
      *
      * @param verbose if false, does nothing
      * @param result non-null
@@ -805,7 +805,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Tells the SAM client a new stream connection arrived, naming the ports when requested.
+     * <p>Tells the SAM client a new stream connection arrived, naming the ports when requested.
      * @param d the destination of the incoming connection
      * @param fromPort the remote port the connection arrived on
      * @param toPort the local port the connection was accepted on
@@ -828,7 +828,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Notify the SAM client of an incoming stream connection on a static channel.
+     * <p>Notify the SAM client of an incoming stream connection on a static channel.
      *
      * @param client the channel to the SAM client the notification is written to
      * @param d the destination of the remote peer
@@ -841,7 +841,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Notify the SAM client of an incoming stream connection with port information.
+     * <p>Notify the SAM client of an incoming stream connection with port information.
      *
      * @param client the channel to the SAM client the notification is written to
      * @param d the destination of the remote peer
@@ -857,7 +857,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Determine whether this connection may change the bridge's authentication
+     * <p>Determine whether this connection may change the bridge's authentication
      * configuration. AUTH commands rewrite the credentials every future
      * connection must present and are persisted to disk, so they are accepted
      * only from the local host, or from a connection that authenticated when
@@ -872,7 +872,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Decide whether an AUTH command may be issued from a connection.
+     * <p>Decide whether an AUTH command may be issued from a connection.
      *
      * @param fromLoopback whether the connection is from the local host
      * @param authUser the user the connection authenticated as, may be null
@@ -885,7 +885,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Determine whether this connection may operate on a session created by
+     * <p>Determine whether this connection may operate on a session created by
      * another connection. STREAM commands are issued from a connection other
      * than the one that created the session, and nicknames are shared by the
      * whole bridge, so access is allowed to the owning connection itself and
@@ -904,7 +904,7 @@ class SAMv3Handler extends SAMv1Handler
     }
 
     /**
-     * Handle the AUTH message.
+     * <p>Handle the AUTH message.
      *
      * @param opcode the AUTH sub-command: ENABLE, DISABLE, ADD or REMOVE
      * @param props the parsed message properties, USER and PASSWORD read for

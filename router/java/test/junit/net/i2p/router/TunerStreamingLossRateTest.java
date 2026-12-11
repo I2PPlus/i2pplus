@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure streaming retransmission-rate decision
+ * <p>Tests the pure streaming retransmission-rate decision
  * {@link Tuner#streamingLossRate} and its two thresholds
  * {@link Tuner#isStreamLossy} / {@link Tuner#isStreamLossSevere}, extracted
  * from {@code BaseParam#getStreamingLossRate}.
@@ -107,7 +107,7 @@ public class TunerStreamingLossRateTest {
     }
 
     /**
-     * The aggregate path, and the case it exists for. Without it the fallback is
+     * <p>The aggregate path, and the case it exists for. Without it the fallback is
      * the per-connection message ratio, which reads thousands per mille when the
      * connections closing in the window are short-lived - measured live at 11,529
      * against a byte-weighted 29 for the same window. Feeding that to the old
@@ -125,7 +125,7 @@ public class TunerStreamingLossRateTest {
         assertEquals(1.0, rate, 0.0001);
     }
 
-    /** A sane aggregate is used as-is, in preference to a wild per-mille reading. */
+    /** <p>A sane aggregate is used as-is, in preference to a wild per-mille reading. */
     @Test
     public void saneAggregateIsPreferred() {
         // 3 duplicates against 100 messages = 3%, while the per-connection ratio
@@ -134,7 +134,7 @@ public class TunerStreamingLossRateTest {
                                                    11_529.0, 29.0), 0.0001);
     }
 
-    /** The observed live window: 12.05 duplicates against 1.525 messages = clamped. */
+    /** <p>The observed live window: 12.05 duplicates against 1.525 messages = clamped. */
     @Test
     public void liveWindowAggregate() {
         double rate = Tuner.streamingLossRate(Double.NaN, Double.NaN, 12.05, 1.525,
@@ -143,7 +143,7 @@ public class TunerStreamingLossRateTest {
                    rate >= 0.0 && rate <= 1.0);
     }
 
-    /** Volume weighting: a short connection cannot outweigh a long one. */
+    /** <p>Volume weighting: a short connection cannot outweigh a long one. */
     @Test
     public void volumeWeightedAggregateTracksCarriedTraffic() {
         // one 3-message connection retransmitting 20 times, plus a 3000-message
@@ -153,7 +153,7 @@ public class TunerStreamingLossRateTest {
                                              Double.NaN, Double.NaN), 0.0001);
     }
 
-    /** The primary event-count path still wins when it is available. */
+    /** <p>The primary event-count path still wins when it is available. */
     @Test
     public void eventCountPathStillWins() {
         assertEquals(0.5, Tuner.streamingLossRate(5.0, 10.0, 3.0, 100.0, 500.0, 250.0),
@@ -161,7 +161,7 @@ public class TunerStreamingLossRateTest {
     }
 
     /**
-     * A zero message count contributes no aggregate signal rather than dividing by
+     * <p>A zero message count contributes no aggregate signal rather than dividing by
      * zero. The per-mille fallbacks still apply when they have a reading of their
      * own, which is the point of asking the aggregate first and the ratios last.
      */
@@ -175,7 +175,7 @@ public class TunerStreamingLossRateTest {
                                                          Double.NaN, Double.NaN), 0.0);
     }
 
-    /** Aggregates absent entirely: the per-mille fallbacks still apply. */
+    /** <p>Aggregates absent entirely: the per-mille fallbacks still apply. */
     @Test
     public void fallsBackToPerMilleWhenAggregatesAbsent() {
         assertEquals(0.25, Tuner.streamingLossRate(Double.NaN, Double.NaN,
@@ -183,7 +183,7 @@ public class TunerStreamingLossRateTest {
                      0.0001);
     }
 
-    /** Everything that is severe is also lossy; the tiers cannot invert. */
+    /** <p>Everything that is severe is also lossy; the tiers cannot invert. */
     @Test
     public void severeImpliesLossy() {
         for (double r : new double[] { 0.0, 0.1, 0.19, 0.2, 0.5, 0.6, 1.0 }) {

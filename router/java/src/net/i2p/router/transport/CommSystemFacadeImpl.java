@@ -36,7 +36,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.Translate;
 
 /**
- * Primary implementation of the communication system facade for I2P network operations.
+ * <p>Primary implementation of the communication system facade for I2P network operations.
  * <p>
  * This class provides the main interface between the router core and
  * all transport protocols. It coordinates message sending,
@@ -81,29 +81,29 @@ import net.i2p.util.Translate;
  * </ul>
  */
 public class CommSystemFacadeImpl extends CommSystemFacade {
-    /** Logger for the comm system facade. */
+    /** <p>Logger for the comm system facade. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The manager the facade reports to. */
+    /** <p>The manager the facade reports to. */
     private final TransportManager _manager;
-    /** The GeoIP lookup helper. */
+    /** <p>The GeoIP lookup helper. */
     private final GeoIP _geoIP;
-    /** The reverse DNS lookup helper. */
+    /** <p>The reverse DNS lookup helper. */
     private final ReverseDnsLookup _rdns;
-    /** The country name lookup helper. */
+    /** <p>The country name lookup helper. */
     private final CountryLookup _countryLookup;
-    /** Renderer of the peer detail pages. */
+    /** <p>Renderer of the peer detail pages. */
     private final PeerHTMLRenderer _peerHTML;
-    /** Peers exempt from the incoming rate limits. */
+    /** <p>Peers exempt from the incoming rate limits. */
     private final Map<String, Object> _exemptIncoming;
-    /** True while the network monitoring is enabled. */
+    /** <p>True while the network monitoring is enabled. */
     private volatile boolean _netMonitorStatus;
-    /** True once the transports were started. */
+    /** <p>True once the transports were started. */
     private boolean _wasStarted;
 
     /**
-     * Property to disable all network connections for testing purposes.
+     * <p>Property to disable all network connections for testing purposes.
      * <p>
      * When this property is set to true, the communication
      * system will not establish any outbound connections or accept
@@ -112,11 +112,11 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
      */
     private static final String PROP_DISABLED = "i2np.disable";
 
-    /** Placeholder value for the exempt peer sets. */
+    /** <p>Placeholder value for the exempt peer sets. */
     private static final Object DUMMY = Integer.valueOf(0);
 
     /**
-     * Build the transport manager, GeoIP database and address lookup services.
+     * <p>Build the transport manager, GeoIP database and address lookup services.
      *
      * @param context the router context, used to build the transport manager,
      *                GeoIP database and rDNS/country lookup services
@@ -134,14 +134,14 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * The rDNS executor core pool size.
+     * <p>The rDNS executor core pool size.
      * @return the number of threads currently in the rDNS core pool
      * @since 0.9.70+
      */
     public static int getRdnsCorePoolSize() { return ReverseDnsLookup.getCorePoolSize(); }
 
     /**
-     * The rDNS executor core pool size, bounded 2-8.
+     * <p>The rDNS executor core pool size, bounded 2-8.
      * @param size the requested core pool size, clamped by rDNS to 2-8
      * @since 0.9.70+
      */
@@ -150,14 +150,14 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * The rDNS executor max pool size.
+     * <p>The rDNS executor max pool size.
      * @return the upper bound on rDNS executor threads
      * @since 0.9.70+
      */
     public static int getRdnsMaxPoolSize() { return ReverseDnsLookup.getMaxPoolSize(); }
 
     /**
-     * The rDNS executor max pool size, bounded 2-8.
+     * <p>The rDNS executor max pool size, bounded 2-8.
      * @param size the requested maximum pool size, clamped by rDNS to 2-8
      * @since 0.9.70+
      */
@@ -166,25 +166,25 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * The size of the rDNS cache file, in KB.
+     * <p>The size of the rDNS cache file, in KB.
      * @return the on-disk size of the rDNS cache, in kilobytes
      */
     public static String rdnsCacheSize() { return ReverseDnsLookup.rdnsCacheSize(); }
 
     /**
-     * The number of entries in the rDNS cache.
+     * <p>The number of entries in the rDNS cache.
      * @return how many hostnames are currently held in the rDNS cache
      */
     public static int countRdnsCacheEntries() { return ReverseDnsLookup.countRdnsCacheEntries(); }
 
     /**
-     * Cache statistics for monitoring.
+     * <p>Cache statistics for monitoring.
      * @return formatted string with cache stats
      */
     public static String getRdnsCacheStats() { return ReverseDnsLookup.getRdnsCacheStats(); }
 
     /**
-     * The maximum rDNS cache size, computed from the memory available.
+     * <p>The maximum rDNS cache size, computed from the memory available.
      *
      * @return the entries the cache holds
      * @since 0.9.61+
@@ -192,7 +192,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public static int getMaxRdnsCacheSize() { return ReverseDnsLookup.getMaxRdnsCacheSize(); }
 
     /**
-     * Adjust the running rDNS executor pool sizes.
+     * <p>Adjust the running rDNS executor pool sizes.
      * Called by the Tuner when queue depth signals scaling.
      *
      * @param coreSize new core pool size (bounded 2-8)
@@ -203,7 +203,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Returns rDNS executor pending lookup count, or 0 if not running.
+     * <p>Returns rDNS executor pending lookup count, or 0 if not running.
      *
      * @return the rdns queue size
      * @since 0.9.70+
@@ -213,7 +213,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Returns rDNS executor active thread count, or 0 if not running.
+     * <p>Returns rDNS executor active thread count, or 0 if not running.
      *
      * @return the rdns active count
      * @since 0.9.70+
@@ -223,7 +223,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Returns rDNS executor total thread count, or 0 if not running.
+     * <p>Returns rDNS executor total thread count, or 0 if not running.
      *
      * @return the rdns pool size
      * @since 0.9.70+
@@ -233,7 +233,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Returns rDNS executor utilization as a ratio (0.0-1.0),
+     * <p>Returns rDNS executor utilization as a ratio (0.0-1.0),
      * or {@link Double#NaN} if not running.
      *
      * @return the rdns utilization
@@ -244,14 +244,14 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Whether reverse lookups are enabled.
+     * <p>Whether reverse lookups are enabled.
      * @since 0.9.71+
      */
     @Override
     public boolean enableReverseLookups() {return _rdns.enableReverseLookups();}
 
     /**
-     * Canonical hostname for the given IP address from cache or DNS.
+     * <p>Canonical hostname for the given IP address from cache or DNS.
      * If RDNS is enabled, performs a reverse DNS lookup first.
      * Falls back to local ASN database if DNS fails, returning the org name.
      *
@@ -265,7 +265,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * The canonical host name for the given IP address, resolved synchronously.
+     * <p>The canonical host name for the given IP address, resolved synchronously.
      * @return the canonical host name
      */
     @Override
@@ -274,7 +274,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Fast hostname lookup that never blocks on I/O (MMDB or network).
+     * <p>Fast hostname lookup that never blocks on I/O (MMDB or network).
      * Returns cached result if available and useful.
      * On cache miss, queues a background job that does ASN org name lookup
      * (MMDB file read + regex normalization) and optional RDNS, then
@@ -289,7 +289,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Start the communication system and all transport protocols.
+     * <p>Start the communication system and all transport protocols.
      * <p>
      * This method initializes the communication system, starts all
      * configured transports, and begins network operations. It handles
@@ -316,7 +316,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Cannot be restarted after calling this. Use {@link #restart()} for that.
+     * <p>Cannot be restarted after calling this. Use {@link #restart()} for that.
      * <p>
      * Gracefully shutdown the communication system.
      * <p>
@@ -343,7 +343,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Restart the communication system.
+     * <p>Restart the communication system.
      * <p>
      * This method performs a complete restart of all transport
      * protocols while preserving router state. It stops all
@@ -372,7 +372,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Whether the comm system is running.
+     * <p>Whether the comm system is running.
      * @return true if start() has been called and not stopped or restarted
      * @since 0.9.53
      */
@@ -380,14 +380,14 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public synchronized boolean isRunning() { return _wasStarted; }
 
     /**
-     * How many peers are we currently connected to, that we have
+     * <p>How many peers are we currently connected to, that we have
      * sent a message to or received a message from in the last minute.
      */
     @Override
     public int countActivePeers() { return _manager.countActivePeers(); }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * <p>The javadoc on this method said "in the last minute" already, while
      * {@link #countActivePeers} above it says five. Only the latter is inaccurate:
      * every transport's active window is sixty seconds. The send-only count is the
@@ -397,22 +397,23 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public int countActiveSendPeers() { return _manager.countActiveSendPeers(); }
 
     /**
-     * Whether we have capacity to handle an inbound message at the given percentage.
+     * <p>Whether we have capacity to handle an inbound message at the given percentage.
      */
     @Override
     public boolean haveInboundCapacity(int pct) { return _manager.haveInboundCapacity(pct); }
     /**
-     * Whether we have capacity to handle an outbound message at the given percentage.
+     * <p>Whether we have capacity to handle an outbound message at the given percentage.
      */
     @Override
     public boolean haveOutboundCapacity(int pct) { return _manager.haveOutboundCapacity(pct); }
     /**
-     * Whether we have high outbound capacity.
+     * <p>Whether we have high outbound capacity.
      */
     @Override
     public boolean haveHighOutboundCapacity() { return _manager.haveHighOutboundCapacity(); }
 
     /**
+     * <p>
      * The framed average clock skew of connected peers in milliseconds, or the clock offset if we cannot answer.
      * A positive number means our clock is ahead of theirs.
      * Todo: change List to milliseconds.
@@ -447,7 +448,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Process and route an outbound message through the transport system.
+     * <p>Process and route an outbound message through the transport system.
      * <p>
      * This method is the central entry point for sending messages
      * to other I2P peers. It selects appropriate transport,
@@ -475,7 +476,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Whether the given peer is backlogged.
+     * <p>Whether the given peer is backlogged.
      *
      * @return true if we have messages queued for the peer, awaiting responses
      */
@@ -485,7 +486,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Whether the given peer is established.
+     * <p>Whether the given peer is established.
      * @return true if the transport session to the peer is up
      */
     @Override
@@ -494,7 +495,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Whether the peer's most recent connection was closed by the failsafe.
+     * <p>Whether the peer's most recent connection was closed by the failsafe.
      *
      * @since 0.9.71+
      */
@@ -503,7 +504,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Established peers.
+     * <p>Established peers.
      *
      * @return a new list, may be modified
      * @since 0.9.34
@@ -513,7 +514,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Whether the given peer was recently unreachable.
+     * <p>Whether the given peer was recently unreachable.
      */
     @Override
     public boolean wasUnreachable(Hash peer) {
@@ -521,7 +522,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Whether we are currently connecting to the given peer.
+     * <p>Whether we are currently connecting to the given peer.
      * @return true if a connection attempt to the peer is in progress
      */
     @Override
@@ -530,7 +531,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * The known IP address of the given peer.
+     * <p>The known IP address of the given peer.
      * @return the IP address
      */
     @Override
@@ -539,7 +540,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Tell the comm system that we may disconnect from this peer.
+     * <p>Tell the comm system that we may disconnect from this peer.
      * This is advisory only.
      *
      * @since 0.9.24
@@ -550,7 +551,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Tell the comm system to disconnect from this peer.
+     * <p>Tell the comm system to disconnect from this peer.
      *
      * @since 0.9.38
      */
@@ -560,7 +561,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Force an immediate disconnect from the given peer with the given reason.
+     * <p>Force an immediate disconnect from the given peer with the given reason.
      */
     @Override
     public void forceDisconnect(Hash peer, String reason) {
@@ -568,7 +569,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * The status of the communication system.
+     * <p>The status of the communication system.
      *
      * @return most recent error messages, most recent first
      * @since 0.9.20
@@ -579,7 +580,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * The current network status.
+     * <p>The current network status.
      * @return the router reachability status
      * @since 0.9.20
      */
@@ -594,6 +595,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
+     * <p>
      * The localized status string from {@link #getStatus()}.toStatusString(), translated if available.
      * @return the localized status string
      * @since 0.9.45
@@ -604,7 +606,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Render the status of the transport manager to the console as HTML.
+     * <p>Render the status of the transport manager to the console as HTML.
      * <p>
      * As of 0.9.31, only outputs UPnP status.
      * <p>
@@ -617,7 +619,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Transports in use.
+     * <p>Transports in use.
      *
      * @return SortedMap of style to Transport (a copy)
      * @since 0.9.31
@@ -627,7 +629,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
      /**
-      * Create router addresses for all configured transport protocols.
+      * <p>Create router addresses for all configured transport protocols.
       * <p>
       * This method generates RouterAddress objects for each
       * transport protocol based on current configuration and
@@ -654,16 +656,16 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Arbitrary sort for consistency.
+     * <p>Arbitrary sort for consistency.
      * Note that the console UI has its own sorter.
      * @since 0.9.50
      */
     private static class AddrComparator implements Comparator<RouterAddress>, Serializable {
-        /** Orders router addresses by transport. */
+        /** <p>Orders router addresses by transport. */
         private AddrComparator() {}
 
         /**
-         * Compare two router addresses for consistent ordering.
+         * <p>Compare two router addresses for consistent ordering.
          */
         @Override
         public int compare(RouterAddress l, RouterAddress r) {
@@ -678,7 +680,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * UDP changed addresses, tell NTCP and restart
+     * <p>UDP changed addresses, tell NTCP and restart
      * All the work moved to {@link net.i2p.router.transport.ntcp.NTCPTransport#externalAddressReceived}.
      * @param udpAddr may be null; or udpAddr's host/IP may be null
      */
@@ -704,7 +706,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Tell other transports our address changed.
+     * <p>Tell other transports our address changed.
      *
      * @param address may be null; or address's host/IP may be null
      * @since 0.9.20
@@ -716,7 +718,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Tell other transports our address changed.
+     * <p>Tell other transports our address changed.
      *
      * @since 0.9.20
      */
@@ -726,7 +728,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Exempt this router hash from any incoming throttles or rejections.
+     * <p>Exempt this router hash from any incoming throttles or rejections.
      *
      * @since 0.9.58
      */
@@ -754,7 +756,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Is this IP exempt from any incoming throttles or rejections.
+     * <p>Is this IP exempt from any incoming throttles or rejections.
      *
      * @param ip canonical string
      * @return whether exempt incoming
@@ -768,7 +770,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Remove this IP from the exemptions.
+     * <p>Remove this IP from the exemptions.
      *
      * @param ip canonical string
      * @since 0.9.58
@@ -780,7 +782,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Pluggable transports. Not for NTCP or SSU.
+     * <p>Pluggable transports. Not for NTCP or SSU.
      * <p>
      * Do not call from transport constructor. Transport must be ready to be started.
      * <p>
@@ -797,7 +799,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Pluggable transports. Not for NTCP or SSU.
+     * <p>Pluggable transports. Not for NTCP or SSU.
      * <p>
      * Following transport methods will be called:
      * setListener(null)
@@ -811,7 +813,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Factory for making X25519 key pairs.
+     * <p>Factory for making X25519 key pairs.
      * @return the XDHE factory
      * @since 0.9.46
      */
@@ -822,14 +824,14 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
 
 
     /**
-     * Router must call after netdb is initialized.
+     * <p>Router must call after netdb is initialized.
      * @since 0.9.41
      */
     @Override
     public void initGeoIP() {startGeoIP();}
 
     /**
-     * Router must call after netdb is initialized.
+     * <p>Router must call after netdb is initialized.
      * Starts the recurring country-lookup pipeline; the reverse-DNS cache
      * file is loaded once the GeoIP queue has had a chance to settle.
      * @since 0.9.41
@@ -840,7 +842,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     }
 
     /**
-     * Country code for this router, from the GeoIP lookup.
+     * <p>Country code for this router, from the GeoIP lookup.
      * @return two-letter lower-case country code or null
      * @since 0.8.11
      */
@@ -848,7 +850,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public String getOurCountry() {return _countryLookup.getOurCountry();}
 
     /**
-     * Are we in a strict country.
+     * <p>Are we in a strict country.
      * @return whether in strict country
      * @since 0.8.13
      */
@@ -856,7 +858,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public boolean isInStrictCountry() {return _countryLookup.isInStrictCountry();}
 
     /**
-     * Are they in a strict country.
+     * <p>Are they in a strict country.
      * @param peer hash of the peer to look up
      * @return whether in strict country
      * @since 0.9.16
@@ -865,7 +867,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public boolean isInStrictCountry(Hash peer) {return _countryLookup.isInStrictCountry(peer);}
 
     /**
-     * Are they in a strict country.
+     * <p>Are they in a strict country.
      * @param ri RouterInfo of the peer, used for IP extraction
      * @return whether in strict country
      * @since 0.9.16
@@ -874,7 +876,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public boolean isInStrictCountry(RouterInfo ri) {return _countryLookup.isInStrictCountry(ri);}
 
     /**
-     * Uses the transport IP first because that lookup is fast, then the IP from the netDb.
+     * <p>Uses the transport IP first because that lookup is fast, then the IP from the netDb.
      * Not recommended for our local router hash, as we may not be either in the cache or netdb,
      * or may not be publishing an IP.
      * <p>
@@ -887,7 +889,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public String getCountry(Hash peer) {return _countryLookup.getCountry(peer);}
 
     /**
-     * The two-letter country code for an IP address string.
+     * <p>The two-letter country code for an IP address string.
      * @param ip IP address string
      * @return two-letter country code or null if unknown
      */
@@ -895,7 +897,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public String getCountry(String ip) {return _countryLookup.getCountry(ip);}
 
     /**
-     * Full name for a country code.
+     * <p>Full name for a country code.
      * @param c the two letter country code to resolve
      * @return full name or the code if unknown
      */
@@ -903,7 +905,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public String getCountryName(String c) {return _countryLookup.getCountryName(c);}
 
     /**
-     * Provides country code mappings.
+     * <p>Provides country code mappings.
      * @return Unmodifiable map of lower-case country codes to untranslated names
      * @since 0.9.53
      */
@@ -911,14 +913,14 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public Map<String, String> getCountries() {return _countryLookup.getCountries();}
 
     /**
-     * Queue all current destination for lookup.
+     * <p>Queue all current destination for lookup.
      * For internal use only.
      * @param ip full 128 bit ip address
      */
     public void queueLookup(byte[] ip) {_countryLookup.queueLookup(ip);}
 
     /**
-     * Domain name from a reverse DNS hostname.
+     * <p>Domain name from a reverse DNS hostname.
      * @param hostname the reverse DNS hostname, whose leading labels are
      * stripped down to the registrable domain
      * @return domain name only from reverse dns hostname lookups
@@ -927,7 +929,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public static String getDomain(String hostname) {return CountryLookup.getDomain(hostname);}
 
     /**
-     * Return first valid IP (v4 or v6) we find, any transport.
+     * <p>Return first valid IP (v4 or v6) we find, any transport.
      * @param ri RouterInfo whose addresses are examined in order until one
      *           parses as a valid address
      * @return IP or null
@@ -936,7 +938,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public static byte[] getValidIP(RouterInfo ri) {return CountryLookup.getValidIP(ri);}
 
     /**
-     * IP address compatible with our capabilities (IPv4/IPv6).
+     * <p>IP address compatible with our capabilities (IPv4/IPv6).
      * @param ri RouterInfo to get IP from
      * @return IP or null
      * @since 0.9.68+
@@ -944,7 +946,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public static byte[] getCompatibleIP(RouterInfo ri) {return CountryLookup.getCompatibleIP(ri);}
 
     /**
-     * Renders HTML for a peer with optional extended info.
+     * <p>Renders HTML for a peer with optional extended info.
      * Uses cached RouterInfo, country info, and reverse lookup cache.
      *
      * @param peer hash of the peer to render
@@ -956,14 +958,14 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public String renderPeerHTML(Hash peer, boolean extended) {return _peerHTML.renderPeerHTML(peer, extended);}
 
     /**
-     * Render the HTML flag image for the given peer.
+     * <p>Render the HTML flag image for the given peer.
      * @since 0.9.71+
      */
     @Override
     public String renderPeerFlag(Hash peer) {return _peerHTML.renderPeerFlag(peer);}
 
     /**
-     * Renders the peer's capability HTML block.
+     * <p>Renders the peer's capability HTML block.
      * Caches data and removes unnecessary repeated computation.
      *
      * @param peer hash of the peer to render
@@ -975,7 +977,7 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public String renderPeerCaps(Hash peer, boolean inline) {return _peerHTML.renderPeerCaps(peer, inline);}
 
     /**
-     * Is everything disabled for testing?
+     * <p>Is everything disabled for testing?
      * @return true if the {@code i2np.disable} property is set
      * @since 0.8.13
      */
@@ -983,29 +985,29 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
     public boolean isDummy() {return _context.getBooleanProperty(PROP_DISABLED);}
 
 
-    /** Startup delay before the first status ping. */
+    /** <p>Startup delay before the first status ping. */
     private static final int TIME_START_DELAY = 5*60*1000;
-    /** Interval between the status pings. */
+    /** <p>Interval between the status pings. */
     private static final int TIME_REPEAT_DELAY = 8*60*1000;
 
-    /** Start the backup timestamper. */
+    /** <p>Start the backup timestamper. */
     private void startTimestamper() {
         new Timestamper().schedule(TIME_START_DELAY);
     }
 
     /**
-     * Update the clock offset based on the average of the peers.
+     * <p>Update the clock offset based on the average of the peers.
      * This uses the default stratum which is lower than any reasonable
      * NTP source, so it will be ignored unless NTP is broken.
      * @since 0.7.12
      */
     private class Timestamper extends SimpleTimer2.TimedEvent {
         /**
-         * Create the clock-skew updater, scheduled to repeat.
+         * <p>Create the clock-skew updater, scheduled to repeat.
          */
         public Timestamper() { super(_context.simpleTimer2()); }
         /**
-         * Run the scheduled task.
+         * <p>Run the scheduled task.
          */
         @Override
         public void timeReached() {
@@ -1021,26 +1023,26 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
         }
     }
 
-    /** Start the network monitor. */
+    /** <p>Start the network monitor. */
     private void startNetMonitor() {new NetMonitor();}
 
     /**
-     * Simple check to see if we have a network connection.
+     * <p>Simple check to see if we have a network connection.
      * @since 0.9.4
      */
     private class NetMonitor extends SimpleTimer2.TimedEvent {
-        /** Short delay before a status check. */
+        /** <p>Short delay before a status check. */
         private static final long SHORT_DELAY = 15*1000L;
-        /** Long delay before a status check. */
+        /** <p>Long delay before a status check. */
         private static final long LONG_DELAY = 90*1000L;
 
         /**
-         * Create the connectivity poller, firing immediately.
+         * <p>Create the connectivity poller, firing immediately.
          */
         public NetMonitor() {super(_context.simpleTimer2(), 0);}
 
         /**
-         * Run the scheduled task.
+         * <p>Run the scheduled task.
          */
         @Override
         public void timeReached() {

@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Tracks the pieces a peer said it no longer has (BEP 54 dont_have), so the piece is not
+ * <p>Tracks the pieces a peer said it no longer has (BEP 54 dont_have), so the piece is not
  * re-requested from that peer even if it re-announces HAVE, until the remembered state expires.
  *
  * <p>The peer's HAVE bitfield is already cleared on dont_have; this additionally suppresses
@@ -15,21 +15,21 @@ import java.util.Map;
  */
 class DontHaveMemo {
 
-    /** How long a dont_have keeps a piece unrequestable from that peer. */
+    /** <p>How long a dont_have keeps a piece unrequestable from that peer. */
     private static final long DEFAULT_MEMO_TIME = 5 * 60 * 1000;
 
-    /** When the memo was made, for expiring it. */
+    /** <p>When the memo was made, for expiring it. */
     private final long _memoTime;
-    /** Blocks the peer refused, by block number, with the time of each */
+    /** <p>Blocks the peer refused, by block number, with the time of each */
     private final Map<Integer, Long> _dontHave = new HashMap<>(8);
 
-    /** Create a memo using the default five minute suppression window. */
+    /** <p>Create a memo using the default five minute suppression window. */
     DontHaveMemo() {
         this(DEFAULT_MEMO_TIME);
     }
 
     /**
-     * Create a memo with a caller-chosen suppression window, for tests and
+     * <p>Create a memo with a caller-chosen suppression window, for tests and
      * for tuning the expiry.
      *
      * @param memoTime how long a dont_have suppresses requests, milliseconds
@@ -39,7 +39,7 @@ class DontHaveMemo {
     }
 
     /**
-     * Remember that the peer no longer has the piece.
+     * <p>Remember that the peer no longer has the piece.
      *
      * @param piece the piece index
      */
@@ -48,7 +48,7 @@ class DontHaveMemo {
     }
 
     /**
-     * Whether the peer recently said it does not have the piece. Expired entries are dropped.
+     * <p>Whether the peer recently said it does not have the piece. Expired entries are dropped.
      *
      * @param piece the piece index
      * @return true if within the retention window

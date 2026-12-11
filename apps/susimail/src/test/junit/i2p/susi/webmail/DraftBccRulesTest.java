@@ -13,7 +13,7 @@ import net.i2p.data.Base64;
 import org.junit.Test;
 
 /**
- * Tests how Draft.setBody() reads the header block of a saved draft.
+ * <p>Tests how Draft.setBody() reads the header block of a saved draft.
  *
  * <p>A draft body is written attachment headers first and the identity headers after
  * them, so the block a draft is read back with is
@@ -31,7 +31,7 @@ import org.junit.Test;
 public class DraftBccRulesTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one;
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one;
      * the drafts under test are built inside each method and nothing is held here.
      *
      * @since 0.9.72+
@@ -39,7 +39,7 @@ public class DraftBccRulesTest {
     public DraftBccRulesTest() {}
 
     /**
-     * Builds the body of a saved draft: the given header lines, a blank line, then the
+     * <p>Builds the body of a saved draft: the given header lines, a blank line, then the
      * message text.
      *
      * @param headers the header lines, in the order a draft writes them
@@ -56,7 +56,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * The attachment header line a draft writes: base64 name, content type, transfer
+     * <p>The attachment header line a draft writes: base64 name, content type, transfer
      * encoding and base64 path, comma separated.
      *
      * @param name the attachment's file name
@@ -69,7 +69,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * A small file to point an attachment header at, so the attachment has a size to
+     * <p>A small file to point an attachment header at, so the attachment has a size to
      * report. The caller deletes it.
      *
      * @return a file holding seven bytes
@@ -82,7 +82,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * A draft read back the way composeDraft() writes it: the attachment header first,
+     * <p>A draft read back the way composeDraft() writes it: the attachment header first,
      * then the identity headers, Bcc among them. The Bcc has to survive, and so does the
      * attachment.
      *
@@ -115,7 +115,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * A draft with no attachments at all: its block starts at Date:, and that is not the
+     * <p>A draft with no attachments at all: its block starts at Date:, and that is not the
      * end of the headers either.
      */
     @Test
@@ -134,7 +134,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * Setting the same body twice must not count the attachment twice or grow the size:
+     * <p>Setting the same body twice must not count the attachment twice or grow the size:
      * the mail cache sets a body again when it loads a message it already holds.
      *
      * @throws IOException if the attachment's file cannot be written
@@ -162,7 +162,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * A body may carry two Bcc lines; both sets of recipients are kept, and merging them
+     * <p>A body may carry two Bcc lines; both sets of recipients are kept, and merging them
      * does not run off the end of the array the draft already holds.
      */
     @Test
@@ -179,7 +179,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * A header name is case-insensitive, so a draft written with <code>BCC:</code> or
+     * <p>A header name is case-insensitive, so a draft written with <code>BCC:</code> or
      * <code>x-i2p-attachment:</code> still reads.
      *
      * @throws IOException if the attachment's file cannot be written
@@ -204,7 +204,7 @@ public class DraftBccRulesTest {
     }
 
     /**
-     * A draft with no Bcc line at all has no blind copies, and that is not an error.
+     * <p>A draft with no Bcc line at all has no blind copies, and that is not an error.
      */
     @Test
     public void testNoBccLineMeansNoBlindCopies() {

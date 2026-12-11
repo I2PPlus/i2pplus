@@ -27,18 +27,18 @@ import net.i2p.i2pcontrol.security.SecurityManager;
  */
 
 /**
- * JSON-RPC2 handler for the I2PControl method.
+ * <p>JSON-RPC2 handler for the I2PControl method.
  * Manages I2PControl service settings, primarily handling password changes for the control interface.
  */
 public class I2PControlHandler implements RequestHandler {
 
-    /** The manager that validates request tokens. */
+    /** <p>The manager that validates request tokens. */
     private final SecurityManager _secMan;
-    /** Checks the token a request carries. */
+    /** <p>Checks the token a request carries. */
     private final JSONRPC2Helper _helper;
 
     /**
-     * I2PControlHandler.
+     * <p>I2PControlHandler.
      *
      * @param helper the JSON-RPC2 helper used to build responses and check authentication
      * @param secMan the security manager holding the control interface password hash
@@ -50,7 +50,7 @@ public class I2PControlHandler implements RequestHandler {
 
 
     /**
-     * Method names this handler services.
+     * <p>Method names this handler services.
      *
      * @return method names handled by this handler
      */
@@ -59,7 +59,7 @@ public class I2PControlHandler implements RequestHandler {
         return new String[] {"I2PControl"};
     }
 
-    /** Process an I2PControl request */
+    /** <p>Process an I2PControl request */
     @Override
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
         if (req.getMethod().equals("I2PControl")) {
@@ -72,7 +72,7 @@ public class I2PControlHandler implements RequestHandler {
 
 
     /**
-     * Runs one JSON-RPC request and returns its reply.
+     * <p>Runs one JSON-RPC request and returns its reply.
      *
      * @param req the request to run
      * @return the reply to send back

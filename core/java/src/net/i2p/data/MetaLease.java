@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Implementation of MetaLease as specified in
+ * <p>Implementation of MetaLease as specified in
  * <a href="https://i2p.net/en/proposals/123-new-netdb-entries/">Proposal 123: New NetDb Entries</a>.
  * <p>MetaLease extends the Lease concept to reference other LeaseSets rather than tunnel endpoints:</p>
  * <ul>
@@ -46,19 +46,19 @@ import java.io.OutputStream;
  */
 public class MetaLease extends Lease {
 
-    /** Required for deserialization: {@link #readBytes} fills the inherited and own fields. */
+    /** <p>Required for deserialization: {@link #readBytes} fills the inherited and own fields. */
     public MetaLease() {}
 
-    /** MetaLease length in bytes. */
+    /** <p>MetaLease length in bytes. */
     public static final int LENGTH = 40;
 
-    /** Cost value for this meta lease. */
+    /** <p>Cost value for this meta lease. */
     private int _cost;
-    /** Type identifier for this meta lease. */
+    /** <p>Type identifier for this meta lease. */
     private int _type;
 
     /**
-     * Cost value for this lease.
+     * <p>Cost value for this lease.
      *
      * @return the cost value, a raw int with no unit of its own
      */
@@ -67,7 +67,7 @@ public class MetaLease extends Lease {
     }
 
     /**
-     * Set the cost of this lease.
+     * <p>Set the cost of this lease.
      *
      * @param cost the cost value recorded in the LeaseSet for this tunnel,
               stored and compared as a raw int
@@ -77,7 +77,7 @@ public class MetaLease extends Lease {
     }
 
     /**
-     * Type identifier for this lease.
+     * <p>Type identifier for this lease.
      *
      * @return the tunnel type identifier, a raw int
      */
@@ -86,7 +86,7 @@ public class MetaLease extends Lease {
     }
 
     /**
-     * Set the type of this lease.
+     * <p>Set the type of this lease.
      *
      * @param type the tunnel type identifier recorded in the LeaseSet,
               stored and compared as a raw int
@@ -96,7 +96,7 @@ public class MetaLease extends Lease {
     }
 
     /**
-     * UnsupportedOperationException always.
+     * <p>UnsupportedOperationException always.
      * @return the tunnel id
      * @throws UnsupportedOperationException always, as a meta lease has no tunnel
               of its own
@@ -107,7 +107,7 @@ public class MetaLease extends Lease {
     }
 
     /**
-     * UnsupportedOperationException always.
+     * <p>UnsupportedOperationException always.
      * @throws UnsupportedOperationException always, as a meta lease has no tunnel
               of its own
      */
@@ -116,7 +116,7 @@ public class MetaLease extends Lease {
         throw new UnsupportedOperationException();
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
         _gateway = Hash.create(in);
@@ -127,7 +127,7 @@ public class MetaLease extends Lease {
         _end = DataHelper.readLong(in, 4) * 1000;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if (_gateway == null) throw new DataFormatException("Not enough data to write out a Lease");
@@ -139,7 +139,7 @@ public class MetaLease extends Lease {
         DataHelper.writeLong(out, 4, _end / 1000);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public boolean equals(Object object) {
         if (object == this) return true;
@@ -148,13 +148,13 @@ public class MetaLease extends Lease {
         return _end == lse.getEndTime() && _type == lse._type && _cost == lse._cost && DataHelper.eq(_gateway, lse.getGateway());
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public int hashCode() {
         return (int) _end ^ DataHelper.hashCode(_gateway) ^ _cost;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(128); // NOPMD - AvoidUnnecessaryStringBuilderCreation

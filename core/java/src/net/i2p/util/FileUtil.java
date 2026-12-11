@@ -26,7 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.attribute.PosixFilePermission;
 /**
- * General helper methods for messing with files
+ * <p>General helper methods for messing with files
  * <p>
  * These are static methods that do NOT convert arguments
  * to absolute paths for a particular context and directory.
@@ -36,20 +36,20 @@ import java.nio.file.attribute.PosixFilePermission;
  */
 public class FileUtil {
     /**
-     * Constructor. Every operation here is a static function of the paths passed
+     * <p>Constructor. Every operation here is a static function of the paths passed
      * to it, so an instance carries no state.
      */
     public FileUtil() {}
 
     /**
-     * Suffix of the file an extracted zip entry is written to before it is
+     * <p>Suffix of the file an extracted zip entry is written to before it is
      * renamed onto its target, so an entry that fails halfway never leaves a
      * half-written jar at the target path.
      */
     private static final String TMP_SUFFIX = ".tmp";
 
     /**
-     * Delete the path as well as any files or directories underneath it.
+     * <p>Delete the path as well as any files or directories underneath it.
      *
      * @param path path to the directory being deleted
      * @param failIfNotEmpty if true, do not delete anything if the directory
@@ -63,7 +63,7 @@ public class FileUtil {
     }
 
     /**
-     * Delete the path as well as any files or directories underneath it.
+     * <p>Delete the path as well as any files or directories underneath it.
      * A symbolic link is removed as a link, never followed, so whatever is on
      * the other side of it stays where it is.
      *
@@ -103,7 +103,7 @@ public class FileUtil {
     }
 
     /**
-     * Extract every entry of the zip archive into targetDir, creating missing
+     * <p>Extract every entry of the zip archive into targetDir, creating missing
      * parent directories as needed.
      * <p>
      * Since 0.7.12, any files inside the zip that have a .jar.pack or .war.pack suffix
@@ -121,7 +121,7 @@ public class FileUtil {
     }
 
     /**
-     * Warning - do not call any new classes from here, or
+     * <p>Warning - do not call any new classes from here, or
      * update will crash the JVM.
      *
      * @param zipfile the zip archive to extract
@@ -257,7 +257,7 @@ public class FileUtil {
     }
 
     /**
-     * Move a fully written file onto its target path, replacing whatever is
+     * <p>Move a fully written file onto its target path, replacing whatever is
      * already there.
      * <p>
      * A rename, and not a write onto the target, is what keeps a failed or
@@ -296,7 +296,7 @@ public class FileUtil {
     }
 
     /**
-     * Gives the group the access the owner has on a path an extraction just
+     * <p>Gives the group the access the owner has on a path an extraction just
      * created or replaced: read and write, plus execute where the owner has
      * execute. An install runs as a service account and is administered by an
      * account in that group, but an entry written by the JVM lands at the
@@ -335,7 +335,7 @@ public class FileUtil {
     }
 
     /**
-     * Verify the integrity of a zipfile.
+     * <p>Verify the integrity of a zipfile.
      * There doesn't seem to be any library function to do this,
      * so we basically go through all the motions of {@link #extractZip} above,
      * unzipping everything but throwing away the data.
@@ -393,7 +393,7 @@ public class FileUtil {
     }
 
     /**
-     * Public since 0.8.3.
+     * <p>Public since 0.8.3.
      *
      * @return whether pack200 supported
      * @since 0.8.1
@@ -403,7 +403,7 @@ public class FileUtil {
     }
 
     /**
-     * The unpacker implementation class, resolved once by {@link #findPack200Class}.
+     * <p>The unpacker implementation class, resolved once by {@link #findPack200Class}.
      * <p>
      * Set to null permanently when no unpacker is on the classpath, so we do not
      * retry the (failing) class lookup on every .pack entry in an update zip.
@@ -411,7 +411,7 @@ public class FileUtil {
     private static volatile Class<?> P200;
 
     /**
-     * Locate a Pack200 unpacker.
+     * <p>Locate a Pack200 unpacker.
      * <p>
      * The JDK's own java.util.jar.Pack200 was removed in Java 14, so on every
      * Java we support the only implementation is the io.pack200 fork, shipped as
@@ -437,7 +437,7 @@ public class FileUtil {
     }
 
     /**
-     * Unpack a .pack stream with the io.pack200 fork, discovered at runtime so the
+     * <p>Unpack a .pack stream with the io.pack200 fork, discovered at runtime so the
      * jar is not required at compile time.
      * <p>
      * Caller must close streams.
@@ -461,7 +461,7 @@ public class FileUtil {
     }
 
     /**
-     * Read in the last few lines of a (newline delimited) textfile, or null if
+     * <p>Read in the last few lines of a (newline delimited) textfile, or null if
      * the file doesn't exist.
      * <p>
      * Warning - this inefficiently allocates a StringBuilder of size maxNumLines*80,
@@ -502,7 +502,7 @@ public class FileUtil {
     }
 
     /**
-     * Dump the contents of the given path (relative to the root) to the output
+     * <p>Dump the contents of the given path (relative to the root) to the output
      * stream.  The path must not go above the root, either - if it does, it will
      * throw a FileNotFoundException
      * <p>
@@ -542,7 +542,7 @@ public class FileUtil {
     }
 
     /**
-     * Copy the file, optionally overwriting the destination.
+     * <p>Copy the file, optionally overwriting the destination.
      *
      * @param source the path of the file to copy
      * @param dest the path of the copy to create
@@ -554,7 +554,7 @@ public class FileUtil {
     }
 
     /**
-     * Copy the file, optionally overwriting the destination, optionally logging failures.
+     * <p>Copy the file, optionally overwriting the destination, optionally logging failures.
      *
      * @param source the path of the file to copy
      * @param dest the path of the copy to create
@@ -569,7 +569,7 @@ public class FileUtil {
     }
 
     /**
-     * Copy the file, optionally overwriting the destination, optionally logging failures.
+     * <p>Copy the file, optionally overwriting the destination, optionally logging failures.
      *
      * @param src the existing file to copy
      * @param dst the destination, which is treated as a directory when one
@@ -603,7 +603,7 @@ public class FileUtil {
     }
 
     /**
-     * Try to rename, if it doesn't work then copy and delete the old.
+     * <p>Try to rename, if it doesn't work then copy and delete the old.
      * Always overwrites any existing "to" file.
      * Method moved from SingleFileNamingService.
      *
@@ -631,7 +631,7 @@ public class FileUtil {
     }
 
     /**
-     * Adds the execute bit to a file, leaving its other permissions alone. Any
+     * <p>Adds the execute bit to a file, leaving its other permissions alone. Any
      * code that puts a script in place from an archive should call it: extracting
      * a zip writes each file with this process' umask, so a script an update
      * delivers arrives not runnable however it was stored in the archive. A file
@@ -651,7 +651,7 @@ public class FileUtil {
     }
 
     /**
-     * Usage: FileUtil (delete path | copy source dest | rename from to | unzip path.zip).
+     * <p>Usage: FileUtil (delete path | copy source dest | rename from to | unzip path.zip).
      *
      * @param args the subcommand and its operands: delete path | copy source
      * dest | rename from to | unzip path.zip

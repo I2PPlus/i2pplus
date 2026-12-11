@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- *  Tests for HexTable.
+ * <p>Tests for HexTable.
  */
 public class HexTableTest {
 

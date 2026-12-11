@@ -8,7 +8,7 @@ import org.junit.Test;
 import net.i2p.router.TunnelInfo;
 
 /**
- * The reply-path segment of a build row. A build request row is one of the most
+ * <p>The reply-path segment of a build row. A build request row is one of the most
  * common rows in the log, and "Reply via 1 hops" reads as a defect in the router
  * rather than in the sentence, so the plural is pinned here for both build
  * paths.
@@ -21,19 +21,19 @@ public class BuildRequestorReplyHopsTest {
         return info;
     }
 
-    /** No paired inbound tunnel means the reply does not come back over one. */
+    /** <p>No paired inbound tunnel means the reply does not come back over one. */
     @Test
     public void testNoPairedTunnelSaysNone() {
         assertEquals("none", BuildRequestor.replyHops(null));
     }
 
-    /** One hop is singular - the case the old form got wrong. */
+    /** <p>One hop is singular - the case the old form got wrong. */
     @Test
     public void testOneHopIsSingular() {
         assertEquals("1 hop", BuildRequestor.replyHops(tunnel(1)));
     }
 
-    /** Two and more are plural, and the number is the tunnel's own length. */
+    /** <p>Two and more are plural, and the number is the tunnel's own length. */
     @Test
     public void testMoreThanOneHopIsPlural() {
         assertEquals("2 hops", BuildRequestor.replyHops(tunnel(2)));

@@ -28,7 +28,7 @@ import net.i2p.util.Log;
 import net.i2p.util.RandomSource;
 
 /**
- * Handler for DatabaseLookupMessage received on floodfills.
+ * <p>Handler for DatabaseLookupMessage received on floodfills.
  * <p>This class verifies incoming lookup messages, applies throttling and banning policies,
  * and builds appropriate jobs for accepted lookups. Unacceptable lookups are logged and dropped.</p>
  * <p>It tracks lookup statistics such as received, dropped, handled, and matched lookups via the statManager.</p>
@@ -36,25 +36,25 @@ import net.i2p.util.RandomSource;
  * exploratory lookups.</p>
  */
 public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder {
-    /** The router answering lookups. */
+    /** <p>The router answering lookups. */
     private RouterContext _context;
-    /** The facade holding the keys being looked up. */
+    /** <p>The facade holding the keys being looked up. */
     private FloodfillNetworkDatabaseFacade _facade;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private Log _log;
-    /** Records peers that send bad lookups. */
+    /** <p>Records peers that send bad lookups. */
     private BanLogger _banLogger;
-    /** Xor mask for this router's lookup message ids. */
+    /** <p>Xor mask for this router's lookup message ids. */
     private final long _msgIDBloomXor = RandomSource.getInstance().nextLong(I2NPMessage.MAX_ID_VALUE);
-    /** Rate windows kept for the lookup statistics. */
+    /** <p>Rate windows kept for the lookup statistics. */
     private static final long[] RATES = RateConstants.BASIC_RATES;
-    /** How long a peer that exceeds the lookup rate is banlisted for. */
+    /** <p>How long a peer that exceeds the lookup rate is banlisted for. */
     private static final long LOOKUP_BAN_MS = 30 * 60 * 1000L;
-    /** A peer is not banned for excessive lookups until the router has been up this long. */
+    /** <p>A peer is not banned for excessive lookups until the router has been up this long. */
     private static final long BAN_AFTER_UPTIME_MS = 5 * 60 * 1000L;
 
     /**
-     * Handler for floodfill DatabaseLookupMessages.
+     * <p>Handler for floodfill DatabaseLookupMessages.
      *
      * @param context the router context providing system state and utilities
      * @param facade the network database facade used for lookup management and throttling
@@ -69,7 +69,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * Registers the lookup statistics - the ones this handler reports and the ones
+     * <p>Registers the lookup statistics - the ones this handler reports and the ones
      * the lookup jobs it creates report. The handled, matched and encrypted-reply
      * counts are required so they render as a zero rather than as a missing graph
      * before the router has answered anything.
@@ -100,6 +100,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
+     * <p>
      * Creates a job to handle an incoming DatabaseLookupMessage, or returns null if the lookup should be dropped.
      * <p>This method performs several checks, including: floodfill participation, sender identity,
      * whether the lookup is for this router, throttling, banning, and lookup type compatibility.
@@ -159,7 +160,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
         if (processedDLM == null) {return null;}
 
         /**
-         * The `from` field of a lookup is whatever the sender wrote in it and is
+         * <p>The `from` field of a lookup is whatever the sender wrote in it and is
          * authenticated by nothing, so it may name any router on the network.
          * Ban the peer the message actually arrived on instead, and ban nobody
          * when the lookup came in through a reply tunnel and gives us no such
@@ -228,7 +229,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * The key the ban row collapses repeats under: the peer alone, not the peer
+     * <p>The key the ban row collapses repeats under: the peer alone, not the peer
      * and the lookup type. A peer over the lookup limit sends several lookups at
      * once, they are handled on different packet-handler threads within the same
      * millisecond, and each one writes a row. The ban is per peer and the rate
@@ -245,7 +246,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * The line for a floodfill lookup we accepted: who asked, what for, and the
+     * <p>The line for a floodfill lookup we accepted: who asked, what for, and the
      * tunnel the reply goes back on when there is one.
      * <p>
      * The two hashes stay bracketed and truncated to the lengths the console log
@@ -276,7 +277,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * Handle special cases:
+     * <p>Handle special cases:
      * - Fix loopback DLM bug (pre-0.9.67) where from was set to self
      * - Reject direct floodfill-to-floodfill lookups of type EXPL or ANY.
      *
@@ -329,6 +330,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
+     * <p>
      * Logs warning messages when a lookup is dropped due to throttling, banning, or mode restrictions.
      * Does nothing if warning logs are disabled or the sender is already banned.
      *
@@ -360,7 +362,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * Determines whether a lookup request should be accepted based on sender identity,
+     * <p>Determines whether a lookup request should be accepted based on sender identity,
      * throttling and banning status, router participation mode, and type of lookup.
      *
      * @param isSenderUs true if the sender is the local router itself (loopback)
@@ -382,7 +384,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * Which router an excessive-lookup ban may name. The <code>from</code> field
+     * <p>Which router an excessive-lookup ban may name. The <code>from</code> field
      * of a DatabaseLookupMessage is written by whoever sent it and is
      * authenticated by nothing, so it may name any router on the network, and a
      * ban against it punishes a router that never exceeded anything. Only the
@@ -399,7 +401,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * Converts a DatabaseLookupMessage.Type enum to a human-readable string.
+     * <p>Converts a DatabaseLookupMessage.Type enum to a human-readable string.
      *
      * @param type the lookup message type
      * @return a descriptive string representation of the type
@@ -417,7 +419,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
-     * Extract IP:port from {@link RouterInfo} for a peer hash.
+     * <p>Extract IP:port from {@link RouterInfo} for a peer hash.
      * @param h the peer hash whose RouterInfo is looked up locally
      * @return the IP from hash
      */

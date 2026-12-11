@@ -56,22 +56,22 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Generates the Serialized Form Information Page, <i>serialized-form.html</i>.
+ * <p>Generates the Serialized Form Information Page, <i>serialized-form.html</i>.
  */
 public class SerializedFormWriter extends SubWriterHolderWriter {
 
     /**
-     * The writer for serializable fields.
+     * <p>The writer for serializable fields.
      */
     private SerialFieldWriter fieldWriter;
 
     /**
-     * The writer for serializable method documentation.
+     * <p>The writer for serializable method documentation.
      */
     private SerialMethodWriter methodWriter;
 
     /**
-     * The header for the serial version UID.  Save the string
+     * <p>The header for the serial version UID.  Save the string
      * here instead of the properties file because we do not want
      * this string to be localized.
      */
@@ -79,17 +79,17 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     private static final String SERIAL_VERSION_UID_HEADER = SERIAL_VERSION_UID + ":";
 
     /**
-     * The current package being documented.
+     * <p>The current package being documented.
      */
     private PackageElement currentPackage;
 
     /**
-     * The current class being documented.
+     * <p>The current class being documented.
      */
     private TypeElement currentTypeElement;
 
     /**
-     * The current member being documented.
+     * <p>The current member being documented.
      */
     protected Element currentMember;
 
@@ -120,7 +120,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the serialized form.
+     * <p>Build the serialized form.
      *
      * @throws DocletException if there is a problem while building the documentation
      */
@@ -135,7 +135,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the serialized form summaries.
+     * <p>Build the serialized form summaries.
      */
     protected void buildSerializedFormSummaries() {
         Content c = getSerializedSummariesHeader();
@@ -148,7 +148,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the package serialized form for the current package being processed.
+     * <p>Build the package serialized form for the current package being processed.
      *
      * @param target the content to which the documentation will be added
      */
@@ -172,7 +172,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the package header.
+     * <p>Build the package header.
      *
      * @param target the content to which the documentation will be added
      */
@@ -181,7 +181,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the class serialized form.
+     * <p>Build the class serialized form.
      *
      * @param target the content to which the documentation will be added
      */
@@ -208,7 +208,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the serial UID information for the given class.
+     * <p>Build the serial UID information for the given class.
      *
      * @param target the content to which the serial UID information will be added
      */
@@ -226,7 +226,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the summaries for the methods and fields.
+     * <p>Build the summaries for the methods and fields.
      *
      * @param target the content to which the documentation will be added
      */
@@ -241,7 +241,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the summaries for the methods that belong to the given class.
+     * <p>Build the summaries for the methods that belong to the given class.
      *
      * @param target the content to which the documentation will be added
      */
@@ -274,7 +274,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the method sub header.
+     * <p>Build the method sub header.
      *
      * @param methodsContent the content to which the documentation will be added
      */
@@ -283,7 +283,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the deprecated method description.
+     * <p>Build the deprecated method description.
      *
      * @param methodsContent the content to which the documentation will be added
      */
@@ -292,7 +292,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the information for the method.
+     * <p>Build the information for the method.
      *
      * @param methodsContent the content to which the documentation will be added
      */
@@ -306,7 +306,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build method description.
+     * <p>Build method description.
      *
      * @param methodsContent the content to which the documentation will be added
      */
@@ -315,7 +315,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the method tags.
+     * <p>Build the method tags.
      *
      * @param methodsContent the content to which the documentation will be added
      */
@@ -334,7 +334,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the field header.
+     * <p>Build the field header.
      *
      * @param classContent the content to which the documentation will be added
      */
@@ -345,7 +345,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the serialization overview for the given class.
+     * <p>Build the serialization overview for the given class.
      *
      * @param typeElement the class to print the overview for.
      * @param classContent the content to which the documentation will be added
@@ -372,7 +372,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the summaries for the fields that belong to the given class.
+     * <p>Build the summaries for the fields that belong to the given class.
      *
      * @param target the content to which the documentation will be added
      */
@@ -401,7 +401,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the field sub header.
+     * <p>Build the field sub header.
      *
      * @param fieldsContent the content to which the documentation will be added
      */
@@ -415,7 +415,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the field deprecation information.
+     * <p>Build the field deprecation information.
      *
      * @param fieldsContent the content to which the documentation will be added
      */
@@ -427,7 +427,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the serial field tags information.
+     * <p>Build the serial field tags information.
      *
      * @param target the content to which the documentation will be added
      */
@@ -457,7 +457,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the field information.
+     * <p>Build the field information.
      *
      * @param fieldsContent the content to which the documentation will be added
      */
@@ -479,7 +479,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Returns true if the given Element should be included
+     * <p>Returns true if the given Element should be included
      * in the serialized form.
      *
      * @param utils the utils object
@@ -496,7 +496,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Returns true if the given TypeElement should be included
+     * <p>Returns true if the given TypeElement should be included
      * in the serialized form.
      *
      * @param te the TypeElement object to check for serializability.
@@ -516,7 +516,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Return true if the given Element should be included
+     * <p>Return true if the given Element should be included
      * in the serialized form.
      *
      * @param element the Element to check for serializability.
@@ -539,7 +539,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Return true if any of the given typeElements have a {@code @serial include} tag.
+     * <p>Return true if any of the given typeElements have a {@code @serial include} tag.
      *
      * @param classes the typeElements to check.
      * @return true if any of the given typeElements have a {@code @serial include} tag.
@@ -554,7 +554,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Get the given header.
+     * <p>Get the given header.
      *
      * @param header the header to write
      * @return the body content
@@ -569,7 +569,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Get the serialized form summaries header.
+     * <p>Get the serialized form summaries header.
      *
      * @return the serialized form summaries header
      */
@@ -578,7 +578,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Get the package serialized form header.
+     * <p>Get the package serialized form header.
      *
      * @return the package serialized form header tree
      */
@@ -603,7 +603,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Checks if a class is generated and is visible.
+     * <p>Checks if a class is generated and is visible.
      *
      * @param typeElement the class being processed.
      * @return true if the class, that is being processed, is generated and is visible.
@@ -652,7 +652,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Adds the serial UID info.
+     * <p>Adds the serial UID info.
      *
      * @param header the header that will show up before the UID.
      * @param serialUID the serial UID to print.
@@ -674,7 +674,7 @@ public class SerializedFormWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the serialized content section.
+     * <p>Add the serialized content section.
      *
      * @param source the serialized content to be added
      */
@@ -690,7 +690,7 @@ void addSerializedContent(Content source) {
     }
 
     /**
-     * Add the footer.
+     * <p>Add the footer.
      */
      void addFooter() {
         bodyContents.setFooter(getFooter());
@@ -707,7 +707,7 @@ void addSerializedContent(Content source) {
     }
 
     /**
-     * Return an instance of a SerialFieldWriter.
+     * <p>Return an instance of a SerialFieldWriter.
      *
      * @return an instance of a SerialFieldWriter.
      */
@@ -716,7 +716,7 @@ void addSerializedContent(Content source) {
     }
 
     /**
-     * Return an instance of a SerialMethodWriter.
+     * <p>Return an instance of a SerialMethodWriter.
      *
      * @return an instance of a SerialMethodWriter.
      */

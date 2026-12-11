@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The second, empty I2P stream the proxy can open next to each GET/HEAD is
+ * <p>The second, empty I2P stream the proxy can open next to each GET/HEAD is
  * asked for, not assumed.
  * <p>
  * Opening it for every request made the destination see two streams per
@@ -22,17 +22,17 @@ import org.junit.Test;
  */
 public class SpeculativeWarmTest {
 
-    /** Reads the option; it holds no state. */
+    /** <p>Reads the option; it holds no state. */
     public SpeculativeWarmTest() {}
 
-    /** An unset option leaves the second stream closed. */
+    /** <p>An unset option leaves the second stream closed. */
     @Test
     public void unsetMeansNoSecondStream() {
         assertFalse(I2PTunnelHTTPClient.parseSpeculativeWarm(""));
         assertFalse(I2PTunnelHTTPClient.parseSpeculativeWarm(null));
     }
 
-    /** Blank and unparseable text leave the second stream closed too. */
+    /** <p>Blank and unparseable text leave the second stream closed too. */
     @Test
     public void blankAndGarbageMeanNoSecondStream() {
         assertFalse(I2PTunnelHTTPClient.parseSpeculativeWarm("   "));
@@ -40,7 +40,7 @@ public class SpeculativeWarmTest {
         assertFalse(I2PTunnelHTTPClient.parseSpeculativeWarm("false"));
     }
 
-    /** Only an explicit true opens the second stream. */
+    /** <p>Only an explicit true opens the second stream. */
     @Test
     public void explicitTrueAsksForTheSecondStream() {
         assertTrue(I2PTunnelHTTPClient.parseSpeculativeWarm("true"));

@@ -3,17 +3,17 @@ package org.jfree.svg;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 
-/** A graphics device for JFreeSVG. */
+/** <p>A graphics device for JFreeSVG. */
 public class SVGGraphicsDevice extends GraphicsDevice {
 
-    /** The device id */
+    /** <p>The device id */
     private final String id;
 
-    /** The default configuration */
+    /** <p>The default configuration */
     GraphicsConfiguration defaultConfig;
 
     /**
-     * Creates a new instance.
+     * <p>Creates a new instance.
      *
      * @param id the device id, returned unchanged by getIDString()
      * @param defaultConfig the default configuration.
@@ -24,7 +24,7 @@ public class SVGGraphicsDevice extends GraphicsDevice {
     }
 
     /**
-     * Returns the device type.
+     * <p>Returns the device type.
      *
      * @return The device type.
      */
@@ -34,7 +34,7 @@ public class SVGGraphicsDevice extends GraphicsDevice {
     }
 
     /**
-     * Returns the id string.
+     * <p>Returns the id string.
      *
      * @return The id string.
      */
@@ -44,7 +44,7 @@ public class SVGGraphicsDevice extends GraphicsDevice {
     }
 
     /**
-     * Returns all configurations for this device.
+     * <p>Returns all configurations for this device.
      *
      * @return All configurations for this device.
      */
@@ -54,7 +54,7 @@ public class SVGGraphicsDevice extends GraphicsDevice {
     }
 
     /**
-     * Returns the default configuration for this device.
+     * <p>Returns the default configuration for this device.
      *
      * @return The default configuration for this device.
      */

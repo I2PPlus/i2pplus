@@ -33,88 +33,88 @@ import net.i2p.util.InternalSocket;
 import net.i2p.util.Log;
 
 /**
- * POP3 client for retrieving email from POP3 servers over I2P.
+ * <p>POP3 client for retrieving email from POP3 servers over I2P.
  * Supports standard POP3 commands, background checking, and delayed deletion.
  * Optimized for high-latency I2P connections with pipelining and idle timeout management.
  */
 public class POP3MailBox implements NewMailListener {
 
     /**
-     * Most bytes one message body may be. The body is written to a file, so an
+     * <p>Most bytes one message body may be. The body is written to a file, so an
      * unbounded reply costs disk rather than heap, and the cost of not bounding it
      * is a full disk. This is well above the largest message the SMTP client will
      * accept, so a real message is never refused for being too big.
      */
     public static final int MAX_BODY_BYTES = 16 * 1024 * 1024;
     /**
-     * Most lines one UIDL or LIST reply may have. Each line becomes a String held
+     * <p>Most lines one UIDL or LIST reply may have. Each line becomes a String held
      * in memory for the life of the session, and a mailbox with more messages than
      * this cannot be shown in the webmail anyway.
      */
     static final int MAX_LIST_LINES = 50000;
-    /** Most characters all the lines of one UIDL or LIST reply may hold together. */
+    /** <p>Most characters all the lines of one UIDL or LIST reply may hold together. */
     static final int MAX_LIST_CHARS = 8 * 1024 * 1024;
     /**
-     * Longest UIDL the server may give a message. RFC 1939 allows 70 printable
+     * <p>Longest UIDL the server may give a message. RFC 1939 allows 70 printable
      * characters, and the value is used in the cache filename and in the URL that
      * addresses the message, so a longer one is not merely untidy.
      */
     static final int MAX_UIDL_LENGTH = 70;
-    /** How long a multi-line reply may take to finish, in milliseconds. */
+    /** <p>How long a multi-line reply may take to finish, in milliseconds. */
     private static final long LIST_TIMEOUT = 120 * 1000L;
 
-    /** The mail server host. */
+    /** <p>The mail server host. */
     private final String host;
-    /** The login user name. */
+    /** <p>The login user name. */
     private final String user;
-    /** The login password. */
+    /** <p>The login password. */
     private final String pass;
-    /** Logger for the mailbox. */
+    /** <p>Logger for the mailbox. */
     private final Log _log;
-    /** Last line received from the server. */
+    /** <p>Last line received from the server. */
     private String lastLine;
-    /** Last error line received, null if none. */
+    /** <p>Last error line received, null if none. */
     private String lastError;
-    /** The mail server port. */
+    /** <p>The mail server port. */
     private final int port;
-    /** Messages the server reported. */
+    /** <p>Messages the server reported. */
     private int mails;
-    /** True while connected to the server. */
+    /** <p>True while connected to the server. */
     private boolean connected;
-    /** True once the server capabilities are known. */
+    /** <p>True once the server capabilities are known. */
     private boolean gotCAPA;
-    /** True if the server supports pipelining. */
+    /** <p>True if the server supports pipelining. */
     private boolean supportsPipelining;
-    /** True if the server supports the TOP command. */
+    /** <p>True if the server supports the TOP command. */
     private boolean supportsTOP;
-    /** True if the server supports the UIDL command. */
+    /** <p>True if the server supports the UIDL command. */
     private boolean supportsUIDL;
 
-    /** ID to size. */
+    /** <p>ID to size. */
     private final HashMap<Integer, Integer> sizes;
-    /** UIDL to ID. */
+    /** <p>UIDL to ID. */
     private final HashMap<String, Integer> uidlToID;
 
-    /** The connection to the server, null while closed. */
+    /** <p>The connection to the server, null while closed. */
     private Socket socket;
-    /** When a webmail request last used the mailbox. */
+    /** <p>When a webmail request last used the mailbox. */
     private final AtomicLong lastActive;
-    /** When the mailbox was last checked for new mail. */
+    /** <p>When the mailbox was last checked for new mail. */
     private final AtomicLong lastChecked;
 
-    /** Lock for the mailbox operations. */
+    /** <p>Lock for the mailbox operations. */
     private final Object synchronizer;
-    /** Deletes the mailbox when it goes idle. */
+    /** <p>Deletes the mailbox when it goes idle. */
     private final DelayedDeleter delayedDeleter;
-    /** Checker polling for new mail in the background. */
+    /** <p>Checker polling for new mail in the background. */
     private BackgroundChecker backgroundChecker;
-    /** Timer closing the connection when idle. */
+    /** <p>Timer closing the connection when idle. */
     private IdleCloser idleCloser;
-    /** Listener notified of new mail, may be null. */
+    /** <p>Listener notified of new mail, may be null. */
     private volatile NewMailListener newMailListener;
 
     /**
-     * Does not connect. Caller must call {@link #connectToServer} if desired.
+     * <p>Does not connect. Caller must call {@link #connectToServer} if desired.
      *
      * @param host hostname of the POP3 server to connect to
      * @param port TCP port of the POP3 server
@@ -137,7 +137,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Fetch the header. Does not cache.
+     * <p>Fetch the header. Does not cache.
      *
      * @param uidl the server-side unique message id to retrieve the header of
      * @return Byte buffer containing header data or null
@@ -157,7 +157,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Retrieves header from pop3 server (with TOP command and RETR as fallback)
+     * <p>Retrieves header from pop3 server (with TOP command and RETR as fallback)
      * Caller must sync.
      *
      * @param id the 1-based message number from 1 to the mailbox size;
@@ -184,7 +184,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Fetch the body. Does not cache.
+     * <p>Fetch the body. Does not cache.
      *
      * @param uidl the server-side unique message id to retrieve the body of
      * @param buffer the buffer the body data is read into
@@ -205,7 +205,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Fetch headers and/or bodies. Does not cache.
+     * <p>Fetch headers and/or bodies. Does not cache.
      * ReadBuffer objects are inserted into the requests.
      * No total time limit.
      *
@@ -252,7 +252,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Retrieve message body from pop3 server (via RETR command)
+     * <p>Retrieve message body from pop3 server (via RETR command)
      * Caller must sync.
      *
      * @param id the 1-based message number from 1 to the mailbox size;
@@ -283,7 +283,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Queue for later deletion. Non-blocking.
+     * <p>Queue for later deletion. Non-blocking.
      *
      * @param uidls the server-side unique ids of the mails to queue
      * @since 0.9.13
@@ -293,7 +293,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Queue for later deletion. Non-blocking.
+     * <p>Queue for later deletion. Non-blocking.
      *
      * @param uidl the server-side unique id of the mail to queue
      * @since 0.9.13
@@ -303,7 +303,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Delete all pending deletions at once.
+     * <p>Delete all pending deletions at once.
      * If previously connected, leaves connected.
      * If not previously connected, closes connection when done.
      *
@@ -341,7 +341,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Get cached size of a message (via previous LIST command).
+     * <p>Get cached size of a message (via previous LIST command).
      *
      * @param uidl the server-side unique message id whose cached size is wanted
      * @return Message size in bytes or 0 if not found
@@ -355,7 +355,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Whether the server will send a message's headers without its body (TOP). A
+     * <p>Whether the server will send a message's headers without its body (TOP). A
      * header-only request that the server cannot answer with TOP is answered with
      * RETR instead, so on such a server even listing one message costs downloading
      * it in full - which is why a message bigger than {@link #MAX_BODY_BYTES} is left
@@ -369,7 +369,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Get cached size of a message (via previous LIST command).
+     * <p>Get cached size of a message (via previous LIST command).
      * Caller must sync.
      *
      * @param id the 1-based message number whose LIST size is wanted
@@ -383,7 +383,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Is the connection is still alive.
+     * <p>Is the connection is still alive.
      *
      * @return true or false
      */
@@ -399,7 +399,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * If not connected, connect now.
+     * <p>If not connected, connect now.
      * Should be called from all public methods before sending a command.
      * Caller must sync.
      *
@@ -413,14 +413,14 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Records the current time as the last activity.
+     * <p>Records the current time as the last activity.
      *
      * @since 0.9.13
      */
     private void updateActivity() {lastActive.set(System.currentTimeMillis());}
 
     /**
-     * Timestamp of the last activity on the POP3 connection.
+     * <p>Timestamp of the last activity on the POP3 connection.
      *
      * @return milliseconds since the epoch
      * @since 0.9.13
@@ -428,7 +428,7 @@ public class POP3MailBox implements NewMailListener {
     long getLastActivity() {return lastActive.get();}
 
     /**
-     * Timestamp. When we last successfully got the UIDL list.
+     * <p>Timestamp. When we last successfully got the UIDL list.
      *
      * @return milliseconds since the epoch
      * @since 0.9.13
@@ -436,7 +436,7 @@ public class POP3MailBox implements NewMailListener {
     long getLastChecked() {return lastChecked.get();}
 
     /**
-     * Count the messages the server reports in the scan listing.
+     * <p>Count the messages the server reports in the scan listing.
      *
      * @param response line starting with +OK
      */
@@ -455,7 +455,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Names the server the count came from, so a reader can tell which mailbox
+     * <p>Names the server the count came from, so a reader can tell which mailbox
      * is being reported without parsing the sentence.
      *
      * @param mails message count the server reported in its STAT response
@@ -469,7 +469,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Names the server the login succeeded against.
+     * <p>Names the server the login succeeded against.
      *
      * @param host hostname of the POP3 server
      * @param port TCP port of the POP3 server
@@ -481,7 +481,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Reports what the server's CAPA (capability) response allowed, so a reader
+     * <p>Reports what the server's CAPA (capability) response allowed, so a reader
      * can tell why a listing used TOP or fell back to RETR. Each capability is
      * spelled out in prose with its wire name beside it, and answered yes or no
      * rather than with a question mark, which reads like an unanswered question.
@@ -499,7 +499,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Record the message ids the server listed, dropping the lines that cannot be
+     * <p>Record the message ids the server listed, dropping the lines that cannot be
      * used. A number the server hands to two ids is kept for the first only: the
      * number is what RETR, TOP and DELE address, so the second id is a second
      * folder entry for one message on the server, and deleting either takes the
@@ -539,7 +539,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Whether the server's id for a message is one this client can use. RFC 1939
+     * <p>Whether the server's id for a message is one this client can use. RFC 1939
      * allows printable characters only, and no more than 70 of them; the id is
      * written into the cache filename and into the URL that addresses the message,
      * so a control character or a multi-kilobyte blob is not merely untidy.
@@ -559,7 +559,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Record the size the server gave each message, dropping the lines that cannot
+     * <p>Record the size the server gave each message, dropping the lines that cannot
      * be used: a message number is 1-based and an octet count is never negative, so
      * either one wrong is a server describing a message that is not there.
      * Caller must sync.
@@ -598,7 +598,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Caller must sync.
+     * <p>Caller must sync.
      */
     private void clear() {
         uidlToID.clear();
@@ -607,7 +607,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Connect to pop3 server if not connected.
+     * <p>Connect to pop3 server if not connected.
      * Checks mail if already connected.
      * Non-Blocking unless an action already in progress.
      *
@@ -639,16 +639,16 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Connects to the POP3 server in a background thread.
+     * <p>Connects to the POP3 server in a background thread.
      *
      * @since 0.9.34
      */
     private class ConnectRunner implements Runnable {
-        /** The listener being notified. */
+        /** <p>The listener being notified. */
         private final NewMailListener _nml;
 
         /**
-         * Creates the runner with its completion listener.
+         * <p>Creates the runner with its completion listener.
          *
          * @param nml listener to notify on connect
          */
@@ -663,16 +663,16 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Rechecks for new mail in a background thread.
+     * <p>Rechecks for new mail in a background thread.
      *
      * @since 0.9.34
      */
     private class RecheckRunner implements Runnable {
-        /** The listener being removed. */
+        /** <p>The listener being removed. */
         private final NewMailListener _nml;
 
         /**
-         * Creates the runner with its completion listener.
+         * <p>Creates the runner with its completion listener.
          *
          * @param nml listener to notify on recheck
          */
@@ -686,7 +686,7 @@ public class POP3MailBox implements NewMailListener {
         }
 
         /**
-         * Checks the server for new messages.
+         * <p>Checks the server for new messages.
          *
          * @return true if new mail was found
          */
@@ -729,7 +729,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Connect to pop3 server if not connected.
+     * <p>Connect to pop3 server if not connected.
      * Does nothing if already connected.
      * Blocking.
      *
@@ -754,7 +754,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Closes any existing connection first.
+     * <p>Closes any existing connection first.
      * Then, connect to pop3 server, login with USER and PASS and try STAT then.
      *
      * Caller must sync.
@@ -832,7 +832,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Check the initial response, send CAPA, check the CAPA result
+     * <p>Check the initial response, send CAPA, check the CAPA result
      * Caller must sync.
      *
      * @return true if successful
@@ -866,7 +866,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Send STAT, UIDL, LIST, and DELE for all pending. Must be connected.
+     * <p>Send STAT, UIDL, LIST, and DELE for all pending. Must be connected.
      * Caller must sync.
      * Leaves socket connected. Caller must close on IOE.
      *
@@ -907,7 +907,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Send DELE for all pending deletions. Must be connected.
+     * <p>Send DELE for all pending deletions. Must be connected.
      * Caller must sync.
      * Leaves socket connected. Caller must close on IOE.
      *
@@ -958,7 +958,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Send command to pop3 server (and expect single line answer)
+     * <p>Send command to pop3 server (and expect single line answer)
      * Response will be in lastLine. Does not read past the first line of the response.
      * Caller must sync.
      *
@@ -993,7 +993,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Send commands to pop3 server all at once (and expect answers).
+     * <p>Send commands to pop3 server all at once (and expect answers).
      * Sets lastError to the FIRST error.
      * Caller must sync.
      *
@@ -1102,7 +1102,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Send command to pop3 server. Does NOT flush or read or wait.
+     * <p>Send command to pop3 server. Does NOT flush or read or wait.
      * Caller must sync.
      *
      * @param cmd command to send non-null
@@ -1123,7 +1123,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Tries twice
+     * <p>Tries twice
      * Caller must sync.
      *
      * @param cmd the command to send, such as "RETR 3"
@@ -1179,7 +1179,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * No total timeout (result could be large)
+     * <p>No total timeout (result could be large)
      * Caller must sync.
      *
      * @param cmd the command to send, such as "RETR 3"
@@ -1197,7 +1197,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Like sendCmdNa but returns a list of strings, one per line.
+     * <p>Like sendCmdNa but returns a list of strings, one per line.
      * Strings will have trailing \r but not \n.
      * Total timeout 2 minutes.
      * Caller must sync.
@@ -1216,7 +1216,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Read one message body into a buffer, until the server's terminating dot.
+     * <p>Read one message body into a buffer, until the server's terminating dot.
      * No total timeout (the result could be large), but the byte count is bounded,
      * and a body that never reached its terminator is reported as a failure rather
      * than committed: a connection that drops mid-body is indistinguishable from a
@@ -1294,7 +1294,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Reads and discards body lines until the server's terminating dot, so a
+     * <p>Reads and discards body lines until the server's terminating dot, so a
      * body this client will not store still leaves the connection sitting at a
      * command boundary. Without it the only safe answer to an oversized body is
      * to close the connection, and that is what turns one oversized message
@@ -1328,7 +1328,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * A body past {@code MAX_BODY_BYTES} whose remainder was read off the
+     * <p>A body past {@code MAX_BODY_BYTES} whose remainder was read off the
      * connection. Distinct from any other failure while reading a body, because
      * the connection and the commands pipelined behind this one are still good.
      *
@@ -1336,16 +1336,16 @@ public class POP3MailBox implements NewMailListener {
      */
     private static class OversizeBodyException extends IOException {
 
-        /** Keeps the serializer from complaining about a missing version tag. */
+        /** <p>Keeps the serializer from complaining about a missing version tag. */
         private static final long serialVersionUID = 1L;
 
-        /** How many body bytes were read before the limit was passed. */
+        /** <p>How many body bytes were read before the limit was passed. */
         private final long _read;
-        /** How many more bytes were read off the wire to reach the terminating dot. */
+        /** <p>How many more bytes were read off the wire to reach the terminating dot. */
         private final long _drained;
 
         /**
-         * Names the message and what was thrown away.
+         * <p>Names the message and what was thrown away.
          *
          * @param read how many body bytes were read before the limit was passed
          * @param drained how many more were read off the wire to resync
@@ -1360,7 +1360,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Like getResultNa but returns a list of strings, one per line.
+     * <p>Like getResultNa but returns a list of strings, one per line.
      * Strings will have trailing \r but not \n.
      * Total timeout 2 minutes, and the listing is bounded in lines and characters,
      * because every line is kept in memory and the server writes as many as it
@@ -1406,7 +1406,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Warning - forces a connection.
+     * <p>Warning - forces a connection.
      *
      * @return The amount of e-mails available.
      */
@@ -1419,7 +1419,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * The last error the server or the client reported, stripped of its "-ERR" prefix.
+     * <p>The last error the server or the client reported, stripped of its "-ERR" prefix.
      *
      * @return The most recent error message. Probably not terminated with a newline.
      */
@@ -1435,7 +1435,7 @@ public class POP3MailBox implements NewMailListener {
 
 
     /**
-     * Relay from the checker to the webmail session object,
+     * <p>Relay from the checker to the webmail session object,
      * which relays to MailCache, which will fetch the mail from us
      * in a big circle.
      *
@@ -1445,7 +1445,7 @@ public class POP3MailBox implements NewMailListener {
     public void setNewMailListener(NewMailListener nml) {newMailListener = nml;}
 
     /**
-     * Relay from the checker to the webmail session object,
+     * <p>Relay from the checker to the webmail session object,
      * which relays to MailCache, which will fetch the mail from us
      * in a big circle.
      *
@@ -1458,7 +1458,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Close without waiting for response,
+     * <p>Close without waiting for response,
      * and remove any delayed tasks and resources.
      */
     public void destroy() {
@@ -1470,27 +1470,27 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * For helper threads to lock.
+     * <p>For helper threads to lock.
      * @return the monitor serializing all command and connection activity
      * @since 0.9.13
      */
     Object getLock() {return synchronizer;}
 
     /**
-     * Do we have UIDLs to delete?
+     * <p>Do we have UIDLs to delete?
      * @return true if at least one UIDL is waiting to be deleted from the server
      * @since 0.9.13
      */
     boolean hasQueuedDeletions() {return !delayedDeleter.getQueued().isEmpty();}
 
     /**
-     * Close without waiting for response.
+     * <p>Close without waiting for response.
      * Deletes all queued deletions.
      */
     public void close() {close(false);}
 
     /**
-     * Close and optionally wait for response.
+     * <p>Close and optionally wait for response.
      * Deletes all queued deletions.
      * @param shouldWait true to send QUIT and block until the server acknowledges
      * @since 0.9.13
@@ -1524,7 +1524,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Returns number of message with given UIDL
+     * <p>Returns number of message with given UIDL
      * Caller must sync.
      *
      * @param uidl the server-side unique message id to map to a message number
@@ -1538,7 +1538,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Only if connected. Does not force a connect.
+     * <p>Only if connected. Does not force a connect.
      * If not connected, returns null.
      *
      * @return A new array of the available UIDLs. No particular order.
@@ -1548,38 +1548,38 @@ public class POP3MailBox implements NewMailListener {
         synchronized(synchronizer) {return new ArrayList<>(uidlToID.keySet());}
     }
 
-    /** For SendRecv. */
+    /** <p>For SendRecv. */
     private enum Mode {
-        /** No extra lines (sendCmd1a). */
+        /** <p>No extra lines (sendCmd1a). */
         A1,
-        /** Return extra lines in ReadBuffer (sendCmdNa). */
+        /** <p>Return extra lines in ReadBuffer (sendCmdNa). */
         RB,
-        /** Return extra lines in List of Strings (sendCmdNl). */
+        /** <p>Return extra lines in List of Strings (sendCmdNl). */
         LS
     }
 
     /**
-     * A command to send and a mode to receive and return the results.
+     * <p>A command to send and a mode to receive and return the results.
      * @since 0.9.13
      */
     private static class SendRecv {
-        /** The command line to send. */
+        /** <p>The command line to send. */
         public final String send;
-        /** How to read the command's response. */
+        /** <p>How to read the command's response. */
         public final Mode mode;
-        /** The single-line response, when read. */
+        /** <p>The single-line response, when read. */
         public String response;
-        /** True for success. */
+        /** <p>True for success. */
         public boolean result;
-        /** Buffer holding the returned lines, non-null in LS mode only. */
+        /** <p>Buffer holding the returned lines, non-null in LS mode only. */
         public final Buffer rb;
-        /** The multi-line response, when read. */
+        /** <p>The multi-line response, when read. */
         public List<String> ls;
-        /** Caller's object carried with the command. */
+        /** <p>Caller's object carried with the command. */
         public Object savedObject;
 
         /**
-         * A command to send and the response mode expected.
+         * <p>A command to send and the response mode expected.
          *
          * @param s may be null
          * @param m how the reply is read back, single line, buffer or list
@@ -1591,7 +1591,7 @@ public class POP3MailBox implements NewMailListener {
         }
 
         /**
-         * RB mode only.
+         * <p>RB mode only.
          *
          * @param s may be null
          * @param buffer where the reply lines are read into
@@ -1605,32 +1605,32 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Request for fetching email data with UIDL and header options.
+     * <p>Request for fetching email data with UIDL and header options.
      */
     public interface FetchRequest {
         /**
-         * The message this request is for.
+         * <p>The message this request is for.
          * @return the server-side unique id of the message to fetch
          */
         public String getUIDL();
         /**
-         * Whether headers alone are wanted.
+         * <p>Whether headers alone are wanted.
          * @return true if only the headers are wanted, false to retrieve the whole message
          */
         public boolean getHeaderOnly();
         /**
-         * The buffer the fetched data is read into.
+         * <p>The buffer the fetched data is read into.
          * @return the buffer the fetched data is read into, never null
          */
         public Buffer getBuffer();
         /**
-         * Record the outcome of the fetch back to the requesting session.
+         * <p>Record the outcome of the fetch back to the requesting session.
          *
          * @param success whether the server returned the message without error
          */
         public void setSuccess(boolean success);
         /**
-         * Downgrade a request from a full message to headers only, used when the
+         * <p>Downgrade a request from a full message to headers only, used when the
          * server does not support the TOP command.
          * @param headerOnly true to request headers only
          */
@@ -1638,7 +1638,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * The command as it may be written to the log. The login credentials are
+     * <p>The command as it may be written to the log. The login credentials are
      * dropped so that neither the account name nor the password reaches the
      * log files, which are readable through the web console.
      *
@@ -1653,7 +1653,7 @@ public class POP3MailBox implements NewMailListener {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the English text used as the lookup key
      * @return the translation for the current language, or s itself when untranslated

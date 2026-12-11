@@ -31,7 +31,7 @@ import net.i2p.router.transport.StrictCountries;
 import net.i2p.util.FileUtil;
 
 /**
- * Copy a random selection of 'count' router infos from configDir/netDb
+ * <p>Copy a random selection of 'count' router infos from configDir/netDb
  * to 'toDir', for bundling into an i2pseeds file.
  *
  * A router info is skipped if it is our own, if the file name is not a valid
@@ -50,7 +50,7 @@ import net.i2p.util.FileUtil;
 public class BundleRouterInfos {
 
     /**
-     * Copy a random selection of router infos, for bundling into an i2pseeds
+     * <p>Copy a random selection of router infos, for bundling into an i2pseeds
      * file. See the class documentation for the criteria.
      *
      * Usage: BundleRouterInfos -i configDir -o toDir -c count

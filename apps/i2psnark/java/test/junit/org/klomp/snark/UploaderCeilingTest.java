@@ -11,7 +11,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins the uploader count the peer checker compares its own count against before it starts
+ * <p>Pins the uploader count the peer checker compares its own count against before it starts
  * choking peers to make room. It used to read {@code allowedUploaders()}, which answers
  * "may one more peer be unchoked" and so always sits one above the count the torrent
  * holds; comparing the count against it is never true, so the whole choke cascade -
@@ -23,14 +23,14 @@ import net.i2p.I2PAppContext;
  */
 public class UploaderCeilingTest {
 
-    /** Piece length in bytes for the fixture torrent. */
+    /** <p>Piece length in bytes for the fixture torrent. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
-    /** Pieces in the fixture torrent. */
+    /** <p>Pieces in the fixture torrent. */
     private static final int PIECES = 64;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decisions under test are static and carry no state.
      *
      * @since 0.9.72+
@@ -38,7 +38,7 @@ public class UploaderCeilingTest {
     public UploaderCeilingTest() {}
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -65,7 +65,7 @@ public class UploaderCeilingTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk and no coordinator listener, so
+     * <p>A coordinator over a torrent with nothing on disk and no coordinator listener, so
      * the global upload limit is never reported exceeded. The caller must halt it to stop
      * the checker timer.
      *
@@ -81,7 +81,7 @@ public class UploaderCeilingTest {
     }
 
     /**
-     * A bandwidth listener that reports no limit, so nothing else narrows the ceiling.
+     * <p>A bandwidth listener that reports no limit, so nothing else narrows the ceiling.
      */
     private static class NullBWL implements BandwidthListener {
 
@@ -133,7 +133,7 @@ public class UploaderCeilingTest {
     }
 
     /**
-     * Away from the global upload limit the ceiling is the per-torrent cap, whatever the
+     * <p>Away from the global upload limit the ceiling is the per-torrent cap, whatever the
      * current count is, so the count can reach it.
      */
     @Test
@@ -146,7 +146,7 @@ public class UploaderCeilingTest {
     }
 
     /**
-     * The count can actually meet the ceiling, which is what makes the cascade reachable.
+     * <p>The count can actually meet the ceiling, which is what makes the cascade reachable.
      * The value the checker used before sits one above the count for every count below the
      * cap, so the count could never meet it.
      */
@@ -164,7 +164,7 @@ public class UploaderCeilingTest {
     }
 
     /**
-     * While the global upload limit is exceeded the ceiling sits one below the current
+     * <p>While the global upload limit is exceeded the ceiling sits one below the current
      * count, so the checker keeps choking until the count drops. This is the one case that
      * already worked, and it has to keep working.
      */
@@ -177,7 +177,7 @@ public class UploaderCeilingTest {
     }
 
     /**
-     * Room is made at the ceiling when peers are waiting for a slot, and not made below it
+     * <p>Room is made at the ceiling when peers are waiting for a slot, and not made below it
      * no matter how many peers are waiting - a torrent below its cap opens a slot instead
      * of taking one.
      */
@@ -191,7 +191,7 @@ public class UploaderCeilingTest {
     }
 
     /**
-     * A torrent with no uploaders has the whole cap available and no room to make, and its
+     * <p>A torrent with no uploaders has the whole cap available and no room to make, and its
      * uploader ceiling is well above the one-slot target its unchoke path uses.
      *
      * @throws Throwable on coordinator construction failure

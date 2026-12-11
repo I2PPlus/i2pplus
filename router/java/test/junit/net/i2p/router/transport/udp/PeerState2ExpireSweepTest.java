@@ -21,7 +21,7 @@ import net.i2p.router.transport.udp.PacketBuilder2.Fragment;
 import org.junit.Test;
 
 /**
- * Pins the extent of one {@link PeerState2} sent-message expiry sweep.
+ * <p>Pins the extent of one {@link PeerState2} sent-message expiry sweep.
  *
  * <p>The incremental cursor added in f0471ca7dd examined a bounded slice of a
  * per-tick copy of {@code _sentMessages} and stopped there. On an established
@@ -36,7 +36,7 @@ import org.junit.Test;
 public class PeerState2ExpireSweepTest {
 
     /**
-     * A fragment whose message is done (complete) and no longer needs the map.
+     * <p>A fragment whose message is done (complete) and no longer needs the map.
      *
      * @return a fragment whose message state reports itself complete
      */
@@ -47,7 +47,7 @@ public class PeerState2ExpireSweepTest {
     }
 
     /**
-     * A fragment whose message timed out and is being dropped.
+     * <p>A fragment whose message timed out and is being dropped.
      *
      * @param now the instant the sweep runs, the time the state is asked about
      * @return a fragment whose message state reports itself expired at {@code now}
@@ -59,7 +59,7 @@ public class PeerState2ExpireSweepTest {
     }
 
     /**
-     * A fragment still waiting for its ACK, so its entry has to stay.
+     * <p>A fragment still waiting for its ACK, so its entry has to stay.
      *
      * @return a fragment whose message state is neither complete nor expired
      */
@@ -72,7 +72,7 @@ public class PeerState2ExpireSweepTest {
         return new ArrayList<>(Arrays.asList(fs));
     }
 
-    /** An empty map is a no-op that examines nothing. */
+    /** <p>An empty map is a no-op that examines nothing. */
     @Test
     public void emptyMapExaminesNothing() {
         Map<Long, List<Fragment>> map = new ConcurrentHashMap<>();
@@ -81,7 +81,7 @@ public class PeerState2ExpireSweepTest {
     }
 
     /**
-     * The regression guard: every removable entry is gone after ONE call, and
+     * <p>The regression guard: every removable entry is gone after ONE call, and
      * the sweep reports the whole map, not a batch of it.
      */
     @Test
@@ -95,7 +95,7 @@ public class PeerState2ExpireSweepTest {
         assertTrue("removable entries survived the sweep: " + map.size(), map.isEmpty());
     }
 
-    /** Complete (fully ACKed) messages are reaped the same way expired ones are. */
+    /** <p>Complete (fully ACKed) messages are reaped the same way expired ones are. */
     @Test
     public void oneCallRemovesEveryCompleteEntry() {
         Map<Long, List<Fragment>> map = new ConcurrentHashMap<>();
@@ -107,7 +107,7 @@ public class PeerState2ExpireSweepTest {
     }
 
     /**
-     * An entry is only removed when EVERY fragment is finished, so a multi-fragment
+     * <p>An entry is only removed when EVERY fragment is finished, so a multi-fragment
      * message still waiting on one ACK keeps its buffers.
      */
     @Test
@@ -121,7 +121,7 @@ public class PeerState2ExpireSweepTest {
         assertFalse(map.containsKey(2L));
     }
 
-    /** A wholly live map is left alone, and the sweep still reports its extent. */
+    /** <p>A wholly live map is left alone, and the sweep still reports its extent. */
     @Test
     public void liveEntriesAreNeverDropped() {
         Map<Long, List<Fragment>> map = new ConcurrentHashMap<>();
@@ -133,7 +133,7 @@ public class PeerState2ExpireSweepTest {
     }
 
     /**
-     * The removal is value-checked, so if the ACK path swapped the fragment list
+     * <p>The removal is value-checked, so if the ACK path swapped the fragment list
      * out from under the sweep, the new list is not dropped with the old one.
      */
     @Test
@@ -152,7 +152,7 @@ public class PeerState2ExpireSweepTest {
     }
 
     /**
-     * A sweep over a large live map stays proportional to the map: it walks it
+     * <p>A sweep over a large live map stays proportional to the map: it walks it
      * once and allocates nothing, which is what the cursor version lost.
      */
     @Test
@@ -167,7 +167,7 @@ public class PeerState2ExpireSweepTest {
         assertEquals("the map was mutated while nothing was removable", 0, counter.removes);
     }
 
-    /** Entry set is a snapshot of the backing map, to model a concurrent replace. */
+    /** <p>Entry set is a snapshot of the backing map, to model a concurrent replace. */
     private static class StaleSnapshotMap extends AbstractMap<Long, List<Fragment>> {
         private final Map<Long, List<Fragment>> _backing;
         private final Set<Entry<Long, List<Fragment>>> _snapshot;
@@ -188,7 +188,7 @@ public class PeerState2ExpireSweepTest {
         }
     }
 
-    /** Counts how often the sweep copies the entry set and how often it removes. */
+    /** <p>Counts how often the sweep copies the entry set and how often it removes. */
     private static class CountingMap extends AbstractMap<Long, List<Fragment>> {
         private final Map<Long, List<Fragment>> _backing;
         private int copies;
@@ -217,7 +217,7 @@ public class PeerState2ExpireSweepTest {
         }
     }
 
-    /** Sanity check on the fixtures: a live fragment is neither done nor late. */
+    /** <p>Sanity check on the fixtures: a live fragment is neither done nor late. */
     @Test
     public void fixturesAreDistinct() {
         long now = 1000L;

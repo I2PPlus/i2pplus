@@ -28,26 +28,26 @@ import net.i2p.util.SecureFileOutputStream;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Bean for managing I2P address books.
+ * <p>Bean for managing I2P address books.
  * Provides functionality for loading, filtering, and managing address entries.
  */
 public class AddressbookBean extends BaseBean {
-    /** Logger instance. */
+    /** <p>Logger instance. */
     private static final Log _log = new Log(AddressbookBean.class);
 
-    /** The address book name. */
+    /** <p>The address book name. */
     protected String book;
-    /** The filter string. */
+    /** <p>The filter string. */
     protected String filter;
-    /** The search string. */
+    /** <p>The search string. */
     protected String search;
-    /** The hostname. */
+    /** <p>The hostname. */
     protected String hostname;
-    /** The destination. */
+    /** <p>The destination. */
     protected String destination;
-    /** The category filter string. */
+    /** <p>The category filter string. */
     protected String category;
-    /** Valid category names. */
+    /** <p>Valid category names. */
     private static final String[] VALID_CATEGORIES = {
         "cryptocoin",
         "drugs",
@@ -76,28 +76,28 @@ public class AddressbookBean extends BaseBean {
         "wiki",
         "wip"
     };
-    /** Beginning index for pagination. */
+    /** <p>Beginning index for pagination. */
     protected int beginIndex;
-    /** Ending index for pagination. */
+    /** <p>Ending index for pagination. */
     protected int endIndex;
 
-    /** Subscriptions by name. */
+    /** <p>Subscriptions by name. */
     private Properties addressbook;
-    /** Parsed #! properties per hostname, built once per load. */
+    /** <p>Parsed #! properties per hostname, built once per load. */
     private Map<String, Properties> _propsByHost;
-    /** List of entries marked for deletion. */
+    /** <p>List of entries marked for deletion. */
     protected final LinkedList<String> deletionMarks;
-    /** Comparator for sorting addresses. */
+    /** <p>Comparator for sorting addresses. */
     protected static final Comparator<AddressBean> sorter;
 
-    /** Subscriptions listed on one page. */
+    /** <p>Subscriptions listed on one page. */
     private static final int DISPLAY_SIZE = 100;
 
     static {
         sorter = new AddressByNameSorter();
     }
     /**
-     * Returns the search string.
+     * <p>Returns the search string.
      * @return the search string
      */
     public String getSearch() {
@@ -105,7 +105,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Sets the search string.
+     * <p>Sets the search string.
      * @param s the search string to set
      */
     public void setSearch(String s) {
@@ -122,7 +122,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Returns whether a filter is active.
+     * <p>Returns whether a filter is active.
      * @return true if a filter is active
      */
     public boolean isHasFilter() {
@@ -130,7 +130,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Returns whether the address book is empty.
+     * <p>Returns whether the address book is empty.
      * @return true if the address book is empty
      */
     public boolean isIsEmpty() {
@@ -138,14 +138,14 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Returns whether the address book is not empty.
+     * <p>Returns whether the address book is not empty.
      * @return true if the address book is not empty
      */
     public boolean isNotEmpty() {
         return addressbook != null && !addressbook.isEmpty();
     }
 
-    /** Creates an empty addressbook bean. */
+    /** <p>Creates an empty addressbook bean. */
     public AddressbookBean() {
         super();
         deletionMarks = new LinkedList<>();
@@ -154,7 +154,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Returns the file name for the address book.
+     * <p>Returns the file name for the address book.
      * @return the file name
      */
     public String getFileName() {
@@ -168,7 +168,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Load properties for a hostname from the raw hosts.txt file.
+     * <p>Load properties for a hostname from the raw hosts.txt file.
      * This parses the #! format for properties.
      * @param bean the AddressBean to set properties on
      * @param hostname the host whose hosts.txt entry is to be parsed
@@ -184,7 +184,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Parse the #! properties from the raw hosts.txt file in one pass.
+     * <p>Parse the #! properties from the raw hosts.txt file in one pass.
      * Called once per load and reused for every entry.
      *
      * @return the map of hostname to parsed properties, may be empty
@@ -224,18 +224,18 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Returns the display name for the address book.
+     * <p>Returns the display name for the address book.
      * @return the display name
      */
     public String getDisplayName() {
         return getFileName();
     }
 
-    /** Array of address entries. */
+    /** <p>Array of address entries. */
     protected AddressBean[] entries;
 
     /**
-     * Returns the address entries.
+     * <p>Returns the address entries.
      * @return the address entries
      */
     public AddressBean[] getEntries() {
@@ -243,7 +243,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * This always returns a valid book, non-null.
+     * <p>This always returns a valid book, non-null.
      * @return the book name
      */
     public String getBook() {
@@ -257,7 +257,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Set the address book to display, normalizing unknown names to "router".
+     * <p>Set the address book to display, normalizing unknown names to "router".
      * @param book the book name to set
      */
     public void setBook(String book) {
@@ -268,7 +268,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Load addressbook and apply filter, returning messages about this.
+     * <p>Load addressbook and apply filter, returning messages about this.
      * @return messages about loading the address book
      */
     public String getLoadBookMessages() {
@@ -414,7 +414,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Format a message about filtered addressbook size, and the number of displayed entries
+     * <p>Format a message about filtered addressbook size, and the number of displayed entries
      * addressbook.jsp catches the case where the whole book is empty.
      *
      * @return message about loading
@@ -494,7 +494,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Perform actions, returning messages about this.
+     * <p>Perform actions, returning messages about this.
      * @return messages about the performed actions
      */
     public String getMessages() {
@@ -629,7 +629,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Writes the subscriptions back to the file.
+     * <p>Writes the subscriptions back to the file.
      *
      * @throws IOException if the file cannot be written
      */
@@ -649,7 +649,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The search filter narrowing the displayed entries.
+     * <p>The search filter narrowing the displayed entries.
      * @return the filter string
      */
     public String getFilter() {
@@ -657,7 +657,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Because the following from addressbook.jsp fails parsing in the new EL:
+     * <p>Because the following from addressbook.jsp fails parsing in the new EL:
      * javax.el.ELException: Failed to parse the expression
      * Can't figure out why, so just replace it with book.validBook:
      * <pre><code>&lt;c:if test="${book.master || book.router || book.published || book.private}"&gt;</code></pre>
@@ -677,7 +677,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Set the search filter; "none" clears it, and a category name selects that category.
+     * <p>Set the search filter; "none" clears it, and a category name selects that category.
      * @param filter filter string to set
      */
     public void setFilter(String filter) {
@@ -700,7 +700,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The destination for the add or edit form, as entered.
+     * <p>The destination for the add or edit form, as entered.
      * @return the destination string
      */
     public String getDestination() {
@@ -708,7 +708,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Set the destination for the add or edit form.
+     * <p>Set the destination for the add or edit form.
      * @param destination the destination string to store, stripped of any HTML
      */
     public void setDestination(String destination) {
@@ -716,7 +716,7 @@ public class AddressbookBean extends BaseBean {
     } // XSS
 
     /**
-     * The category filter, set when the search filter names a category.
+     * <p>The category filter, set when the search filter names a category.
      * @return the category filter string
      */
     public String getCategoryFilter() {
@@ -724,7 +724,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The hostname for the add or edit form, as entered.
+     * <p>The hostname for the add or edit form, as entered.
      * @return the hostname string
      */
     public String getHostname() {
@@ -732,7 +732,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Resets the deletion marks.
+     * <p>Resets the deletion marks.
      * @param dummy unused, required by the JavaBeans setter convention
      */
     public void setResetDeletionMarks(String dummy) {
@@ -740,7 +740,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Marks an entry for deletion.
+     * <p>Marks an entry for deletion.
      * @param name the name of the entry to mark for deletion
      */
     public void setMarkedForDeletion(String name) {
@@ -748,7 +748,7 @@ public class AddressbookBean extends BaseBean {
     } // XSS
 
     /**
-     * Set the hostname for the add or edit form.
+     * <p>Set the hostname for the add or edit form.
      * @param hostname the hostname string to store, stripped of any HTML
      */
     public void setHostname(String hostname) {
@@ -756,7 +756,7 @@ public class AddressbookBean extends BaseBean {
     } // XSS
 
     /**
-     * The first displayed entry index, clamped to the result set.
+     * <p>The first displayed entry index, clamped to the result set.
      * @return the beginning index
      */
     protected int getBeginInt() {
@@ -764,7 +764,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The clamped first displayed entry index, as a string for the JSP.
+     * <p>The clamped first displayed entry index, as a string for the JSP.
      * @return the beginning index as string
      */
     public String getBegin() {
@@ -772,7 +772,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Gets the beginning index into results for display purposes.
+     * <p>Gets the beginning index into results for display purposes.
      * Returns the actual page start index, not clamped to {@link #resultSize()}.
      * @return the page start index (0-based)
      * @since 0.9.60
@@ -782,7 +782,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Set the page start index from a form string, ignoring garbage.
+     * <p>Set the page start index from a form string, ignoring garbage.
      * @param s the beginning index as string
      */
     public void setBegin(String s) {
@@ -792,7 +792,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The last displayed entry index, clamped to the result set.
+     * <p>The last displayed entry index, clamped to the result set.
      * @return the ending index
      */
     protected int getEndInt() {
@@ -800,7 +800,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The clamped last displayed entry index, as a string for the JSP.
+     * <p>The clamped last displayed entry index, as a string for the JSP.
      * @return the ending index as string
      */
     public String getEnd() {
@@ -808,7 +808,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The index of the first entry in the result set, as a string.
+     * <p>The index of the first entry in the result set, as a string.
      * @return beginning index into results
      * @since 0.8.7
      */
@@ -820,7 +820,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The index of the last entry in the result set, as a string.
+     * <p>The index of the last entry in the result set, as a string.
      * @return ending index into results
      * @since 0.8.7
      */
@@ -834,7 +834,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Set the page end index from a form string, ignoring garbage.
+     * <p>Set the page end index from a form string, ignoring garbage.
      * @param s the ending index as string
      */
     public void setEnd(String s) {
@@ -844,7 +844,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Checks if entries are pre-filtered.
+     * <p>Checks if entries are pre-filtered.
      * @return true if pre-filtered
      * @since 0.8.7
      */
@@ -853,7 +853,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The number of entries in the current result set.
+     * <p>The number of entries in the current result set.
      * @return the size of the lookup result
      * @since 0.8.7
      */
@@ -862,7 +862,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * Gets the total count of filtered results for pagination display.
+     * <p>Gets the total count of filtered results for pagination display.
      * Subclasses can override to return the count before manual pagination.
      * @return the total count of filtered results
      * @since 0.9.60
@@ -872,7 +872,7 @@ public class AddressbookBean extends BaseBean {
     }
 
     /**
-     * The total number of entries in the book.
+     * <p>The total number of entries in the book.
      * @return the total size of the address book
      * @since 0.8.7
      */

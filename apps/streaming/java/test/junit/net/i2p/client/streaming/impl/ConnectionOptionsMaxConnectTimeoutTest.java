@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.client.streaming.I2PSocketOptions;
 
 /**
- * Tests for the per-connection max connect timeout override
+ * <p>Tests for the per-connection max connect timeout override
  * ({@link I2PSocketOptions#PROP_MAX_CONNECT_TIMEOUT}).
  * This is what lets per-tunnel client options (e.g. the IRC client tunnel)
  * raise the absolute cap on the SYN-ACK wait window above the router-wide
@@ -24,7 +24,7 @@ public class ConnectionOptionsMaxConnectTimeoutTest {
     }
 
     /**
-     * The cap travels through a copy of the options. The i2ptunnel failover walk
+     * <p>The cap travels through a copy of the options. The i2ptunnel failover walk
      * pins it per leg to the leg's budget and hands the caller's value back
      * afterwards, and both directions go through option copies.
      */

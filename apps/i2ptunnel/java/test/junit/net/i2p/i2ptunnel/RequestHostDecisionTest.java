@@ -4,7 +4,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests how a standard server tunnel reads the client's Host header: the host
+ * <p>Tests how a standard server tunnel reads the client's Host header: the host
  * part is taken out of the header, and the check for the router host's own
  * networks reads that host literally, never resolving it. The client picks the
  * header, so a lookup hands a client-chosen name to the router host's resolver

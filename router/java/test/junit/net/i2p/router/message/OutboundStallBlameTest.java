@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Which outbound tunnel a stall verdict condemns.
+ * <p>Which outbound tunnel a stall verdict condemns.
  *
  * <p>{@code StallRegistry} records that a <b>destination</b> stalled, and the
  * mark stays in effect for the whole 3-minute cooldown. The router used to ask
@@ -33,14 +33,14 @@ public class OutboundStallBlameTest {
     private static final long MIN_TUNNEL_USAGE = 5 * 1000L;
 
     /**
-     * Builds nothing; the decision under test is static and this class holds no
+     * <p>Builds nothing; the decision under test is static and this class holds no
      * state.
      */
     public OutboundStallBlameTest() {
     }
 
     /**
-     * A mark raised before the pair moved onto this tunnel was acted on by the
+     * <p>A mark raised before the pair moved onto this tunnel was acted on by the
      * rotation it caused, so it does not condemn the replacement.
      */
     @Test
@@ -52,7 +52,7 @@ public class OutboundStallBlameTest {
     }
 
     /**
-     * A mark raised after the pair moved is a fresh verdict: the replacement
+     * <p>A mark raised after the pair moved is a fresh verdict: the replacement
      * stopped delivering too, and rotating again is correct.
      */
     @Test
@@ -64,7 +64,7 @@ public class OutboundStallBlameTest {
     }
 
     /**
-     * The boundary is exclusive: a mark raised in the same instant as the switch
+     * <p>The boundary is exclusive: a mark raised in the same instant as the switch
      * cannot have been caused by the tunnel the switch moved us to.
      */
     @Test
@@ -74,7 +74,7 @@ public class OutboundStallBlameTest {
     }
 
     /**
-     * No recorded switch time means the pair has ridden this tunnel at least as
+     * <p>No recorded switch time means the pair has ridden this tunnel at least as
      * long as the mark has existed, so the mark blames it.
      */
     @Test
@@ -86,7 +86,7 @@ public class OutboundStallBlameTest {
     }
 
     /**
-     * The ping-pong the fix removes: a two-tunnel pool, one mark raised at t=0,
+     * <p>The ping-pong the fix removes: a two-tunnel pool, one mark raised at t=0,
      * the pair rotated onto the other tunnel at t=5s, then one send per second
      * for the rest of the cooldown.
      * <p>Asking only "is this destination marked?" rotates on every send past
@@ -113,7 +113,7 @@ public class OutboundStallBlameTest {
     }
 
     /**
-     * A second stall during the same cooldown must still rotate: the mark is
+     * <p>A second stall during the same cooldown must still rotate: the mark is
      * rewritten, postdates the switch, and blames the tunnel now in use. Once
      * that rotation settles, the same mark stops re-rotating the pair.
      */
@@ -129,7 +129,7 @@ public class OutboundStallBlameTest {
     }
 
     /**
-     * Runs the decision under test.
+     * <p>Runs the decision under test.
      *
      * @param markAgeMs ms since the destination was marked stalled
      * @param usageAgeMs ms since the pair started riding the tunnel in use

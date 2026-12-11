@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Interface for handling action events in swing emulation.
+ * <p>Interface for handling action events in swing emulation.
  */
 public interface ActionListener {
 

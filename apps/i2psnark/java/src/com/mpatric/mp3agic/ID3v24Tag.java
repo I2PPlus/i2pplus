@@ -1,22 +1,22 @@
 package com.mpatric.mp3agic;
 
-/** An ID3v2.4 tag. */
+/** <p>An ID3v2.4 tag. */
 public class ID3v24Tag extends AbstractID3v2Tag {
 
-    /** Version string identifying this tag format. */
+    /** <p>Version string identifying this tag format. */
     public static final String VERSION = "4.0";
 
-    /** Id of the recording-time frame, replacing the 2.3 date frames. */
+    /** <p>Id of the recording-time frame, replacing the 2.3 date frames. */
     public static final String ID_RECTIME = "TDRC";
 
-    /** Creates an empty tag. */
+    /** <p>Creates an empty tag. */
     public ID3v24Tag() {
         super();
         version = VERSION;
     }
 
     /**
-     * Reads a tag from a buffer of a file's start.
+     * <p>Reads a tag from a buffer of a file's start.
      *
      * @param buffer the bytes to parse
      * @throws InvalidDataException if the tag data is corrupt
@@ -83,7 +83,7 @@ public class ID3v24Tag extends AbstractID3v2Tag {
      */
 
     /**
-     * Reads the recording-time frame.
+     * <p>Reads the recording-time frame.
      *
      * @return the time, null if the frame is absent
      */
@@ -94,7 +94,7 @@ public class ID3v24Tag extends AbstractID3v2Tag {
     }
 
     /**
-     * Writes the recording-time frame.
+     * <p>Writes the recording-time frame.
      *
      * @param recTime the time to write, ignored when null or empty
      */

@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.*;
 
 /**
- * Concurrency contract for {@link Rate} and {@link RateStat} accumulation.
+ * <p>Concurrency contract for {@link Rate} and {@link RateStat} accumulation.
  *
  * <p>This is the invariant set that the rate hot path depends on and that no
  * existing test covered: {@link StatManager#addRateData} is called from per-packet,
@@ -38,25 +38,25 @@ import static org.junit.Assert.*;
  */
 public class RateConcurrentUpdateTest {
 
-    /** Threads per test. Enough to make lost updates likely, few enough not to
+    /** <p>Threads per test. Enough to make lost updates likely, few enough not to
      * starve the timing-sensitive tests sharing this JVM. */
     private static final int THREADS = 4;
 
     /**
-     * Per-thread updates. The product must stay well below 2^24 so that
+     * <p>Per-thread updates. The product must stay well below 2^24 so that
      * accumulating 1.0 into a float stays exact and the assertions can be about the
      * counting and not about float rounding.
      */
     private static final int PER_THREAD = 5_000;
 
-    /** A period of 1ms puts {@code period - SLACK} below zero, so every coalesce
+    /** <p>A period of 1ms puts {@code period - SLACK} below zero, so every coalesce
      * is due immediately and no test has to sleep for a period to elapse. */
     private static final long ALWAYS_DUE = 1;
 
     private static final long TIMEOUT_MS = 10_000;
 
     /**
-     * Reads the concurrent test performs, and coalesces the other test performs.
+     * <p>Reads the concurrent test performs, and coalesces the other test performs.
      *
      * <p>Kept small deliberately. These are the only CPU-bound tests in this
      * package, and {@link RateSampleDeliveryTest} asserts on a latch/counter
@@ -67,7 +67,7 @@ public class RateConcurrentUpdateTest {
     private static final int COALESCES = 2_000;
 
     /**
-     * Run {@code body} on {@link #THREADS} threads released together, and fail if
+     * <p>Run {@code body} on {@link #THREADS} threads released together, and fail if
      * any thread throws.
      *
      * @param body the work each worker thread runs
@@ -99,7 +99,7 @@ public class RateConcurrentUpdateTest {
     private interface Worker { void run() throws Exception; }
 
     /**
-     * Property 1: concurrent increments must neither be lost nor double-counted.
+     * <p>Property 1: concurrent increments must neither be lost nor double-counted.
      *
      * @throws Exception if the wait for the worker threads is interrupted
      */
@@ -120,7 +120,7 @@ public class RateConcurrentUpdateTest {
     }
 
     /**
-     * Property 1 again, for the variant that also accrues event durations.
+     * <p>Property 1 again, for the variant that also accrues event durations.
      *
      * @throws Exception if the wait for the worker threads is interrupted
      */
@@ -140,7 +140,7 @@ public class RateConcurrentUpdateTest {
     }
 
     /**
-     * Property 2: a reader must never see a total and a count from different
+     * <p>Property 2: a reader must never see a total and a count from different
      * periods, and must never see a negative, NaN or infinite derived value while
      * writers and a coalescer run.
      *
@@ -200,7 +200,7 @@ public class RateConcurrentUpdateTest {
     }
 
     /**
-     * Property 3: a coalesce hands the whole current period to the last period and
+     * <p>Property 3: a coalesce hands the whole current period to the last period and
      * leaves the current one empty; the next period starts from zero rather than
      * continuing to accumulate.
      */
@@ -233,7 +233,7 @@ public class RateConcurrentUpdateTest {
     }
 
     /**
-     * A coalesce concurrent with writers must still leave the counters non-negative
+     * <p>A coalesce concurrent with writers must still leave the counters non-negative
      * and the lifetime total consistent with the lifetime count, since the lifetime
      * pair is updated only by addData.
      *

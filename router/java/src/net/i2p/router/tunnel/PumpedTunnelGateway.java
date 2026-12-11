@@ -13,7 +13,7 @@ import net.i2p.router.util.CoDelPriorityBlockingQueue;
 import net.i2p.util.SystemVersion;
 
 /**
- * This class represents a tunnel gateway with multiple hops that accepts messages,
+ * <p>This class represents a tunnel gateway with multiple hops that accepts messages,
  * then coalesces and fragments them before sending them down the tunnel.
  * <p>
  * The processing flow is:
@@ -37,16 +37,16 @@ import net.i2p.util.SystemVersion;
  * </ul>
  */
 class PumpedTunnelGateway extends TunnelGateway {
-    /** Messages waiting to enter the tunnel queue. */
+    /** <p>Messages waiting to enter the tunnel queue. */
     private final BlockingQueue<PendingGatewayMessage> _prequeue;
-    /** The thread pumping messages into the tunnel. */
+    /** <p>The thread pumping messages into the tunnel. */
     private final TunnelGatewayPumper _pumper;
-    /** Whether this gateway is inbound (vs outbound). */
+    /** <p>Whether this gateway is inbound (vs outbound). */
     public final boolean _isInbound;
-    /** The hash of the next hop. */
+    /** <p>The hash of the next hop. */
     private final Hash _nextHop;
     /**
-     * Gateway queue depths observed since the last flush, reported as one
+     * <p>Gateway queue depths observed since the last flush, reported as one
      * mean sample per pump rather than one sample per message.  The stat is a
      * level the Tuner and the graphs read as a per-period average, so the
      * mean is the same quantity; sampling it per message cost a stat lookup
@@ -56,28 +56,28 @@ class PumpedTunnelGateway extends TunnelGateway {
      */
     private final RateStatMeanBatch _queueSizeBatch = new RateStatMeanBatch();
 
-    /** Most outbound messages pumped at once. */
+    /** <p>Most outbound messages pumped at once. */
     private static volatile int _maxObMsgsPerPump;
-    /** Most inbound messages pumped at once. */
+    /** <p>Most inbound messages pumped at once. */
     private static volatile int _maxIbMsgsPerPump;
-    /** Initial size of the outbound queue. */
+    /** <p>Initial size of the outbound queue. */
     private static final int INITIAL_OB_QUEUE;
-    /** Largest size of the inbound queue. */
+    /** <p>Largest size of the inbound queue. */
     private static final int MAX_IB_QUEUE;
-    /** True once the stats were created. */
+    /** <p>True once the stats were created. */
     private static volatile boolean _statsCreated;
 
-    /** Property key for max outbound messages per pump. */
+    /** <p>Property key for max outbound messages per pump. */
     public static final String PROP_MAX_OB_MSGS_PER_PUMP = "router.pumpMaxOutboundMsgs";
-    /** Property key for max inbound messages per pump. */
+    /** <p>Property key for max inbound messages per pump. */
     public static final String PROP_MAX_IB_MSGS_PER_PUMP = "router.pumpMaxInboundMsgs";
-    /** Property key for initial outbound queue size. */
+    /** <p>Property key for initial outbound queue size. */
     public static final String PROP_INITIAL_OB_QUEUE = "router.pumpInitialOutboundQueue";
-    /** Property key for max inbound queue size. */
+    /** <p>Property key for max inbound queue size. */
     public static final String PROP_MAX_IB_QUEUE = "router.pumpMaxInboundQueue";
 
     /**
-     * The two per-pump caps above, read from the config on a TTL. pump() runs on
+     * <p>The two per-pump caps above, read from the config on a TTL. pump() runs on
      * the gateway pumper loop, one of the busiest in the router, and a property
      * lookup is synchronized. Only the raw override is cached - the effective
      * value is resolved against _maxOb/IBMsgsPerPump at read time, so a Tuner
@@ -86,15 +86,15 @@ class PumpedTunnelGateway extends TunnelGateway {
      * @since 0.9.72+
      */
     private static final long PUMP_CONFIG_REFRESH_MS = 30 * 1000L;
-    /** When the two overrides below were last read from the config. */
+    /** <p>When the two overrides below were last read from the config. */
     private static volatile long _pumpCfgRefreshed;
-    /** Cached override of the max outbound messages per pump, null for no override. */
+    /** <p>Cached override of the max outbound messages per pump, null for no override. */
     private static volatile Integer _cachedObMsgsProp;
-    /** Cached override of the max inbound messages per pump, null for no override. */
+    /** <p>Cached override of the max inbound messages per pump, null for no override. */
     private static volatile Integer _cachedIbMsgsProp;
 
     /**
-     * Re-read the two raw per-pump overrides at most once per
+     * <p>Re-read the two raw per-pump overrides at most once per
      * PUMP_CONFIG_REFRESH_MS. A value that does not parse is cached as no override,
      * leaving the computed default in force rather than poisoning the cache.
      *
@@ -143,7 +143,7 @@ class PumpedTunnelGateway extends TunnelGateway {
     }
 
     /**
-     * The cap the pump applies to outbound messages, read once per pump pass so a
+     * <p>The cap the pump applies to outbound messages, read once per pump pass so a
      * single busy iteration cannot monopolise the thread.
      *
      * @return the cap on outbound messages handled in one pump iteration, 8 to 1024
@@ -152,28 +152,28 @@ class PumpedTunnelGateway extends TunnelGateway {
     public static int getMaxObMsgsPerPump() { return _maxObMsgsPerPump; }
 
     /**
-     * The maximum outbound messages per pump.
+     * <p>The maximum outbound messages per pump.
      * @param val the requested cap, clamped into the range 8 to 1024
      * @since 0.9.70+
      */
     public static void setMaxObMsgsPerPump(int val) { _maxObMsgsPerPump = Math.max(8, Math.min(1024, val)); }
 
     /**
-     * The maximum inbound messages per pump.
+     * <p>The maximum inbound messages per pump.
      * @return the max ib msgs per pump
      * @since 0.9.70+
      */
     public static int getMaxIbMsgsPerPump() { return _maxIbMsgsPerPump; }
 
     /**
-     * The maximum inbound messages per pump.
+     * <p>The maximum inbound messages per pump.
      * @param val the requested cap, clamped into the range 8 to 1024
      * @since 0.9.70+
      */
     public static void setMaxIbMsgsPerPump(int val) { _maxIbMsgsPerPump = Math.max(8, Math.min(1024, val)); }
 
     /**
-     * A gateway for a single tunnel hop.
+     * <p>A gateway for a single tunnel hop.
      * <p>
      * Outbound gateways use an unbounded priority queue;
      * inbound gateways use a bounded blocking queue.
@@ -243,7 +243,7 @@ class PumpedTunnelGateway extends TunnelGateway {
     }
 
     /**
-     * Adds a message to be sent down the tunnel.
+     * <p>Adds a message to be sent down the tunnel.
      * If the prequeue is full, the message is dropped and a statistic is updated.
      * <p>
      * This method is optimized for outbound gateways and called by TPTG for inbound.
@@ -263,7 +263,7 @@ class PumpedTunnelGateway extends TunnelGateway {
     }
 
     /**
-     * Adds a PendingGatewayMessage to the prequeue and notifies the pumper to process it.
+     * <p>Adds a PendingGatewayMessage to the prequeue and notifies the pumper to process it.
      *
      * @param cur the PendingGatewayMessage to add
      * @return true if the message was accepted, false if the prequeue is full
@@ -285,7 +285,7 @@ class PumpedTunnelGateway extends TunnelGateway {
     }
 
     /**
-     * Pumps messages from the internal prequeue into the processing queue.
+     * <p>Pumps messages from the internal prequeue into the processing queue.
      * <p>
      * This method tries to drain a bounded number of messages from _prequeue into the provided queueBuf,
      * then adds them to the internal _queue for preprocessing and fragmentation.

@@ -15,7 +15,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Contract tests for the confirm-before-charge gate and the failure-counter
+ * <p>Contract tests for the confirm-before-charge gate and the failure-counter
  * ceiling added alongside it.
  *
  * <p>A test round has two independent failure sources: the tunnel under test,
@@ -38,16 +38,16 @@ import org.junit.Test;
 public class TestJobConfirmTest {
 
     /**
-     * JUnit fixture object; every test here drives a static helper of
+     * <p>JUnit fixture object; every test here drives a static helper of
      * {@link TestJob}, so the instance carries no state.
      */
     public TestJobConfirmTest() {
     }
 
-    /** Mock context the partner and tunnel fixtures are built against. */
+    /** <p>Mock context the partner and tunnel fixtures are built against. */
     private RouterContext _ctx;
 
-    /** Fresh context and clock for each test, so no history leaks between them. */
+    /** <p>Fresh context and clock for each test, so no history leaks between them. */
     @Before
     public void setUp() {
         _ctx = mock(RouterContext.class);
@@ -58,7 +58,7 @@ public class TestJobConfirmTest {
     }
 
     /**
-     * A freshly recorded strike, one window old, inside the strike window.
+     * <p>A freshly recorded strike, one window old, inside the strike window.
      *
      * @return a 2-hop mock tunnel that has not failed and whose test status is
      *         {@link TunnelTestStatus#GOOD}
@@ -74,7 +74,7 @@ public class TestJobConfirmTest {
     // ---- the confirming round must not reuse the partner that just failed ---
 
     /**
-     * A partner other than the one the failed round used is what a confirming
+     * <p>A partner other than the one the failed round used is what a confirming
      * round needs - re-running through the same suspect proves nothing.
      */
     @Test
@@ -86,7 +86,7 @@ public class TestJobConfirmTest {
     }
 
     /**
-     * The core of the gate.  Reusing the failed partner would make the
+     * <p>The core of the gate.  Reusing the failed partner would make the
      * confirming round prove nothing, so the same instance is rejected. Even
      * though it is perfectly healthy, which is what makes this an identity
      * check rather than a status check.
@@ -98,7 +98,7 @@ public class TestJobConfirmTest {
                     TestJob.usablePartner(failed, failed));
     }
 
-    /** A null candidate cannot carry a round, whatever it is being compared to. */
+    /** <p>A null candidate cannot carry a round, whatever it is being compared to. */
     @Test
     public void aNullCandidateIsNeverUsable() {
         assertFalse("a missing partner cannot carry the round",
@@ -107,7 +107,7 @@ public class TestJobConfirmTest {
                     TestJob.usablePartner(null, null));
     }
 
-    /** With no partner excluded, the ordinary path is unchanged. */
+    /** <p>With no partner excluded, the ordinary path is unchanged. */
     @Test
     public void anyLivePartnerIsUsableWhenNoneIsExcluded() {
         assertTrue(TestJob.usablePartner(livePartner(), null));
@@ -115,14 +115,14 @@ public class TestJobConfirmTest {
 
     // ---- a known-good partner still charges after its budget is spent ----
 
-    /** A healthy partner means the failed round is evidence about the tunnel. */
+    /** <p>A healthy partner means the failed round is evidence about the tunnel. */
     @Test
     public void goodPartnerIsNotDeferred() {
         assertFalse("a healthy partner means the round is evidence about the tunnel",
                     TestJob.shouldDeferForPartner(livePartner(), false));
     }
 
-    /** A partner borrowed from the exploratory pool still defers the round. */
+    /** <p>A partner borrowed from the exploratory pool still defers the round. */
     @Test
     public void exploratoryFallbackStillDefers() {
         assertTrue("a borrowed exploratory partner is not evidence about this tunnel",
@@ -132,7 +132,7 @@ public class TestJobConfirmTest {
     // ---- the counter must saturate so the reported number stays readable ----
 
     /**
-     * The ceiling has to sit above the largest removal threshold any caller can
+     * <p>The ceiling has to sit above the largest removal threshold any caller can
      * compute, or saturation would change a decision rather than just the
      * reported count.  Degraded mode with a thin pool is the maximum.
      */
@@ -146,7 +146,7 @@ public class TestJobConfirmTest {
     }
 
     /**
-     * Saturation is what stops a retained-but-dead tunnel's counter from
+     * <p>Saturation is what stops a retained-but-dead tunnel's counter from
      * running into the hundreds and making the failure ratio unreadable.
      */
     @Test
@@ -159,7 +159,7 @@ public class TestJobConfirmTest {
                    cfg.getTunnelFailures() <= TunnelCreatorConfig.FAILURE_COUNT_CEILING);
     }
 
-    /** Saturation must not swallow a count that is still below the ceiling. */
+    /** <p>Saturation must not swallow a count that is still below the ceiling. */
     @Test
     public void failureCountBelowCeilingIsExact() {
         TunnelCreatorConfig cfg = new TCConfig(_ctx, 2, false);
@@ -171,7 +171,7 @@ public class TestJobConfirmTest {
     // ---- per-direction stat names must stay distinct ----
 
     /**
-     * The new events must share the existing {@code directionStat} naming
+     * <p>The new events must share the existing {@code directionStat} naming
      * scheme, so there is one place that spells a per-direction test stat and
      * no way for a second scheme to drift from it.
      */
@@ -185,14 +185,14 @@ public class TestJobConfirmTest {
                      TestJob.directionStat(true, "ConfirmPassed"));
     }
 
-    /** The pre-existing pass/fail pair must still resolve to the same names. */
+    /** <p>The pre-existing pass/fail pair must still resolve to the same names. */
     @Test
     public void passFailFormIsUnchangedByTheEventOverload() {
         assertEquals("tunnel.testInboundSuccess", TestJob.directionStat(true, true));
         assertEquals("tunnel.testOutboundFailed", TestJob.directionStat(false, false));
     }
 
-    /** A new event name must not read as the existing pass or fail counter. */
+    /** <p>A new event name must not read as the existing pass or fail counter. */
     @Test
     public void newEventsDoNotCollideWithTheExistingPair() {
         for (String ev : new String[] {"ConfirmPassed", "ConfirmFailed", "Condemned"}) {
@@ -201,7 +201,7 @@ public class TestJobConfirmTest {
         }
     }
 
-    /** The build-side stat names are spelled by BuildExecutor, not by TestJob. */
+    /** <p>The build-side stat names are spelled by BuildExecutor, not by TestJob. */
     @Test
     public void buildDirectionStatNamesAreDistinct() {
         assertEquals("tunnel.buildInboundSucceeded",
@@ -211,7 +211,7 @@ public class TestJobConfirmTest {
     }
 
     /**
-     * Every registered per-direction event must have an emission site.  Two
+     * <p>Every registered per-direction event must have an emission site.  Two
      * counters were once registered and never written, so they sat at zero and
      * were read as evidence that the thing they measured never happened.
      */
@@ -240,7 +240,7 @@ public class TestJobConfirmTest {
         }
     }
 
-    /** The set is the contract; a silent addition or removal should fail here. */
+    /** <p>The set is the contract; a silent addition or removal should fail here. */
     @Test
     public void theDeclaredEventSetIsWhatWeExpect() {
         assertArrayEquals(new String[] {
@@ -253,7 +253,7 @@ public class TestJobConfirmTest {
     // ================= far-endpoint reachability on a failed round =================
 
     /**
-     * The whole point of the probe is to split failed rounds into "the far end
+     * <p>The whole point of the probe is to split failed rounds into "the far end
      * was gone" and "the far end was alive", so each verdict must be
      * distinguishable and nothing may fall into two buckets.
      */
@@ -263,14 +263,14 @@ public class TestJobConfirmTest {
         assertEquals("FarEndUnreachable", TestJob.farEndVerdict(true, false));
     }
 
-    /** A peer the lookup reached is reported as established, not unknown. */
+    /** <p>A peer the lookup reached is reported as established, not unknown. */
     @Test
     public void aLiveFarEndIsReportedEstablished() {
         assertEquals("FarEndEstablished", TestJob.farEndVerdict(false, true));
     }
 
     /**
-     * A missed lookup must not be counted as evidence that the endpoint was
+     * <p>A missed lookup must not be counted as evidence that the endpoint was
      * reachable, since the established share is what the diagnosis rests on.
      */
     @Test
@@ -278,7 +278,7 @@ public class TestJobConfirmTest {
         assertEquals("FarEndUnknown", TestJob.farEndVerdict(false, false));
     }
 
-    /** Every far-end verdict must have a registered counter to land in. */
+    /** <p>Every far-end verdict must have a registered counter to land in. */
     @Test
     public void everyVerdictIsADeclaredDirectionEvent() {
         for (String v : new String[] {"FarEndUnreachable", "FarEndEstablished", "FarEndUnknown"}) {

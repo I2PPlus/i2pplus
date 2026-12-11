@@ -31,7 +31,7 @@ import net.i2p.util.LogManager;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Tests for the checkTunnel-failure path in ExploratoryPeerSelector:
+ * <p>Tests for the checkTunnel-failure path in ExploratoryPeerSelector:
  * the selection must fail as an empty list (never null. The TUN-009
  * contract), and the cooldown maps must not be swept during selection
  * (TUN-010): expired entries are ignored at read time and only pruned
@@ -43,7 +43,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     private static final long NOW = 1_000_000_000L;
 
     /**
-     * A fixture group for exploratory pool selection; it holds no state.
+     * <p>A fixture group for exploratory pool selection; it holds no state.
      *
      * @since 0.9.72+
      */
@@ -57,7 +57,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     private Hash _self;
 
     /**
-     * A context with a router that publishes a dialable address, a comm system
+     * <p>A context with a router that publishes a dialable address, a comm system
      * with spare inbound capacity, and a profile organizer handing out two
      * not-failing peers, so a selection failure can only come from the tunnel
      * check or a cooldown.
@@ -141,7 +141,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     }
 
     /**
-     * Leaves no cooldown behind for the next test, and no log files behind on
+     * <p>Leaves no cooldown behind for the next test, and no log files behind on
      * disk.
      */
     @After
@@ -167,7 +167,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     }
 
     /**
-     * A two-hop pool, so the selection has to place a closest hop.
+     * <p>A two-hop pool, so the selection has to place a closest hop.
      *
      * @param isInbound true for an inbound exploratory pool
      * @return the settings for that pool
@@ -179,7 +179,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     }
 
     /**
-     * An inbound exploratory pool whose only candidates fail the tunnel check
+     * <p>An inbound exploratory pool whose only candidates fail the tunnel check
      * selects nothing, and never null.
      */
     @Test
@@ -190,7 +190,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     }
 
     /**
-     * The same for an outbound pool: the tunnel check rejects the candidates and
+     * <p>The same for an outbound pool: the tunnel check rejects the candidates and
      * the selection comes back empty.
      */
     @Test
@@ -201,7 +201,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     }
 
     /**
-     * A selection reads the shared cooldown map without emptying it: an expired
+     * <p>A selection reads the shared cooldown map without emptying it: an expired
      * entry is skipped at read time and stays in the map for the bulk prune.
      */
     @Test
@@ -221,7 +221,7 @@ public class ExploratoryPeerSelectorCooldownTest {
     }
 
     /**
-     * With no candidates at all the selection degrades to a self-only list
+     * <p>With no candidates at all the selection degrades to a self-only list
      * rather than returning null.
      */
     @Test

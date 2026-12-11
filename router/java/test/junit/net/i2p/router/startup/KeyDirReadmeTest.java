@@ -20,23 +20,23 @@ import static org.junit.Assert.*;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins the key directory's readme: that it is written once and never over an
+ * <p>Pins the key directory's readme: that it is written once and never over an
  * edited copy, that every directory it names is the directory the code actually
  * uses, and that its lines stay readable in a terminal.
  */
 public class KeyDirReadmeTest {
 
     /**
-     * Reads the readme's text and the directory it is written into.
+     * <p>Reads the readme's text and the directory it is written into.
      */
     public KeyDirReadmeTest() {}
 
-    /** A data directory to write into, removed afterwards. */
+    /** <p>A data directory to write into, removed afterwards. */
     @Rule
     public final TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * The readme is written on the first call and left alone afterwards, even when
+     * <p>The readme is written on the first call and left alone afterwards, even when
      * the file has been edited - a reader's own notes are not overwritten.
      *
      * @throws Exception if a fixture cannot be created
@@ -59,7 +59,7 @@ public class KeyDirReadmeTest {
     }
 
     /**
-     * The readme is written for a real context's key directory, including one moved
+     * <p>The readme is written for a real context's key directory, including one moved
      * out of the data directory by the i2p.dir.keys property.
      *
      * @throws Exception if a fixture cannot be created
@@ -79,7 +79,7 @@ public class KeyDirReadmeTest {
     }
 
     /**
-     * Every directory the readme describes is the directory the code writes to: a
+     * <p>Every directory the readme describes is the directory the code writes to: a
      * renamed constant has to be fixed in the readme as well.
      */
     @Test
@@ -100,7 +100,7 @@ public class KeyDirReadmeTest {
     }
 
     /**
-     * The readme is read in a terminal and in a file manager, so no line is wider
+     * <p>The readme is read in a terminal and in a file manager, so no line is wider
      * than a terminal and the file says something on every subject it opens.
      */
     @Test
@@ -112,7 +112,7 @@ public class KeyDirReadmeTest {
     }
 
     /**
-     * A key directory that does not exist gets no readme - the caller creates the
+     * <p>A key directory that does not exist gets no readme - the caller creates the
      * directory, and a failed creation should not leave a stray file behind.
      */
     @Test
@@ -121,7 +121,7 @@ public class KeyDirReadmeTest {
     }
 
     /**
-     * Reads a file's lines.
+     * <p>Reads a file's lines.
      *
      * @param file the file to read
      * @return its lines, without terminators

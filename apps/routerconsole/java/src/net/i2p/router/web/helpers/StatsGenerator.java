@@ -21,21 +21,21 @@ import net.i2p.stat.Rate;
 import net.i2p.stat.RateStat;
 
 /**
- * Dump the stats to the web admin interface.
+ * <p>Dump the stats to the web admin interface.
  */
 public class StatsGenerator {
-    /** The router whose stats are written. */
+    /** <p>The router whose stats are written. */
     private final RouterContext _context;
 
     /**
-     * Hold the router context whose StatManager supplies the stats.
+     * <p>Hold the router context whose StatManager supplies the stats.
      *
      * @param context the router context whose StatManager supplies the stats
      */
     public StatsGenerator(RouterContext context) {_context = context;}
 
     /**
-     * Generate CSV export of all stats (optionally filtered by name).
+     * <p>Generate CSV export of all stats (optionally filtered by name).
      *
      * @param out where the CSV text is written and flushed
      * @param filter optional case-insensitive stat name substring, null or empty
@@ -107,7 +107,7 @@ public class StatsGenerator {
     }
 
     /**
-     * Render the stats page as HTML.
+     * <p>Render the stats page as HTML.
      * @param out where the HTML is written
      * @param showAll true to include the saturation and per-period extremes that
      *                are hidden in the default view
@@ -193,7 +193,7 @@ public class StatsGenerator {
     }
 
     /**
-     * Writes one frequency statistic.
+     * <p>Writes one frequency statistic.
      *
      * @param name the stat's name
      * @param buf where the text is written
@@ -235,7 +235,7 @@ public class StatsGenerator {
     }
 
     /**
-     * Writes one rate statistic.
+     * <p>Writes one rate statistic.
      *
      * @param name the stat's name
      * @param buf where the text is written
@@ -326,7 +326,7 @@ public class StatsGenerator {
     }
 
     /**
-     * Writes one period column of a rate table.
+     * <p>Writes one period column of a rate table.
      *
      * @param buf where the text is written
      * @param period the period length, in ms
@@ -337,7 +337,7 @@ public class StatsGenerator {
     }
 
     /**
-     * The download filename offered for a stat's XML export.
+     * <p>The download filename offered for a stat's XML export.
      *
      * <p>Stat names carry dots, spaces and, for a per-tunnel stat, brackets around a
      * user-supplied nickname, all of which landed in the download attribute verbatim,
@@ -354,7 +354,7 @@ public class StatsGenerator {
     }
 
     /**
-     * The DOM id for a stat or stat-group name, as written into the id and for
+     * <p>The DOM id for a stat or stat-group name, as written into the id and for
      * attributes of the stats pages.
      *
      * <p>Spaces become underscores and the brackets around a per-tunnel nickname
@@ -374,7 +374,7 @@ public class StatsGenerator {
     }
 
     /**
-     * The stats filter as it is compared: folded to lower case ASCII.
+     * <p>The stats filter as it is compared: folded to lower case ASCII.
      *
      * <p>Stat names are ASCII, and so is the text typed into the filter box, so
      * the fold names a locale instead of following the machine's. Under a
@@ -391,7 +391,7 @@ public class StatsGenerator {
     }
 
     /**
-     * Does this stat name contain the filter, ignoring case? Both sides are
+     * <p>Does this stat name contain the filter, ignoring case? Both sides are
      * folded, so a name registered in upper case and a filter typed in lower
      * case still find each other.
      *
@@ -404,10 +404,10 @@ public class StatsGenerator {
         return stat.toLowerCase(Locale.US).contains(lcFilter);
     }
 
-    /** Formatter for plain numbers. */
+    /** <p>Formatter for plain numbers. */
     private static final ThreadLocal<DecimalFormat> _fmt = ThreadLocal.withInitial(() -> new DecimalFormat("###,##0.0##"));
     /**
-     * Formats a plain number.
+     * <p>Formats a plain number.
      *
      * @param num the value to format
      * @return the text to show
@@ -419,10 +419,10 @@ public class StatsGenerator {
         return _fmt.get().format(num);
     }
 
-    /** Formatter for percentages. */
+    /** <p>Formatter for percentages. */
     private static final ThreadLocal<DecimalFormat> _pct = ThreadLocal.withInitial(() -> new DecimalFormat("#0.00%"));
     /**
-     * Formats a percentage.
+     * <p>Formats a percentage.
      *
      * @param num the value to format
      * @return the text to show
@@ -434,25 +434,25 @@ public class StatsGenerator {
     }
 
     /**
-     * The collator for group-name ordering. A Collator is not thread-safe, so
+     * <p>The collator for group-name ordering. A Collator is not thread-safe, so
      * it is kept per thread; building one per comparison (the old code)
      * constructed a RuleBasedCollator on every TreeMap comparison.
      */
     private static final ThreadLocal<Collator> _collator = ThreadLocal.withInitial(() -> Collator.getInstance(Locale.getDefault(Locale.Category.FORMAT)));
 
     /**
-     * Translated sort
+     * <p>Translated sort
      * Inner class, can't be Serializable.
      * @since 0.9.3
      */
     private class AlphaComparator implements Comparator<String> {
-        /** Orders stat names alphabetically. */
+        /** <p>Orders stat names alphabetically. */
         private AlphaComparator() {}
-        /** Translated names, one per compared group name. */
+        /** <p>Translated names, one per compared group name. */
         private final Map<String, String> _translated = new HashMap<>();
 
         /**
-         * Order the router sections first, then the translated section names.
+         * <p>Order the router sections first, then the translated section names.
          */
         @Override
         public int compare(String lhs, String rhs) {
@@ -470,7 +470,7 @@ public class StatsGenerator {
         }
 
         /**
-         * The translated name for a group, cached so the sort translates
+         * <p>The translated name for a group, cached so the sort translates
          * each name once instead of on every comparison.
          *
          * @param name the raw group name
@@ -487,7 +487,7 @@ public class StatsGenerator {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the string to look up in the console bundle
      * @return the translation, or s itself when there is none
@@ -495,7 +495,7 @@ public class StatsGenerator {
     private String _t(String s) {return Messages.getString(s, _context);}
 
     /**
-     * Translate a string carrying one parameter.
+     * <p>Translate a string carrying one parameter.
      *
      * @param s the string to look up, with {0} where the parameter goes
      * @param o the parameter substituted for {0}, not itself translated
@@ -504,7 +504,7 @@ public class StatsGenerator {
     private String _t(String s, Object o) {return Messages.getString(s, o, _context);}
 
     /**
-     * Translate a string whose form depends on a count (ngettext).
+     * <p>Translate a string whose form depends on a count (ngettext).
      *
      * @param s the singular English text, also the lookup key
      * @param p the plural English text

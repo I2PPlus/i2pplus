@@ -8,7 +8,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Delivers coalesced rate samples to {@link RateSummaryListener}s off the coalesce thread.
+ * <p>Delivers coalesced rate samples to {@link RateSummaryListener}s off the coalesce thread.
  * <p>This exists because the natural place to notify a summary listener — inline in
  * {@link Rate#coalesce} — puts two things on one thread that must not be there.
  * {@code coalesce()} runs on the shared {@code SimpleTimer2} pool, which has a
@@ -43,35 +43,35 @@ import net.i2p.util.Log;
 class RateSampleDelivery {
 
     /**
-     * Pending samples retained before the oldest is evicted. Sized to cover a
+     * <p>Pending samples retained before the oldest is evicted. Sized to cover a
      * few coalesce cycles of the whole rate table at once; the graph listeners
      * are the only consumers in practice.
      */
     static final int DEFAULT_CAPACITY = 4096;
 
-    /** How long {@link #shutdown} waits for the consumer before abandoning
+    /** <p>How long {@link #shutdown} waits for the consumer before abandoning
      * whatever is still queued. */
     private static final long SHUTDOWN_JOIN_MS = 2000;
 
-    /** One coalesced sample, detached from the {@link Rate} that produced it. */
+    /** <p>One coalesced sample, detached from the {@link Rate} that produced it. */
     private static final class Sample {
-        /** The listener to notify with the sample. */
+        /** <p>The listener to notify with the sample. */
         final RateSummaryListener listener;
-        /** The total value the sample sums up. */
+        /** <p>The total value the sample sums up. */
         final double totalValue;
-        /** The number of events in the sample. */
+        /** <p>The number of events in the sample. */
         final long eventCount;
-        /** The total event time in the sample. */
+        /** <p>The total event time in the sample. */
         final double totalEventTime;
-        /** The period the sample covers, in ms. */
+        /** <p>The period the sample covers, in ms. */
         final long period;
-        /** The sample's archive step stamp, carried from {@link Rate#coalesce}. */
+        /** <p>The sample's archive step stamp, carried from {@link Rate#coalesce}. */
         final long timestampMs;
-        /** {@code timestampMs / period}: the archive step this sample is for. */
+        /** <p>{@code timestampMs / period}: the archive step this sample is for. */
         final long step;
 
         /**
-         * Builds one sample to deliver.
+         * <p>Builds one sample to deliver.
          *
          * @param listener the listener to notify
          * @param totalValue the total value summed
@@ -92,30 +92,30 @@ class RateSampleDelivery {
         }
     }
 
-    /** The samples waiting to be delivered. */
+    /** <p>The samples waiting to be delivered. */
     private final LinkedBlockingDeque<Sample> _queue;
-    /** Retained capacity, kept for the overrun report. */
+    /** <p>Retained capacity, kept for the overrun report. */
     private final int _capacity;
-    /** True while the delivery thread should run. */
+    /** <p>True while the delivery thread should run. */
     private final AtomicBoolean _running = new AtomicBoolean(true);
-    /** Overruns reported so far; see {@link #reportOverruns} for the consumer-only reader. */
+    /** <p>Overruns reported so far; see {@link #reportOverruns} for the consumer-only reader. */
     private final AtomicLong _overruns = new AtomicLong();
-    /** Samples dropped in favour of newer ones. */
+    /** <p>Samples dropped in favour of newer ones. */
     private final AtomicLong _superseded = new AtomicLong();
-    /** Samples delivered to their listeners. */
+    /** <p>Samples delivered to their listeners. */
     private final AtomicLong _delivered = new AtomicLong();
     /**
-     * Overruns already written to the log. Touched only by the consumer thread,
+     * <p>Overruns already written to the log. Touched only by the consumer thread,
      * so it needs no synchronisation.
      */
     private long _reportedOverruns;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The thread delivering the samples. */
+    /** <p>The thread delivering the samples. */
     private final Thread _thread;
 
     /**
-     * Create a delivery with the default pending-sample capacity.
+     * <p>Create a delivery with the default pending-sample capacity.
      *
      * @param context router context, used for the logger; may be null
      */
@@ -124,7 +124,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Create a delivery that retains at most the given number of pending samples.
+     * <p>Create a delivery that retains at most the given number of pending samples.
      *
      * @param context router context, used for the logger; may be null
      * @param capacity pending samples to retain before the oldest is evicted
@@ -144,7 +144,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Queue one coalesced sample for delivery.
+     * <p>Queue one coalesced sample for delivery.
      * <p>Never blocks and never throws: this is on the coalesce path, where a
      * stall is the failure being guarded against.
      * <p>If the tail entry is the same listener and belongs to the same archive
@@ -196,7 +196,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Replace the tail entry if it is the same listener for the same archive
+     * <p>Replace the tail entry if it is the same listener for the same archive
      * step. O(1): one peek, no scan, and identity rather than equality on the
      * listener because two distinct listeners for one rate compare equal but
      * only one of them is the registered instance.
@@ -226,7 +226,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Samples evicted because the queue was at capacity and the next sample
+     * <p>Samples evicted because the queue was at capacity and the next sample
      * could not be held. This is the counter that must stay zero: nonzero means
      * graph history has a hole in it, and the router's own rate counters are
      * unaffected because they are updated before delivery.
@@ -239,7 +239,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Samples replaced by a newer sample for the same archive step and listener.
+     * <p>Samples replaced by a newer sample for the same archive step and listener.
      * <p>Not a loss: storage keeps one value per step, so the replaced sample
      * could not have been written. Counted because "how many samples were merged
      * away" is otherwise unanswerable from the outside.
@@ -252,7 +252,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Samples handed to a listener.
+     * <p>Samples handed to a listener.
      *
      * @return the running count of samples passed to the listener so far
      */
@@ -261,7 +261,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Samples waiting to be delivered.
+     * <p>Samples waiting to be delivered.
      *
      * @return the number of samples queued for the consumer to deliver next
      */
@@ -270,7 +270,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * How long the oldest pending sample has been waiting, from the step stamp
+     * <p>How long the oldest pending sample has been waiting, from the step stamp
      * {@link Rate#coalesce} gave it.
      * <p>This is the live signal that the consumer has stopped making progress,
      * and it keeps rising while a listener is wedged — which is exactly when
@@ -291,7 +291,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * True once {@link #shutdown} has been called.
+     * <p>True once {@link #shutdown} has been called.
      *
      * @return true after {@link #shutdown} has begun tearing the consumer down,
      * false while the delivery thread is still accepting samples
@@ -301,7 +301,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Stop accepting samples, then wait briefly for the consumer to finish what it
+     * <p>Stop accepting samples, then wait briefly for the consumer to finish what it
      * already holds.
      * <p>The join is what makes teardown ordering meaningful. Without it, a caller
      * that closes the listeners' databases immediately after this returns can race
@@ -321,7 +321,7 @@ class RateSampleDelivery {
         }
     }
 
-    /** Delivers the queued samples to their listeners. */
+    /** <p>Delivers the queued samples to their listeners. */
     private void run() {
         while (_running.get() || !_queue.isEmpty()) {
             reportOverruns();
@@ -356,7 +356,7 @@ class RateSampleDelivery {
     }
 
     /**
-     * Write any overrun the consumer has not yet reported, at ERROR.
+     * <p>Write any overrun the consumer has not yet reported, at ERROR.
      * <p>Reported here rather than from {@link #submit} because submit runs under
      * the {@code Rate} and {@code StatManager} monitors on the shared coalesce
      * timer, where a log call that can block is not allowed. The cost is that a
@@ -380,9 +380,9 @@ class RateSampleDelivery {
         }
     }
 
-    /** Stops the consumer on router shutdown. */
+    /** <p>Stops the consumer on router shutdown. */
     private class Shutdown implements Runnable {
-        /** Delivers the remaining samples when the JVM exits. */
+        /** <p>Delivers the remaining samples when the JVM exits. */
         private Shutdown() {}
         @Override
         public void run() {

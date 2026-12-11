@@ -14,7 +14,7 @@ import net.i2p.client.streaming.I2PSocket;
 import org.junit.Test;
 
 /**
- * Concurrency pin for the attempt generation an HTTP tunnel runner stamps each
+ * <p>Concurrency pin for the attempt generation an HTTP tunnel runner stamps each
  * time it writes a request.
  *
  * <p>The early-race watchdog captures the generation before it races a pair of
@@ -33,11 +33,11 @@ public class I2PTunnelRunnerAttemptGenTest {
     private static final int BUMPS = 2000;
     private static final long TIMEOUT_MS = 30000;
 
-    /** Runs the contention cases; each builds its own runner. */
+    /** <p>Runs the contention cases; each builds its own runner. */
     public I2PTunnelRunnerAttemptGenTest() {}
 
     /**
-     * Every concurrent request write advances the generation exactly once, which
+     * <p>Every concurrent request write advances the generation exactly once, which
      * is what the race thread's staleness check compares against.
      *
      * @throws Exception if a worker never finishes
@@ -70,7 +70,7 @@ public class I2PTunnelRunnerAttemptGenTest {
     }
 
     /**
-     * One thread's request writes each retire the previous attempt.
+     * <p>One thread's request writes each retire the previous attempt.
      */
     @Test
     public void testGenerationAdvancesOnePerRequest() {
@@ -83,7 +83,7 @@ public class I2PTunnelRunnerAttemptGenTest {
     }
 
     /**
-     * A never-started base runner, enough to stamp request writes on.
+     * <p>A never-started base runner, enough to stamp request writes on.
      *
      * @return a runner over throwaway sockets, never started
      */

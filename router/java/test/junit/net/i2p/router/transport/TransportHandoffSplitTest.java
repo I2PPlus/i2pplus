@@ -8,7 +8,7 @@ import java.lang.reflect.Method;
 import org.junit.Test;
 
 /**
- * Splitting a message's lifetime into the wait before a transport took it and
+ * <p>Splitting a message's lifetime into the wait before a transport took it and
  * the time it then spent on that transport's queue.
  *
  * <p>{@code transport.sendProcessingTime} records the whole lifetime, so a
@@ -24,13 +24,13 @@ import org.junit.Test;
 public class TransportHandoffSplitTest {
 
     /**
-     * Calls the split; it holds nothing of its own.
+     * <p>Calls the split; it holds nothing of its own.
      */
     public TransportHandoffSplitTest() {
     }
 
     /**
-     * The two halves add back up to the lifetime, which is the whole point of
+     * <p>The two halves add back up to the lifetime, which is the whole point of
      * recording one of them separately.
      */
     @Test
@@ -45,7 +45,7 @@ public class TransportHandoffSplitTest {
     }
 
     /**
-     * The two cases the composite cannot tell apart, and gets wrong in opposite
+     * <p>The two cases the composite cannot tell apart, and gets wrong in opposite
      * directions. Both report a 4s send delay; only one of them is a queue
      * problem a runner can answer.
      */
@@ -58,7 +58,7 @@ public class TransportHandoffSplitTest {
     }
 
     /**
-     * No handoff stamp is reported as unknown, not as zero. The caller passes
+     * <p>No handoff stamp is reported as unknown, not as zero. The caller passes
      * the lifetime as the queue time when no transport stamped the handoff, so
      * the difference would be 0 — and a 0 in a rate stat reads as a message that
      * was handed over instantly, which is the opposite of unmeasured.
@@ -72,7 +72,7 @@ public class TransportHandoffSplitTest {
     }
 
     /**
-     * A queue time past the lifetime, or below zero, is clock skew rather than
+     * <p>A queue time past the lifetime, or below zero, is clock skew rather than
      * a negative wait, and a negative value in a rate stat is bucketed into the
      * past and silently skews the average.
      */
@@ -84,7 +84,7 @@ public class TransportHandoffSplitTest {
     }
 
     /**
-     * A message taken at the instant the send completed waited its whole
+     * <p>A message taken at the instant the send completed waited its whole
      * lifetime before the handoff, and that is a real measurement, not a
      * missing one.
      */
@@ -94,7 +94,7 @@ public class TransportHandoffSplitTest {
     }
 
     /**
-     * The split has exactly the two measurements it is made of. A third input
+     * <p>The split has exactly the two measurements it is made of. A third input
      * would mean the number is no longer the difference between a lifetime and
      * a queue time, and the reason for recording it — that a runner can shorten
      * one half and not the other — would be lost.

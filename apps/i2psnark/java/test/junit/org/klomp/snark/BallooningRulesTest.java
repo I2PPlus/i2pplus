@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pre-allocation ballooning rules: {@link Storage#balloonBlockSize(long)},
+ * <p>Tests the pre-allocation ballooning rules: {@link Storage#balloonBlockSize(long)},
  * {@link Storage#balloonBlockCount(long)} and {@link Storage#tracksAllocation(long)}.
  *
  * <p>A ballooning pass used to hold the per-file monitor for the whole file, so
@@ -20,11 +20,11 @@ import org.junit.Test;
  */
 public class BallooningRulesTest {
 
-    /** Runs the cases; every rule under test is a static function. */
+    /** <p>Runs the cases; every rule under test is a static function. */
     public BallooningRulesTest() {}
 
     /**
-     * The block is 32 KB, or the file itself when the file is smaller, and an
+     * <p>The block is 32 KB, or the file itself when the file is smaller, and an
      * empty file gets no block at all.
      */
     @Test
@@ -38,7 +38,7 @@ public class BallooningRulesTest {
     }
 
     /**
-     * A file that fits in one block is one block; anything else rounds up, so
+     * <p>A file that fits in one block is one block; anything else rounds up, so
      * the last block is the short remainder rather than a missing tail.
      */
     @Test
@@ -52,7 +52,7 @@ public class BallooningRulesTest {
     }
 
     /**
-     * Summing the blocks the pass writes - each one the smaller of the block
+     * <p>Summing the blocks the pass writes - each one the smaller of the block
      * size and what is left - must equal the file's length for every length, or
      * a byte is written twice or never.
      */
@@ -72,7 +72,7 @@ public class BallooningRulesTest {
     }
 
     /**
-     * A 2 GB preallocation is 65,536 monitor acquisitions, not one - the point
+     * <p>A 2 GB preallocation is 65,536 monitor acquisitions, not one - the point
      * of the block split. Pinned so a future "simplification" back to a single
      * lock across the pass shows up here.
      */
@@ -82,7 +82,7 @@ public class BallooningRulesTest {
     }
 
     /**
-     * Only a pass long enough to be noticed is published as an in-flight
+     * <p>Only a pass long enough to be noticed is published as an in-flight
      * allocation; the 20 MB boundary is exclusive, so a 20 MB file is not
      * counted and one byte more is.
      */

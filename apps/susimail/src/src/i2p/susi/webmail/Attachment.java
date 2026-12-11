@@ -8,39 +8,39 @@ import java.io.InputStream;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Represents an email attachment with metadata and file data.
+ * <p>Represents an email attachment with metadata and file data.
  * @since 0.9.33
  */
 public class Attachment {
     /**
-     * Unique per-process id, used as the attachment id in the compose UI.
+     * <p>Unique per-process id, used as the attachment id in the compose UI.
      * @since 0.9.71+
      */
     private static final AtomicInteger _nextId = new AtomicInteger(1);
     /**
-     * The id of this attachment, unique per process.
+     * <p>The id of this attachment, unique per process.
      * @since 0.9.71+
      */
     public final int id = _nextId.getAndIncrement();
     /**
-     * Suggested file name for the attachment.
+     * <p>Suggested file name for the attachment.
      */
     private final String fileName;
     /**
-     * MIME content type of the attachment.
+     * <p>MIME content type of the attachment.
      */
     private final String contentType;
     /**
-     * MIME transfer encoding of the attachment.
+     * <p>MIME transfer encoding of the attachment.
      */
     private final String transferEncoding;
     /**
-     * The file containing the attachment data.
+     * <p>The file containing the attachment data.
      */
     private final File data;
 
     /**
-     * Reference a file to be attached to an email.
+     * <p>Reference a file to be attached to an email.
      *
      * @param name the file name
      * @param type the content type
@@ -55,28 +55,28 @@ public class Attachment {
     }
 
     /**
-     * The attachment's suggested file name.
+     * <p>The attachment's suggested file name.
      *
      * @return the file name, may be null
      */
     public String getFileName() {return fileName;}
 
     /**
-     * The MIME transfer encoding of the attachment data.
+     * <p>The MIME transfer encoding of the attachment data.
      *
      * @return the transfer encoding, non-null
      */
     public String getTransferEncoding() {return transferEncoding;}
 
     /**
-     * The MIME content type of the attachment.
+     * <p>The MIME content type of the attachment.
      *
      * @return the content type, or null if the part had no Content-Type header
      */
     public String getContentType() {return contentType;}
 
     /**
-     * Returns an input stream for reading the attachment data.
+     * <p>Returns an input stream for reading the attachment data.
      *
      * @return an input stream for reading the attachment data
      * @throws IOException if the file cannot be opened for reading
@@ -84,7 +84,7 @@ public class Attachment {
     public InputStream getData() throws IOException {return new FileInputStream(data);}
 
     /**
-     * Returns the absolute path to the data file.
+     * <p>Returns the absolute path to the data file.
      *
      * @return absolute path to the data file
      * @since 0.9.35
@@ -92,7 +92,7 @@ public class Attachment {
     public String getPath() {return data.getAbsolutePath();}
 
     /**
-     * The unencoded size.
+     * <p>The unencoded size.
      *
      * @return the unencoded size
      * @since 0.9.33
@@ -100,13 +100,13 @@ public class Attachment {
     public long getSize() {return data.length();}
 
     /**
-     * Delete the data file.
+     * <p>Delete the data file.
      * @since 0.9.33
      */
     public void deleteData() {data.delete();}
 
     /**
-     * Returns a hash code based on the file name and data file.
+     * <p>Returns a hash code based on the file name and data file.
      * @return the hash code
      * @since 0.9.38
      */
@@ -114,7 +114,7 @@ public class Attachment {
     public int hashCode() {return fileName.hashCode() ^ data.hashCode();}
 
     /**
-     * Compares this attachment to another for equality.
+     * <p>Compares this attachment to another for equality.
      * @param o the object to compare with
      * @return true if the attachments are equal
      * @since 0.9.38

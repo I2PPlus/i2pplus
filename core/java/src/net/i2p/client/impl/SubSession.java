@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * An additional session using another session's connection.
+ * <p>An additional session using another session's connection.
  * <p>
  * A subsession uses the same connection to the router as the primary session,
  * but has a different Destination. It uses the same tunnels as the primary
@@ -33,11 +33,11 @@ import java.util.Properties;
  * @since 0.9.21
  */
 class SubSession extends I2PSessionMuxedImpl {
-    /** The session this one shares its connection with. */
+    /** <p>The session this one shares its connection with. */
     private final I2PSessionMuxedImpl _primary;
 
     /**
-     * Must be a I2PSessionMuxedImpl.
+     * <p>Must be a I2PSessionMuxedImpl.
      * @param primary must be a I2PSessionMuxedImpl
      * @param destKeyStream location from which to read keys
      * @param options session options passed through to the parent session,
@@ -53,7 +53,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Unsupported in a subsession.
+     * <p>Unsupported in a subsession.
      *
      * @throws UnsupportedOperationException always, as a subsession cannot hold subsessions
      */
@@ -63,14 +63,14 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Unsupported in a subsession.
+     * <p>Unsupported in a subsession.
      * Does nothing.
      */
     @Override
     public void removeSubsession(I2PSession session) { /* nop */ }
 
     /**
-     * Unsupported in a subsession.
+     * <p>Unsupported in a subsession.
      *
      * @return empty list always
      */
@@ -80,13 +80,13 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Does nothing for now.
+     * <p>Does nothing for now.
      */
     @Override
     public void updateOptions(Properties options) { /* nop */ }
 
     /**
-     * Options the primary session was created with.
+     * <p>Options the primary session was created with.
      * @return the primary session's options, never null
      * @since 0.9.33
      */
@@ -95,7 +95,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Connect to the router and establish a session.  This call blocks until
+     * <p>Connect to the router and establish a session.  This call blocks until
      * a session is granted.
      * <p>
      * Should be threadsafe, other threads will block until complete.
@@ -149,7 +149,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Has the session been closed (or not yet connected)?
+     * <p>Has the session been closed (or not yet connected)?
      * False when open and during transitions.
      * @return true if this subsession or its primary has been closed
      */
@@ -159,7 +159,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Deliver an I2CP message to the router
+     * <p>Deliver an I2CP message to the router
      * May block for several seconds if the write queue to the router is full.
      *
      * @throws I2PSessionException if the message is malformed or there is an error writing it out
@@ -176,7 +176,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Deliver an I2CP message to the router.
+     * <p>Deliver an I2CP message to the router.
      * Does NOT check state. Call only from {@link #connect()} or other methods that need to
      * send messages when not in OPEN state.
      *
@@ -189,7 +189,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Pass off the error to the listener
+     * <p>Pass off the error to the listener
      * Misspelled, oh well.
      *
      * @param error non-null
@@ -203,7 +203,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Tear down the session, and do NOT reconnect.
+     * <p>Tear down the session, and do NOT reconnect.
      * As of 0.9.67, this does NOT destroy the primary session.
      * <p>
      * Blocks if session has not been fully started.
@@ -223,7 +223,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Will interrupt a connect in progress.
+     * <p>Will interrupt a connect in progress.
      */
     @Override
     protected void disconnect() {
@@ -236,7 +236,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of DestReplyMessage
      * <p>
      * This will never happen, as the dest reply message does not contain a session ID.
@@ -247,7 +247,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of DestReplyMessage
      * <p>
      * This will never happen, as the dest reply message does not contain a session ID.
@@ -260,7 +260,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of HostReplyMessage.
      *
      * @param d non-null
@@ -271,7 +271,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of HostReplyMessage.
      */
     @Override
@@ -280,7 +280,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Called by the message handler.
+     * <p>Called by the message handler.
      * This will never happen, as the bw limits message does not contain a session ID.
      */
     @Override
@@ -289,6 +289,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
+     * <p>
      * Blocking. Waits a max of 10 seconds by default.  See lookupDest with maxWait parameter to change.
      * Implemented in 0.8.3 in {@link I2PSessionImpl}; previously was available {@link I2PSimpleSession}eSession.
      * Multiple outstanding lookups are now allowed.
@@ -301,7 +302,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Looks up a Destination, blocking up to the given wait for the answer.
+     * <p>Looks up a Destination, blocking up to the given wait for the answer.
      *
      * @param maxWait the maximum time to wait, in milliseconds
      * @return null on failure
@@ -312,7 +313,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Ask the router to lookup a Destination by host name.
+     * <p>Ask the router to lookup a Destination by host name.
      * Blocking. Waits a max of 10 seconds by default.
      * <p>
      * This only makes sense for a b32 hostname, OR outside router context.
@@ -333,7 +334,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * Ask the router to lookup a Destination by host name.
+     * <p>Ask the router to lookup a Destination by host name.
      * Blocking. See above for details.
      *
      * @param maxWait the maximum time to wait, in milliseconds
@@ -345,7 +346,7 @@ class SubSession extends I2PSessionMuxedImpl {
     }
 
     /**
-     * This won't be called, as the reply does not contain a session ID, so
+     * <p>This won't be called, as the reply does not contain a session ID, so
      * it won't be routed back to us.
      */
     @Override

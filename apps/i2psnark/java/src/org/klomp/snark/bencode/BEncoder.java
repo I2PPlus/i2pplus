@@ -20,7 +20,7 @@ import java.util.Set;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Converts Java objects to bencoded format for BitTorrent protocol communication.
+ * <p>Converts Java objects to bencoded format for BitTorrent protocol communication.
  *
  * <p>Bencoding is a simple way to structure data used in BitTorrent. This class provides static
  * methods to encode the following Java types:
@@ -48,11 +48,11 @@ import java.nio.charset.StandardCharsets;
  */
 public class BEncoder {
 
-    /** Utility class with static methods only. */
+    /** <p>Utility class with static methods only. */
     private BEncoder() {}
 
     /**
-     * Bencode an object to the given OutputStream.
+     * <p>Bencode an object to the given OutputStream.
      *
      * @param o the object to encode (String, byte[], Number, List, Map, or BEValue)
      * @param out the OutputStream to write the bencoded data to
@@ -73,7 +73,7 @@ public class BEncoder {
     }
 
     /**
-     * Bencode a String to the given OutputStream.
+     * <p>Bencode a String to the given OutputStream.
      *
      * @param s the String to encode (will be UTF-8 encoded)
      * @param out the OutputStream to write the bencoded data to
@@ -85,7 +85,7 @@ public class BEncoder {
     }
 
     /**
-     * Bencode a Number to the given OutputStream.
+     * <p>Bencode a Number to the given OutputStream.
      *
      * @param n the Number to encode
      * @param out the OutputStream to write the bencoded data to
@@ -99,7 +99,7 @@ public class BEncoder {
     }
 
     /**
-     * Bencode a List to the given OutputStream.
+     * <p>Bencode a List to the given OutputStream.
      *
      * @param l the List to encode
      * @param out the OutputStream to write the bencoded data to
@@ -113,7 +113,7 @@ public class BEncoder {
     }
 
     /**
-     * Bencode a byte array to the given OutputStream.
+     * <p>Bencode a byte array to the given OutputStream.
      *
      * @param bs the byte array to encode
      * @param out the OutputStream to write the bencoded data to
@@ -127,7 +127,7 @@ public class BEncoder {
     }
 
     /**
-     * Bencode a Map to a byte array.
+     * <p>Bencode a Map to a byte array.
      * Keys must be Strings or (supported as of 0.9.31) byte[]s. A mix in the same Map is not
      * supported.
      *
@@ -146,7 +146,7 @@ public class BEncoder {
     }
 
     /**
-     * Bencode a Map to the given OutputStream.
+     * <p>Bencode a Map to the given OutputStream.
      * Keys must be Strings or (supported as of 0.9.31) byte[]s. A mix in the same Map is not
      * supported.
      *
@@ -205,18 +205,18 @@ public class BEncoder {
     }
 
     /**
-     * Compares bencode map keys given as Strings, in the order the spec requires: as their
+     * <p>Compares bencode map keys given as Strings, in the order the spec requires: as their
      * UTF-8 encodings, byte by byte, with a shorter key that is a prefix of a longer one
      * ordered first.
      */
     private static class StringKeyComparator implements Comparator<String>, Serializable {
-        /** Orders bencode keys so the output is stable. */
+        /** <p>Orders bencode keys so the output is stable. */
         private StringKeyComparator() {}
-        /** Pinned for serialized-form compatibility. */
+        /** <p>Pinned for serialized-form compatibility. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Compares two keys by their UTF-8 encodings.
+         * <p>Compares two keys by their UTF-8 encodings.
          *
          * @param l the first key
          * @param r the second key
@@ -228,15 +228,15 @@ public class BEncoder {
         }
     }
 
-    /** Comparator for bencode map keys given as byte arrays. */
+    /** <p>Comparator for bencode map keys given as byte arrays. */
     private static class ByteKeyComparator implements Comparator<byte[]>, Serializable {
-        /** Orders bencode keys given as bytes. */
+        /** <p>Orders bencode keys given as bytes. */
         private ByteKeyComparator() {}
-        /** Pinned for serialized-form compatibility. */
+        /** <p>Pinned for serialized-form compatibility. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Compares two byte array keys lexicographically, treating bytes as unsigned.
+         * <p>Compares two byte array keys lexicographically, treating bytes as unsigned.
          *
          * @param l the first key
          * @param r the second key
@@ -248,7 +248,7 @@ public class BEncoder {
     }
 
     /**
-     * Lexicographic unsigned comparison of two byte strings, as bencode requires for map
+     * <p>Lexicographic unsigned comparison of two byte strings, as bencode requires for map
      * keys: the first differing byte decides, and a key that is a prefix of the other sorts
      * first because it is shorter.
      *

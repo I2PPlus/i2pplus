@@ -10,7 +10,7 @@ package net.i2p;
  */
 
 /**
- * Base class of I2P exceptions
+ * <p>Base class of I2P exceptions
  * <p>
  * This was originally used to provide chained exceptions, but
  * those were added to Exception in Java 1.4, so this class provides nothing
@@ -20,14 +20,14 @@ package net.i2p;
 public class I2PException extends Exception {
 
     /**
-     * Constructs an exception carrying no detail message.
+     * <p>Constructs an exception carrying no detail message.
      */
     public I2PException() {
         super();
     }
 
     /**
-     * Constructs an exception carrying the specified detail message.
+     * <p>Constructs an exception carrying the specified detail message.
      *
      * @param msg the detail message describing the failure
      */
@@ -36,7 +36,7 @@ public class I2PException extends Exception {
     }
 
     /**
-     * Constructs an exception carrying the specified detail message and wrapping the
+     * <p>Constructs an exception carrying the specified detail message and wrapping the
      * underlying failure.
      *
      * @param msg the detail message describing the failure
@@ -47,7 +47,7 @@ public class I2PException extends Exception {
     }
 
     /**
-     * Constructs an exception that wraps the underlying failure, deriving the detail
+     * <p>Constructs an exception that wraps the underlying failure, deriving the detail
      * message from it.
      *
      * @param cause the underlying failure that triggered this exception
@@ -58,7 +58,7 @@ public class I2PException extends Exception {
     }
 
     /**
-     * Constructs an exception carrying the specified detail message, wrapping the
+     * <p>Constructs an exception carrying the specified detail message, wrapping the
      * underlying failure, and deciding whether this exception captures a stack
      * trace of its own. A rejection raised in the normal course of handling input
      * from a peer names the reason in its message and is answered by the code that

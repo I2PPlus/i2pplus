@@ -6,7 +6,7 @@ import static net.i2p.crypto.eddsa.math.ed25519.Ed25519LittleEndianEncoding.load
 import net.i2p.crypto.eddsa.math.ScalarOps;
 
 /**
- * Class for reducing a huge integer modulo the group order q and
+ * <p>Class for reducing a huge integer modulo the group order q and
  * doing a combined multiply plus add plus reduce operation.
  * <p>
  * $q = 2^{252} + 27742317777372353535851937790883648493$.
@@ -14,13 +14,13 @@ import net.i2p.crypto.eddsa.math.ScalarOps;
 public class Ed25519ScalarOps implements ScalarOps {
 
     /**
-     * Constructor. The reduction and fused multiply-add are pure arithmetic
+     * <p>Constructor. The reduction and fused multiply-add are pure arithmetic
      * over their arguments, so an instance carries no state.
      */
     public Ed25519ScalarOps() {}
 
     /**
-     * Reduction modulo the group order $q$.
+     * <p>Reduction modulo the group order $q$.
      * <p>
      * Input:
      *     $s[0]+256*s[1]+\dots+256^{63}*s[63] = s$
@@ -75,7 +75,7 @@ public class Ed25519ScalarOps implements ScalarOps {
         long carry16;
 
         /**
-         * Lots of magic numbers :)
+         * <p>Lots of magic numbers :)
          * To understand what's going on below, note that
          * <p>
          * (1) q = 2^252 + q0 where q0 = 27742317777372353535851937790883648493.
@@ -133,7 +133,7 @@ public class Ed25519ScalarOps implements ScalarOps {
         s11 -= s18 * 683901;
 
         /**
-         * Time to reduce the coefficient in order not to get an overflow.
+         * <p>Time to reduce the coefficient in order not to get an overflow.
          */
         carry6 = (s6 + (1 << 20)) >> 21;
         s7 += carry6;
@@ -171,7 +171,7 @@ public class Ed25519ScalarOps implements ScalarOps {
         s15 -= carry15 << 21;
 
         /**
-         * Continue with above procedure.
+         * <p>Continue with above procedure.
          */
         s5 += s17 * 666643;
         s6 += s17 * 470296;
@@ -216,7 +216,7 @@ public class Ed25519ScalarOps implements ScalarOps {
         s5 -= s12 * 683901;
 
         /**
-         * Reduce coefficients again.
+         * <p>Reduce coefficients again.
          */
         carry0 = (s0 + (1 << 20)) >> 21;
         s1 += carry0;
@@ -380,7 +380,7 @@ public class Ed25519ScalarOps implements ScalarOps {
     }
 
     /**
-     * $(ab+c) \bmod q$
+     * <p>$(ab+c) \bmod q$
      * <p>
      * Input:
      * </p><ul>

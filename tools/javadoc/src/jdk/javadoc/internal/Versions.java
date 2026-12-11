@@ -35,9 +35,9 @@ public final class Versions {
     private Versions() { throw new AssertionError(); }
 
     /**
-     * Returns the version of the {@code javadoc} tool and the Standard doclet.
+     * <p>Returns the version of the {@code javadoc} tool and the Standard doclet.
      *
-     * <p> This is typically the same as the version of the JDK platform being
+     * <p>This is typically the same as the version of the JDK platform being
      * used to run the tool, but may be different when running the tool on an
      * older version of the platform.
      *
@@ -76,9 +76,9 @@ public final class Versions {
     }
 
     /**
-     * Returns a short string representation of the provided version.
+     * <p>Returns a short string representation of the provided version.
      *
-     * <p> The string contains the dotted representation of the version number,
+     * <p>The string contains the dotted representation of the version number,
      * followed by the prerelease info, if any.
      * For example, "15", "15.1", "15.0.1", "15-internal".
      *
@@ -97,9 +97,9 @@ public final class Versions {
     }
 
     /**
-     * Returns a full string representation of the provided version.
+     * <p>Returns a full string representation of the provided version.
      *
-     * <p> Examples of strings returned from this method are "14+36-1461" and
+     * <p>Examples of strings returned from this method are "14+36-1461" and
      * "15-internal+0-2020-06-02-1426246.duke...".
      *
      * @return a full string representation of the provided version

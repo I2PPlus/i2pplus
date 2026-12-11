@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the idle-cull pressure gate: culling only runs when transit usage is
+ * <p>Tests the idle-cull pressure gate: culling only runs when transit usage is
  * at or above 80% of configured capacity; unknown capacity never culls.
  *
  * @since 0.9.71+

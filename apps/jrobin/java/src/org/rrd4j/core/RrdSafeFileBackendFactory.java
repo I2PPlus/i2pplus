@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * Factory class which creates actual {@link org.rrd4j.core.RrdSafeFileBackend} objects.
+ * <p>Factory class which creates actual {@link org.rrd4j.core.RrdSafeFileBackend} objects.
  *
  * <p>Because of locking, each RrdDb can be open only once even from within the JVM. So usage of the
  * {@link org.rrd4j.core.RrdDbPool} is mandatory with this backend.
@@ -11,31 +11,31 @@ import java.io.IOException;
 @RrdBackendAnnotation(name = "SAFE", shouldValidateHeader = true, cachingAllowed = false)
 public class RrdSafeFileBackendFactory extends RrdRandomAccessFileBackendFactory {
 
-    /** Default time (in milliseconds) this backend will wait for a file lock. */
+    /** <p>Default time (in milliseconds) this backend will wait for a file lock. */
     public static final long LOCK_WAIT_TIME = 3000L;
 
-    /** How long a lock is retried, in ms. */
+    /** <p>How long a lock is retried, in ms. */
     private static long defaultLockWaitTime = LOCK_WAIT_TIME;
 
-    /** Default time between two consecutive file locking attempts. */
+    /** <p>Default time between two consecutive file locking attempts. */
     public static final long LOCK_RETRY_PERIOD = 50L;
 
-    /** Pause between lock attempts, in ms. */
+    /** <p>Pause between lock attempts, in ms. */
     private static long defaultLockRetryPeriod = LOCK_RETRY_PERIOD;
 
-    /** Wait time this factory hands to its backends. */
+    /** <p>Wait time this factory hands to its backends. */
     private final long lockWaitTime;
-    /** Retry period this factory hands to its backends. */
+    /** <p>Retry period this factory hands to its backends. */
     private final long lockRetryPeriod;
 
-    /** Generate a factory using the default system wide lock settings */
+    /** <p>Generate a factory using the default system wide lock settings */
     public RrdSafeFileBackendFactory() {
         lockWaitTime = defaultLockWaitTime;
         lockRetryPeriod = defaultLockRetryPeriod;
     }
 
     /**
-     * Generate a factory with custom lock settings
+     * <p>Generate a factory with custom lock settings
      *
      * @param lockWaitTime wait time in ms
      * @param lockRetryPeriod retry period in ms
@@ -46,7 +46,7 @@ public class RrdSafeFileBackendFactory extends RrdRandomAccessFileBackendFactory
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Creates RrdSafeFileBackend object for the given file path.
      */
@@ -56,7 +56,7 @@ public class RrdSafeFileBackendFactory extends RrdRandomAccessFileBackendFactory
     }
 
     /**
-     * Returns time this backend will wait for a file lock.
+     * <p>Returns time this backend will wait for a file lock.
      *
      * @return Time (in milliseconds) this backend will wait for a file lock.
      */
@@ -65,7 +65,7 @@ public class RrdSafeFileBackendFactory extends RrdRandomAccessFileBackendFactory
     }
 
     /**
-     * Sets time this backend will wait for a file lock.
+     * <p>Sets time this backend will wait for a file lock.
      *
      * @param lockWaitTime Maximum lock wait time (in milliseconds)
      */
@@ -74,7 +74,7 @@ public class RrdSafeFileBackendFactory extends RrdRandomAccessFileBackendFactory
     }
 
     /**
-     * Returns time between two consecutive file locking attempts.
+     * <p>Returns time between two consecutive file locking attempts.
      *
      * @return Time (im milliseconds) between two consecutive file locking attempts.
      */
@@ -83,7 +83,7 @@ public class RrdSafeFileBackendFactory extends RrdRandomAccessFileBackendFactory
     }
 
     /**
-     * Sets time between two consecutive file locking attempts.
+     * <p>Sets time between two consecutive file locking attempts.
      *
      * @param lockRetryPeriod time (in milliseconds) between two consecutive file locking attempts.
      */

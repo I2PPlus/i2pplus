@@ -8,7 +8,7 @@ package net.i2p.crypto;
 import net.i2p.data.SimpleDataStructure;
 
 /**
- * SHA-512 secure hash algorithm implementation.
+ * <p>SHA-512 secure hash algorithm implementation.
  * <p>
  * This class provides the SHA-512 hash algorithm as specified in FIPS PUB 180-4,
  * producing a 64-byte (512-bit) message digest. SHA-512 offers the highest
@@ -25,18 +25,18 @@ import net.i2p.data.SimpleDataStructure;
  */
 public class Hash512 extends SimpleDataStructure {
 
-    /** 64 bytes. */
+    /** <p>64 bytes. */
     public static final int HASH_LENGTH = 64;
 
     /**
-     * Hash512.
+     * <p>Hash512.
      */
     public Hash512() {
         super();
     }
 
     /**
-     * IllegalArgumentException if data is not correct length (null is ok).
+     * <p>IllegalArgumentException if data is not correct length (null is ok).
      * @param data the raw 64 bytes of hash data to wrap, or null for an empty structure
      * @throws IllegalArgumentException if data is not correct length (null is ok)
      */
@@ -45,7 +45,7 @@ public class Hash512 extends SimpleDataStructure {
     }
 
     /**
-     * Hash length in bytes.
+     * <p>Hash length in bytes.
      * @return the hash length in bytes
      */
     @Override

@@ -5,7 +5,7 @@ import java.util.Properties;
 import junit.framework.TestCase;
 
 /**
- * Tests the log formatter for the streaming options: that a change report names
+ * <p>Tests the log formatter for the streaming options: that a change report names
  * only what changed, that the numeric sentinels are rendered as prose, and that
  * the continuation lines stay inside the log's line-length budget.
  */
@@ -18,7 +18,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * A copy that is not changed produces no diff at all, which is what keeps the
+     * <p>A copy that is not changed produces no diff at all, which is what keeps the
      * "nothing changed" log line to one line.
      */
     public void testNoChangesIsEmpty() {
@@ -26,7 +26,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * A changed option is reported as "label: old -&gt; new", and the options that
+     * <p>A changed option is reported as "label: old -&gt; new", and the options that
      * did not change are not repeated.
      */
     public void testOnlyChangedOptionsAreReported() {
@@ -45,7 +45,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * The sentinels are named in prose: a -1 read timeout never gives up, a 0
+     * <p>The sentinels are named in prose: a -1 read timeout never gives up, a 0
      * window cap is the Tuner's value, and no connection limit is unlimited.
      */
     public void testSentinelsAreProse() {
@@ -66,7 +66,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * A change small enough to round away in a scaled display is still reported,
+     * <p>A change small enough to round away in a scaled display is still reported,
      * because the diff compares the configured values and prints exact ones.
      */
     public void testChangeBelowDisplayRoundingIsReported() {
@@ -79,7 +79,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * A capped connection rate names only the periods that are capped, so a
+     * <p>A capped connection rate names only the periods that are capped, so a
      * per-minute limit does not print two zeroes.
      */
     public void testConnectionLimitsNameTheCappedPeriods() {
@@ -93,7 +93,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * Every measured value carries its unit, and no pair is written key=value.
+     * <p>Every measured value carries its unit, and no pair is written key=value.
      */
     public void testValuesCarryUnits() {
         String full = _opts.toString();
@@ -105,7 +105,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * The full dump is wrapped: no emitted line runs past the line-length budget
+     * <p>The full dump is wrapped: no emitted line runs past the line-length budget
      * and no line carries more pairs than the per-line cap.
      */
     public void testFullDumpIsWrapped() {
@@ -123,7 +123,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * Formats a byte count the way the formatter does, so the assertions above do
+     * <p>Formats a byte count the way the formatter does, so the assertions above do
      * not hard-code the value twice.
      *
      * @param bytes the count to format
@@ -134,7 +134,7 @@ public class ConnectionOptionsChangeTest extends TestCase {
     }
 
     /**
-     * Counts the " * "-separated key: value pairs on one rendered line.
+     * <p>Counts the " * "-separated key: value pairs on one rendered line.
      *
      * @param line one rendered continuation line
      * @return how many pairs it carries, 1 or more

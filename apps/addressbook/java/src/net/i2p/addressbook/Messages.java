@@ -4,23 +4,23 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Translate;
 
 /**
- * Provides translatable strings for the addressbook application.
+ * <p>Provides translatable strings for the addressbook application.
  */
 public class Messages {
-    /** The bundle name. */
+    /** <p>The bundle name. */
     static final String BUNDLE_NAME = "net.i2p.addressbook.messages";
-    /** Supplies the locale the translated strings are looked up in. */
+    /** <p>Supplies the locale the translated strings are looked up in. */
     private final I2PAppContext _context;
 
     /**
-     * Construct a Messages instance.
+     * <p>Construct a Messages instance.
      */
     public Messages() {
         _context = I2PAppContext.getGlobalContext();
     }
 
     /**
-     * Return the translated string for the given key.
+     * <p>Return the translated string for the given key.
      *
      * @param key the message key
      * @return the translated string
@@ -30,7 +30,7 @@ public class Messages {
     }
 
     /**
-     * Return the translated string for the given key.
+     * <p>Return the translated string for the given key.
      *
      * @param s the message key
      * @return the translated string
@@ -40,7 +40,7 @@ public class Messages {
     }
 
     /**
-     * Return the translated string for the given key, with one argument.
+     * <p>Return the translated string for the given key, with one argument.
      *
      * @param s the message key
      * @param o the argument to substitute
@@ -51,7 +51,7 @@ public class Messages {
     }
 
     /**
-     * Return the translated string for the given key, with two arguments.
+     * <p>Return the translated string for the given key, with two arguments.
      *
      * @param s the message key
      * @param o the first argument to substitute

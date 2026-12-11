@@ -6,7 +6,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins the pre-measurement initial RTO default and its clamp.
+ * <p>Pins the pre-measurement initial RTO default and its clamp.
  *
  * <p>The default must be high enough that a no-evidence SYN retransmit gives a
  * slow-but-alive hidden-service path its full round trip (i2pd's INITIAL_RTO is
@@ -17,19 +17,19 @@ import org.junit.Test;
  */
 public class ConnectionInitialRTODefaultTest {
 
-    /** Reset the static before each case — the Tuner may have moved it. */
+    /** <p>Reset the static before each case — the Tuner may have moved it. */
     @Before
     public void restoreDefault() {
         ConnectionOptions.setInitialRTO(9000);
     }
 
-    /** The un-tuned default is 9000ms, matching i2pd's INITIAL_RTO. */
+    /** <p>The un-tuned default is 9000ms, matching i2pd's INITIAL_RTO. */
     @Test
     public void testDefaultInitialRTO() {
         assertEquals(9000, ConnectionOptions.getInitialRTO());
     }
 
-    /** The Tuner may tighten the value within [500, 30000]. */
+    /** <p>The Tuner may tighten the value within [500, 30000]. */
     @Test
     public void testSetInitialRTOClearsLow() {
         ConnectionOptions.setInitialRTO(200);
@@ -38,7 +38,7 @@ public class ConnectionInitialRTODefaultTest {
         assertEquals(1000, ConnectionOptions.getInitialRTO());
     }
 
-    /** The Tuner may widen the value within [500, 30000]. */
+    /** <p>The Tuner may widen the value within [500, 30000]. */
     @Test
     public void testSetInitialRTOClearsHigh() {
         ConnectionOptions.setInitialRTO(40000);

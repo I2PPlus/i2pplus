@@ -20,7 +20,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.stat.RateStat;
 
 /**
- * Tests the executor's per-first-hop in-flight guard. A build whose first hop
+ * <p>Tests the executor's per-first-hop in-flight guard. A build whose first hop
  * (peer 0 for inbound, peer 1 for outbound) already carries a build, or has
  * been failing as a first hop, is re-configured over another peer; only when
  * the pool cannot offer a different hop is the build dropped. Dropping a
@@ -40,18 +40,18 @@ import net.i2p.stat.RateStat;
  */
 public class BuildExecutorPacingTest {
 
-    /** Shared context for the tests that need a live pool over a real context. */
+    /** <p>Shared context for the tests that need a live pool over a real context. */
     private static RouterContext _ctx;
 
     /**
-     * Holds no state of its own; the pool, executor and building map are built
+     * <p>Holds no state of its own; the pool, executor and building map are built
      * inside each case.
      */
     public BuildExecutorPacingTest() {
     }
 
     /**
-     * Build the shared context once for the class. It is null when the test
+     * <p>Build the shared context once for the class. It is null when the test
      * environment cannot create one, which every case treats as a skip.
      */
     @BeforeClass
@@ -60,7 +60,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Real pool over a real context; client (non-exploratory) settings so
+     * <p>Real pool over a real context; client (non-exploratory) settings so
      * the constructor's config-map refresh is skipped. Manager and peer
      * selector are mocks — they are never touched by the skipped path.
      *
@@ -75,7 +75,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Seed the pool's private in-progress list.
+     * <p>Seed the pool's private in-progress list.
      *
      * @param pool the pool whose private {@code _inProgress} list is seeded
      * @param cfg the config appended to that list, as if a build had just been
@@ -91,7 +91,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Seed the executor's building map with an in-flight build.
+     * <p>Seed the executor's building map with an in-flight build.
      *
      * @param exec the executor whose private {@code _currentlyBuildingMap} is seeded
      * @param inFlight the config registered in the map, keyed by its reply message id
@@ -112,7 +112,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * The removeInProgress() method must remove only the matching config, leaving
+     * <p>The removeInProgress() method must remove only the matching config, leaving
      * unrelated in-progress builds untouched.
      *
      * @throws Exception on reflection failure seeding the pool's private in-progress list
@@ -135,7 +135,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Removing a config that is not in the list must be a silent no-op.
+     * <p>Removing a config that is not in the list must be a silent no-op.
      *
      * @throws Exception not expected; the body only builds the config and asserts
      */
@@ -151,7 +151,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * A build whose first-hop peer already has a build in flight, on a pool
+     * <p>A build whose first-hop peer already has a build in flight, on a pool
      * that cannot select any other hop, is dropped: it is removed from the
      * pool's in-progress list and never added to the executor's building map.
      * Regression test for the leak where a dropped config stayed in
@@ -182,7 +182,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * A build to a different first hop than every in-flight build is not
+     * <p>A build to a different first hop than every in-flight build is not
      * skipped — bursting to distinct peers is allowed.
      *
      * @throws Exception on reflection failure seeding the building map or invoking the guard
@@ -210,7 +210,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Emergency builds bypass the guard: with setBypassPacing, a build to a
+     * <p>Emergency builds bypass the guard: with setBypassPacing, a build to a
      * busy first hop is still allowed, so a collapsed pool recovers.
      *
      * @throws Exception on reflection failure seeding the building map or invoking the guard
@@ -238,7 +238,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * A build whose first hop is busy is kept when the pool can offer another
+     * <p>A build whose first hop is busy is kept when the pool can offer another
      * one: the retry is configured with the gated hop excluded, the original
      * config leaves the pool's in-progress list, and the replacement gets as
      * far as the dispatch path.
@@ -282,7 +282,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * The walk is bounded. A pool that can only ever offer the hop that is
+     * <p>The walk is bounded. A pool that can only ever offer the hop that is
      * already gated gives up after {@link BuildExecutor#FIRST_HOP_RESELECT_LIMIT}
      * re-selections, and every config it touched is taken out of the pool's
      * in-progress list, so a busy hop cannot hold the pool's build slots open.
@@ -325,7 +325,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * When selection cannot offer any hop at all, the build is dropped rather
+     * <p>When selection cannot offer any hop at all, the build is dropped rather
      * than dispatched onto the gated one — the re-select path must not become a
      * way around the guard.
      *
@@ -358,7 +358,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * A pool mock the walk can drive. Selection is stubbed per test; the
+     * <p>A pool mock the walk can drive. Selection is stubbed per test; the
      * config constructor reads the pool's settings, so the mock has to carry
      * real ones.
      *
@@ -371,7 +371,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * A distinct peer hash to use as a first hop.
+     * <p>A distinct peer hash to use as a first hop.
      *
      * @param b the first byte, making the hash unique among the test's hops
      * @return a 32-byte hash starting with {@code b}
@@ -383,7 +383,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Events recorded against a stat since its context was created. Each test
+     * <p>Events recorded against a stat since its context was created. Each test
      * builds its own context, so the class's other tests cannot feed it.
      *
      * @param ctx the context whose stat manager to read
@@ -397,7 +397,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Reflect the private guard method.
+     * <p>Reflect the private guard method.
      *
      * @param exec the executor to invoke the guard on
      * @param cfg the config whose peer 0 is matched against the building map
@@ -413,7 +413,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * Reflect the executor's per-hop last-dispatch map, the state the dispatch
+     * <p>Reflect the executor's per-hop last-dispatch map, the state the dispatch
      * spacing guard reads.
      *
      * @param exec the executor whose private {@code _lastDispatchTime} is read
@@ -429,7 +429,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * The dispatch spacing guard, as a pure decision: a hop never dispatched to
+     * <p>The dispatch spacing guard, as a pure decision: a hop never dispatched to
      * is clear, a hop inside the window is held for the rest of it, and a hop at
      * or past the window is clear again. The boundary matters because the caller
      * drops the build rather than waiting, so a window measured one ms wrong
@@ -452,7 +452,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * A build whose first hop was sent a request inside the spacing window is
+     * <p>A build whose first hop was sent a request inside the spacing window is
      * held, and when the pool has no other hop to offer it is dropped and
      * counted as a spacing loss rather than a pacing one. The count is the
      * point: measured live on 2026-11-27 this guard discarded about 2,500
@@ -487,7 +487,7 @@ public class BuildExecutorPacingTest {
     }
 
     /**
-     * A hop outside the spacing window dispatches, and is recorded as dispatched
+     * <p>A hop outside the spacing window dispatches, and is recorded as dispatched
      * so a second build to it inside the window is the one that gets held. Without
      * the record the guard would never fire at all, and without the count the
      * first build would be dropped for nothing.

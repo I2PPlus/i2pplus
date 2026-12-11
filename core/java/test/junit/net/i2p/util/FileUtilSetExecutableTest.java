@@ -15,7 +15,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Tests for adding the execute bit to a file an update wrote. Pins that a
+ * <p>Tests for adding the execute bit to a file an update wrote. Pins that a
  * non-runnable file is made runnable, that a runnable one is left exactly as it
  * was rather than widened to every account, and that a missing file is reported
  * rather than thrown over.
@@ -25,19 +25,19 @@ import org.junit.rules.TemporaryFolder;
 public class FileUtilSetExecutableTest {
 
     /**
-     * This test class holds only static checks against files in a temporary
+     * <p>This test class holds only static checks against files in a temporary
      * folder, so it carries no state of its own.
      */
     public FileUtilSetExecutableTest() {}
 
     /**
-     * Holds the files whose permissions the tests read back.
+     * <p>Holds the files whose permissions the tests read back.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * Not runnable for anyone: the form a file extracted from an update arrives
+     * <p>Not runnable for anyone: the form a file extracted from an update arrives
      * in, and the one the execute bit is added to.
      */
     private static final Set<PosixFilePermission> READ_WRITE_ONLY =
@@ -45,7 +45,7 @@ public class FileUtilSetExecutableTest {
                    PosixFilePermission.GROUP_READ);
 
     /**
-     * Runnable, and only for its owner: what an install's own umask gives a
+     * <p>Runnable, and only for its owner: what an install's own umask gives a
      * script, and what must not be widened by setting the bit again.
      */
     private static final Set<PosixFilePermission> OWNER_EXECUTABLE =
@@ -53,7 +53,7 @@ public class FileUtilSetExecutableTest {
                    PosixFilePermission.OWNER_EXECUTE);
 
     /**
-     * A file written by an update, which is not runnable until the execute bit is
+     * <p>A file written by an update, which is not runnable until the execute bit is
      * added, becomes runnable.
      *
      * @throws Exception on a temporary folder or write failure
@@ -70,7 +70,7 @@ public class FileUtilSetExecutableTest {
     }
 
     /**
-     * A file that is already runnable keeps the permissions it has: setting the
+     * <p>A file that is already runnable keeps the permissions it has: setting the
      * bit again would add it for the group and for everyone else.
      *
      * @throws Exception on a temporary folder, write or attribute failure
@@ -87,7 +87,7 @@ public class FileUtilSetExecutableTest {
     }
 
     /**
-     * A file that is not there is reported as not runnable, and nothing is
+     * <p>A file that is not there is reported as not runnable, and nothing is
      * created in its place.
      *
      * @throws Exception on a temporary folder failure

@@ -8,25 +8,25 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.ShortBufferException;
 
 /**
- * Symmetric state for helping manage a Noise handshake.
+ * <p>Symmetric state for helping manage a Noise handshake.
  */
 class SymmetricState implements Destroyable, Cloneable {
 
-    /** The cipher state, unused until the handshake ends. */
+    /** <p>The cipher state, unused until the handshake ends. */
     private final CipherState cipher;
-    /** The hash used for the handshake. */
+    /** <p>The hash used for the handshake. */
     private final MessageDigest hash;
-    /** The chaining key. */
+    /** <p>The chaining key. */
     private final byte[] ck;
-    /** The handshake hash. */
+    /** <p>The handshake hash. */
     private final byte[] h;
-    /** The handshake hash before the last mix. */
+    /** <p>The handshake hash before the last mix. */
     private final byte[] prev_h;
-    /** True once the state's keys have been wiped. */
+    /** <p>True once the state's keys have been wiped. */
     private boolean isDestroyed;
 
     /**
-     * Constructs a new symmetric state object.
+     * <p>Constructs a new symmetric state object.
      *
      * @param patternId the handshake pattern naming the cipher, hash and initial chaining key to use
      * @throws NoSuchAlgorithmException The cipher or hash algorithm in the
@@ -43,7 +43,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Copy constructor for cloning
+     * <p>Copy constructor for cloning
      *
      * @param o the state whose cipher, hash, chaining key and handshake hash are copied
      * @throws CloneNotSupportedException if the cipher state cannot be cloned
@@ -58,7 +58,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Gets the name of the Noise protocol.
+     * <p>Gets the name of the Noise protocol.
      *
      * @return The protocol name.
      */
@@ -68,7 +68,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Gets the length of MAC values in the current state.
+     * <p>Gets the length of MAC values in the current state.
      *
      * @return The length of the MAC value for the underlying cipher
      *         or zero if the cipher has not yet been initialized with a key.
@@ -79,7 +79,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Mixes data into the chaining key.
+     * <p>Mixes data into the chaining key.
      *
      * @param data The buffer containing the data to mix in.
      * @param offset The offset of the first data byte to mix in.
@@ -98,7 +98,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Mixes data into the handshake hash.
+     * <p>Mixes data into the handshake hash.
      *
      * @param data The buffer containing the data to mix in.
      * @param offset The offset of the first data byte to mix in.
@@ -110,7 +110,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Mixes a pre-shared key into the chaining key and handshake hash.
+     * <p>Mixes a pre-shared key into the chaining key and handshake hash.
      *
      * @param key The pre-shared key value.
      */
@@ -126,7 +126,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Mixes a pre-supplied public key into the handshake hash.
+     * <p>Mixes a pre-supplied public key into the handshake hash.
      *
      * @param dh The object containing the public key.
      */
@@ -142,7 +142,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Mixes a pre-supplied public key into the chaining key.
+     * <p>Mixes a pre-supplied public key into the chaining key.
      *
      * @param dh The object containing the public key.
      */
@@ -158,7 +158,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Encrypts a block of plaintext and mixes the ciphertext into the handshake hash.
+     * <p>Encrypts a block of plaintext and mixes the ciphertext into the handshake hash.
      *
      * @param plaintext The buffer containing the plaintext to encrypt.
      * @param plaintextOffset The offset within the plaintext buffer of the
@@ -188,7 +188,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * I2P - Same as encryptAndHash() but without the post-mixHash(), for N only.
+     * <p>I2P - Same as encryptAndHash() but without the post-mixHash(), for N only.
      *
      * @param plaintext The buffer containing the plaintext to encrypt.
      * @param plaintextOffset The offset within the plaintext buffer of the first byte of plaintext data.
@@ -206,7 +206,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Decrypts a block of ciphertext and mixes it into the handshake hash.
+     * <p>Decrypts a block of ciphertext and mixes it into the handshake hash.
      *
      * @param ciphertext The buffer containing the ciphertext to decrypt.
      * @param ciphertextOffset The offset within the ciphertext buffer of
@@ -236,7 +236,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * I2P - Same as decryptAndHash() but without the post-mixHash(), for N only.
+     * <p>I2P - Same as decryptAndHash() but without the post-mixHash(), for N only.
      *
      * @param ciphertext The buffer containing the ciphertext and MAC tag to decrypt.
      * @param ciphertextOffset The offset within the ciphertext buffer of the first byte of ciphertext data.
@@ -254,7 +254,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Splits the symmetric state into two ciphers for session encryption.
+     * <p>Splits the symmetric state into two ciphers for session encryption.
      *
      * @return The pair of ciphers for sending and receiving.
      */
@@ -264,7 +264,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Splits the symmetric state into two ciphers for session encryption,
+     * <p>Splits the symmetric state into two ciphers for session encryption,
      * and optionally mixes in a secondary symmetric key.
      *
      * @param secondaryKey The buffer containing the secondary key.
@@ -310,7 +310,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Gets the current value of the handshake hash.
+     * <p>Gets the current value of the handshake hash.
      *
      * @return The handshake hash.  This must not be modified by the caller.
      *
@@ -339,7 +339,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Hashes two data buffers.
+     * <p>Hashes two data buffers.
      *
      * @param data1 The buffer containing the first data to hash.
      * @param offset1 Offset into the first data buffer of the first byte to hash.
@@ -368,7 +368,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Computes a HMAC value using key and data values.
+     * <p>Computes a HMAC value using key and data values.
      *
      * @param key The buffer that contains the key.
      * @param keyOffset The offset of the key in the key buffer.
@@ -420,7 +420,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * Computes a HKDF value.
+     * <p>Computes a HKDF value.
      *
      * @param key The buffer that contains the key.
      * @param keyOffset The offset of the key in the key buffer.
@@ -460,7 +460,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * I2P for getting chaining key for siphash calculation
+     * <p>I2P for getting chaining key for siphash calculation
      * @return a copy of the current chaining key, so callers cannot modify the state
      */
     public byte[] getChainingKey() {
@@ -470,7 +470,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * I2P
+     * <p>I2P
      * @since 0.9.44
      */
     @Override
@@ -479,7 +479,7 @@ class SymmetricState implements Destroyable, Cloneable {
     }
 
     /**
-     * I2P debug. The chaining key is deliberately not rendered - it is secret
+     * <p>I2P debug. The chaining key is deliberately not rendered - it is secret
      * material, from which the session keys are derived - while the transcript
      * hash is public and is what correlates a handshake in the logs.
      */

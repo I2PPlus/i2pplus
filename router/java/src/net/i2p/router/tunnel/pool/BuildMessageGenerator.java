@@ -22,17 +22,17 @@ import net.i2p.router.tunnel.HopConfig;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Fill in the encrypted BuildRequestRecords in a TunnelBuildMessage.
+ * <p>Fill in the encrypted BuildRequestRecords in a TunnelBuildMessage.
  *
  * @since 0.9.51 moved to {@code tunnel.pool} package
  */
 abstract class BuildMessageGenerator {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private BuildMessageGenerator() {}
 
     /**
-     * Place the asymmetrically encrypted record in the specified record slot,
+     * <p>Place the asymmetrically encrypted record in the specified record slot,
      * containing the hop's configuration (as well as the reply info, if it is an outbound endpoint).
      *
      * @param recordNum the record number to place this record in
@@ -99,7 +99,7 @@ abstract class BuildMessageGenerator {
     }
 
     /**
-     * Create an unencrypted build request record for a tunnel hop.
+     * <p>Create an unencrypted build request record for a tunnel hop.
      * Returns null if hop &gt;= cfg.length.
      *
      * @param ctx the I2P application context
@@ -188,7 +188,7 @@ abstract class BuildMessageGenerator {
     }
 
     /**
-     * Encrypt the records so their hop ident is visible at the appropriate times.
+     * <p>Encrypt the records so their hop ident is visible at the appropriate times.
      * <p>
      * Note that this layer-encrypts the build records for the message in-place.
      * Only call this once for a given message.
@@ -237,7 +237,7 @@ abstract class BuildMessageGenerator {
     }
 
     /**
-     * Check if a hop should have a blank (random) record.
+     * <p>Check if a hop should have a blank (random) record.
      * Used for zero-hop tunnels or places where we don't need encryption.
      *
      * @param cfg the tunnel creator configuration

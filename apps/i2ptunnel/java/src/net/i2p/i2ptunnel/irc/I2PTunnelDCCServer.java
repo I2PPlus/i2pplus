@@ -19,7 +19,7 @@ import net.i2p.i2ptunnel.Logging;
 import net.i2p.util.EventDispatcher;
 
 /**
- * A standard server that only answers for registered ports,
+ * <p>A standard server that only answers for registered ports,
  * and each port can only be used once.
  * <pre>
  *
@@ -37,16 +37,16 @@ import net.i2p.util.EventDispatcher;
  */
 public class I2PTunnelDCCServer extends I2PTunnelServer {
 
-    /** Key is the server's local I2P port. */
+    /** <p>Key is the server's local I2P port. */
     private final ConcurrentHashMap<Integer, LocalAddress> _outgoing;
-    /** Key is the server's local I2P port. */
+    /** <p>Key is the server's local I2P port. */
     private final ConcurrentHashMap<Integer, LocalAddress> _active;
-    /** Key is the server's local I2P port. */
+    /** <p>Key is the server's local I2P port. */
     private final ConcurrentHashMap<Integer, LocalAddress> _resume;
-    /** The open DCC sockets. */
+    /** <p>The open DCC sockets. */
     private final List<I2PSocket> _sockList;
 
-    /** Just to keep super() happy. */
+    /** <p>Just to keep super() happy. */
     private static final InetAddress DUMMY;
     static {
         InetAddress dummy = null;
@@ -56,21 +56,21 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
         DUMMY = dummy;
     }
 
-    /** Smallest DCC port accepted. */
+    /** <p>Smallest DCC port accepted. */
     private static final int MIN_I2P_PORT = 1;
-    /** Largest DCC port accepted. */
+    /** <p>Largest DCC port accepted. */
     private static final int MAX_I2P_PORT = 65535;
-    /** Outgoing DCC connections allowed pending. */
+    /** <p>Outgoing DCC connections allowed pending. */
     private static final int MAX_OUTGOING_PENDING = 20;
-    /** Outgoing DCC connections allowed open. */
+    /** <p>Outgoing DCC connections allowed open. */
     private static final int MAX_OUTGOING_ACTIVE = 20;
-    /** Time before an unused local address expires. */
+    /** <p>Time before an unused local address expires. */
     private static final long OUTBOUND_EXPIRE = 30*(long) 60*1000;
-    /** Default idle time before a DCC socket is dropped. */
+    /** <p>Default idle time before a DCC socket is dropped. */
     private static final long DEFAULT_DCC_READ_TIMEOUT = -1;
 
     /**
-     * There's no support for unsolicited incoming I2P connections,
+     * <p>There's no support for unsolicited incoming I2P connections,
      * so there's no server host or port parameters.
      *
      * @param sktMgr an existing socket manager
@@ -91,7 +91,7 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
     }
 
     /**
-     * An incoming DCC connection, only accept for a known port.
+     * <p>An incoming DCC connection, only accept for a known port.
      * Passed through without filtering.
      *
      * @param socket the incoming I2P socket connection
@@ -149,7 +149,7 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
     }
 
     /**
-     * Closes all connections and clears all pending/outgoing/active maps.
+     * <p>Closes all connections and clears all pending/outgoing/active maps.
      *
      * @param forced unused, for interface compatibility
      * @return true if closed successfully
@@ -170,7 +170,7 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
     }
 
     /**
-     * An outgoing DCC request.
+     * <p>An outgoing DCC request.
      *
      * @param ip local irc client IP
      * @param port local irc client port
@@ -182,7 +182,7 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
     }
 
     /**
-     * Register an outgoing DCC session, returning its id.
+     * <p>Register an outgoing DCC session, returning its id.
      *
      * @param ip local irc client IP
      * @param port local dcc server I2P port or 0 to pick one at random
@@ -224,7 +224,7 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
     }
 
     /**
-     * An incoming RESUME request.
+     * <p>An incoming RESUME request.
      *
      * @param port local dcc server I2P port
      * @return local IRC client DCC port or -1 on error
@@ -247,7 +247,7 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
     }
 
     /**
-     * An outgoing ACCEPT response.
+     * <p>An outgoing ACCEPT response.
      *
      * @param port local irc client DCC port
      * @return local DCC server i2p port or -1 on error
@@ -265,7 +265,7 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
         return -1;
     }
 
-    /** Drops the expired outgoing DCC connections, including unanswered RESUME reservations. */
+    /** <p>Drops the expired outgoing DCC connections, including unanswered RESUME reservations. */
     private void expireOutbound() {
         for (Iterator<LocalAddress> iter = _outgoing.values().iterator(); iter.hasNext(); ) {
             LocalAddress a = iter.next();
@@ -287,19 +287,19 @@ public class I2PTunnelDCCServer extends I2PTunnelServer {
         }
     }
 
-    /** One local address handed out for a DCC connection. */
+    /** <p>One local address handed out for a DCC connection. */
     private static class LocalAddress {
-        /** The fake address sent to the peer. */
+        /** <p>The fake address sent to the peer. */
         public final InetAddress ia;
-        /** The fake port sent to the peer. */
+        /** <p>The fake port sent to the peer. */
         public final int port;
-        /** When the address expires if unused. */
+        /** <p>When the address expires if unused. */
         public long expire;
-        /** The socket connected to the address, once opened. */
+        /** <p>The socket connected to the address, once opened. */
         public I2PSocket socket;
 
         /**
-         * Records one local address.
+         * <p>Records one local address.
          *
          * @param a the fake address sent to the peer
          * @param p the fake port sent to the peer

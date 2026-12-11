@@ -20,7 +20,7 @@ import net.i2p.util.Log;
 import net.i2p.util.PortMapper;
 
 /**
- * Listen for connections on the specified port, and toss them onto the client manager's
+ * <p>Listen for connections on the specified port, and toss them onto the client manager's
  * set of connections once they are established.
  * <p>
  * This is not used for internal (in-JVM) connections - see {@link ClientManager} and QueuedClientConnectionRunner.
@@ -30,28 +30,28 @@ import net.i2p.util.PortMapper;
  *
  */
 class ClientListenerRunner implements Runnable {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     protected final Log _log;
-    /** Router context. */
+    /** <p>Router context. */
     protected final RouterContext _context;
-    /** Client manager. */
+    /** <p>Client manager. */
     protected final ClientManager _manager;
-    /** Server socket for accepting connections. */
+    /** <p>Server socket for accepting connections. */
     protected ServerSocket _socket;
-    /** Port to listen on. */
+    /** <p>Port to listen on. */
     protected final int _port;
-    /** Whether to bind on all interfaces. */
+    /** <p>Whether to bind on all interfaces. */
     protected final boolean _bindAllInterfaces;
-    /** Whether the runner is running. */
+    /** <p>Whether the runner is running. */
     protected volatile boolean _running;
-    /** Whether the socket is currently listening. */
+    /** <p>Whether the socket is currently listening. */
     protected volatile boolean _listening;
 
-    /** Property to control binding to all interfaces. */
+    /** <p>Property to control binding to all interfaces. */
     public static final String BIND_ALL_INTERFACES = "i2cp.tcp.bindAllInterfaces";
 
     /**
-     * Create a new client listener runner for the given port.
+     * <p>Create a new client listener runner for the given port.
      *
      * @param context the router context
      * @param manager the client manager
@@ -66,14 +66,14 @@ class ClientListenerRunner implements Runnable {
     }
 
     /**
-     * Check if the listener is currently running and listening.
+     * <p>Check if the listener is currently running and listening.
      *
      * @return true if the listener is currently running and listening
      */
     public boolean isListening() { return _running && _listening; }
 
     /**
-     * A ServerSocket for this listener.
+     * <p>A ServerSocket for this listener.
      * Split out so it can be overridden for SSL.
      *
      * @return the socket this listener is bound to
@@ -97,7 +97,7 @@ class ClientListenerRunner implements Runnable {
     public void run() { runServer(); }
 
     /**
-     * Start up the socket listener, listens for connections, and
+     * <p>Start up the socket listener, listens for connections, and
      * fires those connections off via {@link #runConnection runConnection}.
      * This only returns if the socket cannot be opened or there is a catastrophic
      * failure.
@@ -177,7 +177,7 @@ class ClientListenerRunner implements Runnable {
     }
 
     /**
-     * Just so unit tests don't NPE, where the router could be null.
+     * <p>Just so unit tests don't NPE, where the router could be null.
      *
      * @return true if the router is running, or absent entirely so unit tests do not NPE
      * @since 0.9.20
@@ -187,11 +187,11 @@ class ClientListenerRunner implements Runnable {
         return r == null || r.isAlive();
     }
 
-    /** Give the i2cp client 5 seconds to show that they're really i2cp clients. */
+    /** <p>Give the i2cp client 5 seconds to show that they're really i2cp clients. */
     protected static final int CONNECT_TIMEOUT = 5*1000;
 
     /**
-     * Verify the first byte.
+     * <p>Verify the first byte.
      *
      * @param socket the accepted connection to probe for the I2CP protocol byte
      * @return true if the first byte is the I2CP protocol byte
@@ -210,6 +210,7 @@ class ClientListenerRunner implements Runnable {
     }
 
     /**
+     * <p>
      * Handle the connection by passing it off to a {@link ClientConnectionRunner ClientConnectionRunner}.
      *
      * @param socket the accepted socket connection
@@ -219,7 +220,7 @@ class ClientListenerRunner implements Runnable {
         _manager.registerConnection(runner);
     }
 
-    /** Stop listening for connections. */
+    /** <p>Stop listening for connections. */
     public void stopListening() {
         _running = false;
         if (_socket != null) try {

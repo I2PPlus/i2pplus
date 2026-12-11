@@ -19,20 +19,20 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 
 /**
- * Singleton for whatever PRNG i2p uses.
+ * <p>Singleton for whatever PRNG i2p uses.
  *
  */
 public class RandomSource extends SecureRandom implements EntropyHarvester {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
     /**
-     * The context this generator was created for.
+     * <p>The context this generator was created for.
      */
     protected final transient I2PAppContext _context;
 
     /**
-     * Deprecated - do not instantiate this directly, as you won't get the
+     * <p>Deprecated - do not instantiate this directly, as you won't get the
      * good one (Fortuna). Use {@link #getInstance()} or
      * {@link net.i2p.I2PAppContext#getGlobalContext}{@code random()} to get the FortunaRandomSource
      * instance.
@@ -45,7 +45,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * Singleton for whatever PRNG i2p uses.
+     * <p>Singleton for whatever PRNG i2p uses.
      * Same as {@link net.i2p.I2PAppContext#getGlobalContext}{@code random()};
      * use context.random() if you have a context already.
      *
@@ -56,6 +56,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
+     * <p>
      * According to the java docs (<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Random.html#nextInt(int)">Random.nextInt(int)</a>)
      * nextInt(n) should return a number between 0 and n (including 0 and excluding n).  However, their pseudocode,
      * as well as sun's, kaffe's, and classpath's implementation INCLUDES NEGATIVE VALUES.
@@ -74,7 +75,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * This code unused, see FortunaRandomSource override.
+     * <p>This code unused, see FortunaRandomSource override.
      *
      * @return all possible int values, positive and negative
      * @since 0.9.54
@@ -84,7 +85,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * Like the modified nextInt, nextLong(n) returns a random number from 0 through n,
+     * <p>Like the modified nextInt, nextLong(n) returns a random number from 0 through n,
      * including 0, excluding n.
      * <p>
      * This code unused, see FortunaRandomSource override
@@ -101,7 +102,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * Not part of java.util.SecureRandom, but added since Fortuna supports it.
+     * <p>Not part of java.util.SecureRandom, but added since Fortuna supports it.
      * <p>
      * This code unused, see FortunaRandomSource override.
      *
@@ -122,7 +123,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * This random source as an entropy harvester.
+     * <p>This random source as an entropy harvester.
      *
      * @return this source, since a PRNG is its own harvester
      */
@@ -131,7 +132,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * Feed the given entropy into the generator.
+     * <p>Feed the given entropy into the generator.
      */
     @Override
     public void feedEntropy(String source, long data, int bitoffset, int bits) {
@@ -139,7 +140,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * Feed the given entropy into the generator.
+     * <p>Feed the given entropy into the generator.
      */
     @Override
     public void feedEntropy(String source, byte[] data, int offset, int len) {
@@ -151,7 +152,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * May block up to 10 seconds.
+     * <p>May block up to 10 seconds.
      */
     public void loadSeed() {
         byte[] buf = new byte[1024];
@@ -159,7 +160,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * Save the current state as a new seed.
+     * <p>Save the current state as a new seed.
      */
     public void saveSeed() {
         byte[] buf = new byte[1024];
@@ -167,11 +168,11 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
         writeSeed(buf);
     }
 
-    /** File the seed is saved between runs. */
+    /** <p>File the seed is saved between runs. */
     private static final String SEEDFILE = "prngseed.rnd";
 
     /**
-     * Write the seed to the seed file.
+     * <p>Write the seed to the seed file.
      *
      * @param buf the seed bytes to store; a failure to write is ignored
      */
@@ -185,7 +186,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * May block up to 10 seconds.
+     * <p>May block up to 10 seconds.
      *
      * @param buf the buffer to receive the merged seed; its size bounds the amount read
      * @return true if any entropy source contributed, false if the buffer is still all zeros
@@ -220,20 +221,20 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * Thread to prevent hanging on init,
+     * <p>Thread to prevent hanging on init,
      * presumably due to /dev/random blocking,
      * which is common in VMs.
      *
      * @since 0.9.18
      */
     private static class SecureRandomInit implements Runnable {
-        /** Bytes read to seed the random. */
+        /** <p>Bytes read to seed the random. */
         private final byte[] buf;
-        /** How many bytes to read for the seed. */
+        /** <p>How many bytes to read for the seed. */
         private static final int SZ = 64;
 
         /**
-         * Wraps the buffer that the background secure random seed is written into.
+         * <p>Wraps the buffer that the background secure random seed is written into.
          *
          * @param buf the buffer to fill with secure random bytes
          */
@@ -242,7 +243,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
         }
 
         /**
-         * Fill the buffer from the system secure random source.
+         * <p>Fill the buffer from the system secure random source.
          */
         @Override
         public void run() {
@@ -262,7 +263,7 @@ public class RandomSource extends SecureRandom implements EntropyHarvester {
     }
 
     /**
-     * XORs the seed into buf.
+     * <p>XORs the seed into buf.
      *
      * @param f the seed file to read; its first {@code buf.length} bytes are XORed in
      * @param buf the buffer to XOR the seed bytes into

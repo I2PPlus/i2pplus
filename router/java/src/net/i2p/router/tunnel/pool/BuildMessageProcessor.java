@@ -22,7 +22,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Receive the build message at a certain hop, decrypt its encrypted record,
+ * <p>Receive the build message at a certain hop, decrypt its encrypted record,
  * read the enclosed tunnel request, decide how to reply, write the reply,
  * encrypt the reply record, and return a TunnelBuildMessage to forward on to
  * the next hop.
@@ -35,24 +35,24 @@ import net.i2p.util.SystemVersion;
 class BuildMessageProcessor {
 
     /**
-     * Stat name for a build request record whose reply key had already been seen
+     * <p>Stat name for a build request record whose reply key had already been seen
      * by the duplicate filter - the same build arriving twice, from a retransmit
      * or from a peer that did not get its reply.
      */
     static final String STAT_REQUEST_DUP = "tunnel.buildRequestDup";
 
     /**
-     * Stat name for a build request record carrying the all-zero invalid reply
+     * <p>Stat name for a build request record carrying the all-zero invalid reply
      * key sentinel, which the spec forbids and only a buggy implementation
      * sends - the in-tree comment names i2pd.
      */
     static final String STAT_REQUEST_BAD_REPLY_KEY = "tunnel.buildRequestBadReplyKey";
 
-    /** Rate stat periods for the two counters this class writes. */
+    /** <p>Rate stat periods for the two counters this class writes. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Create the counters the decrypt path writes.
+     * <p>Create the counters the decrypt path writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so both of these
@@ -78,15 +78,15 @@ class BuildMessageProcessor {
                                      "Tunnels [Participating]", RATES);
     }
 
-    /** The router context the builds happen in. */
+    /** <p>The router context the builds happen in. */
     private final RouterContext ctx;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log;
-    /** Build ids already seen, to drop duplicates. */
+    /** <p>Build ids already seen, to drop duplicates. */
     private final DecayingBloomFilter _filter;
 
     /**
-     * Creates a new BuildMessageProcessor.
+     * <p>Creates a new BuildMessageProcessor.
      * @param ctx the router context
      */
     public BuildMessageProcessor(RouterContext ctx) {
@@ -97,7 +97,7 @@ class BuildMessageProcessor {
     }
 
     /**
-     * For N typical part tunnels and rejecting 50%, that's 12N requests per hour.
+     * <p>For N typical part tunnels and rejecting 50%, that's 12N requests per hour.
      * This is the equivalent of (12N/600) KBps through the IVValidator filter.
      * <p>
      * Target false positive rate is 1E-5 or lower.
@@ -156,7 +156,7 @@ class BuildMessageProcessor {
     }
 
     /**
-     * Decrypt the record targeting us, encrypting all of the other records with the included
+     * <p>Decrypt the record targeting us, encrypting all of the other records with the included
      * reply key and IV.  The original, encrypted record targeting us is removed from the request
      * message (so that the reply can be placed in that position after going through the decrypted
      * request record).

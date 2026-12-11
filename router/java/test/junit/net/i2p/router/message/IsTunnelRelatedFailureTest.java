@@ -8,7 +8,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.i2cp.MessageStatusMessage;
 
 /**
- * Unit tests for the pure decision helpers
+ * <p>Unit tests for the pure decision helpers
  * {@link OutboundClientMessageOneShotJob#isTunnelRelatedFailure(int)},
  * {@link OutboundClientMessageOneShotJob#isSoftSendFailure(int)},
  * {@link OutboundClientMessageOneShotJob#isPoolStarvationFailure(int)} and

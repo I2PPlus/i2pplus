@@ -5,7 +5,7 @@ import net.i2p.crypto.elgamal.spec.ElGamalParameterSpec;
 import javax.crypto.interfaces.DHKey;
 
 /**
- * Base interface for ElGamal cryptographic keys used in I2P.
+ * <p>Base interface for ElGamal cryptographic keys used in I2P.
  * <p>
  * ElGamal is a public-key cryptosystem used in I2P for encrypting
  * session keys and messages. This interface defines the common contract for
@@ -19,7 +19,7 @@ import javax.crypto.interfaces.DHKey;
  */
 public interface ElGamalKey extends DHKey {
     /**
-     * The ElGamal parameters for this key.
+     * <p>The ElGamal parameters for this key.
      *
      * @return the ElGamal group parameters this key belongs to
      */

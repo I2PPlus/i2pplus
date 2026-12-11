@@ -4,12 +4,12 @@ import net.i2p.client.streaming.I2PSocketManager;
 import net.i2p.util.EventDispatcher;
 
 /**
- * HTTP proxy reusing server's I2PSocketManager without outproxy capability.
+ * <p>HTTP proxy reusing server's I2PSocketManager without outproxy capability.
  */
 public class I2PTunnelHTTPBidirProxy extends I2PTunnelHTTPClient implements Runnable {
 
     /**
-     * Create a bidirectional HTTP proxy tunnel on localPort, reusing the
+     * <p>Create a bidirectional HTTP proxy tunnel on localPort, reusing the
      * server's existing I2P socket manager.
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call startRunning() for that.

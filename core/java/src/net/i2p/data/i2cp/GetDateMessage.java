@@ -18,7 +18,7 @@ import net.i2p.util.ByteArrayStream;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Request the other side to send us what they think the current time is.
+ * <p>Request the other side to send us what they think the current time is.
  * Only supported from client to router.
  * <p>
  * Since 0.8.7, optionally include a version string.
@@ -26,23 +26,23 @@ import net.i2p.util.OrderedProperties;
  */
 public class GetDateMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type ID written to the wire header.
+     * <p>I2CP message type ID written to the wire header.
      */
     public static final int MESSAGE_TYPE = 32;
-    /** Version string of the client asking. */
+    /** <p>Version string of the client asking. */
     private String _version;
-    /** Configuration options of the client asking. */
+    /** <p>Configuration options of the client asking. */
     private Properties _options;
 
     /**
-     * Builds an empty time request; used by I2CP deserialization.
+     * <p>Builds an empty time request; used by I2CP deserialization.
      */
     public GetDateMessage() {
         super();
     }
 
     /**
-     * Client's version String to be sent to the router; may be null.
+     * <p>Client's version String to be sent to the router; may be null.
      * @param version the client's version String to be sent to the router; may be null
      * @since 0.8.7
      */
@@ -52,7 +52,7 @@ public class GetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Defaults in GetDateMessage options are, in general, NOT honored.
+     * <p>Defaults in GetDateMessage options are, in general, NOT honored.
      * Defaults are not serialized out-of-JVM, and the router does not recognize defaults in-JVM.
      * Client side must promote defaults to the primary map.
      *
@@ -72,7 +72,7 @@ public class GetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the protocol version.
+     * <p>Gets the protocol version.
      *
      * @return may be null
      * @since 0.8.7
@@ -82,7 +82,7 @@ public class GetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Retrieve any configuration options for the connection.
+     * <p>Retrieve any configuration options for the connection.
      * Primarily for authentication.
      *
      * @return may be null
@@ -93,7 +93,7 @@ public class GetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -110,7 +110,7 @@ public class GetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -126,14 +126,14 @@ public class GetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * I2CP message type sent for this message.
+     * <p>I2CP message type sent for this message.
      * @return the I2CP type number of this message
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder();

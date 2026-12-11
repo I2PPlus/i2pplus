@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What the timer says when it puts a recurring event back on the schedule.
+ * <p>What the timer says when it puts a recurring event back on the schedule.
  *
  * <p>"Rescheduling after run: RetransmitEvent" ran at info once per run of every
  * recurring timer - 2,700 records in an 18-minute ring - and named neither the
@@ -19,13 +19,13 @@ import org.junit.Test;
 public class SimpleTimer2RescheduleTest {
 
     /**
-     * Runs the cases. The helper under test is static and holds nothing beyond
+     * <p>Runs the cases. The helper under test is static and holds nothing beyond
      * the event's name.
      */
     public SimpleTimer2RescheduleTest() {
     }
 
-    /** A recurring event, named so the line has something to print. */
+    /** <p>A recurring event, named so the line has something to print. */
     private static class RetransmitEvent extends SimpleTimer2.TimedEvent {
         @Override
         public void timeReached() {
@@ -33,7 +33,7 @@ public class SimpleTimer2RescheduleTest {
     }
 
     /**
-     * The line names the event by its class and carries the delay with its unit.
+     * <p>The line names the event by its class and carries the delay with its unit.
      */
     @Test
     public void theLineNamesTheEventAndTheDelay() {
@@ -43,7 +43,7 @@ public class SimpleTimer2RescheduleTest {
     }
 
     /**
-     * A sub-second delay is written in milliseconds, not rounded to zero seconds.
+     * <p>A sub-second delay is written in milliseconds, not rounded to zero seconds.
      */
     @Test
     public void aShortDelayIsNotRoundedAway() {
@@ -53,7 +53,7 @@ public class SimpleTimer2RescheduleTest {
     }
 
     /**
-     * An event whose next run time has already passed is reported as overdue -
+     * <p>An event whose next run time has already passed is reported as overdue -
      * "Next run in -45s" is a duration that means the opposite of what it says.
      */
     @Test
@@ -64,7 +64,7 @@ public class SimpleTimer2RescheduleTest {
     }
 
     /**
-     * The line is not the bare gerund it used to be: the arrow points at what
+     * <p>The line is not the bare gerund it used to be: the arrow points at what
      * the router is doing about the event.
      */
     @Test

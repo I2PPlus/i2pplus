@@ -52,11 +52,12 @@ import static jdk.javadoc.internal.doclets.formats.html.HtmlLinkInfo.Kind.SHOW_P
 import static jdk.javadoc.internal.doclets.formats.html.HtmlLinkInfo.Kind.SHOW_TYPE_PARAMS_AND_BOUNDS;
 
 /**
- * Abstract "member writer" for executable elements.
+ * <p>Abstract "member writer" for executable elements.
  */
 public abstract class AbstractExecutableMemberWriter extends AbstractMemberWriter {
 
     /**
+     * <p>
      * Creates a writer for executable members, for a given enclosing writer, type element, and kind of member.
      *
      * @param writer the enclosing "page" writer, with an associated type element
@@ -75,7 +76,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Creates a writer for executable members, for a given enclosing writer.
+     * <p>Creates a writer for executable members, for a given enclosing writer.
      * No type element or kind is provided, limiting the set of methods that can be used.
      *
      * @param writer the enclosing "page" writer.
@@ -85,7 +86,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Get the type parameters for the executable member.
+     * <p>Get the type parameters for the executable member.
      *
      * @param member the member for which to get the type parameters.
      * @return the type parameters.
@@ -138,7 +139,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Adds the generic type parameters.
+     * <p>Adds the generic type parameters.
      *
      * @param member the member to add the generic type parameters for
      * @param target the content to which the generic type parameters will be added
@@ -156,7 +157,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Add the parameter for the executable member.
+     * <p>Add the parameter for the executable member.
      *
      * @param param the parameter that needs to be added.
      * @param paramType the type of the parameter.
@@ -177,7 +178,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Add the receiver information.
+     * <p>Add the receiver information.
      *
      * <p>Note: receivers can only have type-use annotations.</p>
      *
@@ -198,7 +199,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Returns {@code true} if a receiver type is annotated anywhere in its type for
+     * <p>Returns {@code true} if a receiver type is annotated anywhere in its type for
      * inclusion in member details.
      *
      * @param receiverType the receiver type.
@@ -229,7 +230,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Add all the parameters for the executable member.
+     * <p>Add all the parameters for the executable member.
      *
      * @param member the member to write parameters for.
      * @param target the content to which the parameters information will be added.
@@ -244,7 +245,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Add all the parameters for the executable member.
+     * <p>Add all the parameters for the executable member.
      *
      * @param member the member to write parameters for.
      * @param includeAnnotations true if annotation information needs to be added.
@@ -304,7 +305,7 @@ public abstract class AbstractExecutableMemberWriter extends AbstractMemberWrite
     }
 
     /**
-     * Get the exception information for the executable member.
+     * <p>Get the exception information for the executable member.
      *
      * @param member the member to get the exception information for
      * @return the exception information

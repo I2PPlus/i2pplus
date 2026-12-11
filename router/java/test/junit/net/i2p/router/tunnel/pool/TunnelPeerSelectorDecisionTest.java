@@ -17,7 +17,7 @@ import net.i2p.router.peermanager.TunnelHistory;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Unit tests for the pure decision helpers extracted from TunnelPeerSelector's
+ * <p>Unit tests for the pure decision helpers extracted from TunnelPeerSelector's
  * high-complexity methods (getExclusionReason, shouldExclude, isDuplicateSequence,
  * hasValidTransportAddress).
  *
@@ -26,7 +26,7 @@ import net.i2p.util.OrderedProperties;
 public class TunnelPeerSelectorDecisionTest {
 
     private static final long MINUTE = 60 * 1000L;
-    /** Arbitrary positive "now" — the helpers use absolute timestamps, 0 means never. */
+    /** <p>Arbitrary positive "now" — the helpers use absolute timestamps, 0 means never. */
     private static final long NOW = 1_000_000_000L;
 
     // ---------- hasConnectivitySignal ----------

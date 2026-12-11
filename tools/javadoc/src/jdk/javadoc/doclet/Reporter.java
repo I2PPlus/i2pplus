@@ -38,7 +38,7 @@ import com.sun.source.doctree.TextTree;
 import com.sun.source.util.DocTreePath;
 
 /**
- * Interface for reporting diagnostics and other messages.
+ * <p>Interface for reporting diagnostics and other messages.
  *
  * <p>Diagnostics consist of a {@link Diagnostic.Kind diagnostic kind} and a message,
  * and may additionally be associated with an {@link Element element},
@@ -68,7 +68,7 @@ import com.sun.source.util.DocTreePath;
 public interface Reporter {
 
     /**
-     * Prints a diagnostic message.
+     * <p>Prints a diagnostic message.
      *
      * @param kind    the kind of diagnostic
      * @param message the message to be printed
@@ -76,7 +76,7 @@ public interface Reporter {
     void print(Diagnostic.Kind kind, String message);
 
     /**
-     * Prints a diagnostic message related to a tree node in a documentation comment.
+     * <p>Prints a diagnostic message related to a tree node in a documentation comment.
      *
      * @param kind    the kind of diagnostic
      * @param path    the path for the tree node
@@ -85,6 +85,7 @@ public interface Reporter {
     void print(Diagnostic.Kind kind, DocTreePath path, String message);
 
     /**
+     * <p>
      * Prints a diagnostic message related to a position within a range of characters in a tree node.
      *
      * Only kinds of {@code DocTree} that wrap a simple string value are supported as leaf nodes
@@ -115,7 +116,7 @@ public interface Reporter {
     }
 
     /**
-     * Prints a diagnostic message related to an element.
+     * <p>Prints a diagnostic message related to an element.
      *
      * @param kind    the kind of diagnostic
      * @param element the element
@@ -124,7 +125,7 @@ public interface Reporter {
     void print(Diagnostic.Kind kind, Element element, String message);
 
     /**
-     * Prints a diagnostic message related to a position within a range of characters in a file.
+     * <p>Prints a diagnostic message related to a position within a range of characters in a file.
      * The positions are all 0-based character offsets from the beginning of content of the file.
      * The positions should satisfy the relation {@code start <= pos <= end}.
      *
@@ -148,7 +149,7 @@ public interface Reporter {
     }
 
     /**
-     * Returns a writer that can be used to write non-diagnostic output,
+     * <p>Returns a writer that can be used to write non-diagnostic output,
      * or {@code null} if no such writer is available.
      *
      * @apiNote
@@ -168,7 +169,7 @@ public interface Reporter {
     }
 
     /**
-     * Returns a writer that can be used to write diagnostic output,
+     * <p>Returns a writer that can be used to write diagnostic output,
      * or {@code null} if no such writer is available.
      *
      * @apiNote

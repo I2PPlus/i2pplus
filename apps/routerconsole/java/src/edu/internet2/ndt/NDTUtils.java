@@ -4,17 +4,17 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 
 /**
- * Class that defines utility methods used by the NDT code.
+ * <p>Class that defines utility methods used by the NDT code.
  */
 public class NDTUtils {
     /**
-     * Every method here is static and the class holds no fields, so an instance adds
+     * <p>Every method here is static and the class holds no fields, so an instance adds
      * nothing; it exists only to give the utility class a documented entry point.
      */
     public NDTUtils() {}
 
     /**
-     * Utility method to print double value up to the hundredth place.
+     * <p>Utility method to print double value up to the hundredth place.
      *
      * @param paramDblToFormat Double numbers to format
      * @return String value of double number
@@ -33,7 +33,7 @@ public class NDTUtils {
     }
 
     /**
-     * Utility method to check if the given string is empty ("") or null.
+     * <p>Utility method to check if the given string is empty ("") or null.
      *
      * @param str String to check
      * @return true is the given string is empty; otherwise false
@@ -41,7 +41,7 @@ public class NDTUtils {
     public static boolean isEmpty(String str) {return str == null || str.length() == 0;}
 
     /**
-     * Utility method to check if the given string is not empty ("") or null.
+     * <p>Utility method to check if the given string is not empty ("") or null.
      *
      * @param str String to check
      * @return true is the given string is not empty; otherwise false
@@ -49,7 +49,7 @@ public class NDTUtils {
     public static boolean isNotEmpty(String str) {return !isEmpty(str);}
 
     /**
-     * Utility method to encode the given string using UTF-8 encoding.
+     * <p>Utility method to encode the given string using UTF-8 encoding.
      *
      * @param str String to encode
      * @return encoded string with replacing '+' to '%20'

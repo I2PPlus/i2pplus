@@ -5,15 +5,16 @@ import java.awt.Color;
 import java.awt.Paint;
 
 /**
+ * <p>
  * Represents a line plot element in RRD graphs. Draws lines connecting data points with specified
  * stroke and color. Lines are used to show trends and connect individual data points in the graph.
  */
 class Line extends SourcedPlotElement {
-    /** Stroke definition for line rendering */
+    /** <p>Stroke definition for line rendering */
     final BasicStroke stroke;
 
     /**
-     * Bottom-to-top colour stops shading this line by its value, or null for a flat line.
+     * <p>Bottom-to-top colour stops shading this line by its value, or null for a flat line.
      *
      * <p>Per line rather than per graph so two plots on one axis are shaded independently, the
      * same way their colours are. The span is built by the renderer, which is the only party
@@ -22,7 +23,7 @@ class Line extends SourcedPlotElement {
     final Color[] valueShade;
 
     /**
-     * Create an unshaded line.
+     * <p>Create an unshaded line.
      *
      * @param srcName the name of the data source this line plots
      * @param color the stroke colour
@@ -34,7 +35,7 @@ class Line extends SourcedPlotElement {
     }
 
     /**
-     * Create a line, optionally shaded by its value.
+     * <p>Create a line, optionally shaded by its value.
      *
      * @param srcName the name of the data source this line plots
      * @param color the stroke colour

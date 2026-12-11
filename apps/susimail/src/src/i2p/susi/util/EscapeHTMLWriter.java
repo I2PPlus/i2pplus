@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.Writer;
 
 /**
- * Writer that escapes HTML characters during streaming.
+ * <p>Writer that escapes HTML characters during streaming.
  * Streaming version of {@code DataHelper.escapeHTML()}, also escapes '--' for
  * comment safety since '--' is disallowed inside HTML comments.
  *
@@ -13,33 +13,33 @@ import java.io.Writer;
  */
 public class EscapeHTMLWriter extends FilterWriter {
 
-    /** Entity for an ampersand. */
+    /** <p>Entity for an ampersand. */
     private static final String AMP = "&amp;";
-    /** Entity for a double quote. */
+    /** <p>Entity for a double quote. */
     private static final String QUOT = "&quot;";
-    /** Entity for a less-than sign. */
+    /** <p>Entity for a less-than sign. */
     private static final String LT = "&lt;";
-    /** Entity for a greater-than sign. */
+    /** <p>Entity for a greater-than sign. */
     private static final String GT = "&gt;";
-    /** Entity for an apostrophe. */
+    /** <p>Entity for an apostrophe. */
     private static final String APOS = "&apos;";
-    /** Entity for a dash, escaped to avoid mojibake. */
+    /** <p>Entity for a dash, escaped to avoid mojibake. */
     private static final String MDASH = "&#45;";
-    /** Markup for a line break. */
+    /** <p>Markup for a line break. */
     private static final String BR = "<br>\n";
 
-    /** Track state: 0=normal, 1=saw '&lt;', 2=saw '&lt;-', 3=prev was '-'. */
+    /** <p>Track state: 0=normal, 1=saw '&lt;', 2=saw '&lt;-', 3=prev was '-'. */
     private int _commentState;
 
     /**
-     * Create an EscapeHTMLWriter wrapping the given writer.
+     * <p>Create an EscapeHTMLWriter wrapping the given writer.
      *
      * @param out the underlying writer
      */
     public EscapeHTMLWriter(Writer out) {super(out); _commentState = 0;}
 
     /**
-     * Write a single character, escaping HTML special characters.
+     * <p>Write a single character, escaping HTML special characters.
      *
      * @param c the character value
      * @throws IOException on I/O error
@@ -111,7 +111,7 @@ public class EscapeHTMLWriter extends FilterWriter {
     }
 
     /**
-     * Write characters from a buffer, escaping HTML special characters.
+     * <p>Write characters from a buffer, escaping HTML special characters.
      *
      * @param cbuf the character buffer
      * @param off the start offset in the buffer
@@ -124,7 +124,7 @@ public class EscapeHTMLWriter extends FilterWriter {
     }
 
     /**
-     * Write characters from a string, escaping HTML special characters.
+     * <p>Write characters from a string, escaping HTML special characters.
      *
      * @param str the string to write
      * @param off the start offset in the string
@@ -137,7 +137,7 @@ public class EscapeHTMLWriter extends FilterWriter {
     }
 
     /**
-     * Does nothing. Does not close the underlying writer.
+     * <p>Does nothing. Does not close the underlying writer.
      */
     @Override
     public void close() { /* no-op */ }

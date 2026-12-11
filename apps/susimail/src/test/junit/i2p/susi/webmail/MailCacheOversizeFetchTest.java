@@ -22,7 +22,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * What a refresh asks the server for when a message is bigger than the body this
+ * <p>What a refresh asks the server for when a message is bigger than the body this
  * tree will store.
  *
  * <p>The defect: a message the server listed above the reader's ceiling was fetched
@@ -45,25 +45,25 @@ import org.junit.rules.TemporaryFolder;
  */
 public class MailCacheOversizeFetchTest {
 
-    /** The one message every case lists. */
+    /** <p>The one message every case lists. */
     private static final String UIDL = "uidl-1";
 
-    /** A message well past the fetch-all threshold but inside the reader's ceiling. */
+    /** <p>A message well past the fetch-all threshold but inside the reader's ceiling. */
     private static final int ORDINARY_SIZE = 4 * 1024 * 1024;
 
-    /** Scratch config and cache directories for the mailbox the fixture builds. */
+    /** <p>Scratch config and cache directories for the mailbox the fixture builds. */
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
 
     /**
-     * A fixture group for what a refresh asks the server for.
+     * <p>A fixture group for what a refresh asks the server for.
      *
      * @since 0.9.72+
      */
     public MailCacheOversizeFetchTest() {}
 
     /**
-     * The defect: a message bigger than the reader will store is still listed, and
+     * <p>The defect: a message bigger than the reader will store is still listed, and
      * its header is still worth having, so the refresh asks for the header and stops
      * there rather than downloading a body it would throw away and fetch again next
      * time.
@@ -83,7 +83,7 @@ public class MailCacheOversizeFetchTest {
     }
 
     /**
-     * On a server that cannot send headers on their own, a header request is answered
+     * <p>On a server that cannot send headers on their own, a header request is answered
      * with the whole message, so even listing an oversized message costs the download
      * that gets refused. There it is left out of the refresh entirely.
      *
@@ -100,7 +100,7 @@ public class MailCacheOversizeFetchTest {
     }
 
     /**
-     * The ordinary message beside it, so the ceiling is not read as a new fetch
+     * <p>The ordinary message beside it, so the ceiling is not read as a new fetch
      * threshold: a message above the size a header-only refresh fetches in full is
      * still fetched in full by a refresh that asks for bodies.
      *
@@ -119,7 +119,7 @@ public class MailCacheOversizeFetchTest {
     }
 
     /**
-     * The ceiling itself, so the number the refresh applies is the number the reader
+     * <p>The ceiling itself, so the number the refresh applies is the number the reader
      * enforces: the last body that fits is fetched, one byte more is not, and a
      * message the server listed no size for is fetched as before.
      */
@@ -131,7 +131,7 @@ public class MailCacheOversizeFetchTest {
     }
 
     /**
-     * Records the fetch requests a refresh hands to the mailbox.
+     * <p>Records the fetch requests a refresh hands to the mailbox.
      *
      * @param mailbox the mailbox to watch
      * @return the requests, filled in when the refresh sends them
@@ -147,7 +147,7 @@ public class MailCacheOversizeFetchTest {
     }
 
     /**
-     * A mailbox listing one message of this size, and answering TOP as asked.
+     * <p>A mailbox listing one message of this size, and answering TOP as asked.
      *
      * @param size the size the server lists for the message, in bytes
      * @param top whether the server advertises TOP
@@ -162,7 +162,7 @@ public class MailCacheOversizeFetchTest {
     }
 
     /**
-     * The inbox cache for this mailbox, with its disk cache under the scratch
+     * <p>The inbox cache for this mailbox, with its disk cache under the scratch
      * directory rather than anywhere the router keeps state.
      *
      * @param mailbox the mailbox to fetch from

@@ -1,33 +1,33 @@
 package net.i2p.crypto;
 
 /**
- * Base signature algorithm type.
+ * <p>Base signature algorithm type.
  *
  * @since 0.9.9
  */
 public enum SigAlgo {
-    /** DSA signature. */
+    /** <p>DSA signature. */
     DSA("DSA"),
-    /** EC signature. */
+    /** <p>EC signature. */
     EC("EC"),
-    /** EdDSA signature. */
+    /** <p>EdDSA signature. */
     EdDSA("EdDSA"),
     /**
-     * For local use only, not for use in the network.
+     * <p>For local use only, not for use in the network.
      */
     RSA("RSA"),
     /**
-     * For local use only, not for use in the network.
+     * <p>For local use only, not for use in the network.
      *
      * @since 0.9.25
      */
     ElGamal("ElGamal");
 
-    /** Name of the signature algorithm. */
+    /** <p>Name of the signature algorithm. */
     private final String name;
 
     /**
-     * Creates a value with its algorithm name.
+     * <p>Creates a value with its algorithm name.
      *
      * @param name the algorithm name
      */
@@ -36,7 +36,7 @@ public enum SigAlgo {
     }
 
     /**
-     * The name of this signature algorithm.
+     * <p>The name of this signature algorithm.
      *
      * @return the algorithm name this constant was declared with, such as {@code EdDSA}
      */

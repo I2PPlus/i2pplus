@@ -18,24 +18,24 @@ import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Simple blacklist checker for HTTP proxy.
+ * <p>Simple blacklist checker for HTTP proxy.
  * Loads blacklist from addressbook/blacklist.txt and checks if addresses are blacklisted.
  * Standalone implementation to avoid susidns dependencies.
  */
 public class BlacklistBean {
 
-    /** Creates an empty blacklist bean. */
+    /** <p>Creates an empty blacklist bean. */
     public BlacklistBean() {}
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(BlacklistBean.class);
-    /** The blacklist text, one entry per line. */
+    /** <p>The blacklist text, one entry per line. */
     private String content;
-    /** Splits the blacklist text at line breaks. */
+    /** <p>Splits the blacklist text at line breaks. */
     private static final Pattern NEWLINE_SPLIT = Pattern.compile("\\n");
 
     /**
-     * Get the blacklist file, searching common I2P directory locations.
+     * <p>Get the blacklist file, searching common I2P directory locations.
      *
      * @return the blacklist File object
      */
@@ -59,7 +59,7 @@ public class BlacklistBean {
     }
 
     /**
-     * Reload the blacklist content from file into memory.
+     * <p>Reload the blacklist content from file into memory.
      */
     private void reloadBlacklist() {
         File file = blacklistFile();
@@ -93,7 +93,7 @@ public class BlacklistBean {
     }
 
     /**
-     * Check if an address is blacklisted.
+     * <p>Check if an address is blacklisted.
      *
      * @param address the I2P address to check, may be a hostname or base32/Base64 address
      * @return true if the address is in the blacklist, false otherwise

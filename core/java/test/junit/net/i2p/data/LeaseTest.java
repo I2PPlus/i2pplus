@@ -17,7 +17,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.Date;
 
 /**
- * Test harness for loading / storing Lease objects.
+ * <p>Test harness for loading / storing Lease objects.
  *
  */
 public class LeaseTest extends StructureTest {
@@ -97,7 +97,7 @@ public class LeaseTest extends StructureTest {
     }
 
     /**
-     * The log form brackets only the gateway. The console log viewer linkifies a
+     * <p>The log form brackets only the gateway. The console log viewer linkifies a
      * bracketed token, so a bracketed tunnel ID reads as a broken link and hides
      * the hash that belongs there, and the gateway has to stay the six-character
      * Base64 a router is printed as - an eight-character Base32 token resolves as

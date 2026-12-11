@@ -5,7 +5,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Per-destination timer for scheduling packet retransmissions.
+ * <p>Per-destination timer for scheduling packet retransmissions.
  * Uses dedicated SimpleTimer2 shards (not the router-global one) to isolate
  * streaming timer events from contention with other subsystems.
  * <p>The events are spread over {@link #SHARDS} independent timers, so a
@@ -16,17 +16,17 @@ import net.i2p.util.SimpleTimer2;
  */
 public class RetransmissionTimer {
 
-    /** Number of independent timer shards. Connections are assigned
+    /** <p>Number of independent timer shards. Connections are assigned
      * round-robin, halving the chance that concurrent connections share a
      * timer queue. */
     private static final int SHARDS = 2;
-    /** The timers, split into shards to spread the locking */
+    /** <p>The timers, split into shards to spread the locking */
     private final SimpleTimer2[] _shards;
-    /** Round-robin index choosing the next shard */
+    /** <p>Round-robin index choosing the next shard */
     private final AtomicInteger _counter = new AtomicInteger();
 
     /**
-     * New timer with dedicated SimpleTimer2 shards.
+     * <p>New timer with dedicated SimpleTimer2 shards.
      * @param ctx the application context
      * @param name used for the timer thread names
      */
@@ -37,7 +37,7 @@ public class RetransmissionTimer {
     }
 
     /**
-     * A SimpleTimer2 instance for a new consumer.
+     * <p>A SimpleTimer2 instance for a new consumer.
      * Shards are handed out round-robin; a component that calls this once at
      * construction (a Connection, the packet queue, the accept handler, ...)
      * gets a stable shard for its lifetime. No caller depends on two calls
@@ -49,7 +49,7 @@ public class RetransmissionTimer {
     }
 
     /**
-     * Schedule an event via one of the dedicated timers.
+     * <p>Schedule an event via one of the dedicated timers.
      * @param event the SimpleTimer2 event to fire once timeoutMs has elapsed
      * @param timeoutMs delay in ms
      * @since 0.9.70+
@@ -59,7 +59,7 @@ public class RetransmissionTimer {
     }
 
     /**
-     * Stop all dedicated timers.
+     * <p>Stop all dedicated timers.
      */
     public void stop() {
         for (SimpleTimer2 t : _shards) {t.stop();}

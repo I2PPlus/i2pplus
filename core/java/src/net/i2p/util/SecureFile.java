@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * Same as SecureDirectory but sets the file mode after {@link #createNewFile()}
+ * <p>Same as SecureDirectory but sets the file mode after {@link #createNewFile()}
  * and {@link #createTempFile} also. So just use this instead.
  * Probably should have just made this class in the beginning and not had two.
  *
@@ -13,7 +13,7 @@ import java.io.IOException;
 public class SecureFile extends SecureDirectory {
 
     /**
-     * Wraps a path so the file is created with restricted permissions.
+     * <p>Wraps a path so the file is created with restricted permissions.
      *
      * @param pathname the path of the file to wrap
      */
@@ -22,7 +22,7 @@ public class SecureFile extends SecureDirectory {
     }
 
     /**
-     * Wraps a parent path and file name with restricted permissions.
+     * <p>Wraps a parent path and file name with restricted permissions.
      *
      * @param parent the path of the containing directory
      * @param child the name of the file within parent
@@ -32,7 +32,7 @@ public class SecureFile extends SecureDirectory {
     }
 
     /**
-     * Wraps a parent directory and file name with restricted permissions.
+     * <p>Wraps a parent directory and file name with restricted permissions.
      *
      * @param parent the containing directory
      * @param child the name of the file within parent
@@ -42,7 +42,7 @@ public class SecureFile extends SecureDirectory {
     }
 
     /**
-     * Tries to set file to mode 600 if the file is created.
+     * <p>Tries to set file to mode 600 if the file is created.
      */
     @Override
     public boolean createNewFile() throws IOException {
@@ -52,7 +52,7 @@ public class SecureFile extends SecureDirectory {
     }
 
     /**
-     * Tries to set file to mode 600 when the file is created.
+     * <p>Tries to set file to mode 600 when the file is created.
      *
      * @param prefix the prefix of the generated file name
      * @param suffix the suffix of the generated file name
@@ -67,7 +67,7 @@ public class SecureFile extends SecureDirectory {
     }
 
     /**
-     * Tries to set file to mode 600 when the file is created.
+     * <p>Tries to set file to mode 600 when the file is created.
      *
      * @param prefix the prefix of the generated file name
      * @param suffix the suffix of the generated file name
@@ -83,7 +83,7 @@ public class SecureFile extends SecureDirectory {
     }
 
     /**
-     * Tries to set the permissions to 600,
+     * <p>Tries to set the permissions to 600,
      * ignores errors.
      */
     @Override

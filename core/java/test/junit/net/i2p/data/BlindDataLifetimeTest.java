@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins how long a blinded destination is kept.
+ * <p>Pins how long a blinded destination is kept.
  *
  * <p>Both places that mint a BlindData stamped its expiry with an inline product, and
  * the unauthenticated one multiplied by 68 minutes in an hour: 90*24*68*60*1000 ms is
@@ -18,14 +18,14 @@ import org.junit.Test;
 public class BlindDataLifetimeTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public BlindDataLifetimeTest() {}
 
     /**
-     * The defect: the unauthenticated lifetime is the number of days its constant
+     * <p>The defect: the unauthenticated lifetime is the number of days its constant
      * names, converted with 60 minutes in an hour.
      */
     @Test
@@ -35,7 +35,7 @@ public class BlindDataLifetimeTest {
     }
 
     /**
-     * The authenticated lifetime is a year, the value that arm already had.
+     * <p>The authenticated lifetime is a year, the value that arm already had.
      */
     @Test
     public void testTheAuthenticatedLifetimeIsOneYear() {
@@ -46,7 +46,7 @@ public class BlindDataLifetimeTest {
     }
 
     /**
-     * Either a private key or a lookup password is enough to take the longer
+     * <p>Either a private key or a lookup password is enough to take the longer
      * lifetime, since both mean the client holds something worth keeping.
      */
     @Test
@@ -57,7 +57,7 @@ public class BlindDataLifetimeTest {
     }
 
     /**
-     * Both lifetimes are a whole number of days and fit in a timestamp added to the
+     * <p>Both lifetimes are a whole number of days and fit in a timestamp added to the
      * current time without overflowing.
      */
     @Test

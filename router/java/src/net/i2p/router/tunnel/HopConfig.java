@@ -8,57 +8,57 @@ import net.i2p.data.SessionKey;
 import net.i2p.data.TunnelId;
 
 /**
- * Defines the general configuration for a hop in a tunnel.
+ * <p>Defines the general configuration for a hop in a tunnel.
  * <p>
  * This is used for both participating tunnels and tunnels we create.
  * Data only stored for tunnels we create should be in
  * TunnelCreatorConfig to save space.
  */
 public class HopConfig {
-    /** The tunnel id we receive on. */
+    /** <p>The tunnel id we receive on. */
     private TunnelId _receiveTunnel;
-    /** The router we receive from. */
+    /** <p>The router we receive from. */
     private Hash _receiveFrom;
-    /** The tunnel id we send on. */
+    /** <p>The tunnel id we send on. */
     private TunnelId _sendTunnel;
-    /** The router we send to. */
+    /** <p>The router we send to. */
     private Hash _sendTo;
-    /** The layer key for the decryption. */
+    /** <p>The layer key for the decryption. */
     private SessionKey _layerKey;
-    /** The initialization vector key. */
+    /** <p>The initialization vector key. */
     private SessionKey _ivKey;
-    /** When the tunnel was created. */
+    /** <p>When the tunnel was created. */
     private long _creation;
-    /** When the tunnel expires. */
+    /** <p>When the tunnel expires. */
     private long _expiration;
 
     /**
-     * Messages processed so far. An int rather than a long to save
+     * <p>Messages processed so far. An int rather than a long to save
      * space, two billion messages of 1KB per 10 minutes is 3 GBps in
      * one tunnel, and the lock-free access keeps the pumped-message
      * counters off the monitor contended by every participating tunnel.
      */
     private final AtomicInteger _messagesProcessed = new AtomicInteger();
-    /** Old messages processed so far. */
+    /** <p>Old messages processed so far. */
     private volatile int _oldMessagesProcessed;
-    /** Allocated bandwidth, in KBps. */
+    /** <p>Allocated bandwidth, in KBps. */
     private volatile int _allocatedBW;
 
-    /** Creates a new HopConfig with default values. */
+    /** <p>Creates a new HopConfig with default values. */
     public HopConfig() {
         _creation = -1;
         _expiration = -1;
     }
 
     /**
-     * What tunnel ID are we receiving on? (0 if uninitialized).
+     * <p>What tunnel ID are we receiving on? (0 if uninitialized).
      *
      * @return the receive tunnel ID or 0
      */
     public long getReceiveTunnelId() { return (_receiveTunnel != null) ? _receiveTunnel.getTunnelId() : 0; }
 
     /**
-     * What tunnel ID are we receiving on? (null if uninitialized).
+     * <p>What tunnel ID are we receiving on? (null if uninitialized).
      *
      * @return the receive tunnel or null
      */
@@ -67,14 +67,14 @@ public class HopConfig {
     }
 
     /**
-     * The tunnel ID to receive messages on.
+     * <p>The tunnel ID to receive messages on.
      *
      * @param id the tunnel ID
      */
     public void setReceiveTunnelId(TunnelId id) { _receiveTunnel = id; }
 
     /**
-     * The receive tunnel ID, from 1 to 0xffffffff.
+     * <p>The receive tunnel ID, from 1 to 0xffffffff.
      *
      * @param id 1 to 0xffffffff
      * @throws IllegalArgumentException if less than or equal to zero or greater than max value
@@ -83,28 +83,28 @@ public class HopConfig {
     public void setReceiveTunnelId(long id) { _receiveTunnel = new TunnelId(id); }
 
     /**
-     * What is the previous peer in the tunnel (null if gateway)?
+     * <p>What is the previous peer in the tunnel (null if gateway)?
      *
      * @return the hash of the peer we receive from, or null at the gateway
      */
     public Hash getReceiveFrom() { return _receiveFrom; }
 
     /**
-     * Do not set for gateway.
+     * <p>Do not set for gateway.
      *
      * @param from the previous peer hash
      */
     public void setReceiveFrom(Hash from) { _receiveFrom = from; }
 
     /**
-     * What is the next tunnel ID we are sending to? (0 if endpoint).
+     * <p>What is the next tunnel ID we are sending to? (0 if endpoint).
      *
      * @return the send tunnel ID or 0
      */
     public long getSendTunnelId() { return (_sendTunnel != null) ? _sendTunnel.getTunnelId() : 0; }
 
     /**
-     * What is the next tunnel ID we are sending to? (null if endpoint).
+     * <p>What is the next tunnel ID we are sending to? (null if endpoint).
      *
      * @return the send tunnel or null
      */
@@ -113,7 +113,7 @@ public class HopConfig {
     }
 
     /**
-     * The tunnel ID to send messages through.
+     * <p>The tunnel ID to send messages through.
      * Do not set for endpoint.
      *
      * @param id the tunnel ID
@@ -122,7 +122,7 @@ public class HopConfig {
     public void setSendTunnelId(TunnelId id) { _sendTunnel = id; }
 
     /**
-     * The send tunnel ID, from 1 to 0xffffffff.
+     * <p>The send tunnel ID, from 1 to 0xffffffff.
      * Do not set for endpoint.
      *
      * @param id 1 to 0xffffffff
@@ -132,77 +132,77 @@ public class HopConfig {
     public void setSendTunnelId(long id) { _sendTunnel = new TunnelId(id); }
 
     /**
-     * What is the next peer in the tunnel (null if endpoint)?
+     * <p>What is the next peer in the tunnel (null if endpoint)?
      *
      * @return the hash of the peer we send to, or null at the endpoint
      */
     public Hash getSendTo() { return _sendTo; }
 
     /**
-     * Do not set for endpoint.
+     * <p>Do not set for endpoint.
      *
      * @param to the next peer hash
      */
     public void setSendTo(Hash to) { _sendTo = to; }
 
     /**
-     * What key encrypts the layer before passing it on?
+     * <p>What key encrypts the layer before passing it on?
      *
      * @return the layer session key, or null if this hop does not relay layers
      */
     public SessionKey getLayerKey() { return _layerKey; }
 
     /**
-     * The key to encrypt the layer with before passing it on.
+     * <p>The key to encrypt the layer with before passing it on.
      *
      * @param key the layer session key applied to relayed layer messages
      */
     public void setLayerKey(SessionKey key) { _layerKey = key; }
 
     /**
-     * What key encrypts the preIV before passing it on?
+     * <p>What key encrypts the preIV before passing it on?
      *
      * @return the IV session key, or null if this hop does not relay IVs
      */
     public SessionKey getIVKey() { return _ivKey; }
 
     /**
-     * The key to encrypt the IV with before passing it on.
+     * <p>The key to encrypt the IV with before passing it on.
      *
      * @param key the IV session key applied to relayed pre-IV messages
      */
     public void setIVKey(SessionKey key) { _ivKey = key; }
 
     /**
-     * When does this tunnel expire (in ms since the epoch)?
+     * <p>When does this tunnel expire (in ms since the epoch)?
      *
      * @return the expiration time in milliseconds since the epoch
      */
     public long getExpiration() { return _expiration; }
 
     /**
-     * The tunnel expiration time, in ms since the epoch.
+     * <p>The tunnel expiration time, in ms since the epoch.
      *
      * @param when the expiration time in milliseconds since the epoch
      */
     public void setExpiration(long when) { _expiration = when; }
 
     /**
-     * When was this tunnel created (in ms since the epoch)?
+     * <p>When was this tunnel created (in ms since the epoch)?
      *
      * @return the creation time in milliseconds since the epoch
      */
     public long getCreation() { return _creation; }
 
     /**
-     * The tunnel creation time, in ms since the epoch.
+     * <p>The tunnel creation time, in ms since the epoch.
      *
      * @param when the creation time in milliseconds since the epoch
      */
     public void setCreation(long when) { _creation = when; }
 
     /**
-     * The bandwidth allocated for this hop.
+     * <p>The bandwidth allocated for this hop.
      *
      * @return the bandwidth in Bps
      * @since 0.9.66
@@ -212,7 +212,7 @@ public class HopConfig {
     }
 
     /**
-     * The bandwidth allocated for this hop.
+     * <p>The bandwidth allocated for this hop.
      *
      * @param bw the bandwidth in Bps
      * @since 0.9.66
@@ -222,20 +222,20 @@ public class HopConfig {
     }
 
     /**
-     * Take note of a message being pumped through this tunnel.
+     * <p>Take note of a message being pumped through this tunnel.
      * "processed" is for incoming and "sent" is for outgoing (could be dropped in between).
      */
     public void incrementProcessedMessages() { _messagesProcessed.incrementAndGet(); }
 
     /**
-     * The messages processed so far.
+     * <p>The messages processed so far.
      *
      * @return the count of processed messages
      */
     public int getProcessedMessagesCount() { return _messagesProcessed.get(); }
 
     /**
-     * This returns the number of processed messages since
+     * <p>This returns the number of processed messages since
      * the last time getAndResetRecentMessagesCount() was called.
      * As of 0.9.23, does NOT reset the count, see getAndResetRecentMessagesCount().
      * @return the recent messages count
@@ -245,7 +245,7 @@ public class HopConfig {
     }
 
     /**
-     * This returns the number of processed messages since the last time this was called,
+     * <p>This returns the number of processed messages since the last time this was called,
      * and resets the count. It should only be called by code that updates the router stats.
      * See {@link net.i2p.router.tunnel.TunnelDispatcher#updateParticipatingStats}.
      * <p>
@@ -263,7 +263,7 @@ public class HopConfig {
     }
 
     /**
-     * Compact one-line hop identifier for log output: the next peer to
+     * <p>Compact one-line hop identifier for log output: the next peer to
      * send to. No message counts or expiration, no newlines.
      *
      * @return the next-hop identifier, or "local hop" for the final hop

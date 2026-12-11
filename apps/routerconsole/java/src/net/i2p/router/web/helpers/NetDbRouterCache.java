@@ -7,7 +7,7 @@ import net.i2p.data.router.RouterInfo;
 import net.i2p.router.RouterContext;
 
 /**
- * Cached snapshot of the network database sorted by {@link RouterInfoComparator}.
+ * <p>Cached snapshot of the network database sorted by {@link RouterInfoComparator}.
  * <p>
  * The /netdb page auto-refreshes every 10 seconds ({@code netdb.js}
  * REFRESH_INTERVAL_SHORT), so a snapshot up to this age is never
@@ -17,18 +17,18 @@ import net.i2p.router.RouterContext;
  * @since 0.9.71+
  */
 class NetDbRouterCache {
-    /** How long the router list is reused - 10 seconds. */
+    /** <p>How long the router list is reused - 10 seconds. */
     private static final long NETDB_REFRESH_PERIOD = 10 * 1000L;
-    /** When the cached list stops being usable. */
+    /** <p>When the cached list stops being usable. */
     private static volatile long _routersCachedUntil;
-    /** The routers read last time. */
+    /** <p>The routers read last time. */
     private static volatile List<RouterInfo> _cachedRouters;
 
-    /** The router whose netdb is read. */
+    /** <p>The router whose netdb is read. */
     private final RouterContext _context;
 
     /**
-     * Create an empty cache.
+     * <p>Create an empty cache.
      *
      * @param ctx the router context
      */
@@ -37,7 +37,7 @@ class NetDbRouterCache {
     }
 
     /**
-     * Snapshot of the network database sorted by RouterInfoComparator,
+     * <p>Snapshot of the network database sorted by RouterInfoComparator,
      * cached for the /netdb auto-refresh period.
      *
      * @return every known RouterInfo in comparator order; never null, but may be

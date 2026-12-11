@@ -16,28 +16,28 @@ import org.cybergarage.util.Mutex;
 import org.cybergarage.xml.Node;
 
 /**
- * Represents a UPnP action with its associated service, arguments, and control functionality.
+ * <p>Represents a UPnP action with its associated service, arguments, and control functionality.
  */
 public class Action {
     ////////////////////////////////////////////////
     //	Constants
     ////////////////////////////////////////////////
 
-    /** The element name for action nodes in XML */
+    /** <p>The element name for action nodes in XML */
     public static final String ELEM_NAME = "action";
 
     ////////////////////////////////////////////////
     //	Member
     ////////////////////////////////////////////////
 
-    /** The service node this action belongs to */
+    /** <p>The service node this action belongs to */
     private Node serviceNode;
 
-    /** The action node containing action definition */
+    /** <p>The action node containing action definition */
     private final Node actionNode;
 
     /**
-     * Gets the service node this action belongs to.
+     * <p>Gets the service node this action belongs to.
      *
      * @return the service node
      */
@@ -46,7 +46,7 @@ public class Action {
     }
 
     /**
-     * Gets the service this action belongs to.
+     * <p>Gets the service this action belongs to.
      *
      * @return the service object
      */
@@ -55,7 +55,7 @@ public class Action {
     }
 
     /**
-     * Sets the service this action belongs to.
+     * <p>Sets the service this action belongs to.
      *
      * @param s the service to set
      */
@@ -70,7 +70,7 @@ public class Action {
     }
 
     /**
-     * Gets the action node.
+     * <p>Gets the action node.
      *
      * @return the action node
      */
@@ -82,7 +82,7 @@ public class Action {
     //	Constructor
     ////////////////////////////////////////////////
     /**
-     * Creates a new Action with a given service node.
+     * <p>Creates a new Action with a given service node.
      *
      * @param serviceNode service node this action belongs to
      */
@@ -92,7 +92,7 @@ public class Action {
     }
 
     /**
-     * Creates a new Action with given service and action nodes.
+     * <p>Creates a new Action with given service and action nodes.
      *
      * @param serviceNode service node this action belongs to
      * @param actionNode action node containing action definition
@@ -103,7 +103,7 @@ public class Action {
     }
 
     /**
-     * Creates a copy of an existing Action.
+     * <p>Creates a copy of an existing Action.
      *
      * @param action Action to copy
      */
@@ -116,15 +116,15 @@ public class Action {
     // Mutex
     ////////////////////////////////////////////////
 
-    /** Mutex for thread synchronization */
+    /** <p>Mutex for thread synchronization */
     private Mutex mutex = new Mutex();
 
-    /** Locks the mutex for this action. */
+    /** <p>Locks the mutex for this action. */
     public void lock() {
         mutex.lock();
     }
 
-    /** Unlocks the mutex for this action. */
+    /** <p>Unlocks the mutex for this action. */
     public void unlock() {
         mutex.unlock();
     }
@@ -134,7 +134,7 @@ public class Action {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the given node is an action node.
+     * <p>Checks if the given node is an action node.
      *
      * @param node node to check
      * @return true if the node is an action node, false otherwise
@@ -147,11 +147,11 @@ public class Action {
     //	name
     ////////////////////////////////////////////////
 
-    /** The name attribute for action nodes */
+    /** <p>The name attribute for action nodes */
     private static final String NAME = "name";
 
     /**
-     * Sets name of this action.
+     * <p>Sets name of this action.
      *
      * @param value name to set
      */
@@ -160,7 +160,7 @@ public class Action {
     }
 
     /**
-     * Gets name of this action.
+     * <p>Gets name of this action.
      *
      * @return action name
      */
@@ -173,7 +173,7 @@ public class Action {
     ////////////////////////////////////////////////
 
     /**
-     * Gets list of all arguments for this action.
+     * <p>Gets list of all arguments for this action.
      *
      * @return argument list
      */
@@ -192,7 +192,7 @@ public class Action {
     }
 
     /**
-     * Sets the argument list for this action.
+     * <p>Sets the argument list for this action.
      *
      * @param al the argument list to set
      */
@@ -213,7 +213,7 @@ public class Action {
     }
 
     /**
-     * Gets the list of input arguments for this action.
+     * <p>Gets the list of input arguments for this action.
      *
      * @return the input argument list
      */
@@ -230,7 +230,7 @@ public class Action {
     }
 
     /**
-     * Gets the list of output arguments for this action.
+     * <p>Gets the list of output arguments for this action.
      *
      * @return the output argument list
      */
@@ -247,7 +247,7 @@ public class Action {
     }
 
     /**
-     * Gets an argument by name.
+     * <p>Gets an argument by name.
      *
      * @param name the name of the argument to find
      * @return the argument if found, null otherwise
@@ -276,7 +276,7 @@ public class Action {
     }
 
     /**
-     * Sets the values of output arguments.
+     * <p>Sets the values of output arguments.
      *
      * @param argList the argument list containing output values
      * @since 1.8.0
@@ -286,7 +286,7 @@ public class Action {
     }
 
     /**
-     * Sets the value of an argument by name.
+     * <p>Sets the value of an argument by name.
      *
      * @param name the name of the argument
      * @param value the value to set
@@ -298,7 +298,7 @@ public class Action {
     }
 
     /**
-     * Sets the value of an argument by name using an integer value.
+     * <p>Sets the value of an argument by name using an integer value.
      *
      * @param name the name of the argument
      * @param value the integer value to set
@@ -307,7 +307,7 @@ public class Action {
         setArgumentValue(name, Integer.toString(value));
     }
 
-    /** Clears all output argument values by setting them to empty strings. */
+    /** <p>Clears all output argument values by setting them to empty strings. */
     private void clearOutputAgumentValues() {
         ArgumentList allArgList = getArgumentList();
         int allArgCnt = allArgList.size();
@@ -319,7 +319,7 @@ public class Action {
     }
 
     /**
-     * Gets the value of an argument by name.
+     * <p>Gets the value of an argument by name.
      *
      * @param name the name of the argument
      * @return the argument value, or empty string if argument not found
@@ -331,7 +331,7 @@ public class Action {
     }
 
     /**
-     * Gets the integer value of an argument by name.
+     * <p>Gets the integer value of an argument by name.
      *
      * @param name the name of the argument
      * @return the argument integer value, or 0 if argument not found
@@ -347,7 +347,7 @@ public class Action {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the action data associated with this action.
+     * <p>Gets the action data associated with this action.
      *
      * @return the action data object
      */
@@ -367,7 +367,7 @@ public class Action {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the action listener for this action.
+     * <p>Gets the action listener for this action.
      *
      * @return the action listener
      */
@@ -376,7 +376,7 @@ public class Action {
     }
 
     /**
-     * Sets the action listener for this action.
+     * <p>Sets the action listener for this action.
      *
      * @param listener the action listener to set
      */
@@ -385,7 +385,7 @@ public class Action {
     }
 
     /**
-     * Performs the action listener for this action.
+     * <p>Performs the action listener for this action.
      *
      * @param actionReq the action request
      * @return true if the listener was called, false if no listener is set
@@ -412,7 +412,7 @@ public class Action {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the control response for this action.
+     * <p>Gets the control response for this action.
      *
      * @return the control response
      */
@@ -421,7 +421,7 @@ public class Action {
     }
 
     /**
-     * Sets the control response for this action.
+     * <p>Sets the control response for this action.
      *
      * @param res the control response to set
      */
@@ -430,7 +430,7 @@ public class Action {
     }
 
     /**
-     * Gets the control status for this action.
+     * <p>Gets the control status for this action.
      *
      * @return the UPnP status
      */
@@ -443,7 +443,7 @@ public class Action {
     ////////////////////////////////////////////////
 
     /**
-     * Posts this control action without binding to a specific local address.
+     * <p>Posts this control action without binding to a specific local address.
      *
      * @return true if successful, false otherwise
      */
@@ -452,7 +452,7 @@ public class Action {
     }
 
     /**
-     * Posts this control action, optionally binding to a specific local host address. I2P - bind
+     * <p>Posts this control action, optionally binding to a specific local host address. I2P - bind
      * HTTP socket to specified local host address
      *
      * @param fromHost null to not bind to a particular local address
@@ -489,7 +489,7 @@ public class Action {
     //	Debug
     ////////////////////////////////////////////////
 
-    /** Prints debug information about this action and its arguments. */
+    /** <p>Prints debug information about this action and its arguments. */
     public void print() {
         Debug.message("Action : " + getName());
         ArgumentList argList = getArgumentList();
@@ -507,11 +507,11 @@ public class Action {
     //	UPnPStatus
     ////////////////////////////////////////////////
 
-    /** The UPnP status for this action */
+    /** <p>The UPnP status for this action */
     private UPnPStatus upnpStatus = new UPnPStatus();
 
     /**
-     * Sets the status code and description for this action.
+     * <p>Sets the status code and description for this action.
      *
      * @param code the status code
      * @param descr the status description
@@ -522,7 +522,7 @@ public class Action {
     }
 
     /**
-     * Sets the status code for this action using the default description.
+     * <p>Sets the status code for this action using the default description.
      *
      * @param code the status code
      */
@@ -531,7 +531,7 @@ public class Action {
     }
 
     /**
-     * Gets the UPnP status for this action.
+     * <p>Gets the UPnP status for this action.
      *
      * @return the UPnP status
      */
@@ -543,11 +543,11 @@ public class Action {
     //	userData
     ////////////////////////////////////////////////
 
-    /** User-defined data associated with this action */
+    /** <p>User-defined data associated with this action */
     private Object userData = null;
 
     /**
-     * Sets user-defined data for this action.
+     * <p>Sets user-defined data for this action.
      *
      * @param data the user data to set
      */
@@ -556,7 +556,7 @@ public class Action {
     }
 
     /**
-     * Gets the user-defined data associated with this action.
+     * <p>Gets the user-defined data associated with this action.
      *
      * @return the user data
      */

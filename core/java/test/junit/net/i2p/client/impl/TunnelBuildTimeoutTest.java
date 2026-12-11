@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Test the tunnel build timeout parsing in I2PSessionImpl.
+ * <p>Test the tunnel build timeout parsing in I2PSessionImpl.
  *
  * @since 0.9.71+
  */

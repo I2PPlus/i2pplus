@@ -3,7 +3,7 @@ package net.i2p.router.transport;
 import java.util.Arrays;
 
 /**
- * Maintains list of countries with strict application restrictions.
+ * <p>Maintains list of countries with strict application restrictions.
  * Maintain a list of countries that may have tight restrictions on applications like ours.
  * <p>The country set is stored as a sorted array of case-normalized 2-letter
  * integer keys so {@link #contains(String)} performs no per-call String
@@ -14,14 +14,14 @@ import java.util.Arrays;
  */
 public abstract class StrictCountries {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private StrictCountries() { /* no-op */ }
 
-    /** Sorted ascending for binary search; each key = ((c0 &amp; 0xDF) &lt;&lt; 8) | (c1 &amp; 0xDF). */
+    /** <p>Sorted ascending for binary search; each key = ((c0 &amp; 0xDF) &lt;&lt; 8) | (c1 &amp; 0xDF). */
     private static final int[] _countries;
 
     /**
-     * List updated using the Freedom in the World Index 2020 - https://freedomhouse.org/
+     * <p>List updated using the Freedom in the World Index 2020 - https://freedomhouse.org/
      * General guidance: Include countries with a Civil Liberties (CL) score of 16 or less (equivalent to a
      * CL rating of 6 or 7 in their raw data) or a Internet Freedom score of 39 or less (not free).
      */
@@ -80,7 +80,7 @@ public abstract class StrictCountries {
     }
 
     /**
-     * Whether the country is in the restricted set.
+     * <p>Whether the country is in the restricted set.
      *
      * @param country two-letter code, case-independent; null or any other
      *                length is not restricted

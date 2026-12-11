@@ -14,14 +14,14 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the base functionality of API messages
+ * <p>Defines the base functionality of API messages
  * <p>
  * As of 0.9.48, does NOT extend DataStructure.
  *
  */
 public interface I2CPMessage {
     /**
-     * Read the contents from the input stream into the current class's format.
+     * <p>Read the contents from the input stream into the current class's format.
      * The stream should be the message body as defined by the client access layer
      * specification after the message header (4 bytes specifying the size of the
      * message, 1 byte specifying the type of the message).
@@ -37,7 +37,7 @@ public interface I2CPMessage {
     public void readMessage(InputStream in, int size, int type) throws I2CPMessageException, IOException;
 
     /**
-     * Read the contents from the input stream into the current class's format.
+     * <p>Read the contents from the input stream into the current class's format.
      * The stream should be the message header and body as defined by the I2CP
      * specification.
      *
@@ -50,7 +50,7 @@ public interface I2CPMessage {
     public void readMessage(InputStream in) throws I2CPMessageException, IOException;
 
     /**
-     * Write the current message to the output stream as a full message following
+     * <p>Write the current message to the output stream as a full message following
      * the specification from the I2CP definition.
      *
      * @param out receives the length, type and payload, in that order
@@ -62,7 +62,7 @@ public interface I2CPMessage {
     public void writeMessage(OutputStream out) throws I2CPMessageException, IOException;
 
     /**
-     * Return the unique identifier for this type of message, as specified in the
+     * <p>Return the unique identifier for this type of message, as specified in the
      * network specification document under #ClientAccessLayerMessages.
      *
      * @return unique identifier for this type of message
@@ -70,7 +70,7 @@ public interface I2CPMessage {
     public int getType();
 
     /**
-     * Return the SessionId for this type of message.
+     * <p>Return the SessionId for this type of message.
      * Most but not all message types include a SessionId.
      * The ones that do already define getSessionId(), but some return a SessionId and
      * some return a long, so we define a new method here.

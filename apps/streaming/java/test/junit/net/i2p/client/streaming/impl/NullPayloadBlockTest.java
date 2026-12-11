@@ -11,7 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins what a block that arrives with no payload does to the receive side.
+ * <p>Pins what a block that arrives with no payload does to the receive side.
  *
  * <p>{@link Packet#getPayload()} is documented as possibly
  * null, and the in-order path guarded for it while the out-of-order path did
@@ -27,17 +27,17 @@ import org.junit.Test;
 public class NullPayloadBlockTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public NullPayloadBlockTest() {}
 
-    /** The stream under test, driven by block ids and payloads only. */
+    /** <p>The stream under test, driven by block ids and payloads only. */
     private MessageInputStream _in;
 
     /**
-     * A stream with generous sizing; nothing here runs a connection.
+     * <p>A stream with generous sizing; nothing here runs a connection.
      */
     @Before
     public void setUp() {
@@ -46,7 +46,7 @@ public class NullPayloadBlockTest {
     }
 
     /**
-     * The defect: an empty block sitting in the buffer must not end the run of
+     * <p>The defect: an empty block sitting in the buffer must not end the run of
      * blocks promoted into readable data. Block 3 arrived before the gap at 1 was
      * filled, so filling the gap has to promote through the empty block 2 and
      * deliver 3's bytes; at HEAD the promotion stopped at the empty block and the
@@ -71,7 +71,7 @@ public class NullPayloadBlockTest {
     }
 
     /**
-     * Closing the stream dereferences every buffered block to drop its bytes, so
+     * <p>Closing the stream dereferences every buffered block to drop its bytes, so
      * an empty block in the buffer took the close down with it. The stream object
      * is handed to application code by I2PSocket.getInputStream(), so that is an
      * application-visible throw on a normal close.
@@ -85,7 +85,7 @@ public class NullPayloadBlockTest {
     }
 
     /**
-     * Marking the end of the stream promotes what is buffered, then a read has to
+     * <p>Marking the end of the stream promotes what is buffered, then a read has to
      * reach EOF rather than block or throw.
      *
      * @throws IOException if the read fails
@@ -102,7 +102,7 @@ public class NullPayloadBlockTest {
     }
 
     /**
-     * An empty block costs nothing: it holds no bytes, so it must not be priced
+     * <p>An empty block costs nothing: it holds no bytes, so it must not be priced
      * into the ready total or the readable count, which is what the receive
      * window is measured against.
      *

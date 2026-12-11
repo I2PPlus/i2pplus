@@ -9,7 +9,7 @@ import java.util.Properties;
 import net.i2p.i2ptunnel.TunnelController;
 
 /**
- * Tests the TunnelConfig bean-to-properties conversion implemented by
+ * <p>Tests the TunnelConfig bean-to-properties conversion implemented by
  * getConfig() and its helpers.
  *
  * @since 0.9.70+

@@ -7,7 +7,7 @@ import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 
 /**
- * GZIP implementation per
+ * <p>GZIP implementation per
  * <a href="https://www.rfc-editor.org/rfc/rfc1952">RFC 1952</a>, reusing
  * java's standard CRC32 and Deflater implementations.  The main difference
  * is that this implementation allows its state to be reset to initial
@@ -15,22 +15,22 @@ import java.util.zip.DeflaterOutputStream;
  * GZIP header to the stream on instantiation, rather than on first write.
  */
 public class ResettableGZIPOutputStream extends DeflaterOutputStream {
-    /** Has the header been written out yet? */
+    /** <p>Has the header been written out yet? */
     private boolean _headerWritten;
 
-    /** True once the gzip footer has been written. */
+    /** <p>True once the gzip footer has been written. */
     private boolean _footerWritten;
 
-    /** How much data is in the uncompressed stream? */
+    /** <p>How much data is in the uncompressed stream? */
     private long _writtenSize;
 
-    /** Checksum of the bytes written. */
+    /** <p>Checksum of the bytes written. */
     private final CRC32 _crc32;
-    /** True to log the stream's internals. */
+    /** <p>True to log the stream's internals. */
     private static final boolean DEBUG = false;
 
     /**
-     * Stream writing gzip data to the given output stream.
+     * <p>Stream writing gzip data to the given output stream.
      *
      * @param o the underlying output stream
      */
@@ -40,7 +40,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * Reinitialize everything so we can write a brand new gzip output stream
+     * <p>Reinitialize everything so we can write a brand new gzip output stream
      * again.
      */
     public void reset() {
@@ -52,7 +52,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
         _footerWritten = false;
     }
 
-    /** The gzip header written at the start of each stream. */
+    /** <p>The gzip header written at the start of each stream. */
     private static final byte[] HEADER = new byte[] {
         (byte) 0x1F,
         (byte) 0x8b, // magic bytes
@@ -67,7 +67,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     };
 
     /**
-     * Obviously not threadsafe, but it's a stream, that's standard.
+     * <p>Obviously not threadsafe, but it's a stream, that's standard.
      *
      * @throws IOException if writing the header to the underlying stream fails
      */
@@ -79,7 +79,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * Writes the checksum and size footer at the end of the stream.
+     * <p>Writes the checksum and size footer at the end of the stream.
      *
      * @throws IOException if the footer cannot be written
      */
@@ -111,7 +111,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * Calls super.{@link #close()}. May not be reused after this.
+     * <p>Calls super.{@link #close()}. May not be reused after this.
      *
      * @throws IOException if the wrapped stream cannot be written to or closed
      * @since 0.9.40
@@ -122,7 +122,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public void close() throws IOException {
@@ -131,7 +131,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public void finish() throws IOException {
@@ -141,7 +141,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public void write(int b) throws IOException {
@@ -152,7 +152,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public void write(byte[] buf) throws IOException {
@@ -160,7 +160,7 @@ public class ResettableGZIPOutputStream extends DeflaterOutputStream {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public void write(byte[] buf, int off, int len) throws IOException {

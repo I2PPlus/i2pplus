@@ -24,7 +24,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
 
 /**
- * What the dispatcher records when a transport wins the bid for a message.
+ * <p>What the dispatcher records when a transport wins the bid for a message.
  *
  * <p>The path counted four ways to fail - banlisted, self, no transports, all
  * transports - and had no counter for the case that works, so the only record of
@@ -39,16 +39,16 @@ import net.i2p.stat.RateStat;
  */
 public class GetBidsJobAcceptedBidTest {
 
-    /** Context the stats, banlist and profile manager come from. */
+    /** <p>Context the stats, banlist and profile manager come from. */
     private static RouterContext _ctx;
 
     /**
-     * A peer with real keys, so the identity hash the dispatcher looks up can be
+     * <p>A peer with real keys, so the identity hash the dispatcher looks up can be
      * computed. Built once: a key pair per case would cost more than the case.
      */
     private static RouterInfo _peer;
 
-    /** Builds a context with the bid counters registered, as the router does. */
+    /** <p>Builds a context with the bid counters registered, as the router does. */
     @BeforeClass
     public static void globalSetUp() {
         _ctx = RouterTestHelper.newContext();
@@ -62,18 +62,18 @@ public class GetBidsJobAcceptedBidTest {
         _peer.setIdentity(ident);
     }
 
-    /** The helper's context owns threads this package cannot stop. */
+    /** <p>The helper's context owns threads this package cannot stop. */
     @AfterClass
     public static void globalTearDown() {
         _ctx = null;
     }
 
-    /** Runs the cases; the path under test is a static call on a mock transport. */
+    /** <p>Runs the cases; the path under test is a static call on a mock transport. */
     public GetBidsJobAcceptedBidTest() {
     }
 
     /**
-     * A message queued for that peer, with no transports tried yet.
+     * <p>A message queued for that peer, with no transports tried yet.
      *
      * @return the message to dispatch
      */
@@ -82,7 +82,7 @@ public class GetBidsJobAcceptedBidTest {
     }
 
     /**
-     * Accepted-bid events counted so far.
+     * <p>Accepted-bid events counted so far.
      *
      * @return the counter's lifetime event count
      */
@@ -91,7 +91,7 @@ public class GetBidsJobAcceptedBidTest {
     }
 
     /**
-     * A bid that was accepted counts once, carries the bid's latency, and the
+     * <p>A bid that was accepted counts once, carries the bid's latency, and the
      * message reaches the transport that made the bid.
      */
     @Test
@@ -112,7 +112,7 @@ public class GetBidsJobAcceptedBidTest {
     }
 
     /**
-     * The latency the bid was ranked on is the value carried, not a bare 1 - a
+     * <p>The latency the bid was ranked on is the value carried, not a bare 1 - a
      * counter of successes alone would not say how far the winning transport was.
      */
     @Test
@@ -135,7 +135,7 @@ public class GetBidsJobAcceptedBidTest {
     }
 
     /**
-     * A message the transports refused is not counted as accepted - otherwise
+     * <p>A message the transports refused is not counted as accepted - otherwise
      * the counter would rise with the failures it exists to be compared with.
      */
     @Test

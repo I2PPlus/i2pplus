@@ -10,7 +10,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Debug utility class for the CyberLink framework.
+ * <p>Debug utility class for the CyberLink framework.
  *
  * <p>This class provides debug logging functionality that integrates with the I2P logging system.
  * It supports conditional debug output based on configuration settings.
@@ -22,14 +22,14 @@ import net.i2p.util.SystemVersion;
  * @since 1.0
  */
 public final class Debug {
-    /** Private constructor to prevent instantiation */
+    /** <p>Private constructor to prevent instantiation */
     private Debug() {}
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static Log _log;
 
     /**
-     * Initializes debug system with I2P application context.
+     * <p>Initializes debug system with I2P application context.
      *
      * @param ctx I2P application context for logging
      */
@@ -42,23 +42,23 @@ public final class Debug {
     }
 
     /**
-     * Flag indicating whether debug output is enabled. When true, debug messages will be logged;
+     * <p>Flag indicating whether debug output is enabled. When true, debug messages will be logged;
      * when false, they are suppressed.
      */
     public static boolean enabled = false;
 
-    /** Enables debug output. */
+    /** <p>Enables debug output. */
     public static final void on() {
         enabled = true;
     }
 
-    /** Disables debug output. */
+    /** <p>Disables debug output. */
     public static final void off() {
         enabled = false;
     }
 
     /**
-     * Checks if debug output is enabled.
+     * <p>Checks if debug output is enabled.
      *
      * @return true if debug is enabled, false otherwise
      */
@@ -67,7 +67,7 @@ public final class Debug {
     }
 
     /**
-     * Logs a debug message.
+     * <p>Logs a debug message.
      *
      * @param s message to log
      */
@@ -76,7 +76,7 @@ public final class Debug {
     }
 
     /**
-     * Logs two debug messages.
+     * <p>Logs two debug messages.
      *
      * @param m1 first message to log
      * @param m2 second message to log
@@ -89,7 +89,7 @@ public final class Debug {
     }
 
     /**
-     * Logs a warning message.
+     * <p>Logs a warning message.
      *
      * @param s warning message to log
      */
@@ -98,7 +98,7 @@ public final class Debug {
     }
 
     /**
-     * Logs a warning message with exception.
+     * <p>Logs a warning message with exception.
      *
      * @param m warning message to log
      * @param e exception to log
@@ -108,7 +108,7 @@ public final class Debug {
     }
 
     /**
-     * Logs an exception as a warning.
+     * <p>Logs an exception as a warning.
      *
      * @param e exception to log
      */

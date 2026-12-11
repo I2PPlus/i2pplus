@@ -8,25 +8,25 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Implement on top of a ConcurrentHashMap with a dummy value.
+ * <p>Implement on top of a ConcurrentHashMap with a dummy value.
  *
  * @param <E> type of elements in this set
  */
 public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E> {
-    /** Placeholder value - only the map's keys matter */
+    /** <p>Placeholder value - only the map's keys matter */
     private static final Object DUMMY = new Object();
-    /** The backing map holding the set's elements. */
+    /** <p>The backing map holding the set's elements. */
     private final Map<E, Object> _map;
 
     /**
-     * Create a new ConcurrentHashSet.
+     * <p>Create a new ConcurrentHashSet.
      */
     public ConcurrentHashSet() {
         _map = new ConcurrentHashMap<>();
     }
 
     /**
-     * Create a new ConcurrentHashSet with the given capacity.
+     * <p>Create a new ConcurrentHashSet with the given capacity.
      * @param capacity the initial capacity
      */
     public ConcurrentHashSet(int capacity) {

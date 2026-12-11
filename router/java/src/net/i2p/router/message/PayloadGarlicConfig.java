@@ -12,7 +12,7 @@ import net.i2p.data.i2np.DeliveryInstructions;
 import net.i2p.data.i2np.I2NPMessage;
 
 /**
- * A GarlicConfig that holds a single I2NPMessage payload with no sub-cloves.
+ * <p>A GarlicConfig that holds a single I2NPMessage payload with no sub-cloves.
  * <p>
  * This is the leaf node in the garlic clove tree. Every clove in an outbound
  * GarlicMessage is a PayloadGarlicConfig wrapping one I2NPMessage (DataMessage,
@@ -23,11 +23,11 @@ import net.i2p.data.i2np.I2NPMessage;
  * garlic wrapping.
  */
 public class PayloadGarlicConfig extends GarlicConfig {
-    /** The message carried inside the clove. */
+    /** <p>The message carried inside the clove. */
     private final I2NPMessage _payload;
 
     /**
-     * Create a garlic config wrapping the given I2NP message payload.
+     * <p>Create a garlic config wrapping the given I2NP message payload.
      *
      * @param cert signing certificate identifying the destination this block is for
      * @param id the message ID
@@ -42,7 +42,7 @@ public class PayloadGarlicConfig extends GarlicConfig {
     }
 
     /**
-     * Specify the I2NP message to be sent - if this is set, no other cloves can be included
+     * <p>Specify the I2NP message to be sent - if this is set, no other cloves can be included
      * in this block.
      *
      * @return the I2NP message payload
@@ -55,7 +55,7 @@ public class PayloadGarlicConfig extends GarlicConfig {
     }
 
     /**
-     * Not supported for single-clove configs.
+     * <p>Not supported for single-clove configs.
      *
      * @throws UnsupportedOperationException always, as a single-clove block holds no nested cloves
      * @since 0.9.12
@@ -66,7 +66,7 @@ public class PayloadGarlicConfig extends GarlicConfig {
     }
 
     /**
-     * Return zero, as this is a single-clove config.
+     * <p>Return zero, as this is a single-clove config.
      *
      * @return 0, as a single-clove block never nests
      * @since 0.9.12
@@ -75,7 +75,7 @@ public class PayloadGarlicConfig extends GarlicConfig {
     public int getCloveCount() { return 0; }
 
     /**
-     * Not supported for single-clove configs.
+     * <p>Not supported for single-clove configs.
      *
      * @return never returns, as a single-clove block holds no nested cloves
      * @throws UnsupportedOperationException always, as a single-clove block holds no nested cloves
@@ -87,7 +87,7 @@ public class PayloadGarlicConfig extends GarlicConfig {
     }
 
     /**
-     * No-op for single-clove configs.
+     * <p>No-op for single-clove configs.
      *
      * @since 0.9.12
      */

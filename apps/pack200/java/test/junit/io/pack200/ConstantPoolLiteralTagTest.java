@@ -3,7 +3,7 @@ package io.pack200;
 import junit.framework.TestCase;
 
 /**
- * Field-descriptor dispatch for {@code ConstantValue} attributes.
+ * <p>Field-descriptor dispatch for {@code ConstantValue} attributes.
  *
  * <p>Regression cover for a real corruption bug: {@code getLiteralTag()}'s
  * {@code 'L'} branch once lost its {@code return}, so long/double constant
@@ -16,7 +16,7 @@ import junit.framework.TestCase;
  */
 public class ConstantPoolLiteralTagTest extends TestCase {
 
-    /** JVMS 4.7.2: ConstantValue is only valid for these field types. */
+    /** <p>JVMS 4.7.2: ConstantValue is only valid for these field types. */
     public void testPrimitiveDescriptorsMapToTheirTags() {
         assertTag("I", Constants.CONSTANT_Integer);
         assertTag("J", Constants.CONSTANT_Long);
@@ -30,7 +30,7 @@ public class ConstantPoolLiteralTagTest extends TestCase {
     }
 
     /**
-     * The regression itself. 'L' is the only reference descriptor that can
+     * <p>The regression itself. 'L' is the only reference descriptor that can
      * appear, and the only reference type a ConstantValue may hold is String -
      * so this must be CONSTANT_String and never CONSTANT_None.
      */
@@ -48,7 +48,7 @@ public class ConstantPoolLiteralTagTest extends TestCase {
     }
 
     /**
-     * ConstantPool's entry factory reads {@link Utils#getTLGlobals}, which is
+     * <p>ConstantPool's entry factory reads {@link Utils#getTLGlobals}, which is
      * only populated while a pack or unpack is in flight. Stand up the same
      * context the engine would.
      */

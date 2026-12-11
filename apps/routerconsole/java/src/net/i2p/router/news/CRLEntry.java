@@ -3,7 +3,7 @@ package net.i2p.router.news;
 import net.i2p.data.DataHelper;
 
 /**
- * Data structure for Certificate Revocation List (CRL) entries.
+ * <p>Data structure for Certificate Revocation List (CRL) entries.
  * <p>
  * Represents individual revocation entries with identifier, data payload,
  * and timestamp information. Provides proper equals and hashCode
@@ -19,16 +19,16 @@ import net.i2p.data.DataHelper;
  */
 public class CRLEntry {
     /**
-     * Constructor. An empty entry, ready for the fields to be filled in by the
+     * <p>Constructor. An empty entry, ready for the fields to be filled in by the
      * XML parser or by the caller; the fields are public and may stay null.
      */
     public CRLEntry() {}
 
-    /** The data payload. */
+    /** <p>The data payload. */
     public String data;
-    /** The identifier. */
+    /** <p>The identifier. */
     public String id;
-    /** The last updated timestamp. */
+    /** <p>The last updated timestamp. */
     public long updated;
 
     @Override

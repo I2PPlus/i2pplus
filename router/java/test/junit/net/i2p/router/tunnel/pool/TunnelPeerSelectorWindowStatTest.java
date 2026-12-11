@@ -17,7 +17,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Tests the window-multiplier observability and the ban-severity label.
+ * <p>Tests the window-multiplier observability and the ban-severity label.
  *
  * <p>The regression: {@code publishWindowMultiplier} passed {@code null} for
  * the rate-stat periods array. {@code RateStat} dereferences that array in its
@@ -62,7 +62,7 @@ public class TunnelPeerSelectorWindowStatTest {
         _tmpDir.delete();
     }
 
-    /** The bug: creation threw and the stat never registered. */
+    /** <p>The bug: creation threw and the stat never registered. */
     @Test
     public void publishCreatesTheStat() {
         TunnelPeerSelector.publishWindowMultiplier(_ctx);
@@ -84,7 +84,7 @@ public class TunnelPeerSelectorWindowStatTest {
     }
 
     /**
-     * A context whose statManager() throws, for the "must not propagate" cases.
+     * <p>A context whose statManager() throws, for the "must not propagate" cases.
      * The log manager is resolved into a local first: calling a mock inside a
      * {@code when(...)} argument leaves that mock's stubbing unfinished and
      * Mockito then fails the next test.

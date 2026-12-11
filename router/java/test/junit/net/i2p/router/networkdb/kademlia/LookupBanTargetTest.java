@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * An excessive-lookup ban may only name the peer the lookup arrived on. The
+ * <p>An excessive-lookup ban may only name the peer the lookup arrived on. The
  * <code>from</code> field of the lookup is written by the sender and proves
  * nothing, so a peer can otherwise get any router on the network banlisted by
  * naming it while the peer itself sends the flood.
@@ -18,10 +18,10 @@ import net.i2p.data.Hash;
  */
 public class LookupBanTargetTest {
 
-    /** Holds no state; each case builds its own hashes. */
+    /** <p>Holds no state; each case builds its own hashes. */
     public LookupBanTargetTest() {}
 
-    /** A direct lookup bans the session peer that sent it. */
+    /** <p>A direct lookup bans the session peer that sent it. */
     @Test
     public void directLookupBansThePeerItArrivedFrom() {
         byte[] data = new byte[Hash.HASH_LENGTH];
@@ -30,7 +30,7 @@ public class LookupBanTargetTest {
     }
 
     /**
-     * A lookup delivered through a reply tunnel has no provable peer, so nobody
+     * <p>A lookup delivered through a reply tunnel has no provable peer, so nobody
      * is banned and the lookup is only dropped.
      */
     @Test
@@ -39,7 +39,7 @@ public class LookupBanTargetTest {
     }
 
     /**
-     * The rate a dropped lookup is reported against comes from the throttler and
+     * <p>The rate a dropped lookup is reported against comes from the throttler and
      * the ban hammer themselves, so the log cannot drift away from the code that
      * enforces it.
      */

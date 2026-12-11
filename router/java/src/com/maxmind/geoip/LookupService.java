@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Provides a lookup service for information based on an IP address. The
+ * <p>Provides a lookup service for information based on an IP address. The
  * location of a database file is supplied when creating a lookup service
  * instance. The edition of the database determines what information is
  * available about an IP address. See the DatabaseInfo class for further
@@ -56,111 +56,111 @@ import java.util.Locale;
 public class LookupService {
 
     /**
-     * Random access handle on the database file.
+     * <p>Random access handle on the database file.
      */
     private RandomAccessFile file;
-    /** The GeoIP database file. */
+    /** <p>The GeoIP database file. */
     private final File databaseFile;
 
     /**
-     * Information about the database.
+     * <p>Information about the database.
      */
     private DatabaseInfo databaseInfo;
 
-    /** Charset used for the database strings. */
+    /** <p>Charset used for the database strings. */
     private static final Charset charset = Charset.forName("ISO-8859-1");
-    /** Decoder for the database strings. */
+    /** <p>Decoder for the database strings. */
     private final CharsetDecoder charsetDecoder = charset.newDecoder();
 
     /**
-     * The database type. Default is the country edition.
+     * <p>The database type. Default is the country edition.
      */
     private byte databaseType = DatabaseInfo.COUNTRY_EDITION;
 
-    /** Segment start offsets in the database. */
+    /** <p>Segment start offsets in the database. */
     private int[] databaseSegments;
-    /** Record length in bits, from the file. */
+    /** <p>Record length in bits, from the file. */
     private int recordLength;
 
-    /** Database type flags for this file. */
+    /** <p>Database type flags for this file. */
     private int dboptions;
-    /** The whole database, when memory-mapped mode is off. */
+    /** <p>The whole database, when memory-mapped mode is off. */
     private byte[] dbbuffer;
-    /** Cache of the first-level index records. */
+    /** <p>Cache of the first-level index records. */
     private byte[] index_cache;
-    /** Modification time of the database file. */
+    /** <p>Modification time of the database file. */
     private long mtime;
-    /** Netmask of the last lookup. */
+    /** <p>Netmask of the last lookup. */
     private int last_netmask;
-    /** Country table offset for US state records. */
+    /** <p>Country table offset for US state records. */
     private static final int US_OFFSET = 1;
-    /** Country table offset for Canadian province records. */
+    /** <p>Country table offset for Canadian province records. */
     private static final int CANADA_OFFSET = 677;
-    /** Country table offset for world region records. */
+    /** <p>Country table offset for world region records. */
     private static final int WORLD_OFFSET = 1353;
-    /** Size of the FIPS country code range. */
+    /** <p>Size of the FIPS country code range. */
     private static final int FIPS_RANGE = 360;
-    /** Database offset where country records begin. */
+    /** <p>Database offset where country records begin. */
     private static final int COUNTRY_BEGIN = 16776960;
-    /** State record start in revision 0 databases. */
+    /** <p>State record start in revision 0 databases. */
     private static final int STATE_BEGIN_REV0 = 16700000;
-    /** State record start in revision 1 databases. */
+    /** <p>State record start in revision 1 databases. */
     private static final int STATE_BEGIN_REV1 = 16000000;
-    /** Longest structure info field read. */
+    /** <p>Longest structure info field read. */
     private static final int STRUCTURE_INFO_MAX_SIZE = 20;
-    /** Longest database info field read. */
+    /** <p>Longest database info field read. */
     private static final int DATABASE_INFO_MAX_SIZE = 100;
     /**
-     * No cache: every node visit is a disk read.
+     * <p>No cache: every node visit is a disk read.
      */
     public static final int GEOIP_STANDARD = 0;
     /**
-     * Cache flag: load the whole database into RAM and read records from it.
+     * <p>Cache flag: load the whole database into RAM and read records from it.
      */
     public static final int GEOIP_MEMORY_CACHE = 1;
     /**
-     * Cache flag: stat the database file on each lookup and reload it if it changed.
+     * <p>Cache flag: stat the database file on each lookup and reload it if it changed.
      */
     public static final int GEOIP_CHECK_CACHE = 2;
     /**
-     * Cache flag: hold the search index in RAM while still reading records from disk.
+     * <p>Cache flag: hold the search index in RAM while still reading records from disk.
      */
     public static final int GEOIP_INDEX_CACHE = 4;
     /**
-     * NetSpeed edition: the ISP's connection speed is not classified.
+     * <p>NetSpeed edition: the ISP's connection speed is not classified.
      */
     public static final int GEOIP_UNKNOWN_SPEED = 0;
     /**
-     * NetSpeed edition: the connection is dialup or slower.
+     * <p>NetSpeed edition: the connection is dialup or slower.
      */
     public static final int GEOIP_DIALUP_SPEED = 1;
     /**
-     * NetSpeed edition: the connection is cable or DSL.
+     * <p>NetSpeed edition: the connection is cable or DSL.
      */
     public static final int GEOIP_CABLEDSL_SPEED = 2;
     /**
-     * NetSpeed edition: the connection is corporate or faster.
+     * <p>NetSpeed edition: the connection is corporate or faster.
      */
     public static final int GEOIP_CORPORATE_SPEED = 3;
 
-    /** Record length for segment regions, in bytes. */
+    /** <p>Record length for segment regions, in bytes. */
     private static final int SEGMENT_RECORD_LENGTH = 3;
-    /** Record length for standard databases, in bytes. */
+    /** <p>Record length for standard databases, in bytes. */
     private static final int STANDARD_RECORD_LENGTH = 3;
-    /** Record length for org databases, in bytes. */
+    /** <p>Record length for org databases, in bytes. */
     private static final int ORG_RECORD_LENGTH = 4;
-    /** Longest record length supported. */
+    /** <p>Longest record length supported. */
     private static final int MAX_RECORD_LENGTH = 4;
 
-    /** Longest org record read. */
+    /** <p>Longest org record read. */
     private static final int MAX_ORG_RECORD_LENGTH = 300;
-    /** Scratch buffer size for a full record. */
+    /** <p>Scratch buffer size for a full record. */
     private static final int FULL_RECORD_LENGTH = 60;
 
-    /** Country returned when nothing matches. */
+    /** <p>Country returned when nothing matches. */
     private final Country UNKNOWN_COUNTRY = new Country("--", "N/A");
 
-    /** Country codes indexed by the database. */
+    /** <p>Country codes indexed by the database. */
     private static final String[] countryCode = { "--", "AP", "EU", "AD", "AE",
             "AF", "AG", "AI", "AL", "AM", "CW", "AO", "AQ", "AR", "AS", "AT",
             "AU", "AW", "AZ", "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI",
@@ -186,7 +186,7 @@ public class LookupService {
             "WS", "YE", "YT", "RS", "ZA", "ZM", "ME", "ZW", "A1", "A2", "O1",
             "AX", "GG", "IM", "JE", "BL", "MF", "BQ", "SS", "O1" };
 
-    /** Country names indexed by the database. */
+    /** <p>Country names indexed by the database. */
     private static final String[] countryName = { "N/A", "Asia/Pacific Region",
             "Europe", "Andorra", "United Arab Emirates", "Afghanistan",
             "Antigua and Barbuda", "Anguilla", "Albania", "Armenia", "Curacao",
@@ -260,7 +260,7 @@ public class LookupService {
     }
 
     /**
-     * Create a new lookup service using the specified database file.
+     * <p>Create a new lookup service using the specified database file.
      *
      * @param databaseFile
      *                     String representation of the database file.
@@ -273,7 +273,7 @@ public class LookupService {
     }
 
     /**
-     * Create a new lookup service using the specified database file.
+     * <p>Create a new lookup service using the specified database file.
      *
      * @param databaseFile
      *                     the database file.
@@ -288,7 +288,7 @@ public class LookupService {
     }
 
     /**
-     * Create a new lookup service using the specified database file.
+     * <p>Create a new lookup service using the specified database file.
      *
      * @param databaseFile
      *                     String representation of the database file.
@@ -305,7 +305,7 @@ public class LookupService {
     }
 
     /**
-     * Create a new lookup service using the specified database file.
+     * <p>Create a new lookup service using the specified database file.
      *
      * @param databaseFile
      *                     the database file.
@@ -325,7 +325,7 @@ public class LookupService {
     }
 
     /**
-     * Reads meta-data from the database file.
+     * <p>Reads meta-data from the database file.
      *
      * @throws IOException
      *                     if an error occurs reading from the database file.
@@ -424,7 +424,7 @@ public class LookupService {
     }
 
     /**
-     * Closes the lookup service.
+     * <p>Closes the lookup service.
      */
     public synchronized void close() {
         try {
@@ -438,7 +438,7 @@ public class LookupService {
     }
 
     /**
-     * The country names the loaded database can resolve, as a copy of its
+     * <p>The country names the loaded database can resolve, as a copy of its
      * internal name table.
      *
      * @return The list of all known country names
@@ -448,7 +448,7 @@ public class LookupService {
     }
 
     /**
-     * The ISO country codes the loaded database can resolve, as a copy of its
+     * <p>The ISO country codes the loaded database can resolve, as a copy of its
      * internal code table.
      *
      * @return The list of all known country codes
@@ -458,7 +458,7 @@ public class LookupService {
     }
 
     /**
-     * Returns the country the IP address is in.
+     * <p>Returns the country the IP address is in.
      *
      * @param ipAddress
      *                   String version of an IPv6 address, i.e. "::127.0.0.1"
@@ -475,7 +475,7 @@ public class LookupService {
     }
 
     /**
-     * Returns the country the IP address is in.
+     * <p>Returns the country the IP address is in.
      *
      * @param ipAddress
      *                   String version of an IP address, i.e. "127.0.0.1"
@@ -492,7 +492,7 @@ public class LookupService {
     }
 
     /**
-     * Returns the country the IP address is in.
+     * <p>Returns the country the IP address is in.
      *
      * @param ipAddress
      *                   the IP address.
@@ -503,7 +503,7 @@ public class LookupService {
     }
 
     /**
-     * Returns the country the IP address is in.
+     * <p>Returns the country the IP address is in.
      *
      * @param addr
      *              the IP address as Inet6Address.
@@ -522,7 +522,7 @@ public class LookupService {
     }
 
     /**
-     * Returns the country the IP address is in.
+     * <p>Returns the country the IP address is in.
      *
      * @param ipAddress
      *                   the IP address in long format.
@@ -541,7 +541,7 @@ public class LookupService {
     }
 
     /**
-     * I2P -
+     * <p>I2P -
      * Write all IPv4 address ranges for the given country to out.
      *
      * @param country ISO two-letter code, matched case-insensitively
@@ -572,23 +572,23 @@ public class LookupService {
     }
 
     /**
-     * Walks the search tree once, writing every address that maps to one segment.
+     * <p>Walks the search tree once, writing every address that maps to one segment.
      * @since 0.9.48
      */
     private class Walker {
-        /** Country segment index to walk. */
+        /** <p>Country segment index to walk. */
         private final int _country;
-        /** Where the walk writes its output. */
+        /** <p>Where the walk writes its output. */
         private final Writer _out;
-        /** Scratch buffer for one node pair. */
+        /** <p>Scratch buffer for one node pair. */
         private final byte[] _buf = new byte[2 * MAX_RECORD_LENGTH];
-        /** Child offsets read from a node. */
+        /** <p>Child offsets read from a node. */
         private final int[] _x = new int[2];
-        /** Start offset of the first database segment. */
+        /** <p>Start offset of the first database segment. */
         private final int _dbs0 = databaseSegments[0];
 
         /**
-         * Prepares to walk the database records for one country.
+         * <p>Prepares to walk the database records for one country.
          * @param country the segment index of the country's record
          * @param out where the walk writes its output
          * @throws IOException declared by the signature, not thrown here
@@ -599,7 +599,7 @@ public class LookupService {
         }
 
         /**
-         * Only call once.
+         * <p>Only call once.
          *
          * @throws IOException if the database read fails
          */
@@ -608,7 +608,7 @@ public class LookupService {
         }
 
         /**
-         * Recursive, depth first.
+         * <p>Recursive, depth first.
          *
          * @param offset the node offset to walk from
          * @param ip the IPv4 address being walked, packed big endian
@@ -642,7 +642,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the database record ID covering the given IP address.
+     * <p>Looks up the database record ID covering the given IP address.
      *
      * @param ipAddress the address to look up, as a name or a numeric literal
      * @return the database ID for the given IP
@@ -658,7 +658,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the database record ID covering the given IP address.
+     * <p>Looks up the database record ID covering the given IP address.
      *
      * @param ipAddress the address to look up
      * @return the database ID for the given IP
@@ -668,7 +668,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the database record ID covering the given IP address.
+     * <p>Looks up the database record ID covering the given IP address.
      *
      * @param ipAddress the IPv4 address in long format, most significant byte first
      * @return the database ID for the given IP
@@ -681,7 +681,7 @@ public class LookupService {
     }
 
     /**
-     * Returns the prefix length that the last search stopped at.
+     * <p>Returns the prefix length that the last search stopped at.
      *
      * @return the netmask from the last lookup
      */
@@ -690,7 +690,7 @@ public class LookupService {
     }
 
     /**
-     * Sets the prefix length that {@link #last_netmask()} reports.
+     * <p>Sets the prefix length that {@link #last_netmask()} reports.
      *
      * @param nm the prefix length in bits, 0-32 for IPv4 or 0-128 for IPv6
      */
@@ -699,7 +699,7 @@ public class LookupService {
     }
 
     /**
-     * Returns information about the database.
+     * <p>Returns information about the database.
      *
      * @return the database edition and build epoch, or an empty DatabaseInfo if the
      *         file carries no trailing info block
@@ -749,7 +749,7 @@ public class LookupService {
         return new DatabaseInfo("");
     }
 
-    /** Void */
+    /** <p>Void */
     synchronized void _check_mtime() {
         try {
             if ((dboptions & GEOIP_CHECK_CACHE) != 0) {
@@ -769,7 +769,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the city record for an IPv6 address.
+     * <p>Looks up the city record for an IPv6 address.
      *
      * Requires the GeoIP City database.
      *
@@ -788,7 +788,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the city record for an IPv4 address.
+     * <p>Looks up the city record for an IPv4 address.
      *
      * Requires the GeoIP City database.
      *
@@ -800,7 +800,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the city record for an IPv4 address.
+     * <p>Looks up the city record for an IPv4 address.
      *
      * Requires the GeoIP City database.
      *
@@ -819,7 +819,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the region record for an IPv4 address.
+     * <p>Looks up the region record for an IPv4 address.
      *
      * @param str the address to look up, as a name or a numeric literal
      * @return the region, or null if str names no address
@@ -836,7 +836,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the region record for an IPv4 address.
+     * <p>Looks up the region record for an IPv4 address.
      *
      * @param addr the address to look up
      * @return the country code, country name and two-letter region code
@@ -846,7 +846,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the region record for an IPv4 address.
+     * <p>Looks up the region record for an IPv4 address.
      *
      * @param ipnum the address in long format, most significant byte first
      * @return the region, blank if the database is not a region edition
@@ -899,7 +899,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the city record for an IPv6 address.
+     * <p>Looks up the city record for an IPv6 address.
      *
      * @param addr the address to look up
      * @return the location, or null if the database holds no city record for it
@@ -916,7 +916,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the city record for an IPv4 address.
+     * <p>Looks up the city record for an IPv4 address.
      *
      * @param ipnum the address in long format, most significant byte first
      * @return the location, or null if the database holds no city record for it
@@ -933,7 +933,7 @@ public class LookupService {
     }
 
     /**
-     * Reads the city record for a country seek position.
+     * <p>Reads the city record for a country seek position.
      *
      * @param seekCountry the country record offset
      * @return the location, or null if absent
@@ -970,7 +970,7 @@ public class LookupService {
     }
 
     /**
-     * Reads a record's bytes into a buffer.
+     * <p>Reads a record's bytes into a buffer.
      *
      * @param seek the offset to read from
      * @param maxLength the most bytes to read
@@ -997,7 +997,7 @@ public class LookupService {
     }
 
     /**
-     * Reads a NUL-terminated string from the buffer.
+     * <p>Reads a NUL-terminated string from the buffer.
      *
      * @param buffer the record buffer
      * @return the decoded text
@@ -1022,7 +1022,7 @@ public class LookupService {
     }
 
     /**
-     * Reads a latitude or longitude value from the buffer.
+     * <p>Reads a latitude or longitude value from the buffer.
      *
      * @param buffer the record buffer
      * @return the angle in degrees
@@ -1039,7 +1039,7 @@ public class LookupService {
     }
 
     /**
-     * Reads the combined metro area code from the buffer.
+     * <p>Reads the combined metro area code from the buffer.
      *
      * @param buffer the record buffer
      * @return the metro area code
@@ -1056,7 +1056,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the owning organisation for an IPv4 address.
+     * <p>Looks up the owning organisation for an IPv4 address.
      *
      * @param addr the address to look up
      * @return the organisation name, or null if the database holds no record for it
@@ -1066,7 +1066,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the owning organisation for an IPv4 address.
+     * <p>Looks up the owning organisation for an IPv4 address.
      *
      * @param str the address to look up, as a name or a numeric literal
      * @return the organisation name, or null if str names no address
@@ -1082,7 +1082,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the owning organisation for an IPv4 address.
+     * <p>Looks up the owning organisation for an IPv4 address.
      *
      * @param ipnum the address in long format, most significant byte first
      * @return the organisation name, or null if the database holds no record for it
@@ -1098,7 +1098,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the owning organisation for an IPv6 address.
+     * <p>Looks up the owning organisation for an IPv6 address.
      *
      * @param str the address to look up, as a name or a numeric literal
      * @return the organisation name, or null if str names no address
@@ -1114,7 +1114,7 @@ public class LookupService {
     }
 
     /**
-     * Looks up the owning organisation for an IPv6 address.
+     * <p>Looks up the owning organisation for an IPv6 address.
      *
      * @param addr the address to look up
      * @return the organisation name, or null if the database holds no record for it
@@ -1129,7 +1129,7 @@ public class LookupService {
     }
 
     /**
-     * Reads the organization name for a seek position.
+     * <p>Reads the organization name for a seek position.
      *
      * @param seekOrg the record offset
      * @return the organization name
@@ -1144,7 +1144,7 @@ public class LookupService {
     }
 
     /**
-     * Finds the country index value given an IPv6 address.
+     * <p>Finds the country index value given an IPv6 address.
      *
      * @param addr
      *              the ip address to find in long format.
@@ -1192,7 +1192,7 @@ public class LookupService {
     }
 
     /**
-     * Finds the country index value given an IP address.
+     * <p>Finds the country index value given an IP address.
      *
      * @param ipAddress
      *                   the ip address to find in long format.
@@ -1225,7 +1225,7 @@ public class LookupService {
     }
 
     /**
-     * Reads one node's two child offsets into x.
+     * <p>Reads one node's two child offsets into x.
      *
      * @param buf the buffer holding the node
      * @param x where the child offsets are stored
@@ -1260,7 +1260,7 @@ public class LookupService {
     }
 
     /**
-     * Returns the long version of an IP address given an InetAddress object.
+     * <p>Returns the long version of an IP address given an InetAddress object.
      *
      * @param address
      *                 the InetAddress.
@@ -1279,7 +1279,7 @@ public class LookupService {
     }
 
     /**
-     * Converts a byte to its unsigned value.
+     * <p>Converts a byte to its unsigned value.
      *
      * @param b the byte
      * @return the value from 0 to 255

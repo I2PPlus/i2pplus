@@ -8,7 +8,7 @@ import org.junit.Test;
 import net.i2p.router.transport.ntcp.NTCPConnection;
 
 /**
- * Unit tests for the two failsafe-scan decisions extracted from
+ * <p>Unit tests for the two failsafe-scan decisions extracted from
  * {@link EventPumper#doFailsafeCheck}:
  * {@link EventPumper#getIdleExpire(NTCPConnection, boolean, long)} and
  * {@link EventPumper#closeIdleOrSendRouterInfo(NTCPConnection, long, long, long)}.
@@ -26,7 +26,7 @@ public class EventPumperDecisionTest {
     private static final long NOW = 1000 * 60 * 1000L;
 
     /**
-     * A barely-communicative disposable inbound connection (may disconnect, no
+     * <p>A barely-communicative disposable inbound connection (may disconnect, no
      * traffic) under no spare capacity is the archetypal dead handshake: it gets
      * the short timeout so a flood of broken connections frees capacity quickly.
      */
@@ -41,7 +41,7 @@ public class EventPumperDecisionTest {
     }
 
     /**
-     * An outbound connection with no traffic is disposable regardless of capacity
+     * <p>An outbound connection with no traffic is disposable regardless of capacity
      * pressure - the outbound side was an orphaned attempt and can always go.
      */
     @Test
@@ -55,7 +55,7 @@ public class EventPumperDecisionTest {
     }
 
     /**
-     * Inbound under spare capacity, or any connection that has actually exchanged
+     * <p>Inbound under spare capacity, or any connection that has actually exchanged
      * messages, is NOT disposable and keeps the capacity-adjusted window.
      */
     @Test
@@ -69,7 +69,7 @@ public class EventPumperDecisionTest {
     }
 
     /**
-     * An inbound disposable connection under spare capacity is given the benefit
+     * <p>An inbound disposable connection under spare capacity is given the benefit
      * of the doubt and keeps the normal window instead of the short timeout.
      */
     @Test
@@ -84,7 +84,7 @@ public class EventPumperDecisionTest {
     }
 
     /**
-     * A connection idle past its timeout is terminated; the closure is reported
+     * <p>A connection idle past its timeout is terminated; the closure is reported
      * so the failsafe scan can count it.
      */
     @Test
@@ -99,7 +99,7 @@ public class EventPumperDecisionTest {
     }
 
     /**
-     * A still-active connection with no established-on timestamp stays open and
+     * <p>A still-active connection with no established-on timestamp stays open and
      * does nothing else.
      */
     @Test
@@ -113,7 +113,7 @@ public class EventPumperDecisionTest {
     }
 
     /**
-     * An established connection whose uptime has just crossed the re-announce
+     * <p>An established connection whose uptime has just crossed the re-announce
      * interval gets its RouterInfo pushed (the band is one failsafe slab wide,
      * so re-announce happens roughly once per interval per connection).
      */
@@ -129,7 +129,7 @@ public class EventPumperDecisionTest {
     }
 
     /**
-     * An established connection that is past the interval but inside the gap
+     * <p>An established connection that is past the interval but inside the gap
      * between announce bands is left alone: no close, no re-announce.
      */
     @Test

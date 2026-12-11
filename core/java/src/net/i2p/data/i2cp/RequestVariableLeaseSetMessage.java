@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Defines the message a router sends to a client to request that
+ * <p>Defines the message a router sends to a client to request that
  * a leaseset be created and signed. The reply is a CreateLeaseSetMessage.
  * <p>
  * This message has an expiration time for each lease, unlike RequestLeaseSetMessage,
@@ -31,26 +31,26 @@ import java.util.List;
  */
 public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type number of a variable LeaseSet request.
+     * <p>I2CP message type number of a variable LeaseSet request.
      */
     public static final int MESSAGE_TYPE = 37;
-    /** The session asking for the lease set. */
+    /** <p>The session asking for the lease set. */
     private SessionId _sessionId;
-    /** The leases to include in the reply. */
+    /** <p>The leases to include in the reply. */
     private final List<Lease> _endpoints;
 
-    /** Oldest router that understands this message. */
+    /** <p>Oldest router that understands this message. */
     private static final String MIN_VERSION = "0.9.7";
 
     /**
-     * Creates an empty LeaseSet request with no endpoints.
+     * <p>Creates an empty LeaseSet request with no endpoints.
      */
     public RequestVariableLeaseSetMessage() {
         _endpoints = new ArrayList<>(6);
     }
 
     /**
-     * Does the client support this message?
+     * <p>Does the client support this message?
      *
      * @param clientVersion may be null
      * @return version != null and version &gt;= 0.9.7
@@ -60,7 +60,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session requesting the lease set.
+     * <p>Session requesting the lease set.
      * @return the session id, null until set or read
      */
     public SessionId getSessionId() {
@@ -68,7 +68,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -78,7 +78,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID for this message.
+     * <p>Session ID for this message.
      * @param id the session the client and its destination share
      */
     public void setSessionId(SessionId id) {
@@ -86,7 +86,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Counts the tunnels in this LeaseSet.
+     * <p>Counts the tunnels in this LeaseSet.
      * @return the number of tunnels in the LeaseSet
      */
     public int getEndpoints() {
@@ -94,7 +94,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the tunnel at a position in this LeaseSet.
+     * <p>Gets the tunnel at a position in this LeaseSet.
      * @param endpoint the zero-based position in the list, 0 to {@link #getEndpoints()} - 1
      * @return the tunnel at that position, or null if out of range
      */
@@ -106,7 +106,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Add a lease endpoint.
+     * <p>Add a lease endpoint.
      * <p>A lease whose own encoding is not the one this message writes - a
      * {@link net.i2p.data.Lease2} or {@link net.i2p.data.MetaLease} from an LS2
      * lease set read out of the netdb - is converted here, so the list can never
@@ -123,7 +123,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * The lease in the encoding this message writes on the wire.
+     * <p>The lease in the encoding this message writes on the wire.
      * <p>An RVLSM body is fixed-size: two bytes of session id, one count byte,
      * then 44 bytes per lease - 32-byte gateway, 4-byte tunnel id, 8-byte end
      * time in milliseconds. {@link Lease} writes exactly that.
@@ -158,7 +158,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -183,7 +183,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -218,7 +218,7 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * The class of the first endpoint that does not write the classic 44-byte
+     * <p>The class of the first endpoint that does not write the classic 44-byte
      * form, for the refusal message in {@link #doWriteMessage()}.
      *
      * @return the simple class name, or {@code none} when every endpoint is a
@@ -234,14 +234,14 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports this message as a variable LeaseSet request.
+     * <p>Reports this message as a variable LeaseSet request.
      * @return RequestVariableLeaseSetMessage's I2CP type number, for dispatch
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder();

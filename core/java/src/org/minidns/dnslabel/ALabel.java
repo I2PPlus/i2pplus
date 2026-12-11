@@ -13,12 +13,12 @@ package org.minidns.dnslabel;
 import org.minidns.idna.MiniDnsIdna;
 
 /**
- * Represents an ASCII label in DNS.
+ * <p>Represents an ASCII label in DNS.
  */
 public final class ALabel extends XnLabel {
 
     /**
-     * Create an ALabel.
+     * <p>Create an ALabel.
      * @param label the ASCII label string
      */
     ALabel(String label) {

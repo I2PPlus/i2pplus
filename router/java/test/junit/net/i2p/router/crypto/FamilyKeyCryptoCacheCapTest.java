@@ -8,7 +8,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests the hourly maintenance over the family-key caches.
+ * <p>Tests the hourly maintenance over the family-key caches.
  * <p>
  * The pass existed to stop the negative cache growing without bound, and it did
  * that - but the positive cache next to it was never bounded at all. It holds an
@@ -23,7 +23,7 @@ import org.junit.Test;
 public class FamilyKeyCryptoCacheCapTest {
 
     /**
-     * A cache holding n distinct entries.
+     * <p>A cache holding n distinct entries.
      *
      * @param n entry count
      * @return a fresh map
@@ -37,7 +37,7 @@ public class FamilyKeyCryptoCacheCapTest {
     }
 
     /**
-     * The negative cache is dropped every pass, whatever its size - a miss just
+     * <p>The negative cache is dropped every pass, whatever its size - a miss just
      * re-checks the router, and clearing is what lets a router that has since
      * joined the family be seen.
      */
@@ -53,7 +53,7 @@ public class FamilyKeyCryptoCacheCapTest {
     }
 
     /**
-     * Inside its bound the positive cache is left alone. Clearing it costs a
+     * <p>Inside its bound the positive cache is left alone. Clearing it costs a
      * signature verification for every family router on the next lookup, and
      * that is exactly the work the cache exists to avoid.
      */
@@ -69,7 +69,7 @@ public class FamilyKeyCryptoCacheCapTest {
     }
 
     /**
-     * Past the bound the whole cache goes. The bound is there to cap memory, and
+     * <p>Past the bound the whole cache goes. The bound is there to cap memory, and
      * an entry that has to go is worth about as much as one that stays, so
      * clearing is proportionate where an LRU would be bookkeeping for nothing.
      */
@@ -85,7 +85,7 @@ public class FamilyKeyCryptoCacheCapTest {
     }
 
     /**
-     * The bound is inclusive: at the bound the cache is still within it, one
+     * <p>The bound is inclusive: at the bound the cache is still within it, one
      * entry past it is not.
      */
     @Test
@@ -101,7 +101,7 @@ public class FamilyKeyCryptoCacheCapTest {
     }
 
     /**
-     * An empty positive cache stays empty and reports nothing cleared, so the
+     * <p>An empty positive cache stays empty and reports nothing cleared, so the
      * hourly pass costs nothing on a router with no families.
      */
     @Test
@@ -113,7 +113,7 @@ public class FamilyKeyCryptoCacheCapTest {
     }
 
     /**
-     * The bound has to be a bound. Set high enough it never trips, and the
+     * <p>The bound has to be a bound. Set high enough it never trips, and the
      * positive cache is unbounded again while the code still reads as capped.
      */
     @Test

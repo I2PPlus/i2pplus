@@ -8,23 +8,23 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.ByteArray;
 
 /**
- * Used for both incoming and outgoing message IDs.
+ * <p>Used for both incoming and outgoing message IDs.
  *
  * @since 0.9.2
  */
 class MsgID extends ByteArray {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
-    /** BEP 5: 2 bytes, incremented. */
+    /** <p>BEP 5: 2 bytes, incremented. */
     private static final int MY_TOK_LEN = 8;
 
-    /** Longest token accepted in a message. */
+    /** <p>Longest token accepted in a message. */
     private static final int MAX_TOK_LEN = 16;
 
     /**
-     * Create an outgoing message ID with a random value.
+     * <p>Create an outgoing message ID with a random value.
      *
      * @param ctx the I2P application context for random number generation
      */
@@ -37,7 +37,7 @@ class MsgID extends ByteArray {
     }
 
     /**
-     * Create an incoming message ID from received data.
+     * <p>Create an incoming message ID from received data.
      *
      * @param data the message ID bytes
      * @throws IllegalArgumentException if data exceeds maximum length

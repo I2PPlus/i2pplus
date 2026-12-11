@@ -12,7 +12,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests that BDecoder stops on a bencoded message that ends in the middle of a list or a
+ * <p>Tests that BDecoder stops on a bencoded message that ends in the middle of a list or a
  * dictionary, and that it bounds what a length in the message may ask it to allocate.
  *
  * <p>Every message tested here is the kind a peer, a DHT node or a tracker writes: the
@@ -28,11 +28,11 @@ import org.junit.Test;
  */
 public class BDecoderTruncationTest {
 
-    /** How long one decode may take before the test calls it a hang. */
+    /** <p>How long one decode may take before the test calls it a hang. */
     private static final long TIMEOUT_MS = 5000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decoders under test are built inside each method and carry no state here.
      *
      * @since 0.9.72+
@@ -40,7 +40,7 @@ public class BDecoderTruncationTest {
     public BDecoderTruncationTest() {}
 
     /**
-     * A decoder over the given bencoded text, with no limit tighter than the decoder's own
+     * <p>A decoder over the given bencoded text, with no limit tighter than the decoder's own
      * default — the shape used for a torrent file, whose size is not known in advance.
      *
      * @param bencoded the bencoded text to decode
@@ -51,7 +51,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A decoder limited to the size of the message it is given — the shape used for a peer
+     * <p>A decoder limited to the size of the message it is given — the shape used for a peer
      * extension message or a DHT datagram, which is already wholly in memory.
      *
      * @param bencoded the bencoded text to decode
@@ -63,7 +63,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A bencoded number: {@code i}, the digits, then the closing {@code e}.
+     * <p>A bencoded number: {@code i}, the digits, then the closing {@code e}.
      *
      * @param digits the digits to write, without a sign
      * @return the bencoded text
@@ -73,7 +73,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A run of one digit, long enough to be a problem rather than a value.
+     * <p>A run of one digit, long enough to be a problem rather than a value.
      *
      * @param count how many digits to write
      * @return that many sevens
@@ -87,7 +87,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A list that is never closed: its elements are there, the terminating {@code e} is not.
+     * <p>A list that is never closed: its elements are there, the terminating {@code e} is not.
      * This is what a truncated peer message looks like.
      *
      * @throws Throwable if the decode does not stop at the truncation
@@ -103,7 +103,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * An unclosed list nested in another unclosed list.
+     * <p>An unclosed list nested in another unclosed list.
      *
      * @throws Throwable if the decode does not stop at the truncation
      */
@@ -118,7 +118,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * The PEX shape from the field: a dictionary whose "added" value is a list the stream
+     * <p>The PEX shape from the field: a dictionary whose "added" value is a list the stream
      * stops in the middle of.
      *
      * @throws Throwable if the decode does not stop at the truncation
@@ -134,7 +134,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A dictionary that ends after a key with no value. This used to be a bare
+     * <p>A dictionary that ends after a key with no value. This used to be a bare
      * NullPointerException, which says nothing about the message that caused it.
      *
      * @throws Throwable if the decode does not stop at the truncation
@@ -150,7 +150,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A dictionary that ends in the middle of its key.
+     * <p>A dictionary that ends in the middle of its key.
      *
      * @throws Throwable if the decode does not stop at the truncation
      */
@@ -165,7 +165,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A byte string that ends before the length in its header has been read.
+     * <p>A byte string that ends before the length in its header has been read.
      *
      * @throws Throwable if the decode does not stop at the truncation
      */
@@ -180,7 +180,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * What a whole message looks like: the same PEX dictionary, closed, still decodes to the
+     * <p>What a whole message looks like: the same PEX dictionary, closed, still decodes to the
      * list it holds. The bounds added for truncated input must not reject valid input.
      *
      * @throws Throwable if the dictionary does not decode
@@ -195,7 +195,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * Empty containers are closed containers, and stay valid.
+     * <p>Empty containers are closed containers, and stay valid.
      *
      * @throws Throwable if either empty container does not decode
      */
@@ -206,7 +206,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * End of stream is only a value at the very top: a stream with nothing on it answers
+     * <p>End of stream is only a value at the very top: a stream with nothing on it answers
      * null, so a caller reading a sequence of values can tell where it ends.
      *
      * @throws Throwable if the empty stream does not decode to null
@@ -217,7 +217,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A number that is a run of digits with no end. The digit count is bounded while it is
+     * <p>A number that is a run of digits with no end. The digit count is bounded while it is
      * read, so the text never gets big enough to be the problem itself.
      *
      * @throws Throwable if the run of digits is accepted
@@ -233,7 +233,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * One digit past the limit is rejected.
+     * <p>One digit past the limit is rejected.
      *
      * @throws Throwable if the 257-digit number is accepted
      */
@@ -248,7 +248,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * The limit itself is still a number, and keeps its value.
+     * <p>The limit itself is still a number, and keeps its value.
      *
      * @throws Throwable if the 256-digit number does not decode
      */
@@ -260,7 +260,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * A length that claims more bytes than the message holding it could contain. A decoder
+     * <p>A length that claims more bytes than the message holding it could contain. A decoder
      * built for a message in hand is sized to that message, so the allocation is refused
      * before it happens.
      *
@@ -277,7 +277,7 @@ public class BDecoderTruncationTest {
     }
 
     /**
-     * The same claim against a decoder that has no message size to go on is still refused, at
+     * <p>The same claim against a decoder that has no message size to go on is still refused, at
      * the decoder's own ceiling, and a string under that ceiling is read.
      *
      * @throws Throwable if the 70 MB string is accepted or the short one is refused

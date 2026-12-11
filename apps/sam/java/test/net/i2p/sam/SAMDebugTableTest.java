@@ -10,7 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the pure session-table builder of
+ * <p>Tests the pure session-table builder of
  * {@link SAMBridge#buildSessionTable}: one row per session with a state dot,
  * full (untruncated) destination, html escaping, and the state-to-color
  * mapping of {@link SAMBridge#stateDotClass}.

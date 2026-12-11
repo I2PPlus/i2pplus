@@ -16,7 +16,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Tests the saturation ceiling on the soft best-effort streak,
+ * <p>Tests the saturation ceiling on the soft best-effort streak,
  * {@link TunnelCreatorConfig#MAX_SOFT_FAILURES}.
  *
  * <p>The streak exists only to cross the soft removal bar. An unbounded counter

@@ -20,24 +20,25 @@ import net.i2p.data.Hash;
 import net.i2p.util.Log;
 
 /**
+ * <p>
  * Accepts incoming connections from peers. The ConnectionAcceptor will call the {@link #connection}
  * method when it detects an incoming BT protocol connection. The PeerAcceptor will then create a
  * new peer if the PeerCoordinator wants more peers.
  */
 class PeerAcceptor {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log =
             I2PAppContext.getGlobalContext().logManager().getLog(PeerAcceptor.class);
-    /** Told about the peers that connect in. */
+    /** <p>Told about the peers that connect in. */
     private final PeerCoordinator coordinator;
-    /** The coordinators this acceptor feeds. */
+    /** <p>The coordinators this acceptor feeds. */
     final PeerCoordinatorSet coordinators;
 
-    /** Shorten timeout while reading handshake. */
+    /** <p>Shorten timeout while reading handshake. */
     private static final long HASH_READ_TIMEOUT = (long) 45 * 1000;
 
     /**
-     * Creates a single-torrent PeerAcceptor.
+     * <p>Creates a single-torrent PeerAcceptor.
      *
      * @param coordinator the coordinator for the one torrent this acceptor serves
      */
@@ -47,7 +48,7 @@ class PeerAcceptor {
     }
 
     /**
-     * Creates a multi-torrent PeerAcceptor.
+     * <p>Creates a multi-torrent PeerAcceptor.
      *
      * @param coordinators the set of coordinators for all active torrents
      */
@@ -57,7 +58,7 @@ class PeerAcceptor {
     }
 
     /**
-     * Handle an incoming connection from a peer.
+     * <p>Handle an incoming connection from a peer.
      *
      * @param socket the incoming socket
      * @param in the input stream
@@ -164,13 +165,13 @@ class PeerAcceptor {
         }
     }
 
-    /** Protocol string expected in a handshake. */
+    /** <p>Protocol string expected in a handshake. */
     private static final String PROTO_STR = "BitTorrent protocol";
-    /** Length of that protocol string. */
+    /** <p>Length of that protocol string. */
     private static final int PROTO_STR_LEN = PROTO_STR.length();
-    /** Length including the length byte. */
+    /** <p>Length including the length byte. */
     private static final int PROTO_LEN = PROTO_STR_LEN + 1;
-    /** The protocol string as bytes, for matching. */
+    /** <p>The protocol string as bytes, for matching. */
     private static final int[] PROTO = new int[PROTO_LEN];
 
     static {
@@ -180,12 +181,13 @@ class PeerAcceptor {
         }
     }
 
-    /** Handshake read timeout, in seconds. */
+    /** <p>Handshake read timeout, in seconds. */
     private static final int LOOKAHEAD_SIZE =
             PROTO_LEN + 8 + // blank, reserved
                     20; // infohash
 
     /**
+     * <p>
      * Read ahead to the infohash, throwing an exception if there isn't enough data. Also check the
      * first 20 bytes for the correct protocol here and throw IOE if bad, so we don't hang waiting
      * for 48 bytes if it's not a bittorrent client. The 20 bytes are checked again in
@@ -211,15 +213,15 @@ class PeerAcceptor {
     }
 
     /**
-     * A unique exception so we can tell the ConnectionAcceptor about non-BT connections.
+     * <p>A unique exception so we can tell the ConnectionAcceptor about non-BT connections.
      *
      * @since 0.9.1
      */
     public static class ProtocolException extends IOException {
-        /** Fixed id, the runnable's format is never cross-versioned. */
+        /** <p>Fixed id, the runnable's format is never cross-versioned. */
         private static final long serialVersionUID = 1L;
         /**
-         * Create an acceptor exception.
+         * <p>Create an acceptor exception.
          *
          * @param s the detail message
          */
@@ -228,7 +230,7 @@ class PeerAcceptor {
         }
 
         /**
-         * Create an acceptor exception that carries the protocol failure as its cause.
+         * <p>Create an acceptor exception that carries the protocol failure as its cause.
          *
          * @param s the detail message describing why the connection was rejected
          * @param t the cause of the protocol failure, when one is available

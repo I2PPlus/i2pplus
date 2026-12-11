@@ -7,7 +7,7 @@ import java.io.DataOutputStream;
 import org.junit.Test;
 
 /**
- * Tests for PeerState.setChoking and the 200 ms spacing guard on choke-state messages. The guard
+ * <p>Tests for PeerState.setChoking and the 200 ms spacing guard on choke-state messages. The guard
  * exists so a peer is not told it is unchoked and choked again inside a few hundred
  * milliseconds, and it used to wrap the state write as well: a decision landing inside the
  * window was dropped entirely, while the checker had already adjusted its uploader counters for
@@ -22,18 +22,18 @@ import org.junit.Test;
  */
 public class ChokeStateTest {
 
-    /** The base time the fixtures pass as "now", far from zero and from the real clock. */
+    /** <p>The base time the fixtures pass as "now", far from zero and from the real clock. */
     private static final long T0 = 1_000_000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public ChokeStateTest() {}
 
     /**
-     * A peer state on the shared two-piece test torrent, choking, with a connection whose sender
+     * <p>A peer state on the shared two-piece test torrent, choking, with a connection whose sender
      * thread is not running.
      *
      * @return a fresh peer state and its send connection
@@ -52,6 +52,7 @@ public class ChokeStateTest {
     }
 
     /**
+     * <p>
      * A decision that lands inside the spacing window still changes our state, and sends nothing.
      * The checker has already counted this peer out of an upload slot by the time it asks, so a
      * state left behind is a counter that no longer describes the peer.
@@ -73,7 +74,7 @@ public class ChokeStateTest {
     }
 
     /**
-     * A message the window held back is not lost: the next call for that peer resolves it once
+     * <p>A message the window held back is not lost: the next call for that peer resolves it once
      * the spacing allows. Because the earlier unchoke was still sitting in the send queue, never
      * written, resolving means cancelling it - the peer is told neither state, which is all it
      * needs to know about a flip that finished before anything went out.
@@ -95,7 +96,7 @@ public class ChokeStateTest {
     }
 
     /**
-     * The window is measured from the last message sent, and a decision at exactly its end is
+     * <p>The window is measured from the last message sent, and a decision at exactly its end is
      * resolved rather than held.
      *
      * @throws Throwable if the test torrent or the peer fixture cannot be built
@@ -114,6 +115,7 @@ public class ChokeStateTest {
     }
 
     /**
+     * <p>
      * Asking for the state the peer is already in sends nothing, however far apart the calls are,
      * and does not flush a message that is still waiting for its window.
      *

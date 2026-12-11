@@ -20,13 +20,13 @@ import com.google.zxing.common.BitMatrix;
 import java.util.Map;
 
 /**
- * The base class for all objects which encode/generate a barcode image.
+ * <p>The base class for all objects which encode/generate a barcode image.
  *
  */
 public interface Writer {
 
   /**
-   * Encode a barcode using the default settings.
+   * <p>Encode a barcode using the default settings.
    *
    * @param contents The contents to encode in the barcode
    * @param format The barcode format to generate
@@ -39,7 +39,7 @@ public interface Writer {
       throws WriterException;
 
   /**
-   * Encode a barcode using the specified settings and optional hints.
+   * <p>Encode a barcode using the specified settings and optional hints.
    *
    * @param contents The contents to encode in the barcode
    * @param format The barcode format to generate

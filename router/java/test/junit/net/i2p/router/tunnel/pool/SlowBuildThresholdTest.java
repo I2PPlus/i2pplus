@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The slow-build marker that gives the build duration stats a tail to read.
+ * <p>The slow-build marker that gives the build duration stats a tail to read.
  *
  * <p>{@code tunnel.buildClientSuccess} and its exploratory twin record how long each build took,
  * but expose only a mean, and build latency is right-skewed: most builds are quick and a tail
@@ -22,7 +22,7 @@ import org.junit.Test;
  */
 public class SlowBuildThresholdTest {
 
-    /** The floor the build reply deadline is clamped to. */
+    /** <p>The floor the build reply deadline is clamped to. */
     private static final long BUILD_DEADLINE_FLOOR = 10 * 1000L;
 
     @Test
@@ -32,7 +32,7 @@ public class SlowBuildThresholdTest {
     }
 
     /**
-     * Why half. Anything at or above this would have been at risk of expiring at the floor, so
+     * <p>Why half. Anything at or above this would have been at risk of expiring at the floor, so
      * every build it counts is one the budget genuinely has to cover. Setting it at the deadline
      * itself would only ever count builds that had already failed.
      */
@@ -42,7 +42,7 @@ public class SlowBuildThresholdTest {
                    BuildExecutor.SLOW_BUILD_MS < BUILD_DEADLINE_FLOOR);
     }
 
-    /** The boundary: the record sites test {@code >=}, so the threshold itself counts. */
+    /** <p>The boundary: the record sites test {@code >=}, so the threshold itself counts. */
     @Test
     public void thresholdItselfCounts() {
         long t = BuildExecutor.SLOW_BUILD_MS;
@@ -51,7 +51,7 @@ public class SlowBuildThresholdTest {
     }
 
     /**
-     * The stat has to stay selective or it is redundant with the success stat it sits beside.
+     * <p>The stat has to stay selective or it is redundant with the success stat it sits beside.
      * A build completing well inside the floor is not slow, and counting it would make the
      * marker a second copy of the mean rather than a tail.
      */
@@ -64,7 +64,7 @@ public class SlowBuildThresholdTest {
         }
     }
 
-    /** A build that consumed most of the smallest budget is exactly what we want to see. */
+    /** <p>A build that consumed most of the smallest budget is exactly what we want to see. */
     @Test
     public void aBuildNearTheFloorIsSlow() {
         long[] nearFloor = {5000, 7000, 9999, 10000, 15000};
@@ -75,7 +75,7 @@ public class SlowBuildThresholdTest {
     }
 
     /**
-     * The whole reason the establish side needed one of these. A 1s mean would put a 4x target
+     * <p>The whole reason the establish side needed one of these. A 1s mean would put a 4x target
      * at 4s, below the 5s this marks and far below the 10s floor - so a mean-derived budget
      * cannot see these builds at all.
      */

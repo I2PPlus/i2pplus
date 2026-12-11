@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Whether a failed flood check publishes the entry again.
+ * <p>Whether a failed flood check publishes the entry again.
  * <p>
  * The flood check deliberately asks a floodfill other than the ones the store
  * went to, so "no key" from that peer is the answer to expect rather than a
@@ -28,7 +28,7 @@ import org.junit.Test;
 public class FloodfillVerifyResendTest {
 
     /**
-     * A distinct hash per role, so a test cannot pass by comparing two peers that
+     * <p>A distinct hash per role, so a test cannot pass by comparing two peers that
      * are secretly the same object.
      *
      * @param b the byte every part of the hash is filled with
@@ -45,7 +45,7 @@ public class FloodfillVerifyResendTest {
     private static final Hash OUTSIDER = hash((byte) 3);
 
     /**
-     * The answer that fired 1,193 times: a peer that was never offered the entry
+     * <p>The answer that fired 1,193 times: a peer that was never offered the entry
      * reports no copy, which says nothing about whether the publish worked.
      */
     @Test
@@ -57,7 +57,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * With no peer offered to at all, the verify peer is still an outsider, and
+     * <p>With no peer offered to at all, the verify peer is still an outsider, and
      * an empty offer list does not turn it into a finding.
      */
     @Test
@@ -68,7 +68,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * The store peer says it no longer holds an entry we published through it -
+     * <p>The store peer says it no longer holds an entry we published through it -
      * the store did not stick, so publish it again.
      */
     @Test
@@ -80,7 +80,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * A peer we did offer the entry to has nothing either, so the publish really
+     * <p>A peer we did offer the entry to has nothing either, so the publish really
      * did not reach the floodfills it was aimed at.
      */
     @Test
@@ -93,7 +93,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * No offer list means we cannot tell an outsider from a peer we asked, so the
+     * <p>No offer list means we cannot tell an outsider from a peer we asked, so the
      * answer is taken at face value and the entry goes out again.
      */
     @Test
@@ -103,7 +103,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * Nothing answered at all - the store is unverified, so try it again rather
+     * <p>Nothing answered at all - the store is unverified, so try it again rather
      * than treating silence as success.
      */
     @Test
@@ -115,7 +115,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * An older copy is a finding about the publish no matter which peer reported
+     * <p>An older copy is a finding about the publish no matter which peer reported
      * it: that peer holds the key, so it was offered to somebody, and the entry
      * it has is not the one we published.
      */
@@ -131,7 +131,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * A fresh copy is not a failure; the predicate keeps the entry as it is.
+     * <p>A fresh copy is not a failure; the predicate keeps the entry as it is.
      */
     @Test
     public void freshCopyDoesNotRepublish() {
@@ -142,7 +142,7 @@ public class FloodfillVerifyResendTest {
     }
 
     /**
-     * A store with no store peer at all still re-publishes for a peer it did
+     * <p>A store with no store peer at all still re-publishes for a peer it did
      * offer the entry to, and still treats an outsider as no evidence.
      */
     @Test

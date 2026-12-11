@@ -8,7 +8,7 @@ package net.i2p.data.i2np;
 import net.i2p.data.SimpleDataStructure;
 
 /**
- * ElGamal-encrypted request or response.
+ * <p>ElGamal-encrypted request or response.
  * 528 bytes. Previously stored in a ByteArray.
  * May or may not be AES layer-encrypted.
  * <p>
@@ -19,11 +19,11 @@ import net.i2p.data.SimpleDataStructure;
  */
 public class EncryptedBuildRecord extends SimpleDataStructure {
 
-    /** 528-byte encrypted build record. */
+    /** <p>528-byte encrypted build record. */
     public final static int LENGTH = TunnelBuildMessageBase.RECORD_SIZE;
 
     /**
-     * Create a build record from the given encrypted data.
+     * <p>Create a build record from the given encrypted data.
      * @param data the encrypted record data
      * @throws IllegalArgumentException if data is not correct length (null is ok)
      */

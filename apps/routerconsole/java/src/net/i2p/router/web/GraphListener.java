@@ -27,57 +27,57 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Creates and updates the in-memory or on-disk RRD database,
+ * <p>Creates and updates the in-memory or on-disk RRD database,
  * and provides methods to generate graphs of the data.
  */
 public class GraphListener implements RateSummaryListener {
     /**
-     * Whether RRDs are kept on disk between restarts rather than held in memory.
+     * <p>Whether RRDs are kept on disk between restarts rather than held in memory.
      *
      * @since 0.9.33
      */
     public static final String PROP_PERSISTENT = "routerconsole.graphPersistent";
-    /** Note that .jrb files are NOT compatible with .rrd files. */
+    /** <p>Note that .jrb files are NOT compatible with .rrd files. */
     /**
-     * Directory under the cache directory holding the round-robin databases the
+     * <p>Directory under the cache directory holding the round-robin databases the
      * graphs are drawn from.
      */
     static final String RRD_DIR = "rrd";
-    /** Prefix for RRD file names. */
+    /** <p>Prefix for RRD file names. */
     static final String RRD_PREFIX = "rrd-";
-    /** Suffix for RRD file names. */
+    /** <p>Suffix for RRD file names. */
     static final String RRD_SUFFIX = ".jrb";
-    /** Consolidation function used for RRD archives. */
+    /** <p>Consolidation function used for RRD archives. */
     static final ConsolFun CF = ConsolFun.AVERAGE;
-    /** Data source type used for RRD datasources. */
+    /** <p>Data source type used for RRD datasources. */
     static final DsType DS = DsType.GAUGE;
-    /** X-factor (allowed fraction of unknown data) for RRD consolidation. */
+    /** <p>X-factor (allowed fraction of unknown data) for RRD consolidation. */
     private static final double XFF = 0.9d;
-    /** Number of primary steps per consolidation. */
+    /** <p>Number of primary steps per consolidation. */
     private static final int STEPS = 1;
 
-    /** The context whose stats are graphed. */
+    /** <p>The context whose stats are graphed. */
     private final I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Rate the samples are recorded into. */
+    /** <p>Rate the samples are recorded into. */
     private final Rate _rate;
-    /** True if the rate is saved between runs. */
+    /** <p>True if the rate is saved between runs. */
     private final boolean _isPersistent;
-    /** RRD datasource name for the primary stat value. */
+    /** <p>RRD datasource name for the primary stat value. */
     private String _name;
-    /** RRD datasource name for the event count. */
+    /** <p>RRD datasource name for the event count. */
     private String _eventName;
-    /** The RRD database instance. */
+    /** <p>The RRD database instance. */
     private RrdDb _db;
-    /** Current sample being populated. */
+    /** <p>Current sample being populated. */
     private Sample _sample;
-    /** Renderer for generating graph images. */
+    /** <p>Renderer for generating graph images. */
     private GraphRenderer _renderer;
-    /** Number of rows in the RRD archive. */
+    /** <p>Number of rows in the RRD archive. */
     private int _rows;
     /**
-     * Consecutive write failures at which the report stops being routine.
+     * <p>Consecutive write failures at which the report stops being routine.
      * <p>No longer a teardown threshold. A momentary I/O error used to detach the
      * listener here, which converted a transient fault into a permanent hole in the
      * graph and then left it unfilled for up to a full sync interval. Retirement is
@@ -85,7 +85,7 @@ public class GraphListener implements RateSummaryListener {
      */
     private static final int MAX_CONSECUTIVE_ERRORS = 10;
     /**
-     * Consecutive RRD write failures counted against {@link #MAX_CONSECUTIVE_ERRORS}.
+     * <p>Consecutive RRD write failures counted against {@link #MAX_CONSECUTIVE_ERRORS}.
      * <p>One writer, so no lock: it is zeroed and incremented only from
      * {@link #add(double, long, double, long)}, which {@code RateSampleDelivery} calls
      * for this listener from its single delivery thread, so the increment cannot race
@@ -93,10 +93,10 @@ public class GraphListener implements RateSummaryListener {
      * ladder's {@link #getConsecutiveErrors()} — not to make the increment atomic.
      */
     private volatile int _consecutiveErrors;
-    /** Wall-clock ms of the last successful RRD write, or 0 if none has succeeded. */
+    /** <p>Wall-clock ms of the last successful RRD write, or 0 if none has succeeded. */
     private volatile long _lastUpdateSuccess;
     /**
-     * Wall-clock ms when this listener took its Rate registration, or 0 if never.
+     * <p>Wall-clock ms when this listener took its Rate registration, or 0 if never.
      * <p>The origin for how long a listener that has never written has had the chance
      * to write. Measured from the router's graphing start instead, a listener created a
      * second ago inherits the age of the whole graphing session and is reported as
@@ -106,12 +106,12 @@ public class GraphListener implements RateSummaryListener {
      * @since 0.9.71+
      */
     private volatile long _attachedMs;
-    /** Total successful RRD writes. */
+    /** <p>Total successful RRD writes. */
     private volatile long _updateCount;
-    /** Wall-clock ms of the newest step stored, live or backfilled; 0 if none. */
+    /** <p>Wall-clock ms of the newest step stored, live or backfilled; 0 if none. */
     private volatile long _lastStoredTimeMs;
     /**
-     * Steps written by {@link #backfill(List)} since this listener attached.
+     * <p>Steps written by {@link #backfill(List)} since this listener attached.
      * <p>One writer, so no lock: only {@code backfill()} adds to it, and that runs on
      * the graph generator's own thread, one heal pass at a time, so the compound
      * update cannot lose a step. Readers off that thread see it through the
@@ -119,7 +119,7 @@ public class GraphListener implements RateSummaryListener {
      */
     private volatile long _backfillCount;
     /**
-     * Coalesce count of the Rate when this listener attached.
+     * <p>Coalesce count of the Rate when this listener attached.
      * <p>{@link Rate#getCoalesceCount} counts from the Rate's construction, and a
      * stat registered at router startup has been coalescing long before the console
      * attaches to it. Comparing that absolute count against this listener's own write
@@ -128,10 +128,10 @@ public class GraphListener implements RateSummaryListener {
      * a number that only ever grows.
      */
     private volatile long _coalesceBaseline;
-    /** Write count of this listener when it attached; 0 for a fresh instance. */
+    /** <p>Write count of this listener when it attached; 0 for a fresh instance. */
     private volatile long _updateBaseline;
     /**
-     * Steps proven lost because the Rate no longer retains them.
+     * <p>Steps proven lost because the Rate no longer retains them.
      * <p>The retained-sample ring holds a fixed handful of coalesces, so a listener
      * that was unreachable for longer than that can never recover the intervening
      * steps. Those are reported once rather than retried forever, which needs a
@@ -142,7 +142,7 @@ public class GraphListener implements RateSummaryListener {
      */
     private volatile long _unrecoverableSteps;
     /**
-     * Coalesce delta at which {@link #_unrecoverableSteps} was last charged.
+     * <p>Coalesce delta at which {@link #_unrecoverableSteps} was last charged.
      * <p>Keyed on the coalesce delta rather than on the drift because the coalesce
      * delta only ever grows, so each lost step is charged exactly once even when the
      * drift dips back to zero after a heal and climbs again.
@@ -150,14 +150,14 @@ public class GraphListener implements RateSummaryListener {
     private volatile long _unrecoverableCoalesceDelta;
 
     /**
-     * When the most recent RRD write succeeded, or 0 if none has.
+     * <p>When the most recent RRD write succeeded, or 0 if none has.
      *
      * @return wall-clock ms of the last successful write, or 0 if none
      */
     long getLastUpdateSuccess() { return _lastUpdateSuccess; }
 
     /**
-     * When this listener attached, the origin for a never-written listener's age.
+     * <p>When this listener attached, the origin for a never-written listener's age.
      *
      * @return wall-clock ms when the listener took its Rate registration, or 0 if never
      * @since 0.9.71+
@@ -165,14 +165,14 @@ public class GraphListener implements RateSummaryListener {
     long getAttachedMs() { return _attachedMs; }
 
     /**
-     * Number of successful RRD writes since startup.
+     * <p>Number of successful RRD writes since startup.
      *
      * @return the live-write count, backfilled steps included
      */
     long getUpdateCount() { return _updateCount; }
 
     /**
-     * Steps written by {@link #backfill(List)} since this listener attached.
+     * <p>Steps written by {@link #backfill(List)} since this listener attached.
      *
      * @return backfilled step count
      * @since 0.9.71+
@@ -180,7 +180,7 @@ public class GraphListener implements RateSummaryListener {
     long getBackfillCount() { return _backfillCount; }
 
     /**
-     * Newest archive step stored, live or backfilled.
+     * <p>Newest archive step stored, live or backfilled.
      *
      * @return wall-clock ms of the newest stored step, whole seconds, or 0 if none
      * @since 0.9.71+
@@ -188,7 +188,7 @@ public class GraphListener implements RateSummaryListener {
     long getLastStoredTimeMs() { return _lastStoredTimeMs; }
 
     /**
-     * Consecutive failed writes, reset by any successful live write.
+     * <p>Consecutive failed writes, reset by any successful live write.
      *
      * @return current streak length
      * @since 0.9.71+
@@ -196,7 +196,7 @@ public class GraphListener implements RateSummaryListener {
     int getConsecutiveErrors() { return _consecutiveErrors; }
 
     /**
-     * Steps proven lost beyond the Rate's retained-sample ring.
+     * <p>Steps proven lost beyond the Rate's retained-sample ring.
      *
      * @return cumulative permanently lost step count
      * @since 0.9.71+
@@ -204,7 +204,7 @@ public class GraphListener implements RateSummaryListener {
     long getUnrecoverableSteps() { return _unrecoverableSteps; }
 
     /**
-     * Coalesces on this Rate since this listener attached.
+     * <p>Coalesces on this Rate since this listener attached.
      *
      * @see #_coalesceBaseline
      * @return coalesce delta since attach, never negative
@@ -216,7 +216,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Steps this listener has stored since it attached.
+     * <p>Steps this listener has stored since it attached.
      *
      * @return stored delta since attach, never negative
      * @since 0.9.71+
@@ -227,7 +227,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * The ledger invariant: coalesces the Rate produced, minus steps this listener stored.
+     * <p>The ledger invariant: coalesces the Rate produced, minus steps this listener stored.
      * <p>Positive means a coalesce produced a sample this listener never put into the
      * RRD, which is a provably lost step rather than an inference from a stalled
      * write. Zero is the only healthy value; negative is not reachable, because a
@@ -239,7 +239,7 @@ public class GraphListener implements RateSummaryListener {
     long getCoalesceDrift() { return getCoalesceDelta() - getStoredDelta(); }
 
     /**
-     * Record that the drift on this listener cannot be backfilled.
+     * <p>Record that the drift on this listener cannot be backfilled.
      * <p>Charged against the coalesce delta rather than the drift, which only grows,
      * so every lost step is charged exactly once. A later heal that drops the drift
      * back to zero and a further outage both still get reported.
@@ -258,29 +258,29 @@ public class GraphListener implements RateSummaryListener {
         return added;
     }
 
-    /** Number of periods in one day (1440 = 60 minutes * 24 hours at 1-minute resolution). */
+    /** <p>Number of periods in one day (1440 = 60 minutes * 24 hours at 1-minute resolution). */
     static final int PERIODS = 60 * 24;  // 1440
     /**
-     * Offset (seconds) subtracted from "now" when computing the fetch window end,
+     * <p>Offset (seconds) subtracted from "now" when computing the fetch window end,
      * so a clock skewed slightly ahead of system time does not yield NaNs.
      * Shared with {@link GraphRenderer}, which applies the same window for plotting.
      *
      * @since 0.9.70+
      */
     static final int GRAPH_END_OFFSET_SECONDS = 75;
-    /** Minimum number of rows to keep in the archive. */
+    /** <p>Minimum number of rows to keep in the archive. */
     private static final int MIN_ROWS = PERIODS;
     /**
-     * Most rows a persistent RRD archive keeps, three months at one-minute resolution.
+     * <p>Most rows a persistent RRD archive keeps, three months at one-minute resolution.
      *
      * @since 0.9.33
      */
     public static final int MAX_ROWS = 91 * MIN_ROWS;
-    /** Three months in milliseconds (used to compute max rows for persistent RRDs). */
+    /** <p>Three months in milliseconds (used to compute max rows for persistent RRDs). */
     private static final long THREE_MONTHS = 91L * 24 * 60 * 60 * 1000;
 
     /**
-     * Create a listener for the given rate stat.
+     * <p>Create a listener for the given rate stat.
      *
      * @param r the rate to track
      */
@@ -292,7 +292,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Add a new data point to the RRD database.
+     * <p>Add a new data point to the RRD database.
      *
      * @param totalValue the total value for the period
      * @param eventCount the number of events in the period
@@ -339,7 +339,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Value to store for a period, given the totals the rate hands its listeners.
+     * <p>Value to store for a period, given the totals the rate hands its listeners.
      * <p>Pure so the backfill path and the live path cannot drift apart: a backfilled
      * step recorded with a different rule than the live steps around it would put a
      * spike in the middle of an otherwise consistent trace.
@@ -362,7 +362,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Record a step that is now in the RRD, advancing the write ledger.
+     * <p>Record a step that is now in the RRD, advancing the write ledger.
      * <p>Synchronized because the count is the numerator of the drift invariant the
      * watchdog reads: a lost increment here is reported as a lost step, so the ledger
      * has to be exact rather than a volatile increment that the delivery thread and
@@ -380,7 +380,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Count a failed write and report it, without giving up the listener.
+     * <p>Count a failed write and report it, without giving up the listener.
      * <p>Below the threshold this is routine and rate limited; from the threshold on it
      * is an ERROR naming the rate, because a streak this long is not going to clear
      * itself and the operator has to know which graph is affected. Reported every
@@ -414,7 +414,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Name the rate this listener records, for log lines that must say which graph.
+     * <p>Name the rate this listener records, for log lines that must say which graph.
      *
      * @return the rate's stat name and period
      */
@@ -424,7 +424,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Replay retained samples whose steps this listener never stored, oldest first.
+     * <p>Replay retained samples whose steps this listener never stored, oldest first.
      * <p>Recovery for a listener that missed a few steps while nothing was obviously
      * wrong: the values are still in the Rate's retained-sample ring, and an archive
      * step is empty forever once nothing writes it, so writing them late beats losing
@@ -493,7 +493,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Truncate a wall-clock stamp to the whole second an RRD actually stores.
+     * <p>Truncate a wall-clock stamp to the whole second an RRD actually stores.
      * <p>Pure because the whole skip rule is this truncation applied against
      * {@link #getLastStoredTimeMs}: comparing raw milliseconds would let a sample
      * 999ms into a step the listener already stored look newer than it is, and the
@@ -506,7 +506,7 @@ public class GraphListener implements RateSummaryListener {
     static long toArchiveSecondMs(long timestampMs) { return timestampMs / 1000 * 1000; }
 
     /**
-     * Can a listener still recover its drift, or are the missing steps gone?
+     * <p>Can a listener still recover its drift, or are the missing steps gone?
      * <p>The Rate retains a fixed, small ring of coalesces. Once every retained sample
      * is already stored, the steps the listener missed are older than anything the
      * Rate remembers, and no amount of retrying will produce them. Telling those two
@@ -532,7 +532,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Whether the open RRD handle can still take a write.
+     * <p>Whether the open RRD handle can still take a write.
      * <p>Distinct from {@link #isDetached}: a detached listener has no handle at
      * all, whereas this can be false for a listener that still holds a handle which
      * something else has already closed. That is the cheapest fault to heal, since
@@ -548,7 +548,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Whether this listener has stopped recording.
+     * <p>Whether this listener has stopped recording.
      * <p>
      * A detached listener keeps its entry in {@link GraphGenerator}'s rate-to-listener
      * map, so the generator uses this to notice that it needs re-creating.
@@ -559,7 +559,7 @@ public class GraphListener implements RateSummaryListener {
     boolean isDetached() { return _db == null; }
 
     /**
-     * Whether this listener is still the one its Rate notifies on coalesce.
+     * <p>Whether this listener is still the one its Rate notifies on coalesce.
      * <p>Distinct from {@link #isDetached}: a Rate holds exactly one summary
      * listener, so registering a replacement silently orphans this instance while its
      * RRD stays open. That instance is attached - so it renders fine and the console
@@ -572,7 +572,7 @@ public class GraphListener implements RateSummaryListener {
     boolean isRegistered() { return ownsRegistration(_rate.getSummaryListener(), this); }
 
     /**
-     * Does {@code self} still own a Rate's summary-listener registration?
+     * <p>Does {@code self} still own a Rate's summary-listener registration?
      * <p>Reference identity, deliberately not {@link #equals(Object)}: two listeners
      * for the same Rate are {@code equals} but only one of them is ever called, so
      * only reference equality answers "is this instance the live one".
@@ -587,7 +587,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * The directory the graphs' round-robin databases live in: an {@link #RRD_DIR}
+     * <p>The directory the graphs' round-robin databases live in: an {@link #RRD_DIR}
      * directory under the context's cache directory. Every site that opens, sweeps or
      * deletes those databases resolves it here, so a sweep cannot look in a directory
      * nothing writes to.
@@ -602,7 +602,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * JRobin can only deal with 20 character data source names, so we need to create a unique,
+     * <p>JRobin can only deal with 20 character data source names, so we need to create a unique,
      * munged version from the user/developer-visible name.
      *
      * @param ctx the context whose SHA munges the name
@@ -614,7 +614,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Datasource id to the stat it records, so a log line can name the stat rather than
+     * <p>Datasource id to the stat it records, so a log line can name the stat rather than
      * the 20-character munge JRobin requires.
      * <p>Bounded by the distinct stat-and-period pairs ever graphed - one entry each,
      * replaced in place when a listener is rebuilt - so it holds no per-rebuild state.
@@ -624,7 +624,7 @@ public class GraphListener implements RateSummaryListener {
     private static final ConcurrentMap<String, String> STAT_NAMES = new ConcurrentHashMap<String, String>();
 
     /**
-     * Record which stat a datasource id stands for.
+     * <p>Record which stat a datasource id stands for.
      * <p>Called when a listener opens its RRD, which is the only place the id is minted.
      *
      * @param id the 20-character datasource id from {@link #createName}
@@ -638,7 +638,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Translate a datasource id back to the stat it records.
+     * <p>Translate a datasource id back to the stat it records.
      * <p>The ids are a hash of the stat name, so they cannot be inverted - a log line
      * quoting one names nothing an operator can look up. Pass every id a human reads
      * through here.
@@ -654,14 +654,14 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Retrieve the tracked rate.
+     * <p>Retrieve the tracked rate.
      *
      * @return the rate instance
      */
     public Rate getRate() { return _rate; }
 
     /**
-     * Open (or re-open) the RRD database and take the Rate's summary registration.
+     * <p>Open (or re-open) the RRD database and take the Rate's summary registration.
      * <p>The ledger baseline is taken before the file is touched, not after: a
      * coalesce that happens while this method is opening the database is a step the
      * listener was never registered for, so it is lost and the drift has to say so.
@@ -681,7 +681,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Re-obtain the RRD handle, keeping this listener registered and its ledger intact.
+     * <p>Re-obtain the RRD handle, keeping this listener registered and its ledger intact.
      * <p>The cheapest heal there is, for the case where the handle is closed but the
      * listener itself, its Rate registration and its recorded history all survive.
      * Rebuilding instead would work too, at the cost of a new listener, a new
@@ -700,7 +700,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Build the RRD handle, sample and renderer for this listener.
+     * <p>Build the RRD handle, sample and renderer for this listener.
      * <p>Split out of {@link #startListening} so {@link #reopen} can obtain a new
      * handle without touching the Rate. Does no I/O on any rate's monitor: it is
      * called from the sync task and from the health watchdog, never from a
@@ -827,7 +827,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Drop a half-built handle so a failed open cannot leak a file descriptor.
+     * <p>Drop a half-built handle so a failed open cannot leak a file descriptor.
      *
      * @param db the handle to release, or null if none was built
      * @param baseName the rate's name, for the log line
@@ -844,7 +844,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Stop listening and close the RRD database.
+     * <p>Stop listening and close the RRD database.
      * <p>The registration on the Rate is dropped only if this instance still holds it,
      * so tearing down a superseded listener cannot silence its live replacement.
      */
@@ -857,7 +857,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Release the RRD handle, leaving the Rate registration alone.
+     * <p>Release the RRD handle, leaving the Rate registration alone.
      * <p>Shared by {@link #stopListening} and {@link #reopen}: the only difference
      * between tearing a listener down and healing it is whether the Rate keeps
      * pointing at this instance, and that has to be the caller's decision.
@@ -886,7 +886,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Drop our registration on the Rate, but only if we still hold it.
+     * <p>Drop our registration on the Rate, but only if we still hold it.
      * <p>{@link Rate} keeps a single summary listener, so an instance tearing down
      * after a newer one has registered would otherwise stop the newer one being
      * called. The newer one keeps its open RRD and still reports itself attached,
@@ -914,7 +914,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Single graph.
+     * <p>Single graph.
      *
      * @param out the output stream to write the graph to
      * @param width image width in pixels
@@ -936,7 +936,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Single or two-data-source graph.
+     * <p>Single or two-data-source graph.
      *
      * @param out the output stream to write the graph to
      * @param width image width in pixels
@@ -966,7 +966,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * As {@link #renderGraph}, but emitting the plot geometry and series as JSON
+     * <p>As {@link #renderGraph}, but emitting the plot geometry and series as JSON
      * rather than drawing the graph.
      * <p>A graph is served as an {@code <img>}, so its SVG is an isolated document and a
      * client cannot read the numbers out of it. This is the separate request that carries
@@ -1001,7 +1001,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Render this stat with any number of extra series overlaid as lines.
+     * <p>Render this stat with any number of extra series overlaid as lines.
      * <p>Every series shares one axis, so the caller must supply stats that measure the
      * same thing; see {@link GraphGroups} for the sanctioned groupings.
      *
@@ -1033,7 +1033,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * As {@link #renderGraph}, but emitting the plot geometry and series as JSON.
+     * <p>As {@link #renderGraph}, but emitting the plot geometry and series as JSON.
      *
      * @param out the output stream to write the graph or the metadata to
      * @param width image width in pixels
@@ -1064,7 +1064,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Render this stat with any number of extra series, every series drawn as a line.
+     * <p>Render this stat with any number of extra series, every series drawn as a line.
      * <p>Identical to
      * {@link #renderGraph(OutputStream, int, int, boolean, boolean, boolean, boolean, int, int, boolean, List, String, boolean)}
      * except that the primary is a line rather than a filled area, so no member of the
@@ -1098,7 +1098,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * As {@link #renderGraphLines}, but emitting the plot geometry and series as JSON.
+     * <p>As {@link #renderGraphLines}, but emitting the plot geometry and series as JSON.
      *
      * @param out the output stream to write the graph or the metadata to
      * @param width image width in pixels
@@ -1129,7 +1129,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Render a graph of the stat data using default settings.
+     * <p>Render a graph of the stat data using default settings.
      *
      * @param out the output stream to write the graph to
      * @throws IOException if rendering fails
@@ -1142,32 +1142,32 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Get the RRD datasource name for the primary stat.
+     * <p>Get the RRD datasource name for the primary stat.
      *
      * @return the datasource name
      */
     String getName() {return _name;}
     /**
-     * Get the RRD datasource name for the event count.
+     * <p>Get the RRD datasource name for the event count.
      *
      * @return the event datasource name
      */
     String getEventName() { return _eventName; }
     /**
-     * Get the RRD database instance.
+     * <p>Get the RRD database instance.
      *
      * @return the RRD database
      */
     RrdDb getData() {return _db;}
     /**
-     * Get the current time from the router clock.
+     * <p>Get the current time from the router clock.
      *
      * @return the current time in milliseconds
      */
     long now() {return _context.clock().now();}
 
     /**
-     * The backend factory matching this listener's persistence setting.
+     * <p>The backend factory matching this listener's persistence setting.
      *
      * @return the NIO file factory when persistent, otherwise the in-memory one
      * @since 0.9.46
@@ -1175,7 +1175,7 @@ public class GraphListener implements RateSummaryListener {
     RrdBackendFactory getBackendFactory() {return getBackendFactory(_isPersistent);}
 
     /**
-     * The RRD backend for persistent or in-memory data.
+     * <p>The RRD backend for persistent or in-memory data.
      *
      * @param isPersistent whether the graph data is kept in files on disk
      * @return the default NIO file factory when persistent, the in-memory factory otherwise
@@ -1189,7 +1189,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Get the number of rows in the RRD archive.
+     * <p>Get the number of rows in the RRD archive.
      *
      * @return the row count
      * @since 0.8.7
@@ -1197,7 +1197,7 @@ public class GraphListener implements RateSummaryListener {
     int getRows() {return _rows;}
 
     /**
-     * Fetch the last {@code count} data points from the RRD database for use by the
+     * <p>Fetch the last {@code count} data points from the RRD database for use by the
      * dual-baseline minigraph renderer (data-rx/data-tx attributes on the canvas).
      * Points are right-aligned. The returned array is NaN-padded on the left when
      * fewer points are available.
@@ -1234,7 +1234,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Compare with another listener by the underlying rate.
+     * <p>Compare with another listener by the underlying rate.
      *
      * @param obj the object to compare with
      * @return true if the listeners track the same rate
@@ -1245,7 +1245,7 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
-     * Hash code based on the underlying rate.
+     * <p>Hash code based on the underlying rate.
      *
      * @return the hash code
      */

@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Whether a reseed may be attempted at all, before the peer count and the
+ * <p>Whether a reseed may be attempted at all, before the peer count and the
  * downtime decide how often it happens.
  * <p>
  * The check was written as one expression whose second arm was
@@ -21,17 +21,17 @@ import org.junit.Test;
  */
 public class ReseedAllowedDecisionTest {
 
-    /** Runs the decision; it holds no state. */
+    /** <p>Runs the decision; it holds no state. */
     public ReseedAllowedDecisionTest() {}
 
-    /** A router with nothing in its way may reseed. */
+    /** <p>A router with nothing in its way may reseed. */
     @Test
     public void aHealthyRouterMayReseed() {
         assertTrue(ReseedChecker.reseedAllowed(false, false, false, false, true));
     }
 
     /**
-     * The reported case: the configuration switch stops it on a real router,
+     * <p>The reported case: the configuration switch stops it on a real router,
      * where the old expression's {@code || !vmCommSystem} arm made it proceed.
      */
     @Test
@@ -41,32 +41,32 @@ public class ReseedAllowedDecisionTest {
         assertFalse(ReseedChecker.reseedAllowed(true, false, false, false, true));
     }
 
-    /** Either marker file stops it, which is what the operator put it there for. */
+    /** <p>Either marker file stops it, which is what the operator put it there for. */
     @Test
     public void aMarkerFileStopsIt() {
         assertFalse(ReseedChecker.reseedAllowed(false, true, false, false, true));
     }
 
-    /** A shutdown in progress stops it: the fetch would be cut off mid-write. */
+    /** <p>A shutdown in progress stops it: the fetch would be cut off mid-write. */
     @Test
     public void aShutdownStopsIt() {
         assertFalse(ReseedChecker.reseedAllowed(false, false, true, false, true));
     }
 
-    /** A test JVM on the VM comm system has no clearnet to fetch over. */
+    /** <p>A test JVM on the VM comm system has no clearnet to fetch over. */
     @Test
     public void aTestJvmStopsIt() {
         assertFalse(ReseedChecker.reseedAllowed(false, false, false, true, true));
     }
 
-    /** With no IPv4 or IPv6 address there is nothing to fetch a reseed over. */
+    /** <p>With no IPv4 or IPv6 address there is nothing to fetch a reseed over. */
     @Test
     public void noClearnetAddressStopsIt() {
         assertFalse(ReseedChecker.reseedAllowed(false, false, false, false, false));
     }
 
     /**
-     * Every opt-out stops it on its own, whatever the others say - the old
+     * <p>Every opt-out stops it on its own, whatever the others say - the old
      * expression let all four through at once on a real router.
      */
     @Test

@@ -32,7 +32,7 @@ import java.util.Set;
 import javax.lang.model.SourceVersion;
 
 /**
- * The user doclet must implement this interface, as described in the
+ * <p>The user doclet must implement this interface, as described in the
  * <a href="package-summary.html#package-description">package description</a>.
  * Each implementation of a Doclet must provide a public no-argument constructor
  * to be used by tools to instantiate the doclet. The tool infrastructure will
@@ -52,7 +52,7 @@ import javax.lang.model.SourceVersion;
  * <p>
  * If a doclet object is created and used without the above protocol being followed,
  * then the doclet's behavior is not defined by this interface specification.
- * <p> To start the doclet, pass {@code -doclet} followed by the fully-qualified
+ * <p>To start the doclet, pass {@code -doclet} followed by the fully-qualified
  * name of the entry point class (i.e. the implementation of this interface) on
  * the javadoc tool command line.
  *
@@ -61,7 +61,7 @@ import javax.lang.model.SourceVersion;
 public interface Doclet {
 
     /**
-     * Initializes this doclet with the given locale and error reporter.
+     * <p>Initializes this doclet with the given locale and error reporter.
      * This locale will be used by the reporter and the doclet components.
      *
      * @param locale the locale to be used
@@ -70,7 +70,7 @@ public interface Doclet {
     void init(Locale locale, Reporter reporter);
 
     /**
-     * Returns a name identifying the doclet. A name is a simple identifier
+     * <p>Returns a name identifying the doclet. A name is a simple identifier
      * without white spaces, as defined in <cite>The Java Language Specification</cite>,
      * section 6.2 "Names and Identifiers".
      *
@@ -79,14 +79,14 @@ public interface Doclet {
     String getName();
 
     /**
-     * Returns all the supported options.
+     * <p>Returns all the supported options.
      *
      * @return a set containing all the supported options, an empty set if none
      */
     Set<? extends Option> getSupportedOptions();
 
     /**
-     * Returns the version of the Java Programming Language supported
+     * <p>Returns the version of the Java Programming Language supported
      * by this doclet.
      *
      * @return  the language version supported by this doclet, usually
@@ -95,7 +95,7 @@ public interface Doclet {
     SourceVersion getSupportedSourceVersion();
 
     /**
-     * The entry point of the doclet. Further processing will commence as
+     * <p>The entry point of the doclet. Further processing will commence as
      * instructed by this method.
      *
      * @param environment from which essential information can be extracted
@@ -104,31 +104,31 @@ public interface Doclet {
     boolean run(DocletEnvironment environment);
 
     /**
-     * An encapsulation of option name, aliases, parameters and descriptions
+     * <p>An encapsulation of option name, aliases, parameters and descriptions
      * as used by the Doclet.
      */
     interface Option {
         /**
-         * Returns the number of arguments, this option will consume.
+         * <p>Returns the number of arguments, this option will consume.
          * @return number of consumed arguments
          */
         int getArgumentCount();
 
         /**
-         * Returns the description of the option. For instance, the option "group", would
+         * <p>Returns the description of the option. For instance, the option "group", would
          * return the synopsis of the option such as, "groups the documents".
          * @return description if set, otherwise an empty String
          */
         String getDescription();
 
         /**
-         * Returns the option kind.
+         * <p>Returns the option kind.
          * @return the kind of this option
          */
         Option.Kind getKind();
 
         /**
-         * Returns the list of names that may be used to identify the option. For instance, the
+         * <p>Returns the list of names that may be used to identify the option. For instance, the
          * list could be {@code ["-classpath", "--class-path"]} for the
          * option "-classpath", with an alias "--class-path".
          * @return the names of the option
@@ -136,13 +136,13 @@ public interface Doclet {
         List<String> getNames();
 
         /**
-         * Returns the parameters of the option. For instance "name &lt;p1&gt;:&lt;p2&gt;.."
+         * <p>Returns the parameters of the option. For instance "name &lt;p1&gt;:&lt;p2&gt;.."
          * @return parameters if set, otherwise an empty String
          */
         String getParameters();
 
         /**
-         * Processes the option and arguments as needed. This method will
+         * <p>Processes the option and arguments as needed. This method will
          * be invoked if the given option name matches the option.
          * @param option the option
          * @param arguments a list encapsulating the arguments
@@ -151,14 +151,14 @@ public interface Doclet {
         boolean process(String option, List<String> arguments);
 
         /**
-         * The kind of an option.
+         * <p>The kind of an option.
          */
         enum Kind {
-            /** An extended option, such as those prefixed with {@code -X}. */
+            /** <p>An extended option, such as those prefixed with {@code -X}. */
             EXTENDED,
-            /** A standard option. */
+            /** <p>A standard option. */
             STANDARD,
-            /** An implementation-reserved option. */
+            /** <p>An implementation-reserved option. */
             OTHER;
         }
     }

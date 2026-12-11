@@ -18,7 +18,7 @@ import net.i2p.util.VersionComparator;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Count how often we have accepted a tunnel with the peer as the previous or next hop.
+ * <p>Count how often we have accepted a tunnel with the peer as the previous or next hop.
  * We limit each peer to a percentage of all participating tunnels, subject to minimum
  * and maximum values for the limit.
  * <p>
@@ -31,29 +31,29 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.8.4
  */
 public class ParticipatingThrottler {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext context;
-    /** How many tunnels each router participates in. */
+    /** <p>How many tunnels each router participates in. */
     private final ObjectCounter<Hash> counter;
-    /** Logger for the participation throttler. */
+    /** <p>Logger for the participation throttler. */
     private final Log _log;
-    /** Logs the routers rejected as too old. */
+    /** <p>Logs the routers rejected as too old. */
     private BanLogger _banLogger;
     /**
-     * True on platforms we treat as slow. Selects a more conservative
+     * <p>True on platforms we treat as slow. Selects a more conservative
      * percentage divisor (300 rather than 100) and a lower {@link #_minLimit}
      * cap in {@link #baseLimitFor}. Package-visible so the limit arithmetic
      * can be pinned for both branches without a RouterContext.
      * @since 0.9.71+
      */
     static final boolean IS_SLOW = SystemVersion.isSlow();
-    /** Whether old routers are blocked unless configured. */
+    /** <p>Whether old routers are blocked unless configured. */
     private static final boolean DEFAULT_BLOCK_OLD_ROUTERS = true;
-    /** Config key for blocking the old router versions. */
+    /** <p>Config key for blocking the old router versions. */
     private static final String PROP_BLOCK_OLD_ROUTERS = "router.blockOldRouters";
 
     /**
-     * The three config keys above, resolved on a TTL. shouldThrottle() is called
+     * <p>The three config keys above, resolved on a TTL. shouldThrottle() is called
      * twice per inbound build request and each read is a synchronized property
      * lookup. Same interval and pattern as {@link RequestThrottler}, which reads
      * the first two keys as well.
@@ -61,53 +61,53 @@ public class ParticipatingThrottler {
      * @since 0.9.72+
      */
     private static final long PROPERTY_CHECK_INTERVAL = 30 * 1000L;
-    /** When the three settings below were last read from the config. */
+    /** <p>When the three settings below were last read from the config. */
     private volatile long _lastPropertyCheckTime;
-    /** Cached {@code router.enableTransitThrottle}, false skips the count-based check. */
+    /** <p>Cached {@code router.enableTransitThrottle}, false skips the count-based check. */
     private volatile boolean _cachedShouldThrottle = RequestThrottler.DEFAULT_SHOULD_THROTTLE;
-    /** Cached {@code router.enableImmediateDisconnect}, true force-disconnects the peer. */
+    /** <p>Cached {@code router.enableImmediateDisconnect}, true force-disconnects the peer. */
     private volatile boolean _cachedShouldDisconnect = RequestThrottler.DEFAULT_SHOULD_DISCONNECT;
-    /** Cached {@code router.blockOldRouters}, true bans a peer on an old version. */
+    /** <p>Cached {@code router.blockOldRouters}, true bans a peer on an old version. */
     private volatile boolean _cachedShouldBlockOldRouters = DEFAULT_BLOCK_OLD_ROUTERS;
 
     /**
-     * Min tunnels per peer before throttling.
+     * <p>Min tunnels per peer before throttling.
      * @since 0.9.70+
      */
     public static volatile int _minLimit = SystemVersion.isSlow() ? 40 : 80;
     /**
-     * Max tunnels per peer before throttling.
+     * <p>Max tunnels per peer before throttling.
      * @since 0.9.70+
      */
     public static volatile int _maxLimit = SystemVersion.isSlow() ? 150 : 300;
     /**
-     * Max pct of participating tunnels per peer.
+     * <p>Max pct of participating tunnels per peer.
      * @since 0.9.70+
      */
     public static volatile int _percentLimit = 10;
     /**
-     * Rejection threshold: start rejecting at count/limit ratio this high (30-100, default 70%).
+     * <p>Rejection threshold: start rejecting at count/limit ratio this high (30-100, default 70%).
      * @since 0.9.70+
      */
     public static volatile int _rejectThreshold = 70;
     /**
-     * Rejection steepness: 100=linear ramp, 200=quadratic, higher=faster escalation.
+     * <p>Rejection steepness: 100=linear ramp, 200=quadratic, higher=faster escalation.
      * @since 0.9.70+
      */
     public static volatile int _rejectSteepness = 200;
     /**
-     * Load weight: how much load inflates effective ratio (0-300%, default 100%).
+     * <p>Load weight: how much load inflates effective ratio (0-300%, default 100%).
      * @since 0.9.70+
      */
     public static volatile int _loadWeight = 100;
 
-    /** Cached RateStat handle for the shared load-score computation; refreshed when the context changes. */
+    /** <p>Cached RateStat handle for the shared load-score computation; refreshed when the context changes. */
     private static volatile RouterContext _scoreCtx;
-    /** Rate stat tracking the participation queue. */
+    /** <p>Rate stat tracking the participation queue. */
     private static volatile RateStat _bwQueueRateStat;
 
     /**
-     * Minimum interval between two full load-score recomputations, in ms.
+     * <p>Minimum interval between two full load-score recomputations, in ms.
      * <p>The score is consulted on every throttled participating request and
      * is shared with {@code RequestThrottler}, but its inputs are all coarse:
      * job queue lag in whole milliseconds, a 60s-smoothed CPU load, a
@@ -121,15 +121,15 @@ public class ParticipatingThrottler {
      * @since 0.9.71+
      */
     private static final long LOAD_SCORE_CACHE_MS = 1000;
-    /** Wall-clock ms the cached load score was computed, or 0 if never. */
+    /** <p>Wall-clock ms the cached load score was computed, or 0 if never. */
     private static volatile long _loadScoreQueried;
-    /** Cached 0.0-1.0 load score; only valid once {@link #_loadScoreQueried} is set. */
+    /** <p>Cached 0.0-1.0 load score; only valid once {@link #_loadScoreQueried} is set. */
     private static volatile float _loadScore;
-    /** Context the cached load score was computed against; a different context invalidates it. */
+    /** <p>Context the cached load score was computed against; a different context invalidates it. */
     private static volatile RouterContext _loadScoreCtx;
 
     /**
-     * Minimum interval between re-reading the two limit inputs that cannot
+     * <p>Minimum interval between re-reading the two limit inputs that cannot
      * change under us within a request, in ms.
      * <p>{@code router.maxParticipatingTunnels} is a static configuration
      * property and {@code getSystemLoad()} reports a load average; both were
@@ -146,97 +146,97 @@ public class ParticipatingThrottler {
      * @since 0.9.71+
      */
     private static final long LIMIT_INVARIANT_CACHE_MS = 1000;
-    /** Wall-clock ms the cached limit invariants were read, or 0 if never. */
+    /** <p>Wall-clock ms the cached limit invariants were read, or 0 if never. */
     private static volatile long _limitInvQueried;
-    /** Cached {@code router.maxParticipatingTunnels}; only valid once {@link #_limitInvQueried} is set. */
+    /** <p>Cached {@code router.maxParticipatingTunnels}; only valid once {@link #_limitInvQueried} is set. */
     private static volatile int _maxParticipatingTunnels = 7500;
-    /** Cached system load 0-100; only valid once {@link #_limitInvQueried} is set. */
+    /** <p>Cached system load 0-100; only valid once {@link #_limitInvQueried} is set. */
     private static volatile int _systemLoad;
-    /** Context the cached limit invariants were read against; a different context invalidates them. */
+    /** <p>Context the cached limit invariants were read against; a different context invalidates them. */
     private static volatile RouterContext _limitInvCtx;
 
     /**
-     * The participating minimum limit.
+     * <p>The participating minimum limit.
      * @return tunnels per peer below which throttling never applies
      */
     public static int getParticipatingMinLimit() { return _minLimit; }
     /**
-     * The participating minimum limit.
+     * <p>The participating minimum limit.
      * @param val tunnels per peer below which throttling never applies, clamped to 20-500
      */
     public static void setParticipatingMinLimit(int val) { _minLimit = Math.max(20, Math.min(500, val)); }
     /**
-     * The participating maximum limit.
+     * <p>The participating maximum limit.
      * @return tunnels per peer at which throttling is at full strength
      */
     public static int getParticipatingMaxLimit() { return _maxLimit; }
     /**
-     * The participating maximum limit.
+     * <p>The participating maximum limit.
      * @param val tunnels per peer at which throttling is at full strength, clamped to 50-1000
      */
     public static void setParticipatingMaxLimit(int val) { _maxLimit = Math.max(50, Math.min(1000, val)); }
     /**
-     * The participating percent limit.
+     * <p>The participating percent limit.
      * @return max percentage of a peer's tunnels that may participate
      */
     public static int getParticipatingPctLimit() { return _percentLimit; }
     /**
-     * The participating percent limit.
+     * <p>The participating percent limit.
      * @param val max percentage of a peer's tunnels that may participate, clamped to 5-100
      */
     public static void setParticipatingPctLimit(int val) { _percentLimit = Math.max(5, Math.min(100, val)); }
     /**
-     * The rejection threshold.
+     * <p>The rejection threshold.
      * @return count/limit ratio percentage at which rejection starts
      */
     public static int getRejectThreshold() { return _rejectThreshold; }
     /**
-     * The rejection threshold.
+     * <p>The rejection threshold.
      * @param val count/limit ratio percentage at which rejection starts, clamped to 30-100
      */
     public static void setRejectThreshold(int val) { _rejectThreshold = Math.max(30, Math.min(100, val)); }
     /**
-     * The rejection steepness.
+     * <p>The rejection steepness.
      * @return how fast rejection probability ramps past the threshold; 100 is linear
      */
     public static int getRejectSteepness() { return _rejectSteepness; }
     /**
-     * The rejection steepness.
+     * <p>The rejection steepness.
      * @param val how fast rejection probability ramps past the threshold, clamped to 100-500
      */
     public static void setRejectSteepness(int val) { _rejectSteepness = Math.max(100, Math.min(500, val)); }
     /**
-     * The load weight.
+     * <p>The load weight.
      * @return how much system load inflates the effective ratio, as a percentage
      */
     public static int getLoadWeight() { return _loadWeight; }
     /**
-     * The load weight.
+     * <p>The load weight.
      * @param val how much system load inflates the effective ratio, clamped to 0-300
      */
     public static void setLoadWeight(int val) { _loadWeight = Math.max(0, Math.min(300, val)); }
-    /** Interval between clearing the participation counts. */
+    /** <p>Interval between clearing the participation counts. */
     private static final long CLEAN_TIME = 90 * 1000L;
-    /** Time windows of the bandwidth rate stats. */
+    /** <p>Time windows of the bandwidth rate stats. */
     private static final long[] RATES = { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
-    /** Oldest router version allowed to participate. */
+    /** <p>Oldest router version allowed to participate. */
     private static final String MIN_VERSION = "0.9.69";
 
     /**
-     * Result of throttling decision for tunnel participation requests.
+     * <p>Result of throttling decision for tunnel participation requests.
      * Determines whether to accept, reject, or drop a tunnel request.
      */
     public enum Result {
-    /** Request accepted. */
+    /** <p>Request accepted. */
     ACCEPT,
-    /** Request rejected (retry later). */
+    /** <p>Request rejected (retry later). */
     REJECT,
-    /** Request dropped (too many requests). */
+    /** <p>Request dropped (too many requests). */
     DROP
 }
 
     /**
-     * Constrain a configured property to an allowed range, so a single
+     * <p>Constrain a configured property to an allowed range, so a single
      * expression both reads the property and clamps it rather than storing
      * the raw value and overwriting it unread on the next line.
      *
@@ -250,7 +250,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Participating throttler.
+     * <p>Participating throttler.
      * @param ctx the router context supplying properties, rate stats and the ban
      * logger that records throttled peers
      */
@@ -278,7 +278,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Determines whether to throttle tunnel participation for the given router,
+     * <p>Determines whether to throttle tunnel participation for the given router,
      * counting the request against the peer's limit.
      *
      * @param h the hash of the router to check
@@ -289,7 +289,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Re-read the throttle config at most once per PROPERTY_CHECK_INTERVAL.
+     * <p>Re-read the throttle config at most once per PROPERTY_CHECK_INTERVAL.
      * Benign race: duplicate refreshes are idempotent writes.
      *
      * @since 0.9.72+
@@ -307,7 +307,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Determines whether to throttle tunnel participation for the given router.
+     * <p>Determines whether to throttle tunnel participation for the given router.
      * When {@code countRequest} is set the request increments the peer's counter;
      * consult-only checks read the current count without advancing it, and never
      * DROP or ban on it: a count this request did not contribute to must not
@@ -399,7 +399,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Calculates the participation limit for tunnels based on the number of tunnels
+     * <p>Calculates the participation limit for tunnels based on the number of tunnels
      * and router capabilities such as reachability and bandwidth share.
      * Relaxes limits when we have spare capacity (bandwidth headroom + available transit slots).
      * Enforces a floor (2 for low-share/unreachable, 5 for normal) to prevent zero limits
@@ -435,7 +435,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Re-reads the two invariant limit inputs when the cache is stale.
+     * <p>Re-reads the two invariant limit inputs when the cache is stale.
      * Publication order matters: both values and the context are written before
      * the timestamp, so a thread that sees a fresh timestamp also sees the
      * matching values. A concurrent duplicate refresh is harmless - the worst
@@ -454,7 +454,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Whether the two invariant limit inputs are old enough to re-read.
+     * <p>Whether the two invariant limit inputs are old enough to re-read.
      * Never-read ({@code lastQueried == 0}) counts as stale so the first call
      * reads them rather than trusting the field initializers. A swapped
      * RouterContext (unit tests build their own) invalidates regardless of
@@ -473,7 +473,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * The participation-limit arithmetic, with every input supplied, so it can
+     * <p>The participation-limit arithmetic, with every input supplied, so it can
      * be exercised without a RouterContext. Reads the policy fields
      * ({@link #_minLimit}, {@link #_maxLimit}, {@link #_percentLimit},
      * {@link #IS_SLOW}) and applies the capacity relaxation, the idle-CPU
@@ -520,7 +520,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Percentage share of participating tunnels granted to one peer, before
+     * <p>Percentage share of participating tunnels granted to one peer, before
      * any relaxation. Unreachable and low-share peers are held to a fifth of
      * the nominal share (a tenth on slow platforms) and capped at the min
      * limit. Everyone else gets the full share and may reach three times the
@@ -553,7 +553,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Handles joins from routers whose held RouterInfo carries no version.
+     * <p>Handles joins from routers whose held RouterInfo carries no version.
      * <p>
      * Minor infraction: the offending join is answered with a transient
      * reject (the caller maps Result.REJECT accordingly) and only repeated
@@ -601,15 +601,15 @@ public class ParticipatingThrottler {
         }
     }
 
-    /** No-version offense state per hash: {count, lastOffenseMs}. Bounded LRU. */
+    /** <p>No-version offense state per hash: {count, lastOffenseMs}. Bounded LRU. */
     private final LHMCache<Hash, long[]> _noVersionOffenses = new LHMCache<>(64);
-    /** Repeated no-version joins inside this window escalate to a ban. */
+    /** <p>Repeated no-version joins inside this window escalate to a ban. */
     private static final long NO_VERSION_ESCALATION_MS = 30*60*1000L;
-    /** Offenses inside the escalation window before a ban is issued. */
+    /** <p>Offenses inside the escalation window before a ban is issued. */
     private static final int NO_VERSION_BAN_THRESHOLD = 3;
 
     /**
-     * Rate-limited background resolution for transit peers missing from our
+     * <p>Rate-limited background resolution for transit peers missing from our
      * local netDb, so throttler decisions graduate from count-only to full
      * classification without blocking or hammering the netdb.
      *
@@ -622,13 +622,13 @@ public class ParticipatingThrottler {
         _recentLookups.put(h, Long.valueOf(now));
         context.netDb().lookupRouterInfo(h, null, null, 15*1000);
     }
-    /** Router hashes looked up recently, with the time. */
+    /** <p>Router hashes looked up recently, with the time. */
     private final LHMCache<Hash, Long> _recentLookups = new LHMCache<>(256);
-    /** Time before a failed router lookup is retried. */
+    /** <p>Time before a failed router lookup is retried. */
     private static final long ROUTER_LOOKUP_RETRY_MS = 10*60*1000L;
 
     /**
-     * Checks router version and compressibility of RouterInfo to decide on banning.
+     * <p>Checks router version and compressibility of RouterInfo to decide on banning.
      *
      * @param version router software version string
      * @param isCompressible true if RouterInfo data is compressible (potentially suspicious)
@@ -657,7 +657,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Checks if a low-share, old-version router should be banned and disconnected.
+     * <p>Checks if a low-share, old-version router should be banned and disconnected.
      *
      * @param version router version string
      * @param isLU true if router is low share and unreachable
@@ -694,7 +694,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Checks if an unreachable and old router should be banned or ignored.
+     * <p>Checks if an unreachable and old router should be banned or ignored.
      *
      * @param version router version string
      * @param isUnreachable true if router is unreachable
@@ -719,7 +719,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Evaluates whether to accept, reject, or drop tunnel requests based on
+     * <p>Evaluates whether to accept, reject, or drop tunnel requests based on
      * probabilistic rejection curve modulated by system load.
      * Replaces the old deterministic count &gt; limit cutoff with a smooth
      * probability function that ramps from 0 at the reject threshold to
@@ -787,7 +787,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Computes a 0.0–1.0 load score from job queue lag, CPU load, system load,
+     * <p>Computes a 0.0–1.0 load score from job queue lag, CPU load, system load,
      * and bandwidth queue pressure, reusing the score computed within the last
      * {@link #LOAD_SCORE_CACHE_MS}. Used to shift the rejection probability
      * curve left when the router is under load. Shared by
@@ -816,7 +816,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Whether the cached load score is old enough to recompute.
+     * <p>Whether the cached load score is old enough to recompute.
      * Never-computed ({@code lastQueried == 0}) counts as stale so the first
      * call computes rather than returning the 0.0 initializer. A swapped
      * RouterContext (unit tests build their own) invalidates regardless of
@@ -835,7 +835,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Uncached 0.0–1.0 load score from job queue lag, CPU load, system load,
+     * <p>Uncached 0.0–1.0 load score from job queue lag, CPU load, system load,
      * and bandwidth queue pressure. Job lag contributes 40% of the score and
      * saturates at 1000ms, CPU load 25%, system load 20%, and bandwidth queue
      * pressure 15%, saturating at 100KB/s. Each input is clamped to its own
@@ -869,7 +869,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Resolves the "bwLimiter.participatingBandwidthQueue" RateStat once per
+     * <p>Resolves the "bwLimiter.participatingBandwidthQueue" RateStat once per
      * context. The stat is registered during startup and never replaced, so
      * the handle is only looked up again when the context changes. A stat that
      * is not registered yet leaves the cache untouched and returns null, so a
@@ -892,7 +892,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Handles excessive tunnel request counts by banning and scheduling disconnect.
+     * <p>Handles excessive tunnel request counts by banning and scheduling disconnect.
      *
      * @param h hash of the router requesting too many tunnels
      * @param caps router capabilities string
@@ -918,7 +918,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Logs warnings for high count tunnel request rejections.
+     * <p>Logs warnings for high count tunnel request rejections.
      *
      * @param h the router whose requests are being rejected
      * @param caps the router capabilities string, may be null
@@ -934,7 +934,7 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Logs debug information for accepted tunnel requests.
+     * <p>Logs debug information for accepted tunnel requests.
      *
      * @param caps the router capabilities string, empty when none
      * @param count the request count in the 90 second window
@@ -947,18 +947,18 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Periodic timer event that clears the participation counts to reset throttling.
+     * <p>Periodic timer event that clears the participation counts to reset throttling.
      * Reschedules itself each run so the counter is cleared every CLEAN_TIME; without
      * the reschedule the counter would clear only once then grow unbounded, leaking
      * memory and eventually banning peers on stale accumulated counts.
      */
     private class Cleaner extends SimpleTimer2.TimedEvent {
         /**
-         * Periodically clear the burst counter.
+         * <p>Periodically clear the burst counter.
          */
         public Cleaner() { super(context.simpleTimer2()); }
         /**
-         * Clear the counter and reschedule.
+         * <p>Clear the counter and reschedule.
          */
         @Override
         public void timeReached() {
@@ -968,22 +968,22 @@ public class ParticipatingThrottler {
     }
 
     /**
-     * Timer event that disconnects a router after a delay.
+     * <p>Timer event that disconnects a router after a delay.
      */
     private class Disconnector extends SimpleTimer2.TimedEvent {
-        /** The router's hash. */
+        /** <p>The router's hash. */
         private final Hash h;
-        /** The router's version string. */
+        /** <p>The router's version string. */
         private final String version;
         /**
-         * Force disconnect the peer on timer expiry.
+         * <p>Force disconnect the peer on timer expiry.
          *
          * @param h the peer to disconnect when the timer fires
          * @param version the peer version named in the disconnect reason, null or empty gives a generic reason
          */
         public Disconnector(Hash h, String version) { super(context.simpleTimer2()); this.h = h; this.version = version; }
         /**
-         * Force disconnect the peer.
+         * <p>Force disconnect the peer.
          */
         public void timeReached() {
             String reason = (version == null || version.isEmpty()) ? "Old version" : "Old version (" + version + ")";

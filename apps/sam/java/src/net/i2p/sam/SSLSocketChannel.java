@@ -13,18 +13,18 @@ import java.util.Set;
 import javax.net.ssl.SSLSocket;
 
 /**
- * Simple wrapper for a SSLSocket.
+ * <p>Simple wrapper for a SSLSocket.
  * Cannot be used for asynch ops.
  *
  * @since 0.9.24
  */
 class SSLSocketChannel extends SocketChannel {
 
-    /** The SSL socket wrapped as a channel. */
+    /** <p>The SSL socket wrapped as a channel. */
     private final SSLSocket _socket;
 
     /**
-     * Create a new SSLSocketChannel wrapping the given SSL socket.
+     * <p>Create a new SSLSocketChannel wrapping the given SSL socket.
      *
      * @param socket the SSL socket to wrap
      */
@@ -36,7 +36,7 @@ class SSLSocketChannel extends SocketChannel {
     //// SocketChannel abstract methods
 
     /**
-     * Return the underlying SSL socket.
+     * <p>Return the underlying SSL socket.
      *
      * @return the wrapped SSLSocket
      */
@@ -45,7 +45,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Connect is not supported by this wrapper.
+     * <p>Connect is not supported by this wrapper.
      *
      * @param remote the remote address to connect to (ignored)
      * @return true (never reached)
@@ -57,7 +57,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Finish connecting. This wrapper assumes the connection is already established.
+     * <p>Finish connecting. This wrapper assumes the connection is already established.
      *
      * @return true always
      */
@@ -66,7 +66,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Check if the underlying SSL socket is connected.
+     * <p>Check if the underlying SSL socket is connected.
      *
      * @return true if connected
      */
@@ -75,7 +75,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Check if a connection operation is pending. Always returns false.
+     * <p>Check if a connection operation is pending. Always returns false.
      *
      * @return false always
      */
@@ -84,7 +84,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Get the remote socket address of the underlying SSL socket.
+     * <p>Get the remote socket address of the underlying SSL socket.
      *
      * @return the remote socket address, or null if not connected
      */
@@ -93,7 +93,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Shut down the input stream of the underlying SSL socket.
+     * <p>Shut down the input stream of the underlying SSL socket.
      *
      * @return this channel, for chaining
      * @throws IOException if an I/O error occurs
@@ -104,7 +104,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Shut down the output stream of the underlying SSL socket.
+     * <p>Shut down the output stream of the underlying SSL socket.
      *
      * @return this channel, for chaining
      * @throws IOException if an I/O error occurs
@@ -115,7 +115,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Set a socket option. This is a no-op for this wrapper.
+     * <p>Set a socket option. This is a no-op for this wrapper.
      *
      * @param name the socket option name (ignored)
      * @param value the socket option value (ignored)
@@ -127,7 +127,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Bind is not supported by this wrapper.
+     * <p>Bind is not supported by this wrapper.
      *
      * @param local the socket address to bind to (ignored)
      * @return this channel (never returned)
@@ -141,7 +141,7 @@ class SSLSocketChannel extends SocketChannel {
     //// SocketChannel abstract methods
 
     /**
-     * Read bytes from the underlying SSL socket into the given buffer.
+     * <p>Read bytes from the underlying SSL socket into the given buffer.
      * The buffer must have a backing array.
      *
      * @param src the buffer to read into
@@ -161,7 +161,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Scatter read is not supported by this wrapper.
+     * <p>Scatter read is not supported by this wrapper.
      *
      * @param srcs the buffers to read into (ignored)
      * @param offset the offset in the buffer array (ignored)
@@ -175,7 +175,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Write bytes from the given buffer to the underlying SSL socket.
+     * <p>Write bytes from the given buffer to the underlying SSL socket.
      * The buffer must have a backing array.
      *
      * @param src the buffer to write from
@@ -195,7 +195,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Gather write is not supported by this wrapper.
+     * <p>Gather write is not supported by this wrapper.
      *
      * @param srcs the buffers to write from (ignored)
      * @param offset the offset in the buffer array (ignored)
@@ -211,7 +211,7 @@ class SSLSocketChannel extends SocketChannel {
     //// AbstractSelectableChannel abstract methods
 
     /**
-     * Close the underlying SSL socket.
+     * <p>Close the underlying SSL socket.
      *
      * @throws IOException if an I/O error occurs while closing
      */
@@ -220,7 +220,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Configure the blocking mode. Only blocking mode is supported.
+     * <p>Configure the blocking mode. Only blocking mode is supported.
      *
      * @param block true for blocking mode (accepted), false throws
      * @throws IOException if an I/O error occurs
@@ -235,7 +235,7 @@ class SSLSocketChannel extends SocketChannel {
     //// NetworkChannel interface methods
 
     /**
-     * Get the local socket address of the underlying SSL socket.
+     * <p>Get the local socket address of the underlying SSL socket.
      *
      * @return the local socket address, or null if not bound
      */
@@ -244,7 +244,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Get the value of a socket option. Not supported, always returns null.
+     * <p>Get the value of a socket option. Not supported, always returns null.
      *
      * @param name the socket option name (ignored)
      * @param <T> the type of the socket option value
@@ -255,7 +255,7 @@ class SSLSocketChannel extends SocketChannel {
     }
 
     /**
-     * Get the set of supported socket options. Returns an empty set.
+     * <p>Get the set of supported socket options. Returns an empty set.
      *
      * @return an empty set of supported socket options
      */

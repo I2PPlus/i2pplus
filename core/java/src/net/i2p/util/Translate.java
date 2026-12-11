@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Translate strings efficiently.
+ * <p>Translate strings efficiently.
  * We don't include an English or default ResourceBundle, we simply check
  * for "en" and return the original string.
  * Support real-time language changing with the {@code routerconsole.lang}
@@ -28,39 +28,39 @@ import java.util.concurrent.ConcurrentHashMap;
 public abstract class Translate {
 
     /**
-     * Constructor for subclasses; the translation methods in this base class are static.
+     * <p>Constructor for subclasses; the translation methods in this base class are static.
      */
     public Translate() {}
 
-    /** Property for the console language. */
+    /** <p>Property for the console language. */
     public static final String PROP_LANG = "routerconsole.lang";
 
     /**
-     * Property for the console country, two-letter upper case or "".
+     * <p>Property for the console country, two-letter upper case or "".
      *
      * @since 0.9.10
      */
     public static final String PROP_COUNTRY = "routerconsole.country";
 
-    /** Non-null, two- or three-letter lower case, may be "". */
+    /** <p>Non-null, two- or three-letter lower case, may be "". */
     private static final String _localeLang = Locale.getDefault().getLanguage();
 
-    /** Non-null, two-letter upper case, may be "". */
+    /** <p>Non-null, two-letter upper case, may be "". */
     private static final String _localeCountry = Locale.getDefault().getCountry();
 
-    /** Bundles already loaded, by name. */
+    /** <p>Bundles already loaded, by name. */
     private static final Map<String, ResourceBundle> _bundles = new ConcurrentHashMap<>(16);
-    /** Bundle names found to be absent. */
+    /** <p>Bundle names found to be absent. */
     private static final Set<String> _missing = new ConcurrentHashSet<>(16);
 
-    /** Use to look for untagged strings. */
+    /** <p>Use to look for untagged strings. */
     private static final String TEST_LANG = "xx";
 
-    /** Probe string used to pick a locale. */
+    /** <p>Probe string used to pick a locale. */
     private static final String TEST_STRING = "XXXX";
 
     /**
-     * Look up a single translation key in a resource bundle.
+     * <p>Look up a single translation key in a resource bundle.
      *
      * @param key the message key in the bundle
      * @param ctx the application context, which supplies the language and country
@@ -87,7 +87,7 @@ public abstract class Translate {
     }
 
     /**
-     * Translate a string with a parameter
+     * <p>Translate a string with a parameter
      * This is a lot more expensive than getString(s, ctx), so use sparingly.
      *
      * @param s string to be translated containing {0}
@@ -107,7 +107,7 @@ public abstract class Translate {
     }
 
     /**
-     * For {0} and {1}.
+     * <p>For {0} and {1}.
      *
      * @param s the string to be translated, containing {0} and {1} placeholders
      * @param o the value substituted for {0}, not translated
@@ -121,6 +121,7 @@ public abstract class Translate {
     }
 
     /**
+     * <p>
      * Varargs form, accepting any number of values substituted for the {0}, {1}, ... placeholders.
      *
      * @param s the string to be translated, containing {0}, {1}, ... placeholders
@@ -144,7 +145,7 @@ public abstract class Translate {
     }
 
     /**
-     * Use GNU ngettext
+     * <p>Use GNU ngettext
      * For .po file format see http://www.gnu.org/software/gettext/manual/gettext.html.gz#Translating-plural-forms
      *
      * @param n item count; 1 selects the singular, anything else the plural
@@ -175,7 +176,7 @@ public abstract class Translate {
     }
 
     /**
-     * Two- or three-letter lower case.
+     * <p>Two- or three-letter lower case.
      *
      * @param ctx the application context holding the {@code routerconsole.lang} property
      * @return lang in {@code routerconsole.lang} property, else current locale
@@ -187,7 +188,7 @@ public abstract class Translate {
     }
 
     /**
-     * Are we configured for a right-to-left language?
+     * <p>Are we configured for a right-to-left language?
      * @param ctx the application context holding the {@code routerconsole.lang} property
      * @return true for supported RTL languages
      * @since 0.9.46
@@ -197,7 +198,7 @@ public abstract class Translate {
     }
 
     /**
-     * Is this a right-to-left language?
+     * <p>Is this a right-to-left language?
      *
      * @param lang Two- or three-letter lower case
      * @return true for supported RTL languages
@@ -208,7 +209,7 @@ public abstract class Translate {
     }
 
     /**
-     * Two-letter upper case or "".
+     * <p>Two-letter upper case or "".
      *
      * @param ctx the application context holding the {@code routerconsole.country} property
      * @return country in {@code routerconsole.country} property, else current locale
@@ -221,7 +222,7 @@ public abstract class Translate {
     }
 
     /**
-     * Only for use by standalone apps in App Context.
+     * <p>Only for use by standalone apps in App Context.
      * NOT for use in Router Context.
      * Does not persist, apps must implement their own persistence.
      * Does NOT override context properties.
@@ -238,7 +239,7 @@ public abstract class Translate {
     }
 
     /**
-     * Cache both found and not found for speed.
+     * <p>Cache both found and not found for speed.
      *
      * @param bun base name of the resource bundle, e.g. "routerconsole"
      * @param lang non-null, if "" returns null
@@ -268,7 +269,7 @@ public abstract class Translate {
     }
 
     /**
-     * Return the "display language", e.g. "English" for the language specified
+     * <p>Return the "display language", e.g. "English" for the language specified
      * by langCode, using the current language.
      * Uses translation if available, then JVM {@link java.util.Locale#getDisplayLanguage} if available,
      * else default param.
@@ -294,7 +295,7 @@ public abstract class Translate {
     }
 
     /**
-     * Clear the cache.
+     * <p>Clear the cache.
      * Call this after adding new bundles to the classpath.
      *
      * @since 0.7.12

@@ -8,27 +8,27 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the pure tunnel-failover decision helpers extracted from
+ * <p>Unit tests for the pure tunnel-failover decision helpers extracted from
  * I2PTunnelClientBase.createI2PSocketWithFailover: dead-pool fail-fast,
  * timeout-failure cap, and timeout classification.
  */
 public class ConnectFailoverDecisionTest {
 
     /**
-     * Holds the tunnel-failover decision cases; carries no per-test state, so
+     * <p>Holds the tunnel-failover decision cases; carries no per-test state, so
      * the fresh instance JUnit builds per method costs nothing.
      */
     public ConnectFailoverDecisionTest() {}
 
     /**
-     * Streaming's wording for a handshake that ran out of SYN retransmits, used
+     * <p>Streaming's wording for a handshake that ran out of SYN retransmits, used
      * here as the contrast case: a leg that reached the fabric and failed, as
      * opposed to one that was refused before it started.
      */
     private static final String SYN_TIMEOUT = "Connection timed out: SYN not acknowledged";
 
     /**
-     * A refusal exactly as streaming writes one: the wording plus the window that
+     * <p>A refusal exactly as streaming writes one: the wording plus the window that
      * is still to run.
      */
     private static final String REFUSED = I2PTunnelClientBase.CONNECT_COOLDOWN_ERROR +
@@ -36,7 +36,7 @@ public class ConnectFailoverDecisionTest {
 
     // ---------- shouldContinueFailover ----------
 
-    /** Legs remain worth trying while the pool is healthy and none is dead. */
+    /** <p>Legs remain worth trying while the pool is healthy and none is dead. */
     @Test
     public void testContinue_HealthyPoolWithinBudget() {
         assertTrue(I2PTunnelClientBase.shouldContinueFailover(4, 1, 0, false));
@@ -44,7 +44,7 @@ public class ConnectFailoverDecisionTest {
         assertTrue(I2PTunnelClientBase.shouldContinueFailover(4, 3, 1, false));
     }
 
-    /** The walk stops at the configured leg count, never past it. */
+    /** <p>The walk stops at the configured leg count, never past it. */
     @Test
     public void testContinue_StopsAtTunnelCount() {
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(4, 4, 0, false));
@@ -52,14 +52,14 @@ public class ConnectFailoverDecisionTest {
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(1, 1, 0, false));
     }
 
-    /** A pool with no usable tunnel and nothing building cannot be retried. */
+    /** <p>A pool with no usable tunnel and nothing building cannot be retried. */
     @Test
     public void testContinue_DeadPoolStopsImmediately() {
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(4, 1, 0, true));
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(4, 1, 1, true));
     }
 
-    /** A timeout on an early leg must not strand the legs still worth trying. */
+    /** <p>A timeout on an early leg must not strand the legs still worth trying. */
     @Test
     public void testContinue_TimeoutStillWalksAllLegs() {
         // timeout on early legs must not stop the walk — remaining healthy
@@ -72,7 +72,7 @@ public class ConnectFailoverDecisionTest {
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(4, 4, max, false));
     }
 
-    /** A no-route failure walks the configured legs on the tunnel budget alone. */
+    /** <p>A no-route failure walks the configured legs on the tunnel budget alone. */
     @Test
     public void testContinue_NonTimeoutFailuresUseTunnelBudget() {
         // NoRoute (not timeout) still walks configured failover legs
@@ -83,7 +83,7 @@ public class ConnectFailoverDecisionTest {
 
     // ---------- shouldContinueFailover (poolBuilding) ----------
 
-    /** Builds in flight neither extend nor shorten the walk. */
+    /** <p>Builds in flight neither extend nor shorten the walk. */
     @Test
     public void testContinue_PoolBuildingStillWalksAllLegs() {
         // poolBuilding no longer extends or shortens the walk — all legs tried
@@ -93,7 +93,7 @@ public class ConnectFailoverDecisionTest {
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(8, 8, max, false, true));
     }
 
-    /** The poolBuilding argument is compatibility only: same answer either way. */
+    /** <p>The poolBuilding argument is compatibility only: same answer either way. */
     @Test
     public void testContinue_PoolNotBuildingSameAsBuilding() {
         // poolBuilding is retained for call-site compatibility only
@@ -104,14 +104,14 @@ public class ConnectFailoverDecisionTest {
         assertTrue(I2PTunnelClientBase.shouldContinueFailover(4, 3, max, false, false));
     }
 
-    /** A dead pool outranks builds in flight. */
+    /** <p>A dead pool outranks builds in flight. */
     @Test
     public void testContinue_PoolBuildingStillStopsOnDeadPool() {
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(8, 1, 0, true, true));
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(8, 1, 1, true, true));
     }
 
-    /** Builds in flight do not buy a leg beyond the configured count. */
+    /** <p>Builds in flight do not buy a leg beyond the configured count. */
     @Test
     public void testContinue_PoolBuildingStillStopsAtTunnelCount() {
         assertFalse(I2PTunnelClientBase.shouldContinueFailover(4, 4, 0, false, true));
@@ -120,7 +120,7 @@ public class ConnectFailoverDecisionTest {
 
     // ---------- shouldOuterRetryConnect ----------
 
-    /** One outer retry is always allowed, so in-flight leg replacements land. */
+    /** <p>One outer retry is always allowed, so in-flight leg replacements land. */
     @Test
     public void testOuterRetry_AlwaysAllowsOneTimeoutRetry() {
         // even a healthy pool gets one outer retry so in-flight leg
@@ -132,21 +132,21 @@ public class ConnectFailoverDecisionTest {
                 1, 1, false, false, true, false));
     }
 
-    /** The general connect-retry count bounds the outer loop. */
+    /** <p>The general connect-retry count bounds the outer loop. */
     @Test
     public void testOuterRetry_StopsAtMaxRetries() {
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(
                 I2PTunnelHTTPClient.I2P_CONNECT_MAX_RETRIES, 1, true, false, false, false));
     }
 
-    /** A provably dead outbound pool ends the outer loop on the first failure. */
+    /** <p>A provably dead outbound pool ends the outer loop on the first failure. */
     @Test
     public void testOuterRetry_StopsWhenPoolDead() {
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(
                 1, 1, true, true, false, false));
     }
 
-    /** A second timeout wait is bought only while the pool is still building. */
+    /** <p>A second timeout wait is bought only while the pool is still building. */
     @Test
     public void testOuterRetry_TimeoutBudgetDependsOnPoolBuilding() {
         // healthy pool: one timeout wait is enough, no second
@@ -160,7 +160,7 @@ public class ConnectFailoverDecisionTest {
                 1, 2, true, false, true, false));
     }
 
-    /** A non-timeout failure is bounded by the retry count, not the clock. */
+    /** <p>A non-timeout failure is bounded by the retry count, not the clock. */
     @Test
     public void testOuterRetry_NonTimeoutUsesGeneralBudget() {
         assertTrue(I2PTunnelClientBase.shouldOuterRetryConnect(
@@ -171,7 +171,7 @@ public class ConnectFailoverDecisionTest {
 
     // ---------- isConnectTimeout ----------
 
-    /** Streaming's SYN give-up arrives wrapped, and must read as a timeout. */
+    /** <p>Streaming's SYN give-up arrives wrapped, and must read as a timeout. */
     @Test
     public void testTimeout_NoRouteConnectionTimedOut() {
         // the live regression: NoRouteToHostException wrapping streaming SYN give-up
@@ -179,7 +179,7 @@ public class ConnectFailoverDecisionTest {
                 new NoRouteToHostException("Connection timed out")));
     }
 
-    /** Both timeout wordings of an interrupted IO failure classify alike. */
+    /** <p>Both timeout wordings of an interrupted IO failure classify alike. */
     @Test
     public void testTimeout_InterruptedIOException() {
         assertTrue(I2PTunnelClientBase.isConnectTimeout(
@@ -188,7 +188,7 @@ public class ConnectFailoverDecisionTest {
                 new InterruptedIOException("Read timed out")));
     }
 
-    /** The timeout wording may sit in the cause rather than the exception. */
+    /** <p>The timeout wording may sit in the cause rather than the exception. */
     @Test
     public void testTimeout_CauseChain() {
         NoRouteToHostException wrapped = new NoRouteToHostException("unreachable");
@@ -196,7 +196,7 @@ public class ConnectFailoverDecisionTest {
         assertTrue(I2PTunnelClientBase.isConnectTimeout(wrapped));
     }
 
-    /** A refusal, or a failure the classifier does not know, is not a timeout. */
+    /** <p>A refusal, or a failure the classifier does not know, is not a timeout. */
     @Test
     public void testTimeout_NotATimeout() {
         assertFalse(I2PTunnelClientBase.isConnectTimeout(null));
@@ -206,7 +206,7 @@ public class ConnectFailoverDecisionTest {
                 new java.io.IOException("Connection refused")));
     }
 
-    /** The 30s the per-leg connect windows are sized from by default. */
+    /** <p>The 30s the per-leg connect windows are sized from by default. */
     @Test
     public void testDefaultConnectTimeoutIsThirtySeconds() {
         assertEquals(30_000L, I2PTunnelClientBase.DEFAULT_CONNECT_TIMEOUT);
@@ -215,7 +215,7 @@ public class ConnectFailoverDecisionTest {
     // ---------- cooldown refusals ----------
 
     /**
-     * The regression: streaming refuses a connect on the destination's cooldown,
+     * <p>The regression: streaming refuses a connect on the destination's cooldown,
      * so every remaining leg of the same walk is refused the same instant. A walk
      * of four configured legs reported "4/4 tunnel legs" having used no outbound
      * tunnel and sent no SYN; 308 legs were refused this way against 49 that ran.
@@ -228,7 +228,7 @@ public class ConnectFailoverDecisionTest {
         assertTrue(I2PTunnelClientBase.shouldContinueFailover(4, 1, 1, false, false, false));
     }
 
-    /** The refusal wording, pinned against streaming's, and its window suffix. */
+    /** <p>The refusal wording, pinned against streaming's, and its window suffix. */
     @Test
     public void testRefusalWordingMirrorsStreamings() {
         assertEquals("Connect deferred: destination in connect cooldown",
@@ -237,7 +237,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * A refusal is not a path failure: it says nothing about the outbound
+     * <p>A refusal is not a path failure: it says nothing about the outbound
      * tunnels the pool holds, and it is not a timeout either, so it must not be
      * counted against the timeout budget.
      */
@@ -256,7 +256,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * The window is what makes a refusal actionable: the caller can wait it out
+     * <p>The window is what makes a refusal actionable: the caller can wait it out
      * against its own deadline instead of sleeping on a ladder that has no
      * relation to it. Anything without a window reads as -1, not as a guess.
      */
@@ -274,7 +274,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * The walk's summary line has to distinguish legs that ran from legs that
+     * <p>The walk's summary line has to distinguish legs that ran from legs that
      * were refused: "4/4 tunnel legs (4 timed out)" described a walk that tried
      * no tunnel at all, and named the refusals as timeouts.
      */
@@ -302,7 +302,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * The stop reason is the finding the leg tallies never carried: 143 walks
+     * <p>The stop reason is the finding the leg tallies never carried: 143 walks
      * stopped at leg 1 of 4 on a live router on 2026-12-06 with nothing in the
      * log saying whether the pool was down, the window ran out, or the walk had
      * simply run out of legs. Ordered by what the router can act on.
@@ -328,7 +328,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * A walk whose legs all ran out of window reports that, not a bare count:
+     * <p>A walk whose legs all ran out of window reports that, not a bare count:
      * "1/4 tunnel legs" alone reads as three legs tried and lost.
      */
     @Test
@@ -350,7 +350,7 @@ public class ConnectFailoverDecisionTest {
     // ---------- attempt window vs. leg floor ----------
 
     /**
-     * The regression: legs that die on streaming's SYN phase must still leave a
+     * <p>The regression: legs that die on streaming's SYN phase must still leave a
      * second leg startable. Measured live on 2026-11-24 a leg gave up at 8.8s
      * inside a 15s attempt window, 6.2s was left — under the leg floor at the
      * time — and legs 2-4 were skipped for a pool that was holding four outbound
@@ -366,7 +366,7 @@ public class ConnectFailoverDecisionTest {
         assertEquals(1, walkLegs(start, start + 20_000L, 8_800L, 4));
     }
 
-    /** A walk never starts a leg streaming would cut short. */
+    /** <p>A walk never starts a leg streaming would cut short. */
     @Test
     public void testWalkSkipsALegWithLessThanTheFloorLeft() {
         long start = 1_000_000L;
@@ -379,7 +379,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * Legs that run their whole budget are still bounded by the attempt cap - and
+     * <p>Legs that run their whole budget are still bounded by the attempt cap - and
      * the cap now delivers the two legs it is sized for. Before the share was
      * divided, the first leg took the entire window, ran to streaming's SYN
      * give-up inside it, and this walk came out at one leg of four.
@@ -393,7 +393,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * Only the first leg is subject to the per-destination connect cooldown. A
+     * <p>Only the first leg is subject to the per-destination connect cooldown. A
      * refusal ends the walk, and the strike that would refuse leg 2 was earned
      * by leg 1, on a different outbound tunnel: measured on a live router on
      * 2026-12-06, 138 walks stopped at leg 1 of 4 and only 15 reached leg 2.
@@ -406,7 +406,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * A refusal on the first leg still ends the walk. Exempting the later legs
+     * <p>A refusal on the first leg still ends the walk. Exempting the later legs
      * must not switch the cooldown off for a caller dialing a destination it
      * failed to reach moments ago over the same paths.
      */
@@ -416,7 +416,7 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
-     * How many legs one walk starts when each one dies after legDeathMs. Mirrors
+     * <p>How many legs one walk starts when each one dies after legDeathMs. Mirrors
      * the loop in createI2PSocketWithFailover: size the leg from the share of the
      * budget left, stop when the walk says the leg is not startable, and charge
      * the leg's real cost against the clock.

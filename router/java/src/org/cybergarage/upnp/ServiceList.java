@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import java.util.Vector;
 
 /**
- * A collection of UPnP services.
+ * <p>A collection of UPnP services.
  *
  * <p>This class extends Vector to manage multiple Service objects that represent services provided
  * by UPnP devices. It provides type-safe collection management for service enumeration and
@@ -48,7 +48,7 @@ public class ServiceList extends Vector<Service> {
     ////////////////////////////////////////////////
 
     /**
-     * Return the service held at the given position in the list.
+     * <p>Return the service held at the given position in the list.
      *
      * @param n the zero-based index of the wanted service
      * @return the service at that position, or null if the index is out of range

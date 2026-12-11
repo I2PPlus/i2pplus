@@ -1,19 +1,19 @@
 package org.rrd4j.graph;
 
 /**
- * Utility class for scaling values with appropriate units in RRD graphs. Handles automatic unit
+ * <p>Utility class for scaling values with appropriate units in RRD graphs. Handles automatic unit
  * selection and value scaling for optimal display.
  */
 class ValueScaler {
-    /** Values are scaled to multiples of this. */
+    /** <p>Values are scaled to multiples of this. */
     private final double base;
-    /** The scale factor applied, -1 before the first scaling. */
+    /** <p>The scale factor applied, -1 before the first scaling. */
     private double magfact = -1; // nothing scaled before, rescale
-    /** Unit suffix chosen by the scaling. */
+    /** <p>Unit suffix chosen by the scaling. */
     private String unit;
 
     /**
-     * Creates a new value scaler with the specified base.
+     * <p>Creates a new value scaler with the specified base.
      *
      * @param base the base for unit scaling (typically 1000 for SI units)
      */
@@ -22,7 +22,7 @@ class ValueScaler {
     }
 
     /**
-     * Scales a value with appropriate unit selection.
+     * <p>Scales a value with appropriate unit selection.
      *
      * @param value the value to scale
      * @param mustRescale if true, forces recalculation of scaling factors
@@ -50,7 +50,7 @@ class ValueScaler {
         return scaled;
     }
     /**
-     * Picks a scale that keeps the value readable.
+     * <p>Picks a scale that keeps the value readable.
      *
      * @param value the value to scale
      * @return the scaled value and its unit
@@ -73,15 +73,15 @@ class ValueScaler {
         return new Scaled(value / magfact, unit);
     }
 
-    /** Represents a scaled value with its corresponding unit. */
+    /** <p>Represents a scaled value with its corresponding unit. */
     static class Scaled {
-        /** The scaled value */
+        /** <p>The scaled value */
         final double value;
-        /** The unit */
+        /** <p>The unit */
         final String unit;
 
         /**
-         * Stores an already-scaled value together with the unit it was scaled into.
+         * <p>Stores an already-scaled value together with the unit it was scaled into.
          *
          * @param value the value after division by the chosen scaling factor
          * @param unit resolved unit symbol, empty when a milli prefix was folded into the factor
@@ -90,7 +90,7 @@ class ValueScaler {
             this.value = value;
             this.unit = unit;
         }
-        /** Output internal state for debugging */
+        /** <p>Output internal state for debugging */
         void dump() {
             System.out.println("[" + value + unit + "]");
         }

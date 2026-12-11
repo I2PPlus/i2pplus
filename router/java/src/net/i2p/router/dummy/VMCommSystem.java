@@ -20,7 +20,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.util.Log;
 
 /**
- * Hacked up in-VM comm system for talking between contexts within the same Java
+ * <p>Hacked up in-VM comm system for talking between contexts within the same Java
  * virtual machine.  It doesn't  generate any routerAddresses, but instead tracks
  * the peers through a singleton.  It cannot connect to anything outside of its
  * own Java VM.  It does not implement TCP, UDP, and therefore no NTCP or SSU.
@@ -41,19 +41,19 @@ import net.i2p.util.Log;
  * FOR DEBUGGING AND LOCAL TESTING ONLY.
  */
 public class VMCommSystem extends CommSystemFacade {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The router this transport serves. */
+    /** <p>The router this transport serves. */
     private final RouterContext _context;
-    /** XDH factory kept for the tests. */
+    /** <p>XDH factory kept for the tests. */
     private final X25519KeyFactory _xdhThread;
 
     /**
-     * Mapping from Hash to VMCommSystem for all routers hooked together.
+     * <p>Mapping from Hash to VMCommSystem for all routers hooked together.
      */
     private static Map<Hash, VMCommSystem> _commSystemFacades = Collections.synchronizedMap(new HashMap<>(16));
     /**
-     * Create a comm system.
+     * <p>Create a comm system.
      *
      * @param context the router context
      */
@@ -69,29 +69,29 @@ public class VMCommSystem extends CommSystemFacade {
     }
 
     /**
-     * Factory for making X25519 key pairs.
+     * <p>Factory for making X25519 key pairs.
      * @return the XDHE factory
      * @since 0.9.49 so some tests don't NPE
      */
     @Override
     public X25519KeyFactory getXDHFactory() { return _xdhThread; }
-    /** Return the count of active peers. */
+    /** <p>Return the count of active peers. */
     public int countActivePeers() { return Math.max(_commSystemFacades.size() - 1, 0); }
     /**
-     * Return the count of active send peers.
+     * <p>Return the count of active send peers.
      * @return the number of peers in the map other than this router
      */
     public int countActiveSendPeers()  { return Math.max(_commSystemFacades.size() - 1, 0); }
-    /** Return whether established. */
+    /** <p>Return whether established. */
     public boolean isEstablished(Hash peer) { return _commSystemFacades.containsKey(peer); }
 
     /**
-     * Always false, the VM transport never disconnects.
+     * <p>Always false, the VM transport never disconnects.
      *
      * @since 0.9.71+
      */
     public boolean wasFailsafeClosed(Hash peer, long withinMs) {return false;}
-    /** Return the established. */
+    /** <p>Return the established. */
 
     public List<Hash> getEstablished() {
         List<Hash> rv;
@@ -105,7 +105,7 @@ public class VMCommSystem extends CommSystemFacade {
     }
 
     /**
-     * The router wants us to send the given message to the peer.  Do so, or fire
+     * <p>The router wants us to send the given message to the peer.  Do so, or fire
      * off the failing job.
      */
     public void processMessage(OutNetMessage msg) {
@@ -145,16 +145,16 @@ public class VMCommSystem extends CommSystemFacade {
         _context.statManager().addRateData("transport.sendProcessingTime", msg.getLifetime(), msg.getLifetime());
     }
 
-    /** Delivers a message received from another router. */
+    /** <p>Delivers a message received from another router. */
     private class ReceiveJob extends JobImpl {
-        /** The sender's hash. */
+        /** <p>The sender's hash. */
         private Hash _from;
-        /** The message bytes. */
+        /** <p>The message bytes. */
         private byte[] _msg;
-        /** The receiving router's context. */
+        /** <p>The receiving router's context. */
         private RouterContext _ctx;
         /**
-         * Holds a message to deliver to a job.
+         * <p>Holds a message to deliver to a job.
          *
          * @param from the hash of the sending router
          * @param msg the message bytes
@@ -168,7 +168,7 @@ public class VMCommSystem extends CommSystemFacade {
             // bah, ueberspeed!
             getTiming().setStartAfter(us.clock().now());
         }
-        /** Execute the job. */
+        /** <p>Execute the job. */
         public void runJob() {
             I2NPMessageHandler handler = new I2NPMessageHandler(_ctx);
             try {
@@ -182,12 +182,12 @@ public class VMCommSystem extends CommSystemFacade {
                 _log.error("Error reading/formatting a VM message? Something is not right", e);
             }
         }
-        /** Return the name. */
+        /** <p>Return the name. */
         public String getName() { return "Receive Message"; }
     }
 
     /**
-     * We send messages between comms as bytes so that we strip any router-local
+     * <p>We send messages between comms as bytes so that we strip any router-local
      * info.  For example, a router tags the # attempts to send through a
      * leaseSet, what type of tunnel a tunnelId is bound to, etc.
      * @param message the serialized I2NP message bytes to hand to the receive job
@@ -196,17 +196,17 @@ public class VMCommSystem extends CommSystemFacade {
     public void receive(byte[] message, Hash fromPeer) {
         _context.jobQueue().addJob(new ReceiveJob(fromPeer, message, _context));
     }
-    /** Shut down and release resources. */
+    /** <p>Shut down and release resources. */
 
     public void shutdown() {
         _commSystemFacades.remove(_context.routerHash());
     }
-    /** Start up and initialize. */
+    /** <p>Start up and initialize. */
 
     public void startup() {
         _commSystemFacades.put(_context.routerHash(), this);
     }
-    /** Restart the service. */
+    /** <p>Restart the service. */
 
     public void restart() {
         _commSystemFacades.remove(_context.routerHash());
@@ -218,7 +218,7 @@ public class VMCommSystem extends CommSystemFacade {
     }
 
     /**
-     * No transports, so no IPs to reverse-resolve.
+     * <p>No transports, so no IPs to reverse-resolve.
      * @since 0.9.71+
      */
     @Override

@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.data.Hash;
 
 /**
- * Thread-safe collection of all peers participating in a single torrent.
+ * <p>Thread-safe collection of all peers participating in a single torrent.
  *
  * <p>This class extends ConcurrentHashMap to provide a thread-safe mapping from peer identification
  * (Hash) to Peer objects. It represents the complete set of known peers for a specific torrent that
@@ -25,11 +25,11 @@ import net.i2p.data.Hash;
  */
 class Peers extends ConcurrentHashMap<Hash, Peer> {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Creates a new peer collection with initial capacity for 8 peers.
+     * <p>Creates a new peer collection with initial capacity for 8 peers.
      *
      * <p>The initial capacity is set to 8 as a reasonable default for most torrents, balancing
      * memory usage with the need to avoid frequent resizing for small to medium-sized swarms.

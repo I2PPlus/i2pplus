@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
- * Implementation of MetaLeaseSet as specified in
+ * <p>Implementation of MetaLeaseSet as specified in
  * <a href="https://i2p.net/en/proposals/123-new-netdb-entries/">Proposal 123: New NetDb Entries</a>.
  * <p>MetaLeaseSet is a specialized LeaseSet2 that contains references to other LeaseSets
  * rather than direct tunnel endpoints. This enables advanced routing and load balancing strategies.</p>
@@ -34,7 +34,7 @@ import java.util.Map;
  */
 public class MetaLeaseSet extends LeaseSet2 {
 
-    /** Creates a new MetaLeaseSet with default values. */
+    /** <p>Creates a new MetaLeaseSet with default values. */
     public MetaLeaseSet() {
         super();
     }
@@ -42,7 +42,7 @@ public class MetaLeaseSet extends LeaseSet2 {
     ///// overrides below here
 
     /**
-     * Entry type for the network database.
+     * <p>Entry type for the network database.
      *
      * @return KEY_TYPE_META_LS2
      */
@@ -52,7 +52,7 @@ public class MetaLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * UnsupportedOperationException always.
+     * <p>UnsupportedOperationException always.
      * @throws UnsupportedOperationException always, as a MetaLeaseSet carries no encryption keys
      */
     @Override
@@ -61,7 +61,7 @@ public class MetaLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * UnsupportedOperationException always.
+     * <p>UnsupportedOperationException always.
      * @throws UnsupportedOperationException always, as a MetaLeaseSet carries no encryption keys
      */
     @Override
@@ -70,7 +70,7 @@ public class MetaLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * This does NOT validate the signature.
+     * <p>This does NOT validate the signature.
      *
      * @throws IllegalStateException if called more than once or Destination already set
      */
@@ -98,7 +98,7 @@ public class MetaLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Without sig. This does NOT validate the signature.
+     * <p>Without sig. This does NOT validate the signature.
      */
     @Override
     protected void writeBytesWithoutSig(OutputStream out) throws DataFormatException, IOException {
@@ -121,7 +121,7 @@ public class MetaLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Number of bytes, NOT including signature.
+     * <p>Number of bytes, NOT including signature.
      */
     @Override
     public int size() {
@@ -142,7 +142,7 @@ public class MetaLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Must be a MetaLease.
+     * <p>Must be a MetaLease.
      * @param lease must be a MetaLease
      * @throws IllegalArgumentException if not a MetaLease
      */
@@ -155,7 +155,7 @@ public class MetaLeaseSet extends LeaseSet2 {
         _expires = _lastExpiration;
     }
 
-    /** Compares this MetaLeaseSet with another object for equality. */
+    /** <p>Compares this MetaLeaseSet with another object for equality. */
     @Override
     public boolean equals(Object object) {
         if (object == this) return true;
@@ -165,13 +165,13 @@ public class MetaLeaseSet extends LeaseSet2 {
         return DataHelper.eq(_signature, ls.getSignature()) && DataHelper.eq(_leases, ls._leases) && DataHelper.eq(_destination, ls.getDestination());
     }
 
-    /** The destination has enough randomness in it to use it by itself for speed. */
+    /** <p>The destination has enough randomness in it to use it by itself for speed. */
     @Override
     public int hashCode() {
         return super.hashCode();
     }
 
-    /** Returns a string representation of this MetaLeaseSet. */
+    /** <p>Returns a string representation of this MetaLeaseSet. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(128);

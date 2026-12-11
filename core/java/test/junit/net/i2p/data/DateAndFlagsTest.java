@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Test harness for loading / storing DateAndFlags objects.
+ * <p>Test harness for loading / storing DateAndFlags objects.
  *
  */
 public class DateAndFlagsTest extends StructureTest {

@@ -4,63 +4,63 @@ import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 import java.util.Objects;
 
-/** One frame of an ID3v2 tag. */
+/** <p>One frame of an ID3v2 tag. */
 public class ID3v2Frame {
 
-    /** Length of a frame header, in bytes. */
+    /** <p>Length of a frame header, in bytes. */
     private static final int HEADER_LENGTH = 10;
-    /** Offset of the frame id in the header. */
+    /** <p>Offset of the frame id in the header. */
     private static final int ID_OFFSET = 0;
-    /** Length of the frame id, in bytes. */
+    /** <p>Length of the frame id, in bytes. */
     private static final int ID_LENGTH = 4;
-    /** Offset of the data length in the header. */
+    /** <p>Offset of the data length in the header. */
     protected static final int DATA_LENGTH_OFFSET = 4;
-    /** Offset of the first flags byte. */
+    /** <p>Offset of the first flags byte. */
     private static final int FLAGS1_OFFSET = 8;
-    /** Offset of the second flags byte. */
+    /** <p>Offset of the second flags byte. */
     private static final int FLAGS2_OFFSET = 9;
-    /** Bit position of the preserve-tag flag. */
+    /** <p>Bit position of the preserve-tag flag. */
     private static final int PRESERVE_TAG_BIT = 6;
-    /** Bit position of the preserve-file flag. */
+    /** <p>Bit position of the preserve-file flag. */
     private static final int PRESERVE_FILE_BIT = 5;
-    /** Bit position of the read-only flag. */
+    /** <p>Bit position of the read-only flag. */
     private static final int READ_ONLY_BIT = 4;
-    /** Bit position of the grouping-identity flag. */
+    /** <p>Bit position of the grouping-identity flag. */
     private static final int GROUP_BIT = 6;
-    /** Bit position of the compression flag. */
+    /** <p>Bit position of the compression flag. */
     private static final int COMPRESSION_BIT = 3;
-    /** Bit position of the encryption flag. */
+    /** <p>Bit position of the encryption flag. */
     private static final int ENCRYPTION_BIT = 2;
-    /** Bit position of the unsynchronisation flag. */
+    /** <p>Bit position of the unsynchronisation flag. */
     private static final int UNSYNCHRONISATION_BIT = 1;
-    /** Bit position of the data-length indicator flag. */
+    /** <p>Bit position of the data-length indicator flag. */
     private static final int DATA_LENGTH_INDICATOR_BIT = 0;
 
-    /** The four character frame id. */
+    /** <p>The four character frame id. */
     protected String id;
-    /** Length of the frame data, in bytes. */
+    /** <p>Length of the frame data, in bytes. */
     protected int dataLength = 0;
-    /** The frame data bytes. */
+    /** <p>The frame data bytes. */
     protected byte[] data = null;
-    /** Whether the tag must survive editing. */
+    /** <p>Whether the tag must survive editing. */
     private boolean preserveTag = false;
-    /** Whether the file must survive editing. */
+    /** <p>Whether the file must survive editing. */
     private boolean preserveFile = false;
-    /** Whether the frame is read-only. */
+    /** <p>Whether the frame is read-only. */
     private boolean readOnly = false;
-    /** Whether the frame belongs to a group. */
+    /** <p>Whether the frame belongs to a group. */
     private boolean group = false;
-    /** Whether the frame data is compressed. */
+    /** <p>Whether the frame data is compressed. */
     private boolean compression = false;
-    /** Whether the frame data is encrypted. */
+    /** <p>Whether the frame data is encrypted. */
     private boolean encryption = false;
-    /** Whether the frame data is unsynchronised. */
+    /** <p>Whether the frame data is unsynchronised. */
     private boolean unsynchronisation = false;
-    /** Whether the data length indicator is present. */
+    /** <p>Whether the data length indicator is present. */
     private boolean dataLengthIndicator = false;
 
     /**
-     * Constructs an ID3v2Frame from the specified byte buffer at the given offset.
+     * <p>Constructs an ID3v2Frame from the specified byte buffer at the given offset.
      *
      * @param buffer the byte buffer containing the frame data
      * @param offset the offset in the buffer where the frame starts
@@ -71,7 +71,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Constructs an ID3v2Frame with the specified ID and data.
+     * <p>Constructs an ID3v2Frame with the specified ID and data.
      *
      * @param id the 4-character frame identifier
      * @param data the frame data
@@ -83,7 +83,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Reads one frame from the buffer.
+     * <p>Reads one frame from the buffer.
      *
      * @param buffer the tag bytes
      * @param offset the frame's offset in the buffer
@@ -96,7 +96,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Reads the frame header from the buffer.
+     * <p>Reads the frame header from the buffer.
      *
      * @param buffer the tag bytes
      * @param offset the header's offset in the buffer
@@ -112,7 +112,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Reads the frame data length from the header.
+     * <p>Reads the frame data length from the header.
      *
      * @param buffer the tag bytes
      * @param offset the length field's offset in the buffer
@@ -127,7 +127,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Reads the frame flags from the header.
+     * <p>Reads the frame flags from the header.
      *
      * @param buffer the tag bytes
      * @param offset the flags' offset in the buffer
@@ -146,7 +146,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Rejects frames with unsupported features.
+     * <p>Rejects frames with unsupported features.
      *
      * @throws InvalidDataException if the frame is invalid
      */
@@ -160,7 +160,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Converts the frame to a byte array.
+     * <p>Converts the frame to a byte array.
      *
      * @return the frame as a byte array
      * @throws NotSupportedException if the operation is not supported
@@ -172,7 +172,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Packs the frame into the specified byte array at the given offset.
+     * <p>Packs the frame into the specified byte array at the given offset.
      *
      * @param bytes the destination byte array
      * @param offset the offset in the destination array
@@ -183,7 +183,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Writes the frame into the buffer.
+     * <p>Writes the frame into the buffer.
      *
      * @param bytes the buffer to write
      * @param offset the write offset
@@ -195,7 +195,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Writes the frame header into the buffer.
+     * <p>Writes the frame header into the buffer.
      *
      * @param bytes the buffer to write
      * @param offset the write offset
@@ -209,7 +209,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Encodes the frame data length for the header.
+     * <p>Encodes the frame data length for the header.
      *
      * @return the encoded length bytes
      */
@@ -218,7 +218,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Encodes the frame flags for the header.
+     * <p>Encodes the frame flags for the header.
      *
      * @return the two flag bytes
      */
@@ -236,7 +236,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * The frame's four-character ID, e.g. "TIT2".
+     * <p>The frame's four-character ID, e.g. "TIT2".
      *
      * @return the frame ID
      */
@@ -245,7 +245,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Returns the length of the frame data in bytes.
+     * <p>Returns the length of the frame data in bytes.
      *
      * @return the data length
      */
@@ -254,7 +254,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Returns the total length of the frame including header in bytes.
+     * <p>Returns the total length of the frame including header in bytes.
      *
      * @return the total frame length
      */
@@ -263,7 +263,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * The raw frame payload bytes.
+     * <p>The raw frame payload bytes.
      *
      * @return the frame data
      */
@@ -272,7 +272,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * Replace the frame payload and update its length.
+     * <p>Replace the frame payload and update its length.
      *
      * @param data the new frame data
      */
@@ -283,7 +283,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if the frame carries a data length indicator.
+     * <p>True if the frame carries a data length indicator.
      *
      * @return true if data length indicator is present
      */
@@ -292,7 +292,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if the frame data is compressed.
+     * <p>True if the frame data is compressed.
      *
      * @return true if frame is compressed
      */
@@ -301,7 +301,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if the frame data is encrypted.
+     * <p>True if the frame data is encrypted.
      *
      * @return true if frame is encrypted
      */
@@ -310,7 +310,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if the frame belongs to a frame group.
+     * <p>True if the frame belongs to a frame group.
      *
      * @return true if frame is grouped
      */
@@ -319,7 +319,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if the frame should survive tag edits (preserve file).
+     * <p>True if the frame should survive tag edits (preserve file).
      *
      * @return true if preserve file flag is set
      */
@@ -328,7 +328,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if the frame should survive tag discards (preserve tag).
+     * <p>True if the frame should survive tag discards (preserve tag).
      *
      * @return true if preserve tag flag is set
      */
@@ -337,7 +337,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if the frame is marked read-only.
+     * <p>True if the frame is marked read-only.
      *
      * @return true if frame is read-only
      */
@@ -346,7 +346,7 @@ public class ID3v2Frame {
     }
 
     /**
-     * True if unsynchronisation is applied to the frame.
+     * <p>True if unsynchronisation is applied to the frame.
      *
      * @return true if unsynchronisation is enabled
      */

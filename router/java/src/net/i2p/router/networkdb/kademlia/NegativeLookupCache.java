@@ -10,7 +10,7 @@ import net.i2p.util.ObjectCounter;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Negative cache for network database lookup operations.
+ * <p>Negative cache for network database lookup operations.
  * <p>
  * Caches failed lookup attempts to prevent repeated queries to unavailable
  * or malicious peers. Uses per-entry TTL with backoff instead of a wholesale
@@ -31,50 +31,50 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.56
  */
 class NegativeLookupCache {
-    /** Failed lookups per hash. */
+    /** <p>Failed lookups per hash. */
     private final ObjectCounter<Hash> counter;
-    /** Timed out lookups per hash. */
+    /** <p>Timed out lookups per hash. */
     private final ObjectCounter<Hash> timeoutCounter;
-    /** The destinations known to be bad. */
+    /** <p>The destinations known to be bad. */
     private final Map<Hash, Destination> badDests;
-    /** Last time a fail was recorded for the key (streak / age tracking). */
+    /** <p>Last time a fail was recorded for the key (streak / age tracking). */
     private final Map<Hash, Long> lastFailAt;
-    /** Epoch ms until which a tripped key remains negatively cached. */
+    /** <p>Epoch ms until which a tripped key remains negatively cached. */
     private final Map<Hash, Long> cachedUntil;
-    /** How many times the key has tripped the threshold (TTL backoff). */
+    /** <p>How many times the key has tripped the threshold (TTL backoff). */
     private final Map<Hash, Integer> tripCount;
-    /** Failed lookups before a destination is bad. */
+    /** <p>Failed lookups before a destination is bad. */
     private final int _maxFails;
-    /** Timed out lookups before a destination is bad. */
+    /** <p>Timed out lookups before a destination is bad. */
     private final int _maxTimeoutFails;
-    /** Timer event expiring the cached entries. */
+    /** <p>Timer event expiring the cached entries. */
     private final SimpleTimer2.TimedEvent cleaner;
-    /** Interval between the cleanup runs. */
+    /** <p>Interval between the cleanup runs. */
     private final long cleanTime;
-    /** Base lifetime of a cached entry. */
+    /** <p>Base lifetime of a cached entry. */
     private final long entryTtlBase;
-    /** Longest lifetime of a cached entry. */
+    /** <p>Longest lifetime of a cached entry. */
     private final long entryTtlMax;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
 
-    /** Maximum failures before caching (definitive peer replies, zero-lease). */
+    /** <p>Maximum failures before caching (definitive peer replies, zero-lease). */
     static final int MAX_FAILS = 6;
-    /** Pure-timeout failures trip at a higher bar so a brief outage doesn't lock a live key. */
+    /** <p>Pure-timeout failures trip at a higher bar so a brief outage doesn't lock a live key. */
     static final int MAX_TIMEOUT_FAILS = MAX_FAILS * 2;
-    /** Most bad destinations remembered. */
+    /** <p>Most bad destinations remembered. */
     private static final int MAX_BAD_DESTS = 128;
-    /** Default interval between the cleanup runs. */
+    /** <p>Default interval between the cleanup runs. */
     private static final long CLEAN_TIME = 2*60*1000L;
-    /** First-trip hold once the threshold is crossed (ms). */
+    /** <p>First-trip hold once the threshold is crossed (ms). */
     static final long ENTRY_TTL_BASE_MS = 30 * 1000L;
-    /** Cap on entry TTL after backoff (ms). */
+    /** <p>Cap on entry TTL after backoff (ms). */
     static final long ENTRY_TTL_MAX_MS = 2 * 60 * 1000L;
-    /** Backoff shift per trip generation before hitting the cap (2^n). */
+    /** <p>Backoff shift per trip generation before hitting the cap (2^n). */
     private static final int MAX_TTL_SHIFT = 3;
 
     /**
-     * Creates a new NegativeLookupCache.
+     * <p>Creates a new NegativeLookupCache.
      *
      * @param context the router context
      */
@@ -95,7 +95,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Pure decision: TTL for a key that has tripped the threshold
+     * <p>Pure decision: TTL for a key that has tripped the threshold
      * {@code tripGeneration} times (1 = first trip), using the built-in base
      * and cap. Doubling backoff, capped at {@link #ENTRY_TTL_MAX_MS}.
      *
@@ -108,7 +108,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Pure decision: the same doubling backoff from a configured base and cap,
+     * <p>Pure decision: the same doubling backoff from a configured base and cap,
      * so {@code netdb.negativeCache.entryTtlBase} and
      * {@code netdb.negativeCache.entryTtlMax} both take effect. The shift is
      * capped at {@link #MAX_TTL_SHIFT}, so the highest TTL reachable is
@@ -128,7 +128,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Pure decision: has a tripped entry's TTL expired?
+     * <p>Pure decision: has a tripped entry's TTL expired?
      *
      * @param cachedUntil epoch ms at which the entry becomes expired (inclusive)
      * @param now current epoch ms
@@ -140,7 +140,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Pure decision: has a below-threshold fail streak gone stale?
+     * <p>Pure decision: has a below-threshold fail streak gone stale?
      *
      * @param lastFailAt epoch ms of the last fail for the key, or -1 if none
      * @param now current epoch ms
@@ -153,7 +153,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Record a failed lookup for the given hash.
+     * <p>Record a failed lookup for the given hash.
      * Counts toward the strict threshold (definitive peer replies).
      *
      * @param h the hash that failed lookup
@@ -168,7 +168,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Record a pure-timeout search failure (no peer ever replied).
+     * <p>Record a pure-timeout search failure (no peer ever replied).
      * Uses a higher threshold so a brief tunnel outage doesn't lock a live key.
      *
      * @param h the hash that timed out
@@ -184,7 +184,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Pure decision: does this failure count toward the strict threshold?
+     * <p>Pure decision: does this failure count toward the strict threshold?
      * Zero-peer failures are local (job drop, no tunnels) and must not poison the key.
      *
      * @param peersQueried number of peers actually sent a query
@@ -196,7 +196,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Negative cache the hash for one entry-TTL generation.
+     * <p>Negative cache the hash for one entry-TTL generation.
      *
      * @param h the hash to cache
      * @since 0.9.56
@@ -209,7 +209,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Check if the hash is in the negative cache.
+     * <p>Check if the hash is in the negative cache.
      * Lazily expires per-entry TTLs and stale fail streaks.
      *
      * @param h the hash to check
@@ -227,7 +227,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Negative cache the hash permanently until restart,
+     * <p>Negative cache the hash permanently until restart,
      * but cache the destination.
      *
      * @param dest the destination to permanently fail
@@ -241,7 +241,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Cached bad destination for the given hash.
+     * <p>Cached bad destination for the given hash.
      *
      * @param h the hash to look up
      * @return the destination or null if not cached
@@ -254,7 +254,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Clears the transient failure count for the given hash only,
+     * <p>Clears the transient failure count for the given hash only,
      * including its trip generation (next trip starts at base TTL).
      * Permanent negative entries ({@link #failPermanently}) are left intact,
      * so a confirmed-bad destination cannot be re-probed into searching.
@@ -271,7 +271,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Clears the negative cache and bad destinations.
+     * <p>Clears the negative cache and bad destinations.
      *
      * @since 0.9.16
      */
@@ -287,7 +287,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Stops the timer. May not be restarted.
+     * <p>Stops the timer. May not be restarted.
      *
      * @since 0.9.61
      */
@@ -297,7 +297,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Whether the cache is full enough to stop storing.
+     * <p>Whether the cache is full enough to stop storing.
      *
      * @param h the key whose fail counters are compared with the thresholds
      * @return true if either counter is at or over its cache threshold.
@@ -308,7 +308,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * If the key already has a per-entry TTL, drop counts when due (lazy expire).
+     * <p>If the key already has a per-entry TTL, drop counts when due (lazy expire).
      * Does not touch permanent {@link #badDests}.
      *
      * @param h the key whose per-entry TTL is checked
@@ -326,7 +326,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * Discard a below-threshold fail streak that has outlived
+     * <p>Discard a below-threshold fail streak that has outlived
      * {@code cleanTime} so "N fails within the window" still holds
      * without a global wipe.
      *
@@ -347,7 +347,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * On the transition into the cached state, set a per-entry TTL
+     * <p>On the transition into the cached state, set a per-entry TTL
      * with backoff from how many times this key has tripped before.
      *
      * @param h the key that may be entering the cached state
@@ -364,7 +364,7 @@ class NegativeLookupCache {
     }
 
     /**
-     * This cache's TTL for one trip generation, from the configured base and
+     * <p>This cache's TTL for one trip generation, from the configured base and
      * cap. Package-visible so a test can prove the two config properties
      * actually reach the backoff decision instead of being read and dropped.
      *
@@ -375,10 +375,10 @@ class NegativeLookupCache {
         return entryTtlMs(tripGeneration, entryTtlBase, entryTtlMax);
     }
 
-    /** Timer event expiring the cached lookups. */
+    /** <p>Timer event expiring the cached lookups. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
         /**
-         * Schedules itself.
+         * <p>Schedules itself.
          *
          * @param pool the timer pool the cleaner reschedules itself on
          * @since 0.9.61

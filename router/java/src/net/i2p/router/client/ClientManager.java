@@ -49,64 +49,64 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * Coordinate connections and various tasks.
+ * <p>Coordinate connections and various tasks.
  *
  */
 class ClientManager {
-    /** Logger for the client manager. */
+    /** <p>Logger for the client manager. */
     private final Log _log;
-    /** Registered client listener runners. */
+    /** <p>Registered client listener runners. */
     protected final List<ClientListenerRunner> _listeners;
-    /** The runners, by destination. */
+    /** <p>The runners, by destination. */
     private final Map<Destination, ClientConnectionRunner>  _runners;
-    /** The runners, by destination hash. */
+    /** <p>The runners, by destination hash. */
     private final Map<Hash, ClientConnectionRunner>  _runnersByHash;
-    /** Runners waiting for their session to start. */
+    /** <p>Runners waiting for their session to start. */
     private final Set<ClientConnectionRunner> _pendingRunners;
-    /** Session ids taken by the runners. */
+    /** <p>Session ids taken by the runners. */
     private final Set<SessionId> _runnerSessionIds;
-    /** Destinations of the metadata sessions. */
+    /** <p>Destinations of the metadata sessions. */
     private final Set<Destination> _metaDests;
-    /** Destination hashes of the metadata sessions. */
+    /** <p>Destination hashes of the metadata sessions. */
     private final Set<Hash> _metaHashes;
-    /** Router context. */
+    /** <p>Router context. */
     protected final RouterContext _ctx;
-    /** I2CP listen port. */
+    /** <p>I2CP listen port. */
     protected final int _port;
-    /** True after {@link #start()} completes. */
+    /** <p>True after {@link #start()} completes. */
     protected volatile boolean _isStarted;
-    /** True if start() was ever called. */
+    /** <p>True if start() was ever called. */
     protected volatile boolean _wasStarted;
-    /** Timer stamping the client sessions' clocks. */
+    /** <p>Timer stamping the client sessions' clocks. */
     private final SimpleTimer2.TimedEvent _clientTimestamper;
 
     /**
-     * Disable external interface, allow internal clients only.
+     * <p>Disable external interface, allow internal clients only.
      * @since 0.8.3
      */
     private static final String PROP_DISABLE_EXTERNAL = "i2cp.disableInterface";
     /**
-     * SSL interface (only).
+     * <p>SSL interface (only).
      * @since 0.8.3
      */
     private static final String PROP_ENABLE_SSL = "i2cp.SSL";
     /**
-     * Disable local-local loopback, force all traffic through tunnels.
+     * <p>Disable local-local loopback, force all traffic through tunnels.
      * @since 0.9.44
      */
     private static final String PROP_DISABLE_LOOPBACK = "i2cp.disableLoopback";
-    /** Time to wait for a requested lease set. */
+    /** <p>Time to wait for a requested lease set. */
     private static final long REQUEST_LEASESET_TIMEOUT = 60L*1000;
-    /** Largest session id assignable. */
-    private static final int MAX_SESSION_ID = 65534; /** 2 bytes; 65535 is reserved for unknown. */
+    /** <p>Largest session id assignable. */
+    private static final int MAX_SESSION_ID = 65534; /** <p>2 bytes; 65535 is reserved for unknown. */
     private static final String PROP_MAX_SESSIONS = "i2cp.maxSessions";
-    /** Default session id pool size. */
+    /** <p>Default session id pool size. */
     private static final int DEFAULT_MAX_SESSIONS = SystemVersion.isSlow() ? 4096 : 16384;
-    /** Sentinel session ID for unknown/unidentified sessions. */
+    /** <p>Sentinel session ID for unknown/unidentified sessions. */
     public static final SessionId UNKNOWN_SESSION_ID = new SessionId(MAX_SESSION_ID + 1);
 
     /**
-     * Does not start the listeners.
+     * <p>Does not start the listeners.
      * Caller must call start().
      *
      * @param context the router context
@@ -134,13 +134,13 @@ class ClientManager {
     }
 
     /**
-     * Start the listeners.
+     * <p>Start the listeners.
      * @since 0.9.8
      */
     public synchronized void start() {startListeners();}
 
     /**
-     * Call from synchronized method
+     * <p>Call from synchronized method
      * Todo: Start a 3rd listener for IPV6?
      */
     protected void startListeners() {
@@ -187,7 +187,7 @@ class ClientManager {
     }
 
     /**
-     * Restart the client manager, disconnecting and reconnecting all clients.
+     * <p>Restart the client manager, disconnecting and reconnecting all clients.
      * <p>The two-second wait for the old listener to die is taken under this
      * object's monitor so a start, shutdown or another restart cannot interleave
      * with the disconnect-and-relisten sequence. That also holds up
@@ -204,7 +204,7 @@ class ClientManager {
     }
 
     /**
-     * Shutdown the client manager, disconnecting all clients.
+     * <p>Shutdown the client manager, disconnecting all clients.
      *
      * @param msg message to send to the clients
      */
@@ -224,7 +224,7 @@ class ClientManager {
     }
 
     /**
-     * The InternalClientManager interface.
+     * <p>The InternalClientManager interface.
      * Connects to the router, receiving a message queue to talk to the router with.
      *
      * @return the message queue for communicating with the router
@@ -264,7 +264,7 @@ class ClientManager {
     }
 
     /**
-     * Test whether the ClientManager is running.
+     * <p>Test whether the ClientManager is running.
      * <p>
      * As of 0.9.45, this returns true iff the ClientManager is running.
      * Prior to that, it also required all external I2CP listeners
@@ -277,7 +277,7 @@ class ClientManager {
     public synchronized boolean isAlive() {return _isStarted;}
 
     /**
-     * Register a new client connection.
+     * <p>Register a new client connection.
      *
      * @param runner the client connection to start and hold as pending until it
      *               claims a destination
@@ -293,7 +293,7 @@ class ClientManager {
     }
 
     /**
-     * Remove all sessions for this runner.
+     * <p>Remove all sessions for this runner.
      *
      * @param runner the client connection whose session IDs and destination
      *               mappings are dropped
@@ -321,7 +321,7 @@ class ClientManager {
     }
 
     /**
-     * Remove only the following session. Does not remove the runner if it has more.
+     * <p>Remove only the following session. Does not remove the runner if it has more.
      *
      * @param id the session ID
      * @param dest the destination whose registration this session holds
@@ -337,7 +337,7 @@ class ClientManager {
     }
 
     /**
-     * Remove the hash for the encrypted LS.
+     * <p>Remove the hash for the encrypted LS.
      * Call before unregisterConnection, or when the hash changes.
      *
      * @param runner the connection the hash belongs to; not consulted by the body
@@ -350,7 +350,7 @@ class ClientManager {
     }
 
     /**
-     * Add to the clients list. Check for a dup destination.
+     * <p>Add to the clients list. Check for a dup destination.
      * Side effect: Sets the session ID of the runner.
      * Caller must call runner.disconnectClient() on failure.
      * <p>
@@ -432,7 +432,7 @@ class ClientManager {
     }
 
     /**
-     * May a second CreateSession for a destination take it over from the
+     * <p>May a second CreateSession for a destination take it over from the
      * connection that already holds it?
      * <p>
      * A connection that is closed, or that no longer has a session for the
@@ -457,7 +457,7 @@ class ClientManager {
     }
 
     /**
-     * Call after {@link #destinationEstablished},
+     * <p>Call after {@link #destinationEstablished},
      * when an encrypted leaseset is created, so we know it's local.
      * Add to the clients list. Check for a dup hash.
      * Caller must call runner.disconnectClient() on failure.
@@ -483,7 +483,7 @@ class ClientManager {
     }
 
     /**
-     * Declare that we're going to publish a meta LS for this destination.
+     * <p>Declare that we're going to publish a meta LS for this destination.
      * Must be called before publishing the leaseset.
      *
      * @param dest the destination the meta LeaseSet will be published under;
@@ -504,7 +504,7 @@ class ClientManager {
     }
 
     /**
-     * Declare that we're no longer going to publish a meta LS for this destination.
+     * <p>Declare that we're no longer going to publish a meta LS for this destination.
      *
      * @param dest the destination to stop publishing a meta LeaseSet for
      * @since 0.9.41
@@ -517,7 +517,7 @@ class ClientManager {
     }
 
     /**
-     * Generate a new random, unused sessionId. Caller must synch on _runners.
+     * <p>Generate a new random, unused sessionId. Caller must synch on _runners.
      *
      * @return null on failure
      * @since 0.9.12
@@ -538,7 +538,7 @@ class ClientManager {
     }
 
     /**
-     * Distribute message to a local or remote destination.
+     * <p>Distribute message to a local or remote destination.
      *
      * @param sender non-null
      * @param fromDest the sending client's own destination, which must be
@@ -587,25 +587,25 @@ class ClientManager {
         }
     }
 
-    /** Job delivering a message to a local destination. */
+    /** <p>Job delivering a message to a local destination. */
     private static class DistributeLocal extends JobImpl {
-        /** The destination the message goes to. */
+        /** <p>The destination the message goes to. */
         private final Destination _toDest;
-        /** The runner delivering the message. */
+        /** <p>The runner delivering the message. */
         private final ClientConnectionRunner _to;
-        /** The runner the message came from, null from the network. */
+        /** <p>The runner the message came from, null from the network. */
         private final ClientConnectionRunner _from;
-        /** The destination the message came from. */
+        /** <p>The destination the message came from. */
         private final Destination _fromDest;
-        /** The message payload. */
+        /** <p>The message payload. */
         private final Payload _payload;
-        /** The message id. */
+        /** <p>The message id. */
         private final MessageId _msgId;
-        /** The message nonce for replay checks. */
+        /** <p>The message nonce for replay checks. */
         private final long _messageNonce;
 
         /**
-         * Distribute a message from one client connection directly to another.
+         * <p>Distribute a message from one client connection directly to another.
          *
          * @param ctx the router context
          * @param toDest the destination being sent to
@@ -640,7 +640,7 @@ class ClientManager {
     }
 
     /**
-     * Request that a particular client authorize the Leases contained in the
+     * <p>Request that a particular client authorize the Leases contained in the
      * LeaseSet, after which the onCreateJob is queued up.  If that doesn't occur
      * within the timeout specified, queue up the onFailedJob.  This call does not
      * block.
@@ -668,7 +668,7 @@ class ClientManager {
     }
 
     /**
-     * Request that a particular client authorize the Leases contained in the
+     * <p>Request that a particular client authorize the Leases contained in the
      * LeaseSet.
      *
      * @param dest Destination from which the LeaseSet's authorization should be requested
@@ -690,7 +690,7 @@ class ClientManager {
     }
 
     /**
-     * Unsynchronized.
+     * <p>Unsynchronized.
      * DOES contain meta destinations.
      *
      * @param dest the destination to check
@@ -701,7 +701,7 @@ class ClientManager {
     }
 
     /**
-     * Unsynchronized.
+     * <p>Unsynchronized.
      * DOES contain meta destinations.
      *
      * @param destHash the destination hash to check
@@ -713,7 +713,7 @@ class ClientManager {
     }
 
     /**
-     * Determine if we should publish a leaseSet for this hash.
+     * <p>Determine if we should publish a leaseSet for this hash.
      *
      * @param destHash the destination hash
      * @return true if we don't know about this destination at all
@@ -745,7 +745,7 @@ class ClientManager {
     }
 
     /**
-     * Unsynchronized.
+     * <p>Unsynchronized.
      * Does NOT contain meta destinations.
      *
      * @return non-null set of local destinations
@@ -757,7 +757,7 @@ class ClientManager {
     }
 
     /**
-     * Looks up a client's runner without holding the lock.
+     * <p>Looks up a client's runner without holding the lock.
      *
      * @param dest the destination key, as opposed to the hash overload
      * @return the runner, or null
@@ -765,7 +765,7 @@ class ClientManager {
     ClientConnectionRunner getRunner(Destination dest) {return _runners.get(dest);}
 
     /**
-     * Return the client's current config, or null if not connected.
+     * <p>Return the client's current config, or null if not connected.
      *
      * @param dest the destination whose session config is wanted
      * @return the SessionConfig, or null
@@ -777,7 +777,7 @@ class ClientManager {
     }
 
     /**
-     * Return the client's SessionKeyManager
+     * <p>Return the client's SessionKeyManager
      * Use this instead of the {@link net.i2p.router.RouterContext#sessionKeyManager}
      * to prevent correlation attacks across destinations.
      *
@@ -791,7 +791,7 @@ class ClientManager {
     }
 
     /**
-     * Looks up a client's runner by hash without holding the lock.
+     * <p>Looks up a client's runner by hash without holding the lock.
      *
      * @param destHash the destination hash to look up, null returns null
      * @return the runner registered under that hash, or null
@@ -802,7 +802,7 @@ class ClientManager {
     }
 
     /**
-     * Update the message delivery status for a client.
+     * <p>Update the message delivery status for a client.
      *
      * @param fromDest the source destination
      * @param id the router's ID for this message
@@ -826,14 +826,14 @@ class ClientManager {
     }
 
     /**
-     * Get the set of all runner destinations.
+     * <p>Get the set of all runner destinations.
      *
      * @return unmodifiable, not a copy
      */
     Set<Destination> getRunnerDestinations() {return Collections.unmodifiableSet(_runners.keySet());}
 
     /**
-     * Reports abuse on one destination, or on every local destination.
+     * <p>Reports abuse on one destination, or on every local destination.
      *
      * @param dest null for all local destinations
      * @param reason the abuse reason
@@ -849,7 +849,7 @@ class ClientManager {
     }
 
     /**
-     * Receive and process an incoming client message inline.
+     * <p>Receive and process an incoming client message inline.
      *
      * @param msg the message to process
      */
@@ -858,7 +858,7 @@ class ClientManager {
     }
 
     /**
-     * The FloodfillNetworkDatabaseFacade associated with a particular client destination.
+     * <p>The FloodfillNetworkDatabaseFacade associated with a particular client destination.
      * This is inside the runner, so it won't be there if the runner isn't ready.
      *
      * @param destHash destination hash associated with the client who's subDb we're looking for, may be null
@@ -886,7 +886,7 @@ class ClientManager {
     }
 
     /**
-     * The line for a destination whose client runner is gone, so its own netDb
+     * <p>The line for a destination whose client runner is gone, so its own netDb
      * segment cannot be used and the lookup falls back to the main netDb.
      * <p>
      * "ClientManager received a NULL runner for [xxxxx]" was written at info,
@@ -904,7 +904,7 @@ class ClientManager {
     }
 
     /**
-     * All the primary hashes for all the clients as a set.
+     * <p>All the primary hashes for all the clients as a set.
      *
      * @return non-null
      * @since 0.9.61
@@ -915,13 +915,13 @@ class ClientManager {
         return rv;
     }
 
-    /** Job handling one message from a client session. */
+    /** <p>Job handling one message from a client session. */
     private class HandleJob extends JobImpl {
-        /** The message to handle. */
+        /** <p>The message to handle. */
         private final ClientMessage _msg;
 
         /**
-         * Builds the job for one client message.
+         * <p>Builds the job for one client message.
          *
          * @param msg the message to handle
          */
@@ -950,16 +950,16 @@ class ClientManager {
     }
 
     /**
-     * Tell external clients the time periodically.
+     * <p>Tell external clients the time periodically.
      *
      * @since 0.9.20
      */
     private class ClientTimestamper extends SimpleTimer2.TimedEvent {
 
-        /** Interval of the client housekeeping loop. */
+        /** <p>Interval of the client housekeeping loop. */
         public static final long LOOP_TIME = 5L*60*1000;
 
-        /** Must call schedule() later. */
+        /** <p>Must call schedule() later. */
         public ClientTimestamper() {super(_ctx.simpleTimer2());}
 
         public void timeReached() {

@@ -8,7 +8,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * The port we advertise to a peer we are introducing, or to the introducer we
+ * <p>The port we advertise to a peer we are introducing, or to the introducer we
  * are asking, has to be the port that peer would reach us on. The local socket
  * port is the wrong answer whenever a NAT translated it, which is the common
  * case for a firewalled router - and a published address carries no port at all,
@@ -18,14 +18,14 @@ import org.junit.Test;
  */
 public class UDPTransportAdvertisedPortTest {
 
-    /** The stored external address we are advertising. */
+    /** <p>The stored external address we are advertising. */
     private static final int EXTERNAL = 3456;
 
-    /** The fallback port for the family. */
+    /** <p>The fallback port for the family. */
     private static final int FALLBACK = 7890;
 
     /**
-     * The stored external address carries a port, so that is what the peer must
+     * <p>The stored external address carries a port, so that is what the peer must
      * be told, whatever the fallback says.
      */
     @Test
@@ -34,7 +34,7 @@ public class UDPTransportAdvertisedPortTest {
     }
 
     /**
-     * A firewalled router publishes no port, so the fallback is the only answer.
+     * <p>A firewalled router publishes no port, so the fallback is the only answer.
      * This is the case that used to advertise the local socket port.
      */
     @Test
@@ -43,7 +43,7 @@ public class UDPTransportAdvertisedPortTest {
     }
 
     /**
-     * No address at all falls back too, rather than advertising port 0.
+     * <p>No address at all falls back too, rather than advertising port 0.
      */
     @Test
     public void testNoAddressFallsBack() {
@@ -51,7 +51,7 @@ public class UDPTransportAdvertisedPortTest {
     }
 
     /**
-     * Nothing known anywhere: the caller rejects the introduction rather than
+     * <p>Nothing known anywhere: the caller rejects the introduction rather than
      * advertising a zero port, so the helper must not invent one.
      */
     @Test
@@ -61,7 +61,7 @@ public class UDPTransportAdvertisedPortTest {
     }
 
     /**
-     * An address carrying the given port, or no port for 0.
+     * <p>An address carrying the given port, or no port for 0.
      *
      * @param port the port option to set, 0 for none
      * @return a router address carrying that port option

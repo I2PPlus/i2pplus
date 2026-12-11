@@ -15,7 +15,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 
 /**
- * Tests that a completed build is remembered as a wakeup, not only announced.
+ * <p>Tests that a completed build is remembered as a wakeup, not only announced.
  *
  * <p>The build loop parks on the notify lock for the whole pass interval at the
  * end of a pass, and a completion that arrives while the loop is running the
@@ -35,7 +35,7 @@ public class BuildExecutorRepollTest {
     private static RouterContext _ctx;
 
     /**
-     * One context for the whole group; the executor and its pool are built per
+     * <p>One context for the whole group; the executor and its pool are built per
      * test over it.
      */
     @BeforeClass
@@ -44,14 +44,14 @@ public class BuildExecutorRepollTest {
     }
 
     /**
-     * A fixture group for the executor's wakeup handling; it holds no state.
+     * <p>A fixture group for the executor's wakeup handling; it holds no state.
      *
      * @since 0.9.72+
      */
     public BuildExecutorRepollTest() {}
 
     /**
-     * The threshold is exclusive: a build that ended at it does not wake the
+     * <p>The threshold is exclusive: a build that ended at it does not wake the
      * loop. The CPU backoff for a router with no network depends on not being
      * woken once per unanswered request.
      */
@@ -64,7 +64,7 @@ public class BuildExecutorRepollTest {
     }
 
     /**
-     * A build that took a second records the completion, so a loop that is in
+     * <p>A build that took a second records the completion, so a loop that is in
      * the middle of a pass still sees it when the pass ends.
      *
      * @throws Exception if the private repoll flag cannot be read
@@ -78,7 +78,7 @@ public class BuildExecutorRepollTest {
     }
 
     /**
-     * A build that ended immediately - the no-network shape, one of those per
+     * <p>A build that ended immediately - the no-network shape, one of those per
      * outstanding request - leaves the flag alone, so the loop still waits out
      * its interval instead of re-passing per failure.
      *
@@ -93,7 +93,7 @@ public class BuildExecutorRepollTest {
     }
 
     /**
-     * Stopping the executor also takes the loop out of its park, or shutdown
+     * <p>Stopping the executor also takes the loop out of its park, or shutdown
      * waits out the pass interval before the thread notices it is over.
      *
      * @throws Exception if the private repoll flag cannot be read
@@ -107,7 +107,7 @@ public class BuildExecutorRepollTest {
     }
 
     /**
-     * An executor with no thread running and mocked collaborators; the skipped
+     * <p>An executor with no thread running and mocked collaborators; the skipped
      * paths never touch the manager or the ghost peer manager.
      *
      * @return an executor over the test context
@@ -117,7 +117,7 @@ public class BuildExecutorRepollTest {
     }
 
     /**
-     * A three-hop client tunnel config, with the time its first hop was asked.
+     * <p>A three-hop client tunnel config, with the time its first hop was asked.
      *
      * @param created when the build was dispatched, which is what the completion
      *                time is measured from
@@ -133,7 +133,7 @@ public class BuildExecutorRepollTest {
     }
 
     /**
-     * The flag the loop reads before it decides to park.
+     * <p>The flag the loop reads before it decides to park.
      *
      * @param exec the executor to read
      * @return whether a wakeup is pending

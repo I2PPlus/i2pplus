@@ -1,27 +1,27 @@
 package org.bouncycastle.pqc.crypto.mlkem;
 
 /**
- * Polynomial representation for ML-KEM operations.
+ * <p>Polynomial representation for ML-KEM operations.
  * Provides polynomial arithmetic operations used in lattice-based cryptography.
  */
 class Poly
 {
-    /** The polynomial coefficients, one per ring element. */
+    /** <p>The polynomial coefficients, one per ring element. */
     private short[] coeffs;
-    /** The engine whose Kyber parameters this polynomial uses. */
+    /** <p>The engine whose Kyber parameters this polynomial uses. */
     private MLKEMEngine engine;
-    /** Bytes one compressed polynomial takes in the encoding. */
+    /** <p>Bytes one compressed polynomial takes in the encoding. */
     private int polyCompressedBytes;
-    /** Noise bound eta1, used when generating secret polynomials. */
+    /** <p>Noise bound eta1, used when generating secret polynomials. */
     private int eta1;
-    /** Noise bound eta2, used for rounding noise. */
+    /** <p>Noise bound eta2, used for rounding noise. */
     private int eta2;
 
-    /** The engine's hash and PRF primitives. */
+    /** <p>The engine's hash and PRF primitives. */
     private Symmetric symmetric;
 
     /**
-     * Creates a zeroed polynomial and caches the engine's Kyber parameters.
+     * <p>Creates a zeroed polynomial and caches the engine's Kyber parameters.
      * @param engine the engine supplying the Kyber parameters, RNG and symmetric primitives
      */
     public Poly(MLKEMEngine engine)
@@ -35,7 +35,7 @@ class Poly
     }
 
     /**
-     * Reads one coefficient out of the backing array.
+     * <p>Reads one coefficient out of the backing array.
      * @param i the coefficient index, 0 to KyberN-1
      * @return the coefficient at that index
      */
@@ -45,7 +45,7 @@ class Poly
     }
 
     /**
-     * Exposes the backing coefficient array itself, not a copy.
+     * <p>Exposes the backing coefficient array itself, not a copy.
      * @return the backing coefficient array, shared rather than copied
      */
     public short[] getCoeffs()
@@ -54,7 +54,7 @@ class Poly
     }
 
     /**
-     * Overwrites one coefficient in the backing array.
+     * <p>Overwrites one coefficient in the backing array.
      * @param i the coefficient index, 0 to KyberN-1
      * @param val the replacement coefficient
      */
@@ -64,7 +64,7 @@ class Poly
     }
 
     /**
-     * Adopts a new backing array, storing the caller's reference.
+     * <p>Adopts a new backing array, storing the caller's reference.
      * @param coeffs the new backing array, adopted by reference and not copied
      */
     public void setCoeffs(short[] coeffs)
@@ -73,7 +73,7 @@ class Poly
     }
 
     /**
-     * Transforms into the NTT domain and reduces the result.
+     * <p>Transforms into the NTT domain and reduces the result.
      */
     public void polyNtt()
     {
@@ -82,7 +82,7 @@ class Poly
     }
 
     /**
-     * Transforms back out of the NTT domain, leaving it unreduced.
+     * <p>Transforms back out of the NTT domain, leaving it unreduced.
      */
     public void polyInverseNttToMont()
     {
@@ -90,7 +90,7 @@ class Poly
     }
 
     /**
-     * Barrett-reduces every coefficient modulo q.
+     * <p>Barrett-reduces every coefficient modulo q.
      */
     public void reduce()
     {
@@ -102,7 +102,7 @@ class Poly
     }
 
     /**
-     * Multiplies two NTT-domain polynomials into a third, in Montgomery form.
+     * <p>Multiplies two NTT-domain polynomials into a third, in Montgomery form.
      * @param r the polynomial receiving the product, in Montgomery form
      * @param a the first multiplicand, in the number-theoretic transform domain
      * @param b the second multiplicand, in the number-theoretic transform domain
@@ -124,7 +124,7 @@ class Poly
     }
 
     /**
-     * Adds another polynomial in place, coefficient by coefficient.
+     * <p>Adds another polynomial in place, coefficient by coefficient.
      * @param b the polynomial added coefficient-wise to this one
      */
     public void addCoeffs(Poly b)
@@ -137,7 +137,7 @@ class Poly
     }
 
     /**
-     * Maps every coefficient into the Montgomery domain.
+     * <p>Maps every coefficient into the Montgomery domain.
      */
     public void convertToMont()
     {
@@ -150,7 +150,7 @@ class Poly
     }
 
     /**
-     * Encodes to the compressed representation, reducing coefficients first.
+     * <p>Encodes to the compressed representation, reducing coefficients first.
      * @return the lossy compressed encoding, polyCompressedBytes long
      */
     public byte[] compressPoly()
@@ -231,7 +231,7 @@ class Poly
     }
 
     /**
-     * Decodes a compressed representation into this polynomial's coefficients.
+     * <p>Decodes a compressed representation into this polynomial's coefficients.
      * @param compressedPolyCipherText the compressed encoding to decode into this polynomial
      */
     public void decompressPoly(byte[] compressedPolyCipherText)
@@ -276,7 +276,7 @@ class Poly
     }
 
     /**
-     * Packs the coefficients into their 12-bit wire encoding.
+     * <p>Packs the coefficients into their 12-bit wire encoding.
      * @return the coefficients packed little-endian into KyberPolyBytes bytes
      */
     public byte[] toBytes()
@@ -298,7 +298,7 @@ class Poly
     }
 
     /**
-     * Loads coefficients from their 12-bit packed wire encoding.
+     * <p>Loads coefficients from their 12-bit packed wire encoding.
      * @param inpBytes the packed coefficients to load, low 12 bits of each 2-byte group
      */
     public void fromBytes(byte[] inpBytes)
@@ -322,7 +322,7 @@ class Poly
     }
 
     /**
-     * Packs the coefficients into a one-bit-per-coefficient message.
+     * <p>Packs the coefficients into a one-bit-per-coefficient message.
      * @return the coefficients packed as one bit each, KyberN/8 bytes long
      */
     public byte[] toMsg()
@@ -352,7 +352,7 @@ class Poly
     }
 
     /**
-     * Expands a one-bit-per-coefficient message into coefficients.
+     * <p>Expands a one-bit-per-coefficient message into coefficients.
      * @param msg the one-bit-per-coefficient message, exactly KyberN/8 bytes
      */
     public void fromMsg(byte[] msg)
@@ -374,7 +374,7 @@ class Poly
     }
 
     /**
-     * Subtracts q from any coefficient that is not already reduced.
+     * <p>Subtracts q from any coefficient that is not already reduced.
      */
     public void conditionalSubQ()
     {
@@ -386,7 +386,7 @@ class Poly
     }
 
     /**
-     * getEta1Noise.
+     * <p>getEta1Noise.
      * @param seed the 32-byte noise seed fed to the PRF
      * @param nonce the single-byte domain separator
      */
@@ -398,7 +398,7 @@ class Poly
     }
 
     /**
-     * getEta2Noise.
+     * <p>getEta2Noise.
      * @param seed the 32-byte noise seed fed to the PRF
      * @param nonce the single-byte domain separator
      */
@@ -410,7 +410,7 @@ class Poly
     }
 
     /**
-     * Subtracts another polynomial from this one, in place.
+     * <p>Subtracts another polynomial from this one, in place.
      * @param b the polynomial subtracted coefficient-wise from this one
      */
     public void polySubtract(Poly b)
@@ -423,7 +423,7 @@ class Poly
     }
 
     /**
-     * Renders the coefficients as a bracketed, comma-separated list.
+     * <p>Renders the coefficients as a bracketed, comma-separated list.
      */
     public String toString()
     {

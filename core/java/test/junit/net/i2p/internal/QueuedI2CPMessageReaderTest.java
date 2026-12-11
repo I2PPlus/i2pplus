@@ -18,7 +18,7 @@ import net.i2p.data.i2cp.SessionId;
 import org.junit.Test;
 
 /**
- * Tests for the shared I2CP dispatch pool.
+ * <p>Tests for the shared I2CP dispatch pool.
  *
  * <p>The production symptom these pin down was a client whose I2CP queue filled and then
  * never drained again: the router logged "I2CP write to queue failed" for every message it
@@ -31,11 +31,11 @@ import org.junit.Test;
  */
 public class QueuedI2CPMessageReaderTest {
 
-    /** How long to wait for the pool to do something it is supposed to do promptly. */
+    /** <p>How long to wait for the pool to do something it is supposed to do promptly. */
     private static final long TIMEOUT = 10000L;
 
     /**
-     * A drain must stop at its budget even with a full queue behind it.
+     * <p>A drain must stop at its budget even with a full queue behind it.
      *
      * <p>Returning only when the queue is empty is what let one client hold a worker while
      * every other client's queue backed up.
@@ -51,7 +51,7 @@ public class QueuedI2CPMessageReaderTest {
         assertEquals(90, queue.pending());
     }
 
-    /** An empty queue is not a full pass: the caller must not requeue on this result. */
+    /** <p>An empty queue is not a full pass: the caller must not requeue on this result. */
     @Test
     public void testDrainOnceOnEmptyQueueReportsNothing() {
         CountingListener lsnr = new CountingListener();
@@ -60,7 +60,7 @@ public class QueuedI2CPMessageReaderTest {
         assertEquals(0, lsnr.received.get());
     }
 
-    /** The last message is drained rather than left behind when the queue fits the budget. */
+    /** <p>The last message is drained rather than left behind when the queue fits the budget. */
     @Test
     public void testDrainOnceTakesEverythingWithinBudget() {
         StubQueue queue = new StubQueue();
@@ -71,7 +71,7 @@ public class QueuedI2CPMessageReaderTest {
         assertEquals(0, queue.pending());
     }
 
-    /** A registered reader's queue is drained by the pool, which is the whole point of it. */
+    /** <p>A registered reader's queue is drained by the pool, which is the whole point of it. */
     @Test
     public void testRegisteredReaderIsServed() {
         StubQueue queue = new StubQueue();
@@ -87,7 +87,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * Registering repeatedly must not let two workers serve one reader at once.
+     * <p>Registering repeatedly must not let two workers serve one reader at once.
      *
      * <p>I2CP messages for a session are order-dependent, so a duplicate ready-queue entry
      * would deliver them concurrently and out of order.
@@ -112,7 +112,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * The pool must never drop to zero workers while a reader is registered.
+     * <p>The pool must never drop to zero workers while a reader is registered.
      *
      * <p>This is the stranding defect. The pool used to exit when it saw no readers and
      * clear its thread handle only afterwards, so a reader registering in between was left
@@ -137,7 +137,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * A stopped reader stops being served.
+     * <p>A stopped reader stops being served.
      *
      * <p>Measured after the reader has demonstrably been served once, so the count being
      * compared is not racing a worker that was already in a drain when stopReading ran.
@@ -158,7 +158,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * One backed-up client must not starve another client.
+     * <p>One backed-up client must not starve another client.
      *
      * <p>The starvation path: a single worker draining a backlogged reader to exhaustion
      * leaves every other client unserved until its queue fills and the router starts
@@ -187,7 +187,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * A message that arrives after the reader's queue was drained must still be delivered.
+     * <p>A message that arrives after the reader's queue was drained must still be delivered.
      *
      * <p>This is the case the requeue policy has to keep working. A worker that drained a
      * reader's queue finds nothing left to serve, so the reader leaves the ready queue and
@@ -219,7 +219,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * The same late arrival, repeated, to catch a reader that is served once and then
+     * <p>The same late arrival, repeated, to catch a reader that is served once and then
      * silently stops being picked up.
      *
      * <p>One cycle can pass by luck: the worker may still be holding the reader from the
@@ -244,7 +244,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * One idle reader must not hide another that has work.
+     * <p>One idle reader must not hide another that has work.
      *
      * <p>The idle tick walks every registered reader, so a reader whose queue stays empty
      * cannot crowd out one that has just been given something to do.
@@ -271,7 +271,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * A reader must register the way to be woken while it is reading, and drop it when it stops.
+     * <p>A reader must register the way to be woken while it is reading, and drop it when it stops.
      *
      * <p>This registration is the only thing that lets a write at the other end of the queue
      * schedule the reader. A reader that drained its queue is left out of the dispatcher's ready
@@ -291,7 +291,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * A message written by the peer must reach a reader that had drained empty, even while
+     * <p>A message written by the peer must reach a reader that had drained empty, even while
      * another client is backlogged.
      *
      * <p>The starvation this pins: the dispatcher re-offers a reader whose pass filled its
@@ -327,7 +327,7 @@ public class QueuedI2CPMessageReaderTest {
     }
 
     /**
-     * One wake callback per message must not lose or reorder any of them.
+     * <p>One wake callback per message must not lose or reorder any of them.
      *
      * <p>The callback collapses repeats to a single ready-list entry, so a flood costs one
      * wake-up and the worker that takes it drains the rest in passes. Every message still has to
@@ -358,17 +358,17 @@ public class QueuedI2CPMessageReaderTest {
         }
     }
 
-    /** Stands in for the router-to-client side of one in-JVM session. */
+    /** <p>Stands in for the router-to-client side of one in-JVM session. */
     private static class StubQueue extends I2CPMessageQueue {
         private final LinkedBlockingQueue<I2CPMessage> _out = new LinkedBlockingQueue<>();
         /**
-         * The callback the reader registers while it is reading. {@link #offer} runs it, the
+         * <p>The callback the reader registers while it is reading. {@link #offer} runs it, the
          * way the production queue wakes the reader at the other end of the pair.
          */
         private volatile Runnable _wakeHook;
 
         /**
-         * Queue the given number messages without waking anything.
+         * <p>Queue the given number messages without waking anything.
          *
          * <p>Deliberately not via {@link #offer}: tests that want the dispatcher's idle sweep to
          * be the thing that finds the reader use this.
@@ -379,7 +379,7 @@ public class QueuedI2CPMessageReaderTest {
             for (int i = 0; i < count; i++) {_out.offer(new SeqMessage(firstSeq + i));}
         }
 
-        /** The wake callback currently registered, for tests that assert on the registration. */
+        /** <p>The wake callback currently registered, for tests that assert on the registration. */
         Runnable wakeHook() {return _wakeHook;}
 
         @Override
@@ -389,7 +389,7 @@ public class QueuedI2CPMessageReaderTest {
             return ok;
         }
 
-        /** Run the registered wake callback, if a reader is registered. */
+        /** <p>Run the registered wake callback, if a reader is registered. */
         private void wake() {
             Runnable hook = _wakeHook;
             if (hook != null) {hook.run();}
@@ -420,7 +420,7 @@ public class QueuedI2CPMessageReaderTest {
         public I2CPMessage take() throws InterruptedException {return _out.take();}
     }
 
-    /** A message carrying its position in the session's stream. */
+    /** <p>A message carrying its position in the session's stream. */
     private static class SeqMessage implements I2CPMessage {
         private final int _seq;
 
@@ -444,7 +444,7 @@ public class QueuedI2CPMessageReaderTest {
         public SessionId sessionId() {return null;}
     }
 
-    /** Counts what it was handed. */
+    /** <p>Counts what it was handed. */
     private static class CountingListener implements I2CPMessageReader.I2CPMessageEventListener {
         final AtomicInteger received = new AtomicInteger();
 
@@ -454,7 +454,7 @@ public class QueuedI2CPMessageReaderTest {
         }
 
         /**
-         * Wait for the reader to process the messages.
+         * <p>Wait for the reader to process the messages.
          *
          * @return true once count messages have arrived, false on timeout
          */
@@ -474,7 +474,7 @@ public class QueuedI2CPMessageReaderTest {
         public void disconnected(I2CPMessageReader reader) {}
     }
 
-    /** Detects the overlap that two workers sharing one reader would cause. */
+    /** <p>Detects the overlap that two workers sharing one reader would cause. */
     private static class OrderingListener extends CountingListener {
         private final AtomicInteger _expected = new AtomicInteger();
         private volatile String _error;

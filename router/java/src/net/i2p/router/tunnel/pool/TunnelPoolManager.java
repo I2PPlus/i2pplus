@@ -36,52 +36,52 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.ThreadNames;
 
 /**
- * Manage all the exploratory and client tunnel pools.
+ * <p>Manage all the exploratory and client tunnel pools.
  * Run the tunnel builder and handler threads.
  */
 public class TunnelPoolManager implements TunnelManagerFacade {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for pool management. */
+    /** <p>Logger for pool management. */
     private final Log _log;
-    /** Hash (destination) to TunnelPool. */
+    /** <p>Hash (destination) to TunnelPool. */
     private final Map<Hash, TunnelPool> _clientInboundPools;
-    /** Hash (destination) to TunnelPool. */
+    /** <p>Hash (destination) to TunnelPool. */
     private final Map<Hash, TunnelPool> _clientOutboundPools;
-    /** The router's inbound exploratory pool. */
+    /** <p>The router's inbound exploratory pool. */
     private final TunnelPool _inboundExploratory;
-    /** The router's outbound exploratory pool. */
+    /** <p>The router's outbound exploratory pool. */
     private final TunnelPool _outboundExploratory;
-    /** Runs the tunnel build requests. */
+    /** <p>Runs the tunnel build requests. */
     private final BuildExecutor _executor;
-    /** Matches build replies to the requests. */
+    /** <p>Matches build replies to the requests. */
     private final BuildHandler _handler;
-    /** Peer selector shared by the client pools. */
+    /** <p>Peer selector shared by the client pools. */
     private final TunnelPeerSelector _clientPeerSelector;
-    /** Tracks peers that keep failing builds. */
+    /** <p>Tracks peers that keep failing builds. */
     private final GhostPeerManager _ghostPeerManager;
-    /** True once the manager has shut down. */
+    /** <p>True once the manager has shut down. */
     private volatile boolean _isShutdown;
-    /** Threads running the build handler. */
+    /** <p>Threads running the build handler. */
     private static volatile int _numHandlerThreads = 4;
-    /** Numbers for the handler threads, harvested back when a handler is retired. */
+    /** <p>Numbers for the handler threads, harvested back when a handler is retired. */
     private static final ThreadNames.Pool _handlerThreadNames = new ThreadNames.Pool();
-    /** The running handler threads. */
+    /** <p>The running handler threads. */
     private final CopyOnWriteArrayList<I2PThread> _handlerThreads;
-    /** Steady-state share of tunnels allowed to clients. */
+    /** <p>Steady-state share of tunnels allowed to clients. */
     private final int _defaultMaxPctTunnels;
-    /** Larger share allowed while the router starts up. */
+    /** <p>Larger share allowed while the router starts up. */
     private final int _startupMaxPctTunnels;
     /**
-     * Wall-clock ms at which some pool last published an incomplete LeaseSet,
+     * <p>Wall-clock ms at which some pool last published an incomplete LeaseSet,
      * or 0 if never. Used as a decaying signal rather than a live counter so a
      * pool destroyed while incomplete cannot leave the relief stuck on.
      */
     private volatile long _lastIncompleteLeaseSet;
-    /** Wall-clock ms of the last participation-share log, for rate limiting. */
+    /** <p>Wall-clock ms of the last participation-share log, for rate limiting. */
     private volatile long _lastShareLimitLog;
     /**
-     * How long a {@link #selectPeersInTooManyTunnels()} snapshot is reused, in
+     * <p>How long a {@link #selectPeersInTooManyTunnels()} snapshot is reused, in
      * ms.
      * <p>A TTL rather than an add/remove hook: tunnels also go away through the
      * batch paths in {@code TunnelPool} that bypass {@code removeTunnel()}, so
@@ -92,42 +92,42 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      */
     static final long TOO_MANY_TUNNELS_TTL_MS = 10 * 1000L;
     /**
-     * The last {@link #selectPeersInTooManyTunnels()} snapshot, or null if none
+     * <p>The last {@link #selectPeersInTooManyTunnels()} snapshot, or null if none
      * yet. Package-visible, not private, so the caching wiring - what gets
      * served, and with which expiry - is testable without a controllable clock.
      */
     volatile TooManyTunnelsCache _tooManyTunnelsCache;
-    /** Build success at or above which no build-success relief is applied. */
+    /** <p>Build success at or above which no build-success relief is applied. */
     static final double SHARE_RELIEF_TOP = 0.60;
-    /** Build success at or below which relief reaches its full factor of 2. */
+    /** <p>Build success at or below which relief reaches its full factor of 2. */
     static final double SHARE_RELIEF_BOTTOM = 0.40;
-    /** Relief factor applied while any pool has published an incomplete LeaseSet. */
+    /** <p>Relief factor applied while any pool has published an incomplete LeaseSet. */
     static final double INCOMPLETE_LEASESET_RELIEF = 2.0;
-    /** How long an incomplete-LeaseSet observation keeps relief active, in ms. */
+    /** <p>How long an incomplete-LeaseSet observation keeps relief active, in ms. */
     static final long INCOMPLETE_LEASESET_WINDOW_MS = 5L * 60 * 1000;
-    /** Minimum ms between participation-share limit log lines. */
+    /** <p>Minimum ms between participation-share limit log lines. */
     private static final long SHARE_LIMIT_LOG_INTERVAL_MS = 60L * 1000;
-    /** Config key turning tunnel testing off. */
+    /** <p>Config key turning tunnel testing off. */
     private static final String PROP_DISABLE_TUNNEL_TESTING = "router.disableTunnelTesting";
-    /** Config key for the slow tunnel latency threshold. */
+    /** <p>Config key for the slow tunnel latency threshold. */
     private static final String PROP_SLOW_TUNNEL_THRESHOLD = "router.tunnel.slowThreshold";
-    /** Config key for the floor on the slow tunnel threshold. */
+    /** <p>Config key for the floor on the slow tunnel threshold. */
     private static final String PROP_SLOW_TUNNEL_MIN = "router.tunnel.slowThresholdMin";
-    /** Config key for how often slow tunnels are checked. */
+    /** <p>Config key for how often slow tunnels are checked. */
     private static final String PROP_SLOW_TUNNEL_INTERVAL = "router.tunnel.slowTunnelInterval";
-    /** Zero means derive the threshold from average latency. */
+    /** <p>Zero means derive the threshold from average latency. */
     private static final int DEFAULT_SLOW_THRESHOLD_MS = 0; // 0 means use avg latency with min
-    /** The derived threshold never falls below 10 seconds. */
+    /** <p>The derived threshold never falls below 10 seconds. */
     private static final int DEFAULT_MIN_SLOW_THRESHOLD = 10000; // 10s minimum threshold if not configured
-    /** Slow tunnels are checked every 60 seconds. */
+    /** <p>Slow tunnels are checked every 60 seconds. */
     private static final int DEFAULT_RUN_INTERVAL_MS = (int) ((long) 60 * 1000); // 60s — throttled to reduce RemoveSlowTunnelsJob CPU (was 15s, burned 97% on ArraySet.remove)
-    /** Replacement tunnels get 15 seconds to build before a refresh. */
+    /** <p>Replacement tunnels get 15 seconds to build before a refresh. */
     private static final long REFRESH_DELAY_AFTER_REMOVAL = 15*1000L; // wait for new tunnels to build
-    /** Largest client share ratio accepted. */
+    /** <p>Largest client share ratio accepted. */
     private static final double MAX_SHARE_RATIO = 100000d;
 
     /**
-     * How long the cached set of our own tunnels' hop peers stays usable. The set is
+     * <p>How long the cached set of our own tunnels' hop peers stays usable. The set is
      * consulted for every build request we drop, and rebuilt only when it ages out, so
      * the walk over the pools costs one pass per interval rather than one per request.
      * A peer that stops being a hop stays protected for at most this long, which costs
@@ -138,39 +138,39 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     static final long OUR_HOPS_CACHE_MS = 5 * 1000L;
 
     /**
-     * The hop peers of our own tunnels, as of the last rebuild. Replaced wholesale
+     * <p>The hop peers of our own tunnels, as of the last rebuild. Replaced wholesale
      * rather than mutated, so a reader never sees a half-built set.
      *
      * @since 0.9.72+
      */
     private volatile Set<Hash> _ourHops = Collections.emptySet();
 
-    /** When {@link #_ourHops} was last built, in ms since the epoch. */
+    /** <p>When {@link #_ourHops} was last built, in ms since the epoch. */
     private volatile long _ourHopsBuilt;
 
     /**
-     * Delay before removing pools after client disconnect.
+     * <p>Delay before removing pools after client disconnect.
      * Allows tunnels to naturally expire rather than collapsing.
      * @since 0.9.69+
      */
     private static final long POOL_CLEANUP_DELAY_MS = 30 * 1000L; // 30 seconds
 
     /**
-     * Pending delayed cleanups for pool removal.
+     * <p>Pending delayed cleanups for pool removal.
      * Key: destination hash, Value: cleanup task.
      * @since 0.9.69+
      */
     private final Map<Hash, DelayedPoolCleanup> _pendingCleanups;
 
     /**
-     * Pending delayed outbound pool startups, keyed by destination hash.
+     * <p>Pending delayed outbound pool startups, keyed by destination hash.
      * Cancelled when the pool is actually removed.
      * @since 0.9.70+
      */
     private final Map<Hash, ConditionalOutboundStartup> _pendingOutboundStartups;
 
     /**
-     * Manage tunnel pools for the given router context.
+     * <p>Manage tunnel pools for the given router context.
      *
      * @param ctx the router context
      */
@@ -235,7 +235,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a random inbound exploratory tunnel.
+     * <p>Pick a random inbound exploratory tunnel.
      * Warning - selectInboundExploratoryTunnel(Hash) is preferred.
      *
      * @return null if none
@@ -250,7 +250,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a random inbound tunnel from the given destination's pool.
+     * <p>Pick a random inbound tunnel from the given destination's pool.
      * Warning - selectInboundTunnel(Hash, Hash) is preferred.
      *
      * @param destination if null, returns inbound exploratory tunnel
@@ -265,7 +265,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a random outbound exploratory tunnel.
+     * <p>Pick a random outbound exploratory tunnel.
      * Warning - selectOutboundExploratoryTunnel(Hash) is preferred.
      *
      * @return null if none
@@ -280,7 +280,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a tunnel from a destination's inbound pool to carry a test round's
+     * <p>Pick a tunnel from a destination's inbound pool to carry a test round's
      * reply, preferring partners that have demonstrated they work.  Used only
      * by the test cycle; the live data path keeps using the uniform-random
      * {@link #selectInboundTunnel(Hash)}.
@@ -298,7 +298,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a tunnel from a destination's outbound pool to carry a test
+     * <p>Pick a tunnel from a destination's outbound pool to carry a test
      * round's outbound leg, preferring partners that have demonstrated they
      * work.  Test cycle only.
      *
@@ -315,7 +315,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a random outbound tunnel from the given destination's pool.
+     * <p>Pick a random outbound tunnel from the given destination's pool.
      * Warning - selectOutboundTunnel(Hash, Hash) is preferred.
      *
      * @param destination if null, returns outbound exploratory tunnel
@@ -330,7 +330,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a random outbound tunnel from any pool — client pools first,
+     * <p>Pick a random outbound tunnel from any pool — client pools first,
      * then exploratory.  Used by {@link BuildRequestor} for cross-pool build
      * replies when the requesting pool's own tunnels are unavailable.
      * Client tunnels provide a lower-latency reply path than exploratory.
@@ -351,7 +351,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick a random inbound tunnel from any pool — client pools first,
+     * <p>Pick a random inbound tunnel from any pool — client pools first,
      * then exploratory.  Used by BuildRequestor for cross-pool build
      * replies when the requesting pool's own tunnels are unavailable.
      *
@@ -371,7 +371,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick the inbound exploratory tunnel with the gateway closest to the given hash.
+     * <p>Pick the inbound exploratory tunnel with the gateway closest to the given hash.
      * By using this instead of the random selectTunnel(),
      * we force some locality in OBEP-IBGW connections to minimize
      * those connections network-wide.
@@ -390,7 +390,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick the inbound tunnel with the gateway closest to the given hash
+     * <p>Pick the inbound tunnel with the gateway closest to the given hash
      * from the given destination's pool.
      * By using this instead of the random selectTunnel(),
      * we force some locality in OBEP-IBGW connections to minimize
@@ -412,7 +412,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick the outbound exploratory tunnel with the endpoint closest to the given hash.
+     * <p>Pick the outbound exploratory tunnel with the endpoint closest to the given hash.
      * By using this instead of the random selectTunnel(),
      * we force some locality in OBEP-IBGW connections to minimize
      * those connections network-wide.
@@ -431,7 +431,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pick the outbound tunnel with the endpoint closest to the given hash
+     * <p>Pick the outbound tunnel with the endpoint closest to the given hash
      * from the given destination's pool.
      * By using this instead of the random selectTunnel(),
      * we force some locality in OBEP-IBGW connections to minimize
@@ -452,18 +452,19 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Number of valid (non-failed, non-expired) inbound exploratory tunnels.
+     * <p>Number of valid (non-failed, non-expired) inbound exploratory tunnels.
      * @return the count of usable inbound exploratory tunnels
      */
     public int getFreeTunnelCount() {return _inboundExploratory.getValidTunnelCount();}
 
     /**
-     * Number of valid (non-failed, non-expired) outbound exploratory tunnels.
+     * <p>Number of valid (non-failed, non-expired) outbound exploratory tunnels.
      * @return the count of usable outbound exploratory tunnels
      */
     public int getOutboundTunnelCount() {return _outboundExploratory.getValidTunnelCount();}
 
     /**
+     * <p>
      * Number of GOOD (tested+passed, non-failed, non-expired) inbound client tunnels across all destinations.
      * @return the count of good inbound client tunnels over all clients
      */
@@ -476,6 +477,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
+     * <p>
      * Number of GOOD (tested+passed, non-failed, non-expired) outbound client tunnels across all destinations.
      * @return the count of good outbound client tunnels over all clients
      */
@@ -488,7 +490,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Use to verify a tunnel pool is alive.
+     * <p>Use to verify a tunnel pool is alive.
      * During bootstrap (no GOOD tunnels yet), counts any valid tunnel
      * (including UNTESTED) so the sidebar shows ok immediately after
      * the first build.  Once the pool has established GOOD tunnels,
@@ -508,7 +510,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Use to verify a tunnel pool is alive.
+     * <p>Use to verify a tunnel pool is alive.
      * During bootstrap (no GOOD tunnels yet), counts any valid tunnel
      * (including UNTESTED) so the sidebar shows ok immediately after
      * the first build.  Once the pool has established GOOD tunnels,
@@ -527,7 +529,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Get USABLE inbound client tunnel count for a specific destination.
+     * <p>Get USABLE inbound client tunnel count for a specific destination.
      * @param destination the client hash
      * @return number of GOOD (tested+passed, non-failed, non-expired) tunnels
      * @since 0.9.69+
@@ -539,7 +541,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Get USABLE outbound client tunnel count for a specific destination.
+     * <p>Get USABLE outbound client tunnel count for a specific destination.
      * @param destination the client hash
      * @return number of GOOD (tested+passed, non-failed, non-expired) tunnels
      * @since 0.9.69+
@@ -550,14 +552,14 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         return 0;
     }
 
-    /** The number of tunnels we're participating in as a gateway or endpoint. */
+    /** <p>The number of tunnels we're participating in as a gateway or endpoint. */
     public int getParticipatingCount() { return _context.tunnelDispatcher().getParticipatingCount(); }
 
-    /** The expiration time of the last participating tunnel. */
+    /** <p>The expiration time of the last participating tunnel. */
     public long getLastParticipatingExpiration() { return _context.tunnelDispatcher().getLastParticipatingExpiration(); }
 
     /**
-     * Get the share ratio of participating tunnels.
+     * <p>Get the share ratio of participating tunnels.
      * @return (number of part. tunnels) / (estimated total number of hops in our expl.+client tunnels)
      *         We just use length setting, not variance, for speed
      * @since 0.7.10
@@ -577,7 +579,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Check if a tunnel is valid and belongs to the client's pool.
+     * <p>Check if a tunnel is valid and belongs to the client's pool.
      * @param client the destination hash identifying the client's pool
      * @param tunnel tunnel to validate
      * @return true if the tunnel is valid and belongs to the client's pool
@@ -592,20 +594,20 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         return pool.listTunnels().contains(tunnel);
     }
 
-    /** The inbound exploratory tunnel pool settings. */
+    /** <p>The inbound exploratory tunnel pool settings. */
     public TunnelPoolSettings getInboundSettings() { return _inboundExploratory.getSettings(); }
 
-    /** The outbound exploratory tunnel pool settings. */
+    /** <p>The outbound exploratory tunnel pool settings. */
     public TunnelPoolSettings getOutboundSettings() { return _outboundExploratory.getSettings(); }
 
-    /** The inbound exploratory tunnel pool settings. */
+    /** <p>The inbound exploratory tunnel pool settings. */
     public void setInboundSettings(TunnelPoolSettings settings) { _inboundExploratory.setSettings(settings); }
 
-    /** The outbound exploratory tunnel pool settings. */
+    /** <p>The outbound exploratory tunnel pool settings. */
     public void setOutboundSettings(TunnelPoolSettings settings) { _outboundExploratory.setSettings(settings); }
 
     /**
-     * Get settings for a client's inbound tunnel pool.
+     * <p>Get settings for a client's inbound tunnel pool.
      * @param client the destination hash identifying the client's pool
      * @return settings or null if not found
      */
@@ -616,7 +618,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Get settings for a client's outbound tunnel pool.
+     * <p>Get settings for a client's outbound tunnel pool.
      * @param client the destination hash identifying the client's pool
      * @return settings or null if not found
      */
@@ -627,7 +629,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Set settings for a client's inbound tunnel pool.
+     * <p>Set settings for a client's inbound tunnel pool.
      * @param client the destination hash identifying the client's pool
      */
     public void setInboundSettings(Hash client, TunnelPoolSettings settings) {
@@ -635,7 +637,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Set settings for a client's outbound tunnel pool.
+     * <p>Set settings for a client's outbound tunnel pool.
      * @param client the destination hash identifying the client's pool
      */
     public void setOutboundSettings(Hash client, TunnelPoolSettings settings) {
@@ -643,7 +645,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Applies settings to one client's pools.
+     * <p>Applies settings to one client's pools.
      *
      * @param pools the client pools by destination
      * @param client the client's destination
@@ -654,7 +656,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         if (pool != null) {pool.setSettings(settings);}
     }
 
-    /** Restart all tunnel handlers and rebuild all tunnels. */
+    /** <p>Restart all tunnel handlers and rebuild all tunnels. */
     public synchronized void restart() {
         // Quiesce the batch-test subsystem first: the restart replaces the
         // pools and tunnels its buffer, permits, and running map describe,
@@ -671,7 +673,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Used only at session startup.
+     * <p>Used only at session startup.
      * Do not use to change settings.
      * Do not use for aliased destinations; use {@link #addAlias}.
      */
@@ -714,7 +716,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Add another destination to the same tunnels.
+     * <p>Add another destination to the same tunnels.
      * Must have same encryption key and a different signing key.
      * @return true if the destination was added, false if it already had a pool
      * @throws IllegalArgumentException if the signing keys match or the encryption keys differ
@@ -762,7 +764,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Remove a destination for the same tunnels as another.
+     * <p>Remove a destination for the same tunnels as another.
      * @since 0.9.21
      */
     public void removeAlias(Destination dest) {
@@ -794,34 +796,34 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
     }
 
-    /** Property: outbound tunnel startup retries. */
+    /** <p>Property: outbound tunnel startup retries. */
     static final String PROP_OUTBOUND_STARTUP_RETRIES = "router.tunnel.outboundStartupRetries";
-    /** Tries to bring up the outbound pool at startup. */
+    /** <p>Tries to bring up the outbound pool at startup. */
     private static final int DEFAULT_OUTBOUND_STARTUP_RETRIES = 5;
 
     /**
-     * Conditionally start the outbound pool after the inbound pool has at least one tunnel.
+     * <p>Conditionally start the outbound pool after the inbound pool has at least one tunnel.
      * Retries every 2s; after max attempts, starts unconditionally.
      * This prevents "Destination not reachable (no LeaseSet found)" at startup.
      */
     private static class ConditionalOutboundStartup extends SimpleTimer2.TimedEvent {
-        /** The outbound pool being waited on. */
+        /** <p>The outbound pool being waited on. */
         private final TunnelPool outbound;
-        /** The inbound pool paired with it. */
+        /** <p>The inbound pool paired with it. */
         private final TunnelPool inbound;
-        /** The manager owning the pools. */
+        /** <p>The manager owning the pools. */
         private final TunnelPoolManager _mgr;
-        /** The client's destination. */
+        /** <p>The client's destination. */
         private final Hash _dest;
-        /** Tries allowed before giving up. */
+        /** <p>Tries allowed before giving up. */
         private final int maxAttempts;
-        /** Set to stop waiting early. */
+        /** <p>Set to stop waiting early. */
         private volatile boolean _cancelled;
-        /** Tries made so far. */
+        /** <p>Tries made so far. */
         private int attempts;
 
         /**
-         * Schedule a startup that is abandoned unless the pools are ready in time.
+         * <p>Schedule a startup that is abandoned unless the pools are ready in time.
          *
          * @param out the outbound pool to start
          * @param in the inbound pool to wait for
@@ -840,7 +842,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * Cancel this pending startup, if it hasn't fired yet.
+         * <p>Cancel this pending startup, if it hasn't fired yet.
          */
         public void cancelStartup() {
             _cancelled = true;
@@ -848,7 +850,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * Start the outbound pool when inbound has tunnels or attempts are exhausted.
+         * <p>Start the outbound pool when inbound has tunnels or attempts are exhausted.
          */
         public void timeReached() {
             if (_cancelled) {return;}
@@ -868,7 +870,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Must be called AFTER deregistration by the client manager.
+     * <p>Must be called AFTER deregistration by the client manager.
      *
      * @since 0.9.48
      */
@@ -877,7 +879,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * This will be called twice, once by the inbound and once by the outbound pool.
+     * <p>This will be called twice, once by the inbound and once by the outbound pool.
      * Synched with {@link #buildTunnels} above.
      * <p>
      * Must be called AFTER deregistration by the client manager.
@@ -923,7 +925,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Force immediate removal of a pool - used for router shutdown.
+     * <p>Force immediate removal of a pool - used for router shutdown.
      * @param destination the hash of the client whose pools are dropped immediately; a
      *                    {@code null} hash is ignored
      * @since 0.9.69+
@@ -937,7 +939,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Actually perform pool removal.
+     * <p>Actually perform pool removal.
      * @param destination the hash of the client whose inbound and outbound pools are shut down here
      */
     private synchronized void doRemoveTunnels(Hash destination) {
@@ -961,30 +963,30 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Delayed cleanup task for pool removal.
+     * <p>Delayed cleanup task for pool removal.
      * Allows tunnels to continue operating until they naturally expire.
      * @since 0.9.69+
      */
     private class DelayedPoolCleanup extends SimpleTimer2.TimedEvent {
-        /** The client whose pools are being cleaned up. */
+        /** <p>The client whose pools are being cleaned up. */
         private final Hash _destination;
-        /** Set to skip the cleanup. */
+        /** <p>Set to skip the cleanup. */
         private volatile boolean _cancelled = false;
 
         /**
-         * Remove an unused client pool after the re-registration window expires.
+         * <p>Remove an unused client pool after the re-registration window expires.
          *
          * @param dest the destination of the pool to remove
          */
         public DelayedPoolCleanup(Hash dest) {super(_context.simpleTimer2()); _destination = dest;}
 
         /**
-         * Mark this cleanup as cancelled.
+         * <p>Mark this cleanup as cancelled.
          */
         public void cancelCleanup() {_cancelled = true;}
 
         /**
-         * Remove the pool if the client did not re-register.
+         * <p>Remove the pool if the client did not re-register.
          */
         public void timeReached() {
             if (_cancelled) return;
@@ -1006,7 +1008,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Queue a recurring test job if appropriate.
+     * <p>Queue a recurring test job if appropriate.
      *
      * @param cfg the configuration of the tunnel that just built, whose pool the
      *            test job queues against
@@ -1025,7 +1027,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Report whether periodic tunnel testing is switched off.
+     * <p>Report whether periodic tunnel testing is switched off.
      * @return true if tunnel testing is disabled by property, false if it is enabled
      */
     public boolean disableTunnelTesting() {
@@ -1033,7 +1035,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         else {return _context.getBooleanProperty(PROP_DISABLE_TUNNEL_TESTING);}
     }
 
-    /** Start the tunnel pool manager and build initial tunnels. */
+    /** <p>Start the tunnel pool manager and build initial tunnels. */
     public synchronized void startup() {
         _isShutdown = false;
         RemoveSlowTunnelsJob._runCount.set(0);
@@ -1054,7 +1056,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         _inboundExploratory.startup();
         new SimpleTimer2.TimedEvent(_context.simpleTimer2(), 2*1000L) {
             /**
-             * Start the outbound exploratory pool.
+             * <p>Start the outbound exploratory pool.
              */
             @Override
             public void timeReached() {
@@ -1072,7 +1074,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Background reachability probe over the peers a client pool would
+     * <p>Background reachability probe over the peers a client pool would
      * provisionally use as a first hop.
      * <p>Selection samples a bounded slice of the high-capacity tier
      * ({@link net.i2p.router.peermanager.ProfileOrganizer#maxCandidateSample}),
@@ -1095,16 +1097,16 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      * @since 0.9.71+
      */
     static class FastTierProbeJob extends JobImpl {
-        /** The manager whose pools are tested. */
+        /** <p>The manager whose pools are tested. */
         private final TunnelPoolManager _mgr;
-        /** Peers probed per pass. Bounds the burst so a pass is not a flood. */
+        /** <p>Peers probed per pass. Bounds the burst so a pass is not a flood. */
         static final int PROBE_BATCH = 128;
-        /** Delay between passes, giving the probed slice time to be used or fail. */
+        /** <p>Delay between passes, giving the probed slice time to be used or fail. */
         static final long PROBE_INTERVAL = 10 * 60 * 1000L;
-        /** Wait before the first pass, so startup builds are not competing with it. */
+        /** <p>Wait before the first pass, so startup builds are not competing with it. */
         private static final long STARTUP_DELAY = 5 * 60 * 1000L;
         /**
-         * A peer we have built through this recently needs no probe.
+         * <p>A peer we have built through this recently needs no probe.
          * <p>Deliberately generous, and comfortably wider than one build cycle:
          * a peer we are already successfully sending through is confirmed for
          * as long as that keeps being true, so the only peers worth spending
@@ -1117,14 +1119,14 @@ public class TunnelPoolManager implements TunnelManagerFacade {
          */
         static final long RECENTLY_ACTIVE_MS = 10 * 60 * 1000L;
 
-        /** Uptime before which the sweep runs at its faster cadence. */
+        /** <p>Uptime before which the sweep runs at its faster cadence. */
         static final long FAST_WINDOW_MS = 4 * 60 * 60 * 1000L;
-        /** Peers per pass while young, when nothing has been measured yet. */
+        /** <p>Peers per pass while young, when nothing has been measured yet. */
         static final int PROBE_BATCH_FAST = 256;
-        /** Peers per pass once the fast window has passed. */
+        /** <p>Peers per pass once the fast window has passed. */
         static final int PROBE_BATCH_STEADY = 128;
         /**
-         * Wall clock wanted for one pass over the whole tier, while young.
+         * <p>Wall clock wanted for one pass over the whole tier, while young.
          * <p>A young router has measured nothing, so the tier is unpopulated
          * with first-hop latency and nothing can be judged until it is covered.
          * Twenty minutes reaches a full sweep quickly without turning the probe
@@ -1132,15 +1134,15 @@ public class TunnelPoolManager implements TunnelManagerFacade {
          * failures that come with it, and those failures are what demote peers.
          */
         static final long FAST_PASS_TARGET_MS = 20 * 60 * 1000L;
-        /** Wall clock wanted for one pass once steady. Matches the original cadence. */
+        /** <p>Wall clock wanted for one pass once steady. Matches the original cadence. */
         static final long STEADY_PASS_TARGET_MS = 75 * 60 * 1000L;
-        /** Floor on the gap between passes regardless of band size. */
+        /** <p>Floor on the gap between passes regardless of band size. */
         static final long MIN_PROBE_INTERVAL_MS = 60 * 1000L;
-        /** Ceiling on the gap between passes, so coverage never stops refreshing. */
+        /** <p>Ceiling on the gap between passes, so coverage never stops refreshing. */
         static final long MAX_PROBE_INTERVAL_MS = 15 * 60 * 1000L;
 
         /**
-         * Peers to probe per pass, based on how much of the profile is still
+         * <p>Peers to probe per pass, based on how much of the profile is still
          * unmeasured.
          *
          * @param uptimeMs router uptime in ms
@@ -1152,7 +1154,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * Gap between passes, derived from the tier size so a full sweep takes a
+         * <p>Gap between passes, derived from the tier size so a full sweep takes a
          * predictable wall-clock time whatever the population.
          * <p>Computing the interval from {@code targetPass * batch / bandSize}
          * rather than fixing it means the same cadence holds at 200 peers or
@@ -1177,7 +1179,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * Probe whether fast-tier peers are reachable, shortly after startup.
+         * <p>Probe whether fast-tier peers are reachable, shortly after startup.
          *
          * @param ctx the router context
          * @param mgr the pool manager this job reports reachability to
@@ -1221,7 +1223,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * Probe one bounded slice of the provisionally-selectable fast tier.
+         * <p>Probe one bounded slice of the provisionally-selectable fast tier.
          * <p>Selection asks for {@code howMany} candidates through the same
          * {@code selectHighCapacityPeers} entry point, so the population here is
          * exactly the one a client pool would draw from — not the whole tier.
@@ -1258,7 +1260,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * Whether this peer has traffic recent enough that probing adds nothing.
+         * <p>Whether this peer has traffic recent enough that probing adds nothing.
          * <p>Only our own successful sends count. Inbound hearing is deliberately
          * ignored: {@link PeerProfile#getLastHeardFrom} advances on DHT replies,
          * explore traffic and transit acknowledgments, so it marks most of the
@@ -1280,12 +1282,12 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Tuned by Tuner — min 2, max 8.
+     * <p>Tuned by Tuner — min 2, max 8.
      * @return number of build handler threads
      */
     public static int getBuildHandlerThreads() { return _numHandlerThreads; }
     /**
-     * The number of build handler threads.
+     * <p>The number of build handler threads.
      * @param val thread count (clamped 2-8)
      */
     public static void setBuildHandlerThreads(int val) {
@@ -1293,7 +1295,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Actual number of running BuildHandler threads.
+     * <p>Actual number of running BuildHandler threads.
      * May differ from {@link #getBuildHandlerThreads} if threads
      * were interrupted or failed to start.
      * @return current build handler thread count
@@ -1302,7 +1304,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     public int getBuildHandlerThreadCount() { return _handlerThreads.size(); }
 
     /**
-     * Dynamically adjust BuildHandler thread count to match target.
+     * <p>Dynamically adjust BuildHandler thread count to match target.
      * @param target desired thread count
      * @since 0.9.70+
      */
@@ -1326,19 +1328,19 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         _numHandlerThreads = _handlerThreads.size();
     }
 
-    /** Builds tunnels for a pool that never came up. */
+    /** <p>Builds tunnels for a pool that never came up. */
     private static class BootstrapPool extends JobImpl {
-        /** The manager owning the pool. */
+        /** <p>The manager owning the pool. */
         private final TunnelPoolManager _mgr;
-        /** The pool being bootstrapped. */
+        /** <p>The pool being bootstrapped. */
         private final TunnelPool _pool;
-        /** Bootstrap attempts are 10 seconds apart. */
+        /** <p>Bootstrap attempts are 10 seconds apart. */
         private static final long BOOTSTRAP_INTERVAL_MS = 10_000L; // 10s between bootstrap attempts
-        /** Tunnels that end the bootstrap pass. */
+        /** <p>Tunnels that end the bootstrap pass. */
         private static final int MIN_BOOTSTRAP_TUNNELS = 2; // Minimum tunnels before stopping bootstrap
 
         /**
-         * Build bootstrap tunnels for exploratory pools after the startup delay.
+         * <p>Build bootstrap tunnels for exploratory pools after the startup delay.
          * For exploratory pools, builds 2-hop tunnels (not zero-hop) to provide
          * usable reply paths. Reschedules until pool has sufficient tunnels.
          *
@@ -1353,12 +1355,12 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             getTiming().setStartAfter(ctx.clock().now() + 5*1000);
         }
         /**
-         * The name of this job, as it appears in job statistics.
+         * <p>The name of this job, as it appears in job statistics.
          * @return the job name
          */
         public String getName() { return "Bootstrap Tunnel Pool"; }
         /**
-         * Build bootstrap tunnels for the pool.
+         * <p>Build bootstrap tunnels for the pool.
          * Reschedules if the pool still needs more tunnels.
          */
         public void runJob() {
@@ -1386,17 +1388,17 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
     }
 
-    /** Periodically drops tunnels that fail the latency test. */
+    /** <p>Periodically drops tunnels that fail the latency test. */
     private static class RemoveSlowTunnelsJob extends JobImpl {
-        /** The manager whose pools are checked. */
+        /** <p>The manager whose pools are checked. */
         private final TunnelPoolManager _mgr;
-        /** The first pass runs 90 seconds after startup. */
+        /** <p>The first pass runs 90 seconds after startup. */
         private static final long STARTUP_DELAY = 90*1000L; // 90s after startup
-        /** Passes run so far. */
+        /** <p>Passes run so far. */
         private static final AtomicInteger _runCount = new AtomicInteger(0);
 
         /**
-         * Remove slow tunnels periodically, starting after the startup delay.
+         * <p>Remove slow tunnels periodically, starting after the startup delay.
          *
          * @param ctx the router context
          * @param mgr the pool manager
@@ -1408,13 +1410,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * The name of this job, as it appears in job statistics.
+         * <p>The name of this job, as it appears in job statistics.
          * @return the job name
          */
         public String getName() { return "Remove Slow Tunnels Job"; }
 
         /**
-         * Remove slow tunnels and reschedule.
+         * <p>Remove slow tunnels and reschedule.
          * Per-pool cost is bounded by {@link TunnelPool#ensureSufficientTunnels}
          * gates; this job itself runs on the configured interval (default 60s).
          * No global collapse bypass: recovery paths (ExpireJob, buildComplete,
@@ -1501,17 +1503,17 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Job to refresh LeaseSets after slow tunnel removal.
+     * <p>Job to refresh LeaseSets after slow tunnel removal.
      * Runs ~15s after RemoveSlowTunnelsJob to allow new tunnels to build.
      * Triggers client-side LeaseSet signing which flows through
      * RepublishLeaseSetJob for NetDB publication.
      */
     private static class RefreshLeaseSetsJob extends JobImpl {
-        /** The manager whose lease sets are refreshed. */
+        /** <p>The manager whose lease sets are refreshed. */
         private final TunnelPoolManager _mgr;
 
         /**
-         * Refresh the lease sets after slow tunnels are removed.
+         * <p>Refresh the lease sets after slow tunnels are removed.
          *
          * @param ctx the router context
          * @param mgr the pool manager
@@ -1523,13 +1525,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * The name of this job, as it appears in job statistics.
+         * <p>The name of this job, as it appears in job statistics.
          * @return the job name
          */
         public String getName() { return "Refresh LeaseSets Job"; }
 
         /**
-         * Refresh lease sets after slow tunnel removal.
+         * <p>Refresh lease sets after slow tunnel removal.
          */
         public void runJob() {
             if (_mgr.isShutdown()) {
@@ -1552,7 +1554,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Find and remove tunnels exceeding the latency threshold.
+     * <p>Find and remove tunnels exceeding the latency threshold.
      * Does not blame peers for the removal.
      * Removes all such tunnels per pool if pool has more tunnels than configured quantity,
      * but won't go below the configured quantity.
@@ -1757,7 +1759,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Prune excess tunnels from all pools to stay within budget.
+     * <p>Prune excess tunnels from all pools to stay within budget.
      * Called periodically from RemoveSlowTunnelsJob to ensure we don't exceed
      * the configured tunnel quantity for any pool.
      * @since 0.9.69+
@@ -1785,7 +1787,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * The row for one pool's prune pass.
+     * <p>The row for one pool's prune pass.
      * <p>Nothing in this row has been removed yet - {@link ExpireJob} takes the
      * tunnels out once the early-expiry window closes - and they were not all over
      * budget: the same pass expires a failed tunnel early and makes room for a lease
@@ -1808,7 +1810,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Shut the pool manager down. A shutdown manager cannot be restarted.
+     * <p>Shut the pool manager down. A shutdown manager cannot be restarted.
      */
     public synchronized void shutdown() {
         _handler.shutdown(_handlerThreads.size());
@@ -1846,7 +1848,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Schedule peers for priority testing.
+     * <p>Schedule peers for priority testing.
      * @param peers list of peer hashes to test urgently
      * @since 0.9.69+
      */
@@ -1859,7 +1861,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Cancel any pending outbound startup event for the destination.
+     * <p>Cancel any pending outbound startup event for the destination.
      * Called when the pool is actually removed.
      * @param destination the destination hash
      * @since 0.9.70+
@@ -1869,13 +1871,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         if (evt != null) {evt.cancelStartup();}
     }
 
-    /** Shuts down the two exploratory pools. */
+    /** <p>Shuts down the two exploratory pools. */
     private void shutdownExploratory() {
         _inboundExploratory.shutdown();
         _outboundExploratory.shutdown();
     }
 
-    /** List of TunnelPool instances currently in play. */
+    /** <p>List of TunnelPool instances currently in play. */
     public void listPools(List<TunnelPool> out) {
         out.addAll(_clientInboundPools.values());
         out.addAll(_clientOutboundPools.values());
@@ -1884,7 +1886,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Whether this peer is a hop in one of our own tunnels right now.
+     * <p>Whether this peer is a hop in one of our own tunnels right now.
      * <p>A build request we drop ends with advice to the transport that it may drop its
      * session to the peer that asked, and the transport acts on that advice within ten
      * seconds for a session that has carried two messages or fewer. When that peer also
@@ -1911,7 +1913,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Counter for a forced disconnect this router withheld because the peer carries
+     * <p>Counter for a forced disconnect this router withheld because the peer carries
      * one of its own tunnels. Without it the withholding is invisible: the caller has
      * already logged its ban or its throttle, and the session that survived shows up
      * nowhere - only the tunnels that would have died with it would have.
@@ -1922,7 +1924,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     static final String STAT_FORCE_DISCONNECT_HELD = "tunnel.buildForceDisconnectHeld";
 
     /**
-     * Force the transports to drop their session to this peer, unless the peer
+     * <p>Force the transports to drop their session to this peer, unless the peer
      * carries one of our own tunnels.
      * <p>Every caller here has decided something about the peer - it is old, it is
      * throttled, it sent a burst of transit requests - and each of them follows the
@@ -1952,7 +1954,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Pure decision: has the cached hop set aged out?
+     * <p>Pure decision: has the cached hop set aged out?
      * <p>A step backwards in the clock rebuilds as well as a step forwards. Comparing
      * only elapsed time would keep a stale set in place until the clock caught up, and
      * the router adjusts its clock while it runs.
@@ -1968,7 +1970,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Rebuild the hop set from every pool's tunnels as they are right now.
+     * <p>Rebuild the hop set from every pool's tunnels as they are right now.
      * <p>Two threads may rebuild at once and both results are valid, so no lock is
      * taken on a path that runs while build requests are being dropped. The set is
      * stored before the timestamp, so a reader that sees a fresh timestamp always sees
@@ -1988,7 +1990,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Add every hop of every tunnel to the set.
+     * <p>Add every hop of every tunnel to the set.
      * <p>Every hop rather than only the one next to us: the transport closes a session
      * to any peer, and a tunnel is unusable once the session to any of its hops is gone.
      *
@@ -2007,12 +2009,12 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Poke the build executor to build more tunnels.
+     * <p>Poke the build executor to build more tunnels.
      */
     void tunnelFailed() { _executor.repoll(); }
 
     /**
-     * Report a data-phase send failure for a specific outbound tunnel.
+     * <p>Report a data-phase send failure for a specific outbound tunnel.
      * Routes to the correct pool (client or exploratory) based on the
      * tunnel's destination, so the pool can increment the failure counter
      * and trigger replacement builds immediately.
@@ -2041,7 +2043,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Force a tunnel to fail immediately and trigger a replacement build.
+     * <p>Force a tunnel to fail immediately and trigger a replacement build.
      * Used when rotation is saturated and the pool has no viable
      * alternative tunnels.
      *
@@ -2063,13 +2065,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Return the shared thread pool that runs tunnel builds.
+     * <p>Return the shared thread pool that runs tunnel builds.
      * @return the build executor
      */
     BuildExecutor getExecutor() { return _executor; }
 
     /**
-     * Remove a tunnel from the expiration queue to prevent memory leak.
+     * <p>Remove a tunnel from the expiration queue to prevent memory leak.
      *
      * @param cfg the tunnel configuration to drop from the expiration queue
      */
@@ -2078,33 +2080,33 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * The ghost peer manager for tracking unresponsive peers.
+     * <p>The ghost peer manager for tracking unresponsive peers.
      * @return the manager of peers excluded after build failures
      * @since 0.9.69+
      */
     public GhostPeerManager getGhostPeerManager() { return _ghostPeerManager; }
 
     /**
-     * Whether the manager has been shut down.
+     * <p>Whether the manager has been shut down.
      * @return true if the manager has been shut down
      */
     boolean isShutdown() { return _isShutdown; }
 
     /**
-     * Size of the inbound build queue.
+     * <p>Size of the inbound build queue.
      * @return current number of queued inbound builds
      */
     public int getInboundBuildQueueSize() { return _handler.getInboundBuildQueueSize(); }
 
     /**
-     * Required by {@link net.i2p.router.Service}; status rendering moved to routerconsole.
+     * <p>Required by {@link net.i2p.router.Service}; status rendering moved to routerconsole.
      */
     public void renderStatusHTML(Writer out) throws IOException {
         // Deprecated - moved to routerconsole
     }
 
     /**
-     * Count tunnels and peers separately for exploratory or client pools.
+     * <p>Count tunnels and peers separately for exploratory or client pools.
      * <p>
      * Package-visible so a test can count how often the sweep behind
      * {@link #selectPeersInTooManyTunnels()} actually runs.
@@ -2142,7 +2144,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * For reliability reasons, don't allow a peer in more than x% of
+     * <p>For reliability reasons, don't allow a peer in more than x% of
      * client and exploratory tunnels.
      * <p>
      * This also will prevent a single huge-capacity (or malicious) peer from
@@ -2217,7 +2219,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * One {@link #selectPeersInTooManyTunnels()} result and the time it goes
+     * <p>One {@link #selectPeersInTooManyTunnels()} result and the time it goes
      * stale. Held in one object and published through one volatile field, so a
      * reader can never pair the set of one sweep with the expiry of another.
      * <p>
@@ -2227,14 +2229,14 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      */
     static class TooManyTunnelsCache {
 
-        /** The excluded peers found. Not copied or mutated after construction. */
+        /** <p>The excluded peers found. Not copied or mutated after construction. */
         final Set<Hash> _peers;
 
-        /** Wall-clock ms after which {@link #_peers} is too stale to reuse. */
+        /** <p>Wall-clock ms after which {@link #_peers} is too stale to reuse. */
         final long _expiry;
 
         /**
-         * Build one snapshot of an already-final peer set.
+         * <p>Build one snapshot of an already-final peer set.
          *
          * @param peers the excluded peers found, not copied - the caller must
          *              stop mutating it
@@ -2246,7 +2248,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
 
         /**
-         * Is this snapshot still fresh enough to hand out?
+         * <p>Is this snapshot still fresh enough to hand out?
          *
          * @param now the current wall-clock time in ms
          * @return true if the snapshot has not reached its expiry
@@ -2257,7 +2259,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * The relief factor actually applied to the participation share, combining
+     * <p>The relief factor actually applied to the participation share, combining
      * the three inputs. Pure, so the precedence between them is testable
      * without a router.
      * <p>Firewalled and incomplete-LeaseSet are both hard signals that the first
@@ -2279,7 +2281,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Graded relief factor for the per-peer participation share, from tunnel
+     * <p>Graded relief factor for the per-peer participation share, from tunnel
      * build success. Pure: no state, no clock, no logging.
      * <p>Returns 1.0 (no relief) at or above {@link #SHARE_RELIEF_TOP} and 2.0
      * (the pre-existing full relief) at or below {@link #SHARE_RELIEF_BOTTOM},
@@ -2299,7 +2301,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Apply a relief factor to a participation share percentage, never returning
+     * <p>Apply a relief factor to a participation share percentage, never returning
      * less than the un-relieved base.
      *
      * @param basePct the un-relieved percentage
@@ -2313,7 +2315,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Whether a peer's share of tunnel participation exceeds the limit. Pure.
+     * <p>Whether a peer's share of tunnel participation exceeds the limit. Pure.
      * <p>The {@code +1} on both numerator and denominator is the historical
      * form. It equals the unsmoothed integer share exactly whenever the total
      * is at least ten times the count, and inflates it for smaller pools (a
@@ -2334,7 +2336,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Note that some pool published an incomplete LeaseSet, which is a direct
+     * <p>Note that some pool published an incomplete LeaseSet, which is a direct
      * signal that first-hop supply is too narrow to fill one.
      *
      * @param now current time in ms
@@ -2345,7 +2347,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Whether an incomplete-LeaseSet observation is recent enough to still
+     * <p>Whether an incomplete-LeaseSet observation is recent enough to still
      * justify relaxing the participation share. Decays on its own, so it cannot
      * be left stuck on by a pool that was destroyed mid-renewal.
      *
@@ -2359,7 +2361,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Rate-limited log of the participation share limit actually in force, so a
+     * <p>Rate-limited log of the participation share limit actually in force, so a
      * surprising exclusion count can be read against the reason for it instead
      * of guessed at.
      *
@@ -2386,7 +2388,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Report whether the router is firewalled on either address family.
+     * <p>Report whether the router is firewalled on either address family.
      * @return true if the router is firewalled
      */
     public boolean isFirewalled() {
@@ -2399,18 +2401,18 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                status == net.i2p.router.CommSystemFacade.Status.IPV4_DISABLED_IPV6_FIREWALLED;
     }
 
-    /** For TunnelRenderer in router console. */
+    /** <p>For TunnelRenderer in router console. */
     public Map<Hash, TunnelPool> getInboundClientPools() {
         return new HashMap<>(_clientInboundPools);
     }
 
-    /** For TunnelRenderer in router console. */
+    /** <p>For TunnelRenderer in router console. */
     public Map<Hash, TunnelPool> getOutboundClientPools() {
         return new HashMap<>(_clientOutboundPools);
     }
 
     /**
-     * For TunnelRenderer in router console.
+     * <p>For TunnelRenderer in router console.
      * @return the inbound exploratory pool, never null
      */
     public TunnelPool getInboundExploratoryPool() {
@@ -2418,7 +2420,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * For TunnelRenderer in router console.
+     * <p>For TunnelRenderer in router console.
      * @return the outbound exploratory pool, never null
      */
     public TunnelPool getOutboundExploratoryPool() {
@@ -2426,7 +2428,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * The client's inbound pool, creating it if needed.
+     * <p>The client's inbound pool, creating it if needed.
      *
      * @return pool or null
      * @since 0.9.34
@@ -2436,7 +2438,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * The client's outbound pool, creating it if needed.
+     * <p>The client's outbound pool, creating it if needed.
      *
      * @return pool or null
      * @since 0.9.34
@@ -2446,7 +2448,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Nudge both of a local client's pools to run their ensure logic.
+     * <p>Nudge both of a local client's pools to run their ensure logic.
      * Throttled inside each pool, so failure floods stay cheap.
      *
      * @param client the LOCAL client hash (the pool-map key)
@@ -2473,7 +2475,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Emergency pool recovery: Check all registered clients have valid tunnel pools.
+     * <p>Emergency pool recovery: Check all registered clients have valid tunnel pools.
      * Recreates missing pools to prevent service interruption.
      * Called periodically by {@link BuildExecutor}.
      * @return number of pools recovered
@@ -2540,7 +2542,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Log pool health summary for monitoring.
+     * <p>Log pool health summary for monitoring.
      * @since 0.9.69+
      */
     public void logPoolHealth() {
@@ -2562,7 +2564,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Fail all outbound tunnels with this peer as first hop,
+     * <p>Fail all outbound tunnels with this peer as first hop,
      * and all inbound tunnels with this peer as the last hop,
      * because we can't contact it any more.
      * This is most likely to be triggered by an outbound tunnel.
@@ -2581,7 +2583,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Fail all (outbound) tunnels with this peer as first hop (not counting us).
+     * <p>Fail all (outbound) tunnels with this peer as first hop (not counting us).
      *
      * @param pool the pool whose tunnels are scanned
      * @param peer the banlisted peer looked for at the first hop
@@ -2604,7 +2606,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * Fail all (inbound) tunnels with this peer as last hop (not counting us).
+     * <p>Fail all (inbound) tunnels with this peer as last hop (not counting us).
      *
      * @param pool the pool whose tunnels are scanned
      * @param peer the banlisted peer looked for at the last hop
@@ -2627,7 +2629,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
-     * The entry for a destination with no client pool of the given direction,
+     * <p>The entry for a destination with no client pool of the given direction,
      * so a null return from the selector carries a reason in the log.
      *
      * @param inbound true to name an inbound pool, false for an outbound one

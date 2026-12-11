@@ -36,13 +36,13 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Population-based coding.
+ * <p>Population-based coding.
  * See the section "Encodings of Uncorrelated Values" in the Pack200 spec.
  */
 // This tactic alone reduces the final zipped rt.jar by about a percent.
 class PopulationCoding implements CodingMethod {
     /**
-     * Creates a coding method with no favoured values yet.
+     * <p>Creates a coding method with no favoured values yet.
      */
     PopulationCoding() {}
     Histogram vHist;   // histogram of all values

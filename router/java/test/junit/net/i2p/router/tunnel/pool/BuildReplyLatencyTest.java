@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests for sizing the tunnel build reply budget from every reply that reached
+ * <p>Tests for sizing the tunnel build reply budget from every reply that reached
  * us, rather than only from the replies that arrived before their build was
  * given up on.
  *
@@ -25,16 +25,16 @@ import org.junit.Test;
 public class BuildReplyLatencyTest {
 
     /**
-     * Runs the checks on the reply-latency ring and on the reply budget that gets
+     * <p>Runs the checks on the reply-latency ring and on the reply budget that gets
      * sized from it.
      */
     public BuildReplyLatencyTest() {
     }
 
-    /** Ring size used here, matching the production ring. */
+    /** <p>Ring size used here, matching the production ring. */
     private static final int SIZE = BuildExecutor.WINDOW_SIZE;
 
-    /** Fills one direction's ring with {@code n} replies at {@code ms} each. */
+    /** <p>Fills one direction's ring with {@code n} replies at {@code ms} each. */
     private static void fill(long[] latencies, byte[] dirs, int n, long ms) {
         for (int i = 0; i < SIZE; i++) {
             latencies[i] = i < n ? ms : 0;
@@ -42,7 +42,7 @@ public class BuildReplyLatencyTest {
         }
     }
 
-    /** A recorded reply lands in the ring with its direction beside it. */
+    /** <p>A recorded reply lands in the ring with its direction beside it. */
     @Test
     public void recordsTheReplyAndItsDirection() {
         long[] lat = new long[SIZE];
@@ -56,7 +56,7 @@ public class BuildReplyLatencyTest {
         assertEquals(BuildExecutor.REPLY_OUTBOUND, dirs[1]);
     }
 
-    /** The ring wraps rather than running off the end. */
+    /** <p>The ring wraps rather than running off the end. */
     @Test
     public void wrapsAroundTheRing() {
         long[] lat = new long[SIZE];
@@ -69,7 +69,7 @@ public class BuildReplyLatencyTest {
     }
 
     /**
-     * A reply with no creation time still takes a slot and writes 0, so a stale
+     * <p>A reply with no creation time still takes a slot and writes 0, so a stale
      * latency from an earlier lap is never read as belonging to a later reply.
      */
     @Test
@@ -84,7 +84,7 @@ public class BuildReplyLatencyTest {
         assertEquals(2, idx.get());
     }
 
-    /** One direction's replies do not leak into the other direction's percentile. */
+    /** <p>One direction's replies do not leak into the other direction's percentile. */
     @Test
     public void percentilesStayPerDirection() {
         long[] lat = new long[SIZE];
@@ -103,7 +103,7 @@ public class BuildReplyLatencyTest {
                                                                    BuildExecutor.BUILD_LATENCY_PERCENTILE, true));
     }
 
-    /** Too few samples of a direction measures nothing, and 0 says so. */
+    /** <p>Too few samples of a direction measures nothing, and 0 says so. */
     @Test
     public void tooFewSamplesOfADirectionMeasuresNothing() {
         long[] lat = new long[SIZE];
@@ -117,7 +117,7 @@ public class BuildReplyLatencyTest {
     }
 
     /**
-     * The censoring this exists to fix: replies that arrived after their deadline
+     * <p>The censoring this exists to fix: replies that arrived after their deadline
      * are the only evidence that the deadline was short, and without them the
      * percentile sits just under the deadline it is meant to raise.
      */
@@ -149,7 +149,7 @@ public class BuildReplyLatencyTest {
                    sizedBudget > shortBudget);
     }
 
-    /** The ceiling still binds, so one slow peer cannot widen the budget forever. */
+    /** <p>The ceiling still binds, so one slow peer cannot widen the budget forever. */
     @Test
     public void theCeilingStillBinds() {
         long budget = BuildExecutor.buildDeadlineFromLatency(15_000L, 120_000L,
@@ -157,7 +157,7 @@ public class BuildReplyLatencyTest {
         assertEquals(30_000L, budget);
     }
 
-    /** A direction that measured nothing keeps the success-rate ladder it was given. */
+    /** <p>A direction that measured nothing keeps the success-rate ladder it was given. */
     @Test
     public void noMeasurementKeepsTheFallback() {
         assertEquals(15_000L, BuildExecutor.buildDeadlineFromLatency(15_000L, 0L,

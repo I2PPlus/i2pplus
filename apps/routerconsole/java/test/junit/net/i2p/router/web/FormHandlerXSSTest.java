@@ -8,7 +8,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * The XSS patterns a form value is checked against, and the case they are
+ * <p>The XSS patterns a form value is checked against, and the case they are
  * written in.
  *
  * <p>The patterns are ASCII - a tag name, a scheme, an attribute name - and a
@@ -22,11 +22,11 @@ import org.junit.Test;
  */
 public class FormHandlerXSSTest {
 
-    /** The check is a static one over the value; no form or session needed. */
+    /** <p>The check is a static one over the value; no form or session needed. */
     public FormHandlerXSSTest() {}
 
     /**
-     * A value in any case is caught, because the wire does not care about the
+     * <p>A value in any case is caught, because the wire does not care about the
      * case of a tag or a scheme.
      */
     @Test
@@ -41,7 +41,7 @@ public class FormHandlerXSSTest {
     }
 
     /**
-     * Ordinary text a form carries is not XSS, and an absent value is not
+     * <p>Ordinary text a form carries is not XSS, and an absent value is not
      * either - the check runs on every form field, so a false positive here is
      * a field the operator cannot save.
      */
@@ -55,7 +55,7 @@ public class FormHandlerXSSTest {
     }
 
     /**
-     * Under a Turkish default locale the fold is what decides it: "IFRAME" and
+     * <p>Under a Turkish default locale the fold is what decides it: "IFRAME" and
      * "JAVASCRIPT" both carry an upper-case I, and both fold to a dotless ı, so
      * the patterns stop matching and the value is accepted.
      */

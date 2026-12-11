@@ -8,16 +8,17 @@ package org.cybergarage.http;
 import java.util.Vector;
 
 /**
+ * <p>
  * A collection of Parameter objects that extends Vector. This class provides methods to manage and
  * retrieve parameters by name or index, commonly used for handling HTTP query parameters, form
  * data, and headers.
  */
 public class ParameterList extends Vector<Parameter> {
-    /** Creates a new empty ParameterList. */
+    /** <p>Creates a new empty ParameterList. */
     public ParameterList() {}
 
     /**
-     * Gets the Parameter at the specified index.
+     * <p>Gets the Parameter at the specified index.
      *
      * @param n the index of the parameter to retrieve
      * @return the Parameter at the specified index
@@ -27,7 +28,7 @@ public class ParameterList extends Vector<Parameter> {
     }
 
     /**
-     * Gets the Parameter at the specified index.
+     * <p>Gets the Parameter at the specified index.
      *
      * @param n the index of the parameter to retrieve
      * @return the Parameter at the specified index
@@ -37,7 +38,7 @@ public class ParameterList extends Vector<Parameter> {
     }
 
     /**
-     * Gets the Parameter with the specified name.
+     * <p>Gets the Parameter with the specified name.
      *
      * @param name the name of the parameter to find
      * @return the Parameter with the specified name, or null if not found
@@ -54,7 +55,7 @@ public class ParameterList extends Vector<Parameter> {
     }
 
     /**
-     * Gets the value of the Parameter with the specified name.
+     * <p>Gets the value of the Parameter with the specified name.
      *
      * @param name the name of the parameter to find
      * @return the value of the parameter, or empty string if not found

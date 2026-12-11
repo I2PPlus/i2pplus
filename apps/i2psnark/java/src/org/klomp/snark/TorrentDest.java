@@ -15,7 +15,7 @@ import org.klomp.snark.dht.KRPC;
 import org.klomp.snark.dht.TorrentKRPC;
 
 /**
- * Bundles the transient I2P destination, session, server socket, DHT instance, and UDP
+ * <p>Bundles the transient I2P destination, session, server socket, DHT instance, and UDP
  * tracker client for one torrent or for a pool of torrents, so that all of a torrent's
  * network activity goes out through its own identity. Created lazily when a torrent starts,
  * destroyed when its last torrent stops, and recreated by the pooling logic when a pool
@@ -25,21 +25,22 @@ import org.klomp.snark.dht.TorrentKRPC;
  */
 public class TorrentDest {
 
-    /** The context the destination runs in. */
+    /** <p>The context the destination runs in. */
     private final I2PAppContext _context;
-    /** Base64-encoded info hash of the first torrent assigned, for thread names and logs. */
+    /** <p>Base64-encoded info hash of the first torrent assigned, for thread names and logs. */
     private final String _key;
-    /** -1 when dedicated to a single torrent, else the shared pool index. */
+    /** <p>-1 when dedicated to a single torrent, else the shared pool index. */
     private final int _poolIndex;
-    /** Sequential pool number for the "I2PSnark - Pool N" nickname, -1 when dedicated. */
+    /** <p>Sequential pool number for the "I2PSnark - Pool N" nickname, -1 when dedicated. */
     private final int _poolNum;
-    /** Opens this destination's sockets. */
+    /** <p>Opens this destination's sockets. */
     private final I2PSocketManager _mgr;
-    /** Accepts incoming connections for the torrent. */
+    /** <p>Accepts incoming connections for the torrent. */
     private final I2PServerSocket _serverSocket;
-    /** Session property carrying the pool's torrent names, for the /tunnels pool tooltip. */
+    /** <p>Session property carrying the pool's torrent names, for the /tunnels pool tooltip. */
     public static final String PROP_POOL_MEMBERS = "i2psnark.poolMembers";
     /**
+     * <p>
      * Tunnel quantity most recently pushed to this pool's session by {@link IdleChecker}, so each
      * pool's floor can be judged against what it was actually given rather than against the
      * client-wide configured option. Starts at the floor, which is how {@link I2PSnarkUtil}
@@ -47,17 +48,17 @@ public class TorrentDest {
      */
     private volatile int _appliedTunnelQuantity = 2;
 
-    /** Assigned torrents by Base64-encoded info hash key, guarded by synchronized methods. */
+    /** <p>Assigned torrents by Base64-encoded info hash key, guarded by synchronized methods. */
     private final Map<String, InfoHash> _torrents = new HashMap<>(1);
-    /** Assigned torrent names by Base64-encoded info hash key, for the pool tooltip. */
+    /** <p>Assigned torrent names by Base64-encoded info hash key, for the pool tooltip. */
     private final Map<String, String> _names = new HashMap<>(1);
-    /** The DHT node serving the torrent, if any. */
+    /** <p>The DHT node serving the torrent, if any. */
     private TorrentKRPC _dht;
-    /** The UDP tracker client, if any. */
+    /** <p>The UDP tracker client, if any. */
     private UDPTrackerClient _udpTracker;
 
     /**
-     * Assign a torrent to this destination.
+     * <p>Assign a torrent to this destination.
      *
      * @param ctx the application context supplying the logging and timing services
                           this destination and its DHT and tracker clients need
@@ -77,7 +78,7 @@ public class TorrentDest {
     }
 
     /**
-     * The Base64-encoded info hash of the first torrent assigned.
+     * <p>The Base64-encoded info hash of the first torrent assigned.
      *
      * @return the info hash as base64
      */
@@ -86,7 +87,7 @@ public class TorrentDest {
     }
 
     /**
-     * Identifies the shared tunnel pool serving this destination.
+     * <p>Identifies the shared tunnel pool serving this destination.
      *
      * @return the pool index, or -1 when dedicated to a single torrent
      */
@@ -95,7 +96,7 @@ public class TorrentDest {
     }
 
     /**
-     * The sequential pool number shown in the tunnel nickname "I2PSnark - Pool
+     * <p>The sequential pool number shown in the tunnel nickname "I2PSnark - Pool
      * &lt;n&gt;", or -1 when dedicated to a single torrent.
      *
      * @return the pool number, or -1 when dedicated
@@ -105,7 +106,7 @@ public class TorrentDest {
     }
 
     /**
-     * Whether any torrent is assigned to this destination, so it still needs its tunnel floor
+     * <p>Whether any torrent is assigned to this destination, so it still needs its tunnel floor
      * even with no peers connected yet.
      *
      * @return true if at least one torrent is assigned
@@ -116,7 +117,7 @@ public class TorrentDest {
     }
 
     /**
-     * The tunnel quantity last applied to this pool's own session, which is also its floor.
+     * <p>The tunnel quantity last applied to this pool's own session, which is also its floor.
      *
      * @return the applied quantity in each direction, never below 2
      * @since 0.9.71+
@@ -126,7 +127,7 @@ public class TorrentDest {
     }
 
     /**
-     * Record the tunnel quantity pushed to this pool's session.
+     * <p>Record the tunnel quantity pushed to this pool's session.
      *
      * @param qty the quantity in each direction
      * @since 0.9.71+
@@ -136,7 +137,7 @@ public class TorrentDest {
     }
 
     /**
-     * The socket manager of the transient destination this pool's traffic uses.
+     * <p>The socket manager of the transient destination this pool's traffic uses.
      *
      * @return the socket manager, never null
      */
@@ -145,7 +146,7 @@ public class TorrentDest {
     }
 
     /**
-     * The inbound server socket for this destination.
+     * <p>The inbound server socket for this destination.
      *
      * @return the server socket, or null when the destination has none
      */
@@ -154,7 +155,7 @@ public class TorrentDest {
     }
 
     /**
-     * This router's own destination.
+     * <p>This router's own destination.
      *
      * @return null if the session is not open
      */
@@ -167,7 +168,7 @@ public class TorrentDest {
     }
 
     /**
-     * Assign a torrent to this destination, serving its infohash on the DHT instance when
+     * <p>Assign a torrent to this destination, serving its infohash on the DHT instance when
      * one already runs, and updating the pool tooltip and tunnel nickname. The nickname
      * changes only when the pool crosses the one-to-two torrent boundary; further members
      * keep the pool name until the pool reverts to a single torrent.
@@ -188,7 +189,7 @@ public class TorrentDest {
     }
 
     /**
-     * Remove a torrent from this destination, stopping its DHT serving when an instance
+     * <p>Remove a torrent from this destination, stopping its DHT serving when an instance
      * runs and updating the pool tooltip and tunnel nickname. The nickname reverts to the
      * remaining torrent's name when the pool drops back to a single torrent.
      *
@@ -206,7 +207,7 @@ public class TorrentDest {
     }
 
     /**
-     * Push the pool's torrent names to the session's i2psnark.poolMembers property, which
+     * <p>Push the pool's torrent names to the session's i2psnark.poolMembers property, which
      * the console reads to render the pool tooltip on the tunnels page. The property must
      * carry the inbound./outbound. prefix, because the router only stores prefixed session
      * options in the pool settings. Also sets the tunnel nickname: the single torrent's
@@ -248,7 +249,7 @@ public class TorrentDest {
     }
 
     /**
-     * Lazily create the DHT instance on this destination's session, sharing the main
+     * <p>Lazily create the DHT instance on this destination's session, sharing the main
      * instance's routing table, tracker, and blacklist, serving tracker queries only for
      * the torrents assigned here.
      *
@@ -265,7 +266,7 @@ public class TorrentDest {
     }
 
     /**
-     * Lazily create the UDP tracker client on this destination's session.
+     * <p>Lazily create the UDP tracker client on this destination's session.
      *
      * @param util the shared util, for destination lookups
      * @return the tracker client, or null if the session is gone
@@ -283,7 +284,7 @@ public class TorrentDest {
     }
 
     /**
-     * Stop the DHT instance and UDP tracker client and destroy the destination. Call only
+     * <p>Stop the DHT instance and UDP tracker client and destroy the destination. Call only
      * when no torrents remain assigned.
      */
     public synchronized void destroy() {

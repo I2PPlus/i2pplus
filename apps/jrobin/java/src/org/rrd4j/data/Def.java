@@ -7,23 +7,24 @@ import org.rrd4j.core.RrdBackendFactory;
 import org.rrd4j.core.RrdDb;
 
 /**
- * RRD DEF (Data Source Definition) implementation.<br>
+ * <p>RRD DEF (Data Source Definition) implementation.<br>
  * Represents a data source defined in an RRD file with specific name, consolidation function, and
  * backend configuration.
  */
 class Def extends Source {
-    /** The RRD file to read. */
+    /** <p>The RRD file to read. */
     private final URI rrdUri;
-    /** The data source to read. */
+    /** <p>The data source to read. */
     private final String dsName;
-    /** Backend used to open the file. */
+    /** <p>Backend used to open the file. */
     private final RrdBackendFactory backend;
-    /** Consolidation function to read with. */
+    /** <p>Consolidation function to read with. */
     private final ConsolFun consolFun;
-    /** The values fetched from the file. */
+    /** <p>The values fetched from the file. */
     private FetchData fetchData;
 
     /**
+     * <p>
      * Creates a DEF that reads the datasource of the same name, since the single name argument is
      * used for both the DEF name and the datasource name within the RRD.
      *
@@ -35,7 +36,7 @@ class Def extends Source {
     }
 
     /**
-     * Creates a DEF for a named datasource of the RRD the fetch was run against, taking the file
+     * <p>Creates a DEF for a named datasource of the RRD the fetch was run against, taking the file
      * URI, the consolidation function and the backend from that fetch's request rather than from
      * the caller.
      *
@@ -54,6 +55,7 @@ class Def extends Source {
     }
 
     /**
+     * <p>
      * Creates a DEF naming its RRD, datasource, consolidation function and backend explicitly, for
      * callers that are not deriving them from a fetch. The URI is resolved to the backend's
      * canonical form so two DEFs addressing the same store compare equal.
@@ -73,7 +75,7 @@ class Def extends Source {
     }
 
     /**
-     * Canonical uri.
+     * <p>Canonical uri.
      *
      * @return the RRD location in the backend's canonical form
      */
@@ -82,7 +84,7 @@ class Def extends Source {
     }
 
     /**
-     * Ds name.
+     * <p>Ds name.
      *
      * @return the name of the datasource read within the RRD
      */
@@ -91,7 +93,7 @@ class Def extends Source {
     }
 
     /**
-     * Consol fun.
+     * <p>Consol fun.
      *
      * @return the consolidation function the archive values were produced with
      */
@@ -100,7 +102,7 @@ class Def extends Source {
     }
 
     /**
-     * Data backend.
+     * <p>Data backend.
      *
      * @return the factory that opens the RRD for this DEF
      */
@@ -109,7 +111,7 @@ class Def extends Source {
     }
 
     /**
-     * Is compatible with
+     * <p>Is compatible with
      *
      * @param def the other DEF to compare against
      * @return true if both name the same RRD, CF and backend, so their values can be joined
@@ -122,7 +124,7 @@ class Def extends Source {
     }
 
     /**
-     * Rrd db.
+     * <p>Rrd db.
      *
      * @return the RRD database the enclosing fetch ran against
      */
@@ -131,7 +133,7 @@ class Def extends Source {
     }
 
     /**
-     * Fetch data.
+     * <p>Fetch data.
      *
      * @param fetchData the fetched values backing this DEF, consulted by the accessors below
      */
@@ -140,7 +142,7 @@ class Def extends Source {
     }
 
     /**
-     * Rrd timestamps.
+     * <p>Rrd timestamps.
      *
      * @return the equidistant timestamps of the fetched rows, in seconds
      */
@@ -149,7 +151,7 @@ class Def extends Source {
     }
 
     /**
-     * Rrd values.
+     * <p>Rrd values.
      *
      * @return the archived values for this DEF's datasource, aligned with getRrdTimestamps()
      */
@@ -158,7 +160,7 @@ class Def extends Source {
     }
 
     /**
-     * Archive end time.
+     * <p>Archive end time.
      *
      * @return the timestamp in seconds of the last populated slot in the archive
      */
@@ -167,7 +169,7 @@ class Def extends Source {
     }
 
     /**
-     * Fetch step.
+     * <p>Fetch step.
      *
      * @return the seconds between consecutive timestamps in the fetched rows
      */
@@ -184,7 +186,7 @@ class Def extends Source {
     }
 
     /**
-     * Is loaded
+     * <p>Is loaded
      *
      * @return true if fetch data has been attached, so the value accessors will not fail
      */

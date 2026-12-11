@@ -18,7 +18,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The pool counters that were written without ever being created.
+ * <p>The pool counters that were written without ever being created.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up and drops the
  * write when no such stat exists, so all five families reported nothing while
@@ -45,7 +45,7 @@ import net.i2p.stat.StatManager;
  */
 public class TunnelPoolStatRegistrationTest {
 
-    /** Every name a pool write site uses. */
+    /** <p>Every name a pool write site uses. */
     private static final String[] WRITTEN = {
         TunnelPool.STAT_ZOMBIE_SESSION_LOSS + "OURSIDE",
         TunnelPool.STAT_ZOMBIE_SESSION_LOSS + "PEER_DEAD",
@@ -67,20 +67,20 @@ public class TunnelPoolStatRegistrationTest {
         TunnelPool.ZOMBIE_STAT_RECOVERING,
     };
 
-    /** Every name a failed-test attribution write site uses. */
+    /** <p>Every name a failed-test attribution write site uses. */
     private static final String[] ATTRIBUTION_WRITTEN = {
         TestJob.STAT_FAILED_PAIR_TRUST,
     };
 
     /**
-     * Test case carrying the registration cases. Every case calls the static
+     * <p>Test case carrying the registration cases. Every case calls the static
      * registration, so no pool, selector or tunnel in flight is needed.
      */
     public TunnelPoolStatRegistrationTest() {
     }
 
     /**
-     * A manager holding the pool counters as the registrations leave them.
+     * <p>A manager holding the pool counters as the registrations leave them.
      *
      * @return a manager with the pool families and the failure-attribution
      *         counters created
@@ -93,7 +93,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * The TunnelPool source, for the cases that assert what the write sites and
+     * <p>The TunnelPool source, for the cases that assert what the write sites and
      * the transport fold actually say, not merely what the constants claim.
      *
      * @return the source text, or null when the test is run without the tree
@@ -112,7 +112,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * Every name a pool or a failed-test write site uses.
+     * <p>Every name a pool or a failed-test write site uses.
      *
      * @return the pool families and the failure-attribution counters together
      */
@@ -124,7 +124,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * Every name a write site uses is registered. This is the invariant the
+     * <p>Every name a write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write sites and the registrations
      * share the same constants.
      */
@@ -137,7 +137,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * A write to a registered counter is counted. Registering names the write
+     * <p>A write to a registered counter is counted. Registering names the write
      * sites do not use would pass the lookup cases and still report nothing.
      */
     @Test
@@ -151,7 +151,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * The counters sit in the group the pool's other counters use, and each
+     * <p>The counters sit in the group the pool's other counters use, and each
      * carries the one-minute rate the console graphs.
      */
     @Test
@@ -167,7 +167,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * All of them are declared through the required variant, and none through the
+     * <p>All of them are declared through the required variant, and none through the
      * plain one. The plain {@code createRateStat()} returns without creating
      * anything unless <code>stat.full</code> is set, and that property defaults to
      * false.
@@ -186,7 +186,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * The session-loss suffix set is exactly the attribution enum, so a cause
+     * <p>The session-loss suffix set is exactly the attribution enum, so a cause
      * added to {@link TunnelPool.SessionLoss} cannot arrive unregistered - the
      * write would
      * silently record nothing for that cause and the split would read as a
@@ -204,7 +204,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * Every transport style the fold can be handed - including null and an
+     * <p>Every transport style the fold can be handed - including null and an
      * unrecognised style - lands in a bucket whose two names are registered. The
      * fold is what decides the suffix, so this is the case that fails when a
      * transport is added to the fold but not to the registered set.
@@ -222,7 +222,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * The write sites use the registered constants rather than spelling the name
+     * <p>The write sites use the registered constants rather than spelling the name
      * out, which is what keeps a renamed or added counter from going back to the
      * silent-drop path. The suffixed families must keep their suffix, or the two
      * transport families and the loss split collapse into one unusable number.
@@ -248,7 +248,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * The registered suffix set is exactly what the fold returns, in neither
+     * <p>The registered suffix set is exactly what the fold returns, in neither
      * direction: a bucket registered but unreachable is a dead row on the stats
      * page, and a bucket reachable but unregistered is the silent drop again.
      *
@@ -302,7 +302,7 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * The pool keeps the counters it already reported: the per-pool bandwidth
+     * <p>The pool keeps the counters it already reported: the per-pool bandwidth
      * stat and the OBEP/IBGW match counter. A registration moved into the static
      * method must not take either away.
      */

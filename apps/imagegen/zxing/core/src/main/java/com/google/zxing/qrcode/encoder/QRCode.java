@@ -21,35 +21,35 @@ import com.google.zxing.qrcode.decoder.Mode;
 import com.google.zxing.qrcode.decoder.Version;
 
 /**
- * QR Code representation for encoding.
+ * <p>QR Code representation for encoding.
  */
 public final class QRCode {
 
   /**
-   * Number of mask patterns defined by the QR Code model.
+   * <p>Number of mask patterns defined by the QR Code model.
    */
   public static final int NUM_MASK_PATTERNS = 8;
 
-  /** The encoding mode the data was encoded with. */
+  /** <p>The encoding mode the data was encoded with. */
   private Mode mode;
-  /** The error correction level chosen. */
+  /** <p>The error correction level chosen. */
   private ErrorCorrectionLevel ecLevel;
-  /** The symbol size chosen. */
+  /** <p>The symbol size chosen. */
   private Version version;
-  /** The data mask pattern chosen, -1 before it is picked. */
+  /** <p>The data mask pattern chosen, -1 before it is picked. */
   private int maskPattern;
-  /** The finished symbol, null before it is built. */
+  /** <p>The finished symbol, null before it is built. */
   private ByteMatrix matrix;
 
   /**
-   * Construct an empty QR Code, with no mask pattern selected yet.
+   * <p>Construct an empty QR Code, with no mask pattern selected yet.
    */
   public QRCode() {
     maskPattern = -1;
   }
 
   /**
-   * Return the encoding mode.
+   * <p>Return the encoding mode.
    * @return the encoding mode, null until setMode() has been called
    */
   public Mode getMode() {
@@ -57,7 +57,7 @@ public final class QRCode {
   }
 
   /**
-   * Return the error correction level.
+   * <p>Return the error correction level.
    * @return the e c level
    */
   public ErrorCorrectionLevel getECLevel() {
@@ -65,7 +65,7 @@ public final class QRCode {
   }
 
   /**
-   * Return the symbol version.
+   * <p>Return the symbol version.
    * @return the version, null until setVersion() has been called
    */
   public Version getVersion() {
@@ -73,7 +73,7 @@ public final class QRCode {
   }
 
   /**
-   * Return the index of the mask applied to the symbol.
+   * <p>Return the index of the mask applied to the symbol.
    * @return the mask pattern
    */
   public int getMaskPattern() {
@@ -81,7 +81,7 @@ public final class QRCode {
   }
 
   /**
-   * Return the encoded module matrix.
+   * <p>Return the encoded module matrix.
    * @return the matrix, null until setMatrix() has been called
    */
   public ByteMatrix getMatrix() {
@@ -89,7 +89,7 @@ public final class QRCode {
   }
 
   /**
-   * Render the mode, correction level, version, mask and matrix as text.
+   * <p>Render the mode, correction level, version, mask and matrix as text.
    *
    * @return the QR Code rendered for debugging
    */
@@ -116,7 +116,7 @@ public final class QRCode {
   }
 
   /**
-   * Record the encoding mode.
+   * <p>Record the encoding mode.
    * @param value the encoding mode for the data being encoded
    */
   public void setMode(Mode value) {
@@ -124,7 +124,7 @@ public final class QRCode {
   }
 
   /**
-   * Record the error correction level.
+   * <p>Record the error correction level.
    * @param value the error correction level to encode the symbol with
    */
   public void setECLevel(ErrorCorrectionLevel value) {
@@ -132,7 +132,7 @@ public final class QRCode {
   }
 
   /**
-   * Record the symbol version.
+   * <p>Record the symbol version.
    * @param version the symbol version, which fixes the matrix size
    */
   public void setVersion(Version version) {
@@ -140,7 +140,7 @@ public final class QRCode {
   }
 
   /**
-   * Record the index of the mask to apply.
+   * <p>Record the index of the mask to apply.
    * @param value the index of the mask to apply, 0 to NUM_MASK_PATTERNS - 1
    */
   public void setMaskPattern(int value) {
@@ -148,7 +148,7 @@ public final class QRCode {
   }
 
   /**
-   * Record the encoded module matrix.
+   * <p>Record the encoded module matrix.
    * @param value the encoded module matrix to emit
    */
   public void setMatrix(ByteMatrix value) {
@@ -156,7 +156,7 @@ public final class QRCode {
   }
 
   /**
-   * Test whether a mask index is one of the eight the model defines.
+   * <p>Test whether a mask index is one of the eight the model defines.
    * @param maskPattern the mask index to test, in range only from 0 to NUM_MASK_PATTERNS - 1
    * @return whether valid mask pattern
    */

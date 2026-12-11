@@ -9,7 +9,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.ByteArray;
 
 /**
- * DHT token management for secure peer verification.
+ * <p>DHT token management for secure peer verification.
  *
  * <p>Tokens are used in the BitTorrent DHT protocol to prevent certain types of attacks. When a
  * peer announces itself to a DHT node, it receives a token that must be included in subsequent
@@ -30,20 +30,20 @@ import net.i2p.data.ByteArray;
  */
 class Token extends ByteArray {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
-    /** Default token length for outgoing tokens (8 bytes). */
+    /** <p>Default token length for outgoing tokens (8 bytes). */
     private static final int MY_TOK_LEN = 8;
 
-    /** Maximum allowed token length for incoming tokens (64 bytes). */
+    /** <p>Maximum allowed token length for incoming tokens (64 bytes). */
     private static final int MAX_TOK_LEN = 64;
 
-    /** Timestamp when this token was created or last seen. */
+    /** <p>Timestamp when this token was created or last seen. */
     private final long lastSeen;
 
     /**
-     * Creates a new outgoing token for sending to remote peers.
+     * <p>Creates a new outgoing token for sending to remote peers.
      *
      * <p>Generates 8 bytes of cryptographically secure random data that will be used as a token.
      * The token is timestamped for expiration tracking. This constructor is used when we are the
@@ -61,7 +61,7 @@ class Token extends ByteArray {
     }
 
     /**
-     * Creates an incoming token received from a remote DHT node.
+     * <p>Creates an incoming token received from a remote DHT node.
      *
      * <p>Stores a token received from a remote DHT node for later use in announce_peer requests.
      * The token is timestamped for expiration tracking. Tokens longer than 64 bytes are rejected to
@@ -79,7 +79,7 @@ class Token extends ByteArray {
     }
 
     /**
-     * Creates a lookup-only token without timestamp.
+     * <p>Creates a lookup-only token without timestamp.
      *
      * <p>Creates a token instance for comparison purposes only, without storing a timestamp. This
      * is useful when checking if a received token matches an expected value without needing to
@@ -93,7 +93,7 @@ class Token extends ByteArray {
     }
 
     /**
-     * Returns the timestamp when this token was created or last seen.
+     * <p>Returns the timestamp when this token was created or last seen.
      *
      * @return the timestamp in milliseconds since epoch, or 0 for lookup-only tokens
      */
@@ -102,7 +102,7 @@ class Token extends ByteArray {
     }
 
     /**
-     * Returns a string representation of the token for debugging and logging.
+     * <p>Returns a string representation of the token for debugging and logging.
      *
      * <p>Formats the token data as hexadecimal and includes the creation timestamp if available.
      * The format is consistent with other DHT debugging output.

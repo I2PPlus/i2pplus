@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The inline log segment {@link RatchetSKM#keyFingerprint} builds for a
+ * <p>The inline log segment {@link RatchetSKM#keyFingerprint} builds for a
  * next-session key. The key's own toString() opens with a newline and its own
  * label, so prefixing it on a log line put "Forward key:" on one line with an
  * empty value and "Reverse key:" at the end of the forward key's line, and the
@@ -17,11 +17,11 @@ import org.junit.Test;
  */
 public class RatchetKeyFingerprintTest {
 
-    /** A 32-byte X25519 key, the only length the type accepts. */
+    /** <p>A 32-byte X25519 key, the only length the type accepts. */
     private static final byte[] KEY_DATA = keyData();
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the fixed key bytes
      * the segments are built from.
      *
@@ -30,7 +30,7 @@ public class RatchetKeyFingerprintTest {
     public RatchetKeyFingerprintTest() {}
 
     /**
-     * Deterministic key bytes, so the expected fingerprint is fixed.
+     * <p>Deterministic key bytes, so the expected fingerprint is fixed.
      *
      * @return 32 bytes, the length EncType.ECIES_X25519 requires
      */
@@ -43,7 +43,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * A forward key renders as an eight-character fingerprint plus its key id,
+     * <p>A forward key renders as an eight-character fingerprint plus its key id,
      * with the label first.
      */
     @Test
@@ -55,7 +55,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * The segment carries no newline, which is the whole point: the key's own
+     * <p>The segment carries no newline, which is the whole point: the key's own
      * toString() begins with one, and that is what scattered the labels across
      * lines.
      */
@@ -67,7 +67,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * The full key is not in the line. It goes on the wire in the PNBlock, so
+     * <p>The full key is not in the line. It goes on the wire in the PNBlock, so
      * the log only needs to identify it, and a 44-character value there is what
      * made the message too wide to keep on one line.
      */
@@ -80,7 +80,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * The fingerprint is not in brackets: the console log viewer parses any
+     * <p>The fingerprint is not in brackets: the console log viewer parses any
      * bracketed eight characters as a lease set and links it, and a session key
      * is not a lease set.
      */
@@ -93,7 +93,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * A key built for an ack or a request carries no data at all, so there is
+     * <p>A key built for an ack or a request carries no data at all, so there is
      * nothing to fingerprint; the segment says so instead of throwing.
      */
     @Test
@@ -104,7 +104,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * The direction label is whatever the caller names, so the same helper
+     * <p>The direction label is whatever the caller names, so the same helper
      * serves the forward and the reverse key, and the key's own id is the
      * selector a reader greps for.
      */
@@ -117,7 +117,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * The composed message — set label plus both keys — stays within the house
+     * <p>The composed message — set label plus both keys — stays within the house
      * log width, which is the reason the fingerprint is eight characters.
      */
     @Test
@@ -130,7 +130,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * The line names the tag set and both directions with their own key ids, so
+     * <p>The line names the tag set and both directions with their own key ids, so
      * a reader can tell which set rotated and which key the peer should use
      * next.
      */
@@ -145,7 +145,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * A direction the session does not have is left out of the line entirely -
+     * <p>A direction the session does not have is left out of the line entirely -
      * an empty "Reverse: " segment is a value the reader has to decode as
      * nothing, and the old line built one by concatenating an empty string.
      */
@@ -161,7 +161,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * One arrow, pointing at what the router did, with the keys after it as
+     * <p>One arrow, pointing at what the router did, with the keys after it as
      * segments - and no brackets anywhere, which is what makes the key
      * fingerprints links to nothing.
      */
@@ -177,7 +177,7 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * Pull the fingerprint out of a segment, between the label and the key id.
+     * <p>Pull the fingerprint out of a segment, between the label and the key id.
      *
      * @param seg the segment built by keyFingerprint
      * @return the fingerprint text

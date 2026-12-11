@@ -7,18 +7,18 @@ import net.i2p.client.naming.NamingServiceUpdater;
 import net.i2p.util.I2PAppThread;
 
 /**
- * A thread that waits five minutes, then runs the addressbook daemon.
+ * <p>A thread that waits five minutes, then runs the addressbook daemon.
  *
  */
 public class DaemonThread extends I2PAppThread implements NamingServiceUpdater {
 
-    /** Arguments passed to the daemon's main method. */
+    /** <p>Arguments passed to the daemon's main method. */
     private final String[] args;
-    /** The class whose main method is run. */
+    /** <p>The class whose main method is run. */
     private final Daemon daemon;
 
     /**
-     * Construct a DaemonThread with the command line arguments args.
+     * <p>Construct a DaemonThread with the command line arguments args.
      * @param args
      * A String array to pass to {@link net.i2p.addressbook.Daemon#main}.
      */
@@ -41,7 +41,7 @@ public class DaemonThread extends I2PAppThread implements NamingServiceUpdater {
     }
 
     /**
-     * Halt the thread and stop the daemon.
+     * <p>Halt the thread and stop the daemon.
      */
     public void halt() {
         daemon.stop();
@@ -49,7 +49,7 @@ public class DaemonThread extends I2PAppThread implements NamingServiceUpdater {
     }
 
     /**
-     * The NamingServiceUpdater interface.
+     * <p>The NamingServiceUpdater interface.
      * While this may be called directly, the recommended way
      * is to call {@link net.i2p.I2PAppContext#namingService}{@code requestUpdate(}Properties)
      * which will call this.

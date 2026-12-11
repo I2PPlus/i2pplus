@@ -8,7 +8,7 @@ import net.metanotion.util.skiplist.SkipList;
 import net.metanotion.util.skiplist.SkipSpan;
 
 /**
- * SkipList span implementation with in-memory key-value storage.
+ * <p>SkipList span implementation with in-memory key-value storage.
  *
  * <p>Stores all keys and values in memory for fast access while maintaining
  * disk persistence. Supports overflow to additional pages when capacity is exceeded.</p>
@@ -37,39 +37,39 @@ import net.metanotion.util.skiplist.SkipSpan;
  * @param <V> type of values stored in this skip span
  */
 public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V> {
-    /** Magic number for span pages ("Span") */
+    /** <p>Magic number for span pages ("Span") */
     protected static final int MAGIC = 0x5370616e;  // "Span"
-    /** Fixed header length in bytes */
+    /** <p>Fixed header length in bytes */
     protected static final int HEADER_LEN = 20;
-    /** Continuation page header length in bytes */
+    /** <p>Continuation page header length in bytes */
     public static final int CONT_HEADER_LEN = 8;
-    /** Reference to the BlockFile */
+    /** <p>Reference to the BlockFile */
     protected final BlockFile bf;
-    /** Reference to the BSkipList */
+    /** <p>Reference to the BSkipList */
     private final BSkipList<K, V> bsl;
-    /** Page number of this span */
+    /** <p>Page number of this span */
     protected int page;
-    /** Overflow page number */
+    /** <p>Overflow page number */
     protected int overflowPage;
 
-    /** Previous page number */
+    /** <p>Previous page number */
     protected int prevPage;
-    /** Next page number */
+    /** <p>Next page number */
     protected int nextPage = 0;
-    /** Key serializer */
+    /** <p>Key serializer */
     protected Serializer<K> keySer;
-    /** Value serializer */
+    /** <p>Value serializer */
     protected Serializer<V> valSer;
 
     /**
-     * I2P addition: number of keys this span can hold.
+     * <p>I2P addition: number of keys this span can hold.
      */
     protected int spanSize;
-    /** Whether this span has been killed/deleted */
+    /** <p>Whether this span has been killed/deleted */
     protected boolean isKilled;
 
     /**
-     * Initialize a new span page on disk.
+     * <p>Initialize a new span page on disk.
      *
      * @param bf the BlockFile to write to
      * @param page the page number to initialize
@@ -87,7 +87,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Create a new instance of this span type.
+     * <p>Create a new instance of this span type.
      *
      * @param sl the SkipList to create the span for
      * @return a new SkipSpan instance
@@ -102,7 +102,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Mark this span instance as killed and free its resources.
+     * <p>Mark this span instance as killed and free its resources.
      */
     @Override
     public void killInstance() {
@@ -124,7 +124,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Free a chain of continuation pages
+     * <p>Free a chain of continuation pages
      * @param curPage the first page to be freed, if 0 this does nothing.
      * @return the number of pages freed
      * @throws IOException if a page read or free fails, or a continuation page
@@ -146,7 +146,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Flush this span to disk.
+     * <p>Flush this span to disk.
      */
     @Override
     public void flush() {
@@ -154,7 +154,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * I2P - avoid super.{@link #flush()}
+     * <p>I2P - avoid super.{@link #flush()}
      */
     private void fflush() {
         if (isKilled) {
@@ -248,7 +248,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Load a BSkipSpan from disk.
+     * <p>Load a BSkipSpan from disk.
      *
      * @param <X> the key type
      * @param <Y> the value type
@@ -267,7 +267,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Load the span headers from disk (first half of load()).
+     * <p>Load the span headers from disk (first half of load()).
      * Only reads the span headers.
      *
      * @param <X> the key type
@@ -308,7 +308,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Load the span's keys and values into memory (second half of load()).
+     * <p>Load the span's keys and values into memory (second half of load()).
      *
      * @throws IOException if an I/O error occurs
      */
@@ -317,7 +317,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Load the span's keys and values into memory.
+     * <p>Load the span's keys and values into memory.
      *
      * @param flushOnError set to false if you are going to flush anyway
      * @throws IOException if an I/O error occurs
@@ -397,7 +397,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Attempt to recover from corrupt data in this span.
+     * <p>Attempt to recover from corrupt data in this span.
      * All entries starting with firstBadEntry are lost.
      * Zero out the overflow page on lastGoodPage,
      * and correct the number of entries in the first page.
@@ -427,7 +427,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Create a new BSkipSpan with the given BlockFile and BSkipList.
+     * <p>Create a new BSkipSpan with the given BlockFile and BSkipList.
      *
      * @param bf the BlockFile this span is stored in
      * @param bsl the BSkipList this span belongs to
@@ -438,7 +438,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Create a BSkipSpan and load its data from disk.
+     * <p>Create a BSkipSpan and load its data from disk.
      *
      * @param bf the BlockFile this span is stored in
      * @param bsl the BSkipList this span belongs to
@@ -492,7 +492,7 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     }
 
     /**
-     * Get a string representation of this span.
+     * <p>Get a string representation of this span.
      *
      * @return a string representation
      */

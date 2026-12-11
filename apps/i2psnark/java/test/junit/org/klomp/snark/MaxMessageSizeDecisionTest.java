@@ -7,7 +7,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for <code>PeerConnectionIn.maxMessageSize()</code>, the cap on an inbound
+ * <p>Tests for <code>PeerConnectionIn.maxMessageSize()</code>, the cap on an inbound
  * message body. The cap must be measured from the live pipeline settings:
  * <code>PeerState.PARTSIZE</code> is a runtime value read from
  * <code>i2psnark.pipeline.partsize</code>, and a bound left at the 16 KiB
@@ -18,20 +18,20 @@ import org.junit.Test;
  */
 public class MaxMessageSizeDecisionTest {
 
-    /** Saved pipeline settings, restored after each test. */
+    /** <p>Saved pipeline settings, restored after each test. */
     private int _savedPartsize;
 
-    /** Saved pipeline settings, restored after each test. */
+    /** <p>Saved pipeline settings, restored after each test. */
     private int _savedMaxPartsize;
 
     /**
-     * A fixture group for the inbound message-size cap; it holds no state of its
+     * <p>A fixture group for the inbound message-size cap; it holds no state of its
      * own beyond the saved pipeline settings.
      */
     public MaxMessageSizeDecisionTest() {}
 
     /**
-     * Snapshot the static pipeline settings so a test that raises the part size
+     * <p>Snapshot the static pipeline settings so a test that raises the part size
      * cannot leak into the rest of the suite.
      */
     @Before
@@ -41,7 +41,7 @@ public class MaxMessageSizeDecisionTest {
     }
 
     /**
-     * Restore the static pipeline settings snapshotted by {@link #setUp()}.
+     * <p>Restore the static pipeline settings snapshotted by {@link #setUp()}.
      */
     @After
     public void tearDown() {
@@ -50,7 +50,7 @@ public class MaxMessageSizeDecisionTest {
     }
 
     /**
-     * At the shipped defaults the bound is the magnet term, unchanged from the
+     * <p>At the shipped defaults the bound is the magnet term, unchanged from the
      * value frozen at class load before the fix: 16 KiB chunk + 100 for the
      * extension message dictionary, which beats 16 KiB part + 9.
      */
@@ -62,7 +62,7 @@ public class MaxMessageSizeDecisionTest {
     }
 
     /**
-     * The bound tracks the live part size, not the value present at class load:
+     * <p>The bound tracks the live part size, not the value present at class load:
      * a 128 KiB part yields a 128 KiB + 9 bound, a 1 MiB part yields 1 MiB + 9.
      */
     @Test
@@ -74,7 +74,7 @@ public class MaxMessageSizeDecisionTest {
     }
 
     /**
-     * The whole point of the fix: a peer's piece message is exactly the block we
+     * <p>The whole point of the fix: a peer's piece message is exactly the block we
      * asked for, at most {@link PeerState#PARTSIZE} plus the 9-byte header, so it
      * must always fit under the bound at every part size the config allows.
      */
@@ -91,7 +91,7 @@ public class MaxMessageSizeDecisionTest {
     }
 
     /**
-     * The smallest part size the setter allows (1 KiB) still accepts a magnet
+     * <p>The smallest part size the setter allows (1 KiB) still accepts a magnet
      * chunk, so raising the part size can never lower the bound below the
      * extension message the magnet state downloads.
      */
@@ -106,7 +106,7 @@ public class MaxMessageSizeDecisionTest {
     }
 
     /**
-     * The bound follows the part size, not the larger per-request cap used to
+     * <p>The bound follows the part size, not the larger per-request cap used to
      * validate requests peers send to us: we only ever ask for PARTSIZE, so a
      * larger MAX_PARTSIZE must not widen what we accept inbound.
      */
@@ -119,7 +119,7 @@ public class MaxMessageSizeDecisionTest {
     }
 
     /**
-     * The boundary is exact, not padded: the bound is the largest piece message
+     * <p>The boundary is exact, not padded: the bound is the largest piece message
      * we can have asked for, so raising the part size widens the guard by exactly
      * the part size and keeps it tight against a flood.
      */

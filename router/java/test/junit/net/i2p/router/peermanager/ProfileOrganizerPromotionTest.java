@@ -26,7 +26,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for the tier-promotion skip gate in ProfileOrganizer.
+ * <p>Tests for the tier-promotion skip gate in ProfileOrganizer.
  * Peers are seeded through the dummy netdb so the profiling-exclusion
  * and netDb-lookup checks behave like a live router.
  *
@@ -72,7 +72,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * Register a router info in the dummy netdb so profiling-exclusion passes.
+     * <p>Register a router info in the dummy netdb so profiling-exclusion passes.
      *
      * @param ri the router info to register, keyed by its identity hash
      * @throws Exception if the netdb's {@code _routers} map cannot be reached
@@ -98,7 +98,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * Build a profile for a peer seeded in the netdb; returns the profile.
+     * <p>Build a profile for a peer seeded in the netdb; returns the profile.
      *
      * @param seed written into the identity's key material so each call yields a
      *             distinct peer
@@ -119,7 +119,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * Give a profile a clean acceptance record, so the acceptance gate is not the
+     * <p>Give a profile a clean acceptance record, so the acceptance gate is not the
      * reason a peer built to fail some *other* gate reports.
      *
      * @param profile the profile whose tunnel history is given 50 agreements
@@ -267,7 +267,7 @@ public class ProfileOrganizerPromotionTest {
     // ---- the reason must name the gate that actually fired ----
 
     /**
-     * Every gate that skips promotion must be nameable by the reason.
+     * <p>Every gate that skips promotion must be nameable by the reason.
      *
      * <p>Promotion previously logged two recomputed gates, so a peer held back by
      * congestion, loss probation or low tunnel acceptance printed
@@ -319,7 +319,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * A peer that clears every gate has no reason to report, and
+     * <p>A peer that clears every gate has no reason to report, and
      * {@link #skips} agrees with the reason: it is null exactly when the
      * boolean is false, so the two cannot drift.
      *
@@ -341,7 +341,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * {@link #skips} and {@link ProfileOrganizer#promotionSkipReason} are the same
+     * <p>{@link #skips} and {@link ProfileOrganizer#promotionSkipReason} are the same
      * decision, not two implementations. Swept over the profiles the other tests
      * build so a divergence at any combination fails here.
      *
@@ -366,7 +366,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * The tally renders reasons as prose labels with the first letter
+     * <p>The tally renders reasons as prose labels with the first letter
      * capitalised; every reason the gate can return must have a label, and
      * an unmapped reason must pass through unchanged rather than vanish.
      */
@@ -385,7 +385,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * A promotion is logged as the tier transition that happened, not as a
+     * <p>A promotion is logged as the tier transition that happened, not as a
      * pair of booleans: unchanged membership reports no event. A peer that
      * gained nothing returns null so the caller logs nothing.
      */
@@ -401,7 +401,7 @@ public class ProfileOrganizerPromotionTest {
     }
 
     /**
-     * Default values (zero bonus, live profile) explain nothing and must not
+     * <p>Default values (zero bonus, live profile) explain nothing and must not
      * be printed; only non-default evidence earns the continuation line.
      */
     @Test

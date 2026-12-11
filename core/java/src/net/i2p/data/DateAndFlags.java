@@ -13,7 +13,7 @@ import java.time.Instant;
 import java.util.Date;
 
 /**
- * A six-byte Date and 2 bytes of flags, since a Date won't encroach
+ * <p>A six-byte Date and 2 bytes of flags, since a Date won't encroach
  * on the top two bytes until the year 10889.
  * <p>
  * The flag format is not specified here. The bits may be used in
@@ -29,19 +29,19 @@ import java.util.Date;
  * @since 0.8.4
  */
 public class DateAndFlags extends DataStructureImpl {
-    /** Application-specific flags (bottom 16 bits). */
+    /** <p>Application-specific flags (bottom 16 bits). */
     protected int _flags;
-    /** Date in milliseconds since epoch. */
+    /** <p>Date in milliseconds since epoch. */
     private long _date;
 
     /**
-     * Create an empty date and zeroed flags; callers must call readDate()
+     * <p>Create an empty date and zeroed flags; callers must call readDate()
      * or set the fields before writing.
      */
     public DateAndFlags() {}
 
     /**
-     * Date in milliseconds since epoch.
+     * <p>Date in milliseconds since epoch.
      * @param date the date in milliseconds since epoch
      * @param flags 0 - 65535
      */
@@ -52,7 +52,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * Stores the date as milliseconds since the epoch.
+     * <p>Stores the date as milliseconds since the epoch.
      * @param date the date, truncated to the six wire bytes by writeDate()
      * @param flags 0 - 65535
      */
@@ -63,7 +63,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * 0 - 65535.
+     * <p>0 - 65535.
      * @return 0 - 65535
      */
     public int getFlags() {
@@ -71,7 +71,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * Replace the 16-bit flags field.
+     * <p>Replace the 16-bit flags field.
      *
      * @param flags 0 - 65535
      */
@@ -81,7 +81,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * The Date object is created here, it is not cached.
+     * <p>The Date object is created here, it is not cached.
      * Use {@link #getTime()} if you only need the long value.
      * @return a fresh Date, built from the millisecond timestamp on each call
      */
@@ -90,7 +90,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * Date in milliseconds since epoch.
+     * <p>Date in milliseconds since epoch.
      * @return the date in milliseconds since epoch
      */
     public long getTime() {
@@ -98,7 +98,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * Set the date from a long timestamp.
+     * <p>Set the date from a long timestamp.
      *
      * @param date the date in milliseconds since epoch
      */
@@ -107,7 +107,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * Set the date from a Date object.
+     * <p>Set the date from a Date object.
      *
      * @param date the Date to take the milliseconds from
      */
@@ -115,14 +115,14 @@ public class DateAndFlags extends DataStructureImpl {
         _date = date.getTime();
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
         _flags = (int) DataHelper.readLong(in, 2);
         _date = DataHelper.readLong(in, 6);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         DataHelper.writeLong(out, 2, _flags);
@@ -130,7 +130,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * Overridden for efficiency.
+     * <p>Overridden for efficiency.
      */
     @Override
     public byte[] toByteArray() {
@@ -141,7 +141,7 @@ public class DateAndFlags extends DataStructureImpl {
     }
 
     /**
-     * Overridden for efficiency.
+     * <p>Overridden for efficiency.
      *
      * @param data non-null
      * @throws DataFormatException if null or wrong length
@@ -154,7 +154,7 @@ public class DateAndFlags extends DataStructureImpl {
         _date = DataHelper.fromLong(data, 2, 6);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public boolean equals(Object object) {
         if (object == this) return true;
@@ -163,13 +163,13 @@ public class DateAndFlags extends DataStructureImpl {
         return _date == daf._date && _flags == daf._flags;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public int hashCode() {
         return _flags + (int) _date;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(64); // NOPMD - AvoidUnnecessaryStringBuilderCreation

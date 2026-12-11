@@ -5,14 +5,14 @@ package net.i2p.client;
  */
 
 /**
- * Define a means for the router to asynchronously notify the client that a
+ * <p>Define a means for the router to asynchronously notify the client that a
  * new message is available or the router is under attack.
  *
  */
 public interface I2PSessionMuxedListener extends I2PSessionListener {
 
     /**
-     * Will be called only if you register via
+     * <p>Will be called only if you register via
      * setSessionListener() or addSessionListener().
      * And if you are doing that, just use {@link I2PSessionListener}.
      * <p>
@@ -34,7 +34,7 @@ public interface I2PSessionMuxedListener extends I2PSessionListener {
     void messageAvailable(I2PSession session, int msgId, long size);
 
     /**
-     * Instruct the client that the given session has received a message
+     * <p>Instruct the client that the given session has received a message
      * <p>
      * Will be called only if you register via addMuxedSessionListener().
      * Will be called only for the proto(s) and toport(s) you register for.
@@ -58,7 +58,7 @@ public interface I2PSessionMuxedListener extends I2PSessionListener {
      */
     void messageAvailable(I2PSession session, int msgId, long size, int proto, int fromport, int toport);
 
-    /** Instruct the client that the session specified seems to be under attack
+    /** <p>Instruct the client that the session specified seems to be under attack
      * and that the client may wish to move its destination to another router.
      * All registered listeners will be called.
      * <p>
@@ -71,7 +71,7 @@ public interface I2PSessionMuxedListener extends I2PSessionListener {
     void reportAbuse(I2PSession session, int severity);
 
     /**
-     * Notify the client that the session has been terminated.
+     * <p>Notify the client that the session has been terminated.
      * All registered listeners will be called.
      *
      */
@@ -79,7 +79,7 @@ public interface I2PSessionMuxedListener extends I2PSessionListener {
     void disconnected(I2PSession session);
 
     /**
-     * Notify the client that some error occurred.
+     * <p>Notify the client that some error occurred.
      * All registered listeners will be called.
      *
      * @param session the session that reported the error

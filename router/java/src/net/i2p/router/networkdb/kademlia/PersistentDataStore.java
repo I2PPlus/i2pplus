@@ -49,7 +49,7 @@ import net.i2p.util.VersionComparator;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Persistent network database storage with disk I/O and memory management.
+ * <p>Persistent network database storage with disk I/O and memory management.
  * <p>
  * Writes RouterInfo entries to disk as received and periodically scans for unknown
  * entries to load into memory. Newly discovered routers are automatically added
@@ -59,47 +59,47 @@ import net.i2p.util.SimpleTimer2;
  * Public only for access to static methods by startup classes.
  */
 public class PersistentDataStore extends TransientDataStore {
-    /** Database directory. */
+    /** <p>Database directory. */
     private final File _dbDir;
-    /** Reference to the Kademlia facade for netdb operations. */
+    /** <p>Reference to the Kademlia facade for netdb operations. */
     private final KademliaNetworkDatabaseFacade _facade;
-    /** Background thread for persisting RouterInfo files to disk. */
+    /** <p>Background thread for persisting RouterInfo files to disk. */
     private final Writer _writer;
-    /** Read job that loads the database from disk. */
+    /** <p>Read job that loads the database from disk. */
     private final ReadJob _readJob;
-    /** Ban logger. */
+    /** <p>Ban logger. */
     private final BanLogger _banLogger;
-    /** Initialized flag. */
+    /** <p>Initialized flag. */
     private volatile boolean _initialized;
-    /** Flat mode flag. */
+    /** <p>Flat mode flag. */
     private final boolean _flat;
-    /** Network ID. */
+    /** <p>Network ID. */
     private final int _networkID;
 
-    /** Initial delay before first netdb scan. */
+    /** <p>Initial delay before first netdb scan. */
     private static final int READ_DELAY = 3*1000;
-    /** Interval between periodic netdb rescans. */
+    /** <p>Interval between periodic netdb rescans. */
     private static final int READ_INTERVAL = 5*60*1000;
-    /** Config property to enable flat directory layout. */
+    /** <p>Config property to enable flat directory layout. */
     private static final String PROP_FLAT = "router.networkDatabase.flat";
-    /** Directory prefix for netDb files. */
+    /** <p>Directory prefix for netDb files. */
     static final String DIR_PREFIX = "r";
-    /** Base64 alphabet used for directory naming. */
+    /** <p>Base64 alphabet used for directory naming. */
     private static final String B64 = Base64.ALPHABET_I2P;
-    /** Max router files to load during startup initialization. */
+    /** <p>Max router files to load during startup initialization. */
     private static final int MAX_ROUTERS_INIT = 6000;
-    /** Minimum router version to persist to disk. */
+    /** <p>Minimum router version to persist to disk. */
     private static final String MIN_VERSION = "0.9.64";
 
-    /** How long a peer that publishes our own IP address as its own is banned. */
+    /** <p>How long a peer that publishes our own IP address as its own is banned. */
     private static final long SPOOF_BAN_MS = 72L*60*60*1000;
-    /** How long a peer whose RouterInfo carries an impossible version is banned. */
+    /** <p>How long a peer whose RouterInfo carries an impossible version is banned. */
     private static final long INVALID_VERSION_BAN_MS = 24L*60*60*1000;
-    /** How long a low-tier unreachable peer is banned, while the LU ban is on. */
+    /** <p>How long a low-tier unreachable peer is banned, while the LU ban is on. */
     private static final long LU_BAN_MS = Banlist.BANLIST_DURATION_LU;
 
     /**
-     * How long after a rejected RouterInfo the session is dropped. Long enough for
+     * <p>How long after a rejected RouterInfo the session is dropped. Long enough for
      * the peer's own refresh to reach us first, so a peer that fixes what it
      * publishes keeps its session; short enough that a scanner does not hold one
      * open. Used whether or not the ban is enabled, see
@@ -107,11 +107,11 @@ public class PersistentDataStore extends TransientDataStore {
      */
     private static final long REJECT_DISCONNECT_DELAY_MS = 11L*60*1000;
 
-    /** Stat rate periods for NetDb write metrics. */
+    /** <p>Stat rate periods for NetDb write metrics. */
     private static final long[] RATES = RateConstants.BASIC_RATES;
 
     /**
-     * Creates a new persistent data store.
+     * <p>Creates a new persistent data store.
      *
      * @param ctx the router context
      * @param dbDir directory name resolved under the router directory
@@ -143,7 +143,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Whether the data store has completed initial loading, either because the
+     * <p>Whether the data store has completed initial loading, either because the
      * read job finished or because enough RouterInfos have been loaded for the
      * netdb to be usable.
      *
@@ -153,7 +153,7 @@ public class PersistentDataStore extends TransientDataStore {
     public boolean isInitialized() {return _initialized || _readJob.isNetDbReady();}
 
     /**
-     * Stop the writer thread and clear the in-memory store.
+     * <p>Stop the writer thread and clear the in-memory store.
      * <p>
      * The read job is not stopped: it is a recurring SimpleTimer2 event with no
      * cancellation flag, so it keeps rescanning until the router's graceful
@@ -168,7 +168,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Trigger an immediate rescan if the store is initialized.
+     * <p>Trigger an immediate rescan if the store is initialized.
      */
     @Override
     public void rescan() {
@@ -176,7 +176,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * The entry stored for the key, or null if not found.
+     * <p>The entry stored for the key, or null if not found.
      *
      * @param key the key to look up
      * @return the entry or null if not found
@@ -185,7 +185,7 @@ public class PersistentDataStore extends TransientDataStore {
     public DatabaseEntry get(Hash key) {return get(key, true);}
 
     /**
-     * Prepare for having only a partial set in memory and the rest on disk.
+     * <p>Prepare for having only a partial set in memory and the rest on disk.
      * @param persist if false, call super only, don't access disk
      */
     @Override
@@ -194,7 +194,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Remove from memory and queue the file for disk deletion.
+     * <p>Remove from memory and queue the file for disk deletion.
      *
      * @param key the key to remove
      * @return the removed entry, or null if none was stored
@@ -203,7 +203,7 @@ public class PersistentDataStore extends TransientDataStore {
     public DatabaseEntry remove(Hash key) {return remove(key, true);}
 
     /**
-     * Remove from memory and optionally queue disk deletion.
+     * <p>Remove from memory and optionally queue disk deletion.
      *
      * @param key the key to remove
      * @param persist if false, call super only, don't access disk
@@ -216,7 +216,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Store the entry and persist it to disk. Only RouterInfos are written;
+     * <p>Store the entry and persist it to disk. Only RouterInfos are written;
      * LeaseSets stay in memory.
      *
      * @param key the key to store under
@@ -227,7 +227,7 @@ public class PersistentDataStore extends TransientDataStore {
     public boolean put(Hash key, DatabaseEntry data) {return put(key, data, true);}
 
     /**
-     * Store the entry and optionally persist it to disk. Only RouterInfos are
+     * <p>Store the entry and optionally persist it to disk. Only RouterInfos are
      * written; LeaseSets stay in memory.
      *
      * @param key the key to store under
@@ -245,7 +245,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Unconditionally store, bypassing all newer/older checks.
+     * <p>Unconditionally store, bypassing all newer/older checks.
      * Persists for RouterInfos only.
      *
      * @param key non-null
@@ -261,25 +261,25 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * How many files to write every 10 minutes. Doesn't make sense to limit it,
+     * <p>How many files to write every 10 minutes. Doesn't make sense to limit it,
      * they just back up in the queue hogging memory.
      */
     private static final int WRITE_LIMIT = 10000;
-    /** Interval between batch disk write cycles. */
+    /** <p>Interval between batch disk write cycles. */
     private static final long WRITE_DELAY = 10*60*1000L;
 
-    /** Thread writing the store changes to disk. */
+    /** <p>Thread writing the store changes to disk. */
     private class Writer implements Runnable, Flushable {
-        /** Queue of entries pending disk write. */
+        /** <p>Queue of entries pending disk write. */
         private final Map<Hash, DatabaseEntry>_keys;
-        /** Keys to remove from disk on next write cycle. */
+        /** <p>Keys to remove from disk on next write cycle. */
         private final Set<Hash> _keysToRemove;
-        /** Lock object for coordinating write cycle timing. */
+        /** <p>Lock object for coordinating write cycle timing. */
         private final Object _waitLock;
-        /** Flag to signal the write loop to exit. */
+        /** <p>Flag to signal the write loop to exit. */
         private volatile boolean _quit;
 
-        /** Builds the disk writer thread. */
+        /** <p>Builds the disk writer thread. */
         public Writer() {
             _keys = new ConcurrentHashMap<>(64);
             _keysToRemove = new ConcurrentHashSet<>();
@@ -287,7 +287,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Add entry to the disk write queue.
+         * <p>Add entry to the disk write queue.
          *
          * @param key the hash of the router whose entry is queued
          * @param data the entry to write on the next cycle
@@ -301,7 +301,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Mark a key for removal from disk on next cycle.
+         * <p>Mark a key for removal from disk on next cycle.
          *
          * @param key the hash of the router whose on-disk file should go
          */
@@ -310,7 +310,7 @@ public class PersistentDataStore extends TransientDataStore {
             _keysToRemove.add(key);
         }
 
-        /** Drops queued entries that were replaced. */
+        /** <p>Drops queued entries that were replaced. */
         private void removeQueued() {
 
             if (_keysToRemove.isEmpty()) {return;}
@@ -326,7 +326,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Drain up to WRITE_LIMIT pending entries from the write queue.
+         * <p>Drain up to WRITE_LIMIT pending entries from the write queue.
          * Returns the drained entries; caller must write and {@link #removeQueued()} them.
          *
          * @return the drained entries, at most WRITE_LIMIT of them; empty when
@@ -350,7 +350,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Write a batch of RouterInfo entries to disk under the _dbDir lock.
+         * <p>Write a batch of RouterInfo entries to disk under the _dbDir lock.
          * Each entry is individually locked to avoid holding the lock across the entire batch.
          *
          * @param entries the entries drained from the queue; null data values are skipped
@@ -367,7 +367,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Log write statistics and reset the timer.
+         * <p>Log write statistics and reset the timer.
          *
          * @param written the number of RouterInfo files written this cycle;
          *                nothing is logged for 0
@@ -385,7 +385,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Sleep until the next write cycle or until flushed.
+         * <p>Sleep until the next write cycle or until flushed.
          */
         private void waitForNextCycle() {
             synchronized (_waitLock) {
@@ -413,7 +413,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Signal the write loop to exit.
+         * <p>Signal the write loop to exit.
          * <p>
          * Sets the quit flag and wakes the writer so it leaves
          * {@code waitForNextCycle()}. The loop writes the batch it already
@@ -430,42 +430,42 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Pre-computed classification flags for a RouterInfo being written.
+     * <p>Pre-computed classification flags for a RouterInfo being written.
      * Package-visible so the reject decision can be tested against a flag set
      * built directly, without a RouterInfo and a running router.
      */
     static class RiFlags {
-        /** Version string of the router info. */
+        /** <p>Version string of the router info. */
         final String version;
-        /** Capabilities string of the router info. */
+        /** <p>Capabilities string of the router info. */
         final String caps;
-        /** Bandwidth class of the router info. */
+        /** <p>Bandwidth class of the router info. */
         final String bw;
-        /** IP address text of the router info. */
+        /** <p>IP address text of the router info. */
         final String ip;
-        /** Our IP as the peer sees it. */
+        /** <p>Our IP as the peer sees it. */
         final String ourIP;
-        /** True if the router info has an IP. */
+        /** <p>True if the router info has an IP. */
         final boolean hasIP;
-        /** True if the router was marked unreachable. */
+        /** <p>True if the router was marked unreachable. */
         final boolean unreachable;
-        /** True if the router was marked reachable. */
+        /** <p>True if the router was marked reachable. */
         final boolean reachable;
-        /** True if the router info is old. */
+        /** <p>True if the router info is old. */
         final boolean isOld;
-        /** True if the version string is invalid. */
+        /** <p>True if the version string is invalid. */
         final boolean isInvalidVersion;
-        /** True if the router is in the L tier. */
+        /** <p>True if the router is in the L tier. */
         final boolean isLTier;
-        /** True if the router is in the S tier. */
+        /** <p>True if the router is in the S tier. */
         final boolean isSlow;
-        /** True if the router is degraded. */
+        /** <p>True if the router is degraded. */
         final boolean isDegraded;
-        /** True if the router is banned. */
+        /** <p>True if the router is banned. */
         final boolean isBanned;
 
         /**
-         * Records the searchable fields of a router info.
+         * <p>Records the searchable fields of a router info.
          *
          * @param version the version string
          * @param caps the capabilities string
@@ -494,27 +494,27 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Which rule a RouterInfo the store will not persist fell into. Named rather
+     * <p>Which rule a RouterInfo the store will not persist fell into. Named rather
      * than re-derived at each use, because the rule is what picks the log message
      * and the reason the session is dropped.
      */
     static enum RejectRule {
-        /** Nothing to do: the copy on disk is newer, so the file stays. */
+        /** <p>Nothing to do: the copy on disk is newer, so the file stays. */
         NONE,
-        /** Publishes a version no release ever reached. */
+        /** <p>Publishes a version no release ever reached. */
         INVALID_VERSION,
-        /** A low bandwidth tier with no reachability. */
+        /** <p>A low bandwidth tier with no reachability. */
         LOW_TIER_UNREACHABLE,
-        /** Marked unreachable, or publishing no reachability flag at all. */
+        /** <p>Marked unreachable, or publishing no reachability flag at all. */
         UNREACHABLE,
-        /** A bandwidth tier the store drops at the current netdb size. */
+        /** <p>A bandwidth tier the store drops at the current netdb size. */
         SLOW_TIER,
-        /** Published before the oldest version the store keeps. */
+        /** <p>Published before the oldest version the store keeps. */
         TOO_OLD
     }
 
     /**
-     * What the store owes a RouterInfo it will not persist: whether the identity
+     * <p>What the store owes a RouterInfo it will not persist: whether the identity
      * is banlisted, whether the session is dropped, and whether the file goes.
      * <p>
      * The three are deliberately separate. The ban switches,
@@ -532,23 +532,23 @@ public class PersistentDataStore extends TransientDataStore {
      * @see #rejectDecision(RiFlags, boolean, boolean)
      */
     static final class RejectDecision {
-        /** Which rule the RouterInfo fell into. */
+        /** <p>Which rule the RouterInfo fell into. */
         final RejectRule _rule;
-        /** Add the identity to the banlist and write the ban log. */
+        /** <p>Add the identity to the banlist and write the ban log. */
         final boolean _ban;
-        /** Schedule the delayed disconnect. */
+        /** <p>Schedule the delayed disconnect. */
         final boolean _disconnect;
-        /** Remove the on-disk RouterInfo. */
+        /** <p>Remove the on-disk RouterInfo. */
         final boolean _delete;
-        /** Why the session is being dropped, for the disconnect log, null if not dropped. */
+        /** <p>Why the session is being dropped, for the disconnect log, null if not dropped. */
         final String _disconnectReason;
-        /** How long the ban runs, in ms, 0 when there is no ban. */
+        /** <p>How long the ban runs, in ms, 0 when there is no ban. */
         final long _banMs;
-        /** How long after the rejection to drop the session, in ms. */
+        /** <p>How long after the rejection to drop the session, in ms. */
         final long _disconnectDelayMs;
 
         /**
-         * The whole decision at once.
+         * <p>The whole decision at once.
          *
          * @param rule which rule the RouterInfo fell into
          * @param ban whether to ban the identity
@@ -571,7 +571,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Decide what a RouterInfo the store will not persist has earned, touching
+     * <p>Decide what a RouterInfo the store will not persist has earned, touching
      * neither the banlist nor the timer, so the rule can be tested without a
      * running router.
      *
@@ -598,7 +598,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Whether a capability string publishes the K bandwidth tier and no other
+     * <p>Whether a capability string publishes the K bandwidth tier and no other
      * bandwidth tier. The LU predicate has covered K and L since the two were
      * unified, and K is the class this path did not ban before, so the count of
      * K-only peers says what the widening costs on a running router.
@@ -613,7 +613,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Extract classification flags from raw RouterInfo data.
+     * <p>Extract classification flags from raw RouterInfo data.
      *
      * @param key the hash of the router, used for the banlist checks
      * @param ri the router info to classify
@@ -656,7 +656,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Should this RouterInfo be persisted to disk?
+     * <p>Should this RouterInfo be persisted to disk?
      * Returns true only for reachable, non-degraded peers with sufficient bandwidth.
      *
      * @param f the pre-computed classification flags for the peer
@@ -668,7 +668,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Detect IP spoofing and apply ban decisions for non-storeable peers.
+     * <p>Detect IP spoofing and apply ban decisions for non-storeable peers.
      * Called only for peers that failed {@link #shouldStoreRi(RiFlags)} and are not banned.
      * What each rule earns comes from {@link #rejectDecision(RiFlags, boolean, boolean)};
      * this method applies it, and logs it.
@@ -762,7 +762,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Write a single RouterInfo to disk. Skips if the file is already current.
+     * <p>Write a single RouterInfo to disk. Skips if the file is already current.
      *
      * @param key the hash of the router, used for the log messages
      * @param data the RouterInfo entry to serialize
@@ -791,7 +791,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Persist a single RouterInfo to disk, applying spoof/ban checks.
+     * <p>Persist a single RouterInfo to disk, applying spoof/ban checks.
      *
      * @param key the hash of the router to write
      * @param data the entry to write; a null entry is ignored
@@ -836,15 +836,15 @@ public class PersistentDataStore extends TransientDataStore {
         if (shouldDelete && dbFile != null) {dbFile.delete();}
     }
 
-    /** Cached count of the router info entries. */
+    /** <p>Cached count of the router info entries. */
     private int cachedRiCount = 0;
-    /** When the cached count was taken. */
+    /** <p>When the cached count was taken. */
     private long lastRiCountTime = 0;
-    /** How long the cached count stays valid. */
+    /** <p>How long the cached count stays valid. */
     private static final long RI_CACHE_TTL = WRITE_DELAY;
 
     /**
-     * Count the number of RouterInfo files currently stored on disk.
+     * <p>Count the number of RouterInfo files currently stored on disk.
      * This includes files in subdirectories if not using flat mode.
      *
      * @return number of RI files on disk
@@ -885,7 +885,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Returns the publish date of an entry.
+     * <p>Returns the publish date of an entry.
      *
      * @param data the entry to read
      * @return the publish date
@@ -893,7 +893,7 @@ public class PersistentDataStore extends TransientDataStore {
     private static long getPublishDate(DatabaseEntry data) {return data.getDate();}
 
     /**
-     * This was mostly for manual reseeding, i.e. the user manually
+     * <p>This was mostly for manual reseeding, i.e. the user manually
      * copies RI files to the directory. Nobody does this,
      * so this is run way too often.
      * <p>
@@ -902,39 +902,39 @@ public class PersistentDataStore extends TransientDataStore {
      * As of 0.9.4, also initiates an automatic reseed if necessary.
      */
     private class ReadJob extends JobImpl {
-        /** Last modified time. */
+        /** <p>Last modified time. */
         private volatile long _lastModified;
-        /** Last reseed time. */
+        /** <p>Last reseed time. */
         private volatile long _lastReseed;
-        /** Netdb ready flag. */
+        /** <p>Netdb ready flag. */
         private volatile boolean _setNetDbReady;
-        /** Minimum routers before netdb is considered ready. */
+        /** <p>Minimum routers before netdb is considered ready. */
         private static final int MIN_ROUTERS = KademliaNetworkDatabaseFacade.MIN_RESEED;
-        /** Minimum time between automatic reseed attempts. */
+        /** <p>Minimum time between automatic reseed attempts. */
         private static final long MIN_RESEED_INTERVAL = 90*60*1000L;
-        /** Whether the initial scan has completed at least once. */
+        /** <p>Whether the initial scan has completed at least once. */
         private volatile boolean hasRun = false;
         /**
-         * RouterInfo file counts from the last pass that listed each base-64
+         * <p>RouterInfo file counts from the last pass that listed each base-64
          * sub-directory, in {@code B64} order, valid only while the modified time
          * in {@link #_dirCountMods} still matches.
          */
         private final int[] _dirCounts = new int[B64.length()];
         /**
-         * The sub-directory modified time each count in {@link #_dirCounts} was
+         * <p>The sub-directory modified time each count in {@link #_dirCounts} was
          * taken at, in {@code B64} order; 0 means that directory has never been
          * counted.
          */
         private final long[] _dirCountMods = new long[B64.length()];
 
-        /** Job reading the stored entries at startup. */
+        /** <p>Job reading the stored entries at startup. */
         public ReadJob() {super(PersistentDataStore.this._context);}
 
         @Override
         public String getName() {return "Read NetDb";}
 
         /**
-         * Check if the netdb directory or any subdirectory has been modified
+         * <p>Check if the netdb directory or any subdirectory has been modified
          * since the last scan, or if we need to check for reseed.
          * <p>
          * Collects the sub-directory modified times on the way, so {@link
@@ -968,7 +968,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Decide whether to reseed based on router count and time since last reseed.
+         * <p>Decide whether to reseed based on router count and time since last reseed.
          *
          * @param routerCount the number of RouterInfo files loaded, passed to the reseed checker
          */
@@ -1006,7 +1006,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Scan for new RouterInfo files, then reschedule. The first run comes
+         * <p>Scan for new RouterInfo files, then reschedule. The first run comes
          * soon after startup; later runs use the full read interval.
          */
         @Override
@@ -1029,18 +1029,18 @@ public class PersistentDataStore extends TransientDataStore {
             }
         }
 
-        /** Trigger an immediate rescan. */
+        /** <p>Trigger an immediate rescan. */
         public void wakeup() {requeue(0);}
 
         /**
-         * Whether the netdb has enough routers to be usable.
+         * <p>Whether the netdb has enough routers to be usable.
          *
          * @return true once the netdb has enough routers to be usable
          */
         public boolean isNetDbReady() {return _setNetDbReady;}
 
         /**
-         * Read all RouterInfo files from disk into memory.
+         * <p>Read all RouterInfo files from disk into memory.
          * Handles both flat and hierarchical directory layouts.
          * Must be called under synchronized(_dbDir).
          *
@@ -1061,7 +1061,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Read RouterInfo files from the flat (non-subdirectory) layout.
+         * <p>Read RouterInfo files from the flat (non-subdirectory) layout.
          *
          * @param routerInfoFiles the files listed from the root directory;
          *                        null means there was nothing to read
@@ -1083,7 +1083,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Read RouterInfo files from the hierarchical (subdirectory) layout.
+         * <p>Read RouterInfo files from the hierarchical (subdirectory) layout.
          * Migrates root-level files, reads the most recently modified ones first,
          * and triggers intermediate netdbReady events on slow systems.
          * <p>
@@ -1159,7 +1159,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Whether a sub-directory holds RouterInfo files this scan has not read yet.
+     * <p>Whether a sub-directory holds RouterInfo files this scan has not read yet.
      *
      * @param dirModified the sub-directory's modified time, 0 if it does not exist
      * @param lastModified when the previous scan finished, 0 before the first one
@@ -1171,7 +1171,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Whether a sub-directory has to be listed at all during this scan.
+     * <p>Whether a sub-directory has to be listed at all during this scan.
      * <p>
      * The listing serves two purposes only: reading the new files, and topping
      * up the RouterInfo count handed to the reseed check until that count reaches
@@ -1190,7 +1190,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * The RouterInfo file count of a sub-directory that has not changed since it
+     * <p>The RouterInfo file count of a sub-directory that has not changed since it
      * was last counted.
      * <p>
      * Creating, renaming or deleting an entry is what changes a directory's
@@ -1208,7 +1208,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Order the candidate RouterInfo files by modified time, newest first, so the
+     * <p>Order the candidate RouterInfo files by modified time, newest first, so the
      * {@code MAX_ROUTERS_INIT} files a capped startup read reaches are the routers
      * most recently seen up and running, and the first tunnels are built out of
      * recently active peers instead of whichever entries happen to sort first.
@@ -1244,20 +1244,20 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * A candidate RouterInfo file paired with the modified time read for it, so a
+     * <p>A candidate RouterInfo file paired with the modified time read for it, so a
      * sort of the candidates stats each file once instead of once per comparison.
      *
      * @since 0.9.72+
      */
     private static class ModifiedFile implements Comparable<ModifiedFile> {
-        /** The candidate RouterInfo file. */
+        /** <p>The candidate RouterInfo file. */
         final File _file;
 
-        /** When the file was last written, 0 if it is gone or unreadable. */
+        /** <p>When the file was last written, 0 if it is gone or unreadable. */
         final long _modified;
 
         /**
-         * Stats the file once, at construction.
+         * <p>Stats the file once, at construction.
          *
          * @param file the candidate RouterInfo file
          */
@@ -1270,7 +1270,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Orders newest modified time first.
+         * <p>Orders newest modified time first.
          *
          * @param other the candidate to compare against
          * @return a negative value if this file was written after the other
@@ -1281,17 +1281,17 @@ public class PersistentDataStore extends TransientDataStore {
         }
     }
 
-    /** Reads a single RouterInfo file from disk and stores it in memory. */
+    /** <p>Reads a single RouterInfo file from disk and stores it in memory. */
     private class ReadRouterJob extends JobImpl {
-        /** Router file to read. */
+        /** <p>Router file to read. */
         private final File _routerFile;
-        /** Hash key of the router. */
+        /** <p>Hash key of the router. */
         private final Hash _key;
-        /** Published date of the cached entry. */
+        /** <p>Published date of the cached entry. */
         private long _knownDate;
 
         /**
-         * Creates a job to read a RouterInfo from disk.
+         * <p>Creates a job to read a RouterInfo from disk.
          *
          * @param routerFile the on-disk RouterInfo file to read
          * @param key must match the RI hash in the file
@@ -1306,7 +1306,7 @@ public class PersistentDataStore extends TransientDataStore {
         public String getName() {return "Read RouterInfo";}
 
         /**
-         * Whether the file is newer than the cached entry.
+         * <p>Whether the file is newer than the cached entry.
          *
          * @return true if the file is newer than the cached entry
          */
@@ -1327,7 +1327,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Read a RouterInfo from disk and load it into memory.
+         * <p>Read a RouterInfo from disk and load it into memory.
          */
         @Override
         public void runJob() {
@@ -1335,7 +1335,7 @@ public class PersistentDataStore extends TransientDataStore {
         }
 
         /**
-         * Reads the RouterInfo from disk.
+         * <p>Reads the RouterInfo from disk.
          *
          * @return true if the RouterInfo was read and stored successfully
          * @since 0.9.58
@@ -1450,7 +1450,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * At startup, this method scans existing RouterInfos and removes any
+     * <p>At startup, this method scans existing RouterInfos and removes any
      * categorized as slow, determined by the total number stored on disk.
      * @since 0.9.68+
      */
@@ -1535,7 +1535,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * The RouterInfo this store holds in memory for a key, without touching disk.
+     * <p>The RouterInfo this store holds in memory for a key, without touching disk.
      *
      * @param key the router hash to look up
      * @return the RouterInfo held in memory, or null if this store holds no
@@ -1549,7 +1549,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * The RouterInfo to judge for a stored file: the one held in memory when
+     * <p>The RouterInfo to judge for a stored file: the one held in memory when
      * there is one, otherwise the file read back from disk.
      * <p>
      * Reading a file costs a stream, a SHA-256 over the payload and a signature
@@ -1574,7 +1574,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Whether a bandwidth tier is too slow to keep in the netdb at the current
+     * <p>Whether a bandwidth tier is too slow to keep in the netdb at the current
      * size of the database.
      * <p>
      * The cut-off moves with how many routers are stored: a full netdb can afford
@@ -1598,7 +1598,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Whether a router's capabilities say it is too congested to route tunnels
+     * <p>Whether a router's capabilities say it is too congested to route tunnels
      * for anyone else, whatever its bandwidth tier.
      *
      * @param capabilities the capability string as {@link RouterInfo#getCapabilities()} returns
@@ -1614,7 +1614,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Whether a stored RouterInfo should be deleted from the netdb.
+     * <p>Whether a stored RouterInfo should be deleted from the netdb.
      *
      * @param bwTier the router's bandwidth tier, as {@link #isSlowTier(String, int)} takes it
      * @param capabilities the router's capabilities, as {@link #isDegradedCapabilities(String)} takes them
@@ -1627,7 +1627,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Resolve and prepare the database directory, creating subdirs if needed.
+     * <p>Resolve and prepare the database directory, creating subdirs if needed.
      *
      * @param dbDir the database directory path, relative to the router directory
      * @return the directory, created and verified readable and writable
@@ -1660,7 +1660,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Migrate from two-level to one-level directory structure.
+     * <p>Migrate from two-level to one-level directory structure.
      * @param dbdir the NetDb root directory whose subdirs are emptied
      * @since 0.9.5
      */
@@ -1678,7 +1678,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Migrate from one-level to two-level directory structure.
+     * <p>Migrate from one-level to two-level directory structure.
      * @param dbdir the NetDb root directory the files currently sit in
      * @param files the RouterInfo files to move into the subdirectories
      * @since 0.9.5
@@ -1693,19 +1693,19 @@ public class PersistentDataStore extends TransientDataStore {
         }
     }
 
-    /** Prefix for RouterInfo filenames on disk. */
+    /** <p>Prefix for RouterInfo filenames on disk. */
     private static final String ROUTERINFO_PREFIX = "routerInfo-";
-    /** Suffix for RouterInfo filenames on disk. */
+    /** <p>Suffix for RouterInfo filenames on disk. */
     private static final String ROUTERINFO_SUFFIX = ".dat";
 
     /**
-     * File filter for RouterInfo files.
+     * <p>File filter for RouterInfo files.
      * @since 0.9.34
      */
     public static final FileFilter RI_FILTER = new FileSuffixFilter(ROUTERINFO_PREFIX, ROUTERINFO_SUFFIX);
 
     /**
-     * Builds the router info file name for a hash.
+     * <p>Builds the router info file name for a hash.
      *
      * @param hash the hash to name
      * @return the file name
@@ -1718,7 +1718,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * The persistent RI file for a hash.
+     * <p>The persistent RI file for a hash.
      * This is available before the netdb subsystem is running, so we can delete our old RI.
      *
      * @param ctx the router context
@@ -1735,7 +1735,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Package private for installer BundleRouterInfos.
+     * <p>Package private for installer BundleRouterInfos.
      *
      * @param filename the routerinfo filename, including the prefix and suffix added by {@link #getRouterInfoFile}
      * @return the hash encoded in the name, or null if the name is malformed or the key does not decode
@@ -1745,7 +1745,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Extract hash from a prefixed+suffixed filename.
+     * <p>Extract hash from a prefixed+suffixed filename.
      *
      * @param filename the file name as stored on disk
      * @param prefix the leading part to strip, e.g. "routerInfo-"
@@ -1764,7 +1764,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Delete the RouterInfo file for a hash, if it is present.
+     * <p>Delete the RouterInfo file for a hash, if it is present.
      *
      * @param key the hash of the router whose file name is derived
      * @param dir the NetDb root directory the file path is resolved against
@@ -1780,14 +1780,14 @@ public class PersistentDataStore extends TransientDataStore {
         }
     }
 
-    /** Schedules a delayed force disconnect for a banned peer. */
+    /** <p>Schedules a delayed force disconnect for a banned peer. */
     private class Disconnector extends SimpleTimer2.TimedEvent {
-        /** Router hash to disconnect. */
+        /** <p>Router hash to disconnect. */
         private final Hash h;
-        /** Reason for the disconnect. */
+        /** <p>Reason for the disconnect. */
         private final String reason;
         /**
-         * Job disconnecting a peer after a delay.
+         * <p>Job disconnecting a peer after a delay.
          *
          * @param h the peer hash
          * @param reason the reason for the disconnect
@@ -1797,7 +1797,7 @@ public class PersistentDataStore extends TransientDataStore {
     }
 
     /**
-     * Check if the router is in a graceful or hard shutdown state.
+     * <p>Check if the router is in a graceful or hard shutdown state.
      *
      * @param ctx the router context
      * @return true if shutdown is in progress

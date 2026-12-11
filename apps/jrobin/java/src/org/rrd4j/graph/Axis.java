@@ -1,25 +1,25 @@
 package org.rrd4j.graph;
 
 /**
- * Abstract base class for graph axes in RRD graphs. Provides common functionality for time and
+ * <p>Abstract base class for graph axes in RRD graphs. Provides common functionality for time and
  * value axes. All axis implementations must implement the {@link #draw()} method to render the axis.
  */
 public abstract class Axis implements RrdGraphConstants {
 
     /**
-     * Constructs an Axis.
+     * <p>Constructs an Axis.
      */
     protected Axis() {}
 
     /**
-     * Draws the axis on the graph.
+     * <p>Draws the axis on the graph.
      *
      * @return true if the axis was successfully drawn, false otherwise
      */
     abstract boolean draw();
 
     /**
-     * The least vertical room two printed value labels may share a plot with.
+     * <p>The least vertical room two printed value labels may share a plot with.
      * <p>A label needs its own text height plus a gap of the same height before two
      * of them read as separate rows rather than one blurred band, which is the same
      * spacing rule the value axis already uses to choose its label factor.
@@ -33,7 +33,7 @@ public abstract class Axis implements RrdGraphConstants {
     }
 
     /**
-     * Whether a plot is too short to carry a scale at all, in which case its value
+     * <p>Whether a plot is too short to carry a scale at all, in which case its value
      * axis prints the top value alone.
      * <p>Two labels tell a reader nothing about the scale - there is no interval to
      * read between them - so a plot that cannot hold three at the spacing above is

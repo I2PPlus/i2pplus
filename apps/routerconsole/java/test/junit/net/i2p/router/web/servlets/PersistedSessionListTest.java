@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests the persisted "remember me" session list written to router.config.
+ * <p>Tests the persisted "remember me" session list written to router.config.
  * <p>
  * The writer used to append unconditionally: every login added an entry,
  * expired entries were never removed even though the loader skips them, and
@@ -25,7 +25,7 @@ public class PersistedSessionListTest {
     private static final long HOUR = 60 * 60 * 1000L;
 
     /**
-     * Split a stored value the way the loader does.
+     * <p>Split a stored value the way the loader does.
      *
      * @param value the config value
      * @return its entries
@@ -39,7 +39,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * A stored value of n already-valid entries, oldest first.
+     * <p>A stored value of n already-valid entries, oldest first.
      *
      * @param n how many
      * @return the stored value
@@ -54,7 +54,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * Adding to an empty list produces exactly the new entry.
+     * <p>Adding to an empty list produces exactly the new entry.
      */
     @Test
     public void testFirstSessionIsTheWholeList() {
@@ -63,7 +63,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * An entry whose expiry has passed is dropped on the next write. The loader
+     * <p>An entry whose expiry has passed is dropped on the next write. The loader
      * already skips it, so keeping it only bloats the config for the router's
      * whole uptime.
      */
@@ -79,7 +79,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * A session with no expiry (-1) is never dropped for being expired.
+     * <p>A session with no expiry (-1) is never dropped for being expired.
      */
     @Test
     public void testSessionsWithoutExpirySurvive() {
@@ -89,7 +89,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * Re-logging in with a token already in the list replaces that entry rather
+     * <p>Re-logging in with a token already in the list replaces that entry rather
      * than adding a second one for the same session.
      */
     @Test
@@ -101,7 +101,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * The list is capped, and the entry just added is always kept - trimming has
+     * <p>The list is capped, and the entry just added is always kept - trimming has
      * to take the oldest survivors, not the new session that triggered the write.
      */
     @Test
@@ -117,7 +117,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * Malformed stored entries are dropped rather than carried forward: the
+     * <p>Malformed stored entries are dropped rather than carried forward: the
      * loader cannot use any of them, and a corrupt value used to be rewritten
      * verbatim on every login.
      */
@@ -132,7 +132,7 @@ public class PersistedSessionListTest {
     }
 
     /**
-     * The writer and the loader have to agree on the entry format - an entry
+     * <p>The writer and the loader have to agree on the entry format - an entry
      * this produces must be readable back as token, username and expiry.
      */
     @Test

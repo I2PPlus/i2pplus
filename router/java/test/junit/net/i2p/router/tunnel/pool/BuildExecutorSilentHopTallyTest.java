@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Pins the tally that says whether "open session, no answer" build failures are
+ * <p>Pins the tally that says whether "open session, no answer" build failures are
  * spread over the fabric or concentrated on a few peers.
  *
  * <p>That classification is the dominant build failure on a live router - 8,367 of
@@ -28,7 +28,7 @@ import net.i2p.data.Hash;
 public class BuildExecutorSilentHopTallyTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class holds only the fixture hashes the pure helpers are called
      * with.
      *
@@ -37,7 +37,7 @@ public class BuildExecutorSilentHopTallyTest {
     public BuildExecutorSilentHopTallyTest() {}
 
     /**
-     * A deterministic peer hash - the same seed always yields the same Base 64, so
+     * <p>A deterministic peer hash - the same seed always yields the same Base 64, so
      * the ordering assertions are not at the mercy of a random draw.
      *
      * @param seed written into every byte of the hash
@@ -50,7 +50,7 @@ public class BuildExecutorSilentHopTallyTest {
     }
 
     /**
-     * Only the hop the request was actually dispatched to is credited, and only for
+     * <p>Only the hop the request was actually dispatched to is credited, and only for
      * the ambiguous classification the tally exists to characterise.
      */
     @Test
@@ -66,7 +66,7 @@ public class BuildExecutorSilentHopTallyTest {
     }
 
     /**
-     * The row names the peers that absorbed the most silence, largest first, and
+     * <p>The row names the peers that absorbed the most silence, largest first, and
      * renders each as a hash the log viewer can resolve.
      */
     @Test
@@ -92,7 +92,7 @@ public class BuildExecutorSilentHopTallyTest {
     }
 
     /**
-     * Only the top peers are named: a window can spread over hundreds of them, and
+     * <p>Only the top peers are named: a window can spread over hundreds of them, and
      * the row that says "across 214 peers" plus the five worst is the finding - the
      * long tail is what tells us it is the fabric, and the count carries that.
      */
@@ -112,7 +112,7 @@ public class BuildExecutorSilentHopTallyTest {
     }
 
     /**
-     * Counts the peer segments in a rendered row, each one a bracketed hash
+     * <p>Counts the peer segments in a rendered row, each one a bracketed hash
      * followed by its credits.
      *
      * @param line the row as rendered
@@ -125,7 +125,7 @@ public class BuildExecutorSilentHopTallyTest {
     }
 
     /**
-     * An empty window still yields a readable row rather than an empty string or a
+     * <p>An empty window still yields a readable row rather than an empty string or a
      * crash - the row is written on a threshold, and a cleared map can reach it.
      */
     @Test
@@ -135,7 +135,7 @@ public class BuildExecutorSilentHopTallyTest {
     }
 
     /**
-     * The window is sized to the measured failure rate - about 20 credits a minute
+     * <p>The window is sized to the measured failure rate - about 20 credits a minute
      * on a live router - so the row is roughly one per ten minutes, not one per
      * expiry, which is the 110-a-minute mistake the LeaseSet drop row made.
      */

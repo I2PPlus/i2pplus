@@ -18,13 +18,13 @@ import net.i2p.data.TunnelId;
 import org.junit.Test;
 
 /**
- * Test harness for loading / storing DeliveryInstructions objects.
+ * <p>Test harness for loading / storing DeliveryInstructions objects.
  *
  */
 public class DeliveryInstructionsTest extends StructureTest {
 
     /**
-     * Override because DI doesn't support input/output streams any more.
+     * <p>Override because DI doesn't support input/output streams any more.
      */
     @Override
     @Test

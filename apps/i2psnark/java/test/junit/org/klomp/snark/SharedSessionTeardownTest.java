@@ -7,7 +7,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for the single-destination session teardown guard.
+ * <p>Tests for the single-destination session teardown guard.
  *
  * <p>The defect: {@link Snark#teardownSession} called {@link I2PSnarkUtil#disconnect}
  * whenever any torrent stopped in single-dest mode, because every torrent shares one I2CP
@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
 public class SharedSessionTeardownTest {
 
     /**
-     * A PeerCoordinator is not cheaply constructible (it wants a live I2PSnarkUtil), and
+     * <p>A PeerCoordinator is not cheaply constructible (it wants a live I2PSnarkUtil), and
      * {@code hasOtherRunning} reads only {@code halted()}, so a mock is enough and keeps the
      * test free of router context.
      */
@@ -40,7 +40,7 @@ public class SharedSessionTeardownTest {
 
     // ---- hasOtherRunning ----
 
-    /** The regression: a second live torrent must keep the shared session alive. */
+    /** <p>The regression: a second live torrent must keep the shared session alive. */
     @Test
     public void anotherRunningTorrentKeepsTheSession() {
         PeerCoordinatorSet pcs = new PeerCoordinatorSet();
@@ -51,7 +51,7 @@ public class SharedSessionTeardownTest {
     }
 
     /**
-     * The teardown removes itself from the set before asking, so a lone torrent must be free to
+     * <p>The teardown removes itself from the set before asking, so a lone torrent must be free to
      * close the session - otherwise stopping the last torrent would strand it.
      */
     @Test
@@ -62,7 +62,7 @@ public class SharedSessionTeardownTest {
         assertFalse(pcs.hasOtherRunning(mine));
     }
 
-    /** A stopped sibling is not a user, so it must not pin the session open. */
+    /** <p>A stopped sibling is not a user, so it must not pin the session open. */
     @Test
     public void haltedSiblingDoesNotKeepTheSession() {
         PeerCoordinatorSet pcs = new PeerCoordinatorSet();
@@ -73,7 +73,7 @@ public class SharedSessionTeardownTest {
     }
 
     /**
-     * The zzzot shape: a user torrent plus a transient lookup that is being torn down. The
+     * <p>The zzzot shape: a user torrent plus a transient lookup that is being torn down. The
      * lookup must not be able to drop the session the user torrent depends on.
      */
     @Test
@@ -85,14 +85,14 @@ public class SharedSessionTeardownTest {
         assertTrue("lookup teardown must not disconnect the shared session", pcs.hasOtherRunning(lookup));
     }
 
-    /** An empty set has no other user. */
+    /** <p>An empty set has no other user. */
     @Test
     public void emptySetHasNoOtherUser() {
         assertFalse(new PeerCoordinatorSet().hasOtherRunning(null));
     }
 
     /**
-     * Exclusion is by identity, so asking about one coordinator must not hide the other. Both
+     * <p>Exclusion is by identity, so asking about one coordinator must not hide the other. Both
      * torrents are live, so each sees the other as a reason to keep the session.
      */
     @Test
@@ -106,7 +106,7 @@ public class SharedSessionTeardownTest {
         assertTrue(pcs.hasOtherRunning(other));
     }
 
-    /** A coordinator absent from the set still gets a truthful answer: nothing else is live. */
+    /** <p>A coordinator absent from the set still gets a truthful answer: nothing else is live. */
     @Test
     public void unknownCoordinatorIsTreatedAsTheOnlyOne() {
         PeerCoordinatorSet pcs = new PeerCoordinatorSet();

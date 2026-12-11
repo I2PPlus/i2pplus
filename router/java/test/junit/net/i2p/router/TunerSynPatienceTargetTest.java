@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure SYN send-allowance policy
+ * <p>Tests the pure SYN send-allowance policy
  * {@link Tuner#computeSynResendsTarget(int, int, int, double, double, double)},
  * extracted from {@code MaxSynResendsParam#computeTarget}.
  *
@@ -22,15 +22,15 @@ import org.junit.Test;
  */
 public class TunerSynPatienceTargetTest {
 
-    /** The param's own bracket: 3 sends floor, 16 sends ceiling, 1 send per cycle. */
+    /** <p>The param's own bracket: 3 sends floor, 16 sends ceiling, 1 send per cycle. */
     private static final int MAX = 16;
     private static final int STEP = 1;
 
-    /** The streaming default the allowance converges back to. */
+    /** <p>The streaming default the allowance converges back to. */
     private static final int DEFAULT = Tuner.DEFAULT_MAX_SYN_SENDS;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The policy under test is static and holds no state.
      *
      * @since 0.9.72+
@@ -38,7 +38,7 @@ public class TunerSynPatienceTargetTest {
     public TunerSynPatienceTargetTest() {}
 
     /**
-     * The live case of 2026-12-11: connects failing, but every give-up spent 8.0
+     * <p>The live case of 2026-12-11: connects failing, but every give-up spent 8.0
      * probes against an allowance of 12, so the allowance was not the bound and
      * raising it would have changed nothing.
      */
@@ -50,7 +50,7 @@ public class TunerSynPatienceTargetTest {
     }
 
     /**
-     * A peer silent through every probe the allowance allows is the case the
+     * <p>A peer silent through every probe the allowance allows is the case the
      * allowance exists for: one send more per cycle, while the wait for the
      * verdict is still short.
      */
@@ -62,7 +62,7 @@ public class TunerSynPatienceTargetTest {
     }
 
     /**
-     * Past the patience ceiling the handshake is already waiting long enough that
+     * <p>Past the patience ceiling the handshake is already waiting long enough that
      * more probes buy time, not results, however many of them went unanswered.
      */
     @Test
@@ -72,14 +72,14 @@ public class TunerSynPatienceTargetTest {
         assertEquals(12, Tuner.computeSynResendsTarget(12, MAX, STEP, 11, 12.0, 60_000));
     }
 
-    /** The ceiling the streaming setter accepts is never crossed by a raise. */
+    /** <p>The ceiling the streaming setter accepts is never crossed by a raise. */
     @Test
     public void raiseStopsAtTheCeiling() {
         assertEquals(MAX, Tuner.computeSynResendsTarget(MAX, MAX, STEP, 40, 16.0, 20_000));
     }
 
     /**
-     * A path that spends half the allowance or less hands the unused half back,
+     * <p>A path that spends half the allowance or less hands the unused half back,
      * and never below the streaming default.
      */
     @Test
@@ -91,7 +91,7 @@ public class TunerSynPatienceTargetTest {
     }
 
     /**
-     * No failed connect converges back to the streaming default from either
+     * <p>No failed connect converges back to the streaming default from either
      * side, with or without probe evidence.
      */
     @Test
@@ -104,7 +104,7 @@ public class TunerSynPatienceTargetTest {
     }
 
     /**
-     * No handshake gave up in the window, so there is no probe figure: failing
+     * <p>No handshake gave up in the window, so there is no probe figure: failing
      * connects alone do not move the allowance. This is the case that would
      * ratchet the value up on a stat that cannot say whether the probes were spent.
      */
@@ -115,7 +115,7 @@ public class TunerSynPatienceTargetTest {
     }
 
     /**
-     * A missing time-to-failure sample is not "instantaneous failure": the
+     * <p>A missing time-to-failure sample is not "instantaneous failure": the
      * patience ceiling does not fire, and the decision rests on the probes.
      */
     @Test

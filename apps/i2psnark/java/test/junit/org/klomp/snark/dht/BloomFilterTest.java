@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the BEP 33 bloom filter against the test vector from the
+ * <p>Tests the BEP 33 bloom filter against the test vector from the
  * specification: inserting the IPv4 range 192.0.2.0 - 192.0.2.255 and the
  * IPv6 range 2001:DB8:: - 2001:DB8::3E7 (1256 addresses) must produce the
  * exact byte array given in the BEP, and the size estimate for it must be
@@ -16,14 +16,14 @@ import static org.junit.Assert.*;
 public class BloomFilterTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public BloomFilterTest() {}
 
     /**
-     * The filter built from the specification's two address ranges matches the specification's
+     * <p>The filter built from the specification's two address ranges matches the specification's
      * bytes, and its zero-bit count estimates the 1256 inserted addresses.
      */
     @Test
@@ -47,7 +47,7 @@ public class BloomFilterTest {
     }
 
     /**
-     * An empty filter holds no bits, estimates nothing, and answers every test as absent.
+     * <p>An empty filter holds no bits, estimates nothing, and answers every test as absent.
      */
     @Test
     public void testEmpty() {
@@ -58,7 +58,7 @@ public class BloomFilterTest {
     }
 
     /**
-     * An inserted destination hash is found again, one that was not inserted is not, and the
+     * <p>An inserted destination hash is found again, one that was not inserted is not, and the
      * insert sets exactly its two bits.
      */
     @Test
@@ -75,7 +75,7 @@ public class BloomFilterTest {
     }
 
     /**
-     * Ten thousand inserts saturate the filter, which is the ceiling of what the size estimate
+     * <p>Ten thousand inserts saturate the filter, which is the ceiling of what the size estimate
      * can read.
      */
     @Test
@@ -93,7 +93,7 @@ public class BloomFilterTest {
     }
 
     /**
-     * Filter data that is not the specification's 256 bytes is rejected rather than read.
+     * <p>Filter data that is not the specification's 256 bytes is rejected rather than read.
      */
     @Test(expected = IllegalArgumentException.class)
     public void testBadSize() {
@@ -101,7 +101,7 @@ public class BloomFilterTest {
     }
 
     /**
-     * One digest serving every insert and every test of a build carries nothing from one call to
+     * <p>One digest serving every insert and every test of a build carries nothing from one call to
      * the next: interleaving tests between the inserts leaves the filter byte for byte what a
      * plain build leaves.
      */
@@ -120,7 +120,7 @@ public class BloomFilterTest {
     }
 
     /**
-     * The filter bytes the BEP 33 specification gives for its test vector.
+     * <p>The filter bytes the BEP 33 specification gives for its test vector.
      */
     private static final byte[] EXPECTED = {
         (byte) 0xF6, (byte) 0xC3, (byte) 0xF5, (byte) 0xEA, (byte) 0xA0, 0x7F, (byte) 0xFD, (byte) 0x91,

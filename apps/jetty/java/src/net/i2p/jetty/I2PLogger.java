@@ -21,29 +21,29 @@ import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.util.log.Logger;
 
 /**
- * Modified from Jetty 6.1.26 StdErrLog.java and Slf4jLog.java
+ * <p>Modified from Jetty 6.1.26 StdErrLog.java and Slf4jLog.java
  *
  * Usage: org.eclipse.log.Log.setLog(new I2PLogger(ctx));
  *
  * @since Jetty 6
  */
 public class I2PLogger implements Logger {
-    /** The I2P logger messages go to. */
+    /** <p>The I2P logger messages go to. */
     private final Log _log;
 
-    /** Builds the formatted message. */
+    /** <p>Builds the formatted message. */
     private final StringBuilder _buffer = new StringBuilder();
 
 
     /**
-     * Construct a logger against the global application context.
+     * <p>Construct a logger against the global application context.
      */
     public I2PLogger() {
         this(I2PAppContext.getGlobalContext());
     }
 
     /**
-     * Construct a logger against a specific application context.
+     * <p>Construct a logger against a specific application context.
      *
      * @param ctx the I2P application context
      */
@@ -66,7 +66,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Throwable when it is the only non-null argument
+     * <p>Throwable when it is the only non-null argument
      * together with the formatted line
      *
      * @param msg the message to log @param arg0 first arg @param arg1 second arg
@@ -90,7 +90,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a debug message with a throwable.
+     * <p>Log a debug message with a throwable.
      *
      * @param msg the message to log @param th the throwable
      */
@@ -99,7 +99,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Throwable when it is the only non-null argument
+     * <p>Throwable when it is the only non-null argument
      * together with the formatted line
      *
      * @param msg the message to log @param arg0 first arg @param arg1 second arg
@@ -123,7 +123,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Throwable when it is the only non-null argument
+     * <p>Throwable when it is the only non-null argument
      * together with the formatted line
      *
      * @param msg the message to log @param arg0 first arg @param arg1 second arg
@@ -160,7 +160,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Writes one message with two arguments.
+     * <p>Writes one message with two arguments.
      *
      * @param msg the message to log with placeholders
      * @param arg0 the first argument
@@ -209,7 +209,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Writes one message with no arguments.
+     * <p>Writes one message with no arguments.
      *
      * @param msg the message to log
      */
@@ -230,7 +230,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * No-op, required by the Jetty logger interface.
+     * <p>No-op, required by the Jetty logger interface.
      *
      * @since Jetty 7
      */
@@ -239,7 +239,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a throwable at debug level.
+     * <p>Log a throwable at debug level.
      *
      * @since Jetty 7
      */
@@ -248,7 +248,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a formatted debug message.
+     * <p>Log a formatted debug message.
      *
      * @since Jetty 7
      */
@@ -259,7 +259,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a throwable at info level.
+     * <p>Log a throwable at info level.
      *
      * @since Jetty 7
      */
@@ -268,7 +268,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a formatted info message.
+     * <p>Log a formatted info message.
      *
      * @since Jetty 7
      */
@@ -279,7 +279,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log an info message with a throwable.
+     * <p>Log an info message with a throwable.
      *
      * @since Jetty 7
      */
@@ -288,7 +288,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a throwable at warn level.
+     * <p>Log a throwable at warn level.
      *
      * @since Jetty 7
      */
@@ -297,7 +297,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a formatted warn message.
+     * <p>Log a formatted warn message.
      *
      * @since Jetty 7
      */
@@ -308,7 +308,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Return the logger's name, as Jetty reports it.
+     * <p>Return the logger's name, as Jetty reports it.
      * @return the logger's class name, "net.i2p.jetty.I2PLogger"
      * @since Jetty 7
      */
@@ -317,7 +317,7 @@ public class I2PLogger implements Logger {
     }
 
     /**
-     * Log a debug message with one argument.
+     * <p>Log a debug message with one argument.
      *
      * @since Jetty 9
      */

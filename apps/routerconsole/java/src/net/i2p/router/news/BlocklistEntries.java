@@ -25,7 +25,7 @@ import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Data structure and management for I2P router blocklist entries.
+ * <p>Data structure and management for I2P router blocklist entries.
  * <p>
  * Represents a signed blocklist containing router identifiers to be
  * blocked or unblocked, with support for cryptographic signature
@@ -43,31 +43,31 @@ import java.nio.charset.StandardCharsets;
  */
 public class BlocklistEntries {
     /**
-     * List of entries to block.
+     * <p>List of entries to block.
      * Each entry is an IPv4/IPv6 address or base64 router hash.
      */
     public final List<String> entries;
-    /**  List of entries to unblock. */
+    /**  <p>List of entries to unblock. */
     public final List<String> removes;
-    /**  Signer certificate name. */
+    /**  <p>Signer certificate name. */
     public String signer;
-    /**  Signature in type:base64 format. */
+    /**  <p>Signature in type:base64 format. */
     public String sig;
-    /**  Updated timestamp as ISO 3339 date string. */
+    /**  <p>Updated timestamp as ISO 3339 date string. */
     public String supdated;
-    /**  Updated timestamp as milliseconds since epoch. */
+    /**  <p>Updated timestamp as milliseconds since epoch. */
     public long updated;
-    /**  Whether the blocklist signature has been verified. */
+    /**  <p>Whether the blocklist signature has been verified. */
     private boolean verified;
-    /**  Maximum number of entries allowed in a blocklist. */
+    /**  <p>Maximum number of entries allowed in a blocklist. */
     public static final int MAX_ENTRIES = 2000;
-    /** Section name for the router's own entries. */
+    /** <p>Section name for the router's own entries. */
     private static final String CONTENT_ROUTER = "router";
-    /** Maximum future timestamp allowed for blocklist validation (2 days). */
+    /** <p>Maximum future timestamp allowed for blocklist validation (2 days). */
     public static final long MAX_FUTURE = 2*24*60*60*1000L;
 
     /**
-     * Creates a new BlocklistEntries with the specified capacity.
+     * <p>Creates a new BlocklistEntries with the specified capacity.
      * @param capacity the initial capacity for the entries list
      */
     public BlocklistEntries(int capacity) {
@@ -76,7 +76,7 @@ public class BlocklistEntries {
     }
 
     /**
-     * Check if the blocklist signature has been verified.
+     * <p>Check if the blocklist signature has been verified.
      * @return true if verified, false otherwise
      */
     public synchronized boolean isVerified() {
@@ -84,7 +84,7 @@ public class BlocklistEntries {
     }
 
     /**
-     * Verify the blocklist signature.
+     * <p>Verify the blocklist signature.
      * @param ctx the application context
      * @return true if signature is valid, false otherwise
      */
@@ -183,7 +183,7 @@ public class BlocklistEntries {
     }
 
     /**
-     * BlocklistEntries [-p keystorepw] input.txt keystore.ks you@mail.i2p
+     * <p>BlocklistEntries [-p keystorepw] input.txt keystore.ks you@mail.i2p
      * File format: One entry per line, # starts a comment, ! starts an unblock entry.
      * Single IPv4 or IPv6 address only (no mask allowed), or 44-char base 64 router hash.
      * See MAX_ENTRIES above.

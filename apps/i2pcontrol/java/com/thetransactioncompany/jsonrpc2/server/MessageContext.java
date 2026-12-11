@@ -9,7 +9,7 @@ import javax.net.ssl.HttpsURLConnection;
 import javax.servlet.http.HttpServletRequest;
 
 /**
- * Context information about JSON-RPC 2.0 request and notification messages.
+ * <p>Context information about JSON-RPC 2.0 request and notification messages.
  * This class is immutable.
  *
  * <ul>
@@ -25,45 +25,45 @@ public class MessageContext {
 
 
 	/**
-	 * The client hostname, {@code null} if none was specified.
+	 * <p>The client hostname, {@code null} if none was specified.
 	 */
 	private String clientHostName = null;
 
 
 	/**
-	 * The client IP address, {@code null} if none was specified.
+	 * <p>The client IP address, {@code null} if none was specified.
 	 */
 	private String clientInetAddress = null;
 
 
 	/**
-	 * Indicates whether the request was received over a secure channel
+	 * <p>Indicates whether the request was received over a secure channel
 	 * (typically HTTPS).
 	 */
 	private boolean secure = false;
 
 
 	/**
-	 * The authenticated client principals, {@code null} if none were
+	 * <p>The authenticated client principals, {@code null} if none were
 	 * specified.
 	 */
 	private Principal[] principals = null;
 
 
 	/**
-	 * Minimal implementation of the {@link java.security.Principal}
+	 * <p>Minimal implementation of the {@link java.security.Principal}
 	 * interface.
 	 */
 	public class BasicPrincipal implements Principal {
 
 		/**
-		 * The principal name.
+		 * <p>The principal name.
 		 */
 		private String name;
 
 
 		/**
-		 * Creates a new principal.
+		 * <p>Creates a new principal.
 		 *
 		 * @param name The principal name, must not be {@code null} or
 		 *             empty string.
@@ -81,7 +81,7 @@ public class MessageContext {
 
 
 		/**
-		 * Checks for equality.
+		 * <p>Checks for equality.
 		 *
 		 * @param another The object to compare to.
 		 */
@@ -94,7 +94,7 @@ public class MessageContext {
 
 
 		/**
-		 * Returns a hash code for this principal.
+		 * <p>Returns a hash code for this principal.
 		 *
 		 * @return The hash code.
 		 */
@@ -105,7 +105,7 @@ public class MessageContext {
 
 
 		/**
-		 * Returns the principal name.
+		 * <p>Returns the principal name.
 		 *
 		 * @return The principal name.
 		 */
@@ -117,7 +117,7 @@ public class MessageContext {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 request / notification context.
+	 * <p>Creates a new JSON-RPC 2.0 request / notification context.
 	 *
 	 * @param clientHostName    The client host name, {@code null} if
 	 *                          unknown.
@@ -145,7 +145,7 @@ public class MessageContext {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 request / notification context.
+	 * <p>Creates a new JSON-RPC 2.0 request / notification context.
 	 *
 	 * @param clientHostName    The client host name, {@code null} if
 	 *                          unknown.
@@ -175,7 +175,7 @@ public class MessageContext {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 request / notification context. No
+	 * <p>Creates a new JSON-RPC 2.0 request / notification context. No
 	 * authenticated client principal is specified.
 	 *
 	 * @param clientHostName    The client host name, {@code null} if
@@ -195,7 +195,7 @@ public class MessageContext {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 request / notification context. Indicates
+	 * <p>Creates a new JSON-RPC 2.0 request / notification context. Indicates
 	 * an insecure transport (plain HTTP) and no authenticated client
 	 * principal.
 	 *
@@ -214,7 +214,7 @@ public class MessageContext {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 request / notification context. Indicates
+	 * <p>Creates a new JSON-RPC 2.0 request / notification context. Indicates
 	 * an insecure transport (plain HTTP) and no authenticated client
 	 * principal. Not client host name / IP is specified.
 	 */
@@ -225,7 +225,7 @@ public class MessageContext {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 request / notification context from the
+	 * <p>Creates a new JSON-RPC 2.0 request / notification context from the
 	 * specified HTTP request.
 	 *
 	 * @param httpRequest The HTTP request.
@@ -254,7 +254,7 @@ public class MessageContext {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 request / notification context from the
+	 * <p>Creates a new JSON-RPC 2.0 request / notification context from the
 	 * specified URL connection. Use this constructor in cases when the
 	 * HTTP server is the origin of the JSON-RPC 2.0 requests /
 	 * notifications. If the IP address of the HTTP server cannot be
@@ -312,7 +312,7 @@ public class MessageContext {
 
 
 	/**
-	 * Gets the host name of the client that sent the request /
+	 * <p>Gets the host name of the client that sent the request /
 	 * notification.
 	 *
 	 * @return The client host name, {@code null} if unknown.
@@ -324,7 +324,7 @@ public class MessageContext {
 
 
 	/**
-	 * Gets the IP address of the client that sent the request /
+	 * <p>Gets the IP address of the client that sent the request /
 	 * notification.
 	 *
 	 * @return The client IP address, {@code null} if unknown.
@@ -336,7 +336,7 @@ public class MessageContext {
 
 
 	/**
-	 * Indicates whether the request / notification was received over a
+	 * <p>Indicates whether the request / notification was received over a
 	 * secure HTTPS connection.
 	 *
 	 * @return {@code true} If the request was received over HTTPS,
@@ -349,7 +349,7 @@ public class MessageContext {
 
 
 	/**
-	 * Returns the first authenticated client principal, {@code null} if
+	 * <p>Returns the first authenticated client principal, {@code null} if
 	 * none.
 	 *
 	 * @return The first client principal, {@code null} if none.
@@ -364,7 +364,7 @@ public class MessageContext {
 
 
 	/**
-	 * Returns the authenticated client principals, {@code null} if
+	 * <p>Returns the authenticated client principals, {@code null} if
 	 * none.
 	 *
 	 * @return The client principals, {@code null} if none.
@@ -376,7 +376,7 @@ public class MessageContext {
 
 
 	/**
-	 * Returns the first authenticated client principal name, {@code null}
+	 * <p>Returns the first authenticated client principal name, {@code null}
 	 * if none.
 	 *
 	 * @return The first client principal name, {@code null} if none.
@@ -391,7 +391,7 @@ public class MessageContext {
 
 
 	/**
-	 * Returns the authenticated client principal names, {@code null}
+	 * <p>Returns the authenticated client principal names, {@code null}
 	 * if none.
 	 *
 	 * @return The client principal names, {@code null} if none.

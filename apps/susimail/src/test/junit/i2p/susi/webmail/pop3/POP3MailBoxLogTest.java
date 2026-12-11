@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests that the POP3 command echo cannot carry the login credentials into the
+ * <p>Tests that the POP3 command echo cannot carry the login credentials into the
  * log files. The account name and the password are both sent as plain command
  * arguments, and the log page is readable by anyone with console access.
  *
@@ -20,7 +20,7 @@ public class POP3MailBoxLogTest {
     }
 
     /**
-     * Everything else is logged verbatim, so the protocol exchange stays
+     * <p>Everything else is logged verbatim, so the protocol exchange stays
      * greppable when diagnosing a server that will not answer.
      */
     @Test

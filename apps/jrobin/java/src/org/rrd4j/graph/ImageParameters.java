@@ -3,61 +3,62 @@ package org.rrd4j.graph;
 import java.util.function.DoubleUnaryOperator;
 
 /**
+ * <p>
  * Container for image rendering parameters in RRD graphs. Stores dimensions, value ranges, scaling
  * factors, and other rendering configuration.
  */
 class ImageParameters {
     /**
-     * Constructor. A blank parameter set, ready for the image renderer to fill
+     * <p>Constructor. A blank parameter set, ready for the image renderer to fill
      * in the time range, value bounds and unit scaling before drawing.
      */
     ImageParameters() {}
 
-    /** Start and end timestamps for graph range */
+    /** <p>Start and end timestamps for graph range */
     long start, end;
 
-    /** Minimum and maximum values for y-axis range */
+    /** <p>Minimum and maximum values for y-axis range */
     double minval, maxval;
 
-    /** Unit exponent for SI unit scaling */
+    /** <p>Unit exponent for SI unit scaling */
     int unitsexponent;
 
-    /** Base for unit scaling calculations */
+    /** <p>Base for unit scaling calculations */
     double base;
 
-    /** Magnitude factor for unit scaling */
+    /** <p>Magnitude factor for unit scaling */
     double magfact;
 
-    /** SI unit symbol character */
+    /** <p>SI unit symbol character */
     char symbol;
 
-    /** Step size for y-axis grid lines */
+    /** <p>Step size for y-axis grid lines */
     double ygridstep;
 
-    /** Label factor for y-axis */
+    /** <p>Label factor for y-axis */
     int ylabfact;
 
-    /** Number of decimal places for formatting */
+    /** <p>Number of decimal places for formatting */
     double decimals;
 
-    /** Quadrant for MRTG-style scaling */
+    /** <p>Quadrant for MRTG-style scaling */
     int quadrant;
 
-    /** Scaled step size for axis calculations */
+    /** <p>Scaled step size for axis calculations */
     double scaledstep;
 
-    /** Graph dimensions */
+    /** <p>Graph dimensions */
     int xsize, ysize;
 
-    /** Origin coordinates for graph plotting area */
+    /** <p>Origin coordinates for graph plotting area */
     int xorigin, yorigin;
 
-    /** Length available for unit labels */
+    /** <p>Length available for unit labels */
     int unitslength;
 
-    /** Total image dimensions */
+    /** <p>Total image dimensions */
     int xgif, ygif;
 
-    /** Logarithmic function for log-scale graphs */
+    /** <p>Logarithmic function for log-scale graphs */
     DoubleUnaryOperator log;
 }

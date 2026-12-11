@@ -9,7 +9,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.peermanager.PeerProfile;
 
 /**
- * Evicts the least-recently-attested peer from a full routing bucket so the
+ * <p>Evicts the least-recently-attested peer from a full routing bucket so the
  * netdb routing table rotates toward live peers instead of filling with
  * dead-but-unexpired routers. Liveness is the newest of the peer profile's
  * heard-about / heard-from / successful-send times. A peer with no profile
@@ -23,15 +23,15 @@ import net.i2p.router.peermanager.PeerProfile;
 class StaleContactTrimmer implements KBucketTrimmer<Hash> {
 
     /**
-     * How long an entry is protected from eviction even when stale.
+     * <p>How long an entry is protected from eviction even when stale.
      */
     static final long GRACE = 24 * 60 * 60 * 1000L;
 
-    /** Supplies the clock and the peer list. */
+    /** <p>Supplies the clock and the peer list. */
     private final RouterContext _context;
 
     /**
-     * Evict stale entries using this context's clock and peer profiles.
+     * <p>Evict stale entries using this context's clock and peer profiles.
      *
      * @param context the router context, for the clock and profile organizer
      */
@@ -61,7 +61,7 @@ class StaleContactTrimmer implements KBucketTrimmer<Hash> {
     }
 
     /**
-     * The newest contact evidence for a peer, 0 when there is none.
+     * <p>The newest contact evidence for a peer, 0 when there is none.
      * Static and package-visible so ExpireRoutersJob scores staleness the
      * same way.
      *

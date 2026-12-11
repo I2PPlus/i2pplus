@@ -18,7 +18,7 @@ import net.i2p.router.RouterContext;
 import org.junit.Test;
 
 /**
- * Hide news and Show news on the home page are GET links carrying a
+ * <p>Hide news and Show news on the home page are GET links carrying a
  * {@code consoleNonce}, and headers.jsi applies the {@code news} parameter only if that
  * nonce validates against the session's nonce queue. Both emitters minted the nonce with
  * the static rotating {@link CSSHelper#getNonce()}, which is never in that queue, so every
@@ -30,15 +30,15 @@ import org.junit.Test;
 public class NewsStatusNonceTest {
 
     /**
-     * Fixture group for the news toggle nonce; it holds no state.
+     * <p>Fixture group for the news toggle nonce; it holds no state.
      */
     public NewsStatusNonceTest() {}
 
-    /** The nonce as it is written into the toggle link. */
+    /** <p>The nonce as it is written into the toggle link. */
     private static final Pattern NONCE = Pattern.compile("consoleNonce=([^&\"]+)");
 
     /**
-     * A rendered status block's toggle link has to validate against the session it was
+     * <p>A rendered status block's toggle link has to validate against the session it was
      * rendered for - that is the only check headers.jsi makes before it calls
      * {@link CSSHelper#setNews(String)}.
      */
@@ -52,7 +52,7 @@ public class NewsStatusNonceTest {
     }
 
     /**
-     * What the link used to carry, and why the click did nothing: the static nonce is a
+     * <p>What the link used to carry, and why the click did nothing: the static nonce is a
      * different value space from the session queue, so it can never validate.
      */
     @Test
@@ -63,7 +63,7 @@ public class NewsStatusNonceTest {
     }
 
     /**
-     * A sessionless caller - the static {@link NewsHelper#status(RouterContext)} form -
+     * <p>A sessionless caller - the static {@link NewsHelper#status(RouterContext)} form -
      * still gets a nonce, the static one, so the link renders rather than disappearing.
      */
     @Test
@@ -72,7 +72,7 @@ public class NewsStatusNonceTest {
     }
 
     /**
-     * A context with news already downloaded, so the status block renders the toggle link
+     * <p>A context with news already downloaded, so the status block renders the toggle link
      * at all, and with both stamps stored, so nothing reaches for the router to re-derive
      * and save them.
      *
@@ -88,7 +88,7 @@ public class NewsStatusNonceTest {
     }
 
     /**
-     * The nonce out of the first toggle link in the rendered block.
+     * <p>The nonce out of the first toggle link in the rendered block.
      *
      * @param html the rendered status block
      * @return the nonce the link carries, or null if it rendered no link
@@ -99,7 +99,7 @@ public class NewsStatusNonceTest {
     }
 
     /**
-     * Minimal session backed by a map, the way a live one holds the nonce queue.
+     * <p>Minimal session backed by a map, the way a live one holds the nonce queue.
      */
     private static class MapSession implements HttpSession {
         private final Map<String, Object> _attrs = new ConcurrentHashMap<>();

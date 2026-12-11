@@ -14,7 +14,7 @@ import net.i2p.data.DataStructure;
 import net.i2p.data.StructureTest;
 
 /**
- * Tests AbuseSeverity data structure serialization.
+ * <p>Tests AbuseSeverity data structure serialization.
  *
  */
 public class AbuseSeverityTest extends StructureTest {

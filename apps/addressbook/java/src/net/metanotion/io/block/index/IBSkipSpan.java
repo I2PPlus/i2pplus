@@ -8,7 +8,7 @@ import net.metanotion.util.skiplist.SkipList;
 import net.metanotion.util.skiplist.SkipSpan;
 
 /**
- * Memory-efficient SkipList span implementation (I2P version).
+ * <p>Memory-efficient SkipList span implementation (I2P version).
  *
  * <p>Stores only first key in memory to reduce memory usage.
  * Loads keys and values from disk on-demand during operations.</p>
@@ -32,11 +32,11 @@ import net.metanotion.util.skiplist.SkipSpan;
  */
 public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K, V> {
 
-    /** Smallest key held in this span. */
+    /** <p>Smallest key held in this span. */
     private K firstKey;
 
     /**
-     * Create a new span instance for a page split.
+     * <p>Create a new span instance for a page split.
      *
      * @param sl the parent skip list
      * @return the new span
@@ -58,7 +58,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Flush to disk and null out in-memory keys and values, saving only the first key
+     * <p>Flush to disk and null out in-memory keys and values, saving only the first key
      */
     @Override
     public void flush() {
@@ -79,7 +79,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * I2P - second half of load()
+     * <p>I2P - second half of load()
      * Load the whole span's keys and values into memory
      */
     @Override
@@ -92,7 +92,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Must already be seeked to the end of the span header
+     * <p>Must already be seeked to the end of the span header
      * via loadInit() or {@link #seekData()}
      *
      * @throws IOException if the span's data pages cannot be read
@@ -121,7 +121,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Seek past the span header
+     * <p>Seek past the span header
      *
      * @throws IOException if the span was killed or its magic number is wrong
      */
@@ -137,7 +137,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Seek to the start of the span and load the data
+     * <p>Seek to the start of the span and load the data
      * Package private so BSkipIterator can call it
      * @throws IOException if the span was killed, its magic is wrong, or a record page cannot be read
      */
@@ -147,7 +147,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Linear search through the span in the file for the value.
+     * <p>Linear search through the span in the file for the value.
      *
      * @param key the key to search for
      * @return the value stored under {@code key}, or null if not found
@@ -226,13 +226,13 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
         return null;
     }
 
-        /** Nothing to repair in a B-skip span. */
+        /** <p>Nothing to repair in a B-skip span. */
         private void repair() {
     /* no-op */
     }
 
     /**
-     * Recreates a span from the file.
+     * <p>Recreates a span from the file.
      *
      * @param bf the block file
      * @param bsl the B-skip list
@@ -242,7 +242,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Opens the span on the given page and chains the remaining span pages of the list.
+     * <p>Opens the span on the given page and chains the remaining span pages of the list.
      *
      * @param bf the block file
      * @param bsl the B-skip list
@@ -322,7 +322,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Does not call super, we always store first key here
+     * <p>Does not call super, we always store first key here
      */
     @Override
     public K firstKey() {
@@ -330,6 +330,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
+     * <p>
      * Load whole span from file, do the operation, flush out, then null out in-memory data again.
      * This is called only via {@link SkipList}.find()
      * @return the span carrying the matching key, with search[0] set to its
@@ -349,7 +350,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
-     * Linear search if in file, Binary search if in memory
+     * <p>Linear search if in file, Binary search if in memory
      */
     @Override
     public V get(K key) {
@@ -364,6 +365,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
+     * <p>
      * Load whole span from file, do the operation, flush out, then null out in-memory data again.
      */
     @Override
@@ -379,6 +381,7 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
     }
 
     /**
+     * <p>
      * Load whole span from file, do the operation, flush out, then null out in-memory data again.
      */
     @Override

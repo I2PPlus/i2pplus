@@ -24,30 +24,30 @@ import java.util.zip.GZIPOutputStream;
 
 import java.nio.charset.StandardCharsets;
 /**
- * File-based log writer thread that pulls log records from the LogManager,
+ * <p>File-based log writer thread that pulls log records from the LogManager,
  * writes them to the current logfile, and rotates the logs as necessary.
  *
  * @since 0.9.26 moved from {@link LogWriter}
  */
 class FileLogWriter extends LogWriter {
-    /** The writer for the current log file, volatile as it changes on rotation. */
+    /** <p>The writer for the current log file, volatile as it changes on rotation. */
     private volatile Writer _currentOut;
-    /** Number of the current rotation. */
+    /** <p>Number of the current rotation. */
     private int _rotationNum = -1;
-    /** The file being written now. */
+    /** <p>The file being written now. */
     private File _currentFile;
-    /** Bytes written to the current file. */
+    /** <p>Bytes written to the current file. */
     private long _numBytesInCurrentFile;
-    /** True to make the log files group readable. */
+    /** <p>True to make the log files group readable. */
     private boolean _groupReadable;
 
-    /** Most disk full errors logged. */
+    /** <p>Most disk full errors logged. */
     private static final int MAX_DISKFULL_MESSAGES = 8;
-    /** Disk full errors logged so far. */
+    /** <p>Disk full errors logged so far. */
     private int _diskFullMessageCount;
 
     /**
-     * Creates a writer that drains log records to rotating files on disk.
+     * <p>Creates a writer that drains log records to rotating files on disk.
      * @param manager the LogManager this writer drains records from; its
      *                configuration supplies the log directory and rotation settings
      */
@@ -56,7 +56,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * File may not exist or have old logs in it if not opened yet.
+     * <p>File may not exist or have old logs in it if not opened yet.
      *
      * @return non-null
      */
@@ -70,7 +70,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Whether the group can traverse (search) an existing directory. Group
+     * <p>Whether the group can traverse (search) an existing directory. Group
      * execute on the directory is what allows a group-readable file inside it to
      * be opened, so this is the check that decides whether group-readable log
      * files are actually reachable.
@@ -95,7 +95,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Write the record and its formatted text, using the record's priority.
+     * <p>Write the record and its formatted text, using the record's priority.
      */
     @Override
     protected synchronized void writeRecord(LogRecord rec, String formatted) {
@@ -103,7 +103,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Write the formatted record text at the given priority.
+     * <p>Write the formatted record text at the given priority.
      */
     @Override
     protected synchronized void writeRecord(int priority, String val) {
@@ -127,7 +127,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Flush the log file writer.
+     * <p>Flush the log file writer.
      *
      * @since 0.9.19
      */
@@ -141,7 +141,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Close the log file writer.
+     * <p>Close the log file writer.
      *
      * @since 0.9.19 renamed from closeFile()
      */
@@ -151,7 +151,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Gzip the closed file.
+     * <p>Gzip the closed file.
      *
      * @param currentFile the log file just closed, gzipped if it is large enough
      * @param threadGzipper if true, spin off a thread
@@ -176,7 +176,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Rotate to the next file (or the first file if this is the first call)
+     * <p>Rotate to the next file (or the first file if this is the first call)
      * <p>
      * Caller must synch.
      */
@@ -227,7 +227,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Next file in the rotation.
+     * <p>Next file in the rotation.
      * <p>
      * Caller must sync.
      *
@@ -259,7 +259,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Retrieve the first file, updating the rotation number accordingly
+     * <p>Retrieve the first file, updating the rotation number accordingly
      * <p>
      * Caller must synch.
      *
@@ -310,7 +310,7 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Puts the rotation number into the file name.
+     * <p>Puts the rotation number into the file name.
      *
      * @param pattern the name with a hash placeholder
      * @param num the rotation number
@@ -328,18 +328,18 @@ class FileLogWriter extends LogWriter {
     }
 
     /**
-     * Gzips a rotated log file in the background.
+     * <p>Gzips a rotated log file in the background.
      *
      * @since 0.9.55
      */
     private static class Gzipper extends I2PAppThread {
-        /** The file to compress. */
+        /** <p>The file to compress. */
         private final File _f;
-        /** True to make the result group readable. */
+        /** <p>True to make the result group readable. */
         private final boolean _groupReadable;
 
         /**
-         * Creates a background thread that gzips one rotated log file.
+         * <p>Creates a background thread that gzips one rotated log file.
          *
          * @param f the rotated log file to compress
          * @param groupReadable apply 660 perms to the compressed file
@@ -351,7 +351,7 @@ class FileLogWriter extends LogWriter {
         }
 
         /**
-         * Compress the rotated log file.
+         * <p>Compress the rotated log file.
          */
         @Override
         public void run() {
@@ -359,7 +359,7 @@ class FileLogWriter extends LogWriter {
         }
 
         /**
-         * Compress the log file to a .gz file.
+         * <p>Compress the log file to a .gz file.
          */
         public void compress() {
             File to = new File(_f.getPath() + ".gz");

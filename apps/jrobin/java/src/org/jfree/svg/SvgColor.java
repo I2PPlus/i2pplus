@@ -3,7 +3,7 @@ package org.jfree.svg;
 import java.awt.Color;
 
 /**
- * Parses the CSS colour forms allowed for graph theme variables.
+ * <p>Parses the CSS colour forms allowed for graph theme variables.
  *
  * <p>Graph colours are moving from values hard-coded into the SVG to CSS custom
  * properties, so a theme can set them by name. That means the server has to read
@@ -30,11 +30,11 @@ import java.awt.Color;
  */
 public final class SvgColor {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private SvgColor() {}
 
     /**
-     * Parse a CSS colour.
+     * <p>Parse a CSS colour.
      *
      * @param value the text to parse, may be null
      * @return the colour, or null if {@code value} is not a form this understands
@@ -54,7 +54,7 @@ public final class SvgColor {
     }
 
     /**
-     * Convert hex digits to a color.
+     * <p>Convert hex digits to a color.
      *
      * @param digits the text after '#', 3, 4, 6 or 8 characters
      * @return the color, or null if the digits are not valid hex
@@ -84,7 +84,7 @@ public final class SvgColor {
     }
 
     /**
-     * Parses an rgb(...) colour value.
+     * <p>Parses an rgb(...) colour value.
      *
      * @param text the functional notation to parse
      * @return the colour, null if malformed
@@ -123,7 +123,7 @@ public final class SvgColor {
     }
 
     /**
-     * Parses one colour channel, percent or 0-255.
+     * <p>Parses one colour channel, percent or 0-255.
      *
      * @param part the text to parse
      * @return the channel value, null if malformed
@@ -139,7 +139,7 @@ public final class SvgColor {
     }
 
     /**
-     * Parse a decimal without {@code Float.parseFloat}, so a stray character yields
+     * <p>Parse a decimal without {@code Float.parseFloat}, so a stray character yields
      * null instead of an exception propagating out of a theme lookup.
      *
      * @param s the text to parse
@@ -167,7 +167,7 @@ public final class SvgColor {
     }
 
     /**
-     * Limits a fraction to the range 0 to 1.
+     * <p>Limits a fraction to the range 0 to 1.
      *
      * @param f the fraction to clamp, 0 to 1
      * @return the clamped fraction
@@ -178,7 +178,7 @@ public final class SvgColor {
     }
 
     /**
-     * Gives the value of one hex digit.
+     * <p>Gives the value of one hex digit.
      *
      * @param c the character to convert
      * @return its value, -1 if not a hex digit
@@ -191,7 +191,7 @@ public final class SvgColor {
     }
 
     /**
-     * Render a colour the way a theme author would write it: hex, shortened to the
+     * <p>Render a colour the way a theme author would write it: hex, shortened to the
      * smallest form that is still exact, with alpha appended when not opaque.
      *
      * @param color the colour to render, may be null
@@ -214,7 +214,7 @@ public final class SvgColor {
     }
 
     /**
-     * Checks whether a byte can be written as a doubled hex digit.
+     * <p>Checks whether a byte can be written as a doubled hex digit.
      *
      * @param v the value to check
      * @return true if the short hex form applies
@@ -224,7 +224,7 @@ public final class SvgColor {
     }
 
     /**
-     * Writes one byte as two hex digits.
+     * <p>Writes one byte as two hex digits.
      *
      * @param v the value to write
      * @return the hex text
@@ -234,7 +234,7 @@ public final class SvgColor {
     }
 
     /**
-     * Writes one nibble as a hex digit.
+     * <p>Writes one nibble as a hex digit.
      *
      * @param v the nibble, 0 to 15
      * @return the hex digit for it

@@ -21,22 +21,22 @@ import net.i2p.util.Log;
  */
 public class UpdateHandler {
     /**
-     * Router context backing this handler's update pages.
+     * <p>Router context backing this handler's update pages.
      */
     protected RouterContext _context;
     /**
-     * Log scoped to this handler's class.
+     * <p>Log scoped to this handler's class.
      */
     protected Log _log;
-    /** What the form asked for. */
+    /** <p>What the form asked for. */
     private String _action;
-    /** Nonce proving the form came from this router. */
+    /** <p>Nonce proving the form came from this router. */
     private String _nonce;
-    /** Session the update is being checked on. */
+    /** <p>Session the update is being checked on. */
     private HttpSession _session;
 
     /**
-     * For form validation.
+     * <p>For form validation.
      *
      * @param session the console HTTP session the nonce is validated against
      * @since 0.9.69
@@ -44,12 +44,12 @@ public class UpdateHandler {
     public void storeSession(HttpSession session) { _session = session; }
 
     /**
-     * Binds the router context taken from the servlet context.
+     * <p>Binds the router context taken from the servlet context.
      */
     public UpdateHandler() {this(ContextHelper.getContext(null));}
 
     /**
-     * Binds the given router context and takes its log from it.
+     * <p>Binds the given router context and takes its log from it.
      *
      * @param ctx router context whose log manager backs this handler
      */
@@ -59,7 +59,7 @@ public class UpdateHandler {
     }
 
     /**
-     * Fetch the update manager that the update pages write to, without starting it.
+     * <p>Fetch the update manager that the update pages write to, without starting it.
      *
      * @param ctx router context whose client app manager holds the update manager
      * @return null if not found
@@ -72,7 +72,7 @@ public class UpdateHandler {
     }
 
     /**
-     * Configure this bean to query a particular router context.
+     * <p>Configure this bean to query a particular router context.
      *
      * @param contextId beginning few characters of the routerHash, or null to pick
      * the first one we come across.
@@ -85,7 +85,7 @@ public class UpdateHandler {
     }
 
     /**
-     * These two can be set in either order, so call {@link #checkUpdateAction()} twice.
+     * <p>These two can be set in either order, so call {@link #checkUpdateAction()} twice.
      *
      * @param val the update action name submitted by the form
      */
@@ -95,7 +95,7 @@ public class UpdateHandler {
     }
 
     /**
-     * Records the submitted nonce and re-checks the pending action.
+     * <p>Records the submitted nonce and re-checks the pending action.
      *
      * @param nonce the nonce submitted by the form, checked against the issued one
      */
@@ -105,7 +105,7 @@ public class UpdateHandler {
     }
 
     /**
-     * Alias for setUpdateNonce for session-based nonce support.
+     * <p>Alias for setUpdateNonce for session-based nonce support.
      *
      * @param nonce the nonce submitted by the form, checked against the session
      * @since 0.9.69
@@ -116,7 +116,7 @@ public class UpdateHandler {
     }
 
     /**
-     * These two can be set in either order, so call checkUpdateAction() twice
+     * <p>These two can be set in either order, so call checkUpdateAction() twice
      * {@link #storeSession(HttpSession)} MUST be called first.
      */
     private void checkUpdateAction() {
@@ -140,7 +140,7 @@ public class UpdateHandler {
     }
 
     /**
-     * Starts an update of the given kind.
+     * <p>Starts an update of the given kind.
      *
      * @param type what to update
      */

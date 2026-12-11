@@ -7,7 +7,7 @@ import net.i2p.util.PasswordManager;
 
 /**
  *
- * This is the "default" implementation of the SAMSecureSession @interface
+ * <p>This is the "default" implementation of the SAMSecureSession @interface
  * that behaves exactly like SAM without interactive authentication. It uses
  * the i2cp username and password properties for authentication. Implementers
  * can add their own means of authentication by substituting this interface
@@ -16,17 +16,17 @@ import net.i2p.util.PasswordManager;
  * @since 1.8.0
  */
 public class SAMSecureSession implements SAMSecureSessionInterface {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log = I2PAppContext.getGlobalContext().logManager().getLog(SAMHandlerFactory.class);
 
     /**
-     * The only field is the logger, which the field initialiser takes from the global
+     * <p>The only field is the logger, which the field initialiser takes from the global
      * context, so a bare instance is ready to authenticate.
      */
     public SAMSecureSession() {}
 
     /**
-     * Authenticate based on the i2cp username/password.
+     * <p>Authenticate based on the i2cp username/password.
      *
      * @param i2cpProps the I2CP session properties
      * @param props the SAM connection properties containing USER and PASSWORD

@@ -5,7 +5,7 @@ import java.util.Set;
 import org.rrd4j.ConsolFun;
 
 /**
- * Class to represent fetch request. For the complete explanation of all fetch parameters consult
+ * <p>Class to represent fetch request. For the complete explanation of all fetch parameters consult
  * RRDTool's <a href="http://oss.oetiker.ch/rrdtool/doc/rrdfetch.en.html" target="man">rrdfetch man
  * page</a>.
  *
@@ -15,21 +15,21 @@ import org.rrd4j.ConsolFun;
  *
  */
 public class FetchRequest {
-    /** The database being read. */
+    /** <p>The database being read. */
     private final RrdDb parentDb;
-    /** Consolidation function to read with. */
+    /** <p>Consolidation function to read with. */
     private final ConsolFun consolFun;
-    /** First time to fetch. */
+    /** <p>First time to fetch. */
     private final long fetchStart;
-    /** Last time to fetch. */
+    /** <p>Last time to fetch. */
     private final long fetchEnd;
-    /** Spacing between fetched values, in seconds. */
+    /** <p>Spacing between fetched values, in seconds. */
     private final long resolution;
-    /** Data sources to fetch, all if empty. */
+    /** <p>Data sources to fetch, all if empty. */
     private String[] filter;
 
     /**
-     * Create a fetch request covering the given time range.
+     * <p>Create a fetch request covering the given time range.
      *
      * @param parentDb the parent RrdDb
      * @param consolFun the consolidation function
@@ -66,7 +66,7 @@ public class FetchRequest {
     }
 
     /**
-     * Sets request filter in order to fetch data only for the specified array of datasources
+     * <p>Sets request filter in order to fetch data only for the specified array of datasources
      * (datasource names). If not set (or set to null), fetched data will contain values of all
      * datasources defined in the corresponding RRD. To fetch data only from selected datasources,
      * specify an array of datasource names as method argument.
@@ -78,7 +78,7 @@ public class FetchRequest {
     }
 
     /**
-     * Sets request filter in order to fetch data only for the specified set of datasources
+     * <p>Sets request filter in order to fetch data only for the specified set of datasources
      * (datasource names). If the filter is not set (or set to null), fetched data will contain
      * values of all datasources defined in the corresponding RRD. To fetch data only from selected
      * datasources, specify a set of datasource names as method argument.
@@ -90,6 +90,7 @@ public class FetchRequest {
     }
 
     /**
+     * <p>
      * Sets request filter in order to fetch data only for a single datasource (datasource name). If
      * not set (or set to null), fetched data will contain values of all datasources defined in the
      * corresponding RRD. To fetch data for a single datasource only, specify an array of datasource
@@ -102,7 +103,7 @@ public class FetchRequest {
     }
 
     /**
-     * Returns request filter. See {@link #setFilter(String...) setFilter()} for complete
+     * <p>Returns request filter. See {@link #setFilter(String...) setFilter()} for complete
      * explanation.
      *
      * @return Request filter (array of datasource names), null if not set.
@@ -112,7 +113,7 @@ public class FetchRequest {
     }
 
     /**
-     * Returns consolidation function to be used during the fetch process.
+     * <p>Returns consolidation function to be used during the fetch process.
      *
      * @return the ConsolFun used to consolidate fetched archive rows, never
      *         null as the constructor rejects one
@@ -122,7 +123,7 @@ public class FetchRequest {
     }
 
     /**
-     * Returns starting timestamp to be used for the fetch request.
+     * <p>Returns starting timestamp to be used for the fetch request.
      *
      * @return Starting timestamp in seconds.
      */
@@ -131,7 +132,7 @@ public class FetchRequest {
     }
 
     /**
-     * Returns ending timestamp to be used for the fetch request.
+     * <p>Returns ending timestamp to be used for the fetch request.
      *
      * @return Ending timestamp in seconds.
      */
@@ -140,7 +141,7 @@ public class FetchRequest {
     }
 
     /**
-     * Returns fetch resolution to be used for the fetch request.
+     * <p>Returns fetch resolution to be used for the fetch request.
      *
      * @return Fetch resolution in seconds.
      */
@@ -149,7 +150,7 @@ public class FetchRequest {
     }
 
     /**
-     * Dumps the content of fetch request using the syntax of RRDTool's fetch command.
+     * <p>Dumps the content of fetch request using the syntax of RRDTool's fetch command.
      *
      * @return Fetch request dump.
      */
@@ -166,7 +167,7 @@ public class FetchRequest {
     }
 
     /**
-     * Render this request as the equivalent rrdtool fetch command.
+     * <p>Render this request as the equivalent rrdtool fetch command.
      *
      * @return the rrdtool command string
      */
@@ -175,6 +176,7 @@ public class FetchRequest {
     }
 
     /**
+     * <p>
      * Returns data from the underlying RRD and puts it in a single {@link org.rrd4j.core.FetchData
      * FetchData} object.
      *
@@ -186,7 +188,7 @@ public class FetchRequest {
     }
 
     /**
-     * Returns the underlying RrdDb object.
+     * <p>Returns the underlying RrdDb object.
      *
      * @return RrdDb object used to create this FetchRequest object.
      */

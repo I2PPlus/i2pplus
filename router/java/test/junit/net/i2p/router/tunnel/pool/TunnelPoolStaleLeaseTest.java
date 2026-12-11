@@ -23,7 +23,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests that a published LeaseSet is checked against the tunnels the pool still
+ * <p>Tests that a published LeaseSet is checked against the tunnels the pool still
  * holds, through {@link TunnelPool#countLeasesWithoutTunnel(LeaseSet)} and its
  * identity predicate {@link TunnelPool#holdsTunnelFor(List, Lease)}.
  *
@@ -45,19 +45,19 @@ import net.i2p.router.tunnel.TunnelCreatorConfig;
 public class TunnelPoolStaleLeaseTest {
 
     /**
-     * JUnit creates one instance per test method; pools and tunnels are built
+     * <p>JUnit creates one instance per test method; pools and tunnels are built
      * per call from a shared context, so the instance carries no state.
      */
     public TunnelPoolStaleLeaseTest() {
     }
 
-    /** Shared router context for the pools and tunnels this test builds. */
+    /** <p>Shared router context for the pools and tunnels this test builds. */
     private static RouterContext _ctx;
-    /** One minute in milliseconds, for the lifetimes below. */
+    /** <p>One minute in milliseconds, for the lifetimes below. */
     private static final long MINUTE = 60 * 1000L;
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -65,7 +65,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * A client inbound pool wanting the given number of tunnels.
+     * <p>A client inbound pool wanting the given number of tunnels.
      *
      * @param quantity tunnels the pool is configured to hold
      * @return a pool over the shared context, never null
@@ -79,7 +79,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * A one-hop inbound tunnel with the given identity, owned by the pool.
+     * <p>A one-hop inbound tunnel with the given identity, owned by the pool.
      *
      * @param owner the pool that will hold it, so the config's pool lookups
      *              resolve the way they do in the running router
@@ -99,7 +99,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -114,7 +114,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * A published LeaseSet advertising one lease per tunnel given, all ending at
+     * <p>A published LeaseSet advertising one lease per tunnel given, all ending at
      * the same instant so no date difference can change the answer.
      *
      * @param tunnels the tunnels the set was minted from
@@ -134,7 +134,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * Installs tunnels in the pool as if those builds had just completed.
+     * <p>Installs tunnels in the pool as if those builds had just completed.
      *
      * @param pool the pool to install into
      * @param tunnels tunnels to install, each already owned by this pool
@@ -148,7 +148,7 @@ public class TunnelPoolStaleLeaseTest {
     // ---- the identity predicate ----
 
     /**
-     * A lease is satisfied by the tunnel whose gateway and receive tunnel id it
+     * <p>A lease is satisfied by the tunnel whose gateway and receive tunnel id it
      * names - the same key the lease-rotation path matches on.
      */
     @Test
@@ -160,7 +160,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * The same receive tunnel id behind a different gateway is a different path,
+     * <p>The same receive tunnel id behind a different gateway is a different path,
      * so it does not satisfy the lease.  One peer can gateway several tunnels of
      * a destination, and only the id says which one a client reaches.
      */
@@ -174,7 +174,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * The same gateway with a different receive tunnel id is a tunnel a client
+     * <p>The same gateway with a different receive tunnel id is a tunnel a client
      * has no way to reach through that lease.
      */
     @Test
@@ -187,7 +187,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * Nothing to match against is never a match: a null lease, a null list and
+     * <p>Nothing to match against is never a match: a null lease, a null list and
      * an empty pool all answer false rather than throwing, because the caller
      * counts misses and a thrown exception would stop the re-mint entirely.
      */
@@ -202,7 +202,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * A lease missing either half of its identity cannot be matched, and counts
+     * <p>A lease missing either half of its identity cannot be matched, and counts
      * as unmatched rather than matching every tunnel that shares the half it has.
      */
     @Test
@@ -225,7 +225,7 @@ public class TunnelPoolStaleLeaseTest {
     // ---- the pool-side count ----
 
     /**
-     * A set minted from the tunnels the pool still holds is not stale, which is
+     * <p>A set minted from the tunnels the pool still holds is not stale, which is
      * the steady state the count must leave alone.
      */
     @Test
@@ -238,7 +238,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * The regression: replacing one tunnel leaves the published copy advertising
+     * <p>The regression: replacing one tunnel leaves the published copy advertising
      * a gateway with nothing behind it, and the count has to see exactly one.
      */
     @Test
@@ -252,7 +252,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * The case that made a destination unreachable while it looked healthy: the
+     * <p>The case that made a destination unreachable while it looked healthy: the
      * pool rebuilt every inbound tunnel, so all published leases were dead, and
      * the set still advertised a full complement with a long expiry.
      */
@@ -268,7 +268,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * Nothing published yet is not a stale copy - there is no wrong advertisement
+     * <p>Nothing published yet is not a stale copy - there is no wrong advertisement
      * to correct, and the mint path handles the empty case.
      */
     @Test
@@ -279,7 +279,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * A revoked or empty published set has no lease to be wrong about.
+     * <p>A revoked or empty published set has no lease to be wrong about.
      */
     @Test
     public void anEmptyPublishedSetIsNotStale() {
@@ -289,7 +289,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * A tunnel that failed its tests but is still held still satisfies its
+     * <p>A tunnel that failed its tests but is still held still satisfies its
      * lease: the gateway mapping stays installed until the tunnel is removed, so
      * that lease is degraded, not dead, and the count must not call it stale.
      * This pins the choice - staleness is about presence in the pool, not about
@@ -311,7 +311,7 @@ public class TunnelPoolStaleLeaseTest {
     }
 
     /**
-     * The tunnels a lease is matched against are read once, under the pool's
+     * <p>The tunnels a lease is matched against are read once, under the pool's
      * lock, so a build landing mid-count cannot be seen twice or not at all.
      */
     @Test

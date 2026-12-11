@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins {@code NetworkSettingHandler.autoIpValue(String)}: the fold an auto-IP
+ * <p>Pins {@code NetworkSettingHandler.autoIpValue(String)}: the fold an auto-IP
  * parameter goes through before it is compared and saved must not depend on the
  * JVM's default locale.
  *
@@ -27,30 +27,30 @@ import org.junit.Test;
  */
 public class AutoIpValueLocaleTest {
 
-    /** The JVM's default locale, put back after any case that changes it. */
+    /** <p>The JVM's default locale, put back after any case that changes it. */
     private Locale _saved;
 
     /**
-     * Runs the cases; the rule under test is a static function. Saves the
+     * <p>Runs the cases; the rule under test is a static function. Saves the
      * default locale so a case that changes it cannot leak into another test.
      *
      * @since 0.9.72+
      */
     public AutoIpValueLocaleTest() {}
 
-    /** Remembers the JVM default locale before any case changes it. */
+    /** <p>Remembers the JVM default locale before any case changes it. */
     @Before
     public void saveLocale() {
         _saved = Locale.getDefault();
     }
 
-    /** Puts the JVM default locale back. */
+    /** <p>Puts the JVM default locale back. */
     @After
     public void restoreLocale() {
         Locale.setDefault(_saved);
     }
 
-    /** The ordinary case, in the ordinary locale: trimmed and lower-cased. */
+    /** <p>The ordinary case, in the ordinary locale: trimmed and lower-cased. */
     @Test
     public void valueIsTrimmedAndLowercased() {
         Locale.setDefault(Locale.US);
@@ -59,7 +59,7 @@ public class AutoIpValueLocaleTest {
     }
 
     /**
-     * The NTCP accepted set is still reachable from an upper-case input under
+     * <p>The NTCP accepted set is still reachable from an upper-case input under
      * Turkish. None of these values carries an ASCII {@code I}, so the default
      * locale happens to fold them correctly; the point of the case is that the
      * comparison and the saved value come from one ASCII fold.
@@ -73,7 +73,7 @@ public class AutoIpValueLocaleTest {
     }
 
     /**
-     * The SSU accepted set likewise, including the mixed-case form a client may
+     * <p>The SSU accepted set likewise, including the mixed-case form a client may
      * send: every accepted value is ASCII, so the fold has to stay ASCII for the
      * {@code equals()} comparisons on both the client's value and the stored one
      * to line up.
@@ -88,7 +88,7 @@ public class AutoIpValueLocaleTest {
     }
 
     /**
-     * Azerbaijani folds the same way as Turkish, so the same input has to hold
+     * <p>Azerbaijani folds the same way as Turkish, so the same input has to hold
      * there too.
      */
     @Test
@@ -98,7 +98,7 @@ public class AutoIpValueLocaleTest {
     }
 
     /**
-     * The fold is the same one on both sides of the comparison: the value the
+     * <p>The fold is the same one on both sides of the comparison: the value the
      * handler compares against {@code router.config} and the value it writes
      * there are produced identically, in any locale.
      */
@@ -111,7 +111,7 @@ public class AutoIpValueLocaleTest {
     }
 
     /**
-     * A value that is only whitespace folds to the empty string, which is not in
+     * <p>A value that is only whitespace folds to the empty string, which is not in
      * either accepted set and is therefore rejected rather than saved.
      */
     @Test
@@ -121,7 +121,7 @@ public class AutoIpValueLocaleTest {
     }
 
     /**
-     * The fold stays ASCII. No accepted value carries an ASCII {@code I} today -
+     * <p>The fold stays ASCII. No accepted value carries an ASCII {@code I} today -
      * always, true, false, ssu and the local/upnp prefixes - so this is a guard,
      * not a regression pin: under tr or az an ASCII {@code I} folds to a dotless
      * {@code ı}, which matches nothing, and whoever widens either accepted set

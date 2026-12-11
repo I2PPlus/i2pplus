@@ -15,25 +15,25 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 
 /**
- * Defines the message a router sends to another router in response to a
+ * <p>Defines the message a router sends to another router in response to a
  * search (DatabaseFindNearest or DatabaseLookup) when it doesn't have the value,
  * specifying what routers it would search.
  *
  */
 public class DatabaseSearchReplyMessage extends FastI2NPMessageImpl {
     /**
-     * I2NP message type ID written to the wire header.
+     * <p>I2NP message type ID written to the wire header.
      */
     public final static int MESSAGE_TYPE = 3;
-    /** The hash that was looked up. */
+    /** <p>The hash that was looked up. */
     private Hash _key;
-    /** The peers found, closest first. */
+    /** <p>The peers found, closest first. */
     private final List<Hash> _peerHashes;
-    /** The router sending the reply. */
+    /** <p>The router sending the reply. */
     private Hash _from;
 
     /**
-     * Builds a reply carrying no peers yet, with the list ready to fill.
+     * <p>Builds a reply carrying no peers yet, with the list ready to fill.
      *
      * @param context the context to use for the message
      */
@@ -44,13 +44,13 @@ public class DatabaseSearchReplyMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Defines the key being searched for.
+     * <p>Defines the key being searched for.
      * @return the search key
      */
     public Hash getSearchKey() { return _key; }
 
     /**
-     * Assigns the key being searched for.
+     * <p>Assigns the key being searched for.
      *
      * @param key the hash being searched for; it may only be assigned once
      * @throws IllegalStateException if key previously set, to protect saved checksum
@@ -62,40 +62,40 @@ public class DatabaseSearchReplyMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The number of peer hashes included in the reply.
+     * <p>The number of peer hashes included in the reply.
      *
      * @return the num replies
      */
     public int getNumReplies() { return _peerHashes.size(); }
     /**
-     * The peer hash at the given index.
+     * <p>The peer hash at the given index.
      *
      * @param index the position of the wanted peer hash in the reply list
      * @return the router hash found at that index in the reply list
      */
     public Hash getReply(int index) { return _peerHashes.get(index); }
     /**
-     * Adds a peer hash to the reply.
+     * <p>Adds a peer hash to the reply.
      *
      * @param peer the hash of the router answering the search, appended to the reply list
      */
     public void addReply(Hash peer) { _peerHashes.add(peer); }
 
     /**
-     * The router that sent this reply.
+     * <p>The router that sent this reply.
      *
      * @return the from hash
      */
     public Hash getFromHash() { return _from; }
     /**
-     * Assigns the router that sent this reply.
+     * <p>Assigns the router that sent this reply.
      *
      * @param from the hash of the router whose database was searched
      */
     public void setFromHash(Hash from) { _from = from; }
 
     /**
-     * Reads the message fields from the byte array.
+     * <p>Reads the message fields from the byte array.
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         if (type != MESSAGE_TYPE) throw new I2NPMessageException("Message type is incorrect for this message");
@@ -127,12 +127,12 @@ public class DatabaseSearchReplyMessage extends FastI2NPMessageImpl {
             throw new I2NPMessageException("buffer overrun");
     }
 
-    /** Calculate the message body's length (not including the header and footer). */
+    /** <p>Calculate the message body's length (not including the header and footer). */
     protected int calculateWrittenLength() {
         return Hash.HASH_LENGTH + 1 + getNumReplies()*Hash.HASH_LENGTH + Hash.HASH_LENGTH;
     }
 
-    /** Write the message body to the output array, starting at the given index. */
+    /** <p>Write the message body to the output array, starting at the given index. */
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
         if (_key == null)
             throw new I2NPMessageException("Key in reply to not specified");
@@ -152,14 +152,14 @@ public class DatabaseSearchReplyMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The message type.
+     * <p>The message type.
      *
      * @return the I2NP message type ID, always {@link #MESSAGE_TYPE}
      */
     public int getType() { return MESSAGE_TYPE; }
 
     /**
-     * Compares this message to another for equality of all fields.
+     * <p>Compares this message to another for equality of all fields.
      */
     @Override
     public boolean equals(Object object) {
@@ -174,7 +174,7 @@ public class DatabaseSearchReplyMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Hash code calculated from the message fields.
+     * <p>Hash code calculated from the message fields.
      *
      * @return the hash code
      */
@@ -186,7 +186,7 @@ public class DatabaseSearchReplyMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * String form of the message, suitable for debugging.
+     * <p>String form of the message, suitable for debugging.
      */
     @Override
     public String toString() {

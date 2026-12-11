@@ -6,7 +6,7 @@ package net.i2p.i2ptunnel.access;
  * @since 0.9.40
  */
 /**
- * Access attempt counter.
+ * <p>Access attempt counter.
  * <p>
  * Retains the attempt timestamps in a fixed circular buffer sized from the rule
  * that owns the counter, so a flooded destination cannot grow the history without
@@ -22,13 +22,13 @@ package net.i2p.i2ptunnel.access;
 class AccessCounter {
 
     /**
-     * Fewest timestamps retained, so a rule with a small count still keeps some
+     * <p>Fewest timestamps retained, so a rule with a small count still keeps some
      * history between purges.
      */
     private static final int MIN_RETAINED = 64;
 
     /**
-     * Most timestamps retained, so a rule written with an absurd count, or with
+     * <p>Most timestamps retained, so a rule written with an absurd count, or with
      * {@link Threshold#ALLOW}, cannot allocate a buffer per destination. A rule
      * that wants more than this can never be met by the history kept, and
      * {@link FilterDefinition} says so once when the definition is read.
@@ -36,30 +36,30 @@ class AccessCounter {
     static final int MAX_RETAINED = 16384;
 
     /**
-     * Retained attempt timestamps, oldest first at {@link #_oldest}, in the order
+     * <p>Retained attempt timestamps, oldest first at {@link #_oldest}, in the order
      * they were recorded.
      */
     private final long[] _ring;
 
     /**
-     * How many timestamps are retained, never more than {@link #_ring}.length.
+     * <p>How many timestamps are retained, never more than {@link #_ring}.length.
      */
     private int _size;
 
     /**
-     * Index in {@link #_ring} of the oldest retained timestamp.
+     * <p>Index in {@link #_ring} of the oldest retained timestamp.
      */
     private int _oldest;
 
     /**
-     * Create a counter with the default retention.
+     * <p>Create a counter with the default retention.
      */
     AccessCounter() {
         this(MIN_RETAINED);
     }
 
     /**
-     * Create a counter that retains enough history for the rule that owns it and
+     * <p>Create a counter that retains enough history for the rule that owns it and
      * for the recorder that reads the same attempts.
      *
      * @param threshold the rule tested against the recorded attempts
@@ -72,7 +72,7 @@ class AccessCounter {
     }
 
     /**
-     * How many timestamps a counter for this rule must retain.
+     * <p>How many timestamps a counter for this rule must retain.
      * <p>
      * A rule of N attempts per window only ever needs the N newest attempts, so the
      * retention is the larger of the admission rule's count and the largest recorder
@@ -104,7 +104,7 @@ class AccessCounter {
     }
 
     /**
-     * Create a counter with an explicit retention.
+     * <p>Create a counter with an explicit retention.
      *
      * @param capacity how many timestamps to keep, positive
      */
@@ -113,7 +113,7 @@ class AccessCounter {
     }
 
     /**
-     * Records that a connection attempt was made.
+     * <p>Records that a connection attempt was made.
      * <p>
      * Timestamps are expected in non-decreasing order, as they come from
      * {@link net.i2p.util.Clock#now()}. Once the retention is full the oldest
@@ -134,7 +134,7 @@ class AccessCounter {
     }
 
     /**
-     * Check if the given threshold has been breached.
+     * <p>Check if the given threshold has been breached.
      * <p>
      * A rule of N attempts per window is breached exactly when at least N
      * attempts fall inside the window ending at {@code now}, so it is enough to
@@ -158,7 +158,7 @@ class AccessCounter {
     }
 
     /**
-     * Purges old accesses from the list.
+     * <p>Purges old accesses from the list.
      *
      * @param olderThan remove all accesses older than the given timestamp
      * @return true if there is nothing left in the access history
@@ -173,7 +173,7 @@ class AccessCounter {
     }
 
     /**
-     * How many attempts are currently retained.
+     * <p>How many attempts are currently retained.
      *
      * @return the retained attempt count, at most the counter's capacity
      * @since 0.9.72+
@@ -183,7 +183,7 @@ class AccessCounter {
     }
 
     /**
-     * How many attempts this counter can hold, the size its ring was allocated
+     * <p>How many attempts this counter can hold, the size its ring was allocated
      * at. Distinct from {@link #retained()}, which counts what is in it: the
      * allocation is what a large access list costs, and what a recorder rule has
      * to fit inside.
@@ -196,7 +196,7 @@ class AccessCounter {
     }
 
     /**
-     * Read one retained attempt.
+     * <p>Read one retained attempt.
      *
      * @param index how far from the oldest retained attempt, 0 based
      * @return the timestamp recorded at that position

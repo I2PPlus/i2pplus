@@ -9,7 +9,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * The filter the stats page and the CSV export match stat names against.
+ * <p>The filter the stats page and the CSV export match stat names against.
  *
  * <p>Both sides of that match are ASCII - the names as registered and the text
  * typed into the filter box - and the match is case-insensitive, so both are
@@ -23,11 +23,11 @@ import org.junit.Test;
  */
 public class StatsGeneratorFilterTest {
 
-    /** The filter decisions are static; no context or stat manager needed. */
+    /** <p>The filter decisions are static; no context or stat manager needed. */
     public StatsGeneratorFilterTest() {}
 
     /**
-     * The filter is folded, so a name typed in any case finds the stat.
+     * <p>The filter is folded, so a name typed in any case finds the stat.
      */
     @Test
     public void testFilterIsFoldedToLowerCase() {
@@ -37,7 +37,7 @@ public class StatsGeneratorFilterTest {
     }
 
     /**
-     * A stat name is matched against the folded filter with both sides folded,
+     * <p>A stat name is matched against the folded filter with both sides folded,
      * so a name registered in mixed case is found by a lowercase filter.
      */
     @Test
@@ -48,7 +48,7 @@ public class StatsGeneratorFilterTest {
     }
 
     /**
-     * Under a Turkish default locale the filter text is where the fold bites:
+     * <p>Under a Turkish default locale the filter text is where the fold bites:
      * "Client".toLowerCase() is "cıent", which no stat name contains, so the
      * filter silently matches nothing.
      */
@@ -68,7 +68,7 @@ public class StatsGeneratorFilterTest {
     }
 
     /**
-     * The stat name is folded the same way, so a name registered with an
+     * <p>The stat name is folded the same way, so a name registered with an
      * upper-case I is still found under a Turkish default locale.
      */
     @Test

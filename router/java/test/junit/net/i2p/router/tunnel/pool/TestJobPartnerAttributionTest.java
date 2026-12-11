@@ -12,7 +12,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * Tests how a test round is attributed when the partner leg - the tunnel
+ * <p>Tests how a test round is attributed when the partner leg - the tunnel
  * the round was actually routed through - is not usable: whether the round is
  * charged to the tunnel at all ({@code TestJob#chargePartnerRound}), the stat
  * event chosen ({@code TestJob#partnerVerdict}), the gateway tag from
@@ -38,7 +38,7 @@ import org.junit.Test;
 public class TestJobPartnerAttributionTest {
 
     /**
-     * JUnit fixture object; every test here drives a static helper of
+     * <p>JUnit fixture object; every test here drives a static helper of
      * {@code TestJob}, so the instance carries no state.
      */
     public TestJobPartnerAttributionTest() {
@@ -46,13 +46,13 @@ public class TestJobPartnerAttributionTest {
 
     private static final int BUDGET = 3;
 
-    /** The paired-pool floor under test, read from production so it cannot drift. */
+    /** <p>The paired-pool floor under test, read from production so it cannot drift. */
     private static final int MIN_FLOOR = TestJob.MIN_PAIRED_POOL_TUNNELS;
 
     // ---------------- chargePartnerRound ----------------
 
     /**
-     * A charge needs both halves: the defer budget spent, and a paired pool
+     * <p>A charge needs both halves: the defer budget spent, and a paired pool
      * that was fit to supply a fair partner. Either one alone leaves the round
      * excused - charging a tunnel because its reply path was short of tunnels
      * is what shrinks the pool that had to recover.
@@ -67,7 +67,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * The paired-pool floor is 2 usable tunnels. One tunnel is not a reply
+     * <p>The paired-pool floor is 2 usable tunnels. One tunnel is not a reply
      * path, it is the one tunnel the pool is trying to replace.
      */
     @Test
@@ -76,7 +76,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * The decision must actually be taken by the helper at the failure site,
+     * <p>The decision must actually be taken by the helper at the failure site,
      * off the paired pool's own count. A budget-only comparison is what the
      * escape used to be: it read "this tunnel has deferred long enough" and
      * charged it, while the pool that had to supply the partner was itself down
@@ -103,7 +103,7 @@ public class TestJobPartnerAttributionTest {
     // ---------------- partnerVerdict ----------------
 
     /**
-     * The three partner outcomes must be three different events, or the ratio
+     * <p>The three partner outcomes must be three different events, or the ratio
      * that separates "reply path is dead" from "tunnels are dead" cannot be
      * read off the stats.
      */
@@ -116,7 +116,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * A charge is never reported as a short-paired-pool defer. The pair cannot
+     * <p>A charge is never reported as a short-paired-pool defer. The pair cannot
      * occur together in production - a charge requires a fit paired pool - but
      * if it ever did, the charge must be the event written, or a condemned
      * tunnel would be counted as excused.
@@ -127,7 +127,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * Every verdict name must be in the declared set: a name that is not
+     * <p>Every verdict name must be in the declared set: a name that is not
      * declared is a stat that will never be registered, and StatManager drops
      * data for names it has never seen.
      */
@@ -146,7 +146,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * Every verdict must be registered in both directions, or the data written
+     * <p>Every verdict must be registered in both directions, or the data written
      * at the failure site is silently dropped and the counters read as "this
      * never happens" instead of "this is broken".
      */
@@ -167,14 +167,14 @@ public class TestJobPartnerAttributionTest {
 
     // ---------------- partnerTag ----------------
 
-    /** A round with no partner at all has no gateway to name. */
+    /** <p>A round with no partner at all has no gateway to name. */
     @Test
     public void missingPartnerHasNoGateway() {
         assertEquals("none", TestJob.partnerTag(null, null));
     }
 
     /**
-     * A real partner is named by its gateway, bracketed, so the line stays
+     * <p>A real partner is named by its gateway, bracketed, so the line stays
      * greppable and the two partner lines cannot disagree about the form. The
      * hash is the six-character Base64 a router is printed as: an
      * eight-character Base32 token is what the console linkifier reads as a
@@ -192,7 +192,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * An outbound partner has us as its gateway, and our own hash is a constant
+     * <p>An outbound partner has us as its gateway, and our own hash is a constant
      * in these lines and a permanent identifier in a pasted log, so it is
      * written as {@code [Us]}.
      */
@@ -205,7 +205,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * A partner whose gateway is unknown still gets a segment rather than a
+     * <p>A partner whose gateway is unknown still gets a segment rather than a
      * hole.
      */
     @Test
@@ -216,7 +216,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * A hash of the given seed, distinct per seed.
+     * <p>A hash of the given seed, distinct per seed.
      *
      * @param seed the byte every position of the hash is built from
      * @return the hash, never null
@@ -230,7 +230,7 @@ public class TestJobPartnerAttributionTest {
     // ---------------- the three log lines ----------------
 
     /**
-     * The deferral line must carry the budget alongside the count. A bare
+     * <p>The deferral line must carry the budget alongside the count. A bare
      * "Deferrals: 2" cannot be read against a limit the reader does not know,
      * and the whole point of the line is to say how close the round is to being
      * charged anyway.
@@ -243,7 +243,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * A partner borrowed from the exploratory pool is the paired pool saying it
+     * <p>A partner borrowed from the exploratory pool is the paired pool saying it
      * has nothing to test with, which is the evidence that should trigger a
      * rebuild there. It must be visible on the line, and absent otherwise.
      */
@@ -256,7 +256,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * The charged line must say the tunnel was charged and name the budget that
+     * <p>The charged line must say the tunnel was charged and name the budget that
      * ran out; it must not read like a deferral, or the one line that reports a
      * non-excused failure looks like the lines that report excused ones.
      */
@@ -269,7 +269,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * The withheld-charge line must name both numbers that made the charge
+     * <p>The withheld-charge line must name both numbers that made the charge
      * unfair - what the paired pool had and what it needs - and say the charge
      * was withheld. A line that only says "deferred" cannot be told apart from
      * an ordinary budget defer, and the whole point of the line is to show the
@@ -288,7 +288,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * House log shape: an arrow after the event, {@code key: value} segments
+     * <p>House log shape: an arrow after the event, {@code key: value} segments
      * rather than {@code key=value}, no trailing whitespace, and every emitted
      * line short enough to read in the console log.
      */
@@ -312,7 +312,7 @@ public class TestJobPartnerAttributionTest {
     }
 
     /**
-     * A missing partner must still produce a readable line - the round is
+     * <p>A missing partner must still produce a readable line - the round is
      * deferred for it - rather than a hole where the gateway should be.
      */
     @Test

@@ -22,18 +22,19 @@ import net.i2p.data.router.RouterInfo;
 import net.i2p.router.networkdb.reseed.ReseedChecker;
 
 /**
+ * <p>
  * Abstract interface for I2P network database operations. Provides router info and lease set lookup, storage, and search functionality for peer discovery and routing.
  */
 public abstract class NetworkDatabaseFacade implements Service {
 
     /**
-     * The abstract facade holds no state of its own; subclasses initialize
+     * <p>The abstract facade holds no state of its own; subclasses initialize
      * themselves through their own constructors.
      */
     protected NetworkDatabaseFacade() {}
 
     /**
-     * Return the RouterInfo structures for the routers closest to the given key.
+     * <p>Return the RouterInfo structures for the routers closest to the given key.
      * At most maxNumRouters will be returned.
      *
      * @param key the hash to measure Kademlia distance from, normally our own router hash
@@ -44,7 +45,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract Set<Hash> findNearestRouters(Hash key, int maxNumRouters, Set<Hash> peersToIgnore);
 
     /**
-     * Lookup a database entry locally.
+     * <p>Lookup a database entry locally.
      *
      * @param key the hash of the RouterInfo or LeaseSet to look up
      * @return RouterInfo, LeaseSet, or null
@@ -53,7 +54,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract DatabaseEntry lookupLocally(Hash key);
 
     /**
-     * Not for use without validation.
+     * <p>Not for use without validation.
      *
      * @param key the hash of the RouterInfo or LeaseSet to look up
      * @return RouterInfo, LeaseSet, or null, NOT validated
@@ -62,7 +63,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract DatabaseEntry lookupLocallyWithoutValidation(Hash key);
 
     /**
-     * Return value of the Kademlia facade's leaseSetLookupFastFail() when the
+     * <p>Return value of the Kademlia facade's leaseSetLookupFastFail() when the
      * lookup reaches the network: the failure, if any, came from the search
      * itself and took the whole timeout to say so.
      *
@@ -71,7 +72,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public static final int LOOKUP_SEARCH_STARTED = 0;
 
     /**
-     * Return value when the NetDb was not ready, so the failure callback ran at
+     * <p>Return value when the NetDb was not ready, so the failure callback ran at
      * once and no entry was ever consulted.
      *
      * @since 0.9.72+
@@ -79,7 +80,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public static final int LOOKUP_FAILED_NOT_INITIALIZED = 1;
 
     /**
-     * Return value when a client sub-NetDb missed a destination this router
+     * <p>Return value when a client sub-NetDb missed a destination this router
      * hosts. Only the main NetDb holds our own LeaseSet, so a remote search
      * could not answer it and was not started.
      *
@@ -88,7 +89,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public static final int LOOKUP_FAILED_LOCAL_NOT_STORED = 2;
 
     /**
-     * Return value when the key is held in the NetDb negative cache, so the
+     * <p>Return value when the key is held in the NetDb negative cache, so the
      * lookup was abandoned without asking any peer.
      *
      * @since 0.9.72+
@@ -96,7 +97,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public static final int LOOKUP_FAILED_NEGATIVE_CACHE = 3;
 
     /**
-     * Return value when the last LeaseSet fetched under this key failed store
+     * <p>Return value when the last LeaseSet fetched under this key failed store
      * validation, so fetching it again would only be refused again. Set by the
      * sender, not by the facade: the rejection is recorded when the entry is
      * stored, and the lookup is skipped before it is asked.
@@ -106,7 +107,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public static final int LOOKUP_FAILED_STORE_REJECTED = 4;
 
     /**
-     * Plain words for one of the {@code LOOKUP_*} codes, for the log line that
+     * <p>Plain words for one of the {@code LOOKUP_*} codes, for the log line that
      * reports a failed LeaseSet lookup. A reader skimming the log has no source
      * open, so the code is never printed on its own.
      *
@@ -126,7 +127,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     }
 
     /**
-     * Lookup a LeaseSet in the network database.
+     * <p>Lookup a LeaseSet in the network database.
      *
      * @param key the destination hash whose LeaseSet is sought
      * @param onFindJob job to run on success
@@ -136,7 +137,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void lookupLeaseSet(Hash key, Job onFindJob, Job onFailedLookupJob, long timeoutMs);
 
     /**
-     * Lookup using the client's tunnels.
+     * <p>Lookup using the client's tunnels.
      *
      * @param key the destination hash whose LeaseSet is sought
      * @param onFindJob job to run on success
@@ -148,14 +149,14 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void lookupLeaseSet(Hash key, Job onFindJob, Job onFailedLookupJob, long timeoutMs, Hash fromLocalDest);
 
     /**
-     * Look up a LeaseSet in the local network database.
+     * <p>Look up a LeaseSet in the local network database.
      *
      * @param key the destination hash whose LeaseSet is sought
      * @return the LeaseSet, or null if not found
      */
     public abstract LeaseSet lookupLeaseSetLocally(Hash key);
     /**
-     * Look up a RouterInfo in the network database.
+     * <p>Look up a RouterInfo in the network database.
      *
      * @param key the router hash whose RouterInfo is sought
      * @param onFindJob job to run on success
@@ -165,7 +166,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void lookupRouterInfo(Hash key, Job onFindJob, Job onFailedLookupJob, long timeoutMs);
 
     /**
-     * Request a fresh RouterInfo over the network, ignoring what is held locally.
+     * <p>Request a fresh RouterInfo over the network, ignoring what is held locally.
      * <p>{@link #lookupRouterInfo} and the remote-lookup variants return the local
      * entry as soon as they find one, so a router holding a RouterInfo older than
      * the peer's hourly republish cannot renew it through any of them: the stale
@@ -184,7 +185,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public void refreshRouterInfo(Hash key, long timeoutMs) {}
 
     /**
-     * Look up a RouterInfo in the local network database.
+     * <p>Look up a RouterInfo in the local network database.
      *
      * @param key the router hash whose RouterInfo is sought
      * @return the RouterInfo, or null if not found
@@ -192,7 +193,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract RouterInfo lookupRouterInfoLocally(Hash key);
 
     /**
-     * Unconditionally lookup using the client's tunnels.
+     * <p>Unconditionally lookup using the client's tunnels.
      * No success or failed jobs, no local lookup, no checks.
      * Use this to refresh a leaseset before expiration.
      *
@@ -203,7 +204,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void lookupLeaseSetRemotely(Hash key, Hash fromLocalDest);
 
     /**
-     * Unconditionally lookup using the client's tunnels.
+     * <p>Unconditionally lookup using the client's tunnels.
      *
      * @param key the destination hash whose LeaseSet is sought
      * @param onFindJob may be null
@@ -216,7 +217,7 @@ public abstract class NetworkDatabaseFacade implements Service {
                                        long timeoutMs, Hash fromLocalDest);
 
     /**
-     * Lookup using the client's tunnels
+     * <p>Lookup using the client's tunnels
      * Succeeds even if LS validation fails due to unsupported sig type.
      *
      * @param key the destination hash whose LeaseSet is sought
@@ -228,7 +229,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void lookupDestination(Hash key, Job onFinishedJob, long timeoutMs, Hash fromLocalDest);
 
     /**
-     * Lookup locally in netDB and in badDest cache
+     * <p>Lookup locally in netDB and in badDest cache
      * Succeeds even if LS validation failed due to unsupported sig type.
      *
      * @param key the destination hash to look up
@@ -238,7 +239,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract Destination lookupDestinationLocally(Hash key);
 
     /**
-     * Store a LeaseSet in the network database.
+     * <p>Store a LeaseSet in the network database.
      *
      * @param key the destination hash to file the LeaseSet under
      * @param leaseSet the LeaseSet to store
@@ -249,7 +250,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract LeaseSet store(Hash key, LeaseSet leaseSet) throws IllegalArgumentException;
 
     /**
-     * Record access to a LeaseSet for refresh tracking.
+     * <p>Record access to a LeaseSet for refresh tracking.
      * Only tracks if we have tunnels built AND there's a hostname.
      *
      * @param key the destination hash of the LeaseSet that was used
@@ -258,7 +259,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void accessLeaseSet(Hash key);
 
     /**
-     * Remove a LeaseSet from refresh tracking.
+     * <p>Remove a LeaseSet from refresh tracking.
      * Call this after HostChecker completes to avoid unnecessary refreshes.
      *
      * @param key the destination hash of the LeaseSet to stop tracking
@@ -267,7 +268,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void removeLeaseSetFromTracking(Hash key);
 
     /**
-     * Store a RouterInfo in the network database.
+     * <p>Store a RouterInfo in the network database.
      *
      * @param key the router hash to file the RouterInfo under
      * @param routerInfo the RouterInfo to store
@@ -278,7 +279,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract RouterInfo store(Hash key, RouterInfo routerInfo) throws IllegalArgumentException;
 
     /**
-     * Store a DatabaseEntry in the network database.
+     * <p>Store a DatabaseEntry in the network database.
      *
      * @param key the hash to file the entry under
      * @param entry the entry to store
@@ -295,7 +296,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     }
 
     /**
-     * Publish a RouterInfo to the network database.
+     * <p>Publish a RouterInfo to the network database.
      *
      * @param localRouterInfo the RouterInfo to publish
      * @throws IllegalArgumentException if the local router is not valid
@@ -303,28 +304,28 @@ public abstract class NetworkDatabaseFacade implements Service {
     public abstract void publish(RouterInfo localRouterInfo) throws IllegalArgumentException;
 
     /**
-     * Publish a LeaseSet to the network database.
+     * <p>Publish a LeaseSet to the network database.
      *
      * @param localLeaseSet the LeaseSet to publish
      */
     public abstract void publish(LeaseSet localLeaseSet);
 
     /**
-     * Unpublish a LeaseSet from the network database.
+     * <p>Unpublish a LeaseSet from the network database.
      *
      * @param localLeaseSet the LeaseSet to unpublish
      */
     public abstract void unpublish(LeaseSet localLeaseSet);
 
     /**
-     * Mark a database entry as failed.
+     * <p>Mark a database entry as failed.
      *
      * @param dbEntry the key of the entry to fail
      */
     public abstract void fail(Hash dbEntry);
 
     /**
-     * The last time we successfully published our RI.
+     * <p>The last time we successfully published our RI.
      *
      * @return the timestamp, or 0
      * @since 0.9.9
@@ -332,43 +333,43 @@ public abstract class NetworkDatabaseFacade implements Service {
     public long getLastRouterInfoPublishTime() {return 0;}
 
     /**
-     * All known router hashes.
+     * <p>All known router hashes.
      *
      * @return set of router hashes
      */
     public abstract Set<Hash> getAllRouters();
 
     /**
-     * Number of known routers.
+     * <p>Number of known routers.
      *
      * @return the count, 0 in this do-nothing base implementation
      */
     public int getKnownRouters() {return 0;}
 
     /**
-     * Number of known LeaseSets.
+     * <p>Number of known LeaseSets.
      *
      * @return the count, 0 in this do-nothing base implementation
      */
     public int getKnownLeaseSets() {return 0;}
 
     /**
-     * Is the network database initialized?
+     * <p>Is the network database initialized?
      *
      * @return true if initialized
      */
     public boolean isInitialized() {return true;}
 
     /**
-     * Rescan the network database.
+     * <p>Rescan the network database.
      */
     public void rescan() {}
 
-    /** Debug only - all user info moved to NetDbRenderer in router console. */
+    /** <p>Debug only - all user info moved to NetDbRenderer in router console. */
     public void renderStatusHTML(Writer out) throws IOException {}
 
     /**
-     * Debug overview stats: total keys, bucket count, per-bucket capacity
+     * <p>Debug overview stats: total keys, bucket count, per-bucket capacity
      * and fullest bucket size, as {keys, buckets, capacity, fullest}.
      * Null where the facade has no kademlia buckets.
      *
@@ -377,47 +378,47 @@ public abstract class NetworkDatabaseFacade implements Service {
      */
     public long[] getDebugStats() {return null;}
     /**
-     * All known LeaseSets for display.
+     * <p>All known LeaseSets for display.
      *
      * @return set of LeaseSets, or empty
      */
     public Set<LeaseSet> getLeases() {return Collections.emptySet();}
     /**
-     * Public for NetDbRenderer in routerconsole.
+     * <p>Public for NetDbRenderer in routerconsole.
      *
      * @return the set of known RouterInfos, empty in the base facade
      */
     public Set<RouterInfo> getRouters() {return Collections.emptySet();}
     /**
-     * The known client LeaseSets. Public for NetDbRenderer in routerconsole.
+     * <p>The known client LeaseSets. Public for NetDbRenderer in routerconsole.
      *
      * @return the client leases
      * @since 0.9.64+
      */
     public Set<LeaseSet> getClientLeases() {return Collections.emptySet();}
     /**
-     * The known published LeaseSets. Public for NetDbRenderer in routerconsole.
+     * <p>The known published LeaseSets. Public for NetDbRenderer in routerconsole.
      *
      * @return the published leases
      * @since 0.9.64+
      */
     public Set<LeaseSet> getPublishedLeases() {return Collections.emptySet();}
     /**
-     * The known unpublished LeaseSets. Public for NetDbRenderer in routerconsole.
+     * <p>The known unpublished LeaseSets. Public for NetDbRenderer in routerconsole.
      *
      * @return the unpublished leases
      * @since 0.9.64+
      */
     public Set<LeaseSet> getUnpublishedLeases() {return Collections.emptySet();}
     /**
-     * The known floodfill LeaseSets. Public for NetDbRenderer in routerconsole.
+     * <p>The known floodfill LeaseSets. Public for NetDbRenderer in routerconsole.
      *
      * @return the floodfill leases
      * @since 0.9.64+
      */
     public Set<LeaseSet> getFloodfillLeases() {return Collections.emptySet();}
     /**
-     * The reseed checker; the base facade has none, FNDF overrides this.
+     * <p>The reseed checker; the base facade has none, FNDF overrides this.
      *
      * @return the reseed checker, or null in the base facade
      * @since 0.9
@@ -425,7 +426,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public ReseedChecker reseedChecker() {return null;}
 
     /**
-     * For convenience, so users don't have to cast to FNDF, and unit tests using
+     * <p>For convenience, so users don't have to cast to FNDF, and unit tests using
      * Dummy NDF will work.
      *
      * @return false; FNDF overrides to return actual setting
@@ -433,7 +434,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public boolean floodfillEnabled() {return false;}
 
     /**
-     * Is it permanently negative cached?
+     * <p>Is it permanently negative cached?
      *
      * @param key only for Destinations; for RouterIdentities, see Banlist
      * @return whether negative cached forever
@@ -442,7 +443,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public boolean isNegativeCachedForever(Hash key) {return false;}
 
     /**
-     * Look up the cached BlindData for the given key.
+     * <p>Look up the cached BlindData for the given key.
      *
      * @param spk unblinded key
      * @return BlindData or null
@@ -453,7 +454,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     }
 
     /**
-     * Cache the given BlindData for later lookup.
+     * <p>Cache the given BlindData for later lookup.
      *
      * @param bd new BlindData to put in the cache
      * @since 0.9.40
@@ -461,7 +462,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     public void setBlindData(BlindData bd) {}
 
     /**
-     * The blind data for the given unblinded key, for console ConfigKeyringHelper.
+     * <p>The blind data for the given unblinded key, for console ConfigKeyringHelper.
      *
      * @return the blind data
      * @since 0.9.41
@@ -471,7 +472,7 @@ public abstract class NetworkDatabaseFacade implements Service {
     }
 
     /**
-     * For console ConfigKeyringHelper.
+     * <p>For console ConfigKeyringHelper.
      *
      * @param spk the signing key whose blind data is to be dropped
      * @return true if removed
@@ -482,14 +483,14 @@ public abstract class NetworkDatabaseFacade implements Service {
     }
 
     /**
-     * Notify the netDB that the routing key changed at midnight UTC.
+     * <p>Notify the netDB that the routing key changed at midnight UTC.
      *
      * @since 0.9.50
      */
     public void routingKeyChanged() {}
 
     /**
-     * Trigger a retroactive purge sweep of the NetDb.
+     * <p>Trigger a retroactive purge sweep of the NetDb.
      * Bans and removes all routers matching enabled LU/XG/custom-cap bans.
      *
      * @since 0.9.70

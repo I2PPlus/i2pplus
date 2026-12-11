@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests the worker-count decision and its bounds for the shared timer.
+ * <p>Tests the worker-count decision and its bounds for the shared timer.
  *
  * <p>The worker count was previously a constant two, which is enough only while
  * total event volume stays below what two threads can service. A live router ran
@@ -26,14 +26,14 @@ public class SimpleTimer2ScalingTest {
 
     private static final int MAX = 16;
 
-    /** A clean timer releases a worker, one step at a time. */
+    /** <p>A clean timer releases a worker, one step at a time. */
     @Test
     public void testCleanBacklogReleasesAWorker() {
         assertEquals(3, SimpleTimer2.desiredThreads(0, 4, MAX, 5_000, 1_000));
         assertEquals(3, SimpleTimer2.desiredThreads(1_000, 4, MAX, 5_000, 1_000));
     }
 
-    /** A backlogged timer gains a worker. */
+    /** <p>A backlogged timer gains a worker. */
     @Test
     public void testBacklogGainsAWorker() {
         assertEquals(5, SimpleTimer2.desiredThreads(5_000, 4, MAX, 5_000, 1_000));
@@ -41,7 +41,7 @@ public class SimpleTimer2ScalingTest {
     }
 
     /**
-     * Between the two thresholds the count holds. This is the hysteresis band: with
+     * <p>Between the two thresholds the count holds. This is the hysteresis band: with
      * grow and release thresholds close together the count would oscillate for as
      * long as the load sat between them, reallocating threads each cycle.
      */
@@ -51,14 +51,14 @@ public class SimpleTimer2ScalingTest {
         assertEquals(4, SimpleTimer2.desiredThreads(4_999, 4, MAX, 5_000, 1_000));
     }
 
-    /** Never below the floor: one worker starves on a single blocked event. */
+    /** <p>Never below the floor: one worker starves on a single blocked event. */
     @Test
     public void testNeverBelowFloor() {
         assertEquals(2, SimpleTimer2.desiredThreads(0, 2, MAX, 5_000, 1_000));
         assertEquals(2, SimpleTimer2.desiredThreads(0, 3, MAX, 5_000, 1_000));
     }
 
-    /** Never above the ceiling, however bad the backlog. */
+    /** <p>Never above the ceiling, however bad the backlog. */
     @Test
     public void testNeverAboveCeiling() {
         assertEquals(16, SimpleTimer2.desiredThreads(60_000, 16, 16, 5_000, 1_000));
@@ -66,7 +66,7 @@ public class SimpleTimer2ScalingTest {
     }
 
     /**
-     * A non-positive ceiling must not be read as "no ceiling" and leave the count
+     * <p>A non-positive ceiling must not be read as "no ceiling" and leave the count
      * unbounded: it falls back to the hard ceiling, so a caller passing a bad value
      * gets a bound rather than none.
      */
@@ -79,7 +79,7 @@ public class SimpleTimer2ScalingTest {
     }
 
     /**
-     * The exact grow boundary belongs to growth, and the exact release boundary to
+     * <p>The exact grow boundary belongs to growth, and the exact release boundary to
      * release, so a reading sitting precisely on either does the expected thing.
      */
     @Test
@@ -89,7 +89,7 @@ public class SimpleTimer2ScalingTest {
     }
 
     /**
-     * Growth is one step per cycle. A backlog deep enough to justify several more
+     * <p>Growth is one step per cycle. A backlog deep enough to justify several more
      * workers must not add them all at once, because a backlog that clears on its
      * own would leave the excess allocated.
      */
@@ -103,7 +103,7 @@ public class SimpleTimer2ScalingTest {
     }
 
     /**
-     * And release is likewise one step, so a timer that has gone quiet returns to
+     * <p>And release is likewise one step, so a timer that has gone quiet returns to
      * the floor gradually rather than collapsing.
      */
     @Test

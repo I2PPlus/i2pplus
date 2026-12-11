@@ -26,7 +26,7 @@
 package jdk.javadoc.internal.doclets.toolkit.util;
 
 /**
- * Abstraction for simple relative URIs, consisting of a path and an
+ * <p>Abstraction for simple relative URIs, consisting of a path and an
  * optional fragment. DocLink objects can be created by the constructors
  * below or from a DocPath using the convenience
  * {@link DocPath#fragment fragment} method.
@@ -36,7 +36,7 @@ public class DocLink {
     final String fragment;
 
     /**
-     * Creates a DocLink representing the URI {@code #fragment}.
+     * <p>Creates a DocLink representing the URI {@code #fragment}.
      * @param fragment the fragment
      * @return the DocLink
      */
@@ -45,7 +45,7 @@ public class DocLink {
     }
 
     /**
-     * Creates a DocLink representing the URI {@code path}.
+     * <p>Creates a DocLink representing the URI {@code path}.
      * @param path the path
      */
     public DocLink(DocPath path) {
@@ -53,7 +53,7 @@ public class DocLink {
     }
 
     /**
-     * Creates a DocLink representing the URI {@code path#fragment}.
+     * <p>Creates a DocLink representing the URI {@code path#fragment}.
      * Any of the component parts may be null.
      * @param path the path
      * @param fragment the fragment
@@ -64,7 +64,7 @@ public class DocLink {
     }
 
     /**
-     * Creates a DocLink representing the URI {@code path#fragment}.
+     * <p>Creates a DocLink representing the URI {@code path#fragment}.
      * Any of the component parts may be null.
      * @param path the path
      * @param fragment the fragment
@@ -74,7 +74,7 @@ public class DocLink {
     }
 
     /**
-     * Creates a DocLink formed by relativizing the path against a given base.
+     * <p>Creates a DocLink formed by relativizing the path against a given base.
      * @param base the base
      * @return the DocLink
      */
@@ -114,7 +114,7 @@ public class DocLink {
     }
 
     /**
-     * Returns the link in the form "path#fragment", omitting any empty
+     * <p>Returns the link in the form "path#fragment", omitting any empty
      * components.
      * @return the string
      */

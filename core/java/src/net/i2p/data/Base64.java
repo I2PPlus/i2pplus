@@ -9,7 +9,7 @@ import java.io.OutputStream;
 import java.util.Locale;
 
 /**
- * Encodes and decodes to and from Base64 notation.
+ * <p>Encodes and decodes to and from Base64 notation.
  * <p>
  * Change Log:
  * </p>
@@ -37,7 +37,7 @@ public class Base64 {
 
 
     /**
-     * Output will be a multiple of 4 chars, including 0-2 trailing '='
+     * <p>Output will be a multiple of 4 chars, including 0-2 trailing '='
      * As of 0.9.14, encodes the UTF-8 encoding of source. Prior to that, used the platform's encoding.
      *
      * @param source the string to encode, if null will return ""
@@ -48,7 +48,7 @@ public class Base64 {
     }
 
     /**
-     * Output will be a multiple of 4 chars, including 0-2 trailing '='.
+     * <p>Output will be a multiple of 4 chars, including 0-2 trailing '='.
      *
      * @param source the byte array to encode, if null will return ""
      * @return the Base64 encoded string
@@ -58,7 +58,7 @@ public class Base64 {
     }
 
     /**
-     * Output will be a multiple of 4 chars, including 0-2 trailing '='.
+     * <p>Output will be a multiple of 4 chars, including 0-2 trailing '='.
      *
      * @param source the byte array to encode, if null will return ""
      * @param off the offset in the source array
@@ -70,7 +70,7 @@ public class Base64 {
     }
 
     /**
-     * Output will be a multiple of 4 chars, including 0-2 trailing '='.
+     * <p>Output will be a multiple of 4 chars, including 0-2 trailing '='.
      *
      * @param source the byte array to encode, if null will return ""
      * @param useStandardAlphabet Warning, must be false for I2P compatibility
@@ -81,7 +81,7 @@ public class Base64 {
     }
 
     /**
-     * Output will be a multiple of 4 chars, including 0-2 trailing '='.
+     * <p>Output will be a multiple of 4 chars, including 0-2 trailing '='.
      *
      * @param source the byte array to encode, if null will return ""
      * @param off the offset in the source array
@@ -94,7 +94,7 @@ public class Base64 {
     }
 
     /**
-     * Decodes data from Base64 notation using the I2P alphabet.
+     * <p>Decodes data from Base64 notation using the I2P alphabet.
      * <p>
      * As of 0.9.14, does not require trailing '=' if remaining bits are zero.
      * Prior to that, trailing 1, 2, or 3 chars were ignored.
@@ -113,7 +113,7 @@ public class Base64 {
     }
 
     /**
-     * Decodes data from Base64 notation using the I2P alphabet.
+     * <p>Decodes data from Base64 notation using the I2P alphabet.
      *
      * @param s the Base64 encoded string
      * @param useStandardAlphabet Warning, must be false for I2P compatibility
@@ -124,13 +124,13 @@ public class Base64 {
         return safeDecode(s, useStandardAlphabet);
     }
 
-    /** Maximum line length (76) of Base64 output. */
+    /** <p>Maximum line length (76) of Base64 output. */
     private final static int MAX_LINE_LENGTH = 76;
 
-    /** The equals sign (=) as a byte. */
+    /** <p>The equals sign (=) as a byte. */
     private final static byte EQUALS_SIGN = (byte) '=';
 
-    /** The 64 valid Base64 values. */
+    /** <p>The 64 valid Base64 values. */
     private final static byte[] ALPHABET = { (byte) 'A', (byte) 'B', (byte) 'C', (byte) 'D', (byte) 'E', (byte) 'F',
                                             (byte) 'G', (byte) 'H', (byte) 'I', (byte) 'J', (byte) 'K', (byte) 'L',
                                             (byte) 'M', (byte) 'N', (byte) 'O', (byte) 'P', (byte) 'Q', (byte) 'R',
@@ -144,17 +144,17 @@ public class Base64 {
                                             (byte) '8', (byte) '9', (byte) '+', (byte) '/'};
 
     /**
-     * The I2P Alphabet.
+     * <p>The I2P Alphabet.
      *
      * @since 0.9.29
      */
     public static final String ALPHABET_I2P = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-~";
 
-    /** The 64 valid Base64 values for I2P. */
+    /** <p>The 64 valid Base64 values for I2P. */
     private final static byte[] ALPHABET_ALT = DataHelper.getASCII(ALPHABET_I2P);
 
     /**
-     * Translates a Base64 value to either its 6-bit reconstruction value
+     * <p>Translates a Base64 value to either its 6-bit reconstruction value
      * or a negative number indicating some other meaning.
      * As of 0.9.14 this is the decoding for the I2P alphabet. See
      * {@link #safeDecode(String, boolean)}.
@@ -193,12 +193,12 @@ public class Base64 {
         -9,-9,-9,-9,-9,-9,-9,-9,-9,-9,-9,-9                     // Decimal 244 - 255
     };
 
-    /** Defeats instantiation. */
+    /** <p>Defeats instantiation. */
     private Base64() { // nop
     }
 
     /**
-     * Command-line tool for encoding and decoding Base64.
+     * <p>Command-line tool for encoding and decoding Base64.
      *
      * @param args a subcommand and its arguments; empty prints the help
      */
@@ -210,7 +210,7 @@ public class Base64 {
     }
 
     /**
-     * Runs the command line encoder and decoder.
+     * <p>Runs the command line encoder and decoder.
      *
      * @param args the command line arguments
      */
@@ -262,7 +262,7 @@ public class Base64 {
     }
 
     /**
-     * Reads a whole stream.
+     * <p>Reads a whole stream.
      *
      * @param in the stream to read
      * @return the bytes read
@@ -275,7 +275,7 @@ public class Base64 {
     }
 
     /**
-     * Base64-encodes one stream into another.
+     * <p>Base64-encodes one stream into another.
      *
      * @param in the bytes to encode
      * @param out where the encoded text is written
@@ -288,7 +288,7 @@ public class Base64 {
     }
 
     /**
-     * Base64-decodes one stream into another.
+     * <p>Base64-decodes one stream into another.
      *
      * @param in the encoded text to decode
      * @param out where the bytes are written
@@ -301,7 +301,7 @@ public class Base64 {
         out.write(decoded);
     }
 
-    /** Exits 1, never returns. */
+    /** <p>Exits 1, never returns. */
     private static void help() {
         System.err.println("Usage: Base64 encode <inFile> <outFile>");
         System.err.println("       Base64 encode <inFile>");
@@ -363,7 +363,7 @@ public class Base64 {
 ******/
 
     /**
-     * Appends the encoding of the significant source bytes to buf, using alpha.
+     * <p>Appends the encoding of the significant source bytes to buf, using alpha.
      * @param source the array containing the bytes to encode
      * @param srcOffset the index in source where the bytes to encode begin
      * @param numSigBytes number of significant bytes to encode, 1-3, any
@@ -415,7 +415,7 @@ public class Base64 {
 ******/
 
     /**
-     * Same as encodeBytes, except uses a filesystem / URL friendly set of characters,
+     * <p>Same as encodeBytes, except uses a filesystem / URL friendly set of characters,
      * replacing / with ~, and + with -.
      *
      * @param source the byte array to encode
@@ -439,7 +439,7 @@ public class Base64 {
     }
 
     /**
-     * Same as decode, except from a filesystem / URL friendly set of characters,
+     * <p>Same as decode, except from a filesystem / URL friendly set of characters,
      * replacing / with ~, and + with -.
      *
      * @param source the encoded string to decode, may be null
@@ -470,7 +470,7 @@ public class Base64 {
 ******/
 
     /**
-     * Encodes a byte array into Base64 notation.
+     * <p>Encodes a byte array into Base64 notation.
      *
      * @param source The data to convert
      * @param off Offset in array where conversion should begin
@@ -502,13 +502,13 @@ public class Base64 {
     /* ********  D E C O D I N G   M E T H O D S  ******** */
 
     /**
-     * The DECODABET value of the equals sign. No other character maps to it,
+     * <p>The DECODABET value of the equals sign. No other character maps to it,
      * so a decoded value of -1 means the char was '='.
      */
     private static final byte DECODABET_EQUALS = -1;
 
     /**
-     * Decodes four Base64 chars, already mapped through {@link #DECODABET},
+     * <p>Decodes four Base64 chars, already mapped through {@link #DECODABET},
      * and writes the resulting bytes (up to three of them) to
      * <var>destination</var> at <var>destOffset</var>.
      * This method does not check that <var>destination</var> is large enough for
@@ -568,7 +568,7 @@ public class Base64 {
     } // end decodeToBytes
 
     /**
-     * Decodes data from Base64 notation.
+     * <p>Decodes data from Base64 notation.
      * As of 0.9.14, this uses the I2P alphabet, so it is not "standard".
      *
      * @param s the string to decode
@@ -587,7 +587,7 @@ public class Base64 {
     } // end decode
 
     /**
-     * Decodes data from Base64 notation and
+     * <p>Decodes data from Base64 notation and
      * returns it as a string.
      * Equivalent to calling
      * <code>new String( decode( s ) )</code>
@@ -615,7 +615,7 @@ public class Base64 {
     } // end decodeToString
 
     /**
-     * Decodes Base64 content in string format and returns
+     * <p>Decodes Base64 content in string format and returns
      * the decoded byte array. The chars are looked up in the DECODABET
      * directly, so no UTF-8 byte[] copy of the string is made. The caller
      * must have verified that every char is ASCII.

@@ -1,47 +1,47 @@
 package org.jfree.svg;
 
 /**
- * An enumeration of the values for the {@code preserveAspectRatio} attribute.
+ * <p>An enumeration of the values for the {@code preserveAspectRatio} attribute.
  *
  * @since 3.2
  */
 public enum PreserveAspectRatio {
 
-    /** Value 'none'. */
+    /** <p>Value 'none'. */
     NONE("none"),
 
-    /** Value 'xMinYMin'. */
+    /** <p>Value 'xMinYMin'. */
     XMIN_YMIN("xMinYMin"),
 
-    /** Value 'xMinYMid'. */
+    /** <p>Value 'xMinYMid'. */
     XMIN_YMID("xMinYMid"),
 
-    /** Value 'xMinYMax'. */
+    /** <p>Value 'xMinYMax'. */
     XMIN_YMAX("xMinYMax"),
 
-    /** Value 'xMidYMin'. */
+    /** <p>Value 'xMidYMin'. */
     XMID_YMIN("xMidYMin"),
 
-    /** Value 'xMidYMid'. */
+    /** <p>Value 'xMidYMid'. */
     XMID_YMID("xMidYMid"),
 
-    /** Value 'xMidYMax'. */
+    /** <p>Value 'xMidYMax'. */
     XMID_YMAX("xMidYMax"),
 
-    /** Value 'xMaxYMin'. */
+    /** <p>Value 'xMaxYMin'. */
     XMAX_YMIN("xMaxYMin"),
 
-    /** Value 'xMaxYMid'. */
+    /** <p>Value 'xMaxYMid'. */
     XMAX_YMID("xMaxYMid"),
 
-    /** Value 'xMaxYMax'. */
+    /** <p>Value 'xMaxYMax'. */
     XMAX_YMAX("xMaxYMax");
 
-    /** The name used for this value in the SVG attribute. */
+    /** <p>The name used for this value in the SVG attribute. */
     private final String label;
 
     /**
-     * Creates a value with the name used in the attribute.
+     * <p>Creates a value with the name used in the attribute.
      *
      * @param label the attribute name
      */
@@ -50,7 +50,7 @@ public enum PreserveAspectRatio {
     }
 
     /**
-     * Returns the SVG preserveAspectRatio attribute value as a string.
+     * <p>Returns the SVG preserveAspectRatio attribute value as a string.
      *
      * @return The attribute value (e.g. "xMidYMid", "none").
      */

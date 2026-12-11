@@ -4,34 +4,34 @@ import java.io.IOException;
 import org.rrd4j.core.InvalidRrdException;
 
 /**
- * Instances of this class model the header section of an RRD file.
+ * <p>Instances of this class model the header section of an RRD file.
  *
  * @version $Revision: 1.1 $
  */
 public class Header implements Constants {
 
-    /** Value marking a file written with floats. */
+    /** <p>Value marking a file written with floats. */
     private static final double FLOAT_COOKIE = 8.642135E130;
-    /** Start of the header within the buffer. */
+    /** <p>Start of the header within the buffer. */
     private static final long offset = 0;
-    /** Size of the header in bytes. */
+    /** <p>Size of the header in bytes. */
     private final long size;
-    /** the database version string */
+    /** <p>the database version string */
     final String version;
-    /** the database version as integer */
+    /** <p>the database version as integer */
     private final int iVersion;
 
-    /** Number of data sources */
+    /** <p>Number of data sources */
     final int dsCount;
 
-    /** Number of archives within file */
+    /** <p>Number of archives within file */
     final int rraCount;
 
-    /** Primary data point step */
+    /** <p>Primary data point step */
     final int pdpStep;
 
     /**
-     * Constructs a Header from the RRD file.
+     * <p>Constructs a Header from the RRD file.
      *
      * @param file the RRD file to read from
      * @throws IOException if the RRD file cannot be read
@@ -71,7 +71,7 @@ public class Header implements Constants {
     }
 
     /**
-     * Returns the version of the database.
+     * <p>Returns the version of the database.
      *
      * @return the version of the database.
      */
@@ -80,7 +80,7 @@ public class Header implements Constants {
     }
 
     /**
-     * Returns the version of the database as an integer.
+     * <p>Returns the version of the database as an integer.
      *
      * @return the version of the database.
      */
@@ -89,7 +89,7 @@ public class Header implements Constants {
     }
 
     /**
-     * Returns the number of <code>DataSource</code>s in the database.
+     * <p>Returns the number of <code>DataSource</code>s in the database.
      *
      * @return the number of <code>DataSource</code>s in the database.
      */
@@ -98,7 +98,7 @@ public class Header implements Constants {
     }
 
     /**
-     * Returns the number of <code>Archive</code>s in the database.
+     * <p>Returns the number of <code>Archive</code>s in the database.
      *
      * @return the number of <code>Archive</code>s in the database.
      */
@@ -107,7 +107,7 @@ public class Header implements Constants {
     }
 
     /**
-     * Returns the primary data point interval in seconds.
+     * <p>Returns the primary data point interval in seconds.
      *
      * @return the primary data point interval in seconds.
      */
@@ -116,7 +116,7 @@ public class Header implements Constants {
     }
 
     /**
-     * Returns a summary the contents of this header.
+     * <p>Returns a summary the contents of this header.
      *
      * @return a summary of the information contained in this header.
      */

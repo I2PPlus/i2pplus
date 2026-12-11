@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * What the router says about a netdb search reply.
+ * <p>What the router says about a netdb search reply.
  *
  * <p>One reply produced two info records: the selector's "Processing search
  * reply from [x] via IterativeLookup for [y]" and the job's "IterativeLookup ->
@@ -24,25 +24,25 @@ import net.i2p.data.Hash;
 public class SearchReplyLineTest {
 
     /**
-     * Runs the cases. The helpers under test are static and hold nothing, so no
+     * <p>Runs the cases. The helpers under test are static and hold nothing, so no
      * search or job is needed.
      */
     public SearchReplyLineTest() {
     }
 
-    /** A hash whose bytes are all one value, so its rendering is predictable. */
+    /** <p>A hash whose bytes are all one value, so its rendering is predictable. */
     private static Hash hash(byte b) {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = b;}
         return new Hash(data);
     }
 
-    /** The key we are looking up, and the peer that answered. */
+    /** <p>The key we are looking up, and the peer that answered. */
     private static final Hash KEY = hash((byte) 1);
     private static final Hash FROM = hash((byte) 2);
 
     /**
-     * The job's line names both peers in the bracketed form the console
+     * <p>The job's line names both peers in the bracketed form the console
      * linkifier reads, and says what the router did with the reply.
      */
     @Test
@@ -55,7 +55,7 @@ public class SearchReplyLineTest {
     }
 
     /**
-     * The three counts are flat segments that each name what is being counted,
+     * <p>The three counts are flat segments that each name what is being counted,
      * not a sentence with the object only on the last one.
      */
     @Test
@@ -67,7 +67,7 @@ public class SearchReplyLineTest {
     }
 
     /**
-     * The line does not stop at naming the message type. An I2NP name is not an
+     * <p>The line does not stop at naming the message type. An I2NP name is not an
      * outcome, and the old line's arrow pointed at one.
      */
     @Test
@@ -79,7 +79,7 @@ public class SearchReplyLineTest {
     }
 
     /**
-     * A reply that named nothing usable still renders, with all three counts at
+     * <p>A reply that named nothing usable still renders, with all three counts at
      * zero, so a run of empty replies can be counted.
      */
     @Test
@@ -91,7 +91,7 @@ public class SearchReplyLineTest {
     }
 
     /**
-     * The selector's line names the hand-off and nothing else - the counts
+     * <p>The selector's line names the hand-off and nothing else - the counts
      * belong to the job's line, so the pair no longer says the same thing twice.
      */
     @Test
@@ -104,7 +104,7 @@ public class SearchReplyLineTest {
     }
 
     /**
-     * The two lines are not the same record: one is the hand-off, the other the
+     * <p>The two lines are not the same record: one is the hand-off, the other the
      * result of processing it.
      */
     @Test

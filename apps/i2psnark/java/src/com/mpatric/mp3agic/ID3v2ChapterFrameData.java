@@ -4,24 +4,24 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
-/** Data of an ID3v2 chapter frame. */
+/** <p>Data of an ID3v2 chapter frame. */
 public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
 
-    /** The chapter id text. */
+    /** <p>The chapter id text. */
     protected String id;
-    /** Chapter start time, in ms. */
+    /** <p>Chapter start time, in ms. */
     protected int startTime;
-    /** Chapter end time, in ms. */
+    /** <p>Chapter end time, in ms. */
     protected int endTime;
-    /** Chapter start offset. */
+    /** <p>Chapter start offset. */
     protected int startOffset;
-    /** Chapter end offset. */
+    /** <p>Chapter end offset. */
     protected int endOffset;
-    /** The chapter's subframes. */
+    /** <p>The chapter's subframes. */
     protected ArrayList<ID3v2Frame> subframes = new ArrayList<>();
 
     /**
-     * Builds an empty chapter frame body.
+     * <p>Builds an empty chapter frame body.
      *
      * @param unsynchronisation true if the frame is unsynchronised
      */
@@ -30,7 +30,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Builds a chapter frame body from the field values.
+     * <p>Builds a chapter frame body from the field values.
      *
      * @param unsynchronisation true if the frame is unsynchronised
      * @param id the chapter id text
@@ -55,7 +55,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Parses a chapter frame body from the frame bytes.
+     * <p>Parses a chapter frame body from the frame bytes.
      *
      * @param unsynchronisation true if the frame is unsynchronised
      * @param bytes the packed frame body
@@ -87,7 +87,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Adds one subframe to the chapter.
+     * <p>Adds one subframe to the chapter.
      *
      * @param id the subframe id
      * @param frame the subframe data
@@ -118,7 +118,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the chapter id text.
+     * <p>Returns the chapter id text.
      *
      * @return the chapter id text
      */
@@ -127,7 +127,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the chapter id text.
+     * <p>Sets the chapter id text.
      *
      * @param id the id to set
      */
@@ -136,7 +136,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the chapter start time.
+     * <p>Returns the chapter start time.
      *
      * @return the time, in ms
      */
@@ -145,7 +145,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the chapter start time.
+     * <p>Sets the chapter start time.
      *
      * @param startTime the time, in ms
      */
@@ -154,7 +154,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the chapter end time.
+     * <p>Returns the chapter end time.
      *
      * @return the time, in ms
      */
@@ -163,7 +163,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the chapter end time.
+     * <p>Sets the chapter end time.
      *
      * @param endTime the time, in ms
      */
@@ -172,7 +172,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the chapter start offset.
+     * <p>Returns the chapter start offset.
      *
      * @return the start offset
      */
@@ -181,7 +181,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the chapter start offset.
+     * <p>Sets the chapter start offset.
      *
      * @param startOffset the start offset
      */
@@ -190,7 +190,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the chapter end offset.
+     * <p>Returns the chapter end offset.
      *
      * @return the end offset
      */
@@ -199,7 +199,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the chapter end offset.
+     * <p>Sets the chapter end offset.
      *
      * @param endOffset the end offset
      */
@@ -208,7 +208,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the chapter's subframes.
+     * <p>Returns the chapter's subframes.
      *
      * @return the chapter's subframes
      */
@@ -217,7 +217,7 @@ public class ID3v2ChapterFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the chapter's subframes.
+     * <p>Sets the chapter's subframes.
      *
      * @param subframes the subframes to set
      */

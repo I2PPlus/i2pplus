@@ -136,6 +136,7 @@ import static com.sun.source.doctree.DocTree.Kind.TEXT;
 
 
 /**
+ * <p>
  * The base class for classes that write complete HTML pages to be included in the overall API documentation.
  * The primary method is {@link #buildPage()}.
  */
@@ -150,7 +151,7 @@ public abstract class HtmlDocletWriter {
     private static final Pattern PLAIN_KIND = Pattern.compile("^(Module|Package|Class)$");
 
     /**
-     * Relative path from the file getting generated to the destination
+     * <p>Relative path from the file getting generated to the destination
      * directory. For example, if the file getting generated is
      * "java/lang/Object.html", then the path to the root is "../..".
      * This string can be empty if the file getting generated is in
@@ -159,14 +160,14 @@ public abstract class HtmlDocletWriter {
     public final DocPath pathToRoot;
 
     /**
-     * Platform-independent path from the current or the
+     * <p>Platform-independent path from the current or the
      * destination directory to the file getting generated.
      * Used when creating the file.
      */
     public final DocPath path;
 
     /**
-     * The global configuration information for this run.
+     * <p>The global configuration information for this run.
      */
     public final HtmlConfiguration configuration;
 
@@ -193,24 +194,24 @@ public abstract class HtmlDocletWriter {
     protected final TableOfContents tableOfContents;
 
     /**
-     * To check whether the repeated annotations is documented or not.
+     * <p>To check whether the repeated annotations is documented or not.
      */
     private boolean isAnnotationDocumented = false;
 
     /**
-     * To check whether the container annotations is documented or not.
+     * <p>To check whether the container annotations is documented or not.
      */
     private boolean isContainerDocumented = false;
 
     /**
-     * The window title of this file.
+     * <p>The window title of this file.
      */
     protected String winTitle;
 
     protected Script mainBodyScript;
 
     /**
-     * A table of the anchors used for at-index and related tags,
+     * <p>A table of the anchors used for at-index and related tags,
      * so that they can be made unique by appending a suitable suffix.
      * (Ideally, javadoc should be tracking all id's generated in a file
      * to avoid generating duplicates.)
@@ -218,7 +219,7 @@ public abstract class HtmlDocletWriter {
     public final Map<String, Integer> indexAnchorTable = new HashMap<>();
 
     /**
-     * Creates an {@code HtmlDocletWriter}.
+     * <p>Creates an {@code HtmlDocletWriter}.
      *
      * @param configuration the configuration for this doclet
      * @param path the file to be generated.
@@ -227,7 +228,7 @@ public abstract class HtmlDocletWriter {
         this(configuration, path, true);
     }
     /**
-     * Creates an {@code HtmlDocletWriter}.
+     * <p>Creates an {@code HtmlDocletWriter}.
      *
      * @param configuration the configuration for this doclet
      * @param path the file to be generated.
@@ -255,14 +256,14 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * The top-level method to generate and write the page represented by this writer.
+     * <p>The top-level method to generate and write the page represented by this writer.
      *
      * @throws DocletException if a problem occurs while building or writing the page
      */
     public abstract void buildPage() throws DocletException;
 
     /**
-     * Writes a "Generating _file_" message to the console
+     * <p>Writes a "Generating _file_" message to the console
      */
     protected final void writeGenerating() {
         messages.notice("doclet.Generating_0",
@@ -270,7 +271,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Replace {&#064;docRoot} tag used in options that accept HTML text, such
+     * <p>Replace {&#064;docRoot} tag used in options that accept HTML text, such
      * as -header, -footer, -top and -bottom, and when converting a relative
      * HREF where commentTagsToString inserts a {&#064;docRoot} where one was
      * missing.  (Also see DocRootTaglet for {&#064;docRoot} tags in doc
@@ -328,7 +329,7 @@ public abstract class HtmlDocletWriter {
 
 
     /**
-     * Add method information.
+     * <p>Add method information.
      *
      * @param method the method to be documented
      * @param dl the content to which the method information will be added
@@ -362,7 +363,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Adds the tags information.
+     * <p>Adds the tags information.
      *
      * @param e the Element for which the tags will be generated
      * @param content the content to which the tags will be added
@@ -381,7 +382,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns the content generated from the default supported set of block tags
+     * <p>Returns the content generated from the default supported set of block tags
      * for this element.
      *
      * @param element the element
@@ -393,7 +394,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns the content generated from a specified set of block tags
+     * <p>Returns the content generated from a specified set of block tags
      * for this element.
      *
      * @param element the element
@@ -407,7 +408,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns whether there are any tags in a field for the Serialization Overview
+     * <p>Returns whether there are any tags in a field for the Serialization Overview
      * section to be generated.
      *
      * @param field the field to check
@@ -423,7 +424,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a TagletWriter that knows how to write HTML.
+     * <p>Returns a TagletWriter that knows how to write HTML.
      *
      * @param isFirstSentence  true if we want to write the first sentence
      * @return a TagletWriter that knows how to write HTML.
@@ -433,7 +434,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a TagletWriter that knows how to write HTML.
+     * <p>Returns a TagletWriter that knows how to write HTML.
      *
      * @param context  the enclosing context
      * @return a TagletWriter
@@ -443,7 +444,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return true if the page written by this writer should be indexed,
+     * <p>{@return true if the page written by this writer should be indexed,
      * false otherwise}
      *
      * Some pages merely aggregate filtered information available on other pages
@@ -457,7 +458,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Generates the HTML document tree and prints it out.
+     * <p>Generates the HTML document tree and prints it out.
      *
      * @param metakeywords Array of String keywords for META tag. Each element
      *                     of the array is assigned to a separate META tag.
@@ -474,7 +475,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Generates the HTML document tree and prints it out.
+     * <p>Generates the HTML document tree and prints it out.
      *
      * @param metakeywords Array of String keywords for META tag. Each element
      *                     of the array is assigned to a separate META tag.
@@ -493,7 +494,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Generates the HTML document tree and prints it out.
+     * <p>Generates the HTML document tree and prints it out.
      *
      * @param metakeywords Array of String keywords for META tag. Each element
      *                     of the array is assigned to a separate META tag.
@@ -543,7 +544,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns the window title.
+     * <p>Returns the window title.
      *
      * The window title is the composition of the given title and
      * any value set by the window-title option. When the title-suffix
@@ -564,7 +565,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the title for a doc-file element}
+     * <p>{@return the title for a doc-file element}
      *
      * For an HTML file, the title is as given in the {@code <title>} element,
      * as found in the preamble of the doc-comment tree.
@@ -587,7 +588,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the plain-text content of a named HTML element in a list of content}
+     * <p>{@return the plain-text content of a named HTML element in a list of content}
      *
      * @param trees the list of content
      * @param name the name og the HTML element
@@ -624,7 +625,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the content of the {@code <h1>} heading in the given content,
+     * <p>{@return the content of the {@code <h1>} heading in the given content,
      * or an empty string if there is no such heading}
      *
      * The heading must be at the beginning of the content.
@@ -662,7 +663,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a {@code <header>} element, containing the user "top" text, if any,
+     * <p>Returns a {@code <header>} element, containing the user "top" text, if any,
      * and the main navigation bar.
      *
      * @param pageMode the pageMode used to configure the navigation bar
@@ -674,7 +675,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a {@code <header>} element, containing the user "top" text, if any,
+     * <p>Returns a {@code <header>} element, containing the user "top" text, if any,
      * and the main navigation bar.
      *
      * @param pageMode the page mode used to configure the navigation bar
@@ -689,7 +690,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a {@code <header>} element containing the main navigation bar, with
+     * <p>Returns a {@code <header>} element containing the main navigation bar, with
      * the page title displayed at the right-hand end of the bar.
      *
      * <p>The page writers build their own title, because the wording and the
@@ -711,7 +712,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Builds the navbar page title for a top-level page: the project name, so
+     * <p>Builds the navbar page title for a top-level page: the project name, so
      * the index and search pages read the same as the overview. The project name
      * is the document title with its surrounding brackets stripped (e.g. "I2P+
      * Javadocs 2.13.0-25+").
@@ -725,7 +726,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a basic navigation bar for a kind of page and element.
+     * <p>Returns a basic navigation bar for a kind of page and element.
      *
      * @apiNote the result may be further configured by overriding this method
      *
@@ -739,7 +740,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a {@code <footer>} element containing the user's "bottom" text,
+     * <p>Returns a {@code <footer>} element containing the user's "bottom" text,
      * or {@code null} if there is no such text.
      *
      * @return the {@code <footer>} element or {@code null}.
@@ -756,7 +757,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return an "overview tree" link for a navigation bar}
+     * <p>{@return an "overview tree" link for a navigation bar}
      *
      * @param label the label for the link
      */
@@ -767,7 +768,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return a package name}
+     * <p>{@return a package name}
      *
      * A localized name is returned for an unnamed package.
      * Use {@link Utils#getPackageName(PackageElement)} to get a static string
@@ -782,7 +783,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns a package name label.
+     * <p>Returns a package name label.
      *
      * @param packageName the package name
      * @return the package name content
@@ -792,7 +793,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the path to the class page for a typeElement.
+     * <p>Return the path to the class page for a typeElement.
      *
      * @param te   TypeElement for which the path is requested.
      * @param name Name of the file(doesn't include path).
@@ -802,7 +803,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return path to the given file name in the given package. So if the name
+     * <p>Return path to the given file name in the given package. So if the name
      * passed is "Object.html" and the name of the package is "java.lang", and
      * if the relative path is "../.." then returned string will be
      * "../../java/lang/Object.html"
@@ -815,7 +816,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the link to the given package}
+     * <p>{@return the link to the given package}
      *
      * @param packageElement the package to link to
      * @param label the label for the link
@@ -825,7 +826,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the link to the given package}
+     * <p>{@return the link to the given package}
      *
      * @param packageElement the package to link to
      * @param label the label for the link
@@ -868,7 +869,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return a link to module}
+     * <p>{@return a link to module}
      *
      * @param mdle the module being documented
      * @param label tag for the link
@@ -878,7 +879,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return a link to module}
+     * <p>{@return a link to module}
      *
      * @param mdle the module being documented
      * @param label tag for the link
@@ -908,7 +909,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the link to the given class.
+     * <p>Return the link to the given class.
      *
      * @param linkInfo the information about the link.
      *
@@ -920,7 +921,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the type parameters for the given class.
+     * <p>Return the type parameters for the given class.
      *
      * @param linkInfo the information about the link.
      * @return the type for the given class.
@@ -931,7 +932,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return a class cross-link to external class documentation.
+     * <p>Return a class cross-link to external class documentation.
      * The -link option does not allow users to
      * link to external classes in the "default" package.
      *
@@ -980,7 +981,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return a link to the given class}
+     * <p>{@return a link to the given class}
      *
      * @param context the id of the context where the link will be added
      * @param element the class to link to
@@ -991,7 +992,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Adds a link to the given class.
+     * <p>Adds a link to the given class.
      *
      * @param context the id of the context where the link will be added
      * @param typeElement the class to link to
@@ -1002,7 +1003,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Retrieve the class link with the package portion of the label in
+     * <p>Retrieve the class link with the package portion of the label in
      * plain text.  If the qualifier is excluded, it will not be included in the
      * link label.
      *
@@ -1021,7 +1022,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Add the class link with the package portion of the label in
+     * <p>Add the class link with the package portion of the label in
      * plain text. If the qualifier is excluded, it will not be included in the
      * link label.
      *
@@ -1044,7 +1045,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Get the enclosed name of the package
+     * <p>Get the enclosed name of the package
      *
      * @param te  TypeElement
      * @return the name
@@ -1056,7 +1057,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the type element documented by this writer if it is a {@code ClassWriter},
+     * <p>{@return the type element documented by this writer if it is a {@code ClassWriter},
      * or null for any other kind of writer}
      */
     public TypeElement getCurrentTypeElement() {
@@ -1064,7 +1065,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Add the class link, with only class name as the strong link and prefixing
+     * <p>Add the class link, with only class name as the strong link and prefixing
      * plain package name.
      *
      * @param context the id of the context where the link will be added
@@ -1076,7 +1077,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return a link to the given member}
+     * <p>{@return a link to the given member}
      *
      * @param context the id of the context where the link will be added
      * @param element the member being linked to
@@ -1088,7 +1089,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the link for the given member.
+     * <p>Return the link for the given member.
      *
      * @param context the id of the context where the link will be printed.
      * @param typeElement the typeElement that we should link to. This is
@@ -1104,7 +1105,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the link for the given member.
+     * <p>Return the link for the given member.
      *
      * @param context the id of the context where the link will be printed.
      * @param typeElement the typeElement that we should link to. This is
@@ -1121,7 +1122,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the link for the given member.
+     * <p>Return the link for the given member.
      *
      * @param context the id of the context where the link will be printed.
      * @param typeElement the typeElement that we should link to. This is
@@ -1137,7 +1138,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the link for the given member.
+     * <p>Return the link for the given member.
      *
      * @param context the id of the context where the link will be printed.
      * @param typeElement the typeElement that we should link to. This is
@@ -1177,7 +1178,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Add the inline comment.
+     * <p>Add the inline comment.
      *
      * @param element the Element for which the inline comment will be added
      * @param tag the inline tag to be added
@@ -1190,7 +1191,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return a phrase describing the type of deprecation}
+     * <p>{@return a phrase describing the type of deprecation}
      *
      * @param e the Element for which the inline deprecated comment will be added
      */
@@ -1202,7 +1203,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Add the inline deprecated comment.
+     * <p>Add the inline deprecated comment.
      *
      * @param e the Element for which the inline deprecated comment will be added
      * @param tag the inline tag to be added
@@ -1214,7 +1215,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Adds the summary content.
+     * <p>Adds the summary content.
      *
      * @param element the Element for which the summary will be generated
      * @param target the content to which the summary will be added
@@ -1224,7 +1225,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Adds the preview content.
+     * <p>Adds the preview content.
      *
      * @param element the Element for which the summary will be generated
      * @param firstSentenceTags the first sentence tags for the doc
@@ -1235,7 +1236,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Adds the summary content.
+     * <p>Adds the summary content.
      *
      * @param element the Element for which the summary will be generated
      * @param firstSentenceTags the first sentence tags for the doc
@@ -1252,7 +1253,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Adds the full-body content of the given element.
+     * <p>Adds the full-body content of the given element.
      *
      * @param element the element for which the content will be added
      * @param target the content to which the content will be added
@@ -1262,7 +1263,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Adds the comment tags.
+     * <p>Adds the comment tags.
      *
      * @param element the Element for which the comment tags will be generated
      * @param tags the first sentence tags for the doc
@@ -1323,7 +1324,7 @@ public abstract class HtmlDocletWriter {
     private boolean commentRemoved = false;
 
     /**
-     * Converts inline tags and text to content, expanding the
+     * <p>Converts inline tags and text to content, expanding the
      * inline tags along the way.  Called wherever text can contain
      * an inline tag, such as in comments or in free-form text arguments
      * to block tags.
@@ -1341,7 +1342,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Converts inline tags and text to content, expanding the
+     * <p>Converts inline tags and text to content, expanding the
      * inline tags along the way.  Called wherever text can contain
      * an inline tag, such as in comments or in free-form text arguments
      * to block tags.
@@ -1361,7 +1362,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Converts inline tags and text to content, expanding the
+     * <p>Converts inline tags and text to content, expanding the
      * inline tags along the way.  Called wherever text can contain
      * an inline tag, such as in comments or in free-form text arguments
      * to block tags.
@@ -1438,12 +1439,12 @@ public abstract class HtmlDocletWriter {
 
     private class MarkdownHandler {
         /**
-         * Placeholder for non-HTML nodes that are phrasing content.
+         * <p>Placeholder for non-HTML nodes that are phrasing content.
          * The character (\uFFFC) is the Unicode Object Replacement Character, {@code U+FFFC}.
          */
         private static final char PLACEHOLDER_CHAR = '\uFFFC';
         /**
-         * Placeholder for non-HTML nodes that are not phrasing content.
+         * <p>Placeholder for non-HTML nodes that are not phrasing content.
          * The placeholder is an HTML block, according to CommonMark 4.6 rule 2,
          * and so will not be wrapped into with {@code <p>...</p>} tags.
          * @see <a href="https://spec.commonmark.org/0.30/#html-blocks">HTML blocks</a>
@@ -1544,7 +1545,7 @@ public abstract class HtmlDocletWriter {
         }
 
         /**
-         * A renderer for Markdown {@code Heading} nodes, which represent
+         * <p>A renderer for Markdown {@code Heading} nodes, which represent
          * both ATX headings (using {@code ####}) and Setext (using underlines).
          * The mapping to HTML takes into account the context within the overall
          * generated page, and automatically includes an id, to allow the heading
@@ -1850,7 +1851,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Creates table of contents for this writer. Can be overridden to return {@code null} in
+     * <p>Creates table of contents for this writer. Can be overridden to return {@code null} in
      * subclasses that don't require a table of contents.
      *
      * @return a table of contents
@@ -1916,7 +1917,7 @@ public abstract class HtmlDocletWriter {
 
 
     /**
-     * Returns true if relative links should be redirected.
+     * <p>Returns true if relative links should be redirected.
      *
      * @return true if a relative link should be redirected.
      */
@@ -1940,7 +1941,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns the output for an invalid tag. The returned content uses special styling to
+     * <p>Returns the output for an invalid tag. The returned content uses special styling to
      * highlight the problem. Depending on the presence of the {@code detail} string the method
      * returns a plain text span or an expandable component.
      *
@@ -1959,7 +1960,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns true if element lives in the same package as the type or package
+     * <p>Returns true if element lives in the same package as the type or package
      * element of this writer.
      */
     private boolean inSamePackage(Element element) {
@@ -1971,7 +1972,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Suppose a piece of documentation has a relative link.  When you copy
+     * <p>Suppose a piece of documentation has a relative link.  When you copy
      * that documentation to another place such as the index or class-use page,
      * that relative link will no longer work.  We should redirect those links
      * so that they will work again.
@@ -2061,7 +2062,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the annotation types info for the given element}
+     * <p>{@return the annotation types info for the given element}
      *
      * @param element an Element
      * @param lineBreak if true add new line between each member value
@@ -2071,7 +2072,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the description for the given annotations}
+     * <p>{@return the description for the given annotations}
      *
      * @param descList a list of annotation mirrors
      * @param lineBreak if true add new line between each member value
@@ -2091,7 +2092,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Return the string representations of the annotation types for
+     * <p>Return the string representations of the annotation types for
      * the given doc.
      *
      * @param descList a list of annotation mirrors.
@@ -2183,7 +2184,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Add annotation to the annotation string.
+     * <p>Add annotation to the annotation string.
      *
      * @param annotationDoc the annotation being documented
      * @param linkInfo the information about the link
@@ -2249,7 +2250,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Check if the annotation contains an array of annotation as a value. This
+     * <p>Check if the annotation contains an array of annotation as a value. This
      * check is to verify if a repeatable type annotation is present or not.
      *
      * @param pairs annotation type element and value pairs
@@ -2361,7 +2362,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Generates a string for use in a description meta element,
+     * <p>Generates a string for use in a description meta element,
      * based on an element and its enclosing elements
      * @param prefix a prefix for the string
      * @param elem the element
@@ -2402,7 +2403,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns an HtmlTree for the BODY element.
+     * <p>Returns an HtmlTree for the BODY element.
      *
      * @param title title for the window
      * @return an HtmlTree for the BODY tag
@@ -2422,7 +2423,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * {@return the identifier for the page, naming its kind after the writer that
+     * <p>{@return the identifier for the page, naming its kind after the writer that
      * produced it, e.g. {@code classDeclaration} for a class page}
      */
     public HtmlId getBodyId() {
@@ -2438,7 +2439,7 @@ public abstract class HtmlDocletWriter {
     }
 
     /**
-     * Returns the path of module/package specific stylesheets for the element.
+     * <p>Returns the path of module/package specific stylesheets for the element.
      * @param element module/Package element
      * @return list of path of module/package specific stylesheets
      * @throws DocFileIOException if an issue arises while accessing any stylesheets

@@ -16,7 +16,7 @@ import org.junit.Test;
 import net.i2p.router.TunnelInfo;
 
 /**
- * Candidate selection for peer reuse. Selection used to mark the tunnel reused
+ * <p>Candidate selection for peer reuse. Selection used to mark the tunnel reused
  * as soon as it was picked, but the caller then rejects candidates whose peers
  * are on cooldown or whose RouterInfos have left the local netdb - so every
  * rejected candidate stayed marked for its whole life, excluded from reuse and
@@ -30,7 +30,7 @@ public class TunnelPoolReuseCandidateTest {
     private static final long THREE_MIN = 3L * 60 * 1000;
 
     /**
-     * An eligible tunnel of the given length, expiring at {@code expiresAt}.
+     * <p>An eligible tunnel of the given length, expiring at {@code expiresAt}.
      *
      * @param length number of hops the tunnel reports
      * @param expiresAt absolute expiration time, in ms on the router clock
@@ -47,7 +47,7 @@ public class TunnelPoolReuseCandidateTest {
     }
 
     /**
-     * A tunnel expiring well inside the reuse window.
+     * <p>A tunnel expiring well inside the reuse window.
      *
      * @param length number of hops the tunnel reports
      * @return a mock TunnelInfo expiring 60s after NOW and not yet reused
@@ -61,7 +61,7 @@ public class TunnelPoolReuseCandidateTest {
         assertNull(TunnelPool.findReusableCandidate(Collections.<TunnelInfo>emptyList(), 3, NOW, 0));
     }
 
-    /** The first eligible tunnel wins. */
+    /** <p>The first eligible tunnel wins. */
     @Test
     public void testPicksFirstEligible() {
         TunnelInfo a = eligible(3);
@@ -69,7 +69,7 @@ public class TunnelPoolReuseCandidateTest {
         assertSame(a, TunnelPool.findReusableCandidate(Arrays.asList(a, b), 3, NOW, 0));
     }
 
-    /** Already-reused tunnels are skipped. */
+    /** <p>Already-reused tunnels are skipped. */
     @Test
     public void testSkipsAlreadyReused() {
         TunnelInfo used = tunnel(3, NOW + 60_000L, true);
@@ -78,14 +78,14 @@ public class TunnelPoolReuseCandidateTest {
         assertNull(TunnelPool.findReusableCandidate(Collections.singletonList(used), 3, NOW, 0));
     }
 
-    /** Tunnels that are not expiring inside the window are not reuse material. */
+    /** <p>Tunnels that are not expiring inside the window are not reuse material. */
     @Test
     public void testSkipsLongLivedTunnels() {
         TunnelInfo fresh = tunnel(3, NOW + THREE_MIN + 1, false);
         assertNull(TunnelPool.findReusableCandidate(Collections.singletonList(fresh), 3, NOW, 0));
     }
 
-    /** Boundary: expiring exactly at the window edge is outside it. */
+    /** <p>Boundary: expiring exactly at the window edge is outside it. */
     @Test
     public void testWindowEdgeIsExclusive() {
         TunnelInfo atEdge = tunnel(3, NOW + THREE_MIN, false);
@@ -94,7 +94,7 @@ public class TunnelPoolReuseCandidateTest {
         assertSame(justInside, TunnelPool.findReusableCandidate(Collections.singletonList(justInside), 3, NOW, 0));
     }
 
-    /** Too short for the requested length is skipped. */
+    /** <p>Too short for the requested length is skipped. */
     @Test
     public void testSkipsTooShort() {
         TunnelInfo shorty = eligible(2);
@@ -103,7 +103,7 @@ public class TunnelPoolReuseCandidateTest {
         assertNull(TunnelPool.findReusableCandidate(Collections.singletonList(shorty), 3, NOW, 0));
     }
 
-    /** Scanning resumes at idx, which is how the caller walks past a rejected candidate. */
+    /** <p>Scanning resumes at idx, which is how the caller walks past a rejected candidate. */
     @Test
     public void testHonoursStartIndex() {
         TunnelInfo a = eligible(3);
@@ -113,7 +113,7 @@ public class TunnelPoolReuseCandidateTest {
     }
 
     /**
-     * The regression: picking a candidate must not consume it. The caller rejects
+     * <p>The regression: picking a candidate must not consume it. The caller rejects
      * some candidates after this returns, and a mark applied here excluded them
      * from reuse permanently.
      */
@@ -125,7 +125,7 @@ public class TunnelPoolReuseCandidateTest {
         verify(picked, never()).setReused();
     }
 
-    /** Walking the whole list must leave every tunnel unmarked. */
+    /** <p>Walking the whole list must leave every tunnel unmarked. */
     @Test
     public void testWalkingTheListMarksNothing() {
         List<TunnelInfo> tunnels = Arrays.asList(eligible(3), eligible(4), eligible(5));

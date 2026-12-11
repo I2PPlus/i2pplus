@@ -14,7 +14,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Tests the client blocklist bookkeeping of BlocklistManager: a logged
+ * <p>Tests the client blocklist bookkeeping of BlocklistManager: a logged
  * destination must be recorded in memory as well as on disk, since a
  * repeatedly blocked peer otherwise appends one duplicate line per request.
  * The size cap must also bound the FILE, not just memory.
@@ -24,13 +24,13 @@ import net.i2p.util.Log;
 public class BlocklistManagerTest {
 
     /**
-     * Runs one client-list case; the file it exercises is saved and restored around
+     * <p>Runs one client-list case; the file it exercises is saved and restored around
      * each case, so the suite leaves an installation's own list as it found it.
      */
     public BlocklistManagerTest() {}
 
     /**
-     * A destination blocked three times is recorded once: the manager must hold its
+     * <p>A destination blocked three times is recorded once: the manager must hold its
      * own write in memory, or each repeat request appends another line.
      *
      * @throws IOException if the blocklist file cannot be read or written
@@ -66,7 +66,7 @@ public class BlocklistManagerTest {
     }
 
     /**
-     * The size cap bounds the file, not just memory: past the cap the oldest entry
+     * <p>The size cap bounds the file, not just memory: past the cap the oldest entry
      * is dropped from the file as well, so it does not return on the next reload.
      *
      * @throws IOException if the blocklist file cannot be read or written

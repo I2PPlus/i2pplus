@@ -39,7 +39,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * A DNS message as defined by RFC 1035. The message consists of a header and
+ * <p>A DNS message as defined by RFC 1035. The message consists of a header and
  * 4 sections: question, answer, nameserver and addition resource record
  * section.
  * A message can either be parsed ({@link #DnsMessage(byte[])}) or serialized
@@ -49,11 +49,11 @@ import java.util.logging.Logger;
  */
 public class DnsMessage {
 
-    /** Logger for the DNS message code. */
+    /** <p>Logger for the DNS message code. */
     private static final Logger LOGGER = Logger.getLogger(DnsMessage.class.getName());
 
     /**
-     * Possible DNS response codes.
+     * <p>Possible DNS response codes.
      *
      * @see <a href=
      *      "https://www.iana.org/assignments/dns-parameters/dns-parameters.xhtml#dns-parameters-6">
@@ -61,48 +61,48 @@ public class DnsMessage {
      * @see <a href="https://www.rfc-editor.org/rfc/rfc6895#section-2.3">RFC 6895 § 2.3</a>
      */
     public enum RESPONSE_CODE {
-        /** No error */
+        /** <p>No error */
         NO_ERROR(0),
-        /** Format error */
+        /** <p>Format error */
         FORMAT_ERR(1),
-        /** Server failure */
+        /** <p>Server failure */
         SERVER_FAIL(2),
-        /** Non-existent domain */
+        /** <p>Non-existent domain */
         NX_DOMAIN(3),
-        /** Not implemented */
+        /** <p>Not implemented */
         NO_IMP(4),
-        /** Query refused */
+        /** <p>Query refused */
         REFUSED(5),
-        /** Name exists when it should not */
+        /** <p>Name exists when it should not */
         YXDOMAIN(6),
-        /** RR set exists when it should not */
+        /** <p>RR set exists when it should not */
         YXRRSET(7),
-        /** RR set does not exist */
+        /** <p>RR set does not exist */
         NXRRSET(8),
-        /** Server not authoritative */
+        /** <p>Server not authoritative */
         NOT_AUTH(9),
-        /** Name not in zone */
+        /** <p>Name not in zone */
         NOT_ZONE(10),
-        /** Bad version or bad signature */
+        /** <p>Bad version or bad signature */
         BADVERS_BADSIG(16),
-        /** Bad key */
+        /** <p>Bad key */
         BADKEY(17),
-        /** Bad timestamp */
+        /** <p>Bad timestamp */
         BADTIME(18),
-        /** Bad mode */
+        /** <p>Bad mode */
         BADMODE(19),
-        /** Bad name */
+        /** <p>Bad name */
         BADNAME(20),
-        /** Bad algorithm */
+        /** <p>Bad algorithm */
         BADALG(21),
-        /** Bad truncation */
+        /** <p>Bad truncation */
         BADTRUNC(22),
-        /** Bad cookie */
+        /** <p>Bad cookie */
         BADCOOKIE(23),
        ;
 
         /**
-         * Reverse lookup table for response codes.
+         * <p>Reverse lookup table for response codes.
          */
         private static final Map<Integer, RESPONSE_CODE> INVERSE_LUT = new HashMap<>(RESPONSE_CODE.values().length);
 
@@ -113,12 +113,12 @@ public class DnsMessage {
         }
 
         /**
-         * The response code value.
+         * <p>The response code value.
          */
         private final byte value;
 
         /**
-         * Create a new response code.
+         * <p>Create a new response code.
          *
          * @param value The response code value.
          */
@@ -127,7 +127,7 @@ public class DnsMessage {
         }
 
         /**
-         * Retrieve the byte value of the response code.
+         * <p>Retrieve the byte value of the response code.
          *
          * @return the response code.
          */
@@ -136,7 +136,7 @@ public class DnsMessage {
         }
 
         /**
-         * Retrieve the response code for a byte value.
+         * <p>Retrieve the response code for a byte value.
          *
          * @param value The byte value.
          * @return The symbolic response code or null.
@@ -151,29 +151,29 @@ public class DnsMessage {
     }
 
     /**
-     * Symbolic DNS Opcode values.
+     * <p>Symbolic DNS Opcode values.
      *
      * @see <a href=
      *      "https://www.iana.org/assignments/dns-parameters/dns-parameters.xhtml#dns-parameters-5">
      *      IANA Domain Name System (DNS) Parameters - DNS OpCodes</a>
      */
     public enum OPCODE {
-        /** Standard query */
+        /** <p>Standard query */
         QUERY,
-        /** Inverse query */
+        /** <p>Inverse query */
         INVERSE_QUERY,
-        /** Server status request */
+        /** <p>Server status request */
         STATUS,
-        /** Unassigned opcode 3 */
+        /** <p>Unassigned opcode 3 */
         UNASSIGNED3,
-        /** Notify */
+        /** <p>Notify */
         NOTIFY,
-        /** Dynamic update */
+        /** <p>Dynamic update */
         UPDATE,
        ;
 
         /**
-         * Lookup table for for opcode resolution.
+         * <p>Lookup table for for opcode resolution.
          */
         private static final OPCODE[] INVERSE_LUT = new OPCODE[OPCODE.values().length];
 
@@ -187,12 +187,12 @@ public class DnsMessage {
         }
 
         /**
-         * The value of this opcode.
+         * <p>The value of this opcode.
          */
         private final byte value;
 
         /**
-         * Create a new opcode for a given byte value.
+         * <p>Create a new opcode for a given byte value.
          *
          */
         @SuppressWarnings("EnumOrdinal")
@@ -201,7 +201,7 @@ public class DnsMessage {
         }
 
         /**
-         * Retrieve the byte value of this opcode.
+         * <p>Retrieve the byte value of this opcode.
          *
          * @return The byte value of this opcode.
          */
@@ -210,7 +210,7 @@ public class DnsMessage {
         }
 
         /**
-         * Retrieve the symbolic name of an opcode byte.
+         * <p>Retrieve the symbolic name of an opcode byte.
          *
          * @param value The byte value of the opcode.
          * @return The symbolic opcode or null.
@@ -229,21 +229,22 @@ public class DnsMessage {
     }
 
     /**
-     * The DNS message id.
+     * <p>The DNS message id.
      */
     public final int id;
 
     /**
-     * The DNS message opcode.
+     * <p>The DNS message opcode.
      */
     public final OPCODE opcode;
 
     /**
-     * The response code of this dns message.
+     * <p>The response code of this dns message.
      */
     public final RESPONSE_CODE responseCode;
 
     /**
+     * <p>
      * The QR flag of the DNS message header. Note that this will be <code>true</code> if the message is a
      * <b>response</b> and <code>false</code> if it is a <b>query</b>.
      *
@@ -252,6 +253,7 @@ public class DnsMessage {
     public final boolean qr;
 
     /**
+     * <p>
      * True if this is a authorative response. If set, the responding nameserver is an authority for the domain name in
      * the question section. Note that the answer section may have multiple owner names because of aliases. This flag
      * corresponds to the name which matches the query name, or the first owner name in the query section.
@@ -261,32 +263,32 @@ public class DnsMessage {
     public final boolean authoritativeAnswer;
 
     /**
-     * True if message is truncated. Then TCP should be used.
+     * <p>True if message is truncated. Then TCP should be used.
      */
     public final boolean truncated;
 
     /**
-     * True if the server should recurse.
+     * <p>True if the server should recurse.
      */
     public final boolean recursionDesired;
 
     /**
-     * True if recursion is possible.
+     * <p>True if recursion is possible.
      */
     public final boolean recursionAvailable;
 
     /**
-     * True if the server regarded the response as authentic.
+     * <p>True if the server regarded the response as authentic.
      */
     public final boolean authenticData;
 
     /**
-     * True if the server should not perform DNSSEC validation before returning the result.
+     * <p>True if the server should not perform DNSSEC validation before returning the result.
      */
     public final boolean checkingDisabled;
 
     /**
-     * The question section content. Usually there will be only one question.
+     * <p>The question section content. Usually there will be only one question.
      * <p>
      * This list is unmodifiable.
      * </p>
@@ -294,6 +296,7 @@ public class DnsMessage {
     public final List<Question> questions;
 
     /**
+     * <p>
      * The answers section records. Note that it is not guaranteed that all records found in this section will be direct
      * answers to the question in the query. If DNSSEC is used, then this section also contains the RRSIG record.
      * <p>
@@ -303,6 +306,7 @@ public class DnsMessage {
     public final List<Record<? extends Data>> answerSection;
 
     /**
+     * <p>
      * The Authority Section. Note that it is not guaranteed that this section only contains nameserver records. If DNSSEC is used, then this section could also contain a NSEC(3) record.
      * <p>
      * This list is unmodifiable.
@@ -311,7 +315,7 @@ public class DnsMessage {
     public final List<Record<? extends Data>> authoritySection;
 
     /**
-     * The additional section. It eventually contains RRs which relate to the query.
+     * <p>The additional section. It eventually contains RRs which relate to the query.
      * <p>
      * This list is unmodifiable.
      * </p>
@@ -319,24 +323,24 @@ public class DnsMessage {
     public final List<Record<? extends Data>> additionalSection;
 
     /**
-     * The position of the OPT pseudo-record in the additional section, or -1 if none.
+     * <p>The position of the OPT pseudo-record in the additional section, or -1 if none.
      */
     public final int optRrPosition;
 
     /**
-     * The optional but very common EDNS information. Note that this field is lazily populated.
+     * <p>The optional but very common EDNS information. Note that this field is lazily populated.
      *
      */
     private Edns edns;
 
     /**
-     * The receive timestamp. Set only if this message was created via parse.
+     * <p>The receive timestamp. Set only if this message was created via parse.
      * This should be used to evaluate TTLs.
      */
     public final long receiveTimestamp;
 
     /**
-     * Construct a DNS message from the state of the given builder.
+     * <p>Construct a DNS message from the state of the given builder.
      *
      * @param builder the builder holding the header flags and the sections.
      */
@@ -414,7 +418,7 @@ public class DnsMessage {
     }
 
     /**
-     * Build a DNS Message based on a binary DNS message.
+     * <p>Build a DNS Message based on a binary DNS message.
      *
      * @param data The DNS message data.
      * @throws IOException On read errors.
@@ -460,7 +464,7 @@ public class DnsMessage {
     }
 
     /**
-     * Constructs an normalized version of the given DnsMessage by setting the id to '0'.
+     * <p>Constructs an normalized version of the given DnsMessage by setting the id to '0'.
      *
      * @param message the message of which normalized version should be constructed.
      */
@@ -484,7 +488,7 @@ public class DnsMessage {
     }
 
     /**
-     * Position of the OPT record in the additional section.
+     * <p>Position of the OPT record in the additional section.
      *
      * @param additionalSection the additional records
      * @return the position, negative if absent
@@ -502,7 +506,7 @@ public class DnsMessage {
     }
 
     /**
-     * Generate a binary dns packet out of this message.
+     * <p>Generate a binary dns packet out of this message.
      *
      * @return byte[] the binary representation.
      */
@@ -511,7 +515,7 @@ public class DnsMessage {
     }
 
     /**
-     * Wrap the serialized message in a UDP datagram.
+     * <p>Wrap the serialized message in a UDP datagram.
      *
      * @param address the address of the peer the message is addressed to.
      * @param port the UDP port of that peer, normally 53.
@@ -523,7 +527,7 @@ public class DnsMessage {
     }
 
     /**
-     * Write the serialized message to the given stream, prefixed with its length
+     * <p>Write the serialized message to the given stream, prefixed with its length
      * as required by the DNS over TCP framing of RFC 1035 § 4.2.2.
      *
      * @param outputStream the stream to write to.
@@ -534,7 +538,7 @@ public class DnsMessage {
     }
 
     /**
-     * Write the serialized message to the given stream.
+     * <p>Write the serialized message to the given stream.
      *
      * @param outputStream the stream to write to.
      * @param writeLength true to prefix the message with its 16 bit length,
@@ -551,7 +555,7 @@ public class DnsMessage {
     }
 
     /**
-     * Wrap the serialized message in a byte buffer.
+     * <p>Wrap the serialized message in a byte buffer.
      *
      * @return a buffer over a private copy of the serialized message.
      */
@@ -561,12 +565,12 @@ public class DnsMessage {
     }
 
     /**
-     * Cached serialized byte array, used to avoid re-serializing on repeated calls.
+     * <p>Cached serialized byte array, used to avoid re-serializing on repeated calls.
      */
     private byte[] byteCache;
 
     /**
-     * Writes the message out as bytes.
+     * <p>Writes the message out as bytes.
      *
      * @return the message bytes
      */
@@ -631,7 +635,7 @@ public class DnsMessage {
     }
 
     /**
-     * Compute the DNS header bitmap
+     * <p>Compute the DNS header bitmap
      *
      * @return the 16 bit header field with the QR, opcode, AA, TC, RD, RA, AD
      *         and CD bits and the response code packed into it.
@@ -669,7 +673,7 @@ public class DnsMessage {
     }
 
     /**
-     * Retrieve the first question of the question section.
+     * <p>Retrieve the first question of the question section.
      *
      * @return the first question.
      */
@@ -678,7 +682,7 @@ public class DnsMessage {
     }
 
     /**
-     * Copy the questions found in the question section.
+     * <p>Copy the questions found in the question section.
      *
      * @return a copy of the question section questions.
      * @see #questions
@@ -690,7 +694,7 @@ public class DnsMessage {
     }
 
     /**
-     * Copy the records found in the answer section into a new list.
+     * <p>Copy the records found in the answer section into a new list.
      *
      * @return a copy of the answer section records.
      * @see #answerSection
@@ -702,7 +706,7 @@ public class DnsMessage {
     }
 
     /**
-     * Copy the records found in the authority section into a new list.
+     * <p>Copy the records found in the authority section into a new list.
      *
      * @return a copy of the authority section records.
      * @see #authoritySection
@@ -714,7 +718,7 @@ public class DnsMessage {
     }
 
     /**
-     * Retrieve the EDNS information of this message.
+     * <p>Retrieve the EDNS information of this message.
      *
      * @return the EDNS information built from the OPT pseudo record, or null if
      *         this message has none.
@@ -729,7 +733,7 @@ public class DnsMessage {
     }
 
     /**
-     * Retrieve the OPT pseudo record of this message.
+     * <p>Retrieve the OPT pseudo record of this message.
      *
      * @return the OPT record of the additional section, or null if this message
      *         has none.
@@ -741,7 +745,7 @@ public class DnsMessage {
     }
 
     /**
-     * Check if the EDNS DO (DNSSEC OK) flag is set.
+     * <p>Check if the EDNS DO (DNSSEC OK) flag is set.
      *
      * @return true if the DO flag is set.
      */
@@ -753,12 +757,12 @@ public class DnsMessage {
     }
 
     /**
-     * Cached string representation of this message, built on first call to {@link #toString}.
+     * <p>Cached string representation of this message, built on first call to {@link #toString}.
      */
     private String toStringCache;
 
     /**
-     * Renders the whole message, caching the result for later calls.
+     * <p>Renders the whole message, caching the result for later calls.
      */
     @Override
     public String toString() {
@@ -772,12 +776,12 @@ public class DnsMessage {
     }
 
     /**
-     * Cached terminal-formatted output string, built on first call to {@link #asTerminalOutput}.
+     * <p>Cached terminal-formatted output string, built on first call to {@link #asTerminalOutput}.
      */
     private String terminalOutputCache;
 
     /**
-     * Format the DnsMessage object in a way suitable for terminal output.
+     * <p>Format the DnsMessage object in a way suitable for terminal output.
      * The format is loosely based on the output provided by {@code dig}.
      *
      * @return This message as a String suitable for terminal output.
@@ -840,7 +844,7 @@ public class DnsMessage {
     }
 
     /**
-     * Collect the payloads of the answer records matching the given question.
+     * <p>Collect the payloads of the answer records matching the given question.
      *
      * @param <D> the payload type the collected payloads are cast to.
      * @param q the question whose name, type and class the records must match.
@@ -869,12 +873,12 @@ public class DnsMessage {
     }
 
     /**
-     * Cached minimum TTL value across all answer records, or -1 if not yet computed.
+     * <p>Cached minimum TTL value across all answer records, or -1 if not yet computed.
      */
     private long answersMinTtlCache = -1;
 
     /**
-     * Get the minimum TTL from all answers in seconds.
+     * <p>Get the minimum TTL from all answers in seconds.
      *
      * @return the minimum TTL from all answers in seconds.
      */
@@ -891,7 +895,7 @@ public class DnsMessage {
     }
 
     /**
-     * Create a builder holding a copy of the content of this message.
+     * <p>Create a builder holding a copy of the content of this message.
      *
      * @return a builder initialized from this message.
      */
@@ -900,12 +904,13 @@ public class DnsMessage {
     }
 
     /**
+     * <p>
      * Cached normalized version of this message (id set to 0), built on first call to {@link #asNormalizedVersion}.
      */
     private DnsMessage normalizedVersionCache;
 
     /**
-     * Retrieve the copy of this message with the message id set to 0.
+     * <p>Retrieve the copy of this message with the message id set to 0.
      *
      * @return a message with the content of this one but with the id zeroed, so
      *         that messages differing only in the id compare as equal.
@@ -918,7 +923,7 @@ public class DnsMessage {
     }
 
     /**
-     * Create a builder for a response to this query.
+     * <p>Create a builder for a response to this query.
      *
      * @param responseCode the status of the response to put into the header.
      * @return a builder with the QR flag set and with the id and the first
@@ -934,12 +939,13 @@ public class DnsMessage {
     }
 
     /**
+     * <p>
      * Cached hash code, computed from the serialized byte representation on first call to {@link #hashCode}.
      */
     private transient Integer hashCodeCache;
 
     /**
-     * Hashes the serialized byte representation, caching the computed value.
+     * <p>Hashes the serialized byte representation, caching the computed value.
      */
     @Override
     public int hashCode() {
@@ -950,18 +956,18 @@ public class DnsMessage {
         return hashCodeCache;
     }
 
-    /** The names of the message sections. */
+    /** <p>The names of the message sections. */
     private enum SectionName {
-        /** The answer section. */
+        /** <p>The answer section. */
         answer,
-        /** The authority section. */
+        /** <p>The authority section. */
         authority,
-        /** The additional section. */
+        /** <p>The additional section. */
         additional,
     }
 
     /**
-     * Filters a section's records by data type.
+     * <p>Filters a section's records by data type.
      *
      * @param <D> the data type of the records
      * @param stopOnFirst true to stop after the first match
@@ -997,7 +1003,7 @@ public class DnsMessage {
     }
 
     /**
-     * Filters a section's records by data type.
+     * <p>Filters a section's records by data type.
      *
      * @param <D> the data type of the records
      * @param sectionName the section to filter
@@ -1009,7 +1015,7 @@ public class DnsMessage {
     }
 
     /**
-     * The first record of the given type.
+     * <p>The first record of the given type.
      *
      * @param <D> the data type of the record
      * @param sectionName the section to search
@@ -1026,7 +1032,7 @@ public class DnsMessage {
     }
 
     /**
-     * Collect the answer records holding the given payload type.
+     * <p>Collect the answer records holding the given payload type.
      *
      * @param <D> the payload type the collected records are typed as.
      * @param type the payload type to match.
@@ -1037,7 +1043,7 @@ public class DnsMessage {
     }
 
     /**
-     * Collect the authority section records holding the given payload type.
+     * <p>Collect the authority section records holding the given payload type.
      *
      * @param <D> the payload type the collected records are typed as.
      * @param type the payload type to match.
@@ -1048,7 +1054,7 @@ public class DnsMessage {
     }
 
     /**
-     * Collect the additional section records holding the given payload type.
+     * <p>Collect the additional section records holding the given payload type.
      *
      * @param <D> the payload type the collected records are typed as.
      * @param type the payload type to match.
@@ -1059,7 +1065,7 @@ public class DnsMessage {
     }
 
     /**
-     * Retrieve the first answer record holding the given payload type.
+     * <p>Retrieve the first answer record holding the given payload type.
      *
      * @param <D> the payload type the returned record is typed as.
      * @param type the payload type to match.
@@ -1071,7 +1077,7 @@ public class DnsMessage {
     }
 
     /**
-     * Retrieve the first authority section record holding the given payload type.
+     * <p>Retrieve the first authority section record holding the given payload type.
      *
      * @param <D> the payload type the returned record is typed as.
      * @param type the payload type to match.
@@ -1083,7 +1089,7 @@ public class DnsMessage {
     }
 
     /**
-     * Retrieve the first additional section record holding the given payload type.
+     * <p>Retrieve the first additional section record holding the given payload type.
      *
      * @param <D> the payload type the returned record is typed as.
      * @param type the payload type to match.
@@ -1095,7 +1101,7 @@ public class DnsMessage {
     }
 
     /**
-     * Compares the serialized wire form against another message.
+     * <p>Compares the serialized wire form against another message.
      */
     @Override
     public boolean equals(Object other) {
@@ -1112,7 +1118,7 @@ public class DnsMessage {
     }
 
     /**
-     * Create an empty builder for a new DNS message.
+     * <p>Create an empty builder for a new DNS message.
      *
      * @return a builder with the default header flags and empty sections.
      */
@@ -1121,7 +1127,7 @@ public class DnsMessage {
     }
 
     /**
-     * Builder class for constructing DNS messages.<br>
+     * <p>Builder class for constructing DNS messages.<br>
      * Provides a fluent API for building DNS messages with various
      * sections and flags configured step by step.
      *
@@ -1129,12 +1135,12 @@ public class DnsMessage {
     public static final class Builder {
 
         /**
-         * Creates a new empty Builder.
+         * <p>Creates a new empty Builder.
          */
         private Builder() {}
 
         /**
-         * Creates a Builder initialized from an existing DNS message.
+         * <p>Creates a Builder initialized from an existing DNS message.
          *
          * @param message the DNS message to copy values from
          */
@@ -1162,43 +1168,43 @@ public class DnsMessage {
             additionalSection.addAll(message.additionalSection);
         }
 
-        /** The DNS message ID. */
+        /** <p>The DNS message ID. */
         private int id;
-        /** The DNS message opcode. */
+        /** <p>The DNS message opcode. */
         private OPCODE opcode = OPCODE.QUERY;
-        /** The DNS response code. */
+        /** <p>The DNS response code. */
         private RESPONSE_CODE responseCode = RESPONSE_CODE.NO_ERROR;
-        /** True if this is a response (QR flag), false if it is a query. */
+        /** <p>True if this is a response (QR flag), false if it is a query. */
         private boolean query;
-        /** True if the response is authoritative. */
+        /** <p>True if the response is authoritative. */
         private boolean authoritativeAnswer;
-        /** True if the message was truncated. */
+        /** <p>True if the message was truncated. */
         private boolean truncated;
-        /** True if recursion was requested. */
+        /** <p>True if recursion was requested. */
         private boolean recursionDesired;
-        /** True if the server supports recursion. */
+        /** <p>True if the server supports recursion. */
         private boolean recursionAvailable;
-        /** True if the server considers the data authentic (DNSSEC). */
+        /** <p>True if the server considers the data authentic (DNSSEC). */
         private boolean authenticData;
-        /** True if DNSSEC validation should be skipped. */
+        /** <p>True if DNSSEC validation should be skipped. */
         private boolean checkingDisabled;
 
-        /** The timestamp when the message was received, or -1 if not set. */
+        /** <p>The timestamp when the message was received, or -1 if not set. */
         private long receiveTimestamp = -1;
 
-        /** The question section records. */
+        /** <p>The question section records. */
         private List<Question> questions;
-        /** The answer section records. */
+        /** <p>The answer section records. */
         private List<Record<? extends Data>> answerSection;
-        /** The authority section records. */
+        /** <p>The authority section records. */
         private List<Record<? extends Data>> authoritySection;
-        /** The additional section records. */
+        /** <p>The additional section records. */
         private List<Record<? extends Data>> additionalSection;
-        /** Builder for the EDNS OPT pseudo-record, or null if not used. */
+        /** <p>Builder for the EDNS OPT pseudo-record, or null if not used. */
         private Edns.Builder ednsBuilder;
 
         /**
-         * Set the current DNS message id.
+         * <p>Set the current DNS message id.
          *
          * @param id The new DNS message id.
          * @return a reference to this builder.
@@ -1209,7 +1215,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the opcode of the DNS message header.
+         * <p>Set the opcode of the DNS message header.
          *
          * @param opcode the operation this message requests.
          * @return a reference to this builder.
@@ -1220,7 +1226,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the response code of the DNS message header.
+         * <p>Set the response code of the DNS message header.
          *
          * @param responseCode the status of the DNS exchange to report.
          * @return a reference to this builder.
@@ -1231,7 +1237,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the QR flag. Note that this will be <code>true</code> if the message is a
+         * <p>Set the QR flag. Note that this will be <code>true</code> if the message is a
          * <b>response</b> and <code>false</code> if it is a <b>query</b>.
          *
          * @param query The new QR flag status.
@@ -1243,7 +1249,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the authoritative answer flag.
+         * <p>Set the authoritative answer flag.
          *
          * @param authoritativeAnswer Tge new authoritative answer value.
          * @return a reference to this builder.
@@ -1254,7 +1260,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the truncation bit on this DNS message.
+         * <p>Set the truncation bit on this DNS message.
          *
          * @param truncated The new truncated bit status.
          * @return a reference to this builder.
@@ -1265,7 +1271,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the recursion desired flag on this message.
+         * <p>Set the recursion desired flag on this message.
          *
          * @param recursionDesired The new recursion setting.
          * @return a reference to this builder.
@@ -1276,7 +1282,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the recursion available flog from this DNS message.
+         * <p>Set the recursion available flog from this DNS message.
          *
          * @param recursionAvailable The new recursion available status.
          * @return a reference to this builder.
@@ -1287,7 +1293,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the authentic data flag on this DNS message.
+         * <p>Set the authentic data flag on this DNS message.
          *
          * @param authenticData The new authentic data flag value.
          * @return a reference to this builder.
@@ -1310,7 +1316,7 @@ public class DnsMessage {
         }
 
         /**
-         * Copy the header flags of the given message.
+         * <p>Copy the header flags of the given message.
          *
          * @param dnsMessage the message to copy the QR, TC, RD, RA, AD and CD
          *                   flags from; its AD bit also becomes the AA flag.
@@ -1326,7 +1332,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the time at which the message was received.
+         * <p>Set the time at which the message was received.
          *
          * @param receiveTimestamp the receive time in milliseconds since the
          *                         epoch, or -1 if the message was not received.
@@ -1338,7 +1344,7 @@ public class DnsMessage {
         }
 
         /**
-         * Append a question to the question section.
+         * <p>Append a question to the question section.
          *
          * @param question the question to append.
          * @return a reference to this builder.
@@ -1352,7 +1358,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the question part of this message.
+         * <p>Set the question part of this message.
          *
          * @param questions questions this message asks, replacing any already set
          * @return a reference to this builder.
@@ -1363,7 +1369,7 @@ public class DnsMessage {
         }
 
         /**
-         * Set the question part of this message.
+         * <p>Set the question part of this message.
          *
          * @param question the single question this message asks
          * @return a reference to this builder.
@@ -1375,7 +1381,7 @@ public class DnsMessage {
         }
 
         /**
-         * Append a record to the answer section.
+         * <p>Append a record to the answer section.
          *
          * @param answer the record to append to the answer section.
          * @return a reference to this builder.
@@ -1389,7 +1395,7 @@ public class DnsMessage {
         }
 
         /**
-         * Append records to the answer section.
+         * <p>Append records to the answer section.
          *
          * @param records the records to append to the answer section.
          * @return a reference to this builder.
@@ -1403,7 +1409,7 @@ public class DnsMessage {
         }
 
         /**
-         * Replace the answer section by a copy of the given records.
+         * <p>Replace the answer section by a copy of the given records.
          *
          * @param records the records the new answer section consists of.
          * @return a reference to this builder.
@@ -1415,7 +1421,7 @@ public class DnsMessage {
         }
 
         /**
-         * Retrieve the answer section records.
+         * <p>Retrieve the answer section records.
          *
          * @return the records of the answer section, or an empty list if none
          *         have been set.
@@ -1428,7 +1434,7 @@ public class DnsMessage {
         }
 
         /**
-         * Append a record to the authority section.
+         * <p>Append a record to the authority section.
          *
          * @param record the record to append to the authority section.
          * @return a reference to this builder.
@@ -1442,7 +1448,7 @@ public class DnsMessage {
         }
 
         /**
-         * Replace the authority section by a copy of the given records.
+         * <p>Replace the authority section by a copy of the given records.
          *
          * @param records the records the new authority section consists of.
          * @return a reference to this builder.
@@ -1454,7 +1460,7 @@ public class DnsMessage {
         }
 
         /**
-         * Replace the additional section by a copy of the given records.
+         * <p>Replace the additional section by a copy of the given records.
          *
          * @param records the records the new additional section consists of.
          * @return a reference to this builder.
@@ -1466,7 +1472,7 @@ public class DnsMessage {
         }
 
         /**
-         * Append a record to the additional section.
+         * <p>Append a record to the additional section.
          *
          * @param record the record to append to the additional section.
          * @return a reference to this builder.
@@ -1480,7 +1486,7 @@ public class DnsMessage {
         }
 
         /**
-         * Append records to the additional section.
+         * <p>Append records to the additional section.
          *
          * @param records the records to append to the additional section.
          * @return a reference to this builder.
@@ -1494,7 +1500,7 @@ public class DnsMessage {
         }
 
         /**
-         * Retrieve the additional section records.
+         * <p>Retrieve the additional section records.
          *
          * @return the records of the additional section, or an empty list if
          *         none have been set.
@@ -1507,6 +1513,7 @@ public class DnsMessage {
         }
 
         /**
+         * <p>
          * Get the {@link Edns} builder. If no builder has been set so far, then a new one will be created.
          * <p>
          * The EDNS record can be used to announce the supported size of UDP payload as well as additional flags.
@@ -1526,7 +1533,7 @@ public class DnsMessage {
         }
 
         /**
-         * Build the DNS message from the state of this builder.
+         * <p>Build the DNS message from the state of this builder.
          *
          * @return a message holding the header flags and the sections of this
          *         builder.
@@ -1536,7 +1543,7 @@ public class DnsMessage {
         }
 
         /**
-         * Appends this record to the string builder.
+         * <p>Appends this record to the string builder.
          *
          * @param sb the builder to append to
          */
@@ -1589,7 +1596,7 @@ public class DnsMessage {
         }
 
         /**
-         * Renders the builder's accumulated state as a readable message summary.
+         * <p>Renders the builder's accumulated state as a readable message summary.
          */
         @Override
         public String toString() {

@@ -10,7 +10,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for {@link Rate#clearSummaryListener}, the ownership-guarded listener
+ * <p>Tests for {@link Rate#clearSummaryListener}, the ownership-guarded listener
  * removal that stops a torn-down listener from clearing a live replacement's
  * registration.
  *
@@ -22,7 +22,7 @@ import static org.junit.Assert.*;
  */
 public class RateListenerOwnershipTest {
 
-    /** Records what it was handed, so tests can assert on delivery. */
+    /** <p>Records what it was handed, so tests can assert on delivery. */
     private static final class RecordingListener implements RateSummaryListener {
         final AtomicInteger calls = new AtomicInteger();
         final AtomicReference<Double> lastValue = new AtomicReference<>(Double.NaN);
@@ -106,7 +106,7 @@ public class RateListenerOwnershipTest {
     }
 
     /**
-     * A registration that was never set must never deliver, and clearing must not
+     * <p>A registration that was never set must never deliver, and clearing must not
      * resurrect it.
      *
      * @throws Exception on rate fixture setup or coalesce failure
@@ -125,7 +125,7 @@ public class RateListenerOwnershipTest {
     }
 
     /**
-     * The ordering the whole mechanism depends on: a listener registered after a
+     * <p>The ordering the whole mechanism depends on: a listener registered after a
      * clear is delivered to, proving the guard is not leaving the rate inert.
      *
      * @throws Exception on rate fixture setup or coalesce failure
@@ -145,7 +145,7 @@ public class RateListenerOwnershipTest {
     }
 
     /**
-     * The guard's whole purpose, under contention: a stale listener clearing its
+     * <p>The guard's whole purpose, under contention: a stale listener clearing its
      * own registration must never remove the live listener's registration, no
      * matter how the two threads interleave.
      *
@@ -194,7 +194,7 @@ public class RateListenerOwnershipTest {
     }
 
     /**
-     * Repeated clears of the same listener must not resurrect it, and a clear
+     * <p>Repeated clears of the same listener must not resurrect it, and a clear
      * racing a clear of a different listener must be idempotent.
      *
      * @throws Exception if the wait for the clearing threads is interrupted

@@ -5,7 +5,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.VersionComparator;
 
 /**
- * Data structure for I2P router news feed metadata and update information.
+ * <p>Data structure for I2P router news feed metadata and update information.
  * <p>
  * Contains standard Atom feed metadata fields including title, subtitle,
  * and update timestamps, along with I2P-specific release information
@@ -22,25 +22,25 @@ import net.i2p.util.VersionComparator;
  */
 public class NewsMetadata {
     /**
-     * Every field is left null or zero; the Atom parser fills them in as it reads
+     * <p>Every field is left null or zero; the Atom parser fills them in as it reads
      * the feed element.
      */
     public NewsMetadata() {}
 
-    /** Standard Atom feed metadata. */
+    /** <p>Standard Atom feed metadata. */
     public String feedTitle;
-    /** Standard Atom feed metadata. */
+    /** <p>Standard Atom feed metadata. */
     public String feedSubtitle;
-    /** Standard Atom feed metadata. */
+    /** <p>Standard Atom feed metadata. */
     public String feedID;
-    /** Standard Atom feed metadata. */
+    /** <p>Standard Atom feed metadata. */
     public long feedUpdated;
 
-    /** I2P metadata. */
+    /** <p>I2P metadata. */
     public List<Release> releases;
 
     /**
-     * Represents a software release with version requirements and update sources.
+     * <p>Represents a software release with version requirements and update sources.
      * <p>
      * Contains release metadata including publication date, version
      * requirements, and available update sources. Supports version
@@ -54,20 +54,20 @@ public class NewsMetadata {
      */
     public static class Release implements Comparable<Release> {
         /**
-         * Every field is left null or zero; the Atom parser fills them in as it reads
+         * <p>Every field is left null or zero; the Atom parser fills them in as it reads
          * the release element.
          */
         public Release() {}
 
-        /** The release date. */
+        /** <p>The release date. */
         public long date;
-        /** The minimum I2P version required. */
+        /** <p>The minimum I2P version required. */
         public String minVersion;
-        /** The minimum Java version required. */
+        /** <p>The minimum Java version required. */
         public String minJavaVersion;
-        /** The I2P version of this release. */
+        /** <p>The I2P version of this release. */
         public String i2pVersion;
-        /** The list of available updates. */
+        /** <p>The list of available updates. */
         public List<Update> updates;
 
         @Override
@@ -77,7 +77,7 @@ public class NewsMetadata {
         }
 
         /**
-         * For findbugs.
+         * <p>For findbugs.
          * Warning, not a complete comparison.
          * Must be enhanced before using in a Map or Set.
          * @since 0.9.21
@@ -93,7 +93,7 @@ public class NewsMetadata {
         }
 
         /**
-         * For findbugs.
+         * <p>For findbugs.
          * @return whether h code is present
          * @since 0.9.21
          */
@@ -104,7 +104,7 @@ public class NewsMetadata {
     }
 
     /**
-     * Represents an update source with multiple distribution methods.
+     * <p>Represents an update source with multiple distribution methods.
      * <p>
      * Defines update types and their associated distribution sources
      * including torrent, clearnet, SSL, and I2P network URLs.
@@ -117,25 +117,25 @@ public class NewsMetadata {
      */
     public static class Update implements Comparable<Update> {
         /**
-         * Every field is left null; the Atom parser fills in whichever of the source
+         * <p>Every field is left null; the Atom parser fills in whichever of the source
          * URLs the update element actually carries.
          */
         public Update() {}
 
-        /** The update type (su3, su2, etc.). */
+        /** <p>The update type (su3, su2, etc.). */
         public String type;
-        /** The torrent source URL. */
+        /** <p>The torrent source URL. */
         public String torrent;
         /**
-         * Stored as of 0.9.52, but there is no registered handler.
+         * <p>Stored as of 0.9.52, but there is no registered handler.
          */
         public List<String> clearnet;
         /**
-         * Stored as of 0.9.52, but there is no registered handler.
+         * <p>Stored as of 0.9.52, but there is no registered handler.
          */
         public List<String> ssl;
         /**
-         * In-net URLs.
+         * <p>In-net URLs.
          * @since 0.9.52
          */
         public List<String> i2pnet;
@@ -146,7 +146,7 @@ public class NewsMetadata {
         }
 
         /**
-         * Get the numeric order for this update type.
+         * <p>Get the numeric order for this update type.
          * Lower is preferred.
          *
          * @return the type order
@@ -161,7 +161,7 @@ public class NewsMetadata {
         }
 
         /**
-         * For findbugs.
+         * <p>For findbugs.
          * Warning, not a complete comparison.
          * Must be enhanced before using in a Map or Set.
          * @since 0.9.21
@@ -177,7 +177,7 @@ public class NewsMetadata {
         }
 
         /**
-         * For findbugs.
+         * <p>For findbugs.
          * @return whether h code is present
          * @since 0.9.21
          */

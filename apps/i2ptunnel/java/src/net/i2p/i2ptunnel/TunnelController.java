@@ -39,7 +39,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * Coordinate the runtime operation and configuration of a single I2PTunnel.
+ * <p>Coordinate the runtime operation and configuration of a single I2PTunnel.
  * An I2PTunnel tracks one or more I2PTunnelTasks and one or more I2PSessions.
  * Usually one of each.
  * <p>
@@ -50,57 +50,57 @@ import net.i2p.util.SystemVersion;
  * take care to maintain the public methods as a stable API.
  */
 public class TunnelController implements Logging {
-    /** Logger for the tunnel controller. */
+    /** <p>Logger for the tunnel controller. */
     private final Log _log;
-    /** The tunnel's configuration properties. Volatile: replaced wholesale by setConfig() on the console thread while readers run on tunnel and log threads. */
+    /** <p>The tunnel's configuration properties. Volatile: replaced wholesale by setConfig() on the console thread while readers run on tunnel and log threads. */
     private volatile Properties _config;
-    /** File the configuration is saved to. */
+    /** <p>File the configuration is saved to. */
     private File _configFile;
-    /** The tunnel object being controlled. */
+    /** <p>The tunnel object being controlled. */
     private final I2PTunnel _tunnel;
-    /** Status messages shown on the tunnel page. */
+    /** <p>Status messages shown on the tunnel page. */
     private final List<String> _messages;
-    /** The tunnel's open I2CP sessions. */
+    /** <p>The tunnel's open I2CP sessions. */
     private List<I2PSession> _sessions;
-    /** Current state of the tunnel. */
+    /** <p>Current state of the tunnel. */
     private volatile TunnelState _state;
-    /** The queued private key file check event. */
+    /** <p>The queued private key file check event. */
     private volatile SimpleTimer2.TimedEvent _pkfc;
-    /** When the startup delay ends, zero while running. */
+    /** <p>When the startup delay ends, zero while running. */
     private volatile long _startupDelayEndTime;
-    /** Suppress log messages during tunnel restart. Volatile: toggled by the restarting thread, read by log callers. */
+    /** <p>Suppress log messages during tunnel restart. Volatile: toggled by the restarting thread, read by log callers. */
     private volatile boolean _suppressLog;
     /**
-     * Count of the stops and destroys that have taken effect on this tunnel.
+     * <p>Count of the stops and destroys that have taken effect on this tunnel.
      * Volatile: read by a restart thread waiting out its delay while the console
      * request thread, or another restart, stops the tunnel underneath it.
      */
     private volatile long _lifecycleGeneration;
 
     /**
-     * The tunnel state.
+     * <p>The tunnel state.
      */
     public enum TunnelState {
-        /** Start on load. */
+        /** <p>Start on load. */
         START_ON_LOAD,
-        /** Starting. */
+        /** <p>Starting. */
         STARTING,
-        /** Running. */
+        /** <p>Running. */
         RUNNING,
-        /** Stopping. */
+        /** <p>Stopping. */
         STOPPING,
-        /** Stopped. */
+        /** <p>Stopped. */
         STOPPED,
-        /** Destroying. */
+        /** <p>Destroying. */
         DESTROYING,
-        /** Destroyed. */
+        /** <p>Destroyed. */
         DESTROYED,
-        /** Delayed start pending. */
+        /** <p>Delayed start pending. */
         DELAYED_START_PENDING,
     }
 
     /**
-     * The directory destination-key backups are copied into -
+     * <p>The directory destination-key backups are copied into -
      * {@link I2PAppContext#DESTINATION_BACKUP_DIR_NAME} under the key directory.
      * Public so the console's tunnel page writes where the controller writes,
      * instead of rebuilding the path from its own idea of where key files live.
@@ -113,190 +113,190 @@ public class TunnelController implements Logging {
         return new File(ctx.getKeyDir(), I2PAppContext.DESTINATION_BACKUP_DIR_NAME);
     }
 
-    /** Human-readable description, shown in the tunnel list. */
+    /** <p>Human-readable description, shown in the tunnel list. */
     public static final String PROP_DESCR = "description";
-    /** Base64-encoded I2P destination, for the client types that require one. */
+    /** <p>Base64-encoded I2P destination, for the client types that require one. */
     public static final String PROP_DEST = "targetDestination";
-    /** Host the router's I2CP listener is on. */
+    /** <p>Host the router's I2CP listener is on. */
     public static final String PROP_I2CP_HOST = "i2cpHost";
-    /** Port the router's I2CP listener is on. */
+    /** <p>Port the router's I2CP listener is on. */
     public static final String PROP_I2CP_PORT = "i2cpPort";
-    /** Local interface the tunnel binds its localhost side to. */
+    /** <p>Local interface the tunnel binds its localhost side to. */
     public static final String PROP_INTFC = "interface";
-    /** Path to the private key file, which may be relative. */
+    /** <p>Path to the private key file, which may be relative. */
     public static final String PROP_FILE = "privKeyFile";
-    /** Local port the tunnel's localhost side listens on. */
+    /** <p>Local port the tunnel's localhost side listens on. */
     public static final String PROP_LISTEN_PORT = "listenPort";
-    /** Display name of the tunnel. */
+    /** <p>Display name of the tunnel. */
     public static final String PROP_NAME = "name";
-    /** Comma-separated proxy list to chain a client tunnel through. */
+    /** <p>Comma-separated proxy list to chain a client tunnel through. */
     public static final String PROP_PROXIES = "proxyList";
-    /** "true" to let client tunnels share tunnels with each other. */
+    /** <p>"true" to let client tunnels share tunnels with each other. */
     public static final String PROP_SHARED = "sharedClient";
-    /** Host sent in the HTTP Host header while spoofing. */
+    /** <p>Host sent in the HTTP Host header while spoofing. */
     public static final String PROP_SPOOFED_HOST = "spoofedHost";
-    /** "true" to start the tunnel when the router starts. */
+    /** <p>"true" to start the tunnel when the router starts. */
     public static final String PROP_START = "startOnLoad";
-    /** Host or IP address of the target on the localhost side. */
+    /** <p>Host or IP address of the target on the localhost side. */
     public static final String PROP_TARGET_HOST = "targetHost";
-    /** Port of the target on the localhost side. */
+    /** <p>Port of the target on the localhost side. */
     public static final String PROP_TARGET_PORT = "targetPort";
-    /** Tunnel type, one of the TYPE_ values below. */
+    /** <p>Tunnel type, one of the TYPE_ values below. */
     public static final String PROP_TYPE = "type";
-    /** Path to the streaming filter definition file. */
+    /** <p>Path to the streaming filter definition file. */
     public static final String PROP_FILTER = "filterDefinition";
-        /** Configuration file property. */
+        /** <p>Configuration file property. */
         public static final String PROP_CONFIG_FILE = "configFile";
-        /** Tunnel gzip property. */
+        /** <p>Tunnel gzip property. */
         public static final String PROP_TUN_GZIP = "i2ptunnel.gzip";
 
     /**
-     * Configuration property for the minimum startup delay in seconds.
+     * <p>Configuration property for the minimum startup delay in seconds.
      * Only applies to server tunnels.
      */
     public static final String PROP_STARTUP_DELAY_MIN = "startupDelayMin";
 
     /**
-     * Configuration property for the maximum startup delay in seconds.
+     * <p>Configuration property for the maximum startup delay in seconds.
      * Only applies to server tunnels.
      */
     public static final String PROP_STARTUP_DELAY_MAX = "startupDelayMax";
 
-    /** Default minimum startup delay in seconds. */
+    /** <p>Default minimum startup delay in seconds. */
     public static final int DEFAULT_STARTUP_DELAY_MIN = 0;
 
-    /** Default maximum startup delay in seconds. */
+    /** <p>Default maximum startup delay in seconds. */
     public static final int DEFAULT_STARTUP_DELAY_MAX = 0;
 
     /**
-     * Configuration property for the minimum shutdown delay in seconds.
+     * <p>Configuration property for the minimum shutdown delay in seconds.
      * Only applies to server tunnels.
      */
     public static final String PROP_SHUTDOWN_DELAY_MIN = "shutdownDelayMin";
 
     /**
-     * Configuration property for the maximum shutdown delay in seconds.
+     * <p>Configuration property for the maximum shutdown delay in seconds.
      * Only applies to server tunnels.
      */
     public static final String PROP_SHUTDOWN_DELAY_MAX = "shutdownDelayMax";
 
-    /** Default minimum shutdown delay in seconds. */
+    /** <p>Default minimum shutdown delay in seconds. */
     public static final int DEFAULT_SHUTDOWN_DELAY_MIN = 0;
 
-    /** Default maximum shutdown delay in seconds. */
+    /** <p>Default maximum shutdown delay in seconds. */
     public static final int DEFAULT_SHUTDOWN_DELAY_MAX = 0;
 
-    /** Per-source connection limit over a one-minute window. */
+    /** <p>Per-source connection limit over a one-minute window. */
     public static final String PROP_MAX_CONNS_MIN = "i2p.streaming.maxConnsPerMinute";
-    /** Per-source connection limit over a one-hour window. */
+    /** <p>Per-source connection limit over a one-hour window. */
     public static final String PROP_MAX_CONNS_HOUR = "i2p.streaming.maxConnsPerHour";
-    /** Per-source connection limit over a one-day window. */
+    /** <p>Per-source connection limit over a one-day window. */
     public static final String PROP_MAX_CONNS_DAY = "i2p.streaming.maxConnsPerDay";
-    /** Connection limit summed over all sources over a one-minute window. */
+    /** <p>Connection limit summed over all sources over a one-minute window. */
     public static final String PROP_MAX_TOTAL_CONNS_MIN = "i2p.streaming.maxTotalConnsPerMinute";
-    /** Connection limit summed over all sources over a one-hour window. */
+    /** <p>Connection limit summed over all sources over a one-hour window. */
     public static final String PROP_MAX_TOTAL_CONNS_HOUR = "i2p.streaming.maxTotalConnsPerHour";
-    /** Connection limit summed over all sources over a one-day window. */
+    /** <p>Connection limit summed over all sources over a one-day window. */
     public static final String PROP_MAX_TOTAL_CONNS_DAY = "i2p.streaming.maxTotalConnsPerDay";
-    /** Maximum streams open on the tunnel at once. */
+    /** <p>Maximum streams open on the tunnel at once. */
     public static final String PROP_MAX_STREAMS = "i2p.streaming.maxConcurrentStreams";
-    /** Set "true" once the user has chosen a limit, so the defaults are not written over it. */
+    /** <p>Set "true" once the user has chosen a limit, so the defaults are not written over it. */
     public static final String PROP_LIMITS_SET = "i2p.streaming.limitsManuallySet";
-    /** Per-source connection limit over a one-minute window, used when unset. */
+    /** <p>Per-source connection limit over a one-minute window, used when unset. */
     public static final int DEFAULT_MAX_CONNS_MIN = 200;
-    /** Per-source connection limit over a one-hour window, used when unset. */
+    /** <p>Per-source connection limit over a one-hour window, used when unset. */
     public static final int DEFAULT_MAX_CONNS_HOUR = 1200;
-    /** Per-source connection limit over a one-day window, used when unset. */
+    /** <p>Per-source connection limit over a one-day window, used when unset. */
     public static final int DEFAULT_MAX_CONNS_DAY = 4000;
-    /** All-source connection limit over a one-minute window, used when unset. */
+    /** <p>All-source connection limit over a one-minute window, used when unset. */
     public static final int DEFAULT_MAX_TOTAL_CONNS_MIN = 800;
-    /** All-source connection limit over a one-hour window, used when unset. */
+    /** <p>All-source connection limit over a one-hour window, used when unset. */
     public static final int DEFAULT_MAX_TOTAL_CONNS_HOUR = 4800;
-    /** All-source connection limit over a one-day window, used when unset. */
+    /** <p>All-source connection limit over a one-day window, used when unset. */
     public static final int DEFAULT_MAX_TOTAL_CONNS_DAY = 19200;
-    /** Maximum concurrent streams used when unset. */
+    /** <p>Maximum concurrent streams used when unset. */
     public static final int DEFAULT_MAX_STREAMS = 400;
 
-        /** Streaming limit action property. */
+        /** <p>Streaming limit action property. */
         public static final String PROP_LIMIT_ACTION = "i2p.streaming.limitAction";
 
-        /** Option prefix. */
+        /** <p>Option prefix. */
         public static final String PFX_OPTION = "option.";
 
-    /** Option keeping the client key across restarts. */
+    /** <p>Option keeping the client key across restarts. */
     private static final String OPT_PERSISTENT = PFX_OPTION + "persistentClientKey";
-    /** Config key to bundle reply keys. */
+    /** <p>Config key to bundle reply keys. */
     public static final String OPT_BUNDLE_REPLY = PFX_OPTION + "shouldBundleReplyInfo";
-    /** Option setting the transient tags sent per session. */
+    /** <p>Option setting the transient tags sent per session. */
     private static final String OPT_TAGS_SEND = PFX_OPTION + "crypto.tagsToSend";
-    /** Option setting the low tag replenishment threshold. */
+    /** <p>Option setting the low tag replenishment threshold. */
     private static final String OPT_LOW_TAGS = PFX_OPTION + "crypto.lowTagThreshold";
-    /** Option setting the signature type of the tunnel key. */
+    /** <p>Option setting the signature type of the tunnel key. */
     private static final String OPT_SIG_TYPE = PFX_OPTION + I2PClient.PROP_SIGTYPE;
-        /** Option naming an alternate private key file. */
+        /** <p>Option naming an alternate private key file. */
         private static final String OPT_ALT_PKF = PFX_OPTION + I2PTunnelServer.PROP_ALT_PKF;
 
     /**
-     * Streaming connection limit options.
+     * <p>Streaming connection limit options.
      */
     private static final String OPT_MAX_CONNS_MIN = PFX_OPTION + PROP_MAX_CONNS_MIN;
-    /** Option limiting connections per hour. */
+    /** <p>Option limiting connections per hour. */
     private static final String OPT_MAX_CONNS_HOUR = PFX_OPTION + PROP_MAX_CONNS_HOUR;
-    /** Option limiting connections per day. */
+    /** <p>Option limiting connections per day. */
     private static final String OPT_MAX_CONNS_DAY = PFX_OPTION + PROP_MAX_CONNS_DAY;
-    /** Option limiting all connections per minute. */
+    /** <p>Option limiting all connections per minute. */
     private static final String OPT_MAX_TOTAL_CONNS_MIN = PFX_OPTION + PROP_MAX_TOTAL_CONNS_MIN;
-    /** Option limiting all connections per hour. */
+    /** <p>Option limiting all connections per hour. */
     private static final String OPT_MAX_TOTAL_CONNS_HOUR = PFX_OPTION + PROP_MAX_TOTAL_CONNS_HOUR;
-    /** Option limiting all connections per day. */
+    /** <p>Option limiting all connections per day. */
     private static final String OPT_MAX_TOTAL_CONNS_DAY = PFX_OPTION + PROP_MAX_TOTAL_CONNS_DAY;
-    /** Option limiting simultaneous streams. */
+    /** <p>Option limiting simultaneous streams. */
     private static final String OPT_MAX_STREAMS = PFX_OPTION + PROP_MAX_STREAMS;
-    /** Option marking the connection limits as set. */
+    /** <p>Option marking the connection limits as set. */
     private static final String OPT_LIMITS_SET = PFX_OPTION + PROP_LIMITS_SET;
-    /** Config key for max posts (delegated to HTTPServer). */
+    /** <p>Config key for max posts (delegated to HTTPServer). */
     public static final String OPT_POST_MAX = PFX_OPTION + I2PTunnelHTTPServer.OPT_POST_MAX;
-    /** Config key for max total posts (delegated to HTTPServer). */
+    /** <p>Config key for max total posts (delegated to HTTPServer). */
     public static final String OPT_POST_TOTAL_MAX = PFX_OPTION + I2PTunnelHTTPServer.OPT_POST_TOTAL_MAX;
 
-        /** Option choosing the action when limits are hit. */
+        /** <p>Option choosing the action when limits are hit. */
         private static final String OPT_LIMIT_ACTION = PFX_OPTION + PROP_LIMIT_ACTION;
-    /** Option turning I2CP gzip compression on or off. */
+    /** <p>Option turning I2CP gzip compression on or off. */
     private static final String OPT_I2CP_GZIP = PFX_OPTION + I2PClient.PROP_GZIP;
 
-    /** Option listing the lease set encryption types. */
+    /** <p>Option listing the lease set encryption types. */
     private static final String OPT_ENCTYPE = PFX_OPTION + "i2cp.leaseSetEncType";
 
-        /** Option setting the outbound message priority. */
+        /** <p>Option setting the outbound message priority. */
         private static final String OPT_PRIORITY = PFX_OPTION + "outbound.priority";
 
-    /** Outbound HTTP CONNECT proxy for tunnelling, optionally via an outproxy. */
+    /** <p>Outbound HTTP CONNECT proxy for tunnelling, optionally via an outproxy. */
     public static final String TYPE_CONNECT = "connectclient";
-    /** HTTP server that also runs a proxy port on the same destination. */
+    /** <p>HTTP server that also runs a proxy port on the same destination. */
     public static final String TYPE_HTTP_BIDIR_SERVER = "httpbidirserver";
-    /** Outbound HTTP proxy. */
+    /** <p>Outbound HTTP proxy. */
     public static final String TYPE_HTTP_CLIENT = "httpclient";
-    /** HTTP server forwarding requests to a localhost target, spoofing the Host header. */
+    /** <p>HTTP server forwarding requests to a localhost target, spoofing the Host header. */
     public static final String TYPE_HTTP_SERVER = "httpserver";
-    /** Outbound IRC client. */
+    /** <p>Outbound IRC client. */
     public static final String TYPE_IRC_CLIENT = "ircclient";
-    /** IRC server forwarding to a localhost target. */
+    /** <p>IRC server forwarding to a localhost target. */
     public static final String TYPE_IRC_SERVER = "ircserver";
-    /** Outbound SOCKS4a/5 proxy. */
+    /** <p>Outbound SOCKS4a/5 proxy. */
     public static final String TYPE_SOCKS = "sockstunnel";
-    /** Outbound SOCKS proxy that also runs the IRC filters over the connection. */
+    /** <p>Outbound SOCKS proxy that also runs the IRC filters over the connection. */
     public static final String TYPE_SOCKS_IRC = "socksirctunnel";
-    /** Client listening on a local port and forwarding to a fixed destination. */
+    /** <p>Client listening on a local port and forwarding to a fixed destination. */
     public static final String TYPE_STD_CLIENT = "client";
-    /** Server forwarding incoming streams to a localhost host and port. */
+    /** <p>Server forwarding incoming streams to a localhost host and port. */
     public static final String TYPE_STD_SERVER = "server";
-    /** Client in the UI and I2P side but a server on the localhost side. */
+    /** <p>Client in the UI and I2P side but a server on the localhost side. */
     public static final String TYPE_STREAMR_CLIENT = "streamrclient";
-    /** Server in the UI and I2P side but a client on the localhost side. */
+    /** <p>Server in the UI and I2P side but a client on the localhost side. */
     public static final String TYPE_STREAMR_SERVER = "streamrserver";
 
     /**
-     * This is guaranteed to be available.
+     * <p>This is guaranteed to be available.
      */
     public static final SigType PREFERRED_SIGTYPE;
     static {
@@ -311,7 +311,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Create a new controller for a tunnel out of the specific config options.
+     * <p>Create a new controller for a tunnel out of the specific config options.
      * The config may contain a large number of options - only ones that begin in
      * the prefix should be used (and, in turn, that prefix should be stripped off
      * before being interpreted by this controller)
@@ -329,7 +329,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Create a new controller for a tunnel out of the specific config options.
+     * <p>Create a new controller for a tunnel out of the specific config options.
      * The config may contain a large number of options - only ones that begin in
      * the prefix should be used (and, in turn, that prefix should be stripped off
      * before being interpreted by this controller)
@@ -362,7 +362,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * The I2PTunnel
+     * <p>The I2PTunnel
      * <p>
      * for advanced plugin usage.
      * @return the I2PTunnel client built around this controller, which holds the I2CP
@@ -373,7 +373,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Create a new private key, if no filename is specified or creation fails.
+     * <p>Create a new private key, if no filename is specified or creation fails.
      * @return true if the key file already existed or a new one was written
      */
     private boolean createPrivateKey() {
@@ -432,7 +432,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Creates alternate Destination with the same encryption keys as the primary Destination,
+     * <p>Creates alternate Destination with the same encryption keys as the primary Destination,
      * but a different signing key.
      * <p>
      * Must have already called {@link #createPrivateKey()} successfully.
@@ -524,14 +524,14 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Passed to {@link #startTunnelBackground(long)} by a caller that has no
+     * <p>Passed to {@link #startTunnelBackground(long)} by a caller that has no
      * pending start to invalidate and wants the tunnel started whatever has
      * happened to it since.
      */
     private static final long ANY_GENERATION = -1;
 
     /**
-     * Starts the tunnel in a background thread.
+     * <p>Starts the tunnel in a background thread.
      * <p>
      * This method spawns a new thread to start the tunnel, allowing
      * the calling thread to return immediately. The tunnel state
@@ -546,7 +546,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Starts the tunnel in a background thread unless a stop or a destroy has
+     * <p>Starts the tunnel in a background thread unless a stop or a destroy has
      * taken effect since the caller read {@link #getLifecycleGeneration()}.
      * <p>
      * A restart is a stop, a delay for the sockets to close, then a start, and
@@ -579,7 +579,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Whether a start queued against a lifecycle generation still describes what
+     * <p>Whether a start queued against a lifecycle generation still describes what
      * the caller asked for. A start is queued behind a delay, and anything that
      * stops or destroys the tunnel during that delay supersedes it.
      *
@@ -595,7 +595,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * How many times this tunnel has been stopped or destroyed. Read it before
+     * <p>How many times this tunnel has been stopped or destroyed. Read it before
      * stopping the tunnel and hand it to
      * {@link #startTunnelBackground(long)} to have a queued start dropped if
      * anything else has taken the tunnel down since.
@@ -609,7 +609,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Start up the tunnel (if it isn't already running).
+     * <p>Start up the tunnel (if it isn't already running).
      */
     public void startTunnel() {
         synchronized (this) {
@@ -638,7 +638,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Configures and controls a single tunnel.
+     * <p>Configures and controls a single tunnel.
      * <p>
      * Contains persistent configuration (loaded/saved from config file) and runtime state.
      * Used to start, stop, and monitor individual tunnels. Generally one
@@ -701,7 +701,7 @@ public class TunnelController implements Logging {
         }
     }
 
-    /** Starts an http proxy client tunnel. */
+    /** <p>Starts an http proxy client tunnel. */
     private void startHttpClient() {
         setListenOn();
         String listenPort = getListenPort();
@@ -713,7 +713,7 @@ public class TunnelController implements Logging {
             _tunnel.runHttpClient(new String[] { listenPort, sharedClient, proxyList }, this);
     }
 
-    /** Starts a connect client tunnel. */
+    /** <p>Starts a connect client tunnel. */
     private void startConnectClient() {
         setListenOn();
         String listenPort = getListenPort();
@@ -725,7 +725,7 @@ public class TunnelController implements Logging {
             _tunnel.runConnectClient(new String[] { listenPort, sharedClient, proxyList }, this);
     }
 
-    /** Starts an IRC client tunnel. */
+    /** <p>Starts an IRC client tunnel. */
     private void startIrcClient() {
         setListenOn();
         String listenPort = getListenPort();
@@ -739,7 +739,7 @@ public class TunnelController implements Logging {
         }
     }
 
-    /** Starts a SOCKS proxy client tunnel. */
+    /** <p>Starts a SOCKS proxy client tunnel. */
     private void startSocksClient() {
         setListenOn();
         String listenPort = getListenPort();
@@ -759,7 +759,7 @@ public class TunnelController implements Logging {
         }
     }
 
-        /** Starts a combined SOCKS and IRC client tunnel. */
+        /** <p>Starts a combined SOCKS and IRC client tunnel. */
         private void startSocksIRCClient() {
         setListenOn();
         String listenPort = getListenPort();
@@ -779,7 +779,7 @@ public class TunnelController implements Logging {
         }
     }
 
-    /** Starts a streaming client tunnel. */
+    /** <p>Starts a streaming client tunnel. */
     private void startStreamrClient() {
         String targetHost = getTargetHost();
         String targetPort = getListenPort();
@@ -788,7 +788,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Streamr server is a UDP client, use the targetPort field for listenPort.
+     * <p>Streamr server is a UDP client, use the targetPort field for listenPort.
      */
     private void startStreamrServer() {
         String listenOn = getListenOnInterface();
@@ -801,6 +801,7 @@ public class TunnelController implements Logging {
     }
 
     /**
+     * <p>
      * Note the fact that we are using some sessions, so that they don't get closed by some other tunnels.
      */
     private void acquire() {
@@ -821,7 +822,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Note the fact that we are no longer using some sessions, and if
+     * <p>Note the fact that we are no longer using some sessions, and if
      * no other tunnels are using them, close them.
      *
      * @param sessions the sessions to release, empty for none
@@ -848,7 +849,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Get all the sessions we may be using.
+     * <p>Get all the sessions we may be using.
      *
      * @return a copy, non-null
      */
@@ -861,7 +862,7 @@ public class TunnelController implements Logging {
         return sessions;
     }
 
-    /** Starts a generic client tunnel. */
+    /** <p>Starts a generic client tunnel. */
     private void startClient() {
         setListenOn();
         String listenPort = getListenPort();
@@ -873,7 +874,7 @@ public class TunnelController implements Logging {
         } else {_tunnel.runClient(new String[] { listenPort, dest, sharedClient }, this);}
     }
 
-    /** Starts a generic server tunnel. */
+    /** <p>Starts a generic server tunnel. */
     private void startServer() {
         String targetHost = getTargetHost();
         String targetPort = getTargetPort();
@@ -881,7 +882,7 @@ public class TunnelController implements Logging {
         _tunnel.runServer(new String[] { targetHost, targetPort, privKeyFile }, this);
     }
 
-    /** Starts an http server tunnel. */
+    /** <p>Starts an http server tunnel. */
     private void startHttpServer() {
         String targetHost = getTargetHost();
         String targetPort = getTargetPort();
@@ -890,7 +891,7 @@ public class TunnelController implements Logging {
         _tunnel.runHttpServer(new String[] { targetHost, targetPort, spoofedHost, privKeyFile }, this);
     }
 
-    /** Starts a bidirectional http server tunnel. */
+    /** <p>Starts a bidirectional http server tunnel. */
     private void startHttpBidirServer() {
         setListenOn();
         String targetHost = getTargetHost();
@@ -901,7 +902,7 @@ public class TunnelController implements Logging {
         _tunnel.runHttpBidirServer(new String[] { targetHost, targetPort, listenPort, spoofedHost, privKeyFile }, this);
     }
 
-    /** Starts an IRC server tunnel. */
+    /** <p>Starts an IRC server tunnel. */
     private void startIrcServer() {
         String targetHost = getTargetHost();
         String targetPort = getTargetPort();
@@ -909,7 +910,7 @@ public class TunnelController implements Logging {
         _tunnel.runIrcServer(new String[] { targetHost, targetPort, privKeyFile }, this);
     }
 
-    /** Sets the local address the tunnel listens on. */
+    /** <p>Sets the local address the tunnel listens on. */
     private void setListenOn() {
         String listenOn = getListenOnInterface();
         if ( (listenOn != null) && (!listenOn.isEmpty()) ) {
@@ -918,7 +919,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * These are the ones stored with a prefix of "option."
+     * <p>These are the ones stored with a prefix of "option."
      * Defaults in config properties are not honored.
      *
      * @return keys with the "option." prefix stripped, non-null
@@ -937,7 +938,7 @@ public class TunnelController implements Logging {
         return opts;
     }
 
-    /** Applies the session-level options to the tunnel. */
+    /** <p>Applies the session-level options to the tunnel. */
     private void setSessionOptions() {
         Properties opts = getClientOptionProps();
         // targetDestination does NOT start with "option.", but we still want
@@ -964,7 +965,7 @@ public class TunnelController implements Logging {
         _tunnel.setClientOptions(opts);
     }
 
-    /** Applies the I2CP options from the config to the tunnel. */
+    /** <p>Applies the I2CP options from the config to the tunnel. */
     private void setI2CPOptions() {
         String host = getI2CPHost();
         if ( (host != null) && (!host.isEmpty()) )
@@ -985,7 +986,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * May be restarted with {@link #restartTunnel()} or startTunnel() later.
+     * <p>May be restarted with {@link #restartTunnel()} or startTunnel() later.
      * This may not release all resources. In particular, the I2PSocketManager remains
      * and it may have timer threads that continue running.
      */
@@ -1013,7 +1014,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * When combined with a greater startupDelayMax, the tunnel will start
+     * <p>When combined with a greater startupDelayMax, the tunnel will start
      * with a random delay between min and max seconds.
      * @return the minimum startup delay in seconds for server tunnels.
      */
@@ -1022,7 +1023,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * When combined with a positive startupDelayMin less than this value,
+     * <p>When combined with a positive startupDelayMin less than this value,
      * the tunnel will start with a random delay between min and max seconds.
      * @return the maximum startup delay in seconds for server tunnels.
      */
@@ -1031,7 +1032,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * When combined with a greater shutdownDelayMax, the tunnel will stop
+     * <p>When combined with a greater shutdownDelayMax, the tunnel will stop
      * with a random delay between min and max seconds during router shutdown.
      * @return the minimum shutdown delay in seconds for server tunnels.
      */
@@ -1040,7 +1041,7 @@ public class TunnelController implements Logging {
     }
 
      /**
-      * When combined with a positive shutdownDelayMin less than this value,
+      * <p>When combined with a positive shutdownDelayMin less than this value,
       * the tunnel will stop with a random delay between min and max seconds during router shutdown.
       * @return the maximum shutdown delay in seconds for server tunnels.
       */
@@ -1049,7 +1050,7 @@ public class TunnelController implements Logging {
      }
 
      /**
-      * Read a delay option, clamped to non-negative.
+      * <p>Read a delay option, clamped to non-negative.
       *
       * @param key the config key
       * @param def the default when unset or unparsable
@@ -1067,7 +1068,7 @@ public class TunnelController implements Logging {
      }
 
      /**
-      * Get the remaining startup delay time for tunnels with delayed startup.
+      * <p>Get the remaining startup delay time for tunnels with delayed startup.
       * @return remaining delay in seconds, or 0 if not in delayed startup state or delay has passed
       */
      public int getRemainingStartupDelay() {
@@ -1079,6 +1080,7 @@ public class TunnelController implements Logging {
      }
 
      /**
+      * <p>
       * Set the startup delay end time. Called by {@link TunnelControllerGroup} when setting up delayed startup.
       * @param delayMs the delay in milliseconds
       */
@@ -1087,7 +1089,7 @@ public class TunnelController implements Logging {
      }
 
      /**
-      * May NOT be restarted with restartTunnel() or {@link #startTunnel()} later.
+      * <p>May NOT be restarted with restartTunnel() or {@link #startTunnel()} later.
       * This should release all resources.
       */
      public void destroyTunnel() {
@@ -1110,7 +1112,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Decide whether {@link #destroyTunnel()} may proceed from a given state.
+     * <p>Decide whether {@link #destroyTunnel()} may proceed from a given state.
      * Pure decision, no router context. A tunnel that is half-started
      * (START_ON_LOAD, DELAYED_START_PENDING, STARTING) still holds created
      * sessions, tasks and the private-key checker, so destroy must proceed to
@@ -1130,7 +1132,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * How long a restart waits after stopping the tunnel before starting it
+     * <p>How long a restart waits after stopping the tunnel before starting it
      * again - long enough for the localhost sockets to close and the old
      * listeners to go away, so the new tunnel can bind the same port. Used by
      * every restart path that does not block waiting for the stop to finish.
@@ -1138,7 +1140,7 @@ public class TunnelController implements Logging {
     public static final long RESTART_DELAY_MS = 1000;
 
     /**
-     * Stops and restarts the tunnel.
+     * <p>Stops and restarts the tunnel.
      * <p>
      * This method stops the tunnel if running, waits briefly,
      * then starts the tunnel again. The restart is performed
@@ -1175,7 +1177,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Update the options on an existing session.
+     * <p>Update the options on an existing session.
      *
      * @param config  key=value mapping for all tunnels; only the entries whose
      *                key starts with prefix are taken
@@ -1242,7 +1244,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Copy the properties with the given prefix stripped, or return
+     * <p>Copy the properties with the given prefix stripped, or return
      * the given properties unchanged if the prefix is empty.
      *
      * @param config the incoming properties
@@ -1268,7 +1270,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Apply the default options for web server tunnels, including
+     * <p>Apply the default options for web server tunnels, including
      * gzip and bundle-reply handling.
      *
      * @param type the tunnel type
@@ -1295,7 +1297,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Apply the default session tags, enctype, and priority for IRC
+     * <p>Apply the default session tags, enctype, and priority for IRC
      * and streaming tunnels.
      *
      * @param type the tunnel type
@@ -1317,7 +1319,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Apply the default signature type for tunnels that support it,
+     * <p>Apply the default signature type for tunnels that support it,
      * mirroring {@link net.i2p.i2ptunnel.web.EditBean#getSigType} and
      * {@link net.i2p.i2ptunnel.ui.GeneralHelper#getSigType}.
      *
@@ -1334,7 +1336,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Apply the default connection and post limits, plus the filter
+     * <p>Apply the default connection and post limits, plus the filter
      * definition and profile, for server tunnels.
      *
      * @param type the tunnel type
@@ -1378,7 +1380,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Apply the default encryption type for HTTP proxy and shared
+     * <p>Apply the default encryption type for HTTP proxy and shared
      * client tunnels.
      *
      * @param type the tunnel type
@@ -1393,7 +1395,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Is property p different in p1 and p2?
+     * <p>Is property p different in p1 and p2?
      *
      * @param p1 the old properties
      * @param p2 the new properties
@@ -1408,7 +1410,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * The tunnel config, with each key prefixed, or a copy if the prefix is empty.
+     * <p>The tunnel config, with each key prefixed, or a copy if the prefix is empty.
      * @param prefix  prepended to every key; an empty prefix copies the keys as-is
      * @return a new Properties, never the live config
      */
@@ -1427,54 +1429,54 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * The config file as passed into the constructor via the "configFile" property,
+     * <p>The config file as passed into the constructor via the "configFile" property,
      * or as set later.
      * @return the config file, or null
      */
     public File getConfigFile() { return _configFile; }
 
     /**
-     * Set the config file. Only do this if previously null.
+     * <p>Set the config file. Only do this if previously null.
      *
      * @param file  where this tunnel's config was loaded from, for saving later
      */
     public void setConfigFile(File file) { _configFile = file; }
 
     /**
-     * Returns the tunnel's type as configured.
+     * <p>Returns the tunnel's type as configured.
      * @return the type name from the config
      */
     public String getType() { return _config.getProperty(PROP_TYPE); }
     /**
-     * Returns the tunnel's display name.
+     * <p>Returns the tunnel's display name.
      * @return the name from the config
      */
     public String getName() { return _config.getProperty(PROP_NAME); }
     /**
-     * Returns the tunnel's description.
+     * <p>Returns the tunnel's description.
      * @return the free-text description from the config
      */
     public String getDescription() { return _config.getProperty(PROP_DESCR); }
     /**
-     * The I2CP host the router is on.
+     * <p>The I2CP host the router is on.
      * @return the I2CP host
      */
     public String getI2CPHost() { return _config.getProperty(PROP_I2CP_HOST); }
     /**
-     * The I2CP port the router is on.
+     * <p>The I2CP port the router is on.
      * @return the I2CP port
      */
     public String getI2CPPort() { return _config.getProperty(PROP_I2CP_PORT); }
 
     /**
-     * Absolute path to filter definition file.
+     * <p>Absolute path to filter definition file.
      *
      * @return the configured filter definition path, or null if no filter is set
      */
     public String getFilter() { return _config.getProperty(PROP_FILTER); }
 
     /**
-     * Whether this tunnel is a client type in the UI and I2P side.
+     * <p>Whether this tunnel is a client type in the UI and I2P side.
      *
      * @return true if this tunnel is a client type
      */
@@ -1483,7 +1485,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Whether the given type is a client type in the UI and I2P side.
+     * <p>Whether the given type is a client type in the UI and I2P side.
      * Note that a streamr client is a UI and I2P client but a server on the localhost side.
      * Note that a streamr server is a UI and I2P server but a client on the localhost side.
      *
@@ -1501,7 +1503,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * These are the ones with a prefix of "option.".
+     * <p>These are the ones with a prefix of "option.".
      *
      * @return one big string of "key=val key=val ..."
      * @deprecated why would you want this? Use {@link #getClientOptionProps()} instead
@@ -1522,50 +1524,50 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * The interface the tunnel listens on.
+     * <p>The interface the tunnel listens on.
      * @return the listen interface
      */
     public String getListenOnInterface() { return _config.getProperty(PROP_INTFC); }
     /**
-     * The hostname or IP address of the target.
+     * <p>The hostname or IP address of the target.
      * @return the target host
      */
     public String getTargetHost() { return _config.getProperty(PROP_TARGET_HOST); }
     /**
-     * The port number of the target.
+     * <p>The port number of the target.
      * @return the target port
      */
     public String getTargetPort() { return _config.getProperty(PROP_TARGET_PORT); }
     /**
-     * The hostname sent in the HTTP Host header when spoofing is enabled.
+     * <p>The hostname sent in the HTTP Host header when spoofing is enabled.
      * @return the spoofed host
      */
     public String getSpoofedHost() { return _config.getProperty(PROP_SPOOFED_HOST); }
 
     /**
-     * Probably not absolute. May be null. {@link #getPrivateKeyFile()} recommended.
+     * <p>Probably not absolute. May be null. {@link #getPrivateKeyFile()} recommended.
      * @return the priv key file
      */
     public String getPrivKeyFile() { return _config.getProperty(PROP_FILE); }
 
     /**
-     * The port the tunnel listens on.
+     * <p>The port the tunnel listens on.
      * @return the listen port
      */
     public String getListenPort() { return _config.getProperty(PROP_LISTEN_PORT); }
     /**
-     * The base64-encoded target destination.
+     * <p>The base64-encoded target destination.
      * @return the target destination
      */
     public String getTargetDestination() { return _config.getProperty(PROP_DEST); }
     /**
-     * The comma-separated list of proxies for the tunnel.
+     * <p>The comma-separated list of proxies for the tunnel.
      * @return the proxy list
      */
     public String getProxyList() { return _config.getProperty(PROP_PROXIES); }
 
     /**
-     * Whether this tunnel shares its tunnels with other client tunnels.
+     * <p>Whether this tunnel shares its tunnels with other client tunnels.
      * @return "true" or "false" as a string, never null; server types always
      *         report "false" and a client with the property unset reports "true"
      */
@@ -1576,20 +1578,20 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Whether this tunnel is configured to start when the router starts.
+     * <p>Whether this tunnel is configured to start when the router starts.
      * Defaults to true when unset.
      * @return true if this tunnel starts on router startup
      */
     public boolean getStartOnLoad() { return Boolean.parseBoolean(_config.getProperty(PROP_START, "true")); }
 
     /**
-     * Whether a persistent client key is used.
+     * <p>Whether a persistent client key is used.
      * @return true if persistent client key is enabled
      */
     public boolean getPersistentClientKey() { return Boolean.parseBoolean(_config.getProperty(OPT_PERSISTENT)); }
 
     /**
-     * Does not necessarily exist.
+     * <p>Does not necessarily exist.
      * @return absolute path or null if unset
      */
     public File getPrivateKeyFile() {
@@ -1597,7 +1599,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Does not necessarily exist.
+     * <p>Does not necessarily exist.
      * @return absolute path or null if unset
      */
     public File getAlternatePrivateKeyFile() {
@@ -1605,7 +1607,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * The key file a config value names. A value is a name in the key directory,
+     * <p>The key file a config value names. A value is a name in the key directory,
      * not a path, so the key directory decides where it lives. An install that
      * still has the file where it used to sit - loose in the data directory, from
      * before the key directory existed - keeps using it, so a name resolves in the
@@ -1622,7 +1624,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * The key file a config value names, resolved against the key directory of the
+     * <p>The key file a config value names, resolved against the key directory of the
      * given context.
      *
      * @param ctx the context whose key directory and data directory are searched
@@ -1635,7 +1637,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Get my destination as a Base64 string.
+     * <p>Get my destination as a Base64 string.
      * @return Base64 or null
      */
     public String getMyDestination() {
@@ -1646,7 +1648,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Get my destination's base32 address.
+     * <p>Get my destination's base32 address.
      * @return "{52 chars}.b32.i2p" or null
      */
     public String getMyDestHashBase32() {
@@ -1657,7 +1659,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Get the destination from the first session that has one.
+     * <p>Get the destination from the first session that has one.
      * @return Destination or null
      */
     public Destination getDestination() {
@@ -1672,7 +1674,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Check whether the primary session uses offline keys.
+     * <p>Check whether the primary session uses offline keys.
      * @return true if the primary session has offline keys
      */
     public boolean getIsOfflineKeys() {
@@ -1683,7 +1685,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Check whether any session or subsession uses offline keys.
+     * <p>Check whether any session or subsession uses offline keys.
      * @return true if ANY session or subsession has offline keys
      */
     private boolean getIsOfflineKeysAnySession() {
@@ -1700,28 +1702,28 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Checks if the tunnel is currently running.
+     * <p>Checks if the tunnel is currently running.
      *
      * @return true if the tunnel state is RUNNING
      */
     public synchronized boolean getIsRunning() { return _state == TunnelState.RUNNING; }
 
     /**
-     * Checks if the tunnel is starting or starting on load.
+     * <p>Checks if the tunnel is starting or starting on load.
      *
      * @return true if the tunnel is in the process of starting
      */
     public boolean getIsStarting() { return _state == TunnelState.START_ON_LOAD || _state == TunnelState.STARTING || _state == TunnelState.DELAYED_START_PENDING; }
 
     /**
-     * The current state of this tunnel.
+     * <p>The current state of this tunnel.
      *
      * @return the current TunnelState
      */
     public TunnelState getState() { return _state; }
 
     /**
-     * Checks if the tunnel is in standby mode.
+     * <p>Checks if the tunnel is in standby mode.
      * <p>
      * A tunnel is in standby when it is running but has no open sessions.
      * </p>
@@ -1742,7 +1744,7 @@ public class TunnelController implements Logging {
     }
 
         /**
-         * Changes the tunnel state and notifies any waiting threads.
+         * <p>Changes the tunnel state and notifies any waiting threads.
          * @param state the new value for {@link #getState}
          */
         public synchronized void changeState(TunnelState state) {
@@ -1751,7 +1753,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Logs a message unless suppressed, keeping only the most recent 10.
+     * <p>Logs a message unless suppressed, keeping only the most recent 10.
      */
     @Override
     public void log(String s) {
@@ -1764,14 +1766,14 @@ public class TunnelController implements Logging {
             _log.info(s);
     }
 
-    /** Suppress log messages during tunnel restart. */
+    /** <p>Suppress log messages during tunnel restart. */
     public void suppressLog() { _suppressLog = true; }
 
-    /** Restore log messages after restart. */
+    /** <p>Restore log messages after restart. */
     public void restoreLog() { _suppressLog = false; }
 
     /**
-     * Pull off any messages that the I2PTunnel has produced.
+     * <p>Pull off any messages that the I2PTunnel has produced.
      *
      * @return list of messages pulled off (each is a String, earliest first)
      */
@@ -1785,7 +1787,7 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * The controller's type, its configured display name and its current state,
+     * <p>The controller's type, its configured display name and its current state,
      * on one line.
      * <p>The tunnel object is deliberately left out. An {@code I2PTunnel} has no
      * {@code toString()} of its own, so the old form put a JVM identity hash in
@@ -1800,19 +1802,19 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Periodically check for an updated offline-signed private key file.
+     * <p>Periodically check for an updated offline-signed private key file.
      * Log if about to expire.
      */
     private class PKFChecker extends SimpleTimer2.TimedEvent {
-        /** The private key files to watch. */
+        /** <p>The private key files to watch. */
         private final List<File> files;
-        /** Modification times seen for those files. */
+        /** <p>Modification times seen for those files. */
         private final List<Long> stamps;
-        /** Whether a check pass has completed. */
+        /** <p>Whether a check pass has completed. */
         private boolean wasRun;
 
         /**
-         * Monitors the given key files for changes.
+         * <p>Monitors the given key files for changes.
          * @param f the primary key file
          * @param f2 may be null
          */
@@ -1828,7 +1830,7 @@ public class TunnelController implements Logging {
             }
         }
 
-        /** Check for offline key expiration and stop tunnel if expired. */
+        /** <p>Check for offline key expiration and stop tunnel if expired. */
         public void timeReached() {
             if (!getIsRunning() && !getIsStarting())
                 return;

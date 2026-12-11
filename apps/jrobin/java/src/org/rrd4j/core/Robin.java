@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * Class to represent archive values for a single datasource. Robin class is the heart of the
+ * <p>Class to represent archive values for a single datasource. Robin class is the heart of the
  * so-called "round robin database" concept. Basically, each Robin object is a fixed length array of
  * double values. Each double value represents consolidated, archived value for the specific
  * timestamp. When the underlying array of double values gets completely filled, new values will
@@ -16,7 +16,7 @@ import java.io.IOException;
 public interface Robin extends RrdUpdater<Robin> {
 
     /**
-     * Fetches all archived values.
+     * <p>Fetches all archived values.
      *
      * @return Array of double archive values, starting from the oldest one.
      * @throws java.io.IOException Thrown in case of I/O specific error.
@@ -24,7 +24,7 @@ public interface Robin extends RrdUpdater<Robin> {
     double[] getValues() throws IOException;
 
     /**
-     * Updates archived values in bulk.
+     * <p>Updates archived values in bulk.
      *
      * @param newValues Array of double values to be stored in the archive
      * @throws java.io.IOException Thrown in case of I/O error
@@ -34,7 +34,7 @@ public interface Robin extends RrdUpdater<Robin> {
     void setValues(double... newValues) throws IOException;
 
     /**
-     * (Re)sets all values in this archive to the same value.
+     * <p>(Re)sets all values in this archive to the same value.
      *
      * @param newValue New value
      * @throws java.io.IOException Thrown in case of I/O error
@@ -42,7 +42,7 @@ public interface Robin extends RrdUpdater<Robin> {
     void setValues(double newValue) throws IOException;
 
     /**
-     * Returns the i-th value from the Robin archive.
+     * <p>Returns the i-th value from the Robin archive.
      *
      * @param index Value index
      * @return Value stored in the i-th position (the oldest value has zero index)
@@ -51,7 +51,7 @@ public interface Robin extends RrdUpdater<Robin> {
     double getValue(int index) throws IOException;
 
     /**
-     * Sets the i-th value in the Robin archive.
+     * <p>Sets the i-th value in the Robin archive.
      *
      * @param index index in the archive (the oldest value has zero index)
      * @param value value to be stored
@@ -60,14 +60,14 @@ public interface Robin extends RrdUpdater<Robin> {
     void setValue(int index, double value) throws IOException;
 
     /**
-     * Returns the Archive object to which this Robin object belongs.
+     * <p>Returns the Archive object to which this Robin object belongs.
      *
      * @return Parent Archive object
      */
     Archive getParent();
 
     /**
-     * Returns the size of the underlying array of archived values.
+     * <p>Returns the size of the underlying array of archived values.
      *
      * @return Number of stored values
      */
@@ -79,6 +79,7 @@ public interface Robin extends RrdUpdater<Robin> {
     void copyStateTo(Robin other) throws IOException;
 
     /**
+     * <p>
      * Filters values stored in this archive based on the given boundary. Archived values found to
      * be outside of <code>[minValue, maxValue]</code> interval (inclusive) will be silently
      * replaced with <code>NaN</code>.
@@ -90,6 +91,7 @@ public interface Robin extends RrdUpdater<Robin> {
     void filterValues(double minValue, double maxValue) throws IOException;
 
     /**
+     * <p>
      * Returns the underlying storage (backend) object which actually performs all I/O operations.
      *
      * @return I/O backend object
@@ -97,14 +99,14 @@ public interface Robin extends RrdUpdater<Robin> {
     RrdBackend getRrdBackend();
 
     /**
-     * Required to implement RrdUpdater interface. You should never call this method directly.
+     * <p>Required to implement RrdUpdater interface. You should never call this method directly.
      *
      * @return Allocator object
      */
     RrdAllocator getRrdAllocator();
 
     /**
-     * Writes a full row of values into storage.
+     * <p>Writes a full row of values into storage.
      *
      * @param newValues an array of double.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -112,7 +114,7 @@ public interface Robin extends RrdUpdater<Robin> {
     void update(double[] newValues) throws IOException;
 
     /**
-     * Renders the current contents as text.
+     * <p>Renders the current contents as text.
      *
      * @return a {@link java.lang.String} object.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -120,7 +122,7 @@ public interface Robin extends RrdUpdater<Robin> {
     String dump() throws IOException;
 
     /**
-     * Appends a single value at the current row pointer.
+     * <p>Appends a single value at the current row pointer.
      *
      * @param newValue a double.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -128,7 +130,7 @@ public interface Robin extends RrdUpdater<Robin> {
     void store(double newValue) throws IOException;
 
     /**
-     * Appends one value repeatedly, for bulk updates.
+     * <p>Appends one value repeatedly, for bulk updates.
      *
      * @param newValue a double.
      * @param bulkCount a int.
@@ -137,7 +139,7 @@ public interface Robin extends RrdUpdater<Robin> {
     void bulkStore(double newValue, int bulkCount) throws IOException;
 
     /**
-     * Reads a run of values starting at a row index.
+     * <p>Reads a run of values starting at a row index.
      *
      * @param index a int.
      * @param count a int.

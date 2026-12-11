@@ -28,7 +28,7 @@ package jdk.javadoc.internal.tool;
 import jdk.javadoc.internal.tool.Main.Result;
 
 /**
- * Provides a mechanism for the javadoc tool to terminate execution.
+ * <p>Provides a mechanism for the javadoc tool to terminate execution.
  * This class is constructed with a result and an error message,
  * that can be printed out before termination, a cause can also
  * be wrapped to supply extended information about the exception.
@@ -43,7 +43,7 @@ class ToolException extends Exception {
     final Result result;
 
     /**
-     * Constructs an object containing a result and a message to be
+     * <p>Constructs an object containing a result and a message to be
      * printed out by the catcher.
      * @param result the exit code
      * @param message the detailed message
@@ -57,7 +57,7 @@ class ToolException extends Exception {
     }
 
     /**
-     * Constructs an object containing a result, a messages and an underlying cause.
+     * <p>Constructs an object containing a result, a messages and an underlying cause.
      * @param result the exit code
      * @param message the detailed message
      * @param cause the underlying cause

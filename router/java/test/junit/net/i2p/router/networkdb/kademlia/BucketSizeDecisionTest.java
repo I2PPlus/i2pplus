@@ -11,7 +11,7 @@ import static org.mockito.Mockito.when;
 import net.i2p.router.RouterContext;
 
 /**
- * Tests {@link KademliaNetworkDatabaseFacade#bucketSize}: the property
+ * <p>Tests {@link KademliaNetworkDatabaseFacade#bucketSize}: the property
  * default is 64 and values below the KBucketSet minimum are clamped up.
  *
  * @since 0.9.71

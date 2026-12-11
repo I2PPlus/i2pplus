@@ -5,19 +5,19 @@ import net.i2p.data.Hash;
 import net.i2p.router.RouterContext;
 
 /**
- * Helper for accessing router contexts by context ID.
+ * <p>Helper for accessing router contexts by context ID.
  * @since 0.9.35
  */
 public class ContextHelper {
 
     /**
-     * Constructor. The only lookup is the static {@link #getContext}, which reads the
+     * <p>Constructor. The only lookup is the static {@link #getContext}, which reads the
      * live context list, so an instance carries no state.
      */
     public ContextHelper() {}
 
     /**
-     * To take the first context in the list
+     * <p>To take the first context in the list
      * first context in the list.
      *
      * @param contextId base64 prefix of the target router hash, or null or blank

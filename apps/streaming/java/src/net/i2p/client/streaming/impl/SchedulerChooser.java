@@ -6,20 +6,20 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Examine a connection's state and pick the right scheduler for it.
+ * <p>Examine a connection's state and pick the right scheduler for it.
  */
 class SchedulerChooser {
-    /** The context the schedulers run in. */
+    /** <p>The context the schedulers run in. */
     private final I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Scheduler that runs nothing, used when the session dies. */
+    /** <p>Scheduler that runs nothing, used when the session dies. */
     private final TaskScheduler _nullScheduler;
-    /** List of TaskScheduler objects. */
+    /** <p>List of TaskScheduler objects. */
     private final List<TaskScheduler> _schedulers;
 
     /**
-     * Create a new scheduler chooser with all available schedulers.
+     * <p>Create a new scheduler chooser with all available schedulers.
      *
      * @param context the application context
      */
@@ -31,7 +31,7 @@ class SchedulerChooser {
     }
 
     /**
-     * Return the appropriate scheduler for the given connection.
+     * <p>Return the appropriate scheduler for the given connection.
      *
      * @param con the connection to schedule
      * @return the scheduler that accepts this connection, or the null scheduler
@@ -47,7 +47,7 @@ class SchedulerChooser {
     }
 
     /**
-     * Builds the pool of task schedulers.
+     * <p>Builds the pool of task schedulers.
      *
      * @return the schedulers to use
      */
@@ -64,10 +64,10 @@ class SchedulerChooser {
         return rv;
     }
 
-    /** A scheduler that drops every task. */
+    /** <p>A scheduler that drops every task. */
     private class NullScheduler implements TaskScheduler {
 
-        /** A scheduler that runs nothing, used as a placeholder. */
+        /** <p>A scheduler that runs nothing, used as a placeholder. */
         private NullScheduler() {}
         @Override
         public void eventOccurred(Connection con) {

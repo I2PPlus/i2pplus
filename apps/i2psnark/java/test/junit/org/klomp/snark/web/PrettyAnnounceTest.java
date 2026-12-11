@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for I2PSnarkServlet.prettyAnnounce: known tracker announce
+ * <p>Tests for I2PSnarkServlet.prettyAnnounce: known tracker announce
  * rewriting. Matching must be literal - the base32 keys contain dots that
  * a regex implementation would treat as metacharacters.
  *

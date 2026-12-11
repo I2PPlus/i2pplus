@@ -7,19 +7,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Removes a random element. Not resistant to flooding.
+ * <p>Removes a random element. Not resistant to flooding.
  *
  * @param <T> type of SimpleDataStructure objects in the bucket
  * @since 0.9.2 in i2psnark, moved to core in 0.9.10
  */
 public class RandomTrimmer<T extends SimpleDataStructure> implements KBucketTrimmer<T> {
-    /** The app context, used for its random() source. */
+    /** <p>The app context, used for its random() source. */
     protected final I2PAppContext _ctx;
-    /** Entries kept before the oldest are trimmed away. */
+    /** <p>Entries kept before the oldest are trimmed away. */
     private final int _max;
 
     /**
-     * Retains the context and the bucket size limit.
+     * <p>Retains the context and the bucket size limit.
      * @param ctx the context, used for its {@code random()} source when picking an entry to drop
      * @param max the max entries
      */

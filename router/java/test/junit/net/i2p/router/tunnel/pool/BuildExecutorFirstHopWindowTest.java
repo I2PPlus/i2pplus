@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The sliding window behind the adaptive first-hop timeout. It replaced two
+ * <p>The sliding window behind the adaptive first-hop timeout. It replaced two
  * lifetime counters that were never reset: their total grew without bound while
  * only the most recent outcomes were still relevant, so the success rate
  * converged on the router's whole-uptime average and the "adaptive" timeout
@@ -32,7 +32,7 @@ public class BuildExecutorFirstHopWindowTest {
 
     // ---- window size, the part that carried the bug ----
 
-    /** Below the window the count is just what was written. */
+    /** <p>Below the window the count is just what was written. */
     @Test
     public void testCountTracksWritesUntilFull() {
         assertEquals(0, BuildExecutor.firstHopWindowCount(0));
@@ -42,7 +42,7 @@ public class BuildExecutorFirstHopWindowTest {
     }
 
     /**
-     * The regression: past the window the count saturates. The old code used the
+     * <p>The regression: past the window the count saturates. The old code used the
      * sum of two never-reset counters, so the denominator kept climbing and every
      * new outcome mattered less than the last.
      */
@@ -56,14 +56,14 @@ public class BuildExecutorFirstHopWindowTest {
 
     // ---- success counting ----
 
-    /** Nothing recorded counts as no successes. */
+    /** <p>Nothing recorded counts as no successes. */
     @Test
     public void testNoEntriesNoSuccesses() {
         assertEquals(0, BuildExecutor.firstHopSuccessCount(new byte[WINDOW], 0));
         assertEquals(0, BuildExecutor.firstHopSuccessCount(new byte[0], 10));
     }
 
-    /** Mixed outcomes, counted exactly. */
+    /** <p>Mixed outcomes, counted exactly. */
     @Test
     public void testCountsSuccesses() {
         byte[] w = {1, 0, 1, 1, 0};
@@ -71,7 +71,7 @@ public class BuildExecutorFirstHopWindowTest {
         assertEquals(0, BuildExecutor.firstHopSuccessCount(new byte[WINDOW], WINDOW));
     }
 
-    /** Only the leading count entries are read, and a count past the end is safe. */
+    /** <p>Only the leading count entries are read, and a count past the end is safe. */
     @Test
     public void testHonoursCountAndToleratesOverrun() {
         byte[] w = {1, 0, 1};
@@ -82,7 +82,7 @@ public class BuildExecutorFirstHopWindowTest {
 
     // ---- the real window on a real executor ----
 
-    /** A fresh executor has no first-hop evidence yet. */
+    /** <p>A fresh executor has no first-hop evidence yet. */
     @Test
     public void testStartsEmpty() {
         BuildExecutor exec = newBuildExecutor();
@@ -90,7 +90,7 @@ public class BuildExecutorFirstHopWindowTest {
         assertEquals(0, exec.getFirstHopSuccessCount());
     }
 
-    /** Recording fills the window one outcome at a time. */
+    /** <p>Recording fills the window one outcome at a time. */
     @Test
     public void testRecordingCountsUpToTheWindow() {
         BuildExecutor exec = newBuildExecutor();
@@ -101,7 +101,7 @@ public class BuildExecutorFirstHopWindowTest {
     }
 
     /**
-     * The window slides: after 100 successes followed by 100 failures, the rate
+     * <p>The window slides: after 100 successes followed by 100 failures, the rate
      * the timeout is chosen from reads as all failures. Under the old lifetime
      * counters it would have read as 50% and stayed near 50% forever.
      */
@@ -117,7 +117,7 @@ public class BuildExecutorFirstHopWindowTest {
                      0, exec.getFirstHopSuccessCount());
     }
 
-    /** The ring wraps, so a partial overwrite keeps exactly the newest entries. */
+    /** <p>The ring wraps, so a partial overwrite keeps exactly the newest entries. */
     @Test
     public void testPartialOverwriteKeepsTheNewest() {
         BuildExecutor exec = newBuildExecutor();
@@ -129,7 +129,7 @@ public class BuildExecutorFirstHopWindowTest {
         assertEquals(70, exec.getFirstHopSuccessCount());
     }
 
-    /** Long-running: the denominator never exceeds the window, however many builds. */
+    /** <p>Long-running: the denominator never exceeds the window, however many builds. */
     @Test
     public void testDenominatorStaysBounded() {
         BuildExecutor exec = newBuildExecutor();

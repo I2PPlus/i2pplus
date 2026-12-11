@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Pins the boundedness of {@link CSSHelper}'s User-Agent memo (LEAK-01). The
+ * <p>Pins the boundedness of {@link CSSHelper}'s User-Agent memo (LEAK-01). The
  * cache is keyed on a client-supplied User-Agent, so an unbounded map would
  * grow with every unique UA the console ever serves. These tests prove the
  * replacement LRU caps the map and still returns correct decisions.
@@ -16,13 +16,13 @@ import org.junit.Test;
  */
 public class CSSHelperUACacheTest {
 
-    /** A UA the small-browser scan treats as a full browser (IFrame allowed). */
+    /** <p>A UA the small-browser scan treats as a full browser (IFrame allowed). */
     private static final String BIG_UA =
             "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0";
-    /** A UA the small-browser scan treats as small (IFrame denied). */
+    /** <p>A UA the small-browser scan treats as small (IFrame denied). */
     private static final String SMALL_UA = "Lynx/2.8.9rel.1 libwww-FM/2.14";
 
-    /** A small browser is denied an IFrame, a full browser is allowed one. */
+    /** <p>A small browser is denied an IFrame, a full browser is allowed one. */
     @Test
     public void testDecisionCorrect() {
         assertTrue("a full browser should be allowed an IFrame",
@@ -31,7 +31,7 @@ public class CSSHelperUACacheTest {
                     CSSHelper.cachedAllowIFrame(SMALL_UA));
     }
 
-    /** Repeated lookups of the same UA must not grow the cache. */
+    /** <p>Repeated lookups of the same UA must not grow the cache. */
     @Test
     public void testRepeatDoesNotGrow() {
         int before = CSSHelper.uaCacheSize();
@@ -42,7 +42,7 @@ public class CSSHelperUACacheTest {
     }
 
     /**
-     * The leak regression: feeding more distinct User-Agents than the cap must
+     * <p>The leak regression: feeding more distinct User-Agents than the cap must
      * not grow the map past {@link CSSHelper#MAX_UA_CACHE}.
      */
     @Test

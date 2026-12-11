@@ -20,7 +20,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The build-path counters that were written without ever being created.
+ * <p>The build-path counters that were written without ever being created.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up and drops
  * the write when no such stat exists, so each of these reported nothing while
@@ -43,7 +43,7 @@ import net.i2p.stat.StatManager;
  */
 public class TunnelBuildStatRegistrationTest {
 
-    /** Every name a build-path write site uses. */
+    /** <p>Every name a build-path write site uses. */
     private static final String[] WRITTEN = {
         BuildExecutor.STAT_BACKFILLED_CREATION,
         BuildExecutor.STAT_EXPIRE_NO_CREATION,
@@ -55,7 +55,7 @@ public class TunnelBuildStatRegistrationTest {
     };
 
     /**
-     * Test case carrying the build-path registration cases. Every case calls one
+     * <p>Test case carrying the build-path registration cases. Every case calls one
      * of the three static registrations, so the instance holds no state and needs
      * no pool, no sockets and no build in flight.
      */
@@ -63,7 +63,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * A manager holding the build-path counters as the registrations leave them.
+     * <p>A manager holding the build-path counters as the registrations leave them.
      *
      * @return a manager with all three families created
      */
@@ -76,7 +76,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * Every name a write site uses is registered. This is the invariant the
+     * <p>Every name a write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write sites and the registrations
      * share the same constants.
      */
@@ -89,7 +89,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * A write to a registered counter is counted. Registering names the write
+     * <p>A write to a registered counter is counted. Registering names the write
      * sites do not use would pass the lookup cases and still report nothing.
      */
     @Test
@@ -103,7 +103,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * The counters sit in the group their build-path siblings use, and each
+     * <p>The counters sit in the group their build-path siblings use, and each
      * carries the one-minute rate the console graphs.
      */
     @Test
@@ -120,7 +120,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * All of them are declared through the required variant, and none through the
+     * <p>All of them are declared through the required variant, and none through the
      * plain one. The plain {@code createRateStat()} returns without creating
      * anything unless <code>stat.full</code> is set, and that property defaults to
      * false.
@@ -138,7 +138,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * The congestion-capability drop keeps the plain name, with nothing appended.
+     * <p>The congestion-capability drop keeps the plain name, with nothing appended.
      * Two of its three writes used to append the requester's hash or version, and
      * a name built that way can never be created up front - one name per
      * requester, unbounded - so those writes recorded nothing no matter how many
@@ -152,7 +152,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * The congestion drop writes the registered name, with nothing appended. Two
+     * <p>The congestion drop writes the registered name, with nothing appended. Two
      * of its three writes used to append the requester's hash, or its version, so
      * assert the source no longer builds a stat name out of a requester.
      *
@@ -173,7 +173,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * The move of the two families into the static methods kept every existing
+     * <p>The move of the two families into the static methods kept every existing
      * name, including the ones built in a loop - the per-hop expiry attribution
      * and the per-bandwidth-tier join tallies. A registration lost in the move
      * would take away a counter a router had been reporting for years.
@@ -205,7 +205,7 @@ public class TunnelBuildStatRegistrationTest {
     }
 
     /**
-     * Registering twice keeps the first stat. The registration sits in a
+     * <p>Registering twice keeps the first stat. The registration sits in a
      * constructor, so it runs again whenever the pool manager is rebuilt over a
      * stat manager that already holds the counters, and a second pass that
      * replaced the stat would discard the samples the first pass collected.

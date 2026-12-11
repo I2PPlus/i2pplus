@@ -19,6 +19,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
+ * <p>
  * Contract tests for {@link BuildExecutor#countBuildsToFirstHop(Iterable, Hash, PooledTunnelCreatorConfig)},
  * the number the pacing gate reports when it holds a build back.
  *
@@ -36,11 +37,11 @@ import net.i2p.router.TunnelPoolSettings;
  */
 public class BuildExecutorFirstHopShareCountTest {
 
-    /** Shared router context for the configs this test builds. */
+    /** <p>Shared router context for the configs this test builds. */
     private static RouterContext _ctx;
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -48,14 +49,14 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * JUnit creates one instance per test method; the counter under test is
+     * <p>JUnit creates one instance per test method; the counter under test is
      * static, so the instance carries no state.
      */
     public BuildExecutorFirstHopShareCountTest() {
     }
 
     /**
-     * A client pool the configs can belong to.
+     * <p>A client pool the configs can belong to.
      *
      * @param inbound true for an inbound (server) pool, whose build request goes
      *                to peer 0, false for outbound, which goes to peer 1
@@ -68,7 +69,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * A two-hop client config whose build request will be dispatched to the given peer.
+     * <p>A two-hop client config whose build request will be dispatched to the given peer.
      *
      * @param inbound true for an inbound tunnel, whose dispatch peer is hop 0
      * @param pool the owning pool
@@ -84,7 +85,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * A peer hash built from an ordinal, so each hop is distinct.
+     * <p>A peer hash built from an ordinal, so each hop is distinct.
      *
      * @param ordinal written into the hash's first byte
      * @return a hash whose first byte is the ordinal and the rest zero
@@ -96,7 +97,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * One build already riding the hop is what holds a second one back, and the
+     * <p>One build already riding the hop is what holds a second one back, and the
      * count has to report it.
      */
     @Test
@@ -109,7 +110,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * Several builds on one hop count several times - that is the shape that
+     * <p>Several builds on one hop count several times - that is the shape that
      * says the selection keeps offering the same peer.
      */
     @Test
@@ -123,7 +124,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * Builds to other peers are not this hop's traffic, and a hop nobody is
+     * <p>Builds to other peers are not this hop's traffic, and a hop nobody is
      * building to is free.
      */
     @Test
@@ -135,7 +136,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * The build being decided on is already in the in-flight list by the time the
+     * <p>The build being decided on is already in the in-flight list by the time the
      * guard runs, and it must not count itself - a build that only collides with
      * itself would be held back forever.
      */
@@ -152,7 +153,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * For an outbound tunnel the dispatch peer is hop 1, not hop 0, so a config
+     * <p>For an outbound tunnel the dispatch peer is hop 1, not hop 0, so a config
      * that shares only hop 0 does not collide.  Matching the wrong hop would
      * report a collision on every pair of tunnels that merely start at the same peer.
      */
@@ -170,7 +171,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * A config with no dispatch peer at all - a zero-hop outbound tunnel - is
+     * <p>A config with no dispatch peer at all - a zero-hop outbound tunnel - is
      * never counted against a hop, rather than matching a null lookup.
      */
     @Test
@@ -183,7 +184,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * Nothing in flight, or no hop to match, answers zero rather than throwing -
+     * <p>Nothing in flight, or no hop to match, answers zero rather than throwing -
      * the caller logs the count on a debug path and a throw there would lose the
      * gate event entirely.
      */
@@ -196,7 +197,7 @@ public class BuildExecutorFirstHopShareCountTest {
     }
 
     /**
-     * The count does not consume or reorder what it is given - the caller hands it
+     * <p>The count does not consume or reorder what it is given - the caller hands it
      * the executor's live building-map view and then goes on to use it.
      */
     @Test

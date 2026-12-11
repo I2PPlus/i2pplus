@@ -18,7 +18,7 @@ import java.util.Arrays;
 import java.util.Properties;
 
 /**
- * Class for creating and loading I2P repliable datagrams version 2.
+ * <p>Class for creating and loading I2P repliable datagrams version 2.
  * Ref: Proposal 163.
  * <figure class="diagram">
  * <svg class="dgm" viewBox="0 0 940 170" role="img" aria-labelledby="dg2-title dg2-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
@@ -52,28 +52,28 @@ import java.util.Properties;
  */
 public class Datagram2 {
 
-    /** The sender of the datagram. */
+    /** <p>The sender of the datagram. */
     private final Destination _from;
-    /** The data carried by the datagram. */
+    /** <p>The data carried by the datagram. */
     private final byte[] _payload;
-    /** The options sent along with the datagram. */
+    /** <p>The options sent along with the datagram. */
     private final Properties _options;
 
-    /** Smallest datagram that can be parsed. */
+    /** <p>Smallest datagram that can be parsed. */
     private static final int MIN_DGRAM_SIZE = 387 + 2 + 40;
-    /** Largest datagram buffer allocated. */
+    /** <p>Largest datagram buffer allocated. */
     private static final int MAX_DGRAM_BUFSIZE = 61 * 1024;
-    /** Mask for the version bits of the first byte. */
+    /** <p>Mask for the version bits of the first byte. */
     private static final byte VERSION_MASK = 0x0f;
-    /** Flag saying the options follow. */
+    /** <p>Flag saying the options follow. */
     private static final byte OPTIONS = 0x10;
-    /** Flag saying the signature is offline. */
+    /** <p>Flag saying the signature is offline. */
     private static final byte OFFLINE = 0x20;
-    /** The version of this datagram format. */
+    /** <p>The version of this datagram format. */
     private static final byte VERSION = 2;
 
     /**
-     * As returned from {@link #load(I2PAppContext, I2PSession, byte[])}.
+     * <p>As returned from {@link #load(I2PAppContext, I2PSession, byte[])}.
      *
      * @param dest the sender of the datagram
      * @param data the data carried by the datagram
@@ -86,7 +86,7 @@ public class Datagram2 {
     }
 
     /**
-     * Make a repliable I2P datagram2 containing the specified payload.
+     * <p>Make a repliable I2P datagram2 containing the specified payload.
      *
      * @param ctx the I2P app context
      * @param session the I2P session
@@ -100,7 +100,7 @@ public class Datagram2 {
     }
 
     /**
-     * Make a repliable I2P datagram2 containing the specified payload.
+     * <p>Make a repliable I2P datagram2 containing the specified payload.
      *
      * @param ctx the I2P app context
      * @param session the I2P session
@@ -150,7 +150,7 @@ public class Datagram2 {
     }
 
     /**
-     * Load an I2P repliable datagram and verify the signature.
+     * <p>Load an I2P repliable datagram and verify the signature.
      *
      * @param ctx the I2P app context
      * @param session the I2P session
@@ -233,7 +233,7 @@ public class Datagram2 {
     }
 
     /**
-     * The payload carried by an I2P repliable datagram (previously loaded
+     * <p>The payload carried by an I2P repliable datagram (previously loaded
      * with the load() method).
      *
      * @return A byte array containing the datagram payload
@@ -243,7 +243,7 @@ public class Datagram2 {
     }
 
     /**
-     * The sender of an I2P repliable datagram (previously loaded with the
+     * <p>The sender of an I2P repliable datagram (previously loaded with the
      * load() method).
      *
      * @return The Destination of the I2P repliable datagram sender
@@ -253,7 +253,7 @@ public class Datagram2 {
     }
 
     /**
-     * The options of an I2P repliable datagram (previously loaded with the
+     * <p>The options of an I2P repliable datagram (previously loaded with the
      * load() method), if any.
      *
      * @return options or null

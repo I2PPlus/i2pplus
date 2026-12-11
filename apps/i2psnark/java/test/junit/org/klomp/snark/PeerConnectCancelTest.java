@@ -20,7 +20,7 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * Tests that a peer dropped while its connection is still being made does not
+ * <p>Tests that a peer dropped while its connection is still being made does not
  * keep the socket that connection opens.
  *
  * <p>The defect: {@code disconnect()} latches a flag, then reads the socket field
@@ -38,16 +38,16 @@ import net.i2p.data.Hash;
  */
 public class PeerConnectCancelTest {
 
-    /** The info hash of the torrent this peer is being connected for. */
+    /** <p>The info hash of the torrent this peer is being connected for. */
     private static final byte[] IH = new byte[20];
 
-    /** Our own peer id, sent in the handshake. */
+    /** <p>Our own peer id, sent in the handshake. */
     private static final byte[] MY_ID = new byte[20];
 
     private static I2PAppContext _ctx;
 
     /**
-     * One context for the whole group, real enough to hand out a log.
+     * <p>One context for the whole group, real enough to hand out a log.
      *
      * @since 0.9.72+
      */
@@ -57,7 +57,7 @@ public class PeerConnectCancelTest {
     }
 
     /**
-     * A fixture group for the connect-time cancel path; it holds no state of its
+     * <p>A fixture group for the connect-time cancel path; it holds no state of its
      * own.
      *
      * @since 0.9.72+
@@ -65,7 +65,7 @@ public class PeerConnectCancelTest {
     public PeerConnectCancelTest() {}
 
     /**
-     * The regression: the peer is dropped while connect() is in flight, so the
+     * <p>The regression: the peer is dropped while connect() is in flight, so the
      * drop could not see the socket. The connect thread has to close the socket
      * it is handed and give up, rather than publishing it and carrying on.
      *
@@ -89,7 +89,7 @@ public class PeerConnectCancelTest {
     }
 
     /**
-     * A peer dropped before the connect starts must not open a socket at all -
+     * <p>A peer dropped before the connect starts must not open a socket at all -
      * the destination lookup above the connect can itself block for seconds.
      *
      * @throws Exception if the connect is refused
@@ -106,7 +106,7 @@ public class PeerConnectCancelTest {
     }
 
     /**
-     * The socket field is read by whichever thread drops the peer and written by
+     * <p>The socket field is read by whichever thread drops the peer and written by
      * the connect thread, so it has to be volatile - without that, the drop can
      * read a stale null and close nothing even after the socket is published.
      *
@@ -121,7 +121,7 @@ public class PeerConnectCancelTest {
     }
 
     /**
-     * A util over the shared context, with no DHT and no session.
+     * <p>A util over the shared context, with no DHT and no session.
      *
      * @return the util a connect is driven through
      */
@@ -132,7 +132,7 @@ public class PeerConnectCancelTest {
     }
 
     /**
-     * A peer whose address resolves, so the connect path reaches the socket.
+     * <p>A peer whose address resolves, so the connect path reaches the socket.
      *
      * @return an outgoing peer, not yet started
      */
@@ -145,7 +145,7 @@ public class PeerConnectCancelTest {
     }
 
     /**
-     * A socket that reports itself open, so the connect path treats it as a
+     * <p>A socket that reports itself open, so the connect path treats it as a
      * connection that would have been used.
      *
      * @return the socket the mock util hands back

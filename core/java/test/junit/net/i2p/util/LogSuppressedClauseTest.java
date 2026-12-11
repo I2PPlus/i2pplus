@@ -7,7 +7,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * How the repeat suppressor attaches its tally to the entry it writes.
+ * <p>How the repeat suppressor attaches its tally to the entry it writes.
  *
  * <p>A collapsed-repeats count rendered as {@code Suppressed: N} did not fit on a
  * 90-character row, so it was pushed onto a continuation line of its own: a whole
@@ -20,13 +20,13 @@ import static org.junit.Assert.assertTrue;
 public class LogSuppressedClauseTest {
 
     /**
-     * Runs the cases. The clause builder is static and holds nothing, so no
+     * <p>Runs the cases. The clause builder is static and holds nothing, so no
      * logger or suppressor is needed.
      */
     public LogSuppressedClauseTest() {
     }
 
-    /** The first occurrence collapses nothing, so it gains no tally. */
+    /** <p>The first occurrence collapses nothing, so it gains no tally. */
     @Test
     public void nothingCollapsedLeavesTheEntryAlone() {
         assertEquals("Router [ab12cd] -> Session destroyed",
@@ -34,7 +34,7 @@ public class LogSuppressedClauseTest {
     }
 
     /**
-     * The tally is a tally of the entry, so it reads as one of N occurrences
+     * <p>The tally is a tally of the entry, so it reads as one of N occurrences
      * shown, and the total - the useful half - is the number printed.
      */
     @Test
@@ -44,7 +44,7 @@ public class LogSuppressedClauseTest {
     }
 
     /**
-     * One collapsed repeat still gets the tally, and it is the shortest form
+     * <p>One collapsed repeat still gets the tally, and it is the shortest form
      * there is: a single repeat must not cost more characters than a thousand.
      */
     @Test
@@ -54,7 +54,7 @@ public class LogSuppressedClauseTest {
     }
 
     /**
-     * A multi-line entry is one event, so the tally joins its last line rather
+     * <p>A multi-line entry is one event, so the tally joins its last line rather
      * than becoming a row of its own.
      */
     @Test
@@ -69,7 +69,7 @@ public class LogSuppressedClauseTest {
     }
 
     /**
-     * A tally never earns a row of its own, not even on a last line already at
+     * <p>A tally never earns a row of its own, not even on a last line already at
      * the house limit: the row goes over by the clause's length rather than
      * splitting one event into two rows a reader has to re-join.
      */
@@ -83,7 +83,7 @@ public class LogSuppressedClauseTest {
     }
 
     /**
-     * The shorthand is what keeps a long row inside the house limit. This is a row
+     * <p>The shorthand is what keeps a long row inside the house limit. This is a row
      * from a live ring, 79 characters: the 17-character {@code Suppressed: N}
      * segment landed it at 98 and a wider count pushed it over, where the tally
      * took a row of its own.
@@ -101,7 +101,7 @@ public class LogSuppressedClauseTest {
     }
 
     /**
-     * A row whose own text already reaches the limit takes the tally on the same
+     * <p>A row whose own text already reaches the limit takes the tally on the same
      * line and goes a little over - the alternative is the split this change
      * removed, and the tally is the shorter of the two costs.
      */
@@ -114,7 +114,7 @@ public class LogSuppressedClauseTest {
         assertTrue("over by the clause, not by a row: " + out.length(), out.length() <= 102);
     }
 
-    /** A negative tally is not a count, and must not invent one. */
+    /** <p>A negative tally is not a count, and must not invent one. */
     @Test
     public void aNegativeTallyAddsNothing() {
         assertFalse(Log.suppressedClause("Router [ab12cd] -> Session destroyed", -1)

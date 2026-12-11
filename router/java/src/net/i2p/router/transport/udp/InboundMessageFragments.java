@@ -6,7 +6,7 @@ import net.i2p.router.util.DecayingBloomFilter;
 import net.i2p.router.util.DecayingHashSet;
 
 /**
- * Keeps a minimal list of the most recently completed messages, so SSU2 can
+ * <p>Keeps a minimal list of the most recently completed messages, so SSU2 can
  * ignore a duplicate that is still in flight even though higher up in the
  * router we have full blown replay detection.
  * <p>There is no reassembly queue here: SSU2 reassembles and delivers inside
@@ -14,18 +14,18 @@ import net.i2p.router.util.DecayingHashSet;
  *
  */
 class InboundMessageFragments {
-    /** The router receiving the datagrams. */
+    /** <p>The router receiving the datagrams. */
     private final RouterContext _context;
-    /** List of message IDs recently received, so we can ignore in flight dups. */
+    /** <p>List of message IDs recently received, so we can ignore in flight dups. */
     private volatile DecayingBloomFilter _recentlyCompletedMessages;
-    /** False once the job has been cancelled. */
+    /** <p>False once the job has been cancelled. */
     private volatile boolean _alive;
 
-    /** Decay the recently completed every 10 seconds. */
+    /** <p>Decay the recently completed every 10 seconds. */
     private static final int DECAY_PERIOD = 10*1000;
 
     /**
-     * Registers the duplicate-detection stat.
+     * <p>Registers the duplicate-detection stat.
      *
      * @param ctx our router context
      */
@@ -35,7 +35,7 @@ class InboundMessageFragments {
     }
 
     /**
-     * Start the duplicate filter.
+     * <p>Start the duplicate filter.
      */
     public synchronized void startup() {
         _alive = true;
@@ -45,7 +45,7 @@ class InboundMessageFragments {
     }
 
     /**
-     * Shut down the duplicate filter.
+     * <p>Shut down the duplicate filter.
      */
     public synchronized void shutdown() {
         _alive = false;
@@ -54,13 +54,13 @@ class InboundMessageFragments {
     }
 
     /**
-     * Whether the filter is alive.
+     * <p>Whether the filter is alive.
      * @return true until {@link #shutdown()} has been called
      */
     public boolean isAlive() {return _alive;}
 
     /**
-     * This message was received - SSU 2 only.
+     * <p>This message was received - SSU 2 only.
      * No stats updated here, caller should handle stats.
      *
      * @param messageID message identifier added to the recently-completed
@@ -76,7 +76,7 @@ class InboundMessageFragments {
     }
 
     /**
-     * Was this message recently received? SSU 2 only.
+     * <p>Was this message recently received? SSU 2 only.
      * No stats updated here, caller should handle stats.
      *
      * @param messageID message identifier tested against the

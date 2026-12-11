@@ -24,7 +24,7 @@
  */
 
 /**
- * Classes used to build the output for documentation comment tags.
+ * <p>Classes used to build the output for documentation comment tags.
  *
  * Tags are either inline tags, meaning they can be used within a
  * sentence or phrase, or are block tags, meaning that they provide

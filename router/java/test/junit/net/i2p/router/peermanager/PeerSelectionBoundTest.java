@@ -15,7 +15,7 @@ import net.i2p.util.ArraySet;
 import org.junit.Test;
 
 /**
- * The write bound in {@link ProfileOrganizer#pickLowestPriority}.
+ * <p>The write bound in {@link ProfileOrganizer#pickLowestPriority}.
  *
  * <p>Several peer-selection callers allocate a fixed-capacity {@link ArraySet} sized to exactly
  * the number of peers they request, and hand that same number to this method as
@@ -37,7 +37,7 @@ import org.junit.Test;
  */
 public class PeerSelectionBoundTest {
 
-    /** The bound that keeps every {@code new ArraySet<>(needed)} caller safe. */
+    /** <p>The bound that keeps every {@code new ArraySet<>(needed)} caller safe. */
     private static final int HOW_MANY = 3;
 
     private static List<Hash> cands(int n) {
@@ -60,7 +60,7 @@ public class PeerSelectionBoundTest {
         return p;
     }
 
-    /** The invariant itself: many candidates, few requested, only the few are written. */
+    /** <p>The invariant itself: many candidates, few requested, only the few are written. */
     @Test
     public void picksNeverExceedHowMany() {
         Set<Hash> matches = new HashSet<>();
@@ -70,7 +70,7 @@ public class PeerSelectionBoundTest {
     }
 
     /**
-     * The form the fallback callers actually use: a set whose capacity is exactly the requested
+     * <p>The form the fallback callers actually use: a set whose capacity is exactly the requested
      * count. Overflowing it would throw rather than return a wrong answer, so the loop runs
      * against a real {@link ArraySet} of that capacity to prove it stays inside.
      */
@@ -82,7 +82,7 @@ public class PeerSelectionBoundTest {
         assertEquals(needed, matches.size());
     }
 
-    /** A capacity-1 set, as ExploratoryPeerSelector builds, asking for one peer. */
+    /** <p>A capacity-1 set, as ExploratoryPeerSelector builds, asking for one peer. */
     @Test
     public void doesNotOverflowACapacityOneArraySet() {
         ArraySet<Hash> matches = new ArraySet<>(1);
@@ -90,7 +90,7 @@ public class PeerSelectionBoundTest {
         assertEquals(1, matches.size());
     }
 
-    /** Asking for more peers than exist yields every candidate and no exception. */
+    /** <p>Asking for more peers than exist yields every candidate and no exception. */
     @Test
     public void cannotPickMoreThanExist() {
         List<Hash> cands = cands(4);
@@ -100,7 +100,7 @@ public class PeerSelectionBoundTest {
         assertEquals(new HashSet<>(cands), matches);
     }
 
-    /** A duplicate pick would defeat the point of the set and inflate the caller's count. */
+    /** <p>A duplicate pick would defeat the point of the set and inflate the caller's count. */
     @Test
     public void picksAreDistinct() {
         Set<Hash> matches = new HashSet<>();
@@ -108,7 +108,7 @@ public class PeerSelectionBoundTest {
         assertEquals(8, matches.size());
     }
 
-    /** Ties everywhere must not collapse the result or spin on one candidate. */
+    /** <p>Ties everywhere must not collapse the result or spin on one candidate. */
     @Test
     public void equalPrioritiesStillYieldHowManyDistinctPicks() {
         float[] flat = new float[50];
@@ -118,7 +118,7 @@ public class PeerSelectionBoundTest {
         assertEquals(6, matches.size());
     }
 
-    /** The chosen peers must be real candidates, not something invented by the loop. */
+    /** <p>The chosen peers must be real candidates, not something invented by the loop. */
     @Test
     public void picksComeFromTheCandidateSet() {
         Set<Hash> pool = new HashSet<>(cands(200));
@@ -127,7 +127,7 @@ public class PeerSelectionBoundTest {
         assertTrue(pool.containsAll(matches));
     }
 
-    /** Lowest priority wins, which is the whole point of the method. */
+    /** <p>Lowest priority wins, which is the whole point of the method. */
     @Test
     public void picksInAscendingPriorityOrder() {
         List<Hash> cands = cands(5);
@@ -149,7 +149,7 @@ public class PeerSelectionBoundTest {
         assertTrue(matches.isEmpty());
     }
 
-    /** A negative request is nonsense but must not become an index error or a huge write. */
+    /** <p>A negative request is nonsense but must not become an index error or a huge write. */
     @Test
     public void negativeHowManyPicksNothing() {
         Set<Hash> matches = new HashSet<>();
@@ -173,7 +173,7 @@ public class PeerSelectionBoundTest {
     }
 
     /**
-     * The fallback callers pass a set they may already have partially filled, so the return
+     * <p>The fallback callers pass a set they may already have partially filled, so the return
      * value must reflect entries genuinely added rather than entries merely considered.
      */
     @Test
@@ -189,7 +189,7 @@ public class PeerSelectionBoundTest {
     }
 
     /**
-     * Restate the bound across a range of request sizes, against both set types the callers use,
+     * <p>Restate the bound across a range of request sizes, against both set types the callers use,
      * to catch any size where it silently breaks.
      */
     @Test

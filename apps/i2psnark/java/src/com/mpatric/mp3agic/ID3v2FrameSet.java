@@ -3,16 +3,16 @@ package com.mpatric.mp3agic;
 import java.util.ArrayList;
 import java.util.List;
 
-/** All the frames sharing one id. */
+/** <p>All the frames sharing one id. */
 public class ID3v2FrameSet {
 
-    /** The id the frames share. */
+    /** <p>The id the frames share. */
     private String id;
-    /** The frames in the set. */
+    /** <p>The frames in the set. */
     private ArrayList<ID3v2Frame> frames;
 
     /**
-     * Creates an empty set for one frame id.
+     * <p>Creates an empty set for one frame id.
      *
      * @param id the id the frames share
      */
@@ -22,7 +22,7 @@ public class ID3v2FrameSet {
     }
 
     /**
-     * Reads the shared frame id.
+     * <p>Reads the shared frame id.
      *
      * @return the id shared by the frames in this set
      */
@@ -30,13 +30,13 @@ public class ID3v2FrameSet {
         return id;
     }
 
-    /** Removes every frame from the set. */
+    /** <p>Removes every frame from the set. */
     public void clear() {
         frames.clear();
     }
 
     /**
-     * Adds a frame to the set.
+     * <p>Adds a frame to the set.
      *
      * @param frame the frame to add
      */
@@ -45,7 +45,7 @@ public class ID3v2FrameSet {
     }
 
     /**
-     * Reads the frames in the set.
+     * <p>Reads the frames in the set.
      *
      * @return the frames, in the order added
      */

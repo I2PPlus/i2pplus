@@ -12,22 +12,22 @@ import net.i2p.router.web.Messages;
 import net.i2p.router.web.PluginStarter;
 
 /**
- * Render the configuration menu at the top of all the config pages.
+ * <p>Render the configuration menu at the top of all the config pages.
  * refactored from confignav.jsp to reduce size and make translation easier.
  */
 public class HelpSectionHelper extends HelperBase {
 
     /**
-     * Create the helper; the superclass constructor sets up the request context.
+     * <p>Create the helper; the superclass constructor sets up the request context.
      */
     public HelpSectionHelper() { super(); }
 
-    /** help-X.jsp. */
+    /** <p>help-X.jsp. */
     private static final String[] pages =
                                           {"", "configuration", "sidebar", "reseeding", "advancedsettings",
                                            "faq", "reachability", "reseed", "jsonrpc", "legal" };
 
-    /** Translation keys for the tab titles. */
+    /** <p>Translation keys for the tab titles. */
     private static final String[] titles =
                                           {_x("Overview"),
                                            _x("Configuration"),
@@ -37,17 +37,17 @@ public class HelpSectionHelper extends HelperBase {
                                            _x("JSON-RPC API") };
 
     /**
-     * One help tab.
+     * <p>One help tab.
      *
      * @since 0.9.19
      */
     private static class Tab {
-        /** Page the tab links to. */
+        /** <p>Page the tab links to. */
         public final String page;
-        /** Title shown on the tab. */
+        /** <p>Title shown on the tab. */
         public final String title;
         /**
-         * Names one navigation tab.
+         * <p>Names one navigation tab.
          *
          * @param p page the tab links to
          * @param t title shown on the tab
@@ -58,17 +58,17 @@ public class HelpSectionHelper extends HelperBase {
     }
 
     /**
-     * Sorts help tabs by localized title.
+     * <p>Sorts help tabs by localized title.
      *
      * @since 0.9.19
      */
     private class TabComparator implements Comparator<Tab> {
-         /** Fixed id, the comparator is never serialized across versions. */
+         /** <p>Fixed id, the comparator is never serialized across versions. */
          private static final long serialVersionUID = 1L;
-         /** Orders titles by locale collation. */
+         /** <p>Orders titles by locale collation. */
          private final Collator coll;
 
-         /** Creates the comparator with the default locale. */
+         /** <p>Creates the comparator with the default locale. */
          public TabComparator() {
              super();
              coll = Collator.getInstance(new Locale(Messages.getLanguage(_context)));
@@ -81,7 +81,7 @@ public class HelpSectionHelper extends HelperBase {
     }
 
     /**
-     * Render the help navigation bar.
+     * <p>Render the help navigation bar.
      *
      * @param requestURI the current request URI
      * @throws IOException if rendering fails

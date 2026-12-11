@@ -20,7 +20,7 @@ import net.i2p.util.EventDispatcher;
 import net.i2p.util.PortMapper;
 
 /**
- * Standard I2P client tunnel that forwards local TCP connections to I2P destinations.
+ * <p>Standard I2P client tunnel that forwards local TCP connections to I2P destinations.
  * <p>
  * Listens on a local port and creates I2P connections to configured
  * destinations when clients connect. Supports multiple destinations with
@@ -33,30 +33,31 @@ import net.i2p.util.PortMapper;
 public class I2PTunnelClient extends I2PTunnelClientBase {
 
     /**
-     * List of Destination objects that we point at.
+     * <p>List of Destination objects that we point at.
      * @deprecated why protected? Is anybody using out-of-tree? Protected from the beginning (2004)
      */
     @Deprecated
     protected List<Destination> dests;
 
     /**
-     * Replacement for dests.
+     * <p>Replacement for dests.
      */
     private final List<I2PSocketAddress> _addrs;
     /**
-     * No read timeout, -1. The protocol is unknown here, so the application is
+     * <p>No read timeout, -1. The protocol is unknown here, so the application is
      * assumed to have its own timeout mechanism.
      */
     private static final long DEFAULT_READ_TIMEOUT = -1;
     /**
+     * <p>
      * Idle timeout in milliseconds for I2P socket reads on new connections. &le; 0 means no timeout.
      */
     protected long readTimeout = DEFAULT_READ_TIMEOUT;
-    /** The thread running the tunnel's socket loop. */
+    /** <p>The thread running the tunnel's socket loop. */
     private InternalSocketRunner _isr;
 
     /**
-     * Create a standard client tunnel listening on localPort, forwarding to the
+     * <p>Create a standard client tunnel listening on localPort, forwarding to the
      * given destinations.
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call {@link #startRunning()} for that.
@@ -97,7 +98,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Parse the destination list from config.
+     * <p>Parse the destination list from config.
      *
      * @param destinations comma or space separated destinations, ignored if null
      * @since 0.9.9 moved from constructor
@@ -135,7 +136,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Set the read idle timeout for newly-created connections (in
+     * <p>Set the read idle timeout for newly-created connections (in
      * milliseconds).  After this time expires without data being reached from
      * the I2P network, the connection itself will be closed.
      * <p>
@@ -153,7 +154,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     public void setReadTimeout(long ms) { readTimeout = ms; }
 
     /**
-     * Get the read idle timeout for newly-created connections (in
+     * <p>Get the read idle timeout for newly-created connections (in
      * milliseconds).
      * <p>
      * Less than or equal to 0 means forever.
@@ -167,7 +168,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     public long getReadTimeout() { return readTimeout; }
 
     /**
-     * Execute a runnable task, running inline when there is no runner pool to
+     * <p>Execute a runnable task, running inline when there is no runner pool to
      * avoid creating unnecessary threads, otherwise handing it to the pool.
      *
      * @param task the Thread task to execute
@@ -186,7 +187,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Handles an incoming local socket by selecting a remote destination and forwarding data.
+     * <p>Handles an incoming local socket by selecting a remote destination and forwarding data.
      */
     protected void clientConnectionRun(Socket s) {
         I2PSocket i2ps = null;
@@ -238,7 +239,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Picks one of the configured targets at random.
+     * <p>Picks one of the configured targets at random.
      *
      * @return the address to connect to, null if none is set
      */
@@ -256,7 +257,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Update the dests then call super.
+     * <p>Update the dests then call super.
      *
      * @since 0.9.9
      */
@@ -271,7 +272,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Actually start working on incoming connections.
+     * <p>Actually start working on incoming connections.
      * Overridden to register with port mapper.
      *
      * @since 0.9.27
@@ -296,7 +297,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Overridden to unregister with port mapper.
+     * <p>Overridden to unregister with port mapper.
      *
      * @since 0.9.27
      */

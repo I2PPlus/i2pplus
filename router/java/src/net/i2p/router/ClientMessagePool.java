@@ -13,22 +13,22 @@ import net.i2p.router.message.OutboundClientMessageOneShotJob;
 import net.i2p.util.Log;
 
 /**
- * Manage all of the inbound and outbound client messages maintained by the router.
+ * <p>Manage all of the inbound and outbound client messages maintained by the router.
  * The ClientManager subsystem fetches messages from this for locally deliverable
  * messages and adds in remotely deliverable messages.  Remotely deliverable messages
  * are picked up by interested jobs and processed and transformed into an OutNetMessage
  * to be eventually placed in the OutNetMessagePool.
  */
 public class ClientMessagePool {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The router context the pool runs in. */
+    /** <p>The router context the pool runs in. */
     private final RouterContext _context;
-    /** Messages waiting for their tunnel's reply. */
+    /** <p>Messages waiting for their tunnel's reply. */
     private final OutboundCache _cache;
 
     /**
-     * Create a new ClientMessagePool.
+     * <p>Create a new ClientMessagePool.
      * @param context the router context
      */
     public ClientMessagePool(RouterContext context) {
@@ -39,7 +39,7 @@ public class ClientMessagePool {
     }
 
     /**
-     * The outbound cache for this message pool.
+     * <p>The outbound cache for this message pool.
      *
      * @return the OutboundCache instance
      */
@@ -48,7 +48,7 @@ public class ClientMessagePool {
     }
 
     /**
-     * Shutdown the client message pool and clear all caches.
+     * <p>Shutdown the client message pool and clear all caches.
      *
      * @since 0.8.8
      */
@@ -57,7 +57,7 @@ public class ClientMessagePool {
     }
 
     /**
-     * Restart the client message pool.
+     * <p>Restart the client message pool.
      *
      * @since 0.8.8
      */
@@ -66,7 +66,7 @@ public class ClientMessagePool {
     }
 
     /**
-     * Add a new client message to the pool.
+     * <p>Add a new client message to the pool.
      * The message is either locally or remotely destined.
      *
      * @param msg the ClientMessage to add
@@ -75,7 +75,7 @@ public class ClientMessagePool {
         add(msg, false);
     }
     /**
-     * Add a new client message with knowledge of whether it's remote.
+     * <p>Add a new client message with knowledge of whether it's remote.
      * <p>
      * If we're coming from the client subsystem itself, we already know whether
      * the target is definitely remote and as such don't need to recheck

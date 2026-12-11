@@ -9,7 +9,7 @@ import org.cybergarage.http.*;
 import org.cybergarage.upnp.*;
 
 /**
- * Represents an SSDP search response message.
+ * <p>Represents an SSDP search response message.
  *
  * <p>This class extends SSDPResponse to handle responses to M-SEARCH requests sent by UPnP control
  * points. It provides specialized functionality for creating device discovery responses with

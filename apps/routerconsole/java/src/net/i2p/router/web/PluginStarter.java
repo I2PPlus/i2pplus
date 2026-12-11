@@ -44,7 +44,7 @@ import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
 
 /**
- * Start/stop/delete plugins that are already installed
+ * <p>Start/stop/delete plugins that are already installed
  * Get properties of installed plugins
  * Get or change settings in plugins.config.
  *
@@ -52,46 +52,46 @@ import org.eclipse.jetty.server.handler.ContextHandlerCollection;
  */
 public class PluginStarter implements Runnable {
     /**
-     * The router context the plugins are started in.
+     * <p>The router context the plugins are started in.
      */
     protected RouterContext _context;
-    /** File listing the enabled plugins. */
+    /** <p>File listing the enabled plugins. */
     private static final String CONFIG_FILE = "plugins.config";
     /**
-     * Prefix of every plugin property key.
+     * <p>Prefix of every plugin property key.
      */
     public static final String PREFIX = "plugin.";
     /**
-     * Suffix of the property recording whether a plugin starts at load,
+     * <p>Suffix of the property recording whether a plugin starts at load,
      * false, true, or deleted.
      */
     public static final String ENABLED = ".startOnLoad";
     /**
-     * Value of the enabled property marking a plugin as deleted.
+     * <p>Value of the enabled property marking a plugin as deleted.
      */
     public static final String DELETED = "deleted";
     /**
-     * Directory under the router base holding the installed plugins.
+     * <p>Directory under the router base holding the installed plugins.
      */
     public static final String PLUGIN_DIR = "plugins";
-    /** The webapps that ship with the router. */
+    /** <p>The webapps that ship with the router. */
     private static final String[] STANDARD_WEBAPPS = { "i2psnark", "i2ptunnel", "imagegen", "susidns",
                                                        "susimail", "addressbook", "routerconsole" };
-    /** The themes that ship with the router. */
+    /** <p>The themes that ship with the router. */
     private static final String[] STANDARD_THEMES = { "images", "light", "dark", "classic",
                                                       "midnight" };
-    /** The thread groups, by plugin name. */
+    /** <p>The thread groups, by plugin name. */
     private static Map<String, ThreadGroup> pluginThreadGroups = new ConcurrentHashMap<>();   // one thread group per plugin (map key=plugin name)
-    /** Delayed clients waiting for their plugins. */
+    /** <p>Delayed clients waiting for their plugins. */
     private static Map<String, Collection<SimpleTimer2.TimedEvent>> _pendingPluginClients =
                    new ConcurrentHashMap<>();
-    /** The cached class loaders, by plugin name. */
+    /** <p>The cached class loaders, by plugin name. */
     private static Map<String, ClassLoader> _clCache = new ConcurrentHashMap<>();
-    /** The webapps each plugin provides. */
+    /** <p>The webapps each plugin provides. */
     private static Map<String, Collection<String>> pluginWars = new ConcurrentHashMap<>();
 
     /**
-     * Plugin name to plugin version of plugins that do not work
+     * <p>Plugin name to plugin version of plugins that do not work
      * with Jetty 9, but do not have a max-jetty-version=8.9999 set.
      * Unmodifiable.
      *
@@ -107,7 +107,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Plugin name to plugin version of plugins that do not work
+     * <p>Plugin name to plugin version of plugins that do not work
      * with Java 9+
      * Unmodifiable.
      *
@@ -123,7 +123,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Creates the runner for the deferred plugin startup thread.
+     * <p>Creates the runner for the deferred plugin startup thread.
      * @param ctx router context supplying the config dir, logging and console server
      */
     public PluginStarter(RouterContext ctx) {
@@ -131,7 +131,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Has the user allowed plugins to be started at all?
+     * <p>Has the user allowed plugins to be started at all?
      * @param ctx context to read {@code router.enablePlugins} from
      * @return false only if the user has explicitly disabled plugins
      * @since 0.9.33
@@ -141,7 +141,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Startup pass: apply deferred deletions, optionally update plugins,
+     * <p>Startup pass: apply deferred deletions, optionally update plugins,
      * then start every plugin marked enabled in plugins.config.
      */
     @Override
@@ -160,7 +160,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Starts the plugin update on a daemon thread, so the caller does not block.
+     * <p>Starts the plugin update on a daemon thread, so the caller does not block.
      * @param ctx router context to check and fetch the plugins with
      * @since 0.8.13, public since 0.9.33, was package private
      */
@@ -170,15 +170,15 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Runnable wrapper that updates every installed plugin.
+     * <p>Runnable wrapper that updates every installed plugin.
      * @since 0.8.13
      */
     private static class PluginUpdater implements Runnable {
-        /** The router context. */
+        /** <p>The router context. */
         private final RouterContext _ctx;
 
         /**
-         * Hold the context the update runs against.
+         * <p>Hold the context the update runs against.
          *
          * @param ctx the router context the update runs against
          */
@@ -187,7 +187,7 @@ public class PluginStarter implements Runnable {
         }
 
         /**
-         * Runs the update.
+         * <p>Runs the update.
          */
         @Override
         public void run() {
@@ -196,7 +196,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Fetches and restarts the installed plugins in the calling thread.
+     * <p>Fetches and restarts the installed plugins in the calling thread.
      *
      * @param ctx the router context, used for the update manager and router state
      * @param delay true to first wait for the router to be running, up to 30
@@ -308,7 +308,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Start every plugin whose plugins.config entry is "true",
+     * <p>Start every plugin whose plugins.config entry is "true",
      * skipping any that an update already started.
      * Failures are logged, never thrown.
      * @param ctx router context supplying the config dir, logging and console server
@@ -336,7 +336,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Deferred deletion of plugins that we failed to delete before.
+     * <p>Deferred deletion of plugins that we failed to delete before.
      *
      * @param ctx the router context, used for the log
      * @since 0.9.13
@@ -373,7 +373,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Reject a plugin with incompatible requirements: log, disable, and throw.
+     * <p>Reject a plugin with incompatible requirements: log, disable, and throw.
      *
      * @param log the plugin's logger
      * @param ctx the router context
@@ -385,7 +385,7 @@ public class PluginStarter implements Runnable {
      */
     @SuppressWarnings("deprecation")
     /**
-     * Logs and reports a plugin that cannot run.
+     * <p>Logs and reports a plugin that cannot run.
      *
      * @param log the log to record the error in
      * @param ctx the router context
@@ -403,7 +403,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Start a plugin: extract a pending update, enforce the min/max I2P, Java and
+     * <p>Start a plugin: extract a pending update, enforce the min/max I2P, Java and
      * Jetty version requirements, register its themes, client apps, console webapps,
      * translation jars and summary bar link.
      * @param ctx router context supplying the config dir, logging and console server
@@ -627,7 +627,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Stop a plugin: shut down its client apps and console webapps, drop its summary
+     * <p>Stop a plugin: shut down its client apps and console webapps, drop its summary
      * bar link, and release its thread group, pending timers and ClassLoader cache.
      * @param ctx router context supplying the config dir, logging and console server
      * @param appName plugin directory name under $I2P/plugins
@@ -640,7 +640,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Stop a plugin using an already-located console server, so this also works
+     * <p>Stop a plugin using an already-located console server, so this also works
      * during shutdown after the server has been unregistered.
      * @param ctx router context supplying the config dir, logging and the PortMapper
      * @param s the Jetty server holding the console contexts, null if not running
@@ -729,7 +729,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Uninstall a plugin: run its client apps' uninstall commands, unregister its
+     * <p>Uninstall a plugin: run its client apps' uninstall commands, unregister its
      * themes (falling back to the default theme if it is the current one), remove
      * its directory and drop its plugins.config entries.
      * @param ctx router context supplying the config dir and logging
@@ -790,7 +790,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Read the plugin.config file for a single plugin.
+     * <p>Read the plugin.config file for a single plugin.
      *
      * @param ctx context to resolve the config dir holding the plugin
      * @param appName plugin directory name under $I2P/plugins
@@ -806,7 +806,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Read the plugins.config file, this auto-adds a property for every dir
+     * <p>Read the plugins.config file, this auto-adds a property for every dir
      * in the plugin directory.
      *
      * @return non-null, empty if plugins.config is missing or unreadable
@@ -830,7 +830,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Is the plugin enabled in plugins.config?
+     * <p>Is the plugin enabled in plugins.config?
      * Default true.
      *
      * @param appName plugin directory name under $I2P/plugins
@@ -844,7 +844,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Disable in plugins.config.
+     * <p>Disable in plugins.config.
      *
      * @param appName plugin directory name under $I2P/plugins
      * @since 0.8.13
@@ -859,7 +859,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * All installed plugins whether enabled or not,
+     * <p>All installed plugins whether enabled or not,
      * but does NOT include plugins marked as deleted.
      * @return non-null, sorted, modifiable
      */
@@ -876,7 +876,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * All installed plugins whether enabled or not,
+     * <p>All installed plugins whether enabled or not,
      * DOES include plugins marked as deleted.
      * @return non-null, unsorted, modifiable
      * @since 0.9.13
@@ -895,7 +895,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * The signing keys from all the plugins.
+     * <p>The signing keys from all the plugins.
      * @param ctx context supplying the config dir holding each plugin.config
      * @return Map of key to keyname
      * Last one wins if a dup (installer should prevent dups)
@@ -914,7 +914,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Write the plugins.config file.
+     * <p>Write the plugins.config file.
      *
      * @param props written to plugins.config, converted to OrderedProperties if needed
      */
@@ -931,7 +931,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Start the client apps of a plugin.
+     * <p>Start the client apps of a plugin.
      *
      * @param ctx the router context, used for the logs and client apps
      * @param pluginDir the plugin's installation directory, its name is the plugin name
@@ -1087,15 +1087,15 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Simple override to track whether a plugin's client is delayed and queued.
+     * <p>Simple override to track whether a plugin's client is delayed and queued.
      * @since 0.9.6
      */
     private static class TrackedDelayedClient extends LoadClientAppsJob.DelayedRunClient {
-        /** The plugin that started the client. */
+        /** <p>The plugin that started the client. */
         private final String _pluginName;
 
         /**
-         * Builds a delayed client tracked to its plugin.
+         * <p>Builds a delayed client tracked to its plugin.
          *
          * @param pluginName the plugin that started the client
          * @param pool the timer pool to schedule on
@@ -1115,7 +1115,7 @@ public class PluginStarter implements Runnable {
         }
 
         /**
-         * Deregisters this client from the plugin when the timer is cancelled.
+         * <p>Deregisters this client from the plugin when the timer is cancelled.
          */
         @Override
         public boolean cancel() {
@@ -1125,7 +1125,7 @@ public class PluginStarter implements Runnable {
         }
 
         /**
-         * Deregisters this client from the plugin when the timer fires.
+         * <p>Deregisters this client from the plugin when the timer fires.
          */
         @Override
         public void timeReached() {
@@ -1135,7 +1135,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Is any part of the plugin still up? Client threads, console webapps,
+     * <p>Is any part of the plugin still up? Client threads, console webapps,
      * queued client apps and registered client apps all count.
      * @param pluginName plugin directory name under $I2P/plugins
      * @param ctx router context supplying the client app manager and logging
@@ -1147,7 +1147,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Is any part of the plugin still up? Client threads, console webapps,
+     * <p>Is any part of the plugin still up? Client threads, console webapps,
      * queued client apps and registered client apps all count.
      * @param pluginName plugin directory name under $I2P/plugins
      * @param ctx router context supplying the client app manager and logging
@@ -1203,7 +1203,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Returns <code>true</code> if one or more client threads are running in a given plugin.
+     * <p>Returns <code>true</code> if one or more client threads are running in a given plugin.
      * @param pluginName plugin directory name whose thread group is inspected
      * @param ctx router context, for the debug log of the threads found
      * @return true if running
@@ -1238,7 +1238,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Convert a plugin classpath to URL array, for the plugin's own
+     * <p>Convert a plugin classpath to URL array, for the plugin's own
      * classloader. Perhaps there's an easy way to use
      * {@link java.lang.Thread#setContextClassLoader}, but I don't see how to make it
      * magically get used for everything.
@@ -1276,7 +1276,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Append a URL to the system classpath at runtime, as described at
+     * <p>Append a URL to the system classpath at runtime, as described at
      * http://jimlife.wordpress.com/2007/12/19/java-adding-new-classpath-at-runtime/
      *
      * @param u the URL to append to the system classloader's classpath
@@ -1293,7 +1293,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Like in {@link DataHelper} but doesn't convert null to ""
+     * <p>Like in {@link DataHelper} but doesn't convert null to ""
      * There's a lot worse things a plugin could do but...
      * @param props plugin properties to read from
      * @param key plugin.config key to look up
@@ -1308,7 +1308,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the message key to translate
      * @param o optional argument for the message, null if none
@@ -1321,7 +1321,7 @@ public class PluginStarter implements Runnable {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the singular form of the message
      * @param p the plural form of the message

@@ -33,28 +33,28 @@ import java.security.GeneralSecurityException;
 import java.util.Properties;
 
 /**
- * Base client implementation.
+ * <p>Base client implementation.
  * An I2PClient contains no state, it is just a facility for creating private key files
  * and generating sesssions from existing private key files.
  *
  */
 public class I2PClientImpl implements I2PClient {
 
-    /** Bytes of random data behind the padding pattern. */
+    /** <p>Bytes of random data behind the padding pattern. */
     private static final int PADDING_ENTROPY = 32;
 
-    /** The router context the client runs in. */
+    /** <p>The router context the client runs in. */
     private final I2PAppContext _context;
 
     /**
-     * Construct a client bound to the global application context.
+     * <p>Construct a client bound to the global application context.
      */
     public I2PClientImpl() {
         this(I2PAppContext.getGlobalContext());
     }
 
     /**
-     * Construct a client bound to a specific application context.
+     * <p>Construct a client bound to a specific application context.
      *
      * @param ctx the context the sessions created here will belong to
      */
@@ -63,7 +63,7 @@ public class I2PClientImpl implements I2PClient {
     }
 
     /**
-     * Create a destination with a DSA 1024/160 signature type and a null certificate.
+     * <p>Create a destination with a DSA 1024/160 signature type and a null certificate.
      * This is not bound to the I2PClient, you must supply the data back again
      * in {@link #createSession}.
      * <p>
@@ -78,7 +78,7 @@ public class I2PClientImpl implements I2PClient {
     }
 
     /**
-     * Create a destination with the given signature type.
+     * <p>Create a destination with the given signature type.
      * It will have a null certificate for DSA 1024/160 and KeyCertificate otherwise.
      * This is not bound to the I2PClient, you must supply the data back again
      * in createSession().
@@ -102,7 +102,7 @@ public class I2PClientImpl implements I2PClient {
     }
 
     /**
-     * Create the destination with the given payload and write it out along with
+     * <p>Create the destination with the given payload and write it out along with
      * the PrivateKey and SigningPrivateKey to the destKeyStream
      * <p>
      * If cert is a KeyCertificate, the signing keypair will be of the specified type.
@@ -175,7 +175,7 @@ public class I2PClientImpl implements I2PClient {
     }
 
     /**
-     * Create a new session (though do not connect it yet).
+     * <p>Create a new session (though do not connect it yet).
      *
      * @param destKeyStream location from which to read the Destination, PrivateKey, and SigningPrivateKey from,
      * format is specified in {@link net.i2p.data.PrivateKeyFile PrivateKeyFile}
@@ -188,7 +188,7 @@ public class I2PClientImpl implements I2PClient {
     }
 
     /**
-     * Create a new session (though do not connect it yet).
+     * <p>Create a new session (though do not connect it yet).
      *
      * @param context the I2PAppContext to use
      * @param destKeyStream location from which to read the Destination, PrivateKey, and SigningPrivateKey from,

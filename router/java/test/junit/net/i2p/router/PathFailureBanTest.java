@@ -13,7 +13,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * A peer that answers our SSU2 path challenge with data that is not the
+ * <p>A peer that answers our SSU2 path challenge with data that is not the
  * challenge we sent is charged against its router hash and banned for a day.
  * The reply arrives on a session already decrypted with that peer's keys, so
  * the peer is known and the count belongs to it, not to the address the packet
@@ -32,21 +32,21 @@ import org.junit.Test;
  */
 public class PathFailureBanTest {
 
-    /** The context every case runs on. */
+    /** <p>The context every case runs on. */
     private static RouterContext _context;
-    /** The banlist under test, rebuilt per case so no counter is shared. */
+    /** <p>The banlist under test, rebuilt per case so no counter is shared. */
     private Banlist _banlist;
-    /** The address blocklist a path failure must leave alone. */
+    /** <p>The address blocklist a path failure must leave alone. */
     private static Blocklist _blocklist;
-    /** Counts up so each case uses its own peer and address. */
+    /** <p>Counts up so each case uses its own peer and address. */
     private static int _case;
-    /** The switch the port-hop strike is gated on, and what it was before. */
+    /** <p>The switch the port-hop strike is gated on, and what it was before. */
     private static final String PROP_PORT_HOP_BAN = "router.banlist.enablePortHoppingBan";
-    /** What that switch was set to before this class ran, null where unset. */
+    /** <p>What that switch was set to before this class ran, null where unset. */
     private static String _saved;
 
     /**
-     * Leaves the port-hop ban on, as a default install has it, and builds the
+     * <p>Leaves the port-hop ban on, as a default install has it, and builds the
      * shared context, skipping the class when no context can be created.
      */
     @BeforeClass
@@ -58,25 +58,25 @@ public class PathFailureBanTest {
         _blocklist = _context.blocklist();
     }
 
-    /** Puts the port-hop ban back as the rest of the suite left it. */
+    /** <p>Puts the port-hop ban back as the rest of the suite left it. */
     @AfterClass
     public static void tearDownClass() {
         if (_saved != null) {System.setProperty(PROP_PORT_HOP_BAN, _saved);}
         else {System.clearProperty(PROP_PORT_HOP_BAN);}
     }
 
-    /** A banlist with empty counters, so one case cannot tip another over. */
+    /** <p>A banlist with empty counters, so one case cannot tip another over. */
     @Before
     public void setUp() {
         Assume.assumeTrue("No RouterContext available", _context != null);
         _banlist = new Banlist(_context);
     }
 
-    /** Holds no state of its own beyond the banlist rebuilt for each case. */
+    /** <p>Holds no state of its own beyond the banlist rebuilt for each case. */
     public PathFailureBanTest() {}
 
     /**
-     * A fresh peer hash for the case being built, never the all-zeros or FAKE
+     * <p>A fresh peer hash for the case being built, never the all-zeros or FAKE
      * hash every banlist holds banned forever from construction.
      *
      * @return a hash no other case uses
@@ -88,7 +88,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * The address the failing path responses arrive on, unique per case.
+     * <p>The address the failing path responses arrive on, unique per case.
      *
      * @return a TEST-NET-2 address
      */
@@ -97,7 +97,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * One failure short of the threshold bans nobody, so it is the count and
+     * <p>One failure short of the threshold bans nobody, so it is the count and
      * not the arrival of a single bad reply that decides the ban.
      */
     @Test
@@ -112,7 +112,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * The failure that reaches the threshold bans the peer, names the cause,
+     * <p>The failure that reaches the threshold bans the peer, names the cause,
      * and lasts a day - long enough to outlast a restart, short enough that a
      * router fixed upstream comes back without an operator lifting anything.
      */
@@ -133,7 +133,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * The ban is the peer's, not the address's: the observed address stays off
+     * <p>The ban is the peer's, not the address's: the observed address stays off
      * the blocklist, where a bad-packet or port-hop strike from the same peer
      * would have put it, with no expiry.
      */
@@ -150,7 +150,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * Banning clears the count, so a peer that keeps failing after its ban is
+     * <p>Banning clears the count, so a peer that keeps failing after its ban is
      * charged a fresh window rather than banned again on the next reply.
      */
     @Test
@@ -167,7 +167,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * A count older than the offense window is dropped by the sweep, so the
+     * <p>A count older than the offense window is dropped by the sweep, so the
      * failures after it start over instead of tipping the peer over the
      * threshold - a peer that fails once an hour is not the peer that fails
      * 1,960 times a second.
@@ -186,7 +186,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * A failure with no peer hash, or no observed address, charges nobody: the
+     * <p>A failure with no peer hash, or no observed address, charges nobody: the
      * reply is only worth counting when the session it arrived on is known.
      */
     @Test
@@ -210,7 +210,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * The path-failure strike is charged whether the port-hop ban is on or off,
+     * <p>The path-failure strike is charged whether the port-hop ban is on or off,
      * while the port-hop strike beside it charges nobody with its switch off -
      * which is the state a default install ships in, and why a peer could flood
      * this failure at any rate without being charged by either counter.
@@ -240,7 +240,7 @@ public class PathFailureBanTest {
     }
 
     /**
-     * Two peers failing the same way are counted apart, so a peer cannot be
+     * <p>Two peers failing the same way are counted apart, so a peer cannot be
      * tipped over the threshold by another peer's replies.
      */
     @Test

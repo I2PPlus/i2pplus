@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Unit tests for {@link EventPumper#classifyConnectException(Exception)}, the
+ * <p>Unit tests for {@link EventPumper#classifyConnectException(Exception)}, the
  * exception taxonomy behind outbound connect setup handling. Classification is by
  * exception type, not class name: genuine channel-state failures from the socket
  * layer (already-connected, connect-pending, not-yet-connected) are NETWORK so the

@@ -8,7 +8,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests the NACK list cap.
+ * <p>Tests the NACK list cap.
  *
  * <p>The NACK count on the wire is a single byte, so a list longer than
  * {@link Packet#MAX_NACKS} wraps the count (300 becomes 44) and the receiver
@@ -27,14 +27,14 @@ public class MessageInputStreamNackCapTest {
 
     private MessageInputStream _in;
 
-    /** Build a stream with generous sizing; the tests only drive block ids. */
+    /** <p>Build a stream with generous sizing; the tests only drive block ids. */
     @Before
     public void setUp() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         _in = new MessageInputStream(ctx, 1730, 2048, 1730 * 2048, 2048);
     }
 
-    /** Below the cap the list is returned whole, in ascending order. */
+    /** <p>Below the cap the list is returned whole, in ascending order. */
     @Test
     public void testUnderCapReturnsAll() {
         // block ids start at 0 (the SYN's block)
@@ -51,7 +51,7 @@ public class MessageInputStreamNackCapTest {
         assertEquals(50, nacks[1]);
     }
 
-    /** Above the cap the list is truncated at MAX_NACKS, lowest gaps first. */
+    /** <p>Above the cap the list is truncated at MAX_NACKS, lowest gaps first. */
     @Test
     public void testOverCapKeepsLowest() {
         _in.messageReceived(0, null);
@@ -70,7 +70,7 @@ public class MessageInputStreamNackCapTest {
             assertTrue("ascending", nacks[i] > nacks[i - 1]);
     }
 
-    /** Exactly at the cap: no truncation, full list returned. */
+    /** <p>Exactly at the cap: no truncation, full list returned. */
     @Test
     public void testExactlyAtCap() {
         // ids 0 and the odd ids 1..511 -> gaps 2,4,...,510 = 255, exactly MAX_NACKS
@@ -84,7 +84,7 @@ public class MessageInputStreamNackCapTest {
     }
 
     /**
-     * A peer that jumps the sequence number must not turn every ACK into a
+     * <p>A peer that jumps the sequence number must not turn every ACK into a
      * full-window scan under the data lock. The scan stops at the most blocks the
      * receive buffer could hold at all, so it reports the gaps in that range and
      * no more.
@@ -103,7 +103,7 @@ public class MessageInputStreamNackCapTest {
     }
 
     /**
-     * The same bound is applied on the way in, so a wild sequence number is
+     * <p>The same bound is applied on the way in, so a wild sequence number is
      * refused with one comparison instead of being queued and then scanned for.
      */
     @Test
@@ -115,7 +115,7 @@ public class MessageInputStreamNackCapTest {
     }
 
     /**
-     * A packet that carries nothing is bound the same way. It is not buffered, so
+     * <p>A packet that carries nothing is bound the same way. It is not buffered, so
      * it needs no room, but it still moves the high-water mark, and every ACK we
      * send after it reports that we have received through wherever it jumped to.
      */
@@ -127,7 +127,7 @@ public class MessageInputStreamNackCapTest {
     }
 
     /**
-     * A refused empty packet leaves the high-water mark where it was, so the ACKs
+     * <p>A refused empty packet leaves the high-water mark where it was, so the ACKs
      * sent afterwards report no gap and NACK nothing.
      */
     @Test
@@ -139,7 +139,7 @@ public class MessageInputStreamNackCapTest {
     }
 
     /**
-     * What empty packets are for still passes: a CLOSE at the next block, and a
+     * <p>What empty packets are for still passes: a CLOSE at the next block, and a
      * retransmit of a block already delivered.
      */
     @Test

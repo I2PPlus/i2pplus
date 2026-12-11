@@ -4,17 +4,17 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * InputStream that limits total bytes read to a specified maximum.
+ * <p>InputStream that limits total bytes read to a specified maximum.
  *
  * @since 0.9.34
  */
 public class LimitInputStream extends CountingInputStream {
 
-    /** Most bytes the stream will read. */
+    /** <p>Most bytes the stream will read. */
     private final long maxx;
 
     /**
-     * Create a LimitInputStream that limits total bytes read.
+     * <p>Create a LimitInputStream that limits total bytes read.
      *
      * @param in the underlying input stream
      * @param max the maximum number of bytes that may be read
@@ -27,7 +27,7 @@ public class LimitInputStream extends CountingInputStream {
     }
 
     /**
-     * Return the number of bytes available, limited by the remaining quota.
+     * <p>Return the number of bytes available, limited by the remaining quota.
      *
      * @return the number of readable bytes, capped by the remaining quota
      * @throws IOException on I/O error
@@ -38,7 +38,7 @@ public class LimitInputStream extends CountingInputStream {
     }
 
     /**
-     * Skip bytes, limited by the remaining quota.
+     * <p>Skip bytes, limited by the remaining quota.
      *
      * @param n number of bytes to skip
      * @return actual bytes skipped
@@ -50,7 +50,7 @@ public class LimitInputStream extends CountingInputStream {
     }
 
     /**
-     * Read a single byte, returning -1 if the limit has been reached.
+     * <p>Read a single byte, returning -1 if the limit has been reached.
      *
      * @return the byte read, or -1 on end of stream or limit reached
      * @throws IOException on I/O error
@@ -63,7 +63,7 @@ public class LimitInputStream extends CountingInputStream {
     }
 
     /**
-     * Read bytes into a buffer, limited by the remaining quota.
+     * <p>Read bytes into a buffer, limited by the remaining quota.
      *
      * @param buf the buffer to read into
      * @param off the start offset in the buffer

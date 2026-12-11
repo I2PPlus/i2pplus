@@ -10,7 +10,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.util.PeerLogFormatter;
 
 /**
- * A Set of Hashes that automatically adds to the
+ * <p>A Set of Hashes that automatically adds to the
  * Set in the {@link #contains} check.
  * <p>
  * So we don't need to generate the exclude set up front.
@@ -20,19 +20,19 @@ import net.i2p.router.util.PeerLogFormatter;
  */
 abstract class ExcluderBase implements Set<Hash> {
     /**
-     * The underlying set of excluded hashes.
+     * <p>The underlying set of excluded hashes.
      */
     protected final Set<Hash> s;
 
     /**
-     * Maps peer hash to the reason it was excluded, for diagnostic logging.
+     * <p>Maps peer hash to the reason it was excluded, for diagnostic logging.
      * Populated by subclasses via {@link #recordExclusion}.
      * @since 0.9.70+
      */
     protected final Map<Hash, String> _reasons = new LinkedHashMap<Hash, String>();
 
     /**
-     * Automatically check if peer is connected
+     * <p>Automatically check if peer is connected
      * and add the Hash to the set if not.
      *
      * @param set not copied, contents will be modified by all methods
@@ -40,7 +40,7 @@ abstract class ExcluderBase implements Set<Hash> {
     protected ExcluderBase(Set<Hash> set) {s = set;}
 
     /**
-     * Automatically check if peer is allowed
+     * <p>Automatically check if peer is allowed
      * and add the Hash to the set if not.
      *
      * @param o a peer hash to look up in the underlying set
@@ -49,68 +49,68 @@ abstract class ExcluderBase implements Set<Hash> {
     @Override
     public abstract boolean contains(Object o);
     /**
-     * Add the hash to the underlying set.
+     * <p>Add the hash to the underlying set.
      */
     public boolean add(Hash h) {return s.add(h);}
     /**
-     * Add all of the hashes to the underlying set.
+     * <p>Add all of the hashes to the underlying set.
      */
     public boolean addAll(Collection<? extends Hash> c) {return s.addAll(c);}
     /**
-     * Remove all hashes from the underlying set.
+     * <p>Remove all hashes from the underlying set.
      */
     public void clear() {s.clear();}
     /**
-     * Whether the underlying set contains all of the given hashes.
+     * <p>Whether the underlying set contains all of the given hashes.
      */
     public boolean containsAll(Collection<?> c) {return s.containsAll(c);}
     /**
-     * Whether the underlying set equals the given object.
+     * <p>Whether the underlying set equals the given object.
      */
     public boolean equals(Object o) {return s.equals(o);}
     /**
-     * The hash code of the underlying set.
+     * <p>The hash code of the underlying set.
      *
      * @return the hash code
      */
     public int hashCode() {return s.hashCode();}
     /**
-     * Whether the underlying set is empty.
+     * <p>Whether the underlying set is empty.
      *
      * @return true if nothing is currently excluded
      */
     public boolean isEmpty() {return s.isEmpty();}
     /**
-     * An iterator over the underlying set.
+     * <p>An iterator over the underlying set.
      */
     public Iterator<Hash> iterator() {return s.iterator();}
     /**
-     * Remove the hash from the underlying set.
+     * <p>Remove the hash from the underlying set.
      */
     public boolean remove(Object o) {return s.remove(o);}
     /**
-     * Remove all of the given hashes from the underlying set.
+     * <p>Remove all of the given hashes from the underlying set.
      */
     public boolean removeAll(Collection<?> c) {return s.removeAll(c);}
     /**
-     * Retain only the given hashes in the underlying set.
+     * <p>Retain only the given hashes in the underlying set.
      */
     public boolean retainAll(Collection<?> c) {return s.retainAll(c);}
     /**
-     * The number of hashes in the underlying set.
+     * <p>The number of hashes in the underlying set.
      */
     public int size() {return s.size();}
     /**
-     * The hashes of the underlying set as an array.
+     * <p>The hashes of the underlying set as an array.
      */
     public Object[] toArray() {return s.toArray();}
     /**
-     * The hashes of the underlying set in the given array.
+     * <p>The hashes of the underlying set in the given array.
      */
     public <Hash> Hash[] toArray(Hash[] a) {return s.toArray(a);}
 
     /**
-     * Record why a peer was excluded, for diagnostic logging.
+     * <p>Record why a peer was excluded, for diagnostic logging.
      * Each peer is recorded once; subsequent calls for the same peer
      * overwrite the earlier reason.
      *
@@ -123,7 +123,7 @@ abstract class ExcluderBase implements Set<Hash> {
     }
 
     /**
-     * Format the exclusion summary as a flat tally grouped by reason, counts
+     * <p>Format the exclusion summary as a flat tally grouped by reason, counts
      * only, no peer hashes - the grouped form that names the peers is
      * {@link TunnelPeerSelector.Excluder#formatByReasonWithPeers}. Reason keys
      * are mapped through the shared display labels.
@@ -143,7 +143,7 @@ abstract class ExcluderBase implements Set<Hash> {
     }
 
     /**
-     * Description of the excluded set and its size.
+     * <p>Description of the excluded set and its size.
      */
     @Override
     public String toString() {

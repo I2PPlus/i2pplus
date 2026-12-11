@@ -11,7 +11,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the pure bucket-table builder of
+ * <p>Tests the pure bucket-table builder of
  * {@link KademliaNetworkDatabaseFacade#buildBucketTable}: one row per bucket
  * with index, bit range, entry count, and fill percentage rounded against
  * the bucket capacity. The entry renderer and translator are injected, so
@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class KademliaDebugTableTest {
 
-    /** Stand-in for commSystem().renderPeerHTML, keeping the assertions readable. */
+    /** <p>Stand-in for commSystem().renderPeerHTML, keeping the assertions readable. */
     private static final Function<String, String> CHIP =
         k -> "<span class=routerHash><a href=\"netdb?r=" + k + "\" title=\"" + k + "\">" +
              (k.length() > 6 ? k.substring(0, 6) : k) + "</a></span>";

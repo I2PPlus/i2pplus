@@ -18,7 +18,7 @@ import java.util.Arrays;
 import javax.security.auth.Destroyable;
 
 /**
- * Cryptographic private key for digital signature generation in I2P.
+ * <p>Cryptographic private key for digital signature generation in I2P.
  * <p>SigningPrivateKey provides signature generation capabilities:</p>
  * <ul>
  * <li><strong>Default Algorithm:</strong> DSA-SHA1 (20 bytes)</li>
@@ -81,21 +81,21 @@ import javax.security.auth.Destroyable;
  *
  */
 public class SigningPrivateKey extends SimpleDataStructure implements Destroyable {
-    /** Type assumed when a key gives none. */
+    /** <p>Type assumed when a key gives none. */
     private static final SigType DEF_TYPE = SigType.DSA_SHA1;
-    /** Default key size in bytes (20 for DSA-SHA1). */
+    /** <p>Default key size in bytes (20 for DSA-SHA1). */
     public static final int KEYSIZE_BYTES = DEF_TYPE.getPrivkeyLen();
 
-    /** The algorithm this key signs with. */
+    /** <p>The algorithm this key signs with. */
     private final SigType _type;
 
-    /** Creates a new SigningPrivateKey with the default DSA-SHA1 type. */
+    /** <p>Creates a new SigningPrivateKey with the default DSA-SHA1 type. */
     public SigningPrivateKey() {
         this(DEF_TYPE);
     }
 
     /**
-     * Creates an empty signing private key for the given signature algorithm.
+     * <p>Creates an empty signing private key for the given signature algorithm.
      *
      * @param type the signature algorithm this key is used with, which fixes the key length
      * @since 0.9.8
@@ -106,7 +106,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Creates a new SigningPrivateKey from byte data with default type.
+     * <p>Creates a new SigningPrivateKey from byte data with default type.
      *
      * @param data the raw private key bytes, which must match the default type's key length
      */
@@ -115,7 +115,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Creates a signing private key for the given algorithm from raw key bytes.
+     * <p>Creates a signing private key for the given algorithm from raw key bytes.
      *
      * @param type the signature algorithm, which fixes the key length and signing algorithm
      * @param data the raw private key bytes, whose length must match the type's privkey length
@@ -128,7 +128,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Signing private key from a string of base64 data.
+     * <p>Signing private key from a string of base64 data.
      *
      * @param base64Data a string of base64 data (the output of .toBase64() called
      *                   on a prior instance of SigningPrivateKey
@@ -140,14 +140,14 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
         fromBase64(base64Data);
     }
 
-    /** Key length in bytes, determined by the signature type. */
+    /** <p>Key length in bytes, determined by the signature type. */
     @Override
     public int length() {
         return _type.getPrivkeyLen();
     }
 
     /**
-     * Signature type of this private key.
+     * <p>Signature type of this private key.
      *
      * @return the {@link SigType} this key was created with
      * @since 0.9.8
@@ -157,7 +157,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Converts this signing private key to its public equivalent.
+     * <p>Converts this signing private key to its public equivalent.
      * As of 0.9.16, supports all key types.
      *
      * @return a SigningPublicKey object derived from this private key
@@ -168,7 +168,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Only for SigType EdDSA_SHA512_Ed25519.
+     * <p>Only for SigType EdDSA_SHA512_Ed25519.
      *
      * @param alpha the secret data
      * @return the blinded private key
@@ -180,7 +180,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Constant time.
+     * <p>Constant time.
      *
      * @return true if all zeros
      * @since 0.9.39 moved from {@link PrivateKeyFile}
@@ -195,7 +195,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Destroy this key and clear its data, per the javax.security.auth.Destroyable interface.
+     * <p>Destroy this key and clear its data, per the javax.security.auth.Destroyable interface.
      *
      * @since 0.9.40
      */
@@ -210,7 +210,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Whether this key has been destroyed.
+     * <p>Whether this key has been destroyed.
      *
      * @return true if {@link #destroy()} has cleared the key data, or it was never set
      * @since 0.9.40
@@ -221,7 +221,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Key summary for log messages.
+     * <p>Key summary for log messages.
      *
      * @since 0.9.8
      */
@@ -242,7 +242,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Hash code combining the type and data.
+     * <p>Hash code combining the type and data.
      *
      * @since 0.9.17
      */
@@ -252,7 +252,7 @@ public class SigningPrivateKey extends SimpleDataStructure implements Destroyabl
     }
 
     /**
-     * Equal if the keys are equal.
+     * <p>Equal if the keys are equal.
      *
      * @since 0.9.17
      */

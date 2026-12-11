@@ -95,7 +95,7 @@ public class PasswordManagerTest {
     }
 
     /**
-     * The bytes of a string, as the sums take UTF-8.
+     * <p>The bytes of a string, as the sums take UTF-8.
      *
      * @param s the string to encode
      * @return its UTF-8 bytes
@@ -105,7 +105,7 @@ public class PasswordManagerTest {
     }
 
     /**
-     * The reference digest, taken from a fresh provider instance.
+     * <p>The reference digest, taken from a fresh provider instance.
      *
      * @param alg the digest name to ask the provider for
      * @param data the bytes to digest
@@ -117,7 +117,7 @@ public class PasswordManagerTest {
     }
 
     /**
-     * Copy a sum into the caller's array, for the other-thread test.
+     * <p>Copy a sum into the caller's array, for the other-thread test.
      *
      * @param from the sum computed on the other thread
      * @param to the array the test compares, filled from {@code from}
@@ -127,7 +127,7 @@ public class PasswordManagerTest {
     }
 
     /**
-     * The per-thread digest has to produce what a fresh MessageDigest
+     * <p>The per-thread digest has to produce what a fresh MessageDigest
      * produces, which is the whole point of caching it.
      *
      * @throws Exception if the provider has no SHA-256 or MD5
@@ -145,7 +145,7 @@ public class PasswordManagerTest {
     }
 
     /**
-     * Both digests run on one thread, so a SHA-256 call must not leave
+     * <p>Both digests run on one thread, so a SHA-256 call must not leave
      * update state for the MD5 call that follows it.
      *
      * @throws Exception if the provider has no SHA-256 or MD5
@@ -161,7 +161,7 @@ public class PasswordManagerTest {
     }
 
     /**
-     * A MessageDigest is not thread-safe, so the cache is per-thread: a
+     * <p>A MessageDigest is not thread-safe, so the cache is per-thread: a
      * second thread must get its own instance and agree on the answer.
      *
      * @throws Exception if the other thread is interrupted while it is joined, or

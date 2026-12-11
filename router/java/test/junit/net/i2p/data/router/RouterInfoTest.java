@@ -32,7 +32,7 @@ import java.util.Properties;
 import static org.junit.Assert.*;
 
 /**
- * Tests RouterInfo loading, storing and caching.
+ * <p>Tests RouterInfo loading, storing and caching.
  *
  */
 public class RouterInfoTest extends StructureTest {

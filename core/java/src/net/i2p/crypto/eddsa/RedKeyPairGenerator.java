@@ -7,14 +7,14 @@ import net.i2p.util.RandomSource;
 import java.security.KeyPair;
 
 /**
- * Default keysize is 256 (Ed25519).
+ * <p>Default keysize is 256 (Ed25519).
  *
  * @since 0.9.39
  */
 public final class RedKeyPairGenerator extends KeyPairGenerator {
 
     /**
-     * An uninitialised generator; {@link #generateKeyPair()} falls back to the default key
+     * <p>An uninitialised generator; {@link #generateKeyPair()} falls back to the default key
      * size and the global RandomSource if the caller has not called initialize().
      */
     public RedKeyPairGenerator() {}

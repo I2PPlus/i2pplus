@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Which console row an eepget line is printed on once the progress bar has been
+ * <p>Which console row an eepget line is printed on once the progress bar has been
  * drawn.
  *
  * <p>Pins {@link EepGet#overwriteBarSequence(boolean, boolean, int)}: the bar
@@ -18,24 +18,24 @@ import org.junit.Test;
  */
 public class EepGetBarOverwriteTest {
 
-    /** The sequence that rewrites the row directly above the cursor. */
+    /** <p>The sequence that rewrites the row directly above the cursor. */
     private static final String ONE_ROW = "\033[1A\033[K\r";
 
     /**
-     * Builds nothing; the sequence under test is static and this class holds no
+     * <p>Builds nothing; the sequence under test is static and this class holds no
      * state.
      */
     public EepGetBarOverwriteTest() {
     }
 
-    /** With the bar on screen, the next line climbs to the bar's row and clears it. */
+    /** <p>With the bar on screen, the next line climbs to the bar's row and clears it. */
     @Test
     public void testFailureLineReplacesTheBar() {
         assertEquals(ONE_ROW, EepGet.overwriteBarSequence(true, false, 1));
     }
 
     /**
-     * With no bar on screen - the first line of the next attempt, or a line printed
+     * <p>With no bar on screen - the first line of the next attempt, or a line printed
      * after a failure took the bar's row - the line goes on a row of its own and
      * nothing above it is touched.
      */
@@ -44,7 +44,7 @@ public class EepGetBarOverwriteTest {
         assertEquals("", EepGet.overwriteBarSequence(false, false, 1));
     }
 
-    /** A Windows console gets no escapes at all; every line takes a row. */
+    /** <p>A Windows console gets no escapes at all; every line takes a row. */
     @Test
     public void testWindowsConsoleScrolls() {
         assertEquals("", EepGet.overwriteBarSequence(true, true, 1));
@@ -52,7 +52,7 @@ public class EepGetBarOverwriteTest {
     }
 
     /**
-     * The success line is printed after a blank row, so it climbs two rows to reach
+     * <p>The success line is printed after a blank row, so it climbs two rows to reach
      * the bar and consumes the blank with it.
      */
     @Test
@@ -60,7 +60,7 @@ public class EepGetBarOverwriteTest {
         assertEquals("\033[1A\033[1A\033[K\r", EepGet.overwriteBarSequence(true, false, 2));
     }
 
-    /** A climb of no rows is not a climb; nothing is printed above the cursor. */
+    /** <p>A climb of no rows is not a climb; nothing is printed above the cursor. */
     @Test
     public void testZeroRowsIsNoSequence() {
         assertEquals("", EepGet.overwriteBarSequence(true, false, 0));
@@ -68,7 +68,7 @@ public class EepGetBarOverwriteTest {
     }
 
     /**
-     * The bar's own redraw is unchanged by the flag: once the bar owns the row,
+     * <p>The bar's own redraw is unchanged by the flag: once the bar owns the row,
      * every later mark rewrites that same row, so a 150 MB download costs one row
      * for the bar however many marks it prints.
      */

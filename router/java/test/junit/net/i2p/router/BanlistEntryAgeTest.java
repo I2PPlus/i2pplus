@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests {@link Banlist#getBanAge(Hash)}, the discriminator between a ban that
+ * <p>Tests {@link Banlist#getBanAge(Hash)}, the discriminator between a ban that
  * predates a build request and one that landed while it was in flight.
  *
  * <p>The duration class could not do this job: a peer permanently banned
@@ -25,7 +25,7 @@ import net.i2p.data.Hash;
 public class BanlistEntryAgeTest {
 
     /**
-     * Mirror of the accessor arithmetic, for testing the rule without a context.
+     * <p>Mirror of the accessor arithmetic, for testing the rule without a context.
      *
      * @param now the current time in ms
      * @param addedOn when the ban started, in ms; 0 or less means the start time is unknown
@@ -50,27 +50,27 @@ public class BanlistEntryAgeTest {
         assertEquals(600_000L, age(1_600_000L, 1_000_000L, 1_600_000L + 1));
     }
 
-    /** A ban that has already expired is not a standing ban. */
+    /** <p>A ban that has already expired is not a standing ban. */
     @Test
     public void expiredEntryIsNotABan() {
         assertEquals(-1, age(1_600_000L, 1_000_000L, 1_600_000L));
     }
 
-    /** Entries written before this field existed report unknown, not zero. */
+    /** <p>Entries written before this field existed report unknown, not zero. */
     @Test
     public void missingStartTimeIsUnknown() {
         assertEquals(-1, age(1_600_000L, 0L, 1_600_000L + 600_000L));
         assertEquals(-1, age(1_600_000L, -1L, 1_600_000L + 600_000L));
     }
 
-    /** A backwards clock must not produce a negative age. */
+    /** <p>A backwards clock must not produce a negative age. */
     @Test
     public void backwardsClockClampsToZero() {
         assertEquals(0, age(999_000L, 1_000_000L, 1_000_000L + 600_000L));
     }
 
     /**
-     * The re-ban rule: when a re-ban keeps the older, longer expiry, the start
+     * <p>The re-ban rule: when a re-ban keeps the older, longer expiry, the start
      * time must stay the original one. Taking the new time would reset a
      * long-standing ban to "fresh" on every report, which is precisely the
      * misreading the field exists to prevent.

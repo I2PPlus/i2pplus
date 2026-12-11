@@ -1,13 +1,13 @@
 package com.mpatric.mp3agic;
 
-/** Abstract base class for ID3v2 frame data. */
+/** <p>Abstract base class for ID3v2 frame data. */
 public abstract class AbstractID3v2FrameData {
 
-    /** Unsynchronization flag. */
+    /** <p>Unsynchronization flag. */
     boolean unsynchronisation;
 
     /**
-     * Construct frame data.
+     * <p>Construct frame data.
      *
      * @param unsynchronisation true if unsynchronization is enabled
      */
@@ -16,7 +16,7 @@ public abstract class AbstractID3v2FrameData {
     }
 
     /**
-     * Synchronize and unpack frame data.
+     * <p>Synchronize and unpack frame data.
      *
      * @param bytes byte array containing frame data
      * @throws com.mpatric.mp3agic.InvalidDataException if frame data is invalid
@@ -31,7 +31,7 @@ public abstract class AbstractID3v2FrameData {
     }
 
     /**
-     * Pack and unsynchronize frame data.
+     * <p>Pack and unsynchronize frame data.
      *
      * @return packed and possibly unsynchronized frame data
      */
@@ -44,7 +44,7 @@ public abstract class AbstractID3v2FrameData {
     }
 
     /**
-     * Convert frame data to bytes.
+     * <p>Convert frame data to bytes.
      *
      * @return byte array representation of frame data
      */
@@ -71,7 +71,7 @@ public abstract class AbstractID3v2FrameData {
     }
 
     /**
-     * Unpack frame data from bytes.
+     * <p>Unpack frame data from bytes.
      *
      * @param bytes byte array containing frame data
      * @throws com.mpatric.mp3agic.InvalidDataException if frame data is invalid
@@ -79,14 +79,14 @@ public abstract class AbstractID3v2FrameData {
     protected abstract void unpackFrameData(byte[] bytes) throws InvalidDataException;
 
     /**
-     * Pack frame data to bytes.
+     * <p>Pack frame data to bytes.
      *
      * @return byte array representation of frame data
      */
     protected abstract byte[] packFrameData();
 
     /**
-     * Get length of frame data.
+     * <p>Get length of frame data.
      *
      * @return length of frame data in bytes
      */

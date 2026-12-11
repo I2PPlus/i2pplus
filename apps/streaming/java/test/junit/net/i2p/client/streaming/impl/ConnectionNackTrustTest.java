@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests how long a packet must have been in flight before a NACK naming it
+ * <p>Tests how long a packet must have been in flight before a NACK naming it
  * earns a fast retransmit — {@link Connection#nackIsLossEvidence(long, long)}
  * and its floor {@link Connection#nackTrustFlightMs(long)}.
  *
@@ -25,21 +25,21 @@ import org.junit.Test;
 public class ConnectionNackTrustTest {
 
     /**
-     * Test case carrying the NACK trust cases for one streaming connection.
+     * <p>Test case carrying the NACK trust cases for one streaming connection.
      * Every case calls a static helper, so the instance holds no state and
      * needs no router.
      */
     public ConnectionNackTrustTest() {
     }
 
-    /** Unmeasured connection: the absolute floor, not a division of a default. */
+    /** <p>Unmeasured connection: the absolute floor, not a division of a default. */
     @Test
     public void testUnmeasuredRttUsesTheFloor() {
         assertEquals(Connection.NACK_TRUST_FLIGHT_MIN_MS, Connection.nackTrustFlightMs(0));
         assertEquals(Connection.NACK_TRUST_FLIGHT_MIN_MS, Connection.nackTrustFlightMs(-1));
     }
 
-    /** A measured RTT gives one way. */
+    /** <p>A measured RTT gives one way. */
     @Test
     public void testMeasuredRttIsOneWay() {
         assertEquals(557, Connection.nackTrustFlightMs(1115));
@@ -47,7 +47,7 @@ public class ConnectionNackTrustTest {
         assertEquals(1000, Connection.nackTrustFlightMs(2000));
     }
 
-    /** A fast path still cannot be NACKed about a packet that has barely left. */
+    /** <p>A fast path still cannot be NACKed about a packet that has barely left. */
     @Test
     public void testFastPathStillHoldsTheFloor() {
         assertEquals(Connection.NACK_TRUST_FLIGHT_MIN_MS, Connection.nackTrustFlightMs(400));
@@ -55,7 +55,7 @@ public class ConnectionNackTrustTest {
     }
 
     /**
-     * The regression, at a live RTT. A peer NACKs a hole about one RTT after
+     * <p>The regression, at a live RTT. A peer NACKs a hole about one RTT after
      * the send, so the flight time when the NACK lands is the RTT itself. The
      * old floor of max(4000, RTT) rejected that — it was the only loss evidence
      * the connection ever got — and the new one accepts it.
@@ -70,7 +70,7 @@ public class ConnectionNackTrustTest {
         assertTrue(Connection.nackIsLossEvidence(flightWhenNackLands, rtt));
     }
 
-    /** The same holds at the unmeasured initial RTT a fresh connection runs on. */
+    /** <p>The same holds at the unmeasured initial RTT a fresh connection runs on. */
     @Test
     public void testNackAtOneInitialRttIsTrusted() {
         int initial = ConnectionOptions.DEFAULT_INITIAL_RTT;
@@ -80,7 +80,7 @@ public class ConnectionNackTrustTest {
     }
 
     /**
-     * A stale NACK describing an earlier send is still refused: the packet was
+     * <p>A stale NACK describing an earlier send is still refused: the packet was
      * re-sent too recently for the NACK to describe that re-send.
      */
     @Test
@@ -92,7 +92,7 @@ public class ConnectionNackTrustTest {
         assertTrue(Connection.nackIsLossEvidence(floor, rtt));
     }
 
-    /** A packet that was never sent has no flight time and is never trusted. */
+    /** <p>A packet that was never sent has no flight time and is never trusted. */
     @Test
     public void testNeverSentIsNeverTrusted() {
         assertFalse(Connection.nackIsLossEvidence(-1, 1115));
@@ -100,7 +100,7 @@ public class ConnectionNackTrustTest {
     }
 
     /**
-     * The floor must stay below any RTT this network measures, or the gate
+     * <p>The floor must stay below any RTT this network measures, or the gate
      * reverts to the behaviour it replaced: a NACK arriving one RTT after the
      * send would again be too early.
      */

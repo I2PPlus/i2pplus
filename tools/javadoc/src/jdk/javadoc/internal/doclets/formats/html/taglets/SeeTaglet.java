@@ -93,7 +93,7 @@ public class SeeTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns the output for {@code @see} tags.
+     * <p>Returns the output for {@code @see} tags.
      *
      * @param holder The element that owns the doc comment
      * @param seeTags the list of tags
@@ -147,7 +147,7 @@ public class SeeTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * {@return the output for a single {@code @see} tag}
+     * <p>{@return the output for a single {@code @see} tag}
      *
      * @param element the element that has the documentation comment containing this tag
      * @param seeTag  the tag
@@ -193,7 +193,7 @@ public class SeeTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * {@return {@code true} if the label should be rendered in plain font}
+     * <p>{@return {@code true} if the label should be rendered in plain font}
      *
      * The method uses a heuristic, to see if the string form of the label
      * is a substring of the reference. Thus, for example:
@@ -291,7 +291,7 @@ public class SeeTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * {@return the simple name from a signature}
+     * <p>{@return the simple name from a signature}
      *
      * If there is a member part in the signature, the simple name is the
      * identifier after the {@code #} character.

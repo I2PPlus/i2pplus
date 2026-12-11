@@ -34,7 +34,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Define the conversions between sequences of small integers and raw bytes.
+ * <p>Define the conversions between sequences of small integers and raw bytes.
  * This is a schema of encodings which incorporates varying lengths,
  * varying degrees of length variability, and varying amounts of signed-ness.
  */
@@ -185,7 +185,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
         return sum;
     }
     /**
-     * Largest int representable by (B,H,S) in up to nMax bytes.
+     * <p>Largest int representable by (B,H,S) in up to nMax bytes.
      *
      * @param B the maximum code length in bytes, 1 to 5
      * @param H the number of byte values that signal a continuation byte, 1 to 256
@@ -212,7 +212,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
         return smax;
     }
     /**
-     * Smallest int representable by (B,H,S) in up to nMax bytes.
+     * <p>Smallest int representable by (B,H,S) in up to nMax bytes.
      *
      * @param B the maximum code length in bytes, 1 to 5
      * @param H the number of byte values that signal a continuation byte, 1 to 256
@@ -429,7 +429,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Can this coding represent a single value, possibly a delta?
+     * <p>Can this coding represent a single value, possibly a delta?
      * This ignores the D property.  That is, for delta codings,
      * this tests whether a delta value of 'x' can be coded.
      * For signed delta codings which produce unsigned end values,
@@ -443,7 +443,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
         return (x >= min && x <= max);
     }
     /**
-     * Can this coding, apart from its S property, represent a single value?
+     * <p>Can this coding, apart from its S property, represent a single value?
      * Negative values can only be represented via 32-bit overflow,
      * so this returns true for negative values if isFullRange is true.
      *
@@ -517,7 +517,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Tell if the range of this coding, the number of distinct
+     * <p>Tell if the range of this coding, the number of distinct
      * representable values, can be expressed in 32 bits.
      *
      * @return true if this coding encodes a count of values that fits in a
@@ -529,7 +529,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Tell if this coding can represent all 32-bit values.
+     * <p>Tell if this coding can represent all 32-bit values.
      * Note:  Some codings, such as unsigned ones, can be neither
      * subranges nor full-range codings.
      *
@@ -540,7 +540,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Return the number of values this coding (a subrange) can represent.
+     * <p>Return the number of values this coding (a subrange) can represent.
      *
      * @return the count of distinct codable values, min to max inclusive
      */
@@ -557,7 +557,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     Coding getDeltaCoding() { return setD(del+1); }
 
     /**
-     * Return a coding suitable for representing summed, modulo-reduced values.
+     * <p>Return a coding suitable for representing summed, modulo-reduced values.
      *
      * @return the non-delta coding one level below this one, with S forced to
      *         zero, or this coding itself if it is not a delta coding
@@ -570,7 +570,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Reduce the given value to be within this coding's unsigned range,
+     * <p>Reduce the given value to be within this coding's unsigned range,
      * by adding or subtracting a multiple of (max-min+1).
      *
      * @param value the value to reduce; it may lie outside the 32-bit range
@@ -612,7 +612,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Does this coding code arrays by making successive differences?
+     * <p>Does this coding code arrays by making successive differences?
      *
      * @return true if each stored value is the difference from the previous one
      */
@@ -642,7 +642,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Heuristic measure of the difference between two codings.
+     * <p>Heuristic measure of the difference between two codings.
      *
      * @param that the coding to compare against
      * @return the weighted parameter distance; zero only when the two codings
@@ -682,7 +682,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * ceiling(log[2](x)): {1-&gt;0, 2-&gt;1, 3-&gt;2, 4-&gt;2, ...}
+     * <p>ceiling(log[2](x)): {1-&gt;0, 2-&gt;1, 3-&gt;2, 4-&gt;2, ...}
      *
      * @param x the value to take the base-2 logarithm of, 1 or greater
      * @return the smallest number of bits needed to hold x
@@ -709,7 +709,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Number of significant bits in i, not counting sign bits.
+     * <p>Number of significant bits in i, not counting sign bits.
      * For positive i, it is ceil_lg2(i + 1).
      *
      * @param i the value to measure; a negative value is bit-complemented first
@@ -737,7 +737,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * Create an array of successive differences.
+     * <p>Create an array of successive differences.
      * If min==max, accept any and all 32-bit overflow.
      * Otherwise, avoid 32-bit overflow, and reduce all differences
      * to a value in the given range, by adding or subtracting
@@ -816,7 +816,7 @@ class Coding implements Comparable<Coding>, CodingMethod, Histogram.BitMetric {
     }
 
     /**
-     * How many bytes are in the coding of this value?
+     * <p>How many bytes are in the coding of this value?
      * Returns Integer.MAX_VALUE if the value has no coding.
      * The coding must not be a delta coding, since there is no
      * definite size for a single value apart from its context.

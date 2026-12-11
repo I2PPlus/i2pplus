@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Severity classification for the "not enough leases" report.
+ * <p>Severity classification for the "not enough leases" report.
  *
  * <p>The report used to fire on every shortfall, so a working 6/8 LeaseSet logged
  * identically to a crippled 1/8 one. Measured over a 14 minute window that made 56%
@@ -18,7 +18,7 @@ import org.junit.Test;
  */
 public class TunnelPoolShortfallLoggingTest {
 
-    /** The regression shape: 6/8 and 7/8 were being reported as shortfalls. */
+    /** <p>The regression shape: 6/8 and 7/8 were being reported as shortfalls. */
     @Test
     public void nearCompleteSetsAreNotMaterial() {
         assertFalse(TunnelPool.isMateriallyShort(7, 8));
@@ -39,7 +39,7 @@ public class TunnelPoolShortfallLoggingTest {
     }
 
     /**
-     * The boundary, restated independently of how it is implemented: a set is material
+     * <p>The boundary, restated independently of how it is implemented: a set is material
      * exactly when it holds fewer than half of the target, i.e. at most
      * {@code (wanted - 1) / 2} leases. The pool's thin-pool fast-path calls this same
      * helper, so the two signals cannot drift apart - an earlier version compared
@@ -57,7 +57,7 @@ public class TunnelPoolShortfallLoggingTest {
         }
     }
 
-    /** No target means no shortfall to classify, but an empty set against any target is one. */
+    /** <p>No target means no shortfall to classify, but an empty set against any target is one. */
     @Test
     public void zeroTargetIsNeverMaterial() {
         assertFalse(TunnelPool.isMateriallyShort(0, 0));
@@ -66,7 +66,7 @@ public class TunnelPoolShortfallLoggingTest {
     }
 
     /**
-     * The degenerate case the shared definition fixes: a target of 1 with nothing healthy
+     * <p>The degenerate case the shared definition fixes: a target of 1 with nothing healthy
      * is the worst state there is, and the old integer-division fast-path could not see it.
      */
     @Test
@@ -84,7 +84,7 @@ public class TunnelPoolShortfallLoggingTest {
         assertEquals(0, TunnelPool.usableLeaseMinimum(0));
     }
 
-    /** The reported floor is consistent with the materiality line it explains. */
+    /** <p>The reported floor is consistent with the materiality line it explains. */
     @Test
     public void reportedMinimumIsConsistentWithTheLine() {
         for (int wanted = 2; wanted <= 32; wanted++) {

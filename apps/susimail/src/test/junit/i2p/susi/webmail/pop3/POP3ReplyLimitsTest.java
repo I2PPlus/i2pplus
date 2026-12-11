@@ -24,7 +24,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests the bounds on what a POP3 server can make this client read, and what it
+ * <p>Tests the bounds on what a POP3 server can make this client read, and what it
  * may claim about a message.
  *
  * <p>The defect: the readers took whatever the server kept sending. A body had no
@@ -43,17 +43,17 @@ import org.junit.Test;
 public class POP3ReplyLimitsTest {
 
     /**
-     * A fixture group for the POP3 reply readers; it holds no state.
+     * <p>A fixture group for the POP3 reply readers; it holds no state.
      *
      * @since 0.9.72+
      */
     public POP3ReplyLimitsTest() {}
 
-    /** One body line a server that never stops sending repeats. */
+    /** <p>One body line a server that never stops sending repeats. */
     private static final String ENDLESS_BODY_LINE = "a body line that is reasonably long\r\n";
 
     /**
-     * The mail loss: a body that never reached its terminating dot is a failed
+     * <p>The mail loss: a body that never reached its terminating dot is a failed
      * transfer, not a message, so the buffer is told it failed and nothing is
      * committed.
      *
@@ -76,7 +76,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A correctly terminated body is committed, with the byte-stuffed dot removed
+     * <p>A correctly terminated body is committed, with the byte-stuffed dot removed
      * from any line that was doubled up.
      *
      * @throws Exception if the private reader cannot be reached
@@ -91,7 +91,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A server that ends its lines with a bare line feed writes its terminator as a
+     * <p>A server that ends its lines with a bare line feed writes its terminator as a
      * bare dot too; that is the end of the body, not a line of it.
      *
      * @throws Exception if the private reader cannot be reached
@@ -106,7 +106,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A server that never stops sending body lines is stopped by the byte count
+     * <p>A server that never stops sending body lines is stopped by the byte count
      * rather than by the disk. The timeout is part of the test: a reader with no
      * byte count never stops at all.
      *
@@ -132,7 +132,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A listing is held in memory as one String per line, so an endless listing is
+     * <p>A listing is held in memory as one String per line, so an endless listing is
      * stopped by the line count. The timeout is part of the test: a reader with no
      * line count never stops at all.
      *
@@ -151,7 +151,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * The other shape of the same attack: few lines, each of them enormous, is
+     * <p>The other shape of the same attack: few lines, each of them enormous, is
      * stopped by the character count instead. The line is long enough that the
      * character count is reached well before the line count. The timeout is part of
      * the test: a reader with no character count never stops at all.
@@ -171,7 +171,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A listing under both counts is read whole - the bounds are a ceiling on a
+     * <p>A listing under both counts is read whole - the bounds are a ceiling on a
      * remote server, not a cap on the user's mailbox.
      *
      * @throws Exception if the private reader cannot be reached
@@ -186,7 +186,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * One message number claimed by two ids: the second id is refused, or the
+     * <p>One message number claimed by two ids: the second id is refused, or the
      * folder shows two messages where the server has one, and DELE for either takes
      * the message the other is standing for.
      *
@@ -204,7 +204,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * An id the server invented that this client cannot store or name in a URL is
+     * <p>An id the server invented that this client cannot store or name in a URL is
      * skipped rather than kept: one with a space in it, one with a control character
      * in it, and one longer than RFC 1939 allows.
      *
@@ -219,7 +219,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * The shape test itself: printable, at most 70 characters, never empty.
+     * <p>The shape test itself: printable, at most 70 characters, never empty.
      */
     @Test
     public void testTheIdShapeTheServerMustKeep() {
@@ -235,7 +235,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A size the server cannot mean - a negative octet count, or a message number
+     * <p>A size the server cannot mean - a negative octet count, or a message number
      * that is not one - is skipped, so nothing downstream sizes a message from it.
      *
      * @throws Exception if the private updater cannot be reached
@@ -250,7 +250,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A mailbox whose socket hands out one fixed reply.
+     * <p>A mailbox whose socket hands out one fixed reply.
      *
      * @param reply the bytes the server sends, null for a caller that sets its own
      *              stream
@@ -353,7 +353,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A UIDL of exactly the longest length the server is allowed.
+     * <p>A UIDL of exactly the longest length the server is allowed.
      *
      * @return 70 printable characters
      */
@@ -362,7 +362,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * Java 8 has no String.repeat().
+     * <p>Java 8 has no String.repeat().
      *
      * @param c the character to repeat
      * @param n how many times
@@ -377,7 +377,7 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A stream that replays one line forever, standing for a server that never
+     * <p>A stream that replays one line forever, standing for a server that never
      * stops sending.
      *
      * @param line the line to repeat, including its terminator
@@ -387,7 +387,7 @@ public class POP3ReplyLimitsTest {
         final byte[] bytes = line.getBytes(StandardCharsets.UTF_8);
         return new InputStream() {
 
-            /** Where in the repeated line this stream stands. */
+            /** <p>Where in the repeated line this stream stands. */
             private int at;
 
             @Override
@@ -400,15 +400,15 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A socket that was never connected and hands out one stream.
+     * <p>A socket that was never connected and hands out one stream.
      */
     private static class FixedSocket extends Socket {
 
-        /** What this socket reports as the connection's input. */
+        /** <p>What this socket reports as the connection's input. */
         private final InputStream _in;
 
         /**
-         * Hands out the stream the readers see.
+         * <p>Hands out the stream the readers see.
          *
          * @param in the bytes the server sends
          */
@@ -423,26 +423,26 @@ public class POP3ReplyLimitsTest {
     }
 
     /**
-     * A buffer that counts what it is written, keeps the first bytes of it for the
+     * <p>A buffer that counts what it is written, keeps the first bytes of it for the
      * test to read back, and records how it was told the transfer ended.
      */
     private static class RecordingBuffer implements Buffer {
 
-        /** How many of the bytes written are kept for the test to read back. */
+        /** <p>How many of the bytes written are kept for the test to read back. */
         private final int _keep;
-        /** The bytes kept. */
+        /** <p>The bytes kept. */
         private final ByteArrayOutputStream _bytes = new ByteArrayOutputStream();
-        /** How many bytes were written, kept or not. */
+        /** <p>How many bytes were written, kept or not. */
         private int _written;
-        /** Whether the writer closed the stream. */
+        /** <p>Whether the writer closed the stream. */
         private boolean _closed;
-        /** How the buffer was told the transfer ended, null until it was. */
+        /** <p>How the buffer was told the transfer ended, null until it was. */
         private Boolean _completed;
-        /** True if the buffer heard the outcome before its stream was closed. */
+        /** <p>True if the buffer heard the outcome before its stream was closed. */
         private boolean _heardBeforeClose;
 
         /**
-         * Counts everything and keeps what the test asks for.
+         * <p>Counts everything and keeps what the test asks for.
          *
          * @param keep how many of the bytes to keep, 0 to keep none
          */

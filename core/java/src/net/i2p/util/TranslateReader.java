@@ -18,7 +18,7 @@ import net.i2p.I2PAppContext;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Filters a reader, replacing the gettext-style tags described below as they are read.
+ * <p>Filters a reader, replacing the gettext-style tags described below as they are read.
  * <p>
  * Strings are tagged with _("translateme")
  * or _("translate {0} me", "foo")
@@ -37,48 +37,48 @@ import java.nio.charset.StandardCharsets;
 public class TranslateReader extends FilterReader {
 
     /**
-     * The states of the parser, all of which may transition to START.
+     * <p>The states of the parser, all of which may transition to START.
      */
     private enum S {
-        /** Looking for the start of a tag. */
+        /** <p>Looking for the start of a tag. */
         START,
-        /** Inside a tag name, before the parenthesis. */
+        /** <p>Inside a tag name, before the parenthesis. */
         UNDER,
-        /** Inside the parenthesis, before the quoted text. */
+        /** <p>Inside the parenthesis, before the quoted text. */
         LPAREN,
-        /** Inside the quoted text. */
+        /** <p>Inside the quoted text. */
         QUOTE,
-        /** Inside the quoted text, after a backslash. */
+        /** <p>Inside the quoted text, after a backslash. */
         BACK
     }
 
-    /** The bundle being read. */
+    /** <p>The bundle being read. */
     private final String _bundle;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _ctx;
 
-    /** Parse in progress. */
+    /** <p>Parse in progress. */
     private final StringBuilder _inBuf;
 
-    /** Parsed and translated. */
+    /** <p>Parsed and translated. */
     private final StringBuilder _outBuf;
 
-    /** Pending string or parameter for translation. */
+    /** <p>Pending string or parameter for translation. */
     private final StringBuilder _argBuf;
 
-    /** Parsed string and parameters. */
+    /** <p>Parsed string and parameters. */
     private final List<String> _args;
 
-    /** Current state of the parser. */
+    /** <p>Current state of the parser. */
     private S _state = S.START;
-    /** The hook handling the tags found. */
+    /** <p>The hook handling the tags found. */
     private TagHook _hook;
 
-    /** Most arguments a tag may take. */
+    /** <p>Most arguments a tag may take. */
     private static final int MAX_ARGS = 9;
 
     /**
-     * May be null for tagging only.
+     * <p>May be null for tagging only.
      * @param ctx the context the bundle is looked up through
      * @param bundle may be null for tagging only
      * @param in UTF-8
@@ -89,7 +89,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * May be null for tagging only.
+     * <p>May be null for tagging only.
      * @param ctx the context the bundle is looked up through
      * @param bundle may be null for tagging only
      * @param in the reader the tag text is pulled from
@@ -113,7 +113,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Reads the file and passes the strings to the hook.
+     * <p>Reads the file and passes the strings to the hook.
      *
      * @return the number of tags processed
      * @throws IOException if the file cannot be read
@@ -302,7 +302,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Put in the pending parse buf.
+     * <p>Put in the pending parse buf.
      *
      * @param c the character to append to the pending input buffer
      */
@@ -311,7 +311,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Flush _inBuf to _outBuf,
+     * <p>Flush _inBuf to _outBuf,
      * reset state,
      * and return next char or -1.
      *
@@ -327,7 +327,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Return next char from _outBuf or -1.
+     * <p>Return next char from _outBuf or -1.
      *
      * @return the next character from the output buffer, or -1 when it is empty
      */
@@ -341,7 +341,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Clear _inBuf, translate _args to _outBuf,
+     * <p>Clear _inBuf, translate _args to _outBuf,
      * reset state.
      */
     private void translate() {
@@ -364,27 +364,27 @@ public class TranslateReader extends FilterReader {
         _outBuf.append(tx);
     }
 
-    /** Callback handling each translated string. */
+    /** <p>Callback handling each translated string. */
     private interface TagHook extends Closeable {
         /**
-         * Handles one tag found in the file.
+         * <p>Handles one tag found in the file.
          *
          * @param args the arguments of the tag
          */
         public void tag(List<String> args);
     }
 
-    /** Hook writing the tags out as a properties file. */
+    /** <p>Hook writing the tags out as a properties file. */
     private static class Tagger implements TagHook {
-        /** The stream the output is written to. */
+        /** <p>The stream the output is written to. */
         private final PrintStream _out;
-        /** The output file name. */
+        /** <p>The output file name. */
         private final String _name;
-        /** Tags written so far. */
+        /** <p>Tags written so far. */
         private int _count;
 
         /**
-         * Builds the tagger writing to a file.
+         * <p>Builds the tagger writing to a file.
          *
          * @param file the output file name
          * @throws IOException if the file cannot be opened
@@ -423,7 +423,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Do not comment out, used to extract tags as a part of the build process.
+     * <p>Do not comment out, used to extract tags as a part of the build process.
      *
      * @param args the subcommand (test or tag) followed by its file arguments
      */
@@ -441,7 +441,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Runs the reader over one file from the command line.
+     * <p>Runs the reader over one file from the command line.
      *
      * @param file the file to read
      * @throws IOException if the file cannot be read
@@ -458,7 +458,7 @@ public class TranslateReader extends FilterReader {
     }
 
     /**
-     * Tag PO files with translation metadata.
+     * <p>Tag PO files with translation metadata.
      *
      * @param files command line arguments; files[0] is ignored, the rest name
      *              the input files and the output file

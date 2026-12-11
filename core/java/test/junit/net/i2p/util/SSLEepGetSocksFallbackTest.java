@@ -5,13 +5,13 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the SOCKS 4 to SOCKS 5 fallback for an IPv6 destination in
+ * <p>Tests the SOCKS 4 to SOCKS 5 fallback for an IPv6 destination in
  * {@link SSLEepGet#useSocks5Fallback}.
  */
 public class SSLEepGetSocksFallbackTest {
 
     /**
-     * SOCKS 4 has no field for an IPv6 destination, so the fetch has to ask the
+     * <p>SOCKS 4 has no field for an IPv6 destination, so the fetch has to ask the
      * same proxy over SOCKS 5 or fail without ever reaching it.
      */
     @Test
@@ -21,7 +21,7 @@ public class SSLEepGetSocksFallbackTest {
     }
 
     /**
-     * Everything a SOCKS 4 proxy can name stays on SOCKS 4 - an upgrade the proxy
+     * <p>Everything a SOCKS 4 proxy can name stays on SOCKS 4 - an upgrade the proxy
      * may not implement is not worth paying for when the request would have worked.
      */
     @Test
@@ -32,7 +32,7 @@ public class SSLEepGetSocksFallbackTest {
     }
 
     /**
-     * Only a configured SOCKS 4 proxy is upgraded: SOCKS 5 already names IPv6, and
+     * <p>Only a configured SOCKS 4 proxy is upgraded: SOCKS 5 already names IPv6, and
      * the other proxy types do not speak SOCKS at all.
      */
     @Test
@@ -45,7 +45,7 @@ public class SSLEepGetSocksFallbackTest {
     }
 
     /**
-     * A missing host is not an IPv6 host - the caller's own argument checks report it.
+     * <p>A missing host is not an IPv6 host - the caller's own argument checks report it.
      */
     @Test
     public void testNoFallbackWithoutAHost() {

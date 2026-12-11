@@ -25,64 +25,64 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * DNS RRSIG (Resource Record Signature) record payload for DNSSEC.<br>
+ * <p>DNS RRSIG (Resource Record Signature) record payload for DNSSEC.<br>
  * Contains cryptographic signature covering a set of DNS records
  * to provide authenticity and integrity verification.
  */
 public class RRSIG extends Data {
 
     /**
-     * The type of RRset covered by this signature.
+     * <p>The type of RRset covered by this signature.
      */
     public final TYPE typeCovered;
 
     /**
-     * The cryptographic algorithm used to create the signature.
+     * <p>The cryptographic algorithm used to create the signature.
      */
     public final SignatureAlgorithm algorithm;
 
     /**
-     * The cryptographic algorithm used to create the signature.
+     * <p>The cryptographic algorithm used to create the signature.
      */
     public final byte algorithmByte;
 
     /**
-     * The number of labels in the original RRSIG RR owner name.
+     * <p>The number of labels in the original RRSIG RR owner name.
      */
     public final byte labels;
 
     /**
-     * The TTL of the covered RRset.
+     * <p>The TTL of the covered RRset.
      */
     public final long /* unsigned int */ originalTtl;
 
     /**
-     * The date and time this RRSIG records expires.
+     * <p>The date and time this RRSIG records expires.
      */
     public final Date signatureExpiration;
 
     /**
-     * The date and time this RRSIG records starts to be valid.
+     * <p>The date and time this RRSIG records starts to be valid.
      */
     public final Date signatureInception;
 
     /**
-     * The key tag value of the DNSKEY RR that validates this signature.
+     * <p>The key tag value of the DNSKEY RR that validates this signature.
      */
     public final int /* unsigned short */ keyTag;
 
     /**
-     * The owner name of the DNSKEY RR that a validator is supposed to use.
+     * <p>The owner name of the DNSKEY RR that a validator is supposed to use.
      */
     public final DnsName signerName;
 
     /**
-     * Signature that covers RRSIG RDATA (excluding the signature field) and RRset data.
+     * <p>Signature that covers RRSIG RDATA (excluding the signature field) and RRset data.
      */
     private final byte[] signature;
 
     /**
-     * Parse the RDATA of an RRSIG record.
+     * <p>Parse the RDATA of an RRSIG record.
      *
      * @param dis the stream positioned at the start of the RDATA.
      * @param data the full message data, needed to decompress the signer name.
@@ -111,7 +111,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Builds a record from its parsed fields.
+     * <p>Builds a record from its parsed fields.
      *
      * @param typeCovered the type the signature covers
      * @param algorithm the signature algorithm, or null
@@ -141,7 +141,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Create an RRSIG payload.
+     * <p>Create an RRSIG payload.
      *
      * @param typeCovered the RR type of the RRset this signature covers.
      * @param algorithm the DNSSEC signing algorithm number of RFC 4034.
@@ -160,7 +160,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Create an RRSIG payload.
+     * <p>Create an RRSIG payload.
      *
      * @param typeCovered the RR type of the RRset this signature covers.
      * @param algorithm the DNSSEC signing algorithm number of RFC 4034.
@@ -180,7 +180,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Create an RRSIG payload.
+     * <p>Create an RRSIG payload.
      *
      * @param typeCovered the RR type of the RRset this signature covers.
      * @param algorithm the DNSSEC signing algorithm.
@@ -199,7 +199,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Create an RRSIG payload.
+     * <p>Create an RRSIG payload.
      *
      * @param typeCovered the RR type of the RRset this signature covers.
      * @param algorithm the DNSSEC signing algorithm.
@@ -219,7 +219,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Retrieve a copy of the signature.
+     * <p>Retrieve a copy of the signature.
      *
      * @return a copy of the signature bytes.
      */
@@ -228,7 +228,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Expose the signature as a stream.
+     * <p>Expose the signature as a stream.
      *
      * @return a stream to read the signature bytes from.
      */
@@ -237,7 +237,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Retrieve the size of the signature in the wire format.
+     * <p>Retrieve the size of the signature in the wire format.
      *
      * @return the length of the signature in bytes.
      */
@@ -245,11 +245,11 @@ public class RRSIG extends Data {
         return signature.length;
     }
 
-    /** Base64 of the signature, computed once and kept */
+    /** <p>Base64 of the signature, computed once and kept */
     private transient String base64SignatureCache;
 
     /**
-     * Retrieve the signature in the base64 encoding of the RFC 4034 presentation
+     * <p>Retrieve the signature in the base64 encoding of the RFC 4034 presentation
      * format.
      *
      * @return the base64 encoded signature.
@@ -262,7 +262,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Retrieve the type of this record.
+     * <p>Retrieve the type of this record.
      *
      * @return TYPE.RRSIG, constant for every instance of this record type.
      */
@@ -272,7 +272,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Write the RDATA of this record.
+     * <p>Write the RDATA of this record.
      *
      * @param dos the stream to write to.
      * @throws IOException if an I/O error occurs.
@@ -284,7 +284,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Write the RRSIG RDATA without the trailing signature, which is the part a
+     * <p>Write the RRSIG RDATA without the trailing signature, which is the part a
      * validator has to feed into the signature calculation.
      *
      * @param dos the stream to write to.
@@ -303,7 +303,7 @@ public class RRSIG extends Data {
     }
 
     /**
-     * Format this record in the presentation format of RFC 4034.
+     * <p>Format this record in the presentation format of RFC 4034.
      *
      * @return a single line holding the covered type, algorithm, label count,
      *         TTL, both validity times, key tag, signer name and signature.

@@ -13,7 +13,7 @@ import net.i2p.data.KeysAndCert;
  */
 
 /**
- * Defines the unique identifier of a router, including any certificate or
+ * <p>Defines the unique identifier of a router, including any certificate or
  * public key.
  * <p>
  * As of 0.9.9 this data structure is immutable after the two keys and the certificate
@@ -24,13 +24,13 @@ import net.i2p.data.KeysAndCert;
 public class RouterIdentity extends KeysAndCert {
 
     /**
-     * Both keys and the certificate are inherited from {@link KeysAndCert} and stay null until
+     * <p>Both keys and the certificate are inherited from {@link KeysAndCert} and stay null until
      * readBytes() or a subclass sets them, so a fresh identity carries no identity yet.
      */
     public RouterIdentity() {}
 
     /**
-     * This router specified that they should not be used as a part of a tunnel,
+     * <p>This router specified that they should not be used as a part of a tunnel,
      * nor queried for the netDb, and that disclosure of their contact information
      * should be limited.
      * <p>

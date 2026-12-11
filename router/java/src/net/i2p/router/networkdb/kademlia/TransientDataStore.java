@@ -30,7 +30,7 @@ import net.i2p.router.transport.TransportImpl;
 import net.i2p.util.Log;
 
 /**
- * In-memory network database storage implementation.
+ * <p>In-memory network database storage implementation.
  * <p>
  * Provides volatile storage for database entries with no persistence to disk.
  * Optimized for fast access and low memory footprint with concurrent operations
@@ -46,20 +46,20 @@ import net.i2p.util.Log;
  */
 class TransientDataStore implements DataStore {
     /**
-     * Logger for this data store.
+     * <p>Logger for this data store.
      */
     protected final Log _log;
-    /** Entries held only for this router's uptime. */
+    /** <p>Entries held only for this router's uptime. */
     private final ConcurrentHashMap<Hash, DatabaseEntry> _data;
     /**
-     * Router context this store was constructed with.
+     * <p>Router context this store was constructed with.
      */
     protected final RouterContext _context;
-    /** Peers that have sent bad data. */
+    /** <p>Peers that have sent bad data. */
     private final BanLogger _banLogger;
 
     /**
-     * Build an empty volatile store, pre-sizing the entry map and the ban logger.
+     * <p>Build an empty volatile store, pre-sizing the entry map and the ban logger.
      *
      * @param ctx router context supplying the log manager and initializing the ban logger
      */
@@ -72,23 +72,23 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * Whether the data store is initialized.
+     * <p>Whether the data store is initialized.
      *
      * @return always true, an in-memory store has nothing to initialize
      */
     @Override
     public boolean isInitialized() {return true;}
     /**
-     * Clear the in-memory store.
+     * <p>Clear the in-memory store.
      */
     public void stop() {_data.clear();}
     /**
-     * No-op - the in-memory store has no external state to rescan.
+     * <p>No-op - the in-memory store has no external state to rescan.
      */
     public void rescan() { /* No-op - in-memory store has no external state to rescan */ }
 
     /**
-     * Entries currently stored.
+     * <p>Entries currently stored.
      *
      * @return total size (RI and LS)
      * @since 0.8.8
@@ -97,7 +97,7 @@ class TransientDataStore implements DataStore {
     public int size() {return _data.size();}
 
     /**
-     * Keys of all stored entries.
+     * <p>Keys of all stored entries.
      *
      * @return Unmodifiable view, not a copy
      */
@@ -107,7 +107,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * All stored entries.
+     * <p>All stored entries.
      *
      * @return Unmodifiable view, not a copy
      * @since 0.8.3
@@ -118,7 +118,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * All stored entries as key-value pairs.
+     * <p>All stored entries as key-value pairs.
      *
      * @return Unmodifiable view, not a copy
      * @since 0.8.3
@@ -128,7 +128,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * For PersistentDataStore only - don't use here.
+     * <p>For PersistentDataStore only - don't use here.
      * @throws UnsupportedOperationException always, this store has no persistence layer
      */
     @Override
@@ -137,7 +137,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * The entry for the key, or null if not found.
+     * <p>The entry for the key, or null if not found.
      *
      * @param key the hash to look up
      * @return the entry or null
@@ -148,7 +148,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * Whether the data store contains the key.
+     * <p>Whether the data store contains the key.
      *
      * @return true if an entry is held for {@code key}
      */
@@ -158,7 +158,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * Number of lease sets in the store.
+     * <p>Number of lease sets in the store.
      */
     public int countLeaseSets() {
         int count = 0;
@@ -169,7 +169,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * For PersistentDataStore only - don't use here.
+     * <p>For PersistentDataStore only - don't use here.
      * @throws UnsupportedOperationException always, this store has no persistence layer
      */
     public boolean put(Hash key, DatabaseEntry data, boolean persist) {
@@ -177,7 +177,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * Store an entry, replacing any previous one for the key.
+     * <p>Store an entry, replacing any previous one for the key.
      *
      * @param data must be validated before here
      * @return true only if the entry was stored; false for null data, a
@@ -321,7 +321,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * Unconditionally store, bypass all newer/older checks.
+     * <p>Unconditionally store, bypass all newer/older checks.
      *
      * @param key non-null
      * @param data non-null
@@ -335,7 +335,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * Debug string listing all stored entries.
+     * <p>Debug string listing all stored entries.
      */
     @Override
     public String toString() {
@@ -351,7 +351,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * For PersistentDataStore only - don't use here.
+     * <p>For PersistentDataStore only - don't use here.
      * @throws UnsupportedOperationException always, this store has no persistence layer
      */
     public DatabaseEntry remove(Hash key, boolean persist) {
@@ -359,7 +359,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * Remove and return the entry for the key.
+     * <p>Remove and return the entry for the key.
      *
      * @param key the hash to remove
      * @return the removed entry, or null if not found
@@ -369,7 +369,7 @@ class TransientDataStore implements DataStore {
     }
 
     /**
-     * True if the router offers the capability.
+     * <p>True if the router offers the capability.
      *
      * @param ri the router to check
      * @param capability the capability letter to look for

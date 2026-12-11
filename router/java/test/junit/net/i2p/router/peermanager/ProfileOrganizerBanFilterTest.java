@@ -27,7 +27,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests that no selection path can hand out a banlisted peer.
+ * <p>Tests that no selection path can hand out a banlisted peer.
  *
  * <p>Motivation: {@code BuildHandler} drops tunnel requests whose next hop is
  * banned, and a burst of those warnings says peer selection handed out peers the
@@ -47,7 +47,7 @@ import org.junit.Test;
 public class ProfileOrganizerBanFilterTest {
 
     /**
-     * Runs the ban-filter cases; it holds only the peers one test banned.
+     * <p>Runs the ban-filter cases; it holds only the peers one test banned.
      *
      * @since 0.9.72+
      */
@@ -56,11 +56,11 @@ public class ProfileOrganizerBanFilterTest {
     private static RouterContext _ctx;
     private static ProfileOrganizer _org;
 
-    /** Peers banned by a test, so a shared RouterContext is left clean. */
+    /** <p>Peers banned by a test, so a shared RouterContext is left clean. */
     private final Set<Hash> _banned = new HashSet<>();
 
     /**
-     * Grabs the router context and the organizer under test, and skips the class
+     * <p>Grabs the router context and the organizer under test, and skips the class
      * entirely when the suite runs without a context.
      *
      * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
@@ -73,7 +73,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * Lifts every ban a case minted, so a banlisted peer cannot leak into the
+     * <p>Lifts every ban a case minted, so a banlisted peer cannot leak into the
      * next case through the shared context.
      */
     @After
@@ -130,7 +130,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * Registers a selectable peer: valid RouterInfo in netdb plus a profile.
+     * <p>Registers a selectable peer: valid RouterInfo in netdb plus a profile.
      *
      * @param seed the byte pattern written into this peer's keys, making its identity unique
      * @return the {@link Hash} of the peer, as the selection calls know it
@@ -150,7 +150,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * The core contract, on the direct entry point every path funnels through:
+     * <p>The core contract, on the direct entry point every path funnels through:
      * selectable before the ban, not selectable after it.
      *
      * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
@@ -166,7 +166,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * The last-resort pool is the path most likely to bypass a gate, because it
+     * <p>The last-resort pool is the path most likely to bypass a gate, because it
      * runs when the tiers could not supply enough peers and is documented as
      * willing to consider peers the tier drawers would reject.
      *
@@ -185,7 +185,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * Passing a null exclusion set must not disable ban filtering. The gate is
+     * <p>Passing a null exclusion set must not disable ban filtering. The gate is
      * documented as independent of the exclusion set, because a caller handing
      * over a plain set used to reduce {@code contains()} to a membership test
      * and silently skip the banlist.
@@ -207,7 +207,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * Repeated scans must stay clean: selection retries, it does not ask once.
+     * <p>Repeated scans must stay clean: selection retries, it does not ask once.
      *
      * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
      */
@@ -224,7 +224,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * Lifting the ban must clear the banlist entry itself.
+     * <p>Lifting the ban must clear the banlist entry itself.
      *
      * <p>Deliberately asserts the banlist rather than selectability: banning has
      * side effects beyond the entry (the peer is dropped from transport state),
@@ -245,7 +245,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * The rejection log needs the ban cause: without it a burst of
+     * <p>The rejection log needs the ban cause: without it a burst of
      * {@code tunnel.buildBanHit} cannot be attributed to whichever subsystem is
      * banning peers, and the only alternative is temporary logging in each.
      *
@@ -259,7 +259,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * A cause written for translation carries {@code {0}} and keeps its value in
+     * <p>A cause written for translation carries {@code {0}} and keeps its value in
      * the entry's code, so the diagnostic fills the placeholder rather than
      * reporting the bare code - "1m" on its own says nothing about the ban. The
      * cause is stored in the form the transports write it, with no console
@@ -277,7 +277,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * Markup a caller leaves in a stored cause comes back as written. The
+     * <p>Markup a caller leaves in a stored cause comes back as written. The
      * console's arrow marker between subject and reason was dropped from the
      * formatter because no producer writes it, so a cause carrying it is a
      * producer putting HTML into a value that also goes into a log line - and
@@ -293,7 +293,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * No cause accessor value when there is no standing ban, so callers can test null once.
+     * <p>No cause accessor value when there is no standing ban, so callers can test null once.
      *
      * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
      */
@@ -304,7 +304,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * A lifted ban must stop reporting a cause.
+     * <p>A lifted ban must stop reporting a cause.
      *
      * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
      */
@@ -318,7 +318,7 @@ public class ProfileOrganizerBanFilterTest {
     }
 
     /**
-     * The gate must be per peer, not a global kill switch: banning one peer has
+     * <p>The gate must be per peer, not a global kill switch: banning one peer has
      * to leave every other candidate selectable, or a single ban would silently
      * empty the pool and look exactly like the starvation this gate exists to
      * avoid.

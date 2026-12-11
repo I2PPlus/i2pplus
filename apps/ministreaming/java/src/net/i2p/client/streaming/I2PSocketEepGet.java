@@ -22,7 +22,7 @@ import net.i2p.util.EepGet;
 import net.i2p.util.SocketTimeout;
 
 /**
- * Fetch a URL using a socket from the supplied I2PSocketManager.
+ * <p>Fetch a URL using a socket from the supplied I2PSocketManager.
  * Hostname must resolve to an i2p destination - no routing to an outproxy.
  * Does not support response gzip decompression (unlike I2PTunnelHTTPProxy) (yet),
  * but of course there is still gzip at the I2CP layer.
@@ -45,18 +45,18 @@ import net.i2p.util.SocketTimeout;
  *
  */
 public class I2PSocketEepGet extends EepGet {
-    /** The manager used to open the connection. */
+    /** <p>The manager used to open the connection. */
     private final I2PSocketManager _socketManager;
-    /** This replaces _proxy in the superclass. Sadly, I2PSocket does not extend Socket. */
+    /** <p>This replaces _proxy in the superclass. Sadly, I2PSocket does not extend Socket. */
     private I2PSocket _socket;
 
-    /** From ConnectionOptions. */
+    /** <p>From ConnectionOptions. */
     private static final String PROP_CONNECT_DELAY = "i2p.streaming.connectDelay";
-    /** Default milliseconds to wait before connecting */
+    /** <p>Default milliseconds to wait before connecting */
     private static final String CONNECT_DELAY = "500";
 
     /**
-     * Creates an I2PSocketEepGet with default size limits.
+     * <p>Creates an I2PSocketEepGet with default size limits.
      *
      * @param ctx the I2P app context
      * @param mgr the socket manager
@@ -69,7 +69,7 @@ public class I2PSocketEepGet extends EepGet {
     }
 
     /**
-     * Creates an I2PSocketEepGet with full configuration.
+     * <p>Creates an I2PSocketEepGet with full configuration.
      *
      * @param ctx the I2P app context
      * @param mgr the socket manager
@@ -87,6 +87,7 @@ public class I2PSocketEepGet extends EepGet {
     }
 
     /**
+     * <p>
      * We have to override this to close _socket, since we can't use _proxy in super as the I2PSocket.
      */
     @Override
@@ -102,7 +103,7 @@ public class I2PSocketEepGet extends EepGet {
     }
 
     /**
-     * Overridden to disable inline gunzipping.
+     * <p>Overridden to disable inline gunzipping.
      * @since 0.8.10
      */
     @Override
@@ -115,7 +116,7 @@ public class I2PSocketEepGet extends EepGet {
     }
 
     /**
-     * Look up the address, get a socket from the I2PSocketManager supplied in the constructor,
+     * <p>Look up the address, get a socket from the I2PSocketManager supplied in the constructor,
      * and send the request.
      *
      * @param timeout connect and inactivity timeout, used to detect hung connections
@@ -239,7 +240,7 @@ public class I2PSocketEepGet extends EepGet {
     }
 
     /**
-     * Guess we have to override this since
+     * <p>Guess we have to override this since
      * super doesn't strip the http://host from the GET line
      * which hoses some servers (opentracker)
      * HTTP proxy was kind enough to do this for us.

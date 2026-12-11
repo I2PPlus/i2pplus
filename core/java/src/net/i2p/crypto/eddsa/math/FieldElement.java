@@ -3,20 +3,20 @@ package net.i2p.crypto.eddsa.math;
 import java.io.Serializable;
 
 /**
- * Represents an element in a finite field of order $2^{b}-3$.
+ * <p>Represents an element in a finite field of order $2^{b}-3$.
  * Note: concrete subclasses must implement hashCode() and equals().
  *
  * @since 0.9.15
  */
 public abstract class FieldElement implements Serializable {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1239527465875676L;
 
-    /** The field this element belongs to. */
+    /** <p>The field this element belongs to. */
     protected final Field f;
 
     /**
-     * Creates a new field element in the specified field.
+     * <p>Creates a new field element in the specified field.
      *
      * @param f the field this element belongs to
      * @throws IllegalArgumentException if f is null
@@ -29,7 +29,7 @@ public abstract class FieldElement implements Serializable {
     }
 
     /**
-     * Encode a FieldElement in its $(b-1)$-bit encoding.
+     * <p>Encode a FieldElement in its $(b-1)$-bit encoding.
      *
      * @return the $(b-1)$-bit encoding of this FieldElement
      */
@@ -38,14 +38,14 @@ public abstract class FieldElement implements Serializable {
     }
 
     /**
-     * Checks if this field element is non-zero.
+     * <p>Checks if this field element is non-zero.
      *
      * @return true if this element is not equal to zero, false otherwise
      */
     public abstract boolean isNonZero();
 
     /**
-     * Checks if this field element is negative.
+     * <p>Checks if this field element is negative.
      * Negative is defined as the least significant bit being 1.
      *
      * @return true if this element is negative, false otherwise
@@ -55,7 +55,7 @@ public abstract class FieldElement implements Serializable {
     }
 
     /**
-     * Adds another field element to this one.
+     * <p>Adds another field element to this one.
      *
      * @param val the field element to add
      * @return the sum of this element and val
@@ -63,7 +63,7 @@ public abstract class FieldElement implements Serializable {
     public abstract FieldElement add(FieldElement val);
 
     /**
-     * Adds one to this field element.
+     * <p>Adds one to this field element.
      *
      * @return this element plus one
      */
@@ -72,7 +72,7 @@ public abstract class FieldElement implements Serializable {
     }
 
     /**
-     * Subtracts another field element from this one.
+     * <p>Subtracts another field element from this one.
      *
      * @param val the field element to subtract
      * @return the difference of this element and val
@@ -80,7 +80,7 @@ public abstract class FieldElement implements Serializable {
     public abstract FieldElement subtract(FieldElement val);
 
     /**
-     * Subtracts one from this field element.
+     * <p>Subtracts one from this field element.
      *
      * @return this element minus one
      */
@@ -89,14 +89,14 @@ public abstract class FieldElement implements Serializable {
     }
 
     /**
-     * Negates this field element.
+     * <p>Negates this field element.
      *
      * @return the negation of this element
      */
     public abstract FieldElement negate();
 
     /**
-     * Divides this field element by another one.
+     * <p>Divides this field element by another one.
      *
      * @param val the divisor; it must be non-zero, since it is inverted
      * @return this element divided by val
@@ -106,7 +106,7 @@ public abstract class FieldElement implements Serializable {
     }
 
     /**
-     * Multiplies this field element by another one.
+     * <p>Multiplies this field element by another one.
      *
      * @param val the field element to multiply by; implementations cast it to their own type
      * @return the product of this element and val
@@ -114,21 +114,21 @@ public abstract class FieldElement implements Serializable {
     public abstract FieldElement multiply(FieldElement val);
 
     /**
-     * Squares this field element.
+     * <p>Squares this field element.
      *
      * @return this element squared
      */
     public abstract FieldElement square();
 
     /**
-     * Squares this field element and doubles the result.
+     * <p>Squares this field element and doubles the result.
      *
      * @return (this element squared) * 2
      */
     public abstract FieldElement squareAndDouble();
 
     /**
-     * Computes the multiplicative inverse of this field element.
+     * <p>Computes the multiplicative inverse of this field element.
      *
      * @return the multiplicative inverse of this element
      * @throws ArithmeticException if this element is zero
@@ -136,14 +136,14 @@ public abstract class FieldElement implements Serializable {
     public abstract FieldElement invert();
 
     /**
-     * Raises this field element to the power of $2^{252} - 3$.
+     * <p>Raises this field element to the power of $2^{252} - 3$.
      *
      * @return this element raised to the power of $2^{252} - 3$
      */
     public abstract FieldElement pow22523();
 
     /**
-     * Conditional move - sets this element to val if b is 1, otherwise leaves it unchanged.
+     * <p>Conditional move - sets this element to val if b is 1, otherwise leaves it unchanged.
      *
      * @param val the field element to potentially assign
      * @param b the condition: 1 means assign val, 0 means keep this element

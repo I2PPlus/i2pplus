@@ -9,26 +9,26 @@ import java.io.InputStream;
 import java.util.Arrays;
 
 /**
- * Simple lookahead buffer to keep the last K bytes in reserve,
+ * <p>Simple lookahead buffer to keep the last K bytes in reserve,
  * configured to easily be reused.  Currently only used by the
  * ResettableGZIPInputStream.
  */
 public class LookaheadInputStream extends FilterInputStream {
-    /** True once the footer has been seen. */
+    /** <p>True once the footer has been seen. */
     private boolean _eofReached;
-        /** The footer bytes to watch for. */
+        /** <p>The footer bytes to watch for. */
     private final byte[] _footerLookahead;
-    /** Scratch space for moving the trailing bytes during an in-place bulk read. */
+    /** <p>Scratch space for moving the trailing bytes during an in-place bulk read. */
     private final byte[] _readAhead;
-    /** Length of the footer to look ahead for. */
+    /** <p>Length of the footer to look ahead for. */
     private final int size;
-    /** Next footer byte to read. */
+    /** <p>Next footer byte to read. */
     private int index;
-    /** Empty stream returned once the footer has been reached. */
+    /** <p>Empty stream returned once the footer has been reached. */
     private static final InputStream _fakeInputStream = new ByteArrayInputStream(new byte[0]);
 
     /**
-     * Configure a stream that hides a number of bytes from the reader.
+     * <p>Configure a stream that hides a number of bytes from the reader.
      * The last n bytes will never be available from {@link #read()},
      * they can only be obtained from {@link #getFooter()}.
      * <p>
@@ -44,7 +44,7 @@ public class LookaheadInputStream extends FilterInputStream {
     }
 
     /**
-     * Whether the end of the stream has been reached.
+     * <p>Whether the end of the stream has been reached.
      * @return whether EOF has been reached
      */
     public boolean getEOFReached() {
@@ -52,7 +52,7 @@ public class LookaheadInputStream extends FilterInputStream {
     }
 
     /**
-     * Start the LookaheadInputStream with the given input stream.
+     * <p>Start the LookaheadInputStream with the given input stream.
      * Resets everything if the LookaheadInputStream was previously used.
      * WARNING - blocking until lookaheadSize bytes are read!
      * <p>
@@ -94,7 +94,7 @@ public class LookaheadInputStream extends FilterInputStream {
     }
 
     /**
-     * Reads into the caller's array in one pass instead of one byte at a time,
+     * <p>Reads into the caller's array in one pass instead of one byte at a time,
      * then rotates the footer out of the way in place. The count returned is what
      * the underlying stream returned, which may be fewer than {@code len} - legal
      * for an InputStream, and the only caller, the gzip stream in this package,
@@ -153,7 +153,7 @@ public class LookaheadInputStream extends FilterInputStream {
     }
 
     /**
-     * Grab the lookahead footer.
+     * <p>Grab the lookahead footer.
      * This will be of size lookaheadsize given in constructor.
      * The last byte received will be in the last byte of the array.
      *
@@ -168,7 +168,7 @@ public class LookaheadInputStream extends FilterInputStream {
     }
 
     /**
-     * Skip forward, respecting the lookahead buffer.
+     * <p>Skip forward, respecting the lookahead buffer.
      *
      * @since 0.9.33
      */

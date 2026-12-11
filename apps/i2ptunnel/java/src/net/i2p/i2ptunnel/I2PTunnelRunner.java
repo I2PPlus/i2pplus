@@ -36,7 +36,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.ThreadNames;
 
 /**
- * Thread that forwards traffic between an I2PSocket and a TCP Socket.
+ * <p>Thread that forwards traffic between an I2PSocket and a TCP Socket.
  * <p>
  * I2PTunnelRunner implements the core bidirectional data forwarding between
  * I2P and TCP network connections. Operates two StreamForwarders: the
@@ -68,23 +68,23 @@ import net.i2p.util.ThreadNames;
  * @see I2PTunnelServer
  */
 public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
-    /** The runner's logger, from the global context's log manager. */
+    /** <p>The runner's logger, from the global context's log manager. */
     protected final Log _log;
-    /** Counter numbering the tunnel runners. */
-    /** The runner thread numbers, harvested back when a runner's run() ends. */
+    /** <p>Counter numbering the tunnel runners. */
+    /** <p>The runner thread numbers, harvested back when a runner's run() ends. */
     private static final ThreadNames.Pool _runnerNames = new ThreadNames.Pool();
-    /** This runner's id, for the logs. */
+    /** <p>This runner's id, for the logs. */
     private final int _runnerId;
     /**
-     * Max bytes streamed in a packet - smaller ones might be filled up to this size.
+     * <p>Max bytes streamed in a packet - smaller ones might be filled up to this size.
      * Larger ones are not split (at least not on Sun's impl of BufferedOutputStream),
      * but that is the streaming api's job...
      */
     static final int MAX_PACKET_SIZE = 4 * 1024;
-    /** Network buffer size for buffered streams. */
+    /** <p>Network buffer size for buffered streams. */
     static final int NETWORK_BUFFER_SIZE = MAX_PACKET_SIZE * 8;
     /**
-     * Max number of consecutive <em>no-progress</em> cycles (stalls) the outer
+     * <p>Max number of consecutive <em>no-progress</em> cycles (stalls) the outer
      * empty-response / body-resume reconnect loop may invoke the callback for.
      * The callback's own for-loop handles connect-failure backoff, but when the
      * destination is reachable yet always sends zero bytes, each cycle succeeds
@@ -99,7 +99,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final int MAX_EMPTY_RECONNECT_CYCLES = 4;
     /**
-     * Absolute safety cap on total body-resume cycles regardless of progress.
+     * <p>Absolute safety cap on total body-resume cycles regardless of progress.
      * Progress resets the stall budget ({@link #MAX_EMPTY_RECONNECT_CYCLES})
      * so a slowly-advancing transfer is never abandoned mid-body for lack of
      * progress, but a pathological trickle (one byte per cycle forever) must
@@ -110,7 +110,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final int MAX_RESUME_CYCLES = 32;
     /**
-     * Entity-size unit for retry-budget ramping: size-scaled limits gain one
+     * <p>Entity-size unit for retry-budget ramping: size-scaled limits gain one
      * cycle (or connect attempt) per this many bytes of Content-Length.
      * Entities smaller than this keep the baseline caps untouched.
      *
@@ -118,7 +118,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final long RETRY_RAMP_UNIT_BYTES = 1024 * 1024;
     /**
-     * Multiplier applied to a baseline budget to cap the size-scaled ramps.
+     * <p>Multiplier applied to a baseline budget to cap the size-scaled ramps.
      * The historical caps were 8x baseline under a 4MB ramp unit, i.e. 7x
      * baseline of headroom.  The 1MB unit is 4x finer, so preserving the same
      * saturation sizes (112MB for the stall budget, 896MB for the total
@@ -128,7 +128,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final int SCALED_CAP_MULTIPLIER = 29;
     /**
-     * Hard cap on the size-scaled stall budget
+     * <p>Hard cap on the size-scaled stall budget
      * ({@link #SCALED_CAP_MULTIPLIER} times baseline), bounding
      * worst-case browser wait when the destination is genuinely stuck.
      *
@@ -136,7 +136,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final int MAX_SCALED_STALL_CYCLES = MAX_EMPTY_RECONNECT_CYCLES * SCALED_CAP_MULTIPLIER;
     /**
-     * Hard cap on the size-scaled total cycle budget
+     * <p>Hard cap on the size-scaled total cycle budget
      * ({@link #SCALED_CAP_MULTIPLIER} times baseline).
      *
      * @since 0.9.71+
@@ -144,7 +144,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static final int MAX_SCALED_RESUME_CYCLES = MAX_RESUME_CYCLES * SCALED_CAP_MULTIPLIER;
 
     /**
-     * Sentinel for "no wall-clock deadline", matching
+     * <p>Sentinel for "no wall-clock deadline", matching
      * {@code I2PTunnelClientBase.NO_DEADLINE}.
      *
      * @since 0.9.71+
@@ -152,7 +152,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static final long NO_DEADLINE = -1;
 
     /**
-     * No-progress wall-clock window on one entity's resume/reconnect
+     * <p>No-progress wall-clock window on one entity's resume/reconnect
      * sequence (ms), independent of Content-Length.
      * <p>The cycle caps in {@link #stallCycleLimit(long)} and
      * {@link #totalCycleLimit(long)} bound attempt <i>count</i>, but each
@@ -175,7 +175,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static final long RESUME_DEADLINE_MS = 30 * 60 * 1000;
 
     /**
-     * Absolute ceiling on one entity's resume/reconnect sequence (ms) that
+     * <p>Absolute ceiling on one entity's resume/reconnect sequence (ms) that
      * progress-sliding of {@link #RESUME_DEADLINE_MS} can never pass.
      * <p>Without it, a destination that dribbles a few bytes per attempt
      * forever could hold a runner and its sockets indefinitely; the sliding
@@ -189,7 +189,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static final long RESUME_BACKSTOP_MS = 4 * 60 * 60 * 1000;
 
     /**
-     * Largest Content-Length that may enlarge the retry ramp (bytes).
+     * <p>Largest Content-Length that may enlarge the retry ramp (bytes).
      * <p>The ramp exists because a genuinely long transfer survives
      * proportionally more tunnel-pool churn than a small file. A
      * Content-Length beyond this is not a long transfer, it is an upstream
@@ -203,56 +203,56 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static final long RETRY_RAMP_MAX_BYTES = 1024L * 1024L * 1024L;
 
     /**
-     * Base delay before empty-retry cycle N+1 (ms). Combined with exponential
+     * <p>Base delay before empty-retry cycle N+1 (ms). Combined with exponential
      * growth this keeps successful-connect-but-empty retries from spinning
      * back-to-back and stampeding the remote SYN-burst gate.
      * @since 0.9.71+
      */
     static final long EMPTY_CYCLE_BASE_DELAY_MS = 150;
     /**
-     * Cap for empty-retry inter-cycle delay (ms).
+     * <p>Cap for empty-retry inter-cycle delay (ms).
      *
      * @since 0.9.71+
      */
     static final long EMPTY_CYCLE_MAX_DELAY_MS = 1200;
     /**
-     * Per-dest race token bucket capacity (SYNs worth of budget).
+     * <p>Per-dest race token bucket capacity (SYNs worth of budget).
      *
      * @since 0.9.71+
      */
     static final int RACE_TOKENS_MAX = 6;
     /**
-     * Token refill rate: tokens per second, keyed per remote dest.
+     * <p>Token refill rate: tokens per second, keyed per remote dest.
      *
      * @since 0.9.71+
      */
     static final int RACE_REFILL_PER_SEC = 6;
     /**
-     * Budget cost of one dual-race open (two SYNs).
+     * <p>Budget cost of one dual-race open (two SYNs).
      *
      * @since 0.9.71+
      */
     static final int RACE_COST_TOKENS = 2;
     /**
-     * Budget cost of one single-socket open on the empty path.
+     * <p>Budget cost of one single-socket open on the empty path.
      *
      * @since 0.9.71+
      */
     static final int SINGLE_COST_TOKENS = 1;
     /**
-     * Stagger between the two race connects (ms) to avoid same-tick double SYN.
+     * <p>Stagger between the two race connects (ms) to avoid same-tick double SYN.
      *
      * @since 0.9.71+
      */
     static final long RACE_STAGGER_MS = 100;
     /**
-     * Overall wait for a race winner's first response byte (ms).
+     * <p>Overall wait for a race winner's first response byte (ms).
      *
      * @since 0.9.71+
      */
     static final long EMPTY_RACE_TIMEOUT_MS = 30 * 1000;
     /**
-     * How many empty-response cycles may pay for a dual race.
+     * <p>How many empty-response cycles may pay for a dual race.
      * <p>One. The race is a bet on the path — one of two fresh tunnels is
      * healthy, the other black-holes — and one bet per attempt is enough to
      * test that. A cycle that follows a raced cycle has already watched two
@@ -266,7 +266,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final int EMPTY_RACE_MAX_CYCLE = 1;
     /**
-     * Upstream silence (ms) after a request write before the runner races
+     * <p>Upstream silence (ms) after a request write before the runner races
      * fresh sockets against the still-open primary connection.
      * <p>The full {@link #INITIAL_RESPONSE_TIMEOUT_MS} (120s) is the right
      * give-up bound for a slow-but-live peer, but it is the wrong bound for
@@ -282,14 +282,14 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final long EARLY_RACE_RESPONSE_TIMEOUT_MS = 20 * 1000;
     /**
-     * Effective early-race silence threshold (ms), read per watchdog tick.
+     * <p>Effective early-race silence threshold (ms), read per watchdog tick.
      * Non-positive disables the early race (the 120s close still applies).
      * Test hook; do not modify in production.
      * @since 0.9.72+
      */
     static volatile long earlyRaceResponseTimeoutMs = EARLY_RACE_RESPONSE_TIMEOUT_MS;
     /**
-     * No-bytes read timeout (ms) once a response body has started streaming.
+     * <p>No-bytes read timeout (ms) once a response body has started streaming.
      * Armed after the first body byte so a black-holed tunnel fails over to
      * Range resume instead of pinning the runner for the full browser window.
      * @since 0.9.71+
@@ -297,7 +297,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static final long BODY_STALL_READ_TIMEOUT_MS = 30 * 1000;
 
     /**
-     * Sample periods for the body-transfer stats. A stalled download is a
+     * <p>Sample periods for the body-transfer stats. A stalled download is a
      * per-transfer event, so the one-minute view is the one that shows whether
      * it is happening now, and the hour view is what an operator compares
      * against the transfers that finished.
@@ -305,7 +305,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     private static final long[] BODY_RATES = {
         RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
     /**
-     * Deadline for the very first response byte after a request is written
+     * <p>Deadline for the very first response byte after a request is written
      * upstream (ms). Without it, a peer that accepts the connection but never
      * sends a byte pins the runner forever: the body stall timeout is only
      * armed after the first byte and streaming inactivity is disabled for
@@ -319,14 +319,14 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     static final long INITIAL_RESPONSE_TIMEOUT_MS = 120 * 1000;
     /**
-     * Watchdog poll interval (ms); SimpleTimer2 rejects periods under 5s.
+     * <p>Watchdog poll interval (ms); SimpleTimer2 rejects periods under 5s.
      *
      * @since 0.9.71+
      */
     static final long INITIAL_WATCHDOG_POLL_MS = 5 * 1000;
 
     /**
-     * Maximum a single write toward the local browser may block (ms) before
+     * <p>Maximum a single write toward the local browser may block (ms) before
      * the connection is torn down.
      * <p>Java sockets have no write timeout: a browser that stops reading
      * (full receive window, wedged tab) leaves the receive forwarder parked
@@ -341,7 +341,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static final long BROWSER_WRITE_STALL_MS = 60 * 1000;
 
     /**
-     * Effective browser-write stall threshold (ms), read per watchdog tick.
+     * <p>Effective browser-write stall threshold (ms), read per watchdog tick.
      * Non-positive disables the watchdog entirely. Test hook; do not
      * modify in production.
      * @since 0.9.72+
@@ -349,7 +349,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static volatile long browserWriteStallMs = BROWSER_WRITE_STALL_MS;
 
     /**
-     * Whether a browser-facing write has been in flight past the stall
+     * <p>Whether a browser-facing write has been in flight past the stall
      * threshold (pure predicate).
      *
      * @param writeStartedMs epoch-ms the in-flight write began, 0 when no
@@ -364,7 +364,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Delay before empty-retry cycle {@code cycle} (1-based, after the cycle
+     * <p>Delay before empty-retry cycle {@code cycle} (1-based, after the cycle
      * counter has been incremented). Cycle 1 races immediately (the prior
      * attempt already failed). Later cycles back off exponentially so a
      * reachable-but-empty dest cannot spin at full rate.
@@ -381,7 +381,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Effective first-response deadline (ms), read per watchdog tick.
+     * <p>Effective first-response deadline (ms), read per watchdog tick.
      * Non-positive disables the watchdog entirely. Test hook; do not
      * modify in production.
      * @since 0.9.71+
@@ -389,7 +389,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     static volatile long initialResponseTimeoutMs = INITIAL_RESPONSE_TIMEOUT_MS;
 
     /**
-     * Whether the first-response deadline has elapsed for the current
+     * <p>Whether the first-response deadline has elapsed for the current
      * request attempt (pure predicate).
      * <p>The deadline only ever arms before the first response byte: once
      * any upstream byte has arrived the watchdog retires permanently and
@@ -412,7 +412,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether the early reconnect race is due for the current request
+     * <p>Whether the early reconnect race is due for the current request
      * attempt (pure predicate).
      * <p>Same arming conditions as {@link #initialResponseExpired} — armed
      * only before the first response byte and only after a request was
@@ -435,7 +435,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Refill a per-dest race token bucket in place. State is
+     * <p>Refill a per-dest race token bucket in place. State is
      * {@code {tokensMilli, lastRefillMs}}; tokens are held in milli-units so
      * a whole-second refill can be applied from a millisecond delta without
      * truncation to zero.
@@ -456,7 +456,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Try to consume {@code costTokens} from the race budget, refilling first.
+     * <p>Try to consume {@code costTokens} from the race budget, refilling first.
      * Insufficient balance leaves the bucket unchanged and returns false.
      *
      * @param state non-null {@code long[2]} bucket, updated in place when consumed
@@ -475,7 +475,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether an empty-response cycle may ask the callback for a dual race.
+     * <p>Whether an empty-response cycle may ask the callback for a dual race.
      * <p>Pure decision; {@link #EMPTY_RACE_MAX_CYCLE} is why the answer is no
      * past the first cycle. The early race is a dual race too, so when it has
      * already fired for this attempt the attempt has spent its one race and the
@@ -494,7 +494,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Size-scaled cap on consecutive no-progress resume cycles.
+     * <p>Size-scaled cap on consecutive no-progress resume cycles.
      * <p>A long transfer lives through proportionally more tunnel-pool churn
      * than a small file, so the stall budget ramps by one cycle per
      * {@link #RETRY_RAMP_UNIT_BYTES} of the entity's verified Content-Length.
@@ -512,7 +512,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Size-scaled cap on total body-resume cycles regardless of progress.
+     * <p>Size-scaled cap on total body-resume cycles regardless of progress.
      * <p>Progress resets the stall counter, but every resume attempt counts
      * against this absolute cap, so it must grow with the entity the same way
      * {@link #stallCycleLimit(long)} does: one cycle per
@@ -529,7 +529,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether a resume sequence has run past its wall-clock deadline. Pure
+     * <p>Whether a resume sequence has run past its wall-clock deadline. Pure
      * decision so the bound can be pinned without a live transfer.
      * <p>The cycle caps in {@link #stallCycleLimit(long)} and
      * {@link #totalCycleLimit(long)} bound attempt <i>count</i>, not elapsed
@@ -550,7 +550,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Shared size-scaled cycle cap. Pure so both limits stay pinned by one
+     * <p>Shared size-scaled cycle cap. Pure so both limits stay pinned by one
      * set of tests and neither can drift back to accepting an unclamped
      * Content-Length.
      *
@@ -570,7 +570,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Progress-based budget for body-resume cycles. Pure decision state so
+     * <p>Progress-based budget for body-resume cycles. Pure decision state so
      * the {@link #resumeIncompleteBody} loop stays thin and tests can pin
      * stall-reset and absolute-cap behaviour without a live transfer.
      * <p>Only consecutive no-progress cycles count against the size-scaled
@@ -588,33 +588,33 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * @since 0.9.71+
      */
     static final class ResumeBudget {
-        /** Watchdog cycles seen with no data. */
+        /** <p>Watchdog cycles seen with no data. */
         private int stallCycles;
-        /** Watchdog cycles counted so far. */
+        /** <p>Watchdog cycles counted so far. */
         private int totalCycles;
-        /** Byte count seen at the last check. */
+        /** <p>Byte count seen at the last check. */
         private long lastBody = -1;
         /**
-         * End of the current no-progress wall-clock window, or
+         * <p>End of the current no-progress wall-clock window, or
          * {@link #NO_DEADLINE}; slid forward by {@link #RESUME_DEADLINE_MS}
          * on each attempt that moves bytes when {@link #slideMs} is set.
          */
         private long deadlineMs;
         /**
-         * Absolute ceiling {@link #deadlineMs} may never slide past, or
+         * <p>Absolute ceiling {@link #deadlineMs} may never slide past, or
          * {@link #NO_DEADLINE} for an absolute (non-sliding) deadline.
          */
         private final long backstopMs;
         /**
-         * How far new progress slides {@link #deadlineMs} forward (ms);
+         * <p>How far new progress slides {@link #deadlineMs} forward (ms);
          * 0 disables sliding and keeps the deadline absolute.
          */
         private final long slideMs;
-        /** The clock for the deadline checks. */
+        /** <p>The clock for the deadline checks. */
         private final Clock _clock;
 
         /**
-         * Budget bounded by cycle caps alone, for callers that want the
+         * <p>Budget bounded by cycle caps alone, for callers that want the
          * historical behaviour and tests that pin the cycle arithmetic.
          */
         ResumeBudget() {
@@ -622,7 +622,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Budget bounded by an absolute wall-clock deadline, so a stalled
+         * <p>Budget bounded by an absolute wall-clock deadline, so a stalled
          * tunnel cannot spend the sequence; the deadline does not slide on
          * progress.
          *
@@ -633,7 +633,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Production constructor: a no-progress window of
+         * <p>Production constructor: a no-progress window of
          * {@link #RESUME_DEADLINE_MS} that slides forward on every attempt
          * that delivers new body bytes, capped by an absolute
          * {@link #RESUME_BACKSTOP_MS} ceiling.
@@ -646,7 +646,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * When a deadline is actually set (so the cycle-only path costs
+         * <p>When a deadline is actually set (so the cycle-only path costs
          * no clock lookup at all). The deadline is absolute: no sliding.
          *
          * @param deadlineMs absolute wall-clock deadline, or {@link #NO_DEADLINE}
@@ -657,7 +657,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Full control of the wall-clock shape, for tests that pin the
+         * <p>Full control of the wall-clock shape, for tests that pin the
          * sliding behaviour directly.
          *
          * @param deadlineMs end of the initial no-progress window, or {@link #NO_DEADLINE}
@@ -674,7 +674,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Consume one resume cycle for the given body progress.
+         * <p>Consume one resume cycle for the given body progress.
          *
          * @param bodyReceived entity-body bytes delivered so far
          * @param contentLength entity Content-Length in bytes, or -1 if
@@ -705,7 +705,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Returns the current time for the watchdog.
+         * <p>Returns the current time for the watchdog.
          *
          * @return the time, in ms
          */
@@ -714,20 +714,20 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Stall cycles consumed so far (including the in-flight one).
+         * <p>Stall cycles consumed so far (including the in-flight one).
          * @return the number of stall cycles this budget has burned
          * @since 0.9.71+
          */
         int getStallCycles() { return stallCycles; }
         /**
-         * Total resume attempts consumed so far.
+         * <p>Total resume attempts consumed so far.
          * @return the number of resume attempts this budget has burned
          * @since 0.9.71+
          */
         int getTotalCycles() { return totalCycles; }
 
         /**
-         * Refund the last consume's stall charge when a resume attempt failed
+         * <p>Refund the last consume's stall charge when a resume attempt failed
          * with a transient status (408/502/503/504) rather than a real stall.
          * A gateway timeout must not eat the empty/stall budget, or the next
          * non-Range retry would be blocked for an unrelated reason.
@@ -743,10 +743,10 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
     }
 
-    /** Plain TCP socket (local or remote endpoint). */
+    /** <p>Plain TCP socket (local or remote endpoint). */
     private final Socket s;
     /**
-     * I2P socket (the tunnel connection). Non-final so an "empty response"
+     * <p>I2P socket (the tunnel connection). Non-final so an "empty response"
      * reconnect may replace it with a fresh connection while the local browser
      * socket stays open. Only ever reassigned within {@link #run} when a
      * {@link ReconnectCallback} is installed and yields a new connection.
@@ -754,30 +754,30 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * swap when it fires.
      */
     private volatile I2PSocket i2ps;
-    /** Synchronization lock for socket access. */
+    /** <p>Synchronization lock for socket access. */
     private final Object slock;
-    /** Lock for the finish state. */
+    /** <p>Lock for the finish state. */
     private final Object finishLock = new Object();
-    /** True once the session has finished. */
+    /** <p>True once the session has finished. */
     private volatile boolean finished;
-    /** Data to send over I2P before normal forwarding starts. */
+    /** <p>Data to send over I2P before normal forwarding starts. */
     private final byte[] initialI2PData;
-    /** Data to send over TCP before normal forwarding starts. */
+    /** <p>Data to send over TCP before normal forwarding starts. */
     private final byte[] initialSocketData;
-    /** When runner started up. */
+    /** <p>When runner started up. */
     private final long startedOn;
-    /** The I2P sockets this session opened. */
+    /** <p>The I2P sockets this session opened. */
     private final List<I2PSocket> sockList;
-    /** If we die before receiving any data, run this job. */
+    /** <p>If we die before receiving any data, run this job. */
     private final Runnable onTimeout;
-    /** Callback run when the session fails. */
+    /** <p>Callback run when the session fails. */
     private final FailCallback _onFail;
-    /** Callback run when the session succeeds. */
+    /** <p>Callback run when the session succeeds. */
     private SuccessCallback _onSuccess;
-    /** Optional reconnect callback for the empty-response retry; null = never retry. */
+    /** <p>Optional reconnect callback for the empty-response retry; null = never retry. */
     private ReconnectCallback _reconnectCallback;
     /**
-     * Total bytes sent to I2P.
+     * <p>Total bytes sent to I2P.
      * <p>One writer: the two forwarder threads each hold a fixed {@code _toI2P},
      * so the {@code _toI2P} branch gives this field exactly one writer thread and
      * {@link #totalReceived} the other, and neither increment can race itself. The
@@ -785,13 +785,13 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     private volatile long totalSent;
     /**
-     * Total bytes received from I2P.
+     * <p>Total bytes received from I2P.
      * <p>One writer, the forwarder whose {@code _toI2P} is false - see
      * {@link #totalSent} for how the two forwarders split the fields.
      */
     private volatile long totalReceived;
     /**
-     * Epoch-ms the receive forward last went silent mid-body, 0 when no stall
+     * <p>Epoch-ms the receive forward last went silent mid-body, 0 when no stall
      * is awaiting a resume. Set where the read timeout ends a streaming body and
      * cleared by the first byte that arrives afterwards, so the gap measures the
      * resume itself - the part of a stalled download a browser waits for.
@@ -799,38 +799,38 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * @since 0.9.72+
      */
     private volatile long _bodyStalledMs;
-    /** Prevent the no-data failure callback from firing more than once across
+    /** <p>Prevent the no-data failure callback from firing more than once across
      * the synchronous completion block and the exception/finally paths. */
     private boolean _noDataHandled;
     /**
-     * Sliding anchor: epoch-ms of the most recent request-side write upstream.
+     * <p>Sliding anchor: epoch-ms of the most recent request-side write upstream.
      * Refreshed by the toI2P forwarder so a slow upload never trips the
      * initial-response deadline; reset on each empty-response re-send.
      */
     private volatile long _lastRequestWriteMs;
-    /** Epoch-ms of the first response byte, 0 until one arrives; retires the
+    /** <p>Epoch-ms of the first response byte, 0 until one arrives; retires the
      * initial-response watchdog permanently. */
     private volatile long _firstByteMs;
     /**
-     * One-shot latch per request attempt so a fired deadline does not warn
+     * <p>One-shot latch per request attempt so a fired deadline does not warn
      * and close again every watchdog tick; cleared when the anchor slides or
      * a re-send starts a new attempt.
      */
     private volatile boolean _initialDeadlineFired;
     /**
-     * One-shot latch per request attempt: set when the early reconnect race
+     * <p>One-shot latch per request attempt: set when the early reconnect race
      * has been launched, cleared when a request is (re-)written so every
      * fresh attempt may race once.
      */
     private volatile boolean _earlyRaceFired;
     /**
-     * Early-race winner handed from the race thread to run()'s empty-response
+     * <p>Early-race winner handed from the race thread to run()'s empty-response
      * loop; null unless a fresh socket beat the silent primary. Cleared on
      * adoption or in run()'s finally.
      */
     private volatile RaceWin _earlyRaceWin;
     /**
-     * Attempt generation token, bumped on every request (re-)write. The race
+     * <p>Attempt generation token, bumped on every request (re-)write. The race
      * thread captures it at launch and only publishes its winner while the
      * generation is unchanged, so a win for a retired attempt can never be
      * adopted nor close the wrong socket.
@@ -841,30 +841,30 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * believes is current, and it then adopts - or retires - the wrong attempt.
      */
     private final AtomicLong _attemptGen = new AtomicLong();
-    /** Watchdog lifecycle: set on schedule, cleared on cancel, read by the
+    /** <p>Watchdog lifecycle: set on schedule, cleared on cancel, read by the
      * timer thread so a tick racing run()'s finally cannot re-arm. */
     private volatile boolean _initialWatchdogOn;
-    /** Watchdog for the initial connection, kept for cancelling. */
+    /** <p>Watchdog for the initial connection, kept for cancelling. */
     private volatile SimpleTimer2.TimedEvent _initialWatchdog;
-    /** Watchdog for a stalled browser-facing write, kept for cancelling. */
+    /** <p>Watchdog for a stalled browser-facing write, kept for cancelling. */
     private volatile SimpleTimer2.TimedEvent _writeWatchdog;
-    /** Keep I2P socket alive after data transfer. */
+    /** <p>Keep I2P socket alive after data transfer. */
     protected volatile boolean _keepAliveI2P;
-    /** Keep local socket alive after data transfer. */
+    /** <p>Keep local socket alive after data transfer. */
     protected volatile boolean _keepAliveSocket;
-    /** Executor for submitting tasks; null = fallback to new Thread. */
+    /** <p>Executor for submitting tasks; null = fallback to new Thread. */
     private volatile Executor _runnerExecutor;
-    /** Forwarder copying data to I2P. */
+    /** <p>Forwarder copying data to I2P. */
     private volatile StreamForwarder toI2P;
-    /** Forwarder copying data from I2P. */
+    /** <p>Forwarder copying data from I2P. */
     private volatile StreamForwarder fromI2P;
 
     /**
-     * For use in new constructor.
+     * <p>For use in new constructor.
      */
     public interface FailCallback {
         /**
-         * Notified when the tunnel ends without delivering any payload beyond
+         * <p>Notified when the tunnel ends without delivering any payload beyond
          * the initial data, so a dead connection stays distinguishable from a
          * completed one.
          *
@@ -874,15 +874,15 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Callback interface for successful tunnel operation completion.
+     * <p>Callback interface for successful tunnel operation completion.
      */
     public interface SuccessCallback {
-        /** Called on successful completion. */
+        /** <p>Called on successful completion. */
         public void onSuccess();
     }
 
     /**
-     * Callback for reconnecting via a second route when the first attempt
+     * <p>Callback for reconnecting via a second route when the first attempt
      * completes with zero upstream bytes, or dies mid-body with an incomplete
      * Content-Length response (Range resume).
      * <p>Used by the HTTP client proxy to transparently retry an idempotent
@@ -896,7 +896,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     public interface ReconnectCallback {
         /**
-         * Supply the connection an empty or truncated response is retried on.
+         * <p>Supply the connection an empty or truncated response is retried on.
          *
          * @param cause the cause of the empty or mid-body completion, or null
          * @return a freshly connected I2P socket to retry on, or null to give up
@@ -904,7 +904,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         public I2PSocket reconnect(Exception cause);
 
         /**
-         * Open one or two sockets for an empty-response retry. Two sockets are
+         * <p>Open one or two sockets for an empty-response retry. Two sockets are
          * raced by the runner (first response byte wins) so a dest that black-holes
          * one tunnel path still recovers on the alternate. The default opens a
          * single socket via {@link #reconnect(Exception)} so existing callbacks
@@ -920,7 +920,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Open one or two sockets for an empty-response retry, with the
+         * <p>Open one or two sockets for an empty-response retry, with the
          * runner's verdict on whether a second socket is worth paying for.
          * <p>The runner has already decided the race is spent for this attempt
          * ({@link I2PTunnelRunner#emptyRaceAllowed(boolean, int)}), and a
@@ -943,7 +943,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Release any per-dest permit held for a dual-race's secondary socket.
+         * <p>Release any per-dest permit held for a dual-race's secondary socket.
          * Called by the runner as soon as the race settles (winner chosen or
          * both legs failed) so the extra permit is not held for the download.
          * Default no-op for single-socket callbacks.
@@ -954,7 +954,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Starts itself.
+     * <p>Starts itself.
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -970,7 +970,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Starts itself.
+     * <p>Starts itself.
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -988,7 +988,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Starts itself.
+     * <p>Starts itself.
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -1007,7 +1007,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Starts itself.
+     * <p>Starts itself.
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -1027,7 +1027,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Recommended new constructor. Does NOT start itself. Caller must call start().
+     * <p>Recommended new constructor. Does NOT start itself. Caller must call start().
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -1045,7 +1045,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * With keepAlive args. Does NOT start itself. Caller must call start().
+     * <p>With keepAlive args. Does NOT start itself. Caller must call start().
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -1069,7 +1069,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Base constructor.
+     * <p>Base constructor.
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -1088,7 +1088,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Base constructor with keepAlive args.
+     * <p>Base constructor with keepAlive args.
      *
      * @param s the local socket, non-null
      * @param i2ps the I2P socket carrying the tunnel, non-null
@@ -1133,7 +1133,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Returns the timestamp when this runner started.
+     * <p>Returns the timestamp when this runner started.
      * <p>
      * This value is set at construction time and represents when the runner
      * was created, not when it started executing.
@@ -1144,7 +1144,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     public long getStartedOn() {return startedOn;}
 
     /**
-     * Sets a callback to be invoked on successful data transfer.
+     * <p>Sets a callback to be invoked on successful data transfer.
      * <p>
      * The callback is invoked after the first byte of data is received from
      * the destination, not when the entire transfer completes. Only one of
@@ -1158,7 +1158,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Set the reconnect callback used for the empty-response retry.
+     * <p>Set the reconnect callback used for the empty-response retry.
      * <p>When set, and this is a no-request-body transfer (GET/HEAD, i.e. the
      * {@code toI2P} forwarder was never started) that completes with zero
      * upstream bytes, {@link #run} will call the callback to obtain a fresh
@@ -1178,7 +1178,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Set the executor for submitting forwarder tasks.
+     * <p>Set the executor for submitting forwarder tasks.
      * When null (default), forwarders use a fallback thread.
      *
      * @param exec the executor to run forwarders on, or null for the fallback thread
@@ -1186,7 +1186,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     public void setExecutor(Executor exec) { _runnerExecutor = exec; }
 
     /**
-     * The tunnel's runner executor (set by {@link #setExecutor}), or null
+     * <p>The tunnel's runner executor (set by {@link #setExecutor}), or null
      * when the runner will spawn a dedicated thread instead.
      *
      * @return the executor, or null
@@ -1195,7 +1195,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     Executor getRunnerExecutor() { return _runnerExecutor; }
 
     /**
-     * Gets the TCP socket input stream.
+     * <p>Gets the TCP socket input stream.
      * <p>
      * This method is protected to allow subclasses to override socket access
      * for testing or special handling (e.g., SSL unwrapping).
@@ -1207,7 +1207,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected InputStream getSocketIn() throws IOException { return s.getInputStream(); }
 
     /**
-     * Gets the TCP socket output stream.
+     * <p>Gets the TCP socket output stream.
      *
      * @return the TCP socket's output stream
      * @throws IOException if the socket is closed
@@ -1215,7 +1215,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected OutputStream getSocketOut() throws IOException { return s.getOutputStream(); }
 
     /**
-     * Checks if the I2P socket should be kept open after data transfer.
+     * <p>Checks if the I2P socket should be kept open after data transfer.
      * <p>
      * On the client side, this is true only if the browser and server both
      * support HTTP keep-alive. On the server side, it's true only if the
@@ -1227,7 +1227,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     boolean getKeepAliveI2P() {return _keepAliveI2P;}
 
     /**
-     * Checks if the local socket should be kept open after data transfer.
+     * <p>Checks if the local socket should be kept open after data transfer.
      * <p>
      * Usually true for client-side connections (browser to proxy).
      * Always false for server-side connections (I2P to local service).
@@ -1238,7 +1238,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     boolean getKeepAliveSocket() {return _keepAliveSocket;}
 
     /**
-     * The DoneCallback for the I2P socket.
+     * <p>The DoneCallback for the I2P socket.
      */
     public void streamDone() {
         if (_keepAliveSocket && fromI2P != null) {
@@ -1260,7 +1260,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Invoke the no-data failure callback when a transfer completes (or aborts)
+     * <p>Invoke the no-data failure callback when a transfer completes (or aborts)
      * without delivering any bytes from the I2P peer.
      * <p>This is the single choke point behind the "empty response" class of bugs:
      * without it, a connection that is established to the proxy but never yields an
@@ -1282,7 +1282,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected void onNoDataFailure() { onNoDataFailure(null); }
 
     /**
-     * Invoke the no-data failure callback with an optional cause.
+     * <p>Invoke the no-data failure callback with an optional cause.
      *
      * @param e the failure cause, or {@code null} for a clean empty transfer
      * @since 0.9.62
@@ -1305,7 +1305,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether a transfer with the given upstream byte count and handling state
+     * <p>Whether a transfer with the given upstream byte count and handling state
      * should trigger the no-data failure callback.
      * <p>This is the decision behind the "empty response" fix: the failure callback
      * must fire iff no upstream bytes were received (an empty transfer is still a
@@ -1323,7 +1323,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether an empty-upstream transfer should be retried on a fresh I2P connection.
+     * <p>Whether an empty-upstream transfer should be retried on a fresh I2P connection.
      * <p>The HTTP client proxy re-sends an idempotent (GET/HEAD) request against a fresh
      * I2P connection after a transfer that produced no upstream bytes, instead of closing
      * the browser socket with nothing (which the browser reports as
@@ -1348,7 +1348,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether an incomplete Content-Length body should be resumed via HTTP Range
+     * <p>Whether an incomplete Content-Length body should be resumed via HTTP Range
      * on a fresh I2P connection (new tunnel).
      * <p>Used when the browser has already been sent response headers with a
      * definite Content-Length, but the upstream stream died (tunnel failure,
@@ -1382,7 +1382,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether a non-Range full re-request is safe after a transient status
+     * <p>Whether a non-Range full re-request is safe after a transient status
      * (408/502/503/504) aborted a Range resume attempt.
      * <p>Used by the resume loop instead of {@link #shouldResumeIncompleteBody}
      * while the fallback is pending: the response stream's header-written
@@ -1407,7 +1407,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Rewrite a buffered GET/HEAD request to resume at {@code start} via a
+     * <p>Rewrite a buffered GET/HEAD request to resume at {@code start} via a
      * Range header, replacing any Range the browser already sent.
      * <p>The header is inserted immediately before the terminating blank line
      * of the header block. {@code start <= 0} returns the request unchanged
@@ -1441,7 +1441,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Return {@code request} with every {@code Range:} header line removed —
+     * <p>Return {@code request} with every {@code Range:} header line removed —
      * the non-Range fallback form re-requested after a transient status
      * (408/502/503/504) aborts a Range resume. The response then starts at
      * byte 0, and the resume stream drops the already-delivered prefix so the
@@ -1460,7 +1460,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Index of the first {@code \r\n\r\n} (or {@code \n\n}) header terminator.
+     * <p>Index of the first {@code \r\n\r\n} (or {@code \n\n}) header terminator.
      *
      * @param data request or header bytes, may be null
      * @return index of the first byte of the terminator, or -1 if absent
@@ -1480,7 +1480,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Return a copy of {@code request} with any {@code Range:} header line removed.
+     * <p>Return a copy of {@code request} with any {@code Range:} header line removed.
      * Only lines before the header terminator are considered.
      *
      * @param request raw request bytes
@@ -1509,7 +1509,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether {@code [start, end)} is a {@code Range:} header line (not the request line).
+     * <p>Whether {@code [start, end)} is a {@code Range:} header line (not the request line).
      *
      * @param data the request bytes, including the request line
      * @param start first byte of the line
@@ -1527,17 +1527,17 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         return true;
     }
 
-    /** GET request prefix for proxy mode. */
+    /** <p>GET request prefix for proxy mode. */
     private static final byte[] GET = { 'G', 'E', 'T', ' ' };
-    /** HEAD request prefix for proxy mode. */
+    /** <p>HEAD request prefix for proxy mode. */
     private static final byte[] HEAD = { 'H', 'E', 'A', 'D', ' ' };
-    /** POST request prefix for proxy mode. */
+    /** <p>POST request prefix for proxy mode. */
     private static final byte[] POST = { 'P', 'O', 'S', 'T', ' ' };
-    /** PUT request prefix for proxy mode. */
+    /** <p>PUT request prefix for proxy mode. */
     private static final byte[] PUT = { 'P', 'U', 'T', ' ' };
 
     /**
-     * Whether the buffered initial request is safe to re-send on a fresh connection
+     * <p>Whether the buffered initial request is safe to re-send on a fresh connection
      * in the "empty response" retry.
      * <p>A request is retryable iff it is idempotent and carries no streamed body, so
      * re-sending it cannot duplicate a submission or split a byte stream mid-body. Only
@@ -1557,7 +1557,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Entity-body progress for a mid-body Range resume. Default: no HTTP
+     * <p>Entity-body progress for a mid-body Range resume. Default: no HTTP
      * response stream (server-side or non-HTTP runner) — resume never applies.
      *
      * @return body bytes delivered, content length (-1 if unknown), and whether
@@ -1567,7 +1567,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected BodyProgress getBodyProgress() { return null; }
 
     /**
-     * Prepare the HTTP response stream to swallow the next header block
+     * <p>Prepare the HTTP response stream to swallow the next header block
      * (mid-body Range resume). No-op when there is no response stream.
      *
      * @since 0.9.71+
@@ -1575,22 +1575,22 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected void prepareBodyResume() { /* no HTTP response stream */ }
 
     /**
-     * Snapshot of body-delivery progress used by {@link #shouldResumeIncompleteBody}.
+     * <p>Snapshot of body-delivery progress used by {@link #shouldResumeIncompleteBody}.
      *
      * @since 0.9.71+
      */
     protected static final class BodyProgress {
-        /** Entity-body bytes already written to the browser. */
+        /** <p>Entity-body bytes already written to the browser. */
         public final long bodyReceived;
-        /** Original Content-Length, or -1 if unknown. */
+        /** <p>Original Content-Length, or -1 if unknown. */
         public final long contentLength;
-        /** Whether the first response headers were emitted to the browser. */
+        /** <p>Whether the first response headers were emitted to the browser. */
         public final boolean headerWritten;
-        /** Whether a Content-Length body can be safely spliced (not gzip, etc.). */
+        /** <p>Whether a Content-Length body can be safely spliced (not gzip, etc.). */
         public final boolean canRangeResume;
 
         /**
-         * Capture a snapshot of body-delivery progress.
+         * <p>Capture a snapshot of body-delivery progress.
          *
          * @param bodyReceived entity-body bytes already written to the browser
          * @param contentLength original Content-Length, or -1 if unknown
@@ -1609,7 +1609,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Re-drive the I2P→browser forwarder inline after a reconnect, waiting up
+     * <p>Re-drive the I2P→browser forwarder inline after a reconnect, waiting up
      * to the standard 180s for completion (same policy as the initial run).
      *
      * @param out browser-facing output stream (possibly HTTP-filtered)
@@ -1645,7 +1645,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Choose the stream a re-driven receive forwarder reads from.
+     * <p>Choose the stream a re-driven receive forwarder reads from.
      * <p>The caller-provided stream always wins when present: the dual-race
      * winner is delivered as a {@link PushbackInputStream} whose buffer holds
      * the first response byte the race already consumed, and reacquiring
@@ -1668,18 +1668,18 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Winner of a dual-race empty retry: the socket that produced the first
+     * <p>Winner of a dual-race empty retry: the socket that produced the first
      * response byte, with a pushback stream that still holds that byte so the
      * forwarder never loses the head of the response.
      */
     static final class RaceWin {
-        /** The socket that won the race, and so holds the connection the caller must use. */
+        /** <p>The socket that won the race, and so holds the connection the caller must use. */
         final I2PSocket sock;
-        /** The winning socket's pushback stream, positioned before the response byte. */
+        /** <p>The winning socket's pushback stream, positioned before the response byte. */
         final InputStream in;
 
         /**
-         * Bind a winning socket to the stream that reads its response.
+         * <p>Bind a winning socket to the stream that reads its response.
          *
          * @param sock the socket that produced the first response byte
          * @param in the pushback stream over {@code sock}, holding that byte unread
@@ -1691,7 +1691,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Race two freshly connected sockets for an empty-response retry: write
+     * <p>Race two freshly connected sockets for an empty-response retry: write
      * the buffered request to both, then the first socket to deliver a
      * non-EOF byte wins. The loser is closed. A total failure (both empty,
      * timed out, or errored) returns null so the outer cycle can burn an
@@ -1762,7 +1762,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * One race leg: read a single first byte, unread it into a pushback
+     * <p>One race leg: read a single first byte, unread it into a pushback
      * stream, and publish the win. EOF / timeout / IOException counts as a
      * leg failure; the second failure (or overall timeout) settles the race.
      *
@@ -1804,7 +1804,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Closes a socket, ignoring any error.
+     * <p>Closes a socket, ignoring any error.
      *
      * @param sock the socket to close, may be null
      */
@@ -1814,7 +1814,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Sleeps, reporting whether interrupted.
+     * <p>Sleeps, reporting whether interrupted.
      *
      * @param delayMs how long to sleep, in ms
      * @return true if the sleep was interrupted
@@ -1831,7 +1831,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Resume an incomplete Content-Length body on a fresh I2P connection.
+     * <p>Resume an incomplete Content-Length body on a fresh I2P connection.
      * <p>Rotates to a new tunnel via {@link ReconnectCallback}, re-sends the
      * buffered GET/HEAD with {@code Range: bytes=N-} for the undelivered
      * remainder, and splices the second response body onto the browser stream
@@ -1938,7 +1938,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether the last body-resume attempt failed with a transient status
+     * <p>Whether the last body-resume attempt failed with a transient status
      * (408/502/503/504) rather than a real stall.  Subclasses with an HTTP
      * response stream override this; the base runner has no stream so it
      * always returns false.
@@ -1949,7 +1949,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected boolean wasTransientResumeFailure() { return false; }
 
     /**
-     * Whether a transient status (408/502/503/504) is currently latched on
+     * <p>Whether a transient status (408/502/503/504) is currently latched on
      * the response stream — observed without clearing, unlike
      * {@link #wasTransientResumeFailure}. The resume loop clears the latch
      * when it observes the failure. The forwarder's finally-block runs first
@@ -1963,7 +1963,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected boolean hasTransientResumeFailure() { return false; }
 
     /**
-     * Whether an incomplete body is still eligible for resume — used by
+     * <p>Whether an incomplete body is still eligible for resume — used by
      * the forwarder finally-block to keep the browser stream open. A
      * latched transient status means the non-Range fallback is still
      * pending. Closing the browser stream now would sever the splice target
@@ -1984,7 +1984,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Case-insensitive ASCII prefix match of {@code prefix} against {@code data}.
+     * <p>Case-insensitive ASCII prefix match of {@code prefix} against {@code data}.
      *
      * @param data the bytes to test, may be null
      * @param prefix the byte sequence to match at the start of {@code data}
@@ -2004,7 +2004,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Whether this runner type arms the first-response deadline watchdog.
+     * <p>Whether this runner type arms the first-response deadline watchdog.
      * False in the base runner so idle long-lived sessions (HTTP CONNECT,
      * SOCKS, IRC, server-side tunnels) are never torn down for silence; the
      * HTTP request/response runner overrides it to true. For CONNECT the
@@ -2017,7 +2017,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     protected boolean trackInitialResponseDeadline() { return false; }
 
     /**
-     * Record a request-side write upstream: start (or slide, or restart) the
+     * <p>Record a request-side write upstream: start (or slide, or restart) the
      * first-response deadline for the current attempt. Sliding on every
      * toI2P write keeps a slow POST upload from tripping the deadline; a
      * re-send after an empty response restarts it for the fresh attempt.
@@ -2028,7 +2028,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * {@link #noteRequestWritten} with an explicit timestamp (test hook).
+     * <p>{@link #noteRequestWritten} with an explicit timestamp (test hook).
      * Bumps the attempt generation, retiring any in-flight early race from
      * the previous attempt, and re-arms the early-race latch for the fresh
      * attempt.
@@ -2043,7 +2043,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * The current attempt generation, captured by the early-race thread before
+     * <p>The current attempt generation, captured by the early-race thread before
      * it races a pair and re-checked before it publishes a winner.
      *
      * @return the number of requests this runner has written so far
@@ -2054,7 +2054,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Record the first response byte upstream: permanently retires the
+     * <p>Record the first response byte upstream: permanently retires the
      * initial-response watchdog from here on ({@link #BODY_STALL_READ_TIMEOUT_MS}
      * covers further stalling).
      */
@@ -2063,7 +2063,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Enforce the first-response deadline: close the I2P socket if no
+     * <p>Enforce the first-response deadline: close the I2P socket if no
      * response byte arrived within {@link #initialResponseTimeoutMs} of the
      * last request-side write. Closing the socket is what unblocks the
      * receive forwarder (a blocked read throws once the stream closes), and
@@ -2101,7 +2101,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Arm the first-response watchdog after the request has been written.
+     * <p>Arm the first-response watchdog after the request has been written.
      * Idempotent; a no-op when {@link #trackInitialResponseDeadline} is
      * false or the timer rejects scheduling (headless/broken context).
      */
@@ -2121,7 +2121,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Disarm the initial-response watchdog; called from run()'s finally so
+     * <p>Disarm the initial-response watchdog; called from run()'s finally so
      * a completed runner never leaves a timer event behind. Safe to call
      * when never scheduled.
      */
@@ -2133,7 +2133,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Periodic tick enforcing {@link #INITIAL_RESPONSE_TIMEOUT_MS}.
+     * <p>Periodic tick enforcing {@link #INITIAL_RESPONSE_TIMEOUT_MS}.
      * <p>Deliberately does NOT stop on {@code finished}: that flag flips when
      * the forwarders end, before run()'s empty-response reconnect loop has
      * re-driven the request on a fresh socket. Exactly when a new attempt
@@ -2141,7 +2141,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * run()'s finally cancels it.
      */
     private final class InitialResponseWatchdog extends SimpleTimer2.TimedEvent {
-        /** Times out a tunnel that never answers. */
+        /** <p>Times out a tunnel that never answers. */
         private InitialResponseWatchdog() {}
         @Override
         public void timeReached() {
@@ -2158,7 +2158,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Launch the early reconnect race once per attempt if the peer has been
+     * <p>Launch the early reconnect race once per attempt if the peer has been
      * silent past {@link #earlyRaceResponseTimeoutMs}. The work runs on its
      * own thread: {@code reconnectPair} may sleep through backoff and the
      * race waits up to {@link #EMPTY_RACE_TIMEOUT_MS}, none of which may
@@ -2186,7 +2186,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Race fresh connections against the still-silent primary on behalf of
+     * <p>Race fresh connections against the still-silent primary on behalf of
      * the watchdog. Opens sockets through the reconnect callback, so
      * budget, permits and dead-pool fail-fast are identical to the
      * post-mortem retry, then races them for the first response byte and
@@ -2234,7 +2234,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Race freshly opened sockets against the live-but-silent primary for an
+     * <p>Race freshly opened sockets against the live-but-silent primary for an
      * early reconnect: write the buffered request to each new socket, then
      * the first to deliver a non-EOF byte wins. The primary is not read
      * here — its receive forwarder owns that stream — so it competes via
@@ -2303,7 +2303,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Periodic tick enforcing {@link #browserWriteStallMs} on the
+     * <p>Periodic tick enforcing {@link #browserWriteStallMs} on the
      * browser-facing direction. A write parked toward a local side that
      * stopped reading is invisible to every read timeout — Java has no
      * write timeout — so without this the runner thread and its I2P socket
@@ -2319,7 +2319,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * @since 0.9.72+
      */
     private final class BrowserWriteWatchdog extends SimpleTimer2.TimedEvent {
-        /** Times out a write the browser stopped accepting. */
+        /** <p>Times out a write the browser stopped accepting. */
         private BrowserWriteWatchdog() {}
         @Override
         public void timeReached() {
@@ -2353,7 +2353,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Arm the browser-write stall watchdog. Idempotent; a no-op when the
+     * <p>Arm the browser-write stall watchdog. Idempotent; a no-op when the
      * timer rejects scheduling (headless/broken context), in which case the
      * transfer runs unsupervised exactly as it did before the watchdog
      * existed.
@@ -2374,7 +2374,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Disarm the browser-write watchdog; called from run()'s finally so a
+     * <p>Disarm the browser-write watchdog; called from run()'s finally so a
      * completed runner never leaves a timer event behind. Safe to call when
      * never scheduled.
      *
@@ -2387,7 +2387,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Serves one connection: writes the buffered request, starts the forwarders
+     * <p>Serves one connection: writes the buffered request, starts the forwarders
      * and keeps them going, reconnecting if the upstream returns nothing.
      */
     @Override
@@ -2746,7 +2746,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Warning - overridden in {@link I2PTunnelHTTPClientRunner}.
+     * <p>Warning - overridden in {@link I2PTunnelHTTPClientRunner}.
      * Here we ignore keepalive and always close both sides.
      * The HTTP flavor handles keepalive.
      *
@@ -2787,7 +2787,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Remove this runner's I2PSocket from the shared socket list.
+     * <p>Remove this runner's I2PSocket from the shared socket list.
      */
     private void removeRef() {
         if (sockList != null) {
@@ -2796,7 +2796,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Record one of the body-transfer stats, registering it first. A stat that
+     * <p>Record one of the body-transfer stats, registering it first. A stat that
      * was never registered drops its data silently, and
      * {@code createRequiredRateStat} is idempotent, so the registration rides
      * along with the sample the way the server tunnel's I/O stats do.
@@ -2814,7 +2814,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Note that bytes are arriving again after a mid-body stall, and how long
+     * <p>Note that bytes are arriving again after a mid-body stall, and how long
      * the browser waited for it. Nothing else in the router measures this: the
      * stream stays open with its window open, the tunnel looks healthy, and the
      * only symptom is a download that stops and starts.
@@ -2831,47 +2831,47 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
-     * Forward data in one direction between two streams.
+     * <p>Forward data in one direction between two streams.
      * Reads from the input stream and writes to the output stream
      * until the stream is closed or an error occurs.
      */
     private class StreamForwarder implements Runnable {
 
-        /** Stream the bytes are read from. */
+        /** <p>Stream the bytes are read from. */
         private final InputStream in;
-        /** Stream the bytes are written to. */
+        /** <p>Stream the bytes are written to. */
         private final OutputStream out;
-        /** Direction label for the logs. */
+        /** <p>Direction label for the logs. */
         private final String direction;
-        /** True when copying toward I2P. */
+        /** <p>True when copying toward I2P. */
         private final boolean _toI2P;
-        /** Pooled buffer used for the copies. */
+        /** <p>Pooled buffer used for the copies. */
         private final ByteCache _cache;
-        /** Run when the stream ends normally. */
+        /** <p>Run when the stream ends normally. */
         private final SuccessCallback _callback;
-        /** Exception that ended the forward, null until then. */
+        /** <p>Exception that ended the forward, null until then. */
         private volatile Exception _failure;
-        /** Flag to signal this forwarder should stop. */
+        /** <p>Flag to signal this forwarder should stop. */
         public volatile boolean done;
-        /** True once the stall read-timeout has been armed on the I2P socket. */
+        /** <p>True once the stall read-timeout has been armed on the I2P socket. */
         private boolean _stallArmed;
         /**
-         * Epoch-ms the current {@code out.write()} began, 0 when this
+         * <p>Epoch-ms the current {@code out.write()} began, 0 when this
          * forwarder is not inside a write. Read by the browser-write
          * watchdog: a nonzero stamp older than the threshold means the
          * local side stopped accepting data and the write is parked.
          */
         private volatile long _writeStartedMs;
         /**
-         * Epoch-ms the last body chunk arrived on this forward, 0 before the
+         * <p>Epoch-ms the last body chunk arrived on this forward, 0 before the
          * first one. Used only to measure the gap between chunks.
          */
         private long _lastBodyByteMs;
-        /** Longest gap between body chunks seen on this forward, ms, 0 if none. */
+        /** <p>Longest gap between body chunks seen on this forward, ms, 0 if none. */
         private long _maxBodyIdleMs;
 
         /**
-         * Forwards data between a local socket and the tunnel.
+         * <p>Forwards data between a local socket and the tunnel.
          *
          * @param in the stream to read bytes from
          * @param out the stream to write bytes to
@@ -2888,7 +2888,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Fold the gap since the previous body chunk into this forward's idle
+         * <p>Fold the gap since the previous body chunk into this forward's idle
          * maximum. Nothing else measures this gap: the stream underneath stays
          * open with its window open, and the tunnel reports healthy while the
          * transfer goes silent.
@@ -2901,7 +2901,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Note a body that went silent past the read timeout, and fold the
+         * <p>Note a body that went silent past the read timeout, and fold the
          * silence into the idle maximum — the timeout is what ends a stalled
          * transfer, so without it the gap that stalled it is never measured.
          *
@@ -2924,7 +2924,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * Pumps bytes between one socket and the I2P stream until either side closes.
+         * <p>Pumps bytes between one socket and the I2P stream until either side closes.
          */
         @Override
         public void run() {
@@ -3071,14 +3071,14 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         }
 
         /**
-         * The exception that ended the forward, if any.
+         * <p>The exception that ended the forward, if any.
          *
          * @return the exception that ended this direction, or null if it ran to completion
          */
          public Exception getFailure() {return _failure;}
 
         /**
-         * Epoch-ms the in-flight write toward this forwarder's output began,
+         * <p>Epoch-ms the in-flight write toward this forwarder's output began,
          * or 0 when no write is currently in progress. Consumed by the
          * browser-write watchdog.
          *

@@ -11,7 +11,7 @@ import net.i2p.data.SessionKey;
 import org.junit.Test;
 
 /**
- * Consuming a tag from a {@link RatchetTagSet} (1.1 of the hot-path findings,
+ * <p>Consuming a tag from a {@link RatchetTagSet} (1.1 of the hot-path findings,
  * D-1). The lookup used to scan the receive window comparing tags, up to 320
  * equals() calls for every inbound ES message; it now goes through a side index
  * from tag to tag number. The index is only a win if it stays the size of the
@@ -28,7 +28,7 @@ public class RatchetTagSetConsumeTest {
     private static final int CONSUMED = 60;
 
     /**
-     * A fresh inbound ES tagset holding MIN tags.
+     * <p>A fresh inbound ES tagset holding MIN tags.
      *
      * @return the tagset
      */
@@ -46,7 +46,7 @@ public class RatchetTagSetConsumeTest {
     }
 
     /**
-     * The tagset's own tag window, oldest first.
+     * <p>The tagset's own tag window, oldest first.
      *
      * @param ts the tagset
      * @return its live tag window
@@ -61,7 +61,7 @@ public class RatchetTagSetConsumeTest {
     }
 
     /**
-     * The side index that replaced the linear scan.
+     * <p>The side index that replaced the linear scan.
      *
      * @param ts the tagset
      * @return the tag-to-number index
@@ -76,7 +76,7 @@ public class RatchetTagSetConsumeTest {
     }
 
     /**
-     * Every tag in the live window resolves, and resolves only once - a tag
+     * <p>Every tag in the live window resolves, and resolves only once - a tag
      * spent twice must not hand out a key again.
      *
      * @throws Exception if reading the private tag window reflectively fails
@@ -100,7 +100,7 @@ public class RatchetTagSetConsumeTest {
     }
 
     /**
-     * A tag the tagset never generated is rejected.
+     * <p>A tag the tagset never generated is rejected.
      */
     @Test
     public void testAnUnknownTagIsRejected() {
@@ -109,7 +109,7 @@ public class RatchetTagSetConsumeTest {
     }
 
     /**
-     * The index has to track the live window, not the number of tags the session
+     * <p>The index has to track the live window, not the number of tags the session
      * has used. This is the leak the linear scan hid: an unpruned index grows
      * past the window on every spend, and the memory it costs is what the scan
      * was trading away.

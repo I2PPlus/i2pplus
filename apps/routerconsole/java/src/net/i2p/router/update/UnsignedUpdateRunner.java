@@ -12,7 +12,7 @@ import net.i2p.util.PortMapper;
 import net.i2p.util.RFC822Date;
 
 /**
- * Eepget the .zip file to the temp dir, then notify.r
+ * <p>Eepget the .zip file to the temp dir, then notify.r
  * Moved from {@link UnsignedUpdateHandler} and turned into an UpdateTask.
  *
  * @since 0.9.4
@@ -20,7 +20,7 @@ import net.i2p.util.RFC822Date;
 class UnsignedUpdateRunner extends UpdateRunner {
 
     /**
-     * Sets up an unsigned router update against the first of the given mirrors.
+     * <p>Sets up an unsigned router update against the first of the given mirrors.
      *
      * @param ctx the router context the update runs in
      * @param mgr the manager notified of task progress and failure
@@ -31,7 +31,7 @@ class UnsignedUpdateRunner extends UpdateRunner {
         if (!uris.isEmpty()) {_currentURI = uris.get(0);}
     }
 
-    /** Get the file. */
+    /** <p>Get the file. */
     @Override
         protected void update() {
         // always proxy for now
@@ -59,7 +59,7 @@ class UnsignedUpdateRunner extends UpdateRunner {
         if (!this.done) {_mgr.notifyTaskFailed(this, "", null);}
     }
 
-    /** Eepget listener callback Overrides. */
+    /** <p>Eepget listener callback Overrides. */
     @Override
     public void transferComplete(long alreadyTransferred, long bytesTransferred, long bytesRemaining, String url, String outputFile, boolean notModified) {
         String lastmod = _get.getLastModified();

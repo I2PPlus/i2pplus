@@ -1,7 +1,7 @@
 package net.i2p.router.tasks;
 
 /**
- * Shutdown delay thread to ensure complete router termination.
+ * <p>Shutdown delay thread to ensure complete router termination.
  * <p>
  * This non-daemon thread keeps the JVM alive during shutdown
  * processes to prevent premature termination. During router shutdown,
@@ -26,7 +26,7 @@ package net.i2p.router.tasks;
 public class Spinner extends Thread {
 
     /**
-     * Create a new shutdown spinner thread.
+     * <p>Create a new shutdown spinner thread.
      * This is a non-daemon thread that keeps the JVM alive
      * during shutdown processes to ensure they complete fully.
      *
@@ -39,7 +39,7 @@ public class Spinner extends Thread {
     }
 
     /**
-     * Keep JVM alive for shutdown tasks to complete.
+     * <p>Keep JVM alive for shutdown tasks to complete.
      * <p>
      * This thread simply sleeps for 5 minutes to provide time
      * for shutdown tasks to finish. As a non-daemon thread,

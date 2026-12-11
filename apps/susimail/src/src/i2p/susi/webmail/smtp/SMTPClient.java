@@ -30,54 +30,54 @@ import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
 /**
- * SMTP client for sending email through SMTP servers over I2P.
+ * <p>SMTP client for sending email through SMTP servers over I2P.
  * Supports command pipelining, attachments, and size limits optimized for I2P.
  * Includes base64 size calculations and 8BITMIME support for efficient I2P mail delivery.
  */
 public class SMTPClient {
     /**
-     * 10.00 MB
+     * <p>10.00 MB
      * smtp.postman.i2p as of 2024-06-22.
      * @since 0.9.33
      */
     public static final long DEFAULT_MAX_SIZE = 10485760;
 
     /**
-     * 7629902 ~= 7.27 MB
+     * <p>7629902 ~= 7.27 MB
      * Base64 encodes 57 chars to 76 + \r\n on a line.
      * @since 0.9.33
      */
     public static final long BINARY_MAX_SIZE = (long) ((DEFAULT_MAX_SIZE * 57.0d / 78) - 32*1024);
 
     /**
-     * Most lines one reply may have. RFC 5321 puts no ceiling on a multi-line reply,
+     * <p>Most lines one reply may have. RFC 5321 puts no ceiling on a multi-line reply,
      * every real reply is a handful of lines, and the whole reply is kept in memory
      * and shown to the user when a command fails.
      */
     static final int MAX_REPLY_LINES = 100;
     /**
-     * Most characters one reply line may hold, RFC 5321 sec. 4.2's ceiling of 512
+     * <p>Most characters one reply line may hold, RFC 5321 sec. 4.2's ceiling of 512
      * including the line's CRLF. A server that ignores it is not sending replies this
      * client can show.
      */
     static final int MAX_REPLY_LINE_CHARS = 512;
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Socket connection to the SMTP server. */
+    /** <p>Socket connection to the SMTP server. */
     private Socket socket;
-    /** Error message from the last failed operation, or empty if none. */
+    /** <p>Error message from the last failed operation, or empty if none. */
     public String error;
-    /** The server's reply to the last command. */
+    /** <p>The server's reply to the last command. */
     private String lastResponse;
-    /** True if the server accepts pipelined commands. */
+    /** <p>True if the server accepts pipelined commands. */
     private boolean supportsPipelining;
-    /** True if the server accepts 8-bit message bodies. */
+    /** <p>True if the server accepts 8-bit message bodies. */
     private boolean supports8BitMime;
-    /** Largest message the server accepts, in bytes. */
+    /** <p>Largest message the server accepts, in bytes. */
     private long maxSize = DEFAULT_MAX_SIZE;
 
-    /** Creates a client with no error. */
+    /** <p>Creates a client with no error. */
     public SMTPClient() {
         error = "";
         lastResponse = "";
@@ -85,14 +85,14 @@ public class SMTPClient {
     }
 
     /**
-     * Writes a command to the server and waits for its reply.
+     * <p>Writes a command to the server and waits for its reply.
      * @param cmd the command to write, or null to send nothing
      * @return result code or 0 for failure
      */
     private int sendCmd(String cmd) {return sendCmd(cmd, true);}
 
     /**
-     * Writes a command to the server, optionally without waiting for the reply.
+     * <p>Writes a command to the server, optionally without waiting for the reply.
      * @param cmd the command to write, or null to send nothing
      * @param shouldWait if false, don't wait for response, and return 100
      * @return result code or 0 for failure
@@ -103,7 +103,7 @@ public class SMTPClient {
     }
 
     /**
-     * Writes a command to the server, optionally without waiting for the reply
+     * <p>Writes a command to the server, optionally without waiting for the reply
      * and optionally masked in the debug log.
      * @param cmd the command to write, or null to send nothing
      * @param shouldWait if false, don't wait for response, and return 100
@@ -125,7 +125,7 @@ public class SMTPClient {
     }
 
     /**
-     * Does not flush, wait, or read.
+     * <p>Does not flush, wait, or read.
      *
      * @param cmd the command to write, never null
      * @throws IOException if there is no connected socket, or the write fails
@@ -136,7 +136,7 @@ public class SMTPClient {
     }
 
     /**
-     * Does not flush, wait, or read.
+     * <p>Does not flush, wait, or read.
      *
      * @param cmd the command to write, never null
      * @param mask true to mask the command in debug logs (credentials)
@@ -162,7 +162,7 @@ public class SMTPClient {
     }
 
     /**
-     * The base64 of one AUTH LOGIN argument. RFC 4954 wants it on a single line,
+     * <p>The base64 of one AUTH LOGIN argument. RFC 4954 wants it on a single line,
      * and the MIME content-transfer encoder in this package wraps at 76
      * characters, so a credential of 57 bytes or more came back from it split in
      * two: the server read the token as ending early and the remainder as a
@@ -177,7 +177,7 @@ public class SMTPClient {
     }
 
     /**
-     * Reports what the server's EHLO response allowed, so a reader can tell why
+     * <p>Reports what the server's EHLO response allowed, so a reader can tell why
      * a message was refused on size or sent without pipelining. Each capability
      * is answered yes or no rather than left as a bare phrase, and the wire name
      * is kept beside the prose so the line stays greppable.
@@ -195,7 +195,7 @@ public class SMTPClient {
     }
 
     /**
-     * Sends the commands back to back if the server supports pipelining,
+     * <p>Sends the commands back to back if the server supports pipelining,
      * otherwise one at a time.
      *
      * @param cmds the commands to send in order, never null or empty
@@ -234,7 +234,7 @@ public class SMTPClient {
     }
 
     /**
-     * The numeric code of the last server reply.
+     * <p>The numeric code of the last server reply.
      *
      * @return result code or 0 for failure
      * @since 0.9.13
@@ -242,7 +242,7 @@ public class SMTPClient {
     private int getResult() {return getFullResult().result;}
 
     /**
-     * Read the complete server reply. A reply is only a reply once its last line has
+     * <p>Read the complete server reply. A reply is only a reply once its last line has
      * arrived - the code, a space, and the text - so a connection that ends in the
      * middle of a multi-line reply is a failed command, not one the server agreed
      * to. Both the lines and the length of each are bounded, because the whole reply
@@ -307,7 +307,7 @@ public class SMTPClient {
     }
 
     /**
-     * Sends one message to an SMTP server, authenticating first when a user name is given.
+     * <p>Sends one message to an SMTP server, authenticating first when a user name is given.
      * Any failure is appended to the error field rather than thrown.
      * @param host the SMTP server to connect to
      * @param port the SMTP server port to connect to
@@ -448,7 +448,7 @@ public class SMTPClient {
     }
 
     /**
-     * Caller must close out.
+     * <p>Caller must close out.
      *
      * @param out the writer that receives the message, left open for the caller
      * @param body headers and body, without the attachments
@@ -496,25 +496,25 @@ public class SMTPClient {
     }
 
     /**
-     * A command to send and a result code to expect.
+     * <p>A command to send and a result code to expect.
      * @since 0.9.13
      */
     private static class SendExpect {
         /**
-         * The SMTP command to write, without its trailing CRLF.
+         * <p>The SMTP command to write, without its trailing CRLF.
          */
         public final String send;
         /**
-         * The reply code the server is expected to answer with.
+         * <p>The reply code the server is expected to answer with.
          */
         public final int expect;
         /**
-         * True if the command carries credentials, so it is masked in debug logs.
+         * <p>True if the command carries credentials, so it is masked in debug logs.
          */
         public final boolean sensitive;
 
         /**
-         * Creates a command not carrying credentials.
+         * <p>Creates a command not carrying credentials.
          *
          * @param s the SMTP command to write
          * @param e the reply code the server is expected to answer with
@@ -524,7 +524,7 @@ public class SMTPClient {
         }
 
         /**
-         * Creates a command, optionally marked as carrying credentials.
+         * <p>Creates a command, optionally marked as carrying credentials.
          *
          * @param s the SMTP command to write
          * @param e the reply code the server is expected to answer with
@@ -538,21 +538,21 @@ public class SMTPClient {
     }
 
     /**
-     * A result string and code.
+     * <p>A result string and code.
      * @since 0.9.13
      */
     private static class Result {
         /**
-         * The three-digit reply code parsed from the server's response, or 0 on error.
+         * <p>The three-digit reply code parsed from the server's response, or 0 on error.
          */
         public final int result;
         /**
-         * The full server response, with any multi-line folding removed.
+         * <p>The full server response, with any multi-line folding removed.
          */
         public final String recv;
 
         /**
-         * Creates a reply with its code and text.
+         * <p>Creates a reply with its code and text.
          *
          * @param r the three-digit reply code, or 0 on error
          * @param t the reply text, non-null
@@ -563,7 +563,7 @@ public class SMTPClient {
         }
 
         /**
-         * Reply code and text for log messages.
+         * <p>Reply code and text for log messages.
          *
          * @since 0.9.33
          */
@@ -577,7 +577,7 @@ public class SMTPClient {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the English text used as the lookup key
      * @return the translation for the current language, or s itself when untranslated
@@ -585,7 +585,7 @@ public class SMTPClient {
     private static String _t(String s) {return Messages.getString(s);}
 
     /**
-     * Looks up a localized string in the message bundle, substituting one parameter.
+     * <p>Looks up a localized string in the message bundle, substituting one parameter.
      *
      * @param s the English text used as the lookup key, with {0} where the value goes
      * @param o substituted for {0} in the message

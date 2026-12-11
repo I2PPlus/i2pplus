@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.data.DataHelper;
 
 /**
- * Pins how {@link TransportImpl} resolves the interval a transport spent
+ * <p>Pins how {@link TransportImpl} resolves the interval a transport spent
  * on one outbound message, and how that interval reaches the log and the
  * stats.
  *
@@ -26,17 +26,17 @@ import net.i2p.data.DataHelper;
  */
 public class SendDurationDecisionTest {
 
-    /** A wall-clock instant in the measured window, for the epoch cases. */
+    /** <p>A wall-clock instant in the measured window, for the epoch cases. */
     private static final long NOW = 1_760_000_000_000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; both helpers are pure, so nothing is set up.
      */
     public SendDurationDecisionTest() {}
 
     /**
-     * A duration the transport measured itself wins over anything derived
+     * <p>A duration the transport measured itself wins over anything derived
      * from timestamps, because the transport is the only party that knows
      * when the write began and finished.
      */
@@ -48,7 +48,7 @@ public class SendDurationDecisionTest {
     }
 
     /**
-     * With no reported duration, a recorded start time is used, and it is
+     * <p>With no reported duration, a recorded start time is used, and it is
      * measured from that start to now - not from the epoch.
      */
     @Test
@@ -59,7 +59,7 @@ public class SendDurationDecisionTest {
     }
 
     /**
-     * The SSU case: nothing reported and nothing recorded. The answer is "no
+     * <p>The SSU case: nothing reported and nothing recorded. The answer is "no
      * measurement", not the gap between now and zero. Returning the gap is
      * what put {@code 56y} in the log and a 56-year duration in the stat.
      */
@@ -72,7 +72,7 @@ public class SendDurationDecisionTest {
     }
 
     /**
-     * The regression itself, stated in the units a reader sees: the old
+     * <p>The regression itself, stated in the units a reader sees: the old
      * expression renders as years, and the resolved value renders as nothing.
      */
     @Test
@@ -85,7 +85,7 @@ public class SendDurationDecisionTest {
     }
 
     /**
-     * A known duration keeps the house {@code key: value} segment, with the
+     * <p>A known duration keeps the house {@code key: value} segment, with the
      * unit supplied by the formatter rather than concatenated onto it.
      */
     @Test
@@ -98,7 +98,7 @@ public class SendDurationDecisionTest {
     }
 
     /**
-     * A measured zero is a real measurement and stays on the line; only the
+     * <p>A measured zero is a real measurement and stays on the line; only the
      * unknown case is dropped. Otherwise a fast send would look like a
      * missing value, and the two are different facts.
      */
@@ -109,7 +109,7 @@ public class SendDurationDecisionTest {
     }
 
     /**
-     * The severe-latency line has to stay useful with the send segment gone:
+     * <p>The severe-latency line has to stay useful with the send segment gone:
      * the queue age is the number that explains an SSU backlog, and it is
      * printed whether or not a send duration exists.
      */
@@ -131,7 +131,7 @@ public class SendDurationDecisionTest {
     }
 
     /**
-     * Shorthand for the segment under test with the label the severe-latency
+     * <p>Shorthand for the segment under test with the label the severe-latency
      * line uses, so the assertions stay inside the file's line budget.
      *
      * @param duration the interval in ms, or -1 when unknown

@@ -8,7 +8,7 @@ package net.i2p.crypto;
 import net.i2p.data.SimpleDataStructure;
 
 /**
- * SHA-384 secure hash algorithm implementation.
+ * <p>SHA-384 secure hash algorithm implementation.
  * <p>
  * This class provides the SHA-384 hash algorithm as specified in FIPS PUB 180-4,
  * producing a 48-byte (384-bit) message digest. SHA-384 is part of the
@@ -24,18 +24,18 @@ import net.i2p.data.SimpleDataStructure;
  */
 public class Hash384 extends SimpleDataStructure {
 
-    /** 48 bytes. */
+    /** <p>48 bytes. */
     public static final int HASH_LENGTH = 48;
 
     /**
-     * Hash384.
+     * <p>Hash384.
      */
     public Hash384() {
         super();
     }
 
     /**
-     * IllegalArgumentException if data is not correct length (null is ok).
+     * <p>IllegalArgumentException if data is not correct length (null is ok).
      * @param data the 48-byte digest to store, or null for an uninitialized hash
      * @throws IllegalArgumentException if data is not correct length (null is ok)
      */
@@ -44,7 +44,7 @@ public class Hash384 extends SimpleDataStructure {
     }
 
     /**
-     * Hash length in bytes.
+     * <p>Hash length in bytes.
      * @return the hash length in bytes
      */
     @Override

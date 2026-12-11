@@ -13,7 +13,7 @@ import java.security.interfaces.RSAPrivateCrtKey;
 import java.security.spec.RSAKeyGenParameterSpec;
 
 /**
- * A SigningPrivateKey that retains the Chinese Remainder Theorem
+ * <p>A SigningPrivateKey that retains the Chinese Remainder Theorem
  * parameters, so it can be converted back to a Java CRT key.
  * <p>
  * By preserving the CRT parameters across a Java to I2P to Java
@@ -28,11 +28,11 @@ import java.security.spec.RSAKeyGenParameterSpec;
  */
 final class RSASigningPrivateCrtKey extends SigningPrivateKey {
 
-    /** The Java CRT key the signature is made with. */
+    /** <p>The Java CRT key the signature is made with. */
     private final RSAPrivateCrtKey _crt;
 
     /**
-     * Java private CRT key.
+     * <p>Java private CRT key.
      * @param pk the Java private CRT key
      * @return the I2P signing private key
      * @throws IllegalArgumentException if data is not correct length
@@ -54,7 +54,7 @@ final class RSASigningPrivateCrtKey extends SigningPrivateKey {
     }
 
     /**
-     * Wraps a Java CRT key together with its encoded form.
+     * <p>Wraps a Java CRT key together with its encoded form.
      *
      * @param pk the Java private key
      * @param type the signature type
@@ -66,7 +66,7 @@ final class RSASigningPrivateCrtKey extends SigningPrivateKey {
     }
 
     /**
-     * The Java key wrapped by this object.
+     * <p>The Java key wrapped by this object.
      * @return the underlying CRT key, never null
      */
     public RSAPrivateCrtKey toJavaKey() {

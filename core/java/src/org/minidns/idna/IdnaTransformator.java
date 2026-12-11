@@ -11,12 +11,12 @@
 package org.minidns.idna;
 
 /**
- * Converts domain names between Unicode and ASCII Compatible Encoding.
+ * <p>Converts domain names between Unicode and ASCII Compatible Encoding.
  */
 public interface IdnaTransformator {
 
     /**
-     * Convert a Unicode domain name to ASCII Compatible Encoding.
+     * <p>Convert a Unicode domain name to ASCII Compatible Encoding.
      *
      * @param input the Unicode domain name
      * @return the ACE-encoded domain name
@@ -24,7 +24,7 @@ public interface IdnaTransformator {
     String toASCII(String input);
 
     /**
-     * Convert an ASCII Compatible Encoding to Unicode.
+     * <p>Convert an ASCII Compatible Encoding to Unicode.
      *
      * @param input the ACE-encoded domain name
      * @return the Unicode domain name

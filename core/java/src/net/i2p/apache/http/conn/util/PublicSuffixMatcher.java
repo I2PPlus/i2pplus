@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.apache.http.util.Args;
 
 /**
- * Utility class that can test if DNS names match the content of the Public Suffix List.
+ * <p>Utility class that can test if DNS names match the content of the Public Suffix List.
  * <p>
  * An up-to-date list of suffixes can be obtained from
  * <a href="https://publicsuffix.org/">publicsuffix.org</a>.
@@ -45,13 +45,13 @@ import net.i2p.apache.http.util.Args;
  */
 public final class PublicSuffixMatcher {
 
-    /** Domain suffix rules. */
+    /** <p>Domain suffix rules. */
     private final Map<String, String> rules;
-    /** Domain suffix exceptions. */
+    /** <p>Domain suffix exceptions. */
     private final Map<String, String> exceptions;
 
     /**
-     * Create public suffix matcher.
+     * <p>Create public suffix matcher.
      *
      * @param rules domain suffix rules
      * @param exceptions domain suffix exceptions
@@ -73,7 +73,7 @@ public final class PublicSuffixMatcher {
     }
 
     /**
-     * Returns registrable part of the domain for the given domain name of {@code null}
+     * <p>Returns registrable part of the domain for the given domain name of {@code null}
      * if given domain represents a public suffix.
      *
      * @param domain the domain name to check
@@ -117,7 +117,7 @@ public final class PublicSuffixMatcher {
     }
 
     /**
-     * Test if the given domain is a public suffix, meaning it has no registrable part.
+     * <p>Test if the given domain is a public suffix, meaning it has no registrable part.
      *
      * @param domain the domain name to check, a leading dot is ignored
      * @return true if the domain is a public suffix, or is null

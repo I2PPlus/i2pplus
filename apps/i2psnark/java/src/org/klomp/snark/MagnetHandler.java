@@ -12,7 +12,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Standalone launcher that forwards magnet links, torrent URLs, info hashes,
+ * <p>Standalone launcher that forwards magnet links, torrent URLs, info hashes,
  * or torrent file paths to the I2PSnark browser API (POST /_add).
  *
  * <p>Registered by {@link org.klomp.snark.web.BrowserApiInstaller} as the OS
@@ -29,18 +29,18 @@ import java.nio.charset.StandardCharsets;
  */
 public final class MagnetHandler {
 
-    /** Where to hand a magnet link's parameters on. */
+    /** <p>Where to hand a magnet link's parameters on. */
     private static final String DEFAULT_BASE_URL = "http://127.0.0.1:7657/i2psnark";
-    /** How long to wait for the connection - 10 seconds. */
+    /** <p>How long to wait for the connection - 10 seconds. */
     private static final int CONNECT_TIMEOUT_MS = 10 * 1000;
-    /** How long to wait for the reply - 60 seconds. */
+    /** <p>How long to wait for the reply - 60 seconds. */
     private static final int READ_TIMEOUT_MS = 60 * 1000;
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private MagnetHandler() {}
 
     /**
-     * Command line entry point: POST each magnet link, torrent URL, info hash
+     * <p>Command line entry point: POST each magnet link, torrent URL, info hash
      * or torrent file path given on the command line to the running i2psnark
      * console's browser API, and exit non-zero if any was rejected or the
      * arguments were unusable.
@@ -76,7 +76,7 @@ public final class MagnetHandler {
     }
 
     /**
-     * POST one URI to the browser API and print the server's status line.
+     * <p>POST one URI to the browser API and print the server's status line.
      *
      * @param base console base URL, no trailing slash
      * @param uri the magnet link, torrent URL, info hash, or torrent file path
@@ -120,7 +120,7 @@ public final class MagnetHandler {
     }
 
     /**
-     * Build the absolute API URI for a POST from a console base URL.
+     * <p>Build the absolute API URI for a POST from a console base URL.
      *
      * <p>A trailing slash on the base is stripped before appending the path so
      * the result never contains a double slash, regardless of how the operator

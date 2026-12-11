@@ -15,7 +15,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests for the shared partial piece: when more than one peer is fetching the same
+ * <p>Tests for the shared partial piece: when more than one peer is fetching the same
  * piece they now work on one PartialPiece and are handed different runs of sub-blocks,
  * rather than each pulling a duplicate copy of the whole piece. The end game, where the
  * last few pieces are all in flight with several peers, is where that costs the most, so
@@ -28,27 +28,27 @@ import org.junit.Test;
  */
 public class SharedPartialPieceTest {
 
-    /** Piece length; four PARTSIZE requests wide, so peers can split it. */
+    /** <p>Piece length; four PARTSIZE requests wide, so peers can split it. */
     private static final int PIECE_LENGTH = 65536;
 
-    /** One piece, so every peer after the first must share it. */
+    /** <p>One piece, so every peer after the first must share it. */
     private static final int PIECES = 1;
 
-    /** Request size the piece is split into. */
+    /** <p>Request size the piece is split into. */
     private static final int PART = PeerState.PARTSIZE;
 
-    /** A piece too big to keep in memory, so its temp file can be watched. */
+    /** <p>A piece too big to keep in memory, so its temp file can be watched. */
     private static final int DISK_PIECE = 2 * 1024 * 1024;
 
     /**
-     * Test instance; every test builds its own coordinator and peers, so the instance
+     * <p>Test instance; every test builds its own coordinator and peers, so the instance
      * carries no state between them.
      */
     public SharedPartialPieceTest() {
     }
 
     /**
-     * The bencoded torrent, with the given number of pieces.
+     * <p>The bencoded torrent, with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the torrent bytes
@@ -58,7 +58,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * The bencoded torrent, with the given number of pieces of the given length.
+     * <p>The bencoded torrent, with the given number of pieces of the given length.
      *
      * @param pieces how many pieces the torrent has
      * @param pieceLength the piece length in bytes
@@ -86,7 +86,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A socketless peer with a distinct id, so the coordinator can tell the peers apart.
+     * <p>A socketless peer with a distinct id, so the coordinator can tell the peers apart.
      *
      * @param n the peer number, used as its id
      * @param pieces how many pieces the torrent it belongs to has
@@ -102,7 +102,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A socketless peer for the one-piece torrent.
+     * <p>A socketless peer for the one-piece torrent.
      *
      * @param n the peer number, used as its id
      * @return a peer with no socket
@@ -113,7 +113,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk, so every piece is wanted.
+     * <p>A coordinator over a torrent with nothing on disk, so every piece is wanted.
      *
      * @param util the snark util
      * @param pieces how many pieces the torrent has
@@ -128,7 +128,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A coordinator over a torrent with the given number of pieces of the given length,
+     * <p>A coordinator over a torrent with the given number of pieces of the given length,
      * for the cases where the piece's block count is what is being tested.
      *
      * @param util the snark util
@@ -146,7 +146,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A coordinator over the one-piece torrent.
+     * <p>A coordinator over the one-piece torrent.
      *
      * @param util the snark util
      * @return the coordinator, to be halted by the caller
@@ -157,7 +157,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A peer that has every piece.
+     * <p>A peer that has every piece.
      *
      * @param pieces how many pieces the torrent has
      * @return an all-ones bitfield for the test torrent
@@ -169,7 +169,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A peer that has every piece of the one-piece torrent.
+     * <p>A peer that has every piece of the one-piece torrent.
      *
      * @return an all-ones bitfield
      */
@@ -178,7 +178,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A fresh util on the global context.
+     * <p>A fresh util on the global context.
      *
      * @return a util with no torrent loaded, for the coordinator's constructor
      */
@@ -187,7 +187,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * Counts nothing; PartialPiece.read() only needs a listener to report the bytes to.
+     * <p>Counts nothing; PartialPiece.read() only needs a listener to report the bytes to.
      */
     private static class NullBWL implements BandwidthListener {
 
@@ -239,7 +239,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A second peer is given a piece of its own while one is still unclaimed, so the
+     * <p>A second peer is given a piece of its own while one is still unclaimed, so the
      * sharing does not disturb normal rarest-first piece selection.
      * @throws Throwable if the torrent fixture or the coordinator setup fails
      */
@@ -260,7 +260,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * Once every piece is in flight, the next peer is given the same PartialPiece the
+     * <p>Once every piece is in flight, the next peer is given the same PartialPiece the
      * others are filling, not a second copy of it.
      * @throws Throwable if the torrent fixture or the coordinator setup fails
      */
@@ -280,7 +280,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * Peers sharing a piece are handed different blocks of it: each getRequest() skips
+     * <p>Peers sharing a piece are handed different blocks of it: each getRequest() skips
      * what the others have already been asked for.
      * @throws Throwable if the torrent fixture or the coordinator setup fails
      */
@@ -311,7 +311,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * When a peer goes away its blocks are claimed again by whoever asks, and the piece
+     * <p>When a peer goes away its blocks are claimed again by whoever asks, and the piece
      * stays live while another peer is still pulling it.
      * @throws Throwable if the torrent fixture or the coordinator setup fails
      */
@@ -343,7 +343,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * When the last peer fetching a shared piece goes away, the piece is parked as an
+     * <p>When the last peer fetching a shared piece goes away, the piece is parked as an
      * orphan so the blocks already downloaded are not lost, and it stops being shared so
      * the orphan list owns it.
      * @throws Throwable if the torrent fixture or the coordinator setup fails
@@ -376,7 +376,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A peer pulling several blocks of one piece hands back several requests for the
+     * <p>A peer pulling several blocks of one piece hands back several requests for the
      * same PartialPiece. It must be put away once: the second request used to fall
      * through to the "not bigger than what is already there" branch and release the copy
      * that had just been kept, deleting the temp file of a piece still in the list.
@@ -406,7 +406,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A block is no longer handed out once its bytes have arrived, and clearRequested()
+     * <p>A block is no longer handed out once its bytes have arrived, and clearRequested()
      * puts it back in play.
      */
     @Test
@@ -427,7 +427,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A shared piece is not freed by a peer letting go of it, only by the coordinator
+     * <p>A shared piece is not freed by a peer letting go of it, only by the coordinator
      * that owns it. The temp file behind a piece too big for memory is the observable.
      * @throws IOException if the piece's temp file cannot be read or written
      */
@@ -451,7 +451,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A non-shared piece is still freed by the first release(), as it always was.
+     * <p>A non-shared piece is still freed by the first release(), as it always was.
      *
      * @throws IOException if the piece's temp file cannot be read or written
      */
@@ -479,7 +479,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A peer state wired to the coordinator over a throwaway output stream, so requests
+     * <p>A peer state wired to the coordinator over a throwaway output stream, so requests
      * are built and dropped without a socket.
      *
      * @param pc the coordinator that owns the piece records
@@ -497,7 +497,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * The stall clock starts when a piece first gets a requester, and the end game's
+     * <p>The stall clock starts when a piece first gets a requester, and the end game's
      * repeated offers of that same piece to other peers do not refresh it. A refresh
      * there is what let a piece that had fetched nothing for an hour and a half look
      * forever fresh to the five-minute re-queue.
@@ -521,7 +521,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * The clock restarts when a piece goes back to having no requester at all.
+     * <p>The clock restarts when a piece goes back to having no requester at all.
      *
      * @throws Throwable if the peer id fails to build
      */
@@ -537,7 +537,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A piece that is requested and has fetched nothing for the timeout is still seen as
+     * <p>A piece that is requested and has fetched nothing for the timeout is still seen as
      * stalled after the end game has offered it to several peers.
      * @throws Throwable if the peer id fails to build
      */
@@ -553,7 +553,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A live partial that no registered requester is fetching is invisible to piece
+     * <p>A live partial that no registered requester is fetching is invisible to piece
      * selection and to the sharing path, so the checker sweep parks it as an orphan with
      * its blocks back in the pool.
      * @throws Throwable if the torrent fixture or the coordinator setup fails
@@ -583,7 +583,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * The sweep leaves a live partial alone while a peer is still registered for it.
+     * <p>The sweep leaves a live partial alone while a peer is still registered for it.
      *
      * @throws Throwable if the torrent fixture or the coordinator setup fails
      */
@@ -602,7 +602,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * The peer that hands back the last block it held of a piece re-queues it on the spot.
+     * <p>The peer that hands back the last block it held of a piece re-queues it on the spot.
      * Waiting for the checker's five-minute stall backstop instead leaves a five-minute
      * hole in the end game, where one piece and a handful of peers are all that is left.
      *
@@ -629,7 +629,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A peer that goes away without handing its blocks back leaves a piece nobody is
+     * <p>A peer that goes away without handing its blocks back leaves a piece nobody is
      * fetching, and the disconnect path re-queues it at once rather than waiting out the
      * checker's five-minute backstop.
      *
@@ -651,7 +651,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * Re-queued partials go through the same dedupe and size cap as the ones a peer hands
+     * <p>Re-queued partials go through the same dedupe and size cap as the ones a peer hands
      * back, so a torrent cannot grow the orphan list past its connection count.
      *
      * @throws Throwable if the torrent fixture or the coordinator setup fails
@@ -682,7 +682,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A peer that rejects one block of a piece it is still filling gives that block back
+     * <p>A peer that rejects one block of a piece it is still filling gives that block back
      * at once, so another peer can be asked for it while the rejecter keeps the rest.
      * Before the fix the rejected block stayed claimed by nobody, and in the end game
      * that is a piece that never finishes.
@@ -714,7 +714,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * Rejecting the only block a peer holds of a piece still hands the piece back to the
+     * <p>Rejecting the only block a peer holds of a piece still hands the piece back to the
      * coordinator, as it always did.
      *
      * @throws Throwable if the torrent fixture or the coordinator setup fails
@@ -738,7 +738,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A sweep that parks a partial removes it from the map it is walking, so more than one
+     * <p>A sweep that parks a partial removes it from the map it is walking, so more than one
      * idle partial has to survive the pass - with one entry the concurrent modification is
      * never reached, and the pass died on the second piece.
      *
@@ -771,7 +771,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A parked copy is replaced by a later copy of the same piece that holds more of it, so
+     * <p>A parked copy is replaced by a later copy of the same piece that holds more of it, so
      * the bytes already downloaded are never lost to a smaller one.
      *
      * @throws Throwable if the torrent fixture or the coordinator setup fails
@@ -792,7 +792,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A copy that holds no more than the one already parked is thrown away, and released -
+     * <p>A copy that holds no more than the one already parked is thrown away, and released -
      * its temp file goes with it, or a torrent that keeps handing back the same piece grows
      * the heap.
      *
@@ -820,7 +820,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * The end game is entered when a pick cannot find a peer a piece nobody else is pulling, and
+     * <p>The end game is entered when a pick cannot find a peer a piece nobody else is pulling, and
      * left again as soon as one can - not counted from the pieces left, which kept a 33-piece
      * torrent out of the end game with every piece in flight, and put a 5,000-piece torrent in
      * it whenever 32 pieces happened to be left.
@@ -856,7 +856,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A peer is only worth keeping unchoked in the end game if its bitfield covers a piece
+     * <p>A peer is only worth keeping unchoked in the end game if its bitfield covers a piece
      * we still want - not if we have no state for it, no bitfield yet, or it holds only
      * what we already have.
      *
@@ -887,7 +887,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * Throwing away a piece that failed its hash check cancels the requests the peers still
+     * <p>Throwing away a piece that failed its hash check cancels the requests the peers still
      * hold for it. That only happens while the live copy is still registered, so the piece
      * is discarded before it is unmarked - parking first would skip the cancel and leave
      * the peers sending blocks for a piece that no longer exists.
@@ -917,7 +917,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A restart wipes every piece's requester set while a partial may still be live, so the
+     * <p>A restart wipes every piece's requester set while a partial may still be live, so the
      * next sweep re-queues it rather than leaving it registered forever.
      *
      * @throws Throwable if the torrent fixture or the coordinator setup fails
@@ -940,7 +940,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * A 512 KiB piece is 32 blocks at the default part size, so a ninth peer is still
+     * <p>A 512 KiB piece is 32 blocks at the default part size, so a ninth peer is still
      * welcome and the tenth is refused. Against the old constant cap of eight the ninth
      * request was refused, which left 24 blocks' worth of willing peers unused on every
      * end-game piece of a large-piece torrent.
@@ -970,7 +970,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * Hands the coordinator a memory-backed partial copy of piece 0 holding bytes of data.
+     * <p>Hands the coordinator a memory-backed partial copy of piece 0 holding bytes of data.
      *
      * @param pc the coordinator that owns the piece records
      * @param one the peer the copy came from
@@ -989,7 +989,7 @@ public class SharedPartialPieceTest {
     }
 
     /**
-     * The same, for a piece too big to keep in memory, so its temp file can be watched.
+     * <p>The same, for a piece too big to keep in memory, so its temp file can be watched.
      *
      * @param pc the coordinator that owns the piece records
      * @param one the peer the copy came from

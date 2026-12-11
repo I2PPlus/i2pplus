@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What the router says when a measured round trip is folded into a peer's
+ * <p>What the router says when a measured round trip is folded into a peer's
  * profile - the tunnel-test record and its peer-test sibling.
  *
  * <p>{@code Timed tunnel test for [nGm3F6] updated to 3652ms} was the largest
@@ -21,23 +21,23 @@ import org.junit.Test;
 public class LatencyAverageLineTest {
 
     /**
-     * Runs the cases. The line builder is static and takes the wording, the tag
+     * <p>Runs the cases. The line builder is static and takes the wording, the tag
      * and the two numbers directly, so no profile or router is needed.
      */
     public LatencyAverageLineTest() {
     }
 
-    /** The peer tag as the log viewer renders it. */
+    /** <p>The peer tag as the log viewer renders it. */
     private static final String PEER = "[nGm3F6]";
 
-    /** The wording the tunnel-test call site passes in. */
+    /** <p>The wording the tunnel-test call site passes in. */
     private static final String TUNNEL = "Tunnel test round trip";
 
-    /** The wording the peer-test call site passes in. */
+    /** <p>The wording the peer-test call site passes in. */
     private static final String PEER_TEST = "Peer test round trip";
 
     /**
-     * The round trip that was just measured is on the line, as the measured value
+     * <p>The round trip that was just measured is on the line, as the measured value
      * - not the average printed a second time under the measurement's label.
      */
     @Test
@@ -48,7 +48,7 @@ public class LatencyAverageLineTest {
     }
 
     /**
-     * The two values are labelled apart, so a reader cannot take the average for
+     * <p>The two values are labelled apart, so a reader cannot take the average for
      * the test they are looking at - the defect of the old "updated to" label.
      */
     @Test
@@ -60,7 +60,7 @@ public class LatencyAverageLineTest {
     }
 
     /**
-     * Both durations come from the house formatter, so a value over a second
+     * <p>Both durations come from the house formatter, so a value over a second
      * carries its own unit instead of a bare count of milliseconds.
      */
     @Test
@@ -72,7 +72,7 @@ public class LatencyAverageLineTest {
     }
 
     /**
-     * Neither value is printed as a raw float - the peer-test record wrote
+     * <p>Neither value is printed as a raw float - the peer-test record wrote
      * "3200.419ms", a precision no latency measurement supports.
      */
     @Test
@@ -85,7 +85,7 @@ public class LatencyAverageLineTest {
     }
 
     /**
-     * The record says what the router did with the measurement - folded it into
+     * <p>The record says what the router did with the measurement - folded it into
      * the profile - instead of ending on a bare state change, and it names which
      * measurement it is.
      */
@@ -97,7 +97,7 @@ public class LatencyAverageLineTest {
     }
 
     /**
-     * The peer hash is the only bracketed value - the one value the console log
+     * <p>The peer hash is the only bracketed value - the one value the console log
      * viewer resolves.
      */
     @Test
@@ -108,7 +108,7 @@ public class LatencyAverageLineTest {
     }
 
     /**
-     * Every emitted line fits the log budget, with the longest wording and the
+     * <p>Every emitted line fits the log budget, with the longest wording and the
      * widest values the fields carry, and no arrow dangles at the end of a line.
      */
     @Test

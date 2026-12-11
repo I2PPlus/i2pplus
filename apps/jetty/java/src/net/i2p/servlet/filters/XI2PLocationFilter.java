@@ -18,7 +18,7 @@ import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.server.handler.HandlerWrapper;
 
 /**
- * Adds a header, X-I2P-Location, to requests when they do **not** come in on an I2P hostname.
+ * <p>Adds a header, X-I2P-Location, to requests when they do **not** come in on an I2P hostname.
  * This header contains a URL that looks like: [scheme://][i2phostname.i2p][/path][?query]
  * and expresses the I2P-Equivalent URL of the clearnet query. Clients can use this to prompt
  * users to switch from a non-I2P host to an I2P host or to redirect them automatically. It
@@ -28,25 +28,25 @@ import org.eclipse.jetty.server.handler.HandlerWrapper;
  */
 public class XI2PLocationFilter extends HandlerWrapper {
     /**
-     * No location header prefix is cached and no failure is recorded; {@link #setLocation} picks
+     * <p>No location header prefix is cached and no failure is recorded; {@link #setLocation} picks
      * the prefix up from the first request that carries one.
      */
     public XI2PLocationFilter() {}
 
-    /** Config key enabling the location header. */
+    /** <p>Config key enabling the location header. */
     private static final String PROP_ENABLE_LOCATION_HEADER = "i2p.tunnel.webserverLocationHeader";
-    /** The cached header value. */
+    /** <p>The cached header value. */
     private String X_I2P_Location = null;
-    /** When the last fetch failed. */
+    /** <p>When the last fetch failed. */
     private long lastFailure = -1;
-    /** Time before retrying after a failure. */
+    /** <p>Time before retrying after a failure. */
     private static final long failTimeout = 600000;
-    /** The log for the filter. */
+    /** <p>The log for the filter. */
     private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(XI2PLocationFilter.class);
 
 
     /**
-     * Caches the header value.
+     * <p>Caches the header value.
      *
      * @param xi2plocation the value to cache
      */
@@ -65,7 +65,7 @@ public class XI2PLocationFilter extends HandlerWrapper {
     }
 
     /**
-     * Whether to retry the fetch after a failure.
+     * <p>Whether to retry the fetch after a failure.
      *
      * @return true when it is time to retry
      */
@@ -90,7 +90,7 @@ public class XI2PLocationFilter extends HandlerWrapper {
     }
 
     /**
-     * Gets the location header for a target.
+     * <p>Gets the location header for a target.
      *
      * @param host the target host
      * @param port the target port
@@ -155,7 +155,7 @@ public class XI2PLocationFilter extends HandlerWrapper {
     }
 
     /**
-     * Builds the header value from the request.
+     * <p>Builds the header value from the request.
      *
      * @param httpRequest the request to describe
      * @return the header value

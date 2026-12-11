@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the graduated loss response in {@link Connection}: the congestion
+ * <p>Tests the graduated loss response in {@link Connection}: the congestion
  * window is cut by an amount that scales with consecutive loss events
  * ({@link Connection#graduatedLossWindow(int, int)}), the slow-start
  * threshold keeps that graduated window as a floor so the connection can
@@ -30,7 +30,7 @@ import org.junit.Test;
  */
 public class ConnectionGraduatedLossResponseTest {
 
-    /** First loss: mild 7/8 cut, so a single failed packet keeps most of the window. */
+    /** <p>First loss: mild 7/8 cut, so a single failed packet keeps most of the window. */
     @Test
     public void testFirstStrikeWindowIsMild() {
         assertEquals(224, Connection.graduatedLossWindow(1, 256));
@@ -38,7 +38,7 @@ public class ConnectionGraduatedLossResponseTest {
         assertEquals(7, Connection.graduatedLossWindow(1, 8));   // 7/8 rounds down
     }
 
-    /** Second consecutive loss: 3/4 cut — still gentle, not the classic halving. */
+    /** <p>Second consecutive loss: 3/4 cut — still gentle, not the classic halving. */
     @Test
     public void testSecondStrikeWindowThreeQuarters() {
         assertEquals(192, Connection.graduatedLossWindow(2, 256));
@@ -46,7 +46,7 @@ public class ConnectionGraduatedLossResponseTest {
         assertEquals(7, Connection.graduatedLossWindow(2, 10));
     }
 
-    /** Three or more consecutive losses: halve the window (persistent loss). */
+    /** <p>Three or more consecutive losses: halve the window (persistent loss). */
     @Test
     public void testThirdStrikeWindowHalves() {
         assertEquals(128, Connection.graduatedLossWindow(3, 256));
@@ -54,7 +54,7 @@ public class ConnectionGraduatedLossResponseTest {
         assertEquals(12, Connection.graduatedLossWindow(3, 24));
     }
 
-    /** Never collapse below a usable minimum, no matter how many strikes. */
+    /** <p>Never collapse below a usable minimum, no matter how many strikes. */
     @Test
     public void testWindowNeverBelowFour() {
         assertEquals(4, Connection.graduatedLossWindow(3, 8));
@@ -63,7 +63,7 @@ public class ConnectionGraduatedLossResponseTest {
         assertEquals(4, Connection.graduatedLossWindow(1, 1));
     }
 
-    /** Strikes never shrink the window: monotone non-increasing in strikes. */
+    /** <p>Strikes never shrink the window: monotone non-increasing in strikes. */
     @Test
     public void testWindowMonotoneInStrikes() {
         for (int wsize : new int[] {4, 16, 64, 256, 1024}) {
@@ -76,7 +76,7 @@ public class ConnectionGraduatedLossResponseTest {
         }
     }
 
-    /** Ssthresh is never below the graduated window, so slow-start can regrow. */
+    /** <p>Ssthresh is never below the graduated window, so slow-start can regrow. */
     @Test
     public void testSsthreshAtLeastGraduatedWindow() {
         for (int strikes = 1; strikes <= 4; strikes++) {
@@ -88,7 +88,7 @@ public class ConnectionGraduatedLossResponseTest {
         }
     }
 
-    /** Ssthresh respects a healthy bandwidth estimate (Westwood-style factor). */
+    /** <p>Ssthresh respects a healthy bandwidth estimate (Westwood-style factor). */
     @Test
     public void testSsthreshUsesBandwidthEstimate() {
         // healthy link bandwidth estimate implies ssthresh well above the graduated floor
@@ -96,7 +96,7 @@ public class ConnectionGraduatedLossResponseTest {
         assertEquals(512, Connection.graduatedLossSsthresh(3, 256, 512));
     }
 
-    /** Ssthresh is monotone non-increasing in strikes, like the window. */
+    /** <p>Ssthresh is monotone non-increasing in strikes, like the window. */
     @Test
     public void testSsthreshMonotoneInStrikes() {
         for (int wsize : new int[] {16, 256, 1024}) {
@@ -109,7 +109,7 @@ public class ConnectionGraduatedLossResponseTest {
         }
     }
 
-    /** Persistent loss still converges to the deep tier, not total collapse. */
+    /** <p>Persistent loss still converges to the deep tier, not total collapse. */
     @Test
     public void testPersistentLossConverges() {
         int wsize = 256;
@@ -122,14 +122,14 @@ public class ConnectionGraduatedLossResponseTest {
     // Strike decay
     // =====================================================================
 
-    /** No strikes: nothing to decay. */
+    /** <p>No strikes: nothing to decay. */
     @Test
     public void testDecayNoStrikesIsZero() {
         assertEquals(0, Connection.decayLossStrikes(0, 1_000L, 1_100L, 500L));
         assertEquals(0, Connection.decayLossStrikes(-3, 1_000L, 1_600L, 500L));
     }
 
-    /** A fresh strike (less than one RTT old) never decays — burst escalation intact. */
+    /** <p>A fresh strike (less than one RTT old) never decays — burst escalation intact. */
     @Test
     public void testDecayFreshStrikeHolds() {
         assertEquals(3, Connection.decayLossStrikes(3, 1_000L, 1_400L, 500L));
@@ -137,21 +137,21 @@ public class ConnectionGraduatedLossResponseTest {
         assertEquals(2, Connection.decayLossStrikes(2, 1_000L, 1_499L, 500L));
     }
 
-    /** Strikes older than max(smoothedRtt, 500ms) decay by one tier. */
+    /** <p>Strikes older than max(smoothedRtt, 500ms) decay by one tier. */
     @Test
     public void testDecayStaleStrikeFires() {
         assertEquals(2, Connection.decayLossStrikes(3, 1_000L, 2_500L, 500L));
         assertEquals(1, Connection.decayLossStrikes(2, 1_000L, 3_001L, 2000L));
     }
 
-    /** Never drops below zero. */
+    /** <p>Never drops below zero. */
     @Test
     public void testDecayFlooredAtZero() {
         assertEquals(0, Connection.decayLossStrikes(1, 1_000L, 2_501L, 500L));
         assertEquals(0, Connection.decayLossStrikes(1, 1_000L, Long.MAX_VALUE, 500L));
     }
 
-    /** Unknown RTT uses the 500ms floor; unknown last-loss time never decays. */
+    /** <p>Unknown RTT uses the 500ms floor; unknown last-loss time never decays. */
     @Test
     public void testDecayRttFloorAndUnknownTime() {
         assertEquals(1, Connection.decayLossStrikes(2, 1_000L, 1_550L, 0));

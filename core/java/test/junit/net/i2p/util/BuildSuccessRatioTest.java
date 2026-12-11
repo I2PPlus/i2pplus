@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The canonical tunnel build-success ratio, in {@link SystemVersion}.
+ * <p>The canonical tunnel build-success ratio, in {@link SystemVersion}.
  *
  * <p>Three implementations existed and none agreed. {@code ProfileOrganizer} asked for the
  * ten-minute rate and then read {@code getCurrentEventCount()} - the current <em>partial</em>
@@ -36,7 +36,7 @@ public class BuildSuccessRatioTest {
         assertEquals(2.0 / 4, SystemVersion.buildSuccessRatio(2, 1, 1), 1e-9);
     }
 
-    /** An empty window is unknown, not zero and not a perfect score. */
+    /** <p>An empty window is unknown, not zero and not a perfect score. */
     @Test
     public void emptyWindowIsNaN() {
         assertTrue(Double.isNaN(SystemVersion.buildSuccessRatio(0, 0, 0)));
@@ -57,7 +57,7 @@ public class BuildSuccessRatioTest {
     // pinned in the implementation's own comment and checked against the live stats instead.
 
     /**
-     * What the fix does and does not buy, stated plainly.
+     * <p>What the fix does and does not buy, stated plainly.
      *
      * <p>It removes the dependence on where in the period the value was sampled, which is
      * what made the reading swing. It cannot make a genuinely bad window read well: a window
@@ -73,7 +73,7 @@ public class BuildSuccessRatioTest {
                    SystemVersion.buildSuccessRatio(10, 20, 10) < 0.40);
     }
 
-    /** A realistic ten minute window at this router's observed rate is nowhere near empty. */
+    /** <p>A realistic ten minute window at this router's observed rate is nowhere near empty. */
     @Test
     public void realisticWindowIsNotSparse() {
         // roughly 70 settled builds a minute, so a ten minute window holds ~700
@@ -91,7 +91,7 @@ public class BuildSuccessRatioTest {
     }
 
     /**
-     * The threshold this value is compared against. If the ratio is now read from a full
+     * <p>The threshold this value is compared against. If the ratio is now read from a full
      * window rather than a partial one, it should sit comfortably above it in steady state -
      * the point of the fix is that ordinary operation no longer trips it.
      */

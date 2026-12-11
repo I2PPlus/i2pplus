@@ -11,7 +11,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 
 /**
- * An EdDSA public key.
+ * <p>An EdDSA public key.
  * <p>
  * For compatibility with older releases, decoding supports both RFC 8410 and an
  * older draft specification.
@@ -22,28 +22,28 @@ import java.util.Arrays;
  * @since 0.9.15
  */
 public class EdDSAPublicKey implements EdDSAKey, PublicKey {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 9837459837498475L;
-    /** The public key point. */
+    /** <p>The public key point. */
     private final GroupElement A;
-    /** The negated public key point, lazily initialized. Volatile for safe publication across verify threads. */
+    /** <p>The negated public key point, lazily initialized. Volatile for safe publication across verify threads. */
     private volatile GroupElement Aneg = null;
-    /** The encoded public key (Abyte). */
+    /** <p>The encoded public key (Abyte). */
     private final byte[] Abyte;
-    /** Ed dsa spec. */
+    /** <p>Ed dsa spec. */
     private final EdDSAParameterSpec edDsaSpec;
 
-    /** First object identifier in the 1.3.101.xxx range. */
+    /** <p>First object identifier in the 1.3.101.xxx range. */
     private static final int OID_OLD = 100;
-    /** Object identifier for Ed25519. */
+    /** <p>Object identifier for Ed25519. */
     private static final int OID_ED25519 = 112;
-    /** Offset of the object identifier in the encoded key. */
+    /** <p>Offset of the object identifier in the encoded key. */
     private static final int OID_BYTE = 8;
-    /** Offset of the identifier length in the encoded key. */
+    /** <p>Offset of the identifier length in the encoded key. */
     private static final int IDLEN_BYTE = 3;
 
     /**
-     * Takes the public point A and its curve parameters from the spec.
+     * <p>Takes the public point A and its curve parameters from the spec.
      *
      * @param spec the public key specification
      */
@@ -54,7 +54,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * Create from X.509.
+     * <p>Create from X.509.
      *
      * @param spec the X.509 key specification
      * @throws InvalidKeySpecException if the spec is invalid
@@ -64,7 +64,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * The reported algorithm name for all EdDSA keys.
+     * <p>The reported algorithm name for all EdDSA keys.
      *
      * @return the JCA algorithm name shared by all EdDSA keys, "EdDSA"
      */
@@ -74,7 +74,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * The encoding format of the key.
+     * <p>The encoding format of the key.
      *
      * @return the JCA key encoding format, always "X.509"
      */
@@ -84,7 +84,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * Returns the public key in its canonical encoding.
+     * <p>Returns the public key in its canonical encoding.
      * <p>
      * This implements the following specs:
      * <ul>
@@ -149,7 +149,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * Extracts the public key bytes from the provided encoding.
+     * <p>Extracts the public key bytes from the provided encoding.
      * <p>
      * This will decode data conforming to RFC 8410 or the older draft spec at
      * https://tools.ietf.org/html/draft-josefsson-pkix-eddsa-04.
@@ -227,7 +227,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * The EdDSA domain parameters for the key.
+     * <p>The EdDSA domain parameters for the key.
      *
      * @return the EdDSAParameterSpec naming the curve and hash algorithm
      */
@@ -237,7 +237,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * The public key point A.
+     * <p>The public key point A.
      *
      * @return A as a group element on the curve
      */
@@ -246,7 +246,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * The negated public key point.
+     * <p>The negated public key point.
      *
      * @return -A, computed on first use and cached
      */
@@ -262,7 +262,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * The encoded public key.
+     * <p>The encoded public key.
      *
      * @return The public key bytes.
      */
@@ -271,7 +271,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * Hash code of the public key bytes, for use in hash tables.
+     * <p>Hash code of the public key bytes, for use in hash tables.
      *
      * @return whether h code is present
      * @since 0.9.25
@@ -282,7 +282,7 @@ public class EdDSAPublicKey implements EdDSAKey, PublicKey {
     }
 
     /**
-     * Whether this key is equal to the given key.
+     * <p>Whether this key is equal to the given key.
      *
      * @return true if equal
      * @since 0.9.25

@@ -4,20 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Helper class for SSL configuration and certificate management in the tunnel web interface.
+ * <p>Helper class for SSL configuration and certificate management in the tunnel web interface.
  *
  * @since 0.9.35
  */
 public class SSLHelper {
 
     /**
-     * {@link #parseArgs} is the only method and the class holds no fields, so an instance
+     * <p>{@link #parseArgs} is the only method and the class holds no fields, so an instance
      * carries nothing.
      */
     public SSLHelper() {}
 
     /**
-     * Parses a space-separated argument string, respecting single and double quotes.
+     * <p>Parses a space-separated argument string, respecting single and double quotes.
      * Adapted from LoadClientAppsJob.
      *
      * @param args the argument string to parse

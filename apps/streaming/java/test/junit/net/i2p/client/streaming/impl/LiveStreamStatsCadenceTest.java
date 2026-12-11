@@ -9,7 +9,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 
 /**
- * Pins the cadence and registration of the live stream RTT and send-window stats.
+ * <p>Pins the cadence and registration of the live stream RTT and send-window stats.
  *
  * <p>These are the first continuously-updated streaming RTTs. Before them the only
  * RTTs published were the setup samples and {@code lifetimeRTT}, which is written
@@ -22,7 +22,7 @@ import net.i2p.stat.StatManager;
  */
 public class LiveStreamStatsCadenceTest {
 
-    /** Sampled exactly on the period, not before it and not off it. */
+    /** <p>Sampled exactly on the period, not before it and not off it. */
     @Test
     public void testSamplesExactlyOnThePeriod() {
         assertFalse("counter 1 must not sample", ConnectionPacketHandler.shouldSampleLiveStreamStats(1));
@@ -34,7 +34,7 @@ public class LiveStreamStatsCadenceTest {
     }
 
     /**
-     * The regression the choke-size test guards against, guarded here too: a
+     * <p>The regression the choke-size test guards against, guarded here too: a
      * predicate that requires counter 1 and rejects counter 16 is unsatisfiable,
      * and the stat never emits at all. First block must be reachable.
      */
@@ -47,7 +47,7 @@ public class LiveStreamStatsCadenceTest {
         assertTrue("a stream that sends exactly one block must sample once", emitted);
     }
 
-    /** Zero and negatives must not sample — they would emit a bogus first period. */
+    /** <p>Zero and negatives must not sample — they would emit a bogus first period. */
     @Test
     public void testNonPositiveCounterNeverSamples() {
         assertFalse("counter 0 must not sample", ConnectionPacketHandler.shouldSampleLiveStreamStats(0));
@@ -57,7 +57,7 @@ public class LiveStreamStatsCadenceTest {
     }
 
     /**
-     * The mask is only correct for a power-of-two period. A non-power-of-two
+     * <p>The mask is only correct for a power-of-two period. A non-power-of-two
      * would make the cadence silently wrong rather than fail loudly, so the
      * property is pinned rather than assumed.
      */
@@ -71,7 +71,7 @@ public class LiveStreamStatsCadenceTest {
     }
 
     /**
-     * One predicate for all three stats. If the live RTT and window had their own
+     * <p>One predicate for all three stats. If the live RTT and window had their own
      * gate they could drift to per-packet while the size sample stayed sampled,
      * and nothing would fail.
      */
@@ -86,7 +86,7 @@ public class LiveStreamStatsCadenceTest {
     }
 
     /**
-     * Registration against a fresh StatManager, the reason
+     * <p>Registration against a fresh StatManager, the reason
      * {@link ConnectionPacketHandler#registerLiveStreamStats} exists. A name
      * StatManager was never told about is dropped silently, which is how a
      * registered-but-never-fed stat reads as absent rather than wrong.
@@ -104,7 +104,7 @@ public class LiveStreamStatsCadenceTest {
     }
 
     /**
-     * The registered stats must carry every period the tuner samples. A rate
+     * <p>The registered stats must carry every period the tuner samples. A rate
      * registered without one reads null at that period, which is how a stat can
      * exist on the console yet be invisible to every rule that looks at it.
      */
@@ -125,7 +125,7 @@ public class LiveStreamStatsCadenceTest {
     }
 
     /**
-     * No five-minute period, deliberately. The generic observed-stat path reads
+     * <p>No five-minute period, deliberately. The generic observed-stat path reads
      * {@code STAT_PERIOD}, which is {@code ONE_MINUTE}, so one minute is the period
      * that has to exist. Five minutes matters only to params that override the
      * accessor for it - {@code stream.rtxRatio} is read that way, which is why that

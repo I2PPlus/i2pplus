@@ -12,7 +12,7 @@ import net.i2p.client.streaming.I2PSocket;
 import net.i2p.client.streaming.I2PSocketAddress;
 
 /**
- * Bridge to I2PServerSocket.
+ * <p>Bridge to I2PServerSocket.
  * <p>
  * This extends ServerSocket to make porting apps easier.
  * {@link #accept()} returns a real Socket (a StandardSocket).
@@ -26,11 +26,11 @@ import net.i2p.client.streaming.I2PSocketAddress;
  * @since 0.8.4
  */
 class StandardServerSocket extends ServerSocket {
-    /** The I2P listening socket this java.net server socket wraps. */
+    /** <p>The I2P listening socket this java.net server socket wraps. */
     private final I2PServerSocketFull _socket;
 
     /**
-     * Doesn't really throw IOE but super() does.
+     * <p>Doesn't really throw IOE but super() does.
      *
      * @param socket the I2P server socket that accept() and {@link #close()} delegate to
      * @throws IOException always, from the no-argument ServerSocket constructor this must call
@@ -54,7 +54,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Binding is not supported.
+     * <p>Binding is not supported.
      * @throws UnsupportedOperationException always, as an I2P server socket has no local address
      */
     @Override
@@ -63,7 +63,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Binding is not supported.
+     * <p>Binding is not supported.
      * @throws UnsupportedOperationException always, as an I2P server socket has no local address
      */
     @Override
@@ -77,7 +77,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Channel is not supported.
+     * <p>Channel is not supported.
      * @return null always, unimplemented
      */
     @Override
@@ -86,7 +86,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * No remote address.
+     * <p>No remote address.
      * @return null always
      */
     @Override
@@ -95,7 +95,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Local port is not available.
+     * <p>Local port is not available.
      * @return -1 always
      */
     @Override
@@ -104,7 +104,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Port in returned SocketAddress will be zero.
+     * <p>Port in returned SocketAddress will be zero.
      *
      * @return an I2PSocketAddress as of 0.9.26; prior to that, returned null
      */
@@ -114,7 +114,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Inbound buffer size.
+     * <p>Inbound buffer size.
      * @return the inbound buffer size, or 64KB if options are unavailable
      */
     @Override
@@ -126,7 +126,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Reuse address is not supported.
+     * <p>Reuse address is not supported.
      * @return false always
      */
     @Override
@@ -135,7 +135,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Socket timeout.
+     * <p>Socket timeout.
      * @return the socket timeout in milliseconds
      */
     @Override
@@ -144,7 +144,7 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Always bound.
+     * <p>Always bound.
      * @return true always
      */
     @Override
@@ -158,26 +158,26 @@ class StandardServerSocket extends ServerSocket {
     }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     @SuppressWarnings("removal")
     public void setPerformancePreferences(int connectionTime, int latency, int bandwidth) { /* no-op */ }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setReceiveBufferSize(int size) { /* no-op */ }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setReuseAddress(boolean on) { /* no-op */ }
 
     /**
-     * Socket timeout.
+     * <p>Socket timeout.
      * @param timeout the timeout in milliseconds
      * @throws SocketException if the timeout could not be set
      */

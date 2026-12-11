@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the pure decision and (de)serialization helpers extracted
+ * <p>Unit tests for the pure decision and (de)serialization helpers extracted
  * from the former rDNS cluster of {@link CommSystemFacadeImpl} into
  * {@link ReverseDnsLookup}: memory-dependent cache sizing and lifetimes,
  * accelerated-eviction and expiry thresholds, the persistence-file freshness

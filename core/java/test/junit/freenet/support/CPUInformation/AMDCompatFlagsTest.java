@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.util.NativeBigInteger;
 
 /**
- * Tests the AMD family and model table that sets the instruction-set
+ * <p>Tests the AMD family and model table that sets the instruction-set
  * compatibility flags. jbigi library selection reads those flags, so a family
  * that is not in the table silently costs the tuned library.
  */
@@ -21,7 +21,7 @@ public class AMDCompatFlagsTest {
     }
 
     /**
-     * Family 1Ah model 44h, a Ryzen 9000 (Zen 5). Every generation at or below
+     * <p>Family 1Ah model 44h, a Ryzen 9000 (Zen 5). Every generation at or below
      * it must be flagged, or jbigi falls back to the generic build.
      */
     @Test
@@ -34,7 +34,7 @@ public class AMDCompatFlagsTest {
         assertTrue(cpu.IsZen5Compatible());
     }
 
-    /** Family 19h model 60h, a Ryzen 7000 (Raphael, Zen 4). */
+    /** <p>Family 19h model 60h, a Ryzen 7000 (Raphael, Zen 4). */
     @Test
     public void testZen4StopsBelowZen5() {
         AMDInfoImpl cpu = probe(15, 0, 10, 6);
@@ -44,7 +44,7 @@ public class AMDCompatFlagsTest {
         assertFalse(cpu.IsZen5Compatible());
     }
 
-    /** Family 19h model 01h, an Epyc 7003 (Milan, Zen 3). */
+    /** <p>Family 19h model 01h, an Epyc 7003 (Milan, Zen 3). */
     @Test
     public void testZen3StopsBelowZen4() {
         AMDInfoImpl cpu = probe(15, 1, 10, 0);
@@ -53,7 +53,7 @@ public class AMDCompatFlagsTest {
         assertFalse(cpu.IsZen5Compatible());
     }
 
-    /** Family 17h model 31h, a Ryzen 2000 (Zen+). */
+    /** <p>Family 17h model 31h, a Ryzen 2000 (Zen+). */
     @Test
     public void testZen2StopsBelowZen3() {
         AMDInfoImpl cpu = probe(15, 1, 8, 3);
@@ -63,7 +63,7 @@ public class AMDCompatFlagsTest {
     }
 
     /**
-     * The flags are static, so probing a second CPU must not inherit the first
+     * <p>The flags are static, so probing a second CPU must not inherit the first
      * result. The router probes twice per run: once for jbigi, once for the
      * processor-change check.
      */
@@ -77,7 +77,7 @@ public class AMDCompatFlagsTest {
         assertTrue(cpu.IsZen2Compatible());
     }
 
-    /** An unrecognised family names nothing and flags nothing. */
+    /** <p>An unrecognised family names nothing and flags nothing. */
     @Test
     public void testUnknownFamily() {
         assertNull(new AMDInfoImpl().identifyCPUByModel(99, 0, 0, 0));
@@ -85,7 +85,7 @@ public class AMDCompatFlagsTest {
     }
 
     /**
-     * The console reports the generation the chip belongs to, not the jbigi
+     * <p>The console reports the generation the chip belongs to, not the jbigi
      * build it loaded. The tuned build stops at zen3, so the library name
      * cannot tell a Zen 3 part from a Zen 5 one.
      */

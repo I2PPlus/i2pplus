@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Precalculate the Y and K for ElGamal encryption operations.
+ * <p>Precalculate the Y and K for ElGamal encryption operations.
  * <p>
  * This class precalcs a set of values on its own thread, using those transparently
  * when a new instance is created.  By default, the minimum threshold for creating
@@ -43,52 +43,52 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  */
 final class YKGenerator {
-    /** Fewest builder threads allowed. */
+    /** <p>Fewest builder threads allowed. */
     private final int MIN_NUM_BUILDERS;
-    /** Most builder threads allowed. */
+    /** <p>Most builder threads allowed. */
     private final int MAX_NUM_BUILDERS;
-    /** Delay between the value calculations. */
+    /** <p>Delay between the value calculations. */
     private final int CALC_DELAY;
-    /** The precalculated Y values waiting for use. */
+    /** <p>The precalculated Y values waiting for use. */
     private final LinkedBlockingQueue<BigInteger[]> _values;
     /**
-     * Pool occupancy, maintained alongside {@link #_values}: sampling
+     * <p>Pool occupancy, maintained alongside {@link #_values}: sampling
      * {@link java.util.concurrent.LinkedBlockingQueue#size} takes both the put and the take lock, so it
      * contends with poll() on the encryption path.
      */
     private final AtomicInteger _size = new AtomicInteger();
     /**
-     * The precalc thread. Volatile so the encryption path can read it without
+     * <p>The precalc thread. Volatile so the encryption path can read it without
      * taking the monitor that start() and shutdown() hold.
      */
     private volatile Thread _precalcThread;
     /**
-     * Whether the precalc thread has already been woken for the current idle
+     * <p>Whether the precalc thread has already been woken for the current idle
      * period. A sustained burst misses on every message, and each miss would
      * otherwise interrupt the precalc thread out of its check sleep and straight
      * back into it.
      */
     private final AtomicBoolean _pinged = new AtomicBoolean();
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext ctx;
-    /** True while the generator runs. */
+    /** <p>True while the generator runs. */
     private volatile boolean _isRunning;
 
-    /** Property: minimum pool threshold. */
+    /** <p>Property: minimum pool threshold. */
     public static final String PROP_YK_PRECALC_MIN = "crypto.yk.precalc.min";
-    /** Property: maximum pool size. */
+    /** <p>Property: maximum pool size. */
     public static final String PROP_YK_PRECALC_MAX = "crypto.yk.precalc.max";
-    /** Property: delay between precalc operations (ms). */
+    /** <p>Property: delay between precalc operations (ms). */
     public static final String PROP_YK_PRECALC_DELAY = "crypto.yk.precalc.delay";
-    /** Default minimum pool threshold. */
+    /** <p>Default minimum pool threshold. */
     public static final int DEFAULT_YK_PRECALC_MIN = SystemVersion.isSlow() ? 30 : 50;
-    /** Default maximum pool size. */
+    /** <p>Default maximum pool size. */
     public static final int DEFAULT_YK_PRECALC_MAX = SystemVersion.isSlow() ? 100 : 200;
-    /** Default delay between precalc operations (ms). */
+    /** <p>Default delay between precalc operations (ms). */
     public static final int DEFAULT_YK_PRECALC_DELAY = SystemVersion.isSlow() ? 200 : 150;
 
     /**
-     * Caller must also call {@link #start()} to start the background precalc thread.
+     * <p>Caller must also call {@link #start()} to start the background precalc thread.
      * Unit tests will still work without calling start().
      *
      * @param context application context, source of the precalc pool size and delay properties
@@ -108,7 +108,7 @@ final class YKGenerator {
     }
 
     /**
-     * Start the background precalc thread.
+     * <p>Start the background precalc thread.
      * Must be called for normal operation.
      * If not called, all generation happens in the foreground.
      * Not required for unit tests.
@@ -135,7 +135,7 @@ final class YKGenerator {
     }
 
     /**
-     * Stop the background precalc thread.
+     * <p>Stop the background precalc thread.
      * Can be restarted.
      * Not required for unit tests.
      *
@@ -151,7 +151,7 @@ final class YKGenerator {
     }
 
     /**
-     * Add a precomputed YK value to the buffer.
+     * <p>Add a precomputed YK value to the buffer.
      *
      * @param yk the precomputed YK values to add
      * @return true if successful, false if full
@@ -168,7 +168,7 @@ final class YKGenerator {
     }
 
     /**
-     * Next precomputed YK value.
+     * <p>Next precomputed YK value.
      *
      * @return rv[0] = Y; rv[1] = K
      */
@@ -187,7 +187,7 @@ final class YKGenerator {
     }
 
     /**
-     * Claim the one wake-up allowed for the current idle period, so a burst of
+     * <p>Claim the one wake-up allowed for the current idle period, so a burst of
      * misses interrupts the precalc thread once instead of per message. The
      * precalc runner releases the claim when it goes back to sleep.
      *
@@ -199,7 +199,7 @@ final class YKGenerator {
     }
 
     /**
-     * Release the wake-up claim, called by the precalc runner as it goes back to
+     * <p>Release the wake-up claim, called by the precalc runner as it goes back to
      * sleep so the next drain of the pool can wake it again.
      *
      * @since 0.9.72+
@@ -208,11 +208,11 @@ final class YKGenerator {
         _pinged.set(false);
     }
 
-    /** The big integer two. */
+    /** <p>The big integer two. */
     private static final BigInteger TWO = new NativeBigInteger(1, new byte[] {0x02});
 
     /**
-     * Generate a new YK pair.
+     * <p>Generate a new YK pair.
      * @return rv[0] = Y; rv[1] = K
      */
     private final BigInteger[] generateYK() {
@@ -235,29 +235,29 @@ final class YKGenerator {
         return yk;
     }
 
-    /** Precalculation thread. */
+    /** <p>Precalculation thread. */
     private class YKPrecalcRunner implements Runnable {
         /**
-         * Refill headroom for a pool that saw no consumption yet, covering the
+         * <p>Refill headroom for a pool that saw no consumption yet, covering the
          * jitter between a drain and this thread noticing it.
          */
         private static final int MIN_SLACK = 5;
 
-        /** Smallest size of the value queue. */
+        /** <p>Smallest size of the value queue. */
         private final int _minSize;
-        /** Largest size of the value queue. */
+        /** <p>Largest size of the value queue. */
         private final int _maxSize;
 
-        /** Check every 30 seconds whether fewer than the minimum YK pairs remain. */
+        /** <p>Check every 30 seconds whether fewer than the minimum YK pairs remain. */
         private long _checkDelay = (long) 30 * 1000;
 
-        /** Pool occupancy at the end of the previous cycle. */
+        /** <p>Pool occupancy at the end of the previous cycle. */
         private int _lastSize;
-        /** Wall clock time at the end of the previous cycle. */
+        /** <p>Wall clock time at the end of the previous cycle. */
         private long _lastSample;
 
         /**
-         * Builds one precalculation runner.
+         * <p>Builds one precalculation runner.
          *
          * @param minSize the smallest size of the value queue
          * @param maxSize the largest size of the value queue
@@ -268,7 +268,7 @@ final class YKGenerator {
         }
 
         /**
-         * Precalculate YK pairs until the generator is stopped.
+         * <p>Precalculate YK pairs until the generator is stopped.
          */
         @Override
         public void run() {
@@ -317,7 +317,7 @@ final class YKGenerator {
         }
 
         /**
-         * How far above the minimum to refill: scoped to one check interval's
+         * <p>How far above the minimum to refill: scoped to one check interval's
          * worth of observed consumption, so the expensive modular exponentiations
          * track real demand. Only consulted once the pool is already below the
          * minimum, so it never changes when a refill starts, only how far it goes.

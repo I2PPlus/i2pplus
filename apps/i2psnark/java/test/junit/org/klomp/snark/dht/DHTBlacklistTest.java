@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * The blacklist is what keeps a deaf DHT node out of the iterative get_peers and find_node
+ * <p>The blacklist is what keeps a deaf DHT node out of the iterative get_peers and find_node
  * walks. Those walks try a bounded number of nodes, one at a time, and each attempt waits
  * for a reply that may never come, so a node that has already failed to answer costs an
  * attempt and the whole wait. These tests pin when a node gets marked - a run of
@@ -27,12 +27,12 @@ public class DHTBlacklistTest {
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
     /**
-     * Fixture group for the blacklist; it holds no state.
+     * <p>Fixture group for the blacklist; it holds no state.
      */
     public DHTBlacklistTest() {}
 
     /**
-     * One unanswered query is not evidence a node is deaf - it may only be slow to answer -
+     * <p>One unanswered query is not evidence a node is deaf - it may only be slow to answer -
      * so it is counted and the node is tried again.
      */
     @Test
@@ -50,7 +50,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * A run of unanswered queries inside one window marks the node, and the walk's check
+     * <p>A run of unanswered queries inside one window marks the node, and the walk's check
      * sees it. The mark used to wait for the routing-table bar - six consecutive timeouts -
      * so every one of those six attempts was spent on a node that had already proved deaf.
      */
@@ -74,7 +74,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * Failures only count as a run when they are close together. A node that misses one
+     * <p>Failures only count as a run when they are close together. A node that misses one
      * query every half hour has all the time in the world to answer the next one, so a gap
      * past the window starts the count over rather than walking the node into the blacklist.
      */
@@ -99,7 +99,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * Any answer at all clears a deaf node's run, so a node that answers one query out of
+     * <p>Any answer at all clears a deaf node's run, so a node that answers one query out of
      * five buys itself the whole bar again.
      */
     @Test
@@ -126,7 +126,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * The mark follows the node id, not the object. A walk is handed a fresh
+     * <p>The mark follows the node id, not the object. A walk is handed a fresh
      * {@code NodeInfo} for the same node by every reply it parses, so a run built against
      * one of them has to be recognised against the next.
      */
@@ -149,7 +149,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * Marking a node must not restart its run of unanswered queries. The blacklist used to
+     * <p>Marking a node must not restart its run of unanswered queries. The blacklist used to
      * stamp the mark's age with {@link NID#setLastSeen()}, which zeroes the failure count,
      * so a node had to fail six more times than the routing-table bar before it was marked
      * at all. Here the run reaches the bar and evicts on schedule while the mark is held.
@@ -182,7 +182,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * A later failure for the same node, arriving as a different {@code NID} instance as a
+     * <p>A later failure for the same node, arriving as a different {@code NID} instance as a
      * parsed reply hands it, has to refresh the expiry the cleaner reads. The blacklist used
      * to be a set, which keeps the key instance inserted first, so the refresh landed on a
      * discarded object and a node we kept failing on was pruned while it was still failing.
@@ -213,7 +213,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * A node that answers with data we cannot use is marked on the spot - no run of
+     * <p>A node that answers with data we cannot use is marked on the spot - no run of
      * offences needed - because a node that talks nonsense costs more than a node that is
      * quiet: the parse, a routing-table entry we cannot trust, and every later query that
      * believes what it said.
@@ -233,7 +233,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * The mark runs fifteen minutes for the first offence and doubles with each repeat,
+     * <p>The mark runs fifteen minutes for the first offence and doubles with each repeat,
      * stopping at an hour: a one-off malformed reply is a short pause, a node that keeps
      * doing it is left alone for a full hour.
      */
@@ -261,7 +261,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * Answering is what a node that sends us garbage does, so an answer must not wipe the
+     * <p>Answering is what a node that sends us garbage does, so an answer must not wipe the
      * mark the way it wipes a deaf node's. The mark stands until it expires; only the run
      * of unanswered queries starts over.
      */
@@ -290,7 +290,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * The shortest mark still has to outlast the walk that would otherwise try the node
+     * <p>The shortest mark still has to outlast the walk that would otherwise try the node
      * again: the explorer runs every {@link KRPC#EXPLORE_TIME}, and a mark that expires
      * before the next pass is a mark no walk ever sees - which is why the old five minutes
      * measured empty on every cleaner pass.
@@ -304,7 +304,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * The failure window has to be long enough for a node that is queried continuously and
+     * <p>The failure window has to be long enough for a node that is queried continuously and
      * never answers to reach the bar inside one window, or the bar could never be reached at
      * all; and the bar has to come before the routing-table eviction, or the walk spends its
      * attempts on a node it is about to drop from the table anyway.
@@ -319,7 +319,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * One exploration step must not give up before its own query times out, or the reply,
+     * <p>One exploration step must not give up before its own query times out, or the reply,
      * if it arrives at all, lands on a waiter nobody is waiting on and the step reports a
      * node that never answered. The 60 seconds used here expired 15 seconds early on every
      * deaf node - 93 times in 37 minutes.
@@ -330,7 +330,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * A second {@code NodeInfo} for the same node, as a parsed reply hands it to a walk.
+     * <p>A second {@code NodeInfo} for the same node, as a parsed reply hands it to a walk.
      *
      * @param n the node to copy
      * @return a distinct instance holding the same node id, hash and port
@@ -340,7 +340,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * A KRPC over a fake session, with its own blacklist - a KRPC built without a shared
+     * <p>A KRPC over a fake session, with its own blacklist - a KRPC built without a shared
      * one does not get the shared map.
      *
      * @return a started-enough instance for these calls, stopped by the caller
@@ -350,7 +350,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * The routing table, reached by reflection because nothing outside the DHT should hold
+     * <p>The routing table, reached by reflection because nothing outside the DHT should hold
      * it.
      *
      * @param krpc the instance to look inside
@@ -365,7 +365,7 @@ public class DHTBlacklistTest {
     }
 
     /**
-     * The blacklist map, reached by reflection so a test can wind a run's window or a
+     * <p>The blacklist map, reached by reflection so a test can wind a run's window or a
      * mark's expiry to what the cleaner would see.
      *
      * @param krpc the instance to look inside

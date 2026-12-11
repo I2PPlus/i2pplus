@@ -10,27 +10,27 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A list of Subscriptions loaded from a file.
+ * <p>A list of Subscriptions loaded from a file.
  */
 class SubscriptionList implements Iterable<AddressBook> {
 
-    /** The subscriptions, in file order. */
+    /** <p>The subscriptions, in file order. */
     private final List<Subscription> subscriptions;
-    /** Where each subscription's ETag is remembered. */
+    /** <p>Where each subscription's ETag is remembered. */
     private final File etagsFile;
-    /** Where each subscription's last-modified date is remembered. */
+    /** <p>Where each subscription's last-modified date is remembered. */
     private final File lastModifiedFile;
-    /** Where each subscription's last fetch time is remembered. */
+    /** <p>Where each subscription's last fetch time is remembered. */
     private final File lastFetchedFile;
-    /** Pause between fetches, in ms. */
+    /** <p>Pause between fetches, in ms. */
     private final long delay;
-    /** Proxy used for the fetches, null for none. */
+    /** <p>Proxy used for the fetches, null for none. */
     private final String proxyHost;
-    /** Port of that proxy. */
+    /** <p>Port of that proxy. */
     private final int proxyPort;
 
     /**
-     * Construct a SubscriptionList using the urls from locationsFile and, if
+     * <p>Construct a SubscriptionList using the urls from locationsFile and, if
      * available, the etags and last-modified headers loaded from etagsFile and
      * lastModifiedFile.
      *
@@ -89,7 +89,7 @@ class SubscriptionList implements Iterable<AddressBook> {
     }
 
     /**
-     * Testing only.
+     * <p>Testing only.
      *
      * @param hoststxt path to a local file used as the test 'subscription' input
      * @since 0.9.26
@@ -107,7 +107,7 @@ class SubscriptionList implements Iterable<AddressBook> {
     }
 
     /**
-     * Return an iterator over the AddressBooks represented by the Subscriptions
+     * <p>Return an iterator over the AddressBooks represented by the Subscriptions
      * in this SubscriptionList.
      *
      * @return an iterator over the AddressBooks of every subscription
@@ -119,7 +119,7 @@ class SubscriptionList implements Iterable<AddressBook> {
     }
 
     /**
-     * The subscriptions, in the order their locations were read from the
+     * <p>The subscriptions, in the order their locations were read from the
      * locations file. Package-visible so a test can read the metadata each one
      * was loaded with - the public surface only offers the iterator, and that
      * fetches.
@@ -132,7 +132,7 @@ class SubscriptionList implements Iterable<AddressBook> {
     }
 
     /**
-     * Write the etag and last-modified headers,
+     * <p>Write the etag and last-modified headers,
      * and the last-fetched time, for each Subscription to files.
      * The keys are the subscription URLs, escaped by the parser so a cgi URL
      * containing an '=' is read back whole.

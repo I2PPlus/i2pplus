@@ -8,7 +8,7 @@ import net.i2p.router.tunnel.TunnelCreatorConfig;
 import org.junit.Test;
 
 /**
- * Contract tests for the retest cadence: {@link TestJob#suspectTunnel},
+ * <p>Contract tests for the retest cadence: {@link TestJob#suspectTunnel},
  * {@link TestJob#baseRetestDelay} and {@link TestJob#applyFailureBackoff}.
  *
  * <p>The cadence has to do two opposite jobs at once — keep the test queue from
@@ -23,33 +23,33 @@ import org.junit.Test;
 public class TestJobRetestDelayTest {
 
     /**
-     * The configured minimum test delay used throughout, in ms — the same
+     * <p>The configured minimum test delay used throughout, in ms — the same
      * default {@code i2p.tunnel.testJob.minTestDelay} ships with.
      */
     private static final int MIN = 30_000;
 
     /**
-     * Runs the cadence cases; holds no state.
+     * <p>Runs the cadence cases; holds no state.
      */
     public TestJobRetestDelayTest() {}
 
     // ---- which tunnel is the one that needs a reading ----
 
-    /** A tunnel the pool has already condemned is the one it needs a reading on. */
+    /** <p>A tunnel the pool has already condemned is the one it needs a reading on. */
     @Test
     public void aCondemnedTunnelIsSuspect() {
         assertTrue(TestJob.suspectTunnel(TunnelTestStatus.FAILING, 0, 0));
         assertTrue(TestJob.suspectTunnel(TunnelTestStatus.FAILED, 0, 0));
     }
 
-    /** A soft send failure is what condemns most tunnels in practice. */
+    /** <p>A soft send failure is what condemns most tunnels in practice. */
     @Test
     public void aSoftSendFailureMakesTheTunnelSuspect() {
         assertTrue(TestJob.suspectTunnel(TunnelTestStatus.GOOD, 0, 1));
         assertTrue(TestJob.suspectTunnel(TunnelTestStatus.GOOD, 1, 0));
     }
 
-    /** A tunnel that has said nothing about itself is not the priority case. */
+    /** <p>A tunnel that has said nothing about itself is not the priority case. */
     @Test
     public void aCleanTunnelIsNotSuspect() {
         assertFalse(TestJob.suspectTunnel(TunnelTestStatus.GOOD, 0, 0));
@@ -60,7 +60,7 @@ public class TestJobRetestDelayTest {
 
     // ---- the tunnel's own record comes before the pool's ----
 
-    /** The pool's success rate must not decide a suspect tunnel's cadence. */
+    /** <p>The pool's success rate must not decide a suspect tunnel's cadence. */
     @Test
     public void suspectTunnelGetsTheFastestRetestWhateverThePoolRate() {
         for (float rate : new float[] {0f, 0.5f, 0.9f, 1.0f}) {
@@ -69,7 +69,7 @@ public class TestJobRetestDelayTest {
     }
 
     /**
-     * The regression: a healthy tunnel in a pool whose tests pass keeps the
+     * <p>The regression: a healthy tunnel in a pool whose tests pass keeps the
      * slow cadence — that is what keeps the queue free for the suspect ones.
      */
     @Test
@@ -78,7 +78,7 @@ public class TestJobRetestDelayTest {
         assertEquals(MIN * 3 / 2, TestJob.baseRetestDelay(0.75f, false, MIN));
     }
 
-    /** A flaky pool with a clean tunnel: unproven, not unreliable. */
+    /** <p>A flaky pool with a clean tunnel: unproven, not unreliable. */
     @Test
     public void anUnprovenTunnelInAFlakyPoolGetsRoomToSettle() {
         assertEquals(MIN * 2, TestJob.baseRetestDelay(0.5f, false, MIN));
@@ -87,7 +87,7 @@ public class TestJobRetestDelayTest {
 
     // ---- the failure backoff is bounded, and it is about test failures ----
 
-    /** The backoff starts at three test failures and grows one step each. */
+    /** <p>The backoff starts at three test failures and grows one step each. */
     @Test
     public void backoffStartsAtThreeTestFailures() {
         assertEquals(MIN, TestJob.applyFailureBackoff(MIN, 0, MIN));
@@ -97,7 +97,7 @@ public class TestJobRetestDelayTest {
     }
 
     /**
-     * The failure counter saturates, so an unbounded term was a constant for
+     * <p>The failure counter saturates, so an unbounded term was a constant for
      * every tunnel with three or more failures and the delay cap swallowed it.
      */
     @Test
@@ -109,7 +109,7 @@ public class TestJobRetestDelayTest {
     }
 
     /**
-     * The bounded backoff never leaves a failing tunnel waiting longer than a
+     * <p>The bounded backoff never leaves a failing tunnel waiting longer than a
      * healthy one in a healthy pool — the old unbounded term put every failing
      * tunnel at the delay cap, twice as long as a healthy tunnel's cadence.
      */
@@ -121,7 +121,7 @@ public class TestJobRetestDelayTest {
     }
 
     /**
-     * The whole ordering, floor included: a failing tunnel is retested four
+     * <p>The whole ordering, floor included: a failing tunnel is retested four
      * times as often as a healthy one in a pool whose tests pass. Without the
      * floor exemption the scaling above is decorative - both would come back at
      * the two-minute gap and the pool would learn about a condemnation a quarter

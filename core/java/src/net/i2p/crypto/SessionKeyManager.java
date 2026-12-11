@@ -17,7 +17,7 @@ import net.i2p.data.SessionKey;
 import net.i2p.data.SessionTag;
 
 /**
- * Manage the session keys and session tags used for encryption and decryption.
+ * <p>Manage the session keys and session tags used for encryption and decryption.
  * This base implementation simply ignores sessions and acts as if everything is
  * unknown (and hence always forces a full ElGamal encryption for each message).
  * See TransientSessionKeyManager subclass which manages and persists keys and tags.
@@ -25,7 +25,7 @@ import net.i2p.data.SessionTag;
 public class SessionKeyManager {
 
     /**
-     * A dummy SessionKeyManager for testing or for passing to
+     * <p>A dummy SessionKeyManager for testing or for passing to
      * {@link net.i2p.router.crypto.ElGamalAESEngine#decrypt}.
      *
      * @since 0.9.14
@@ -33,7 +33,7 @@ public class SessionKeyManager {
     public SessionKeyManager() {}
 
     /**
-     * A dummy SessionKeyManager for testing or for passing to
+     * <p>A dummy SessionKeyManager for testing or for passing to
      * {@link net.i2p.router.crypto.ElGamalAESEngine#decrypt}.
      *
      * @param context application context, accepted but ignored by this base
@@ -43,7 +43,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Retrieve the session key currently associated with encryption to the target,
+     * <p>Retrieve the session key currently associated with encryption to the target,
      * or null if a new session key should be generated.
      * <p>
      * Warning - don't generate a new session if this returns null, it's racy, use {@link #getCurrentOrNewKey}.
@@ -55,7 +55,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Retrieve the session key currently associated with encryption to the target.
+     * <p>Retrieve the session key currently associated with encryption to the target.
      * Generates a new session and session key if not previously existing.
      *
      * @param target the destination to start or continue a session with
@@ -66,7 +66,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Associate a new session key with the specified target.  Metrics to determine
+     * <p>Associate a new session key with the specified target.  Metrics to determine
      * when to expire that key begin with this call.
      * <p>
      * Racy if called after {@link #getCurrentKey} to check for a current session;
@@ -79,7 +79,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Generate a new session key and associate it with the specified target.
+     * <p>Generate a new session key and associate it with the specified target.
      * <p>
      * Racy if called after getCurrentKey() to check for a current session;
      * use getCurrentOrNewKey() in that case.
@@ -94,7 +94,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Retrieve the next available session tag for identifying the use of the given
+     * <p>Retrieve the next available session tag for identifying the use of the given
      * key when communicating with the target.  If this returns null, no tags are
      * available so ElG should be used with the given key (a new sessionKey should
      * NOT be used).
@@ -108,7 +108,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * The number of session tags to send.
+     * <p>The number of session tags to send.
      *
      * @return The number of tags to send, or 0 if not implemented.
      * @since 0.9.2
@@ -116,7 +116,7 @@ public class SessionKeyManager {
     public int getTagsToSend() { return 0; }
 
     /**
-     * The low threshold for sending tags.
+     * <p>The low threshold for sending tags.
      *
      * @return The low threshold, or 0 if not implemented.
      * @since 0.9.2
@@ -124,7 +124,7 @@ public class SessionKeyManager {
     public int getLowThreshold() { return 0; }
 
     /**
-     * Determine if tags should be sent to the target.
+     * <p>Determine if tags should be sent to the target.
      *
      * @param target the destination whose tags are being considered
      * @param key the session key
@@ -136,7 +136,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Determine if tags should be sent to the target with the specified threshold.
+     * <p>Determine if tags should be sent to the target with the specified threshold.
      *
      * @param target the destination whose tags are being considered
      * @param key the session key
@@ -147,7 +147,7 @@ public class SessionKeyManager {
     public boolean shouldSendTags(PublicKey target, SessionKey key, int lowThreshold) { return false; }
 
     /**
-     * Determine (approximately) how many available session tags for the current target
+     * <p>Determine (approximately) how many available session tags for the current target
      * have been confirmed and are available.
      *
      * @param target the destination the tags were sent to
@@ -159,7 +159,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Determine how long the available tags will be available for before expiring, in
+     * <p>Determine how long the available tags will be available for before expiring, in
      * milliseconds.
      * @param target the destination the tags were sent to
      * @param key the session key those tags were issued under
@@ -170,7 +170,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Take note of the fact that the given sessionTags associated with the key for
+     * <p>Take note of the fact that the given sessionTags associated with the key for
      * encryption to the target have definitely been received at the target (aka call this
      * method after receiving an ack to a message delivering them).
      *
@@ -184,7 +184,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Mark all of the tags delivered to the target up to this point as invalid, since the peer
+     * <p>Mark all of the tags delivered to the target up to this point as invalid, since the peer
      * has failed to respond when they should have.  This call essentially lets the system recover
      * from corrupted tag sets and crashes.
      *
@@ -194,7 +194,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Accept the given tags and associate them with the given key for decryption,
+     * <p>Accept the given tags and associate them with the given key for decryption,
      * with the default expiration.
      *
      * @param key the session key the tags were received for
@@ -204,7 +204,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Accept the given tags and associate them with the given key for decryption,
+     * <p>Accept the given tags and associate them with the given key for decryption,
      * with specified expiration.
      *
      * @param key the session key the tags were received for
@@ -216,7 +216,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Determine if we have received a session key associated with the given session tag,
+     * <p>Determine if we have received a session key associated with the given session tag,
      * and if so, discard it (but keep track for frequent dups) and return the decryption
      * key it was received with (via tagsReceived(...)).  returns null if no session key
      * matches.
@@ -229,14 +229,14 @@ public class SessionKeyManager {
     }
 
     /**
-     * Called when the system is closing down, instructing the session key manager to take
+     * <p>Called when the system is closing down, instructing the session key manager to take
      * whatever precautions are necessary (saving state, etc).
      */
     public void shutdown() { // nop
     }
 
     /**
-     * Render status HTML.
+     * <p>Render status HTML.
      *
      * @param out the writer to render to
      * @throws IOException if an I/O error occurs
@@ -245,7 +245,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Debug overview stats as
+     * <p>Debug overview stats as
      * {inbound tags, outbound sessions, sessions created, sessions
      * replaced, inbound sets completed, inbound tag misses}.
      * Null for managers that do not track them.
@@ -256,7 +256,7 @@ public class SessionKeyManager {
     public long[] getDebugStats() {return null;}
 
     /**
-     * Fail tags for the given target, key, and tag set handle.
+     * <p>Fail tags for the given target, key, and tag set handle.
      *
      * @param target the destination whose tags are being considered
      * @param key the session key
@@ -266,7 +266,7 @@ public class SessionKeyManager {
     }
 
     /**
-     * Acknowledge tags for the given target, key, and tag set handle.
+     * <p>Acknowledge tags for the given target, key, and tag set handle.
      *
      * @param target the destination whose tags are being considered
      * @param key the session key

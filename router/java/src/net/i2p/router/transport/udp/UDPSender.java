@@ -13,7 +13,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Lowest level UDP packet sender that pushes packets from its queue ASAP.
+ * <p>Lowest level UDP packet sender that pushes packets from its queue ASAP.
  * <p>
  * Each UDPSender instance corresponds to a UDPEndpoint, owning its own
  * dedicated sending thread and queue. Packets to be sent are enqueued
@@ -27,7 +27,7 @@ import net.i2p.util.SystemVersion;
 public class UDPSender {
 
     /**
-     * Stem of the sender thread's name. The Tuner attributes CPU time to
+     * <p>Stem of the sender thread's name. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, so the
      * name here and the Tuner's stage table are one fact, not two that can
      * drift.
@@ -36,59 +36,59 @@ public class UDPSender {
      */
     static final String THREAD_NAME_PREFIX = "UDPSender";
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The log for the sender. */
+    /** <p>The log for the sender. */
     private final Log _log;
-    /** The socket to send the datagrams on. */
+    /** <p>The socket to send the datagrams on. */
     private final DatagramSocket _socket;
-    /** The thread name of the sender. */
+    /** <p>The thread name of the sender. */
     private String _name;
-    /** The packets waiting to be sent. */
+    /** <p>The packets waiting to be sent. */
     private final BlockingQueue<UDPPacket> _outboundQueue;
-    /** True while the sender should keep running. */
+    /** <p>True while the sender should keep running. */
     private volatile boolean _keepRunning;
-    /** The thread sending the packets. */
+    /** <p>The thread sending the packets. */
     private final Runner _runner;
-    /** True in dummy mode, which sends nothing. */
+    /** <p>True in dummy mode, which sends nothing. */
     private final boolean _dummy;
-    /** The listener owning the socket. */
+    /** <p>The listener owning the socket. */
     private final SocketListener _endpoint;
 
     /**
-     * Poison packet message type used to signal shutdown to sender thread.
+     * <p>Poison packet message type used to signal shutdown to sender thread.
      */
     private static final int TYPE_POISON = 99999;
 
     /**
-     * Minimum and maximum queue sizes depend on system performance.
+     * <p>Minimum and maximum queue sizes depend on system performance.
      * Queue sizes are tuned to compete with NTCP bandwidth requests and to optimize CoDel behavior.
      */
     private static final int MIN_QUEUE_SIZE = 128;
-    /** Most packets queued for sending. */
+    /** <p>Most packets queued for sending. */
     private static final int MAX_QUEUE_SIZE = 1024;
 
-    /** CoDel algorithm target delay in milliseconds and interval to control pacing. */
+    /** <p>CoDel algorithm target delay in milliseconds and interval to control pacing. */
     public static final int CODEL_TARGET = 20;
     /**
-     * CoDel interval in milliseconds between checks for a packet entering the queue.
+     * <p>CoDel interval in milliseconds between checks for a packet entering the queue.
      */
     public static final int CODEL_INTERVAL = 100;
 
     /**
-     * Property name overriding the CoDel target delay.
+     * <p>Property name overriding the CoDel target delay.
      */
     public static final String PROP_CODEL_TARGET = "router.codelTarget";
     /**
-     * Property name overriding the CoDel check interval.
+     * <p>Property name overriding the CoDel check interval.
      */
     public static final String PROP_CODEL_INTERVAL = "router.codelInterval";
 
-    /** Time rate intervals for statistics collection. */
+    /** <p>Time rate intervals for statistics collection. */
     static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Returns whether detailed full statistics gathering is enabled.
+     * <p>Returns whether detailed full statistics gathering is enabled.
      *
      * @return true if full stats are enabled, false otherwise
      */
@@ -97,7 +97,7 @@ public class UDPSender {
     }
 
     /**
-     * Create a UDPSender with the given context, socket, name, and endpoint listener.
+     * <p>Create a UDPSender with the given context, socket, name, and endpoint listener.
      * Initializes the CoDel priority queue and all relevant rate statistics trackers.
      *
      * @param ctx the router context
@@ -137,7 +137,7 @@ public class UDPSender {
     }
 
     /**
-     * Starts the UDP sender thread.
+     * <p>Starts the UDP sender thread.
      * <p>
      * This method cannot be called more than once as the socket is final.
      */
@@ -152,7 +152,7 @@ public class UDPSender {
     }
 
     /**
-     * Gracefully shuts down the UDP sender thread.
+     * <p>Gracefully shuts down the UDP sender thread.
      * <p>
      * Clears the outbound queue and signals the runner thread to stop by
      * enqueueing a poison packet. Waits briefly for the queue to drain.
@@ -182,7 +182,7 @@ public class UDPSender {
     }
 
     /**
-     * Clears the outbound packet queue.
+     * <p>Clears the outbound packet queue.
      * <p>
      * Typically used in preparation for sending destroy notifications.
      *
@@ -193,7 +193,7 @@ public class UDPSender {
     }
 
     /**
-     * Adds a UDP packet to the send queue.
+     * <p>Adds a UDP packet to the send queue.
      * <p>
      * This operation blocks if the queue is full, which may back up the PacketPusher thread.
      * Packets that are too large or too small are dropped or warned respectively.
@@ -242,7 +242,7 @@ public class UDPSender {
     }
 
     /**
-     * Packets waiting in this sender's queue right now.
+     * <p>Packets waiting in this sender's queue right now.
      *
      * @return the queue depth, 0 when nothing is waiting
      * @since 0.9.72+
@@ -252,7 +252,7 @@ public class UDPSender {
     }
 
     /**
-     * The queueing delay this sender is imposing now: how long the packet at the
+     * <p>The queueing delay this sender is imposing now: how long the packet at the
      * head of the queue has been waiting, in ms.
      * <p>The queue is ordered by CoDel priority rather than by arrival, so the
      * head is not the oldest packet to arrive - it is the next one onto the wire,
@@ -272,16 +272,16 @@ public class UDPSender {
     }
 
     /**
-     * Internal runner class responsible for dequeuing and sending UDP packets.
+     * <p>Internal runner class responsible for dequeuing and sending UDP packets.
      * This class runs on its own dedicated high-priority thread.
      */
     private class Runner implements Runnable {
 
-        /** Writes packets to the socket. */
+        /** <p>Writes packets to the socket. */
         private Runner() {}
 
         /**
-         * Dequeue and send UDP packets until shutdown.
+         * <p>Dequeue and send UDP packets until shutdown.
          */
         @Override
         public void run() {
@@ -361,7 +361,7 @@ public class UDPSender {
         }
 
         /**
-         * Retrieves the next UDP packet from the outbound queue for sending.
+         * <p>Retrieves the next UDP packet from the outbound queue for sending.
          * <p>
          * Packets whose lifetime exceed three times the CoDel target delay are dropped
          * to avoid sending stale packets. Queue blocking and interrupt handling is performed here.
@@ -409,16 +409,16 @@ public class UDPSender {
         }
     }
 
-    /** How long a cached PROP_CODEL_TARGET value stays valid. */
+    /** <p>How long a cached PROP_CODEL_TARGET value stays valid. */
     private static final long CODEL_TARGET_TTL = 1000;
 
-    /** Cached CoDel target, refreshed at most once per {@link #CODEL_TARGET_TTL}. */
+    /** <p>Cached CoDel target, refreshed at most once per {@link #CODEL_TARGET_TTL}. */
     private volatile int _codelTarget = CODEL_TARGET;
-    /** When the cache was last refreshed. */
+    /** <p>When the cache was last refreshed. */
     private volatile long _codelTargetRead;
 
     /**
-     * The CoDel target delay in ms, from {@link #PROP_CODEL_TARGET}, read at
+     * <p>The CoDel target delay in ms, from {@link #PROP_CODEL_TARGET}, read at
      * most once per second. An unparseable value logs once per read and falls
      * back to {@link #CODEL_TARGET}, as does an unset property.
      *

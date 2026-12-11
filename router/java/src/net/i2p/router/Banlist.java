@@ -34,159 +34,159 @@ import net.i2p.util.VersionComparator;
 
 
 /**
- * Manages router banlist entries with configurable expiration times and transport-specific bans.
+ * <p>Manages router banlist entries with configurable expiration times and transport-specific bans.
  * Provides methods to add, remove, and query ban status for routers based on various criteria
  * including permanent bans, temporary bans, and transport-specific restrictions.
  */
 public class Banlist {
-    /** Logger for ban decisions. */
+    /** <p>Logger for ban decisions. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Active bans by router hash. */
+    /** <p>Active bans by router hash. */
     private final Map<Hash, Entry> _entries;
     /**
-     * How many entries {@link #_entries} may hold. A banlist with no ceiling
+     * <p>How many entries {@link #_entries} may hold. A banlist with no ceiling
      * grows to whatever a flood of RouterInfos can fill it with, and the
      * duration reduction in {@link #reduceDurations} is not a bound on that:
      * it only shortens the bans already here.
      */
     private final int _maxBanEntries;
 
-    /** Bad packet offenses by IP address, with times. */
+    /** <p>Bad packet offenses by IP address, with times. */
     private final ConcurrentHashMap<String, long[]> _badPacketIPs;
-    /** Port hopping offenses by IP address, with times. */
+    /** <p>Port hopping offenses by IP address, with times. */
     private final ConcurrentHashMap<String, long[]> _portHoppingIPs;
-    /** Failed path verifications by peer hash, with times. */
+    /** <p>Failed path verifications by peer hash, with times. */
     private final ConcurrentHashMap<String, long[]> _pathFailures;
     /**
-     * Most source addresses one offense tracker will hold at once. A
+     * <p>Most source addresses one offense tracker will hold at once. A
      * spoofed-source flood presents a new source per packet, so this ceiling,
      * not the age sweep in {@code Cleanup}, is what bounds the trackers; it is
      * the order of magnitude of the single-IP blocklist they feed.
      */
     static final int MAX_OFFENSE_TRACKING = 8192;
-    /** Config key for the offenses needed to ban. */
+    /** <p>Config key for the offenses needed to ban. */
     private static final String PROP_MAX_OFFENSES = "router.banlist.maxOffenses";
-    /** Default offenses needed to ban. */
+    /** <p>Default offenses needed to ban. */
     static final int MAX_OFFENSES_DEFAULT = 3;
-    /** Offenses needed to ban, in effect right now. */
+    /** <p>Offenses needed to ban, in effect right now. */
     private int _maxOffenses;
     /**
-     * Config key for the window offenses count in, 15 minutes by default.
+     * <p>Config key for the window offenses count in, 15 minutes by default.
      */
     private static final String PROP_OFFENSE_WINDOW = "router.banlist.offenseWindow";
-    /** The default offense window is 15 minutes. */
+    /** <p>The default offense window is 15 minutes. */
     static final long OFFENSE_WINDOW_DEFAULT = 15*60*1000L;
-    /** Offense window in effect right now. */
+    /** <p>Offense window in effect right now. */
     private long _offenseWindow;
     /**
-     * Config key for the startup grace period, during which offenses
+     * <p>Config key for the startup grace period, during which offenses
      * are not tracked, 3 minutes by default.
      */
     private static final String PROP_STARTUP_GRACE = "router.banlist.startupGrace";
-    /** The default startup grace before offenses count is 3 minutes. */
+    /** <p>The default startup grace before offenses count is 3 minutes. */
     private static final long STARTUP_GRACE_DEFAULT = 3*60*1000L;
-    /** Startup grace period in effect right now. */
+    /** <p>Startup grace period in effect right now. */
     private long _startupGrace;
-    /** Config key for the bad packet ban length. */
+    /** <p>Config key for the bad packet ban length. */
     private static final String PROP_BAD_PACKET_DURATION = "router.banlist.badPacketDuration";
-    /** The default bad packet ban lasts 1 hour. */
+    /** <p>The default bad packet ban lasts 1 hour. */
     private static final long BANLIST_DURATION_BAD_PACKETS_DEFAULT = 60*60*1000L;
-    /** Bad packet ban length in effect right now. */
+    /** <p>Bad packet ban length in effect right now. */
     private long _badPacketDuration;
-    /** Config key turning the bad packet ban on or off. */
+    /** <p>Config key turning the bad packet ban on or off. */
     private static final String PROP_ENABLE_BAD_PACKET_BAN = "router.banlist.enableBadPacketBan";
-    /** Bad packet banning is off by default. */
+    /** <p>Bad packet banning is off by default. */
     private static final boolean ENABLE_BAD_PACKET_BAN_DEFAULT = false;
-    /** Whether bad packet banning is enabled. */
+    /** <p>Whether bad packet banning is enabled. */
     private boolean _enableBadPacketBan;
-    /** Config key turning the port hopping ban on or off. */
+    /** <p>Config key turning the port hopping ban on or off. */
     private static final String PROP_ENABLE_PORT_HOPPING_BAN = "router.banlist.enablePortHoppingBan";
-    /** Port hopping banning is off by default. */
+    /** <p>Port hopping banning is off by default. */
     private static final boolean ENABLE_PORT_HOPPING_BAN_DEFAULT = false;
-    /** Whether port hopping banning is enabled. */
+    /** <p>Whether port hopping banning is enabled. */
     private boolean _enablePortHoppingBan;
-    /** Config key turning the blocklist on or off. */
+    /** <p>Config key turning the blocklist on or off. */
     private static final String PROP_ENABLE_BLOCKLIST = "router.blocklist.enable";
-    /** The blocklist is on by default. */
+    /** <p>The blocklist is on by default. */
     private static final boolean ENABLE_BLOCKLIST_DEFAULT = true;
-    /** Whether the blocklist is enabled. */
+    /** <p>Whether the blocklist is enabled. */
     private boolean _enableBlocklist;
-    /** Config key turning the Tor blocklist on or off. */
+    /** <p>Config key turning the Tor blocklist on or off. */
     private static final String PROP_ENABLE_TOR_BLOCKLIST = "router.blocklistTor.enable";
-    /** The Tor blocklist is on by default. */
+    /** <p>The Tor blocklist is on by default. */
     private static final boolean ENABLE_TOR_BLOCKLIST_DEFAULT = true;
-    /** Whether the Tor blocklist is enabled. */
+    /** <p>Whether the Tor blocklist is enabled. */
     private boolean _enableTorBlocklist;
-    /** Config key turning the country blocklist on or off. */
+    /** <p>Config key turning the country blocklist on or off. */
     private static final String PROP_ENABLE_COUNTRY_BAN = "router.blocklistCountries.enable";
-    /** Country banning is off by default. */
+    /** <p>Country banning is off by default. */
     private static final boolean ENABLE_COUNTRY_BAN_DEFAULT = false;
-    /** Whether country banning is enabled. */
+    /** <p>Whether country banning is enabled. */
     private boolean _enableCountryBan;
-    /** Config key turning the XG router ban on or off. */
+    /** <p>Config key turning the XG router ban on or off. */
     private static final String PROP_ENABLE_XG_BAN = "router.banlistXG";
-    /** Banning XG capacity routers is off by default. */
+    /** <p>Banning XG capacity routers is off by default. */
     private static final boolean ENABLE_XG_BAN_DEFAULT = false;
-    /** Whether the XG router ban is enabled. */
+    /** <p>Whether the XG router ban is enabled. */
     private boolean _enableXgBan;
-    /** Config key turning the LU router ban on or off. */
+    /** <p>Config key turning the LU router ban on or off. */
     private static final String PROP_ENABLE_LU_BAN = "router.banlistLU";
-    /** Banning LU capacity routers is off by default. */
+    /** <p>Banning LU capacity routers is off by default. */
     private static final boolean ENABLE_LU_BAN_DEFAULT = false;
-    /** Whether the LU router ban is enabled. */
+    /** <p>Whether the LU router ban is enabled. */
     private boolean _enableLuBan;
     /**
-     * Config key turning the introducer-cap ban on or off, for an SSU2
+     * <p>Config key turning the introducer-cap ban on or off, for an SSU2
      * address advertising more introducers than the spec allows.
      */
     private static final String PROP_ENABLE_INTRODUCER_BAN = "router.banlistIntroducers";
-    /** Banning introducer-capped routers is on by default. */
+    /** <p>Banning introducer-capped routers is on by default. */
     private static final boolean ENABLE_INTRODUCER_BAN_DEFAULT = true;
-    /** Whether the introducer-cap ban is enabled. */
+    /** <p>Whether the introducer-cap ban is enabled. */
     private boolean _enableIntroducerBan;
-    /** Config key turning the invalid version ban on or off. */
+    /** <p>Config key turning the invalid version ban on or off. */
     private static final String PROP_ENABLE_INVALID_VERSION_BAN = "router.banlistInvalidVersion";
-    /** Banning invalid router versions is on by default. */
+    /** <p>Banning invalid router versions is on by default. */
     private static final boolean ENABLE_INVALID_VERSION_BAN_DEFAULT = true;
-    /** Whether the invalid version ban is enabled. */
+    /** <p>Whether the invalid version ban is enabled. */
     private boolean _enableInvalidVersionBan;
     /**
-     * Config key turning the bad publication date ban on or off, for a
+     * <p>Config key turning the bad publication date ban on or off, for a
      * router info published in the past epoch.
      */
     private static final String PROP_ENABLE_PUB_DATE_BAN = "router.banlistPubDate";
-    /** Banning bad publication dates is on by default. */
+    /** <p>Banning bad publication dates is on by default. */
     private static final boolean ENABLE_PUB_DATE_BAN_DEFAULT = true;
-    /** Whether the bad publication date ban is enabled. */
+    /** <p>Whether the bad publication date ban is enabled. */
     private boolean _enablePubDateBan;
-    /** Config key turning the contradictory caps ban on or off. */
+    /** <p>Config key turning the contradictory caps ban on or off. */
     private static final String PROP_ENABLE_RU_CAPS_BAN = "router.banlistRUCaps";
-    /** Banning contradictory reachability caps is on by default. */
+    /** <p>Banning contradictory reachability caps is on by default. */
     private static final boolean ENABLE_RU_CAPS_BAN_DEFAULT = true;
-    /** Whether the contradictory caps ban is enabled. */
+    /** <p>Whether the contradictory caps ban is enabled. */
     private boolean _enableRUCapsBan;
-    /** Config key listing capability letters to ban. */
+    /** <p>Config key listing capability letters to ban. */
     private static final String PROP_CUSTOM_CAPABILITY_BANS = "router.banlistCapabilities";
-    /** Splits the capability ban list on commas and spaces. */
+    /** <p>Splits the capability ban list on commas and spaces. */
     private static final Pattern COMMA_SPLIT = Pattern.compile("[,\\s]+");
-    /** Capability letters to ban, from the config. */
+    /** <p>Capability letters to ban, from the config. */
     private String _customCapabilityBans;
 
     /**
-     * Hash of 387 zeros.
+     * <p>Hash of 387 zeros.
      *
      * @since 0.9.66
      */
     public static final Hash HASH_ZERORI = new Hash(Base64.decode("MRn86w6tHQgE25D7DIejOBCJ-dImSjdsQaOaBuUypkE="));
 
-    /** Entry representing a banned peer with expiration and reason information. */
+    /** <p>Entry representing a banned peer with expiration and reason information. */
     public static class Entry {
-        /** When it should expire, per the i2p clock. */
+        /** <p>When it should expire, per the i2p clock. */
         public long expireOn;
         /**
-         * When this ban was first recorded, per the i2p clock; 0 when unknown.
+         * <p>When this ban was first recorded, per the i2p clock; 0 when unknown.
          * <p>Separate from {@link #expireOn} because the ban duration varies by
          * class and by transport, so the start time cannot be derived from the
          * expiry. Needed to answer "was this peer already banned when the build
@@ -199,52 +199,52 @@ public class Banlist {
          * @since 0.9.71+
          */
         public long addedOn;
-        /** Why they were banlisted. */
+        /** <p>Why they were banlisted. */
         public String cause;
-        /** Separate code so cause can contain {0} for translation. */
+        /** <p>Separate code so cause can contain {0} for translation. */
         public String causeCode;
-        /** Transports to ban, null means all transports. */
+        /** <p>Transports to ban, null means all transports. */
         public Set<String> transports;
 
-        /** Constructs an empty entry. */
+        /** <p>Constructs an empty entry. */
         public Entry() {
             // intentionally empty - default constructor
         }
     }
 
     /**
-     * Default ban duration for transient bans.
+     * <p>Default ban duration for transient bans.
      */
     public static final long BANLIST_DURATION_MS = 7*60*1000L; // Don't make this too long as the failure may be transient due to connection limits.
     /**
-     * Maximum ban duration for transient bans.
+     * <p>Maximum ban duration for transient bans.
      */
     public static final long BANLIST_DURATION_MAX = 30*60*1000L;
     /**
-     * Default ban duration for transport-specific bans.
+     * <p>Default ban duration for transport-specific bans.
      */
     public static final long BANLIST_DURATION_PARTIAL = 10*60*1000L;
     /**
-     * Permanent ban duration (will be rounded down to 180 days on console).
+     * <p>Permanent ban duration (will be rounded down to 180 days on console).
      */
     public static final long BANLIST_DURATION_FOREVER = 181L*24*60*60*1000L; // will get rounded down to 180d on console
 
     /**
-     * Buggy i2pd fork.
+     * <p>Buggy i2pd fork.
      *
      * @since 0.9.52
      */
     public static final long BANLIST_DURATION_NO_NETWORK = 30*24*60*60*1000L;
     /**
-     * Ban duration for private IP addresses.
+     * <p>Ban duration for private IP addresses.
      */
     public static final long BANLIST_DURATION_PRIVATE = 2*60*60*1000L;
     /**
-     * Ban duration for repeat bad packet offenders.
+     * <p>Ban duration for repeat bad packet offenders.
      */
     public static final long BANLIST_DURATION_BAD_PACKETS = 60*60*1000L; // 1 hour
     /**
-     * Ban duration for a peer that keeps failing path verification. A day, not
+     * <p>Ban duration for a peer that keeps failing path verification. A day, not
      * an hour: the failure repeats at the peer's packet rate, so it is a
      * property of that router's implementation and not a transient.
      *
@@ -252,7 +252,7 @@ public class Banlist {
      */
     public static final long BANLIST_DURATION_PATH_FAILURE = 24*60*60*1000L; // 24 hours
     /**
-     * Ban duration for a low-tier unreachable peer (the LU rule).
+     * <p>Ban duration for a low-tier unreachable peer (the LU rule).
      * <p>Eight hours, not one. The rule re-fires the moment the ban lapses, so a
      * one-hour ban is a one-hour pause in a loop, not a decision. Measured over
      * the ban event log of a live router: 24,733 distinct routers were LU-banned,
@@ -270,29 +270,29 @@ public class Banlist {
      * @since 0.9.72+
      */
     public static final long BANLIST_DURATION_LU = 8L*60*60*1000L; // 8 hours
-    /** Wait before the cleanup job first runs. */
+    /** <p>Wait before the cleanup job first runs. */
     private static final long BANLIST_CLEANER_START_DELAY = BANLIST_DURATION_PARTIAL;
 
     /**
-     * Ban count baseline for proportional duration reduction.
+     * <p>Ban count baseline for proportional duration reduction.
      * At this count or below, no reduction is applied.
      * Above this, remaining durations are scaled by baseline / count,
      * minimum scale floor MIN_BAN_SCALE.
      */
     static final int BAN_COUNT_BASELINE = 3000;
-    /** Smallest factor a ban duration may be scaled by. */
+    /** <p>Smallest factor a ban duration may be scaled by. */
     private static final double MIN_BAN_SCALE = 0.25;
-    /** Eligible ban durations for reduction: &gt; 4 hours. */
+    /** <p>Eligible ban durations for reduction: &gt; 4 hours. */
     static final long BAN_REDUCTION_MIN = 4 * 60 * 60 * 1000L;
-    /** Eligible ban durations for reduction: &lt; 1 week. */
+    /** <p>Eligible ban durations for reduction: &lt; 1 week. */
     static final long BAN_REDUCTION_MAX = 7 * 24 * 60 * 60 * 1000L;
-    /** Above this count, ALL bans over 1h are halved regardless of existing scaling. */
+    /** <p>Above this count, ALL bans over 1h are halved regardless of existing scaling. */
     static final int BAN_COUNT_HIGH = 8000;
-    /** A ban with more than this much left is halved once the count is over {@link #BAN_COUNT_HIGH}. */
+    /** <p>A ban with more than this much left is halved once the count is over {@link #BAN_COUNT_HIGH}. */
     static final long BAN_HALVE_CUTOFF = 60 * 60 * 1000L;
 
     /**
-     * A ban is one of the permanent ones when it has run, or was minted to run,
+     * <p>A ban is one of the permanent ones when it has run, or was minted to run,
      * for at least this long. Measured from the moment the banlist first
      * recorded the peer to the furthest expiry it holds, so it does not slip
      * below the threshold as the ban ages — the same measure the ceiling check
@@ -318,16 +318,16 @@ public class Banlist {
     static final long BANLIST_PERMANENT_MIN_DURATION = 90L*24*60*60*1000L;
 
     /**
-     * Banlist ceiling for a slow router, the size upstream gives it. It is
+     * <p>Banlist ceiling for a slow router, the size upstream gives it. It is
      * below {@link #BAN_COUNT_HIGH}, so a low-memory router bounds the list by
      * dropping the bans expiring soonest rather than by shortening them.
      */
     static final int MAX_BAN_ENTRIES_SLOW = 2048;
-    /** Banlist ceiling for a desktop router, the size upstream gives it. */
+    /** <p>Banlist ceiling for a desktop router, the size upstream gives it. */
     static final int MAX_BAN_ENTRIES = 16384;
 
     /**
-     * A ban that expires after this will return true in {@link #isBanlistedForever(Hash)}.
+     * <p>A ban that expires after this will return true in {@link #isBanlistedForever(Hash)}.
      * In the transports, "forever" is treated as a hard ban, and both
      * inbound and outbound connections will be rejected.
      * Not-forever is treated as a soft ban, with outbound rejected
@@ -336,7 +336,7 @@ public class Banlist {
     private static final long BANLIST_FOREVER_THRESHOLD = 24*60*60*1000L;
 
     /**
-     * Seeds the entry maps, bans the known invalid hashes, and reads the config.
+     * <p>Seeds the entry maps, bans the known invalid hashes, and reads the config.
      *
      * @param context the router context
      */
@@ -355,7 +355,7 @@ public class Banlist {
     }
 
     /**
-     * Initialize configurable properties.
+     * <p>Initialize configurable properties.
      * Reads from router config, falls back to defaults.
      */
     private void initConfig() {
@@ -378,7 +378,7 @@ public class Banlist {
     }
 
     /**
-     * Reload configuration from properties.
+     * <p>Reload configuration from properties.
      * Called when settings are changed in the console.
      *
      * @since 0.9.70+
@@ -388,7 +388,7 @@ public class Banlist {
     }
 
     /**
-     * Clear all session-based bans.
+     * <p>Clear all session-based bans.
      *
      * @since 0.9.70+
      */
@@ -400,7 +400,7 @@ public class Banlist {
     }
 
     /**
-     * Get the current max offenses setting.
+     * <p>Get the current max offenses setting.
      *
      * @return the maximum offenses before auto-ban
      * @since 0.9.70+
@@ -408,7 +408,7 @@ public class Banlist {
     public int getMaxOffenses() { return _maxOffenses; }
 
     /**
-     * Get the current offense window setting in ms.
+     * <p>Get the current offense window setting in ms.
      *
      * @return the offense window in milliseconds
      * @since 0.9.70+
@@ -416,7 +416,7 @@ public class Banlist {
     public long getOffenseWindow() { return _offenseWindow; }
 
     /**
-     * Get the current startup grace period in ms.
+     * <p>Get the current startup grace period in ms.
      *
      * @return the startup grace period in milliseconds
      * @since 0.9.70+
@@ -424,7 +424,7 @@ public class Banlist {
     public long getStartupGrace() { return _startupGrace; }
 
     /**
-     * Get the current bad packet ban duration in ms.
+     * <p>Get the current bad packet ban duration in ms.
      *
      * @return the bad packet ban duration in milliseconds
      * @since 0.9.70+
@@ -432,7 +432,7 @@ public class Banlist {
     public long getBadPacketDuration() { return _badPacketDuration; }
 
     /**
-     * Check if bad packet auto-ban is enabled.
+     * <p>Check if bad packet auto-ban is enabled.
      *
      * @return true if bad packet auto-ban is enabled
      * @since 0.9.70+
@@ -440,7 +440,7 @@ public class Banlist {
     public boolean isBadPacketBanEnabled() { return _enableBadPacketBan; }
 
     /**
-     * Check if port hopping auto-ban is enabled.
+     * <p>Check if port hopping auto-ban is enabled.
      *
      * @return true if port hopping auto-ban is enabled
      * @since 0.9.70+
@@ -448,7 +448,7 @@ public class Banlist {
     public boolean isPortHoppingBanEnabled() { return _enablePortHoppingBan; }
 
     /**
-     * Check if IP blocklist is enabled.
+     * <p>Check if IP blocklist is enabled.
      *
      * @return true if IP blocklist is enabled
      * @since 0.9.70+
@@ -456,7 +456,7 @@ public class Banlist {
     public boolean isBlocklistEnabled() { return _enableBlocklist; }
 
     /**
-     * Check if Tor exit node blocklist is enabled.
+     * <p>Check if Tor exit node blocklist is enabled.
      *
      * @return true if Tor exit node blocklist is enabled
      * @since 0.9.70+
@@ -464,7 +464,7 @@ public class Banlist {
     public boolean isTorBlocklistEnabled() { return _enableTorBlocklist; }
 
     /**
-     * Check if country-based bans are enabled.
+     * <p>Check if country-based bans are enabled.
      *
      * @return true if country-based bans are enabled
      * @since 0.9.70+
@@ -472,7 +472,7 @@ public class Banlist {
     public boolean isCountryBanEnabled() { return _enableCountryBan; }
 
     /**
-     * Check if XG router bans are enabled.
+     * <p>Check if XG router bans are enabled.
      * XG = unlimited bandwidth (X), no transit tunnels (G) - often botnet indicators.
      *
      * @return true if XG router bans are enabled
@@ -481,7 +481,7 @@ public class Banlist {
     public boolean isXgBanEnabled() { return _enableXgBan; }
 
     /**
-     * Whether the LU ban is enabled - banning peers that publish a low
+     * <p>Whether the LU ban is enabled - banning peers that publish a low
      * bandwidth tier and no reachability, see
      * {@link #isLowTierUnreachable(String)}.
      * <p>
@@ -499,7 +499,7 @@ public class Banlist {
     public boolean isLuBanEnabled() { return _enableLuBan; }
 
     /**
-     * Check if introducer-cap router bans are enabled. An SSU2 address
+     * <p>Check if introducer-cap router bans are enabled. An SSU2 address
      * advertising more than the spec's five introducers is out of spec -
      * usually a scanner or a modified client - so it can be banned when we
      * learn of it, not only when we handshake.
@@ -510,7 +510,7 @@ public class Banlist {
     public boolean isIntroducerBanEnabled() { return _enableIntroducerBan; }
 
     /**
-     * Check the invalid-RouterInfo-version ban is enabled. A RouterInfo
+     * <p>Check the invalid-RouterInfo-version ban is enabled. A RouterInfo
      * publishing a version above every released version is fabricated, so it
      * can be banned where it is seen rather than only at the handshake. The
      * RouterInfo is rejected and the session dropped either way; the switch
@@ -522,7 +522,7 @@ public class Banlist {
     public boolean isInvalidVersionBanEnabled() { return _enableInvalidVersionBan; }
 
     /**
-     * Check the invalid-publication-date ban is enabled.
+     * <p>Check the invalid-publication-date ban is enabled.
      *
      * @return true if bad-publication-date bans are enabled
      * @since 0.9.72+
@@ -530,7 +530,7 @@ public class Banlist {
     public boolean isPubDateBanEnabled() { return _enablePubDateBan; }
 
     /**
-     * Check the contradictory-reachability-caps ban is enabled.
+     * <p>Check the contradictory-reachability-caps ban is enabled.
      *
      * @return true if routers publishing both R and U are banned
      * @since 0.9.72+
@@ -538,7 +538,7 @@ public class Banlist {
     public boolean isRUCapsBanEnabled() { return _enableRUCapsBan; }
 
     /**
-     * Highest I2P version recognised as real. No released version reaches it,
+     * <p>Highest I2P version recognised as real. No released version reaches it,
      * so a RouterInfo publishing a version at or above this ceiling has built
      * the RouterInfo by hand - usually a scanner probing for netdb storage.
      * Kept here so the NTCP2 handshake, the floodfill store path and the data
@@ -549,7 +549,7 @@ public class Banlist {
     static final String MAX_VALID_VERSION = "2.5.0";
 
     /**
-     * Whether a RouterInfo version is above every version that has been
+     * <p>Whether a RouterInfo version is above every version that has been
      * released, which makes the RouterInfo fabricated rather than merely old.
      *
      * @param version the version string from the RouterInfo, may be null
@@ -561,7 +561,7 @@ public class Banlist {
     }
 
     /**
-     * Whether a capability string claims to be reachable and unreachable at
+     * <p>Whether a capability string claims to be reachable and unreachable at
      * once. The two flags are mutually exclusive by definition, so a router
      * publishing both has assembled its own RouterInfo rather than run a
      * router that measured its reachability.
@@ -577,7 +577,7 @@ public class Banlist {
     }
 
     /**
-     * Whether a capability string is the LU condition: a peer that advertises
+     * <p>Whether a capability string is the LU condition: a peer that advertises
      * little bandwidth and cannot be reached as a client. Low tier is BW12 or
      * BW32; unreachable is the U flag, or the absence of R, which is how the
      * transports read a peer that never answered a handshake.
@@ -607,7 +607,7 @@ public class Banlist {
     }
 
     /**
-     * Check if a retroactive NetDb purge sweep is needed.
+     * <p>Check if a retroactive NetDb purge sweep is needed.
      * True if LU/XG/introducer bans, the RouterInfo validation bans (version,
      * publication date, reachability flags), or custom capability bans are
      * enabled.
@@ -622,7 +622,7 @@ public class Banlist {
     }
 
     /**
-     * Get custom capability ban pattern.
+     * <p>Get custom capability ban pattern.
      * Format: string of capability letters (e.g., "DG", "UX").
      *
      * @return the custom capability ban pattern, or empty string if none
@@ -631,7 +631,7 @@ public class Banlist {
     public String getCustomCapabilityBans() { return _customCapabilityBans != null ? _customCapabilityBans : ""; }
 
     /**
-     * Check if router capabilities match any of the custom ban patterns.
+     * <p>Check if router capabilities match any of the custom ban patterns.
      * <p>
      * A pattern may carry an exclusion group after '!': "G!f" matches
      * routers with G in their caps unless they are also floodfills.
@@ -651,7 +651,7 @@ public class Banlist {
     }
 
     /**
-     * Pure decision helper: match a capabilities string against a
+     * <p>Pure decision helper: match a capabilities string against a
      * comma/space-separated list of capability ban patterns.
      * <p>
      * Each pattern is a set of required characters, optionally followed by
@@ -689,10 +689,10 @@ public class Banlist {
         return null;
     }
 
-    /** Periodically removes expired bans and offenses. */
+    /** <p>Periodically removes expired bans and offenses. */
     private class Cleanup extends JobImpl {
         /**
-         * Creates the periodic banlist cleanup job.
+         * <p>Creates the periodic banlist cleanup job.
          *
          * @param ctx the router context
          */
@@ -704,7 +704,7 @@ public class Banlist {
         public String getName() {return "Expire Banned Peers";}
 
         /**
-         * Removes expired ban entries and updates message history.
+         * <p>Removes expired ban entries and updates message history.
          */
         public void runJob() {
             List<Map.Entry<Hash, Entry>> expired = new ArrayList<>(4);
@@ -751,7 +751,7 @@ public class Banlist {
     }
 
     /**
-     * When the ban count exceeds BAN_COUNT_BASELINE, proportionally reduce
+     * <p>When the ban count exceeds BAN_COUNT_BASELINE, proportionally reduce
      * remaining durations of eligible entries (between BAN_REDUCTION_MIN
      * and BAN_REDUCTION_MAX) to keep the list manageable under memory pressure.
      * Scaling: remaining *= max(MIN_BAN_SCALE, (double) BAN_COUNT_BASELINE / count).
@@ -795,7 +795,7 @@ public class Banlist {
     }
 
     /**
-     * A cause written for translation carries {@code {0}} and keeps the value in
+     * <p>A cause written for translation carries {@code {0}} and keeps the value in
      * the entry's code - the console's banlist page fills it with
      * {@code _t(cause, code)}. Everywhere else the placeholder has to be filled
      * by hand, or the reader is shown {@code Excessive clock skew ({0})} where a
@@ -813,7 +813,7 @@ public class Banlist {
     }
 
     /**
-     * The reason a ban was recorded, in the words stored with the entry, with
+     * <p>The reason a ban was recorded, in the words stored with the entry, with
      * its whitespace collapsed for one line - a reason is stored in the words
      * the console shows and read back here as a value inside a log line. A
      * {@code {0}} written for translation is filled from the entry's code, the
@@ -830,7 +830,7 @@ public class Banlist {
     }
 
     /**
-     * The record for one ban whose expiry passed: how long the banlist held the
+     * <p>The record for one ban whose expiry passed: how long the banlist held the
      * peer, and why they were put there.
      * <p>
      * The line written before this one read "Removing expired ban from [x]" - a
@@ -851,7 +851,7 @@ public class Banlist {
     }
 
     /**
-     * The record for a ban lifted before its expiry, by an operator, by a peer
+     * <p>The record for a ban lifted before its expiry, by an operator, by a peer
      * that came back and proved it, or by the transport that finally reached it.
      * <p>
      * The line written before this one claimed the ban had expired - it had not,
@@ -877,7 +877,7 @@ public class Banlist {
     }
 
     /**
-     * The record for one cleanup pass over the banlist: how many bans it cleared
+     * <p>The record for one cleanup pass over the banlist: how many bans it cleared
      * and how many it left standing.
      * <p>
      * The pass used to write one record per expired entry - 754 in a single sweep,
@@ -895,7 +895,7 @@ public class Banlist {
     }
 
     /**
-     * What a lift covered, in prose: the transport the caller named, the
+     * <p>What a lift covered, in prose: the transport the caller named, the
      * transports still banned afterwards, and the fact that a ban stored with no
      * transport list covers every transport. A lift of one transport's ban is not
      * a release, and the record has to say which one it was.
@@ -918,7 +918,7 @@ public class Banlist {
     }
 
     /**
-     * The record for putting a peer on the banlist: why the ban was minted, how
+     * <p>The record for putting a peer on the banlist: why the ban was minted, how
      * long it runs, and which transports it stands on when that is not all of them.
      * <p>
      * The line written before this one read "Banning [x] for 60 minutes LU Router
@@ -971,7 +971,7 @@ public class Banlist {
     }
 
     /**
-     * How long the ban record's first line may run before the tail wraps onto its
+     * <p>How long the ban record's first line may run before the tail wraps onto its
      * own. Room is left for the collapsed-repeats tally the throttled call appends
      * to whatever it writes - at the measured flood rate that is
      * {@code  (1/15321 shown)}, sixteen characters riding the end of the row.
@@ -979,7 +979,7 @@ public class Banlist {
     private static final int BAN_MINTED_LINE_MAX = 84;
 
     /**
-     * A parenthetical that carries a version, a date or a count instead of a
+     * <p>A parenthetical that carries a version, a date or a count instead of a
      * different cause. {@code Old and slow (0.9.56 / LU)} and the same cause at
      * {@code Old and slow (0.9.61 / LU)} are one rule firing on peers of two
      * ages, and a {@code RouterInfo from the future} ban names the timestamp it
@@ -990,7 +990,7 @@ public class Banlist {
     private static final Pattern BAN_CAUSE_QUALIFIER = Pattern.compile("\\s*\\([^()]*\\d[^()]*\\)$");
 
     /**
-     * The cause of a ban in words fit to log: runs of whitespace collapsed, so a
+     * <p>The cause of a ban in words fit to log: runs of whitespace collapsed, so a
      * cause written across several lines cannot break the line it is printed on.
      * <p>
      * A cause used to carry a leading arrow wrapped in {@code <b>}, the marker
@@ -1011,7 +1011,7 @@ public class Banlist {
     }
 
     /**
-     * The two version-floor bans under one name. {@code LU Router (0.9.68)} is
+     * <p>The two version-floor bans under one name. {@code LU Router (0.9.68)} is
      * the RouterInfo check and {@code Old and slow (0.9.56 / LU)} is the
      * handshake check, and both are the same finding - a peer below the version
      * floor - reached from two directions, with the version and bandwidth
@@ -1022,7 +1022,7 @@ public class Banlist {
         Pattern.compile("^(?:LU Router|Old and slow)(?!\\w)");
 
     /**
-     * The cause as the tally counts it: {@link #banCauseWords} with a trailing
+     * <p>The cause as the tally counts it: {@link #banCauseWords} with a trailing
      * version, date or count folded away, so one rule firing on peers of many
      * ages is one row about that rule rather than one row per version.
      *
@@ -1037,50 +1037,50 @@ public class Banlist {
     }
 
     /**
-     * Bans minted since the last tally line, by cause.
+     * <p>Bans minted since the last tally line, by cause.
      */
     private final ConcurrentHashMap<String, MintedBans> _mintedByCause =
         new ConcurrentHashMap<String, MintedBans>(16);
 
-    /** Wall clock of the last ban tally line, 0 before the first one. */
+    /** <p>Wall clock of the last ban tally line, 0 before the first one. */
     private final AtomicLong _lastMintTally = new AtomicLong();
 
-    /** At most one ban tally line a minute, whatever the rate. */
+    /** <p>At most one ban tally line a minute, whatever the rate. */
     private static final long MINT_TALLY_INTERVAL_MS = 60 * 1000L;
 
     /**
-     * Causes named on a tally line before the rest are collapsed into one. Three
+     * <p>Causes named on a tally line before the rest are collapsed into one. Three
      * is what fits on the one line the breakdown gets, alongside the collapsed
      * remainder, and a ban flood is almost always driven by two or three rules.
      */
     private static final int MINT_TALLY_TOP_N = 3;
 
     /**
-     * How long the cause line may run before the remaining causes are collapsed
+     * <p>How long the cause line may run before the remaining causes are collapsed
      * into it. The breakdown sits on one {@code *}-separated line, so the house
      * limit for an emitted line is what caps how many causes get named.
      */
     private static final int MINT_TALLY_LINE_MAX = 90;
 
-    /** The segment that carries the causes too many or too small to name. */
+    /** <p>The segment that carries the causes too many or too small to name. */
     private static final String MINT_TALLY_REMAINDER = "Remaining causes: ";
 
-    /** Cause keys kept before the zero-count ones are pruned. */
+    /** <p>Cause keys kept before the zero-count ones are pruned. */
     private static final int MINT_TALLY_PRUNE_AT = 64;
 
     /**
-     * One cause's share of the bans minted since the last tally line.
+     * <p>One cause's share of the bans minted since the last tally line.
      */
     private static class MintedBans {
 
-        /** The cause in words, markup and arrow stripped, from the first ban under this key. */
+        /** <p>The cause in words, markup and arrow stripped, from the first ban under this key. */
         private final String _words;
 
-        /** Bans this cause accounts for since the last tally. */
+        /** <p>Bans this cause accounts for since the last tally. */
         private final AtomicLong _count = new AtomicLong();
 
         /**
-         * Start one cause's tally at zero bans.
+         * <p>Start one cause's tally at zero bans.
          *
          * @param words the cause as the first ban recorded under this key described
          *              it, already stripped of the console's markup and any leading
@@ -1092,7 +1092,7 @@ public class Banlist {
     }
 
     /**
-     * The bans minted since the last tally line: how many peers were banned, then
+     * <p>The bans minted since the last tally line: how many peers were banned, then
      * the causes, busiest first, on one {@code *}-separated line.
      * <p>
      * A ban is a per-peer event and a router mints hundreds a minute, so the
@@ -1152,7 +1152,7 @@ public class Banlist {
     }
 
     /**
-     * Count a minted ban under its cause and publish the running tally at most
+     * <p>Count a minted ban under its cause and publish the running tally at most
      * once a minute.
      * <p>
      * The cause code is the key when the caller supplied one, so the same rule
@@ -1200,7 +1200,7 @@ public class Banlist {
     }
 
     /**
-     * How long a ban has run, or was minted to run: from the moment the banlist
+     * <p>How long a ban has run, or was minted to run: from the moment the banlist
      * first recorded the peer to the furthest expiry it is holding. An entry
      * whose start time is unknown, from before the field existed, is measured
      * from now, so it is judged on the time left rather than exempted for an
@@ -1217,7 +1217,7 @@ public class Banlist {
     }
 
     /**
-     * Is this a permanent ban, one the pressure relief must not undo?
+     * <p>Is this a permanent ban, one the pressure relief must not undo?
      *
      * @param duration the ban's duration, from {@link #banDuration}, not the
      *                 time left on it — the time left falls below the
@@ -1230,7 +1230,7 @@ public class Banlist {
     }
 
     /**
-     * New expiry for one ban under the proportional pass: a ban between
+     * <p>New expiry for one ban under the proportional pass: a ban between
      * {@link #BAN_REDUCTION_MIN} and {@link #BAN_REDUCTION_MAX} of remaining
      * time is scaled by the current count, never below half the minimum.
      * Anything else, and any permanent ban, keeps its expiry.
@@ -1255,7 +1255,7 @@ public class Banlist {
     }
 
     /**
-     * New expiry for one ban under the aggressive pass taken above
+     * <p>New expiry for one ban under the aggressive pass taken above
      * {@link #BAN_COUNT_HIGH}: every ban with more than
      * {@link #BAN_HALVE_CUTOFF} left has it halved, except a permanent one,
      * which is the case this pass used to clear - seven passes turned a
@@ -1278,7 +1278,7 @@ public class Banlist {
     }
 
     /**
-     * How many bans this router holds room for. A low-memory router cannot
+     * <p>How many bans this router holds room for. A low-memory router cannot
      * afford the desktop's ceiling, and each entry is a hash, an entry object
      * and the strings naming its cause.
      *
@@ -1290,7 +1290,7 @@ public class Banlist {
     }
 
     /**
-     * How far the Cleanup job trims the list back once it is over the ceiling.
+     * <p>How far the Cleanup job trims the list back once it is over the ceiling.
      * Trimming only as far as the ceiling would leave no room for a new ban
      * until the next pass, so a quarter of the list is freed for them.
      *
@@ -1303,7 +1303,7 @@ public class Banlist {
     }
 
     /**
-     * Trim the banlist back to {@link #pruneTarget(int)} when it is over the
+     * <p>Trim the banlist back to {@link #pruneTarget(int)} when it is over the
      * ceiling, dropping the bans with the least time left first - the cheapest
      * ones to lose, and the ones the next cleanup pass would have expired
      * anyway. Permanent bans are not candidates at all, and the ceiling is
@@ -1331,7 +1331,7 @@ public class Banlist {
     }
 
     /**
-     * The bans a trim may drop, the ones with the least time left first. Losing a
+     * <p>The bans a trim may drop, the ones with the least time left first. Losing a
      * ban that expires in a minute costs almost nothing; losing one with hours to
      * run throws away work it is still doing. Sorting by age instead - oldest or
      * newest first - is only equivalent when every ban carries the same duration,
@@ -1359,7 +1359,7 @@ public class Banlist {
     }
 
     /**
-     * Record a bad packet from an IP.
+     * <p>Record a bad packet from an IP.
      * If threshold exceeded, ban the IP.
      *
      * @param ip IP address (format: "1.2.3.4" or "1.2.3.4:port")
@@ -1374,7 +1374,7 @@ public class Banlist {
     }
 
     /**
-     * The ban reason for a bad-packet strike, with the offender's version when
+     * <p>The ban reason for a bad-packet strike, with the offender's version when
      * one is known.
      *
      * @param version router version info, or null
@@ -1385,7 +1385,7 @@ public class Banlist {
     }
 
     /**
-     * Count one offense against a source address and ban the address once the
+     * <p>Count one offense against a source address and ban the address once the
      * count reaches the threshold.
      * <p>
      * Shared by the bad-packet strikes and the protocol-fault strikes below, which
@@ -1439,7 +1439,7 @@ public class Banlist {
     }
 
     /**
-     * Record a bad packet from an established peer, charged to the address the
+     * <p>Record a bad packet from an established peer, charged to the address the
      * packet was received from. The peer's RouterInfo is looked up in the local
      * netdb for the caps and version of the full-context BanLogger output only -
      * never to choose the address to track or blocklist. Every host in a
@@ -1465,7 +1465,7 @@ public class Banlist {
     }
 
     /**
-     * Record a protocol fault from an established peer: a payload block that is
+     * <p>Record a protocol fault from an established peer: a payload block that is
      * wrong on its face, an all-zeros address, a port of zero, an OPTIONS block
      * shorter than the options it is defined to carry.
      * <p>
@@ -1495,7 +1495,7 @@ public class Banlist {
     }
 
     /**
-     * Record a port hopping attempt from an IP.
+     * <p>Record a port hopping attempt from an IP.
      * If threshold exceeded, ban the IP.
      *
      * @param ip IP address (format: "1.2.3.4")
@@ -1538,7 +1538,7 @@ public class Banlist {
     }
 
     /**
-     * Record a port hopping attempt from an established peer, charged to the
+     * <p>Record a port hopping attempt from an established peer, charged to the
      * address the path response was received from. The peer's RouterInfo is
      * looked up in the local netdb for the full-context BanLogger output only,
      * never to choose the address to track or blocklist - see
@@ -1589,7 +1589,7 @@ public class Banlist {
     }
 
     /**
-     * Record one failed SSU2 path verification by an established peer, and ban
+     * <p>Record one failed SSU2 path verification by an established peer, and ban
      * the peer for a day once it has failed often enough.
      * <p>
      * The wrong reply can only come from a peer that already holds the session
@@ -1650,7 +1650,7 @@ public class Banlist {
     }
 
     /**
-     * Reduce a source address to the bare IP the offense counters and the
+     * <p>Reduce a source address to the bare IP the offense counters and the
      * blocklist key on. Callers hold socket addresses and hand them over with
      * the port attached, and the blocklist takes only a bare address, so a
      * port-keyed source costs one tracker entry per port and is never banned.
@@ -1671,7 +1671,7 @@ public class Banlist {
     }
 
     /**
-     * Start an offense count for a source, if there is room to track it.
+     * <p>Start an offense count for a source, if there is room to track it.
      * A spoofed-source flood presents a new source per packet, so the trackers
      * need a ceiling as well as the age sweep in {@code Cleanup}; over the
      * ceiling the packet is not tracked rather than evicting a source that is
@@ -1687,7 +1687,7 @@ public class Banlist {
     }
 
     /**
-     * Drop offense entries that can no longer lead to a ban, in all three
+     * <p>Drop offense entries that can no longer lead to a ban, in all three
      * trackers. A count runs from its first offense, and a strike after the
      * offense window starts a new count instead of adding to it, so an entry
      * older than the window is dead weight - and without this sweep it is also
@@ -1702,7 +1702,7 @@ public class Banlist {
     }
 
     /**
-     * Drop the offense entries of one tracker that are older than the offense
+     * <p>Drop the offense entries of one tracker that are older than the offense
      * window.
      *
      * @param now current time in ms
@@ -1715,14 +1715,14 @@ public class Banlist {
     }
 
     /**
-     * Number of currently banlisted routers.
+     * <p>Number of currently banlisted routers.
      *
      * @return the size of the ban map
      */
     public int getRouterCount() {return _entries.size();}
 
     /**
-     * Get the banlist entries.
+     * <p>Get the banlist entries.
      * For BanlistRenderer in router console.
      * Note - may contain expired entries.
      *
@@ -1731,7 +1731,7 @@ public class Banlist {
     public Map<Hash, Entry> getEntries() {return Collections.unmodifiableMap(_entries);}
 
     /**
-     * Ban a router with default duration.
+     * <p>Ban a router with default duration.
      *
      * @param peer the router hash to ban
      * @return true if it WAS previously on the list
@@ -1739,7 +1739,7 @@ public class Banlist {
     public boolean banlistRouter(Hash peer) {return banlistRouter(peer, null);}
 
     /**
-     * Ban a router with default duration.
+     * <p>Ban a router with default duration.
      *
      * @param peer the router hash to ban
      * @param reason the human-readable cause of the ban, stored in the entry and shown in the console
@@ -1748,7 +1748,7 @@ public class Banlist {
     public boolean banlistRouter(Hash peer, String reason) {return banlistRouter(peer, reason, null);}
 
     /**
-     * Ban a router with default duration.
+     * <p>Ban a router with default duration.
      *
      * @param reasonCode separate code so cause can contain {0} for translation
      * @param peer the router hash to ban
@@ -1760,7 +1760,7 @@ public class Banlist {
     }
 
     /**
-     * Ban a router on a specific transport.
+     * <p>Ban a router on a specific transport.
      *
      * @param peer the router hash to ban
      * @param reason the human-readable cause of the ban, stored in the entry and shown in the console
@@ -1772,7 +1772,7 @@ public class Banlist {
     }
 
     /**
-     * Permanently ban a router.
+     * <p>Permanently ban a router.
      *
      * @param peer the router hash to ban
      * @param reason the human-readable cause of the ban, stored in the entry and shown in the console
@@ -1783,7 +1783,7 @@ public class Banlist {
     }
 
     /**
-     * Permanently ban a router.
+     * <p>Permanently ban a router.
      *
      * @param peer the router hash to ban
      * @param reason the human-readable cause of the ban, stored in the entry and shown in the console
@@ -1795,7 +1795,7 @@ public class Banlist {
     }
 
     /**
-     * Ban a router with configurable duration and transport.
+     * <p>Ban a router with configurable duration and transport.
      *
      * @param peer the router hash to ban
      * @param reason the human-readable cause of the ban, stored in the entry and shown in the console
@@ -1808,7 +1808,7 @@ public class Banlist {
     }
 
     /**
-     * Ban a router with automatic duration calculation.
+     * <p>Ban a router with automatic duration calculation.
      *
      * @param peer the router hash to ban
      * @param reason the human-readable cause of the ban, stored in the entry and shown in the console
@@ -1830,7 +1830,7 @@ public class Banlist {
     }
 
     /**
-     * Ban a router with a specified expiration time.
+     * <p>Ban a router with a specified expiration time.
      * <p>One ban per peer until it expires: while a ban is still running this
      * leaves the standing entry alone - expiry, cause and start time unchanged,
      * no second netdb fail, no second tally, no second log row - and folds in
@@ -1953,14 +1953,14 @@ public class Banlist {
     }
 
     /**
-     * Remove a router from the banlist, lifting the ban on every transport.
+     * <p>Remove a router from the banlist, lifting the ban on every transport.
      *
      * @param peer the router hash to remove from banlist
      */
     public void unbanlistRouter(Hash peer) {liftBan(peer, null);}
 
     /**
-     * Remove a router from the banlist for a specific transport.
+     * <p>Remove a router from the banlist for a specific transport.
      *
      * @param peer the router hash to remove from banlist
      * @param transport the transport name whose ban to lift; null lifts the ban on every transport
@@ -1968,7 +1968,7 @@ public class Banlist {
     public void unbanlistRouter(Hash peer, String transport) {liftBan(peer, transport);}
 
     /**
-     * Remove a router's ban, or the ban on one of its transports, and tell the
+     * <p>Remove a router's ban, or the ban on one of its transports, and tell the
      * message history when nothing is left banning the peer.
      *
      * @param peer the router hash to remove from banlist
@@ -2009,7 +2009,7 @@ public class Banlist {
     }
 
     /**
-     * Check if a router is banlisted.
+     * <p>Check if a router is banlisted.
      *
      * @param peer the router hash to check
      * @return true if the router is banlisted on any transport
@@ -2017,7 +2017,7 @@ public class Banlist {
     public boolean isBanlisted(Hash peer) {return isBanlisted(peer, null);}
 
     /**
-     * Check if a router is banlisted on a specific transport.
+     * <p>Check if a router is banlisted on a specific transport.
      *
      * @param peer the router hash to check
      * @param transport the transport name to check; null matches a ban on any transport
@@ -2052,7 +2052,7 @@ public class Banlist {
     }
 
     /**
-     * Check if a router is permanently banlisted.
+     * <p>Check if a router is permanently banlisted.
      *
      * @param peer the router hash to check
      * @return true if the router is permanently banlisted
@@ -2063,7 +2063,7 @@ public class Banlist {
     }
 
     /**
-     * Check if a router is banlisted with a hostile duration (at least 1 hour).
+     * <p>Check if a router is banlisted with a hostile duration (at least 1 hour).
      *
      * @param peer the router hash to check
      * @return true if the router is banlisted with hostile duration
@@ -2077,7 +2077,7 @@ public class Banlist {
     }
 
     /**
-     * How long the banlist has been holding a peer, in milliseconds.
+     * <p>How long the banlist has been holding a peer, in milliseconds.
      * <p>This is the discriminator between the two reasons a build request
      * arrives naming a banlisted peer, which need different fixes:
      * <ul>
@@ -2104,7 +2104,7 @@ public class Banlist {
     }
 
     /**
-     * Reason recorded when the peer was banlisted.
+     * <p>Reason recorded when the peer was banlisted.
      * <p>Diagnostic only. A rejected tunnel build says a peer was banned but not
      * why, so a burst of rejections cannot be attributed to a cause. Without it
      * the only way to find out which subsystem is banning peers is to add

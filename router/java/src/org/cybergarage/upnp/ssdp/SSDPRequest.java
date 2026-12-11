@@ -9,7 +9,7 @@ import java.io.InputStream;
 import org.cybergarage.http.*;
 
 /**
- * Base class for SSDP request messages.
+ * <p>Base class for SSDP request messages.
  *
  * <p>This class extends HTTPRequest to provide common functionality for SSDP (Simple Service
  * Discovery Protocol) request messages used in UPnP device discovery and advertisement. It serves
@@ -32,14 +32,14 @@ import org.cybergarage.http.*;
  */
 public class SSDPRequest extends HTTPRequest {
     /**
-     * Construct an empty request announcing the HTTP/1.1 version SSDP requires.
+     * <p>Construct an empty request announcing the HTTP/1.1 version SSDP requires.
      */
     public SSDPRequest() {
         setVersion(HTTP.VERSION_11);
     }
 
     /**
-     * Construct a request from headers already read off the wire.
+     * <p>Construct a request from headers already read off the wire.
      *
      * @param in the stream to parse the request headers from
      */
@@ -48,7 +48,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Set the NT header, naming the notification type being advertised.
+     * <p>Set the NT header, naming the notification type being advertised.
      *
      * @param value the notification type, such as &quot;upnp:rootdevice&quot; or &quot;ssdp:all&quot;
      */
@@ -57,7 +57,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the NT header.
+     * <p>Return the NT header.
      *
      * @return the NT header value, or empty string if not set
      */
@@ -66,7 +66,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Set the NTS header, naming the notification sub type.
+     * <p>Set the NTS header, naming the notification sub type.
      *
      * @param value the notification sub type, either &quot;ssdp:alive&quot; or &quot;ssdp:byebye&quot;
      */
@@ -75,7 +75,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the NTS header.
+     * <p>Return the NTS header.
      *
      * @return the NTS header value, or empty string if not set
      */
@@ -84,7 +84,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Set the Location header, giving the URL of the device description document.
+     * <p>Set the Location header, giving the URL of the device description document.
      *
      * @param value the URL of the device description document this request points at
      */
@@ -93,7 +93,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the Location header.
+     * <p>Return the Location header.
      *
      * @return the Location header value, or empty string if not set
      */
@@ -102,7 +102,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Set the USN header, naming the service being notified.
+     * <p>Set the USN header, naming the service being notified.
      *
      * @param value the unique service name identifying the service being notified
      */
@@ -111,7 +111,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the USN header.
+     * <p>Return the USN header.
      *
      * @return the USN header value, or empty string if not set
      */
@@ -120,7 +120,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Set the Cache-Control header, carrying this advertisement's max-age lease.
+     * <p>Set the Cache-Control header, carrying this advertisement's max-age lease.
      *
      * @param len how many seconds this advertisement stays valid, written as max-age
      */
@@ -129,7 +129,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the max-age lease carried by the Cache-Control header.
+     * <p>Return the max-age lease carried by the Cache-Control header.
      *
      * @return the max-age lease in seconds, or 0 if the header is absent or unparseable
      */
@@ -139,7 +139,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Set the BOOTID.UPNP.ORG header, recording the sender's boot generation.
+     * <p>Set the BOOTID.UPNP.ORG header, recording the sender's boot generation.
      *
      * @param bootId the device boot ID, incremented on each reboot so stale advertisements are rejected
      */
@@ -148,7 +148,7 @@ public class SSDPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the BOOTID.UPNP.ORG header.
+     * <p>Return the BOOTID.UPNP.ORG header.
      *
      * @return the BOOTID.UPNP.ORG value, or 0 if not set
      */

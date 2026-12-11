@@ -1,5 +1,5 @@
 /**
- * Classes to represent, parse and serialise JSON-RPC 2.0 requests,
+ * <p>Classes to represent, parse and serialise JSON-RPC 2.0 requests,
  * notifications and responses.
  *
  * <p>JSON-RPC is a protocol for

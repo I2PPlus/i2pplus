@@ -20,7 +20,7 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * I2PTunnelOutproxyRunner forwards data bidirectionally between two connected sockets:
+ * <p>I2PTunnelOutproxyRunner forwards data bidirectionally between two connected sockets:
  * one representing an external socket connection and the other an I2P socket connection.
  * It continuously transfers data until either side closes the connection or an error occurs.
  * <p>
@@ -37,39 +37,39 @@ import net.i2p.util.ThreadNames;
  * @since 0.9.11
  */
 public class I2PTunnelOutproxyRunner extends I2PAppThread {
-    /** Class log, also used as the prefix for each runner's per-connection log. */
+    /** <p>Class log, also used as the prefix for each runner's per-connection log. */
     protected final Log _log;
 
-    /** The runner thread numbers, harvested back when a runner's run() ends. */
+    /** <p>The runner thread numbers, harvested back when a runner's run() ends. */
     private static final ThreadNames.Pool _runnerNames = new ThreadNames.Pool();
-    /** This runner's number, in use while it is alive. */
+    /** <p>This runner's number, in use while it is alive. */
     private final int _runnerId;
 
-    /** Max bytes streamed in a packet - smaller packets might be filled up to this size. */
+    /** <p>Max bytes streamed in a packet - smaller packets might be filled up to this size. */
     private static final int MAX_PACKET_SIZE = 4 * 1024;
-    /** Socket buffer size, in bytes. */
+    /** <p>Socket buffer size, in bytes. */
     private static final int NETWORK_BUFFER_SIZE = MAX_PACKET_SIZE * 8;
 
-    /** The clear side socket to the outproxy. */
+    /** <p>The clear side socket to the outproxy. */
     private final Socket s;
-    /** The I2P side socket to the client. */
+    /** <p>The I2P side socket to the client. */
     private final Socket i2ps;
-    /** Lock for closing the sockets. */
+    /** <p>Lock for closing the sockets. */
     private final Object slock; // NOSONAR S1068
 
-    /** Latch signalling both directions have finished. */
+    /** <p>Latch signalling both directions have finished. */
     private final CountDownLatch finishLatch = new CountDownLatch(2);
 
-    /** Data already read from the I2P side. */
+    /** <p>Data already read from the I2P side. */
     private final byte[] initialI2PData;
-    /** Data already read from the clear side. */
+    /** <p>Data already read from the clear side. */
     private final byte[] initialSocketData;
 
-    /** When the runner started up. */
+    /** <p>When the runner started up. */
     private final long startedOn;
 
 /**
- * Thread that forwards data between local socket and I2PSocket.
+ * <p>Thread that forwards data between local socket and I2PSocket.
  * <p>
  * Stripped-down version of I2PTunnelRunner without SSL or read timeout support.
  * Intended for outproxy use only. Not maintained as stable public API.
@@ -78,13 +78,13 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
  */
     private final I2PTunnelRunner.FailCallback onTimeout;
 
-    /** Bytes sent to the outproxy, counted across the copy threads. */
+    /** <p>Bytes sent to the outproxy, counted across the copy threads. */
     private final AtomicLong totalSent = new AtomicLong(0);
-    /** Bytes received from the outproxy. */
+    /** <p>Bytes received from the outproxy. */
     private final AtomicLong totalReceived = new AtomicLong(0);
 
     /**
-     * Create a runner that forwards between one external socket and one tunnel.
+     * <p>Create a runner that forwards between one external socket and one tunnel.
      * <p>
      * Does not start itself. Caller must call start().
      *
@@ -113,7 +113,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
     }
 
     /**
-     * Get when this runner started transferring data.
+     * <p>Get when this runner started transferring data.
      * @return timestamp in ms
      */
     public long getStartedOn() {
@@ -121,7 +121,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
     }
 
     /**
-     * Get the input stream from the external socket.
+     * <p>Get the input stream from the external socket.
      *
      * @return the socket's input stream
      * @throws IOException if an I/O error occurs
@@ -131,7 +131,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
     }
 
     /**
-     * Get the output stream from the external socket.
+     * <p>Get the output stream from the external socket.
      *
      * @return the socket's output stream
      * @throws IOException if an I/O error occurs
@@ -141,7 +141,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
     }
 
     /**
-     * Start forwarding data bidirectionally between the external socket
+     * <p>Start forwarding data bidirectionally between the external socket
      * and the I2P socket. Sends any initial data first, then starts
      * two forwarding threads and waits for both to complete.
      * Invokes the timeout callback if no data was received.
@@ -215,7 +215,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
     }
 
     /**
-     * Called to signal an error occurred and notify waiting threads.
+     * <p>Called to signal an error occurred and notify waiting threads.
      */
     public void errorOccurred() {
         while (finishLatch.getCount() > 0) {
@@ -224,23 +224,23 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
     }
 
     /**
-     * Forwards data from {@link InputStream} to OutputStream.
+     * <p>Forwards data from {@link InputStream} to OutputStream.
      * Flushes are batched by checking available bytes without forced sleeps.
      */
     private class StreamForwarder extends I2PAppThread {
-        /** Stream the data is read from. */
+        /** <p>Stream the data is read from. */
         private final InputStream in;
-        /** Stream the data is written to. */
+        /** <p>Stream the data is written to. */
         private final OutputStream out;
-        /** Name of the direction being copied. */
+        /** <p>Name of the direction being copied. */
         private final String direction;
-        /** True when copying toward I2P. */
+        /** <p>True when copying toward I2P. */
         private final boolean _toI2P;
-        /** Cache supplying the copy buffers. */
+        /** <p>Cache supplying the copy buffers. */
         private final ByteCache _cache;
 
         /**
-         * Constructs a forwarder thread for one data direction.
+         * <p>Constructs a forwarder thread for one data direction.
          * @param in InputStream to read from
          * @param out OutputStream to write to
          * @param toI2P true if forwarding toward I2P side
@@ -255,7 +255,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
         }
 
         /**
-         * Pump datagrams between the external socket and the tunnel until either side closes.
+         * <p>Pump datagrams between the external socket and the tunnel until either side closes.
          */
         @Override
         public void run() {

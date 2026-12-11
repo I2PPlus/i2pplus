@@ -11,7 +11,7 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.xml.*;
 
 /**
- * Represents a UPnP query request for state variables. Extends ControlRequest to provide
+ * <p>Represents a UPnP query request for state variables. Extends ControlRequest to provide
  * functionality for querying the value of state variables.
  */
 public class QueryRequest extends ControlRequest {
@@ -22,7 +22,7 @@ public class QueryRequest extends ControlRequest {
     public QueryRequest() {}
 
     /**
-     * Constructs a QueryRequest from an HTTP request.
+     * <p>Constructs a QueryRequest from an HTTP request.
      *
      * @param httpReq the HTTP request to wrap
      */
@@ -35,7 +35,7 @@ public class QueryRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the variable name node from the query request.
+     * <p>Gets the variable name node from the query request.
      *
      * @return the variable name node, or null if not found
      */
@@ -50,7 +50,7 @@ public class QueryRequest extends ControlRequest {
     }
 
     /**
-     * Gets the name of the state variable being queried.
+     * <p>Gets the name of the state variable being queried.
      *
      * @return the variable name, or empty string if not found
      */
@@ -65,7 +65,7 @@ public class QueryRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets up the query request for the specified state variable. Configures the host, SOAP
+     * <p>Sets up the query request for the specified state variable. Configures the host, SOAP
      * envelope, and action for the query.
      *
      * @param stateVar the state variable to query
@@ -92,7 +92,7 @@ public class QueryRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Builds the response content node with the variable's value.
+     * <p>Builds the response content node with the variable's value.
      *
      * @param stateVar the state variable being queried
      * @return the content node
@@ -115,7 +115,7 @@ public class QueryRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Posts the query request and returns the response.
+     * <p>Posts the query request and returns the response.
      *
      * @return the query response
      */

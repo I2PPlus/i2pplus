@@ -3,7 +3,7 @@ package net.i2p.router.transport.ntcp;
 import java.nio.ByteBuffer;
 
 /**
- * Interface for handling NTCP connection establishment state machine.
+ * <p>Interface for handling NTCP connection establishment state machine.
  * Manages the handshake process for both NTCP 1 and NTCP 2 protocols,
  * including parsing handshake data, preparing outbound connections,
  * and tracking establishment completion status.
@@ -13,7 +13,7 @@ import java.nio.ByteBuffer;
 interface EstablishState {
 
     /**
-     * Parse the contents of the buffer as part of the handshake.
+     * <p>Parse the contents of the buffer as part of the handshake.
      * <p>
      * All data must be copied out of the buffer as {@link net.i2p.router.transport.ntcp.Reader#processRead}
      * will return it to the pool.
@@ -27,7 +27,7 @@ interface EstablishState {
     public void receive(ByteBuffer src);
 
     /**
-     * Does nothing. Outbound (Alice) must override.
+     * <p>Does nothing. Outbound (Alice) must override.
      * We are establishing an outbound connection, so prepare ourselves by
      * queueing up the write of the first part of the handshake.
      *
@@ -36,21 +36,21 @@ interface EstablishState {
     public void prepareOutbound();
 
     /**
-     * Whether the handshake failed.
+     * <p>Whether the handshake failed.
      *
      * @return whether the handshake failed
      */
     public boolean isCorrupt();
 
     /**
-     * Failure reason, or null if not failed.
+     * <p>Failure reason, or null if not failed.
      *
      * @return the failure reason, or null if not failed
      */
     public String getFailReason();
 
     /**
-     * If synchronized on this, fails with
+     * <p>If synchronized on this, fails with
      * deadlocks from all over via {@code CSFI.isEstablished()}.
      * Also {@code CSFI.getFramedAveragePeerClockSkew()}.
      *
@@ -59,14 +59,14 @@ interface EstablishState {
     public boolean isComplete();
 
     /**
-     * NTCP version.
+     * <p>NTCP version.
      * @return 1, 2, or 0 if unknown
      * @since 0.9.35
      */
     public int getVersion();
 
     /**
-     * Release resources on timeout.
+     * <p>Release resources on timeout.
      * @param reason the text logged with the warning and returned by {@link #getFailReason()}
      * @param e may be null
      * @since 0.9.16

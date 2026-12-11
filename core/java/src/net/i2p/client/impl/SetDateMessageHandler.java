@@ -15,12 +15,12 @@ import net.i2p.data.i2cp.SetDateMessage;
 import net.i2p.util.Clock;
 
 /**
- * Handle I2CP time messages from the router.
+ * <p>Handle I2CP time messages from the router.
  *
  */
 class SetDateMessageHandler extends HandlerImpl {
     /**
-     * Create the handler for I2CP time messages.
+     * <p>Create the handler for I2CP time messages.
      *
      * @param ctx the client context whose clock and log manager this handler uses
      */
@@ -29,7 +29,7 @@ class SetDateMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Handle an incoming I2CP message.
+     * <p>Handle an incoming I2CP message.
      *
      * @param message the SetDateMessage carrying the router's time and version
      * @param session the session whose date and capabilities are updated

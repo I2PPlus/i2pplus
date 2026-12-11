@@ -1,7 +1,7 @@
 package net.i2p.installer;
 
 /**
- * Entry point for the installer's utility jar: dispatches to one of the
+ * <p>Entry point for the installer's utility jar: dispatches to one of the
  * other classes in this package, because the installer can only start a jar
  * with a single main class.
  * Usage: <code>java -jar utility.jar copy|delete|exec|fixwinpaths args...</code><br>
@@ -11,17 +11,17 @@ package net.i2p.installer;
 public class Main {
 
     /**
-     * Constructor. The class is only ever entered through main(), which
+     * <p>Constructor. The class is only ever entered through main(), which
      * dispatches straight to one of the command classes; an instance is a
      * placeholder for that entry point.
      */
     public Main() {}
 
-    /** The command line shown when the installer is called wrongly */
+    /** <p>The command line shown when the installer is called wrongly */
     private static final String USAGE = "Usage: {copy|delete|exec|fixwinpaths} [args...]";
 
     /**
-     * Run the command named by the first argument, passing it the rest.
+     * <p>Run the command named by the first argument, passing it the rest.
      *
      * @param args command and its arguments
      * @throws IllegalArgumentException if no command was given, or it is not

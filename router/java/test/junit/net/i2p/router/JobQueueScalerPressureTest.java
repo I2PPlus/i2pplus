@@ -9,7 +9,7 @@ import java.lang.reflect.Method;
 import org.junit.Test;
 
 /**
- * Which signals ask the JobQueue for another runner, and which only watch it.
+ * <p>Which signals ask the JobQueue for another runner, and which only watch it.
  *
  * <p>The scale-up trigger used to OR the transport send delay in beside the
  * queue's own numbers, at an absolute level of 200ms that nothing about the
@@ -29,13 +29,13 @@ import org.junit.Test;
 public class JobQueueScalerPressureTest {
 
     /**
-     * Runs the cases; it holds no state.
+     * <p>Runs the cases; it holds no state.
      */
     public JobQueueScalerPressureTest() {
     }
 
     /**
-     * {@code JobQueueScaler.queueLocalPressure()} with one signal set and the
+     * <p>{@code JobQueueScaler.queueLocalPressure()} with one signal set and the
      * rest clear.
      *
      * @param which the signal to set, 0 to 7 in the order the decision takes them
@@ -48,7 +48,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * An idle queue wants nothing. This is the half of the flap that made it
+     * <p>An idle queue wants nothing. This is the half of the flap that made it
      * possible: with every queue-local number at zero, an added runner is
      * removed by the idle rule on the next opportunity, so a trigger that fires
      * here can only ever be undone.
@@ -60,7 +60,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * Every queue-local signal still asks on its own, so narrowing the trigger
+     * <p>Every queue-local signal still asks on its own, so narrowing the trigger
      * to the queue's own numbers did not close the door on a real backlog.
      */
     @Test
@@ -71,7 +71,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * The send delay is not one of the queue's own numbers. Pinning the input
+     * <p>The send delay is not one of the queue's own numbers. Pinning the input
      * count and names makes re-adding it fail here with a message instead of
      * surfacing as a runner count nobody can attribute.
      */
@@ -94,7 +94,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * A delay signal with nothing behind it is the case the counter exists for.
+     * <p>A delay signal with nothing behind it is the case the counter exists for.
      * Both delay triggers are covered: the median-relative spike and the
      * accelerating delta.
      */
@@ -106,7 +106,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * Once the queue itself is behind, the scale-up belongs to the backlog and
+     * <p>Once the queue itself is behind, the scale-up belongs to the backlog and
      * not to the delay, and the counter must not claim it.
      */
     @Test
@@ -116,7 +116,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * No signal at all is not a delay-only scale-up either, so the counter stays
+     * <p>No signal at all is not a delay-only scale-up either, so the counter stays
      * at zero on an idle router.
      */
     @Test
@@ -125,7 +125,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * The critical multiple is read off ready-job lag alone, at the boundary and
+     * <p>The critical multiple is read off ready-job lag alone, at the boundary and
      * past it. A critical signal outranks the cooldown, the feedback window and
      * the circuit breaker at once, so a transport number that could reach it used
      * to force all three open on a check where the queue reported nothing.
@@ -143,7 +143,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * The critical decision has no way to take a transport measurement: two
+     * <p>The critical decision has no way to take a transport measurement: two
      * parameters, the oldest wait and the threshold it is compared with.
      */
     @Test
@@ -163,7 +163,7 @@ public class JobQueueScalerPressureTest {
     }
 
     /**
-     * The send-delay signal that survives is a step against the router's own
+     * <p>The send-delay signal that survives is a step against the router's own
      * median, not a level against a constant. Pinned at the boundary, and at the
      * noise floor below which a median of 0 or 1ms would otherwise report a step
      * change on every jitter.

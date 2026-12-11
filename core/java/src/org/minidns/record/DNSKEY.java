@@ -22,34 +22,35 @@ import java.math.BigInteger;
 import java.util.Arrays;
 
 /**
- * DNS DNSKEY record payload for DNSSEC public keys.<br>
+ * <p>DNS DNSKEY record payload for DNSSEC public keys.<br>
  * Contains a DNSSEC public key used to verify DNSSEC signatures
  * for a DNS zone.
  */
 public class DNSKEY extends Data {
     /**
-     * Whether the key should be used as a secure entry point key.
+     * <p>Whether the key should be used as a secure entry point key.
      *
      * see RFC 3757
      */
     public static final short FLAG_SECURE_ENTRY_POINT = 0x1;
 
     /**
-     * Whether the record holds a revoked key.
+     * <p>Whether the record holds a revoked key.
      */
     public static final short FLAG_REVOKE = 0x80;
 
     /**
-     * Whether the record holds a DNS zone key.
+     * <p>Whether the record holds a DNS zone key.
      */
     public static final short FLAG_ZONE = 0x100;
 
     /**
-     * Use the protocol defined in RFC 4034.
+     * <p>Use the protocol defined in RFC 4034.
      */
     public static final byte PROTOCOL_RFC4034 = 3;
 
     /**
+     * <p>
      * Bitmap of flags: {@link #FLAG_SECURE_ENTRY_POINT}, {@link #FLAG_REVOKE}, {@link #FLAG_ZONE}.
      *
      * @see <a href="https://www.iana.org/assignments/dnskey-flags/dnskey-flags.xhtml">IANA - DNSKEY RR Flags</a>
@@ -57,34 +58,34 @@ public class DNSKEY extends Data {
     public final short flags;
 
     /**
-     * Must be {@link #PROTOCOL_RFC4034}.
+     * <p>Must be {@link #PROTOCOL_RFC4034}.
      */
     public final byte protocol;
 
     /**
-     * The public key's cryptographic algorithm used.
+     * <p>The public key's cryptographic algorithm used.
      *
      */
     public final SignatureAlgorithm algorithm;
 
     /**
-     * The byte value of the public key's cryptographic algorithm used.
+     * <p>The byte value of the public key's cryptographic algorithm used.
      *
      */
     public final byte algorithmByte;
 
     /**
-     * The public key material. The format depends on the algorithm of the key being stored.
+     * <p>The public key material. The format depends on the algorithm of the key being stored.
      */
     private final byte[] key;
 
     /**
-     * This DNSKEY's key tag. Calculated just-in-time when using {@link #getKeyTag}
+     * <p>This DNSKEY's key tag. Calculated just-in-time when using {@link #getKeyTag}
      */
     private transient Integer keyTag;
 
     /**
-     * Parse a DNSKEY record from the wire format.
+     * <p>Parse a DNSKEY record from the wire format.
      *
      * @param dis the stream positioned at the start of the record payload
      * @param length the size of the record in bytes, including the 4 byte flags, protocol and algorithm preamble
@@ -104,7 +105,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Creates a record from its parts.
+     * <p>Creates a record from its parts.
      *
      * @param flags the flags of the key
      * @param protocol the protocol of the key, always dnssec
@@ -124,7 +125,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Create a record from the raw algorithm number rather than a SignatureAlgorithm.
+     * <p>Create a record from the raw algorithm number rather than a SignatureAlgorithm.
      *
      * @param flags the DNSKEY flags bitmap
      * @param protocol must be {@link #PROTOCOL_RFC4034}
@@ -136,7 +137,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Create a record from a SignatureAlgorithm.
+     * <p>Create a record from a SignatureAlgorithm.
      *
      * @param flags the DNSKEY flags bitmap
      * @param protocol must be {@link #PROTOCOL_RFC4034}
@@ -148,7 +149,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Record type of this record.
+     * <p>Record type of this record.
      *
      * @return {@link TYPE#DNSKEY}
      */
@@ -158,7 +159,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Retrieve the key tag identifying this DNSKEY.
+     * <p>Retrieve the key tag identifying this DNSKEY.
      * The key tag is used within the DS and RRSIG record to distinguish multiple keys for the same name.
      *
      * This implementation is based on the reference implementation shown in RFC 4034 Appendix B.
@@ -180,7 +181,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Write the flags, protocol, algorithm number and key to the stream.
+     * <p>Write the flags, protocol, algorithm number and key to the stream.
      *
      * @param dos the stream to write the wire format to
      * @throws IOException if the stream rejects the write
@@ -194,7 +195,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Diagnostic form of the record.
+     * <p>Diagnostic form of the record.
      *
      * @return the flags, protocol, algorithm and base64 key, separated by spaces
      */
@@ -205,7 +206,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Length of the public key material.
+     * <p>Length of the public key material.
      *
      * @return the number of bytes in the public key
      */
@@ -214,7 +215,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Copy of the public key material.
+     * <p>Copy of the public key material.
      *
      * @return a copy of the key bytes, so callers cannot alter this record
      */
@@ -223,7 +224,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Wrap the public key material in a stream.
+     * <p>Wrap the public key material in a stream.
      *
      * @return a stream reading over the key bytes
      */
@@ -231,11 +232,11 @@ public class DNSKEY extends Data {
         return new DataInputStream(new ByteArrayInputStream(key));
     }
 
-    /** Cache of the key in Base 64. */
+    /** <p>Cache of the key in Base 64. */
     private transient String keyBase64Cache;
 
     /**
-     * Base64 encoding of the public key material, cached after the first call.
+     * <p>Base64 encoding of the public key material, cached after the first call.
      *
      * @return the key encoded as base64
      */
@@ -246,11 +247,11 @@ public class DNSKEY extends Data {
         return keyBase64Cache;
     }
 
-    /** Cache of the key as a number. */
+    /** <p>Cache of the key as a number. */
     private transient BigInteger keyBigIntegerCache;
 
     /**
-     * The public key material as a big-endian integer, cached after the first call.
+     * <p>The public key material as a big-endian integer, cached after the first call.
      *
      * @return the key as a BigInteger
      */
@@ -262,7 +263,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Compare this record's key material against another key.
+     * <p>Compare this record's key material against another key.
      *
      * @param otherKey the key bytes to compare against
      * @return true if both keys are byte for byte identical
@@ -272,7 +273,7 @@ public class DNSKEY extends Data {
     }
 
     /**
-     * Whether the secure entry point flag is set.
+     * <p>Whether the secure entry point flag is set.
      *
      * @return true if this is a secure entry point key
      */

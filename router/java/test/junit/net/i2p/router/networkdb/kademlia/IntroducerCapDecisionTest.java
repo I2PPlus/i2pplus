@@ -11,7 +11,7 @@ import net.i2p.data.router.RouterAddress;
 import net.i2p.util.OrderedProperties;
 
 /**
- * The per-address introducer cap used by the store-time ban: a single SSU2
+ * <p>The per-address introducer cap used by the store-time ban: a single SSU2
  * address may carry at most five introducers, and the count is never summed
  * across a router's addresses, because a dual-stack peer legitimately carries
  * the cap once per family.
@@ -74,7 +74,7 @@ public class IntroducerCapDecisionTest {
     }
 
     /**
-     * The itag/ih property pairs for n introducer slots.
+     * <p>The itag/ih property pairs for n introducer slots.
      *
      * @param n how many introducer slots to name; must not be negative
      * @return an array of {@code 2 * n} property names, alternating {@code itag0} and
@@ -90,7 +90,7 @@ public class IntroducerCapDecisionTest {
     }
 
     /**
-     * An SSU2 address carrying the given property names, each with a dummy value.
+     * <p>An SSU2 address carrying the given property names, each with a dummy value.
      *
      * @param keys the property names to set, typically the output of {@code slots()}
      * @return an SSU2 address on port 5 with every named key present

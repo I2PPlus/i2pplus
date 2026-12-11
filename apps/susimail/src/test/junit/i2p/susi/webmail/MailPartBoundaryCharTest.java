@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests how a character read while parsing a MIME boundary is written to the
+ * <p>Tests how a character read while parsing a MIME boundary is written to the
  * log. Control characters and the end of the data would otherwise be logged as
  * a bare number, which a reader cannot match against the broken message on disk.
  *

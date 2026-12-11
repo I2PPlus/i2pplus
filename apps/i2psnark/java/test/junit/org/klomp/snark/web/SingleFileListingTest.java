@@ -20,7 +20,7 @@ import org.klomp.snark.MetaInfo;
 import org.klomp.snark.Storage;
 
 /**
- * Tests for the single-file torrent listing: the URL a lone file's row links
+ * <p>Tests for the single-file torrent listing: the URL a lone file's row links
  * to, the total a row sizes itself by, and the shape test that decides a
  * torrent has one file.
  *
@@ -33,16 +33,16 @@ import org.klomp.snark.Storage;
  */
 public class SingleFileListingTest {
 
-    /** The torrent's file name, as it appears in the URL and on disk. */
+    /** <p>The torrent's file name, as it appears in the URL and on disk. */
     private static final String NAME = "Java-FX-For-Dummies.pdf";
 
-    /** Temp root for the torrent data. */
+    /** <p>Temp root for the torrent data. */
     private File baseDir;
-    /** Where the torrent's file lives. */
+    /** <p>Where the torrent's file lives. */
     private File dataDir;
 
     /**
-     * Create a fresh data directory for one test.
+     * <p>Create a fresh data directory for one test.
      *
      * @throws IOException if the temp directory cannot be created
      */
@@ -54,7 +54,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * Remove the temp tree a test wrote into.
+     * <p>Remove the temp tree a test wrote into.
      */
     @After
     public void tearDown() {
@@ -62,7 +62,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * The link base drops the torrent's own name, leaving the directory the
+     * <p>The link base drops the torrent's own name, leaving the directory the
      * file is served from.
      */
     @Test
@@ -74,7 +74,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A base with no name to drop still answers a usable prefix, so the row
+     * <p>A base with no name to drop still answers a usable prefix, so the row
      * never links to a relative path.
      */
     @Test
@@ -85,7 +85,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * The row URL is the URL the servlet serves the file at: the torrent's own
+     * <p>The row URL is the URL the servlet serves the file at: the torrent's own
      * URL, base minus its trailing slash.
      */
     @Test
@@ -97,7 +97,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * The naive join, appending the name to the listing's base, is the bug: it
+     * <p>The naive join, appending the name to the listing's base, is the bug: it
      * names the file twice, and that is not the URL the file is served at.
      */
     @Test
@@ -109,7 +109,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A single-file torrent is recognised from its metainfo, so the listing
+     * <p>A single-file torrent is recognised from its metainfo, so the listing
      * decision does not depend on the file being on disk.
      *
      * @throws Throwable on torrent creation failure
@@ -123,7 +123,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A directory torrent is not single-file, so its listing keeps walking the
+     * <p>A directory torrent is not single-file, so its listing keeps walking the
      * tree instead of showing the root directory as a row.
      *
      * @throws Throwable on torrent creation failure
@@ -138,7 +138,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * The row sizes itself by the declared length, which is what the remaining
+     * <p>The row sizes itself by the declared length, which is what the remaining
      * byte count is measured against.
      *
      * @throws Throwable on torrent creation failure
@@ -152,7 +152,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * An entry storage does not know has no declared total, so its row shows
+     * <p>An entry storage does not know has no declared total, so its row shows
      * no progress; the torrent's own file, deleted after the check, keeps the
      * declared total and so shows real progress.
      *
@@ -183,7 +183,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * With no declared length, the size on disk is the total, so a 0-byte file
+     * <p>With no declared length, the size on disk is the total, so a 0-byte file
      * keeps reading as finished and an unstored entry keeps its own size.
      *
      * @throws IOException if the temp file cannot be written
@@ -198,7 +198,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A directory has no total. {@link File#length()} answers with the size of
+     * <p>A directory has no total. {@link File#length()} answers with the size of
      * the directory's own entry, which is not a size worth showing anyone.
      */
     @Test
@@ -211,7 +211,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * The complete/progress decision: nothing left to fetch is complete, and a
+     * <p>The complete/progress decision: nothing left to fetch is complete, and a
      * row with no positive total cannot show progress.
      */
     @Test
@@ -225,7 +225,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A directory listing that exists wins: a single-file download staged in
+     * <p>A directory listing that exists wins: a single-file download staged in
      * the temp directory is a real directory, and its rows are the staged
      * files, not the torrent's data-directory path.
      *
@@ -239,7 +239,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * Only the torrent root is the file. A path below it is not, and a magnet
+     * <p>Only the torrent root is the file. A path below it is not, and a magnet
      * link with no storage has no file to list.
      *
      * @throws Throwable on torrent creation failure
@@ -255,7 +255,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A directory torrent never lists its root as a file, so the file table
+     * <p>A directory torrent never lists its root as a file, so the file table
      * keeps walking the tree.
      *
      * @throws Throwable on torrent creation failure
@@ -271,7 +271,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * The four-argument context links rows under the directory being listed,
+     * <p>The four-argument context links rows under the directory being listed,
      * which is what a directory listing needs.
      */
     @Test
@@ -283,7 +283,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * The five-argument context keeps both: the listing's base for the parent
+     * <p>The five-argument context keeps both: the listing's base for the parent
      * link, and the link base for the rows.
      */
     @Test
@@ -295,7 +295,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A completed single-file torrent over a temp file of the given size.
+     * <p>A completed single-file torrent over a temp file of the given size.
      *
      * @param size the file's size in bytes
      * @return a storage whose base is the file
@@ -308,7 +308,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * Create a torrent from a file or directory, then open a storage over it.
+     * <p>Create a torrent from a file or directory, then open a storage over it.
      *
      * @param base the single file, or the directory to make a directory torrent from
      * @return a storage verifying the data on disk
@@ -326,7 +326,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * Round-trip a metainfo through its bencoded form, as a downloaded torrent is.
+     * <p>Round-trip a metainfo through its bencoded form, as a downloaded torrent is.
      *
      * @param mi the metainfo to reparse
      * @return the equivalent metainfo read back from bytes
@@ -337,7 +337,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A file-listing entry for a file, resolved the way getListHTML resolves it.
+     * <p>A file-listing entry for a file, resolved the way getListHTML resolves it.
      *
      * @param s the torrent's storage
      * @param f the file to describe
@@ -350,7 +350,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * Write a file with the given content.
+     * <p>Write a file with the given content.
      *
      * @param f the file to create
      * @param content the bytes to write
@@ -363,7 +363,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * Deterministic file content.
+     * <p>Deterministic file content.
      *
      * @param size the number of bytes to produce
      * @return a byte array of that size
@@ -377,7 +377,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * A fresh temp directory, not a temp file.
+     * <p>A fresh temp directory, not a temp file.
      *
      * @param prefix the name prefix
      * @return the created directory
@@ -391,7 +391,7 @@ public class SingleFileListingTest {
     }
 
     /**
-     * Delete a directory tree.
+     * <p>Delete a directory tree.
      *
      * @param f the root to delete, ignored when null
      */

@@ -7,7 +7,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.SyntheticREDQueue;
 
 /**
- * Specialized pumped tunnel gateway for inbound gateways (IBGWs) that throttles messages
+ * <p>Specialized pumped tunnel gateway for inbound gateways (IBGWs) that throttles messages
  * by checking bandwidth usage before queuing them.
  * <p>
  * This class drops messages early based on bandwidth heuristics to more efficiently
@@ -21,14 +21,14 @@ import net.i2p.util.SyntheticREDQueue;
  * @since 0.7.9
  */
 class ThrottledPumpedTunnelGateway extends PumpedTunnelGateway {
-    /** Configuration and statistics for this hop, used to count dropped messages. */
+    /** <p>Configuration and statistics for this hop, used to count dropped messages. */
     private final HopConfig _config;
 
-    /** Synthetic Random Early Drop queue to estimate bandwidth usage and perform drops. */
+    /** <p>Synthetic Random Early Drop queue to estimate bandwidth usage and perform drops. */
     private final SyntheticREDQueue _partBWE;
 
     /**
-     * A pump-driven gateway that drops excess messages based on estimated bandwidth.
+     * <p>A pump-driven gateway that drops excess messages based on estimated bandwidth.
      * <p>
      * Allocated bandwidth value is retrieved from config or set to reasonable default.
      *
@@ -60,7 +60,7 @@ class ThrottledPumpedTunnelGateway extends PumpedTunnelGateway {
     }
 
     /**
-     * Adds a message to the inbound gateway after a bandwidth-based drop check.
+     * <p>Adds a message to the inbound gateway after a bandwidth-based drop check.
      * <p>
      * Drops messages early based on estimated size and bandwidth usage, tracking statistics.
      * <p>
@@ -101,7 +101,7 @@ class ThrottledPumpedTunnelGateway extends PumpedTunnelGateway {
     }
 
     /**
-     * This router's role in the tunnel plus the id it is registered under, for a
+     * <p>This router's role in the tunnel plus the id it is registered under, for a
      * log line. In words, not the IBGW abbreviation, and without the brackets the
      * old form put around a ten-digit tunnel id - the one form the console log
      * viewer parses as a hash.
@@ -115,7 +115,7 @@ class ThrottledPumpedTunnelGateway extends PumpedTunnelGateway {
     }
 
     /**
-     * Human-readable description differentiating inbound gateway and including tunnel ID.
+     * <p>Human-readable description differentiating inbound gateway and including tunnel ID.
      *
      * @return String description of this inbound pumped tunnel gateway
      * @since 0.9.8

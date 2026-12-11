@@ -37,7 +37,7 @@ import jdk.javadoc.internal.html.Content;
 import jdk.javadoc.internal.html.RawHtml;
 
 /**
- * A taglet wrapper, allows the public taglet {@link jdk.javadoc.doclet.Taglet}
+ * <p>A taglet wrapper, allows the public taglet {@link jdk.javadoc.doclet.Taglet}
  * wrapped into an internal {@code Taglet} representation.
  */
 public final class UserTaglet implements Taglet {

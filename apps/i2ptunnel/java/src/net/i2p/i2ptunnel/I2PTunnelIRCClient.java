@@ -29,37 +29,37 @@ import net.i2p.util.ThreadNames;
 
 // TODO: Consider extending I2PTunnelClient to reduce code duplication.
 /**
- * IRC client tunnel with DCC support and filtering.
+ * <p>IRC client tunnel with DCC support and filtering.
 */
 public class I2PTunnelIRCClient extends I2PTunnelClientBase {
 
-    /** List of Destination objects that we point at. */
+    /** <p>List of Destination objects that we point at. */
     private final List<I2PSocketAddress> _addrs;
     /**
-     * Read timeout in milliseconds applied to each client socket, adjustable with
+     * <p>Read timeout in milliseconds applied to each client socket, adjustable with
      * setReadTimeout() after the tunnel is built. Resolved by
      * {@link #readTimeoutMs(Properties)}: the operator's value if the tunnel
      * configures one, otherwise the IRC latency tolerance.
      */
     protected long readTimeout;
-    /** Whether DCC connections are supported. */
+    /** <p>Whether DCC connections are supported. */
     private final boolean _dccEnabled;
-    /** Serves inbound DCC connections, if any. Volatile: created on the filter thread, closed under the outer monitor. */
+    /** <p>Serves inbound DCC connections, if any. Volatile: created on the filter thread, closed under the outer monitor. */
     private volatile I2PTunnelDCCServer _DCCServer;
-    /** Opens outbound DCC connections, if any. Volatile as above. */
+    /** <p>Opens outbound DCC connections, if any. Volatile as above. */
     private volatile DCCClientManager _DCCClientManager;
-    /** True once close() has run, so the lazy DCC factories do not resurrect a closed pair. */
+    /** <p>True once close() has run, so the lazy DCC factories do not resurrect a closed pair. */
     private volatile boolean _dccClosed;
 
     /**
-     * Client option key enabling the DCC file transfer manager.
+     * <p>Client option key enabling the DCC file transfer manager.
      *
      * @since 0.8.9
      */
     public static final String PROP_DCC = "i2ptunnel.ircclient.enableDCC";
 
     /**
-     * Create an IRC client on the given local port.
+     * <p>Create an IRC client on the given local port.
      * <p>
      * Since 0.9.20 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call {@link #startRunning()} for that.
@@ -123,7 +123,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Parse the destination list from config.
+     * <p>Parse the destination list from config.
      *
      * @param destinations comma-separated destination list, null for none
      * @since 0.9.9 moved from constructor
@@ -159,7 +159,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Relays a new local connection to a configured IRC destination, retrying failures.
+     * <p>Relays a new local connection to a configured IRC destination, retrying failures.
      */
     @Override
     protected void clientConnectionRun(Socket s) {
@@ -270,7 +270,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * How long an IRC connection may stay quiet - no forward progress, no packet
+     * <p>How long an IRC connection may stay quiet - no forward progress, no packet
      * from the peer - before it is dropped, in ms (600s).
      * <p>The IRC keepalive cycle sets the floor, not a guess about the network:
      * an I2P IRC server times an idle client out at 300s and the client's own
@@ -294,7 +294,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final long IRC_LATENCY_TOLERANCE_MS = 600 * 1000L;
 
     /**
-     * How many times one packet of an established IRC stream may be resent before
+     * <p>How many times one packet of an established IRC stream may be resent before
      * streaming drops the stream (2,400 sends).
      * <p>This is not a liveness bound, and measured over 15.5 hours it never saved
      * a session either: 49 IRC sessions were closed by "Established retransmit
@@ -314,7 +314,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
             (int) (4 * IRC_LATENCY_TOLERANCE_MS / 1000L);
 
     /**
-     * Client option key for the wall-clock bound an established stream may hold an
+     * <p>Client option key for the wall-clock bound an established stream may hold an
      * unacked packet with no forward progress. Mirrors the streaming module's
      * {@code ConnectionOptions.PROP_STALL_GIVEUP_MS}: the two modules meet only
      * through these option properties, so the key is written out here.
@@ -324,7 +324,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final String PROP_STALL_GIVEUP_MS = "i2p.streaming.stallGiveupMs";
 
     /**
-     * Client option key for how long the peer may stay silent before streaming
+     * <p>Client option key for how long the peer may stay silent before streaming
      * drops the connection. Mirrors the streaming module's
      * {@code ConnectionOptions.PROP_INACTIVITY_TIMEOUT}.
      *
@@ -333,7 +333,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final String PROP_INACTIVITY_TIMEOUT = "i2p.streaming.inactivityTimeout";
 
     /**
-     * Client option key for the per-packet resend ceiling of an established
+     * <p>Client option key for the per-packet resend ceiling of an established
      * stream. Mirrors the streaming module's
      * {@code ConnectionOptions.PROP_ESTABLISHED_MAX_RESENDS}; 0 there means
      * "derive it from the connect-phase budget", which is the four-times-30 the
@@ -344,7 +344,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final String PROP_ESTABLISHED_MAX_RESENDS = "i2p.streaming.establishedMaxResends";
 
     /**
-     * Raises the three streaming teardown bounds an IRC session trips: the two
+     * <p>Raises the three streaming teardown bounds an IRC session trips: the two
      * time bounds to {@link #IRC_LATENCY_TOLERANCE_MS}, and the per-packet resend
      * ceiling to {@link #IRC_ESTABLISHED_MAX_RESENDS} sends - four times that
      * window counted in resends, so the counter never becomes the bound that ends
@@ -367,7 +367,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Read timeout (ms) to put on an IRC client socket: the tunnel's own
+     * <p>Read timeout (ms) to put on an IRC client socket: the tunnel's own
      * i2p.streaming.readTimeout if it configures a positive one, otherwise
      * {@link #IRC_LATENCY_TOLERANCE_MS}. The socket is opened with the tunnel's
      * options and then given this value outright, so without the lookup an
@@ -395,7 +395,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Maximum number of I2P connect attempts per client connection: the initial
+     * <p>Maximum number of I2P connect attempts per client connection: the initial
      * try plus three exponential-backoff retries. Once the budget is exhausted
      * the tunnel gives up and sends the 499 error reply.
      *
@@ -404,14 +404,14 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final int IRC_CONNECT_MAX_ATTEMPTS = 4;
 
     /**
-     * Backoff floor (ms) for I2P connect retries, doubling per attempt.
+     * <p>Backoff floor (ms) for I2P connect retries, doubling per attempt.
      *
      * @since 0.9.71+
      */
     static final long IRC_CONNECT_RETRY_BASE_DELAY = 1000;
 
     /**
-     * Exponential backoff delay (ms) to sleep before the given connect retry.
+     * <p>Exponential backoff delay (ms) to sleep before the given connect retry.
      * The first retry waits {@link #IRC_CONNECT_RETRY_BASE_DELAY} (1s), doubling
      * per attempt up to a hard cap of 8s. During a tunnel-pool stall the cap
      * lets the pool recover instead of hammering it, and the loop still fails
@@ -429,7 +429,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Whether a connect attempt should be retried after {@code failures} failed
+     * <p>Whether a connect attempt should be retried after {@code failures} failed
      * attempts. Three independent conditions must all hold:
      * <ul>
      * <li>the attempt budget is not exhausted ({@code failures < maxAttempts}),</li>
@@ -454,7 +454,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Whether a connect failure is transient enough to warrant another attempt.
+     * <p>Whether a connect failure is transient enough to warrant another attempt.
      * <ul>
      * <li>Not retryable: {@code ConnectException} (an explicit refusal is a hard
      * answer from the peer that a new attempt cannot change), an
@@ -480,7 +480,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Instance gate for the clientConnectionRun retry loop: applies the static
+     * <p>Instance gate for the clientConnectionRun retry loop: applies the static
      * budget, dead-pool and failure-classification rules with the current pool
      * state ({@link #poolState}).
      *
@@ -494,7 +494,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Sleep through the exponential backoff preceding a retry, failing fast when
+     * <p>Sleep through the exponential backoff preceding a retry, failing fast when
      * the tunnel is being shut down mid-delay.
      *
      * @param failures the 1-based number of failed attempts so far
@@ -512,7 +512,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Pick the destination to try for attempt {@code attempt}, rotating
+     * <p>Pick the destination to try for attempt {@code attempt}, rotating
      * round-robin through all configured targets from a per-connection
      * random start ({@code base}).  Reverses the historical behavior of
      * retrying the same randomly-chosen target repeatedly, which wasted the
@@ -536,7 +536,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Destination-list index for connect attempt {@code attempt} when rotating
+     * <p>Destination-list index for connect attempt {@code attempt} when rotating
      * round-robin: {@code base + attempt mod size}.  Attempt 0 uses the
      * per-connection random start. Each later attempt advances one slot, so
      * consecutive attempts always hit different targets (for size &gt; 1).
@@ -555,7 +555,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Update the dests then call super.
+     * <p>Update the dests then call super.
      *
      * @since 0.9.9
      */
@@ -571,7 +571,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Registers the IRC port with the port mapper when the tunnel is open.
+     * <p>Registers the IRC port with the port mapper when the tunnel is open.
      */
     @Override
     public void startRunning() {
@@ -584,7 +584,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Unregisters the IRC port mapping, then closes the DCC server and client.
+     * <p>Unregisters the IRC port mapping, then closes the DCC server and client.
      */
     @Override
     public boolean close(boolean forced) {
@@ -609,14 +609,14 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     //  Start of the DCCHelper interface
     //
 
-  /** Rewrites DCC lines between the local client and I2P. */
+  /** <p>Rewrites DCC lines between the local client and I2P. */
   private class DCC implements DCCHelper {
 
-    /** Address advertised to the local IRC client. */
+    /** <p>Address advertised to the local IRC client. */
     private final byte[] _localAddr;
 
     /**
-     * Creates DCC state with the local address.
+     * <p>Creates DCC state with the local address.
      *
      * @param local Our IP address, from the IRC client's perspective
      */
@@ -628,7 +628,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Whether DCC handling is enabled.
+     * <p>Whether DCC handling is enabled.
      *
      * @return true if the DCC option was set on this client
      */
@@ -638,7 +638,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Base32 hostname advertised in DCC offers.
+     * <p>Base32 hostname advertised in DCC offers.
      *
      * @return the b32 hostname
      */
@@ -647,7 +647,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Local IP advertised in DCC offers.
+     * <p>Local IP advertised in DCC offers.
      *
      * @return the local address
      */
@@ -656,7 +656,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Starts the DCC server if needed and relays an outgoing request.
+     * <p>Starts the DCC server if needed and relays an outgoing request.
      */
     @Override
     public int newOutgoing(byte[] ip, int port, String type) {
@@ -685,7 +685,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Starts the DCC client manager if needed and relays an incoming request.
+     * <p>Starts the DCC client manager if needed and relays an incoming request.
      */
     @Override
     public int newIncoming(String b32, int port, String type) {
@@ -718,7 +718,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Forwards the resume request to the DCC client manager, or -1 if not started.
+     * <p>Forwards the resume request to the DCC client manager, or -1 if not started.
      */
     @Override
     public int resumeOutgoing(int port) {

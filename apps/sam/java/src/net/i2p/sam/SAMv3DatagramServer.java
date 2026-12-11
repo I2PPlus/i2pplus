@@ -1,6 +1,6 @@
 package net.i2p.sam;
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -24,7 +24,7 @@ import net.i2p.util.Log;
 import net.i2p.util.PortMapper;
 
 /**
- * This is the thread listening on 127.0.0.1:7655 or as specified by
+ * <p>This is the thread listening on 127.0.0.1:7655 or as specified by
  * {@code sam.udp.host} and {@code sam.udp.port} properties.
  * This is used for both repliable and raw datagrams.
  *
@@ -32,19 +32,19 @@ import net.i2p.util.PortMapper;
  */
 class SAMv3DatagramServer implements Handler {
 
-	/** The UDP socket the clients connect to. */
+	/** <p>The UDP socket the clients connect to. */
 	private final DatagramChannel _server;
-	/** Thread reading from the socket. */
+	/** <p>Thread reading from the socket. */
 	private final Thread _listener;
-	/** The bridge serving the destination. */
+	/** <p>The bridge serving the destination. */
 	private final SAMBridge _parent;
-	/** The host the socket is bound to. */
+	/** <p>The host the socket is bound to. */
 	private final String _host;
-	/** The port the socket is bound to. */
+	/** <p>The port the socket is bound to. */
 	private final int _port;
 
 	/**
-	 * Does not start listener.
+	 * <p>Does not start listener.
 	 * Caller must call {@link #start()}.
 	 *
 	 * @param parent may be null
@@ -64,7 +64,7 @@ class SAMv3DatagramServer implements Handler {
 	}
 
 	/**
-	 * Only call once.
+	 * <p>Only call once.
 	 * @since 0.9.22
 	 */
 	public synchronized void start() {
@@ -74,7 +74,7 @@ class SAMv3DatagramServer implements Handler {
 	}
 
 	/**
-	 * Cannot be restarted.
+	 * <p>Cannot be restarted.
 	 * @since 0.9.22
 	 */
 	public synchronized void stopHandling() {
@@ -87,7 +87,7 @@ class SAMv3DatagramServer implements Handler {
 	}
 
 	/**
-	 * Writes one datagram to the channel at the given address.
+	 * <p>Writes one datagram to the channel at the given address.
 	 *
 	 * @param addr the destination to deliver the datagram to
 	 * @param msg the datagram to send, positioned at its first byte and consumed by this call
@@ -98,7 +98,7 @@ class SAMv3DatagramServer implements Handler {
 	}
 
 	/**
-	 * The host this server listens on, as passed to the constructor and registered
+	 * <p>The host this server listens on, as passed to the constructor and registered
 	 * with the port mapper so clients can find it.
 	 *
 	 * @return the local host address this server was bound to
@@ -107,7 +107,7 @@ class SAMv3DatagramServer implements Handler {
 	public String getHost() { return _host; }
 
 	/**
-	 * The port this server listens on, as passed to the constructor and registered
+	 * <p>The port this server listens on, as passed to the constructor and registered
 	 * with the port mapper so clients can find it.
 	 *
 	 * @return the local port this server was bound to
@@ -115,14 +115,14 @@ class SAMv3DatagramServer implements Handler {
 	 */
 	public int getPort() { return _port; }
 
-	/** Thread reading the datagrams from the clients. */
+	/** <p>Thread reading the datagrams from the clients. */
 	private class Listener implements Runnable {
 
-		/** The socket being read. */
+		/** <p>The socket being read. */
 		private final DatagramChannel server;
 
 		/**
-		 * Holds the channel this listener receives the SAM datagrams on.
+		 * <p>Holds the channel this listener receives the SAM datagrams on.
 		 *
 		 * @param server the channel to receive on
 		 */
@@ -131,7 +131,7 @@ class SAMv3DatagramServer implements Handler {
 		}
 
 		/**
-		 * Registers the service port, then receives datagrams until interrupted.
+		 * <p>Registers the service port, then receives datagrams until interrupted.
 		 */
 		public void run() {
 			I2PAppContext.getGlobalContext().portMapper().register(PortMapper.SVC_SAM_UDP, _host, _port);
@@ -142,7 +142,7 @@ class SAMv3DatagramServer implements Handler {
 			}
 		}
 
-		/** Reads and dispatches the datagrams. */
+		/** <p>Reads and dispatches the datagrams. */
 		private void run2() {
 			ByteBuffer inBuf = ByteBuffer.allocateDirect(SAMRawSession.RAW_SIZE_MAX+1024);
 
@@ -167,15 +167,15 @@ class SAMv3DatagramServer implements Handler {
 		}
 	}
 
-	/** Thread handling one received datagram. */
+	/** <p>Thread handling one received datagram. */
 	private static class MessageDispatcher implements Runnable {
-		/** Stream reading the received message lines. */
+		/** <p>Stream reading the received message lines. */
 		private final ByteArrayInputStream is;
-		/** Longest message line accepted. */
+		/** <p>Longest message line accepted. */
 		private static final int MAX_LINE_LENGTH = 2*1024;
 
 		/**
-		 * Holds one received datagram for parsing and dispatch.
+		 * <p>Holds one received datagram for parsing and dispatch.
 		 *
 		 * @param buf the bytes of the received datagram
 		 */
@@ -184,7 +184,7 @@ class SAMv3DatagramServer implements Handler {
 		}
 
 		/**
-		 * Parses one datagram's SAM header and hands the packet to its session.
+		 * <p>Parses one datagram's SAM header and hands the packet to its session.
 		 */
 		public void run() {
 			try {
@@ -307,7 +307,7 @@ class SAMv3DatagramServer implements Handler {
 		}
 
 		/**
-		 * Logs a warning to the router log.
+		 * <p>Logs a warning to the router log.
 		 *
 		 * @param s the message to log
 		 * @since 0.9.22
@@ -317,7 +317,7 @@ class SAMv3DatagramServer implements Handler {
 		}
 
 		/**
-		 * Log a warning with its cause.
+		 * <p>Log a warning with its cause.
 		 *
 		 * @param s the message to log
 		 * @param t the cause, null if none

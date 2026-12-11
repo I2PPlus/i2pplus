@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests the stall registry that lets the router prefer a different outbound
+ * <p>Tests the stall registry that lets the router prefer a different outbound
  * tunnel for a destination whose stream stopped delivering.
  *
  * <p>The load-bearing property is that this is a <b>hint, not a veto</b>: a
@@ -28,7 +28,7 @@ public class StallRegistryTest {
     private Hash _b;
 
     /**
-     * Deterministic distinct destination, so key collisions cannot pass silently.
+     * <p>Deterministic distinct destination, so key collisions cannot pass silently.
      *
      * @param seed written big-endian into the first four bytes of the hash, so every
      *             distinct seed yields a different destination
@@ -53,27 +53,27 @@ public class StallRegistryTest {
     @After
     public void tearDown() {StallRegistry.clear();}
 
-    /** An unmarked destination is never in cooldown. */
+    /** <p>An unmarked destination is never in cooldown. */
     @Test
     public void testUnmarkedIsNotStalled() {
         assertFalse(StallRegistry.recentlyStalled(_a, 1000, COOLDOWN));
     }
 
-    /** A mark takes effect immediately. */
+    /** <p>A mark takes effect immediately. */
     @Test
     public void testMarkIsImmediate() {
         StallRegistry.markStalled(_a, 1000);
         assertTrue(StallRegistry.recentlyStalled(_a, 1000, COOLDOWN));
     }
 
-    /** A different destination is unaffected: the key is per-destination. */
+    /** <p>A different destination is unaffected: the key is per-destination. */
     @Test
     public void testOtherDestinationUnaffected() {
         StallRegistry.markStalled(_a, 1000);
         assertFalse(StallRegistry.recentlyStalled(_b, 1000, COOLDOWN));
     }
 
-    /** Just inside the cooldown, the mark still holds. */
+    /** <p>Just inside the cooldown, the mark still holds. */
     @Test
     public void testStillStalledJustBeforeCooldown() {
         StallRegistry.markStalled(_a, 0);
@@ -81,7 +81,7 @@ public class StallRegistryTest {
     }
 
     /**
-     * The cooldown boundary is exclusive: a mark exactly at the cooldown has
+     * <p>The cooldown boundary is exclusive: a mark exactly at the cooldown has
      * expired, so the tunnel becomes eligible again.
      */
     @Test
@@ -92,7 +92,7 @@ public class StallRegistryTest {
     }
 
     /**
-     * The critical anti-starvation property: a mark must expire so a
+     * <p>The critical anti-starvation property: a mark must expire so a
      * single transient stall cannot sideline a destination indefinitely.
      */
     @Test
@@ -103,7 +103,7 @@ public class StallRegistryTest {
                     StallRegistry.recentlyStalled(_a, COOLDOWN * 100, COOLDOWN));
     }
 
-    /** Re-marking restarts the cooldown rather than being ignored. */
+    /** <p>Re-marking restarts the cooldown rather than being ignored. */
     @Test
     public void testRemarkRestartsCooldown() {
         StallRegistry.markStalled(_a, 0);
@@ -113,7 +113,7 @@ public class StallRegistryTest {
                    StallRegistry.recentlyStalled(_a, COOLDOWN + 2, COOLDOWN));
     }
 
-    /** A non-positive cooldown disables the hint entirely. */
+    /** <p>A non-positive cooldown disables the hint entirely. */
     @Test
     public void testNonPositiveCooldownDisables() {
         StallRegistry.markStalled(_a, 0);
@@ -121,7 +121,7 @@ public class StallRegistryTest {
         assertFalse(StallRegistry.recentlyStalled(_a, 0, -1));
     }
 
-    /** A null destination is ignored rather than throwing on the send path. */
+    /** <p>A null destination is ignored rather than throwing on the send path. */
     @Test
     public void testNullDestinationIsSafe() {
         StallRegistry.markStalled(null, 0);
@@ -129,7 +129,7 @@ public class StallRegistryTest {
         assertEquals(0, StallRegistry.size());
     }
 
-    /** A clock that steps backwards must not produce a negative age. */
+    /** <p>A clock that steps backwards must not produce a negative age. */
     @Test
     public void testBackwardsClockIsTreatedAsNotStalled() {
         StallRegistry.markStalled(_a, 10000);
@@ -138,7 +138,7 @@ public class StallRegistryTest {
     }
 
     /**
-     * An expired mark must report exactly the cooldown, not a large age. A
+     * <p>An expired mark must report exactly the cooldown, not a large age. A
      * caller ranking destinations by stallAge would otherwise see a very old
      * mark as the worst offender forever, and a long-idle destination would
      * outrank a freshly marked one.
@@ -150,14 +150,14 @@ public class StallRegistryTest {
                      COOLDOWN, StallRegistry.stallAge(_a, COOLDOWN * 100, COOLDOWN));
     }
 
-    /** A mark still in effect reports its true age, not the clamp. */
+    /** <p>A mark still in effect reports its true age, not the clamp. */
     @Test
     public void testLiveAgeIsExact() {
         StallRegistry.markStalled(_a, 1000);
         assertEquals(500, StallRegistry.stallAge(_a, 1500, COOLDOWN));
     }
 
-    /** StallAge is clamped to the cooldown and never negative. */
+    /** <p>StallAge is clamped to the cooldown and never negative. */
     @Test
     public void testStallAgeIsClamped() {
         assertEquals(COOLDOWN, StallRegistry.stallAge(_a, 0, COOLDOWN));
@@ -166,7 +166,7 @@ public class StallRegistryTest {
         assertTrue(StallRegistry.stallAge(_a, 1500, COOLDOWN) <= COOLDOWN);
     }
 
-    /** The registry must stay bounded under many destinations. */
+    /** <p>The registry must stay bounded under many destinations. */
     @Test
     public void testBoundedUnderManyDestinations() {
         for (int i = 0; i < 9000; i++) {
@@ -176,7 +176,7 @@ public class StallRegistryTest {
                    StallRegistry.size() <= 8192);
     }
 
-    /** Pruning must not discard a mark that is still in effect. */
+    /** <p>Pruning must not discard a mark that is still in effect. */
     @Test
     public void testPruneKeepsLiveMarks() {
         StallRegistry.markStalled(_a, 1000);

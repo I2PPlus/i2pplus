@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The establish-timeout floor and the autotune target that sits on top of it.
+ * <p>The establish-timeout floor and the autotune target that sits on top of it.
  *
  * <p>Measured on a live router: at a 2250ms budget the outbound path abandoned roughly
  * 117 session establishments per minute, every one expiring on the deadline rather than
@@ -45,7 +45,7 @@ public class TunerEstablishTimeoutFloorTest {
         assertTrue(MIN < 5 * 1000);
     }
 
-    /** The ceiling exists so autotune, which multiplies the observed mean, is not clamped. */
+    /** <p>The ceiling exists so autotune, which multiplies the observed mean, is not clamped. */
     @Test
     public void ceilingLeavesHeadroomAboveTheFloor() {
         assertTrue(CEILING > MIN);
@@ -54,7 +54,7 @@ public class TunerEstablishTimeoutFloorTest {
 
     // ---- the autotune target ----
 
-    /** The regression: a literal floor let the target sit far below the enforced value. */
+    /** <p>The regression: a literal floor let the target sit far below the enforced value. */
     @Test
     public void targetNeverFallsBelowTheFloor() {
         double[] observed = {0, 1, 10, 50, 100, 196, 300, 500, 900, 1000};
@@ -65,7 +65,7 @@ public class TunerEstablishTimeoutFloorTest {
     }
 
     /**
-     * The live case that matters: the observed mean is ~196ms, so 4x is 784ms, which is
+     * <p>The live case that matters: the observed mean is ~196ms, so 4x is 784ms, which is
      * below the 2250 that provably caused the failure. The floor is the only thing
      * standing between the autotuner and that regression.
      */
@@ -85,7 +85,7 @@ public class TunerEstablishTimeoutFloorTest {
         assertEquals(4 * 3000, Tuner.establishTimeoutTarget(3000, MIN));
     }
 
-    /** An unknown reading must not be treated as zero, which would target the floor. */
+    /** <p>An unknown reading must not be treated as zero, which would target the floor. */
     @Test
     public void unknownObservationFallsBackToTheFloor() {
         assertEquals(MIN, Tuner.establishTimeoutTarget(Double.NaN, MIN));

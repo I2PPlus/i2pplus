@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import net.i2p.util.Log;
 
 /**
- * Filter definition element that reads destination hashes from a file.
+ * <p>Filter definition element that reads destination hashes from a file.
  * <p>
  * The file is the policy, so a read that fails must not take the policy away with
  * it: the parsed list is staged in a local map and only published once the whole
@@ -25,30 +25,30 @@ import net.i2p.util.Log;
  */
 class FileFilterDefinitionElement extends FilterDefinitionElement {
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(FileFilterDefinitionElement.class);
 
     /**
-     * Most destinations read from one file, so a hand-edited or generated list
+     * <p>Most destinations read from one file, so a hand-edited or generated list
      * cannot grow the tracked set without bound.
      */
     private static final int MAX_ENTRIES = 65536;
 
-    /** The file of blocked destinations. */
+    /** <p>The file of blocked destinations. */
     private final File file;
-    /** The destinations of the last successful read. */
+    /** <p>The destinations of the last successful read. */
     private final Map<Hash, DestTracker> lastLoaded = new HashMap<>();
-    /** The file's lastModified() at the last successful read. */
+    /** <p>The file's lastModified() at the last successful read. */
     private volatile long lastModified;
-    /** The file's length() at the last successful read. */
+    /** <p>The file's length() at the last successful read. */
     private volatile long lastLength;
-    /** Whether a read has ever succeeded. */
+    /** <p>Whether a read has ever succeeded. */
     private volatile boolean loaded;
-    /** Whether the current read failure has already been logged. */
+    /** <p>Whether the current read failure has already been logged. */
     private volatile boolean failureLogged;
 
     /**
-     * Create a filter definition element that reads destination hashes from a file.
+     * <p>Create a filter definition element that reads destination hashes from a file.
      *
      * @param file file to read the remote destinations from
      * @param threshold threshold to apply to all those destinations
@@ -59,7 +59,7 @@ class FileFilterDefinitionElement extends FilterDefinitionElement {
     }
 
     /**
-     * Adds the destinations of the file to the given working set, re-reading the
+     * <p>Adds the destinations of the file to the given working set, re-reading the
      * file only when its (lastModified, length) signature changed since the last
      * successful read.
      * <p>
@@ -137,7 +137,7 @@ class FileFilterDefinitionElement extends FilterDefinitionElement {
     }
 
     /**
-     * Read the destination hashes of the file into the given map.
+     * <p>Read the destination hashes of the file into the given map.
      * <p>
      * An unparseable line is logged and skipped; it is not worth losing the rest
      * of the list for one bad entry.
@@ -180,7 +180,7 @@ class FileFilterDefinitionElement extends FilterDefinitionElement {
     }
 
     /**
-     * Add the destinations of the last successful read to the working set.
+     * <p>Add the destinations of the last successful read to the working set.
      *
      * @param map the working set the filter is rebuilt from
      */
@@ -191,7 +191,7 @@ class FileFilterDefinitionElement extends FilterDefinitionElement {
     }
 
     /**
-     * Add the given destinations to the filter's working set, leaving any
+     * <p>Add the given destinations to the filter's working set, leaving any
      * destination another element of the definition already claimed.
      *
      * @param from the destinations to add

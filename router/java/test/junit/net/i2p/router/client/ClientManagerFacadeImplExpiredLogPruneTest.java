@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests for {@link ClientManagerFacadeImpl#pruneStaleExpiredLogEntries}
+ * <p>Tests for {@link ClientManagerFacadeImpl#pruneStaleExpiredLogEntries}
  * (LEAK-04). The lease-expiration log throttle was keyed by destination hash
  * and never pruned, so it grew with every I2CP client the router ever served.
  * The prune keeps only entries whose destination still has a live runner.
@@ -28,7 +28,7 @@ public class ClientManagerFacadeImplExpiredLogPruneTest {
         return Hash.create(data);
     }
 
-    /** Entries for destinations that no longer have a runner are dropped. */
+    /** <p>Entries for destinations that no longer have a runner are dropped. */
     @Test
     public void testKeepsActiveDropsStale() {
         Hash active = hash(1);
@@ -45,7 +45,7 @@ public class ClientManagerFacadeImplExpiredLogPruneTest {
         assertTrue("disconnected destination's entry must be dropped", !map.containsKey(gone));
     }
 
-    /** An empty active set clears the whole map (no clients connected). */
+    /** <p>An empty active set clears the whole map (no clients connected). */
     @Test
     public void testEmptyActiveSetClearsAll() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -56,7 +56,7 @@ public class ClientManagerFacadeImplExpiredLogPruneTest {
         assertTrue(map.isEmpty());
     }
 
-    /** An empty map is a no-op. */
+    /** <p>An empty map is a no-op. */
     @Test
     public void testEmptyMap() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();

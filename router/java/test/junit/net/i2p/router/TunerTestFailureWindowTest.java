@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The auto-tuned bounds on the tunnel test failure window
+ * <p>The auto-tuned bounds on the tunnel test failure window
  * ({@code i2p.tunnel.testJob.minTestPeriod} / {@code maxTestPeriod}).
  *
  * <p>Measured on a live router: 84 outbound test rounds a minute failed against
@@ -33,23 +33,23 @@ import org.junit.Test;
  */
 public class TunerTestFailureWindowTest {
 
-    /** Lower bound of the maxTestPeriod parameter, its shipped default. */
+    /** <p>Lower bound of the maxTestPeriod parameter, its shipped default. */
     private static final int CEIL_MIN = 3000;
 
-    /** Upper bound of the maxTestPeriod parameter, its shipped default. */
+    /** <p>Upper bound of the maxTestPeriod parameter, its shipped default. */
     private static final int CEIL_MAX = 15000;
 
-    /** Largest change one tuning pass may make to either bound, ms. */
+    /** <p>Largest change one tuning pass may make to either bound, ms. */
     private static final int STEP = 1000;
 
-    /** The minTestPeriod floor the ceiling target may not seek below. */
+    /** <p>The minTestPeriod floor the ceiling target may not seek below. */
     private static final int FLOOR = 3000;
 
-    /** The ceiling the live router had tuned itself down to. */
+    /** <p>The ceiling the live router had tuned itself down to. */
     private static final int COLLAPSED_CEILING = 3821;
 
     /**
-     * Runs the auto-tuned tunnel test window bounds over fixed samples.
+     * <p>Runs the auto-tuned tunnel test window bounds over fixed samples.
      *
      * @since 0.9.72+
      */
@@ -60,7 +60,7 @@ public class TunerTestFailureWindowTest {
     // ---- the floor bound ----
 
     /**
-     * The floor bound equals the shipped default of {@code minTestPeriod}: the
+     * <p>The floor bound equals the shipped default of {@code minTestPeriod}: the
      * parameter may raise the floor on a slow network, never undercut it.
      */
     @Test
@@ -69,7 +69,7 @@ public class TunerTestFailureWindowTest {
     }
 
     /**
-     * A 6-hop round trip (three hops out, three back) cannot complete inside
+     * <p>A 6-hop round trip (three hops out, three back) cannot complete inside
      * 1s on a loaded router, and the collapsed 1000ms bound is what put the
      * window in use at 1.4s.
      */
@@ -82,7 +82,7 @@ public class TunerTestFailureWindowTest {
     // ---- the ceiling target ----
 
     /**
-     * The regression this replaces: with the failure duration equal to the
+     * <p>The regression this replaces: with the failure duration equal to the
      * window (the only value it can take) the old rule never grew the ceiling,
      * so it only ever fell. A failing cycle must widen the window even though
      * the failures are recorded at the deadline.
@@ -95,7 +95,7 @@ public class TunerTestFailureWindowTest {
     }
 
     /**
-     * 100ms successes with half the rounds failing: the success mean must not
+     * <p>100ms successes with half the rounds failing: the success mean must not
      * pull the window down to 200ms while rounds are missing it.
      */
     @Test
@@ -104,7 +104,7 @@ public class TunerTestFailureWindowTest {
         assertEquals(4000, next);
     }
 
-    /** Growth is bounded by the parameter's own ceiling, one step at a time. */
+    /** <p>Growth is bounded by the parameter's own ceiling, one step at a time. */
     @Test
     public void growthStopsAtTheCeiling() {
         assertEquals(CEIL_MAX, Tuner.testWindowCeilingTarget(CEIL_MAX, CEIL_MIN, CEIL_MAX, STEP,
@@ -114,7 +114,7 @@ public class TunerTestFailureWindowTest {
     }
 
     /**
-     * Ratio unknown (too few rounds sampled) is not evidence of a failing
+     * <p>Ratio unknown (too few rounds sampled) is not evidence of a failing
      * cycle, so the 2x measured RTT target still applies.
      */
     @Test
@@ -124,7 +124,7 @@ public class TunerTestFailureWindowTest {
         assertEquals(14000, next);
     }
 
-    /** A passing cycle whose window sits far above 2x the RTT shrinks one step. */
+    /** <p>A passing cycle whose window sits far above 2x the RTT shrinks one step. */
     @Test
     public void passingCycleShrinksTowardTwoTimesTheRtt() {
         int next = Tuner.testWindowCeilingTarget(15000, CEIL_MIN, CEIL_MAX, STEP, 2258, 0.1d,
@@ -132,14 +132,14 @@ public class TunerTestFailureWindowTest {
         assertEquals(14000, next);
     }
 
-    /** Shrink stops at the parameter's own lower bound. */
+    /** <p>Shrink stops at the parameter's own lower bound. */
     @Test
     public void shrinkStopsAtTheCeilingFloor() {
         assertEquals(CEIL_MIN, Tuner.testWindowCeilingTarget(CEIL_MIN, CEIL_MIN, CEIL_MAX, STEP,
                                                              100, 0.1d, FLOOR));
     }
 
-    /** A value already within one step of the target is left alone. */
+    /** <p>A value already within one step of the target is left alone. */
     @Test
     public void hysteresisLeavesACloseValueAlone() {
         // target is 2x2258 = 4516, current is inside one step of it
@@ -147,7 +147,7 @@ public class TunerTestFailureWindowTest {
                                                          0.1d, FLOOR));
     }
 
-    /** Nothing measured yet: hold whatever is in effect rather than guess. */
+    /** <p>Nothing measured yet: hold whatever is in effect rather than guess. */
     @Test
     public void noMeasurementsHoldTheCurrentValue() {
         assertEquals(COLLAPSED_CEILING,
@@ -159,7 +159,7 @@ public class TunerTestFailureWindowTest {
     }
 
     /**
-     * The target is never allowed below the floor the paired parameter holds,
+     * <p>The target is never allowed below the floor the paired parameter holds,
      * so a 746ms target against a 3000ms floor is already at target.
      */
     @Test
@@ -171,7 +171,7 @@ public class TunerTestFailureWindowTest {
     // ---- the floor target ----
 
     /**
-     * The floor does not chase a fast success mean down: with nothing late
+     * <p>The floor does not chase a fast success mean down: with nothing late
      * measured, it holds at its bound.
      */
     @Test
@@ -181,7 +181,7 @@ public class TunerTestFailureWindowTest {
         assertEquals(3000, next);
     }
 
-    /** A slow network raises the floor, one step per pass. */
+    /** <p>A slow network raises the floor, one step per pass. */
     @Test
     public void floorGrowsOnASlowNetwork() {
         int next = Tuner.testWindowFloorTarget(3000, Tuner.TEST_WINDOW_FLOOR_MIN, 10000, STEP,
@@ -190,7 +190,7 @@ public class TunerTestFailureWindowTest {
     }
 
     /**
-     * The live numbers the anchor was wrong for: successes at 916ms, replies
+     * <p>The live numbers the anchor was wrong for: successes at 916ms, replies
      * still arriving at 4,055ms, and the floor pinned at its 3000ms bound
      * because the success mean asked for 916. Anchored on the late-reply
      * population, the same pass moves the floor up.
@@ -203,7 +203,7 @@ public class TunerTestFailureWindowTest {
     }
 
     /**
-     * A quiet network stops the decay: with no late replies measured there is
+     * <p>A quiet network stops the decay: with no late replies measured there is
      * nothing asking for a lower floor, so a raised floor stays raised rather
      * than walking toward the success mean one step a pass.
      */
@@ -214,7 +214,7 @@ public class TunerTestFailureWindowTest {
         assertEquals(5000, next);
     }
 
-    /** The floor may never exceed the max window, even on a very slow network. */
+    /** <p>The floor may never exceed the max window, even on a very slow network. */
     @Test
     public void floorNeverExceedsTheMaxWindow() {
         int next = Tuner.testWindowFloorTarget(3000, Tuner.TEST_WINDOW_FLOOR_MIN, 10000, STEP,
@@ -225,7 +225,7 @@ public class TunerTestFailureWindowTest {
         assertEquals(5000, at);
     }
 
-    /** Nothing measured yet: the floor stays where it is. */
+    /** <p>Nothing measured yet: the floor stays where it is. */
     @Test
     public void floorHoldsWithoutMeasurements() {
         assertEquals(3000, Tuner.testWindowFloorTarget(3000, Tuner.TEST_WINDOW_FLOOR_MIN, 10000,

@@ -1,7 +1,7 @@
 package net.i2p.router.transport;
 
 /**
- * Generates and manages compressed IPv6 geoip database.
+ * <p>Generates and manages compressed IPv6 geoip database.
  */
 
 import java.io.BufferedInputStream;
@@ -30,7 +30,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * Generate compressed geoipv6.dat.gz file, and
+ * <p>Generate compressed geoipv6.dat.gz file, and
  * lookup entries in it.
  * <p>
  * Public only for command line use,
@@ -38,22 +38,22 @@ import net.i2p.util.Log;
  */
 public class GeoIPv6 {
 
-    /** Utility class. */
+    /** <p>Utility class. */
     private GeoIPv6() {}
 
-    /** Default GeoIP directory name. */
+    /** <p>Default GeoIP directory name. */
     private static final String GEOIP_DIR_DEFAULT = "geoip";
-    /** Default GeoIPv6 data file name. */
+    /** <p>Default GeoIPv6 data file name. */
     private static final String GEOIP_FILE_DEFAULT = "geoipv6.dat.gz";
-    /** Magic tag of the compressed data file. */
+    /** <p>Magic tag of the compressed data file. */
     private static final String MAGIC = "I2PGeoIPv6\0\001\0\0\0\0";
-    /** Comment stored in the data file. */
+    /** <p>Comment stored in the data file. */
     private static final String COMMENT = "I2P compressed geoipv6 file. See GeoIPv6.java for format.";
-    /** Includes magic. */
+    /** <p>Includes magic. */
     private static final int HEADER_LEN = 256;
 
     /**
-     * Lookup search items in the geoip file.
+     * <p>Lookup search items in the geoip file.
      * See below for format.
      *
      * @param context the I2P app context
@@ -76,7 +76,7 @@ public class GeoIPv6 {
     }
 
     /**
-     * Lookup search items in the geoip file.
+     * <p>Lookup search items in the geoip file.
      * See below for format.
      *
      * @param context the application context, notified of the data file version
@@ -135,7 +135,7 @@ public class GeoIPv6 {
     }
 
    /**
-    * Read in and parse multiple IPv6 geoip CSV files,
+    * <p>Read in and parse multiple IPv6 geoip CSV files,
     * merge them, and write out a gzipped binary IPv6 geoip file.
     * <p>
     * Acceptable input formats (IPv6 only):
@@ -268,18 +268,18 @@ public class GeoIPv6 {
     }
 
     /**
-     * Used to temporarily hold, sort, and merge entries before compressing.
+     * <p>Used to temporarily hold, sort, and merge entries before compressing.
      */
     private static class V6Entry implements Comparable<V6Entry> {
-        /** First address of the range, as a long. */
+        /** <p>First address of the range, as a long. */
         public final long from;
-        /** Last address of the range, as a long. */
+        /** <p>Last address of the range, as a long. */
         public final long to;
-        /** Two letter country code of the range. */
+        /** <p>Two letter country code of the range. */
         public final String cc;
 
         /**
-         * Builds one range from address bytes.
+         * <p>Builds one range from address bytes.
          *
          * @param f the first address of the range
          * @param t the last address of the range
@@ -296,7 +296,7 @@ public class GeoIPv6 {
         }
 
         /**
-         * Builds one range from long addresses.
+         * <p>Builds one range from long addresses.
          *
          * @param f the first address as a long
          * @param t the last address as a long
@@ -310,7 +310,7 @@ public class GeoIPv6 {
                 throw new IllegalArgumentException(toString());
         }
 
-        /** Two's complement. */
+        /** <p>Two's complement. */
         public int compareTo(V6Entry r) {
             if (from < r.from) return -1;
             if (r.from < from) return 1;
@@ -332,7 +332,7 @@ public class GeoIPv6 {
     }
 
     /**
-     * Converts an address to a long.
+     * <p>Converts an address to a long.
      *
      * @param ip the address bytes
      * @return the address as a long
@@ -345,7 +345,7 @@ public class GeoIPv6 {
     }
 
     /**
-     * Like {@link net.i2p.data.DataHelper#writeLong} but allows negative values.
+     * <p>Like {@link net.i2p.data.DataHelper#writeLong} but allows negative values.
      *
      * @param rawStream where to write the eight big-endian bytes
      * @param value the value to write, negative allowed
@@ -359,7 +359,7 @@ public class GeoIPv6 {
     }
 
     /**
-     * Like {@link net.i2p.data.DataHelper#readLong} but allows negative values.
+     * <p>Like {@link net.i2p.data.DataHelper#readLong} but allows negative values.
      *
      * @param src the bytes to read eight big-endian bytes from
      * @param offset index of the first byte to read
@@ -376,7 +376,7 @@ public class GeoIPv6 {
     }
 
     /**
-     * Merge and compress CSV files to I2P compressed format
+     * <p>Merge and compress CSV files to I2P compressed format
      * <p>
      * GeoIPv6 infile1.csv[.gz] [infile2.csv[.gz]...] outfile.dat.gz
      * <p>

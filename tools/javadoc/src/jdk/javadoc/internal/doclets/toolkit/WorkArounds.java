@@ -66,7 +66,7 @@ import static com.sun.tools.javac.code.Scope.LookupKind.NON_RECURSIVE;
 import static javax.lang.model.element.ElementKind.*;
 
 /**
- * A quarantine class to isolate all the workarounds and bridges to
+ * <p>A quarantine class to isolate all the workarounds and bridges to
  * a locality. This class should eventually disappear once all the
  * standard APIs support the needed interfaces.
  */
@@ -321,7 +321,7 @@ public class WorkArounds {
         }
 
         /**
-         * Find a method in this class scope. Search order: this class, interfaces, superclasses,
+         * <p>Find a method in this class scope. Search order: this class, interfaces, superclasses,
          * outerclasses. Note that this is not necessarily what the compiler would do!
          *
          * @param methodName the unqualified name to search for.
@@ -376,7 +376,7 @@ public class WorkArounds {
     }
 
     /**
-     * Returns whether or not to permit dynamically loaded components to access
+     * <p>Returns whether or not to permit dynamically loaded components to access
      * part of the javadoc internal API. The flag is the same (hidden) compiler
      * option that allows javac plugins and annotation processors to access
      * javac internal API.

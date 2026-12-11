@@ -15,7 +15,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Tests for the windowed first-hop send failure streak on
+ * <p>Tests for the windowed first-hop send failure streak on
  * {@link TunnelCreatorConfig}:
  * - bursts inside {@link TunnelCreatorConfig#FIRST_HOP_FAILURE_SPACING_MS}
  * collapse to one counted failure

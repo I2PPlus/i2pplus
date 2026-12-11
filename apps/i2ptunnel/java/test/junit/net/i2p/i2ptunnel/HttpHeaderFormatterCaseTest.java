@@ -12,7 +12,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests that the log form of the header dump reads header names as ASCII, not
+ * <p>Tests that the log form of the header dump reads header names as ASCII, not
  * as the JVM's default locale happens to fold them.
  *
  * <p>Header names are case-insensitive on the wire, so the dump folds each name
@@ -29,11 +29,11 @@ import org.junit.Test;
  */
 public class HttpHeaderFormatterCaseTest {
 
-    /** The client destination in the form the log viewer links. */
+    /** <p>The client destination in the form the log viewer links. */
     private static final String B32 =
         "cznm7wm6wnr6uivj5aemqn4x3jr7ztd7kxaq34gkw7i7bbahulza.b32.i2p";
 
-    /** The client destination in the 500 character base64 form the wire carries. */
+    /** <p>The client destination in the 500 character base64 form the wire carries. */
     private static final String B64 =
         "SnfiX2SaPn7ZHvl0Dc2s-EzYyZfskMZlnBVhSopkOW5Kd-JfZJo-ftke-XQNzaz4TNjJl-yQxmWcFWFK" +
         "imQ5bkp34l9kmj5-2R75dA3NrPhM2MmX7JDGZZwVYUqKZDluSnfiX2SaPn7ZHvl0Dc2s-EzYyZfskMZl" +
@@ -41,7 +41,7 @@ public class HttpHeaderFormatterCaseTest {
         "7JDGZZwVYUqKZDluSnfiX2SaPn7ZHvl0Dc2s-EzYyZfskMZlnBVhSopkOW5Kd-JfZJo-ftke-XQNzaz4";
 
     /**
-     * The three destination spellings, written the way a client writes them -
+     * <p>The three destination spellings, written the way a client writes them -
      * mixed case, because the wire allows any case.
      *
      * @return the headers of one proxied request
@@ -55,7 +55,7 @@ public class HttpHeaderFormatterCaseTest {
     }
 
     /**
-     * Formats one request for the log.
+     * <p>Formats one request for the log.
      *
      * @param headers the header pairs, in the order the client sent them
      * @param request the request line
@@ -66,7 +66,7 @@ public class HttpHeaderFormatterCaseTest {
     }
 
     /**
-     * In the default locale this build runs in, the destination is named once,
+     * <p>In the default locale this build runs in, the destination is named once,
      * in the short base32 form.
      */
     @Test
@@ -79,7 +79,7 @@ public class HttpHeaderFormatterCaseTest {
     }
 
     /**
-     * Under a Turkish default locale the same request has to dump the same way.
+     * <p>Under a Turkish default locale the same request has to dump the same way.
      * Without a locale on the fold, "X-I2P-DestB64" folds to a dotless i and
      * stops matching the name the dump drops, so the base64 blob comes back and
      * the base32 pair loses its shortening.
@@ -100,7 +100,7 @@ public class HttpHeaderFormatterCaseTest {
     }
 
     /**
-     * A boiler plate pair is dropped whatever case its name arrives in, and the
+     * <p>A boiler plate pair is dropped whatever case its name arrives in, and the
      * fold must not depend on the machine's locale to decide that.
      */
     @Test
@@ -120,7 +120,7 @@ public class HttpHeaderFormatterCaseTest {
     }
 
     /**
-     * The Host pair is folded into the request target rather than repeated, and
+     * <p>The Host pair is folded into the request target rather than repeated, and
      * the name is recognised in the upper case a client is free to send it in,
      * under a locale that folds other names differently.
      */

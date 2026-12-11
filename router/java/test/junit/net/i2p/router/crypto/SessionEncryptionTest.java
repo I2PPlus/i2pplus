@@ -25,7 +25,7 @@ import java.util.Set;
 
 /**
  *
- * Session key management unit tests.
+ * <p>Session key management unit tests.
  */
 public class SessionEncryptionTest extends TestCase {
     private I2PAppContext _context;
@@ -69,7 +69,7 @@ public class SessionEncryptionTest extends TestCase {
     }
 
     /**
-     * Run     tagsIncluded    useTag  rekey
+     * <p>Run     tagsIncluded    useTag  rekey
      * 1       yes (2)         no      no
      * 2       no              yes     no
      * 3       yes (2)         yes     no
@@ -161,7 +161,7 @@ public class SessionEncryptionTest extends TestCase {
     }
 
     /**
-     * Run tagsIncluded    useTag  rekey
+     * <p>Run tagsIncluded    useTag  rekey
      * 1   yes (2)         no      no
      * 2   no              yes     no
      * 3   yes (2)         yes     yes
@@ -254,7 +254,7 @@ public class SessionEncryptionTest extends TestCase {
     }
 
     /**
-     * 20 tags every 10 messages, rekey every 50.
+     * <p>20 tags every 10 messages, rekey every 50.
      *
      * @throws Exception if a decrypt() call reports a malformed message in any round
      */

@@ -9,17 +9,17 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Manager class to handle content transfer encodings.
+ * <p>Manager class to handle content transfer encodings.
  */
 public class EncodingFactory {
 
-	/** Utility class, not instantiable. */
+	/** <p>Utility class, not instantiable. */
 	private EncodingFactory() {}
 
-	/** Encoding classes loaded when nothing is configured */
+	/** <p>Encoding classes loaded when nothing is configured */
 	private static final String DEFAULT_ENCODINGS = "i2p.susi.webmail.encoding.HeaderLine;i2p.susi.webmail.encoding.QuotedPrintable;i2p.susi.webmail.encoding.Base64;i2p.susi.webmail.encoding.SevenBit;i2p.susi.webmail.encoding.EightBit;i2p.susi.webmail.encoding.HTML";
 
-	/** Encoding name to its implementation. */
+	/** <p>Encoding name to its implementation. */
 	private static final Map<String, Encoding> encodings;
 
 	static {
@@ -42,7 +42,7 @@ public class EncodingFactory {
 	}
 
 	/**
-	 * Retrieve instance of an encoder for a supported encoding (or null).
+	 * <p>Retrieve instance of an encoder for a supported encoding (or null).
 	 *
 	 * @param name name of encoding (e.g. quoted-printable)
 	 *
@@ -52,7 +52,7 @@ public class EncodingFactory {
 		return name != null && !name.isEmpty() ? encodings.get( name ) : null;
 	}
 	/**
-	 * Returns list of available encodings;
+	 * <p>Returns list of available encodings;
 	 *
 	 * @return List of encodings
 	 */

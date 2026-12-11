@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Contract tests for the paired inbound/outbound pool decisions
+ * <p>Contract tests for the paired inbound/outbound pool decisions
  * {@link TunnelPool#shouldHoldInboundPruning(int, int, int, int)} and
  * {@link TunnelPool#shouldNudgePartnerBuild(int, int)}.
  *
@@ -30,14 +30,14 @@ import org.junit.Test;
 public class TunnelPoolPairedBalanceTest {
 
     /**
-     * JUnit creates one instance per test method; both predicates under test are
+     * <p>JUnit creates one instance per test method; both predicates under test are
      * static, so the instance carries no state between them.
      */
     public TunnelPoolPairedBalanceTest() {
     }
 
     /**
-     * The hold exists to stop a synchronized collapse, so it must be in force
+     * <p>The hold exists to stop a synchronized collapse, so it must be in force
      * while a short partner still needs the inbound tunnels it pairs with.
      */
     @Test
@@ -46,7 +46,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * An inbound pool below its own count has no excess to release, so the hold
+     * <p>An inbound pool below its own count has no excess to release, so the hold
      * applies there too.
      */
     @Test
@@ -55,7 +55,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * The regression: an unbounded hold kept inbound at 10/8 for as long as
+     * <p>The regression: an unbounded hold kept inbound at 10/8 for as long as
      * outbound sat at 5/8, so the excess tunnels were never released and the
      * starved direction never got the slots they occupied.  Past the configured
      * count, an inbound tunnel is not reachability.
@@ -66,7 +66,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * A partner holding its own count is not strained, so nothing is being
+     * <p>A partner holding its own count is not strained, so nothing is being
      * protected and cleanup runs normally.
      */
     @Test
@@ -76,7 +76,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * An empty pool is inert either way - {@code pruneExcessTunnels()} returns
+     * <p>An empty pool is inert either way - {@code pruneExcessTunnels()} returns
      * before this gate for a pool of one tunnel or fewer - so this pins that the
      * predicate answers rather than throwing on the degenerate counts.
      */
@@ -86,7 +86,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * One usable partner tunnel is the state the nudge exists for: that pool's
+     * <p>One usable partner tunnel is the state the nudge exists for: that pool's
      * own cleanup may not notice in time, so the healthy side raises the alarm.
      */
     @Test
@@ -95,7 +95,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * An empty partner is the same alarm, louder.
+     * <p>An empty partner is the same alarm, louder.
      */
     @Test
     public void nudgesWhenPartnerIsEmpty() {
@@ -103,7 +103,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * Two usable tunnels is a degraded partner, not a dying one, and nudging on
+     * <p>Two usable tunnels is a degraded partner, not a dying one, and nudging on
      * every degraded pass would storm the executor.
      */
     @Test
@@ -112,7 +112,7 @@ public class TunnelPoolPairedBalanceTest {
     }
 
     /**
-     * A pool holding one tunnel is itself the collapse the nudge exists to
+     * <p>A pool holding one tunnel is itself the collapse the nudge exists to
      * prevent, and an empty pool has no partner relationship to protect, so
      * neither may ask.
      */

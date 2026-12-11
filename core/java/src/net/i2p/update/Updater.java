@@ -4,7 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * Controls one or more types of updates.
+ * <p>Controls one or more types of updates.
  * This must be registered with the UpdateManager.
  *
  * @since 0.9.4
@@ -12,7 +12,7 @@ import java.util.List;
 public interface Updater {
 
     /**
-     * Start a download and return a handle to the download task.
+     * <p>Start a download and return a handle to the download task.
      * Should not block.
      *
      * @param type selects what is being fetched, e.g. {@link UpdateType#ROUTER_SIGNED}

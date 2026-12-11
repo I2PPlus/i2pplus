@@ -21,23 +21,23 @@ import net.i2p.util.SystemVersion;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Utility class providing methods to parse and write files in a hosts.txt file
+ * <p>Utility class providing methods to parse and write files in a hosts.txt file
  * format, and subscription file format.
  *
  * @since 0.9.26 modified from {@link ConfigParser}, public since 0.9.55 for CLI
  */
 public class HostTxtParser {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private HostTxtParser() {
         // Utility class - prevent instantiation
     }
 
-    /** True on Windows, where the path separators differ. */
+    /** <p>True on Windows, where the path separators differ. */
     private static final boolean isWindows = SystemVersion.isWindows();
 
     /**
-     * Return a Map using the contents of BufferedReader input. input must have
+     * <p>Return a Map using the contents of BufferedReader input. input must have
      * a single key, value pair on each line, in the format: key=value. Lines
      * starting with '#' or ';' are considered comments, and ignored. Lines that
      * are obviously not in the format key=value are also ignored.
@@ -70,7 +70,7 @@ public class HostTxtParser {
     }
 
     /**
-     * Return a HostTxtEntry from the contents of the inputLine.
+     * <p>Return a HostTxtEntry from the contents of the inputLine.
      *
      * @param inputLine key=value[#!k1=v1#k2=v2...]
      * @param allowCommandOnly if true, a line starting with #! will return
@@ -130,7 +130,7 @@ public class HostTxtParser {
     }
 
     /**
-     * Return a Map using the contents of the File file. See parse(BufferedReader)
+     * <p>Return a Map using the contents of the File file. See parse(BufferedReader)
      * for details of the input format.
      * <p>
      * Returned map will not contain null ("remove") entries.
@@ -149,7 +149,7 @@ public class HostTxtParser {
     }
 
     /**
-     * Return a Map using the contents of the File file. If file cannot be read,
+     * <p>Return a Map using the contents of the File file. If file cannot be read,
      * use map instead, and write the result to where file should have been.
      * <p>
      * Returned map will not contain null ("remove") entries.
@@ -179,7 +179,7 @@ public class HostTxtParser {
     }
 
     /**
-     * Write contents of Map map to BufferedWriter output. Output is written
+     * <p>Write contents of Map map to BufferedWriter output. Output is written
      * with one key, value pair on each line, in the format: key=value.
      *
      * @param map
@@ -200,7 +200,7 @@ public class HostTxtParser {
     }
 
     /**
-     * Write contents of Map map to the File file. Output is written
+     * <p>Write contents of Map map to the File file. Output is written
      * with one key, value pair on each line, in the format: key=value.
      * Write to a temp file in the same directory and then rename, to not corrupt
      * simultaneous accesses by the router. Except on Windows where renameTo()
@@ -230,7 +230,7 @@ public class HostTxtParser {
     }
 
     /**
-     * Usage: HostTxtParser [-q] validate example.i2p=b64dest[#!key1=val1#key2=val2].
+     * <p>Usage: HostTxtParser [-q] validate example.i2p=b64dest[#!key1=val1#key2=val2].
      * @param args optionally "-q" to suppress the diagnostic output, then the "validate" verb and the entry to check
      * @throws Exception if parsing or checking the entry fails; the stack trace is printed and the exit status is nonzero
      */

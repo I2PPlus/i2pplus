@@ -16,31 +16,31 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Defines the message a client sends to a router when asking the
+ * <p>Defines the message a client sends to a router when asking the
  * router what its address visibility is.
  *
  */
 public class ReportAbuseMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type number identifying an abuse report.
+     * <p>I2CP message type number identifying an abuse report.
      */
     public static final int MESSAGE_TYPE = 29;
-    /** The session the report is about. */
+    /** <p>The session the report is about. */
     private SessionId _sessionId;
-    /** How serious the abuse was. */
+    /** <p>How serious the abuse was. */
     private AbuseSeverity _severity;
-    /** What the client objects to. */
+    /** <p>What the client objects to. */
     private AbuseReason _reason;
-    /** The message the abuse was seen on. */
+    /** <p>The message the abuse was seen on. */
     private MessageId _messageId;
 
     /**
-     * Creates an empty report, for I2CP deserialization.
+     * <p>Creates an empty report, for I2CP deserialization.
      */
     public ReportAbuseMessage() { /* required for I2CP deserialization */ }
 
     /**
-     * Session making the report.
+     * <p>Session making the report.
      * @return the session id, null until set or read
      */
     public SessionId getSessionId() {
@@ -48,7 +48,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -58,7 +58,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID for this message.
+     * <p>Session ID for this message.
      *
      * @param id the session this abuse report was sent from
      */
@@ -67,7 +67,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports how serious the abuse was judged to be.
+     * <p>Reports how serious the abuse was judged to be.
      * @return the reported severity level
      */
     public AbuseSeverity getSeverity() {
@@ -75,7 +75,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Severity of the abuse.
+     * <p>Severity of the abuse.
      *
      * @param severity how serious the reported behaviour is judged to be
      */
@@ -84,7 +84,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports which category of misbehaviour was observed.
+     * <p>Reports which category of misbehaviour was observed.
      * @return the free-text category string
      */
     public AbuseReason getReason() {
@@ -92,7 +92,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reason for the abuse.
+     * <p>Reason for the abuse.
      *
      * @param reason the category of misbehaviour being reported
      */
@@ -101,7 +101,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Message the abuse was seen on.
+     * <p>Message the abuse was seen on.
      * @return the message id, null until set or read
      */
     public MessageId getMessageId() {
@@ -109,7 +109,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Message ID of the reported message.
+     * <p>Message ID of the reported message.
      *
      * @param id the identifier of the message being complained about
      */
@@ -118,7 +118,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -137,7 +137,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -162,14 +162,14 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports this message's I2CP type number.
+     * <p>Reports this message's I2CP type number.
      * @return {@link #MESSAGE_TYPE}, 29
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-    /** Returns a string representation of this message. */
+    /** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

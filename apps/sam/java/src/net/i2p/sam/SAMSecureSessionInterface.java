@@ -3,7 +3,7 @@ package net.i2p.sam;
 import java.util.Properties;
 
 /**
- * SAMSecureSessionInterface is used for implementing interactive authentication
+ * <p>SAMSecureSessionInterface is used for implementing interactive authentication
  * to SAM applications. It needs to be implemented by a class for Desktop and
  * Android applications and passed to the SAM bridge when constructed.
  * <p>
@@ -15,7 +15,7 @@ import java.util.Properties;
  */
 public interface SAMSecureSessionInterface {
     /**
-     * Within this function, read and accept input from a user to approve a SAM
+     * <p>Within this function, read and accept input from a user to approve a SAM
      * connection. Return false by default.
      *
      * @param i2cpProps the I2CP session properties

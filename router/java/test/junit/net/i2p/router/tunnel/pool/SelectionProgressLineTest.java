@@ -13,7 +13,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * How the peer selection passes describe themselves as they run.
+ * <p>How the peer selection passes describe themselves as they run.
  *
  * <p>One pass per hop role is logged at info, and the role names were written by
  * hand at each site: {@code InboundGateway} and {@code OutboundEndpoint} as
@@ -28,13 +28,13 @@ import net.i2p.data.Hash;
 public class SelectionProgressLineTest {
 
     /**
-     * Runs the cases. The line builder is static and takes the role, the
+     * <p>Runs the cases. The line builder is static and takes the role, the
      * preference and the exclusion set directly, so no selector or pool is needed.
      */
     public SelectionProgressLineTest() {
     }
 
-    /** The role and preference pairs the selection passes use, as the call sites name them. */
+    /** <p>The role and preference pairs the selection passes use, as the call sites name them. */
     private static final String[][] PASSES = {
         {"the inbound gateway", null},
         {"the outbound gateway", null},
@@ -46,7 +46,7 @@ public class SelectionProgressLineTest {
         {"the middle hops of a client tunnel", null},
     };
 
-    /** A peer hash with predictable bytes. */
+    /** <p>A peer hash with predictable bytes. */
     private static Hash peerHash(int b) {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) (i + b);}
@@ -54,7 +54,7 @@ public class SelectionProgressLineTest {
     }
 
     /**
-     * Every pass names its hop role in words: no camel-cased compound, no noun cut
+     * <p>Every pass names its hop role in words: no camel-cased compound, no noun cut
      * short, no parenthetical, no slash, and no ellipsis standing in for the rest
      * of the sentence.
      */
@@ -72,7 +72,7 @@ public class SelectionProgressLineTest {
     }
 
     /**
-     * A pass that prefers something says so in prose; a pass that does not carries
+     * <p>A pass that prefers something says so in prose; a pass that does not carries
      * no dangling comma where the preference would have been.
      */
     @Test
@@ -88,7 +88,7 @@ public class SelectionProgressLineTest {
     }
 
     /**
-     * The exclusions are a breakdown of the pass, so they go below it on the
+     * <p>The exclusions are a breakdown of the pass, so they go below it on the
      * formatter's own lines rather than on the subject line - and an empty set
      * still reports the count instead of ending the line on a colon.
      */
@@ -108,7 +108,7 @@ public class SelectionProgressLineTest {
     }
 
     /**
-     * The subject line of every pass fits the log budget, so the record stays
+     * <p>The subject line of every pass fits the log budget, so the record stays
      * readable at a glance and the exclusion breakdown starts on its own line.
      */
     @Test
@@ -121,7 +121,7 @@ public class SelectionProgressLineTest {
     }
 
     /**
-     * The two outbound-gateway passes differ only by the closest-hop preference, so
+     * <p>The two outbound-gateway passes differ only by the closest-hop preference, so
      * the role must stay identical - a reader grepping one finds both.
      */
     @Test

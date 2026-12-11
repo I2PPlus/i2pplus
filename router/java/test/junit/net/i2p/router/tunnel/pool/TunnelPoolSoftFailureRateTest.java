@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The traffic gate on soft-failure condemnation: a status-3 timeout is a
+ * <p>The traffic gate on soft-failure condemnation: a status-3 timeout is a
  * destination event, so the count bar alone condemns busy tunnels whose clients
  * send to destinations that never answer. These tests pin the share of a
  * tunnel's own traffic that has to time out before the count condemns it, and
@@ -18,7 +18,7 @@ public class TunnelPoolSoftFailureRateTest {
     private static final int STRESSED_BAR = TunnelPool.SOFT_REMOVAL_THRESHOLD_STRESSED;
 
     /**
-     * A tunnel that carried enough traffic not to have timed out its way out of
+     * <p>A tunnel that carried enough traffic not to have timed out its way out of
      * the pool: the measured case of one absorbing 170 charged timeouts while
      * pumping thousands of messages.
      */
@@ -32,7 +32,7 @@ public class TunnelPoolSoftFailureRateTest {
     }
 
     /**
-     * A tunnel whose sends really do time out is still condemned: the share
+     * <p>A tunnel whose sends really do time out is still condemned: the share
      * above the tolerance, and the same count on a tunnel that carried almost
      * nothing.
      */
@@ -45,7 +45,7 @@ public class TunnelPoolSoftFailureRateTest {
     }
 
     /**
-     * The count bar still decides first — a streak under the bar never condemns,
+     * <p>The count bar still decides first — a streak under the bar never condemns,
      * however little the tunnel carried.
      */
     @Test
@@ -57,7 +57,7 @@ public class TunnelPoolSoftFailureRateTest {
     }
 
     /**
-     * A lifetime denominator is only fair while the tunnel is still carrying
+     * <p>A lifetime denominator is only fair while the tunnel is still carrying
      * traffic. Quiet for the soft-failure window, the count stands on its own —
      * otherwise a tunnel that went sick after a long healthy run would be
      * excused by traffic it earned weeks ago.
@@ -75,7 +75,7 @@ public class TunnelPoolSoftFailureRateTest {
     }
 
     /**
-     * The tolerance is what it is documented to be, so a change to it shows up
+     * <p>The tolerance is what it is documented to be, so a change to it shows up
      * here rather than only in a live pool.
      */
     @Test
@@ -91,7 +91,7 @@ public class TunnelPoolSoftFailureRateTest {
     }
 
     /**
-     * The condemnation row names the traffic the gate weighed, with a unit on
+     * <p>The condemnation row names the traffic the gate weighed, with a unit on
      * every value and an age rather than a timestamp, and stays inside the log's
      * width.
      */
@@ -107,7 +107,7 @@ public class TunnelPoolSoftFailureRateTest {
     }
 
     /**
-     * A tunnel that carried nothing reports a full share and "never" rather than
+     * <p>A tunnel that carried nothing reports a full share and "never" rather than
      * an epoch duration, and the share never reads past 100%.
      */
     @Test

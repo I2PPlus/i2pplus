@@ -35,18 +35,18 @@ import net.i2p.util.PortMapper;
 import net.i2p.util.SystemVersion;
 
 /**
- * Helper for sidebar rendering and navigation.
+ * <p>Helper for sidebar rendering and navigation.
  * @since 0.9.33
  */
 class SidebarRenderer {
 
-    /** All section identifiers. */
+    /** <p>All section identifiers. */
     static final String[] ALL_SECTIONS =
         {"Advanced", "AdvancedRouterInfo", "Bandwidth", "BandwidthGraph", "Clock", "Congestion", "CPUBar",
          "Destinations", "FirewallAndReseedStatus", "HelpAndFAQ", "I2PInternals", "I2PServices", "MemoryBar",
          "NetworkReachability", "NewsHeadings", "Peers", "RestartStatus", "RouterInfo", "ShortRouterInfo",
          "Tunnels", "TunnelStatus", "UpdateStatus"};
-    /** Section name map. */
+    /** <p>Section name map. */
     static final Map<String, String> SECTION_NAMES;
 
     static {
@@ -76,21 +76,21 @@ class SidebarRenderer {
         SECTION_NAMES = Collections.unmodifiableMap(aMap);
     }
 
-    /** The router the sidebar describes. */
+    /** <p>The router the sidebar describes. */
     private final RouterContext _context;
-    /** Supplies the state the sidebar shows. */
+    /** <p>Supplies the state the sidebar shows. */
     private final SidebarHelper _helper;
-    /** Id of the toggle control being rendered. */
+    /** <p>Id of the toggle control being rendered. */
     private String toggleId = "";
     /**
-     * Gives the checkbox that hides a sidebar section.
+     * <p>Gives the checkbox that hides a sidebar section.
      *
      * @return the html of the toggle checkbox
      */
     private String getToggle() {return "<input type=checkbox id=" + toggleId + " class=\"toggleSection script\" checked hidden>";}
 
     /**
-     * Create the renderer bound to the helper that supplies sidebar data.
+     * <p>Create the renderer bound to the helper that supplies sidebar data.
      *
      * @param context the router context to read router state from
      * @param helper the helper that supplies sidebar data and settings
@@ -101,14 +101,14 @@ class SidebarRenderer {
     }
 
     /**
-     * True if the router is a floodfill router.
+     * <p>True if the router is a floodfill router.
      *
      * @return whether the router is a floodfill
      */
     public boolean floodfillEnabled() {return _context.netDb().floodfillEnabled();}
 
     /**
-     * Note - Ensure all links in here are absolute, as the summary bar may be displayed
+     * <p>Note - Ensure all links in here are absolute, as the summary bar may be displayed
      * on lower-level directory errors.
      *
      * @param out the writer the summary bar markup is written to
@@ -183,7 +183,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the collapsible Help and FAQ link section.
+     * <p>Renders the collapsible Help and FAQ link section.
      * @return the section markup
      */
     public String renderHelpAndFAQHTML() {
@@ -287,7 +287,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Render the "I2P Services" sidebar section.
+     * <p>Render the "I2P Services" sidebar section.
      * @return the section markup
      */
     public String renderI2PServicesHTML() {
@@ -413,7 +413,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Get the local eepsite URL from the port mapper.
+     * <p>Get the local eepsite URL from the port mapper.
      *
      * @param pm the port mapper to resolve the eepsite port against
      * @return null if none
@@ -441,7 +441,7 @@ class SidebarRenderer {
         return buf.toString();
     }
 
-    /** Formatter for the clock shown in the sidebar. */
+    /** <p>Formatter for the clock shown in the sidebar. */
     private static final ThreadLocal<DateFormat> CLOCK_FMT = ThreadLocal.withInitial(() -> {
         SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.UK);
         sdf.setTimeZone(TimeZone.getTimeZone("GMT"));
@@ -449,7 +449,7 @@ class SidebarRenderer {
     });
 
     /**
-     * Renders the volatile clock element showing the current time.
+     * <p>Renders the volatile clock element showing the current time.
      * @return the section markup
      */
     public String renderClockHTML() {
@@ -461,7 +461,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Render the "I2P Internals" sidebar section.
+     * <p>Render the "I2P Internals" sidebar section.
      * @return the section markup
      */
     public String renderI2PInternalsHTML() {
@@ -622,7 +622,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the collapsible Advanced Configuration link section.
+     * <p>Renders the collapsible Advanced Configuration link section.
      * @return the section markup
      */
     public String renderAdvancedHTML() {
@@ -723,7 +723,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the general section, headed by the local router identity.
+     * <p>Renders the general section, headed by the local router identity.
      * @return the section markup, empty when no helper is bound
      */
     public String renderRouterInfoHTML() {
@@ -759,7 +759,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the compact router summary table for the general section.
+     * <p>Renders the compact router summary table for the general section.
      * @return the section markup, empty when no helper is bound
      */
     public String renderShortRouterInfoHTML() {
@@ -780,7 +780,7 @@ class SidebarRenderer {
     }
 
     /**
-     * The detailed router information table: identity, version and uptime.
+     * <p>The detailed router information table: identity, version and uptime.
      *
      * @return the section markup, empty when no helper is bound
      * @since 0.9.32
@@ -854,7 +854,7 @@ class SidebarRenderer {
     }
 
     /**
-     * The memory usage bar.
+     * <p>The memory usage bar.
      *
      * @return the memory bar markup, empty when no helper is bound
      * @since 0.9.57+
@@ -865,7 +865,7 @@ class SidebarRenderer {
     }
 
     /**
-     * The CPU load bar.
+     * <p>The CPU load bar.
      *
      * @return the CPU bar markup, empty when no helper is bound
      * @since 0.9.57+
@@ -876,7 +876,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the reachability section, including shutdown and restart countdowns.
+     * <p>Renders the reachability section, including shutdown and restart countdowns.
      * @return the section markup, empty when no helper is bound
      */
     public String renderNetworkReachabilityHTML() {
@@ -983,7 +983,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the update section, or nothing while no update is pending.
+     * <p>Renders the update section, or nothing while no update is pending.
      * @return the section markup
      */
     public String renderUpdateStatusHTML() {
@@ -1006,7 +1006,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the helper's restart status markup verbatim.
+     * <p>Renders the helper's restart status markup verbatim.
      * @return the section markup, empty when no helper is bound
      */
     public String renderRestartStatusHTML() {
@@ -1015,7 +1015,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the peer counts section, expanded in advanced mode.
+     * <p>Renders the peer counts section, expanded in advanced mode.
      * @return the section markup, empty when no helper is bound
      */
     public String renderPeersHTML() {
@@ -1120,7 +1120,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the helper's firewall and reseed status markup.
+     * <p>Renders the helper's firewall and reseed status markup.
      * @return the section markup, empty when no helper is bound
      */
     public String renderFirewallAndReseedStatusHTML() {
@@ -1129,7 +1129,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the collapsible bandwidth allocation section.
+     * <p>Renders the collapsible bandwidth allocation section.
      * @return the section markup, empty when no helper is bound
      */
     public String renderBandwidthHTML() {
@@ -1184,7 +1184,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the sidebar bandwidth graph HTML. When {@code routerconsole.sidebarGraphLegacy}
+     * <p>Renders the sidebar bandwidth graph HTML. When {@code routerconsole.sidebarGraphLegacy}
      * is false, emits data-rx/data-tx attributes for the dual-baseline canvas renderer
      * (inbound inverted top, outbound normal bottom). Otherwise, serves the RRD4J SVG.
      * @return the graph markup: data attributes for the canvas renderer,
@@ -1218,7 +1218,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Return data-rx and data-tx attributes for the dual-baseline canvas minigraph.
+     * <p>Return data-rx and data-tx attributes for the dual-baseline canvas minigraph.
      * Uses the live bandwidth ring buffer when available (≥ 400 samples), falling
      * back to 1-min RRD averages + live BPS. Inbound renders in the top half
      * (inverted), outbound in the bottom half.
@@ -1287,7 +1287,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Appends graph values to the tooltip text.
+     * <p>Appends graph values to the tooltip text.
      *
      * @param sb where the text is written
      * @param values the values to append
@@ -1301,7 +1301,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the tunnel counts section, split by direction and client use.
+     * <p>Renders the tunnel counts section, split by direction and client use.
      * @return the section markup, empty when no helper is bound
      */
     public String renderTunnelsHTML() {
@@ -1436,7 +1436,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the collapsible job queue lag section.
+     * <p>Renders the collapsible job queue lag section.
      * @return the section markup, empty when no helper is bound
      */
     public String renderCongestionHTML() {
@@ -1537,7 +1537,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the per-category tunnel build status summary.
+     * <p>Renders the per-category tunnel build status summary.
      * @return the section markup, empty when no helper is bound
      */
     @SuppressWarnings("PMD.AvoidUnnecessaryStringBuilderCreation")
@@ -1576,7 +1576,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Renders the helper's destination section markup.
+     * <p>Renders the helper's destination section markup.
      * @return the section markup, empty when no helper is bound
      */
     public String renderDestinationsHTML() {
@@ -1585,7 +1585,7 @@ class SidebarRenderer {
     }
 
     /**
-     * The newest news headlines, at most three and none older than 60 days.
+     * <p>The newest news headlines, at most three and none older than 60 days.
      *
      * @return the section markup, empty when no helper is bound or the
      *         current news has already been hidden
@@ -1653,7 +1653,7 @@ class SidebarRenderer {
     }
 
     /**
-     * Tag only.
+     * <p>Tag only.
      *
      * @param s the string literal to mark for extraction
      * @return s unchanged, not translated
@@ -1661,7 +1661,7 @@ class SidebarRenderer {
     private static final String _x(String s) {return s;}
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the message key
      * @return the translated string
@@ -1669,7 +1669,7 @@ class SidebarRenderer {
     private String _t(String s) {return Messages.getString(s, _context);}
 
     /**
-     * Translate a message.
+     * <p>Translate a message.
      *
      * @param s the message key
      * @param o the argument substituted into the message
@@ -1679,7 +1679,7 @@ class SidebarRenderer {
     private String _t(String s, Object o) {return Messages.getString(s, o, _context);}
 
     /**
-     * Where the translation is to two words or more,
+     * <p>Where the translation is to two words or more,
      * prevent splitting across lines.
      *
      * @param s the translated string

@@ -22,15 +22,15 @@ import net.i2p.data.i2cp.SessionStatusMessage;
 import net.i2p.data.i2cp.SetDateMessage;
 
 /**
- * Contains a map of message handlers that a session will want to use.
+ * <p>Contains a map of message handlers that a session will want to use.
  *
  */
 class I2PClientMessageHandlerMap {
-    /** Map of message type id--&gt; I2CPMessageHandler. */
+    /** <p>Map of message type id--&gt; I2CPMessageHandler. */
     protected final I2CPMessageHandler[] _handlers;
 
     /**
-     * For extension by subclasses.
+     * <p>For extension by subclasses.
      *
      * @param highest the highest message type id the handler array must cover
      */
@@ -39,7 +39,7 @@ class I2PClientMessageHandlerMap {
     }
 
     /**
-     * Handler map for all standard I2CP message types.
+     * <p>Handler map for all standard I2CP message types.
      *
      * @param context the app context passed to each handler that is created
      */
@@ -61,7 +61,7 @@ class I2PClientMessageHandlerMap {
     }
 
     /**
-     * Return the handler for the given type.
+     * <p>Return the handler for the given type.
      * @param messageTypeId the I2CP message type id to look up
      * @return the handler registered for that message type, or null if the id is
      *         out of range or has no handler

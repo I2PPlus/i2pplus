@@ -25,13 +25,13 @@ import java.util.List;
  */
 public final class ReedSolomonEncoder {
 
-  /** The Galois field the codewords live in. */
+  /** <p>The Galois field the codewords live in. */
   private final GenericGF field;
-  /** Generators already built, by degree. */
+  /** <p>Generators already built, by degree. */
   private final List<GenericGFPoly> cachedGenerators;
 
   /**
-   * Creates an encoder that computes parity symbols over the given Galois field.
+   * <p>Creates an encoder that computes parity symbols over the given Galois field.
    *
    * @param field the Galois field over which the parity symbols are computed
    */
@@ -42,7 +42,7 @@ public final class ReedSolomonEncoder {
   }
 
   /**
-   * Builds or reuses the generator polynomial of a degree.
+   * <p>Builds or reuses the generator polynomial of a degree.
    *
    * @param degree the number of check symbols
    * @return the generator polynomial
@@ -61,7 +61,7 @@ public final class ReedSolomonEncoder {
   }
 
   /**
-   * Appends error correction parity bytes to the end of the message block.
+   * <p>Appends error correction parity bytes to the end of the message block.
    *
    * @param toEncode the message block to encode, with room for the appended parity bytes
    * @param ecBytes the number of error correction bytes to append, greater than zero

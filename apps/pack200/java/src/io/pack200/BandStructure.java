@@ -52,7 +52,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Define the structure and ordering of "bands" in a packed file.
+ * <p>Define the structure and ordering of "bands" in a packed file.
  */
 abstract
 class BandStructure {
@@ -79,7 +79,7 @@ class BandStructure {
     private Package.Version highestClassVersion = null;
 
     /**
-     * Call this exactly once, early, to specify the archive major version.
+     * <p>Call this exactly once, early, to specify the archive major version.
      *
      * @param highestClassVersion the newest class version used by any class in the archive
      * @throws IOException if the version has already been initialized
@@ -331,7 +331,7 @@ class BandStructure {
     }
 
     /**
-     * The packed file is divided up into a number of segments.
+     * <p>The packed file is divided up into a number of segments.
      * Most segments are typed as ValueBand, strongly-typed sequences
      * of integer values, all interpreted in a single way.
      * A few segments are ByteBands, which heterogeneous sequences
@@ -391,21 +391,21 @@ class BandStructure {
         String name() { return name; }
 
         /**
-         * Return -1 if data buffer not allocated, else max length.
+         * <p>Return -1 if data buffer not allocated, else max length.
          *
          * @return the maximum length of the data buffer, or -1 if it is not allocated
          */
         public abstract int capacity();
 
         /**
-         * Allocate data buffer to specified length.
+         * <p>Allocate data buffer to specified length.
          *
          * @param cap the number of values to make room for; ValueBand uses -1 to free the buffer
          */
         protected abstract void setCapacity(int cap);
 
         /**
-         * Return current number of values in buffer, which must exist.
+         * <p>Return current number of values in buffer, which must exist.
          *
          * @return the number of values collected or read so far
          */
@@ -418,7 +418,7 @@ class BandStructure {
         }
 
         /**
-         * Write out bytes, encoding the values.
+         * <p>Write out bytes, encoding the values.
          *
          * @param out the stream the encoded band bytes are written to
          * @throws IOException if the band's bytes cannot be written
@@ -447,7 +447,7 @@ class BandStructure {
         protected abstract void writeDataTo(OutputStream out) throws IOException;
 
         /**
-         * Expect a certain number of values.
+         * <p>Expect a certain number of values.
          *
          * @param l the total number of values the band will hold, never negative
          */
@@ -458,7 +458,7 @@ class BandStructure {
             valuesExpected = l;
         }
         /**
-         * Expect more values.  (Multiple calls accumulate.)
+         * <p>Expect more values.  (Multiple calls accumulate.)
          *
          * @param l the number of values to add to the expected count, never negative
          */
@@ -481,7 +481,7 @@ class BandStructure {
             setPhase(EXPECT_PHASE);
         }
         /**
-         * Read in bytes, decoding the values.
+         * <p>Read in bytes, decoding the values.
          *
          * @param in the stream the encoded band bytes are read from
          * @throws IOException if the band's bytes cannot be read
@@ -551,7 +551,7 @@ class BandStructure {
             return values == null ? -1 : values.length;
         }
 
-        /** Declare predicted or needed capacity. */
+        /** <p>Declare predicted or needed capacity. */
         @Override
         protected void setCapacity(int cap) {
             assert(length <= cap);
@@ -588,7 +588,7 @@ class BandStructure {
         }
 
         /**
-         * Collect one value, or store one decoded value.
+         * <p>Collect one value, or store one decoded value.
          *
          * @param x the value to append to the end of the band
          */
@@ -799,7 +799,7 @@ class BandStructure {
         }
 
         /**
-         * Disburse one value.
+         * <p>Disburse one value.
          *
          * @return the next value in the band, or 0 if it is empty and band debugging is on
          */
@@ -812,7 +812,7 @@ class BandStructure {
             return values[valuesDisbursed++];
         }
 
-        /** Reset for another pass over the same value set. */
+        /** <p>Reset for another pass over the same value set. */
         public void resetForSecondPass() {
             assert(phase() == DISBURSE_PHASE);
             assert(valuesDisbursed == length());  // 1st pass is complete
@@ -995,7 +995,7 @@ class BandStructure {
             return getValue();
         }
         /**
-         * Return the sum of all values in this band.
+         * <p>Return the sum of all values in this band.
          *
          * @return the sum of every value; the band is rewound for a second pass
          */
@@ -1011,7 +1011,7 @@ class BandStructure {
             return total;
         }
         /**
-         * Return the occurrence count of a specific value in this band.
+         * <p>Return the occurrence count of a specific value in this band.
          *
          * @param value the integer to count occurrences of
          * @return how many values in the band equal value; the band is then rewound
@@ -1066,7 +1066,7 @@ class BandStructure {
         }
 
         /**
-         * Write a constant pool reference.
+         * <p>Write a constant pool reference.
          *
          * @param e the entry to store, or null if this band allows null references
          */
@@ -1400,7 +1400,7 @@ class BandStructure {
     }
 
     /**
-     * An output stream which counts the number of bytes written.
+     * <p>An output stream which counts the number of bytes written.
      */
     private static
     class ByteCounter extends FilterOutputStream {
@@ -1713,7 +1713,7 @@ class BandStructure {
 
     // End of band definitions!
 
-    /** Given CP indexes, distribute tag-specific indexes to bands. */
+    /** <p>Given CP indexes, distribute tag-specific indexes to bands. */
     protected void setBandIndexes() {
         // Handle prior calls to setBandIndex:
         for (Object[] need : needPredefIndex) {

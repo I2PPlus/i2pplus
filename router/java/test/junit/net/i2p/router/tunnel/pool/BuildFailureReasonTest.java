@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 
 /**
- * Tests for the build failure reason classification in
+ * <p>Tests for the build failure reason classification in
  * {@link BuildExecutor}.
  *
  * <p>Each non-SUCCESS result must increment exactly one rate stat and
@@ -19,7 +19,7 @@ import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 public class BuildFailureReasonTest {
 
     /**
-     * The failure reason stats must be registered so addRateData does
+     * <p>The failure reason stats must be registered so addRateData does
      * not silently drop them.  Verify the stat names are correct.
      */
     @Test
@@ -43,7 +43,7 @@ public class BuildFailureReasonTest {
     }
 
     /**
-     * Each Result value must map to exactly one failure reason stat.
+     * <p>Each Result value must map to exactly one failure reason stat.
      * If a Result is missing from the classification, its failures are
      * invisible.
      *
@@ -65,7 +65,7 @@ public class BuildFailureReasonTest {
     }
 
     /**
-     * SUCCESS and SKIPPED must not be logged as failures.
+     * <p>SUCCESS and SKIPPED must not be logged as failures.
      */
     @Test
     public void testSuccessNotLoggedAsFailure() {

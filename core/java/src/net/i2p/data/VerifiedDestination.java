@@ -9,7 +9,7 @@ package net.i2p.data;
  */
 
 /**
- * Extend Destination with methods to verify its Certificate.
+ * <p>Extend Destination with methods to verify its Certificate.
  * The router does not check Certificates, it doesn't care.
  * Apps however (particularly addressbook) may wish to enforce various
  * cert content, format, and policies.
@@ -19,13 +19,13 @@ package net.i2p.data;
  */
 public class VerifiedDestination extends Destination {
 
-    /** Creates a new VerifiedDestination with default values. */
+    /** <p>Creates a new VerifiedDestination with default values. */
     public VerifiedDestination() {
         super();
     }
 
     /**
-     * Alternative constructor which takes a base64 string representation.
+     * <p>Alternative constructor which takes a base64 string representation.
      *
      * @param s a Base64 representation of the destination, as (eg) is used in hosts.txt
      * @throws DataFormatException if the string does not decode to a full-length destination
@@ -36,7 +36,7 @@ public class VerifiedDestination extends Destination {
     }
 
     /**
-     * Create from an existing Dest.
+     * <p>Create from an existing Dest.
      *
      * @param d must be non-null
      * @throws DataFormatException if the source destination's base64 form cannot be parsed
@@ -46,7 +46,7 @@ public class VerifiedDestination extends Destination {
     }
 
     /**
-     * Verify the certificate.
+     * <p>Verify the certificate.
      *
      * @param allowNone If true, allow a NULL or HIDDEN certificate.
      * @return true if the certificate is valid
@@ -64,14 +64,14 @@ public class VerifiedDestination extends Destination {
         return verifyUnknownCert();
     }
 
-    /** Defaults for Signed Certs. */
+    /** <p>Defaults for Signed Certs. */
     public static final int CERTIFICATE_LENGTH_SIGNED = Signature.SIGNATURE_BYTES;
 
-    /** Length of a signed certificate including the signer hash. */
+    /** <p>Length of a signed certificate including the signer hash. */
     public static final int CERTIFICATE_LENGTH_SIGNED_WITH_HASH = Signature.SIGNATURE_BYTES + Hash.HASH_LENGTH;
 
     /**
-     * Signed Certs are signed by a 3rd-party Destination.
+     * <p>Signed Certs are signed by a 3rd-party Destination.
      * They can be used for a second-level domain, for example, to sign the
      * Destination for a third-level domain. Or for a central authority
      * to approve a destination.
@@ -101,7 +101,7 @@ public class VerifiedDestination extends Destination {
     }
 
     /**
-     * Reject all unknown certs.
+     * <p>Reject all unknown certs.
      *
      * @return false always
      */
@@ -109,7 +109,7 @@ public class VerifiedDestination extends Destination {
         return false;
     }
 
-    /** Returns a string representation including verification status. */
+    /** <p>Returns a string representation including verification status. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(128); // NOPMD - AvoidUnnecessaryStringBuilderCreation

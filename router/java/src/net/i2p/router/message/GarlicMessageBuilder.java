@@ -37,18 +37,18 @@ import net.i2p.util.ByteArrayStream;
 import net.i2p.util.Log;
 
 /**
- * Static methods to build GarlicMessages from a GarlicConfig, for both
+ * <p>Static methods to build GarlicMessages from a GarlicConfig, for both
  * ElGamal/AES and ECIES (X25519 + PQ) encryption schemes.
  * <p>
  * All methods are stateless and thread-safe.
  */
 public class GarlicMessageBuilder {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private GarlicMessageBuilder() {}
 
     /**
-     * ELGAMAL_2048 only; returns false for others.
+     * <p>ELGAMAL_2048 only; returns false for others.
      *
      * @param ctx the RouterContext supplying the log and session key manager
      * @param key the ElGamal 2048 recipient key the tags are decided for
@@ -71,7 +71,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * ELGAMAL_2048 only.
+     * <p>ELGAMAL_2048 only.
      *
      * @param ctx the RouterContext supplying the log and ElGamal/AES engine
      * @param config how/what to wrap
@@ -93,7 +93,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * ELGAMAL_2048 only
+     * <p>ELGAMAL_2048 only
      * Called by OCMJH.
      *
      * @param ctx the RouterContext supplying the log and ElGamal/AES engine
@@ -118,7 +118,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * ELGAMAL_2048 only.
+     * <p>ELGAMAL_2048 only.
      * Called by netdb and above.
      *
      * @param ctx the RouterContext supplying the log and ElGamal/AES engine
@@ -183,7 +183,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * ELGAMAL_2048 only.
+     * <p>ELGAMAL_2048 only.
      * Used by TestJob, and directly above,
      * and by MessageWrapper for encrypting DatabaseLookupMessages and DSM/DSRM replies.
      *
@@ -235,7 +235,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * Ratchet only.
+     * <p>Ratchet only.
      * Used by TestJob,
      * and by MessageWrapper for encrypting DatabaseLookupMessages and DSM/DSRM replies.
      *
@@ -262,7 +262,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * ECIES_X25519 and PQ only.
+     * <p>ECIES_X25519 and PQ only.
      * Called by OCMJH only.
      *
      * @param ctx the RouterContext supplying the log and ECIES engine
@@ -332,7 +332,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * Encrypt from an anonymous source.
+     * <p>Encrypt from an anonymous source.
      * ECIES_X25519 only. PQ not supported.
      * Called by MessageWrapper only.
      *
@@ -369,7 +369,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * Build the unencrypted GarlicMessage specified by the config.
+     * <p>Build the unencrypted GarlicMessage specified by the config.
      * It contains the number of cloves, followed by each clove,
      * followed by a certificate, ID, and expiration date.
      *
@@ -421,7 +421,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * Builds one clove's encrypted payload.
+     * <p>Builds one clove's encrypted payload.
      *
      * @param ctx the router context
      * @param config what to include in the clove
@@ -434,7 +434,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * Builds the part of a clove common to all types.
+     * <p>Builds the part of a clove common to all types.
      *
      * @param clove the clove to build
      * @param config what to include
@@ -449,7 +449,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * Build the unencrypted CloveSet specified by the config.
+     * <p>Build the unencrypted CloveSet specified by the config.
      * Unlike for Elgamal, the cloves do not contain a unique
      * ID and expiration, and the CloveSet does not contain
      * a unique certificate, ID, or expiration date.
@@ -483,7 +483,7 @@ public class GarlicMessageBuilder {
     }
 
     /**
-     * Build a single clove.
+     * <p>Build a single clove.
      *
      * @param ctx the router context for the clove
      * @param config the payload config supplying data, expiration and instructions

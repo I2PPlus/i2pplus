@@ -8,7 +8,7 @@ package org.cybergarage.upnp.event;
 import org.cybergarage.upnp.*;
 
 /**
- * Utility class for UPnP event subscription management.
+ * <p>Utility class for UPnP event subscription management.
  *
  * <p>This class provides constants and utility methods for managing UPnP event subscriptions,
  * including timeout handling, subscription methods, and UUID generation. It serves as a helper
@@ -31,37 +31,37 @@ import org.cybergarage.upnp.*;
  */
 public class Subscription {
     /**
-     * The header constants and the timeout parsers below are all static, so an instance
+     * <p>The header constants and the timeout parsers below are all static, so an instance
      * carries nothing.
      */
     public Subscription() {}
 
     /**
-     * XML namespace of the UPnP eventing schema.
+     * <p>XML namespace of the UPnP eventing schema.
      */
     public static final String XMLNS = "urn:schemas-upnp-org:event-1-0";
     /**
-     * Prefix of the TIMEOUT header, whose value carries the seconds.
+     * <p>Prefix of the TIMEOUT header, whose value carries the seconds.
      */
     public static final String TIMEOUT_HEADER = "Second-";
     /**
-     * TIMEOUT header text standing for an unlimited subscription.
+     * <p>TIMEOUT header text standing for an unlimited subscription.
      */
     public static final String INFINITE_STRING = "infinite";
     /**
-     * Sentinel lifetime in seconds marking a subscription as unlimited.
+     * <p>Sentinel lifetime in seconds marking a subscription as unlimited.
      */
     public static final int INFINITE_VALUE = -1;
     /**
-     * Prefix every SID header value carries.
+     * <p>Prefix every SID header value carries.
      */
     public static final String UUID = "uuid:";
     /**
-     * HTTP method name that opens a subscription.
+     * <p>HTTP method name that opens a subscription.
      */
     public static final String SUBSCRIBE_METHOD = "SUBSCRIBE";
     /**
-     * HTTP method name that closes a subscription.
+     * <p>HTTP method name that closes a subscription.
      */
     public static final String UNSUBSCRIBE_METHOD = "UNSUBSCRIBE";
 
@@ -70,7 +70,7 @@ public class Subscription {
     ////////////////////////////////////////////////
 
     /**
-     * Formats a lifetime as a TIMEOUT header value.
+     * <p>Formats a lifetime as a TIMEOUT header value.
      *
      * @param time the subscription lifetime in seconds, or INFINITE_VALUE for unlimited
      * @return the TIMEOUT header value, "infinite" when time is INFINITE_VALUE
@@ -81,7 +81,7 @@ public class Subscription {
     }
 
     /**
-     * Parses the seconds out of a TIMEOUT header value.
+     * <p>Parses the seconds out of a TIMEOUT header value.
      *
      * @param headerValue the TIMEOUT header contents, whose seconds follow a '-'
      * @return the lifetime in seconds, or INFINITE_VALUE if absent or unparseable
@@ -103,7 +103,7 @@ public class Subscription {
     ////////////////////////////////////////////////
 
     /**
-     * Mints a fresh subscription identifier.
+     * <p>Mints a fresh subscription identifier.
      *
      * @return a freshly generated UUID to serve as a subscription identifier
      */
@@ -112,7 +112,7 @@ public class Subscription {
     }
 
     /**
-     * Prefixes a bare identifier to form a SID header value.
+     * <p>Prefixes a bare identifier to form a SID header value.
      *
      * @param id the bare subscription identifier, without the uuid: prefix
      * @return the SID header value, the identifier with the uuid: prefix prepended
@@ -122,7 +122,7 @@ public class Subscription {
     }
 
     /**
-     * Strips the uuid: prefix from a SID header value.
+     * <p>Strips the uuid: prefix from a SID header value.
      *
      * @param headerValue the SID header contents to strip the prefix from
      * @return the bare identifier, unchanged without the uuid: prefix, or "" when absent

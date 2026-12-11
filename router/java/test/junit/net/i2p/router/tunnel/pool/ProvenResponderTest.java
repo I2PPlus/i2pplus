@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the proven-responder proof window: fresh successful-participation
+ * <p>Tests the proven-responder proof window: fresh successful-participation
  * proof counts, stale or absent proof does not.
  *
  * @since 0.9.71+

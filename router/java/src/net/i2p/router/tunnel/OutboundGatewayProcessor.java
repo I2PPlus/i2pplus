@@ -7,19 +7,19 @@ import net.i2p.crypto.AESEngine;
 import net.i2p.data.SessionKey;
 
 /**
- * Turn the preprocessed tunnel data into something that can be delivered to the
+ * <p>Turn the preprocessed tunnel data into something that can be delivered to the
  * first hop in the tunnel.  The crypto used in this class is also used by the
  * InboundEndpointProcessor, as it's the same 'undo' function of the tunnel crypto.
  *
  */
 class OutboundGatewayProcessor {
-    /** The router context the tunnel runs in. */
+    /** <p>The router context the tunnel runs in. */
     private final I2PAppContext _context;
-    /** The tunnel this processor runs. */
+    /** <p>The tunnel this processor runs. */
     private final TunnelCreatorConfig _config;
 
     /**
-     * Binds the router context and tunnel creator config.
+     * <p>Binds the router context and tunnel creator config.
      *
      * @param ctx the router context supplying the AES engine used for the crypto
      * @param cfg the tunnel creator config describing the hops to undo the crypto for
@@ -30,7 +30,7 @@ class OutboundGatewayProcessor {
     }
 
     /**
-     * Pick a random IV and wrap the preprocessed
+     * <p>Pick a random IV and wrap the preprocessed
      * data so that it will be exposed at the endpoint - we are the outbound gateway.
      *
      * @param orig original data with an extra 16 byte IV prepended.
@@ -43,7 +43,7 @@ class OutboundGatewayProcessor {
     }
 
     /**
-     * Iteratively undo the crypto that the various layers in the tunnel added.  This is used
+     * <p>Iteratively undo the crypto that the various layers in the tunnel added.  This is used
      * by the outbound gateway (preemptively undoing the crypto peers will add).
      *
      * @param cfg the tunnel config whose layers to undo
@@ -60,7 +60,7 @@ class OutboundGatewayProcessor {
     }
 
     /**
-     * Undo the crypto for a single hop.  This is used
+     * <p>Undo the crypto for a single hop.  This is used
      * by both the outbound gateway (preemptively undoing the crypto peers will add)
      * and by the inbound endpoint.
      *

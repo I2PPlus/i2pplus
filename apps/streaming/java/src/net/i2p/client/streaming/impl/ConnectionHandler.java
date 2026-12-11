@@ -25,38 +25,38 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Receive new connection attempts
+ * <p>Receive new connection attempts
  * <p>
  * Use a bounded queue to limit the damage from SYN floods,
  * router overload, or a slow client.
  *
  */
 class ConnectionHandler {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the connection handler. */
+    /** <p>Logger for the connection handler. */
     private final Log _log;
-    /** Cache supplying the packet buffers. */
+    /** <p>Cache supplying the packet buffers. */
     private final ByteCache _cache = ByteCache.getInstance(32, 4*1024);
-    /** The manager owning this handler. */
+    /** <p>The manager owning this handler. */
     private final ConnectionManager _manager;
-    /** Packets waiting to be sent. */
+    /** <p>Packets waiting to be sent. */
     private final LinkedBlockingDeque<Packet> _synQueue;
     /**
-     * When the current inbound SYN rate window opened, 0 before the first SYN.
+     * <p>When the current inbound SYN rate window opened, 0 before the first SYN.
      * Guarded by {@link #_inboundSynRateLock} along with the count below.
      */
     private long _inboundSynRateWindowStart;
-    /** Inbound handshakes started in the current rate window. */
+    /** <p>Inbound handshakes started in the current rate window. */
     private int _inboundSynRateCount;
-    /** Lock for the inbound SYN rate window and its count. */
+    /** <p>Lock for the inbound SYN rate window and its count. */
     private final Object _inboundSynRateLock = new Object();
-    /** The connections waiting for a worker. */
+    /** <p>The connections waiting for a worker. */
     private final LinkedBlockingQueue<Connection> _resultQueue;
-    /** The threads accepting connections. */
+    /** <p>The threads accepting connections. */
     private final List<Thread> _acceptWorkers;
     /**
-     * Accept workers that are alive: incremented when one is started, and
+     * <p>Accept workers that are alive: incremented when one is started, and
      * decremented by the worker itself as its run() ends.
      * <p>The worker owns its own decrement, because a worker in the middle of a
      * SYN outlives the listening period it was started in - the shutdown
@@ -69,12 +69,12 @@ class ConnectionHandler {
      * gate and the number of poison packets offered on the way out read this.
      */
     private final AtomicInteger _activeWorkerCount;
-    /** Sequence number of the worker threads. */
+    /** <p>Sequence number of the worker threads. */
     private final AtomicInteger _workerId;
-    /** Timer running the reaper tasks. */
+    /** <p>Timer running the reaper tasks. */
     private final SimpleTimer2 _timer;
     /**
-     * The one SYN-queue sweeper this handler owns, armed on activation and
+     * <p>The one SYN-queue sweeper this handler owns, armed on activation and
      * cancelled on the way out.
      * <p>Held as a field rather than built per activation, because the sweep
      * re-arms itself while the handler is active: an activation that lands
@@ -88,20 +88,20 @@ class ConnectionHandler {
      * @since 0.9.72+
      */
     private final SynReaper _synReaper = new SynReaper();
-    /** True while the handler accepts work. */
+    /** <p>True while the handler accepts work. */
     private volatile boolean _active;
-    /** Explicit per-manager override, or -1 to use the live configured {@link #getAcceptTimeout}.
+    /** <p>Explicit per-manager override, or -1 to use the live configured {@link #getAcceptTimeout}.
      * @since 0.9.71+ */
     private volatile int _acceptTimeout = -1;
     /**
-     * The listening period this handler is in, replaced rather than cleared when
+     * <p>The listening period this handler is in, replaced rather than cleared when
      * a new one starts, so an acceptor parked across a restart keeps the reason
      * belonging to the period it entered.
      */
     private volatile ListenState _listenState = new ListenState();
 
     /**
-     * Max time a received SYN may sit in the accept queue before {@link #accept} is
+     * <p>Max time a received SYN may sit in the accept queue before {@link #accept} is
      * expected to pull it. If accept() is delayed (busy or slow hosted server),
      * the queued SYN is reset after this window, so it must be long enough to
      * absorb brief stalls without refusing inbound connections. Tunable via
@@ -118,6 +118,7 @@ class ConnectionHandler {
     synchronized void setAcceptTimeout(int ms) { _acceptTimeout = ms; }
 
     /**
+     * <p>
      * Live configured accept timeout; re-read each SYN so config changes apply without a restart.
      *
      * @return the i2p.streaming.acceptTimeout property in ms, 60000 if unset
@@ -126,41 +127,42 @@ class ConnectionHandler {
         return _context.getProperty("i2p.streaming.acceptTimeout", 60*1000);
     }
 
-    /** Build success fraction below which the tunnel system is considered stressed. */
+    /** <p>Build success fraction below which the tunnel system is considered stressed. */
     static final double SYN_STRESS_THRESHOLD = 0.40;
-    /** Minimum SYN accept-queue timeout (ms) kept even on a genuinely stressed, fast fabric. */
+    /** <p>Minimum SYN accept-queue timeout (ms) kept even on a genuinely stressed, fast fabric. */
     static final int SYN_STRESS_MIN_TIMEOUT = 10 * 1000;
     /**
+     * <p>
      * Default RTT scale factor: the adaptive SYN floor is {@code scale * recentRTT} (capped at the
      * configured timeout) whenever a positive stall is detected. 4 keeps a handshake alive through
      * roughly four round-trips of server/queue latency, matching live 3-10s-RTT fabrics while still
      * failing fast on genuinely dead fast tunnels. Tunable via {@link I2PSocketManagerFull#setRttSynTimeoutScale}.
      */
     static final int SYN_RTT_SCALE_DEFAULT = 4;
-    /** Baseline recent-SYN expire rate (percent) that must be exceeded, along with low
+    /** <p>Baseline recent-SYN expire rate (percent) that must be exceeded, along with low
      * build success, before the clamp is armed. 100 disables the clamp. */
     static final int SYN_EXPIRE_THRESHOLD_DEFAULT = 60;
-    /** Minimum interval between re-sampling tunnel build success (ms). */
+    /** <p>Minimum interval between re-sampling tunnel build success (ms). */
     private static final long SYN_STRESS_SAMPLE_INTERVAL = 10 * 1000;
-    /** Interval between SYN accept-queue sweeps (ms). Far shorter than any
+    /** <p>Interval between SYN accept-queue sweeps (ms). Far shorter than any
      * accept timeout, so expiry latency is dominated by the timeout itself. */
     static final long SYN_SWEEP_INTERVAL = 1000;
 
-    /** Default max SYN queue size — large enough to absorb bursts. */
+    /** <p>Default max SYN queue size — large enough to absorb bursts. */
     private static final int DEFAULT_MAX_QUEUE_SIZE = 4096;
     /**
-     * Default number of accept worker threads. One worker cannot drain a
+     * <p>Default number of accept worker threads. One worker cannot drain a
      * queue thousands deep on a busy public server (tracker, mail), so
      * every SYN behind it waits the full accept timeout.
      */
     private static final int DEFAULT_ACCEPT_WORKERS = 4;
     /**
-     * Ceiling for scale-up under SYN queue pressure, see {@code SynReaper}.
+     * <p>Ceiling for scale-up under SYN queue pressure, see {@code SynReaper}.
      * Package-visible so the scale-up decision can be tested against its ceiling.
      */
     static final int MAX_ACCEPT_WORKERS = 16;
     /**
-     * Property naming how long a blocked {@link #accept} waits for one result
+     * <p>Property naming how long a blocked {@link #accept} waits for one result
      * before it re-checks whether the handler is still active, ms.
      *
      * @since 0.9.72+
@@ -168,7 +170,7 @@ class ConnectionHandler {
     static final String PROP_ACCEPT_POLL_INTERVAL = "i2p.streaming.acceptPollInterval";
 
     /**
-     * Default for {@link #PROP_ACCEPT_POLL_INTERVAL} (ms). One wakeup a second per
+     * <p>Default for {@link #PROP_ACCEPT_POLL_INTERVAL} (ms). One wakeup a second per
      * waiting thread is nothing next to an accept timeout measured in tens of
      * seconds.
      *
@@ -177,7 +179,7 @@ class ConnectionHandler {
     static final long ACCEPT_POLL_INTERVAL_DEFAULT = 1000;
 
     /**
-     * How long a blocked {@link #accept} waits for one result before it re-checks
+     * <p>How long a blocked {@link #accept} waits for one result before it re-checks
      * whether the handler is still active (ms). Nothing is offered to the result
      * queue when the handler stops, so an untimed wait would sleep straight
      * through the shutdown and the caller would never learn the socket closed.
@@ -193,7 +195,7 @@ class ConnectionHandler {
     }
 
     /**
-     * This is both SYNs and subsequent packets, and with an initial window size of 12,
+     * <p>This is both SYNs and subsequent packets, and with an initial window size of 12,
      * this is a backlog of 5 to 64 Syns, which seems like plenty for now
      * Don't make this too big: removal of an expired entry is O(queue size), so
      * a sweep that reaps the whole queue is O(n**2) - sortof.
@@ -212,7 +214,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The inbound SYN rate cap in force: how many SYNs this hosted destination
+     * <p>The inbound SYN rate cap in force: how many SYNs this hosted destination
      * will start a handshake for per window. Re-read for every SYN, like the
      * queue cap, so the guard can be turned on, retuned, or turned off in the
      * middle of a flood without a restart.
@@ -225,7 +227,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The window the inbound SYN rate is counted over.
+     * <p>The window the inbound SYN rate is counted over.
      *
      * @return the window in ms, floored at one second so a 0 or negative setting
      *         cannot make every SYN its own window and switch the cap off while
@@ -238,7 +240,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Does the inbound SYN rate guard admit this SYN? Counts it when it does, and
+     * <p>Does the inbound SYN rate guard admit this SYN? Counts it when it does, and
      * opens a new window when the current one has ended.
      *
      * @return true to queue the SYN, false to answer it with a reset
@@ -272,7 +274,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Is there room in the accept queue for one more SYN?
+     * <p>Is there room in the accept queue for one more SYN?
      *
      * A cap of zero, or less, means uncapped — the same sentinel the accept-queue
      * reaper and {@link #synExpiryMessage(Packet, int, int, int)} use, and the same
@@ -291,22 +293,22 @@ class ConnectionHandler {
     }
 
     /**
-     * Config property: how many inbound SYNs one hosted destination will start a
+     * <p>Config property: how many inbound SYNs one hosted destination will start a
      * handshake for per window. 0 or less is unlimited.
      */
     static final String PROP_INBOUND_SYN_RATE = "i2p.streaming.maxInboundSynRate";
-    /** Config property: the window that rate is counted over, in seconds. */
+    /** <p>Config property: the window that rate is counted over, in seconds. */
     static final String PROP_INBOUND_SYN_WINDOW = "i2p.streaming.inboundSynRateWindow";
-    /** Default window for the inbound SYN rate, in seconds. */
+    /** <p>Default window for the inbound SYN rate, in seconds. */
     static final int INBOUND_SYN_WINDOW_DEFAULT = 10;
     /**
-     * Default inbound SYN rate cap: unlimited. The guard exists to be turned on
+     * <p>Default inbound SYN rate cap: unlimited. The guard exists to be turned on
      * against a measured flood, not to be a guess about every hosted destination.
      */
     static final int INBOUND_SYN_RATE_DEFAULT = 0;
 
     /**
-     * Pure decision: may this hosted destination start one more inbound
+     * <p>Pure decision: may this hosted destination start one more inbound
      * handshake in the current window?
      * <p>A cap of 0 or less is unlimited, the same sentinel {@link #synAdmitted}
      * honours, and it has to be honoured first: the cap is re-read for every SYN,
@@ -331,7 +333,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Pure decision: has the inbound SYN rate window ended, so its count starts
+     * <p>Pure decision: has the inbound SYN rate window ended, so its count starts
      * over? A window that has not been opened yet (0 or less) ends immediately,
      * which is how the first SYN after startup or after the cap is turned on
      * opens one.
@@ -347,7 +349,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Hard ceiling on {@link #_synQueue}. The effective cap is the configurable
+     * <p>Hard ceiling on {@link #_synQueue}. The effective cap is the configurable
      * soft max, re-read for every SYN so a Tuner change applies without a
      * restart; this is only the backstop that stops the queue growing without
      * bound when that soft max is set to uncapped.
@@ -355,7 +357,7 @@ class ConnectionHandler {
     static final int SYN_QUEUE_BACKSTOP = 16384;
 
     /**
-     * The queue bound as a reader at 3am needs it. A cap of 0 or less means
+     * <p>The queue bound as a reader at 3am needs it. A cap of 0 or less means
      * uncapped - the sentinel {@link #synAdmitted} honours - and printing it
      * back as <code>Limit: 0 SYNs</code> reads as a zero-sized queue rather
      * than an uncapped one that ran into {@link #SYN_QUEUE_BACKSTOP}.
@@ -370,7 +372,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The depth the accept queue really stops at, which is what the pressure rules
+     * <p>The depth the accept queue really stops at, which is what the pressure rules
      * have to be keyed on. A configured cap of 0 or less means uncapped for
      * admission, but the queue is still hard-bounded at
      * {@link #SYN_QUEUE_BACKSTOP}, so that backstop is the depth it will reach; a
@@ -386,7 +388,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Whether the accept queue needs another worker.
+     * <p>Whether the accept queue needs another worker.
      * <p>Two independent triggers:
      * <ol>
      * <li>Depth. One worker draining a deep queue leaves every SYN behind it
@@ -418,7 +420,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The line the reaper writes when a sweep adds an accept worker: the action
+     * <p>The line the reaper writes when a sweep adds an accept worker: the action
      * it took, then the depth and the bound that depth is measured against.
      * <p>Extracted from the reaper so the rendering is testable, and so the depth
      * and the bound are joined rather than added - see
@@ -442,7 +444,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The accept pool a listening period opens with.
+     * <p>The accept pool a listening period opens with.
      * <p>A period that started with no worker at all stayed invisible until it
      * was over: nothing reported the pool at activation, so the only evidence
      * that a hosted destination had none was 887 handshakes dying on its accept
@@ -460,7 +462,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The one line a reaper sweep writes when SYNs waited out their accept window:
+     * <p>The one line a reaper sweep writes when SYNs waited out their accept window:
      * how many, the window they waited out, and how deep the queue is now against
      * the bound it stops at.
      * <p>Extracted from the reaper so the rendering is testable. The inline form it
@@ -485,7 +487,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Number of accept worker threads, from
+     * <p>Number of accept worker threads, from
      * {@code i2p.streaming.acceptWorkerThreads}. The {@link I2PSocketManagerFull}
      * override is checked first, but the Tuner has no parameter for it and never
      * writes it, so in a running router the config value, or
@@ -499,7 +501,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Compute the effective SYN accept-queue timeout for an inbound SYN.
+     * <p>Compute the effective SYN accept-queue timeout for an inbound SYN.
      * <p>A queued SYN is reset via {@code SynReaper} after this window, so it
      * bounds how long a client waits for a connection the server never got
      * around to accepting.  A fixed low clamp (e.g. the historical 10s) fails
@@ -555,19 +557,19 @@ class ConnectionHandler {
         return (int) clamped;
     }
 
-    /** Router-clock time of the last tunnel-stress sample. */
+    /** <p>Router-clock time of the last tunnel-stress sample. */
     private volatile long _lastStressSampleAt;
     /**
-     * Router-clock time of the last SYN expire-rate sample. Kept separate from
+     * <p>Router-clock time of the last SYN expire-rate sample. Kept separate from
      * {@link #_lastStressSampleAt} because each sampler has its own window and
      * one must not refresh the other's (that would starve this window's
      * rollover: {@link #getSynExpireRatePct} would never publish).
      */
     private volatile long _lastSynExpireSampleAt;
-    /** Cached tunnel build success fraction; NaN when unavailable. */
+    /** <p>Cached tunnel build success fraction; NaN when unavailable. */
     private volatile double _tunnelBuildSuccess;
     /**
-     * SYNs added to the acceptance queue within the current sample window.
+     * <p>SYNs added to the acceptance queue within the current sample window.
      * A {@link LongAdder} because the accept workers (4-16 of them) and the
      * {@code SynReaper} all increment it; a volatile int with {@code ++} is not
      * atomic and the window silently lost updates, which is what the adaptive
@@ -575,15 +577,15 @@ class ConnectionHandler {
      */
     private final LongAdder _synQueueProcessed = new LongAdder();
     /**
-     * SYNs that expired un-accepted (removed by {@code SynReaper}) in the current
+     * <p>SYNs that expired un-accepted (removed by {@code SynReaper}) in the current
      * window. Same multi-writer reasoning as {@link #_synQueueProcessed}.
      */
     private final LongAdder _synQueueExpired = new LongAdder();
-    /** Most recently observed SYN accept-queue residence time (ms), i.e. how long a fresh SYN
+    /** <p>Most recently observed SYN accept-queue residence time (ms), i.e. how long a fresh SYN
      * waited in the queue before being accepted. 0 until the first acceptance. */
     private volatile int _synQueueResidenceMs;
     /**
-     * Enqueue records for packets currently in (or just polled from) the accept queue,
+     * <p>Enqueue records for packets currently in (or just polled from) the accept queue,
      * keyed by packet identity. Value holds the enqueue clock-time and the accept
      * timeout snapshot taken at that moment; a worker that polls a SYN refreshes the
      * entry so the expiry matches the timeout the client was quoted.
@@ -594,7 +596,7 @@ class ConnectionHandler {
             new ConcurrentHashMap<Packet, SynEntry>();
 
     /**
-     * Tunnel build success fraction, sampled at most once per
+     * <p>Tunnel build success fraction, sampled at most once per
      * {@link #SYN_STRESS_SAMPLE_INTERVAL} to avoid per-packet StatManager
      * lookups (each {@code SystemVersion} probe is six RateStat reads).
      * <p>Outside a router context (stand-alone streaming) there are no tunnel
@@ -619,7 +621,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Recent SYN expire rate, sampled on the same interval as build success.
+     * <p>Recent SYN expire rate, sampled on the same interval as build success.
      * <p>Counts SYNs added to the accept queue ({@code _synQueueProcessed}) and
      * SYNs later removed by {@code SynReaper} without being accepted
      * ({@code _synQueueExpired}).  The window resets whenever a full
@@ -651,7 +653,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The expire rate of one sample window: percent of queued SYNs that were
+     * <p>The expire rate of one sample window: percent of queued SYNs that were
      * removed by SynReaper without ever being accepted.
      * <p>
      * Pure and static so the input to the adaptive stress clamp can be tested
@@ -673,7 +675,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Publish the SYN accept-queue expire rate as a router-wide RateStat so the
+     * <p>Publish the SYN accept-queue expire rate as a router-wide RateStat so the
      * Tuner can distinguish latency-bound accept stalls (high expire rate: more
      * handler threads will not help. The transport is the bottleneck) from a
      * genuinely parallelizable load. Only meaningful in a router context, and
@@ -687,7 +689,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The effective SYN accept-queue timeout: the configured timeout, clamped
+     * <p>The effective SYN accept-queue timeout: the configured timeout, clamped
      * -- only while the tunnel system shows positive stall evidence -- to an
      * RTT-aware floor never below {@link #SYN_STRESS_MIN_TIMEOUT} and never
      * above the configured timeout.
@@ -703,7 +705,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Resolve the effective SYN accept-queue timeout from an explicit override
+     * <p>Resolve the effective SYN accept-queue timeout from an explicit override
      * and the live configured value.  A non-negative override (set via
      * {@link #setAcceptTimeout(int)}, e.g. by
      * {@link I2PSocketManagerFull#setAcceptTimeout(long)}) wins; otherwise the
@@ -723,7 +725,7 @@ class ConnectionHandler {
     }
 
     /**
-     * A recent round-trip time sample in milliseconds, or 0 when unavailable.
+     * <p>A recent round-trip time sample in milliseconds, or 0 when unavailable.
      * <p>On a hosted (server) connection there is no handshake RTT to read before
      * the connection exists, so the adaptive floor uses the SYN accept-queue
      * <em>residence time</em> as a direct proxy for how long the server takes to
@@ -738,7 +740,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Record how long a freshly accepted SYN spent in the accept queue.
+     * <p>Record how long a freshly accepted SYN spent in the accept queue.
      * <p>Called from the accept loop immediately before a fresh SYN is handed to
      * {@code receiveConnection()}.  The enqueue timestamp (stamped in
      * {@code receiveNewSyn}) is removed and the residence time becomes the
@@ -762,7 +764,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Creates a new instance of ConnectionHandler.
+     * <p>Creates a new instance of ConnectionHandler.
      *
      * @param context the application context supplying the clock and logging
      * @param mgr the connection manager owning this handler and its queues
@@ -783,7 +785,7 @@ class ConnectionHandler {
     }
 
     /**
-     * What one listening period knows about how it ended.
+     * <p>What one listening period knows about how it ended.
      * <p>
      * A boolean on the handler cannot carry the restart reason across a restart.
      * Starting a new period has to clear it, and an acceptor parked in
@@ -799,16 +801,16 @@ class ConnectionHandler {
     static class ListenState {
 
         /**
-         * A listening period with no reason recorded against it yet.
+         * <p>A listening period with no reason recorded against it yet.
          */
         ListenState() {}
 
-        /** True once the router has said it is restarting during this period. */
+        /** <p>True once the router has said it is restarting during this period. */
         boolean restartPending;
     }
 
     /**
-     * The router told us it's going to restart.
+     * <p>The router told us it's going to restart.
      * Call instead of setActive(false).
      * <p>
      * The flag goes on the period we are in, not on the handler, so an acceptor
@@ -822,7 +824,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Whether this handler is actively accepting new connections.
+     * <p>Whether this handler is actively accepting new connections.
      * Setting it to false offers a poison packet to each accept worker so they
      * leave their SYN-queue waits; a caller blocked in {@link #accept} is woken
      * by that method's own bounded poll, within {@link #acceptPollIntervalMs()}.
@@ -891,7 +893,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Reset and release every SYN still sitting on the accept queue.
+     * <p>Reset and release every SYN still sitting on the accept queue.
      * <p>
      * Called on the way out of a listening period, before the queue is dropped.
      * A SYN dropped without a word costs the client a retransmit round and, if
@@ -913,7 +915,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Close the connections an accept worker produced that no caller ever took.
+     * <p>Close the connections an accept worker produced that no caller ever took.
      * <p>
      * Dropping them instead leaves the peer holding a half-open connection until
      * its own timeout, and leaves this side's streams holding their buffers.
@@ -942,7 +944,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Closes the connections no caller took, away from the handler's monitor. One
+     * <p>Closes the connections no caller took, away from the handler's monitor. One
      * thread per stop, closing them in sequence: nothing else needs these
      * connections, so waiting behind them costs the stop path and nothing else.
      *
@@ -950,11 +952,11 @@ class ConnectionHandler {
      */
     private class OrphanCloser implements Runnable {
 
-        /** The connections drained off the result queue by the stop, never empty. */
+        /** <p>The connections drained off the result queue by the stop, never empty. */
         private final List<Connection> _orphans;
 
         /**
-         * Holds what the stop took off the result queue.
+         * <p>Holds what the stop took off the result queue.
          *
          * @param orphans the connections to close, never empty
          */
@@ -975,14 +977,14 @@ class ConnectionHandler {
     }
 
     /**
-     * Check if this handler is actively accepting new connections.
+     * <p>Check if this handler is actively accepting new connections.
      *
      * @return true if accepting connections
      */
     public boolean getActive() {return _active;}
 
     /**
-     * Start the accept worker threads. Called when setActive(true).
+     * <p>Start the accept worker threads. Called when setActive(true).
      */
     private void startAcceptWorkers() {
         int count = getAcceptWorkerCount();
@@ -996,7 +998,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Start one accept worker, named uniquely. Synchronized because the
+     * <p>Start one accept worker, named uniquely. Synchronized because the
      * {@code SynReaper} may scale the pool up while the app activates or
      * deactivates the handler.
      */
@@ -1009,7 +1011,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Stop all accept worker threads. Called when setActive(false).
+     * <p>Stop all accept worker threads. Called when setActive(false).
      * <p>The live-worker count is left to the workers themselves: each one
      * subtracts itself as its run() ends, and a worker holding a SYN does not
      * stop just because the period it came from has been shut down.
@@ -1022,7 +1024,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Returns the current SYN accept queue depth for Tuner integration.
+     * <p>Returns the current SYN accept queue depth for Tuner integration.
      * @return queue size / max queue size
      */
     int getQueueDepth() {
@@ -1030,7 +1032,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Returns the max queue size for Tuner integration.
+     * <p>Returns the max queue size for Tuner integration.
      * @return the configured max queue size
      */
     int getQueueCapacity() {
@@ -1038,7 +1040,7 @@ class ConnectionHandler {
     }
 
     /**
-     * How many accept workers are alive, including one still finishing a SYN
+     * <p>How many accept workers are alive, including one still finishing a SYN
      * from an earlier listening period.
      *
      * @return the live accept-worker count
@@ -1049,11 +1051,11 @@ class ConnectionHandler {
     }
 
     /**
-     * Worker that pulls SYNs from the accept queue, processes them,
+     * <p>Worker that pulls SYNs from the accept queue, processes them,
      * and puts resulting connections into the result queue.
      */
     private class AcceptWorker implements Runnable {
-        /** Accepts one incoming streaming connection. */
+        /** <p>Accepts one incoming streaming connection. */
         private AcceptWorker() {}
         @Override
         public void run() {
@@ -1158,7 +1160,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Receive new connection attempts
+     * <p>Receive new connection attempts
      * <p>
      * Use a bounded queue to limit the damage from SYN floods,
      * router overload, or a slow client.
@@ -1268,7 +1270,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Receive an incoming connection. Polls the result queue populated
+     * <p>Receive an incoming connection. Polls the result queue populated
      * by accept worker threads.
      *
      * @param timeoutMs max amount of time to wait for a connection (if less
@@ -1330,7 +1332,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The handler stopped accepting. Hand back a connection a worker already
+     * <p>The handler stopped accepting. Hand back a connection a worker already
      * produced if there is one, reset the SYNs still waiting, and report why the
      * accept cannot go on. Called only when the handler is inactive, or when the
      * caller has been parked through a close into a new listening period, so it
@@ -1364,7 +1366,7 @@ class ConnectionHandler {
     }
 
     /**
-     * We found a non-SYN packet that was queued in the syn queue,
+     * <p>We found a non-SYN packet that was queued in the syn queue,
      * check to see if it has a home now, else drop it ...
      *
      * @param packet the queued packet to re-route, logged and ignored if null
@@ -1397,7 +1399,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Send a reset in response to this packet, but only if it
+     * <p>Send a reset in response to this packet, but only if it
      * contains a FROM field and Signature that can be verified.
      *
      * @param packet the incoming packet we're responding to
@@ -1430,7 +1432,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Re-send a SYN-ACK in response to a retransmitted SYN for an existing connection.
+     * <p>Re-send a SYN-ACK in response to a retransmitted SYN for an existing connection.
      * This prevents the race condition where:
      * 1. Client sends SYN, server creates connection, sends SYN-ACK
      * 2. Client retransmits SYN before receiving SYN-ACK (RTT &gt; RTO)
@@ -1464,7 +1466,7 @@ class ConnectionHandler {
     }
 
     /**
-     * The WARN line for an inbound SYN dropped because the spec requires a SYN's
+     * <p>The WARN line for an inbound SYN dropped because the spec requires a SYN's
      * sequence number to be zero and this one is not. The number and the sender
      * are both printed because the drop is only actionable if a reader can tell
      * one flooding destination apart from many clients whose implementation is
@@ -1488,7 +1490,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Build a diagnostic message for a SYN that expired on the accept queue
+     * <p>Build a diagnostic message for a SYN that expired on the accept queue
      * without being accepted.  The historical message ("Expired on the SYN
      * queue: " + packet) printed only stream IDs and flags — no peer hash, no
      * queue pressure, no timeout — so a flood of these read as identical
@@ -1523,7 +1525,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Full single-line DEBUG detail for a timed-out SYN, folding in both the
+     * <p>Full single-line DEBUG detail for a timed-out SYN, folding in both the
      * packet detail and the queue/timeout pressure that caused the expiry.
      * The WARN-level report is one aggregate per sweep in {@code SynReaper}.
      *
@@ -1548,7 +1550,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Accept-queue bookkeeping for one enqueued SYN.
+     * <p>Accept-queue bookkeeping for one enqueued SYN.
      * <p>Holds the enqueue clock-time and the accept-timeout snapshot taken at
      * that moment. The timeout is snapshotted because the adaptive
      * {@link #getEffectiveAcceptTimeout} moves as tunnel health changes; the
@@ -1557,20 +1559,20 @@ class ConnectionHandler {
      * tracking the most recent quote.
      */
     static class SynEntry {
-        /** Clock time, in ms since the epoch, when this SYN was enqueued. */
+        /** <p>Clock time, in ms since the epoch, when this SYN was enqueued. */
         final long enqueuedMs;
-        /** Accept window, in ms, snapshotted from the adaptive timeout at enqueue time. */
+        /** <p>Accept window, in ms, snapshotted from the adaptive timeout at enqueue time. */
         final int timeoutMs;
 
         /**
-         * Records one enqueued SYN against the accept window that was quoted to the client.
+         * <p>Records one enqueued SYN against the accept window that was quoted to the client.
          * @param enqueuedMs clock time, in ms since the epoch, when the SYN was enqueued
          * @param timeoutMs accept window in ms, snapshotted from the adaptive timeout
          */
         SynEntry(long enqueuedMs, int timeoutMs) {this.enqueuedMs = enqueuedMs; this.timeoutMs = timeoutMs;}
 
         /**
-         * Tests whether this SYN has waited out its accept window.
+         * <p>Tests whether this SYN has waited out its accept window.
          * @param now current clock time in ms since the epoch
          * @return true once the accept window has fully elapsed
          */
@@ -1578,7 +1580,7 @@ class ConnectionHandler {
     }
 
     /**
-     * Periodic reaper that removes SYN packets from the accept queue after
+     * <p>Periodic reaper that removes SYN packets from the accept queue after
      * their accept timeout has elapsed, sending a reset if it was a SYN.
      * <p>Replaces two per-SYN {@code TimedEvent}s (one at enqueue in
      * {@link #receiveNewSyn(Packet)}, one at dequeue in the accept worker) with
@@ -1594,7 +1596,7 @@ class ConnectionHandler {
      * {@code startAcceptWorkers()} and cancelled by {@code setActive(false)}.
      */
     private class SynReaper extends SimpleTimer2.TimedEvent {
-        /** Builds the half open connection reaper. */
+        /** <p>Builds the half open connection reaper. */
         SynReaper() {super();}
 
         public void timeReached() {
@@ -1653,15 +1655,15 @@ class ConnectionHandler {
     }
 
     /**
-     * Simple end-of-queue marker.
+     * <p>Simple end-of-queue marker.
      * The standard class limits the delay to POISON_MAX_DELAY_REQUEST so
      * an evil user can't use this to shut us down.
      */
     private static class PoisonPacket extends Packet {
-        /** Delay request that stops a sender thread. */
+        /** <p>Delay request that stops a sender thread. */
         public static final int POISON_MAX_DELAY_REQUEST = Packet.MAX_DELAY_REQUEST + 1;
 
-        /** Builds the packet that stops a sender thread. */
+        /** <p>Builds the packet that stops a sender thread. */
         public PoisonPacket() {super(null);}
 
         @Override

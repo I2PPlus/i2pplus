@@ -14,7 +14,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Checks whether reseeding of the network database is necessary and initiates reseed requests.
+ * <p>Checks whether reseeding of the network database is necessary and initiates reseed requests.
  * This class manages reseed triggers based on network status, router uptime/downtime,
  * peer count, and configuration flags.
  * <p>
@@ -24,32 +24,32 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9
  */
 public class ReseedChecker {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The log for the checker. */
+    /** <p>The log for the checker. */
     private final Log _log;
-    /** True while a check runs. */
+    /** <p>True while a check runs. */
     private final AtomicBoolean _inProgress = new AtomicBoolean();
-    /** The status message of the last check. */
+    /** <p>The status message of the last check. */
     private volatile String _lastStatus = "";
-    /** The error message of the last check. */
+    /** <p>The error message of the last check. */
     private volatile String _lastError = "";
-    /** True once the network error was logged. */
+    /** <p>True once the network error was logged. */
     private volatile boolean _networkLogged;
-    /** True once the startup check ran. */
+    /** <p>True once the startup check ran. */
     private volatile boolean _alreadyRun;
 
-    /** Minimum number of router infos before automatic reseed attempted. */
+    /** <p>Minimum number of router infos before automatic reseed attempted. */
     public static final int MINIMUM = 50;
 
-    /** Sidebar notification persistence (3 minutes). */
+    /** <p>Sidebar notification persistence (3 minutes). */
     private static final long STATUS_CLEAN_TIME = 3*60*1000L;
 
-    /** Downtime threshold for forced reseed at startup (7 days). */
+    /** <p>Downtime threshold for forced reseed at startup (7 days). */
     private static final long RESEED_MIN_DOWNTIME = 7*24*60*60*1000L;
 
     /**
-     * Opens a log for this router's reseed checker.
+     * <p>Opens a log for this router's reseed checker.
      *
      * @param context the router context
      */
@@ -59,7 +59,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Checks if a reseed is needed based on peers, uptime, downtime, and system flags.
+     * <p>Checks if a reseed is needed based on peers, uptime, downtime, and system flags.
      * Starts reseed if conditions are met.
      *
      * @param known current number of known routers (includes this router)
@@ -123,7 +123,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Is a reseed allowed at all, before the peer count and the downtime decide
+     * <p>Is a reseed allowed at all, before the peer count and the downtime decide
      * how often it happens? The four opt-outs are absolute: the configuration
      * switch, either marker file in the home or config directory, a shutdown in
      * progress, and a test JVM running the VM comm system. A clearnet address
@@ -150,7 +150,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Logs a warning message once for reseed prevention reason based on peer count.
+     * <p>Logs a warning message once for reseed prevention reason based on peer count.
      *
      * @param peers number of known peers excluding this router
      * @param reason reason why reseed is disabled or prevented
@@ -166,7 +166,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Is one of the marker files that stop reseeding present? Either name in
+     * <p>Is one of the marker files that stop reseeding present? Either name in
      * either the home or the config directory is enough: they are the
      * operator's way of stopping the clearnet fetch without editing the
      * configuration.
@@ -190,7 +190,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Do we have a clearnet address family to fetch a reseed over?
+     * <p>Do we have a clearnet address family to fetch a reseed over?
      *
      * @return true if the host has an IPv4 or IPv6 address
      */
@@ -200,7 +200,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Starts a reseed if one is not already in progress and the configuration
+     * <p>Starts a reseed if one is not already in progress and the configuration
      * allows reseeding at all.
      *
      * @return true if reseed was started; false if reseeding is disabled by
@@ -230,7 +230,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Starts a reseed from a zip or su3 URI if one is not already in progress
+     * <p>Starts a reseed from a zip or su3 URI if one is not already in progress
      * and the configuration allows reseeding at all. A reseed file uploaded
      * through {@link #requestReseed(java.io.InputStream)} is not refused here,
      * as the operator handed that file over by hand.
@@ -269,7 +269,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Performs a blocking reseed from a zip or su3 InputStream.
+     * <p>Performs a blocking reseed from a zip or su3 InputStream.
      *
      * @param in {@link InputStream} of reseed data
      * @return number of routers imported
@@ -292,7 +292,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Checks whether a reseed is currently in progress.
+     * <p>Checks whether a reseed is currently in progress.
      *
      * @return true if reseed in progress; false otherwise
      */
@@ -301,7 +301,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Marks reseed complete, resetting internal state and scheduling status clearance.
+     * <p>Marks reseed complete, resetting internal state and scheduling status clearance.
      */
     void done() {
         _inProgress.set(false);
@@ -309,7 +309,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Status message from the current reseed attempt.
+     * <p>Status message from the current reseed attempt.
      *
      * @return status message (may contain HTML), never null
      */
@@ -318,7 +318,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Status message for the current reseed attempt.
+     * <p>Status message for the current reseed attempt.
      *
      * @param s status message, non-null but may be empty
      */
@@ -327,7 +327,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Error message from the last or current reseed attempt.
+     * <p>Error message from the last or current reseed attempt.
      *
      * @return error message (may contain HTML), never null
      */
@@ -336,7 +336,7 @@ public class ReseedChecker {
     }
 
     /**
-     * Error message for the last or current reseed attempt.
+     * <p>Error message for the last or current reseed attempt.
      *
      * @param s error message, non-null but may be empty
      */
@@ -345,18 +345,18 @@ public class ReseedChecker {
     }
 
     /**
-     * Timer event to clear stale status and error messages after a timeout.
+     * <p>Timer event to clear stale status and error messages after a timeout.
      *
      * @since 0.9
      */
     private class StatusCleaner extends SimpleTimer2.TimedEvent {
-        /** The status message to clear. */
+        /** <p>The status message to clear. */
         private final String _status;
-        /** The error message to clear. */
+        /** <p>The error message to clear. */
         private final String _error;
 
         /**
-         * Clears the messages after a delay.
+         * <p>Clears the messages after a delay.
          *
          * @param ctx the router context
          * @param status the status message to clear

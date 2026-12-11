@@ -9,7 +9,7 @@ import java.util.Properties;
 import org.junit.Test;
 
 /**
- * Tests the property half of the socket-manager creation row. An application
+ * <p>Tests the property half of the socket-manager creation row. An application
  * such as I2PSnark hands the manager the router's whole config, and printing it
  * cost 1,849 continuation lines across 12 managers in 75 minutes, one line of
  * it 1,393 columns wide - so only the keys that can change what this manager
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class SocketManagerPropertiesLogTest {
 
     /**
-     * No properties at all, or none in the streaming namespace, add nothing to
+     * <p>No properties at all, or none in the streaming namespace, add nothing to
      * the row - the manager runs on its defaults.
      */
     @Test
@@ -35,7 +35,7 @@ public class SocketManagerPropertiesLogTest {
     }
 
     /**
-     * A streaming key is kept with its full config spelling so a reader can
+     * <p>A streaming key is kept with its full config spelling so a reader can
      * grep it in router.config, and the rest of the set is left out.
      */
     @Test
@@ -51,7 +51,7 @@ public class SocketManagerPropertiesLogTest {
     }
 
     /**
-     * Keys are ordered, so two managers built from one property set write the
+     * <p>Keys are ordered, so two managers built from one property set write the
      * same row and a row can be compared against the one before it.
      */
     @Test
@@ -68,7 +68,7 @@ public class SocketManagerPropertiesLogTest {
     }
 
     /**
-     * The keys land on their own continuation lines rather than being glued
+     * <p>The keys land on their own continuation lines rather than being glued
      * onto the row ahead of them, and no line of a wide set runs past the
      * log's width.
      */
@@ -86,7 +86,7 @@ public class SocketManagerPropertiesLogTest {
     }
 
     /**
-     * A property whose value is not a string is not a value a reader can grep
+     * <p>A property whose value is not a string is not a value a reader can grep
      * in router.config, so it is left out rather than rendered through
      * {@code toString()}.
      */

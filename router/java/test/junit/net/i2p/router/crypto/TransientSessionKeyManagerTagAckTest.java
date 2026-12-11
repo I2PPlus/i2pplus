@@ -20,7 +20,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Contract tests for tag availability in {@link TransientSessionKeyManager}.
+ * <p>Contract tests for tag availability in {@link TransientSessionKeyManager}.
  *
  * <p>Tags handed to {@link TransientSessionKeyManager#tagsDelivered} are not
  * usable until the peer acks them, so a delivered tag set must contribute zero
@@ -57,7 +57,7 @@ public class TransientSessionKeyManagerTagAckTest {
     }
 
     /**
-     * A fresh set of tags of the size this manager normally sends.
+     * <p>A fresh set of tags of the size this manager normally sends.
      *
      * @return five distinct random session tags, the number one delivery carries (TAG_COUNT)
      */
@@ -86,7 +86,7 @@ public class TransientSessionKeyManagerTagAckTest {
     }
 
     /**
-     * Failing a delivered tag set must leave nothing usable, so a peer that never
+     * <p>Failing a delivered tag set must leave nothing usable, so a peer that never
      * acks cannot accumulate a pool of tags we would encrypt to.
      */
     @Test
@@ -97,7 +97,7 @@ public class TransientSessionKeyManagerTagAckTest {
         assertEquals(0, _skm.getAvailableTags(_target, _key));
     }
 
-    /** A delivered tag set must report a nonzero time left only once acked. */
+    /** <p>A delivered tag set must report a nonzero time left only once acked. */
     @Test
     public void testAvailableTimeLeftOnlyAfterAck() {
         TagSetHandle handle = _skm.tagsDelivered(_target, _key, newTags());
@@ -108,7 +108,7 @@ public class TransientSessionKeyManagerTagAckTest {
     }
 
     /**
-     * A rekey drops the previously acked tags, so tags bound to a stale session
+     * <p>A rekey drops the previously acked tags, so tags bound to a stale session
      * key are never offered to the peer again.
      */
     @Test

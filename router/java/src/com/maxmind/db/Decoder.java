@@ -12,82 +12,82 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Decoder for MaxMind DB data.
+ * <p>Decoder for MaxMind DB data.
  * <p>
  * This class CANNOT be shared between threads
  * </p>
  */
 final class Decoder {
 
-    /** Charset the database strings are decoded with. */
+    /** <p>Charset the database strings are decoded with. */
     private static final Charset UTF_8 = Charset.forName("UTF-8");
 
-    /** Value offsets added for each pointer size. */
+    /** <p>Value offsets added for each pointer size. */
     private static final int[] POINTER_VALUE_OFFSETS = { 0, 0, 1 << 11, (1 << 19) + ((1) << 11), 0 };
 
     /**
-     * Set by the unit tests to exercise pointer decoding; false in normal use.
+     * <p>Set by the unit tests to exercise pointer decoding; false in normal use.
      * Not settable through a constructor.
      */
     boolean POINTER_TEST_HACK = false;
 
-    /** Cache of the tree nodes read. */
+    /** <p>Cache of the tree nodes read. */
     private final NodeCache cache;
 
-    /** Offset of the data section start. */
+    /** <p>Offset of the data section start. */
     private final long pointerBase;
 
-    /** Decoder for the database strings. */
+    /** <p>Decoder for the database strings. */
     private final CharsetDecoder utfDecoder = UTF_8.newDecoder();
 
-    /** Buffer holding the database data. */
+    /** <p>Buffer holding the database data. */
     private final ByteBuffer buffer;
 
     /**
-     * Enumeration of data types supported in MaxMind DB format.
+     * <p>Enumeration of data types supported in MaxMind DB format.
      */
     static enum Type {
-        /** Extended type */
+        /** <p>Extended type */
         EXTENDED,
-        /** Pointer type */
+        /** <p>Pointer type */
         POINTER,
-        /** UTF-8 string type */
+        /** <p>UTF-8 string type */
         UTF8_STRING,
-        /** Double type */
+        /** <p>Double type */
         DOUBLE,
-        /** Bytes type */
+        /** <p>Bytes type */
         BYTES,
-        /** Unsigned 16-bit integer */
+        /** <p>Unsigned 16-bit integer */
         UINT16,
-        /** Unsigned 32-bit integer */
+        /** <p>Unsigned 32-bit integer */
         UINT32,
-        /** Map type */
+        /** <p>Map type */
         MAP,
-        /** Signed 32-bit integer */
+        /** <p>Signed 32-bit integer */
         INT32,
-        /** Unsigned 64-bit integer */
+        /** <p>Unsigned 64-bit integer */
         UINT64,
-        /** Unsigned 128-bit integer */
+        /** <p>Unsigned 128-bit integer */
         UINT128,
-        /** Array type */
+        /** <p>Array type */
         ARRAY,
-        /** Container type */
+        /** <p>Container type */
         CONTAINER,
-        /** End marker */
+        /** <p>End marker */
         END_MARKER,
-        /** Boolean type */
+        /** <p>Boolean type */
         BOOLEAN,
-        /** Float type */
+        /** <p>Float type */
         FLOAT;
 
         /**
-         * Cached copy of Type.values(), to avoid the array clone on every lookup.
+         * <p>Cached copy of Type.values(), to avoid the array clone on every lookup.
          * Worth about 5000 requests per second on the original author's machine.
          */
         final static Type[] values = Type.values();
 
         /**
-         * Return the data type stored at an index in this enum's declaration order.
+         * <p>Return the data type stored at an index in this enum's declaration order.
          *
          * @param i the zero-based index into the Type values array
          * @return the Type constant at that index
@@ -97,7 +97,7 @@ final class Decoder {
         }
 
         /**
-         * Returns the type described by a control byte.
+         * <p>Returns the type described by a control byte.
          *
          * @param b the control byte to interpret
          * @return the type and its payload size
@@ -108,7 +108,7 @@ final class Decoder {
         }
 
         /**
-         * Determine the data type encoded in the leading bits of a control byte.
+         * <p>Determine the data type encoded in the leading bits of a control byte.
          *
          * @param b the control byte, whose top 3 bits encode the data type
          * @return the type encoded in the top 3 bits of b
@@ -120,7 +120,7 @@ final class Decoder {
     }
 
     /**
-     * Construct a decoder over the data section of a MaxMind DB file.
+     * <p>Construct a decoder over the data section of a MaxMind DB file.
      *
      * @param cache the node cache that pointer indirections resolve through
      * @param buffer the database data section, positioned by the caller
@@ -132,10 +132,10 @@ final class Decoder {
         this.buffer = buffer;
     }
 
-    /** Loader supplying the nodes to be cached. */
+    /** <p>Loader supplying the nodes to be cached. */
     private final NodeCache.Loader cacheLoader = new NodeCache.Loader() {
         /**
-         * Decode the value stored at an offset in the data section.
+         * <p>Decode the value stored at an offset in the data section.
          */
         @Override
         public Object load(int key) throws IOException {
@@ -144,7 +144,7 @@ final class Decoder {
     };
 
     /**
-     * Decode the value stored at an offset in the data section.
+     * <p>Decode the value stored at an offset in the data section.
      *
      * @param offset the position in the data section to decode from
      * @return the decoded value, of the type named by the control byte at that position
@@ -162,7 +162,7 @@ final class Decoder {
     }
 
     /**
-     * Decode the value stored at the buffer's current position.
+     * <p>Decode the value stored at the buffer's current position.
      *
      * @return the decoded value, of the type named by the control byte at the current position
      * @throws IOException if the data at the current position is corrupt
@@ -228,7 +228,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes one value of the given type.
+     * <p>Decodes one value of the given type.
      *
      * @param type the type of the value
      * @param size the payload size from the control byte
@@ -269,7 +269,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a string value.
+     * <p>Decodes a string value.
      *
      * @param size the number of bytes to read
      * @return the decoded text
@@ -284,7 +284,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a 16-bit unsigned integer.
+     * <p>Decodes a 16-bit unsigned integer.
      *
      * @param size the number of bytes to read
      * @return the value, 0 to 65535
@@ -294,7 +294,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a 32-bit signed integer.
+     * <p>Decodes a 32-bit signed integer.
      *
      * @param size the number of bytes to read
      * @return the value, signed 32-bit
@@ -304,7 +304,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a 64-bit signed integer.
+     * <p>Decodes a 64-bit signed integer.
      *
      * @param size the number of bytes to read
      * @return the value, signed 64-bit
@@ -318,7 +318,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a 32-bit unsigned integer.
+     * <p>Decodes a 32-bit unsigned integer.
      *
      * @param size the number of bytes to read
      * @return the value, 0 to 2^32-1
@@ -328,7 +328,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes an integer at the current position.
+     * <p>Decodes an integer at the current position.
      *
      * @param size the number of bytes to read
      * @return the value read
@@ -338,7 +338,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes an integer from a buffer position.
+     * <p>Decodes an integer from a buffer position.
      *
      * @param base the buffer position to read from
      * @param size the number of bytes to read
@@ -349,7 +349,7 @@ final class Decoder {
     }
 
     /**
-     * Assemble a big-endian integer from size bytes of the buffer.
+     * <p>Assemble a big-endian integer from size bytes of the buffer.
      *
      * @param buffer the buffer the bytes are read from, left advanced past them
      * @param base the starting value that the bytes are shifted in on top of
@@ -365,7 +365,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes an arbitrary precision integer.
+     * <p>Decodes an arbitrary precision integer.
      *
      * @param size the number of bytes to read
      * @return the value, always positive
@@ -376,7 +376,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a double value.
+     * <p>Decodes a double value.
      *
      * @param size the number of bytes, must be 8
      * @return the number read
@@ -392,7 +392,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a float value.
+     * <p>Decodes a float value.
      *
      * @param size the number of bytes, must be 4
      * @return the number read
@@ -408,7 +408,7 @@ final class Decoder {
     }
 
     /**
-     * Decodes a boolean value.
+     * <p>Decodes a boolean value.
      *
      * @param size the payload size, 0 for false or 1 for true
      * @return the flag read
@@ -429,7 +429,7 @@ final class Decoder {
     }
 
     /**
-     * Decode an array of size entries from the data section.
+     * <p>Decode an array of size entries from the data section.
      *
      * @param size the number of entries to decode
      * @return modifiable, don't modify it
@@ -447,7 +447,7 @@ final class Decoder {
     }
 
     /**
-     * Decode a map with size key-value entries from the data section.
+     * <p>Decode a map with size key-value entries from the data section.
      *
      * @param size the number of entries to decode
      * @return modifiable, don't modify it
@@ -467,7 +467,7 @@ final class Decoder {
     }
 
     /**
-     * Reads bytes from the current position.
+     * <p>Reads bytes from the current position.
      *
      * @param length the number of bytes to read
      * @return the bytes read
@@ -477,7 +477,7 @@ final class Decoder {
     }
 
     /**
-     * Reads bytes from a buffer position.
+     * <p>Reads bytes from a buffer position.
      *
      * @param buffer the buffer to read from
      * @param length the number of bytes to read

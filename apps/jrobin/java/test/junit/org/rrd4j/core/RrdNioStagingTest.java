@@ -18,7 +18,7 @@ import org.rrd4j.ConsolFun;
 import org.rrd4j.DsType;
 
 /**
- * Tests for the bounded heap area an NIO backend batches its writes through.
+ * <p>Tests for the bounded heap area an NIO backend batches its writes through.
  *
  * <p>The staging area used to be one fixed-name file under the system temporary directory, shared
  * by every backend in the process. Its ownership belonged to whichever process touched it first, so
@@ -34,26 +34,26 @@ import org.rrd4j.DsType;
 public class RrdNioStagingTest {
 
     /**
-     * Runs one throwaway NIO database at a time, created fresh for each test.
+     * <p>Runs one throwaway NIO database at a time, created fresh for each test.
      */
     public RrdNioStagingTest() {}
 
-    /** Name of the datasource the throwaway database holds. */
+    /** <p>Name of the datasource the throwaway database holds. */
     private static final String DS_NAME = "series";
-    /** Step of the throwaway database, in seconds. */
+    /** <p>Step of the throwaway database, in seconds. */
     private static final long STEP = 300;
-    /** Rows in the throwaway database's single archive. */
+    /** <p>Rows in the throwaway database's single archive. */
     private static final int ROWS = 40;
-    /** Wall-clock second the throwaway database ends at. */
+    /** <p>Wall-clock second the throwaway database ends at. */
     private static final long END = 1700000000L;
 
-    /** The database under test, on the NIO backend. */
+    /** <p>The database under test, on the NIO backend. */
     private RrdDb db;
-    /** The file the database is stored in. */
+    /** <p>The file the database is stored in. */
     private File file;
 
     /**
-     * Creates a throwaway NIO-backed database in a temporary file.
+     * <p>Creates a throwaway NIO-backed database in a temporary file.
      *
      * @throws IOException if the file cannot be created
      */
@@ -74,7 +74,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * Closes the database, clears any staging budget a test pinned, and removes the file.
+     * <p>Closes the database, clears any staging budget a test pinned, and removes the file.
      *
      * @throws IOException if the database cannot be closed
      */
@@ -92,6 +92,7 @@ public class RrdNioStagingTest {
     ///////////// the budget
 
     /**
+     * <p>
      * A JVM with less than the floor of free heap does not stage at all: the point of the budget is
      * to stop a stalled flush becoming an allocation failure, so a heap that cannot spare the floor
      * publishes every write as it comes.
@@ -104,7 +105,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * Above the floor the budget is a fixed fraction of what the JVM can still take, so a small
+     * <p>Above the floor the budget is a fixed fraction of what the JVM can still take, so a small
      * heap stages a small batch and a large one stages a large batch without either being asked how
      * many databases happen to be open.
      */
@@ -116,7 +117,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * A server heap does not get an unbounded staging area. What is staged is the delta being
+     * <p>A server heap does not get an unbounded staging area. What is staged is the delta being
      * written rather than the file, so the ceiling costs nothing in the common case and only bites
      * when a flush has stopped running - which is exactly when a huge reservation would be wasted.
      */
@@ -130,7 +131,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * A block that fits the budget exactly is staged; one byte more is not. The boundary is what
+     * <p>A block that fits the budget exactly is staged; one byte more is not. The boundary is what
      * decides whether a write is batched or published on its own, so it has to be the stated one.
      */
     @Test
@@ -145,6 +146,7 @@ public class RrdNioStagingTest {
     ///////////// staging into the file
 
     /**
+     * <p>
      * A staged block is not in the file until the flush, and is in it afterwards - at the offset it
      * was given, not appended.
      *
@@ -170,6 +172,7 @@ public class RrdNioStagingTest {
     }
 
     /**
+     * <p>
      * A block too large for the budget is published on its own rather than pushing the staging area
      * past it, and it lands in the file without waiting for a flush.
      *
@@ -187,7 +190,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * A budget of zero or less hands the decision back to the free-heap calculation rather than
+     * <p>A budget of zero or less hands the decision back to the free-heap calculation rather than
      * shutting staging off, so an embedder that pinned a budget can give it back again.
      *
      * @throws IOException if the block cannot be staged
@@ -206,7 +209,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * A block that no longer fits its mapping is dropped and reported, and the rest of the batch
+     * <p>A block that no longer fits its mapping is dropped and reported, and the rest of the batch
      * still lands. Throwing instead would end the scheduled flush that runs this, which is how a
      * single bad offset once stopped every later write to the file.
      *
@@ -229,7 +232,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * Closing the database publishes what is still staged, so a batch never has to wait for its
+     * <p>Closing the database publishes what is still staged, so a batch never has to wait for its
      * period to be seen in the file.
      *
      * @throws IOException if a block cannot be staged
@@ -246,7 +249,7 @@ public class RrdNioStagingTest {
     }
 
     /**
-     * Reads raw bytes back out of the file behind the database.
+     * <p>Reads raw bytes back out of the file behind the database.
      *
      * @param offset where in the file to start
      * @param length how many bytes to read

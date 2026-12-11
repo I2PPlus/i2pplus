@@ -16,7 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Advise the router that the endpoint is blinded.
+ * <p>Advise the router that the endpoint is blinded.
  * Client to router. There is no reply.
  * Preliminary - subject to change -
  * See proposal 123.
@@ -27,56 +27,56 @@ import java.io.InputStream;
  * @since 0.9.43, do not send to routers older than 0.9.43
  */
 public class BlindingInfoMessage extends I2CPMessageImpl {
-    /** The message type. */
+    /** <p>The message type. */
     public static final int MESSAGE_TYPE = 42;
 
-    /** The session id of the blinded destination. */
+    /** <p>The session id of the blinded destination. */
     private SessionId _sessionId;
-    /** The endpoint type of the blinded destination. */
+    /** <p>The endpoint type of the blinded destination. */
     private int _endpointType;
-    /** The authorization type of the destination. */
+    /** <p>The authorization type of the destination. */
     private int _authType;
-    /** The signature type of the blinded key. */
+    /** <p>The signature type of the blinded key. */
     private SigType _blindType;
-    /** When the blind data expires. */
+    /** <p>When the blind data expires. */
     private long _expiration;
-    /** The hash of the blinded destination. */
+    /** <p>The hash of the blinded destination. */
     private Hash _hash;
-    /** The host offering the destination. */
+    /** <p>The host offering the destination. */
     private String _host;
-    /** The blinded destination. */
+    /** <p>The blinded destination. */
     private Destination _dest;
-    /** The blinded signing public key. */
+    /** <p>The blinded signing public key. */
     private SigningPublicKey _pubkey;
-    /** The authorization private key, if any. */
+    /** <p>The authorization private key, if any. */
     private PrivateKey _privkey;
-    /** The secret code required to use the destination. */
+    /** <p>The secret code required to use the destination. */
     private String _secret;
-    /** The blind data built from the message. */
+    /** <p>The blind data built from the message. */
     private BlindData _blindData;
 
-    /** Mask of the authorization type bits. */
+    /** <p>Mask of the authorization type bits. */
     private static final int FLAG_AUTH = 0x0f;
-    /** Flag that a secret code is required. */
+    /** <p>Flag that a secret code is required. */
     private static final int FLAG_SECRET = 0x10;
 
-    /** Endpoint type for hash. */
+    /** <p>Endpoint type for hash. */
     public static final int TYPE_HASH = 0;
 
-    /** Endpoint type for hostname. */
+    /** <p>Endpoint type for hostname. */
     public static final int TYPE_HOST = 1;
 
-    /** Endpoint type for destination. */
+    /** <p>Endpoint type for destination. */
     public static final int TYPE_DEST = 2;
 
-    /** Endpoint type for key. */
+    /** <p>Endpoint type for key. */
     public static final int TYPE_KEY = 3;
 
-    /** Creates an empty BlindingInfoMessage for reading. */
+    /** <p>Creates an empty BlindingInfoMessage for reading. */
     public BlindingInfoMessage() {}
 
     /**
-     * This is the constructor used by I2CP client-side.
+     * <p>This is the constructor used by I2CP client-side.
      * Will create a DEST or KEY message type, depending on whether
      * BlindData has the full destination.
      *
@@ -101,7 +101,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * HASH not supported by router and may not be useful.
+     * <p>HASH not supported by router and may not be useful.
      *
      * @param h destination {@link Hash}, must be non-null
      * @param id the session ID
@@ -122,7 +122,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * HOST not supported by router and may not be useful.
+     * <p>HOST not supported by router and may not be useful.
      *
      * @param h endpoint hostname, must be non-null
      * @param id the session ID
@@ -143,7 +143,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Creates a BlindingInfoMessage for a destination.
+     * <p>Creates a BlindingInfoMessage for a destination.
      *
      * @param d the destination being blinded, must be non-null
      * @param id the session ID
@@ -164,7 +164,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Creates a BlindingInfoMessage for a signing public key.
+     * <p>Creates a BlindingInfoMessage for a signing public key.
      *
      * @param s the signing public key
      * @param id the session ID
@@ -183,7 +183,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Builds the message from its parsed parts.
+     * <p>Builds the message from its parsed parts.
      *
      * @param id the session id of the destination
      * @param expiration when the blind data expires
@@ -208,7 +208,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the session ID for this message.
+     * <p>Returns the session ID for this message.
      *
      * @return the session ID
      */
@@ -217,7 +217,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      */
     @Override
     public SessionId sessionId() {
@@ -225,7 +225,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the timeout for the blinding info.
+     * <p>Gets the timeout for the blinding info.
      *
      * @return ms 1 to 2**32 - 1
      */
@@ -234,7 +234,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the authentication type.
+     * <p>Gets the authentication type.
      *
      * @return 0 (none), 1 (DH), 3 (PSK)
      */
@@ -243,7 +243,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * The endpoint type selector.
+     * <p>The endpoint type selector.
      *
      * @return 0 (hash) or 1 (host) or 2 (dest) or 3 (key)
      */
@@ -252,7 +252,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the hash for hash-type endpoints.
+     * <p>Gets the hash for hash-type endpoints.
      *
      * @return only valid if endpoint type == 0 or 2
      */
@@ -261,7 +261,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the hostname for host-type endpoints.
+     * <p>Gets the hostname for host-type endpoints.
      *
      * @return only valid if endpoint type == 1
      */
@@ -270,7 +270,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the destination for dest-type endpoints.
+     * <p>Gets the destination for dest-type endpoints.
      *
      * @return only valid if endpoint type == 2
      */
@@ -279,7 +279,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the signing public key for key-type endpoints.
+     * <p>Gets the signing public key for key-type endpoints.
      *
      * @return only valid if endpoint type == 2 or 3
      */
@@ -288,7 +288,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the private key for key-type endpoints.
+     * <p>Gets the private key for key-type endpoints.
      *
      * @return private key or null
      */
@@ -297,7 +297,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the secret for PSK authentication.
+     * <p>Gets the secret for PSK authentication.
      *
      * @return secret or null
      */
@@ -306,7 +306,7 @@ public class BlindingInfoMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the computed blind data.
+     * <p>Gets the computed blind data.
      *
      * @return blind data or null if not enough info
      */

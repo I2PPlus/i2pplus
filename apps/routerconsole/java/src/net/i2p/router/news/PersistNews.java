@@ -24,7 +24,7 @@ import org.cybergarage.xml.ParserException;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Handles persistent storage and retrieval of news entries to/from disk.
+ * <p>Handles persistent storage and retrieval of news entries to/from disk.
  * <p>
  * Manages individual news entries stored in separate compressed
  * XML files named with UUID-based file names. Provides
@@ -39,24 +39,24 @@ import java.nio.charset.StandardCharsets;
  */
 class PersistNews {
     /**
-     * Never instantiated; every operation on this class is static.
+     * <p>Never instantiated; every operation on this class is static.
      */
     PersistNews() {}
 
     /**
-     * Name of the directory under the cache directory the saved news items live in -
+     * <p>Name of the directory under the cache directory the saved news items live in -
      * copies of what the feed published, so they are cache, not state.
      */
     private static final String DIR = "news";
-    /** Start of a saved news item's name. */
+    /** <p>Start of a saved news item's name. */
     private static final String PFX = "news-";
-    /** End of a saved news item's name. */
+    /** <p>End of a saved news item's name. */
     private static final String SFX = ".xml.gz";
-    /** Opening of each saved news item. */
+    /** <p>Opening of each saved news item. */
     private static final String XML_START = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
 
     /**
-     * Store each entry.
+     * <p>Store each entry.
      * Old entries are always overwritten, as they may change even without the updated date changing.
      *
      * @param ctx the router context
@@ -105,7 +105,7 @@ class PersistNews {
     }
 
     /**
-     * This does not check for any missing values.
+     * <p>This does not check for any missing values.
      * Any fields in any NewsEntry may be null.
      * Content is not sanitized by {@link NewsXMLParser} here, do that before storing.
      *
@@ -155,7 +155,7 @@ class PersistNews {
     }
 
     /**
-     * This does not check for any missing values.
+     * <p>This does not check for any missing values.
      * Any fields in any NewsEntry may be null.
      * Content is not sanitized by NewsXMLParser here, do that before storing.
      *
@@ -224,7 +224,7 @@ class PersistNews {
     }
 
     /**
-     * Unused for now, as we don't have any way to remember it's deleted.
+     * <p>Unused for now, as we don't have any way to remember it's deleted.
      *
      * @param ctx the router context
      * @param entry the news entry to delete
@@ -242,7 +242,7 @@ class PersistNews {
     }
 
     /**
-     * Non-null.
+     * <p>Non-null.
      *
      * @param ctx the context whose SHA-256 implementation hashes the id
      * @param id non-null

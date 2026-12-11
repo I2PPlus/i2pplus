@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests for {@link ClientPeerSelector#pruneStalePreConnect} (LEAK-02). The
+ * <p>Tests for {@link ClientPeerSelector#pruneStalePreConnect} (LEAK-02). The
  * pre-connect map is keyed by peer hash and was never pruned in production, so
  * it grew with every distinct peer the router pre-connected to over its
  * lifetime. The sweep drops entries past the cooldown, which can never be read
@@ -30,7 +30,7 @@ public class ClientPeerSelectorPreConnectPruneTest {
         return Hash.create(data);
     }
 
-    /** Entries older than the cooldown are dropped; fresh ones survive. */
+    /** <p>Entries older than the cooldown are dropped; fresh ones survive. */
     @Test
     public void testPrunesStaleKeepsFresh() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -44,7 +44,7 @@ public class ClientPeerSelectorPreConnectPruneTest {
         assertTrue("stale entry must be dropped", !map.containsKey(stale));
     }
 
-    /** Boundary: an entry exactly at the cooldown is no longer "recently connected". */
+    /** <p>Boundary: an entry exactly at the cooldown is no longer "recently connected". */
     @Test
     public void testBoundaryExactlyCooldownPruned() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -54,7 +54,7 @@ public class ClientPeerSelectorPreConnectPruneTest {
         assertEquals("exactly at the cooldown is pruned", 1, removed);
     }
 
-    /** Boundary: one millisecond inside the cooldown is kept. */
+    /** <p>Boundary: one millisecond inside the cooldown is kept. */
     @Test
     public void testBoundaryInsideCooldownKept() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -65,7 +65,7 @@ public class ClientPeerSelectorPreConnectPruneTest {
         assertTrue(map.containsKey(inside));
     }
 
-    /** An empty map is a no-op. */
+    /** <p>An empty map is a no-op. */
     @Test
     public void testEmptyMap() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();

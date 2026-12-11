@@ -9,7 +9,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The pure decisions behind a rejected LeaseSet store: how long the key stays
+ * <p>The pure decisions behind a rejected LeaseSet store: how long the key stays
  * rejected, how the rejection is reported, and what the failure line adds when
  * its own two hashes look identical.
  * <p>
@@ -30,11 +30,11 @@ import org.junit.Test;
  */
 public class StoreRejectionDecisionTest {
 
-    /** A fixed instant for every window boundary in these tests. */
+    /** <p>A fixed instant for every window boundary in these tests. */
     private static final long NOW = 1_700_000_000_000L;
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -43,7 +43,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * A key that was never rejected is not held rejected, and the null entry
+     * <p>A key that was never rejected is not held rejected, and the null entry
      * the map returns for it is the whole signal.
      *
      * @since 0.9.72+
@@ -54,7 +54,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The window is open until its expiry instant and closed at it: the entry
+     * <p>The window is open until its expiry instant and closed at it: the entry
      * is dropped from the map on the first read after it lapses.
      *
      * @since 0.9.72+
@@ -70,7 +70,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The window is 30 minutes: long enough to break a re-probe loop that runs
+     * <p>The window is 30 minutes: long enough to break a re-probe loop that runs
      * once a probe interval, and short enough that a destination which
      * republishes a good LeaseSet is reachable again well inside its own
      * 90-minute lifetime.
@@ -87,7 +87,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * One key per destination: the rejection belongs to the destination, so a
+     * <p>One key per destination: the rejection belongs to the destination, so a
      * destination whose LeaseSet is refused never hides behind another's
      * counter, and the same destination keeps one counter across occurrences.
      *
@@ -105,7 +105,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * When the two 8-character forms the failure line prints are the same while
+     * <p>When the two 8-character forms the failure line prints are the same while
      * the bytes are not, the line says so and names where they part company -
      * the reader cannot tell a coincidence of truncation from a wrong line
      * otherwise. No full 52-character form is printed: it is the byte offset
@@ -124,7 +124,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * Two hashes that really are the same 32 bytes, refused even though the key
+     * <p>Two hashes that really are the same 32 bytes, refused even though the key
      * check is what failed. The line has to say the hashes agree rather than
      * leave a reader to compare 52 characters by eye and conclude the key check
      * is broken.
@@ -145,7 +145,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The live case: a LeaseSet expired 39h ago. The key check passed, so the
+     * <p>The live case: a LeaseSet expired 39h ago. The key check passed, so the
      * reason on the first line is the whole story and the hash clause adds
      * nothing - 4 of these in one log set, each spending three lines to repeat
      * a destination the line had already named.
@@ -160,7 +160,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The verdict is about bytes, not the rendered forms: hashes that part
+     * <p>The verdict is about bytes, not the rendered forms: hashes that part
      * company at byte 7 say byte 7, which tells a real difference from a
      * truncated rendering.
      *
@@ -179,7 +179,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * When the short forms already differ, the failure line says everything it
+     * <p>When the short forms already differ, the failure line says everything it
      * needs to and the clause adds nothing.
      *
      * @since 0.9.72+
@@ -192,7 +192,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The premise the finding rests on: a base32 form cannot outlive a change
+     * <p>The premise the finding rests on: a base32 form cannot outlive a change
      * to byte 0 without changing, because its first character is the top five
      * bits of that byte and its second carries the other three. So a failure
      * line printing one form twice beside "first difference at byte 0" is
@@ -211,7 +211,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The live case: the key's form was rendered long before the store was
+     * <p>The live case: the key's form was rendered long before the store was
      * refused, and its backing array was rewritten in between, so the two forms
      * agree while the bytes do not. The line has to name which side is out of
      * date, and it must not accuse the side that is honest.
@@ -233,7 +233,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The first line is rendered from live bytes, so a key whose array was
+     * <p>The first line is rendered from live bytes, so a key whose array was
      * rewritten is named by what it holds now - the contradiction the cached
      * forms produced never reaches the log.
      *
@@ -251,7 +251,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * A hash whose cached form still matches its bytes is not reported as
+     * <p>A hash whose cached form still matches its bytes is not reported as
      * stale, so an ordinary mismatch stays the one row that names the byte.
      *
      * @since 0.9.72+
@@ -269,7 +269,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * When both sides were rewritten, one row says so - the reader has to know
+     * <p>When both sides were rewritten, one row says so - the reader has to know
      * neither form on the line can be trusted.
      *
      * @since 0.9.72+
@@ -288,7 +288,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * Every row the clause adds is an emitted line, so none of them may pass
+     * <p>Every row the clause adds is an emitted line, so none of them may pass
      * the house limit - the 52-character forms this clause used to print ran
      * past it on their own.
      *
@@ -314,7 +314,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * Runs the clause builder the store-failure line appends to.
+     * <p>Runs the clause builder the store-failure line appends to.
      *
      * @param key the key the LeaseSet was stored under
      * @param ls the hash the LeaseSet carries, may be null
@@ -327,7 +327,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The row the clause adds when the two printed forms match but the bytes do
+     * <p>The row the clause adds when the two printed forms match but the bytes do
      * not - spelled out here so the assertions stay one line.
      *
      * @param at the byte where the two hashes part company
@@ -339,7 +339,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * The row naming one side's rendering as out of date.
+     * <p>The row naming one side's rendering as out of date.
      *
      * @param who the side whose cached form no longer describes its bytes
      * @return the continuation row the clause is expected to produce
@@ -350,7 +350,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * A hash whose first byte is given and the rest zero, so its 8-character
+     * <p>A hash whose first byte is given and the rest zero, so its 8-character
      * short form is fixed by that byte and the four that follow it.
      *
      * @param first the first byte of the hash
@@ -363,7 +363,7 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * A hash sharing the first five bytes of {@link #hash(int)}, so the same
+     * <p>A hash sharing the first five bytes of {@link #hash(int)}, so the same
      * short form, but differing in the tail - which is what makes the two
      * hashes unequal while their short forms match.
      *

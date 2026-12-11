@@ -58,13 +58,13 @@ import com.sun.tools.javac.util.Assert;
 import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 
 /**
- * Implementation of DocFileFactory using a {@link StandardJavaFileManager}.
+ * <p>Implementation of DocFileFactory using a {@link StandardJavaFileManager}.
  */
 class StandardDocFileFactory extends DocFileFactory {
     private final StandardJavaFileManager fileManager;
 
     /**
-     * The directory the documentation is written to, resolved once when the output
+     * <p>The directory the documentation is written to, resolved once when the output
      * location is set. Volatile because pages are written by several threads and each
      * one reads this to place its own file.
      */
@@ -146,12 +146,12 @@ class StandardDocFileFactory extends DocFileFactory {
     class StandardDocFile extends DocFile {
         private final Path file;
 
-        /** Create a StandardDocFile for a given file. */
+        /** <p>Create a StandardDocFile for a given file. */
         StandardDocFile(Path file) {
             this.file = file;
         }
 
-        /** Create a StandardDocFile for a given location and relative path. */
+        /** <p>Create a StandardDocFile for a given location and relative path. */
         StandardDocFile(Location location, DocPath path) {
             super(location, path);
             Assert.check(location == DocumentationTool.Location.DOCUMENTATION_OUTPUT);
@@ -164,7 +164,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Open an input stream for the file.
+         * <p>Open an input stream for the file.
          *
          * @throws DocFileIOException if there is a problem while opening stream
          */
@@ -179,7 +179,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Open an output stream for the file.
+         * <p>Open an output stream for the file.
          * The file must have been created with a location of
          * {@link DocumentationTool.Location#DOCUMENTATION_OUTPUT} and a corresponding relative path.
          *
@@ -198,7 +198,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Open an writer for the file, using the encoding (if any) given in the
+         * <p>Open an writer for the file, using the encoding (if any) given in the
          * doclet configuration.
          * The file must have been created with a location of
          * {@link DocumentationTool.Location#DOCUMENTATION_OUTPUT} and a corresponding relative path.
@@ -221,7 +221,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Open a reader for a stream of bytes, using the encoding (if any) given
+         * <p>Open a reader for a stream of bytes, using the encoding (if any) given
          * in the doclet configuration - the same one {@link #openWriter()}
          * encodes with. Not tied to this file's location, since the stream is
          * supplied rather than opened here.
@@ -238,55 +238,55 @@ class StandardDocFileFactory extends DocFileFactory {
                     : new InputStreamReader(in, docencoding);
         }
 
-        /** Return true if the file can be read. */
+        /** <p>Return true if the file can be read. */
         @Override
         public boolean canRead() {
             return Files.isReadable(file);
         }
 
-        /** Return true if the file can be written. */
+        /** <p>Return true if the file can be written. */
         @Override
         public boolean canWrite() {
             return Files.isWritable(file);
         }
 
-        /** Return true if the file exists. */
+        /** <p>Return true if the file exists. */
         @Override
         public boolean exists() {
             return Files.exists(file);
         }
 
-        /** Return the base name (last component) of the file name. */
+        /** <p>Return the base name (last component) of the file name. */
         @Override
         public String getName() {
             return file.getFileName().toString();
         }
 
-        /** Return the file system path for this file. */
+        /** <p>Return the file system path for this file. */
         @Override
         public String getPath() {
             return file.toString();
         }
 
-        /** Return true is file has an absolute path name. */
+        /** <p>Return true is file has an absolute path name. */
         @Override
         public boolean isAbsolute() {
             return file.isAbsolute();
         }
 
-        /** Return true is file identifies a directory. */
+        /** <p>Return true is file identifies a directory. */
         @Override
         public boolean isDirectory() {
             return Files.isDirectory(file);
         }
 
-        /** Return true is file identifies a file. */
+        /** <p>Return true is file identifies a file. */
         @Override
         public boolean isFile() {
             return Files.isRegularFile(file);
         }
 
-        /** Return true if this file is the same as another. */
+        /** <p>Return true if this file is the same as another. */
         @Override
         public boolean isSameFile(DocFile other) {
             if (!(other instanceof StandardDocFile))
@@ -299,7 +299,7 @@ class StandardDocFileFactory extends DocFileFactory {
             }
         }
 
-        /** If the file is a directory, list its contents. */
+        /** <p>If the file is a directory, list its contents. */
         @Override
         public Iterable<DocFile> list() throws DocFileIOException {
             List<DocFile> files = new ArrayList<>();
@@ -313,7 +313,7 @@ class StandardDocFileFactory extends DocFileFactory {
             return files;
         }
 
-        /** Create the file as a directory, including any parent directories. */
+        /** <p>Create the file as a directory, including any parent directories. */
         @Override
         public boolean mkdirs() {
             try {
@@ -325,7 +325,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Derive a new file by resolving a relative path against this file.
+         * <p>Derive a new file by resolving a relative path against this file.
          * The new file will inherit the configuration and location of this file
          * If this file has a path set, the new file will have a corresponding
          * new path.
@@ -336,7 +336,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Derive a new file by resolving a relative path against this file.
+         * <p>Derive a new file by resolving a relative path against this file.
          * The new file will inherit the configuration and location of this file
          * If this file has a path set, the new file will have a corresponding
          * new path.
@@ -351,7 +351,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Resolve a relative file against the given output location.
+         * <p>Resolve a relative file against the given output location.
          * @param locn Currently, only
          * {@link DocumentationTool.Location#DOCUMENTATION_OUTPUT} is supported.
          */
@@ -362,7 +362,7 @@ class StandardDocFileFactory extends DocFileFactory {
             return new StandardDocFile(getDestDir().resolve(file));
         }
 
-        /** Return a string to identify the contents of this object,
+        /** <p>Return a string to identify the contents of this object,
          * for debugging purposes.
          */
         @Override
@@ -383,7 +383,7 @@ class StandardDocFileFactory extends DocFileFactory {
         }
 
         /**
-         * Opens this file for writing, first making sure the directory it lives in
+         * <p>Opens this file for writing, first making sure the directory it lives in
          * exists.
          *
          * <p>The javac file manager is not asked for the file. It would split the path

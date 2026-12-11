@@ -9,7 +9,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * The three decisions the ban table makes over ban causes and GeoIP country
+ * <p>The three decisions the ban table makes over ban causes and GeoIP country
  * codes, all of which compare ASCII keywords against text a peer or a lookup
  * wrote.
  *
@@ -25,11 +25,11 @@ import org.junit.Test;
  */
 public class BanlistRendererCauseTest {
 
-    /** Runs the cause decisions; the renderer holds no state of its own here. */
+    /** <p>Runs the cause decisions; the renderer holds no state of its own here. */
     public BanlistRendererCauseTest() {}
 
     /**
-     * A hash ban is left out of the router table: the Blocklist bans addresses
+     * <p>A hash ban is left out of the router table: the Blocklist bans addresses
      * by hash and writes "Hash: &lt;address&gt;" into the cause, translated, so
      * the keyword is the only part of it that stays in English.
      */
@@ -40,7 +40,7 @@ public class BanlistRendererCauseTest {
     }
 
     /**
-     * The detector's own cause holds "hash" as well and is the one that stays
+     * <p>The detector's own cause holds "hash" as well and is the one that stays
      * in, because a router banned by the pattern detector is still a router.
      */
     @Test
@@ -50,7 +50,7 @@ public class BanlistRendererCauseTest {
     }
 
     /**
-     * A cause with no "hash" in it is an ordinary ban, and a null cause never
+     * <p>A cause with no "hash" in it is an ordinary ban, and a null cause never
      * reaches these decisions - the caller skips those entries first.
      */
     @Test
@@ -61,7 +61,7 @@ public class BanlistRendererCauseTest {
     }
 
     /**
-     * A floodfill ban is one whose cause says floodfill, or whose router's
+     * <p>A floodfill ban is one whose cause says floodfill, or whose router's
      * capabilities carry the floodfill flag. That flag is the lower-case
      * <code>f</code>; the upper-case <code>F</code> is a different capability
      * and does not make a peer a floodfill.
@@ -74,7 +74,7 @@ public class BanlistRendererCauseTest {
     }
 
     /**
-     * Neither half is enough on its own: a cause that does not mention a
+     * <p>Neither half is enough on its own: a cause that does not mention a
      * floodfill and a peer without the flag is not a floodfill ban, and unknown
      * capabilities are not a floodfill either.
      */
@@ -87,7 +87,7 @@ public class BanlistRendererCauseTest {
     }
 
     /**
-     * A GeoIP country code is lower-cased for the flag image and the table's
+     * <p>A GeoIP country code is lower-cased for the flag image and the table's
      * sort key, and a lookup that knows nothing is "xx" - the same value the
      * renderer falls back to, so the flag and the sort order agree.
      */
@@ -102,7 +102,7 @@ public class BanlistRendererCauseTest {
     }
 
     /**
-     * Under a Turkish default locale "IL".toLowerCase() is a dotless ı, which
+     * <p>Under a Turkish default locale "IL".toLowerCase() is a dotless ı, which
      * names no flag image and no country name - the ban table would show an
      * empty flag cell for every Israeli peer.
      */
@@ -120,7 +120,7 @@ public class BanlistRendererCauseTest {
     }
 
     /**
-     * The cause keywords are ASCII, so the two cause decisions have to read the
+     * <p>The cause keywords are ASCII, so the two cause decisions have to read the
      * same under a Turkish default locale as they do here.
      */
     @Test

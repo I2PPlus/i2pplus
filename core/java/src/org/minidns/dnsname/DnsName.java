@@ -24,6 +24,7 @@ import org.minidns.idna.MiniDnsIdna;
 import org.minidns.util.SafeCharSequence;
 
 /**
+ * <p>
  * A DNS name, also called "domain name". A DNS name consists of multiple 'labels' (see {@link DnsLabel}) and is subject to certain restrictions (see
  * for example <a href="https://tools.ietf.org/html/rfc3696#section-2">RFC 3696 § 2.</a>).
  * <p>
@@ -48,88 +49,89 @@ import org.minidns.util.SafeCharSequence;
  */
 public final class DnsName extends SafeCharSequence implements Serializable, Comparable<DnsName> {
 
-    /** Serial version of the serialized form. */
+    /** <p>Serial version of the serialized form. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Regex matching label separator dots.
+     * <p>Regex matching label separator dots.
      *
      * @see <a href="https://www.ietf.org/rfc/rfc3490.txt">RFC 3490 § 3.1 1.</a>
      */
     private static final String LABEL_SEP_REGEX = "[.\u3002\uFF0E\uFF61]";
 
     /**
-     * See <a href="https://tools.ietf.org/html/rfc1035">RFC 1035 § 2.3.4.</a>
+     * <p>See <a href="https://tools.ietf.org/html/rfc1035">RFC 1035 § 2.3.4.</a>
      */
     static final int MAX_DNSNAME_LENGTH_IN_OCTETS = 255;
 
     /**
-     * Largest number of labels a DNS name may carry.
+     * <p>Largest number of labels a DNS name may carry.
      */
     public static final int MAX_LABELS = 128;
 
     /**
-     * The root name, written as a lone dot.
+     * <p>The root name, written as a lone dot.
      */
     public static final DnsName ROOT = new DnsName(".");
 
     /**
-     * The reverse lookup zone for IPv4 addresses.
+     * <p>The reverse lookup zone for IPv4 addresses.
      */
     public static final DnsName IN_ADDR_ARPA = new DnsName("in-addr.arpa");
 
     /**
-     * IP6_ARPA.
+     * <p>IP6_ARPA.
      */
     public static final DnsName IP6_ARPA = new DnsName("ip6.arpa");
 
     /**
-     * Whether or not the DNS name is validated on construction.
+     * <p>Whether or not the DNS name is validated on construction.
      */
     public static boolean VALIDATE = true;
 
     /**
-     * The DNS name in ASCII Compatible Encoding (ACE).
+     * <p>The DNS name in ASCII Compatible Encoding (ACE).
      */
     public final String ace;
 
     /**
+     * <p>
      * The DNS name in raw format, i.e. as it was received from the remote server. This means that compared to
      * {@link #ace}, this String may not be lower-cased.
      */
     private final String rawAce;
 
-    /** Cached wire format of the name. */
+    /** <p>Cached wire format of the name. */
     private transient byte[] bytes;
 
-    /** Cached wire format including the root label. */
+    /** <p>Cached wire format including the root label. */
     private transient byte[] rawBytes;
 
-    /** Cached internationalized form of the name. */
+    /** <p>Cached internationalized form of the name. */
     private transient String idn;
 
-    /** Cached domain part of the name. */
+    /** <p>Cached domain part of the name. */
     private transient String domainpart;
 
-    /** Cached host part of the name. */
+    /** <p>Cached host part of the name. */
     private transient String hostpart;
 
     /**
-     * The labels in <b>reverse</b> order.
+     * <p>The labels in <b>reverse</b> order.
      */
     private transient DnsLabel[] labels;
 
-    /** Cached labels of the name. */
+    /** <p>Cached labels of the name. */
     private transient DnsLabel[] rawLabels;
 
-    /** Cached hash code, 0 until computed. */
+    /** <p>Cached hash code, 0 until computed. */
     private transient int hashCode;
 
-    /** Size */
+    /** <p>Size */
     private int size = -1;
 
     /**
-     * Builds a name from a unicode string.
+     * <p>Builds a name from a unicode string.
      *
      * @param name the name to parse
      */
@@ -138,7 +140,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Builds a name from a string in either form.
+     * <p>Builds a name from a string in either form.
      *
      * @param name the name to parse
      * @param inAce true if the name is already ACE encoded
@@ -175,7 +177,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Builds a name from its labels.
+     * <p>Builds a name from its labels.
      *
      * @param rawLabels the labels of the name
      * @param validateMaxDnsnameLength true to check the total length
@@ -204,7 +206,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Joins the labels into one name.
+     * <p>Joins the labels into one name.
      *
      * @param labels the labels to join
      * @param stringLength the expected length of the result
@@ -220,7 +222,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Checks the name against the DNS length limit.
+     * <p>Checks the name against the DNS length limit.
      *
      * @throws IllegalArgumentException if the name is too long
      */
@@ -232,7 +234,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Write the binary domain name to the stream, length-prefixing each label and
+     * <p>Write the binary domain name to the stream, length-prefixing each label and
      * terminating with the root byte.
      *
      * @param os the stream to write the binary domain name to
@@ -244,7 +246,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Serialize a domain name under IDN rules.
+     * <p>Serialize a domain name under IDN rules.
      *
      * @return The binary domain name representation.
      */
@@ -254,7 +256,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Binary form built from the raw labels rather than the IDN-normalised ones, so
+     * <p>Binary form built from the raw labels rather than the IDN-normalised ones, so
      * uppercase letters received over the wire are preserved.
      *
      * @return a copy of the binary domain name built from the raw labels
@@ -268,7 +270,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
         return rawBytes.clone();
     }
 
-    /** Computes the cached wire form of the name. */
+    /** <p>Computes the cached wire form of the name. */
     private void setBytesIfRequired() {
         if (bytes != null) return;
 
@@ -277,7 +279,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Encodes the labels in the wire format.
+     * <p>Encodes the labels in the wire format.
      *
      * @param labels the labels to encode
      * @return the encoded name
@@ -295,7 +297,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
         return baos.toByteArray();
     }
 
-    /** Computes the cached labels of the name. */
+    /** <p>Computes the cached labels of the name. */
     private void setLabelsIfRequired() {
         if (labels != null && rawLabels != null) return;
 
@@ -309,7 +311,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Splits an ACE name into its labels.
+     * <p>Splits an ACE name into its labels.
      *
      * @param ace the name in ACE form
      * @return the labels found
@@ -333,7 +335,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Return the ACE (ASCII Compatible Encoding) version of this DNS name. Note
+     * <p>Return the ACE (ASCII Compatible Encoding) version of this DNS name. Note
      * that this method may return a String containing null bytes. Those Strings are
      * notoriously difficult to handle from a security perspective. Therefore it is
      * recommended to use {@link #toString} instead, which will return a sanitized
@@ -347,7 +349,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Returns the raw ACE version of this DNS name. That is, the version as it was
+     * <p>Returns the raw ACE version of this DNS name. That is, the version as it was
      * received over the wire. Most notably, this version may include uppercase
      * letters.
      *
@@ -362,7 +364,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Decodes the ACE form into Unicode, caching the result.
+     * <p>Decodes the ACE form into Unicode, caching the result.
      *
      * @return the Unicode form of this name, decoded from its ACE representation
      */
@@ -374,7 +376,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * The domain part of the name, in ACE form.
+     * <p>The domain part of the name, in ACE form.
      *
      * @return the domain part, ACE encoded
      */
@@ -384,7 +386,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * The host part of the name, in ACE form.
+     * <p>The host part of the name, in ACE form.
      *
      * @return the host part, ACE encoded
      */
@@ -394,7 +396,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Fetches the label at the far left of this name.
+     * <p>Fetches the label at the far left of this name.
      *
      * @return the leftmost label of this name, which is its host part
      */
@@ -403,7 +405,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
         return labels[labels.length - 1];
     }
 
-    /** Computes the cached host and domain parts. */
+    /** <p>Computes the cached host and domain parts. */
     private void setHostnameAndDomainpartIfRequired() {
         if (hostpart != null) return;
 
@@ -417,7 +419,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Computes the encoded length of this name, caching the result.
+     * <p>Computes the encoded length of this name, caching the result.
      *
      * @return the length in octets this name occupies in wire format, counting each label's length
      *         prefix and the terminating root byte
@@ -433,11 +435,11 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
         return size;
     }
 
-    /** Cached printable form of the name. */
+    /** <p>Cached printable form of the name. */
     private transient String safeToStringRepresentation;
 
     /**
-     * Renders this name in dotted presentation format.
+     * <p>Renders this name in dotted presentation format.
      */
     @Override
     public String toString() {
@@ -465,7 +467,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Wraps a name given in presentation format.
+     * <p>Wraps a name given in presentation format.
      *
      * @param name the domain name in presentation format, which is converted to ACE
      * @return the DNS name wrapping that presentation form
@@ -475,7 +477,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Wraps a name given in presentation format.
+     * <p>Wraps a name given in presentation format.
      *
      * @param name the domain name in presentation format, which is converted to ACE
      * @return the DNS name wrapping that presentation form
@@ -485,6 +487,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
+     * <p>
      * Create a DNS name by "concatenating" the child under the parent name. The child can also be seen as the "left"
      * part of the resulting DNS name and the parent is the "right" part.
      * <p>
@@ -507,7 +510,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Places one text label directly under the given parent name.
+     * <p>Places one text label directly under the given parent name.
      *
      * @param child the text of the single label to place directly under parent
      * @param parent the DNS name supplying the labels to the right of the child
@@ -519,7 +522,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Places one label directly under the given parent name.
+     * <p>Places one label directly under the given parent name.
      *
      * @param child the label to place directly under parent
      * @param parent the DNS name supplying the labels to the right of the child
@@ -535,7 +538,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Places a two-label run under the given parent name.
+     * <p>Places a two-label run under the given parent name.
      *
      * @param grandchild the label to place directly under child
      * @param child the label to place between grandchild and parent
@@ -553,7 +556,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Joins any number of names into a single one with a dot between them.
+     * <p>Joins any number of names into a single one with a dot between them.
      *
      * @param nameComponents the DNS names to concatenate, ordered leftmost (child) to rightmost (parent)
      * @return the single DNS name formed by joining the components with a dot
@@ -577,7 +580,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Builds a name from labels supplied top-level first.
+     * <p>Builds a name from labels supplied top-level first.
      *
      * @param parts the labels in reverse order, so parts[0] is the top-level domain label
      * @return the DNS name made of those labels, caching a lowercase variant of each
@@ -589,7 +592,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Parse a domain name starting at the current offset and moving the input
+     * <p>Parse a domain name starting at the current offset and moving the input
      * stream pointer past this domain name (even if cross references occur).
      *
      * @param dis  The input stream.
@@ -619,7 +622,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Parse a domain name starting at the given offset.
+     * <p>Parse a domain name starting at the given offset.
      *
      * @param data   The raw data.
      * @param offset the index into data at which this domain name starts
@@ -650,7 +653,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Orders names by their ACE form.
+     * <p>Orders names by their ACE form.
      */
     @Override
     public int compareTo(DnsName other) {
@@ -658,7 +661,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Compares two names by their encoded bytes.
+     * <p>Compares two names by their encoded bytes.
      */
     @Override
     public boolean equals(Object other) {
@@ -675,7 +678,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Hashes the encoded bytes, caching the result.
+     * <p>Hashes the encoded bytes, caching the result.
      */
     @Override
     public int hashCode() {
@@ -687,7 +690,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Tests whether exactly one label of this name sits above the given parent.
+     * <p>Tests whether exactly one label of this name sits above the given parent.
      *
      * @param parent the candidate ancestor name to compare this name against
      * @return true if this name carries exactly one label more than parent and shares its remaining labels
@@ -707,7 +710,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Tests whether this name sits below the given parent at any depth.
+     * <p>Tests whether this name sits below the given parent at any depth.
      *
      * @param parent the candidate ancestor name to test this name against
      * @return true if this name ends with parent's labels at any depth, so it may be a grandchild or further down
@@ -726,7 +729,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Counts the labels of this name, forcing them to be parsed first.
+     * <p>Counts the labels of this name, forcing them to be parsed first.
      *
      * @return the number of labels in this name, where the root label on its own counts as zero
      */
@@ -736,6 +739,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
+     * <p>
      * Get a copy of the labels of this DNS name. The resulting array will contain the labels in reverse order, that is,
      * the top-level domain will be at res[0].
      *
@@ -747,7 +751,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Fetches one label by its index in the reversed array.
+     * <p>Fetches one label by its index in the reversed array.
      *
      * @param labelNum the index into the reversed label array, so 0 is the top-level domain label
      * @return the label at that index of the reversed array
@@ -758,6 +762,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
+     * <p>
      * Get a copy of the raw labels of this DNS name. The resulting array will contain the labels in reverse order, that is,
      * the top-level domain will be at res[0].
      *
@@ -769,7 +774,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Discards labels to the left, keeping only the rightmost few.
+     * <p>Discards labels to the left, keeping only the rightmost few.
      *
      * @param labelCount how many of the rightmost labels to keep, from 0 for the root up to {@link #getLabelCount}
      * @return a name built from that many labels, this name itself when it is already that short, and the root at 0
@@ -796,6 +801,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
+     * <p>
      * Return the parent of this DNS label. Will return the root label if this label itself is the root label (because there is no parent of root).
      * <p>
      * For example:
@@ -812,7 +818,7 @@ public final class DnsName extends SafeCharSequence implements Serializable, Com
     }
 
     /**
-     * Tests whether this name is the root, empty or a lone dot.
+     * <p>Tests whether this name is the root, empty or a lone dot.
      *
      * @return true if this name is the root, written either as an empty string or as a lone dot
      */

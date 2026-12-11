@@ -13,6 +13,7 @@ import net.i2p.data.PublicKey;
 import net.i2p.util.NativeBigInteger;
 
 /**
+ * <p>
  * Elligator2 encoding and decoding for X25519 public keys to provide cryptographically indistinguishable representations
  * <p>
  * Ported from the Jan. 13, 2016 C version at https://github.com/Kleshni/Elligator-2
@@ -23,45 +24,45 @@ import net.i2p.util.NativeBigInteger;
  */
 class Elligator2 {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
 
-    /** The Curve25519 field prime. */
+    /** <p>The Curve25519 field prime. */
     private static final BigInteger p;
-    /** The exponent (p+3)/8 for the square root. */
+    /** <p>The exponent (p+3)/8 for the square root. */
     private static final BigInteger divide_plus_p_3_8;
-    /** The exponent (p-1)/2 for the Legendre check. */
+    /** <p>The exponent (p-1)/2 for the Legendre check. */
     private static final BigInteger divide_minus_p_1_2;
-    /** The exponent (p-1)/4 for the square root. */
+    /** <p>The exponent (p-1)/4 for the square root. */
     private static final BigInteger divide_minus_p_1_4;
-    /** A square root of -1 in the field. */
+    /** <p>A square root of -1 in the field. */
     private static final BigInteger square_root_negative_1;
-    /** The curve constant A as a long. */
+    /** <p>The curve constant A as a long. */
     private static final long A_INT = 486662;
-    /** The curve constant A. */
+    /** <p>The curve constant A. */
     private static final BigInteger A = new BigInteger(Long.toString(A_INT));
-    /** The negated curve constant -A. */
+    /** <p>The negated curve constant -A. */
     private static final BigInteger negative_A;
-    /** A non-square multiplier chosen for the mapping. */
+    /** <p>A non-square multiplier chosen for the mapping. */
     private static final BigInteger u;
-    /** The inverse of u in the field. */
+    /** <p>The inverse of u in the field. */
     private static final BigInteger inverted_u;
-    /** The value two, for exponent math. */
+    /** <p>The value two, for exponent math. */
     private static final BigInteger TWO = new NativeBigInteger("2");
 
-    /** Bytes in a field element representative. */
+    /** <p>Bytes in a field element representative. */
     private static final int REPRESENTATIVE_LENGTH = 32;
 
-    /** The named curve the field comes from. */
+    /** <p>The named curve the field comes from. */
     private static final EdDSANamedCurveSpec SPEC = EdDSANamedCurveTable.getByName("ed25519-sha-512");
-    /** The Curve25519 curve. */
+    /** <p>The Curve25519 curve. */
     private static final Curve CURVE = SPEC.getCurve();
-    /** The field the mapping works in. */
+    /** <p>The field the mapping works in. */
     private static final Field FIELD = CURVE.getField();
-    /** Encoder of field elements to and from bytes. */
+    /** <p>Encoder of field elements to and from bytes. */
     private static final BigIntegerLittleEndianEncoding ENCODING = new BigIntegerLittleEndianEncoding();
 
-    /** Developer switch disabling the mapping. */
+    /** <p>Developer switch disabling the mapping. */
     private static final boolean DISABLE = false;
 
     static {
@@ -85,7 +86,7 @@ class Elligator2 {
     }
 
     /**
-     * Create an Elligator2 instance.
+     * <p>Create an Elligator2 instance.
      *
      * @param ctx the I2P app context
      */
@@ -94,7 +95,7 @@ class Elligator2 {
     }
 
     /**
-     * Use for on-the-wire. Don't use for unit tests as output will be randomized
+     * <p>Use for on-the-wire. Don't use for unit tests as output will be randomized
      * based on the 'alternative' and the high bits.
      * There are eight possible encodings for any point.
      * Output will look like 256 random bits.
@@ -110,7 +111,7 @@ class Elligator2 {
     }
 
     /**
-     * Output will look like 254 random bits. High two bits of highBits will be ORed in.
+     * <p>Output will look like 254 random bits. High two bits of highBits will be ORed in.
      * <p>
      * From javascript version documentation:
      * <p>
@@ -177,7 +178,7 @@ class Elligator2 {
     }
 
     /**
-     * From javascript version documentation:
+     * <p>From javascript version documentation:
      * <p>
      * Returns an array with the point and the second argument of the corresponding call to the `encode` function.
      * It's also able to return null if the representative is invalid (there are only 10 invalid representatives).
@@ -192,7 +193,7 @@ class Elligator2 {
     }
 
     /**
-     * From javascript version documentation:
+     * <p>From javascript version documentation:
      * <p>
      * Returns an array with the point and the second argument of the corresponding call to the `encode` function.
      * It's also able to return null if the representative is invalid (there are only 10 invalid representatives).
@@ -259,7 +260,7 @@ class Elligator2 {
     }
 
     /**
-     * Computes the square root in the field.
+     * <p>Computes the square root in the field.
      *
      * @param x the value to take the root of
      * @return the root, x if there is none
@@ -291,7 +292,7 @@ class Elligator2 {
     }
 
     /**
-     * Legendre symbol of a modulo the field prime p, computed as a^((p-1)/2) mod p.
+     * <p>Legendre symbol of a modulo the field prime p, computed as a^((p-1)/2) mod p.
      * <p>
      * https://gmplib.org/manual/Number-Theoretic-Functions.html
      * https://en.wikipedia.org/wiki/Legendre_symbol

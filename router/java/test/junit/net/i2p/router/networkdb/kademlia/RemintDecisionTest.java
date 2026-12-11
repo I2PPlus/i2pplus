@@ -12,7 +12,7 @@ import net.i2p.data.LeaseSet;
 import net.i2p.data.TunnelId;
 
 /**
- * Pins the re-mint decision in {@link RepublishLeaseSetJob#shouldRemint} - the
+ * <p>Pins the re-mint decision in {@link RepublishLeaseSetJob#shouldRemint} - the
  * emergency backstop, the normal viability gate, and the wrong-stored-copy
  * gate.  The backstop re-mints any viable lease once the stored copy is inside
  * the emergency window; the normal gate requires the pool copy to extend the
@@ -26,18 +26,18 @@ import net.i2p.data.TunnelId;
  * what the gate above was asked to force through.
  */
 public class RemintDecisionTest {
-    /** Emergency window used by the tests, matching {@code EMERGENCY_REMINT_WINDOW}. */
+    /** <p>Emergency window used by the tests, matching {@code EMERGENCY_REMINT_WINDOW}. */
     private static final long WINDOW = 2L * 60 * 1000;
 
     /**
-     * JUnit creates one instance per test method; every decision under test is a
+     * <p>JUnit creates one instance per test method; every decision under test is a
      * static predicate, so the instance carries no state.
      */
     public RemintDecisionTest() {
     }
 
     /**
-     * Inside the emergency window a single viable lease against a higher
+     * <p>Inside the emergency window a single viable lease against a higher
      * required count re-mints immediately — thin beats lapsed.
      */
     @Test
@@ -46,7 +46,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Exactly at the emergency boundary still re-mints.
+     * <p>Exactly at the emergency boundary still re-mints.
      */
     @Test
     public void testExactEmergencyBoundaryRemints() {
@@ -54,7 +54,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * A millisecond past the boundary is outside the emergency window, so
+     * <p>A millisecond past the boundary is outside the emergency window, so
      * the normal required-count gate applies and a deficit defers.
      */
     @Test
@@ -63,7 +63,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * A healthy pool extending the stored copy re-mints at any remaining
+     * <p>A healthy pool extending the stored copy re-mints at any remaining
      * time.
      */
     @Test
@@ -72,7 +72,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The regression: a stored copy advertising a tunnel the pool no longer
+     * <p>The regression: a stored copy advertising a tunnel the pool no longer
      * holds re-mints even when the pool copy neither extends the expiry nor
      * meets the required count.
      *
@@ -90,7 +90,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Without a stale lease the same counts defer, which is what keeps a
+     * <p>Without a stale lease the same counts defer, which is what keeps a
      * deficit-ridden pool from publishing an unnecessarily thin copy.
      */
     @Test
@@ -99,7 +99,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * A pool holding no viable lease at all never re-mints, stale stored copy
+     * <p>A pool holding no viable lease at all never re-mints, stale stored copy
      * or not — there is nothing better to sign, and signing a near-dead lease
      * would pull the published expiry forward rather than push it back.
      */
@@ -109,7 +109,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The stale flag is additive: inside the emergency window the backstop
+     * <p>The stale flag is additive: inside the emergency window the backstop
      * still fires on its own, with or without a stale lease.
      */
     @Test
@@ -119,7 +119,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The five-argument overload is the same decision with no stale lease, so
+     * <p>The five-argument overload is the same decision with no stale lease, so
      * callers that cannot see the pool's tunnels keep the old behaviour.
      */
     @Test
@@ -129,7 +129,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The emergency backstop does not require the pool copy to extend the
+     * <p>The emergency backstop does not require the pool copy to extend the
      * stored copy — the 10-minute lease cap guarantees every re-mint differs,
      * so a rescue copy is accepted and re-flooded regardless.
      */
@@ -139,7 +139,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * A pool copy with no viable leases never re-mints, even deep inside the
+     * <p>A pool copy with no viable leases never re-mints, even deep inside the
      * emergency window — re-signing near-dead leases pads nothing.
      */
     @Test
@@ -148,7 +148,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Outside the emergency window, a pool copy that neither extends the
+     * <p>Outside the emergency window, a pool copy that neither extends the
      * stored copy nor meets the required count defers.
      */
     @Test
@@ -157,7 +157,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Outside the emergency window, meeting the required count without
+     * <p>Outside the emergency window, meeting the required count without
      * extending the stored copy still defers — it would re-sign the same
      * near-expired leases.
      */
@@ -169,7 +169,7 @@ public class RemintDecisionTest {
     // ---- no-op re-mint detection (the loop) ----
 
     /**
-     * The loop's cause: the emergency window re-mints the same aging leases, so
+     * <p>The loop's cause: the emergency window re-mints the same aging leases, so
      * the expiry never moves and the next pass re-enters the window. Detecting
      * the identical set is what lets the job hold off instead of spinning.
      */
@@ -181,7 +181,7 @@ public class RemintDecisionTest {
                    RepublishLeaseSetJob.sameLeaseTunnels(stored, fresh));
     }
 
-    /** Reordering is not a change: rotation must not defeat the check. */
+    /** <p>Reordering is not a change: rotation must not defeat the check. */
     @Test
     public void testReorderedLeaseSetsAreStillIdentical() {
         LeaseSet stored = leaseSetOf(1L, 2L, 3L);
@@ -189,7 +189,7 @@ public class RemintDecisionTest {
         assertTrue("order must not matter", RepublishLeaseSetJob.sameLeaseTunnels(stored, fresh));
     }
 
-    /** A pool that actually replaced a tunnel is a real change. */
+    /** <p>A pool that actually replaced a tunnel is a real change. */
     @Test
     public void testDifferentLeaseSetsAreNotIdentical() {
         assertFalse(RepublishLeaseSetJob.sameLeaseTunnels(leaseSet(3, 0), leaseSet(3, 9)));
@@ -197,7 +197,7 @@ public class RemintDecisionTest {
                     RepublishLeaseSetJob.sameLeaseTunnels(leaseSet(3, 0), leaseSet(2, 0)));
     }
 
-    /** Null and empty inputs are never treated as a no-op. */
+    /** <p>Null and empty inputs are never treated as a no-op. */
     @Test
     public void testNullAndEmptyAreNotIdentical() {
         assertFalse(RepublishLeaseSetJob.sameLeaseTunnels(null, leaseSet(2, 0)));
@@ -209,7 +209,7 @@ public class RemintDecisionTest {
     // ---- backoff ----
 
     /**
-     * The invariant that matters: holding off must never be the reason a
+     * <p>The invariant that matters: holding off must never be the reason a
      * LeaseSet lapses unrepublished. Five minutes, the obvious constant, would
      * abandon a 63s copy for four minutes.
      */
@@ -222,7 +222,7 @@ public class RemintDecisionTest {
         }
     }
 
-    /** The observed production case: a 63s copy must not wait five minutes. */
+    /** <p>The observed production case: a 63s copy must not wait five minutes. */
     @Test
     public void testObservedSixtyThreeSecondCopyIsNotAbandoned() {
         long remaining = 63_000L;
@@ -232,14 +232,14 @@ public class RemintDecisionTest {
         assertTrue("and still leave a gap before lapse", delay < remaining);
     }
 
-    /** Where the copy outlives the floor, the floor is respected. */
+    /** <p>Where the copy outlives the floor, the floor is respected. */
     @Test
     public void testBackoffRespectsTheFloorWhenThereIsRoom() {
         assertTrue(RepublishLeaseSetJob.ineffectiveRemintDelay(600_000L) >= 60_000L);
         assertTrue(RepublishLeaseSetJob.ineffectiveRemintDelay(300_000L) >= 60_000L);
     }
 
-    /** Scales with the copy, so a healthy LeaseSet is not re-minted needlessly. */
+    /** <p>Scales with the copy, so a healthy LeaseSet is not re-minted needlessly. */
     @Test
     public void testBackoffScalesWithRemainingLife() {
         assertTrue("a long-lived copy should wait longer",
@@ -249,7 +249,7 @@ public class RemintDecisionTest {
 
     // ---- anomaly signal ----
 
-    /** Below the pool's eligibility floor: no lease in the copy was publishable. */
+    /** <p>Below the pool's eligibility floor: no lease in the copy was publishable. */
     @Test
     public void testShortExpiryIsFlaggedAsAnomalous() {
         assertTrue("63s is under the 2m pool floor",
@@ -258,7 +258,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * At or above the floor is ordinary decay, not a fault. This is the
+     * <p>At or above the floor is ordinary decay, not a fault. This is the
      * boundary that the old design-target comparison got wrong: it fired on
      * every LeaseSet, because the ~600s target sits far above the 2m floor the
      * pool actually enforces.
@@ -273,7 +273,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Pins the regression directly: the old check treated anything under a
+     * <p>Pins the regression directly: the old check treated anything under a
      * third of the 600s design target as anomalous, which is true for nearly
      * every real LeaseSet and produced a warning on every pass.
      */
@@ -285,7 +285,7 @@ public class RemintDecisionTest {
         }
     }
 
-    /** Unknown expiry is not an anomaly. */
+    /** <p>Unknown expiry is not an anomaly. */
     @Test
     public void testUnknownExpiryIsNotFlagged() {
         assertFalse(RepublishLeaseSetJob.effectiveExpiryAnomalouslyShort(0L));
@@ -293,7 +293,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Builds a LeaseSet from explicit tunnel id numbers, in the given order.
+     * <p>Builds a LeaseSet from explicit tunnel id numbers, in the given order.
      *
      * @param ids the tunnel ids to use, one lease per id
      * @return a LeaseSet holding those leases, each expiring 5 minutes from now
@@ -313,7 +313,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Builds a LeaseSet with {@code count} leases. Same {@code seed} yields the
+     * <p>Builds a LeaseSet with {@code count} leases. Same {@code seed} yields the
      * same tunnel ids, which is what the identity comparison turns on. Ids start
      * at 1 because {@code TunnelId} rejects zero.
      *
@@ -337,7 +337,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * Walks a LeaseSet toward expiry and asserts it is always reached while
+     * <p>Walks a LeaseSet toward expiry and asserts it is always reached while
      * still alive.
      *
      * <p>This property outranks the noise reduction: an active service's
@@ -385,7 +385,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The same property stated without any scheduling: no hold-off value can
+     * <p>The same property stated without any scheduling: no hold-off value can
      * reach or exceed the life it is protecting. Swept across the whole range
      * these LeaseSets occupy rather than sampled at a few points.
      */
@@ -401,7 +401,7 @@ public class RemintDecisionTest {
     // ---- supply pre-flight ----
 
     /**
-     * The pre-flight must never be the reason a LeaseSet lapses. It only defers
+     * <p>The pre-flight must never be the reason a LeaseSet lapses. It only defers
      * while outside the emergency window, so the emergency boundary -- not the
      * deferral budget -- is what guarantees a mint still happens. This asserts
      * the real termination order: the window is reached first, and the copy is
@@ -428,7 +428,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The lease viability window has to be reachable. A tunnel lives 11 minutes
+     * <p>The lease viability window has to be reachable. A tunnel lives 11 minutes
      * (660s). Requiring ten minutes of remaining life would only be satisfiable
      * in roughly the first minute of a tunnel's life, so any gate using it would
      * defer permanently on a healthy pool.
@@ -442,7 +442,7 @@ public class RemintDecisionTest {
         assertTrue("a fresh tunnel clears it", tunnelLife >= viability);
     }
 
-    /** The pre-flight window sits between the renew window and the emergency window. */
+    /** <p>The pre-flight window sits between the renew window and the emergency window. */
     @Test
     public void supplyWindowIsOrderedAgainstEmergency() {
         long supply = 3L * 60 * 1000L;
@@ -455,7 +455,7 @@ public class RemintDecisionTest {
     /* ---- remintIsIneffective: what bounds the hold-off backoff ---- */
 
     /**
-     * Same tunnels, no extension, nothing wrong with the stored copy: the
+     * <p>Same tunnels, no extension, nothing wrong with the stored copy: the
      * re-mint would republish what is already published, so it is held off.
      */
     @Test
@@ -465,7 +465,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * A copy that extends the advertised lifetime is never a no-op, whatever
+     * <p>A copy that extends the advertised lifetime is never a no-op, whatever
      * else matches - moving the expiry is the whole point of a re-mint.
      */
     @Test
@@ -474,7 +474,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * A stored copy naming a tunnel the pool no longer holds is wrong, not
+     * <p>A stored copy naming a tunnel the pool no longer holds is wrong, not
      * identical, and must be corrected even when the dates say otherwise.
      */
     @Test
@@ -484,7 +484,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The case the count used to miss: the tunnel is still in the pool, but its
+     * <p>The case the count used to miss: the tunnel is still in the pool, but its
      * local session is gone, so the lease cannot answer an inbound connect. The
      * pool asked for the republish and the job held it off as a no-op, because
      * sameness was tested against tunnel ids alone.
@@ -496,7 +496,7 @@ public class RemintDecisionTest {
     }
 
     /**
-     * The hold-off and the re-mint gate read the same fact: an undeliverable
+     * <p>The hold-off and the re-mint gate read the same fact: an undeliverable
      * stored lease forces the re-mint through the normal gate, which is what
      * makes the two decisions agree instead of one deferring what the other
      * asked for.

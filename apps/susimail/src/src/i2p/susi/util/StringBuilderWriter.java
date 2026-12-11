@@ -3,22 +3,22 @@ package i2p.susi.util;
 import java.io.Writer;
 
 /**
- * Writer implementation backed by StringBuilder.
+ * <p>Writer implementation backed by StringBuilder.
  *
  * @since 0.9.35
  */
 public class StringBuilderWriter extends Writer {
 
-    /** The builder this writer appends to. */
+    /** <p>The builder this writer appends to. */
     private final StringBuilder buf;
 
     /**
-     * Create a StringBuilderWriter with default capacity.
+     * <p>Create a StringBuilderWriter with default capacity.
      */
     public StringBuilderWriter() { this(128); }
 
     /**
-     * Create a StringBuilderWriter with specified capacity.
+     * <p>Create a StringBuilderWriter with specified capacity.
      *
      * @param capacity the initial capacity
      */
@@ -28,7 +28,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Append a character.
+     * <p>Append a character.
      *
      * @param c the character to append
      * @return this writer, for chaining
@@ -40,7 +40,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Append a character sequence.
+     * <p>Append a character sequence.
      *
      * @param str the character sequence to append
      * @return this writer, for chaining
@@ -52,7 +52,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Append a portion of a character sequence.
+     * <p>Append a portion of a character sequence.
      *
      * @param str the character sequence
      * @param off the start offset
@@ -66,7 +66,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Write a character array.
+     * <p>Write a character array.
      *
      * @param cbuf the characters to write
      */
@@ -76,7 +76,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Write a portion of a character array.
+     * <p>Write a portion of a character array.
      *
      * @param cbuf the characters to write
      * @param off the start offset
@@ -87,7 +87,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Write a single character.
+     * <p>Write a single character.
      *
      * @param c the character to write
      */
@@ -97,7 +97,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Write a string.
+     * <p>Write a string.
      *
      * @param str the string to write
      */
@@ -107,7 +107,7 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Write a portion of a string.
+     * <p>Write a portion of a string.
      *
      * @param str the string
      * @param off the start offset
@@ -119,17 +119,17 @@ public class StringBuilderWriter extends Writer {
     }
 
     /**
-     * Does nothing.
+     * <p>Does nothing.
      */
     public void close() { /* no-op */ }
 
     /**
-     * Does nothing.
+     * <p>Does nothing.
      */
     public void flush() { /* no-op */ }
 
     /**
-     * Get the underlying StringBuilder.
+     * <p>Get the underlying StringBuilder.
      *
      * @return the builder holding everything written so far, never null
      */

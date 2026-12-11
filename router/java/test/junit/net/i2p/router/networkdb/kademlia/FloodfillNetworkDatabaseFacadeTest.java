@@ -18,7 +18,7 @@ import org.junit.Assume;
 import org.junit.Test;
 
 /**
- * The decisions a floodfill makes when it stores an entry of its own: which
+ * <p>The decisions a floodfill makes when it stores an entry of its own: which
  * floodfill peers a store goes to, whether the entry is wide-flooded, and how
  * many reply-based store jobs run beside the flood. It also pins the flag those
  * decisions read — a client's sub-NetDb, which is what publishes every lease
@@ -26,11 +26,11 @@ import org.junit.Test;
  */
 public class FloodfillNetworkDatabaseFacadeTest {
 
-    /** Runs the cases; the fixtures it needs are static. */
+    /** <p>Runs the cases; the fixtures it needs are static. */
     public FloodfillNetworkDatabaseFacadeTest() {}
 
     /**
-     * A distinct hash to use as a peer, a store key or a sub-Db id.
+     * <p>A distinct hash to use as a peer, a store key or a sub-Db id.
      *
      * @param n written into the first byte, so different values give different hashes
      * @return a 32-byte hash
@@ -161,7 +161,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
     }
 
     /**
-     * A RouterInfo entry, enough for the type test the decisions make.
+     * <p>A RouterInfo entry, enough for the type test the decisions make.
      *
      * @return an unsigned router info with no peers
      */
@@ -170,7 +170,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
     }
 
     /**
-     * A LeaseSet2 entry, enough for the type test the decisions make.
+     * <p>A LeaseSet2 entry, enough for the type test the decisions make.
      *
      * @return an empty lease set
      */
@@ -179,7 +179,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
     }
 
     /**
-     * A lease set is never wide-flooded by sendStore, even on a floodfill: the
+     * <p>A lease set is never wide-flooded by sendStore, even on a floodfill: the
      * flood is a direct, token-less store, so a floodfill that hosted the
      * destination would name itself as that destination's gateway.
      */
@@ -189,20 +189,20 @@ public class FloodfillNetworkDatabaseFacadeTest {
         assertFalse(FloodfillNetworkDatabaseFacade.shouldFloodOnStore(false, ls2()));
     }
 
-    /** Our own RouterInfo is the one entry sendStore wide-floods. */
+    /** <p>Our own RouterInfo is the one entry sendStore wide-floods. */
     @Test
     public void testShouldFloodOnStoreFloodfillRouterInfo() {
         assertTrue(FloodfillNetworkDatabaseFacade.shouldFloodOnStore(true, ri()));
     }
 
-    /** A router that is not a floodfill participant floods nothing. */
+    /** <p>A router that is not a floodfill participant floods nothing. */
     @Test
     public void testShouldFloodOnStoreNotFloodfill() {
         assertFalse(FloodfillNetworkDatabaseFacade.shouldFloodOnStore(false, ls2()));
         assertFalse(FloodfillNetworkDatabaseFacade.shouldFloodOnStore(false, ri()));
     }
 
-    /** No entry to name means no flood to decide. */
+    /** <p>No entry to name means no flood to decide. */
     @Test
     public void testShouldFloodOnStoreNullEntry() {
         assertFalse(FloodfillNetworkDatabaseFacade.shouldFloodOnStore(true, null));
@@ -210,7 +210,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
     }
 
     /**
-     * A floodfill publishing a lease set runs the ordinary staggered store jobs,
+     * <p>A floodfill publishing a lease set runs the ordinary staggered store jobs,
      * one per selected peer — that is the tunnel-based path, and the only one.
      */
     @Test
@@ -219,13 +219,13 @@ public class FloodfillNetworkDatabaseFacadeTest {
         assertEquals(3, FloodfillNetworkDatabaseFacade.storeJobCount(true, ls2(), 3));
     }
 
-    /** The wide flood is the whole delivery of our own RouterInfo. */
+    /** <p>The wide flood is the whole delivery of our own RouterInfo. */
     @Test
     public void testStoreJobCountFloodfillRouterInfoIsZero() {
         assertEquals(0, FloodfillNetworkDatabaseFacade.storeJobCount(true, ri(), 2));
     }
 
-    /** A non-floodfill stores to every peer it selected. */
+    /** <p>A non-floodfill stores to every peer it selected. */
     @Test
     public void testStoreJobCountNonFloodfillUsesSelectedCount() {
         assertEquals(2, FloodfillNetworkDatabaseFacade.storeJobCount(false, ls2(), 2));
@@ -233,7 +233,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
         assertEquals(1, FloodfillNetworkDatabaseFacade.storeJobCount(false, ls2(), 1));
     }
 
-    /** Nothing to store, or nobody to store it to, schedules nothing. */
+    /** <p>Nothing to store, or nobody to store it to, schedules nothing. */
     @Test
     public void testStoreJobCountNullOrNonPositiveSelected() {
         assertEquals(0, FloodfillNetworkDatabaseFacade.storeJobCount(true, null, 2));
@@ -242,7 +242,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
         assertEquals(0, FloodfillNetworkDatabaseFacade.storeJobCount(false, ls2(), -1));
     }
 
-    /** One selected peer still means one job, floodfill or not. */
+    /** <p>One selected peer still means one job, floodfill or not. */
     @Test
     public void testStoreJobCountFloodfillWithSingleSelected() {
         assertEquals(1, FloodfillNetworkDatabaseFacade.storeJobCount(true, ls2(), 1));
@@ -250,7 +250,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
     }
 
     /**
-     * The facade that publishes every lease set is the client's own sub-NetDb,
+     * <p>The facade that publishes every lease set is the client's own sub-NetDb,
      * built with a destination hash as its id. It has no floodfill monitor, so
      * its floodfill flag can never be set — not by the monitor job, which it
      * never runs, and not by the console's toggle, which refuses to act without
@@ -270,7 +270,7 @@ public class FloodfillNetworkDatabaseFacadeTest {
     }
 
     /**
-     * The main netDb is the facade that carries the floodfill monitor, and so
+     * <p>The main netDb is the facade that carries the floodfill monitor, and so
      * the only one whose flag the monitor can set.
      */
     @Test

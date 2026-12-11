@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for {@link StrictCountries} case-independent membership lookup.
+ * <p>Tests for {@link StrictCountries} case-independent membership lookup.
  * Covers every known code, both cases, non-codes, and degenerate inputs.
  */
 public class StrictCountriesTest {

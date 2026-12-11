@@ -6,7 +6,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Differential tests for {@link CapabilitiesRenderer}: the pre-built tier-state tables and the
+ * <p>Differential tests for {@link CapabilitiesRenderer}: the pre-built tier-state tables and the
  * cheaper {@code linkify} must render byte-identically to the string-concatenating forms they
  * replaced, because the netdb and sybil views show their output to the user.
  *
@@ -15,19 +15,19 @@ import org.junit.Test;
  */
 public class CapabilitiesRendererTest {
 
-    /** Capability letters I2P routers advertise, in the combinations seen in the wild. */
+    /** <p>Capability letters I2P routers advertise, in the combinations seen in the wild. */
     private static final String[] CAPS = {
         "", "f", "LfR", "NLR", "Xf", "UPf", "LR", "GR", "fLR", "REf", "XLR", "XfLR",
         "Base", "EfKf", "GfR", "Nf", "LfUf", "XfRf", "BDGf", "CBEHf", "0fLR", "nLRx",
         "fLRxyz", "KLMNOP", "KLMNOPXf", "BR", "XPGf", "dfLR", "f" + 'f' + 'f'
     };
 
-    /** Tiers and reachability suffixes the two views pass. */
+    /** <p>Tiers and reachability suffixes the two views pass. */
     private static final char[] TIERS = { '\0', 'D', 'E', 'G' };
     private static final char[] SUFFIXES = { '\0', 'R', 'U' };
 
     /**
-     * The original {@code linkify}, which boxed and copied every unrecognised letter.
+     * <p>The original {@code linkify}, which boxed and copied every unrecognised letter.
      *
      * @param caps the raw capability string
      * @param replacements the letter to link HTML map
@@ -43,7 +43,7 @@ public class CapabilitiesRendererTest {
     }
 
     /**
-     * The original {@code applyTierState}, which built every replacement string per call.
+     * <p>The original {@code applyTierState}, which built every replacement string per call.
      *
      * @param caps the linkified capability string
      * @param tier tier letter to strip and mark up, or 0 to return the input unchanged
@@ -67,7 +67,7 @@ public class CapabilitiesRendererTest {
         return rv;
     }
 
-    /** Every (tier, suffix, suffixAll) combination either view can produce. */
+    /** <p>Every (tier, suffix, suffixAll) combination either view can produce. */
     @Test
     public void testLinkifyMatchesReference() {
         for (String caps : CAPS) {
@@ -80,7 +80,7 @@ public class CapabilitiesRendererTest {
         }
     }
 
-    /** The table-driven rewrite must reproduce the concatenation it replaced, for every input. */
+    /** <p>The table-driven rewrite must reproduce the concatenation it replaced, for every input. */
     @Test
     public void testApplyTierStateMatchesReference() {
         for (String caps : CAPS) {
@@ -98,7 +98,7 @@ public class CapabilitiesRendererTest {
     }
 
     /**
-     * An unrecognized tier or suffix letter must fall back to the original behaviour rather than
+     * <p>An unrecognized tier or suffix letter must fall back to the original behaviour rather than
      * being dropped, so a future capability letter degrades to today's rendering.
      */
     @Test
@@ -112,7 +112,7 @@ public class CapabilitiesRendererTest {
                      CapabilitiesRenderer.applyTierState(linked, 'D', 'Z', true));
     }
 
-    /** No tier is a pass-through, so a tier-free row costs nothing. */
+    /** <p>No tier is a pass-through, so a tier-free row costs nothing. */
     @Test
     public void testNoTierIsUnchanged() {
         String linked = CapabilitiesRenderer.linkify("XfR", CapabilitiesRenderer.CAP_REPLACEMENTS);

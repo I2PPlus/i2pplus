@@ -1,5 +1,5 @@
 /**
- * EdDSA-Java by str4d.
+ * <p>EdDSA-Java by str4d.
  *
  * To the extent possible under law, the person who associated CC0 with
  * EdDSA-Java has waived all copyright and related or neighboring rights
@@ -72,7 +72,7 @@ public class EdDSAEngineTest {
     }
 
     /**
-     * CVE-2020-36843 regression: signatures whose S scalar is at or above the
+     * <p>CVE-2020-36843 regression: signatures whose S scalar is at or above the
      * group order l are malleable (S, S+l, S+2l... all verify without a range
      * check) and MUST be rejected per RFC 8032 8.2 / 5.1.7.
      *
@@ -138,7 +138,7 @@ public class EdDSAEngineTest {
     }
 
     /**
-     * Checks that a wrong-length signature throws an IAE.
+     * <p>Checks that a wrong-length signature throws an IAE.
      *
      * @throws Exception on hash algorithm or public key setup failure
      */

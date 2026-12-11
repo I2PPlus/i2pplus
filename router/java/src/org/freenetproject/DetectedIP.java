@@ -3,7 +3,7 @@ package org.freenetproject;
 import java.net.InetAddress;
 
 /**
- * Class returned by a FredPluginIPDetector.
+ * <p>Class returned by a FredPluginIPDetector.
  *
  * Indicates:
  * - Whether there is no UDP connectivity at all.
@@ -12,35 +12,35 @@ import java.net.InetAddress;
  */
 public class DetectedIP {
 
-    /** The detected public IP address */
+    /** <p>The detected public IP address */
     public final InetAddress publicAddress;
-    /** The NAT type */
+    /** <p>The NAT type */
     public final short natType;
-    /** The MTU as advertized by the JVM */
+    /** <p>The MTU as advertized by the JVM */
     public int mtu;
-    /** The plugin does not support detecting the NAT type. */
+    /** <p>The plugin does not support detecting the NAT type. */
     public static final short NOT_SUPPORTED = 1;
-    /** Full internet access! */
+    /** <p>Full internet access! */
     public static final short FULL_INTERNET = 2;
-    /** Full cone NAT. Once we have sent a packet out on a port, any node anywhere can send us
+    /** <p>Full cone NAT. Once we have sent a packet out on a port, any node anywhere can send us
      * a packet on that port. The nicest option, but very rare unfortunately. */
     public static final short FULL_CONE_NAT = 3;
-    /** Restricted cone NAT. Once we have sent a packet out to a specific IP, it can send us
+    /** <p>Restricted cone NAT. Once we have sent a packet out to a specific IP, it can send us
      * packets on the port we just used. */
     public static final short RESTRICTED_CONE_NAT = 4;
-    /** Port restricted cone NAT. Once we have sent a packet to a specific IP+Port, that IP+Port
+    /** <p>Port restricted cone NAT. Once we have sent a packet to a specific IP+Port, that IP+Port
      * can send us packets on the port we just used. */
     public static final short PORT_RESTRICTED_NAT = 5;
-    /** Symmetric NAT. Uses a separate port number for each IP+port ! Not much hope for symmetric
+    /** <p>Symmetric NAT. Uses a separate port number for each IP+port ! Not much hope for symmetric
      * to symmetric... */
     public static final short SYMMETRIC_NAT = 6;
-    /** Symmetric UDP firewall. We are not NATed, but the firewall behaves as if we were. */
+    /** <p>Symmetric UDP firewall. We are not NATed, but the firewall behaves as if we were. */
     public static final short SYMMETRIC_UDP_FIREWALL = 7;
-    /** No UDP connectivity at all */
+    /** <p>No UDP connectivity at all */
     public static final short NO_UDP = 8;
 
     /**
-     * Creates a new DetectedIP instance.
+     * <p>Creates a new DetectedIP instance.
      *
      * @param addr the detected public IP address
      * @param type the NAT type

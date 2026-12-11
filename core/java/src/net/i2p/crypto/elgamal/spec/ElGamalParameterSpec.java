@@ -4,20 +4,20 @@ import java.math.BigInteger;
 import java.security.spec.AlgorithmParameterSpec;
 
 /**
- * Copied from org.bouncycastle.jce.spec
+ * <p>Copied from org.bouncycastle.jce.spec
  * This can't actually be passed to the BC provider, we would have to
  * use reflection to create a "real" org.bouncycasle.jce.spec.ElGamalParameterSpec.
  *
  * @since 0.9.18, moved from net.i2p.crypto in 0.9.25
  */
 public class ElGamalParameterSpec implements AlgorithmParameterSpec {
-    /** The prime modulus. */
+    /** <p>The prime modulus. */
     private final BigInteger p;
-    /** The generator. */
+    /** <p>The generator. */
     private final BigInteger g;
 
     /**
-     * Parameter set for Diffie-Hellman, using a prime modulus
+     * <p>Parameter set for Diffie-Hellman, using a prime modulus
      * <code>p</code> and a base generator <code>g</code>.
      *
      * @param p The prime modulus.
@@ -29,7 +29,7 @@ public class ElGamalParameterSpec implements AlgorithmParameterSpec {
     }
 
     /**
-     * Returns the prime modulus <code>p</code>.
+     * <p>Returns the prime modulus <code>p</code>.
      *
      * @return the prime modulus <code>p</code>
      */
@@ -38,7 +38,7 @@ public class ElGamalParameterSpec implements AlgorithmParameterSpec {
     }
 
     /**
-     * Returns the base generator <code>g</code>.
+     * <p>Returns the base generator <code>g</code>.
      *
      * @return the base generator <code>g</code>
      */
@@ -47,7 +47,7 @@ public class ElGamalParameterSpec implements AlgorithmParameterSpec {
     }
 
     /**
-     * Returns a hash code for this parameter specification.
+     * <p>Returns a hash code for this parameter specification.
      *
      * @return the hash code
      * @since 0.9.25
@@ -58,7 +58,7 @@ public class ElGamalParameterSpec implements AlgorithmParameterSpec {
     }
 
     /**
-     * Compares this ElGamal parameter spec to another object for equality.
+     * <p>Compares this ElGamal parameter spec to another object for equality.
      *
      * @param obj the object to compare
      * @return true if the objects are equal

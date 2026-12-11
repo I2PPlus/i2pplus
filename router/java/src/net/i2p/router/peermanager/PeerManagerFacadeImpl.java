@@ -17,25 +17,25 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Base implementation that has simple algorithms and periodically saves state.
+ * <p>Base implementation that has simple algorithms and periodically saves state.
  */
 public class PeerManagerFacadeImpl implements PeerManagerFacade {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The manager doing the actual work, null until started. */
+    /** <p>The manager doing the actual work, null until started. */
     private PeerManager _manager;
-    /** The router the manager runs on. */
+    /** <p>The router the manager runs on. */
     private final RouterContext _context;
-    /** Saves and restores the peer profiles. */
+    /** <p>Saves and restores the peer profiles. */
     private final ProfilePersistenceHelper _persistenceHelper;
-    /** Job that tests peers for transport support. */
+    /** <p>Job that tests peers for transport support. */
     private final PeerTestJob _testJob;
 
-    /** Switch for the peer testing subsystem. */
+    /** <p>Switch for the peer testing subsystem. */
     private static final boolean ENABLE_PEER_TEST = true;
 
     /**
-     * Opens this facade's log and builds the profile persistence helper and
+     * <p>Opens this facade's log and builds the profile persistence helper and
      * peer tester.
      * @param ctx the router context whose log manager, profile persistence
      *            store and peer tester this facade will use
@@ -48,7 +48,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * Start the peer manager and begin testing peers.
+     * <p>Start the peer manager and begin testing peers.
      */
     public synchronized void startup() {
         _log.info("Starting Peer Manager");
@@ -58,7 +58,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * Shut down the peer manager, storing and clearing the profiles.
+     * <p>Shut down the peer manager, storing and clearing the profiles.
      */
     public synchronized void shutdown() {
         _log.info("Shutting down Peer Manager");
@@ -70,7 +70,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * Store the profiles and reload them from disk.
+     * <p>Store the profiles and reload them from disk.
      */
     public synchronized void restart() {
         _manager.storeProfiles();
@@ -79,7 +79,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * Record a peer's capability flags.
+     * <p>Record a peer's capability flags.
      *
      * @param caps non-null
      */
@@ -89,7 +89,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * Remove all capabilities for the peer from the index.
+     * <p>Remove all capabilities for the peer from the index.
      */
     public void removeCapabilities(Hash peer) {
         if (_manager == null) return;
@@ -97,7 +97,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * The peer test job for scheduling priority peer tests.
+     * <p>The peer test job for scheduling priority peer tests.
      *
      * @return the PeerTestJob instance, or null if not available
      * @since 0.9.69+
@@ -107,7 +107,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * Peers advertising the given capability.
+     * <p>Peers advertising the given capability.
      *
      * @param capability the address capability letter, matched without regard to case
      * @return non-null unmodifiable set
@@ -118,7 +118,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * How many peers advertise the given capability.
+     * <p>How many peers advertise the given capability.
      *
      * @param capability the address capability letter, matched without regard to case
      * @return the number of profiles advertising that capability
@@ -130,7 +130,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
     }
 
     /**
-     * No-op, the HTML status page was not worth translating.
+     * <p>No-op, the HTML status page was not worth translating.
      *
      * @deprecated moved to routerconsole
      */

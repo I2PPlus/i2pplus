@@ -17,7 +17,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 /**
- * Cryptographic public key for digital signature verification in I2P.
+ * <p>Cryptographic public key for digital signature verification in I2P.
  * <p>SigningPublicKey provides signature verification capabilities:</p>
  * <ul>
  * <li><strong>Default Algorithm:</strong> DSA-SHA1 (128 bytes)</li>
@@ -81,31 +81,31 @@ import java.util.Arrays;
  *
  */
 public class SigningPublicKey extends SimpleDataStructure {
-    /** Type assumed when a key names none. */
+    /** <p>Type assumed when a key names none. */
     private static final SigType DEF_TYPE = SigType.DSA_SHA1;
-    /** Default key size in bytes (128 for DSA-SHA1). */
+    /** <p>Default key size in bytes (128 for DSA-SHA1). */
     public static final int KEYSIZE_BYTES = DEF_TYPE.getPubkeyLen();
-    /** Keys held in the shared cache. */
+    /** <p>Keys held in the shared cache. */
     private static final int CACHE_SIZE = 1024;
     /**
-     * Shared result for the no-padding case. Zero-length arrays cannot be
+     * <p>Shared result for the no-padding case. Zero-length arrays cannot be
      * mutated, so a single instance may be handed to every caller.
      */
     private static final byte[] EMPTY = new byte[0];
     /**
-     * Number of leading data bytes that determine the 6-char b64 prefix in {@link #toString()}.
+     * <p>Number of leading data bytes that determine the 6-char b64 prefix in {@link #toString()}.
      * 6 b64 chars carry 36 bits, so 5 bytes are the minimum that reproduce them exactly.
      */
     private static final int B64_PREFIX_BYTES = 5;
 
-    /** Shared cache of parsed keys. */
+    /** <p>Shared cache of parsed keys. */
     private static final SDSCache<SigningPublicKey> _cache = new SDSCache<>(SigningPublicKey.class, KEYSIZE_BYTES, CACHE_SIZE);
 
-    /** The signature type of this key. */
+    /** <p>The signature type of this key. */
     private final SigType _type;
 
     /**
-     * Pull from cache or return new.
+     * <p>Pull from cache or return new.
      * Deprecated - used only by deprecated {@code Destination.readBytes(}data, off).
      *
      * @param data the buffer holding the encoded key
@@ -118,7 +118,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Pull from cache or return new.
+     * <p>Pull from cache or return new.
      *
      * @param in the stream to read the encoded key from
      * @return the cached or new key
@@ -129,13 +129,13 @@ public class SigningPublicKey extends SimpleDataStructure {
         return _cache.get(in);
     }
 
-    /** Creates a new SigningPublicKey with the default DSA-SHA1 type. */
+    /** <p>Creates a new SigningPublicKey with the default DSA-SHA1 type. */
     public SigningPublicKey() {
         this(DEF_TYPE);
     }
 
     /**
-     * If null, type is unknown.
+     * <p>If null, type is unknown.
      * @param type if null, type is unknown
      * @since 0.9.8
      */
@@ -145,7 +145,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Creates a new SigningPublicKey from byte data with default type.
+     * <p>Creates a new SigningPublicKey from byte data with default type.
      *
      * @param data the raw key material, which must match the length of the default DSA-SHA1
      *             type or be null for a key whose data is set later
@@ -155,7 +155,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * If null, type is unknown.
+     * <p>If null, type is unknown.
      * @param type if null, type is unknown
      * @param data the key data
      * @since 0.9.8
@@ -171,7 +171,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Signing public key from a string of base64 data.
+     * <p>Signing public key from a string of base64 data.
      *
      * @param base64Data a string of base64 data (the output of .toBase64() called
      *                   on a prior instance of SigningPublicKey
@@ -184,7 +184,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Length of this public key.
+     * <p>Length of this public key.
      * @return the key length in bytes: from the signature type if known,
      *         otherwise the data length, or 128 if no data
      */
@@ -200,7 +200,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Gets the signature type of this public key.
+     * <p>Gets the signature type of this public key.
      *
      * @return null if unknown
      * @since 0.9.8
@@ -210,7 +210,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Up-convert this from an untyped (type 0) SPK to a typed SPK based on the Key Cert given.
+     * <p>Up-convert this from an untyped (type 0) SPK to a typed SPK based on the Key Cert given.
      * The type of the returned key will be null if the kcert sigtype is null.
      *
      * @param kcert the key certificate
@@ -259,6 +259,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
+     * <p>
      * Get the portion of this (type 0) SPK that is really padding based on the Key Cert type given,
      * if any.
      *
@@ -290,7 +291,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Write the data up to a max of 128 bytes.
+     * <p>Write the data up to a max of 128 bytes.
      * If longer, the rest will be written in the KeyCertificate.
      *
      * @param out the stream the truncated key bytes are written to
@@ -308,7 +309,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Only for SigType EdDSA_SHA512_Ed25519.
+     * <p>Only for SigType EdDSA_SHA512_Ed25519.
      *
      * @param alpha the secret data
      * @return the blinded public key
@@ -320,7 +321,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Key summary for log messages.
+     * <p>Key summary for log messages.
      *
      * @since 0.9.8
      */
@@ -346,7 +347,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Clears the public key cache.
+     * <p>Clears the public key cache.
      *
      * @since 0.9.17
      */
@@ -355,7 +356,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Hash code combining the type and data.
+     * <p>Hash code combining the type and data.
      *
      * @since 0.9.17
      */
@@ -365,7 +366,7 @@ public class SigningPublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Equal if the keys are equal.
+     * <p>Equal if the keys are equal.
      *
      * @since 0.9.17
      */

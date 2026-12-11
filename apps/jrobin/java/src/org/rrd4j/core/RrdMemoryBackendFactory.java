@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Factory class which creates actual {@link org.rrd4j.core.RrdMemoryBackend} objects. Rrd4j's
+ * <p>Factory class which creates actual {@link org.rrd4j.core.RrdMemoryBackend} objects. Rrd4j's
  * support for in-memory RRDs is still experimental. You should know that all active
  * RrdMemoryBackend objects are held in memory, each backend object stores RRD data in one big byte
  * array. This implementation is therefore quite basic and memory hungry but runs very fast.
@@ -21,18 +21,18 @@ import java.util.concurrent.atomic.AtomicReference;
 public class RrdMemoryBackendFactory extends RrdBackendFactory {
 
     /**
-     * A factory holding no open backends; the map starts empty and is filled by {@link #open}
+     * <p>A factory holding no open backends; the map starts empty and is filled by {@link #open}
      * as RRDs are opened and released by {@link #delete}.
      */
     public RrdMemoryBackendFactory() {}
 
     /**
-     * Open RRD buffers by RRD ID, held until delete() removes them.
+     * <p>Open RRD buffers by RRD ID, held until delete() removes them.
      */
     protected final Map<String, AtomicReference<ByteBuffer>> backends = new ConcurrentHashMap<>();
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Creates RrdMemoryBackend object.
      */
@@ -43,7 +43,7 @@ public class RrdMemoryBackendFactory extends RrdBackendFactory {
     }
 
     /**
-     * Accepts only URIs whose scheme matches this backend's memory scheme.
+     * <p>Accepts only URIs whose scheme matches this backend's memory scheme.
      */
     @Override
     public boolean canStore(URI uri) {
@@ -51,7 +51,7 @@ public class RrdMemoryBackendFactory extends RrdBackendFactory {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Method to determine if a memory storage with the given ID already exists.
      */
@@ -60,7 +60,7 @@ public class RrdMemoryBackendFactory extends RrdBackendFactory {
     }
 
     /**
-     * Removes the storage with the given ID from the memory.
+     * <p>Removes the storage with the given ID from the memory.
      *
      * @param id Storage ID, the key this factory registered the storage under
      * @return true if a storage was removed, false if the ID was unknown

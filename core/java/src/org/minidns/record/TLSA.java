@@ -19,17 +19,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * DNS TLSA record payload for TLS certificate association.<br>
+ * <p>DNS TLSA record payload for TLS certificate association.<br>
  * Associates TLS certificates with domain names for DANE-based
  * authentication of TLS services.
  */
 public class TLSA extends Data {
 
-        /** Certificate usages by their number on the wire. */
+        /** <p>Certificate usages by their number on the wire. */
         private static final Map<Byte, CertUsage> CERT_USAGE_LUT = new HashMap<>();
 
     /**
-     * The certificate usage field.
+     * <p>The certificate usage field.
      *
      * @see <a href="https://tools.ietf.org/html/rfc6698#section-2.1.1">RFC 6698 § 2.1.1</a>
      *
@@ -37,7 +37,7 @@ public class TLSA extends Data {
     public enum CertUsage {
 
         /**
-         * The given <b>CA</b> certificate (or its public key) MUST be found in at least
+         * <p>The given <b>CA</b> certificate (or its public key) MUST be found in at least
          * one PKIX path to the end entity certificate.
          *
          * <p>
@@ -47,7 +47,7 @@ public class TLSA extends Data {
         caConstraint((byte) 0),
 
         /**
-         * The given certificate (or its public key) MUST match the end entity
+         * <p>The given certificate (or its public key) MUST match the end entity
          * certificate and MUST pass PKIX validation. Note that the requirement to pass
          * PKIX validation is what makes this different from
          * {@link #domainIssuedCertificate}.
@@ -59,7 +59,7 @@ public class TLSA extends Data {
         serviceCertificateConstraint((byte) 1),
 
         /**
-         * The given certificate (or its public key) MUST be used as trust anchor when
+         * <p>The given certificate (or its public key) MUST be used as trust anchor when
          * validating the end entity certificate.
          *
          * <p>
@@ -69,7 +69,7 @@ public class TLSA extends Data {
         trustAnchorAssertion((byte) 2),
 
         /**
-         * The given certificate (or its public key) MUST match the end entity
+         * <p>The given certificate (or its public key) MUST match the end entity
          * certificate. Unlike {@link #serviceCertificateConstraint}, this does not
          * require PKIX validation.
          *
@@ -81,12 +81,12 @@ public class TLSA extends Data {
        ;
 
         /**
-         * The wire value of this certificate usage.
+         * <p>The wire value of this certificate usage.
          */
         public final byte byteValue;
 
         /**
-         * Names a usage by its wire number.
+         * <p>Names a usage by its wire number.
          *
          * @param byteValue the number on the wire
          */
@@ -96,26 +96,26 @@ public class TLSA extends Data {
         }
     }
 
-    /** Certificate selectors by their number on the wire. */
+    /** <p>Certificate selectors by their number on the wire. */
     private static final Map<Byte, Selector> SELECTOR_LUT = new HashMap<>();
 
     /**
-     * Which part of the server certificate the association data covers.
+     * <p>Which part of the server certificate the association data covers.
      */
     public enum Selector {
-        /** Full certificate */
+        /** <p>Full certificate */
         fullCertificate((byte) 0),
-        /** Subject public key info */
+        /** <p>Subject public key info */
         subjectPublicKeyInfo((byte) 1),
        ;
 
         /**
-         * The wire value of this selector.
+         * <p>The wire value of this selector.
          */
         public final byte byteValue;
 
         /**
-         * Names a selector by its wire number.
+         * <p>Names a selector by its wire number.
          *
          * @param byteValue the number on the wire
          */
@@ -125,28 +125,28 @@ public class TLSA extends Data {
         }
     }
 
-    /** Data matching types by their number on the wire. */
+    /** <p>Data matching types by their number on the wire. */
     private static final Map<Byte, MatchingType> MATCHING_TYPE_LUT = new HashMap<>();
 
     /**
-     * How the certificate association data is hashed before comparison.
+     * <p>How the certificate association data is hashed before comparison.
      */
     public enum MatchingType {
-        /** No hash */
+        /** <p>No hash */
         noHash((byte) 0),
-        /** SHA-256 */
+        /** <p>SHA-256 */
         sha256((byte) 1),
-        /** SHA-512 */
+        /** <p>SHA-512 */
         sha512((byte) 2),
        ;
 
         /**
-         * The wire value of this matching type.
+         * <p>The wire value of this matching type.
          */
         public final byte byteValue;
 
         /**
-         * Names a matching type by its wire number.
+         * <p>Names a matching type by its wire number.
          *
          * @param byteValue the number on the wire
          */
@@ -164,44 +164,44 @@ public class TLSA extends Data {
     }
 
     /**
-     * The provided association that will be used to match the certificate presented in
+     * <p>The provided association that will be used to match the certificate presented in
      * the TLS handshake.
      */
     public final byte certUsageByte;
 
     /**
-     * The certificate usage this field names.
+     * <p>The certificate usage this field names.
      */
     public final CertUsage certUsage;
 
     /**
-     * Which part of the TLS certificate presented by the server will be matched against the
+     * <p>Which part of the TLS certificate presented by the server will be matched against the
      * association data.
      */
     public final byte selectorByte;
 
     /**
-     * The certificate selector this field names.
+     * <p>The certificate selector this field names.
      */
     public final Selector selector;
 
     /**
-     * How the certificate association is presented.
+     * <p>How the certificate association is presented.
      */
     public final byte matchingTypeByte;
 
     /**
-     * The matching type this field names.
+     * <p>The matching type this field names.
      */
     public final MatchingType matchingType;
 
     /**
-     * The "certificate association data" to be matched.
+     * <p>The "certificate association data" to be matched.
      */
     private final byte[] certificateAssociation;
 
     /**
-     * Reads the TLSA record body from the stream.
+     * <p>Reads the TLSA record body from the stream.
      *
      * @param dis the stream positioned at the start of the record body
      * @param length the number of bytes the whole record occupies, of which the
@@ -219,7 +219,7 @@ public class TLSA extends Data {
     }
 
     /**
-     * Create TLSA
+     * <p>Create TLSA
      *
      * @param certUsageByte the raw certificate usage field, looked up in the LUT
      * @param selectorByte the raw selector field, looked up in the LUT
@@ -240,7 +240,7 @@ public class TLSA extends Data {
     }
 
     /**
-     * Returns the DNS record type of this record.
+     * <p>Returns the DNS record type of this record.
      */
     @Override
     public Record.TYPE getType() {
@@ -248,7 +248,7 @@ public class TLSA extends Data {
     }
 
     /**
-     * Writes the three header bytes followed by the association data.
+     * <p>Writes the three header bytes followed by the association data.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -259,7 +259,7 @@ public class TLSA extends Data {
     }
 
     /**
-     * Renders the fields and the association data in hexadecimal.
+     * <p>Renders the fields and the association data in hexadecimal.
      */
     @Override
     @SuppressWarnings("UnnecessaryStringBuilder")
@@ -268,7 +268,7 @@ public class TLSA extends Data {
     }
 
     /**
-     * The certificate association data held by this record, defensively copied so
+     * <p>The certificate association data held by this record, defensively copied so
      * the caller cannot modify the record's own bytes.
      *
      * @return copy of the certificate association data
@@ -278,7 +278,7 @@ public class TLSA extends Data {
     }
 
     /**
-     * Compares the certificate association data this record carries against a
+     * <p>Compares the certificate association data this record carries against a
      * candidate, byte for byte, for DANE verification.
      *
      * @param otherCertificateAssociation the association data to compare against

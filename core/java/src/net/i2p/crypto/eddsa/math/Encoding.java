@@ -3,7 +3,7 @@ package net.i2p.crypto.eddsa.math;
 import java.io.Serializable;
 
 /**
- * Common interface for all $(b-1)$-bit encodings of elements
+ * <p>Common interface for all $(b-1)$-bit encodings of elements
  * of EdDSA finite fields.
  *
  * @since 0.9.15
@@ -11,16 +11,16 @@ import java.io.Serializable;
  */
 public abstract class Encoding implements Serializable {
     /**
-     * Constructor for field encoding implementations.
+     * <p>Constructor for field encoding implementations.
      */
 
     public Encoding() {}
 
-    /** The field. */
+    /** <p>The field. */
     protected Field f;
 
     /**
-     * The field for this encoding.
+     * <p>The field for this encoding.
      *
      * @param f The field to set.
      */
@@ -30,7 +30,7 @@ public abstract class Encoding implements Serializable {
     }
 
     /**
-     * Encode a FieldElement in its $(b-1)$-bit encoding.
+     * <p>Encode a FieldElement in its $(b-1)$-bit encoding.
      *
      * @param x the FieldElement to encode
      * @return the $(b-1)$-bit encoding of this FieldElement.
@@ -38,7 +38,7 @@ public abstract class Encoding implements Serializable {
     public abstract byte[] encode(FieldElement x);
 
     /**
-     * Decode a FieldElement from its $(b-1)$-bit encoding.
+     * <p>Decode a FieldElement from its $(b-1)$-bit encoding.
      * The highest bit is masked out.
      *
      * @param in the $(b-1)$-bit encoding of a FieldElement.
@@ -47,7 +47,7 @@ public abstract class Encoding implements Serializable {
     public abstract FieldElement decode(byte[] in);
 
     /**
-     * From the Ed25519 paper:<br>
+     * <p>From the Ed25519 paper:<br>
      * $x$ is negative if the $(b-1)$-bit encoding of $x$ is lexicographically larger
      * than the $(b-1)$-bit encoding of -x. If $q$ is an odd prime and the encoding
      * is the little-endian representation of $\{0, 1,\dots, q-1\}$ then the negative

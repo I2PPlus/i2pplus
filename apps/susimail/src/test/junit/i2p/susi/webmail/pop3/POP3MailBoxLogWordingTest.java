@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the wording of the POP3 mailbox log. The earlier lines named the server
+ * <p>Tests the wording of the POP3 mailbox log. The earlier lines named the server
  * inside a sentence and answered the capability questions with a bare true or
  * false, so a reader could not tell which mailbox was meant or whether the
  * server actually supported the command being complained about.
@@ -29,7 +29,7 @@ public class POP3MailBoxLogWordingTest {
     }
 
     /**
-     * A capability line written as "UIDL? false" reads like a question the log
+     * <p>A capability line written as "UIDL? false" reads like a question the log
      * never answers, and a reader who does not know POP3 cannot tell what TOP
      * is for. Each capability is answered yes or no with its wire name beside
      * the prose.

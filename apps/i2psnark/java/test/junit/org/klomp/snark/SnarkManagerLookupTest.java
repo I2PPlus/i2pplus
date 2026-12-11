@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Unit tests for SnarkManager.lookupTorrentName self-contained DHT lookup.
+ * <p>Unit tests for SnarkManager.lookupTorrentName self-contained DHT lookup.
  * Verifies validation, hex handling, and temp-dir cleanup without requiring network/DHT.
  */
 public class SnarkManagerLookupTest {

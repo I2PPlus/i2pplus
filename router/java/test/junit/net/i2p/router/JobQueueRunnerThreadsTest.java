@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The runner-thread gauge: how many runner threads are actually running,
+ * <p>The runner-thread gauge: how many runner threads are actually running,
  * against how many slots the queue's registry holds.
  *
  * <p>The registry's size is what the scaler sizes the pool from, and it said
@@ -25,28 +25,28 @@ import org.junit.Test;
  */
 public class JobQueueRunnerThreadsTest {
 
-    /** A throwaway router context, or null when one cannot be built. */
+    /** <p>A throwaway router context, or null when one cannot be built. */
     private RouterContext _ctx;
 
-    /** The queue whose registry and thread count the cases read. */
+    /** <p>The queue whose registry and thread count the cases read. */
     private JobQueue _queue;
 
     /**
-     * How long the gauge case waits for the two gauges to agree, ms. It is a
+     * <p>How long the gauge case waits for the two gauges to agree, ms. It is a
      * ceiling on a thread start, not on a timer: the pair normally agrees on the
      * first reading and the wait is never entered.
      */
     private static final int GAUGE_SETTLE_MS = 5000;
 
     /**
-     * The gauge's cases. Each drives a real job queue, because what is pinned
+     * <p>The gauge's cases. Each drives a real job queue, because what is pinned
      * is the count a set of started and retired runner threads leaves behind.
      */
     public JobQueueRunnerThreadsTest() {
     }
 
     /**
-     * A context with its runners started, and enough of them that retiring a
+     * <p>A context with its runners started, and enough of them that retiring a
      * few leaves runners standing.
      */
     @Before
@@ -59,7 +59,7 @@ public class JobQueueRunnerThreadsTest {
     }
 
     /**
-     * Stops the queue and its runners, so a case that retired a runner does not
+     * <p>Stops the queue and its runners, so a case that retired a runner does not
      * leave its thread running for the next one.
      */
     @After
@@ -68,7 +68,7 @@ public class JobQueueRunnerThreadsTest {
     }
 
     /**
-     * Started, looping runners are counted, and never more than the runners
+     * <p>Started, looping runners are counted, and never more than the runners
      * that exist. The one-way test is deliberate: a runner is registered before
      * its thread starts, so the registry can legitimately be one ahead of the
      * gauge, while a gauge ahead of the registry is a thread nothing owns.
@@ -101,7 +101,7 @@ public class JobQueueRunnerThreadsTest {
     }
 
     /**
-     * Retiring idle runners and then closing the queue releases every counted
+     * <p>Retiring idle runners and then closing the queue releases every counted
      * thread. Retirement - the loop condition failing, then the runner dropping
      * its own slot - is the path a scale-down takes, and it leaves the runner
      * blocked on its next job until the queue closes; a count left behind on
@@ -121,7 +121,7 @@ public class JobQueueRunnerThreadsTest {
     }
 
     /**
-     * Closing the queue releases every counted thread: the queue going away, an
+     * <p>Closing the queue releases every counted thread: the queue going away, an
      * idle exit and a poison job all leave through the same finally, so the
      * gauge is back at zero rather than carrying a stale count forward.
      *
@@ -134,7 +134,7 @@ public class JobQueueRunnerThreadsTest {
     }
 
     /**
-     * Waits for the live runner-thread count to fall to a value, and returns
+     * <p>Waits for the live runner-thread count to fall to a value, and returns
      * what it reached. A retired runner ends on its own schedule - it leaves the
      * job it was blocked on - so the count is not readable the instant the
      * retirement returns.

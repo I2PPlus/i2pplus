@@ -23,7 +23,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests how an introduced handshake is matched to the HolePunch that proves its
+ * <p>Tests how an introduced handshake is matched to the HolePunch that proves its
  * endpoint, and how far that endpoint may still be corrected.
  *
  * <p>The attempt is keyed twice: by the address the introducer relayed on our
@@ -42,21 +42,21 @@ import org.junit.Test;
  */
 public class HolePunchOrderingTest {
 
-    /** The peer's address, the same for the named and the mapped endpoint. */
+    /** <p>The peer's address, the same for the named and the mapped endpoint. */
     private static final byte[] IP = new byte[] {(byte) 192, 0, 2, 1};
 
-    /** The introduction nonce the punch echoes back. */
+    /** <p>The introduction nonce the punch echoes back. */
     private static final long NONCE = 0x1234L;
 
     /**
-     * A fixture group for the hole-punch ordering; it holds no state.
+     * <p>A fixture group for the hole-punch ordering; it holds no state.
      *
      * @since 0.9.72+
      */
     public HolePunchOrderingTest() {}
 
     /**
-     * Only Charlie's rejection spends the live introduction. An accepted
+     * <p>Only Charlie's rejection spends the live introduction. An accepted
      * response leaves it for the HolePunch, and the introducer's own rejection
      * leaves it so another introducer can still be asked.
      */
@@ -75,7 +75,7 @@ public class HolePunchOrderingTest {
     }
 
     /**
-     * A punch that arrives after the accepted relay response, from the port the
+     * <p>A punch that arrives after the accepted relay response, from the port the
      * peer's NAT mapped for us instead of the one the response named, is still
      * matched to the attempt - by nonce, since the endpoint key holds the named
      * address.
@@ -92,7 +92,7 @@ public class HolePunchOrderingTest {
     }
 
     /**
-     * Matching takes nothing. Until the introducer's signature on the punch has
+     * <p>Matching takes nothing. Until the introducer's signature on the punch has
      * been checked, a spoofed packet carrying a guessed nonce and passing the
      * published introduction key must leave the introduction in place, or
      * Charlie's real punch has nowhere to land.
@@ -110,7 +110,7 @@ public class HolePunchOrderingTest {
     }
 
     /**
-     * When the punch does come from the named address, the endpoint key answers
+     * <p>When the punch does come from the named address, the endpoint key answers
      * first, and a punch that matches neither key matches no attempt at all.
      */
     @Test
@@ -130,7 +130,7 @@ public class HolePunchOrderingTest {
     }
 
     /**
-     * The endpoint may be corrected while the handshake is in flight or has not
+     * <p>The endpoint may be corrected while the handshake is in flight or has not
      * been sent, and not after their SessionCreated has been authenticated: by
      * then the session is keyed by the address, and moving it under the session
      * strands it.
@@ -153,7 +153,7 @@ public class HolePunchOrderingTest {
     }
 
     /**
-     * A punch may move an attempt onto an endpoint nothing else holds, and onto
+     * <p>A punch may move an attempt onto an endpoint nothing else holds, and onto
      * the endpoint the attempt already holds - a punch that repeats for our own
      * attempt is not a collision. It may not move it on top of a different
      * attempt: the establishment maps keep one state per endpoint, so the holder

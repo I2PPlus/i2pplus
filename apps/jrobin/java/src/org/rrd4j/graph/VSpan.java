@@ -3,17 +3,18 @@ package org.rrd4j.graph;
 import java.awt.Paint;
 
 /**
+ * <p>
  * Represents a vertical span in RRD graphs. Draws a colored rectangular region spanning a range of
  * timestamps on x-axis.
  */
 class VSpan extends Span {
-    /** Timestamp at which the span begins. */
+    /** <p>Timestamp at which the span begins. */
     final long start;
-    /** Timestamp at which the span ends. */
+    /** <p>Timestamp at which the span ends. */
     final long end;
 
     /**
-     * Create a span covering the given timestamp range.
+     * <p>Create a span covering the given timestamp range.
      *
      * @param start timestamp at which the span begins
      * @param end timestamp at which the span ends, which must be greater than start
@@ -27,7 +28,7 @@ class VSpan extends Span {
         assert (start < end);
     }
     /**
-     * True if v is between min and max inclusive.
+     * <p>True if v is between min and max inclusive.
      *
      * @param v the timestamp to test
      * @param min lower bound of the range, inclusive
@@ -39,7 +40,7 @@ class VSpan extends Span {
     }
 
     /**
-     * Hide the legend unless the span lies within the visible time range.
+     * <p>Hide the legend unless the span lies within the visible time range.
      *
      * @param min start of the visible time range
      * @param max end of the visible time range

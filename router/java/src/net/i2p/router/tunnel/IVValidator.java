@@ -1,14 +1,14 @@
 package net.i2p.router.tunnel;
 
 /**
- * Provide a generic interface for IV validation which may be implemented
+ * <p>Provide a generic interface for IV validation which may be implemented
  * through something as simple as a hashtable or more a complicated
  * bloom filter.
  *
  */
 public interface IVValidator {
     /**
-     * Receive the IV for the tunnel message, returning true if it is valid,
+     * <p>Receive the IV for the tunnel message, returning true if it is valid,
      * or false if it has already been used (or is otherwise invalid).  To
      * prevent colluding attackers from successfully tagging the tunnel by
      * switching the IV and the first block of the message, the validator should

@@ -7,7 +7,7 @@ import net.i2p.util.BandwidthEstimator;
 import net.i2p.util.Log;
 
 /**
- * A Westwood+ bandwidth estimator with:
+ * <p>A Westwood+ bandwidth estimator with:
  * &lt;ul&gt;
  * &lt;li&gt;A first-stage anti-aliasing low-pass filter based on RTT&lt;/li&gt;
  * &lt;li&gt;A time-varying EWMA filter based on inter-arrival time&lt;/li&gt;
@@ -23,44 +23,44 @@ import net.i2p.util.Log;
  */
 public class SimpleBandwidthEstimator implements BandwidthEstimator {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the bandwidth estimator. */
+    /** <p>Logger for the bandwidth estimator. */
     private final Log _log;
-    /** The peer state being estimated. */
+    /** <p>The peer state being estimated. */
     private final PeerState _state;
 
-    /** When the last ack arrived. */
+    /** <p>When the last ack arrived. */
     private long _tAck;
-    /** Filtered bandwidth estimate from the acks. */
+    /** <p>Filtered bandwidth estimate from the acks. */
     private float _bKFiltered;
-    /** Estimate excluding the zero-hop peers. */
+    /** <p>Estimate excluding the zero-hop peers. */
     private float _bK_ns_est;
-    /** Messages acked so far. */
+    /** <p>Messages acked so far. */
     private int _acked;
 
-    /** Default decay factor of the estimate. */
+    /** <p>Default decay factor of the estimate. */
     private static final int DEFAULT_DECAY_FACTOR = 8;
-    /** Current decay factor from the config. */
+    /** <p>Current decay factor from the config. */
     private static volatile int _decayFactor = DEFAULT_DECAY_FACTOR;
-    /** Smallest RTT used in the estimate, in ms. */
+    /** <p>Smallest RTT used in the estimate, in ms. */
     private static final int WESTWOOD_RTT_MIN = 500;
 
     /**
-     * Decay factor used for the zero-hop peers, snapshotted at
+     * <p>Decay factor used for the zero-hop peers, snapshotted at
      * construction so runtime tuning never perturbs a live stream.
      */
     private final int _localDecayFactor;
 
     /**
-     * Returns the current EWMA decay factor.
+     * <p>Returns the current EWMA decay factor.
      * @return the decay factor
      * @since 0.9.70+
      */
     public static int getDecayFactor() { return _decayFactor; }
 
     /**
-     * The EWMA decay factor for new estimators.
+     * <p>The EWMA decay factor for new estimators.
      * Higher = more smoothing, lower = faster adaptation.
      * @param factor EWMA decay factor to apply to new estimators, 2-16; values
      * @since 0.9.70+
@@ -72,7 +72,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Creates a new bandwidth estimator for the given peer.
+     * <p>Creates a new bandwidth estimator for the given peer.
      *
      * @param ctx I2P application context
      * @param state peer state for RTT and other transport metrics
@@ -87,7 +87,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Records a new bandwidth sample based on the number of bytes acknowledged.
+     * <p>Records a new bandwidth sample based on the number of bytes acknowledged.
      *
      * @param acked number of bytes newly acknowledged
      */
@@ -99,7 +99,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Internal synchronized version of addSample that also takes the current time and RTT.
+     * <p>Internal synchronized version of addSample that also takes the current time and RTT.
      *
      * @param acked number of bytes newly acknowledged
      * @param now current time in milliseconds
@@ -125,7 +125,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Returns the current bandwidth estimate in bytes per millisecond.
+     * <p>Returns the current bandwidth estimate in bytes per millisecond.
      *
      * @return bandwidth estimate in bytes per millisecond
      */
@@ -135,7 +135,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Returns the current bandwidth estimate at the specified time.
+     * <p>Returns the current bandwidth estimate at the specified time.
      *
      * @param now current time in milliseconds
      * @return bandwidth estimate in bytes per millisecond
@@ -151,7 +151,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Synchronized version of the bandwidth computation method.
+     * <p>Synchronized version of the bandwidth computation method.
      *
      * @param now current time in milliseconds
      * @param rtt current round-trip time
@@ -166,7 +166,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Applies exponential decay to the bandwidth estimate when no new data is received.
+     * <p>Applies exponential decay to the bandwidth estimate when no new data is received.
      */
     private void decay() {
         _bK_ns_est *= (_localDecayFactor - 1) / (float) _localDecayFactor;
@@ -174,7 +174,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Updates the bandwidth estimate using the latest sample.
+     * <p>Updates the bandwidth estimate using the latest sample.
      * If no recent acknowledgments were received, virtual null samples are inserted.
      *
      * @param time time of the measurement
@@ -213,7 +213,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Formats a byte rate for the debug log.
+     * <p>Formats a byte rate for the debug log.
      *
      * @param value the rate in bytes per second
      * @return the formatted rate
@@ -223,7 +223,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Applies an exponential weighted moving average (EWMA) filter to the bandwidth estimate.
+     * <p>Applies an exponential weighted moving average (EWMA) filter to the bandwidth estimate.
      *
      * @param a the previous estimate in bytes per millisecond, weighted by
      *          {@code decayFactor - 1}
@@ -236,7 +236,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Returns a string representation of this estimator's current state.
+     * <p>Returns a string representation of this estimator's current state.
      *
      * @return string representation
      */

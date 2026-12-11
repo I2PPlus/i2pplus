@@ -7,7 +7,7 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Pins the three pure decisions behind the end-game choke and interest policy: keeping a
+ * <p>Pins the three pure decisions behind the end-game choke and interest policy: keeping a
  * peer that holds the last pieces unchoked, judging an uploader by its whole rate window
  * rather than one empty pass, and not giving up on a peer that still owes us blocks. All
  * three were reached by a nearly complete download that stalled at one piece left while
@@ -17,24 +17,24 @@ import org.junit.Test;
  */
 public class EndgameChokeDecisionTest {
 
-    /** Piece length for the in-flight request used by the interest decision. */
+    /** <p>Piece length for the in-flight request used by the interest decision. */
     private static final int PIECE_LENGTH = 65536;
 
     /**
-     * Test instance; every test calls a static decision method, so the instance carries
+     * <p>Test instance; every test calls a static decision method, so the instance carries
      * no state.
      */
     public EndgameChokeDecisionTest() {
     }
 
-    /** A peer that holds a wanted piece during the end game is not a choke candidate. */
+    /** <p>A peer that holds a wanted piece during the end game is not a choke candidate. */
     @Test
     public void testAnEndgameSourceIsSpared() {
         assertTrue(PeerCheckerTask.spareEndgameSource(true, true, false));
     }
 
     /**
-     * With a third of the torrent still to fetch there are plenty of sources, so
+     * <p>With a third of the torrent still to fetch there are plenty of sources, so
      * tit-for-tat works and should.
      */
     @Test
@@ -42,20 +42,20 @@ public class EndgameChokeDecisionTest {
         assertFalse(PeerCheckerTask.spareEndgameSource(false, true, false));
     }
 
-    /** A peer whose bitfield covers nothing we want is worth no slots at all. */
+    /** <p>A peer whose bitfield covers nothing we want is worth no slots at all. */
     @Test
     public void testAPeerWithoutWhatWeNeedIsNotSpared() {
         assertFalse(PeerCheckerTask.spareEndgameSource(true, false, false));
     }
 
-    /** The upload bandwidth cap is a hard limit on what the router can send, not a preference. */
+    /** <p>The upload bandwidth cap is a hard limit on what the router can send, not a preference. */
     @Test
     public void testTheUploadBandwidthLimitOutranksTheSpare() {
         assertFalse(PeerCheckerTask.spareEndgameSource(true, true, true));
     }
 
     /**
-     * One empty check period is not a verdict - a peer filling one block of a piece
+     * <p>One empty check period is not a verdict - a peer filling one block of a piece
      * shared with other peers can go several passes without sending us anything.
      */
     @Test
@@ -66,7 +66,7 @@ public class EndgameChokeDecisionTest {
     }
 
     /**
-     * Saying we are uninterested stops a peer sending, so it is only safe once nothing of
+     * <p>Saying we are uninterested stops a peer sending, so it is only safe once nothing of
      * ours is in flight with it.
      */
     @Test

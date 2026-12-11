@@ -11,20 +11,20 @@ import net.i2p.util.LogManager;
 import net.i2p.util.Translate;
 
 /**
- * Helper for logging configuration page rendering and form processing.
+ * <p>Helper for logging configuration page rendering and form processing.
  * @since 0.9.33
  */
 public class ConfigLoggingHelper extends HelperBase {
-    /** The router's log manager. */
+    /** <p>The router's log manager. */
     private LogManager _mgr;
 
     /**
-     * Create a new helper for logging configuration.
+     * <p>Create a new helper for logging configuration.
      */
     public ConfigLoggingHelper() {}
 
     /**
-     * Re-fetch the log manager for the new context.
+     * <p>Re-fetch the log manager for the new context.
      *
      * @since 0.9.57
      */
@@ -35,7 +35,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the current log file pattern.
+     * <p>Retrieve the current log file pattern.
      *
      * @return the base log filename pattern
      */
@@ -44,7 +44,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the current log record format pattern.
+     * <p>Retrieve the current log record format pattern.
      *
      * @return the format pattern string
      */
@@ -53,7 +53,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the current log date format pattern.
+     * <p>Retrieve the current log date format pattern.
      *
      * @return the date format pattern
      */
@@ -62,7 +62,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the maximum log file size.
+     * <p>Retrieve the maximum log file size.
      *
      * @return the max file size as a formatted string (e.g. "1.00 MiB")
      */
@@ -73,7 +73,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * Whether log compression is enabled.
+     * <p>Whether log compression is enabled.
      *
      * @return the CHECKED constant if compression is enabled, empty string otherwise
      * @since 0.9.57
@@ -83,7 +83,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * Generate the HTML table for configuring log levels by class/package.
+     * <p>Generate the HTML table for configuring log levels by class/package.
      *
      * @return the HTML string for the log level table
      */
@@ -111,11 +111,11 @@ public class ConfigLoggingHelper extends HelperBase {
         return buf.toString();
     }
 
-    /** These are translated in the core bundle. */
+    /** <p>These are translated in the core bundle. */
     private static final String[] levels = { "CRIT", "ERROR", "WARN", "INFO", "DEBUG" };
 
     /**
-     * Generate the HTML select box for the default log level.
+     * <p>Generate the HTML select box for the default log level.
      *
      * @return the HTML string for the select box
      */
@@ -127,7 +127,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * Appends the select box choosing a logger's level.
+     * <p>Appends the select box choosing a logger's level.
      *
      * @param buf where the control is appended
      * @param name the control's name
@@ -150,7 +150,7 @@ public class ConfigLoggingHelper extends HelperBase {
     }
 
     /**
-     * All the classes the log manager knows about, except ones that
+     * <p>All the classes the log manager knows about, except ones that
      * already have overrides.
      *
      * @return the HTML string for the new class selection box
@@ -217,11 +217,11 @@ public class ConfigLoggingHelper extends HelperBase {
         return buf.toString();
     }
 
-    /** Bundle with the core's translated strings. */
+    /** <p>Bundle with the core's translated strings. */
     private static final String CORE_BUNDLE_NAME = "net.i2p.util.messages";
 
     /**
-     * Translate a string from the core bundle.
+     * <p>Translate a string from the core bundle.
      *
      * @param s the translation key
      * @return the translated string

@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * What the exploratory selector wants from the hop next to us.
+ * <p>What the exploratory selector wants from the hop next to us.
  * <p>
  * That hop is the outbound endpoint of an exploratory tunnel, so every build
  * request and RouterInfo lookup we send goes through it. The selection asked
@@ -19,12 +19,12 @@ import org.junit.Test;
  */
 public class ExploratoryPeerSelectorClosestHopTest {
 
-    /** Runs the closest-hop preference decisions; it holds no state. */
+    /** <p>Runs the closest-hop preference decisions; it holds no state. */
     public ExploratoryPeerSelectorClosestHopTest() {
     }
 
     /**
-     * The hop next to us is picked for the evidence we hold about a peer, not
+     * <p>The hop next to us is picked for the evidence we hold about a peer, not
      * for the evidence we lack. Middle hops still take unknowns, so new peers
      * are still profiled.
      */

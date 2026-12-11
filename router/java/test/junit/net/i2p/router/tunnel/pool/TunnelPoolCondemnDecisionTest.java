@@ -7,7 +7,7 @@ import net.i2p.router.TunnelTestStatus;
 import org.junit.Test;
 
 /**
- * Contract tests for {@link TunnelPool#alreadyCondemned(boolean, TunnelTestStatus)}
+ * <p>Contract tests for {@link TunnelPool#alreadyCondemned(boolean, TunnelTestStatus)}
  * and {@link TunnelPool#chargesPeersOnReport(boolean, TunnelTestStatus)} - the
  * condemnation test and the peer-charge decision that must be its mirror.
  *
@@ -74,7 +74,7 @@ public class TunnelPoolCondemnDecisionTest {
     }
 
     /**
-     * The cascade that produced the observed flood: a live tunnel crosses the
+     * <p>The cascade that produced the observed flood: a live tunnel crosses the
      * soft removal bar and is marked FAILING. Every later timeout on that same
      * retained tunnel must be swallowed, or each one re-logs and re-requests a
      * replacement the pool already has.
@@ -103,7 +103,7 @@ public class TunnelPoolCondemnDecisionTest {
     // ---- the same decision seen from the peer-charge side ----
 
     /**
-     * A report charges a tunnel's hops only when it condemns the tunnel. The
+     * <p>A report charges a tunnel's hops only when it condemns the tunnel. The
      * live log showed a retained FAILING tunnel charging its hops for every
      * message it lost, long after the hops had been blamed once for condemning
      * it.
@@ -122,7 +122,7 @@ public class TunnelPoolCondemnDecisionTest {
                    TunnelPool.chargesPeersOnReport(false, null));
     }
 
-    /** The charge decision is the condemnation decision, not a second opinion. */
+    /** <p>The charge decision is the condemnation decision, not a second opinion. */
     @Test
     public void chargeAndCondemnationNeverDisagree() {
         boolean[] dead = {true, false};

@@ -31,12 +31,12 @@ import java.io.PrintWriter;
 import com.sun.tools.javac.util.Context;
 
 /**
- * Provides external entry points (tool and programmatic) for the javadoc program.
+ * <p>Provides external entry points (tool and programmatic) for the javadoc program.
  */
 public class Main {
 
     /**
-     * The main entry point called by the launcher. This will call
+     * <p>The main entry point called by the launcher. This will call
      * System.exit with an appropriate return value.
      *
      * @param args the command-line parameters
@@ -46,7 +46,7 @@ public class Main {
     }
 
     /**
-     * Programmatic interface.
+     * <p>Programmatic interface.
      *
      * @param args the command-line parameters
      * @return The return code.
@@ -57,7 +57,7 @@ public class Main {
     }
 
     /**
-     * Programmatic interface.
+     * <p>Programmatic interface.
      *
      * @param writer a stream for all output
      * @param args the command-line parameters
@@ -69,7 +69,7 @@ public class Main {
     }
 
     /**
-     * Programmatic interface.
+     * <p>Programmatic interface.
      *
      * @param outWriter a stream for expected output
      * @param errWriter a stream for diagnostic output
@@ -89,12 +89,12 @@ public class Main {
     private StandardJavaFileManager fileManager;
 
     /**
-     * Creates a default builder to run javadoc.
+     * <p>Creates a default builder to run javadoc.
      */
     public Main() { }
 
     /**
-     * Runs javadoc with preconfigured values and a given set of arguments.
+     * <p>Runs javadoc with preconfigured values and a given set of arguments.
      * Any errors will be reported to the error stream, or to {@link System#err}
      * if no error stream has been set for this object.
      *
@@ -113,15 +113,15 @@ public class Main {
     }
 
     public enum Result {
-        /** completed with no errors */
+        /** <p>completed with no errors */
         OK(0),
-        /** Completed with reported errors */
+        /** <p>Completed with reported errors */
         ERROR(1),
-        /** Bad command-line arguments */
+        /** <p>Bad command-line arguments */
         CMDERR(2),
-        /** System error or resource exhaustion */
+        /** <p>System error or resource exhaustion */
         SYSERR(3),
-        /** Terminated abnormally */
+        /** <p>Terminated abnormally */
         ABNORMAL(4);
 
         Result(int exitCode) {

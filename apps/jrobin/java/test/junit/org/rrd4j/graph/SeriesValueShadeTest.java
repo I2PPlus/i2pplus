@@ -9,7 +9,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that a series line can be shaded by its value.
+ * <p>Tests that a series line can be shaded by its value.
  *
  * <p>A vertical gradient across the plot area colours a line by height, and height on a value
  * axis is the value - so the same mechanism as a fill gradient shades the stroke by magnitude.
@@ -23,14 +23,14 @@ import static org.junit.Assert.*;
  */
 public class SeriesValueShadeTest {
 
-    /** Bottom-to-top stops, as a theme would write them. */
+    /** <p>Bottom-to-top stops, as a theme would write them. */
     private static final Color[] STOPS = {
         new Color(0x2e, 0xc2, 0x3e, 0x40), new Color(0xf0, 0x00, 0x00, 0x08),
         new Color(0xd0, 0x00, 0x00, 0x08),
     };
 
     /**
-     * Stops reach the line element that asked for them, in the order written.
+     * <p>Stops reach the line element that asked for them, in the order written.
      *
      * <p>Held per element rather than once per graph, so two plots on one axis can be shaded
      * independently; that is what makes this test read the element back rather than a field.
@@ -48,7 +48,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * Two plots on one axis are shaded independently.
+     * <p>Two plots on one axis are shaded independently.
      *
      * <p>This was a real limitation: the stops were held once for the whole graph, so a theme
      * could not shade the second plot without shading the first. The plots are independent in
@@ -65,7 +65,7 @@ public class SeriesValueShadeTest {
         assertNull("an unshaded plot inherited the other plot's shading", second.valueShade);
     }
 
-    /** A line declared without stops is flat, which is what keeps the shipped themes flat. */
+    /** <p>A line declared without stops is flat, which is what keeps the shipped themes flat. */
     @Test
     public void aLineWithNoStopsIsFlat() {
         RrdGraphDef def = new RrdGraphDef();
@@ -74,7 +74,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * One colour is not a gradient.
+     * <p>One colour is not a gradient.
      *
      * <p>A single stop has no span to fade across, so it is treated as no shading rather than
      * as a flat paint - which is also what makes naming two colours the way to opt in.
@@ -88,7 +88,7 @@ public class SeriesValueShadeTest {
         assertNull(((Line) def.plotElements.get(1)).valueShade);
     }
 
-    /** The caller cannot mutate the line's stops after handing them over. */
+    /** <p>The caller cannot mutate the line's stops after handing them over. */
     @Test
     public void theStopsAreCopied() {
         RrdGraphDef def = new RrdGraphDef();
@@ -100,7 +100,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * Three stops must survive as three.
+     * <p>Three stops must survive as three.
      *
      * <p>The two-stop gradient type holds exactly two colours, so a theme naming a third - the
      * usual reason is to fade out faster at the top - would be silently truncated to the first
@@ -125,7 +125,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * Two stops use the two-colour type, which is all it holds.
+     * <p>Two stops use the two-colour type, which is all it holds.
      *
      * @throws Exception if the private {@code valueShadePaint} helper or the generator's
      *                   constructor cannot be found or invoked
@@ -142,7 +142,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * The gradient must span the plot area, not the frame.
+     * <p>The gradient must span the plot area, not the frame.
      *
      * <p>This is the whole mechanism: a point's colour is decided by its height, and height
      * only means value if the ends of the gradient are the ends of the plot area. Spanning the
@@ -168,7 +168,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * No plot area means no gradient, rather than a rejected paint.
+     * <p>No plot area means no gradient, rather than a rejected paint.
      *
      * <p>A gradient across a zero-length span is refused outright by the gradient types, so a
      * degenerate frame has to leave the line flat instead of losing it.
@@ -188,7 +188,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * The plot box of a generator that has not been given one, so a test can set it.
+     * <p>The plot box of a generator that has not been given one, so a test can set it.
      *
      * @param gen the generator whose plot box field is read back
      * @return the generator's plot box, built by its constructor and never null
@@ -202,7 +202,7 @@ public class SeriesValueShadeTest {
     }
 
     /**
-     * A generator whose plot box is set, without needing a full graph definition.
+     * <p>A generator whose plot box is set, without needing a full graph definition.
      *
      * @return a generator whose plot area is 60 pixels tall, based at y 100 and reaching
      *         up to y 40

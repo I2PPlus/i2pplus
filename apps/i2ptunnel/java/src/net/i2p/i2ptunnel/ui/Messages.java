@@ -4,27 +4,27 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Translate;
 
 /**
- * Translate strings for this package.
+ * <p>Translate strings for this package.
  * This is for the strings in the UI. Bundles are in the war.
  * Note that there are separate bundles for the proxy error messages
  * in the jar, which are not accessed by this class.
  * @since 0.7.9
  */
 public class Messages {
-    /** The bundle holding the tunnel manager's translated strings */
+    /** <p>The bundle holding the tunnel manager's translated strings */
     private static final String BUNDLE_NAME = "net.i2p.i2ptunnel.web.messages";
-    /** Supplies the locale the translated strings are looked up in. */
+    /** <p>Supplies the locale the translated strings are looked up in. */
     private final I2PAppContext _context;
 
     /**
-     * Create a messages instance using the global context.
+     * <p>Create a messages instance using the global context.
      */
     public Messages() {
         _context = I2PAppContext.getGlobalContext();
     }
 
     /**
-     * Lang in {@code routerconsole.lang} property, else current locale.
+     * <p>Lang in {@code routerconsole.lang} property, else current locale.
      *
      * @param key the translation key
      * @return the translated string
@@ -34,7 +34,7 @@ public class Messages {
     }
 
     /**
-     * Static translation method.
+     * <p>Static translation method.
      *
      * @param key the translation key
      * @param ctx the I2P app context
@@ -45,7 +45,7 @@ public class Messages {
     }
 
     /**
-     * Translate a string with a parameter
+     * <p>Translate a string with a parameter
      * This is a lot more expensive than getString(s, ctx), so use sparingly.
      *
      * @param s string to be translated containing {0}
@@ -62,7 +62,7 @@ public class Messages {
     }
 
     /**
-     * Translate a string with two parameters.
+     * <p>Translate a string with two parameters.
      *
      * @param s string to be translated containing {0} and {1}
      * @param o1 substituted for {0}
@@ -75,7 +75,7 @@ public class Messages {
     }
 
     /**
-     * translate (ngettext).
+     * <p>translate (ngettext).
      *
      * @param s the singular form
      * @param p the plural form
@@ -89,7 +89,7 @@ public class Messages {
     }
 
     /**
-     * translate (ngettext).
+     * <p>translate (ngettext).
      *
      * @param s the singular form
      * @param p the plural form

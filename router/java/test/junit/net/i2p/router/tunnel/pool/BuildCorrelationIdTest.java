@@ -12,7 +12,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests for the build send-to-expiry correlation ID.
+ * <p>Tests for the build send-to-expiry correlation ID.
  *
  * <p>The point of the ID is that an expiring build can be joined to a specific
  * send, which is what makes "hop never answered" separable from "reply lost".
@@ -25,17 +25,17 @@ import static org.mockito.Mockito.when;
 public class BuildCorrelationIdTest {
 
     /**
-     * Runs the cases. Each one builds its own config, so the fixture
+     * <p>Runs the cases. Each one builds its own config, so the fixture
      * itself holds nothing.
      */
     public BuildCorrelationIdTest() {
     }
 
-    /** Longest prefix a 64-bit ID can occupy when rendered in decimal. */
+    /** <p>Longest prefix a 64-bit ID can occupy when rendered in decimal. */
     private static final int MAX_ID_CHARS = 20;
 
     /**
-     * Build a config with a stubbed pool.
+     * <p>Build a config with a stubbed pool.
      *
      * <p>The constructor only reads {@code getSettings().getDestinationNickname()},
      * so a mock pool with a real settings object is enough. No router context is
@@ -51,7 +51,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * A config that has never sent a build request reads as 0, the "not yet
+     * <p>A config that has never sent a build request reads as 0, the "not yet
      * sent" sentinel, rather than anything left over from the constructor.
      */
     @Test
@@ -61,7 +61,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * A recorded ID is read back unchanged, so the expiry report names the same
+     * <p>A recorded ID is read back unchanged, so the expiry report names the same
      * message the send side logged.
      */
     @Test
@@ -72,7 +72,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * A retransmit replaces the ID of the attempt before it, because the build
+     * <p>A retransmit replaces the ID of the attempt before it, because the build
      * that expires is the one that last went out.
      */
     @Test
@@ -86,7 +86,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * A send that reported no message ID (0) leaves the recorded ID alone, so a
+     * <p>A send that reported no message ID (0) leaves the recorded ID alone, so a
      * real ID is never erased by a send we could not correlate.
      */
     @Test
@@ -99,7 +99,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * Any non-zero long is a legitimate I2NP message ID, a negative one
+     * <p>Any non-zero long is a legitimate I2NP message ID, a negative one
      * included, and has to survive the round trip.
      */
     @Test
@@ -112,7 +112,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * The field is volatile: it is written on the build executor thread and read
+     * <p>The field is volatile: it is written on the build executor thread and read
      * on the expiry path, where a stale read would hide the ID entirely.
      * @throws Exception if the field is missing, which means it was renamed
      */
@@ -126,7 +126,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * Both expiry reporters carry the ID, so the WARN summary and the DEBUG
+     * <p>Both expiry reporters carry the ID, so the WARN summary and the DEBUG
      * per-hop breakdown can be joined to the same send.
      * @throws Exception if the reporter helper cannot be reached or invoked
      */
@@ -145,7 +145,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * An unset ID is left out of the entry entirely, so a printed 0 can never be
+     * <p>An unset ID is left out of the entry entirely, so a printed 0 can never be
      * read as a real message ID.
      * @throws Exception if the reporter helper cannot be reached or invoked
      */
@@ -158,7 +158,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * The ID is labelled "Request MsgID". The token {@code replyId} is already
+     * <p>The ID is labelled "Request MsgID". The token {@code replyId} is already
      * this package's duplicate-detection key, a different value, and reusing it
      * would make two IDs ambiguous in one log stream.
      * @throws Exception if the reporter helper cannot be reached or invoked
@@ -176,7 +176,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * The appended fragment stays bounded: it is built once per expiry and the
+     * <p>The appended fragment stays bounded: it is built once per expiry and the
      * entry is meant to stay one line.
      * @throws Exception if the reporter helper cannot be reached or invoked
      */
@@ -189,7 +189,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * The helper is static and guards on the pooled type, so a plain config with
+     * <p>The helper is static and guards on the pooled type, so a plain config with
      * no ID is never probed blindly.
      * @throws Exception if the reporter helper is missing, which means it was renamed
      */
@@ -204,7 +204,7 @@ public class BuildCorrelationIdTest {
     // -- helpers ------------------------------------------------------------
 
     /**
-     * A config with a known request message ID already recorded.
+     * <p>A config with a known request message ID already recorded.
      *
      * @param id the ID to record
      * @return a fresh config carrying that ID
@@ -217,7 +217,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * The expiry reporters' shared ID helper, reached by reflection because it is
+     * <p>The expiry reporters' shared ID helper, reached by reflection because it is
      * private and the reporters themselves need a running router.
      *
      * @return the helper, already made accessible
@@ -231,7 +231,7 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * Runs the ID helper and returns what it appended.
+     * <p>Runs the ID helper and returns what it appended.
      *
      * @param buf the buffer the helper appends to
      * @param cfg the config whose ID is reported

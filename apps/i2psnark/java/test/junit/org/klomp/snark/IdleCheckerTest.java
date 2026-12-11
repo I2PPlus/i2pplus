@@ -6,7 +6,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
 /**
- * Tests for the tunnel quantity decision in {@link IdleChecker}.
+ * <p>Tests for the tunnel quantity decision in {@link IdleChecker}.
  *
  * <p>The regression: the target was recomputed from {@code peerCount / 2} on every 63s check and
  * pushed at the router whenever it differed from the last value applied. BitTorrent peer counts
@@ -49,7 +49,7 @@ public class IdleCheckerTest {
         assertEquals(10, IdleChecker.desiredQuantity(20));
     }
 
-    /** The floor is a floor, not a value that peer count can push below. */
+    /** <p>The floor is a floor, not a value that peer count can push below. */
     @Test
     public void desiredQuantityNeverDropsBelowFloor() {
         for (int peers = 0; peers < 40; peers++) {
@@ -75,19 +75,19 @@ public class IdleCheckerTest {
 
     // ---- decideQuantity: a running torrent keeps its floor ----
 
-    /** The core regression: a running torrent with no peers keeps the floor. */
+    /** <p>The core regression: a running torrent with no peers keeps the floor. */
     @Test
     public void runningTorrentWithNoPeersKeepsTheFloor() {
         assertEquals(NO_CHANGE, IdleChecker.decideQuantity(0, 2, 0));
     }
 
-    /** Same, with the pool ramped up: peers vanished but the torrent is still running. */
+    /** <p>Same, with the pool ramped up: peers vanished but the torrent is still running. */
     @Test
     public void runningTorrentKeepsRampedCountWhenPeersDrop() {
         assertEquals(NO_CHANGE, IdleChecker.decideQuantity(0, 8, 0));
     }
 
-    /** Peers present, so the shrink hysteresis is irrelevant - still no reduction. */
+    /** <p>Peers present, so the shrink hysteresis is irrelevant - still no reduction. */
     @Test
     public void noReductionWhilePeersRemain() {
         assertEquals(NO_CHANGE, IdleChecker.decideQuantity(2, 8, Hysteresis * 10));
@@ -96,7 +96,7 @@ public class IdleCheckerTest {
     // ---- decideQuantity: no churn at the threshold ----
 
     /**
-     * The regression, replayed: a peer count oscillating across the threshold must not produce a
+     * <p>The regression, replayed: a peer count oscillating across the threshold must not produce a
      * different quantity on each check.
      */
     @Test
@@ -115,7 +115,7 @@ public class IdleCheckerTest {
         assertEquals("a wobbling swarm must not have moved off the floor", 2, current);
     }
 
-    /** Peer noise one tunnel below the threshold must not issue a reconfigure. */
+    /** <p>Peer noise one tunnel below the threshold must not issue a reconfigure. */
     @Test
     public void singleTickBelowThresholdIsIgnored() {
         // Pool at 4 (8 peers last check), peers fall to 5 -> wants 2, but only for one tick.
@@ -136,13 +136,13 @@ public class IdleCheckerTest {
         assertEquals(2, IdleChecker.decideQuantity(0, 4, Hysteresis));
     }
 
-    /** Idling re-arms on every reconfigure, so a reduction cannot immediately cascade. */
+    /** <p>Idling re-arms on every reconfigure, so a reduction cannot immediately cascade. */
     @Test
     public void reductionFromHighCountLandsOnTheFloor() {
         assertEquals(2, IdleChecker.decideQuantity(0, 8, Hysteresis));
     }
 
-    /** Already at the floor and idle: re-sending the same value would still rebuild the pool. */
+    /** <p>Already at the floor and idle: re-sending the same value would still rebuild the pool. */
     @Test
     public void alreadyAtFloorIsNoChange() {
         assertEquals(NO_CHANGE, IdleChecker.decideQuantity(0, 2, Hysteresis * 5));
@@ -151,6 +151,7 @@ public class IdleCheckerTest {
     // ---- the floor is per session, so pools are independent ----
 
     /**
+     * <p>
      * Each pool is judged on its own peers and holds its own floor, so a busy sibling cannot drag
      * an idle pool below 2/2 and cannot lift it either.
      */
@@ -165,14 +166,14 @@ public class IdleCheckerTest {
         assertEquals(NO_CHANGE, IdleChecker.decideQuantity(0, poolA, 0));
     }
 
-    /** An emptied pool sheds its tunnels, and the reduction lands on the floor, never below. */
+    /** <p>An emptied pool sheds its tunnels, and the reduction lands on the floor, never below. */
     @Test
     public void emptiedPoolReducesToTheFloor() {
         assertEquals(2, IdleChecker.decideQuantity(0, 10, Hysteresis));
     }
 
     /**
-     * One pool growing must not reconfigure its sibling: the busy pool ramps, the quiet one is
+     * <p>One pool growing must not reconfigure its sibling: the busy pool ramps, the quiet one is
      * left alone at its own floor.
      */
     @Test

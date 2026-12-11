@@ -13,7 +13,7 @@ import net.i2p.crypto.SigType;
 import java.util.Arrays;
 
 /**
- * Cryptographic signature implementation for I2P data structures and identity verification.
+ * <p>Cryptographic signature implementation for I2P data structures and identity verification.
  * <p>Signature provides digital signature capabilities with support for multiple algorithms:</p>
  * <ul>
  * <li><strong>Default Algorithm:</strong> DSA-SHA1 (40 bytes: 20-byte R + 20-byte S)</li>
@@ -58,22 +58,22 @@ import java.util.Arrays;
  *
  */
 public class Signature extends SimpleDataStructure {
-    /** Type assumed when a signature gives none. */
+    /** <p>Type assumed when a signature gives none. */
     private static final SigType DEF_TYPE = SigType.DSA_SHA1;
 
-    /** Default signature length in bytes. */
+    /** <p>Default signature length in bytes. */
     public static final int SIGNATURE_BYTES = DEF_TYPE.getSigLen();
 
-    /** The algorithm this signature was made with. */
+    /** <p>The algorithm this signature was made with. */
     private final SigType _type;
 
-    /** Creates a new Signature with the default DSA-SHA1 type. */
+    /** <p>Creates a new Signature with the default DSA-SHA1 type. */
     public Signature() {
         this(DEF_TYPE);
     }
 
     /**
-     * Unknown type not allowed as we won't know the length to read in the data.
+     * <p>Unknown type not allowed as we won't know the length to read in the data.
      *
      * @param type non-null
      * @since 0.9.8
@@ -87,7 +87,7 @@ public class Signature extends SimpleDataStructure {
     }
 
     /**
-     * Creates a new Signature from byte data with default type.
+     * <p>Creates a new Signature from byte data with default type.
      *
      * @param data the signature bytes, in the encoded form used by the default signature type
      */
@@ -96,7 +96,7 @@ public class Signature extends SimpleDataStructure {
     }
 
     /**
-     * Should we allow an unknown type here?
+     * <p>Should we allow an unknown type here?
      *
      * @param type non-null
      * @param data the signature data
@@ -111,14 +111,14 @@ public class Signature extends SimpleDataStructure {
         setData(data);
     }
 
-    /** Signature length in bytes, determined by the signature type. */
+    /** <p>Signature length in bytes, determined by the signature type. */
     @Override
     public int length() {
         return _type.getSigLen();
     }
 
     /**
-     * Gets the signature type.
+     * <p>Gets the signature type.
      *
      * @return non-null
      * @since 0.9.8
@@ -128,7 +128,7 @@ public class Signature extends SimpleDataStructure {
     }
 
     /**
-     * Signature as Base64 for debugging.
+     * <p>Signature as Base64 for debugging.
      *
      * @since 0.9.8
      */
@@ -148,7 +148,7 @@ public class Signature extends SimpleDataStructure {
     }
 
     /**
-     * Hash code combining the type and data.
+     * <p>Hash code combining the type and data.
      *
      * @since 0.9.17
      */
@@ -158,7 +158,7 @@ public class Signature extends SimpleDataStructure {
     }
 
     /**
-     * Compares this signature with another object for equality.
+     * <p>Compares this signature with another object for equality.
      *
      * @since 0.9.17
      */

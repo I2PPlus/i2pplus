@@ -5,7 +5,7 @@ import net.i2p.util.RandomSource;
 import java.security.MessageDigest;
 
 /**
- * Signing and verification for REdDSA using SHA-512 and the Ed25519 curve.
+ * <p>Signing and verification for REdDSA using SHA-512 and the Ed25519 curve.
  * Ref: Zcash Protocol Specification, Version 2018.0-beta-33 [Overwinter+Sapling]
  * Sections 4.1.6.1, 4.1.6.2, 5.4.6
  * <p>
@@ -42,14 +42,14 @@ import java.security.MessageDigest;
 public final class RedDSAEngine extends EdDSAEngine {
 
     /**
-     * No specific EdDSA-internal hash requested, allows any EdDSA key.
+     * <p>No specific EdDSA-internal hash requested, allows any EdDSA key.
      */
     public RedDSAEngine() {
         super();
     }
 
     /**
-     * Specific EdDSA-internal hash requested, only matching keys will be allowed.
+     * <p>Specific EdDSA-internal hash requested, only matching keys will be allowed.
      *
      * @param digest the hash algorithm that keys must have to sign or verify.
      */

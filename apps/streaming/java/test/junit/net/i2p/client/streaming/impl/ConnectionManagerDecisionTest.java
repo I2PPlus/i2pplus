@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for {@link ConnectionManager} and {@link Connection} decisions extracted
+ * <p>Tests for {@link ConnectionManager} and {@link Connection} decisions extracted
  * from the hot path.
  *
  * @since 0.9.71+
@@ -13,7 +13,7 @@ import org.junit.Test;
 public class ConnectionManagerDecisionTest {
 
     /**
-     * Verify that trimDestFailures method exists on ConnectionManager.
+     * <p>Verify that trimDestFailures method exists on ConnectionManager.
      * This is a behavioral verification that the memory leak fix works.
      *
      * @throws Exception the NoSuchMethodException from getDeclaredMethod when trimDestFailures
@@ -28,7 +28,7 @@ public class ConnectionManagerDecisionTest {
     }
 
     /**
-     * Verify that _destFailures is a ConcurrentHashMap.
+     * <p>Verify that _destFailures is a ConcurrentHashMap.
      *
      * @throws Exception the NoSuchFieldException from getDeclaredField when _destFailures has
      *                   been renamed or removed from ConnectionManager
@@ -43,7 +43,7 @@ public class ConnectionManagerDecisionTest {
     }
 
     /**
-     * Verify that _cooldownWarned is a ConcurrentHashMap.
+     * <p>Verify that _cooldownWarned is a ConcurrentHashMap.
      *
      * @throws Exception the NoSuchFieldException from getDeclaredField when _cooldownWarned has
      *                   been renamed or removed from ConnectionManager
@@ -58,7 +58,7 @@ public class ConnectionManagerDecisionTest {
     }
 
     /**
-     * Verify that _resendEventPool exists on Connection and is a
+     * <p>Verify that _resendEventPool exists on Connection and is a
      * ConcurrentLinkedQueue for reuse of ResendPacketEvent instances.
      *
      * @throws Exception the ClassNotFoundException when Connection has moved package, or the
@@ -75,7 +75,7 @@ public class ConnectionManagerDecisionTest {
     }
 
     /**
-     * Verify that {@code ResendPacketEvent.timeReached()} is public.
+     * <p>Verify that {@code ResendPacketEvent.timeReached()} is public.
      *
      * @throws Exception the ClassNotFoundException when the inner class ResendPacketEvent is
      *                   renamed, or the NoSuchMethodException when timeReached() is removed

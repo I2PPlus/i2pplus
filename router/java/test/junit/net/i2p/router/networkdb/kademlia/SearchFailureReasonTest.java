@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure reason decision {@link IterativeSearchJob#failureReason} and
+ * <p>Tests the pure reason decision {@link IterativeSearchJob#failureReason} and
  * the three reason strings a search records when it stops of its own accord.
  *
  * <p>A search that ran out of window, or spent its whole query allowance with
@@ -22,14 +22,14 @@ import org.junit.Test;
 public class SearchFailureReasonTest {
 
     /**
-     * The reason cases. Every case calls the static decision, so the instance
+     * <p>The reason cases. Every case calls the static decision, so the instance
      * holds no state and needs no facade, key or peer.
      */
     public SearchFailureReasonTest() {
     }
 
     /**
-     * A search that stopped by its own decision says what made it stop, and
+     * <p>A search that stopped by its own decision says what made it stop, and
      * that reason outranks the generic wording - including when it never
      * queried anybody, where the generic text would have been the zero-try one.
      */
@@ -47,7 +47,7 @@ public class SearchFailureReasonTest {
     }
 
     /**
-     * A search that timed out or was dropped says only whether it got as far as
+     * <p>A search that timed out or was dropped says only whether it got as far as
      * asking somebody, which is the difference the caller can act on. Both
      * strings are pre-existing log text and stay byte-identical.
      */
@@ -60,7 +60,7 @@ public class SearchFailureReasonTest {
     }
 
     /**
-     * The three reasons are what the log prints after "failed -&gt; ", so each
+     * <p>The three reasons are what the log prints after "failed -&gt; ", so each
      * is capitalized prose on one line, and short enough to leave the rest of
      * the line for the peer count, elapsed time and window left that follow it.
      */
@@ -79,7 +79,7 @@ public class SearchFailureReasonTest {
     }
 
     /**
-     * The three reasons name different endings. A single string for all of them
+     * <p>The three reasons name different endings. A single string for all of them
      * would leave the log unable to tell a starved search from an expired one.
      */
     @Test

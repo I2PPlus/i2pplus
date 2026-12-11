@@ -3,12 +3,12 @@ package org.rrd4j.core.jrrd;
 import org.rrd4j.DsType;
 
 /**
- * Class DataSourceType
+ * <p>Class DataSourceType
  *
  * @version $Revision: 1.1 $
  */
 public enum DataSourceType {
-    /** Counter data source type. */
+    /** <p>Counter data source type. */
     COUNTER {
         @Override
         public DsType getDsType() {
@@ -16,7 +16,7 @@ public enum DataSourceType {
         }
     },
 
-    /** Absolute data source type. */
+    /** <p>Absolute data source type. */
     ABSOLUTE {
         @Override
         public DsType getDsType() {
@@ -24,7 +24,7 @@ public enum DataSourceType {
         }
     },
 
-    /** Gauge data source type. */
+    /** <p>Gauge data source type. */
     GAUGE {
         @Override
         public DsType getDsType() {
@@ -32,7 +32,7 @@ public enum DataSourceType {
         }
     },
 
-    /** Derive data source type. */
+    /** <p>Derive data source type. */
     DERIVE {
         @Override
         public DsType getDsType() {
@@ -40,7 +40,7 @@ public enum DataSourceType {
         }
     },
 
-    /** Computed data source type (CDEF). */
+    /** <p>Computed data source type (CDEF). */
     CDEF {
         @Override
         public DsType getDsType() {
@@ -49,10 +49,10 @@ public enum DataSourceType {
     };
 
     /**
-     * The value.
+     * <p>The value.
      */
     /**
-     * Get the ds type.
+     * <p>Get the ds type.
      *
      * @return the underlying DsType; CDEF throws UnsupportedOperationException instead
      */

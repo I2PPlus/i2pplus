@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JTextPane for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JTextPane for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a styled text component
  * to allow the NDT tool to run in headless environments. The text pane supports
@@ -26,18 +26,18 @@ JTextPane
 	extends Component
 {
 	/**
-	 * Constructor. The pane starts with an empty styled document, which is the
+	 * <p>Constructor. The pane starts with an empty styled document, which is the
 	 * only thing the headless stub actually keeps.
 	 */
 	public JTextPane()
 	{
 	}
 
-	/** Style document backing the pane's text. */
+	/** <p>Style document backing the pane's text. */
 	private StyledDocument sd = new StyledDocument();
 
 	/**
-	 * Insert a component (no-op).
+	 * <p>Insert a component (no-op).
 	 * @param comp the component that would be inserted, discarded in this headless build
 	 */
 	public void
@@ -47,7 +47,7 @@ JTextPane
 	}
 
 	/**
-	 * Return the styled document.
+	 * <p>Return the styled document.
 	 * @return the single document made at construction, never null
 	 */
 	public StyledDocument
@@ -57,7 +57,7 @@ JTextPane
 	}
 
 	/**
-	 * The selection start (no-op).
+	 * <p>The selection start (no-op).
 	 * @param i the character offset that would start the selection, ignored here
 	 */
 	public void
@@ -67,7 +67,7 @@ JTextPane
 	}
 
 	/**
-	 * The selection end (no-op).
+	 * <p>The selection end (no-op).
 	 * @param i the character offset that would end the selection, ignored here
 	 */
 	public void

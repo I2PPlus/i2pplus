@@ -7,18 +7,18 @@ import net.i2p.router.RouterContext;
 import net.i2p.update.*;
 
 /**
- * Dummy to lock up the updates for a period of time.
+ * <p>Dummy to lock up the updates for a period of time.
  *
  * @since 0.9.4
  */
 class DummyHandler implements Checker, Updater {
-    /** The router the dummy update runs on. */
+    /** <p>The router the dummy update runs on. */
     private final RouterContext _context;
-    /** Reports the dummy update's progress. */
+    /** <p>Reports the dummy update's progress. */
     private final ConsoleUpdateManager _mgr;
 
     /**
-     * Creates a handler that serves dummy update checks only.
+     * <p>Creates a handler that serves dummy update checks only.
      * @param ctx router context handed to the runner as the runner's owner
      * @param mgr update manager notified when the dummy run finishes or fails
      */
@@ -28,7 +28,7 @@ class DummyHandler implements Checker, Updater {
     }
 
     /**
-     * Spins off an UpdateTask that sleeps.
+     * <p>Spins off an UpdateTask that sleeps.
      */
     @Override
     public UpdateTask check(UpdateType type, UpdateMethod method,
@@ -39,7 +39,7 @@ class DummyHandler implements Checker, Updater {
     }
 
     /**
-     * Spins off an UpdateTask that sleeps.
+     * <p>Spins off an UpdateTask that sleeps.
      */
     public UpdateTask update(UpdateType type, UpdateMethod method, List<URI> updateSources,
                              String id, String newVersion, long maxTime) {
@@ -49,14 +49,14 @@ class DummyHandler implements Checker, Updater {
     }
 
     /**
-     * Use for both check and update.
+     * <p>Use for both check and update.
      */
     private static class DummyRunner extends UpdateRunner {
-        /** How long the dummy update should run, in ms. */
+        /** <p>How long the dummy update should run, in ms. */
         private final long _delay;
 
         /**
-         * Creates a runner that sleeps for the requested time, then reports failure.
+         * <p>Creates a runner that sleeps for the requested time, then reports failure.
          *
          * @param ctx the router context
          * @param mgr the update manager to report to
@@ -68,7 +68,7 @@ class DummyHandler implements Checker, Updater {
         }
 
         /**
-         * Always DUMMY.
+         * <p>Always DUMMY.
          *
          * @return METHOD_DUMMY, which never downloads anything
          */
@@ -76,7 +76,7 @@ class DummyHandler implements Checker, Updater {
         public UpdateMethod getMethod() { return UpdateMethod.METHOD_DUMMY; }
 
         /**
-         * Sleeps for the configured delay, then reports the run as failed.
+         * <p>Sleeps for the configured delay, then reports the run as failed.
          */
         @Override
         protected void update() {

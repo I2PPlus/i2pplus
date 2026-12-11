@@ -24,7 +24,7 @@ import net.i2p.I2PAppContext;
  */
 class SchedulerClosed extends SchedulerImpl {
     /**
-     * Creates the closed-connection scheduler for the given application context.
+     * <p>Creates the closed-connection scheduler for the given application context.
      *
      * @param ctx the context supplying the router, client and clock services
      */
@@ -33,7 +33,7 @@ class SchedulerClosed extends SchedulerImpl {
     }
 
     /**
-     * Accept connections where both sides have closed and ACKed, and the
+     * <p>Accept connections where both sides have closed and ACKed, and the
      * final timeout hasn't passed.
      *
      * @param con the connection to check
@@ -54,7 +54,7 @@ class SchedulerClosed extends SchedulerImpl {
     }
 
     /**
-     * Handles the scheduler event; a no-op as the timeout is handled by the timer.
+     * <p>Handles the scheduler event; a no-op as the timeout is handled by the timer.
      */
     @Override
     public void eventOccurred(Connection con) {

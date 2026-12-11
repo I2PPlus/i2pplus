@@ -10,35 +10,35 @@
  * limitations under the License. */
 package org.json.simple;
 
-/** DeserializationException explains how and where the problem occurs in the source JSON text during deserialization.
+/** <p>DeserializationException explains how and where the problem occurs in the source JSON text during deserialization.
  * @since 2.0.0 */
 public class DeserializationException extends Exception {
-    /** The kinds of exceptions that can trigger a DeserializationException. */
+    /** <p>The kinds of exceptions that can trigger a DeserializationException. */
     public enum Problems {
-        /** A disallowed token was found in the input. */
+        /** <p>A disallowed token was found in the input. */
         DISALLOWED_TOKEN,
-        /** An I/O failure while reading the JSON source.
+        /** <p>An I/O failure while reading the JSON source.
          * @since 2.3.0 to consolidate exceptions that occur during deserialization. */
         IOEXCEPTION,
-        /** An unexpected character was found in the input. */
+        /** <p>An unexpected character was found in the input. */
         UNEXPECTED_CHARACTER,
-        /** An unexpected exception occurred during deserialization. */
+        /** <p>An unexpected exception occurred during deserialization. */
         UNEXPECTED_EXCEPTION,
-        /** An unexpected token was found in the input. */
+        /** <p>An unexpected token was found in the input. */
         UNEXPECTED_TOKEN;
     }
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
-    /** Position */
+    /** <p>Position */
     private final int position;
-    /** Problem type */
+    /** <p>Problem type */
     private final Problems problemType;
-    /** Unexpected object */
+    /** <p>Unexpected object */
     private final Object unexpectedObject;
 
     /**
-     * Instantiates a DeserializationException without assumptions.
+     * <p>Instantiates a DeserializationException without assumptions.
      * @param position where the exception occurred.
      * @param problemType how the exception occurred.
      * @param unexpectedObject what caused the exception.
@@ -55,7 +55,7 @@ public class DeserializationException extends Exception {
     }
 
     /**
-     * Builds the recovery advice for the problem type, naming the position.
+     * <p>Builds the recovery advice for the problem type, naming the position.
      */
     @Override
     public String getMessage() {
@@ -77,19 +77,19 @@ public class DeserializationException extends Exception {
         return sb.toString();
     }
 
-    /** Helps debug the location of a problem.
+    /** <p>Helps debug the location of a problem.
      * @return an index of the string character the error type occurred at. */
     public int getPosition() {
         return this.position;
     }
 
-    /** Helps find an appropriate solution for a problem.
+    /** <p>Helps find an appropriate solution for a problem.
      * @return the enumeration for how the exception occurred. */
     public Problems getProblemType() {
         return this.problemType;
     }
 
-    /** Helps identify the problem.
+    /** <p>Helps identify the problem.
      * @return a representation of what caused the exception. */
     public Object getUnexpectedObject() {
         return this.unexpectedObject;

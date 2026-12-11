@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests for the counters a {@link TryCache} keeps of what it did.
+ * <p>Tests for the counters a {@link TryCache} keeps of what it did.
  *
  * <p>The caches whose counters these are are static and shared - the UDP packet
  * cache, the NTCP buffer and write-buffer caches, and the byte caches behind
@@ -25,20 +25,20 @@ import org.junit.Test;
  */
 public class TryCacheCounterConcurrencyTest {
 
-    /** Threads using one cache at once. */
+    /** <p>Threads using one cache at once. */
     private static final int THREADS = 8;
 
-    /** Calls each thread makes. */
+    /** <p>Calls each thread makes. */
     private static final int CALLS = 1000;
 
-    /** How long a contention case waits for its workers. */
+    /** <p>How long a contention case waits for its workers. */
     private static final long TIMEOUT_MS = 30000;
 
-    /** Runs the cases; it holds no state. */
+    /** <p>Runs the cases; it holds no state. */
     public TryCacheCounterConcurrencyTest() {}
 
     /**
-     * A cache of tiny objects, so a case can make thousands of calls without
+     * <p>A cache of tiny objects, so a case can make thousands of calls without
      * holding anything worth calling a buffer.
      *
      * @param capacity the greatest number of objects to retain
@@ -49,7 +49,7 @@ public class TryCacheCounterConcurrencyTest {
     }
 
     /**
-     * Runs {@code CALLS} uses of the cache on each of {@value #THREADS} threads.
+     * <p>Runs {@code CALLS} uses of the cache on each of {@value #THREADS} threads.
      *
      * @param cache the cache to contend on
      * @param acquire true to take an object out, false to hand one back
@@ -94,7 +94,7 @@ public class TryCacheCounterConcurrencyTest {
     }
 
     /**
-     * Every take from an empty cache is both an acquire and a miss, and no
+     * <p>Every take from an empty cache is both an acquire and a miss, and no
      * thread's call may go uncounted.
      *
      * @throws Exception if a worker thread fails or does not finish
@@ -108,7 +108,7 @@ public class TryCacheCounterConcurrencyTest {
     }
 
     /**
-     * A cache with no room discards every hand-back, and each discard has to be
+     * <p>A cache with no room discards every hand-back, and each discard has to be
      * counted once.
      *
      * @throws Exception if a worker thread fails or does not finish
@@ -122,7 +122,7 @@ public class TryCacheCounterConcurrencyTest {
     }
 
     /**
-     * The same hand-backs against a cache with room for all of them: every one
+     * <p>The same hand-backs against a cache with room for all of them: every one
      * is a release and none is a discard.
      *
      * @throws Exception if a worker thread fails or does not finish
@@ -136,7 +136,7 @@ public class TryCacheCounterConcurrencyTest {
     }
 
     /**
-     * What each counter means, one thread at a time: a take from an empty cache
+     * <p>What each counter means, one thread at a time: a take from an empty cache
      * is a miss and an acquire, a take that finds an object is an acquire only,
      * and a hand-back to a full cache is a discard, never a release.
      */

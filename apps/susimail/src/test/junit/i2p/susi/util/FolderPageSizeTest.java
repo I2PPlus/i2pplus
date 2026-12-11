@@ -8,7 +8,7 @@ import java.util.Iterator;
 import org.junit.Test;
 
 /**
- * Pins the range a folder's page size may take.
+ * <p>Pins the range a folder's page size may take.
  *
  * <p>The console hands the page size over as a form field and susimail writes it into
  * the global config file, where it stays across restarts. The field was clamped at the
@@ -22,14 +22,14 @@ import org.junit.Test;
 public class FolderPageSizeTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public FolderPageSizeTest() {}
 
     /**
-     * A folder holding count numbered entries, with the page size set first: a folder
+     * <p>A folder holding count numbered entries, with the page size set first: a folder
      * that has no size yet reads one from the config file, which is not on a test
      * classpath.
      *
@@ -49,7 +49,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * How many entries the current page actually renders.
+     * <p>How many entries the current page actually renders.
      *
      * @param folder the folder to look at
      * @return the number of entries the iterator yields
@@ -63,7 +63,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * The defect: a page size from the form is used as given, so a huge one renders
+     * <p>The defect: a page size from the form is used as given, so a huge one renders
      * the whole folder on one page.
      */
     @Test
@@ -75,7 +75,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * The floor the console applied is now the folder's own: a size below it is
+     * <p>The floor the console applied is now the folder's own: a size below it is
      * raised, not stored.
      */
     @Test
@@ -86,7 +86,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * A size that is not a size at all leaves the folder alone, which is what the
+     * <p>A size that is not a size at all leaves the folder alone, which is what the
      * settings page relies on when it compares the old value with the new one.
      */
     @Test
@@ -99,7 +99,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * A size inside the range is stored exactly as asked for, at both ends.
+     * <p>A size inside the range is stored exactly as asked for, at both ends.
      */
     @Test
     public void testASizeInsideTheRangeIsStoredAsGiven() {
@@ -113,7 +113,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * The clamp is the single place the range is applied, and it is what the settings
+     * <p>The clamp is the single place the range is applied, and it is what the settings
      * page writes into the config file, so the stored number is one the folder will
      * use.
      */
@@ -131,7 +131,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * The default sits inside the range, so a folder that never had a size set renders
+     * <p>The default sits inside the range, so a folder that never had a size set renders
      * the same number of rows whatever the clamp does to it.
      */
     @Test
@@ -141,7 +141,7 @@ public class FolderPageSizeTest {
     }
 
     /**
-     * Paging still walks the whole folder once the size is capped: the last page holds
+     * <p>Paging still walks the whole folder once the size is capped: the last page holds
      * the remainder, and no entry is skipped or shown twice.
      */
     @Test

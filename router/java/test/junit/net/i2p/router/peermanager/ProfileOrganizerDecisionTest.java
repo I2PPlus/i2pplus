@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 import org.junit.Test;
 
 /**
- * Unit tests for the pure decision predicates extracted from
+ * <p>Unit tests for the pure decision predicates extracted from
  * ProfileOrganizer selection hot paths.
  *
  * @since 0.9.71+

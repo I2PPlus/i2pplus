@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * The band the first-hop timeout is kept inside.
+ * <p>The band the first-hop timeout is kept inside.
  * <p>
  * Three places read this number: the Tuner's parameter, the executor's adaptive
  * step, and the dispatch that waits for the first hop. The first two used to
@@ -19,30 +19,30 @@ import org.junit.Test;
  */
 public class FirstHopTimeoutBandTest {
 
-    /** Runs the first-hop timeout band decisions; it holds no state. */
+    /** <p>Runs the first-hop timeout band decisions; it holds no state. */
     public FirstHopTimeoutBandTest() {
     }
 
-    /** A request above the band lands on its ceiling. */
+    /** <p>A request above the band lands on its ceiling. */
     @Test
     public void aboveTheBandIsClampedToTheCeiling() {
         assertEquals(BuildRequestor.MAX_FIRST_HOP_TIMEOUT_MS, BuildRequestor.clampFirstHopTimeout(20000));
     }
 
-    /** A request below the band lands on its floor. */
+    /** <p>A request below the band lands on its floor. */
     @Test
     public void belowTheBandIsClampedToTheFloor() {
         assertEquals(BuildRequestor.MIN_FIRST_HOP_TIMEOUT_MS, BuildRequestor.clampFirstHopTimeout(5000));
     }
 
-    /** A request inside the band is left alone. */
+    /** <p>A request inside the band is left alone. */
     @Test
     public void insideTheBandIsUntouched() {
         assertEquals(12000, BuildRequestor.clampFirstHopTimeout(12000));
     }
 
     /**
-     * A negative value means "nothing tuned yet", and clearing the override
+     * <p>A negative value means "nothing tuned yet", and clearing the override
      * depends on it surviving the clamp.
      */
     @Test
@@ -51,7 +51,7 @@ public class FirstHopTimeoutBandTest {
     }
 
     /**
-     * The Tuner's bounds and the executor's adaptive bounds are the same pair of
+     * <p>The Tuner's bounds and the executor's adaptive bounds are the same pair of
      * numbers, so a value the tuner can reach is a value the executor will use.
      */
     @Test
@@ -61,7 +61,7 @@ public class FirstHopTimeoutBandTest {
     }
 
     /**
-     * The adaptive step cannot leave the band either, from either side: a base
+     * <p>The adaptive step cannot leave the band either, from either side: a base
      * above the ceiling with a first hop that answers, and a base below the
      * floor with a first hop that does not.
      */
@@ -72,7 +72,7 @@ public class FirstHopTimeoutBandTest {
     }
 
     /**
-     * A Tuner override outside the band is clamped when it is set, so the
+     * <p>A Tuner override outside the band is clamped when it is set, so the
      * dispatch reads a number that is actually in force.
      */
     @Test

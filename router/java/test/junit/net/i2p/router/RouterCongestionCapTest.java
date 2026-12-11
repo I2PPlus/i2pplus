@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What the router says when the congestion capability it advertises changes.
+ * <p>What the router says when the congestion capability it advertises changes.
  *
  * <p>The capability is a single letter on the wire - {@code D} moderate,
  * {@code E} severe, {@code G} no capacity for new tunnels - and the log carried
@@ -29,14 +29,14 @@ import org.junit.Test;
 public class RouterCongestionCapTest {
 
     /**
-     * Runs the cases. The helpers under test are static and hold nothing, so no
+     * <p>Runs the cases. The helpers under test are static and hold nothing, so no
      * router is needed.
      */
     public RouterCongestionCapTest() {
     }
 
     /**
-     * Each capability the router can advertise has words, and they are the words
+     * <p>Each capability the router can advertise has words, and they are the words
      * for the level the letter means - not the letter itself.
      */
     @Test
@@ -48,7 +48,7 @@ public class RouterCongestionCapTest {
     }
 
     /**
-     * The names are keyed to the wire values. If a capability letter is ever
+     * <p>The names are keyed to the wire values. If a capability letter is ever
      * renumbered, the mapping has to move with it or the log names the wrong
      * level.
      */
@@ -63,7 +63,7 @@ public class RouterCongestionCapTest {
     }
 
     /**
-     * An unrecognised char is named as unrecognised rather than passing through
+     * <p>An unrecognised char is named as unrecognised rather than passing through
      * as a bare letter.
      */
     @Test
@@ -72,7 +72,7 @@ public class RouterCongestionCapTest {
     }
 
     /**
-     * A change names both the level now advertised and the one before, so the
+     * <p>A change names both the level now advertised and the one before, so the
      * three cases - appearance, escalation, lifting - read apart without the
      * source.
      */
@@ -88,7 +88,7 @@ public class RouterCongestionCapTest {
     }
 
     /**
-     * A lifting is not the same line as an appearance - the old code logged only
+     * <p>A lifting is not the same line as an appearance - the old code logged only
      * appearances, and never said what happened to a cap that went away.
      */
     @Test
@@ -100,7 +100,7 @@ public class RouterCongestionCapTest {
     }
 
     /**
-     * A cap that goes away is reported, and one that stays put is not. The old
+     * <p>A cap that goes away is reported, and one that stays put is not. The old
      * code logged only appearances and left the suppression value set, so a cap
      * that lifted and came back at the same level produced no line at all.
      */
@@ -116,7 +116,7 @@ public class RouterCongestionCapTest {
     }
 
     /**
-     * The bandwidth estimate carries a unit on both rates and the ratio the
+     * <p>The bandwidth estimate carries a unit on both rates and the ratio the
      * thresholds are compared with, instead of two raw doubles.
      */
     @Test
@@ -127,7 +127,7 @@ public class RouterCongestionCapTest {
     }
 
     /**
-     * A router with no bandwidth limit configured cannot have a use percentage,
+     * <p>A router with no bandwidth limit configured cannot have a use percentage,
      * and dividing by the zero would print an unmeasurable value as a number.
      */
     @Test

@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * Pins what the one line a peer's removal says about why the connection ended. The
+ * <p>Pins what the one line a peer's removal says about why the connection ended. The
  * cause is only visible at the site that caught it - the coordinator takes the peer out
  * of its lists long after the dial failed, the reader stopped, or the torrent was
  * stopped - so the peer carries the reason across that gap, keeping the cause it was
@@ -19,12 +19,12 @@ import org.junit.Test;
 public class PeerEndReasonTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public PeerEndReasonTest() {}
 
     /**
-     * A two-piece torrent's metadata, enough to build a peer the way the coordinators do.
+     * <p>A two-piece torrent's metadata, enough to build a peer the way the coordinators do.
      *
      * @return metadata for a tiny torrent
      * @throws Throwable on a bencode error in the fixture
@@ -44,7 +44,7 @@ public class PeerEndReasonTest {
     }
 
     /**
-     * A peer with no socket and no connection yet - the state a dial is in before it
+     * <p>A peer with no socket and no connection yet - the state a dial is in before it
      * opens one.
      *
      * @return the peer to record an end on
@@ -57,7 +57,7 @@ public class PeerEndReasonTest {
     }
 
     /**
-     * Marks a peer as having connected, the way {@code Peer.run()} does once the
+     * <p>Marks a peer as having connected, the way {@code Peer.run()} does once the
      * handshake is done, without running a connection.
      *
      * @param peer the peer to mark
@@ -70,7 +70,7 @@ public class PeerEndReasonTest {
     }
 
     /**
-     * The cause recorded first is the reason shown: the cleanup that follows an ended
+     * <p>The cause recorded first is the reason shown: the cleanup that follows an ended
      * connection must not overwrite it with a generic label.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -85,7 +85,7 @@ public class PeerEndReasonTest {
     }
 
     /**
-     * Where nothing records a cause, the line says what the peer's own state shows - a
+     * <p>Where nothing records a cause, the line says what the peer's own state shows - a
      * peer that never finished its handshake was dropped while dialing, one that did was
      * closed by the reader or by us.
      *
@@ -101,7 +101,7 @@ public class PeerEndReasonTest {
     }
 
     /**
-     * A reason taken from an exception message is flattened and cut to fit one log line,
+     * <p>A reason taken from an exception message is flattened and cut to fit one log line,
      * so the peer named beside it stays on the same row; a missing reason is named in
      * prose.
      */

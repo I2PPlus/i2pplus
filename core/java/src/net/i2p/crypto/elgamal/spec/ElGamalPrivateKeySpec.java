@@ -3,16 +3,16 @@ package net.i2p.crypto.elgamal.spec;
 import java.math.BigInteger;
 
 /**
- * This class specifies an ElGamal private key with its associated parameters.
+ * <p>This class specifies an ElGamal private key with its associated parameters.
  *
  * @see ElGamalPublicKeySpec
  */
 public class ElGamalPrivateKeySpec extends ElGamalKeySpec {
-    /** The private exponent. */
+    /** <p>The private exponent. */
     private final BigInteger x;
 
     /**
-     * ElGamal private key specification.
+     * <p>ElGamal private key specification.
      *
      * @param x The private key value.
      * @param spec The ElGamal parameter specification.
@@ -24,7 +24,7 @@ public class ElGamalPrivateKeySpec extends ElGamalKeySpec {
     }
 
     /**
-     * Returns the private value <code>x</code>.
+     * <p>Returns the private value <code>x</code>.
      *
      * @return the private value <code>x</code>
      */

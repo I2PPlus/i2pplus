@@ -41,7 +41,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.Utils;
 import jdk.javadoc.internal.doclint.DocLint;
 
 /**
- * Storage for all options supported by the
+ * <p>Storage for all options supported by the
  * {@link jdk.javadoc.doclet.StandardDoclet standard doclet},
  * including the format-independent options handled
  * by {@link BaseOptions}.
@@ -56,152 +56,152 @@ import jdk.javadoc.internal.doclint.DocLint;
 public class HtmlOptions extends BaseOptions {
     //<editor-fold desc="Option values">
     /**
-     * Argument for command-line option {@code --add-stylesheet}.
+     * <p>Argument for command-line option {@code --add-stylesheet}.
      */
     private List<String> additionalStylesheets = new ArrayList<>();
 
     /**
-     * Argument for command-line option {@code --add-script}.
+     * <p>Argument for command-line option {@code --add-script}.
      */
     private List<String> additionalScripts = new ArrayList<>();
 
     /**
-     * Argument for command-line option {@code -bottom}.
+     * <p>Argument for command-line option {@code -bottom}.
      */
     private String bottom = "";
 
     /**
-     * Argument for command-line option {@code -charset}.
+     * <p>Argument for command-line option {@code -charset}.
      * The META charset tag used for cross-platform viewing.
      */
     private String charset = null;
 
     /**
-     * Argument for command-line option {@code -use}.
+     * <p>Argument for command-line option {@code -use}.
      * True if command-line option "-use" is used. Default value is false.
      */
     private boolean classUse = false;
 
     /**
-     * Argument for command-line option {@code -noindex}.
+     * <p>Argument for command-line option {@code -noindex}.
      * False if command-line option "-noindex" is used. Default value is true.
      */
     private boolean createIndex = true;
 
     /**
-     * Argument for command-line option {@code -overview}.
+     * <p>Argument for command-line option {@code -overview}.
      * This is true if option "-overview" is used or option "-overview" is not
      * used and number of packages is more than one.
      */
     private boolean createOverview = false;
 
     /**
-     * Argument for command-line option {@code -notree}.
+     * <p>Argument for command-line option {@code -notree}.
      * False if command-line option "-notree" is used. Default value is true.
      */
     private boolean createTree = true;
 
     /**
-     * Arguments for command-line option {@code -tag} and {@code -taglet}.
+     * <p>Arguments for command-line option {@code -tag} and {@code -taglet}.
      */
     private final LinkedHashSet<List<String>> customTagStrs = new LinkedHashSet<>();
 
     /**
-     * Arguments for command-line option {@code -Xdoclint} and friends.
+     * <p>Arguments for command-line option {@code -Xdoclint} and friends.
      * Collected set of doclint options.
      */
     private List<String> doclintOpts = new ArrayList<>();
 
     /**
-     * Argument for command-line option {@code -Xdocrootparent}.
+     * <p>Argument for command-line option {@code -Xdocrootparent}.
      */
     private String docrootParent = "";
 
     /**
-     * Argument for command-line option {@code -doctitle}.
+     * <p>Argument for command-line option {@code -doctitle}.
      */
     private String docTitle = "";
 
     /**
-     * Argument for command-line option {@code -header}.
+     * <p>Argument for command-line option {@code -header}.
      */
     private String header = "";
 
     /**
-     * Argument for command-line option {@code -nodeprecatedlist}.
+     * <p>Argument for command-line option {@code -nodeprecatedlist}.
      * True if command-line option "-nodeprecatedlist" is used. Default value is
      * false.
      */
     private boolean noDeprecatedList = false;
 
     /**
-     * Argument for command-line option {@code -nonavbar}.
+     * <p>Argument for command-line option {@code -nonavbar}.
      * True if command-line option "-nonavbar" is used. Default value is false.
      */
     private boolean noNavbar = false;
 
     /**
-     * Argument for command-line option {@code -nooverview}.
+     * <p>Argument for command-line option {@code -nooverview}.
      * True if command-line option "-nooverview" is used. Default value is
      * false
      */
     private boolean noOverview = false;
 
     /**
-     * Argument for command-line option {@code -overview}.
+     * <p>Argument for command-line option {@code -overview}.
      * The overview path specified with "-overview" flag.
      */
     private String overviewPath = null;
 
     /**
-     * Argument for command-line option {@code -packagesheader}.
+     * <p>Argument for command-line option {@code -packagesheader}.
      */
     private String packagesHeader = "";
 
     /**
-     * Argument for command-line option {@code --show-taglets}.
+     * <p>Argument for command-line option {@code --show-taglets}.
      * Show taglets (internal debug switch)
      */
     private boolean showTaglets = false;
 
     /**
-     * Argument for command-line option {@code -stylesheetfile}.
+     * <p>Argument for command-line option {@code -stylesheetfile}.
      */
     private String stylesheetFile = "";
 
     /**
-     * Argument for command-line option {@code --app-package}: colon-separated
+     * <p>Argument for command-line option {@code --app-package}: colon-separated
      * packages that are first-party applications despite a foreign namespace.
      */
     private String appPackages = "";
 
     /**
-     * Argument for command-line option {@code --bundled-package}: colon-separated
+     * <p>Argument for command-line option {@code --bundled-package}: colon-separated
      * packages that I2P bundles rather than writes, despite living in its own
      * namespace.
      */
     private String bundledPackages = "";
 
     /**
-     * Argument for command-line option {@code --title-suffix}: text appended
+     * <p>Argument for command-line option {@code --title-suffix}: text appended
      * to each page's {@code <title>} in place of the parenthesized window
      * title, e.g. {@code "| I2P+"}.
      */
     private String titleSuffix = "";
 
     /**
-     * Argument for command-line option {@code -tagletpath}.
+     * <p>Argument for command-line option {@code -tagletpath}.
      * The path to Taglets
      */
     private String tagletPath = null;
 
     /**
-     * Argument for command-line option {@code -top}.
+     * <p>Argument for command-line option {@code -top}.
      */
     private String top = "";
 
     /**
-     * Argument for command-line option {@code -windowtitle}.
+     * <p>Argument for command-line option {@code -windowtitle}.
      */
     private String windowTitle = "";
     //</editor-fold>
@@ -553,28 +553,28 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --add-script}.
+     * <p>Argument for command-line option {@code --add-script}.
      */
     List<String> additionalScripts() {
         return additionalScripts;
     }
 
     /**
-     * Argument for command-line option {@code --add-stylesheet}.
+     * <p>Argument for command-line option {@code --add-stylesheet}.
      */
     List<String> additionalStylesheets() {
         return additionalStylesheets;
     }
 
     /**
-     * Argument for command-line option {@code -bottom}.
+     * <p>Argument for command-line option {@code -bottom}.
      */
     String bottom() {
         return bottom;
     }
 
     /**
-     * Argument for command-line option {@code -charset}.
+     * <p>Argument for command-line option {@code -charset}.
      * The META charset tag used for cross-platform viewing.
      */
     String charset() {
@@ -586,7 +586,7 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -use}.
+     * <p>Argument for command-line option {@code -use}.
      * True if command-line option "-use" is used. Default value is false.
      */
     public boolean classUse() {
@@ -594,7 +594,7 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -noindex}.
+     * <p>Argument for command-line option {@code -noindex}.
      * False if command-line option "-noindex" is used. Default value is true.
      */
     public boolean createIndex() {
@@ -602,7 +602,7 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -overview}.
+     * <p>Argument for command-line option {@code -overview}.
      * This is true if option "-overview" is used or option "-overview" is not
      * used and number of packages is more than one.
      */
@@ -615,7 +615,7 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -notree}.
+     * <p>Argument for command-line option {@code -notree}.
      * False if command-line option "-notree" is used. Default value is true.
      */
     public boolean createTree() {
@@ -623,14 +623,14 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Arguments for command-line option {@code -tag} and {@code -taglet}.
+     * <p>Arguments for command-line option {@code -tag} and {@code -taglet}.
      */
     LinkedHashSet<List<String>> customTagStrs() {
         return customTagStrs;
     }
 
     /**
-     * Arguments for command-line option {@code -Xdoclint} and friends.
+     * <p>Arguments for command-line option {@code -Xdoclint} and friends.
      * Collected set of doclint options.
      */
     List<String> doclintOpts() {
@@ -638,28 +638,28 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -Xdocrootparent}.
+     * <p>Argument for command-line option {@code -Xdocrootparent}.
      */
     String docrootParent() {
         return docrootParent;
     }
 
     /**
-     * Argument for command-line option {@code -doctitle}.
+     * <p>Argument for command-line option {@code -doctitle}.
      */
     String docTitle() {
         return docTitle;
     }
 
     /**
-     * Argument for command-line option {@code -header}.
+     * <p>Argument for command-line option {@code -header}.
      */
     String header() {
         return header;
     }
 
     /**
-     * Argument for command-line option {@code -nodeprecated}.
+     * <p>Argument for command-line option {@code -nodeprecated}.
      * True if command-line option "-nodeprecated" is used. Default value is
      * false.
      */
@@ -668,7 +668,7 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -nonavbar}.
+     * <p>Argument for command-line option {@code -nonavbar}.
      * True if command-line option "-nonavbar" is used. Default value is false.
      */
     public boolean noNavbar() {
@@ -676,7 +676,7 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -nooverview}.
+     * <p>Argument for command-line option {@code -nooverview}.
      * True if command-line option "-nooverview" is used. Default value is
      * false
      */
@@ -685,7 +685,7 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -overview}.
+     * <p>Argument for command-line option {@code -overview}.
      * The overview path specified with "-overview" flag.
      */
     String overviewPath() {
@@ -693,14 +693,14 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -packagesheader}.
+     * <p>Argument for command-line option {@code -packagesheader}.
      */
     String packagesHeader() {
         return packagesHeader;
     }
 
     /**
-     * Argument for command-line option {@code --show-taglets}.
+     * <p>Argument for command-line option {@code --show-taglets}.
      * Show taglets (internal debug switch)
      */
     public boolean showTaglets() {
@@ -708,35 +708,35 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -stylesheetfile}.
+     * <p>Argument for command-line option {@code -stylesheetfile}.
      */
     String stylesheetFile() {
         return stylesheetFile;
     }
 
     /**
-     * Argument for command-line option {@code --app-package}.
+     * <p>Argument for command-line option {@code --app-package}.
      */
     String appPackages() {
         return appPackages;
     }
 
     /**
-     * Argument for command-line option {@code --bundled-package}.
+     * <p>Argument for command-line option {@code --bundled-package}.
      */
     String bundledPackages() {
         return bundledPackages;
     }
 
     /**
-     * Argument for command-line option {@code --title-suffix}.
+     * <p>Argument for command-line option {@code --title-suffix}.
      */
     String titleSuffix() {
         return titleSuffix;
     }
 
     /**
-     * Argument for command-line option {@code -tagletpath}.
+     * <p>Argument for command-line option {@code -tagletpath}.
      * The path to Taglets
      */
     public String tagletPath() {
@@ -744,14 +744,14 @@ public class HtmlOptions extends BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -top}.
+     * <p>Argument for command-line option {@code -top}.
      */
     String top() {
         return top;
     }
 
     /**
-     * Argument for command-line option {@code -windowtitle}.
+     * <p>Argument for command-line option {@code -windowtitle}.
      */
     String windowTitle() {
         return windowTitle;

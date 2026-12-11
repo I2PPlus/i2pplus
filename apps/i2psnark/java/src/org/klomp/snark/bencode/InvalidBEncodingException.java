@@ -9,11 +9,11 @@ package org.klomp.snark.bencode;
 import java.io.IOException;
 
 /**
- * Exception thrown when a bencoded stream is corrupted or malformed.
+ * <p>Exception thrown when a bencoded stream is corrupted or malformed.
  */
 public class InvalidBEncodingException extends IOException {
     /**
-     * Creates a new InvalidBEncodingException with the specified detail message.
+     * <p>Creates a new InvalidBEncodingException with the specified detail message.
      *
      * @param message the detail message
      */

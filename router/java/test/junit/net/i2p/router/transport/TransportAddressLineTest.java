@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link TransportImpl#addressSegments(RouterAddress)}, the
+ * <p>Unit tests for {@link TransportImpl#addressSegments(RouterAddress)}, the
  * segments the address-replacement and address-removal rows carry.
  * <p>{@code RouterAddress.toString()} was used here before, and it rendered an
  * address with no host as a bare colon: the live log read
@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 public class TransportAddressLineTest {
 
     /**
-     * A complete address is written as host:port with its advertised options
+     * <p>A complete address is written as host:port with its advertised options
      * and cost beside it.
      */
     @Test
@@ -29,7 +29,7 @@ public class TransportAddressLineTest {
     }
 
     /**
-     * An address with no host says so in words - the old line left an empty
+     * <p>An address with no host says so in words - the old line left an empty
      * field, which reads as a formatting glitch rather than a finding.
      */
     @Test
@@ -41,7 +41,7 @@ public class TransportAddressLineTest {
     }
 
     /**
-     * The transport style is not repeated - the row that prints these segments
+     * <p>The transport style is not repeated - the row that prints these segments
      * already says which transport it is about.
      */
     @Test
@@ -51,7 +51,7 @@ public class TransportAddressLineTest {
     }
 
     /**
-     * The internal options a reader cannot interpret are left out; the cost is
+     * <p>The internal options a reader cannot interpret are left out; the cost is
      * always there.
      */
     @Test
@@ -71,7 +71,7 @@ public class TransportAddressLineTest {
     }
 
     /**
-     * The joined row stays inside the log column for a normal address, so the
+     * <p>The joined row stays inside the log column for a normal address, so the
      * segments need no wrapping.
      */
     @Test
@@ -84,7 +84,7 @@ public class TransportAddressLineTest {
     }
 
     /**
-     * An address built from the given style, host, port and MTU.
+     * <p>An address built from the given style, host, port and MTU.
      *
      * @param style the transport style of the address
      * @param host the host option, null to leave it out

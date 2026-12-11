@@ -52,7 +52,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable;
 import jdk.javadoc.internal.html.HtmlId;
 
 /**
- * Centralized constants and factory methods for HTML ids.
+ * <p>Centralized constants and factory methods for HTML ids.
  *
  * <p>To ensure consistency, these constants and methods should be used
  * both when declaring ids (for example, {@code HtmlTree.setId})
@@ -84,7 +84,7 @@ public class HtmlIds {
     static final HtmlId ANNOTATION_TYPE_OPTIONAL_ELEMENT_SUMMARY = HtmlId.of("annotation-interface-optional-element-summary");
     static final HtmlId ANNOTATION_TYPE_REQUIRED_ELEMENT_SUMMARY = HtmlId.of("annotation-interface-required-element-summary");
     static final HtmlId CLASS_DESCRIPTION = HtmlId.of("class-description");
-    /** The section of a class page holding that class's own source. */
+    /** <p>The section of a class page holding that class's own source. */
     static final HtmlId CLASS_SOURCE = HtmlId.of("class-source");
     static final HtmlId CLASS_SUMMARY = HtmlId.of("class-summary");
     static final HtmlId CONSTRUCTOR_DETAIL = HtmlId.of("constructor-detail");
@@ -127,7 +127,7 @@ private static final String NESTED_CLASSES_INHERITANCE = "inh-n-";
 private static final String PROPERTIES_INHERITANCE = "inh-p-";
 
     /**
-     * Creates a factory for element-specific ids.
+     * <p>Creates a factory for element-specific ids.
      *
      * @param configuration the configuration
      */
@@ -137,7 +137,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a package.
+     * <p>Returns an id for a package.
      *
      * @param element the package
      *
@@ -150,7 +150,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a package name.
+     * <p>Returns an id for a package name.
      *
      * @param pkgName the package name
      *
@@ -163,7 +163,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a class or interface.
+     * <p>Returns an id for a class or interface.
      *
      * @param element the class or interface
      *
@@ -174,7 +174,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * {@return a non-empty list of ids to a constructor or a method}
+     * <p>{@return a non-empty list of ids to a constructor or a method}
      * The ids from the returned list are alternative: the given constructor
      * or method can be equally referred to by any of those ids.
      *
@@ -258,7 +258,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns {@code candidate}, or the first variant of it with a numeric suffix
+     * <p>Returns {@code candidate}, or the first variant of it with a numeric suffix
      * that {@code taken} does not already contain.
      *
      * <p>Collisions are possible now that ids use simple type names: two overloads
@@ -285,7 +285,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a field, suitable for use when the simple name
+     * <p>Returns an id for a field, suitable for use when the simple name
      * will be unique within the page, such as in the page for the
      * declaration of the enclosing class or interface.
      *
@@ -303,7 +303,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a field, including the context
+     * <p>Returns an id for a field, including the context
      * of its documented enclosing class or interface.
      *
      * @param typeElement the enclosing class or interface
@@ -316,7 +316,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the erasure of an executable element,
+     * <p>Returns an id for the erasure of an executable element,
      * or {@code null} if there are no type variables in the signature.
      *
      * For backward compatibility, include an anchor using the erasures of the
@@ -376,7 +376,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a property, suitable for use when the simple name
+     * <p>Returns an id for a property, suitable for use when the simple name
      * will be unique within the page, such as in the page for the
      * declaration of the enclosing class or interface.
      *
@@ -394,7 +394,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the list of classes and interfaces inherited from
+     * <p>Returns an id for the list of classes and interfaces inherited from
      * a class or interface.
      *
      * <p>Note: the use of {@code utils} may not be strictly necessary.
@@ -408,7 +408,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the list of fields inherited from a class or interface.
+     * <p>Returns an id for the list of fields inherited from a class or interface.
      *
      * @param element the class or interface
      *
@@ -419,7 +419,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the list of methods inherited from a class or interface.
+     * <p>Returns an id for the list of methods inherited from a class or interface.
      *
      * @param element the class or interface
      *
@@ -430,7 +430,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the list of properties inherited from a class or interface.
+     * <p>Returns an id for the list of properties inherited from a class or interface.
      *
      * @param element the class or interface
      *
@@ -447,7 +447,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a character on the A-Z Index page.
+     * <p>Returns an id for a character on the A-Z Index page.
      *
      * @param character the character
      *
@@ -458,7 +458,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a line in a source-code listing.
+     * <p>Returns an id for a line in a source-code listing.
      *
      * @param lineNumber the line number
      *
@@ -469,7 +469,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a parameter, such as a component of a record.
+     * <p>Returns an id for a parameter, such as a component of a record.
      *
      * <p>Warning: this may not be unique on the page if used when there are
      * other like-named parameters.
@@ -483,7 +483,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a fragment of text, such as in an {@code @index} tag,
+     * <p>Returns an id for a fragment of text, such as in an {@code @index} tag,
      * using a map of counts to ensure the id is unique.
      *
      * @param text the text
@@ -498,7 +498,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for text documenting a type parameter of a class or method.
+     * <p>Returns an id for text documenting a type parameter of a class or method.
      *
      * @param paramName the name of the type parameter
      * @param owner the enclosing element
@@ -515,7 +515,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
 
 
     /**
-     * Returns an id for the member summary table of the given {@code kind} in a class page.
+     * <p>Returns an id for the member summary table of the given {@code kind} in a class page.
      *
      * @param kind the kind of member
      *
@@ -537,7 +537,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a "tab" in a table.
+     * <p>Returns an id for a "tab" in a table.
      *
      * @param tableId the id for the table
      * @param tabIndex the index of the tab
@@ -549,7 +549,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the "tab panel" in a table.
+     * <p>Returns an id for the "tab panel" in a table.
      *
      * @param tableId the id for the table
      *
@@ -560,7 +560,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the "preview" section for an element.
+     * <p>Returns an id for the "preview" section for an element.
      *
      * @param el the element
      *
@@ -575,7 +575,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for the "restricted" section for an executable element.
+     * <p>Returns an id for the "restricted" section for an executable element.
      *
      * @param el the executable element
      *
@@ -586,7 +586,7 @@ private static final String PROPERTIES_INHERITANCE = "inh-p-";
     }
 
     /**
-     * Returns an id for a heading in a doc comment. The id value is derived from the contents
+     * <p>Returns an id for a heading in a doc comment. The id value is derived from the contents
      * of the heading with additional checks to make it unique within its containing page.
      *
      * @param headingText the text contained by the heading

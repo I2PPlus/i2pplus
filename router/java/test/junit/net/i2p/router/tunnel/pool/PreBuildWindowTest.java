@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for the failure-scaled pre-build window
+ * <p>Tests for the failure-scaled pre-build window
  * ({@link TunnelPool#computePreBuildWindowMs(double)},
  * {@link TunnelPool#timeoutRate(long, long)}, and
  * {@link TunnelPool#rotateWindowStart(long, long, long)}): replacement builds

@@ -17,82 +17,82 @@ import org.klomp.snark.comments.Comment;
 import org.klomp.snark.comments.CommentSet;
 
 /**
- * REF: BEP 10 Extension Protocol.
+ * <p>REF: BEP 10 Extension Protocol.
  *
  * @since 0.8.2
  */
 abstract class ExtensionHandler {
      /**
-      * Constructor for subclasses, each of which handles one BEP 10 extension protocol.
+      * <p>Constructor for subclasses, each of which handles one BEP 10 extension protocol.
       */
 
      ExtensionHandler() {}
 
 
     /**
-     * Handshake extension message ID (0).
+     * <p>Handshake extension message ID (0).
      */
     public static final int ID_HANDSHAKE = 0;
     /**
-     * Metadata extension message ID (1).
+     * <p>Metadata extension message ID (1).
      */
     public static final int ID_METADATA = 1;
     /**
-     * Metadata extension type string.
+     * <p>Metadata extension type string.
      */
     public static final String TYPE_METADATA = "ut_metadata";
     /**
-     * PEX extension message ID (2).
+     * <p>PEX extension message ID (2).
      */
     public static final int ID_PEX = 2;
 
-    /** Not ut_pex since the compact format is different. */
+    /** <p>Not ut_pex since the compact format is different. */
     public static final String TYPE_PEX = "i2p_pex";
 
     /**
-     * DHT extension message ID (3).
+     * <p>DHT extension message ID (3).
      */
     public static final int ID_DHT = 3;
 
-    /** Not using the option bit since the compact format is different. */
+    /** <p>Not using the option bit since the compact format is different. */
     public static final String TYPE_DHT = "i2p_dht";
 
     /**
-     * Comment extension message ID (4).
+     * <p>Comment extension message ID (4).
      *
      * @since 0.9.31
      */
     public static final int ID_COMMENT = 4;
 
     /**
-     * Comment extension type string, carried in the handshake's type map.
+     * <p>Comment extension type string, carried in the handshake's type map.
      *
      * @since 0.9.31
      */
     public static final String TYPE_COMMENT = "ut_comment";
 
     /**
-     * BEP 54 lt_donthave extension message ID (5).
+     * <p>BEP 54 lt_donthave extension message ID (5).
      *
      * @since 0.9.71+
      */
     public static final int ID_LT_DONTHAVE = 5;
 
     /**
-     * BEP 54 lt_donthave extension type string.
+     * <p>BEP 54 lt_donthave extension type string.
      *
      * @since 0.9.71+
      */
     public static final String TYPE_LT_DONTHAVE = "lt_donthave";
 
-    /** Pieces * SHA1 Hash length, + 25% extra for file names, bencoding overhead, etc. */
+    /** <p>Pieces * SHA1 Hash length, + 25% extra for file names, bencoding overhead, etc. */
     private static final int MAX_METADATA_SIZE = Storage.MAX_PIECES * 20 * 5 / 4;
 
-    /** Extension requests in flight per peer. */
+    /** <p>Extension requests in flight per peer. */
     private static final int PARALLEL_REQUESTS = 8;
 
     /**
-     * Send an extension message to a peer, looking up its message code for the given type in the
+     * <p>Send an extension message to a peer, looking up its message code for the given type in the
      * handshake. Silently ignores peers that did not advertise the extension.
      *
      * @param peer the peer to send to
@@ -116,7 +116,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Creates a bencoded extension handshake message.
+     * <p>Creates a bencoded extension handshake message.
      *
      * @param metasize the metadata size in bytes, or -1 if unknown
      * @param pexAndMetadata true to advertise PEX and metadata extensions
@@ -159,6 +159,7 @@ abstract class ExtensionHandler {
     }
 
     /**
+     * <p>
      * Send a BEP 54 lt_donthave message to a peer that advertised support: the piece is no longer
      * available. The payload is the raw 4-byte piece index.
      *
@@ -173,7 +174,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Handles an incoming extension message from a peer.
+     * <p>Handles an incoming extension message from a peer.
      *
      * @param peer the peer the message arrived from
      * @param listener the peer listener for callbacks
@@ -197,7 +198,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Handles an incoming extension handshake message.
+     * <p>Handles an incoming extension handshake message.
      *
      * @param peer the peer the message arrived from
      * @param listener the peer listener for callbacks
@@ -333,15 +334,15 @@ abstract class ExtensionHandler {
         }
     }
 
-    /** Extension message asking for data. */
+    /** <p>Extension message asking for data. */
     private static final int TYPE_REQUEST = 0;
-    /** Extension message carrying data. */
+    /** <p>Extension message carrying data. */
     private static final int TYPE_DATA = 1;
-    /** Extension message refusing a request. */
+    /** <p>Extension message refusing a request. */
     private static final int TYPE_REJECT = 2;
 
     /**
-     * Handles an incoming metadata extension message (BEP 9).
+     * <p>Handles an incoming metadata extension message (BEP 9).
      *
      * @param peer the peer the message arrived from
      * @param listener the peer listener for callbacks
@@ -432,7 +433,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Sends a metadata chunk request to a peer.
+     * <p>Sends a metadata chunk request to a peer.
      *
      * @param peer the peer the message arrived from
      * @param piece the chunk number to request
@@ -442,7 +443,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Sends a metadata request or reject message to a peer.
+     * <p>Sends a metadata request or reject message to a peer.
      *
      * @param peer the peer the message arrived from
      * @param type the message type (TYPE_REQUEST or TYPE_REJECT)
@@ -457,7 +458,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Sends a metadata chunk data message to a peer.
+     * <p>Sends a metadata chunk data message to a peer.
      *
      * @param peer the peer the message arrived from
      * @param piece the chunk number
@@ -476,11 +477,11 @@ abstract class ExtensionHandler {
         sendExtension(peer, TYPE_METADATA, payload);
     }
 
-    /** Length of the piece hashes, in bytes. */
+    /** <p>Length of the piece hashes, in bytes. */
     private static final int HASH_LENGTH = 32;
 
     /**
-     * Most peer addresses one PEX message carries, in either direction. BEP 11 bounds
+     * <p>Most peer addresses one PEX message carries, in either direction. BEP 11 bounds
      * neither side: the "added" string is as long as the sender likes, and every entry we
      * read becomes a {@link PeerID} with a destination lookup behind it, while every entry
      * we write is 32 bytes of payload sent to each of our peers. Sixty-four is well above
@@ -498,7 +499,7 @@ abstract class ExtensionHandler {
     static final int MAX_PEX_PEERS = 64;
 
     /**
-     * How many peer addresses one outgoing PEX message advertises.
+     * <p>How many peer addresses one outgoing PEX message advertises.
      *
      * @param known how many peers the caller would like to advertise
      * @return the number to put in the message, at most {@link #MAX_PEX_PEERS}
@@ -509,7 +510,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * How many peer addresses one incoming PEX message may describe. A trailing partial
+     * <p>How many peer addresses one incoming PEX message may describe. A trailing partial
      * hash is not an address, so it is not counted.
      *
      * @param bytes the length of the "added" string, in bytes
@@ -521,7 +522,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Handles an incoming PEX message. Uses the "added" key as a single string of concatenated
+     * <p>Handles an incoming PEX message. Uses the "added" key as a single string of concatenated
      * 32-byte peer hashes. added.f and dropped are unsupported.
      *
      * @param peer the peer the message arrived from
@@ -559,7 +560,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Handles an incoming DHT port message.
+     * <p>Handles an incoming DHT port message.
      *
      * @param peer the peer the message arrived from
      * @param listener the peer listener for callbacks
@@ -585,7 +586,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Sends a PEX message with the given peer list. added.f and dropped are unsupported.
+     * <p>Sends a PEX message with the given peer list. added.f and dropped are unsupported.
      * The list is truncated at {@link #MAX_PEX_PEERS}; the peers past the cut are the ones
      * this peer is least likely to want, and it hears about them from its other peers.
      *
@@ -609,7 +610,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Sends DHT port numbers to a peer.
+     * <p>Sends DHT port numbers to a peer.
      *
      * @param peer the peer the message arrived from
      * @param qport the query port
@@ -624,7 +625,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Handles an incoming comment request or response message.
+     * <p>Handles an incoming comment request or response message.
      *
      * @param peer the peer the message arrived from
      * @param listener the peer listener for callbacks
@@ -675,11 +676,11 @@ abstract class ExtensionHandler {
         }
     }
 
-    /** Filter saying comment requests are not wanted. */
+    /** <p>Filter saying comment requests are not wanted. */
     private static final byte[] COMMENTS_FILTER = new byte[64];
 
     /**
-     * Sends a comment request to a peer.
+     * <p>Sends a comment request to a peer.
      *
      * @param peer the peer the message arrived from
      * @param num the maximum number of comments to request
@@ -694,7 +695,7 @@ abstract class ExtensionHandler {
     }
 
     /**
-     * Sends comments to a peer. Caller must synchronize on comments.
+     * <p>Sends comments to a peer. Caller must synchronize on comments.
      *
      * @param peer the peer the message arrived from
      * @param num the maximum number of comments to send

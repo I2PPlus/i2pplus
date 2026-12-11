@@ -12,7 +12,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * The two stats that report a connect the router could not route for want of a
+ * <p>The two stats that report a connect the router could not route for want of a
  * LeaseSet must be registered, not just written.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up in the stat
@@ -30,14 +30,14 @@ import org.junit.Test;
  */
 public class NoLeaseSetStatRegistrationTest {
 
-    /** Refused sends. */
+    /** <p>Refused sends. */
     private static final String STATUS = "stream.con.noLeaseSetStatus";
 
-    /** Connects ended after the router said so twice. */
+    /** <p>Connects ended after the router said so twice. */
     private static final String ABANDONED = "stream.con.noLeaseSetAbandoned";
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
@@ -45,7 +45,7 @@ public class NoLeaseSetStatRegistrationTest {
     public NoLeaseSetStatRegistrationTest() {}
 
     /**
-     * Both names are registered, with a rate at each period the stats page and
+     * <p>Both names are registered, with a rate at each period the stats page and
      * the Tuner sample. A stat registered without a period reads null at that
      * period, which looks the same as never having been written.
      */
@@ -67,7 +67,7 @@ public class NoLeaseSetStatRegistrationTest {
     }
 
     /**
-     * Why registration matters: a sample against an unregistered name is dropped,
+     * <p>Why registration matters: a sample against an unregistered name is dropped,
      * so the rate stays empty, while the same sample against a registered name is
      * counted. Without this control the test above would only prove that a name
      * exists, not that the writes reach it.

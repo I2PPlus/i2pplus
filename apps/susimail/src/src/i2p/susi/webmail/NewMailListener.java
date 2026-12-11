@@ -1,7 +1,7 @@
 package i2p.susi.webmail;
 
 /**
- * Listener for notifications about new email arrivals.
+ * <p>Listener for notifications about new email arrivals.
  *
  * <p>Callback interface used by POP3MailBox to notify listeners when new mail arrives,
  * enabling real-time updates in the webmail interface.</p>
@@ -10,7 +10,7 @@ package i2p.susi.webmail;
  */
 public interface NewMailListener {
     /**
-     * Report the result of a new-mail check.
+     * <p>Report the result of a new-mail check.
      *
      * @param yes true if new mail was found
      */

@@ -4,20 +4,20 @@ import net.i2p.crypto.EncType;
 import net.i2p.data.PublicKey;
 
 /**
- * X25519 public key with identifier for next session key exchange in ratchet protocol.
+ * <p>X25519 public key with identifier for next session key exchange in ratchet protocol.
  *
  * @since 0.9.44
  */
 class NextSessionKey extends PublicKey {
-    /** Which key in the sequence this one is. */
+    /** <p>Which key in the sequence this one is. */
     private final int _id;
-    /** True for the key sent by the other side. */
+    /** <p>True for the key sent by the other side. */
     private final boolean _isReverse;
-    /** True when this key is asked for, not offered. */
+    /** <p>True when this key is asked for, not offered. */
     private final boolean _isRequest;
 
     /**
-     * Create a NextSessionKey from raw key data.
+     * <p>Create a NextSessionKey from raw key data.
      *
      * @param data non-null
      * @param id the session identifier
@@ -32,7 +32,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * Create a NextSessionKey with null data, for acks/requests only.
+     * <p>Create a NextSessionKey with null data, for acks/requests only.
      * Type will be ElG but doesn't matter.
      * Don't call setData().
      *
@@ -49,7 +49,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * Which key in the sequence this one is.
+     * <p>Which key in the sequence this one is.
      *
      * @return the id as carried on the wire, 0-65535
      */
@@ -58,7 +58,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * Whether this is a reverse session.
+     * <p>Whether this is a reverse session.
      *
      * @return true if this is a reverse session
      * @since 0.9.46
@@ -68,7 +68,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * Whether this is a request.
+     * <p>Whether this is a request.
      *
      * @return true if this is a request
      * @since 0.9.46
@@ -78,7 +78,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * Hash code combining the id with the reverse and request flags.
+     * <p>Hash code combining the id with the reverse and request flags.
      *
      * @return the hash code
      * @since 0.9.46
@@ -94,7 +94,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * Equal if the ratchet and message number match.
+     * <p>Equal if the ratchet and message number match.
      *
      * @since 0.9.46
      */
@@ -112,7 +112,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * The key as a log continuation line, labelled NextSessionKey. It opens
+     * <p>The key as a log continuation line, labelled NextSessionKey. It opens
      * with the continuation separator so a caller can append a whole key to a
      * message; a caller that wants its own label on the key's line asks for
      * the labelled form, since a label written in front of this lands alone
@@ -124,7 +124,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * The key as a log continuation line under the caller's label, e.g.
+     * <p>The key as a log continuation line under the caller's label, e.g.
      * `* Stored: ECIES_X25519 79jT5yX8 ID: 3 Reverse? false Request? true`.
      * The label replaces the default one so the label and the key share a
      * line, which is what keeps a three-key comparison from taking six. The
@@ -144,7 +144,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * The key as eight characters of its base64, enough to tell two keys apart
+     * <p>The key as eight characters of its base64, enough to tell two keys apart
      * in a log. Unbracketed: the console linkifier reads a bracketed eight
      * characters as a lease set, and this is a key, not a hash.
      *
@@ -160,7 +160,7 @@ class NextSessionKey extends PublicKey {
     }
 
     /**
-     * The received key beside the stored ones, as one continuation line, for
+     * <p>The received key beside the stored ones, as one continuation line, for
      * the warning that fires when an ack repeats a key ID with different data.
      * The caller's branch already fixes the direction (Reverse) and the ID of
      * the stored keys, so this names the type and ID once, on the received key,

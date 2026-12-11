@@ -8,50 +8,50 @@ import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CharsetEncoder;
 import java.util.Arrays;
 
-/** Text in an ID3 tag with one of the ID3 text encodings. */
+/** <p>Text in an ID3 tag with one of the ID3 text encodings. */
 public class EncodedText {
 
-    /** Encoding id for ISO-8859-1 text. */
+    /** <p>Encoding id for ISO-8859-1 text. */
     public static final byte TEXT_ENCODING_ISO_8859_1 = 0;
-    /** Encoding id for UTF-16LE text. */
+    /** <p>Encoding id for UTF-16LE text. */
     public static final byte TEXT_ENCODING_UTF_16 = 1;
-    /** Encoding id for UTF-16BE text. */
+    /** <p>Encoding id for UTF-16BE text. */
     public static final byte TEXT_ENCODING_UTF_16BE = 2;
-    /** Encoding id for UTF-8 text. */
+    /** <p>Encoding id for UTF-8 text. */
     public static final byte TEXT_ENCODING_UTF_8 = 3;
 
-    /** Charset name for ISO-8859-1 text. */
+    /** <p>Charset name for ISO-8859-1 text. */
     public static final String CHARSET_ISO_8859_1 = "ISO-8859-1";
-    /** Charset name for UTF-16LE text. */
+    /** <p>Charset name for UTF-16LE text. */
     public static final String CHARSET_UTF_16 = "UTF-16LE";
-    /** Charset name for UTF-16BE text. */
+    /** <p>Charset name for UTF-16BE text. */
     public static final String CHARSET_UTF_16BE = "UTF-16BE";
-    /** Charset name for UTF-8 text. */
+    /** <p>Charset name for UTF-8 text. */
     public static final String CHARSET_UTF_8 = "UTF-8";
 
-    /** Charset names, indexed by encoding id. */
+    /** <p>Charset names, indexed by encoding id. */
     private static final String[] characterSets = {
         CHARSET_ISO_8859_1, CHARSET_UTF_16, CHARSET_UTF_16BE, CHARSET_UTF_8
     };
 
-    /** Encoding ids tried when the encoding is unknown. */
+    /** <p>Encoding ids tried when the encoding is unknown. */
     private static final byte[] textEncodingFallback = {0, 2, 1, 3};
 
-    /** Byte order marks, one per encoding. */
+    /** <p>Byte order marks, one per encoding. */
     private static final byte[][] boms = {
         {}, {(byte) 0xff, (byte) 0xfe}, {(byte) 0xfe, (byte) 0xff}, {}
     };
 
-    /** Terminator bytes, one per encoding. */
+    /** <p>Terminator bytes, one per encoding. */
     private static final byte[][] terminators = {{0}, {0, 0}, {0, 0}, {0}};
 
-    /** The encoded text bytes. */
+    /** <p>The encoded text bytes. */
     private byte[] value;
-    /** The encoding id of the value. */
+    /** <p>The encoding id of the value. */
     private byte textEncoding;
 
     /**
-     * Constructs an EncodedText with the specified text encoding and byte value.
+     * <p>Constructs an EncodedText with the specified text encoding and byte value.
      * Automatically detects UTF-16BE from BOM and strips BOM and terminators.
      *
      * @param textEncoding the text encoding to use
@@ -70,7 +70,7 @@ public class EncodedText {
     }
 
     /**
-     * Constructs an EncodedText from the specified string.
+     * <p>Constructs an EncodedText from the specified string.
      * Tries different text encodings until one successfully encodes the string.
      *
      * @param string the string to encode
@@ -89,7 +89,7 @@ public class EncodedText {
     }
 
     /**
-     * Encodes a string in the given encoding.
+     * <p>Encodes a string in the given encoding.
      *
      * @param string the text to encode
      * @param transcodeToTextEncoding the encoding id to transcode to
@@ -103,7 +103,7 @@ public class EncodedText {
     }
 
     /**
-     * Encodes a string with an explicit encoding.
+     * <p>Encodes a string with an explicit encoding.
      *
      * @param textEncoding the encoding id to use
      * @param string the text to encode
@@ -115,7 +115,7 @@ public class EncodedText {
     }
 
     /**
-     * Wraps already encoded bytes.
+     * <p>Wraps already encoded bytes.
      *
      * @param value the encoded bytes
      */
@@ -124,7 +124,7 @@ public class EncodedText {
     }
 
     /**
-     * Guesses the encoding from a byte order mark.
+     * <p>Guesses the encoding from a byte order mark.
      *
      * @param value the bytes to examine
      * @return the encoding id, or zero if no mark was found
@@ -145,7 +145,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the charset name for an encoding id.
+     * <p>Returns the charset name for an encoding id.
      *
      * @param textEncoding the encoding id
      * @return the charset name
@@ -158,7 +158,7 @@ public class EncodedText {
         }
     }
 
-    /** Removes a leading byte order mark and a trailing terminator. */
+    /** <p>Removes a leading byte order mark and a trailing terminator. */
     private void stripBomAndTerminator() {
         int leadingCharsToRemove = 0;
         if (value.length >= 2
@@ -194,7 +194,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the text encoding used for this encoded text.
+     * <p>Returns the text encoding used for this encoded text.
      *
      * @return the text encoding constant
      */
@@ -203,7 +203,7 @@ public class EncodedText {
     }
 
     /**
-     * Sets the text encoding and transcodes the text to the new encoding.
+     * <p>Sets the text encoding and transcodes the text to the new encoding.
      *
      * @param textEncoding the new text encoding
      * @throws CharacterCodingException if the text cannot be transcoded
@@ -221,7 +221,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the terminator bytes for the current text encoding.
+     * <p>Returns the terminator bytes for the current text encoding.
      *
      * @return the terminator bytes
      */
@@ -230,7 +230,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the encoded text as a byte array without BOM or terminator.
+     * <p>Returns the encoded text as a byte array without BOM or terminator.
      *
      * @return the encoded text as bytes
      */
@@ -239,7 +239,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the encoded text as a byte array with optional BOM.
+     * <p>Returns the encoded text as a byte array with optional BOM.
      *
      * @param includeBom whether to include BOM for UTF-16 encodings
      * @return the encoded text as bytes
@@ -249,7 +249,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the encoded text as a byte array with optional BOM and terminator.
+     * <p>Returns the encoded text as a byte array with optional BOM and terminator.
      *
      * @param includeBom whether to include BOM for UTF-16 encodings
      * @param includeTerminator whether to include terminator bytes
@@ -288,7 +288,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the decoded string representation of this encoded text.
+     * <p>Returns the decoded string representation of this encoded text.
      *
      * @return the decoded string
      */
@@ -302,7 +302,7 @@ public class EncodedText {
     }
 
     /**
-     * Returns the character set name for the current text encoding.
+     * <p>Returns the character set name for the current text encoding.
      *
      * @return the character set name
      */
@@ -331,7 +331,7 @@ public class EncodedText {
     }
 
     /**
-     * Decodes bytes to a string.
+     * <p>Decodes bytes to a string.
      *
      * @param bytes the bytes to decode
      * @param characterSet the charset name
@@ -348,7 +348,7 @@ public class EncodedText {
     }
 
     /**
-     * Decodes bytes to a char buffer.
+     * <p>Decodes bytes to a char buffer.
      *
      * @param bytes the bytes to decode
      * @param characterSet the charset name
@@ -363,7 +363,7 @@ public class EncodedText {
     }
 
     /**
-     * Encodes a string to bytes.
+     * <p>Encodes a string to bytes.
      *
      * @param s the text to encode
      * @param characterSet the charset name
@@ -378,7 +378,7 @@ public class EncodedText {
     }
 
     /**
-     * Encodes a char buffer to bytes.
+     * <p>Encodes a char buffer to bytes.
      *
      * @param charBuffer the buffer to encode
      * @param characterSet the charset name

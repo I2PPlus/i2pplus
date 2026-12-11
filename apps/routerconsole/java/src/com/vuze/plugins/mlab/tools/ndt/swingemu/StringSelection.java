@@ -10,6 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 	/**
+	 * <p>
 	 * Emulation of java.awt.datatransfer.StringSelection for the NDT (Network Diagnostic Tool) plugin.
 	 *
 	 * <p>This class provides a minimal stub implementation of string selection
@@ -23,7 +24,7 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 	public class StringSelection {
 
 	/**
-	 * String data.
+	 * <p>String data.
 	 * @param s the string contents the selection holds; this stub discards them and exposes no
              clipboard data
   */

@@ -7,7 +7,7 @@ import java.util.Map;
 import org.json.simple.JsonObject;
 
 /**
- * The base abstract class for JSON-RPC 2.0 requests, notifications and
+ * <p>The base abstract class for JSON-RPC 2.0 requests, notifications and
  * responses. Provides common methods for parsing (from JSON string) and
  * serialisation (to JSON string) of these three message types.
  *
@@ -52,7 +52,7 @@ import org.json.simple.JsonObject;
  */
 public abstract class JSONRPC2Message {
     /**
-     * Constructor for subclasses; a message holds only the fields its own subclass sets.
+     * <p>Constructor for subclasses; a message holds only the fields its own subclass sets.
      */
 
     public JSONRPC2Message() {}
@@ -60,14 +60,14 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Map of non-standard JSON-RPC 2.0 message attributes, {@code null} if
+	 * <p>Map of non-standard JSON-RPC 2.0 message attributes, {@code null} if
 	 * none.
 	 */
 	private Map <String,Object> nonStdAttributes = null;
 
 
 	/**
-	 * Provides common parsing of JSON-RPC 2.0 requests, notifications
+	 * <p>Provides common parsing of JSON-RPC 2.0 requests, notifications
 	 * and responses. Use this method if you don't know which type of
 	 * JSON-RPC message the input JSON string represents.
 	 *
@@ -103,7 +103,7 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Provides common parsing of JSON-RPC 2.0 requests, notifications
+	 * <p>Provides common parsing of JSON-RPC 2.0 requests, notifications
 	 * and responses. Use this method if you don't know which type of
 	 * JSON-RPC message the input string represents.
 	 *
@@ -141,7 +141,7 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Appends a non-standard attribute to this JSON-RPC 2.0 message. This is
+	 * <p>Appends a non-standard attribute to this JSON-RPC 2.0 message. This is
 	 * done by adding a new member (key / value pair) to the top level JSON
 	 * object representing the message.
 	 *
@@ -189,7 +189,7 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Retrieves a non-standard JSON-RPC 2.0 message attribute.
+	 * <p>Retrieves a non-standard JSON-RPC 2.0 message attribute.
 	 *
 	 * @param name The name of the non-standard attribute to retrieve. Must
 	 *             not be {@code null}.
@@ -207,7 +207,7 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Retrieves the non-standard JSON-RPC 2.0 message attributes.
+	 * <p>Retrieves the non-standard JSON-RPC 2.0 message attributes.
 	 *
 	 * @return The non-standard attributes as a map, {@code null} if none.
 	 */
@@ -218,7 +218,7 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Returns a JSON object representing this JSON-RPC 2.0 message.
+	 * <p>Returns a JSON object representing this JSON-RPC 2.0 message.
 	 *
 	 * @return The JSON object.
 	 */
@@ -226,7 +226,7 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Returns a JSON string representation of this JSON-RPC 2.0 message.
+	 * <p>Returns a JSON string representation of this JSON-RPC 2.0 message.
 	 *
 	 * @see #toString
 	 *
@@ -240,7 +240,7 @@ public abstract class JSONRPC2Message {
 
 
 	/**
-	 * Serialises this JSON-RPC 2.0 message to a JSON object string.
+	 * <p>Serialises this JSON-RPC 2.0 message to a JSON object string.
 	 *
 	 * @return The JSON object string representing this JSON-RPC 2.0
 	 *         message.

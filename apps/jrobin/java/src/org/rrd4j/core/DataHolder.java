@@ -7,19 +7,20 @@ import org.rrd4j.data.IPlottable;
 import org.rrd4j.data.Variable;
 
 /**
- * Interface for holding data sources.
+ * <p>Interface for holding data sources.
  *
  * @since 3.7
  */
 public interface DataHolder {
 
     /**
-     * Constant that defines the default {@link RrdDbPool} usage policy. Defaults to <code>false
+     * <p>Constant that defines the default {@link RrdDbPool} usage policy. Defaults to <code>false
      * </code> (i.e. the pool will not be used to fetch data from RRD files)
      */
     boolean DEFAULT_POOL_USAGE_POLICY = false;
 
     /**
+     * <p>
      * Returns boolean value representing {@link org.rrd4j.core.RrdDbPool RrdDbPool} usage policy.
      *
      * @return true, if the pool will be used internally to fetch data from RRD files, false
@@ -28,21 +29,21 @@ public interface DataHolder {
     boolean isPoolUsed();
 
     /**
-     * Sets the {@link org.rrd4j.core.RrdDbPool RrdDbPool} usage policy.
+     * <p>Sets the {@link org.rrd4j.core.RrdDbPool RrdDbPool} usage policy.
      *
      * @param poolUsed true, if the pool will be used to fetch data from RRD files, false otherwise.
      */
     void setPoolUsed(boolean poolUsed);
 
     /**
-     * Returns the current pool.
+     * <p>Returns the current pool.
      *
      * @return the current pool, or null
      */
     RrdDbPool getPool();
 
     /**
-     * Defines the {@link org.rrd4j.core.RrdDbPool RrdDbPool} to use. If not defined, but {{@link
+     * <p>Defines the {@link org.rrd4j.core.RrdDbPool RrdDbPool} to use. If not defined, but {{@link
      * #setPoolUsed(boolean)} set to true, the default {@link RrdDbPool#getInstance} will be used.
      *
      * @param pool an optional pool to use.
@@ -50,21 +51,21 @@ public interface DataHolder {
     void setPool(RrdDbPool pool);
 
     /**
-     * Set the time zone used for the legend.
+     * <p>Set the time zone used for the legend.
      *
      * @param tz the time zone to set
      */
     void setTimeZone(TimeZone tz);
 
     /**
-     * Returns the time zone.
+     * <p>Returns the time zone.
      *
      * @return the time zone
      */
     TimeZone getTimeZone();
 
     /**
-     * Sets the time when the graph should end. Time in seconds since epoch (1970-01-01) is
+     * <p>Sets the time when the graph should end. Time in seconds since epoch (1970-01-01) is
      * required. Negative numbers are relative to the current time.
      *
      * @param time Ending time for the graph in seconds since epoch
@@ -72,14 +73,14 @@ public interface DataHolder {
     void setEndTime(long time);
 
     /**
-     * Returns ending timestamp.
+     * <p>Returns ending timestamp.
      *
      * @return Ending timestamp in seconds
      */
     long getEndTime();
 
     /**
-     * Sets the time when the graph should start. Time in seconds since epoch (1970-01-01) is
+     * <p>Sets the time when the graph should start. Time in seconds since epoch (1970-01-01) is
      * required. Negative numbers are relative to the current time.
      *
      * @param time Starting time for the graph in seconds since epoch
@@ -87,14 +88,14 @@ public interface DataHolder {
     void setStartTime(long time);
 
     /**
-     * Returns starting timestamp.
+     * <p>Returns starting timestamp.
      *
      * @return Starting timestamp in seconds
      */
     long getStartTime();
 
     /**
-     * Sets starting and ending time for the for the graph. Timestamps in seconds since epoch are
+     * <p>Sets starting and ending time for the for the graph. Timestamps in seconds since epoch are
      * required. Negative numbers are relative to the current time.
      *
      * @param startTime Starting time in seconds since epoch
@@ -103,21 +104,21 @@ public interface DataHolder {
     void setTimeSpan(long startTime, long endTime);
 
     /**
-     * Set the step for timestamp interval.
+     * <p>Set the step for timestamp interval.
      *
      * @param step time step for data processing
      */
     void setStep(long step);
 
     /**
-     * Returns the time step used for timestamp interval.
+     * <p>Returns the time step used for timestamp interval.
      *
      * @return Step used for data processing.
      */
     long getStep();
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)}.
      *
      * @param name Source name
@@ -128,7 +129,7 @@ public interface DataHolder {
     void datasource(String name, String rrdPath, String dsName, ConsolFun consolFun);
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)}.
      *
      * @param name Source name
@@ -139,7 +140,7 @@ public interface DataHolder {
     void datasource(String name, URI rrdUri, String dsName, ConsolFun consolFun);
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)}.
      *
      * @param name Source name
@@ -156,7 +157,7 @@ public interface DataHolder {
             RrdBackendFactory backend);
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)}.
      *
      * @param name Source name
@@ -169,6 +170,7 @@ public interface DataHolder {
             String name, URI rrdUri, String dsName, ConsolFun consolFun, RrdBackendFactory backend);
 
     /**
+     * <p>
      * Create a new virtual datasource by evaluating a mathematical expression, specified in Reverse
      * Polish Notation (RPN).
      *
@@ -178,6 +180,7 @@ public interface DataHolder {
     void datasource(String name, String rpnExpression);
 
     /**
+     * <p>
      * Creates a datasource that performs a variable calculation on an another named datasource to
      * yield a single combined timestamp/value.
      *
@@ -192,6 +195,7 @@ public interface DataHolder {
     void datasource(String name, String defName, Variable var);
 
     /**
+     * <p>
      * Creates a new (plottable) datasource. Datasource values are obtained from the given plottable
      * object.
      *
@@ -201,7 +205,7 @@ public interface DataHolder {
     void datasource(String name, IPlottable plottable);
 
     /**
-     * Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
+     * <p>Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
      * org.rrd4j.core.FetchData} object.
      *
      * @param name Source name.
@@ -210,7 +214,7 @@ public interface DataHolder {
     void datasource(String name, FetchData fetchData);
 
     /**
-     * Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
+     * <p>Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
      * org.rrd4j.core.FetchData} object. Values will be extracted from the datasource dsName in the
      * fetchData
      *

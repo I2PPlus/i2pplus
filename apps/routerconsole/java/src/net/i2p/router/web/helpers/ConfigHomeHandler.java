@@ -8,14 +8,14 @@ import net.i2p.router.web.App;
 import net.i2p.router.web.FormHandler;
 
 /**
- * Simple home page configuration.
+ * <p>Simple home page configuration.
  *
  * @since 0.9
  */
 public class ConfigHomeHandler extends FormHandler {
 
     /**
-     * Creates a new instance of the home page configuration handler.
+     * <p>Creates a new instance of the home page configuration handler.
      */
     public ConfigHomeHandler() {
         super();

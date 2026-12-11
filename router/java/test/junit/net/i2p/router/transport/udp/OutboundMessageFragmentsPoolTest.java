@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 
 /**
- * Tests for {@link OutboundMessageFragments.PeerPool}, the bookkeeping that
+ * <p>Tests for {@link OutboundMessageFragments.PeerPool}, the bookkeeping that
  * replaced the two CopyOnWriteArrayLists whose membership scan and array copy
  * ran once per outbound message.
  *
@@ -36,20 +36,20 @@ import org.junit.Test;
  */
 public class OutboundMessageFragmentsPoolTest {
 
-    /** Peers per fixture, comfortably above the "tens" the production pool holds. */
+    /** <p>Peers per fixture, comfortably above the "tens" the production pool holds. */
     private static final int PEERS = 5;
 
-    /** Iterations per hammer thread - large enough to interleave, small enough to stay quick. */
+    /** <p>Iterations per hammer thread - large enough to interleave, small enough to stay quick. */
     private static final int HAMMER_ITERATIONS = 20_000;
 
     /**
-     * Peers in the churn test - enough that the pusher's batch size of 32
+     * <p>Peers in the churn test - enough that the pusher's batch size of 32
      * makes the flush run repeatedly while the adds are still arriving.
      */
     private static final int CHURN_PEERS = 64;
 
     /**
-     * Fresh distinct peer tokens. Object identity is the only relation the
+     * <p>Fresh distinct peer tokens. Object identity is the only relation the
      * pool observes, matching the PeerState the production pool holds.
      *
      * @return an array of distinct fresh objects
@@ -63,7 +63,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Walk the pool the way {@code getNextVolley} does - index up, reset to
+     * <p>Walk the pool the way {@code getNextVolley} does - index up, reset to
      * zero at the size - and return the peers served over {@code count}
      * stops.
      *
@@ -84,7 +84,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Prove the ordered view and the membership set agree, and the ordered
+     * <p>Prove the ordered view and the membership set agree, and the ordered
      * view has no duplicates - the invariant the monitor is there to keep
      * under concurrent add / flush / drop.
      *
@@ -108,7 +108,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Adding the same peer twice is one pool entry, and the second add -
+     * <p>Adding the same peer twice is one pool entry, and the second add -
      * the common case, one message after another to a busy peer - reports
      * "already there" without touching the ordered view.
      */
@@ -125,7 +125,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Dropping an absent peer is not an error, and dropping twice leaves the
+     * <p>Dropping an absent peer is not an error, and dropping twice leaves the
      * pool - and the membership set - as empty as a fresh one.
      */
     @Test
@@ -142,7 +142,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * The race the old {@code _peersToRemove.remove(peer)} line existed for:
+     * <p>The race the old {@code _peersToRemove.remove(peer)} line existed for:
      * the pusher drains the peer and queues it for removal, a new message
      * lands before the flush, and the flush must then leave the peer
      * active.
@@ -163,7 +163,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * If the flush wins the race and the peer is gone, the next message
+     * <p>If the flush wins the race and the peer is gone, the next message
      * still rejoins and reports as new, so the pusher gets nudged.
      */
     @Test
@@ -181,7 +181,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * The batched flush is the only place the ordered array is copied for
+     * <p>The batched flush is the only place the ordered array is copied for
      * removals, and it must leave nothing behind in any of the three
      * structures: queued peers gone from the pool, from the membership set,
      * and from the removal queue.
@@ -212,7 +212,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * The shutdown path must leak no peer reference at all: after clear(),
+     * <p>The shutdown path must leak no peer reference at all: after clear(),
      * the ordered view, the membership set and the removal queue are all
      * empty, even for a peer queued for removal but never flushed.
      */
@@ -237,7 +237,7 @@ public class OutboundMessageFragmentsPoolTest {
         assertViewsInLockstep(pool, peers);
     }
 
-    /** Flushing an empty pool changes nothing and throws nothing. */
+    /** <p>Flushing an empty pool changes nothing and throws nothing. */
     @Test
     public void testFlushOnAnEmptyPoolIsANoOp() {
         Object[] peers = freshPeers();
@@ -253,7 +253,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * The pusher's round-robin order is the insertion order of the peers,
+     * <p>The pusher's round-robin order is the insertion order of the peers,
      * and a batched removal must not disturb the relative order of the
      * survivors - the same behaviour the old CopyOnWriteArrayList gave the
      * index-based walk in {@code getNextVolley}.
@@ -285,7 +285,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * {@code getNextVolley} restarts its index from zero by catching the
+     * <p>{@code getNextVolley} restarts its index from zero by catching the
      * exception a concurrent drop leaves it with; the pool must keep
      * throwing it when the index walks past a shrunken pool.
      */
@@ -304,7 +304,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Several threads adding, queueing, flushing, dropping and walking at
+     * <p>Several threads adding, queueing, flushing, dropping and walking at
      * once: no exception anywhere, no CME on a walk and no failure inside
      * the pool, and once they all stop the ordered view and the membership
      * set agree and no peer is held twice.
@@ -380,7 +380,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Shutdown racing a burst of adds must still be able to drain
+     * <p>Shutdown racing a burst of adds must still be able to drain
      * everything: whatever the interleaving, a clear() after the writers
      * stop leaves no peer reference in the ordered view, the membership
      * set or the removal queue.
@@ -433,7 +433,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Adds and batched flushes from four threads, then checks the two views
+     * <p>Adds and batched flushes from four threads, then checks the two views
      * still agree. The membership test and the append of the ordered view
      * happen in one monitor-protected step, so a flush running on the pusher
      * thread can never leave a peer in the set but not in the walk the pusher
@@ -496,7 +496,7 @@ public class OutboundMessageFragmentsPoolTest {
     }
 
     /**
-     * Body of one hammer thread: wait for the start latch, run the op the
+     * <p>Body of one hammer thread: wait for the start latch, run the op the
      * required number of times, and record the first throwable instead of
      * losing it in an unobserved thread.
      *

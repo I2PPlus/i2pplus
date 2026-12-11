@@ -1,7 +1,7 @@
 package org.rrd4j.data;
 
 /**
- * Holds aggregated statistical values (MIN, MAX, FIRST, LAST, AVERAGE, TOTAL).<br>
+ * <p>Holds aggregated statistical values (MIN, MAX, FIRST, LAST, AVERAGE, TOTAL).<br>
  * Returned from getAggregates() methods in FetchData and DataProcessor classes.
  *
  * <p>You don't need to create objects of this class directly.
@@ -11,19 +11,19 @@ package org.rrd4j.data;
  */
 @Deprecated
 public class Aggregates {
-    /** Minimal value */
+    /** <p>Minimal value */
     double min = Double.NaN, max = Double.NaN;
 
-    /** First and last values */
+    /** <p>First and last values */
     double first = Double.NaN, last = Double.NaN;
 
-    /** Average and total values */
+    /** <p>Average and total values */
     double average = Double.NaN, total = Double.NaN;
 
     public Aggregates() {}
 
     /**
-     * Returns minimal value
+     * <p>Returns minimal value
      *
      * @return Minimal value
      */
@@ -32,7 +32,7 @@ public class Aggregates {
     }
 
     /**
-     * Returns maximum value
+     * <p>Returns maximum value
      *
      * @return Maximum value
      */
@@ -41,7 +41,7 @@ public class Aggregates {
     }
 
     /**
-     * Returns first value
+     * <p>Returns first value
      *
      * @return First value
      */
@@ -50,7 +50,7 @@ public class Aggregates {
     }
 
     /**
-     * Returns last value
+     * <p>Returns last value
      *
      * @return Last value
      */
@@ -59,7 +59,7 @@ public class Aggregates {
     }
 
     /**
-     * Returns average value
+     * <p>Returns average value
      *
      * @return Average value
      */
@@ -68,7 +68,7 @@ public class Aggregates {
     }
 
     /**
-     * Returns total value
+     * <p>Returns total value
      *
      * @return Total value
      */
@@ -77,7 +77,7 @@ public class Aggregates {
     }
 
     /**
-     * Sets minimal value
+     * <p>Sets minimal value
      *
      * @param min Minimal value
      */
@@ -86,7 +86,7 @@ public class Aggregates {
     }
 
     /**
-     * Sets maximum value
+     * <p>Sets maximum value
      *
      * @param max Maximum value
      */
@@ -95,7 +95,7 @@ public class Aggregates {
     }
 
     /**
-     * Sets first value
+     * <p>Sets first value
      *
      * @param first the value to aggregate.
      */
@@ -104,7 +104,7 @@ public class Aggregates {
     }
 
     /**
-     * Sets last value
+     * <p>Sets last value
      *
      * @param last the value to aggregate.
      */
@@ -113,7 +113,7 @@ public class Aggregates {
     }
 
     /**
-     * Sets average value
+     * <p>Sets average value
      *
      * @param average the value to aggregate.
      */
@@ -122,7 +122,7 @@ public class Aggregates {
     }
 
     /**
-     * Sets total value
+     * <p>Sets total value
      *
      * @param total the value to aggregate.
      */

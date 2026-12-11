@@ -12,7 +12,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.junit.Test;
 
 /**
- * The console login filter must answer the public-page question about the path
+ * <p>The console login filter must answer the public-page question about the path
  * the container will dispatch on, not the request target as the client sent it.
  * Jetty 9.3 decodes that path and resolves {@code .} and {@code ..} before
  * mapping the request, so a traversal segment written after a public prefix
@@ -23,7 +23,7 @@ import org.junit.Test;
 public class AuthFilterPathTest {
 
     /**
-     * The eleven URIs the assessment sent at the console: the request target as
+     * <p>The eleven URIs the assessment sent at the console: the request target as
      * the client sent it, the path the container hands the filter once it has
      * decoded and resolved it, and the page that path names. A null page means
      * the path carries a path parameter and is refused outright. Each row is
@@ -43,11 +43,11 @@ public class AuthFilterPathTest {
         {"/js/;/../configclients", "/js/;/../configclients", null},
     };
 
-    /** Holds no state; the filter's path tests read no router state. */
+    /** <p>Holds no state; the filter's path tests read no router state. */
     public AuthFilterPathTest() {}
 
     /**
-     * Every traversal resolves to the protected page the container would run,
+     * <p>Every traversal resolves to the protected page the container would run,
      * not to the public prefix it was written under.
      */
     @Test
@@ -64,7 +64,7 @@ public class AuthFilterPathTest {
     }
 
     /**
-     * Before the fix, the same URIs were public: each one starts with a public
+     * <p>Before the fix, the same URIs were public: each one starts with a public
      * prefix, so the raw-URI prefix match let the request through.
      */
     @Test
@@ -75,7 +75,7 @@ public class AuthFilterPathTest {
         }
     }
 
-    /** The pages that are meant to be reachable without a login stay reachable. */
+    /** <p>The pages that are meant to be reachable without a login stay reachable. */
     @Test
     public void publicPagesStayPublic() {
         AuthFilter filter = new AuthFilter();
@@ -87,7 +87,7 @@ public class AuthFilterPathTest {
         }
     }
 
-    /** The pages behind the login stay behind it. */
+    /** <p>The pages behind the login stay behind it. */
     @Test
     public void protectedPagesStayProtected() {
         AuthFilter filter = new AuthFilter();
@@ -100,7 +100,7 @@ public class AuthFilterPathTest {
     }
 
     /**
-     * A single dot is dropped, a trailing slash is kept so a public directory
+     * <p>A single dot is dropped, a trailing slash is kept so a public directory
      * prefix still matches, and an empty path is the root.
      */
     @Test
@@ -115,7 +115,7 @@ public class AuthFilterPathTest {
     }
 
     /**
-     * A path that walks out of the root has no page to name, so it is refused
+     * <p>A path that walks out of the root has no page to name, so it is refused
      * rather than guessed at.
      */
     @Test
@@ -126,7 +126,7 @@ public class AuthFilterPathTest {
     }
 
     /**
-     * A path parameter is not resolved the same way by every part of the stack,
+     * <p>A path parameter is not resolved the same way by every part of the stack,
      * so a path still carrying one is refused instead of matched.
      */
     @Test
@@ -136,7 +136,7 @@ public class AuthFilterPathTest {
     }
 
     /**
-     * The path is taken from the container's own servlet mapping, not from the
+     * <p>The path is taken from the container's own servlet mapping, not from the
      * request target, and a request the container has not mapped is refused.
      */
     @Test
@@ -151,7 +151,7 @@ public class AuthFilterPathTest {
     }
 
     /**
-     * A request that answers only the two methods {@link AuthFilter#dispatchPath}
+     * <p>A request that answers only the two methods {@link AuthFilter#dispatchPath}
      * reads; every other call returns null.
      *
      * @param servletPath what getServletPath() returns

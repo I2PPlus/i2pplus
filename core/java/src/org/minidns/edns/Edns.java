@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * EDNS - Extension Mechanism for DNS.
+ * <p>EDNS - Extension Mechanism for DNS.
  *
  * @see <a href="https://tools.ietf.org/html/rfc6891">RFC 6891 - Extension Mechanisms for DNS (EDNS(0))</a>
  *
@@ -32,23 +32,23 @@ import java.util.Map;
 public class Edns {
 
     /**
-     * Inform the dns server that the client supports DNSSEC.
+     * <p>Inform the dns server that the client supports DNSSEC.
      */
     public static final int FLAG_DNSSEC_OK = 0x8000;
 
     /**
-     * The EDNS option code.
+     * <p>The EDNS option code.
      *
      * @see <a href="https://www.iana.org/assignments/dns-parameters/dns-parameters.xhtml#dns-parameters-11">IANA - DNS EDNS0 Option Codes (OPT)</a>
      */
     public enum OptionCode {
-        /** Unknown option code */
+        /** <p>Unknown option code */
         UNKNOWN(-1, UnknownEdnsOption.class),
-        /** NSID option */
+        /** <p>NSID option */
         NSID(3, Nsid.class),
        ;
 
-        /** The option codes, by number. */
+        /** <p>The option codes, by number. */
         private static Map<Integer, OptionCode> INVERSE_LUT = new HashMap<>(OptionCode.values().length);
 
         static {
@@ -58,16 +58,16 @@ public class Edns {
         }
 
         /**
-         * Numeric EDNS option code carried on the wire.
+         * <p>Numeric EDNS option code carried on the wire.
          */
         public final int asInt;
         /**
-         * Option class registered for that code, or null for an unknown one.
+         * <p>Option class registered for that code, or null for an unknown one.
          */
         public final Class<? extends EdnsOption> clazz;
 
         /**
-         * Names one option type.
+         * <p>Names one option type.
          *
          * @param optionCode the number of the option
          * @param clazz the class of the option
@@ -78,7 +78,7 @@ public class Edns {
         }
 
         /**
-         * Looks up the registered option for a numeric EDNS option code.
+         * <p>Looks up the registered option for a numeric EDNS option code.
          *
          * @param optionCode the numeric EDNS option code to look up
          * @return the matching OptionCode, or UNKNOWN if no option is registered
@@ -92,46 +92,46 @@ public class Edns {
     }
 
     /**
-     * The UDP payload size.
+     * <p>The UDP payload size.
      */
     public final int udpPayloadSize;
 
     /**
-     * 8-bit extended return code.
+     * <p>8-bit extended return code.
      *
      * RFC 6891 § 6.1.3 EXTENDED-RCODE
      */
     public final int extendedRcode;
 
     /**
-     * 8-bit version field.
+     * <p>8-bit version field.
      *
      * RFC 6891 § 6.1.3 VERSION
      */
     public final int version;
 
     /**
-     * 16-bit flags.
+     * <p>16-bit flags.
      *
      * RFC 6891 § 6.1.4
      */
     public final int flags;
 
     /**
-     * The list of EDNS options.
+     * <p>The list of EDNS options.
      */
     public final List<EdnsOption> variablePart;
 
     /**
-     * Whether DNSSEC OK flag is set.
+     * <p>Whether DNSSEC OK flag is set.
      */
     public final boolean dnssecOk;
 
-    /** The OPT record carrying the version. */
+    /** <p>The OPT record carrying the version. */
     private Record<OPT> optRecord;
 
     /**
-     * Creates an EDNS instance from an OPT record.
+     * <p>Creates an EDNS instance from an OPT record.
      *
      * @param optRecord the OPT record
      */
@@ -150,7 +150,7 @@ public class Edns {
     }
 
     /**
-     * Creates an EDNS instance from a builder.
+     * <p>Creates an EDNS instance from a builder.
      *
      * @param builder the builder containing EDNS configuration
      */
@@ -172,7 +172,7 @@ public class Edns {
     }
 
     /**
-     * Finds an EDNS option by code in the variable part.
+     * <p>Finds an EDNS option by code in the variable part.
      *
      * @param <O> the option type the caller expects, so the unchecked cast to it
      *            is checked at the call site
@@ -190,7 +190,7 @@ public class Edns {
     }
 
     /**
-     * Converts this EDNS instance to an OPT record.
+     * <p>Converts this EDNS instance to an OPT record.
      *
      * @return the OPT record
      */
@@ -204,11 +204,11 @@ public class Edns {
         return optRecord;
     }
 
-    /** The cached rendered output. */
+    /** <p>The cached rendered output. */
     private String terminalOutputCache;
 
     /**
-     * Returns the terminal output representation of this EDNS instance.
+     * <p>Returns the terminal output representation of this EDNS instance.
      *
      * @return the terminal output representation
      */
@@ -236,7 +236,7 @@ public class Edns {
     }
 
     /**
-     * Renders the request as EDNS with its options on one line.
+     * <p>Renders the request as EDNS with its options on one line.
      */
     @Override
     public String toString() {
@@ -244,7 +244,7 @@ public class Edns {
     }
 
     /**
-     * Creates an EDNS instance from a record if it's an OPT record.
+     * <p>Creates an EDNS instance from a record if it's an OPT record.
      *
      * @param record the record to convert
      * @return the EDNS instance if the record is an OPT record, null otherwise
@@ -258,7 +258,7 @@ public class Edns {
     }
 
     /**
-     * Creates a new builder for constructing EDNS instances.
+     * <p>Creates a new builder for constructing EDNS instances.
      *
      * @return a new builder
      */
@@ -267,25 +267,25 @@ public class Edns {
     }
 
     /**
-     * Builder for creating EDNS instances.
+     * <p>Builder for creating EDNS instances.
      */
     public static final class Builder {
-        /** The UDP payload size to advertise. */
+        /** <p>The UDP payload size to advertise. */
         private int udpPayloadSize;
-        /** The extended response code. */
+        /** <p>The extended response code. */
         private int extendedRcode;
-        /** The EDNS version. */
+        /** <p>The EDNS version. */
         private int version;
-        /** True when DNSSEC is acceptable. */
+        /** <p>True when DNSSEC is acceptable. */
         private boolean dnssecOk;
-        /** The EDNS options to carry. */
+        /** <p>The EDNS options to carry. */
         private List<EdnsOption> variablePart;
 
-        /** Builds a builder with default values. */
+        /** <p>Builds a builder with default values. */
         private Builder() {}
 
         /**
-         * Sets the UDP payload size.
+         * <p>Sets the UDP payload size.
          *
          * @param udpPayloadSize the UDP payload size
          * @return this builder, so that calls can be chained
@@ -300,7 +300,7 @@ public class Edns {
         }
 
         /**
-         * Sets the DNSSEC OK flag.
+         * <p>Sets the DNSSEC OK flag.
          *
          * @param dnssecOk whether DNSSEC OK flag should be set
          * @return this builder, so that calls can be chained
@@ -311,7 +311,7 @@ public class Edns {
         }
 
         /**
-         * Sets the DNSSEC OK flag to true.
+         * <p>Sets the DNSSEC OK flag to true.
          *
          * @return this builder, so that calls can be chained
          */
@@ -321,7 +321,7 @@ public class Edns {
         }
 
         /**
-         * Adds an EDNS option.
+         * <p>Adds an EDNS option.
          *
          * @param ednsOption the EDNS option to add
          * @return this builder, so that calls can be chained
@@ -335,7 +335,7 @@ public class Edns {
         }
 
         /**
-         * Builds the EDNS instance.
+         * <p>Builds the EDNS instance.
          *
          * @return the constructed EDNS instance
          */

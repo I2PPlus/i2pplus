@@ -4,41 +4,41 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * A thread-safe, lock-free-ish object cache that reuses objects to reduce allocation overhead.
+ * <p>A thread-safe, lock-free-ish object cache that reuses objects to reduce allocation overhead.
  * Designed to avoid object loss due to lock contention.
  *
  * @param <T> type of objects cached
  */
 public class TryCache<T> {
 
-    /** True to log duplicate releases. */
+    /** <p>True to log duplicate releases. */
     private static final boolean DEBUG_DUP = false;
 
     /**
-     * Factory interface for creating new objects in TryCache.
+     * <p>Factory interface for creating new objects in TryCache.
      *
      * @param <T> the type of objects created by this factory
      * @since 0.9.35
      */
     public interface ObjectFactory<T> {
         /**
-         * Create instance.
+         * <p>Create instance.
          *
          * @return a newly created instance of the cached type
          */
         T newInstance();
     }
 
-    /** The factory making missing objects. */
+    /** <p>The factory making missing objects. */
     private final ObjectFactory<T> factory;
-    /** Most objects to keep cached. */
+    /** <p>Most objects to keep cached. */
     private volatile int capacity;
-    /** The objects held in the cache. */
+    /** <p>The objects held in the cache. */
     private final ConcurrentLinkedDeque<T> items = new ConcurrentLinkedDeque<>();
-    /** When the cache last ran empty. */
+    /** <p>When the cache last ran empty. */
     private volatile long _lastUnderflow = System.currentTimeMillis();
     /**
-     * Objects taken from the cache. A {@link LongAdder} because these counters
+     * <p>Objects taken from the cache. A {@link LongAdder} because these counters
      * are written from every thread that uses the cache — the UDP packet cache,
      * the NTCP buffer caches and the byte caches are static and shared, and the
      * event pumpers, SSU threads and torrent workers all reach them — where a
@@ -47,15 +47,15 @@ public class TryCache<T> {
      * a drift only misreports what the cache did.
      */
     private final LongAdder _acquireCount = new LongAdder();
-    /** Times the cache was empty, counted as {@link #_acquireCount} is. */
+    /** <p>Times the cache was empty, counted as {@link #_acquireCount} is. */
     private final LongAdder _missCount = new LongAdder();
-    /** Objects returned to the cache, counted as {@link #_acquireCount} is. */
+    /** <p>Objects returned to the cache, counted as {@link #_acquireCount} is. */
     private final LongAdder _releaseCount = new LongAdder();
-    /** Objects dropped instead of cached, counted as {@link #_acquireCount} is. */
+    /** <p>Objects dropped instead of cached, counted as {@link #_acquireCount} is. */
     private final LongAdder _discardCount = new LongAdder();
 
     /**
-     * Stores the factory and clamps a negative capacity to zero.
+     * <p>Stores the factory and clamps a negative capacity to zero.
      *
      * @param factory the source of instances to create when the cache is empty
      * @param capacity the greatest number of instances to retain; negatives clamp to 0
@@ -66,7 +66,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Acquire an object from the cache or create a new one.
+     * <p>Acquire an object from the cache or create a new one.
      *
      * @return a cached or newly created object
      */
@@ -82,7 +82,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Try to return the item to the cache.
+     * <p>Try to return the item to the cache.
      * If the cache is full, the item is discarded.
      *
      * @param item the value to hand back to the cache for reuse
@@ -107,13 +107,13 @@ public class TryCache<T> {
         _releaseCount.increment();
     }
 
-    /** Clear all cached items. */
+    /** <p>Clear all cached items. */
     public void clear() {
         items.clear();
     }
 
     /**
-     * Number of items currently held.
+     * <p>Number of items currently held.
      *
      * @return the count of cached items, 0 to capacity
      */
@@ -122,7 +122,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Check if the cache has been underfilled longer than the threshold.
+     * <p>Check if the cache has been underfilled longer than the threshold.
      *
      * @param thresholdMillis the threshold in milliseconds
      * @return true if the cache has been underfilled longer than the threshold
@@ -132,7 +132,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Shrink the cache to the target size, evicting excess items.
+     * <p>Shrink the cache to the target size, evicting excess items.
      *
      * @param targetSize the desired maximum number of items
      */
@@ -143,7 +143,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Resize the cache to a new capacity.
+     * <p>Resize the cache to a new capacity.
      * If shrinking, excess items are evicted. If growing, the cache
      * simply allows more items to accumulate on future releases.
      *
@@ -161,7 +161,7 @@ public class TryCache<T> {
     }
 
     /**
-     * When the cache last fell below its target size.
+     * <p>When the cache last fell below its target size.
      *
      * @return the time in milliseconds since the epoch
      */
@@ -170,7 +170,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Return the current cache capacity.
+     * <p>Return the current cache capacity.
      *
      * @return the maximum number of cached items
      * @since 0.9.70+
@@ -180,7 +180,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Return the number of {@link #acquire()} calls that found an empty cache
+     * <p>Return the number of {@link #acquire()} calls that found an empty cache
      * (misses required allocating a new object).
      *
      * @return the miss count
@@ -191,7 +191,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Return the number of {@link #release} calls that were discarded because
+     * <p>Return the number of {@link #release} calls that were discarded because
      * the cache was full.
      *
      * @return the discard count
@@ -202,7 +202,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Return total acquire() count (hits + misses).
+     * <p>Return total acquire() count (hits + misses).
      *
      * @return the acquire count
      * @since 0.9.70+
@@ -212,7 +212,7 @@ public class TryCache<T> {
     }
 
     /**
-     * Return total release() count (returned to cache).
+     * <p>Return total release() count (returned to cache).
      *
      * @return the release count
      * @since 0.9.70+

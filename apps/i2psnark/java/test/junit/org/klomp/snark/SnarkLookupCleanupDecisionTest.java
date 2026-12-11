@@ -6,7 +6,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for the stale-lookup sweep's decisions.
+ * <p>Tests for the stale-lookup sweep's decisions.
  *
  * <p>Why these are separated out: {@code cleanupStaleLookupTorrents()} deletes
  * torrents, and the only thing standing between a user's download and that deletion is
@@ -18,11 +18,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class SnarkLookupCleanupDecisionTest {
 
-    /** What a lookup torrent's display name looks like. */
+    /** <p>What a lookup torrent's display name looks like. */
     private static final String LOOKUP_NAME = "Lookup [1a2b3c4d]";
-    /** Where a lookup torrent's storage lives. */
+    /** <p>Where a lookup torrent's storage lives. */
     private static final String LOOKUP_PATH = "/tmp/zzzot-lookup-4711/lookup [1a2b3c4d]";
-    /** A user's own torrent, which the sweep must never touch. */
+    /** <p>A user's own torrent, which the sweep must never touch. */
     private static final String USER_NAME = "ubuntu-24.04-desktop-amd64";
     private static final String USER_PATH = "/home/user/i2psnark/torrents/ubuntu-24.04-desktop-amd64";
 

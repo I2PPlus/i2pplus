@@ -21,7 +21,7 @@ import net.i2p.data.SigningPublicKey;
 import org.junit.Test;
 
 /**
- * The peer list of a router info, and the message a rejected signature carries.
+ * <p>The peer list of a router info, and the message a rejected signature carries.
  *
  * <p>The spec requires the peer list to be empty and nothing in the router uses
  * it, so a peer that fills one is only worth bounding by size — the whole router
@@ -37,11 +37,11 @@ import org.junit.Test;
  */
 public class RouterInfoPeersTest {
 
-    /** Runs the cases; it holds no state of its own. */
+    /** <p>Runs the cases; it holds no state of its own. */
     public RouterInfoPeersTest() {}
 
     /**
-     * A signed router info with a real DSA/ElGamal identity and count distinct
+     * <p>A signed router info with a real DSA/ElGamal identity and count distinct
      * peer hashes, so {@code readBytes} takes the same signature path the
      * transports use.
      *
@@ -78,7 +78,7 @@ public class RouterInfoPeersTest {
     }
 
     /**
-     * Writes and re-reads a router info with the signature verified.
+     * <p>Writes and re-reads a router info with the signature verified.
      *
      * @param ri the router info to serialise
      * @param baos the buffer to write it into, reset first and reused per call
@@ -95,7 +95,7 @@ public class RouterInfoPeersTest {
     }
 
     /**
-     * A peer list longer than the five the old check allowed parses, and the
+     * <p>A peer list longer than the five the old check allowed parses, and the
      * hashes survive the round trip.
      *
      * @throws Exception if the keypair generation or the byte output fails
@@ -119,7 +119,7 @@ public class RouterInfoPeersTest {
     }
 
     /**
-     * The size cap that bounds the peer list now: 100 hashes still fit inside
+     * <p>The size cap that bounds the peer list now: 100 hashes still fit inside
      * it, which is why no separate count check is needed.
      *
      * @throws Exception if the keypair generation or the byte output fails
@@ -136,7 +136,7 @@ public class RouterInfoPeersTest {
     }
 
     /**
-     * A router info signed by a key other than the one it publishes is rejected,
+     * <p>A router info signed by a key other than the one it publishes is rejected,
      * and the rejection is named so a transport can tell it from a format error.
      *
      * @throws Exception if the keypair generation or the byte output fails
@@ -158,7 +158,7 @@ public class RouterInfoPeersTest {
     }
 
     /**
-     * A peer list the parse cannot fill — here, one truncated after the count
+     * <p>A peer list the parse cannot fill — here, one truncated after the count
      * byte — fails on the structure, not on the signature.
      *
      * @throws Exception if the keypair generation or the byte output fails

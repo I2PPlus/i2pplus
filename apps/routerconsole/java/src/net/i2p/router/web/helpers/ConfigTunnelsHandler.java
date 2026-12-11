@@ -9,16 +9,16 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.web.FormHandler;
 
 /**
- * Handler to deal with form submissions from the tunnel config form and act
+ * <p>Handler to deal with form submissions from the tunnel config form and act
  * upon the values.
  *
  */
 public class ConfigTunnelsHandler extends FormHandler {
 
-    /** Creates a handler; the container calls it with no arguments before each submission. */
+    /** <p>Creates a handler; the container calls it with no arguments before each submission. */
     public ConfigTunnelsHandler() {}
 
-    /** Set when the form was submitted for saving. */
+    /** <p>Set when the form was submitted for saving. */
     private boolean _shouldSave;
 
     @Override
@@ -31,7 +31,7 @@ public class ConfigTunnelsHandler extends FormHandler {
     }
 
     /**
-     * Set whether the form should trigger a save.
+     * <p>Set whether the form should trigger a save.
      *
      * @param moo the form value to check for save trigger
      */
@@ -41,7 +41,7 @@ public class ConfigTunnelsHandler extends FormHandler {
     }
 
     /**
-     * The user made changes to the network config and wants to save them, so
+     * <p>The user made changes to the network config and wants to save them, so
      * lets go ahead and do so.
      *
      */
@@ -145,7 +145,7 @@ public class ConfigTunnelsHandler extends FormHandler {
     }
 
     /**
-     * Reads an integer out of a form value.
+     * <p>Reads an integer out of a form value.
      *
      * @param val the value to read
      * @return the number, 0 if it is not a number

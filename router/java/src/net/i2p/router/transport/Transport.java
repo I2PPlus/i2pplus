@@ -17,7 +17,7 @@ import net.i2p.router.CommSystemFacade.Status;
 import net.i2p.router.OutNetMessage;
 
 /**
- * Core interface for I2P transport protocols.
+ * <p>Core interface for I2P transport protocols.
  * <p>
  * This interface defines the contract for all transport implementations
  * that enable I2P routers to communicate with each other. Transports
@@ -60,111 +60,106 @@ import net.i2p.router.OutNetMessage;
 public interface Transport {
 
     /**
-     * Style identifier for the NTCP transport, used in {@link RouterAddress} style tags,
+     * <p>Style identifier for the NTCP transport, used in {@link RouterAddress} style tags,
      * transport map keys, and style comparisons.
      */
     public static final String STYLE_NTCP = "NTCP";
     /**
-     * Style identifier for the NTCP2 protocol variant of the NTCP transport.
+     * <p>Style identifier for the NTCP2 protocol variant of the NTCP transport.
      */
     public static final String STYLE_NTCP2 = "NTCP2";
     /**
-     * Style identifier for the SSU transport, used in RouterAddress style tags,
+     * <p>Style identifier for the SSU transport, used in RouterAddress style tags,
      * transport map keys, and style comparisons.
      */
     public static final String STYLE_SSU = "SSU";
     /**
-     * Style identifier for the SSU2 protocol variant of the SSU transport.
+     * <p>Style identifier for the SSU2 protocol variant of the SSU transport.
      */
     public static final String STYLE_SSU2 = "SSU2";
     /**
-     * Config key for the port the NTCP transport listens for inbound connections on.
+     * <p>Config key for the port the NTCP transport listens for inbound connections on.
      */
     public static final String PROP_I2NP_NTCP_PORT = "i2np.ntcp.port";
     /**
-     * Config key controlling whether NTCP may auto-update its advertised port
+     * <p>Config key controlling whether NTCP may auto-update its advertised port
      * based on peer feedback.
      */
     public static final String PROP_I2NP_NTCP_AUTO_PORT = "i2np.ntcp.autoport";
     /**
-     * Config key controlling whether NTCP may auto-update its advertised IP
+     * <p>Config key controlling whether NTCP may auto-update its advertised IP
      * based on peer feedback.
      */
     public static final String PROP_I2NP_NTCP_AUTO_IP = "i2np.ntcp.autoip";
     /**
-     * Config key for an explicitly configured hostname the NTCP transport advertises.
+     * <p>Config key for an explicitly configured hostname the NTCP transport advertises.
      * The SSU equivalent is {@link #PROP_EXTERNAL_HOST}.
      */
     public static final String PROP_I2NP_NTCP_HOSTNAME = "i2np.ntcp.hostname";
     /**
-     * Config key for the NTCP2 static private key.
+     * <p>Config key for the NTCP2 static private key.
      */
     public static final String PROP_NTCP2_SP = "i2np.ntcp2.sp";
     /**
-     * Config key for the NTCP2 static IV.
+     * <p>Config key for the NTCP2 static IV.
      */
     public static final String PROP_NTCP2_IV = "i2np.ntcp2.iv";
     /**
-     * Config key for the SSU2 static private key.
+     * <p>Config key for the SSU2 static private key.
      */
     public static final String PROP_SSU2_SP = "i2np.ssu2.sp";
     /**
-     * Config key for the SSU2 static IV.
+     * <p>Config key for the SSU2 static IV.
      */
     public static final String PROP_SSU2_IKEY = "i2np.ssu2.ikey";
     /**
-     * Config key for the SSU internal port, the port the SSU transport binds.
+     * <p>Config key for the SSU internal port, the port the SSU transport binds.
      */
     public static final String PROP_INTERNAL_PORT = "i2np.udp.internalPort";
     /**
-     * Config key to force advertising a fixed external IP address.
+     * <p>Config key to force advertising a fixed external IP address.
      */
     public static final String PROP_EXTERNAL_HOST = "i2np.udp.host";
     /**
-     * Config key to force advertising a fixed external port.
+     * <p>Config key to force advertising a fixed external port.
      */
     public static final String PROP_EXTERNAL_PORT = "i2np.udp.port";
     /**
-     * Config key to keep the SSU advertised port fixed regardless of peer feedback.
+     * <p>Config key to keep the SSU advertised port fixed regardless of peer feedback.
      */
     public static final String PROP_FIXED_PORT = "i2np.udp.fixedPort";
     /**
-     * Config key naming the allowed sources of address updates, e.g. "local,upnp,ssu".
+     * <p>Config key naming the allowed sources of address updates, e.g. "local,upnp,ssu".
      */
     public static final String PROP_SOURCES = "i2np.udp.addressSources";
     /**
-     * Default value of {@link #PROP_SOURCES}: the local interface, UPnP, and
+     * <p>Default value of {@link #PROP_SOURCES}: the local interface, UPnP, and
      * SSU-learned addresses.
      */
     public static final String DEFAULT_SOURCES = AddressSource.SOURCE_INTERFACE.toConfigString() + ',' +
                                                  AddressSource.SOURCE_UPNP.toConfigString() + ',' +
                                                  AddressSource.SOURCE_SSU.toConfigString();
     /**
-     * Config key remembering the last IPv4 address so IP changes can be detected
+     * <p>Config key remembering the last IPv4 address so IP changes can be detected
      * across restarts.
      */
     public static final String PROP_IP = "i2np.lastIP";
     /**
-     * Config key enabling laptop power-saving mode, which reduces connection activity.
+     * <p>Config key enabling laptop power-saving mode, which reduces connection activity.
      */
     public static final String PROP_LAPTOP_MODE = "i2np.laptopMode";
     /**
-     * Config key remembering the last IPv6 address.
+     * <p>Config key remembering the last IPv6 address.
      * @since 0.9.43
      */
     public static final String PROP_IPV6 = "i2np.lastIPv6";
     /**
-     * Config key to require SSU introducers regardless of our reachability status.
+     * <p>Config key to require SSU introducers regardless of our reachability status.
      */
     public static final String PROP_FORCE_INTRODUCERS = "i2np.udp.forceIntroducers";
-    /**
-     * Config key for the SSU introducer key published in hidden-mode RouterInfos.
-     * @since 0.9.48
-     */
-    public static final String PROP_INTRO_KEY = "i2np.udp.introKey";
 
     /**
-     * Request to send a message to the specified router.
+     * <p>Request to send a message to the specified router.
      * <p>
      * This method allows the transport to evaluate whether it can
      * and wants to send a message to the target router. The transport
@@ -179,7 +174,7 @@ public interface Transport {
     public TransportBid bid(RouterInfo toAddress, int dataSize);
 
     /**
-     * Asynchronously send a message to the specified peer.
+     * <p>Asynchronously send a message to the specified peer.
      * <p>
      * This method handles the actual message transmission. If the send
      * operation succeeds, it queues up any follow-up jobs defined in
@@ -195,7 +190,7 @@ public interface Transport {
     public void send(OutNetMessage msg);
 
     /**
-     * The transport's own measured round trip time to a peer.
+     * <p>The transport's own measured round trip time to a peer.
      * <p>This is the direct link cost of reaching the peer, which is what
      * first-hop selection needs. It is deliberately distinct from
      * {@code PeerProfile.getTunnelTestTimeAverage()}, which is the round trip
@@ -211,7 +206,7 @@ public interface Transport {
     default int getEstimatedRTT(Hash peer) {return 0;}
 
     /**
-     * When {@link #getEstimatedRTT(Hash)} last measured this peer, on the router
+     * <p>When {@link #getEstimatedRTT(Hash)} last measured this peer, on the router
      * clock.
      * <p>A transport that measures once per session and then holds the number -
      * NTCP2, whose only round trip is its handshake - returns the handshake time,
@@ -231,7 +226,7 @@ public interface Transport {
     default long getEstimatedRTTTime(Hash peer) {return RTT_TIME_UNKNOWN;}
 
     /**
-     * Sentinel for {@link #getEstimatedRTTTime(Hash)} meaning the transport's
+     * <p>Sentinel for {@link #getEstimatedRTTTime(Hash)} meaning the transport's
      * reading is refreshed by live traffic and is never out of date.
      *
      * @since 0.9.71+
@@ -239,7 +234,7 @@ public interface Transport {
     long RTT_TIME_CURRENT = -1L;
 
     /**
-     * Sentinel for {@link #getEstimatedRTTTime(Hash)} meaning the transport does
+     * <p>Sentinel for {@link #getEstimatedRTTTime(Hash)} meaning the transport does
      * not record when it measured. Callers must then treat the reading as
      * current, which preserves the pre-existing behaviour.
      *
@@ -247,13 +242,13 @@ public interface Transport {
      */
     long RTT_TIME_UNKNOWN = -2L;
 
-    /** Start accepting connections. */
+    /** <p>Start accepting connections. */
     public void startListening();
-    /** Stop accepting connections. */
+    /** <p>Stop accepting connections. */
     public void stopListening();
 
     /**
-     * All addresses this transport is currently listening on.
+     * <p>All addresses this transport is currently listening on.
      * <p>
      * This method returns the complete list of RouterAddress objects
      * representing all network endpoints (both IPv4 and IPv6) that
@@ -267,7 +262,7 @@ public interface Transport {
     public List<RouterAddress> getCurrentAddresses();
 
     /**
-     * The first currently listening address of specified IP version.
+     * <p>The first currently listening address of specified IP version.
      * <p>
      * This method returns the first RouterAddress matching the requested
      * IP version from the list of current addresses. This is useful
@@ -283,13 +278,13 @@ public interface Transport {
     public RouterAddress getCurrentAddress(boolean ipv6);
 
     /**
-     * Do we have any current address?
+     * <p>Do we have any current address?
      * @return whether current address is present
      */
     public boolean hasCurrentAddress();
 
     /**
-     * Request transport to update its addresses based on current conditions.
+     * <p>Request transport to update its addresses based on current conditions.
      * <p>
      * This method asks the transport to re-evaluate its current
      * network configuration and update its advertised addresses accordingly.
@@ -306,26 +301,26 @@ public interface Transport {
     public List<RouterAddress> updateAddress();
 
     /**
-     * Source of transport address configuration.
+     * <p>Source of transport address configuration.
      */
     public enum AddressSource {
-        /** Address from a UPnP port mapping. */
+        /** <p>Address from a UPnP port mapping. */
         SOURCE_UPNP("upnp", "UPnP"),
-        /** Address of a local interface. */
+        /** <p>Address of a local interface. */
         SOURCE_INTERFACE("local", "local interface"),
-        /** Address port from the configured settings, not from discovery. */
+        /** <p>Address port from the configured settings, not from discovery. */
         SOURCE_CONFIG("config", "config"),
-        /** Address from the SSU transport. */
+        /** <p>Address from the SSU transport. */
         SOURCE_SSU("ssu", "SSU");
 
-        /** Name written for this source in the transport's config. */
+        /** <p>Name written for this source in the transport's config. */
         private final String cfgstr;
 
-        /** What this source is called in a log message or a console page. */
+        /** <p>What this source is called in a log message or a console page. */
         private final String display;
 
         /**
-         * Names a source by its configuration string.
+         * <p>Names a source by its configuration string.
          *
          * @param cfgstr the configuration string
          */
@@ -334,7 +329,7 @@ public interface Transport {
         }
 
         /**
-         * Names a source by its configuration string and the words a reader sees.
+         * <p>Names a source by its configuration string and the words a reader sees.
          *
          * @param cfgstr the configuration string
          * @param display the words for a log message, never null
@@ -345,7 +340,7 @@ public interface Transport {
         }
 
     /**
-     * Config string for this address source.
+     * <p>Config string for this address source.
      *
      * @return config string
      */
@@ -354,7 +349,7 @@ public interface Transport {
         }
 
         /**
-         * This source in words, for a log message. The enum constant's own name
+         * <p>This source in words, for a log message. The enum constant's own name
          * ({@code SOURCE_SSU}) is not what a reader skimming the log needs, and
          * the config string is lower case and ambiguous beside other values on
          * the same line.
@@ -368,7 +363,7 @@ public interface Transport {
     }
 
     /**
-     * Notify transport of an external address change event.
+     * <p>Notify transport of an external address change event.
      * <p>
      * This method informs the transport that its external address has
      * changed due to various sources like UPnP discovery, interface
@@ -394,7 +389,7 @@ public interface Transport {
     public void externalAddressReceived(AddressSource source, byte[] ip, int port);
 
     /**
-     * Notify a transport of an external address change.
+     * <p>Notify a transport of an external address change.
      * This may be from a local interface, UPnP, a config change, etc.
      * This should not be called if the ip didn't change
      * (from that source's point of view), or is a local address.
@@ -410,7 +405,7 @@ public interface Transport {
     public void externalAddressRemoved(AddressSource source, boolean ipv6);
 
     /**
-     * Notify a transport of the results of trying to forward a port.
+     * <p>Notify a transport of the results of trying to forward a port.
      *
      * @param ip may be null
      * @param port the internal port
@@ -422,7 +417,7 @@ public interface Transport {
     public void forwardPortStatus(byte[] ip, int port, int externalPort, boolean success, String reason);
 
     /**
-     * The internal port that the transport wants forwarded via UPnP.
+     * <p>The internal port that the transport wants forwarded via UPnP.
      * <p>
      * This method returns the preferred internal port that the
      * transport would like to have mapped to an external port through
@@ -442,7 +437,7 @@ public interface Transport {
     public int getRequestedPort();
 
     /**
-     * The event listener for transport-related notifications.
+     * <p>The event listener for transport-related notifications.
      * <p>
      * The listener will be notified of various transport events
      * such as message availability, peer status changes, and
@@ -454,7 +449,7 @@ public interface Transport {
     public void setListener(TransportEventListener listener);
 
     /**
-     * The unique style identifier for this transport.
+     * <p>The unique style identifier for this transport.
      * <p>
      * This method returns a string that uniquely identifies the
      * transport type (e.g., "NTCP", "UDP", "SSU"). This
@@ -465,7 +460,7 @@ public interface Transport {
     public String getStyle();
 
     /**
-     * The list of peers this transport has established connections with.
+     * <p>The list of peers this transport has established connections with.
      * <p>
      * This method returns the current set of peer hashes that
      * have successfully completed connection establishment. These are
@@ -481,26 +476,26 @@ public interface Transport {
     public List<Hash> getEstablished();
 
     /**
-     * Number of peers.
+     * <p>Number of peers.
      *
      * @return the number of peers this transport knows of, established or not
      */
     public int countPeers();
     /**
-     * Number of active peers.
+     * <p>Number of active peers.
      *
      * @return active peer count
      */
     public int countActivePeers();
     /**
-     * Number of active send peers.
+     * <p>Number of active send peers.
      *
      * @return active send peer count
      */
     public int countActiveSendPeers();
 
     /**
-     * Detailed peer count statistics by IP version and direction.
+     * <p>Detailed peer count statistics by IP version and direction.
      * <p>
      * This method returns an array containing peer counts broken
      * down by IP version and connection direction. This provides
@@ -521,19 +516,19 @@ public interface Transport {
     public int[] getPeerCounts();
 
     /**
-     * Whether capacity is available for a message.
+     * <p>Whether capacity is available for a message.
      * @return true if capacity available
      */
     public boolean haveCapacity();
     /**
-     * Whether capacity is available for the given percentage.
+     * <p>Whether capacity is available for the given percentage.
      * @param pct percent 0-100
      * @return true if capacity available
      */
     public boolean haveCapacity(int pct);
 
     /**
-     * The list of clock skew measurements from peer communications.
+     * <p>The list of clock skew measurements from peer communications.
      * <p>
      * This method returns a list of measured clock differences
      * (in milliseconds) between this router and various peers.
@@ -549,13 +544,13 @@ public interface Transport {
     public List<Long> getClockSkews();
 
     /**
-     * The most recent error messages.
+     * <p>The most recent error messages.
      * @return copy of the list of recent human-readable error strings
      */
     public List<String> getMostRecentErrorMessages();
 
     /**
-     * Render the transport status HTML to the given writer.
+     * <p>Render the transport status HTML to the given writer.
      * @param out writer the status HTML is rendered into
      * @param urlBase base URL for the links embedded in the HTML
      * @param sortFlags flags controlling sorting and display options
@@ -564,7 +559,7 @@ public interface Transport {
     public void renderStatusHTML(Writer out, String urlBase, int sortFlags) throws IOException;
 
     /**
-     * The current reachability status of this transport.
+     * <p>The current reachability status of this transport.
      * <p>
      * This method returns the transport's ability to establish
      * and maintain connections with other peers. The status indicates
@@ -579,32 +574,32 @@ public interface Transport {
     public Status getReachabilityStatus();
 
     /**
-     * The current IPv6 configuration.
+     * <p>The current IPv6 configuration.
      * @return IPv6 config
      */
     public TransportUtil.IPv6Config getIPv6Config();
 
     /**
-     * Whether force-firewalled for IPv4.
+     * <p>Whether force-firewalled for IPv4.
      * @return true if force-firewalled for IPv4
      */
     public boolean isIPv4Firewalled();
 
     /**
-     * Whether force-firewalled for IPv6.
+     * <p>Whether force-firewalled for IPv6.
      * @return true if force-firewalled for IPv6
      */
     public boolean isIPv6Firewalled();
 
     /**
-     * Whether the given peer is backlogged.
+     * <p>Whether the given peer is backlogged.
      * @param peer hash of the peer to check
      * @return true if backlogged
      */
     public boolean isBacklogged(Hash peer);
 
     /**
-     * Check if peer was unreachable on last outbound attempt.
+     * <p>Check if peer was unreachable on last outbound attempt.
      * <p>
      * This method determines whether the last attempt to contact
      * the specified peer failed due to reachability issues.
@@ -624,20 +619,20 @@ public interface Transport {
     public boolean wasUnreachable(Hash peer);
 
     /**
-     * Whether the given peer is unreachable.
+     * <p>Whether the given peer is unreachable.
      * @param peer hash of the peer to check
      * @return true if unreachable
      */
     public boolean isUnreachable(Hash peer);
     /**
-     * Whether the given peer is established.
+     * <p>Whether the given peer is established.
      * @param peer hash of the peer to check
      * @return true if established
      */
     public boolean isEstablished(Hash peer);
 
     /**
-     * Whether this transport closed a session to the given peer for idleness within
+     * <p>Whether this transport closed a session to the given peer for idleness within
      * the given window.
      * <p>True means this router declined to keep talking to the peer, which is not
      * the same as the peer having gone away. Transports without a notion of closing
@@ -653,7 +648,7 @@ public interface Transport {
     public boolean wasFailsafeClosed(Hash peer, long withinMs);
 
     /**
-     * Check if a connection attempt is in progress for the given peer.
+     * <p>Check if a connection attempt is in progress for the given peer.
      * <p>
      * This method returns true when the transport has accepted a message
      * for this peer and initiated a connection handshake, but the
@@ -672,7 +667,7 @@ public interface Transport {
     public boolean isConnecting(Hash peer);
 
     /**
-     * Suggest that transport may disconnect from specified peer.
+     * <p>Suggest that transport may disconnect from specified peer.
      * <p>
      * This method provides an advisory recommendation that the
      * transport should consider disconnecting from the specified peer.
@@ -693,7 +688,7 @@ public interface Transport {
     public void mayDisconnect(Hash peer);
 
     /**
-     * Force immediate disconnection from specified peer.
+     * <p>Force immediate disconnection from specified peer.
      * <p>
      * This method commands the transport to immediately terminate
      * the connection to the specified peer. Unlike {@link #mayDisconnect},
@@ -714,7 +709,7 @@ public interface Transport {
     public void forceDisconnect(Hash peer);
 
     /**
-     * Forcefully disconnect from a peer with a reason for logging.
+     * <p>Forcefully disconnect from a peer with a reason for logging.
      *
      * @param peer hash of the peer to forcefully disconnect from
      * @param reason reason for disconnection (for logging)

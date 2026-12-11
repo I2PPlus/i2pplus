@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests RTT sample clamping and the RTO-doubling guard floor.
+ * <p>Tests RTT sample clamping and the RTO-doubling guard floor.
  *
  * <p>A single pathological sample must not pin smoothed RTT (and therefore the
  * RTO recovery cadence) at the ceiling, so raw samples are clamped before they
@@ -19,21 +19,21 @@ import org.junit.Test;
  */
 public class ConnectionOptionsRttSampleClampTest {
 
-    /** Samples within the ceiling pass through untouched. */
+    /** <p>Samples within the ceiling pass through untouched. */
     @Test
     public void testSampleBelowMaxUnchanged() {
         assertEquals(500, ConnectionOptions.clampRttSample(500, 60000));
         assertEquals(60000, ConnectionOptions.clampRttSample(60000, 60000));
     }
 
-    /** Samples above the ceiling are reined in. */
+    /** <p>Samples above the ceiling are reined in. */
     @Test
     public void testSampleAboveMaxClipped() {
         assertEquals(60000, ConnectionOptions.clampRttSample(100000, 60000));
         assertEquals(60000, ConnectionOptions.clampRttSample(60001, 60000));
     }
 
-    /** Negative/zero samples (sentinel -1) must not be mangled to a positive value. */
+    /** <p>Negative/zero samples (sentinel -1) must not be mangled to a positive value. */
     @Test
     public void testNegativeSampleNotTurnedPositive() {
         assertEquals(0, ConnectionOptions.clampRttSample(-1, 60000));
@@ -41,7 +41,7 @@ public class ConnectionOptionsRttSampleClampTest {
         assertEquals(0, ConnectionOptions.clampRttSample(0, 60000));
     }
 
-    /** A non-positive ceiling disables clamping (caller's sentinel handling preserved). */
+    /** <p>A non-positive ceiling disables clamping (caller's sentinel handling preserved). */
     @Test
     public void testMutualExclusionOfCeiling() {
         assertEquals(100000, ConnectionOptions.clampRttSample(100000, 0));
@@ -49,7 +49,7 @@ public class ConnectionOptionsRttSampleClampTest {
         assertEquals(500, ConnectionOptions.clampRttSample(500, -1));
     }
 
-    /** UpdateRTT clamps before the smoother, so a huge single sample only
+    /** <p>UpdateRTT clamps before the smoother, so a huge single sample only
         reaches the ceiling in the smoothed RTT; the min-RTT tracker sees the
         raw sample so a slow path (&gt; maxRtt) gets no fabricated floor. */
     @Test
@@ -63,7 +63,7 @@ public class ConnectionOptionsRttSampleClampTest {
     }
 
     /**
-     * The once-per-RTT doubling guard uses a floor of MIN_RTO_DOUBLE_GAP_MS:
+     * <p>The once-per-RTT doubling guard uses a floor of MIN_RTO_DOUBLE_GAP_MS:
      * with a degenerate 50ms smoothed RTT and a 200ms gap, a second doubleRTO()
      * must be suppressed (old behavior would have doubled again past the 50ms
      * RTT-sized gap).
@@ -82,7 +82,7 @@ public class ConnectionOptionsRttSampleClampTest {
     }
 
     /**
-     * Backoff must never shrink the timer. loadFromCache seeds an RTO in the
+     * <p>Backoff must never shrink the timer. loadFromCache seeds an RTO in the
      * computeRTO ceiling band (12s &lt; RTO &lt;= 30s) which only computeRTO() can
      * reach. A bare {@code min(doubled, getMaxRTO())} clamp there would drag the
      * timer DOWN to 12s exactly when recovery wants it growing.
@@ -111,7 +111,7 @@ public class ConnectionOptionsRttSampleClampTest {
                    rto > 12000);
     }
 
-    /** The floor constant is positive and sane. */
+    /** <p>The floor constant is positive and sane. */
     @Test
     public void testFloorConstant() {
         assertTrue(ConnectionOptions.MIN_RTO_DOUBLE_GAP_MS > 0);

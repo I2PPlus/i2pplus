@@ -19,58 +19,58 @@ import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.util.Log;
 
 /**
- * Coordinate the info that the tunnel creator keeps track of, including what
+ * <p>Coordinate the info that the tunnel creator keeps track of, including what
  * peers are in the tunnel and what their configuration is
  * <p>
  * See PooledTunnelCreatorConfig for the non-abstract class.
  */
 public abstract class TunnelCreatorConfig implements TunnelInfo {
     /**
-     * The router context.
+     * <p>The router context.
      */
     protected final RouterContext _context;
-    /** Only necessary for client tunnels. */
+    /** <p>Only necessary for client tunnels. */
     private final Hash _destination;
-    /** Gateway first. */
+    /** <p>Gateway first. */
     private final HopConfig[] _config;
-    /** Gateway first. */
+    /** <p>Gateway first. */
     private final Hash[] _peers;
-    /** When the tunnel expires. */
+    /** <p>When the tunnel expires. */
     private volatile long _expiration;
-    /** The hop order of the tunnel. */
+    /** <p>The hop order of the tunnel. */
     private List<Integer> _order;
-    /** Message id the build reply arrives on. */
+    /** <p>Message id the build reply arrives on. */
     private long _replyMessageId;
-    /** True for an inbound tunnel. */
+    /** <p>True for an inbound tunnel. */
     private final boolean _isInbound;
-    /** Messages processed on the tunnel. */
+    /** <p>Messages processed on the tunnel. */
     private final AtomicInteger _messagesProcessed = new AtomicInteger();
     /**
-     * Total verified bytes on this tunnel.  A {@link LongAdder} so the
+     * <p>Total verified bytes on this tunnel.  A {@link LongAdder} so the
      * per-fragment delivery path can add without the tunnel monitor; a
      * stale-by-one-add read of a monotonic counter is as good as synchronized.
      * @since 0.9.71+
      */
     private final LongAdder _verifiedBytesTransferred = new LongAdder();
     /**
-     * Wall clock (ms) of the last production byte, volatile for the same
+     * <p>Wall clock (ms) of the last production byte, volatile for the same
      * reason as {@link #_verifiedBytesTransferred}.
      * @since 0.9.71+
      */
     private volatile long _lastTransferredTime;
     /**
-     * Start of the current pre-connect retry window, 0 until the first retry.
+     * <p>Start of the current pre-connect retry window, 0 until the first retry.
      * Guarded by {@code this} along with {@link #_preConnectRetries}.
      * @since 0.9.72+
      */
     private long _preConnectWindowStart;
     /**
-     * Pre-connect retries already spent in the current window.
+     * <p>Pre-connect retries already spent in the current window.
      * @since 0.9.72+
      */
     private int _preConnectRetries;
     /**
-     * Wall-clock time this config was created, i.e. when its build started.
+     * <p>Wall-clock time this config was created, i.e. when its build started.
      * Lets the test cycle give a freshly built tunnel a grace period before
      * its results count against it. A tunnel cannot fairly be judged on a
      * round trip it had no realistic chance to complete.  Deliberately not
@@ -80,12 +80,12 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @since 0.9.71+
      */
     private final long _creationTime = System.currentTimeMillis();
-    /** Hard failures counted on the tunnel. */
+    /** <p>Hard failures counted on the tunnel. */
     private final AtomicInteger _failures = new AtomicInteger();
-    /** Soft failures counted on the tunnel. */
+    /** <p>Soft failures counted on the tunnel. */
     private final AtomicInteger _softFailures = new AtomicInteger();
     /**
-     * Wall-clock time of the most recent soft best-effort timeout, 0 if none.
+     * <p>Wall-clock time of the most recent soft best-effort timeout, 0 if none.
      * With {@link #SOFT_FAILURE_WINDOW_MS} this bounds the soft streak at
      * read time: a failure older than the window decays out of the count, so
      * a tunnel that times out once in a while forever is never degraded or
@@ -95,13 +95,13 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private volatile long _lastSoftFailure;
     /**
-     * Raw count of spaced first-hop send failures.  Decay and spacing are
+     * <p>Raw count of spaced first-hop send failures.  Decay and spacing are
      * applied at read time, see {@link #recordFirstHopSendFailure}.
      * @since 0.9.71+
      */
     private final AtomicInteger _firstHopSendFailures = new AtomicInteger();
     /**
-     * Wall-clock time of the most recent counted first-hop send failure,
+     * <p>Wall-clock time of the most recent counted first-hop send failure,
      * 0 if none.  Only stamped when the count actually advances, so a
      * burst cannot keep pushing the spacing deadline forward and never
      * reach the threshold.
@@ -109,7 +109,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private volatile long _lastFirstHopSendFailure;
     /**
-     * One-shot escalation latch: once the streak reached
+     * <p>One-shot escalation latch: once the streak reached
      * {@link #FIRST_HOP_FAILURE_THRESHOLD} the caller is told exactly once.
      * The send-failure job is shared by every message on the tunnel and is
      * only deduped while queued, so without this a single burst would call
@@ -117,15 +117,15 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @since 0.9.71+
      */
     private volatile boolean _firstHopFailed;
-    /** Current test status of the tunnel. */
+    /** <p>Current test status of the tunnel. */
     private volatile TunnelTestStatus _testStatus = TunnelTestStatus.UNTESTED;
 
-    /** True if the tunnel was reused for another pool. */
+    /** <p>True if the tunnel was reused for another pool. */
     private volatile boolean _reused;
-    /** Priority of the tunnel for bandwidth and builds. */
+    /** <p>Priority of the tunnel for bandwidth and builds. */
     private volatile int _priority;
     /**
-     * Whether a transport session to our local hop existed when this tunnel entered
+     * <p>Whether a transport session to our local hop existed when this tunnel entered
      * the pool. Recorded once at build time by the pool, then read-only.
      * <p>See {@link net.i2p.router.TunnelInfo#hadLocalHopSession} for why the pool
      * needs the build-time fact rather than the current session state.
@@ -134,51 +134,51 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     private volatile boolean _localHopSessionEstablished;
 
     /**
-     * When the local transport session was first seen missing. Zero when the session
+     * <p>When the local transport session was first seen missing. Zero when the session
      * is present, which is also the state for a tunnel that never lost it.
      */
     private volatile long _localHopMissingSince;
     /**
-     * Bytes verified on this tunnel since the last per-peer profile update.
+     * <p>Bytes verified on this tunnel since the last per-peer profile update.
      * A {@link LongAdder} because it is bumped once per 1KB fragment and does
      * not need the monitor guarding {@link #_peakThroughputLastCoallesce}.
      * @since 0.9.71+
      */
     private final LongAdder _peakThroughputCurrentTotal = new LongAdder();
     /**
-     * Wall clock (ms) of the last per-peer profile update.  Written under the
+     * <p>Wall clock (ms) of the last per-peer profile update.  Written under the
      * tunnel monitor by {@link #coalescePeakThroughput(long)} but read without
      * it, so that the per-fragment path can skip the monitor, hence volatile.
      * @since 0.9.71+
      */
     private volatile long _peakThroughputLastCoallesce = System.currentTimeMillis();
-    /** Blank hash used for the reply keys. */
+    /** <p>Blank hash used for the reply keys. */
     private Hash _blankHash;
-    /** ChaCha20 reply keys, by hop. */
+    /** <p>ChaCha20 reply keys, by hop. */
     private SessionKey[] _ChaReplyKeys;
-    /** ChaCha20 reply additional data, by hop. */
+    /** <p>ChaCha20 reply additional data, by hop. */
     private byte[][] _ChaReplyADs;
-    /** AES reply keys, by hop. */
+    /** <p>AES reply keys, by hop. */
     private final SessionKey[] _AESReplyKeys;
-    /** AES reply IVs, by hop. */
+    /** <p>AES reply IVs, by hop. */
     private final byte[][] _AESReplyIVs;
-    /** Garlic reply keys for the outbound endpoint only. */
+    /** <p>Garlic reply keys for the outbound endpoint only. */
     private OneTimeSession _garlicReplyKeys;
-    /** Logger for the tunnel. */
+    /** <p>Logger for the tunnel. */
     private Log _log;
 
     /**
-     * IV length for {@link #getAESReplyIV}.
+     * <p>IV length for {@link #getAESReplyIV}.
      * @since 0.9.48 moved from {@link HopConfig}
      */
     public static final int REPLY_IV_LENGTH = 16;
 
     /**
-     * Maximum consecutive test failures before the tunnel is retired.
+     * <p>Maximum consecutive test failures before the tunnel is retired.
      */
     public static final int MAX_CONSECUTIVE_TEST_FAILURES = 3;
     /**
-     * Window in which soft best-effort send timeouts accumulate into a
+     * <p>Window in which soft best-effort send timeouts accumulate into a
      * consecutive streak (status-3 timeouts only. Hard dispatch failures
      * use {@link #MAX_CONSECUTIVE_TEST_FAILURES}).  A soft failure older
      * than this is decayed out of the count, bounding both the degraded bar
@@ -189,7 +189,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     static final long SOFT_FAILURE_WINDOW_MS = 10 * 60 * 1000L;
     /**
-     * Ceiling for the soft failure streak. The count exists only to cross the
+     * <p>Ceiling for the soft failure streak. The count exists only to cross the
      * soft removal bar, so saturating well above it costs nothing and stops a
      * retained tunnel that keeps timing out from reporting a streak long
      * enough to be mistaken for a count of independent failures.
@@ -197,7 +197,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     static final int MAX_SOFT_FAILURES = 32;
     /**
-     * Consecutive first-hop send failures before an outbound tunnel is
+     * <p>Consecutive first-hop send failures before an outbound tunnel is
      * retired.  Send failures are not proof the tunnel is dead: most come
      * from local congestion (expired-on-queue, CoDel drops, no-bid replies)
      * and land on a shared job that runs once per failed message, so the
@@ -209,7 +209,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     public static final int FIRST_HOP_FAILURE_THRESHOLD = 3;
     /**
-     * Ceiling for {@link #incrementTestFailures}.  Comfortably above the
+     * <p>Ceiling for {@link #incrementTestFailures}.  Comfortably above the
      * largest removal threshold any caller can compute (degraded mode with a
      * thin pool), so saturation never changes a decision. It only stops the
      * reported count from drifting.
@@ -218,7 +218,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public static final int FAILURE_COUNT_CEILING = 32;
 
     /**
-     * Minimum spacing between first-hop send failures that count towards
+     * <p>Minimum spacing between first-hop send failures that count towards
      * {@link #FIRST_HOP_FAILURE_THRESHOLD}.  Failures closer together are
      * one event, so a burst of 40 messages failing in the same second
      * records 1, not 40.
@@ -226,7 +226,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     public static final long FIRST_HOP_FAILURE_SPACING_MS = 5 * 1000L;
     /**
-     * Window in which spaced first-hop send failures accumulate, mirroring
+     * <p>Window in which spaced first-hop send failures accumulate, mirroring
      * {@link #SOFT_FAILURE_WINDOW_MS}.  A failure older than this is decayed
      * out at read time, so an idle tunnel that finally loses a send never
      * inherits an unbounded streak.
@@ -234,26 +234,26 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     public static final long FIRST_HOP_FAILURE_WINDOW_MS = 60 * 1000L;
     /**
-     * Window over which this tunnel's throughput is totaled before the
+     * <p>Window over which this tunnel's throughput is totaled before the
      * per-peer profiles are updated, in ms.  Matches the window
      * {@code PeerProfile} coalesces its own peak throughput on.
      * @since 0.9.71+
      */
     private static final long PEAK_THROUGHPUT_COALESCE_MS = 60 * 1000L;
-    /** Latency samples kept per tunnel. */
+    /** <p>Latency samples kept per tunnel. */
     private static final int LATENCY_SAMPLE_SIZE = 3;
-    /** Most recent latency sample, in ms, -1 if none. */
+    /** <p>Most recent latency sample, in ms, -1 if none. */
     private volatile int _lastLatency = -1;
-    /** Ring of the recent latency samples. */
+    /** <p>Ring of the recent latency samples. */
     private final int[] _latencyHistory = new int[LATENCY_SAMPLE_SIZE];
-    /** Write index into the latency ring. */
+    /** <p>Write index into the latency ring. */
     private volatile int _latencyIdx = 0;
-    /** Latency samples recorded so far. */
+    /** <p>Latency samples recorded so far. */
     private volatile int _latencyCount = 0;
-    /** True when the tunnel needs an expedited test. */
+    /** <p>True when the tunnel needs an expedited test. */
     private volatile boolean _needsExpeditedTest = false;
     /**
-     * Recent-traffic test exemptions used.
+     * <p>Recent-traffic test exemptions used.
      * A tunnel with recent verified data gets a few free passes on test
      * failures (reply-path false negatives), but not unlimited — after
      * one exemption, failures count normally so the tunnel doesn't become immortal.
@@ -265,7 +265,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private final AtomicInteger _recentTestExemptions = new AtomicInteger();
     /**
-     * Consecutive test rounds this tunnel was deferred because no usable partner
+     * <p>Consecutive test rounds this tunnel was deferred because no usable partner
      * tunnel could be found, or the one it had was suspect.
      * <p>Held on the tunnel, not on the test job: a job is one round and is
      * discarded, and its retest is only re-queued while the tunnel has lifetime
@@ -280,7 +280,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private final AtomicInteger _testDeferrals = new AtomicInteger();
     /**
-     * Paired-pool rebuilds this tunnel has caused. Lifetime, not consecutive:
+     * <p>Paired-pool rebuilds this tunnel has caused. Lifetime, not consecutive:
      * the budget bounds how many rebuilds one tunnel may ask for, and a tunnel
      * that keeps failing gets no fresh allowance for having waited.
      * Atomic for the same reason as {@link #_testDeferrals}.
@@ -288,13 +288,13 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private final AtomicInteger _pairedPoolKicks = new AtomicInteger();
     /**
-     * Test rounds deferred since the last paired-pool rebuild. This is the
+     * <p>Test rounds deferred since the last paired-pool rebuild. This is the
      * termination condition for a tunnel whose paired pool never comes back.
      * @since 0.9.72+
      */
     private final AtomicInteger _postKickDeferrals = new AtomicInteger();
     /**
-     * Consecutive test rounds deferred because this GOOD tunnel was carrying
+     * <p>Consecutive test rounds deferred because this GOOD tunnel was carrying
      * real traffic. Held on the tunnel for the same reason as
      * {@link #_testDeferrals}: the wait spans rounds, not one job. Without a
      * budget the defer has no exit — a continuously-busy tunnel re-checks
@@ -308,7 +308,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private final AtomicInteger _trafficDeferrals = new AtomicInteger();
     /**
-     * Consecutive rounds excused because the partner leg, not this tunnel, was
+     * <p>Consecutive rounds excused because the partner leg, not this tunnel, was
      * the suspect half of the round. Cleared when the round is finally charged
      * or the tunnel passes a test.
      * Atomic for the same reason as {@link #_testDeferrals}.
@@ -316,18 +316,18 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private final AtomicInteger _partnerDeferrals = new AtomicInteger();
     /**
-     * Consecutive rounds deferred because the reply partner had already been
+     * <p>Consecutive rounds deferred because the reply partner had already been
      * blamed for a failed round. Weaker evidence than
      * {@code _partnerDeferrals}, so a smaller budget.
      * Atomic for the same reason as {@link #_testDeferrals}.
      * @since 0.9.72+
      */
     private final AtomicInteger _replyPartnerDeferrals = new AtomicInteger();
-    /** Optional pool nickname for log display. */
+    /** <p>Optional pool nickname for log display. */
     private String _destinationNickname;
 
     /**
-     * For exploratory only (null destination).
+     * <p>For exploratory only (null destination).
      *
      * @param ctx the router context
      * @param length 1 minimum (0 hop is length 1)
@@ -338,7 +338,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Optional display nickname for this tunnel (e.g. pool name like I2PSnark).
+     * <p>Optional display nickname for this tunnel (e.g. pool name like I2PSnark).
      *
      * @param name the nickname to show in logs
      * @since 0.9.70+
@@ -346,14 +346,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public void setDestinationNickname(String name) { _destinationNickname = name; }
 
     /**
-     * Pool nickname for this tunnel, or null if not set.
+     * <p>Pool nickname for this tunnel, or null if not set.
      * @return the pool nickname if set, null otherwise
      * @since 0.9.70+
      */
     public String getDestinationNickname() { return _destinationNickname; }
 
     /**
-     * Allocates the hop configs and peer arrays for the given length.
+     * <p>Allocates the hop configs and peer arrays for the given length.
      *
      * @param ctx the router context
      * @param length 1 minimum (0 hop is length 1)
@@ -373,7 +373,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * How many hops are there in the tunnel?
+     * <p>How many hops are there in the tunnel?
      * INCLUDING US.
      * i.e. one more than the TunnelCreatorConfig length.
      * @return the number of hops, counting ourselves as one
@@ -381,14 +381,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int getLength() {return _config.length;}
 
     /**
-     * The tunnel pool options.
+     * <p>The tunnel pool options.
      *
      * @return null, no pool options are supported
      */
     public Properties getOptions() {return null;}
 
     /**
-     * Retrieve the config for the given hop.  the gateway is
+     * <p>Retrieve the config for the given hop.  the gateway is
      * hop 0.
      *
      * @param hop the hop number, gateway is 0
@@ -397,7 +397,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public HopConfig getConfig(int hop) {return _config[hop];}
 
     /**
-     * Retrieve the tunnelId that the given hop receives messages on.
+     * <p>Retrieve the tunnelId that the given hop receives messages on.
      * the gateway is hop 0.
      *
      * @return the receive tunnel id
@@ -405,7 +405,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public TunnelId getReceiveTunnelId(int hop) {return _config[hop].getReceiveTunnel();}
 
     /**
-     * Retrieve the tunnelId that the given hop sends messages on.
+     * <p>Retrieve the tunnelId that the given hop sends messages on.
      * the gateway is hop 0.
      *
      * @return the send tunnel id
@@ -413,14 +413,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public TunnelId getSendTunnelId(int hop) {return _config[hop].getSendTunnel();}
 
     /**
-     * Retrieve the peer at the given hop (the gateway is hop 0).
+     * <p>Retrieve the peer at the given hop (the gateway is hop 0).
      *
      * @param hop the hop number, gateway is 0
      * @return the peer at that hop
      */
     public Hash getPeer(int hop) {return _peers[hop];}
     /**
-     * The peer at the given hop.
+     * <p>The peer at the given hop.
      *
      * @param hop the hop number, gateway is 0
      * @param peer the peer to use at that hop
@@ -428,54 +428,54 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public void setPeer(int hop, Hash peer) {_peers[hop] = peer;}
 
     /**
-     * For convenience.
+     * <p>For convenience.
      * @return getPeer(0)
      * @since 0.8.9
      */
     public Hash getGateway() {return _peers[0];}
 
     /**
-     * For convenience.
+     * <p>For convenience.
      * @return getPeer({@link #getLength()} - 1)
      * @since 0.8.9
      */
     public Hash getEndpoint() {return _peers[_peers.length - 1];}
 
     /**
-     * For convenience.
+     * <p>For convenience.
      * @return {@link #isInbound()} ? getGateway() : getEndpoint()
      * @since 0.8.9
      */
     public Hash getFarEnd() {return _peers[_isInbound ? 0 : _peers.length - 1];}
 
-    /** Is this an inbound tunnel? */
+    /** <p>Is this an inbound tunnel? */
     public boolean isInbound() {return _isInbound;}
 
     /**
-     * If this is a client tunnel, what destination is it for?
+     * <p>If this is a client tunnel, what destination is it for?
      * @return null for exploratory
      */
     public Hash getDestination() {return _destination;}
 
     /**
-     * The tunnel expiration, in ms since the epoch.
+     * <p>The tunnel expiration, in ms since the epoch.
      *
      * @return the time the tunnel expires, in ms since the epoch
      */
     public long getExpiration() {return _expiration;}
     /**
-     * The tunnel expiration, in ms since the epoch.
+     * <p>The tunnel expiration, in ms since the epoch.
      */
     public void setExpiration(long when) {_expiration = when;}
 
     /**
-     * Whether this tunnel held a transport session to its local hop when it was
+     * <p>Whether this tunnel held a transport session to its local hop when it was
      * built. False when never recorded.
      */
     public boolean hadLocalHopSession() {return _localHopSessionEstablished;}
 
     /**
-     * Record whether a transport session to the local hop existed at build time.
+     * <p>Record whether a transport session to the local hop existed at build time.
      *
      * @param established the session state observed when the tunnel entered the pool
      */
@@ -484,12 +484,12 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * When the local transport session was first seen missing, or 0 when present.
+     * <p>When the local transport session was first seen missing, or 0 when present.
      */
     public long getLocalHopMissingSince() {return _localHopMissingSince;}
 
     /**
-     * Record or clear when the local transport session was first seen missing.
+     * <p>Record or clear when the local transport session was first seen missing.
      *
      * @param when the time in ms, or 0 to mark the session present
      */
@@ -498,42 +498,42 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Component ordering in the new style request.
+     * <p>Component ordering in the new style request.
      *
      * @return the component ordering, never null
      */
     public List<Integer> getReplyOrder() {return _order;}
     /**
-     * The component ordering for the new style request.
+     * <p>The component ordering for the new style request.
      *
      * @param order the components in the order they should be requested
      */
     public void setReplyOrder(List<Integer> order) {_order = order;}
 
     /**
-     * The message ID for the new style reply.
+     * <p>The message ID for the new style reply.
      *
      * @return the reply message ID, 0 when none has been set
      */
     public long getReplyMessageId() {return _replyMessageId;}
     /**
-     * The message ID for the new style reply.
+     * <p>The message ID for the new style reply.
      *
      * @param id the message ID to return to the client
      */
     public void setReplyMessageId(long id) {_replyMessageId = id;}
 
-    /** Take note of a message being pumped through this tunnel. */
+    /** <p>Take note of a message being pumped through this tunnel. */
     public void incrementProcessedMessages() {_messagesProcessed.incrementAndGet();}
     /**
-     * The number of messages pumped through this tunnel.
+     * <p>The number of messages pumped through this tunnel.
      *
      * @return the processed messages count
      */
     public int getProcessedMessagesCount() {return _messagesProcessed.get();}
 
     /**
-     * Record that {@code bytes} moved through this tunnel, counting as real
+     * <p>Record that {@code bytes} moved through this tunnel, counting as real
      * traffic: it also stamps the last-real-traffic clock that
      * {@link #getLastTransferred} reports and the data-verified test trust
      * in TestJob keys off.  Only the real delivery paths — inbound data
@@ -547,7 +547,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Record that {@code bytes} moved through this tunnel, optionally
+     * <p>Record that {@code bytes} moved through this tunnel, optionally
      * counting as real traffic.
      * <p>The distinction matters because two things read this state.  The
      * throughput profile wants *every* byte, including the 1024 a test round
@@ -580,7 +580,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Periodically push this tunnel's throughput into the per-peer profiles.
+     * <p>Periodically push this tunnel's throughput into the per-peer profiles.
      * <p>Run once a minute from
      * {@link #incrementVerifiedBytesTransferred(int, boolean)}, crediting both
      * {@code tunnelDataPushed()} (raw period bytes) and
@@ -611,7 +611,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
             Hash[] peersCopy = Arrays.copyOfRange(_peers, start, end);
             _context.jobQueue().addJob(new JobImpl(_context) {
                 /**
-                 * Update the per-peer throughput profiles with the normalized total.
+                 * <p>Update the per-peer throughput profiles with the normalized total.
                  */
                 @Override
                 public void runJob() {
@@ -621,7 +621,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
                     }
                 }
                 /**
-                 * The name of this job.
+                 * <p>The name of this job.
                  *
                  * @return the fixed descriptive name {@code "TunnelCreatorConfig profile update"}
                  *         of the job that writes the per-peer throughput profiles
@@ -633,20 +633,20 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The total verified bytes transferred on this tunnel.
+     * <p>The total verified bytes transferred on this tunnel.
      *
      * @return the verified bytes transferred
      */
     public long getVerifiedBytesTransferred() {return _verifiedBytesTransferred.sum();}
 
     /**
-     * When we last sent or received data on this tunnel.
+     * <p>When we last sent or received data on this tunnel.
      * @return the last transferred
      */
     public long getLastTransferred() { return _lastTransferredTime; }
 
     /**
-     * Claim one of at most {@code maxRetries} pre-connect retries for this
+     * <p>Claim one of at most {@code maxRetries} pre-connect retries for this
      * tunnel, forgetting retries older than {@code windowMs}.
      * <p>
      * A first hop with no transport session re-dispatches the whole build through
@@ -675,7 +675,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * When this tunnel was built, in wall-clock ms.  Never zero, so a caller
+     * <p>When this tunnel was built, in wall-clock ms.  Never zero, so a caller
      * asking "is this young" needs no null or unset case.
      *
      * @return creation time in ms since the epoch
@@ -684,7 +684,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public long getCreationTime() { return _creationTime; }
 
     /**
-     * When the tunnel last carried real (non-test) traffic, or 0 if never.
+     * <p>When the tunnel last carried real (non-test) traffic, or 0 if never.
      * Updated only at the real traffic delivery sites. Inbound data arrival
      * (InboundEndpointProcessor) and outbound message dispatch
      * (OutboundClientMessageOneShotJob) — never by TestJob, so test traffic
@@ -694,7 +694,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     private volatile long _lastRealTraffic;
 
     /**
-     * Record that the tunnel carried real traffic.  Real data proves the
+     * <p>Record that the tunnel carried real traffic.  Real data proves the
      * tunnel works, so any soft best-effort streak accumulated before it is
      * cleared alongside it.
      * <p>
@@ -725,21 +725,21 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * When the tunnel last carried real traffic.
+     * <p>When the tunnel last carried real traffic.
      * @return the timestamp, or 0 if it never carried real traffic
      * @since 0.9.71+
      */
     public long getLastRealTraffic() {return _lastRealTraffic;}
 
     /**
-     * The pair-traffic time that last refilled the exemption budget, so one
+     * <p>The pair-traffic time that last refilled the exemption budget, so one
      * advance in the opposite direction's clock buys at most one refill.
      * @since 0.9.72+
      */
     private volatile long _lastPairRefill;
 
     /**
-     * Refill the recent-traffic test exemption budget from data carried by the
+     * <p>Refill the recent-traffic test exemption budget from data carried by the
      * opposite direction of this destination's tunnel pair instead of by this
      * tunnel.
      * <p>An outbound tunnel's own stamp is set only when a guaranteed message
@@ -771,7 +771,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The newest pair-traffic time already credited to this tunnel.
+     * <p>The newest pair-traffic time already credited to this tunnel.
      *
      * @return the wall-clock ms, or 0 if pair traffic has never refilled it
      * @since 0.9.72+
@@ -779,7 +779,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public long getLastPairRefill() {return _lastPairRefill;}
 
     /**
-     * The tunnel failed a test, so (maybe) stop using it.
+     * <p>The tunnel failed a test, so (maybe) stop using it.
      *
      * @return false if we stopped using it, true if still ok
      */
@@ -790,7 +790,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Increment the failure count without triggering pool removal or reuse flag.
+     * <p>Increment the failure count without triggering pool removal or reuse flag.
      * Used when a previously GOOD tunnel fails a retest — we want to track
      * the failure for selection deprioritization but keep the tunnel alive
      * for further testing and data delivery.
@@ -807,7 +807,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Increment the soft best-effort timeout counter only.
+     * <p>Increment the soft best-effort timeout counter only.
      * Soft status-3 must not trip {@link #getTunnelFailed()} or selection gates
      * that key on the hard/test counter. Congestion is not tunnel death.
      * The streak is time-windowed: a failure that arrives after
@@ -832,7 +832,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Soft best-effort timeout count, with failures older than
+     * <p>Soft best-effort timeout count, with failures older than
      * {@link #SOFT_FAILURE_WINDOW_MS} decayed out at read time (the
      * time-windowed form of the streak — no sweep required).
      * @return the effective soft failure count
@@ -844,7 +844,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Reset the soft streak: verified traffic proves the tunnel carries
+     * <p>Reset the soft streak: verified traffic proves the tunnel carries
      * data, so congestion timeouts recorded before it no longer count.
      * Called from {@link #recordRealTraffic} and
      * {@link #clearTestFailures}, never from {@link #testSuccessful(int)} —
@@ -864,7 +864,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Effective soft-failure streak for a raw count stamped at a point in
+     * <p>Effective soft-failure streak for a raw count stamped at a point in
      * time.  Pure decision helper so the decay rule is unit-testable without
      * waiting out the real window.
      *
@@ -885,7 +885,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Effective first-hop send failure streak for a raw count stamped at a
+     * <p>Effective first-hop send failure streak for a raw count stamped at a
      * point in time.  Same time-windowed decay rule as
      * {@link #effectiveSoftFailures(int, long, long, long)} — both are
      * read-time filters over a raw counter, so no sweep is required.
@@ -903,7 +903,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Next first-hop failure count for a send failure arriving at {@code now},
+     * <p>Next first-hop failure count for a send failure arriving at {@code now},
      * folding in both the decay window and the spacing rule.  Pure decision
      * helper so the burst/stale behaviour is unit-testable without real waits.
      *
@@ -930,7 +930,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Record a failed send to the first hop of an outbound tunnel.
+     * <p>Record a failed send to the first hop of an outbound tunnel.
      * <p>
      * Called from the outbound send-failure job, which fires for every
      * non-requeueable send failure (expired on queue, CoDel drop, no-bid
@@ -953,7 +953,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Timestamped form of {@link #recordFirstHopSendFailure}, so spacing,
+     * <p>Timestamped form of {@link #recordFirstHopSendFailure}, so spacing,
      * decay and latching are testable without real waits.
      *
      * @param now wall-clock time (ms) of this failure
@@ -978,7 +978,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Effective first-hop send failure streak, with failures older than
+     * <p>Effective first-hop send failure streak, with failures older than
      * {@link #FIRST_HOP_FAILURE_WINDOW_MS} decayed out at read time.
      *
      * @return the streak count, 0 if none
@@ -989,7 +989,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Timestamped form of {@link #getFirstHopSendFailures}.
+     * <p>Timestamped form of {@link #getFirstHopSendFailures}.
      *
      * @param now wall-clock time (ms) to evaluate the decay against
      * @return the streak count, 0 if none
@@ -1001,7 +1001,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Reset the first-hop send failure streak and re-arm the escalation
+     * <p>Reset the first-hop send failure streak and re-arm the escalation
      * latch.  Only a data-carrying send proves the path to the first hop
      * works, so the sole caller is {@link #recordRealTraffic}.
      * <p>
@@ -1029,7 +1029,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The tunnel failed completely, so definitely stop using it.
+     * <p>The tunnel failed completely, so definitely stop using it.
      *
      * @since 0.9.53
      */
@@ -1039,7 +1039,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * We failed to contact the first hop for an outbound tunnel,
+     * <p>We failed to contact the first hop for an outbound tunnel,
      * so immediately stop using it.
      * For outbound non-zero-hop tunnels only.
      * <p>
@@ -1055,7 +1055,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Hook invoked whenever the first-hop send failure streak advances.
+     * <p>Hook invoked whenever the first-hop send failure streak advances.
      * Gives subclasses a chance to re-warm the path to the first hop: the
      * failure may be a local stall rather than a dead peer, and a fresh
      * transport session makes the next send likely to land.  Not invoked for
@@ -1080,7 +1080,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Has the tunnel failed completely?
+     * <p>Has the tunnel failed completely?
      *
      * @return the tunnel failed
      * @since 0.9.53
@@ -1088,14 +1088,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public boolean getTunnelFailed() {return _failures.get() > MAX_CONSECUTIVE_TEST_FAILURES;}
 
     /**
-     * The consecutive failure count.
+     * <p>The consecutive failure count.
      *
      * @return the tunnel failures
      */
     public int getTunnelFailures() {return _failures.get();}
 
     /**
-     * Reset the consecutive failure counter and mark the tunnel as GOOD.
+     * <p>Reset the consecutive failure counter and mark the tunnel as GOOD.
      * Called only on traffic proof. Never by {@link #testSuccessful(int)},
      * which reaches GOOD by being tested rather than by carrying data — so
      * it also restores the recent-traffic test exemption budget and the
@@ -1116,20 +1116,20 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The number of recent-traffic test exemptions used.
+     * <p>The number of recent-traffic test exemptions used.
      * @return the recent test exemptions
      * @since 0.9.69+
      */
     public int getRecentTestExemptions() {return _recentTestExemptions.get();}
 
     /**
-     * Increment the recent-traffic test exemption counter.
+     * <p>Increment the recent-traffic test exemption counter.
      * @since 0.9.69+
      */
     public void incrementRecentTestExemptions() {_recentTestExemptions.incrementAndGet();}
 
     /**
-     * Count one more test round deferred for this tunnel.
+     * <p>Count one more test round deferred for this tunnel.
      *
      * @return the deferrals counted so far, including this one
      * @since 0.9.72+
@@ -1137,7 +1137,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int bumpTestDeferrals() {return _testDeferrals.incrementAndGet();}
 
     /**
-     * The test rounds deferred for this tunnel so far.
+     * <p>The test rounds deferred for this tunnel so far.
      *
      * @return the deferral count
      * @since 0.9.72+
@@ -1145,7 +1145,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int getTestDeferrals() {return _testDeferrals.get();}
 
     /**
-     * Stop counting this tunnel's test deferrals, because the paired pool was
+     * <p>Stop counting this tunnel's test deferrals, because the paired pool was
      * rebuilt and the next round is a fresh chance rather than another wait.
      *
      * @since 0.9.72+
@@ -1153,7 +1153,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public void clearTestDeferrals() {_testDeferrals.set(0);}
 
     /**
-     * Count one more test round deferred for this tunnel's own real traffic.
+     * <p>Count one more test round deferred for this tunnel's own real traffic.
      *
      * @return the traffic deferrals counted so far, including this one
      * @since 0.9.72+
@@ -1161,7 +1161,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int bumpTrafficDeferrals() {return _trafficDeferrals.incrementAndGet();}
 
     /**
-     * The test rounds this tunnel's own traffic has deferred.
+     * <p>The test rounds this tunnel's own traffic has deferred.
      *
      * @return the traffic deferral count
      * @since 0.9.72+
@@ -1169,7 +1169,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int getTrafficDeferrals() {return _trafficDeferrals.get();}
 
     /**
-     * Stop counting this tunnel's traffic deferrals — the tunnel proved itself
+     * <p>Stop counting this tunnel's traffic deferrals — the tunnel proved itself
      * with a fresh round, or the budget was spent and the next cycle starts
      * clean.
      *
@@ -1178,7 +1178,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public void clearTrafficDeferrals() {_trafficDeferrals.set(0);}
 
     /**
-     * Count one paired-pool rebuild caused by this tunnel.
+     * <p>Count one paired-pool rebuild caused by this tunnel.
      *
      * @return the rebuilds counted so far, including this one
      * @since 0.9.72+
@@ -1186,7 +1186,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int bumpPairedPoolKicks() {return _pairedPoolKicks.incrementAndGet();}
 
     /**
-     * The paired-pool rebuilds this tunnel has caused.
+     * <p>The paired-pool rebuilds this tunnel has caused.
      *
      * @return the rebuild count
      * @since 0.9.72+
@@ -1194,7 +1194,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int getPairedPoolKicks() {return _pairedPoolKicks.get();}
 
     /**
-     * Count one test round deferred since the last paired-pool rebuild.
+     * <p>Count one test round deferred since the last paired-pool rebuild.
      *
      * @return the post-kick deferrals counted so far, including this one
      * @since 0.9.72+
@@ -1202,7 +1202,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int bumpPostKickDeferrals() {return _postKickDeferrals.incrementAndGet();}
 
     /**
-     * The test rounds deferred since the last paired-pool rebuild.
+     * <p>The test rounds deferred since the last paired-pool rebuild.
      *
      * @return the post-kick deferral count
      * @since 0.9.72+
@@ -1210,14 +1210,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int getPostKickDeferrals() {return _postKickDeferrals.get();}
 
     /**
-     * Stop counting post-kick deferrals, because the paired pool was rebuilt.
+     * <p>Stop counting post-kick deferrals, because the paired pool was rebuilt.
      *
      * @since 0.9.72+
      */
     public void clearPostKickDeferrals() {_postKickDeferrals.set(0);}
 
     /**
-     * Count one round excused because the partner leg was the suspect half.
+     * <p>Count one round excused because the partner leg was the suspect half.
      *
      * @return the partner deferrals counted so far, including this one
      * @since 0.9.72+
@@ -1225,7 +1225,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int bumpPartnerDeferrals() {return _partnerDeferrals.incrementAndGet();}
 
     /**
-     * The rounds excused for a suspect partner leg.
+     * <p>The rounds excused for a suspect partner leg.
      *
      * @return the partner deferral count
      * @since 0.9.72+
@@ -1233,7 +1233,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int getPartnerDeferrals() {return _partnerDeferrals.get();}
 
     /**
-     * Stop counting rounds excused for a suspect partner leg, because the
+     * <p>Stop counting rounds excused for a suspect partner leg, because the
      * failure was charged or the tunnel passed.
      *
      * @since 0.9.72+
@@ -1241,7 +1241,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public void clearPartnerDeferrals() {_partnerDeferrals.set(0);}
 
     /**
-     * Count one round deferred because the reply partner was already implicated.
+     * <p>Count one round deferred because the reply partner was already implicated.
      *
      * @return the reply-partner deferrals counted so far, including this one
      * @since 0.9.72+
@@ -1249,7 +1249,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int bumpReplyPartnerDeferrals() {return _replyPartnerDeferrals.incrementAndGet();}
 
     /**
-     * The rounds excused for an implicated reply partner.
+     * <p>The rounds excused for an implicated reply partner.
      *
      * @return the reply-partner deferral count
      * @since 0.9.72+
@@ -1257,14 +1257,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public int getReplyPartnerDeferrals() {return _replyPartnerDeferrals.get();}
 
     /**
-     * Stop counting rounds excused for an implicated reply partner.
+     * <p>Stop counting rounds excused for an implicated reply partner.
      *
      * @since 0.9.72+
      */
     public void clearReplyPartnerDeferrals() {_replyPartnerDeferrals.set(0);}
 
     /**
-     * Mark the tunnel as GOOD, recording the latency of the successful test.
+     * <p>Mark the tunnel as GOOD, recording the latency of the successful test.
      * Clears any last-chance admission — the test settled, so the early-expiry
      * gate no longer needs the bypass.  Does NOT clear the soft streak: a test
      * exercises the test path, not the data path.
@@ -1286,33 +1286,33 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Did we reuse this tunnel?
+     * <p>Did we reuse this tunnel?
      * @since 0.8.11
      */
     public boolean wasReused() {return _reused;}
 
     /**
-     * Note that we reused this tunnel.
+     * <p>Note that we reused this tunnel.
      * @since 0.8.11
      */
     public void setReused() {_reused = true;}
 
     /**
-     * Outbound message priority - for outbound tunnels only.
+     * <p>Outbound message priority - for outbound tunnels only.
      * @return -25 to +25, default 0
      * @since 0.9.4
      */
     public int getPriority() {return _priority;}
 
     /**
-     * Outbound message priority - for outbound tunnels only.
+     * <p>Outbound message priority - for outbound tunnels only.
      * @param priority -25 to +25, default 0
      * @since 0.9.4
      */
     public void setPriority(int priority) {_priority = priority;}
 
     /**
-     * Key and IV to encrypt the reply sent for the tunnel creation crypto.
+     * <p>Key and IV to encrypt the reply sent for the tunnel creation crypto.
      *
      * @param hop the hop number, gateway is 0
      * @param key the key to encrypt the reply with
@@ -1327,7 +1327,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Key to encrypt the reply sent for the tunnel creation crypto.
+     * <p>Key to encrypt the reply sent for the tunnel creation crypto.
      * Null for short build record.
      *
      * @param hop the hop number, gateway is 0
@@ -1338,7 +1338,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public SessionKey getAESReplyKey(int hop) {return _AESReplyKeys[hop];}
 
     /**
-     * IV used to encrypt the reply sent for the tunnel creation crypto.
+     * <p>IV used to encrypt the reply sent for the tunnel creation crypto.
      * Null for short build record.
      *
      * @param hop the hop number, gateway is 0
@@ -1348,14 +1348,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public byte[] getAESReplyIV(int hop) {return _AESReplyIVs[hop];}
 
     /**
-     * Checksum for blank record.
+     * <p>Checksum for blank record.
      * @return the blank hash
      * @since 0.9.48
      */
     public Hash getBlankHash() {return _blankHash;}
 
     /**
-     * Checksum for blank record.
+     * <p>Checksum for blank record.
      *
      * @param h the hash to use for a blank record
      * @since 0.9.48
@@ -1363,7 +1363,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public void setBlankHash(Hash h) {_blankHash = h;}
 
     /**
-     * The latency of the last completed test.
+     * <p>The latency of the last completed test.
      * @param ms latency in milliseconds
      * @since 0.9.68+
      */
@@ -1372,7 +1372,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The last recorded test latency.
+     * <p>The last recorded test latency.
      *
      * @return latency in milliseconds, or -1 if not available
      * @since 0.9.68+
@@ -1382,7 +1382,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Add a latency sample from a test result.
+     * <p>Add a latency sample from a test result.
      * @param ms latency in milliseconds
      * @since 0.9.69+
      */
@@ -1394,7 +1394,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The average latency of the last 3 tests.
+     * <p>The average latency of the last 3 tests.
      * @return average latency in ms, or -1 if no tests yet
      * @since 0.9.69+
      */
@@ -1408,7 +1408,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Whether at least 3 latency samples have been collected.
+     * <p>Whether at least 3 latency samples have been collected.
      *
      * @return true if we have at least 3 latency samples
      * @since 0.9.69+
@@ -1418,7 +1418,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Whether the tunnel needs an expedited test due to slow detection.
+     * <p>Whether the tunnel needs an expedited test due to slow detection.
      *
      * @return true if tunnel needs an expedited test due to slow detection
      * @since 0.9.69+
@@ -1426,19 +1426,19 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public boolean needsExpeditedTest() { return _needsExpeditedTest; }
 
     /**
-     * Clear the expedited test flag after running the expedited test.
+     * <p>Clear the expedited test flag after running the expedited test.
      * @since 0.9.69+
      */
     public void clearExpeditedTest() { _needsExpeditedTest = false; }
 
     /**
-     * The tunnel appeared slow, so flag it for an expedited test.
+     * <p>The tunnel appeared slow, so flag it for an expedited test.
      * @since 0.9.69+
      */
     public void requestExpeditedTest() { _needsExpeditedTest = true; }
 
     /**
-     * The current test status of this tunnel for UI display.
+     * <p>The current test status of this tunnel for UI display.
      * @return the current test status (UNTESTED, TESTING, GOOD, FAILING, or FAILED)
      * @since 0.9.68+
      */
@@ -1447,7 +1447,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Called when a test is started.
+     * <p>Called when a test is started.
      * @since 0.9.68+
      */
     public void setTestStarted() {
@@ -1455,7 +1455,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Called when a test fails.
+     * <p>Called when a test fails.
      * Updates the test status based on consecutive failure count.
      * Only mark as FAILED after MAX_CONSECUTIVE_TEST_FAILURES (3) failures -
      * before that, it's just FAILING and still counts as a valid tunnel.
@@ -1473,7 +1473,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Mark the tunnel FAILING regardless of the hard-failure counter.
+     * <p>Mark the tunnel FAILING regardless of the hard-failure counter.
      * {@link #setTestFailed} derives the status from {@code _failures}, so
      * it reports GOOD for a tunnel retained on soft send timeouts alone —
      * which would leave the tunnel selectable and hold its slot in the pool's
@@ -1486,7 +1486,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Mark tunnel as scheduled for early expiry (pruned from pool).
+     * <p>Mark tunnel as scheduled for early expiry (pruned from pool).
      * Revokes any last-chance admission — the pool decided to retire it.
      * @since 0.9.69+
      */
@@ -1496,7 +1496,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Mark tunnel as scheduled for early expiry due to pool being over budget.
+     * <p>Mark tunnel as scheduled for early expiry due to pool being over budget.
      * Revokes any last-chance admission — the pool decided to retire it.
      * @since 0.9.69+
      */
@@ -1506,7 +1506,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Why a tunnel that would normally be dropped by the early-expiry gate
+     * <p>Why a tunnel that would normally be dropped by the early-expiry gate
      * was instead admitted for one last-chance test.  The admission is a
      * snapshot of intent taken when the pool offers the test, so the gate
      * cannot silently revoke it mid-schedule.
@@ -1514,21 +1514,21 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @since 0.9.71+
      */
     public enum LastChanceReason {
-        /** Not admitted for a last-chance test (the default). */
+        /** <p>Not admitted for a last-chance test (the default). */
         NONE,
-        /** Stale UNTESTED tunnel kept by the pool sweep for one first test. */
+        /** <p>Stale UNTESTED tunnel kept by the pool sweep for one first test. */
         STALE_UNTESTED
     }
 
-    /** Reason the tunnel was given a last chance. */
+    /** <p>Reason the tunnel was given a last chance. */
     private volatile LastChanceReason _lastChanceReason = LastChanceReason.NONE;
-    /** Deadline of the last chance window. */
+    /** <p>Deadline of the last chance window. */
     private volatile long _lastChanceDeadline;
-    /** When the tunnel entered the last chance window. */
+    /** <p>When the tunnel entered the last chance window. */
     private volatile long _lastChanceAdmission;
 
     /**
-     * Admit this tunnel for a last-chance test despite its remaining life
+     * <p>Admit this tunnel for a last-chance test despite its remaining life
      * being inside the early-expiry window.  The deadline is snapshotted
      * from the expiration at admission time so later pool state changes
      * cannot extend it. Natural expiry still bounds it.
@@ -1548,7 +1548,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Is a last-chance test admission still valid at {@code now}?  Only
+     * <p>Is a last-chance test admission still valid at {@code now}?  Only
      * expiration shortens the window. The snapshot deadline prevents a
      * re-read of a later expiration from extending it, and
      * {@link #clearLastChanceAdmission} revokes it once the test settles.
@@ -1564,7 +1564,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Why this tunnel was admitted for a last-chance test.
+     * <p>Why this tunnel was admitted for a last-chance test.
      * @return the reason, never null ({@link LastChanceReason#NONE} when absent)
      * @since 0.9.71+
      */
@@ -1574,14 +1574,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * When the last-chance admission expires (deadline snapshot).
+     * <p>When the last-chance admission expires (deadline snapshot).
      * @return the deadline (ms), or 0 if never admitted
      * @since 0.9.71+
      */
     public long getLastChanceDeadline() {return _lastChanceDeadline;}
 
     /**
-     * When the last-chance admission was granted (ms), or 0 if never.
+     * <p>When the last-chance admission was granted (ms), or 0 if never.
      *
      * @return the admission time in ms, 0 when never admitted
      * @since 0.9.71+
@@ -1589,7 +1589,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public long getLastChanceAdmission() {return _lastChanceAdmission;}
 
     /**
-     * Revoke the last-chance admission (test settled, or no longer needed).
+     * <p>Revoke the last-chance admission (test settled, or no longer needed).
      * @since 0.9.71+
      */
     public void clearLastChanceAdmission() {
@@ -1599,7 +1599,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The number of consecutive test failures.
+     * <p>The number of consecutive test failures.
      * @return the count of consecutive failures
      * @since 0.9.68+
      */
@@ -1608,7 +1608,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The ECIES reply key and associated data for the given hop.
+     * <p>The ECIES reply key and associated data for the given hop.
      *
      * @param hop the hop number, gateway is 0
      * @param key the reply key
@@ -1625,7 +1625,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Is it an ECIES hop?
+     * <p>Is it an ECIES hop?
      *
      * @param hop the hop number, gateway is 0
      * @return whether e c
@@ -1637,7 +1637,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The ECIES reply key for the given hop, or null.
+     * <p>The ECIES reply key for the given hop, or null.
      *
      * @param hop the hop number, gateway is 0
      * @return the cha cha reply key
@@ -1649,7 +1649,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The ECIES reply associated data for the given hop, or null.
+     * <p>The ECIES reply associated data for the given hop, or null.
      *
      * @param hop the hop number, gateway is 0
      * @return the cha cha reply a d
@@ -1661,7 +1661,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * ECIES short OBEP record only.
+     * <p>ECIES short OBEP record only.
      *
      * @param keys the one time session carrying the short reply keys
      * @since 0.9.51
@@ -1669,14 +1669,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     public void setGarlicReplyKeys(OneTimeSession keys) {_garlicReplyKeys = keys;}
 
     /**
-     * ECIES short OBEP record only.
+     * <p>ECIES short OBEP record only.
      * @return null for ElGamal or ECIES long record or non-OBEP
      * @since 0.9.51
      */
     public OneTimeSession getGarlicReplyKeys() {return _garlicReplyKeys;}
 
     /**
-     * Human-readable description of the tunnel, its peers, and its state.
+     * <p>Human-readable description of the tunnel, its peers, and its state.
      */
     @Override
     public String toString() {
@@ -1714,7 +1714,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * The tunnel's own name for log output - the nickname and short destination
+     * <p>The tunnel's own name for log output - the nickname and short destination
      * in brackets, with no role or class prefix, for a sentence that already
      * says what kind of tunnel it is. {@link #toShortString()} is this with the
      * prefix added, so the two cannot drift apart.
@@ -1737,7 +1737,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Compact one-line tunnel identifier for log output: role, client or
+     * <p>Compact one-line tunnel identifier for log output: role, client or
      * exploratory, nickname and short destination. No hop list, no newlines.
      *
      * @return the role, class, nickname and short destination, on one line
@@ -1758,7 +1758,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Render every hop, its peer, and its tunnel IDs, for a full description.
+     * <p>Render every hop, its peer, and its tunnel IDs, for a full description.
      * <p>It ends with the garlic reply key and tag, so DEBUG only - never log
      * the result at INFO or above.
      *

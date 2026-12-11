@@ -10,7 +10,7 @@ import java.util.zip.DataFormatException;
 import org.junit.Test;
 
 /**
- * Reporting for rejected inbound SessionConfirmed messages.
+ * <p>Reporting for rejected inbound SessionConfirmed messages.
  *
  * <p>This single warning was 9.2% of a full log - about 180 lines a minute - and carried
  * no reason. Two very different causes share the catch: a peer that gave up on the
@@ -25,7 +25,7 @@ public class CorruptConfirmReportingTest {
     // ---- the reason string ----
 
     /**
-     * The message, not the class. The reason is what is read; the exception type is
+     * <p>The message, not the class. The reason is what is read; the exception type is
      * whichever check happened to throw, and the same rejection reaches the catch as
      * IllegalArgumentException from one path and IllegalStateException from another.
      */
@@ -50,7 +50,7 @@ public class CorruptConfirmReportingTest {
         assertEquals("unknown", EstablishmentManager.corruptConfirmReason(null));
     }
 
-    /** Handshake exceptions can carry long chains; the log line must stay one line. */
+    /** <p>Handshake exceptions can carry long chains; the log line must stay one line. */
     @Test
     public void reasonIsSingleLineAndBounded() {
         StringBuilder sb = new StringBuilder(500);
@@ -70,7 +70,7 @@ public class CorruptConfirmReportingTest {
     }
 
     /**
-     * A rejection that names the address family it failed on arrives whole. The
+     * <p>A rejection that names the address family it failed on arrives whole. The
      * budget is 80 characters and the finding is shorter than that, so the
      * operator reads the reason instead of a truncation of the RouterInfo dump
      * that used to be concatenated onto it.
@@ -84,7 +84,7 @@ public class CorruptConfirmReportingTest {
 
     // ---- the rate limiter ----
 
-    /** Mirrors the production limiter so the arithmetic is exercised without a router. */
+    /** <p>Mirrors the production limiter so the arithmetic is exercised without a router. */
     private static final AtomicLong last = new AtomicLong();
     private static final AtomicLong suppressed = new AtomicLong();
 
@@ -116,7 +116,7 @@ public class CorruptConfirmReportingTest {
                    shouldLog(t0 + EstablishmentManager.CORRUPT_CONFIRM_LOG_INTERVAL_MS));
     }
 
-    /** The suppression is a count, so the volume is still visible without the flood. */
+    /** <p>The suppression is a count, so the volume is still visible without the flood. */
     @Test
     public void suppressionCountIsRetained() {
         last.set(0); suppressed.set(0);

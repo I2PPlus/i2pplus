@@ -13,19 +13,19 @@ import java.awt.image.DirectColorModel;
 import java.awt.image.VolatileImage;
 import java.awt.image.WritableRaster;
 
-/** A graphics configuration for the {@link SVGGraphics2D} class. */
+/** <p>A graphics configuration for the {@link SVGGraphics2D} class. */
 public class SVGGraphicsConfiguration extends GraphicsConfiguration {
 
-    /** The device this configuration belongs to. */
+    /** <p>The device this configuration belongs to. */
     private GraphicsDevice device;
 
-    /** Width of the SVG canvas, in pixels. */
+    /** <p>Width of the SVG canvas, in pixels. */
     private final int width;
-    /** Height of the SVG canvas, in pixels. */
+    /** <p>Height of the SVG canvas, in pixels. */
     private final int height;
 
     /**
-     * Creates a new instance.
+     * <p>Creates a new instance.
      *
      * @param width the width of the bounds.
      * @param height the height of the bounds.
@@ -37,7 +37,7 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
     }
 
     /**
-     * Returns the graphics device that this configuration is associated with.
+     * <p>Returns the graphics device that this configuration is associated with.
      *
      * @return The graphics device (never {@code null}).
      */
@@ -50,7 +50,7 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
     }
 
     /**
-     * Returns the color model for this configuration.
+     * <p>Returns the color model for this configuration.
      *
      * @return The color model.
      */
@@ -60,7 +60,7 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
     }
 
     /**
-     * Returns the color model for the specified transparency type, or {@code null}.
+     * <p>Returns the color model for the specified transparency type, or {@code null}.
      *
      * @param transparency the transparency type.
      * @return A color model (possibly {@code null}).
@@ -78,7 +78,7 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
     }
 
     /**
-     * Returns the default transform.
+     * <p>Returns the default transform.
      *
      * @return The default transform.
      */
@@ -88,7 +88,7 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
     }
 
     /**
-     * Returns the normalizing transform.
+     * <p>Returns the normalizing transform.
      *
      * @return The normalizing transform.
      */
@@ -98,7 +98,7 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
     }
 
     /**
-     * Returns the bounds for this configuration.
+     * <p>Returns the bounds for this configuration.
      *
      * @return The width and height configured for this device.
      */
@@ -108,6 +108,7 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
     }
 
     /**
+     * <p>
      * Creates a compatible image. This override is only here to provide support for Java 6 because
      * from Java 7 onwards the super class has a non-abstract implementation for this method.
      *
@@ -122,12 +123,13 @@ public class SVGGraphicsConfiguration extends GraphicsConfiguration {
         return new BufferedImage(model, raster, model.isAlphaPremultiplied(), null);
     }
 
-    /** Stand-in image the fake device draws into. */
+    /** <p>Stand-in image the fake device draws into. */
     private BufferedImage img;
-    /** The configuration the fake device reports. */
+    /** <p>The configuration the fake device reports. */
     private GraphicsConfiguration gc;
 
     /**
+     * <p>
      * Returns a volatile image. This method is a workaround for a ClassCastException that occurs on
      * MacOSX when exporting a Swing UI that uses the Nimbus Look and Feel to SVG.
      *

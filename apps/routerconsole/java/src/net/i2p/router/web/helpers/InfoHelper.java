@@ -22,27 +22,27 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.SystemVersion;
 
 /**
- * Helper for router information page rendering and form processing.
+ * <p>Helper for router information page rendering and form processing.
  * @since 0.9.33
  */
 public class InfoHelper extends HelperBase {
-    /** Set when the full status page is shown. */
+    /** <p>Set when the full status page is shown. */
     private boolean _full;
 
     /**
-     * Create a helper for the router information page.
+     * <p>Create a helper for the router information page.
      */
     public InfoHelper() { /* nop */ }
 
     /**
-     * Record whether the page renders in full rather than as a summary.
+     * <p>Record whether the page renders in full rather than as a summary.
      *
      * @param f the flag; any non-null, non-empty value counts as true
      */
     public void setFull(String f) {_full = f != null && !f.isEmpty();}
 
     /**
-     * Render the router status page, or write it to the output stream.
+     * <p>Render the router status page, or write it to the output stream.
      *
      * @return the console as HTML, or an empty string when it was written
      *         directly to the output stream instead
@@ -65,7 +65,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * Render the bandwidth and peer statistics section.
+     * <p>Render the bandwidth and peer statistics section.
      *
      * @return the stats as HTML
      */
@@ -88,7 +88,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The host part of the address the transport is published under.
+     * <p>The host part of the address the transport is published under.
      *
      * @return host or "unknown"
      */
@@ -109,50 +109,50 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The country code of the last tunnel or peer this router saw.
+     * <p>The country code of the last tunnel or peer this router saw.
      *
      * @return the country code, or null when none has been recorded
      */
     public String lastCountry() {return _context.getProperty("i2np.lastCountry");}
     /**
-     * The port the UDP transport is published under.
+     * <p>The port the UDP transport is published under.
      *
      * @return the udp port
      */
     public String getUdpPort() {return _context.getProperty("i2np.udp.port");}
     /**
-     * When this router was first installed.
+     * <p>When this router was first installed.
      *
      * @return the date, or null when it has never been recorded
      */
     public String firstInstalled() {return _context.getProperty("router.firstInstalled");}
     /**
-     * The version running when this router was first installed.
+     * <p>The version running when this router was first installed.
      *
      * @return the version, or null when it has never been recorded
      */
     public String firstVersion() {return _context.getProperty("router.firstVersion");}
     /**
-     * When an update was last installed.
+     * <p>When an update was last installed.
      *
      * @return the date, or null when no update has been installed
      */
     public String lastUpdated() {return _context.getProperty("router.updateLastInstalled");}
     /**
-     * The update policy in force.
+     * <p>The update policy in force.
      *
      * @return the policy, or null when none has been set
      */
     public String updatePolicy() {return _context.getProperty("router.updatePolicy");}
     /**
-     * Whether development SU3 updates are offered.
+     * <p>Whether development SU3 updates are offered.
      *
      * @return the stored setting, or null when it has never been set
      */
     public String updateDevSU3() {return _context.getProperty("router.updateDevSU3");}
 
     /**
-     * Whether updates may be installed without a signature.
+     * <p>Whether updates may be installed without a signature.
      *
      * @return the stored setting, or "true" when it has never been set
      */
@@ -163,7 +163,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * Whether this machine is too slow to run a router well.
+     * <p>Whether this machine is too slow to run a router well.
      *
      * @return whether router slow
      */
@@ -172,14 +172,14 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The number of processor cores available to the router.
+     * <p>The number of processor cores available to the router.
      *
      * @return the core count
      */
     public String getCoreCount() {return Integer.toString(SystemVersion.getCores());}
 
     /**
-     * The inbound bandwidth limit in force.
+     * <p>The inbound bandwidth limit in force.
      *
      * @return the limit in KB/s, or the built-in default when unset
      */
@@ -190,7 +190,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The outbound bandwidth limit in force.
+     * <p>The outbound bandwidth limit in force.
      *
      * @return the limit in KB/s, or the built-in default when unset
      */
@@ -201,7 +201,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The share of total bandwidth offered to other routers.
+     * <p>The share of total bandwidth offered to other routers.
      *
      * @return the share percentage, or the built-in default when unset
      */
@@ -212,7 +212,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The CoDel queue target interval in force.
+     * <p>The CoDel queue target interval in force.
      *
      * @return the interval in ms, or the built-in default when unset
      */
@@ -223,7 +223,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The CoDel queue delay target in force.
+     * <p>The CoDel queue delay target in force.
      *
      * @return the target in ms, or the built-in default when unset
      */
@@ -234,7 +234,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The address family this router publishes, as set in its RouterInfo.
+     * <p>The address family this router publishes, as set in its RouterInfo.
      *
      * @return the family name, or null when the RouterInfo omits it
      */
@@ -246,7 +246,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The build date of the GeoIP database in use.
+     * <p>The build date of the GeoIP database in use.
      *
      * @return the geo IP build info
      */
@@ -256,7 +256,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * The build date of the ASN database in use.
+     * <p>The build date of the ASN database in use.
      *
      * @return the a s n build info
      */
@@ -266,7 +266,7 @@ public class InfoHelper extends HelperBase {
     }
 
     /**
-     * Writes the status page's HTML.
+     * <p>Writes the status page's HTML.
      *
      * @param out where the page is written
      * @throws IOException if the writer fails

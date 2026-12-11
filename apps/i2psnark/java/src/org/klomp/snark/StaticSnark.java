@@ -7,19 +7,19 @@
 package org.klomp.snark;
 
 /**
- * Main snark startup class for staticly linking with gcj. It references some necessary classes
+ * <p>Main snark startup class for staticly linking with gcj. It references some necessary classes
  * that are normally loaded through reflection.
  */
 public class StaticSnark {
 
     /**
-     * {@link #main} is the whole entry point and it refuses to run, so an instance carries
+     * <p>{@link #main} is the whole entry point and it refuses to run, so an instance carries
      * nothing and is never meant to be used.
      */
     public StaticSnark() {}
 
     /**
-     * Refuse to run: gcj static linking is no longer supported.
+     * <p>Refuse to run: gcj static linking is no longer supported.
      *
      * @param args the command line arguments, ignored
      */

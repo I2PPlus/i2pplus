@@ -11,7 +11,7 @@ import net.i2p.util.LHMCache;
 import net.i2p.util.Translate;
 
 /**
- * HTML rendering of peers (flag, capability bar, identity block) for the
+ * <p>HTML rendering of peers (flag, capability bar, identity block) for the
  * NetDb, PeerHelper, and tunnel pages.
  * <p>
  * Extracted from {@link CommSystemFacadeImpl} (2026-09-06) so the peer-render
@@ -28,25 +28,25 @@ import net.i2p.util.Translate;
  */
 public class PeerHTMLRenderer {
 
-    /** Bundle of the common translated strings. */
+    /** <p>Bundle of the common translated strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
-    /** Bundle of the translated country names. */
+    /** <p>Bundle of the translated country names. */
     private static final String COUNTRY_BUNDLE_NAME = "net.i2p.router.countries.messages";
 
-    /** Removes the leading D/E/G bandwidth marker from a visible capacity string. */
+    /** <p>Removes the leading D/E/G bandwidth marker from a visible capacity string. */
     private final RouterContext _context;
-    /** The lookup of the peer countries. */
+    /** <p>The lookup of the peer countries. */
     private final CountryLookup _countryLookup;
-    /** The reverse dns lookup of peer addresses. */
+    /** <p>The reverse dns lookup of peer addresses. */
     private final ReverseDnsLookup _rdns;
 
-    /** The cached router infos, by peer, to speed repeated lookups. */
+    /** <p>The cached router infos, by peer, to speed repeated lookups. */
     private final Map<Hash, RouterInfo> routerInfoCache = Collections.synchronizedMap(new LHMCache<>(5000));
-    /** The cached capacity strings, by peer. */
+    /** <p>The cached capacity strings, by peer. */
     private final Map<Hash, String> capacityCache = Collections.synchronizedMap(new LHMCache<>(5000));
 
     /**
-     * Create a renderer.
+     * <p>Create a renderer.
      *
      * @param ctx non-null
      * @param countryLookup non-null
@@ -60,7 +60,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Renders HTML for a peer with optional extended info.
+     * <p>Renders HTML for a peer with optional extended info.
      * Uses cached RouterInfo, country info, and reverse lookup cache.
      *
      * @param peer the hash of the peer to render
@@ -114,7 +114,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Render the HTML flag image for the given peer.
+     * <p>Render the HTML flag image for the given peer.
      *
      * @param peer the hash of the peer whose country and flag image are rendered
      * @return an HTML span holding the flag image, titled with the country name
@@ -161,7 +161,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Renders the peer's capability HTML block.
+     * <p>Renders the peer's capability HTML block.
      * Caches data and removes unnecessary repeated computation.
      *
      * @param peer the hash of the peer whose capabilities are being rendered
@@ -209,7 +209,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Gets the router info from the cache.
+     * <p>Gets the router info from the cache.
      *
      * @param peer the hash of the peer
      * @return the router info, null if absent
@@ -226,7 +226,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Gets the capacity text from the cache.
+     * <p>Gets the capacity text from the cache.
      *
      * @param peer the hash of the peer
      * @return the capacity text
@@ -246,7 +246,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Localized country display name for a two-letter code. Names needing no
+     * <p>Localized country display name for a two-letter code. Names needing no
      * translation (single words, already localized) are returned verbatim.
      * <p>
      * Shared by {@link #renderPeerHTML} and {@link #renderPeerFlag}; extracting
@@ -265,7 +265,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Reverse-DNS label: resolves {@code ip} to its canonical host name when
+     * <p>Reverse-DNS label: resolves {@code ip} to its canonical host name when
      * reverse lookups are enabled and the resolver offers a distinct, known
      * name. Otherwise returns the raw IP. Non-blocking-the lookup is served
      * from the rDNS cache and a background lookup is queued on a miss.
@@ -288,7 +288,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Highest-priority bandwidth capability char present in the caps string,
+     * <p>Highest-priority bandwidth capability char present in the caps string,
      * or "?" when none is advertised.
      * <p>
      * Priority follows {@link RouterInfo#BW_CAPABILITY_CHARS} order, so a peer
@@ -313,7 +313,7 @@ public class PeerHTMLRenderer {
     }
 
     /**
-     * Looks up the console translation of a string in this renderer's bundle.
+     * <p>Looks up the console translation of a string in this renderer's bundle.
      *
      * @param s the string to look up
      * @return the localized string, or s itself when no translation exists

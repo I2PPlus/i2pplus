@@ -3,21 +3,21 @@ package net.i2p.i2ptunnel.access;
 import net.i2p.data.Hash;
 
 /**
- * Tracks connection attempts for a specific remote destination.
+ * <p>Tracks connection attempts for a specific remote destination.
  *
  * @since 0.9.40
  */
 class DestTracker {
 
-    /** The destination this rule tracks. */
+    /** <p>The destination this rule tracks. */
     private final Hash hash;
-    /** The limit applied to that destination. */
+    /** <p>The limit applied to that destination. */
     private final Threshold threshold;
-    /** Counts the connections in the window. */
+    /** <p>Counts the connections in the window. */
     private final AccessCounter counter;
 
     /**
-     * Create a tracker for one remote destination with an empty access history.
+     * <p>Create a tracker for one remote destination with an empty access history.
      *
      * @param hash hash of the remote destination
      * @param threshold threshold defined in the access rule
@@ -35,7 +35,7 @@ class DestTracker {
     }
 
     /**
-     * The destination this tracker counts attempts for.
+     * <p>The destination this tracker counts attempts for.
      *
      * @return the destination hash
      */
@@ -44,7 +44,7 @@ class DestTracker {
     }
 
     /**
-     * The rule threshold this tracker was built with, so a reload can tell
+     * <p>The rule threshold this tracker was built with, so a reload can tell
      * whether the rule for a listed destination changed and rebuild it.
      *
      * @return the threshold, never null
@@ -55,7 +55,7 @@ class DestTracker {
     }
 
     /**
-     * The recorded access history, for callers that need to inspect it.
+     * <p>The recorded access history, for callers that need to inspect it.
      *
      * @return the access counter
      */
@@ -64,7 +64,7 @@ class DestTracker {
     }
 
     /**
-     * Test the recorded attempts against a threshold, ageing out any that
+     * <p>Test the recorded attempts against a threshold, ageing out any that
      * fall outside the rule's window.
      *
      * @param threshold the rule threshold tested against the recorded attempts
@@ -77,7 +77,7 @@ class DestTracker {
     }
 
     /**
-     * Record a connection attempt at this destination and test the result.
+     * <p>Record a connection attempt at this destination and test the result.
      *
      * @param now the time of the connection attempt being recorded
      * @return true if this access causes threshold breach
@@ -88,7 +88,7 @@ class DestTracker {
     }
 
     /**
-     * Drop access records that have aged out of the rule's window.
+     * <p>Drop access records that have aged out of the rule's window.
      *
      * @param olderThan purge entries older than this timestamp
      * @return true if nothing is left in the access history

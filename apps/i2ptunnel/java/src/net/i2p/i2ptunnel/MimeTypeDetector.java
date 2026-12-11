@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Utility class for MIME type detection based on URL file extensions.
+ * <p>Utility class for MIME type detection based on URL file extensions.
  * <p>
  * This class provides static methods to determine the MIME type of a resource
  * based on its file extension. It is used by {@link I2PTunnelHTTPServer} to set
@@ -23,15 +23,15 @@ import java.util.Set;
 public class MimeTypeDetector {
 
     /**
-     * Every lookup table and every method here is static, so an instance holds
+     * <p>Every lookup table and every method here is static, so an instance holds
      * no state of its own; the class is meant to be used through its static methods.
      */
     public MimeTypeDetector() {}
 
-    /** MIME types that require security headers (Referrer-Policy, Allow). */
+    /** <p>MIME types that require security headers (Referrer-Policy, Allow). */
     private static final Set<String> CUSTOM_WHITELIST_SET = new HashSet<>();
 
-    /** MIME types that should use immutable cache control. */
+    /** <p>MIME types that should use immutable cache control. */
     private static final Set<String> IMMUTABLE_CACHE_WHITELIST_SET = new HashSet<>();
 
     static {
@@ -69,7 +69,7 @@ public class MimeTypeDetector {
     }
 
     /**
-     * Detects the MIME type based on a URL's file extension.
+     * <p>Detects the MIME type based on a URL's file extension.
      * <p>
      * If the URL contains a query string, it is stripped before checking
      * the extension. If no matching extension is found or the URL is null,
@@ -167,7 +167,7 @@ public class MimeTypeDetector {
     }
 
     /**
-     * Checks if a MIME type requires custom security headers.
+     * <p>Checks if a MIME type requires custom security headers.
      * <p>
      * MIME types in this whitelist (text/html, application/xhtml+xml, etc.)
      * will receive additional security headers such as Referrer-Policy
@@ -182,7 +182,7 @@ public class MimeTypeDetector {
     }
 
     /**
-     * Checks if a MIME type should use immutable cache control headers.
+     * <p>Checks if a MIME type should use immutable cache control headers.
      * <p>
      * MIME types that match known immutable content patterns (images, fonts,
      * video, audio, etc.) will receive "Cache-Control: private, max-age=31536000, immutable"

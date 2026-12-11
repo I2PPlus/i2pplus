@@ -6,7 +6,7 @@
 package org.cybergarage.upnp.device;
 
 /**
- * Utility class for SSDP NT (Notification Type) header values and validation.
+ * <p>Utility class for SSDP NT (Notification Type) header values and validation.
  *
  * <p>This class provides constants and utility methods for handling NT header used in SSDP NOTIFY
  * messages. The NT header specifies the type of notification being sent for device advertisement.
@@ -28,18 +28,18 @@ package org.cybergarage.upnp.device;
  */
 public class NT {
     /**
-     * The NT constants and the matching test below are all static and the class holds no
+     * <p>The NT constants and the matching test below are all static and the class holds no
      * fields, so an instance carries nothing.
      */
     public NT() {}
 
-    /** rootdevice */
+    /** <p>rootdevice */
     public static final String ROOTDEVICE = "upnp:rootdevice";
-    /** event */
+    /** <p>event */
     public static final String EVENT = "upnp:event";
 
     /**
-     * Whether an NT header value identifies the root device.
+     * <p>Whether an NT header value identifies the root device.
      *
      * @param ntValue the NT header value to test, may be null
      * @return true if ntValue is non-null and begins with upnp:rootdevice,

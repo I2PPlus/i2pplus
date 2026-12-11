@@ -25,6 +25,7 @@ import org.klomp.snark.SnarkManager;
 import org.klomp.snark.Storage;
 
 /**
+ * <p>
  * A cancellable torrent file downloader. We extend Snark so its status may be easily listed in the
  * web table without adding a lot of code there.
  *
@@ -39,42 +40,43 @@ import org.klomp.snark.Storage;
  */
 public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnable {
 
-    /** Tries allowed to fetch the torrent. */
+    /** <p>Tries allowed to fetch the torrent. */
     private static final int RETRIES = 20;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _ctx;
-    /** Logger for the torrent fetch. */
+    /** <p>Logger for the torrent fetch. */
     private final Log _log;
-    /** The manager the torrent is added to. */
+    /** <p>The manager the torrent is added to. */
     private final SnarkManager _mgr;
-    /** The URL the torrent is fetched from. */
+    /** <p>The URL the torrent is fetched from. */
     private final String _url;
-    /** Placeholder hash shown while fetching. */
+    /** <p>Placeholder hash shown while fetching. */
     private final byte[] _fakeHash;
-    /** Name given to the torrent. */
+    /** <p>Name given to the torrent. */
     private final String _name;
-    /** Directory the torrent downloads to. */
+    /** <p>Directory the torrent downloads to. */
     private final File _dataDir;
-    /** Bytes left to fetch, -1 until known. */
+    /** <p>Bytes left to fetch, -1 until known. */
     private volatile long _remaining = -1;
-    /** Total size of the fetch, -1 until known. */
+    /** <p>Total size of the fetch, -1 until known. */
     private volatile long _total = -1;
-    /** Bytes fetched so far. */
+    /** <p>Bytes fetched so far. */
     private volatile long _transferred;
-    /** True while the fetch thread runs. */
+    /** <p>True while the fetch thread runs. */
     private volatile boolean _isRunning;
-    /** True while the fetch is being shown. */
+    /** <p>True while the fetch is being shown. */
     private volatile boolean _active;
-    /** When the fetch started. */
+    /** <p>When the fetch started. */
     private volatile long _started;
-    /** Reason the fetch failed. */
+    /** <p>Reason the fetch failed. */
     private String _failCause;
-    /** The thread running the fetch. */
+    /** <p>The thread running the fetch. */
     private Thread _thread;
-    /** The client doing the fetch. */
+    /** <p>The client doing the fetch. */
     private EepGet _eepGet;
 
     /**
+     * <p>
      * Create the downloader; the caller should call _mgr.addDownloader(this), which starts things off.
      *
      * <p>The fake info hash is the SHA1 of the URL, so downloading the same URL twice is
@@ -100,7 +102,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Begin fetching; called by {@link #startTorrent()}.
+     * <p>Begin fetching; called by {@link #startTorrent()}.
      */
     @Override
     public void run() {
@@ -123,7 +125,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Build the "failed to retrieve" user message, appending the sanitized failure cause if any.
+     * <p>Build the "failed to retrieve" user message, appending the sanitized failure cause if any.
      *
      * @return the localized failure message
      */
@@ -135,7 +137,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Fetch the torrent file from _url into a temp file, connecting the I2P tunnel on demand.
+     * <p>Fetch the torrent file from _url into a temp file, connecting the I2P tunnel on demand.
      * The returned temp file is registered for deletion on JVM exit.
      *
      * <p>This is modeled on the equivalent logic in I2PSnarkUtil, but registers this class as a
@@ -176,6 +178,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
+     * <p>
      * Tell SnarkManager to copy the torrent file over and add it to the Snarks list. This Snark may
      * then be deleted.
      *
@@ -228,7 +231,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Append the exception message, stripped of HTML, to a localized notice.
+     * <p>Append the exception message, stripped of HTML, to a localized notice.
      *
      * @param prefix the base message
      * @param t the throwable whose message to append
@@ -240,7 +243,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
 
 
     /**
-     * Begin (or restart) the fetch on a fresh background thread.
+     * <p>Begin (or restart) the fetch on a fresh background thread.
      *
      * <p>Because a partially downloaded file is discarded on stop, restart simply resets all
      * progress state and fetches again from scratch.
@@ -286,7 +289,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * The fake info hash (SHA1 of the URL), which makes re-downloading the same URL a duplicate.
+     * <p>The fake info hash (SHA1 of the URL), which makes re-downloading the same URL a duplicate.
      *
      * @return the fake info hash
      */
@@ -296,7 +299,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * The torrent file size, or -1 before the size is known.
+     * <p>The torrent file size, or -1 before the size is known.
      *
      * @return torrent file size or -1
      */
@@ -306,7 +309,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * The torrent file size, or -1. No padding information is available while fetching, so this
+     * <p>The torrent file size, or -1. No padding information is available while fetching, so this
      * equals {@link #getTotalLength}.
      *
      * @return torrent file size or -1
@@ -317,6 +320,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
+     * <p>
      * The remaining bytes, or -1 when done so the web lists us as "complete" instead of "seeding".
      *
      * @return -1 when done so the web lists us as "complete" instead of "seeding"
@@ -328,7 +332,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * The torrent file bytes remaining, or -1 before the size is known.
+     * <p>The torrent file bytes remaining, or -1 before the size is known.
      *
      * @return torrent file bytes remaining or -1
      */
@@ -355,7 +359,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Bytes downloaded so far, given the reported total and remaining.
+     * <p>Bytes downloaded so far, given the reported total and remaining.
      *
      * <p>Before the first byte is received the total is -1 (size unknown); in that case 0 is
      * reported rather than a bogus negative/positive value derived from the -1 sentinel.
@@ -383,7 +387,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
 
 
     /**
-     * Called when a download attempt fails.
+     * <p>Called when a download attempt fails.
      *
      * @param url the URL being downloaded
      * @param bytesTransferred bytes transferred so far
@@ -404,7 +408,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Called when bytes are transferred during download.
+     * <p>Called when bytes are transferred during download.
      *
      * @param alreadyTransferred total bytes transferred before this write
      * @param currentWrite number of bytes in this write
@@ -424,7 +428,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Called when a transfer completes successfully.
+     * <p>Called when a transfer completes successfully.
      *
      * @param alreadyTransferred total bytes transferred before this call
      * @param bytesTransferred bytes transferred in this call
@@ -446,7 +450,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Called when a transfer fails.
+     * <p>Called when a transfer fails.
      *
      * @param url the URL being downloaded
      * @param bytesTransferred bytes transferred so far
@@ -459,19 +463,19 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Called when an HTTP header is received. Not needed here.
+     * <p>Called when an HTTP header is received. Not needed here.
      */
     @Override
     public void headerReceived(String url, int attemptNum, String key, String val) { /* no-op */ }
 
     /**
-     * Called when a download attempt is starting. Not needed here.
+     * <p>Called when a download attempt is starting. Not needed here.
      */
     @Override
     public void attempting(String url) { /* no-op */ }
 
     /**
-     * Update the shared progress state reported by the Snark overrides.
+     * <p>Update the shared progress state reported by the Snark overrides.
      *
      * <p>The remaining and total sizes are only updated once a known non-negative size is
      * reported; a {@code total} of -1 leaves the last known total in place (used by the failure
@@ -495,7 +499,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
 
 
     /**
-     * Translates a string for the page.
+     * <p>Translates a string for the page.
      *
      * @param s the string to translate
      * @return the translated text
@@ -505,7 +509,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Translates a string with one parameter.
+     * <p>Translates a string with one parameter.
      *
      * @param s the string to translate
      * @param o the parameter to substitute
@@ -516,7 +520,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
     }
 
     /**
-     * Turns a URL in the text into a link.
+     * <p>Turns a URL in the text into a link.
      *
      * @param s the text to convert
      * @return the text with the link added

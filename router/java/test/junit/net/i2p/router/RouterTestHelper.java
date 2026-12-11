@@ -12,7 +12,7 @@ import net.i2p.data.Hash;
 import org.junit.Assume;
 
 /**
- * Shared utility for router tests that may need a RouterContext.
+ * <p>Shared utility for router tests that may need a RouterContext.
  * Uses an existing context if available (e.g. router already running),
  * otherwise creates a lightweight one with dummy sub-systems and a
  * mocked Router so router()-dependent code paths work deterministically.
@@ -29,7 +29,7 @@ public class RouterTestHelper {
     }
 
     /**
-     * A brand-new context with dummy sub-systems and a mocked Router,
+     * <p>A brand-new context with dummy sub-systems and a mocked Router,
      * never reusing an existing one. Use when a test needs an isolated
      * StatManager so other tests' rate data cannot leak in.
      *
@@ -40,7 +40,7 @@ public class RouterTestHelper {
     }
 
     /**
-     * A brand-new context, with either the dummy netDb or the real one. A client
+     * <p>A brand-new context, with either the dummy netDb or the real one. A client
      * sub-NetDb takes its peer selector from the context's own netDb, so a test
      * that builds one needs {@code dummyNetDb} false.
      *
@@ -76,7 +76,7 @@ public class RouterTestHelper {
     }
 
     /**
-     * The directory test runs put their router data files in: ant's build
+     * <p>The directory test runs put their router data files in: ant's build
      * root, which the junit target passes as {@code i2p.build.root}, falling
      * back to the same location when a test is run from an IDE or a main
      * method. Nothing a test writes may land in the source tree.
@@ -92,7 +92,7 @@ public class RouterTestHelper {
     }
 
     /**
-     * An absolute {@code router.config} path under {@link #dataDir()}. A Router
+     * <p>An absolute {@code router.config} path under {@link #dataDir()}. A Router
      * constructed without a config location defaults to the relative name
      * {@code router.config} and writes it into the current working directory,
      * which for a test run is the source tree, so anything that builds one must
@@ -105,7 +105,7 @@ public class RouterTestHelper {
     }
 
     /**
-     * A mocked Router that answers the router-state queries the
+     * <p>A mocked Router that answers the router-state queries the
      * subsystems and tests rely on without a live router instance.
      *
      * @return the mock

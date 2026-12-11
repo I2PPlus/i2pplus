@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for how an address is written in a ban record and a transport
+ * <p>Unit tests for how an address is written in a ban record and a transport
  * row: {@link TransportImpl#formatIPPort(byte[], int)} and
  * {@link TransportImpl#reportedAddress(byte[], int)}.
  * <p>An IPv4 address is written bare, which is what the console linkifier turns
@@ -18,7 +18,7 @@ import static org.junit.Assert.*;
 public class BanAddressFormatTest {
 
     /**
-     * An IPv4 address is four dotted numbers and a port, with no brackets and
+     * <p>An IPv4 address is four dotted numbers and a port, with no brackets and
      * no leading slash.
      */
     @Test
@@ -31,7 +31,7 @@ public class BanAddressFormatTest {
     }
 
     /**
-     * An IPv6 host with a port is bracketed - the notation that separates the
+     * <p>An IPv6 host with a port is bracketed - the notation that separates the
      * address from the port - and carries no leading slash.
      */
     @Test
@@ -47,7 +47,7 @@ public class BanAddressFormatTest {
     }
 
     /**
-     * The same address through the transport's reported-address helper, which is
+     * <p>The same address through the transport's reported-address helper, which is
      * what the seen-and-removed rows print.
      */
     @Test
@@ -57,7 +57,7 @@ public class BanAddressFormatTest {
     }
 
     /**
-     * A source that reported a port only is named in words, not rendered as a
+     * <p>A source that reported a port only is named in words, not rendered as a
      * null address.
      */
     @Test
@@ -66,7 +66,7 @@ public class BanAddressFormatTest {
     }
 
     /**
-     * An address of a length this router does not define is named as unknown
+     * <p>An address of a length this router does not define is named as unknown
      * rather than rendered as garbage.
      */
     @Test

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The central resource coordinating updates.
+ * <p>The central resource coordinating updates.
  * This must be registered with the context.
  * <p>
  * The UpdateManager starts and stops all updates,
@@ -19,14 +19,14 @@ import java.util.Map;
 public interface UpdateManager {
 
     /**
-     * The name we register with the ClientAppManager.
+     * <p>The name we register with the ClientAppManager.
      *
      * @since 0.9.12
      */
     public static final String APP_NAME = "update";
 
     /**
-     * Call once for each type/method pair.
+     * <p>Call once for each type/method pair.
      *
      * @param updater the Updater to be told when a newer version appears
      * @param type the update type
@@ -36,7 +36,7 @@ public interface UpdateManager {
     public void register(Updater updater, UpdateType type, UpdateMethod method, int priority);
 
     /**
-     * Register a checker for updates.
+     * <p>Register a checker for updates.
      *
      * @param checker the Checker to poll for a newer version
      * @param type the update type
@@ -46,7 +46,7 @@ public interface UpdateManager {
     public void register(Checker checker, UpdateType type, UpdateMethod method, int priority);
 
     /**
-     * Unregister an updater.
+     * <p>Unregister an updater.
      *
      * @param updater the Updater to stop notifying
      * @param type the update type
@@ -55,7 +55,7 @@ public interface UpdateManager {
     public void unregister(Updater updater, UpdateType type, UpdateMethod method);
 
     /**
-     * Unregister a checker.
+     * <p>Unregister a checker.
      *
      * @param checker the Checker to stop polling
      * @param type the update type
@@ -64,7 +64,7 @@ public interface UpdateManager {
     public void unregister(Checker checker, UpdateType type, UpdateMethod method);
 
     /**
-     * Register a post-processor for this UpdateType and SU3File file type.
+     * <p>Register a post-processor for this UpdateType and SU3File file type.
      *
      * @param upp update post processor
      * @param type only ROUTER_SIGNED_SU3 and ROUTER_DEV_SU3 are currently supported
@@ -74,17 +74,17 @@ public interface UpdateManager {
     public void register(UpdatePostProcessor upp, UpdateType type, int fileType);
 
     /**
-     * Start the update manager.
+     * <p>Start the update manager.
      */
     public void start();
 
     /**
-     * Shutdown the update manager.
+     * <p>Shutdown the update manager.
      */
     public void shutdown();
 
     /**
-     * Called by the Checker, either after check() was called, or it found out on its own.
+     * <p>Called by the Checker, either after check() was called, or it found out on its own.
      * Use this if there is only one UpdateMethod; otherwise use the Map method below.
      *
      * @param task the running check or download this report concerns
@@ -100,7 +100,7 @@ public interface UpdateManager {
     public boolean notifyVersionAvailable(UpdateTask task, URI newsSource, UpdateType type, String id, UpdateMethod method, List<URI> updateSources, String newVersion, String minVersion);
 
     /**
-     * Called by the Checker, either after check() was called, or it found out on its own.
+     * <p>Called by the Checker, either after check() was called, or it found out on its own.
      * Checkers must use this method if there are multiple UpdateMethods discoverd simultaneously.
      *
      * @param task the running check or download this report concerns
@@ -116,7 +116,7 @@ public interface UpdateManager {
     public boolean notifyVersionAvailable(UpdateTask task, URI newsSource, UpdateType type, String id, Map<UpdateMethod, List<URI>> sourceMap, String newVersion, String minVersion);
 
     /**
-     * A new version is available but cannot be downloaded or installed due to some constraint.
+     * <p>A new version is available but cannot be downloaded or installed due to some constraint.
      * The manager should notify the user.
      * Called by the Checker, either after check() was called, or it found out on its own.
      *
@@ -131,6 +131,7 @@ public interface UpdateManager {
     public void notifyVersionConstraint(UpdateTask task, URI newsSource, UpdateType type, String id, String newVersion, String message);
 
     /**
+     * <p>
      * Called by the Checker after check() was called and all {@link #notifyVersionAvailable} callbacks are finished.
      *
      * @param task the running check or download this report concerns
@@ -140,7 +141,7 @@ public interface UpdateManager {
     public void notifyCheckComplete(UpdateTask task, boolean newer, boolean success);
 
     /**
-     * Notify of progress update.
+     * <p>Notify of progress update.
      *
      * @param task the running check or download this report concerns
      * @param status translated message to show to the user, may contain HTML
@@ -148,7 +149,7 @@ public interface UpdateManager {
     public void notifyProgress(UpdateTask task, String status);
 
     /**
-     * Notify of progress update with size information.
+     * <p>Notify of progress update with size information.
      *
      * @param task the running check or download this report concerns
      * @param status translated message to show to the user, may contain HTML
@@ -158,7 +159,7 @@ public interface UpdateManager {
     public void notifyProgress(UpdateTask task, String status, long downloaded, long totalSize);
 
     /**
-     * Not necessarily the end if there are more URIs to try.
+     * <p>Not necessarily the end if there are more URIs to try.
      *
      * @param task the running check or download this report concerns
      * @param reason a short translated description of what went wrong
@@ -167,7 +168,7 @@ public interface UpdateManager {
     public void notifyAttemptFailed(UpdateTask task, String reason, Throwable t);
 
     /**
-     * The task has finished and failed.
+     * <p>The task has finished and failed.
      *
      * @param task the running check or download this report concerns
      * @param reason a short translated description of what went wrong
@@ -176,7 +177,7 @@ public interface UpdateManager {
     public void notifyTaskFailed(UpdateTask task, String reason, Throwable t);
 
     /**
-     * An update has been downloaded but not verified.
+     * <p>An update has been downloaded but not verified.
      * The manager will verify it.
      * Caller should delete the file upon return, unless it will share it with others,
      * e.g. on a torrent.
@@ -189,7 +190,7 @@ public interface UpdateManager {
     public boolean notifyComplete(UpdateTask task, String actualVersion, File file);
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Blocking.
      * An available update may still have a constraint or lack sources.
      *
@@ -200,7 +201,7 @@ public interface UpdateManager {
     public String checkAvailable(UpdateType type);
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Blocking.
      * An available update may still have a constraint or lack sources.
      *
@@ -212,7 +213,7 @@ public interface UpdateManager {
     public String checkAvailable(UpdateType type, long maxWait);
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Blocking.
      * An available update may still have a constraint or lack sources.
      *
@@ -225,7 +226,7 @@ public interface UpdateManager {
     public String checkAvailable(UpdateType type, String id, long maxWait);
 
     /**
-     * Is a router update being downloaded?
+     * <p>Is a router update being downloaded?
      *
      * @return true iff router update is being downloaded
      * @since 0.9.21
@@ -233,7 +234,7 @@ public interface UpdateManager {
     public boolean isUpdateInProgress();
 
     /**
-     * Is a router update being downloaded?
+     * <p>Is a router update being downloaded?
      *
      * @param type the UpdateType of this request
      * @return true iff router update is being downloaded
@@ -242,7 +243,7 @@ public interface UpdateManager {
     public boolean isUpdateInProgress(UpdateType type);
 
     /**
-     * Is a router update being downloaded?
+     * <p>Is a router update being downloaded?
      *
      * @param type the UpdateType of this request
      * @param id of this request
@@ -252,7 +253,7 @@ public interface UpdateManager {
     public boolean isUpdateInProgress(UpdateType type, String id);
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * Fails if check or update already in progress.
      * If returns true, then call {@link #isUpdateInProgress()} in a loop.
      *
@@ -263,7 +264,7 @@ public interface UpdateManager {
     public boolean update(UpdateType type);
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * Fails if check or update already in progress.
      * If returns true, then call isUpdateInProgress() in a loop.
      *
@@ -275,7 +276,7 @@ public interface UpdateManager {
     public boolean update(UpdateType type, String id);
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * Fails if check or update already in progress.
      * If returns true, then call isUpdateInProgress() in a loop.
      *
@@ -287,7 +288,7 @@ public interface UpdateManager {
     public boolean update(UpdateType type, long maxTime);
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * Fails if check or update already in progress.
      * If returns true, then call isUpdateInProgress() in a loop.
      *
@@ -300,7 +301,7 @@ public interface UpdateManager {
     public boolean update(UpdateType type, String id, long maxTime);
 
     /**
-     * The status on any update current or last finished.
+     * <p>The status on any update current or last finished.
      *
      * @return status or ""
      * @since 0.9.21
@@ -308,7 +309,7 @@ public interface UpdateManager {
     public String getStatus();
 
     /**
-     * Tell the UpdateManager that a version is already installed.
+     * <p>Tell the UpdateManager that a version is already installed.
      *
      * @param type the UpdateType whose installed version is being recorded or cleared
      * @param id subtype for plugins, or ""
@@ -318,7 +319,7 @@ public interface UpdateManager {
     public void notifyInstalled(UpdateType type, String id, String version);
 
     /**
-     * For debugging.
+     * <p>For debugging.
      *
      * @param out writer to output to
      * @throws IOException if writing fails

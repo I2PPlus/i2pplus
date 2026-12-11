@@ -23,7 +23,7 @@ import net.i2p.I2PAppContext;
 class SchedulerPreconnect extends SchedulerImpl {
 
     /**
-     * Passes the context on to the shared scheduler base.
+     * <p>Passes the context on to the shared scheduler base.
      * @param ctx the application context whose clock, logging and rate statistics
                           the inherited scheduler uses for the connect delay timer
      */
@@ -32,7 +32,7 @@ class SchedulerPreconnect extends SchedulerImpl {
     }
 
     /**
-     * Accept locally created connections that haven't sent any packets yet.
+     * <p>Accept locally created connections that haven't sent any packets yet.
      *
      * @param con the connection to check
      * @return true if the connection is in the preconnect state
@@ -44,7 +44,7 @@ class SchedulerPreconnect extends SchedulerImpl {
     }
 
     /**
-     * Handle an event on a preconnect connection. Sends the SYN when
+     * <p>Handle an event on a preconnect connection. Sends the SYN when
      * the connect delay has elapsed.
      *
      * @param con the connection that had an event

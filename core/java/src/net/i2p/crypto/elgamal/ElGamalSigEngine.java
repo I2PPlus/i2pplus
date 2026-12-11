@@ -14,7 +14,7 @@ import java.security.Signature;
 import java.security.SignatureException;
 
 /**
- * ElG signatures with SHA-256
+ * <p>ElG signatures with SHA-256
  * <p>
  * ref: <a href=https://en.wikipedia.org/wiki/ElGamal_signature_scheme>https://en.wikipedia.org/wiki/ElGamal_signature_scheme</a>
  *
@@ -24,18 +24,18 @@ import java.security.SignatureException;
 @Deprecated
 public final class ElGamalSigEngine extends Signature {
     private final MessageDigest digest;
-    /** The key used to sign or verify, set for each operation. */
+    /** <p>The key used to sign or verify, set for each operation. */
     private ElGamalKey key;
 
     /**
-     * No specific hash requested, allows any ElGamal key.
+     * <p>No specific hash requested, allows any ElGamal key.
      */
     public ElGamalSigEngine() {
         this(SHA256Generator.getDigestInstance());
     }
 
     /**
-     * Specific hash requested, only matching keys will be allowed.
+     * <p>Specific hash requested, only matching keys will be allowed.
      *
      * @param digest the hash algorithm that keys must have to sign or verify.
      */
@@ -76,7 +76,7 @@ public final class ElGamalSigEngine extends Signature {
     }
 
     /**
-     * Sign the accumulated data.
+     * <p>Sign the accumulated data.
      * @return the DER-encoded ASN.1 sequence of the r and s values
      */
     @Override
@@ -113,7 +113,7 @@ public final class ElGamalSigEngine extends Signature {
     }
 
     /**
-     * ASN.1 R,S.
+     * <p>ASN.1 R,S.
      * @param sigBytes ASN.1 R,S
      * @return true if the signature is valid
      */
@@ -145,7 +145,7 @@ public final class ElGamalSigEngine extends Signature {
     }
 
     /**
-     * Deprecated and unsupported.
+     * <p>Deprecated and unsupported.
      *
      * @deprecated replaced with <a href="#engineSetParameter(java.security.spec.AlgorithmParameterSpec)">this</a>
      */
@@ -156,7 +156,7 @@ public final class ElGamalSigEngine extends Signature {
     }
 
     /**
-     * Always throws, parameter access is unsupported.
+     * <p>Always throws, parameter access is unsupported.
      * @return nothing, never returns
      * @throws UnsupportedOperationException for any parameter name
      * @deprecated

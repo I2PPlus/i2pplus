@@ -4,7 +4,7 @@
 package net.i2p.i2ptunnel;
 
 /**
- * Unified logging interface for I2PTunnel components.
+ * <p>Unified logging interface for I2PTunnel components.
  * <p>
  * Provides consistent logging across all tunnel types and components,
  * abstracting the underlying logging implementation. Routes messages
@@ -13,7 +13,7 @@ package net.i2p.i2ptunnel;
 
 public interface Logging {
     /**
-     * Log a message.
+     * <p>Log a message.
      *
      * @param s the message to log
      */

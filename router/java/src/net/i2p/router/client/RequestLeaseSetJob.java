@@ -25,50 +25,50 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Async job to walk the client through generating a lease set.
+ * <p>Async job to walk the client through generating a lease set.
  * Sends the request to the client and queues a CheckLeaseRequestStatus job
  * for timeout cleanup. On failure, calls failLeaseRequest() to clean up
  * the pending LeaseRequestState so new requests can proceed.
  */
 class RequestLeaseSetJob extends JobImpl {
-    /** The log for the lease request. */
+    /** <p>The log for the lease request. */
     private final Log _log;
-    /** The runner that asked for the lease set. */
+    /** <p>The runner that asked for the lease set. */
     private final ClientConnectionRunner _runner;
-    /** The state of the lease request. */
+    /** <p>The state of the lease request. */
     private final LeaseRequestState _requestState;
     /**
-     * Send attempts made for this request so far. A refused send requeues this
+     * <p>Send attempts made for this request so far. A refused send requeues this
      * same job, so the count is what bounds the retries a request can get.
      */
     private int _attempts;
 
-    /** Default maximum clock fudge. */
+    /** <p>Default maximum clock fudge. */
     private static final long DEFAULT_MAX_FUDGE = 5L*1000;
-    /** Config key of the maximum clock fudge. */
+    /** <p>Config key of the maximum clock fudge. */
     private static final String PROP_MAX_FUDGE = "router.requestLeaseSetMaxFudge";
     /**
-     * Property overriding {@link #DEFAULT_SEND_WAIT}: ms to wait for the client to make
+     * <p>Property overriding {@link #DEFAULT_SEND_WAIT}: ms to wait for the client to make
      * room in its I2CP queue for one attempt at the LeaseSet request.
      *
      * @since 0.9.71+
      */
     static final String PROP_SEND_WAIT = "router.requestLeaseSetSendWait";
-    /** Ten minutes, in milliseconds. */
+    /** <p>Ten minutes, in milliseconds. */
     private static final long TEN_MINUTES_MS = 10L * 60 * 1000;
     /**
-     * Most a lease may be in the future, the ten minute lease ceiling
+     * <p>Most a lease may be in the future, the ten minute lease ceiling
      * plus a small clock fudge, so requested leases never extend past
      * the eleven minute tunnel lifetime. Must stay inside the fifteen
      * minute network database lease cap.
      */
     private static final long MAX_LEASE_FUTURE = 10L * 60 * 1000;
-    /** Clock fudge allowed for lease times. */
+    /** <p>Clock fudge allowed for lease times. */
     private static final long CLOCK_FUDGE_FACTOR = 30L * 1000;
-    /** Jitter added to timeout to spread thundering-herd retries. */
+    /** <p>Jitter added to timeout to spread thundering-herd retries. */
     private static final long TIMEOUT_JITTER_MS = 2000;
     /**
-     * Default wait for the client to make room in its I2CP queue before giving up.
+     * <p>Default wait for the client to make room in its I2CP queue before giving up.
      * <p>Deliberately far shorter than the request timeout this failure would otherwise
      * cost: a client that is draining at all has usually freed a slot within a few
      * dispatcher passes, and a client that is wedged should be failed quickly so the
@@ -79,13 +79,13 @@ class RequestLeaseSetJob extends JobImpl {
     static final long DEFAULT_SEND_WAIT = 1000;
 
     /**
-     * Property overriding {@link #DEFAULT_SEND_ATTEMPTS}: how many times to try
+     * <p>Property overriding {@link #DEFAULT_SEND_ATTEMPTS}: how many times to try
      * the send before the request is declared failed.
      */
     static final String PROP_SEND_ATTEMPTS = "router.requestLeaseSetSendAttempts";
 
     /**
-     * Attempts before giving up on a backed-up client. The waits between them come
+     * <p>Attempts before giving up on a backed-up client. The waits between them come
      * from {@link #retryDelay(long, int)}, so with the default one-second wait the
      * four gaps span 20 seconds against a request timeout of around a minute. The
      * client has to read one message in that time, and anything that cannot is not
@@ -93,7 +93,7 @@ class RequestLeaseSetJob extends JobImpl {
      */
     static final int DEFAULT_SEND_ATTEMPTS = 5;
     /**
-     * Create the job.
+     * <p>Create the job.
      *
      * @param ctx the router context
      * @param runner the client connection to answer
@@ -138,6 +138,7 @@ class RequestLeaseSetJob extends JobImpl {
         long endTime = requested.getEarliestLeaseDate();
         long maxFudge = getContext().getProperty(PROP_MAX_FUDGE, DEFAULT_MAX_FUDGE);
         /**
+         * <p>
          * Add a small number of ms (0 to MAX_FUDGE) that increases as we approach the expire time.
          * Since the earliest date functions as a version number,
          * this will force the floodfill to flood each new version;
@@ -145,7 +146,7 @@ class RequestLeaseSetJob extends JobImpl {
          */
         if (isLS2) {
             /**
-             * Fix for 0.9.38 floodfills, adding some ms doesn't work since
+             * <p>Fix for 0.9.38 floodfills, adding some ms doesn't work since
              * the dates are truncated, and 0.9.38 did not use {@link net.i2p.data.LeaseSet2#getPublished}.
              */
             long earliest = maxFudge + _requestState.getCurrentEarliestLeaseDate();
@@ -312,7 +313,7 @@ class RequestLeaseSetJob extends JobImpl {
     }
 
     /**
-     * How long to wait before the next attempt to hand the request to the client.
+     * <p>How long to wait before the next attempt to hand the request to the client.
      * The client's queue has a fixed capacity, so waiting longer is the only lever
      * this side has; the wait grows with the attempt number so a slow client gets a
      * fair chance to drain rather than a fixed interval repeatedly failing.
@@ -327,7 +328,7 @@ class RequestLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Should this job be requeued for another send attempt? The attempt count is
+     * <p>Should this job be requeued for another send attempt? The attempt count is
      * capped by configuration; the deadline is what stops a retry scheduled after
      * the request has already expired from buying anything, however large the
      * configured waits are.
@@ -345,7 +346,7 @@ class RequestLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Resolve a request that cannot be sent to the client. The claim makes
+     * <p>Resolve a request that cannot be sent to the client. The claim makes
      * onFailed fire at most once even when several paths (early validation,
      * send failure, a timeout check) detect the same dead request, and the
      * slot is always cleared through failLeaseRequest() so a later request
@@ -367,14 +368,14 @@ class RequestLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Timeout check for the LeaseSet request. Scheduled for the request's
+     * <p>Timeout check for the LeaseSet request. Scheduled for the request's
      * expiration plus a small random jitter so simultaneous requests from
      * many clients do not all timeout and retry at the same instant.
      */
     private class CheckLeaseRequestStatus extends JobImpl {
-        /** When the check began. */
+        /** <p>When the check began. */
         private final long _start;
-        /** Starts checking the lease request. */
+        /** <p>Starts checking the lease request. */
         public CheckLeaseRequestStatus() {
             super(RequestLeaseSetJob.this.getContext());
             _start = RequestLeaseSetJob.this.getContext().clock().now();

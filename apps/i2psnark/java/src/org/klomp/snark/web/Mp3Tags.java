@@ -9,7 +9,7 @@ import java.util.Map;
 import net.i2p.data.DataHelper;
 
 /**
- * Utility class for extracting MP3 metadata tags for display in the I2PSnark web interface.
+ * <p>Utility class for extracting MP3 metadata tags for display in the I2PSnark web interface.
  *
  * <p>This class provides methods to read ID3v1 and ID3v2 tags from MP3 files, extracting
  * information such as artist name, track title, album name, and release year.
@@ -24,16 +24,16 @@ import net.i2p.data.DataHelper;
  */
 public class Mp3Tags {
 
-    /** Tag strings cached by path+mtime; the file list re-renders every refresh. */
+    /** <p>Tag strings cached by path+mtime; the file list re-renders every refresh. */
     private static final int CACHE_MAX = 256;
 
-    /** LRU cache of parsed tags, guarded by its own monitor. */
+    /** <p>LRU cache of parsed tags, guarded by its own monitor. */
     private static final LinkedHashMap<String, String> _cache = new LinkedHashMap<String, String>(64, 0.75f, true) {
-        /** Fixed id, the cache is never serialized. */
+        /** <p>Fixed id, the cache is never serialized. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Evict the least-recently-used entry once the cache exceeds
+         * <p>Evict the least-recently-used entry once the cache exceeds
          * {@link #CACHE_MAX}, so a library of MP3s cannot grow it without bound.
          *
          * @param eldest the least-recently-used entry
@@ -45,14 +45,14 @@ public class Mp3Tags {
         }
     };
 
-    /** Utility class, not instantiable. */
+    /** <p>Utility class, not instantiable. */
     private Mp3Tags() {}
 
-    /** Cache sentinel for "parsed, no tags" so tagless files are not re-parsed. */
+    /** <p>Cache sentinel for "parsed, no tags" so tagless files are not re-parsed. */
     private static final String NO_TAGS = "";
 
     /**
-     * Extracts artist and title metadata from an MP3 file's ID3 tags.
+     * <p>Extracts artist and title metadata from an MP3 file's ID3 tags.
      * Results are cached by path and modification time, because the file
      * list re-reads every completed MP3 on every page refresh.
      *
@@ -76,7 +76,7 @@ public class Mp3Tags {
     }
 
     /**
-     * Parse the tags once; scanFile=false skips the full-frame scan, the
+     * <p>Parse the tags once; scanFile=false skips the full-frame scan, the
      * tags live in the header and footer.
      *
      * @param f the MP3 file to read tags from

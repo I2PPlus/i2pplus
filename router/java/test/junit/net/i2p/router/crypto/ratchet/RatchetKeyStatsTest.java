@@ -16,7 +16,7 @@ import org.mockito.ArgumentCaptor;
 import net.i2p.stat.StatManager;
 
 /**
- * The ratchet's key counters. The "Sending keys" record used to be the only
+ * <p>The ratchet's key counters. The "Sending keys" record used to be the only
  * thing that reported a key rotation, and it ran once per message: 285 identical
  * records in a single instant on a router pushing a burst of messages to one
  * destination, 419 records in nine minutes across five tag sets. The record went
@@ -28,14 +28,14 @@ import net.i2p.stat.StatManager;
 public class RatchetKeyStatsTest {
 
     /**
-     * Runs the cases. The registration helper is static and takes the stat
+     * <p>Runs the cases. The registration helper is static and takes the stat
      * manager, so no router context or key manager is needed.
      */
     public RatchetKeyStatsTest() {
     }
 
     /**
-     * The rotation counter is registered as a required frequency stat, so it is
+     * <p>The rotation counter is registered as a required frequency stat, so it is
      * on the stats page at zero rather than missing.
      */
     @Test
@@ -47,7 +47,7 @@ public class RatchetKeyStatsTest {
     }
 
     /**
-     * The rejected-key counter keeps the name the graphs and the stats page
+     * <p>The rejected-key counter keeps the name the graphs and the stats page
      * already use - renaming it silently loses its history.
      */
     @Test
@@ -59,7 +59,7 @@ public class RatchetKeyStatsTest {
     }
 
     /**
-     * Both names are the {@code crypto.} family the rest of the ratchet's stats
+     * <p>Both names are the {@code crypto.} family the rest of the ratchet's stats
      * are in, and both are spelled out so a graph can be built against them.
      */
     @Test
@@ -69,7 +69,7 @@ public class RatchetKeyStatsTest {
     }
 
     /**
-     * Every counter registered here carries a description that says what is
+     * <p>Every counter registered here carries a description that says what is
      * being counted - the stats page shows the description, and a reader has no
      * source open to decode a bare name.
      */

@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import java.util.Vector;
 
 /**
- * A collection of UPnP service state variables.
+ * <p>A collection of UPnP service state variables.
  *
  * <p>This class extends Vector to manage multiple StateVariable objects that represent the state
  * variables of UPnP services. It provides type-safe collection management for service state
@@ -48,7 +48,7 @@ public class ServiceStateTable extends Vector<StateVariable> {
     ////////////////////////////////////////////////
 
     /**
-     * Get the state variable at the given position.
+     * <p>Get the state variable at the given position.
      *
      * @param n the zero-based position of the state variable within this table
      * @return the StateVariable stored at that position in the table

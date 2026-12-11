@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Defines the set of leases that a destination currently has available for routing messages.
+ * <p>Defines the set of leases that a destination currently has available for routing messages.
  * <p>LeaseSet is the fundamental routing structure in I2P, containing:</p>
  * <ul>
  * <li><strong>Destination:</strong> The service endpoint identity</li>
@@ -84,37 +84,37 @@ import java.util.Set;
  *
  */
 public class LeaseSet extends DatabaseEntry {
-    /** Destination this LeaseSet is for. */
+    /** <p>Destination this LeaseSet is for. */
     protected Destination _destination;
-    /** Encryption public key for the destination. */
+    /** <p>Encryption public key for the destination. */
     protected PublicKey _encryptionKey;
     /**
-     * Revocation or blinded signing key.
+     * <p>Revocation or blinded signing key.
      * For LS1, the revocation key; for LS2, null except the blinded key for encrypted LS2.
      */
     protected SigningPublicKey _signingKey;
     /**
-     * Leases must stay in the order received, or signature verification will fail.
+     * <p>Leases must stay in the order received, or signature verification will fail.
      */
     protected final List<Lease> _leases;
     /**
-     * Earliest expiration time among all leases.
+     * <p>Earliest expiration time among all leases.
      * Cached because {@link #isCurrent} and getEarliestLeaseDate() are called frequently.
      */
     private long _firstExpiration;
-    /** Latest expiration time among all leases. */
+    /** <p>Latest expiration time among all leases. */
     protected long _lastExpiration;
-    /** Decrypted leases backing store. */
+    /** <p>Decrypted leases backing store. */
     private List<Lease> _decryptedLeases;
-    /** Whether decryption was successful. */
+    /** <p>Whether decryption was successful. */
     private boolean _decrypted;
-    /** Whether decryption has been attempted. */
+    /** <p>Whether decryption has been attempted. */
     protected boolean _checked;
-    /** Cached serialized byte array for performance. */
+    /** <p>Cached serialized byte array for performance. */
     protected volatile byte[] _byteified;
 
     /**
-     * Unlimited before 0.6.3;
+     * <p>Unlimited before 0.6.3;
      * 6 as of 0.6.3;
      * Increased in version 0.9.
      * <p>
@@ -130,14 +130,14 @@ public class LeaseSet extends DatabaseEntry {
      */
     public static final int MAX_LEASES = 16;
 
-    /** Creates a new leaseset with default values. */
+    /** <p>Creates a new leaseset with default values. */
     public LeaseSet() {
         _leases = new ArrayList<>(2);
         _firstExpiration = Long.MAX_VALUE;
     }
 
     /**
-     * Same as {@link #getEarliestLeaseDate()}.
+     * <p>Same as {@link #getEarliestLeaseDate()}.
      * @return milliseconds since the epoch of the earliest lease expiry
      */
     @Override
@@ -145,20 +145,20 @@ public class LeaseSet extends DatabaseEntry {
         return getEarliestLeaseDate();
     }
 
-    /** Keys and certificate for this lease set. */
+    /** <p>Keys and certificate for this lease set. */
     @Override
     public KeysAndCert getKeysAndCert() {
         return _destination;
     }
 
-    /** Lease set type for the network database. */
+    /** <p>Lease set type for the network database. */
     @Override
     public int getType() {
         return KEY_TYPE_LEASESET;
     }
 
     /**
-     * Warning - will be null for LS2 EncryptedLeaseSets if not decrypted.
+     * <p>Warning - will be null for LS2 EncryptedLeaseSets if not decrypted.
      *
      * @return Destination or null
      */
@@ -167,7 +167,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Destination for this leaseset.
+     * <p>Destination for this leaseset.
      *
      * @param dest the destination this leaseset is published under
      * @throws IllegalStateException if already signed
@@ -180,7 +180,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Encryption public key.
+     * <p>Encryption public key.
      * @return the encryption public key
      */
     public PublicKey getEncryptionKey() {
@@ -188,7 +188,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * If more than one key, return the first supported one.
+     * <p>If more than one key, return the first supported one.
      * If none supported, return null.
      *
      * @param supported what return types are allowed
@@ -203,7 +203,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Encryption public key for this leaseset.
+     * <p>Encryption public key for this leaseset.
      *
      * @param encryptionKey the ElGamal or ECIES key tunnel build requests are
      *                      encrypted to, matched to the receiver by the key type
@@ -217,7 +217,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * The revocation key.
+     * <p>The revocation key.
      * Undeprecated as of 0.9.38, used for the blinded key in EncryptedLeaseSet.
      *
      * @return the revocation key for LS1, null for LS2 except blinded key for encrypted LS2
@@ -227,7 +227,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * The revocation key. Unused except for encrypted LS2.
+     * <p>The revocation key. Unused except for encrypted LS2.
      * Must be the same type as the Destination's SigningPublicKey.
      *
      * @param key the revocation key, which must match the signing public key
@@ -242,7 +242,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Record the local client that received this leaseset.
+     * <p>Record the local client that received this leaseset.
      * <p>
      * As of 0.9.65, no longer sets receivedAsReply to true.
      *
@@ -255,7 +255,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Adds a lease to this leaseset.
+     * <p>Adds a lease to this leaseset.
      *
      * @param lease the lease to add, which must have a gateway and, outside a
      *              meta LeaseSet2, a tunnel ID
@@ -284,7 +284,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Number of leases in this leaseset.
+     * <p>Number of leases in this leaseset.
      *
      * @return 0-16
      *         A LeaseSet with no leases is revoked.
@@ -298,7 +298,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Lease at the given index.
+     * <p>Lease at the given index.
      *
      * @param index the lease index
      * @return the decrypted lease when encrypted, otherwise the stored one
@@ -312,7 +312,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Retrieve the end date of the earliest lease included in this leaseSet.
+     * <p>Retrieve the end date of the earliest lease included in this leaseSet.
      * This is the date that should be used in comparisons for leaseSet age - to
      * determine which LeaseSet was published more recently (later earliestLeaseSetDate
      * means it was published later)
@@ -330,7 +330,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Retrieve the end date of the latest lease included in this leaseSet.
+     * <p>Retrieve the end date of the latest lease included in this leaseSet.
      * This is the date used in isCurrent().
      *
      * @return latest end date of any lease in the set, or 0 if there are no leases
@@ -341,7 +341,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Verify that the signature matches the leaseset's destination's signing public key.
+     * <p>Verify that the signature matches the leaseset's destination's signing public key.
      * As of 0.9.47, revocation is not checked.
      *
      * @return true only if the signature matches
@@ -352,7 +352,7 @@ public class LeaseSet extends DatabaseEntry {
     } // Revocation unused (see above)
 
     /**
-     * Verify that the signature matches the provided signing key.
+     * <p>Verify that the signature matches the provided signing key.
      * As of 0.9.47, revocation is not checked.
      *
      * @param signingKey the key to verify against (if null, falls back to internal key)
@@ -371,7 +371,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Determine whether ANY lease is currently valid, at least within a given
+     * <p>Determine whether ANY lease is currently valid, at least within a given
      * fudge factor.
      *
      * @param fudge milliseconds fudge factor to allow between the current time
@@ -382,7 +382,7 @@ public class LeaseSet extends DatabaseEntry {
         return _lastExpiration > now - fudge;
     }
 
-    /** Without the signature! */
+    /** <p>Without the signature! */
     @Override
     protected byte[] getBytes() {
         if (_byteified != null) {
@@ -414,7 +414,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * This does NOT validate the signature.
+     * <p>This does NOT validate the signature.
      *
      * @throws IllegalStateException if called more than once or Destination already set
      */
@@ -450,7 +450,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * This does NOT validate the signature.
+     * <p>This does NOT validate the signature.
      */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
@@ -468,7 +468,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Number of bytes, NOT including signature.
+     * <p>Number of bytes, NOT including signature.
      *
      * @return the size in bytes
      */
@@ -479,7 +479,7 @@ public class LeaseSet extends DatabaseEntry {
                 + _leases.size() * 44;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public boolean equals(Object object) {
         if (object == this) {
@@ -492,7 +492,7 @@ public class LeaseSet extends DatabaseEntry {
         return DataHelper.eq(_signature, ls.getSignature()) && DataHelper.eq(_leases, ls._leases) && DataHelper.eq(getEncryptionKey(), ls.getEncryptionKey()) && DataHelper.eq(_signingKey, ls.getSigningKey()) && DataHelper.eq(_destination, ls.getDestination());
     }
 
-    /** The destination has enough randomness in it to use it by itself for speed. */
+    /** <p>The destination has enough randomness in it to use it by itself for speed. */
     @Override
     public int hashCode() {
         if (_destination == null) {
@@ -502,7 +502,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * A string representation of this LeaseSet, as a log entry: the class name
+     * <p>A string representation of this LeaseSet, as a log entry: the class name
      * first, then one {@code " * "} bullet per field. The class name leads so a
      * caller writing {@code "Created and signed " + leaseSet} reads as a sentence
      * instead of ending in a dangling space.
@@ -529,13 +529,13 @@ public class LeaseSet extends DatabaseEntry {
         return buf.toString();
     }
 
-    /** Combined length of gateway hash and tunnel ID. */
+    /** <p>Combined length of gateway hash and tunnel ID. */
     private static final int DATA_LEN = Hash.HASH_LENGTH + 4;
-    /** AES initialization vector length in bytes. */
+    /** <p>AES initialization vector length in bytes. */
     private static final int IV_LEN = 16;
 
     /**
-     * Encrypt the gateway and tunnel ID of each lease, leaving the expire dates unchanged.
+     * <p>Encrypt the gateway and tunnel ID of each lease, leaving the expire dates unchanged.
      * This adds an extra dummy lease, because AES data must be padded to 16 bytes.
      * The fact that it is encrypted is not stored anywhere.
      * Must be called after all the leases are in place, but before sign().
@@ -556,7 +556,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Encrypts the lease set in seven steps.
+     * <p>Encrypts the lease set in seven steps.
      * <ul>
      * <li>Put the {Gateway Hash, TunnelID} pairs for all the leases in a buffer</li>
      * <li>Pad with random data to a multiple of 16 bytes</li>
@@ -612,7 +612,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * Decrypt the leases, except for the last one which is partially padding.
+     * <p>Decrypt the leases, except for the last one which is partially padding.
      * Store the new decrypted leases in a backing store,
      * and keep the original leases so that verify() still works and the
      * encrypted leaseset can be sent on to others (via {@link #writeBytes(OutputStream)}).
@@ -655,7 +655,7 @@ public class LeaseSet extends DatabaseEntry {
     }
 
     /**
-     * True if it was encrypted, and we decrypted it successfully.
+     * <p>True if it was encrypted, and we decrypted it successfully.
      * @return true if it was encrypted, and we decrypted it successfully.
      *         Decrypts on first call.
      */

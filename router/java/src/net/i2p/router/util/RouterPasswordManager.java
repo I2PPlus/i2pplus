@@ -12,7 +12,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.PasswordManager;
 
 /**
- * Comprehensive password management for router configuration with migration support.
+ * <p>Comprehensive password management for router configuration with migration support.
  * <p>
  * Manages both plaintext and salted/hashed password storage in router
  * configuration. Provides migration utilities for transitioning from
@@ -30,16 +30,16 @@ import net.i2p.util.PasswordManager;
  * @since 0.9.4
  */
 public class RouterPasswordManager extends PasswordManager {
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
 
-    /** Property marking the old passwords as already moved. */
+    /** <p>Property marking the old passwords as already moved. */
     private static final String PROP_MIGRATED = "router.passwordManager.migrated";
-    /** Old I2CP password property, migrated to per-destination properties. */
+    /** <p>Old I2CP password property, migrated to per-destination properties. */
     private static final String PROP_I2CP_OLD_PW = I2PClient.PROP_PW;
-    /** Old I2CP username property, migrated to the new store. */
+    /** <p>Old I2CP username property, migrated to the new store. */
     private static final String PROP_I2CP_OLD_USER = I2PClient.PROP_USER;
-    /** Property the migrated I2CP credentials live under. */
+    /** <p>Property the migrated I2CP credentials live under. */
     private static final String PROP_I2CP_NEW = "i2cp.auth";
 /*
     // migrate these to b64
@@ -64,7 +64,7 @@ public class RouterPasswordManager extends PasswordManager {
 ****/
 
     /**
-     * Password manager for the given router context.
+     * <p>Password manager for the given router context.
      *
      * @param ctx the router context
      */
@@ -75,7 +75,7 @@ public class RouterPasswordManager extends PasswordManager {
     }
 
     /**
-     * Migrate from plaintext to salt/hash.
+     * <p>Migrate from plaintext to salt/hash.
      *
      * @return success or nothing to migrate
      */
@@ -101,7 +101,7 @@ public class RouterPasswordManager extends PasswordManager {
     }
 
     /**
-     * Same as {@link #saveHash}.
+     * <p>Same as {@link #saveHash}.
      *
      * @param realm e.g. i2cp, routerconsole, etc.
      * @param user null or "" for no user, already trimmed
@@ -113,7 +113,7 @@ public class RouterPasswordManager extends PasswordManager {
     }
 
     /**
-     * This will fail if pw contains a '#'
+     * <p>This will fail if pw contains a '#'
      * or if user contains '#' or '=' or starts with '!'.
      *
      * @param realm e.g. i2cp, routerconsole, etc.
@@ -135,7 +135,7 @@ public class RouterPasswordManager extends PasswordManager {
     }
 
     /**
-     * This will fail if
+     * <p>This will fail if
      * if user contains '#' or '=' or starts with '!'.
      *
      * @param realm e.g. i2cp, routerconsole, etc.
@@ -158,7 +158,7 @@ public class RouterPasswordManager extends PasswordManager {
     }
 
     /**
-     * This will fail if
+     * <p>This will fail if
      * user contains '#' or '=' or starts with '!'.
      *
      * @param realm e.g. i2cp, routerconsole, etc.
@@ -181,7 +181,7 @@ public class RouterPasswordManager extends PasswordManager {
     }
 
     /**
-     * Remove password, any kind.
+     * <p>Remove password, any kind.
      *
      * @param realm e.g. i2cp, routerconsole, etc.
      * @param user null or "" for no user, already trimmed

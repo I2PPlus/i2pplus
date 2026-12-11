@@ -43,7 +43,7 @@ import net.i2p.util.I2PSSLSocketFactory;
 import net.i2p.util.Log;
 
 /**
- * Abstract base class for I2P client tunnels with common functionality.
+ * <p>Abstract base class for I2P client tunnels with common functionality.
  * <p>
  * Manages I2PSocketManager creation, local server socket setup,
  * connection threading, and framework for shared and non-shared client tunnels.
@@ -55,16 +55,16 @@ import net.i2p.util.Log;
  */
 public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runnable {
 
-    /** The logger. */
+    /** <p>The logger. */
     protected final Log _log;
-    /** The application context. */
+    /** <p>The application context. */
     protected final I2PAppContext _context;
-    /** The logging instance. */
+    /** <p>The logging instance. */
     protected final Logging l;
-    /** Default connect timeout. */
+    /** <p>Default connect timeout. */
     static final long DEFAULT_CONNECT_TIMEOUT = (long) 30*1000;
     /**
-     * Legacy cap on consecutive connect timeouts before abandoning tunnel
+     * <p>Legacy cap on consecutive connect timeouts before abandoning tunnel
      * failover. The leg walk no longer stops on a timeout count — every
      * configured leg is tried while the pool has capacity — so the walk is
      * now bounded by {@link #REQUEST_CONNECT_DEADLINE_MS} instead. Retained
@@ -73,7 +73,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      */
     static final int MAX_TIMEOUT_FAILOVER = 2;
     /**
-     * Single wall-clock budget for establishing one proxied request.
+     * <p>Single wall-clock budget for establishing one proxied request.
      * Naming lookups, every tunnel-failover leg, retry sleeps, and outer
      * connect re-walks all draw from one deadline computed from this budget
      * instead of each keeping an independent limit, so a quantity-4 leg walk
@@ -83,7 +83,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      */
     static final long REQUEST_CONNECT_DEADLINE_MS = 120 * 1000;
     /**
-     * Deadline sentinel for callers that have not adopted the shared
+     * <p>Deadline sentinel for callers that have not adopted the shared
      * request budget (SOCKS, IRC, DCC, raw {@code createI2PSocket}): they
      * keep their original per-call limits because this sentinel never reads
      * as expired and never clamps.
@@ -91,7 +91,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      */
     static final long NO_DEADLINE = Long.MAX_VALUE;
     /**
-     * Minimum remaining budget for starting one connect leg. Streaming
+     * <p>Minimum remaining budget for starting one connect leg. Streaming
      * floors its connect window at 16s ({@code CONNECT_TIMEOUT_FLOOR_MS}), so a
      * leg with less than this left cannot be sized honestly: the walk's share
      * is under the floor, and the leg either burns the shared deadline on an
@@ -101,7 +101,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      */
     static final long MIN_CONNECT_LEG_MS = 16 * 1000;
     /**
-     * One-shot deadline extension granted while the outbound tunnel pool is
+     * <p>One-shot deadline extension granted while the outbound tunnel pool is
      * still building ({@code poolState() == 0}) when the shared budget runs
      * out. No connect leg can succeed before the pool's first tunnel lands;
      * a healthy first build completes inside this window, so expiring the
@@ -111,53 +111,53 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @since 0.9.71+
      */
     static final long POOL_BUILD_DEADLINE_GRACE_MS = 45 * 1000;
-    /** Client ID counter. */
+    /** <p>Client ID counter. */
     private static final AtomicLong __clientId = new AtomicLong();
-    /** This client's ID. */
+    /** <p>This client's ID. */
     protected long _clientId;
-    /** Guards sockMgr and mySockets. */
+    /** <p>Guards sockMgr and mySockets. */
     protected final Object sockLock = new Object();
-    /** The socket manager. */
+    /** <p>The socket manager. */
     protected I2PSocketManager sockMgr; // should be final and use a factory. LINT
-    /** List of active sockets. */
+    /** <p>List of active sockets. */
     protected final List<I2PSocket> mySockets = new ArrayList<>();
-    /** Whether we own our destination. */
+    /** <p>Whether we own our destination. */
     protected boolean _ownDest;
-    /** The destination. */
+    /** <p>The destination. */
     protected Destination dest;
-    /** Local port. */
+    /** <p>Local port. */
     private volatile int localPort;
-    /** Handler name. */
+    /** <p>Handler name. */
     private final String _handlerName;
 
     /**
-     * Protected for I2Ping since 0.9.11. Not for use outside package.
+     * <p>Protected for I2Ping since 0.9.11. Not for use outside package.
      */
     protected boolean listenerReady;
-    /** Server socket. */
+    /** <p>Server socket. */
     protected ServerSocket ss;
-    /** Start lock. */
+    /** <p>Start lock. */
     private final Object startLock = new Object();
-    /** Whether start is running. */
+    /** <p>Whether start is running. */
     private boolean startRunning;
-    /** Whether we are building tunnels. */
+    /** <p>Whether we are building tunnels. */
     private volatile boolean _buildingTunnels;
-    /** Tunnel builder thread. */
+    /** <p>Tunnel builder thread. */
     private volatile Thread _tunnelBuilder;
-    /** Private key file path. */
+    /** <p>Private key file path. */
     private String privKeyFile;
-    /** True if we are chained from a server. */
+    /** <p>True if we are chained from a server. */
     private boolean chained;
-    /** Thread pool executor. */
+    /** <p>Thread pool executor. */
     protected volatile ThreadPoolExecutor _executor;
-    /** True if we created _executor ourselves (TCG was null) and must shut it down on close. */
+    /** <p>True if we created _executor ourselves (TCG was null) and must shut it down on close. */
     private volatile boolean _ownExecutor;
-    /** Property name: max concurrently active client connections handled by one client tunnel. */
+    /** <p>Property name: max concurrently active client connections handled by one client tunnel. */
     public static final String PROP_MAX_CONNECTIONS = "i2ptunnel.maxConnections";
-    /** Default socket open timeout in ms, after which {@link #close} will proceed even with active sockets. */
+    /** <p>Default socket open timeout in ms, after which {@link #close} will proceed even with active sockets. */
     public static final long DEFAULT_SOCKET_OPEN_TIMEOUT = 30000;
     /**
-     * Default cap on concurrently handled client connections.
+     * <p>Default cap on concurrently handled client connections.
      * <p>
      * The accept/connect path runs on an unbounded {@link I2PTunnelClientBase.BlockingRunner} pool, so a flood of
      * inbound peer connections (e.g. tracker announces/scrapes) can spawn unlimited parallel
@@ -166,48 +166,48 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @since 0.9.71+
      */
     public static final int DEFAULT_MAX_CONNECTIONS = 256;
-    /** Resolved concurrent connection cap for this tunnel. Guards #manageConnection. */
+    /** <p>Resolved concurrent connection cap for this tunnel. Guards #manageConnection. */
     private volatile int _maxConnections;
     /**
-     * True when this tunnel's config explicitly set
+     * <p>True when this tunnel's config explicitly set
      * {@value #PROP_MAX_CONNECTIONS}. When false the tunnel inherits the
      * Tuner-managed default cap (see {@link #getEffectiveMaxConnections}),
      * so the Tuner can raise/lower the floor without a tunnel restart. An
      * explicit override always wins over the Tuner default.
      */
     private volatile boolean _maxConnectionsCustomized;
-    /** Live reservation counter shared by the connections of this tunnel. */
+    /** <p>Live reservation counter shared by the connections of this tunnel. */
     private final AtomicInteger _activeConnections = new AtomicInteger();
-    /** Socket open timeout in ms; close() will proceed after this even with active sockets. */
+    /** <p>Socket open timeout in ms; close() will proceed after this even with active sockets. */
     private final long _socketOpenTimeout = DEFAULT_SOCKET_OPEN_TIMEOUT;
-    /** Time the tunnel was opened, for timeout checks in close(). */
+    /** <p>Time the tunnel was opened, for timeout checks in close(). */
     private long _openStarted;
-    /** This is ONLY for shared clients. */
+    /** <p>This is ONLY for shared clients. */
     private static I2PSocketManager socketManager;
 
     /**
-     * Whether the shared client socket manager has been connected at least
+     * <p>Whether the shared client socket manager has been connected at least
      * once. Only destroy and replace a static shared client socket manager
      * if it's been connected before.
      *
      * @since 0.9.20
      */
     /**
-     * The state of the shared socket manager.
+     * <p>The state of the shared socket manager.
      */
     private enum SocketManagerState {
-        /** Not connected yet. */
+        /** <p>Not connected yet. */
         INIT,
-        /** Connected and usable. */
+        /** <p>Connected and usable. */
         CONNECTED
     }
-    /** Whether this router's shared socket manager has connected yet. */
+    /** <p>Whether this router's shared socket manager has connected yet. */
     private static SocketManagerState socketManagerState = SocketManagerState.INIT;
-    /** Property turning on SSL between the proxy and the client. */
+    /** <p>Property turning on SSL between the proxy and the client. */
     public static final String PROP_USE_SSL = I2PTunnelServer.PROP_USE_SSL;
 
     /**
-     * This constructor is used to add a client to an existing socket manager.
+     * <p>This constructor is used to add a client to an existing socket manager.
      * <p>
      * As of 0.9.21 this does NOT open the local socket. You MUST call
      * {@link #startRunning} for that. The local socket will be opened
@@ -243,7 +243,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * The main constructor.
+     * <p>The main constructor.
      * <p>
      * As of 0.9.21 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call {@link #startRunning()} for that.
@@ -268,7 +268,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Use this to build a client with a persistent private key.
+     * <p>Use this to build a client with a persistent private key.
      * <p>
      * As of 0.9.21 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call startRunning() for that.
@@ -323,7 +323,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create the manager if it doesn't exist, AND connect it to the router and build tunnels.
+     * <p>Create the manager if it doesn't exist, AND connect it to the router and build tunnels.
      * <p>
      * Sets the this.sockMgr field if it is null, or if we want a new one.
      * This may take a LONG time if building a new manager.
@@ -374,7 +374,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Returns the I2PSocketManager for this task.
+     * <p>Returns the I2PSocketManager for this task.
      * For non-shared clients returns the instance socket manager.
      * For shared clients returns the shared static socket manager.
      * @return the socket manager
@@ -394,7 +394,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * This is ONLY for shared clients.
+     * <p>This is ONLY for shared clients.
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router.
      * Call {@link #verifySocketManager()} for that.
      *
@@ -440,7 +440,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * For NON-SHARED clients (ownDest = true).
+     * <p>For NON-SHARED clients (ownDest = true).
      * <p>
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router.
      * Call verifySocketManager() for that.
@@ -454,7 +454,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create a disconnected socket manager for the tunnel, with no private key file.
+     * <p>Create a disconnected socket manager for the tunnel, with no private key file.
      * <p>
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router.
      * Call verifySocketManager() for that.
@@ -468,13 +468,13 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         return buildSocketManager(tunnel, null);
     }
 
-    /** Pause before retrying a failed tunnel: 15 seconds. */
+    /** <p>Pause before retrying a failed tunnel: 15 seconds. */
     private static final int RETRY_DELAY = 15*1000;
-    /** Most tunnel rebuild attempts before giving up. */
+    /** <p>Most tunnel rebuild attempts before giving up. */
     private static final int MAX_RETRIES = 50;
 
     /**
-     * Create a disconnected socket manager for the tunnel, loading the
+     * <p>Create a disconnected socket manager for the tunnel, loading the
      * persistent client dest from pkf if it is non-null.
      * <p>
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router.
@@ -491,7 +491,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create a disconnected socket manager for the tunnel, loading the
+     * <p>Create a disconnected socket manager for the tunnel, loading the
      * persistent client dest from pkf if it is non-null, and logging any
      * key file error to log.
      * <p>
@@ -549,7 +549,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Warning, blocks while connecting to router and building tunnels;
+     * <p>Warning, blocks while connecting to router and building tunnels;
      * This may take a LONG time.
      *
      * @throws IllegalArgumentException if the I2CP configuration is b0rked so
@@ -622,13 +622,13 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Get the local port.
+     * <p>Get the local port.
      * @return the local port number
      */
     public final int getLocalPort() {return localPort;}
 
     /**
-     * Get the listen host address.
+     * <p>Get the listen host address.
      * @param l the logging instance
      * @return the InetAddress for the listen host, or null on error
      */
@@ -650,7 +650,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Actually open the local socket and start working on incoming connections.
+     * <p>Actually open the local socket and start working on incoming connections.
      * *Must* be called by derived classes after initialization.
      * <p>
      * This will be fast if {@code i2cp.delayOpen} is true, but could take
@@ -681,7 +681,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         startup();
     }
 
-    /** Opens the tunnel and starts the socket manager. */
+    /** <p>Opens the tunnel and starts the socket manager. */
     private void startup() {
         I2PTunnel tun = getTunnel();
         if (tun == null) {
@@ -728,7 +728,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create the default options (using the default timeout, etc).
+     * <p>Create the default options (using the default timeout, etc).
      * Warning, this does not make a copy of I2PTunnel's client options,
      * it modifies them directly.
      *
@@ -747,7 +747,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create the default options (using the default timeout, etc).
+     * <p>Create the default options (using the default timeout, etc).
      * Warning, this does not make a copy of I2PTunnel's client options,
      * it modifies them directly.
      * Do not use overrides for per-socket options.
@@ -770,7 +770,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Update the I2PSocketManager.
+     * <p>Update the I2PSocketManager.
      *
      * @since 0.9.1
      */
@@ -784,7 +784,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create a new I2PSocket towards to the specified destination,
+     * <p>Create a new I2PSocket towards to the specified destination,
      * adding it to the list of connections actually managed by this
      * tunnel.
      *
@@ -800,7 +800,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create a new I2PSocket towards to the specified destination,
+     * <p>Create a new I2PSocket towards to the specified destination,
      * adding it to the list of connections actually managed by this
      * tunnel.
      *
@@ -821,7 +821,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create a new I2PSocket towards to the specified destination,
+     * <p>Create a new I2PSocket towards to the specified destination,
      * adding it to the list of connections actually managed by this
      * tunnel.
      * <p>With multiple inbound or outbound tunnels configured
@@ -845,7 +845,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create a new I2PSocket bounded by a shared request deadline.
+     * <p>Create a new I2PSocket bounded by a shared request deadline.
      * <p>
      * The HTTP proxy threads one request-scoped deadline through naming,
      * the failover walk, retry sleeps, and outer retries
@@ -877,7 +877,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create a new I2PSocket with retry/failover across the session's tunnel pool.
+     * <p>Create a new I2PSocket with retry/failover across the session's tunnel pool.
      * <p>
      * With multiple inbound or outbound tunnels configured, the session's
      * tunnel pools have multiple tunnels available. If a connection attempt
@@ -1042,7 +1042,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Why a tunnel-failover walk stopped where it did, in words.
+     * <p>Why a tunnel-failover walk stopped where it did, in words.
      * <p>The count of legs that failed was reported; the reason the walk stopped
      * trying was not. Measured on a live router on 2026-12-06, 143 walks stopped
      * at leg 1 of 4 and 13 at leg 2, and nothing in the log said whether the
@@ -1076,7 +1076,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * The one line that reports a whole tunnel-failover walk.
+     * <p>The one line that reports a whole tunnel-failover walk.
      * <p>It used to write "4/4 tunnel legs (4 timed out)" for a walk whose four
      * legs were all refused by streaming before a SYN went out, so the count read
      * as four outbound tunnels tried and the reason read as four timeouts. Legs
@@ -1137,7 +1137,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether another tunnel-failover attempt is worthwhile after a connect failure.
+     * <p>Whether another tunnel-failover attempt is worthwhile after a connect failure.
      * <p>
      * Stops immediately when the outbound pool is provably dead (no valid tunnels,
      * none building). Further legs cannot succeed and each leg may burn the full
@@ -1158,7 +1158,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether another tunnel-failover attempt is worthwhile after a connect failure.
+     * <p>Whether another tunnel-failover attempt is worthwhile after a connect failure.
      * <p>
      * Stops immediately when the outbound pool is provably dead.  Otherwise walks
      * all configured legs ({@code attemptsMade < tunnelCount}) regardless of how
@@ -1182,7 +1182,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether another tunnel-failover attempt is worthwhile after a connect
+     * <p>Whether another tunnel-failover attempt is worthwhile after a connect
      * failure, including the case where streaming refused the attempt outright.
      * <p>A refusal ends the walk. The failover exists to reach the destination by
      * a <em>different outbound tunnel</em>, and a refusal is not a verdict about
@@ -1215,7 +1215,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Pure decision: is this leg exempt from the per-destination connect
+     * <p>Pure decision: is this leg exempt from the per-destination connect
      * cooldown the walk's own earlier legs may have earned?
      * <p>Streaming refuses a connect to a destination that just failed, before a
      * SYN is queued, and a refusal ends the walk
@@ -1236,7 +1236,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether the outer HTTP connect loop should retry after a failure.
+     * <p>Whether the outer HTTP connect loop should retry after a failure.
      * createI2PSocketWithFailover already walked every tunnel leg; this
      * decides whether to re-enter that walk.
      * <p>Policy: always allow at least one timeout retry so a pool that was
@@ -1262,7 +1262,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether the outer HTTP connect loop should retry after a failure, with the
+     * <p>Whether the outer HTTP connect loop should retry after a failure, with the
      * timeout-attempt ceiling supplied by the caller.
      * <p>The ceiling is the one knob that decides whether a connect that died fast
      * gets another chance. A handshake on a path that is dropping SYN-ACKs now
@@ -1300,7 +1300,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether the outer HTTP connect loop should retry after a failure,
+     * <p>Whether the outer HTTP connect loop should retry after a failure,
      * given the single pool-state snapshot taken for that failure.
      * <p>
      * Both derived flags ({@code poolDown}, {@code poolBuilding}) come from
@@ -1326,7 +1326,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Ceiling on timeout-classified connect attempts that the remaining request
+     * <p>Ceiling on timeout-classified connect attempts that the remaining request
      * deadline can pay for.
      * <p>The fixed ceiling of one (two while the pool is building) was calibrated
      * for attempts that each burn most of a 30 s connect timeout, where a second
@@ -1355,7 +1355,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether the outer HTTP connect loop should retry after a failure, with the
+     * <p>Whether the outer HTTP connect loop should retry after a failure, with the
      * per-request connect-spend cap supplied by the caller.
      *
      * @param remainingDeadlineMs ms left before the shared connect deadline
@@ -1384,7 +1384,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Ceiling on the wall time one request spends on connect attempts, and the
+     * <p>Ceiling on the wall time one request spends on connect attempts, and the
      * budget each attempt is given by {@link #attemptDeadlineMs(long, long)}.
      * <p>The shared request deadline is
      * {@link I2PTunnelHTTPClient#REQUEST_CONNECT_DEADLINE_MS} (120s), which is
@@ -1408,7 +1408,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final long MAX_CONNECT_SPEND_MS = 2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
 
     /**
-     * Failover legs one attempt window has to be able to hold. The attempt cap
+     * <p>Failover legs one attempt window has to be able to hold. The attempt cap
      * below is derived from this and {@link #MIN_CONNECT_LEG_MS} rather than
      * picked, so the two cannot drift apart and leave the walk structurally
      * unable to reach the leg the failover exists for.
@@ -1421,7 +1421,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final int MIN_FAILOVER_LEGS_PER_ATTEMPT = 2;
 
     /**
-     * Wall time one failover walk may take, capped out of the request's
+     * <p>Wall time one failover walk may take, capped out of the request's
      * {@link #MAX_CONNECT_SPEND_MS} budget by {@link #attemptDeadlineMs(long, long)}.
      * <p>Sized from the leg floor, not picked: it has to hold
      * {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT} legs at {@link #MIN_CONNECT_LEG_MS},
@@ -1441,7 +1441,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final long MAX_CONNECT_ATTEMPT_MS = MIN_CONNECT_LEG_MS * MIN_FAILOVER_LEGS_PER_ATTEMPT;
 
     /**
-     * Smallest per-attempt cost (ms) charged against the remaining deadline by
+     * <p>Smallest per-attempt cost (ms) charged against the remaining deadline by
      * {@link #maxTimeoutConnectRetries}, so a connect that failed almost
      * immediately cannot make the budget look like it buys an unlimited number of
      * attempts.
@@ -1451,7 +1451,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final long MIN_CONNECT_ATTEMPT_STEP_MS = 1000;
 
     /**
-     * Hard ceiling on timeout-classified connect attempts, however much deadline
+     * <p>Hard ceiling on timeout-classified connect attempts, however much deadline
      * budget is left, so an unreachable destination fails in bounded time instead
      * of spending the whole request budget on handshakes.
      *
@@ -1460,7 +1460,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final int MAX_TIMEOUT_CONNECT_RETRIES = 4;
 
     /**
-     * Whether the outer HTTP connect loop should retry after a failure, given the
+     * <p>Whether the outer HTTP connect loop should retry after a failure, given the
      * single pool-state snapshot and the deadline budget left for this request.
      *
      * @param connectAttempts total connect attempts so far (1-based after failure)
@@ -1482,7 +1482,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Compute the shared connect deadline for a request starting now.
+     * <p>Compute the shared connect deadline for a request starting now.
      *
      * @param nowMs current time in ms since the epoch
      * @return the absolute deadline ({@code nowMs + REQUEST_CONNECT_DEADLINE_MS})
@@ -1493,7 +1493,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Whether a shared connect deadline has passed.
+     * <p>Whether a shared connect deadline has passed.
      * Pure decision — no clock access, safe for unit tests.  With
      * {@link #NO_DEADLINE} this is always false, so callers that have not
      * adopted the shared budget keep their original behavior.
@@ -1508,7 +1508,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Clamp a requested timeout to the time left before a shared deadline.
+     * <p>Clamp a requested timeout to the time left before a shared deadline.
      * Used for naming lookups, retry sleeps, and per-leg connect timeouts so
      * no single step can spend budget the rest of the request still needs.
      * Pure decision. No clock access, safe for unit tests.
@@ -1526,7 +1526,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Compute the connect timeout to apply to one failover leg under a
+     * <p>Compute the connect timeout to apply to one failover leg under a
      * shared deadline. Pure decision. No clock access, safe for unit tests.
      * <p>Three behaviors the raw clamp lacked: a caller that requested no
      * timeout at all ({@code requestedMs <= 0}, which streaming can report
@@ -1569,7 +1569,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * The per-socket cap on the connect window for one failover leg. Pure
+     * <p>The per-socket cap on the connect window for one failover leg. Pure
      * decision. No clock access, safe for unit tests.
      * <p>Streaming derives the window as {@code connectTimeout x Tuner
      * multiplier}, then clamps it to the per-socket cap when one is set,
@@ -1593,7 +1593,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * The deadline for one failover walk, as opposed to the whole request. Pure
+     * <p>The deadline for one failover walk, as opposed to the whole request. Pure
      * decision. No clock access, safe for unit tests.
      * <p>A walk that runs to the request deadline leaves the retry loop nothing
      * to spend, so a request whose first handshake failed reports failure after
@@ -1613,7 +1613,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * One-shot deadline extension for a request whose outbound tunnel pool is
+     * <p>One-shot deadline extension for a request whose outbound tunnel pool is
      * still building when the shared deadline runs out. Pure decision. No
      * clock access, safe for unit tests.
      * <p>Pool state 0 means the pool exists with no valid tunnel yet but
@@ -1643,7 +1643,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * For timeout wording.
+     * <p>For timeout wording.
      *
      * @param e the throwable whose cause chain, up to eight links deep, is scanned
      * @return true if the cause chain looks like a connect/read timeout
@@ -1666,7 +1666,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Streaming's wording for a connect it refused before a SYN went out, because
+     * <p>Streaming's wording for a connect it refused before a SYN went out, because
      * the destination's own connect cooldown was still running, and the suffix it
      * appends with how much of that window is left.
      * <p>This mirrors {@code ConnectionManager.ERR_CONNECT_BACKOFF} and
@@ -1680,7 +1680,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         "Connect deferred: destination in connect cooldown";
 
     /**
-     * What {@link #CONNECT_COOLDOWN_ERROR} is followed by when the refusal
+     * <p>What {@link #CONNECT_COOLDOWN_ERROR} is followed by when the refusal
      * carries its window.
      *
      * @since 0.9.72+
@@ -1688,7 +1688,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final String CONNECT_COOLDOWN_LEFT = " * Cooldown left: ";
 
     /**
-     * Did streaming refuse this connect outright, rather than a path failing to
+     * <p>Did streaming refuse this connect outright, rather than a path failing to
      * answer? The distinction decides what a retry can achieve: a leg that timed
      * out says nothing about the other outbound tunnels the pool holds, so the
      * failover walk should try them; a refusal is streaming's verdict about the
@@ -1716,7 +1716,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * How much longer the destination's connect cooldown has to run, as the
+     * <p>How much longer the destination's connect cooldown has to run, as the
      * refusal reported it.
      * <p>The refusal is only useful if the caller can wait it out: a caller that
      * sleeps on its own fixed ladder can spend its whole connect budget inside
@@ -1758,7 +1758,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * And none are being built, so further connect retries cannot succeed.
+     * <p>And none are being built, so further connect retries cannot succeed.
      *
      * @return true if the client outbound tunnel pool provably has no tunnels
      * @since 0.9.71+
@@ -1768,7 +1768,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Router-context only, best-effort check of the client outbound tunnel pool.
+     * <p>Router-context only, best-effort check of the client outbound tunnel pool.
      * Uses reflection so i2ptunnel compiles against core alone.
      * The router creates a per-client pool keyed by session hash;
      * getValidTunnelCount() counts non-failed, non-expired tunnels,
@@ -1800,7 +1800,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Non-final since 0.9.11.
+     * <p>Non-final since 0.9.11.
      * open will be true before being called.
      * Any overrides must set listenerReady = true and then notifyAll() if setup is successful,
      * and must call close() and then notifyAll() on failure or termination.
@@ -1874,7 +1874,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Create the local server socket, with SSL if enabled.
+     * <p>Create the local server socket, with SSL if enabled.
      *
      * @param opts the client options
      * @param addr the local bind address
@@ -1910,7 +1910,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Wait until startRunning() authorizes connection processing.
+     * <p>Wait until startRunning() authorizes connection processing.
      */
     private void waitForStartRunning() {
         synchronized (startLock) {
@@ -1922,7 +1922,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Get this tunnel's private runner pool from the tunnel controller group
+     * <p>Get this tunnel's private runner pool from the tunnel controller group
      * (or create one locally if the group was never started). The pool is a
      * share of the global clientRunnerMax budget so another dest's flood
      * cannot consume every runner thread.
@@ -1964,7 +1964,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Resolve the max-concurrent-connections cap from the tunnel's configured value.
+     * <p>Resolve the max-concurrent-connections cap from the tunnel's configured value.
      * <p>
      * Pure decision - no context access, safe for unit tests. Returns the configured
      * value when it is a positive integer, otherwise the built-in default. A configured
@@ -1984,7 +1984,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * The effective concurrent-connection cap for this tunnel at the moment the
+     * <p>The effective concurrent-connection cap for this tunnel at the moment the
      * accept loop admits a connection. Reads the Tuner-managed default dynamically
      * so the floor can move without a tunnel restart, unless this tunnel declared an
      * explicit {@value #PROP_MAX_CONNECTIONS} override (which always wins).
@@ -2002,7 +2002,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Pure decision helper for {@link #getEffectiveMaxConnections}: pick the
+     * <p>Pure decision helper for {@link #getEffectiveMaxConnections}: pick the
      * per-tunnel override when one was explicitly configured, otherwise the
      * Tuner-managed default cap. Package-visible and context-free so unit tests
      * can exercise it without a live tunnel.
@@ -2023,7 +2023,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Ceiling to pin on this tunnel's runner pool at creation time.
+     * <p>Ceiling to pin on this tunnel's runner pool at creation time.
      * <p>
      * Customized tunnels keep their explicit cap; un-customized tunnels pass 0
      * so {@link TunnelControllerGroup} resolves the live Tuner default on each
@@ -2039,7 +2039,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Manage the connection just opened on the specified socket.
+     * <p>Manage the connection just opened on the specified socket.
      *
      * @param s Socket to take care of
      */
@@ -2101,7 +2101,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Best-effort shed response on the browser-facing socket, then close it.
+     * <p>Best-effort shed response on the browser-facing socket, then close it.
      * <p>
      * The default is a silent close (non-HTTP tunnels). HTTP subclasses override
      * this to emit a real status line. A cookie-capped meta-refresh page or a
@@ -2116,13 +2116,13 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Blocking runner, used during the connection establishment.
+     * <p>Blocking runner, used during the connection establishment.
      */
     private class BlockingRunner implements Runnable {
-        /** The client socket being served. */
+        /** <p>The client socket being served. */
         private final Socket _s;
         /**
-         * Copies bytes between one client socket and the tunnel.
+         * <p>Copies bytes between one client socket and the tunnel.
          *
          * @param s the client socket to serve
          */
@@ -2151,7 +2151,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Note that the tunnel can be reopened after this by calling startRunning().
+     * <p>Note that the tunnel can be reopened after this by calling startRunning().
      * This may not release all resources. In particular, the I2PSocketManager remains
      * and it may have timer threads that continue running.
      * <p>
@@ -2230,7 +2230,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Returns the socket open timeout in ms; close() will proceed after this
+     * <p>Returns the socket open timeout in ms; close() will proceed after this
      * even with active sockets.
      *
      * @return the socket open timeout in milliseconds
@@ -2239,7 +2239,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     public long getSocketOpenTimeout() { return _socketOpenTimeout; }
 
     /**
-     * Note that the tunnel cannot be reopened after this by calling startRunning(),
+     * <p>Note that the tunnel cannot be reopened after this by calling startRunning(),
      * as it will destroy the underlying socket manager.
      * This releases all resources if not a shared client.
      * For shared client, the router will kill all the remaining streaming timers at shutdown.
@@ -2257,7 +2257,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Close a socket silently.
+     * <p>Close a socket silently.
      * @param s the socket to close
      */
     public static void closeSocket(Socket s) {
@@ -2266,7 +2266,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
-     * Manage a connection in a separate thread. This only works if
+     * <p>Manage a connection in a separate thread. This only works if
      * you do not override {@link #manageConnection}.
      * <p>
      * This is run in a thread from an unlimited-size thread pool,

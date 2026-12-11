@@ -12,7 +12,7 @@ import net.i2p.data.ByteArray;
 import org.junit.Test;
 
 /**
- * Tests for PeerConnectionOut prefetch wiring: sendPiece() kicks an off-thread load, purge paths
+ * <p>Tests for PeerConnectionOut prefetch wiring: sendPiece() kicks an off-thread load, purge paths
  * release prefetched buffers, and the per-connection depth cap holds.
  *
  * @since 0.9.71+
@@ -22,7 +22,7 @@ public class PeerConnectionOutPrefetchTest {
     private static final int PART_LEN = 1024;
 
     /**
-     * Peer with no socket, mirroring PeerStateTest's construction.
+     * <p>Peer with no socket, mirroring PeerStateTest's construction.
      *
      * @return a socketless peer on the shared two-piece test torrent
      * @throws Throwable on torrent parse or peer id construction failure
@@ -41,7 +41,7 @@ public class PeerConnectionOutPrefetchTest {
     }
 
     /**
-     * Waits until the condition holds or the deadline passes.
+     * <p>Waits until the condition holds or the deadline passes.
      *
      * @param c the condition to re-check every 20 ms
      * @param timeoutMs how long to keep polling, in milliseconds

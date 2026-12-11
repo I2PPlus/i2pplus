@@ -8,7 +8,7 @@ import java.util.Properties;
 import org.junit.Test;
 
 /**
- * Tests for the two decisions behind i2psnark.hideLookups: how the config
+ * <p>Tests for the two decisions behind i2psnark.hideLookups: how the config
  * value is parsed, and whether a torrent is listed at all.
  *
  * <p>A zzzot lookup asks the DHT only for a torrent's name and size, so it is
@@ -23,7 +23,7 @@ import org.junit.Test;
 public class SnarkHideLookupsDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the decisions under test are static and carry no state.
      *
      * @since 0.9.72+
@@ -31,7 +31,7 @@ public class SnarkHideLookupsDecisionTest {
     public SnarkHideLookupsDecisionTest() {}
 
     /**
-     * The config key is the one documented in i2psnark.config, so a reader
+     * <p>The config key is the one documented in i2psnark.config, so a reader
      * copying the commented example gets a key the code reads.
      */
     @Test
@@ -41,7 +41,7 @@ public class SnarkHideLookupsDecisionTest {
     }
 
     /**
-     * With no property set, lookups stay visible: the default must not change
+     * <p>With no property set, lookups stay visible: the default must not change
      * what an existing install shows.
      */
     @Test
@@ -50,7 +50,7 @@ public class SnarkHideLookupsDecisionTest {
     }
 
     /**
-     * The property is read as a boolean, so the documented example value and
+     * <p>The property is read as a boolean, so the documented example value and
      * its opposite both work.
      */
     @Test
@@ -60,7 +60,7 @@ public class SnarkHideLookupsDecisionTest {
     }
 
     /**
-     * Anything that is not "true" leaves lookups visible, including an empty
+     * <p>Anything that is not "true" leaves lookups visible, including an empty
      * value and a typo, so a broken config line cannot hide torrents.
      */
     @Test
@@ -71,7 +71,7 @@ public class SnarkHideLookupsDecisionTest {
     }
 
     /**
-     * A lookup is listed only when hiding is off, and a user torrent is always
+     * <p>A lookup is listed only when hiding is off, and a user torrent is always
      * listed: hiding lookups must never hide a download.
      */
     @Test
@@ -84,7 +84,7 @@ public class SnarkHideLookupsDecisionTest {
     }
 
     /**
-     * The decision composed with the real lookup predicate: the name and the
+     * <p>The decision composed with the real lookup predicate: the name and the
      * temp dir a zzzot lookup is built from are hidden, and a user's torrent
      * sitting beside them is not.
      */
@@ -98,7 +98,7 @@ public class SnarkHideLookupsDecisionTest {
     }
 
     /**
-     * One-property properties, for the parse tests.
+     * <p>One-property properties, for the parse tests.
      *
      * @param key the property name
      * @param value the property value

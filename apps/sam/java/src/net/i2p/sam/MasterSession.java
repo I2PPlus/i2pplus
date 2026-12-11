@@ -20,7 +20,7 @@ import net.i2p.data.Hash;
 import net.i2p.util.I2PAppThread;
 
 /**
- * The primary (mux) session for a SAMv3 client, sharing a single I2P
+ * <p>The primary (mux) session for a SAMv3 client, sharing a single I2P
  * destination across multiple protocol subsessions (STREAM, DATAGRAM, RAW).
  * <p>
  * Extends {@link SAMv3StreamSession} to inherit the I2PSession setup;
@@ -40,23 +40,23 @@ import net.i2p.util.I2PAppThread;
  */
 class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, SAMRawReceiver,
                                                           SAMMessageSess, I2PSessionMuxedListener {
-    /** The handler serving the SAM sessions. */
+    /** <p>The handler serving the SAM sessions. */
     private final SAMv3Handler handler;
-    /** The server for the datagram sessions. */
+    /** <p>The server for the datagram sessions. */
     private final SAMv3DatagramServer dgs;
-    /** The message sessions, by name. */
+    /** <p>The message sessions, by name. */
     private final Map<String, SAMMessageSess> sessions;
-    /** The thread accepting the stream connections. */
+    /** <p>The thread accepting the stream connections. */
     private final StreamAcceptor streamAcceptor;
-    /** Session options that are not allowed. */
+    /** <p>Session options that are not allowed. */
     private static final String[] INVALID_OPTS = { "PORT", "HOST", "FROM_PORT", "TO_PORT",
                                                    "PROTOCOL", "LISTEN_PORT", "LISTEN_PROTOCOL" };
-    /** Log overflow warnings at most once per 5 seconds to avoid flooding. */
+    /** <p>Log overflow warnings at most once per 5 seconds to avoid flooding. */
     private static final long OVERFLOW_LOG_INTERVAL_MS = 5000;
-    /** When the session overflow was last logged. */
+    /** <p>When the session overflow was last logged. */
     private volatile long _lastOverflowLog;
     /**
-     * Sessions rejected by a full accept queue since the last log.
+     * <p>Sessions rejected by a full accept queue since the last log.
      * <p>One writer: only {@code messageReceived()} increments, and I2P delivers
      * a session's messages to its listener from that session's own receive
      * thread, so the increment cannot race itself. The {@code volatile} is for
@@ -65,7 +65,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     private volatile int _overflowCount;
 
     /**
-     * Build a Session according to information
+     * <p>Build a Session according to information
      * registered with the given nickname.
      * <p>
      * Caller MUST call {@link #start()}.
@@ -99,7 +99,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Start the stream acceptor thread. Must be called after construction.
+     * <p>Start the stream acceptor thread. Must be called after construction.
      *
      * @since 0.9.25
      */
@@ -110,7 +110,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Add a protocol subsession (STREAM, DATAGRAM, or RAW) to this
+     * <p>Add a protocol subsession (STREAM, DATAGRAM, or RAW) to this
      * master session. The subsession gets its own protocol/port binding
      * and is registered in the global sessions database so incoming
      * connections can be dispatched to it.
@@ -239,7 +239,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Remove a protocol subsession by nickname. The session is closed,
+     * <p>Remove a protocol subsession by nickname. The session is closed,
      * removed from the global sessions database, and its port binding
      * is released.
      *
@@ -267,7 +267,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Throws {@link IOException} — the master session does not handle
+     * <p>Throws {@link IOException} — the master session does not handle
      * datagram data directly; use a DATAGRAM subsession instead.
      *
      * @param sender the destination the datagram arrived from, unused
@@ -283,7 +283,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Throws {@link IOException} — the master session does not handle
+     * <p>Throws {@link IOException} — the master session does not handle
      * datagram data directly; use a DATAGRAM subsession instead.
      *
      * @param sender hash of the destination the datagram arrived from, unused
@@ -299,11 +299,11 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         throw new IOException("master session");
     }
 
-    /** No-op — master delegates datagram handling to subsessions. */
+    /** <p>No-op — master delegates datagram handling to subsessions. */
     public void stopDatagramReceiving() { /* no-op */ }
 
     /**
-     * Throws {@link IOException} — the master session does not handle
+     * <p>Throws {@link IOException} — the master session does not handle
      * raw data directly; use a RAW subsession instead.
      *
      * @throws IOException always, on every call
@@ -313,14 +313,14 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * No-op, the master session does not receive raw data.
+     * <p>No-op, the master session does not receive raw data.
      */
     public void stopRawReceiving() { /* no-op */ }
 
 
 
     /**
-     * Throws, use a STREAM subsession instead.
+     * <p>Throws, use a STREAM subsession instead.
      *
      * @throws DataFormatException always, the master session does not connect
      */
@@ -330,7 +330,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Throws, use a STREAM subsession instead.
+     * <p>Throws, use a STREAM subsession instead.
      *
      * @throws SAMException always, the master session does not do this
      */
@@ -340,7 +340,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Throws, use a STREAM subsession instead.
+     * <p>Throws, use a STREAM subsession instead.
      *
      * @throws SAMException always, the master session does not do this
      */
@@ -349,7 +349,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         throw new SAMException("master session");
     }
 
-    /** Does nothing. */
+    /** <p>Does nothing. */
     @Override
     public void stopForwardingIncoming() { /* no-op */ }
 
@@ -367,7 +367,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Close the master session and all registered subsessions.
+     * <p>Close the master session and all registered subsessions.
      * Stops the stream acceptor thread, removes all subsessions from
      * the global sessions database, and destroys the underlying
      * I2PSocketManager.
@@ -384,7 +384,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
         /**
-         * Called when the I2P session is disconnected, from the session
+         * <p>Called when the I2P session is disconnected, from the session
          * muxed interface.
          *
          * @param session the disconnected session
@@ -396,7 +396,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         }
 
         /**
-         * Called when an I2P error occurs.
+         * <p>Called when an I2P error occurs.
          *
          * @param session the session that reported the error
          * @param message human-readable description of the failure, logged
@@ -410,7 +410,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         }
 
         /**
-         * Called when a message is available (unmuxed).
+         * <p>Called when a message is available (unmuxed).
          *
          * @param session the session the message arrived on
          * @param msgId the message ID
@@ -422,7 +422,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         }
 
         /**
-         * Called when a muxed message is available.
+         * <p>Called when a muxed message is available.
          *
          * @param session the session the muxed message arrived on
          * @param msgId the message ID
@@ -446,7 +446,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         }
 
         /**
-         * Called when abuse is reported on the session.
+         * <p>Called when abuse is reported on the session.
          *
          * @param session the session the abuse was reported on
          * @param severity the abuse severity level
@@ -457,7 +457,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         }
 
     /**
-     * Handle a received message. Logs a warning for unhandled messages.
+     * <p>Handle a received message. Logs a warning for unhandled messages.
      *
      * @param msg the message bytes
      * @param proto the protocol number
@@ -471,7 +471,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     }
 
     /**
-     * Acceptor thread that waits for incoming I2P streaming connections
+     * <p>Acceptor thread that waits for incoming I2P streaming connections
      * and dispatches them to the appropriate subsession by matching the
      * local port to the subsession's listen port. If no exact match is
      * found, falls back to a subsession listening on port 0 (any port).
@@ -484,13 +484,13 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
      */
     private class StreamAcceptor implements Runnable {
 
-        /** True to end the accept loop. */
+        /** <p>True to end the accept loop. */
         private volatile boolean stop;
 
-        /** Creates the stream acceptor. */
+        /** <p>Creates the stream acceptor. */
         public StreamAcceptor() { /* no-op */ }
 
-        /** Stops accepting new stream connections. */
+        /** <p>Stops accepting new stream connections. */
         public void stopRunning() {
             stop = true;
         }

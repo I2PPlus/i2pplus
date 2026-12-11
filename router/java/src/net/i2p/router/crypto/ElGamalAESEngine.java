@@ -28,7 +28,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleByteCache;
 
 /**
- * Handles the actual ElGamal+AES encryption and decryption scenarios using the
+ * <p>Handles the actual ElGamal+AES encryption and decryption scenarios using the
  * supplied keys and data.
  * <p>
  * No, this does not extend AESEngine or CryptixAESEngine.
@@ -36,20 +36,20 @@ import net.i2p.util.SimpleByteCache;
  * @since 0.9.38 moved from net.i2p.crypto
  */
 public final class ElGamalAESEngine {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Smallest possible encrypted result, in bytes. */
+    /** <p>Smallest possible encrypted result, in bytes. */
     private static final int MIN_ENCRYPTED_SIZE = 80; // smallest possible resulting size
-    /** The context supplying the random. */
+    /** <p>The context supplying the random. */
     private final I2PAppContext _context;
-    /** Enforced since release 0.6. */
+    /** <p>Enforced since release 0.6. */
     public static final int MAX_TAGS_RECEIVED = 200;
-    /** Payload length a single ElGamal block can carry, in bytes. */
+    /** <p>Payload length a single ElGamal block can carry, in bytes. */
     private static final int ELG_CLEARTEXT_LENGTH = 222;
-    /** Length of one encrypted ElGamal block, in bytes. */
+    /** <p>Length of one encrypted ElGamal block, in bytes. */
     private static final int ELG_ENCRYPTED_LENGTH = 514;
     /**
-     * Creates engine with given context and initializes crypto frequency stats.
+     * <p>Creates engine with given context and initializes crypto frequency stats.
      *
      * @param ctx the application context supplying the log and stat managers
      */
@@ -63,7 +63,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Decrypt the message using the given private key using tags from the default key manager,
+     * <p>Decrypt the message using the given private key using tags from the default key manager,
      * which is the router's key manager. Use extreme care if you aren't the router.
      *
      * @param data the encrypted data to decrypt, at least 80 bytes
@@ -78,7 +78,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Decrypt the message using the given private key
+     * <p>Decrypt the message using the given private key
      * and using tags from the specified key manager.
      * This works according to the
      * ElGamal+AES algorithm in the data structure spec.
@@ -165,7 +165,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * The found tags, formatted for a debug line. SessionTag.toString() base64s 32
+     * <p>The found tags, formatted for a debug line. SessionTag.toString() base64s 32
      * bytes, so this is built only when the debug line will actually be written -
      * it used to run on every successful decrypt, four times over, with debug off.
      *
@@ -184,7 +184,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Tags only. For MuxedEngine use only.
+     * <p>Tags only. For MuxedEngine use only.
      *
      * @param data the encrypted data to decrypt, at least 80 bytes
      * @param targetPrivateKey the ElGamal private key matching the target's public key
@@ -239,7 +239,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Full ElG only. For MuxedEngine use only.
+     * <p>Full ElG only. For MuxedEngine use only.
      *
      * @param data the encrypted data to decrypt, at least 514 bytes
      * @param targetPrivateKey the ElGamal private key matching the target's public key
@@ -283,7 +283,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Scenario 1:
+     * <p>Scenario 1:
      * Begin with 222 bytes, ElG encrypted, containing:
      * <pre>
      * - 32 byte SessionKey
@@ -341,7 +341,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Scenario 2:
+     * <p>Scenario 2:
      * The data begins with 32 byte session tag, which also serves as the preIV.
      * Then decrypt with AES using that session key and the first 16 bytes of the SHA256 of the pre-IV:
      * <pre>
@@ -398,7 +398,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Decrypt the AES data with the session key and IV.  The result should be:
+     * <p>Decrypt the AES data with the session key and IV.  The result should be:
      * <pre>
      * - 2 byte integer specifying the # of session tags
      * - that many 32 byte session tags
@@ -486,7 +486,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Encrypt the unencrypted data to the target.  The total size returned will be
+     * <p>Encrypt the unencrypted data to the target.  The total size returned will be
      * no less than the paddedSize parameter, but may be more.  This method uses the
      * ElGamal+AES algorithm in the data structure spec.
      * <p>
@@ -529,7 +529,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Encrypt the data to the target using the given key and deliver the specified tags
+     * <p>Encrypt the data to the target using the given key and deliver the specified tags
      * No new session key
      * This is the one called from GarlicMessageBuilder and is the primary entry point.
      * <p>
@@ -569,7 +569,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Encrypt the data to the target using the given key and deliver the specified tags
+     * <p>Encrypt the data to the target using the given key and deliver the specified tags
      * No new session key
      * No current tag (encrypt as new session).
      *
@@ -590,7 +590,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Encrypt the data to the target using the given key delivering no tags
+     * <p>Encrypt the data to the target using the given key delivering no tags
      * No new session key
      * No current tag (encrypt as new session).
      *
@@ -609,7 +609,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Scenario 1:
+     * <p>Scenario 1:
      * Begin with 222 bytes, ElG encrypted, containing:
      * <pre>
      * - 32 byte SessionKey
@@ -674,7 +674,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Scenario 2:
+     * <p>Scenario 2:
      * Begin with 32 byte session tag, which also serves as the preIV.
      * Then encrypt with AES using that session key and the first 16 bytes of the SHA256 of the pre-IV:
      * <pre>
@@ -716,7 +716,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Generate the first 16 bytes of the SHA-256 hash of the data.
+     * <p>Generate the first 16 bytes of the SHA-256 hash of the data.
      * <p>
      * Here we are careful to use the SHA256Generator method that does not
      * generate a Hash object or cache the result.
@@ -737,7 +737,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * For both scenarios, this method encrypts the AES area using the given key, iv
+     * <p>For both scenarios, this method encrypts the AES area using the given key, iv
      * and making sure the resulting data is at least as long as the paddedSize and
      * also mod 16 bytes.  The contents of the encrypted data is:
      * <pre>
@@ -767,7 +767,7 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * Encrypt the AES area with the given key and IV, reserving the specified
+     * <p>Encrypt the AES area with the given key and IV, reserving the specified
      * number of bytes at the beginning of the result for the session tag prefix.
      *
      * @param data the plaintext to encrypt into the AES area

@@ -19,7 +19,7 @@ import net.i2p.router.tunnel.TunnelCreatorConfig;
 import org.junit.Test;
 
 /**
- * Concurrency tests for the test-deferral counters held on a tunnel.
+ * <p>Concurrency tests for the test-deferral counters held on a tunnel.
  *
  * <p>These counters are not bookkeeping - the value a bump returns is what the
  * caller compares against the cap, so a lost update is a round the budget
@@ -37,30 +37,30 @@ public class DeferralCounterConcurrencyTest {
     private static final long TIMEOUT_MS = 30000;
 
     /**
-     * One of the tunnel's deferral counters, so the same contention probe can
+     * <p>One of the tunnel's deferral counters, so the same contention probe can
      * run over all of them.
      */
     private interface Counter {
         /**
-         * Count one event.
+         * <p>Count one event.
          *
          * @return the count including this event, as the budget test sees it
          */
         int bump();
 
         /**
-         * The count without changing it.
+         * <p>The count without changing it.
          *
          * @return the count so far
          */
         int get();
     }
 
-    /** Runs the contention cases; it holds no state. */
+    /** <p>Runs the contention cases; it holds no state. */
     public DeferralCounterConcurrencyTest() {}
 
     /**
-     * A config with a mocked pool, enough for the counters, which need no
+     * <p>A config with a mocked pool, enough for the counters, which need no
      * router context.
      *
      * @return a config to drive the counters through
@@ -72,7 +72,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * Every bump from every thread must be counted exactly once, and, where the
+     * <p>Every bump from every thread must be counted exactly once, and, where the
      * counter's API hands back a number, no two bumps may return the same count.
      * Both halves are the budget test: a read-modify-write race on a plain int
      * fails here by dropping increments and by handing two rounds the same
@@ -126,7 +126,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The counter that bounds a paired-tunnel deferral before the pool is
+     * <p>The counter that bounds a paired-tunnel deferral before the pool is
      * rebuilt - the one whose return value is compared against
      * {@code TestJob.MAX_PARTNER_DEFERRALS}.
      *
@@ -142,7 +142,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The counter that bounds how long a busy GOOD tunnel may defer its test.
+     * <p>The counter that bounds how long a busy GOOD tunnel may defer its test.
      *
      * @throws Exception if a worker thread fails or does not finish
      */
@@ -156,7 +156,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The counter that bounds the rounds excused for a suspect partner leg.
+     * <p>The counter that bounds the rounds excused for a suspect partner leg.
      *
      * @throws Exception if a worker thread fails or does not finish
      */
@@ -170,7 +170,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The counter that bounds the rounds deferred for an implicated reply
+     * <p>The counter that bounds the rounds deferred for an implicated reply
      * partner, the weaker evidence and smaller budget of the two.
      *
      * @throws Exception if a worker thread fails or does not finish
@@ -185,7 +185,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The counter that terminates the wait when a paired pool never comes back.
+     * <p>The counter that terminates the wait when a paired pool never comes back.
      *
      * @throws Exception if a worker thread fails or does not finish
      */
@@ -199,7 +199,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The lifetime budget on how many rebuilds one tunnel may ask for. A lost
+     * <p>The lifetime budget on how many rebuilds one tunnel may ask for. A lost
      * increment here hands a persistently failing tunnel a rebuild allowance it
      * had already spent.
      *
@@ -215,7 +215,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The free passes a tunnel with recent verified traffic gets on test
+     * <p>The free passes a tunnel with recent verified traffic gets on test
      * failures. A lost increment is a pass that was never granted, which is how
      * a tunnel becomes immortal on the strength of a counter nobody counted.
      *
@@ -234,7 +234,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * The single-threaded contract the budgets are written against: a bump
+     * <p>The single-threaded contract the budgets are written against: a bump
      * returns the count including itself, a clear zeroes it, and a clear of one
      * counter leaves its neighbours alone.
      */
@@ -268,7 +268,7 @@ public class DeferralCounterConcurrencyTest {
     }
 
     /**
-     * {@code clearTestFailures()} is the promotion path back to GOOD and must
+     * <p>{@code clearTestFailures()} is the promotion path back to GOOD and must
      * drop the traffic-deferral wait with it, or a tunnel that proved itself
      * keeps deferring rounds it no longer needs to.
      */

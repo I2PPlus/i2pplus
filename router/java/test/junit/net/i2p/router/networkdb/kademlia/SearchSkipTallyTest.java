@@ -16,7 +16,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * The pure decisions behind a failed NetDb search's failure line: which reason
+ * <p>The pure decisions behind a failed NetDb search's failure line: which reason
  * words a passed-over candidate gets, and how the per-reason tally is laid out.
  * <p>
  * A live router wrote 89 LeaseSet lookup failures in 40 minutes, 28 of them dead
@@ -31,13 +31,13 @@ import org.junit.Test;
 public class SearchSkipTallyTest {
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      */
     public SearchSkipTallyTest() {}
 
     /**
-     * The words for one tallyable reason, spelled once per call site.
+     * <p>The words for one tallyable reason, spelled once per call site.
      *
      * @param reason one of the {@code SKIP_*} constants
      * @return the prose reason the failure line will carry
@@ -47,7 +47,7 @@ public class SearchSkipTallyTest {
     }
 
     /**
-     * A search that queried every candidate it considered writes no tally at all,
+     * <p>A search that queried every candidate it considered writes no tally at all,
      * so its failure line is byte-identical to the one written before the tally
      * existed.
      */
@@ -57,7 +57,7 @@ public class SearchSkipTallyTest {
     }
 
     /**
-     * One reason emits a flat total and one reason segment, with the count after
+     * <p>One reason emits a flat total and one reason segment, with the count after
      * the words rather than the words nested under the total's label.
      */
     @Test
@@ -69,7 +69,7 @@ public class SearchSkipTallyTest {
     }
 
     /**
-     * Several reasons keep the structure flat and parallel: one {@code Skipped}
+     * <p>Several reasons keep the structure flat and parallel: one {@code Skipped}
      * total, then one {@code key: value} segment per reason at the same level, in
      * constant-index order, and the total is the sum.
      */
@@ -93,7 +93,7 @@ public class SearchSkipTallyTest {
     }
 
     /**
-     * Every tallyable reason has its own words, capitalized like the rest of the
+     * <p>Every tallyable reason has its own words, capitalized like the rest of the
      * house log format, so a finding can be grepped for the reason and not for a
      * method name or an index.
      */
@@ -111,7 +111,7 @@ public class SearchSkipTallyTest {
     }
 
     /**
-     * An index outside the tallyable set names no reason rather than throwing, so
+     * <p>An index outside the tallyable set names no reason rather than throwing, so
      * a tally array that outgrows its constants cannot take the failure line - and
      * with it the search's whole report - down with it.
      */

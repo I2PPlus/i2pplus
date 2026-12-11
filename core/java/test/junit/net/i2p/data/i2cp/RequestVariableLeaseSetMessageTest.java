@@ -28,7 +28,7 @@ import net.i2p.data.MetaLease;
 import net.i2p.data.TunnelId;
 
 /**
- * The wire format of a variable LeaseSet request, and what happens when an
+ * <p>The wire format of a variable LeaseSet request, and what happens when an
  * endpoint arrives in someone else's encoding.
  * <p>
  * An RVLSM body is fixed-size: two bytes of session id, one count byte, then 44
@@ -43,15 +43,15 @@ import net.i2p.data.TunnelId;
  */
 public class RequestVariableLeaseSetMessageTest {
 
-    /** Bytes of a classic lease on the wire: gateway, tunnel id, end time. */
+    /** <p>Bytes of a classic lease on the wire: gateway, tunnel id, end time. */
     private static final int CLASSIC_LEASE_BYTES = 44;
 
-    /** Runs the wire-format checks; it holds no state. */
+    /** <p>Runs the wire-format checks; it holds no state. */
     public RequestVariableLeaseSetMessageTest() {
     }
 
     /**
-     * A digest filled with one byte, so each hash in a test is distinct.
+     * <p>A digest filled with one byte, so each hash in a test is distinct.
      *
      * @param b the byte to fill the digest with
      * @return a 32-byte hash
@@ -63,7 +63,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * A request for session 1 holding the given endpoints.
+     * <p>A request for session 1 holding the given endpoints.
      *
      * @param leases the endpoints to add
      * @return a request ready to write
@@ -78,7 +78,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * A classic lease, with everything set.
+     * <p>A classic lease, with everything set.
      *
      * @param gateway the hop to name
      * @param id the tunnel id at that hop
@@ -94,7 +94,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * An LS2 lease, whose own encoding is four bytes shorter.
+     * <p>An LS2 lease, whose own encoding is four bytes shorter.
      *
      * @param gateway the hop to name
      * @param id the tunnel id at that hop
@@ -110,7 +110,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * The message on the wire: four bytes of length, one type byte, then the body.
+     * <p>The message on the wire: four bytes of length, one type byte, then the body.
      *
      * @param msg the message to write
      * @return the bytes written
@@ -124,7 +124,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * The declared body length from the first four bytes of a written message.
+     * <p>The declared body length from the first four bytes of a written message.
      *
      * @param wire the message as written
      * @return the body length the frame declares
@@ -135,7 +135,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * One classic lease: 2 bytes of session, 1 count byte, 44 bytes of lease.
+     * <p>One classic lease: 2 bytes of session, 1 count byte, 44 bytes of lease.
      *
      * @throws Exception if the request cannot be written or read back
      */
@@ -147,7 +147,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * An LS2 lease goes out at the classic length. This is the regression: the
+     * <p>An LS2 lease goes out at the classic length. This is the regression: the
      * body used to come back four bytes short per lease, and the frame still
      * looked well-formed, so nothing downstream noticed.
      *
@@ -161,7 +161,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * What the client actually gets: the same gateway, tunnel id and expiry it
+     * <p>What the client actually gets: the same gateway, tunnel id and expiry it
      * was given. A short body shifts every field onto the next lease's bytes, so
      * a length check alone would not catch a mis-ordered encoding.
      *
@@ -184,7 +184,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * A millisecond expiry survives the copy. The LS2 encoding stores seconds,
+     * <p>A millisecond expiry survives the copy. The LS2 encoding stores seconds,
      * so a lease copied field for field keeps the exact expiry, while writing
      * the LS2 bytes and re-reading them would have rounded it.
      *
@@ -201,7 +201,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * The list holds what went on the wire: the endpoint is the classic form, not
+     * <p>The list holds what went on the wire: the endpoint is the classic form, not
      * the object that was handed in, and the object handed in is untouched.
      */
     @Test
@@ -217,7 +217,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * A classic lease is not copied - the request is the only holder and the
+     * <p>A classic lease is not copied - the request is the only holder and the
      * bytes are already right - and a meta lease cannot be copied at all, since
      * it has no tunnel id to read.
      */
@@ -230,7 +230,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * A meta lease cannot be expressed in this message, so it is refused rather
+     * <p>A meta lease cannot be expressed in this message, so it is refused rather
      * than written short. Truncating silently is what made the original bug
      * invisible: the frame parsed, and only the lease set was wrong.
      *
@@ -254,7 +254,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * Mixed endpoints still add up: 2 + 1 + 44 per lease.
+     * <p>Mixed endpoints still add up: 2 + 1 + 44 per lease.
      *
      * @throws Exception if the request cannot be written or read back
      */
@@ -267,7 +267,7 @@ public class RequestVariableLeaseSetMessageTest {
         assertEquals(4 + 1 + declaredLength(out), out.length);
     }
 
-    /** An endpoint that was never given is refused at the list, not at the wire. */
+    /** <p>An endpoint that was never given is refused at the list, not at the wire. */
     @Test
     public void nullEndpointIsRejected() {
         try {
@@ -279,7 +279,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * The base harness round-trip: a request built here must read back equal to
+     * <p>The base harness round-trip: a request built here must read back equal to
      * itself, which is what every other message test in this package checks.
      *
      * @throws Exception if the request cannot be written or read back
@@ -298,7 +298,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * A request with no endpoints writes the two-byte header and the zero count.
+     * <p>A request with no endpoints writes the two-byte header and the zero count.
      *
      * @throws Exception if the request cannot be written or read back
      */
@@ -311,7 +311,7 @@ public class RequestVariableLeaseSetMessageTest {
     }
 
     /**
-     * Reading a body that names more leases than it holds fails cleanly.
+     * <p>Reading a body that names more leases than it holds fails cleanly.
      *
      * @throws Exception if the request cannot be written or read back
      */

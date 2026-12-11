@@ -9,7 +9,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The words StoreJob writes when a DbStore found no tunnel to go out on.
+ * <p>The words StoreJob writes when a DbStore found no tunnel to go out on.
  *
  * <p>A deferred store is retried a second later, so the row is read many times per
  * minute by someone trying to find out which pool drained. What the row has to
@@ -20,14 +20,14 @@ import org.junit.Test;
 public class StoreJobNoTunnelTest {
 
     /**
-     * Test case for the two pure helpers that build a store failure entry. Nothing
+     * <p>Test case for the two pure helpers that build a store failure entry. Nothing
      * is held, so each case calls a static helper directly.
      */
     public StoreJobNoTunnelTest() {
     }
 
     /**
-     * A client pool names itself and the direction that came back empty, and its
+     * <p>A client pool names itself and the direction that came back empty, and its
      * counts say whether it is rebuilding.
      */
     @Test
@@ -44,7 +44,7 @@ public class StoreJobNoTunnelTest {
     }
 
     /**
-     * The inbound direction is reported as inbound, not folded into one wording
+     * <p>The inbound direction is reported as inbound, not folded into one wording
      * that leaves the reader to guess which leg was missing.
      */
     @Test
@@ -54,7 +54,7 @@ public class StoreJobNoTunnelTest {
     }
 
     /**
-     * A destination with no pool at all is a different finding from a pool with no
+     * <p>A destination with no pool at all is a different finding from a pool with no
      * tunnels in it, and it is named by the destination, because there is no pool
      * to name.
      */
@@ -71,7 +71,7 @@ public class StoreJobNoTunnelTest {
     }
 
     /**
-     * The exploratory pool already carries the direction in its own name, so the
+     * <p>The exploratory pool already carries the direction in its own name, so the
      * direction is not repeated after it, and there is only one such pool.
      */
     @Test
@@ -83,7 +83,7 @@ public class StoreJobNoTunnelTest {
     }
 
     /**
-     * A store that is tried again later and a store that is over are different
+     * <p>A store that is tried again later and a store that is over are different
      * findings, and the entry says which one happened.
      */
     @Test
@@ -97,7 +97,7 @@ public class StoreJobNoTunnelTest {
     }
 
     /**
-     * The shape of the entry: the arrow sits between the finding and its cause,
+     * <p>The shape of the entry: the arrow sits between the finding and its cause,
      * the peer is a bracketed six-character router hash, every value carries its
      * key, and no rendered line runs past the house limit.
      */
@@ -127,7 +127,7 @@ public class StoreJobNoTunnelTest {
     }
 
     /**
-     * A hash the netdb does not hold, padded to length so no context is needed to
+     * <p>A hash the netdb does not hold, padded to length so no context is needed to
      * make one.
      *
      * @param tag distinct bytes per caller

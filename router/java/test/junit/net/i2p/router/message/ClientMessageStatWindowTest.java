@@ -11,7 +11,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * Tests that the client send-path stats carry the periods the router's
+ * <p>Tests that the client send-path stats carry the periods the router's
  * congestion tuner samples.
  *
  * <p>{@code Tuner.getAdditionalStatHourly()} reads
@@ -32,7 +32,7 @@ public class ClientMessageStatWindowTest {
     private static final String FOUND_LOOKUP = "client.leaseSetFoundRemoteTime";
 
     /**
-     * JUnit creates one instance per test method; each case builds its own
+     * <p>JUnit creates one instance per test method; each case builds its own
      * stat manager, so the instance holds no state.
      */
     public ClientMessageStatWindowTest() {
@@ -45,7 +45,7 @@ public class ClientMessageStatWindowTest {
     }
 
     /**
-     * The lookup-time stats carry both periods the tuner reads - the 60-second
+     * <p>The lookup-time stats carry both periods the tuner reads - the 60-second
      * window for the direct cross-reference and the hour for the trend one.
      */
     @Test
@@ -62,7 +62,7 @@ public class ClientMessageStatWindowTest {
     }
 
     /**
-     * A sample published by a failing LeaseSet lookup reaches the hourly
+     * <p>A sample published by a failing LeaseSet lookup reaches the hourly
      * window the trend cross-reference reads.
      */
     @Test
@@ -77,7 +77,7 @@ public class ClientMessageStatWindowTest {
     }
 
     /**
-     * Pins the failure mode: the same stat registered with only the 60-second
+     * <p>Pins the failure mode: the same stat registered with only the 60-second
      * period yields null where the hourly cross-reference looks, while the
      * minute period still reads as if the stat were healthy.
      */
@@ -92,7 +92,7 @@ public class ClientMessageStatWindowTest {
     }
 
     /**
-     * A second registration against the same manager must not replace the stat
+     * <p>A second registration against the same manager must not replace the stat
      * or truncate its periods.
      */
     @Test

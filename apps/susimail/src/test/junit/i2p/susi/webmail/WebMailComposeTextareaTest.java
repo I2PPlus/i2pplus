@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the message body box of the compose form.
+ * <p>Tests the message body box of the compose form.
  *
  * <p>The defect: every other field of that form - To, Cc, Bcc, Subject - is
  * escaped on its way into the page, and the body was not. A reply quotes the
@@ -21,19 +21,19 @@ import org.junit.Test;
  */
 public class WebMailComposeTextareaTest {
 
-    /** The body that closes the box early if it is written raw. */
+    /** <p>The body that closes the box early if it is written raw. */
     private static final String CLOSING_BODY =
             "On 1 Jan, Susi wrote:\n> </textarea><img src=x onerror=alert(1)>\n> hi";
 
     /**
-     * A fixture group for the compose body box; it holds no state.
+     * <p>A fixture group for the compose body box; it holds no state.
      *
      * @since 0.9.72+
      */
     public WebMailComposeTextareaTest() {}
 
     /**
-     * The regression: markup in a quoted reply is shown as text, and the box keeps
+     * <p>The regression: markup in a quoted reply is shown as text, and the box keeps
      * exactly one closing tag - the one we wrote.
      */
     @Test
@@ -46,7 +46,7 @@ public class WebMailComposeTextareaTest {
     }
 
     /**
-     * The box still names its field and carries the configured size, so escaping
+     * <p>The box still names its field and carries the configured size, so escaping
      * the body did not break the form.
      */
     @Test
@@ -59,7 +59,7 @@ public class WebMailComposeTextareaTest {
     }
 
     /**
-     * The size comes from the configuration page, which takes any integer, and the
+     * <p>The size comes from the configuration page, which takes any integer, and the
      * key can also be set to 0 or a negative number by hand. A browser draws no box
      * at all for those, so both dimensions are floored.
      */
@@ -73,7 +73,7 @@ public class WebMailComposeTextareaTest {
     }
 
     /**
-     * A size above the floor is used as configured, however large, so the floor is
+     * <p>A size above the floor is used as configured, however large, so the floor is
      * not a cap.
      */
     @Test
@@ -84,7 +84,7 @@ public class WebMailComposeTextareaTest {
     }
 
     /**
-     * A draft that has no body yet, or a session with nothing to show, gives an
+     * <p>A draft that has no body yet, or a session with nothing to show, gives an
      * empty box rather than the text "null".
      */
     @Test
@@ -94,7 +94,7 @@ public class WebMailComposeTextareaTest {
     }
 
     /**
-     * Ordinary text - the case every user hits - is escaped only where a character
+     * <p>Ordinary text - the case every user hits - is escaped only where a character
      * starts markup or an entity, and keeps its line breaks, since a textarea
      * shows them as typed.
      */
@@ -107,7 +107,7 @@ public class WebMailComposeTextareaTest {
     }
 
     /**
-     * The text between the tags.
+     * <p>The text between the tags.
      *
      * @param html the element as written
      * @return what the browser shows in the box

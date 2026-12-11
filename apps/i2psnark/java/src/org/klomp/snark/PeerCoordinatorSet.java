@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.crypto.SHA1Hash;
 
 /**
- * Thread-safe collection for managing PeerCoordinator instances across multiple torrents.
+ * <p>Thread-safe collection for managing PeerCoordinator instances across multiple torrents.
  *
  * <p>This class provides a centralized registry for PeerCoordinator objects, enabling the
  * multi-torrent functionality in I2PSnark. It is primarily used by:
@@ -26,18 +26,18 @@ import net.i2p.crypto.SHA1Hash;
  * @since 0.9.2
  */
 class PeerCoordinatorSet implements Iterable<PeerCoordinator> {
-    /** Keyed by the info hash of the torrent each coordinator works on. */
+    /** <p>Keyed by the info hash of the torrent each coordinator works on. */
     private final Map<SHA1Hash, PeerCoordinator> _coordinators;
 
     /**
-     * Creates a new empty PeerCoordinatorSet.
+     * <p>Creates a new empty PeerCoordinatorSet.
      */
     public PeerCoordinatorSet() {
         _coordinators = new ConcurrentHashMap<>();
     }
 
     /**
-     * Returns an iterator over all registered coordinators.
+     * <p>Returns an iterator over all registered coordinators.
      *
      * @return iterator of PeerCoordinator instances
      */
@@ -46,7 +46,7 @@ class PeerCoordinatorSet implements Iterable<PeerCoordinator> {
     }
 
     /**
-     * Register a coordinator for its torrent's info hash.
+     * <p>Register a coordinator for its torrent's info hash.
      *
      * @param coordinator the peer coordinator, filed under its torrent's info hash
      */
@@ -55,7 +55,7 @@ class PeerCoordinatorSet implements Iterable<PeerCoordinator> {
     }
 
     /**
-     * Unregister a coordinator.
+     * <p>Unregister a coordinator.
      *
      * @param coordinator the peer coordinator to unregister, matched on its torrent's info hash
      */
@@ -64,6 +64,7 @@ class PeerCoordinatorSet implements Iterable<PeerCoordinator> {
     }
 
     /**
+     * <p>
      * Whether any other live, non-halted coordinator is registered. Consulted before dropping the
      * shared I2CP session in single-destination mode, where every torrent runs on one session and
      * one torrent tearing it down strands the rest.
@@ -85,7 +86,7 @@ class PeerCoordinatorSet implements Iterable<PeerCoordinator> {
     }
 
     /**
-     * Look up the coordinator handling a torrent.
+     * <p>Look up the coordinator handling a torrent.
      *
      * @param infoHash the 20-byte info hash to look up
      * @return the coordinator running that torrent, or null if there is none

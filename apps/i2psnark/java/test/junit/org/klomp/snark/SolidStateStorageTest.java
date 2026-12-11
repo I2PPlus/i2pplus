@@ -17,7 +17,7 @@ import net.i2p.util.FileUtil;
 import org.junit.Test;
 
 /**
- * Tests for deciding whether the storage a torrent writes to is solid state. A file extended to
+ * <p>Tests for deciding whether the storage a torrent writes to is solid state. A file extended to
  * its full length is later written full of zeros to un-sparses it, which defragments a spinning
  * disk and buys nothing on a flash device while costing the file's whole length in writes. The
  * kernel knows which device a directory sits on and whether that device spins, so snark asks it
@@ -27,31 +27,31 @@ import org.junit.Test;
  */
 public class SolidStateStorageTest {
 
-    /** A tmpfs, which has no queue and therefore no answer. */
+    /** <p>A tmpfs, which has no queue and therefore no answer. */
     private static final String TMPFS = "34 46 0:30 / /run rw,nosuid,nodev shared:13 - "
                                         + "tmpfs tmpfs rw,size=39070128k,inode64";
 
-    /** The root filesystem, on a partition of a solid state NVMe disk. */
+    /** <p>The root filesystem, on a partition of a solid state NVMe disk. */
     private static final String ROOT = "46 1 259:4 / / rw,noatime shared:1 - ext4 "
                                        + "/dev/nvme0n1p1 rw,errors=remount-ro";
 
-    /** A separate data partition on a spinning disk. */
+    /** <p>A separate data partition on a spinning disk. */
     private static final String DATA = "51 46 253:0 / /home/i2p/data rw,relatime shared:1 - "
                                        + "ext4 /dev/dm-0 rw";
 
-    /** A mount whose name starts with another mount's name. */
+    /** <p>A mount whose name starts with another mount's name. */
     private static final String DATABASE = "52 46 8:1 / /database rw shared:1 - ext4 "
                                            + "/dev/sda1 rw";
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public SolidStateStorageTest() {}
 
     /**
-     * The most specific mount holding the path wins, and a path under no listed mount has no
+     * <p>The most specific mount holding the path wins, and a path under no listed mount has no
      * device.
      */
     @Test
@@ -64,7 +64,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * A mount holds a path by whole path elements only, so a directory whose name merely starts
+     * <p>A mount holds a path by whole path elements only, so a directory whose name merely starts
      * with a mount point is not inside it, and when two mounts do hold a path the more specific
      * one wins.
      */
@@ -79,7 +79,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * A malformed or unrelated line names no device and is skipped rather than read as one.
+     * <p>A malformed or unrelated line names no device and is skipped rather than read as one.
      */
     @Test
     public void testALineWithoutADeviceNumberIsSkipped() {
@@ -88,7 +88,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * The kernel writes one digit; anything else is not an answer.
+     * <p>The kernel writes one digit; anything else is not an answer.
      */
     @Test
     public void testTheRotationalFlagParsesOnlyTheKernelValues() {
@@ -102,7 +102,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * A device we cannot name, or one the kernel does not list, has no answer, and no answer is
+     * <p>A device we cannot name, or one the kernel does not list, has no answer, and no answer is
      * not read as solid state.
      */
     @Test
@@ -116,7 +116,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * On a real Linux host, every mount backed by a block device answers whether it spins,
+     * <p>On a real Linux host, every mount backed by a block device answers whether it spins,
      * including a partition, which has no queue of its own and is answered by the disk under it.
      *
      * @throws Exception if the mount table cannot be read
@@ -142,7 +142,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * A real directory resolves to a device, so the check is not reading a path that never
+     * <p>A real directory resolves to a device, so the check is not reading a path that never
      * matches a mount.
      *
      * @throws Exception if the directory or the mount table cannot be read
@@ -158,7 +158,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * Only a file that was empty before we extended it, on a device that spins, with
+     * <p>Only a file that was empty before we extended it, on a device that spins, with
      * preallocation configured on, gets written full of zeros.
      */
     @Test
@@ -172,7 +172,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * A storage asks about the device its own data directory sits on, and reaches the same
+     * <p>A storage asks about the device its own data directory sits on, and reaches the same
      * answer the mount table gives for that directory - so the check is wired to the real
      * device, not to a guess.
      *
@@ -201,7 +201,7 @@ public class SolidStateStorageTest {
     }
 
     /**
-     * The bencoded bytes of a torrent with that many pieces, all zero hashes.
+     * <p>The bencoded bytes of a torrent with that many pieces, all zero hashes.
      *
      * @param pieces how many pieces the torrent is cut into
      * @return the metainfo bytes

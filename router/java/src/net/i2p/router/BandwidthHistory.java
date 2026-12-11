@@ -19,7 +19,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Records live bandwidth samples every second for the minigraph.
+ * <p>Records live bandwidth samples every second for the minigraph.
  * Maintains a 1200-entry ring buffer (20 min at 1s resolution) and
  * flushes to /tmp/i2p-bandwidth.dat every 60 seconds so data survives
  * page refreshes and router restarts.
@@ -32,43 +32,43 @@ import net.i2p.util.SimpleTimer2;
  */
 public class BandwidthHistory extends SimpleTimer2.TimedEvent {
 
-    /** Buffer: 1200 entries = 20 min at 1s. */
+    /** <p>Buffer: 1200 entries = 20 min at 1s. */
     public static final int CAPACITY = 1200;
-    /** Sample once per second. */
+    /** <p>Sample once per second. */
     public static final long SAMPLE_INTERVAL = 1000;
-    /** Flush to disk every 60s. */
+    /** <p>Flush to disk every 60s. */
     private static final long FLUSH_INTERVAL = 60 * 1000;
-    /** Discard file data older than 30 min. */
+    /** <p>Discard file data older than 30 min. */
     private static final long MAX_FILE_AGE = 30L * 60 * 1000;
-    /** Splits a saved history line on the commas. */
+    /** <p>Splits a saved history line on the commas. */
     private static final Pattern COMMA_SPLIT = Pattern.compile(",");
-    /** File holding the bandwidth history. */
+    /** <p>File holding the bandwidth history. */
     private static final String FILE_NAME = "i2p-bandwidth.dat";
 
-    /** The one history in use. */
+    /** <p>The one history in use. */
     private static BandwidthHistory instance;
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _ctx;
-    /** The saved times of the samples. */
+    /** <p>The saved times of the samples. */
     private final long[] _timestamps;
-    /** The saved received byte counts. */
+    /** <p>The saved received byte counts. */
     private final long[] _rx;
-    /** The saved sent byte counts. */
+    /** <p>The saved sent byte counts. */
     private final long[] _tx;
-    /** Most samples held at once. */
+    /** <p>Most samples held at once. */
     private final int _capacity;
-    /** File the history is saved to. */
+    /** <p>File the history is saved to. */
     private final File _file;
-    /** Index of the oldest sample. */
+    /** <p>Index of the oldest sample. */
     private int _head;
-    /** Number of samples stored. */
+    /** <p>Number of samples stored. */
     private int _count;
-    /** When the history is saved next. */
+    /** <p>When the history is saved next. */
     private long _nextFlush;
 
     /**
-     * Create a bandwidth history.
+     * <p>Create a bandwidth history.
      * @param ctx may be null in unit tests
      */
     public BandwidthHistory(RouterContext ctx) {
@@ -88,7 +88,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The singleton instance.
+     * <p>The singleton instance.
      * @return the singleton, or null if not yet created
      */
     public static BandwidthHistory getInstance() {
@@ -96,7 +96,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Report how many samples fit before the oldest is overwritten.
+     * <p>Report how many samples fit before the oldest is overwritten.
      * @return the capacity in samples, currently always 1200
      */
     public int getCapacity() {
@@ -104,7 +104,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Sample bandwidth limiter and record.  Reschedules itself at 1s.
+     * <p>Sample bandwidth limiter and record.  Reschedules itself at 1s.
      */
     @Override
     public void timeReached() {
@@ -124,7 +124,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Add a sample to the ring buffer.
+     * <p>Add a sample to the ring buffer.
      *
      * @param rx the receive bandwidth in Bps
      * @param tx the transmit bandwidth in Bps
@@ -145,7 +145,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Report how many samples the buffer currently holds.
+     * <p>Report how many samples the buffer currently holds.
      * @return a count from 0 to the capacity, inclusive
      */
     public synchronized int getCount() {
@@ -153,7 +153,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Return the last {@code n} receive values as a comma-separated string.
+     * <p>Return the last {@code n} receive values as a comma-separated string.
      * Oldest value first, most recent last.  Empty string if no data.
      *
      * @param n the number of values to return
@@ -164,7 +164,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Return the last {@code n} send values as a comma-separated string.
+     * <p>Return the last {@code n} send values as a comma-separated string.
      * Oldest value first, most recent last.  Empty string if no data.
      *
      * @param n the number of values to return
@@ -175,7 +175,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Write the ring buffer to disk.
+     * <p>Write the ring buffer to disk.
      */
     synchronized void save() {
         if (_count == 0) {return;}
@@ -200,7 +200,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Load the ring buffer from disk.  Discards data older than MAX_FILE_AGE.
+     * <p>Load the ring buffer from disk.  Discards data older than MAX_FILE_AGE.
      */
     private synchronized void load() {
         if (!_file.exists()) {return;}
@@ -244,7 +244,7 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Build a comma-separated string of the last n values from the given array.
+     * <p>Build a comma-separated string of the last n values from the given array.
      * Must be called under synchronized(this).
      *
      * @param n how many of the most recent samples to include; 0 or less returns an empty string

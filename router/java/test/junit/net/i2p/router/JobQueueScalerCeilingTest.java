@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The ceiling on the runner count: what the operator asked for, what the heap
+ * <p>The ceiling on the runner count: what the operator asked for, what the heap
  * can carry, and what the CPU can actually run.
  *
  * <p>The configured value used to be read once in the constructor and never
@@ -18,18 +18,18 @@ import org.junit.Test;
  */
 public class JobQueueScalerCeilingTest {
 
-    /** Bytes estimated per runner thread, the divisor every memory term uses. */
+    /** <p>Bytes estimated per runner thread, the divisor every memory term uses. */
     private static final long PER_RUNNER = 2L * 1024 * 1024;
 
     /**
-     * The ceiling's cases. Every case calls the static decision, so the
+     * <p>The ceiling's cases. Every case calls the static decision, so the
      * instance holds no state and needs no router or job queue.
      */
     public JobQueueScalerCeilingTest() {
     }
 
     /**
-     * A 512MB heap with 256MB free and 16 cores, asking for 12 runners: the
+     * <p>A 512MB heap with 256MB free and 16 cores, asking for 12 runners: the
      * operator's doubling is the binding term at 24, well under 25 from the
      * heap, 64 from the free memory and 32 from the cores.
      */
@@ -41,7 +41,7 @@ public class JobQueueScalerCeilingTest {
     }
 
     /**
-     * A small heap caps the count below what was asked for: 64MB of heap
+     * <p>A small heap caps the count below what was asked for: 64MB of heap
      * carries 3 runners at the 10% share, against 24 from the config.
      */
     @Test
@@ -52,7 +52,7 @@ public class JobQueueScalerCeilingTest {
     }
 
     /**
-     * Half of what is still free is what runners may claim, so a heap that has
+     * <p>Half of what is still free is what runners may claim, so a heap that has
      * filled up pulls the ceiling down even on a machine with plenty of cores.
      */
     @Test
@@ -68,7 +68,7 @@ public class JobQueueScalerCeilingTest {
     }
 
     /**
-     * Past two threads per core the context switches cost more than the extra
+     * <p>Past two threads per core the context switches cost more than the extra
      * runner earns, so the cores cap the count however much heap there is.
      */
     @Test
@@ -78,7 +78,7 @@ public class JobQueueScalerCeilingTest {
     }
 
     /**
-     * A machine with few cores still gets the standing floor of 16, the same
+     * <p>A machine with few cores still gets the standing floor of 16, the same
      * floor {@link JobQueue#getMaxRunnerCount()} applies, so the scaler and the
      * queue cannot disagree about how many runners may exist.
      */
@@ -90,7 +90,7 @@ public class JobQueueScalerCeilingTest {
     }
 
     /**
-     * The minimum is not something the scaler may trade away: a heap that
+     * <p>The minimum is not something the scaler may trade away: a heap that
      * cannot afford it still gets it.
      */
     @Test
@@ -100,7 +100,7 @@ public class JobQueueScalerCeilingTest {
     }
 
     /**
-     * A heap with nothing free has no room for runners at all, and the answer
+     * <p>A heap with nothing free has no room for runners at all, and the answer
      * is the minimum rather than zero or a negative count.
      */
     @Test
@@ -110,7 +110,7 @@ public class JobQueueScalerCeilingTest {
     }
 
     /**
-     * The divisor is 2MB per runner, so the memory terms land on whole runners
+     * <p>The divisor is 2MB per runner, so the memory terms land on whole runners
      * and never round up into a thread the heap cannot hold.
      */
     @Test

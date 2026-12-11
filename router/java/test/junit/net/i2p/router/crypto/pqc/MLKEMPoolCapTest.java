@@ -11,7 +11,7 @@ import net.i2p.crypto.EncType;
 import org.junit.Test;
 
 /**
- * Tests the byte budget that bounds the ML-KEM precalc pool.
+ * <p>Tests the byte budget that bounds the ML-KEM precalc pool.
  * <p>
  * A pooled keypair is about 4 KB, and the pool is bounded by a byte budget, not
  * by the queue's hard maximum. The demand-driven resize bounded itself against
@@ -27,7 +27,7 @@ public class MLKEMPoolCapTest {
     private static final int CAP = MLKEMKeyFactory.BYTE_CAP;
 
     /**
-     * The cap really is the byte budget: it is the budget divided by the size of
+     * <p>The cap really is the byte budget: it is the budget divided by the size of
      * one pooled keypair, and it is well below the queue's hard maximum.
      */
     @Test
@@ -39,7 +39,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * Demand cannot take the pool past the budget, however much of it there is.
+     * <p>Demand cannot take the pool past the budget, however much of it there is.
      * This is the regression: the resize used to allow 32768 pairs here.
      */
     @Test
@@ -49,7 +49,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * Demand below the budget is honoured as asked - the cap is a ceiling, not a
+     * <p>Demand below the budget is honoured as asked - the cap is a ceiling, not a
      * target, so a quiet router does not prebuild 4096 keypairs.
      */
     @Test
@@ -58,7 +58,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * With no demand the pool still keeps its floor plus the four-pair margin,
+     * <p>With no demand the pool still keeps its floor plus the four-pair margin,
      * so a resize to zero demand cannot starve the next burst.
      */
     @Test
@@ -68,7 +68,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * A configured minimum above the budget must not smuggle the pool past it by
+     * <p>A configured minimum above the budget must not smuggle the pool past it by
      * way of the floor - the floor is capped too.
      */
     @Test
@@ -78,7 +78,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * The result never exceeds the cap for any combination of floor and demand.
+     * <p>The result never exceeds the cap for any combination of floor and demand.
      */
     @Test
     public void testCapHoldsAcrossTheInputRange() {
@@ -95,7 +95,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * The resize itself, not only the helper it calls: a huge demand must not
+     * <p>The resize itself, not only the helper it calls: a huge demand must not
      * leave the pool above the byte budget. This is the exact path the Tuner
      * runs every 15 seconds.
      *
@@ -123,7 +123,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * The Tuner's manual override is bounded by the same budget as demand, so
+     * <p>The Tuner's manual override is bounded by the same budget as demand, so
      * setting a huge maximum cannot bypass the cap either.
      */
     @Test
@@ -140,7 +140,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * The constructor applies the byte budget as well, not only the Tuner's
+     * <p>The constructor applies the byte budget as well, not only the Tuner's
      * refresh. A configured maximum above the budget used to survive
      * construction, so the budget only started bounding the pool at the first
      * refreshPoolSize() call fifteen seconds later. The floor is pinned low as
@@ -169,7 +169,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * A configured maximum below the budget is honoured as asked, which is what
+     * <p>A configured maximum below the budget is honoured as asked, which is what
      * keeps the assertion above from being a test of a property nobody read.
      */
     @Test
@@ -195,7 +195,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * Puts a system property back the way the test found it.
+     * <p>Puts a system property back the way the test found it.
      *
      * @param key the property name to restore
      * @param saved the value read before the test overwrote it, null when it was unset
@@ -208,7 +208,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * A Tuner-set floor cannot breach the budget either, and a refresh over that
+     * <p>A Tuner-set floor cannot breach the budget either, and a refresh over that
      * floor cannot add its way back past it.
      */
     @Test
@@ -228,7 +228,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * The floor is capped, so the "at least min + 4" margin in the resize cannot
+     * <p>The floor is capped, so the "at least min + 4" margin in the resize cannot
      * add a four-pair overshoot on top of a floor already at the budget.
      */
     @Test
@@ -239,7 +239,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * A shrink under memory pressure cannot lift the ceiling past the budget on
+     * <p>A shrink under memory pressure cannot lift the ceiling past the budget on
      * its way back down. With the floor already at the cap, the shrink's floor
      * used to be min + 4 - four pairs over the budget.
      */
@@ -251,7 +251,7 @@ public class MLKEMPoolCapTest {
     }
 
     /**
-     * Away from the cap the shrink really shrinks, and no pressure leaves the
+     * <p>Away from the cap the shrink really shrinks, and no pressure leaves the
      * ceiling alone - the cap is not a ratchet that only ever holds.
      */
     @Test

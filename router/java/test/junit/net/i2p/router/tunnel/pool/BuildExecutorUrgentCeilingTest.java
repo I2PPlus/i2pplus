@@ -18,7 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The urgency lift on the concurrent-build ceiling. The lift used to be written
+ * <p>The urgency lift on the concurrent-build ceiling. The lift used to be written
  * into the static configured ceiling, and nothing ever lowered it again: one
  * burst of expiry-urgent pools left the router permanently above its Tuner
  * setting, and the throttle's restore step then ramped back up to the elevated
@@ -32,9 +32,9 @@ import org.junit.Test;
  */
 public class BuildExecutorUrgentCeilingTest {
 
-    /** BuildExecutor's private absolute ceiling; bounds how far one pass can lift. */
+    /** <p>BuildExecutor's private absolute ceiling; bounds how far one pass can lift. */
     private static final int MAX_BUILD_CONCURRENCY = 96;
-    /** The lowest ceiling setMaxConcurrentBuilds() accepts. */
+    /** <p>The lowest ceiling setMaxConcurrentBuilds() accepts. */
     private static final int MIN_BUILD_CONCURRENCY = 8;
 
     private RouterContext _ctx;
@@ -54,7 +54,7 @@ public class BuildExecutorUrgentCeilingTest {
     }
 
     /**
-     * A pool holding {@code nearExpiry} leases inside the pre-build window.
+     * <p>A pool holding {@code nearExpiry} leases inside the pre-build window.
      *
      * @param nearExpiry the value getNearExpiryCount() reports from now on; 0
      *                   means a pool with nothing urgent to rebuild
@@ -67,7 +67,7 @@ public class BuildExecutorUrgentCeilingTest {
     }
 
     /**
-     * {@code n} pools that each hold a lease about to expire.
+     * <p>{@code n} pools that each hold a lease about to expire.
      *
      * @param n the number of pools to create, each reporting one near-expiry
      *          lease
@@ -84,7 +84,7 @@ public class BuildExecutorUrgentCeilingTest {
         return new BuildExecutor(_ctx, new TunnelPoolManager(_ctx), new GhostPeerManager(_ctx));
     }
 
-    /** With nothing urgent the pass ceiling is just the adaptive one. */
+    /** <p>With nothing urgent the pass ceiling is just the adaptive one. */
     @Test
     public void testNoUrgencyNoLift() {
         BuildExecutor exec = newBuildExecutor();
@@ -94,7 +94,7 @@ public class BuildExecutorUrgentCeilingTest {
         assertEquals(base, exec.getUrgentMaxConcurrentBuilds());
     }
 
-    /** Expiry-urgent demand does lift the ceiling - the precondition the rest needs. */
+    /** <p>Expiry-urgent demand does lift the ceiling - the precondition the rest needs. */
     @Test
     public void testUrgencyLiftsTheCeiling() {
         BuildExecutor exec = newBuildExecutor();
@@ -106,7 +106,7 @@ public class BuildExecutorUrgentCeilingTest {
     }
 
     /**
-     * The regression: the lift must not be written into the static configured
+     * <p>The regression: the lift must not be written into the static configured
      * ceiling, where it would outlive the urgency that caused it.
      */
     @Test
@@ -119,7 +119,7 @@ public class BuildExecutorUrgentCeilingTest {
     }
 
     /**
-     * The lift decays on its own: the next pass without urgent demand is back at
+     * <p>The lift decays on its own: the next pass without urgent demand is back at
      * the adaptive ceiling. This is what the static ratchet could not do.
      */
     @Test
@@ -134,7 +134,7 @@ public class BuildExecutorUrgentCeilingTest {
         assertEquals(exec.getAdaptiveMaxConcurrentBuilds(), exec.getUrgentMaxConcurrentBuilds());
     }
 
-    /** Many urgent passes in a row still never ratchet the configured ceiling up. */
+    /** <p>Many urgent passes in a row still never ratchet the configured ceiling up. */
     @Test
     public void testRepeatedUrgentPassesNeverRatchetTheStatic() {
         BuildExecutor exec = newBuildExecutor();
@@ -143,7 +143,7 @@ public class BuildExecutorUrgentCeilingTest {
         assertEquals(MIN_BUILD_CONCURRENCY, BuildExecutor.getMaxConcurrentBuilds());
     }
 
-    /** The lift is bounded, however many pools are urgent. */
+    /** <p>The lift is bounded, however many pools are urgent. */
     @Test
     public void testLiftIsBounded() {
         BuildExecutor exec = newBuildExecutor();
@@ -153,7 +153,7 @@ public class BuildExecutorUrgentCeilingTest {
         assertEquals(MAX_BUILD_CONCURRENCY, ceiling);
     }
 
-    /** Ordinary deficit - pools below target but not near expiry - never lifts. */
+    /** <p>Ordinary deficit - pools below target but not near expiry - never lifts. */
     @Test
     public void testOrdinaryDeficitDoesNotLift() {
         BuildExecutor exec = newBuildExecutor();

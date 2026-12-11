@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for the pumper loop-rate normalisation behind {@code ntcp.pumperLoopsPerSecond} and
+ * <p>Tests for the pumper loop-rate normalisation behind {@code ntcp.pumperLoopsPerSecond} and
  * {@code ntcp.pumperIdleLoops}.
  *
  * <p>Why this exists. Both stats are documented as a rate ("loops/s") and the graph page
@@ -99,7 +99,7 @@ public class EventPumperRateTest {
     /////////////// what actually reaches the stat manager
 
     /**
-     * Records what would be published, standing in for StatManager.
+     * <p>Records what would be published, standing in for StatManager.
      *
      * @param loopCount total pumper iterations counted in the window
      * @param idleLoopCount the no-work pumper iterations counted in the window

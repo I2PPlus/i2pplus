@@ -3,17 +3,17 @@ package org.bouncycastle.crypto;
 import org.bouncycastle.crypto.params.AsymmetricKeyParameter;
 
 /**
- * A holding class for public/private parameter pairs.
+ * <p>A holding class for public/private parameter pairs.
  */
 public class AsymmetricCipherKeyPair
 {
-    /** The public key's parameters. */
+    /** <p>The public key's parameters. */
     private AsymmetricKeyParameter    publicParam;
-    /** The private key's parameters. */
+    /** <p>The private key's parameters. */
     private AsymmetricKeyParameter    privateParam;
 
     /**
-     * Creates a key pair from its parts.
+     * <p>Creates a key pair from its parts.
      *
      * @param publicParam a public key parameters object.
      * @param privateParam the corresponding private key parameters.
@@ -27,7 +27,7 @@ public class AsymmetricCipherKeyPair
     }
 
     /**
-     * Creates a key pair from its parts.
+     * <p>Creates a key pair from its parts.
      *
      * @param publicParam a public key parameters object.
      * @param privateParam the corresponding private key parameters.
@@ -42,7 +42,7 @@ public class AsymmetricCipherKeyPair
     }
 
     /**
-     * Return the public key parameters.
+     * <p>Return the public key parameters.
      *
      * @return the public key parameters.
      */
@@ -52,7 +52,7 @@ public class AsymmetricCipherKeyPair
     }
 
     /**
-     * Return the private key parameters.
+     * <p>Return the private key parameters.
      *
      * @return the private key parameters.
      */

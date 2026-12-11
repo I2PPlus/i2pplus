@@ -22,11 +22,11 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.google.zxing.qrcode.decoder.Version;
 
 /**
- * Utility class for QR code matrix operations.
+ * <p>Utility class for QR code matrix operations.
  */
 final class MatrixUtil {
 
-  /** The 7 by 7 position detection pattern. */
+  /** <p>The 7 by 7 position detection pattern. */
   private static final int[][] POSITION_DETECTION_PATTERN = {
       {1, 1, 1, 1, 1, 1, 1},
       {1, 0, 0, 0, 0, 0, 1},
@@ -37,7 +37,7 @@ final class MatrixUtil {
       {1, 1, 1, 1, 1, 1, 1},
   };
 
-  /** The 5 by 5 position adjustment pattern. */
+  /** <p>The 5 by 5 position adjustment pattern. */
   private static final int[][] POSITION_ADJUSTMENT_PATTERN = {
       {1, 1, 1, 1, 1},
       {1, 0, 0, 0, 1},
@@ -47,7 +47,7 @@ final class MatrixUtil {
   };
 
   /**
-   * The adjustment pattern centers, by version, from JISX 0510,
+   * <p>The adjustment pattern centers, by version, from JISX 0510,
    * with the coordinates doubled.
    */
   private static final int[][] POSITION_ADJUSTMENT_PATTERN_COORDINATE_TABLE = {
@@ -94,7 +94,7 @@ final class MatrixUtil {
   };
 
   /**
-   * The type info bit positions in the matrix, copied at the top
+   * <p>The type info bit positions in the matrix, copied at the top
    * left corner.
    */
   private static final int[][] TYPE_INFO_COORDINATES = {
@@ -115,21 +115,21 @@ final class MatrixUtil {
       {0, 8},
   };
 
-  /** Generator polynomial of the version bits, from JISX 0510. */
+  /** <p>Generator polynomial of the version bits, from JISX 0510. */
   private static final int VERSION_INFO_POLY = 0x1f25;  // 1 1111 0010 0101
 
-  /** Generator polynomial of the type info bits, from JISX 0510. */
+  /** <p>Generator polynomial of the type info bits, from JISX 0510. */
   private static final int TYPE_INFO_POLY = 0x537;
-  /** Mask XORed into the type info bits. */
+  /** <p>Mask XORed into the type info bits. */
   private static final int TYPE_INFO_MASK_PATTERN = 0x5412;
 
-  /** Prevents instantiating the utility class. */
+  /** <p>Prevents instantiating the utility class. */
   private MatrixUtil() {
     // do nothing
   }
 
   /**
-   * Set all cells to empty (-1)
+   * <p>Set all cells to empty (-1)
    * @param matrix the matrix to reset, every cell overwritten with the empty value -1
    */
   static void clearMatrix(ByteMatrix matrix) {
@@ -137,7 +137,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Build the QR code matrix
+   * <p>Build the QR code matrix
    * @param dataBits the codeword bits to lay down into the data region
    * @param ecLevel the error correction level whose type information is embedded
    * @param version the symbol version, deciding whether the version information is embedded
@@ -162,7 +162,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Embed position detection, timing, and adjustment patterns
+   * <p>Embed position detection, timing, and adjustment patterns
    * @param version the symbol version, deciding whether the adjustment patterns appear
    * @param matrix the matrix to lay the function patterns into
    * @throws WriterException if a corner cell is already occupied, so the detection
@@ -181,7 +181,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Embed type information
+   * <p>Embed type information
    * @param ecLevel the error correction level encoded into the type information
    * @param maskPattern the data mask 0-7 in use, also encoded into the type information
    * @param matrix the matrix to write the two type information copies into
@@ -220,7 +220,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Embed version info if version &gt;= 7
+   * <p>Embed version info if version &gt;= 7
    * @param version the symbol version; nothing is written below version 7
    * @param matrix the matrix to write the two version information copies into
    * @throws WriterException if the generated version information is not the
@@ -248,7 +248,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Embed data bits into matrix
+   * <p>Embed data bits into matrix
    * @param dataBits the codeword bits to place, in the order they are consumed
    * @param maskPattern the data mask 0-7 to apply, or -1 to place the bits unmasked
    * @param matrix the matrix to fill, whose non-empty cells mark the already
@@ -304,7 +304,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Find the bit length of a value
+   * <p>Find the bit length of a value
    * @param value input value
    * @return the position one past the most significant bit set, so 32 for a
    *         negative value and 0 for zero
@@ -314,7 +314,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Calculate BCH code
+   * <p>Calculate BCH code
    * @param value the data whose error correction code is wanted
    * @param poly the BCH generator polynomial, whose bit length fixes the code,
    *             for example 0x537 for type information or 0x1f25 for version information
@@ -337,7 +337,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Make type information bit vector
+   * <p>Make type information bit vector
    * @param ecLevel the error correction level to encode
    * @param maskPattern the data mask 0-7 to encode alongside the level
    * @param bits the vector to append the 15 type information bits to
@@ -365,7 +365,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Make version information bit vector
+   * <p>Make version information bit vector
    * @param version the symbol version whose number is encoded
    * @param bits the vector to append the 18 version information bits to
    * @throws WriterException if the generated version information is not the
@@ -382,7 +382,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Checks whether a matrix cell is unset.
+   * <p>Checks whether a matrix cell is unset.
    *
    * @param value the cell value to check
    * @return true if the cell is still empty
@@ -392,7 +392,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws the timing patterns into the matrix.
+   * <p>Draws the timing patterns into the matrix.
    *
    * @param matrix the matrix to draw on
    */
@@ -413,7 +413,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws the always dark bottom left module.
+   * <p>Draws the always dark bottom left module.
    *
    * @param matrix the matrix to draw on
    * @throws WriterException if the module is already set
@@ -426,7 +426,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws the horizontal separator beside a pattern.
+   * <p>Draws the horizontal separator beside a pattern.
    *
    * @param xStart the left column of the separator
    * @param yStart the top row of the separator
@@ -445,7 +445,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws the vertical separator beside a pattern.
+   * <p>Draws the vertical separator beside a pattern.
    *
    * @param xStart the left column of the separator
    * @param yStart the top row of the separator
@@ -464,7 +464,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws one position adjustment pattern.
+   * <p>Draws one position adjustment pattern.
    *
    * @param xStart the left column of the pattern
    * @param yStart the top row of the pattern
@@ -480,7 +480,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws one position detection pattern.
+   * <p>Draws one position detection pattern.
    *
    * @param xStart the left column of the pattern
    * @param yStart the top row of the pattern
@@ -496,7 +496,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws the three position detection patterns with their separators.
+   * <p>Draws the three position detection patterns with their separators.
    *
    * @param matrix the matrix to draw on
    * @throws WriterException if a module is already set
@@ -533,7 +533,7 @@ final class MatrixUtil {
   }
 
   /**
-   * Draws the adjustment patterns the version needs.
+   * <p>Draws the adjustment patterns the version needs.
    *
    * @param version the QR code version
    * @param matrix the matrix to draw on

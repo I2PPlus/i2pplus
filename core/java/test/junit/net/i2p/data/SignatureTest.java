@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Test harness for loading / storing Signature objects.
+ * <p>Test harness for loading / storing Signature objects.
  *
  */
 public class SignatureTest extends StructureTest {

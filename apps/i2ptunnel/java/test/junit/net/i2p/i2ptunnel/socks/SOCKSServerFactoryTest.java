@@ -18,7 +18,7 @@ import net.i2p.socks.SOCKSException;
 import net.i2p.i2ptunnel.I2PTunnelHTTPClientBase;
 
 /**
- * Tests SOCKSServerFactory, specifically the SOCKS 4/4a authorization bypass fix.
+ * <p>Tests SOCKSServerFactory, specifically the SOCKS 4/4a authorization bypass fix.
  *
  * @since 0.9.71+
  */

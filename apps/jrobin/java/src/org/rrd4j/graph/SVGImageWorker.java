@@ -6,26 +6,26 @@ import java.io.OutputStream;
 import org.jfree.svg.SVGGraphics2D;
 
 /**
- * I2P adapter for jfreesvg. State deduplication in {@link ImageWorker} handles inline style
+ * <p>I2P adapter for jfreesvg. State deduplication in {@link ImageWorker} handles inline style
  * reduction; SVG element grouping is handled by postProcessSvg consolidation in {@link SVGGraphics2D}.
  *
  */
 public class SVGImageWorker extends ImageWorker {
-    /** The graphics context drawing the SVG. */
+    /** <p>The graphics context drawing the SVG. */
     private SVGGraphics2D g2d;
-    /** Console theme, reapplied on every resize since that rebuilds {@link #g2d}. */
+    /** <p>Console theme, reapplied on every resize since that rebuilds {@link #g2d}. */
     private String themeName;
-    /** Img width */
+    /** <p>Img width */
     private int imgWidth;
-    /** Img height */
+    /** <p>Img height */
     private int imgHeight;
-    /** True when the graph is drawn with a glow effect. */
+    /** <p>True when the graph is drawn with a glow effect. */
     private boolean glow;
-    /** True when lines are drawn smoothed. */
+    /** <p>True when lines are drawn smoothed. */
     private boolean smoothing;
 
    /**
-    * Image width in pixels.
+    * <p>Image width in pixels.
     * @param width image width in pixels
     * @param height image height in pixels
     */
@@ -34,7 +34,7 @@ public class SVGImageWorker extends ImageWorker {
     }
 
     /**
-     * Image width in pixels.
+     * <p>Image width in pixels.
      * @param width image width in pixels
      * @param height image height in pixels
      * @param glow whether to enable glow effect
@@ -44,7 +44,7 @@ public class SVGImageWorker extends ImageWorker {
     }
 
     /**
-     * Image width in pixels.
+     * <p>Image width in pixels.
      *
      * @param width image width in pixels
      * @param height image height in pixels
@@ -57,7 +57,7 @@ public class SVGImageWorker extends ImageWorker {
     }
 
     /**
-     * Image width in pixels.
+     * <p>Image width in pixels.
      *
      * @param width Image width in pixels
      * @param height Image height in pixels
@@ -73,7 +73,7 @@ public class SVGImageWorker extends ImageWorker {
         initGraphics(width, height);
     }
     /**
-     * Init graphics
+     * <p>Init graphics
      *
      * @param width the image width in pixels
      * @param height the image height in pixels
@@ -97,7 +97,7 @@ public class SVGImageWorker extends ImageWorker {
         setG2d(g2d);
     }
     /**
-     * Reinitializes the drawing surface when the requested size has changed.
+     * <p>Reinitializes the drawing surface when the requested size has changed.
      */
 
     void resize(int width, int height) {
@@ -106,14 +106,14 @@ public class SVGImageWorker extends ImageWorker {
         }
     }
     /**
-     * Reset the allocator state
+     * <p>Reset the allocator state
      */
 
     protected void reset(Graphics2D g2d) {
         g2d.setClip(0, 0, imgWidth, imgHeight);
     }
     /**
-     * Make image
+     * <p>Make image
      */
 
     void makeImage(OutputStream os) throws IOException {
@@ -121,7 +121,7 @@ public class SVGImageWorker extends ImageWorker {
         os.write(svgBytes);
     }
     /**
-     * Draw string
+     * <p>Draw string
      */
 
     @Override

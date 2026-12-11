@@ -1,16 +1,16 @@
 package com.docuverse.identicon;
 
 /**
- * Helper methods shared by the identicon servlets, for building the weak ETag
+ * <p>Helper methods shared by the identicon servlets, for building the weak ETag
  * a client revalidates rendered images against. The class is not instantiated.
  */
 public class IdenticonUtil {
 
-	/** Utility class. */
+	/** <p>Utility class. */
 	private IdenticonUtil() {}
 
 	/**
-	 * Build the weak validator a client revalidates an identicon against, so the
+	 * <p>Build the weak validator a client revalidates an identicon against, so the
 	 * rendered image is refetched only when its code, size, or version changes.
 	 *
 	 * @param code the identicon code, rendered as hexadecimal

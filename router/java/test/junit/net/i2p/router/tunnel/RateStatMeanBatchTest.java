@@ -7,7 +7,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the per-flush stat accumulator behind the tunnel hot paths.
+ * <p>Tests the per-flush stat accumulator behind the tunnel hot paths.
  *
  * <p>The point of {@link RateStatMeanBatch} is that collapsing N samples of a
  * mean-valued stat into one sample of their mean leaves the number a reader
@@ -22,14 +22,14 @@ import static org.junit.Assert.assertTrue;
  */
 public class RateStatMeanBatchTest {
 
-    /** An empty batch has no mean rather than dividing by zero. */
+    /** <p>An empty batch has no mean rather than dividing by zero. */
     @Test
     public void emptyBatchHasNoMean() {
         assertEquals(0, RateStatMeanBatch.meanOf(0, 0));
         assertEquals(0, RateStatMeanBatch.meanOf(999, 0));
     }
 
-    /** The mean of identical samples is that sample, so the graph does not move. */
+    /** <p>The mean of identical samples is that sample, so the graph does not move. */
     @Test
     public void identicalSamplesCollapseToThemselves() {
         RateStatMeanBatch batch = new RateStatMeanBatch();
@@ -39,7 +39,7 @@ public class RateStatMeanBatchTest {
     }
 
     /**
-     * The case that matters for a level stat: a burst of differing samples
+     * <p>The case that matters for a level stat: a burst of differing samples
      * collapses to their mean, which is what {@code total / eventCount} said
      * when each sample was reported on its own.
      */
@@ -55,7 +55,7 @@ public class RateStatMeanBatchTest {
                      sum / count, batch.meanValue());
     }
 
-    /** The mean is truncated toward zero, never rounded up. */
+    /** <p>The mean is truncated toward zero, never rounded up. */
     @Test
     public void meanTruncatesRatherThanRounds() {
         RateStatMeanBatch batch = new RateStatMeanBatch();
@@ -74,7 +74,7 @@ public class RateStatMeanBatchTest {
         assertEquals(-2, RateStatMeanBatch.meanOf(-5, 2));
     }
 
-    /** A duration is averaged too, so a weight-carrying stat keeps its meaning. */
+    /** <p>A duration is averaged too, so a weight-carrying stat keeps its meaning. */
     @Test
     public void eventDurationIsAveragedAlongsideTheValue() {
         RateStatMeanBatch batch = new RateStatMeanBatch();
@@ -84,7 +84,7 @@ public class RateStatMeanBatchTest {
         assertEquals(1536, batch.meanEventDuration());
     }
 
-    /** The no-duration form must not silently record a duration. */
+    /** <p>The no-duration form must not silently record a duration. */
     @Test
     public void valueOnlySamplesRecordNoDuration() {
         RateStatMeanBatch batch = new RateStatMeanBatch();
@@ -95,7 +95,7 @@ public class RateStatMeanBatchTest {
     }
 
     /**
-     * A flush with nothing pending must emit nothing. A zero-valued sample
+     * <p>A flush with nothing pending must emit nothing. A zero-valued sample
      * still raises the rate's event count, which would drag its average down
      * for a gateway that pumped but enqueued nothing.
      */
@@ -107,7 +107,7 @@ public class RateStatMeanBatchTest {
         assertEquals(0, batch.pendingCount());
     }
 
-    /** Samples are counted per add, not per flush. */
+    /** <p>Samples are counted per add, not per flush. */
     @Test
     public void pendingCountTracksSamplesNotFlushes() {
         RateStatMeanBatch batch = new RateStatMeanBatch();
@@ -115,7 +115,7 @@ public class RateStatMeanBatchTest {
         assertEquals(1000, batch.pendingCount());
     }
 
-    /** Reset drops the accumulated samples for a discarded flush. */
+    /** <p>Reset drops the accumulated samples for a discarded flush. */
     @Test
     public void resetDiscardsPendingSamples() {
         RateStatMeanBatch batch = new RateStatMeanBatch();
@@ -127,7 +127,7 @@ public class RateStatMeanBatchTest {
     }
 
     /**
-     * A zero level is a real sample and must not be dropped: an idle gateway
+     * <p>A zero level is a real sample and must not be dropped: an idle gateway
      * that drained to zero still had that depth observed.
      */
     @Test

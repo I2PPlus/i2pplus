@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Implementation of EncryptedLeaseSet as specified in
+ * <p>Implementation of EncryptedLeaseSet as specified in
  * <a href="https://i2p.net/en/proposals/123-new-netdb-entries/">Proposal 123: New NetDb Entries</a>.
  * <p>EncryptedLeaseSet provides privacy and authentication enhancements over standard LeaseSet2:</p>
  * <ul>
@@ -60,67 +60,67 @@ import java.util.Set;
  */
 public class EncryptedLeaseSet extends LeaseSet2 {
 
-    /** Includes salt. */
+    /** <p>Includes salt. */
     private byte[] _encryptedData;
-    /** Decrypted LeaseSet 2 instance. */
+    /** <p>Decrypted LeaseSet 2 instance. */
     private LeaseSet2 _decryptedLS2;
-    /** Cached calculated hash value. */
+    /** <p>Cached calculated hash value. */
     private Hash __calculatedHash;
-    /** Alpha signing private key. */
+    /** <p>Alpha signing private key. */
     private SigningPrivateKey _alpha;
-    /** To decrypt with if we don't have the full destination. */
+    /** <p>To decrypt with if we don't have the full destination. */
     private SigningPublicKey _unblindedSPK;
-    /** Secret passphrase for decryption. */
+    /** <p>Secret passphrase for decryption. */
     private String _secret;
-    /** Client private key for decryption. */
+    /** <p>Client private key for decryption. */
     private PrivateKey _clientPrivateKey;
-    /** Logger instance. */
+    /** <p>Logger instance. */
     private final Log _log;
-    /** Authorization type of this lease set. */
+    /** <p>Authorization type of this lease set. */
     private int _authType;
-    /** Number of keys in the encrypted set. */
+    /** <p>Number of keys in the encrypted set. */
     private int _numKeys;
 
-    /** Minimum encrypted data size (salt + IV). */
+    /** <p>Minimum encrypted data size (salt + IV). */
     private static final int MIN_ENCRYPTED_SIZE = 8 + 16;
-    /** Maximum encrypted data size. */
+    /** <p>Maximum encrypted data size. */
     private static final int MAX_ENCRYPTED_SIZE = 4096;
 
-    /** Salt length in bytes. */
+    /** <p>Salt length in bytes. */
     private static final int SALT_LEN = 32;
-    /** Credential ASCII bytes. */
+    /** <p>Credential ASCII bytes. */
     private static final byte[] CREDENTIAL = DataHelper.getASCII("credential");
-    /** Subcredential ASCII bytes. */
+    /** <p>Subcredential ASCII bytes. */
     private static final byte[] SUBCREDENTIAL = DataHelper.getASCII("subcredential");
-    /** ELS2 level 1 key label. */
+    /** <p>ELS2 level 1 key label. */
     private static final String ELS2L1K = "ELS2_L1K";
-    /** ELS2 level 2 key label. */
+    /** <p>ELS2 level 2 key label. */
     private static final String ELS2L2K = "ELS2_L2K";
-    /** ELS2 Diffie-Hellman key label. */
+    /** <p>ELS2 Diffie-Hellman key label. */
     private static final String ELS2_DH = "ELS2_XCA";
-    /** ELS2 pre-shared key label. */
+    /** <p>ELS2 pre-shared key label. */
     private static final String ELS2_PSK = "ELS2PSKA";
-    /** AES-GCM initialization vector length. */
+    /** <p>AES-GCM initialization vector length. */
     private static final int IV_LEN = 12;
-    /** Client identifier length in bytes. */
+    /** <p>Client identifier length in bytes. */
     private static final int ID_LEN = 8;
-    /** Cookie length in bytes. */
+    /** <p>Cookie length in bytes. */
     private static final int COOKIE_LEN = 32;
-    /** Combined client ID and cookie length. */
+    /** <p>Combined client ID and cookie length. */
     private static final int CLIENT_LEN = ID_LEN + COOKIE_LEN;
 
     /**
-     * Cached HKDF for layer encryption/decryption. HKDF is stateless (it only
+     * <p>Cached HKDF for layer encryption/decryption. HKDF is stateless (it only
      * holds the context, and the context's HMAC256Generator is itself
      * thread-safe), so one instance per context is reusable by all client
      * threads and saves an allocation per encrypt/decrypt.
      */
     private static volatile HKDF _hkdf;
-    /** The context {@link #_hkdf} was built for, so a context change forces a rebuild. */
+    /** <p>The context {@link #_hkdf} was built for, so a context change forces a rebuild. */
     private static volatile I2PAppContext _hkdfCtx;
 
     /**
-     * Get the shared HKDF for a context.
+     * <p>Get the shared HKDF for a context.
      * The cached instance is rebuilt if the context differs, so a context swap
      * never leaves a HKDF bound to a stale one. A racy double build is
      * harmless, as both instances are equivalent.
@@ -141,7 +141,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Creates a new EncryptedLeaseSet with default values.
+     * <p>Creates a new EncryptedLeaseSet with default values.
      */
     public EncryptedLeaseSet() {
         super();
@@ -149,7 +149,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Leaseset or null if not decrypted.
+     * <p>Leaseset or null if not decrypted.
      * @return leaseset or null if not decrypted.
      * @since 0.9.39
      */
@@ -158,7 +158,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Must be set before sign or verify.
+     * <p>Must be set before sign or verify.
      * Must be called before {@link #setDestination} or setSigningKey(), or alpha will be wrong.
      *
      * @param secret null or "" for none (default)
@@ -172,7 +172,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Must be set before verify for per-client auth.
+     * <p>Must be set before verify for per-client auth.
      *
      * @param privKey non-null
      * @since 0.9.41
@@ -184,7 +184,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     ///// overrides below here
 
     /**
-     * Entry type for the network database.
+     * <p>Entry type for the network database.
      *
      * @return KEY_TYPE_ENCRYPTED_LS2 or KEY_TYPE_LS2
      */
@@ -194,7 +194,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * 0-16, or 0 if not decrypted.
+     * <p>0-16, or 0 if not decrypted.
      * @return 0-16, or 0 if not decrypted.
      */
     @Override
@@ -203,7 +203,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Null if not decrypted.
+     * <p>Null if not decrypted.
      * @return null if not decrypted.
      */
     @Override
@@ -212,7 +212,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Null if not decrypted.
+     * <p>Null if not decrypted.
      * @return null if not decrypted.
      * @since 0.9.39
      */
@@ -223,7 +223,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * If more than one key, return the first supported one.
+     * <p>If more than one key, return the first supported one.
      * If none supported, return null.
      *
      * @return first supported key or null
@@ -236,7 +236,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden to set the blinded key.
+     * <p>Overridden to set the blinded key.
      * {@link #setSecret} MUST be called before this for non-null secret, or alpha will be wrong.
      *
      * @param dest non-null, must be EdDSA_SHA512_Ed25519 or RedDSA_SHA512_Ed25519
@@ -255,7 +255,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden to set the blinded key.
+     * <p>Overridden to set the blinded key.
      * setSecret() MUST be called before this for non-null secret, or alpha will be wrong.
      *
      * @param spk unblinded key non-null, must be EdDSA_SHA512_Ed25519 or RedDSA_SHA512_Ed25519
@@ -278,7 +278,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Generate blinded pubkey from the unblinded pubkey in the destination,
+     * <p>Generate blinded pubkey from the unblinded pubkey in the destination,
      * which must have been previously set.
      *
      * @param spk the unblinded signing public key from the destination
@@ -297,7 +297,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden to return the blinded key so super.{@link #verifySignature()} will work.
+     * <p>Overridden to return the blinded key so super.{@link #verifySignature()} will work.
      *
      * @return SPK or null
      */
@@ -307,7 +307,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * This does NOT validate the signature.
+     * <p>This does NOT validate the signature.
      *
      * @throws IllegalStateException if called more than once or Destination already set
      */
@@ -328,7 +328,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Before {@link #encrypt} is called, the inner leaseset.
+     * <p>Before {@link #encrypt} is called, the inner leaseset.
      * After encrypt() is called, the encrypted data.
      * Without sig. This does NOT validate the signature.
      */
@@ -349,7 +349,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden because we have a blinded key, not a dest.
+     * <p>Overridden because we have a blinded key, not a dest.
      */
     @Override
     public boolean verifyOfflineSignature() {
@@ -357,7 +357,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden because we have a blinded key, not a dest.
+     * <p>Overridden because we have a blinded key, not a dest.
      */
     @Override
     protected void readHeader(InputStream in) throws DataFormatException, IOException {
@@ -373,7 +373,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden because we have a blinded key, not a dest.
+     * <p>Overridden because we have a blinded key, not a dest.
      */
     @Override
     protected void writeHeader(OutputStream out) throws DataFormatException, IOException {
@@ -387,7 +387,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden because we have a blinded key, not a dest.
+     * <p>Overridden because we have a blinded key, not a dest.
      */
     @Override
     protected void readOfflineBytes(InputStream in) throws DataFormatException, IOException {
@@ -403,7 +403,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden because we have a blinded key, not a dest.
+     * <p>Overridden because we have a blinded key, not a dest.
      */
     @Override
     protected void writeOfflineBytes(OutputStream out) throws DataFormatException, IOException {
@@ -415,7 +415,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Number of bytes, NOT including signature.
+     * <p>Number of bytes, NOT including signature.
      */
     @Override
     public int size() {
@@ -427,7 +427,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * This must be used instead of getDestination().{@link #getHash()}.
+     * <p>This must be used instead of getDestination().{@link #getHash()}.
      * <p>
      * Overridden because we have a blinded key, not a dest.
      * This is the hash of the signing public key type and the signing public key.
@@ -450,7 +450,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Throws IllegalStateException if not initialized.
+     * <p>Throws IllegalStateException if not initialized.
      *
      * @param skey unused in this implementation
      * @throws IllegalStateException if the lease set is already encrypted or not signed
@@ -461,7 +461,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Throws IllegalStateException if not initialized.
+     * <p>Throws IllegalStateException if not initialized.
      * Ref: proposal 123.
      *
      * @param authType 0, 1, or 3, see {@link BlindData}
@@ -630,7 +630,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Throws IllegalStateException if not initialized.
+     * <p>Throws IllegalStateException if not initialized.
      *
      * @param csk PrivateKey for DH or PSK, or null if none
      * @throws IllegalStateException if this object holds no encrypted data
@@ -647,7 +647,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Throws IllegalStateException if not initialized.
+     * <p>Throws IllegalStateException if not initialized.
      *
      * @param csk PrivateKey for DH or PSK, or null if none
      * @throws IllegalStateException if this object holds no encrypted data
@@ -782,7 +782,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * The HKDF input (no per-client auth).
+     * <p>The HKDF input (no per-client auth).
      *
      * @param ctx the context supplying the router and client keys used to derive the subcredential
      * @return 36 bytes
@@ -797,7 +797,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * The HKDF input (with per-client auth).
+     * <p>The HKDF input (with per-client auth).
      *
      * @param ctx the context supplying the keys used to derive the subcredential
      * @param authcookie 32 bytes
@@ -814,7 +814,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * The subcredential.
+     * <p>The subcredential.
      *
      * @param ctx the context supplying the hash used to derive it
      * @return 32 bytes
@@ -837,7 +837,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Hash with a personalization string.
+     * <p>Hash with a personalization string.
      *
      * @param ctx the context supplying the SHA implementation
      * @param p the personalization string prepended to the data
@@ -855,7 +855,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Sign the structure using the supplied signing key.
+     * <p>Sign the structure using the supplied signing key.
      * Overridden because we sign the inner, then blind and encrypt
      * and sign the outer.
      *
@@ -868,7 +868,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Sign the structure using the supplied signing key.
+     * <p>Sign the structure using the supplied signing key.
      * Overridden because we sign the inner, then blind and encrypt
      * and sign the outer.
      *
@@ -917,7 +917,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Overridden to decrypt if possible, and verify inner sig also.
+     * <p>Overridden to decrypt if possible, and verify inner sig also.
      * <p>
      * Must call setDestination() prior to this if attempting decryption.
      * Must call setClientKey() prior to this if attempting decryption.
@@ -930,7 +930,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Decrypt if possible, and verify inner sig also.
+     * <p>Decrypt if possible, and verify inner sig also.
      * <p>
      * Must call setDestination() prior to this if attempting decryption.
      *
@@ -986,7 +986,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Compares this EncryptedLeaseSet with another object for equality.
+     * <p>Compares this EncryptedLeaseSet with another object for equality.
      */
     @Override
     public boolean equals(Object object) {
@@ -996,7 +996,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
         return DataHelper.eq(_signature, ls.getSignature()) && DataHelper.eq(_signingKey, ls.getSigningKey());
     }
 
-    /** The destination has enough randomness in it to use it by itself for speed. */
+    /** <p>The destination has enough randomness in it to use it by itself for speed. */
     @Override
     public int hashCode() {
         if (_encryptionKey == null) {
@@ -1006,7 +1006,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
     }
 
     /**
-     * Returns a string representation of this EncryptedLeaseSet.
+     * <p>Returns a string representation of this EncryptedLeaseSet.
      */
     @Override
     public String toString() {

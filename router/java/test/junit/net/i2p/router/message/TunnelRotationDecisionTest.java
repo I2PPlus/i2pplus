@@ -17,7 +17,7 @@ import net.i2p.router.TunnelInfo;
 import org.junit.Test;
 
 /**
- * Fresh-connection outbound tunnel rotation decisions.
+ * <p>Fresh-connection outbound tunnel rotation decisions.
  *
  * <p>Pins the contract of
  * {@link OutboundCache#pickDistinctTunnel(TunnelInfo, java.util.List, Random)}:
@@ -31,35 +31,35 @@ import org.junit.Test;
 public class TunnelRotationDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
      */
     public TunnelRotationDecisionTest() {}
 
-    /** Nothing cached, so there is nothing to rotate away from. */
+    /** <p>Nothing cached, so there is nothing to rotate away from. */
     @Test
     public void testNoCachedTunnelRotatesToNothing() {
         assertNull(OutboundCache.pickDistinctTunnel(null, Collections.<TunnelInfo>emptyList(), new Random(1)));
         assertNull(OutboundCache.pickDistinctTunnel(null, Arrays.asList(mock(TunnelInfo.class)), new Random(1)));
     }
 
-    /** With no pool picks available at all, the cached tunnel is kept. */
+    /** <p>With no pool picks available at all, the cached tunnel is kept. */
     @Test
     public void testNoCandidatesKeepsCached() {
         TunnelInfo cached = mock(TunnelInfo.class);
         assertSame(cached, OutboundCache.pickDistinctTunnel(cached, Collections.<TunnelInfo>emptyList(), new Random(1)));
     }
 
-    /** A pool that only offers the cached tunnel back reports no alternative. */
+    /** <p>A pool that only offers the cached tunnel back reports no alternative. */
     @Test
     public void testOnlyCachedCandidateKeepsCached() {
         TunnelInfo cached = mock(TunnelInfo.class);
         assertSame(cached, OutboundCache.pickDistinctTunnel(cached, Arrays.asList(cached), new Random(1)));
     }
 
-    /** One alternative in the pool is enough: it is picked. */
+    /** <p>One alternative in the pool is enough: it is picked. */
     @Test
     public void testSingleAlternativePicksIt() {
         TunnelInfo cached = mock(TunnelInfo.class);
@@ -68,7 +68,7 @@ public class TunnelRotationDecisionTest {
     }
 
     /**
-     * With several alternatives the choice is random, and it is never the tunnel
+     * <p>With several alternatives the choice is random, and it is never the tunnel
      * the previous connection used. Seeded so the sweep is reproducible.
      */
     @Test
@@ -84,7 +84,7 @@ public class TunnelRotationDecisionTest {
         }
     }
 
-    /** The cached tunnel need not appear among the picks; any candidate is valid. */
+    /** <p>The cached tunnel need not appear among the picks; any candidate is valid. */
     @Test
     public void testCachedNotAmongCandidates() {
         TunnelInfo cached = mock(TunnelInfo.class);
@@ -96,7 +96,7 @@ public class TunnelRotationDecisionTest {
     }
 
     /**
-     * A dedicated client pool holding one outbound tunnel has nowhere to rotate
+     * <p>A dedicated client pool holding one outbound tunnel has nowhere to rotate
      * to, so the attempt is skipped rather than run and read as saturation. The
      * measured shape of this: one tunnel evicted 19 times in 17 minutes for a
      * one-tunnel client session, with normal selection re-picking and re-caching
@@ -108,7 +108,7 @@ public class TunnelRotationDecisionTest {
         assertTrue(OutboundClientMessageOneShotJob.rotationPoolTooSmall(1));
     }
 
-    /** Two tunnels is the smallest pool with an alternative to rotate onto. */
+    /** <p>Two tunnels is the smallest pool with an alternative to rotate onto. */
     @Test
     public void testTwoTunnelPoolRotates() {
         assertFalse(OutboundClientMessageOneShotJob.rotationPoolTooSmall(2));
@@ -116,7 +116,7 @@ public class TunnelRotationDecisionTest {
     }
 
     /**
-     * No dedicated client pool means the send draws on the exploratory outbound
+     * <p>No dedicated client pool means the send draws on the exploratory outbound
      * pool, which holds several tunnels, so it is not the one-tunnel case. The
      * caller reports that as -1.
      */
@@ -125,7 +125,7 @@ public class TunnelRotationDecisionTest {
         assertFalse(OutboundClientMessageOneShotJob.rotationPoolTooSmall(-1));
     }
 
-    /** The pool size the skip decision reads. */
+    /** <p>The pool size the skip decision reads. */
     @Test
     public void testRotationNeedsTwoTunnels() {
         assertEquals(2, OutboundClientMessageOneShotJob.ROTATION_MIN_POOL_TUNNELS);

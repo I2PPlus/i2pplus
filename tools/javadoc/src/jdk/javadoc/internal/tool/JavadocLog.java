@@ -71,7 +71,7 @@ import com.sun.tools.javac.util.JavacMessages;
 import com.sun.tools.javac.util.Log;
 
 /**
- * Class for reporting diagnostics and other messages.
+ * <p>Class for reporting diagnostics and other messages.
  *
  * The class leverages the javac support for reporting diagnostics, for stylistic consistency
  * of diagnostic messages and to avoid code duplication.
@@ -125,21 +125,21 @@ import com.sun.tools.javac.util.Log;
  * @see java.text.MessageFormat
  */
 public class JavadocLog extends Log implements Reporter {
-    /** The overall context for the documentation run. */
+    /** <p>The overall context for the documentation run. */
     private final Context context;
 
-    /** The tool environment, providing access to the tool's utility classes and tables. */
+    /** <p>The tool environment, providing access to the tool's utility classes and tables. */
     private ToolEnvironment toolEnv;
 
-    /** The utility class to access the positions of items in doc comments. */
+    /** <p>The utility class to access the positions of items in doc comments. */
     private DocSourcePositions sourcePositions;
 
     /**
-     * A memory-sensitive cache of recently used {@code DiagnosticSource} objects.
+     * <p>A memory-sensitive cache of recently used {@code DiagnosticSource} objects.
      */
     private final LinkedHashMap<JavaFileObject, SoftReference<DiagnosticSource>> diagSourceCache;
 
-    /** Get the current javadoc log, which is also the compiler log. */
+    /** <p>Get the current javadoc log, which is also the compiler log. */
     public static JavadocLog instance0(Context context) {
         Log instance = context.get(logKey);
         if (!(instance instanceof JavadocLog l))
@@ -174,7 +174,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Constructor
+     * <p>Constructor
      * @param programName  Name of the program (for error messages).
      */
     public JavadocLog(Context context, String programName) {
@@ -185,7 +185,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Constructor
+     * <p>Constructor
      * @param programName  Name of the program (for error messages).
      * @param outWriter    Stream for notices etc.
      * @param errWriter    Stream for errors and warnings
@@ -225,7 +225,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the localized string from the tool's resource bundles.
+     * <p>Returns the localized string from the tool's resource bundles.
      *
      * @param key the resource key
      * @param args arguments for the resource
@@ -340,7 +340,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints an error message.
+     * <p>Prints an error message.
      *
      * @param message the message
      */
@@ -349,7 +349,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints an error message for a given documentation tree node.
+     * <p>Prints an error message for a given documentation tree node.
      *
      * @param path    the path for the documentation tree node
      * @param message the message
@@ -361,7 +361,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints an error message for a given element.
+     * <p>Prints an error message for a given element.
      *
      * @param element the element
      * @param message the message
@@ -373,7 +373,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints an error message.
+     * <p>Prints an error message.
      *
      * @param key the resource key for the message
      * @param args the arguments for the message
@@ -383,7 +383,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints a warning message.
+     * <p>Prints a warning message.
      *
      * @param message the message
      */
@@ -392,7 +392,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints a warning message for a given documentation tree node.
+     * <p>Prints a warning message for a given documentation tree node.
      *
      * @param path    the path for the documentation tree node
      * @param message the message
@@ -404,7 +404,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints a warning message for a given element.
+     * <p>Prints a warning message for a given element.
      *
      * @param element the element
      * @param message the message
@@ -416,7 +416,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints a warning message.
+     * <p>Prints a warning message.
      *
      * @param key the resource key for the message
      * @param args the arguments for the message
@@ -426,7 +426,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints a warning message for an element.
+     * <p>Prints a warning message for an element.
      *
      * @param element the element
      * @param key     the resource key for the message
@@ -437,7 +437,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints a "notice" message.
+     * <p>Prints a "notice" message.
      *
      * @param message the message
      */
@@ -451,7 +451,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Prints a "notice" message.
+     * <p>Prints a "notice" message.
      *
      * @param key the resource key for the message
      * @param args the arguments for the message
@@ -461,21 +461,21 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns true if errors have been recorded.
+     * <p>Returns true if errors have been recorded.
      */
     public boolean hasErrors() {
         return nerrors != 0;
     }
 
     /**
-     * Returns true if warnings have been recorded.
+     * <p>Returns true if warnings have been recorded.
      */
     public boolean hasWarnings() {
         return nwarnings != 0;
     }
 
     /**
-     * Prints the error and warning counts, if any, to the diagnostic writer.
+     * <p>Prints the error and warning counts, if any, to the diagnostic writer.
      */
     public void printErrorWarningCounts() {
         printCount(nerrors, "main.error", "main.errors");
@@ -494,7 +494,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Reports a diagnostic message.
+     * <p>Reports a diagnostic message.
      *
      * @param kind    the kind of diagnostic
      * @param ds      the diagnostic source
@@ -506,7 +506,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Reports a diagnostic message.
+     * <p>Reports a diagnostic message.
      *
      * @param dt      the diagnostic type
      * @param ds      the diagnostic source
@@ -518,7 +518,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Reports a diagnostic message, with diagnostic flags.
+     * <p>Reports a diagnostic message, with diagnostic flags.
      * For javadoc, the only flag that is used is {@code MANDATORY_WARNING}, and only
      * because in principle the public API supports it via {@code Kind.MANDATORY_WARNING}.
      * javadoc itself does generate mandatory warnings.
@@ -555,7 +555,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns a diagnostic position for a documentation tree node.
+     * <p>Returns a diagnostic position for a documentation tree node.
      *
      * @param path the path for the documentation tree node
      * @return the diagnostic position
@@ -567,7 +567,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns a diagnostic position for an element, or {@code null} if the source
+     * <p>Returns a diagnostic position for an element, or {@code null} if the source
      * file is not available.
      *
      * @param element the element
@@ -589,7 +589,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Creates a diagnostic position.
+     * <p>Creates a diagnostic position.
      *
      * @param tree the tree node, or null if no tree is applicable
      * @param start the start position
@@ -622,7 +622,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the diagnostic type for a diagnostic kind.
+     * <p>Returns the diagnostic type for a diagnostic kind.
      *
      * @param kind the diagnostic kind
      * @return the diagnostic type
@@ -637,7 +637,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the diagnostic flags for a diagnostic kind.
+     * <p>Returns the diagnostic flags for a diagnostic kind.
      * A diagnostic kind of {@code MANDATORY_WARNING} requires the {@code MANDATORY} flag.
      *
      * @param kind the diagnostic kind
@@ -650,7 +650,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the diagnostic source for a documentation tree node.
+     * <p>Returns the diagnostic source for a documentation tree node.
      *
      * @param path the path for the documentation tree node
      * @return the diagnostic source
@@ -660,7 +660,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the diagnostic source for an element, or {@code NO_SOURCE} if the
+     * <p>Returns the diagnostic source for an element, or {@code NO_SOURCE} if the
      * source file is not known (for example, if the element was read from a class file).
      *
      * @param element the element
@@ -673,7 +673,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the diagnostic source for a file object.
+     * <p>Returns the diagnostic source for a file object.
      *
      * {@code DiagnosticSource} objects are moderately expensive because they maintain
      * an internal copy of the content, to provide the line map.
@@ -693,7 +693,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the object for computing source positions.
+     * <p>Returns the object for computing source positions.
      *
      * The value is determined lazily because the tool environment is computed lazily.
      *
@@ -707,7 +707,7 @@ public class JavadocLog extends Log implements Reporter {
     }
 
     /**
-     * Returns the tool environment.
+     * <p>Returns the tool environment.
      *
      * The value is determined lazily, because creating it eagerly disrupts
      * the overall initialization of objects in the context.

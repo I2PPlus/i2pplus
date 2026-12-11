@@ -11,13 +11,13 @@ import net.i2p.util.FileUtil;
  */
 public class Copy {
     /**
-     * Constructor. The copy is performed by the static main(), so an instance
+     * <p>Constructor. The copy is performed by the static main(), so an instance
      * carries no state and nothing here is configured.
      */
     public Copy() {}
 
     /**
-     * Copy the file named by the first argument to the second.
+     * <p>Copy the file named by the first argument to the second.
      *
      * @param args [from] [to]: the source file then the destination, both required
      */

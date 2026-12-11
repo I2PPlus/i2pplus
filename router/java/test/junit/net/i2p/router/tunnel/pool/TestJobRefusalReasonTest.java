@@ -6,7 +6,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
 /**
- * Tests that an in-flight refusal names the gate that refused it.
+ * <p>Tests that an in-flight refusal names the gate that refused it.
  *
  * The reservation path has two independent gates: a router-wide concurrent
  * test cap and a per-pool budget. They bind for different reasons and need
@@ -24,7 +24,7 @@ public class TestJobRefusalReasonTest {
         return new TestJob.RoundToken(++_gen, POOL, EXPIRATION);
     }
 
-    /** An empty state with room to spare takes both permits. */
+    /** <p>An empty state with room to spare takes both permits. */
     @Test
     public void permitsGrantedWhenBelowBothGates() {
         TestJob.BatchState state = new TestJob.BatchState();
@@ -32,7 +32,7 @@ public class TestJobRefusalReasonTest {
                      TestJob.reserveInFlightWithReason(state, GLOBAL_CAP, POOL, 2, newToken()));
     }
 
-    /** The router-wide cap is reported as GLOBAL_CAP, not as a pool budget. */
+    /** <p>The router-wide cap is reported as GLOBAL_CAP, not as a pool budget. */
     @Test
     public void globalCapRefusalIsIdentified() {
         TestJob.BatchState state = new TestJob.BatchState();
@@ -43,7 +43,7 @@ public class TestJobRefusalReasonTest {
                      TestJob.reserveInFlightWithReason(state, GLOBAL_CAP, POOL, 100, newToken()));
     }
 
-    /** One pool at its own budget is reported as POOL_BUDGET, even with global room. */
+    /** <p>One pool at its own budget is reported as POOL_BUDGET, even with global room. */
     @Test
     public void poolBudgetRefusalIsIdentified() {
         TestJob.BatchState state = new TestJob.BatchState();
@@ -54,14 +54,14 @@ public class TestJobRefusalReasonTest {
                      TestJob.reserveInFlightWithReason(state, 100, POOL, 1, newToken()));
     }
 
-    /** The two refusals must be distinguishable, which is the whole point. */
+    /** <p>The two refusals must be distinguishable, which is the whole point. */
     @Test
     public void theTwoGatesAreDistinguishable() {
         assertNotEquals(TestJob.refusalReasonText(TestJob.InFlightRefusal.GLOBAL_CAP),
                         TestJob.refusalReasonText(TestJob.InFlightRefusal.POOL_BUDGET));
     }
 
-    /** The log fragment must not be empty, or the split is invisible in the log. */
+    /** <p>The log fragment must not be empty, or the split is invisible in the log. */
     @Test
     public void reasonTextIsDistinctAndNonEmpty() {
         for (TestJob.InFlightRefusal r : TestJob.InFlightRefusal.values()) {
@@ -70,7 +70,7 @@ public class TestJobRefusalReasonTest {
     }
 
     /**
-     * A pool-budget refusal must return the global permit it just took, so a
+     * <p>A pool-budget refusal must return the global permit it just took, so a
      * refusal cannot starve unrelated pools by leaking capacity.
      */
     @Test
@@ -84,7 +84,7 @@ public class TestJobRefusalReasonTest {
         assertEquals(1, state.inFlight.get());
     }
 
-    /** A token that already holds permits is refused rather than double counted. */
+    /** <p>A token that already holds permits is refused rather than double counted. */
     @Test
     public void alreadyHeldTokenIsRefused() {
         TestJob.BatchState state = new TestJob.BatchState();
@@ -95,7 +95,7 @@ public class TestJobRefusalReasonTest {
                      TestJob.reserveInFlightWithReason(state, 100, POOL, 10, token));
     }
 
-    /** The boolean helper stays consistent with the reason-returning form. */
+    /** <p>The boolean helper stays consistent with the reason-returning form. */
     @Test
     public void booleanHelperAgreesWithReason() {
         TestJob.BatchState state = new TestJob.BatchState();

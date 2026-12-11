@@ -7,7 +7,7 @@ import net.i2p.data.i2cp.MessageStatusMessage;
 import org.junit.Test;
 
 /**
- * Tests the outbound-tunnel blame rule in
+ * <p>Tests the outbound-tunnel blame rule in
  * {@link OutboundClientMessageOneShotJob#shouldBlameOutboundTunnel(int, boolean)}.
  *
  * <p>The rule exists because a destination this router hosts produces its own
@@ -32,7 +32,7 @@ public class OutboundClientMessageOneShotLocalBlameTest {
     private static final int EXPIRED = MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED;
 
     /**
-     * The regression: a soft timeout to a service we host must never be charged
+     * <p>The regression: a soft timeout to a service we host must never be charged
      * to our outbound tunnel.
      */
     @Test
@@ -40,7 +40,7 @@ public class OutboundClientMessageOneShotLocalBlameTest {
         assertFalse(OutboundClientMessageOneShotJob.shouldBlameOutboundTunnel(SOFT, true));
     }
 
-    /** No failure status may be blamed when we are the server. */
+    /** <p>No failure status may be blamed when we are the server. */
     @Test
     public void testNoStatusIsBlamedForLocalService() {
         int[] all = {LOCAL, ROUTER, NETWORK, OVERFLOW, SOFT, NO_TUNNELS, EXPIRED};
@@ -51,7 +51,7 @@ public class OutboundClientMessageOneShotLocalBlameTest {
     }
 
     /**
-     * The protection must survive for remote destinations: a genuinely dead
+     * <p>The protection must survive for remote destinations: a genuinely dead
      * remote path still has to rotate its tunnel out.
      */
     @Test
@@ -64,7 +64,7 @@ public class OutboundClientMessageOneShotLocalBlameTest {
     }
 
     /**
-     * Pool starvation is handled by a nudge, not by blaming the tunnel, for
+     * <p>Pool starvation is handled by a nudge, not by blaming the tunnel, for
      * both local and remote destinations.
      */
     @Test
@@ -73,7 +73,7 @@ public class OutboundClientMessageOneShotLocalBlameTest {
         assertFalse(OutboundClientMessageOneShotJob.shouldBlameOutboundTunnel(EXPIRED, false));
     }
 
-    /** An unrecognised status is not blamed, so unknown codes cannot mass-fail a pool. */
+    /** <p>An unrecognised status is not blamed, so unknown codes cannot mass-fail a pool. */
     @Test
     public void testUnknownStatusNeverBlamed() {
         assertFalse(OutboundClientMessageOneShotJob.shouldBlameOutboundTunnel(-1, false));

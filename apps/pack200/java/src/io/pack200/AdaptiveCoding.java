@@ -33,7 +33,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Adaptive coding.
+ * <p>Adaptive coding.
  * See the section "Adaptive Encodings" in the Pack200 spec.
  */
 class AdaptiveCoding implements CodingMethod {

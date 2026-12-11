@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Test;
 
 /**
- * Pins the ceiling on the disk writer shared by every filtered tunnel.
+ * <p>Pins the ceiling on the disk writer shared by every filtered tunnel.
  *
  * <p>Each filter submits one disk task every five seconds onto one writer thread, and
  * the queue under it was unbounded. A writer blocked on a bad disk - a hung mount, a
@@ -25,14 +25,14 @@ import org.junit.Test;
 public class AccessFilterWriteQueueTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public AccessFilterWriteQueueTest() {}
 
     /**
-     * A tick is queued while the writer has room, and skipped once it does not -
+     * <p>A tick is queued while the writer has room, and skipped once it does not -
      * the boundary is the ceiling itself, not a fraction of it.
      */
     @Test
@@ -46,7 +46,7 @@ public class AccessFilterWriteQueueTest {
     }
 
     /**
-     * The ceiling is real, not only a decision: with the single writer thread held
+     * <p>The ceiling is real, not only a decision: with the single writer thread held
      * by a task that does not return, exactly MAX_PENDING_WRITES tasks are accepted
      * and the next one is refused rather than queued.
      *
@@ -87,7 +87,7 @@ public class AccessFilterWriteQueueTest {
     }
 
     /**
-     * Wait for the writer to work off what the case queued, so the shared thread is
+     * <p>Wait for the writer to work off what the case queued, so the shared thread is
      * left idle for the rest of the suite.
      *
      * @param writer the executor to wait on

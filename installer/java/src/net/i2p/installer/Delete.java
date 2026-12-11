@@ -11,11 +11,11 @@ import net.i2p.util.FileUtil;
  */
 
 public class Delete {
-    /** Utility class. */
+    /** <p>Utility class. */
     private Delete() {}
 
     /**
-     * Delete files specified on the command line.
+     * <p>Delete files specified on the command line.
      *
      * @param args paths to remove, each passed to {@link FileUtil#rmdir}
      *             as a single file and not a directory tree

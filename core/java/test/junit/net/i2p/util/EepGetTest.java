@@ -28,7 +28,7 @@ import junit.framework.TestCase;
 import net.i2p.I2PAppContext;
 
 /**
- * Exercise EepGet against a loopback HTTP server: basic, gzip, chunked,
+ * <p>Exercise EepGet against a loopback HTTP server: basic, gzip, chunked,
  * redirect, range resume, oversized content-length, and failure paths.
  *
  * @since 0.9.71+
@@ -43,7 +43,7 @@ public class EepGetTest extends TestCase {
     private File _outFile;
 
     /**
-     * The default backoff the immediate-retry regression must lose to.  Pinned
+     * <p>The default backoff the immediate-retry regression must lose to.  Pinned
      * here rather than waited on: the behavioural tests pin a short delay to
      * stay fast, so this is what keeps the real default from silently
      * shrinking.
@@ -74,7 +74,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Generate a deterministic byte pattern.
+     * <p>Generate a deterministic byte pattern.
      *
      * @param size number of bytes to generate, must not be negative
      * @return an array of size bytes with values cycling through (i * 31 + 7) mod 256
@@ -114,7 +114,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Create an EepGet (no retries) writing to a fresh temp file. The caller
+     * <p>Create an EepGet (no retries) writing to a fresh temp file. The caller
      * must call fetch().
      *
      * @param url the URL to fetch, normally built by TestServer.url()
@@ -134,7 +134,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Start a server with the given per-request handler.
+     * <p>Start a server with the given per-request handler.
      *
      * @param handler the handler run for every request the server accepts
      * @return the started test server, listening on a loopback port
@@ -164,7 +164,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Content-Encoding: gzip with a plain URL is transparently decompressed.
+     * <p>Content-Encoding: gzip with a plain URL is transparently decompressed.
      *
      * @throws Exception on gzip compression, server bind, or temp-file I/O failure
      */
@@ -186,7 +186,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A .gz URL is stored raw, not decompressed.
+     * <p>A .gz URL is stored raw, not decompressed.
      *
      * @throws Exception on gzip compression, server bind, or temp-file I/O failure
      */
@@ -208,7 +208,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Transfer-Encoding: chunked without a Content-Length.
+     * <p>Transfer-Encoding: chunked without a Content-Length.
      *
      * @throws Exception on server bind or temp-file I/O failure
      */
@@ -239,7 +239,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A 301 redirect is followed.
+     * <p>A 301 redirect is followed.
      *
      * @throws Exception on server bind or temp-file I/O failure
      */
@@ -265,7 +265,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * More than 5 redirects fails the fetch.
+     * <p>More than 5 redirects fails the fetch.
      *
      * @throws Exception on server bind failure
      */
@@ -283,7 +283,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * The same loop when the Location names a short base32 host. The target is
+     * <p>The same loop when the Location names a short base32 host. The target is
      * shortened for the error message, and cutting it at a fixed offset ran off
      * the end of a Location shorter than the offset - an unchecked exception
      * fetch() does not catch, so the caller's IOException handler never ran and
@@ -305,7 +305,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A pre-existing partial file resumes with a Range request and a 206 response.
+     * <p>A pre-existing partial file resumes with a Range request and a 206 response.
      *
      * @throws Exception on temp-file I/O or server bind failure
      */
@@ -338,7 +338,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A Range resume must not be requested after a transparently-gunzipped response,
+     * <p>A Range resume must not be requested after a transparently-gunzipped response,
      * because the stored bytes are decompressed, not raw (regression for the gzip resume).
      *
      * @throws Exception if building one of the request strings fails
@@ -354,7 +354,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A Content-Length over 2 GiB must not wrap the read counter; the served
+     * <p>A Content-Length over 2 GiB must not wrap the read counter; the served
      * bytes are still stored (regression for the int truncation).
      *
      * @throws Exception on server bind failure
@@ -375,7 +375,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A gzip response that disconnects mid-body must fail cleanly without hanging
+     * <p>A gzip response that disconnects mid-body must fail cleanly without hanging
      * the decompressor thread or leaking the output file (regression for the
      * failure-path pipe close and join).
      *
@@ -397,7 +397,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A 404 must not write the error body to the file.
+     * <p>A 404 must not write the error body to the file.
      *
      * @throws Exception on server bind failure
      */
@@ -416,7 +416,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * An empty upstream response (server accepts then closes without writing any
+     * <p>An empty upstream response (server accepts then closes without writing any
      * body) must be retried when retries are configured, and the retry must
      * succeed once the server serves data. This is the client-side counterpart of
      * the "empty response" ("NS_ERROR_NET_EMPTY_RESPONSE") fix: a flaky or
@@ -458,7 +458,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * The default PartialEepGet (the version/header check used by the update
+     * <p>The default PartialEepGet (the version/header check used by the update
      * machinery) must wire a non-zero retry count, so a transient empty response
      * does not make the version check fail immediately. Zero is only used when
      * explicitly requested via the retry-taking constructor.
@@ -472,7 +472,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * The retry-taking PartialEepGet constructor must honor an explicit retry
+     * <p>The retry-taking PartialEepGet constructor must honor an explicit retry
      * count, including zero (no retries), preserving the previous behavior for
      * callers that want a single attempt.
      *
@@ -487,7 +487,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A data-phase stall that still made progress must be retried at once
+     * <p>A data-phase stall that still made progress must be retried at once
      * instead of after the default backoff, and the retry must resume with a
      * Range header so the transfer completes without a multi-second pause.
      *
@@ -587,7 +587,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * stopFetching() from attemptFailed must cancel the remaining retries:
+     * <p>stopFetching() from attemptFailed must cancel the remaining retries:
      * the fetch loop exits before scheduling another attempt.
      *
      * @throws Exception on server bind failure
@@ -639,7 +639,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A reused EepGet instance must fetch cleanly after a prior fetch failed
+     * <p>A reused EepGet instance must fetch cleanly after a prior fetch failed
      * with a watchdog-aborted stall: the attempt counter advances (so a late
      * timer command from the previous fetch cannot match it and abort this
      * one), the abort flag is reset at the loop top, and the partial file
@@ -701,7 +701,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * An external interrupt while waiting out the retry backoff must stop the
+     * <p>An external interrupt while waiting out the retry backoff must stop the
      * fetch: the remaining retries are not burned and the fetch returns false.
      *
      * @throws Exception on temp-file I/O or server bind failure, or if
@@ -753,7 +753,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Whether the thread's current stack shows it inside {@link java.lang.Thread#sleep}.
+     * <p>Whether the thread's current stack shows it inside {@link java.lang.Thread#sleep}.
      *
      * @param t thread to inspect
      * @return true if sleeping
@@ -769,7 +769,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Write a simple response with Content-Length and body.
+     * <p>Write a simple response with Content-Length and body.
      *
      * @param out the socket output stream to write to
      * @param code the HTTP status code to send
@@ -799,7 +799,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A loopback HTTP server that serves a single handler per request.
+     * <p>A loopback HTTP server that serves a single handler per request.
      */
     private static class TestServer implements Runnable {
         private final ServerSocket _ss;
@@ -958,7 +958,7 @@ public class EepGetTest extends TestCase {
     // ---------- resume validation (FIN-CORE-02/03/04, LS-03) ----------
 
     /**
-     * A Content-Range header parses in the satisfiable, unknown-total, and
+     * <p>A Content-Range header parses in the satisfiable, unknown-total, and
      * unsatisfied forms; malformed or out-of-bounds values are rejected.
      */
     public void testParseContentRange() {
@@ -1004,7 +1004,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A 206 must carry a Content-Range whose start matches the resume offset,
+     * <p>A 206 must carry a Content-Range whose start matches the resume offset,
      * and a gzip 206 must never append to existing content; anything else
      * throws so the fetch restarts instead of corrupting the output.
      *
@@ -1063,7 +1063,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A 416 only completes the fetch when Content-Range proves our offset is
+     * <p>A 416 only completes the fetch when Content-Range proves our offset is
      * the whole file; otherwise it fails without retrying the same Range.
      *
      * @throws Exception on temp-file creation failure
@@ -1117,7 +1117,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A partial file that already matches the whole resource completes on a
+     * <p>A partial file that already matches the whole resource completes on a
      * 416 whose Content-Range proves the offset, leaving the file intact.
      *
      * @throws Exception on temp-file I/O or server bind failure
@@ -1145,7 +1145,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A 416 to an incomplete partial file fails the fetch and leaves the
+     * <p>A 416 to an incomplete partial file fails the fetch and leaves the
      * partial content untouched; the identical Range would only get the same
      * answer, so no retry burns the budget.
      *
@@ -1173,7 +1173,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A partial file written by the transparent gunzipper restarts from
+     * <p>A partial file written by the transparent gunzipper restarts from
      * scratch instead of resuming: the persisted marker keeps its
      * decompressed length out of the Range offset (regression for the gzip
      * resume corruption).
@@ -1227,7 +1227,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * getResumeOffset() must not report a decompressed file's length as a
+     * <p>getResumeOffset() must not report a decompressed file's length as a
      * resume offset while its marker exists, and must clear a stale marker
      * left for a file that is gone.
      *
@@ -1255,7 +1255,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A header-phase timeout against a partial file takes the normal backoff:
+     * <p>A header-phase timeout against a partial file takes the normal backoff:
      * only body bytes read during the attempt count as progress, never the
      * pre-existing file length the Range offset came from (regression for
      * the stall baseline that skipped the delay and retried at once).
@@ -1365,7 +1365,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * The total timeout bounds the whole operation: once the budget is gone,
+     * <p>The total timeout bounds the whole operation: once the budget is gone,
      * no further backoff sleep or attempt runs (regression for per-attempt
      * totals that let a hung fetch outlive its caller's deadline).
      *
@@ -1411,7 +1411,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A fresh fetch answered with 416 (no Range was ever sent) must fail
+     * <p>A fresh fetch answered with 416 (no Range was ever sent) must fail
      * instead of writing the error body as a success.
      *
      * @throws Exception on server bind failure
@@ -1434,7 +1434,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A caller-supplied Range (webseed piece fetch) gets a 206 whose
+     * <p>A caller-supplied Range (webseed piece fetch) gets a 206 whose
      * Content-Range starts at the requested offset, not at a local resume
      * offset; the validator must accept it and the Content-Range/Content-Length
      * span must match.
@@ -1463,7 +1463,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A 206 whose Content-Range start differs from the Range we sent would
+     * <p>A 206 whose Content-Range start differs from the Range we sent would
      * splice the wrong bytes into the output; reject it before the body.
      *
      * @throws Exception on server bind failure
@@ -1484,7 +1484,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A 206 whose Content-Range span disagrees with Content-Length is
+     * <p>A 206 whose Content-Range span disagrees with Content-Length is
      * unusable; reject it before the body.
      *
      * @throws Exception on server bind failure
@@ -1504,7 +1504,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * requestedRangeStart(): resume offset wins, caller Range supplies the
+     * <p>requestedRangeStart(): resume offset wins, caller Range supplies the
      * start, absent Range means zero, and unparseable Range forms are unknown.
      */
     public void testRequestedRangeStart() {
@@ -1525,7 +1525,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * fatalAbort(): an abort landing after the declared body completed must
+     * <p>fatalAbort(): an abort landing after the declared body completed must
      * not fail the attempt; a genuine mid-body abort always does.
      */
     public void testFatalAbortDecision() {
@@ -1544,7 +1544,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Whitebox access to the protected request builder, to verify the Range
+     * <p>Whitebox access to the protected request builder, to verify the Range
      * resume gating without paying the retry backoff.
      */
     private static class TestEepGet extends EepGet {
@@ -1560,11 +1560,11 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * Whitebox access to the Protected retry count of a PartialEepGet, so the
+     * <p>Whitebox access to the Protected retry count of a PartialEepGet, so the
      * update version-check retry wiring can be asserted without a live server.
      */
     /**
-     * Log redaction of magnet-style URLs: info_hash never reaches the logs,
+     * <p>Log redaction of magnet-style URLs: info_hash never reaches the logs,
      * the http:// prefix is dropped from redacted forms, and schemeless URLs
      * keep every character (the old substring(7) chopped them).
      */
@@ -1585,7 +1585,7 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * A base32 destination in a log label: the middle of a 52-character hash is
+     * <p>A base32 destination in a log label: the middle of a 52-character hash is
      * dropped, its head and tail and the path are kept, and nothing else is
      * touched - not a short name that happens to end in .b32.i2p, not the same
      * string in a path, not any other host.

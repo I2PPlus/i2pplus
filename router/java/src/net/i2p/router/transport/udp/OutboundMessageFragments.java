@@ -16,7 +16,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Coordinate the outbound fragments and select the next one to be built.
+ * <p>Coordinate the outbound fragments and select the next one to be built.
  * This pool contains messages we are actively trying to send, essentially
  * doing a round robin across each message to send one fragment, as implemented
  * in {@link #getNextVolley}.  This also honors per-peer throttling, taking
@@ -27,34 +27,34 @@ import net.i2p.util.SystemVersion;
  * message.
  */
 class OutboundMessageFragments {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The log for the fragments. */
+    /** <p>The log for the fragments. */
     private final Log _log;
-    /** The transport owning this job. */
+    /** <p>The transport owning this job. */
     private final UDPTransport _transport;
 
     /**
-     * The peers wanting to transmit, and the batch of drained peers
+     * <p>The peers wanting to transmit, and the batch of drained peers
      * queued for removal. This replaces a pair of CopyOnWriteArrayLists,
      * which together scanned and re-copied their whole backing arrays
      * once per outbound message. See {@link PeerPool} for the contract.
      */
     private final PeerPool<PeerState> _pool = new PeerPool<>();
-    /** The index of the next peer to serve. */
+    /** <p>The index of the next peer to serve. */
     private int _peerIndex = 0;
-    /** The lock held while waiting for messages. */
+    /** <p>The lock held while waiting for messages. */
     private final Object _waitLock = new Object();
-    /** True while the job runs. */
+    /** <p>True while the job runs. */
     private volatile boolean _alive;
-    /** The builder of the SSU packets. */
+    /** <p>The builder of the SSU packets. */
     private final PacketBuilder2 _builder2;
     /**
-     * Maximum number of times to send a packet before failing it.
+     * <p>Maximum number of times to send a packet before failing it.
      */
     static final int MAX_VOLLEYS = 10;
     /**
-     * Ceiling on any wait taken here, so one peer reporting a long delay cannot
+     * <p>Ceiling on any wait taken here, so one peer reporting a long delay cannot
      * stall the pool.
      * <p>Doubled on a host {@link SystemVersion#isSlow}, where the extra
      * millisecond buys nothing but headroom. Package-visible so tests assert
@@ -64,20 +64,20 @@ class OutboundMessageFragments {
      */
     static final int MAX_WAIT_MS = SystemVersion.isSlow() ? 1000 : 500;
     /**
-     * Floor on any wait taken here.
+     * <p>Floor on any wait taken here.
      * <p>A round that allocated nothing has to cost a bounded wait. It used to cost none:
      * see {@link #foldSendDelay}.
      */
     static final int MIN_WAIT_MS = 10;
-    /** Counter for periodic aggregate stat emission. */
+    /** <p>Counter for periodic aggregate stat emission. */
     private int _statEmitCounter;
-    /** How many add() calls between "{@code udp.memory.activePeers}" samples. @since 0.9.71+. */
+    /** <p>How many add() calls between "{@code udp.memory.activePeers}" samples. @since 0.9.71+. */
     private static final int MEMORY_STAT_INTERVAL = 16;
-    /** Counter gating the memory stat. Single sender thread, no synchronization needed. */
+    /** <p>Counter gating the memory stat. Single sender thread, no synchronization needed. */
     private int _memoryStatCounter;
 
     /**
-     * Reusable consumed-fragment marker for {@link #preparePackets}. Reused
+     * <p>Reusable consumed-fragment marker for {@link #preparePackets}. Reused
      * across volleys (cleared per call) instead of allocating a fresh BitSet
      * every volley. {@link BitSet#set} grows it as needed, so growth is
      * amortized to the largest volley ever seen.
@@ -88,7 +88,7 @@ class OutboundMessageFragments {
     private BitSet _consumed = new BitSet();
 
     /**
-     * Registers the transport's send-rate and memory statistics.
+     * <p>Registers the transport's send-rate and memory statistics.
      *
      * @param ctx the router context, whose stat manager registers this transport's send rate stats
      * @param transport the UDP transport that owns the peer states and the packet pusher
@@ -150,12 +150,12 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Start the message pool.
+     * <p>Start the message pool.
      */
     public synchronized void startup() { _alive = true; }
 
     /**
-     * Shut down the message pool.
+     * <p>Shut down the message pool.
      */
     public synchronized void shutdown() {
         _alive = false;
@@ -164,7 +164,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Remove a peer from the active outbound list and drop its pending messages.
+     * <p>Remove a peer from the active outbound list and drop its pending messages.
      *
      * @param peer the peer state to forget, whose queued outbound messages are discarded
      */
@@ -175,7 +175,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Add a new message to the active pool.
+     * <p>Add a new message to the active pool.
      *
      * @param msg the message to queue; it is ignored when its target has no RouterInfo
      */
@@ -194,7 +194,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Short circuit the OutNetMessage, letting us send the establish
+     * <p>Short circuit the OutNetMessage, letting us send the establish
      * complete message reliably.
      * If you have multiple messages, use the list variant,
      * so the messages may be bundled efficiently.
@@ -209,7 +209,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Short circuit the OutNetMessage, letting us send multiple messages
+     * <p>Short circuit the OutNetMessage, letting us send multiple messages
      * reliably and efficiently.
      *
      * @param states the message states to queue, in the order they should be sent
@@ -230,7 +230,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Add the peer to the list of peers wanting to transmit something.
+     * <p>Add the peer to the list of peers wanting to transmit something.
      * This wakes up the packet pusher if it is sleeping.
      * <p>
      * Avoid synchronization where possible.
@@ -271,7 +271,7 @@ class OutboundMessageFragments {
     }
 
 /**
- * Should the "{@code udp.memory.activePeers}" gauge be sampled on this add()?
+ * <p>Should the "{@code udp.memory.activePeers}" gauge be sampled on this add()?
  * True once every {@link #MEMORY_STAT_INTERVAL} messages.
  *
  * @return true if the gauge should be updated now
@@ -282,7 +282,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Bookkeeping for which peers are in the outbound pool, in the order
+     * <p>Bookkeeping for which peers are in the outbound pool, in the order
      * the packet pusher serves them, and which drained peers are queued to
      * leave it. This replaces two CopyOnWriteArrayLists: between them, one
      * outbound message cost an {@code addIfAbsent()} membership scan and an
@@ -319,14 +319,14 @@ class OutboundMessageFragments {
     static final class PeerPool<T> {
 
         /**
-         * The ordered pool, the structure the pusher walks round-robin.
+         * <p>The ordered pool, the structure the pusher walks round-robin.
          * Array copies are confined to structural changes: a join, a
          * batched flush, a drop, a clear.
          */
         private final CopyOnWriteArrayList<T> _peers = new CopyOnWriteArrayList<>();
 
         /**
-         * The same peers as a concurrent set, so {@link #add} can answer
+         * <p>The same peers as a concurrent set, so {@link #add} can answer
          * "already in the pool?" in constant time on the per-message path
          * without scanning or copying the ordered array. Kept in lockstep
          * with it under the monitor, so a false from {@code add()} means
@@ -335,7 +335,7 @@ class OutboundMessageFragments {
         private final Set<T> _members = ConcurrentHashMap.newKeySet();
 
         /**
-         * The drained peers {@link #queueForRemoval} has marked for the
+         * <p>The drained peers {@link #queueForRemoval} has marked for the
          * next {@link #flushRemovals()}, which drops them from both views.
          * Also a set, so {@link #add}'s un-queue of a reactivated peer is
          * O(1) too. Unlike the ordered view its iteration order is never
@@ -344,14 +344,14 @@ class OutboundMessageFragments {
         private final Set<T> _toRemove = ConcurrentHashMap.newKeySet();
 
         /**
-         * The pool is a set of peers plus an ordered view of them, empty and
+         * <p>The pool is a set of peers plus an ordered view of them, empty and
          * ready to serve as soon as it is built.
          */
         PeerPool() {
         }
 
         /**
-         * Add a peer to the pool, un-queuing any removal the pusher queued
+         * <p>Add a peer to the pool, un-queuing any removal the pusher queued
          * for it first, in that order: a peer reactivated between the
          * pusher's round and the batched flush must not be flushed away.
          * The join itself is done under the monitor, together with the
@@ -385,7 +385,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * The peer at a position in the ordered pool.
+         * <p>The peer at a position in the ordered pool.
          *
          * @param index the position the pusher's round-robin reached
          * @return the peer there
@@ -398,7 +398,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * How many peers are in the pool, an array length read, not a scan.
+         * <p>How many peers are in the pool, an array length read, not a scan.
          *
          * @return the number of peers in the ordered view
          */
@@ -407,7 +407,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * Whether the pool is empty, the predicate the pusher sleeps on.
+         * <p>Whether the pool is empty, the predicate the pusher sleeps on.
          *
          * @return true if no peer has anything queued to send
          */
@@ -416,7 +416,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * The ordered pool for the read-only aggregate stats walk.
+         * <p>The ordered pool for the read-only aggregate stats walk.
          *
          * @return the live ordered view, never null; peers may join or
          *         leave while it is iterated
@@ -426,7 +426,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * Mark a drained peer for the next batched removal. The ordered
+         * <p>Mark a drained peer for the next batched removal. The ordered
          * pool is not touched yet, so the peer keeps its round-robin slot
          * until the flush, and a peer that gets new work un-queues itself
          * through {@link #add} before then.
@@ -438,7 +438,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * How many removals are waiting, which the pusher uses to batch
+         * <p>How many removals are waiting, which the pusher uses to batch
          * its flushes.
          *
          * @return the number of peers queued for removal
@@ -448,7 +448,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * The queued removals, applied to both views by the next
+         * <p>The queued removals, applied to both views by the next
          * {@link #flushRemovals()}.
          *
          * <p>Package-visible test seam, null in production: {@link
@@ -460,7 +460,7 @@ class OutboundMessageFragments {
         static Runnable _betweenFlushStepsForTest;
 
         /**
-         * Apply every queued removal to both views and empty the queue; a
+         * <p>Apply every queued removal to both views and empty the queue; a
          * no-op when nothing is queued, so callers may call it on every
          * drain path without checking first. The ordered array is copied
          * once per batch, not once per message. A peer that joins while a
@@ -484,7 +484,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * Forget a dropped peer from both views at once, bypassing the
+         * <p>Forget a dropped peer from both views at once, bypassing the
          * removal queue. A queued removal for the same peer is left in
          * place and is a no-op at the next flush, as before.
          *
@@ -499,7 +499,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * Forget everything - the ordered pool, the membership set, and
+         * <p>Forget everything - the ordered pool, the membership set, and
          * the queued removals - so no peer reference survives the shutdown
          * path. A concurrent add() may append its peer to the ordered
          * view behind this clear; that view then holds at most one peer
@@ -516,7 +516,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * Is the peer in the pool? Test-visible membership, for the
+         * <p>Is the peer in the pool? Test-visible membership, for the
          * leak and consistency checks in the tests. Reads the membership
          * set, which is only ever changed together with the ordered view
          * and only under the monitor, so a true answer here means the
@@ -531,7 +531,7 @@ class OutboundMessageFragments {
         }
 
         /**
-         * Does the peer have a removal waiting for the next flush, for the
+         * <p>Does the peer have a removal waiting for the next flush, for the
          * race and leak checks in the tests?
          *
          * @param peer the peer to test
@@ -544,7 +544,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Fetch all the packets for a message volley.
+     * <p>Fetch all the packets for a message volley.
      * <p>Blocks while no peer can send, then gives up after at most {@link #MAX_WAIT_MS}
      * rather than waiting indefinitely, so this returns even when nothing became sendable.
      * <p>NOT thread-safe. Called by the PacketPusher thread only.
@@ -679,7 +679,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * Wakes up the packet pusher thread.
+     * <p>Wakes up the packet pusher thread.
      * @since 0.9.48
      */
     void nudge() {
@@ -689,7 +689,7 @@ class OutboundMessageFragments {
     }
 
 /**
- * Build the packets for one volley.
+ * <p>Build the packets for one volley.
  *
  * @param states the states a peer offered, never null here
  * @param peer the peer they belong to
@@ -824,7 +824,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * What one send volley put on the wire, each count agreeing with the noun it
+     * <p>What one send volley put on the wire, each count agreeing with the noun it
      * counts. The three counts move independently - one message in one packet,
      * three fragments of two messages in one packet, one fragment split across
      * two - so the agreement cannot be taken from any of the others. It used to
@@ -846,7 +846,7 @@ class OutboundMessageFragments {
     }
 
 /**
- * Fold one peer's reported delay into the smallest delay seen so far this round.
+ * <p>Fold one peer's reported delay into the smallest delay seen so far this round.
  * <p>A peer reports {@code 0} to mean it wants a prompt retry: its retransmit timer has
  * elapsed, or it is holding a message past its lifetime and should be failed out. That is a
  * reason to retry soon, not a reason not to wait.
@@ -867,7 +867,7 @@ class OutboundMessageFragments {
     }
 
     /**
-     * How long to block after a full round allocated nothing.
+     * <p>How long to block after a full round allocated nothing.
      * <p>Always at least {@link #MIN_WAIT_MS}, so a round that produced nothing cannot turn
      * into a spin, and never more than {@link #MAX_WAIT_MS}, so one peer reporting a long delay
      * cannot stall the pool.
@@ -880,7 +880,7 @@ class OutboundMessageFragments {
         return Math.min(Math.max(roundMin, MIN_WAIT_MS), MAX_WAIT_MS);
     }
 
-/** Waits until there is a message to send. */
+/** <p>Waits until there is a message to send. */
 private void waitForMessages() {
     synchronized (_waitLock) {
         try {
@@ -895,7 +895,7 @@ private void waitForMessages() {
 }
 
 /**
- * Waits until there is a message to send.
+ * <p>Waits until there is a message to send.
  *
  * @param timeout the most time to wait, in milliseconds
  */

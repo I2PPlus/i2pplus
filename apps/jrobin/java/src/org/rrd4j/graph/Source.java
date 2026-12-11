@@ -3,16 +3,16 @@ package org.rrd4j.graph;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Abstract base class for data sources in RRD graphs. Represents a named data source that can
+ * <p>Abstract base class for data sources in RRD graphs. Represents a named data source that can
  * provide values for graphing. All data sources must implement requestData() to supply data to the
  * processor.
  */
 abstract class Source {
-    /** The name of this data source */
+    /** <p>The name of this data source */
     final String name;
 
     /**
-     * Creates a new data source with the specified name.
+     * <p>Creates a new data source with the specified name.
      *
      * @param name the name of this data source
      */
@@ -21,7 +21,7 @@ abstract class Source {
     }
 
     /**
-     * Requests data from this source and provides it to the data processor.
+     * <p>Requests data from this source and provides it to the data processor.
      *
      * @param dproc the data processor to receive the data
      */

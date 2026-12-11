@@ -25,11 +25,11 @@ package com.google.zxing.qrcode.decoder;
  */
 final class FormatInformation {
 
-  /** Xor mask applied to the QR format bits. */
+  /** <p>Xor mask applied to the QR format bits. */
   private static final int FORMAT_INFO_MASK_QR = 0x5412;
 
   /**
-   * See ISO 18004:2006, Annex C, Table C.1
+   * <p>See ISO 18004:2006, Annex C, Table C.1
    */
   private static final int[][] FORMAT_INFO_DECODE_LOOKUP = {
       {0x5412, 0x00},
@@ -66,13 +66,13 @@ final class FormatInformation {
       {0x2BED, 0x1F},
   };
 
-  /** The level the format bits name. */
+  /** <p>The level the format bits name. */
   private final ErrorCorrectionLevel errorCorrectionLevel;
-  /** The data mask pattern the format bits name. */
+  /** <p>The data mask pattern the format bits name. */
   private final byte dataMask;
 
   /**
-   * Decodes the fifteen format bits.
+   * <p>Decodes the fifteen format bits.
    *
    * @param formatInfo the raw format information
    */
@@ -84,7 +84,7 @@ final class FormatInformation {
   }
 
   /**
-   * Counts the bits that differ between the two format info bit patterns.
+   * <p>Counts the bits that differ between the two format info bit patterns.
    *
    * @param a first of the two format info bit patterns to compare
    * @param b second of the two format info bit patterns to compare
@@ -95,7 +95,7 @@ final class FormatInformation {
   }
 
   /**
-   * To establish best match
+   * <p>To establish best match
    * if doesn't seem to match any known pattern
    *
    * @param maskedFormatInfo1 format info indicator, with mask still applied
@@ -115,7 +115,7 @@ final class FormatInformation {
   }
 
   /**
-   * Decode with optional mask XOR applied
+   * <p>Decode with optional mask XOR applied
    *
    * @param maskedFormatInfo1 the format info bits read from the symbol, mask possibly applied
    * @param maskedFormatInfo2 second copy of same info; both are checked at the same time
@@ -154,7 +154,7 @@ final class FormatInformation {
   }
 
   /**
-   * Error correction level decoded from format info bits.
+   * <p>Error correction level decoded from format info bits.
    * @return the level selected by bits 3 and 4 of the format information
    */
   ErrorCorrectionLevel getErrorCorrectionLevel() {
@@ -162,7 +162,7 @@ final class FormatInformation {
   }
 
   /**
-   * Data mask reference decoded from format info bits.
+   * <p>Data mask reference decoded from format info bits.
    * @return the 0-7 mask pattern reference taken from the bottom three bits
    */
   byte getDataMask() {
@@ -170,7 +170,7 @@ final class FormatInformation {
   }
 
   /**
-   * Hash of the error correction level combined with the data mask.
+   * <p>Hash of the error correction level combined with the data mask.
    */
   @Override
   public int hashCode() {
@@ -178,7 +178,7 @@ final class FormatInformation {
   }
 
   /**
-   * True if the other object has the same error correction level and data mask.
+   * <p>True if the other object has the same error correction level and data mask.
    */
   @Override
   public boolean equals(Object o) {

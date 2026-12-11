@@ -16,14 +16,14 @@ import net.i2p.router.PeerManagerFacade;
 import net.i2p.router.peermanager.PeerTestJob;
 
 /**
- * Manage peer references and keep them up to date so that when asked for peers,
+ * <p>Manage peer references and keep them up to date so that when asked for peers,
  * it can provide appropriate peers according to the criteria provided.  This
  * includes periodically queueing up outbound messages to the peers to test them.
  *
  */
 public class DummyPeerManagerFacade implements PeerManagerFacade {
     /**
-     * Constructor. Every peer operation is an empty stub, so a bare instance is
+     * <p>Constructor. Every peer operation is an empty stub, so a bare instance is
      * already a complete dummy peer manager.
      */
     public DummyPeerManagerFacade() {}

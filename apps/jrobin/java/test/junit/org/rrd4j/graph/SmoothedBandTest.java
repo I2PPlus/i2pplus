@@ -13,6 +13,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
+ * <p>
  * Pins the shape-preserving property of the smoothed renderer: no curve may leave the vertical band
  * of the two samples it joins, and a genuinely flat run must stay exactly flat.
  *
@@ -30,12 +31,12 @@ import org.junit.Test;
  */
 public class SmoothedBandTest {
 
-    /** Plot width the console uses for an inline graph, in pixels. */
+    /** <p>Plot width the console uses for an inline graph, in pixels. */
     private static final int WIDTH = 296;
-    /** Plot height the console uses for an inline graph, in pixels. */
+    /** <p>Plot height the console uses for an inline graph, in pixels. */
     private static final int HEIGHT = 60;
 
-    /** One emitted cubic: {startY, controlY, controlY, endY}. */
+    /** <p>One emitted cubic: {startY, controlY, controlY, endY}. */
     private static final class Cubic {
         final double y0;
         final double cp1;
@@ -51,7 +52,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * Drives the renderer's own smoothing pipeline over one gap-free run and returns the control
+     * <p>Drives the renderer's own smoothing pipeline over one gap-free run and returns the control
      * points of every cubic it emits.
      *
      * <p>Nothing here re-implements the pipeline: {@code reduceVertices}, the run anchor, transition
@@ -66,7 +67,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * Cubic control points for the smoothed curve.
+     * <p>Cubic control points for the smoothed curve.
      *
      * @param x sample x coordinates, one per sample
      * @param y sample y coordinates, one per sample, no NaN in this run
@@ -98,7 +99,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * Spreads {@code n} samples evenly over the plot width, the way {@code xtrDistinct} maps
+     * <p>Spreads {@code n} samples evenly over the plot width, the way {@code xtrDistinct} maps
      * timestamps through the plot area.
      *
      * @param n sample count
@@ -113,7 +114,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * Asserts the band invariant on every emitted cubic, and that any flat run is exactly flat.
+     * <p>Asserts the band invariant on every emitted cubic, and that any flat run is exactly flat.
      *
      * @param label identifies the series in a failure message
      * @param x sample x coordinates
@@ -135,7 +136,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * The headline invariant, on the real pipeline and on data shaped like a router statistic:
+     * <p>The headline invariant, on the real pipeline and on data shaped like a router statistic:
      * long flat stretches, steps taken over several periods, and a ramp.
      */
     @Test
@@ -159,6 +160,7 @@ public class SmoothedBandTest {
     }
 
     /**
+     * <p>
      * Randomised walks over the real pipeline, at densities from far fewer samples than pixels to
      * far more, so transitions both straddle pixels and land inside a single column. A high density
      * is the interesting case: it is what puts a value change between two samples that share a
@@ -185,6 +187,7 @@ public class SmoothedBandTest {
     }
 
     /**
+     * <p>
      * The same property has to hold at every transition width. Widening only moves vertices in x,
      * which changes the secants and therefore the tangents, so it is exactly the step that could
      * reintroduce overshoot if the limiting were missing.
@@ -217,6 +220,7 @@ public class SmoothedBandTest {
     // ---- genuinely flat runs ----
 
     /**
+     * <p>
      * A flat run must contribute control points at exactly its own value. Anything else is a bulge,
      * and a bulge on a plateau is what made the smoothed trace look wrong where the stepped one
      * looked right. The values are integers because the renderer truncates to the pixel grid, so
@@ -240,6 +244,7 @@ public class SmoothedBandTest {
     }
 
     /**
+     * <p>
      * The regression shape from the bug report: a plateau with a large step on one side and a small
      * step on the other. A tangent averaged from both neighbours without limiting picks up the large
      * step and bows the plateau away from its value, so the two steps must be unbalanced here rather
@@ -272,6 +277,7 @@ public class SmoothedBandTest {
     }
 
     /**
+     * <p>
      * A plateau of a single step - one sample between two different neighbours. There is no width
      * to bulge into, and the sample is a local extremum of the series, so both of its tangents must
      * be zero for the curve to touch the sample and turn.
@@ -301,6 +307,7 @@ public class SmoothedBandTest {
     // ---- boundary cases ----
 
     /**
+     * <p>
      * One sample reduces to a single vertex, which is not a segment. The renderer must decline to
      * draw rather than invent one, and must not throw.
      */
@@ -315,6 +322,7 @@ public class SmoothedBandTest {
     }
 
     /**
+     * <p>
      * A window of nothing but NaN yields no run at all. The all-NaN case is the one a router hits
      * before its first sample lands, and it must not reach the spline at all.
      */
@@ -327,6 +335,7 @@ public class SmoothedBandTest {
     }
 
     /**
+     * <p>
      * Two samples are the smallest drawable window. It must yield exactly one cubic, contained in
      * the band of the two values it joins.
      */
@@ -344,7 +353,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * Two samples at the same value make a flat window of width one segment, which must stay
+     * <p>Two samples at the same value make a flat window of width one segment, which must stay
      * perfectly level rather than becoming a degenerate curve.
      */
     @Test
@@ -358,7 +367,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * An interior gap must split the series into two independent runs, each of which is smoothed
+     * <p>An interior gap must split the series into two independent runs, each of which is smoothed
      * with its own tangents. Neither may borrow a slope across the gap, and neither may escape its
      * band: a run whose boundary sample follows a NaN has no neighbour on the far side to average
      * with, so its first tangent is the secant of its own first interval.
@@ -399,7 +408,7 @@ public class SmoothedBandTest {
     }
 
     /**
-     * The window whose left half is covered and whose right half is not, which is what a router
+     * <p>The window whose left half is covered and whose right half is not, which is what a router
      * graph shows whenever the requested window is longer than the recorded history. The leading
      * NaN period is what the run anchor exists for, so this case has to keep working.
      */

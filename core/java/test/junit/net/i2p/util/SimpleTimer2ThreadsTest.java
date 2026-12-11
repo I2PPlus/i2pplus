@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests how the worker count for a timer is resolved.
+ * <p>Tests how the worker count for a timer is resolved.
  *
  * <p>The original figure was two, which is enough only while event volume stays
  * below what two threads can service. A live router measured a 16s median / 30s
@@ -22,13 +22,13 @@ import org.junit.Test;
  */
 public class SimpleTimer2ThreadsTest {
 
-    /** Unset means the default. */
+    /** <p>Unset means the default. */
     @Test
     public void testUnsetUsesDefault() {
         assertEquals(SimpleTimer2.DEFAULT_THREADS, SimpleTimer2.resolveThreads(0));
     }
 
-    /** A configured value above the floor is honoured. */
+    /** <p>A configured value above the floor is honoured. */
     @Test
     public void testConfiguredValueHonoured() {
         assertEquals(4, SimpleTimer2.resolveThreads(4));
@@ -37,7 +37,7 @@ public class SimpleTimer2ThreadsTest {
     }
 
     /**
-     * Never below two. One worker means a single blocked event starves everything,
+     * <p>Never below two. One worker means a single blocked event starves everything,
      * which is a strictly worse failure than running behind.
      */
     @Test
@@ -46,7 +46,7 @@ public class SimpleTimer2ThreadsTest {
     }
 
     /**
-     * A non-positive value is malformed input rather than a request for fewer
+     * <p>A non-positive value is malformed input rather than a request for fewer
      * workers, so it falls back to the default like an unset property would.
      */
     @Test
@@ -55,7 +55,7 @@ public class SimpleTimer2ThreadsTest {
         assertEquals(SimpleTimer2.DEFAULT_THREADS, SimpleTimer2.resolveThreads(0));
     }
 
-    /** The default itself clears the historical floor it replaced. */
+    /** <p>The default itself clears the historical floor it replaced. */
     @Test
     public void testDefaultExceedsTheHistoricalTwo() {
         assertEquals(true, SimpleTimer2.DEFAULT_THREADS > 2);

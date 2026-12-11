@@ -8,7 +8,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests for {@link SoftFailureAttribution}, the tally that decides whether a
+ * <p>Tests for {@link SoftFailureAttribution}, the tally that decides whether a
  * soft (status-3) send failure counts against the tunnel that carried it. A
  * destination may charge at most
  * {@link SoftFailureAttribution#DEST_CONTRIBUTION_CAP} tunnels' worth of credit
@@ -30,19 +30,19 @@ import net.i2p.data.Hash;
  */
 public class SoftFailureAttributionTest {
 
-    /** Arbitrary non-zero origin for the synthetic clock used throughout. */
+    /** <p>Arbitrary non-zero origin for the synthetic clock used throughout. */
     private static final long BASE = 1_000_000L;
 
-    /** The tally under test, rebuilt for every case. */
+    /** <p>The tally under test, rebuilt for every case. */
     private SoftFailureAttribution _attr;
 
     /**
-     * A fresh, empty tally — no destination has spent any credit yet.
+     * <p>A fresh, empty tally — no destination has spent any credit yet.
      */
     public SoftFailureAttributionTest() {}
 
     /**
-     * Reset the tally so cases stay independent of each other.
+     * <p>Reset the tally so cases stay independent of each other.
      */
     @Before
     public void setUp() {
@@ -50,7 +50,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A destination distinct for each index — the tally is keyed by Hash, so
+     * <p>A destination distinct for each index — the tally is keyed by Hash, so
      * the instances must not be equal.
      *
      * @param i index whose low two bytes become the hash prefix
@@ -64,7 +64,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A tunnel hop distinct from every destination and from every other index —
+     * <p>A tunnel hop distinct from every destination and from every other index —
      * the two tallies are keyed by Hash, and a hop that collided with a
      * destination would let one test's destinations feed the other's hops.
      *
@@ -79,7 +79,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * The largest size a tally can hold between prunes. The ceiling is only what
+     * <p>The largest size a tally can hold between prunes. The ceiling is only what
      * a prune trims down to, not the point at which one runs — a map sitting at
      * the ceiling would otherwise pay a sort on every insert — so the map is
      * allowed to ride a quarter of the ceiling above it first.
@@ -92,7 +92,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * With no destination in the report there is nothing else to blame, so the
+     * <p>With no destination in the report there is nothing else to blame, so the
      * failure is charged to the tunnel exactly as it was before attribution.
      */
     @Test
@@ -105,7 +105,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * The first {@code DEST_CONTRIBUTION_CAP} timeouts from a destination still
+     * <p>The first {@code DEST_CONTRIBUTION_CAP} timeouts from a destination still
      * count against the tunnels that carried them.
      */
     @Test
@@ -117,7 +117,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * Past the allowance the destination is the common factor, however many
+     * <p>Past the allowance the destination is the common factor, however many
      * thousands of timeouts it goes on producing.
      */
     @Test
@@ -132,7 +132,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A tunnel that fails against many different destinations keeps
+     * <p>A tunnel that fails against many different destinations keeps
      * accumulating — the cap is per destination, not per pool.
      */
     @Test
@@ -147,7 +147,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A destination that has been quiet for a full window can charge tunnels
+     * <p>A destination that has been quiet for a full window can charge tunnels
      * again, so a peer that recovered is not permanently exempt from blame.
      */
     @Test
@@ -163,7 +163,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * The window is inclusive: a failure exactly one window after the last is
+     * <p>The window is inclusive: a failure exactly one window after the last is
      * still inside the history that earned the destination its exemption.
      */
     @Test
@@ -176,7 +176,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A router talks to far more destinations than the tally can hold, so the
+     * <p>A router talks to far more destinations than the tally can hold, so the
      * map must stay bounded instead of growing with the address book. The bound
      * is the ceiling plus the slack band a prune waits for, so the map is never
      * sorted on every insert once the working set sits at the ceiling.
@@ -191,7 +191,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * Pruning takes the decayed destinations first, so a destination that is
+     * <p>Pruning takes the decayed destinations first, so a destination that is
      * failing right now is never evicted to make room.
      */
     @Test
@@ -206,7 +206,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * An unknown destination, and a null one, report no failures rather than
+     * <p>An unknown destination, and a null one, report no failures rather than
      * throwing — the log line asks this about a hash the caller may not have.
      */
     @Test
@@ -218,7 +218,7 @@ public class SoftFailureAttributionTest {
     // ---------- the hop dimension ----------
 
     /**
-     * A destination past its cap is excused for the rest of the window, and if
+     * <p>A destination past its cap is excused for the rest of the window, and if
      * every excused failure rode the same hop, that hop is the common factor,
      * not the destinations. Two destinations is enough to say so: one is what the
      * destination cap already excuses.
@@ -243,7 +243,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * The pile-up has to span more than one destination. One destination timing
+     * <p>The pile-up has to span more than one destination. One destination timing
      * out through one hop is exactly the case the destination cap was written to
      * excuse, and the hop rule must not undo it.
      */
@@ -260,7 +260,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * Two destinations, but not enough excused failures through their shared hop
+     * <p>Two destinations, but not enough excused failures through their shared hop
      * yet — the boundary is the hop cap, not the destination count.
      */
     @Test
@@ -279,7 +279,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A caller that cannot name the hop leaves the destination rule in charge —
+     * <p>A caller that cannot name the hop leaves the destination rule in charge —
      * the hop dimension measures, it does not guess.
      */
     @Test
@@ -296,7 +296,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * The excused count is what the hop rule decides on, and it is not the
+     * <p>The excused count is what the hop rule decides on, and it is not the
      * destination's count: the destination tally reports 1,040 while the hop
      * tally reports what this hop carried.
      */
@@ -314,7 +314,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A hop that has been quiet for a window starts clean, so a hop condemned
+     * <p>A hop that has been quiet for a window starts clean, so a hop condemned
      * once is not condemned in advance for the next tunnel that uses it.
      */
     @Test
@@ -334,7 +334,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * Every tunnel in every pool contributes a hop, so the hop tally needs a
+     * <p>Every tunnel in every pool contributes a hop, so the hop tally needs a
      * ceiling of its own, pruned the same way the destination tally is. The
      * ceiling is only the target of a prune, not the point at which one happens
      * - a map sitting at the ceiling would otherwise pay a sort on every insert -
@@ -356,7 +356,7 @@ public class SoftFailureAttributionTest {
     }
 
     /**
-     * A hop whose pile-up is still building must keep its count while the pool
+     * <p>A hop whose pile-up is still building must keep its count while the pool
      * works through its tunnels. The live router showed 133 distinct first hops
      * in one audit window, and a hop that fails in bursts is the quietest entry
      * in the tally between them, so a ceiling at or below that working set evicts

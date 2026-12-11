@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.client.naming.HostTxtEntry;
 
 /**
- * Tests for HostTxtParser host.txt line parsing.
+ * <p>Tests for HostTxtParser host.txt line parsing.
  *
  * @since 0.9.70+
  */

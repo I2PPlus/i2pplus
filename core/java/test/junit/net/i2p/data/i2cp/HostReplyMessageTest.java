@@ -11,7 +11,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the result words and the log shape of {@link HostReplyMessage}.
+ * <p>Tests the result words and the log shape of {@link HostReplyMessage}.
  *
  * <p>The result of a destination lookup reached the log as a bare number
  * ({@code Result: 6}), which is only readable with proposal 167 open, and the
@@ -23,12 +23,12 @@ import org.junit.Test;
 public class HostReplyMessageTest {
 
     /**
-     * Groups the result-word and log-shape checks for one message class; the
+     * <p>Groups the result-word and log-shape checks for one message class; the
      * class holds no state, each test builds its own message.
      */
     public HostReplyMessageTest() {}
 
-    /** Every defined code has words, so none of them can reach the log as a bare int. */
+    /** <p>Every defined code has words, so none of them can reach the log as a bare int. */
     @Test
     public void everyDefinedResultHasWords() {
         assertNotEquals("0", HostReplyMessage.getResultString(HostReplyMessage.RESULT_SUCCESS));
@@ -46,14 +46,14 @@ public class HostReplyMessageTest {
                      HostReplyMessage.getResultString(HostReplyMessage.RESULT_LOOKUP_TYPE_UNSUPPORTED));
     }
 
-    /** An undefined code still says what it is, and keeps the number for grepping. */
+    /** <p>An undefined code still says what it is, and keeps the number for grepping. */
     @Test
     public void undefinedResultKeepsTheNumber() {
         assertEquals("RESULT CODE: 42", HostReplyMessage.getResultString(42));
     }
 
     /**
-     * The class leads, then one bullet carries the result words with the number
+     * <p>The class leads, then one bullet carries the result words with the number
      * beside them and the two identifiers. No arrow: the message that interpolates
      * this owns the `Event -&gt; Result` spine.
      */
@@ -70,7 +70,7 @@ public class HostReplyMessageTest {
         assertFalse("a toString() does not own the arrow: " + s, s.contains(" -> "));
     }
 
-    /** A failed reply carries no destination bullet - there is nothing to carry. */
+    /** <p>A failed reply carries no destination bullet - there is nothing to carry. */
     @Test
     public void failedReplyCarriesNoDestination() {
         HostReplyMessage msg = new HostReplyMessage(new SessionId(7),

@@ -17,18 +17,18 @@ import java.util.List;
 import net.i2p.data.DataStructure;
 
 /**
- * Utility class for sorting DataStructure objects by their hash.
+ * <p>Utility class for sorting DataStructure objects by their hash.
  * Provides consistent network-wide sorting of RouterInfo addresses.
  *
  * @since 0.9.16 moved from DataHelper
  */
 class SortHelper {
 
-    /** Utility class holding only static methods. */
+    /** <p>Utility class holding only static methods. */
     SortHelper() {}
 
     /**
-     * Sort based on the Hash of the DataStructure.
+     * <p>Sort based on the Hash of the DataStructure.
      * Warning - relatively slow.
      * WARNING - this sort order must be consistent network-wide, so while the order is arbitrary,
      * it cannot be changed.
@@ -53,7 +53,7 @@ class SortHelper {
     }
 
     /**
-     * See above.
+     * <p>See above.
      * DEPRECATED - Only used by RouterInfo.
      *
      * @param dataStructures the list to reorder in place by hash
@@ -63,11 +63,11 @@ class SortHelper {
     }
 
     /**
-     * See {@link #sortStructures} comments.
+     * <p>See {@link #sortStructures} comments.
      * @since 0.8.3
      */
     private static class DataStructureComparator implements Comparator<DataStructure>, Serializable {
-        /** Orders data structures by their bytes. */
+        /** <p>Orders data structures by their bytes. */
         private DataStructureComparator() {}
         public int compare(DataStructure l, DataStructure r) {
             return l.calculateHash().toBase64().compareTo(r.calculateHash().toBase64());

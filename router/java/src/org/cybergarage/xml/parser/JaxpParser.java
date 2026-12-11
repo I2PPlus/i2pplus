@@ -21,7 +21,7 @@ import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 
 /**
- * JAXP-based XML parser implementation.
+ * <p>JAXP-based XML parser implementation.
  *
  * <p>This parser uses the Java API for XML Processing (JAXP) to parse XML documents. It includes
  * security measures to prevent XXE (XML External Entity) attacks and handles null character
@@ -41,7 +41,7 @@ import org.xml.sax.InputSource;
  */
 public class JaxpParser extends Parser {
 
-    /** Creates a new JaxpParser instance. */
+    /** <p>Creates a new JaxpParser instance. */
     public JaxpParser() {
         super();
     }
@@ -51,7 +51,7 @@ public class JaxpParser extends Parser {
     ////////////////////////////////////////////////
 
     /**
-     * Recursively parses a DOM node and converts it to a Node tree.
+     * <p>Recursively parses a DOM node and converts it to a Node tree.
      *
      * @param parentNode the parent Node to attach parsed nodes to
      * @param domNode the DOM node to parse
@@ -113,7 +113,7 @@ public class JaxpParser extends Parser {
     }
 
     /**
-     * Parses a DOM node and converts it to a Node tree.
+     * <p>Parses a DOM node and converts it to a Node tree.
      *
      * <p>This is a convenience method that calls {@link #parse(Node, org.w3c.dom.Node, int)} with
      * rank set to 0.
@@ -131,7 +131,7 @@ public class JaxpParser extends Parser {
      * @see org.cybergarage.xml.Parser#parse(java.io.InputStream)
      */
     /**
-     * Parses XML content from the specified input stream using JAXP.
+     * <p>Parses XML content from the specified input stream using JAXP.
      *
      * <p>This method creates a secure DocumentBuilderFactory with XXE protection disabled, parses
      * the XML content, and converts the DOM tree to a Node tree.
@@ -184,12 +184,12 @@ public class JaxpParser extends Parser {
     }
 
     /**
-     * I2P - Filter out nulls, hopefully to avoid SAXParserException "Content not allowed in
+     * <p>I2P - Filter out nulls, hopefully to avoid SAXParserException "Content not allowed in
      * trailing section", which is apparently caused by nulls. Alternative is to remove all stuff
      * between '>' and '<', which isn't so hard if we assume no CDATA.
      */
     /**
-     * Input stream filter that removes null characters.
+     * <p>Input stream filter that removes null characters.
      *
      * <p>This filter prevents SAXParserException "Content not allowed in trailing section" which
      * can be caused by null characters in the XML stream.
@@ -197,7 +197,7 @@ public class JaxpParser extends Parser {
     private static class NullFilterInputStream extends FilterInputStream {
 
         /**
-         * Creates a new NullFilterInputStream.
+         * <p>Creates a new NullFilterInputStream.
          *
          * @param is the underlying input stream
          */
@@ -215,7 +215,7 @@ public class JaxpParser extends Parser {
         }
 
         /**
-         * Reads up to b.length bytes into b.
+         * <p>Reads up to b.length bytes into b.
          *
          * @since 0.9.22
          */
@@ -225,7 +225,7 @@ public class JaxpParser extends Parser {
         }
 
         /**
-         * Reads up to len bytes into b at off.
+         * <p>Reads up to len bytes into b at off.
          *
          * @since 0.9.22
          */
@@ -258,23 +258,23 @@ public class JaxpParser extends Parser {
     }
 
     /**
-     * I2P -
+     * <p>I2P -
      * http://stackoverflow.com/questions/5883542/disable-xml-validation-based-on-external-dtd-xsd
      */
     /**
-     * Entity resolver that returns empty input for all external entities.
+     * <p>Entity resolver that returns empty input for all external entities.
      *
      * <p>This prevents XXE attacks by ensuring that no external entities are loaded during XML
      * parsing.
      */
     private static class BlankingResolver implements EntityResolver {
-        /** Refuses to fetch any external entity. */
+        /** <p>Refuses to fetch any external entity. */
         private BlankingResolver() {}
-        /** Empty body returned in place of an entity. */
+        /** <p>Empty body returned in place of an entity. */
         private static final byte[] DUMMY = new byte[0];
 
         /**
-         * Resolves external entities by returning empty input.
+         * <p>Resolves external entities by returning empty input.
          *
          * @param arg0 the public identifier (may be null)
          * @param arg1 the system identifier (may be null)

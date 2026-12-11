@@ -8,22 +8,22 @@ import java.time.Instant;
 import java.util.Properties;
 
 /**
- * Output rate data.
+ * <p>Output rate data.
  * This is used via ProfilePersistenceHelper and the output
  * must be compatible.
  */
 class PersistenceHelper {
-    /** Line separator of the persisted file. */
+    /** <p>Line separator of the persisted file. */
     private static final String NL = System.getProperty("line.separator");
 
     /**
-     * The writers and readers below are static and the class holds only the line
+     * <p>The writers and readers below are static and the class holds only the line
      * separator, so an instance carries no state.
      */
     PersistenceHelper() {}
 
     /**
-     * Append a double value to the buffer.
+     * <p>Append a double value to the buffer.
      *
      * @param buf the buffer to append to
      * @param addComments if true, prepend a comment line instead of the value
@@ -38,7 +38,7 @@ class PersistenceHelper {
     }
 
     /**
-     * Append a date value to the buffer.
+     * <p>Append a date value to the buffer.
      *
      * @param buf the buffer to append to
      * @param addComments if true, prepend a comment line instead of the value
@@ -58,7 +58,7 @@ class PersistenceHelper {
     }
 
     /**
-     * Append a time duration to the buffer.
+     * <p>Append a time duration to the buffer.
      *
      * @param buf the buffer to append to
      * @param addComments if true, prepend a comment line instead of the value
@@ -78,7 +78,7 @@ class PersistenceHelper {
     }
 
     /**
-     * Append a long value to the buffer.
+     * <p>Append a long value to the buffer.
      *
      * @param buf the buffer to append to
      * @param addComments if true, prepend a comment line instead of the value
@@ -93,7 +93,7 @@ class PersistenceHelper {
     }
 
     /**
-     * Read a long value from properties.
+     * <p>Read a long value from properties.
      *
      * @param props properties to read from
      * @param prefix property key prefix
@@ -115,7 +115,7 @@ class PersistenceHelper {
     }
 
     /**
-     * Read a double value from properties.
+     * <p>Read a double value from properties.
      *
      * @param props properties to read from
      * @param prefix property key prefix
@@ -136,7 +136,7 @@ class PersistenceHelper {
     }
 
     /**
-     * Read an integer value from properties.
+     * <p>Read an integer value from properties.
      *
      * @param props properties to read from
      * @param prefix property key prefix

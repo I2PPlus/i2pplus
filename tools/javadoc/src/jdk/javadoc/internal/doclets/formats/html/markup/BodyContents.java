@@ -38,7 +38,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Content for the {@code <body>} element.
+ * <p>Content for the {@code <body>} element.
  *
  * The content is a {@code <div>} element that contains a
  * header that is always visible, main content that
@@ -73,7 +73,7 @@ public class BodyContents extends Content {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * @implSpec This implementation always returns {@code false}.
      *
@@ -90,7 +90,7 @@ public class BodyContents extends Content {
     }
 
     /**
-     * Returns the HTML for the contents of the BODY element.
+     * <p>Returns the HTML for the contents of the BODY element.
      *
      * @return the HTML
      */

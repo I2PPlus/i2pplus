@@ -9,7 +9,7 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.util.*;
 
 /**
- * Thread for disposing expired UPnP devices and subscriptions.
+ * <p>Thread for disposing expired UPnP devices and subscriptions.
  *
  * <p>This class extends ThreadCore to provide periodic cleanup of expired UPnP devices and
  * subscriptions in a control point. It runs in the background to maintain an accurate view of
@@ -37,7 +37,7 @@ public class Disposer extends ThreadCore {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a disposer that watches the given control point.
+     * <p>Creates a disposer that watches the given control point.
      *
      * @param ctrlp the control point whose devices and subscriptions are swept
      */
@@ -52,10 +52,10 @@ public class Disposer extends ThreadCore {
     private ControlPoint ctrlPoint;
 
     /**
-     * The value.
+     * <p>The value.
      */
     /**
-     * Set the control point.
+     * <p>Set the control point.
      *
      * @param ctrlp the control point to store for later sweeping
      */
@@ -64,7 +64,7 @@ public class Disposer extends ThreadCore {
     }
 
     /**
-     * Get the control point.
+     * <p>Get the control point.
      *
      * @return the control point being swept, null until one is set
      */

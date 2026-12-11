@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Unit tests for the send-backlog decision extracted from
+ * <p>Unit tests for the send-backlog decision extracted from
  * {@link NTCPConnection#tooBacklogged}.
  *
  * <p>Pins the grace-period edge exactly: the outbound backlog only counts once

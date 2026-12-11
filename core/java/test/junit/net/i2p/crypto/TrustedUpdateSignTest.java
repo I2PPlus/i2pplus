@@ -19,7 +19,7 @@ import net.i2p.data.SigningPrivateKey;
 import net.i2p.data.SigningPublicKey;
 
 /**
- * The signing path of TrustedUpdate. DSAEngine.sign() reports failure by
+ * <p>The signing path of TrustedUpdate. DSAEngine.sign() reports failure by
  * returning null - a null key, or an I/O error part-way through hashing the
  * stream - and sign() used to write signature.getData() without checking, so a
  * method documented to "return null on error" threw NullPointerException instead.
@@ -29,19 +29,19 @@ import net.i2p.data.SigningPublicKey;
 public class TrustedUpdateSignTest {
 
     /**
-     * Holds the context every case signs through.
+     * <p>Holds the context every case signs through.
      */
     private static I2PAppContext ctx;
 
     /**
-     * Signs update payloads and checks what the signing path returns, and writes,
+     * <p>Signs update payloads and checks what the signing path returns, and writes,
      * when the signature is not produced.
      */
     public TrustedUpdateSignTest() {
     }
 
     /**
-     * Takes the context the cases sign through. It is the global one because
+     * <p>Takes the context the cases sign through. It is the global one because
      * {@link TrustedUpdate} reaches the key manager and the clock through it, and
      * the junit target already points that context at the build root.
      */
@@ -51,7 +51,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * A small payload file to sign.
+     * <p>A small payload file to sign.
      *
      * @param contents the exact text to write into the file, as UTF-8
      * @return a temp file holding contents, marked deleteOnExit
@@ -67,7 +67,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * The file the signature is written to, next to the payload.
+     * <p>The file the signature is written to, next to the payload.
      *
      * @param in the payload file the signed copy is named after
      * @return in's absolute path with .signed appended, marked deleteOnExit
@@ -79,7 +79,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * A fresh DSA-SHA1 keypair, public key first, as generateSigningKeypair() returns it.
+     * <p>A fresh DSA-SHA1 keypair, public key first, as generateSigningKeypair() returns it.
      *
      * @return a two-element array: the SigningPublicKey, then the SigningPrivateKey
      */
@@ -88,7 +88,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * The crash: a null private key makes DSAEngine.sign() return null, and the
+     * <p>The crash: a null private key makes DSAEngine.sign() return null, and the
      * write that followed dereferenced it. Must return null, not throw.
      *
      * @throws IOException if the payload temp file cannot be written
@@ -101,7 +101,7 @@ public class TrustedUpdateSignTest {
                    new TrustedUpdate(ctx).sign(in.getAbsolutePath(), out.getAbsolutePath(), (SigningPrivateKey) null, "1.0"));
     }
 
-    /** A missing input file is an error result, not an exception. */
+    /** <p>A missing input file is an error result, not an exception. */
     @Test
     public void testMissingInputFileReturnsNull() {
         Object[] keys = keypair();
@@ -113,7 +113,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * A real keypair signs, and the result verifies against the matching public key.
+     * <p>A real keypair signs, and the result verifies against the matching public key.
      *
      * @throws IOException if the payload temp file cannot be written
      */
@@ -131,7 +131,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * Appending to the signed file breaks verification.
+     * <p>Appending to the signed file breaks verification.
      *
      * @throws IOException if the payload temp file or the append to the signed file fails
      */
@@ -150,7 +150,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * An over-long version is truncated as documented, and still round-trips.
+     * <p>An over-long version is truncated as documented, and still round-trips.
      *
      * @throws IOException if the payload temp file cannot be written
      */
@@ -168,7 +168,7 @@ public class TrustedUpdateSignTest {
     }
 
     /**
-     * A failed sign must not leave a half-written signed file behind.
+     * <p>A failed sign must not leave a half-written signed file behind.
      *
      * @throws IOException if the payload temp file cannot be written
      */

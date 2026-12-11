@@ -14,7 +14,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Unit tests for the bound on partially reassembled messages in
+ * <p>Unit tests for the bound on partially reassembled messages in
  * FragmentHandler, which keeps a peer from growing the map without limit by
  * sending fragments for many distinct message IDs.
  *
@@ -30,7 +30,7 @@ public class FragmentHandlerCapTest {
     }
 
     /**
-     * The cap is a memory bound, not a throughput one. Each in-progress message
+     * <p>The cap is a memory bound, not a throughput one. Each in-progress message
      * holds a buffer per fragment slot, and each buffer is a full cache buffer
      * whatever the fragment's own length, so the cap times those buffers is what
      * one tunnel endpoint can be made to pin. 1,024 let a peer pin 64 MB per
@@ -77,7 +77,7 @@ public class FragmentHandlerCapTest {
     }
 
     /**
-     * {@link net.i2p.stat.StatManager#addRateData} silently discards data for a stat that was
+     * <p>{@link net.i2p.stat.StatManager#addRateData} silently discards data for a stat that was
      * never registered, and createRateStat() is itself a no-op unless
      * {@code stat.full} is set. Every stat FragmentHandler emits must therefore be
      * declared as required, or the cap's drop counter is invisible in the
@@ -101,7 +101,7 @@ public class FragmentHandlerCapTest {
     }
 
     /**
-     * createRequiredRateStat() returns early when the name is already
+     * <p>createRequiredRateStat() returns early when the name is already
      * present, so declaring twice must not replace the live stat — otherwise
      * a second declaration path would silently reset accumulated counters.
      */

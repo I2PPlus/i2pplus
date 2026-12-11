@@ -45,7 +45,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Script;
 
 /**
- * An HTML {@code <head>} element.
+ * <p>An HTML {@code <head>} element.
  *
  * Many methods return the current object, to facilitate fluent builder-style usage.
  */
@@ -65,14 +65,14 @@ public class Head extends Content {
     private Script mainBodyScript;
     // Scripts added via --add-script option
     private List<HtmlConfiguration.JavaScriptFile> additionalScripts = List.of();
-    /** Classic scripts under assets/js that this page loads deferred. */
+    /** <p>Classic scripts under assets/js that this page loads deferred. */
     private final List<DocPath> deferredScripts = new ArrayList<>();
     private final List<Content> extraContent;
     private boolean addDefaultScript = true;
     private DocPath canonicalLink;
 
     /**
-     * Creates a {@code Head} object, for a given file and HTML version.
+     * <p>Creates a {@code Head} object, for a given file and HTML version.
      * The file is used to help determine the relative paths to stylesheet and script files.
      * The HTML version is used to determine the appropriate form of a META element
      * recording the time the file was created.
@@ -89,7 +89,7 @@ public class Head extends Content {
     }
 
     /**
-     * Sets the title to appear in the TITLE element.
+     * <p>Sets the title to appear in the TITLE element.
      *
      * @param title the title
      * @return this object
@@ -100,7 +100,7 @@ public class Head extends Content {
     }
 
     /**
-     * Sets the charset to be declared in a META {@code Content-TYPE} element.
+     * <p>Sets the charset to be declared in a META {@code Content-TYPE} element.
      *
      * @param charset the charset
      * @return this object
@@ -113,7 +113,7 @@ public class Head extends Content {
     }
 
     /**
-     * Sets the content for the description META element.
+     * <p>Sets the content for the description META element.
      */
     public Head setDescription(String description) {
         this.description = description;
@@ -121,7 +121,7 @@ public class Head extends Content {
     }
 
     /**
-     * Adds a list of keywords to appear in META {@code keywords} elements.
+     * <p>Adds a list of keywords to appear in META {@code keywords} elements.
      *
      * @param keywords the list of keywords, or null if none need to be added
      * @return this object
@@ -134,7 +134,7 @@ public class Head extends Content {
     }
 
     /**
-     * Sets whether or not timestamps should be recorded in the HEAD element.
+     * <p>Sets whether or not timestamps should be recorded in the HEAD element.
      * The timestamp will be recorded in a comment, and in an appropriate META
      * element, depending on the HTML version specified when this object was created.
      *
@@ -149,7 +149,7 @@ public class Head extends Content {
     }
 
     /**
-     * Sets the main and any additional stylesheets to be listed in the HEAD element.
+     * <p>Sets the main and any additional stylesheets to be listed in the HEAD element.
      * The paths for the stylesheets must be relative to the root of the generated
      * documentation hierarchy.
      *
@@ -166,7 +166,7 @@ public class Head extends Content {
     }
 
     /**
-     * Sets the list of additional script files to be added to the HEAD element.
+     * <p>Sets the list of additional script files to be added to the HEAD element.
      * The path for the script files must be relative to the root of the generated
      * documentation hierarchy.
      *
@@ -179,7 +179,7 @@ public class Head extends Content {
     }
 
     /**
-     * Sets whether or not to include the supporting scripts and stylesheets for the
+     * <p>Sets whether or not to include the supporting scripts and stylesheets for the
      * "search" feature.
      * If the feature is enabled, a {@code Script} must be provided into which some
      * JavaScript code will be injected, to be executed during page loading. The value
@@ -196,7 +196,7 @@ public class Head extends Content {
     }
 
     /**
-     * Specifies whether or not to add a reference to a default script to be included
+     * <p>Specifies whether or not to add a reference to a default script to be included
      * in the HEAD element.
      * The default script will normally be included; this method may be used to prevent that.
      *
@@ -209,7 +209,7 @@ public class Head extends Content {
     }
 
     /**
-     * Adds a classic script from the assets directory to the HEAD element, deferred
+     * <p>Adds a classic script from the assets directory to the HEAD element, deferred
      * so it runs after the document is parsed.
      *
      * <p>These are not part of the entry module's bundle: the build driver rewrites
@@ -225,7 +225,7 @@ public class Head extends Content {
     }
 
     /**
-     * Specifies a value for a
+     * <p>Specifies a value for a
      * <a href="https://en.wikipedia.org/wiki/Canonical_link_element">canonical link</a>
      * in the {@code <head>} element.
      * @param link the value for the canonical link
@@ -235,7 +235,7 @@ public class Head extends Content {
     }
 
     /**
-     * Adds additional content to be included in the HEAD element.
+     * <p>Adds additional content to be included in the HEAD element.
      *
      * @param contents the content
      * @return this object
@@ -246,7 +246,7 @@ public class Head extends Content {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * @implSpec This implementation always returns {@code false}.
      *
@@ -263,7 +263,7 @@ public class Head extends Content {
     }
 
     /**
-     * Returns the HTML for the HEAD element.
+     * <p>Returns the HTML for the HEAD element.
      *
      * @return the HTML
      */
@@ -392,7 +392,7 @@ public class Head extends Content {
     }
 
     /**
-     * Declares the search script and the five index files it reads, so the browser
+     * <p>Declares the search script and the five index files it reads, so the browser
      * fetches them while the page is still being built.
      *
      * Nothing in the markup references those files: the entry script injects them
@@ -427,7 +427,7 @@ public class Head extends Content {
     }
 
     /**
-     * A short script in the document head that settles the theme before the page
+     * <p>A short script in the document head that settles the theme before the page
      * paints, and publishes the path back to the documentation root that the main
      * script needs to address assets.
      *
@@ -458,7 +458,7 @@ public class Head extends Content {
     }
 
     /**
-     * Adds the top progress bar and starts it. The script is deliberately blocking
+     * <p>Adds the top progress bar and starts it. The script is deliberately blocking
      * and placed ahead of the entry module: the bar has to be painting while the
      * stylesheet, the module graph and the images are still arriving, so it cannot
      * be deferred the way a module is. It is small and cached, so the cost is a
@@ -479,7 +479,7 @@ public class Head extends Content {
     }
 
     /**
-     * Adds the entry point as a classic deferred script.
+     * <p>Adds the entry point as a classic deferred script.
      *
      * <p>The build driver bundles the module sources into this one file, and a
      * classic script is what makes the documentation readable straight from the
@@ -497,7 +497,7 @@ public class Head extends Content {
     }
 
     /**
-     * Adds a script copied in by {@code --add-script}, declaring it as an ES
+     * <p>Adds a script copied in by {@code --add-script}, declaring it as an ES
      * module when {@link HtmlConfiguration.JavaScriptFile} says it is one.
      *
      * @param head   the head element to add the tag to

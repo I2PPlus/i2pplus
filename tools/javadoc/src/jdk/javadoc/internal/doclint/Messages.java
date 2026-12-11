@@ -46,7 +46,7 @@ import com.sun.tools.javac.util.StringUtils;
 import jdk.javadoc.internal.tool.AccessLevel;
 
 /**
- * Message reporting for DocLint.
+ * <p>Message reporting for DocLint.
  *
  * Options are used to filter out messages based on group and access level.
  * Support can be enabled for accumulating statistics of different kinds of
@@ -54,7 +54,7 @@ import jdk.javadoc.internal.tool.AccessLevel;
  */
 public class Messages {
     /**
-     * Groups used to categorize messages, so that messages in each group
+     * <p>Groups used to categorize messages, so that messages in each group
      * can be enabled or disabled via options.
      */
     public enum Group {
@@ -169,7 +169,7 @@ public class Messages {
     // <editor-fold defaultstate="collapsed" desc="Options">
 
     /**
-     * Handler for (sub)options specific to message handling.
+     * <p>Handler for (sub)options specific to message handling.
      */
     static class Options {
         private final Map<String, AccessLevel> map = new HashMap<>();
@@ -204,7 +204,7 @@ public class Messages {
             this.stats = stats;
         }
 
-        /** Determine if a message group is enabled for a particular access level. */
+        /** <p>Determine if a message group is enabled for a particular access level. */
         boolean isEnabled(Group g, AccessLevel access) {
             if (map.isEmpty())
                 map.put(ALL, AccessLevel.PROTECTED);
@@ -259,7 +259,7 @@ public class Messages {
     // <editor-fold defaultstate="collapsed" desc="Statistics">
 
     /**
-     * Optionally record statistics of different kinds of message.
+     * <p>Optionally record statistics of different kinds of message.
      */
     static class Stats {
         public static final String OPT = "stats";
@@ -334,7 +334,7 @@ public class Messages {
         }
 
         /**
-         * A table of (int, String) sorted by decreasing int.
+         * <p>A table of (int, String) sorted by decreasing int.
          */
         private static class Table {
 

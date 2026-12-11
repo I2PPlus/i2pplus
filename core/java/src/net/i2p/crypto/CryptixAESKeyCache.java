@@ -3,7 +3,7 @@ package net.i2p.crypto;
 import java.io.Serializable;
 
 /**
- * Cache the objects used in CryptixRijndael_Algorithm.makeKey to reduce
+ * <p>Cache the objects used in CryptixRijndael_Algorithm.makeKey to reduce
  * memory churn.  The KeyCacheEntry should be held onto as long as the
  * data referenced in it is needed (which often is only one or two lines
  * of code)
@@ -15,22 +15,22 @@ import java.io.Serializable;
  */
 public final class CryptixAESKeyCache {
     /**
-     * Constructor. The round-key cache itself is never instantiated - entries
+     * <p>Constructor. The round-key cache itself is never instantiated - entries
      * come from the static {@link #createNew()} - so a bare instance holds nothing.
      */
     public CryptixAESKeyCache() {}
 
-    /** Key length, 32 bytes for AES-256. */
+    /** <p>Key length, 32 bytes for AES-256. */
     private static final int KEYSIZE = 32; // 256bit AES
-    /** AES block size, in bytes. */
+    /** <p>AES block size, in bytes. */
     private static final int BLOCKSIZE = 16;
-    /** Number of encryption rounds for the key size. */
+    /** <p>Number of encryption rounds for the key size. */
     private static final int ROUNDS = CryptixRijndael_Algorithm.getRounds(KEYSIZE, BLOCKSIZE);
-    /** Block size measured in 4-byte words. */
+    /** <p>Block size measured in 4-byte words. */
     private static final int BC = BLOCKSIZE / 4;
 
     /**
-     * Allocate a key cache entry.
+     * <p>Allocate a key cache entry.
      * @return a new entry with no round keys populated yet
      */
     public static final KeyCacheEntry createNew() {
@@ -38,7 +38,7 @@ public final class CryptixAESKeyCache {
     }
 
     /**
-     * Container for AES round keys generated during key schedule expansion.
+     * <p>Container for AES round keys generated during key schedule expansion.
      * <p>
      * This class holds all the pre-computed round keys required for AES encryption
      * and decryption operations. The round keys are derived from the original AES key
@@ -63,14 +63,14 @@ public final class CryptixAESKeyCache {
      * Obsolete — Keys are now cached in SessionKey objects. Retained for legacy AES engine support.
      */
     public static class KeyCacheEntry implements Serializable {
-        /** Encryption round keys. */
+        /** <p>Encryption round keys. */
         final int[][] Ke;
 
-        /** Decryption round keys. */
+        /** <p>Decryption round keys. */
         final int[][] Kd;
 
         /**
-         * Allocates the round-key schedules for standard AES.
+         * <p>Allocates the round-key schedules for standard AES.
          */
         public KeyCacheEntry() {
             Ke = new int[ROUNDS + 1][BC];
@@ -78,7 +78,7 @@ public final class CryptixAESKeyCache {
         }
 
         /**
-         * Allocates round-key arrays for a non-default AES variant, sizing both the
+         * <p>Allocates round-key arrays for a non-default AES variant, sizing both the
          * encryption and the decryption schedule to the supplied round count and
          * block size instead of the AES standard values used by {@link #createNew}.
          * @param rounds AES round count, 10 for a 128-bit key up to 14 for a 256-bit key

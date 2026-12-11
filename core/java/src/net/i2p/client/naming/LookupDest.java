@@ -16,7 +16,7 @@ import net.i2p.data.Hash;
 import java.util.Properties;
 
 /**
- * Connect via I2CP and ask the router to look up
+ * <p>Connect via I2CP and ask the router to look up
  * the lease of a hash, convert it to a Destination and return it.
  * Obviously this can take a while.
  * <p>
@@ -34,18 +34,18 @@ import java.util.Properties;
  */
 public class LookupDest {
 
-    /** Milliseconds a blocking lookup waits when no timeout is given (15 seconds). */
+    /** <p>Milliseconds a blocking lookup waits when no timeout is given (15 seconds). */
     private static final long DEFAULT_TIMEOUT = (long) 15 * 1000;
 
     /**
-     * Create a new LookupDest instance.
+     * <p>Create a new LookupDest instance.
      *
      * @param context the application context, unused by this constructor
      */
     protected LookupDest(I2PAppContext context) {}
 
     /**
-     * Look up a destination by Base32 hash.
+     * <p>Look up a destination by Base32 hash.
      *
      * @param ctx the application context
      * @param key 52 chars (do not include the .b32.i2p suffix)
@@ -59,7 +59,7 @@ public class LookupDest {
     }
 
     /**
-     * Look up a destination by hash.
+     * <p>Look up a destination by hash.
      *
      * @param ctx the application context
      * @param h 32 byte hash
@@ -83,7 +83,7 @@ public class LookupDest {
     }
 
     /**
-     * Any hostname, but this is for long-format b32.
+     * <p>Any hostname, but this is for long-format b32.
      *
      * @param ctx the context to read the I2CP client options from
      * @param hostname a "b33" hostname, 64+ chars ending with ".b32.i2p"
@@ -107,7 +107,7 @@ public class LookupDest {
     }
 
     /**
-     * I2CP options from the context.
+     * <p>I2CP options from the context.
      *
      * @param ctx the application context supplying the I2CP client settings
      * @return a fresh Properties holding the I2CP host, port, SSL, user, and
@@ -133,7 +133,7 @@ public class LookupDest {
     }
 
     /**
-     * Supports hostnames and extended b32.
+     * <p>Supports hostnames and extended b32.
      *
      * @param args command line arguments
      */

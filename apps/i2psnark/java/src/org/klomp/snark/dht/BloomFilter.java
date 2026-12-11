@@ -4,7 +4,7 @@ import java.security.MessageDigest;
 import net.i2p.crypto.SHA1;
 
 /**
- * A BEP 33 bloom filter used to estimate the size of a DHT swarm from a
+ * <p>A BEP 33 bloom filter used to estimate the size of a DHT swarm from a
  * get_peers response.
  *
  * <p>The filter has 256 bytes (m = 2048 bits) and two hash functions
@@ -23,20 +23,20 @@ import net.i2p.crypto.SHA1;
  */
 class BloomFilter {
 
-    /** Number of hash functions, as specified in BEP 33. */
+    /** <p>Number of hash functions, as specified in BEP 33. */
     private static final int K = 2;
 
-    /** Number of bits in the filter, as specified in BEP 33. */
+    /** <p>Number of bits in the filter, as specified in BEP 33. */
     private static final int M = 256 * 8;
 
-    /** Size of the filter in bytes, as specified in BEP 33. */
+    /** <p>Size of the filter in bytes, as specified in BEP 33. */
     static final int SIZE = M / 8;
 
-    /** The filter's bits. */
+    /** <p>The filter's bits. */
     private final byte[] _bloom;
 
     /**
-     * One digest per thread, reused for every value this class hashes. A filter is built by
+     * <p>One digest per thread, reused for every value this class hashes. A filter is built by
      * inserting every peer of a swarm - up to five hundred of them - and a fresh MessageDigest
      * is a provider lookup that costs more than the SHA-1 over 32 bytes. The digest is reset
      * before each use, so a reused one carries nothing over from the value before it.
@@ -44,13 +44,13 @@ class BloomFilter {
     private static final ThreadLocal<MessageDigest> _digest =
             ThreadLocal.withInitial(SHA1::getInstance);
 
-    /** Create a new empty filter. */
+    /** <p>Create a new empty filter. */
     BloomFilter() {
         _bloom = new byte[SIZE];
     }
 
     /**
-     * Create a filter from data received in a get_peers response.
+     * <p>Create a filter from data received in a get_peers response.
      *
      * @param data 256 bytes of filter data
      * @throws IllegalArgumentException if the data is not 256 bytes
@@ -63,7 +63,7 @@ class BloomFilter {
     }
 
     /**
-     * Insert a value into the filter, setting the two bits at indices
+     * <p>Insert a value into the filter, setting the two bits at indices
      * derived from the SHA-1 of the value.
      *
      * @param data the value to insert, e.g. a 32-byte destination hash
@@ -77,7 +77,7 @@ class BloomFilter {
     }
 
     /**
-     * Test whether a value is probably contained in the filter.
+     * <p>Test whether a value is probably contained in the filter.
      *
      * @param data the value to test
      * @return true if both of the value's bits are set
@@ -90,7 +90,7 @@ class BloomFilter {
     }
 
     /**
-     * The SHA-1 of a value, from this thread's reused digest.
+     * <p>The SHA-1 of a value, from this thread's reused digest.
      *
      * @param data the value to hash
      * @return its 20-byte digest
@@ -102,7 +102,7 @@ class BloomFilter {
     }
 
     /**
-     * Sets the bit at an index, spanning bytes as needed.
+     * <p>Sets the bit at an index, spanning bytes as needed.
      *
      * @param index the bit position
      */
@@ -111,7 +111,7 @@ class BloomFilter {
     }
 
     /**
-     * True if the bit at an index is set.
+     * <p>True if the bit at an index is set.
      *
      * @param index the bit position
      * @return true if that bit is set
@@ -121,7 +121,7 @@ class BloomFilter {
     }
 
     /**
-     * Count the number of bits in the filter that are still zero.
+     * <p>Count the number of bits in the filter that are still zero.
      *
      * @return the zero bit count
      */
@@ -134,7 +134,7 @@ class BloomFilter {
     }
 
     /**
-     * Estimate the number of values inserted into the filter.
+     * <p>Estimate the number of values inserted into the filter.
      *
      * <p>Uses the equation from BEP 33, log(c/m) / (k * log(1 - 1/m)),
      * where c is the count of zero bits. The estimate is only meaningful
@@ -152,7 +152,7 @@ class BloomFilter {
     }
 
     /**
-     * The filter data.
+     * <p>The filter data.
      *
      * @return 256 bytes
      */

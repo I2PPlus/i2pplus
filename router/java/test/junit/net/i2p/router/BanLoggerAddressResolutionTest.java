@@ -11,7 +11,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * Which address a ban record carries.
+ * <p>Which address a ban record carries.
  * <p>A ban is usually logged by code holding the peer's RouterInfo and not the
  * address it was reached on - the netdb's LU and XG bans, the transports'
  * handshake rejections, the blocklist. Those calls wrote the literal UNKNOWN
@@ -26,14 +26,14 @@ import org.junit.Test;
 public class BanLoggerAddressResolutionTest {
 
     /**
-     * Runs the address-resolution checks; the class holds no state, every case
+     * <p>Runs the address-resolution checks; the class holds no state, every case
      * is a call to a pure function.
      */
     public BanLoggerAddressResolutionTest() {
     }
 
     /**
-     * A RouterInfo announcing one NTCP2 address at the given host.
+     * <p>A RouterInfo announcing one NTCP2 address at the given host.
      *
      * @param host the announced host, an IP literal or a name
      * @param port the announced port, or 0 for none
@@ -51,14 +51,14 @@ public class BanLoggerAddressResolutionTest {
         return ri;
     }
 
-    /** An address the caller already knew is recorded exactly as it was given. */
+    /** <p>An address the caller already knew is recorded exactly as it was given. */
     @Test
     public void theCallersAddressIsKept() {
         assertEquals("192.0.2.7:1234", BanLogger.resolveIP("192.0.2.7:1234", routerAt("203.0.113.9", 37772)));
     }
 
     /**
-     * The defect: the caller had no address and the RouterInfo it handed over
+     * <p>The defect: the caller had no address and the RouterInfo it handed over
      * did, and the record wrote UNKNOWN anyway.
      */
     @Test
@@ -69,7 +69,7 @@ public class BanLoggerAddressResolutionTest {
     }
 
     /**
-     * A host name the peer chose for itself is not an address: it is unverified,
+     * <p>A host name the peer chose for itself is not an address: it is unverified,
      * and the country and ASN lookups would resolve it over DNS.
      */
     @Test
@@ -77,7 +77,7 @@ public class BanLoggerAddressResolutionTest {
         assertEquals("UNKNOWN", BanLogger.resolveIP("UNKNOWN", routerAt("router.example.com", 37772)));
     }
 
-    /** Nothing to record when there is no RouterInfo and no caller address. */
+    /** <p>Nothing to record when there is no RouterInfo and no caller address. */
     @Test
     public void nothingKnownStaysUnknown() {
         assertEquals("UNKNOWN", BanLogger.resolveIP("UNKNOWN", null));
@@ -85,7 +85,7 @@ public class BanLoggerAddressResolutionTest {
         assertEquals("UNKNOWN", BanLogger.resolveIP("", null));
     }
 
-    /** A RouterInfo announcing no addresses at all yields no address. */
+    /** <p>A RouterInfo announcing no addresses at all yields no address. */
     @Test
     public void aRouterInfoWithNoAddressesYieldsNoAddress() {
         assertEquals("UNKNOWN", BanLogger.resolveIP("UNKNOWN", new RouterInfo()));

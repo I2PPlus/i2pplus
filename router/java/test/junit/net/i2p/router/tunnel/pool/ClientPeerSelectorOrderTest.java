@@ -30,7 +30,7 @@ import net.i2p.util.LogManager;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Tests that finalizeSelection() keeps the hop order the selection built, in
+ * <p>Tests that finalizeSelection() keeps the hop order the selection built, in
  * both directions: self is inserted at the pool's own end and the vetted first
  * hop keeps the last slot of the peer list. A quality re-sort of the non-self
  * hops put the worst-ranked peer in that slot instead, displacing the peer
@@ -118,7 +118,7 @@ public class ClientPeerSelectorOrderTest {
     }
 
     /**
-     * A RouterInfo carrying a public SSU IPv4 address: connectable both ways.
+     * <p>A RouterInfo carrying a public SSU IPv4 address: connectable both ways.
      *
      * @return a RouterInfo whose only address is SSU at 1.2.3.4:1234, cost 42
      */
@@ -133,7 +133,7 @@ public class ClientPeerSelectorOrderTest {
     }
 
     /**
-     * A router hash with recognizable leading bytes, to identify a peer.
+     * <p>A router hash with recognizable leading bytes, to identify a peer.
      *
      * @param b the first byte of the hash; the second byte is set to 5 minus it
      * @return a hash of HASH_LENGTH bytes, distinct for each b

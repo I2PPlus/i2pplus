@@ -9,7 +9,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * Reading the peer's SSU2 static public key out of the RouterAddress we hold for it.
+ * <p>Reading the peer's SSU2 static public key out of the RouterAddress we hold for it.
  *
  * <p>The handshake cannot be built without it, and there are three ways the option
  * can be unusable - absent, not base64, or the wrong length - each of which used to
@@ -25,14 +25,14 @@ import org.junit.Test;
 public class RemoteStaticKeyDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public RemoteStaticKeyDecisionTest() {}
 
     /**
-     * A well-formed option yields the 32 bytes it carries.
+     * <p>A well-formed option yields the 32 bytes it carries.
      */
     @Test
     public void aUsableOptionYieldsItsKey() {
@@ -44,7 +44,7 @@ public class RemoteStaticKeyDecisionTest {
     }
 
     /**
-     * An address with no SSU2 static key option at all - the form a RouterInfo
+     * <p>An address with no SSU2 static key option at all - the form a RouterInfo
      * update leaves behind when the peer drops the option - faults by name.
      */
     @Test
@@ -53,7 +53,7 @@ public class RemoteStaticKeyDecisionTest {
     }
 
     /**
-     * An option that is not base64 faults by name, rather than reaching the
+     * <p>An option that is not base64 faults by name, rather than reaching the
      * handshake as a key of the wrong shape.
      */
     @Test
@@ -62,7 +62,7 @@ public class RemoteStaticKeyDecisionTest {
     }
 
     /**
-     * An option that decodes to something other than a Curve25519 point faults by
+     * <p>An option that decodes to something other than a Curve25519 point faults by
      * name; a short one would otherwise be read past its end by the handshake.
      */
     @Test
@@ -72,7 +72,7 @@ public class RemoteStaticKeyDecisionTest {
     }
 
     /**
-     * Every unusable option faults with its reason, as the type the establishment
+     * <p>Every unusable option faults with its reason, as the type the establishment
      * reporting splits on, and still as an IllegalArgumentException for the callers
      * that catch that to mark the peer unreachable.
      *
@@ -91,7 +91,7 @@ public class RemoteStaticKeyDecisionTest {
     }
 
     /**
-     * An SSU2 RouterAddress carrying the given static key option.
+     * <p>An SSU2 RouterAddress carrying the given static key option.
      *
      * @param encoded the {@code s} option as written in the NetDB, null for no
      *                option at all

@@ -41,7 +41,7 @@ import jdk.javadoc.internal.html.ContentBuilder;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * Generate Class Hierarchy page for all the Classes in this run.  Use
+ * <p>Generate Class Hierarchy page for all the Classes in this run.  Use
  * ClassTree for building the Tree. The name of
  * the generated file is "overview-tree.html" and it is generated in the
  * current or the destination directory.
@@ -49,12 +49,12 @@ import jdk.javadoc.internal.html.HtmlTree;
 public class TreeWriter extends AbstractTreeWriter {
 
     /**
-     * Packages in this run.
+     * <p>Packages in this run.
      */
     SortedSet<PackageElement> packages;
 
     /**
-     * True if there are no packages specified on the command line,
+     * <p>True if there are no packages specified on the command line,
      * False otherwise.
      */
     private final boolean classesOnly;
@@ -62,7 +62,7 @@ public class TreeWriter extends AbstractTreeWriter {
     protected BodyContents bodyContents;
 
     /**
-     * Constructor to construct TreeWriter object.
+     * <p>Constructor to construct TreeWriter object.
      *
      * @param configuration the current configuration of the doclet
      * @param classTree the tree being built.
@@ -95,7 +95,7 @@ Content headContent = contents.hierarchyForAllPackages;
     }
 
     /**
-     * Add the links to all the package tree files.
+     * <p>Add the links to all the package tree files.
      *
      * @param content the content to which the links will be added
      */
@@ -133,7 +133,7 @@ Content headContent = contents.hierarchyForAllPackages;
     }
 
     /**
-     * {@return a new HTML BODY element}
+     * <p>{@return a new HTML BODY element}
      */
 private HtmlTree getBody(Content pageTitle) {
             String title = resources.getText("doclet.Window_Class_Hierarchy");

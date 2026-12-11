@@ -26,7 +26,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * I2PSession with protocol and ports
+ * <p>I2PSession with protocol and ports
  * <p>
  * Streaming lib has been modified to send I2PSession.PROTO_STREAMING but
  * still receives all. It sends with fromPort and toPort = 0, and receives on all ports.
@@ -74,7 +74,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 class I2PSessionMuxedImpl extends I2PSessionImpl2 {
 
     /**
-     * Stat name for the payload size as it leaves the session, in bytes - after
+     * <p>Stat name for the payload size as it leaves the session, in bytes - after
      * compression when compression was applied, and the same size when it was
      * not. Paired with {@link #STAT_TX_MSG_EXPANDED} so the ratio between them
      * is the compression the session actually got.
@@ -82,14 +82,14 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     static final String STAT_TX_MSG_COMPRESSED = "i2cp.tx.msgCompressed";
 
     /**
-     * Stat name for the payload size the caller handed the session, in bytes,
+     * <p>Stat name for the payload size the caller handed the session, in bytes,
      * before any compression - the denominator of the ratio against
      * {@link #STAT_TX_MSG_COMPRESSED}.
      */
     static final String STAT_TX_MSG_EXPANDED = "i2cp.tx.msgExpanded";
 
     /**
-     * The rate periods the two outbound-size counters record on - the same three
+     * <p>The rate periods the two outbound-size counters record on - the same three
      * the other <code>i2cp.</code> counters in the ClientMessages group carry.
      */
     private static final long[] TX_RATES = {
@@ -97,7 +97,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     };
 
     /**
-     * Create the two outbound-message size counters this class writes.
+     * <p>Create the two outbound-message size counters this class writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written
@@ -130,11 +130,11 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
                                      "ClientMessages", periods);
     }
 
-    /** The demultiplexer delivering the messages. */
+    /** <p>The demultiplexer delivering the messages. */
     private final I2PSessionDemultiplexer _demultiplexer;
 
     /**
-     * Create a new muxed session.
+     * <p>Create a new muxed session.
      *
      * @param ctx the application context whose router is to be used
      * @param destKeyStream stream containing the private key data,
@@ -155,7 +155,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * For extension by {@link SubSession}.
+     * <p>For extension by {@link SubSession}.
      *
      * @param primary the SubSession this one multiplexes alongside, or null
      * @param destKeyStream stream containing the private key data,
@@ -176,14 +176,14 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
         registerStats(primary.getContext().statManager(), TX_RATES);
     }
 
-    /** Listen on all protocols and ports. */
+    /** <p>Listen on all protocols and ports. */
     @Override
     public void setSessionListener(I2PSessionListener lsnr) {
         _demultiplexer.addListener(lsnr, PROTO_ANY, PORT_ANY);
     }
 
     /**
-     * Listen on specified protocol and port.
+     * <p>Listen on specified protocol and port.
      * <p>
      * An existing listener with the same proto and port is replaced.
      * Only the listener with the best match is called back for each message.
@@ -202,7 +202,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Listen on specified protocol and port, and receive notification
+     * <p>Listen on specified protocol and port, and receive notification
      * of proto, fromPort, and toPort for every message.
      *
      * @param l the listener to add
@@ -215,7 +215,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Remove the specified listener (only).
+     * <p>Remove the specified listener (only).
      *
      * @param proto the protocol the listener was added for
      * @param port the port the listener was added for
@@ -226,7 +226,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send an I2CP message, with the protocol and ports unset.
+     * <p>Send an I2CP message, with the protocol and ports unset.
      *
      * @return true if the router accepted the message, false if it was refused
      */
@@ -236,7 +236,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send an I2CP message.
+     * <p>Send an I2CP message.
      *
      * @return true if the router accepted the message, false if it was refused
      */
@@ -246,7 +246,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send a message with session key and tags.
+     * <p>Send a message with session key and tags.
      *
      * @param keyUsed unused - no end-to-end crypto
      * @param tagsSent unused - no end-to-end crypto
@@ -258,7 +258,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send a message with session key and tags.
+     * <p>Send a message with session key and tags.
      *
      * @param keyUsed unused - no end-to-end crypto
      * @param tagsSent unused - no end-to-end crypto
@@ -270,7 +270,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send a message with protocol and port information.
+     * <p>Send a message with protocol and port information.
      *
      * @param keyUsed unused - no end-to-end crypto
      * @param tagsSent unused - no end-to-end crypto
@@ -291,7 +291,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send a message with protocol, port, and flags.
+     * <p>Send a message with protocol, port, and flags.
      *
      * @param keyUsed unused - no end-to-end crypto
      * @param tagsSent unused - no end-to-end crypto
@@ -315,7 +315,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * See SendMessageOptions for option details.
+     * <p>See SendMessageOptions for option details.
      * <p>
      * Always uses sendNoEffort for now.
      *
@@ -341,7 +341,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send a message and request an asynchronous notification of delivery status.
+     * <p>Send a message and request an asynchronous notification of delivery status.
      * <p>
      * See I2PSessionMuxedImpl for proto/port details.
      * See SendMessageOptions for option details.
@@ -362,7 +362,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Prepare the payload for sending.
+     * <p>Prepare the payload for sending.
      *
      * @param payload the message data to wrap
      * @param offset start of the message data within payload
@@ -397,7 +397,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Send a message without expecting a response.
+     * <p>Send a message without expecting a response.
      *
      * @param dest the destination to deliver the message to
      * @param payload the already-prepared message data
@@ -412,7 +412,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Store a received payload message and notify the client that it is
+     * <p>Store a received payload message and notify the client that it is
      * available, including the protocol and ports it arrived on.
      *
      * @param msg the received payload, whose data must be at least 10 bytes for
@@ -438,27 +438,27 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * MuxedAvailabilityNotifier Extends AvailabilityNotifier.
+     * <p>MuxedAvailabilityNotifier Extends AvailabilityNotifier.
      */
     protected class MuxedAvailabilityNotifier extends AvailabilityNotifier {
-        /** The messages waiting to be delivered. */
+        /** <p>The messages waiting to be delivered. */
         private final LinkedBlockingQueue<MsgData> _msgs;
-        /** True while the queue runs. */
+        /** <p>True while the queue runs. */
         private volatile boolean _alive;
-        /** The poison size that ends the queue. */
+        /** <p>The poison size that ends the queue. */
         private static final int POISON_SIZE = -99999;
-        /** True once stopping was asked. */
+        /** <p>True once stopping was asked. */
         private final AtomicBoolean stopping = new AtomicBoolean();
 
         /**
-         * Create a notifier with an empty pending queue.
+         * <p>Create a notifier with an empty pending queue.
          */
         public MuxedAvailabilityNotifier() {
             _msgs = new LinkedBlockingQueue<>();
         }
 
         /**
-         * Stop availability notifications.
+         * <p>Stop availability notifications.
          */
         @Override
         public void stopNotifying() {
@@ -486,7 +486,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
         }
 
         /**
-         * Notify that data is available.
+         * <p>Notify that data is available.
          *
          * @param msgId the message id the data arrived for
          * @param size the size of the message in bytes
@@ -502,7 +502,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
         }
 
         /**
-         * Notify the client thread of available messages, until {@link #stopNotifying()}
+         * <p>Notify the client thread of available messages, until {@link #stopNotifying()}
          * is called.
          */
         @Override
@@ -530,21 +530,21 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
         }
     }
 
-    /** Keep this simple. */
+    /** <p>Keep this simple. */
     private static class MsgData {
-        /** Message ID. */
+        /** <p>Message ID. */
         public final int id;
-        /** Message size. */
+        /** <p>Message size. */
         public final int size;
-        /** Protocol number. */
+        /** <p>Protocol number. */
         public final int proto;
-        /** Origin port. */
+        /** <p>Origin port. */
         public final int fromPort;
-        /** Destination port. */
+        /** <p>Destination port. */
         public final int toPort;
 
         /**
-         * Carries the message id, size, protocol and port fields hidden in the gzip header.
+         * <p>Carries the message id, size, protocol and port fields hidden in the gzip header.
          *
          * @param i the message ID from the I2CP message
          * @param s the message size in bytes
@@ -562,17 +562,17 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
 
-    /** OS byte in gzip header. */
+    /** <p>OS byte in gzip header. */
     private static final int PROTO_BYTE = 9;
 
-    /** Upper two bytes of MTIME in gzip header. */
+    /** <p>Upper two bytes of MTIME in gzip header. */
     private static final int FROMPORT_BYTES = 4;
 
-    /** Lower two bytes of MTIME in gzip header. */
+    /** <p>Lower two bytes of MTIME in gzip header. */
     private static final int TOPORT_BYTES = 6;
 
     /**
-     * Non-muxed sets the OS byte to 0xff.
+     * <p>Non-muxed sets the OS byte to 0xff.
      *
      * @param msg the received payload message to read the header from
      * @return the protocol 0-254, or PROTO_UNSPECIFIED when the OS byte is 0xff
@@ -583,7 +583,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Non-muxed sets the MTIME bytes to 0.
+     * <p>Non-muxed sets the MTIME bytes to 0.
      *
      * @param msg the received payload message to read the header from
      * @return the source port 0-65535 from the upper two MTIME bytes, 0 if unset
@@ -593,7 +593,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Non-muxed sets the MTIME bytes to 0.
+     * <p>Non-muxed sets the MTIME bytes to 0.
      *
      * @param msg the received payload message to read the header from
      * @return the destination port 0-65535 from the lower two MTIME bytes, 0 if unset
@@ -603,7 +603,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Reads one payload byte of the message.
+     * <p>Reads one payload byte of the message.
      *
      * @param msg the message to read
      * @param i the index of the byte
@@ -614,7 +614,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Sets the protocol byte of the payload.
+     * <p>Sets the protocol byte of the payload.
      *
      * @param payload the payload to change
      * @param p the protocol to set
@@ -624,7 +624,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Sets the from port of the payload.
+     * <p>Sets the from port of the payload.
      *
      * @param payload the payload to change
      * @param p the port to set
@@ -635,7 +635,7 @@ class I2PSessionMuxedImpl extends I2PSessionImpl2 {
     }
 
     /**
-     * Sets the to port of the payload.
+     * <p>Sets the to port of the payload.
      *
      * @param payload the payload to change
      * @param p the port to set

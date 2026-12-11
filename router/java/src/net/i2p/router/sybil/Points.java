@@ -6,21 +6,21 @@ import java.util.List;
 import net.i2p.data.DataHelper;
 
 /**
- * A total score and a List of reason Strings.
+ * <p>A total score and a List of reason Strings.
  *
  * @since 0.9.38 moved from SybilRenderer
  */
 @SuppressWarnings("PMD.AvoidFieldNameMatchingTypeName")
 public class Points implements Comparable<Points> {
-    /** The peer's standing, lower is more suspicious. */
+    /** <p>The peer's standing, lower is more suspicious. */
     private double points;
-    /** Why the points are what they are. */
+    /** <p>Why the points are what they are. */
     private final List<String> reasons;
-    /** Format used when writing the points out, shared, and held by {@link #fmt}. */
+    /** <p>Format used when writing the points out, shared, and held by {@link #fmt}. */
     private static final DecimalFormat TWO_DECIMALS = new DecimalFormat("#0.00");
 
     /**
-     * Create a new empty Points instance.
+     * <p>Create a new empty Points instance.
      *
      * @since 0.9.38
      */
@@ -29,7 +29,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * Create a new Points instance with an initial value.
+     * <p>Create a new Points instance with an initial value.
      *
      * @param d the point value to start from, positive for a penalty or negative for credit
      * @param reason may not contain '%'
@@ -40,7 +40,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * Total points accumulated.
+     * <p>Total points accumulated.
      *
      * @return the accumulated score, positive for penalties and negative for credits
      * @since 0.9.38
@@ -50,7 +50,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * Reasons accumulated with the points.
+     * <p>Reasons accumulated with the points.
      *
      * @return the live list of accumulated reason strings, each one the signed
      *         amount formatted to two decimals, a colon, and the reason text
@@ -61,7 +61,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * Add points with a reason.
+     * <p>Add points with a reason.
      *
      * @param d the point value to add, positive for a penalty or negative for credit
      * @param reason may not contain '%'
@@ -73,7 +73,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * The amount of a penalty or credit as it is written into a reason: two
+     * <p>The amount of a penalty or credit as it is written into a reason: two
      * decimals, in the locale the console reads numbers in.
      * <p>
      * The formatter is one object shared by every Points instance, and
@@ -115,7 +115,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * Return a string representation.
+     * <p>Return a string representation.
      *
      * @since 0.9.38
      */
@@ -127,7 +127,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * For persistence.
+     * <p>For persistence.
      * Total points and reasons, '%' separated, no newline.
      * The separation character is chosen to not conflict with
      * decimal point in various locales, or chars in reasons, including HTML links,
@@ -144,7 +144,7 @@ public class Points implements Comparable<Points> {
     }
 
     /**
-     * For persistence.
+     * <p>For persistence.
      * @param s the '%'-separated persistence string: the point total, then one entry per reason
      * @return null on failure
      * @since 0.9.38

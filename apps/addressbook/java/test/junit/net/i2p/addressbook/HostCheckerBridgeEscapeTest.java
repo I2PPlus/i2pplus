@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for HostCheckerBridge.escapeForDisplay, the address book page's
+ * <p>Tests for HostCheckerBridge.escapeForDisplay, the address book page's
  * escape for category names arriving from the remotely downloaded categories
  * feed. The feed is fetched over plaintext HTTP, so its values are untrusted;
  * they are rendered into quoted attributes and as element text in
@@ -38,7 +38,7 @@ public class HostCheckerBridgeEscapeTest {
     }
 
     /**
-     * A feed payload must not be able to close a quoted attribute or open a
+     * <p>A feed payload must not be able to close a quoted attribute or open a
      * tag: after escaping, no bare quote or angle bracket survives anywhere.
      */
     @Test
@@ -58,7 +58,7 @@ public class HostCheckerBridgeEscapeTest {
     }
 
     /**
-     * A spaced category stays a single attribute value once the JSP quotes
+     * <p>A spaced category stays a single attribute value once the JSP quotes
      * the class attribute: escaping plus quoting neutralizes the unquoted
      * attribute break that a space alone would cause.
      */
@@ -72,7 +72,7 @@ public class HostCheckerBridgeEscapeTest {
     }
 
     /**
-     * The page's render chain: escape the feed category for display, and
+     * <p>The page's render chain: escape the feed category for display, and
      * escape the description only when it is a translated string rather than
      * the echoed-back category, so nothing is escaped twice. The result must
      * be inert markup, and known vocabulary must round-trip untouched.

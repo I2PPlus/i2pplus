@@ -9,7 +9,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Timer for sending ratchet-layer acknowledgments when application responses are delayed,
+ * <p>Timer for sending ratchet-layer acknowledgments when application responses are delayed,
  * supporting NS, NSR, ACK requests, and forward next key blocks.
  * <p>
  * The vast majority of these will be cancelled before firing,
@@ -20,26 +20,26 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.47
  */
 class ACKTimer extends SimpleTimer2.TimedEvent {
-    /** The router the timer runs on. */
+    /** <p>The router the timer runs on. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The peer we sent the message to. */
+    /** <p>The peer we sent the message to. */
     private final Destination _from;
-    /** The peer we received the message from. */
+    /** <p>The peer we received the message from. */
     private final Destination _to;
 
-    /** How long an unacknowledged message is kept - 60 seconds. */
+    /** <p>How long an unacknowledged message is kept - 60 seconds. */
     private static final long EXPIRATION = 60*1000L;
     /**
-     * SendMessageOptions.LS_MASK, don't send LS. Never bundle our lease set
+     * <p>SendMessageOptions.LS_MASK, don't send LS. Never bundle our lease set
      * with a ratchet-layer ACK: we don't need to, and it would be the wrong
      * lease set for subsessions.
      */
     private static final int LS_MASK = 0x0100;
 
 /**
- * ACK timer for ratchet.
+ * <p>ACK timer for ratchet.
  *
  * @param context router context for timer and logging
  * @param from local destination ACK will come from, non-null

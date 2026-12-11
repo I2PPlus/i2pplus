@@ -19,7 +19,7 @@ import javax.crypto.spec.DHParameterSpec;
 import javax.crypto.spec.DHPrivateKeySpec;
 
 /**
- * Implementation of ElGamal private keys.
+ * <p>Implementation of ElGamal private keys.
  * <p>
  * This class provides a concrete implementation of the ElGamalPrivateKey interface,
  * representing the private component of an ElGamal key pair. It stores the secret
@@ -27,19 +27,19 @@ import javax.crypto.spec.DHPrivateKeySpec;
  * PKCS#8 encoding for standardized key storage and transmission.
  */
 public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 4819350091141529678L;
 
-    /** The private exponent x. */
+    /** <p>The private exponent x. */
     private BigInteger x;
-    /** El spec. */
+    /** <p>El spec. */
     private ElGamalParameterSpec elSpec;
 
-    /** Creates a key with no parameters, set later by decoding. */
+    /** <p>Creates a key with no parameters, set later by decoding. */
     protected ElGamalPrivateKeyImpl() {}
 
     /**
-     * Create a copy of the given ElGamal private key.
+     * <p>Create a copy of the given ElGamal private key.
      *
      * @param key the ElGamal private key, read for both its exponent and its
      *            parameters
@@ -50,7 +50,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Create from a DH private key.
+     * <p>Create from a DH private key.
      *
      * @param key the DH private key
      */
@@ -60,7 +60,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Create from an ElGamal private key spec.
+     * <p>Create from an ElGamal private key spec.
      *
      * @param spec the ElGamal private key spec
      */
@@ -70,7 +70,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Create from a DH private key spec.
+     * <p>Create from a DH private key spec.
      *
      * @param spec the DH private key spec
      */
@@ -80,7 +80,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Create from the private exponent and parameters.
+     * <p>Create from the private exponent and parameters.
      *
      * @param x The private exponent.
      * @param elSpec The ElGamal parameters.
@@ -91,7 +91,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Constructor from PKCS8 key spec.
+     * <p>Constructor from PKCS8 key spec.
      * @param spec the PKCS8 key spec
      * @throws InvalidKeySpecException always, not yet implemented
      */
@@ -100,7 +100,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * The algorithm name, "ElGamal".
+     * <p>The algorithm name, "ElGamal".
      *
      * @return the algorithm name, always "ElGamal"
      */
@@ -110,7 +110,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * The encoding format produced by {@link #getEncoded()}.
+     * <p>The encoding format produced by {@link #getEncoded()}.
      *
      * @return the encoding format name, always "PKCS#8"
      */
@@ -120,7 +120,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Return a PKCS8 representation of the key. The sequence returned
+     * <p>Return a PKCS8 representation of the key. The sequence returned
      * represents a full PrivateKeyInfo object.
      *
      * @return a PKCS8 representation of the key.
@@ -186,7 +186,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * The ElGamal parameters for this key.
+     * <p>The ElGamal parameters for this key.
      *
      * @return the ElGamal group this key belongs to
      */
@@ -196,7 +196,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * The parameters for this key.
+     * <p>The parameters for this key.
      *
      * @return the ElGamal group as a DH parameter spec, discarding the ElGamal extras
      */
@@ -206,7 +206,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * The private exponent.
+     * <p>The private exponent.
      *
      * @return the private exponent x
      */
@@ -216,7 +216,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Read object.
+     * <p>Read object.
      * @param in the stream positioned at the serialized exponent and group parameters
      * @throws IOException if the stream cannot be read or ends before the group parameters
      * @throws ClassNotFoundException if a class named in the stream cannot be resolved
@@ -228,7 +228,7 @@ public class ElGamalPrivateKeyImpl implements ElGamalPrivateKey, DHPrivateKey {
     }
 
     /**
-     * Write object.
+     * <p>Write object.
      * @param out the stream that receives the exponent and both group parameters
      * @throws IOException if the underlying stream rejects or fails the write
      */

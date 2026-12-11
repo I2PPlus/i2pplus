@@ -6,19 +6,19 @@ import net.i2p.data.Base32;
 import net.i2p.data.Hash;
 
 /**
- * Base class for filter definition elements.
+ * <p>Base class for filter definition elements.
  *
  * @since 0.9.40
  */
 abstract class FilterDefinitionElement {
 
     /**
-     * The access threshold this element's destinations are subject to.
+     * <p>The access threshold this element's destinations are subject to.
      */
     protected final Threshold threshold;
 
     /**
-     * Create an element that applies a single threshold to the destinations it names.
+     * <p>Create an element that applies a single threshold to the destinations it names.
      *
      * @param threshold the access limit enforced against the destinations this
      *                  element names
@@ -28,7 +28,7 @@ abstract class FilterDefinitionElement {
     }
 
     /**
-     * Updates the provided map with the hash(es) of remote destinations
+     * <p>Updates the provided map with the hash(es) of remote destinations
      * mentioned in this element.
      *
      * @param map the destination-to-tracker map the discovered hashes are added to
@@ -47,7 +47,7 @@ abstract class FilterDefinitionElement {
                          int recorderConnections) throws IOException;
 
     /**
-     * The access limit applied to the destinations this element names.
+     * <p>The access limit applied to the destinations this element names.
      *
      * @return the connection count and window both are enforced over
      */
@@ -56,7 +56,7 @@ abstract class FilterDefinitionElement {
     }
 
     /**
-     * Utility method to create a Hash object from a .b32 string.
+     * <p>Utility method to create a Hash object from a .b32 string.
      *
      * @param b32 the 60 character ".b32.i2p" address to decode
      * @return the destination hash the address names

@@ -25,7 +25,7 @@ import net.i2p.util.LogManager;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Which of our own published routes count as inbound, i.e. as a route someone
+ * <p>Which of our own published routes count as inbound, i.e. as a route someone
  * outside can dial us on.
  *
  * <p>The defect: the inbound mask was chosen from our reachability status and,
@@ -41,13 +41,13 @@ import net.i2p.util.OrderedProperties;
  */
 public class ConnectCheckerInboundMaskTest {
 
-    /** A bind port the transports publish, high enough to be a valid one. */
+    /** <p>A bind port the transports publish, high enough to be a valid one. */
     private static final int PORT = 37772;
 
-    /** The port value an address carries when it has none. */
+    /** <p>The port value an address carries when it has none. */
     private static final int NO_PORT = 0;
 
-    /** Prefix of the scratch config directory the logger writes into. */
+    /** <p>Prefix of the scratch config directory the logger writes into. */
     private static final String SCRATCH = System.getProperty("java.io.tmpdir") + "/i2p-ccim-test-";
 
     private RouterContext _ctx;
@@ -57,14 +57,14 @@ public class ConnectCheckerInboundMaskTest {
     private File _tmpDir;
 
     /**
-     * A fixture group for the inbound mask; it holds no state.
+     * <p>A fixture group for the inbound mask; it holds no state.
      *
      * @since 0.9.72+
      */
     public ConnectCheckerInboundMaskTest() {}
 
     /**
-     * A checker over a mocked context: the router, the comm system and a working
+     * <p>A checker over a mocked context: the router, the comm system and a working
      * log are all it touches.
      */
     @Before
@@ -86,7 +86,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * The logger writes into the scratch config directory, so take it away again.
+     * <p>The logger writes into the scratch config directory, so take it away again.
      */
     @After
     public void tearDown() {
@@ -105,7 +105,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * The defect: the outbound-only NTCP2 address our own transport publishes -
+     * <p>The defect: the outbound-only NTCP2 address our own transport publishes -
      * {@code caps}, a static key and a version, deliberately no host or port -
      * was read as an IPv4 inbound route, so a peer with a v4 address was told it
      * could reach us.
@@ -124,7 +124,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * The same for the outbound-only SSU2 address: {@code caps} and the SSU2
+     * <p>The same for the outbound-only SSU2 address: {@code caps} and the SSU2
      * options, no host and no port.
      */
     @Test
@@ -137,7 +137,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * An address with a host but no usable port cannot be dialed either - the
+     * <p>An address with a host but no usable port cannot be dialed either - the
      * transports write no port when they have no bind port.
      */
     @Test
@@ -148,7 +148,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * A host and a port are a route: the mask keeps counting what has always
+     * <p>A host and a port are a route: the mask keeps counting what has always
      * counted, and the SSU2 family bit the fork added is still there.
      */
     @Test
@@ -160,7 +160,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * Our own published port is not judged by the heuristic for other routers.
+     * <p>Our own published port is not judged by the heuristic for other routers.
      * TransportUtil.isValidPort() rejects a list of ports a remote peer should
      * not be using - Tor's 9030, the standard I2P range 7650-7668, 9100 - and
      * the transports validate only the bind port, so a NAT that maps our socket
@@ -181,9 +181,10 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * An SSU address with no host but an introducer tag is reachable - the
+     * <p>An SSU address with no host but an introducer tag is reachable - the
      * introducer dials us on the peer's behalf - so it stays an inbound route.
-     * An SSU v1 introducer host counts the same way.
+     * An address naming only an introducer host and port names no route we can
+     * use, since we relay over SSU2.
      */
     @Test
     public void testAnIntroducerAddressIsStillAnInboundRoute() {
@@ -193,12 +194,14 @@ public class ConnectCheckerInboundMaskTest {
         OrderedProperties props = new OrderedProperties();
         props.setProperty("caps", "4");
         props.setProperty("ihost0", "5.6.7.8");
-        List<RouterAddress> v1 = Collections.singletonList(new RouterAddress("SSU", props, 7));
-        assertEquals(ConnectChecker.SSU_V4, ConnectChecker.getConnectMask(v1, true));
+        props.setProperty("iport0", "8888");
+        List<RouterAddress> noRoute = Collections.singletonList(new RouterAddress("SSU", props, 7));
+        assertEquals("an introducer host with no relay tag is not a route",
+                     0, ConnectChecker.getConnectMask(noRoute, true));
     }
 
     /**
-     * Nothing published that can be dialed means the adjacent hop of an inbound
+     * <p>Nothing published that can be dialed means the adjacent hop of an inbound
      * tunnel has to be a peer we already have a session with.
      */
     @Test
@@ -209,7 +212,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * Under a symmetric NAT the port we published is a mapping only the peer we
+     * <p>Under a symmetric NAT the port we published is a mapping only the peer we
      * sent a packet to can use, so IPv4 UDP routes alone do not make us dialable
      * by the peer about to build through us.
      */
@@ -226,7 +229,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * A dialable v4 route under a status that is not a symmetric NAT needs no
+     * <p>A dialable v4 route under a status that is not a symmetric NAT needs no
      * established adjacent hop - the fix must not push every router onto the
      * established-peer path.
      */
@@ -239,7 +242,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * The defect as the peer selectors see it: an outbound-only router publishes
+     * <p>The defect as the peer selectors see it: an outbound-only router publishes
      * addresses, and its transport has a bind address under its inbound
      * connection limit, so the old {@code hidden} test was false and the closest
      * hop of an inbound tunnel was picked from peers we had no session with.
@@ -254,7 +257,7 @@ public class ConnectCheckerInboundMaskTest {
     }
 
     /**
-     * The other side of that decision: a router with a dialable route, a hidden
+     * <p>The other side of that decision: a router with a dialable route, a hidden
      * flag of false and spare inbound capacity keeps its current behaviour.
      */
     @Test

@@ -50,7 +50,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * A taglet that represents the {@code @spec} tag.
+ * <p>A taglet that represents the {@code @spec} tag.
  */
 public class SpecTaglet extends BaseTaglet implements InheritableTaglet {
     private final Contents contents;
@@ -86,7 +86,7 @@ public class SpecTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns the output for one or more {@code @spec} tags.
+     * <p>Returns the output for one or more {@code @spec} tags.
      *
      * @param holder  the element that owns the doc comment
      * @param specTags the array of @spec tags.

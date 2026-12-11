@@ -36,89 +36,90 @@ import net.i2p.util.I2PProperties.I2PPropertyCallback;
 import net.i2p.util.KeyRing;
 
 /**
+ * <p>
  * Extended application context that provides centralized resource coordination for router instances.
  * Manages subsystem access, configuration, and resource isolation to enable multiple router instances within the same JVM without conflicts.
  */
 public class RouterContext extends I2PAppContext {
-    /** The router object that created this context. */
+    /** <p>The router object that created this context. */
     private final Router _router;
-    /** Manager of the I2CP client connections. */
+    /** <p>Manager of the I2CP client connections. */
     private ClientManagerFacade _clientManagerFacade;
-    /** Manager of the router's internal clients. */
+    /** <p>Manager of the router's internal clients. */
     private InternalClientManager _internalClientManager;
-    /** Pool of reusable client messages. */
+    /** <p>Pool of reusable client messages. */
     private ClientMessagePool _clientMessagePool;
-    /** Queue of scheduled router jobs. */
+    /** <p>Queue of scheduled router jobs. */
     private JobQueue _jobQueue;
-    /** Pool of inbound network messages. */
+    /** <p>Pool of inbound network messages. */
     private InNetMessagePool _inNetMessagePool;
-    /** Pool of outbound network messages. */
+    /** <p>Pool of outbound network messages. */
     private OutNetMessagePool _outNetMessagePool;
-    /** Recent message ids for duplicate detection. */
+    /** <p>Recent message ids for duplicate detection. */
     private MessageHistory _messageHistory;
-    /** Registry of outbound message handlers. */
+    /** <p>Registry of outbound message handlers. */
     private OutboundMessageRegistry _messageRegistry;
-    /** The router's network database. */
+    /** <p>The router's network database. */
     private SegmentedNetworkDatabaseFacade _netDb;
-    /** Manager of our session keys. */
+    /** <p>Manager of our session keys. */
     private KeyManager _keyManager;
-    /** The transport and message comm system. */
+    /** <p>The transport and message comm system. */
     private CommSystemFacade _commSystem;
-    /** Organizer of the peer profiles. */
+    /** <p>Organizer of the peer profiles. */
     private ProfileOrganizer _profileOrganizer;
-    /** Manager of peer connections and tests. */
+    /** <p>Manager of peer connections and tests. */
     private PeerManagerFacade _peerManagerFacade;
-    /** Manager of the peer profiles. */
+    /** <p>Manager of the peer profiles. */
     private ProfileManager _profileManager;
-    /** The bandwidth limiter for transports. */
+    /** <p>The bandwidth limiter for transports. */
     private FIFOBandwidthLimiter _bandwidthLimiter;
-    /** Manager of the tunnel pools. */
+    /** <p>Manager of the tunnel pools. */
     private TunnelManagerFacade _tunnelManager;
-    /** Dispatcher of messages through tunnels. */
+    /** <p>Dispatcher of messages through tunnels. */
     private TunnelDispatcher _tunnelDispatcher;
-    /** Publisher of the router statistics. */
+    /** <p>Publisher of the router statistics. */
     private StatisticsManager _statPublisher;
-    /** The banlist of bad routers. */
+    /** <p>The banlist of bad routers. */
     private Banlist _banlist;
-    /** The blocklist of bad networks. */
+    /** <p>The blocklist of bad networks. */
     private Blocklist _blocklist;
-    /** Validator of inbound messages. */
+    /** <p>Validator of inbound messages. */
     private MessageValidator _messageValidator;
-    /** The router's connection throttle. */
+    /** <p>The router's connection throttle. */
     private RouterThrottle _throttle;
-    /** Manager of the router's internal apps. */
+    /** <p>Manager of the router's internal apps. */
     private RouterAppManager _appManager;
-    /** Generator of our routing keys. */
+    /** <p>Generator of our routing keys. */
     private RouterKeyGenerator _routingKeyGenerator;
-    /** Parser of garlic messages. */
+    /** <p>Parser of garlic messages. */
     private GarlicMessageParser _garlicMessageParser;
-    /** Engine for the legacy ElGamal-AES encryption. */
+    /** <p>Engine for the legacy ElGamal-AES encryption. */
     private ElGamalAESEngine _elGamalAESEngine;
-    /** Engine for the ratchet encryption types. */
+    /** <p>Engine for the ratchet encryption types. */
     private ECIESAEADEngine _eciesEngine;
-    /** Tasks run at the end of final shutdown. */
+    /** <p>Tasks run at the end of final shutdown. */
     private final Set<Runnable> _finalShutdownTasks;
-    /** True once the context components are built. */
+    /** <p>True once the context components are built. */
     private volatile boolean _initialized;
-    /** Lock for the first group of components. */
+    /** <p>Lock for the first group of components. */
     private final Object _lock1 = new Object();
-    /** Lock for the second group of components. */
+    /** <p>Lock for the second group of components. */
     private final Object _lock2 = new Object();
-    /** Lock for the third group of components. */
+    /** <p>Lock for the third group of components. */
     private final Object _lock3 = new Object();
 
-    /** All live router contexts. */
+    /** <p>All live router contexts. */
     private static final List<RouterContext> _contexts = new CopyOnWriteArrayList<>();
 
     /**
-     * Caller MUST call {@link #initAll()} after instantiation.
+     * <p>Caller MUST call {@link #initAll()} after instantiation.
      *
      * @param router may be null for unit tests if you are careful
      */
     public RouterContext(Router router) { this(router, null); }
 
     /**
-     * Caller MUST call initAll() after instantiation.
+     * <p>Caller MUST call initAll() after instantiation.
      *
      * @param router may be null for unit tests if you are careful
      * @param envProps configuration properties to override the defaults, or null to use none
@@ -128,7 +129,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Caller MUST call initAll() after instantiation.
+     * <p>Caller MUST call initAll() after instantiation.
      * NOT a public API, for use by Router only, NOT for external use.
      *
      * @param router may be null for unit tests if you are careful
@@ -161,7 +162,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * The default context, unless there is one already.
+     * <p>The default context, unless there is one already.
      * NOT a public API, for use by Router only, NOT for external use.
      *
      * @param ctx context constructed with doInit = false
@@ -175,7 +176,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Properties where the defaults must be different from those
+     * <p>Properties where the defaults must be different from those
      * in {@link I2PAppContext}.
      * <p>
      * Unless we are explicitly disabling the timestamper, we want to use it.
@@ -199,7 +200,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Remove a property provided during the context construction.
+     * <p>Remove a property provided during the context construction.
      * Only for use by the router. Others use {@link net.i2p.router.Router#saveConfig}.
      *
      * @param propName The name of the property.
@@ -209,7 +210,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Add a callback for property changes.
+     * <p>Add a callback for property changes.
      *
      * @param callback the callback to be notified of property changes
      */
@@ -218,7 +219,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * The following properties may be used to replace various parts
+     * <p>The following properties may be used to replace various parts
      * of the context with dummy implementations for testing, by setting
      * the property to "true":
      * <pre>
@@ -282,7 +283,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Retrieve the list of router contexts currently instantiated in this JVM.
+     * <p>Retrieve the list of router contexts currently instantiated in this JVM.
      * This will always contain only one item (except when a simulation per the
      * MultiRouter is going on).
      *
@@ -293,7 +294,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Same as {@link #listContexts()} but package private and modifiable.
+     * <p>Same as {@link #listContexts()} but package private and modifiable.
      * The list should only be modified when a new
      * context is created or a router is shut down.
      *
@@ -305,7 +306,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Kill the global I2PAppContext, so it isn't still around
+     * <p>Kill the global I2PAppContext, so it isn't still around
      * when we restart in the same JVM (Android).
      * Only do this if there are no other routers in the JVM.
      *
@@ -318,14 +319,14 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * What router is this context working for?
+     * <p>What router is this context working for?
      *
      * @return the Router instance, or null when constructed for unit tests
      */
     public Router router() { return _router; }
 
     /**
-     * Convenience method for getting the router hash.
+     * <p>Convenience method for getting the router hash.
      * Equivalent to context.{@link #router()}.getRouterInfo().getIdentity().getHash().
      *
      * @return may be null if called very early
@@ -336,33 +337,33 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * How are we coordinating clients for the router?
+     * <p>How are we coordinating clients for the router?
      *
      * @return the ClientManagerFacade instance
      */
     public ClientManagerFacade clientManager() { return _clientManagerFacade; }
     /**
-     * Where do we toss messages for the clients (and where do we get client messages
+     * <p>Where do we toss messages for the clients (and where do we get client messages
      * to forward on from)?
      *
      * @return the ClientMessagePool instance
      */
     public ClientMessagePool clientMessagePool() { return _clientMessagePool; }
     /**
-     * Where do we get network messages from (aka where does the comm system dump what
+     * <p>Where do we get network messages from (aka where does the comm system dump what
      * it reads)?
      *
      * @return the InNetMessagePool instance
      */
     public InNetMessagePool inNetMessagePool() { return _inNetMessagePool; }
     /**
-     * Where do we put messages that the router wants to forwards onto the network?
+     * <p>Where do we put messages that the router wants to forwards onto the network?
      *
      * @return the OutNetMessagePool instance
      */
     public OutNetMessagePool outNetMessagePool() { return _outNetMessagePool; }
     /**
-     * Tracker component for monitoring what messages are wrapped in what containers
+     * <p>Tracker component for monitoring what messages are wrapped in what containers
      * and how they proceed through the network.  This is fully for debugging, as when
      * a large portion of the network tracks their messages through this messageHistory
      * and submits their logs, we can correlate them and watch as messages flow from
@@ -372,14 +373,14 @@ public class RouterContext extends I2PAppContext {
      */
     public MessageHistory messageHistory() { return _messageHistory; }
     /**
-     * The registry is used by outbound messages to wait for replies.
+     * <p>The registry is used by outbound messages to wait for replies.
      *
      * @return the OutboundMessageRegistry instance
      */
     public OutboundMessageRegistry messageRegistry() { return _messageRegistry; }
 
     /**
-     * The network database segmentor for advanced database access.
+     * <p>The network database segmentor for advanced database access.
      *
      * @return the SegmentedNetworkDatabaseFacade instance
      * @since 0.9.61
@@ -387,14 +388,14 @@ public class RouterContext extends I2PAppContext {
     public SegmentedNetworkDatabaseFacade netDbSegmentor() { return _netDb; }
 
     /**
-     * The main network database facade for standard database operations.
+     * <p>The main network database facade for standard database operations.
      *
      * @return the NetworkDatabaseFacade for the main network
      */
     public NetworkDatabaseFacade netDb() { return _netDb.mainNetDB(); }
 
     /**
-     * The client netDb for the given id.
+     * <p>The client netDb for the given id.
      * Will return the main netDb if
      * the dbid is null or the client db is not found.
      *
@@ -405,14 +406,14 @@ public class RouterContext extends I2PAppContext {
     public NetworkDatabaseFacade clientNetDb(Hash id) { return _netDb.clientNetDB(id); }
 
     /**
-     * The actual driver of the router, where all jobs are enqueued and processed.
+     * <p>The actual driver of the router, where all jobs are enqueued and processed.
      *
      * @return the JobQueue instance
      */
     public JobQueue jobQueue() { return _jobQueue; }
 
     /**
-     * Coordinates the router's ElGamal and DSA keys, as well as any keys given
+     * <p>Coordinates the router's ElGamal and DSA keys, as well as any keys given
      * to it by clients as part of a LeaseSet.
      *
      * @return the KeyManager instance
@@ -420,14 +421,14 @@ public class RouterContext extends I2PAppContext {
     public KeyManager keyManager() { return _keyManager; }
 
     /**
-     * How do we pass messages from our outNetMessagePool to another router.
+     * <p>How do we pass messages from our outNetMessagePool to another router.
      *
      * @return the CommSystemFacade instance
      */
     public CommSystemFacade commSystem() { return _commSystem; }
 
     /**
-     * Organize the peers we know about into various tiers, profiling their
+     * <p>Organize the peers we know about into various tiers, profiling their
      * performance and sorting them accordingly.
      *
      * @return the ProfileOrganizer instance
@@ -435,7 +436,7 @@ public class RouterContext extends I2PAppContext {
     public ProfileOrganizer profileOrganizer() { return _profileOrganizer; }
 
     /**
-     * Minimal interface for selecting peers for various tasks based on given
+     * <p>Minimal interface for selecting peers for various tasks based on given
      * criteria.  This is kept seperate from the profile organizer since this
      * logic is independent of how the peers are organized (or profiled even).
      *
@@ -444,7 +445,7 @@ public class RouterContext extends I2PAppContext {
     public PeerManagerFacade peerManager() { return _peerManagerFacade; }
 
     /**
-     * Expose a simple API for various router components to take note of
+     * <p>Expose a simple API for various router components to take note of
      * particular events that a peer enacts (sends us a message, agrees to
      * participate in a tunnel, etc).
      *
@@ -453,14 +454,14 @@ public class RouterContext extends I2PAppContext {
     public ProfileManager profileManager() { return _profileManager; }
 
     /**
-     * Coordinate this router's bandwidth limits.
+     * <p>Coordinate this router's bandwidth limits.
      *
      * @return the FIFOBandwidthLimiter instance
      */
     public FIFOBandwidthLimiter bandwidthLimiter() { return _bandwidthLimiter; }
 
     /**
-     * Coordinate this router's tunnels (its pools, participation, backup, etc).
+     * <p>Coordinate this router's tunnels (its pools, participation, backup, etc).
      * Any configuration for the tunnels is rooted from the context's properties.
      *
      * @return the TunnelManagerFacade instance
@@ -468,14 +469,14 @@ public class RouterContext extends I2PAppContext {
     public TunnelManagerFacade tunnelManager() { return _tunnelManager; }
 
     /**
-     * Handle tunnel messages, as well as coordinate the gateways.
+     * <p>Handle tunnel messages, as well as coordinate the gateways.
      *
      * @return the TunnelDispatcher instance
      */
     public TunnelDispatcher tunnelDispatcher() { return _tunnelDispatcher; }
 
     /**
-     * If the router is configured to, gather up some particularly tasty morsels
+     * <p>If the router is configured to, gather up some particularly tasty morsels
      * regarding the stats managed and offer to publish them into the routerInfo.
      *
      * @return the StatisticsManager instance
@@ -483,21 +484,21 @@ public class RouterContext extends I2PAppContext {
     public StatisticsManager statPublisher() { return _statPublisher; }
 
     /**
-     * The banlist for managing banned peers.
+     * <p>The banlist for managing banned peers.
      *
      * @return the Banlist instance
      */
     public Banlist banlist() { return _banlist; }
 
     /**
-     * The blocklist for managing blocked peers.
+     * <p>The blocklist for managing blocked peers.
      *
      * @return the Blocklist instance
      */
     public Blocklist blocklist() { return _blocklist; }
 
     /**
-     * The router keeps track of messages it receives to prevent duplicates, as
+     * <p>The router keeps track of messages it receives to prevent duplicates, as
      * well as other criteria for "validity".
      *
      * @return the MessageValidator instance
@@ -505,7 +506,7 @@ public class RouterContext extends I2PAppContext {
     public MessageValidator messageValidator() { return _messageValidator; }
 
     /**
-     * The router throttle controller for managing load.
+     * <p>The router throttle controller for managing load.
      *
      * @return the RouterThrottle instance
      */
@@ -536,7 +537,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Tie in the router's config as properties, as well as whatever the
+     * <p>Tie in the router's config as properties, as well as whatever the
      * I2PAppContext says.
      *
      * @return the value of the named property, taken from {@code router.config} when set and
@@ -551,7 +552,7 @@ public class RouterContext extends I2PAppContext {
         return super.getProperty(propName);
     }
     /**
-     * Tie in the router's config as properties, as well as whatever the
+     * <p>Tie in the router's config as properties, as well as whatever the
      * I2PAppContext says.
      *
      * @return the value of the named property, taken from {@code router.config} when set and
@@ -567,7 +568,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Return an int with an int default.
+     * <p>Return an int with an int default.
      * @return the value of the named property parsed as an int, or defaultVal if it is
      * unset or does not parse as an integer
      */
@@ -587,7 +588,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Return a long with a long default.
+     * <p>Return a long with a long default.
      *
      * @return the value of the named property parsed as a long, or defaultVal if it is
      * unset or does not parse as a long
@@ -609,7 +610,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * New Properties with system and context properties.
+     * <p>New Properties with system and context properties.
      *
      * @return a fresh copy, never null
      * @since 0.8.4
@@ -634,7 +635,7 @@ public class RouterContext extends I2PAppContext {
         }
     }
 
-    /** Override to support storage in {@code router.config}. */
+    /** <p>Override to support storage in {@code router.config}. */
     @Override
     public KeyRing keyRing() {
         if (!_keyRingInitialized)
@@ -652,7 +653,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Remove all shutdown tasks from the context.
+     * <p>Remove all shutdown tasks from the context.
      * Used during router shutdown to clear pending tasks.
      *
      * @since 0.8.8
@@ -662,7 +663,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Add a task to be run during final shutdown.
+     * <p>Add a task to be run during final shutdown.
      * This is called after all context resources have been cleaned up.
      * No logging or context resources will be available during task execution.
      *
@@ -674,7 +675,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * The set of final shutdown tasks.
+     * <p>The set of final shutdown tasks.
      *
      * @return the Set of Runnable tasks to execute during final shutdown
      * @since 0.8.8
@@ -684,7 +685,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Use this instead of context instanceof RouterContext.
+     * <p>Use this instead of context instanceof RouterContext.
      *
      * @return true always, as this class is the router's own context
      * @since 0.7.9
@@ -695,7 +696,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Use this to connect to the router in the same JVM.
+     * <p>Use this to connect to the router in the same JVM.
      *
      * @return the client manager
      * @since 0.8.3
@@ -706,7 +707,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * The RouterAppManager.
+     * <p>The RouterAppManager.
      *
      * @return the RouterAppManager holding this router's client applications
      * @since 0.9.4
@@ -717,7 +718,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * The RouterAppManager.
+     * <p>The RouterAppManager.
      * For convenience, same as {@link #clientAppManager()}, no cast required.
      *
      * @return the same RouterAppManager that clientAppManager() returns, already typed
@@ -729,7 +730,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Create the session key manager for the router, picking the implementation
+     * <p>Create the session key manager for the router, picking the implementation
      * from the router's configured encryption type: a RatchetSKM for an
      * ECIES_X25519 key, otherwise a TransientSessionKeyManager.
      * Overridden here because I2PAppContext returns a dummy SessionKeyManager.
@@ -754,7 +755,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Determine how much do we want to mess with the keys to turn them
+     * <p>Determine how much do we want to mess with the keys to turn them
      * into something we can route.  This is context specific because we
      * may want to test out how things react when peers don't agree on
      * how to skew.
@@ -771,7 +772,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * The routing key generator for this context.
+     * <p>The routing key generator for this context.
      *
      * @return the RouterKeyGenerator instance
      * @since 0.9.16
@@ -781,7 +782,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * The garlic message parser for this context.
+     * <p>The garlic message parser for this context.
      * Since we only need one parser instance, this is lazily initialized.
      *
      * @return the GarlicMessageParser instance
@@ -792,7 +793,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Access the ElGamal/AES+SessionTag engine for this context.  The algorithm
+     * <p>Access the ElGamal/AES+SessionTag engine for this context.  The algorithm
      * makes use of the context's sessionKeyManager to coordinate transparent
      * access to the sessionKeys and sessionTags, as well as the context's elGamal
      * engine (which in turn keeps stats, etc).
@@ -805,7 +806,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Access the ECIES/AEAD engine for this context.  The algorithm
+     * <p>Access the ECIES/AEAD engine for this context.  The algorithm
      * makes use of the sessionKeyManager to coordinate transparent
      * access to the sessionKeys and sessionTags.
      *
@@ -817,7 +818,7 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * How long this router was down before it started, or 0 if unknown.
+     * <p>How long this router was down before it started, or 0 if unknown.
      * <p>
      * This may be used for a determination of whether to regenerate keys, for example.
      * We use the timestamp of the previous ping file left behind on crash,
@@ -837,15 +838,15 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
-     * Cleanup task to remove this context from the static contexts list.
+     * <p>Cleanup task to remove this context from the static contexts list.
      * This prevents memory leaks when routers are shut down.
      */
     private static class CleanupTask implements Runnable {
-        /** The context being cleaned up. */
+        /** <p>The context being cleaned up. */
         private final RouterContext _ctx;
 
         /**
-         * Prepares to clean up a dead context.
+         * <p>Prepares to clean up a dead context.
          *
          * @param ctx the context to clean up
          */

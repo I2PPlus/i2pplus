@@ -13,25 +13,25 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Tell the other side the limits.
+ * <p>Tell the other side the limits.
  *
  */
 public class BandwidthLimitsMessage extends I2CPMessageImpl {
-    /** Message type identifier for bandwidth limit messages. */
+    /** <p>Message type identifier for bandwidth limit messages. */
     public static final int MESSAGE_TYPE = 23;
-    /** Number of limit values in the message. */
+    /** <p>Number of limit values in the message. */
     private static final int LIMITS = 16;
-    /** The limit values. */
+    /** <p>The limit values. */
     private int[] data;
 
-    /** Creates a new BandwidthLimitsMessage with default values. */
+    /** <p>Creates a new BandwidthLimitsMessage with default values. */
     public BandwidthLimitsMessage() {
         super();
         data = new int[LIMITS];
     }
 
     /**
-     * BandwidthLimitsMessage with the client inbound and outbound limits.
+     * <p>BandwidthLimitsMessage with the client inbound and outbound limits.
      * <p>
      * Slot definitions. Slots 7-15 are left undefined and wasted. This
      * message is only local and rarely sent, so we don't care about the waste.
@@ -55,7 +55,7 @@ public class BandwidthLimitsMessage extends I2CPMessageImpl {
     }
 
     /**
-     * All client and router bandwidth limits.
+     * <p>All client and router bandwidth limits.
      *
      * @param in Client inbound limit (KBps)
      * @param out Client outbound limit (KBps)
@@ -79,7 +79,7 @@ public class BandwidthLimitsMessage extends I2CPMessageImpl {
     }
 
     /**
-     * The bandwidth limit slots of this message.
+     * <p>The bandwidth limit slots of this message.
      *
      * @return the live array of limit slots, not a copy; slots 0-6 as
      *         defined by the constructors, slots 7-15 undefined

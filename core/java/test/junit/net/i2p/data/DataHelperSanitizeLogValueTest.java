@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins {@link DataHelper#sanitizeLogValue} - the helper that makes text from the
+ * <p>Pins {@link DataHelper#sanitizeLogValue} - the helper that makes text from the
  * network safe to put in a log line. A CR or LF in a tracker's failure reason or
  * an HTTP header value writes a line the router never logged, and an unbounded
  * value makes one log line as long as the remote peer likes, so both have to be
@@ -16,14 +16,14 @@ import org.junit.Test;
 public class DataHelperSanitizeLogValueTest {
 
     /**
-     * Test instance; every test runs one value through the helper and reads back
+     * <p>Test instance; every test runs one value through the helper and reads back
      * what a log line would carry.
      */
     public DataHelperSanitizeLogValueTest() {
     }
 
     /**
-     * A CR or an LF is replaced rather than dropped, so a tracker cannot start a
+     * <p>A CR or an LF is replaced rather than dropped, so a tracker cannot start a
      * line of its own inside our log.
      */
     @Test
@@ -32,7 +32,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * A tab and a NUL are replaced as well - a tab re-flows the console's log
+     * <p>A tab and a NUL are replaced as well - a tab re-flows the console's log
      * table and a NUL truncates the line where it is rendered.
      */
     @Test
@@ -41,7 +41,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * Every C0 control character is replaced, not only the three the older
+     * <p>Every C0 control character is replaced, not only the three the older
      * per-module helper named, so a value carrying any of them cannot change how
      * the line renders.
      */
@@ -53,7 +53,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * Only C0 controls forge a line, so ordinary text above them - including
+     * <p>Only C0 controls forge a line, so ordinary text above them - including
      * non-ASCII - is passed through untouched.
      */
     @Test
@@ -63,7 +63,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * The value is cut at {@code max} characters, so a length bounded only by a
+     * <p>The value is cut at {@code max} characters, so a length bounded only by a
      * remote peer cannot make one log line as long as it likes.
      */
     @Test
@@ -72,7 +72,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * The cap counts characters, not bytes - it exists to bound the rendered
+     * <p>The cap counts characters, not bytes - it exists to bound the rendered
      * line, and a multi-byte character occupies one character of it.
      */
     @Test
@@ -81,7 +81,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * The cap is measured against the characters the caller sees, since a control
+     * <p>The cap is measured against the characters the caller sees, since a control
      * character is replaced rather than removed and never shifts the cut.
      */
     @Test
@@ -90,7 +90,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * A missing value gives the empty string, so a caller concatenating it needs
+     * <p>A missing value gives the empty string, so a caller concatenating it needs
      * no null check of its own.
      */
     @Test
@@ -99,7 +99,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * A cap of zero or less gives the empty string rather than the whole value,
+     * <p>A cap of zero or less gives the empty string rather than the whole value,
      * so a mis-set limit cannot reintroduce an unbounded line.
      */
     @Test
@@ -109,7 +109,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * Ordinary text is returned unchanged - the helper neither quotes nor escapes,
+     * <p>Ordinary text is returned unchanged - the helper neither quotes nor escapes,
      * so the message around it stays the only thing a reader has to parse.
      */
     @Test
@@ -119,7 +119,7 @@ public class DataHelperSanitizeLogValueTest {
     }
 
     /**
-     * A reason written to forge a continuation line comes back with no line
+     * <p>A reason written to forge a continuation line comes back with no line
      * break in it at all, which is the whole point of the helper.
      */
     @Test

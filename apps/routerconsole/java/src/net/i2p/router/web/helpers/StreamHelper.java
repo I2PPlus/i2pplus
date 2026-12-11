@@ -23,44 +23,44 @@ import net.i2p.stat.RateConstants;
 import net.i2p.util.Log;
 
 /**
- * Helper for the /streams page - shows active I2P streaming connections.
+ * <p>Helper for the /streams page - shows active I2P streaming connections.
  * @since 0.9.70+
  */
 public class StreamHelper extends HelperBase {
 
-    /** Markup starting a table row. */
+    /** <p>Markup starting a table row. */
     private static final String ROW_OPEN = "<tr>";
-    /** Markup ending a table row. */
+    /** <p>Markup ending a table row. */
     private static final String ROW_CLOSE = "</tr>\n";
-    /** Markup starting a table cell. */
+    /** <p>Markup starting a table cell. */
     private static final String TD_OPEN = "<td>";
-    /** Markup ending a table cell. */
+    /** <p>Markup ending a table cell. */
     private static final String TD_CLOSE = "</td>";
 
-    /** Only streams in this direction are shown, if set. */
+    /** <p>Only streams in this direction are shown, if set. */
     private String _direction;
 
     /**
-     * Creates a helper that renders active streaming connections to the
+     * <p>Creates a helper that renders active streaming connections to the
      * /streams page.
      */
     public StreamHelper() { /* nop */ }
 
     /**
-     * Gets the direction filter applied to the streams table.
+     * <p>Gets the direction filter applied to the streams table.
      * @return the configured direction, either "inbound" or "outbound", or empty when no
      *         filter is set and the combined table is rendered
      */
     public String getDirection() { return _direction != null ? _direction : ""; }
     /**
-     * Sets the direction filter applied to the streams table.
+     * <p>Sets the direction filter applied to the streams table.
      *
      * @param d the direction filter to apply: "inbound" or "outbound" restricts the table to one side, and null or empty renders the combined table
      */
     public void setDirection(String d) { _direction = d; }
 
     /**
-     * Render the streaming connections table(s).
+     * <p>Render the streaming connections table(s).
      * @return the stream summary
      */
     public String getStreamSummary() {
@@ -80,7 +80,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Read a rate stat value from the stat manager, returning 0 if unavailable.
+     * <p>Read a rate stat value from the stat manager, returning 0 if unavailable.
      * @param name the rate stat name, e.g. "stream.rtt"
      * @param period the rate period in ms, one of the {@link RateConstants} values
      * @return the rate's average value, or 0 when the stat or period has no data
@@ -93,7 +93,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Read the last-event-count from a rate stat, returning 0 if unavailable.
+     * <p>Read the last-event-count from a rate stat, returning 0 if unavailable.
      * @param name the rate stat name, e.g. "stream.connectionCreated"
      * @param period the rate period in ms, one of the {@link RateConstants} values
      * @return the event count of the most recent period, or 0 when the stat has no data
@@ -106,7 +106,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Count open streaming sockets by direction, walking the tunnel
+     * <p>Count open streaming sockets by direction, walking the tunnel
      * controllers the same way the stream tables do. Used by the debug
      * overview tile.
      *
@@ -141,7 +141,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Writes the table of open streams.
+     * <p>Writes the table of open streams.
      *
      * @param out where the table is written
      * @throws IOException if the page cannot be written
@@ -205,7 +205,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Read the average event weight (duration in ms) from a rate stat,
+     * <p>Read the average event weight (duration in ms) from a rate stat,
      * returning 0 if unavailable.
      * @param name the rate stat name, e.g. "stream.con.lifetimeBytesSent"
      * @param period the rate period in ms, one of the {@link RateConstants} values
@@ -225,7 +225,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Convert a byte-count stat's average value and average duration into a
+     * <p>Convert a byte-count stat's average value and average duration into a
      * bytes/sec rate. The stream lifetime byte stats record each closed
      * connection's total bytes weighted by its lifetime, so
      * avgValue/avgDuration is the mean throughput of the streams that closed
@@ -244,7 +244,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Render the streaming health ring dashboard.
+     * <p>Render the streaming health ring dashboard.
      *
      * @param out the writer the dashboard HTML is written to
      * @param totalSockets the number of open streaming sockets, shown in the
@@ -305,7 +305,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Render the combined table for the main page with inbound and outbound sections.
+     * <p>Render the combined table for the main page with inbound and outbound sections.
      *
      * @param out the writer the HTML is written to
      * @param controllers the tunnel controllers scanned for open sockets
@@ -331,7 +331,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Render one thead (section header + column headers) + tbody for a direction.
+     * <p>Render one thead (section header + column headers) + tbody for a direction.
      *
      * @param out the writer the HTML is written to
      * @param controllers the tunnel controllers scanned for open sockets
@@ -437,7 +437,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Render a simple filtered table (single section, no section header).
+     * <p>Render a simple filtered table (single section, no section header).
      *
      * @param out the writer the HTML is written to
      * @param controllers the tunnel controllers scanned for open sockets
@@ -530,7 +530,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Format bytes/sec as KB/s or MB/s (decimal units, no HTML entities).
+     * <p>Format bytes/sec as KB/s or MB/s (decimal units, no HTML entities).
      *
      * @param bytesPerSec the rate to format, in bytes per second
      * @return the formatted rate with one decimal for KB/s and MB/s, whole
@@ -546,7 +546,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * Format bytes without space before unit: "0B", "1.23KiB".
+     * <p>Format bytes without space before unit: "0B", "1.23KiB".
      *
      * @param bytes the byte count to format
      * @return the size with a binary unit suffix and no space, e.g. "1.23KiB"
@@ -556,7 +556,7 @@ public class StreamHelper extends HelperBase {
     }
 
     /**
-     * HTML-escape a string.
+     * <p>HTML-escape a string.
      *
      * @param s the text to escape; null is rendered as an empty string
      * @return the text with ampersands, angle brackets and quotes replaced by

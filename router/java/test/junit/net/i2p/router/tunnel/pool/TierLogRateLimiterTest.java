@@ -10,7 +10,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The accepted-first-hop tier log is rate limited per tier, and the limiter
+ * <p>The accepted-first-hop tier log is rate limited per tier, and the limiter
  * has to behave correctly for a key it has never seen.
  *
  * <p>This exists because the limiter was first written with
@@ -29,7 +29,7 @@ public class TierLogRateLimiterTest {
     private final Map<String, Long> logCount = new ConcurrentHashMap<>(8);
 
     /**
-     * Mirrors the production limiter, including the compute-based fix.
+     * <p>Mirrors the production limiter, including the compute-based fix.
      *
      * @param key tier name whose limiter slot is consulted, e.g. "tier0"
      * @param now current time in milliseconds since the epoch
@@ -48,14 +48,14 @@ public class TierLogRateLimiterTest {
         return logged[0] == 1L;
     }
 
-    /** The regression: the first log for an unseen key must be allowed. */
+    /** <p>The regression: the first log for an unseen key must be allowed. */
     @Test
     public void firstLogForAnUnseenKeyIsAllowed() {
         assertTrue("a key never seen before must log on its first occurrence",
                    allowed("tier0", T0));
     }
 
-    /** The first log inserts the timestamp, which is what the old code missed. */
+    /** <p>The first log inserts the timestamp, which is what the old code missed. */
     @Test
     public void firstLogInsertsTheTimestamp() {
         allowed("tier1", T0);
@@ -64,7 +64,7 @@ public class TierLogRateLimiterTest {
         assertEquals(Long.valueOf(T0), logTime.get("tier1"));
     }
 
-    /** Subsequent logs inside the interval are suppressed. */
+    /** <p>Subsequent logs inside the interval are suppressed. */
     @Test
     public void repeatsInsideTheIntervalAreSuppressed() {
         assertTrue(allowed("tier2", T0));
@@ -72,7 +72,7 @@ public class TierLogRateLimiterTest {
         assertFalse(allowed("tier2", T0 + INTERVAL - 1));
     }
 
-    /** The interval boundary is exact. */
+    /** <p>The interval boundary is exact. */
     @Test
     public void logsAgainAtTheIntervalBoundary() {
         assertTrue(allowed("tier3", T0));
@@ -80,7 +80,7 @@ public class TierLogRateLimiterTest {
         assertTrue(allowed("tier3", T0 + INTERVAL));
     }
 
-    /** Tiers are limited independently. */
+    /** <p>Tiers are limited independently. */
     @Test
     public void tiersAreLimitedIndependently() {
         assertTrue(allowed("tierA", T0));
@@ -88,7 +88,7 @@ public class TierLogRateLimiterTest {
                    allowed("tierB", T0));
     }
 
-    /** Suppressed calls still count, so the volume is visible in the line. */
+    /** <p>Suppressed calls still count, so the volume is visible in the line. */
     @Test
     public void suppressedCallsStillCount() {
         allowed("tierC", T0);
@@ -96,7 +96,7 @@ public class TierLogRateLimiterTest {
         assertEquals(Long.valueOf(50), logCount.get("tierC"));
     }
 
-    /** A long quiet period must not let a burst through all at once. */
+    /** <p>A long quiet period must not let a burst through all at once. */
     @Test
     public void oneLogPerIntervalAcrossManyCalls() {
         int allowed0 = 0;

@@ -7,7 +7,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests how the attempt history kept for a destination is sized.
+ * <p>Tests how the attempt history kept for a destination is sized.
  *
  * <p>A destination's counters are tested by two rules, not one: the admission rule
  * that decides whether the next connection is allowed, and every recorder's rule,
@@ -25,11 +25,11 @@ import org.junit.Test;
  */
 public class RecorderRetentionTest {
 
-    /** Fewest timestamps a counter retains, mirrored from the counter's own floor. */
+    /** <p>Fewest timestamps a counter retains, mirrored from the counter's own floor. */
     private static final int MIN_RETAINED = 64;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the trackers under test are built inside each method.
      *
      * @since 0.9.72+
@@ -37,7 +37,7 @@ public class RecorderRetentionTest {
     public RecorderRetentionTest() {}
 
     /**
-     * A recorder rule wider than the admission rule still breaches: the history
+     * <p>A recorder rule wider than the admission rule still breaches: the history
      * follows the recorder, not the rule that owns the counter.
      */
     @Test
@@ -56,7 +56,7 @@ public class RecorderRetentionTest {
     }
 
     /**
-     * A deny rule keeps one timestamp for itself - that is what keeps a deny list of
+     * <p>A deny rule keeps one timestamp for itself - that is what keeps a deny list of
      * thousands of destinations cheap - but a recorder reading the same attempts
      * still gets the attempts its own rule asks for.
      */
@@ -75,7 +75,7 @@ public class RecorderRetentionTest {
     }
 
     /**
-     * The retention is the wider of the two rules: the recorder count when it is
+     * <p>The retention is the wider of the two rules: the recorder count when it is
      * larger, the admission rule's own sizing when it is not.
      */
     @Test
@@ -88,7 +88,7 @@ public class RecorderRetentionTest {
     }
 
     /**
-     * A rule counting more attempts than the cap retains is still capped, and is
+     * <p>A rule counting more attempts than the cap retains is still capped, and is
      * never breached - the answer the definition is warned about, not a silent one.
      */
     @Test
@@ -104,7 +104,7 @@ public class RecorderRetentionTest {
     }
 
     /**
-     * The definition reports the widest of its recorder rules, which is what the
+     * <p>The definition reports the widest of its recorder rules, which is what the
      * trackers are sized from, and zero when it has no recorders at all.
      */
     @Test

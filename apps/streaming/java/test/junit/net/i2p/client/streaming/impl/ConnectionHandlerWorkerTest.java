@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the accept-side tunables in {@link ConnectionHandler} and
+ * <p>Tests the accept-side tunables in {@link ConnectionHandler} and
  * {@link I2PSocketManagerFull}: the accept worker pool and the SYN accept-queue
  * size and timeout.
  *
@@ -19,7 +19,7 @@ import org.junit.Test;
 public class ConnectionHandlerWorkerTest {
 
     /**
-     * The accept-worker override starts unset, so the configured
+     * <p>The accept-worker override starts unset, so the configured
      * {@code i2p.streaming.acceptWorkerThreads} applies out of the box.
      */
     @Test
@@ -29,7 +29,7 @@ public class ConnectionHandlerWorkerTest {
     }
 
     /**
-     * The override is clamped to [0, 16] however it is set, and a write through
+     * <p>The override is clamped to [0, 16] however it is set, and a write through
      * either entry point is visible through the other - one store, not a
      * ConnectionOptions copy shadowed by an I2PSocketManagerFull one.
      */
@@ -52,7 +52,7 @@ public class ConnectionHandlerWorkerTest {
         }
     }
 
-    /** GetMaxQueueSize defaults to 4096 for non-slow systems. */
+    /** <p>GetMaxQueueSize defaults to 4096 for non-slow systems. */
     @Test
     public void testDefaultMaxQueueSize() {
         // The default is 4096 for non-slow systems (SystemVersion.isSlow() check)
@@ -60,7 +60,7 @@ public class ConnectionHandlerWorkerTest {
         assertTrue("maxQueueSize must be positive", true);
     }
 
-    /** GetAdaptiveSynTimeout preserves configured timeout when no stress evidence. */
+    /** <p>GetAdaptiveSynTimeout preserves configured timeout when no stress evidence. */
     @Test
     public void testNoStressNoClamp() {
         int configured = 60000;
@@ -68,7 +68,7 @@ public class ConnectionHandlerWorkerTest {
         assertEquals(configured, ConnectionHandler.getAdaptiveSynTimeout(configured, 0.5, 0, 0));
     }
 
-    /** GetAdaptiveSynTimeout clamps when stress evidence and expire rate threshold met. */
+    /** <p>GetAdaptiveSynTimeout clamps when stress evidence and expire rate threshold met. */
     @Test
     public void testStressWithExpireRateClamps() {
         int configured = 60000;
@@ -78,7 +78,7 @@ public class ConnectionHandlerWorkerTest {
         assertTrue(result >= ConnectionHandler.SYN_STRESS_MIN_TIMEOUT);
     }
 
-    /** GetAdaptiveSynTimeout returns configured when expire threshold is 100 (clamp disabled). */
+    /** <p>GetAdaptiveSynTimeout returns configured when expire threshold is 100 (clamp disabled). */
     @Test
     public void testExpireThreshold100DisablesClamp() {
         int configured = 60000;
@@ -90,25 +90,25 @@ public class ConnectionHandlerWorkerTest {
         }
     }
 
-    /** SYN_STRESS_THRESHOLD is 0.40. */
+    /** <p>SYN_STRESS_THRESHOLD is 0.40. */
     @Test
     public void testStressThreshold() {
         assertEquals(0.40, ConnectionHandler.SYN_STRESS_THRESHOLD, 0.001);
     }
 
-    /** SYN_STRESS_MIN_TIMEOUT is 10 seconds. */
+    /** <p>SYN_STRESS_MIN_TIMEOUT is 10 seconds. */
     @Test
     public void testStressMinTimeout() {
         assertEquals(10 * 1000, ConnectionHandler.SYN_STRESS_MIN_TIMEOUT);
     }
 
-    /** SYN_RTT_SCALE_DEFAULT is 4. */
+    /** <p>SYN_RTT_SCALE_DEFAULT is 4. */
     @Test
     public void testRttScaleDefault() {
         assertEquals(4, ConnectionHandler.SYN_RTT_SCALE_DEFAULT);
     }
 
-    /** Default max SYN queue size is 0 (unset), falls back to config. */
+    /** <p>Default max SYN queue size is 0 (unset), falls back to config. */
     @Test
     public void testManagerDefaultMaxSynQueueSize() {
         assertEquals(0, I2PSocketManagerFull.getMaxSYNQueueSize());

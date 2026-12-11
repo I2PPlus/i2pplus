@@ -17,17 +17,17 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * DNS OPENPGPKEY record payload for OpenPGP public keys.<br>
+ * <p>DNS OPENPGPKEY record payload for OpenPGP public keys.<br>
  * Associates OpenPGP public keys with domain names for
  * secure email and code signing applications.
  */
 public class OPENPGPKEY extends Data {
 
-    /** The OpenPGP key packet, as raw bytes. */
+    /** <p>The OpenPGP key packet, as raw bytes. */
     private final byte[] publicKeyPacket;
 
     /**
-     * Parse an OPENPGPKEY record from a data input stream.
+     * <p>Parse an OPENPGPKEY record from a data input stream.
      *
      * @param dis the data input stream
      * @param length the record length
@@ -41,7 +41,7 @@ public class OPENPGPKEY extends Data {
     }
 
     /**
-     * Create an OPENPGPKEY record
+     * <p>Create an OPENPGPKEY record
      *
      * @param publicKeyPacket the public key packet data
      */
@@ -64,11 +64,11 @@ public class OPENPGPKEY extends Data {
         return getPublicKeyPacketBase64();
     }
 
-    /** Base64 of the packet, computed once and kept */
+    /** <p>Base64 of the packet, computed once and kept */
     private transient String publicKeyPacketBase64Cache;
 
     /**
-     * Get the public key packet as a Base64-encoded string
+     * <p>Get the public key packet as a Base64-encoded string
      *
      * @return the Base64-encoded public key packet
      */
@@ -80,7 +80,7 @@ public class OPENPGPKEY extends Data {
     }
 
     /**
-     * Get the public key packet data
+     * <p>Get the public key packet data
      *
      * @return a copy of the public key packet
      */

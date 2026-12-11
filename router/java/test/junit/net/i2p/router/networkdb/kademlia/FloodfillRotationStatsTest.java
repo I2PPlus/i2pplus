@@ -12,7 +12,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The two counters the floodfill rotation tier reports are registered, not just
+ * <p>The two counters the floodfill rotation tier reports are registered, not just
  * written.
  * <p>
  * {@link StatManager#addRateData(String, long)} looks the name up and drops the
@@ -30,7 +30,7 @@ import net.i2p.stat.StatManager;
 public class FloodfillRotationStatsTest {
 
     /**
-     * Test case carrying the rotation-counter registration cases. Every case
+     * <p>Test case carrying the rotation-counter registration cases. Every case
      * calls the selector's static registration against a fresh StatManager, so
      * the instance holds no state and needs no router.
      */
@@ -38,7 +38,7 @@ public class FloodfillRotationStatsTest {
     }
 
     /**
-     * A manager holding the stats exactly as the selector's own constructor
+     * <p>A manager holding the stats exactly as the selector's own constructor
      * leaves them.
      *
      * @return a manager with the two rotation counters registered
@@ -50,7 +50,7 @@ public class FloodfillRotationStatsTest {
     }
 
     /**
-     * Every name the selection writes is one the selector registers. This is the
+     * <p>Every name the selection writes is one the selector registers. This is the
      * invariant the silent drop breaks: a write site and its registration have
      * to agree on the name, which is why both go through the same constants.
      */
@@ -66,7 +66,7 @@ public class FloodfillRotationStatsTest {
     }
 
     /**
-     * A write to a registered rotation counter is counted. Registering a name
+     * <p>A write to a registered rotation counter is counted. Registering a name
      * that the write site does not use, or under which nothing lands, would pass
      * the lookup tests above and still report nothing.
      */
@@ -80,7 +80,7 @@ public class FloodfillRotationStatsTest {
     }
 
     /**
-     * The names stay the ones the stats page and any saved graph search for. A
+     * <p>The names stay the ones the stats page and any saved graph search for. A
      * rename at one of the two sites, or in the registration alone, recreates
      * the unregistered-name fault this pins.
      */
@@ -91,7 +91,7 @@ public class FloodfillRotationStatsTest {
     }
 
     /**
-     * The counters sit in the NetDb group, beside the other <code>netDb.</code>
+     * <p>The counters sit in the NetDb group, beside the other <code>netDb.</code>
      * counters, and carry the short-term periods the console graphs - a stat in
      * the wrong group is a stat nobody looks for.
      */
@@ -109,7 +109,7 @@ public class FloodfillRotationStatsTest {
     }
 
     /**
-     * Registering twice keeps the first stat. A router builds one selector per
+     * <p>Registering twice keeps the first stat. A router builds one selector per
      * NetDb facade, so the registration runs more than once in a normal startup,
      * and a second pass that replaced the stat would discard the samples the
      * first one collected.

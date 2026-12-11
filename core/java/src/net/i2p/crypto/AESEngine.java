@@ -13,7 +13,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleByteCache;
 
 /**
- * Abstract base class for AES cipher operations in I2P.
+ * <p>Abstract base class for AES cipher operations in I2P.
  * <p>
  * This class provides the interface and common functionality for AES encryption
  * and decryption operations. The base implementation contains placeholder methods
@@ -30,14 +30,14 @@ import net.i2p.util.SimpleByteCache;
  * @since 0.8.0
  */
 public class AESEngine {
-    /** Logger instance. */
+    /** <p>Logger instance. */
     protected final Log _log;
 
-    /** I2P application context. */
+    /** <p>I2P application context. */
     protected final I2PAppContext _context;
 
     /**
-     * Constructor for subclasses.
+     * <p>Constructor for subclasses.
      *
      * @param ctx I2P application context
      */
@@ -47,7 +47,7 @@ public class AESEngine {
         if (getClass().equals(AESEngine.class)) _log.logAlways(Log.WARN, "AES is disabled");
     }
 
-    /** Encrypt the payload with the session key.
+    /** <p>Encrypt the payload with the session key.
      *
      * @param payload data to be encrypted
      * @param payloadIndex index into the payload to start encrypting
@@ -62,7 +62,7 @@ public class AESEngine {
     }
 
     /**
-     * Encrypt payload with session key.
+     * <p>Encrypt payload with session key.
      * This just copies payload to out, see extension for the real thing.
      *
      * @param payload data to be encrypted
@@ -80,7 +80,7 @@ public class AESEngine {
     }
 
     /**
-     * Encrypt SHA-256 Hash of IV, 4 byte length, and payload,
+     * <p>Encrypt SHA-256 Hash of IV, 4 byte length, and payload,
      * with random padding up to paddedSize, rounded up to next multiple of 16.
      *
      * @param payload data to be encrypted
@@ -115,7 +115,7 @@ public class AESEngine {
     }
 
     /**
-     * See {@link #safeEncrypt} for description.
+     * <p>See {@link #safeEncrypt} for description.
      * WARNING - no check for maximum length here, OOM DOS possible, fix it if you're going to use this.
      *
      * @param payload data to be decrypted
@@ -154,7 +154,7 @@ public class AESEngine {
         return data;
     }
 
-    /** Decrypt the data with the session key.
+    /** <p>Decrypt the data with the session key.
      *
      * @param payload data to be decrypted
      * @param payloadIndex index into the payload to start decrypting
@@ -169,7 +169,7 @@ public class AESEngine {
     }
 
     /**
-     * Decrypt the data with the session key.
+     * <p>Decrypt the data with the session key.
      * This just copies payload to out, see extension for the real thing.
      *
      * @param payload data to be decrypted
@@ -187,7 +187,7 @@ public class AESEngine {
     }
 
     /**
-     * This just copies payload to out, see extension for the real thing.
+     * <p>This just copies payload to out, see extension for the real thing.
      *
      * @param payload data to encrypt
      * @param inIndex starting index in payload
@@ -200,7 +200,7 @@ public class AESEngine {
     }
 
     /**
-     * This just copies payload to rv, see extension for the real thing.
+     * <p>This just copies payload to rv, see extension for the real thing.
      *
      * @param payload encrypted data, copied through unchanged by this base class
      * @param inIndex starting index in payload
@@ -213,7 +213,7 @@ public class AESEngine {
     }
 
     /**
-     * Return random bytes for padding the data to a mod 16 size so that it is
+     * <p>Return random bytes for padding the data to a mod 16 size so that it is
      * at least minPaddedSize
      * <p>
      * Public for ElGamalAESEngine.
@@ -233,7 +233,7 @@ public class AESEngine {
     }
 
     /**
-     * Return size for padding the data to a mod 16 size so that it is
+     * <p>Return size for padding the data to a mod 16 size so that it is
      * at least minPaddedSize
      * <p>
      * Public for ElGamalAESEngine.

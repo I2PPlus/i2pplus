@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the rate-bind decision for SYN-ACK re-sends in
+ * <p>Tests the rate-bind decision for SYN-ACK re-sends in
  * {@link Connection#shouldResendSynAck(long, int, long, long, int)}.
  *
  * <p>In response to a retransmitted SYN for an existing (half-open) connection,
@@ -33,14 +33,14 @@ public class ConnectionSynAckResendDecisionTest {
     private static final long MIN_SPACING = Connection.SYN_ACK_RESEND_MIN_SPACING_MS;
     private static final int MAX_RESENDS = Connection.SYN_ACK_RESEND_MAX;
 
-    /** The very first re-send is always allowed: nothing to space against. */
+    /** <p>The very first re-send is always allowed: nothing to space against. */
     @Test
     public void testNoPriorSendAlwaysAllowed() {
         assertTrue(Connection.shouldResendSynAck(0, 0, 100000, MIN_SPACING, MAX_RESENDS));
         assertTrue(Connection.shouldResendSynAck(-1, 0, 100000, MIN_SPACING, MAX_RESENDS));
     }
 
-    /** A re-send within the min spacing window is rejected. */
+    /** <p>A re-send within the min spacing window is rejected. */
     @Test
     public void testWithinSpacingRejected() {
         long sent = 100000;
@@ -48,14 +48,14 @@ public class ConnectionSynAckResendDecisionTest {
         assertFalse(Connection.shouldResendSynAck(sent, 1, sent + 1, MIN_SPACING, MAX_RESENDS));
     }
 
-    /** A re-send exactly at the min spacing boundary is allowed (&gt;=). */
+    /** <p>A re-send exactly at the min spacing boundary is allowed (&gt;=). */
     @Test
     public void testSpacingBoundaryAllowed() {
         long sent = 100000;
         assertTrue(Connection.shouldResendSynAck(sent, 1, sent + MIN_SPACING, MIN_SPACING, MAX_RESENDS));
     }
 
-    /** After the spacing has elapsed, re-sends are allowed while under the cap. */
+    /** <p>After the spacing has elapsed, re-sends are allowed while under the cap. */
     @Test
     public void testPastSpacingAllowed() {
         long sent = 100000;
@@ -63,7 +63,7 @@ public class ConnectionSynAckResendDecisionTest {
         assertTrue(Connection.shouldResendSynAck(sent, MAX_RESENDS - 1, sent + MIN_SPACING * 10, MIN_SPACING, MAX_RESENDS));
     }
 
-    /** The count cap vetoes re-sends regardless of elapsed time. */
+    /** <p>The count cap vetoes re-sends regardless of elapsed time. */
     @Test
     public void testCountCapRejected() {
         long sent = 100000;
@@ -75,7 +75,7 @@ public class ConnectionSynAckResendDecisionTest {
         assertTrue(Connection.shouldResendSynAck(sent, Integer.MAX_VALUE - 1, farFuture, MIN_SPACING, Integer.MAX_VALUE));
     }
 
-    /** Rate vs count semantics: spacing filters a burst even when count remains free. */
+    /** <p>Rate vs count semantics: spacing filters a burst even when count remains free. */
     @Test
     public void testBurstWithinSpacingOnlyOneSends() {
         long sent = 100000;
@@ -85,7 +85,7 @@ public class ConnectionSynAckResendDecisionTest {
         assertFalse(Connection.shouldResendSynAck(sent, 3, 100001, MIN_SPACING, MAX_RESENDS));
     }
 
-    /** The throttle window is a snapshot: a rejected call must not advance lastSent. */
+    /** <p>The throttle window is a snapshot: a rejected call must not advance lastSent. */
     @Test
     public void testRejectedCallDoesNotAdvanceWindow() {
         long sent = 100000;
@@ -97,7 +97,7 @@ public class ConnectionSynAckResendDecisionTest {
         assertTrue(Connection.shouldResendSynAck(sent, 1, sent + MIN_SPACING, MIN_SPACING, MAX_RESENDS));
     }
 
-    /** A zero/negative spacing means every under-cap call is allowed (lint guard). */
+    /** <p>A zero/negative spacing means every under-cap call is allowed (lint guard). */
     @Test
     public void testZeroSpacing() {
         long sent = 100000;
@@ -105,21 +105,21 @@ public class ConnectionSynAckResendDecisionTest {
         assertTrue(Connection.shouldResendSynAck(sent, 1, sent + 1, -5, MAX_RESENDS));
     }
 
-    /** A zero/negative cap blocks everything. */
+    /** <p>A zero/negative cap blocks everything. */
     @Test
     public void testZeroCapBlocksEverything() {
         assertFalse(Connection.shouldResendSynAck(0, 0, 100000, MIN_SPACING, 0));
         assertFalse(Connection.shouldResendSynAck(0, 0, 100000, MIN_SPACING, -1));
     }
 
-    /** Clock skew (now behind lastSent) must not allow an unsynchronized re-send. */
+    /** <p>Clock skew (now behind lastSent) must not allow an unsynchronized re-send. */
     @Test
     public void testClockSkewRejected() {
         long sent = 100000;
         assertFalse(Connection.shouldResendSynAck(sent, 1, sent - 1000, MIN_SPACING, MAX_RESENDS));
     }
 
-    /** Large timestamps must not overflow the interval subtraction. */
+    /** <p>Large timestamps must not overflow the interval subtraction. */
     @Test
     public void testLargeValuesNoOverflow() {
         long sent = Long.MAX_VALUE / 2 - 1000;

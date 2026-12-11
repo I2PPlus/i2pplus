@@ -20,7 +20,7 @@ import org.cybergarage.util.Debug;
 import org.cybergarage.util.StringUtil;
 
 /**
- * Represents a parsed HTTP packet with header and body handling.
+ * <p>Represents a parsed HTTP packet with header and body handling.
  */
 public class HTTPPacket {
     ////////////////////////////////////////////////
@@ -28,6 +28,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
+     * <p>
      * Creates a new HTTP packet with default settings. Initializes with {@link HTTP} version and empty
      * content.
      */
@@ -37,7 +38,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Creates a copy of an existing HTTP packet.
+     * <p>Creates a copy of an existing HTTP packet.
      *
      * @param httpPacket HTTP packet to copy
      */
@@ -48,7 +49,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Creates an HTTP packet by parsing from an input stream.
+     * <p>Creates an HTTP packet by parsing from an input stream.
      *
      * @param in input stream containing the HTTP packet data
      */
@@ -63,6 +64,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
+     * <p>
      * Initializes the HTTP packet to empty state. Clears first line, headers, content, and content
      * input stream.
      */
@@ -80,7 +82,7 @@ public class HTTPPacket {
     private String version;
 
     /**
-     * Sets the HTTP version for this packet.
+     * <p>Sets the HTTP version for this packet.
      *
      * @param ver HTTP version string (e.g., "1.0", "1.1")
      */
@@ -89,7 +91,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the HTTP version of this packet.
+     * <p>Gets the HTTP version of this packet.
      *
      * @return HTTP version string, or null if not set
      */
@@ -102,7 +104,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Reads a single line from the buffered input stream.
+     * <p>Reads a single line from the buffered input stream.
      *
      * <p>This method reads characters until a line feed (LF) is encountered. Carriage return (CR)
      * characters are ignored. The method handles interrupted IO exceptions gracefully as they are
@@ -134,7 +136,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Parses HTTP packet data from an input stream.
+     * <p>Parses HTTP packet data from an input stream.
      *
      * <p>This method reads and parses the HTTP packet including the first line, headers, and
      * optionally the content body. It handles special cases such as:
@@ -265,7 +267,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Parses HTTP packet data from an input stream including content.
+     * <p>Parses HTTP packet data from an input stream including content.
      *
      * <p>This is a convenience method that calls {@link #set(InputStream, boolean)} with
      * onlyHeaders set to false.
@@ -278,7 +280,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Parses HTTP packet data from an HTTP socket.
+     * <p>Parses HTTP packet data from an HTTP socket.
      *
      * <p>This is a convenience method that extracts the input stream from the HTTP socket and
      * parses the complete HTTP packet including content.
@@ -291,7 +293,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Copies all data from another HTTP packet to this packet.
+     * <p>Copies all data from another HTTP packet to this packet.
      *
      * <p>This method performs a deep copy by copying the first line, all headers, and content from
      * the source packet. The target packet is first cleared before copying.
@@ -315,7 +317,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Reads and parses HTTP packet from a socket.
+     * <p>Reads and parses HTTP packet from a socket.
      *
      * @param httpSock socket containing the HTTP packet data
      * @return true if packet was read successfully, false otherwise
@@ -332,7 +334,7 @@ public class HTTPPacket {
     private String firstLine = "";
 
     /**
-     * Sets the first line of the HTTP packet.
+     * <p>Sets the first line of the HTTP packet.
      *
      * <p>For requests, this is typically the request line (e.g., "GET /path HTTP/1.1"). For
      * responses, this is the status line (e.g., "HTTP/1.1 200 OK").
@@ -344,7 +346,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the first line of the HTTP packet.
+     * <p>Gets the first line of the HTTP packet.
      *
      * <p>For requests, this returns the request line containing method, URI, and HTTP version. For
      * responses, this returns the status line containing HTTP version, status code, and reason
@@ -357,7 +359,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets a specific token from the first line using HTTP request line delimiters.
+     * <p>Gets a specific token from the first line using HTTP request line delimiters.
      *
      * <p>This method parses the first line (request line or status line) and returns the token at
      * the specified position. Tokens are separated by spaces.
@@ -380,7 +382,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Checks if the first line of the HTTP packet has been set.
+     * <p>Checks if the first line of the HTTP packet has been set.
      *
      * @return true if the first line has content, false otherwise
      */
@@ -395,7 +397,7 @@ public class HTTPPacket {
     private Vector<HTTPHeader> httpHeaderList = new Vector<>();
 
     /**
-     * Gets the number of headers in this HTTP packet.
+     * <p>Gets the number of headers in this HTTP packet.
      *
      * @return the number of headers
      */
@@ -404,7 +406,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Adds a header to this HTTP packet.
+     * <p>Adds a header to this HTTP packet.
      *
      * @param header the header to add
      */
@@ -413,7 +415,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Adds a header with the specified name and value.
+     * <p>Adds a header with the specified name and value.
      *
      * @param name the header name
      * @param value the header value
@@ -424,7 +426,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the header at the specified index.
+     * <p>Gets the header at the specified index.
      *
      * @param n the index of the header to retrieve
      * @return the header at the specified index
@@ -434,7 +436,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the header with the specified name, ignoring case.
+     * <p>Gets the header with the specified name, ignoring case.
      *
      * @param name the header name
      * @return the matching header, or null if not found
@@ -450,7 +452,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Clears all headers from this HTTP packet.
+     * <p>Clears all headers from this HTTP packet.
      */
     public void clearHeaders() {
         httpHeaderList.clear();
@@ -458,7 +460,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Checks if a header with the specified name exists.
+     * <p>Checks if a header with the specified name exists.
      *
      * @param name the header name
      * @return true if the header exists, false otherwise
@@ -468,7 +470,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the value of a header. If the header does not exist, it is created.
+     * <p>Sets the value of a header. If the header does not exist, it is created.
      *
      * @param name the header name
      * @param value the header value
@@ -483,7 +485,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the value of a header from an integer.
+     * <p>Sets the value of a header from an integer.
      *
      * @param name the header name
      * @param value the header value as integer
@@ -493,7 +495,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the value of a header from a long.
+     * <p>Sets the value of a header from a long.
      *
      * @param name the header name
      * @param value the header value as long
@@ -503,7 +505,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the value of a header from an HTTP header object.
+     * <p>Sets the value of a header from an HTTP header object.
      *
      * @param header the header to set
      */
@@ -512,7 +514,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the value of a header by name.
+     * <p>Gets the value of a header by name.
      *
      * @param name the header name
      * @return the header value, or empty string if not found
@@ -528,6 +530,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
+     * <p>
      * Sets a string header value, wrapping it with the specified delimiters if not already wrapped.
      *
      * @param name the header name
@@ -543,7 +546,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets a string header value, wrapping it with double quotes if not already wrapped.
+     * <p>Sets a string header value, wrapping it with double quotes if not already wrapped.
      *
      * @param name the header name
      * @param value the header value
@@ -553,7 +556,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets a string header value, stripping the specified delimiters if present.
+     * <p>Gets a string header value, stripping the specified delimiters if present.
      *
      * @param name the header name
      * @param startWidth the start delimiter to strip
@@ -570,7 +573,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets a string header value, stripping double quotes if present.
+     * <p>Gets a string header value, stripping double quotes if present.
      *
      * @param name the header name
      * @return the header value with double quotes stripped
@@ -580,7 +583,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets an integer header value.
+     * <p>Sets an integer header value.
      *
      * @param name the header name
      * @param value the header value as integer
@@ -590,7 +593,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets a long header value.
+     * <p>Sets a long header value.
      *
      * @param name the header name
      * @param value the header value as long
@@ -600,7 +603,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets an integer header value by name.
+     * <p>Gets an integer header value by name.
      *
      * @param name the header name
      * @return the header value as integer, or 0 if not found
@@ -612,7 +615,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets a long header value by name.
+     * <p>Gets a long header value by name.
      *
      * @param name the header name
      * @return the header value as long, or 0 if not found
@@ -628,7 +631,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Gets all headers as a formatted string.
+     * <p>Gets all headers as a formatted string.
      *
      * @return the header string in "Name: Value" format, each header on its own line
      */
@@ -651,7 +654,7 @@ public class HTTPPacket {
     private byte[] content = new byte[0];
 
     /**
-     * Sets the content of this HTTP packet.
+     * <p>Sets the content of this HTTP packet.
      *
      * @param data content data as byte array
      * @param updateWithContentLength whether to update Content-Length header automatically
@@ -662,7 +665,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the content of this HTTP packet. Automatically updates Content-Length header.
+     * <p>Sets the content of this HTTP packet. Automatically updates Content-Length header.
      *
      * @param data content data as byte array
      */
@@ -671,7 +674,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the content of this HTTP packet from a string.
+     * <p>Sets the content of this HTTP packet from a string.
      *
      * @param data content data as string
      * @param updateWithContentLength whether to update Content-Length header automatically
@@ -681,7 +684,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the content of this HTTP packet from a string. Automatically updates Content-Length
+     * <p>Sets the content of this HTTP packet from a string. Automatically updates Content-Length
      * header.
      *
      * @param data content data as string
@@ -691,7 +694,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the content of this HTTP packet.
+     * <p>Gets the content of this HTTP packet.
      *
      * @return content as byte array
      */
@@ -700,7 +703,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the content of this HTTP packet as a string. Uses the character set specified in
+     * <p>Gets the content of this HTTP packet as a string. Uses the character set specified in
      * Content-Type header if available.
      *
      * @return content as string, using UTF-8 as default charset
@@ -718,7 +721,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Checks if this HTTP packet has content.
+     * <p>Checks if this HTTP packet has content.
      *
      * @return true if content length is greater than 0, false otherwise
      */
@@ -733,7 +736,7 @@ public class HTTPPacket {
     private InputStream contentInput = null;
 
     /**
-     * Sets the content input stream.
+     * <p>Sets the content input stream.
      *
      * @param in the input stream to use as content source
      */
@@ -742,7 +745,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the content input stream.
+     * <p>Gets the content input stream.
      *
      * @return the content input stream, or null if not set
      */
@@ -751,7 +754,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Checks if a content input stream has been set.
+     * <p>Checks if a content input stream has been set.
      *
      * @return true if a content input stream is set, false otherwise
      */
@@ -764,7 +767,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the Content-Type header.
+     * <p>Sets the Content-Type header.
      *
      * @param type the content type string
      */
@@ -773,7 +776,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the Content-Type header value.
+     * <p>Gets the Content-Type header value.
      *
      * @return the content type, or empty string if not set
      */
@@ -786,7 +789,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the Content-Language header.
+     * <p>Sets the Content-Language header.
      *
      * @param code the language code
      */
@@ -795,7 +798,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the Content-Language header value.
+     * <p>Gets the Content-Language header value.
      *
      * @return the content language, or empty string if not set
      */
@@ -808,7 +811,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the character set from the Content-Type header.
+     * <p>Gets the character set from the Content-Type header.
      *
      * @return the charset string, or empty string if not specified
      */
@@ -840,7 +843,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the Content-Length header.
+     * <p>Sets the Content-Length header.
      *
      * @param len the content length
      */
@@ -849,7 +852,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the content length from the Content-Length header.
+     * <p>Gets the content length from the Content-Length header.
      *
      * @return the content length
      */
@@ -862,7 +865,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the Connection header is set.
+     * <p>Checks if the Connection header is set.
      *
      * @return true if the Connection header exists, false otherwise
      */
@@ -871,7 +874,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the Connection header.
+     * <p>Sets the Connection header.
      *
      * @param value the connection directive
      */
@@ -880,7 +883,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the Connection header value.
+     * <p>Gets the Connection header value.
      *
      * @return the connection directive, or empty string if not set
      */
@@ -889,7 +892,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Checks if the Connection header is set to close.
+     * <p>Checks if the Connection header is set to close.
      *
      * @return true if close, false otherwise
      */
@@ -901,7 +904,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Checks if the Connection header is set to keep-alive.
+     * <p>Checks if the Connection header is set to keep-alive.
      *
      * @return true if keep-alive, false otherwise
      */
@@ -917,7 +920,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the Content-Range or Range header is set.
+     * <p>Checks if the Content-Range or Range header is set.
      *
      * @return true if a range header exists, false otherwise
      */
@@ -926,7 +929,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Sets the Content-Range header.
+     * <p>Sets the Content-Range header.
      *
      * @param firstPos the first byte position
      * @param lastPos the last byte position
@@ -942,7 +945,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Gets the content range values as an array.
+     * <p>Gets the content range values as an array.
      *
      * @return array containing first position, last position, and length
      */
@@ -980,7 +983,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the first position from the content range.
+     * <p>Get the first position from the content range.
      * @return the first byte position
      */
     public long getContentRangeFirstPosition() {
@@ -989,7 +992,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the last position from the content range.
+     * <p>Get the last position from the content range.
      * @return the last byte position
      */
     public long getContentRangeLastPosition() {
@@ -998,7 +1001,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the instance length from the content range.
+     * <p>Get the instance length from the content range.
      * @return the instance length
      */
     public long getContentRangeInstanceLength() {
@@ -1011,7 +1014,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Set the Cache-Control header.
+     * <p>Set the Cache-Control header.
      * @param directive the cache directive
      */
     public void setCacheControl(String directive) {
@@ -1019,7 +1022,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Set the Cache-Control header with a directive and value.
+     * <p>Set the Cache-Control header with a directive and value.
      * @param directive the cache directive
      * @param value the directive value
      */
@@ -1029,7 +1032,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Set the Cache-Control header with a max-age value.
+     * <p>Set the Cache-Control header with a max-age value.
      * @param value the max age in seconds
      */
     public void setCacheControl(int value) {
@@ -1037,7 +1040,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the Cache-Control header value.
+     * <p>Get the Cache-Control header value.
      * @return the cache control string
      */
     public String getCacheControl() {
@@ -1049,7 +1052,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Set the Server header.
+     * <p>Set the Server header.
      * @param name the server name
      */
     public void setServer(String name) {
@@ -1057,7 +1060,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the Server header value.
+     * <p>Get the Server header value.
      * @return the server string
      */
     public String getServer() {
@@ -1069,7 +1072,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Set the Host header.
+     * <p>Set the Host header.
      * @param host the host name
      * @param port the port number
      */
@@ -1080,7 +1083,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the Host header value.
+     * <p>Get the Host header value.
      * @return the host string including port
      */
     public String getHost() {
@@ -1092,7 +1095,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Set the Date header.
+     * <p>Set the Date header.
      * @param cal the calendar to set as the date
      */
     public void setDate(Calendar cal) {
@@ -1101,7 +1104,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the Date header value.
+     * <p>Get the Date header value.
      * @return the date string
      */
     public String getDate() {
@@ -1113,7 +1116,7 @@ public class HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Check if the Transfer-Encoding header is set.
+     * <p>Check if the Transfer-Encoding header is set.
      * @return true if Transfer-Encoding is present
      */
     public boolean hasTransferEncoding() {
@@ -1121,7 +1124,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Set the Transfer-Encoding header.
+     * <p>Set the Transfer-Encoding header.
      * @param value the transfer encoding value
      */
     public void setTransferEncoding(String value) {
@@ -1129,7 +1132,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Get the Transfer-Encoding header value.
+     * <p>Get the Transfer-Encoding header value.
      * @return the transfer encoding string
      */
     public String getTransferEncoding() {
@@ -1137,7 +1140,7 @@ public class HTTPPacket {
     }
 
     /**
-     * Check if the content is chunked.
+     * <p>Check if the content is chunked.
      * @return true if chunked transfer encoding is set
      */
     public boolean isChunked() {

@@ -10,7 +10,7 @@ import java.nio.charset.CoderResult;
 import java.nio.charset.StandardCharsets;
 
 /**
- * An unbuffered version of InputStreamReader.
+ * <p>An unbuffered version of InputStreamReader.
  * <p>
  * Does not read any extra characters, as long as input is well-formed.
  * This permits the partial reading of an InputStream as UTF-8
@@ -30,25 +30,25 @@ import java.nio.charset.StandardCharsets;
  */
 public class UTF8Reader extends Reader {
 
-    /** The bytes being decoded. */
+    /** <p>The bytes being decoded. */
     private final InputStream _in;
-    /** Bytes buffered while decoding, initialized lazily when needed. */
+    /** <p>Bytes buffered while decoding, initialized lazily when needed. */
     private ByteBuffer _bb;
-    /** Characters decoded ahead of the reader, initialized lazily. */
+    /** <p>Characters decoded ahead of the reader, initialized lazily. */
     private CharBuffer _cb;
-    /** The UTF-8 decoder, initialized lazily. */
+    /** <p>The UTF-8 decoder, initialized lazily. */
     private CharsetDecoder _dc;
     /**
-     * The low half of a surrogate pair, kept between calls because its
+     * <p>The low half of a surrogate pair, kept between calls because its
      * bytes are already consumed. -1 when nothing is pending.
      */
     private int _pendingChar = -1;
 
-    /** Character substituted for an undecodable byte. */
+    /** <p>Character substituted for an undecodable byte. */
     private static final int REPLACEMENT = 0xfffd;
 
     /**
-     * Creates a reader that decodes the stream as UTF-8.
+     * <p>Creates a reader that decodes the stream as UTF-8.
      * @param in UTF-8
      */
     public UTF8Reader(InputStream in) {
@@ -57,7 +57,7 @@ public class UTF8Reader extends Reader {
     }
 
     /**
-     * Read one decoded character.
+     * <p>Read one decoded character.
      *
      * @return replacement character on decoding error
      */
@@ -132,7 +132,7 @@ public class UTF8Reader extends Reader {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public int read(char[] cbuf) throws IOException {
@@ -140,7 +140,7 @@ public class UTF8Reader extends Reader {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     public int read(char[] cbuf, int off, int len) throws IOException {
         for (int i = 0; i < len; i++) {
@@ -156,7 +156,7 @@ public class UTF8Reader extends Reader {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     public void close() throws IOException {
         _in.close();

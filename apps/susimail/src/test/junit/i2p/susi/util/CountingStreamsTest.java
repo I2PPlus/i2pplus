@@ -8,7 +8,7 @@ import java.io.IOException;
 import org.junit.Test;
 
 /**
- *  Tests for CountingInputStream and CountingOutputStream.
+ * <p>Tests for CountingInputStream and CountingOutputStream.
  */
 public class CountingStreamsTest {
 

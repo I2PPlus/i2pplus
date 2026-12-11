@@ -27,7 +27,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.VersionComparator;
 
 /**
- * Copy a random selection of 'count' router infos from configDir/netDb
+ * <p>Copy a random selection of 'count' router infos from configDir/netDb
  * to 'toDir'. Skip your own router info, and old, hidden, unreachable, and
  * introduced routers, and those from bad countries.
  * <p>
@@ -40,19 +40,19 @@ import net.i2p.util.VersionComparator;
  */
 public class ReseedBundler {
 
-    /** The router building the bundle. */
+    /** <p>The router building the bundle. */
     private final RouterContext _context;
-    /** Start of a router info file's name. */
+    /** <p>Start of a router info file's name. */
     private static final String ROUTERINFO_PREFIX = "routerInfo-";
-    /** End of a router info file's name. */
+    /** <p>End of a router info file's name. */
     private static final String ROUTERINFO_SUFFIX = ".dat";
-    /** Fewest routers that make a bundle worth reseeding with. */
+    /** <p>Fewest routers that make a bundle worth reseeding with. */
     private static final int MINIMUM = 200;
-    /** Oldest router version included in a bundle. */
+    /** <p>Oldest router version included in a bundle. */
     private static final String MIN_VERSION = "0.9.64";
 
     /**
-     * Holds the router context used for netDb lookups and temp file access.
+     * <p>Holds the router context used for netDb lookups and temp file access.
      *
      * @param ctx the router context used to reach netDb, commSystem, and the temp directory
      */
@@ -62,7 +62,7 @@ public class ReseedBundler {
 
 
     /**
-     * Create a zip file with
+     * <p>Create a zip file with
      * a random selection of 'count' router infos from configDir/netDb
      * to 'toDir'. Skip your own router info, and old, hidden, unreachable, and
      * introduced routers, and those from bad countries.
@@ -173,7 +173,7 @@ public class ReseedBundler {
     }
 
     /**
-     * Copied/modded from PersistentDataStore.
+     * <p>Copied/modded from PersistentDataStore.
      *
      * @param hash the router's hash
      * @return the router info name

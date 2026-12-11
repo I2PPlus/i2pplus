@@ -12,7 +12,7 @@ import net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable;
 import org.junit.Test;
 
 /**
- * KeyPairGenerator behavior pins, notably the JCA contract that a null
+ * <p>KeyPairGenerator behavior pins, notably the JCA contract that a null
  * SecureRandom means "use an implementation default" rather than NPE.
  */
 public class KeyPairGeneratorTest {

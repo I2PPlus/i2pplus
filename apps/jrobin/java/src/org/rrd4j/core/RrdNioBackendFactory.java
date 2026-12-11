@@ -5,7 +5,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
 
 /**
- * Factory class which creates actual {@link org.rrd4j.core.RrdNioBackend} objects. This is the
+ * <p>Factory class which creates actual {@link org.rrd4j.core.RrdNioBackend} objects. This is the
  * default factory since 1.4.0 version.
  *
  * <h2>Managing the thread pool</h2>
@@ -22,25 +22,26 @@ import java.util.concurrent.ThreadFactory;
 @RrdBackendAnnotation(name = "NIO", shouldValidateHeader = true)
 public class RrdNioBackendFactory extends RrdFileBackendFactory {
     /**
-     * Period in seconds between consecutive synchronizations when sync-mode is set to
+     * <p>Period in seconds between consecutive synchronizations when sync-mode is set to
      * SYNC_BACKGROUND. By default in-memory cache will be transferred to the disc every 300 seconds
      * (5 minutes). Default value can be changed via {@link #setSyncPeriod(int)} method.
      */
     public static final int DEFAULT_SYNC_PERIOD = 300; // seconds
 
-    /** Writes between forced syncs, for factories that name none. */
+    /** <p>Writes between forced syncs, for factories that name none. */
     private static int defaultSyncPeriod = DEFAULT_SYNC_PERIOD;
 
-    /** The core pool size for the sync executor. Defaults to 6. */
+    /** <p>The core pool size for the sync executor. Defaults to 6. */
     public static final int DEFAULT_SYNC_CORE_POOL_SIZE = 6;
 
-    /** Threads in the shared sync pool. */
+    /** <p>Threads in the shared sync pool. */
     private static int defaultSyncPoolSize = DEFAULT_SYNC_CORE_POOL_SIZE;
 
-    /** Factory naming the sync pool's threads. */
+    /** <p>Factory naming the sync pool's threads. */
     private static volatile ThreadFactory _threadFactory;
 
     /**
+     * <p>
      * Returns time between two consecutive background synchronizations. If not changed via {@link
      * #setSyncPeriod(int)} method call, defaults to {@link #DEFAULT_SYNC_PERIOD}. See {@link
      * #setSyncPeriod(int)} for more information.
@@ -52,7 +53,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * Sets time between consecutive background synchronizations. If negative, it will disabling
+     * <p>Sets time between consecutive background synchronizations. If negative, it will disabling
      * syncing for all NIO backend factory.
      *
      * @param syncPeriod Time in seconds between consecutive background synchronizations.
@@ -62,6 +63,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
+     * <p>
      * Returns the number of synchronizing threads. If not changed via {@link #setSyncPoolSize(int)}
      * method call, defaults to {@link #DEFAULT_SYNC_CORE_POOL_SIZE}. See {@link
      * #setSyncPoolSize(int)} for more information.
@@ -73,7 +75,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * Sets the number of synchronizing threads. It must be set before the first use of this
+     * <p>Sets the number of synchronizing threads. It must be set before the first use of this
      * factory. It will not have any effect afterward.
      *
      * @param syncPoolSize Number of synchronizing threads.
@@ -82,13 +84,13 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
         RrdNioBackendFactory.defaultSyncPoolSize = syncPoolSize;
     }
 
-    /** Writes between forced syncs for this factory's backends. */
+    /** <p>Writes between forced syncs for this factory's backends. */
     private final int syncPeriod;
 
-    /** The thread pool to pass to newly-created RrdNioBackend instances. */
+    /** <p>The thread pool to pass to newly-created RrdNioBackend instances. */
     private RrdSyncThreadPool syncThreadPool;
 
-    /** Creates a new RrdNioBackendFactory with default settings. */
+    /** <p>Creates a new RrdNioBackendFactory with default settings. */
     public RrdNioBackendFactory() {
         this(
                 RrdNioBackendFactory.defaultSyncPeriod,
@@ -96,7 +98,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * Creates a new RrdNioBackendFactory, using a default {@link RrdSyncThreadPool}.
+     * <p>Creates a new RrdNioBackendFactory, using a default {@link RrdSyncThreadPool}.
      *
      * @param syncPeriod the sync period, in seconds. If negative or 0, sync threads are disabled.
      */
@@ -105,7 +107,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * Creates a new RrdNioBackendFactory.
+     * <p>Creates a new RrdNioBackendFactory.
      *
      * @param syncPeriod the sync period, in seconds.
      * @param syncPoolSize The number of threads to use to sync the mapped file to disk, if negative
@@ -116,7 +118,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * Creates a new RrdNioBackendFactory.
+     * <p>Creates a new RrdNioBackendFactory.
      *
      * @param syncPeriod the sync period, in seconds.
      * @param syncThreadPool If null, disable background sync threads
@@ -126,7 +128,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * Creates a new RrdNioBackendFactory.
+     * <p>Creates a new RrdNioBackendFactory.
      *
      * @param syncPeriod the sync period, in seconds.
      * @param syncThreadPool If null, disable background sync threads
@@ -151,7 +153,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * Return the pool that periodically flushes dirty buffers to disk.
+     * <p>Return the pool that periodically flushes dirty buffers to disk.
      * @return The {@link RrdSyncThreadPool} or null if syncing is disabled
      */
     public RrdSyncThreadPool getSyncThreadPool() {
@@ -166,6 +168,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
+     * <p>
      * This is a holder class as per the "initialisation on demand" Java idiom. The only purpose of
      * this holder class is to ensure that the thread pool is created lazily the first time that it
      * is needed, and not before.
@@ -175,7 +178,7 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
      * their own backend instance when creating {@code RrdDb} instances or syncing was not disabled.
      */
     /**
-     * Set a custom thread factory for the default sync pool.  Must be called before the
+     * <p>Set a custom thread factory for the default sync pool.  Must be called before the
      * first use of the factory, otherwise the default thread naming is used.
      *
      * @param factory may be null to reset to default
@@ -184,13 +187,13 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
         _threadFactory = factory;
     }
 
-    /** The shared pool that flushes writes to disk. */
+    /** <p>The shared pool that flushes writes to disk. */
     private static class DefaultSyncThreadPool {
-        /** The default thread pool used to periodically sync the mapped file to disk with. */
+        /** <p>The default thread pool used to periodically sync the mapped file to disk with. */
         static final RrdSyncThreadPool INSTANCE =
             new RrdSyncThreadPool(defaultSyncPoolSize, _threadFactory);
 
-        /** Singleton holder for the shared sync pool. */
+        /** <p>Singleton holder for the shared sync pool. */
         private DefaultSyncThreadPool() {}
     }
 }

@@ -9,7 +9,7 @@ import net.i2p.data.router.RouterInfo;
 import org.junit.Test;
 
 /**
- * Unit tests for the RouterInfo-aging decisions extracted from
+ * <p>Unit tests for the RouterInfo-aging decisions extracted from
  * {@link NTCP2Payload.PayloadCallback#gotRI}.
  *
  * <p>Covers the peer/self discriminations (used to decide whether to store the

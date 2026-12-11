@@ -9,7 +9,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 /**
- * Tests for WorkingDir static utility methods.
+ * <p>Tests for WorkingDir static utility methods.
  * Tests copyFile and migrateFileXML which are package-private and self-contained.
  */
 public class WorkingDirTest {
@@ -131,7 +131,7 @@ public class WorkingDirTest {
     }
 
     /**
-     * True when a wrapper.log sits in the directory the tests run in. The resolver
+     * <p>True when a wrapper.log sits in the directory the tests run in. The resolver
      * leaves one there, for old installations, and that rule is checked separately
      * from where a fresh file goes.
      *
@@ -142,7 +142,7 @@ public class WorkingDirTest {
     }
 
     /**
-     * A data directory keeps its logs in a logs/ directory of its own, so the
+     * <p>A data directory keeps its logs in a logs/ directory of its own, so the
      * no-wrapper log goes there rather than loose beside the config files.
      */
     @Test
@@ -153,7 +153,7 @@ public class WorkingDirTest {
     }
 
     /**
-     * With no data directory - the failure paths of the working-directory setup -
+     * <p>With no data directory - the failure paths of the working-directory setup -
      * the Java temp dir is used, as before.
      */
     @Test

@@ -18,56 +18,56 @@ import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 
 /**
- * Base class for SAM protocol handlers.  It implements common
+ * <p>Base class for SAM protocol handlers.  It implements common
  * methods, but is not able to actually parse the protocol itself:
  * this task is delegated to subclasses.
  */
 abstract class SAMHandler implements Runnable, Handler {
 
     /**
-     * Log scoped to this handler's class.
+     * <p>Log scoped to this handler's class.
      */
     protected final Log _log;
 
     /**
-     * Thread running the SAM protocol loop for this connection.
+     * <p>Thread running the SAM protocol loop for this connection.
      */
     protected I2PAppThread thread;
     /**
-     * Router bridge this handler routes sessions over.
+     * <p>Router bridge this handler routes sessions over.
      */
     protected final SAMBridge bridge;
 
-    /** Held while writing to the SAM socket. */
+    /** <p>Held while writing to the SAM socket. */
     private final Object socketWLock = new Object(); // Guards writings on socket
     /**
-     * Client channel this handler reads commands from.
+     * <p>Client channel this handler reads commands from.
      */
     protected final SocketChannel socket;
 
     /**
-     * Major version this handler was negotiated at.
+     * <p>Major version this handler was negotiated at.
      */
     public final int verMajor;
     /**
-     * Minor version this handler was negotiated at.
+     * <p>Minor version this handler was negotiated at.
      */
     public final int verMinor;
 
-    /** I2CP options configuring the I2CP connection (port, host, numHops, etc). */
+    /** <p>I2CP options configuring the I2CP connection (port, host, numHops, etc). */
     protected final Properties i2cpProps;
 
     /**
-     * Monitor guarding the stop flag.
+     * <p>Monitor guarding the stop flag.
      */
     protected final Object stopLock = new Object();
     /**
-     * Whether shutdown has been requested for this handler.
+     * <p>Whether shutdown has been requested for this handler.
      */
     protected boolean stopHandler;
 
     /**
-     * Username this connection authenticated with during the HELLO handshake,
+     * <p>Username this connection authenticated with during the HELLO handshake,
      * or null when the bridge has authentication disabled or the connection
      * was never authenticated. Records created for sub-sessions copy the
      * username of the control connection that created them.
@@ -77,7 +77,7 @@ abstract class SAMHandler implements Runnable, Handler {
     private volatile String authUser;
 
     /**
-     * Get the username this connection authenticated with, if any.
+     * <p>Get the username this connection authenticated with, if any.
      *
      * @return the authenticated username, or null if not authenticated
      * @since 0.9.71+
@@ -87,7 +87,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Record the username this connection authenticated with.
+     * <p>Record the username this connection authenticated with.
      *
      * @param user the authenticated username, or null
      * @since 0.9.71+
@@ -97,7 +97,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Get the remote address and port of this connection, bracketing IPv6,
+     * <p>Get the remote address and port of this connection, bracketing IPv6,
      * for rejection and ban logging.
      *
      * @return e.g. "127.0.0.1:54321" or "[::1]:1234", "unknown" if unavailable
@@ -117,7 +117,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Get the remote address of this connection.
+     * <p>Get the remote address of this connection.
      *
      * @return the remote IP, or null if unavailable
      * @since 0.9.71+
@@ -132,7 +132,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Determine whether two connections belong to the same client, which is
+     * <p>Determine whether two connections belong to the same client, which is
      * what decides whether one of them may use a session nickname owned by
      * the other. Connections that authenticated share their username;
      * otherwise the remote address decides, so a session may be used by a
@@ -149,7 +149,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Decide whether two SAM connections belong to the same client. When both
+     * <p>Decide whether two SAM connections belong to the same client. When both
      * carry an authenticated user the user decides; otherwise the connections
      * are the same only if they come from the same address, with any loopback
      * address treated as the same host since the platform may report it in
@@ -171,7 +171,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Determine whether an address is a loopback address, in any of the
+     * <p>Determine whether an address is a loopback address, in any of the
      * forms the platform may report it.
      *
      * @param host the address, may be null
@@ -186,7 +186,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * SAMHandler constructor (to be called by subclasses).
+     * <p>SAMHandler constructor (to be called by subclasses).
      *
      * @param s Socket attached to a SAM client
      * @param verMajor SAM major version to manage
@@ -206,7 +206,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Log a session startup failure. During the first minute of uptime
+     * <p>Log a session startup failure. During the first minute of uptime
      * these are expected - the router's client manager may not be
      * listening yet - so log at warn level; after that they are errors.
      *
@@ -223,7 +223,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Start handling the SAM connection, detaching a handling thread.
+     * <p>Start handling the SAM connection, detaching a handling thread.
      * Subclasses (e.g. SAMv3Handler) may override to use a shared
      * thread pool instead of a dedicated thread.
      */
@@ -233,12 +233,12 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Actually handle the SAM protocol.
+     * <p>Actually handle the SAM protocol.
      */
     protected abstract void handle();
 
     /**
-     * Get the channel of the socket connected to the SAM client.
+     * <p>Get the channel of the socket connected to the SAM client.
      *
      * @return the client socket, or null before it is accepted
      */
@@ -247,7 +247,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Write a byte array on the handler's socket.  This method must
+     * <p>Write a byte array on the handler's socket.  This method must
      * always be used when writing data, unless you really know what
      * you're doing.
      *
@@ -261,7 +261,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Caller must synch.
+     * <p>Caller must synch.
      *
      * @param data the bytes to write
      * @param out the socket channel to write to
@@ -274,7 +274,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * If you're crazy enough to write to the raw socket, grab the write lock
+     * <p>If you're crazy enough to write to the raw socket, grab the write lock
      * with {@link #getWriteLock()}, synchronize against it, and write to the getOut().
      *
      * @return socket Write lock object
@@ -282,7 +282,7 @@ abstract class SAMHandler implements Runnable, Handler {
     protected Object getWriteLock() { return socketWLock; }
 
     /**
-     * Write a string to the handler's socket.  This method must
+     * <p>Write a string to the handler's socket.  This method must
      * always be used when writing strings, unless you really know what
      * you're doing.
      *
@@ -299,7 +299,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Unsynchronized, use with caution.
+     * <p>Unsynchronized, use with caution.
      *
      * @param str the string to write
      * @param out the socket channel to write to
@@ -315,7 +315,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Close the socket connected to the SAM client.
+     * <p>Close the socket connected to the SAM client.
      *
      * @throws IOException if the client socket cannot be closed
      */
@@ -324,7 +324,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Stop the SAM handler, close the client socket,
+     * <p>Stop the SAM handler, close the client socket,
      * unregister with the bridge.
      */
     public void stopHandling() {
@@ -340,7 +340,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Should the handler be stopped?
+     * <p>Should the handler be stopped?
      *
      * @return True if the handler should be stopped, false otherwise
      */
@@ -351,7 +351,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Get a string describing the handler.
+     * <p>Get a string describing the handler.
      *
      * @return A String describing the handler;
      */
@@ -365,7 +365,7 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * Register with the bridge, call {@link #handle()},
+     * <p>Register with the bridge, call {@link #handle()},
      * unregister with the bridge.
      */
     public final void run() {

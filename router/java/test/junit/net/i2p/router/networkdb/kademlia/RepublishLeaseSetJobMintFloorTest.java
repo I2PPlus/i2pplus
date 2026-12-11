@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests when a re-mint is allowed to widen the pool's lease-eligibility floor.
+ * <p>Tests when a re-mint is allowed to widen the pool's lease-eligibility floor.
  *
  * <p>The pool's normal floor exists so an advertised lease outlives floodfill
  * propagation. A mint running inside the emergency window is not chasing
@@ -23,20 +23,20 @@ import org.junit.Test;
 public class RepublishLeaseSetJobMintFloorTest {
 
     /**
-     * JUnit fixture object; the tests drive a static decision, so the instance
+     * <p>JUnit fixture object; the tests drive a static decision, so the instance
      * carries no state.
      */
     public RepublishLeaseSetJobMintFloorTest() {
     }
 
-    /** Emergency window used throughout, matching the job's own 2-minute window. */
+    /** <p>Emergency window used throughout, matching the job's own 2-minute window. */
     private static final long WINDOW = 2L * 60 * 1000;
 
-    /** One minute in milliseconds. */
+    /** <p>One minute in milliseconds. */
     private static final long MINUTE = 60L * 1000;
 
     /**
-     * A copy the pool can already serve at the normal floor is never widened.
+     * <p>A copy the pool can already serve at the normal floor is never widened.
      *
      * <p>Widening here would swap a longer lease for a shorter one to no purpose —
      * the normal mint already has something to sign.
@@ -49,7 +49,7 @@ public class RepublishLeaseSetJobMintFloorTest {
     }
 
     /**
-     * A lapsing copy with nothing at the normal floor is widened.
+     * <p>A lapsing copy with nothing at the normal floor is widened.
      *
      * <p>The choice is a short lease or no LeaseSet at all, and for a destination
      * this router hosts the second is a hard send failure: a client sub-NetDb never
@@ -62,7 +62,7 @@ public class RepublishLeaseSetJobMintFloorTest {
     }
 
     /**
-     * Outside the window the mint waits for a tunnel that clears the normal floor.
+     * <p>Outside the window the mint waits for a tunnel that clears the normal floor.
      *
      * <p>There is time to get a lease that outlives propagation, and a copy minted
      * at the emergency floor would have to be re-minted again within the minute.
@@ -74,7 +74,7 @@ public class RepublishLeaseSetJobMintFloorTest {
     }
 
     /**
-     * A copy that has already lapsed is widened.
+     * <p>A copy that has already lapsed is widened.
      *
      * <p>The expiry path reaches this with a negative remaining life, and the pool
      * has already lost the tunnels the expired copy named — the only thing that can
@@ -87,7 +87,7 @@ public class RepublishLeaseSetJobMintFloorTest {
     }
 
     /**
-     * The window boundary itself is inside the window.
+     * <p>The window boundary itself is inside the window.
      *
      * <p>The job compares with {@code <=} everywhere else; a mint that arrives
      * exactly at the threshold has to be treated as emergency, or the last pass
@@ -99,7 +99,7 @@ public class RepublishLeaseSetJobMintFloorTest {
     }
 
     /**
-     * A negative lease count cannot enable widening.
+     * <p>A negative lease count cannot enable widening.
      *
      * <p>The count comes from a caller that may have been handed a null LeaseSet;
      * only a genuine zero — the pool holds tunnels but none clear the floor — is

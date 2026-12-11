@@ -49,19 +49,19 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.RawHtml;
 
 /**
- * A custom single-argument block tag.
+ * <p>A custom single-argument block tag.
  */
 public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
 
     /**
-     * The header to output.
+     * <p>The header to output.
      */
     private final String header;
 
     private final boolean enabled;
 
     /**
-     * Constructs a {@code SimpleTaglet}.
+     * <p>Constructs a {@code SimpleTaglet}.
      *
      * @param tagName   the name of this tag
      * @param header    the header to output
@@ -76,7 +76,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Constructs a {@code SimpleTaglet}.
+     * <p>Constructs a {@code SimpleTaglet}.
      *
      * @param tagKind   the kind of this tag
      * @param header    the header to output
@@ -87,7 +87,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Constructs a {@code SimpleTaglet}.
+     * <p>Constructs a {@code SimpleTaglet}.
      *
      * @param tagName   the name of this tag
      * @param header    the header to output
@@ -98,7 +98,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Constructs a {@code SimpleTaglet}.
+     * <p>Constructs a {@code SimpleTaglet}.
      *
      * @param tagName   the name of this tag
      * @param header    the header to output
@@ -112,7 +112,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Constructs a {@code SimpleTaglet}.
+     * <p>Constructs a {@code SimpleTaglet}.
      *
      * @param tagKind   the kind of this tag
      * @param header    the header to output
@@ -126,7 +126,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Constructs a {@code SimpleTaglet} that will look for tags on enclosing type elements
+     * <p>Constructs a {@code SimpleTaglet} that will look for tags on enclosing type elements
      * if there are no relevant tags on a nested (member) type element.
      *
      * @param tagKind   the kind of this tag
@@ -178,7 +178,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Whether the taglet should generate output.
+     * <p>Whether the taglet should generate output.
      * Standard tags like {@code @author}, {@code @since}, {@code @version} can
      * be disabled by command-line options; custom tags created with -tag can be
      * disabled with an X in the defining string.
@@ -188,7 +188,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns whether this taglet accepts a {@code BlockTagTree} node.
+     * <p>Returns whether this taglet accepts a {@code BlockTagTree} node.
      * The taglet accepts a tree node if it has the same kind, or
      * if the kind is {@code UNKNOWN_BLOCK_TAG} with the same tag name.
      *
@@ -235,7 +235,7 @@ public class SimpleTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns the output for a series of simple tags.
+     * <p>Returns the output for a series of simple tags.
      *
      * @param element    The element that owns the doc comment
      * @param simpleTags the list of simple tags

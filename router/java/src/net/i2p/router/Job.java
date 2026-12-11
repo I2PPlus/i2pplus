@@ -10,36 +10,37 @@ package net.i2p.router;
 
 
 /**
+ * <p>
  * Interface for router-internal executable tasks. Defines job timing, execution, and failure handling for scheduled operations within the job queue system.
  * <p>
  * For use by the router only. Not to be used by applications or plugins.
  */
 public interface Job {
     /**
-     * Descriptive name of the task.
+     * <p>Descriptive name of the task.
      *
      * @return the descriptive name of the task
      */
     public String getName();
     /**
-     * Unique id for this job.
+     * <p>Unique id for this job.
      *
      * @return the unique job id
      */
     public long getJobId();
     /**
-     * Timing criteria for the task.
+     * <p>Timing criteria for the task.
      *
      * @return the job timing object
      */
     public JobTiming getTiming();
     /**
-     * Actually perform the task.  This call blocks until the Job is complete.
+     * <p>Actually perform the task.  This call blocks until the Job is complete.
      */
     public void runJob();
 
     /**
-     * The router is extremely overloaded, so this job has been dropped.  If for
+     * <p>The router is extremely overloaded, so this job has been dropped.  If for
      * some reason the job *must* do some cleanup / requeueing of other tasks, it
      * should do so here.
      *

@@ -20,7 +20,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Job to handle an inbound GarlicMessage received outside of a tunnel.
+ * <p>Job to handle an inbound GarlicMessage received outside of a tunnel.
  * <p>
  * Decrypts the garlic message and processes each contained clove. Local-message cloves are
  * added directly to the inbound message pool, while cloves destined for other routers or tunnels
@@ -33,24 +33,24 @@ import net.i2p.util.Log;
  * Public visibility is necessary for integration with the job queue system.
  */
 public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageReceiver.CloveReceiver {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The garlic message being processed. */
+    /** <p>The garlic message being processed. */
     private final GarlicMessage _message;
-    /** Bloom mask for the local message id. */
+    /** <p>Bloom mask for the local message id. */
     private final long _msgIDBloomXorLocal;
-    /** Bloom mask for the router's message id. */
+    /** <p>Bloom mask for the router's message id. */
     private final long _msgIDBloomXorRouter;
-    /** Bloom mask for the tunnel's message id. */
+    /** <p>Bloom mask for the tunnel's message id. */
     private final long _msgIDBloomXorTunnel;
 
-    /** Priority of replies sent by the router. */
+    /** <p>Priority of replies sent by the router. */
     private static final int ROUTER_PRIORITY = OutNetMessage.PRIORITY_LOWEST;
-    /** Priority of replies sent through the tunnel. */
+    /** <p>Priority of replies sent through the tunnel. */
     private static final int TUNNEL_PRIORITY = OutNetMessage.PRIORITY_LOWEST;
 
     /**
-     * Job to handle an inbound garlic message received outside of a tunnel.
+     * <p>Job to handle an inbound garlic message received outside of a tunnel.
      *
      * @param context              router context providing core services
      * @param msg                  garlic message to process
@@ -75,7 +75,7 @@ public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageRece
     }
 
     /**
-     * Returns a descriptive name for this job.
+     * <p>Returns a descriptive name for this job.
      *
      * @return Name of the job.
      */
@@ -85,7 +85,7 @@ public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageRece
     }
 
     /**
-     * Entry point for the job. Creates an instance of GarlicMessageReceiver configured to
+     * <p>Entry point for the job. Creates an instance of GarlicMessageReceiver configured to
      * use this job as the clove receiver, then processes the garlic message.
      */
     @Override
@@ -95,7 +95,7 @@ public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageRece
     }
 
     /**
-     * Handle each garlic clove based on its delivery instructions.
+     * <p>Handle each garlic clove based on its delivery instructions.
      * <p>
      * Local delivery cloves are added to the inbound message pool with a XOR mask for the message ID.
      * Router delivery cloves are either queued locally or forwarded directly.
@@ -177,7 +177,7 @@ public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageRece
     }
 
     /**
-     * Called when this job has been dropped (e.g. due to queue overload).
+     * <p>Called when this job has been dropped (e.g. due to queue overload).
      * Records an error in message history indicating the message was dropped.
      */
     @Override

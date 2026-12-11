@@ -3,20 +3,20 @@ package com.mpatric.mp3agic;
 import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 
-/** An ID3v2 attached picture frame. */
+/** <p>An ID3v2 attached picture frame. */
 public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
 
-    /** The MIME type of the picture. */
+    /** <p>The MIME type of the picture. */
     protected String mimeType;
-    /** The picture type code from the ID3v2 spec. */
+    /** <p>The picture type code from the ID3v2 spec. */
     protected byte pictureType;
-    /** The description of the picture. */
+    /** <p>The description of the picture. */
     protected EncodedText description;
-    /** The picture data itself. */
+    /** <p>The picture data itself. */
     protected byte[] imageData;
 
     /**
-     * Builds an empty picture frame.
+     * <p>Builds an empty picture frame.
      *
      * @param unsynchronisation true for the unsynchronisation scheme
      */
@@ -25,7 +25,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Builds a picture frame from its parts.
+     * <p>Builds a picture frame from its parts.
      *
      * @param unsynchronisation true for the unsynchronisation scheme
      * @param mimeType the MIME type of the picture
@@ -47,7 +47,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Builds a picture frame from the frame bytes.
+     * <p>Builds a picture frame from the frame bytes.
      *
      * @param unsynchronisation true for the unsynchronisation scheme
      * @param bytes the raw frame bytes
@@ -126,7 +126,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the MIME type of the picture.
+     * <p>Returns the MIME type of the picture.
      *
      * @return the MIME type
      */
@@ -135,7 +135,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the MIME type of the picture.
+     * <p>Sets the MIME type of the picture.
      *
      * @param mimeType the MIME type to set
      */
@@ -144,7 +144,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the picture type code.
+     * <p>Returns the picture type code.
      *
      * @return the type code
      */
@@ -153,7 +153,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the picture type code.
+     * <p>Sets the picture type code.
      *
      * @param pictureType the type code to set
      */
@@ -162,7 +162,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the description of the picture.
+     * <p>Returns the description of the picture.
      *
      * @return the description, encoded as in the tag
      */
@@ -171,7 +171,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the description of the picture.
+     * <p>Sets the description of the picture.
      *
      * @param description the description to set
      */
@@ -180,7 +180,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the picture data.
+     * <p>Returns the picture data.
      *
      * @return the picture bytes
      */
@@ -189,7 +189,7 @@ public class ID3v2PictureFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the picture data.
+     * <p>Sets the picture data.
      *
      * @param imageData the picture bytes to set
      */

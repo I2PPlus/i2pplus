@@ -9,7 +9,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests how an idle-thread reclaim and a demand signal are combined.
+ * <p>Tests how an idle-thread reclaim and a demand signal are combined.
  * <p>A pool sampled by a point-in-time occupancy reading looks idle between two
  * work items, so a reclaim that wins outright keeps a busy-but-never-sampled
  * pool at its floor forever. Measured on a live router: six thread pools sat at
@@ -24,24 +24,24 @@ import org.junit.Test;
  */
 public class TunerReclaimGrowthTest {
 
-    /** Band floor used throughout. */
+    /** <p>Band floor used throughout. */
     private static final int FLOOR = 2;
 
-    /** Band ceiling used throughout. */
+    /** <p>Band ceiling used throughout. */
     private static final int CEILING = 16;
 
-    /** A context real enough to build a Tuner parameter against. */
+    /** <p>A context real enough to build a Tuner parameter against. */
     private static RouterContext _ctx;
 
     /**
-     * JUnit creates one instance per test method; the context is built once in
+     * <p>JUnit creates one instance per test method; the context is built once in
      * {@link #setUpClass()} because the fixture parameters need it.
      */
     public TunerReclaimGrowthTest() {
     }
 
     /**
-     * The windowed reclaim is parameter state, so the fixture needs a context
+     * <p>The windowed reclaim is parameter state, so the fixture needs a context
      * real enough to build a parameter against.
      */
     @BeforeClass
@@ -51,7 +51,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * A pool that is not idle imposes no suggestion, and the demand ladder's
+     * <p>A pool that is not idle imposes no suggestion, and the demand ladder's
      * value is applied unchanged in every direction.
      */
     @Test
@@ -62,7 +62,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * Demand outranks a reclaim: an idle sample must not veto a thread the
+     * <p>Demand outranks a reclaim: an idle sample must not veto a thread the
      * queue or CPU signals are asking for.
      */
     @Test
@@ -74,7 +74,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * With nothing asking for more threads, the reclaim still reclaims - the
+     * <p>With nothing asking for more threads, the reclaim still reclaims - the
      * rule does not park idle threads.
      */
     @Test
@@ -84,7 +84,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * Two independent idle signals shed further than either alone, and never
+     * <p>Two independent idle signals shed further than either alone, and never
      * below the floor the reclaim already respects.
      */
     @Test
@@ -94,7 +94,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * A pool at its floor gets no reclaim suggestion at all, which is what
+     * <p>A pool at its floor gets no reclaim suggestion at all, which is what
      * leaves the growth branches reachable.
      */
     @Test
@@ -104,7 +104,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * A utilization reading of NaN, the shape a pool that has not started its
+     * <p>A utilization reading of NaN, the shape a pool that has not started its
      * runners gives, is not evidence of idleness.
      */
     @Test
@@ -113,7 +113,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * A busy pool is not reclaimed, so the demand ladder decides on its own.
+     * <p>A busy pool is not reclaimed, so the demand ladder decides on its own.
      */
     @Test
     public void testBusyPoolNotReclaimed() {
@@ -124,7 +124,7 @@ public class TunerReclaimGrowthTest {
     // ---------- the two-sample reclaim window ----------
 
     /**
-     * One idle reading is not evidence: utilization is a count of threads inside
+     * <p>One idle reading is not evidence: utilization is a count of threads inside
      * the loop at the instant the pass looked, and a pool that clears a burst
      * every few seconds reads zero at most samples. The first idle sample is
      * noted, the second consecutive one sheds.
@@ -137,7 +137,7 @@ public class TunerReclaimGrowthTest {
         assertEquals("the pool is unchanged after one sample", 8, p.getRuntimeValue());
     }
 
-    /** A busy sample in the middle clears the window. */
+    /** <p>A busy sample in the middle clears the window. */
     @Test
     public void testBusySampleClearsTheWindow() {
         IdlePoolParam p = idleParam("reclaim.window.b");
@@ -147,7 +147,7 @@ public class TunerReclaimGrowthTest {
         assertEquals(6, p.reclaim(0d));
     }
 
-    /** The pure half of the window: how many prior idle samples suffice. */
+    /** <p>The pure half of the window: how many prior idle samples suffice. */
     @Test
     public void testShedNeedsThePriorSample() {
         assertEquals(2, Tuner.BaseParam.IDLE_SAMPLES_TO_SHED);
@@ -157,7 +157,7 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * A parameter shaped for the reclaim window, at the band default of 8.
+     * <p>A parameter shaped for the reclaim window, at the band default of 8.
      *
      * @param key the parameter's property key, distinct per test
      * @return a parameter holding 8 threads, at its band default
@@ -167,12 +167,12 @@ public class TunerReclaimGrowthTest {
     }
 
     /**
-     * A parameter shaped for the reclaim window: a fixed thread count, and a
+     * <p>A parameter shaped for the reclaim window: a fixed thread count, and a
      * reclaim call that goes through the windowed rule.
      */
     private static class IdlePoolParam extends Tuner.BaseParam {
 
-        /** The thread count the subsystem holds. */
+        /** <p>The thread count the subsystem holds. */
         private int _threads;
 
         /**
@@ -188,7 +188,7 @@ public class TunerReclaimGrowthTest {
         }
 
         /**
-         * One pass of the windowed reclaim.
+         * <p>One pass of the windowed reclaim.
          *
          * @param utilization the utilization reading for this pass
          * @return the reclaim suggestion, or -1

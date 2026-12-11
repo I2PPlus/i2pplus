@@ -5,20 +5,20 @@ import java.util.Properties;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * This class contains a number of properties ((key,value)-pairs).
+ * <p>This class contains a number of properties ((key,value)-pairs).
  * Additionally, it adds the possibility for callbacks,
  * to allow immediate response to changing properties.
  */
 public class I2PProperties extends Properties {
 
     /**
-     * Keep a list of callbacks to contact the interested parties
+     * <p>Keep a list of callbacks to contact the interested parties
      * that want to know about property changes.
      */
     private final List<I2PPropertyCallback> _callbacks = new CopyOnWriteArrayList<>();
 
     /**
-     * Returns a shallow copy of this properties instance.
+     * <p>Returns a shallow copy of this properties instance.
      */
     @Override
     public I2PProperties clone() {
@@ -26,14 +26,14 @@ public class I2PProperties extends Properties {
     }
 
     /**
-     * Empty I2PProperties with no default values.
+     * <p>Empty I2PProperties with no default values.
      */
     public I2PProperties() {
         super();
     }
 
     /**
-     * I2PProperties with the given default values.
+     * <p>I2PProperties with the given default values.
      *
      * @param defaults the default property values
      */
@@ -42,7 +42,7 @@ public class I2PProperties extends Properties {
     }
 
     /**
-     * Registers a callback for property change notifications.
+     * <p>Registers a callback for property change notifications.
      *
      * @param callback the callback to register
      */
@@ -51,7 +51,7 @@ public class I2PProperties extends Properties {
     }
 
     /**
-     * Unregisters a callback.
+     * <p>Unregisters a callback.
      *
      * @param callback the callback to remove
      */
@@ -60,7 +60,7 @@ public class I2PProperties extends Properties {
     }
 
     /**
-     * Store the property value and notify registered callbacks.
+     * <p>Store the property value and notify registered callbacks.
      *
      * @return the previous value, or null
      */
@@ -74,14 +74,14 @@ public class I2PProperties extends Properties {
     }
 
     /**
-     * Callback interface for property change notifications.
+     * <p>Callback interface for property change notifications.
      *
      * @since 0.9.35
      */
     public interface I2PPropertyCallback {
 
         /**
-         * Notify that a property value changed.
+         * <p>Notify that a property value changed.
          *
          * @param key the property name
          * @param value the new value

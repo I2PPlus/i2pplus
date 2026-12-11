@@ -9,7 +9,7 @@ import net.i2p.router.TunnelPoolSettings;
 import org.junit.Test;
 
 /**
- * Unit tests for the pure scheduling gates extracted from
+ * <p>Unit tests for the pure scheduling gates extracted from
  * {@link net.i2p.router.tunnel.pool.TestJob#shouldSchedule}.
  *
  * @since 0.9.71+

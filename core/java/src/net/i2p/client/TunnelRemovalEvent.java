@@ -3,39 +3,39 @@ package net.i2p.client;
 import net.i2p.data.TunnelId;
 
 /**
- * Event fired when a tunnel is removed from a client tunnel pool.
+ * <p>Event fired when a tunnel is removed from a client tunnel pool.
  * Allows streaming library to gracefully handle connection migration.
  *
  * @since 0.9.69
  */
 public class TunnelRemovalEvent {
-    /** The pool the tunnel was in. */
+    /** <p>The pool the tunnel was in. */
     private final String _poolName;
-    /** The tunnel being removed. */
+    /** <p>The tunnel being removed. */
     private final TunnelId _tunnelId;
-    /** True for an inbound tunnel. */
+    /** <p>True for an inbound tunnel. */
     private final boolean _isInbound;
-    /** Why the tunnel is going away. */
+    /** <p>Why the tunnel is going away. */
     private final RemovalReason _reason;
-    /** When the removal happened, in ms. */
+    /** <p>When the removal happened, in ms. */
     private final long _timestamp;
 
-    /** Why a tunnel was removed from a client's pool. */
+    /** <p>Why a tunnel was removed from a client's pool. */
     public enum RemovalReason {
-        /** Tunnel was explicitly removed or failed. */
+        /** <p>Tunnel was explicitly removed or failed. */
         EXPLICIT_REMOVAL,
-        /** Tunnel was pruned to maintain pool size. */
+        /** <p>Tunnel was pruned to maintain pool size. */
         POOL_PRUNING,
-        /** Tunnel lease expired. */
+        /** <p>Tunnel lease expired. */
         LEASE_EXPIRED,
-        /** Pool is being shut down. */
+        /** <p>Pool is being shut down. */
         POOL_SHUTDOWN,
-        /** Tunnel failed and was removed. */
+        /** <p>Tunnel failed and was removed. */
         FAILURE
     }
 
     /**
-     * Create a new tunnel removal event.
+     * <p>Create a new tunnel removal event.
      *
      * @param poolName the tunnel pool name
      * @param tunnelId the tunnel ID
@@ -51,7 +51,7 @@ public class TunnelRemovalEvent {
     }
 
     /**
-     * Return the tunnel pool name.
+     * <p>Return the tunnel pool name.
      *
      * @return the tunnel pool name
      */
@@ -60,7 +60,7 @@ public class TunnelRemovalEvent {
     }
 
     /**
-     * Return the tunnel ID.
+     * <p>Return the tunnel ID.
      *
      * @return the tunnel ID
      */
@@ -69,7 +69,7 @@ public class TunnelRemovalEvent {
     }
 
     /**
-     * Return true if the tunnel is inbound.
+     * <p>Return true if the tunnel is inbound.
      *
      * @return true if inbound
      */
@@ -78,7 +78,7 @@ public class TunnelRemovalEvent {
     }
 
     /**
-     * Return the removal reason.
+     * <p>Return the removal reason.
      *
      * @return the removal reason
      */
@@ -87,7 +87,7 @@ public class TunnelRemovalEvent {
     }
 
     /**
-     * Return the event timestamp.
+     * <p>Return the event timestamp.
      *
      * @return the time in milliseconds since the epoch when the event was created
      */
@@ -96,7 +96,7 @@ public class TunnelRemovalEvent {
     }
 
     /**
-     * Return a string representation.
+     * <p>Return a string representation.
      *
      * @return a string representation
      */

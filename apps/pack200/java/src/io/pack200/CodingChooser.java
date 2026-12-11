@@ -41,7 +41,7 @@ import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 
 /**
- * Heuristic chooser of basic encodings.
+ * <p>Heuristic chooser of basic encodings.
  * Runs "zip" to measure the apparent information content after coding.
  */
 class CodingChooser {

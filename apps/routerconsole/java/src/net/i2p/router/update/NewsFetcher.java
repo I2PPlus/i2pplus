@@ -63,48 +63,48 @@ import org.cybergarage.xml.Node;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Task to fetch updates to the news.xml, and to keep
+ * <p>Task to fetch updates to the news.xml, and to keep
  * track of whether that has an announcement for a new version.
  *
  * @since 0.9.4 moved from NewsFetcher and make an Updater
  */
 class NewsFetcher extends UpdateRunner {
-    /** Last-Modified header of the news file on disk. */
+    /** <p>Last-Modified header of the news file on disk. */
     private String _lastModified;
-    /** Last-Modified time of the fetched news. */
+    /** <p>Last-Modified time of the fetched news. */
     private long _newLastModified;
-    /** The local news file. */
+    /** <p>The local news file. */
     private final File _newsFile;
-    /** Temp file for the news being fetched. */
+    /** <p>Temp file for the news being fetched. */
     private final File _tempFile;
-    /** Time allowed for the fetch, in ms. */
+    /** <p>Time allowed for the fetch, in ms. */
     private final long _timeout;
-    /** True to log the fetch progress. */
+    /** <p>True to log the fetch progress. */
     private final boolean _showStatus;
-    /** Message shown when the fetch fails. */
+    /** <p>Message shown when the fetch fails. */
     private String _failMsg;
-    /** Is the news newer. */
+    /** <p>Is the news newer. */
     private boolean _isNewer;
-    /** True when the fetch succeeded. */
+    /** <p>True when the fetch succeeded. */
     private boolean _success;
-    /** Did we get a new news entry. */
+    /** <p>Did we get a new news entry. */
     private boolean _gotNewEntry;
 
-    /** Name of the temp news file. */
+    /** <p>Name of the temp news file. */
     private static final String TEMP_NEWS_FILE = "news.xml.temp";
-    /** Property: current blocklist version. */
+    /** <p>Property: current blocklist version. */
     static final String PROP_BLOCKLIST_TIME = "router.blocklistVersion";
     /**
-     * Name of the blocklist file, in the feed directory - the same file
+     * <p>Name of the blocklist file, in the feed directory - the same file
      * {@code net.i2p.router.Blocklist} reads, so the fetched list and the enforced
      * list are one file.
      */
     private static final String BLOCKLIST_FILE = "blocklist.txt";
-    /** Default fetch timeout, in ms. */
+    /** <p>Default fetch timeout, in ms. */
     private static final long DEFAULT_TIMEOUT = (long) 60*1000;
 
     /**
-     * Fetches from the first source that succeeds, using the default timeout.
+     * <p>Fetches from the first source that succeeds, using the default timeout.
      *
      * @param ctx the router context, supplying the router and temp directories
      * @param mgr the manager notified of progress, failure and completion
@@ -115,7 +115,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * And we will log status to the sidebar.
+     * <p>And we will log status to the sidebar.
      *
      * @param ctx the router context, supplying the router and temp directories
      * @param mgr the manager notified of progress, failure and completion
@@ -136,7 +136,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Runs one fetch, reporting failure and completion to the manager.
+     * <p>Runs one fetch, reporting failure and completion to the manager.
      */
     @Override
     public void run() {
@@ -150,7 +150,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Downloads the news feed, optionally through the HTTP proxy.
+     * <p>Downloads the news feed, optionally through the HTTP proxy.
      */
     public void fetchNews() {
         boolean shouldProxy = _context.getProperty(ConfigUpdateHandler.PROP_SHOULD_PROXY_NEWS, ConfigUpdateHandler.DEFAULT_SHOULD_PROXY_NEWS);
@@ -228,7 +228,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Add a query param for the local language to get translated news.
+     * <p>Add a query param for the local language to get translated news.
      * Unchanged if disabled by property, if language is english,
      * or if URI already contains a language parameter.
      *
@@ -255,7 +255,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Whether the UI language changed since the last fetch.
+     * <p>Whether the UI language changed since the last fetch.
      *
      * @return true if the language has changed
      * @since 0.9.62
@@ -267,36 +267,36 @@ class NewsFetcher extends UpdateRunner {
         return !lang.equals(old);
     }
 
-    /** Start of the release element in the feed. */
+    /** <p>Start of the release element in the feed. */
     private static final String VERSION_PREFIX = "<i2p.release ";
-    /** Feed key of the latest version. */
+    /** <p>Feed key of the latest version. */
     private static final String VERSION_KEY = "version";
-    /** Feed key of the minimum version required. */
+    /** <p>Feed key of the minimum version required. */
     private static final String MIN_VERSION_KEY = "minversion";
-    /** Feed key of the minimum Java version. */
+    /** <p>Feed key of the minimum Java version. */
     private static final String MIN_JAVA_VERSION_KEY = "minjavaversion";
-    /** Feed key of the SU3 torrent source. */
+    /** <p>Feed key of the SU3 torrent source. */
     private static final String SU3_KEY = "su3torrent";
-    /** Feed key of the clearnet HTTP SU3 source. */
+    /** <p>Feed key of the clearnet HTTP SU3 source. */
     private static final String CLEARNET_HTTP_SU3_KEY = "su3clearnet";
-    /** Feed key of the clearnet HTTPS SU3 source. */
+    /** <p>Feed key of the clearnet HTTPS SU3 source. */
     private static final String CLEARNET_HTTPS_SU3_KEY = "su3ssl";
 
-    /** Config key enabling torrent updates. */
+    /** <p>Config key enabling torrent updates. */
     private static final String PROP_ENABLE_TORRENT_UPDATES = "router.enableTorrentUpdates";
-    /** Default setting for torrent updates. */
+    /** <p>Default setting for torrent updates. */
     private static final boolean DEFAULT_ENABLE_TORRENT_UPDATES = false;
 
-    /** Config key enabling vanilla updates. */
+    /** <p>Config key enabling vanilla updates. */
     private static final String PROP_ENABLE_VANILLA_UPDATES = "router.enableVanillaUpdates";
-    /** Default setting for vanilla updates. */
+    /** <p>Default setting for vanilla updates. */
     private static final boolean DEFAULT_ENABLE_VANILLA_UPDATES = false;
 
-    /** SU3 key for I2P @since 0.9.52. */
+    /** <p>SU3 key for I2P @since 0.9.52. */
     private static final String I2P_SU3_KEY = "su3i2p";
 
     /**
-     * Parse the installed (not the temp) news file for the latest version.
+     * <p>Parse the installed (not the temp) news file for the latest version.
      * Only the first &lt;{@code i2p.release} entry is examined, and only with the
      * line-oriented fake XML parser described above, so an entry that is
      * spread over several lines is not recognized.
@@ -388,7 +388,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Modified from LoadClientAppsJob and I2PTunnelHTTPClientBase
+     * <p>Modified from LoadClientAppsJob and I2PTunnelHTTPClientBase
      * All keys are mapped to lower case.
      *
      * @param args non-null
@@ -453,7 +453,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Splits a space separated URL list.
+     * <p>Splits a space separated URL list.
      *
      * @param urls the URL list from the feed
      * @return the URIs parsed
@@ -469,7 +469,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Parse URLs and add to the map.
+     * <p>Parse URLs and add to the map.
      * @param method the update method to associate the URLs with
      * @param urls may be null
      * @param map the map the shuffled URI list is stored in
@@ -485,13 +485,13 @@ class NewsFetcher extends UpdateRunner {
         }
     }
 
-    /** Override to prevent status update. */
+    /** <p>Override to prevent status update. */
     @Override
     public void bytesTransferred(long alreadyTransferred, int currentWrite, long bytesTransferred, long bytesRemaining, String url) {
         // TODO
     }
     /**
-     * Overridden to get the last-modified header.
+     * <p>Overridden to get the last-modified header.
      */
     @Override
     public void headerReceived(String url, int attemptNum, String key, String val) {
@@ -503,7 +503,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Copies the file from temp dir to the news location,
+     * <p>Copies the file from temp dir to the news location,
      * calls checkForUpdates().
      */
     @Override
@@ -544,7 +544,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Override for status update.
+     * <p>Override for status update.
      * @since 0.9.62
      */
     @Override
@@ -559,7 +559,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Override for status update.
+     * <p>Override for status update.
      */
     @Override
     public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {
@@ -573,7 +573,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Process the fetched su3 news file _tempFile.
+     * <p>Process the fetched su3 news file _tempFile.
      * Handles 3 types of contained files: xml.gz (preferred), xml, and html (old format fake xml).
      *
      * @return the temp file containing the HTML-format news.xml
@@ -639,7 +639,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Gunzip the file.
+     * <p>Gunzip the file.
      *
      * @param from the gzipped file to read
      * @param to the output file the decompressed contents are written to,
@@ -663,7 +663,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Output any updated CRL entries.
+     * <p>Output any updated CRL entries.
      *
      * @param entries the CRL entries from the news feed, stored one file per entry
      * @since 0.9.26
@@ -715,7 +715,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Process blocklist entries.
+     * <p>Process blocklist entries.
      *
      * @param ble the blocklist feed data, ignored if its update time is
      *            not newer than the stored one
@@ -831,7 +831,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Output in the old format.
+     * <p>Output in the old format.
      *
      * @param data the news metadata, its first release supplies the version attributes
      * @param entries the news entries to write
@@ -910,7 +910,7 @@ class NewsFetcher extends UpdateRunner {
     }
 
     /**
-     * Write out key="foo,bar,baz".
+     * <p>Write out key="foo,bar,baz".
      * Values cannot contain ','.
      *
      * @param out the writer the attribute is appended to

@@ -12,7 +12,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests for KBucketImpl, the per-bucket storage used by the DHT.
+ * <p>Tests for KBucketImpl, the per-bucket storage used by the DHT.
  * Covers add/remove semantics, the three trim strategies, range
  * validation, and the last-changed timestamp.
  *
@@ -31,7 +31,7 @@ public class KBucketImplTest {
         return Hash.create(data);
     }
 
-    /** Never rejects: accepts everything. */
+    /** <p>Never rejects: accepts everything. */
     private static final KBucketTrimmer<Hash> ACCEPT_ALL = new KBucketTrimmer<Hash>() {
         public boolean trim(KBucket<Hash> kbucket, Hash toAdd) {
             return true;
@@ -183,7 +183,7 @@ public class KBucketImplTest {
     }
 
     /**
-     * A rejected newcomer is held in the replacement cache and the newest
+     * <p>A rejected newcomer is held in the replacement cache and the newest
      * one is promoted when a slot frees up.
      *
      * @since 0.9.71+
@@ -206,7 +206,7 @@ public class KBucketImplTest {
     }
 
     /**
-     * The replacement cache is bounded; the oldest candidates are dropped
+     * <p>The replacement cache is bounded; the oldest candidates are dropped
      * first.
      *
      * @since 0.9.71+
@@ -230,7 +230,7 @@ public class KBucketImplTest {
     }
 
     /**
-     * Clearing a bucket drops its replacements.
+     * <p>Clearing a bucket drops its replacements.
      *
      * @since 0.9.71+
      */
@@ -248,7 +248,7 @@ public class KBucketImplTest {
     }
 
     /**
-     * A not-full bucket keeps no replacements.
+     * <p>A not-full bucket keeps no replacements.
      *
      * @since 0.9.71+
      */

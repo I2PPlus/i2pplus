@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the expiration stagger cap: lifetime plus stagger must stay under
+ * <p>Tests the expiration stagger cap: lifetime plus stagger must stay under
  * the netdb's 15-minute future-lease rejection boundary, with a margin, and
  * never exceed 4 minutes.
  *

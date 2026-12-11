@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins that starting and stopping the manager can be asked for twice.
+ * <p>Pins that starting and stopping the manager can be asked for twice.
  *
  * <p>Neither start() nor stop() checked whether the manager was already running, and
  * neither was synchronized, so a second start() registered the app again and started
@@ -29,23 +29,23 @@ import org.junit.Test;
 public class SnarkManagerLifecycleTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public SnarkManagerLifecycleTest() {}
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private SnarkManager mgr;
 
-    /** The context it runs in, standalone so nothing reaches the network. */
+    /** <p>The context it runs in, standalone so nothing reaches the network. */
     private I2PAppContext ctx;
 
-    /** The scratch directory the config and metadata are written to. */
+    /** <p>The scratch directory the config and metadata are written to. */
     private File baseDir;
 
     /**
-     * A manager in a scratch directory, named i2psnark so it takes the registered
+     * <p>A manager in a scratch directory, named i2psnark so it takes the registered
      * app path rather than the navigation-link path.
      */
     @Before
@@ -60,7 +60,7 @@ public class SnarkManagerLifecycleTest {
     }
 
     /**
-     * Stop the manager and remove the scratch directory.
+     * <p>Stop the manager and remove the scratch directory.
      */
     @After
     public void tearDown() {
@@ -73,7 +73,7 @@ public class SnarkManagerLifecycleTest {
     }
 
     /**
-     * How many directory monitor threads are alive, counted rather than asserted
+     * <p>How many directory monitor threads are alive, counted rather than asserted
      * absolutely so a leftover from another case cannot fail this one.
      *
      * @return the number of live SnarkDirMon threads
@@ -89,7 +89,7 @@ public class SnarkManagerLifecycleTest {
     }
 
     /**
-     * Starting registers the app and reports it running; stopping unregisters it and
+     * <p>Starting registers the app and reports it running; stopping unregisters it and
      * reports it stopped. The state used to be a constant INITIALIZED, so the console
      * could not tell a running I2PSnark from a stopped one.
      */
@@ -106,7 +106,7 @@ public class SnarkManagerLifecycleTest {
     }
 
     /**
-     * The defect: a second start() ran the whole start-up again, directory monitor
+     * <p>The defect: a second start() ran the whole start-up again, directory monitor
      * included, over the torrents the first one is already watching.
      */
     @Test
@@ -120,7 +120,7 @@ public class SnarkManagerLifecycleTest {
     }
 
     /**
-     * A second stop() does not re-run the teardown. It used to: halt the acceptor,
+     * <p>A second stop() does not re-run the teardown. It used to: halt the acceptor,
      * shut the executor down, stop every torrent and flush the config all over again.
      */
     @Test
@@ -132,7 +132,7 @@ public class SnarkManagerLifecycleTest {
     }
 
     /**
-     * The app manager starts and stops client apps through startup() and
+     * <p>The app manager starts and stops client apps through startup() and
      * shutdown(), which used to do nothing at all, so an app manager could never
      * bring I2PSnark up or down.
      */
@@ -148,7 +148,7 @@ public class SnarkManagerLifecycleTest {
     }
 
     /**
-     * Stopping a manager that was never started has nothing to tear down, and must
+     * <p>Stopping a manager that was never started has nothing to tear down, and must
      * not claim a state it never passed through.
      */
     @Test

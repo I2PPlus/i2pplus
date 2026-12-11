@@ -10,7 +10,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Out-of-memory error handler for emergency router shutdown.
+ * <p>Out-of-memory error handler for emergency router shutdown.
  * <p>
  * This listener is registered with the I2PThread system to handle
  * OutOfMemoryError events. When the JVM runs out of memory, this class
@@ -29,13 +29,13 @@ import net.i2p.util.SystemVersion;
  * @since 0.8.12 moved from Router.java
  */
 public class OOMListener implements I2PThread.OOMEventListener {
-    /** The router context to log and act on. */
+    /** <p>The router context to log and act on. */
     private final RouterContext _context;
-    /** True once the listener has fired. */
+    /** <p>True once the listener has fired. */
     private final AtomicBoolean _wasCalled = new AtomicBoolean();
 
     /**
-     * Create a new out-of-memory event listener.
+     * <p>Create a new out-of-memory event listener.
      *
      * @param ctx the router context for accessing router services
      * @since 0.8.12 moved from Router.java
@@ -45,7 +45,7 @@ public class OOMListener implements I2PThread.OOMEventListener {
     }
 
     /**
-     * Handle out-of-memory error by shutting down router gracefully.
+     * <p>Handle out-of-memory error by shutting down router gracefully.
      * <p>
      * This method is called when the JVM runs out of memory. It attempts
      * to perform emergency cleanup and shutdown the router to prevent
@@ -116,7 +116,7 @@ public class OOMListener implements I2PThread.OOMEventListener {
     }
 
     /**
-     * Best guess if running from a Debian package.
+     * <p>Best guess if running from a Debian package.
      *
      * @param ctx the router context, used for the base directory and the update property
      * @return true if the install directory and settings match a Debian package install
@@ -133,7 +133,7 @@ public class OOMListener implements I2PThread.OOMEventListener {
     }
 
     /**
-     * The best guess path for the wrapper.config file.
+     * <p>The best guess path for the wrapper.config file.
      * <p>
      * This method attempts to determine the location of the wrapper
      * configuration file based on the installation type and platform.

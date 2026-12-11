@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 import org.junit.Test;
 
 /**
- * Unit tests for the tier-restore and netDb-eviction predicates extracted
+ * <p>Unit tests for the tier-restore and netDb-eviction predicates extracted
  * from ProfileOrganizer reorganize maintenance paths.
  *
  * @since 0.9.71+
@@ -51,7 +51,7 @@ public class ProfileOrganizerRestoreTest {
     // ---- needsTierRestore with the tier minimum ----
 
     /**
-     * The measured failure of the collapse-only rule. The fast tier fell from
+     * <p>The measured failure of the collapse-only rule. The fast tier fell from
      * 1,104 peers to 192 over 48 hours, one reorganize at a time, so each
      * cycle's "previous size" was already short and the half-of-previous trigger
      * never fired: the router spent 47 of those hours below its 1,000-peer
@@ -66,7 +66,7 @@ public class ProfileOrganizerRestoreTest {
                    ProfileOrganizer.needsTierRestore(227, 240, 1000));
     }
 
-    /** A tier at or above its minimum is not restored, whatever the old size was. */
+    /** <p>A tier at or above its minimum is not restored, whatever the old size was. */
     @Test
     public void testTierAtItsMinimumDoesNotRestoreOnTheMinimumRule() {
         assertFalse(ProfileOrganizer.needsTierRestore(1000, 1004, 1000));
@@ -75,7 +75,7 @@ public class ProfileOrganizerRestoreTest {
     }
 
     /**
-     * The minimum rule needs the snapshot to hold something the rebuild dropped;
+     * <p>The minimum rule needs the snapshot to hold something the rebuild dropped;
      * a tier that grew in the rebuild has nothing preserved to restore.
      */
     @Test
@@ -86,7 +86,7 @@ public class ProfileOrganizerRestoreTest {
     }
 
     /**
-     * A tier minimum of zero, i.e. no target known, selects the collapse rule
+     * <p>A tier minimum of zero, i.e. no target known, selects the collapse rule
      * alone: the old behaviour, so a caller without a tier size cannot turn
      * restoration on for every cycle.
      */
@@ -99,7 +99,7 @@ public class ProfileOrganizerRestoreTest {
     }
 
     /**
-     * A small tier is not exempt: a 40-peer tier with a 100-peer minimum is
+     * <p>A small tier is not exempt: a 40-peer tier with a 100-peer minimum is
      * short of its own target, which is the whole condition. The old rule's
      * "old size &gt; 100" floor was about not reacting to noise in a tier too
      * small to measure, and it left a small router's starved tier untouched.

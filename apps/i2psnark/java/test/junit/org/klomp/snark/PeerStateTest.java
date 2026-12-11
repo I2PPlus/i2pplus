@@ -11,7 +11,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Tests for the BEP 6 allowed fast message handling in PeerState: range checks and the
+ * <p>Tests for the BEP 6 allowed fast message handling in PeerState: range checks and the
  * receiver-side verification of advertised indices against the set derived from our own
  * destination hash.
  *
@@ -23,7 +23,7 @@ public class PeerStateTest {
     private static final long TOTAL_LENGTH = 30000L;
 
     /**
-     * Build a bencoded single-file torrent byte stream.
+     * <p>Build a bencoded single-file torrent byte stream.
      *
      * @param pieceHashes the raw piece hash bytes, 20 per piece, concatenated
      * @return the complete torrent file as ISO-8859-1 encoded bencode
@@ -49,7 +49,7 @@ public class PeerStateTest {
     }
 
     /**
-     * Peer with no socket, so getI2PSocket() returns null.
+     * <p>Peer with no socket, so getI2PSocket() returns null.
      *
      * @param mi the torrent metadata the peer belongs to
      * @return a socketless peer with an all-zero 32-byte peer id
@@ -61,7 +61,7 @@ public class PeerStateTest {
     }
 
     /**
-     * PeerState for a two-piece torrent, unchoked and with the given expected set.
+     * <p>PeerState for a two-piece torrent, unchoked and with the given expected set.
      *
      * @param expected the allowed-fast set the peer destination is expected to
      *                 produce, null for an unverifiable destination

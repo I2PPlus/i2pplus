@@ -20,12 +20,12 @@ import java.io.OutputStream;
 import java.io.Writer;
 
 /**
- * Base64 encoding implementation.
+ * <p>Base64 encoding implementation.
  */
 public class Base64 extends Encoding {
 
 	/**
-	 * Create a new Base64 encoder.
+	 * <p>Create a new Base64 encoder.
 	 */
 	public Base64() {}
 
@@ -35,7 +35,7 @@ public class Base64 extends Encoding {
 	}
 
 	/**
-	 * Encode the bytes as base64.
+	 * <p>Encode the bytes as base64.
 	 *
 	 * @return Base64-encoded String.
 	 * @throws EncodingException if encoding fails
@@ -50,7 +50,7 @@ public class Base64 extends Encoding {
 	}
 
 	/**
-	 * More efficient than super.
+	 * <p>More efficient than super.
 	 *
 	 * @param in the input stream to encode
 	 * @see Base64#encode(String)
@@ -98,7 +98,7 @@ public class Base64 extends Encoding {
 	}
 
 	/**
-	 * The base64 character for a 6-bit value.
+	 * <p>The base64 character for a 6-bit value.
 	 *
 	 * @param b the 6-bit value to encode
 	 * @return Encoded single byte.
@@ -137,7 +137,7 @@ public class Base64 extends Encoding {
 	}
 
 	/**
-	 * Maps one base64 character to its 6-bit value.
+	 * <p>Maps one base64 character to its 6-bit value.
 	 *
 	 * @param c the character read
 	 * @return the value, 0 for the = padding character
@@ -165,7 +165,7 @@ public class Base64 extends Encoding {
 	}
 
 	/**
-	 * Reads the next byte that is not a space or a line break.
+	 * <p>Reads the next byte that is not a space or a line break.
 	 *
 	 * @param in the stream to read
 	 * @return the byte, or -1 at the end of the stream
@@ -180,7 +180,7 @@ public class Base64 extends Encoding {
 	}
 
 	/**
-	 * Decode base64 input into the buffer.
+	 * <p>Decode base64 input into the buffer.
 	 *
 	 * @since 0.9.34
 	 */

@@ -8,7 +8,7 @@ package org.cybergarage.upnp.ssdp;
 import org.cybergarage.util.Debug;
 
 /**
- * Constants and utility methods for Simple Service Discovery Protocol (SSDP).<br>
+ * <p>Constants and utility methods for Simple Service Discovery Protocol (SSDP).<br>
  * This class defines SSDP protocol constants including multicast addresses, ports, and utility
  * methods for parsing SSDP cache control headers.
  *
@@ -16,7 +16,7 @@ import org.cybergarage.util.Debug;
  */
 public class SSDP {
     /**
-     * Every multicast constant and the cache-control parsers below are static, so an
+     * <p>Every multicast constant and the cache-control parsers below are static, so an
      * instance carries nothing.
      */
     public SSDP() {}
@@ -25,32 +25,32 @@ public class SSDP {
     //	Constants
     ////////////////////////////////////////////////
 
-    /** Default destination port for SSDP multicast messages */
+    /** <p>Default destination port for SSDP multicast messages */
     public static final int PORT = 1900;
 
-    /** Default IPv4 multicast address for SSDP messages */
+    /** <p>Default IPv4 multicast address for SSDP messages */
     public static final String ADDRESS = "239.255.255.250";
 
-    /** IPv6 link-local multicast address for SSDP messages */
+    /** <p>IPv6 link-local multicast address for SSDP messages */
     public static final String IPV6_LINK_LOCAL_ADDRESS = "FF02::C";
 
-    /** IPv6 subnet-local multicast address for SSDP messages */
+    /** <p>IPv6 subnet-local multicast address for SSDP messages */
     public static final String IPV6_SUBNET_ADDRESS = "FF03::C";
 
-    /** IPv6 administrative multicast address for SSDP messages */
+    /** <p>IPv6 administrative multicast address for SSDP messages */
     public static final String IPV6_ADMINISTRATIVE_ADDRESS = "FF04::C";
 
-    /** IPv6 site-local multicast address for SSDP messages */
+    /** <p>IPv6 site-local multicast address for SSDP messages */
     public static final String IPV6_SITE_LOCAL_ADDRESS = "FF05::C";
 
-    /** IPv6 global multicast address for SSDP messages */
+    /** <p>IPv6 global multicast address for SSDP messages */
     public static final String IPV6_GLOBAL_ADDRESS = "FF0E::C";
 
-    /** The link-local IPv6 address used for SSDP, resolved once */
+    /** <p>The link-local IPv6 address used for SSDP, resolved once */
     private static String IPV6_ADDRESS;
 
     /**
-     * Sets the IPv6 multicast address to use for SSDP operations.
+     * <p>Sets the IPv6 multicast address to use for SSDP operations.
      *
      * @param addr the IPv6 address to use
      */
@@ -59,7 +59,7 @@ public class SSDP {
     }
 
     /**
-     * Gets the currently configured IPv6 multicast address for SSDP operations.
+     * <p>Gets the currently configured IPv6 multicast address for SSDP operations.
      *
      * @return the IPv6 address being used
      */
@@ -67,10 +67,10 @@ public class SSDP {
         return IPV6_ADDRESS;
     }
 
-    /** Default MX (Maximum wait time) for M-SEARCH requests in seconds */
+    /** <p>Default MX (Maximum wait time) for M-SEARCH requests in seconds */
     public static final int DEFAULT_MSEARCH_MX = 3;
 
-    /** Buffer size for receiving SSDP messages in bytes */
+    /** <p>Buffer size for receiving SSDP messages in bytes */
     public static final int RECV_MESSAGE_BUFSIZE = 1024;
 
     ////////////////////////////////////////////////
@@ -86,7 +86,7 @@ public class SSDP {
     ////////////////////////////////////////////////
 
     /**
-     * Extracts the lease time (max-age) from a Cache-Control header string. Parses the max-age
+     * <p>Extracts the lease time (max-age) from a Cache-Control header string. Parses the max-age
      * directive value from SSDP cache control headers.
      *
      * @param cacheCont the Cache-Control header content to parse

@@ -2,14 +2,14 @@ package com.mpatric.mp3agic;
 
 import java.io.UnsupportedEncodingException;
 
-/** The URL held by a WWW frame. */
+/** <p>The URL held by a WWW frame. */
 public class ID3v2WWWFrameData extends AbstractID3v2FrameData {
 
-    /** The frame's URL. */
+    /** <p>The frame's URL. */
     protected String url;
 
     /**
-     * Creates an empty WWW frame.
+     * <p>Creates an empty WWW frame.
      *
      * @param unsynchronisation whether the frame uses unsynchronisation
      */
@@ -18,7 +18,7 @@ public class ID3v2WWWFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Creates a WWW frame with a given URL.
+     * <p>Creates a WWW frame with a given URL.
      *
      * @param unsynchronisation whether the frame uses unsynchronisation
      * @param url the frame's URL
@@ -29,7 +29,7 @@ public class ID3v2WWWFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Reads a WWW frame from frame bytes.
+     * <p>Reads a WWW frame from frame bytes.
      *
      * @param unsynchronisation whether the frame uses unsynchronisation
      * @param bytes the frame contents to parse
@@ -68,7 +68,7 @@ public class ID3v2WWWFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Reads the frame's URL.
+     * <p>Reads the frame's URL.
      *
      * @return the URL, null if unset
      */
@@ -77,7 +77,7 @@ public class ID3v2WWWFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the frame's URL.
+     * <p>Sets the frame's URL.
      *
      * @param url the URL to hold
      */

@@ -1,8 +1,8 @@
 package com.mpatric.mp3agic;
 
-/** The genre names an ID3v1 tag may store. */
+/** <p>The genre names an ID3v1 tag may store. */
 public final class ID3v1Genres {
-    /** Genre names, indexed by the number kept in a tag. */
+    /** <p>Genre names, indexed by the number kept in a tag. */
     public static final String[] GENRES = {
         "Blues",
         "Classic Rock",
@@ -154,11 +154,11 @@ public final class ID3v1Genres {
         "Synthpop"
     };
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ID3v1Genres() {}
 
     /**
-     * Match provided description against genres, ignoring case.
+     * <p>Match provided description against genres, ignoring case.
      *
      * @param description the genre text to look for, matched without regard to case
      * @return matching genre index or -1

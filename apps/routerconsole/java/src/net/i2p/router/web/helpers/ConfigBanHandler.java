@@ -9,71 +9,71 @@ import java.util.regex.Pattern;
 import net.i2p.router.web.FormHandler;
 
 /**
- * Handler to deal with form submissions from the ban configuration form.
+ * <p>Handler to deal with form submissions from the ban configuration form.
  * @since 0.9.70
  */
 public class ConfigBanHandler extends FormHandler {
 
     /**
-     * Constructs the handler.
+     * <p>Constructs the handler.
      */
     public ConfigBanHandler() {}
 
     /**
-     * Config key the corrupt-connection ban was gated on. Nothing reads it now
+     * <p>Config key the corrupt-connection ban was gated on. Nothing reads it now
      * that the ban is gone, so resetting to defaults drops it from a config an
      * older build wrote.
      */
     private static final String RETIRED_PROP_CORRUPT_CONNECTION_BAN = "router.banlist.enableCorruptConnectionBan";
 
-    /** Form value for the maximum offenses before a ban. */
+    /** <p>Form value for the maximum offenses before a ban. */
     private String _maxOffenses;
-    /** Form value for the offense window, in minutes. */
+    /** <p>Form value for the offense window, in minutes. */
     private String _offenseWindow;
-    /** Form value for the startup grace period, in minutes. */
+    /** <p>Form value for the startup grace period, in minutes. */
     private String _startupGrace;
-    /** Form value for the bad packet ban duration, in minutes. */
+    /** <p>Form value for the bad packet ban duration, in minutes. */
     private String _badPacketDuration;
-    /** Form flag for the bad packet ban. */
+    /** <p>Form flag for the bad packet ban. */
     private boolean _enableBadPacketBan;
-    /** Form flag for the port hopping ban. */
+    /** <p>Form flag for the port hopping ban. */
     private boolean _enablePortHoppingBan;
-    /** Form flag for the blocklist. */
+    /** <p>Form flag for the blocklist. */
     private boolean _enableBlocklist;
-    /** Form flag for the Tor blocklist. */
+    /** <p>Form flag for the Tor blocklist. */
     private boolean _enableTorBlocklist;
-    /** Form flag for the country ban. */
+    /** <p>Form flag for the country ban. */
     private boolean _enableCountryBan;
-    /** Form flag for the Xfer-Gosset ban. */
+    /** <p>Form flag for the Xfer-Gosset ban. */
     private boolean _enableXgBan;
-    /** Form flag for the LU ban. */
+    /** <p>Form flag for the LU ban. */
     private boolean _enableLuBan;
-    /** Form flag for the introducer ban. */
+    /** <p>Form flag for the introducer ban. */
     private boolean _enableIntroducerBan;
-    /** Form flag for the invalid version ban. */
+    /** <p>Form flag for the invalid version ban. */
     private boolean _enableInvalidVersionBan;
-    /** Form flag for the publish date ban. */
+    /** <p>Form flag for the publish date ban. */
     private boolean _enablePubDateBan;
-    /** Form flag for the restricted usage caps ban. */
+    /** <p>Form flag for the restricted usage caps ban. */
     private boolean _enableRUCapsBan;
-    /** Form flag for blocking our own country. */
+    /** <p>Form flag for blocking our own country. */
     private boolean _enableBlockMyCountry;
-    /** Form flag for the unresponsive floodfill ban. */
+    /** <p>Form flag for the unresponsive floodfill ban. */
     private boolean _enableUnresponsiveFloodfillBan;
-    /** Form flag for the missing version ban. */
+    /** <p>Form flag for the missing version ban. */
     private boolean _enableNoVersionBan;
-    /** Form flag for the excessive tunnel requests ban. */
+    /** <p>Form flag for the excessive tunnel requests ban. */
     private boolean _enableExcessiveTunnelRequestsBan;
-    /** Form flag for banning the next hop as well. */
+    /** <p>Form flag for banning the next hop as well. */
     private boolean _banNextHop;
-    /** Form value for the custom capability bans. */
+    /** <p>Form value for the custom capability bans. */
     private String _customCapabilityBans;
-    /** Form value for the custom country codes. */
+    /** <p>Form value for the custom country codes. */
     private String _customCountryCodes;
 
-    /** Splits the form's comma-separated lists. */
+    /** <p>Splits the form's comma-separated lists. */
     private static final Pattern COMMA_SPLIT = Pattern.compile("[,\\s]+");
-    /** Matches one two-letter country code. */
+    /** <p>Matches one two-letter country code. */
     private static final Pattern COUNTRY_CODE = Pattern.compile("[a-z][a-z]");
 
     @Override
@@ -92,14 +92,14 @@ public class ConfigBanHandler extends FormHandler {
         }
     }
 
-    /** Turns every ban setting off. */
+    /** <p>Turns every ban setting off. */
     private void clearAllBans() {
         _context.banlist().clearSessionBans();
         _context.blocklist().clearAll();
         addFormNotice(_t("All session bans and blocklists cleared"), true);
     }
 
-    /** Sets every ban setting back to its default. */
+    /** <p>Sets every ban setting back to its default. */
     private void resetToDefaults() {
         Map<String, String> defaults = new HashMap<>();
         defaults.put(PROP_MAX_OFFENSES, "3");
@@ -132,115 +132,115 @@ public class ConfigBanHandler extends FormHandler {
     }
 
     /**
-     * Set the maximum offenses.
+     * <p>Set the maximum offenses.
      * @param val the maximum number of offenses
      */
     public void setMaxOffenses(String val) { _maxOffenses = val; }
     /**
-     * Set the offense window.
+     * <p>Set the offense window.
      * @param val the offense window in minutes
      */
     public void setOffenseWindow(String val) { _offenseWindow = val; }
     /**
-     * Set the startup grace period.
+     * <p>Set the startup grace period.
      * @param val the grace period in minutes
      */
     public void setStartupGrace(String val) { _startupGrace = val; }
     /**
-     * Set the bad packet ban duration.
+     * <p>Set the bad packet ban duration.
      * @param val the duration in minutes
      */
     public void setBadPacketDuration(String val) { _badPacketDuration = val; }
     /**
-     * Enable or disable bad packet banning.
+     * <p>Enable or disable bad packet banning.
      * @param val the value
      */
     public void setEnableBadPacketBan(String val) { _enableBadPacketBan = true; }
     /**
-     * Enable or disable port hopping banning.
+     * <p>Enable or disable port hopping banning.
      * @param val the value
      */
     public void setEnablePortHoppingBan(String val) { _enablePortHoppingBan = true; }
     /**
-     * Enable or disable the blocklist.
+     * <p>Enable or disable the blocklist.
      * @param val the value
      */
     public void setEnableBlocklist(String val) { _enableBlocklist = true; }
     /**
-     * Enable or disable the Tor blocklist.
+     * <p>Enable or disable the Tor blocklist.
      * @param val the value
      */
     public void setEnableTorBlocklist(String val) { _enableTorBlocklist = true; }
     /**
-     * Enable or disable country banning.
+     * <p>Enable or disable country banning.
      * @param val the value
      */
     public void setEnableCountryBan(String val) { _enableCountryBan = true; }
     /**
-     * Enable or disable XG banning.
+     * <p>Enable or disable XG banning.
      * @param val the value
      */
     public void setEnableXgBan(String val) { _enableXgBan = true; }
     /**
-     * Enable or disable LU banning.
+     * <p>Enable or disable LU banning.
      * @param val the value
      */
     public void setEnableLuBan(String val) { _enableLuBan = true; }
     /**
-     * Enable or disable banning of routers advertising more introducers on one
+     * <p>Enable or disable banning of routers advertising more introducers on one
      * address than the SSU2 spec allows.
      * @param val the value
      */
     public void setEnableIntroducerBan(String val) { _enableIntroducerBan = true; }
     /**
-     * Enable or disable banning RouterInfos that publish a version above every
+     * <p>Enable or disable banning RouterInfos that publish a version above every
      * released version, which only a hand-built RouterInfo can do.
      * @param val the value
      */
     public void setEnableInvalidVersionBan(String val) { _enableInvalidVersionBan = true; }
     /**
-     * Enable or disable banning RouterInfos with an invalid publication date.
+     * <p>Enable or disable banning RouterInfos with an invalid publication date.
      * @param val the value
      */
     public void setEnablePubDateBan(String val) { _enablePubDateBan = true; }
     /**
-     * Enable or disable banning routers that publish both the reachable and the
+     * <p>Enable or disable banning routers that publish both the reachable and the
      * unreachable flag at once.
      * @param val the value
      */
     public void setEnableRUCapsBan(String val) { _enableRUCapsBan = true; }
     /**
-     * Enable or disable blocking of the router's own country.
+     * <p>Enable or disable blocking of the router's own country.
      * @param val the value
      */
     public void setEnableBlockMyCountry(String val) { _enableBlockMyCountry = true; }
     /**
-     * Enable or disable unresponsive floodfill banning.
+     * <p>Enable or disable unresponsive floodfill banning.
      * @param val the value
      */
     public void setEnableUnresponsiveFloodfillBan(String val) { _enableUnresponsiveFloodfillBan = true; }
     /**
-     * Enable or disable no-version banning.
+     * <p>Enable or disable no-version banning.
      * @param val the value
      */
     public void setEnableNoVersionBan(String val) { _enableNoVersionBan = true; }
     /**
-     * Enable or disable excessive tunnel requests banning.
+     * <p>Enable or disable excessive tunnel requests banning.
      * @param val the value
      */
     public void setEnableExcessiveTunnelRequestsBan(String val) { _enableExcessiveTunnelRequestsBan = true; }
     /**
-     * Enable or disable banning of next-hop peers.
+     * <p>Enable or disable banning of next-hop peers.
      * @param val the value
      */
     public void setBanNextHop(String val) { _banNextHop = true; }
     /**
-     * Set custom capability bans.
+     * <p>Set custom capability bans.
      * @param val the capability patterns
      */
     public void setCustomCapabilityBans(String val) { _customCapabilityBans = val != null ? val.trim() : ""; }
     /**
-     * Set custom country codes.
+     * <p>Set custom country codes.
      * @param val the country codes
      */
     public void setCustomCountryCodes(String val) {
@@ -248,7 +248,7 @@ public class ConfigBanHandler extends FormHandler {
     }
 
     /**
-     * Save ban configuration settings.
+     * <p>Save ban configuration settings.
      */
     private void saveChanges() {
         Map<String, String> changes = new HashMap<>();
@@ -353,7 +353,7 @@ public class ConfigBanHandler extends FormHandler {
     }
 
     /**
-     * Validate custom capability ban patterns.
+     * <p>Validate custom capability ban patterns.
      * <p>
      * Capability letters are case-sensitive: lowercase 'f' is floodfill,
      * uppercase letters are the remaining tiers and flags. Input is
@@ -388,14 +388,14 @@ public class ConfigBanHandler extends FormHandler {
     }
 
     /**
-     * Recognized characters in capability ban patterns.
+     * <p>Recognized characters in capability ban patterns.
      * Case-sensitive: lowercase 'f' = floodfill.
      * Includes '!' for exclusion group separator (e.g. "G!f").
      */
     private static final String VALID_CAP_CHARS = "KLMNOPXfGDEURH!";
 
     /**
-     * Checks the custom capability list is well formed.
+     * <p>Checks the custom capability list is well formed.
      *
      * @param s the capability list from the form
      * @return true if the list may be saved
@@ -408,7 +408,7 @@ public class ConfigBanHandler extends FormHandler {
     }
 
     /**
-     * Validate country codes - only allow valid 2-letter codes.
+     * <p>Validate country codes - only allow valid 2-letter codes.
      *
      * <p>The codes are ASCII, so the fold to lower case names a locale rather
      * than following the machine's: under a Turkish default locale "IL" folds to

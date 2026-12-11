@@ -11,25 +11,25 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
- * Defines the message sent back in reply to a message when requested, containing
+ * <p>Defines the message sent back in reply to a message when requested, containing
  * the private ack id.
  *
  */
 public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     /**
-     * I2NP message type number identifying a delivery status reply.
+     * <p>I2NP message type number identifying a delivery status reply.
      */
     public final static int MESSAGE_TYPE = 10;
-    /** Message ID being reported on. */
+    /** <p>Message ID being reported on. */
     private long _id;
-    /** Time the message arrived at its destination. */
+    /** <p>Time the message arrived at its destination. */
     private long _arrival;
 
-    /** 4 bytes unsigned. */
+    /** <p>4 bytes unsigned. */
     private static final long MAX_MSG_ID = (1L << 32) - 1;
 
     /**
-     * Create a delivery status message.
+     * <p>Create a delivery status message.
      * @param context the app context supplying the log, the clock that stamps the
                              expiry, and the random source that mints message ids
      */
@@ -40,13 +40,13 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The message id being acknowledged.
+     * <p>The message id being acknowledged.
      * @return the message id
      */
     public long getMessageId() { return _id; }
 
     /**
-     * Message ID for this delivery status.
+     * <p>Message ID for this delivery status.
      *
      * @param id 0 to (2**32) - 1
      * @throws IllegalStateException if id previously set, to protect saved checksum
@@ -61,7 +61,7 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Misnamed, as it is generally (always?) set by the creator to the current time,
+     * <p>Misnamed, as it is generally (always?) set by the creator to the current time,
      * in some future usage it could be set on arrival.
      *
      * @return the arrival time
@@ -69,7 +69,7 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     public long getArrival() { return _arrival; }
 
     /**
-     * Misnamed, as it is generally (always?) set by the creator to the current time,
+     * <p>Misnamed, as it is generally (always?) set by the creator to the current time,
      * in some future usage it could be set on arrival.
      *
      * @param arrival the arrival time
@@ -83,7 +83,7 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Populate the message fields from the byte array, starting at the given offset.
+     * <p>Populate the message fields from the byte array, starting at the given offset.
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         if (type != MESSAGE_TYPE) throw new I2NPMessageException("Message type is incorrect for this message");
@@ -96,12 +96,12 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
         _arrival = DataHelper.fromLong(data, curIndex, DataHelper.DATE_LENGTH);
     }
 
-    /** Calculate the message body's length (not including the header and footer). */
+    /** <p>Calculate the message body's length (not including the header and footer). */
     protected int calculateWrittenLength() {
         return 4 + DataHelper.DATE_LENGTH; // id + arrival
     }
 
-    /** Write the message body to the output array, starting at the given index. */
+    /** <p>Write the message body to the output array, starting at the given index. */
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
         if ( (_id < 0) || (_arrival <= 0) ) throw new I2NPMessageException("Not enough data to write out");
 
@@ -113,14 +113,14 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The I2NP message type of a delivery status message.
+     * <p>The I2NP message type of a delivery status message.
      * @return the constant {@link #MESSAGE_TYPE} ({@code 10}), which is the
      *         wire type identifying this message as a delivery status message
      */
     public int getType() { return MESSAGE_TYPE; }
 
     /**
-     * Hash code combining the message id and arrival time.
+     * <p>Hash code combining the message id and arrival time.
      * @return the hash code
      */
     @Override
@@ -129,7 +129,7 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Compare the message id and arrival time for equality.
+     * <p>Compare the message id and arrival time for equality.
      */
     @Override
     public boolean equals(Object object) {
@@ -143,7 +143,7 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * String form for debugging, showing the message id and time since arrival.
+     * <p>String form for debugging, showing the message id and time since arrival.
      */
     @Override
     public String toString() {

@@ -23,25 +23,25 @@ import net.i2p.stat.RateStat;
 import net.i2p.util.ObjectCounterUnsafe;
 
 /**
- * Helper for job queue page rendering and form processing.
+ * <p>Helper for job queue page rendering and form processing.
  * @since 0.9.33
  */
 public class JobQueueHelper extends HelperBase {
 
     /**
-     * Constructor. The console builds this helper per page render and points it at
+     * <p>Constructor. The console builds this helper per page render and points it at
      * the request URI through the bean setter, so a bare instance is the starting state.
      */
     public JobQueueHelper() {}
 
-    /** Most jobs listed on the page. */
+    /** <p>Most jobs listed on the page. */
     private static int MAX_JOBS_DISPLAYED = 30;
 
-    /** URI of the request being rendered. */
+    /** <p>URI of the request being rendered. */
     private String _requestURI;
 
     /**
-     * Set the request URI.
+     * <p>Set the request URI.
      *
      * @param uri the request URI
      */
@@ -50,7 +50,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Whether the page shows the recently run jobs.
+     * <p>Whether the page shows the recently run jobs.
      *
      * @return true in the recent view
      */
@@ -60,7 +60,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Get the job queue summary HTML.
+     * <p>Get the job queue summary HTML.
      *
      * @return the HTML summary
      */
@@ -81,7 +81,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Get the job queue stats HTML.
+     * <p>Get the job queue stats HTML.
      *
      * @return the HTML stats
      */
@@ -102,7 +102,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Moved from JobQueue.
+     * <p>Moved from JobQueue.
      *
      * @param out the writer the job queue status HTML is appended to
      * @throws IOException if writing to out fails
@@ -336,7 +336,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Group the jobs by name, then by the time key derived from each job.
+     * <p>Group the jobs by name, then by the time key derived from each job.
      *
      * @param jobs the jobs to group
      * @param timeFn derives the time key for each job
@@ -370,7 +370,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Build the job name label, with a count badge when the group holds
+     * <p>Build the job name label, with a count badge when the group holds
      * several jobs.
      *
      * @param jobName the job name
@@ -388,13 +388,13 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Derives the time key used to group a job.
+     * <p>Derives the time key used to group a job.
      *
      * @since 0.9.70+
      */
     private interface JobTimeFn {
         /**
-         * The time key for the job.
+         * <p>The time key for the job.
          *
          * @param job the job whose queueing or running time is measured
          * @return the time key
@@ -404,7 +404,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Renders the job statistics table.
+     * <p>Renders the job statistics table.
      *
      * @param out the writer to render into
      * @throws IOException if the writing fails
@@ -417,7 +417,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Append per-job counts to the buffer.
+     * <p>Append per-job counts to the buffer.
      *
      * @param buf the buffer the job count HTML list is appended to
      * @param counter per-job counts keyed by job name
@@ -453,7 +453,7 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Render the HTML for the job stats.
+     * <p>Render the HTML for the job stats.
      * Moved from JobQueue.
      *
      * @param buf the buffer the job statistics HTML is appended to
@@ -638,14 +638,14 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Orders job rows for display by job name, using a locale-aware collator.
+     * <p>Orders job rows for display by job name, using a locale-aware collator.
      *
      * @since 0.8.9
      */
     private static class JobStatsComparator implements Comparator<JobStats>, Serializable {
-        /** Orders jobs by how long they have run. */
+        /** <p>Orders jobs by how long they have run. */
         private JobStatsComparator() {}
-        /** Collator comparing the job names. */
+        /** <p>Collator comparing the job names. */
         private final Collator coll = Collator.getInstance();
 
         @Override
@@ -655,15 +655,15 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Orders job names alphabetically with a locale-sensitive collator, so the
+     * <p>Orders job names alphabetically with a locale-sensitive collator, so the
      * console's job list sorts the way the user's locale expects.
      *
      * @since 0.9.5
      */
     private static class JobCountComparator implements Comparator<String>, Serializable {
-        /** Orders job groups by how many jobs they hold. */
+        /** <p>Orders job groups by how many jobs they hold. */
         private JobCountComparator() {}
-        /** Collator comparing the job names. */
+        /** <p>Collator comparing the job names. */
         private final Collator coll = Collator.getInstance();
 
         @Override
@@ -674,23 +674,23 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * A group of jobs with the same name and time key.
+     * <p>A group of jobs with the same name and time key.
      * Sorts by time, then by name.
      *
      * @since 0.9.70+
      */
     private static class JobGroup implements Comparable<JobGroup>, Serializable {
-        /** The name of the job group. */
+        /** <p>The name of the job group. */
         final String jobName;
-        /** The time the group's jobs are bucketed by. */
+        /** <p>The time the group's jobs are bucketed by. */
         final long time;
-        /** The jobs in the group. */
+        /** <p>The jobs in the group. */
         final List<Job> jobs;
-        /** Collator comparing the job names. */
+        /** <p>Collator comparing the job names. */
         private static final Collator coll = Collator.getInstance();
 
         /**
-         * Groups the jobs of one name and time.
+         * <p>Groups the jobs of one name and time.
          *
          * @param jobName the name of the group
          * @param time the time the jobs are bucketed by
@@ -730,12 +730,12 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Sorts job groups by name, then by time.
+     * <p>Sorts job groups by name, then by time.
      *
      * @since 0.9.70+
      */
     private static class JobGroupNameTimeComparator implements Comparator<JobGroup>, Serializable {
-        /** Orders job groups by name, then by time. */
+        /** <p>Orders job groups by name, then by time. */
         private JobGroupNameTimeComparator() {}
         @Override
         public int compare(JobGroup l, JobGroup r) {
@@ -748,13 +748,13 @@ public class JobQueueHelper extends HelperBase {
     }
 
     /**
-     * Sorts job groups by time descending, keeping equal times in their
+     * <p>Sorts job groups by time descending, keeping equal times in their
      * current order.
      *
      * @since 0.9.70+
      */
     private static class JobGroupTimeDescComparator implements Comparator<JobGroup>, Serializable {
-        /** Orders job groups by time, newest first. */
+        /** <p>Orders job groups by time, newest first. */
         private JobGroupTimeDescComparator() {}
         @Override
         public int compare(JobGroup l, JobGroup r) {

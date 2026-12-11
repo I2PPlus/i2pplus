@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * RRD primitive type for handling string values.
+ * <p>RRD primitive type for handling string values.
  *
  * <p>This class provides methods to store and retrieve string values in RRD files. It includes
  * caching support for performance optimization when the backend allows it.
@@ -11,11 +11,11 @@ import java.io.IOException;
  * @param <U> The type of RrdUpdater this primitive belongs to
  */
 class RrdString<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
-/** The last value read, when caching is enabled. */
+/** <p>The last value read, when caching is enabled. */
     private String cache;
 
     /**
-     * Create a string-valued primitive.
+     * <p>Create a string-valued primitive.
      *
      * @param updater the source of values
      * @param isConstant true to read a constant rather than a varying value
@@ -25,7 +25,7 @@ class RrdString<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Create a varying string-valued primitive.
+     * <p>Create a varying string-valued primitive.
      *
      * @param updater the source of values
      */
@@ -34,7 +34,7 @@ class RrdString<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Store a string value with optional caching.
+     * <p>Store a string value with optional caching.
      *
      * @param value the string value to set
      * @throws java.io.IOException if an I/O error occurs
@@ -51,7 +51,7 @@ class RrdString<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Retrieve the stored string value.
+     * <p>Retrieve the stored string value.
      *
      * @return the stored string
      * @throws java.io.IOException if an I/O error occurs

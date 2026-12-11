@@ -14,7 +14,7 @@ import net.i2p.router.crypto.ratchet.RatchetPayload.NextKeyBlock;
 import org.junit.Test;
 
 /**
- * Tests what a recycled ratchet payload block keeps holding.
+ * <p>Tests what a recycled ratchet payload block keeps holding.
  * <p>
  * Payload blocks are pooled per transport thread and re-armed on each acquire,
  * which is what makes the pooling worth having. It also means a pooled block
@@ -28,7 +28,7 @@ import org.junit.Test;
 public class RatchetBlockPoolRetentionTest {
 
     /**
-     * Read a private field.
+     * <p>Read a private field.
      *
      * @param target the object to read from
      * @param owner the class declaring the field
@@ -44,7 +44,7 @@ public class RatchetBlockPoolRetentionTest {
     }
 
     /**
-     * One of the pool's internal free lists.
+     * <p>One of the pool's internal free lists.
      *
      * @param pool the block pool
      * @param name the free list's field name
@@ -59,7 +59,7 @@ public class RatchetBlockPoolRetentionTest {
     }
 
     /**
-     * A released garlic block must not keep the clove it carried. The pool is
+     * <p>A released garlic block must not keep the clove it carried. The pool is
      * per-thread, so a retained clove - and everything it holds - stays pinned
      * for the life of that transport thread.
      *
@@ -82,7 +82,7 @@ public class RatchetBlockPoolRetentionTest {
     }
 
     /**
-     * A released next-key block must not keep the session key it carried.
+     * <p>A released next-key block must not keep the session key it carried.
      *
      * @throws Exception if the reflective read of the free list or of the
      *                   block's next-key field fails
@@ -102,7 +102,7 @@ public class RatchetBlockPoolRetentionTest {
     }
 
     /**
-     * Clearing must not break reuse: the same instance comes back, carrying the
+     * <p>Clearing must not break reuse: the same instance comes back, carrying the
      * new clove. If it did break, the fix would be a correctness regression
      * dressed up as a memory one.
      *
@@ -126,7 +126,7 @@ public class RatchetBlockPoolRetentionTest {
     }
 
     /**
-     * The caller's list is emptied by the release, as documented - the payload
+     * <p>The caller's list is emptied by the release, as documented - the payload
      * builder reuses that same list for the next payload.
      *
      * @throws Exception not expected; the body only exercises the pool and asserts

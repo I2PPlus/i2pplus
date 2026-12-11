@@ -53,55 +53,55 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handle I2CP RequestLeaseSetMessage from the router by granting all leases,
+ * <p>Handle I2CP RequestLeaseSetMessage from the router by granting all leases,
  * using the specified expiration time for each lease.
  *
  */
 class RequestLeaseSetMessageHandler extends HandlerImpl {
-    /** The lease sets already published, by destination. */
+    /** <p>The lease sets already published, by destination. */
     private final Map<Destination, LeaseInfo> _existingLeaseSets;
     /**
-     * _ls2Type.
+     * <p>_ls2Type.
      */
     protected volatile int _ls2Type = DatabaseEntry.KEY_TYPE_LS2;
 
-    /** Config key enabling lease set encryption. */
+    /** <p>Config key enabling lease set encryption. */
     private static final String PROP_LS_ENCRYPT = "i2cp.encryptLeaseSet";
-    /** Config key of the lease set encryption key. */
+    /** <p>Config key of the lease set encryption key. */
     private static final String PROP_LS_KEY = "i2cp.leaseSetKey";
-    /** Config key of the lease set private key. */
+    /** <p>Config key of the lease set private key. */
     private static final String PROP_LS_PK = "i2cp.leaseSetPrivateKey";
-    /** Config key of the lease set signing key. */
+    /** <p>Config key of the lease set signing key. */
     private static final String PROP_LS_SPK = "i2cp.leaseSetSigningPrivateKey";
     /**
-     * PROP_LS_TYPE — used for LS2.
+     * <p>PROP_LS_TYPE — used for LS2.
      */
     public static final String PROP_LS_TYPE = "i2cp.leaseSetType";
-    /** Config key of the lease set encryption type. */
+    /** <p>Config key of the lease set encryption type. */
     private static final String PROP_LS_ENCTYPE = "i2cp.leaseSetEncType";
-    /** Config key of the destination's secret code. */
+    /** <p>Config key of the destination's secret code. */
     private static final String PROP_SECRET = "i2cp.leaseSetSecret";
-    /** Config key of the destination's auth type. */
+    /** <p>Config key of the destination's auth type. */
     private static final String PROP_AUTH_TYPE = "i2cp.leaseSetAuthType";
-    /** Config key of the destination's private key. */
+    /** <p>Config key of the destination's private key. */
     private static final String PROP_PRIV_KEY = "i2cp.leaseSetPrivKey";
-    /** Config key of the client's DH crypto settings. */
+    /** <p>Config key of the client's DH crypto settings. */
     private static final String PROP_DH = "i2cp.leaseSetClient.dh.";
-    /** Config key of the client's pre shared key. */
+    /** <p>Config key of the client's pre shared key. */
     private static final String PROP_PSK = "i2cp.leaseSetClient.psk.";
 
-    /** True to prefer the new style lease set encryption. */
+    /** <p>True to prefer the new style lease set encryption. */
     private static final boolean PREFER_NEW_ENC = true;
 
     /**
-     * Minimum remaining lifetime required on a lease end relative to the
+     * <p>Minimum remaining lifetime required on a lease end relative to the
      * LS2 published timestamp so {@code LeaseSet2.writeHeader()} does not
      * reject the set with "LeaseSet expired".
      */
     static final long MIN_LS2_LEASE_TTL_MS = 1000L;
 
     /**
-     * Maximum prompt re-runs of a request after a transient signing failure.
+     * <p>Maximum prompt re-runs of a request after a transient signing failure.
      * Each re-run rebuilds the set with fresh timestamps, so a clock-skewed
      * or stale request heals within seconds instead of waiting out the
      * router's 60-second check timeout.
@@ -109,12 +109,12 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     static final int MAX_TRANSIENT_SIGN_RETRIES = 2;
 
     /**
-     * Delay before a transient signing failure is re-run, in ms.
+     * <p>Delay before a transient signing failure is re-run, in ms.
      */
     static final long TRANSIENT_SIGN_RETRY_DELAY_MS = 1000L;
 
     /**
-     * Registers the handler for the standard request-lease-set message type.
+     * <p>Registers the handler for the standard request-lease-set message type.
      *
      * @param context the client context the handler runs in, passed to the
      *                superclass for logging and session lookup
@@ -124,7 +124,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * For extension.
+     * <p>For extension.
      *
      * @param context the client context the handler runs in, passed to the
      * superclass for logging and session lookup
@@ -139,7 +139,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Do we send a LeaseSet or a LeaseSet2?
+     * <p>Do we send a LeaseSet or a LeaseSet2?
      * As of 0.9.69, always use LS2 unless the router doesn't support it
      * <p>
      * Side effect: sets _ls2Type.
@@ -172,7 +172,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Handle an incoming I2CP message.
+     * <p>Handle an incoming I2CP message.
      *
      * @param message the inbound I2CP request naming the destination whose LeaseSet
      *                should be published
@@ -185,7 +185,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Handle an incoming I2CP message, tracking how many prompt re-runs a
+     * <p>Handle an incoming I2CP message, tracking how many prompt re-runs a
      * transient signing failure has already scheduled for this request.
      *
      * @param message the request from the router
@@ -295,7 +295,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Floor a requested lease end so it remains strictly after both the LS2
+     * <p>Floor a requested lease end so it remains strictly after both the LS2
      * published timestamp (second resolution) and the current time, leaving
      * at least {@link #MIN_LS2_LEASE_TTL_MS} of validity. Without this, a
      * stale or skewed end time makes {@code LeaseSet2.writeHeader()} throw
@@ -322,7 +322,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Whether a LeaseSet can be signed. An empty set leaves
+     * <p>Whether a LeaseSet can be signed. An empty set leaves
      * LeaseSet2._expires at 0 and always fails writeHeader, except for a
      * pre-decryption {@link EncryptedLeaseSet}: its leases are only visible
      * after decryption, so an ELS2 with a non-zero expiry is signable even
@@ -346,7 +346,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Validate a fixed-length LeaseSet request before any state is mutated.
+     * <p>Validate a fixed-length LeaseSet request before any state is mutated.
      * An empty request leaves LeaseSet2._expires at 0 and writeHeader would
      * throw "LeaseSet expired"; more than {@link LeaseSet#MAX_LEASES}
      * endpoints overflow addLease()'s cap and throw mid-build; a missing end
@@ -373,7 +373,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Validate an endpoint count for the variable-length handler. The same
+     * <p>Validate an endpoint count for the variable-length handler. The same
      * empty and over-capacity rules apply, but the variable message carries
      * no end date to check.
      *
@@ -392,7 +392,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Finish creating and signing the new LeaseSet and submitting it to the router.
+     * <p>Finish creating and signing the new LeaseSet and submitting it to the router.
      * Reuses cached private keys when available, generates new keys otherwise,
      * and handles offline signatures. Failures during signing are propagated to
      * the session; transient expiry errors do not destroy the session so the
@@ -411,7 +411,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Finish creating and signing the new LeaseSet and submitting it to the router,
+     * <p>Finish creating and signing the new LeaseSet and submitting it to the router,
      * with the originating request attached so a transient signing failure can
      * schedule a prompt re-run instead of leaving the router to wait out its
      * 60-second check timeout.
@@ -763,7 +763,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Is a signing failure transient — a stale or clock-skewed request the
+     * <p>Is a signing failure transient — a stale or clock-skewed request the
      * caller can fix with fresh data — rather than a permanent key or
      * configuration error?
      *
@@ -781,7 +781,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Schedule a prompt re-run of a request whose signing failed transiently.
+     * <p>Schedule a prompt re-run of a request whose signing failed transiently.
      * Without this, no CreateLeaseSet is sent and the router waits out its
      * 60-second CheckLeaseRequestStatus before retrying. The re-run rebuilds
      * the set against the current clock, so a skewed published stamp or stale
@@ -813,7 +813,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Remove the cached lease info for the given destination.
+     * <p>Remove the cached lease info for the given destination.
      * Called on session destroy to prevent unbounded map growth
      * and timely release of private key material.
      *
@@ -826,7 +826,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * First 6 chars of a base64 key string, for logging without leaking
+     * <p>First 6 chars of a base64 key string, for logging without leaking
      * key material.
      *
      * @param b64 the base64-encoded key string
@@ -837,7 +837,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Non-null [type:]b64[,[type:]b64]...
+     * <p>Non-null [type:]b64[,[type:]b64]...
      * @param spkl non-null [type:]b64[,[type:]b64]...
      * @param privKeys the list the parsed keys are appended to; entries that
      *                 fail to parse are logged and skipped
@@ -889,20 +889,20 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Multiple encryption keys supported, as of 0.9.39, for LS2.
+     * <p>Multiple encryption keys supported, as of 0.9.39, for LS2.
      */
     private static class LeaseInfo {
-        /** The encryption public keys of the destination. */
+        /** <p>The encryption public keys of the destination. */
         private final List<PublicKey> _pubKeys;
-        /** The encryption private keys of the destination. */
+        /** <p>The encryption private keys of the destination. */
         private final List<PrivateKey> _privKeys;
-        /** The signing public key of the destination. */
+        /** <p>The signing public key of the destination. */
         private final SigningPublicKey _signingPubKey;
-        /** The signing private key of the destination. */
+        /** <p>The signing private key of the destination. */
         private final SigningPrivateKey _signingPrivKey;
 
         /**
-         * New keys.
+         * <p>New keys.
          *
          * @param dest the destination these keys belong to
          * @param types must be available
@@ -936,7 +936,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * Existing keys, LS1 only.
+         * <p>Existing keys, LS1 only.
          *
          * @param privKeys all EncTypes must be available
          * @param signingPrivKey the signing private key
@@ -956,7 +956,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * Existing crypto keys, new signing key, LS1 only.
+         * <p>Existing crypto keys, new signing key, LS1 only.
          *
          * @param privKeys all EncTypes must be available
          * @param dest the destination for key generation
@@ -979,7 +979,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * Existing keys, LS2 only.
+         * <p>Existing keys, LS2 only.
          *
          * @param privKeys all EncTypes must be available
          * @since 0.9.47
@@ -998,7 +998,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * First public key; returns the first when multiple are present.
+         * <p>First public key; returns the first when multiple are present.
          * @return the first one if more than one
          */
         public PublicKey getPublicKey() {
@@ -1006,7 +1006,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * First private key; returns the first when multiple are present.
+         * <p>First private key; returns the first when multiple are present.
          * @return the first one if more than one
          */
         public PrivateKey getPrivateKey() {
@@ -1014,7 +1014,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * The blinded public keys.
+         * <p>The blinded public keys.
          *
          * @return the list of blinded public keys
          * @since 0.9.39
@@ -1024,7 +1024,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * The blinded private keys.
+         * <p>The blinded private keys.
          *
          * @return the list of blinded private keys
          * @since 0.9.39
@@ -1034,7 +1034,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * Signing public key; null for LS2.
+         * <p>Signing public key; null for LS2.
          * @return null for LS2
          */
         public SigningPublicKey getSigningPublicKey() {
@@ -1042,7 +1042,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * Signing private key; null for LS2.
+         * <p>Signing private key; null for LS2.
          * @return null for LS2
          */
         public SigningPrivateKey getSigningPrivateKey() {
@@ -1050,18 +1050,18 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         }
 
         /**
-         * Reverse order by enc type.
+         * <p>Reverse order by enc type.
          *
          * @since 0.9.39
          */
         private static class PrivKeyComparator implements Comparator<PrivateKey>, Serializable {
-            /** Orders private keys by their destination. */
+            /** <p>Orders private keys by their destination. */
             private PrivKeyComparator() {}
-            /** Serial version of the serialized form. */
+            /** <p>Serial version of the serialized form. */
             private static final long serialVersionUID = 1L;
 
             /**
-             * Compare two objects.
+             * <p>Compare two objects.
              */
             @Override
             public int compare(PrivateKey l, PrivateKey r) {

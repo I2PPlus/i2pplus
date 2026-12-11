@@ -10,7 +10,7 @@ import net.i2p.router.web.GraphGenerator.ReportThrottle;
 import org.junit.Test;
 
 /**
- * Tests for the graph heal ladder and the watchdog report that drives it.
+ * <p>Tests for the graph heal ladder and the watchdog report that drives it.
  *
  * <p>The incident these pin down froze 25 of 25 graph listeners at the same instant
  * with no warning of any kind, and the console could not say which of three
@@ -23,13 +23,13 @@ import org.junit.Test;
  */
 public class GraphHealLadderDecisionTest {
 
-    /** Report throttle constants mirroring the generator's. */
+    /** <p>Report throttle constants mirroring the generator's. */
     private static final long REPEAT_MS = 120_000L;
 
     ///////////// chooseHeal
 
     /**
-     * A listener that is mapped, attached, registered and writable with nothing
+     * <p>A listener that is mapped, attached, registered and writable with nothing
      * missing needs no action at all. Every other rung is more expensive and none of
      * them is warranted.
      */
@@ -39,7 +39,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * The cost ordering, cheapest rung last in the list but tried first: a dead
+     * <p>The cost ordering, cheapest rung last in the list but tried first: a dead
      * listener is rebuilt, a dead handle is merely reopened, and lost steps that the
      * rate still remembers are backfilled rather than rebuilt over.
      */
@@ -55,7 +55,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * A listener the map has lost, one whose RRD is closed, and one the Rate no longer
+     * <p>A listener the map has lost, one whose RRD is closed, and one the Rate no longer
      * points at are all beyond repair in place: only a fresh listener from the same
      * file recovers them, and it preserves the recorded history.
      */
@@ -71,7 +71,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * Spec-churn guard. A changed {@code stat.summaries} string re-reads every rate
+     * <p>Spec-churn guard. A changed {@code stat.summaries} string re-reads every rate
      * each sync tick, and it must not be able to close and reopen a healthy RRD: a
      * mapped, attached, registered listener can only ever be NONE or BACKFILL, however
      * often the spec string is re-parsed.
@@ -86,7 +86,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * {@link HealAction#REARM} is in the ladder's shape but is deliberately never
+     * <p>{@link HealAction#REARM} is in the ladder's shape but is deliberately never
      * returned: a lost registration is repaired by REBUILD, because re-pointing the
      * Rate at a listener another instance may have claimed would start two listeners
      * fighting over one registration. Pinning the absence keeps it from creeping in.
@@ -111,7 +111,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * {@link GraphGenerator#needsRevive} stays the coarser test it already was, and
+     * <p>{@link GraphGenerator#needsRevive} stays the coarser test it already was, and
      * agrees with the ladder's first rung on every state where a listener exists at
      * all: anything it would rebuild is also something the ladder would rebuild.
      */
@@ -126,7 +126,7 @@ public class GraphHealLadderDecisionTest {
     ///////////// backfillWindow
 
     /**
-     * The request is bounded by the drift, so a listener one step behind does not
+     * <p>The request is bounded by the drift, so a listener one step behind does not
      * copy a whole ring of samples every tick to find one of them.
      */
     @Test
@@ -137,7 +137,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * A listener thousands of steps behind does not ask for a list thousands long.
+     * <p>A listener thousands of steps behind does not ask for a list thousands long.
      * The excess is exactly the part that is permanently gone, so asking for it is
      * pure waste.
      */
@@ -148,7 +148,7 @@ public class GraphHealLadderDecisionTest {
         assertEquals(8, GraphGenerator.MAX_BACKFILL_STEPS);
     }
 
-    /** Zero drift still yields a valid request rather than an empty window. */
+    /** <p>Zero drift still yields a valid request rather than an empty window. */
     @Test
     public void testBackfillWindowIsNeverBelowOne() {
         assertEquals(1, GraphGenerator.backfillWindow(0));
@@ -158,7 +158,7 @@ public class GraphHealLadderDecisionTest {
     ///////////// classifyDrift
 
     /**
-     * Samples queuing with the oldest one older than a watchdog tick means the
+     * <p>Samples queuing with the oldest one older than a watchdog tick means the
      * consumer stopped draining. This is the one mechanism that the coalesce counters
      * look completely normal for, which is why it has to be named from the queue's
      * own state rather than inferred.
@@ -170,7 +170,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * The queue boundary is exclusive at one watchdog period: anything younger than
+     * <p>The queue boundary is exclusive at one watchdog period: anything younger than
      * that is ordinary in-flight delivery, since the watchdog reads the counters at an
      * arbitrary point in the period.
      */
@@ -186,7 +186,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * An overrun means samples were evicted outright, which is the one delivery
+     * <p>An overrun means samples were evicted outright, which is the one delivery
      * fault that is unambiguously loss, so it outranks the queue-depth reading.
      */
     @Test
@@ -196,7 +196,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * No rate coalesced at all: the loss cannot be in delivery or in the write path,
+     * <p>No rate coalesced at all: the loss cannot be in delivery or in the write path,
      * because nothing was produced to deliver. This is the mechanism the stalled-graph
      * report could never distinguish from the other two.
      */
@@ -207,7 +207,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * Coalesces are happening, the queue is draining, and steps are still missing: the
+     * <p>Coalesces are happening, the queue is draining, and steps are still missing: the
      * write path. Named explicitly rather than left to default, because it is the one
      * case where the six counters all look healthy and only the ledger knows.
      */
@@ -217,7 +217,7 @@ public class GraphHealLadderDecisionTest {
                      GraphGenerator.classifyDrift(0, 0, 0, true));
     }
 
-    /** Each mechanism gets its own wording, so the line cannot read as a generic "lost steps". */
+    /** <p>Each mechanism gets its own wording, so the line cannot read as a generic "lost steps". */
     @Test
     public void testEveryMechanismIsNamedDistinctly() {
         String previous = null;
@@ -234,7 +234,7 @@ public class GraphHealLadderDecisionTest {
     ///////////// formatLedgerDrift
 
     /**
-     * The whole point of the line: all six StatManager counters are present with
+     * <p>The whole point of the line: all six StatManager counters are present with
      * greppable names. Without them the next occurrence is another open question,
      * because the console cannot tell a wedged consumer from a rate that stopped
      * coalescing from the coalesce early return.
@@ -251,7 +251,7 @@ public class GraphHealLadderDecisionTest {
         assertTrue(msg, msg.contains("coalesce_skips=180"));
     }
 
-    /** The ledger figures are all in the line too, so the loss is quantified. */
+    /** <p>The ledger figures are all in the line too, so the loss is quantified. */
     @Test
     public void testLineCarriesTheLedgerFigures() {
         String msg = driftLine(7, 12_000L);
@@ -265,7 +265,7 @@ public class GraphHealLadderDecisionTest {
         assertTrue(msg, msg.contains("mechanism=" + DriftCause.DELIVERY_BACKED_UP.describe()));
     }
 
-    /** One line only: a log entry that wraps is a log entry nobody greps. */
+    /** <p>One line only: a log entry that wraps is a log entry nobody greps. */
     @Test
     public void testLineStaysOnOneLine() {
         assertFalse(driftLine(7, 12_000L).contains("\n"));
@@ -280,7 +280,7 @@ public class GraphHealLadderDecisionTest {
     ///////////// ReportThrottle
 
     /**
-     * The first occurrence is never throttled. This is what makes the promise the
+     * <p>The first occurrence is never throttled. This is what makes the promise the
      * watchdog exists to keep - the next stall is named within one period - true even
      * though the same report is produced by both the watchdog and the sync task.
      */
@@ -290,7 +290,7 @@ public class GraphHealLadderDecisionTest {
         assertTrue(throttle.allow(0, 5, REPEAT_MS));
     }
 
-    /** An unchanged report repeats on the timer rather than every ten seconds. */
+    /** <p>An unchanged report repeats on the timer rather than every ten seconds. */
     @Test
     public void testUnchangedReportRepeatsOnTheTimer() {
         ReportThrottle throttle = new ReportThrottle();
@@ -301,7 +301,7 @@ public class GraphHealLadderDecisionTest {
     }
 
     /**
-     * A changed report is never delayed, which is the case that matters: a growing
+     * <p>A changed report is never delayed, which is the case that matters: a growing
      * backlog or a rising permanent-loss count has to reach the log while it is
      * happening, not up to two minutes after.
      */
@@ -314,7 +314,7 @@ public class GraphHealLadderDecisionTest {
         assertTrue(throttle.allow(4000, 7, REPEAT_MS));
     }
 
-    /** Two reports are independent, so a stall and a drift can each be logged once. */
+    /** <p>Two reports are independent, so a stall and a drift can each be logged once. */
     @Test
     public void testThrottlesAreIndependent() {
         ReportThrottle stall = new ReportThrottle();

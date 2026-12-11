@@ -3,7 +3,7 @@ package org.rrd4j.core.timespec;
 import java.time.Instant;
 
 /**
- * Parser for at-style time specifications used in RRDTool commands.
+ * <p>Parser for at-style time specifications used in RRDTool commands.
  *
  * <p>This class parses human-readable time specifications in the format described in detail on the
  * rrdfetch man page. It is primarily a Java port of Tobi Oetiker's parsetime.c code, adapted for
@@ -35,22 +35,22 @@ import java.time.Instant;
  *
  */
 public class TimeParser {
-    /** Operator for "previous", used in place of + or -. */
+    /** <p>Operator for "previous", used in place of + or -. */
     private static final int PREVIOUS_OP = -1;
 
-    /** Current token */
+    /** <p>Current token */
     TimeToken token;
-    /** Input scanner */
+    /** <p>Input scanner */
     final TimeScanner scanner;
-    /** Parsed time spec */
+    /** <p>Parsed time spec */
     final TimeSpec spec;
-    /** Current operation (PLUS/MINUS) */
+    /** <p>Current operation (PLUS/MINUS) */
     int op = TimeToken.PLUS;
-    /** Previous multiplier for months-minutes disambiguation */
+    /** <p>Previous multiplier for months-minutes disambiguation */
     int prev_multiplier = -1;
 
     /**
-     * Constructs TimeParser instance from the given input string.
+     * <p>Constructs TimeParser instance from the given input string.
      *
      * @param dateString at-style time specification (read rrdfetch man page for the complete
      *                   explanation)
@@ -61,7 +61,7 @@ public class TimeParser {
     }
 
     /**
-     * Expects a specific token type and throws exception if not found.
+     * <p>Expects a specific token type and throws exception if not found.
      *
      * <p>This helper method advances the scanner and validates that the next token matches the
      * expected type. If the token type doesn't match, it throws an IllegalArgumentException with
@@ -79,7 +79,7 @@ public class TimeParser {
     }
 
     /**
-     * Handles plus/minus operations for relative time adjustments.
+     * <p>Handles plus/minus operations for relative time adjustments.
      *
      * <p>This method processes time adjustments like "+2 hours" or "-5 days". It handles the
      * ambiguous "m" token (months vs minutes) by using context from the previous multiplier to make
@@ -152,7 +152,7 @@ public class TimeParser {
     }
 
     /**
-     * Attempts to parse time-of-day specification from current token.
+     * <p>Attempts to parse time-of-day specification from current token.
      *
      * <p>This method is called when a plain number is encountered at the start of a time
      * specification, which could represent either a time (HH:MM) or a date. The method tries to
@@ -233,7 +233,7 @@ public class TimeParser {
     }
 
     /**
-     * Sets the day, month and year of the result.
+     * <p>Sets the day, month and year of the result.
      *
      * @param mday day of the month
      * @param mon the month number, 1 to 12
@@ -252,7 +252,7 @@ public class TimeParser {
         spec.day = (int) mday;
     }
 
-    /** Parses a day: a name, a month-day, or a full date. */
+    /** <p>Parses a day: a name, a month-day, or a full date. */
     private void day() {
         long mday = 0;
         long wday;
@@ -364,7 +364,7 @@ public class TimeParser {
     }
 
     /**
-     * Parses the input string specified in the constructor.
+     * <p>Parses the input string specified in the constructor.
      *
      * @return Object representing parsed date/time.
      */

@@ -19,7 +19,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests what the blocklist feed file may cost in memory.
+ * <p>Tests what the blocklist feed file may cost in memory.
  * <p>
  * The feed file is written by {@code NewsFetcher} from a signed news feed, and
  * that writer caps the entries at 2,000. Reading it back had no cap of its own,
@@ -32,24 +32,24 @@ import org.junit.Test;
  */
 public class BlocklistFeedCapTest {
 
-    /** The feed file's name, as Blocklist names it in the feed directory. */
+    /** <p>The feed file's name, as Blocklist names it in the feed directory. */
     private static final String FEED_NAME = "blocklist.txt";
 
-    /** Context the blocklist and its config dir come from. */
+    /** <p>Context the blocklist and its config dir come from. */
     private static RouterContext _ctx;
 
-    /** Builds the context, skipping the class when none can be created. */
+    /** <p>Builds the context, skipping the class when none can be created. */
     @BeforeClass
     public static void setUpClass() {
         _ctx = RouterTestHelper.newContext();
         Assume.assumeTrue("No RouterContext available", _ctx != null);
     }
 
-    /** Holds no state of its own beyond the context built for the class. */
+    /** <p>Holds no state of its own beyond the context built for the class. */
     public BlocklistFeedCapTest() {}
 
     /**
-     * A feed file longer than the writer's cap is read up to that cap and no
+     * <p>A feed file longer than the writer's cap is read up to that cap and no
      * further, and its entries are counted, so the version is recorded and the
      * log says what was read.
      *
@@ -74,7 +74,7 @@ public class BlocklistFeedCapTest {
     }
 
     /**
-     * A feed at the cap is read whole, so the limit costs nothing to a feed the
+     * <p>A feed at the cap is read whole, so the limit costs nothing to a feed the
      * writer itself produced.
      *
      * @throws IOException if the feed file cannot be written
@@ -94,7 +94,7 @@ public class BlocklistFeedCapTest {
     }
 
     /**
-     * Writes a feed file of the given number of router-hash entries, each in the
+     * <p>Writes a feed file of the given number of router-hash entries, each in the
      * form the writer emits: a reason, a colon, then the base64 hash.
      *
      * @param entries entries to write, each with a distinct hash
@@ -122,7 +122,7 @@ public class BlocklistFeedCapTest {
     }
 
     /**
-     * Names one blocklist file the way Blocklist does internally.
+     * <p>Names one blocklist file the way Blocklist does internally.
      *
      * @param f the feed file to name
      * @param id the identifier the blocklist records for that file
@@ -140,7 +140,7 @@ public class BlocklistFeedCapTest {
     }
 
     /**
-     * Reads one blocklist file into an array.
+     * <p>Reads one blocklist file into an array.
      *
      * @param bl the blocklist to read into
      * @param blf the BLFile naming the file to read
@@ -160,7 +160,7 @@ public class BlocklistFeedCapTest {
     }
 
     /**
-     * The router hashes the read queued up.
+     * <p>The router hashes the read queued up.
      *
      * @param bl the blocklist that was read
      * @return the pending peer blocklist
@@ -177,7 +177,7 @@ public class BlocklistFeedCapTest {
     }
 
     /**
-     * The version recorded for one blocklist file.
+     * <p>The version recorded for one blocklist file.
      *
      * @param blf the BLFile to read the version from
      * @return the version, 0 if none was recorded

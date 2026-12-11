@@ -18,7 +18,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Queue out packets to be sent through the session.
+ * <p>Queue out packets to be sent through the session.
  * Well, that's the theory at least... in practice we just
  * send them immediately with no blocking, since the
  * mode=bestEffort doesn't block in the SDK.
@@ -26,14 +26,14 @@ import net.i2p.util.SimpleTimer2;
  * MessageOutputStream -&gt; ConnectionDataReceiver -&gt; Connection -&gt; PacketQueue -&gt; I2PSession.
  */
 class PacketQueue implements SendMessageStatusListener, Closeable {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the packet queue. */
+    /** <p>Logger for the packet queue. */
     private final Log _log;
-    /** Cache supplying the packet buffers. */
+    /** <p>Cache supplying the packet buffers. */
     private final ByteCache _cache = ByteCache.getInstance(128, 64*1024);
     /**
-     * Connections awaiting status, by message id. Each entry carries the
+     * <p>Connections awaiting status, by message id. Each entry carries the
      * time it was added so the expiry sweep prunes by ENTRY age — pruning by
      * connection lifetime used to drop mappings for messages sent seconds
      * ago just because the connection was older than the threshold, and a
@@ -41,51 +41,51 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
      * connection branch and skipped its soft-failure handling.
      */
     private final Map<Long, StatusEntry> _messageStatusMap;
-    /** True once the queue is shut down. */
+    /** <p>True once the queue is shut down. */
     private volatile boolean _dead;
 
-    /** Flags of the first tags packet. */
+    /** <p>Flags of the first tags packet. */
     private static final int FLAGS_INITIAL_TAGS = Packet.FLAG_SYNCHRONIZE;
-    /** Flags of the final tags packet. */
+    /** <p>Flags of the final tags packet. */
     private static final int FLAGS_FINAL_TAGS = Packet.FLAG_CLOSE | Packet.FLAG_RESET | Packet.FLAG_ECHO;
-    /** Tags sent in the first packet. */
+    /** <p>Tags sent in the first packet. */
     private static final int INITIAL_TAGS_TO_SEND = 32;
-    /** Tags kept in hand before sending more. */
+    /** <p>Tags kept in hand before sending more. */
     private static final int MIN_TAG_THRESHOLD = 10;
-    /** Window share of the tags sent per packet. */
+    /** <p>Window share of the tags sent per packet. */
     private static final int TAG_WINDOW_FACTOR = 8;
-    /** Tags sent in the final packet. */
+    /** <p>Tags sent in the final packet. */
     private static final int FINAL_TAGS_TO_SEND = 4;
-    /** Tags left before the final packet. */
+    /** <p>Tags left before the final packet. */
     private static final int FINAL_TAG_THRESHOLD = 2;
-    /** Interval of the expired message cleanup. */
+    /** <p>Interval of the expired message cleanup. */
     private static final long REMOVE_EXPIRED_TIME = (long) 67*1000;
     /**
-     * How long a message-status mapping stays in the map before the sweep
+     * <p>How long a message-status mapping stays in the map before the sweep
      * drops it, measured from the entry's own registration. Four sweep
      * intervals: I2CP reports terminal statuses for streaming sends well
      * inside that window, and an entry older than that can no longer expect
      * a status worth acting on.
      */
     private static final long STATUS_ENTRY_TTL_MS = 4 * REMOVE_EXPIRED_TIME;
-    /** True to request the send status callbacks. */
+    /** <p>True to request the send status callbacks. */
     private static final boolean ENABLE_STATUS_LISTEN = true;
-    /** Latitude allowed on the I2CP expiration times. */
+    /** <p>Latitude allowed on the I2CP expiration times. */
     private static final long I2CP_EXPIRATION_ADJUST = Math.min(25, Connection.getMinResendDelay() / 4);
 
     /**
-     * Record every Nth send-size stat sample. Per-packet RateStat updates lock
+     * <p>Record every Nth send-size stat sample. Per-packet RateStat updates lock
      * each period's Rate; these size stats are display-only telemetry, so
      * sampling the aggregate (scaling the recorded value by the period)
      * preserves the graph with a fraction of the monitor traffic.
      */
     private static final int TELEMETRY_SAMPLE_PERIOD = 16;
-    /** Sample counters for the per-packet size stats (one per call site). */
+    /** <p>Sample counters for the per-packet size stats (one per call site). */
     private int _sendMsgSizeCnt;
-    /** Times a duplicate message size was seen. */
+    /** <p>Times a duplicate message size was seen. */
     private int _sendDupMsgSizeCnt;
     /**
-     * Send-time telemetry sample counter. The send parks while the I2CP write
+     * <p>Send-time telemetry sample counter. The send parks while the I2CP write
      * queue is full, and a caller that holds the stream data lock across the
      * send blocks every writer on that stream for the whole of it, so the wait
      * has to be visible in the stats, not only in a warn line.
@@ -93,7 +93,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     private int _sendTimeCnt;
 
     /**
-     * Opens the log, creates the status map and starts expiring old entries.
+     * <p>Opens the log, creates the status map and starts expiring old entries.
      *
      * @param context the application context, used for logging
      * @param timer timer used to schedule removal of expired status entries
@@ -107,7 +107,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * Cannot be restarted.
+     * <p>Cannot be restarted.
      *
      * @since 0.9.14
      */
@@ -117,7 +117,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * Add a new packet to be sent out ASAP.
+     * <p>Add a new packet to be sent out ASAP.
      * This updates the acks.
      * keys and tags disabled since dropped in {@link I2PSession}.
      *
@@ -381,7 +381,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * Pure decision: does this router-side send failure mean the outbound tunnel
+     * <p>Pure decision: does this router-side send failure mean the outbound tunnel
      * carrying the message is the thing to replace before retransmitting it?
      * <p>The retransmit path arms a fresh outbound tunnel along with the
      * retransmit, and for most soft failures that is the right guess: no tunnels,
@@ -403,7 +403,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * Pure decision: does this router-side send failure mean the packet has to go
+     * <p>Pure decision: does this router-side send failure mean the packet has to go
      * again now, rather than whenever the retransmit timer next fires?
      * <p>The five unconditional codes are the ones where the router says the
      * message did not leave: a guaranteed-delivery failure, no tunnels, an
@@ -441,7 +441,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * Retransmit after a router-side send failure, replacing the outbound tunnel
+     * <p>Retransmit after a router-side send failure, replacing the outbound tunnel
      * first when the failure implicates the tunnel
      * ({@link #softFailureMeansBadTunnel(int)}).
      *
@@ -457,7 +457,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * SendMessageStatusListener interface
+     * <p>SendMessageStatusListener interface
      * <p>
      * Tell the client of an update in the send status for a message
      * previously sent with {@link net.i2p.client.I2PSession#sendMessage}.
@@ -617,7 +617,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * The tail every status row carries: the message ID and the connection the
+     * <p>The tail every status row carries: the message ID and the connection the
      * status arrived for, on one continuation line. Joined to the sentence with
      * {@code " on "} they read as a broken segment - "on From: [x] * To: [y]" -
      * and pushed the outcome past the end of the line.
@@ -632,13 +632,13 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * Check for expired message states, without wastefully setting a timer for each.
+     * <p>Check for expired message states, without wastefully setting a timer for each.
      * @since 0.9.14
      */
     private class RemoveExpired extends SimpleTimer2.TimedEvent {
 
         /**
-         * Timer for the scheduled removal.
+         * <p>Timer for the scheduled removal.
          * @param timer the scheduler this task registers with
          */
         public RemoveExpired(SimpleTimer2 timer) {
@@ -646,7 +646,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
         }
 
         /**
-         * Remove expired message status entries and reschedule. Entries are
+         * <p>Remove expired message status entries and reschedule. Entries are
          * pruned by their own age, not by the connection's lifetime — a
          * long-lived connection's recent sends must keep their status
          * mapping until the status arrives or the entry itself ages out.
@@ -668,18 +668,18 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * One entry in {@link #_messageStatusMap}: the connection awaiting a
+     * <p>One entry in {@link #_messageStatusMap}: the connection awaiting a
      * send status, plus the clock time the mapping was created so the expiry
      * sweep can age out the entry itself.
      */
     private static class StatusEntry {
-        /** The connection that sent the message. */
+        /** <p>The connection that sent the message. */
         final Connection _con;
-        /** Context clock ms when the mapping was registered. */
+        /** <p>Context clock ms when the mapping was registered. */
         final long _addedOn;
 
         /**
-         * Wrap a connection with its registration time.
+         * <p>Wrap a connection with its registration time.
          *
          * @param con the connection awaiting the send status
          * @param addedOn context clock ms when the mapping was registered

@@ -26,7 +26,7 @@ import net.i2p.util.Addresses;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Defines a method of communicating with a router
+ * <p>Defines a method of communicating with a router
  * <p>
  * For efficiency, the options methods and structures here are unsynchronized.
  * Initialize the structure with {@link #readBytes}, or call the setOptions().
@@ -43,34 +43,34 @@ import net.i2p.util.OrderedProperties;
  * @since 0.9.16 moved from net.i2p.data
  */
 public class RouterAddress extends DataStructureImpl {
-    /** Cost value (0-255). */
+    /** <p>Cost value (0-255). */
     private volatile short _cost;
-    /** Expiration timestamp. */
+    /** <p>Expiration timestamp. */
     private long _expiration;
-    /** Transport style string. */
+    /** <p>Transport style string. */
     private String _transportStyle;
-    /** Transport options. */
+    /** <p>Transport options. */
     private final Properties _options;
-    /** Cached IP address. */
+    /** <p>Cached IP address. */
     private byte[] _ip = NOT_LOOKED_UP;
-    /** Cached port number. */
+    /** <p>Cached port number. */
     private int _port;
 
-    /** Property key for host. */
+    /** <p>Property key for host. */
     public static final String PROP_HOST = "host";
-    /** Property key for port. */
+    /** <p>Property key for port. */
     public static final String PROP_PORT = "port";
-    /** Marker for a cost that has not been measured yet */
+    /** <p>Marker for a cost that has not been measured yet */
     private static final byte[] NOT_LOOKED_UP = new byte[0];
     /**
-     * Create an address with empty options.
+     * <p>Create an address with empty options.
      */
     public RouterAddress() {
         _options = new OrderedProperties();
     }
 
     /**
-     * Creates an address with a copy of the given options, so the caller
+     * <p>Creates an address with a copy of the given options, so the caller
      * may reuse or modify them after construction.
      *
      * @param style transport style naming the protocol to use for this address
@@ -88,7 +88,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Retrieve the weighted cost of this address, relative to other methods of
+     * <p>Retrieve the weighted cost of this address, relative to other methods of
      * contacting this router.  The value 0 means free and 255 means really expensive.
      * No value above 255 is allowed.
      * <p>
@@ -100,7 +100,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Configure the weighted cost of using the address.
+     * <p>Configure the weighted cost of using the address.
      * No value negative or above 255 is allowed.
      * <p>
      * WARNING - do not change cost on a published address or it will break the RI sig.
@@ -118,7 +118,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Retrieve the type of transport that must be used to communicate on this address.
+     * <p>Retrieve the type of transport that must be used to communicate on this address.
      *
      * @return the transport style
      */
@@ -127,7 +127,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Retrieve the transport specific options necessary for communication.
+     * <p>Retrieve the transport specific options necessary for communication.
      *
      * @return an unmodifiable view, non-null, sorted
      * @since 0.8.13
@@ -137,7 +137,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Transport option value for the given key.
+     * <p>Transport option value for the given key.
      * @param opt the transport option name to look up, such as "host" or "port"
      * @return the value of the named transport option, or null if no such
      *         option is present
@@ -148,6 +148,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
+     * <p>
      * Caching version of {@code InetAddress.getByName(}getOption("host")).getAddress(), which is slow.
      * Caches numeric host names, and negative caches also.
      * <p>
@@ -173,7 +174,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Convenience, same as getOption("host").
+     * <p>Convenience, same as getOption("host").
      * Does no parsing, so faster than {@link #getIP()}.
      *
      * @return host string or null
@@ -183,7 +184,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Caching version of {@link java.lang.Integer#parseInt}getOption("port"))
+     * <p>Caching version of {@link java.lang.Integer#parseInt}getOption("port"))
      * Caches valid ports 1-65535 only.
      *
      * @return 1-65535 or 0 if invalid
@@ -204,7 +205,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Restores the expiration field, which is accepted but must be all zeros:
+     * <p>Restores the expiration field, which is accepted but must be all zeros:
      * it is ignored on readin and a non-zero value fails the signature check.
      * @throws IllegalStateException if was already read in
      */
@@ -231,7 +232,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Write the cost, expiration, transport style, and options.
+     * <p>Write the cost, expiration, transport style, and options.
      * As of 0.9.3 the expiration MUST be all zeros, as it is ignored on
      * readin and the signature will fail.
      */
@@ -245,7 +246,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Transport, host, and port only.
+     * <p>Transport, host, and port only.
      * Never look at cost or other properties.
      */
     @Override
@@ -265,7 +266,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Everything, including Transport, host, port, options, and cost.
+     * <p>Everything, including Transport, host, port, options, and cost.
      * @param addr may be null
      * @return true only if every field of both addresses matches
      */
@@ -277,7 +278,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Just use a few items for speed (expiration is always null).
+     * <p>Just use a few items for speed (expiration is always null).
      * Never look at cost or other properties.
      * @return whether h code is present
      */
@@ -289,14 +290,14 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Key-value pairs per line before the log form wraps. A full SSU2 address
+     * <p>Key-value pairs per line before the log form wraps. A full SSU2 address
      * carries up to thirty options, and one unbroken line buries the values
      * that matter.
      */
     private static final int LOG_WRAP = 4;
 
     /**
-     * Form for logs and peer pages: style, host:port, then the remaining
+     * <p>Form for logs and peer pages: style, host:port, then the remaining
      * options and cost, sorted by {@link OrderedProperties}, wrapped onto a
      * continuation line every {@link #LOG_WRAP} pairs. The {@code " * "}
      * separator is kept on every pair so the console renders it as a bullet.
@@ -330,7 +331,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Separator before a pair in the log form: the plain {@code " * "} bullet,
+     * <p>Separator before a pair in the log form: the plain {@code " * "} bullet,
      * or that bullet at the start of a fresh line once {@link #LOG_WRAP} pairs
      * have been written.
      *
@@ -342,7 +343,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Human-readable names for the option keys, for {@link #toHtml()}. The
+     * <p>Human-readable names for the option keys, for {@link #toHtml()}. The
      * introducer keys are prefixes that take a slot index, such as {@code ih0},
      * and are looked up without the index. These mirror the option-key
      * constants in the transport packages, which this package cannot reference
@@ -372,16 +373,16 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Labels are padded to this width so the colons and values line up in a
+     * <p>Labels are padded to this width so the colons and values line up in a
      * monospace block. A longer label is written out unchanged.
      */
     private static final int HTML_LABEL_WIDTH = 12;
 
-    /** Pool of spaces used to pad the rendered HTML */
+    /** <p>Pool of spaces used to pad the rendered HTML */
     private static final String HTML_PAD = "            ";
 
     /**
-     * HTML rendering for the console info page: one key-value pair per line,
+     * <p>HTML rendering for the console info page: one key-value pair per line,
      * each side in its own span so the theme can style keys and values apart.
      * Unlike {@link #toString()} this keeps the option keys the log form omits,
      * names them readably, escapes the values, and orders the lines by the name
@@ -415,7 +416,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Appends one {@code <span class=key>label</span> <span
+     * <p>Appends one {@code <span class=key>label</span> <span
      * class=value>value</span>} line, padding the label and escaping the value.
      * There is no punctuation between the two spans - the theme styles the key
      * span, and that styling is what separates the label from the value.
@@ -433,7 +434,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Human-readable name for an option key, or the capitalized key if it is
+     * <p>Human-readable name for an option key, or the capitalized key if it is
      * unknown. Introducer keys are a prefix plus a slot index, so {@code ih0}
      * reads as the {@code ih} name followed by the slot number.
      *
@@ -457,7 +458,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Display label for an option key: MTU uppercased, others capitalized.
+     * <p>Display label for an option key: MTU uppercased, others capitalized.
      *
      * @param key the option key to label
      * @return "MTU" for the mtu key, otherwise the key with its first letter uppercased
@@ -469,7 +470,7 @@ public class RouterAddress extends DataStructureImpl {
     }
 
     /**
-     * Options omitted from {@link #toString()} as debugging detail.
+     * <p>Options omitted from {@link #toString()} as debugging detail.
      *
      * @param key the option key to test
      * @return true for the host, port, i, s, v, caps and pq keys, which are hidden

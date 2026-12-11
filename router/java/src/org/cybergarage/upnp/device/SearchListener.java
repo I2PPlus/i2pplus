@@ -8,7 +8,7 @@ package org.cybergarage.upnp.device;
 import org.cybergarage.upnp.ssdp.*;
 
 /**
- * Interface for receiving SSDP search request messages.
+ * <p>Interface for receiving SSDP search request messages.
  *
  * <p>This interface defines the contract for objects that wish to receive SSDP M-SEARCH messages
  * from UPnP control points. It provides a callback mechanism for handling incoming device discovery
@@ -31,7 +31,7 @@ import org.cybergarage.upnp.ssdp.*;
  */
 public interface SearchListener {
     /**
-     * Called when an SSDP search request is received from a UPnP control point.
+     * <p>Called when an SSDP search request is received from a UPnP control point.
      *
      * @param ssdpPacket received SSDP packet containing search request data
      */

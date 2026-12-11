@@ -14,7 +14,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Where the context puts its regenerable caches and what the news fetcher leaves
+ * <p>Where the context puts its regenerable caches and what the news fetcher leaves
  * behind. Both used to be loose in the data directory, among the config files; each
  * is in a directory of its own now, and each file is named by a name rather than a
  * path, so the directory decides where it lives. The cache resolver also has to keep
@@ -29,18 +29,18 @@ import org.junit.rules.TemporaryFolder;
 public class CacheDirTest {
 
     /**
-     * Runs the cache and feed directory cases; it holds no state.
+     * <p>Runs the cache and feed directory cases; it holds no state.
      */
     public CacheDirTest() {}
 
     /**
-     * Holds the directory used as the config dir.
+     * <p>Holds the directory used as the config dir.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * With nothing configured, the cache dir is a cache/ under the router dir, and it
+     * <p>With nothing configured, the cache dir is a cache/ under the router dir, and it
      * is created when something first asks for it rather than at construction - only
      * a router doing reverse lookups, drawing graphs or blocking HTTP clients needs
      * it.
@@ -57,7 +57,7 @@ public class CacheDirTest {
     }
 
     /**
-     * The feed dir is a feed/ under the router dir, created on first call, and it is
+     * <p>The feed dir is a feed/ under the router dir, created on first call, and it is
      * not the same directory as the cache - the fetched blocklist is enforced, not
      * recomputed.
      */
@@ -73,7 +73,7 @@ public class CacheDirTest {
     }
 
     /**
-     * A configured location wins over the default, which is how an operator keeps the
+     * <p>A configured location wins over the default, which is how an operator keeps the
      * caches on another filesystem, and how the test harnesses point them somewhere
      * harmless.
      *
@@ -94,7 +94,7 @@ public class CacheDirTest {
     }
 
     /**
-     * A cache file named by a bare name resolves in the cache directory, which is
+     * <p>A cache file named by a bare name resolves in the cache directory, which is
      * where the writers put them now.
      */
     @Test
@@ -107,7 +107,7 @@ public class CacheDirTest {
     }
 
     /**
-     * A cache file an un-migrated install still has loose in the data directory keeps
+     * <p>A cache file an un-migrated install still has loose in the data directory keeps
      * resolving where it is, so a router does not start its reverse lookups or its
      * build records from an empty cache before the layout pass has run.
      *
@@ -125,7 +125,7 @@ public class CacheDirTest {
     }
 
     /**
-     * A feed file resolves in the feed directory, and a value that carries a path of
+     * <p>A feed file resolves in the feed directory, and a value that carries a path of
      * its own is used as given. There is no fallback to the data directory: the feed
      * files sat under <code>docs/</code>, and the layout pass moves them.
      */
@@ -139,7 +139,7 @@ public class CacheDirTest {
     }
 
     /**
-     * Neither resolver invents a location for a name that is not there.
+     * <p>Neither resolver invents a location for a name that is not there.
      */
     @Test
     public void noNameMeansNoFile() {
@@ -151,7 +151,7 @@ public class CacheDirTest {
     }
 
     /**
-     * A context whose data directory is the temporary folder, with the logger pointed
+     * <p>A context whose data directory is the temporary folder, with the logger pointed
      * at a file that does not exist so no log is written next to the fixtures.
      *
      * @param extra additional properties, may be null

@@ -14,7 +14,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.SigningPublicKey;
 
 /**
- * Unit tests for how {@link DSAEngine} names the key and the data of a signature
+ * <p>Unit tests for how {@link DSAEngine} names the key and the data of a signature
  * that did not verify - {@link DSAEngine#verifyFailureMessage} and
  * {@link DSAEngine#keyFingerprint(SigningPublicKey)}.
  * <p>The line used to print the key as a bracketed six characters of Base 64. The
@@ -28,15 +28,15 @@ import net.i2p.data.SigningPublicKey;
 public class DSAEngineVerifyFailureLogTest {
 
     /**
-     * Tests the wording of the signature-verification failure line.
+     * <p>Tests the wording of the signature-verification failure line.
      */
     public DSAEngineVerifyFailureLogTest() {}
 
-    /** A key of the type a modern router signs its RouterInfo with. */
+    /** <p>A key of the type a modern router signs its RouterInfo with. */
     private static final SigType TYPE = SigType.EdDSA_SHA512_Ed25519;
 
     /**
-     * The fingerprint is eight characters of the Base 64 of the key's SHA-256 -
+     * <p>The fingerprint is eight characters of the Base 64 of the key's SHA-256 -
      * stable per key, so two failures naming one key can be matched, and two keys
      * are visibly different.
      */
@@ -54,7 +54,7 @@ public class DSAEngineVerifyFailureLogTest {
     }
 
     /**
-     * The same key always fingerprints the same, and a different key does not -
+     * <p>The same key always fingerprints the same, and a different key does not -
      * otherwise the line cannot tell one failing peer from another.
      */
     @Test
@@ -74,7 +74,7 @@ public class DSAEngineVerifyFailureLogTest {
     }
 
     /**
-     * Nothing in the line is bracketed, so the log viewer cannot turn the key into
+     * <p>Nothing in the line is bracketed, so the log viewer cannot turn the key into
      * a link to a router or a lease set that does not exist.
      */
     @Test
@@ -90,7 +90,7 @@ public class DSAEngineVerifyFailureLogTest {
     }
 
     /**
-     * The signed size carries its unit, and the signature type names the check
+     * <p>The signed size carries its unit, and the signature type names the check
      * that failed, so the line reads without the source open.
      */
     @Test
@@ -104,7 +104,7 @@ public class DSAEngineVerifyFailureLogTest {
     }
 
     /**
-     * A key with no data still produces a line. The hash of no data is null, and
+     * <p>A key with no data still produces a line. The hash of no data is null, and
      * the old code called a method on it while building the message, so the
      * failure that was being reported was replaced by a NullPointerException from
      * the logging itself.

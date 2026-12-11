@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Pins the self-connect predicate behind the guard in
+ * <p>Pins the self-connect predicate behind the guard in
  * {@link PeerCoordinator#addPeer(Peer)}: the tracker, PEX and the DHT all report
  * our own destination back to us while we are in the swarm, so the predicate has
  * to refuse a hash it does not know rather than treat two unknowns as a match,
@@ -20,7 +20,7 @@ import net.i2p.data.Hash;
 public class PeerSelfCandidateTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the predicate under test is static and carries no state.
      *
      * @since 0.9.72+
@@ -28,7 +28,7 @@ public class PeerSelfCandidateTest {
     public PeerSelfCandidateTest() {}
 
     /**
-     * 32-byte destination hash stand-in with every byte set to the given value.
+     * <p>32-byte destination hash stand-in with every byte set to the given value.
      *
      * @param val the byte value written into all 32 bytes
      * @return the 32-byte stand-in hash, every byte set to val
@@ -40,7 +40,7 @@ public class PeerSelfCandidateTest {
     }
 
     /**
-     * Two known hashes of one destination match, so the peer is dropped before a
+     * <p>Two known hashes of one destination match, so the peer is dropped before a
      * socket is opened.
      */
     @Test
@@ -49,7 +49,7 @@ public class PeerSelfCandidateTest {
     }
 
     /**
-     * Two known destinations that differ do not match, not even when one is a
+     * <p>Two known destinations that differ do not match, not even when one is a
      * prefix of the other.
      */
     @Test
@@ -60,7 +60,7 @@ public class PeerSelfCandidateTest {
     }
 
     /**
-     * A hash we do not know is never a match. Both sides unknown is the case that
+     * <p>A hash we do not know is never a match. Both sides unknown is the case that
      * matters: the array-equality helper reports two nulls as equal, and reading
      * that as "this peer is us" would drop every peer whose destination has not
      * been resolved yet.
@@ -73,7 +73,7 @@ public class PeerSelfCandidateTest {
     }
 
     /**
-     * A zero-length hash is a value of the wrong size, not our own destination.
+     * <p>A zero-length hash is a value of the wrong size, not our own destination.
      */
     @Test
     public void testEmptyHashIsNotSelf() {

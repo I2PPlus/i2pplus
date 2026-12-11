@@ -9,7 +9,7 @@ import java.util.Locale;
 import net.i2p.util.RandomSource;
 
 /**
- * This class represents a NTP message, as specified in RFC 2030.  The message
+ * <p>This class represents a NTP message, as specified in RFC 2030.  The message
  * format is compatible with all versions of NTP and SNTP.
  * <p>
  * This class does not support the optional authentication protocol, and
@@ -66,24 +66,24 @@ import net.i2p.util.RandomSource;
 class NtpMessage {
 
     /**
-     * Seconds since Jan. 1 1900 at the pivot: Jan. 19, 1968, halfway through
+     * <p>Seconds since Jan. 1 1900 at the pivot: Jan. 19, 1968, halfway through
      * era 0, the earliest date we can handle, where dates switch from the 21st
      * to the 20th century.
      */
     private static final double SECONDS_PIVOT = 1L << 31;
     /**
-     * Seconds in one NTP era: Feb. 8, 2036, the start of era 1.
+     * <p>Seconds in one NTP era: Feb. 8, 2036, the start of era 1.
      */
     private static final double SECONDS_ERA = 1L << 32;
     /**
-     * Seconds since Jan. 1 1900 at the end: Feb. 26, 2104, halfway through
+     * <p>Seconds since Jan. 1 1900 at the end: Feb. 26, 2104, halfway through
      * era 1, the latest date we can handle, where dates switch back to the
      * 21st century.
      */
     private static final double SECONDS_END = 3L << 31;
 
     /**
-     * This is a two-bit code warning of an impending leap second to be
+     * <p>This is a two-bit code warning of an impending leap second to be
      * inserted/deleted in the last minute of the current day.  Its values
      * may be as follows:
      * <p>
@@ -98,7 +98,7 @@ class NtpMessage {
 
 
     /**
-     * This value indicates the NTP/SNTP version number.  The version number
+     * <p>This value indicates the NTP/SNTP version number.  The version number
      * is 3 for Version 3 (IPv4 only) and 4 for Version 4 (IPv4, IPv6 and OSI).
      * If necessary to distinguish between IPv4, IPv6 and OSI, the
      * encapsulating context must be inspected.
@@ -107,7 +107,7 @@ class NtpMessage {
 
 
     /**
-     * This value indicates the mode, with values defined as follows:
+     * <p>This value indicates the mode, with values defined as follows:
      * <p>
      * Mode     Meaning
      * ----     -------
@@ -128,7 +128,7 @@ class NtpMessage {
 
 
     /**
-     * This value indicates the stratum level of the local clock, with values
+     * <p>This value indicates the stratum level of the local clock, with values
      * defined as follows:
      * <p>
      * Stratum  Meaning
@@ -142,7 +142,7 @@ class NtpMessage {
 
 
     /**
-     * This value indicates the maximum interval between successive messages,
+     * <p>This value indicates the maximum interval between successive messages,
      * in seconds to the nearest power of two. The values that can appear in
      * this field presently range from 4 (16 s) to 14 (16284 s). However, most
      * applications use only the sub-range 6 (64 s) to 10 (1024 s).
@@ -151,7 +151,7 @@ class NtpMessage {
 
 
     /**
-     * This value indicates the precision of the local clock, in seconds to
+     * <p>This value indicates the precision of the local clock, in seconds to
      * the nearest power of two.  The values that normally appear in this field
      * range from -6 for mains-frequency clocks to -20 for microsecond clocks
      * found in some workstations.
@@ -160,7 +160,7 @@ class NtpMessage {
 
 
     /**
-     * This value indicates the total roundtrip delay to the primary reference
+     * <p>This value indicates the total roundtrip delay to the primary reference
      * source, in seconds.  Note that this variable can take on both positive
      * and negative values, depending on the relative time and frequency
      * offsets. The values that normally appear in this field range from
@@ -171,7 +171,7 @@ class NtpMessage {
 
 
     /**
-     * This value indicates the nominal error relative to the primary reference
+     * <p>This value indicates the nominal error relative to the primary reference
      * source, in seconds.  The values  that normally appear in this field
      * range from 0 to several hundred milliseconds.
      */
@@ -179,7 +179,7 @@ class NtpMessage {
 
 
     /**
-     * This is a 4-byte array identifying the particular reference source.
+     * <p>This is a 4-byte array identifying the particular reference source.
      * In the case of NTP Version 3 or Version 4 stratum-0 (unspecified) or
      * stratum-1 (primary) servers, this is a four-character ASCII string, left
      * justified and zero padded to 32 bits. In NTP Version 3 secondary
@@ -216,35 +216,35 @@ class NtpMessage {
 
 
     /**
-     * This is the time at which the local clock was last set or corrected, in
+     * <p>This is the time at which the local clock was last set or corrected, in
      * seconds since 00:00 1-Jan-1900.
      */
     public double referenceTimestamp = 0;
 
 
     /**
-     * This is the time at which the request departed the client for the
+     * <p>This is the time at which the request departed the client for the
      * server, in seconds since 00:00 1-Jan-1900.
      */
     public double originateTimestamp = 0;
 
 
     /**
-     * This is the time at which the request arrived at the server, in seconds
+     * <p>This is the time at which the request arrived at the server, in seconds
      * since 00:00 1-Jan-1900.
      */
     public double receiveTimestamp = 0;
 
 
     /**
-     * This is the time at which the reply departed the server for the client,
+     * <p>This is the time at which the reply departed the server for the client,
      * in seconds since 00:00 1-Jan-1900.
      */
     public final double transmitTimestamp;
 
 
     /**
-     * Parses a new NtpMessage from an array of bytes.
+     * <p>Parses a new NtpMessage from an array of bytes.
      *
      * @param array 48 bytes minimum
      */
@@ -280,7 +280,7 @@ class NtpMessage {
 
 
     /**
-     * A client-mode NtpMessage with the transmit timestamp set to the current time.
+     * <p>A client-mode NtpMessage with the transmit timestamp set to the current time.
      */
     public NtpMessage() {
         // Note that all the other member variables are already set with
@@ -291,7 +291,7 @@ class NtpMessage {
 
 
     /**
-     * This method constructs the data bytes of a raw NTP packet.
+     * <p>This method constructs the data bytes of a raw NTP packet.
      *
      * @return 48 bytes
      */
@@ -334,7 +334,7 @@ class NtpMessage {
 
 
     /**
-     * Returns a string representation of a NtpMessage.
+     * <p>Returns a string representation of a NtpMessage.
      */
     @Override
     public String toString() {
@@ -357,7 +357,7 @@ class NtpMessage {
 
 
     /**
-     * Converts an unsigned byte to a short.  By default, Java assumes that
+     * <p>Converts an unsigned byte to a short.  By default, Java assumes that
      * a byte is signed.
      *
      * @param b the byte to widen
@@ -372,7 +372,7 @@ class NtpMessage {
 
 
     /**
-     * Will read 8 bytes of a message beginning at <code>pointer</code>
+     * <p>Will read 8 bytes of a message beginning at <code>pointer</code>
      * and return it as a double, according to the NTP 64-bit timestamp
      * format.
      * <p>
@@ -396,7 +396,7 @@ class NtpMessage {
 
 
     /**
-     * Encodes a timestamp in the specified position in the message.
+     * <p>Encodes a timestamp in the specified position in the message.
      * <p>
      * 2036-compliant as of 0.9.50.
      * Timestamps before 1968 will be encoded as Jan. 1968.
@@ -449,13 +449,13 @@ class NtpMessage {
 
 
     /**
-     * Returns a timestamp (number of seconds since 00:00 1-Jan-1900) as a
+     * <p>Returns a timestamp (number of seconds since 00:00 1-Jan-1900) as a
      * formatted date/time string.
      */
     private static final ThreadLocal<DateFormat> _DATE_FORMAT = ThreadLocal.withInitial(() -> new SimpleDateFormat("dd-MMM-yyyy HH:mm:ss", Locale.US));
 
     /**
-     * Formats an NTP timestamp for display.
+     * <p>Formats an NTP timestamp for display.
      *
      * @param timestamp the timestamp in seconds since 1900
      * @return the date and time as text
@@ -477,7 +477,7 @@ class NtpMessage {
     }
 
     /**
-     * Convert the reference identifier to a human-readable string.
+     * <p>Convert the reference identifier to a human-readable string.
      *
      * @return non-null, "" if unset
      * @since 0.9.29
@@ -487,7 +487,7 @@ class NtpMessage {
     }
 
     /**
-     * Returns a string representation of a reference identifier according
+     * <p>Returns a string representation of a reference identifier according
      * to the rules set out in RFC 2030.
      *
      * @param ref the 4-byte reference identifier field from the packet

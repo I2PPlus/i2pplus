@@ -8,7 +8,7 @@ import java.util.Arrays;
 import org.junit.Test;
 
 /**
- * Poly1305 is cloned by the ChaChaPoly cipher state, so a clone that shares the
+ * <p>Poly1305 is cloned by the ChaChaPoly cipher state, so a clone that shares the
  * key, nonce and accumulator arrays with its original is a trap: destroying or
  * re-keying either one silently corrupts the other, and absorbing a message into
  * one rewrites the other's partial block. These pin the deep copy, against the
@@ -18,12 +18,12 @@ import org.junit.Test;
  */
 public class Poly1305CloneTest {
 
-    /** RFC 8439 section 2.5.2 key. */
+    /** <p>RFC 8439 section 2.5.2 key. */
     private static final byte[] RFC_KEY =
         hex("85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b");
 
     /**
-     * The implementation itself has to be right before the copy is: the RFC
+     * <p>The implementation itself has to be right before the copy is: the RFC
      * 8439 known-answer tag.
      */
     @Test
@@ -33,7 +33,7 @@ public class Poly1305CloneTest {
     }
 
     /**
-     * Two branches from one partially-absorbed prefix, each finished on its own,
+     * <p>Two branches from one partially-absorbed prefix, each finished on its own,
      * must both match the tag of the whole message. A shared accumulator or block
      * makes the second branch absorb the first branch's bytes.
      *
@@ -63,7 +63,7 @@ public class Poly1305CloneTest {
     }
 
     /**
-     * Re-keying the clone must not replace the original's key - the key lives in
+     * <p>Re-keying the clone must not replace the original's key - the key lives in
      * the r and c arrays, which a shallow clone shares.
      *
      * @throws Exception not expected; {@code clone()} is always supported here
@@ -84,7 +84,7 @@ public class Poly1305CloneTest {
     }
 
     /**
-     * Destroying the clone must leave the original able to finish its own
+     * <p>Destroying the clone must leave the original able to finish its own
      * message - destroy() zeroes nonce, block, h, r, c and t.
      *
      * @throws Exception not expected; {@code clone()} is always supported here
@@ -104,7 +104,7 @@ public class Poly1305CloneTest {
     }
 
     /**
-     * The tag of a whole message, computed by a fresh authenticator.
+     * <p>The tag of a whole message, computed by a fresh authenticator.
      *
      * @param key the 32-byte key
      * @param message the bytes to authenticate

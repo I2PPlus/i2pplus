@@ -15,7 +15,7 @@ import org.eclipse.jetty.servlet.ServletHandler;
 import org.eclipse.jetty.webapp.WebAppContext;
 
 /**
- * Convert foo.jsp to foo_xx.jsp for language xx.
+ * <p>Convert foo.jsp to foo_xx.jsp for language xx.
  * This is appropriate for jsps with large amounts of text.
  * <p>
  * Also, as of 0.8.2, rewrite "/" and "/index.html" to "/index.jsp",
@@ -23,13 +23,13 @@ import org.eclipse.jetty.webapp.WebAppContext;
  *
  */
 public class LocaleWebAppHandler extends HandlerWrapper {
-    /** The router context whose locale is set. */
+    /** <p>The router context whose locale is set. */
     private final I2PAppContext _context;
-    /** The webapp context whose locale is set. */
+    /** <p>The webapp context whose locale is set. */
     private final WebAppContext _wac;
 
     /**
-     * Create handler for localized JSP resolution and Jetty integration.
+     * <p>Create handler for localized JSP resolution and Jetty integration.
      *
      * @param ctx app context supplying the {@code routerconsole.lang} property
      * @param path context path the console is served under
@@ -51,7 +51,7 @@ public class LocaleWebAppHandler extends HandlerWrapper {
     }
 
     /**
-     * Handle foo.jsp by converting to foo_xx.jsp
+     * <p>Handle foo.jsp by converting to foo_xx.jsp
      * for language xx, where xx is the language for the default locale,
      * or as specified in the {@code routerconsole.lang} property.
      * Unless language == "en".
@@ -123,7 +123,7 @@ public class LocaleWebAppHandler extends HandlerWrapper {
     }
 
     /**
-     * Mysteriously removed from Jetty 7.
+     * <p>Mysteriously removed from Jetty 7.
      *
      * @param params the init parameter map to copy to the web app context
      */
@@ -132,7 +132,7 @@ public class LocaleWebAppHandler extends HandlerWrapper {
     }
 
     /**
-     * Copy init params from map to WebAppContext.
+     * <p>Copy init params from map to WebAppContext.
      *
      * @param context the web app context the parameters are copied into
      * @param params the init parameter map to copy from

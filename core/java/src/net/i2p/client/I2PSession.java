@@ -41,7 +41,7 @@ import java.util.Set;
 public interface I2PSession {
 
      /**
-      * Send a new message to the given destination, containing the specified
+      * <p>Send a new message to the given destination, containing the specified
       * payload, returning true if the router feels confident that the message
       * was delivered.
       * <p>
@@ -55,7 +55,7 @@ public interface I2PSession {
      public boolean sendMessage(Destination dest, byte[] payload) throws I2PSessionException;
 
      /**
-      * Send a new message to the given destination, containing the specified
+      * <p>Send a new message to the given destination, containing the specified
       * payload, returning true if the router feels confident that the message
       * was delivered.
       * <p>
@@ -71,7 +71,7 @@ public interface I2PSession {
      public boolean sendMessage(Destination dest, byte[] payload, int offset, int size) throws I2PSessionException;
 
     /**
-     * See I2PSessionMuxedImpl for proto/port details.
+     * <p>See I2PSessionMuxedImpl for proto/port details.
      *
      * @param dest location to send the message
      * @param payload body of the message to be sent (unencrypted)
@@ -85,7 +85,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, int proto, int fromport, int toport) throws I2PSessionException;
 
     /**
-     * End-to-End Crypto is disabled, tags and keys are ignored!
+     * <p>End-to-End Crypto is disabled, tags and keys are ignored!
      * <p>
      * Like sendMessage above, except the key used and the tags sent are exposed to the
      * application.  <p>
@@ -119,7 +119,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, SessionKey keyUsed, Set<SessionTag> tagsSent) throws I2PSessionException;
 
     /**
-     * End-to-End Crypto is disabled, tags and keys are ignored.
+     * <p>End-to-End Crypto is disabled, tags and keys are ignored.
      *
      * @param dest location to send the message
      * @param payload body of the message to be sent (unencrypted)
@@ -133,7 +133,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, int offset, int size, SessionKey keyUsed, Set<SessionTag> tagsSent) throws I2PSessionException;
 
     /**
-     * End-to-End Crypto is disabled, tags and keys are ignored.
+     * <p>End-to-End Crypto is disabled, tags and keys are ignored.
      *
      * @param dest location to send the message
      * @param payload body of the message to be sent (unencrypted)
@@ -149,7 +149,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, int offset, int size, SessionKey keyUsed, Set<SessionTag> tagsSent, long expire) throws I2PSessionException;
 
     /**
-     * See I2PSessionMuxedImpl for proto/port details.
+     * <p>See I2PSessionMuxedImpl for proto/port details.
      * End-to-End Crypto is disabled, tags and keys are ignored.
      *
      * @param dest location to send the message
@@ -173,7 +173,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, int offset, int size, SessionKey keyUsed, Set<SessionTag> tagsSent, int proto, int fromPort, int toPort) throws I2PSessionException;
 
     /**
-     * See I2PSessionMuxedImpl for proto/port details.
+     * <p>See I2PSessionMuxedImpl for proto/port details.
      * End-to-End Crypto is disabled, tags and keys are ignored.
      *
      * @param dest location to send the message
@@ -198,7 +198,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, int offset, int size, SessionKey keyUsed, Set<SessionTag> tagsSent, long expire, int proto, int fromPort, int toPort) throws I2PSessionException;
 
     /**
-     * See I2PSessionMuxedImpl for proto/port details.
+     * <p>See I2PSessionMuxedImpl for proto/port details.
      * End-to-End Crypto is disabled, tags and keys are ignored.
      *
      * @param dest location to send the message
@@ -224,7 +224,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, int offset, int size, SessionKey keyUsed, Set<SessionTag> tagsSent, long expire, int proto, int fromPort, int toPort, int flags) throws I2PSessionException;
 
     /**
-     * See I2PSessionMuxedImpl for proto/port details.
+     * <p>See I2PSessionMuxedImpl for proto/port details.
      * See SendMessageOptions for option details.
      *
      * @param dest location to send the message
@@ -247,7 +247,7 @@ public interface I2PSession {
     public boolean sendMessage(Destination dest, byte[] payload, int offset, int size, int proto, int fromPort, int toPort, SendMessageOptions options) throws I2PSessionException;
 
     /**
-     * Send a message and request an asynchronous notification of delivery status.
+     * <p>Send a message and request an asynchronous notification of delivery status.
      * Notifications will be delivered at least up to the expiration specified in the options,
      * or 60 seconds if not specified.
      * <p>
@@ -275,7 +275,7 @@ public interface I2PSession {
     public long sendMessage(Destination dest, byte[] payload, int offset, int size, int proto, int fromPort, int toPort, SendMessageOptions options, SendMessageStatusListener listener) throws I2PSessionException;
 
     /**
-     * Receive a message that the router has notified the client about, returning
+     * <p>Receive a message that the router has notified the client about, returning
      * the payload.
      * This may only be called once for a given msgId (until the counter wraps).
      *
@@ -286,7 +286,7 @@ public interface I2PSession {
      public byte[] receiveMessage(int msgId) throws I2PSessionException;
 
     /**
-     * Throw away the received message, we don't want it.
+     * <p>Throw away the received message, we don't want it.
      * Use instead of {@link #receiveMessage} to avoid gunzip overhead.
      *
      * @param msgId message whose payload should be dropped rather than returned
@@ -295,7 +295,7 @@ public interface I2PSession {
     public void discardMessage(int msgId);
 
     /**
-     * Instruct the router that the message received was abusive (including how
+     * <p>Instruct the router that the message received was abusive (including how
      * abusive on a 1-100 scale) in the hopes the router can do something to
      * minimize receiving abusive messages like that in the future.
      * <p>
@@ -308,7 +308,7 @@ public interface I2PSession {
      public void reportAbuse(int msgId, int severity) throws I2PSessionException;
 
     /**
-     * Instruct the I2PSession where it should send event notifications
+     * <p>Instruct the I2PSession where it should send event notifications
      * <p>
      * WARNING: It is recommended that you use a method that specifies the protocol and ports.
      *
@@ -317,14 +317,14 @@ public interface I2PSession {
     public void setSessionListener(I2PSessionListener lsnr);
 
     /**
-     * Tear down the session and release any resources.
+     * <p>Tear down the session and release any resources.
      *
      * @throws I2PSessionException declared but never thrown; errors are logged instead
      */
      public void destroySession() throws I2PSessionException;
 
     /**
-     * Add a subsession.
+     * <p>Add a subsession.
      *
      * @param privateKeyStream null for transient, if non-null must have same encryption keys as primary session
      * @param opts subsession options if any, may be null
@@ -336,7 +336,7 @@ public interface I2PSession {
     public I2PSession addSubsession(InputStream privateKeyStream, Properties opts) throws I2PSessionException;
 
     /**
-     * Remove a subsession.
+     * <p>Remove a subsession.
      *
      * @param session the subsession to remove
      * @since 0.9.21
@@ -344,7 +344,7 @@ public interface I2PSession {
     public void removeSubsession(I2PSession session);
 
     /**
-     * Get the list of subsessions.
+     * <p>Get the list of subsessions.
      *
      * @return a list of subsessions, non-null, does not include the primary session
      * @since 0.9.21
@@ -352,7 +352,7 @@ public interface I2PSession {
     public List<I2PSession> getSubsessions();
 
     /**
-     * Actually connect the session and start receiving/sending messages.
+     * <p>Actually connect the session and start receiving/sending messages.
      * Connecting a primary session will not automatically connect subsessions.
      * Connecting a subsession will automatically connect the primary session
      * if not previously connected.
@@ -363,14 +363,14 @@ public interface I2PSession {
      public void connect() throws I2PSessionException;
 
      /**
-      * Have we closed the session?
+      * <p>Have we closed the session?
       *
       * @return true if the session is closed, OR {@link #connect()} has not been called yet
       */
      public boolean isClosed();
 
      /**
-      * Retrieve the Destination this session serves as the endpoint for.
+      * <p>Retrieve the Destination this session serves as the endpoint for.
       * Returns null if no destination is available.
       *
       * @return the Destination, or null
@@ -378,7 +378,7 @@ public interface I2PSession {
      public Destination getMyDestination();
 
      /**
-      * Retrieve the decryption PrivateKey associated with the Destination.
+      * <p>Retrieve the decryption PrivateKey associated with the Destination.
       * Obsolete — retained for PrivateKeyFile compatibility.
       *
       * @return the decryption key
@@ -386,7 +386,7 @@ public interface I2PSession {
      public PrivateKey getDecryptionKey();
 
      /**
-      * Retrieve the signing SigningPrivateKey associated with the Destination.
+      * <p>Retrieve the signing SigningPrivateKey associated with the Destination.
       * As of 0.9.38, this will be the transient key if offline signed.
       *
       * @return the signing key
@@ -394,7 +394,7 @@ public interface I2PSession {
      public SigningPrivateKey getPrivateKey();
 
      /**
-      * Does this session have offline and transient keys?
+      * <p>Does this session have offline and transient keys?
       *
       * @return true if offline
       * @since 0.9.38
@@ -402,7 +402,7 @@ public interface I2PSession {
      public boolean isOffline();
 
     /**
-     * Get the offline expiration.
+     * <p>Get the offline expiration.
      *
      * @return Java time (ms) or 0 if not initialized or does not have offline keys
      * @since 0.9.38
@@ -410,7 +410,7 @@ public interface I2PSession {
     public long getOfflineExpiration();
 
     /**
-     * Get the offline signature.
+     * <p>Get the offline signature.
      *
      * @return null on error or if not initialized or does not have offline keys
      * @since 0.9.38
@@ -418,7 +418,7 @@ public interface I2PSession {
      public Signature getOfflineSignature();
 
      /**
-      * Get the transient signing public key.
+      * <p>Get the transient signing public key.
       *
       * @return null on error or if not initialized or does not have offline keys
       * @since 0.9.38
@@ -426,7 +426,7 @@ public interface I2PSession {
      public SigningPublicKey getTransientSigningPublicKey();
 
     /**
-     * Lookup a Destination by Hash.
+     * <p>Lookup a Destination by Hash.
      * Blocking. Waits a max of 10 seconds by default.
      *
      * @param h the hash to look up
@@ -436,7 +436,7 @@ public interface I2PSession {
      public Destination lookupDest(Hash h) throws I2PSessionException;
 
      /**
-      * Lookup a Destination by Hash.
+      * <p>Lookup a Destination by Hash.
       * Blocking.
       *
       * @param h the hash to look up
@@ -448,7 +448,7 @@ public interface I2PSession {
      public Destination lookupDest(Hash h, long maxWait) throws I2PSessionException;
 
      /**
-      * Ask the router to lookup a Destination by host name.
+      * <p>Ask the router to lookup a Destination by host name.
       * Blocking. Waits a max of 10 seconds by default.
       * <p>
       * This only makes sense for a b32 hostname, OR outside router context.
@@ -503,7 +503,7 @@ public interface I2PSession {
      public Destination lookupDest(String name) throws I2PSessionException;
 
      /**
-      * Ask the router to lookup a Destination by host name.
+      * <p>Ask the router to lookup a Destination by host name.
       * Blocking. See above for details.
       *
       * @param name the hostname to look up
@@ -515,7 +515,7 @@ public interface I2PSession {
      public Destination lookupDest(String name, long maxWait) throws I2PSessionException;
 
     /**
-     * Ask the router to lookup a Destination by host name.
+     * <p>Ask the router to lookup a Destination by host name.
      * Blocking. See above for details.
      * Same as {@link #lookupDest} but with a failure code in the return value.
      *
@@ -528,7 +528,7 @@ public interface I2PSession {
      public LookupResult lookupDest2(String name, long maxWait) throws I2PSessionException;
 
     /**
-     * Lookup a Destination by hash.
+     * <p>Lookup a Destination by hash.
      * Non-blocking.
      * If the result is cached or there is an immediate failure,
      * the result code will be something other than RESULT_DEFERRED, and the callback will NOT be called.
@@ -543,7 +543,7 @@ public interface I2PSession {
      public LookupResult lookupDest(Hash h, long maxWait, LookupCallback callback) throws I2PSessionException;
 
      /**
-      * Lookup a Destination by hostname.
+      * <p>Lookup a Destination by hostname.
       * Non-blocking.
       * If the result is cached or there is an immediate failure,
       * the result code will be something other than RESULT_DEFERRED, and the callback will NOT be called.
@@ -558,7 +558,7 @@ public interface I2PSession {
      public LookupResult lookupDest(String name, long maxWait, LookupCallback callback) throws I2PSessionException;
 
     /**
-     * Pass updated options to the router.
+     * <p>Pass updated options to the router.
      * Does not remove properties previously present but missing from this options parameter.
      * Fails silently if session is not connected.
      *
@@ -568,7 +568,7 @@ public interface I2PSession {
     public void updateOptions(Properties options);
 
     /**
-     * Current bandwidth limits; blocks until the response arrives.
+     * <p>Current bandwidth limits; blocks until the response arrives.
      *
      * @return int array of [inbound, outbound] Bps, or null on error
      * @throws I2PSessionException if the calling thread is interrupted while waiting
@@ -577,7 +577,7 @@ public interface I2PSession {
      public int[] bandwidthLimits() throws I2PSessionException;
 
     /**
-     * Send blinding info to the router.
+     * <p>Send blinding info to the router.
      *
      * @param bd the blind data
      * @throws I2PSessionException if the router predates 0.9.43 and has no BlindingInfo
@@ -586,7 +586,7 @@ public interface I2PSession {
      public void sendBlindingInfo(BlindData bd) throws I2PSessionException;
 
     /**
-     * Always valid in RouterContext. Returns null if not yet connected in I2PAppContext.
+     * <p>Always valid in RouterContext. Returns null if not yet connected in I2PAppContext.
      *
      * @return null if unknown
      * @since 0.9.46
@@ -594,7 +594,7 @@ public interface I2PSession {
     public String getRouterVersion();
 
     /**
-     * Listen on specified protocol and port.
+     * <p>Listen on specified protocol and port.
      * <p>
      * An existing listener with the same proto and port is replaced.
      * Only the listener with the best match is called back for each message.
@@ -611,7 +611,7 @@ public interface I2PSession {
      public void addSessionListener(I2PSessionListener lsnr, int proto, int port);
 
      /**
-      * Listen on specified protocol and port, and receive notification
+      * <p>Listen on specified protocol and port, and receive notification
       * of proto, fromPort, and toPort for every message.
       *
       * @param l the listener to add
@@ -622,7 +622,7 @@ public interface I2PSession {
      public void addMuxedSessionListener(I2PSessionMuxedListener l, int proto, int port);
 
      /**
-      * Removes the specified listener (only).
+      * <p>Removes the specified listener (only).
       *
       * @param proto 1-254, or PROTO_ANY (0) to match any protocol
       * @param port 1-65535, or PORT_ANY (0) to match any port
@@ -631,7 +631,7 @@ public interface I2PSession {
      public void removeListener(int proto, int port);
 
     /**
-     * Add a listener for tunnel status changes.
+     * <p>Add a listener for tunnel status changes.
      * This is used by the streaming library to react to tunnel failures and removals.
      *
      * @param lsnr the listener to add
@@ -640,7 +640,7 @@ public interface I2PSession {
     public void addTunnelStatusListener(TunnelStatusListener lsnr);
 
     /**
-     * Remove a tunnel status listener.
+     * <p>Remove a tunnel status listener.
      *
      * @param lsnr the listener to remove
      * @since 0.9.69
@@ -648,7 +648,7 @@ public interface I2PSession {
     public void removeTunnelStatusListener(TunnelStatusListener lsnr);
 
     /**
-     * Force immediate tunnel rebuild.
+     * <p>Force immediate tunnel rebuild.
      * This triggers the tunnel pool to build new tunnels to replace failed ones.
      * Useful when a connection fails and we want to ensure fresh tunnels before retry.
      *
@@ -657,7 +657,7 @@ public interface I2PSession {
     public void rebuildTunnels();
 
     /**
-     * Switch to a new tunnel for this session.
+     * <p>Switch to a new tunnel for this session.
      * This forces the session to abandon its current tunnels and acquire fresh ones.
      * Useful when connections are failing and we need to switch to better tunnels.
      *
@@ -667,7 +667,7 @@ public interface I2PSession {
     public boolean switchToNewTunnel();
 
     /**
-     * Get the tunnel IDs currently in use by this session.
+     * <p>Get the tunnel IDs currently in use by this session.
      * This allows the streaming library to track which tunnels are being used
      * and react when those specific tunnels are removed.
      *
@@ -677,18 +677,18 @@ public interface I2PSession {
     public TunnelPair getCurrentTunnelPair();
 
 /**
- * Simple holder for tunnel pair information.
+ * <p>Simple holder for tunnel pair information.
  *
  * @since 0.9.69+
  */
     public static class TunnelPair {
-        /** The tunnel messages arrive on. */
+        /** <p>The tunnel messages arrive on. */
         private final TunnelId _inboundTunnelId;
-        /** The tunnel messages are sent on. */
+        /** <p>The tunnel messages are sent on. */
         private final TunnelId _outboundTunnelId;
 
         /**
-         * Inbound tunnel ID.
+         * <p>Inbound tunnel ID.
          * @param inbound inbound tunnel ID
          * @param outbound outbound tunnel ID
          */
@@ -698,24 +698,24 @@ public interface I2PSession {
         }
 
         /**
-         * Inbound tunnel for this pair.
+         * <p>Inbound tunnel for this pair.
          * @return the inbound tunnel ID
          */
         public TunnelId getInboundTunnelId() { return _inboundTunnelId; }
         /**
-         * Outbound tunnel for this pair.
+         * <p>Outbound tunnel for this pair.
          * @return the outbound tunnel ID
          */
         public TunnelId getOutboundTunnelId() { return _outboundTunnelId; }
         /**
-         * Whether neither tunnel is set.
+         * <p>Whether neither tunnel is set.
          * @return true if both tunnel IDs are null
          */
         public boolean isEmpty() { return _inboundTunnelId == null && _outboundTunnelId == null; }
     }
 
     /**
-     * Tunnel IDs actively in use by this session.
+     * <p>Tunnel IDs actively in use by this session.
      * Called by the streaming library when it learns which tunnels are being used.
      *
      * @param pair the tunnel pair in use
@@ -723,29 +723,29 @@ public interface I2PSession {
      */
     public void setCurrentTunnelPair(TunnelPair pair);
 
-    /** Any port. */
+    /** <p>Any port. */
     public static final int PORT_ANY = 0;
-    /** Unspecified port. */
+    /** <p>Unspecified port. */
     public static final int PORT_UNSPECIFIED = 0;
-    /** Any protocol. */
+    /** <p>Any protocol. */
     public static final int PROTO_ANY = 0;
-    /** Unspecified protocol. */
+    /** <p>Unspecified protocol. */
     public static final int PROTO_UNSPECIFIED = 0;
-    /** Streaming protocol. */
+    /** <p>Streaming protocol. */
     public static final int PROTO_STREAMING = 6;
 
-    /** A repliable and signed datagram. */
+    /** <p>A repliable and signed datagram. */
     public static final int PROTO_DATAGRAM = 17;
 
     /**
-     * A raw (unsigned, unrepliable) datagram.
+     * <p>A raw (unsigned, unrepliable) datagram.
      *
      * @since 0.9.2
      */
     public static final int PROTO_DATAGRAM_RAW = 18;
 
     /**
-     * A repliable and signed datagram.
+     * <p>A repliable and signed datagram.
      * See Proposal 163 and datagrams/Datagram2.
      *
      * @since 0.9.66
@@ -753,7 +753,7 @@ public interface I2PSession {
     public static final int PROTO_DATAGRAM2 = 19;
 
     /**
-     * A repliable but unsigned datagram.
+     * <p>A repliable but unsigned datagram.
      * See Proposal 163 and datagrams/Datagram3.
      *
      * @since 0.9.66

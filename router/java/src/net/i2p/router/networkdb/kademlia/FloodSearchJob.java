@@ -11,7 +11,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Base class for flood-based search operations with fallback to Kademlia.
+ * <p>Base class for flood-based search operations with fallback to Kademlia.
  * <p>
  * Implements flood-based search strategy sending queries to floodfill peers.
  * If no successful match is received within the allowed timeout,
@@ -22,33 +22,33 @@ import net.i2p.util.SystemVersion;
  * almost everything. This does NOT extend SearchJob.
  */
 abstract class FloodSearchJob extends JobImpl {
-    /** Class logger. */
+    /** <p>Class logger. */
     protected final Log _log;
-    /** Floodfill network database facade. */
+    /** <p>Floodfill network database facade. */
     protected final FloodfillNetworkDatabaseFacade _facade;
-    /** Target database entry hash being searched. */
+    /** <p>Target database entry hash being searched. */
     protected final Hash _key;
-    /** Callbacks for successful search completion. */
+    /** <p>Callbacks for successful search completion. */
     protected final List<Job> _onFind;
-    /** Callbacks for search failure. */
+    /** <p>Callbacks for search failure. */
     protected final List<Job> _onFailed;
-    /** Deadline after which the search expires. */
+    /** <p>Deadline after which the search expires. */
     protected long _expiration;
-    /** Timeout for the search in milliseconds. */
+    /** <p>Timeout for the search in milliseconds. */
     protected int _timeoutMs;
-    /** Whether the target is a LeaseSet lookup. */
+    /** <p>Whether the target is a LeaseSet lookup. */
     protected final boolean _isLease;
-    /** Remaining flood lookups before fallback to iterative search. */
+    /** <p>Remaining flood lookups before fallback to iterative search. */
     protected final AtomicInteger _lookupsRemaining = new AtomicInteger();
-    /** Whether this search has been marked as completed. */
+    /** <p>Whether this search has been marked as completed. */
     protected volatile boolean _dead;
-    /** System time when this search was created. */
+    /** <p>System time when this search was created. */
     protected final long _created;
-    /** Whether the search completed successfully. */
+    /** <p>Whether the search completed successfully. */
     protected boolean _success;
 
     /**
-     * Prepares a flood search for one key: records the target, the callbacks and the lease-set
+     * <p>Prepares a flood search for one key: records the target, the callbacks and the lease-set
      * flag, then derives the deadline from the requested timeout, applied in full.
      * (IterativeSearchJob extends this class, so any shortening here would halve
      * every iterative search's deadline as well.).
@@ -76,14 +76,14 @@ abstract class FloodSearchJob extends JobImpl {
     }
 
     /**
-     * System time, NOT context time.
+     * <p>System time, NOT context time.
      *
      * @return wall-clock creation time in milliseconds, used for statistics only
      */
     public long getCreated() { return _created; }
 
     /**
-     * Add jobs to an existing search.
+     * <p>Add jobs to an existing search.
      * @param onFind may be null
      * @param onFailed may be null
      * @param timeoutMs search timeout in ms
@@ -109,35 +109,35 @@ abstract class FloodSearchJob extends JobImpl {
     }
 
     /**
-     * Expiration time from the context clock.
+     * <p>Expiration time from the context clock.
      *
      * @return context-clock time in ms at which this search times out
      */
     public long getExpiration() { return _expiration; }
-    /** Max simultaneous flood lookups before fallback. */
+    /** <p>Max simultaneous flood lookups before fallback. */
     protected static final int CONCURRENT_SEARCHES = SystemVersion.isSlow() ? 3 : 5;
     /**
-     * Deprecated, unused, see FOSJ override.
+     * <p>Deprecated, unused, see FOSJ override.
      */
     public void runJob() {
         throw new UnsupportedOperationException("use override");
     }
 
     /**
-     * Deprecated, unused, see FOSJ override.
+     * <p>Deprecated, unused, see FOSJ override.
      * @return the fixed descriptive name {@code "NetDb Search (phase 1)"} of this job
      */
     public String getName() { return "NetDb Search (phase 1)"; }
 
     /**
-     * The database entry hash being searched.
+     * <p>The database entry hash being searched.
      *
      * @return the database entry hash being searched
      */
     public Hash getKey() { return _key; }
 
     /**
-     * The key this search is for, in the form the console log viewer links.
+     * <p>The key this search is for, in the form the console log viewer links.
      * A LeaseSet key and a RouterInfo key are different objects, and the viewer
      * picks which one to link from the form it sees - eight characters of Base 32
      * is read as a lease set, six of Base 64 as a router - so printing a RouterInfo
@@ -151,7 +151,7 @@ abstract class FloodSearchJob extends JobImpl {
     }
 
     /**
-     * {@link #keyTag()} for a caller that does not hold this search, so the lease
+     * <p>{@link #keyTag()} for a caller that does not hold this search, so the lease
      * flag has to be passed in. A null key is a search that was dropped before it
      * had one, and is shown as such.
      *
@@ -166,7 +166,7 @@ abstract class FloodSearchJob extends JobImpl {
     }
 
     /**
-     * Number of lookups remaining after decrementing.
+     * <p>Number of lookups remaining after decrementing.
      *
      * @return number remaining after decrementing
      */
@@ -182,21 +182,21 @@ abstract class FloodSearchJob extends JobImpl {
     }
 
     /**
-     * Number of flood lookups still pending.
+     * <p>Number of flood lookups still pending.
      *
      * @return number of flood lookups still pending
      */
     protected int getLookupsRemaining() { return _lookupsRemaining.get(); }
 
     /**
-     * Deprecated, unused, see FOSJ override.
+     * <p>Deprecated, unused, see FOSJ override.
      */
     void failed() {
         throw new UnsupportedOperationException("use override");
     }
 
     /**
-     * Deprecated, unused, see FOSJ override.
+     * <p>Deprecated, unused, see FOSJ override.
      */
     void success() {
         synchronized(this) {

@@ -10,7 +10,7 @@ import java.io.InputStream;
 import org.junit.Test;
 
 /**
- * Tests for consuming a message body we did not ask for. The body has to be read: the socket
+ * <p>Tests for consuming a message body we did not ask for. The body has to be read: the socket
  * stream inherits <code>InputStream.skip()</code>, which reports that it skipped nothing, so a
  * skip only consumes whatever a buffer happens to hold already and leaves the rest of the body
  * to be parsed as the next message's header.
@@ -19,26 +19,26 @@ import org.junit.Test;
  */
 public class UnwantedBodyDrainTest {
 
-    /** Body size used by both tests, well past any buffer a stream holds. */
+    /** <p>Body size used by both tests, well past any buffer a stream holds. */
     private static final int BODY = 40 * 1024;
 
-    /** The byte that follows the body, the header marker of the next message. */
+    /** <p>The byte that follows the body, the header marker of the next message. */
     private static final int MARKER = 0x09;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public UnwantedBodyDrainTest() {}
 
     /**
-     * A stream that reads normally and cannot skip, which is what the streaming socket stream
+     * <p>A stream that reads normally and cannot skip, which is what the streaming socket stream
      * is: it declares no skip of its own.
      */
     private static class NoSkipStream extends InputStream {
 
-        /** The bytes being handed out. */
+        /** <p>The bytes being handed out. */
         private final ByteArrayInputStream _in;
 
         /**
@@ -68,7 +68,7 @@ public class UnwantedBodyDrainTest {
         }
 
         /**
-         * Reports that nothing was skipped, as {@code InputStream} does.
+         * <p>Reports that nothing was skipped, as {@code InputStream} does.
          *
          * @param n the bytes asked to be skipped
          * @return zero, because nothing is consumed without a read
@@ -80,7 +80,7 @@ public class UnwantedBodyDrainTest {
     }
 
     /**
-     * A body of {@link #BODY} filler bytes followed by the next message's header marker.
+     * <p>A body of {@link #BODY} filler bytes followed by the next message's header marker.
      *
      * @return the bytes of one unwanted message and the start of the next
      */
@@ -92,7 +92,7 @@ public class UnwantedBodyDrainTest {
     }
 
     /**
-     * Reading the body away leaves the stream positioned exactly on the next message.
+     * <p>Reading the body away leaves the stream positioned exactly on the next message.
      *
      * @throws Exception if the body cannot be read
      */
@@ -105,7 +105,7 @@ public class UnwantedBodyDrainTest {
     }
 
     /**
-     * Skipping the same body on the same kind of stream consumes only part of it, which is why
+     * <p>Skipping the same body on the same kind of stream consumes only part of it, which is why
      * the body is read instead: whatever is left is parsed as a header.
      *
      * @throws Exception if the body cannot be read
@@ -121,7 +121,7 @@ public class UnwantedBodyDrainTest {
     }
 
     /**
-     * A stream that ends in the middle of an unwanted body is an error, not a silent
+     * <p>A stream that ends in the middle of an unwanted body is an error, not a silent
      * desync of everything after it.
      *
      * @throws Exception if the stream misbehaves in some other way

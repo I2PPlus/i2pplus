@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Contract tests for the I/O transfer pool's ceiling and growth trigger.
+ * <p>Contract tests for the I/O transfer pool's ceiling and growth trigger.
  *
  * <p>Two properties are pinned, both found by reading the field rather than by a
  * failing test. The ceiling is derived from the heap because a thread blocked for
@@ -23,7 +23,7 @@ import org.junit.Test;
 public class IOPoolSizingTest {
 
     /**
-     * The ceiling is memory-feasible and bounded at both ends. The property is
+     * <p>The ceiling is memory-feasible and bounded at both ends. The property is
      * asserted rather than a number, because the test JVM's heap is not the
      * router's — an 8 GB router yields 2048, a small-heap test runner yields the
      * 1024 clamp. Asserting a figure would pin the suite to one heap size.
@@ -47,7 +47,7 @@ public class IOPoolSizingTest {
     }
 
     /**
-     * The divisor is 4 MB, so a heap grows the ceiling without a code change. On
+     * <p>The divisor is 4 MB, so a heap grows the ceiling without a code change. On
      * the router's 8 GB that is 2048 — an eightfold raise on the old fixed 256,
      * which is what left the pool frozen at the floor while 181 transfers fell
      * back inline. Tested by construction rather than by asserting 2048, because
@@ -69,7 +69,7 @@ public class IOPoolSizingTest {
     }
 
     /**
-     * The Tuner's max must agree with the pool's own ceiling. A policy that can
+     * <p>The Tuner's max must agree with the pool's own ceiling. A policy that can
      * command more than the pool permits strands headroom; one that commands less
      * lets the policy be silently clamped.
      */
@@ -88,7 +88,7 @@ public class IOPoolSizingTest {
     }
 
     /**
-     * Restore the process-wide budget so the value does not leak between tests.
+     * <p>Restore the process-wide budget so the value does not leak between tests.
      *
      * @param v the total I/O transfer thread budget to ask for; the setter clamps it between
      *          IO_THREADS_MIN and IO_THREADS_MAX before rebalancing every tunnel's pool

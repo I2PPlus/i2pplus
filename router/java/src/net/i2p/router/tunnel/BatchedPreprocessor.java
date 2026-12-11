@@ -7,7 +7,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Batching preprocessor that will briefly delay the sending of a message if it
+ * <p>Batching preprocessor that will briefly delay the sending of a message if it
  * doesn't fill up a full tunnel message, in which case it queues up an additional
  * flush task.  This is a very simple threshold algorithm - as soon as there is
  * enough data for a full tunnel message, it is sent. If after the delay there still
@@ -42,15 +42,15 @@ import net.i2p.util.SystemVersion;
  * }.
  */
 class BatchedPreprocessor extends TrivialPreprocessor {
-    /** When the first unsent message was queued, 0 if none. */
+    /** <p>When the first unsent message was queued, 0 if none. */
     private long _pendingSince;
-    /** How long the current batch may still wait, in ms. */
+    /** <p>How long the current batch may still wait, in ms. */
     private long _pendingDelay;
-    /** Name shown in the logs for this preprocessor. */
+    /** <p>Name shown in the logs for this preprocessor. */
     private final String _name;
 
     /**
-     * Fragment number of each flushed message, accumulated over the flush and
+     * <p>Fragment number of each flushed message, accumulated over the flush and
      * reported as one mean sample.  Both stats here were sampled per
      * fragment, which is two stat lookups and two monitors per rate period
      * for every fragment leaving the gateway. Both are means, so one sample
@@ -58,38 +58,38 @@ class BatchedPreprocessor extends TrivialPreprocessor {
      * @since 0.9.71+
      */
     private final RateStatMeanBatch _fragmentationBatch = new RateStatMeanBatch();
-    /** Gateway lifetime of each flushed message, weight = its byte length. */
+    /** <p>Gateway lifetime of each flushed message, weight = its byte length. */
     private final RateStatMeanBatch _writeDelayBatch = new RateStatMeanBatch();
 
-    /** Switch for the verbose batching logs. */
+    /** <p>Switch for the verbose batching logs. */
     private static final boolean DEBUG = false;
 
-    /** Minimum delay even under full pressure (ms) -- avoids busy-wait retry storms. */
+    /** <p>Minimum delay even under full pressure (ms) -- avoids busy-wait retry storms. */
     static final long MIN_FLUSH_DELAY = 2L;
 
-    /** Send batches built in one preprocess pass, recorded only when there was more than one. */
+    /** <p>Send batches built in one preprocess pass, recorded only when there was more than one. */
     static final String STAT_BATCH_COUNT = "tunnel.batchCount";
-    /** Messages still queued because a preprocess pass chose not to flush. */
+    /** <p>Messages still queued because a preprocess pass chose not to flush. */
     static final String STAT_BATCH_DELAY = "tunnel.batchDelay";
-    /** Time left before the delayed flush is due. */
+    /** <p>Time left before the delayed flush is due. */
     static final String STAT_BATCH_DELAY_AMOUNT = "tunnel.batchDelayAmount";
-    /** Messages flushed after waiting, with the time waited as the event duration. */
+    /** <p>Messages flushed after waiting, with the time waited as the event duration. */
     static final String STAT_BATCH_DELAY_SENT = "tunnel.batchDelaySent";
-    /** Messages left queued behind a flush, with the flushed count as the event duration. */
+    /** <p>Messages left queued behind a flush, with the flushed count as the event duration. */
     static final String STAT_BATCH_FLUSH_REMAINING = "tunnel.batchFlushRemaining";
-    /** Tunnel messages sent filled within the batching window. */
+    /** <p>Tunnel messages sent filled within the batching window. */
     static final String STAT_BATCH_FULL = "tunnel.batchFullFragments";
-    /** Messages carried together in one multi-message batch. */
+    /** <p>Messages carried together in one multi-message batch. */
     static final String STAT_BATCH_MULTIPLE = "tunnel.batchMultipleCount";
-    /** Flush delay chosen for the messages then queued. */
+    /** <p>Flush delay chosen for the messages then queued. */
     static final String STAT_BATCH_PENDING_DELAY = "tunnel.batchPendingDelay";
-    /** Buffer and queue pressure the flush delay is scaled by. */
+    /** <p>Buffer and queue pressure the flush delay is scaled by. */
     static final String STAT_BATCH_PRESSURE = "tunnel.batchPressure";
-    /** Bytes of the tunnel message left unused when a short flush was padded out. */
+    /** <p>Bytes of the tunnel message left unused when a short flush was padded out. */
     static final String STAT_BATCH_SMALL = "tunnel.batchSmallFragments";
 
     /**
-     * Register the batching counters this class writes, so
+     * <p>Register the batching counters this class writes, so
      * {@code addRateData()} records real rates instead of discarding the write.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
@@ -151,7 +151,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * Create a new preprocessor for batched tunnel messages.
+     * <p>Create a new preprocessor for batched tunnel messages.
      *
      * @param ctx the router context
      * @param name the preprocessor name
@@ -163,16 +163,16 @@ class BatchedPreprocessor extends TrivialPreprocessor {
         // which calls registerStats() - one instance of this class per tunnel role.
     }
 
-    /** Full preprocessed message size in bytes (1003). */
+    /** <p>Full preprocessed message size in bytes (1003). */
     private static final int FULL_SIZE = PREPROCESSED_SIZE
                                          - IV_SIZE
                                          - 1  // 0x00 ending the padding
                                          - 4; // 4 byte checksum
 
-    /** Not final or private so the test code can adjust. */
+    /** <p>Not final or private so the test code can adjust. */
     static long DEFAULT_DELAY = SystemVersion.isSlow() ? 100 : 20;
     /**
-     * Wait up to this long before sending (flushing) a small tunnel message
+     * <p>Wait up to this long before sending (flushing) a small tunnel message
      * Warning - overridden in {@link BatchedRouterPreprocessor}.
      *
      * @return the send delay in ms
@@ -180,13 +180,13 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     protected long getSendDelay() { return DEFAULT_DELAY; }
 
     /**
-     * If we have this many messages queued that are too small, flush them anyway
+     * <p>If we have this many messages queued that are too small, flush them anyway
      * Even small messages take up about 200 bytes or so.
      */
     private static final int FORCE_BATCH_FLUSH = 5;
 
     /**
-     * If we have this much allocated, flush anyway.
+     * <p>If we have this much allocated, flush anyway.
      * Tune this to trade off padding vs. fragmentation.
      * The lower the value, the more we are willing to send off
      * a tunnel msg that isn't full so the next message can start
@@ -197,11 +197,11 @@ class BatchedPreprocessor extends TrivialPreprocessor {
      */
     private static final int FULL_ENOUGH_SIZE = (FULL_SIZE * 80) / 100;
 
-    /** How long to wait before flushing a queued message. */
+    /** <p>How long to wait before flushing a queued message. */
     @Override
     public long getDelayAmount() { return getDelayAmount(true); }
     /**
-     * Chooses how long the current batch may wait.
+     * <p>Chooses how long the current batch may wait.
      *
      * @param shouldStat true to record the delay in the statistics
      * @return the remaining delay, in ms
@@ -221,7 +221,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * Scale the flush delay inversely with buffer pressure so that
+     * <p>Scale the flush delay inversely with buffer pressure so that
      * near-full buffers flush almost immediately (low latency) while
      * near-empty buffers wait longer (better aggregation).
      * <p>
@@ -266,7 +266,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * Body of {@link #preprocessQueue(List, TunnelGateway.Sender, TunnelGateway.Receiver)},
+     * <p>Body of {@link #preprocessQueue(List, TunnelGateway.Sender, TunnelGateway.Receiver)},
      * split out so the per-flush stat batches are flushed on every return path.
      *
      * @param pending the list of pending messages
@@ -524,7 +524,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * Logs one pass through the send queue. Every caller reports what the pass
+     * <p>Logs one pass through the send queue. Every caller reports what the pass
      * just did to a queue that is normally either empty or normally full, so
      * the whole trace is debug: the counts worth reading without the source
      * open are already in {@code tunnel.batchFull}, {@code tunnel.batchMultiple},
@@ -547,7 +547,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * One queue-state line: the hop, an arrow, what the pass did, then the
+     * <p>One queue-state line: the hop, an arrow, what the pass did, then the
      * measurements. Split out and package-visible so the presentation is
      * testable without a gateway running.
      *
@@ -572,7 +572,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * The queued messages, one house segment each, so a reader can see how much
+     * <p>The queued messages, one house segment each, so a reader can see how much
      * of each message the batch took and how long it has been waiting. The
      * bracketed {@code [0] - 0 / 1400 / 1234} form it replaces named nothing.
      *
@@ -592,7 +592,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * A batch that came back with nothing written to it. The range is dropped -
+     * <p>A batch that came back with nothing written to it. The range is dropped -
      * the caller removes it from the pending list after send() returns - so the
      * line says that, then names the range and the messages it lost. The old
      * line opened with "uh?" and named nothing.
@@ -613,7 +613,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * Preprocess the messages from the pending list, grouping items startAt
+     * <p>Preprocess the messages from the pending list, grouping items startAt
      * through sendThrough (though only part of the last one may be fully
      * sent), delivering them through the sender/receiver.
      *
@@ -671,7 +671,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * Write the fragments out of the pending list onto the target, updating
+     * <p>Write the fragments out of the pending list onto the target, updating
      * each of the Pending message's offsets accordingly.
      *
      * @param pending the list of pending messages

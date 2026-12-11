@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
 
 /**
- * Unit tests for the pure AIMD / reno decisions extracted from
+ * <p>Unit tests for the pure AIMD / reno decisions extracted from
  * {@link PeerState#locked_messageACKed}, {@link PeerState#adjustMTU},
  * {@link PeerState#acked}, {@link PeerState#highestSeqNumAcked} and
  * {@link PeerState#handleFailed}: concurrent-message-limit tuning, send-window
@@ -367,7 +367,7 @@ public class PeerStateCongestionDecisionTest {
     }
 
     /**
-     * A Mockito mock is enough for isTotalFail() (it only null-checks the
+     * <p>A Mockito mock is enough for isTotalFail() (it only null-checks the
      * message, so the real constructor's dependencies are never exercised).
      *
      * @return a non-null {@link OutNetMessage} mock, needed only to pass that null

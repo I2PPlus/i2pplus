@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The address column of a ban-log line, as {@link BanlistRenderer#hasAddress}
+ * <p>The address column of a ban-log line, as {@link BanlistRenderer#hasAddress}
  * reads it.
  * <p>
  * The producer writes the literal UNKNOWN when it has no address at ban time
@@ -20,16 +20,16 @@ import org.junit.Test;
  */
 public class BanlistRendererAddressColumnTest {
 
-    /** Runs the address-column decisions; it holds no state. */
+    /** <p>Runs the address-column decisions; it holds no state. */
     public BanlistRendererAddressColumnTest() {}
 
-    /** A plain IPv4 with a port is what the column is there to carry. */
+    /** <p>A plain IPv4 with a port is what the column is there to carry. */
     @Test
     public void anIPv4WithAPortIsAnAddress() {
         assertTrue(BanlistRenderer.hasAddress("1.2.3.4:5678"));
     }
 
-    /** Both IPv6 forms the log writes are addresses. */
+    /** <p>Both IPv6 forms the log writes are addresses. */
     @Test
     public void anIPv6IsAnAddress() {
         assertTrue(BanlistRenderer.hasAddress("2001:db8::1"));
@@ -37,7 +37,7 @@ public class BanlistRendererAddressColumnTest {
     }
 
     /**
-     * The producer's placeholder is not an address, and this is the case that
+     * <p>The producer's placeholder is not an address, and this is the case that
      * hid the real one: the placeholder row is read first and only a later row
      * carries the address.
      */
@@ -46,14 +46,14 @@ public class BanlistRendererAddressColumnTest {
         assertFalse(BanlistRenderer.hasAddress("UNKNOWN"));
     }
 
-    /** An empty column is the same answer as the placeholder. */
+    /** <p>An empty column is the same answer as the placeholder. */
     @Test
     public void anEmptyColumnIsNotAnAddress() {
         assertFalse(BanlistRenderer.hasAddress(""));
     }
 
     /**
-     * The placeholder is written in one case only, and a peer cannot choose it:
+     * <p>The placeholder is written in one case only, and a peer cannot choose it:
      * a lowercase spelling is a real value from a malformed line, not the
      * producer's marker, so it stays an address.
      */

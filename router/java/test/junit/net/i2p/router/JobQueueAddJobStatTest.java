@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests that {@link JobQueue#addJob(Job)} still reports the same two numbers it
+ * <p>Tests that {@link JobQueue#addJob(Job)} still reports the same two numbers it
  * always reported, now that it feeds them through cached stat handles instead of
  * looking them up by name on every enqueue.
  * <p>
@@ -34,14 +34,14 @@ import org.junit.Test;
  */
 public class JobQueueAddJobStatTest {
 
-    /** Start time far enough ahead that the pumper leaves a scheduled job alone. */
+    /** <p>Start time far enough ahead that the pumper leaves a scheduled job alone. */
     private static final long FUTURE_MS = 10 * 60 * 1000L;
 
     private RouterContext _ctx;
     private JobQueue _queue;
 
     /**
-     * Build a context with its own stat manager and a job queue that has a pumper
+     * <p>Build a context with its own stat manager and a job queue that has a pumper
      * but no runners, so every add stays observable in the queues.
      */
     @Before
@@ -53,7 +53,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * Stop the queue's pumper and scaler.
+     * <p>Stop the queue's pumper and scaler.
      */
     @After
     public void tearDown() {
@@ -63,7 +63,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * The one-minute rate behind a rate stat the queue reports.
+     * <p>The one-minute rate behind a rate stat the queue reports.
      *
      * @param name the stat name as the console sees it
      * @return the 1-minute rate, never null
@@ -77,7 +77,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * Read a private field of the job queue.
+     * <p>Read a private field of the job queue.
      *
      * @param name the private field name on JobQueue
      * @return the field's value
@@ -90,7 +90,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * The core regression: three ready adds feed {@code readyJobs} the ready
+     * <p>The core regression: three ready adds feed {@code readyJobs} the ready
      * count each add saw (0, then 1, then 2) and feed {@code queuedJobs} zero
      * three times, because nothing was scheduled for the future.
      */
@@ -116,7 +116,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * Two future-scheduled adds feed {@code queuedJobs} the size of the scheduled
+     * <p>Two future-scheduled adds feed {@code queuedJobs} the size of the scheduled
      * set after each one (1, then 2) while {@code readyJobs} stays at zero, which
      * is what tells the two stats apart.
      */
@@ -141,7 +141,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * The handles the constructor resolved are the very stats {@link
+     * <p>The handles the constructor resolved are the very stats {@link
      * net.i2p.stat.StatManager} serves by name, so caching them cannot fork the
      * data away from what the console reads.
      *
@@ -156,7 +156,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * A null job never reaches the queues and never reports anything, exactly as
+     * <p>A null job never reaches the queues and never reports anything, exactly as
      * before: the stats must not gain a sample for an add that did not happen.
      */
     @Test
@@ -173,7 +173,7 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * A do-nothing job scheduled for a time far enough ahead that the pumper
+     * <p>A do-nothing job scheduled for a time far enough ahead that the pumper
      * leaves it in the future-scheduled set for the length of the test.
      *
      * @param name the job name
@@ -186,13 +186,13 @@ public class JobQueueAddJobStatTest {
     }
 
     /**
-     * A job with a fixed name that does nothing when run.
+     * <p>A job with a fixed name that does nothing when run.
      */
     private static class NamedJob extends JobImpl {
         private final String _name;
 
         /**
-         * A job with a fixed name, due as soon as it is queued.
+         * <p>A job with a fixed name, due as soon as it is queued.
          *
          * @param ctx the router context
          * @param name the job name reported by getName()

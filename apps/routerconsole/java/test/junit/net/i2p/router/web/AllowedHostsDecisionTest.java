@@ -11,7 +11,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Which host names the console believes, given the addresses it bound to. The
+ * <p>Which host names the console believes, given the addresses it bound to. The
  * defect being pinned is the wildcard bind: a console listening on 0.0.0.0 or ::
  * used to be handed an empty allowlist, and an empty allowlist meant "every Host
  * header is fine", so the DNS-rebinding check was switched off for exactly the
@@ -21,20 +21,20 @@ import org.junit.Test;
  */
 public class AllowedHostsDecisionTest {
 
-    /** The four loopback names every bind is expected to allow. */
+    /** <p>The four loopback names every bind is expected to allow. */
     private static final String[] LOOPBACK = {
         "localhost", "127.0.0.1", "::1", "0:0:0:0:0:0:0:1"
     };
 
     /**
-     * Runs the listen-host decisions; it holds no state.
+     * <p>Runs the listen-host decisions; it holds no state.
      *
      * @since 0.9.72+
      */
     public AllowedHostsDecisionTest() {}
 
     /**
-     * The defect: a wildcard bind widened the set to "anything at all" instead of
+     * <p>The defect: a wildcard bind widened the set to "anything at all" instead of
      * leaving the localhost names and the allowlist in place.
      */
     @Test
@@ -50,7 +50,7 @@ public class AllowedHostsDecisionTest {
     }
 
     /**
-     * A wildcard bind widens which of the router's addresses answer, not which
+     * <p>A wildcard bind widens which of the router's addresses answer, not which
      * names are believed, so an attacker's hostname is still refused.
      */
     @Test
@@ -62,7 +62,7 @@ public class AllowedHostsDecisionTest {
     }
 
     /**
-     * The operator's property is read whatever was bound, and both separators the
+     * <p>The operator's property is read whatever was bound, and both separators the
      * property allows are honoured.
      */
     @Test
@@ -75,7 +75,7 @@ public class AllowedHostsDecisionTest {
     }
 
     /**
-     * An entry written with a port still matches. The header is compared with its
+     * <p>An entry written with a port still matches. The header is compared with its
      * port removed, so an entry that keeps one - the name as it sits in the browser's
      * address bar - is in the set and matches nothing, and the operator who copies it
      * off the URL is refused with no hint why.
@@ -90,7 +90,7 @@ public class AllowedHostsDecisionTest {
     }
 
     /**
-     * A plain loopback bind keeps the names it always kept, so the fix is not a
+     * <p>A plain loopback bind keeps the names it always kept, so the fix is not a
      * change to the ordinary configuration.
      */
     @Test
@@ -103,7 +103,7 @@ public class AllowedHostsDecisionTest {
     }
 
     /**
-     * The bound addresses are carried through, so a console bound to a LAN address
+     * <p>The bound addresses are carried through, so a console bound to a LAN address
      * still answers for the name it was bound to, and the caller's set is left
      * alone.
      */
@@ -116,7 +116,7 @@ public class AllowedHostsDecisionTest {
     }
 
     /**
-     * Nothing configured at all still leaves a usable console rather than an empty
+     * <p>Nothing configured at all still leaves a usable console rather than an empty
      * allowlist.
      */
     @Test
@@ -128,7 +128,7 @@ public class AllowedHostsDecisionTest {
     }
 
     /**
-     * Host names are case-insensitive, so the names are folded as they are stored -
+     * <p>Host names are case-insensitive, so the names are folded as they are stored -
      * an operator who writes the property as "MyRouter.LAN" is not writing a name
      * no header can ever match.
      */

@@ -12,7 +12,7 @@ import net.i2p.data.TunnelId;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Tracks lookup frequency per (peer, tunnel) pair to provide DOS protection
+ * <p>Tracks lookup frequency per (peer, tunnel) pair to provide DOS protection
  * via temporary bans on excessive requesters. Uses burst detection over a
  * 1-second window and sustained-rate threshold over a 30-second sliding window.
  * Maps are size-bounded to prevent memory exhaustion.
@@ -20,42 +20,42 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.59
  */
 class LookupBanHammer {
-    /** The lookup counts, by reply tunnel. */
+    /** <p>The lookup counts, by reply tunnel. */
     private final ConcurrentHashMap<ReplyTunnel, ConcurrentLinkedDeque<Long>> burstTimestamps;
-    /** The banned reply tunnels, by expiry time. */
+    /** <p>The banned reply tunnels, by expiry time. */
     private final ConcurrentHashMap<ReplyTunnel, Long> banExpiration;
 
-    /** Tunnel id standing in for an unknown id. */
+    /** <p>Tunnel id standing in for an unknown id. */
     private static final TunnelId DUMMY_ID = new TunnelId();
-    /** Lookups per window before a peer is banned. */
+    /** <p>Lookups per window before a peer is banned. */
     private static final int MAX_LOOKUPS = 120;
-    /** Interval of the counter cleanup. */
+    /** <p>Interval of the counter cleanup. */
     private static final long CLEAN_TIME = 30 * 1000L;
     /**
-     * Length of the sliding window the lookup counts are measured over. It is
+     * <p>Length of the sliding window the lookup counts are measured over. It is
      * not the cleanup interval: a counter older than this is out of the count
      * whether or not the cleaner has run yet.
      */
     private static final long COUNT_WINDOW_MS = 30 * 1000L;
-    /** Lookups per window counted as a burst. */
+    /** <p>Lookups per window counted as a burst. */
     private static volatile int _burstThreshold = 10;
-    /** Length of the lookup counting window. */
+    /** <p>Length of the lookup counting window. */
     private static final long BURST_WINDOW_MS = 1000L;
-    /** Time a banned peer stays banned. */
+    /** <p>Time a banned peer stays banned. */
     private static final long BAN_DURATION_MS = 5 * 60 * 1000L;
-    /** Most counted tunnels held at once. */
+    /** <p>Most counted tunnels held at once. */
     private static volatile int _maxEntries = 50000;
     /**
-     * Interval between cleanup passes in milliseconds. The first pass is
+     * <p>Interval between cleanup passes in milliseconds. The first pass is
      * scheduled with CLEAN_TIME instead, so this only governs rescheduling
      * and can be retuned at runtime.
      */
     static volatile long _cleanTimeMs = CLEAN_TIME;
 
-    /** Timer cleaning the counters and bans. */
+    /** <p>Timer cleaning the counters and bans. */
     private final Cleaner _cleaner;
 
-    /** Create the tracker maps and schedule the first cleanup pass. */
+    /** <p>Create the tracker maps and schedule the first cleanup pass. */
     LookupBanHammer() {
         burstTimestamps = new ConcurrentHashMap<ReplyTunnel, ConcurrentLinkedDeque<Long>>();
         banExpiration = new ConcurrentHashMap<ReplyTunnel, Long>();
@@ -63,11 +63,11 @@ class LookupBanHammer {
         _cleaner.schedule(CLEAN_TIME);
     }
 
-    /** Stop the periodic cleanup. */
+    /** <p>Stop the periodic cleanup. */
     void cancel() { _cleaner.cancel(); }
 
     /**
-     * Set the cap on tracked (peer, tunnel) pairs, clamped to 1000..200000.
+     * <p>Set the cap on tracked (peer, tunnel) pairs, clamped to 1000..200000.
      * @param max requested cap on the number of tracked pairs
      * @since 0.9.70+
      */
@@ -76,13 +76,13 @@ class LookupBanHammer {
     }
 
     /**
-     * Read the cap last set by {@link #setMaxEntries}.
+     * <p>Read the cap last set by {@link #setMaxEntries}.
      * @return cap on the number of tracked (peer, tunnel) pairs
      */
     static int getMaxEntries() { return _maxEntries; }
 
     /**
-     * Set the cleanup interval, clamped to 5000..120000 ms.
+     * <p>Set the cleanup interval, clamped to 5000..120000 ms.
      * @param ms requested interval between cleanup passes, in milliseconds
      * @since 0.9.70+
      */
@@ -91,7 +91,7 @@ class LookupBanHammer {
     }
 
     /**
-     * Set the burst ban threshold, clamped to 2..100.
+     * <p>Set the burst ban threshold, clamped to 2..100.
      * @param t lookups allowed within the 1-second burst window before a ban is imposed
      * @since 0.9.70+
      */
@@ -100,7 +100,7 @@ class LookupBanHammer {
     }
 
     /**
-     * Read the burst threshold last set by {@link #setBurstThreshold}.
+     * <p>Read the burst threshold last set by {@link #setBurstThreshold}.
      *
      * @return lookups inside the burst window that trigger a ban
      * @since 0.9.72+
@@ -108,7 +108,7 @@ class LookupBanHammer {
     static int getBurstThreshold() { return _burstThreshold; }
 
     /**
-     * Read the lookup count that bans a peer.
+     * <p>Read the lookup count that bans a peer.
      *
      * @return lookups per {@link #getCountWindowMs()} window before a ban
      * @since 0.9.72+
@@ -116,7 +116,7 @@ class LookupBanHammer {
     static int getMaxLookups() { return MAX_LOOKUPS; }
 
     /**
-     * Read the length of the sliding window the lookup counts are measured over.
+     * <p>Read the length of the sliding window the lookup counts are measured over.
      *
      * @return counting window in ms
      * @since 0.9.72+
@@ -124,7 +124,7 @@ class LookupBanHammer {
     static long getCountWindowMs() { return COUNT_WINDOW_MS; }
 
     /**
-     * Read the length of the burst window.
+     * <p>Read the length of the burst window.
      *
      * @return burst window in ms
      * @since 0.9.72+
@@ -132,7 +132,7 @@ class LookupBanHammer {
     static long getBurstWindowMs() { return BURST_WINDOW_MS; }
 
     /**
-     * Record a lookup and check if the requester should be banned.
+     * <p>Record a lookup and check if the requester should be banned.
      * @param key the requesting peer's router hash, one half of the identity a ban is recorded against
      * @param id reply tunnel, or null for direct
      * @return true if currently banned
@@ -155,7 +155,7 @@ class LookupBanHammer {
     }
 
     /**
-     * Check whether the requester has an active ban. Removes expired entries inline.
+     * <p>Check whether the requester has an active ban. Removes expired entries inline.
      *
      * @param rt the reply tunnel whose ban is checked
      * @param now the current time in ms, compared against the ban expiry
@@ -170,7 +170,7 @@ class LookupBanHammer {
     }
 
     /**
-     * Drop the timestamps that have slid out of the counting window.
+     * <p>Drop the timestamps that have slid out of the counting window.
      *
      * @param deque lookup timestamps in ms, oldest first
      * @param now the current time in ms
@@ -181,7 +181,7 @@ class LookupBanHammer {
     }
 
     /**
-     * Count entries in the last 1-second window (newest-first iteration).
+     * <p>Count entries in the last 1-second window (newest-first iteration).
      *
      * @param deque lookup timestamps in ms, counted newest first
      * @param now the current time in ms
@@ -200,7 +200,7 @@ class LookupBanHammer {
     }
 
     /**
-     * Record a ban, evicting the oldest if at capacity. Returns true.
+     * <p>Record a ban, evicting the oldest if at capacity. Returns true.
      *
      * @param rt the reply tunnel to ban
      * @param now the current time in ms, the base of the ban expiry
@@ -214,7 +214,7 @@ class LookupBanHammer {
         return true;
     }
 
-    /** Evict the first available ban entry (the Cleaner handles bulk expiry). */
+    /** <p>Evict the first available ban entry (the Cleaner handles bulk expiry). */
     private void evictOneBan() {
         for (Map.Entry<ReplyTunnel, Long> e : banExpiration.entrySet()) {
             banExpiration.remove(e.getKey());
@@ -222,9 +222,9 @@ class LookupBanHammer {
         }
     }
 
-    /** Periodic cleanup: remove expired bans, prune idle burst trackers, size-bound. */
+    /** <p>Periodic cleanup: remove expired bans, prune idle burst trackers, size-bound. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
-        /** Builds the cleanup timer. */
+        /** <p>Builds the cleanup timer. */
         public Cleaner() { super(SimpleTimer2.getInstance()); }
 
         @Override
@@ -268,17 +268,17 @@ class LookupBanHammer {
         }
     }
 
-    /** (peer, tunnel) key with cached hash. */
+    /** <p>(peer, tunnel) key with cached hash. */
     private static class ReplyTunnel {
-        /** The hash of the peer that replied. */
+        /** <p>The hash of the peer that replied. */
         public final Hash h;
-        /** The tunnel id the reply came through. */
+        /** <p>The tunnel id the reply came through. */
         public final TunnelId id;
-        /** Cached hash code of the pair. */
+        /** <p>Cached hash code of the pair. */
         private final int cachedHash;
 
         /**
-         * Identifies one reply tunnel.
+         * <p>Identifies one reply tunnel.
          *
          * @param h the hash of the peer that replied
          * @param id the tunnel id the reply came through

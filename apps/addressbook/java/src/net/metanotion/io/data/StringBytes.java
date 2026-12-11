@@ -5,7 +5,7 @@ import java.io.UnsupportedEncodingException;
 import net.metanotion.io.Serializer;
 
 /**
- * String serializer using US-ASCII encoding.
+ * <p>String serializer using US-ASCII encoding.
  *
  * <p>Converts between String objects and US-ASCII byte arrays.
  * Only supports 7-bit ASCII characters.</p>
@@ -17,7 +17,7 @@ import net.metanotion.io.Serializer;
  */
 public class StringBytes implements Serializer<String> {
     /**
-     * The codec holds no state - the US-ASCII charset is named on every call - so a bare
+     * <p>The codec holds no state - the US-ASCII charset is named on every call - so a bare
      * instance is ready to serialise.
      */
     public StringBytes() {}

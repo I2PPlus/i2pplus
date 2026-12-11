@@ -5,6 +5,7 @@ import net.i2p.data.PublicKey;
 import net.i2p.data.SessionKey;
 
 /**
+ * <p>
  * Session key with nonce and optional handshake state for ratchet message encryption and decryption operations, supporting nonces up to 65535
  * <p>
  * This is what is returned from {@link net.i2p.router.crypto.ratchet.RatchetTagSet#consume}.
@@ -13,17 +14,17 @@ import net.i2p.data.SessionKey;
  * @since 0.9.44
  */
 class SessionKeyAndNonce extends SessionKey {
-    /** The session's id. */
+    /** <p>The session's id. */
     private final int _id;
-    /** The nonce for the session's next message. */
+    /** <p>The nonce for the session's next message. */
     private final int _nonce;
-    /** The handshake state the keys came from. */
+    /** <p>The handshake state the keys came from. */
     private final HandshakeState _state;
-    /** The remote peer's key, for a reply. */
+    /** <p>The remote peer's key, for a reply. */
     private final PublicKey _remoteKey;
 
     /**
-     * For outbound Existing Session.
+     * <p>For outbound Existing Session.
      *
      * @param data the AEAD session key, handed to the superclass
      * @param nonce message nonce, 0 to 65535
@@ -33,7 +34,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * For inbound Existing Session.
+     * <p>For inbound Existing Session.
      *
      * @param data the AEAD session key, handed to the superclass
      * @param id index of the session within the inbound tag set
@@ -50,7 +51,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * For New Session Replies.
+     * <p>For New Session Replies.
      *
      * @param state the noise handshake state carried over into the new session
      */
@@ -59,7 +60,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * For New Session Replies.
+     * <p>For New Session Replies.
      *
      * @param state the noise handshake state carried over into the new session
      * @param remoteKey the static key of the peer we asked, known to us from the
@@ -75,7 +76,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * For ES, else 0.
+     * <p>For ES, else 0.
      * @return the message nonce in the range 0 to 65535 that this session key
      * is paired with, or 0 when no established session key is held yet
      */
@@ -84,7 +85,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * For inbound ES, else 0.
+     * <p>For inbound ES, else 0.
      *
      * @return the session ID
      * @since 0.9.46
@@ -94,7 +95,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * The peer's static key. Set for inbound ES, and for an NSR from the session
+     * <p>The peer's static key. Set for inbound ES, and for an NSR from the session
      * we started - the reply has not proved a key of its own yet, so this is what
      * we asked. The remote <i>ephemeral</i> key of a handshake is on
      * {@link #getHandshakeState()}.getRemotePublicKey() instead.
@@ -107,7 +108,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * For inbound NSR only, else null.
+     * <p>For inbound NSR only, else null.
      * MUST be cloned before processing NSR.
      * @return the handshake state
      */
@@ -116,7 +117,7 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * The session as log fragments: which kind of session it is, the AEAD key's
+     * <p>The session as log fragments: which kind of session it is, the AEAD key's
      * size, never its bytes, and the nonce the key is paired with. The size is
      * reported so the fragments can be logged on a path a peer triggers.
      * <p>

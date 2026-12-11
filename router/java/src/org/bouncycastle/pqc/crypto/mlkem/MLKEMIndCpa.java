@@ -4,31 +4,31 @@ import java.util.Arrays;
 import org.bouncycastle.util.Util;
 
 /**
- * Indistinguishability under Chosen Plaintext Attack (IND-CPA) security for ML-KEM.
+ * <p>Indistinguishability under Chosen Plaintext Attack (IND-CPA) security for ML-KEM.
  * Provides key generation operations with IND-CPA security guarantees.
  */
 class MLKEMIndCpa
 {
-    /** The engine providing the primitives. */
+    /** <p>The engine providing the primitives. */
     private MLKEMEngine engine;
-    /** The dimension K of the parameter set. */
+    /** <p>The dimension K of the parameter set. */
     private int kyberK;
-    /** Public key size of the IND-CPA scheme. */
+    /** <p>Public key size of the IND-CPA scheme. */
     private int indCpaPublicKeyBytes;
-    /** Size of an uncompressed polynomial vector. */
+    /** <p>Size of an uncompressed polynomial vector. */
     private int polyVecBytes;
-    /** Ciphertext size of the IND-CPA scheme. */
+    /** <p>Ciphertext size of the IND-CPA scheme. */
     private int indCpaBytes;
-    /** Size of a compressed polynomial vector. */
+    /** <p>Size of a compressed polynomial vector. */
     private int polyVecCompressedBytes;
-    /** Size of a compressed polynomial. */
+    /** <p>Size of a compressed polynomial. */
     private int polyCompressedBytes;
 
-    /** The symmetric primitives for the hashing. */
+    /** <p>The symmetric primitives for the hashing. */
     private Symmetric symmetric;
 
     /**
-     * Creates the IND-CPA layer, caching the sizes derived from the engine's parameter set.
+     * <p>Creates the IND-CPA layer, caching the sizes derived from the engine's parameter set.
      * @param engine the parameter set supplying the Kyber constants, sizes and symmetric primitives
      */
     public MLKEMIndCpa(MLKEMEngine engine)
@@ -54,7 +54,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Generates IndCpa Key Pair
+     * <p>Generates IndCpa Key Pair
      *
      * @param d the 32-byte random seed from which the keypair is derived
      * @return KeyPair where each key is represented as bytes
@@ -122,6 +122,7 @@ class MLKEMIndCpa
     }
 
     /**
+     * <p>
      * Encrypts a message under the IND-CPA public key, drawing all noise from the supplied coins.
      * @param publicKeyInput the packed encapsulation key, the compressed key vector then the 32-byte seed
      * @param msg the plaintext to encrypt, KyberIndCpaMsgBytes long
@@ -194,7 +195,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Packs the two parts into the ciphertext.
+     * <p>Packs the two parts into the ciphertext.
      *
      * @param b the vector part
      * @param v the polynomial part
@@ -211,7 +212,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Unpacks the ciphertext into its two parts.
+     * <p>Unpacks the ciphertext into its two parts.
      *
      * @param b the vector part to fill
      * @param v the polynomial part to fill
@@ -227,7 +228,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Packs a public key vector and its seed into the encapsulation key wire format.
+     * <p>Packs a public key vector and its seed into the encapsulation key wire format.
      * @param publicKeyPolyVec the key vector to serialize, filled in by this call
      * @param seed the 32-byte public seed appended after the key vector
      * @return the packed encapsulation key, KyberPublicKeyBytes long
@@ -241,7 +242,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Splits a packed encapsulation key into its key vector and its trailing public seed.
+     * <p>Splits a packed encapsulation key into its key vector and its trailing public seed.
      * @param publicKeyPolyVec the destination for the key vector in the leading bytes, before the seed
      * @param publicKey the packed encapsulation key to split
      * @return the trailing KyberSymBytes-byte public seed
@@ -255,7 +256,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Packs a secret key vector into the decapsulation key wire format.
+     * <p>Packs a secret key vector into the decapsulation key wire format.
      * @param secretKeyPolyVec the decapsulation key vector to serialize
      * @return the packed decapsulation key, KyberIndCpaSecretKeyBytes long
      */
@@ -265,7 +266,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Deserializes a packed decapsulation key into the destination vector.
+     * <p>Deserializes a packed decapsulation key into the destination vector.
      * @param secretKeyPolyVec the destination for the deserialized key vector
      * @param secretKey the packed decapsulation key
      */
@@ -275,12 +276,12 @@ class MLKEMIndCpa
     }
 
     /**
-     * Number of XOF blocks squeezed per matrix entry, computed once in the constructor.
+     * <p>Number of XOF blocks squeezed per matrix entry, computed once in the constructor.
      */
     public final int KyberGenerateMatrixNBlocks;
 
     /**
-     * Expands a 32-byte seed into the KyberK by KyberK public matrix A by rejection sampling.
+     * <p>Expands a 32-byte seed into the KyberK by KyberK public matrix A by rejection sampling.
      * @param aMatrix the KyberK by KyberK matrix to fill, one PolyVec per row
      * @param seed the 32-byte seed absorbed by the XOF to expand the matrix
      * @param transposed true to swap the row and column indices, producing the transposed matrix used by encryption
@@ -324,7 +325,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Fills the polynomial by rejection sampling.
+     * <p>Fills the polynomial by rejection sampling.
      *
      * @param outputBuffer the polynomial to fill
      * @param coeffOff where to start writing coefficients
@@ -359,7 +360,7 @@ class MLKEMIndCpa
     }
 
     /**
-     * Decrypts a ciphertext under the IND-CPA secret key, recovering the plaintext.
+     * <p>Decrypts a ciphertext under the IND-CPA secret key, recovering the plaintext.
      * @param secretKey the packed decapsulation key
      * @param cipherText the packed ciphertext to decrypt
      * @return the recovered plaintext, KyberIndCpaMsgBytes long

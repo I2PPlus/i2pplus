@@ -13,39 +13,39 @@ import net.i2p.router.news.NewsManager;
 import net.i2p.util.SystemVersion;
 
 /**
- * HTML-formatted full news entries.
+ * <p>HTML-formatted full news entries.
  *
  * @since 0.9.23
  */
 public class NewsFeedHelper extends HelperBase {
     /**
-     * Create the helper; the superclass constructor sets up the request context.
+     * <p>Create the helper; the superclass constructor sets up the request context.
      */
     public NewsFeedHelper() {super();}
 
-    /** Index of the first item to show. */
+    /** <p>Index of the first item to show. */
     private int _start;
-    /** How many items to show. */
+    /** <p>How many items to show. */
     private int _limit = 2;
 
     /**
-     * Less than or equal to zero means all.
+     * <p>Less than or equal to zero means all.
      * @param limit less than or equal to zero means all
      */
     public void setLimit(int limit) {_limit = limit;}
     /**
-     * Starting index.
+     * <p>Starting index.
      * @param start the starting index
      */
     public void setStart(int start) {_start = start;}
     /**
-     * Get the formatted HTML entries.
+     * <p>Get the formatted HTML entries.
      * @return non-null, "" if none
      */
     public String getEntries() {return getEntries(_context, _start, _limit, 0);}
 
     /**
-     * Get the formatted HTML entries.
+     * <p>Get the formatted HTML entries.
      *
      * @param ctx the router context
      * @param start the starting index

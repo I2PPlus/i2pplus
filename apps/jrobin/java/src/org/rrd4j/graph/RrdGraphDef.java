@@ -31,7 +31,7 @@ import org.rrd4j.data.IPlottable;
 import org.rrd4j.data.Variable;
 
 /**
- * Class which should be used to define new Rrd4j graph. Once constructed and populated with data
+ * <p>Class which should be used to define new Rrd4j graph. Once constructed and populated with data
  * object of this class should be passed to the constructor of the {@link org.rrd4j.graph.RrdGraph}
  * class which will actually create the graph.
  *
@@ -58,12 +58,14 @@ import org.rrd4j.data.Variable;
 public class RrdGraphDef implements RrdGraphConstants, DataHolder {
 
     /**
+     * <p>
      * Implementations of this class can be used to generate image than can be layered on graph. The
      * can be used for background image, a background image draw on canvas or an overlay image.
      *
      */
     public interface ImageSource {
         /**
+         * <p>
          * A image of the required size that will be applied. If the generated image is too big, it
          * will be clipped before being applied.
          *
@@ -75,15 +77,15 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
         BufferedImage apply(int w, int h) throws IOException;
     }
     /**
-     * FileImageSource class.
+     * <p>FileImageSource class.
      */
 
     private static class FileImageSource implements ImageSource {
-        /** The image file to embed. */
+        /** <p>The image file to embed. */
         private final File imagesource;
 
         /**
-         * Names the image file to embed.
+         * <p>Names the image file to embed.
          *
          * @param imagesource the file's path
          */
@@ -91,7 +93,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
             this.imagesource = new File(imagesource);
         }
         /**
-         * Decode the image file into a BufferedImage.
+         * <p>Decode the image file into a BufferedImage.
          */
 
         public BufferedImage apply(int w, int h) throws IOException {
@@ -99,15 +101,15 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
         }
     }
     /**
-     * UrlImageSource class.
+     * <p>UrlImageSource class.
      */
 
     private static class UrlImageSource implements ImageSource {
-        /** The image URL to embed. */
+        /** <p>The image URL to embed. */
         private final URL imagesource;
 
         /**
-         * Names the image URL to embed.
+         * <p>Names the image URL to embed.
          *
          * @param imagesource where the image is
          */
@@ -115,7 +117,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
             this.imagesource = imagesource;
         }
         /**
-         * Decode the image at the URL into a BufferedImage.
+         * <p>Decode the image at the URL into a BufferedImage.
          */
 
         public BufferedImage apply(int w, int h) throws IOException {
@@ -123,81 +125,81 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
         }
     }
 
-    /** Whether to use {@link RrdDbPool} for accessing RRD files. */
+    /** <p>Whether to use {@link RrdDbPool} for accessing RRD files. */
     boolean poolUsed = DEFAULT_POOL_USAGE_POLICY;
-    /** Optional RrdDbPool instance to use. */
+    /** <p>Optional RrdDbPool instance to use. */
     private RrdDbPool pool = null;
-    /** Whether to enable anti-aliasing for the chart area. */
+    /** <p>Whether to enable anti-aliasing for the chart area. */
     boolean antiAliasing = false;
-    /** Whether to enable text anti-aliasing. */
+    /** <p>Whether to enable text anti-aliasing. */
     boolean textAntiAliasing = false;
     /**
-     * Whether to draw plot lines and areas as smoothed bezier curves rather than steps.
+     * <p>Whether to draw plot lines and areas as smoothed bezier curves rather than steps.
      * Off by default, which preserves the staircase rendering.
      */
     boolean smoothing = false;
-    /** Path to the output image file, or '-' for in-memory only. */
+    /** <p>Path to the output image file, or '-' for in-memory only. */
     String filename = RrdGraphConstants.IN_MEMORY_IMAGE;
-    /** Start and end timestamps for the graph (seconds since epoch). */
+    /** <p>Start and end timestamps for the graph (seconds since epoch). */
     long startTime, endTime;
-    /** Configuration for the time axis grid and labels. */
+    /** <p>Configuration for the time axis grid and labels. */
     TimeAxisSetting timeAxisSetting = null;
-    /** Custom time label format for the x-axis. */
+    /** <p>Custom time label format for the x-axis. */
     TimeLabelFormat timeLabelFormat = null;
-    /** Provider that returns a TimeLabelFormat based on the TimeUnit. */
+    /** <p>Provider that returns a TimeLabelFormat based on the TimeUnit. */
     Function<TimeUnit, Optional<TimeLabelFormat>> formatProvider = s -> Optional.empty();
-    /** Configuration for the value (y) axis grid and labels. */
+    /** <p>Configuration for the value (y) axis grid and labels. */
     ValueAxisSetting valueAxisSetting = null;
-    /** Whether to place Y grid dynamically based on graph Y range. */
+    /** <p>Whether to place Y grid dynamically based on graph Y range. */
     boolean altYGrid = false;
-    /** Whether to turn off minor grid lines. */
+    /** <p>Whether to turn off minor grid lines. */
     boolean noMinorGrid = false;
-    /** Whether to create MRTG-like graph. */
+    /** <p>Whether to create MRTG-like graph. */
     boolean altYMrtg = false;
-    /** Whether to use alternative autoscaling based on actual min/max values. */
+    /** <p>Whether to use alternative autoscaling based on actual min/max values. */
     boolean altAutoscale = false;
-    /** Whether alternative autoscaling affects only the minimum value. */
+    /** <p>Whether alternative autoscaling affects only the minimum value. */
     boolean altAutoscaleMin = false;
-    /** Whether alternative autoscaling affects only the maximum value. */
+    /** <p>Whether alternative autoscaling affects only the maximum value. */
     boolean altAutoscaleMax = false;
-    /** The 10**unitsExponent scaling for y-axis values. */
+    /** <p>The 10**unitsExponent scaling for y-axis values. */
     int unitsExponent = Integer.MAX_VALUE;
-    /** Character width reserved for y-axis labels on the left side. */
+    /** <p>Character width reserved for y-axis labels on the left side. */
     int unitsLength = DEFAULT_UNITS_LENGTH;
-    /** Vertical label displayed on the left side of the graph. */
+    /** <p>Vertical label displayed on the left side of the graph. */
     String verticalLabel = null;
-    /** Width and height of the drawing area within the graph. */
+    /** <p>Width and height of the drawing area within the graph. */
     int width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT;
-    /** Whether to create interlaced or progressive mode image. */
+    /** <p>Whether to create interlaced or progressive mode image. */
     boolean interlaced = false;
-    /** Additional image info format string (printf-like). */
+    /** <p>Additional image info format string (printf-like). */
     String imageInfo = null;
-    /** Image format for the output (e.g., PNG, GIF, JPEG). */
+    /** <p>Image format for the output (e.g., PNG, GIF, JPEG). */
     String imageFormat = DEFAULT_IMAGE_FORMAT;
-    /** Image quality for JPEG images (0F=worst, 1F=best). */
+    /** <p>Image quality for JPEG images (0F=worst, 1F=best). */
     float imageQuality = DEFAULT_IMAGE_QUALITY;
-    /** Background image to render behind the graph. */
+    /** <p>Background image to render behind the graph. */
     ImageSource backgroundImage = null;
-    /** Canvas background image rendered under the plot. */
+    /** <p>Canvas background image rendered under the plot. */
     ImageSource canvasImage = null;
-    /** Overlay image rendered on top of the completed graph. */
+    /** <p>Overlay image rendered on top of the completed graph. */
     ImageSource overlayImage = null;
-    /** Unit string displayed on the y-axis. */
+    /** <p>Unit string displayed on the y-axis. */
     String unit = null;
-    /** Whether to create the graph only if out of date or not existent. */
+    /** <p>Whether to create the graph only if out of date or not existent. */
     boolean lazy = false;
-    /** Lower limit for the graph's y-axis. */
+    /** <p>Lower limit for the graph's y-axis. */
     double minValue = Double.NaN;
-    /** Upper limit for the graph's y-axis. */
+    /** <p>Upper limit for the graph's y-axis. */
     double maxValue = Double.NaN;
-    /** Whether to prevent automatic expansion of axis limits. */
+    /** <p>Whether to prevent automatic expansion of axis limits. */
     boolean rigid = false;
-    /** Base value for magnitude scaling (1000 for network, 1024 for memory). */
+    /** <p>Base value for magnitude scaling (1000 for network, 1024 for memory). */
     double base = DEFAULT_BASE;
-    /** Whether to use logarithmic y-axis scaling. */
+    /** <p>Whether to use logarithmic y-axis scaling. */
     boolean logarithmic = false;
     /**
-     * Paint for standard graph elements indexed by {@link ElementsNames}.
+     * <p>Paint for standard graph elements indexed by {@link ElementsNames}.
      *
      * @since 0.9.71 the array also has an eleventh slot,
      *        {@code RrdGraphConstants#COLOR_SERIES_DASH}, which holds a {@link Float} dash
@@ -220,7 +222,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
             };
 
     /**
-     * Ink length of one dot in a series line, for
+     * <p>Ink length of one dot in a series line, for
      * {@code RrdGraphConstants#COLOR_SERIES_DASH}. Kept out of {@link #colors} so that
      * array stays a {@code Paint[]} for the ten colour indices it has always held.
      * Zero, as a theme's {@code --graph_plotDash:0} states, draws solid instead.
@@ -228,14 +230,14 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     private float seriesDash = RrdGraphConstants.SERIES_DOT;
 
     /**
-     * Stated space after each dot, or zero to derive it from the stroke width.
+     * <p>Stated space after each dot, or zero to derive it from the stroke width.
      *
      * @since 0.9.71
      */
     private float seriesDashGap;
 
     /**
-     * Set the dash length used when a graph carries more than one series.
+     * <p>Set the dash length used when a graph carries more than one series.
      *
      * <p>Zero is a request for a solid line, the way a theme says "no pattern here".
      * A negative length is nonsense rather than a request, so it is ignored.
@@ -250,7 +252,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Report the dash length set by {@link #setSeriesDash(float)}, which the renderer
+     * <p>Report the dash length set by {@link #setSeriesDash(float)}, which the renderer
      * uses to break up each series line.
      *
      * @return the dash length this graph draws series lines with, zero for a solid line
@@ -259,7 +261,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     public float getSeriesDash() {return seriesDash;}
 
     /**
-     * Set the space drawn after each dot in a dotted series line.
+     * <p>Set the space drawn after each dot in a dotted series line.
      *
      * <p>This is the second half of a CSS {@code --graph_plotDash:1 3} pair. A value that
      * would let the dots merge is raised to the minimum by the renderer rather than
@@ -273,7 +275,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Report the dot spacing set by {@link #setSeriesDashGap(float)}, the second half
+     * <p>Report the dot spacing set by {@link #setSeriesDashGap(float)}, the second half
      * of the CSS {@code --graph_plotDash} pair.
      *
      * @return the stated gap, or zero when the renderer should derive it
@@ -281,17 +283,17 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
      */
     public float getSeriesDashGap() {return seriesDashGap;}
 
-    /** Whether to suppress the legend. */
+    /** <p>Whether to suppress the legend. */
     boolean noLegend = false;
-    /** Whether to render only the graph (height &lt; 64). */
+    /** <p>Whether to render only the graph (height &lt; 64). */
     boolean onlyGraph = false;
-    /** Whether to always render rule legends even if rules are out of bounds. */
+    /** <p>Whether to always render rule legends even if rules are out of bounds. */
     boolean forceRulesLegend = false;
-    /** Title text to display on the graph. */
+    /** <p>Title text to display on the graph. */
     String title = null;
-    /** Suggested time step for processing RRD data. */
+    /** <p>Suggested time step for processing RRD data. */
     long step = 0;
-    /** Array of Font instances for each font tag (default, title, axis, unit, legend, watermark). */
+    /** <p>Array of Font instances for each font tag (default, title, axis, unit, legend, watermark). */
     Font[] fonts =
             new Font[] {
                 DEFAULT_SMALL_FONT, // FONTTAG_DEFAULT
@@ -301,41 +303,42 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
                 DEFAULT_SMALL_FONT, // FONTTAG_LEGEND
                 GATOR_FONT // FONTTAG_WATERMARK
             };
-    /** Whether to draw the x-axis grid. */
+    /** <p>Whether to draw the x-axis grid. */
     boolean drawXGrid = true;
-    /** Whether to draw the y-axis grid. */
+    /** <p>Whether to draw the y-axis grid. */
     boolean drawYGrid = true;
-    /** First day of the week for time axis labels. */
+    /** <p>First day of the week for time axis labels. */
     int firstDayOfWeek = FIRST_DAY_OF_WEEK;
-    /** Locale used for legend formatting. */
+    /** <p>Locale used for legend formatting. */
     Locale locale = Locale.getDefault();
-    /** Time zone used for time axis labels. */
+    /** <p>Time zone used for time axis labels. */
     TimeZone tz = TimeZone.getDefault();
-    /** Signature string displayed on the graph. */
+    /** <p>Signature string displayed on the graph. */
     String signature = "Generated by RRD4J";
-    /** Whether to show the signature on the graph. */
+    /** <p>Whether to show the signature on the graph. */
     boolean showSignature = true;
-    /** Stroke used to draw grid lines. */
+    /** <p>Stroke used to draw grid lines. */
     Stroke gridStroke = GRID_STROKE;
     /**
-     * Stroke used to draw the major grid lines, which a theme may dash differently.
+     * <p>Stroke used to draw the major grid lines, which a theme may dash differently.
      *
      * @since 0.9.71
      */
     Stroke majorGridStroke = GRID_STROKE;
-    /** Stroke used to draw tick marks. */
+    /** <p>Stroke used to draw tick marks. */
     Stroke tickStroke = TICK_STROKE;
-    /** Optional downsampler for improved visual representation. */
+    /** <p>Optional downsampler for improved visual representation. */
     DownSampler downsampler = null;
 
-    /** List of data source definitions for the graph. */
+    /** <p>List of data source definitions for the graph. */
     final List<Source> sources = new ArrayList<>();
-    /** List of comment and print text elements for the graph. */
+    /** <p>List of comment and print text elements for the graph. */
     final List<CommentText> comments = new ArrayList<>();
-    /** List of plot elements (lines, areas, rules, spans) to render. */
+    /** <p>List of plot elements (lines, areas, rules, spans) to render. */
     final List<PlotElement> plotElements = new ArrayList<>();
 
     /**
+     * <p>
      * Creates RrdGraphDef object and sets default time span (default ending time is 'now', default
      * starting time is 'end-1day'.
      *
@@ -347,7 +350,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates RrdGraphDef object.
+     * <p>Creates RrdGraphDef object.
      *
      * @param t1 the start timestamp
      * @param t2 the end timestamp
@@ -363,7 +366,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates new DataProcessor object for the given time duration. The given duration will be
+     * <p>Creates new DataProcessor object for the given time duration. The given duration will be
      * subtracted from current time.
      *
      * @param d duration to subtract.
@@ -376,7 +379,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets the time when the graph should begin. Time in seconds since epoch (1970-01-01) is
+     * <p>Sets the time when the graph should begin. Time in seconds since epoch (1970-01-01) is
      * required. Negative numbers are relative to the current time.
      *
      * @param time Starting time for the graph in seconds since epoch
@@ -390,7 +393,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets the time when the graph should end. Time in seconds since epoch (1970-01-01) is
+     * <p>Sets the time when the graph should end. Time in seconds since epoch (1970-01-01) is
      * required. Negative numbers are relative to the current time.
      *
      * @param time Ending time for the graph in seconds since epoch
@@ -404,7 +407,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets starting and ending time for the for the graph. Timestamps in seconds since epoch are
+     * <p>Sets starting and ending time for the for the graph. Timestamps in seconds since epoch are
      * required. Negative numbers are relative to the current time.
      *
      * @param startTime Starting time in seconds since epoch
@@ -417,7 +420,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets starting and ending time for the for the graph. Timestamps in seconds since epoch are
+     * <p>Sets starting and ending time for the for the graph. Timestamps in seconds since epoch are
      * required.
      *
      * @param timestamps Array of timestamps. The first array item will be chosen for the starting
@@ -428,7 +431,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets RrdDbPool usage policy (defaults to true). If set to true, {@link
+     * <p>Sets RrdDbPool usage policy (defaults to true). If set to true, {@link
      * org.rrd4j.core.RrdDbPool RrdDbPool} will be used to access individual RRD files. If set to
      * false, RRD files will be accessed directly.
      *
@@ -440,7 +443,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Whether a database pool is in use.
+     * <p>Whether a database pool is in use.
      *
      * @since 3.7
      */
@@ -450,7 +453,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * The database pool, if in use.
+     * <p>The database pool, if in use.
      *
      * @since 3.7
      */
@@ -460,7 +463,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Use the given database pool.
+     * <p>Use the given database pool.
      *
      * @since 3.7
      */
@@ -471,7 +474,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets the name of the graph to generate. Since Rrd4j outputs GIFs, PNGs, and JPEGs it's
+     * <p>Sets the name of the graph to generate. Since Rrd4j outputs GIFs, PNGs, and JPEGs it's
      * recommended that the filename end in either .gif, .png or .jpg. Rrd4j does not enforce this,
      * however. If the filename is set to '-' the image will be created only in memory (no file will
      * be created). PNG and GIF formats are recommended but JPEGs should be avoided.
@@ -483,6 +486,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Configures x-axis grid and labels. The x-axis label is quite complex to configure. So if you
      * don't have very special needs, you can rely on the autoconfiguration to get this right.
      *
@@ -546,7 +550,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * It configure the x-axis grid in the same way than {@link #setTimeAxis(int, int, int, int,
+     * <p>It configure the x-axis grid in the same way than {@link #setTimeAxis(int, int, int, int,
      * int, int, int, String)}, but it allows to use a {@link org.rrd4j.graph.TimeLabelFormat} to
      * format the date label.
      *
@@ -581,6 +585,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * This allows to keep the default major and minor grid unit, but with changing only the label
      * formatting, using a {@link org.rrd4j.graph.TimeLabelFormat}
      *
@@ -591,6 +596,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * This allows to keep the default major and minor grid unit, but with changing only the label
      * formatting, that will be formatted differently according to {@link TimeUnit} chosen for the
      * time axis.
@@ -643,7 +649,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets vertical axis grid and labels. Makes vertical grid lines appear at gridStep interval.
+     * <p>Sets vertical axis grid and labels. Makes vertical grid lines appear at gridStep interval.
      * Every labelFactor*gridStep, a major grid line is printed, along with label showing the value
      * of the grid line.
      *
@@ -656,7 +662,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Places Y grid dynamically based on graph Y range. Algorithm ensures that you always have
+     * <p>Places Y grid dynamically based on graph Y range. Algorithm ensures that you always have
      * grid, that there are enough but not too many grid lines and the grid is metric. That is grid
      * lines are placed every 1, 2, 5 or 10 units.
      *
@@ -667,7 +673,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Use this method to turn off minor grid lines (printed by default)
+     * <p>Use this method to turn off minor grid lines (printed by default)
      *
      * @param noMinorGrid true, to turn off, false to turn on (default)
      */
@@ -676,7 +682,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Use this method to request MRTG-like graph (false by default)
+     * <p>Use this method to request MRTG-like graph (false by default)
      *
      * @param altYMrtg true, to create MRTG-like graph, false otherwise (default)
      */
@@ -685,7 +691,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Computes Y range based on function absolute minimum and maximum values. Default algorithm
+     * <p>Computes Y range based on function absolute minimum and maximum values. Default algorithm
      * uses predefined set of ranges. This is good in many cases but it fails miserably when you
      * need to graph something like 260 + 0.001 * sin(x). Default algorithm will use Y range from
      * 250 to 300 and on the graph you will see almost straight line. With --alt-autoscale Y range
@@ -699,7 +705,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Computes Y range based on function absolute minimum and maximum values. Where
+     * <p>Computes Y range based on function absolute minimum and maximum values. Where
      * setAltAutoscale(true) will modify both the absolute maximum AND minimum values, this option
      * will only affect the maximum value. The minimum value, if not defined elsewhere, will be 0.
      * This option can be useful when graphing router traffic when the WAN line uses compression,
@@ -712,7 +718,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Computes Y range based on function absolute minimum and maximum values. Where
+     * <p>Computes Y range based on function absolute minimum and maximum values. Where
      * setAltAutoscale(true) will modify both the absolute maximum AND minimum values, this option
      * will only affect the maximum value. The minimum value, if not defined elsewhere, will be 0.
      * This option can be useful when graphing router traffic when the WAN line uses compression,
@@ -725,7 +731,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets the 10**unitsExponent scaling of the y-axis values. Normally values will be scaled to
+     * <p>Sets the 10**unitsExponent scaling of the y-axis values. Normally values will be scaled to
      * the appropriate units (k, M, etc.). However you may wish to display units always in k (Kilo,
      * 10e3) even if the data is in the M (Mega, 10e6) range for instance. Value should be an
      * integer which is a multiple of 3 between -18 and 18, inclusive. It is the exponent on the
@@ -740,7 +746,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets the character width on the left side of the graph for y-axis values.
+     * <p>Sets the character width on the left side of the graph for y-axis values.
      *
      * @param unitsLength Number of characters on the left side of the graphs reserved for vertical
      *                    axis labels.
@@ -750,6 +756,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets vertical label on the left side of the graph. This is normally used to specify the units
      * used.
      *
@@ -760,7 +767,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets width of the drawing area within the graph. This affects the total size of the image.
+     * <p>Sets width of the drawing area within the graph. This affects the total size of the image.
      *
      * @param width Width of the drawing area.
      */
@@ -769,6 +776,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets height of the drawing area within the graph. This affects the total size of the image.
      *
      * @param height Height of the drawing area.
@@ -778,7 +786,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates interlaced or progressive mode image.
+     * <p>Creates interlaced or progressive mode image.
      *
      * @param interlaced true, if GIF image should be interlaced.
      */
@@ -787,7 +795,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates additional image information. After the image has been created, the graph function
+     * <p>Creates additional image information. After the image has been created, the graph function
      * uses imageInfo format string (printf-like) to create output similar to the {@link
      * #print(String, ConsolFun, String)} function. The format string is supplied with the following
      * parameters: filename, xsize and ysize (in that particular order).
@@ -807,6 +815,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets image format. ImageIO is used to save the image, so any supported format by {@link ImageIO} can
      * be used, and it can be extended using <a
      * href="https://github.com/geosolutions-it/imageio-ext">...</a>.
@@ -818,6 +827,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets background image. ImageIO is used to download, so any supported format by ImageIO can be
      * used, and it can be extended using <a
      * href="https://github.com/geosolutions-it/imageio-ext">...</a>.
@@ -829,6 +839,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets background image. ImageIO is used to download, so any supported format by ImageIO can be
      * used, and it can be extended using <a
      * href="https://github.com/geosolutions-it/imageio-ext">...</a>.
@@ -840,7 +851,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets background image.
+     * <p>Sets background image.
      *
      * @param backgroundImage An {@link ImageSource} that will provides a {@link BufferedImage}
      */
@@ -849,6 +860,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets canvas background image. Canvas image is printed on canvas area, under canvas color and
      * plot. ImageIO is used to download, so any supported format by ImageIO can be used, and it can
      * be extended using <a href="https://github.com/geosolutions-it/imageio-ext">...</a>.
@@ -860,6 +872,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets canvas background image. Canvas image is printed on canvas area, under canvas color and
      * plot. ImageIO is used to download, so any supported format by ImageIO can be used, and it can
      * be extended using <a href="https://github.com/geosolutions-it/imageio-ext">...</a>.
@@ -871,6 +884,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets canvas background image. Canvas image is printed on canvas area, under canvas color and
      * plot.
      *
@@ -881,6 +895,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets overlay image. Overlay image is printed on the top of the image, once it is completely
      * created. ImageIO is used to download, so any supported format by ImageIO can be used, and it
      * can be extended using <a href="https://github.com/geosolutions-it/imageio-ext">...</a>.
@@ -892,6 +907,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets overlay image. Overlay image is printed on the top of the image, once it is completely
      * created. ImageIO is used to download, so any supported format by ImageIO can be used, and it
      * can be extended using <a href="https://github.com/geosolutions-it/imageio-ext">...</a>.
@@ -903,6 +919,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets overlay image. Overlay image is printed on the top of the image, once it is completely
      * created.
      *
@@ -913,7 +930,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets unit to be displayed on y axis. It is wise to use only short units on graph, however.
+     * <p>Sets unit to be displayed on y axis. It is wise to use only short units on graph, however.
      *
      * @param unit Unit description appended to the y-axis label format; null omits it.
      */
@@ -922,7 +939,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates graph only if the current graph is out of date or not existent.
+     * <p>Creates graph only if the current graph is out of date or not existent.
      *
      * @param lazy true, if graph should be 'lazy', false otherwise (default)
      */
@@ -931,6 +948,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets the lower limit of a graph. But rather, this is the maximum lower bound of a graph. For
      * example, the value -100 will result in a graph that has a lower limit of -100 or less. Use
      * this method to expand graphs down.
@@ -942,7 +960,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Defines the value normally located at the upper border of the graph. If the graph contains
+     * <p>Defines the value normally located at the upper border of the graph. If the graph contains
      * higher values, the upper border will move upwards to accommodate these values as well.
      *
      * <p>If you want to define an upper-limit which will not move in any event you have to use
@@ -955,7 +973,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets rigid boundaries mode. Normally Rrd4j will automatically expand the lower and upper
+     * <p>Sets rigid boundaries mode. Normally Rrd4j will automatically expand the lower and upper
      * limit if the graph contains a value outside the valid range. With the <code>true</code>
      * argument you can disable this behavior.
      *
@@ -967,6 +985,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets default base for magnitude scaling. If you are graphing memory (and NOT network traffic)
      * this switch should be set to 1024 so that 1Kb is 1024 byte. For traffic measurement, 1 kb/s
      * is 1000 b/s.
@@ -978,7 +997,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets logarithmic y-axis scaling.
+     * <p>Sets logarithmic y-axis scaling.
      *
      * @param logarithmic true, for logarithmic scaling, false otherwise (default).
      */
@@ -987,6 +1006,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Overrides the colors for the standard elements of the graph. The colorTag must be one of the
      * following constants defined in the {@link org.rrd4j.graph.RrdGraphConstants}: {@link
      * org.rrd4j.graph.RrdGraphConstants#COLOR_BACK COLOR_BACK}ground, {@link
@@ -1013,7 +1033,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Overrides the colors for the standard elements of the graph.
+     * <p>Overrides the colors for the standard elements of the graph.
      *
      * @param colorTag The element to change color.
      * @param color The color of the element.
@@ -1023,7 +1043,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Overrides the colors for the standard elements of the graph by element name. See {@link
+     * <p>Overrides the colors for the standard elements of the graph by element name. See {@link
      * #setColor(int, java.awt.Paint)} for full explanation.
      *
      * @param colorName One of the following strings: "BACK", "CANVAS", "SHADEA", "SHADEB", "GRID",
@@ -1036,7 +1056,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Suppress generation of legend, only render the graph.
+     * <p>Suppress generation of legend, only render the graph.
      *
      * @param noLegend true if graph legend should be omitted. False otherwise (default).
      */
@@ -1045,7 +1065,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Suppresses anything but the graph, works only for height &lt; 64.
+     * <p>Suppresses anything but the graph, works only for height &lt; 64.
      *
      * @param onlyGraph true if only graph should be created, false otherwise (default).
      */
@@ -1054,6 +1074,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Force the generation of HRULE and VRULE legend even if those HRULE or VRULE will not be drawn
      * because out of graph boundaries.
      *
@@ -1065,7 +1086,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Defines a title to be written into the graph.
+     * <p>Defines a title to be written into the graph.
      *
      * @param title Graph title; leading and trailing whitespace is trimmed.
      */
@@ -1074,7 +1095,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Suggests which time step should be used by Rrd4j while processing data from RRD files.
+     * <p>Suggests which time step should be used by Rrd4j while processing data from RRD files.
      *
      * @param step Desired time step (don't use this method if you don't know what you're doing).
      */
@@ -1084,7 +1105,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * This method reset the font set to it's default values. With the flag rrdtool set to true,
+     * <p>This method reset the font set to it's default values. With the flag rrdtool set to true,
      * it's not the old default set that is used, but the one taken from rrdtool. So use false to
      * keep compatibility with previous version and true for a graph matching rrdtool's
      *
@@ -1136,7 +1157,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets font.
+     * <p>Sets font.
      *
      * @param fontTag Font tag, as explained above.
      * @param font Font to be used for tag
@@ -1147,7 +1168,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets font.
+     * <p>Sets font.
      *
      * @param fontTag Font tag, as explained above.
      * @param font Font to be used for tag
@@ -1184,7 +1205,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets font.
+     * <p>Sets font.
      *
      * @param fontTag Font tag as String, as explained in {@link
      *                #setFont(org.rrd4j.graph.RrdGraphConstants.FontTag, Font, boolean)}.
@@ -1195,7 +1216,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets font.
+     * <p>Sets font.
      *
      * @param fontTag Font tag as String, as explained in {@link
      *                #setFont(org.rrd4j.graph.RrdGraphConstants.FontTag, Font, boolean)}.
@@ -1207,7 +1228,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets font.
+     * <p>Sets font.
      *
      * @param fontTag Font tag as String, as explained in {@link
      *                #setFont(org.rrd4j.graph.RrdGraphConstants.FontTag, Font, boolean)}.
@@ -1221,7 +1242,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Fetch the font for a graph slot, falling back to the default font.
+     * <p>Fetch the font for a graph slot, falling back to the default font.
      *
      * @param tag the font slot to look up
      * @return the font set for that slot, or the default font if the slot is unset
@@ -1233,7 +1254,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)} or {@link #gprint(String, ConsolFun, String)}.
      *
      * @param name Source name
@@ -1248,7 +1269,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)} or {@link #gprint(String, ConsolFun, String)}.
      *
      * @param name Source name
@@ -1264,7 +1285,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)} or {@link #gprint(String, ConsolFun, String)}.
      *
      * @param name Source name
@@ -1283,7 +1304,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)} or {@link #gprint(String, ConsolFun, String)}.
      *
      * @param name Source name
@@ -1303,7 +1324,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Defines virtual datasource. This datasource can then be used in other methods like {@link
+     * <p>Defines virtual datasource. This datasource can then be used in other methods like {@link
      * #datasource(String, String)} or {@link #gprint(String, ConsolFun, String)}.
      *
      * @param name Source name
@@ -1324,6 +1345,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Create a new virtual datasource by evaluating a mathematical expression, specified in Reverse
      * Polish Notation (RPN).
      *
@@ -1336,7 +1358,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates a new (static) virtual datasource. The value of the datasource is constant. This
+     * <p>Creates a new (static) virtual datasource. The value of the datasource is constant. This
      * value is evaluated by applying the given consolidation function to another virtual
      * datasource.
      *
@@ -1351,6 +1373,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Creates a datasource that performs a variable calculation on an another named datasource to
      * yield a single combined timestamp/value.
      *
@@ -1368,6 +1391,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Creates a new (plottable) datasource. Datasource values are obtained from the given plottable
      * object.
      *
@@ -1381,7 +1405,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
+     * <p>Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
      * org.rrd4j.core.FetchData} object.
      *
      * @param name Source name.
@@ -1393,7 +1417,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
+     * <p>Creates a new 'fetched' datasource. Datasource values are obtained from the given {@link
      * org.rrd4j.core.FetchData} object. Values will be extracted from the datasource dsName in the
      * fetchData
      *
@@ -1442,6 +1466,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Read the value of a variable (VDEF) and prints the value by using the given format string. In
      * the format string there should be a '%[l]f', '%[l]g' or '%[l]e' marker in the place where the
      * number should be printed.
@@ -1469,6 +1494,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Read the value of a variable (VDEF) and prints the the value or the time stamp, according to
      * the strftime flag by using the given format string. In and creates the result by using the
      * given format string. In the format string there should be a '%[l]f', '%[l]g' or '%[l]e'
@@ -1498,6 +1524,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * This method does basically the same thing as {@link #print(String, ConsolFun, String)}, but
      * the result is printed on the graph itself, below the chart area.
      *
@@ -1515,6 +1542,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Read the value of a variable (VDEF) and prints the value by using the given format string. In
      * the format string there should be a '%[l]f', '%[l]g' or '%[l]e' marker in the place where the
      * number should be printed.
@@ -1539,6 +1567,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Read the value of a variable (VDEF) and prints the the value or the time stamp, according to
      * the strftime flag by using the given format string. In and creates the result by using the
      * given format string. In the format string there should be a '%[l]f', '%[l]g' or '%[l]e'
@@ -1567,7 +1596,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Comment to be printed on the graph.
+     * <p>Comment to be printed on the graph.
      *
      * @param text Text to print; a trailing alignment marker sets its position.
      */
@@ -1576,7 +1605,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a horizontal rule into the graph.
+     * <p>Draws a horizontal rule into the graph.
      *
      * @param value Position of the rule
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1586,7 +1615,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a horizontal rule into the graph and optionally adds a legend.
+     * <p>Draws a horizontal rule into the graph and optionally adds a legend.
      *
      * @param value Position of the rule
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1597,7 +1626,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a horizontal rule into the graph and optionally adds a legend.
+     * <p>Draws a horizontal rule into the graph and optionally adds a legend.
      *
      * @param value Position of the rule
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1609,7 +1638,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a horizontal rule into the graph and optionally adds a legend.
+     * <p>Draws a horizontal rule into the graph and optionally adds a legend.
      *
      * @param value Position of the rule
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1623,7 +1652,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a vertical rule into the graph.
+     * <p>Draws a vertical rule into the graph.
      *
      * @param timestamp Position of the rule (seconds since epoch)
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1633,7 +1662,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a vertical rule into the graph and optionally adds a legend
+     * <p>Draws a vertical rule into the graph and optionally adds a legend
      *
      * @param timestamp Position of the rule (seconds since epoch)
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1644,7 +1673,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a vertical rule into the graph and optionally adds a legend
+     * <p>Draws a vertical rule into the graph and optionally adds a legend
      *
      * @param timestamp Position of the rule (seconds since epoch)
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1656,7 +1685,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a vertical rule into the graph and optionally adds a legend
+     * <p>Draws a vertical rule into the graph and optionally adds a legend
      *
      * @param timestamp Position of the rule (seconds since epoch)
      * @param color {@link java.awt.Paint} for the rule line and its legend.
@@ -1670,7 +1699,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a horizontal span into the graph.
+     * <p>Draws a horizontal span into the graph.
      *
      * @param start Starting value of the span
      * @param end Ending value of the span
@@ -1681,7 +1710,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a horizontal span into the graph and optionally adds a legend.
+     * <p>Draws a horizontal span into the graph and optionally adds a legend.
      *
      * @param start Starting value of the span
      * @param end Ending value of the span
@@ -1695,7 +1724,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a vertical span into the graph.
+     * <p>Draws a vertical span into the graph.
      *
      * @param start Start time for the span (seconds since epoch)
      * @param end End time for the span (seconds since epoch)
@@ -1706,7 +1735,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Draws a vertical span into the graph and optionally adds a legend.
+     * <p>Draws a vertical span into the graph and optionally adds a legend.
      *
      * @param start Start time for the span (seconds since epoch)
      * @param end End time for the span (seconds since epoch)
@@ -1720,6 +1749,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Plots requested data as a line, using the color specified. Line width is assumed to be 1.0F.
      *
      * @param srcName Virtual source name
@@ -1730,6 +1760,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Plots requested data as a line, using the color specified. Line width is assumed to be 1.0F.
      *
      * @param srcName Virtual source name
@@ -1741,7 +1772,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data as a line, using the color and the line width specified.
+     * <p>Plots requested data as a line, using the color and the line width specified.
      *
      * @param srcName Virtual source name
      * @param color {@link java.awt.Paint} for the line and its legend.
@@ -1752,7 +1783,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data as a line, using the color and the line width specified.
+     * <p>Plots requested data as a line, using the color and the line width specified.
      *
      * @param srcName Virtual source name
      * @param color {@link java.awt.Paint} for the line and its legend.
@@ -1764,7 +1795,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data as a line shaded by its value rather than drawn flat.
+     * <p>Plots requested data as a line shaded by its value rather than drawn flat.
      *
      * <p>A vertical gradient across the plot area, so the colour at a point is the colour for
      * the value at that point. The stops are per line, so two plots on one axis may be shaded
@@ -1783,7 +1814,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data as a line, with value shading and stacking both optional.
+     * <p>Plots requested data as a line, with value shading and stacking both optional.
      *
      * @param srcName the virtual datasource whose series is plotted
      * @param color the paint the line is stroked with
@@ -1803,7 +1834,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data as a line, using the color and the line width specified.
+     * <p>Plots requested data as a line, using the color and the line width specified.
      *
      * @param srcName Virtual source name
      * @param color {@link java.awt.Paint} for the line and its legend.
@@ -1820,7 +1851,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data as a line, using the color and the {@link java.awt.BasicStroke}
+     * <p>Plots requested data as a line, using the color and the {@link java.awt.BasicStroke}
      * specified.
      *
      * @param srcName Virtual source name
@@ -1839,7 +1870,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Define a line like any other but with constant value, it can be stacked
+     * <p>Define a line like any other but with constant value, it can be stacked
      *
      * @param value Constant y value the line is drawn at.
      * @param color {@link java.awt.Paint} used to draw the line.
@@ -1852,7 +1883,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Define a line like any other but with constant value, it can be stacked
+     * <p>Define a line like any other but with constant value, it can be stacked
      *
      * @param value Constant y value the line is drawn at.
      * @param color {@link java.awt.Paint} used to draw the line.
@@ -1865,7 +1896,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data in the form of the filled area starting from zero, using the color
+     * <p>Plots requested data in the form of the filled area starting from zero, using the color
      * specified.
      *
      * @param srcName Virtual source name.
@@ -1876,7 +1907,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data in the form of the filled area starting from zero, using the color
+     * <p>Plots requested data in the form of the filled area starting from zero, using the color
      * specified.
      *
      * @param srcName Virtual source name.
@@ -1888,7 +1919,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Plots requested data in the form of the filled area starting from zero, using the color
+     * <p>Plots requested data in the form of the filled area starting from zero, using the color
      * specified.
      *
      * @param srcName Virtual source name.
@@ -1905,7 +1936,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Add a area like any other but with a constant value, it can be stacked like any other area
+     * <p>Add a area like any other but with a constant value, it can be stacked like any other area
      *
      * @param value Constant y value the filled area is drawn at.
      * @param color Color of the filled area.
@@ -1917,6 +1948,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Does the same as {@link #line(String, java.awt.Paint)}, but the graph gets stacked on top of
      * the previous LINE, AREA or STACK graph. Depending on the type of the previous graph, the
      * STACK will be either a LINE or an AREA. This obviously implies that the first STACK must be
@@ -1935,6 +1967,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Does the same as {@link #line(String, java.awt.Paint, String)}, but the graph gets stacked on
      * top of the previous LINE, AREA or STACK graph. Depending on the type of the previous graph,
      * the STACK will be either a LINE or an AREA. This obviously implies that the first STACK must
@@ -1955,7 +1988,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
         plotElements.add(new Stack(parent, srcName, color));
     }
     /**
-     * Find parent
+     * <p>Find parent
      *
      * @return the most recently added sourced plot element (LINE, AREA or STACK)
      *         this element can be stacked onto
@@ -1978,7 +2011,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets visibility of the X-axis grid.
+     * <p>Sets visibility of the X-axis grid.
      *
      * @param drawXGrid True if X-axis grid should be created (default), false otherwise.
      */
@@ -1987,7 +2020,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets visibility of the Y-axis grid.
+     * <p>Sets visibility of the Y-axis grid.
      *
      * @param drawYGrid True if Y-axis grid should be created (default), false otherwise.
      */
@@ -1996,7 +2029,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets image quality. Relevant only for JPEG images.
+     * <p>Sets image quality. Relevant only for JPEG images.
      *
      * @param imageQuality (0F=worst, 1F=best).
      */
@@ -2005,7 +2038,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Controls if the chart area of the image should be antialiased or not.
+     * <p>Controls if the chart area of the image should be antialiased or not.
      *
      * @param antiAliasing use true to turn antialiasing on, false to turn it off (default)
      */
@@ -2014,7 +2047,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Controls if the text should be antialiased or not.
+     * <p>Controls if the text should be antialiased or not.
      *
      * @param textAntiAliasing use true to turn text-antialiasing on, false to turn it off (default)
      */
@@ -2023,7 +2056,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Controls whether plot lines and areas are drawn as smoothed bezier curves instead of
+     * <p>Controls whether plot lines and areas are drawn as smoothed bezier curves instead of
      * steps.
      *
      * <p>Off by default. When enabled, each transition between values is eased into a curve while
@@ -2041,7 +2074,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Report whether plot lines and areas interpolate between samples rather than
+     * <p>Report whether plot lines and areas interpolate between samples rather than
      * holding each value until the next one.
      *
      * @return true if plot lines and areas are drawn as smoothed curves
@@ -2052,6 +2085,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
+     * <p>
      * Sets the signature string that runs along the right-side of the graph. Defaults to "Generated
      * by RRD4J".
      *
@@ -2062,7 +2096,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Gets the signature string that runs along the right-side of the graph.
+     * <p>Gets the signature string that runs along the right-side of the graph.
      *
      * @return the signature string
      */
@@ -2071,7 +2105,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Shows or hides graph signature (gator) in the top right corner of the graph
+     * <p>Shows or hides graph signature (gator) in the top right corner of the graph
      *
      * @param showSignature true, if signature should be seen (default), false otherwise
      */
@@ -2080,7 +2114,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Sets first day of the week.
+     * <p>Sets first day of the week.
      *
      * @param firstDayOfWeek One of the following constants: {@link
      *                       org.rrd4j.graph.RrdGraphConstants#MONDAY MONDAY}, {@link
@@ -2096,7 +2130,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Set the locale used for the legend.
+     * <p>Set the locale used for the legend.
      *
      * <p>It overrides the firstDayOfWeek
      *
@@ -2108,7 +2142,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Set the time zone used for the legend.
+     * <p>Set the time zone used for the legend.
      *
      * @param tz the time zone to set
      */
@@ -2118,7 +2152,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns the time zone used for the graph.
+     * <p>Returns the time zone used for the graph.
      *
      * @return the time zone
      * @since 3.7
@@ -2129,7 +2163,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Set the Stroke used to draw grid
+     * <p>Set the Stroke used to draw grid
      *
      * @param gridStroke a {@link java.awt.Stroke} object.
      */
@@ -2138,7 +2172,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Set the stroke used to draw the major grid lines.
+     * <p>Set the stroke used to draw the major grid lines.
      *
      * <p>Separate from the minor gridlines' stroke, so the two can carry different patterns.
      *
@@ -2150,7 +2184,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Set the stroke used to draw ticks
+     * <p>Set the stroke used to draw ticks
      *
      * @param tickStroke a {@link java.awt.Stroke} object.
      */
@@ -2159,7 +2193,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Allows to set a downsampler, used to improved the visual representation of graph.
+     * <p>Allows to set a downsampler, used to improved the visual representation of graph.
      *
      * <p>More details can be found on <a href="https://skemman.is/en/item/view/1946/15343">Sveinn
      * Steinarsson's thesis</a>
@@ -2171,7 +2205,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns the number of print statements defined.
+     * <p>Returns the number of print statements defined.
      *
      * @return the count of PrintText comments with print flag set
      */
@@ -2188,7 +2222,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns whether there are any plot elements or valid graph comments to render.
+     * <p>Returns whether there are any plot elements or valid graph comments to render.
      *
      * @return true if the graph has content to plot, false otherwise
      */
@@ -2205,7 +2239,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns the Paint color for the given graph element type.
+     * <p>Returns the Paint color for the given graph element type.
      *
      * @param element the graph element type
      * @return the Paint color assigned to that element
@@ -2215,7 +2249,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns the end timestamp for the graph.
+     * <p>Returns the end timestamp for the graph.
      *
      * @return end time in seconds since epoch
      * @since 3.7
@@ -2226,7 +2260,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns the start timestamp for the graph.
+     * <p>Returns the start timestamp for the graph.
      *
      * @return start time in seconds since epoch
      * @since 3.7
@@ -2237,7 +2271,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns the suggested time step for processing RRD data.
+     * <p>Returns the suggested time step for processing RRD data.
      *
      * @return the time step in seconds
      * @since 3.7
@@ -2248,7 +2282,7 @@ public class RrdGraphDef implements RrdGraphConstants, DataHolder {
     }
 
     /**
-     * Returns whether ticks should be drawn.
+     * <p>Returns whether ticks should be drawn.
      *
      * @return true if ticks should be drawn, false otherwise
      * @since 3.10

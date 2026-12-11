@@ -1,18 +1,18 @@
 package org.rrd4j.graph;
 
 /**
- * Iterator for processing paths in RRD graph rendering. Handles segmentation of data arrays into
+ * <p>Iterator for processing paths in RRD graph rendering. Handles segmentation of data arrays into
  * continuous paths, skipping NaN values.
  */
 class PathIterator {
-    /** Array of y-coordinate values to iterate through */
+    /** <p>Array of y-coordinate values to iterate through */
     private final double[] y;
 
-    /** Current position in the array */
+    /** <p>Current position in the array */
     private int pos = 0;
 
     /**
-     * Creates a path iterator for the specified y-coordinate array.
+     * <p>Creates a path iterator for the specified y-coordinate array.
      *
      * @param y array of y-coordinate values
      */
@@ -21,6 +21,7 @@ class PathIterator {
     }
 
     /**
+     * <p>
      * Gets the next continuous path segment from the data. Skips NaN values and returns start/end
      * indices of valid segments.
      *

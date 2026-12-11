@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The single row a floodfill store fan-out writes.
+ * <p>The single row a floodfill store fan-out writes.
  * <p>A publish that stores to ten floodfills used to write ten rows, each
  * repeating the entry's name and differing only in the peer hash - 20,890 of
  * those rows in 54 minutes on a live router. One row now names the path once and
@@ -21,13 +21,13 @@ import org.junit.Test;
  */
 public class FloodfillStoreFanOutLineTest {
 
-    /** The name half of the row, as the call site builds it for a hosted tunnel. */
+    /** <p>The name half of the row, as the call site builds it for a hosted tunnel. */
     private static final String NAME = "LeaseSet for 'wall.i2p'";
 
-    /** The path the store job takes for a LeaseSet of a destination we host. */
+    /** <p>The path the store job takes for a LeaseSet of a destination we host. */
     private static final String ROUTE = "via its own outbound tunnels";
 
-    /** The house width limit for one emitted log line. */
+    /** <p>The house width limit for one emitted log line. */
     private static final int LINE_LIMIT = 100;
 
     /**
@@ -45,7 +45,7 @@ public class FloodfillStoreFanOutLineTest {
         return rv;
     }
 
-    /** One row for the whole fan-out, not one per floodfill. */
+    /** <p>One row for the whole fan-out, not one per floodfill. */
     @Test
     public void oneRowPerFanOut() {
         String line = FloodfillNetworkDatabaseFacade.storeFanOutLine(NAME, ROUTE, targets(10));
@@ -53,7 +53,7 @@ public class FloodfillStoreFanOutLineTest {
         assertEquals("and every floodfill is named", 10, line.split("\\[", -1).length - 1);
     }
 
-    /** The path is stated once, right after the arrow. */
+    /** <p>The path is stated once, right after the arrow. */
     @Test
     public void thePathIsStatedOnceAfterTheArrow() {
         String line = FloodfillNetworkDatabaseFacade.storeFanOutLine(NAME, ROUTE, targets(10));
@@ -61,7 +61,7 @@ public class FloodfillStoreFanOutLineTest {
     }
 
     /**
-     * With no path to claim - our own RouterInfo goes direct or exploratory,
+     * <p>With no path to claim - our own RouterInfo goes direct or exploratory,
      * decided per send - the row reports how many jobs it queued instead.
      */
     @Test
@@ -71,7 +71,7 @@ public class FloodfillStoreFanOutLineTest {
         assertTrue(line, line.startsWith("Storing RouterInfo for [abcdef] -> Queued 3 store jobs"));
     }
 
-    /** The floodfill list is labelled, on the first continuation line. */
+    /** <p>The floodfill list is labelled, on the first continuation line. */
     @Test
     public void theFloodfillsAreLabelled() {
         String line = FloodfillNetworkDatabaseFacade.storeFanOutLine(NAME, ROUTE, targets(2));
@@ -79,7 +79,7 @@ public class FloodfillStoreFanOutLineTest {
     }
 
     /**
-     * Five hashes to a line: ten of them fit the limit, and a hash is never
+     * <p>Five hashes to a line: ten of them fit the limit, and a hash is never
      * split across lines.
      */
     @Test
@@ -91,7 +91,7 @@ public class FloodfillStoreFanOutLineTest {
         assertEquals(5, countTags(parts[2]));
     }
 
-    /** A fan-out of one still gets the label and one hash. */
+    /** <p>A fan-out of one still gets the label and one hash. */
     @Test
     public void aSingleFloodfillStillGetsTheLabel() {
         String line = FloodfillNetworkDatabaseFacade.storeFanOutLine(NAME, ROUTE, targets(1));
@@ -101,7 +101,7 @@ public class FloodfillStoreFanOutLineTest {
     }
 
     /**
-     * Every hash is the 6-character base64 form the console linkifier parses for
+     * <p>Every hash is the 6-character base64 form the console linkifier parses for
      * a router, bracketed, one pair per value.
      */
     @Test
@@ -119,7 +119,7 @@ public class FloodfillStoreFanOutLineTest {
                    !java.util.regex.Pattern.compile("\\[\\[|\\]\\]").matcher(line).find());
     }
 
-    /** No emitted line is over the house width, even at the widest fan-out. */
+    /** <p>No emitted line is over the house width, even at the widest fan-out. */
     @Test
     public void noLineIsOverTheLimit() {
         String line = FloodfillNetworkDatabaseFacade.storeFanOutLine(

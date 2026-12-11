@@ -16,20 +16,20 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Defines the message a client sends to a router when establishing a new
+ * <p>Defines the message a client sends to a router when establishing a new
  * session.
  *
  */
 public class CreateSessionMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type number identifying a session creation request.
+     * <p>I2CP message type number identifying a session creation request.
      */
     public static final int MESSAGE_TYPE = 1;
-    /** The options the client asked the session to use. */
+    /** <p>The options the client asked the session to use. */
     private SessionConfig _sessionConfig;
 
     /**
-     * Carries the given session configuration to the router.
+     * <p>Carries the given session configuration to the router.
      *
      * @param config the session properties to send to the router in this message
      */
@@ -38,14 +38,14 @@ public class CreateSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Creates a message with an empty session configuration.
+     * <p>Creates a message with an empty session configuration.
      */
     public CreateSessionMessage() {
         _sessionConfig = new SessionConfig();
     }
 
     /**
-     * Configuration requested for the new session.
+     * <p>Configuration requested for the new session.
      * @return never null, the no-arg constructor creates an empty config
      */
     public SessionConfig getSessionConfig() {
@@ -53,7 +53,7 @@ public class CreateSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session config for this message.
+     * <p>Session config for this message.
      *
      * @param config the session properties replacing the current ones
      */
@@ -62,7 +62,7 @@ public class CreateSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -76,7 +76,7 @@ public class CreateSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -91,14 +91,14 @@ public class CreateSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports this message's I2CP type number.
+     * <p>Reports this message's I2CP type number.
      * @return the I2CP type number of this message
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

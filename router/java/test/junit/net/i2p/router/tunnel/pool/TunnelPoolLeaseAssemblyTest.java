@@ -29,7 +29,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.util.Log;
 
 /**
- * Tests that every tunnel offered to a pool's LeaseSet survives assembly.
+ * <p>Tests that every tunnel offered to a pool's LeaseSet survives assembly.
  *
  * <p>The regression: leases were collected into a {@link TreeSet} ordered by end time alone, and
  * a {@code TreeSet} drops any element its comparator calls equal. End times collide by
@@ -44,21 +44,21 @@ import net.i2p.util.Log;
 public class TunnelPoolLeaseAssemblyTest {
 
     /**
-     * JUnit fixture object; the tests drive static helpers of {@link TunnelPool}
+     * <p>JUnit fixture object; the tests drive static helpers of {@link TunnelPool}
      * and one pool built per call, so the instance carries no state.
      */
     public TunnelPoolLeaseAssemblyTest() {
     }
 
-    /** Shared router context for the pools and tunnels this test builds. */
+    /** <p>Shared router context for the pools and tunnels this test builds. */
     private static RouterContext _ctx;
-    /** LeaseSet target used throughout, matching the pool size in the regression. */
+    /** <p>LeaseSet target used throughout, matching the pool size in the regression. */
     private static final int TUNNELS = 8;
-    /** One minute in milliseconds, for the lifetimes and deadlines below. */
+    /** <p>One minute in milliseconds, for the lifetimes and deadlines below. */
     private static final long MINUTE = 60 * 1000L;
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -66,7 +66,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A pool configured for the given LeaseSet target.
+     * <p>A pool configured for the given LeaseSet target.
      *
      * @param quantity inbound tunnel count the pool wants, its LeaseSet target
      * @return a pool over the shared context, never null
@@ -84,7 +84,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A one-hop tunnel with a distinct identity, expiring far enough ahead that
+     * <p>A one-hop tunnel with a distinct identity, expiring far enough ahead that
      * {@code computeLeaseEndDate} clamps it to the lease cap — the condition that made every
      * lease in the pool share one end time.
      *
@@ -98,7 +98,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A one-hop tunnel with the given identity, expiring past the lease cap.
+     * <p>A one-hop tunnel with the given identity, expiring past the lease cap.
      *
      * @param index unused by the body; callers pass the tunnel's position in the
      *              list being offered
@@ -117,7 +117,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each test tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each test tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -134,7 +134,7 @@ public class TunnelPoolLeaseAssemblyTest {
     // ---- the regression ----
 
     /**
-     * Tunnels whose leases land on the same end time all have to be kept.
+     * <p>Tunnels whose leases land on the same end time all have to be kept.
      *
      * <p>Each tunnel here is set to expire well past the lease cap, so
      * {@code computeLeaseEndDate} clamps every one of them to the identical instant — the
@@ -151,7 +151,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * Distinct tunnels must produce distinct leases, not merely a set of the right size.
+     * <p>Distinct tunnels must produce distinct leases, not merely a set of the right size.
      *
      * <p>Catches a comparator that invents a different tie-break per call, which would satisfy
      * the count while still letting a lease be replaced rather than kept.
@@ -175,7 +175,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A tunnel already in the offered list must not be offered again.
+     * <p>A tunnel already in the offered list must not be offered again.
      *
      * <p>The top-up that fills a short LeaseSet draws traffic-proven UNTESTED tunnels from the
      * same pool the first pass read. When a pool has no GOOD tunnel at all,
@@ -199,7 +199,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * Distinct receive tunnel ids, in the order offered.
+     * <p>Distinct receive tunnel ids, in the order offered.
      *
      * @param tunnels the tunnels as offered, repeats included
      * @return the tunnels whose receive tunnel id has not been seen yet, in the
@@ -220,7 +220,7 @@ public class TunnelPoolLeaseAssemblyTest {
     // ---- the comparator's own contract ----
 
     /**
-     * The comparator may only report equality for leases {@link Lease#equals} calls equal.
+     * <p>The comparator may only report equality for leases {@link Lease#equals} calls equal.
      *
      * <p>Without that agreement a sorted set is free to discard elements, which is precisely how
      * the leases went missing.
@@ -243,7 +243,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * End time still leads the ordering, latest first, which is what keeps an unchanged tunnel
+     * <p>End time still leads the ordering, latest first, which is what keeps an unchanged tunnel
      * set serialising to an unchanged LeaseSet and stops needless republication.
      *
      * <p>The tie-break must not reorder leases that differ in end time, so the tunnel ids here
@@ -260,7 +260,7 @@ public class TunnelPoolLeaseAssemblyTest {
         assertTrue("the ordering must not be antisymmetric", cmp.compare(soon, later) > 0);
     }
 
-    /** Ordering must be antisymmetric on the tie-break, or a sorted set is undefined. */
+    /** <p>Ordering must be antisymmetric on the tie-break, or a sorted set is undefined. */
     @Test
     public void theTieBreakIsAntisymmetric() {
         TunnelPool.LeaseComparator cmp = new TunnelPool.LeaseComparator();
@@ -270,7 +270,7 @@ public class TunnelPoolLeaseAssemblyTest {
         assertTrue(cmp.compare(b, a) > 0);
     }
 
-    /** A lease is built from its tunnel's identity, so an unset tunnel yields nothing. */
+    /** <p>A lease is built from its tunnel's identity, so an unset tunnel yields nothing. */
     @Test
     public void aTunnelWithoutIdentityYieldsNoLease() {
         PooledTunnelCreatorConfig cfg =
@@ -282,7 +282,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * Finalization must log at INFO without asking the fresh LeaseSet for its
+     * <p>Finalization must log at INFO without asking the fresh LeaseSet for its
      * wire size: the set carries leases only until the caller adds the
      * destination and signature, and {@code size()} dereferences both. The
      * pre-fix log line threw NPE on every build once the pool logger reached
@@ -312,7 +312,7 @@ public class TunnelPoolLeaseAssemblyTest {
     // ---- why a short LeaseSet is short ----
 
     /**
-     * A tunnel marked failed by hard failures is withheld, and the reason says so.
+     * <p>A tunnel marked failed by hard failures is withheld, and the reason says so.
      *
      * @return the config, for the caller to read back
      */
@@ -326,7 +326,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A tunnel that failed one test is degraded, not dead.
+     * <p>A tunnel that failed one test is degraded, not dead.
      *
      * @return the config, in {@code FAILING} status
      */
@@ -338,7 +338,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A tunnel that passed its test, expiring at the given offset from now.
+     * <p>A tunnel that passed its test, expiring at the given offset from now.
      *
      * @param expiresAfter how far past the current time the tunnel expires, ms
      * @return the config, in {@code GOOD} status
@@ -351,7 +351,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * A pool holding eight sound tunnels must not report the same shortfall as
+     * <p>A pool holding eight sound tunnels must not report the same shortfall as
      * a pool holding three. The old line said only "Have 3 of 8", and the two
      * cases need opposite fixes - build more tunnels, or stop disqualifying the
      * ones that exist - so the reason has to be in the line.
@@ -371,7 +371,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * An UNTESTED tunnel is only a fallback: it is advertised while the pool has
+     * <p>An UNTESTED tunnel is only a fallback: it is advertised while the pool has
      * nothing better and turned away once a GOOD tunnel exists.
      */
     @Test
@@ -384,7 +384,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * The tally line has to be readable by someone with no source open: prose
+     * <p>The tally line has to be readable by someone with no source open: prose
      * labels, not enum constants, and the house shape - an arrow after the
      * subject, {@code key: value} segments, no emitted line over 100 characters.
      */
@@ -408,7 +408,7 @@ public class TunnelPoolLeaseAssemblyTest {
         }
     }
 
-    /** A set that lost nothing has nothing to explain. */
+    /** <p>A set that lost nothing has nothing to explain. */
     @Test
     public void tallyLineIsSilentWhenNothingWasRejected() {
         assertEquals("", TunnelPool.shortfallDetail(new EnumMap<>(TunnelPool.LeaseRejection.class), -1));
@@ -418,7 +418,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * The denominator is what makes the tally actionable - three tunnels turned
+     * <p>The denominator is what makes the tally actionable - three tunnels turned
      * away out of four is a supply problem, out of nine an eligibility one - so
      * it is printed when known and left out when not.
      */
@@ -431,7 +431,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * The helper has to reach the line the router actually emits. A tally
+     * <p>The helper has to reach the line the router actually emits. A tally
      * nobody appends reads green in unit tests and changes nothing in the log,
      * and the reason counts have to come from the same pass that chose the
      * tunnels, not from a second walk that could disagree with it.
@@ -458,7 +458,7 @@ public class TunnelPoolLeaseAssemblyTest {
     // ---- what a propagation rotation may cost ----
 
     /**
-     * A rotation drops a working lease and then removes that tunnel from the
+     * <p>A rotation drops a working lease and then removes that tunnel from the
      * pool, so it is only allowed when the set still clears the usable minimum
      * afterwards.
      *
@@ -485,7 +485,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * The two shapes measured on the live router: a target-3 pool down to two
+     * <p>The two shapes measured on the live router: a target-3 pool down to two
      * leases, and a target-8 pool at exactly its minimum. Both were thinned by a
      * rotation into a warning, and both must now be left alone.
      */
@@ -498,7 +498,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * The gate has to sit in the pass that rotates, not beside it: a helper no
+     * <p>The gate has to sit in the pass that rotates, not beside it: a helper no
      * caller consults reads green in unit tests and changes nothing in the log.
      *
      * @throws Exception if the TunnelPool source cannot be read back from disk
@@ -522,7 +522,7 @@ public class TunnelPoolLeaseAssemblyTest {
     // ---- the tally must not double-count ----
 
     /**
-     * A tunnel the set publishes after all is not also a tunnel it turned away.
+     * <p>A tunnel the set publishes after all is not also a tunnel it turned away.
      *
      * <p>The traffic-proven UNTESTED top-up and the emergency degraded fallback
      * both publish a tunnel the collection pass had already counted under its
@@ -544,7 +544,7 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * Taking a tunnel back out of a reason that never counted it must not invent
+     * <p>Taking a tunnel back out of a reason that never counted it must not invent
      * a negative count, and a tunnel the pass never turned away changes nothing.
      */
     @Test

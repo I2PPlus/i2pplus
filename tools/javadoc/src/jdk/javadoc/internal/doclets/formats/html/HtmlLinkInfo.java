@@ -40,42 +40,42 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * HTML-specific information about a link.
+ * <p>HTML-specific information about a link.
  */
 public class HtmlLinkInfo {
 
     /**
-     * Enumeration of different kinds of links.
+     * <p>Enumeration of different kinds of links.
      */
     public enum Kind {
         /**
-         * Link with just the element name as label.
+         * <p>Link with just the element name as label.
          */
         PLAIN,
         /**
-         * Link with additional preview flag if appropriate.
+         * <p>Link with additional preview flag if appropriate.
          */
         SHOW_PREVIEW,
         /**
-         * Link with optional type parameters appended as plain text.
+         * <p>Link with optional type parameters appended as plain text.
          */
         SHOW_TYPE_PARAMS,
 
         /**
-         * Link with optional type parameters included in the link label.
+         * <p>Link with optional type parameters included in the link label.
          */
         SHOW_TYPE_PARAMS_IN_LABEL,
 
         /**
-         * Link with optional type parameters and bounds appended as plain text.
+         * <p>Link with optional type parameters and bounds appended as plain text.
          */
         SHOW_TYPE_PARAMS_AND_BOUNDS,
         /**
-         * Link with optional type parameters but no bounds rendered as separate links.
+         * <p>Link with optional type parameters but no bounds rendered as separate links.
          */
         LINK_TYPE_PARAMS,
         /**
-         * Link with optional type parameters and bounds rendered as separate links.
+         * <p>Link with optional type parameters and bounds rendered as separate links.
          */
         LINK_TYPE_PARAMS_AND_BOUNDS
     }
@@ -132,7 +132,7 @@ public class HtmlLinkInfo {
     private boolean showTypeParameterAnnotations = false;
 
     /**
-     * Construct a LinkInfo object.
+     * <p>Construct a LinkInfo object.
      *
      * @param configuration the configuration data for the doclet
      * @param context    the context of the link.
@@ -145,7 +145,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Construct a LinkInfo object.
+     * <p>Construct a LinkInfo object.
      *
      * @param configuration the configuration data for the doclet
      * @param context    the context of the link.
@@ -158,7 +158,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Construct a LinkInfo object.
+     * <p>Construct a LinkInfo object.
      *
      * @param configuration the configuration data for the doclet
      * @param context    the context of the link.
@@ -171,7 +171,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Creates a copy of this HtmlLinkInfo instance with a different TypeMirror.
+     * <p>Creates a copy of this HtmlLinkInfo instance with a different TypeMirror.
      * This is used for contained types such as type parameters or array components.
      *
      * @param type the type mirror
@@ -188,7 +188,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Sets the typeElement
+     * <p>Sets the typeElement
      * @param typeElement the new typeElement object
      */
     public void setTypeElement(TypeElement typeElement) {
@@ -196,7 +196,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * The class we want to link to.  Null if we are not linking
+     * <p>The class we want to link to.  Null if we are not linking
      * to a class.
      */
     public TypeElement getTypeElement() {
@@ -204,7 +204,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * The executable element we want to link to.  Null if we are not linking
+     * <p>The executable element we want to link to.  Null if we are not linking
      * to an executable element.
      */
     public ExecutableElement getExecutableElement() {
@@ -212,14 +212,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * The Type we want to link to.  Null if we are not linking to a type.
+     * <p>The Type we want to link to.  Null if we are not linking to a type.
      */
     public TypeMirror getType() {
         return type;
     }
 
     /**
-     * Set the label for the link.
+     * <p>Set the label for the link.
      * @param label plain-text label for the link
      * @return this object
      */
@@ -229,7 +229,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Set the label for the link.
+     * <p>Set the label for the link.
      * @param label the new value
      * @return this object
      */
@@ -239,14 +239,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return the label for the link}
+     * <p>{@return the label for the link}
      */
     public Content getLabel() {
         return label;
     }
 
     /**
-     * Sets the style to be used for the link.
+     * <p>Sets the style to be used for the link.
      * @param style the new style value
      * @return this object
      */
@@ -256,14 +256,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return the optional style for the link}
+     * <p>{@return the optional style for the link}
      */
     public HtmlStyle getStyle() {
         return style;
     }
 
     /**
-     * Sets the title attribute for the link.
+     * <p>Sets the title attribute for the link.
      * @param title the value of the title attribute
      * @return this object
      */
@@ -273,14 +273,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return the value of the title attribute}
+     * <p>{@return the value of the title attribute}
      */
     public String getTitle() {
         return title;
     }
 
     /**
-     * Set whether or not this is a link to a varargs parameter.
+     * <p>Set whether or not this is a link to a varargs parameter.
      * @param varargs the new value
      * @return this object
      */
@@ -290,14 +290,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return true if this is a link to a vararg member}
+     * <p>{@return true if this is a link to a vararg member}
      */
     public boolean isVarArg() {
         return isVarArg;
     }
 
     /**
-     * Set the fragment specifier for the link.
+     * <p>Set the fragment specifier for the link.
      * @param fragment the new fragment value
      * @return this object
      */
@@ -307,13 +307,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return the fragment of the link}
+     * <p>{@return the fragment of the link}
      */
     public String getFragment() {
         return fragment;
     }
 
     /**
+     * <p>
      * {@return {@code true} if the link target is the top level page or one of its summary sections}
      */
     public boolean isPageOrSummaryLink() {
@@ -321,7 +322,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Sets the addLineBreakOpportunitiesInTypeParameters flag for this link.
+     * <p>Sets the addLineBreakOpportunitiesInTypeParameters flag for this link.
      * @param addLineBreakOpportunities the new value
      * @return this object
      */
@@ -331,14 +332,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return true if line break opportunities should be added to type parameters}
+     * <p>{@return true if line break opportunities should be added to type parameters}
      */
     public boolean addLineBreakOpportunitiesInTypeParameters() {
         return addLineBreakOpportunitiesInTypeParameters;
     }
 
     /**
-     * Set the linkToSelf flag for this link.
+     * <p>Set the linkToSelf flag for this link.
      * @param linkToSelf the new value
      * @return this object
      */
@@ -348,21 +349,21 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return true if we should generate links to the current page}
+     * <p>{@return true if we should generate links to the current page}
      */
     public boolean linkToSelf() {
         return linkToSelf;
     }
 
     /**
-     * {@return true if type parameters should be rendered as links}
+     * <p>{@return true if type parameters should be rendered as links}
      */
     public boolean linkTypeParameters() {
         return linkTypeParameters;
     }
 
     /**
-     * Set the showTypeBounds flag for this link
+     * <p>Set the showTypeBounds flag for this link
      * @param showTypeBounds the new value
      */
     public void showTypeBounds(boolean showTypeBounds) {
@@ -370,14 +371,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return true if we should print the type bounds for the type parameter}
+     * <p>{@return true if we should print the type bounds for the type parameter}
      */
     public boolean showTypeBounds() {
         return showTypeBounds;
     }
 
     /**
-     * Set the showTypeParameterAnnotations flag for this link.
+     * <p>Set the showTypeParameterAnnotations flag for this link.
      * @param showTypeParameterAnnotations the new value
      * @return this object
      */
@@ -387,14 +388,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return true if annotations on type parameters should be shown}
+     * <p>{@return true if annotations on type parameters should be shown}
      */
     public boolean showTypeParameterAnnotations() {
         return showTypeParameterAnnotations;
     }
 
     /**
-     * Set the member this link points to (if any).
+     * <p>Set the member this link points to (if any).
      * @param el the new member value
      * @return this object
      */
@@ -404,14 +405,14 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return the member this link points to (if any)}
+     * <p>{@return the member this link points to (if any)}
      */
     public Element getTargetMember() {
         return targetMember;
     }
 
     /**
-     * Set whether or not the preview flags should be skipped for this link.
+     * <p>Set whether or not the preview flags should be skipped for this link.
      * @param skipPreview the new value
      * @return this object
      */
@@ -421,21 +422,21 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return true iff the preview flags should be skipped for this link}
+     * <p>{@return true iff the preview flags should be skipped for this link}
      */
     public boolean isSkipPreview() {
         return skipPreview;
     }
 
     /**
-     * {@return the link context}
+     * <p>{@return the link context}
      */
     public Kind getContext() {
         return context;
     }
 
     /**
-     * This method sets the link attributes to the appropriate values
+     * <p>This method sets the link attributes to the appropriate values
      * based on the context.
      *
      * @param c the context id to set.
@@ -447,7 +448,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Return true if this link is linkable and false if we can't link to the
+     * <p>Return true if this link is linkable and false if we can't link to the
      * desired place.
      *
      * @return true if this link is linkable and false if we can't link to the
@@ -458,7 +459,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Returns true if links to declared types should include type parameters.
+     * <p>Returns true if links to declared types should include type parameters.
      *
      * @return true if type parameter links should be included
      */
@@ -470,7 +471,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * Return the label for this class link.
+     * <p>Return the label for this class link.
      *
      * @param configuration the current configuration of the doclet.
      * @return the label for this class link.
@@ -494,7 +495,7 @@ public class HtmlLinkInfo {
     }
 
     /**
-     * {@return a new instance of a content object}
+     * <p>{@return a new instance of a content object}
      */
     protected Content newContent() {
         return new ContentBuilder();

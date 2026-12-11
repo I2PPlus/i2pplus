@@ -16,7 +16,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Simplified main class for App Context only, requiring only {@code i2p.jar}.
+ * <p>Simplified main class for App Context only, requiring only {@code i2p.jar}.
  * Provides basic system tray functionality without {@code router.jar} dependency.
  * Uses ExternalTrayManager for limited I2P management capabilities.
  *
@@ -24,20 +24,20 @@ import net.i2p.util.SystemVersion;
  */
 public class ExternalMain implements ClientApp, NotificationService {
 
-    /** The application context. */
+    /** <p>The application context. */
     private final I2PAppContext _appContext;
-    /** Runs the client apps the tray shows. */
+    /** <p>Runs the client apps the tray shows. */
     private final ClientAppManager _mgr;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log;
-    /** The tray icon and its menu. */
+    /** <p>The tray icon and its menu. */
     private TrayManager _trayManager;
 
-    /** Property asking for the Swing tray instead of the native one. */
+    /** <p>Property asking for the Swing tray instead of the native one. */
     private static final String PROP_SWING = "desktopgui.swing";
 
     /**
-     * Create a new ExternalMain with the specified context and manager.
+     * <p>Create a new ExternalMain with the specified context and manager.
      *
      * @param ctx the I2P application context
      * @param mgr the client application manager
@@ -50,7 +50,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Create a new ExternalMain using the global context.
+     * <p>Create a new ExternalMain using the global context.
      */
     public ExternalMain() {
         _appContext = I2PAppContext.getGlobalContext();
@@ -59,7 +59,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Main entry point for the external desktop GUI application.
+     * <p>Main entry point for the external desktop GUI application.
      *
      * @param args command line arguments (unused)
      */
@@ -75,7 +75,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Start the tray icon code (loads tray icon in the tray area).
+     * <p>Start the tray icon code (loads tray icon in the tray area).
      *
      * @throws Exception on startup error, including systray not supported
      */
@@ -89,7 +89,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Main method launching the application.
+     * <p>Main method launching the application.
      */
     private void beginStartup() {
         String headless = System.getProperty("java.awt.headless");
@@ -118,7 +118,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Unless we do this, when we start DesktopGUI we get a Java coffee cup
+     * <p>Unless we do this, when we start DesktopGUI we get a Java coffee cup
      * in the tray. The icon is set by reflection, so there is no compile or
      * runtime dependency on the macOS-only eawt classes; every failure is
      * logged and otherwise ignored, since this is cosmetic.
@@ -155,7 +155,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Avoids the app terminating because no Window is opened anymore.
+     * <p>Avoids the app terminating because no Window is opened anymore.
      * More info: <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/java/awt/doc-files/AWTThreadIssues.html#Autoshutdown">AWT Thread Issues</a>
      */
     private static void launchForeverLoop() {
@@ -177,7 +177,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     /////// NotificationService methods
 
     /**
-     * Send a notification to the user.
+     * <p>Send a notification to the user.
      *
      * @param source ignored; the tray message takes no source
      * @param category ignored; the tray message takes no category
@@ -196,7 +196,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Cancel a notification if possible.
+     * <p>Cancel a notification if possible.
      * Unsupported.
      *
      * @return false always
@@ -207,7 +207,7 @@ public class ExternalMain implements ClientApp, NotificationService {
     }
 
     /**
-     * Update the text of a notification if possible.
+     * <p>Update the text of a notification if possible.
      * Unsupported.
      *
      * @return false always

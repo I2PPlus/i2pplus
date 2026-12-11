@@ -14,7 +14,7 @@ import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.server.handler.HandlerWrapper;
 
 /**
- * Block certain Host headers to prevent DNS rebinding attacks.
+ * <p>Block certain Host headers to prevent DNS rebinding attacks.
  *
  * This Handler wraps the ContextHandlerCollection, which handles
  * all the webapps (not just routerconsole).
@@ -23,13 +23,13 @@ import org.eclipse.jetty.server.handler.HandlerWrapper;
  * This class is NOT used for the webapp or the bare ServerSocket implementation.
  */
 public class HostCheckHandler extends HandlerWrapper {
-    /** Supplies the configuration and the log. */
+    /** <p>Supplies the configuration and the log. */
     private final I2PAppContext _context;
-    /** Host names the service will answer for. */
+    /** <p>Host names the service will answer for. */
     private final Set<String> _listenHosts;
 
     /**
-     * MUST call {@link #setListenHosts} afterwards.
+     * <p>MUST call {@link #setListenHosts} afterwards.
      *
      * @param ctx application context, used to obtain the log for rejected Host headers
      */
@@ -40,7 +40,7 @@ public class HostCheckHandler extends HandlerWrapper {
     }
 
     /**
-     * Set the legal hosts.
+     * <p>Set the legal hosts.
      * Not synched. Call this BEFORE starting.
      * If empty, all are allowed.
      *
@@ -52,7 +52,7 @@ public class HostCheckHandler extends HandlerWrapper {
     }
 
     /**
-     * Block by Host header, pass everything else to the delegate.
+     * <p>Block by Host header, pass everything else to the delegate.
      */
     @Override
     public void handle(String pathInContext,
@@ -79,7 +79,7 @@ public class HostCheckHandler extends HandlerWrapper {
     }
 
     /**
-     * Should we allow a request with this Host header?
+     * <p>Should we allow a request with this Host header?
      *
      * ref: https://en.wikipedia.org/wiki/DNS_rebinding
      *
@@ -106,7 +106,7 @@ public class HostCheckHandler extends HandlerWrapper {
     }
 
     /**
-     * Strip [] and port from a host header
+     * <p>Strip [] and port from a host header
      *
      * @param host the HTTP Host header non-null
      * @return the host with IPv6 brackets and any port removed

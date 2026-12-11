@@ -14,7 +14,7 @@ import org.junit.Test;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * Pins which swarm peers a torrent keeps remembering. The tracker, the DHT and PEX go on
+ * <p>Pins which swarm peers a torrent keeps remembering. The tracker, the DHT and PEX go on
  * naming a peer that has gone away for the life of the torrent, and the peer list the
  * torrent view counts was built from those names alone, so a swarm that had already left
  * kept reading as a full one for hours. A peer now goes when the router stops being able to
@@ -26,19 +26,19 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
  */
 public class SwarmPeerRetentionTest {
 
-    /** The most a round's jitter adds to an announce interval, as the loop draws it. */
+    /** <p>The most a round's jitter adds to an announce interval, as the loop draws it. */
     private static final int MAX_JITTER_MS = 120 * 1000 - 1;
 
-    /** Piece length in bytes for the fixture torrent. */
+    /** <p>Piece length in bytes for the fixture torrent. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public SwarmPeerRetentionTest() {}
 
     /**
-     * A peer the router is connected to is kept whatever the destination backoff and its own
+     * <p>A peer the router is connected to is kept whatever the destination backoff and its own
      * age say - the connection is better evidence than either.
      */
     @Test
@@ -48,7 +48,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A peer the router cannot resolve is dropped as soon as it is held that way, even one
+     * <p>A peer the router cannot resolve is dropped as soon as it is held that way, even one
      * the swarm named this second. That is the case the old rule missed: the tracker keeps
      * advertising a dead peer, so its last-seen time stays fresh while its destination is
      * gone.
@@ -62,7 +62,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A peer no source has named since the cutoff goes, and one named at the cutoff stays -
+     * <p>A peer no source has named since the cutoff goes, and one named at the cutoff stays -
      * the boundary the retention window turns on.
      */
     @Test
@@ -75,7 +75,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * The window outlives two announce rounds at the slowest cadence the router runs - a
+     * <p>The window outlives two announce rounds at the slowest cadence the router runs - a
      * seeding torrent's, three times the base interval plus its jitter - so a live peer is
      * never dropped for absence alone, and it stays far below the two hours that kept a
      * departed swarm counted for seven rounds on end.
@@ -90,7 +90,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * The destination backoff bites long before the window does, which is what makes the
+     * <p>The destination backoff bites long before the window does, which is what makes the
      * drop happen while the swarm is still naming the peer rather than after it stops.
      */
     @Test
@@ -105,7 +105,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A peer is counted while it is dialable, stops being counted the moment its destination
+     * <p>A peer is counted while it is dialable, stops being counted the moment its destination
      * is held as unresolvable even though the swarm just named it, and is counted again once
      * that hold has passed and the swarm names it once more.
      *
@@ -140,7 +140,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A peer whose destination resolved is still counted while the swarm keeps naming it, so
+     * <p>A peer whose destination resolved is still counted while the swarm keeps naming it, so
      * the drop is about a destination that cannot be found, not about every cached answer.
      *
      * @throws Throwable on metainfo, storage, peer id or key generation failure
@@ -162,7 +162,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A fresh destination, for a peer whose lookup did resolve.
+     * <p>A fresh destination, for a peer whose lookup did resolve.
      *
      * @return a destination with newly generated keys
      * @throws Exception if the keys cannot be generated
@@ -174,7 +174,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A hash-only peer for the fixture torrent.
+     * <p>A hash-only peer for the fixture torrent.
      *
      * @param util the util that supplies the shared destination answers
      * @param destHash the peer's destination hash, 32 bytes
@@ -187,7 +187,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A scratch directory outside the workspace, created before anything is
+     * <p>A scratch directory outside the workspace, created before anything is
      * written to it, and resolved from {@code java.io.tmpdir} so the test runs
      * wherever the suite runs.
      *
@@ -201,7 +201,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk, whose checker timer is stopped by
+     * <p>A coordinator over a torrent with nothing on disk, whose checker timer is stopped by
      * the caller's {@code halt()}.
      *
      * @param util the util the coordinator and the peer ids share
@@ -217,7 +217,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -244,7 +244,7 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
-     * A bandwidth listener that reports no limit, so the connection cap is set by the
+     * <p>A bandwidth listener that reports no limit, so the connection cap is set by the
      * torrent's piece count alone.
      */
     private static class NullBWL implements BandwidthListener {

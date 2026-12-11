@@ -25,26 +25,26 @@ import net.i2p.router.web.RouterConsoleRunner;
 import net.i2p.util.Log;
 
 /**
- * Filter to check for valid session on all console requests.
+ * <p>Filter to check for valid session on all console requests.
  * Redirects to login page if not authenticated.
  */
 public class AuthFilter implements Filter {
-    /** Create an instance; the servlet container calls this with no arguments. */
+    /** <p>Create an instance; the servlet container calls this with no arguments. */
     public AuthFilter() {}
-    /** Logger for the authentication filter. */
+    /** <p>Logger for the authentication filter. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(AuthFilter.class);
-    /** Config key for the authentication type. */
+    /** <p>Config key for the authentication type. */
     private static final String PROP_AUTH_TYPE = "routerconsole.auth.type";
-    /** Auth type value selecting the custom handler. */
+    /** <p>Auth type value selecting the custom handler. */
     private static final String AUTH_TYPE_CUSTOM = "custom";
-    /** Config key requiring the login for every page. */
+    /** <p>Config key requiring the login for every page. */
     private static final String PROP_ENFORCE_LOGIN = "routerconsole.enforceLogin";
-    /** Theme used when none is configured. */
+    /** <p>Theme used when none is configured. */
     private static final String DEFAULT_THEME = "dark";
 
-    /** The paths that need no authentication. */
+    /** <p>The paths that need no authentication. */
     private static final Set<String> PUBLIC_PATHS = new HashSet<>();
-    /** The files that need no authentication. */
+    /** <p>The files that need no authentication. */
     private static final Set<String> PUBLIC_FILES = new HashSet<>();
     static {
         PUBLIC_PATHS.add("/index.jsp");
@@ -140,7 +140,7 @@ if ("/prefs".equals(path)) {
     }
 
     /**
-     * The path the container will dispatch on, which is the only path the
+     * <p>The path the container will dispatch on, which is the only path the
      * public-page test may be answered about. {@link HttpServletRequest#getRequestURI()}
      * is the request target as the client sent it, percent-encoding and path
      * parameters intact, while Jetty 9.3 decodes that path and resolves
@@ -167,7 +167,7 @@ if ("/prefs".equals(path)) {
     }
 
     /**
-     * Resolve the {@code .} and {@code ..} segments of a path the container has
+     * <p>Resolve the {@code .} and {@code ..} segments of a path the container has
      * already decoded, the same way the container resolves them before mapping
      * the request. A path that walks out of the root, or that still carries a
      * path parameter, has no answer here: the caller reads null as protected,
@@ -205,7 +205,7 @@ if ("/prefs".equals(path)) {
     }
 
     /**
-     * Checks whether a path needs no authentication. The match is a prefix
+     * <p>Checks whether a path needs no authentication. The match is a prefix
      * match, so the path must already be the one the container dispatches on -
      * see {@link #dispatchPath} - or a traversal segment answers the question
      * about the wrong page.
@@ -228,7 +228,7 @@ if ("/prefs".equals(path)) {
     }
 
     /**
-     * Reads the theme in use now.
+     * <p>Reads the theme in use now.
      *
      * @return the theme name
      */
@@ -244,7 +244,7 @@ if ("/prefs".equals(path)) {
     }
 
     /**
-     * Checks whether any console password is set.
+     * <p>Checks whether any console password is set.
      *
      * @param ctx the router context
      * @return true if a password exists
@@ -269,7 +269,7 @@ if ("/prefs".equals(path)) {
     }
 
     /**
-     * Authenticates the basic auth header of the request.
+     * <p>Authenticates the basic auth header of the request.
      *
      * @param req the request to authenticate
      * @param resp the response to send the challenge to
@@ -309,7 +309,7 @@ if ("/prefs".equals(path)) {
     }
 
     /**
-     * Creates a login session and sends its cookie.
+     * <p>Creates a login session and sends its cookie.
      *
      * @param req the request to log in
      * @param resp the response to set the cookie on

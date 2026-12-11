@@ -5,15 +5,16 @@ import java.io.RandomAccessFile;
 import java.nio.file.Paths;
 
 /**
- * Backend which is used to store RRD data to ordinary files on the disk. This was the default
+ * <p>Backend which is used to store RRD data to ordinary files on the disk. This was the default
  * factory before 1.4.0 version. This backend is based on the RandomAccessFile class (java.io.*
  * package).
  */
 public class RrdRandomAccessFileBackend extends RrdBackend implements RrdFileBackend {
-    /** Random access file handle. */
+    /** <p>Random access file handle. */
     protected final RandomAccessFile rafile;
 
     /**
+     * <p>
      * Creates RrdFileBackend object for the given file path, backed by {@link RandomAccessFile} object.
      *
      * @param path Path to a file
@@ -26,7 +27,7 @@ public class RrdRandomAccessFileBackend extends RrdBackend implements RrdFileBac
     }
 
     /**
-     * Closes the underlying RRD file.
+     * <p>Closes the underlying RRD file.
      *
      * @throws java.io.IOException Thrown in case of I/O error
      */
@@ -35,7 +36,7 @@ public class RrdRandomAccessFileBackend extends RrdBackend implements RrdFileBac
     }
 
     /**
-     * Writes bytes to the underlying RRD file on the disk
+     * <p>Writes bytes to the underlying RRD file on the disk
      *
      * @param offset Starting file offset
      * @param b Bytes to be written.
@@ -47,7 +48,7 @@ public class RrdRandomAccessFileBackend extends RrdBackend implements RrdFileBac
     }
 
     /**
-     * Reads a number of bytes from the RRD file on the disk
+     * <p>Reads a number of bytes from the RRD file on the disk
      *
      * @param offset Starting file offset
      * @param b Buffer which receives bytes read from the file.
@@ -65,14 +66,14 @@ public class RrdRandomAccessFileBackend extends RrdBackend implements RrdFileBac
         return Paths.get(getPath()).toAbsolutePath().normalize().toString();
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public long getLength() throws IOException {
         return rafile.length();
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Sets length of the underlying RRD file. This method is called only once, immediately after
      * a new RRD file gets created.

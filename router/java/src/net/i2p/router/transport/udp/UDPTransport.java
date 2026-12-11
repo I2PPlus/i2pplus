@@ -64,260 +64,254 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 import net.i2p.router.util.CoDelPriorityBlockingQueue;
 
-/** SSU/SSU2 transport implementation with UDP endpoint management and packet dispatch. */
+/** <p>SSU/SSU2 transport implementation with UDP endpoint management and packet dispatch. */
 public class UDPTransport extends TransportImpl {
 
     /**
-     * Stat name for the UDP connection cap the active peer count is measured
+     * <p>Stat name for the UDP connection cap the active peer count is measured
      * against, written beside {@code udp.peerCount} by the expire pass. Without
      * it the console shows how many peers are held with nothing to compare the
      * number to.
      */
     static final String STAT_PEER_COUNT_MAX = "udp.peerCount.max";
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Logger for peers banned by this transport. */
+    /** <p>Logger for peers banned by this transport. */
     private final BanLogger _banLogger;
-    /** The sockets listened on, one per local address. */
+    /** <p>The sockets listened on, one per local address. */
     private final List<UDPEndpoint> _endpoints;
-    /** Lock serializing peer adds against drop-list changes. */
+    /** <p>Lock serializing peer adds against drop-list changes. */
     private final Object _addDropLock = new Object();
     /**
-     * Map of known peers, keyed by their identity hash.
+     * <p>Map of known peers, keyed by their identity hash.
      * Used for fast lookup of peer state information during message handling and routing.
      */
     private final Map<Hash, PeerState> _peersByIdent;
     /**
-     * Map of known peers, keyed by their remote host and port.
+     * <p>Map of known peers, keyed by their remote host and port.
      * Used to identify peers based on source address in incoming packets.
      */
     private final Map<RemoteHostId, PeerState> _peersByRemoteHost;
-    /** Connected peers, by connection id. */
+    /** <p>Connected peers, by connection id. */
     private final Map<Long, PeerState2> _peersByConnID;
-    /** Recently closed peers, by connection id, for late packets. */
+    /** <p>Recently closed peers, by connection id, for late packets. */
     private final Map<Long, PeerStateDestroyed> _recentlyClosedConnIDs;
-    /** Thread reading packets off the sockets. */
+    /** <p>Thread reading packets off the sockets. */
     private PacketHandler _handler;
-    /** Runs the SSU2 handshakes. */
+    /** <p>Runs the SSU2 handshakes. */
     private EstablishmentManager _establisher;
-    /** Queue of outbound message fragments. */
+    /** <p>Queue of outbound message fragments. */
     private final OutboundMessageFragments _fragments;
-    /** Thread pushing queued packets to the sockets. */
+    /** <p>Thread pushing queued packets to the sockets. */
     private volatile PacketPusher _pusher;
-    /** Queue of inbound message fragments. */
+    /** <p>Queue of inbound message fragments. */
     private final InboundMessageFragments _inboundFragments;
     /**
-     * Manages peer reachability testing to determine if we are firewalled or reachable.
+     * <p>Manages peer reachability testing to determine if we are firewalled or reachable.
      */
     private final PeerTestManager _testManager;
-    /** Manages introducers and introductions. */
+    /** <p>Manages introducers and introductions. */
     private final IntroductionManager _introManager;
-    /** Timer expiring idle peers. */
+    /** <p>Timer expiring idle peers. */
     private final ExpirePeerEvent _expireEvent;
-    /** Timer running reachability peer tests. */
+    /** <p>Timer running reachability peer tests. */
     private final PeerTestEvent _testEvent;
-    /** Our measured reachability. */
+    /** <p>Our measured reachability. */
     private volatile Status _reachabilityStatus;
-    /** A new reachability awaiting confirmation. */
+    /** <p>A new reachability awaiting confirmation. */
     private volatile Status _reachabilityStatusPending;
     /**
-     * Loops the reachability has been unchanged, logging only.
+     * <p>Loops the reachability has been unchanged, logging only.
      * <p>Guarded, not atomic: the only writer is {@code locked_setReachabilityStatus()},
      * and its single caller holds {@code _rebuildLock} across the call, so the
      * increment and the reset cannot race each other. The {@code volatile} is for
      * the readers on other threads.
      */
     private volatile int _reachabilityStatusUnchanged;
-    /** Time the IPv4 introducer set was last chosen. */
+    /** <p>Time the IPv4 introducer set was last chosen. */
     private long _v4IntroducersSelectedOn;
-    /** Time the IPv6 introducer set was last chosen. */
+    /** <p>Time the IPv6 introducer set was last chosen. */
     private long _v6IntroducersSelectedOn;
-    /** Time the last inbound packet arrived. */
+    /** <p>Time the last inbound packet arrived. */
     private volatile long _lastInboundReceivedOn;
-    /** The MTU in use, in bytes. */
+    /** <p>The MTU in use, in bytes. */
     private int _mtu = PeerState.MIN_MTU;
-    /** The SSU2 MTU in use, in bytes. */
+    /** <p>The SSU2 MTU in use, in bytes. */
     private int _mtu_ssu2;
-    /** The SSU2 IPv6 MTU in use, in bytes. */
+    /** <p>The SSU2 IPv6 MTU in use, in bytes. */
     private int _mtu_ssu2_ipv6;
-    /** The MTU configured at startup, in bytes. */
+    /** <p>The MTU configured at startup, in bytes. */
     private final int _defaultMTU;
-    /** True once the MTU mismatch has been logged. */
+    /** <p>True once the MTU mismatch has been logged. */
     private boolean _mismatchLogged;
-    /** Network id of the packets we accept. */
+    /** <p>Network id of the packets we accept. */
     private final int _networkID;
 
     /**
-     * Do we have a public IPv6 address?
+     * <p>Do we have a public IPv6 address?
      */
     private volatile boolean _haveIPv6Address;
-    /** Time the last inbound IPv6 packet arrived. */
+    /** <p>Time the last inbound IPv6 packet arrived. */
     private volatile long _lastInboundIPv6;
-    /** Fewest peers to keep connected. */
+    /** <p>Fewest peers to keep connected. */
     private final int _min_peers;
-    /** Fewest IPv6-capable peers to keep connected. */
+    /** <p>Fewest IPv6-capable peers to keep connected. */
     private final int _min_v6_peers;
 
     /**
-     * Flag indicating whether the router's external address needs to be rebuilt.
+     * <p>Flag indicating whether the router's external address needs to be rebuilt.
      * This is typically set after significant network changes or reachability updates.
      */
     private volatile boolean _needsRebuild;
-    /** Lock serializing external-address rebuilds. */
+    /** <p>Lock serializing external-address rebuilds. */
     private final Object _rebuildLock = new Object();
 
-    /** Introduction key. */
+    /** <p>Introduction key. */
     private SessionKey _introKey;
 
     /**
-     * List of RemoteHostId for peers whose packets we want to drop outright
+     * <p>List of RemoteHostId for peers whose packets we want to drop outright
      * This is only for old network IDs (pre-0.6.1.10), so it isn't really used now.
      */
     private final Set<RemoteHostId> _dropList;
 
-    /** Idle time at which a peer is expired, in ms. */
+    /** <p>Idle time at which a peer is expired, in ms. */
     private volatile long _expireTimeout;
 
-    /** Last report from a peer of our IP. */
+    /** <p>Last report from a peer of our IP. */
     private Hash _lastFromv4;
-    /** Hash of the last peer reached over IPv6. */
+    /** <p>Hash of the last peer reached over IPv6. */
     private Hash _lastFromv6;
-    /** Source of the last inbound IPv4 packet. */
+    /** <p>Source of the last inbound IPv4 packet. */
     private byte[] _lastFromIPv4;
-    /** Source of the last inbound IPv6 packet. */
+    /** <p>Source of the last inbound IPv6 packet. */
     private byte[] _lastFromIPv6;
-    /** Local address the last outbound IPv4 packet left. */
+    /** <p>Local address the last outbound IPv4 packet left. */
     private byte[] _lastOurIPv4;
-    /** Local address the last outbound IPv6 packet left. */
+    /** <p>Local address the last outbound IPv6 packet left. */
     private byte[] _lastOurIPv6;
-    /** Local port the last outbound IPv4 packet left. */
+    /** <p>Local port the last outbound IPv4 packet left. */
     private int _lastOurPortv4;
-    /** Local port the last outbound IPv6 packet left. */
+    /** <p>Local port the last outbound IPv6 packet left. */
     private int _lastOurPortv6;
-    /** True once a UPnP port mapping exists. */
+    /** <p>True once a UPnP port mapping exists. */
     private boolean _haveUPnP;
-    /** We don't publish our IP/port if introduced, so we need to store it somewhere. */
+    /** <p>We don't publish our IP/port if introduced, so we need to store it somewhere. */
     private RouterAddress _currentOurV4Address;
-    /** Our current IPv6 endpoint as a router address. */
+    /** <p>Our current IPv6 endpoint as a router address. */
     private RouterAddress _currentOurV6Address;
 
-    /** Adaptive tuner. */
+    /** <p>Adaptive tuner. */
     private final Tuner _tuner;
 
     /**
-     * The transport tuner.
+     * <p>The transport tuner.
      * @return adaptive tuner for transport parameters
      * @since 0.9.70+
      */
     public Tuner getTuner() { return _tuner; }
 
-    /** Style identifier for the SSU2 protocol variant. Value sourced from {@link Transport#STYLE_SSU2}. */
+    /** <p>Style identifier for the SSU2 protocol variant. Value sourced from {@link Transport#STYLE_SSU2}. */
     public static final String STYLE2 = Transport.STYLE_SSU2;
-    /** SSU2 protocol version. */
+    /** <p>SSU2 protocol version. */
     static final int SSU2_INT_VERSION = 2;
-    /** "2". */
+    /** <p>"2". */
     static final String SSU2_VERSION = Integer.toString(SSU2_INT_VERSION);
-    /** "3", the NTSNTT hybrid, as one entry of the pq option. */
+    /** <p>"3", the NTSNTT hybrid, as one entry of the pq option. */
     static final String PQ_VERSION_NTSNTT = "3";
-    /** "4", the MLKEM768 hybrid, as one entry of the pq option. */
+    /** <p>"4", the MLKEM768 hybrid, as one entry of the pq option. */
     static final String PQ_VERSION_MLKEM768 = "4";
-    /** Builds the SSU2 packets we send. */
+    /** <p>Builds the SSU2 packets we send. */
     private final PacketBuilder2 _packetBuilder2;
-    /** Shared X25519 factory for the handshakes. */
+    /** <p>Shared X25519 factory for the handshakes. */
     private final X25519KeyFactory _xdhFactory;
-    /** Our SSU2 static public key. */
+    /** <p>Our SSU2 static public key. */
     private final byte[] _ssu2StaticPubKey;
-    /** Our SSU2 static private key. */
+    /** <p>Our SSU2 static private key. */
     private final byte[] _ssu2StaticPrivKey;
-    /** Our SSU2 introducer-only static key. */
+    /** <p>Our SSU2 introducer-only static key. */
     private final byte[] _ssu2StaticIntroKey;
-    /** The static public key, base64, for the router info. */
+    /** <p>The static public key, base64, for the router info. */
     private final String _ssu2B64StaticPubKey;
-    /** The introducer key, base64, for the router info. */
+    /** <p>The introducer key, base64, for the router info. */
     private final String _ssu2B64StaticIntroKey;
-    /** Config key for the base-64 SSU2 static private key. Value sourced from {@link Transport#PROP_SSU2_SP}. */
+    /** <p>Config key for the base-64 SSU2 static private key. Value sourced from {@link Transport#PROP_SSU2_SP}. */
     public static final String PROP_SSU2_SP = Transport.PROP_SSU2_SP;
-    /** Config key for the base-64 SSU2 static IV. Value sourced from {@link Transport#PROP_SSU2_IKEY}. */
+    /** <p>Config key for the base-64 SSU2 static IV. Value sourced from {@link Transport#PROP_SSU2_IKEY}. */
     public static final String PROP_SSU2_IKEY = Transport.PROP_SSU2_IKEY;
-    /** Hidden routers re-key after 24 hours of downtime. */
+    /** <p>Hidden routers re-key after 24 hours of downtime. */
     private static final long MIN_DOWNTIME_TO_REKEY_HIDDEN = 24*60*60*1000L;
 
-    /** Stale drop-list entries are removed every 10 minutes. */
+    /** <p>Stale drop-list entries are removed every 10 minutes. */
     private static final int DROPLIST_PERIOD = 10*60*1000;
-    /** Style identifier for the SSU transport. Value sourced from {@link Transport#STYLE_SSU}. */
+    /** <p>Style identifier for the SSU transport. Value sourced from {@link Transport#STYLE_SSU}. */
     public static final String STYLE = Transport.STYLE_SSU;
-    /** Config key for the SSU internal listening port. Value sourced from {@link Transport#PROP_INTERNAL_PORT}. */
+    /** <p>Config key for the SSU internal listening port. Value sourced from {@link Transport#PROP_INTERNAL_PORT}. */
     public static final String PROP_INTERNAL_PORT = Transport.PROP_INTERNAL_PORT;
-    /** Config key to force advertising a fixed external IP address. Value sourced from {@link Transport#PROP_EXTERNAL_HOST}. */
+    /** <p>Config key to force advertising a fixed external IP address. Value sourced from {@link Transport#PROP_EXTERNAL_HOST}. */
     public static final String PROP_EXTERNAL_HOST = Transport.PROP_EXTERNAL_HOST;
-    /** Config key to force advertising a fixed external port. Value sourced from {@link Transport#PROP_EXTERNAL_PORT}. */
+    /** <p>Config key to force advertising a fixed external port. Value sourced from {@link Transport#PROP_EXTERNAL_PORT}. */
     public static final String PROP_EXTERNAL_PORT = Transport.PROP_EXTERNAL_PORT;
-    /** Config key to prefer UDP transport. */
+    /** <p>Config key to prefer UDP transport. */
     public static final String PROP_PREFER_UDP = "i2np.udp.preferred";
-    /** Default for preferring UDP over NTCP. */
+    /** <p>Default for preferring UDP over NTCP. */
     private static final String DEFAULT_PREFER_UDP = "false";
 
-    /** Override whether we will change our advertised port no matter what our peers tell us.
+    /** <p>Override whether we will change our advertised port no matter what our peers tell us.
      * See {@link #getIsPortFixed} for default behaviour.
      * Value sourced from {@link Transport#PROP_FIXED_PORT}.
      */
     public static final String PROP_FIXED_PORT = Transport.PROP_FIXED_PORT;
 
-    /** Allowed sources of address updates. Value sourced from {@link Transport#PROP_SOURCES}. */
+    /** <p>Allowed sources of address updates. Value sourced from {@link Transport#PROP_SOURCES}. */
     public static final String PROP_SOURCES = Transport.PROP_SOURCES;
-    /** Default address sources. Value sourced from {@link Transport#DEFAULT_SOURCES}. */
+    /** <p>Default address sources. Value sourced from {@link Transport#DEFAULT_SOURCES}. */
     public static final String DEFAULT_SOURCES = Transport.DEFAULT_SOURCES;
-    /** Remember IP changes across restarts. Value sourced from {@link Transport#PROP_IP}. */
+    /** <p>Remember IP changes across restarts. Value sourced from {@link Transport#PROP_IP}. */
     public static final String PROP_IP = Transport.PROP_IP;
-    /** Config key tracking when the last IP address change occurred. */
+    /** <p>Config key tracking when the last IP address change occurred. */
     public static final String PROP_IP_CHANGE = "i2np.lastIPChange";
-    /** Config key for laptop power-saving mode. Value sourced from {@link Transport#PROP_LAPTOP_MODE}. */
+    /** <p>Config key for laptop power-saving mode. Value sourced from {@link Transport#PROP_LAPTOP_MODE}. */
     public static final String PROP_LAPTOP_MODE = Transport.PROP_LAPTOP_MODE;
     /**
-     * Last IPv6 config.
+     * <p>Last IPv6 config.
      * Value sourced from {@link Transport#PROP_IPV6}.
      * @since 0.9.43
      */
     public static final String PROP_IPV6 = Transport.PROP_IPV6;
 
-    /** Do we require introducers, regardless of our status? Value sourced from {@link Transport#PROP_FORCE_INTRODUCERS}. */
+    /** <p>Do we require introducers, regardless of our status? Value sourced from {@link Transport#PROP_FORCE_INTRODUCERS}. */
     public static final String PROP_FORCE_INTRODUCERS = Transport.PROP_FORCE_INTRODUCERS;
-    /** Do we allow direct SSU connections, sans introducers?  */
+    /** <p>Do we allow direct SSU connections, sans introducers?  */
     public static final String PROP_ALLOW_DIRECT = "i2np.udp.allowDirect";
-    /** This is rarely if ever used, default is to bind to wildcard address. */
+    /** <p>This is rarely if ever used, default is to bind to wildcard address. */
     public static final String PROP_BIND_INTERFACE = "i2np.udp.bindInterface";
-    /** Override the "large" (max) MTU, default is PeerState.LARGE_MTU. */
+    /** <p>Override the "large" (max) MTU, default is PeerState.LARGE_MTU. */
     private static final String PROP_DEFAULT_MTU = "i2np.udp.mtu";
-    /**
-     * Config key for the SSU introducer key published in hidden-mode RouterInfos.
-     * Value sourced from {@link Transport#PROP_INTRO_KEY}.
-     * @since 0.9.48
-     */
-    public static final String PROP_INTRO_KEY = Transport.PROP_INTRO_KEY;
 
-    /** Capacity letter for a peer under testing. */
+    /** <p>Capacity letter for a peer under testing. */
     private static final String CAP_TESTING = Character.toString(UDPAddress.CAPACITY_TESTING);
-    /** Capacity letters for a testing introducer. */
+    /** <p>Capacity letters for a testing introducer. */
     private static final String CAP_TESTING_INTRO = CAP_TESTING + UDPAddress.CAPACITY_INTRODUCER;
-    /** Capacity letters for a testing IPv4 peer. */
+    /** <p>Capacity letters for a testing IPv4 peer. */
     private static final String CAP_TESTING_4 = CAP_TESTING + CAP_IPV4;
-    /** Capacity letters for a testing IPv6 peer. */
+    /** <p>Capacity letters for a testing IPv6 peer. */
     private static final String CAP_TESTING_6 = CAP_TESTING + CAP_IPV6;
 
-    /** How many relays offered to us will we use at a time? */
+    /** <p>How many relays offered to us will we use at a time? */
     public static final int PUBLIC_RELAY_COUNT = 3;
 
-    /** Consecutive send failures before considering a peer for drop (requires inactivity too). */
+    /** <p>Consecutive send failures before considering a peer for drop (requires inactivity too). */
     private static final int MAX_CONSECUTIVE_FAILED = 3;
 
     /**
-     * The outbound establish timeout in ms.
+     * <p>The outbound establish timeout in ms.
      * @return the timeout, in ms
      */
     public static long getMaxObEstablishTime() { return EstablishmentManager.MAX_OB_ESTABLISH_TIME.get(); }
     /**
-     * Outbound establish timeout.
+     * <p>Outbound establish timeout.
      * @param ms the outbound establish timeout, bounded 1500-5000ms
      */
     public static void setMaxObEstablishTime(long ms) {
@@ -329,12 +323,12 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The inbound establish timeout in ms.
+     * <p>The inbound establish timeout in ms.
      * @return the timeout, in ms
      */
     public static long getMaxIbEstablishTime() { return EstablishmentManager.MAX_IB_ESTABLISH_TIME.get(); }
     /**
-     * Inbound establish timeout.
+     * <p>Inbound establish timeout.
      * @param ms the inbound establish timeout, bounded 1500-5000ms
      */
     public static void setMaxIbEstablishTime(long ms) {
@@ -343,75 +337,75 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The data message timeout in ms.
+     * <p>The data message timeout in ms.
      * @return the timeout, in ms
      */
     public static long getDataMessageTimeout() { return EstablishmentManager.DATA_MESSAGE_TIMEOUT.get(); }
     /**
-     * Data message timeout.
+     * <p>Data message timeout.
      * @param ms the data message timeout, bounded 15000-120000ms
      */
     public static void setDataMessageTimeout(long ms) {
         EstablishmentManager.DATA_MESSAGE_TIMEOUT.set(Math.max(15000, Math.min(120000, ms)));
     }
 
-    /** Default cost value for SSU peer selection. */
+    /** <p>Default cost value for SSU peer selection. */
     public static final int DEFAULT_COST = 5;
-    /** Relative cost of sending via SSU, against NTCP's 10. */
+    /** <p>Relative cost of sending via SSU, against NTCP's 10. */
     private static final int SSU_OUTBOUND_COST = 14;
-    /** Short-term rate limits for SSU. */
+    /** <p>Short-term rate limits for SSU. */
     static final long[] RATES = RateConstants.SHORT_TERM_RATES;
-    /** Minimum active peers to maintain IP detection, etc. */
+    /** <p>Minimum active peers to maintain IP detection, etc. */
     private static final int MIN_PEERS = 80;
-    /** Peer target once we are reachable over IPv6. */
+    /** <p>Peer target once we are reachable over IPv6. */
     private static final int MIN_PEERS_IF_HAVE_V6 = 100;
-    /** Minimum peers volunteering to be introducers if we need that. */
+    /** <p>Minimum peers volunteering to be introducers if we need that. */
     private static final int MIN_INTRODUCER_POOL = 30;
-    /** Default introducer expiration in ms. */
+    /** <p>Default introducer expiration in ms. */
     static final long INTRODUCER_EXPIRATION_MARGIN = 20*60*1000L;
-    /** We re-key after 7 days of downtime. */
+    /** <p>We re-key after 7 days of downtime. */
     private static final long MIN_DOWNTIME_TO_REKEY = 7*24*60*60*1000L;
 
-    /** Bid values for each peer class, worst last. */
+    /** <p>Bid values for each peer class, worst last. */
     private static final int[] BID_VALUES = { 15, 20, 50, 65, 80, 95, 100, 115, TransportBid.TRANSIENT_FAIL };
-    /** Bid index for a fast peer we prefer. */
+    /** <p>Bid index for a fast peer we prefer. */
     private static final int FAST_PREFERRED_BID = 0;
-    /** Bid index for a slow peer we prefer. */
+    /** <p>Bid index for a slow peer we prefer. */
     private static final int SLOW_PREFERRED_BID = 1;
-    /** Bid index for a fast peer. */
+    /** <p>Bid index for a fast peer. */
     private static final int FAST_BID = 2;
-    /** Bid index for a slow peer. */
+    /** <p>Bid index for a slow peer. */
     private static final int SLOW_BID = 3;
-    /** Bid index for the slowest tier. */
+    /** <p>Bid index for the slowest tier. */
     private static final int SLOWEST_BID = 4;
-    /** Bid index for the slowest tier by cost. */
+    /** <p>Bid index for the slowest tier by cost. */
     private static final int SLOWEST_COST_BID = 5;
-    /** Bid index for a peer near its capacity. */
+    /** <p>Bid index for a peer near its capacity. */
     private static final int NEAR_CAPACITY_BID = 6;
-    /** Bid index for a peer near capacity by cost. */
+    /** <p>Bid index for a peer near capacity by cost. */
     private static final int NEAR_CAPACITY_COST_BID = 7;
-    /** Bid index for a peer with a recent failure. */
+    /** <p>Bid index for a peer with a recent failure. */
     private static final int TRANSIENT_FAIL_BID = 8;
-    /** Precomputed bids, indexed by the constants above. */
+    /** <p>Precomputed bids, indexed by the constants above. */
     private final TransportBid[] _cachedBid;
 
     /**
-     * RI sigtypes supported in 0.9.16, but due to a bug in {@link InboundEstablishState}
+     * <p>RI sigtypes supported in 0.9.16, but due to a bug in {@link InboundEstablishState}
      * fixed in 0.9.17, we cannot connect out to routers before that version.
      */
     private static final String MIN_SIGTYPE_VERSION = "0.9.17";
 
-    /** Oldest version whose SSU2 peer tests are trusted, SSU2 having become stable then. */
+    /** <p>Oldest version whose SSU2 peer tests are trusted, SSU2 having become stable then. */
     private static final String MIN_PEER_TEST_VERSION = "0.9.62";
 
-    /** Statuses in which our IPv4 reachability is unknown. */
+    /** <p>Statuses in which our IPv4 reachability is unknown. */
     private static final Set<Status> STATUS_IPV4_UNK =   EnumSet.of(Status.UNKNOWN,
                                                                     Status.DISCONNECTED,
                                                                     Status.HOSED,
                                                                     Status.IPV4_UNKNOWN_IPV6_OK,
                                                                     Status.IPV4_UNKNOWN_IPV6_FIREWALLED);
 
-    /** Statuses in which our IPv6 reachability is unknown. */
+    /** <p>Statuses in which our IPv6 reachability is unknown. */
     private static final Set<Status> STATUS_IPV6_UNK =   EnumSet.of(Status.UNKNOWN,
                                                                     Status.DISCONNECTED,
                                                                     Status.HOSED,
@@ -420,7 +414,7 @@ public class UDPTransport extends TransportImpl {
                                                                     Status.IPV4_SNAT_IPV6_UNKNOWN,
                                                                     Status.IPV4_DISABLED_IPV6_UNKNOWN);
 
-    /** Statuses in which our IPv4 is firewalled. */
+    /** <p>Statuses in which our IPv4 is firewalled. */
     private static final Set<Status> STATUS_IPV4_FW =    EnumSet.of(Status.DIFFERENT,
                                                                     Status.REJECT_UNSOLICITED,
                                                                     Status.IPV4_FIREWALLED_IPV6_OK,
@@ -428,12 +422,12 @@ public class UDPTransport extends TransportImpl {
                                                                     Status.IPV4_SNAT_IPV6_UNKNOWN,
                                                                     Status.IPV4_FIREWALLED_IPV6_UNKNOWN);
 
-    /** Statuses in which our IPv6 is firewalled. */
+    /** <p>Statuses in which our IPv6 is firewalled. */
     private static final Set<Status> STATUS_IPV6_FW =    EnumSet.of(Status.IPV4_OK_IPV6_FIREWALLED,
                                                                     Status.IPV4_UNKNOWN_IPV6_FIREWALLED,
                                                                     Status.IPV4_DISABLED_IPV6_FIREWALLED);
 
-    /** Statuses in which either family is firewalled. */
+    /** <p>Statuses in which either family is firewalled. */
     private static final Set<Status> STATUS_FW =         EnumSet.of(Status.DIFFERENT,
                                                                     Status.REJECT_UNSOLICITED,
                                                                     Status.IPV4_FIREWALLED_IPV6_OK,
@@ -444,30 +438,30 @@ public class UDPTransport extends TransportImpl {
                                                                     Status.IPV4_UNKNOWN_IPV6_FIREWALLED,
                                                                     Status.IPV4_DISABLED_IPV6_FIREWALLED);
 
-    /** Statuses treating IPv6 as firewalled, ambiguous ones included. */
+    /** <p>Statuses treating IPv6 as firewalled, ambiguous ones included. */
     private static final Set<Status> STATUS_IPV6_FW_2 =  EnumSet.of(Status.IPV4_OK_IPV6_FIREWALLED,
                                                                     Status.IPV4_UNKNOWN_IPV6_FIREWALLED,
                                                                     Status.IPV4_DISABLED_IPV6_FIREWALLED,
                                                                     Status.DIFFERENT,
                                                                     Status.REJECT_UNSOLICITED);
 
-    /** Statuses in which our IPv6 is reachable. */
+    /** <p>Statuses in which our IPv6 is reachable. */
     private static final Set<Status> STATUS_IPV6_OK =    EnumSet.of(Status.OK,
                                                                     Status.IPV4_UNKNOWN_IPV6_OK,
                                                                     Status.IPV4_FIREWALLED_IPV6_OK,
                                                                     Status.IPV4_DISABLED_IPV6_OK,
                                                                     Status.IPV4_SNAT_IPV6_OK);
 
-    /** Statuses in which our IPv4 is reachable. */
+    /** <p>Statuses in which our IPv4 is reachable. */
     private static final Set<Status> STATUS_OK =         EnumSet.of(Status.OK,
                                                                     Status.IPV4_DISABLED_IPV6_OK);
 
-    /** Statuses in which IPv4 sits behind a symmetric NAT. */
+    /** <p>Statuses in which IPv4 sits behind a symmetric NAT. */
     private static final Set<Status> STATUS_IPV4_SYMNAT =  EnumSet.of(Status.DIFFERENT,
                                                                     Status.IPV4_SNAT_IPV6_OK,
                                                                     Status.IPV4_SNAT_IPV6_UNKNOWN);
 
-    /** Statuses in which we cannot be a v4 Charlie. */
+    /** <p>Statuses in which we cannot be a v4 Charlie. */
     private static final Set<Status> STATUS_IPV4_NO_TEST = EnumSet.of(Status.DIFFERENT,
                                                                       Status.DISCONNECTED,
                                                                       Status.HOSED,
@@ -480,7 +474,7 @@ public class UDPTransport extends TransportImpl {
                                                                       Status.IPV4_SNAT_IPV6_OK,
                                                                       Status.IPV4_SNAT_IPV6_UNKNOWN);
 
-    /** Statuses in which we cannot be a v6 Charlie. */
+    /** <p>Statuses in which we cannot be a v6 Charlie. */
     private static final Set<Status> STATUS_IPV6_NO_TEST = EnumSet.of(Status.DIFFERENT,
                                                                       Status.DISCONNECTED,
                                                                       Status.HOSED,
@@ -491,7 +485,7 @@ public class UDPTransport extends TransportImpl {
                                                                       Status.IPV4_SNAT_IPV6_UNKNOWN);
 
     /**
-     * Create the counters this transport writes.
+     * <p>Create the counters this transport writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written
@@ -551,7 +545,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Create the UDP transport for the given router context and SSU2 XDH factory.
+     * <p>Create the UDP transport for the given router context and SSU2 XDH factory.
      *
      * @param ctx the router context
      * @param xdh non-null
@@ -678,7 +672,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The OutboundMessageFragments instance.
+     * <p>The OutboundMessageFragments instance.
      *
      * @return the instance of OutboundMessageFragments
      * @since 0.9.48
@@ -688,7 +682,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Pick a port if not previously configured, so that TransportManager may
+     * <p>Pick a port if not previously configured, so that TransportManager may
      * call {@link #getRequestedPort()} before we've started to get a best-guess of what our
      * port is going to be, and pass that to NTCP.
      */
@@ -706,7 +700,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Starts up the SSU transport listener, configuring and binding UDP endpoints,
+     * <p>Starts up the SSU transport listener, configuring and binding UDP endpoints,
      * initializing components, and setting reachability status.
      * This method is synchronized to prevent concurrent startup attempts.
      */
@@ -737,7 +731,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Shutdown components and clear endpoints safely.
+     * <p>Shutdown components and clear endpoints safely.
      */
     private void shutdownComponents() {
         _fragments.shutdown();
@@ -765,7 +759,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Resolves bind addresses from configuration properties,
+     * <p>Resolves bind addresses from configuration properties,
      * expanding hostnames if necessary.
      *
      * @return set of InetAddress to bind to, empty if none specified
@@ -791,7 +785,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Expands the PROP_EXTERNAL_HOST configuration into a comma-separated
+     * <p>Expands the PROP_EXTERNAL_HOST configuration into a comma-separated
      * string of IP addresses that are local and allowed.
      *
      * @return expanded bind string or null if no resolved addresses
@@ -840,7 +834,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Determines the port to bind to based on internal, bind, or external port properties.
+     * <p>Determines the port to bind to based on internal, bind, or external port properties.
      *
      * @param bindToAddrs set of addresses to bind; used for logging
      * @return the port to bind to
@@ -866,7 +860,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Create UDP endpoints for the given bind addresses and port.
+     * <p>Create UDP endpoints for the given bind addresses and port.
      *
      * @param bindToAddrs addresses to bind, empty means wildcard
      * @param port port to bind endpoints on
@@ -895,7 +889,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The outbound queues SSU holds a message behind, for the severe-latency line
+     * <p>The outbound queues SSU holds a message behind, for the severe-latency line
      * written by {@link TransportImpl}.
      * <p>Two waits sit under the router's send pool. Each endpoint has its own
      * sender and its own CoDel queue, so a backlog on one address delays that
@@ -939,7 +933,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Initializes establishment and handler managers if missing.
+     * <p>Initializes establishment and handler managers if missing.
      */
     private void initializeManagers() {
         if (_establisher == null)
@@ -949,6 +943,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
+     * <p>
      * Starts all endpoints, returns the listen port of the first IPv4 endpoint started or -1 if none.
      *
      * @return new port that endpoints are listening on or -1
@@ -974,7 +969,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Updates internal and external port config after successful endpoint startup.
+     * <p>Updates internal and external port config after successful endpoint startup.
      *
      * @param port previously requested port
      * @param newPort actual port endpoints listen on
@@ -993,7 +988,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Starts fragment and packet components.
+     * <p>Starts fragment and packet components.
      */
     private void startupComponentServices() {
         _fragments.startup();
@@ -1006,7 +1001,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Configures external addresses and sets reachability status based on current state.
+     * <p>Configures external addresses and sets reachability status based on current state.
      *
      * @param newPort port that endpoints are listening on
      * @param bindToAddrs bind addresses provided
@@ -1092,7 +1087,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Adjusts reachability status when IPv4 is firewalled.
+     * <p>Adjusts reachability status when IPv4 is firewalled.
      */
     private void adjustReachabilityForFirewalled() {
         if (isIPv4Firewalled()) {
@@ -1103,7 +1098,7 @@ public class UDPTransport extends TransportImpl {
         }
     }
 
-    /** Stop all UDP endpoints, handlers, and background threads. */
+    /** <p>Stop all UDP endpoints, handlers, and background threads. */
     public synchronized void shutdown() {
         if (_haveIPv6Address) {
             boolean fwOld = _context.getBooleanProperty(PROP_IPV6_FIREWALLED);
@@ -1149,7 +1144,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The endpoint has failed. Remove it.
+     * <p>The endpoint has failed. Remove it.
      *
      * @param endpoint the failed endpoint; dropping it rebuilds the external address advertisement
      * @since 0.9.16
@@ -1167,7 +1162,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Check if inbound fragment handler is alive.
+     * <p>Check if inbound fragment handler is alive.
      *
      * @return true if the inbound fragment handler job is still running
      */
@@ -1176,7 +1171,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Introduction key that people should use to contact us,
+     * <p>Introduction key that people should use to contact us,
      * or null if SSU1 disabled.
      *
      * @return the SSU1 introduction key, or null if SSU1 is disabled
@@ -1184,7 +1179,7 @@ public class UDPTransport extends TransportImpl {
     SessionKey getIntroKey() { return _introKey; }
 
     /**
-     * The static Intro key.
+     * <p>The static Intro key.
      *
      * @return null if not configured for SSU2
      * @since 0.9.54
@@ -1194,7 +1189,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The static pub key.
+     * <p>The static pub key.
      *
      * @return null if not configured for SSU2
      * @since 0.9.54
@@ -1204,7 +1199,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The static priv key.
+     * <p>The static priv key.
      *
      * @return null if not configured for SSU2
      * @since 0.9.54
@@ -1214,7 +1209,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Which SSU2 handshake to attempt against Bob's SSU address, for our
+     * <p>Which SSU2 handshake to attempt against Bob's SSU address, for our
      * outbound connections as Alice.
      *
      * @param addr the remote RouterAddress, whose transport style and options
@@ -1249,7 +1244,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Is this version one whole entry of a comma-delimited version option? A
+     * <p>Is this version one whole entry of a comma-delimited version option? A
      * substring test reads a peer advertising pq=14 as offering hybrid 4, and
      * v=12 as offering version 2, and we then attempt a handshake the peer never
      * advertised. The delimiters are part of the match, so a list with a trailing
@@ -1266,7 +1261,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Does this key option decode, and to the size the handshake needs? Checking
+     * <p>Does this key option decode, and to the size the handshake needs? Checking
      * it here is what lets an unusable address be skipped rather than tried: the
      * same malformed option throws part-way through the handshake otherwise,
      * where it reads as a peer that does not support SSU2 instead of an address
@@ -1283,7 +1278,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Which SSU2 handshake to attempt against a remote address, from the options
+     * <p>Which SSU2 handshake to attempt against a remote address, from the options
      * it advertises. The post-quantum hybrids need a larger packet than plain
      * SSU2, so the MTU both sides can carry decides which of them, if either, is
      * usable; the version and both keys have to be present and well-formed
@@ -1328,7 +1323,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Add the required options to the properties for a SSU2 address.
+     * <p>Add the required options to the properties for a SSU2 address.
      * Host/port must already be set in props if they are going to be.
      * Must only be called if SSU2 is enabled.
      *
@@ -1346,7 +1341,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Published or requested port.
+     * <p>Published or requested port.
      *
      * @param ipv6 {@code true} for the IPv6 socket
      * @return the published port, else the requested port
@@ -1362,7 +1357,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The port to advertise to a peer we are introducing, or to the introducer we
+     * <p>The port to advertise to a peer we are introducing, or to the introducer we
      * are asking: the port stored with the external address we are advertising,
      * because that is the mapping the peer has to reach. A firewalled router
      * publishes no port, so fall back to the published-or-requested port, never
@@ -1379,7 +1374,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The port to advertise for one address family, see
+     * <p>The port to advertise for one address family, see
      * {@link #advertisedPort(RouterAddress, int)}.
      *
      * @param published the external address being advertised, null if none
@@ -1392,7 +1387,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Published IP, IPv4 only.
+     * <p>Published IP, IPv4 only.
      * <p>
      * Reads the cached IPv4 address rather than scanning _currentAddresses,
      * so this does not take the address-list monitor. For the per-packet
@@ -1406,7 +1401,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * For PeerTestManager.
+     * <p>For PeerTestManager.
      * @return {@code true} if we have a published IPv6 address
      * @since 0.9.30
      */
@@ -1415,7 +1410,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Is this IP too close to ours to trust it for
+     * <p>Is this IP too close to ours to trust it for
      * things like relaying?
      * @param ip IPv4 or IPv6
      * @return {@code true} if it shares our subnet prefix (2 bytes IPv4, 4 bytes IPv6)
@@ -1436,7 +1431,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The current port of the first matching endpoint.
+     * <p>The current port of the first matching endpoint.
      * To be enhanced to handle multiple endpoints of the same type.
      *
      * @param ipv6 true to match an IPv6 endpoint, false for IPv4
@@ -1452,7 +1447,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The current or configured internal IPv4 port.
+     * <p>The current or configured internal IPv4 port.
      * UDPEndpoint should always be instantiated (and a random port picked if not configured)
      * before this is called, so the returned value should be &gt; 0
      * unless the endpoint failed to bind.
@@ -1464,7 +1459,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The current or configured internal port.
+     * <p>The current or configured internal port.
      * UDPEndpoint should always be instantiated (and a random port picked if not configured)
      * before this is called, so the returned value should be &gt; 0
      * unless the endpoint failed to bind.
@@ -1484,7 +1479,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * MTU for the socket interface at addr.
+     * <p>MTU for the socket interface at addr.
      * @param addr null ok
      * @return the MTU in bytes
      * @since 0.9.2
@@ -1524,7 +1519,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The MTU for the socket interface.
+     * <p>The MTU for the socket interface.
      * To be used as the "large" MTU.
      * @param ipv6 true for IPv6, false for IPv4
      * @return limited to range PeerState.MIN_MTU to PeerState.LARGE_MTU.
@@ -1536,7 +1531,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The SSU2 MTU for the socket interface.
+     * <p>The SSU2 MTU for the socket interface.
      * To be used as the "large" MTU.
      *
      * @param ipv6 true for IPv6, false for IPv4
@@ -1548,13 +1543,13 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * If we have received an inbound connection in the last 2 minutes, don't allow
+     * <p>If we have received an inbound connection in the last 2 minutes, don't allow
      * our IP to change.
      */
     private static final int ALLOW_IP_CHANGE_INTERVAL = 2*60*1000;
 
     /**
-     * Inbound connection received, which locks our IP against changing for
+     * <p>Inbound connection received, which locks our IP against changing for
      * {@link #ALLOW_IP_CHANGE_INTERVAL}.
      *
      * @param isIPv6 {@code true} for the IPv6 socket
@@ -1573,13 +1568,13 @@ public class UDPTransport extends TransportImpl {
         }
     }
 
-    /** True once the IPv4 address has been reported, to stop repeats. */
+    /** <p>True once the IPv4 address has been reported, to stop repeats. */
     private boolean gotIPv4Addr = false;
-    /** True once the IPv6 address has been reported, to stop repeats. */
+    /** <p>True once the IPv6 address has been reported, to stop repeats. */
     private boolean gotIPv6Addr = false;
 
     /**
-     * From config, UPnP, local i/f, ...
+     * <p>From config, UPnP, local i/f, ...
      * Not for info received from peers - see externalAddressReceived(Hash, ip, port).
      *
      * @param source as defined in Transport.SOURCE_xxx
@@ -1670,7 +1665,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Callback from UPnP.
+     * <p>Callback from UPnP.
      * If we we have an IP address and UPnP claims success, believe it.
      * If this is wrong, the peer test will figure it out and change the status.
      * Don't do anything if UPnP claims failure.
@@ -1700,7 +1695,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Someone we tried to contact gave us what they think our IP address is.
+     * <p>Someone we tried to contact gave us what they think our IP address is.
      * Right now, we just blindly trust them, changing our IP and port on a
      * whim.  this is not good ;)
      * <p>
@@ -1819,7 +1814,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Updates the external IP address and/or port based on feedback from a peer.
+     * <p>Updates the external IP address and/or port based on feedback from a peer.
      * This is used when a peer reports our external address, or when we detect a change.
      *
      * @param ourIP the new IP address (IPv4 or IPv6)
@@ -1834,7 +1829,7 @@ public class UDPTransport extends TransportImpl {
         // this defaults to true when we are firewalled or unknown and false otherwise.
         boolean fixedPort = getIsPortFixed(isIPv6);
 
-        /** Lock for rebuilding external address. */
+        /** <p>Lock for rebuilding external address. */
         synchronized (_rebuildLock) {
             RouterAddress current = getCurrentExternalAddress(isIPv6);
             byte[] externalListenHost = current != null ? current.getIP() : null;
@@ -1984,7 +1979,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the reported (peer-observed) port should be discarded in favour
+     * <p>Whether the reported (peer-observed) port should be discarded in favour
      * of the currently configured external listen port.
      * <p>
      * The port is pinned when the operator fixed it ({@code fixedPort} with a
@@ -2001,7 +1996,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the peer-reported address differs from the current external
+     * <p>Whether the peer-reported address differs from the current external
      * address and is worth acting on. A reported port of 0 means "keep the
      * current port", so a zero port is never an address change.
      *
@@ -2017,7 +2012,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the reported host differs from the current external host.
+     * <p>Whether the reported host differs from the current external host.
      *
      * @param externalListenHost current external host, may be null
      * @param ourIP host address the peer reported for us
@@ -2029,7 +2024,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether a peer-reported external port change should be persisted to the
+     * <p>Whether a peer-reported external port change should be persisted to the
      * configuration. The configured external port (explicit operator setting)
      * takes precedence over any report and is never overwritten.
      *
@@ -2045,7 +2040,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the configured IP change rate and startup window require a
+     * <p>Whether the configured IP change rate and startup window require a
      * hard restart with a fresh identity (laptop mode).
      *
      * @param oldIP the previously configured IP, null if never set
@@ -2064,7 +2059,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Parse the stored last-IP-change timestamp, tolerating garbage.
+     * <p>Parse the stored last-IP-change timestamp, tolerating garbage.
      *
      * @param value the property value, may be null or non-numeric
      * @return the timestamp in ms, or 0 when unset or unparsable
@@ -2078,7 +2073,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the given IP is one of this host's local addresses.
+     * <p>Whether the given IP is one of this host's local addresses.
      *
      * @param ip absolute IPv4 or IPv6 address bytes, may be null
      * @return true if it matches a local interface address
@@ -2089,7 +2084,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Compare two address and port pairs for equality; either address may be null.
+     * <p>Compare two address and port pairs for equality; either address may be null.
      *
      * @param laddr local address, may be null
      * @param lport local port, 0-65535
@@ -2103,7 +2098,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * An IPv6 address is only valid if we are configured to support IPv6
+     * <p>An IPv6 address is only valid if we are configured to support IPv6
      * AND we have a public IPv6 address.
      *
      * @param addr may be null, returns false
@@ -2118,7 +2113,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Was true before 0.9.2
+     * <p>Was true before 0.9.2
      * Now false if we need introducers (as perhaps that's why we need them,
      * our firewall is changing our port), unless overridden by the property.
      * We must have an accurate external port when firewalled, or else
@@ -2147,6 +2142,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
+     * <p>
      * Retrieves the current connection state for a peer identified by their remote host and port.
      *
      * @param hostInfo the remote host and port of the peer
@@ -2157,7 +2153,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The peer state for the peer with the given ident, or null
+     * <p>The peer state for the peer with the given ident, or null
      * if no state exists.
      *
      * @param remotePeer the router identity hash
@@ -2168,7 +2164,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Measured round trip time to a peer over SSU.
+     * <p>Measured round trip time to a peer over SSU.
      * <p>PeerState seeds its RTT at 0 and only assigns a real value from an
      * observed round trip, so 0 here means the session has not measured yet.
      * Callers treat that as unknown, not as an impossibly good peer.
@@ -2184,7 +2180,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * When {@link #getEstimatedRTT(Hash)} was measured, on the router clock.
+     * <p>When {@link #getEstimatedRTT(Hash)} was measured, on the router clock.
      * <p>Always {@link #RTT_TIME_CURRENT}: SSU refreshes a session's RTT on
      * every acknowledgement, so whatever this returns was measured by traffic
      * the session is carrying now. There is no reading here that can go stale
@@ -2200,7 +2196,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Peer state by SSU2 connection ID.
+     * <p>Peer state by SSU2 connection ID.
      *
      * @param rcvConnID the receive connection ID of the session
      * @return the peer state, or null if none exists
@@ -2211,7 +2207,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Was the state for this SSU2 receive connection ID recently closed?
+     * <p>Was the state for this SSU2 receive connection ID recently closed?
      * Lock-free single ConcurrentHashMap read. Hits the per-packet receive path
      * on a connection-ID miss (attacker-triggerable), so the shared add/drop
      * lock must not be taken here.
@@ -2224,7 +2220,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Start listening for packets on a destroyed connection.
+     * <p>Start listening for packets on a destroyed connection.
      * @param peer the destroyed session to keep reachable
      * @since 0.9.57
      */
@@ -2241,7 +2237,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Stop listening for packets on a destroyed connection.
+     * <p>Stop listening for packets on a destroyed connection.
      * @param peer the destroyed session to stop tracking
      * @since 0.9.57
      */
@@ -2253,7 +2249,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * For /peers UI only. Not a public API, not for external use.
+     * <p>For /peers UI only. Not a public API, not for external use.
      *
      * @return not a copy, do not modify
      * @since 0.9.31
@@ -2262,13 +2258,13 @@ public class UDPTransport extends TransportImpl {
         return _peersByIdent.values();
     }
 
-    /** Identities of all currently established peers. */
+    /** <p>Identities of all currently established peers. */
     public List<Hash> getEstablished() {
         return new ArrayList<>(_peersByIdent.keySet());
     }
 
     /**
-     * Remove and add to peersByRemoteHost map.
+     * <p>Remove and add to peersByRemoteHost map.
      * @param peer the peer whose port changed
      * @param newPort the peer's new port
      * @since 0.9.3
@@ -2276,7 +2272,7 @@ public class UDPTransport extends TransportImpl {
     void changePeerPort(PeerState peer, int newPort) {
         // this happens a lot
         int oldPort;
-        /** Add/drop lock. */
+        /** <p>Add/drop lock. */
         synchronized (_addDropLock) {
             oldPort = peer.getRemotePort();
             if (oldPort != newPort) {
@@ -2290,14 +2286,14 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Remove and add to peersByRemoteHost map.
+     * <p>Remove and add to peersByRemoteHost map.
      * @param peer the peer whose address changed
      * @param newAddress the peer's new IP and port
      * @since 0.9.56
      */
     void changePeerAddress(PeerState2 peer, RemoteHostId newAddress) {
         RemoteHostId oldAddress;
-        /** Add/drop lock. */
+        /** <p>Add/drop lock. */
         synchronized (_addDropLock) {
             oldAddress = peer.getRemoteHostId();
             if (!oldAddress.equals(newAddress)) {
@@ -2311,7 +2307,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * For IntroductionManager.
+     * <p>For IntroductionManager.
      * @return may be null if not started
      * @since 0.9.2
      */
@@ -2320,7 +2316,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Adds a new peer state or replaces an existing one if the peer identity or address changes.
+     * <p>Adds a new peer state or replaces an existing one if the peer identity or address changes.
      * This method ensures thread-safe updates to internal peer tracking maps.
      *
      * @param peer the peer state to add or update
@@ -2335,7 +2331,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Adds a connected peer under the add/drop lock.
+     * <p>Adds a connected peer under the add/drop lock.
      *
      * @param peer the peer to add
      * @return true if it was added
@@ -2440,7 +2436,7 @@ public class UDPTransport extends TransportImpl {
                     }
                     if (count < PUBLIC_RELAY_COUNT) {
                         long now = _context.clock().now();
-                        /** Lock for rebuilding external address. */
+                        /** <p>Lock for rebuilding external address. */
                         synchronized (_rebuildLock) {
                             long sinceSelected = now - (ipv6 ? _v6IntroducersSelectedOn : _v4IntroducersSelectedOn);
                             if (count == 0 || sinceSelected > 2*60*1000) {
@@ -2460,7 +2456,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The entry for a peer replaced while establishing a second session with
+     * <p>The entry for a peer replaced while establishing a second session with
      * the same router. The tag says which map held the previous peer - PBID for
      * the remote router hash, PBRH for the remote host id. Each peer goes on
      * its own continuation line so the entry stays readable.
@@ -2478,7 +2474,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Handle incoming message from transport layer.
+     * <p>Handle incoming message from transport layer.
      */
     @Override
     public void messageReceived(I2NPMessage inMsg, RouterIdentity remoteIdent, Hash remoteIdentHash, long msToReceive, int bytesReceived) {
@@ -2523,24 +2519,24 @@ public class UDPTransport extends TransportImpl {
         super.messageReceived(inMsg, remoteIdent, remoteIdentHash, msToReceive, bytesReceived);
     }
 
-    /** Timer removing a peer from the drop list when it ages out. */
+    /** <p>Timer removing a peer from the drop list when it ages out. */
     private class RemoveDropList extends SimpleTimer2.TimedEvent {
-        /** The peer whose entry is being removed. */
+        /** <p>The peer whose entry is being removed. */
         private final RemoteHostId _peer;
         /**
-         * Create a drop-list entry for the given peer.
+         * <p>Create a drop-list entry for the given peer.
          *
          * @param peer peer to remove after delay
          */
         public RemoveDropList(RemoteHostId peer) { super(_context.simpleTimer2()); _peer = peer; }
-        /** Time reached. */
+        /** <p>Time reached. */
         public void timeReached() {
             _dropList.remove(_peer);
         }
     }
 
     /**
-     * Is in drop list.
+     * <p>Is in drop list.
      *
      * @param peer the peer to look for
      * @return {@code true} if a delayed drop is still pending for the peer
@@ -2548,7 +2544,7 @@ public class UDPTransport extends TransportImpl {
     boolean isInDropList(RemoteHostId peer) { return _dropList.contains(peer); }
 
     /**
-     * This does not send a session destroy, caller must do that if desired.
+     * <p>This does not send a session destroy, caller must do that if desired.
      *
      * @param peer the router identity hash of the peer to drop
      * @param shouldBanlist doesn't really, only sets unreachable
@@ -2561,7 +2557,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * This does not send a session destroy, caller must do that if desired.
+     * <p>This does not send a session destroy, caller must do that if desired.
      *
      * @param peer the session to drop, recursing if another session shares its ident or host
      * @param shouldBanlist doesn't really, only sets unreachable
@@ -2598,7 +2594,7 @@ public class UDPTransport extends TransportImpl {
                 if (itag.equals(stag)) {
                     if (_log.shouldWarn())
                         _log.warn("Rebuilding address -> Dropped published introducer " + peer);
-                    /** Trigger rebuild of external IPv6 address. */
+                    /** <p>Trigger rebuild of external IPv6 address. */
                     synchronized (_rebuildLock) {rebuildExternalAddress(ipv6);}
                     break;
                 }
@@ -2607,7 +2603,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * This does not send a session destroy, caller must do that if desired.
+     * <p>This does not send a session destroy, caller must do that if desired.
      *
      * @param peer the peer state to remove from all peer maps and drop
      * @param shouldBanlist doesn't really, only sets unreachable
@@ -2659,7 +2655,7 @@ public class UDPTransport extends TransportImpl {
 
 
     /**
-     * This sends it directly out, bypassing OutboundMessageFragments.
+     * <p>This sends it directly out, bypassing OutboundMessageFragments.
      * The only queueing is for the bandwidth limiter.
      * BLOCKING if OB queue is full.
      *
@@ -2676,7 +2672,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Send a session destroy message, bypassing OMF and PacketPusher.
+     * <p>Send a session destroy message, bypassing OMF and PacketPusher.
      * BLOCKING if OB queue is full.
      *
      * @param peer the session to tear down, SSU1 peers are ignored
@@ -2697,7 +2693,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Send a session destroy message to everybody.
+     * <p>Send a session destroy message to everybody.
      * BLOCKING for at least 1 sec per 1K peers, more if BW is very low or if OB queue is full.
      *
      * @since 0.8.9
@@ -2739,7 +2735,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Bid on a message to the given router.
+     * <p>Bid on a message to the given router.
      *
      * @param toAddress target router info
      * @param dataSize message size in bytes
@@ -2820,7 +2816,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Not-a-note: the message is too large for SSU to carry at all.
+     * <p>Not-a-note: the message is too large for SSU to carry at all.
      *
      * @param dataSize message size in bytes
      * @return true if the message exceeds the maximum SSU message size
@@ -2831,7 +2827,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the target router belongs to a different network than ours.
+     * <p>Whether the target router belongs to a different network than ours.
      *
      * @param nid the target router's network id
      * @param ourNetworkId this router's network id
@@ -2843,7 +2839,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Reject known c++ SSU disconnect bugs (through 0.9.52), which drop
+     * <p>Reject known c++ SSU disconnect bugs (through 0.9.52), which drop
      * inbound sessions shortly after establishment.
      *
      * @param cost the target's address cost (10 = SSU1, 9 = SSU2)
@@ -2858,7 +2854,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the target identity uses a signature type we cannot verify.
+     * <p>Whether the target identity uses a signature type we cannot verify.
      *
      * @param type the target identity's signature type
      * @return true when the type is missing or unsupported by this build
@@ -2869,7 +2865,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether we need a minimum software version on the target because we
+     * <p>Whether we need a minimum software version on the target because we
      * are not DSA-signed: non-DSA routers cannot be reached by pre-0.9.17
      * builds that do not understand their signature types.
      *
@@ -2883,7 +2879,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Reject a floodfill router that we have no history with, or that has
+     * <p>Reject a floodfill router that we have no history with, or that has
      * rejected tunnel creation far more often than it has agreed.
      * <p>
      * Be less aggressive about rejecting floodfills when firewalled, as we need more peers.
@@ -2907,7 +2903,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Are we behind a firewall, with no way to accept incoming UDP?
+     * <p>Are we behind a firewall, with no way to accept incoming UDP?
      *
      * @return true if any firewall state is active
      */
@@ -2916,7 +2912,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Select the bid tier for a message to an unestablished peer.
+     * <p>Select the bid tier for a message to an unestablished peer.
      * <p>
      * Try to maintain at least 5 peers (30 for v6) so we can determine our IP address and
      * we have a selection to run peer tests with.  If we are firewalled, and we don't have
@@ -2979,7 +2975,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * First available address of the target that we can use.
+     * <p>First available address of the target that we can use.
      * @param target the remote RouterInfo whose addresses are scanned in order
      * @return address or null
      * @since 0.9.6
@@ -3015,7 +3011,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the config prefers UDP over NTCP.
+     * <p>Whether the config prefers UDP over NTCP.
      *
      * @return true to prefer UDP
      */
@@ -3025,7 +3021,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether UDP is preferred in every situation.
+     * <p>Whether UDP is preferred in every situation.
      *
      * @return true to always prefer UDP
      */
@@ -3034,18 +3030,18 @@ public class UDPTransport extends TransportImpl {
                "cn".equals(_context.commSystem().getOurCountry());
     }
 
-    /** Default introducer expiration in ms. */
+    /** <p>Default introducer expiration in ms. */
     public static final int EXPIRE_TIMEOUT = 20*60*1000;
-    /** Idle time past which a peer is disconnected. */
+    /** <p>Idle time past which a peer is disconnected. */
     private static final int MAX_IDLE_TIME = EXPIRE_TIMEOUT;
-    /** Minimum introducer expiration in ms. */
+    /** <p>Minimum introducer expiration in ms. */
     public static final int MIN_EXPIRE_TIMEOUT = 3*60*1000;
 
-    /** Transport style string "SSU". */
+    /** <p>Transport style string "SSU". */
     public String getStyle() {return STYLE;}
 
     /**
-     * An alternate supported style, or null.
+     * <p>An alternate supported style, or null.
      * @return the alt style, always "SSU2"
      * @since 0.9.54
      */
@@ -3053,7 +3049,7 @@ public class UDPTransport extends TransportImpl {
     public String getAltStyle() {return STYLE2;}
 
     /**
-     * The publish style.
+     * <p>The publish style.
      *
      * @return "SSU" unless SSU1 disabled, then "SSU2"
      * @since 0.9.57
@@ -3061,7 +3057,7 @@ public class UDPTransport extends TransportImpl {
     private String getPublishStyle() {return STYLE2;}
 
     /**
-     * Is an established peer idle past the threshold in both directions, and so
+     * <p>Is an established peer idle past the threshold in both directions, and so
      * due for teardown and re-establishment rather than continued selection?
      * <p>Pure decision, extracted from {@link #send(OutNetMessage)} so the truth
      * table can be pinned in a test without a router.
@@ -3095,7 +3091,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Is the peer idle in both directions past the threshold, disregarding send failures.
+     * <p>Is the peer idle in both directions past the threshold, disregarding send failures.
      *
      * @param peer the peer state, may be null
      * @param now current time in ms
@@ -3163,7 +3159,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Send only if established, otherwise fail immediately.
+     * <p>Send only if established, otherwise fail immediately.
      * Never queue with the establisher.
      * @param msg the message to send, which must have an established peer
      * @since 0.9.2
@@ -3173,7 +3169,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * "injected" message from the EstablishmentManager.
+     * <p>"injected" message from the EstablishmentManager.
      * If you have multiple messages, use the list variant, so the messages may be bundled efficiently.
      *
      * @param msg the message to send, which must have an established peer
@@ -3193,7 +3189,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * "injected" message from the EstablishmentManager, plus pending messages to send,
+     * <p>"injected" message from the EstablishmentManager, plus pending messages to send,
      * so the messages may be bundled efficiently. Called at end of outbound establishment.
      *
      * @param msg may be null if nothing to inject
@@ -3224,7 +3220,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * "injected" messages from the EstablishmentManager.
+     * <p>"injected" messages from the EstablishmentManager.
      * Called at end of inbound establishment.
      *
      * @param msgs the messages to bundle, non-null, may be empty
@@ -3249,22 +3245,22 @@ public class UDPTransport extends TransportImpl {
         }
     }
 
-    /** Not used for UDP, which does its own queueing. */
+    /** <p>Not used for UDP, which does its own queueing. */
     protected void outboundMessageReady() { throw new UnsupportedOperationException("Not used for UDP"); }
 
     /**
-     * Start the transport listener.
+     * <p>Start the transport listener.
      */
     public void startListening() {startup();}
 
-    /** Stop listening. */
+    /** <p>Stop listening. */
     public void stopListening() {
         shutdown();
         replaceAddress(null);
     }
 
     /**
-     * Whether the config pins our external address.
+     * <p>Whether the config pins our external address.
      *
      * @return true if a host or port is configured
      */
@@ -3275,7 +3271,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Rebuild to get updated cost and introducers. IPv4 only, unless configured as IPv6 only.
+     * <p>Rebuild to get updated cost and introducers. IPv4 only, unless configured as IPv6 only.
      * Do not tell the router (he is the one calling this).
      * @return the current router addresses
      * @since 0.7.12
@@ -3288,7 +3284,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Rebuilds the external router address for either IPv4 or IPv6.
+     * <p>Rebuilds the external router address for either IPv4 or IPv6.
      * This is called when the router needs to update its published address,
      * typically after a reachability change or IP update.
      *
@@ -3302,6 +3298,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
+     * <p>
      * Update our IPv4 address and optionally tell the router to rebuild and republish the router info.
      * <p>
      * If PROP_EXTERNAL_HOST is set, use those addresses (comma/space separated).
@@ -3400,6 +3397,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
+     * <p>
      * Update our IPv4 or IPv6 address and optionally tell the router to rebuild and republish the router info.
      *
      * @param ip new ip valid IPv4 or IPv6 or null
@@ -3418,7 +3416,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Rebuilds the router address for our external endpoint.
+     * <p>Rebuilds the router address for our external endpoint.
      *
      * @param host the external host
      * @param port the external port
@@ -3426,7 +3424,7 @@ public class UDPTransport extends TransportImpl {
      * @return the new address, null if unchanged
      */
     private RouterAddress rebuildExternalAddress(String host, int port, boolean allowRebuildRouterInfo) {
-        /** Lock for rebuilding external address. */
+        /** <p>Lock for rebuilding external address. */
         synchronized (_rebuildLock) {
             return locked_rebuildExternalAddress(host, port, allowRebuildRouterInfo);
         }
@@ -3434,6 +3432,7 @@ public class UDPTransport extends TransportImpl {
 
     // FIXME no way to remove an IPv6 address
     /**
+     * <p>
      * Rebuild the external address from the given validated host; caller must hold the rebuild lock.
      *
      * @param host new validated IPv4 or IPv6 or DNS hostname or null
@@ -3471,7 +3470,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Rebuild the external address of a hidden router: nothing is published,
+     * <p>Rebuild the external address of a hidden router: nothing is published,
      * so only an address with 4/6 caps is made.
      *
      * @param host new validated host or null
@@ -3528,7 +3527,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Pick inbound introducers for the address options.
+     * <p>Pick inbound introducers for the address options.
      * The intro manager now sorts introducers, so deepEquals() will not fail
      * even with the same introducers (was only a problem when we had very
      * very few peers to pick from).
@@ -3555,7 +3554,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Select the address capacity string for the given state.
+     * <p>Select the address capacity string for the given state.
      *
      * @param isIPv6 true for an IPv6 address
      * @param directIncluded whether a direct address is in the options
@@ -3575,7 +3574,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Publish the fully populated address (direct and/or introducers).
+     * <p>Publish the fully populated address (direct and/or introducers).
      *
      * @param host new validated host or null
      * @param port new validated port or 0/-1
@@ -3656,7 +3655,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * No direct address and no introducers available; publish an empty
+     * <p>No direct address and no introducers available; publish an empty
      * "4" or "6" address so peers know the address exists, and retry later.
      *
      * @param host new validated host or null
@@ -3701,7 +3700,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Simple storage of IP and port, since
+     * <p>Simple storage of IP and port, since
      * we don't put them in the real, published RouterAddress anymore
      * if we are firewalled.
      * <p>
@@ -3725,7 +3724,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Avoid deadlocks part 999.
+     * <p>Avoid deadlocks part 999.
      * @since 0.9.49
      */
     private void rebuildRouterInfo() {
@@ -3733,23 +3732,23 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Creates the periodic SSU2 rebuild timer event.
+     * <p>Creates the periodic SSU2 rebuild timer event.
      *
      * @since 0.9.49
      */
     private class RebuildEvent extends SimpleTimer2.TimedEvent {
-        /** Rebuild event. */
+        /** <p>Rebuild event. */
         public RebuildEvent() {
             super(_context.simpleTimer2());
         }
-        /** Time reached. */
+        /** <p>Time reached. */
         public void timeReached() {
             _context.router().rebuildRouterInfo(true);
         }
     }
 
     /**
-     * Simple fetch of stored IP and port, since
+     * <p>Simple fetch of stored IP and port, since
      * we don't put them in the real, published RouterAddress anymore
      * if we are firewalled.
      *
@@ -3765,7 +3764,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Replace then tell NTCP that we changed.
+     * <p>Replace then tell NTCP that we changed.
      *
      * @param address the new address or null to remove all
      */
@@ -3776,7 +3775,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Remove then tell NTCP that we changed.
+     * <p>Remove then tell NTCP that we changed.
      *
      * @param address the address to remove
      * @since 0.9.20
@@ -3788,7 +3787,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Remove then tell NTCP that we changed.
+     * <p>Remove then tell NTCP that we changed.
      *
      * @param ipv6 true to remove the IPv6 address, false for IPv4
      * @since 0.9.20
@@ -3802,7 +3801,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Do we require introducers?
+     * <p>Do we require introducers?
      *
      * @param ipv6 true to test the IPv6 side of our reachability, false for IPv4
      * @return true if we cannot accept unsolicited UDP packets on that side, or
@@ -3859,7 +3858,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * MIGHT we require introducers?
+     * <p>MIGHT we require introducers?
      * This is like introducersRequired, but if we aren't sure, this returns true.
      * Used only by {@link EstablishmentManager}.
      *
@@ -3913,7 +3912,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * For EstablishmentManager.
+     * <p>For EstablishmentManager.
      *
      * @param ipv6 {@code true} to test the IPv6 side of our reachability
      * @return {@code true} if we are eligible to offer relay introductions
@@ -3938,7 +3937,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether direct UDP connections to other routers are allowed; defaults to true.
+     * <p>Whether direct UDP connections to other routers are allowed; defaults to true.
      *
      * @return false only if i2np.udp.allowDirect is explicitly set to false
      */
@@ -3947,7 +3946,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Packet handler status.
+     * <p>Packet handler status.
      *
      * @return the handler's status string, or empty if not yet started
      */
@@ -3960,7 +3959,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The packet handler.
+     * <p>The packet handler.
      *
      * @return the handler, or null if not yet started
      */
@@ -3969,13 +3968,13 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Handle a failed outbound message.
+     * <p>Handle a failed outbound message.
      * @param msg the outbound message
      */
     public void failed(OutboundMessageState msg) { failed(msg, true); }
 
     /**
-     * Handle a failed outbound message, blaming the peer only after
+     * <p>Handle a failed outbound message, blaming the peer only after
      * MAX_CONSECUTIVE_FAILED failures with no recent activity.
      *
      * @param msg the outbound message
@@ -4013,7 +4012,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Handle a failed outbound network message.
+     * <p>Handle a failed outbound network message.
      * @param msg the outbound network message
      * @param reason the failure reason
      */
@@ -4029,7 +4028,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Handle a successful outbound message.
+     * <p>Handle a successful outbound message.
      * @param msg the outbound message
      */
     public void succeeded(OutboundMessageState msg) {
@@ -4041,12 +4040,12 @@ public class UDPTransport extends TransportImpl {
             super.afterSend(m, true);
     }
 
-    /** Count peers. */
+    /** <p>Count peers. */
     public int countPeers() {
             return _peersByIdent.size();
     }
 
-    /** Peer counts. */
+    /** <p>Peer counts. */
     public int[] getPeerCounts() {
         int[] rv = new int[8];
         long old = _context.clock().now() - 60*1000L;
@@ -4066,7 +4065,7 @@ public class UDPTransport extends TransportImpl {
         return rv;
     }
 
-    /** Active peers. */
+    /** <p>Active peers. */
     public int countActivePeers() {
         long old = _context.clock().now() - 60*1000L;
         int active = 0;
@@ -4080,7 +4079,7 @@ public class UDPTransport extends TransportImpl {
         return active;
     }
 
-    /** Active send peers. */
+    /** <p>Active send peers. */
     public int countActiveSendPeers() {
         long old = _context.clock().now() - 60*1000L;
         int active = 0;
@@ -4097,7 +4096,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the peer for the given destination is backlogged.
+     * <p>Whether the peer for the given destination is backlogged.
      *
      * @return true if messages are queued for the peer, awaiting responses
      * @since 0.9.3
@@ -4114,7 +4113,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Tell the transport that we may disconnect from this peer.
+     * <p>Tell the transport that we may disconnect from this peer.
      * This is advisory only.
      *
      * @param peer the peer to consider
@@ -4122,7 +4121,7 @@ public class UDPTransport extends TransportImpl {
      */
     @Override
     public void mayDisconnect(final Hash peer) {
-        /** Peer state. */
+        /** <p>Peer state. */
         final PeerState ps =  _peersByIdent.get(peer);
         if (ps != null &&
             ps.getWeRelayToThemAs() <= 0 &&
@@ -4132,12 +4131,12 @@ public class UDPTransport extends TransportImpl {
         }
     }
 
-    /** Force disconnect a peer. */
+    /** <p>Force disconnect a peer. */
     public void forceDisconnect(Hash peer) {
         forceDisconnect(peer, null);
     }
 
-    /** Force disconnect with reason. */
+    /** <p>Force disconnect with reason. */
     public void forceDisconnect(Hash peer, String reason) {
         PeerState ps =  _peersByIdent.get(peer);
         boolean isBanned = _context.banlist().isBanlisted(peer);
@@ -4173,7 +4172,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Whether a new connection is allowed.
+     * <p>Whether a new connection is allowed.
      * @return true if connection is allowed
      */
     public boolean allowConnection() {
@@ -4192,7 +4191,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Return our peer clock skews on this transport.
+     * <p>Return our peer clock skews on this transport.
      * List composed of Long, each element representing a peer skew in seconds.
      * A positive number means our clock is ahead of theirs.
      * @return the clock skews
@@ -4216,7 +4215,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * XDH key factory for SSU2, or null if not configured for SSU2.
+     * <p>XDH key factory for SSU2, or null if not configured for SSU2.
      *
      * @return null if not configured for SSU2
      * @since 0.9.54
@@ -4226,7 +4225,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Packet builder for SSU2, or null if not configured for SSU2.
+     * <p>Packet builder for SSU2, or null if not configured for SSU2.
      *
      * @return null if not configured for SSU2
      * @since 0.9.54
@@ -4236,7 +4235,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The introduction manager.
+     * <p>The introduction manager.
      *
      * @return the manager, or null if not started
      * @since 0.9.54
@@ -4246,7 +4245,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The peer test manager.
+     * <p>The peer test manager.
      *
      * @return the manager, or null if not started
      * @since 0.9.54
@@ -4256,7 +4255,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * The inbound fragment reassembler.
+     * <p>The inbound fragment reassembler.
      *
      * @return the reassembler, or null if not started
      * @since 0.9.54
@@ -4266,7 +4265,7 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Does nothing.
+     * <p>Does nothing.
      * @deprecated as of 0.9.31
      */
     @Override
@@ -4275,10 +4274,10 @@ public class UDPTransport extends TransportImpl {
         // Deprecated - moved to routerconsole
     }
 
-    /** A bid shared by all peers in one class, cached to reduce object churn. */
+    /** <p>A bid shared by all peers in one class, cached to reduce object churn. */
     private class SharedBid extends TransportBid {
         /**
-         * Latency ms.
+         * <p>Latency ms.
          *
          * @param ms the bid latency in milliseconds
          */
@@ -4286,7 +4285,7 @@ public class UDPTransport extends TransportImpl {
         @Override
         public Transport getTransport() { return UDPTransport.this; }
         /**
-         * String representation.
+         * <p>String representation.
          *
          * @return the transport and latency
          */
@@ -4295,45 +4294,45 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * Time past which a ping keeps the firewall open, 30 seconds; firewalls
+     * <p>Time past which a ping keeps the firewall open, 30 seconds; firewalls
      * have been seen to change ports after 40.
      */
     private static final long PING_FIREWALL_TIME = 30*1000L;
-    /** Half of that, the time by which the ping must be sent. */
+    /** <p>Half of that, the time by which the ping must be sent. */
     private static final long PING_FIREWALL_CUTOFF = PING_FIREWALL_TIME / 2;
-    /** Peer slices pinged one per loop. */
+    /** <p>Peer slices pinged one per loop. */
     private static final int SLICES = 4;
-    /** Loop interval while pings are due. */
+    /** <p>Loop interval while pings are due. */
     private static final long SHORT_LOOP_TIME = PING_FIREWALL_CUTOFF / (SLICES + 1);
-    /** Loop interval while no pings are due. */
+    /** <p>Loop interval while no pings are due. */
     private static final long LONG_LOOP_TIME = 25*1000L;
-    /** Amount the expire timeout grows per adjustment. */
+    /** <p>Amount the expire timeout grows per adjustment. */
     private static final long EXPIRE_INCREMENT = 15*1000L;
-    /** Amount the expire timeout shrinks per adjustment. */
+    /** <p>Amount the expire timeout shrinks per adjustment. */
     private static final long EXPIRE_DECREMENT = 45*1000L;
-    /** Idle time past which a peer may be disconnected. */
+    /** <p>Idle time past which a peer may be disconnected. */
     private static final long MAY_DISCON_TIMEOUT = 15*1000L;
-    /** The router info is re-stored every 29 minutes. */
+    /** <p>The router info is re-stored every 29 minutes. */
     private static final long RI_STORE_INTERVAL = 29*60*1000L;
 
-    /** Timer expiring idle peers and pinging the rest. */
+    /** <p>Timer expiring idle peers and pinging the rest. */
     private class ExpirePeerEvent extends SimpleTimer2.TimedEvent {
-        /** Scratch list for the peers examined each loop. */
+        /** <p>Scratch list for the peers examined each loop. */
         private final List<PeerState> _expireBuffer;
-        /** True while the timer should keep rescheduling. */
+        /** <p>True while the timer should keep rescheduling. */
         private volatile boolean _alive;
-        /** Loops run since the transport started. */
+        /** <p>Loops run since the transport started. */
         private int _runCount;
-        /** True if the last loop used the short interval. */
+        /** <p>True if the last loop used the short interval. */
         private boolean _lastLoopShort;
 
-        /** Expire peer event. */
+        /** <p>Expire peer event. */
         public ExpirePeerEvent() {
             super(_context.simpleTimer2());
             _expireBuffer = new ArrayList<>();
         }
 
-        /** Time reached. */
+        /** <p>Time reached. */
         public void timeReached() {
             int totalPeers = _peersByIdent.size();
             int maxConn = getMaxConnections();
@@ -4459,7 +4458,7 @@ if (_alive)
         }
 
         /**
-         * Alive flag.
+         * <p>Alive flag.
          *
          * @param isAlive true to mark the job alive and reschedule it at the
          *                long loop time, false to let it wind down
@@ -4475,7 +4474,7 @@ if (_alive)
     }
 
     /**
-     * Whether a comm-system reachability status means we are firewalled for
+     * <p>Whether a comm-system reachability status means we are firewalled for
      * at least one address family.
      *
      * @param status the current comm-system status
@@ -4492,7 +4491,7 @@ if (_alive)
     }
 
     /**
-     * Adjust the idle-timeout towards the target as a function of spare
+     * <p>Adjust the idle-timeout towards the target as a function of spare
      * connection capacity, ramping slowly when the loop is running short.
      *
      * @param expireTimeout current idle-expire timeout
@@ -4520,7 +4519,7 @@ if (_alive)
     }
 
     /**
-     * Hard-cap idle cutoff: peers idle past this are dropped when the
+     * <p>Hard-cap idle cutoff: peers idle past this are dropped when the
      * connection maximum is exceeded, otherwise the cutoff is unbounded.
      *
      * @param now current time ms
@@ -4533,7 +4532,7 @@ if (_alive)
     }
 
     /**
-     * Idle cutoff for a peer tier. Firewalled routers keep peers much
+     * <p>Idle cutoff for a peer tier. Firewalled routers keep peers much
      * longer by flooring the cutoff at {@code firewalledMin}.
      *
      * @param now current time ms
@@ -4548,7 +4547,7 @@ if (_alive)
     }
 
     /**
-     * Whether we have recently relied on this peer as a relay or
+     * <p>Whether we have recently relied on this peer as a relay or
      * introducer, in which case it gets the long inactivity tier.
      *
      * @param weRelayToThemAs nonzero when we offer this peer as introducer
@@ -4562,7 +4561,7 @@ if (_alive)
     }
 
     /**
-     * Whether an inbound (or capacity-starved) peer with may-disconnect
+     * <p>Whether an inbound (or capacity-starved) peer with may-disconnect
      * set and near-zero traffic is a stale candidate for the aggressive
      * 15-second cutoff.
      *
@@ -4581,7 +4580,7 @@ if (_alive)
     }
 
     /**
-     * Select the inactivity tier for a peer.
+     * <p>Select the inactivity tier for a peer.
      *
      * @param reliedOnRecently peer acted as relay/introducer recently
      * @param mayDisconnectLowTraffic peer is stale and may disconnect
@@ -4601,7 +4600,7 @@ if (_alive)
     }
 
     /**
-     * Whether a peer has been idle (no receive and no send) since the
+     * <p>Whether a peer has been idle (no receive and no send) since the
      * given cutoff.
      *
      * @param lastReceive last receive time ms
@@ -4615,7 +4614,7 @@ if (_alive)
     }
 
     /**
-     * Firewall-keepalive slice gate: roughly one peer in SLICES pings per
+     * <p>Firewall-keepalive slice gate: roughly one peer in SLICES pings per
      * pass, so pings are spread out over the short loop.
      *
      * @param runCount current expire-loop run counter
@@ -4628,7 +4627,7 @@ if (_alive)
     }
 
     /**
-     * Whether a firewall keepalive ping should be sent to this peer:
+     * <p>Whether a firewall keepalive ping should be sent to this peer:
      * ping mode on, peer in this pass's slice, and no send-or-ping or
      * receive in the PING_FIREWALL_CUTOFF window.
      *
@@ -4647,7 +4646,7 @@ if (_alive)
     }
 
     /**
-     * Whether one keepalive ping is enough for every IPv4 peer this pass, which
+     * <p>Whether one keepalive ping is enough for every IPv4 peer this pass, which
      * is only true when our own outbound mapping is shared: not symmetric NAT,
      * and the IPv4 address we publish really is the port we listen on. A
      * symmetric NAT keeps a mapping per destination even when one of those
@@ -4669,7 +4668,7 @@ if (_alive)
     }
 
     /**
-     * Whether this peer is still due a keepalive ping, given what this pass has
+     * <p>Whether this peer is still due a keepalive ping, given what this pass has
      * already refreshed. A ping to one IPv4 peer refreshes the others only when
      * the mapping is shared (see {@link #pingOneIPv4Only}); an IPv6 peer is never
      * covered by an IPv4 ping, because IPv6 firewall state is per session.
@@ -4686,7 +4685,7 @@ if (_alive)
     }
 
     /**
-     * Whether the peer session key is old enough to warrant re-publishing
+     * <p>Whether the peer session key is old enough to warrant re-publishing
      * our RouterInfo. Publishes on the first loop at/after each RI_STORE_INTERVAL
      * boundary.
      *
@@ -4700,7 +4699,7 @@ if (_alive)
     }
 
     /**
-     * IPv4 only.
+     * <p>IPv4 only.
      *
      * @param status the new IPv4 reachability status
      */
@@ -4709,21 +4708,21 @@ if (_alive)
     }
 
     /**
-     * Update the reachability status of this router, optionally for an IPv6 change.
+     * <p>Update the reachability status of this router, optionally for an IPv6 change.
      *
      * @param status the merged IPv4/IPv6 reachability status
      * @param isIPv6 Is the change an IPv6 change?
      * @since 0.9.27
      */
     void setReachabilityStatus(Status status, boolean isIPv6) {
-        /** Lock for rebuilding external address. */
+        /** <p>Lock for rebuilding external address. */
         synchronized (_rebuildLock) {
             locked_setReachabilityStatus(status, isIPv6);
         }
     }
 
     /**
-     * 1) Merge IPv4 or IPv6 newStatus into the current IPv4+IPv6 status
+     * <p>1) Merge IPv4 or IPv6 newStatus into the current IPv4+IPv6 status
      * 2a) If current status changed, call {@link #rebuildExternalAddress(boolean)}
      * 2b) Otherwise, If we need to retest, call {@link net.i2p.router.transport.udp.PeerTestEvent#forceRunSoon(boolean)}.
      *
@@ -4832,7 +4831,7 @@ if (_alive)
     }
 
     /**
-     * Whether an UNKNOWN reachability update should reschedule a peer test.
+     * <p>Whether an UNKNOWN reachability update should reschedule a peer test.
      * <p>
      * UNKNOWN is only a click-flag, never stored; any UNKNOWN result against
      * UNKNOWN always repeats the test. States with an unknown IPv6 component
@@ -4861,7 +4860,7 @@ if (_alive)
     }
 
     /**
-     * Collapse a merged status when the transport runs in IPv6-only mode.
+     * <p>Collapse a merged status when the transport runs in IPv6-only mode.
      * <p>
      * The IPv4 component cannot be tested, so any merged state with an IPv4
      * UNKNOWN component becomes the matching DISABLED state.
@@ -4884,7 +4883,7 @@ if (_alive)
     }
 
     /**
-     * Collapse a merged status when the router has no IPv6 address to publish.
+     * <p>Collapse a merged status when the router has no IPv6 address to publish.
      * <p>
      * The IPv6 component of the status is dropped and only the IPv4 result
      * matters; in particular a firewalled-or-ok v6 component cannot turn the
@@ -4914,7 +4913,7 @@ if (_alive)
     }
 
     /**
-     * Whether the status transition must be confirmed by a second test before
+     * <p>Whether the status transition must be confirmed by a second test before
      * it is committed, to prevent thrashing between OK and firewalled.
      * <p>
      * Any jump into, out of, or between the firewalled group is staged as
@@ -4935,7 +4934,7 @@ if (_alive)
     }
 
     /**
-     * The IPv6 external-address rebuild to perform after a committed status
+     * <p>The IPv6 external-address rebuild to perform after a committed status
      * change.
      *
      * @param old the previous reachability status
@@ -4953,23 +4952,23 @@ if (_alive)
     }
 
     /**
-     * IPv6 external-address rebuild action for a reachability status change.
+     * <p>IPv6 external-address rebuild action for a reachability status change.
      *
      * @since 0.9.71+
      */
     enum IPv6Rebuild {
-        /** Publish i/s/v with the existing address (must include the IPv6 flag). */
+        /** <p>Publish i/s/v with the existing address (must include the IPv6 flag). */
         REBUILD_PUBLISH,
-        /** Rebuild explicitly with the currently stored IPv6 address. */
+        /** <p>Rebuild explicitly with the currently stored IPv6 address. */
         REBUILD_ADDRESS,
-        /** No IPv6 rebuild needed. */
+        /** <p>No IPv6 rebuild needed. */
         NONE
     }
 
-    /** Property overriding the measured reachability. */
+    /** <p>Property overriding the measured reachability. */
     private static final String PROP_REACHABILITY_STATUS_OVERRIDE = "i2np.udp.status";
 
-    /** Current reachability status, possibly overridden by configuration. */
+    /** <p>Current reachability status, possibly overridden by configuration. */
     public Status getReachabilityStatus() {
         String override = _context.getProperty(PROP_REACHABILITY_STATUS_OVERRIDE);
         if (override != null) {
@@ -4984,7 +4983,7 @@ if (_alive)
     }
 
     /**
-     * Is IPv4 Symmetric NATted?
+     * <p>Is IPv4 Symmetric NATted?
      * @return {@code true} if the IPv4 status is one of the SYMNAT states
      * @since 0.9.57
      */
@@ -4993,7 +4992,7 @@ if (_alive)
     }
 
     /**
-     * Can we be a Charlie right now?
+     * <p>Can we be a Charlie right now?
      * @param ipv6 {@code true} to test the IPv6 side of our reachability
      * @return true if we can participate
      * @since 0.9.57
@@ -5006,7 +5005,7 @@ if (_alive)
     }
 
     /**
-     * Pick a Bob (if we are Alice) or a Charlie (if we are Bob).
+     * <p>Pick a Bob (if we are Alice) or a Charlie (if we are Bob).
      * <p>
      * For Bob (as called from {@link PeerTestEvent} below), returns an established IPv4/v6 peer.
      * While the protocol allows Alice to select an unestablished Bob, we don't support that.
@@ -5108,14 +5107,14 @@ if (_alive)
     }
 
     /**
-     * Periodically ping the introducers, split out since we need to do it faster
+     * <p>Periodically ping the introducers, split out since we need to do it faster
      * than we rebuild our address.
      * @since 0.8.11
      */
     private class PingIntroducers extends SimpleTimer2.TimedEvent {
-        /** Ping introducers. */
+        /** <p>Ping introducers. */
         public PingIntroducers() { super(_context.simpleTimer2()); }
-        /** Time reached. */
+        /** <p>Time reached. */
         public void timeReached() {
             if (introducersRequired(false) || introducersRequired(true))
                 _introManager.pingIntroducers();
@@ -5123,13 +5122,13 @@ if (_alive)
     }
 
     /**
-     * For PeerStateDestroyed, to kill the timers on overflow, else the memory won't be freed.
+     * <p>For PeerStateDestroyed, to kill the timers on overflow, else the memory won't be freed.
      * @since 0.9.57
      */
     private static class DestroyedCache extends LHMCache<Long, PeerStateDestroyed> {
 
         /**
-         * Maximum threshold.
+         * <p>Maximum threshold.
          *
          * @param max the maximum number of entries kept before eviction
          */
@@ -5138,7 +5137,7 @@ if (_alive)
         }
 
         /**
-         * Remove the eldest entry and kill its timers.
+         * <p>Remove the eldest entry and kill its timers.
          *
          * @param eldest the least recently used entry
          * @return true if the entry was evicted
@@ -5154,19 +5153,19 @@ if (_alive)
     }
 
     /**
-     * The max packet handler threads.
+     * <p>The max packet handler threads.
      * @return the current ceiling on SSU2 packet handler threads
      */
     public static int getPacketHandlerMaxThreads() { return PacketHandler.getMaxHandlers(); }
 
     /**
-     * Max packet handler threads.
+     * <p>Max packet handler threads.
      * @param handlers max packet handler threads
      */
     public static void setPacketHandlerMaxThreads(int handlers) { PacketHandler.setMaxHandlers(handlers); }
 
     /**
-     * Dynamically adjusts PacketHandler thread count to match the target.
+     * <p>Dynamically adjusts PacketHandler thread count to match the target.
      * @since 0.9.70+
      */
     public void adjustPacketHandlerThreads() {
@@ -5174,7 +5173,7 @@ if (_alive)
     }
 
     /**
-     * Total outbound messages queued across all UDP peers.
+     * <p>Total outbound messages queued across all UDP peers.
      * Unsynchronized — uses {@link java.util.concurrent.ConcurrentHashMap#values} which is weakly consistent.
      * For Tuner cross-references on outbound pressure.
      *
@@ -5190,7 +5189,7 @@ if (_alive)
     }
 
     /**
-     * Packet handler pool utilization as a ratio (0.0-1.0).
+     * <p>Packet handler pool utilization as a ratio (0.0-1.0).
      * Returns NaN if not started.
      *
      * @return packet handler utilization

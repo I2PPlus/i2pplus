@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Build a garlic message from config, encrypt it, and enqueue it for delivery.
+ * <p>Build a garlic message from config, encrypt it, and enqueue it for delivery.
  *
  */
 public class SendGarlicJob extends JobImpl {
@@ -43,7 +43,7 @@ public class SendGarlicJob extends JobImpl {
     private Set<SessionTag> _wrappedTags;
 
     /**
-     * Send a garlic message and invoke the appropriate callbacks on reply, failure, or timeout.
+     * <p>Send a garlic message and invoke the appropriate callbacks on reply, failure, or timeout.
      *
      * @param ctx the router context the job runs in; it supplies the log and must not be null
      * @param config ???

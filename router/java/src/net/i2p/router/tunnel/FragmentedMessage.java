@@ -10,47 +10,47 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Gather fragments of I2NPMessages at a tunnel endpoint, making them available
+ * <p>Gather fragments of I2NPMessages at a tunnel endpoint, making them available
  * for reading when complete.
  * <p>
  * Warning - this is all unsynchronized here - receivers must implement synchronization.
  *
  */
 class FragmentedMessage {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the fragmented message. */
+    /** <p>Logger for the fragmented message. */
     private final Log _log;
-    /** Id of the message being reassembled. */
+    /** <p>Id of the message being reassembled. */
     private final long _messageId;
-    /** The router the message goes to. */
+    /** <p>The router the message goes to. */
     private Hash _toRouter;
-    /** The tunnel the message goes through. */
+    /** <p>The tunnel the message goes through. */
     private TunnelId _toTunnel;
-    /** The fragments received so far. */
+    /** <p>The fragments received so far. */
     private final ByteArray[] _fragments;
-    /** True once the final fragment arrived. */
+    /** <p>True once the final fragment arrived. */
     private volatile boolean _lastReceived;
-    /** Highest fragment number received. */
+    /** <p>Highest fragment number received. */
     private volatile int _highFragmentNum;
-    /** When the reassembly started. */
+    /** <p>When the reassembly started. */
     private final long _createdOn;
-    /** True once all fragments are in. */
+    /** <p>True once all fragments are in. */
     private volatile boolean _completed;
-    /** When the reassembly is dropped if incomplete. */
+    /** <p>When the reassembly is dropped if incomplete. */
     private volatile long _releasedAfter;
-    /** Timer dropping the incomplete reassembly. */
+    /** <p>Timer dropping the incomplete reassembly. */
     private SimpleTimer2.TimedEvent _expireEvent;
 
-    /** Cache supplying the fragment buffers. */
+    /** <p>Cache supplying the fragment buffers. */
     private static final ByteCache _cache = ByteCache.getInstance(512, TrivialPreprocessor.PREPROCESSED_SIZE);
-    /** Most fragments in one message, even 32 is unlikely. */
+    /** <p>Most fragments in one message, even 32 is unlikely. */
     private static final int MAX_FRAGMENTS = 64;
-    /** Largest fragment, in bytes. */
+    /** <p>Largest fragment, in bytes. */
     private static final int MAX_FRAGMENT_SIZE = 996;
 
     /**
-     * Starts an empty reassembly buffer for one message id.
+     * <p>Starts an empty reassembly buffer for one message id.
      *
      * @param ctx the context supplying the clock and log used by this message
      * @param messageId the id that ties the fragments of one message together
@@ -66,7 +66,7 @@ class FragmentedMessage {
     }
 
     /**
-     * Receive a followup fragment, though one of these may arrive at the endpoint
+     * <p>Receive a followup fragment, though one of these may arrive at the endpoint
      * prior to the fragment # 0.
      *
      * @param fragmentNum sequence number within the message (1 - 63)
@@ -111,7 +111,7 @@ class FragmentedMessage {
     }
 
     /**
-     * Receive the first fragment (#0) and related metadata.  This may not be the first
+     * <p>Receive the first fragment (#0) and related metadata.  This may not be the first
      * one to arrive at the endpoint however.
      *
      * @param payload data for the fragment non-null
@@ -153,26 +153,26 @@ class FragmentedMessage {
     }
 
     /**
-     * The unique ID of this fragmented message.
+     * <p>The unique ID of this fragmented message.
      *
      * @return the message id
      */
     public long getMessageId() { return _messageId; }
     /**
-     * The router this message is being sent to.
+     * <p>The router this message is being sent to.
      *
      * @return the target router
      */
     public Hash getTargetRouter() { return _toRouter; }
     /**
-     * The tunnel this message is being sent to.
+     * <p>The tunnel this message is being sent to.
      *
      * @return the target tunnel
      */
     public TunnelId getTargetTunnel() { return _toTunnel; }
 
     /**
-     * The number of fragments received so far.
+     * <p>The number of fragments received so far.
      *
      * @return the fragment count
      */
@@ -181,7 +181,7 @@ class FragmentedMessage {
     }
 
     /**
-     * Count the non-null fragment slots from 0 through the high-water mark.
+     * <p>Count the non-null fragment slots from 0 through the high-water mark.
      * <p>
      * Slots above {@code highFragmentNum} cannot be non-null: both
      * {@link #receive} overloads raise the mark to at least the index they store
@@ -212,21 +212,21 @@ class FragmentedMessage {
     }
 
     /**
-     * Used in the fragment handler so we can cancel the expire event on success.
+     * <p>Used in the fragment handler so we can cancel the expire event on success.
      *
      * @return the scheduled expiry event, or null if none has been set
      */
     public SimpleTimer2.TimedEvent getExpireEvent() { return _expireEvent; }
 
     /**
-     * The expire event to cancel when this message completes.
+     * <p>The expire event to cancel when this message completes.
      *
      * @param evt the timer event to cancel on completion
      */
     public void setExpireEvent(SimpleTimer2.TimedEvent evt) { _expireEvent = evt; }
 
     /**
-     * Have we received all of the fragments?
+     * <p>Have we received all of the fragments?
      *
      * @return true if the last fragment has been seen and no slot up to the
      *         high-water mark is still empty
@@ -240,7 +240,7 @@ class FragmentedMessage {
         return true;
     }
     /**
-     * The size of the complete message, in bytes.
+     * <p>The size of the complete message, in bytes.
      *
      * @return the complete size
      */
@@ -264,13 +264,13 @@ class FragmentedMessage {
     }
 
     /**
-     * How long has this fragmented message been alive?
+     * <p>How long has this fragmented message been alive?
      *
      * @return the milliseconds elapsed since construction
      */
     public long getLifetime() { return _context.clock().now() - _createdOn; }
     /**
-     * Whether this message has been released after completion.
+     * <p>Whether this message has been released after completion.
      *
      * @return true once every fragment has been written out to the caller's buffer, after
      *         which this message must not be read again
@@ -278,7 +278,7 @@ class FragmentedMessage {
     public boolean getReleased() { return _completed; }
 
     /**
-     * Writes the reassembled message to the buffer.
+     * <p>Writes the reassembled message to the buffer.
      *
      * @param target the buffer to write into
      * @param offset where to start writing
@@ -300,7 +300,7 @@ class FragmentedMessage {
     }
 
     /**
-     * The complete reassembled message data, freeing the fragments.
+     * <p>The complete reassembled message data, freeing the fragments.
      *
      * @return the concatenated fragment data, or null if the fragments have
      *         already been released
@@ -316,13 +316,13 @@ class FragmentedMessage {
     }
 
     /**
-     * The lifetime at which the fragments were released, or 0 if not yet released.
+     * <p>The lifetime at which the fragments were released, or 0 if not yet released.
      *
      * @return the released after
      */
     public synchronized long getReleasedAfter() { return _releasedAfter; }
     /**
-     * Releases the fragments, marking the message as failed.
+     * <p>Releases the fragments, marking the message as failed.
      */
     public void failed() {
         synchronized (this) {
@@ -331,7 +331,7 @@ class FragmentedMessage {
     }
 
     /**
-     * Called as one of the endpoints for the tunnel cache pipeline (see TunnelDataMessage).
+     * <p>Called as one of the endpoints for the tunnel cache pipeline (see TunnelDataMessage).
      *
      */
     private void releaseFragments() {
@@ -351,7 +351,7 @@ class FragmentedMessage {
     }
 
     /**
-     * The message id as a log segment, for a caller that puts it beside the
+     * <p>The message id as a log segment, for a caller that puts it beside the
      * finding: {@code -> Dropping it * MsgID: 12345}. Unbracketed: brackets are
      * the one form the console log viewer parses as a hash, and a message id is
      * not one. The id is the handle every related log line is grepped by, so it
@@ -365,7 +365,7 @@ class FragmentedMessage {
     }
 
     /**
-     * Who the message was addressed to, for a caller that wants it on its own
+     * <p>Who the message was addressed to, for a caller that wants it on its own
      * line: the target router, and the tunnel it arrived on.
      * <p>The router hash keeps its brackets because it is the one value here the
      * log linkifier resolves; the tunnel id does not, because it is not a hash.
@@ -385,7 +385,7 @@ class FragmentedMessage {
     }
 
     /**
-     * The reassembly state: which fragments are held, how the message stands, and
+     * <p>The reassembly state: which fragments are held, how the message stands, and
      * how long it has been open.
      * <p>Read the fragment tally as the state at the moment of the call, not the
      * state the message was received in: {@link #toByteArray()} releases the
@@ -422,7 +422,7 @@ class FragmentedMessage {
     }
 
     /**
-     * Debug description of the message ID and the received fragments, the ID on
+     * <p>Debug description of the message ID and the received fragments, the ID on
      * its own line.
      */
     @Override

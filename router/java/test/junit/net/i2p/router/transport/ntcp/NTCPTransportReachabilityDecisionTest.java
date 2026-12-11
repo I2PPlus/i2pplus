@@ -8,7 +8,7 @@ import net.i2p.router.transport.TransportUtil;
 import org.junit.Test;
 
 /**
- * Unit tests for the reachability-status decisions extracted from
+ * <p>Unit tests for the reachability-status decisions extracted from
  * {@link NTCPTransport#getReachabilityStatus}.
  *
  * <p>Covers the three-stage cascade that replaces the original 150+ line method:

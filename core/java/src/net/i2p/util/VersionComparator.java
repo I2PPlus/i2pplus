@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.Comparator;
 
 /**
- * Compares versions.
+ * <p>Compares versions.
  * Characters other than [0-9.-_] are ignored.
  * I2P only uses '.' but Sun Java uses '_' and plugins may use any of '.-_'
  * Moved from TrustedUpdate.java.
@@ -14,7 +14,7 @@ import java.util.Comparator;
 public class VersionComparator implements Comparator<String>, Serializable {
 
     /**
-     * A stateless comparator - {@link #compare} just delegates to comp() - so a bare instance
+     * <p>A stateless comparator - {@link #compare} just delegates to comp() - so a bare instance
      * behaves exactly like any other.
      */
     public VersionComparator() {}
@@ -25,7 +25,7 @@ public class VersionComparator implements Comparator<String>, Serializable {
     }
 
     /**
-     * To avoid churning comparators.
+     * <p>To avoid churning comparators.
      *
      * @param l the left-hand version string, the one being ordered
      * @param r the right-hand version string, the one being ordered against
@@ -70,7 +70,7 @@ public class VersionComparator implements Comparator<String>, Serializable {
     }
 
     /**
-     * True for a character that separates version parts.
+     * <p>True for a character that separates version parts.
      *
      * @param c the character to test
      * @return true if it separates parts
@@ -87,7 +87,7 @@ public class VersionComparator implements Comparator<String>, Serializable {
     }
 
     /**
-     * True for a decimal digit.
+     * <p>True for a decimal digit.
      *
      * @param c the character to test
      * @return true if it is a digit
@@ -97,7 +97,7 @@ public class VersionComparator implements Comparator<String>, Serializable {
     }
 
     /**
-     * The value of a decimal digit.
+     * <p>The value of a decimal digit.
      *
      * @param c the character to convert
      * @return its value
@@ -107,7 +107,7 @@ public class VersionComparator implements Comparator<String>, Serializable {
     }
 
     /**
-     * Index of the next separator character, or the end of the string.
+     * <p>Index of the next separator character, or the end of the string.
      *
      * @param s string to process
      * @param start starting index in the string to process
@@ -122,7 +122,7 @@ public class VersionComparator implements Comparator<String>, Serializable {
     }
 
     /**
-     * Parses a long, ignoring any non-digit characters.
+     * <p>Parses a long, ignoring any non-digit characters.
      *
      * @param s string to parse from
      * @param start index in the string to start

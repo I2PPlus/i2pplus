@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The scaler's load signals: when a growing queue is a trend worth acting on,
+ * <p>The scaler's load signals: when a growing queue is a trend worth acting on,
  * when a backlog has wanted runners long enough to act, and when the queue is
  * loaded enough to be called an overload at all.
  *
@@ -25,14 +25,14 @@ import org.junit.Test;
 public class JobQueueScalerTrendTest {
 
     /**
-     * The early-warning cases. Every case calls a static decision, so the
+     * <p>The early-warning cases. Every case calls a static decision, so the
      * instance holds no state and needs no router or job queue.
      */
     public JobQueueScalerTrendTest() {
     }
 
     /**
-     * Jitter in a shallow queue is not growth: the depth has to be approaching
+     * <p>Jitter in a shallow queue is not growth: the depth has to be approaching
      * the pool that serves it before a rise means runners are needed.
      */
     @Test
@@ -43,7 +43,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * A backlog climbing toward the size of its runner pool is the early
+     * <p>A backlog climbing toward the size of its runner pool is the early
      * warning: the ratio gate needs twice that much backlog before it opens.
      */
     @Test
@@ -53,7 +53,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * The depth test is half the pool, exclusive: at exactly half, the queue is
+     * <p>The depth test is half the pool, exclusive: at exactly half, the queue is
      * still being served faster than it fills.
      */
     @Test
@@ -65,7 +65,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * Growth must still exceed one check's worth of jobs, however deep the
+     * <p>Growth must still exceed one check's worth of jobs, however deep the
      * backlog is — a queue that is merely large is not a queue that is filling.
      */
     @Test
@@ -76,7 +76,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * Work with no runner to serve it trends immediately, however small the
+     * <p>Work with no runner to serve it trends immediately, however small the
      * queue: there is nothing to compare the depth against.
      */
     @Test
@@ -85,7 +85,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * Three checks in a row must want the runners before they are added.
+     * <p>Three checks in a row must want the runners before they are added.
      */
     @Test
     public void aTrendMustBeSustained() {
@@ -97,7 +97,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * A lag at the critical multiple, a wedged active job, jobs being dropped,
+     * <p>A lag at the critical multiple, a wedged active job, jobs being dropped,
      * or a backlog past the severe ratio cannot wait out the count.
      */
     @Test
@@ -109,7 +109,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * The severe ratio is twice the ratio that opens the ordinary backlog
+     * <p>The severe ratio is twice the ratio that opens the ordinary backlog
      * trigger, measured against the pool that has to serve the queue. With a
      * 2.0 ratio and 19 runners, the ordinary trigger opens at 38 ready jobs and
      * the severe one at 76.
@@ -124,7 +124,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * With no runners there is no ratio to measure against, and the queue is
+     * <p>With no runners there is no ratio to measure against, and the queue is
      * behind by definition — but the decision does not divide by nothing.
      */
     @Test
@@ -133,7 +133,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * The lag limit follows the router's own average once that average is above
+     * <p>The lag limit follows the router's own average once that average is above
      * the level worth acting on, and the action level until then. A router
      * averaging a millisecond of lag is not loaded by a three millisecond
      * jitter.
@@ -148,7 +148,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * An unthrottled router reports no send delay at all, so the baseline
+     * <p>An unthrottled router reports no send delay at all, so the baseline
      * cannot be the whole limit — the floor is the delay that would justify
      * scaling up.
      */
@@ -161,7 +161,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * No samples means no baseline, and a baseline of 0 keeps the spike trigger
+     * <p>No samples means no baseline, and a baseline of 0 keeps the spike trigger
      * off rather than letting it fire against nothing.
      */
     @Test
@@ -170,7 +170,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * The ring is filled from index 0 and only wrapped once it is full, so the
+     * <p>The ring is filled from index 0 and only wrapped once it is full, so the
      * entries past the count are leftovers from an earlier buffer state and must
      * not be averaged in. Reading them would drag the baseline toward whatever
      * the router was doing before the current samples began.
@@ -183,7 +183,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * An even sample count takes the upper of the two middle samples. That is
+     * <p>An even sample count takes the upper of the two middle samples. That is
      * the conservative side for a spike threshold: a higher baseline is a
      * harder trigger to clear, and a trigger that fires on the router's own
      * noise is the failure this scaler has already been measured making.
@@ -196,7 +196,7 @@ public class JobQueueScalerTrendTest {
     }
 
     /**
-     * One spike must not lift the baseline it is measured against, or the
+     * <p>One spike must not lift the baseline it is measured against, or the
      * trigger sustains itself for the six checks the window is long: the spike
      * becomes the normal level, and the scale-up it justified is never
      * explained again.

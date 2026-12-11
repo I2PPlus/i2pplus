@@ -19,7 +19,7 @@ import net.i2p.router.Tuner;
 import net.i2p.util.Log;
 
 /**
- * Retrieves transport bids for outbound message delivery.
+ * <p>Retrieves transport bids for outbound message delivery.
  * Retrieve a set of bids for a particular outbound message, and if any are found
  * that meet the message's requirements, register the message as in process and
  * pass it on to the transport for processing.
@@ -27,7 +27,7 @@ import net.i2p.util.Log;
 class GetBidsJob {
 
     /**
-     * Stat name for a bid that failed because the message carried no target -
+     * <p>Stat name for a bid that failed because the message carried no target -
      * it was queued against a peer it no longer holds, so no transport could be
      * asked to bid at all. Registered by {@link TransportManager}, the class
      * that owns the other bid-failure counters on this path.
@@ -35,7 +35,7 @@ class GetBidsJob {
     static final String STAT_BID_FAIL_NULL_TARGET = "transport.bidFailNullTarget";
 
     /**
-     * Stat name for a bid that was accepted and the message handed to the
+     * <p>Stat name for a bid that was accepted and the message handed to the
      * transport that made it. The four {@code bidFail*} counters on this path
      * had no counterpart, so the only record of a successful dispatch was one
      * INFO line per message - 62,282 of them in a 14-minute ring - and the
@@ -45,7 +45,7 @@ class GetBidsJob {
     static final String STAT_BID_ACCEPTED = "transport.bidAccepted";
 
     /**
-     * Stat name for one of our own tunnel build requests that a transport took off
+     * <p>Stat name for one of our own tunnel build requests that a transport took off
      * the queue, valued at how long the request waited for that bid.
      * <p>The build path counts what it dispatches and what it never hears back about,
      * and the transport's own {@code bidAccepted} covers every message in the router,
@@ -60,7 +60,7 @@ class GetBidsJob {
     static final String STAT_BUILD_DISPATCH_ACCEPTED = "tunnel.buildDispatchTransportAccepted";
 
     /**
-     * Stat name for one of our own tunnel build requests that was dropped before any
+     * <p>Stat name for one of our own tunnel build requests that was dropped before any
      * transport wrote it - no target, banlisted, expired in the queue, or no transport
      * bid. Valued at the request's age when it was dropped.
      * <p>These builds are counted as expirations and blamed on a silent hop, and the
@@ -72,7 +72,7 @@ class GetBidsJob {
     static final String STAT_BUILD_DISPATCH_REFUSED = "tunnel.buildDispatchTransportRefused";
 
     /**
-     * Pure decision: is this I2NP message type one of the two build request forms
+     * <p>Pure decision: is this I2NP message type one of the two build request forms
      * this router sends?
      *
      * @param typeId the I2NP message type id, from
@@ -86,7 +86,7 @@ class GetBidsJob {
     }
 
     /**
-     * Records the transport half of one of our build dispatches: whether a transport
+     * <p>Records the transport half of one of our build dispatches: whether a transport
      * took the request or it was dropped on the way there.
      * <p>Every other message in the router is ignored - the build pools are the only
      * consumer of this split, and counting all messages would duplicate
@@ -106,14 +106,14 @@ class GetBidsJob {
     }
 
     /**
-     * Constructor. Bid collection is driven entirely by the static {@link #getBids}
+     * <p>Constructor. Bid collection is driven entirely by the static {@link #getBids}
      * from the context, transport manager and message it is handed, so an
      * instance carries no state.
      */
     GetBidsJob() {}
 
     /**
-     * Transport bids for a message and send it if a suitable bid is found.
+     * <p>Transport bids for a message and send it if a suitable bid is found.
      * @param context the router context, used for stats, banlist and clock lookups
      * @param tmgr the transport manager asked to collect the bids from every available transport
      * @param msg the outbound message to bid on, dispatched on the lowest acceptable bid
@@ -200,7 +200,7 @@ class GetBidsJob {
     }
 
     /**
-     * Fail a message and trigger failure callbacks.
+     * <p>Fail a message and trigger failure callbacks.
      * @param context the router context, whose job queue receives the failure callbacks
      * @param msg the outbound message being dropped; it is unregistered from the message registry
      */

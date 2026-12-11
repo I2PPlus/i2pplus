@@ -33,7 +33,7 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 /**
- * Synchronized collection with per-thread cached iterators for efficient
+ * <p>Synchronized collection with per-thread cached iterators for efficient
  * element iteration.
  * <p>
  * Extends AbstractCollection to provide a collection that can be iterated
@@ -52,24 +52,24 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
 
 
     /**
-     * The per-thread cached iterators, weakly referenced so stale
+     * <p>The per-thread cached iterators, weakly referenced so stale
      * thread local entries do not retain the collection and its
      * owning peer state after a clear.
      */
     private volatile ThreadLocal<CachedIterator<E>> _iterator = ThreadLocal.withInitial(() -> new CachedIterator<>(this));
 
     /**
-     * True after {@link #clear()} to signal iterator instances the
+     * <p>True after {@link #clear()} to signal iterator instances the
      * collection is gone. The thread local map entries of other
      * threads are cleaned lazily through the weak reference key.
      */
     volatile boolean _cleared;
 
-    /** Size of the collection. */
+    /** <p>Size of the collection. */
     int size;
 
     /**
-     * Node object that contains:
+     * <p>Node object that contains:
      * (1) Data object
      * (2) Link to previous Node object
      * (3) Link to next Node object.
@@ -77,15 +77,15 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
      * @param <E> the type of the element held in the node
      */
     private static class Node<E> {
-        /** The element held by the node. */
+        /** <p>The element held by the node. */
         E item;
-        /** The next node in the list. */
+        /** <p>The next node in the list. */
         Node<E> next;
-        /** The previous node in the list. */
+        /** <p>The previous node in the list. */
         Node<E> prev;
 
         /**
-         * Links one node after another.
+         * <p>Links one node after another.
          *
          * @param prev the previous node
          * @param element the element to hold
@@ -97,19 +97,19 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
         }
     }
 
-    /** First node in the linked list. */
+    /** <p>First node in the linked list. */
     Node<E> first;
 
-    /** Last node in the linked list. */
+    /** <p>Last node in the linked list. */
     Node<E> last;
 
-    /** Constructs an empty collection. */
+    /** <p>Constructs an empty collection. */
     public CachedIteratorCollection() {
         // Intentionally empty - default constructor
     }
 
     /**
-     * Adds a data object (element) as a Node and sets previous/next pointers accordingly.
+     * <p>Adds a data object (element) as a Node and sets previous/next pointers accordingly.
      */
     @Override
     public synchronized boolean add(E element) {
@@ -125,7 +125,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     }
 
     /**
-     * Clears the collection, all pointers reset to 'null'.
+     * <p>Clears the collection, all pointers reset to 'null'.
      */
     @Override
     public synchronized void clear() {
@@ -140,7 +140,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     }
 
     /**
-     * Remove the first element matching by identity (==).
+     * <p>Remove the first element matching by identity (==).
      * Used by {@code PeerState.acked()} to avoid iterating with early-exit break.
      *
      * @return true if removed
@@ -157,7 +157,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     }
 
     /**
-     * Unlink a node from the doubly-linked list.
+     * <p>Unlink a node from the doubly-linked list.
      *
      * @param x the node to unlink
      */
@@ -181,7 +181,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     }
 
     /**
-     * Reset the current thread's cached iterator so it is no longer
+     * <p>Reset the current thread's cached iterator so it is no longer
      * considered "in use".  Call this before any early return from an
      * iteration loop that may not exhaust the iterator.
      *
@@ -196,7 +196,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     }
 
     /**
-     * Returns a cached iterator over the elements in this collection.
+     * <p>Returns a cached iterator over the elements in this collection.
      * <p>
      * Each thread gets its own iterator instance that is reused and reset on each call.
      * If the current thread's cached iterator is still in use (hasNext() not yet exhausted),
@@ -220,7 +220,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     }
 
     /**
-     * Static inner CachedIterator class - implements hasNext(), {@link #next()} &amp; remove()
+     * <p>Static inner CachedIterator class - implements hasNext(), {@link #next()} &amp; remove()
      * <p>
      * Static to avoid holding an implicit {@code this$0} reference to the enclosing
      * collection, which would prevent GC of the collection (and its owning PeerState)
@@ -231,16 +231,16 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     @SuppressWarnings("ReferenceEquality")
     public static class CachedIterator<E> implements Iterator<E> {
 
-        /** Weak link to the iterated collection. */
+        /** <p>Weak link to the iterated collection. */
         private final WeakReference<CachedIteratorCollection<E>> collRef;
-        /** True once next was called. */
+        /** <p>True once next was called. */
         private boolean nextCalled;
 
-        /** The node at the current index. */
+        /** <p>The node at the current index. */
         private Node<E> itrIndexNode;
 
         /**
-         * Create a new CachedIterator.
+         * <p>Create a new CachedIterator.
          *
          * @param coll the owning collection
          */
@@ -249,7 +249,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
         }
 
         /**
-         * Reset iteration.
+         * <p>Reset iteration.
          */
         private void reset() {
             CachedIteratorCollection<E> c = collRef.get();
@@ -258,7 +258,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
         }
 
         /**
-         * Whether this iterator is in the middle of an iteration.
+         * <p>Whether this iterator is in the middle of an iteration.
          *
          * @return true if this iterator is in the middle of an iteration
          */
@@ -267,7 +267,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
         }
 
         /**
-         * If nextCalled is true (i.e. next() has been called at least once),
+         * <p>If nextCalled is true (i.e. next() has been called at least once),
          * {@link #remove()} will remove the last returned Node.
          */
         @Override
@@ -314,7 +314,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
         }
 
         /**
-         * Returns true as long as current Iteration Index Node (itrIndexNode)
+         * <p>Returns true as long as current Iteration Index Node (itrIndexNode)
          * is non-null.
          *
          * @return whether next is present
@@ -328,7 +328,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
         }
 
         /**
-         * The next element in the iteration.
+         * <p>The next element in the iteration.
          *
          * @throws NoSuchElementException if the collection was cleared or the
          * iteration is finished
@@ -350,7 +350,7 @@ public class CachedIteratorCollection<E> extends AbstractCollection<E> {
     }
 
     /**
-     * Return size of current collection.
+     * <p>Return size of current collection.
      */
     @Override
     public synchronized int size() {

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Unit tests for I2PSnarkServlet.sanitizeLang, the gate that keeps the lang
+ * <p>Unit tests for I2PSnarkServlet.sanitizeLang, the gate that keeps the lang
  * request parameter inside the two-letter (plus optional country) shape it
  * is written into CSS class names and query strings unescaped.
  *

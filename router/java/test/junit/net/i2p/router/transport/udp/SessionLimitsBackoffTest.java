@@ -11,7 +11,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * The hold-off on dialling a peer that answered our handshake with TERMINATION /
+ * <p>The hold-off on dialling a peer that answered our handshake with TERMINATION /
  * resource limits exceeded.
  *
  * <p>A peer that is full said so, and we dialled it again: 5,470 outbound
@@ -26,19 +26,19 @@ import net.i2p.data.Hash;
  */
 public class SessionLimitsBackoffTest {
 
-    /** The window under test, in ms. */
+    /** <p>The window under test, in ms. */
     private static final long WINDOW = 5 * 60 * 1000L;
 
-    /** A time to start from, away from 0 so an epoch bug cannot pass. */
+    /** <p>A time to start from, away from 0 so an epoch bug cannot pass. */
     private static final long NOW = 1_700_000_000_000L;
 
     /**
-     * Runs the hold-off cases; holds no state.
+     * <p>Runs the hold-off cases; holds no state.
      */
     public SessionLimitsBackoffTest() {}
 
     /**
-     * A peer that refused us is held off for the window, and the retry time is
+     * <p>A peer that refused us is held off for the window, and the retry time is
      * measured from the refusal, not from when we first dialled them.
      */
     @Test
@@ -50,7 +50,7 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
-     * The window is inclusive at its end: at the retry time itself the peer is
+     * <p>The window is inclusive at its end: at the retry time itself the peer is
      * diallable again, one ms earlier they are not.
      */
     @Test
@@ -63,7 +63,7 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
-     * The hold-off is per peer: a peer that never refused us is dialled now, and
+     * <p>The hold-off is per peer: a peer that never refused us is dialled now, and
      * an unknown peer is not held off either.
      */
     @Test
@@ -78,7 +78,7 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
-     * A second refusal restarts the window from that refusal, so a peer that
+     * <p>A second refusal restarts the window from that refusal, so a peer that
      * stays full is not let in just because the first window elapsed.
      */
     @Test
@@ -91,7 +91,7 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
-     * A window of zero or less disables the hold-off rather than holding a peer
+     * <p>A window of zero or less disables the hold-off rather than holding a peer
      * off for the value it was not given.
      */
     @Test
@@ -104,7 +104,7 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
-     * A full map prunes the peers whose window has run out and keeps the ones
+     * <p>A full map prunes the peers whose window has run out and keeps the ones
      * still held off, so the store cannot grow past its cap with live entries.
      */
     @Test
@@ -122,7 +122,7 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
-     * The shipped window is the five minutes the measurement argued for: long
+     * <p>The shipped window is the five minutes the measurement argued for: long
      * enough to skip several dial attempts, short enough that a peer with free
      * slots is not lost for a tunnel-build cycle.
      */
@@ -132,7 +132,7 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
-     * A distinct 32-byte hash for each case.
+     * <p>A distinct 32-byte hash for each case.
      *
      * @param b the byte to vary the hash by
      * @return a hash no other case uses

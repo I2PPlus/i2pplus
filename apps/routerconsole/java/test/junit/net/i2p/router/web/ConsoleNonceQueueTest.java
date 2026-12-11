@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the console nonce lifetime that decides whether a button on a rendered
+ * <p>Pins the console nonce lifetime that decides whether a button on a rendered
  * page still works.
  *
  * <p>A nonce is single-use, and the queue that remembers issued nonces is
@@ -28,14 +28,14 @@ import org.junit.Test;
  */
 public class ConsoleNonceQueueTest {
 
-    /** The window a rendered page's controls are good for. */
+    /** <p>The window a rendered page's controls are good for. */
     private static final long MAX_AGE = ConsoleNonceQueue.MAX_AGE_MS;
 
-    /** One sidebar refresh interval, the default {@code summaryRefresh}. */
+    /** <p>One sidebar refresh interval, the default {@code summaryRefresh}. */
     private static final long REFRESH_MS = 3000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the clock the pure
      * queue is driven with.
      *
@@ -44,7 +44,7 @@ public class ConsoleNonceQueueTest {
     public ConsoleNonceQueueTest() {}
 
     /**
-     * A clock starting at a fixed epoch, so the age policy is exercised without
+     * <p>A clock starting at a fixed epoch, so the age policy is exercised without
      * sleeping. Not a real wall clock — the queue takes {@code nowMs} as a
      * parameter for exactly that reason.
      *
@@ -57,7 +57,7 @@ public class ConsoleNonceQueueTest {
 
     // ---------- a nonce is good for one use ----------
 
-    /** An issued nonce validates, and only once. */
+    /** <p>An issued nonce validates, and only once. */
     @Test
     public void testNonceIsSingleUse() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -68,7 +68,7 @@ public class ConsoleNonceQueueTest {
     }
 
     /**
-     * Two controls that share one nonce leave the second dead once the first is
+     * <p>Two controls that share one nonce leave the second dead once the first is
      * used — the shape of the reported bug, where the log pages' Clear logs
      * link and the sidebar restart form were handed the same nonce.
      */
@@ -81,7 +81,7 @@ public class ConsoleNonceQueueTest {
     }
 
     /**
-     * The fix for that: one nonce per control, and using one leaves the other
+     * <p>The fix for that: one nonce per control, and using one leaves the other
      * working.
      */
     @Test
@@ -93,7 +93,7 @@ public class ConsoleNonceQueueTest {
         assertTrue(q.validate("CNrestart", at(1000), false));
     }
 
-    /** A preserved nonce keeps validating, for an early read-only JSP check. */
+    /** <p>A preserved nonce keeps validating, for an early read-only JSP check. */
     @Test
     public void testPreserveDoesNotConsume() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -106,7 +106,7 @@ public class ConsoleNonceQueueTest {
 
     // ---------- what never validates ----------
 
-    /** A nonce the queue never issued is refused. */
+    /** <p>A nonce the queue never issued is refused. */
     @Test
     public void testUnknownNonceRefused() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -114,7 +114,7 @@ public class ConsoleNonceQueueTest {
         assertFalse(q.validate("CN2", at(0), false));
     }
 
-    /** An empty queue refuses anything, in both modes. */
+    /** <p>An empty queue refuses anything, in both modes. */
     @Test
     public void testEmptyQueueRefuses() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -122,7 +122,7 @@ public class ConsoleNonceQueueTest {
         assertFalse(q.validate("CN1", at(0), true));
     }
 
-    /** A null nonce is refused, in both modes. */
+    /** <p>A null nonce is refused, in both modes. */
     @Test
     public void testNullNonceRefused() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -133,7 +133,7 @@ public class ConsoleNonceQueueTest {
 
     // ---------- the age bound ----------
 
-    /** The boundary is exclusive: at exactly the window the nonce is still good. */
+    /** <p>The boundary is exclusive: at exactly the window the nonce is still good. */
     @Test
     public void testValidUpToTheAgeBound() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -141,7 +141,7 @@ public class ConsoleNonceQueueTest {
         assertTrue(q.validate("CN1", at(MAX_AGE), false));
     }
 
-    /** Past the window it is gone, and prune reports dropping it. */
+    /** <p>Past the window it is gone, and prune reports dropping it. */
     @Test
     public void testExpiredPastTheAgeBound() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -151,13 +151,13 @@ public class ConsoleNonceQueueTest {
         assertFalse(q.validate("CN1", at(MAX_AGE + 1), false));
     }
 
-    /** The window is long enough to read a log page, not seconds. */
+    /** <p>The window is long enough to read a log page, not seconds. */
     @Test
     public void testAgeWindowIsMinutes() {
         assertEquals(30 * 60 * 1000L, MAX_AGE);
     }
 
-    /** A clock that moved backwards cannot expire a nonce. */
+    /** <p>A clock that moved backwards cannot expire a nonce. */
     @Test
     public void testClockSkewDoesNotExpire() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -165,7 +165,7 @@ public class ConsoleNonceQueueTest {
         assertTrue(q.validate("CN1", at(0), false));
     }
 
-    /** Pruning drops a run of expired nonces and stops at the live ones. */
+    /** <p>Pruning drops a run of expired nonces and stops at the live ones. */
     @Test
     public void testPruneDropsOnlyExpired() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -184,7 +184,7 @@ public class ConsoleNonceQueueTest {
     // ---------- the size bound ----------
 
     /**
-     * The size ceiling is far above what the age window leaves room for at the
+     * <p>The size ceiling is far above what the age window leaves room for at the
      * default refresh rate, so the age bound is the one that governs and
      * sidebar churn cannot evict a page's nonce early.
      */
@@ -197,7 +197,7 @@ public class ConsoleNonceQueueTest {
                    ConsoleNonceQueue.MAX_SIZE > noncesInWindow);
     }
 
-    /** Past the ceiling the oldest go, and the newest stay valid. */
+    /** <p>Past the ceiling the oldest go, and the newest stay valid. */
     @Test
     public void testSizeCeilingDropsTheOldest() {
         ConsoleNonceQueue q = new ConsoleNonceQueue();
@@ -213,7 +213,7 @@ public class ConsoleNonceQueueTest {
     // ---------- the reported failure ----------
 
     /**
-     * The measured case: open a log page, read it for ten minutes while the
+     * <p>The measured case: open a log page, read it for ten minutes while the
      * sidebar refreshes every 3s and issues nonces, then click Clear logs. The
      * page's nonce has to still be good, and the sidebar's own form nonce too.
      */
@@ -239,7 +239,7 @@ public class ConsoleNonceQueueTest {
     }
 
     /**
-     * The same ten minutes under the old count bound: 50 slots fill in 250
+     * <p>The same ten minutes under the old count bound: 50 slots fill in 250
      * sidebar renders, so the page nonce is gone long before the user clicks.
      * Pinned as a comment on the arithmetic the fix replaced.
      */
@@ -256,7 +256,7 @@ public class ConsoleNonceQueueTest {
     // ---------- duplicates ----------
 
     /**
-     * A repeated nonce value is remembered twice and consumed one occurrence at
+     * <p>A repeated nonce value is remembered twice and consumed one occurrence at
      * a time, matching the {@code removeLastOccurrence} semantics the call
      * sites had. Nonces are random, so this only pins the behaviour.
      */

@@ -1,7 +1,7 @@
 package net.i2p.router.transport;
 
 /**
- * Abstract base implementation for I2P transport protocols.
+ * <p>Abstract base implementation for I2P transport protocols.
  * <p>
  * This class provides common functionality and default implementations
  * for transport protocols. It handles the boilerplate operations
@@ -83,23 +83,23 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
 
 /**
- * Defines a way to send a message to another peer and start listening for messages.
+ * <p>Defines a way to send a message to another peer and start listening for messages.
  *
  */
 public abstract class TransportImpl implements Transport {
-            /** Timestamp labels for {@link #afterSend(OutNetMessage, boolean, boolean, long)}, constants so neither costs an allocation. */
+            /** <p>Timestamp labels for {@link #afterSend(OutNetMessage, boolean, boolean, long)}, constants so neither costs an allocation. */
     private static final String AFTER_SEND_SUCCESSFUL = "afterSend(successful)";
-    /** Name of the failed send callback. */
+    /** <p>Name of the failed send callback. */
     private static final String AFTER_SEND_FAILED = "afterSend(failed)";
 
-    /** Logger for the transport. */
+    /** <p>Logger for the transport. */
     private final Log _log;
-    /** Listener notified of the transport events. */
+    /** <p>Listener notified of the transport events. */
     private TransportEventListener _listener;
-    /** The addresses currently published. */
+    /** <p>The addresses currently published. */
     private final List<RouterAddress> _currentAddresses;
     /**
-     * IP of the current IPv4 address, or null.  Maintained by every mutation of
+     * <p>IP of the current IPv4 address, or null.  Maintained by every mutation of
      * _currentAddresses so the per-packet "is this us?" check need not take that
      * list's monitor.  Cloned on read and on write, so no array escapes.
      *
@@ -107,61 +107,61 @@ public abstract class TransportImpl implements Transport {
      */
     private volatile byte[] _currentIPv4;
     /**
-     * Pool of the messages waiting to be sent, used by NTCP only,
+     * <p>Pool of the messages waiting to be sent, used by NTCP only,
      * see send() below.
      */
     private volatile PrioritySendPool _sendPool;
     /**
-     * The router context, which every subclass reads its configuration from.
+     * <p>The router context, which every subclass reads its configuration from.
      */
     protected final RouterContext _context;
-            /** Map from routerIdentHash to timestamp (Long) when the peer was last unreachable. */
+            /** <p>Map from routerIdentHash to timestamp (Long) when the peer was last unreachable. */
     private final Map<Hash, Long>  _unreachableEntries;
-    /** Peers recently marked unreachable, by hash. */
+    /** <p>Peers recently marked unreachable, by hash. */
     private final Map<Hash, Long> _wasUnreachableEntries;
-    /** The last peer checked for reachability, a one-entry cache. */
+    /** <p>The last peer checked for reachability, a one-entry cache. */
     private volatile Hash _lastReachablePeer;
-    /** Our local addresses, for loopback checks. */
+    /** <p>Our local addresses, for loopback checks. */
     private final Set<InetAddress> _localAddresses;
-    /** Messages evicted from the pool last pass. */
+    /** <p>Messages evicted from the pool last pass. */
     private volatile int _sendPoolEvictedLast;
-    /** Messages dropped from the pool last pass. */
+    /** <p>Messages dropped from the pool last pass. */
     private volatile int _sendPoolDroppedLast;
-    /** When the pool statistics were last logged. */
+    /** <p>When the pool statistics were last logged. */
     private long _lastSendPoolStatTime;
 
-            /** Global router ident -&gt; IP map. */
+            /** <p>Global router ident -&gt; IP map. */
     private static final Map<Hash, byte[]> _IPMap;
 
-    /** Time a peer counts as unreachable. */
+    /** <p>Time a peer counts as unreachable. */
     private final long UNREACHABLE_PERIOD;
-    /** Time the unreachable mark is remembered. */
+    /** <p>Time the unreachable mark is remembered. */
     private final long WAS_UNREACHABLE_PERIOD;
-    /** Timer clearing the unreachable entries. */
+    /** <p>Timer clearing the unreachable entries. */
     private volatile CleanupUnreachable _cleanupJob;
 
-/** Advertised reachability value for a working IPv4 address. @since 0.9.50. */
+/** <p>Advertised reachability value for a working IPv4 address. @since 0.9.50. */
     public static final String CAP_IPV4 = "4";
-    /** Advertised reachability value for a working IPv6 address. @since 0.9.50. */
+    /** <p>Advertised reachability value for a working IPv6 address. @since 0.9.50. */
     public static final String CAP_IPV6 = "6";
-    /** Advertised reachability value for both address families. @since 0.9.50. */
+    /** <p>Advertised reachability value for both address families. @since 0.9.50. */
     public static final String CAP_IPV4_IPV6 = CAP_IPV4 + CAP_IPV6;
 
     /**
-     * Property recording the result of the last IPv6 firewall test.
+     * <p>Property recording the result of the last IPv6 firewall test.
      *
      * @since 0.9.44
      */
     protected static final String PROP_IPV6_FIREWALLED = "i2np.lastIPv6Firewalled";
 
     /**
-     * Property allowing a transport to lift its connection limit.
+     * <p>Property allowing a transport to lift its connection limit.
      *
      * @since 0.9.64+
      */
     protected static final String PROP_BOOST_CONNECTION_LIMITS = "i2np.boostConnectionLimits";
 
-    /** Rate stat periods for the transport statistics. */
+    /** <p>Rate stat periods for the transport statistics. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     static {
@@ -173,13 +173,13 @@ public abstract class TransportImpl implements Transport {
         _IPMap = new LHMCache<>(size);
     }
 
-            /** 50/100/150/250/450/550/700 for BW Tiers K/L/M/N/O/P/X. */
+            /** <p>50/100/150/250/450/550/700 for BW Tiers K/L/M/N/O/P/X. */
     private static final int MAX_CONNECTION_FACTOR = 100;
-    /** Messages the send pool holds, sized in the constructor. */
+    /** <p>Messages the send pool holds, sized in the constructor. */
     private static volatile int SEND_POOL_CAPACITY = SystemVersion.isSlow() ? 64 : 128;
 
     /**
-     * Capacity of the NTCP send pool.
+     * <p>Capacity of the NTCP send pool.
      *
      * @return the messages the pool holds
      * @since 0.9.70+
@@ -187,7 +187,7 @@ public abstract class TransportImpl implements Transport {
     public static int getSendPoolCapacity() { return SEND_POOL_CAPACITY; }
 
     /**
-     * The send pool instance, for stat access.
+     * <p>The send pool instance, for stat access.
      *
      * @return the pool, null if this is not NTCP
      * @since 0.9.70+
@@ -195,7 +195,7 @@ public abstract class TransportImpl implements Transport {
     public PrioritySendPool getSendPool() { return _sendPool; }
 
     /**
-     * The NTCP send pool capacity (called by Tuner).
+     * <p>The NTCP send pool capacity (called by Tuner).
      * Resizes the pool on NTCP transports, draining old messages.
      * @param capacity the number of messages the pool should hold
      * @since 0.9.70+
@@ -206,7 +206,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The smallest capacity {@link #setSendPoolCapacity} accepts.
+     * <p>The smallest capacity {@link #setSendPoolCapacity} accepts.
      *
      * @return half the platform default, in queued messages
      * @since 0.9.72+
@@ -216,7 +216,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The largest capacity {@link #setSendPoolCapacity} accepts.
+     * <p>The largest capacity {@link #setSendPoolCapacity} accepts.
      *
      * <p>Public because the auto-tuner declares a range for this pool and must not
      * propose a value the setter silently rewrites back — that reads as a param that
@@ -233,7 +233,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Initialize the new transport.
+     * <p>Initialize the new transport.
      *
      * @param context the router context supplying the log, statistics and comm system
      */
@@ -284,7 +284,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Resize the NTCP send pool if needed. Creates a new pool with the
+     * <p>Resize the NTCP send pool if needed. Creates a new pool with the
      * current capacity and drains old messages into it.
      * @since 0.9.70+
      */
@@ -306,19 +306,19 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * How many peers are we connected to?
+     * <p>How many peers are we connected to?
      */
     public abstract int countPeers();
 
     /**
-     * How many peers are we currently connected to, that we have
+     * <p>How many peers are we currently connected to, that we have
      * sent a message to or received a message from in the last five minutes.
      * @return the number of such peers
      */
     public abstract int countActivePeers();
 
     /**
-     * Per-transport connection limit.
+     * <p>Per-transport connection limit.
      *
      * @return the maximum concurrent peer connections for this transport,
      * 0 when the comm system is a test dummy
@@ -375,7 +375,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The context this transport runs in.
+     * <p>The context this transport runs in.
      *
      * @return the context, never null
      * @since 0.9.70+
@@ -383,7 +383,7 @@ public abstract class TransportImpl implements Transport {
     public RouterContext getContext() { return _context; }
 
     /**
-     * The transport max connections for the given context and style.
+     * <p>The transport max connections for the given context and style.
      *
      * @param ctx the router context to read the configuration from
      * @param style the transport style, e.g. "SSU" or "NTCP"
@@ -439,18 +439,18 @@ public abstract class TransportImpl implements Transport {
         return ctx.getProperty(maxProp, def);
     }
 
-    /** Default share of our capacity we offer. */
+    /** <p>Default share of our capacity we offer. */
     private static final int DEFAULT_CAPACITY_PCT = 90;
 
     /**
-     * Can we initiate or accept a connection to another peer, saving some margin.
+     * <p>Can we initiate or accept a connection to another peer, saving some margin.
      */
     public boolean haveCapacity() {
         return haveCapacity(DEFAULT_CAPACITY_PCT);
     }
 
     /**
-     * Whether we are under the given capacity level.
+     * <p>Whether we are under the given capacity level.
      *
      * @param pct are we under x% 0-100
      */
@@ -459,7 +459,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Peer clock skews on a transport.
+     * <p>Peer clock skews on a transport.
      * List composed of Long, each element representing a peer skew in seconds.
      * Dummy version. Transports override it.
      * @return the clock skews
@@ -467,14 +467,14 @@ public abstract class TransportImpl implements Transport {
     public List<Long> getClockSkews() {return Collections.emptyList();}
 
     /**
-     * Recent error messages from this transport.
+     * <p>Recent error messages from this transport.
      *
      * @return the messages, empty if there are none
      */
     public List<String> getMostRecentErrorMessages() {return Collections.emptyList();}
 
     /**
-     * Nonblocking call to pull the next outbound message
+     * <p>Nonblocking call to pull the next outbound message
      * off the queue.
      * <p>
      * Only used by NTCP. SSU does not call.
@@ -488,7 +488,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The transport is done sending this message.
+     * <p>The transport is done sending this message.
      *
      * @param msg message in question
      * @param sendSuccessful true if the peer received it
@@ -498,7 +498,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The transport is done sending this message.
+     * <p>The transport is done sending this message.
      *
      * @param msg message in question
      * @param sendSuccessful true if the peer received it
@@ -509,7 +509,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The transport is done sending this message.
+     * <p>The transport is done sending this message.
      *
      * @param msg message in question
      * @param sendSuccessful true if the peer received it
@@ -520,7 +520,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The transport is done sending this message.  This is the method that actually
+     * <p>The transport is done sending this message.  This is the method that actually
      * does all of the cleanup - firing off jobs, requeueing, updating stats, etc.
      *
      * @param msg message in question
@@ -657,7 +657,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The per-kind statistic a message that expired in the outbound queue feeds.
+     * <p>The per-kind statistic a message that expired in the outbound queue feeds.
      * <p>The lifetime and count stats report that a few dozen messages a minute
      * die with most of their window unused, and nothing about which ones, while
      * the action differs by kind: an expired build request starves tunnel refill
@@ -694,7 +694,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Count an expired message under its kind as well as in the totals.
+     * <p>Count an expired message under its kind as well as in the totals.
      *
      * @param msg the message that ran out of time in the outbound queue
      */
@@ -703,7 +703,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * How long the transport itself spent handing the message to the peer.
+     * <p>How long the transport itself spent handing the message to the peer.
      *
      * <p>NTCP passes the interval it measured. SSU passes nothing and never calls
      * {@link OutNetMessage#beginSend()}, because the only caller of that method,
@@ -726,7 +726,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * How long a message waited before a transport took it, as opposed to how
+     * <p>How long a message waited before a transport took it, as opposed to how
      * long it then sat on that transport's queue.
      *
      * <p>{@code transport.sendProcessingTime} records the whole lifetime —
@@ -750,7 +750,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * A {@code " * label: duration"} log segment, empty when the duration is
+     * <p>A {@code " * label: duration"} log segment, empty when the duration is
      * unknown, so a measurement that was never taken is left off the line instead
      * of being printed as an absurd one.
      *
@@ -764,7 +764,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The transport's own outbound queue, as log segments, for a subclass that
+     * <p>The transport's own outbound queue, as log segments, for a subclass that
      * holds packets before the wire.
      * <p>The base transport has no such queue: an {@link OutNetMessage} waits in
      * the router's send pool, and that wait is on the line as {@code Queued}
@@ -792,7 +792,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The wait in the router's send pool, only when it is not simply the whole
+     * <p>The wait in the router's send pool, only when it is not simply the whole
      * send again.
      * <p>The line already opens with the creation-to-completion duration, and on a
      * live router every one of 62 severe-latency records printed the same value
@@ -812,7 +812,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The throttle key for one peer's severe-latency lines.
+     * <p>The throttle key for one peer's severe-latency lines.
      * <p>Keyed per peer rather than globally: the collapsed count the suppressor
      * prints is then that peer's own, which is the per-peer stall attribution the
      * transport has nowhere else - {@code transport.expiredOnQueue*} is a single
@@ -830,7 +830,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The first two lines of the severe-send-latency report.
+     * <p>The first two lines of the severe-send-latency report.
      * <p>It names the peer the message was going to. A live router logged 476 of
      * these in five hours and not one of them said who the slow peer was, so the
      * reader could see that sends stalled and nothing about where; the peer is the
@@ -859,7 +859,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Renders one transport's outbound packet queue for the log.
+     * <p>Renders one transport's outbound packet queue for the log.
      * <p>An empty queue is not a finding, so it contributes nothing: the depth
      * and the delay are only worth a reader's eye when packets are actually
      * waiting. The delay is the wait of the packet next onto the wire, the
@@ -878,7 +878,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Renders one peer's outbound message queue for the log.
+     * <p>Renders one peer's outbound message queue for the log.
      * <p>Like the sender queue, an empty queue contributes nothing. The wait is
      * the age of the oldest message already being sent to that peer, which is the
      * figure the peer's own backoff and retransmit decisions are keyed on; it is
@@ -898,7 +898,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Joins a transport's queue segments to the line built so far, wrapping them
+     * <p>Joins a transport's queue segments to the line built so far, wrapping them
      * onto a continuation line only when the joined line would run past the log
      * column.
      * <p>One row is the goal: the queue segments are the same kind of measurement
@@ -920,11 +920,11 @@ public abstract class TransportImpl implements Transport {
         return width <= LOG_LINE_LIMIT ? clauses : "\n* " + clauses.substring(3);
     }
 
-    /** The width an emitted log line is kept to. */
+    /** <p>The width an emitted log line is kept to. */
     static final int LOG_LINE_LIMIT = 100;
 
     /**
-     * Runs the job if the context has a job queue.
+     * <p>Runs the job if the context has a job queue.
      *
      * @param job the job to run
      */
@@ -935,7 +935,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Drops a message from the send queue.
+     * <p>Drops a message from the send queue.
      *
      * @param msg the message to discard
      */
@@ -948,7 +948,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Asynchronously send the message as requested in the message and, if the
+     * <p>Asynchronously send the message as requested in the message and, if the
      * send is successful, queue up any msg.getOnSendJob job, and register it
      * with the OutboundMessageRegistry (if it has a reply selector).  If the
      * send fails, queue up any msg.getOnFailedSendJob
@@ -996,7 +996,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * This message is called whenever a new message is added to the send pool,
+     * <p>This message is called whenever a new message is added to the send pool,
      * and it should not block
      * <p>
      * Only used by NTCP. SSU throws UOE.
@@ -1004,7 +1004,7 @@ public abstract class TransportImpl implements Transport {
     protected abstract void outboundMessageReady();
 
     /**
-     * Message received from the I2NPMessageReader - send it to the listener.
+     * <p>Message received from the I2NPMessageReader - send it to the listener.
      *
      * @param inMsg non-null
      * @param remoteIdent may be null
@@ -1037,13 +1037,13 @@ public abstract class TransportImpl implements Transport {
         }
     }
 
-            /** Do we increase the advertised cost when approaching conn limits? */
+            /** <p>Do we increase the advertised cost when approaching conn limits? */
     protected static final boolean ADJUST_COST = true;
-            /** Adjustment factor for congestion cost. */
+            /** <p>Adjustment factor for congestion cost. */
     protected static final int CONGESTION_COST_ADJUSTMENT = 1;
 
     /**
-     * What addresses are we currently listening to?
+     * <p>What addresses are we currently listening to?
      * Replaces {@link #getCurrentAddress}.
      * @return a copy of all addresses, non-null
      * @since IPv6
@@ -1055,7 +1055,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * What address are we currently listening to?
+     * <p>What address are we currently listening to?
      * Replaces getCurrentAddress()
      * <p>
      * Note: An address without a host is considered IPv4.
@@ -1074,7 +1074,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Recompute the cached IPv4 address. Must be called with _currentAddresses
+     * <p>Recompute the cached IPv4 address. Must be called with _currentAddresses
      * held, after every change to the list, so that
      * {@link #isCurrentIPv4(byte[])} tracks exactly what getCurrentAddress(false)
      * would return. Clones the IP so later mutation of the RouterAddress cannot
@@ -1093,7 +1093,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Is the given IP the current external IPv4 address?
+     * <p>Is the given IP the current external IPv4 address?
      * <p>
      * Equivalent to comparing against {@link #getCurrentAddress(boolean)}
      * with ipv6 false, but without taking the address-list monitor. For the
@@ -1109,7 +1109,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * IP of the current IPv4 address, from the cache maintained by the address
+     * <p>IP of the current IPv4 address, from the cache maintained by the address
      * mutators. Does not take the address-list monitor.
      *
      * @return a copy of the IP, or null if we have no IPv4 address
@@ -1121,7 +1121,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Do we have any current address?
+     * <p>Do we have any current address?
      * @return whether current address is present
      * @since IPv6
      */
@@ -1130,7 +1130,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Ask the transport to update its address based on current information and return it
+     * <p>Ask the transport to update its address based on current information and return it
      * Transports should override.
      * @return a copy of all addresses, non-null
      * @since 0.7.12
@@ -1140,7 +1140,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Replace any existing addresses for the current transport
+     * <p>Replace any existing addresses for the current transport
      * with the same IP length (4 or 16) with the given one.
      * Note: Does not currently allow multiple addresses of the same length.
      * Calls listener.transportAddressChanged()
@@ -1178,7 +1178,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The address's host, port and advertised options as log segments, for the
+     * <p>The address's host, port and advertised options as log segments, for the
      * rows that report a transport's address being replaced or removed.
      * <p>{@link RouterAddress#toString()} is not usable here: it leads with the
      * transport's own style, which the row already names, and it renders a
@@ -1214,7 +1214,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * An address reported by a source, for the rows that say an external
+     * <p>An address reported by a source, for the rows that say an external
      * address was seen or removed.
      * <p>A null IP here is not an error - it means the source reported a port
      * change only, or that IPv4 went away - but {@code Addresses.toString()}
@@ -1233,7 +1233,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Remove only this address.
+     * <p>Remove only this address.
      * Calls listener.transportAddressChanged().
      * To remove all IPv4 or IPv6 addresses, use removeAddress(boolean).
      * To remove all IPv4 and IPv6 addresses, use replaceAddress(null).
@@ -1259,7 +1259,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Remove all existing addresses with the specified IP length (4 or 16).
+     * <p>Remove all existing addresses with the specified IP length (4 or 16).
      * Calls listener.transportAddressChanged().
      * To remove all IPv4 and IPv6 addresses, use replaceAddress(null).
      *
@@ -1290,7 +1290,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Save a local address we were notified about before we started.
+     * <p>Save a local address we were notified about before we started.
      *
      * @param address the local address we were notified about
      * @since IPv6
@@ -1300,7 +1300,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Return and then clear all saved local addresses.
+     * <p>Return and then clear all saved local addresses.
      *
      * @return the saved local addresses
      * @since IPv6
@@ -1312,7 +1312,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * All available addresses we can use, shuffled and then sorted by cost/preference.
+     * <p>All available addresses we can use, shuffled and then sorted by cost/preference.
      * Lowest cost (most preferred) first.
      * @param target the RouterInfo whose addresses are wanted
      * @return non-null, possibly empty
@@ -1354,22 +1354,22 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Compare based on published cost, adjusting for our IPv6 preference.
+     * <p>Compare based on published cost, adjusting for our IPv6 preference.
      * Lowest cost (most preferred) first.
      * @since IPv6
      */
     private static class AddrComparator implements Comparator<RouterAddress>, Serializable {
-        /** Cost adjustment for the IPv6 preference. */
+        /** <p>Cost adjustment for the IPv6 preference. */
         private final int adj;
         /**
-         * Sort addresses by published cost, biased by the configured IPv6
+         * <p>Sort addresses by published cost, biased by the configured IPv6
          * preference.
          *
          * @param ipv6Adjustment cost added to every IPv6 address
          */
         public AddrComparator(int ipv6Adjustment) {adj = ipv6Adjustment;}
         /**
-         * Compare router addresses for sort order.
+         * <p>Compare router addresses for sort order.
          */
         public int compare(RouterAddress l, RouterAddress r) {
             int lc = l.getCost();
@@ -1387,7 +1387,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Notify a transport of an external address change.
+     * <p>Notify a transport of an external address change.
      * This may be from a local interface, UPnP, a config change, etc.
      * This should not be called if the ip didn't change
      * (from that source's point of view), or is a local address.
@@ -1405,7 +1405,7 @@ public abstract class TransportImpl implements Transport {
     public abstract void externalAddressReceived(AddressSource source, byte[] ip, int port);
 
     /**
-     * Notify a transport of an external address change.
+     * <p>Notify a transport of an external address change.
      * This may be from a local interface, UPnP, a config change, etc.
      * This should not be called if the ip didn't change
      * (from that source's point of view), or is a local address.
@@ -1423,7 +1423,7 @@ public abstract class TransportImpl implements Transport {
     public void externalAddressRemoved(AddressSource source, boolean ipv6) { /* no-op */ }
 
     /**
-     * Notify a transport of the results of trying to forward a port.
+     * <p>Notify a transport of the results of trying to forward a port.
      * <p>
      * This implementation does nothing. Transports should override if they want notification.
      *
@@ -1435,7 +1435,7 @@ public abstract class TransportImpl implements Transport {
     public void forwardPortStatus(byte[] ip, int port, int externalPort, boolean success, String reason) { /* no-op */ }
 
     /**
-     * What INTERNAL port would the transport like to have forwarded by UPnP.
+     * <p>What INTERNAL port would the transport like to have forwarded by UPnP.
      * This can't be passed via getCurrentAddress(), as we have to open the port
      * before we can publish the address, and that's the external port anyway.
      *
@@ -1443,28 +1443,28 @@ public abstract class TransportImpl implements Transport {
      */
     public int getRequestedPort() {return -1;}
 
-            /** Who to notify on message availability. */
+            /** <p>Who to notify on message availability. */
     public void setListener(TransportEventListener listener) {_listener = listener;}
     /**
-     * Make this stuff pretty.
+     * <p>Make this stuff pretty.
      *
      * @param out the writer to render to
      * @throws IOException if writing fails
      */
     public void renderStatusHTML(Writer out) throws IOException { /* no-op */ }
     /**
-     * Render the transport status HTML to the given writer.
+     * <p>Render the transport status HTML to the given writer.
      */
     public void renderStatusHTML(Writer out, String urlBase, int sortFlags) throws IOException {renderStatusHTML(out);}
 
     /**
-     * Previously returned short, now enum as of 0.9.20.
+     * <p>Previously returned short, now enum as of 0.9.20.
      * @return the reachability status
      */
     public abstract Status getReachabilityStatus();
 
     /**
-     * This returns true if the force-firewalled setting is configured, false otherwise.
+     * <p>This returns true if the force-firewalled setting is configured, false otherwise.
      *
      * @return whether i pv4 firewalled
      * @since 0.9.20, public since 0.9.30
@@ -1474,7 +1474,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * This returns true if the force-firewalled setting is configured, false otherwise.
+     * <p>This returns true if the force-firewalled setting is configured, false otherwise.
      *
      * @return whether IPv6 firewalled
      * @since 0.9.27, public since 0.9.30
@@ -1484,19 +1484,19 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Whether the given peer is backlogged.
+     * <p>Whether the given peer is backlogged.
      *
      * @return false; this base class has no notion of backlogs
      */
     public boolean isBacklogged(Hash peer) {return false;}
     /**
-     * Whether the given peer is established.
+     * <p>Whether the given peer is established.
      * @return false; only a real transport reports established sessions
      */
     public boolean isEstablished(Hash peer) {return false;}
 
     /**
-     * Whether this transport closed a session to the peer for idleness recently.
+     * <p>Whether this transport closed a session to the peer for idleness recently.
      *
      * <p>A peer whose session we closed ourselves is not a peer that went away: it
      * is one we declined to keep talking to. Callers use the distinction to
@@ -1512,7 +1512,7 @@ public abstract class TransportImpl implements Transport {
     public boolean wasFailsafeClosed(Hash peer, long withinMs) {return false;}
 
     /**
-     * Check if a connection attempt is in progress for the given peer.
+     * <p>Check if a connection attempt is in progress for the given peer.
      * Default returns false.  NTCP2 and SSU2 transports that have an async
      * handshake phase should override to report in-progress connections.
      *
@@ -1523,7 +1523,7 @@ public abstract class TransportImpl implements Transport {
     public boolean isConnecting(Hash peer) { return false; }
 
     /**
-     * Tell the transport that we may disconnect from this peer.
+     * <p>Tell the transport that we may disconnect from this peer.
      * This is advisory only.
      *
      * @since 0.9.24
@@ -1531,7 +1531,7 @@ public abstract class TransportImpl implements Transport {
     public void mayDisconnect(Hash peer) { /* no-op */ }
 
     /**
-     * Whether the given peer is unreachable.
+     * <p>Whether the given peer is unreachable.
      * @return true if the peer is in the unreachable cache and was not the
      *         last peer reached, false if it is reachable
      */
@@ -1551,7 +1551,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Called when we can't reach a peer.
+     * <p>Called when we can't reach a peer.
      *
      * @param peer the router hash that did not answer
      */
@@ -1565,14 +1565,14 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Called when we establish a peer connection (outbound or inbound).
+     * <p>Called when we establish a peer connection (outbound or inbound).
      *
      * @param peer the router hash that just connected
      * @param isInbound true if we accepted the connection, false if we dialled out
      */
     public void markReachable(Hash peer, boolean isInbound) {
         /**
-         * The legacy treatment for the peer has been to unban them because if any transport
+         * <p>The legacy treatment for the peer has been to unban them because if any transport
          * can reach them, then we shouldn't banlist them. But, we really shouldn't be here
          * if they're HARD banned.
          * <p>
@@ -1597,14 +1597,14 @@ public abstract class TransportImpl implements Transport {
         markWasUnreachable(peer, false);
     }
 
-    /** Timer clearing the unreachable entries. */
+    /** <p>Timer clearing the unreachable entries. */
     private class CleanupUnreachable extends SimpleTimer2.TimedEvent {
         /**
-         * Start the recurring cleanup of stale unreachable entries.
+         * <p>Start the recurring cleanup of stale unreachable entries.
          */
         public CleanupUnreachable() { super(_context.simpleTimer2()); }
         /**
-         * Run the scheduled cleanup of stale unreachable entries.
+         * <p>Run the scheduled cleanup of stale unreachable entries.
          */
         public void timeReached() {
             if (_cleanupJob == null)
@@ -1627,7 +1627,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Cancel the unreachable-entry cleanup, if one is scheduled.
+     * <p>Cancel the unreachable-entry cleanup, if one is scheduled.
      *
      * @since 0.9.70+
      */
@@ -1639,7 +1639,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Was the peer unreachable (outbound only) the last time we tried it?
+     * <p>Was the peer unreachable (outbound only) the last time we tried it?
      * This is NOT reset if the peer contacts us.
      */
     public boolean wasUnreachable(Hash peer) {
@@ -1655,7 +1655,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Maintain the WasUnreachable list.
+     * <p>Maintain the WasUnreachable list.
      *
      * @param peer the peer to add or remove
      * @param yes true to add the peer to the list, false to remove it
@@ -1671,7 +1671,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Are we allowed to connect to local addresses?
+     * <p>Are we allowed to connect to local addresses?
      *
      * @return true if {@code i2np.allowLocal} is set, false otherwise
      * @since 0.9.28 moved from UDPTransport
@@ -1679,7 +1679,7 @@ public abstract class TransportImpl implements Transport {
     public boolean allowLocal() {return _context.getBooleanProperty("i2np.allowLocal");}
 
     /**
-     * IP of the peer from the last connection (in or out, any transport).
+     * <p>IP of the peer from the last connection (in or out, any transport).
      *
      * @param peer the router hash the address was last seen for
      * @param ip IPv4 or IPv6, non-null
@@ -1691,7 +1691,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * IP of the peer from the last connection (in or out, any transport).
+     * <p>IP of the peer from the last connection (in or out, any transport).
      *
      * @param peer the router hash to look the IP up for
      * @return IPv4 or IPv6 or null
@@ -1701,7 +1701,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Format an IP byte array (4 or 16 bytes) as host:port, for logging.
+     * <p>Format an IP byte array (4 or 16 bytes) as host:port, for logging.
      * <p>An IPv6 host keeps its brackets: with a port appended it is the only
      * unambiguous form, since the address carries its own colons, and the
      * console's own renderers write it the same way.
@@ -1727,7 +1727,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Best IP:port for a router, for ban logging: the direct connection
+     * <p>Best IP:port for a router, for ban logging: the direct connection
      * IP from the transport layer, else a compatible address, else any
      * announced address that carries a literal IP. Each source is tried on its
      * own, so one that fails does not hide an address another one holds.
@@ -1768,7 +1768,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The first announced address carrying a literal IP, formatted for logging.
+     * <p>The first announced address carrying a literal IP, formatted for logging.
      * A peer picks its own host string, and a RouterAddress may hold a DNS name
      * rather than an address. Naming a banned peer by a name it chose itself
      * puts an unverified string in the ban log and passes it to the country and
@@ -1793,14 +1793,14 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * An alternate supported style, or null.
+     * <p>An alternate supported style, or null.
      * @return null, override to add support
      * @since 0.9.35
      */
     public String getAltStyle() {return null;}
 
     /**
-     * Drop the cached router-hash to IP mapping, so the next lookup reads it
+     * <p>Drop the cached router-hash to IP mapping, so the next lookup reads it
      * again from the network database.
      *
      * @since 0.9.3
@@ -1810,7 +1810,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * The IPv6 configuration for this transport.
+     * <p>The IPv6 configuration for this transport.
      * @return the IPv6 config
      * @since IPv6, public since 0.9.30
      */
@@ -1819,7 +1819,7 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Allows IPv6 only if the transport is configured for it.
+     * <p>Allows IPv6 only if the transport is configured for it.
      * Caller must check if we actually have a public IPv6 address.
      * @param addr non-null
      * @return whether publicly routable
@@ -1831,11 +1831,11 @@ public abstract class TransportImpl implements Transport {
                                                 cfg != TransportUtil.IPv6Config.IPV6_DISABLED);
     }
 
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Looks the string up in the web messages bundle, returning s itself if
+     * <p>Looks the string up in the web messages bundle, returning s itself if
      * there is no translation.
      * @param s the string to be translated
      * @return the translated string, or s itself when there is no translation
@@ -1844,7 +1844,7 @@ public abstract class TransportImpl implements Transport {
     protected String _t(String s) {return Translate.getString(s, _context, BUNDLE_NAME);}
 
     /**
-     * Translate and substitute one parameter.
+     * <p>Translate and substitute one parameter.
      * @param s the string to be translated, containing {0}
      * @param o the parameter, not translated itself
      * @return the translated string with {0} replaced by o
@@ -1853,7 +1853,7 @@ public abstract class TransportImpl implements Transport {
     protected String _t(String s, Object o) {return Translate.getString(s, o, _context, BUNDLE_NAME);}
 
     /**
-     * Translate, choosing between the singular and the plural form.
+     * <p>Translate, choosing between the singular and the plural form.
      * @param s the singular string, may contain {0} for the count
      * @param p the plural string, may contain {0} for the count
      * @param n the count, used to choose between s and p

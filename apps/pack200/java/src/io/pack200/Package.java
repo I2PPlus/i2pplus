@@ -58,7 +58,7 @@ import java.util.Set;
 import java.util.jar.JarFile;
 
 /**
- * Define the main data structure transmitted by pack/unpack.
+ * <p>Define the main data structure transmitted by pack/unpack.
  */
 class Package {
     int verbose;
@@ -138,7 +138,7 @@ class Package {
         attrDefs = Collections.unmodifiableMap(ad);
     }
     /**
-     * Return the highest version number of all classes,
+     * <p>Return the highest version number of all classes,
      * or 0 if there are no classes.
      */
     private void setHighestClassVersion() {
@@ -325,7 +325,7 @@ class Package {
         }
 
         /**
-         * Given a global map of ICs (keyed by thisClass),
+         * <p>Given a global map of ICs (keyed by thisClass),
          * compute the subset of its Map.values which are
          * required to be present in the local InnerClasses
          * attribute.  Perform this calculation without
@@ -415,7 +415,7 @@ class Package {
         }
 
         /**
-         * When packing, anticipate the effect of expandLocalICs.
+         * <p>When packing, anticipate the effect of expandLocalICs.
          * Replace the local ICs by their symmetric difference
          * with the globally implied ICs for this class; if this
          * difference is empty, remove the local ICs altogether.
@@ -454,7 +454,7 @@ class Package {
         }
 
         /**
-         * When unpacking, undo the effect of minimizeLocalICs.
+         * <p>When unpacking, undo the effect of minimizeLocalICs.
          * Must return negative if any IC tuples may have been deleted.
          * Otherwise, return positive if any IC tuples were added.
          *
@@ -910,7 +910,7 @@ class Package {
     }
 
     /**
-     * Return a global inner class record for the given thisClass.
+     * <p>Return a global inner class record for the given thisClass.
      *
      * @param thisClass the class entry to look up; must be a ClassEntry
      * @return the InnerClass record indexed by thisClass, or null if none exists

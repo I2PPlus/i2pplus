@@ -55,7 +55,7 @@ import net.i2p.util.SystemVersion;
 
 import java.nio.charset.StandardCharsets;
 /**
- * HTTP server tunnel that filters headers and provides compression.
+ * <p>HTTP server tunnel that filters headers and provides compression.
  * <p>
  * Extends I2PTunnelServer to filter HTTP headers from client to server,
  * replacing the Host header with configured value. Compresses HTTP message
@@ -69,32 +69,32 @@ import java.nio.charset.StandardCharsets;
 public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
     /**
-     * Post throttle window (seconds).
+     * <p>Post throttle window (seconds).
      */
     public static final int DEFAULT_POST_BAN_TIME = 15*60;
-    /** Default max posts per window. */
+    /** <p>Default max posts per window. */
     public static final int DEFAULT_POST_MAX = 16;
-    /** Default total ban time for excessive posts. */
+    /** <p>Default total ban time for excessive posts. */
     public static final int DEFAULT_POST_TOTAL_BAN_TIME = 10*60;
-    /** Default max total posts before ban. */
+    /** <p>Default max total posts before ban. */
     public static final int DEFAULT_POST_TOTAL_MAX = 30;
-    /** Default post rate-limit window (seconds). */
+    /** <p>Default post rate-limit window (seconds). */
     public static final int DEFAULT_POST_WINDOW = 3*60;
-    /** Default keepalive setting for HTTP persistent connections. */
+    /** <p>Default keepalive setting for HTTP persistent connections. */
     private static final boolean DEFAULT_KEEPALIVE = true;
-    /** Config key for post ban time. */
+    /** <p>Config key for post ban time. */
     public static final String OPT_POST_BAN_TIME = "postBanTime";
-    /** Config key for max posts. */
+    /** <p>Config key for max posts. */
     public static final String OPT_POST_MAX = "maxPosts";
-    /** Config key for post total ban time. */
+    /** <p>Config key for post total ban time. */
     public static final String OPT_POST_TOTAL_BAN_TIME = "postTotalBanTime";
-    /** Config key for max total posts. */
+    /** <p>Config key for max total posts. */
     public static final String OPT_POST_TOTAL_MAX = "maxTotalPosts";
-    /** Config key for post check time window. */
+    /** <p>Config key for post check time window. */
     public static final String OPT_POST_WINDOW = "postCheckTime";
 
     /**
-     * Ceiling on a request host as it is logged. The Host header is
+     * <p>Ceiling on a request host as it is logged. The Host header is
      * attacker-controlled and a header line may be 8 KB, so an unbounded host
      * would put an 8 KB value on one log line. 64 keeps the widest line under
      * 100 characters, and a FQDN is 253 at most.
@@ -102,24 +102,24 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     private static final int MAX_LOG_HOST_LEN = 64;
 
     /**
-     * The IPv4 wildcard address, named rather than parsed: the IPv4 pattern
+     * <p>The IPv4 wildcard address, named rather than parsed: the IPv4 pattern
      * the tree uses for literals requires a non-zero first field, so this form
      * is not an address to it.
      */
     private static final String WILDCARD_V4 = "0.0.0.0";
 
-    /** The IPv6 wildcard address, named for the same reason. */
+    /** <p>The IPv6 wildcard address, named for the same reason. */
     private static final String WILDCARD_V6 = "::";
 
     /**
-     * The one host name that always means loopback. Every other name is
+     * <p>The one host name that always means loopback. Every other name is
      * accepted as given, since resolving it is what let a client drive the
      * router's resolver.
      */
     private static final String LOOPBACK_NAME = "localhost";
 
     /**
-     * Minimum interval between per-client "Request error" warnings. A single
+     * <p>Minimum interval between per-client "Request error" warnings. A single
      * torrent client reconnecting without sending a request produced 1000+
      * read timeouts in one rotation, which buried every other warning.
      * @since 0.9.71+
@@ -127,21 +127,21 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     static final long REQUEST_ERROR_LOG_INTERVAL_MS = 5 * 60 * 1000;
 
     /**
-     * Cap on distinct clients tracked for warning rate limiting, so a
+     * <p>Cap on distinct clients tracked for warning rate limiting, so a
      * flood from many distinct peers cannot grow this map without bound.
      * @since 0.9.71+
      */
     static final int MAX_TRACKED_ERROR_CLIENTS = 1024;
 
     /**
-     * Last time each client was logged for a request error, for rate limiting.
+     * <p>Last time each client was logged for a request error, for rate limiting.
      * Keyed on the base32 destination; bounded by {@link #MAX_TRACKED_ERROR_CLIENTS}.
      * @since 0.9.71+
      */
     private static final Map<String, Long> _lastErrorLogTime = new ConcurrentHashMap<>(64);
 
     /**
-     * Decide whether a request-error warning should be emitted for a client.
+     * <p>Decide whether a request-error warning should be emitted for a client.
      * First occurrence for a client is always logged; subsequent ones only
      * after {@link #REQUEST_ERROR_LOG_INTERVAL_MS}. Evicts the oldest entries
      * once the tracking map is full, so a burst of distinct peers cannot
@@ -164,7 +164,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Free space in the tracking map, guaranteeing it never exceeds
+     * <p>Free space in the tracking map, guaranteeing it never exceeds
      * {@link #MAX_TRACKED_ERROR_CLIENTS}. First drops clients whose last
      * warning is older than the log interval. If that is not enough (a burst
      * of distinct peers inside one interval leaves nothing stale), the single
@@ -189,20 +189,20 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Test seam: clear the request-error rate limiting state.
+     * <p>Test seam: clear the request-error rate limiting state.
      * @since 0.9.71+
      */
     static void resetRequestErrorLimiter() { _lastErrorLogTime.clear(); }
 
     /**
-     * Test seam: number of clients currently tracked.
+     * <p>Test seam: number of clients currently tracked.
      * @return tracked client count
      * @since 0.9.71+
      */
     static int trackedErrorClients() { return _lastErrorLogTime.size(); }
 
     /**
-     * Per-tunnel I/O pools for Server→Client data transfer, keyed by this
+     * <p>Per-tunnel I/O pools for Server→Client data transfer, keyed by this
      * server instance so a saturated dest cannot consume every IO thread.
      * Sized as shares of {@link TunnelControllerGroup#getIOTransferThreads}.
      * Separate from the runner pool so pinned runner threads are never
@@ -211,9 +211,10 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      */
     private static final ConcurrentHashMap<Object, ThreadPoolExecutor> _ioPools =
         new ConcurrentHashMap<>(4);
-    /** Lock for creating the shared IO executor. */
+    /** <p>Lock for creating the shared IO executor. */
     private static final Object _ioExecutorLock = new Object();
     /**
+     * <p>
      * Default I/O transfer threads (global budget); Tuner adjusts via {@link TunnelControllerGroup}.
      * Sized for concurrent body transfers across many server tunnels (e.g. 16
      * eepsites x floor 8 = 128 threads when fully loaded).
@@ -221,7 +222,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     static volatile int ioTransferThreads =
         Math.max(32, Math.min(128, Runtime.getRuntime().availableProcessors() * 4));
     /**
-     * Absolute floor for the global I/O budget. One transfer minimum, so the
+     * <p>Absolute floor for the global I/O budget. One transfer minimum, so the
      * budget can never be tuned below the per-tunnel reservation in
      * {@link #IO_POOL_FLOOR}; the per-pool floor is derived from it in
      * {@link #ioPoolFloor}.
@@ -229,7 +230,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      */
     static final int IO_THREADS_MIN = 1;
     /**
-     * Guaranteed I/O transfer threads for one live server tunnel.
+     * <p>Guaranteed I/O transfer threads for one live server tunnel.
      *
      * <p>One, not a larger number: a reservation exists so a tunnel's body
      * transfer can never wait forever behind other tunnels, and one worker per
@@ -245,10 +246,10 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * @since 0.9.72+
      */
     static final int IO_POOL_FLOOR = 1;
-    /** Maximum global I/O budget (Tuner max must match). @since 0.9.71+. */
+    /** <p>Maximum global I/O budget (Tuner max must match). @since 0.9.71+. */
     static final int IO_THREADS_MAX = maxIOThreads();
     /**
-     * Sample periods for the I/O transfer load stat. Five minutes is included
+     * <p>Sample periods for the I/O transfer load stat. Five minutes is included
      * because a body transfer holds its thread for the whole transfer, so the
      * per-minute view is noisy while the five-minute one shows the trend the
      * operator needs against the pool's ceiling.
@@ -258,7 +259,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
     /**
-     * Heap-derived ceiling on the I/O transfer budget.
+     * <p>Heap-derived ceiling on the I/O transfer budget.
      *
      * <p>Each I/O thread holds 16 KB of buffer plus a 16 KB BufferedInputStream
      * and is blocked for the whole of a body transfer, so a thread costs roughly
@@ -282,30 +283,30 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Idle timeout for Server→Client transfers (ms). If no read/write progress
+     * <p>Idle timeout for Server→Client transfers (ms). If no read/write progress
      * occurs for this long, the transfer is considered stalled and cancelled.
      * Measured between progress events, not as a total transfer deadline —
      * multi-minute I2P downloads are expected and must not be killed.
      */
     /**
-     * Floor for the configured stall window, ms. A window below this is
+     * <p>Floor for the configured stall window, ms. A window below this is
      * shorter than any pause in a bulk transfer over a congested path and
      * aborts healthy downloads; bodies that have moved megabytes scale up
      * further via {@link #computeStallWindowMs}.
      * @since 0.9.71+
      */
     static final long STALL_WINDOW_FLOOR_MS = 60_000L;
-    /** Current stall window, adjustable by the Tuner between the floor and max. */
+    /** <p>Current stall window, adjustable by the Tuner between the floor and max. */
     static volatile long ioStallTimeoutMs = STALL_WINDOW_FLOOR_MS;
     /**
-     * Monotonically increasing counter of stall events detected by runOnIO
+     * <p>Monotonically increasing counter of stall events detected by runOnIO
      * or the Sender. Used by the Tuner as the observed signal for stall
      * timeout adjustment.
      */
     static final AtomicLong _stallEventCount = new AtomicLong();
 
     /**
-     * Stat holding one event per transfer stopped by the stall timeout. The
+     * <p>Stat holding one event per transfer stopped by the stall timeout. The
      * Tuner declares this name as the signal for
      * {@code i2ptunnel.serverIO.stallTimeoutMs}; the Tuner reads the live
      * counter above for its decision and this stat is the operator's history of
@@ -316,7 +317,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     static final String STALL_EVENT_STAT = "i2ptunnel.serverIO.stallEvents";
 
     /**
-     * Bodies aborted because the I/O pool was saturated. A response aborted
+     * <p>Bodies aborted because the I/O pool was saturated. A response aborted
      * here reaches the client as a truncated body, which is otherwise
      * indistinguishable from a socket close or a read timeout, so the counter
      * is what lets the cause be told apart in the log and on the console.
@@ -325,7 +326,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     private static final AtomicLong _bodyAbortCount = new AtomicLong();
 
       /**
-       * Count of bodies dropped because the I/O pool had no free worker.
+       * <p>Count of bodies dropped because the I/O pool had no free worker.
        *
        * @return bodies aborted due to I/O pool saturation since router start
        * @since 0.9.71+
@@ -333,7 +334,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public static long getBodyAbortCount() { return _bodyAbortCount.get(); }
 
     /**
-     * Get (creating on first use) this tunnel's private I/O pool for data
+     * <p>Get (creating on first use) this tunnel's private I/O pool for data
      * transfer. The pool is a share of the global ioTransferThreads budget so
      * one tunnel's bulk downloads cannot starve another's.
      *
@@ -353,7 +354,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Grow this tunnel's runner pool if work is backing up, immediately before a
+     * <p>Grow this tunnel's runner pool if work is backing up, immediately before a
      * submit.
      *
      * <p>The fast path is one atomic load of the queue depth, so a request that
@@ -385,7 +386,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      }
 
     /**
-     * Report a runner-pool rejection to the Tuner and the log.
+     * <p>Report a runner-pool rejection to the Tuner and the log.
      *
      * <p>The shed stat is the point of this method. It is the unambiguous overload
      * signal {@code I2PTunnelClientRunnerMaxParam} grows on, and the server paths
@@ -420,13 +421,13 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                       clientSegments(tunnelId, peerB32));
     }
 
-    /** Minimum interval between shed warnings for this listener. */
+    /** <p>Minimum interval between shed warnings for this listener. */
     private static final long SHED_LOG_THROTTLE_MS = 5 * 60 * 1000L;
-    /** When the last overload shed was logged. */
+    /** <p>When the last overload shed was logged. */
     private volatile long _lastShedLog;
 
     /**
-     * Maximum queued body tasks for an I/O pool with {@code threads} workers.
+     * <p>Maximum queued body tasks for an I/O pool with {@code threads} workers.
      * The queue is bounded so a saturated pool cannot park an unbounded number
      * of sockets with their browser and I2P streams open; overflow runs the
      * body on the handler thread instead (see {@link #handOffBody}), which
@@ -442,7 +443,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Create a fixed-size I/O transfer pool. Package-visible for tests.
+     * <p>Create a fixed-size I/O transfer pool. Package-visible for tests.
      *
      * @param threads fixed core/max worker count
      * @return non-null executor with a bounded queue ({@link #ioQueueCap(int)})
@@ -464,7 +465,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Rebalance every live I/O pool from the global ioTransferThreads budget.
+     * <p>Rebalance every live I/O pool from the global ioTransferThreads budget.
      * Must run under {@link #_ioExecutorLock}.
      *
      * <p>Grows pools only. A pool's ceiling is where its elastic headroom is
@@ -509,7 +510,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Resize an I/O pool, preserving core == max.
+     * <p>Resize an I/O pool, preserving core == max.
      * @param ex the pool; ignored if null or shut down
      * @param newThreads the new fixed size
      * @since 0.9.71+
@@ -526,7 +527,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Deregister this tunnel's I/O pool on stop so its budget share is freed.
+     * <p>Deregister this tunnel's I/O pool on stop so its budget share is freed.
      * @since 0.9.71+
      */
     private void ioPoolStopped() {
@@ -538,7 +539,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Trigger a full I/O-pool rebalance after a global budget change (Tuner).
+     * <p>Trigger a full I/O-pool rebalance after a global budget change (Tuner).
      * @since 0.9.71+
      */
     static void rebalanceAllIOPools() {
@@ -548,7 +549,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Get the saturation pressure summed across all live I/O pools:
+     * <p>Get the saturation pressure summed across all live I/O pools:
      * running workers plus queued transfers. Used by the Tuner as the
      * reactive growth signal (queued bodies count as pressure so a backlog
      * grows the budget on the next cycle, not only when workers are full).
@@ -567,7 +568,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The busiest pool's utilization: its active plus queued transfers divided
+     * <p>The busiest pool's utilization: its active plus queued transfers divided
      * by its present maximum, as a rate that may exceed 1.0 when the queue is
      * backing up past the pool's ceiling.
      *
@@ -599,7 +600,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The floor for one I/O pool, proportional to the budget and pool count.
+     * <p>The floor for one I/O pool, proportional to the budget and pool count.
      *
      * <p>Every earlier derivation of this number was a share of the global
      * budget, and every share of the budget is a function of the budget: at the
@@ -625,7 +626,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Sum of the maxima of every live I/O pool — the thread count the router
+     * <p>Sum of the maxima of every live I/O pool — the thread count the router
      * has actually committed to body transfers, as opposed to the budget it
      * is willing to commit. {@link #growIOExecutorForDemand} grows one pool
      * only while that sum leaves room under {@link #ioTransferThreads}, and the
@@ -645,7 +646,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Live per-tunnel I/O pool count — the server tunnels currently registered
+     * <p>Live per-tunnel I/O pool count — the server tunnels currently registered
      * for body transfer. The global budget is floored at this number so every
      * live tunnel keeps its one reserved worker.
      *
@@ -663,7 +664,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Grow one tunnel's I/O pool to match the transfer demand it is actually
+     * <p>Grow one tunnel's I/O pool to match the transfer demand it is actually
      * seeing, called immediately before a body is submitted.
      *
      * <p>The pool is created at the one-worker reservation and nothing else, so
@@ -704,7 +705,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Set the I/O transfer pool size (called by Tuner via reflection).
+     * <p>Set the I/O transfer pool size (called by Tuner via reflection).
      * Clamped to the absolute bounds only: the per-pool floor is derived from
      * the budget it would clamp against, so using it here would make the
      * setter path-dependent. A set could never lower the budget below a
@@ -720,7 +721,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Get the current I/O transfer pool size.
+     * <p>Get the current I/O transfer pool size.
      *
      * @return current pool size
      * @since 0.9.71+
@@ -728,7 +729,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public static int getIOTransferThreads() { return ioTransferThreads; }
 
     /**
-     * Set the I/O stall timeout in ms (called by Tuner via reflection).
+     * <p>Set the I/O stall timeout in ms (called by Tuner via reflection).
      * <p>The floor matches the Tuner's own floor: a window below
      * {@link #STALL_WINDOW_FLOOR_MS} is shorter than any pause in a bulk
      * transfer, so it aborts healthy downloads rather than freeing threads.
@@ -743,7 +744,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Get the current I/O stall timeout in ms.
+     * <p>Get the current I/O stall timeout in ms.
      *
      * @return current stall timeout
      * @since 0.9.71+
@@ -751,7 +752,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public static long getIOStallTimeoutMs() { return ioStallTimeoutMs; }
 
     /**
-     * Get the total number of stall events detected by Sender since router start.
+     * <p>Get the total number of stall events detected by Sender since router start.
      * Each stall event means a Server→Client transfer was interrupted because
      * no data arrived for {@link #ioStallTimeoutMs}. Used by the Tuner as a
      * real-time signal for stall timeout adjustment.
@@ -762,7 +763,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public static long getStallEventCount() { return _stallEventCount.get(); }
 
     /**
-     * Records one Server→Client transfer stopped by the stall timeout, in both
+     * <p>Records one Server→Client transfer stopped by the stall timeout, in both
      * places a stall needs to show up.
      * <p>The counter is what the Tuner reads each cycle to decide whether the
      * timeout is cutting transfers off. The stat is what the operator sees: the
@@ -785,7 +786,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Publish a pool's load for the operator-facing view on /stats and the graphs
+     * <p>Publish a pool's load for the operator-facing view on /stats and the graphs
      * page.
      *
      * <p>This is the operator-facing history of the same quantity the Tuner
@@ -817,7 +818,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Hand off the response body to the I/O transfer pool, or run it inline
+     * <p>Hand off the response body to the I/O transfer pool, or run it inline
      * when the pool is null or shut down.
      *
      * @param pool the I/O executor to submit to; null or shut down forces an inline run
@@ -834,7 +835,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * As {@link #handOffBody(ThreadPoolExecutor, Sender, String)} with a
+     * <p>As {@link #handOffBody(ThreadPoolExecutor, Sender, String)} with a
      * completion callback invoked after the Sender finishes (success,
      * failure, or abort), on the pool worker when submitted and on the
      * caller otherwise. The callback always runs, so a caller can rely on
@@ -906,7 +907,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Decide whether an async body handoff has stalled. Pure decision helper
+     * <p>Decide whether an async body handoff has stalled. Pure decision helper
      * for the body watchdog: true when the Sender's last-read stamp is at
      * least the stall window old. A task that has not started yet (stamp 0)
      * never stalls — queueing behind a healthy long transfer is normal — and
@@ -926,7 +927,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Stall window for a body that has already moved {@code bytesTransferred}.
+     * <p>Stall window for a body that has already moved {@code bytesTransferred}.
      * <p>The configured window is right for a small response but wrong for a
      * bulk one: over a congested path a 45MB transfer routinely pauses for
      * many seconds between copy steps, and a single fixed window either kills
@@ -952,45 +953,45 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         return Math.min(MAX_STALL_WINDOW_MS, scaled);
     }
 
-    /** Progress thresholds for {@link #computeStallWindowMs}. @since 0.9.71+. */
+    /** <p>Progress thresholds for {@link #computeStallWindowMs}. @since 0.9.71+. */
     private static final long BULK_STALL_1M = 1024L * 1024L;
     /**
-     * Body size where the bulk-transfer stall begins.
+     * <p>Body size where the bulk-transfer stall begins.
      *
      * @since 0.9.71+
      */
     private static final long BULK_STALL_8M = 8L * 1024L * 1024L;
     /**
-     * Body size where the bulk-transfer stall is at full delay.
+     * <p>Body size where the bulk-transfer stall is at full delay.
      *
      * @since 0.9.71+
      */
     private static final long BULK_STALL_32M = 32L * 1024L * 1024L;
     /**
-     * Hard ceiling on a progress-scaled window, ms. Above the top progress
+     * <p>Hard ceiling on a progress-scaled window, ms. Above the top progress
      * tier (8x) so a raised base window still cannot push a body past ten
      * minutes without a stall.
      * @since 0.9.71+
      */
     static final long MAX_STALL_WINDOW_MS = 600_000L;
 
-    /** Stall side reported when both stamps are equally stale. @since 0.9.71+. */
+    /** <p>Stall side reported when both stamps are equally stale. @since 0.9.71+. */
     static final String STALL_SIDE_INDETERMINATE = "source or destination (indeterminate)";
     /**
-     * Stall side reported when the source moved nothing and only a read blocked.
+     * <p>Stall side reported when the source moved nothing and only a read blocked.
      *
      * @since 0.9.71+
      */
     static final String STALL_SIDE_SOURCE = "source (local backend silent)";
     /**
-     * Stall side reported when the destination moved nothing.
+     * <p>Stall side reported when the destination moved nothing.
      *
      * @since 0.9.71+
      */
     static final String STALL_SIDE_DESTINATION = "destination (I2P egress congested)";
 
     /**
-     * Which side of a stalled body transfer stopped making progress.
+     * <p>Which side of a stalled body transfer stopped making progress.
      * <p>Read and write stamps bracket the same copy step from opposite sides:
      * the read stamp advances before the write runs, the write stamp only
      * after it returns. A body blocked mid-write therefore leaves the read
@@ -1029,7 +1030,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Close a stream, ignoring failures. Used by stall/teardown paths where
+     * <p>Close a stream, ignoring failures. Used by stall/teardown paths where
      * the close is best-effort (the stream may already be dead) and the goal
      * is only to unblock a thread parked in read or write.
      *
@@ -1042,25 +1043,25 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         catch (IOException ioe) { /* ignored */ }
     }
 
-    /** Config key to reject requests from inproxy. */
+    /** <p>Config key to reject requests from inproxy. */
     public static final String OPT_REJECT_INPROXY = "rejectInproxy";
-    /** Config key to reject requests with Referer header. */
+    /** <p>Config key to reject requests with Referer header. */
     public static final String OPT_REJECT_REFERER = "rejectReferer";
-    /** Config key to reject specific User-Agents. */
+    /** <p>Config key to reject specific User-Agents. */
     public static final String OPT_REJECT_USER_AGENTS = "rejectUserAgents";
-    /** Config key for User-Agent reject list. */
+    /** <p>Config key for User-Agent reject list. */
     public static final String OPT_USER_AGENTS = "userAgentRejectList";
-    /** Config key to enable keepalive (legacy short form; see PROP_KEEPALIVE). */
+    /** <p>Config key to enable keepalive (legacy short form; see PROP_KEEPALIVE). */
     public static final String OPT_KEEPALIVE = "keepalive.i2p";
     /**
-     * Config key to enable HTTP persistent connections; live via optionsUpdated.
+     * <p>Config key to enable HTTP persistent connections; live via optionsUpdated.
      * Falls back to the legacy {@link #OPT_KEEPALIVE} short key when unset.
      * Key: {@code tunnel.N.option.i2ptunnel.server.keepalive}.
      * @since 0.9.71+
      */
     public static final String PROP_KEEPALIVE = "i2ptunnel.server.keepalive";
     /**
-     * Config key for the idle keepalive wait before closing a persistent
+     * <p>Config key for the idle keepalive wait before closing a persistent
      * connection, in ms. Replaces the hard-coded 130s wait so a browser that
      * goes away does not pin a handler thread for over two minutes.
      * Key: {@code tunnel.N.option.i2ptunnel.server.keepAliveTimeout}.
@@ -1068,119 +1069,119 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      */
     public static final String PROP_KEEPALIVE_TIMEOUT = "i2ptunnel.server.keepAliveTimeout";
     /**
-     * Config key for the first-request header read timeout, in ms.
+     * <p>Config key for the first-request header read timeout, in ms.
      * Key: {@code tunnel.N.option.i2ptunnel.server.headerTimeout}.
      * @since 0.9.71+
      */
     public static final String PROP_HEADER_TIMEOUT = "i2ptunnel.server.headerTimeout";
     /**
-     * Default idle keepalive wait (ms); short enough to free the handler
+     * <p>Default idle keepalive wait (ms); short enough to free the handler
      * thread, long enough for a browser to reuse the connection.
      */
     public static final long DEFAULT_KEEPALIVE_TIMEOUT_MS = 10 * 1000L;
     /**
-     * Default first-request header timeout (ms).  30s matches the pre-config
+     * <p>Default first-request header timeout (ms).  30s matches the pre-config
      * hard-coded value and gives slow eepsites time to start responding before
      * the 408 kill fires (which aborts Range-resume downloads mid-body).
      */
     public static final long DEFAULT_HEADER_TIMEOUT_MS = 30 * 1000L;
-    /** Bounds for {@link #PROP_KEEPALIVE_TIMEOUT} (ms). */
+    /** <p>Bounds for {@link #PROP_KEEPALIVE_TIMEOUT} (ms). */
     public static final long MIN_KEEPALIVE_TIMEOUT_MS = 1000L;
-    /** Ceiling for {@link #PROP_KEEPALIVE_TIMEOUT} (ms). */
+    /** <p>Ceiling for {@link #PROP_KEEPALIVE_TIMEOUT} (ms). */
     public static final long MAX_KEEPALIVE_TIMEOUT_MS = 300 * 1000L;
-    /** Bounds for {@link #PROP_HEADER_TIMEOUT} (ms). */
+    /** <p>Bounds for {@link #PROP_HEADER_TIMEOUT} (ms). */
     public static final long MIN_HEADER_TIMEOUT_MS = 1000L;
-    /** Ceiling for {@link #PROP_HEADER_TIMEOUT} (ms). */
+    /** <p>Ceiling for {@link #PROP_HEADER_TIMEOUT} (ms). */
     public static final long MAX_HEADER_TIMEOUT_MS = 120 * 1000L;
-    /** Config key to add Allow response header. */
+    /** <p>Config key to add Allow response header. */
     public static final String OPT_ADD_RESPONSE_HEADER_ALLOW = "addResponseHeaderAllow";
-    /** Config key to add Cache-Control response header. */
+    /** <p>Config key to add Cache-Control response header. */
     public static final String OPT_ADD_RESPONSE_HEADER_CACHE_CONTROL = "addResponseHeaderCacheControl";
-    /** Config key to add X-Content-Type-Options: nosniff. */
+    /** <p>Config key to add X-Content-Type-Options: nosniff. */
     public static final String OPT_ADD_RESPONSE_HEADER_NOSNIFF = "addResponseHeaderNoSniff";
-    /** Config key to add Referrer-Policy response header. */
+    /** <p>Config key to add Referrer-Policy response header. */
     public static final String OPT_ADD_RESPONSE_HEADER_REFERRER_POLICY = "addResponseHeaderReferrerPolicy";
 
-    /** The hostname to inject as the Host header, or null for passthrough. */
+    /** <p>The hostname to inject as the Host header, or null for passthrough. */
     private String _spoofHost;
 
-    /** Client request headers to remove. */
+    /** <p>Client request headers to remove. */
     private static final String HASH_HEADER = "X-I2P-DestHash";
-    /** Header carrying the server's destination in base64. */
+    /** <p>Header carrying the server's destination in base64. */
     private static final String DEST64_HEADER = "X-I2P-DestB64";
-    /** Header carrying the server's destination in base32. */
+    /** <p>Header carrying the server's destination in base32. */
     private static final String DEST32_HEADER = "X-I2P-DestB32";
-    /** The Proxy-Connection header. */
+    /** <p>The Proxy-Connection header. */
     private static final String PROXY_CONN_HEADER = "proxy-connection";
-    /** Header carrying the browser's request priority. */
+    /** <p>Header carrying the browser's request priority. */
     private static final String PRIORITY_HEADER = "Priority";
-    /** Header carrying the Global Privacy Control signal. */
+    /** <p>Header carrying the Global Privacy Control signal. */
     private static final String SEC_GPC_HEADER = "Sec-GPC";
-    /** Header a proxy uses to name the client address. */
+    /** <p>Header a proxy uses to name the client address. */
     private static final String X_REAL_IP_HEADER = "X-Real-Ip";
 
-    /** Headers stripped from the client's request. */
+    /** <p>Headers stripped from the client's request. */
     private static final Set<String> CLIENT_SKIPHEADERS = new HashSet<>();
-    /** Headers stripped from the server's response. */
+    /** <p>Headers stripped from the server's response. */
     private static final Set<String> SERVER_SKIPHEADERS = new HashSet<>();
 
-    /** Age header, stripped for anonymity. */
+    /** <p>Age header, stripped for anonymity. */
     private static final String AGE_HEADER = "age"; // possible anonymity implications, informational
-    /** Alt-Svc header pointing elsewhere, stripped. */
+    /** <p>Alt-Svc header pointing elsewhere, stripped. */
     private static final String ALT_SVC_HEADER = "alt-svc"; // superfluous
-    /** Date header, replaced by the proxy. */
+    /** <p>Date header, replaced by the proxy. */
     private static final String DATE_HEADER = "date";
-    /** Expires header, stripped as it conflicts with cache-control. */
+    /** <p>Expires header, stripped as it conflicts with cache-control. */
     private static final String EXPIRES_HEADER = "expires"; // not needed with cache-control max-age, and php inserts erroneous header
-    /** Obsolete Pragma header, stripped. */
+    /** <p>Obsolete Pragma header, stripped. */
     private static final String PRAGMA_HEADER = "pragma"; // obsolete
-    /** Referer header, stripped as it does not belong in responses. */
+    /** <p>Referer header, stripped as it does not belong in responses. */
     private static final String REFERER_HEADER = "referer"; // shouldn't be in response headers
-    /** Server header naming the web server, stripped. */
+    /** <p>Server header naming the web server, stripped. */
     private static final String SERVER_HEADER = "server";
-    /** HSTS header, useless through the proxy, stripped. */
+    /** <p>HSTS header, useless through the proxy, stripped. */
     private static final String STRICT_TRANSPORT_SECURITY_HEADER = "strict-transport-security"; // superfluous
-    /** Via header listing proxies, stripped for anonymity. */
+    /** <p>Via header listing proxies, stripped for anonymity. */
     private static final String VIA_HEADER = "via"; // possible anonymity implications, informational
-    /** X-Cache header revealing cache state, stripped. */
+    /** <p>X-Cache header revealing cache state, stripped. */
     private static final String X_CACHE_HEADER = "x-cache"; // possible anonymity implications, informational
-    /** X-Cache-Hits header revealing cache state, stripped. */
+    /** <p>X-Cache-Hits header revealing cache state, stripped. */
     private static final String X_CACHE_HITS_HEADER = "x-cache-hits"; // possible anonymity implications, informational
-    /** Google Cloud trace header, stripped. */
+    /** <p>Google Cloud trace header, stripped. */
     private static final String X_CLOUD_TRACE_CONTEXT_HEADER = "x-cloud-trace-context"; // superfluous
-    /** X-Contextid header, stripped. */
+    /** <p>X-Contextid header, stripped. */
     private static final String X_CONTEXTID_HEADER = "x-contextid";
-    /** Google Cloud Storage generation header, stripped. */
+    /** <p>Google Cloud Storage generation header, stripped. */
     private static final String X_GOOG_GENERATION_HEADER = "x-goog-generation"; // superfluous
-    /** Google Cloud Storage hash header, stripped. */
+    /** <p>Google Cloud Storage hash header, stripped. */
     private static final String X_GOOG_HASH_HEADER = "x-goog-hash"; // superfluous
-    /** Google upload id header, stripped. */
+    /** <p>Google upload id header, stripped. */
     private static final String X_GUPLOADER_UPLOADID_HEADER = "x-guploader-uploadid"; // superfluous
-    /** Wordpress X-Hacker header, stripped. */
+    /** <p>Wordpress X-Hacker header, stripped. */
     private static final String X_HACKER_HEADER = "x-hacker"; // Wordpress
-    /** Wordpress Batcache header, stripped. */
+    /** <p>Wordpress Batcache header, stripped. */
     private static final String X_NANANANA_HEADER = "x-nananana"; // wordpress batcache, informational
-    /** Pantheon hosting host name, stripped for anonymity. */
+    /** <p>Pantheon hosting host name, stripped for anonymity. */
     private static final String X_PANTHEON_STYX_HOSTNAME_HEADER = "x-pantheon-styx-hostname"; // possible anonymity implications, informational
-    /** X-Powered-By header naming the framework, stripped. */
+    /** <p>X-Powered-By header naming the framework, stripped. */
     private static final String X_POWERED_BY_HEADER = "x-powered-by";
-    /** Rails runtime header, stripped. */
+    /** <p>Rails runtime header, stripped. */
     private static final String X_RUNTIME_HEADER = "x-runtime"; // Rails
-    /** Host that served the response, stripped for anonymity. */
+    /** <p>Host that served the response, stripped for anonymity. */
     private static final String X_SERVED_BY_HEADER = "x-served-by"; // possible anonymity implications, informational
-    /** Request id on Pantheon responses, stripped. */
+    /** <p>Request id on Pantheon responses, stripped. */
     private static final String X_STYX_REQ_ID_HEADER = "x-styx-req-id"; // possible anonymity implications, informational
 
     /**
-     * Proxy header, checked against the httpoxy attack.
+     * <p>Proxy header, checked against the httpoxy attack.
      * See also: <a href="https://httpoxy.org">httpoxy</a>
      */
     private static final String PROXY_HEADER = "proxy";
-    /** Pattern splitting a request line at CRLF. */
+    /** <p>Pattern splitting a request line at CRLF. */
     private static final Pattern NEWLINE_SPLIT = Pattern.compile("\r\n");
-    /** Pattern splitting a request line at spaces. */
+    /** <p>Pattern splitting a request line at spaces. */
     private static final Pattern SPACE_SPLIT = Pattern.compile(" ");
-    /** Pattern splitting a path at slashes. */
+    /** <p>Pattern splitting a path at slashes. */
     private static final Pattern SLASH_SPLIT = Pattern.compile("/");
 
     static {
@@ -1220,67 +1221,67 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Live first-request header timeout (ms); updated by optionsUpdated.
+     * <p>Live first-request header timeout (ms); updated by optionsUpdated.
      * Was a hard-coded 30s constant.
      * @since 0.9.71+
      */
     private volatile long _headerTimeoutMs = DEFAULT_HEADER_TIMEOUT_MS;
     /**
-     * Live idle keepalive wait (ms); updated by optionsUpdated.
+     * <p>Live idle keepalive wait (ms); updated by optionsUpdated.
      * Was a hard-coded 130s wait.
      * @since 0.9.71+
      */
     private volatile long _keepAliveTimeoutMs = DEFAULT_KEEPALIVE_TIMEOUT_MS;
     /**
-     * Whether HTTP persistent connections are accepted; updated by optionsUpdated.
+     * <p>Whether HTTP persistent connections are accepted; updated by optionsUpdated.
      * @since 0.9.71+
      */
     private volatile boolean _keepAlive = DEFAULT_KEEPALIVE;
     /**
-     * Nickname field of the tunnel log label, formatted by
+     * <p>Nickname field of the tunnel log label, formatted by
      * {@link #parseLogNickname}; refreshed by optionsUpdated so an inbound
      * connection does not re-read and re-format the tunnel nickname.
      * @since 0.9.72+
      */
     private volatile String _logNickname = "?";
     /**
-     * Cached "[nickname / b32prefix]" label, rebuilt when the nickname (via
+     * <p>Cached "[nickname / b32prefix]" label, rebuilt when the nickname (via
      * optionsUpdated) or the local destination changes.
      * @since 0.9.72+
      */
     private volatile String _tunnelLogId;
-    /** The destination {@link #_tunnelLogId} was built for. @since 0.9.72+ */
+    /** <p>The destination {@link #_tunnelLogId} was built for. @since 0.9.72+ */
     private volatile Destination _tunnelLogIdDest;
-    /** Whether targetForPort.443 is set; refreshed by optionsUpdated. @since 0.9.72+ */
+    /** <p>Whether targetForPort.443 is set; refreshed by optionsUpdated. @since 0.9.72+ */
     private volatile boolean _has443Target;
     /**
-     * Grace period for remaining header lines after the first line, on top of
+     * <p>Grace period for remaining header lines after the first line, on top of
      * the initial header timeout (slowloris bound).
      */
     private static final long HEADER_FINISH_TIMEOUT = DEFAULT_HEADER_TIMEOUT_MS;
-    /** Min time before socket error is escalated to ERROR level. */
+    /** <p>Min time before socket error is escalated to ERROR level. */
     private static final long START_INTERVAL = (60 * 1000) * 3;
-    /** Longest request header line accepted. */
+    /** <p>Longest request header line accepted. */
     private static final int MAX_LINE_LENGTH = 8*1024;
     /**
-     * Ridiculously long, just to prevent OOM DOS.
+     * <p>Ridiculously long, just to prevent OOM DOS.
      * @since 0.7.13
      */
     private static final int MAX_HEADERS = 60;
     /**
-     * Includes request, just to prevent OOM DOS.
+     * <p>Includes request, just to prevent OOM DOS.
      * @since 0.9.20
      */
     private static final int MAX_TOTAL_HEADER_SIZE = 32*1024;
     /**
-     * Default read timeout for the server socket, -1 for none.
+     * <p>Default read timeout for the server socket, -1 for none.
      * It does not apply to header reads; forever keeps a large
      * response from timing out, and the web server presumably
      * implements its own timeout for POST requests.
      */
     private static final long DEFAULT_HTTP_READ_TIMEOUT = -1;
     /**
-     * Read budget for the request phase, applied to whichever socket is being
+     * <p>Read budget for the request phase, applied to whichever socket is being
      * read: to the local backend's socket while its response headers are read for
      * a GET or HEAD, and to the client's socket while a POST or CONNECT body is
      * uploaded. GET is short because a GET has nothing to wait for; POST and
@@ -1289,25 +1290,25 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * {@code computeStallWindowMs}.
      */
     private static final int SERVER_READ_TIMEOUT_GET = 60*1000;
-    /** Read budget for a medium upload on the client's socket. */
+    /** <p>Read budget for a medium upload on the client's socket. */
     private static final int SERVER_READ_TIMEOUT_MEDIUM = 3*60*1000;
-    /** Read budget for a POST body, on the client's socket and the backend's. */
+    /** <p>Read budget for a POST body, on the client's socket and the backend's. */
     private static final int SERVER_READ_TIMEOUT_POST = 5*60*1000;
 
-    /** Timestamp when the tunnel started, used for error-level escalation timing. */
+    /** <p>Timestamp when the tunnel started, used for error-level escalation timing. */
     private long _startedOn = 0L;
-    /** POST/PUT throttler for rate limiting. */
+    /** <p>POST/PUT throttler for rate limiting. */
     private ConnThrottler _postThrottler;
     /**
-     * Max clients tracked by the HTTP blocklist.
+     * <p>Max clients tracked by the HTTP blocklist.
      *
      * @since 0.9.62+
      */
     private static final int HTTP_BLOCKLIST_CLIENT_LIMIT = 512;
-    /** HTTP blocklist manager. */
+    /** <p>HTTP blocklist manager. */
     private BlocklistManager _blocklistManager;
 
-    /** 404 Not Found error response. */
+    /** <p>404 Not Found error response. */
     final static String ERR_NOT_FOUND =
          "HTTP/1.1 404 Not Found\r\n" +
          "Content-Type: text/html; charset=utf-8\r\n" +
@@ -1323,7 +1324,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "</body>\n" +
          "</html>";
 
-    /** 503 Service Unavailable error response. */
+    /** <p>503 Service Unavailable error response. */
     private final static String ERR_UNAVAILABLE =
          "HTTP/1.1 503 Service Unavailable\r\n" +
          "Content-Type: text/html; charset=utf-8\r\n" +
@@ -1339,7 +1340,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "</body>\n" +
          "</html>";
 
-    /** 429 Too Many Requests error response. */
+    /** <p>429 Too Many Requests error response. */
     private final static String ERR_DENIED =
          "HTTP/1.1 429 Too Many Requests\r\n" +
          "Content-Type: text/html; charset=utf-8\r\n" +
@@ -1356,7 +1357,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "</body>\n" +
          "</html>";
 
-    /** 403 Forbidden error response. */
+    /** <p>403 Forbidden error response. */
     final static String ERR_FORBIDDEN =
 
          "HTTP/1.1 403 Denied\r\n" +
@@ -1373,7 +1374,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "</body>\n" +
          "</html>";
 
-    /** 414 Request URI too long error response. */
+    /** <p>414 Request URI too long error response. */
     private final static String ERR_REQUEST_URI_TOO_LONG =
          "HTTP/1.1 414 Request URI too long\r\n" +
          "Content-Type: text/html; charset=utf-8\r\n" +
@@ -1389,7 +1390,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "</body>\n" +
          "</html>";
 
-    /** 431 Request header fields too large error response. */
+    /** <p>431 Request header fields too large error response. */
     private final static String ERR_HEADERS_TOO_LARGE =
          "HTTP/1.1 431 Request header fields too large\r\n" +
          "Content-Type: text/html; charset=utf-8\r\n" +
@@ -1404,7 +1405,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "</html>";
 
     /**
-     * HTTP 408 Request Timeout error response.
+     * <p>HTTP 408 Request Timeout error response.
      * Includes a meta refresh to retry after 5 seconds.
      *
      * @since 0.9.33 made protected for I2PTunnelHTTPClientBase, was private
@@ -1420,7 +1421,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "<head><meta http-equiv=\"refresh\" content=\"5\"></head>\n" +
          "</html>";
 
-    /** 400 Bad Request error response. */
+    /** <p>400 Bad Request error response. */
     private final static String ERR_BAD_REQUEST =
          "HTTP/1.1 400 Bad Request\r\n" +
          "Content-Type: text/html; charset=utf-8\r\n" +
@@ -1435,7 +1436,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "</html>";
 
     /**
-     * Create an HTTP tunnel server with a private key string.
+     * <p>Create an HTTP tunnel server with a private key string.
      *
      * @param host the local address to bind to
      * @param port the local port
@@ -1451,7 +1452,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Create an HTTP tunnel server from a private key file.
+     * <p>Create an HTTP tunnel server from a private key file.
      *
      * @param host the local address to bind to
      * @param port the local port
@@ -1468,7 +1469,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Create an HTTP tunnel server from a private key stream.
+     * <p>Create an HTTP tunnel server from a private key stream.
      *
      * @param host the local address to bind to
      * @param port the local port
@@ -1485,7 +1486,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Common initialization for all constructors.
+     * <p>Common initialization for all constructors.
      * Sets the spoofed host, caches the nickname and port-443 target used by the
      * per-connection log label, creates stats, and initializes the blocklist manager.
      *
@@ -1504,7 +1505,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Start the tunnel and initialize timing and throttling.
+     * <p>Start the tunnel and initialize timing and throttling.
      */
     @Override
     public void startRunning() {
@@ -1515,7 +1516,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Initialize or update the POST/PUT throttler from tunnel options.
+     * <p>Initialize or update the POST/PUT throttler from tunnel options.
      * Creates a new ConnThrottler if limits are configured, or updates existing.
      *
      * @since 0.9.9
@@ -1538,7 +1539,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Parse the keepalive enable flag from tunnel options.
+     * <p>Parse the keepalive enable flag from tunnel options.
      * Prefers {@link #PROP_KEEPALIVE}; falls back to the legacy
      * {@link #OPT_KEEPALIVE} short key; defaults to true when unset.
      *
@@ -1555,7 +1556,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Parse and clamp the idle keepalive timeout (ms) from tunnel options.
+     * <p>Parse and clamp the idle keepalive timeout (ms) from tunnel options.
      * Unparseable values fall back to the default; out-of-range values clamp.
      *
      * @param opts the client options; may be null
@@ -1569,7 +1570,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Parse and clamp the first-request header timeout (ms) from tunnel options.
+     * <p>Parse and clamp the first-request header timeout (ms) from tunnel options.
      *
      * @param opts the client options; may be null
      * @return timeout in ms within [{@link #MIN_HEADER_TIMEOUT_MS},
@@ -1582,7 +1583,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Shared timeout parser: default on missing/unparseable, clamp to [min, max].
+     * <p>Shared timeout parser: default on missing/unparseable, clamp to [min, max].
      *
      * @param opts the options; may be null
      * @param key the property key
@@ -1605,7 +1606,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
       /**
-       * Whether a client may reuse one connection for several requests.
+       * <p>Whether a client may reuse one connection for several requests.
        *
        * @return whether HTTP persistent connections are currently enabled
        * @since 0.9.71+
@@ -1613,14 +1614,14 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public boolean isKeepAlive() {return _keepAlive;}
 
     /**
-     * Enable/disable HTTP persistent connections without a tunnel restart.
+     * <p>Enable/disable HTTP persistent connections without a tunnel restart.
      * @param on true to accept persistent connections
      * @since 0.9.71+
      */
     public void setKeepAlive(boolean on) {_keepAlive = on;}
 
       /**
-       * How long an idle keepalive connection is held before it is probed.
+       * <p>How long an idle keepalive connection is held before it is probed.
        *
        * @return idle keepalive wait in ms
        * @since 0.9.71+
@@ -1628,7 +1629,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public long getKeepAliveTimeout() {return _keepAliveTimeoutMs;}
 
     /**
-     * Set the idle keepalive wait, clamped to the configured bounds.
+     * <p>Set the idle keepalive wait, clamped to the configured bounds.
      * @param ms timeout in ms
      * @since 0.9.71+
      */
@@ -1637,7 +1638,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
       /**
-       * How long the first request's headers may take to arrive.
+       * <p>How long the first request's headers may take to arrive.
        *
        * @return first-request header timeout in ms
        * @since 0.9.71+
@@ -1645,7 +1646,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public long getHeaderTimeout() {return _headerTimeoutMs;}
 
     /**
-     * Set the first-request header timeout, clamped to the configured bounds.
+     * <p>Set the first-request header timeout, clamped to the configured bounds.
      * @param ms timeout in ms
      * @since 0.9.71+
      */
@@ -1654,7 +1655,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Get an integer option from the tunnel client options.
+     * <p>Get an integer option from the tunnel client options.
      *
      * @param opt the option key
      * @param dflt the default value if not set or invalid
@@ -1672,7 +1673,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Close the tunnel and stop the POST throttler.
+     * <p>Close the tunnel and stop the POST throttler.
      *
      * @param forced true to force close
      * @return true if closed successfully
@@ -1689,7 +1690,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Called when tunnel options are updated.
+     * <p>Called when tunnel options are updated.
      * Re-initializes the POST throttler and updates the spoofed host, the
      * keepalive settings, and the cached tunnel log label.
      *
@@ -1714,7 +1715,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Short human-readable identifier for this HTTP server tunnel, e.g.
+     * <p>Short human-readable identifier for this HTTP server tunnel, e.g.
      * "skank [8charB32]" - the configured nickname, then this tunnel's own
      * destination prefix bracketed on its own. A trailing ".i2p" on the
      * configured nickname is stripped so the label matches the outbound tunnel
@@ -1746,7 +1747,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Format the configured tunnel nickname for the log label: strip a
+     * <p>Format the configured tunnel nickname for the log label: strip a
      * trailing ".i2p", matched case-insensitively but cut from the original
      * case, and use "?" when the nickname is unset.
      *
@@ -1763,7 +1764,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * First 8 characters of the destination's Base 32, the second field of the
+     * <p>First 8 characters of the destination's Base 32, the second field of the
      * tunnel log label.
      *
      * @param localDest this tunnel's own destination, may be null
@@ -1777,7 +1778,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The line for a request being handed to the local web server: what was
+     * <p>The line for a request being handed to the local web server: what was
      * asked for, and which tunnel it arrived on.
      * <p>
      * INFO used to dump the whole header block for every request - three or four
@@ -1797,7 +1798,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Called by the thread pool of I2PSocket handlers.
+     * <p>Called by the thread pool of I2PSocket handlers.
      * Handles a single client connection through the HTTP proxy lifecycle:
      * read headers, validate, apply spoofing, compress, and forward.
      *
@@ -2040,7 +2041,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The tunnel and the client as {@code " * "} segments, for the request-error
+     * <p>The tunnel and the client as {@code " * "} segments, for the request-error
      * lines. The old form wrote them as {@code [nick / hash] client=base32} - a
      * bare label welded onto the end of a sentence and a {@code key=value} pair,
      * neither of which renders as a bullet the console can link.
@@ -2060,7 +2061,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The same segments opening a continuation line, for a message whose subject
+     * <p>The same segments opening a continuation line, for a message whose subject
      * line is already at the house length - the segments begin with the
      * separator, so the continuation form is the separator's star moved onto the
      * new line.
@@ -2078,7 +2079,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Read the request headers with the default timeouts.
+     * <p>Read the request headers with the default timeouts.
      * Delegates to {@link #readRequestHeaders(I2PSocket, StringBuilder, int,
      * String, I2PAppContext, Log, String, long, long)}.
      *
@@ -2099,7 +2100,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Read the request headers, handling the specific errors that can occur
+     * <p>Read the request headers, handling the specific errors that can occur
      * by sending the appropriate error response to the client.
      * The 5 error handlers share this shape: send error, log, close, return null.
      *
@@ -2209,17 +2210,17 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
     }
 
-    /** Connection header absent. */
+    /** <p>Connection header absent. */
     static final int CONN_NONE = 0;
-    /** Connection: keep-alive. */
+    /** <p>Connection: keep-alive. */
     static final int CONN_KEEPALIVE = 1;
-    /** Connection: upgrade (websocket). */
+    /** <p>Connection: upgrade (websocket). */
     static final int CONN_UPGRADE = 2;
-    /** Connection: close or unknown value. */
+    /** <p>Connection: close or unknown value. */
     static final int CONN_CLOSE = 3;
 
     /**
-     * Classify the request's Connection header value.
+     * <p>Classify the request's Connection header value.
      *
      * @param headers the parsed request headers, searched for a Connection entry
      * @return CONN_NONE, CONN_KEEPALIVE, CONN_UPGRADE, or CONN_CLOSE
@@ -2234,7 +2235,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Is the request's body framing one this tunnel and the backend behind it
+     * <p>Is the request's body framing one this tunnel and the backend behind it
      * agree on? The tunnel never frames the body itself - it forwards the bytes -
      * so a length the backend reads differently from a canonical parser lets the
      * sender put a second request where we see body bytes. The backend trusts the
@@ -2276,7 +2277,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Is this a plain unsigned decimal length? A leading <code>+</code>, a sign,
+     * <p>Is this a plain unsigned decimal length? A leading <code>+</code>, a sign,
      * spaces or anything else that is not a digit is read differently by
      * different parsers, which is what makes the body length something the sender
      * and the backend can disagree about.
@@ -2295,7 +2296,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * A header pair for the log, or the words for the client not having sent it,
+     * <p>A header pair for the log, or the words for the client not having sent it,
      * so a dump never prints "null" where no value was ever taken.
      *
      * @param name the header name, as it is written in the request
@@ -2308,7 +2309,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Does the request, as the client sent it, declare a body still to come?
+     * <p>Does the request, as the client sent it, declare a body still to come?
      * Pure decision, read from the raw header block, because the response
      * thread holds the bytes to forward and not the parsed map.
      * <p>Only GET and HEAD are asked this, and only when the client has already
@@ -2346,7 +2347,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Every value sent for a header, whatever case the sender used for its name -
+     * <p>Every value sent for a header, whatever case the sender used for its name -
      * the parsed map keeps the names as they arrived.
      *
      * @param headers the parsed request headers
@@ -2365,7 +2366,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Whether the request can keep the connection alive: GET or HEAD with HTTP/1.1.
+     * <p>Whether the request can keep the connection alive: GET or HEAD with HTTP/1.1.
      *
      * @param cmd the trimmed request line
      * @return true if keepalive may continue
@@ -2375,7 +2376,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Whether the Accept-Encoding value includes x-i2p-gzip.
+     * <p>Whether the Accept-Encoding value includes x-i2p-gzip.
      *
      * @param enc an Accept-Encoding header value, or null
      * @return true if it includes x-i2p-gzip
@@ -2385,7 +2386,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Whether the tunnel allows gzip responses, from the tunnel options.
+     * <p>Whether the tunnel allows gzip responses, from the tunnel options.
      *
      * @param opts the client options
      * @return true unless PROP_TUN_GZIP is set to false
@@ -2396,7 +2397,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Handle port 443 (SSL passthrough).
+     * <p>Handle port 443 (SSL passthrough).
      * If no target is configured for port 443, reset the socket.
      * Otherwise, set a long timeout and forward directly to the server
      * via {@link I2PTunnelRunner}.
@@ -2463,7 +2464,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Refuse an inbound connection when the gate cap is exceeded: send a 503
+     * <p>Refuse an inbound connection when the gate cap is exceeded: send a 503
      * (SSL port 443 resets instead) and close. The base implementation then logs
      * the rate-limited warning.
      *
@@ -2476,7 +2477,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Refuse an inbound connection (queue-full or connection-cap): send a 503
+     * <p>Refuse an inbound connection (queue-full or connection-cap): send a 503
      * (SSL port 443 resets instead) and close, then log the accurate reason.
      *
      * @param socket the accepted but undelivered I2PSocket to reject
@@ -2490,7 +2491,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Validate the request hostname against local/loopback/private addresses.
+     * <p>Validate the request hostname against local/loopback/private addresses.
      * A host that names one of them, or the name localhost, gets the peer
      * blocklisted and the socket closed. The header is never resolved: the
      * client chooses it, and a lookup would hand a client-chosen name to the
@@ -2549,7 +2550,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The host part of a Host header, with the port removed: "example.com:8080"
+     * <p>The host part of a Host header, with the port removed: "example.com:8080"
      * gives "example.com". A bracketed IPv6 literal gives the address inside the
      * brackets, so "[::1]:80" gives "::1" rather than the "[" the port split
      * alone would leave behind.
@@ -2572,7 +2573,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Whether a request host names one of the router host's own networks:
+     * <p>Whether a request host names one of the router host's own networks:
      * loopback, link-local, site-local or the wildcard address, or the name
      * localhost, which means loopback wherever it is used. The host is read
      * literally and never resolved, so a client cannot make the router query
@@ -2596,7 +2597,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The request host as it is logged: the name the client sent, with the port
+     * <p>The request host as it is logged: the name the client sent, with the port
      * already removed, or a fixed phrase when the client sent no usable Host
      * header. A name longer than 64 characters is cut to 61 plus an ellipsis.
      * <p>
@@ -2623,7 +2624,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Reject requests that contain forwarded-for headers (inproxy detection).
+     * <p>Reject requests that contain forwarded-for headers (inproxy detection).
      *
      * @param headers the request headers
      * @param socket the incoming I2P socket
@@ -2653,7 +2654,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * The headers a client uses to name a proxy in front of it. A request
+     * <p>The headers a client uses to name a proxy in front of it. A request
      * carrying any of them is refused when the tunnel is configured to reject
      * inproxy traffic: the client is claiming an address we cannot see.
      */
@@ -2662,7 +2663,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     };
 
     /**
-     * The forwarding headers the client sent, as house continuation segments
+     * <p>The forwarding headers the client sent, as house continuation segments
      * packed to the same budget the request dump uses, and cut to the same
      * length: an {@code X-Forwarded-For} chain a client controls can run to
      * hundreds of characters, and it is the client's claim, not a fact.
@@ -2686,7 +2687,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Reject requests with absolute Referer URIs.
+     * <p>Reject requests with absolute Referer URIs.
      *
      * @param headers the request headers
      * @param socket the incoming I2P socket
@@ -2717,7 +2718,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Reject requests with blacklisted User-Agent strings.
+     * <p>Reject requests with blacklisted User-Agent strings.
      *
      * @param headers the request headers
      * @param socket the incoming I2P socket
@@ -2773,7 +2774,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Check POST/PUT throttling for this peer.
+     * <p>Check POST/PUT throttling for this peer.
      *
      * @param command the request command string (first line)
      * @param peerHash the peer's hash for throttling lookup
@@ -2807,7 +2808,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Record timing stats for the first request in a keepalive cycle.
+     * <p>Record timing stats for the first request in a keepalive cycle.
      *
      * @param afterAccept clock time right after accept
      * @param afterHeaders clock time after reading headers
@@ -2831,7 +2832,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Apply port-specific spoofed host header.
+     * <p>Apply port-specific spoofed host header.
      * If no port-specific spoof is configured for the socket's port,
      * falls back to the default _spoofHost.
      *
@@ -2851,7 +2852,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Check whether the keepalive waiter indicates we should stay alive.
+     * <p>Check whether the keepalive waiter indicates we should stay alive.
      * @param waiter the AtomicInteger set by CompressedRequestor
      * @param afterAccept clock time right after accept (for debug logging)
      * @param requestCount the request number (for debug logging)
@@ -2874,7 +2875,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Send an error response to the client. For port 443 (SSL),
+     * <p>Send an error response to the client. For port 443 (SSL),
      * resets the socket instead since we can't send plaintext error messages.
      *
      * @param socket the client socket
@@ -2888,7 +2889,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Send a 503 and close the socket, ignoring any failures.
+     * <p>Send a 503 and close the socket, ignoring any failures.
      *
      * @param socket the socket to respond on
      */
@@ -2904,7 +2905,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Extract the request URL from the client's headers for logging.
+     * <p>Extract the request URL from the client's headers for logging.
      * <p>
      * Package-visible and static so a test can drive it with a hostile request
      * line: the URL is entirely attacker-controlled, and this method used to call
@@ -2949,41 +2950,41 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         return host;
     }
 
-    /** Copies a gzipped request through to the web server. */
+    /** <p>Copies a gzipped request through to the web server. */
     private static class CompressedRequestor implements Runnable {
         /**
-         * Far-side label for transfer logs, e.g. {@code [skank / aanoquc2]}.
+         * <p>Far-side label for transfer logs, e.g. {@code [skank / aanoquc2]}.
          * Null when the caller did not supply one.
          * @since 0.9.71+
          */
         private final String _tunnelId;
-        /** The web server socket. */
+        /** <p>The web server socket. */
         private final Socket _webserver;
-        /** The browser's I2P socket. */
+        /** <p>The browser's I2P socket. */
         private final I2PSocket _browser;
-        /** The request headers to forward. */
+        /** <p>The request headers to forward. */
         private final String _headers;
-        /** The app context. */
+        /** <p>The app context. */
         private final I2PAppContext _ctx;
-        /** Logger, shadows the one in the superclass. */
+        /** <p>Logger, shadows the one in the superclass. */
         private final Log _log;
-        /** True when the request is gzipped. */
+        /** <p>True when the request is gzipped. */
         private final boolean _shouldCompress;
-        /** True for an upgrade request. */
+        /** <p>True for an upgrade request. */
         private final boolean _upgrade;
-        /** The executor running this task. */
+        /** <p>The executor running this task. */
         private final ThreadPoolExecutor _tpe;
-        /** Whether the browser connection stays open. */
+        /** <p>Whether the browser connection stays open. */
         private volatile boolean _keepalive;
-        /** Waiter count for the IO pool. */
+        /** <p>Waiter count for the IO pool. */
         private final AtomicInteger _waiter;
-        /** Supplier of the shared IO pool. */
+        /** <p>Supplier of the shared IO pool. */
         private final Supplier<ThreadPoolExecutor> _ioPool;
-        /** Copy buffer size. */
+        /** <p>Copy buffer size. */
         private static final int BUF_SIZE = 16*1024;
 
         /**
-         * Serves a gzipped response from the web server to the browser.
+         * <p>Serves a gzipped response from the web server to the browser.
          *
          * @param webserver the web server socket to read the response from
          * @param browser the browser socket to send the response to
@@ -3006,7 +3007,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
           }
 
           /**
-           * Serves a gzipped response, with an optional stall watchdog.
+           * <p>Serves a gzipped response, with an optional stall watchdog.
            *
            * @param webserver the web server socket to read the response from
            * @param browser the browser socket to send the response to
@@ -3042,7 +3043,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * The request's URL as a {@code \n* } continuation line, for the DEBUG
+         * <p>The request's URL as a {@code \n* } continuation line, for the DEBUG
          * lines that report a request and then end.
          * <p>A request line is long enough that a same-bullet suffix pushes an
          * already-full line well past the house limit, so where nothing follows it
@@ -3060,7 +3061,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Run a Sender on the dedicated I/O pool with idle-based stall detection.
+         * <p>Run a Sender on the dedicated I/O pool with idle-based stall detection.
          * The handler thread polls {@link Future#get} in short slices and cancels
          * only after {@link I2PTunnelHTTPServer#ioStallTimeoutMs} with no read
          * progress. A total-timeout Future.get would kill any transfer longer
@@ -3149,7 +3150,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * This thread handles the response from the server back to the browser.
+         * <p>This thread handles the response from the server back to the browser.
          * If the request was not GET or HEAD, (typically POST or CONNECT), it spawns another thread
          * "Sender" to push the remaining request data from the browser to the server.
          */
@@ -3318,7 +3319,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Attach a {@link BodyWatchdog} to a detached async body. The poll
+         * <p>Attach a {@link BodyWatchdog} to a detached async body. The poll
          * interval is fixed at {@link BodyWatchdog#POLL_MS} (the SimpleTimer2
          * 5s minimum); the stall window itself is {@link #ioStallTimeoutMs}.
          * The watchdog cancels itself on the next tick after finishTransfer
@@ -3352,7 +3353,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Tear down a completed (or failed) request exactly once. Invoked from
+         * <p>Tear down a completed (or failed) request exactly once. Invoked from
          * the handler finally when the body ran on this thread, or from the
          * I/O pool worker after an async body handoff.
          *
@@ -3407,7 +3408,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Read the server response headers, filter them for security,
+         * <p>Read the server response headers, filter them for security,
          * and re-format them for the client.
          *
          * @param serverin stream from the webserver
@@ -3436,7 +3437,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * On failure, propagate a reset to the other end of the connection,
+         * <p>On failure, propagate a reset to the other end of the connection,
          * simplified from I2PTunnelRunner.
          *
          * @param ioex the failure that triggered the reset
@@ -3475,7 +3476,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Watchdog for an async (detached) body handoff. After {@link #handOffBody}
+     * <p>Watchdog for an async (detached) body handoff. After {@link #handOffBody}
      * queues the Server-to-Client Sender and the handler thread returns,
      * nothing supervises the pool worker: a browser that stops reading pins it
      * in a blocked write indefinitely (socket soTimeout bounds reads only).
@@ -3488,28 +3489,28 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * @since 0.9.71+
      */
     private static final class BodyWatchdog extends SimpleTimer2.TimedEvent {
-        /** SimpleTimer2 rejects periods below 5s. */
+        /** <p>SimpleTimer2 rejects periods below 5s. */
         private static final long POLL_MS = 5000L;
 
-        /** The sender copying the request body. */
+        /** <p>The sender copying the request body. */
         private final Sender _body;
-        /** Set when the copy is finished. */
+        /** <p>Set when the copy is finished. */
         private final AtomicBoolean _finished;
-        /** Callback run when the copy finishes. */
+        /** <p>Callback run when the copy finishes. */
         private final Runnable _finish;
-        /** The browser's input stream. */
+        /** <p>The browser's input stream. */
         private final InputStream _browserin;
-        /** The browser's output stream. */
+        /** <p>The browser's output stream. */
         private final OutputStream _browserout;
-        /** The web server's input stream. */
+        /** <p>The web server's input stream. */
         private final InputStream _serverin;
-        /** The web server's output stream. */
+        /** <p>The web server's output stream. */
         private final OutputStream _serverout;
-        /** Logger for this copy. */
+        /** <p>Logger for this copy. */
         private final Log _log;
 
         /**
-         * Watches a stalled response body and aborts the connection.
+         * <p>Watches a stalled response body and aborts the connection.
          *
          * @param body the detached Server-to-Client Sender being supervised
          * @param finished request-wide finish-once flag
@@ -3571,18 +3572,18 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
     }
 
-    /** Pumps a client request body through to the I2P side and back. */
+    /** <p>Pumps a client request body through to the I2P side and back. */
     static class Sender implements Runnable {
-        /** Copy buffer size for both directions. */
+        /** <p>Copy buffer size for both directions. */
         private static final int BUF_SIZE = 16*1024;
-        /** The output stream to the browser. */
+        /** <p>The output stream to the browser. */
         private final OutputStream _out;
-        /** The input stream from the browser. */
+        /** <p>The input stream from the browser. */
         private final InputStream _in;
-        /** Connection name used in the logs. */
+        /** <p>Connection name used in the logs. */
         private final String _name;
         /**
-         * Identity of the far side, e.g. {@code [skank / aanoquc2]}. The
+         * <p>Identity of the far side, e.g. {@code [skank / aanoquc2]}. The
          * request direction used to log a bare "from Client -&gt; Server" with no
          * indication of which eepsite or client a transfer belonged to, which
          * made slow small transfers impossible to attribute.
@@ -3591,28 +3592,28 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          */
         private volatile String _targetLabel;
         /**
-         * Parsed request line for the transfer, set once known. The request
+         * <p>Parsed request line for the transfer, set once known. The request
          * direction builds the Sender before the request line is read, so this
          * is applied after the fact and rendered only when present.
          *
          * @since 0.9.71+
          */
         private volatile String _requestLabel;
-        /** Logger, shadows the one in the superclass. */
+        /** <p>Logger, shadows the one in the superclass. */
         private final Log _log;
-        /** The failure that ended the copy, if any. */
+        /** <p>The failure that ended the copy, if any. */
         private volatile IOException _failure;
         /**
-         * Total bytes transferred successfully (read from _in, written to _out).
+         * <p>Total bytes transferred successfully (read from _in, written to _out).
          * <p>One writer: the copy loop below adds to it, one send per thread, so
          * the compound update cannot lose a read. The {@code volatile} is for the
          * stall watchdogs that read it from another thread.
          */
         private volatile long _bytesTransferred;
-        /** NanoTime of the last successful read from _in. Used for stall detection. */
+        /** <p>NanoTime of the last successful read from _in. Used for stall detection. */
         private volatile long _lastReadNanos;
         /**
-         * NanoTime of the last completed write to _out. Tracked separately from
+         * <p>NanoTime of the last completed write to _out. Tracked separately from
          * the read stamp because the two stall for entirely different reasons:
          * a stale read stamp means the local source is not delivering, while a
          * fresh read with a stale write stamp means the destination is not
@@ -3625,7 +3626,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          */
         private volatile long _lastWriteNanos;
         /**
-         * Optional hook raising the source socket's read timeout as the body
+         * <p>Optional hook raising the source socket's read timeout as the body
          * earns a larger stall window. A response Sender reads the local
          * backend socket under a fixed soTimeout; without this hook that
          * timeout stays at the header-read value for the whole body, so a
@@ -3638,7 +3639,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          */
         private volatile IntConsumer _readTimeoutTuner;
         /**
-         * Stall window (ms) last pushed through {@link #_readTimeoutTuner};
+         * <p>Stall window (ms) last pushed through {@link #_readTimeoutTuner};
          * 0 until the first application. The tuner is only invoked when the
          * progress-scaled window actually changes, so the per-chunk cost is
          * a long compare.
@@ -3648,7 +3649,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         private long _lastAppliedWindowMs;
 
         /**
-         * Create a Sender to copy data from input to output streams.
+         * <p>Create a Sender to copy data from input to output streams.
          * Caller MUST close streams after Sender completes.
          *
          * @param out the output stream to write to
@@ -3661,7 +3662,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Create a Sender with an explicit far-side label.
+         * <p>Create a Sender with an explicit far-side label.
          *
          * @param out the output stream to write to
          * @param in the input stream to read from
@@ -3680,7 +3681,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Set the far-side label. The request direction constructs the Sender
+         * <p>Set the far-side label. The request direction constructs the Sender
          * before the request line is parsed, so the label is applied once it is
          * known rather than at construction.
          *
@@ -3692,7 +3693,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Set the parsed request line once it is known.
+         * <p>Set the parsed request line once it is known.
          *
          * @param request request line or path; null/empty/"Unknown request" leaves it unset
          * @since 0.9.71+
@@ -3703,7 +3704,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Install the hook that raises the source socket read timeout as this
+         * <p>Install the hook that raises the source socket read timeout as this
          * body earns a larger stall window. Call before {@link #run()}; the
          * first application happens after the first body chunk is read.
          *
@@ -3715,7 +3716,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Push the progress-scaled stall window through to the source socket's
+         * <p>Push the progress-scaled stall window through to the source socket's
          * read timeout, but only when the window actually changes, a tier
          * crossing, so the per-chunk cost is one long compare. A no-op when
          * no tuner is installed.
@@ -3732,7 +3733,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Describe the far side for a log line: label plus optional request
+         * <p>Describe the far side for a log line: label plus optional request
          * target, e.g. {@code [skank / aanoquc2] GET /installers/i2pinstall.exe}.
          * Pure and static so the formatting is testable without streams.
          *
@@ -3755,7 +3756,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Format a transfer rate as {@code 10.5K/s} / {@code 1.2M/s}, in bytes
+         * <p>Format a transfer rate as {@code 10.5K/s} / {@code 1.2M/s}, in bytes
          * per second using 1000-based units. Suffixes are B/s below 1 KB/s, K/s
          * below 1 MB/s, and M/s above, so a rate never reads as a bare number
          * with an ambiguous "kbps" that is easy to mistake for bits per second.
@@ -3781,7 +3782,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
         /**
-         * Copy data from the input stream to the output stream, flushing
+         * <p>Copy data from the input stream to the output stream, flushing
          * after each write to push data through any intermediate buffers
          * (e.g. GZIP or MessageOutputStream). Without explicit flushes,
          * data can accumulate in GZIP's deflater buffer or the streaming
@@ -3881,7 +3882,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Get any IOException that occurred during the copy.
+         * <p>Get any IOException that occurred during the copy.
          *
          * @return the failure exception, or null if successful
          * @since 0.9.33
@@ -3891,7 +3892,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Total bytes successfully transferred (read from input, written to output).
+         * <p>Total bytes successfully transferred (read from input, written to output).
          *
          * @return bytes transferred, updated live during the transfer
          * @since 0.9.71+
@@ -3899,7 +3900,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         public long getBytesTransferred() { return _bytesTransferred; }
 
         /**
-         * The label this transfer is logged and reported under.
+         * <p>The label this transfer is logged and reported under.
          *
          * @return the transfer description ("Server -&gt; Client ..."); never null
          * @since 0.9.72+
@@ -3907,7 +3908,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         public String getName() { return _name; }
 
         /**
-         * NanoTime of the last successful read. Used by callers to detect stalls
+         * <p>NanoTime of the last successful read. Used by callers to detect stalls
          * without interrupting the Sender thread.
          *
          * @return {@link java.lang.System#nanoTime} of the last successful read
@@ -3916,7 +3917,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         public long getLastReadNanos() { return _lastReadNanos; }
 
         /**
-         * NanoTime of the last completed write. Compared against
+         * <p>NanoTime of the last completed write. Compared against
          * {@link #getLastReadNanos} to tell a silent local source from a
          * congested I2P destination.
          *
@@ -3926,7 +3927,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         public long getLastWriteNanos() { return _lastWriteNanos; }
 
         /**
-         * Abort this transfer without ever running it, closing both ends so the
+         * <p>Abort this transfer without ever running it, closing both ends so the
          * connection is torn down promptly.
          * <p>Used when the body cannot be handed to the I/O pool. Running the
          * body on the caller's handler thread instead would pin that thread for
@@ -3951,19 +3952,19 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Minimum response size in bytes before gzip compression is applied.
+     * <p>Minimum response size in bytes before gzip compression is applied.
      */
     private static final int MIN_TO_COMPRESS = 1024;
 
-    /** Gzips the response on its way to the browser. */
+    /** <p>Gzips the response on its way to the browser. */
     private static class CompressedResponseOutputStream extends HTTPResponseOutputStream {
-        /** The gzip stream for the response. */
+        /** <p>The gzip stream for the response. */
         private GZIPOutputStream _gzipOut;
-        /** Request headers used to judge compression. */
+        /** <p>Request headers used to judge compression. */
         private final String _requestHeaders;
 
         /**
-         * Create a compressed response output stream.
+         * <p>Create a compressed response output stream.
          *
          * @param o the underlying output stream
          * @param isHead true if this filters the response to a HEAD request — no
@@ -3978,7 +3979,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Finish gzipping but don't close the output stream if keepalive is true.
+         * <p>Finish gzipping but don't close the output stream if keepalive is true.
          * With keepalive off (or no gzip stream active) this flushes and closes.
          *
          * @throws IOException if finishing the gzip stream fails
@@ -3991,7 +3992,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             } else {close();}
         }
 
-        /** Content types that are already compressed; skip re-compression. */
+        /** <p>Content types that are already compressed; skip re-compression. */
         private static final Set<String> COMPRESSED_TYPES = new HashSet<>(
             Arrays.asList("image/gif", "image/jpeg", "image/jpg", "image/png",
                           "image/tiff", "image/webp", "font/woff2",
@@ -4001,7 +4002,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                           "application/zip"));
 
         /**
-         * Determine if the response should be gzip-compressed.
+         * <p>Determine if the response should be gzip-compressed.
          * Skips small responses, images, audio, video, and already-compressed formats.
          * Compression is inline on the server side, decompression on the client side,
          * so we avoid re-compressing formats that are already compressed.
@@ -4022,7 +4023,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
         /**
-         * Write the Content-Encoding header if compression is enabled.
+         * <p>Write the Content-Encoding header if compression is enabled.
          *
          * @throws IOException if writing the header fails
          */
@@ -4035,7 +4036,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * Wrap the output stream with gzip compression if compression is enabled.
+         * <p>Wrap the output stream with gzip compression if compression is enabled.
          *
          * @throws IOException if creating the gzip stream fails
          */
@@ -4049,7 +4050,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Add an entry to the multimap. If the key already exists, appends
+     * <p>Add an entry to the multimap. If the key already exists, appends
      * the value to the existing list.
      *
      * @param headers the header multimap to modify
@@ -4066,7 +4067,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Remove the other matching entries and set this entry as the only one.
+     * <p>Remove the other matching entries and set this entry as the only one.
      *
      * @param headers the header multimap to modify
      * @param key the header name
@@ -4084,7 +4085,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Get the first matching entry in the multimap.
+     * <p>Get the first matching entry in the multimap.
      *
      * @param headers the header multimap to search
      * @param key the header name to look up
@@ -4097,7 +4098,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * From I2P to server: socket non-null, in null.
+     * <p>From I2P to server: socket non-null, in null.
      * From server to I2P: socket null, in non-null.
      * <p>
      * Note: This does not handle RFC 2616 header line splitting,
@@ -4123,7 +4124,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Read headers from the input stream, using an array of skip headers.
+     * <p>Read headers from the input stream, using an array of skip headers.
      *
      * @param socket if non-null, read from socket; otherwise read from in
      * @param in if non-null and socket is null, read from this stream
@@ -4140,7 +4141,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Read and parse HTTP headers, filtering out specified headers and enforcing size limits.
+     * <p>Read and parse HTTP headers, filtering out specified headers and enforcing size limits.
      *
      * @param socket if non-null, read from socket; otherwise read from in
      * @param in if non-null and socket is null, read from this stream
@@ -4236,7 +4237,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Read a line terminated by newline, with a total read timeout.
+     * <p>Read a line terminated by newline, with a total read timeout.
      * <p>
      * Warning - strips \n but not \r
      * Warning - 8KB line length limit as of 0.7.13, @throws IOException if exceeded
@@ -4278,7 +4279,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Check the request command against the HTTP blocklist.
+     * <p>Check the request command against the HTTP blocklist.
      * If matched, logs the blocked destination, closes the socket,
      * and throws BadRequestException.
      *
@@ -4300,14 +4301,14 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Thrown when a header line exceeds MAX_LINE_LENGTH,
+     * <p>Thrown when a header line exceeds MAX_LINE_LENGTH,
      * when there are too many headers, or when total header size exceeds MAX_TOTAL_HEADER_SIZE.
      *
      * @since 0.9.19
      */
     private static class LineTooLongException extends IOException {
         /**
-         * Creates with the given message.
+         * <p>Creates with the given message.
          *
          * @param s detail message passed to IOException
          */
@@ -4315,11 +4316,11 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Thrown when the request line exceeds MAX_LINE_LENGTH.
+     * <p>Thrown when the request line exceeds MAX_LINE_LENGTH.
      */
     private static class RequestTooLongException extends IOException {
         /**
-         * Creates with the given message.
+         * <p>Creates with the given message.
          *
          * @param s detail message passed to IOException
          */
@@ -4327,11 +4328,11 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * Thrown when HTTP headers are malformed.
+     * <p>Thrown when HTTP headers are malformed.
      */
     private static class BadRequestException extends IOException {
         /**
-         * Creates with the given message.
+         * <p>Creates with the given message.
          *
          * @param s detail message passed to IOException
          */

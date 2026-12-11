@@ -69,61 +69,61 @@ import net.i2p.util.PortMapper;
 import net.i2p.util.ThreadNames;
 
 /**
- * Ping tester for address book entries.
+ * <p>Ping tester for address book entries.
  * Tests I2P destinations for reachability and stores results.
  *
  * @since 0.9.68+
  */
 public class HostChecker {
 
-    /** Sorts ping results by timestamp, oldest first. */
+    /** <p>Sorts ping results by timestamp, oldest first. */
     private static final Comparator<Map.Entry<String, PingResult>> PING_TIMESTAMP_COMPARATOR =
             Comparator.comparingLong((Map.Entry<String, PingResult> e) -> e.getValue().timestamp);
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the host checks. */
+    /** <p>Logger for the host checks. */
     private final Log _log;
-    /** Naming service holding the hosts to check. */
+    /** <p>Naming service holding the hosts to check. */
     private final NamingService _namingService;
-    /** Executor running the ping cycles. */
+    /** <p>Executor running the ping cycles. */
     private final ScheduledExecutorService _scheduler;
-    /** Latest ping result by host name. */
+    /** <p>Latest ping result by host name. */
     private final Map<String, PingResult> _pingResults;
-    /** Category assigned to each host. */
+    /** <p>Category assigned to each host. */
     private Map<String, String> _hostCategories;
-    /** True while the checker is running. */
+    /** <p>True while the checker is running. */
     private final AtomicBoolean _running;
-    /** Whether the category list has been downloaded. */
+    /** <p>Whether the category list has been downloaded. */
     private final AtomicBoolean _categoriesDownloaded;
-    /** Whether the last category download succeeded. */
+    /** <p>Whether the last category download succeeded. */
     private final AtomicBoolean _categoriesDownloadSuccessful;
-    /** True while a ping cycle is running. */
+    /** <p>True while a ping cycle is running. */
     private final AtomicBoolean _cycleInProgress;
-    /** File storing the ping results. */
+    /** <p>File storing the ping results. */
     private final File _hostsCheckFile;
-    /** File storing the host categories. */
+    /** <p>File storing the host categories. */
     private final File _categoriesFile;
-    /** File listing hosts never to ping. */
+    /** <p>File listing hosts never to ping. */
     private final File _blacklistFile;
-    /** File holding the checker's settings. */
+    /** <p>File holding the checker's settings. */
     private final File _configFile;
-    /** Limits how many hosts ping at once. */
+    /** <p>Limits how many hosts ping at once. */
     private final DynamicSemaphore _pingSemaphore;
-    /** Shared socket manager for the pings. */
+    /** <p>Shared socket manager for the pings. */
     private volatile I2PSocketManager _sharedPingSocketManager;
-    /** Hosts excluded from checking. */
+    /** <p>Hosts excluded from checking. */
     private Set<String> _blacklistedHosts;
-    /** Modification time of the blacklist file. */
+    /** <p>Modification time of the blacklist file. */
     private volatile long _blacklistLastModified;
-    /** Modification time of the config file. */
+    /** <p>Modification time of the config file. */
     private volatile long _configLastModified;
-    /** The scheduled ping task, kept for cancellation. */
+    /** <p>The scheduled ping task, kept for cancellation. */
     private volatile ScheduledFuture<?> _pingTaskFuture;
-    /** Category download attempts so far. */
+    /** <p>Category download attempts so far. */
     private int _categoryRetryCount = 0;
 
-    /** Per-thread date format for the result display. */
+    /** <p>Per-thread date format for the result display. */
     private static final ThreadLocal<DateFormat> _DATE_FORMAT = new ThreadLocal<DateFormat>() {
         @Override
         protected DateFormat initialValue() {
@@ -131,26 +131,26 @@ public class HostChecker {
         }
     };
 
-    /** Default interval between ping cycles, four hours. */
+    /** <p>Default interval between ping cycles, four hours. */
     private static final long DEFAULT_PING_INTERVAL = 4 * 60 * 60 * 1000L; // 4 hours
-    /** Default timeout for one ping is 60 seconds. */
+    /** <p>Default timeout for one ping is 60 seconds. */
     private static final long DEFAULT_PING_TIMEOUT = 60 * 1000L; // 60 seconds
-    /** Default hosts pinged at once. */
+    /** <p>Default hosts pinged at once. */
     private static final int DEFAULT_MAX_CONCURRENT = 16;
     /**
-     * Whether the periodic check runs at all. A cycle contacts every destination
+     * <p>Whether the periodic check runs at all. A cycle contacts every destination
      * in the subscribed address book from the router's own destination, and the
      * HEAD fallback from the browsing destination of the proxy it is sent
      * through, so it is off until the operator asks for it. The console's "Run
      * HostChecker" button is unaffected - that is an explicit request.
      */
     private static final boolean DEFAULT_ENABLED = false;
-    /** Default proxy the HEAD fallback is sent through, the local eepProxy. */
+    /** <p>Default proxy the HEAD fallback is sent through, the local eepProxy. */
     private static final String DEFAULT_PROXY_HOST = "127.0.0.1";
-    /** Default proxy port for the HEAD fallback, the local eepProxy. */
+    /** <p>Default proxy port for the HEAD fallback, the local eepProxy. */
     private static final int DEFAULT_PROXY_PORT = 4444;
     /**
-     * Names probed in one cycle. A cycle is serialised by the concurrency
+     * <p>Names probed in one cycle. A cycle is serialised by the concurrency
      * limit, and one silent host holds a slot for the ping timeout plus the HEAD
      * fallback, so an unbounded book makes a cycle outlive the interval between
      * cycles, and it also sets how many destinations the router reaches out to
@@ -161,7 +161,7 @@ public class HostChecker {
      */
     static final int MAX_HOSTS_PER_CYCLE = 200;
     /**
-     * Address book the checker probes: the router's own book, the one the
+     * <p>Address book the checker probes: the router's own book, the one the
      * subscriptions feed. Naming services select it under different option
      * names, so both are set - <code>list</code> for the blockfile service and
      * <code>file</code> for the hosts-file service - and a service that merges
@@ -170,26 +170,26 @@ public class HostChecker {
      */
     private static final String PROBE_BOOK = "hosts.txt";
     /**
-     * Cap on outbound tunnels for the shared ping session; pings are a
+     * <p>Cap on outbound tunnels for the shared ping session; pings are a
      * bonus check, each tunnel costs a network build.
      */
     private static final int MAX_SHARED_PING_TUNNELS = 4;
-    /** A host confirmed up within this window stays up when its LeaseSet can't be fetched this cycle. */
+    /** <p>A host confirmed up within this window stays up when its LeaseSet can't be fetched this cycle. */
     private static final long KEEP_UP_MS = 24 * 60 * 60 * 1000L;
 
-    /** Config key for the ping cycle interval. */
+    /** <p>Config key for the ping cycle interval. */
     private static final String PROP_PING_INTERVAL = "pingInterval";
-    /** Config key for the concurrent ping limit. */
+    /** <p>Config key for the concurrent ping limit. */
     private static final String PROP_MAX_CONCURRENT = "maxConcurrentPings";
-    /** Config key for turning the periodic check on. */
+    /** <p>Config key for turning the periodic check on. */
     private static final String PROP_ENABLE = "enablePing";
-    /** Config key for the proxy the HEAD fallback is sent through. */
+    /** <p>Config key for the proxy the HEAD fallback is sent through. */
     private static final String PROP_PROXY_HOST = "proxy_host";
-    /** Config key for the port of that proxy. */
+    /** <p>Config key for the port of that proxy. */
     private static final String PROP_PROXY_PORT = "proxy_port";
 
     /**
-     * Load configuration from addressbook/config.txt file
+     * <p>Load configuration from addressbook/config.txt file
      * Reads pingInterval and maxConcurrent properties if present.
      */
     private void loadConfiguration() {
@@ -205,7 +205,7 @@ public class HostChecker {
     }
 
     /**
-     * Parse addressbook/config.txt and update the enable, interval, concurrency
+     * <p>Parse addressbook/config.txt and update the enable, interval, concurrency
      * and proxy fields. An invalid value leaves the current setting untouched.
      * The enable key is the exception: absent means off, so deleting the line
      * turns the periodic check off again.
@@ -294,7 +294,7 @@ public class HostChecker {
     }
 
     /**
-     * Does this value turn the periodic host check on? Only an affirmative
+     * <p>Does this value turn the periodic host check on? Only an affirmative
      * does: anything else, a misspelling included, leaves it off, so a typo
      * cannot start a cycle of probes nobody asked for.
      *
@@ -307,7 +307,7 @@ public class HostChecker {
     }
 
     /**
-     * Port of the proxy the HEAD fallback is sent through. A value that is not a
+     * <p>Port of the proxy the HEAD fallback is sent through. A value that is not a
      * port a socket can be opened on is not used at all - an EepHead pointed at
      * port 0 or a negative port fails for every host in the book.
      *
@@ -327,7 +327,7 @@ public class HostChecker {
     }
 
     /**
-     * The names one cycle probes out of the whole book. The list is shuffled
+     * <p>The names one cycle probes out of the whole book. The list is shuffled
      * before it is cut, so a book larger than the limit is sampled over the
      * cycles instead of the same first names being probed every time.
      *
@@ -342,7 +342,7 @@ public class HostChecker {
     }
 
     /**
-     * Re-read addressbook/config.txt when it changed and apply the new values
+     * <p>Re-read addressbook/config.txt when it changed and apply the new values
      * live. A new interval reschedules the cycle task (next cycle only); a new
      * concurrency limit takes effect in the in-progress cycle immediately.
      * Turning the check on schedules the cycle from now on, and turning it off
@@ -387,7 +387,7 @@ public class HostChecker {
     }
 
     /**
-     * Cancel the current cycle schedule and restart it with the current
+     * <p>Cancel the current cycle schedule and restart it with the current
      * interval. A cycle already in progress keeps running; the single-flight
      * guard skips the next scheduled run if it would overlap.
      */
@@ -401,60 +401,60 @@ public class HostChecker {
         }
     }
 
-    /** Wait after startup before the first ping cycle. */
+    /** <p>Wait after startup before the first ping cycle. */
     private static final long STARTUP_DELAY_MS = 60 * 1000L; // 1 minute
 
-    /** Wait before downloading the category list. */
+    /** <p>Wait before downloading the category list. */
     private static final long CATEGORY_DOWNLOAD_DELAY_MS = 90 * 1000L; // 90 seconds
 
-    /** Connect timeout for the category download. */
+    /** <p>Connect timeout for the category download. */
     private static final int CATEGORY_CONNECT_TIMEOUT = 60 * 1000; // 1 minute
-    /** Inactivity timeout for the category download. */
+    /** <p>Inactivity timeout for the category download. */
     private static final int CATEGORY_INACTIVITY_TIMEOUT = 60 * 1000; // 1 minute
-    /** Total timeout for the category download. */
+    /** <p>Total timeout for the category download. */
     private static final int CATEGORY_TOTAL_TIMEOUT = 120 * 1000; // 2 minutes
 
-    /** Wait before retrying a failed category download. */
+    /** <p>Wait before retrying a failed category download. */
     private static final long CATEGORY_RETRY_INTERVAL = 10 * 60 * 1000L; // 10 minutes
-    /** Splits a category line on commas. */
+    /** <p>Splits a category line on commas. */
     private static final Pattern COMMA_SPLIT = Pattern.compile(",");
 
-    /** Limit on one ping cycle before it is cancelled. */
+    /** <p>Limit on one ping cycle before it is cancelled. */
     private static final long PING_TASK_TIMEOUT = 5 * 60 * 1000L; // 5 minutes
 
-    /** Ping cycle interval in effect right now. */
+    /** <p>Ping cycle interval in effect right now. */
     private volatile long _pingInterval = DEFAULT_PING_INTERVAL;
-    /** Timeout for one ping, in effect right now. */
+    /** <p>Timeout for one ping, in effect right now. */
     private long _pingTimeout = DEFAULT_PING_TIMEOUT;
-    /** Hosts pinged at once, in effect right now. */
+    /** <p>Hosts pinged at once, in effect right now. */
     private volatile int _maxConcurrent = DEFAULT_MAX_CONCURRENT;
-    /** Whether the periodic check runs, in effect right now. */
+    /** <p>Whether the periodic check runs, in effect right now. */
     private volatile boolean _enabled = DEFAULT_ENABLED;
-    /** Proxy the HEAD fallback is sent through, in effect right now. */
+    /** <p>Proxy the HEAD fallback is sent through, in effect right now. */
     private volatile String _proxyHost = DEFAULT_PROXY_HOST;
-    /** Port of that proxy, in effect right now. */
+    /** <p>Port of that proxy, in effect right now. */
     private volatile int _proxyPort = DEFAULT_PROXY_PORT;
-    /** Whether a lease set reply counts as a successful ping. */
+    /** <p>Whether a lease set reply counts as a successful ping. */
     private boolean _useLeaseSetCheck = true;
 
     /**
-     * Ping result data structure containing the outcome of a host reachability test.
+     * <p>Ping result data structure containing the outcome of a host reachability test.
      * Immutable - all fields are final.
      */
     public static class PingResult {
-        /** True if the host was reachable via {@link LeaseSet} lookup, ping, or HTTP HEAD. */
+        /** <p>True if the host was reachable via {@link LeaseSet} lookup, ping, or HTTP HEAD. */
         public final boolean reachable;
-        /** Timestamp of when this result was recorded (Java time). */
+        /** <p>Timestamp of when this result was recorded (Java time). */
         public final long timestamp;
-        /** Response time in milliseconds, or -1 if not available. */
+        /** <p>Response time in milliseconds, or -1 if not available. */
         public final long responseTime;
-        /** The host category from categories.txt, or null. */
+        /** <p>The host category from categories.txt, or null. */
         public final String category;
-        /** LeaseSet encryption types as a string like "[6,4]", or null. */
+        /** <p>LeaseSet encryption types as a string like "[6,4]", or null. */
         public final String leaseSetTypes;
 
         /**
-         * Create a new PingResult with all fields.
+         * <p>Create a new PingResult with all fields.
          * @param reachable true if host was reachable
          * @param timestamp time of the test result
          * @param responseTime response time in ms, or -1
@@ -470,7 +470,7 @@ public class HostChecker {
         }
 
         /**
-         * Create a new PingResult without LeaseSet types.
+         * <p>Create a new PingResult without LeaseSet types.
          *
          * @param reachable true if the host answered the reachability test
          * @param timestamp when the test ran, in milliseconds since the epoch
@@ -482,7 +482,7 @@ public class HostChecker {
         }
 
         /**
-         * Create a new PingResult with minimal fields.
+         * <p>Create a new PingResult with minimal fields.
          *
          * @param reachable true if the host answered the reachability test
          * @param timestamp when the test ran, in milliseconds since the epoch
@@ -494,21 +494,21 @@ public class HostChecker {
     }
 
     /**
-     * Semaphore whose permit limit can change at runtime, so concurrency
+     * <p>Semaphore whose permit limit can change at runtime, so concurrency
      * adjustments apply to a cycle already in progress. Raising the limit
      * wakes blocked acquirers; lowering it only affects future acquisitions,
      * never in-flight ones.
      */
     private static final class DynamicSemaphore {
-        /** Lock guarding the permit counts. */
+        /** <p>Lock guarding the permit counts. */
         private final Object _lock = new Object();
-        /** Permits currently available. */
+        /** <p>Permits currently available. */
         private int _permits;
-        /** Permits allowed after a resize. */
+        /** <p>Permits allowed after a resize. */
         private volatile int _maxPermits;
 
         /**
-         * Creates a semaphore that can be resized.
+         * <p>Creates a semaphore that can be resized.
          *
          * @param maxPermits the initial permit limit
          */
@@ -517,7 +517,7 @@ public class HostChecker {
         }
 
         /**
-         * Raise or lower the concurrent acquisition limit.
+         * <p>Raise or lower the concurrent acquisition limit.
          *
          * @param maxPermits the new limit
          */
@@ -529,7 +529,7 @@ public class HostChecker {
         }
 
         /**
-         * Block until below the concurrent limit, then count one more acquisition.
+         * <p>Block until below the concurrent limit, then count one more acquisition.
          *
          * @throws InterruptedException if the calling thread is interrupted
          *                              while waiting for a permit
@@ -544,7 +544,7 @@ public class HostChecker {
         }
 
         /**
-         * Release one acquisition and wake a blocked acquirer.
+         * <p>Release one acquisition and wake a blocked acquirer.
          */
         void release() {
             synchronized (_lock) {
@@ -555,7 +555,7 @@ public class HostChecker {
     }
 
     /**
-     * Construct a HostChecker that uses the default naming service
+     * <p>Construct a HostChecker that uses the default naming service
      * This works with the blockfile format (hostsdb.blockfile).
      */
     public HostChecker() {
@@ -563,7 +563,7 @@ public class HostChecker {
     }
 
     /**
-     * Construct a HostChecker for given naming service.
+     * <p>Construct a HostChecker for given naming service.
      *
      * @param namingService naming service to test entries from
      */
@@ -601,7 +601,7 @@ public class HostChecker {
 
         // Initialize scheduler and semaphore AFTER loading config to use configured values
         ThreadFactory threadFactory = new ThreadFactory() {
-            /** The check thread numbers, harvested back when a check thread finishes. */
+            /** <p>The check thread numbers, harvested back when a check thread finishes. */
             private final ThreadNames.Pool _names = new ThreadNames.Pool();
             @Override
             public Thread newThread(Runnable r) {
@@ -620,7 +620,7 @@ public class HostChecker {
     }
 
     /**
-     * Start periodic ping testing. The cycle only runs when the operator has
+     * <p>Start periodic ping testing. The cycle only runs when the operator has
      * asked for it with the enablePing key; the config file is watched either
      * way, so turning it on takes effect without a restart, and the console's
      * "Run HostChecker" button works while it is off.
@@ -692,7 +692,7 @@ public class HostChecker {
     }
 
     /**
-     * Schedule the periodic cycle, the first one after {@link #STARTUP_DELAY_MS}
+     * <p>Schedule the periodic cycle, the first one after {@link #STARTUP_DELAY_MS}
      * so the router has its tunnels before anything is probed.
      */
     private void schedulePingTask() {
@@ -700,7 +700,7 @@ public class HostChecker {
     }
 
     /**
-     * Cancel the scheduled cycle. A cycle already running is left to finish: it
+     * <p>Cancel the scheduled cycle. A cycle already running is left to finish: it
      * is bounded by {@link #MAX_HOSTS_PER_CYCLE}, and stopping it mid-cycle
      * would leave the results file holding a partial pass.
      */
@@ -713,7 +713,7 @@ public class HostChecker {
     }
 
     /**
-     * Stop periodic ping testing.
+     * <p>Stop periodic ping testing.
      */
     public synchronized void stop() {
         if (!_running.get()) {
@@ -740,7 +740,7 @@ public class HostChecker {
     }
 
     /**
-     * Run a host check cycle immediately, unless one is already in progress.
+     * <p>Run a host check cycle immediately, unless one is already in progress.
      * The periodic cycle schedule is unaffected, and a cycle runs this way even
      * while the periodic check is disabled: this is an explicit request from the
      * console.
@@ -759,7 +759,7 @@ public class HostChecker {
     }
 
     /**
-     * Whether a host check cycle is currently in progress.
+     * <p>Whether a host check cycle is currently in progress.
      *
      * @return true if a cycle is running
      */
@@ -768,7 +768,7 @@ public class HostChecker {
     }
 
     /**
-     * Whether the periodic check runs, as addressbook/config.txt has it set with
+     * <p>Whether the periodic check runs, as addressbook/config.txt has it set with
      * the enablePing key. A cycle started from the console happens regardless.
      *
      * @return true if the periodic check is enabled
@@ -779,7 +779,7 @@ public class HostChecker {
     }
 
     /**
-     * Perform LeaseSet lookup as the first check
+     * <p>Perform LeaseSet lookup as the first check
      * Any cached LeaseSet marks the host up directly — even an expired one
      * proves the host exists. Only when no LeaseSet is cached locally do we
      * trigger a fresh remote fetch. If the lookup fails, responseTime
@@ -864,7 +864,7 @@ public class HostChecker {
     }
 
     /**
-     * Test a single destination immediately
+     * <p>Test a single destination immediately
      * If LeaseSet lookup succeeds, we don't overwrite the result with failed ping/eephead.
      *
      * @param hostname hostname to test
@@ -915,7 +915,7 @@ public class HostChecker {
     }
 
     /**
-     * Perform remote LeaseSet lookup via floodfill network and record the
+     * <p>Perform remote LeaseSet lookup via floodfill network and record the
      * result. A found LeaseSet marks the host up, keeping the previously known
      * response time; a failed lookup retains a recent up-result or records a
      * down-result with response time -1.
@@ -1062,7 +1062,7 @@ public class HostChecker {
     }
 
     /**
-     * If the host was confirmed up within the last 24h, keep it up when the
+     * <p>If the host was confirmed up within the last 24h, keep it up when the
      * current cycle can't fetch its LeaseSet - an unverifiable host is not a
      * confirmed-down host.
      *
@@ -1084,7 +1084,7 @@ public class HostChecker {
     }
 
     /**
-     * Remove LeaseSet from client refresh tracking after HostChecker is done with it.
+     * <p>Remove LeaseSet from client refresh tracking after HostChecker is done with it.
      * This prevents unnecessary refreshes of LeaseSets that were only looked up for ping checking.
      *
      * @param destHash the destination to untrack; a null value, or a context
@@ -1112,7 +1112,7 @@ public class HostChecker {
     }
 
     /**
-     * Build the I2CP options for a HostChecker ping session.
+     * <p>Build the I2CP options for a HostChecker ping session.
      * Inbound tunnels only carry tiny pong replies; inboundQuantity of 1 is
      * enough, 2 adds redundancy if a tunnel drops. The outbound quantity is
      * caller-controlled since it scales with ping concurrency.
@@ -1140,7 +1140,7 @@ public class HostChecker {
     }
 
     /**
-     * Ping destination using single tunnel and I2Ping-style retry handling
+     * <p>Ping destination using single tunnel and I2Ping-style retry handling
      * Falls back to EepHead HTTP HEAD request if ping fails, accepts leaseSetTypes parameter.
      *
      * @param hostname the host to ping, used as the result cache key
@@ -1152,7 +1152,7 @@ public class HostChecker {
     }
 
     /**
-     * Ping destination using single tunnel and I2Ping-style retry handling
+     * <p>Ping destination using single tunnel and I2Ping-style retry handling
      * Falls back to EepHead HTTP HEAD request if ping fails, accepts leaseSetTypes parameter.
      *
      * @param hostname the host to ping, used as the result cache key
@@ -1165,7 +1165,7 @@ public class HostChecker {
     }
 
     /**
-     * Ping destination using single tunnel and I2Ping-style retry handling
+     * <p>Ping destination using single tunnel and I2Ping-style retry handling
      * Falls back to EepHead HTTP HEAD request if ping fails, accepts leaseSetTypes parameter.
      *
      * @param hostname the host to ping, used as the result cache key
@@ -1294,7 +1294,7 @@ public class HostChecker {
     }
 
     /**
-     * Fallback method to use {@link EepHead} for HTTP HEAD request testing
+     * <p>Fallback method to use {@link EepHead} for HTTP HEAD request testing
      * Marks site as up if any response is received.
      *
      * @param hostname the host to probe, used as the result cache key
@@ -1307,7 +1307,7 @@ public class HostChecker {
     }
 
     /**
-     * Fallback method to use EepHead for HTTP HEAD request testing
+     * <p>Fallback method to use EepHead for HTTP HEAD request testing
      * Marks site as up if any response is received. The request goes through the
      * proxy addressbook/config.txt names with proxy_host and proxy_port, so it
      * leaves from that proxy's client destination, not the checker's own.
@@ -1423,7 +1423,7 @@ public class HostChecker {
     }
 
     /**
-     * Get ping result for a hostname.
+     * <p>Get ping result for a hostname.
      *
      * @param hostname the hostname whose stored ping result is wanted
      * @return ping result, or null if no test has been performed
@@ -1433,7 +1433,7 @@ public class HostChecker {
     }
 
     /**
-     * Get all ping results.
+     * <p>Get all ping results.
      *
      * @return map of hostname to ping result
      */
@@ -1442,7 +1442,7 @@ public class HostChecker {
     }
 
     /**
-     * Set whether to use LeaseSet checking.
+     * <p>Set whether to use LeaseSet checking.
      *
      * @param useLeaseSetCheck true to use LeaseSet lookup first
      */
@@ -1451,7 +1451,7 @@ public class HostChecker {
     }
 
     /**
-     * Get whether to use LeaseSet checking.
+     * <p>Get whether to use LeaseSet checking.
      *
      * @return true if LeaseSet checking is enabled
      */
@@ -1460,7 +1460,7 @@ public class HostChecker {
     }
 
     /**
-     * Check if ping tester is running.
+     * <p>Check if ping tester is running.
      *
      * @return true if running
      */
@@ -1469,7 +1469,7 @@ public class HostChecker {
     }
 
     /**
-     * Load ping results from hosts_check.txt file.
+     * <p>Load ping results from hosts_check.txt file.
      */
     private void loadPingResults() {
         if (!_hostsCheckFile.exists()) {
@@ -1549,7 +1549,7 @@ public class HostChecker {
     }
 
     /**
-     * Save ping results to hosts_check.txt file.
+     * <p>Save ping results to hosts_check.txt file.
      */
     private void savePingResults() {
         try {
@@ -1605,7 +1605,7 @@ public class HostChecker {
     }
 
     /**
-     * Write cleaned hosts_check.txt file with only valid entries.
+     * <p>Write cleaned hosts_check.txt file with only valid entries.
      *
      * @param validLines the cleaned lines to write, in order, headers included
      * @throws IOException if the hosts_check.txt file cannot be opened or written
@@ -1620,7 +1620,7 @@ public class HostChecker {
     }
 
     /**
-     * Get destination for a hostname from naming service.
+     * <p>Get destination for a hostname from naming service.
      *
      * @param hostname the host name to look up
      * @return the destination, or null if the naming service has no entry
@@ -1630,7 +1630,7 @@ public class HostChecker {
     }
 
     /**
-     * Get all hostnames from the naming service, from the address book the
+     * <p>Get all hostnames from the naming service, from the address book the
      * checker probes. The book is named in the options so a naming service that
      * merges several books - the hosts-file service does - cannot widen the
      * probe set to the operator's private or master entries.
@@ -1652,7 +1652,7 @@ public class HostChecker {
     }
 
     /**
-     * Remove hosts from _pingResults that are no longer in the address book
+     * <p>Remove hosts from _pingResults that are no longer in the address book
      * This prevents stale entries from accumulating in hosts_check.txt.
      */
     private void cleanupStaleHosts() {
@@ -1693,7 +1693,7 @@ public class HostChecker {
     }
 
     /**
-     * Download categories file from notbob.i2p
+     * <p>Download categories file from notbob.i2p
      * Falls back to existing stale categories.txt if download fails.
      */
     private void downloadCategories() {
@@ -1821,7 +1821,7 @@ public class HostChecker {
     }
 
     /**
-     * Write cleaned categories.txt file with only valid entries (no empty lines).
+     * <p>Write cleaned categories.txt file with only valid entries (no empty lines).
      *
      * @param validLines the cleaned lines to write, in order, headers included
      * @throws IOException if the categories.txt file cannot be opened or written
@@ -1836,7 +1836,7 @@ public class HostChecker {
     }
 
     /**
-     * Load categories from categories.txt file.
+     * <p>Load categories from categories.txt file.
      */
     private void loadCategories() {
         if (_hostCategories == null) {
@@ -1908,7 +1908,7 @@ public class HostChecker {
     }
 
     /**
-     * Get category for a hostname.
+     * <p>Get category for a hostname.
      * @param hostname the host to look up, as spelled in the categories file
      * @return the category name, or null if the host is uncategorized
      */
@@ -1917,7 +1917,7 @@ public class HostChecker {
     }
 
     /**
-     * Get description for a category.
+     * <p>Get description for a category.
      * @param category the category name
      * @return the category description, or the category itself if unknown
      */
@@ -1958,7 +1958,7 @@ public class HostChecker {
     }
 
     /**
-     * Helper method to create PingResult with category.
+     * <p>Helper method to create PingResult with category.
      *
      * @param reachable true if the host was found reachable
      * @param timestamp time the result was recorded, in Java ms
@@ -1972,7 +1972,7 @@ public class HostChecker {
     }
 
     /**
-     * Helper method to create PingResult with category and leaseSetTypes.
+     * <p>Helper method to create PingResult with category and leaseSetTypes.
      * An existing non-empty leaseSetTypes string is kept when the new lookup
      * brings nothing or the same value, so a transient failure cannot erase
      * known-good types.
@@ -2003,7 +2003,7 @@ public class HostChecker {
     }
 
     /**
-     * Get all host categories.
+     * <p>Get all host categories.
      * @return the all categories
      */
     public Map<String, String> getAllCategories() {
@@ -2011,7 +2011,7 @@ public class HostChecker {
     }
 
     /**
-     * Schedule periodic category download retries.
+     * <p>Schedule periodic category download retries.
      */
     private void scheduleCategoryRetries() {
         _scheduler.scheduleWithFixedDelay(new CategoryRetryTask(),
@@ -2019,10 +2019,10 @@ public class HostChecker {
     }
 
     /**
-     * Task to retry category downloads if they initially failed.
+     * <p>Task to retry category downloads if they initially failed.
      */
     private class CategoryRetryTask implements Runnable {
-        /** Retries the subscriptions of one category later. */
+        /** <p>Retries the subscriptions of one category later. */
         private CategoryRetryTask() {}
         @Override
         public void run() {
@@ -2068,7 +2068,7 @@ public class HostChecker {
     }
 
     /**
-     * Attempt to download categories file
+     * <p>Attempt to download categories file
      * Returns true if successful, false otherwise.
      *
      * @return true if the fetch produced at least one data line and the
@@ -2161,7 +2161,7 @@ public class HostChecker {
     }
 
     /**
-     * Refresh categories at the start of each HostChecker cycle
+     * <p>Refresh categories at the start of each HostChecker cycle
      * Attempts to download fresh categories from notbob.i2p, falls back to existing file.
      */
     private void refreshCategories() {
@@ -2259,7 +2259,7 @@ public class HostChecker {
     }
 
     /**
-     * Update hosts_check.txt with category information after successful category download.
+     * <p>Update hosts_check.txt with category information after successful category download.
      */
     private void updateHostsWithCategories() {
         try {
@@ -2325,10 +2325,10 @@ public class HostChecker {
     }
 
     /**
-     * Task to ping all destinations in address book.
+     * <p>Task to ping all destinations in address book.
      */
     private class PingTask implements Runnable {
-        /** Pings one host to check it is still up. */
+        /** <p>Pings one host to check it is still up. */
         private PingTask() {}
         @Override
         public void run() {
@@ -2530,7 +2530,7 @@ public class HostChecker {
     }
 
     /**
-     * The form a host is stored and looked up in the blacklist with: trimmed and
+     * <p>The form a host is stored and looked up in the blacklist with: trimmed and
      * case-folded with ROOT rather than the JVM's default locale. The loader and
      * the lookup must both use this - under tr and az an ASCII 'I' folds to a
      * dotless ı, so a host stored with one fold and searched for with the other
@@ -2545,7 +2545,7 @@ public class HostChecker {
         return host.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Reads the blacklisted hosts from the file. */
+    /** <p>Reads the blacklisted hosts from the file. */
     private void loadBlacklist() {
         try {
             if (!_blacklistFile.exists()) {
@@ -2584,7 +2584,7 @@ public class HostChecker {
     }
 
     /**
-     * Checks whether a host is excluded from checking.
+     * <p>Checks whether a host is excluded from checking.
      *
      * @param hostname the host to check
      * @return true if the host is blacklisted
@@ -2604,7 +2604,7 @@ public class HostChecker {
     }
 
     /**
-     * Format LeaseSet encryption types as a string like "[0]" or "[4,0]".
+     * <p>Format LeaseSet encryption types as a string like "[0]" or "[4,0]".
      *
      * @param leaseSet the LeaseSet to inspect, v1 or v2; a null value, or one
      *                 whose encryption keys cannot be read, yields "[]"
@@ -2677,7 +2677,7 @@ public class HostChecker {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the message key in the addressbook bundle
      * @return the translated string, or s itself if no translation exists
@@ -2685,7 +2685,7 @@ public class HostChecker {
     private static String _t(String s) {return Messages.getString(s);}
 
     /**
-     * Test method.
+     * <p>Test method.
      *
      * @param args command line arguments, unused
      * @throws Exception if the test run cannot be started or stopped

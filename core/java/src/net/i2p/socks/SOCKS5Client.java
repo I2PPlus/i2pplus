@@ -20,7 +20,7 @@ import java.net.Socket;
 
 import java.nio.charset.StandardCharsets;
 /**
- * A simple SOCKS 5 client.
+ * <p>A simple SOCKS 5 client.
  * Note: Caller is advised to setSoTimeout on the socket. Not done here.
  *
  * @since 0.9.33 adapted from net.i2p.i2ptunnel.socks.SOCKS5Server
@@ -28,11 +28,11 @@ import java.nio.charset.StandardCharsets;
 @SuppressWarnings("PMD.CloseResource")
 public class SOCKS5Client {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private SOCKS5Client() {}
 
     /**
-     * Largest username, password or hostname a SOCKS5 request can carry. Each of
+     * <p>Largest username, password or hostname a SOCKS5 request can carry. Each of
      * those fields is sized by a single octet, so anything longer cannot be sent -
      * writing its length would wrap and the proxy would read the rest of the field
      * as the next one.
@@ -40,7 +40,7 @@ public class SOCKS5Client {
     private static final int MAX_FIELD_LENGTH = 255;
 
     /**
-     * Act as a SOCKS 5 client to connect to a proxy
+     * <p>Act as a SOCKS 5 client to connect to a proxy
      * <p>
      * Will throw and close sock on all errors.
      * Caller must close sock on success.
@@ -55,7 +55,7 @@ public class SOCKS5Client {
     }
 
     /**
-     * Act as a SOCKS 5 client to connect to a proxy
+     * <p>Act as a SOCKS 5 client to connect to a proxy
      * <p>
      * Will throw and close sock on all errors.
      * Caller must close sock on success.
@@ -83,7 +83,7 @@ public class SOCKS5Client {
     }
 
     /**
-     * Act as a SOCKS 5 client to connect to a proxy
+     * <p>Act as a SOCKS 5 client to connect to a proxy
      * <p>
      * Will throw and close pin and pout on all errors.
      * Caller must close pin and pout on success.
@@ -99,7 +99,7 @@ public class SOCKS5Client {
     }
 
     /**
-     * Act as a SOCKS 5 client to connect to a proxy
+     * <p>Act as a SOCKS 5 client to connect to a proxy
      * <p>
      * Will throw and close pin and pout on all errors.
      * Caller must close pin and pout on success.

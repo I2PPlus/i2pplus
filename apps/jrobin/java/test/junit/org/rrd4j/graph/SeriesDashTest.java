@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the dot pattern used to separate two series sharing an axis.
+ * <p>Tests the dot pattern used to separate two series sharing an axis.
  *
  * <p>Two invariants matter and they pull against each other: the dot length is a theme
  * choice, but the gap cannot be, because a round cap extends each dot by half the stroke
@@ -34,7 +34,7 @@ public class SeriesDashTest {
         return ((BasicStroke) s).getDashArray();
     }
 
-    /** A lone series has nothing to be distinguished from, so it is not dashed. */
+    /** <p>A lone series has nothing to be distinguished from, so it is not dashed. */
     @Test
     public void aLoneSeriesIsSolid() {
         assertNull(dash(1, 1.5f));
@@ -47,7 +47,7 @@ public class SeriesDashTest {
     }
 
     /**
-     * The core invariant: the gap must exceed the stroke width, or the round caps of
+     * <p>The core invariant: the gap must exceed the stroke width, or the round caps of
      * neighbouring dots overlap and the pattern reads solid.
      */
     @Test
@@ -60,7 +60,7 @@ public class SeriesDashTest {
         }
     }
 
-    /** A widened dot must not be allowed to close its own gap. */
+    /** <p>A widened dot must not be allowed to close its own gap. */
     @Test
     public void aThemedDotKeepsTheGapDerivedFromTheWidth() {
         for (float dot : new float[] { 0.5f, 1f, 2f, 3f, 8f }) {
@@ -74,7 +74,7 @@ public class SeriesDashTest {
         }
     }
 
-    /** A negative length is nonsense rather than a request, so it keeps the default. */
+    /** <p>A negative length is nonsense rather than a request, so it keeps the default. */
     @Test
     public void aNegativeDotFallsBackToTheDefault() {
         for (float bad : new float[] { -1f, -100f }) {
@@ -85,7 +85,7 @@ public class SeriesDashTest {
     }
 
     /**
-     * Zero dot ink is the override for "no pattern": the line is drawn solid whatever
+     * <p>Zero dot ink is the override for "no pattern": the line is drawn solid whatever
      * else the pair says, for any number of series.
      */
     @Test
@@ -95,7 +95,7 @@ public class SeriesDashTest {
         assertNull("a gap beside a zero dot changes nothing", dash(2, 1f, 0f, 5f));
     }
 
-    /** The request must survive the graph def, which is where a theme's value lands. */
+    /** <p>The request must survive the graph def, which is where a theme's value lands. */
     @Test
     public void aZeroDotSurvivesTheGraphDef() {
         RrdGraphDef def = new RrdGraphDef();
@@ -117,7 +117,7 @@ public class SeriesDashTest {
     }
 
     /**
-     * A stated gap at or below the stroke width would merge the dots, so it is raised to
+     * <p>A stated gap at or below the stroke width would merge the dots, so it is raised to
      * the minimum. This is the whole reason a bare length is the safer form.
      */
     @Test
@@ -139,7 +139,7 @@ public class SeriesDashTest {
         }
     }
 
-    /** The minimum is twice the width, or twice the dot when the dot is the larger. */
+    /** <p>The minimum is twice the width, or twice the dot when the dot is the larger. */
     @Test
     public void theMinimumGapFollowsTheLargerOfDotAndWidth() {
         assertEquals(4f, RrdGraphConstants.minimumDashGap(2f, 1f), 0.001f);
@@ -148,7 +148,7 @@ public class SeriesDashTest {
         assertEquals(2f, RrdGraphConstants.minimumDashGap(1f, 1f), 0.001f);
     }
 
-    /** Round caps and joins are what make a dash read as dots rather than dashes. */
+    /** <p>Round caps and joins are what make a dash read as dots rather than dashes. */
     @Test
     public void dotsUseRoundCapsAndJoins() {
         BasicStroke s = (BasicStroke) RrdGraphConstants.seriesStroke(2, 1.5f);
@@ -156,7 +156,7 @@ public class SeriesDashTest {
         assertEquals(BasicStroke.JOIN_ROUND, s.getLineJoin());
     }
 
-    /** The stroke width itself is the caller's choice and must pass through untouched. */
+    /** <p>The stroke width itself is the caller's choice and must pass through untouched. */
     @Test
     public void theRequestedWidthIsPreserved() {
         for (float width : new float[] { 0.5f, 1.5f, 3f }) {

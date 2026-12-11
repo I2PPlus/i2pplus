@@ -25,33 +25,33 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Look up the lease of a hash, to convert it to a Destination for the client.
+ * <p>Look up the lease of a hash, to convert it to a Destination for the client.
  * Or, since 0.9.11, lookup a host name in the naming service.
  */
 class LookupDestJob extends JobImpl {
-    /** Logger for the destination lookup job. */
+    /** <p>Logger for the destination lookup job. */
     private final Log _log;
-    /** The client runner that asked for the lookup. */
+    /** <p>The client runner that asked for the lookup. */
     private final ClientConnectionRunner _runner;
-    /** The client request id to reply to. */
+    /** <p>The client request id to reply to. */
     private final long _reqID;
-    /** Time allowed for the lookup. */
+    /** <p>Time allowed for the lookup. */
     private final long _timeout;
-    /** The hash being looked up. */
+    /** <p>The hash being looked up. */
     private final Hash _hash;
-    /** The local name to look up, null if a hash was given. */
+    /** <p>The local name to look up, null if a hash was given. */
     private final String _name;
-    /** The session that asked for the lookup. */
+    /** <p>The session that asked for the lookup. */
     private final SessionId _sessID;
-    /** The local destination to search from, null if none. */
+    /** <p>The local destination to search from, null if none. */
     private final Hash _fromLocalDest;
-    /** The blinded lookup data, null if not blinded. */
+    /** <p>The blinded lookup data, null if not blinded. */
     private final BlindData _blindData;
 
-    /** Time allowed for a lookup unless given one. */
+    /** <p>Time allowed for a lookup unless given one. */
     private static final long DEFAULT_TIMEOUT = 15*1000L;
     /**
-     * Create a lookup job with the default timeout.
+     * <p>Create a lookup job with the default timeout.
      *
      * @param context the router context
      * @param runner the client connection requesting the lookup
@@ -63,7 +63,7 @@ class LookupDestJob extends JobImpl {
     }
 
     /**
-     * One of h or name non-null.
+     * <p>One of h or name non-null.
      * <p>
      * For hash or b32 name, the dest will be returned if the LS can be found,
      * even if the dest uses unsupported crypto.
@@ -148,13 +148,13 @@ class LookupDestJob extends JobImpl {
         _name = name;
         _blindData = bd;
     }
-    /** Return the name. */
+    /** <p>Return the name. */
 
     public String getName() { return _name != null ?
                                      "Lookup Hostname for Client" :
                                      "Lookup LeaseSet for Client";
     }
-    /** Execute the job. */
+    /** <p>Execute the job. */
 
     public void runJob() {
         if (_blindData != null) {
@@ -209,18 +209,18 @@ class LookupDestJob extends JobImpl {
         } else {returnFail(HostReplyMessage.RESULT_DECRYPTION_FAILURE);} // blinding decode fail
     }
 
-    /** Job cleaning up when the lookup finishes. */
+    /** <p>Job cleaning up when the lookup finishes. */
     private class DoneJob extends JobImpl {
         /**
-         * Builds the done job.
+         * <p>Builds the done job.
          *
          * @param enclosingContext the router context
          */
         public DoneJob(RouterContext enclosingContext) {super(enclosingContext);}
-        /** Return the name. */
+        /** <p>Return the name. */
 
         public String getName() {return "Lookup LeaseSet &amp; Reply to Client";}
-        /** Execute the job. */
+        /** <p>Execute the job. */
 
         public void runJob() {
             NetworkDatabaseFacade db = _runner.getFloodfillNetworkDatabaseFacade();
@@ -247,7 +247,7 @@ class LookupDestJob extends JobImpl {
     }
 
     /**
-     * Sends the destination found to the client.
+     * <p>Sends the destination found to the client.
      *
      * @param d the destination to return, null if none was found
      */
@@ -260,14 +260,14 @@ class LookupDestJob extends JobImpl {
     }
 
     /**
-     * Return the request ID or failed hash so the client can correlate replies with requests.
+     * <p>Return the request ID or failed hash so the client can correlate replies with requests.
      *
      * @since 0.8.3
      */
     private void returnFail() {returnFail(HostReplyMessage.RESULT_FAILURE);}
 
     /**
-     * Return the request ID or failed hash so the client can correlate replies with requests.
+     * <p>Return the request ID or failed hash so the client can correlate replies with requests.
      *
      * @param code failure code, greater than zero, only used for HostReplyMessage
      * @since 0.9.43

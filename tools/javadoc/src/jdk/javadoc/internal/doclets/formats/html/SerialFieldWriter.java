@@ -42,7 +42,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Generate serialized form for serializable fields.
+ * <p>Generate serialized form for serializable fields.
  * Documentation denoted by the tags <code>serial</code> and
  * <code>serialField</code> is processed.
  */
@@ -85,7 +85,7 @@ public class SerialFieldWriter extends FieldWriter {
     }
 
     /**
-     * Add the deprecated information for this member.
+     * <p>Add the deprecated information for this member.
      *
      * @param field the field to document.
      * @param content the content to which the deprecated info will be added
@@ -95,7 +95,7 @@ public class SerialFieldWriter extends FieldWriter {
     }
 
     /**
-     * Add the description text for this member.
+     * <p>Add the description text for this member.
      *
      * @param field the field to document.
      * @param content the content to which the deprecated info will be added
@@ -111,7 +111,7 @@ public class SerialFieldWriter extends FieldWriter {
     }
 
     /**
-     * Add the description text for this member represented by the tag.
+     * <p>Add the description text for this member represented by the tag.
      *
      * @param serialFieldTag the field to document (represented by tag)
      * @param content the content to which the deprecated info will be added
@@ -128,7 +128,7 @@ public class SerialFieldWriter extends FieldWriter {
     }
 
     /**
-     * Add the tag information for this member.
+     * <p>Add the tag information for this member.
      *
      * @param field the field to document.
      * @param content the content to which the member tags info will be added
@@ -143,7 +143,7 @@ public class SerialFieldWriter extends FieldWriter {
     }
 
     /**
-     * Check to see if overview details should be printed. If
+     * <p>Check to see if overview details should be printed. If
      * nocomment option set or if there is no text to be printed
      * for deprecation info, comment or tags, do not print overview details.
      *

@@ -14,7 +14,7 @@ import net.i2p.data.DataHelper;
 import org.junit.Test;
 
 /**
- * Pins what the add-torrent form hands back for a prefilled URL.
+ * <p>Pins what the add-torrent form hands back for a prefilled URL.
  *
  * <p>The form is prefilled from the nofilter_newURL query parameter, which bypasses
  * the XSS parameter filter, and the only thing done to it before it was written into
@@ -28,20 +28,20 @@ import org.junit.Test;
 public class AddURLPrefillTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public AddURLPrefillTest() {}
 
-    /** A magnet link with the characters this form has to carry unchanged. */
+    /** <p>A magnet link with the characters this form has to carry unchanged. */
     private static final String MAGNET = "magnet:?xt=urn:btih:ABCD&dn=it%27s%20a%20test&amp;x=1";
 
-    /** The same link with the display name decoded, apostrophe and all. */
+    /** <p>The same link with the display name decoded, apostrophe and all. */
     private static final String APOSTROPHE = "magnet:?xt=urn:btih:ABCD&dn=it's a test&amp;x=1";
 
     /**
-     * A request carrying the given query parameters.
+     * <p>A request carrying the given query parameters.
      *
      * @param method the HTTP method of the request
      * @param pairs the parameters, name then value, repeated
@@ -59,7 +59,7 @@ public class AddURLPrefillTest {
     }
 
     /**
-     * What a browser's parser makes of an attribute value: turns each entity
+     * <p>What a browser's parser makes of an attribute value: turns each entity
      * escapeHTML() emits back into the character it stands for, the apostrophe
      * entity and the numeric backtick included.
      *
@@ -76,7 +76,7 @@ public class AddURLPrefillTest {
     }
 
     /**
-     * The point of escaping instead of stripping: the URL that comes back out of the
+     * <p>The point of escaping instead of stripping: the URL that comes back out of the
      * form is byte for byte the one that was linked.
      */
     @Test
@@ -88,7 +88,7 @@ public class AddURLPrefillTest {
     }
 
     /**
-     * The defect, pinned: the stripping the form used to do is lossy on this same
+     * <p>The defect, pinned: the stripping the form used to do is lossy on this same
      * input, which is why the value is escaped instead.
      */
     @Test
@@ -101,7 +101,7 @@ public class AddURLPrefillTest {
     }
 
     /**
-     * A quote or a tag cannot end the attribute or inject markup, which is what the
+     * <p>A quote or a tag cannot end the attribute or inject markup, which is what the
      * escaping is for as well.
      */
     @Test
@@ -115,7 +115,7 @@ public class AddURLPrefillTest {
     }
 
     /**
-     * A POST is the form being submitted, not a link being followed, so nothing is
+     * <p>A POST is the form being submitted, not a link being followed, so nothing is
      * prefilled from it.
      */
     @Test
@@ -125,7 +125,7 @@ public class AddURLPrefillTest {
     }
 
     /**
-     * The plain newURL name, which the XSS filter has already had its way with, is
+     * <p>The plain newURL name, which the XSS filter has already had its way with, is
      * still read so the links that have pointed here for years keep working.
      */
     @Test
@@ -135,7 +135,7 @@ public class AddURLPrefillTest {
     }
 
     /**
-     * The nofilter_ name wins when both are present, and surrounding spaces are cut
+     * <p>The nofilter_ name wins when both are present, and surrounding spaces are cut
      * so a value of spaces counts as nothing at all.
      */
     @Test

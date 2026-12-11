@@ -11,7 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- *  Tests for PeerProfile.
+ * <p>Tests for PeerProfile.
  */
 public class PeerProfileTest {
 

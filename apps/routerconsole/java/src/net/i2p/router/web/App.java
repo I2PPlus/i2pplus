@@ -1,21 +1,21 @@
 package net.i2p.router.web;
 
 /**
- * Application information for the router console.
+ * <p>Application information for the router console.
  * @since 0.9.33 moved from HomeHelper
  */
 public class App {
-    /** Application name. */
+    /** <p>Application name. */
     public final String name;
-    /** Application description. */
+    /** <p>Application description. */
     public String desc;
-    /** Application URL. */
+    /** <p>Application URL. */
     public String url;
-    /** Application icon path. */
+    /** <p>Application icon path. */
     public String icon;
 
     /**
-     * Create a new application entry.
+     * <p>Create a new application entry.
      *
      * @param name the application name
      * @param desc the application description

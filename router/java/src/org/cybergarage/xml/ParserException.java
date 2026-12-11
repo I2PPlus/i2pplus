@@ -6,7 +6,7 @@
 package org.cybergarage.xml;
 
 /**
- * Exception thrown when XML parsing fails.
+ * <p>Exception thrown when XML parsing fails.
  *
  * <p>This exception is used throughout the XML parsing framework to indicate errors that occur
  * during XML document parsing, including I/O errors, malformed XML, and security violations.
@@ -15,7 +15,7 @@ package org.cybergarage.xml;
  */
 public class ParserException extends Exception {
     /**
-     * Creates a ParserException wrapping another exception.
+     * <p>Creates a ParserException wrapping another exception.
      *
      * @param e the underlying exception that caused this parser exception
      */
@@ -24,7 +24,7 @@ public class ParserException extends Exception {
     }
 
     /**
-     * Creates a ParserException with the specified detail message.
+     * <p>Creates a ParserException with the specified detail message.
      *
      * @param s the detail message explaining the parsing error
      */

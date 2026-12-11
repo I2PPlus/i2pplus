@@ -39,20 +39,20 @@ import jdk.javadoc.internal.html.HtmlTree;
 
 
 /**
- * Class to generate Tree page for a package. The name of the file generated is
+ * <p>Class to generate Tree page for a package. The name of the file generated is
  * "package-tree.html" and it is generated in the respective package directory.
  */
 public class PackageTreeWriter extends AbstractTreeWriter {
 
     /**
-     * Package for which tree is to be generated.
+     * <p>Package for which tree is to be generated.
      */
     protected PackageElement packageElement;
 
     private final BodyContents bodyContents = new BodyContents();
 
     /**
-     * Constructor.
+     * <p>Constructor.
      * @param configuration the configuration
      * @param packageElement the current package
      */
@@ -64,7 +64,7 @@ public class PackageTreeWriter extends AbstractTreeWriter {
     }
 
     /**
-     * Construct a PackageTreeWriter object and then use it to generate the
+     * <p>Construct a PackageTreeWriter object and then use it to generate the
      * package tree page.
      *
      * @param configuration the configuration for this run.
@@ -83,7 +83,7 @@ public class PackageTreeWriter extends AbstractTreeWriter {
     }
 
     /**
-     * Generate a separate tree file.
+     * <p>Generate a separate tree file.
      *
      * @throws DocFileIOException if there is a problem generating the package tree file
      */
@@ -117,7 +117,7 @@ Content mainContent = new ContentBuilder();
     }
 
     /**
-     * Get the package tree header.
+     * <p>Get the package tree header.
      *
      * @return the package tree header
      */
@@ -130,7 +130,7 @@ Content mainContent = new ContentBuilder();
     }
 
     /**
-     * Add a link to the tree for all the packages.
+     * <p>Add a link to the tree for all the packages.
      *
      * @param target the content to which the link will be added
      */

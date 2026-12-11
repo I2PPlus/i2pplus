@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Pins the client sub-NetDb local-destination LeaseSet fallback contract:
+ * <p>Pins the client sub-NetDb local-destination LeaseSet fallback contract:
  * a miss for a destination we host must consult the main NetDb (where
  * publish() mirrors the copy) and must never launch a client-facade remote
  * search that can only fail and poison the outbound send cooldown.
@@ -51,7 +51,7 @@ public class LocalLeaseSetFallbackTest {
     }
 
     /**
-     * The fallback above only helps if the mirror actually happened. A client that
+     * <p>The fallback above only helps if the mirror actually happened. A client that
      * asks not to be published ({@code i2cp.dontPublishLeaseSet}, the HTTP proxy)
      * used to return before the mirror, so the main NetDb never held the copy and
      * every lookup of that key on the router that owns it failed: 52 of them for
@@ -65,7 +65,7 @@ public class LocalLeaseSetFallbackTest {
     }
 
     /**
-     * A published destination is mirrored, as before.
+     * <p>A published destination is mirrored, as before.
      */
     @Test
     public void publishedLocalLeaseSetMirrorsToMain() {
@@ -73,7 +73,7 @@ public class LocalLeaseSetFallbackTest {
     }
 
     /**
-     * Hiding a destination from floodfills does not hide it from this router, so
+     * <p>Hiding a destination from floodfills does not hide it from this router, so
      * the publication flag must not reach the mirror decision at all.
      */
     @Test
@@ -83,7 +83,7 @@ public class LocalLeaseSetFallbackTest {
     }
 
     /**
-     * The main facade is already the mirror target, so it stores once.
+     * <p>The main facade is already the mirror target, so it stores once.
      */
     @Test
     public void mainFacadeDoesNotMirrorToItself() {

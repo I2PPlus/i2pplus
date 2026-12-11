@@ -14,17 +14,17 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 
 /**
- * Bean representing an I2P address entry with hostname and destination.
+ * <p>Bean representing an I2P address entry with hostname and destination.
  * Provides methods for handling I2P addresses and their properties.
  */
 public class AddressBean {
-    /** The name being resolved. */
+    /** <p>The name being resolved. */
     private final String name;
-    /** The destination bytes, if the name has one. */
+    /** <p>The destination bytes, if the name has one. */
     private final byte[] dest;
-    /** Properties stored with the destination, if any. */
+    /** <p>Properties stored with the destination, if any. */
     private Properties props;
-    /** Available as of Java 6. */
+    /** <p>Available as of Java 6. */
     static final boolean haveIDN;
 
     static {
@@ -37,7 +37,7 @@ public class AddressBean {
     }
 
     /**
-     * Constructs an AddressBean with hostname and base64 encoded destination.
+     * <p>Constructs an AddressBean with hostname and base64 encoded destination.
      * @param name the ASCII (Punycode) hostname
      * @param destination the base64 encoded destination
      */
@@ -46,7 +46,7 @@ public class AddressBean {
     }
 
     /**
-     * Constructs an AddressBean with hostname and destination object.
+     * <p>Constructs an AddressBean with hostname and destination object.
      * @param name the ASCII (Punycode) hostname
      * @param destination the {@link Destination} being published
      * @since 0.9.66
@@ -56,7 +56,7 @@ public class AddressBean {
     }
 
     /**
-     * Constructs an AddressBean with hostname and destination as byte array.
+     * <p>Constructs an AddressBean with hostname and destination as byte array.
      * @param name the ASCII (Punycode) hostname
      * @param destination the 387-byte destination being published
      * @since 0.9.66
@@ -70,26 +70,26 @@ public class AddressBean {
     }
 
     /**
-     * Gets the destination as base64 encoded string.
+     * <p>Gets the destination as base64 encoded string.
      * @return the base64 encoded destination
      */
     public String getDestination() {return Base64.encode(dest);}
 
     /**
-     * The ASCII (Punycode) name.
+     * <p>The ASCII (Punycode) name.
      * @return the name exactly as supplied, not Punycode-decoded
      */
     public String getName() {return name;}
 
     /**
-     * The Unicode name, translated from Punycode.
+     * <p>The Unicode name, translated from Punycode.
      * @return the original string on error
      * @since 0.8.7
      */
     public String getDisplayName() {return toUnicode(name);}
 
     /**
-     * The Unicode name, translated from Punycode.
+     * <p>The Unicode name, translated from Punycode.
      * @param host the hostname to convert
      * @return the original string on error
      * @since 0.8.7
@@ -100,7 +100,7 @@ public class AddressBean {
     }
 
     /**
-     * Is the ASCII name Punycode-encoded?
+     * <p>Is the ASCII name Punycode-encoded?
      * @return true if the name is Punycode-encoded
      * @since 0.8.7
      */
@@ -108,17 +108,17 @@ public class AddressBean {
         return haveIDN && !IDN.toUnicode(name, IDN.ALLOW_UNASSIGNED).equals(name);
     }
 
-    /** ASCII dot separating name labels. */
+    /** <p>ASCII dot separating name labels. */
     private static final char DOT = '.';
-    /** Ideographic dot treated as a label separator too. */
+    /** <p>Ideographic dot treated as a label separator too. */
     private static final char DOT2 = 0x3002;
-    /** Fullwidth dot treated as a label separator too. */
+    /** <p>Fullwidth dot treated as a label separator too. */
     private static final char DOT3 = 0xFF0E;
-    /** Halfwidth ideographic dot treated as a label separator too. */
+    /** <p>Halfwidth ideographic dot treated as a label separator too. */
     private static final char DOT4 = 0xFF61;
 
     /**
-     * Ref: java.net.IDN and RFC 3490.
+     * <p>Ref: java.net.IDN and RFC 3490.
      * @param host will be converted to lower case
      * @return name converted to lower case and punycoded if necessary
      * @throws IllegalArgumentException on various errors or if IDN is needed but not available
@@ -172,7 +172,7 @@ public class AddressBean {
     }
 
     /**
-     * Gets the base32 hash address for this destination.
+     * <p>Gets the base32 hash address for this destination.
      * @return the base32 hash address
      * @since 0.8.7
      */
@@ -182,7 +182,7 @@ public class AddressBean {
     }
 
     /**
-     * Gets the base64 hash of the destination.
+     * <p>Gets the base64 hash of the destination.
      * @return the base64 hash
      * @since 0.9
      */
@@ -191,14 +191,14 @@ public class AddressBean {
     }
 
     /**
-     * Sets the properties for this address entry.
+     * <p>Sets the properties for this address entry.
      * @param p the properties to set
      * @since 0.8.7
      */
     public void setProperties(Properties p) {props = p;}
 
     /**
-     * Gets the source URL or name for this address entry.
+     * <p>Gets the source URL or name for this address entry.
      * @return the source URL or name
      * @since 0.8.7
      */
@@ -209,7 +209,7 @@ public class AddressBean {
     }
 
     /**
-     * Gets the source URL with hostname as display text for this address entry.
+     * <p>Gets the source URL with hostname as display text for this address entry.
      * @return the source URL with hostname as display text
      * @since 0.9.66
      */
@@ -260,35 +260,35 @@ public class AddressBean {
     }
 
     /**
-     * Gets the date when this address was added.
+     * <p>Gets the date when this address was added.
      * @return the date when added
      * @since 0.8.7
      */
     public String getAdded() {return getDate("a");}
 
     /**
-     * Gets the date when this address was last modified.
+     * <p>Gets the date when this address was last modified.
      * @return the date when modified
      * @since 0.8.7
      */
     public String getModded() {return getDate("m");}
 
     /**
-     * Checks if this address has been validated.
+     * <p>Checks if this address has been validated.
      * @return true if validated
      * @since 0.9.26
      */
     public boolean isValidated() {return Boolean.parseBoolean(getProp("v"));}
 
     /**
-     * Gets the notes for this address entry, HTML escaped.
+     * <p>Gets the notes for this address entry, HTML escaped.
      * @return the notes, HTML escaped
      * @since 0.8.7
      */
     public String getNotes() {return DataHelper.escapeHTML(getProp("notes"));}
 
     /**
-     * Do this the easy way.
+     * <p>Do this the easy way.
      * @return the certificate type as a string
      * @since 0.8.7
      */
@@ -310,7 +310,7 @@ public class AddressBean {
     }
 
     /**
-     * Do this the easy way.
+     * <p>Do this the easy way.
      * @return the signature type as a string
      * @since 0.9.12
      */
@@ -325,7 +325,7 @@ public class AddressBean {
     }
 
     /**
-     * Do this the easy way.
+     * <p>Do this the easy way.
      * @return the encryption type as a string
      * @since 0.9.66
      */
@@ -340,7 +340,7 @@ public class AddressBean {
     }
 
     /**
-     * Gets a property value for this address entry.
+     * <p>Gets a property value for this address entry.
      * @param p the property key
      * @return non-null, "" if not found
      * @since 0.8.7, package private since 0.9.66
@@ -352,7 +352,7 @@ public class AddressBean {
     }
 
     /**
-     * Parse a date property from the bean map.
+     * <p>Parse a date property from the bean map.
      *
      * @param key the property key
      * @return the formatted date
@@ -368,7 +368,7 @@ public class AddressBean {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the string to translate
      * @return the translated string
@@ -376,7 +376,7 @@ public class AddressBean {
     private static String _t(String s) {return Messages.getString(s);}
 
     /**
-     * Translate a string with one parameter.
+     * <p>Translate a string with one parameter.
      *
      * @param s the string to translate
      * @param o the value substituted for the {0} placeholder in s
@@ -385,7 +385,7 @@ public class AddressBean {
     private static String _t(String s, Object o) {return Messages.getString(s, o);}
 
     /**
-     * Translate a string with two parameters.
+     * <p>Translate a string with two parameters.
      *
      * @param s the string to translate
      * @param o the first parameter

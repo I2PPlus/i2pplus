@@ -8,20 +8,20 @@ import net.i2p.router.web.ContextHelper;
 import net.i2p.router.web.HelperBase;
 
 /**
- * Handler to deal with reseed requests.
+ * <p>Handler to deal with reseed requests.
  */
 public class ReseedHandler extends HelperBase {
-    /** The session the reseed request arrives on. */
+    /** <p>The session the reseed request arrives on. */
     private HttpSession _session;
 
     /**
-     * Uses the current console router context.
+     * <p>Uses the current console router context.
      */
     public ReseedHandler() {
         this(ContextHelper.getContext(null));
     }
     /**
-     * Binds the handler to the router context owning the reseed checker.
+     * <p>Binds the handler to the router context owning the reseed checker.
      *
      * @param ctx the router context whose reseed checker this handler triggers
      */
@@ -30,7 +30,7 @@ public class ReseedHandler extends HelperBase {
     }
 
     /**
-     * For form validation.
+     * <p>For form validation.
      *
      * @param session the console session holding the nonce to validate later
      * @since 0.9.69
@@ -38,7 +38,7 @@ public class ReseedHandler extends HelperBase {
     public void storeSession(HttpSession session) { _session = session; }
 
     /**
-     * StoreSession MUST be called first.
+     * <p>StoreSession MUST be called first.
      *
      * @param nonce the submitted nonce, matched against the session and then the
      * system property; a null value is ignored
@@ -60,7 +60,7 @@ public class ReseedHandler extends HelperBase {
         }
     }
 
-    /** Starts a reseed when the form asks for one. */
+    /** <p>Starts a reseed when the form asks for one. */
     private void requestReseed() {
         _context.netDb().reseedChecker().requestReseed();
     }

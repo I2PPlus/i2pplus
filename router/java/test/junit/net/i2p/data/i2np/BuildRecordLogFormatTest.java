@@ -12,20 +12,20 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Build and lookup log text. The router log audit found the IBGW / OBEP
+ * <p>Build and lookup log text. The router log audit found the IBGW / OBEP
  * shorthands in build records and whole search keys at INFO in lookup
  * messages, both of which hide what a reader is looking for.
  */
 public class BuildRecordLogFormatTest {
 
     /**
-     * Runs the checks on how a build record and a lookup message render in the
+     * <p>Runs the checks on how a build record and a lookup message render in the
      * router log.
      */
     public BuildRecordLogFormatTest() {
     }
 
-    /** The hop role has to be readable without knowing the transport jargon. */
+    /** <p>The hop role has to be readable without knowing the transport jargon. */
     @Test
     public void roleNamesTheHopInPlainWords() {
         assertEquals("inbound gateway", BuildRequestRecord.role(true, false));
@@ -33,7 +33,7 @@ public class BuildRecordLogFormatTest {
         assertEquals("middle hop", BuildRequestRecord.role(false, false));
     }
 
-    /** A lease-set key is a destination: 8 base32 characters, bracketed. */
+    /** <p>A lease-set key is a destination: 8 base32 characters, bracketed. */
     @Test
     public void leaseSetKeyIsTruncatedToEightBase32Characters() {
         Hash key = hash(1);
@@ -41,7 +41,7 @@ public class BuildRecordLogFormatTest {
                      DatabaseLookupMessage.shortKey(DatabaseLookupMessage.Type.LS, key));
     }
 
-    /** A router-info key is a router hash: 6 base64 characters, bracketed. */
+    /** <p>A router-info key is a router hash: 6 base64 characters, bracketed. */
     @Test
     public void routerInfoKeyIsTruncatedToSixBase64Characters() {
         Hash key = hash(2);
@@ -49,7 +49,7 @@ public class BuildRecordLogFormatTest {
                      DatabaseLookupMessage.shortKey(DatabaseLookupMessage.Type.RI, key));
     }
 
-    /** Whatever the log level, the message dump must not carry the whole key. */
+    /** <p>Whatever the log level, the message dump must not carry the whole key. */
     @Test
     public void toStringOmitsTheFullSearchKey() {
         DatabaseLookupMessage msg = new DatabaseLookupMessage(I2PAppContext.getGlobalContext());
@@ -61,7 +61,7 @@ public class BuildRecordLogFormatTest {
         assertFalse("the full search key must not be logged: " + s, s.contains(key.toBase64()));
     }
 
-    /** The full key is still available, in its own DEBUG-only dump. */
+    /** <p>The full key is still available, in its own DEBUG-only dump. */
     @Test
     public void keyStringCarriesTheFullSearchKey() {
         DatabaseLookupMessage msg = new DatabaseLookupMessage(I2PAppContext.getGlobalContext());
@@ -74,7 +74,7 @@ public class BuildRecordLogFormatTest {
     }
 
     /**
-     * One record is one continuation line: the cipher, the role and both tunnel
+     * <p>One record is one continuation line: the cipher, the role and both tunnel
      * ids fit together inside the line limit, so a caller that already has a
      * subject line spends two lines on a build, not three.
      */
@@ -92,7 +92,7 @@ public class BuildRecordLogFormatTest {
         assertTrue("the record line stays inside the limit: " + s.length(), s.length() <= 100);
     }
 
-    /** An outbound endpoint has no next tunnel id, and says so by omission. */
+    /** <p>An outbound endpoint has no next tunnel id, and says so by omission. */
     @Test
     public void outboundEndpointRecordOmitsTheNextTunnelId() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
@@ -104,7 +104,7 @@ public class BuildRecordLogFormatTest {
     }
 
     /**
-     * A hash with a known, distinct value, so the truncations and the full
+     * <p>A hash with a known, distinct value, so the truncations and the full
      * encodings can be told apart.
      *
      * @param b byte value written to the first byte; the last byte gets b + 1, so

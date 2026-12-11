@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pending next-hop lookup stale-window calculation used by
+ * <p>Tests the pending next-hop lookup stale-window calculation used by
  * {@link net.i2p.router.tunnel.pool.BuildHandler#drainPendingLookups}: the window must fit inside the
  * share of the originator's build request timeout a lookup is allowed to spend,
  * with a fallback when the arguments are degenerate.
@@ -15,12 +15,12 @@ import org.junit.Test;
 public class BuildHandlerPendingLookupTest {
 
     /**
-     * A share of 100% leaves the window as it was before the share existed, so
+     * <p>A share of 100% leaves the window as it was before the share existed, so
      * the pins below are about the stale window and not about the share.
      */
     private static final int FULL_SHARE = 100;
 
-    /** The share the router ships with. */
+    /** <p>The share the router ships with. */
     private static final int SHARE = BuildHandler.DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT;
 
     @Test
@@ -55,7 +55,7 @@ public class BuildHandlerPendingLookupTest {
     }
 
     /**
-     * At the shipped share a queued lookup is discarded once it can no longer
+     * <p>At the shipped share a queued lookup is discarded once it can no longer
      * finish inside the budget the join path has already promised to give up at.
      * A queue entry held past that point is drained into a build whose request we
      * have already rejected, which is what {@code tunnel.dropLookupStale} counts.

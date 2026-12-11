@@ -21,7 +21,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 /**
- * A "minimal perfect hash" for Strings. After construction with an array of <em>n</em> unique
+ * <p>A "minimal perfect hash" for Strings. After construction with an array of <em>n</em> unique
  * non-null strings, an instance of this class will return a unique hash value <em>h</em> (0 &lt;= h
  * &lt; n) for any string <em>s</em> in the array. A negative has value will typically be returned
  * for a string that is not in the array.
@@ -44,7 +44,7 @@ public class PerfectStringHash implements Hash<String> {
     // statics
 
     /**
-     * Comparator used to order the supplied string array. Hashcodes take priority, we will do a
+     * <p>Comparator used to order the supplied string array. Hashcodes take priority, we will do a
      * binary search on those. Otherwise, lengths take priority over character ordering because the
      * hash algorithm prefers to compare lengths, it's faster.
      */
@@ -63,7 +63,7 @@ public class PerfectStringHash implements Hash<String> {
             };
 
     /**
-     * Builds a (typically v. small) decision tree for distinguishing strings that share the same
+     * <p>Builds a (typically v. small) decision tree for distinguishing strings that share the same
      * hash value.
      *
      * @param values the string values to distinguish
@@ -130,27 +130,27 @@ public class PerfectStringHash implements Hash<String> {
 
     // fields
 
-    /** The hashcodes of the supplied strings. */
+    /** <p>The hashcodes of the supplied strings. */
     private final int[] hashes;
 
     /**
-     * Stores two ints for every string, an offset into the pivot array (-1 if not necessary) and
+     * <p>Stores two ints for every string, an offset into the pivot array (-1 if not necessary) and
      * the depth of the decision tree that is rooted there.
      */
     private final int[] offsets;
 
     /**
-     * Stores two ints for every decision, the index at which a character comparison needs to be
+     * <p>Stores two ints for every decision, the index at which a character comparison needs to be
      * made, followed by the character value to be compared against; or -1 to indicate a length
      * comparison, followed by the length to be compared against.
      */
     private final int[] pivots;
 
-    /** Cache a range object which indicates the range of hash values generated. */
+    /** <p>Cache a range object which indicates the range of hash values generated. */
     private final HashRange range;
 
     /**
-     * Constructs a minimal perfect string hashing over the supplied strings.
+     * <p>Constructs a minimal perfect string hashing over the supplied strings.
      *
      * @param values an array of unique non-null strings that will be reordered such that <code>
      *               hash(values[i]) == i</code>.
@@ -248,7 +248,7 @@ public class PerfectStringHash implements Hash<String> {
     }
 
     /**
-     * Generates a hashcode for the supplied string.
+     * <p>Generates a hashcode for the supplied string.
      *
      * @param value any string, not null
      * @return a minimal hashcode for the supplied string, or -1

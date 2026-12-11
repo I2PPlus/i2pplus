@@ -20,7 +20,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
 
 /**
- * Helper for the transport tuning page (tuning.jsp).
+ * <p>Helper for the transport tuning page (tuning.jsp).
  * Renders tunable param tables with inline SVG sparklines.
  *
  * @since 0.9.70+
@@ -28,27 +28,27 @@ import net.i2p.stat.RateStat;
 public class TuningHelper extends HelperBase {
 
     /**
-     * No CSRF nonce set yet, so the rendered form would carry an empty hidden field
+     * <p>No CSRF nonce set yet, so the rendered form would carry an empty hidden field
      * until {@link #setNonce} is called.
      */
     public TuningHelper() {}
 
-    /** Width of a sparkline graph, in pixels. */
+    /** <p>Width of a sparkline graph, in pixels. */
     private static final int SPARK_W = 140;
-    /** Height of a sparkline graph, in pixels. */
+    /** <p>Height of a sparkline graph, in pixels. */
     private static final int SPARK_H = 36;
-    /** Nonce proving the tuner form came from this router. */
+    /** <p>Nonce proving the tuner form came from this router. */
     private String _nonce;
 
     /**
-     * Records the CSRF nonce embedded in the rendered tuning form.
+     * <p>Records the CSRF nonce embedded in the rendered tuning form.
      * @param nonce the console CSRF nonce to embed in the hidden field of the
      *              rendered tuning form
      */
     public void setNonce(String nonce) { _nonce = nonce; }
 
     /**
-     * Param name to human label. Package-private so the conformance test can
+     * <p>Param name to human label. Package-private so the conformance test can
      * verify the two maps stay in step; see {@code TuningHelperParamConformanceTest},
      * which lives in the test tree and so is not on the javadoc classpath.
      */
@@ -202,7 +202,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Param name to console description, at most 70 characters since it renders
+     * <p>Param name to console description, at most 70 characters since it renders
      * beside its control in the tuning page. Package-visible for the same
      * reason as {@link #DISPLAY_NAMES}.
      */
@@ -355,7 +355,7 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("router.defaultProcessingTimeThrottle", _x("Max average message delay before rejecting transit (ms)."));
     }
 
-    /** Subsystems in the order the tuner page displays them, alphabetical. */
+    /** <p>Subsystems in the order the tuner page displays them, alphabetical. */
     private static final String[] SUBSYSTEM_ORDER = {
         Tuner.SUB_CONGESTION,
         Tuner.SUB_CRYPTO,
@@ -369,7 +369,7 @@ public class TuningHelper extends HelperBase {
         Tuner.SUB_TRANSPORT
     };
 
-    /** Single-word section heading for each subsystem. */
+    /** <p>Single-word section heading for each subsystem. */
     private static final Map<String, String> SECTION_LABELS = new LinkedHashMap<>();
     static {
         SECTION_LABELS.put(Tuner.SUB_TRANSPORT, _x("Transport"));
@@ -385,7 +385,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Main content: editable tables of tunable params with sparklines.
+     * <p>Main content: editable tables of tunable params with sparklines.
      * @return the tuning tables as HTML, or a notice if auto-tuning is unavailable
      */
     public String getTuning() {
@@ -543,7 +543,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Return a human-readable display name for a raw param name,
+     * <p>Return a human-readable display name for a raw param name,
      * falling back to the raw name if unmapped.
      * @param name the raw Tuner parameter name to look up
      * @return the display name
@@ -555,7 +555,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * The untuned value this parameter can actually hold.
+     * <p>The untuned value this parameter can actually hold.
      * <p>A range ceiling is sometimes derived from another parameter - the
      * resend-delay cap bounds the retransmit backoff ceiling - so a shipped
      * default can end up above the ceiling the derived band allows. Measuring
@@ -574,7 +574,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Render an inline SVG sparkline.
+     * <p>Render an inline SVG sparkline.
      * Diverging bar chart: center line = default value, bars in the single
      * tuner graph colour, above the line when tuned up and below when tuned
      * down. Newest sample on the left.
@@ -629,7 +629,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Escapes a value for display in HTML.
+     * <p>Escapes a value for display in HTML.
      *
      * @param s the text to escape
      * @return the text to show
@@ -640,7 +640,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Maps each Tuner subsystem metric identifier (as reported by
+     * <p>Maps each Tuner subsystem metric identifier (as reported by
      * {@link Tuner.SubsystemScore#details}) to the stat that backs it and a
      * value format, so ring tooltips can show live values. Metrics with no
      * backing stat are absent and omitted from the tooltip - a bare
@@ -695,7 +695,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Format one metric value for a ring tooltip.
+     * <p>Format one metric value for a ring tooltip.
      *
      * @param format one of "ms", "pct", "pct1000", "count", "num"
      * @param avg the 1-minute average event value
@@ -720,7 +720,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Resolve a subsystem's metric identifiers to tooltip lines carrying each
+     * <p>Resolve a subsystem's metric identifiers to tooltip lines carrying each
      * stat's live value, e.g. "{@code jobQueue.jobLag}: 12ms". Metrics with no mapping
      * or no stat are skipped. Returns null when nothing resolves, so the ring
      * simply gets no tooltip instead of an identifier list.
@@ -748,7 +748,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Render the subsystem ring chart dashboard.
+     * <p>Render the subsystem ring chart dashboard.
      * Returns an HTML div with a grid of SVG ring charts, one per subsystem.
      * NaN-scored subsystems show a gray "collecting..." ring.
      *
@@ -784,7 +784,7 @@ public class TuningHelper extends HelperBase {
     }
 
     /**
-     * Get the SSU transport tuner instance.
+     * <p>Get the SSU transport tuner instance.
      *
      * @return the UDPTransport's Tuner, or null
      */

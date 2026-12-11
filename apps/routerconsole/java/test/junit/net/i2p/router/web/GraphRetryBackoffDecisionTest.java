@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for the retry delay applied to a rate whose graph listener failed to start.
+ * <p>Tests for the retry delay applied to a rate whose graph listener failed to start.
  *
  * <p>The fault these pin down is the one that took out every persistent graph at once: the
  * temporary file the RRD backends shared was owned by another user, so each of the 33 rates failed
@@ -21,13 +21,14 @@ import org.junit.Test;
 public class GraphRetryBackoffDecisionTest {
 
     /**
-     * Holds no state of its own; the retry schedule it checks is a static decision function.
+     * <p>Holds no state of its own; the retry schedule it checks is a static decision function.
      */
     public GraphRetryBackoffDecisionTest() {}
 
     ///////////// retryDelayMs
 
     /**
+     * <p>
      * The first retry comes round on the next sync tick, so a fault that clears inside a minute or
      * two - the scratch path held by another user, a filesystem briefly full - never reaches the
      * operator as a lost graph.
@@ -38,7 +39,7 @@ public class GraphRetryBackoffDecisionTest {
     }
 
     /**
-     * A zero or negative attempt count is not a thing the caller can legitimately pass, and the
+     * <p>A zero or negative attempt count is not a thing the caller can legitimately pass, and the
      * delay must still be a sync period rather than zero: a zero delay would re-attempt the rate on
      * every tick of the sync task, which is the log spam the backoff exists to prevent.
      */
@@ -49,6 +50,7 @@ public class GraphRetryBackoffDecisionTest {
     }
 
     /**
+     * <p>
      * The delay grows geometrically, so a rate that stays broken is asked again rarely enough that
      * its error line stays readable.
      */
@@ -64,7 +66,7 @@ public class GraphRetryBackoffDecisionTest {
     }
 
     /**
-     * The delay never exceeds the ceiling, whatever the attempt count, and never falls below one
+     * <p>The delay never exceeds the ceiling, whatever the attempt count, and never falls below one
      * sync period, whatever the count. The ceiling is what keeps a permanently broken rate quiet;
      * the floor is what keeps a retry from being scheduled in the past.
      */

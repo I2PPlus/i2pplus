@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * RRD primitive type for handling matrices of double values.
+ * <p>RRD primitive type for handling matrices of double values.
  *
  * <p>This class provides methods to store and retrieve two-dimensional matrices of double values in
  * RRD files. It organizes data in a row-column format and provides efficient access to individual
@@ -12,15 +12,15 @@ import java.io.IOException;
  * @param <U> The type of RrdUpdater this primitive belongs to
  */
 class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
-    /** Label used when describing a matrix in text. */
+    /** <p>Label used when describing a matrix in text. */
     private static final String LENGTH = ", length=";
-    /** Rows in the matrix. */
+    /** <p>Rows in the matrix. */
     private final int rows;
-    /** Columns in the matrix. */
+    /** <p>Columns in the matrix. */
     private final int columns;
 
     /**
-     * Allocate a row x column matrix of doubles in the updater's backend storage.
+     * <p>Allocate a row x column matrix of doubles in the updater's backend storage.
      *
      * @param updater the updater whose allocator and backend back this primitive
      * @param row the number of rows in the matrix
@@ -37,7 +37,7 @@ class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Stores one value at the given matrix position.
+     * <p>Stores one value at the given matrix position.
      *
      * @param column the zero-based column index
      * @param index the zero-based row index
@@ -49,7 +49,7 @@ class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Stores one value in each of the next count rows of a column.
+     * <p>Stores one value in each of the next count rows of a column.
      *
      * @param column the zero-based column index
      * @param index the zero-based row index at which to start writing
@@ -71,7 +71,7 @@ class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Stores a column of values, one per consecutive row.
+     * <p>Stores a column of values, one per consecutive row.
      *
      * @param column the zero-based column index
      * @param index the zero-based row index at which to start writing
@@ -93,7 +93,7 @@ class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Reads one value from the given matrix position.
+     * <p>Reads one value from the given matrix position.
      *
      * @param column the zero-based column index
      * @param index the zero-based row index, which must be less than the row count
@@ -106,7 +106,7 @@ class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Reads a run of values from one column, one per consecutive row.
+     * <p>Reads a run of values from one column, one per consecutive row.
      *
      * @param column the zero-based column index
      * @param index the zero-based row index at which to start reading
@@ -125,7 +125,7 @@ class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Return how many columns the matrix holds.
+     * <p>Return how many columns the matrix holds.
      * @return number of columns
      */
     public int getColumns() {
@@ -133,7 +133,7 @@ class RrdDoubleMatrix<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Return how many rows the matrix holds.
+     * <p>Return how many rows the matrix holds.
      * @return number of rows
      */
     public int getRows() {

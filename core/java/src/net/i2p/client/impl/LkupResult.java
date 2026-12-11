@@ -3,18 +3,18 @@ package net.i2p.client.impl;
 import net.i2p.client.LookupResult;
 import net.i2p.data.Destination;
 
-/** Return value of {@link net.i2p.client.I2PSession#lookupDest2}. */
+/** <p>Return value of {@link net.i2p.client.I2PSession#lookupDest2}. */
 public class LkupResult implements LookupResult {
 
-    /** Result code from the lookup. */
+    /** <p>Result code from the lookup. */
     private final int _code;
-    /** The destination found, null if there was none. */
+    /** <p>The destination found, null if there was none. */
     private final Destination _dest;
-    /** Nonce echoed back to the requester. */
+    /** <p>Nonce echoed back to the requester. */
     private final int _nonce;
 
     /**
-     * Lkup result.
+     * <p>Lkup result.
      *
      * @param code the LookupResult result code: zero on success, nonzero on failure
      * @param dest the destination the lookup resolved to, null when it failed
@@ -24,7 +24,7 @@ public class LkupResult implements LookupResult {
     }
 
     /**
-     * Holds the deferred result code, carrying only the nonce of the pending reply.
+     * <p>Holds the deferred result code, carrying only the nonce of the pending reply.
      * @param nonce the nonce to carry on the deferred reply
      */
     LkupResult(int nonce) {
@@ -32,7 +32,7 @@ public class LkupResult implements LookupResult {
     }
 
     /**
-     * Full constructor.
+     * <p>Full constructor.
      *
      * @param code zero for success, nonzero for failure, or
      *             RESULT_DEFERRED for a reply still pending
@@ -47,7 +47,7 @@ public class LkupResult implements LookupResult {
     }
 
     /**
-     * Result code of the lookup.
+     * <p>Result code of the lookup.
      * @return zero for success, nonzero for failure
      */
     @Override
@@ -56,7 +56,7 @@ public class LkupResult implements LookupResult {
     }
 
     /**
-     * Destination found by the lookup.
+     * <p>Destination found by the lookup.
      * @return the destination on success, null on failure
      */
     @Override
@@ -64,7 +64,7 @@ public class LkupResult implements LookupResult {
         return _dest;
     }
 
-    /** For async calls only. Nonce will be non-zero. Callback called later with final result and same nonce. */
+    /** <p>For async calls only. Nonce will be non-zero. Callback called later with final result and same nonce. */
     @Override
     public int getNonce() {
         return _nonce;

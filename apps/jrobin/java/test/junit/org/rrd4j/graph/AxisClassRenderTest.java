@@ -21,7 +21,7 @@ import org.rrd4j.core.Sample;
 import static org.junit.Assert.*;
 
 /**
- * Tests that the axis keeps its own class when a real graph is rendered.
+ * <p>Tests that the axis keeps its own class when a real graph is rendered.
  *
  * <p>The MRTG-style value axis draws each label and its gridline together, so the last gridline
  * comes out immediately in front of the plot box and the two axis container lines, with nothing
@@ -45,11 +45,11 @@ public class AxisClassRenderTest {
     private static final int ROWS = 120;
     private static final long END = 1_700_000_000L;
 
-    /** The console's grid colours: an alpha of 30/200 turns into the theme's minor/major rules. */
+    /** <p>The console's grid colours: an alpha of 30/200 turns into the theme's minor/major rules. */
     private static final Color GRID_COLOR = new Color(244, 244, 190, 30);
     private static final Color MGRID_COLOR = new Color(200, 200, 0, 50);
 
-    /** The console's grid stroke: 1px, round caps, dotted - the shape that becomes class="dash". */
+    /** <p>The console's grid stroke: 1px, round caps, dotted - the shape that becomes class="dash". */
     private static final Stroke GRID_STROKE = new BasicStroke(
             1, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] {1, 1}, 0);
 
@@ -57,7 +57,7 @@ public class AxisClassRenderTest {
     private String path;
 
     /**
-     * Creates an in-memory RRD holding a steadily rising series. The values themselves are
+     * <p>Creates an in-memory RRD holding a steadily rising series. The values themselves are
      * irrelevant to the axis; the graph only has to draw its grid and its bounding box.
      *
      * @throws IOException if the RRD cannot be created
@@ -83,7 +83,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * Delete the generated test files.
+     * <p>Delete the generated test files.
      *
      * @throws IOException if the RRD cannot be closed
      */
@@ -95,7 +95,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * Render a graph to an SVG string.
+     * <p>Render a graph to an SVG string.
      *
      * @param w graph width in pixels
      * @param h graph height in pixels
@@ -125,7 +125,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * Extract the SVG group with the given CSS class.
+     * <p>Extract the SVG group with the given CSS class.
      *
      * @param svg the rendered SVG text to search
      * @param cssClass the group's class
@@ -142,7 +142,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * Count the rendered lines in the SVG.
+     * <p>Count the rendered lines in the SVG.
      *
      * @param svg the rendered SVG text to scan
      * @return the number of {@code <line>} elements it contains
@@ -154,7 +154,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * The regression: on the sizes that draw an MRTG axis the axis must come back in its own
+     * <p>The regression: on the sizes that draw an MRTG axis the axis must come back in its own
      * group. The classed gridline drawn last used to take the whole run, axis included, so the
      * bounding box rendered as a dashed gridline instead of a solid edge.
      *
@@ -178,7 +178,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * Below the threshold the console draws a plain axis, whose labels separate the gridlines
+     * <p>Below the threshold the console draws a plain axis, whose labels separate the gridlines
      * from the axis. The axis must hold there too - the class must not depend on graph size.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
@@ -190,7 +190,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * Guards the fixture: without a classed gridline immediately in front of the axis nothing is
+     * <p>Guards the fixture: without a classed gridline immediately in front of the axis nothing is
      * at stake, and the test above would pass whatever the grouping did. The plot box edges are
      * groupless lines, so if they sit between the last gridline group and the axis with nothing
      * but lines in between, all three were consecutive when the document was written - which is
@@ -214,7 +214,7 @@ public class AxisClassRenderTest {
     }
 
     /**
-     * A short prefix of the rendered SVG, for failure messages.
+     * <p>A short prefix of the rendered SVG, for failure messages.
      *
      * @param svg the rendered SVG text to truncate
      * @return the first 600 characters, or the whole text if it is shorter

@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.Test;
 
 /**
- * The rate limit on the banlisted-next-peer rejection line.
+ * <p>The rate limit on the banlisted-next-peer rejection line.
  * <p>
  * A starved pool rejects hundreds of builds a minute, all identical, and the
  * limit folds them into one line per interval. Build replies are handled on
@@ -25,21 +25,21 @@ import org.junit.Test;
  */
 public class BanDropRateLimitTest {
 
-    /** The interval the production code uses, in ms. */
+    /** <p>The interval the production code uses, in ms. */
     private static final long INTERVAL = 60_000L;
 
-    /** A time well past the epoch, so the first rejection is always due. */
+    /** <p>A time well past the epoch, so the first rejection is always due. */
     private static final long T0 = 1_700_000_000_000L;
 
-    /** Threads and calls per thread for the contention case. */
+    /** <p>Threads and calls per thread for the contention case. */
     private static final int THREADS = 8;
     private static final int CALLS = 500;
 
-    /** Runs the rate-limit cases; it holds no state. */
+    /** <p>Runs the rate-limit cases; it holds no state. */
     public BanDropRateLimitTest() {}
 
     /**
-     * The first rejection after the interval opens a line, and reports one
+     * <p>The first rejection after the interval opens a line, and reports one
      * rejection.
      */
     @Test
@@ -50,7 +50,7 @@ public class BanDropRateLimitTest {
     }
 
     /**
-     * Rejections inside the interval are counted only - no line, and the tally
+     * <p>Rejections inside the interval are counted only - no line, and the tally
      * keeps growing so the next line can report them.
      */
     @Test
@@ -65,7 +65,7 @@ public class BanDropRateLimitTest {
     }
 
     /**
-     * The line after the interval reports every rejection folded into it, and the
+     * <p>The line after the interval reports every rejection folded into it, and the
      * tally starts over for the next window.
      */
     @Test
@@ -83,7 +83,7 @@ public class BanDropRateLimitTest {
     }
 
     /**
-     * Exactly one thread may open a line for one interval, however many threads
+     * <p>Exactly one thread may open a line for one interval, however many threads
      * handle a rejection at the same instant. A read-then-write claim lets two
      * through, and the log then carries the same line twice.
      *
@@ -132,7 +132,7 @@ public class BanDropRateLimitTest {
     }
 
     /**
-     * No rejection is lost from the tally across intervals: every call is either
+     * <p>No rejection is lost from the tally across intervals: every call is either
      * counted or reported on a line, and the two add up to the number of calls.
      *
      * @throws Exception if a worker thread fails or does not finish

@@ -11,7 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests that a Tuner parameter reverts to a value its own range can hold.
+ * <p>Tests that a Tuner parameter reverts to a value its own range can hold.
  * <p>A parameter's range is not fixed: it is recomputed from live conditions -
  * the bandwidth share a throttle is sized against, the ceiling another parameter
  * tuned to. A default that was inside the band when the parameter was written can
@@ -26,18 +26,18 @@ import org.junit.Test;
  */
 public class TunerRevertTargetTest {
 
-    /** The range the live defect was measured under. */
+    /** <p>The range the live defect was measured under. */
     private static final int BAND_FLOOR = 1000;
-    /** See {@link #BAND_FLOOR}. */
+    /** <p>See {@link #BAND_FLOOR}. */
     private static final int BAND_CEILING = 2511;
-    /** The code default that no longer fits, as measured on a live router. */
+    /** <p>The code default that no longer fits, as measured on a live router. */
     private static final int OUT_OF_BAND_DEFAULT = 8000;
 
-    /** A context real enough to build a {@code SystemHealth} score from. */
+    /** <p>A context real enough to build a {@code SystemHealth} score from. */
     private static RouterContext _ctx;
 
     /**
-     * A health score is built from a live context's uptime and stats, so these
+     * <p>A health score is built from a live context's uptime and stats, so these
      * tests need the real thing rather than a mock.
      */
     @BeforeClass
@@ -47,16 +47,16 @@ public class TunerRevertTargetTest {
     }
 
     /**
-     * A parameter shaped like the live case: a code default above its ceiling, a
+     * <p>A parameter shaped like the live case: a code default above its ceiling, a
      * runtime value inside the band, and a rule that would otherwise leave the
      * value where it is.
      */
     private static class OutOfBandParam extends Tuner.BaseParam {
 
-        /** Every value pushed into the subsystem, in order. */
+        /** <p>Every value pushed into the subsystem, in order. */
         final List<Integer> _applied = new ArrayList<>();
 
-        /** The value the subsystem currently holds. */
+        /** <p>The value the subsystem currently holds. */
         int _current;
 
         /**
@@ -95,7 +95,7 @@ public class TunerRevertTargetTest {
     }
 
     /**
-     * A default inside its range reverts to the default itself - the clamp must
+     * <p>A default inside its range reverts to the default itself - the clamp must
      * not become a way of never reaching the default.
      */
     @Test
@@ -103,21 +103,21 @@ public class TunerRevertTargetTest {
         assertEquals(2000, Tuner.BaseParam.revertTarget(2000, BAND_FLOOR, BAND_CEILING));
     }
 
-    /** A default above the ceiling reverts to the ceiling. */
+    /** <p>A default above the ceiling reverts to the ceiling. */
     @Test
     public void aDefaultAboveTheCeilingRevertsToTheCeiling() {
         assertEquals(BAND_CEILING,
                      Tuner.BaseParam.revertTarget(OUT_OF_BAND_DEFAULT, BAND_FLOOR, BAND_CEILING));
     }
 
-    /** A default below the floor reverts to the floor. */
+    /** <p>A default below the floor reverts to the floor. */
     @Test
     public void aDefaultBelowTheFloorRevertsToTheFloor() {
         assertEquals(BAND_FLOOR, Tuner.BaseParam.revertTarget(3, BAND_FLOOR, BAND_CEILING));
     }
 
     /**
-     * A band with one value in it reverts to that value. A range collapsed to a
+     * <p>A band with one value in it reverts to that value. A range collapsed to a
      * single point by a scaling function is a degenerate case, not a licence to
      * write anything.
      */
@@ -128,7 +128,7 @@ public class TunerRevertTargetTest {
     }
 
     /**
-     * The behaviour the helper exists for: on a degraded router the parameter is
+     * <p>The behaviour the helper exists for: on a degraded router the parameter is
      * pushed to the bound nearest its default, and the out-of-band default is
      * never handed to the subsystem at all. Before the clamp, a degraded router
      * wrote 8,000 into a range ending at 2,511, the next cycle's clamp pulled it
@@ -154,7 +154,7 @@ public class TunerRevertTargetTest {
     }
 
     /**
-     * The same parameter on a healthy router moves once - the first tick putting
+     * <p>The same parameter on a healthy router moves once - the first tick putting
      * it inside the band - and adds nothing after that, so the clamp above is
      * about the revert path and not a new way of pinning a value.
      */
@@ -172,7 +172,7 @@ public class TunerRevertTargetTest {
     }
 
     /**
-     * A health score below {@code BaseParam.DEGRADED_THRESHOLD}, which is the
+     * <p>A health score below {@code BaseParam.DEGRADED_THRESHOLD}, which is the
      * state that triggers a revert to the factory default.
      *
      * @return a score of 0.1, usable by one parameter
@@ -187,7 +187,7 @@ public class TunerRevertTargetTest {
     }
 
     /**
-     * A health score comfortably above {@code BaseParam.DEGRADED_THRESHOLD}, so
+     * <p>A health score comfortably above {@code BaseParam.DEGRADED_THRESHOLD}, so
      * the revert path is not taken at all.
      *
      * @return a score of 0.9, usable by one parameter
@@ -202,7 +202,7 @@ public class TunerRevertTargetTest {
     }
 
     /**
-     * JUnit creates one instance per test method; the context is shared across
+     * <p>JUnit creates one instance per test method; the context is shared across
      * them and each test builds its own parameter and autotune state.
      */
     public TunerRevertTargetTest() {

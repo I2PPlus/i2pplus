@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
- * In-memory storage of buckets sorted by XOR metric from base (us)
+ * <p>In-memory storage of buckets sorted by XOR metric from base (us)
  * passed in via constructor.
  * This starts with one bucket covering the whole key space, and
  * may eventually be split to a max of number of bits in data type
@@ -41,15 +41,15 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * @since 0.9.2 in i2psnark, moved to core in 0.9.10
  */
 public class KBucketSet<T extends SimpleDataStructure> {
-    /** Logger for the routing table. */
+    /** <p>Logger for the routing table. */
     private final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The local node's key. */
+    /** <p>The local node's key. */
     private final T _us;
 
     /**
-     * The bucket list is locked by _bucketsLock, however the individual
+     * <p>The bucket list is locked by _bucketsLock, however the individual
      * buckets are not locked. Users may see buckets that have more than
      * the maximum k entries, or may have adds and removes silently fail
      * when they appear to succeed.
@@ -58,31 +58,31 @@ public class KBucketSet<T extends SimpleDataStructure> {
      */
     private final List<KBucket<T>> _buckets;
 
-    /** Calculator of the bucket range for a key. */
+    /** <p>Calculator of the bucket range for a key. */
     private final Range<T> _rangeCalc;
-    /** Trimmer deciding which entries to drop. */
+    /** <p>Trimmer deciding which entries to drop. */
     private final KBucketTrimmer<T> _trimmer;
 
     /**
-     * Locked for reading only when traversing all the buckets.
+     * <p>Locked for reading only when traversing all the buckets.
      * Locked for writing only when splitting a bucket.
      * Adds/removes/gets from individual buckets are not locked.
      */
     private final ReentrantReadWriteLock _bucketsLock = new ReentrantReadWriteLock(false);
 
-    /** Number of bits in a key. */
+    /** <p>Number of bits in a key. */
     private final int KEYSIZE_BITS;
-    /** Number of buckets in the set. */
+    /** <p>Number of buckets in the set. */
     private final int NUM_BUCKETS;
-    /** Entries one bucket holds. */
+    /** <p>Entries one bucket holds. */
     private final int BUCKET_SIZE;
-    /** B value from the kademlia paper. */
+    /** <p>B value from the kademlia paper. */
     private final int B_VALUE;
-    /** Factor scaling the bucket ranges. */
+    /** <p>Factor scaling the bucket ranges. */
     private final int B_FACTOR;
 
     /**
-     * Use the default trim strategy, which removes a random entry.
+     * <p>Use the default trim strategy, which removes a random entry.
      *
      * @param context the router context
      * @param us the local identity (typically a SHA1Hash or Hash)
@@ -98,7 +98,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Use the supplied trim strategy.
+     * <p>Use the supplied trim strategy.
      *
      * @param context the router context
      * @param us the local identity
@@ -126,18 +126,18 @@ public class KBucketSet<T extends SimpleDataStructure> {
         makeKey(new byte[us.length()]); // this verifies the zero-argument constructor
     }
 
-    /** Takes the read lock. */
+    /** <p>Takes the read lock. */
     private void getReadLock() {
         _bucketsLock.readLock().lock();
     }
 
-    /** Releases the read lock. */
+    /** <p>Releases the read lock. */
     private void releaseReadLock() {
         _bucketsLock.readLock().unlock();
     }
 
     /**
-     * Try to acquire the write lock.
+     * <p>Try to acquire the write lock.
      * @return true if the lock was acquired
      */
     private boolean getWriteLock() {
@@ -154,13 +154,13 @@ public class KBucketSet<T extends SimpleDataStructure> {
         return false;
     }
 
-    /** Releases the write lock. */
+    /** <p>Releases the write lock. */
     private void releaseWriteLock() {
         _bucketsLock.writeLock().unlock();
     }
 
     /**
-     * Add a peer to the appropriate bucket.
+     * <p>Add a peer to the appropriate bucket.
      * Will split the bucket if necessary.
      *
      * @param peer the router hash to insert
@@ -202,7 +202,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * No lock required.
+     * <p>No lock required.
      *
      * @param b the bucket to test
      * @return true if the bucket is over BUCKET_SIZE and its range covers more
@@ -215,7 +215,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Grabs the write lock.
+     * <p>Grabs the write lock.
      * Caller must NOT have the read lock.
      * The bucket should be splittable (range start != range end).
      *
@@ -233,7 +233,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Creates two or more new buckets. The old bucket is replaced and discarded.
+     * <p>Creates two or more new buckets. The old bucket is replaced and discarded.
      * <p>
      * Caller must hold write lock
      * The bucket should be splittable (range start != range end).
@@ -302,7 +302,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The current number of entries.
+     * <p>The current number of entries.
      *
      * @return total number of entries across all buckets
      */
@@ -320,7 +320,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Number of buckets in this set.
+     * <p>Number of buckets in this set.
      *
      * @return the bucket count
      * @since 0.9.71
@@ -335,7 +335,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The number of entries a single bucket holds before splitting.
+     * <p>The number of entries a single bucket holds before splitting.
      *
      * @return the per-bucket capacity
      * @since 0.9.71
@@ -343,7 +343,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     public int getBucketCapacity() {return BUCKET_SIZE;}
 
     /**
-     * The entry count of the fullest bucket, to spot eviction pressure.
+     * <p>The entry count of the fullest bucket, to spot eviction pressure.
      *
      * @return zero or more
      * @since 0.9.71
@@ -363,7 +363,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The key this set is rooted on; bucket ranges are bit positions of the
+     * <p>The key this set is rooted on; bucket ranges are bit positions of the
      * XOR distance from this key.
      *
      * @return non-null
@@ -372,7 +372,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     public T getRoot() {return _us;}
 
     /**
-     * The B value: the number of subranges the key space is split into at
+     * <p>The B value: the number of subranges the key space is split into at
      * the top level.
      *
      * @return one or more
@@ -381,7 +381,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     public int getBucketBValue() {return B_VALUE;}
 
     /**
-     * Snapshot of every bucket for the debug console, one row per bucket:
+     * <p>Snapshot of every bucket for the debug console, one row per bucket:
      * {index, bucket count, range begin, range end, key count, keys} as
      * strings. Ranges are bit positions of the XOR distance from the root
      * key. Keys are the entry keys' {@link #toString()} values, comma-separated,
@@ -414,7 +414,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Remove a peer from its bucket.
+     * <p>Remove a peer from its bucket.
      *
      * @param entry the peer to remove
      * @return true if removed
@@ -435,7 +435,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Clear all buckets.
+     * <p>Clear all buckets.
      *
      * @since 0.8.8
      */
@@ -452,7 +452,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Return all entries in all buckets.
+     * <p>Return all entries in all buckets.
      *
      * @return a copy in a new set
      */
@@ -470,7 +470,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * All entries in all buckets, excluding the specified entries.
+     * <p>All entries in all buckets, excluding the specified entries.
      *
      * @param toIgnore entries to exclude
      * @return a copy in a new set
@@ -482,7 +482,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Add all entries in all buckets to the provided collector.
+     * <p>Add all entries in all buckets to the provided collector.
      * <p>The read lock is held only long enough to copy the bucket references
      * out of the list, then released before the collector runs. Collectors do
      * netDb, banlist and profile lookups, so holding the lock across the pass
@@ -509,7 +509,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The keys closest to us.
+     * <p>The keys closest to us.
      * Returned list will never contain us.
      *
      * @param max maximum number of keys to return
@@ -520,7 +520,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The keys closest to us.
+     * <p>The keys closest to us.
      * Returned list will never contain us.
      *
      * @param max maximum number of keys to return
@@ -553,7 +553,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The keys closest to the key.
+     * <p>The keys closest to the key.
      * Returned list will never contain us.
      *
      * @param key the target key
@@ -565,7 +565,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The keys closest to the key.
+     * <p>The keys closest to the key.
      * Returned list will never contain us.
      *
      * @param key the target key
@@ -611,7 +611,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The bucket number (NOT the range number) that the xor of the key goes in
+     * <p>The bucket number (NOT the range number) that the xor of the key goes in
      * Caller must hold read lock.
      *
      * @param key the key whose bucket is wanted
@@ -637,7 +637,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Returned list is a copy of the bucket list, closest first,
+     * <p>Returned list is a copy of the bucket list, closest first,
      * with the actual buckets (not a copy).
      * <p>
      * Primarily for testing. You shouldn't ever need to get all the buckets.
@@ -655,7 +655,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The bucket that the xor of the key goes in
+     * <p>The bucket that the xor of the key goes in
      * Caller must hold read lock.
      *
      * @param key the key whose bucket is wanted
@@ -670,7 +670,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The bucket number that contains this range number
+     * <p>The bucket number that contains this range number
      * Caller must hold read lock or write lock.
      *
      * @param range the range number whose bucket is wanted
@@ -696,7 +696,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Builds the initial bucket list.
+     * <p>Builds the initial bucket list.
      *
      * @return the new buckets
      */
@@ -708,7 +708,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Builds one bucket covering a range.
+     * <p>Builds one bucket covering a range.
      *
      * @param start the first bit of the range
      * @param end the last bit of the range
@@ -721,7 +721,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * The number of bits minus 1 (range number) for the xor of the key.
+     * <p>The number of bits minus 1 (range number) for the xor of the key.
      * Package private for testing only. Others shouldn't need this.
      *
      * @param key the router hash whose bucket range is wanted
@@ -732,7 +732,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * For every bucket that hasn't been updated in this long,
+     * <p>For every bucket that hasn't been updated in this long,
      * or isn't close to full,
      * generate a random key that would be a member of that bucket.
      * The returned keys may be searched for to "refresh" the buckets.
@@ -757,7 +757,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * For every bucket that hasn't been updated in this long,
+     * <p>For every bucket that hasn't been updated in this long,
      * or isn't close to full, generate a random key that would be a member
      * of that bucket, up to max keys. The closest bucket's key is always
      * first. The remaining buckets are visited in random order so a capped
@@ -799,7 +799,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * A copy of the entries of the bucket the given key belongs to.
+     * <p>A copy of the entries of the bucket the given key belongs to.
      *
      * @param key the key whose bucket entries are wanted
      * @return non-null, empty if the key is us or fits no bucket
@@ -818,7 +818,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Generate a random key to go within this bucket
+     * <p>Generate a random key to go within this bucket
      * Package private for testing only. Others shouldn't need this.
      *
      * @param bucket the bucket to pick a random key for
@@ -900,7 +900,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Make a new SimpleDataStructure from the data.
+     * <p>Make a new SimpleDataStructure from the data.
      *
      * @param data size &lt;= SDS length, else throws IAE,
      *             can be 1 bigger if top byte is zero
@@ -936,20 +936,20 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * Calculator of the bucket range for a key.
+     * <p>Calculator of the bucket range for a key.
      *
      * @param <T> the key type of the buckets
      */
     private static class Range<T extends SimpleDataStructure> {
-        /** B value from the kademlia paper. */
+        /** <p>B value from the kademlia paper. */
         private final int _bValue;
-        /** Our key as a big integer. */
+        /** <p>Our key as a big integer. */
         private final BigInteger _bigUs;
-        /** Cached range numbers, by key. */
+        /** <p>Cached range numbers, by key. */
         private final Map<T, Integer> _distanceCache;
 
         /**
-         * Builds the range calculator.
+         * <p>Builds the range calculator.
          *
          * @param us the local node's key
          * @param bValue the B value from the kademlia paper
@@ -961,7 +961,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
         }
 
         /**
-         * XOR distance range number for the given key — the B-aligned bucket
+         * <p>XOR distance range number for the given key — the B-aligned bucket
          * range containing the key's distance from us.
          * @param key the key to measure
          * @return the range number, or -1 for us
@@ -991,7 +991,7 @@ public class KBucketSet<T extends SimpleDataStructure> {
             return rv.intValue();
         }
 
-        /** Clears the cached range numbers. */
+        /** <p>Clears the cached range numbers. */
         public void clear() {
             synchronized (_distanceCache) {
                 _distanceCache.clear();
@@ -1000,17 +1000,17 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * For Collections.binarySearch.
+     * <p>For Collections.binarySearch.
      * getRangeBegin == getRangeEnd.
      *
      * @param <T> the key type of the bucket set
      */
     private static class DummyBucket<T extends SimpleDataStructure> implements KBucket<T> {
-        /** Range number of the dummy bucket. */
+        /** <p>Range number of the dummy bucket. */
         private final int r;
 
         /**
-         * Builds a dummy bucket for a range.
+         * <p>Builds a dummy bucket for a range.
          *
          * @param range the range number
          */
@@ -1068,13 +1068,13 @@ public class KBucketSet<T extends SimpleDataStructure> {
     }
 
     /**
-     * For Collections.binarySearch.
+     * <p>For Collections.binarySearch.
      * Returns equal for any overlap.
      *
      * @param <T> type of SimpleDataStructure objects being ordered
      */
     private static class BucketComparator<T extends SimpleDataStructure> implements Comparator<KBucket<T>>, Serializable {
-        /** Orders the buckets by their range. */
+        /** <p>Orders the buckets by their range. */
         private BucketComparator() {}
         @Override
         public int compare(KBucket<T> l, KBucket<T> r) {

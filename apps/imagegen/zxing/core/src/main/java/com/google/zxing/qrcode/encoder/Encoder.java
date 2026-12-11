@@ -31,11 +31,11 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
- * Encoder for QR codes.
+ * <p>Encoder for QR codes.
  */
 public final class Encoder {
 
-  /** Alphanumeric code table from JISX0510:2004 */
+  /** <p>Alphanumeric code table from JISX0510:2004 */
   private static final int[] ALPHANUMERIC_TABLE = {
       -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  // 0x00-0x0f
       -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  // 0x10-0x1f
@@ -45,15 +45,15 @@ public final class Encoder {
       25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, -1, -1, -1, -1, -1,  // 0x50-0x5f
   };
 
-  /** Default byte mode encoding */
+  /** <p>Default byte mode encoding */
   static final String DEFAULT_BYTE_MODE_ENCODING = "ISO-8859-1";
 
-  /** Private constructor for utility class */
+  /** <p>Private constructor for utility class */
   private Encoder() {
   }
 
   /**
-   * Scores a mask pattern by applying the four penalty rules and summing
+   * <p>Scores a mask pattern by applying the four penalty rules and summing
    * them; see Table 21 of JISX0510:2004 (p.45) for the details.
    *
    * @param matrix the masked symbol
@@ -67,7 +67,7 @@ public final class Encoder {
   }
 
   /**
-   * Encode the given content into a QR Code.
+   * <p>Encode the given content into a QR Code.
    *
    * @param content text to encode
    * @param ecLevel error correction level to use
@@ -80,7 +80,7 @@ public final class Encoder {
   }
 
   /**
-   * Encode content into a QR Code with hints for encoding options.
+   * <p>Encode content into a QR Code with hints for encoding options.
    *
    * @param content text to encode
    * @param ecLevel error correction level
@@ -192,7 +192,7 @@ public final class Encoder {
   }
 
   /**
-   * Decides the smallest version of QR code that will contain all of the provided data.
+   * <p>Decides the smallest version of QR code that will contain all of the provided data.
    *
    * @param ecLevel the required error-correction level
    * @param mode the data encoding mode
@@ -217,7 +217,7 @@ public final class Encoder {
   }
 
   /**
-   * Counts the bits needed to encode the content at a version.
+   * <p>Counts the bits needed to encode the content at a version.
    *
    * @param mode the encoding mode
    * @param headerBits the mode and length header
@@ -233,7 +233,7 @@ public final class Encoder {
   }
 
   /**
-   * -1 if there is no corresponding code in the table.
+   * <p>-1 if there is no corresponding code in the table.
    *
    * @param code the code point of the single character to look up in the alphanumeric table
    * @return the code point of the table used in alphanumeric mode or
@@ -246,7 +246,7 @@ public final class Encoder {
   }
 
   /**
-   * Selects the mode that encodes the given text in the fewest bits.
+   * <p>Selects the mode that encodes the given text in the fewest bits.
    *
    * @param content the text to encode, examined character by character to decide the mode
    * @return the mode that encodes {@code content} in the fewest bits
@@ -256,7 +256,7 @@ public final class Encoder {
   }
 
   /**
-   * Choose the best mode by examining the content. Note that 'encoding' is used as a hint;
+   * <p>Choose the best mode by examining the content. Note that 'encoding' is used as a hint;
    * if it is Shift_JIS, and the input is only double-byte Kanji, then we return {@link Mode#KANJI}.
    *
    * @param content the text to examine
@@ -290,7 +290,7 @@ public final class Encoder {
   }
 
   /**
-   * Checks whether the content is all double-byte Kanji.
+   * <p>Checks whether the content is all double-byte Kanji.
    *
    * @param content the text to check
    * @return true if Kanji encoding is the only option
@@ -316,7 +316,7 @@ public final class Encoder {
   }
 
   /**
-   * Picks the mask pattern with the lowest penalty.
+   * <p>Picks the mask pattern with the lowest penalty.
    *
    * @param bits the encoded data
    * @param ecLevel the level in use
@@ -345,7 +345,7 @@ public final class Encoder {
   }
 
   /**
-   * Picks the smallest version that fits the data.
+   * <p>Picks the smallest version that fits the data.
    *
    * @param numInputBits the bits to encode
    * @param ecLevel the level to fit within
@@ -363,7 +363,7 @@ public final class Encoder {
   }
 
   /**
-   * Whether the data fits in the version at this error-correction level.
+   * <p>Whether the data fits in the version at this error-correction level.
    *
    * @param numInputBits the number of data bits to fit
    * @param version the QR code version to test
@@ -385,7 +385,7 @@ public final class Encoder {
   }
 
   /**
-   * Terminate bits as described in 8.4.8 and 8.4.9 of JISX0510:2004 (p.24).
+   * <p>Terminate bits as described in 8.4.8 and 8.4.9 of JISX0510:2004 (p.24).
    *
    * @param numDataBytes the data section size in bytes, which sets the capacity at 8 bits each
    * @param bits the bit buffer the terminator and padding bits are appended to
@@ -419,7 +419,7 @@ public final class Encoder {
   }
 
   /**
-   * Get number of data bytes and number of error correction bytes for block id "blockID". Store
+   * <p>Get number of data bytes and number of error correction bytes for block id "blockID". Store
    * the result in "numDataBytesInBlock", and "numECBytesInBlock". See table 12 in 8.5.1 of
    * JISX0510:2004 (p.30)
    *
@@ -474,7 +474,7 @@ public final class Encoder {
   }
 
   /**
-   * Interleave "bits" with corresponding error correction bytes. On success, store the result in
+   * <p>Interleave "bits" with corresponding error correction bytes. On success, store the result in
    * "result". The interleave rule is complicated. See 8.6 of JISX0510:2004 (p.37) for details.
    *
    * @param bits the data codewords, which must hold exactly {@code numDataBytes}
@@ -554,7 +554,7 @@ public final class Encoder {
   }
 
   /**
-   * Generate the error correction bytes for one block of data, appending them to a copy
+   * <p>Generate the error correction bytes for one block of data, appending them to a copy
    * of the block and running Reed-Solomon encoding over the result.
    *
    * @param dataBytes data to encode
@@ -577,7 +577,7 @@ public final class Encoder {
   }
 
   /**
-   * Append mode info. On success, store the result in "bits".
+   * <p>Append mode info. On success, store the result in "bits".
    *
    * @param mode the encoding mode, whose four-bit indicator is written
    * @param bits the bit buffer the mode indicator is appended to
@@ -587,7 +587,7 @@ public final class Encoder {
   }
 
   /**
-   * Append length info. On success, store the result in "bits".
+   * <p>Append length info. On success, store the result in "bits".
    *
    * @param numLetters the character count, which must fit the mode and version's count field
    * @param version the QR version, which fixes the width of the character count field
@@ -604,6 +604,7 @@ public final class Encoder {
   }
 
   /**
+   * <p>
    * Append "bytes" in "mode" mode (encoding) into "bits". On success, store the result in "bits".
    *
    * @param content the text whose characters are encoded, read in whatever units the mode needs
@@ -636,7 +637,7 @@ public final class Encoder {
   }
 
   /**
-   * Append numeric mode bytes
+   * <p>Append numeric mode bytes
    *
    * @param content the digits to encode, packed three at a time wherever a run allows it
    * @param bits the bit buffer the packed digits are appended to
@@ -666,7 +667,7 @@ public final class Encoder {
   }
 
   /**
-   * Append alphanumeric mode bytes
+   * <p>Append alphanumeric mode bytes
    *
    * @param content the alphanumeric characters to encode, packed in pairs where a run allows
    * @param bits the bit buffer the packed characters are appended to
@@ -697,7 +698,7 @@ public final class Encoder {
   }
 
   /**
-   * Append 8-bit byte mode bytes
+   * <p>Append 8-bit byte mode bytes
    *
    * @param content the text to encode, first converted using {@code encoding}
    * @param bits the bit buffer the resulting bytes are appended to
@@ -718,7 +719,7 @@ public final class Encoder {
   }
 
   /**
-   * Append Kanji mode bytes
+   * <p>Append Kanji mode bytes
    *
    * @param content the Kanji text to encode, read as Shift_JIS
    * @param bits the bit buffer the encoded characters are appended to
@@ -755,7 +756,7 @@ public final class Encoder {
   }
 
   /**
-   * Appends the ECI header naming the character set.
+   * <p>Appends the ECI header naming the character set.
    *
    * @param eci the character set to name
    * @param bits the bits to append to

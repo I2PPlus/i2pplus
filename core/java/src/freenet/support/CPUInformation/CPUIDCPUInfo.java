@@ -1,13 +1,13 @@
 package freenet.support.CPUInformation;
 
 /**
- * Moved out of CPUID.java
+ * <p>Moved out of CPUID.java
  * Ref: http://en.wikipedia.org/wiki/CPUID
  * @since 0.8.7
  */
 class CPUIDCPUInfo implements CPUInfo {
     /**
-     * Constructor. Every answer is read from the static CPUID helpers, so an
+     * <p>Constructor. Every answer is read from the static CPUID helpers, so an
      * instance holds no state; one is created per support check.
      */
     CPUIDCPUInfo() {}
@@ -22,7 +22,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasSSE4A() {return (CPUID.getExtendedECXCPUFlags() & (1 << 6)) != 0;} //Extended ECX Bit 6
 
     /**
-     * Whether the CPU supports AVX.
+     * <p>Whether the CPU supports AVX.
      *
      * @return true iff the CPU supports the AVX instruction set.
      * @since 0.9.26
@@ -34,7 +34,7 @@ class CPUIDCPUInfo implements CPUInfo {
     }
 
     /**
-     * Whether the CPU supports AVX2.
+     * <p>Whether the CPU supports AVX2.
      *
      * @return true iff the CPU supports the AVX2 instruction set.
      * @since 0.9.26
@@ -42,7 +42,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasAVX2() {return (CPUID.getExtendedEBXFeatureFlags() & (1 << 5)) != 0;} //Extended EBX Feature Bit 5
 
     /**
-     * Does the CPU supports the AVX-512 Foundation instruction set?
+     * <p>Does the CPU supports the AVX-512 Foundation instruction set?
      *
      * Quote wikipedia:
      *
@@ -59,7 +59,7 @@ class CPUIDCPUInfo implements CPUInfo {
 
     /**
      *
-     * Intel Multi-Precision Add-Carry Instruction Extensions
+     * <p>Intel Multi-Precision Add-Carry Instruction Extensions
      * Available in Broadwell.
      * Unused until GMP 6.1.
      *
@@ -69,14 +69,14 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasADX() {return (CPUID.getExtendedEBXFeatureFlags() & (1 << 19)) != 0;} //Extended EBX Bit 19
 
     /**
-     * Trailing Bit Manipulation (AMD feature)
+     * <p>Trailing Bit Manipulation (AMD feature)
      * @return true iff the CPU supports TBM.
      * @since 0.9.26, broken before 0.9.35, fixed in 0.9.35
      */
     public boolean hasTBM() {return (CPUID.getExtendedECXCPUFlags() & (1 << 21)) != 0;} //Extended ECX Bit 21
 
     /**
-     * Whether the CPU supports AES.
+     * <p>Whether the CPU supports AES.
      *
      * @return true iff the CPU supports the AES-NI instruction set.
      * @since 0.9.14
@@ -84,7 +84,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasAES() {return (CPUID.getECXCPUFlags() & (1 << 25)) != 0;} //ECX Bit 25
 
     /**
-     * Whether the CPU supports 64-bit mode.
+     * <p>Whether the CPU supports 64-bit mode.
      *
      * @return true iff the CPU supports the 64-bit support
      * @since 0.9.26
@@ -92,7 +92,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasX64() {return (CPUID.getExtendedEDXCPUFlags() & (1 << 29)) != 0;} //Extended EDX Bit 29
 
     /**
-     * Whether the CPU supports BMI1.
+     * <p>Whether the CPU supports BMI1.
      *
      * @return true iff the CPU supports the BMI1 instruction set.
      * @since 0.9.26
@@ -100,7 +100,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasBMI1() {return (CPUID.getExtendedEBXFeatureFlags() & (1 << 3)) != 0;} // Extended EBX Feature Bit 3
 
     /**
-     * Whether the CPU supports BMI2.
+     * <p>Whether the CPU supports BMI2.
      *
      * @return true iff the CPU supports the BMI2 instruction set.
      * @since 0.9.26
@@ -108,7 +108,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasBMI2() {return (CPUID.getExtendedEBXFeatureFlags() & (1 << 8)) != 0;} // Extended EBX Feature Bit 8
 
     /**
-     * Whether the CPU supports FMA3.
+     * <p>Whether the CPU supports FMA3.
      *
      * @return true iff the CPU supports the FMA3 instruction set.
      * @since 0.9.26
@@ -116,7 +116,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasFMA3() {return (CPUID.getECXCPUFlags() & (1 << 12)) != 0;} // ECX Bit 12
 
     /**
-     * Whether the CPU supports MOVBE.
+     * <p>Whether the CPU supports MOVBE.
      *
      * @return true iff the CPU supports the MOVBE instruction set.
      * @since 0.9.26
@@ -124,7 +124,7 @@ class CPUIDCPUInfo implements CPUInfo {
     public boolean hasMOVBE() {return (CPUID.getECXCPUFlags() & (1 << 22)) != 0;} // ECX Bit 22
 
     /**
-     * Also known as LZCNT
+     * <p>Also known as LZCNT
      * @return true iff the CPU supports the ABM instruction set.
      * @since 0.9.26
      */

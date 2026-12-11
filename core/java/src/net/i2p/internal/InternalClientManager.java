@@ -3,14 +3,14 @@ package net.i2p.internal;
 import net.i2p.client.I2PSessionException;
 
 /**
- * A manager for the in-JVM I2CP message interface.
+ * <p>A manager for the in-JVM I2CP message interface.
  *
  * @since 0.8.3
  */
 public interface InternalClientManager {
 
     /**
-     * Connect to the router, receiving a message queue to talk to the router with.
+     * <p>Connect to the router, receiving a message queue to talk to the router with.
      *
      * @return the message queue for communicating with the router
      * @throws I2PSessionException if the router isn't ready

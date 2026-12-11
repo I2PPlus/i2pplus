@@ -48,18 +48,18 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Writes method documentation in HTML format.
+ * <p>Writes method documentation in HTML format.
  */
 public class MethodWriter extends AbstractExecutableMemberWriter {
 
     /**
-     * The index of the current field that is being documented at this point
+     * <p>The index of the current field that is being documented at this point
      * in time.
      */
     private ExecutableElement currentMethod;
 
     /**
-     * Construct a new MethodWriterImpl.
+     * <p>Construct a new MethodWriterImpl.
      *
      * @param writer the writer for the class that the methods belong to.\
      */
@@ -68,7 +68,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Construct a new MethodWriterImpl.
+     * <p>Construct a new MethodWriterImpl.
      *
      * @param writer the writer for the class that the methods belong to.
      * @param typeElement the class
@@ -78,7 +78,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Construct a new MethodWriterImpl.
+     * <p>Construct a new MethodWriterImpl.
      *
      * @param writer The writer for the class that the methods belong to.
      */
@@ -93,7 +93,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Build the method documentation.
+     * <p>Build the method documentation.
      *
      * @param detailsList the content to which the documentation will be added
      */
@@ -137,7 +137,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Builds the restricted method info.
+     * <p>Builds the restricted method info.
      *
      * @param target the content to which the documentation will be added
      */
@@ -146,7 +146,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Build the comments for the method.  Do nothing if
+     * <p>Build the comments for the method.  Do nothing if
      * {@link BaseOptions#noComment()} is set to true.
      *
      * @param methodContent the content to which the documentation will be added
@@ -164,7 +164,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Build the tag information.
+     * <p>Build the tag information.
      *
      * @param methodContent the content to which the documentation will be added
      */
@@ -341,7 +341,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Adds "overrides" or "specified by" information about a method (if appropriate)
+     * <p>Adds "overrides" or "specified by" information about a method (if appropriate)
      * into a definition list.
      *
      * @param writer         the writer for the element
@@ -392,7 +392,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Adds "implements" information for a method (if appropriate)
+     * <p>Adds "implements" information for a method (if appropriate)
      * into a definition list.
      *
      * @param writer  the writer for the method
@@ -435,7 +435,7 @@ public class MethodWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Get the return type for the given method.
+     * <p>Get the return type for the given method.
      *
      * @param method the method being documented.
      * @return the return type

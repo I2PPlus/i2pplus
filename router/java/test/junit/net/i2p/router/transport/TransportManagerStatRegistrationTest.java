@@ -19,7 +19,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The bid-failure counter that was written without ever being created.
+ * <p>The bid-failure counter that was written without ever being created.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up and drops
  * the write when no such stat exists, so every message the dispatcher gave up on
@@ -36,7 +36,7 @@ import net.i2p.stat.StatManager;
 public class TransportManagerStatRegistrationTest {
 
     /**
-     * Test case carrying the bid-failure registration cases. Every case calls
+     * <p>Test case carrying the bid-failure registration cases. Every case calls
      * the manager's static registration, so the instance holds no state and
      * needs no transports.
      */
@@ -44,7 +44,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * A manager holding the dispatch counters as the registration leaves them.
+     * <p>A manager holding the dispatch counters as the registration leaves them.
      *
      * @return a manager with the bid-failure counters created
      */
@@ -55,7 +55,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * The name the write site uses is registered. This is the invariant the
+     * <p>The name the write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write site on the bid job and the
      * registration on the manager share one constant.
      */
@@ -67,7 +67,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * A write to the registered counter is counted. Registering a name the write
+     * <p>A write to the registered counter is counted. Registering a name the write
      * site does not use would pass the lookup case and still report nothing.
      */
     @Test
@@ -79,7 +79,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * The name stays the one the stats page and any saved graph search for, and
+     * <p>The name stays the one the stats page and any saved graph search for, and
      * sits with the other bid-failure counters.
      */
     @Test
@@ -93,7 +93,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * Declared through the required variant, and not through the plain one. The
+     * <p>Declared through the required variant, and not through the plain one. The
      * plain {@code createRateStat()} returns without creating anything unless
      * <code>stat.full</code> is set, and that property defaults to false.
      */
@@ -108,7 +108,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * The success counterpart of the failure counters is registered too, and
+     * <p>The success counterpart of the failure counters is registered too, and
      * holds the bid latency it is written with. The bid job writes it on every
      * accepted bid; before it existed, the only record of that path was one INFO
      * line per message.
@@ -130,7 +130,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * Declared required, like the other counters on this path: a plain
+     * <p>Declared required, like the other counters on this path: a plain
      * declaration is silent on a stock router.
      */
     @Test
@@ -144,7 +144,7 @@ public class TransportManagerStatRegistrationTest {
     }
 
     /**
-     * The success counter keeps its own name. Counting accepted bids into one of
+     * <p>The success counter keeps its own name. Counting accepted bids into one of
      * the {@code bidFail*} names would pass the two cases above and leave the
      * success and failure halves of the path impossible to tell apart.
      */

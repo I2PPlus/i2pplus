@@ -15,21 +15,21 @@ import org.eclipse.jetty.xml.XmlParser.Node;
 import org.xml.sax.SAXException;
 
 /**
- *  Parses a Jetty XML configuration file.
- *  Copied from Jetty XmlConfiguration.java, where the parser is private.
+ * <p>Parses a Jetty XML configuration file.
+ * Copied from Jetty XmlConfiguration.java, where the parser is private.
  *
- *  @since 0.9.35
+ * @since 0.9.35
  */
 public class JettyXmlConfigurationParser {
     /**
-     * Constructor. Each parse call builds its own SAX parser through
+     * <p>Constructor. Each parse call builds its own SAX parser through
      * {@link #initParser()}, so an instance carries no state.
      */
     public JettyXmlConfigurationParser() {
     }
 
     /**
-     * Builds the XML parser used to read the jetty configuration.
+     * <p>Builds the XML parser used to read the jetty configuration.
      *
      * @return the new parser
      */
@@ -58,7 +58,7 @@ public class JettyXmlConfigurationParser {
     }
 
     /**
-     * Reads and parses the XML configuration file.
+     * <p>Reads and parses the XML configuration file.
      *
      * @param f an XML configuration file
      * @return the parsed configuration tree, rooted at the document node
@@ -72,12 +72,12 @@ public class JettyXmlConfigurationParser {
     }
 
     /**
-     *  Recursively go through the entire tree starting at node.
-     *  Return the value for the first node with the name set,
-     *  e.g. [Set name="name"]value[/Set]
-     *  @param node the node whose descendants are searched for the Set
-     *  @param name matched case-insensitively against a Set's name attribute
-     *  @return the text of the first Set node matching name, or null if none
+     * <p>Recursively go through the entire tree starting at node.
+     * Return the value for the first node with the name set,
+     * e.g. [Set name="name"]value[/Set]
+     * @param node the node whose descendants are searched for the Set
+     * @param name matched case-insensitively against a Set's name attribute
+     * @return the text of the first Set node matching name, or null if none
      */
     public static String getValue(Node node, String name) {
         String nameLC = name.toLowerCase(Locale.US);
@@ -100,14 +100,14 @@ public class JettyXmlConfigurationParser {
     }
 
     /**
-     *  Recursively go through the entire tree starting at node.
-     *  Return the value for the first node with the name set,
-     *  e.g. [Set name="name"]value[/Set]
-     *  @param node the node whose descendants are searched for the Set
-     *  @param name matched case-insensitively against a Set's name attribute
-     *  @param value the text to store as the new content of the matched Set
-     *  @return true if a matching Set was found and rewritten, false if the
-     *          search reached the leaves without a match
+     * <p>Recursively go through the entire tree starting at node.
+     * Return the value for the first node with the name set,
+     * e.g. [Set name="name"]value[/Set]
+     * @param node the node whose descendants are searched for the Set
+     * @param name matched case-insensitively against a Set's name attribute
+     * @param value the text to store as the new content of the matched Set
+     * @return true if a matching Set was found and rewritten, false if the
+     *         search reached the leaves without a match
      */
     public static boolean setValue(Node node, String name, String value) {
         String nameLC = name.toLowerCase(Locale.US);
@@ -140,13 +140,13 @@ public class JettyXmlConfigurationParser {
     }
 
     /**
-     *  Write out the XML.
-     *  Adapted from Node.toString().
-     *  That synchronized method caused classpath issues when called from the webapp.
-     *  Also add newlines here for readability.
-     *  @param node the node to serialize, written with its tag, attributes and children
-     *  @param out the writer that receives the XML text
-     *  @throws IOException if the writer rejects the data
+     * <p>Write out the XML.
+     * Adapted from Node.toString().
+     * That synchronized method caused classpath issues when called from the webapp.
+     * Also add newlines here for readability.
+     * @param node the node to serialize, written with its tag, attributes and children
+     * @param out the writer that receives the XML text
+     * @throws IOException if the writer rejects the data
      */
     public static void write(Node node, Writer out) throws IOException {
         out.write('<');
@@ -186,9 +186,9 @@ public class JettyXmlConfigurationParser {
     }
 
     /**
-     *  Obfuscate a password for storage in the XML
-     *  @param s the cleartext password, or an already obfuscated value prefixed with "OBF:"
-     *  @return a string starting with "OBF:"
+     * <p>Obfuscate a password for storage in the XML
+     * @param s the cleartext password, or an already obfuscated value prefixed with "OBF:"
+     * @return a string starting with "OBF:"
      */
     public static String obfuscate(String s) {
         if (s.startsWith("OBF:"))
@@ -197,9 +197,9 @@ public class JettyXmlConfigurationParser {
     }
 
     /**
-     *  De-Obfuscate a password from the XML
-     *  @param s a string starting with "OBF:"
-     *  @return the cleartext password, or s itself if it carries no "OBF:" prefix
+     * <p>De-Obfuscate a password from the XML
+     * @param s a string starting with "OBF:"
+     * @return the cleartext password, or s itself if it carries no "OBF:" prefix
      */
     public static String deobfuscate(String s) {
         if (!s.startsWith("OBF:"))

@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins the fixed-width thread/class/priority column formatting:
+ * <p>Pins the fixed-width thread/class/priority column formatting:
  * names shorter than {@code size} are right-padded, names longer
  * are truncated to the last {@code size - 1} chars with the one-character
  * ellipsis prefixed, so every rendered column is exactly {@code size}
@@ -74,7 +74,7 @@ public class LogRecordFormatterTest {
     }
 
     /**
-     * The truncation marker is plain ASCII. It is part of the fixed-width framing
+     * <p>The truncation marker is plain ASCII. It is part of the fixed-width framing
      * of every log line, so a viewer that decodes the file as something other than
      * UTF-8 - a terminal with LANG=C or POSIX, an editor defaulting to CP1252 -
      * renders a non-ASCII marker as three cells and pushes the rest of the line
@@ -102,7 +102,7 @@ public class LogRecordFormatterTest {
     }
 
     /**
-     * The cache holds five labels, so an out-of-range level has to land on the
+     * <p>The cache holds five labels, so an out-of-range level has to land on the
      * end the way {@link Log#toLevelString} sends it, or the two disagree.
      */
     @Test
@@ -113,7 +113,7 @@ public class LogRecordFormatterTest {
     }
 
     /**
-     * The cached label must be exactly what the per-record lookup produced,
+     * <p>The cached label must be exactly what the per-record lookup produced,
      * which is the whole point of caching it.
      */
     @Test
@@ -131,7 +131,7 @@ public class LogRecordFormatterTest {
     }
 
     /**
-     * German gets the wider column for KRITISCH, and each language keeps its
+     * <p>German gets the wider column for KRITISCH, and each language keeps its
      * own labels: a probe of one must not evict the router's own, or two
      * contexts would rebuild the set on every record.
      */

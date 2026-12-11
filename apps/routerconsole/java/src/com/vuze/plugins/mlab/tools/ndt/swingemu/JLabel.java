@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JLabel for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JLabel for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a text label component
  * to allow the NDT tool to run in headless environments. The label can display
@@ -27,7 +27,7 @@ JLabel
 	extends Component
 {
 	/**
-	 * Create an empty label, maintaining API compatibility.
+	 * <p>Create an empty label, maintaining API compatibility.
 	 */
 	public
 	JLabel()
@@ -35,7 +35,7 @@ JLabel
 	}
 
 	/**
-	 * Create a label with the given text.
+	 * <p>Create a label with the given text.
 	 *
 	 * @param s the label text
 	 */
@@ -46,7 +46,7 @@ JLabel
 	}
 
 	/**
-	 * Set the label text.
+	 * <p>Set the label text.
 	 *
 	 * @param s the text to set
 	 */
@@ -57,7 +57,7 @@ JLabel
 	}
 
 	/**
-	 * Set the alignment Y value.
+	 * <p>Set the alignment Y value.
 	 *
 	 * @param f the alignment value
 	 */

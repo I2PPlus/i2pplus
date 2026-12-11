@@ -32,7 +32,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.SimpleDataStructure;
 
 /**
- * Renders the identities the snark logs name, in one shape everywhere, so a
+ * <p>Renders the identities the snark logs name, in one shape everywhere, so a
  * reader can tell at a glance what a line is talking about and the console log
  * viewer can link it.
  * <p>
@@ -59,21 +59,21 @@ import net.i2p.data.SimpleDataStructure;
  */
 public class SnarkLogFormatter {
 
-    /** Characters of an identity shown in a log message. */
+    /** <p>Characters of an identity shown in a log message. */
     static final int SHORT_CHARS = 8;
 
-    /** Shown in place of an identity that is not known. */
+    /** <p>Shown in place of an identity that is not known. */
     static final String NONE = "none";
 
     /**
-     * Not instantiated; every method is a pure formatting function.
+     * <p>Not instantiated; every method is a pure formatting function.
      *
      * @since 0.9.72+
      */
     private SnarkLogFormatter() {}
 
     /**
-     * The bracketed short form of an I2P destination, the shape the console log
+     * <p>The bracketed short form of an I2P destination, the shape the console log
      * viewer links.
      *
      * @param destHash the destination's hash, null when it is not known
@@ -86,7 +86,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The bracketed short form of an I2P destination, the shape the console log
+     * <p>The bracketed short form of an I2P destination, the shape the console log
      * viewer links.
      *
      * @param dest the destination, null when it is not known
@@ -98,7 +98,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The short form of a torrent info hash, eight hex characters, unbracketed.
+     * <p>The short form of a torrent info hash, eight hex characters, unbracketed.
      * Two torrents whose info hashes share their first eight characters are
      * rare enough that the short form is the one readers grep for.
      *
@@ -111,7 +111,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The short form of a DHT node id - the same eight base32 characters
+     * <p>The short form of a DHT node id - the same eight base32 characters
      * {@code dht.NodeInfo} prints, so a node reads the same inline, in a list and
      * in a tally. Deliberately not bracketed: a node id is a 20-byte SHA1 key, not
      * a destination hash, and the console log viewer resolves every bracketed
@@ -130,7 +130,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The short form of a torrent info hash held as the base64 key the
+     * <p>The short form of a torrent info hash held as the base64 key the
      * torrent-destination map is keyed by, so the same torrent is named the same
      * way in every log.
      *
@@ -145,7 +145,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The bracketed short form of a peer's I2P destination, the shape the console
+     * <p>The bracketed short form of a peer's I2P destination, the shape the console
      * log viewer links. {@link PeerID#toString()} is a four-character peer id and
      * a four-character public-key prefix, and {@link Peer#toString()} appends the
      * id again, so the {@code [" + peer + "]} form the call sites used matches
@@ -162,7 +162,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The short form of a peer as described by {@link #peer(Peer)}. A BEP 19
+     * <p>The short form of a peer as described by {@link #peer(Peer)}. A BEP 19
      * webseed has no I2P destination - its {@link PeerID} carries a hash of the
      * URL - so it is named in prose with that hash's prefix instead of in
      * brackets, which would render a link to a lease set that does not exist.
@@ -185,7 +185,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The torrent a log line names, by the name the user knows it by. A magnet
+     * <p>The torrent a log line names, by the name the user knows it by. A magnet
      * lookup's name is {@code "Lookup [hex]"}, and the console log viewer parses
      * any bracketed eight-character token as a lease set, so every line about a
      * lookup linked to a destination that does not exist - the brackets come off
@@ -206,7 +206,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The torrent a log line names, from the metadata the torrent carries, cut to
+     * <p>The torrent a log line names, from the metadata the torrent carries, cut to
      * the name budget. A torrent's own name is user data of no fixed length - a
      * scene release name runs past 60 characters and pushes every line naming it
      * over the width limit - so the name is capped the way every other value is.
@@ -220,7 +220,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The torrent a peer's line names, falling back to the info hash while a
+     * <p>The torrent a peer's line names, falling back to the info hash while a
      * magnet fetch has not delivered the metadata yet. A peer runs before the
      * metadata arrives, so the one-argument form would key most of its lines by
      * the bare word "none" and leave the reader no way to say which torrent the
@@ -236,11 +236,11 @@ public class SnarkLogFormatter {
         return metainfo == null ? infoHash(infohash) : name(metainfo.getName());
     }
 
-    /** The first half of a magnet lookup's synthetic torrent name. */
+    /** <p>The first half of a magnet lookup's synthetic torrent name. */
     private static final String LOOKUP_PREFIX = "Lookup [";
 
     /**
-     * Identities a list shows before it stops and counts the rest. The cap is set
+     * <p>Identities a list shows before it stops and counts the rest. The cap is set
      * by the line budget, not by taste: a caller's lead-in and label take about 40
      * characters, each identity takes 11 ({@code " [xxxxxxxx]"}), and the
      * {@code " (+N more)"} tail takes about 12, so four identities is what fits
@@ -254,7 +254,7 @@ public class SnarkLogFormatter {
     static final int MAX_ENTRIES = 4;
 
     /**
-     * A labelled list of I2P destinations on one line,
+     * <p>A labelled list of I2P destinations on one line,
      * {@code " * Peers (14): [a] [b] … (+4 more)"}, or {@code " * Peers: 0"} when
      * the list is empty, with at most
      * {@link #MAX_ENTRIES} named and the rest counted, so a list bounded only by
@@ -274,7 +274,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * A labelled list of DHT node ids in the shape described by
+     * <p>A labelled list of DHT node ids in the shape described by
      * {@link #destList}, each named by {@link #node(SimpleDataStructure)}, capped
      * at {@link #MAX_ENTRIES} entries.
      *
@@ -293,7 +293,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The shared list layout: the label, up to {@link #MAX_ENTRIES} identities on
+     * <p>The shared list layout: the label, up to {@link #MAX_ENTRIES} identities on
      * the same line, then the count of what is not shown,
      * {@code " * Tried (21): [a] [b] … (+11 more)"}. One line per list, because a
      * list that is capped does not need an indent to be readable, and the reader
@@ -341,7 +341,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * A list placed immediately after an arrow, where the house form puts the
+     * <p>A list placed immediately after an arrow, where the house form puts the
      * first segment behind the arrow instead of behind a separator:
      * {@code "Finished get_peers -> Tried (1): [xxxxxxxx]"}, not
      * {@code "-> * Tried (1):"}. The separator becomes the one space the arrow
@@ -361,7 +361,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * A list moved onto a continuation line of its own, for a message that reports
+     * <p>A list moved onto a continuation line of its own, for a message that reports
      * more than one of them: only one list can ride the arrow, and two lists side by
      * side on one line run past the logging guide's width even when each is capped,
      * because the lead-in and both labels are charged to the same line. The first
@@ -380,7 +380,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * Why an operation failed, for a line that does not pass the throwable to the
+     * <p>Why an operation failed, for a line that does not pass the throwable to the
      * logger. A dropped peer, a refused connection or a closed socket is what the
      * torrent does every day, and its stack trace is four lines of router plumbing
      * that says nothing beyond the exception's own message, so the message goes on
@@ -402,14 +402,14 @@ public class SnarkLogFormatter {
         return " * Error: " + msg;
     }
 
-    /** The suffix every I2P host name carries. */
+    /** <p>The suffix every I2P host name carries. */
     private static final String I2P_TLD = ".i2p";
 
-    /** The suffix marking a host written out as a base32 address. */
+    /** <p>The suffix marking a host written out as a base32 address. */
     private static final String B32_SUFFIX = ".b32";
 
     /**
-     * Characters of a free-text name a log message shows. Torrent names are user
+     * <p>Characters of a free-text name a log message shows. Torrent names are user
      * data of no fixed length - a scene release name runs past 80 characters - and a
      * name is the one value on a piece or torrent line that cannot be shortened by
      * rewording, so it gets a budget like any other value.
@@ -417,7 +417,7 @@ public class SnarkLogFormatter {
     static final int NAME_CHARS = 24;
 
     /**
-     * A torrent name shortened to {@link #NAME_CHARS} characters for a log message.
+     * <p>A torrent name shortened to {@link #NAME_CHARS} characters for a log message.
      * The three dots mark where the name was cut, which is what makes them different
      * from the ellipsis the logging guide bans: that one stands in for a fact the
      * message never states, these state that the fact is longer than the line can
@@ -436,11 +436,11 @@ public class SnarkLogFormatter {
         return flat.substring(0, NAME_CHARS - 3) + "...";
     }
 
-    /** Characters of a reason for ending a connection before it is cut. */
+    /** <p>Characters of a reason for ending a connection before it is cut. */
     static final int REASON_CHARS = 60;
 
     /**
-     * A reason for ending a connection, on one line and short enough to leave room for
+     * <p>A reason for ending a connection, on one line and short enough to leave room for
      * the peer beside it. The words usually come from an exception the peer's own
      * connection thread caught, and a streaming exception message runs to several
      * hundred characters and wraps on its own - long enough to push the peer off the
@@ -461,7 +461,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * A bracketed run of six or eight hash-shaped characters - the two shapes the
+     * <p>A bracketed run of six or eight hash-shaped characters - the two shapes the
      * console log viewer turns into a netdb link, six characters of base64 for a
      * router and eight of base32 for a lease set.
      */
@@ -469,7 +469,7 @@ public class SnarkLogFormatter {
             Pattern.compile("\\[([A-Za-z0-9~\\-]{6}|[A-Za-z0-9~\\-]{8})\\]");
 
     /**
-     * Takes the brackets off a hash-shaped run inside free text, so a value the
+     * <p>Takes the brackets off a hash-shaped run inside free text, so a value the
      * router did not compute cannot be read as one. A torrent name is user data,
      * and the tag of a scene release - {@code [WEBRip]} - is exactly six
      * characters, so the log viewer links it to a router that does not exist, the
@@ -488,11 +488,11 @@ public class SnarkLogFormatter {
         return HASH_SHAPED.matcher(text).replaceAll("$1");
     }
 
-    /** Characters of the shortest base32 address, used to tell one from a nickname. */
+    /** <p>Characters of the shortest base32 address, used to tell one from a nickname. */
     private static final int MIN_B32_CHARS = 52;
 
     /**
-     * Known public trackers, address to nickname - the one place in snark that
+     * <p>Known public trackers, address to nickname - the one place in snark that
      * maps a tracker's base32 or base64 address to the name its operators use.
      * A tracker's announce URL normally carries the raw address, and a reader
      * who sees {@code w7tpbzncbcocrqtwwm3nezhnnsw4ozadvi2hmvzdhrqzfxfum7wa.b32.i2p}
@@ -540,7 +540,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The nickname a tracker's address stands for, or the address back unchanged
+     * <p>The nickname a tracker's address stands for, or the address back unchanged
      * when the table does not know it. Used by {@link #host(String)} for log
      * lines and by {@link I2PSnarkUtil#trackerB32ToHostname(String)} for the
      * console's display of a tracker's URL, so both name a tracker the same way.
@@ -554,7 +554,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * A tracker host as a log value. A private tracker's host is normally its full
+     * <p>A tracker host as a log value. A private tracker's host is normally its full
      * base32 address, some 60 characters no reader compares by eye, and it pushes
      * every line naming it past the logging guide's width; that form becomes the same
      * eight-character bracketed identity the rest of the snark logs use, so the
@@ -582,7 +582,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * Whether a string is I2P base32 - lower case letters and the digits 2 through 7 -
+     * <p>Whether a string is I2P base32 - lower case letters and the digits 2 through 7 -
      * and long enough to be an address rather than a nickname that happens to end in
      * {@code .i2p}.
      *
@@ -599,7 +599,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * Pieces a request tally names before it stops and counts the rest. A peer's
+     * <p>Pieces a request tally names before it stops and counts the rest. A peer's
      * request pipeline is normally a run of blocks of two or three pieces, so the
      * pipeline fits without truncation in the common case, and the {@code "(+N
      * more)"} tail keeps the total when it does not. Two is the cap because the
@@ -609,7 +609,7 @@ public class SnarkLogFormatter {
     private static final int MAX_PIECES = 2;
 
     /**
-     * What one peer is being asked for right now, as one line of per-piece counts:
+     * <p>What one peer is being asked for right now, as one line of per-piece counts:
      * {@code " Piece 27: 16 blocks * Piece 40: 9 blocks"}. The request list it
      * replaces named every block offset, which ran to 596 characters for a single
      * peer and never named a piece a reader could act on. Pieces come out in the
@@ -645,7 +645,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * A partial piece as one value: which piece it is and how much of it is in.
+     * <p>A partial piece as one value: which piece it is and how much of it is in.
      * The form the object prints, {@code "Partial(1220,28672,65536,262144)"}, is a
      * comma tuple that names none of its four numbers, so a line about a stalled
      * piece could not be read.
@@ -661,7 +661,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * A list of partial pieces as their piece numbers, the only part of a partial
+     * <p>A list of partial pieces as their piece numbers, the only part of a partial
      * a reader acts on: {@code " * Our partials (3): 305 50 1111 (+1 more)"}. At
      * most {@link #MAX_ENTRIES} numbers, the rest counted, because the list a
      * downloading torrent holds is bounded by nothing but the piece count and the
@@ -702,7 +702,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The countable word for a tally, pluralised.
+     * <p>The countable word for a tally, pluralised.
      *
      * @param n the count that precedes the word
      * @param word the singular word
@@ -713,7 +713,7 @@ public class SnarkLogFormatter {
     }
 
     /**
-     * The short form of any identity, used by {@link #destList} - a {@link Hash}
+     * <p>The short form of any identity, used by {@link #destList} - a {@link Hash}
      * is a destination, anything else is named by its base64 prefix.
      *
      * @param item the identity to name, not null

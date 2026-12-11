@@ -8,23 +8,23 @@ import net.i2p.internal.QueuedI2CPMessageReader;
 import net.i2p.router.RouterContext;
 
 /**
- * Zero-copy in-JVM.
+ * <p>Zero-copy in-JVM.
  * While super() starts both a reader and a writer thread, we only need a reader thread here.
  *
  * @since 0.8.3
  */
 class QueuedClientConnectionRunner extends ClientConnectionRunner {
-    /** The queue shared with the client. */
+    /** <p>The queue shared with the client. */
     private final I2CPMessageQueue queue;
     /**
-     * Fraction of the client's queue at which a backlog sample is worth taking.
+     * <p>Fraction of the client's queue at which a backlog sample is worth taking.
      *
      * @see #recordBacklog()
      */
     private static final int BACKLOG_SAMPLE_FRACTION = 4;
 
     /**
-     * Create a new runner with the given queues.
+     * <p>Create a new runner with the given queues.
      *
      * @param context the router context
      * @param manager the client manager
@@ -36,7 +36,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * Starts the reader thread. Does not call super().
+     * <p>Starts the reader thread. Does not call super().
      */
     @Override
     public synchronized void startRunning() {
@@ -45,7 +45,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * Calls super() to stop the reader, and sends a poison message to the client.
+     * <p>Calls super() to stop the reader, and sends a poison message to the client.
      */
     @Override
     public synchronized void stopRunning() {
@@ -54,7 +54,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * In super(), doSend queues it to the writer thread and
+     * <p>In super(), doSend queues it to the writer thread and
      * the writer thread calls writeMessage() to write to the output stream.
      * Since we have no writer thread this shouldn't happen.
      */
@@ -62,7 +62,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     void writeMessage(I2CPMessage msg) {throw new RuntimeException("huh?");}
 
     /**
-     * Actually send the I2CPMessage to the client.
+     * <p>Actually send the I2CPMessage to the client.
      * Non-blocking.
      *
      * @throws I2CPMessageException if queue full or on other errors
@@ -75,7 +75,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * Send the I2CPMessage, giving the client's queue up to timeoutMs to make room.
+     * <p>Send the I2CPMessage, giving the client's queue up to timeoutMs to make room.
      * <p>The in-JVM dispatcher drains this queue every few milliseconds, so a full queue
      * means the client is briefly behind rather than gone. Refusing the message outright
      * costs far more than the wait does: a dropped LeaseSet request spends a whole request
@@ -100,7 +100,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * The error for a client that is not taking messages off its queue.
+     * <p>The error for a client that is not taking messages off its queue.
      * <p>Reports the backlog on the side the failed write went to, because that is what tells
      * the two ways an offer fails apart: a queue sitting at its capacity may drain again,
      * while a queue whose reader has gone away never will. The read side of the same pair of
@@ -125,7 +125,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * Record how deep the client's queue is, so a backlog that persists is visible as a
+     * <p>Record how deep the client's queue is, so a backlog that persists is visible as a
      * sustained graph line and not only as the warning from the moment it overflowed.
      * <p>Sampled only above a quarter of the capacity: the healthy state is an empty queue,
      * and a sample for every message would bury the signal in the idle path. An unbounded
@@ -139,7 +139,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * Does nothing. Client version is the core version.
+     * <p>Does nothing. Client version is the core version.
      *
      * @since 0.9.7
      */
@@ -149,7 +149,7 @@ class QueuedClientConnectionRunner extends ClientConnectionRunner {
     }
 
     /**
-     * The client version.
+     * <p>The client version.
      *
      * @return always the published core version; the client version is fixed and
      *         cannot be set

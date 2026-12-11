@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the wall-clock budget one announce round spends on trackers, and the interval
+ * <p>Pins the wall-clock budget one announce round spends on trackers, and the interval
  * rule that makes spending it safely possible. An announce is a blocking fetch that
  * EepGet retries, with a scrape behind it, so a tracker that is not answering costs
  * minutes: measured rounds on this router ran 5 to 17 minutes, on torrents whose
@@ -19,12 +19,12 @@ import org.junit.Test;
 public class AnnounceRoundBudgetTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public AnnounceRoundBudgetTest() {}
 
     /**
-     * The deadline is the round's start plus the budget, and the budget never exceeds
+     * <p>The deadline is the round's start plus the budget, and the budget never exceeds
      * the fastest cadence the loop schedules - a round that outruns the wait it just
      * queued is the pathology this bound exists to remove.
      */
@@ -36,7 +36,7 @@ public class AnnounceRoundBudgetTest {
     }
 
     /**
-     * A tracker is not due again before its own interval has passed, and is due once it
+     * <p>A tracker is not due again before its own interval has passed, and is due once it
      * has - the rule that makes skipping a tracker on a spent round cost nothing.
      */
     @Test
@@ -50,7 +50,7 @@ public class AnnounceRoundBudgetTest {
     }
 
     /**
-     * An announce that just finished the download, or just brought the metadata, is
+     * <p>An announce that just finished the download, or just brought the metadata, is
      * always due whatever the interval says - the tracker has to be told, and a magnet
      * that has just become a torrent has never been registered anywhere.
      */
@@ -65,7 +65,7 @@ public class AnnounceRoundBudgetTest {
     }
 
     /**
-     * A client or tracker that is stopping is never due, whatever else holds.
+     * <p>A client or tracker that is stopping is never due, whatever else holds.
      */
     @Test
     public void testAStoppedTrackerIsNeverDue() {
@@ -80,7 +80,7 @@ public class AnnounceRoundBudgetTest {
     }
 
     /**
-     * A torrent that is neither complete nor wanting another connection still has to
+     * <p>A torrent that is neither complete nor wanting another connection still has to
      * register a tracker it has never reached, and has no reason to keep announcing to
      * one that has answered it.
      */

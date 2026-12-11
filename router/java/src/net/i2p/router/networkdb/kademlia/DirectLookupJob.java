@@ -8,7 +8,7 @@ import net.i2p.router.OutNetMessage;
 import net.i2p.router.RouterContext;
 
 /**
- * Ask a connected peer for his RI.
+ * <p>Ask a connected peer for his RI.
  * Modified from {@link SingleSearchJob}.
  * <p>
  * Mainly for older routers. As of 0.9.55, transports will
@@ -19,16 +19,16 @@ import net.i2p.router.RouterContext;
  * @since 0.9.56
  */
 class DirectLookupJob extends FloodOnlySearchJob {
-    /** The lookup message awaiting a reply. */
+    /** <p>The lookup message awaiting a reply. */
     private OutNetMessage _onm;
-    /** The entry as it was before the lookup. */
+    /** <p>The entry as it was before the lookup. */
     private final RouterInfo _oldRI;
 
-    /** How long to wait for the reply - 8 seconds. */
+    /** <p>How long to wait for the reply - 8 seconds. */
     private static final int TIMEOUT = 8*1000;
 
     /**
-     * Request is sent to; if null the job fails without sending anything.
+     * <p>Request is sent to; if null the job fails without sending anything.
      *
      * @param ctx the router context
      * @param facade the floodfill network database facade to report completion to

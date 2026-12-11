@@ -13,34 +13,35 @@ import javax.imageio.spi.ImageWriterSpi;
 import javax.imageio.stream.ImageOutputStream;
 
 /**
+ * <p>
  * Image worker implementation that creates buffered images for RRD graphs. Provides functionality
  * to create, manipulate, and save graph images in various formats.
  */
 class BufferedImageWorker extends ImageWorker {
 
     /**
-     * Builder class for creating BufferedImageWorker instances with configurable parameters.
+     * <p>Builder class for creating BufferedImageWorker instances with configurable parameters.
      * Supports fluent API for setting image properties, writer, and output format.
      *
      * <p>Use {@link BufferedImageWorker#getBuilder} to create a new builder instance.</p>
      */
     static class Builder {
-        /** Image width set in the builder. */
+        /** <p>Image width set in the builder. */
         private int width = 1;
-        /** Image height set in the builder. */
+        /** <p>Image height set in the builder. */
         private int height = 1;
-        /** Graph definition set in the builder. */
+        /** <p>Graph definition set in the builder. */
         private RrdGraphDef gdef;
-        /** Image writer selected in the builder. */
+        /** <p>Image writer selected in the builder. */
         private ImageWriter writer;
-        /** Image write parameters selected in the builder. */
+        /** <p>Image write parameters selected in the builder. */
         private ImageWriteParam imageWriteParam;
 
-        /** Use {@link BufferedImageWorker#getBuilder} to obtain an instance. */
+        /** <p>Use {@link BufferedImageWorker#getBuilder} to obtain an instance. */
         Builder() {}
 
         /**
-         * Creates the worker from the builder's settings.
+         * <p>Creates the worker from the builder's settings.
          * @return a new BufferedImageWorker
          */
         BufferedImageWorker build() {
@@ -48,7 +49,7 @@ class BufferedImageWorker extends ImageWorker {
         }
 
         /**
-         * Finds the write parameters for the image format.
+         * <p>Finds the write parameters for the image format.
          *
          * @return the parameters for the writer in use
          */
@@ -71,7 +72,7 @@ class BufferedImageWorker extends ImageWorker {
         }
 
         /**
-         * Sets the width of the image.
+         * <p>Sets the width of the image.
          *
          * @param width The width in pixels.
          * @return This builder for method chaining.
@@ -82,7 +83,7 @@ class BufferedImageWorker extends ImageWorker {
         }
 
         /**
-         * Sets the height of the image.
+         * <p>Sets the height of the image.
          *
          * @param height The height in pixels.
          * @return This builder for method chaining.
@@ -93,7 +94,7 @@ class BufferedImageWorker extends ImageWorker {
         }
 
         /**
-         * Sets the graph definition for this worker.
+         * <p>Sets the graph definition for this worker.
          *
          * @param gdef The RRD graph definition.
          * @return This builder for method chaining.
@@ -110,7 +111,7 @@ class BufferedImageWorker extends ImageWorker {
         }
 
         /**
-         * Sets the image writer for encoding the image.
+         * <p>Sets the image writer for encoding the image.
          *
          * @param writer The image writer to use.
          * @return This builder for method chaining.
@@ -124,7 +125,7 @@ class BufferedImageWorker extends ImageWorker {
         }
 
         /**
-         * Sets the image write parameters for encoding.
+         * <p>Sets the image write parameters for encoding.
          *
          * @param imageWriteParam The image write parameters.
          * @return This builder for method chaining.
@@ -136,28 +137,28 @@ class BufferedImageWorker extends ImageWorker {
     }
 
     /**
-     * Creates a new builder for BufferedImageWorker.
+     * <p>Creates a new builder for BufferedImageWorker.
      *
      * @return A new builder instance.
      */
     public static Builder getBuilder() {
         return new Builder();
     }
-    /** The image being written out. */
+    /** <p>The image being written out. */
     private BufferedImage img;
-    /** Width of the image. */
+    /** <p>Width of the image. */
     private int imgWidth;
-    /** Height of the image. */
+    /** <p>Height of the image. */
     private int imgHeight;
-    /** Initial affine transform */
+    /** <p>Initial affine transform */
     private AffineTransform initialAffineTransform;
-    /** Writer that writes the image out. */
+    /** <p>Writer that writes the image out. */
     private final ImageWriter writer;
-    /** Parameters given to the writer. */
+    /** <p>Parameters given to the writer. */
     private final ImageWriteParam iwp;
 
     /**
-     * Builds the worker from its builder.
+     * <p>Builds the worker from its builder.
      *
      * @param builder the builder holding the image and parameters
      */
@@ -170,10 +171,10 @@ class BufferedImageWorker extends ImageWorker {
     }
 
     /**
-     *  Not for use, only for tests
+     * <p>Not for use, only for tests
      *
-     *  @param width the width in pixels
-     *  @param height the height in pixels
+     * @param width the width in pixels
+     * @param height the height in pixels
      */
     BufferedImageWorker(int width, int height) {
         this.imgHeight = height;
@@ -184,7 +185,7 @@ class BufferedImageWorker extends ImageWorker {
     }
 
     /**
-     * Resizes the worker to the specified dimensions.
+     * <p>Resizes the worker to the specified dimensions.
      *
      * @param width The new width in pixels.
      * @param height The new height in pixels.
@@ -204,7 +205,7 @@ class BufferedImageWorker extends ImageWorker {
         g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
     }
     /**
-     * Reset the allocator state
+     * <p>Reset the allocator state
      */
 
     protected void reset(Graphics2D g2d) {
@@ -213,7 +214,7 @@ class BufferedImageWorker extends ImageWorker {
     }
 
     /**
-     * Creates and writes the image to the specified output stream.
+     * <p>Creates and writes the image to the specified output stream.
      *
      * @param stream The output stream to write the image to.
      * @throws java.io.IOException If an I/O error occurs during writing.

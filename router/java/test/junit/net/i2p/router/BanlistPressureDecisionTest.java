@@ -15,7 +15,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * The pressure relief the banlist applies to itself when the count of bans
+ * <p>The pressure relief the banlist applies to itself when the count of bans
  * gets high, and the ceiling that bounds the list at all. Both are decisions
  * about which bans may be shortened or dropped, so the boundary values are
  * pinned here.
@@ -32,22 +32,22 @@ import net.i2p.data.Hash;
  */
 public class BanlistPressureDecisionTest {
 
-    /** The instant every case is judged at. */
+    /** <p>The instant every case is judged at. */
     private static final long NOW = 1_700_000_000_000L;
 
-    /** Runs the decisions; it holds no state. */
+    /** <p>Runs the decisions; it holds no state. */
     public BanlistPressureDecisionTest() {}
 
     // ---- isPermanentBan -----------------------------------------------------
 
-    /** The permanent class is exempt from the pressure relief. */
+    /** <p>The permanent class is exempt from the pressure relief. */
     @Test
     public void foreverBanIsPermanent() {
         assertTrue(Banlist.isPermanentBan(Banlist.BANLIST_DURATION_FOREVER));
     }
 
     /**
-     * The cheapest ban a peer can buy for itself — one RouterInfo with an
+     * <p>The cheapest ban a peer can buy for itself — one RouterInfo with an
      * unspecified network — is not, which is what keeps the relief able to
      * shorten a flood.
      */
@@ -57,7 +57,7 @@ public class BanlistPressureDecisionTest {
         assertFalse(Banlist.isPermanentBan(Banlist.BANLIST_DURATION_PARTIAL));
     }
 
-    /** The threshold sits between the cheapest flood ban and a permanent one. */
+    /** <p>The threshold sits between the cheapest flood ban and a permanent one. */
     @Test
     public void permanentThresholdSeparatesTheTwoClasses() {
         long cheapest = Banlist.BANLIST_DURATION_NO_NETWORK;
@@ -71,7 +71,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * An entry whose start time is unknown is judged on the time left, so a
+     * <p>An entry whose start time is unknown is judged on the time left, so a
      * dateless entry is not exempted for an age nobody can show.
      */
     @Test
@@ -85,14 +85,14 @@ public class BanlistPressureDecisionTest {
 
     // ---- halvedExpiry -------------------------------------------------------
 
-    /** The aggressive pass leaves a permanent ban's expiry exactly where it was. */
+    /** <p>The aggressive pass leaves a permanent ban's expiry exactly where it was. */
     @Test
     public void aggressivePassSparesPermanentBans() {
         long expireOn = NOW + Banlist.BANLIST_DURATION_FOREVER;
         assertEquals(expireOn, Banlist.halvedExpiry(expireOn, NOW, NOW));
     }
 
-    /** A permanent ban survives as many passes as the flood keeps bringing. */
+    /** <p>A permanent ban survives as many passes as the flood keeps bringing. */
     @Test
     public void permanentBanSurvivesRepeatedPasses() {
         long expireOn = NOW + Banlist.BANLIST_DURATION_FOREVER;
@@ -105,7 +105,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * A permanent ban is exempt for the whole of its life, not for the first 91
+     * <p>A permanent ban is exempt for the whole of its life, not for the first 91
      * days of it. The pass judged it by the time left, so on its 100th day a
      * 181-day ban had 81 days left, fell under the threshold, and the halving
      * took it to under an hour in about 40 minutes of passes - the exact
@@ -125,7 +125,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * The proportional pass spares an aged permanent ban for the same reason,
+     * <p>The proportional pass spares an aged permanent ban for the same reason,
      * even once its remaining time has fallen inside the window that pass
      * shortens - which is what shows it is the age that saves it, not the
      * window.
@@ -142,7 +142,7 @@ public class BanlistPressureDecisionTest {
         assertEquals(expireOn, Banlist.scaledExpiry(expireOn, addedOn, NOW, 0.25));
     }
 
-    /** The flood's own 30-day bans are halved, which is what the pass is for. */
+    /** <p>The flood's own 30-day bans are halved, which is what the pass is for. */
     @Test
     public void aggressivePassHalvesCheapBans() {
         long expireOn = NOW + Banlist.BANLIST_DURATION_NO_NETWORK;
@@ -150,7 +150,7 @@ public class BanlistPressureDecisionTest {
                      Banlist.halvedExpiry(expireOn, NOW, NOW));
     }
 
-    /** A ban at the cutoff is not over it, so the pass leaves it alone. */
+    /** <p>A ban at the cutoff is not over it, so the pass leaves it alone. */
     @Test
     public void aggressivePassStartsAboveTheCutoff() {
         assertEquals(NOW + Banlist.BAN_HALVE_CUTOFF,
@@ -161,7 +161,7 @@ public class BanlistPressureDecisionTest {
 
     // ---- scaledExpiry -------------------------------------------------------
 
-    /** A ban inside the eligible window is scaled by the count. */
+    /** <p>A ban inside the eligible window is scaled by the count. */
     @Test
     public void proportionalPassScalesEligibleBans() {
         long expireOn = NOW + 2 * Banlist.BAN_REDUCTION_MAX / 3;
@@ -169,7 +169,7 @@ public class BanlistPressureDecisionTest {
                      Banlist.scaledExpiry(expireOn, NOW, NOW, 0.25));
     }
 
-    /** Scaling never takes a ban below half the eligibility floor. */
+    /** <p>Scaling never takes a ban below half the eligibility floor. */
     @Test
     public void proportionalPassFloorsAtHalfTheMinimum() {
         long expireOn = NOW + Banlist.BAN_REDUCTION_MIN;
@@ -178,7 +178,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * Outside the window nothing is scaled: a short ban is already cheap, and
+     * <p>Outside the window nothing is scaled: a short ban is already cheap, and
      * a long one is either permanent or about to be halved by the aggressive
      * pass instead.
      */
@@ -195,7 +195,7 @@ public class BanlistPressureDecisionTest {
     // ---- the ceiling --------------------------------------------------------
 
     /**
-     * On a desktop router the ceiling is above the count at which the duration
+     * <p>On a desktop router the ceiling is above the count at which the duration
      * relief starts, so the relief gets to shorten a flood before bans start
      * being dropped outright. A slow router holds fewer bans than that — it
      * bounds the list by dropping the bans expiring soonest instead of
@@ -210,7 +210,7 @@ public class BanlistPressureDecisionTest {
         assertTrue(ceiling == Banlist.MAX_BAN_ENTRIES || ceiling == Banlist.MAX_BAN_ENTRIES_SLOW);
     }
 
-    /** Trimming stops short of the ceiling, so new bans can still get in. */
+    /** <p>Trimming stops short of the ceiling, so new bans can still get in. */
     @Test
     public void trimTargetLeavesRoomForNewBans() {
         int target = Banlist.pruneTarget(Banlist.MAX_BAN_ENTRIES);
@@ -220,7 +220,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * The trim drops the bans with the least time left on them first, and never
+     * <p>The trim drops the bans with the least time left on them first, and never
      * a permanent one. Age is the wrong key: the policy ban here was recorded
      * before the abuse ban, and the abuse ban is the one about to expire, so
      * dropping by age - in either direction - throws away the ban still doing
@@ -248,7 +248,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * Bans that expire at the same instant keep the order they were handed to
+     * <p>Bans that expire at the same instant keep the order they were handed to
      * the trim in: the sort is stable, so it does not invent an ordering the
      * data does not have, and a trim that stops partway drops a predictable set.
      */
@@ -267,7 +267,7 @@ public class BanlistPressureDecisionTest {
         assertSame(second, droppable.get(1).getValue());
     }
 
-    /** A list with nothing droppable is trimmed by nothing. */
+    /** <p>A list with nothing droppable is trimmed by nothing. */
     @Test
     public void trimHasNoCandidatesWhenEveryBanIsPermanent() {
         Map<Hash, Banlist.Entry> entries = new LinkedHashMap<Hash, Banlist.Entry>();
@@ -276,7 +276,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * A permanent ban the list has been holding for over 90 days is still not a
+     * <p>A permanent ban the list has been holding for over 90 days is still not a
      * trim candidate once the time left on it falls under the threshold.
      */
     @Test
@@ -288,7 +288,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * Builds an entry with the two fields the trim reads.
+     * <p>Builds an entry with the two fields the trim reads.
      *
      * @param expireOn when the ban expires
      * @param addedOn when the ban was first recorded
@@ -303,7 +303,7 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
-     * A distinct hash for one entry of the map.
+     * <p>A distinct hash for one entry of the map.
      *
      * @param b the byte every position of the hash is filled with
      * @return a hash filled with that byte, so each call with a different byte

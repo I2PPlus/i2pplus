@@ -17,7 +17,7 @@ import net.i2p.servlet.RequestWrapper;
 import net.i2p.util.Log;
 
 /**
- * Simple form handler base class - does not depend on servlets or jsp,
+ * <p>Simple form handler base class - does not depend on servlets or jsp,
  * but instead the subclasses are populated with javabean properties.  e.g.
  * &lt;jsp:setProperty name="handler" property="*" /&gt;
  * <p>
@@ -27,72 +27,72 @@ import net.i2p.util.Log;
  * This Handler will only process a single POST. The jsp bean must be declared scope=request.
  */
 public abstract class FormHandler {
-    /** Router context. */
+    /** <p>Router context. */
     protected RouterContext _context;
-    /** Class logger. */
+    /** <p>Class logger. */
     protected Log _log;
-    /** Not for multipart/form-data, will be null. */
+    /** <p>Not for multipart/form-data, will be null. */
     @SuppressWarnings("rawtypes")
     protected Map _settings;
-    /** Only for multipart/form-data. Warning, parameters are NOT XSS filtered. */
+    /** <p>Only for multipart/form-data. Warning, parameters are NOT XSS filtered. */
     protected RequestWrapper _requestWrapper;
-    /** The form nonce to check. */
+    /** <p>The form nonce to check. */
     private String _nonce;
-    /** Form action. */
+    /** <p>Form action. */
     protected String _action;
-    /** Request method. */
+    /** <p>Request method. */
     protected String _method;
-    /** The error messages to display. */
+    /** <p>The error messages to display. */
     private final List<Message> _errors;
-    /** The notice messages to display. */
+    /** <p>The notice messages to display. */
     private final List<Message> _notices;
-    /** True once the form was processed. */
+    /** <p>True once the form was processed. */
     private boolean _processed;
-    /** True when the form input was valid. */
+    /** <p>True when the form input was valid. */
     private boolean _valid;
-    /** Output writer. */
+    /** <p>Output writer. */
     protected Writer _out;
-    /** HTTP session for nonce validation. */
+    /** <p>HTTP session for nonce validation. */
     protected HttpSession _session;
 
     /**
-     * Length of one rate-limit window, in ms.
+     * <p>Length of one rate-limit window, in ms.
      * <p>
      * The rate limiter for form submissions - it exists to slow down brute-force
      * nonce guessing on a failed submission. One budget per key; see validate()
      * for what the key is.
      */
     static final int RATE_LIMIT_WINDOW_MS = 60000; // 1 minute
-    /** POSTs admitted per window per key before further ones are refused. */
+    /** <p>POSTs admitted per window per key before further ones are refused. */
     static final int RATE_LIMIT_MAX_POSTS = 30;
-    /** The single budget key the console charges POSTs to. */
+    /** <p>The single budget key the console charges POSTs to. */
     static final String RATE_LIMIT_GLOBAL_KEY = "global";
-    /** Above this many budgets, drop the idle ones before adding another. */
+    /** <p>Above this many budgets, drop the idle ones before adding another. */
     private static final int RATE_LIMIT_SWEEP_SIZE = 1000;
-    /** Live budgets, keyed by the value passed to checkRateLimit(). */
+    /** <p>Live budgets, keyed by the value passed to checkRateLimit(). */
     static final ConcurrentHashMap<String, RateLimitEntry> RATE_LIMIT_MAP =
         new ConcurrentHashMap<>();
 
     /**
-     * One window's POST count. {@link #windowStart} moves with the window, so a
+     * <p>One window's POST count. {@link #windowStart} moves with the window, so a
      * client that outlives the first one is counted again instead of waved
      * through forever.
      */
     static class RateLimitEntry {
 
         /**
-         * An empty window, opened by the call that created it.
+         * <p>An empty window, opened by the call that created it.
          */
         RateLimitEntry() {}
 
-        /** POSTs charged to the current window; the creating call charges itself. */
+        /** <p>POSTs charged to the current window; the creating call charges itself. */
         final AtomicInteger count = new AtomicInteger(0);
-        /** When the window this count belongs to began, in ms. */
+        /** <p>When the window this count belongs to began, in ms. */
         volatile long windowStart;
     }
 
     /**
-     * Check and record one form submission against the budget for key.
+     * <p>Check and record one form submission against the budget for key.
      * <p>
      * Package-visible, and takes the clock as an argument, so a test can walk a
      * whole window and its rollover without sleeping.
@@ -129,7 +129,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Remove budgets that have seen no POST for two full windows.
+     * <p>Remove budgets that have seen no POST for two full windows.
      * <p>
      * Driven from the map's own size rather than a thread started in a static
      * initializer: with one budget there is nothing to reclaim, and a thread
@@ -144,7 +144,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Starts a valid handler with no errors or notices.
+     * <p>Starts a valid handler with no errors or notices.
      */
     public FormHandler() {
         _errors = new ArrayList<>();
@@ -153,14 +153,14 @@ public abstract class FormHandler {
     }
 
     /**
-     * For nonce validation.
+     * <p>For nonce validation.
      * @param session the HTTP session
      * @since 0.9.69
      */
     public void storeSession(HttpSession session) { _session = session; }
 
     /**
-     * Configure this bean to query a particular router context.
+     * <p>Configure this bean to query a particular router context.
      *
      * @param contextId beginning few characters of the routerHash, or null to pick
      * the first one we come across.
@@ -173,18 +173,18 @@ public abstract class FormHandler {
     }
 
     /**
-     * Nonce value.
+     * <p>Nonce value.
      * @param val the nonce value
      */
     public void setNonce(String val) {_nonce = val == null ? null : DataHelper.stripHTML(val);}
     /**
-     * Action value.
+     * <p>Action value.
      * @param val the action value
      */
     public void setAction(String val) {_action = val == null ? null : DataHelper.stripHTML(val);}
 
     /**
-     * For many forms, it's easiest just to put all the parameters here.
+     * <p>For many forms, it's easiest just to put all the parameters here.
      *
      * @param settings the form parameters
      * @since 0.9.4 consolidated from numerous FormHandlers
@@ -193,7 +193,7 @@ public abstract class FormHandler {
     public void setSettings(Map settings) {_settings = new HashMap<>(settings);}
 
     /**
-     * Only set by formhandler.jsi for multipart/form-data.
+     * <p>Only set by formhandler.jsi for multipart/form-data.
      *
      * @param rw the request wrapper
      * @since 0.9.19
@@ -201,14 +201,14 @@ public abstract class FormHandler {
     public void setRequestWrapper(RequestWrapper rw) {_requestWrapper = rw;}
 
     /**
-     * Same as HelperBase.
+     * <p>Same as HelperBase.
      * @return true if advanced mode
      * @since 0.9.14.1
      */
     public boolean isAdvanced() {return _context.getBooleanProperty(HelperBase.PROP_ADVANCED);}
 
     /**
-     * {@link #setSettings} must have been called previously
+     * <p>{@link #setSettings} must have been called previously
      * Curses Jetty for returning arrays.
      * For nofilter_ prefixed params, validates for XSS patterns.
      *
@@ -229,7 +229,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Resolve which operation the user actually requested.
+     * <p>Resolve which operation the user actually requested.
      * <p>
      * Forms commonly carry both a hidden action=blah fallback (so Enter-key
      * submission triggers the default save) and real submit buttons named
@@ -257,7 +257,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Check for common XSS patterns.
+     * <p>Check for common XSS patterns.
      *
      * <p>The patterns are ASCII, so the fold to lower case names a locale
      * instead of following the machine's: under a Turkish default locale an
@@ -280,7 +280,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Call this to prevent changes using GET.
+     * <p>Call this to prevent changes using GET.
      *
      * @param val the request method
      * @since 0.8.2
@@ -288,7 +288,7 @@ public abstract class FormHandler {
     public void storeMethod(String val) {_method = val;}
 
     /**
-     * Store the output writer for inline form processing.
+     * <p>Store the output writer for inline form processing.
      *
      * @param out the writer inline form processing writes its output to
      * @since 0.9.38
@@ -296,7 +296,7 @@ public abstract class FormHandler {
     public void storeWriter(Writer out) {_out = out;}
 
     /**
-     * Implement this to perform the final processing (in turn, adding formNotice
+     * <p>Implement this to perform the final processing (in turn, adding formNotice
      * and formError messages, etc)
      * <p>
      * Will only be called if _action is non-null and the nonce is valid.
@@ -304,7 +304,7 @@ public abstract class FormHandler {
     protected abstract void processForm();
 
     /**
-     * Add an error message to display
+     * <p>Add an error message to display
      * Use if it does not include a link.
      * Escapes '&lt;' and '&gt;' before queueing.
      *
@@ -315,7 +315,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Add an error message to display
+     * <p>Add an error message to display
      * Use if it does not include a link.
      * Escapes '&lt;' and '&gt;' before queueing.
      *
@@ -328,7 +328,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Add a non-error message to display
+     * <p>Add a non-error message to display
      * Use if it does not include a link.
      * Escapes '&lt;' and '&gt;' before queueing.
      *
@@ -339,7 +339,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Add a non-error message to display
+     * <p>Add a non-error message to display
      * Use if it does not include a link.
      * Escapes '&lt;' and '&gt;' before queueing.
      *
@@ -352,7 +352,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Add a non-error message to display
+     * <p>Add a non-error message to display
      * Use if it includes a link or other formatting.
      * Does not escape '&lt;' and '&gt;' before queueing.
      *
@@ -364,7 +364,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Add a non-error message to display
+     * <p>Add a non-error message to display
      * Use if it includes a link or other formatting.
      * Does not escape '&lt;' and '&gt;' before queueing.
      *
@@ -378,7 +378,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Add an error message to display
+     * <p>Add an error message to display
      * Use if it includes a link or other formatting.
      * Does not escape '&lt;' and '&gt;' before queueing.
      *
@@ -390,7 +390,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Add an error message to display
+     * <p>Add an error message to display
      * Use if it includes a link or other formatting.
      * Does not escape '&lt;' and '&gt;' before queueing.
      *
@@ -404,7 +404,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Display everything, wrap it in a div for consistent presentation.
+     * <p>Display everything, wrap it in a div for consistent presentation.
      *
      * @return the queued errors and notices wrapped in a div, or an empty
      * string if there are none
@@ -430,7 +430,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Display any error messages (processing the form if it hasn't
+     * <p>Display any error messages (processing the form if it hasn't
      * been yet).
      *
      * @return an unordered list of the queued error messages, or an empty
@@ -443,7 +443,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Display any non-error messages (processing the form if it hasn't
+     * <p>Display any non-error messages (processing the form if it hasn't
      * been yet).
      *
      * @return an unordered list of the queued notice messages, or an empty
@@ -456,7 +456,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Make sure the nonce was set correctly, otherwise someone could just
+     * <p>Make sure the nonce was set correctly, otherwise someone could just
      * create a link like /confignet.jsp?hostname=localhost and break the
      * user's node (or worse).
      */
@@ -525,7 +525,7 @@ public abstract class FormHandler {
         _valid = false;
     }
 
-    /** Processes the submitted form. */
+    /** <p>Processes the submitted form. */
     private void process() {
         if (!_processed) {
             if (_valid) {processForm();}
@@ -534,7 +534,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Renders the messages as html.
+     * <p>Renders the messages as html.
      *
      * @param source the messages to render
      * @return the html text
@@ -553,7 +553,7 @@ public abstract class FormHandler {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the string to translate
      * @return the translated string
@@ -561,7 +561,7 @@ public abstract class FormHandler {
     public String _t(String s) {return Messages.getString(s, _context);}
 
     /**
-     * Translate a string with a parameter
+     * <p>Translate a string with a parameter
      * This is a lot more expensive than _t(s), so use sparingly.
      *
      * @param s string to be translated containing {0}
@@ -576,7 +576,7 @@ public abstract class FormHandler {
     public String _t(String s, Object o) {return Messages.getString(s, o, _context);}
 
     /**
-     * Translate a string with two parameters.
+     * <p>Translate a string with two parameters.
      *
      * @param s the string to translate containing {0} and {1}
      * @param o the first parameter
@@ -587,7 +587,7 @@ public abstract class FormHandler {
     public String _t(String s, Object o, Object o2) {return Messages.getString(s, o, o2, _context);}
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      * @param s the string to mark
@@ -596,16 +596,16 @@ public abstract class FormHandler {
     public static String _x(String s) {return s;}
 
     /**
-     * Message class to encapsulate the message text and the canClose flag.
+     * <p>Message class to encapsulate the message text and the canClose flag.
      */
     public static class Message {
-        /** The text of the message. */
+        /** <p>The text of the message. */
         private String text;
-        /** True if the message can be closed. */
+        /** <p>True if the message can be closed. */
         private boolean canClose;
 
         /**
-         * Holds a message and whether the user may dismiss it.
+         * <p>Holds a message and whether the user may dismiss it.
          *
          * @param text the message text shown to the user
          * @param canClose whether the user is allowed to dismiss it
@@ -616,7 +616,7 @@ public abstract class FormHandler {
         }
 
         /**
-         * Returns the message text.
+         * <p>Returns the message text.
          * @return the message text as it was queued, not HTML-escaped
          */
         public String getText() {
@@ -624,7 +624,7 @@ public abstract class FormHandler {
         }
 
         /**
-         * Whether the user may close this form message.
+         * <p>Whether the user may close this form message.
          * @return true if the message can be closed by the user
          */
         public boolean isCanClose() {

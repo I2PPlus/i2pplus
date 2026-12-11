@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the signal layer behind the NetDB search-budget params: the failure
+ * <p>Tests the signal layer behind the NetDB search-budget params: the failure
  * ratio of our own outgoing searches, and the per-peer reply budget implied by
  * a completed successful search.
  *

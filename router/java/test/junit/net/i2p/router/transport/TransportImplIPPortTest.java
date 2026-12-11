@@ -13,7 +13,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the announced-address half of {@link TransportImpl#getRouterIPPort}:
+ * <p>Tests the announced-address half of {@link TransportImpl#getRouterIPPort}:
  * only a literal IP may name a banned peer. A peer picks its own host string,
  * so a RouterInfo can announce a DNS name, and a name written into
  * sessionbans.txt is both unverified text in the log and an argument to the
@@ -27,7 +27,7 @@ import static org.junit.Assert.*;
 public class TransportImplIPPortTest {
 
     /**
-     * An address with the given host and port on a throwaway transport.
+     * <p>An address with the given host and port on a throwaway transport.
      *
      * @param host the host property to announce, null to announce no host
      * @param port the port property to announce, 0 to announce no port
@@ -41,7 +41,7 @@ public class TransportImplIPPortTest {
     }
 
     /**
-     * A RouterInfo announcing the given addresses.
+     * <p>A RouterInfo announcing the given addresses.
      *
      * @param addresses the addresses to announce
      * @return a RouterInfo carrying them

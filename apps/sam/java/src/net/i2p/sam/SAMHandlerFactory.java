@@ -19,23 +19,23 @@ import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 /**
- * SAM handler factory class.
+ * <p>SAM handler factory class.
  */
 class SAMHandlerFactory {
 
     /**
-     * {@link #createSAMHandler} is static and the class holds only the protocol version and
+     * <p>{@link #createSAMHandler} is static and the class holds only the protocol version and
      * handshake timeout, so an instance carries nothing.
      */
     SAMHandlerFactory() {}
 
-    /** SAM protocol version announced in the hello message */
+    /** <p>SAM protocol version announced in the hello message */
     private static final String VERSION = "3.3";
-    /** Milliseconds to wait for the hello command */
+    /** <p>Milliseconds to wait for the hello command */
     private static final int HELLO_TIMEOUT = 75 * 1000;
 
     /**
-     * Return the right SAM handler depending on the protocol version
+     * <p>Return the right SAM handler depending on the protocol version
      * required by the client.
      *
      * @param s Socket attached to SAM client
@@ -151,7 +151,7 @@ class SAMHandlerFactory {
     }
 
     /**
-     * Whether the command and opcode parsed out of a handshake line are the
+     * <p>Whether the command and opcode parsed out of a handshake line are the
      * {@code HELLO VERSION} every other SAM command depends on. The comparison
      * is exact: SAM commands are upper case, and a browser's
      * {@code POST / HTTP/1.1} parses as the command {@code POST}, which is not
@@ -167,7 +167,7 @@ class SAMHandlerFactory {
     }
 
     /**
-     * Choose the best SAM protocol version supported by both client and server.
+     * <p>Choose the best SAM protocol version supported by both client and server.
      *
      * @param minVer minimum version the client supports
      * @param maxVer maximum version the client supports
@@ -198,7 +198,7 @@ class SAMHandlerFactory {
     }
 
     /**
-     * Get the major protocol version from a version string.
+     * <p>Get the major protocol version from a version string.
      *
      * @param ver version string in "major.minor" format
      * @return the major version number, or -1 on error
@@ -213,7 +213,7 @@ class SAMHandlerFactory {
     }
 
     /**
-     * Get the minor protocol version from a version string.
+     * <p>Get the minor protocol version from a version string.
      *
      * @param ver version string in "major.minor" format
      * @return the minor version number, or -1 on error

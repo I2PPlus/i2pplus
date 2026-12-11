@@ -16,23 +16,23 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the token passed between the router and client to associate messages
+ * <p>Defines the token passed between the router and client to associate messages
  * with a particular session.  These IDs are not globally unique.
  * <p>
  * As of 0.9.48, does NOT extend DataStructureImpl.
  *
  */
 public class SessionId {
-    /** The session's 32-bit identifier. */
+    /** <p>The session's 32-bit identifier. */
     private int _sessionId;
 
-    /** Creates a new SessionId with default value -1. */
+    /** <p>Creates a new SessionId with default value -1. */
     public SessionId() {
         _sessionId = -1;
     }
 
     /**
-     * 0-65535.
+     * <p>0-65535.
      * @param id 0-65535
      * @since 0.9.11
      */
@@ -44,7 +44,7 @@ public class SessionId {
     }
 
     /**
-     * Numeric identifier of the session.
+     * <p>Numeric identifier of the session.
      * @return the session id, 0-65535
      */
     public int getSessionId() {
@@ -52,7 +52,7 @@ public class SessionId {
     }
 
     /**
-     * New session ID.
+     * <p>New session ID.
      *
      * @param id 0-65535
      * @throws IllegalArgumentException if the ID is out of range
@@ -69,7 +69,7 @@ public class SessionId {
     }
 
     /**
-     * Read the session ID from a stream.
+     * <p>Read the session ID from a stream.
      *
      * @param in the stream positioned at the two byte big-endian session id
      * @throws IllegalStateException if already set
@@ -84,7 +84,7 @@ public class SessionId {
     }
 
     /**
-     * Writes the session ID to a stream.
+     * <p>Writes the session ID to a stream.
      *
      * @param out the stream to write the two byte big-endian session id to
      * @throws DataFormatException if the session id has not been set
@@ -97,7 +97,7 @@ public class SessionId {
         DataHelper.writeLong(out, 2, _sessionId);
     }
 
-    /** Compares this session ID with another object for equality. */
+    /** <p>Compares this session ID with another object for equality. */
     @Override
     public boolean equals(Object obj) {
         if ((obj == null) || !(obj instanceof SessionId)) {
@@ -106,13 +106,13 @@ public class SessionId {
         return _sessionId == ((SessionId) obj)._sessionId;
     }
 
-    /** Hash code derived from the session ID value. */
+    /** <p>Hash code derived from the session ID value. */
     @Override
     public int hashCode() {
         return 777 * _sessionId;
     }
 
-    /** Returns a string representation of this session ID. */
+    /** <p>Returns a string representation of this session ID. */
     @Override
     public String toString() {
         return "SessionID " + _sessionId;

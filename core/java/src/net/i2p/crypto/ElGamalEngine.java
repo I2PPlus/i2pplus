@@ -14,7 +14,7 @@ import net.i2p.util.SystemVersion;
 import java.math.BigInteger;
 
 /**
- * ElGamal cryptographic engine for I2P encryption and signature operations.
+ * <p>ElGamal cryptographic engine for I2P encryption and signature operations.
  * <p>
  * This class implements the ElGamal public-key cryptosystem for encrypting data
  * up to 222 bytes in size. It incorporates integrity protection by prepending
@@ -33,24 +33,24 @@ import java.math.BigInteger;
  * @since 0.8.0
  */
 public final class ElGamalEngine {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Supplies the random source and precomputation. */
+    /** <p>Supplies the random source and precomputation. */
     private final I2PAppContext _context;
-    /** Precomputed y-k pairs for encryption. */
+    /** <p>Precomputed y-k pairs for encryption. */
     private final YKGenerator _ykgen;
 
-    /** The ElGamal prime minus one, for range checks. */
+    /** <p>The ElGamal prime minus one, for range checks. */
     private static final BigInteger ELGPM1 = CryptoConstants.elgp.subtract(BigInteger.ONE);
-    /** Largest cleartext an ElGamal block can carry, in bytes. */
+    /** <p>Largest cleartext an ElGamal block can carry, in bytes. */
     private static final int ELG_CLEARTEXT_LENGTH = 222;
-    /** Size of an ElGamal block on the wire, in bytes. */
+    /** <p>Size of an ElGamal block on the wire, in bytes. */
     private static final int ELG_ENCRYPTED_LENGTH = 514;
-    /** Half of that block, the size of each of its two halves. */
+    /** <p>Half of that block, the size of each of its two halves. */
     private static final int ELG_HALF_LENGTH = ELG_ENCRYPTED_LENGTH / 2;
 
     /**
-     * The ElGamal engine should only be constructed and accessed through the
+     * <p>The ElGamal engine should only be constructed and accessed through the
      * application context.  This constructor should only be used by the
      * appropriate application context itself.
      * <p>
@@ -72,7 +72,7 @@ public final class ElGamalEngine {
     }
 
     /**
-     * Note that this stops the precalc thread and it cannot be restarted.
+     * <p>Note that this stops the precalc thread and it cannot be restarted.
      *
      * @since 0.8.8
      */
@@ -82,14 +82,14 @@ public final class ElGamalEngine {
     }
 
     /**
-     * This is now a noop. Cannot be restarted.
+     * <p>This is now a noop. Cannot be restarted.
      *
      * @since 0.8.8
      */
     public void restart() { /* noop, cannot be restarted */ }
 
     /**
-     * Takes the next precomputed y-k pair.
+     * <p>Takes the next precomputed y-k pair.
      *
      * @return the pair, freshly generated if none is ready
      */
@@ -98,7 +98,7 @@ public final class ElGamalEngine {
     }
 
     /**
-     * Encrypt the data to the public key.
+     * <p>Encrypt the data to the public key.
      * If the cleartext is smaller than 222 bytes, it is recommended that the caller pad
      * the cleartext to 222 bytes with random data, as the encrypted data may otherwise
      * contain a substantial number of zeros.
@@ -158,7 +158,7 @@ public final class ElGamalEngine {
     }
 
     /**
-     * Decrypt the data.
+     * <p>Decrypt the data.
      * <p>
      * The too-small-payload branch below is effectively unreachable. The
      * encrypt side builds the masked value as one random non-zero byte, then a

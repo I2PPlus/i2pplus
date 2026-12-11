@@ -6,7 +6,7 @@ import org.junit.After;
 import org.junit.Test;
 
 /**
- * Unit tests for the adaptive build-throttle helpers and tunable thresholds
+ * <p>Unit tests for the adaptive build-throttle helpers and tunable thresholds
  * added in the cascade-mitigation pass: concurrency throttle, stale build
  * pruning, first-hop failure history, and IB congestion gating.
  *
@@ -17,7 +17,7 @@ import org.junit.Test;
  */
 public class BuildExecutorAdaptiveThrottleTest {
 
-    /** Restore defaults after each test to avoid cross-test pollution. */
+    /** <p>Restore defaults after each test to avoid cross-test pollution. */
     @After
     public void restoreDefaults() {
         BuildExecutor.setStaleBuildThresholdPct(60);
@@ -29,14 +29,14 @@ public class BuildExecutorAdaptiveThrottleTest {
 
     // ---- Concurrency restore threshold ----
 
-    /** The shipped default. */
+    /** <p>The shipped default. */
     @Test
     public void testConcurrencyRestoreDefault() {
         assertEquals(15, BuildExecutor.getConcurrencyRestoreThresholdPct());
     }
 
     /**
-     * Out-of-range values are clamped, not wrapped or ignored. The throttle edge is
+     * <p>Out-of-range values are clamped, not wrapped or ignored. The throttle edge is
      * set first because the setter clamps against whatever throttle threshold is in
      * effect at the time - the Tuner applies the throttle param before this one for
      * that reason.
@@ -51,7 +51,7 @@ public class BuildExecutorAdaptiveThrottleTest {
     }
 
     /**
-     * The restore edge never reaches the throttle edge: one reading must not both
+     * <p>The restore edge never reaches the throttle edge: one reading must not both
      * cut the concurrency ceiling and climb it back.
      */
     @Test
@@ -63,7 +63,7 @@ public class BuildExecutorAdaptiveThrottleTest {
                    BuildExecutor.getConcurrencyThrottleThresholdPct());
     }
 
-    /** The gates follow the threshold that was set. */
+    /** <p>The gates follow the threshold that was set. */
     @Test
     public void testConcurrencyRestoreMovesTheGate() {
         BuildExecutor.setConcurrencyThrottleThresholdPct(50);
@@ -185,7 +185,7 @@ public class BuildExecutorAdaptiveThrottleTest {
     // ---- concurrency ceiling gates ----
 
     /**
-     * Above the throttle threshold the ceiling is cut. The boundary itself is not:
+     * <p>Above the throttle threshold the ceiling is cut. The boundary itself is not:
      * a window sitting exactly on the threshold is not a storm.
      */
     @Test
@@ -196,7 +196,7 @@ public class BuildExecutorAdaptiveThrottleTest {
     }
 
     /**
-     * Below the restore threshold the ceiling climbs back. This is the branch that
+     * <p>Below the restore threshold the ceiling climbs back. This is the branch that
      * used never to run: it also demanded a success rate over 80%, and a router
      * whose builds succeed 46-56% of the time could only ever cut the ceiling.
      */
@@ -208,7 +208,7 @@ public class BuildExecutorAdaptiveThrottleTest {
     }
 
     /**
-     * Between the two thresholds neither branch acts, and that is the hysteresis:
+     * <p>Between the two thresholds neither branch acts, and that is the hysteresis:
      * a ceiling cut at 35% timeouts is not walked back up the moment timeouts
      * reach 20%, or the two gates would fight each other window to window.
      */
@@ -222,7 +222,7 @@ public class BuildExecutorAdaptiveThrottleTest {
     }
 
     /**
-     * The decision is made on the timeout rate alone. A window can be full of
+     * <p>The decision is made on the timeout rate alone. A window can be full of
      * rejections - a success rate no higher than 0.2 - and still have an idle
      * inbound reply path, and holding the ceiling down for that costs build
      * capacity for no reason the throttle was ever serving.
@@ -233,7 +233,7 @@ public class BuildExecutorAdaptiveThrottleTest {
                    BuildExecutor.shouldRestoreConcurrency(0.05));
     }
 
-    /** Both gates read the Tuner's threshold, not a literal. */
+    /** <p>Both gates read the Tuner's threshold, not a literal. */
     @Test
     public void gatesFollowTheTunedThreshold() {
         BuildExecutor.setConcurrencyThrottleThresholdPct(20);

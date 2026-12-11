@@ -20,7 +20,7 @@ import net.i2p.router.util.MaskedIPSet;
 import org.junit.Test;
 
 /**
- * Tests the pure decision logic extracted from the selection hot path so the
+ * <p>Tests the pure decision logic extracted from the selection hot path so the
  * CPU work removed there cannot be silently reintroduced by a behaviour change
  * nobody notices.
  *
@@ -54,38 +54,38 @@ public class ProfileOrganizerSelectionCostTest {
 
     // ---- isModeratelyLossy ----
 
-    /** A clean peer (no loss ever reported) is never in the band. */
+    /** <p>A clean peer (no loss ever reported) is never in the band. */
     @Test
     public void zeroScoreIsNotModeratelyLossy() {
         assertFalse(ProfileOrganizer.isModeratelyLossy(0.0f, MODERATE, DEMOTE));
     }
 
-    /** A negative score is not evidence of anything and must not trip the band. */
+    /** <p>A negative score is not evidence of anything and must not trip the band. */
     @Test
     public void negativeScoreIsNotModeratelyLossy() {
         assertFalse(ProfileOrganizer.isModeratelyLossy(-0.5f, MODERATE, DEMOTE));
     }
 
-    /** The band is closed at the bottom: exactly the moderate threshold qualifies. */
+    /** <p>The band is closed at the bottom: exactly the moderate threshold qualifies. */
     @Test
     public void moderateThresholdIsInclusive() {
         assertTrue(ProfileOrganizer.isModeratelyLossy(MODERATE, MODERATE, DEMOTE));
     }
 
-    /** Just below the moderate threshold is not penalised. */
+    /** <p>Just below the moderate threshold is not penalised. */
     @Test
     public void justBelowModerateIsNotPenalised() {
         assertFalse(ProfileOrganizer.isModeratelyLossy(0.09f, MODERATE, DEMOTE));
     }
 
-    /** Just below the demotion bar is the top of the band. */
+    /** <p>Just below the demotion bar is the top of the band. */
     @Test
     public void justBelowDemoteIsStillPenalised() {
         assertTrue(ProfileOrganizer.isModeratelyLossy(0.24f, MODERATE, DEMOTE));
     }
 
     /**
-     * The band is open at the top: at the demotion threshold the peer is
+     * <p>The band is open at the top: at the demotion threshold the peer is
      * handled by the demotion path, not the selection penalty, so counting it
      * here would double-count it.
      */
@@ -95,7 +95,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertFalse(ProfileOrganizer.isModeratelyLossy(0.9f, MODERATE, DEMOTE));
     }
 
-    /** An inverted pair (demote below moderate) yields an empty band, not a crash. */
+    /** <p>An inverted pair (demote below moderate) yields an empty band, not a crash. */
     @Test
     public void invertedThresholdsProduceEmptyBand() {
         assertFalse(ProfileOrganizer.isModeratelyLossy(0.5f, 0.9f, 0.1f));
@@ -103,7 +103,7 @@ public class ProfileOrganizerSelectionCostTest {
 
     // ---- maskedIPKey ----
 
-    /** IPv4 keys carry the '.' family delimiter and two hex nibbles per byte. */
+    /** <p>IPv4 keys carry the '.' family delimiter and two hex nibbles per byte. */
     @Test
     public void ipv4KeyFormat() {
         assertEquals(".0:14", MaskedIPSet.maskedIPKey(new byte[] {10, 20}, 2));
@@ -112,7 +112,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * Nibbles render as '0' + nibble over the "0123456789:;&lt;=&gt;?"
+     * <p>Nibbles render as '0' + nibble over the "0123456789:;&lt;=&gt;?"
      * alphabet, so 0x0f is "?" and 0x0a is ":". Pinning values outside 0-9 is
      * what makes this a test of the alphabet rather than of hex encoding.
      */
@@ -124,7 +124,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * IPv6 doubles the matched byte count and switches the delimiter, so an
+     * <p>IPv6 doubles the matched byte count and switches the delimiter, so an
      * IPv4 and an IPv6 address sharing a prefix can never collide.
      */
     @Test
@@ -137,7 +137,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertFalse(key.equals(MaskedIPSet.maskedIPKey(new byte[] {10, 20}, 2)));
     }
 
-    /** Equal prefixes produce equal keys; differing prefixes do not. */
+    /** <p>Equal prefixes produce equal keys; differing prefixes do not. */
     @Test
     public void keyEqualityTracksTheMaskedPrefixOnly() {
         byte[] a = new byte[] {(byte) 203, 0, 113, 5};
@@ -148,7 +148,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * A wider mask must yield a strictly longer key, which is what makes
+     * <p>A wider mask must yield a strictly longer key, which is what makes
      * mask 4 reject a peer that mask 2 accepted (and not the reverse).
      */
     @Test
@@ -158,13 +158,13 @@ public class ProfileOrganizerSelectionCostTest {
                      MaskedIPSet.maskedIPKey(ip, 4).length());
     }
 
-    /** A zero mask is the degenerate prefix and is allowed. */
+    /** <p>A zero mask is the degenerate prefix and is allowed. */
     @Test
     public void zeroMaskIsTheDegeneratePrefix() {
         assertEquals(".", MaskedIPSet.maskedIPKey(new byte[] {9, 9, 9, 9}, 0));
     }
 
-    /** No IP key can collide with a port or family key, which use 'p' / 'x'. */
+    /** <p>No IP key can collide with a port or family key, which use 'p' / 'x'. */
     @Test
     public void keySpacesCannotCollide() {
         for (int mask = 1; mask <= 4; mask++) {
@@ -179,13 +179,13 @@ public class ProfileOrganizerSelectionCostTest {
 
     // ---- isExcessiveLifetimeFailure ----
 
-    /** One hour, in ms, for the evidence-age tests. */
+    /** <p>One hour, in ms, for the evidence-age tests. */
     private static final long HOUR = 60 * 60 * 1000L;
-    /** One day, in ms, for the evidence-age tests. */
+    /** <p>One day, in ms, for the evidence-age tests. */
     private static final long DAY = 24 * HOUR;
 
     /**
-     * A profile with the given lifetime counts, whose last build request went out
+     * <p>A profile with the given lifetime counts, whose last build request went out
      * at {@code NOW} so its evidence is fresh.
      *
      * @param failed lifetime failures
@@ -197,7 +197,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * A profile with the given lifetime counts and a given evidence age.
+     * <p>A profile with the given lifetime counts and a given evidence age.
      *
      * @param failed lifetime failures
      * @param agreed lifetime agreements
@@ -214,13 +214,13 @@ public class ProfileOrganizerSelectionCostTest {
         return p;
     }
 
-    /** A null profile is not a failure — there is no evidence against the peer. */
+    /** <p>A null profile is not a failure — there is no evidence against the peer. */
     @Test
     public void nullProfileIsNotExcessive() {
         assertFalse(ProfileOrganizer.isExcessiveLifetimeFailure(null, NOW));
     }
 
-    /** A profile with no tunnel history at all cannot be excluded. */
+    /** <p>A profile with no tunnel history at all cannot be excluded. */
     @Test
     public void profileWithoutHistoryIsNotExcessive() {
         PeerProfile p = mock(PeerProfile.class);
@@ -228,20 +228,20 @@ public class ProfileOrganizerSelectionCostTest {
         assertFalse(ProfileOrganizer.isExcessiveLifetimeFailure(p, NOW));
     }
 
-    /** Below the hard cap with a healthy ratio, the peer stays eligible. */
+    /** <p>Below the hard cap with a healthy ratio, the peer stays eligible. */
     @Test
     public void healthyPeerIsNotExcessive() {
         assertFalse(ProfileOrganizer.isExcessiveLifetimeFailure(profileWithHistory(1, 100), NOW));
     }
 
-    /** The hard cap alone excludes, regardless of ratio. */
+    /** <p>The hard cap alone excludes, regardless of ratio. */
     @Test
     public void hardCapExcludes() {
         PeerProfile p = profileWithHistory(200, 100000);
         assertTrue(ProfileOrganizer.isExcessiveLifetimeFailure(p, NOW));
     }
 
-    /** The ratio gate excludes well before the absolute cap. */
+    /** <p>The ratio gate excludes well before the absolute cap. */
     @Test
     public void failureRatioExcludes() {
         // 60% failures, above MAX_LIFETIME_FAILURE_RATIO, and well under the
@@ -251,7 +251,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * A small sample is shrunk toward the population's own failure rate. On a
+     * <p>A small sample is shrunk toward the population's own failure rate. On a
      * network where roughly half of all build requests fail, "2 of the 3 I sent
      * this peer failed" is not a finding about the peer, and the ratio arm used to
      * act as if it were.
@@ -263,7 +263,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * A large sample is judged on its own: shrinkage must not become amnesty.
+     * <p>A large sample is judged on its own: shrinkage must not become amnesty.
      * 60 failures in 100 requests shrinks to 0.56, over the bar.
      */
     @Test
@@ -272,7 +272,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * The ratio arm is the arm that cannot heal: the 8-hour decay scales the
+     * <p>The ratio arm is the arm that cannot heal: the 8-hour decay scales the
      * numerator and the denominator together, so the ratio is invariant and only
      * new agreements move it - and new agreements need the tier membership this
      * gate withholds. Evidence older than the TTL is therefore un-judged, not
@@ -290,7 +290,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * The hard count arm is not gated by the TTL: 200 lifetime failures is a
+     * <p>The hard count arm is not gated by the TTL: 200 lifetime failures is a
      * record, and the count decays on its own, so a peer that stops failing
      * recovers without needing the evidence to expire.
      */
@@ -300,7 +300,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * A peer that has never been asked has no evidence to be stale on; the
+     * <p>A peer that has never been asked has no evidence to be stale on; the
      * zero-history path in the acceptance gate handles it, not this one.
      */
     @Test
@@ -312,7 +312,7 @@ public class ProfileOrganizerSelectionCostTest {
 
     // ---- tier predicates ----
 
-    /** L/M/N cannot host tunnels; everything else can. */
+    /** <p>L/M/N cannot host tunnels; everything else can. */
     @Test
     public void excludedBuildTiers() {
         assertTrue(ProfileOrganizer.isExcludedBuildTier("L"));
@@ -324,7 +324,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * A tier with anything appended is not the tier letter, so it is not
+     * <p>A tier with anything appended is not the tier letter, so it is not
      * excluded. This pins the direct-comparison behaviour that replaced the
      * per-candidate stripHTML: stripHTML substitutes spaces for
      * {@code < > " '} and so could never have produced "L" from anything but
@@ -338,13 +338,13 @@ public class ProfileOrganizerSelectionCostTest {
         assertFalse(ProfileOrganizer.isExcludedBuildTier(""));
     }
 
-    /** A null tier is not evidence of anything. */
+    /** <p>A null tier is not evidence of anything. */
     @Test
     public void excludedBuildTierHandlesNull() {
         assertFalse(ProfileOrganizer.isExcludedBuildTier(null));
     }
 
-    /** O/P/X are the high-bandwidth tiers. */
+    /** <p>O/P/X are the high-bandwidth tiers. */
     @Test
     public void highBandwidthTierNames() {
         assertTrue(ProfileOrganizer.isHighBandwidthTierName("O"));
@@ -355,7 +355,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertFalse(ProfileOrganizer.isHighBandwidthTierName("Unknown"));
     }
 
-    /** K/L/M/Unknown are the tiers excluded from profiling. */
+    /** <p>K/L/M/Unknown are the tiers excluded from profiling. */
     @Test
     public void lowBandwidthTierNames() {
         assertTrue(ProfileOrganizer.isLowBandwidthTierName("K"));
@@ -366,7 +366,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertFalse(ProfileOrganizer.isLowBandwidthTierName("O"));
     }
 
-    /** X/P/O with no blocking capability qualifies. */
+    /** <p>X/P/O with no blocking capability qualifies. */
     @Test
     public void qualifiesHighBandwidthWithCleanCaps() {
         assertTrue(ProfileOrganizer.qualifiesHighBandwidthTier("X", "LfR"));
@@ -374,7 +374,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertTrue(ProfileOrganizer.qualifiesHighBandwidthTier("O", "LR"));
     }
 
-    /** Each blocking capability is disqualifying on its own. */
+    /** <p>Each blocking capability is disqualifying on its own. */
     @Test
     public void qualifiesHighBandwidthRejectsBlockingCaps() {
         assertFalse(ProfileOrganizer.qualifiesHighBandwidthTier("X", "LfRD"));
@@ -383,7 +383,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertFalse(ProfileOrganizer.qualifiesHighBandwidthTier("X", "LfRU"));
     }
 
-    /** A non-X/P/O tier never qualifies, whatever the capabilities say. */
+    /** <p>A non-X/P/O tier never qualifies, whatever the capabilities say. */
     @Test
     public void qualifiesHighBandwidthRejectsLowTiers() {
         assertFalse(ProfileOrganizer.qualifiesHighBandwidthTier("N", "LfR"));
@@ -392,20 +392,20 @@ public class ProfileOrganizerSelectionCostTest {
 
     // ---- sampleFirstHopRttLimit ----
 
-    /** An empty tier samples nothing. */
+    /** <p>An empty tier samples nothing. */
     @Test
     public void rttSampleLimitOnEmptyTier() {
         assertEquals(0, ProfileOrganizer.sampleFirstHopRttLimit(0));
         assertEquals(0, ProfileOrganizer.sampleFirstHopRttLimit(-5));
     }
 
-    /** A small tier is sampled in full — the bound must not blind the sampler. */
+    /** <p>A small tier is sampled in full — the bound must not blind the sampler. */
     @Test
     public void rttSampleLimitCoversSmallTiers() {
         assertEquals(10, ProfileOrganizer.sampleFirstHopRttLimit(10));
     }
 
-    /** A large tier is capped at the candidate-sample floor. */
+    /** <p>A large tier is capped at the candidate-sample floor. */
     @Test
     public void rttSampleLimitCapsLargeTiers() {
         int floor = ProfileOrganizer.DEFAULT_MIN_CANDIDATE_SAMPLE;
@@ -413,7 +413,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertEquals(floor, ProfileOrganizer.sampleFirstHopRttLimit(100000));
     }
 
-    /** The limit never exceeds the tier, so no caller can ask for more than exists. */
+    /** <p>The limit never exceeds the tier, so no caller can ask for more than exists. */
     @Test
     public void rttSampleLimitNeverExceedsTier() {
         for (int n : new int[] {1, 2, 255, 256, 257, 1024}) {
@@ -423,7 +423,7 @@ public class ProfileOrganizerSelectionCostTest {
 
     // ---- speedThresholdCutoff ----
 
-    /** The cutoff is the top 30%, capped at 50. */
+    /** <p>The cutoff is the top 30%, capped at 50. */
     @Test
     public void speedCutoffIsThirtyPercentCappedAtFifty() {
         assertEquals(30, ProfileOrganizer.speedThresholdCutoff(100));
@@ -431,7 +431,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertEquals(50, ProfileOrganizer.speedThresholdCutoff(100000));
     }
 
-    /** Degenerate sizes do not produce a negative rank. */
+    /** <p>Degenerate sizes do not produce a negative rank. */
     @Test
     public void speedCutoffIsNeverNegative() {
         assertEquals(0, ProfileOrganizer.speedThresholdCutoff(0));
@@ -441,7 +441,7 @@ public class ProfileOrganizerSelectionCostTest {
 
     // ---- selectNthFastest ----
 
-    /** A profile that qualifies and is the only one is returned for k=1. */
+    /** <p>A profile that qualifies and is the only one is returned for k=1. */
     @Test
     public void selectsTheOnlyQualifyingProfile() {
         PeerProfile only = mock(PeerProfile.class);
@@ -453,7 +453,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertEquals(only, ProfileOrganizer.selectNthFastest(all, NOW, 1.0, 1));
     }
 
-    /** Fewer than k qualifiers yields null rather than a wrong answer. */
+    /** <p>Fewer than k qualifiers yields null rather than a wrong answer. */
     @Test
     public void returnsNullWhenFewerThanKQualify() {
         PeerProfile only = mock(PeerProfile.class);
@@ -465,7 +465,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertNull(ProfileOrganizer.selectNthFastest(all, NOW, 1.0, 2));
     }
 
-    /** k&lt;=0 has no meaningful rank and must not throw. */
+    /** <p>k&lt;=0 has no meaningful rank and must not throw. */
     @Test
     public void returnsNullForNonPositiveK() {
         assertNull(ProfileOrganizer.selectNthFastest(new ArrayList<PeerProfile>(), NOW, 0.0, 0));
@@ -473,7 +473,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * The fastest profile is returned for k=1 out of many. The fastest is
+     * <p>The fastest profile is returned for k=1 out of many. The fastest is
      * deliberately the <em>last</em> element added, so an implementation that
      * only ever looked at a prefix would fail.
      */
@@ -493,7 +493,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * The bounded selection must agree with a full sort at the rank it is asked
+     * <p>The bounded selection must agree with a full sort at the rank it is asked
      * for. This is the property the removed O(n log n) sort guaranteed, and the
      * only thing that matters about which of several equal-speed peers it picks
      * is that the speed value matches.
@@ -520,7 +520,7 @@ public class ProfileOrganizerSelectionCostTest {
         }
     }
 
-    /** Peers below the capacity threshold are filtered out before ranking. */
+    /** <p>Peers below the capacity threshold are filtered out before ranking. */
     @Test
     public void boundedSelectionFiltersByCapacity() {
         PeerProfile weak = mock(PeerProfile.class);
@@ -532,7 +532,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertNull(ProfileOrganizer.selectNthFastest(all, NOW, 10.0, 1));
     }
 
-    /** Inactive peers are filtered out before ranking. */
+    /** <p>Inactive peers are filtered out before ranking. */
     @Test
     public void boundedSelectionFiltersInactive() {
         PeerProfile stale = mock(PeerProfile.class);
@@ -544,7 +544,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertNull(ProfileOrganizer.selectNthFastest(all, NOW, 10.0, 1));
     }
 
-    /** Exactly the capacity threshold qualifies — the gate is inclusive. */
+    /** <p>Exactly the capacity threshold qualifies — the gate is inclusive. */
     @Test
     public void boundedSelectionCapacityGateIsInclusive() {
         PeerProfile p = mock(PeerProfile.class);
@@ -557,7 +557,7 @@ public class ProfileOrganizerSelectionCostTest {
     }
 
     /**
-     * Key equality is the whole contract of the subnet gate: two peers share a
+     * <p>Key equality is the whole contract of the subnet gate: two peers share a
      * key exactly when they share a masked prefix. This exercises that through
      * a set — the accumulator type the selection API actually receives — and
      * so also pins that the key is usable as a {@code Set<String>} element.
@@ -572,7 +572,7 @@ public class ProfileOrganizerSelectionCostTest {
         assertTrue(claimed.contains(key));
     }
 
-    /** The accumulator is only ever asked the Set operations, and it is a Set. */
+    /** <p>The accumulator is only ever asked the Set operations, and it is a Set. */
     @Test
     public void maskedIPSetIsUsableAsTheAccumulator() {
         MaskedIPSet set = new MaskedIPSet(4);

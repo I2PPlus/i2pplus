@@ -43,7 +43,7 @@ import jdk.javadoc.internal.html.Script;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Writes a file that tries to redirect to an alternate page.
+ * <p>Writes a file that tries to redirect to an alternate page.
  * The redirect uses JavaScript, if enabled, falling back on
  * {@code <meta http-equiv=refresh content="0,<uri>">}.
  * If neither are supported/enabled in a browser, the page displays the

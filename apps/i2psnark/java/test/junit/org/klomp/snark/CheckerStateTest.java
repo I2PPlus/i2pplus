@@ -9,7 +9,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Pins when the checker says anything about a peer. Its per-peer matrix - what we want
+ * <p>Pins when the checker says anything about a peer. Its per-peer matrix - what we want
  * from the peer, what we do to it, what it wants and does to us, and the rates - used to
  * print for every connected peer on every pass, whatever had changed: ten thousand lines
  * in a two and a half hour window, nearly all of them repeating the last. What a reader
@@ -21,12 +21,12 @@ import org.junit.Test;
 public class CheckerStateTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public CheckerStateTest() {}
 
     /**
-     * A peer with no socket, for the state the checker carries on it.
+     * <p>A peer with no socket, for the state the checker carries on it.
      *
      * @return a socketless peer
      * @throws Throwable on a bencode error in the fixture
@@ -48,7 +48,7 @@ public class CheckerStateTest {
     }
 
     /**
-     * Every combination of the four flags packs to its own value, so a pass that leaves
+     * <p>Every combination of the four flags packs to its own value, so a pass that leaves
      * one of them moving is never mistaken for one that changed nothing.
      */
     @Test
@@ -63,7 +63,7 @@ public class CheckerStateTest {
     }
 
     /**
-     * A peer the checker has not reported on yet is reported on: nothing it has recorded
+     * <p>A peer the checker has not reported on yet is reported on: nothing it has recorded
      * matches any state the pass can pack.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -81,7 +81,7 @@ public class CheckerStateTest {
     }
 
     /**
-     * A pass that reports a peer's state leaves it recorded, so the next pass with the
+     * <p>A pass that reports a peer's state leaves it recorded, so the next pass with the
      * same four flags has nothing to say - and a pass with one flag moved does.
      *
      * @throws Throwable on a bencode error in the fixture

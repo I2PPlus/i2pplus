@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Simple command line access to various utilities.
+ * <p>Simple command line access to various utilities.
  * Not a public API. Subject to change.
  * Apps and plugins should use specific classes.
  *
@@ -15,7 +15,7 @@ import java.util.List;
 public class RouterCommandLine extends net.i2p.util.CommandLine {
 
     /**
-     * Classes the router scans at startup to see whether to load them.
+     * <p>Classes the router scans at startup to see whether to load them.
      */
     protected static final List<String> RCLASSES = Collections.unmodifiableList(Arrays.asList(new String[] { // NOSONAR S3878
         "com.maxmind.geoip2.DatabaseReader",
@@ -38,12 +38,12 @@ public class RouterCommandLine extends net.i2p.util.CommandLine {
     }));
 
     /**
-     * Instances do nothing; the entry point is the static main.
+     * <p>Instances do nothing; the entry point is the static main.
      */
     protected RouterCommandLine() {}
 
     /**
-     * Parse the command line and execute the requested command.
+     * <p>Parse the command line and execute the requested command.
      *
      * @param args the command line arguments
      */
@@ -59,7 +59,7 @@ public class RouterCommandLine extends net.i2p.util.CommandLine {
     }
 
     /**
-     * Print usage information and the list of available commands.
+     * <p>Print usage information and the list of available commands.
      *
      * @param classes the command classes
      */

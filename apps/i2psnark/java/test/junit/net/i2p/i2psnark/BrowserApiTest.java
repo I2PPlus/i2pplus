@@ -14,7 +14,7 @@ import org.klomp.snark.web.BrowserApiInstaller;
 import org.klomp.snark.web.I2PSnarkServlet;
 
 /**
- * Tests for the browser API (nonce-free magnet/torrent add): the allowed-hosts
+ * <p>Tests for the browser API (nonce-free magnet/torrent add): the allowed-hosts
  * allowlist parsing, the /_add authorization decision, the info-hash
  * validators, and the Linux .desktop / mimeapps.list handler registration.
  *

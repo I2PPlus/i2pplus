@@ -9,7 +9,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.router.util.PeerLogFormatter;
 
 /**
- * Performs a targeted lookup to a single peer for a specific key.
+ * <p>Performs a targeted lookup to a single peer for a specific key.
  * <p>
  * This specialized search job queries exactly one peer for a RouterInfo
  * associated with the target key. Despite extending FloodOnlySearchJob,
@@ -22,16 +22,16 @@ import net.i2p.router.util.PeerLogFormatter;
  * reliable single-peer communication.
  */
 class SingleSearchJob extends FloodOnlySearchJob {
-    /** The hash being looked up. */
+    /** <p>The hash being looked up. */
     private final Hash _to;
-    /** The lookup message awaiting a reply. */
+    /** <p>The lookup message awaiting a reply. */
     private OutNetMessage _onm;
 
-    /** How long to wait for the reply - 8 seconds. */
+    /** <p>How long to wait for the reply - 8 seconds. */
     private static final int TIMEOUT = 8*1000;
 
     /**
-     * Send one DatabaseLookupMessage straight to a chosen peer over
+     * <p>Send one DatabaseLookupMessage straight to a chosen peer over
      * exploratory tunnels, instead of flooding the networkDb with it.
      *
      * @param ctx the router context for the parent search job
@@ -91,7 +91,7 @@ class SingleSearchJob extends FloodOnlySearchJob {
     }
 
     /**
-     * The record for a lookup that went out: which key, which peer, and how long
+     * <p>The record for a lookup that went out: which key, which peer, and how long
      * we will wait for the answer.
      * <p>
      * The line written before this one was "SingleSearch for [x] sent to [y]" -
@@ -112,7 +112,7 @@ class SingleSearchJob extends FloodOnlySearchJob {
     }
 
     /**
-     * The record for a lookup that never went out because we have no exploratory
+     * <p>The record for a lookup that never went out because we have no exploratory
      * tunnels to that peer. Nothing else in the log says the lookup was attempted
      * and dropped, so without this line the failure is silent.
      *

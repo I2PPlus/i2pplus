@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for the y-axis floor decision: what a graph's value axis is scaled against.
+ * <p>Tests for the y-axis floor decision: what a graph's value axis is scaled against.
  *
  * <p>The production symptom this pins down was a {@code router.activePeers} graph whose data
  * lived between roughly 684 and 1094 rendering against labels of {@code 0} and {@code 1K}. The
@@ -18,21 +18,21 @@ import org.junit.Test;
  */
 public class GraphRendererAxisFloorDecisionTest {
 
-    /** Lowest value of the live {@code router.activePeers} window that prompted this. */
+    /** <p>Lowest value of the live {@code router.activePeers} window that prompted this. */
     private static final double LIVE_MIN = 684d;
-    /** Highest value of that same window. */
+    /** <p>Highest value of that same window. */
     private static final double LIVE_MAX = 1094d;
 
     ///////////// no usable data
 
-    /** An empty window (a fresh RRD, or a gap spanning the whole range) keeps the zero axis. */
+    /** <p>An empty window (a fresh RRD, or a gap spanning the whole range) keeps the zero axis. */
     @Test
     public void testAllNaNWindowIsZeroFloored() {
         assertEquals(0d, GraphRenderer.axisFloor(Double.NaN, Double.NaN, false), 0d);
     }
 
     /**
-     * One side missing is not a range either, and one missing side is enough to make any
+     * <p>One side missing is not a range either, and one missing side is enough to make any
      * padding arithmetic meaningless, so it falls back rather than guessing.
      */
     @Test
@@ -44,7 +44,7 @@ public class GraphRendererAxisFloorDecisionTest {
     ///////////// degenerate ranges
 
     /**
-     * A flat series has no range to scale: padding it by a tenth of nothing puts the floor
+     * <p>A flat series has no range to scale: padding it by a tenth of nothing puts the floor
      * exactly on the data, which would draw a single horizontal line pinned to the bottom edge.
      */
     @Test
@@ -54,7 +54,7 @@ public class GraphRendererAxisFloorDecisionTest {
     }
 
     /**
-     * A range that arrives inverted is the same defect seen from the other side. It cannot
+     * <p>A range that arrives inverted is the same defect seen from the other side. It cannot
      * be produced by the single-pass scan, but the helper is fed numbers from outside, so it
      * answers 0 instead of a negative padding.
      */
@@ -66,7 +66,7 @@ public class GraphRendererAxisFloorDecisionTest {
     ///////////// the floor is only moved for data that lives above zero
 
     /**
-     * Data reaching below zero is measured against zero already, so the historical axis is
+     * <p>Data reaching below zero is measured against zero already, so the historical axis is
      * both correct and more readable than one that would crop the negative half.
      */
     @Test
@@ -75,7 +75,7 @@ public class GraphRendererAxisFloorDecisionTest {
         assertEquals(0d, GraphRenderer.axisFloor(-40d, -10d, false), 0d);
     }
 
-    /** The escape hatch restores the zero axis whatever the data does. */
+    /** <p>The escape hatch restores the zero axis whatever the data does. */
     @Test
     public void testForceZeroWins() {
         assertEquals(0d, GraphRenderer.axisFloor(LIVE_MIN, LIVE_MAX, true), 0d);
@@ -86,14 +86,14 @@ public class GraphRendererAxisFloorDecisionTest {
 
     ///////////// the padded floor
 
-    /** The reported case: a tenth of the range as headroom under the minimum. */
+    /** <p>The reported case: a tenth of the range as headroom under the minimum. */
     @Test
     public void testPaddedFloor() {
         assertEquals(643d, GraphRenderer.axisFloor(LIVE_MIN, LIVE_MAX, false), 1e-9);
     }
 
     /**
-     * The floor has to sit strictly under the data. If it reached the minimum, the value at
+     * <p>The floor has to sit strictly under the data. If it reached the minimum, the value at
      * the bottom of the trace would be exactly on the axis and the padding would have
      * bought nothing. Windows starting at zero are the clamp case, not this one.
      */
@@ -111,7 +111,7 @@ public class GraphRendererAxisFloorDecisionTest {
     }
 
     /**
-     * Padding a window that is narrow relative to how far it sits from zero would land
+     * <p>Padding a window that is narrow relative to how far it sits from zero would land
      * below zero, where the axis would have to show negative labels for data that has none.
      * The clamp keeps the zero baseline in that case, which is where such a series reads
      * correctly anyway.
@@ -125,7 +125,7 @@ public class GraphRendererAxisFloorDecisionTest {
     }
 
     /**
-     * The clamp switches where the padding exactly consumes the distance to zero, that is at
+     * <p>The clamp switches where the padding exactly consumes the distance to zero, that is at
      * a range ten times the minimum. On that boundary the floor is legitimately zero rather
      * than a clamped one, and a hair either side of it the two branches differ.
      */
@@ -140,7 +140,7 @@ public class GraphRendererAxisFloorDecisionTest {
     }
 
     /**
-     * A window living far from zero but narrow still gets a floor, and the headroom stays
+     * <p>A window living far from zero but narrow still gets a floor, and the headroom stays
      * proportional to the range rather than to the magnitude.
      */
     @Test
@@ -154,7 +154,7 @@ public class GraphRendererAxisFloorDecisionTest {
     ///////////// the result is always usable as a setMinValue argument
 
     /**
-     * rrd4j divides by the range it is given, so a NaN or an infinity here would blank the
+     * <p>rrd4j divides by the range it is given, so a NaN or an infinity here would blank the
      * graph rather than merely scale it badly.
      */
     @Test
@@ -177,7 +177,7 @@ public class GraphRendererAxisFloorDecisionTest {
     }
 
     /**
-     * The range most extreme pair that could overflow the padding arithmetic - both ends of
+     * <p>The range most extreme pair that could overflow the padding arithmetic - both ends of
      * the double range - has to land on a number rrd4j can still map values into.
      */
     @Test
@@ -189,7 +189,7 @@ public class GraphRendererAxisFloorDecisionTest {
     }
 
     /**
-     * Every finite, ascending window that starts above zero gets a floor below its own data,
+     * <p>Every finite, ascending window that starts above zero gets a floor below its own data,
      * which is the property the graph actually depends on: rrd4j only honours a floor that is
      * under the data and snaps it down otherwise.
      */

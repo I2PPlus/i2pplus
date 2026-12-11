@@ -39,7 +39,7 @@ import net.i2p.util.Log;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Defines the data that a router either publishes to the global routing table or
+ * <p>Defines the data that a router either publishes to the global routing table or
  * provides to trusted peers.
  * <p>
  * For efficiency, the methods and structures here are now unsynchronized.
@@ -52,52 +52,52 @@ import net.i2p.util.OrderedProperties;
  * @since 0.9.16 moved from net.i2p.data
  */
 public class RouterInfo extends DatabaseEntry {
-    /** Router context. */
+    /** <p>Router context. */
     private final I2PAppContext ctx = I2PAppContext.getGlobalContext();
-    /** Class logger. */
+    /** <p>Class logger. */
     private final Log log = ctx.logManager().getLog(RouterInfo.class);
-    /** This router's identity (router key + certificate). */
+    /** <p>This router's identity (router key + certificate). */
     private RouterIdentity _identity;
-    /** Last published time in ms since epoch. */
+    /** <p>Last published time in ms since epoch. */
     private volatile long _published;
     /**
-     * Save addresses in the order received so the signature works.
+     * <p>Save addresses in the order received so the signature works.
      */
     private final List<RouterAddress> _addresses;
-    /** May be null to save memory, no longer final. */
+    /** <p>May be null to save memory, no longer final. */
     private Set<Hash> _peers;
-    /** Config properties for this router info. */
+    /** <p>Config properties for this router info. */
     private final Properties _options;
-    /** Whether the signature has been verified. */
+    /** <p>Whether the signature has been verified. */
     private volatile boolean _validated;
-    /** Whether this router info is valid. */
+    /** <p>Whether this router info is valid. */
     private volatile boolean _isValid;
-    /** Cached serialized byte form. */
+    /** <p>Cached serialized byte form. */
     private volatile byte[] _byteified;
-    /** Cached hash code. */
+    /** <p>Cached hash code. */
     private volatile int _hashCode;
-    /** Whether the hash code has been initialized. */
+    /** <p>Whether the hash code has been initialized. */
     private volatile boolean _hashCodeInitialized;
-    /** Whether to cache the byte and string versions of this router info. */
+    /** <p>Whether to cache the byte and string versions of this router info. */
     private volatile boolean _shouldCache;
     /**
-     * Maybe we should check if we are floodfill?
+     * <p>Maybe we should check if we are floodfill?
      * If we do bring this back, don't do on ARM or Android.
      * The disabled initializer below uses the max memory.
      */
     private static final boolean CACHE_ALL = false; // SystemVersion.getMaxMemory() > 128*1024*1024L;
-    /** Property key for network id. */
+    /** <p>Property key for network id. */
 
     public static final String PROP_NETWORK_ID = "netId";
-    /** Property key for capabilities. */
+    /** <p>Property key for capabilities. */
     public static final String PROP_CAPABILITIES = "caps";
-    /** Capability flag for hidden. */
+    /** <p>Capability flag for hidden. */
     public static final char CAPABILITY_HIDDEN = 'H';
-    /** Most addresses one router info may carry. */
+    /** <p>Most addresses one router info may carry. */
     private static final int MAX_ADDRESSES = 16;
 
     /**
-     * The message of the {@link DataFormatException} thrown when a router info
+     * <p>The message of the {@link DataFormatException} thrown when a router info
      * does not verify its own signature. A transport that catches a parse
      * failure matches on it to tell a bad signature from a bad format - only the
      * first says anything about the peer that sent it.
@@ -107,7 +107,7 @@ public class RouterInfo extends DatabaseEntry {
     public static final String BAD_SIGNATURE_MESSAGE = "BAD RouterInfo signature";
 
     /**
-     * All legit RIs are currently under 2KB.
+     * <p>All legit RIs are currently under 2KB.
      * May need to be adjusted if we add a huge new enctype or sigtype.
      * Enforced in DatabaseStoreMessage, the transports, and reseed.
      *
@@ -116,7 +116,7 @@ public class RouterInfo extends DatabaseEntry {
     public static final int MAX_UNCOMPRESSED_SIZE = 4*1024;
 
     /**
-     * Public string of chars which serve as bandwidth capacity markers
+     * <p>Public string of chars which serve as bandwidth capacity markers
      * NOTE: individual chars defined in Router.java.
      */
     public static final String BW_CAPABILITY_CHARS = "" +
@@ -130,7 +130,7 @@ public class RouterInfo extends DatabaseEntry {
         Router.CAPABILITY_BW12;
 
     /**
-     * Public string of chars which serve as bandwidth congestion markers
+     * <p>Public string of chars which serve as bandwidth congestion markers
      * NOTE: individual chars defined in Router.java.
      *
      * @since 0.9.63+
@@ -139,7 +139,7 @@ public class RouterInfo extends DatabaseEntry {
         Router.CAPABILITY_CONGESTION_MODERATE +
         Router.CAPABILITY_CONGESTION_SEVERE +
         Router.CAPABILITY_NO_TUNNELS;
-    /** Constructor with default address list and options properties. */
+    /** <p>Constructor with default address list and options properties. */
 
     public RouterInfo() {
         _addresses = new ArrayList<>(2);
@@ -147,7 +147,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Used only by Router and PublishLocalRouterInfoJob.
+     * <p>Used only by Router and PublishLocalRouterInfoJob.
      * Copies ONLY the identity and peers.
      * Does not copy published, addresses, options, or signature.
      *
@@ -158,24 +158,24 @@ public class RouterInfo extends DatabaseEntry {
         setIdentity(old.getIdentity());
         setPeers(old.getPeers());
     }
-    /** Return the date. */
+    /** <p>Return the date. */
 
     public long getDate() {
         return _published;
     }
-    /** Return the keysAndCert. */
+    /** <p>Return the keysAndCert. */
 
     public KeysAndCert getKeysAndCert() {
         return _identity;
     }
-    /** Return the type. */
+    /** <p>Return the type. */
 
     public int getType() {
         return KEY_TYPE_ROUTERINFO;
     }
 
     /**
-     * Retrieve the identity of the router represented.
+     * <p>Retrieve the identity of the router represented.
      *
      * @return the RouterIdentity holding the public key and certificate
      */
@@ -184,7 +184,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Configure the identity of the router represented.
+     * <p>Configure the identity of the router represented.
      *
      * @param ident the RouterIdentity whose public key and certificate describe this router
      * @throws IllegalStateException if RouterInfo is already signed
@@ -201,7 +201,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Retrieve the timestamp on which the info was published,
+     * <p>Retrieve the timestamp on which the info was published,
      * essentially a version number for the RouterInfo.
      * This should be used to expire old RouterInfo structures.
      *
@@ -212,7 +212,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Date on which it was published, in milliseconds since Midnight GMT on Jan 01, 1970.
+     * <p>Date on which it was published, in milliseconds since Midnight GMT on Jan 01, 1970.
      *
      * @param published the publication time in milliseconds since the epoch
      * @throws IllegalStateException if RouterInfo is already signed
@@ -224,7 +224,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Return the number of router addresses.
+     * <p>Return the number of router addresses.
      * More efficient than {@link #getAddresses()}.size().
      *
      * @return the address count
@@ -235,7 +235,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Retrieve the set of RouterAddress structures at which this
+     * <p>Retrieve the set of RouterAddress structures at which this
      * router can be contacted.
      *
      * @return unmodifiable view, non-null
@@ -245,7 +245,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Specify a set of RouterAddress structures at which this router
+     * <p>Specify a set of RouterAddress structures at which this router
      * can be contacted.
      *
      * @param addresses may be null
@@ -261,7 +261,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Retrieve a set of SHA-256 hashes of RouterIdentities from routers
+     * <p>Retrieve a set of SHA-256 hashes of RouterIdentities from routers
      * this router can be reached through.
      * Obsolete — peer set is typically empty.
      * @return an unmodifiable set of the peer hashes, empty if there are none
@@ -273,7 +273,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Specify a set of SHA-256 hashes of RouterIdentities from routers
+     * <p>Specify a set of SHA-256 hashes of RouterIdentities from routers
      * this router can be reached through.
      * Obsolete — peer set is typically empty.
      *
@@ -296,7 +296,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Retrieve a set of options or statistics that the router can expose.
+     * <p>Retrieve a set of options or statistics that the router can expose.
      * Prefer {@link #getOptionsMap()} for an unmodifiable view.
      *
      * @return sorted, non-null, NOT a copy, do not modify!!!
@@ -304,7 +304,7 @@ public class RouterInfo extends DatabaseEntry {
     public Properties getOptions() {return _options;}
 
     /**
-     * Retrieve a set of options or statistics that the router can expose.
+     * <p>Retrieve a set of options or statistics that the router can expose.
      *
      * @return an unmodifiable view, non-null, sorted
      * @since 0.8.13
@@ -313,7 +313,7 @@ public class RouterInfo extends DatabaseEntry {
         return Collections.unmodifiableMap(_options);
     }
     /**
-     * Return the value of a single option.
+     * <p>Return the value of a single option.
      *
      * @param opt the name of the option to look up
      * @return the option's value, or null if that option is not set
@@ -322,7 +322,7 @@ public class RouterInfo extends DatabaseEntry {
     public String getOption(String opt) {return _options.getProperty(opt);}
 
     /**
-     * For convenience, the same as getOption("{@code router.version}"),
+     * <p>For convenience, the same as getOption("{@code router.version}"),
      * but returns "0" if unset.
      *
      * @return non-null, "0" if unknown.
@@ -334,7 +334,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Configure a set of options or statistics that the router can expose.
+     * <p>Configure a set of options or statistics that the router can expose.
      * Makes a copy.
      * <p>
      * Warning, clears all capabilities.
@@ -349,7 +349,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Write out the raw payload of the routerInfo, excluding the signature.  This
+     * <p>Write out the raw payload of the routerInfo, excluding the signature.  This
      * caches the data in memory if possible.
      *
      * @return the serialized payload excluding the signature
@@ -366,7 +366,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Write out the raw payload of the routerInfo, excluding the signature.  This
+     * <p>Write out the raw payload of the routerInfo, excluding the signature.  This
      * caches the data in memory if possible.
      *
      * @param out the stream to write to
@@ -408,7 +408,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Determine whether this router info is authorized with a valid signature.
+     * <p>Determine whether this router info is authorized with a valid signature.
      *
      * @return true if the signature verifies, false otherwise
      */
@@ -418,7 +418,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Return true if the signature is valid, as {@link #isValid} does.
+     * <p>Return true if the signature is valid, as {@link #isValid} does.
      */
     @Override
     public boolean verifySignature() {
@@ -426,7 +426,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Which network this router info is a part of, configured through the property
+     * <p>Which network this router info is a part of, configured through the property
      * PROP_NETWORK_ID.
      * @return -1 if unknown
      */
@@ -442,7 +442,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * What special capabilities this router offers.
+     * <p>What special capabilities this router offers.
      * @return non-null, empty string if none
      */
     public String getCapabilities() {
@@ -452,7 +452,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Is this a hidden node?
+     * <p>Is this a hidden node?
      *
      * @return true if either 'H' is in the capabilities, or router identity contains a hidden cert.
      */
@@ -462,7 +462,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Return a string representation of this node's bandwidth tier,
+     * <p>Return a string representation of this node's bandwidth tier,
      * or "Unknown".
      * @return the bandwidth tier
      */
@@ -481,7 +481,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Return a string representation of this node's congestion cap,
+     * <p>Return a string representation of this node's congestion cap,
      * or "Unknown".
      *
      * @return the congestion cap
@@ -502,7 +502,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Determine whether the router was published recently (within the given age milliseconds).
+     * <p>Determine whether the router was published recently (within the given age milliseconds).
      * The age should be large enough to take into consideration any clock fudge factor, so
      * values such as 1 or 2 hours are probably reasonable.
      *
@@ -518,7 +518,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Pull the first workable target address for the given transport.
+     * <p>Pull the first workable target address for the given transport.
      * Use to check for any address. For all addresses, use {@link #getTargetAddresses},
      * which you probably want if you care about IPv6.
      * @param transportStyle the transport style to match, e.g. NTCP2 or SSU2
@@ -533,7 +533,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * For multiple addresses per-transport (IPv4 or IPv6).
+     * <p>For multiple addresses per-transport (IPv4 or IPv6).
      * @param transportStyle the transport style to match, e.g. NTCP2 or SSU2
      * @return a mutable list of the advertised addresses in that style, never null
      * @since 0.7.11
@@ -548,7 +548,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * For multiple addresses per-transport (IPv4 or IPv6)
+     * <p>For multiple addresses per-transport (IPv4 or IPv6)
      * Return addresses matching either of two styles.
      *
      * @param transportStyle1 the first transport style to match, e.g. NTCP2
@@ -567,7 +567,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Actually validate the signature.
+     * <p>Actually validate the signature.
      */
     private void doValidate() {
         _isValid = super.verifySignature();
@@ -581,7 +581,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * This does NOT validate the signature.
+     * <p>This does NOT validate the signature.
      *
      * @throws IllegalStateException if RouterInfo was already read in
      */
@@ -590,7 +590,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * If verifySig is true,
+     * <p>If verifySig is true,
      * this validates the signature while reading in,
      * and throws a DataFormatException if the sig is invalid.
      * This is faster than reserializing to validate later.
@@ -672,7 +672,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * This does NOT validate the signature.
+     * <p>This does NOT validate the signature.
      */
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if (_signature == null) throw new DataFormatException("Signature is null");
@@ -681,6 +681,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
+     * <p>
      * Compare the published time, signature, identity, addresses, options, and peers for equality.
      */
     @Override
@@ -699,7 +700,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * Hash code based on the identity and published time.
+     * <p>Hash code based on the identity and published time.
      * @return whether h code is present
      */
     @Override
@@ -712,7 +713,7 @@ public class RouterInfo extends DatabaseEntry {
     }
 
     /**
-     * String form for debugging, showing all router info fields.
+     * <p>String form for debugging, showing all router info fields.
      */
     @Override
     public String toString() {

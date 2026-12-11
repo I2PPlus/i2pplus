@@ -7,7 +7,7 @@
 package org.klomp.snark;
 
 /**
- * Callback interface for monitoring Storage state changes and progress.
+ * <p>Callback interface for monitoring Storage state changes and progress.
  *
  * <p>This interface is used by Storage to report:
  *
@@ -23,7 +23,7 @@ package org.klomp.snark;
  */
 interface StorageListener {
     /**
-     * Called when the storage creates a new file of a given length.
+     * <p>Called when the storage creates a new file of a given length.
      *
      * @param storage the torrent storage the event came from
      * @param name the file name
@@ -32,7 +32,7 @@ interface StorageListener {
     void storageCreateFile(Storage storage, String name, long length);
 
     /**
-     * Called to indicate that length bytes have been allocated.
+     * <p>Called to indicate that length bytes have been allocated.
      *
      * @param storage the torrent storage the event came from
      * @param length the number of bytes allocated
@@ -40,6 +40,7 @@ interface StorageListener {
     void storageAllocated(Storage storage, long length);
 
     /**
+     * <p>
      * Called when storage is being checked and the num piece of that total pieces has been checked.
      * When the piece hash matches the expected piece hash checked will be true, otherwise it will
      * be false.
@@ -51,7 +52,7 @@ interface StorageListener {
     void storageChecked(Storage storage, int num, boolean checked);
 
     /**
-     * Called when all pieces in the storage have been checked. Does not mean that the storage is
+     * <p>Called when all pieces in the storage have been checked. Does not mean that the storage is
      * complete, just that the state of the storage is known.
      *
      * @param storage the torrent storage the event came from
@@ -59,21 +60,21 @@ interface StorageListener {
     void storageAllChecked(Storage storage);
 
     /**
-     * Called the one time when the data is completely received and checked.
+     * <p>Called the one time when the data is completely received and checked.
      *
      * @param storage the torrent storage the event came from
      */
     void storageCompleted(Storage storage);
 
     /**
-     * Resets the peer's wanted pieces table. Call after the storage double-check fails.
+     * <p>Resets the peer's wanted pieces table. Call after the storage double-check fails.
      *
      * @param storage the storage being checked
      */
     void setWantedPieces(Storage storage);
 
     /**
-     * Adds a status message for display to the user.
+     * <p>Adds a status message for display to the user.
      *
      * @param message the message to display
      */

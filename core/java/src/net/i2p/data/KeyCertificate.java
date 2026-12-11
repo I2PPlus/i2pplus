@@ -8,7 +8,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Specialized certificate for defining cryptographic key types used in I2P identities.
+ * <p>Specialized certificate for defining cryptographic key types used in I2P identities.
  * <p>KeyCertificate specifies the encryption and signature algorithms for I2P identities:</p>
  * <ul>
  * <li><strong>Signature Type:</strong> Algorithm used for signing (2 bytes)</li>
@@ -60,50 +60,50 @@ import java.io.OutputStream;
 @SuppressWarnings("PMD.OverrideBothEqualsAndHashcode")
 public class KeyCertificate extends Certificate {
 
-    /** Key certificate header length in bytes. */
+    /** <p>Key certificate header length in bytes. */
     public static final int HEADER_LENGTH = 4;
 
     /**
-     * Shared result for the no-extra-data case. Zero-length arrays cannot be
+     * <p>Shared result for the no-extra-data case. Zero-length arrays cannot be
      * mutated, so a single instance may be handed to every caller.
      */
     private static final byte[] EMPTY = new byte[0];
 
     /**
-     * ElG + Ed25519.
+     * <p>ElG + Ed25519.
      *
      * @since 0.9.22 pkg private for {@link net.i2p.data.Certificate#create}
      */
     static final byte[] Ed25519_PAYLOAD = new byte[] {0, (byte) SigType.EdDSA_SHA512_Ed25519.getCode(), 0, 0};
 
     /**
-     * ElG + P256.
+     * <p>ElG + P256.
      *
      * @since 0.9.22 pkg private for {@link net.i2p.data.Certificate#create}
      */
     static final byte[] ECDSA256_PAYLOAD = new byte[] {0, (byte) SigType.ECDSA_SHA256_P256.getCode(), 0, 0};
 
     /**
-     * X25519 + Ed25519.
+     * <p>X25519 + Ed25519.
      *
      * @since 0.9.54
      */
     static final byte[] X25519_Ed25519_PAYLOAD = new byte[] {0, (byte) SigType.EdDSA_SHA512_Ed25519.getCode(), 0, (byte) EncType.ECIES_X25519.getCode()};
 
     /**
-     * An immutable ElG/ECDSA-P256 certificate.
+     * <p>An immutable ElG/ECDSA-P256 certificate.
      */
     public static final KeyCertificate ELG_ECDSA256_CERT;
 
     /**
-     * An immutable ElG/Ed25519 certificate.
+     * <p>An immutable ElG/Ed25519 certificate.
      *
      * @since 0.9.22
      */
     public static final KeyCertificate ELG_Ed25519_CERT;
 
     /**
-     * An immutable X25519/Ed25519 certificate.
+     * <p>An immutable X25519/Ed25519 certificate.
      *
      * @since 0.9.54
      */
@@ -132,7 +132,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * 4 bytes minimum if non-null.
+     * <p>4 bytes minimum if non-null.
      * @param payload 4 bytes minimum if non-null
      * @throws DataFormatException if payload is too short
      */
@@ -142,7 +142,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * A KeyCertificate with crypto type 0 (ElGamal)
+     * <p>A KeyCertificate with crypto type 0 (ElGamal)
      * and the signature type and extra data from the given public key.
      *
      * @param spk non-null data non-null
@@ -163,7 +163,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * A KeyCertificate with enc type from the given public key,
+     * <p>A KeyCertificate with enc type from the given public key,
      * and the signature type and extra data from the given public key.
      * EncType lengths greater than 256 not supported.
      *
@@ -189,7 +189,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * A KeyCertificate with crypto type 0 (ElGamal)
+     * <p>A KeyCertificate with crypto type 0 (ElGamal)
      * and the signature type as specified.
      * Payload is created.
      * If type.getPubkeyLen() is greater than 128, caller MUST
@@ -203,7 +203,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * A KeyCertificate with crypto type
+     * <p>A KeyCertificate with crypto type
      * and the signature type as specified.
      * Payload is created.
      * If type.getPubkeyLen() is greater than 128, caller MUST
@@ -229,7 +229,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * Up-convert a cert to this class.
+     * <p>Up-convert a cert to this class.
      *
      * @param cert payload 4 bytes minimum if non-null
      * @throws DataFormatException if cert type != CERTIFICATE_TYPE_KEY
@@ -240,7 +240,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * Gets the signature type code from the certificate.
+     * <p>Gets the signature type code from the certificate.
      *
      * @return -1 if unset
      */
@@ -250,7 +250,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * Gets the crypto type code from the certificate.
+     * <p>Gets the crypto type code from the certificate.
      *
      * @return -1 if unset
      */
@@ -260,7 +260,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * Gets the signature type from the certificate.
+     * <p>Gets the signature type from the certificate.
      *
      * @return null if unset or unknown
      */
@@ -269,7 +269,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * Gets the encryption type from the certificate.
+     * <p>Gets the encryption type from the certificate.
      *
      * @return null if unset or unknown
      * @since 0.9.42
@@ -279,7 +279,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * Signing Key extra data, if any, is first in the array.
+     * <p>Signing Key extra data, if any, is first in the array.
      * Crypto Key extra data, if any, is second in the array,
      * at offset max(0, {@link #getSigType()}.getPubkeyLen() - 128).
      *
@@ -293,7 +293,7 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * Signing Key extra data, if any.
+     * <p>Signing Key extra data, if any.
      *
      * @return empty array if unset or none
      * @throws UnsupportedOperationException if the sig type is unsupported
@@ -311,13 +311,13 @@ public class KeyCertificate extends Certificate {
     }
 
 
-    /** Returns this certificate as a KeyCertificate. */
+    /** <p>Returns this certificate as a KeyCertificate. */
     @Override
     public KeyCertificate toKeyCertificate() {
         return this;
     }
 
-    /** Returns a string representation of this KeyCertificate. */
+    /** <p>Returns a string representation of this KeyCertificate. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(64);
@@ -332,19 +332,19 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * An immutable ElG/ECDSA-256 certificate.
+     * <p>An immutable ElG/ECDSA-256 certificate.
      */
     @SuppressWarnings("checkstyle:EqualsHashCode")
     private static final class ECDSA256Cert extends KeyCertificate {
-        /** The fixed bytes of the ECDSA 256 certificate. */
+        /** <p>The fixed bytes of the ECDSA 256 certificate. */
         private static final byte[] ECDSA256_DATA = new byte[] {CERTIFICATE_TYPE_KEY, 0, HEADER_LENGTH, 0, (byte) SigType.ECDSA_SHA256_P256.getCode(), 0, 0};
-        /** Length of the ECDSA 256 certificate bytes. */
+        /** <p>Length of the ECDSA 256 certificate bytes. */
         private static final int ECDSA256_LENGTH = ECDSA256_DATA.length;
-        /** The cached hash code. */
+        /** <p>The cached hash code. */
         private final int _hashcode;
 
         /**
-         * Creates an immutable ElG/ECDSA-P256 certificate.
+         * <p>Creates an immutable ElG/ECDSA-P256 certificate.
          *
          * @throws DataFormatException if the built certificate data is invalid
          */
@@ -353,50 +353,50 @@ public class KeyCertificate extends Certificate {
             _hashcode = super.hashCode();
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void setCertificateType(int type) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void setPayload(byte[] payload) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void readBytes(InputStream in) throws DataFormatException, IOException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public void writeBytes(OutputStream out) throws IOException {
             out.write(ECDSA256_DATA);
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int writeBytes(byte[] target, int offset) {
             System.arraycopy(ECDSA256_DATA, 0, target, offset, ECDSA256_LENGTH);
             return ECDSA256_LENGTH;
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public int readBytes(byte[] source, int offset) throws DataFormatException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int size() {
             return ECDSA256_LENGTH;
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int hashCode() {
             return _hashcode;
@@ -404,21 +404,21 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * An immutable ElG/Ed25519 certificate.
+     * <p>An immutable ElG/Ed25519 certificate.
      *
      * @since 0.9.22
      */
     @SuppressWarnings("checkstyle:EqualsHashCode")
     private static final class Ed25519Cert extends KeyCertificate {
-        /** The fixed bytes of the Ed25519 certificate. */
+        /** <p>The fixed bytes of the Ed25519 certificate. */
         private static final byte[] ED_DATA = new byte[] {CERTIFICATE_TYPE_KEY, 0, HEADER_LENGTH, 0, (byte) SigType.EdDSA_SHA512_Ed25519.getCode(), 0, 0};
-        /** Length of the Ed25519 certificate bytes. */
+        /** <p>Length of the Ed25519 certificate bytes. */
         private static final int ED_LENGTH = ED_DATA.length;
-        /** The cached hash code. */
+        /** <p>The cached hash code. */
         private final int _hashcode;
 
         /**
-         * Creates an immutable ElG/Ed25519 certificate.
+         * <p>Creates an immutable ElG/Ed25519 certificate.
          *
          * @throws DataFormatException if the built certificate data is invalid
          */
@@ -427,50 +427,50 @@ public class KeyCertificate extends Certificate {
             _hashcode = super.hashCode();
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void setCertificateType(int type) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void setPayload(byte[] payload) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void readBytes(InputStream in) throws DataFormatException, IOException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public void writeBytes(OutputStream out) throws IOException {
             out.write(ED_DATA);
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int writeBytes(byte[] target, int offset) {
             System.arraycopy(ED_DATA, 0, target, offset, ED_LENGTH);
             return ED_LENGTH;
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public int readBytes(byte[] source, int offset) throws DataFormatException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int size() {
             return ED_LENGTH;
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int hashCode() {
             return _hashcode;
@@ -478,21 +478,21 @@ public class KeyCertificate extends Certificate {
     }
 
     /**
-     * An immutable X25519/Ed25519 certificate.
+     * <p>An immutable X25519/Ed25519 certificate.
      *
      * @since 0.9.54
      */
     @SuppressWarnings("checkstyle:EqualsHashCode")
     private static final class X25519_Ed25519Cert extends KeyCertificate {
-        /** The fixed bytes of the X25519 Ed25519 certificate. */
+        /** <p>The fixed bytes of the X25519 Ed25519 certificate. */
         private static final byte[] ED_DATA = new byte[] {CERTIFICATE_TYPE_KEY, 0, HEADER_LENGTH, 0, (byte) SigType.EdDSA_SHA512_Ed25519.getCode(), 0, (byte) EncType.ECIES_X25519.getCode()};
-        /** Length of the X25519 Ed25519 certificate bytes. */
+        /** <p>Length of the X25519 Ed25519 certificate bytes. */
         private static final int ED_LENGTH = ED_DATA.length;
-        /** The cached hash code. */
+        /** <p>The cached hash code. */
         private final int _hashcode;
 
         /**
-         * Creates an immutable X25519/Ed25519 certificate.
+         * <p>Creates an immutable X25519/Ed25519 certificate.
          *
          * @throws DataFormatException if the built certificate data is invalid
          */
@@ -501,50 +501,50 @@ public class KeyCertificate extends Certificate {
             _hashcode = super.hashCode();
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void setCertificateType(int type) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void setPayload(byte[] payload) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public void readBytes(InputStream in) throws DataFormatException, IOException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public void writeBytes(OutputStream out) throws IOException {
             out.write(ED_DATA);
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int writeBytes(byte[] target, int offset) {
             System.arraycopy(ED_DATA, 0, target, offset, ED_LENGTH);
             return ED_LENGTH;
         }
 
-        /** Prevent mutation of the immutable certificate. */
+        /** <p>Prevent mutation of the immutable certificate. */
         @Override
         public int readBytes(byte[] source, int offset) throws DataFormatException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int size() {
             return ED_LENGTH;
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int hashCode() {
             return _hashcode;

@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import java.util.Vector;
 
 /**
- * A collection of UPnP device icons.
+ * <p>A collection of UPnP device icons.
  *
  * <p>This class extends Vector to manage multiple Icon objects that represent icon resources for
  * UPnP devices. It provides type-safe collection management for device icon enumeration and
@@ -48,7 +48,7 @@ public class IconList extends Vector<Icon> {
     ////////////////////////////////////////////////
 
     /**
-     * Get the icon at the given position.
+     * <p>Get the icon at the given position.
      *
      * @param n zero-based position of the wanted icon within the list
      * @return the icon stored at that position

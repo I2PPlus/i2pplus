@@ -14,30 +14,30 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Response to DestLookupMessage.
+ * <p>Response to DestLookupMessage.
  * As of 0.8.3, the response may include the hash from the request, indicating
  * a failure for a specific request.
  * Payload may be empty (failure), a Hash (failure), or a Destination.
  */
 public class DestReplyMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type number of a destination lookup reply.
+     * <p>I2CP message type number of a destination lookup reply.
      */
     public static final int MESSAGE_TYPE = 35;
-    /** The destination found for the name. */
+    /** <p>The destination found for the name. */
     private Destination _dest;
-    /** Hash of the destination being reported. */
+    /** <p>Hash of the destination being reported. */
     private Hash _hash;
 
     /**
-     * Creates a reply carrying no destination, for a failed lookup.
+     * <p>Creates a reply carrying no destination, for a failed lookup.
      */
     public DestReplyMessage() {
         super();
     }
 
     /**
-     * Creates a reply naming the destination the lookup resolved to.
+     * <p>Creates a reply naming the destination the lookup resolved to.
      * @param d the destination the lookup resolved to, or null if this reply reports a failure
      */
     public DestReplyMessage(Destination d) {
@@ -45,7 +45,7 @@ public class DestReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Non-null with non-null data.
+     * <p>Non-null with non-null data.
      * @param h non-null with non-null data
      * @since 0.8.3
      */
@@ -54,7 +54,7 @@ public class DestReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the destination this reply resolved to.
+     * <p>Gets the destination this reply resolved to.
      * @return the full destination the lookup resolved to, or null if this reply carries
      *         only a hash or reports a failure with an empty payload
      */
@@ -63,7 +63,7 @@ public class DestReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the hash of the destination.
+     * <p>Gets the hash of the destination.
      *
      * @return the hash copied from the request, identifying which lookup failed, or null
      *         if this reply carries a full destination or an empty payload
@@ -74,7 +74,7 @@ public class DestReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -96,7 +96,7 @@ public class DestReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -114,14 +114,14 @@ public class DestReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports this message as a destination lookup reply.
+     * <p>Reports this message as a destination lookup reply.
      * @return {@link #MESSAGE_TYPE}, the I2CP message type number of a lookup reply
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

@@ -15,7 +15,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * What happens when a fragment does not fit the send window left for a pass.
+ * <p>What happens when a fragment does not fit the send window left for a pass.
  *
  * <p>The path reported itself at info once per fragment per pass - 28,731
  * records in an 18-minute ring, the largest producer left at the default level -
@@ -30,17 +30,17 @@ import net.i2p.router.RouterTestHelper;
 public class SendWindowSkipTest {
 
     /**
-     * Builds one message state per case against a mocked peer, so the fragment
+     * <p>Builds one message state per case against a mocked peer, so the fragment
      * size and overhead are the only peer facts involved.
      */
     public SendWindowSkipTest() {
     }
 
-    /** The context the message state reads its clock and the stat from. */
+    /** <p>The context the message state reads its clock and the stat from. */
     private static RouterContext _ctx;
 
     /**
-     * Grabs the context the cases assume and registers the stat the way
+     * <p>Grabs the context the cases assume and registers the stat the way
      * {@link OutboundMessageFragments} does, so a sample written under a
      * misspelled stat name is not counted.
      */
@@ -54,7 +54,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * The message the state fragments.
+     * <p>The message the state fragments.
      *
      * @param size the raw message size, in bytes
      * @return a message with an id and a size
@@ -68,7 +68,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * The peer the state takes its fragmenting facts from.
+     * <p>The peer the state takes its fragmenting facts from.
      *
      * @param fragmentSize what that peer reports, in bytes
      * @param overhead per-fragment overhead the state adds to each fragment, in bytes
@@ -82,7 +82,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * Samples counted by the skip stat so far.
+     * <p>Samples counted by the skip stat so far.
      *
      * @return the lifetime event count, 0 if the stat is missing
      */
@@ -91,7 +91,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * A 882-byte message in three fragments (305, 300 and 277 bytes) against a
+     * <p>A 882-byte message in three fragments (305, 300 and 277 bytes) against a
      * window of 400 bytes with 20 bytes of overhead: the last fragment fits, the
      * other two do not, and both of those are counted.
      */
@@ -106,7 +106,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * A window big enough for the whole message counts nothing - the stat is the
+     * <p>A window big enough for the whole message counts nothing - the stat is the
      * short-window path, not a send counter.
      */
     @Test
@@ -120,7 +120,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * The line names which fragment was held back, out of how many, and carries
+     * <p>The line names which fragment was held back, out of how many, and carries
      * both numbers that explain the skip - the room left and the size that did
      * not fit - each with its unit.
      */
@@ -134,7 +134,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * The first fragment is reported as fragment 1, not index 0 - the old line
+     * <p>The first fragment is reported as fragment 1, not index 0 - the old line
      * printed the loop index, so "fragment 0" read as a counting error.
      */
     @Test
@@ -144,7 +144,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * Nothing on the line is bracketed: the old line wrapped the message id in
+     * <p>Nothing on the line is bracketed: the old line wrapped the message id in
      * brackets, the one form the console log viewer reads as a truncated hash.
      */
     @Test
@@ -156,7 +156,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * The arrow points at the reason, and the measurements follow it as segments
+     * <p>The arrow points at the reason, and the measurements follow it as segments
      * on a continuation line - the old line led with the window value and put the
      * action after the arrow.
      */
@@ -169,7 +169,7 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * Every emitted line stays inside the 100-character log budget with the
+     * <p>Every emitted line stays inside the 100-character log budget with the
      * largest values the path can produce: 64 fragments, a window of a few
      * thousand bytes, and a 64-bit message id.
      */

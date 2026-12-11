@@ -12,18 +12,18 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 
 /**
- * Defines a message containing arbitrary bytes of data.
+ * <p>Defines a message containing arbitrary bytes of data.
  * This is what goes in a GarlicClove.
  *
  */
 public class DataMessage extends FastI2NPMessageImpl {
-    /** The message type identifier. */
+    /** <p>The message type identifier. */
     public final static int MESSAGE_TYPE = 20;
-    /** The opaque payload. */
+    /** <p>The opaque payload. */
     private byte[] _data;
 
     /**
-     * Create a new DataMessage.
+     * <p>Create a new DataMessage.
      *
      * @param context the router context
      */
@@ -32,7 +32,7 @@ public class DataMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Payload data.
+     * <p>Payload data.
      *
      * @return the payload bytes, or null if no payload was set
      */
@@ -41,7 +41,7 @@ public class DataMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The data payload, settable only once so the saved checksum stays valid.
+     * <p>The data payload, settable only once so the saved checksum stays valid.
      *
      * @param data the payload this message will carry to the far endpoint
      * @throws IllegalStateException if data previously set, to protect saved checksum
@@ -53,7 +53,7 @@ public class DataMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Payload size in bytes.
+     * <p>Payload size in bytes.
      *
      * @return the data size
      */
@@ -72,7 +72,7 @@ public class DataMessage extends FastI2NPMessageImpl {
         System.arraycopy(data, curIndex, _data, 0, size);
     }
 
-    /** Calculate the message body's length, not including the header and footer. */
+    /** <p>Calculate the message body's length, not including the header and footer. */
     protected int calculateWrittenLength() {
         if (_data == null)
             return 4;
@@ -80,7 +80,7 @@ public class DataMessage extends FastI2NPMessageImpl {
             return 4 + _data.length;
     }
 
-    /** Write the message body to the output array, starting at the given index. */
+    /** <p>Write the message body to the output array, starting at the given index. */
     protected int writeMessageBody(byte[] out, int curIndex) {
         if (_data == null) {
             out[curIndex++] = 0x0;

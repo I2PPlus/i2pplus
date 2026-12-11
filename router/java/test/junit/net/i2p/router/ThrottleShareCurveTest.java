@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests that the transit rejection curve measures fullness against the
+ * <p>Tests that the transit rejection curve measures fullness against the
  * bandwidth a router offers to participating tunnels, not against its whole
  * bandwidth limit.
  *
@@ -26,21 +26,21 @@ import org.junit.Test;
  */
 public class ThrottleShareCurveTest {
 
-    /** The bandwidth limit the figures here are computed against. */
+    /** <p>The bandwidth limit the figures here are computed against. */
     private static final int MAX_KBPS = 64;
 
-    /** The rejection steepness the throttle applies unless the Tuner sets one. */
+    /** <p>The rejection steepness the throttle applies unless the Tuner sets one. */
     private static final int EXPONENT = 10;
 
     /**
-     * A fixture group for the throttle's curve; it holds no state.
+     * <p>A fixture group for the throttle's curve; it holds no state.
      *
      * @since 0.9.72+
      */
     public ThrottleShareCurveTest() {}
 
     /**
-     * At the default 90 % share the ceiling is still the total limit less its
+     * <p>At the default 90 % share the ceiling is still the total limit less its
      * 4 KB/s reserve, so the change is a no-op for a stock router.
      */
     @Test
@@ -50,7 +50,7 @@ public class ThrottleShareCurveTest {
     }
 
     /**
-     * Below that share the allowance is the ceiling: 10 % of a 64 KB/s limit is
+     * <p>Below that share the allowance is the ceiling: 10 % of a 64 KB/s limit is
      * 6,554 B/s, not the 54,886 B/s the total-limit reserve gives.
      */
     @Test
@@ -59,7 +59,7 @@ public class ThrottleShareCurveTest {
     }
 
     /**
-     * A router using four fifths of a 10 % share is nowhere near full: the curve
+     * <p>A router using four fifths of a 10 % share is nowhere near full: the curve
      * gives a probability under 1 %, where the unshared ceiling put it at 37 %.
      */
     @Test
@@ -69,7 +69,7 @@ public class ThrottleShareCurveTest {
     }
 
     /**
-     * An idle router on a 5 % share rejects nothing at all. Against the whole
+     * <p>An idle router on a 5 % share rejects nothing at all. Against the whole
      * limit it read as 94 % full and refused about half of the transit requests
      * it received while carrying no traffic whatsoever.
      */
@@ -80,7 +80,7 @@ public class ThrottleShareCurveTest {
     }
 
     /**
-     * A used-up allowance still rejects outright - the fix is the denominator,
+     * <p>A used-up allowance still rejects outright - the fix is the denominator,
      * not a raised threshold.
      */
     @Test
@@ -90,7 +90,7 @@ public class ThrottleShareCurveTest {
     }
 
     /**
-     * The curve itself is untouched: nothing below the threshold, and the
+     * <p>The curve itself is untouched: nothing below the threshold, and the
      * fullness raised to the configured exponent above it.
      */
     @Test
@@ -102,7 +102,7 @@ public class ThrottleShareCurveTest {
     }
 
     /**
-     * A share so small it leaves no allowance at all rejects outright rather
+     * <p>A share so small it leaves no allowance at all rejects outright rather
      * than dividing by zero: the fraction is 1 whatever is available.
      */
     @Test
@@ -113,7 +113,7 @@ public class ThrottleShareCurveTest {
     }
 
     /**
-     * The three steps the throttle takes, in the same order.
+     * <p>The three steps the throttle takes, in the same order.
      *
      * @param share the fraction of the limit offered to participating tunnels
      * @param availBps bandwidth unallocated at the point of the decision

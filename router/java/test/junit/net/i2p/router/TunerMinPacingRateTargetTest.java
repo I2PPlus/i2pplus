@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure streaming pacing-floor policy
+ * <p>Tests the pure streaming pacing-floor policy
  * {@link Tuner#nextMinPacingRateKBps(int, double, boolean, boolean, int, int, int, int)},
  * extracted from {@code MinPacingRateParam#computeTarget}.
  *
@@ -21,21 +21,21 @@ import org.junit.Test;
  */
 public class TunerMinPacingRateTargetTest {
 
-    /** The param's bracket and step: 1-256 KB/s, 4 KB/s per cycle. */
+    /** <p>The param's bracket and step: 1-256 KB/s, 4 KB/s per cycle. */
     private static final int MIN = 1;
     private static final int MAX = 256;
     private static final int STEP = 4;
     private static final int DEFAULT = Tuner.DEFAULT_MIN_PACING_KBPS;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The policy under test is static and holds no state.
      *
      * @since 0.9.72+
      */
     public TunerMinPacingRateTargetTest() {}
 
-    /** No send events is no signal; the cycle holds rather than guessing. */
+    /** <p>No send events is no signal; the cycle holds rather than guessing. */
     @Test
     public void noSendTrafficHoldsTheValue() {
         assertEquals(192, Tuner.nextMinPacingRateKBps(192, Double.NaN, false, false,
@@ -43,7 +43,7 @@ public class TunerMinPacingRateTargetTest {
     }
 
     /**
-     * The live case: 150 KB/s of sends with streams retransmitting used to raise
+     * <p>The live case: 150 KB/s of sends with streams retransmitting used to raise
      * the floor, which is the loop this param was stuck in. It now lowers.
      */
     @Test
@@ -55,7 +55,7 @@ public class TunerMinPacingRateTargetTest {
                                                       MIN, MAX, DEFAULT, STEP));
     }
 
-    /** A healthy busy router has no use for the floor either. */
+    /** <p>A healthy busy router has no use for the floor either. */
     @Test
     public void busyAndHealthyLowersTheFloor() {
         assertEquals(188, Tuner.nextMinPacingRateKBps(192, 150, false, false,
@@ -63,7 +63,7 @@ public class TunerMinPacingRateTargetTest {
     }
 
     /**
-     * Repeated cycles converge on the shipped default and stop there: the bracket
+     * <p>Repeated cycles converge on the shipped default and stop there: the bracket
      * floor of 1 KB/s is not a target, and nothing observed argues for going past
      * the value the streaming module ships.
      */
@@ -75,7 +75,7 @@ public class TunerMinPacingRateTargetTest {
         assertEquals(DEFAULT, value);
     }
 
-    /** A healthy router whose streams barely move raises the floor one step. */
+    /** <p>A healthy router whose streams barely move raises the floor one step. */
     @Test
     public void quietRouterRaisesTheFloor() {
         assertEquals(DEFAULT + STEP, Tuner.nextMinPacingRateKBps(DEFAULT, 10, false, false,
@@ -83,7 +83,7 @@ public class TunerMinPacingRateTargetTest {
     }
 
     /**
-     * The raise is capped well under the bracket ceiling: past a few times the
+     * <p>The raise is capped well under the bracket ceiling: past a few times the
      * pace the floor engages at, it is a burst rather than a rescue.
      */
     @Test
@@ -95,14 +95,14 @@ public class TunerMinPacingRateTargetTest {
         assertTrue(Tuner.PACING_RATE_TUNER_MAX_KBPS < MAX);
     }
 
-    /** A value an operator set above the cap is left alone, never pulled to it. */
+    /** <p>A value an operator set above the cap is left alone, never pulled to it. */
     @Test
     public void operatorValueAboveTheCapIsLeftAlone() {
         assertEquals(192, Tuner.nextMinPacingRateKBps(192, 10, false, false,
                                                       MIN, MAX, DEFAULT, STEP));
     }
 
-    /** The dead band between the two bandwidth signals moves nothing. */
+    /** <p>The dead band between the two bandwidth signals moves nothing. */
     @Test
     public void middleBandwidthHolds() {
         double mid = (Tuner.PACING_LOW_BANDWIDTH_KBPS + Tuner.PACING_HIGH_BANDWIDTH_KBPS) / 2;
@@ -110,7 +110,7 @@ public class TunerMinPacingRateTargetTest {
                                                      MIN, MAX, DEFAULT, STEP));
     }
 
-    /** One cycle never moves more than one step, and never leaves the bracket. */
+    /** <p>One cycle never moves more than one step, and never leaves the bracket. */
     @Test
     public void movementIsBoundedByOneStep() {
         for (double bw = 0; bw <= 400; bw += 10) {

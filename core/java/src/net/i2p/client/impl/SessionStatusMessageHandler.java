@@ -15,13 +15,13 @@ import net.i2p.data.i2cp.I2CPMessage;
 import net.i2p.data.i2cp.SessionStatusMessage;
 
 /**
- * Handle I2CP SessionStatusMessagese from the router, updating the session as
+ * <p>Handle I2CP SessionStatusMessagese from the router, updating the session as
  * necessary.
  *
  */
 class SessionStatusMessageHandler extends HandlerImpl {
     /**
-     * Create the handler for I2CP session status messages.
+     * <p>Create the handler for I2CP session status messages.
      * @param context the containing application context, used to construct the base handler
      */
     public SessionStatusMessageHandler(I2PAppContext context) {
@@ -29,7 +29,7 @@ class SessionStatusMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Handle an incoming I2CP message.
+     * <p>Handle an incoming I2CP message.
      *
      * @param message the SessionStatusMessage being handled
      * @param session the session to apply the reported status to

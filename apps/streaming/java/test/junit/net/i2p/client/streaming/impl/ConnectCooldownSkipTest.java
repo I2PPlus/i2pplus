@@ -8,7 +8,7 @@ import net.i2p.client.streaming.I2PSocketOptions;
 import org.junit.Test;
 
 /**
- * Tests that the connect-cooldown exemption survives every hop a socket option
+ * <p>Tests that the connect-cooldown exemption survives every hop a socket option
  * takes on its way to a connect.
  *
  * <p>The exemption is set once, by the tunnel-failover walk in i2ptunnel, and
@@ -25,14 +25,14 @@ import org.junit.Test;
 public class ConnectCooldownSkipTest {
 
     /**
-     * The hops a set flag must survive. Each case sets the flag one way and
+     * <p>The hops a set flag must survive. Each case sets the flag one way and
      * reads it back after a different copy, so a hop that forgets it fails here.
      */
     public ConnectCooldownSkipTest() {
     }
 
     /**
-     * Nothing is exempt unless it is asked for: the default is that the cooldown
+     * <p>Nothing is exempt unless it is asked for: the default is that the cooldown
      * applies, so an unset property cannot quietly disable the gate.
      */
     @Test
@@ -42,7 +42,7 @@ public class ConnectCooldownSkipTest {
     }
 
     /**
-     * The property name in the public interface is the one the implementation
+     * <p>The property name in the public interface is the one the implementation
      * reads, and only "true" enables it.
      */
     @Test
@@ -56,7 +56,7 @@ public class ConnectCooldownSkipTest {
     }
 
     /**
-     * The socket manager builds each connect's options by copying the caller's
+     * <p>The socket manager builds each connect's options by copying the caller's
      * {@link I2PSocketOptions}; the flag has to ride along.
      */
     @Test
@@ -69,7 +69,7 @@ public class ConnectCooldownSkipTest {
     }
 
     /**
-     * A pooled manager re-uses one options object per destination by copying
+     * <p>A pooled manager re-uses one options object per destination by copying
      * another with {@code updateAll()}; the flag is a per-connect setting and
      * must be copied with the rest of them.
      */
@@ -85,7 +85,7 @@ public class ConnectCooldownSkipTest {
     }
 
     /**
-     * {@code setProperties()} applies only what the caller named: a partial
+     * <p>{@code setProperties()} applies only what the caller named: a partial
      * property set must not clear an exemption already in force.
      */
     @Test

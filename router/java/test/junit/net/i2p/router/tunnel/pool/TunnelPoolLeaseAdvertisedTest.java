@@ -18,7 +18,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * What a published LeaseSet advertises, and how long a pool stays short.
+ * <p>What a published LeaseSet advertises, and how long a pool stays short.
  *
  * <p>A peer holds one lease out of the set and sends to it, so the set is only as
  * reachable as its shortest lease. Until these counters existed the only record of
@@ -43,10 +43,10 @@ public class TunnelPoolLeaseAdvertisedTest {
     private static final long MINUTE = 60_000L;
     private static final long WINDOW = 3 * MINUTE;
 
-    /** Any gateway; these tests read lease dates, not who owns the route. */
+    /** <p>Any gateway; these tests read lease dates, not who owns the route. */
     private static final Hash GATEWAY = hashOf("lease-advertised-test");
 
-    /** A Hash from a short label, zero-padded to the 32 bytes a Hash requires. */
+    /** <p>A Hash from a short label, zero-padded to the 32 bytes a Hash requires. */
     private static Hash hashOf(String label) {
         byte[] data = new byte[32];
         byte[] seed = label.getBytes();
@@ -55,13 +55,13 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * Builds nothing; the rules under test are static and this class holds no
+     * <p>Builds nothing; the rules under test are static and this class holds no
      * state.
      */
     public TunnelPoolLeaseAdvertisedTest() {
     }
 
-    /** A set with leases ending at the given times, in absolute ms. */
+    /** <p>A set with leases ending at the given times, in absolute ms. */
     private static LeaseSet setWith(long... endTimes) {
         LeaseSet ls = new LeaseSet();
         for (int i = 0; i < endTimes.length; i++) {
@@ -76,7 +76,7 @@ public class TunnelPoolLeaseAdvertisedTest {
 
     // ---- advertisedLifetimeMs ----
 
-    /** A set that carries no leases advertises nothing, so nothing is recorded. */
+    /** <p>A set that carries no leases advertises nothing, so nothing is recorded. */
     @Test
     public void noLeasesAdvertiseNothing() {
         assertEquals(-1, TunnelPool.advertisedLifetimeMs(null, NOW));
@@ -84,7 +84,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * A lease with no end date reads as no lifetime, not as a set that died in
+     * <p>A lease with no end date reads as no lifetime, not as a set that died in
      * 1970: 0 minus now is a large negative that would drag the average down.
      */
     @Test
@@ -93,7 +93,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * The advertised lifetime is the earliest lease end, not the average and not
+     * <p>The advertised lifetime is the earliest lease end, not the average and not
      * the longest: 10m beside 3m advertises 3m.
      */
     @Test
@@ -106,7 +106,7 @@ public class TunnelPoolLeaseAdvertisedTest {
                                                              NOW + 7 * MINUTE), NOW));
     }
 
-    /** A lease that has already ended reads as a negative, not as zero. */
+    /** <p>A lease that has already ended reads as a negative, not as zero. */
     @Test
     public void anAlreadyLapsedLeaseIsNegative() {
         assertEquals(-30_000L, TunnelPool.advertisedLifetimeMs(setWith(NOW - 30_000L), NOW));
@@ -114,7 +114,7 @@ public class TunnelPoolLeaseAdvertisedTest {
 
     // ---- the lapse predicate against a lifetime ----
 
-    /** A lifetime under the window is inside the lead time; one equal to it is not. */
+    /** <p>A lifetime under the window is inside the lead time; one equal to it is not. */
     @Test
     public void aLifetimeInsideTheWindowLapses() {
         assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + WINDOW - 1, NOW, WINDOW));
@@ -124,7 +124,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     // ---- publishedSetNeedsRebuild ----
 
     /**
-     * Inside the lead time with nothing building is the defect: the advertised
+     * <p>Inside the lead time with nothing building is the defect: the advertised
      * route dies and no replacement is on its way.
      */
     @Test
@@ -133,7 +133,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * Inside the lead time with a replacement building is the ordinary mid-life
+     * <p>Inside the lead time with a replacement building is the ordinary mid-life
      * state a healthy pool sits in by construction, and reporting it is the 39%
      * of publishes this counter used to flag.
      */
@@ -143,7 +143,7 @@ public class TunnelPoolLeaseAdvertisedTest {
         assertFalse(TunnelPool.publishedSetNeedsRebuild(true, 4));
     }
 
-    /** A set that outlives the lead time needs nothing, building or not. */
+    /** <p>A set that outlives the lead time needs nothing, building or not. */
     @Test
     public void aLongLeaseNeedsNoRebuild() {
         assertFalse(TunnelPool.publishedSetNeedsRebuild(false, 0));
@@ -152,14 +152,14 @@ public class TunnelPoolLeaseAdvertisedTest {
 
     // ---- leaseRecoveryMs ----
 
-    /** Nothing is owed while the pool was never short. */
+    /** <p>Nothing is owed while the pool was never short. */
     @Test
     public void aPoolThatWasNeverShortOwesNothing() {
         assertEquals(-1, TunnelPool.leaseRecoveryMs(0, 10 * MINUTE, WINDOW, 0, NOW));
         assertEquals(-1, TunnelPool.leaseRecoveryMs(0, MINUTE, WINDOW, 0, NOW));
     }
 
-    /** A publish that is still short, with nothing building, does not end the span. */
+    /** <p>A publish that is still short, with nothing building, does not end the span. */
     @Test
     public void aStillShortPublishDoesNotEndTheSpan() {
         long since = NOW - 2 * MINUTE;
@@ -168,7 +168,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * The first publish that outlives the window closes the span, and the span is
+     * <p>The first publish that outlives the window closes the span, and the span is
      * what the recovery stat records: this pool spent two minutes advertising
      * routes it could not replace in time.
      */
@@ -180,7 +180,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * A replacement under way ends the span as surely as a long lease does - the
+     * <p>A replacement under way ends the span as surely as a long lease does - the
      * pool has answered the short route, and the clock measures how long it took to
      * start answering, not how long the build took.
      */
@@ -190,7 +190,7 @@ public class TunnelPoolLeaseAdvertisedTest {
         assertEquals(90_000L, TunnelPool.leaseRecoveryMs(since, MINUTE, WINDOW, 1, NOW));
     }
 
-    /** A publish with no lifetime at all neither starts nor ends a span. */
+    /** <p>A publish with no lifetime at all neither starts nor ends a span. */
     @Test
     public void aPublishWithNoLifetimeChangesNothing() {
         long since = NOW - 2 * MINUTE;
@@ -198,7 +198,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * The window is read as it is measured, not as the base constant: a pool whose
+     * <p>The window is read as it is measured, not as the base constant: a pool whose
      * builds time out works to 6m, and a 4m publish is long for a pool at the 3m
      * base and short for that pool.
      */
@@ -209,7 +209,7 @@ public class TunnelPoolLeaseAdvertisedTest {
         assertEquals(-1, TunnelPool.leaseRecoveryMs(since, 4 * MINUTE, 6 * MINUTE, 0, NOW));
     }
 
-    /** A window of zero turns the check off rather than calling everything short. */
+    /** <p>A window of zero turns the check off rather than calling everything short. */
     @Test
     public void aWindowOfZeroCallsNothingShort() {
         assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 1, NOW, 0));
@@ -219,7 +219,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     // ---- the stat names are the ones the console graph labels ----
 
     /**
-     * The counters exist under the names the pool records them under, and stay
+     * <p>The counters exist under the names the pool records them under, and stay
      * short enough to graph: a description is a graph label.
      * <p>The two halves of the lapse test are separate names on purpose - the raw
      * lead-time half and the half that also asks whether anything is building - so
@@ -234,7 +234,7 @@ public class TunnelPoolLeaseAdvertisedTest {
     }
 
     /**
-     * Both halves are registered. An unregistered name is dropped in silence by
+     * <p>Both halves are registered. An unregistered name is dropped in silence by
      * {@link net.i2p.stat.StatManager#addRateData(String, long)}, which is how
      * several of the pool's counters recorded nothing for a release while looking
      * like working counters.

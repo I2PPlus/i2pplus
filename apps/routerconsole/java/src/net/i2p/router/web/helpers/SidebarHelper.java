@@ -47,7 +47,7 @@ import net.i2p.CoreVersion;
 import net.i2p.I2PAppContext;
 
 /**
- * Simple helper to query the appropriate router for data necessary to render
+ * <p>Simple helper to query the appropriate router for data necessary to render
  * the summary sections on the router console.
  * <p>
  * For the full summary bar use {@link #renderSummaryBar()}.
@@ -55,37 +55,37 @@ import net.i2p.I2PAppContext;
 public class SidebarHelper extends HelperBase {
 
     /**
-     * No HTTP session is bound yet, so the summary sections fall back to the
+     * <p>No HTTP session is bound yet, so the summary sections fall back to the
      * session-less nonce path until {@link #storeSession} supplies one.
      */
     public SidebarHelper() {}
 
-    /** Active HTTP session for nonce-based form validation. */
+    /** <p>Active HTTP session for nonce-based form validation. */
     private HttpSession _session;
 
     /**
-     * Expiry for the cached tunnel build success. The cache is shared
+     * <p>Expiry for the cached tunnel build success. The cache is shared
      * across requests and refreshed once per sidebar cycle, not on
      * every render.
      */
     private static volatile long _buildSuccessCachedUntil;
-    /** Expiry for the cached concurrency string. */
+    /** <p>Expiry for the cached concurrency string. */
     private static volatile long _concurrencyCachedUntil;
-    /** Expiry for the cached share ratio string. */
+    /** <p>Expiry for the cached share ratio string. */
     private static volatile long _shareRatioCachedUntil;
-    /** Expiry for the cached active profile count. */
+    /** <p>Expiry for the cached active profile count. */
     private static volatile long _activeProfilesCachedUntil;
-    /** Cached tunnel build success percentage. */
+    /** <p>Cached tunnel build success percentage. */
     private static volatile int _cachedTunnelBuildSuccess;
-    /** Cached concurrency string. */
+    /** <p>Cached concurrency string. */
     private static volatile String _cachedConcurrency;
-    /** Cached share ratio string. */
+    /** <p>Cached share ratio string. */
     private static volatile String _cachedShareRatio;
-    /** Cached active profile count. */
+    /** <p>Cached active profile count. */
     private static volatile int _cachedActiveProfiles;
 
 /**
- * How long cached sidebar stats stay valid: one sidebar refresh interval.
+ * <p>How long cached sidebar stats stay valid: one sidebar refresh interval.
  * Never shorter than 1 second so concurrent renders share the cache.
  *
  * @return the refresh interval, in milliseconds
@@ -98,7 +98,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * For form validation and session-bound nonce generation.
+     * <p>For form validation and session-bound nonce generation.
      *
      * @param session the request session to bind, read back when minting CSRF
      * nonces and when rendering the config restart status
@@ -107,6 +107,7 @@ public class SidebarHelper extends HelperBase {
     public void storeSession(HttpSession session) { _session = session; }
 
     /**
+     * <p>
      * The session bound by {@link #storeSession} - the one {@link CSSHelper#getNonce(HttpSession)}
      * mints into and the console validates a submitted nonce against, so a link that
      * carries any other value is refused.
@@ -116,54 +117,54 @@ public class SidebarHelper extends HelperBase {
      */
     HttpSession getSession() {return _session;}
 
-    /** Thin space separator. */
+    /** <p>Thin space separator. */
     static final String THINSP = " / ";
-    /** Separator character for summary bar section configuration. */
+    /** <p>Separator character for summary bar section configuration. */
     private static final char S = ',';
-    /** Integer formatter with thousands separators. */
+    /** <p>Integer formatter with thousands separators. */
     private static final DecimalFormat INTEGER_FORMAT = new DecimalFormat("###,###,##0");
     /**
-     * Format a long value with thousands separators.
+     * <p>Format a long value with thousands separators.
      *
      * @param val the number to format, grouped in thousands
      * @return the formatted digits with grouping separators
      */
     private static String fmtInt(long val) { synchronized (INTEGER_FORMAT) { return INTEGER_FORMAT.format(val); } }
-    /** One-decimal-place formatter. */
+    /** <p>One-decimal-place formatter. */
     private static final DecimalFormat ONE_DECIMAL = new DecimalFormat("#0.0");
-    /** Two-decimal-place formatter. */
+    /** <p>Two-decimal-place formatter. */
     private static final DecimalFormat TWO_DECIMALS = new DecimalFormat("#0.00");
-    /** Zero-decimal-place formatter. */
+    /** <p>Zero-decimal-place formatter. */
     private static final DecimalFormat ZERO_DECIMAL = new DecimalFormat("##0");
-    /** Zero-decimal one-digit formatter. */
+    /** <p>Zero-decimal one-digit formatter. */
     private static final DecimalFormat ZERO_ONE_DECIMAL = new DecimalFormat("##0.0");
-    /** Zero-decimal two-digit formatter. */
+    /** <p>Zero-decimal two-digit formatter. */
     private static final DecimalFormat ZERO_TWO_DECIMALS = new DecimalFormat("##0.00");
-    /** Global application context. */
+    /** <p>Global application context. */
     I2PAppContext ctx = I2PAppContext.getGlobalContext();
-    /** Property name for advanced mode toggle. */
+    /** <p>Property name for advanced mode toggle. */
     private static final String PROP_ADVANCED = "routerconsole.advanced";
-    /** Property name for unified sidebar toggle. */
+    /** <p>Property name for unified sidebar toggle. */
     private static final String PROP_UNIFIED_SIDEBAR = "routerconsole.unifiedSidebar";
     /**
-     * Whether advanced mode is on, which selects the fuller sidebar sections.
+     * <p>Whether advanced mode is on, which selects the fuller sidebar sections.
      * @return true if routerconsole.advanced is set
      */
     @Override
     public boolean isAdvanced() {return ctx.getBooleanProperty(PROP_ADVANCED);}
     /**
-     * Whether the unified sidebar layout is used instead of the classic one.
+     * <p>Whether the unified sidebar layout is used instead of the classic one.
      * @return true if routerconsole.unifiedSidebar is set
      */
     public boolean unifiedSidebar() {return _context.getBooleanProperty(PROP_UNIFIED_SIDEBAR);}
-    /** Property prefix for summary bar section configuration per page. */
+    /** <p>Property prefix for summary bar section configuration per page. */
     static final String PROP_SUMMARYBAR = "routerconsole.summaryBar.";
-    /** First version the router was started with, used to detect new installs. */
+    /** <p>First version the router was started with, used to detect new installs. */
     String firstVersion = ctx.getProperty("router.firstVersion");
-    /** Current I2P core version. */
+    /** <p>Current I2P core version. */
     String version = CoreVersion.VERSION;
 
-    /** Default full summary bar sections for new users. */
+    /** <p>Default full summary bar sections for new users. */
     static final String DEFAULT_FULL_NEWUSER =
         "RouterInfo" + S +
         "CPUBar" + S +
@@ -184,7 +185,7 @@ public class SidebarHelper extends HelperBase {
         "Destinations" + S +
         "";
 
-    /** Default full summary bar sections. */
+    /** <p>Default full summary bar sections. */
     static final String DEFAULT_FULL =
         "RouterInfo" + S +
         "CPUBar" + S +
@@ -204,7 +205,7 @@ public class SidebarHelper extends HelperBase {
         "Destinations" + S +
         "";
 
-    /** Default full summary bar sections for advanced mode. */
+    /** <p>Default full summary bar sections for advanced mode. */
     static final String DEFAULT_FULL_ADVANCED =
         "AdvancedRouterInfo" + S +
         "CPUBar" + S +
@@ -225,7 +226,7 @@ public class SidebarHelper extends HelperBase {
         "Destinations" + S +
         "";
 
-    /** Default minimal summary bar sections. */
+    /** <p>Default minimal summary bar sections. */
     static final String DEFAULT_MINIMAL =
         "ShortRouterInfo" + S +
         "CPUBar" + S +
@@ -243,7 +244,7 @@ public class SidebarHelper extends HelperBase {
         "";
 
      /**
-      * Default minimal summary bar sections for advanced mode
+      * <p>Default minimal summary bar sections for advanced mode
       *
       * @since 0.9.32
       */
@@ -265,7 +266,7 @@ public class SidebarHelper extends HelperBase {
         "";
 
     /**
-     * Retrieve the shortened 4 character ident for the router located within
+     * <p>Retrieve the shortened 4 character ident for the router located within
      * the current JVM at the given context.
      *
      * @return the first 4 base64 characters of the router hash, or the
@@ -279,14 +280,14 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the version number of the router.
+     * <p>Retrieve the version number of the router.
      *
      * @return {@link RouterVersion#FULL_VERSION}
      */
     public String getVersion() {return RouterVersion.FULL_VERSION;}
 
     /**
-     * Retrieve a pretty printed uptime count (ala 4d or 7h or 39m).
+     * <p>Retrieve a pretty printed uptime count (ala 4d or 7h or 39m).
      *
      * @return the formatted duration, or the {@code "[no router]"} /
      * {@code "[not up]"} placeholder when no router is running
@@ -299,7 +300,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Whether manual reseed should be allowed, based on uptime and known router count
+     * <p>Whether manual reseed should be allowed, based on uptime and known router count
      * or the always-allow property.
      *
      * @return true if the network database is up and either reseed is warranted
@@ -313,48 +314,48 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many routers we know about, minus ourselves.
+     * <p>How many routers we know about, minus ourselves.
      *
      * @return peer count, minimum 0
      */
     public int getAllPeers() {return Math.max(_context.netDb().getKnownRouters() - 1, 0);}
 
     /**
-     * Enumeration of network reachability state values.
+     * <p>Enumeration of network reachability state values.
      * @since 0.9.33
      */
     public enum NetworkState {
-        /** Hidden mode active. */
+        /** <p>Hidden mode active. */
         HIDDEN,
-        /** Reachability testing in progress. */
+        /** <p>Reachability testing in progress. */
         TESTING,
-        /** Firewalled but operational. */
+        /** <p>Firewalled but operational. */
         FIREWALLED,
-        /** Fully reachable. */
+        /** <p>Fully reachable. */
         RUNNING,
-        /** Warning state. */
+        /** <p>Warning state. */
         WARN,
-        /** Error state. */
+        /** <p>Error state. */
         ERROR,
-        /** Clock skew detected. */
+        /** <p>Clock skew detected. */
         CLOCKSKEW,
-        /** VM comm system active. */
+        /** <p>VM comm system active. */
         VMCOMM;
     }
 
     /**
-     * State message to be displayed to the user in the summary bar.
+     * <p>State message to be displayed to the user in the summary bar.
      *
      * @since 0.9.31
      */
     public static class NetworkStateMessage {
-        /** Reachability shown on the page. */
+        /** <p>Reachability shown on the page. */
         private NetworkState state;
-        /** Message explaining the reachability. */
+        /** <p>Message explaining the reachability. */
         private String msg;
 
         /**
-         * Create a network state message.
+         * <p>Create a network state message.
          *
          * @param state the reachability state
          * @param msg   text already localized by the caller, which may be a
@@ -364,7 +365,7 @@ public class SidebarHelper extends HelperBase {
         NetworkStateMessage(NetworkState state, String msg) {setMessage(state, msg);}
 
         /**
-         * Update the state and message.
+         * <p>Update the state and message.
          *
          * @param state the reachability state
          * @param msg   text already localized by the caller, which may be a
@@ -377,32 +378,32 @@ public class SidebarHelper extends HelperBase {
         }
 
         /**
-         * Gets the reachability state to show in the summary bar.
+         * <p>Gets the reachability state to show in the summary bar.
          * @return one of the NetworkState values, never null
          */
         public NetworkState getState() {return state;}
 
         /**
-         * Gets the text explaining the reachability state.
+         * <p>Gets the text explaining the reachability state.
          * @return the text last set by setMessage, possibly a MessageFormat pattern
          */
         public String getMessage() {return msg;}
 
         /**
-         * Renders the state and its localized description for debug output.
+         * <p>Renders the state and its localized description for debug output.
          */
         @Override
         public String toString() {return "(" + state + "; " + msg + ')';}
     }
 
     /**
-     * Gets the router's network reachability for the summary bar.
+     * <p>Gets the router's network reachability for the summary bar.
      * @return the state plus a localized message explaining it
      */
     public NetworkStateMessage getReachability() {return reachability();}
 
     /**
-     * Asks the router how reachable it is.
+     * <p>Asks the router how reachable it is.
      *
      * @return the state and the message to show
      */
@@ -509,7 +510,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Retrieve amount of used memory.
+     * <p>Retrieve amount of used memory.
      * @return a display string of {@code "used / total M"}, both in MiB
      * @since 0.9.32 uncommented
      */
@@ -536,7 +537,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Render the memory usage bar with blended real-time and one-minute average.
+     * <p>Render the memory usage bar with blended real-time and one-minute average.
      *
      * @return HTML for the memory bar display
      * @since 0.9.32
@@ -584,7 +585,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Retrieve CPU Load as a percentage.
+     * <p>Retrieve CPU Load as a percentage.
      * @return the CPU load
      * @since 0.9.58+
      */
@@ -594,7 +595,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Retrieve CPU Load Average as a percentage.
+     * <p>Retrieve CPU Load Average as a percentage.
      * @return the CPU load avg
      * @since 0.9.58+
      */
@@ -604,7 +605,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Retrieve System Load Average as a percentage.
+     * <p>Retrieve System Load Average as a percentage.
      * @return the system load
      * @since 0.9.58+
      */
@@ -614,7 +615,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Render JVM CPU Load Bar.
+     * <p>Render JVM CPU Load Bar.
      * @return the CPU bar
      * @since 0.9.58+
      */
@@ -627,7 +628,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Retrieve Tunnel build success as a percentage.
+     * <p>Retrieve Tunnel build success as a percentage.
      * Returns the higher of the 1-minute or 10-minute average.
      * @return the tunnel build success
      * @since 0.9.58+
@@ -702,7 +703,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Fetch the 1-minute and 10-minute rates for a named tunnel build stat.
+     * <p>Fetch the 1-minute and 10-minute rates for a named tunnel build stat.
      *
      * @param name the stat name
      * @return two-element array [ONE_MINUTE, TEN_MINUTES], entries null if the stat is missing
@@ -714,7 +715,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Cache the tunnel build success result for the current sidebar refresh cycle.
+     * <p>Cache the tunnel build success result for the current sidebar refresh cycle.
      *
      * @param value the computed percentage
      * @return value, as stored in the cache
@@ -726,7 +727,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many peers we are talking to now.
+     * <p>How many peers we are talking to now.
      *
      * @return the active peers
      */
@@ -736,7 +737,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Should we warn about a possible firewall problem?
+     * <p>Should we warn about a possible firewall problem?
      *
      * @return true if the network database is ready, the router has been up over two
      *         minutes, and it knows enough routers but has no active peers, which is the
@@ -753,7 +754,7 @@ public class SidebarHelper extends HelperBase {
     }
 
 /**
- * How many active identities have we spoken with recently.
+ * <p>How many active identities have we spoken with recently.
  * <p>
  * Counted over a one-hour window, and the underlying scan walks every tracked
  * profile while holding the profile organizer's reorganize read lock - the lock
@@ -771,7 +772,7 @@ public class SidebarHelper extends HelperBase {
         return count;
     }
     /**
-     * How many active peers the router ranks as fast.
+     * <p>How many active peers the router ranks as fast.
      *
      * @return fast peer count
      */
@@ -780,7 +781,7 @@ public class SidebarHelper extends HelperBase {
         else {return _context.profileOrganizer().countFastPeers();}
     }
     /**
-     * How many active peers the router ranks as having a high capacity.
+     * <p>How many active peers the router ranks as having a high capacity.
      *
      * @return high capacity peer count
      */
@@ -789,7 +790,7 @@ public class SidebarHelper extends HelperBase {
         else {return _context.profileOrganizer().countHighCapacityPeers();}
     }
     /**
-     * How many active peers the router ranks as well integrated (floodfill).
+     * <p>How many active peers the router ranks as well integrated (floodfill).
      *
      * @return floodfill peer count
      */
@@ -799,7 +800,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many peers are banned.
+     * <p>How many peers are banned.
      *
      * @return banned peer count
      * @since 0.9.32
@@ -810,7 +811,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many peers are unreachable.
+     * <p>How many peers are unreachable.
      *
      * @return unreachable peer count
      */
@@ -820,7 +821,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Format the current bandwidth rates for display.
+     * <p>Format the current bandwidth rates for display.
      *
      * @return "x.xx / y.yy {K|M}"
      */
@@ -834,7 +835,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Format the 5-minute average bandwidth rates for display.
+     * <p>Format the 5-minute average bandwidth rates for display.
      *
      * @return "x.xx / y.yy {K|M}"
      */
@@ -860,7 +861,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Format the lifetime average bandwidth rates for display.
+     * <p>Format the lifetime average bandwidth rates for display.
      *
      * @return "x.xx / y.yy {K|M}"
      */
@@ -879,7 +880,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Output is decimal, not binary.
+     * <p>Output is decimal, not binary.
      * @param in the receive rate in bytes per second
      * @param out the send rate in bytes per second
      * @return "x.xx / y.yy {K|M}"
@@ -902,7 +903,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How much data have we received since the router started (pretty printed
+     * <p>How much data have we received since the router started (pretty printed
      * string with 2 decimal places and the appropriate units - GB/MB/KB/bytes).
      *
      * @return the inbound transferred
@@ -914,7 +915,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How much data have we sent since the router started (pretty printed
+     * <p>How much data have we sent since the router started (pretty printed
      * string with 2 decimal places and the appropriate units - GB/MB/KB/bytes).
      *
      * @return the outbound transferred
@@ -926,7 +927,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Are both the webapp and TCG running?
+     * <p>Are both the webapp and TCG running?
      *
      * @return whether i2 p tunnel running
      * @since 0.9.58
@@ -938,7 +939,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Client destinations connected locally.
+     * <p>Client destinations connected locally.
      *
      * @return html section summary
      */
@@ -1048,17 +1049,17 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Compare translated nicknames - put "shared clients" first in the sort
+     * <p>Compare translated nicknames - put "shared clients" first in the sort
      * Inner class, can't be Serializable.
      */
     private class AlphaComparator implements Comparator<Destination> {
-        /** Orders the sidebar's destinations by name. */
+        /** <p>Orders the sidebar's destinations by name. */
         private AlphaComparator() {}
-        /** Translated name of the torrent app. */
+        /** <p>Translated name of the torrent app. */
         private final String snark = _t("I2PSnark");
 
         /**
-         * Orders two clients by type (HostChecker, chat, snark, server, client, ping),
+         * <p>Orders two clients by type (HostChecker, chat, snark, server, client, ping),
          * falling back to a locale-aware name collation.
          */
         @Override
@@ -1101,7 +1102,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Look up the translated display name for a client destination,
+     * <p>Look up the translated display name for a client destination,
      * checking SessionConfig first then TunnelPoolSettings.
      *
      * @param d the destination whose name is wanted, looked up by its
@@ -1138,7 +1139,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many free inbound tunnels we have.
+     * <p>How many free inbound tunnels we have.
      *
      * @return the inbound tunnels
      */
@@ -1148,7 +1149,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many active outbound tunnels we have.
+     * <p>How many active outbound tunnels we have.
      *
      * @return the outbound tunnels
      */
@@ -1158,7 +1159,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many inbound client tunnels we have.
+     * <p>How many inbound client tunnels we have.
      *
      * @return the inbound client tunnels
      */
@@ -1168,7 +1169,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many active outbound client tunnels we have.
+     * <p>How many active outbound client tunnels we have.
      *
      * @return the outbound client tunnels
      */
@@ -1178,7 +1179,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How many tunnels we are participating in.
+     * <p>How many tunnels we are participating in.
      *
      * @return the participating tunnels
      */
@@ -1188,7 +1189,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Maximum number of tunnels we are willing to participate in,
+     * <p>Maximum number of tunnels we are willing to participate in,
      * either from config or a reasonable default based on system resources.
      *
      * @return max participating tunnel count as string
@@ -1205,7 +1206,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Participant-to-client tunnel share ratio.
+     * <p>Participant-to-client tunnel share ratio.
      *
      * @return ratio string formatted to appropriate precision
      * @since 0.7.10
@@ -1224,7 +1225,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How lagged our job queue is over the last minute (pretty printed with
+     * <p>How lagged our job queue is over the last minute (pretty printed with
      * the units attached).
      *
      * @return the job lag
@@ -1254,7 +1255,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How long it takes us to pump out a message, averaged over the last minute
+     * <p>How long it takes us to pump out a message, averaged over the last minute
      * (pretty printed with the units attached).
      *
      * @return the message delay
@@ -1274,7 +1275,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How long it takes us to test our tunnels, averaged over the last 10 minutes
+     * <p>How long it takes us to test our tunnels, averaged over the last 10 minutes
      * (pretty printed with the units attached).
      *
      * @return the tunnel lag
@@ -1285,7 +1286,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Localized tunnel status string (e.g. overload/congested/normal).
+     * <p>Localized tunnel status string (e.g. overload/congested/normal).
      *
      * @return tunnel status or empty string if no context
      */
@@ -1295,7 +1296,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Concurrent build count and average build request time.
+     * <p>Concurrent build count and average build request time.
      *
      * @return formatted string "concurrent / requestTime"
      */
@@ -1329,7 +1330,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Inbound tunnel build queue size.
+     * <p>Inbound tunnel build queue size.
      *
      * @return backlog count as string
      */
@@ -1339,7 +1340,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Average peer test round-trip time (good + too-slow combined).
+     * <p>Average peer test round-trip time (good + too-slow combined).
      *
      * @return average test time in milliseconds
      * @since 0.9.49
@@ -1357,7 +1358,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Average successful peer test round-trip time.
+     * <p>Average successful peer test round-trip time.
      *
      * @return average good-test time in milliseconds
      * @since 0.9.50
@@ -1373,7 +1374,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Number of router infos stored in the Kademlia netDb.
+     * <p>Number of router infos stored in the Kademlia netDb.
      *
      * @return stored router info count
      */
@@ -1387,7 +1388,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Whether the sidebar should offer a signed release update.
+     * <p>Whether the sidebar should offer a signed release update.
      * @return true if one is available and has not been downloaded
      */
     private static boolean updateAvailable() {
@@ -1395,7 +1396,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Whether an unsigned router update is on offer.
+     * <p>Whether an unsigned router update is on offer.
      * @return true if one is available and router.updateUnsigned is set
      */
     private boolean unsignedUpdateAvailable() {
@@ -1403,7 +1404,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Whether a signed development SU3 update is on offer.
+     * <p>Whether a signed development SU3 update is on offer.
      * @return true if one is available and router.updateDevSU3 is set
      * @since 0.9.20
      */
@@ -1412,7 +1413,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Gets the version of the unsigned update on offer.
+     * <p>Gets the version of the unsigned update on offer.
      * @return the date and time in the local zone, null if none
      */
     private static String getUnsignedUpdateVersion() {
@@ -1421,7 +1422,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Gets the version of the development SU3 update on offer.
+     * <p>Gets the version of the development SU3 update on offer.
      * @return the HTML-escaped version, null if none
      * @since 0.9.20
      */
@@ -1430,7 +1431,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * How long a finished update message that is not describing a downloaded
+     * <p>How long a finished update message that is not describing a downloaded
      * router update stays in the sidebar, in ms. Long enough to read what the
      * update did and act on it, short enough that it is gone before it starts
      * describing a restart the user has already done.
@@ -1438,7 +1439,7 @@ public class SidebarHelper extends HelperBase {
     static final long STATUS_NOTICE_TTL_MS = 5 * 60 * 1000L;
 
     /**
-     * Whether the update manager's status line belongs in the sidebar right now.
+     * <p>Whether the update manager's status line belongs in the sidebar right now.
      *
      * <p>An update in progress is always shown, since the line is the progress.
      * So is a finished one while a router update sits downloaded and waits for
@@ -1469,7 +1470,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * The update status and buttons.
+     * <p>The update status and buttons.
      * @return the update status
      * @since 0.8.13 moved from {@link SidebarRenderer}
      */
@@ -1619,7 +1620,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * The restart status and buttons.
+     * <p>The restart status and buttons.
      * @return the restart status
      * @since 0.8.13 moved from SidebarRenderer
      */
@@ -1635,7 +1636,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * The firewall status and reseed status/buttons.
+     * <p>The firewall status and reseed status/buttons.
      * @return the firewall and reseed status
      */
     public String getFirewallAndReseedStatus() {
@@ -1695,24 +1696,24 @@ public class SidebarHelper extends HelperBase {
         return buf.toString();
     }
 
-    /** Cached news helper instance. */
+    /** <p>Cached news helper instance. */
     private NewsHelper _newshelper;
     /**
-     * NewsHelper to store for sidebar rendering.
+     * <p>NewsHelper to store for sidebar rendering.
      * @param n NewsHelper to store for sidebar rendering
      */
     public void storeNewsHelper(NewsHelper n) {_newshelper = n;}
     /**
-     * Gets the news helper stored for this sidebar render.
+     * <p>Gets the news helper stored for this sidebar render.
      * @return the helper passed to storeNewsHelper(), null before that
      */
     public NewsHelper getNewsHelper() {return _newshelper;}
 
-    /** Separator string for summary bar config. */
+    /** <p>Separator string for summary bar config. */
     private static final String SS = Character.toString(S);
 
     /**
-     * Get the list of active summary bar sections for a given page.
+     * <p>Get the list of active summary bar sections for a given page.
      *
      * @param page the page name (e.g. "home" or "default")
      * @return list of section identifiers, or empty list if none configured
@@ -1736,7 +1737,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Save the summary bar section order to router config.
+     * <p>Save the summary bar section order to router config.
      *
      * @param ctx      the context whose router config receives the setting
      * @param page     appended to {@code PROP_SUMMARYBAR} to form the config
@@ -1750,7 +1751,7 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * Render the full summary bar HTML to the output writer.
+     * <p>Render the full summary bar HTML to the output writer.
      *
      * @throws IOException if the underlying writer fails partway through the markup
      */
@@ -1761,62 +1762,62 @@ public class SidebarHelper extends HelperBase {
 
     /* below here is stuff we need to get from sidebar_noframe.jsp to SidebarRenderer */
 
-    /** Action parameter from the sidebar form. */
+    /** <p>Action parameter from the sidebar form. */
     private String _action;
     /**
-     * Form action, HTML-stripped before storing.
+     * <p>Form action, HTML-stripped before storing.
      * @param s form action, HTML-stripped before storing
      */
     public void setAction(String s) {_action = s == null ? null : DataHelper.stripHTML(s);}
     /**
-     * Gets the action the sidebar form submitted.
+     * <p>Gets the action the sidebar form submitted.
      * @return the HTML-stripped action, null if setAction() was not called
      */
     public String getAction() {return _action;}
 
-    /** Console nonce for form validation. */
+    /** <p>Console nonce for form validation. */
     private String _consoleNonce;
     /**
-     * Console nonce, HTML-stripped before storing.
+     * <p>Console nonce, HTML-stripped before storing.
      * @param s console nonce, HTML-stripped before storing
      */
     public void setConsoleNonce(String s) {_consoleNonce = s == null ? null : DataHelper.stripHTML(s);}
     /**
-     * Gets the console nonce submitted with the sidebar form.
+     * <p>Gets the console nonce submitted with the sidebar form.
      * @return the HTML-stripped nonce, null if not submitted
      */
     public String getConsoleNonce() {return _consoleNonce;}
 
-    /** Update nonce for form validation. */
+    /** <p>Update nonce for form validation. */
     private String _updateNonce;
     /**
-     * Update nonce, HTML-stripped before storing.
+     * <p>Update nonce, HTML-stripped before storing.
      * @param s update nonce, HTML-stripped before storing
      */
     public void setUpdateNonce(String s) {_updateNonce = s == null ? null : DataHelper.stripHTML(s);}
     /**
-     * Gets the update nonce submitted with the sidebar form.
+     * <p>Gets the update nonce submitted with the sidebar form.
      * @return the HTML-stripped nonce, null if not submitted
      */
     public String getUpdateNonce() {return _updateNonce;}
 
-    /** Cached request URI. */
+    /** <p>Cached request URI. */
     private String _requestURI;
     /**
-     * Request URI, HTML-stripped before storing.
+     * <p>Request URI, HTML-stripped before storing.
      * @param s the request URI, HTML-stripped before storing
      */
     public void setRequestURI(String s) {_requestURI = s == null ? null : DataHelper.stripHTML(s);}
 
     /**
-     * Return the request URI, or /home as default.
+     * <p>Return the request URI, or /home as default.
      *
      * @return non-null; "/home" if (strangely) not set by jsp
      */
     public String getRequestURI() {return _requestURI != null ? _requestURI : "/home";}
 
     /**
-     * Build the HTML table for configuring which sidebar sections are shown
+     * <p>Build the HTML table for configuring which sidebar sections are shown
      * and their display order.
      *
      * @return HTML table with move/delete/add controls

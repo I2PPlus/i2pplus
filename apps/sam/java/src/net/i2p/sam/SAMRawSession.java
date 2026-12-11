@@ -1,6 +1,6 @@
 package net.i2p.sam;
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -16,24 +16,24 @@ import net.i2p.client.I2PSessionException;
 import net.i2p.data.DataFormatException;
 
 /**
- * SAM RAW session class.
+ * <p>SAM RAW session class.
  *
  */
 class SAMRawSession extends SAMMessageSession {
 
     /**
-     * Largest datagram this session will send, in bytes; larger is rejected.
+     * <p>Largest datagram this session will send, in bytes; larger is rejected.
      */
     public static final int RAW_SIZE_MAX = 32*1024;
 
     // FIXME make final after fixing SAMv3RawSession override
     /**
-     * Receiver handed the raw bytes arriving from the tunnel.
+     * <p>Receiver handed the raw bytes arriving from the tunnel.
      */
     protected SAMRawReceiver recv;
 
     /**
-     * Create a new SAM RAW session.
+     * <p>Create a new SAM RAW session.
      *
      * @param dest Base64-encoded destination and private keys (same format as PrivateKeyFile)
      * @param props Properties to setup the I2P session
@@ -49,7 +49,7 @@ class SAMRawSession extends SAMMessageSession {
     }
 
     /**
-     * Create a new SAM RAW session.
+     * <p>Create a new SAM RAW session.
      * <p>
      * Caller MUST call start().
      *
@@ -66,7 +66,7 @@ class SAMRawSession extends SAMMessageSession {
     }
 
     /**
-     * Create a new SAM RAW session on an existing I2P session.
+     * <p>Create a new SAM RAW session on an existing I2P session.
      *
      * @param sess the already established session to share
      * @param props unused for now
@@ -84,7 +84,7 @@ class SAMRawSession extends SAMMessageSession {
     }
 
     /**
-     * Send bytes through a SAM RAW session.
+     * <p>Send bytes through a SAM RAW session.
      *
      * @param data Bytes to be sent
      * @param proto if 0, will use PROTO_DATAGRAM_RAW (18)
@@ -103,7 +103,7 @@ class SAMRawSession extends SAMMessageSession {
     }
 
     /**
-     * Send bytes through a SAM RAW session.
+     * <p>Send bytes through a SAM RAW session.
      *
      * @since 0.9.25
      */
@@ -121,7 +121,7 @@ class SAMRawSession extends SAMMessageSession {
     }
 
     /**
-     * Handle a received raw message from I2P.
+     * <p>Handle a received raw message from I2P.
      *
      * @param msg the raw I2P message
      * @param proto the I2CP protocol
@@ -138,7 +138,7 @@ class SAMRawSession extends SAMMessageSession {
     }
 
     /**
-     * Shut down the raw session.
+     * <p>Shut down the raw session.
      */
     protected void shutDown() {
         recv.stopRawReceiving();

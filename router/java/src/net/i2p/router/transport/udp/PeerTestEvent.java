@@ -10,46 +10,46 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
     /**
-     * Initiate a test (we are Alice).
+     * <p>Initiate a test (we are Alice).
      *
      * @since 0.9.30 moved out of UDPTransport
      */
     class PeerTestEvent extends SimpleTimer2.TimedEvent {
-    /** Router context. */
+    /** <p>Router context. */
     private final RouterContext _context;
-    /** Class logger. */
+    /** <p>Class logger. */
     private final Log _log;
-    /** UDP transport. */
+    /** <p>UDP transport. */
     private final UDPTransport _transport;
-    /** Peer test manager. */
+    /** <p>Peer test manager. */
     private final PeerTestManager _testManager;
 
-    /** Whether this event is active. */
+    /** <p>Whether this event is active. */
     private boolean _alive;
-    /** When we last tested our reachability. */
+    /** <p>When we last tested our reachability. */
     private final AtomicLong _lastTested = new AtomicLong();
-    /** When we last tested our IPv6 reachability. */
+    /** <p>When we last tested our IPv6 reachability. */
     private final AtomicLong _lastTestedV6 = new AtomicLong();
-    /** No force run. */
+    /** <p>No force run. */
     private static final int NO_FORCE = 0;
-    /** Force IPv4 test. */
+    /** <p>Force IPv4 test. */
     private static final int FORCE_IPV4 = 1;
-    /** Force IPv6 test. */
+    /** <p>Force IPv6 test. */
     private static final int FORCE_IPV6 = 2;
-    /** Force run flags. */
+    /** <p>Force run flags. */
     private int _forceRun;
-    /** Whether the last test was IPv6. */
+    /** <p>Whether the last test was IPv6. */
     private boolean _lastTestIPv6 = true;
-    /** Test frequency in ms. */
+    /** <p>Test frequency in ms. */
     private static final int TEST_FREQUENCY = 5*60*1000;
-    /** Must be greater than PeerTestManager.MAX_TEST_TIME. */
+    /** <p>Must be greater than PeerTestManager.MAX_TEST_TIME. */
     private static final int MIN_TEST_FREQUENCY = 45*1000;
 
-    /** Property to disable peer test. */
+    /** <p>Property to disable peer test. */
     private static final String PROP_DISABLE_PEER_TEST = "i2np.udp.disablePeerTest";
 
     /**
-     * Peer test event.
+     * <p>Peer test event.
      *
      * @param ctx the router context supplying the clock and the timer this
      *            event is scheduled on
@@ -66,7 +66,7 @@ import net.i2p.util.SimpleTimer2;
         _testManager = ptmgr;
     }
 
-    /** Run a reachability test if due, then reschedule. */
+    /** <p>Run a reachability test if due, then reschedule. */
     @Override
     public synchronized void timeReached() {
         if (shouldTest()) {
@@ -111,7 +111,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Just to consolidate the logging.
+     * <p>Just to consolidate the logging.
      * @since 0.9.57
      */
     @Override
@@ -123,7 +123,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Run a test with Bob.
+     * <p>Run a test with Bob.
      * @param isIPv6 true for IPv6
      */
     private void locked_runTest(boolean isIPv6) {
@@ -145,7 +145,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Run within the next 45 seconds at the latest.
+     * <p>Run within the next 45 seconds at the latest.
      * @param isIPv6 true to test IPv6 reachability, false to test IPv4
      * @since 0.9.13
      */
@@ -154,7 +154,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Run within the specified time at the latest.
+     * <p>Run within the specified time at the latest.
      * @param isIPv6 true to test IPv6 reachability, false to test IPv4
      * @param delay milliseconds to wait before the test runs, at most
      * MIN_TEST_FREQUENCY
@@ -170,7 +170,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Run within the next 5 seconds at the latest.
+     * <p>Run within the next 5 seconds at the latest.
      * @param isIPv6 true to test IPv6 reachability, false to test IPv4
      * @since 0.9.13
      */
@@ -179,7 +179,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Caller MUST also call schedule(), {@link #reschedule},
+     * <p>Caller MUST also call schedule(), {@link #reschedule},
      * {@link #forceRunSoon}, or forceRunImmediately().
      * @param isAlive true keeps the event scheduled for later tests, false
      * cancels it
@@ -191,7 +191,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Set the last-tested timer to now.
+     * <p>Set the last-tested timer to now.
      * @param isIPv6 true stamps the IPv6 timer, false stamps the IPv4 timer
      * @since 0.9.13
      */
@@ -205,7 +205,7 @@ import net.i2p.util.SimpleTimer2;
     }
 
     /**
-     * Whether we should run a test now.
+     * <p>Whether we should run a test now.
      * @return true if we should test
      */
     private boolean shouldTest() {

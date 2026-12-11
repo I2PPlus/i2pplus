@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the time a paced connection needs to put one congestion window on the
+ * <p>Pins the time a paced connection needs to put one congestion window on the
  * fabric, the figure that bounds its retransmit ceiling above its own round trip.
  *
  * <p>A retransmit timer is armed for the ACK of the first packet of a window, and
@@ -23,14 +23,14 @@ import org.junit.Test;
 public class ConnectionWindowEmissionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class holds no state.
      *
      * @since 0.9.72+
      */
     public ConnectionWindowEmissionTest() {}
 
-    /** The measured shape: a 40-message window of 1400-byte messages at 36 KB/s. */
+    /** <p>The measured shape: a 40-message window of 1400-byte messages at 36 KB/s. */
     @Test
     public void testEmissionIsWindowTimesMessageOverRate() {
         assertEquals(1555, Connection.pacingEmissionMs(40, 1400, 36000));
@@ -39,7 +39,7 @@ public class ConnectionWindowEmissionTest {
     }
 
     /**
-     * No pacing evidence of any kind means no emission time, including the
+     * <p>No pacing evidence of any kind means no emission time, including the
      * {@link Long#MAX_VALUE} "no pacing" sentinel the rate cache carries when the
      * window is smaller than one packet per stall interval.
      */
@@ -54,7 +54,7 @@ public class ConnectionWindowEmissionTest {
     }
 
     /**
-     * A fast path emits its window well inside one round trip, so its ceiling
+     * <p>A fast path emits its window well inside one round trip, so its ceiling
      * stays where the plain RTT headroom puts it.
      */
     @Test
@@ -64,7 +64,7 @@ public class ConnectionWindowEmissionTest {
     }
 
     /**
-     * A wide window on a slow pace must not overflow the int-sized arithmetic the
+     * <p>A wide window on a slow pace must not overflow the int-sized arithmetic the
      * ceiling is carried in.
      */
     @Test

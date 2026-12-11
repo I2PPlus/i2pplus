@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Pins what the transit request throttle is allowed to do to the peer it has
+ * <p>Pins what the transit request throttle is allowed to do to the peer it has
  * just throttled. shouldThrottle() runs on the previous hop of a transit build
  * request, before the record is decrypted, so the peer in hand is not
  * necessarily the router that sent the request: an honest relay carries requests

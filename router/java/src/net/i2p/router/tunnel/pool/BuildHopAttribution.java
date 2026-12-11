@@ -3,7 +3,7 @@ package net.i2p.router.tunnel.pool;
 import java.util.Locale;
 
 /**
- * Attributes an expired build to the hop position that failed to answer.
+ * <p>Attributes an expired build to the hop position that failed to answer.
  * <p>Why this exists: every expired build was logged with per-hop state, but
  * only once per minute under a global throttle, so roughly 1 in 19,000 expiries
  * was visible. Sample counts that thin cannot answer "which hop position fails?"
@@ -24,11 +24,11 @@ import java.util.Locale;
  */
 public class BuildHopAttribution {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private BuildHopAttribution() {}
 
     /**
-     * Build the stat name for one hop position and classification.
+     * <p>Build the stat name for one hop position and classification.
      * <p>Shape: {@code tunnel.buildExpired.Hop1.establishedSilent}. Lower-cased
      * and stripped of non-alphanumerics so a classification containing a space or
      * comma still yields one legal stat name. Those come from
@@ -55,7 +55,7 @@ public class BuildHopAttribution {
     }
 
     /**
-     * Whether this hop position is worth counting as a peer failure.
+     * <p>Whether this hop position is worth counting as a peer failure.
      * <p>The position itself is not the filter: an inbound build is dispatched to
      * its remote gateway at Hop0, so excluding Hop0 threw away the one hop that
      * was actually asked — the majority of this router's builds. What is excluded
@@ -78,7 +78,7 @@ public class BuildHopAttribution {
     }
 
     /**
-     * Whether a classification means the peer never answered at all.
+     * <p>Whether a classification means the peer never answered at all.
      * <p>This is the distinction that matters for the build path: an established
      * peer that stays silent is a different problem from a peer that was never
      * reachable, and they warrant opposite responses. Confirmed 18/18 and then
@@ -94,7 +94,7 @@ public class BuildHopAttribution {
     }
 
     /**
-     * The peer-failure classifications worth registering a stat for.
+     * <p>The peer-failure classifications worth registering a stat for.
      * <p>A fixed set, not the full hop-index x classification cross-product:
      * {@link net.i2p.stat.StatManager#addRateData} silently drops names that were
      * never registered, so an open-ended name generator records nothing at all.
@@ -114,7 +114,7 @@ public class BuildHopAttribution {
     }
 
     /**
-     * The hop positions worth registering a stat for.
+     * <p>The hop positions worth registering a stat for.
      * <p>Both positions a build is ever dispatched to: Hop0 for an inbound tunnel
      * (the remote gateway) and Hop1 for an outbound one (our next hop). Hop0 is not
      * this router for an inbound build — we sit at the far end of one — so skipping
@@ -128,7 +128,7 @@ public class BuildHopAttribution {
     }
 
     /**
-     * Lower-case a classification for display or comparison.
+     * <p>Lower-case a classification for display or comparison.
      *
      * @param classification token from {@link BuildExecutor#classifyExpiredHop}
      * @return the token lower-cased, or the empty string when null

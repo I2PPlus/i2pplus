@@ -12,7 +12,7 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.router.web.RouterConsoleRunner;
 
 /**
- * Helper for advanced configuration page rendering and form processing.
+ * <p>Helper for advanced configuration page rendering and form processing.
  * Organizes router configuration properties by category, hides sensitive settings,
  * and provides structured display of advanced router options.
  *
@@ -21,18 +21,18 @@ import net.i2p.router.web.RouterConsoleRunner;
 public class ConfigAdvancedHelper extends HelperBase {
 
     /**
-     * Constructs the helper.
+     * <p>Constructs the helper.
      */
     public ConfigAdvancedHelper() {}
 
     /**
-     * The floodfill configuration property.
+     * <p>The floodfill configuration property.
      */
     static final String PROP_FLOODFILL_PARTICIPANT = "router.floodfillParticipant";
-    /** Prefix of the per-user authentication properties. */
+    /** <p>Prefix of the per-user authentication properties. */
     private static final String PROP_AUTH_PFX = RouterConsoleRunner.PROP_CONSOLE_PW + '.';
 
-    /** Properties never shown on the page. */
+    /** <p>Properties never shown on the page. */
     private static final Set<String> _hideKeys;
     static {
         // do not show these settings in the UI
@@ -47,7 +47,7 @@ public class ConfigAdvancedHelper extends HelperBase {
         _hideKeys = new HashSet<>(Arrays.asList(keys));
     }
 
-    /** Property key to the heading shown above it. */
+    /** <p>Property key to the heading shown above it. */
     private static final Map<String, String> _headers = new HashMap<>(16);
     static {
         _headers.put("crypto", "Crypto");
@@ -65,7 +65,7 @@ public class ConfigAdvancedHelper extends HelperBase {
     }
 
     /**
-     * Get the formatted settings HTML.
+     * <p>Get the formatted settings HTML.
      * @return the settings as HTML
      */
     public String getSettings() {
@@ -109,14 +109,14 @@ public class ConfigAdvancedHelper extends HelperBase {
     }
 
     /**
-     * Get the path to the router config file.
+     * <p>Get the path to the router config file.
      * @return the config file path
      * @since 0.9.14.1
      */
     public String getConfigFileName() {return _context.router().getConfigFilename();}
 
     /**
-     * Get the checked attribute for floodfill radio buttons.
+     * <p>Get the checked attribute for floodfill radio buttons.
      * @param mode 0=disabled, 1=enabled, 2=auto
      * @return CHECKED if the mode matches the current setting
      * @since 0.9.20
@@ -131,7 +131,7 @@ public class ConfigAdvancedHelper extends HelperBase {
     }
 
     /**
-     * Whether the router is currently acting as a floodfill.
+     * <p>Whether the router is currently acting as a floodfill.
      * @return true if floodfill is enabled
      * @since 0.9.21
      */

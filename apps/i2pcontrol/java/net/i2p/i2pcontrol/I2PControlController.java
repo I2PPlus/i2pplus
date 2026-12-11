@@ -45,7 +45,7 @@ import org.eclipse.jetty.servlet.ServletHolder;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 
 /**
- * This handles the starting and stopping of Jetty
+ * <p>This handles the starting and stopping of Jetty
  * from a single static class so it can be called via clients.config.
  *
  * This makes installation of a new eepsite a turnkey operation.
@@ -53,35 +53,35 @@ import org.eclipse.jetty.util.ssl.SslContextFactory;
  * This class is NOT used for the webapp or the bare ServerSocket implementation.
  */
 public class I2PControlController implements RouterApp {
-    /** The app context, never null. */
+    /** <p>The app context, never null. */
     private final I2PAppContext _appContext;
-    /** The router context, null when run standalone in an app context. */
+    /** <p>The router context, null when run standalone in an app context. */
     private final RouterContext _context;
-    /** The manager that starts the apps. */
+    /** <p>The manager that starts the apps. */
     private final ClientAppManager _mgr;
-    /** Logger for the I2PControl server. */
+    /** <p>Logger for the I2PControl server. */
     private final Log _log;
-    /** Directory holding the plugin configs. */
+    /** <p>Directory holding the plugin configs. */
     private final String _pluginDir;
-    /** The configuration manager. */
+    /** <p>The configuration manager. */
     private final ConfigurationManager _conf;
-    /** Provider of the TLS key store. */
+    /** <p>Provider of the TLS key store. */
     private final KeyStoreProvider _ksp;
-    /** The jetty security manager. */
+    /** <p>The jetty security manager. */
     private final SecurityManager _secMan;
-    /** The embedded jetty server. */
+    /** <p>The embedded jetty server. */
     private final Server _server;
-    /** Current state of the app. */
+    /** <p>Current state of the app. */
     private ClientAppState _state = UNINITIALIZED;
-    /** Allowed hosts config property */
+    /** <p>Allowed hosts config property */
     static final String PROP_ALLOWED_HOSTS = "i2pcontrol.allowedhosts";
-    /** Port mapper name of the HTTPS service. */
+    /** <p>Port mapper name of the HTTPS service. */
     private static final String SVC_HTTPS_I2PCONTROL = "https_i2pcontrol";
-    /** Default HTTPS port of the API. */
+    /** <p>Default HTTPS port of the API. */
     private static final int DEFAULT_PORT = 7650;
 
     /**
-     * RouterApp (new way)
+     * <p>RouterApp (new way)
      *
      * @param ctx the router context, also adopted as the application context
      * @param mgr the client app manager to register this service with
@@ -99,7 +99,7 @@ public class I2PControlController implements RouterApp {
         _state = INITIALIZED;
     }
 
-    /** Start the Jetty server */
+    /** <p>Start the Jetty server */
     @Override
     public synchronized void startup() {
         changeState(STARTING);
@@ -113,7 +113,7 @@ public class I2PControlController implements RouterApp {
         }
     }
 
-    /** Stop the Jetty server */
+    /** <p>Stop the Jetty server */
     @Override
     public synchronized void shutdown(String[] args) {
         if (_state == STOPPED)
@@ -124,7 +124,7 @@ public class I2PControlController implements RouterApp {
     }
 
     /**
-     * Current state of the managed client app.
+     * <p>Current state of the managed client app.
      *
      * @return the current state of this app
      */
@@ -134,7 +134,7 @@ public class I2PControlController implements RouterApp {
     }
 
     /**
-     * Unique name of the client app.
+     * <p>Unique name of the client app.
      *
      * @return "I2PControl"
      */
@@ -144,7 +144,7 @@ public class I2PControlController implements RouterApp {
     }
 
     /**
-     * Display name of the client app.
+     * <p>Display name of the client app.
      *
      * @return "I2PControl"
      */
@@ -154,7 +154,7 @@ public class I2PControlController implements RouterApp {
     }
 
     /**
-     * Change the app state and notify the update manager.
+     * <p>Change the app state and notify the update manager.
      *
      * @param state the new state of the app
      */
@@ -163,7 +163,7 @@ public class I2PControlController implements RouterApp {
     }
 
     /**
-     * Changes the app state and notifies listeners.
+     * <p>Changes the app state and notifies listeners.
      *
      * @param state the new state
      * @param msg the message for the listeners
@@ -183,7 +183,7 @@ public class I2PControlController implements RouterApp {
 
 
     /**
-     * Starts the jetty server.
+     * <p>Starts the jetty server.
      *
      * @throws Exception if the server cannot be started
      */
@@ -197,7 +197,7 @@ public class I2PControlController implements RouterApp {
 
 
     /**
-     * Builds the default SSL connector from the current configuration.
+     * <p>Builds the default SSL connector from the current configuration.
      * The connector is neither added to a server nor started here; only
      * {@link #buildServer} does that.
      * @param server the server the connector is created for, may be null
@@ -210,7 +210,7 @@ public class I2PControlController implements RouterApp {
 
 
     /**
-     * Builds a new server. Used for changing ports during operation and such.
+     * <p>Builds a new server. Used for changing ports during operation and such.
      *
      * Does NOT start the server. Must call {@link #start()} on the returned server.
      *
@@ -253,6 +253,7 @@ public class I2PControlController implements RouterApp {
 
 
     /**
+     * <p>
      * Creates a SSLListener with all the default options. The listener will use all the default options.
      *
      * @param server the server to add the connector to, may be null
@@ -297,7 +298,7 @@ public class I2PControlController implements RouterApp {
 
 
     /**
-     * Stop it
+     * <p>Stop it
      */
     private synchronized void stopServer() {
         try {
@@ -314,7 +315,7 @@ public class I2PControlController implements RouterApp {
         }
     }
 
-    /** Stops the jetty server. */
+    /** <p>Stops the jetty server. */
     private synchronized void stop() {
         _conf.writeConfFile();
         _secMan.stopTimedEvents();
@@ -322,7 +323,7 @@ public class I2PControlController implements RouterApp {
     }
 
     /**
-     * Report the directory the plugin subsystem was started with, where each
+     * <p>Report the directory the plugin subsystem was started with, where each
      * plugin's own configuration and data are kept.
      *
      * @return plugin directory path

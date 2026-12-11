@@ -18,7 +18,7 @@ import java.io.DataInputStream;
 import java.io.IOException;
 
 /**
- * DNS DS (Delegation Signer) record payload for DNSSEC.<br>
+ * <p>DNS DS (Delegation Signer) record payload for DNSSEC.<br>
  * Contains the hash of a DNSKEY record used to authenticate
  * delegated DNS zones in DNSSEC chain of trust.
  *
@@ -27,7 +27,7 @@ import java.io.IOException;
 public class DS extends DelegatingDnssecRR {
 
     /**
-     * Read a DS record payload from a wire-format stream.
+     * <p>Read a DS record payload from a wire-format stream.
      * @param dis the stream positioned at the start of the record payload
      * @param length the length in bytes of the record payload
      * @return the parsed DS record
@@ -39,7 +39,7 @@ public class DS extends DelegatingDnssecRR {
     }
 
     /**
-     * Create a DS record, keeping the signature and digest algorithms as raw
+     * <p>Create a DS record, keeping the signature and digest algorithms as raw
      * numbers for use when MiniDNS does not recognize them.
      *
      * @param keyTag the key tag of the DNSKEY RR that validates this delegation's signature
@@ -52,7 +52,7 @@ public class DS extends DelegatingDnssecRR {
     }
 
     /**
-     * Create a DS record with a known signature algorithm but a digest type
+     * <p>Create a DS record with a known signature algorithm but a digest type
      * that is kept as a raw number.
      *
      * @param keyTag the key tag of the DNSKEY RR that validates this delegation's signature
@@ -65,7 +65,7 @@ public class DS extends DelegatingDnssecRR {
     }
 
     /**
-     * Create a DS record with both the signature and the digest algorithm
+     * <p>Create a DS record with both the signature and the digest algorithm
      * resolved to the constants MiniDNS knows.
      *
      * @param keyTag the key tag of the DNSKEY RR that validates this delegation's signature
@@ -78,7 +78,7 @@ public class DS extends DelegatingDnssecRR {
     }
 
     /**
-     * Report the RR type constant that identifies this payload as a DS record.
+     * <p>Report the RR type constant that identifies this payload as a DS record.
      */
     @Override
     public TYPE getType() {

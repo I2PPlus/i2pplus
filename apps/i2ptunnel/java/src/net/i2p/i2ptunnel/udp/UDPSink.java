@@ -7,19 +7,19 @@ import java.net.InetAddress;
 import net.i2p.data.Destination;
 
 /**
- * UDP sink implementation for streaming data.
+ * <p>UDP sink implementation for streaming data.
  */
 public class UDPSink implements Sink {
 
-    /** The socket datagrams are written to. */
+    /** <p>The socket datagrams are written to. */
     protected final DatagramSocket sock;
-    /** The address datagrams are sent to. */
+    /** <p>The address datagrams are sent to. */
     protected final InetAddress remoteHost;
-    /** The port datagrams are sent to. */
+    /** <p>The port datagrams are sent to. */
     protected final int remotePort;
 
     /**
-     * Opens a DatagramSocket and sends datagrams to the given host and port.
+     * <p>Opens a DatagramSocket and sends datagrams to the given host and port.
      *
      * @param host where to send
      * @param port where to send
@@ -37,7 +37,7 @@ public class UDPSink implements Sink {
 
 
     /**
-     * Sends datagrams through the given socket to the specified host and port.
+     * <p>Sends datagrams through the given socket to the specified host and port.
      *
      * @param socket the socket to send through, owned by the caller
      * @param host where to send
@@ -51,7 +51,7 @@ public class UDPSink implements Sink {
     }
 
     /**
-     * Sends the data to the configured remote host and port.
+     * <p>Sends the data to the configured remote host and port.
      *
      * @param src unused; a datagram carries no source address
      * @param fromPort unused; the local port is fixed at construction
@@ -72,7 +72,7 @@ public class UDPSink implements Sink {
     }
 
     /**
-     * Local port of the DatagramSocket we are sending from.
+     * <p>Local port of the DatagramSocket we are sending from.
      *
      * @return the local port of the DatagramSocket we are sending from
      * @since 0.9.53
@@ -82,7 +82,7 @@ public class UDPSink implements Sink {
     }
 
     /**
-     * Returns the underlying DatagramSocket for use by {@link UDPSource} constructor.
+     * <p>Returns the underlying DatagramSocket for use by {@link UDPSource} constructor.
      *
      * @return the DatagramSocket to hand to the matching UDPSource
      * @since 0.9.53
@@ -92,7 +92,7 @@ public class UDPSink implements Sink {
     }
 
     /**
-     * Closes the underlying DatagramSocket.
+     * <p>Closes the underlying DatagramSocket.
      *
      * @since 0.9.53
      */

@@ -14,7 +14,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Where the context puts the HTTP server tunnels' blocklists - the URL patterns the
+ * <p>Where the context puts the HTTP server tunnels' blocklists - the URL patterns the
  * operator writes and the destinations the tunnels have blocked. They used to sit
  * loose in the data directory under names that said nothing about what they were;
  * they are in a directory of their own now, and both the default and the
@@ -27,18 +27,18 @@ import org.junit.rules.TemporaryFolder;
 public class HttpBlockDirTest {
 
     /**
-     * Runs the blocklist-directory cases; it holds no state.
+     * <p>Runs the blocklist-directory cases; it holds no state.
      */
     public HttpBlockDirTest() {}
 
     /**
-     * Holds the directory used as the config dir.
+     * <p>Holds the directory used as the config dir.
      */
     @Rule
     public final TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * With nothing configured, the blocklist directory is an httpblock/ under the
+     * <p>With nothing configured, the blocklist directory is an httpblock/ under the
      * router dir, and it exists before anything writes into it - the tunnels create
      * the client list, and the directory has to be there for them to do it.
      */
@@ -55,7 +55,7 @@ public class HttpBlockDirTest {
     }
 
     /**
-     * A configured location wins, which is how an operator keeps the patterns beside
+     * <p>A configured location wins, which is how an operator keeps the patterns beside
      * the site they belong to - and how a test harness points them somewhere
      * harmless.
      *
@@ -71,7 +71,7 @@ public class HttpBlockDirTest {
     }
 
     /**
-     * A bare name resolves in the blocklist directory, a path is used as given - so
+     * <p>A bare name resolves in the blocklist directory, a path is used as given - so
      * a file kept under version control somewhere else stays there - and no name
      * resolves to nothing at all.
      *
@@ -93,7 +93,7 @@ public class HttpBlockDirTest {
     }
 
     /**
-     * A context whose data directory is the temporary folder, with the logger pointed
+     * <p>A context whose data directory is the temporary folder, with the logger pointed
      * at a file that does not exist so no log is written next to the fixtures.
      *
      * @param extra additional properties, may be null

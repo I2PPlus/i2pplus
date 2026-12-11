@@ -12,20 +12,20 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.streaming.StatefulConnectionFilter;
 
 /**
- * Factory for incoming connection filters. Only public class in this package.
+ * <p>Factory for incoming connection filters. Only public class in this package.
  *
  * @since 0.9.40
  */
 public class FilterFactory {
 
     /**
-     * Constructor. Filters are always built by the static {@link #createFilter} from a
+     * <p>Constructor. Filters are always built by the static {@link #createFilter} from a
      * definition file, so an instance carries no state.
      */
     public FilterFactory() {}
 
     /**
-     * Creates an instance of IncomingConnectionFilter based on the definition
+     * <p>Creates an instance of IncomingConnectionFilter based on the definition
      * contained in the given file. A file a definition line names - a list or a
      * recorder - is resolved by {@link I2PAppContext#filterFile(String)}, so a bare
      * name is a file in the filter directory under the log directory.

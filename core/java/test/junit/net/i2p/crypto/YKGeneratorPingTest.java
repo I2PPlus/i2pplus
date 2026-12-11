@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Waking the YK precalc thread when the pool runs dry (D-6). A miss on the
+ * <p>Waking the YK precalc thread when the pool runs dry (D-6). A miss on the
  * encryption path interrupts the precalc thread so it refills now instead of
  * when its check timer next fires - but under a sustained burst every message
  * misses, and each one used to take the monitor that start() and shutdown()
@@ -20,7 +20,7 @@ import net.i2p.I2PAppContext;
 public class YKGeneratorPingTest {
 
     /**
-     * Three drains in a row are one wake-up, not three.
+     * <p>Three drains in a row are one wake-up, not three.
      *
      * @throws Exception on reflective access to the precalc thread field
      */
@@ -39,7 +39,7 @@ public class YKGeneratorPingTest {
     }
 
     /**
-     * Once the precalc runner has gone back to sleep, the next drain gets a
+     * <p>Once the precalc runner has gone back to sleep, the next drain gets a
      * wake-up of its own - the claim is not a one-shot for the life of the
      * generator.
      *
@@ -59,7 +59,7 @@ public class YKGeneratorPingTest {
     }
 
     /**
-     * The claim is held until it is released, so concurrent misses cannot all
+     * <p>The claim is held until it is released, so concurrent misses cannot all
      * decide they are the one that wakes the thread.
      */
     @Test
@@ -72,7 +72,7 @@ public class YKGeneratorPingTest {
     }
 
     /**
-     * A claim taken by a miss that arrived during the previous shutdown must not
+     * <p>A claim taken by a miss that arrived during the previous shutdown must not
      * be handed to the new run, or that run's first drain gets no wake-up at all.
      */
     @Test
@@ -101,7 +101,7 @@ public class YKGeneratorPingTest {
     }
 
     /**
-     * A thread that counts the wake-ups instead of receiving them. Never
+     * <p>A thread that counts the wake-ups instead of receiving them. Never
      * started, so the count is the only thing the interrupt does.
      */
     private static class PingCounter extends Thread {

@@ -22,7 +22,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that a TorrentKRPC runs on its own identity: its own query and response ports,
+ * <p>Tests that a TorrentKRPC runs on its own identity: its own query and response ports,
  * its own NID, and its own token maps, while sharing the routing table, tracker, and
  * blacklist with the main instance. The token tests verify the isolation property that
  * matters for correctness: a token issued by one torrent's destination cannot be used
@@ -35,7 +35,7 @@ public class TorrentKRPCTest {
 
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
-    /** A fake I2PSession that records listener registrations. */
+    /** <p>A fake I2PSession that records listener registrations. */
     private static final class FakeSession {
         final Destination dest;
         final List<String> calls = new ArrayList<>();
@@ -131,7 +131,7 @@ public class TorrentKRPCTest {
     }
 
     /**
-     * A TorrentKRPC has its own ports, NID, and token maps, and registers its listeners
+     * <p>A TorrentKRPC has its own ports, NID, and token maps, and registers its listeners
      * on its own session and ports, but shares the routing table, tracker, and blacklist
      * with the main instance.
      *
@@ -185,7 +185,7 @@ public class TorrentKRPCTest {
     }
 
     /**
-     * A token issued for one torrent's destination cannot be used to announce a peer on
+     * <p>A token issued for one torrent's destination cannot be used to announce a peer on
      * another torrent's destination; both torrents share the same tracker, so the peer
      * must end up in the tracker only when the announce uses the right token.
      *
@@ -240,7 +240,7 @@ public class TorrentKRPCTest {
     }
 
     /**
-     * start() and stop() register and unregister the listeners and are idempotent.
+     * <p>start() and stop() register and unregister the listeners and are idempotent.
      *
      * @throws Exception if a private KRPC field cannot be read via reflection
      */

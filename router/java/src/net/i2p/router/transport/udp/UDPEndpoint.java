@@ -13,38 +13,38 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Coordinate the low-level datagram socket, creating and managing the UDPSender and
+ * <p>Coordinate the low-level datagram socket, creating and managing the UDPSender and
  * UDPReceiver.
  */
 class UDPEndpoint implements SocketListener {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the UDP endpoint. */
+    /** <p>Logger for the UDP endpoint. */
     private final Log _log;
-    /** The port this endpoint listens on. */
+    /** <p>The port this endpoint listens on. */
     private int _listenPort;
-    /** The transport that owns this endpoint. */
+    /** <p>The transport that owns this endpoint. */
     private final UDPTransport _transport;
-    /** The thread sending the packets. */
+    /** <p>The thread sending the packets. */
     private UDPSender _sender;
-    /** The thread receiving the packets. */
+    /** <p>The thread receiving the packets. */
     private UDPReceiver _receiver;
-    /** The socket read and written by the endpoint. */
+    /** <p>The socket read and written by the endpoint. */
     private DatagramSocket _socket;
-    /** The address the socket is bound to. */
+    /** <p>The address the socket is bound to. */
     private final InetAddress _bindAddress;
-    /** True for the IPv4 endpoint. */
+    /** <p>True for the IPv4 endpoint. */
     private final boolean _isIPv4;
-    /** True for the IPv6 endpoint. */
+    /** <p>True for the IPv6 endpoint. */
     private final boolean _isIPv6;
-    /** Sequence number of the created endpoints. */
+    /** <p>Sequence number of the created endpoints. */
     private static final AtomicInteger _counter = new AtomicInteger();
 
-    /** Smallest socket buffer size asked for. */
+    /** <p>Smallest socket buffer size asked for. */
     private static final int MIN_SOCKET_BUFFER = 256*1024;
 
     /**
-     * Record the settings a later {@link #startup} binds the UDP socket with. No
+     * <p>Record the settings a later {@link #startup} binds the UDP socket with. No
      * socket is opened here, so the address family flags are decided from
      * {@code bindAddress} alone; a null address means a dual-stack wildcard.
      *
@@ -64,6 +64,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
+     * <p>
      * Caller should call {@link #getListenPort()} after this to get the actual bound port and determine success .
      * <p>
      * Can be restarted.
@@ -89,7 +90,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * Shut down the sender, receiver, and socket.
+     * <p>Shut down the sender, receiver, and socket.
      * The receiver runs only when a transport was given, so it may be absent.
      */
     public synchronized void shutdown() {
@@ -105,16 +106,16 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * The listen port for the next socket bind.
+     * <p>The listen port for the next socket bind.
      *
      * @param newPort the port to request at the next bind, or below 1 to pick randomly
      */
     public void setListenPort(int newPort) { _listenPort = newPort; }
-    /** Times a different port is tried before failing. */
+    /** <p>Times a different port is tried before failing. */
     private static final int MAX_PORT_RETRIES = 20;
 
     /**
-     * Open socket using requested port in _listenPort and  bind host in _bindAddress.
+     * <p>Open socket using requested port in _listenPort and  bind host in _bindAddress.
      * If _listenPort &lt;= 0, or requested port is busy, repeatedly try a new random port.
      * @return null on failure
      *         Sets _listenPort to actual port or -1 on failure
@@ -166,20 +167,20 @@ class UDPEndpoint implements SocketListener {
 
 
     /**
-     * Call after {@link #startup()} to get the actual port, or -1 on startup failure.
+     * <p>Call after {@link #startup()} to get the actual port, or -1 on startup failure.
      *
      * @return the port the socket was actually bound to, or -1 if no bind succeeded
      */
     public int getListenPort() { return _listenPort; }
     /**
-     * The UDP sender.
+     * <p>The UDP sender.
      *
      * @return the UDPSender thread pool that transmits outbound packets
      */
     public UDPSender getSender() { return _sender; }
 
     /**
-     * Add the packet to the outbound queue to be sent ASAP (as allowed by
+     * <p>Add the packet to the outbound queue to be sent ASAP (as allowed by
      * the bandwidth limiter)
      * BLOCKING if queue is full.
      *
@@ -190,7 +191,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * Blocking call to receive the next inbound UDP packet from any peer.
+     * <p>Blocking call to receive the next inbound UDP packet from any peer.
      * <p>
      * UNIT TESTING ONLY. Direct from the socket.
      * In normal operation, UDPReceiver thread injects to PacketHandler queue.
@@ -209,7 +210,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * Clear outbound queue, probably in preparation for sending destroy() to everybody.
+     * <p>Clear outbound queue, probably in preparation for sending destroy() to everybody.
      * @since 0.9.2
      */
     public void clearOutbound() {
@@ -218,7 +219,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * Whether this endpoint was configured for IPv4.
+     * <p>Whether this endpoint was configured for IPv4.
      *
      * @return true for wildcard too
      * @since IPv6
@@ -228,7 +229,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * Whether this endpoint was configured for IPv6.
+     * <p>Whether this endpoint was configured for IPv6.
      *
      * @return true for wildcard too
      * @since IPv6
@@ -238,7 +239,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * Shut down the endpoint and tell the transport it failed.
+     * <p>Shut down the endpoint and tell the transport it failed.
      *
      * @since 0.9.16
      */
@@ -248,7 +249,7 @@ class UDPEndpoint implements SocketListener {
     }
 
     /**
-     * Endpoint summary for log messages.
+     * <p>Endpoint summary for log messages.
      *
      * @since 0.9.16
      */

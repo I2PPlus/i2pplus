@@ -23,7 +23,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.stat.StatManager;
 
 /**
- * Tests for the per-client I2CP write cap, and for the fact that the tuner's
+ * <p>Tests for the per-client I2CP write cap, and for the fact that the tuner's
  * change reaches a connection that is already running.
  *
  * <p>The cap used to be the capacity of the queue, read once in the
@@ -41,20 +41,20 @@ import net.i2p.stat.StatManager;
  */
 public class ClientWriterQueueCapTest {
 
-    /** Queue size as the router found it, restored after every case. */
+    /** <p>Queue size as the router found it, restored after every case. */
     private int _savedQueueSize;
 
     /**
-     * A context whose stat manager is a mock, so the overflow counter can be
+     * <p>A context whose stat manager is a mock, so the overflow counter can be
      * observed without a router.
      */
     private RouterContext _ctx;
 
-    /** The mock stat manager the context hands out. */
+    /** <p>The mock stat manager the context hands out. */
     private StatManager _stats;
 
     /**
-     * Remember the tuner's queue size so the case cannot leak it, and build the
+     * <p>Remember the tuner's queue size so the case cannot leak it, and build the
      * context and stat manager every case uses.
      */
     @Before
@@ -66,7 +66,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * Put the tuner's queue size back, since it is shared across the suite.
+     * <p>Put the tuner's queue size back, since it is shared across the suite.
      */
     @After
     public void tearDown() {
@@ -74,7 +74,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * A writer for a connection established now, at the cap in force now.
+     * <p>A writer for a connection established now, at the cap in force now.
      *
      * @return a runner over a stand-in connection
      */
@@ -83,7 +83,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * Queue one message, and report whether the cap took it.
+     * <p>Queue one message, and report whether the cap took it.
      *
      * @param writer the writer to offer to
      * @param seq the message's sequence number, for the failure message
@@ -99,7 +99,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * The cap is enforced at the cap, not one message off it, and the refusal
+     * <p>The cap is enforced at the cap, not one message off it, and the refusal
      * is counted - the counter is what the tuner reads to decide whether to
      * raise the cap, and what tells an operator a client is not draining.
      */
@@ -120,7 +120,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * Raising the cap reaches a connection that is already running. This is the
+     * <p>Raising the cap reaches a connection that is already running. This is the
      * tuner's whole purpose: a client that has been overflowing gets room
      * without being disconnected and reconnecting.
      */
@@ -143,7 +143,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * Lowering the cap reaches a running connection too, so the tuner easing
+     * <p>Lowering the cap reaches a running connection too, so the tuner easing
      * back under memory pressure actually takes effect. A queue deeper than the
      * new cap refuses until the writer drains it.
      */
@@ -163,7 +163,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * The hard capacity behind the cap stays at the largest supported queue, so
+     * <p>The hard capacity behind the cap stays at the largest supported queue, so
      * one stalled client cannot grow its write queue without bound however far
      * the tuner is allowed to raise the cap.
      */
@@ -182,7 +182,7 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * A tuner value outside the supported range is clamped, so a bad form
+     * <p>A tuner value outside the supported range is clamped, so a bad form
      * submission cannot leave the queue at zero or at an unbounded depth.
      */
     @Test
@@ -196,13 +196,13 @@ public class ClientWriterQueueCapTest {
     }
 
     /**
-     * An I2CP message the writer only counts and hands on, never parses.
+     * <p>An I2CP message the writer only counts and hands on, never parses.
      */
     private static class Msg implements I2CPMessage {
         private final int _seq;
 
         /**
-         * Hold the sequence number so a failure names the message.
+         * <p>Hold the sequence number so a failure names the message.
          *
          * @param seq which message this is
          */

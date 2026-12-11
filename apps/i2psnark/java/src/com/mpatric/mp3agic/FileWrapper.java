@@ -8,21 +8,21 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.concurrent.TimeUnit;
 
-/** Gives access to a file's contents by path. */
+/** <p>Gives access to a file's contents by path. */
 public class FileWrapper {
 
-    /** Where the file is. */
+    /** <p>Where the file is. */
     protected Path path;
-    /** Size of the file, in bytes. */
+    /** <p>Size of the file, in bytes. */
     protected long length;
-    /** When the file last changed, in ms. */
+    /** <p>When the file last changed, in ms. */
     protected long lastModified;
 
-    /** For subclasses that set the path themselves. */
+    /** <p>For subclasses that set the path themselves. */
     protected FileWrapper() {}
 
     /**
-     * Constructs a FileWrapper from the specified filename.
+     * <p>Constructs a FileWrapper from the specified filename.
      *
      * @param filename the path to the file
      * @throws IOException if the file does not exist or is not readable
@@ -33,7 +33,7 @@ public class FileWrapper {
     }
 
     /**
-     * Constructs a FileWrapper from the specified File object.
+     * <p>Constructs a FileWrapper from the specified File object.
      *
      * @param file the File object to wrap
      * @throws IOException if the file does not exist or is not readable
@@ -46,7 +46,7 @@ public class FileWrapper {
     }
 
     /**
-     * Constructs a FileWrapper from the specified Path object.
+     * <p>Constructs a FileWrapper from the specified Path object.
      *
      * @param path the Path object to wrap
      * @throws IOException if the file does not exist or is not readable
@@ -59,7 +59,7 @@ public class FileWrapper {
     }
 
     /**
-     * Reads the file's size and modification time.
+     * <p>Reads the file's size and modification time.
      *
      * @throws IOException if the file cannot be read
      */
@@ -71,7 +71,7 @@ public class FileWrapper {
     }
 
     /**
-     * Returns the filename as a string.
+     * <p>Returns the filename as a string.
      *
      * @return the path this wrapper was constructed with, in the form given by
      * {@link Path#toString}
@@ -81,7 +81,7 @@ public class FileWrapper {
     }
 
     /**
-     * Returns the length of the file in bytes.
+     * <p>Returns the length of the file in bytes.
      *
      * @return the file length in bytes
      */
@@ -90,7 +90,7 @@ public class FileWrapper {
     }
 
     /**
-     * Returns the last modified time of the file in milliseconds since epoch.
+     * <p>Returns the last modified time of the file in milliseconds since epoch.
      *
      * @return the last modified time
      */

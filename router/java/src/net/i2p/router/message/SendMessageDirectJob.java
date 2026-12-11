@@ -21,7 +21,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Send a message directly to another router (not through a tunnel).
+ * <p>Send a message directly to another router (not through a tunnel).
  * <p>
  * Used by {@link HandleGarlicMessageJob} to forward decrypted cloves to their
  * target router or tunnel gateway. Also used by netdb for database
@@ -32,37 +32,37 @@ import net.i2p.util.Log;
  * again when the lookup succeeds or times out.
  */
 public class SendMessageDirectJob extends JobImpl {
-    /** Logger for the direct send job. */
+    /** <p>Logger for the direct send job. */
     private final Log _log;
-    /** The message to send. */
+    /** <p>The message to send. */
     private final I2NPMessage _message;
-    /** The hash of the target router. */
+    /** <p>The hash of the target router. */
     private final Hash _targetHash;
-    /** The target's router info, once found. */
+    /** <p>The target's router info, once found. */
     private RouterInfo _router;
-    /** When the message is too old to send. */
+    /** <p>When the message is too old to send. */
     private final long _expiration;
-    /** Send priority of the message. */
+    /** <p>Send priority of the message. */
     private final int _priority;
-    /** Job run after a successful send. */
+    /** <p>Job run after a successful send. */
     private final Job _onSend;
-    /** Job run when the reply arrives. */
+    /** <p>Job run when the reply arrives. */
     private final ReplyJob _onSuccess;
-    /** Job run when the send fails. */
+    /** <p>Job run when the send fails. */
     private final Job _onFail;
-    /** Selector matching the expected reply. */
+    /** <p>Selector matching the expected reply. */
     private final MessageSelector _selector;
-    /** True once the floodfill search started. */
+    /** <p>True once the floodfill search started. */
     private volatile boolean _alreadySearched;
-    /** True once the message was sent. */
+    /** <p>True once the message was sent. */
     private volatile boolean _sent;
-    /** When to start the floodfill search. */
+    /** <p>When to start the floodfill search. */
     private long _searchOn;
-    /** Random mask for the message id bloom filter. */
+    /** <p>Random mask for the message id bloom filter. */
     private final long _msgIDBloomXor;
 
     /**
-     * Send a message directly to a peer.
+     * <p>Send a message directly to a peer.
      *
      * @param ctx the router context
      * @param message the message to send
@@ -75,7 +75,7 @@ public class SendMessageDirectJob extends JobImpl {
     }
 
     /**
-     * Send a message directly to a peer with an XOR mask.
+     * <p>Send a message directly to a peer with an XOR mask.
      *
      * @param ctx the router context
      * @param message the message to send
@@ -89,7 +89,7 @@ public class SendMessageDirectJob extends JobImpl {
     }
 
     /**
-     * Send a message directly to a peer with reply handling.
+     * <p>Send a message directly to a peer with reply handling.
      *
      * @param ctx the router context
      * @param message the message to send
@@ -106,7 +106,7 @@ public class SendMessageDirectJob extends JobImpl {
     }
 
     /**
-     * Send a message directly to a peer with reply handling and XOR mask.
+     * <p>Send a message directly to a peer with reply handling and XOR mask.
      *
      * @param ctx the router context
      * @param message the message to send
@@ -124,7 +124,7 @@ public class SendMessageDirectJob extends JobImpl {
     }
 
     /**
-     * Send a message directly to a peer with full options.
+     * <p>Send a message directly to a peer with full options.
      *
      * @param ctx the router context
      * @param message the message to send
@@ -166,7 +166,7 @@ public class SendMessageDirectJob extends JobImpl {
     public String getName() { return "Send Direct Message"; }
 
     /**
-     * Simple class name of the message being sent, unwrapping a
+     * <p>Simple class name of the message being sent, unwrapping a
      * {@link TunnelGatewayMessage} to its inner message for a more
      * informative log entry.
      *
@@ -227,7 +227,7 @@ public class SendMessageDirectJob extends JobImpl {
         }
     }
 
-    /** Sends the message to the target's router info. */
+    /** <p>Sends the message to the target's router info. */
     private void send() {
         if (_sent) {
             if (_log.shouldWarn())

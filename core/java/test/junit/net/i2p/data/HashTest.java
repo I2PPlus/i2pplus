@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Tests Hash creation, serialization and comparison.
+ * <p>Tests Hash creation, serialization and comparison.
  *
  */
 public class HashTest extends StructureTest {

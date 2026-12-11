@@ -8,7 +8,7 @@ import java.util.TreeSet;
 import org.rrd4j.core.Util;
 
 /**
- * Abstract class for extracting single values from data sets (VDEF in rrdtool).<br>
+ * <p>Abstract class for extracting single values from data sets (VDEF in rrdtool).<br>
  * Provides statistical calculations on RRD values and supports custom computation methods for
  * advanced data processing.
  *
@@ -17,19 +17,19 @@ import org.rrd4j.core.Util;
 public abstract class Variable {
 
     /**
-     * Base constructor for Variable subclasses
+     * <p>Base constructor for Variable subclasses
      */
     protected Variable() {}
 
-    /** This class store both the value and the time stamp It will be used by graph rendering legend */
+    /** <p>This class store both the value and the time stamp It will be used by graph rendering legend */
     public static final class Value {
-        /** value. */
+        /** <p>value. */
         public final double value;
-        /** timestamp. */
+        /** <p>timestamp. */
         public final long timestamp;
 
         /**
-         * Pairs a computed value with the timestamp of the point it came from.
+         * <p>Pairs a computed value with the timestamp of the point it came from.
          *
          * @param timestamp seconds since epoch, or 0 to mark the value as not time stamped
          * @param value computed value, NaN when nothing could be computed
@@ -39,19 +39,20 @@ public abstract class Variable {
             this.timestamp = timestamp;
         }
 
-        /** toString. */
+        /** <p>toString. */
         @Override
         public String toString() {
             return "Value [value=" + value + ", timestamp=" + timestamp + "]";
         }
     }
 
-    /** Represents an invalid value with NaN (Not a Number) value. */
+    /** <p>Represents an invalid value with NaN (Not a Number) value. */
     public static final Value INVALIDVALUE = new Value(0, Double.NaN);
-    /** The computed value, null until the value has been filled in. */
+    /** <p>The computed value, null until the value has been filled in. */
     private Value val = null;
 
     /**
+     * <p>
      * Used to calculate the needed value from a source, this method call the abstract method {@link
      * #fill(long[], double[], long, long)}.
      *
@@ -114,7 +115,7 @@ public abstract class Variable {
     }
 
     /**
-     * Returns the value left by the last {@link #calculate} call.
+     * <p>Returns the value left by the last {@link #calculate} call.
      *
      * @return the computed value, {@link #INVALIDVALUE} if the source held no point in the window
      */
@@ -124,7 +125,7 @@ public abstract class Variable {
     }
 
     /**
-     * This method is call with the needed values, extracted from the datasource to do the
+     * <p>This method is call with the needed values, extracted from the datasource to do the
      * calculation.
      *
      * <p>Value is to be filled with both the double value and a possible timestamp, when it's used
@@ -138,9 +139,10 @@ public abstract class Variable {
      */
     protected abstract Value fill(long[] timestamps, double[] values, long start, long end);
 
-    /** Find the first valid data point and it's timestamp */
+    /** <p>Find the first valid data point and it's timestamp */
     public static class FIRST extends Variable {
         /**
+         * <p>
          * Creates a selector for the earliest non-NaN point inside the window, with its timestamp.
          */
         public FIRST() {}
@@ -156,9 +158,9 @@ public abstract class Variable {
         }
     }
 
-    /** Find the first last valid point and it's timestamp */
+    /** <p>Find the first last valid point and it's timestamp */
     public static class LAST extends Variable {
-        /** Creates a selector for the last non-NaN point, with its timestamp. */
+        /** <p>Creates a selector for the last non-NaN point, with its timestamp. */
         public LAST() {}
 
         @Override
@@ -172,10 +174,10 @@ public abstract class Variable {
         }
     }
 
-    /** The smallest of the data points, stamped with the latest point attaining it. */
+    /** <p>The smallest of the data points, stamped with the latest point attaining it. */
     public static class MIN extends Variable {
         /**
-         * Creates a selector for the smallest point, stamped with the latest point attaining it.
+         * <p>Creates a selector for the smallest point, stamped with the latest point attaining it.
          */
         public MIN() {}
 
@@ -196,10 +198,10 @@ public abstract class Variable {
         }
     }
 
-    /** The biggest of the data points, stamped with the latest point attaining it. */
+    /** <p>The biggest of the data points, stamped with the latest point attaining it. */
     public static class MAX extends Variable {
         /**
-         * Creates a selector for the biggest point, stamped with the latest point attaining it.
+         * <p>Creates a selector for the biggest point, stamped with the latest point attaining it.
          */
         public MAX() {}
 
@@ -220,10 +222,10 @@ public abstract class Variable {
         }
     }
 
-    /** Calculate the sum of the data points. */
+    /** <p>Calculate the sum of the data points. */
     public static class TOTAL extends Variable {
         /**
-         * Creates a selector for the total: the points summed and scaled by the interval between
+         * <p>Creates a selector for the total: the points summed and scaled by the interval between
          * the first two timestamps.
          */
         public TOTAL() {}
@@ -239,9 +241,9 @@ public abstract class Variable {
         }
     }
 
-    /** Calculate the average of the data points. */
+    /** <p>Calculate the average of the data points. */
     public static class AVERAGE extends Variable {
-        /** Creates a selector for the arithmetic mean of the non-NaN points. */
+        /** <p>Creates a selector for the arithmetic mean of the non-NaN points. */
         public AVERAGE() {}
 
         @Override
@@ -263,9 +265,9 @@ public abstract class Variable {
         }
     }
 
-    /** Calculate the standard deviation for the data point. */
+    /** <p>Calculate the standard deviation for the data point. */
     public static class STDDEV extends Variable {
-        /** Creates a selector for the sample standard deviation of the non-NaN points. */
+        /** <p>Creates a selector for the sample standard deviation of the non-NaN points. */
         public STDDEV() {}
 
         @Override
@@ -295,15 +297,15 @@ public abstract class Variable {
         }
     }
 
-    /** Store all the informations about a datasource point, for predictive and consistent sorting */
+    /** <p>Store all the informations about a datasource point, for predictive and consistent sorting */
     static final class PercentElem {
-        /** Timestamp of the data point */
+        /** <p>Timestamp of the data point */
         final long timestamp;
-        /** Value of the data point */
+        /** <p>Value of the data point */
         final double value;
 
         /**
-         * Stores one data point's timestamp and value, to be ranked for percentile calculations.
+         * <p>Stores one data point's timestamp and value, to be ranked for percentile calculations.
          *
          * @param pos currently unused, kept for the historical signature; ordering comes from
          *            {@link ComparPercentElemen}
@@ -315,7 +317,7 @@ public abstract class Variable {
             this.value = value;
         }
 
-        /** equals. */
+        /** <p>equals. */
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
@@ -326,13 +328,13 @@ public abstract class Variable {
             return true;
         }
 
-        /** hashCode. */
+        /** <p>hashCode. */
         @Override
         public int hashCode() {
             return Long.valueOf(timestamp).hashCode();
         }
 
-        /** toString. */
+        /** <p>toString. */
         @Override
         public String toString() {
             // ROOT: %f takes the decimal separator from the locale, and a locale that
@@ -341,10 +343,10 @@ public abstract class Variable {
         }
     }
 
-    /** The sort used by rrdtool for percent, where NaN &lt; -INF &lt; finite values &lt; INF */
+    /** <p>The sort used by rrdtool for percent, where NaN &lt; -INF &lt; finite values &lt; INF */
     static final class ComparPercentElemen implements Comparator<PercentElem>, Serializable {
 
-        /** Creates a comparator; no state is held between comparisons. */
+        /** <p>Creates a comparator; no state is held between comparisons. */
         ComparPercentElemen() {}
 
         @Override
@@ -363,15 +365,15 @@ public abstract class Variable {
         }
     }
 
-    /** Find the point at the n-th percentile. */
+    /** <p>Find the point at the n-th percentile. */
     public static class PERCENTILE extends Variable {
-        /** Percentile threshold (0-100) */
+        /** <p>Percentile threshold (0-100) */
         private final float percentile;
-        /** Whether to include NaN values in calculation */
+        /** <p>Whether to include NaN values in calculation */
         private final boolean withNaN;
 
         /**
-         * Creates a percentile calculation.
+         * <p>Creates a percentile calculation.
          *
          * @param percentile rank to report, 0 for the smallest point through 100 for the largest
          * @param withNaN whether gap entries take part in the ranking; being ranked below every
@@ -383,7 +385,7 @@ public abstract class Variable {
         }
 
         /**
-         * Creates a percentile calculation that lets gap entries count in the ranking.
+         * <p>Creates a percentile calculation that lets gap entries count in the ranking.
          *
          * @param percentile rank to report, 0 for the smallest point through 100 for the largest
          */
@@ -392,7 +394,7 @@ public abstract class Variable {
         }
 
         /**
-         * Creates a percentile calculation that lets gap entries count in the ranking.
+         * <p>Creates a percentile calculation that lets gap entries count in the ranking.
          *
          * @param percentile rank to report, 0 for the smallest point through 100 for the largest
          */
@@ -423,11 +425,11 @@ public abstract class Variable {
             return new Value(0, Double.NaN);
         }
     }
-    /** Percentile calculation that leaves gap entries out of the ranking. */
+    /** <p>Percentile calculation that leaves gap entries out of the ranking. */
     public static class PERCENTILENAN extends PERCENTILE {
 
         /**
-         * Creates a percentile calculation that ignores gap entries.
+         * <p>Creates a percentile calculation that ignores gap entries.
          *
          * @param percentile rank to report, 0 for the smallest point through 100 for the largest
          */
@@ -436,7 +438,7 @@ public abstract class Variable {
         }
 
         /**
-         * Creates a percentile calculation that ignores gap entries.
+         * <p>Creates a percentile calculation that ignores gap entries.
          *
          * @param percentile rank to report, 0 for the smallest point through 100 for the largest
          */
@@ -445,9 +447,9 @@ public abstract class Variable {
         }
     }
 
-    /** Calculate the slop of the least squares line. */
+    /** <p>Calculate the slop of the least squares line. */
     public static class LSLSLOPE extends Variable {
-        /** Creates a selector for the slope of a least squares line, in units per interval. */
+        /** <p>Creates a selector for the slope of a least squares line, in units per interval. */
         public LSLSLOPE() {}
 
         @Override
@@ -482,9 +484,9 @@ public abstract class Variable {
         }
     }
 
-    /** Calculate the y-intercept of the least squares line. */
+    /** <p>Calculate the y-intercept of the least squares line. */
     public static class LSLINT extends Variable {
-        /** Creates a selector for the y-intercept of a least squares line. */
+        /** <p>Creates a selector for the y-intercept of a least squares line. */
         public LSLINT() {}
 
         @Override
@@ -521,9 +523,9 @@ public abstract class Variable {
         }
     }
 
-    /** Calculate the correlation coefficient of the least squares line. */
+    /** <p>Calculate the correlation coefficient of the least squares line. */
     public static class LSLCORREL extends Variable {
-        /** Creates a selector for the correlation coefficient of a least squares line. */
+        /** <p>Creates a selector for the correlation coefficient of a least squares line. */
         public LSLCORREL() {}
 
         @Override

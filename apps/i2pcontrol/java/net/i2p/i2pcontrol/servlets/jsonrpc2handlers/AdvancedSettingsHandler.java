@@ -14,19 +14,19 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * JSON-RPC handler for advanced router settings.
+ * <p>JSON-RPC handler for advanced router settings.
  */
 public class AdvancedSettingsHandler implements RequestHandler {
 
-    /** The router whose settings are read and written. */
+    /** <p>The router whose settings are read and written. */
     private final RouterContext _context;
-    /** Validates requests and formats replies. */
+    /** <p>Validates requests and formats replies. */
     private final JSONRPC2Helper _helper;
-    /** No method here requires arguments. */
+    /** <p>No method here requires arguments. */
     private static final String[] requiredArgs = {};
 
     /**
-     * Constructor for advanced settings handler.
+     * <p>Constructor for advanced settings handler.
      * @param ctx router context the settings are read from
      * @param helper JSON-RPC helper instance
      */
@@ -36,7 +36,7 @@ public class AdvancedSettingsHandler implements RequestHandler {
     }
 
     /**
-     * Requests handled by this handler.
+     * <p>Requests handled by this handler.
      *
      * @return method names handled by this handler
      */
@@ -45,7 +45,7 @@ public class AdvancedSettingsHandler implements RequestHandler {
         return new String[] {"AdvancedSettings"};
     }
 
-    /** Process an AdvancedSettings request */
+    /** <p>Process an AdvancedSettings request */
     @Override
     @SuppressWarnings("unchecked")
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
@@ -176,7 +176,7 @@ public class AdvancedSettingsHandler implements RequestHandler {
     }
 
     /**
-     * Reads one router config setting.
+     * <p>Reads one router config setting.
      *
      * @param key the config parameter name
      * @return the value, null if unset
@@ -187,7 +187,7 @@ public class AdvancedSettingsHandler implements RequestHandler {
 
 
     /**
-     * Reads the whole router config map.
+     * <p>Reads the whole router config map.
      *
      * @return every setting, by name
      */
@@ -196,7 +196,7 @@ public class AdvancedSettingsHandler implements RequestHandler {
     }
 
     /**
-     * Checks every supplied value is a string.
+     * <p>Checks every supplied value is a string.
      *
      * @param newSettings the values from the request
      * @return true if all the values are strings
@@ -212,7 +212,7 @@ public class AdvancedSettingsHandler implements RequestHandler {
     }
 
     /**
-     * Writes the new settings to the router config.
+     * <p>Writes the new settings to the router config.
      *
      * @param newSettings the values to write
      * @param clearConfig true to unset every setting not in newSettings

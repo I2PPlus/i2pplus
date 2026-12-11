@@ -36,7 +36,7 @@ import jdk.javadoc.internal.html.Content;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * This is the taglet interface used internally within the doclet.
+ * <p>This is the taglet interface used internally within the doclet.
  *
  * The public {@link jdk.javadoc.doclet.Taglet} interface only supports
  * output to strings.   This interface supports structured output,
@@ -47,14 +47,14 @@ import jdk.javadoc.internal.html.HtmlTree;
  */
 public interface Taglet {
     /**
-     * Returns the set of allowed locations for a block tag handled by this taglet.
+     * <p>Returns the set of allowed locations for a block tag handled by this taglet.
      *
      * @return the set of allowable locations
      */
     Set<Location> getAllowedLocations();
 
     /**
-     * Indicates whether this {@code Taglet} can be used in field documentation.
+     * <p>Indicates whether this {@code Taglet} can be used in field documentation.
      *
      * @return {@code true} if this {@code Taglet} can be used in field documentation
      *         and {@code false} otherwise
@@ -64,7 +64,7 @@ public interface Taglet {
     }
 
     /**
-     * Indicates whether this {@code Taglet} can be used in constructor documentation.
+     * <p>Indicates whether this {@code Taglet} can be used in constructor documentation.
      *
      * @return {@code true} if this {@code Taglet} can be used in constructor documentation
      *         and {@code false} otherwise
@@ -74,7 +74,7 @@ public interface Taglet {
     }
 
     /**
-     * Indicates whether this {@code Taglet} can be used in method documentation.
+     * <p>Indicates whether this {@code Taglet} can be used in method documentation.
      *
      * @return {@code true} if this {@code Taglet} can be used in method documentation
      *         and {@code false} otherwise
@@ -84,7 +84,7 @@ public interface Taglet {
     }
 
     /**
-     * Indicates whether this {@code Taglet} can be used in overview documentation.
+     * <p>Indicates whether this {@code Taglet} can be used in overview documentation.
      *
      * @return {@code true} if this {@code Taglet} can be used in overview documentation
      *         and {@code false} otherwise
@@ -94,7 +94,7 @@ public interface Taglet {
     }
 
     /**
-     * Indicates whether this {@code Taglet} can be used in module documentation.
+     * <p>Indicates whether this {@code Taglet} can be used in module documentation.
      *
      * @return {@code true} if this {@code Taglet} can be used in module documentation
      *         and {@code false} otherwise
@@ -104,7 +104,7 @@ public interface Taglet {
     }
 
     /**
-     * Indicates whether this {@code Taglet} can be used in package documentation.
+     * <p>Indicates whether this {@code Taglet} can be used in package documentation.
      *
      * @return {@code true} if this {@code Taglet} can be used in package documentation
      *         and {@code false} otherwise
@@ -114,6 +114,7 @@ public interface Taglet {
     }
 
     /**
+     * <p>
      * Indicates whether this {@code Taglet} can be used in type documentation (classes or interfaces).
      *
      * @return {@code true} if this {@code Taglet} can be used in type documentation
@@ -124,7 +125,7 @@ public interface Taglet {
     }
 
     /**
-     * Indicates whether this {@code Taglet} represents an inline tag.
+     * <p>Indicates whether this {@code Taglet} represents an inline tag.
      *
      * @return {@code true} if this {@code Taglet} represents an inline tag
      *         and {@code false} otherwise
@@ -132,7 +133,7 @@ public interface Taglet {
     boolean isInlineTag();
 
     /**
-     * Indicates whether this {@code Taglet} represents a block tag.
+     * <p>Indicates whether this {@code Taglet} represents a block tag.
      *
      * @return {@code true} if this {@code Taglet} represents a block tag
      * @implSpec This implementation returns the inverse
@@ -143,13 +144,13 @@ public interface Taglet {
     }
 
     /**
-     * Returns the name of this tag.
+     * <p>Returns the name of this tag.
      * @return the name of this tag
      */
     String getName();
 
     /**
-     * Returns the content to be included in the generated output for an
+     * <p>Returns the content to be included in the generated output for an
      * instance of an inline tag handled by this taglet.
      *
      * @param owner  the element for the enclosing doc comment
@@ -163,7 +164,7 @@ public interface Taglet {
             UnsupportedTagletOperationException;
 
     /**
-     * Returns the content to be included in the generated output for
+     * <p>Returns the content to be included in the generated output for
      * all instances of block tags handled by this taglet.
      *
      * @param owner  the element for the enclosing doc comment

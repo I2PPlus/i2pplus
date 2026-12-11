@@ -11,7 +11,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the first-hop candidate batch, the tier widening decision, and the trim that keeps
+ * <p>Tests the first-hop candidate batch, the tier widening decision, and the trim that keeps
  * only the accepted peer.
  *
  * <p>Three faults motivated these. The batch did not exist: selection asked the tiers for
@@ -25,7 +25,7 @@ import static org.junit.Assert.*;
 public class ClientPeerSelectorFirstHopBatchTest {
 
     /**
-     * A distinct, well-formed Hash per index; the content is never inspected.
+     * <p>A distinct, well-formed Hash per index; the content is never inspected.
      *
      * @param i index identifying the peer, written into the last four bytes of the
      *          hash so each index gives a different key
@@ -49,7 +49,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     // ---------- the batch must fit its container ----------
 
     /**
-     * A batch has to fit the set it is fetched into.
+     * <p>A batch has to fit the set it is fetched into.
      *
      * <p>{@link ArraySet} is fixed-capacity and throws on overflow rather than growing, which
      * is what produced a {@code SetFullException} out of {@code selectFirstHop}: the shortfall
@@ -69,7 +69,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
         }
     }
 
-    /** A set sized for the batch holds every candidate, which is the fix. */
+    /** <p>A set sized for the batch holds every candidate, which is the fix. */
     @Test
     public void aContainerSizedForTheBatchHoldsIt() {
         ArraySet<Hash> set = new ArraySet<>(4);
@@ -82,7 +82,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     // ---------- the trim ----------
 
     /**
-     * Only the accepted peer survives.
+     * <p>Only the accepted peer survives.
      *
      * <p>Every caller does {@code rv.addAll(matches)}, so a batch left intact would splice the
      * rejected candidates into the tunnel path — peers that just failed a first-hop gate.
@@ -96,7 +96,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
         assertEquals("the wrong peer was kept", accepted, matches.get(0));
     }
 
-    /** A singleton is already correct and must not be disturbed. */
+    /** <p>A singleton is already correct and must not be disturbed. */
     @Test
     public void theTrimLeavesASingletonAlone() {
         ArraySet<Hash> matches = batch(1);
@@ -105,7 +105,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     }
 
     /**
-     * With nothing accepted, the head is kept rather than the slot lost.
+     * <p>With nothing accepted, the head is kept rather than the slot lost.
      *
      * <p>Returning empty here would cost the cycle a build outright, which is worse than a
      * mediocre gateway that at least answers.
@@ -118,7 +118,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
         assertEquals(peer(0), matches.get(0));
     }
 
-    /** An empty batch stays empty — there is nothing to keep. */
+    /** <p>An empty batch stays empty — there is nothing to keep. */
     @Test
     public void theTrimOnAnEmptyBatchIsANoOp() {
         ArraySet<Hash> matches = new ArraySet<>(4);
@@ -129,7 +129,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     // ---------- the refill must refill the whole batch ----------
 
     /**
-     * The number of candidates the quality loop can examine, given a batch that shrinks
+     * <p>The number of candidates the quality loop can examine, given a batch that shrinks
      * one per ejection and is refilled once empty.
      *
      * <p>Pinned as arithmetic because it is the constraint the 16-attempt budget rests on:
@@ -158,7 +158,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
         assertEquals("a batch of four with three refills reaches the budget", 16, examined);
     }
 
-    /** A refilled batch must fill the container it is fetched into, not a single slot. */
+    /** <p>A refilled batch must fill the container it is fetched into, not a single slot. */
     @Test
     public void aRefillFillsTheContainer() {
         ArraySet<Hash> container = new ArraySet<>(4);
@@ -180,7 +180,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     // ---------- tier widening ----------
 
     /**
-     * Below the widen threshold the batch comes from both tiers.
+     * <p>Below the widen threshold the batch comes from both tiers.
      *
      * <p>Fast is speed-ranked and HighCapacity is proven-reliability; when either the network
      * or the Fast tier is too small to be choosing between those rankings, taking from one
@@ -192,7 +192,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
         assertTrue(ClientPeerSelector.shouldWidenBothTiers(0.49, 900));
     }
 
-    /** A healthy network with a large Fast tier draws from Fast alone. */
+    /** <p>A healthy network with a large Fast tier draws from Fast alone. */
     @Test
     public void aHealthyNetworkWithALargeFastTierDoesNotWiden() {
         assertFalse(ClientPeerSelector.shouldWidenBothTiers(0.85, 900));
@@ -200,7 +200,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     }
 
     /**
-     * A small Fast tier widens even on a healthy network.
+     * <p>A small Fast tier widens even on a healthy network.
      *
      * <p>It cannot supply the batch on its own however good the success rate looks, so the
      * shortfall is made up from HighCapacity.
@@ -211,13 +211,13 @@ public class ClientPeerSelectorFirstHopBatchTest {
         assertTrue(ClientPeerSelector.shouldWidenBothTiers(0.90, 0));
     }
 
-    /** No data yet is the startup case, and is treated as struggling. */
+    /** <p>No data yet is the startup case, and is treated as struggling. */
     @Test
     public void anUnknownBuildSuccessWidens() {
         assertTrue(ClientPeerSelector.shouldWidenBothTiers(Double.NaN, 900));
     }
 
-    /** The boundary is inclusive on the healthy side: 300 fast peers is enough to stand alone. */
+    /** <p>The boundary is inclusive on the healthy side: 300 fast peers is enough to stand alone. */
     @Test
     public void theFastTierBoundaryIsExact() {
         assertFalse(ClientPeerSelector.shouldWidenBothTiers(0.90,
@@ -226,7 +226,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
                         ClientPeerSelector.WIDEN_FAST_PEERS - 1));
     }
 
-    /** The build-success boundary likewise. */
+    /** <p>The build-success boundary likewise. */
     @Test
     public void theBuildSuccessBoundaryIsExact() {
         assertFalse(ClientPeerSelector.shouldWidenBothTiers(
@@ -236,7 +236,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     }
 
     /**
-     * The three gates are ordered, and the order is what makes recovery coherent.
+     * <p>The three gates are ordered, and the order is what makes recovery coherent.
      *
      * <p>Reading from most-degraded to healthiest: HighCapacity leads ({@code ATTACK_THRESHOLD}),
      * then the batch widens to both tiers ({@code WIDEN_BUILD_SUCCESS}), then the transport bar
@@ -260,7 +260,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
     // ---------- cross-selector consistency ----------
 
     /**
-     * The exploratory selector must widen on exactly the same condition.
+     * <p>The exploratory selector must widen on exactly the same condition.
      *
      * <p>Exploratory pools exist to carry replies for client pools, so a client selection
      * that widens and an exploratory one that does not leave the two disagreeing about how
@@ -281,7 +281,7 @@ public class ClientPeerSelectorFirstHopBatchTest {
 
     // ---------- no batch peer may reach the tunnel ----------
 
-    /** Every rejected candidate is gone, not merely deprioritised. */
+    /** <p>Every rejected candidate is gone, not merely deprioritised. */
     @Test
     public void noRejectedCandidateSurvivesTheTrim() {
         ArraySet<Hash> matches = batch(4);

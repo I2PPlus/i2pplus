@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the rule that retags the graph's axis container lines.
+ * <p>Tests the rule that retags the graph's axis container lines.
  *
  * <p>The axis arrives as a bare {@code <line>} carrying a deliberate marker stroke width,
  * and gets retagged so the theme's {@code .axis} rule supplies the real stroke. Three
@@ -26,7 +26,7 @@ public class AxisTaggingTest {
     }
 
     /**
-     * The marker width may sit anywhere in the style attribute, first, middle or last, with
+     * <p>The marker width may sit anywhere in the style attribute, first, middle or last, with
      * or without a fractional tail.
      */
     @Test
@@ -46,7 +46,7 @@ public class AxisTaggingTest {
         }
     }
 
-    /** A width that merely begins with 5 is a different width. */
+    /** <p>A width that merely begins with 5 is a different width. */
     @Test
     public void aSimilarWidthIsNotTheMarker() {
         String out = SVGGraphics2D.tagAxis(
@@ -58,14 +58,14 @@ public class AxisTaggingTest {
         assertFalse("5.5 must not match", out2.contains("class=\"axis\""));
     }
 
-    /** Ordinary grid lines and rules must be left completely alone. */
+    /** <p>Ordinary grid lines and rules must be left completely alone. */
     @Test
     public void anOrdinaryLineIsUntouched() {
         String in = "<svg>" + line("stroke-width:1;stroke:rgb(244,244,190)") + "</svg>";
         assertEquals(in, SVGGraphics2D.tagAxis(in));
     }
 
-    /** Retagging twice must not compound. */
+    /** <p>Retagging twice must not compound. */
     @Test
     public void taggingIsIdempotent() {
         String once = SVGGraphics2D.tagAxis(

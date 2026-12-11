@@ -5,39 +5,39 @@ import java.util.Arrays;
 import net.i2p.crypto.eddsa.Utils;
 
 /**
- * Represents a point on an EdDSA curve with support for multiple coordinate representations.
+ * <p>Represents a point on an EdDSA curve with support for multiple coordinate representations.
  * Provides operations for point addition, doubling, and scalar multiplication.
  *
  * @since 0.9.15
  */
 public class GroupElement implements Serializable {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 2395879087349587L;
 
     /**
-     * Available coordinate representations for a group element.
+     * <p>Available coordinate representations for a group element.
      */
     public enum Representation {
-        /** Projective representation (X:Y:Z). */
+        /** <p>Projective representation (X:Y:Z). */
         P2,
-        /** Extended projective representation (X:Y:Z:T). */
+        /** <p>Extended projective representation (X:Y:Z:T). */
         P3,
         /**
-         * Extended representation with precomputed doubles.
+         * <p>Extended representation with precomputed doubles.
          *
          * @since 0.9.36
          */
         P3PrecomputedDouble,
-        /** Completed representation for addition results. */
+        /** <p>Completed representation for addition results. */
         P1P1,
-        /** Precomputed representation for optimized operations. */
+        /** <p>Precomputed representation for optimized operations. */
         PRECOMP,
-        /** Cached representation for intermediate calculations. */
+        /** <p>Cached representation for intermediate calculations. */
         CACHED
     }
 
     /**
-     * Creates a new group element in P2 representation.
+     * <p>Creates a new group element in P2 representation.
      *
      * @param curve The twisted Edwards curve the point lies on
      * @param x The X coordinate
@@ -54,7 +54,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Creates a new group element in P3 representation, without pre-computation.
+     * <p>Creates a new group element in P3 representation, without pre-computation.
      *
      * @param curve The twisted Edwards curve the point lies on.
      * @param x The $X$ coordinate.
@@ -73,7 +73,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Creates a new group element in P3 representation, potentially with pre-computation.
+     * <p>Creates a new group element in P3 representation, potentially with pre-computation.
      *
      * @param curve The twisted Edwards curve the point lies on.
      * @param x The $X$ coordinate.
@@ -95,7 +95,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Creates a new group element in P1P1 representation.
+     * <p>Creates a new group element in P1P1 representation.
      *
      * @param curve The twisted Edwards curve the point lies on.
      * @param x The $X$ coordinate.
@@ -114,7 +114,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Creates a new group element in PRECOMP representation.
+     * <p>Creates a new group element in PRECOMP representation.
      *
      * @param curve The twisted Edwards curve the point lies on.
      * @param ypx The $y + x$ value.
@@ -131,7 +131,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Creates a new group element in CACHED representation.
+     * <p>Creates a new group element in CACHED representation.
      *
      * @param curve The twisted Edwards curve the point lies on.
      * @param ypX The $Y + X$ value.
@@ -150,37 +150,37 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Variable is package private only so that tests run.
+     * <p>Variable is package private only so that tests run.
      */
     final Curve curve;
 
     /**
-     * Variable is package private only so that tests run.
+     * <p>Variable is package private only so that tests run.
      */
     final Representation repr;
 
     /**
-     * Variable is package private only so that tests run.
+     * <p>Variable is package private only so that tests run.
      */
     final FieldElement X;
 
     /**
-     * Variable is package private only so that tests run.
+     * <p>Variable is package private only so that tests run.
      */
     final FieldElement Y;
 
     /**
-     * Variable is package private only so that tests run.
+     * <p>Variable is package private only so that tests run.
      */
     final FieldElement Z;
 
     /**
-     * Variable is package private only so that tests run.
+     * <p>Variable is package private only so that tests run.
      */
     final FieldElement T;
 
     /**
-     * Precomputed table for {@link #scalarMultiply(byte[])},
+     * <p>Precomputed table for {@link #scalarMultiply(byte[])},
      * filled if necessary.
      * <p>
      * Variable is package private only so that tests run.
@@ -188,6 +188,7 @@ public class GroupElement implements Serializable {
     final GroupElement[][] precmp;
 
     /**
+     * <p>
      * Precomputed table for {@link #doubleScalarMultiplyVariableTime(GroupElement, byte[], byte[])},
      * filled if necessary.
      * <p>
@@ -196,7 +197,7 @@ public class GroupElement implements Serializable {
     final GroupElement[] dblPrecmp;
 
     /**
-     * Creates a group element for a curve, without any pre-computation.
+     * <p>Creates a group element for a curve, without any pre-computation.
      *
      * @param curve The twisted Edwards curve the point lies on.
      * @param repr The representation used to represent the group element.
@@ -216,7 +217,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Creates a group element for a curve, with optional pre-computation.
+     * <p>Creates a group element for a curve, with optional pre-computation.
      *
      * @param curve The twisted Edwards curve the point lies on.
      * @param repr The representation used to represent the group element.
@@ -246,7 +247,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Creates a group element for a curve from a given encoded point. No pre-computation.
+     * <p>Creates a group element for a curve from a given encoded point. No pre-computation.
      * <p>
      * A point $(x,y)$ is encoded by storing $y$ in bit 0 to bit 254 and the sign of $x$ in bit 255.
      * $x$ is recovered in the following way:
@@ -266,6 +267,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
+     * <p>
      * Creates a group element for a curve from a given encoded point.  With optional pre-computation.
      * <p>
      * A point $(x,y)$ is encoded by storing $y$ in bit 0 to bit 254 and the sign of $x$ in bit 255.
@@ -337,7 +339,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * The curve of the group element.
+     * <p>The curve of the group element.
      *
      * @return the twisted Edwards curve this point is an element of
      */
@@ -346,7 +348,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * The representation of the group element.
+     * <p>The representation of the group element.
      *
      * @return the projective representation this point is currently held in
      */
@@ -355,7 +357,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * The $X$ value of the group element.
+     * <p>The $X$ value of the group element.
      * This is for most representation the projective $X$ coordinate.
      *
      * @return The $X$ value.
@@ -365,7 +367,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * The $Y$ value of the group element.
+     * <p>The $Y$ value of the group element.
      * This is for most representation the projective $Y$ coordinate.
      *
      * @return The $Y$ value.
@@ -375,7 +377,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * The $Z$ value of the group element.
+     * <p>The $Z$ value of the group element.
      * This is for most representation the projective $Z$ coordinate.
      *
      * @return The $Z$ value.
@@ -385,7 +387,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * The $T$ value of the group element.
+     * <p>The $T$ value of the group element.
      * This is for most representation the projective $T$ coordinate.
      *
      * @return The $T$ value.
@@ -395,7 +397,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Converts the group element to an encoded point on the curve.
+     * <p>Converts the group element to an encoded point on the curve.
      *
      * @return The encoded point as byte array.
      */
@@ -415,7 +417,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Converts the group element to the P2 representation.
+     * <p>Converts the group element to the P2 representation.
      *
      * @return The group element in the P2 representation.
      */
@@ -424,7 +426,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Converts the group element to the P3 representation.
+     * <p>Converts the group element to the P3 representation.
      *
      * @return The group element in the P3 representation.
      */
@@ -433,7 +435,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Converts the group element to the P3 representation, with dblPrecmp populated.
+     * <p>Converts the group element to the P3 representation, with dblPrecmp populated.
      *
      * @return The group element in the P3 representation.
      * @since 0.9.36
@@ -443,7 +445,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Converts the group element to the CACHED representation.
+     * <p>Converts the group element to the CACHED representation.
      *
      * @return The group element in the CACHED representation.
      */
@@ -452,7 +454,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Convert a GroupElement from one Representation to another.
+     * <p>Convert a GroupElement from one Representation to another.
      * $r = p$
      * <p>
      * Supported conversions:
@@ -512,7 +514,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Precomputes table for {@link #scalarMultiply(byte[])}.
+     * <p>Precomputes table for {@link #scalarMultiply(byte[])}.
      *
      * @return the 32 by 8 table of precomputed multiples of this element
      * @since 0.9.36 split out from precompute()
@@ -540,6 +542,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
+     * <p>
      * Precomputes table for {@link #doubleScalarMultiplyVariableTime(GroupElement, byte[], byte[])}.
      *
      * @return the 16-entry table of odd multiples (P through 31P) of this element
@@ -562,6 +565,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
+     * <p>
      * Doubles a given group element $p$ in $P^2$ or $P^3$ representation and returns the result in $P \times P$ representation.
      * $r = 2 * p$ where $p = (X : Y : Z)$ or $p = (X : Y : Z : T)$
      * <p>
@@ -627,7 +631,7 @@ public class GroupElement implements Serializable {
     // T3 = E * H = (B - A) * (B + A);
 
     /**
-     * GroupElement addition using the twisted Edwards addition law with
+     * <p>GroupElement addition using the twisted Edwards addition law with
      * extended coordinates (Hisil2008).
      * <p>
      * this must be in $P^3$ representation and $q$ in PRECOMP representation.
@@ -685,7 +689,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * GroupElement subtraction using the twisted Edwards addition law with
+     * <p>GroupElement subtraction using the twisted Edwards addition law with
      * extended coordinates (Hisil2008).
      * <p>
      * this must be in $P^3$ representation and $q$ in PRECOMP representation.
@@ -719,7 +723,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * GroupElement addition using the twisted Edwards addition law with
+     * <p>GroupElement addition using the twisted Edwards addition law with
      * extended coordinates (Hisil2008).
      * <p>
      * this must be in $P^3$ representation and $q$ in CACHED representation.
@@ -768,7 +772,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * GroupElement subtraction using the twisted Edwards addition law with
+     * <p>GroupElement subtraction using the twisted Edwards addition law with
      * extended coordinates (Hisil2008).
      * <p>
      * $r = p - q$
@@ -803,7 +807,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Negates this group element by subtracting it from the neutral group element.
+     * <p>Negates this group element by subtracting it from the neutral group element.
      *
      * @return The negative of this group element.
      */
@@ -868,7 +872,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Convert a to radix 16.
+     * <p>Convert a to radix 16.
      * <p>
      * Method is package private only so that tests run.
      *
@@ -898,7 +902,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Constant-time conditional move.
+     * <p>Constant-time conditional move.
      * <p>
      * Replaces this with $u$ if $b == 1$.<br>
      * Replaces this with this if $b == 0$.
@@ -914,7 +918,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Look up $16^i r_i B$ in the precomputed table.
+     * <p>Look up $16^i r_i B$ in the precomputed table.
      * <p>
      * No secret array indices, no secret branching.
      * Constant time.
@@ -952,7 +956,7 @@ public class GroupElement implements Serializable {
 
     // TODO mult(): check that the precondition below applies here
     /**
-     * $h = a * B$ where $a = a[0]+256*a[1]+\dots+256^{31} a[31]$ and
+     * <p>$h = a * B$ where $a = a[0]+256*a[1]+\dots+256^{31} a[31]$ and
      * $B$ is this point. If its lookup table has not been precomputed, it
      * will be at the start of the method (and cached for later calls).
      * Constant time.
@@ -988,7 +992,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Calculates a sliding-windows base 2 representation for a given value $a$.
+     * <p>Calculates a sliding-windows base 2 representation for a given value $a$.
      * To learn more about it see [6] page 8.
      * <p>
      * Output: $r$ which satisfies
@@ -1036,7 +1040,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * $r = a * A + b * B$ where $a = a[0]+256*a[1]+\dots+256^{31} a[31]$,
+     * <p>$r = a * A + b * B$ where $a = a[0]+256*a[1]+\dots+256^{31} a[31]$,
      * $b = b[0]+256*b[1]+\dots+256^{31} b[31]$ and $B$ is this point.
      * <p>
      * $A$ must have been previously precomputed.
@@ -1083,7 +1087,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Verify that a point is on its curve.
+     * <p>Verify that a point is on its curve.
      *
      * @return true if the point lies on its curve.
      */
@@ -1092,7 +1096,7 @@ public class GroupElement implements Serializable {
     }
 
     /**
-     * Verify that a point is on the curve.
+     * <p>Verify that a point is on the curve.
      *
      * @param curve The curve to check.
      * @return true if the point lies on the curve.

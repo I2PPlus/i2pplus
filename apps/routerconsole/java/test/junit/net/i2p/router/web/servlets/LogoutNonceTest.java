@@ -16,7 +16,7 @@ import net.i2p.router.web.CSSHelper;
 import org.junit.Test;
 
 /**
- * The token a logout request has to carry before it ends a console session.
+ * <p>The token a logout request has to carry before it ends a console session.
  *
  * <p>Logout was a bare GET with no token on it, and a GET asks nothing of the
  * page that issues it: an <code>&lt;img src=http://127.0.0.1:7657/logout&gt;</code>
@@ -31,11 +31,11 @@ import org.junit.Test;
  */
 public class LogoutNonceTest {
 
-    /** Builds the requests and sessions the decision reads. */
+    /** <p>Builds the requests and sessions the decision reads. */
     public LogoutNonceTest() {}
 
     /**
-     * A session that holds its attributes in a map, as a container's does, so
+     * <p>A session that holds its attributes in a map, as a container's does, so
      * the nonce queue CSSHelper keeps behaves as it does on the console.
      *
      * @return a session with no attributes yet
@@ -70,7 +70,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * A request for /logout on the given session carrying the given nonce
+     * <p>A request for /logout on the given session carrying the given nonce
      * parameter.
      *
      * @param sess the session the request presents, null for a request with no
@@ -100,7 +100,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * The class loader to define the proxies in - the servlet API's own.
+     * <p>The class loader to define the proxies in - the servlet API's own.
      *
      * @return the loader the servlet interfaces came from
      */
@@ -109,7 +109,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * The link the home page writes: the nonce the session holds, in the query
+     * <p>The link the home page writes: the nonce the session holds, in the query
      * string, is accepted.
      */
     @Test
@@ -120,7 +120,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * The defect: a request that names no nonce at all - the image tag, the mail
+     * <p>The defect: a request that names no nonce at all - the image tag, the mail
      * link, the address bar - used to end the session, and now does not.
      */
     @Test
@@ -132,7 +132,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * A nonce from one session does not log out another: a page that managed to
+     * <p>A nonce from one session does not log out another: a page that managed to
      * read a nonce from somewhere still has to be talking to the session that
      * issued it.
      */
@@ -146,7 +146,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * A request with no session of its own - the console with no password, or a
+     * <p>A request with no session of its own - the console with no password, or a
      * session that has already timed out - has nothing to end, and no nonce can
      * make it valid.
      */
@@ -157,7 +157,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * A nonce is spent once. The same link replayed - a back button, a bookmark,
+     * <p>A nonce is spent once. The same link replayed - a back button, a bookmark,
      * a double click - cannot log the operator out a second time on a session
      * that has since issued another one.
      */
@@ -171,7 +171,7 @@ public class LogoutNonceTest {
     }
 
     /**
-     * A nonce minted for a page is the one that page's logout link has to carry,
+     * <p>A nonce minted for a page is the one that page's logout link has to carry,
      * and two pages mint different ones - what makes a token an attacker cannot
      * guess is that it is not a constant.
      */

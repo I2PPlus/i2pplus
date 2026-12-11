@@ -11,7 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Pins the streaming parameters' factory defaults against the values the
+ * <p>Pins the streaming parameters' factory defaults against the values the
  * streaming module actually ships.
  * <p>The Tuner treats its declared factory default as the baseline it heals a
  * persisted default back to and force-applies on the first tick, so a literal
@@ -31,14 +31,14 @@ import org.junit.Test;
  */
 public class TunerStreamingDefaultsTest {
 
-    /** Runs the default checks; the class carries no per-test state. */
+    /** <p>Runs the default checks; the class carries no per-test state. */
     public TunerStreamingDefaultsTest() {}
 
-    /** Isolated context, so no other test's stat data reaches the Tuner. */
+    /** <p>Isolated context, so no other test's stat data reaches the Tuner. */
     private static RouterContext _ctx;
 
     /**
-     * Builds the context every test here tunes against.
+     * <p>Builds the context every test here tunes against.
      */
     @BeforeClass
     public static void setUp() {
@@ -47,7 +47,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The piggyback ACK wait the Tuner treats as its factory default is the
+     * <p>The piggyback ACK wait the Tuner treats as its factory default is the
      * delayed-ACK window streaming ships, not the parameter's own range floor.
      * The floor, 25 ms, was what every install ran with, against streaming's
      * documented 500 ms.
@@ -68,7 +68,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The Nagle flush delay the Tuner treats as its factory default is the
+     * <p>The Nagle flush delay the Tuner treats as its factory default is the
      * machine-scaled value streaming ships, not the parameter's range floor.
      */
     @Test
@@ -87,7 +87,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The window-ceiling floor the Tuner treats as its factory default is the
+     * <p>The window-ceiling floor the Tuner treats as its factory default is the
      * machine-scaled constant streaming ships, the same value the parameter's own
      * runtime fallback already names.
      */
@@ -106,7 +106,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The initial-window floor is both the value streaming ships and a value its
+     * <p>The initial-window floor is both the value streaming ships and a value its
      * setter accepts.
      * <p>A floor above the shipped default means the hill-climber can never travel
      * down to the measured path: this parameter's floor was 128 messages while a
@@ -135,7 +135,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The window-ceiling floor the Tuner may park on every stream survives
+     * <p>The window-ceiling floor the Tuner may park on every stream survives
      * streaming's own clamp.
      * <p>The ceiling is a cap on unacknowledged data, so its floor is how much a
      * stream may hold on the worst path: at 512 messages the floor alone was 8 MB,
@@ -158,7 +158,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * Applies a value through a streaming static setter and reads it back through
+     * <p>Applies a value through a streaming static setter and reads it back through
      * the matching getter, then restores what was there before.
      *
      * @param what what the parameter is called, for the skip message
@@ -189,7 +189,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The two growth-rate parameters deliberately declare the inversion of the
+     * <p>The two growth-rate parameters deliberately declare the inversion of the
      * module's value, because the Tuner reads a higher number as more aggressive
      * while streaming reads a higher divisor as slower. This is not a stale
      * readback of the previous run, and pinning it here keeps a future reader
@@ -209,7 +209,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The resend-delay floor deliberately ignores streaming's own 100 ms default,
+     * <p>The resend-delay floor deliberately ignores streaming's own 100 ms default,
      * because 100 ms sits below the floor this parameter exists to hold. The
      * effective default is therefore the floor, and that is the documented
      * intent rather than a mismatch to fix.
@@ -227,7 +227,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * Asserts the parameter's effective default is the tuning range read backwards
+     * <p>Asserts the parameter's effective default is the tuning range read backwards
      * from the module's value.
      *
      * @param snap the parameter as the Tuner holds it
@@ -241,7 +241,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The Tuner, built against the isolated context.
+     * <p>The Tuner, built against the isolated context.
      *
      * @return a Tuner whose parameters carry no persisted state of their own
      */
@@ -258,7 +258,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The snapshot of one parameter by property name.
+     * <p>The snapshot of one parameter by property name.
      *
      * @param tuner the Tuner to read
      * @param name the parameter's property name
@@ -275,7 +275,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The current value of a streaming static getter, reached through the same
+     * <p>The current value of a streaming static getter, reached through the same
      * target table the parameter calls through.
      *
      * @param getter the streaming static method name the Tuner binds
@@ -298,7 +298,7 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
-     * The window-ceiling constant streaming ships, read from the field rather
+     * <p>The window-ceiling constant streaming ships, read from the field rather
      * than the mutable static the getter returns, so a value some other test
      * applied cannot stand in for the shipped one.
      *

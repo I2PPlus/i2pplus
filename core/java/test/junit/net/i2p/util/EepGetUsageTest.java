@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import org.junit.Test;
 
 /**
- * The command-line help of EepGet and EepPost must describe the options the
+ * <p>The command-line help of EepGet and EepPost must describe the options the
  * parsers actually accept, and the help defaults must match the timeout
  * constants. Also covers the chunk-size line parsing, which must skip chunk
  * extensions (RFC 9112 sec. 7.1.1).
@@ -18,14 +18,14 @@ import org.junit.Test;
  */
 public class EepGetUsageTest {
 
-    /** Options accepted by {@link net.i2p.util.EepGet#main}, from its Getopt spec. */
+    /** <p>Options accepted by {@link net.i2p.util.EepGet#main}, from its Getopt spec. */
     private static final String EEPGET_OPTIONS = "p:cn:t:e:o:m:l:h:u:x:";
 
-    /** Options accepted by {@link net.i2p.util.EepPost#main}, from its Getopt spec. */
+    /** <p>Options accepted by {@link net.i2p.util.EepPost#main}, from its Getopt spec. */
     private static final String EEPPOST_OPTIONS = "p:cn:t:v:w:o:u:x:l:m:s:f:";
 
     /**
-     * The help must mention each option as a standalone token, so a letter
+     * <p>The help must mention each option as a standalone token, so a letter
      * that is part of a word (as in "outputFile") does not count.
      *
      * @param tool the tool name to prefix the failure message with, eepget or eeppost

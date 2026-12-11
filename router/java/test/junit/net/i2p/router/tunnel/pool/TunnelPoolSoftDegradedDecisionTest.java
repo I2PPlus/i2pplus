@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Pure decision tests for soft-degraded thrash guards:
+ * <p>Pure decision tests for soft-degraded thrash guards:
  * {@link TunnelPool#computeDeficit(int, int, int, int, int, int, int, int)} and
  * {@link TunnelPool#hasValidTunnelsBlockingEmergency(int)}.
  *
@@ -165,7 +165,7 @@ public class TunnelPoolSoftDegradedDecisionTest {
     }
 
     /**
-     * The pre-emptive build window is the gap between these two constants.
+     * <p>The pre-emptive build window is the gap between these two constants.
      * While a tunnel is degraded-for-ensure but not yet removed, the ensure
      * gate sees a deficit and builds replacements while the tunnel is still
      * selectable. Equalising them collapses that window and turns pre-emptive
@@ -178,7 +178,7 @@ public class TunnelPoolSoftDegradedDecisionTest {
                    TunnelPool.SOFT_REMOVAL_THRESHOLD > TunnelPool.SOFT_DEGRADED_FOR_ENSURE);
     }
 
-    /** The window should be wide enough to cover a rebuild cycle. */
+    /** <p>The window should be wide enough to cover a rebuild cycle. */
     @Test
     public void preEmptiveWindowIsWideEnough() {
         assertTrue("window of " + (TunnelPool.SOFT_REMOVAL_THRESHOLD -

@@ -9,7 +9,7 @@ import java.net.DatagramSocket;
 import org.cybergarage.upnp.*;
 
 /**
- * Socket for receiving SSDP search responses from UPnP devices.
+ * <p>Socket for receiving SSDP search responses from UPnP devices.
  *
  * <p>This class extends HTTPUSocket and implements Runnable to provide asynchronous handling of
  * SSDP search responses. It listens for responses to M-SEARCH messages sent during device discovery
@@ -37,14 +37,14 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     ////////////////////////////////////////////////
 
     /**
-     * Bind a search response socket to the default address and port.
+     * <p>Bind a search response socket to the default address and port.
      */
     public SSDPSearchResponseSocket() {
         setControlPoint(null);
     }
 
     /**
-     * Bind a search response socket to the given address and port.
+     * <p>Bind a search response socket to the given address and port.
      *
      * @param bindAddr the address to bind to
      * @param port the port to bind to
@@ -61,7 +61,7 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     private ControlPoint controlPoint = null;
 
     /**
-     * Attach the control point this socket reports search results to.
+     * <p>Attach the control point this socket reports search results to.
      *
      * @param ctrlp the control point, may be null
      */
@@ -70,7 +70,7 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     }
 
     /**
-     * The control point this socket reports search results to.
+     * <p>The control point this socket reports search results to.
      *
      * @return the control point, null when none is attached
      */
@@ -85,7 +85,7 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     private Thread deviceSearchResponseThread = null;
 
     /**
-     * Watch for inbound search requests and answer them.
+     * <p>Watch for inbound search requests and answer them.
      */
     public void run() {
         Thread thisThread = Thread.currentThread();
@@ -101,7 +101,7 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     }
 
     /**
-     * Start the response thread.
+     * <p>Start the response thread.
      */
     public void start() {
 
@@ -115,7 +115,7 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     }
 
     /**
-     * Stop the response thread.
+     * <p>Stop the response thread.
      */
     public void stop() {
         deviceSearchResponseThread = null;
@@ -126,7 +126,7 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     ////////////////////////////////////////////////
 
     /**
-     * Send a search response back to the requester.
+     * <p>Send a search response back to the requester.
      *
      * @param addr the address to send to
      * @param port the port to send to
@@ -142,7 +142,7 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     ////////////////////////////////////////////////
 
     /**
-     * Send a search request to the given address.
+     * <p>Send a search request to the given address.
      *
      * @param addr the address to send to
      * @param port the port to send to

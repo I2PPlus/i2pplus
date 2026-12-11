@@ -8,7 +8,7 @@ import org.junit.Assume;
 import org.junit.Test;
 
 /**
- * The ceiling on the SYN accept queue, and what "no ceiling" means.
+ * <p>The ceiling on the SYN accept queue, and what "no ceiling" means.
  *
  * <p>{@code i2p.streaming.maxQueueSize} of 0 is documented, and handled by the
  * accept-queue reaper and the expiry report, as uncapped. The admission test was a
@@ -27,18 +27,18 @@ import org.junit.Test;
  */
 public class ConnectionHandlerSynAdmissionTest {
 
-    /** The configured cap in a running router, used for the boundary cases. */
+    /** <p>The configured cap in a running router, used for the boundary cases. */
     private static final int CONFIGURED = 16384;
 
     /**
-     * A fixture group for the accept-queue ceiling; it holds no state.
+     * <p>A fixture group for the accept-queue ceiling; it holds no state.
      *
      * @since 0.9.72+
      */
     public ConnectionHandlerSynAdmissionTest() {}
 
     /**
-     * Zero is the sentinel for uncapped: a queue of any depth still takes the SYN,
+     * <p>Zero is the sentinel for uncapped: a queue of any depth still takes the SYN,
      * rather than resetting every connection attempt.
      */
     @Test
@@ -50,7 +50,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * A negative cap behaves like zero. A comparison of {@code size() < max} would
+     * <p>A negative cap behaves like zero. A comparison of {@code size() < max} would
      * refuse everything, and a nonsense value must not be read as a nonsense cap.
      */
     @Test
@@ -61,7 +61,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * A real cap admits up to itself and refuses at it, which is the behaviour the
+     * <p>A real cap admits up to itself and refuses at it, which is the behaviour the
      * uncapped cases must not disturb.
      */
     @Test
@@ -74,7 +74,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * Uncapped still has a depth the queue stops at, and the pressure rules have to
+     * <p>Uncapped still has a depth the queue stops at, and the pressure rules have to
      * be keyed on that: the queue is hard-bounded at the backstop whatever the
      * property says, so "uncapped" means uncapped of the configured kind only.
      */
@@ -87,7 +87,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * A capped queue is handed another worker past a quarter of the cap and not
+     * <p>A capped queue is handed another worker past a quarter of the cap and not
      * before it: one worker draining a deep queue leaves every SYN behind it waiting
      * the full accept timeout.
      */
@@ -99,7 +99,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * The defect: uncapped was the one setting the scale-up refused to serve. The
+     * <p>The defect: uncapped was the one setting the scale-up refused to serve. The
      * gate required a positive cap, so a router running with no ceiling on the accept
      * queue - the setting that lets that queue grow deepest - never added a worker.
      */
@@ -112,7 +112,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * The defect: a listener with no accept worker at all resets handshakes long
+     * <p>The defect: a listener with no accept worker at all resets handshakes long
      * before the depth rule opens, because the depth rule waits for a quarter of
      * the cap.
      *
@@ -133,7 +133,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * The pool stops growing at the module's ceiling, capped or uncapped, and
+     * <p>The pool stops growing at the module's ceiling, capped or uncapped, and
      * an expiry cannot buy a worker past it.
      */
     @Test
@@ -146,7 +146,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * The expiry report reads the same sentinel, so the two places cannot disagree
+     * <p>The expiry report reads the same sentinel, so the two places cannot disagree
      * about whether the queue is capped: a capped queue is reported as a fraction of
      * the cap, an uncapped one as a depth.
      */
@@ -161,7 +161,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * The reset report names the bound the queue actually hit. For the
+     * <p>The reset report names the bound the queue actually hit. For the
      * uncapped sentinel it says so: printing <code>Limit: 0 SYNs</code> sends a
      * reader looking for a misconfiguration, when what happened is that an
      * uncapped queue reached the hard backstop.
@@ -180,7 +180,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * The scale-up report says which trigger opened, so a reader can tell
+     * <p>The scale-up report says which trigger opened, so a reader can tell
      * pressure that has not hurt anyone yet from a queue that is already resetting
      * clients - and both forms keep the depth and the bound as separate values,
      * never their sum.
@@ -202,7 +202,7 @@ public class ConnectionHandlerSynAdmissionTest {
     }
 
     /**
-     * The gate has to sit where the sweep can see what it just reaped: a
+     * <p>The gate has to sit where the sweep can see what it just reaped: a
      * predicate no caller consults with the expiry count reads green in unit
      * tests and changes nothing in the log.
      *

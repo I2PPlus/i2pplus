@@ -5,7 +5,7 @@ import net.i2p.crypto.HKDF;
 import net.i2p.data.SessionKey;
 
 /**
- * Container for Noise protocol split keys that prevents duplicate HKDF calculations by sharing
+ * <p>Container for Noise protocol split keys that prevents duplicate HKDF calculations by sharing
  * derived keys between engine and session key manager components.
  *
  * @since 0.9.46
@@ -13,18 +13,18 @@ import net.i2p.data.SessionKey;
 class SplitKeys {
 
     /**
-     * A shared empty array, so no allocation is needed for an empty
+     * <p>A shared empty array, so no allocation is needed for an empty
      * value
      */
     private static final byte[] ZEROLEN = new byte[0];
-    /** The chain key. */
+    /** <p>The chain key. */
     public final SessionKey ck;
-    /** The session key for direction {A to B}. */
+    /** <p>The session key for direction {A to B}. */
     public final SessionKey k_ab;
-    /** The session key for direction {B to A}. */
+    /** <p>The session key for direction {B to A}. */
     public final SessionKey k_ba;
     /**
-     * Derives ck, k_ab, k_ba from Noise handshake split stage.
+     * <p>Derives ck, k_ab, k_ba from Noise handshake split stage.
      *
      * @param state the handshake state supplying the chaining key to be expanded
      * @param hkdf the HKDF expanding that key into the two directional session keys

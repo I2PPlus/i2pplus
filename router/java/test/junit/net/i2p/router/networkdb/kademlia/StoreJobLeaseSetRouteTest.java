@@ -7,7 +7,7 @@ import net.i2p.data.DatabaseEntry;
 import org.junit.Test;
 
 /**
- * Which tunnels carry a store for a LeaseSet.
+ * <p>Which tunnels carry a store for a LeaseSet.
  * <p>
  * This is the branch that decides whether widening our own LeaseSet's store
  * fan-out costs anonymity: a LeaseSet for a destination we host has to leave
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class StoreJobLeaseSetRouteTest {
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -30,7 +30,7 @@ public class StoreJobLeaseSetRouteTest {
     }
 
     /**
-     * A store issued by a client sub-NetDb is a store for a destination this
+     * <p>A store issued by a client sub-NetDb is a store for a destination this
      * router hosts, and it goes out that destination's tunnels whatever the
      * LeaseSet form - plain, encrypted or meta.
      */
@@ -45,7 +45,7 @@ public class StoreJobLeaseSetRouteTest {
     }
 
     /**
-     * A store for our own destination issued from the main NetDb has no client
+     * <p>A store for our own destination issued from the main NetDb has no client
      * context to wrap it in, so it goes out an exploratory tunnel - the one
      * route that must not be the one our publishes take.
      */
@@ -58,7 +58,7 @@ public class StoreJobLeaseSetRouteTest {
     }
 
     /**
-     * A stranger's meta LS2 is wrapped and sent exploratory; a stranger's plain
+     * <p>A stranger's meta LS2 is wrapped and sent exploratory; a stranger's plain
      * or encrypted LeaseSet still goes out client tunnels, because the facade
      * that found it on a search has a client context to place it from.
      */

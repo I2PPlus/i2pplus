@@ -27,7 +27,7 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Incoming connection filter configurable through access list rules.
+ * <p>Incoming connection filter configurable through access list rules.
  * <p>
  * Tracks known destinations (defined in access lists) and unknown destinations
  * (recently attempted connections). Reloads access lists from disk when modified
@@ -38,15 +38,15 @@ import net.i2p.util.SimpleTimer2;
  */
 class AccessFilter implements StatefulConnectionFilter {
 
-    /** Interval between the expired entry purges. */
+    /** <p>Interval between the expired entry purges. */
     private static final long PURGE_INTERVAL = 1000;
-    /** Interval between the writes to disk. */
+    /** <p>Interval between the writes to disk. */
     private static final long SYNC_INTERVAL = (long) 5 * 1000;
-    /** Destinations remembered between the writes. */
+    /** <p>Destinations remembered between the writes. */
     private static final int MAX_STORED_DESTS = 1024;
 
     /**
-     * Tasks the shared disk writer will hold. Every filtered tunnel submits one
+     * <p>Tasks the shared disk writer will hold. Every filtered tunnel submits one
      * every SYNC_INTERVAL, and a writer blocked on a bad disk - a hung mount, a
      * full filesystem, an fsync that does not return - never drains them, so an
      * unbounded queue grows by one task per interval per tunnel, each holding its
@@ -56,7 +56,7 @@ class AccessFilter implements StatefulConnectionFilter {
     static final int MAX_PENDING_WRITES = 128;
 
     /**
-     * All disk i/o from all instances of this filter
+     * <p>All disk i/o from all instances of this filter
      * happen on this thread (apart from initial load).
      * <p>
      * The queue is bounded, so a stalled writer sheds the work it cannot do
@@ -81,7 +81,7 @@ class AccessFilter implements StatefulConnectionFilter {
         });
     }
 
-    /** Stops the timer writing the filter to disk. */
+    /** <p>Stops the timer writing the filter to disk. */
     private static void shutdownDiskWriter() {
         DISK_WRITER.shutdown();
         try {
@@ -95,7 +95,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * How many disk tasks are waiting for the shared writer, the backlog a
+     * <p>How many disk tasks are waiting for the shared writer, the backlog a
      * stalled disk leaves behind.
      *
      * @return the queued task count, not counting the one being written
@@ -106,7 +106,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * The shared writer itself, so the ceiling on its queue can be pinned by a
+     * <p>The shared writer itself, so the ceiling on its queue can be pinned by a
      * test rather than only asserted about the decision that reads it.
      *
      * @return the executor every filter's disk i/o runs on
@@ -117,7 +117,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Whether one more disk pass may be queued behind the tasks already waiting.
+     * <p>Whether one more disk pass may be queued behind the tasks already waiting.
      * A stalled writer makes every queued pass stale before it runs - it records
      * and re-reads state that has moved on since the pass was scheduled - so
      * shedding the work is better than holding it: the backlog stays at the
@@ -133,36 +133,36 @@ class AccessFilter implements StatefulConnectionFilter {
         return queued < limit;
     }
 
-    /** The definition the filter was built from. */
+    /** <p>The definition the filter was built from. */
     private final FilterDefinition definition;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext context;
-    /** True while the purge and sync timers run. */
+    /** <p>True while the purge and sync timers run. */
     private final AtomicBoolean timersRunning = new AtomicBoolean();
 
     /**
-     * Per-recorder file read cache; keyed by the persisted breach file and
+     * <p>Per-recorder file read cache; keyed by the persisted breach file and
      * only touched on the single DISK_WRITER thread inside {@link #record},
      * so no locking is required.
      */
     private final Map<File, RecorderFileState> recorderFiles = new HashMap<>();
 
     /**
-     * Trackers for known destinations defined in access lists.
+     * <p>Trackers for known destinations defined in access lists.
      */
     private final Map<Hash, DestTracker> knownDests = new HashMap<>();
     /**
-     * Trackers for unknown destinations not defined in access lists.
+     * <p>Trackers for unknown destinations not defined in access lists.
      */
     private final Map<Hash, DestTracker> unknownDests = new HashMap<>();
 
     /**
-     * The timer writing the filter to disk, null while the filter is stopped.
+     * <p>The timer writing the filter to disk, null while the filter is stopped.
      * Package-visible so a test can see that a restart leaves one of each.
      */
     volatile Syncer syncer;
     /**
-     * The timer purging the expired entries, held so {@link #stop()} can cancel it
+     * <p>The timer purging the expired entries, held so {@link #stop()} can cancel it
      * rather than leave it to stop itself on its next tick, and null while the
      * filter is stopped.
      *
@@ -171,7 +171,7 @@ class AccessFilter implements StatefulConnectionFilter {
     volatile Purger purger;
 
     /**
-     * Create a new access filter.
+     * <p>Create a new access filter.
      *
      * @param context the context, used for scheduling and timer purposes
      * @param definition definition of this filter
@@ -184,7 +184,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Starts the filter's background tasks.
+     * <p>Starts the filter's background tasks.
      * <p>
      * Initializes the purger and syncer timers to begin tracking connection
      * attempts and periodically saving state to disk.
@@ -200,7 +200,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Stops the filter's background tasks.
+     * <p>Stops the filter's background tasks.
      * <p>
      * Cancels the purger and syncer timers, so a filter started again has one of
      * each. A purge already in flight when the filter stopped still clears the
@@ -226,7 +226,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Determines if a connection to the given destination should be allowed.
+     * <p>Determines if a connection to the given destination should be allowed.
      * <p>
      * Checks the destination against known and unknown destination trackers.
      * If the destination has exceeded its threshold for the current time window,
@@ -266,7 +266,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Re-reads the filter definitions from disk.
+     * <p>Re-reads the filter definitions from disk.
      *
      * @throws IOException if the definitions cannot be read
      */
@@ -303,7 +303,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * One disk cycle: write what has been recorded, then re-read the access lists.
+     * <p>One disk cycle: write what has been recorded, then re-read the access lists.
      * <p>
      * The two halves are kept apart on purpose. A recorder that cannot be read or
      * written — a read-only directory, a full disk, a file another process holds —
@@ -332,7 +332,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Writes the recorded connections to disk.
+     * <p>Writes the recorded connections to disk.
      *
      * @throws IOException if the records cannot be written
      */
@@ -382,7 +382,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Read the persisted breached-b32 set for a recorder file, capturing its
+     * <p>Read the persisted breached-b32 set for a recorder file, capturing its
      * {@code (lastModified, length)} signature at read time.
      * <p>
      * The set is the plain set of lines in the file (raw b32 strings); no
@@ -409,7 +409,7 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Whether a recorder file's on-disk signature still matches the one
+     * <p>Whether a recorder file's on-disk signature still matches the one
      * captured when {@code cached} was read, i.e. whether the cached breached
      * set can be reused without opening the file again.
      * <p>
@@ -434,23 +434,23 @@ class AccessFilter implements StatefulConnectionFilter {
     }
 
     /**
-     * Parsed recorder file plus the {@code (lastModified, length)} signature
+     * <p>Parsed recorder file plus the {@code (lastModified, length)} signature
      * it was read under.
      *
      * @since 0.9.71+
      */
     static final class RecorderFileState {
-        /** Whether the file was a real file when the state was captured. */
+        /** <p>Whether the file was a real file when the state was captured. */
         final boolean valid;
-        /** The file's lastModified() in milliseconds since the epoch, or 0 if not valid. */
+        /** <p>The file's lastModified() in milliseconds since the epoch, or 0 if not valid. */
         final long modified;
-        /** The file's length in bytes, or 0 if not valid. */
+        /** <p>The file's length in bytes, or 0 if not valid. */
         final long length;
-        /** The recorded destination base32 strings, one per line, empty if not valid. */
+        /** <p>The recorded destination base32 strings, one per line, empty if not valid. */
         final Set<String> breached;
 
         /**
-         * Captures the recorder file's content and the on-disk signature it was
+         * <p>Captures the recorder file's content and the on-disk signature it was
          * read or written under.
          *
          * @param valid true if the file was a real file when read
@@ -467,7 +467,7 @@ class AccessFilter implements StatefulConnectionFilter {
         }
     }
 
-    /** Drops the expired entries from the filter. */
+    /** <p>Drops the expired entries from the filter. */
     private void purge() {
         long olderThan = context.clock().now() - (long) definition.getPurgeSeconds() * 1000;
 
@@ -487,15 +487,15 @@ class AccessFilter implements StatefulConnectionFilter {
         }
     }
 
-    /** Timer purging the expired entries. */
+    /** <p>Timer purging the expired entries. */
     class Purger extends SimpleTimer2.TimedEvent {
-        /** Builds the purge timer. */
+        /** <p>Builds the purge timer. */
         Purger() {
             super(context.simpleTimer2(), PURGE_INTERVAL);
         }
 
         /**
-         * Called by the timer when the purge interval has elapsed.
+         * <p>Called by the timer when the purge interval has elapsed.
          * Removes old connection records and clears all data if stopped.
          * <p>
          * Only reschedules the purger this filter still owns: if stop() and start()
@@ -523,15 +523,15 @@ class AccessFilter implements StatefulConnectionFilter {
         }
     }
 
-    /** Timer writing the filter to disk. */
+    /** <p>Timer writing the filter to disk. */
     class Syncer extends SimpleTimer2.TimedEvent {
-        /** Builds the sync timer. */
+        /** <p>Builds the sync timer. */
         Syncer() {
             super(context.simpleTimer2(), SYNC_INTERVAL);
         }
 
         /**
-         * Called by the timer when the sync interval has elapsed.
+         * <p>Called by the timer when the sync interval has elapsed.
          * Saves recorder data and reloads access lists from disk.
          * <p>
          * A tick is skipped, not queued, while the shared writer is at its queue
@@ -574,7 +574,7 @@ class AccessFilter implements StatefulConnectionFilter {
          }
 
         /**
-         * The shared writer is behind: say so, throttled rather than once per
+         * <p>The shared writer is behind: say so, throttled rather than once per
          * interval from every filtered tunnel, and try again next interval.
          *
          * @param self the syncer that was turned down

@@ -12,7 +12,7 @@ package net.i2p.data.i2cp;
 import net.i2p.data.DataFormatException;
 
 /**
- * Test harness for loading / storing SetDateMessage objects.
+ * <p>Test harness for loading / storing SetDateMessage objects.
  *
  */
 public class SetDateMessageTest extends I2CPTstBase {

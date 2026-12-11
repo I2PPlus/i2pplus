@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import org.cybergarage.xml.Node;
 
 /**
- * Represents an allowed value constraint for UPnP state variables.
+ * <p>Represents an allowed value constraint for UPnP state variables.
  *
  * <p>This class encapsulates allowed value definitions from UPnP service descriptions. It provides
  * XML node management for state variables that have enumerated or restricted value sets defined in
@@ -33,18 +33,18 @@ public class AllowedValue {
     //  Constants
     ////////////////////////////////////////////////
 
-    /** XML element name for allowed value in UPnP descriptions. */
+    /** <p>XML element name for allowed value in UPnP descriptions. */
     public static final String ELEM_NAME = "allowedValue";
 
     ////////////////////////////////////////////////
     //	Member
     ////////////////////////////////////////////////
 
-    /** The underlying XML node containing the allowed value data. */
+    /** <p>The underlying XML node containing the allowed value data. */
     private Node allowedValueNode;
 
     /**
-     * Get the underlying XML node.
+     * <p>Get the underlying XML node.
      *
      * @return the underlying XML node
      */
@@ -57,7 +57,7 @@ public class AllowedValue {
     ////////////////////////////////////////////////
 
     /**
-     * Create an AllowedValue wrapping the given XML node.
+     * <p>Create an AllowedValue wrapping the given XML node.
      *
      * @param node the XML node containing the allowed value
      */
@@ -66,7 +66,7 @@ public class AllowedValue {
     }
 
     /**
-     * Create an AllowedValue by the value String, and will create the Node structure by itself
+     * <p>Create an AllowedValue by the value String, and will create the Node structure by itself
      *
      * @param value The value that will be associate to this object
      */
@@ -82,7 +82,7 @@ public class AllowedValue {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the given node is an allowedValue element.
+     * <p>Checks if the given node is an allowedValue element.
      *
      * @param node the XML node to check
      * @return true if the node is an allowedValue element
@@ -96,7 +96,7 @@ public class AllowedValue {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the value for this allowed value element.
+     * <p>Sets the value for this allowed value element.
      *
      * @param value the value string to set
      */
@@ -105,7 +105,7 @@ public class AllowedValue {
     }
 
     /**
-     * Get the value string.
+     * <p>Get the value string.
      *
      * @return the value string
      */

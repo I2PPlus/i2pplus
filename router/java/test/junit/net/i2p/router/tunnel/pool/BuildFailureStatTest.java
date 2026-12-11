@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 
 /**
- * Which counter a build outcome is charged to.
+ * <p>Which counter a build outcome is charged to.
  *
  * <p>Two paths end a build: {@code buildComplete()} when something replied, and
  * {@code handleExpiredBuild()} when nothing did. Both must charge the same
@@ -33,14 +33,14 @@ import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 public class BuildFailureStatTest {
 
     /**
-     * JUnit creates one instance per test method; the mapping is static, so
+     * <p>JUnit creates one instance per test method; the mapping is static, so
      * there is nothing to carry between tests.
      */
     public BuildFailureStatTest() {
     }
 
     /**
-     * Each counted failure has its own counter, so a build that died of a
+     * <p>Each counted failure has its own counter, so a build that died of a
      * timeout is not tallied with one that was refused.
      */
     @Test
@@ -52,7 +52,7 @@ public class BuildFailureStatTest {
     }
 
     /**
-     * A build that succeeded, and one that was skipped rather than attempted,
+     * <p>A build that succeeded, and one that was skipped rather than attempted,
      * are not failures and must not be charged to any failure counter - the
      * counters are read as failure tallies.
      */
@@ -63,7 +63,7 @@ public class BuildFailureStatTest {
     }
 
     /**
-     * An unanswered build is charged to the same counter a replied one would be,
+     * <p>An unanswered build is charged to the same counter a replied one would be,
      * which is the whole point of extracting the mapping: the expiry path cannot
      * reach {@code buildComplete()}.
      */
@@ -76,7 +76,7 @@ public class BuildFailureStatTest {
     }
 
     /**
-     * Every name the mapping returns must be registered by the constructor, or
+     * <p>Every name the mapping returns must be registered by the constructor, or
      * {@code StatManager.addRateData()} drops the write and the counter reads as
      * "no events" forever.
      */
@@ -94,7 +94,7 @@ public class BuildFailureStatTest {
     }
 
     /**
-     * The outcomes with no counter of their own - a bad response, a missing
+     * <p>The outcomes with no counter of their own - a bad response, a missing
      * RouterInfo, an unpaired tunnel - are reported by the per-pool failure
      * tracking and the INFO row, not by a tally, so they must stay unmapped
      * rather than be folded into one of the four.

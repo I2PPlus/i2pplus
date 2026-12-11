@@ -9,7 +9,7 @@ import org.cybergarage.http.*;
 import org.cybergarage.upnp.*;
 
 /**
- * Represents a UPnP event subscription response.
+ * <p>Represents a UPnP event subscription response.
  *
  * <p>This class extends HTTPResponse to handle GENA (General Event Notification Architecture)
  * subscription responses for UPnP event notifications. It manages the response to SUBSCRIBE and
@@ -36,14 +36,14 @@ public class SubscriptionResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Creates an empty response naming this library as the server.
+     * <p>Creates an empty response naming this library as the server.
      */
     public SubscriptionResponse() {
         setServer(UPnP.getServerName());
     }
 
     /**
-     * Wraps the response received from the subscriber.
+     * <p>Wraps the response received from the subscriber.
      *
      * @param httpRes the response received from the subscriber, holding the headers
      */
@@ -56,7 +56,7 @@ public class SubscriptionResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the status code and clears the body length.
+     * <p>Sets the status code and clears the body length.
      *
      * @param code the HTTP status code to record, sent with an empty body
      */
@@ -70,7 +70,7 @@ public class SubscriptionResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the error status code and clears the body length.
+     * <p>Sets the error status code and clears the body length.
      *
      * @param code the HTTP error status code to record, sent with an empty body
      */
@@ -84,7 +84,7 @@ public class SubscriptionResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Writes the subscription identifier to the SID header.
+     * <p>Writes the subscription identifier to the SID header.
      *
      * @param id the bare subscription identifier to publish in the SID header
      */
@@ -93,7 +93,7 @@ public class SubscriptionResponse extends HTTPResponse {
     }
 
     /**
-     * Returns the subscription identifier from the SID header.
+     * <p>Returns the subscription identifier from the SID header.
      *
      * @return the subscription identifier from the SID header, or the empty string when absent
      */
@@ -106,7 +106,7 @@ public class SubscriptionResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Writes the subscription lifetime to the TIMEOUT header.
+     * <p>Writes the subscription lifetime to the TIMEOUT header.
      *
      * @param value the subscription lifetime in seconds, or INFINITE_VALUE for unlimited
      */
@@ -115,7 +115,7 @@ public class SubscriptionResponse extends HTTPResponse {
     }
 
     /**
-     * Returns the subscription lifetime from the TIMEOUT header.
+     * <p>Returns the subscription lifetime from the TIMEOUT header.
      *
      * @return the subscription lifetime in seconds from the TIMEOUT header, or INFINITE_VALUE
      *         when the header is absent or unparseable

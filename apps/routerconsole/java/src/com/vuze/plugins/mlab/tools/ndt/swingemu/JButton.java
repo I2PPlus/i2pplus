@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JButton for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JButton for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a button component
  * to allow the NDT tool to run in headless environments. The button can have
@@ -27,7 +27,7 @@ JButton
 	extends Component
 {
 	/**
-	 * Create a button that ignores its label, maintaining API compatibility.
+	 * <p>Create a button that ignores its label, maintaining API compatibility.
 	 *
 	 * @param name button label, not stored
 	 */
@@ -38,7 +38,7 @@ JButton
 	}
 
 	/**
-	 * Do nothing, as there is no display system to dispatch to.
+	 * <p>Do nothing, as there is no display system to dispatch to.
 	 *
 	 * @param l action listener, not registered
 	 */

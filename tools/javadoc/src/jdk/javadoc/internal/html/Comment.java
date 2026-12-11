@@ -30,14 +30,14 @@ import java.io.Writer;
 import java.util.Objects;
 
 /**
- * Class for generating a comment for HTML pages of javadoc output.
+ * <p>Class for generating a comment for HTML pages of javadoc output.
  */
 public class Comment extends Content {
 
     private final String commentText;
 
     /**
-     * Constructor to construct a Comment object.
+     * <p>Constructor to construct a Comment object.
      *
      * @param comment comment text for the comment
      */

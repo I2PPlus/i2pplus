@@ -26,7 +26,7 @@ import net.i2p.util.ByteCache;
 import org.junit.Test;
 
 /**
- * Pins the no-memset release contract used by the streaming byte-cache sites.
+ * <p>Pins the no-memset release contract used by the streaming byte-cache sites.
  *
  * <p>Background: {@link ByteCache#release(ByteArray)} zeroed its whole entry
  * ({@code Arrays.fill} over the entry size) on every return to the pool, and the
@@ -64,33 +64,33 @@ import org.junit.Test;
 public class PacketByteCacheReuseTest {
 
     /**
-     * JUnit instantiates one instance per test method; each test builds its own
+     * <p>JUnit instantiates one instance per test method; each test builds its own
      * packets and poisons its own buffers, so there is no shared state to set up.
      */
     public PacketByteCacheReuseTest() {
     }
 
     /**
-     * Entry size for the caches this test creates. Deliberately not 4096, 32768
+     * <p>Entry size for the caches this test creates. Deliberately not 4096, 32768
      * or 65536: {@link ByteCache} keys its global cache map by entry size, so a
      * shared size would put poisoned buffers into the production pools.
      */
     private static final int CACHE_SIZE = 4100;
 
-    /** Sig type used by the signed-packet tests. */
+    /** <p>Sig type used by the signed-packet tests. */
     private static final SigType KEY_TYPE = SigType.EdDSA_SHA512_Ed25519;
 
-    /** Payload size of the signed test packet. */
+    /** <p>Payload size of the signed test packet. */
     private static final int PAYLOAD_SIZE = 500;
 
-    /** First fill used to poison a buffer before handing it to a producer. */
+    /** <p>First fill used to poison a buffer before handing it to a producer. */
     private static final byte POISON = (byte) 0xA5;
 
-    /** Second fill, so two buffers can carry different leftovers. */
+    /** <p>Second fill, so two buffers can carry different leftovers. */
     private static final byte OTHER_POISON = (byte) 0x5C;
 
     /**
-     * A buffer released with {@code shouldZero} false comes back with its bytes
+     * <p>A buffer released with {@code shouldZero} false comes back with its bytes
      * intact; one released with {@code shouldZero} true comes back zeroed. This
      * is the whole difference the fix relies on, and it is also what makes the
      * fix load-bearing: without the memset a pooled buffer carries its previous
@@ -126,7 +126,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * The {@link PacketQueue} contract: {@code writePacket()} fills exactly the
+     * <p>The {@link PacketQueue} contract: {@code writePacket()} fills exactly the
      * range {@code sendMessage()} passes to the session, {@code [0, size)}, so a
      * buffer that still holds another connection's bytes produces byte-identical
      * output on the wire.
@@ -178,7 +178,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * The {@link PacketLocal#releasePayload()} contract: the next owner writes
+     * <p>The {@link PacketLocal#releasePayload()} contract: the next owner writes
      * exactly {@code [0, getValid())}, so a payload buffer that still holds a
      * previous packet's bytes yields the new packet's bytes for the whole range
      * that gets copied into a wire buffer.
@@ -223,7 +223,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * One of the converted sites exercised directly:
+     * <p>One of the converted sites exercised directly:
      * {@link PacketLocal#releasePayload()} returns the 32KiB payload buffer to
      * the shared cache without wiping it, so the buffer that comes back out of
      * the pool still holds the previous packet's bytes. If the site reverts to
@@ -257,7 +257,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * The {@code verifySignature()} contract for a packet that was written out
+     * <p>The {@code verifySignature()} contract for a packet that was written out
      * rather than read in: {@code verifyWithKey()} rebuilds it into the caller's
      * buffer and hashes only the range it wrote, so a buffer holding another
      * connection's leftovers verifies identically, the leftovers past the range
@@ -325,7 +325,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * Deterministic test payload.
+     * <p>Deterministic test payload.
      *
      * @param seed seed for the payload contents
      * @return {@link #PAYLOAD_SIZE} random bytes
@@ -337,7 +337,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * A signed RESET packet with a payload, the shape the {@code
+     * <p>A signed RESET packet with a payload, the shape the {@code
      * verifySignature()} sites handle: {@link Packet#FLAG_SIGNATURE_INCLUDED}
      * set and an {@code _optionSignature} of {@link #KEY_TYPE}.
      *
@@ -353,7 +353,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * The unsigned packet the signed-packet tests are built from: fixed stream,
+     * <p>The unsigned packet the signed-packet tests are built from: fixed stream,
      * sequence and ack numbers, {@link Packet#FLAG_RESET},
      * {@link Packet#FLAG_ECHO} and {@link Packet#FLAG_SIGNATURE_INCLUDED} set,
      * and the given payload.
@@ -375,7 +375,7 @@ public class PacketByteCacheReuseTest {
     }
 
     /**
-     * Signature over the packet's rebuilt bytes, with the signature space zeroed
+     * <p>Signature over the packet's rebuilt bytes, with the signature space zeroed
      * the way {@code writePacket()} does it while the signature is still unknown,
      * so {@code verifyWithKey()} rebuilds exactly these bytes.
      *

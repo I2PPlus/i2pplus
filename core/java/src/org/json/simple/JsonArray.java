@@ -19,32 +19,32 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 
-/** JsonArray is a common non-thread safe data format for a collection of data. The contents of a JsonArray are only
+/** <p>JsonArray is a common non-thread safe data format for a collection of data. The contents of a JsonArray are only
  * validated as JSON values on serialization. Meaning all values added to a JsonArray must be recognized by the Jsoner
  * for it to be a true 'JsonArray', so it is really a JsonableArrayList that will serialize to a JsonArray if all of
  * its contents are valid JSON.
  * @see Jsoner
  * @since 2.0.0 */
 public class JsonArray extends ArrayList<Object> implements Jsonable {
-    /** The serialization version this class is compatible
+    /** <p>The serialization version this class is compatible
      * with. This value doesn't need to be incremented if and only if the only changes to occur were updating comments,
      * updating javadocs, adding new
      * fields to the class, changing the fields from static to non-static, or changing the fields from transient to non
      * transient. All other changes require this number be incremented. */
     private static final long serialVersionUID = 1L;
 
-    /** Instantiates an empty JsonArray. */
+    /** <p>Instantiates an empty JsonArray. */
     public JsonArray() {
         super();
     }
 
-    /** Instantiate a new JsonArray using {@link ArrayList}'s constructor of the same type.
+    /** <p>Instantiate a new JsonArray using {@link ArrayList}'s constructor of the same type.
      * @param collection represents the elements to produce the JsonArray with. */
     public JsonArray(final Collection<?> collection) {
         super(collection);
     }
 
-    /** A convenience method that assumes every element of the JsonArray is castable to T before adding it to a
+    /** <p>A convenience method that assumes every element of the JsonArray is castable to T before adding it to a
      * collection of Ts.
      * @param <T> represents the type that all of the elements of the JsonArray should be cast to and the type the
      *            collection will contain.
@@ -59,7 +59,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         }
     }
 
-    /** A convenience method that assumes there is a BigDecimal, Number, or String at the given index. If a Number or
+    /** <p>A convenience method that assumes there is a BigDecimal, Number, or String at the given index. If a Number or
      * String is there it is used to construct a new BigDecimal.
      * @param index representing where the value is expected to be at.
      * @return the value stored at the key or the default provided if the key doesn't exist.
@@ -82,7 +82,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return (BigDecimal) returnable;
     }
 
-    /** A convenience method that assumes there is a Boolean or String value at the given index.
+    /** <p>A convenience method that assumes there is a Boolean or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a boolean.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.
@@ -95,7 +95,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return (Boolean) returnable;
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given index.
+    /** <p>A convenience method that assumes there is a Number or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a byte.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.
@@ -115,7 +115,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return ((Number) returnable).byteValue();
     }
 
-    /** A convenience method that assumes there is a Collection value at the given index.
+    /** <p>A convenience method that assumes there is a Collection value at the given index.
      * @param <T> the kind of collection to expect at the index. Note unless manually added, collection values will be a
      *            JsonArray.
      * @param index represents where the value is expected to be at.
@@ -130,7 +130,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return (T) this.get(index);
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given index.
+    /** <p>A convenience method that assumes there is a Number or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a double.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.
@@ -150,7 +150,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return ((Number) returnable).doubleValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given index.
+    /** <p>A convenience method that assumes there is a Number or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a float.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.
@@ -170,7 +170,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return ((Number) returnable).floatValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given index.
+    /** <p>A convenience method that assumes there is a Number or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a int.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.
@@ -190,7 +190,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return ((Number) returnable).intValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given index.
+    /** <p>A convenience method that assumes there is a Number or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a long.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.
@@ -210,7 +210,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return ((Number) returnable).longValue();
     }
 
-    /** A convenience method that assumes there is a Map value at the given index.
+    /** <p>A convenience method that assumes there is a Map value at the given index.
      * @param <T> the kind of map to expect at the index. Note unless manually added, Map values will be a JsonObject.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a Map.
@@ -224,7 +224,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return (T) this.get(index);
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given index.
+    /** <p>A convenience method that assumes there is a Number or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a short.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.
@@ -244,7 +244,7 @@ public class JsonArray extends ArrayList<Object> implements Jsonable {
         return ((Number) returnable).shortValue();
     }
 
-    /** A convenience method that assumes there is a Boolean, Number, or String value at the given index.
+    /** <p>A convenience method that assumes there is a Boolean, Number, or String value at the given index.
      * @param index represents where the value is expected to be at.
      * @return the value at the index provided cast to a String.
      * @throws ClassCastException if there was a value but didn't match the assumed return type.

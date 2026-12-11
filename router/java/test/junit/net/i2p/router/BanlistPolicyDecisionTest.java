@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The RouterInfo predicates behind the ban toggles on /configban: a version
+ * <p>The RouterInfo predicates behind the ban toggles on /configban: a version
  * above every released version, a capability string that claims to be reachable
  * and unreachable at once, and the low-tier-unreachable (LU) condition. All
  * three single-source a rule the NTCP2 handshake, the floodfill store path, the
@@ -69,7 +69,7 @@ public class BanlistPolicyDecisionTest {
         assertFalse(Banlist.publishesContradictoryCaps(""));
     }
 
-    /** The two flags really are the letters the predicates look for. */
+    /** <p>The two flags really are the letters the predicates look for. */
     @Test
     public void capabilityLettersMatchTheRouterConstants() {
         assertEquals('R', Router.CAPABILITY_REACHABLE);
@@ -79,7 +79,7 @@ public class BanlistPolicyDecisionTest {
     // ---- isLowTierUnreachable ----------------------------------------------
 
     /**
-     * BW12 ('K') and BW32 ('L') are the two tiers this rule calls low, with the
+     * <p>BW12 ('K') and BW32 ('L') are the two tiers this rule calls low, with the
      * U flag a peer publishes when it never answered a handshake.
      */
     @Test
@@ -89,7 +89,7 @@ public class BanlistPolicyDecisionTest {
     }
 
     /**
-     * A peer that publishes no reachability flag at all counts as unreachable:
+     * <p>A peer that publishes no reachability flag at all counts as unreachable:
      * the transports read a missing R as the same finding as the U flag, and
      * every ban site has always read it that way.
      */
@@ -99,7 +99,7 @@ public class BanlistPolicyDecisionTest {
         assertTrue(Banlist.isLowTierUnreachable("DL"));
     }
 
-    /** A low tier peer that says it is reachable is not LU. */
+    /** <p>A low tier peer that says it is reachable is not LU. */
     @Test
     public void aReachableLowTierPeerIsNotLu() {
         assertFalse(Banlist.isLowTierUnreachable("DKR"));
@@ -107,7 +107,7 @@ public class BanlistPolicyDecisionTest {
     }
 
     /**
-     * The tiers above BW32 are not low, so a peer that is merely slow and
+     * <p>The tiers above BW32 are not low, so a peer that is merely slow and
      * firewalled is not banned by this rule. ParticipatingThrottler's low-share
      * test is deliberately wider than this one, and stays wider.
      */
@@ -122,7 +122,7 @@ public class BanlistPolicyDecisionTest {
     }
 
     /**
-     * Publishing both reachability flags is contradictory, which is the other
+     * <p>Publishing both reachability flags is contradictory, which is the other
      * predicate's business; here the U flag is present, so this rule reads the
      * peer as unreachable.
      */
@@ -131,14 +131,14 @@ public class BanlistPolicyDecisionTest {
         assertTrue(Banlist.isLowTierUnreachable("DKUR"));
     }
 
-    /** A peer that takes no transit is still judged on its tier, not on G. */
+    /** <p>A peer that takes no transit is still judged on its tier, not on G. */
     @Test
     public void theNoTunnelsFlagDoesNotMakeAPeerLowTier() {
         assertFalse(Banlist.isLowTierUnreachable("DGU"));
         assertTrue(Banlist.isLowTierUnreachable("DGKU"));
     }
 
-    /** No capability string at all cannot match a rule about capabilities. */
+    /** <p>No capability string at all cannot match a rule about capabilities. */
     @Test
     public void missingCapabilitiesAreNotLu() {
         assertFalse(Banlist.isLowTierUnreachable(null));
@@ -146,7 +146,7 @@ public class BanlistPolicyDecisionTest {
     }
 
     /**
-     * The tier letters are the ones the Router constants define. 'L' is the
+     * <p>The tier letters are the ones the Router constants define. 'L' is the
      * BW32 capability, and it is also the "L" tier string
      * RouterInfo.getBandwidthTier() returns for the same peer, which is how the
      * data store used to reach the same peer by a different spelling.

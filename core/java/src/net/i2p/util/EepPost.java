@@ -17,7 +17,7 @@ import net.i2p.data.Base32;
 import net.i2p.data.DataHelper;
 
 /**
- * Extends EepGet for POST.
+ * <p>Extends EepGet for POST.
  * Adapted from old jrandom EepPost, removed 2012 as unused.
  * Ref: RFC 7578.
  *
@@ -26,15 +26,15 @@ import net.i2p.data.DataHelper;
 @SuppressWarnings("PMD.CloseResource")
 public class EepPost extends EepGet {
 
-    /** Line ending in an HTTP header. */
+    /** <p>Line ending in an HTTP header. */
     private static final String CRLF = "\r\n";
-    /** The header line ending, as bytes. */
+    /** <p>The header line ending, as bytes. */
     private static final byte[] CRLFB = DataHelper.getASCII(CRLF);
-    /** Most of a POST body kept in memory, in bytes. */
+    /** <p>Most of a POST body kept in memory, in bytes. */
     private static final int PROP_MAX_POST_PAYLOAD_RAM = 32 * 1024;
 
     /**
-     * Constructor for a POST session. The post body is supplied later by one of
+     * <p>Constructor for a POST session. The post body is supplied later by one of
      * the {@link #post} methods; fetch() is not supported.
      *
      * @param ctx the app context
@@ -49,6 +49,7 @@ public class EepPost extends EepGet {
     }
 
     /**
+     * <p>
      * Submit an HTTP POST to the given URL (using the proxy if specified), uploading the given fields.
      * If the field's value is a File object, then that file is uploaded, and if the field's value is
      * a String object, the value is posted for that particular field.
@@ -128,7 +129,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * In-memory, not for large POSTs.
+     * <p>In-memory, not for large POSTs.
      *
      * @param contentType the value for the Content-Type header
      * @param data the post body, must not be empty
@@ -145,7 +146,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * In-memory, not for large POSTs.
+     * <p>In-memory, not for large POSTs.
      *
      * @param contentType the value for the Content-Type header
      * @param data the post body, must not be empty
@@ -162,7 +163,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * For large POSTs.
+     * <p>For large POSTs.
      *
      * @param contentType the value for the Content-Type header
      * @param data the post body, must be a regular file and not empty
@@ -178,7 +179,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Not supported, use post() instead.
+     * <p>Not supported, use post() instead.
      *
      * @throws UnsupportedOperationException always; this class posts only
      */
@@ -188,7 +189,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Not supported, use post() instead.
+     * <p>Not supported, use post() instead.
      *
      * @throws UnsupportedOperationException always; this class posts only
      */
@@ -198,7 +199,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Not supported, use post() instead.
+     * <p>Not supported, use post() instead.
      *
      * @throws UnsupportedOperationException always; this class posts only
      */
@@ -208,7 +209,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Adapted from old jrandom EepPost.
+     * <p>Adapted from old jrandom EepPost.
      *
      * @param out the StringBuilder the urlencoded body is appended to
      * @param fields field names mapped to values, stringified with toString()
@@ -226,7 +227,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Multipart
+     * <p>Multipart
      * Adapted from old jrandom EepPost.
      *
      * @param out the stream the multipart body is written to
@@ -248,7 +249,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Adapted from old jrandom EepPost.
+     * <p>Adapted from old jrandom EepPost.
      *
      * @param out the StringBuilder the name=value pair is appended to
      * @param field the field name, spaces replaced with '+'
@@ -262,7 +263,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Multipart
+     * <p>Multipart
      * Adapted from old jrandom EepPost.
      *
      * @param out the stream the part is written to
@@ -279,7 +280,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Multipart
+     * <p>Multipart
      * Adapted from old jrandom EepPost.
      *
      * @param out the stream the part is written to
@@ -300,7 +301,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Adapted from old jrandom EepPost.
+     * <p>Adapted from old jrandom EepPost.
      * @return a fresh random multipart boundary, base32 encoded
      */
     private String getSeparator() {
@@ -310,7 +311,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Command-line entry point for EepPost. See {@link #usage()} for the full option list.
+     * <p>Command-line entry point for EepPost. See {@link #usage()} for the full option list.
      * <p>
      * Usage: eeppost [-p 127.0.0.1:4444 | -c] [-n #retries] [-o outputFile]
      * [-s key=value] | [-f key=file] url
@@ -456,7 +457,7 @@ public class EepPost extends EepGet {
     }
 
     /**
-     * Usage text for the command-line entry point. Every option accepted by
+     * <p>Usage text for the command-line entry point. Every option accepted by
      * {@link #main} must appear here, with the defaults main() actually uses.
      *
      * @return the help text

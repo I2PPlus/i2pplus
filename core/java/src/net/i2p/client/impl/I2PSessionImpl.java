@@ -82,7 +82,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * Implementation of an I2P session running over TCP.  This class is NOT thread safe -
+ * <p>Implementation of an I2P session running over TCP.  This class is NOT thread safe -
  * only one thread should send messages at any given time
  * <p>
  * Public only for {@link #clearCache()}.
@@ -93,189 +93,189 @@ import net.i2p.util.VersionComparator;
  */
 @SuppressWarnings("PMD.CloseResource")
 public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2CPMessageEventListener {
-    /** Logger for this session. */
+    /** <p>Logger for this session. */
     protected final Log _log;
-    /** Our destination. */
+    /** <p>Our destination. */
     private final Destination _myDestination;
-    /** Private key for decryption. */
+    /** <p>Private key for decryption. */
     private PrivateKey _privateKey;
-    /** Private key for signing. */
+    /** <p>Private key for signing. */
     private SigningPrivateKey _signingPrivateKey;
-    /** Configuration options. */
+    /** <p>Configuration options. */
     private final Properties _options;
-    /** This session's ID. */
+    /** <p>This session's ID. */
     private volatile SessionId _sessionId;
-    /** Currently granted lease set, or null. */
+    /** <p>Currently granted lease set, or null. */
     protected volatile LeaseSet _leaseSet;
-    /** When the offline lease set expires. */
+    /** <p>When the offline lease set expires. */
     private long _offlineExpiration;
-    /** Signature for the offline lease set. */
+    /** <p>Signature for the offline lease set. */
     private Signature _offlineSignature;
-    /** Transient signing public key for offline signatures. */
+    /** <p>Transient signing public key for offline signatures. */
     protected SigningPublicKey _transientSigningPublicKey;
-    /** When the lease set was last signed for LS2. */
+    /** <p>When the lease set was last signed for LS2. */
     private AtomicLong _lastLS2SignTime;
 
-    /** The registered subsessions. */
+    /** <p>The registered subsessions. */
     private final List<SubSession> _subsessions;
-    /** The established subsessions by id. */
+    /** <p>The established subsessions by id. */
     private final ConcurrentHashMap<SessionId, SubSession> _subsessionMap;
-    /** Lock guarding the subsession lists. */
+    /** <p>Lock guarding the subsession lists. */
     private final Object _subsessionLock = new Object();
-    /** Router version that first supported subsessions. */
+    /** <p>Router version that first supported subsessions. */
     private static final String MIN_SUBSESSION_VERSION = "0.9.21";
-    /** Whether the router supports subsessions. */
+    /** <p>Whether the router supports subsessions. */
     private volatile boolean _routerSupportsSubsessions;
 
-    /** Hostname of router - will be null if in RouterContext. */
+    /** <p>Hostname of router - will be null if in RouterContext. */
     protected final String _hostname;
-    /** Port number of router - will be 0 if in RouterContext. */
+    /** <p>Port number of router - will be 0 if in RouterContext. */
     protected final int _portNum;
-    /** Socket for communication. */
+    /** <p>Socket for communication. */
     protected volatile Socket _socket;
-    /** Reader that always searches for messages. */
+    /** <p>Reader that always searches for messages. */
     protected volatile I2CPMessageReader _reader;
-    /** Writer message queue. */
+    /** <p>Writer message queue. */
     protected volatile ClientWriterRunner _writer;
 
     /**
-     * Used for internal connections to the router.
+     * <p>Used for internal connections to the router.
      * If this is set, _socket and _writer will be null.
      *
      * @since 0.8.3
      */
     protected I2CPMessageQueue _queue;
 
-    /** Where session events are sent. */
+    /** <p>Where session events are sent. */
     protected volatile I2PSessionListener _sessionListener;
 
-    /** Class that generates new messages. */
+    /** <p>Class that generates new messages. */
     protected final I2CPMessageProducer _producer;
-    /** Map of Long--&gt; MessagePayloadMessage. */
+    /** <p>Map of Long--&gt; MessagePayloadMessage. */
     protected Map<Long, MessagePayloadMessage> _availableMessages;
 
-    /** Hashes of lookups we are waiting for. */
+    /** <p>Hashes of lookups we are waiting for. */
     protected final LinkedBlockingQueue<LookupWaiter> _pendingLookups = new LinkedBlockingQueue<>();
-    /** Counter handing out lookup ids. */
+    /** <p>Counter handing out lookup ids. */
     private final AtomicInteger _lookupID = new AtomicInteger();
-    /** Lock for bandwidth limit updates. */
+    /** <p>Lock for bandwidth limit updates. */
     protected final Object _bwReceivedLock = new Object();
-    /** Current bandwidth limits. */
+    /** <p>Current bandwidth limits. */
     protected volatile int[] _bwLimits;
-    /** The router's version string. */
+    /** <p>The router's version string. */
     private volatile String _routerVersion;
-    /** Short hash of the local destination. */
+    /** <p>Short hash of the local destination. */
     private volatile String _shortHash;
 
-    /** Handler map for I2CP message types. */
+    /** <p>Handler map for I2CP message types. */
     protected final I2PClientMessageHandlerMap _handlerMap;
 
-    /** App context, kept separate so we can get rid of singletons. */
+    /** <p>App context, kept separate so we can get rid of singletons. */
     protected final I2PAppContext _context;
 
-    /** Monitor for waiting until a lease set has been granted. */
+    /** <p>Monitor for waiting until a lease set has been granted. */
     protected final Object _leaseSetWait = new Object();
 
-    /** The message describing the last session error. */
+    /** <p>The message describing the last session error. */
     private String _errorMessage;
-    /** Why the session failed, if it did. */
+    /** <p>Why the session failed, if it did. */
     private Throwable _errorCause;
 
     /**
-     * Session state enumeration.
+     * <p>Session state enumeration.
      *
      * @since 0.9.8
      */
     protected enum State {
         /**
-         * Not yet connected.
+         * <p>Not yet connected.
          * @since 0.9.20
          */
         INIT,
-        /** Connection in progress. */
+        /** <p>Connection in progress. */
         OPENING,
         /**
-         * Date received from router.
+         * <p>Date received from router.
          * @since 0.9.11
          */
         GOTDATE,
-        /** Session is open. */
+        /** <p>Session is open. */
         OPEN,
-        /** Session is closing. */
+        /** <p>Session is closing. */
         CLOSING,
-        /** Session is closed. */
+        /** <p>Session is closed. */
         CLOSED
     }
 
-    /** States counted as closed. */
+    /** <p>States counted as closed. */
     private static final Set<State> STATES_CLOSED = EnumSet.of(State.INIT, State.CLOSED);
-    /** States counted as opening. */
+    /** <p>States counted as opening. */
     private static final Set<State> STATES_OPENING = EnumSet.of(State.INIT, State.OPENING);
-    /** States counted as closed or opening. */
+    /** <p>States counted as closed or opening. */
     private static final Set<State> STATES_CLOSED_OR_OPENING = EnumSet.of(State.INIT, State.CLOSED, State.OPENING);
-    /** States counted as closed or closing. */
+    /** <p>States counted as closed or closing. */
     private static final Set<State> STATES_CLOSED_OR_CLOSING = EnumSet.of(State.INIT, State.CLOSED, State.CLOSING);
-    /** Current session state. */
+    /** <p>Current session state. */
     protected State _state = State.INIT;
-    /** Lock for state transitions. */
+    /** <p>Lock for state transitions. */
     protected final Object _stateLock = new Object();
 
     /**
-     * Thread that we tell when new messages are available, who then tells us
+     * <p>Thread that we tell when new messages are available, who then tells us
      * to fetch them.  The point of this is so that the fetch doesn't block the
      * reading of other messages (in turn, potentially leading to deadlock).
      */
     protected AvailabilityNotifier _availabilityNotifier;
 
-    /** When the session last sent or received. */
+    /** <p>When the session last sent or received. */
     private AtomicLong _lastActivity;
-    /** Whether the session is in reduced functionality mode. */
+    /** <p>Whether the session is in reduced functionality mode. */
     private volatile boolean _isReduced;
-    /** Whether fast receive was requested. */
+    /** <p>Whether fast receive was requested. */
     private final boolean _fastReceive;
     /**
-     * Milliseconds a send waits for room in the write queue when it is full.
+     * <p>Milliseconds a send waits for room in the write queue when it is full.
      * The wait is a park, and a caller that holds a lock across the send is
      * blocked for the whole of it, so the bound is settable rather than fixed.
      *
      * @since 0.9.72+
      */
     private final long _sendQueueTimeout;
-    /** Whether the router supports fast receive. */
+    /** <p>Whether the router supports fast receive. */
     private volatile boolean _routerSupportsFastReceive;
-    /** Whether the router supports host lookups. */
+    /** <p>Whether the router supports host lookups. */
     private volatile boolean _routerSupportsHostLookup;
-    /** Whether the router supports LS2. */
+    /** <p>Whether the router supports LS2. */
     private volatile boolean _routerSupportsLS2;
-    /** Whether the router returns blinding info. */
+    /** <p>Whether the router returns blinding info. */
     private volatile boolean _routerSupportsBlindingInfo;
 
-    /** Listeners for tunnel status changes (tunnel failures and removals). */
+    /** <p>Listeners for tunnel status changes (tunnel failures and removals). */
     protected final Set<TunnelStatusListener> _tunnelStatusListeners = new CopyOnWriteArraySet<>();
 
-    /** Maximum size of the lookup cache. */
+    /** <p>Maximum size of the lookup cache. */
     protected static final int CACHE_MAX_SIZE = SystemVersion.isSlow() ? 64 : 256;
     /**
-     * Cache of Destination lookups, keyed by a Hash or a String.
+     * <p>Cache of Destination lookups, keyed by a Hash or a String.
      * <p>
      * Since 0.9.11 the key may be a String as well as a Hash.
      *
      * @since 0.8.9
      */
     private static final Map<Object, Destination> _lookupCache = new LHMCache<>(CACHE_MAX_SIZE);
-    /** Router version that first supported host lookups. */
+    /** <p>Router version that first supported host lookups. */
     private static final String MIN_HOST_LOOKUP_VERSION = "0.9.11";
-    /** Cached failure result for lookups. */
+    /** <p>Cached failure result for lookups. */
     private static final LookupResult LOOKUP_FAILURE = new LkupResult(LookupResult.RESULT_FAILURE, null);
 
     /**
-     * Use Unix domain socket (or similar) to connect to a router.
+     * <p>Use Unix domain socket (or similar) to connect to a router.
      *
      * @since 0.9.14
      */
     protected static final String PROP_DOMAIN_SOCKET = "i2cp.domainSocket";
     /**
-     * Milliseconds a send waits for room in the write queue when it is full,
+     * <p>Milliseconds a send waits for room in the write queue when it is full,
      * before the send fails. A caller that holds a lock across the send blocks
      * everyone waiting on that lock for the whole of the wait, so the bound has
      * to be settable. 0 fails at once when the queue is full.
@@ -283,19 +283,19 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
      * @since 0.9.72+
      */
     protected static final String PROP_SEND_QUEUE_TIMEOUT = "i2cp.sendQueueTimeout";
-    /** Usage quota checks run every 1 minute. */
+    /** <p>Usage quota checks run every 1 minute. */
     private static final long VERIFY_USAGE_TIME = (long) 60*1000;
-    /** The default wait for send capacity is 10 seconds. */
+    /** <p>The default wait for send capacity is 10 seconds. */
     private static final long DEFAULT_SEND_WAIT = (long) 10*1000;
-    /** Router version that first supported fast receive. */
+    /** <p>Router version that first supported fast receive. */
     private static final String MIN_FAST_VERSION = "0.9.30";
-    /** Router version that first supported LS2. */
+    /** <p>Router version that first supported LS2. */
     private static final String MIN_LS2_VERSION = "0.9.38";
-    /** Router version that first returned blinding info. */
+    /** <p>Router version that first returned blinding info. */
     private static final String MIN_BLINDINFO_VERSION = "0.9.43";
 
     /**
-     * Update the router version and related feature support flags.
+     * <p>Update the router version and related feature support flags.
      *
      * @param routerVersion as rcvd in the SetDateMessage, may be null for very old routers
      */
@@ -317,16 +317,16 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         }
     }
 
-    /** Default I2CP listen port. */
+    /** <p>Default I2CP listen port. */
     public static final int LISTEN_PORT = I2PClient.DEFAULT_LISTEN_PORT;
 
-    /** Receive buffer size. */
+    /** <p>Receive buffer size. */
     private static final int BUF_SIZE = SystemVersion.isSlow() ? 32*1024 : 128*1024;
-    /** Dummy session ID for messages before a real session is established. */
+    /** <p>Dummy session ID for messages before a real session is established. */
     static final SessionId DUMMY_SESSION = new SessionId(65535);
 
     /**
-     * For extension by SimpleSession (no dest).
+     * <p>For extension by SimpleSession (no dest).
      *
      * @param context the I2P app context
      * @param options session configuration options
@@ -337,7 +337,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * For extension by SubSession via {@link I2PSessionMuxedImpl} and I2PSessionImpl2.
+     * <p>For extension by SubSession via {@link I2PSessionMuxedImpl} and I2PSessionImpl2.
      *
      * @param primary the muxed session sharing this session's context, handlers and producer
      * @param destKeyStream stream containing the private key data,
@@ -356,7 +356,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Basic setup of the session's final fields.
+     * <p>Basic setup of the session's final fields.
      *
      * @param context the app context
      * @param options the session options
@@ -404,7 +404,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Create a new session, reading the Destination, PrivateKey, and SigningPrivateKey
+     * <p>Create a new session, reading the Destination, PrivateKey, and SigningPrivateKey
      * from the destKeyStream, and using the specified options to connect to the router
      * <p>
      * As of 0.9.19, defaults in options are honored.
@@ -427,7 +427,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Router must be connected or was connected... for now.
+     * <p>Router must be connected or was connected... for now.
      *
      * @param privateKeyStream null for transient, if non-null must have same encryption keys as primary session
      * @param opts subsession options if any, may be null
@@ -459,7 +459,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * No-op, this session has no subsessions.
+     * <p>No-op, this session has no subsessions.
      *
      * @since 0.9.21
      */
@@ -479,7 +479,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * List of subsessions, non-null, does not include the primary session.
+     * <p>List of subsessions, non-null, does not include the primary session.
      * @return the subsessions, in registration order
      * @since 0.9.21
      */
@@ -489,7 +489,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Parse the config for anything we know about.
+     * <p>Parse the config for anything we know about.
      * Also fill in the authorization properties if missing.
      *
      * @param opts the caller-supplied session options, copied and augmented
@@ -515,7 +515,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Minutes to wait for the first lease set during connect, from the session options if
+     * <p>Minutes to wait for the first lease set during connect, from the session options if
      * set there, else from the router options, else the 1 hour default.
      *
      * @return minutes, at least 1
@@ -527,7 +527,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Parse the tunnel build timeout, shared with the instance method and tests.
+     * <p>Parse the tunnel build timeout, shared with the instance method and tests.
      * Invalid or non-positive values fall back to the 1 hour default.
      *
      * @param sessionValue per-session option value, or null
@@ -551,7 +551,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Milliseconds a send waits for room in the write queue when it is full,
+     * <p>Milliseconds a send waits for room in the write queue when it is full,
      * from the session options if set there, else the client context, else the
      * 10 second default. The wait is a park, and a caller that holds a lock
      * across the send is blocked for the whole of it, so the bound is settable.
@@ -578,7 +578,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * I2CP host from the config.
+     * <p>I2CP host from the config.
      *
      * @return configured host name, or a placeholder for logging if not applicable
      * @since 0.9.7 was in {@link #loadConfig(Properties)}
@@ -592,7 +592,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * I2CP port from the config.
+     * <p>I2CP port from the config.
      *
      * @return configured port, 0 if not applicable, or {@link #LISTEN_PORT} if unparseable
      * @since 0.9.7 was in loadConfig()
@@ -613,7 +613,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Save some memory, don't pass along the pointless properties.
+     * <p>Save some memory, don't pass along the pointless properties.
      * As of 0.9.19, defaults from options will be promoted to real values in rv.
      *
      * @param options the properties to filter, system and disallowed streaming
@@ -660,7 +660,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Check if a streaming property should be allowed through the filter.
+     * <p>Check if a streaming property should be allowed through the filter.
      * These are known-good streaming options that should be passed to the router.
      *
      * @param key the property key
@@ -681,7 +681,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Update the tunnel and bandwidth settings.
+     * <p>Update the tunnel and bandwidth settings.
      *
      * @since 0.8.4
      */
@@ -694,7 +694,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Does this session support fast receive?
+     * <p>Does this session support fast receive?
      *
      * @return true if fast receive is supported
      * @since 0.9.4
@@ -702,7 +702,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public boolean getFastReceive() {return _fastReceive && _routerSupportsFastReceive;}
 
     /**
-     * Does this session support LS2?
+     * <p>Does this session support LS2?
      *
      * @return true if LS2 is supported
      * @since 0.9.38
@@ -710,7 +710,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public boolean supportsLS2() {return _routerSupportsLS2;}
 
     /**
-     * Lease set published by this session.
+     * <p>Lease set published by this session.
      *
      * @param ls the lease set to publish, or null to withdraw the current one
      */
@@ -729,7 +729,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Current lease set published by this session.
+     * <p>Current lease set published by this session.
      * Each lease in the lease set corresponds to one inbound tunnel allocated
      * to this session by the router, so the lease count is the number of
      * active inbound tunnels for this destination.
@@ -739,7 +739,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public LeaseSet getLeaseSet() {return _leaseSet;}
 
     /**
-     * Change the session state.
+     * <p>Change the session state.
      *
      * @param state the new state to move to, waking any waiter blocked on a state change
      */
@@ -752,7 +752,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Load up the destKeyFile for our Destination, PrivateKey, and SigningPrivateKey.
+     * <p>Load up the destKeyFile for our Destination, PrivateKey, and SigningPrivateKey.
      * As of 0.9.38, loads the offline data also. See PrivateKeyFile.
      * <p>
      * This does NOT validate consistency of the destKeyStream,
@@ -790,7 +790,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Does this session have offline and transient keys?
+     * <p>Does this session have offline and transient keys?
      *
      * @return true if the session was created from an offline-signed destination
      * @since 0.9.38
@@ -799,7 +799,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public boolean isOffline() {return _offlineSignature != null;}
 
     /**
-     * Java time (ms) or 0 if not initialized or does not have offline keys.
+     * <p>Java time (ms) or 0 if not initialized or does not have offline keys.
      * @return the expiry time, or 0 when unavailable
      * @since 0.9.38
      */
@@ -807,7 +807,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public long getOfflineExpiration() {return _offlineExpiration;}
 
     /**
-     * Null on error or if not initialized or does not have offline keys.
+     * <p>Null on error or if not initialized or does not have offline keys.
      * @return the signature, or null when unavailable
      * @since 0.9.38
      */
@@ -815,7 +815,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public Signature getOfflineSignature() {return _offlineSignature;}
 
     /**
-     * Null on error or if not initialized or does not have offline keys.
+     * <p>Null on error or if not initialized or does not have offline keys.
      * @return the signature, or null when unavailable
      * @since 0.9.38
      */
@@ -823,7 +823,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public SigningPublicKey getTransientSigningPublicKey() {return _transientSigningPublicKey;}
 
     /**
-     * Connect to the router and establish a session.  This call blocks until
+     * <p>Connect to the router and establish a session.  This call blocks until
      * a session is granted.
      * <p>
      * Should be threadsafe, other threads will block until complete.
@@ -1011,7 +1011,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Wait for a SetDate response from the router.
+     * <p>Wait for a SetDate response from the router.
      *
      * @throws InterruptedException if the calling thread is interrupted while waiting
      * @throws IOException on I/O error
@@ -1037,7 +1037,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Pull the unencrypted data from the message that we've already prefetched and
+     * <p>Pull the unencrypted data from the message that we've already prefetched and
      * notified the user that its available.
      *
      * @return the data, or null on error
@@ -1060,7 +1060,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Throw away the received message, we don't want it.
+     * <p>Throw away the received message, we don't want it.
      * Use instead of {@link #receiveMessage} to avoid gunzip overhead.
      *
      * @since 0.9.71
@@ -1070,7 +1070,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Report abuse with regards to the given messageId.
+     * <p>Report abuse with regards to the given messageId.
      */
     @Override
     public void reportAbuse(int msgId, int severity) throws I2PSessionException {
@@ -1079,7 +1079,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Receive a message status update.
+     * <p>Receive a message status update.
      *
      * @param msgId the message ID
      * @param nonce router-assigned value identifying the request the update belongs to
@@ -1088,7 +1088,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public abstract void receiveStatus(int msgId, long nonce, int status);
 
     /**
-     * Receive a payload message and let the app know its available.
+     * <p>Receive a payload message and let the app know its available.
      *
      * @param msg the payload message
      */
@@ -1109,7 +1109,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Fire up a periodic task to check for unclaimed messages.
+     * <p>Fire up a periodic task to check for unclaimed messages.
      *
      * @since 0.9.1
      */
@@ -1118,14 +1118,14 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Check for unclaimed messages, without wastefully setting a timer for each
+     * <p>Check for unclaimed messages, without wastefully setting a timer for each
      * message. Just copy all unclaimed ones and check some time later.
      */
     private class VerifyUsage extends SimpleTimer2.TimedEvent {
-        /** Message ids whose usage needs checking. */
+        /** <p>Message ids whose usage needs checking. */
         private final List<Long> toCheck = new ArrayList<>();
 
-        /** Prepares the periodic usage quota check. */
+        /** <p>Prepares the periodic usage quota check. */
         public VerifyUsage() {
             super(_context.simpleTimer2(), VERIFY_USAGE_TIME);
         }
@@ -1148,19 +1148,19 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * This notifies the client of payload messages.
+     * <p>This notifies the client of payload messages.
      * Needs work.
      */
     protected class AvailabilityNotifier implements Runnable {
-        /** Message ids waiting for a send slot. */
+        /** <p>Message ids waiting for a send slot. */
         private final List<Long> _pendingIds;
-        /** Sizes of the messages waiting for a send slot. */
+        /** <p>Sizes of the messages waiting for a send slot. */
         private final List<Integer> _pendingSizes;
-        /** Whether the sender thread should keep running. */
+        /** <p>Whether the sender thread should keep running. */
         private volatile boolean _alive;
 
         /**
-         * Creates the notifier with its pending queues empty; ids and sizes are
+         * <p>Creates the notifier with its pending queues empty; ids and sizes are
          * queued by {@link #available} and drained by the run loop.
          */
         public AvailabilityNotifier() {
@@ -1168,7 +1168,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
             _pendingSizes = new ArrayList<>(2);
         }
 
-        /** Stop notifying. */
+        /** <p>Stop notifying. */
         public void stopNotifying() {
             _alive = false;
             synchronized (AvailabilityNotifier.this) {
@@ -1177,7 +1177,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         }
 
         /**
-         * Notify that a message is available.
+         * <p>Notify that a message is available.
          *
          * @param msgId the message ID
          * @param size the unencrypted payload length in bytes
@@ -1228,7 +1228,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * The I2CPMessageEventListener callback.
+     * <p>The I2CPMessageEventListener callback.
      * Receive notification of some I2CP message and handle it if possible.
      * <p>
      * We route the message based on message type AND session ID.
@@ -1325,7 +1325,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * The I2CPMessageEventListener callback.
+     * <p>The I2CPMessageEventListener callback.
      * Receive notification of an error reading the I2CP stream.
      * As of 0.9.41, does NOT call sessionlistener.{@link #disconnected},
      * the I2CPMessageReader will call disconnected() also.
@@ -1339,14 +1339,14 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Retrieve the destination of the session.
+     * <p>Retrieve the destination of the session.
      * @return the my destination
      */
     @Override
     public Destination getMyDestination() {return _myDestination;}
 
     /**
-     * Retrieve the decryption PrivateKey.
+     * <p>Retrieve the decryption PrivateKey.
      *
      * @deprecated this key is unused
      * @return the decryption key
@@ -1356,7 +1356,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public PrivateKey getDecryptionKey() {return _privateKey;}
 
     /**
-     * Retrieve the signing SigningPrivateKey.
+     * <p>Retrieve the signing SigningPrivateKey.
      * As of 0.9.38, this will be the transient key if offline signed.
      * @return the private key
      */
@@ -1364,14 +1364,14 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public SigningPrivateKey getPrivateKey() {return _signingPrivateKey;}
 
     /**
-     * Retrieve the helper that generates I2CP messages.
+     * <p>Retrieve the helper that generates I2CP messages.
      *
      * @return the I2CP message producer
      */
     I2CPMessageProducer getProducer() {return _producer;}
 
     /**
-     * For Subsessions.
+     * <p>For Subsessions.
      *
      * @return the I2CP message handler map
      * @since 0.9.21
@@ -1379,7 +1379,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     I2PClientMessageHandlerMap getHandlerMap() {return _handlerMap;}
 
     /**
-     * For Subsessions.
+     * <p>For Subsessions.
      *
      * @return the I2P app context
      * @since 0.9.21
@@ -1387,7 +1387,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     I2PAppContext getContext() {return _context;}
 
     /**
-     * Retrieve the configuration options, filtered.
+     * <p>Retrieve the configuration options, filtered.
      * All defaults passed in via constructor have been promoted to the primary map.
      * Reflects updates applied via {@link #updateOptions(Properties)}, including
      * router-side reconfiguration, so the effective tunnel quantity settings for
@@ -1399,19 +1399,19 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public Properties getOptions() {return _options;}
 
     /**
-     * Retrieve the session's ID.
+     * <p>Retrieve the session's ID.
      *
      * @return null if unset
      */
     SessionId getSessionId() {return _sessionId;}
     /**
-     * Session ID assigned by the router.
+     * <p>Session ID assigned by the router.
      * @param id the session ID to set
      */
     void setSessionId(SessionId id) {_sessionId = id;}
 
     /**
-     * The published timestamp of the last LS2 we signed.
+     * <p>The published timestamp of the last LS2 we signed.
      *
      * @return 0 if never
      * @since 0.9.64
@@ -1419,19 +1419,19 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     long getLastLS2SignTime() {return _lastLS2SignTime.get();}
 
     /**
-     * The published timestamp of the last LS2 we signed.
+     * <p>The published timestamp of the last LS2 we signed.
      *
      * @param now the timestamp to set
      * @since 0.9.64
      */
     void setLastLS2SignTime(long now) {_lastLS2SignTime.set(now);}
 
-    /** Configure the listener. */
+    /** <p>Configure the listener. */
     @Override
     public void setSessionListener(I2PSessionListener lsnr) {_sessionListener = lsnr;}
 
     /**
-     * Has the session been closed (or not yet connected)?
+     * <p>Has the session been closed (or not yet connected)?
      * False when open and during transitions. Synchronized.
      * @return true if the session is closed or not yet connected
      */
@@ -1443,7 +1443,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Throws I2PSessionException if uninitialized, closed or closing.
+     * <p>Throws I2PSessionException if uninitialized, closed or closing.
      * Blocks if opening.
      *
      * @throws I2PSessionException if not open
@@ -1477,7 +1477,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Deliver an I2CP message to the router
+     * <p>Deliver an I2CP message to the router
      * As of 0.9.3, may block for several seconds if the write queue to the router is full.
      *
      * @param message the I2CP message to send
@@ -1489,7 +1489,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Deliver an I2CP message to the router.
+     * <p>Deliver an I2CP message to the router.
      * Does NOT check state. Call only from connect() or other methods that need to
      * send messages when not in OPEN state.
      *
@@ -1513,7 +1513,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Pass off the error to the listener
+     * <p>Pass off the error to the listener
      * Misspelled, oh well.
      * Calls sessionlistener.errorOccurred().
      *
@@ -1539,7 +1539,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Tear down the session, and do NOT reconnect.
+     * <p>Tear down the session, and do NOT reconnect.
      * <p>
      * Blocks if session has not been fully started.
      */
@@ -1547,7 +1547,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public void destroySession() {destroySession(true);}
 
     /**
-     * Tear down the session, and do NOT reconnect.
+     * <p>Tear down the session, and do NOT reconnect.
      * <p>
      * Will interrupt an open in progress.
      * Calls sessionlistener.disconnected().
@@ -1598,7 +1598,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Close the socket carefully.
+     * <p>Close the socket carefully.
      */
     private void closeSocket() {
         if (_log.shouldInfo()) {_log.info(getPrefix() + "-> Closing the socket");}
@@ -1622,7 +1622,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Close the socket carefully.
+     * <p>Close the socket carefully.
      * Caller must change state.
      */
     private void locked_closeSocket() {
@@ -1639,7 +1639,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * The I2CPMessageEventListener callback.
+     * <p>The I2CPMessageEventListener callback.
      * Receive notification that the I2CP connection was disconnected.
      * Calls sessionlistener.disconnected().
      *
@@ -1649,7 +1649,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     public void disconnected(I2CPMessageReader reader) {disconnect();}
 
     /**
-     * Will interrupt a connect in progress.
+     * <p>Will interrupt a connect in progress.
      * Calls sessionlistener.disconnected().
      */
     protected void disconnect() {
@@ -1677,19 +1677,19 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         synchronized (_leaseSetWait) {_leaseSetWait.notifyAll();} // break out of wait for initial LS in connect()
     }
 
-    /** The wait between reconnect tries tops out at 320 seconds. */
+    /** <p>The wait between reconnect tries tops out at 320 seconds. */
     private final static int MAX_RECONNECT_DELAY = 320*1000;
-    /** The first reconnect try waits 10 seconds. */
+    /** <p>The first reconnect try waits 10 seconds. */
     private final static int BASE_RECONNECT_DELAY = 10*1000;
 
     /**
-     * Whether the session should attempt reconnection on disconnect.
+     * <p>Whether the session should attempt reconnection on disconnect.
      * @return true if the session should attempt to reconnect
      */
     protected boolean shouldReconnect() {return true;}
 
     /**
-     * Attempt to reconnect to the router.
+     * <p>Attempt to reconnect to the router.
      *
      * @return true if reconnected successfully
      */
@@ -1718,7 +1718,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Try hard to make a decent identifier as this will appear in error logs.
+     * <p>Try hard to make a decent identifier as this will appear in error logs.
      * Returns "name state " with no arrow and no leading space: the subject never
      * owns the `Event -&gt; Result` spine, the message does, so a caller writes
      * {@code getPrefix() + "-> Doing a thing"}. An arrow here doubled the
@@ -1735,7 +1735,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Session name for logging.
+     * <p>Session name for logging.
      *
      * @return the session name
      * @since 0.9.46
@@ -1747,7 +1747,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Append the session name for log messages.
+     * <p>Append the session name for log messages.
      *
      * @param buf the buffer the nickname, or the class name if none is set, is
      *            appended to
@@ -1760,7 +1760,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of DestReplyMessage.
      *
      * @param d non-null
@@ -1780,7 +1780,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of DestReplyMessage.
      *
      * @param h non-null
@@ -1797,7 +1797,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Clear out all pending lookups and bw limit requests.
+     * <p>Clear out all pending lookups and bw limit requests.
      *
      * @since 0.9.67
      */
@@ -1821,7 +1821,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of HostReplyMessage.
      *
      * @param nonce the lookup nonce
@@ -1854,7 +1854,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Called by the message handler
+     * <p>Called by the message handler
      * on reception of HostReplyMessage.
      *
      * @param nonce the lookup nonce
@@ -1880,7 +1880,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Called by the message handler.
+     * <p>Called by the message handler.
      *
      * @param limits the bandwidth limits
      */
@@ -1893,42 +1893,42 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Simple object to wait for lookup replies.
+     * <p>Simple object to wait for lookup replies.
      *
      * @since 0.8.3
      */
     private static class LookupWaiter {
-        /** The request (Hash mode). */
+        /** <p>The request (Hash mode). */
         public final Hash hash;
-        /** The request (String mode). */
+        /** <p>The request (String mode). */
         public final String name;
-        /** The request (nonce mode). */
+        /** <p>The request (nonce mode). */
         public final long nonce;
-        /** The reply; synchronized on this. */
+        /** <p>The reply; synchronized on this. */
         public Destination destination;
         /**
-         * The return code; sync on this.
+         * <p>The return code; sync on this.
          *
          * @since 0.9.43
          */
         public int code;
 
         /**
-         * The callback.
+         * <p>The callback.
          *
          * @since 0.9.67
          */
         public final LookupCallback callback;
 
         /**
-         * Waits for one destination lookup.
+         * <p>Waits for one destination lookup.
          *
          * @param h the destination hash to look up
          */
         public LookupWaiter(Hash h) {this(h, -1);}
 
         /**
-         * Waits for a destination lookup by hash.
+         * <p>Waits for a destination lookup by hash.
          *
          * @param h the hash to look up
          * @param nonce the nonce to match the reply with
@@ -1942,7 +1942,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         }
 
         /**
-         * Waits for a destination lookup by name.
+         * <p>Waits for a destination lookup by name.
          *
          * @param name the local name to look up
          * @param nonce the nonce to match the reply with
@@ -1956,7 +1956,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         }
 
         /**
-         * A completed lookup, for a destination we already have.
+         * <p>A completed lookup, for a destination we already have.
          *
          * @param d the destination, taken as the answer
          * @since 0.9.43
@@ -1970,7 +1970,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         }
 
         /**
-         * Waits for a destination lookup by hash, with a callback.
+         * <p>Waits for a destination lookup by hash, with a callback.
          *
          * @param h the hash to look up
          * @param nonce the nonce to match the reply with
@@ -1985,7 +1985,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         }
 
         /**
-         * Waits for a destination lookup by name, with a callback.
+         * <p>Waits for a destination lookup by name, with a callback.
          *
          * @param name the local name to look up
          * @param nonce the nonce to match the reply with
@@ -2001,7 +2001,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Clear the lookup cache.
+     * <p>Clear the lookup cache.
      *
      * @since 0.9.20
      */
@@ -2010,7 +2010,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Blocking. Waits a max of 10 seconds by default.
+     * <p>Blocking. Waits a max of 10 seconds by default.
      * See lookupDest with maxWait parameter to change.
      * Implemented in 0.8.3 in I2PSessionImpl;
      * previously was available only in {@link I2PSimpleSession}.
@@ -2024,7 +2024,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Blocking. Waits a max of 10 seconds by default.
+     * <p>Blocking. Waits a max of 10 seconds by default.
      *
      * @param maxWait milliseconds to wait for the router's reply before giving up
      * @return null on failure
@@ -2077,7 +2077,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Ask the router to lookup a Destination by host name.
+     * <p>Ask the router to lookup a Destination by host name.
      * Blocking. Waits a max of 10 seconds by default.
      * <p>
      * This only makes sense for a b32 hostname, OR outside router context.
@@ -2100,7 +2100,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Ask the router to lookup a Destination by host name.
+     * <p>Ask the router to lookup a Destination by host name.
      * Blocking. See above for details.
      *
      * @param maxWait milliseconds to wait for the router's reply before giving up
@@ -2115,7 +2115,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Ask the router to lookup a Destination by host name.
+     * <p>Ask the router to lookup a Destination by host name.
      * Blocking. See above for details.
      * Same as {@link #lookupDest} but with a failure code in the return value.
      *
@@ -2138,7 +2138,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Ask the router to lookup a Destination by host name.
+     * <p>Ask the router to lookup a Destination by host name.
      * Blocking. See above for details.
      *
      * @param name the hostname to look up
@@ -2190,7 +2190,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Lookup a Destination by hostname.
+     * <p>Lookup a Destination by hostname.
      * Non-blocking.
      * If the result is cached or there is an immediate failure,
      * the result code will be something other than RESULT_DEFERRED, and the callback will NOT be called.
@@ -2237,7 +2237,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Lookup a Destination by hash.
+     * <p>Lookup a Destination by hash.
      * Non-blocking.
      * If the result is cached or there is an immediate failure,
      * the result code will be something other than RESULT_DEFERRED, and the callback will NOT be called.
@@ -2298,17 +2298,17 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Timeout for async lookup, if the router does not respond.
+     * <p>Timeout for async lookup, if the router does not respond.
      * Should rarely happen.
      *
      * @since 0.9.67
      */
     private class LookupExpiration extends SimpleTimer2.TimedEvent {
-        /** The waiter whose lookup timed out. */
+        /** <p>The waiter whose lookup timed out. */
         private final LookupWaiter w;
 
         /**
-         * Prepares to time out one destination lookup.
+         * <p>Prepares to time out one destination lookup.
          *
          * @param waiter the waiter to expire
          * @param maxWait ms to wait before expiring
@@ -2332,7 +2332,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Blocking. Waits a max of 5 seconds.
+     * <p>Blocking. Waits a max of 5 seconds.
      * But shouldn't take long.
      * Implemented in 0.8.3 in I2PSessionImpl;
      * previously was available only in I2PSimpleSession.
@@ -2356,7 +2356,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Send blinding info to a peer.
+     * <p>Send blinding info to a peer.
      *
      * @since 0.9.43
      */
@@ -2370,7 +2370,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Always valid in RouterContext. Returns null if not yet connected in {@link I2PAppContext}.
+     * <p>Always valid in RouterContext. Returns null if not yet connected in {@link I2PAppContext}.
      *
      * @return null if unknown
      * @since 0.9.46
@@ -2381,7 +2381,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         return _routerVersion;
     }
 
-    /** Update the last activity timestamp. */
+    /** <p>Update the last activity timestamp. */
     protected void updateActivity() {
         _lastActivity.set(_context.clock().now());
         if (_isReduced) {
@@ -2397,15 +2397,15 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * Time of last session activity in milliseconds.
+     * <p>Time of last session activity in milliseconds.
      * @return the last activity timestamp
      */
     public long lastActivity() {return _lastActivity.get();}
 
-    /** Mark the session as reduced. */
+    /** <p>Mark the session as reduced. */
     public void setReduced() {_isReduced = true;}
 
-    /** Starts the thread that closes idle sessions. */
+    /** <p>Starts the thread that closes idle sessions. */
     private void startIdleMonitor() {
         _isReduced = false;
         boolean reduce = Boolean.parseBoolean(_options.getProperty("i2cp.reduceOnIdle"));
@@ -2417,7 +2417,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     }
 
     /**
-     * The session's identity for logging: the short hash of its own destination,
+     * <p>The session's identity for logging: the short hash of its own destination,
      * then the name and state. Trimmed, so a session interpolated as a value -
      * {@code " * Session: " + session} - does not end the log line with a space.
      */

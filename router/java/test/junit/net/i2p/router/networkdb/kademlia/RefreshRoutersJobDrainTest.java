@@ -23,7 +23,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests the visit order {@link RefreshRoutersJob} builds its work queue in.
+ * <p>Tests the visit order {@link RefreshRoutersJob} builds its work queue in.
  * <p>
  * The job drains the queue a few routers at a time across many runs, so the
  * queue is drained from the head, not indexed into - it was an {@code ArrayList}
@@ -50,7 +50,7 @@ public class RefreshRoutersJobDrainTest {
     }
 
     /**
-     * Build the queue from a stubbed netdb.
+     * <p>Build the queue from a stubbed netdb.
      *
      * @param floodfills what getFloodfillPeers() reports, in order
      * @param all what getAllRouters() reports
@@ -73,7 +73,7 @@ public class RefreshRoutersJobDrainTest {
     }
 
     /**
-     * Floodfills go first, in the order the facade lists them, and every known
+     * <p>Floodfills go first, in the order the facade lists them, and every known
      * router appears exactly once - a floodfill counted a second time as an
      * ordinary router would be refreshed twice per cycle.
      *
@@ -101,7 +101,7 @@ public class RefreshRoutersJobDrainTest {
     }
 
     /**
-     * With no floodfills known the queue is still the whole netdb, so a router
+     * <p>With no floodfills known the queue is still the whole netdb, so a router
      * is never skipped just because it is not a floodfill.
      *
      * @throws Exception if the reflective setup in buildQueue() cannot reach
@@ -119,7 +119,7 @@ public class RefreshRoutersJobDrainTest {
     }
 
     /**
-     * An empty netdb must leave nothing to drain rather than an empty queue the
+     * <p>An empty netdb must leave nothing to drain rather than an empty queue the
      * job would then treat as work.
      *
      * @throws Exception if the reflective setup in buildQueue() cannot reach
@@ -132,7 +132,7 @@ public class RefreshRoutersJobDrainTest {
     }
 
     /**
-     * The work queue has to drop its head in constant time. Pinned on the
+     * <p>The work queue has to drop its head in constant time. Pinned on the
      * representation rather than on timing or on which end a call reads: the
      * cost this replaces was a property of the type - an ArrayList drained with
      * remove(0) copied every remaining entry, up to the whole netdb, on every

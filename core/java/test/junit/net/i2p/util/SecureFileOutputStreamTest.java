@@ -13,7 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Verifies that log/config files get 660 (owner+group rw) permissions
+ * <p>Verifies that log/config files get 660 (owner+group rw) permissions
  * when group-readable mode is requested, and never world-readable.
  *
  * @since 0.9.70+
@@ -29,7 +29,7 @@ public class SecureFileOutputStreamTest {
     }
 
     /**
-     * POSIX attribute view present? Skip silently otherwise.
+     * <p>POSIX attribute view present? Skip silently otherwise.
      *
      * @return true if the default file system exposes the POSIX attribute view, in
      *         which case the permission assertions below are meaningful
@@ -39,7 +39,7 @@ public class SecureFileOutputStreamTest {
     }
 
     /**
-     * SetGroupPerms must yield exactly 660: owner and group rw, owner/group
+     * <p>SetGroupPerms must yield exactly 660: owner and group rw, owner/group
      * execute and all other/world bits cleared. This is the permission log
      * rotation relies on for group inspection without opening up to the world.
      *

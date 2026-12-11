@@ -26,7 +26,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * Pins the pure decision helpers extracted from EstablishmentManager:
+ * <p>Pins the pure decision helpers extracted from EstablishmentManager:
  * banlist/blocklist admission, exception message quality, relay-response
  * signer eligibility, and reason-code parse. No router context is required;
  * Banlist/Blocklist are mocked.
@@ -153,7 +153,7 @@ public class EstablishmentDecisionTest {
     }
 
     /**
-     * A termination reason is read at 3am with no source open, so it names the
+     * <p>A termination reason is read at 3am with no source open, so it names the
      * condition in words: no message numbers, no shouty internal tokens. AEAD and
      * ID are protocol names and stay upper case.
      */
@@ -455,7 +455,7 @@ public class EstablishmentDecisionTest {
     }
 
     /**
-     * An SSU2 address with no introducers, or with a single hash introducer
+     * <p>An SSU2 address with no introducers, or with a single hash introducer
      * whose tag and (optional) expiration are given.
      *
      * @param tag introducer tag to advertise; null builds an address with no introducers

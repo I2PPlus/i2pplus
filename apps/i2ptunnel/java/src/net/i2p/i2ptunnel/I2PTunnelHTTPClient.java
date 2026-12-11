@@ -50,7 +50,7 @@ import net.i2p.util.PortMapper;
 
 import java.nio.charset.StandardCharsets;
 /**
- * HTTP proxy that tunnels requests through I2P.
+ * <p>HTTP proxy that tunnels requests through I2P.
  * <p>
  * Handles various request formats and forwards through I2P:
  * <pre>
@@ -73,34 +73,34 @@ import java.nio.charset.StandardCharsets;
 public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runnable {
 
     /**
-     * Map of host name to base64 destination for destinations collected
+     * <p>Map of host name to base64 destination for destinations collected
      * via address helper links.
      */
     private final ConcurrentHashMap<String, String> addressHelpers = new ConcurrentHashMap<>(8);
 
     /**
-     * Used to protect actions via http://proxy.i2p/
+     * <p>Used to protect actions via http://proxy.i2p/
      */
     private final String _pageNonce;
 
-    /** HTTP authentication realm for HTTP proxy. */
+    /** <p>HTTP authentication realm for HTTP proxy. */
     public static final String AUTH_REALM = "I2P HTTP Proxy";
-    /** User-Agent header sent to I2P sites. */
+    /** <p>User-Agent header sent to I2P sites. */
     private static final String UA_I2P = "User-Agent: " + "MYOB/6.66 (AN/ON)" + "\r\n";
-    /** User-Agent header sent to clearnet sites. */
+    /** <p>User-Agent header sent to clearnet sites. */
     private static final String UA_CLEARNET = "User-Agent: " + DNSOverHTTPS.UA_CLEARNET + "\r\n";
-    /** Config key overriding the I2P user agent. */
+    /** <p>Config key overriding the I2P user agent. */
     private static final String PROP_UA_I2P = "httpclient.userAgent.i2p";
-    /** Config key overriding the clearnet user agent. */
+    /** <p>Config key overriding the clearnet user agent. */
     private static final String PROP_UA_CLEARNET = "httpclient.userAgent.outproxy";
-    /** Config key to enable browser-side keepalive. */
+    /** <p>Config key to enable browser-side keepalive. */
     public static final String OPT_KEEPALIVE_BROWSER = "keepalive.browser";
-    /** Config key to enable I2P-side keepalive. */
+    /** <p>Config key to enable I2P-side keepalive. */
     public static final String OPT_KEEPALIVE_I2P = "keepalive.i2p";
-    /** Config key: max reconnects on a zero-byte (empty) upstream response for GET/HEAD. */
+    /** <p>Config key: max reconnects on a zero-byte (empty) upstream response for GET/HEAD. */
     public static final String OPT_EMPTY_RETRIES = "i2p.emptyResponseRetries";
     /**
-     * Config key: open a second, empty I2P socket alongside each GET/HEAD so a
+     * <p>Config key: open a second, empty I2P socket alongside each GET/HEAD so a
      * retry does not have to handshake cold. Off by default - the destination
      * sees two streams per request, the second one idle until the first ends,
      * which marks the proxy to every eepsite and doubles what each request
@@ -109,22 +109,22 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      */
     public static final String OPT_SPECULATIVE_WARM = "i2p.speculativeWarm";
 
-    /** How long to wait for another request on the same socket. */
+    /** <p>How long to wait for another request on the same socket. */
     static final int BROWSER_KEEPALIVE_TIMEOUT = 2*60*1000;
-    /** Default keep-alive setting for browser connections. */
+    /** <p>Default keep-alive setting for browser connections. */
     private static final boolean DEFAULT_KEEPALIVE_BROWSER = true;
-    /** Total connect attempts before the client stops retrying and fails the request. */
+    /** <p>Total connect attempts before the client stops retrying and fails the request. */
     static final int I2P_CONNECT_MAX_RETRIES = 6;
-    /** Backoff floor and per-attempt multiply base for I2P connect retries. */
+    /** <p>Backoff floor and per-attempt multiply base for I2P connect retries. */
     static final long I2P_CONNECT_RETRY_BASE_DELAY = 1000;
-    /** Default keep-alive setting for I2P connections. */
+    /** <p>Default keep-alive setting for I2P connections. */
     private static final boolean DEFAULT_KEEPALIVE_I2P = true;
-    /** Default reconnects on an empty upstream response before giving up. */
+    /** <p>Default reconnects on an empty upstream response before giving up. */
     private static final int DEFAULT_EMPTY_RETRIES = 9;
-    /** Whether a second empty stream is opened per GET/HEAD unless configured. */
+    /** <p>Whether a second empty stream is opened per GET/HEAD unless configured. */
     private static final boolean DEFAULT_SPECULATIVE_WARM = false;
     /**
-     * Wall-clock ceiling on one {@code openEmptyReconnect} retry loop (ms).
+     * <p>Wall-clock ceiling on one {@code openEmptyReconnect} retry loop (ms).
      * <p>The attempt budget bounds how many connects may be tried, but each
      * attempt plus its backoff sleep can be slow on a churned fabric, so the
      * loop's worst case in the unit the browser waits in was unbounded. This
@@ -141,7 +141,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      */
     static final long EMPTY_RECONNECT_DEADLINE_MS = 2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
     /**
-     * How long a body resume waits for an emptied client tunnel pool to start
+     * <p>How long a body resume waits for an emptied client tunnel pool to start
      * rebuilding, before the download is given up on (ms).
      * <p>An empty pool is not a dead one: the pool replaces its own tunnels on a
      * scheduled pass, so between the pass that let the last tunnel expire and the
@@ -155,20 +155,20 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      */
     static final long POOL_REBUILD_WAIT_MS = 5 * 1000;
     /**
-     * In-session b32/b33 naming lookup budget, clamped to the shared
+     * <p>In-session b32/b33 naming lookup budget, clamped to the shared
      * request connect deadline so naming cannot outlive the request.
      * @since 0.9.71+
      */
     static final long NAMING_IN_SESSION_TIMEOUT_MS = 20 * 1000;
     /**
-     * Naming-service lookup budget for out-of-session and hostname lookups,
+     * <p>Naming-service lookup budget for out-of-session and hostname lookups,
      * clamped to the shared request connect deadline.
      * @since 0.9.71+
      */
     static final long NAMING_SERVICE_TIMEOUT_MS = 30 * 1000;
 
     /**
-     * Per-destination concurrent outbound connection limit.
+     * <p>Per-destination concurrent outbound connection limit.
      * Caps the number of simultaneous I2P sockets the HTTP proxy opens to the
      * same destination.  Without any gate, a misbehaving client page-load can
      * fire many parallel requests that each independently call
@@ -201,7 +201,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     static final int MAX_CONNS_PER_DEST = 32;
 
     /**
-     * Active outbound I2P socket count per destination hash.
+     * <p>Active outbound I2P socket count per destination hash.
      * {@link AtomicInteger} values; incremented
      * before {@code createI2PSocket()}, decremented when the socket closes.
      *
@@ -211,7 +211,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         new ConcurrentHashMap<>(8);
 
     /**
-     * Per-remote-dest race token bucket for empty-response dual-race opens.
+     * <p>Per-remote-dest race token bucket for empty-response dual-race opens.
      * Values are {@code long[2]} = {@code {tokensMilli, lastRefillMs}}, shared
      * across all parallel requests to the same dest so the SYN budget is a
      * property of the remote (one source dest from their view), not of a
@@ -223,7 +223,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         new ConcurrentHashMap<>(8);
 
     /**
-     * Try to acquire a concurrent-connection permit for {@code dest}.
+     * <p>Try to acquire a concurrent-connection permit for {@code dest}.
      * The acquire is a per-key atomic remap on {@link #_activeConns}: on
      * rejection the map value is left untouched at the limit (never a
      * sentinel), so the count can never be corrupted by writes of -1/0 and
@@ -249,7 +249,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Longest a request will queue for a free per-destination permit (ms).
+     * <p>Longest a request will queue for a free per-destination permit (ms).
      * <p>The cap is a burst gate, not a capacity limit: 32 live sockets to one
      * destination is well past what a browser keeps open, so a request turned
      * away at the cap is almost always one that would have found a slot a
@@ -263,11 +263,11 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * @since 0.9.72+
      */
     static final long PERMIT_WAIT_MAX_MS = 3 * 1000;
-    /** Spacing between permit re-checks while a request queues for a slot (ms). */
+    /** <p>Spacing between permit re-checks while a request queues for a slot (ms). */
     static final long PERMIT_WAIT_POLL_MS = 150;
 
     /**
-     * Queue for a free per-destination permit rather than refusing at once.
+     * <p>Queue for a free per-destination permit rather than refusing at once.
      * Clamped to the request's shared connect deadline with
      * {@link I2PTunnelClientBase#clampToDeadlineMs(long, long, long)}, so the
      * wait can never spend budget the connect itself still needs.
@@ -298,7 +298,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Release a concurrent-connection permit for {@code dest}.
+     * <p>Release a concurrent-connection permit for {@code dest}.
      * Per-key atomic remap: the entry is removed from {@link #_activeConns}
      * exactly when the count reaches zero, so the map cannot grow without
      * bound over the lifetime of the process.  Safe to call with null or when
@@ -319,7 +319,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * How many concurrent-connection permits this destination currently holds.
+     * <p>How many concurrent-connection permits this destination currently holds.
      * A diagnostic read for the tests and for anyone tracing a permit that never
      * came back: a destination pinned at {@link #MAX_CONNS_PER_DEST} refuses
      * every further connection, and only a permit that was dropped without being
@@ -336,7 +336,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * These are backups if the xxx.ht error page is missing.
+     * <p>These are backups if the xxx.ht error page is missing.
      */
     private final static String ERR_REQUEST_DENIED =
         "HTTP/1.1 403 Access Denied\r\n" +
@@ -347,7 +347,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "<html><body><H1>I2P ERROR: REQUEST DENIED</H1>" +
         "The requested address appears to be invalid.<BR>";
 
-    /** Error response for a sub-resource a page on the other network tried to load. */
+    /** <p>Error response for a sub-resource a page on the other network tried to load. */
     private final static String ERR_CROSS_NETWORK =
         "HTTP/1.1 403 Access Denied\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -360,7 +360,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "This was blocked to keep the visit private and to stop the two networks' " +
         "activity being correlated.<BR>";
 
-    /** Error response for a blacklisted address. */
+    /** <p>Error response for a blacklisted address. */
     private final static String ERR_BLACKLISTED =
         "HTTP/1.1 403 Address Blacklisted\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -370,7 +370,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "<html><body><H1>I2P ERROR: ADDRESS BLACKLISTED</H1>" +
         "The requested address has been blacklisted.<BR>";
 
-    /** Error response when no outproxy is configured. */
+    /** <p>Error response when no outproxy is configured. */
     private final static String ERR_NO_OUTPROXY =
         "HTTP/1.1 503 Service Unavailable\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -381,7 +381,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Your request was for a site outside of I2P, but you have no " +
         "HTTP outproxy configured. Please configure an outproxy in I2PTunnel";
 
-    /** Error response for an address helper key conflict. */
+    /** <p>Error response for an address helper key conflict. */
     private final static String ERR_AHELPER_CONFLICT =
         "HTTP/1.1 409 Conflict\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -398,7 +398,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "discarding the host entry from your host database, " +
         "or naming one of them differently.<p>";
 
-    /** Error response for an unresolvable helper key. */
+    /** <p>Error response for an unresolvable helper key. */
     private final static String ERR_AHELPER_NOTFOUND =
         "HTTP/1.1 404 Not Found\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -410,7 +410,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "It seems to be garbage data, or a mistyped b32. Check your URL " +
         "to try and fix the helper key to be either a b32 or a base64.";
 
-    /** Error response for a new address helper host. */
+    /** <p>Error response for a new address helper host. */
     private final static String ERR_AHELPER_NEW =
         "HTTP/1.1 409 New Address\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -423,7 +423,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "If you save it to your addressbook, you will not see this message again. " +
         "If you do not wish to visit this host, click the \"back\" button on your browser.";
 
-    /** Error response for a non-HTTP request protocol. */
+    /** <p>Error response for a non-HTTP request protocol. */
     private final static String ERR_BAD_PROTOCOL =
         "HTTP/1.1 403 Bad Protocol\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -434,7 +434,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "The request uses a bad protocol. " +
         "The I2P HTTP Proxy supports HTTP and HTTPS requests only. Other protocols such as FTP are not allowed.<BR>";
 
-    /** Error response for an invalid request URI. */
+    /** <p>Error response for an invalid request URI. */
     private final static String ERR_BAD_URI =
         "HTTP/1.1 403 Bad URI\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -445,7 +445,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "The request URI is invalid, and probably contains illegal characters. " +
         "If you clicked e.g. a forum link, check the end of the URI for any characters the browser has mistakenly added on.<BR>";
 
-    /** Error response for a localhost request through the proxy. */
+    /** <p>Error response for a localhost request through the proxy. */
     private final static String ERR_LOCALHOST =
         "HTTP/1.1 403 Access Denied\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -455,7 +455,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "<html><body><H1>I2P ERROR: REQUEST DENIED</H1>" +
         "Your browser is misconfigured. Do not use the proxy to access the router console or other localhost destinations.<BR>";
 
-    /** Error response for SSL requested to an I2P address. */
+    /** <p>Error response for SSL requested to an I2P address. */
     private final static String ERR_INTERNAL_SSL =
         "HTTP/1.1 403 SSL Rejected\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -467,7 +467,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "You may change the configuration in I2PTunnel";
 
     /**
-     * This constructor always starts the tunnel (ignoring the {@code i2cp.delayOpen} option).
+     * <p>This constructor always starts the tunnel (ignoring the {@code i2cp.delayOpen} option).
      * It is used to add a client to an existing socket manager.
      * <p>
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router,
@@ -489,7 +489,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Create an HTTP proxy client on the given local port.
+     * <p>Create an HTTP proxy client on the given local port.
      * <p>
      * Since 0.9.20 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call startRunning() for that.
@@ -523,7 +523,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Execute a runnable task inline.
+     * <p>Execute a runnable task inline.
      *
      * @param task Thread task to execute
      */
@@ -532,7 +532,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Create the default options (using the default timeout, etc).
+     * <p>Create the default options (using the default timeout, etc).
      * Warning, this does not make a copy of I2PTunnel's client options,
      * it modifies them directly.
      * @return the default options
@@ -553,7 +553,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Create the default options (using the default timeout, etc).
+     * <p>Create the default options (using the default timeout, etc).
      * Warning, this does not make a copy of I2PTunnel's client options,
      * it modifies them directly.
      * Do not use overrides for per-socket options.
@@ -577,11 +577,11 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
         return opts;
     }
-    /** Socket runner for private mode, null otherwise. */
+    /** <p>Socket runner for private mode, null otherwise. */
     private InternalSocketRunner isr;
 
     /**
-     * Actually start working on incoming connections.
+     * <p>Actually start working on incoming connections.
      * Overridden to start an internal socket too.
      */
     @Override
@@ -598,7 +598,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Overridden to close internal socket too.
+     * <p>Overridden to close internal socket too.
      */
     @Override
     public boolean close(boolean forced) {
@@ -619,7 +619,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Authentication realm for the proxy.
+     * <p>Authentication realm for the proxy.
      *
      * @since 0.9.4
      */
@@ -628,16 +628,16 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         return AUTH_REALM;
     }
 
-    /** URL parameter carrying an address helper. */
+    /** <p>URL parameter carrying an address helper. */
     private static final String HELPER_PARAM = "i2paddresshelper";
-    /** Local HTTP proxy server hostname. */
+    /** <p>Local HTTP proxy server hostname. */
     public static final String LOCAL_SERVER = "proxy.i2p";
-    /** Default setting for gzipping responses. */
+    /** <p>Default setting for gzipping responses. */
     private static final boolean DEFAULT_GZIP = true;
-    /** All default to false. */
+    /** <p>All default to false. */
     public static final String PROP_REFERER = "i2ptunnel.httpclient.sendReferer";
     /**
-     * Config key: true, the default, refuses a sub-resource that a page on one network
+     * <p>Config key: true, the default, refuses a sub-resource that a page on one network
      * asks the browser to load from the other - an image, icon, favicon, script,
      * stylesheet or font - which would tell that network the page was visited.
      * Top-level navigations are never refused.
@@ -645,32 +645,32 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * @since 0.9.72+
      */
     public static final String PROP_BLOCK_CROSS_NETWORK = "i2ptunnel.httpclient.blockCrossNetwork";
-    /** Cross-network sub-resources are refused unless the tunnel says otherwise. @since 0.9.72+ */
+    /** <p>Cross-network sub-resources are refused unless the tunnel says otherwise. @since 0.9.72+ */
     private static final boolean DEFAULT_BLOCK_CROSS_NETWORK = true;
-    /** Config key to enable sending User-Agent header. */
+    /** <p>Config key to enable sending User-Agent header. */
     public static final String PROP_USER_AGENT = "i2ptunnel.httpclient.sendUserAgent";
-    /** Config key to enable sending Via header. */
+    /** <p>Config key to enable sending Via header. */
     public static final String PROP_VIA = "i2ptunnel.httpclient.sendVia";
-    /** Config key for jump server list. */
+    /** <p>Config key for jump server list. */
     public static final String PROP_JUMP_SERVERS = "i2ptunnel.httpclient.jumpServers";
-    /** Config key to disable address helper. */
+    /** <p>Config key to disable address helper. */
     public static final String PROP_DISABLE_HELPER = "i2ptunnel.httpclient.disableAddressHelper";
     /**
-     * Config key: false, the default, replaces the browser's Accept header with a
+     * <p>Config key: false, the default, replaces the browser's Accept header with a
      * generic value for the content types it names; true forwards it unchanged.
      *
      * @since 0.9.14
      */
     public static final String PROP_ACCEPT = "i2ptunnel.httpclient.sendAccept";
     /**
-     * Config key: false denies SSL to I2P destinations, but only once PROP_SSL_SET
+     * <p>Config key: false denies SSL to I2P destinations, but only once PROP_SSL_SET
      * shows the user configured SSL by hand. Defaults to true (allow) either way.
      *
      * @since 0.9.14, overridden to true as of 0.9.35 unless PROP_SSL_SET is set
      */
     public static final String PROP_INTERNAL_SSL = "i2ptunnel.httpclient.allowInternalSSL";
     /**
-     * Config key: set when the user configures SSL by hand. Its presence is the
+     * <p>Config key: set when the user configures SSL by hand. Its presence is the
      * gate that lets PROP_INTERNAL_SSL deny internal SSL.
      *
      * @since 0.9.35
@@ -678,7 +678,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     public static final String PROP_SSL_SET = "sslManuallySet";
 
     /**
-     * Per-tunnel options resolved into fields so a proxied request does not
+     * <p>Per-tunnel options resolved into fields so a proxied request does not
      * take the synchronized client-options Properties ~20 times. Refreshed in
      * {@link #updateCachedOptions()}, called from the constructors and from
      * {@link #optionsUpdated(I2PTunnel)} on every tunnel option change.
@@ -687,47 +687,47 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * @since 0.9.72+
      */
     private volatile boolean _sendReferer;
-    /** Cached i2ptunnel.httpclient.blockCrossNetwork, true when unset. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.httpclient.blockCrossNetwork, true when unset. @since 0.9.72+ */
     private volatile boolean _blockCrossNetwork = DEFAULT_BLOCK_CROSS_NETWORK;
-    /** Cached i2ptunnel.httpclient.sendUserAgent. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.httpclient.sendUserAgent. @since 0.9.72+ */
     private volatile boolean _sendUserAgent;
-    /** Cached i2ptunnel.httpclient.sendAccept. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.httpclient.sendAccept. @since 0.9.72+ */
     private volatile boolean _sendAccept;
-    /** Cached i2ptunnel.httpclient.sendVia. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.httpclient.sendVia. @since 0.9.72+ */
     private volatile boolean _sendVia;
-    /** Cached i2ptunnel.httpclient.disableAddressHelper. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.httpclient.disableAddressHelper. @since 0.9.72+ */
     private volatile boolean _disableAddressHelper;
-    /** Cached i2ptunnel.gzip, true when unset. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.gzip, true when unset. @since 0.9.72+ */
     private volatile boolean _gzip = DEFAULT_GZIP;
-    /** Cached i2ptunnel.useLocalOutproxy, true when unset. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.useLocalOutproxy, true when unset. @since 0.9.72+ */
     private volatile boolean _useLocalOutproxy = true;
-    /** Cached i2ptunnel.httpclient.allowInternalSSL, true when unset. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.httpclient.allowInternalSSL, true when unset. @since 0.9.72+ */
     private volatile boolean _allowInternalSSL = true;
-    /** Cached presence of sslManuallySet. @since 0.9.72+ */
+    /** <p>Cached presence of sslManuallySet. @since 0.9.72+ */
     private volatile boolean _sslManuallySet;
-    /** Cached outproxyAuth. @since 0.9.72+ */
+    /** <p>Cached outproxyAuth. @since 0.9.72+ */
     private volatile boolean _outproxyAuth;
-    /** Cached outproxyUsername, the default outproxy user. @since 0.9.72+ */
+    /** <p>Cached outproxyUsername, the default outproxy user. @since 0.9.72+ */
     private volatile String _outproxyUser;
-    /** Cached outproxyPassword, the default outproxy password. @since 0.9.72+ */
+    /** <p>Cached outproxyPassword, the default outproxy password. @since 0.9.72+ */
     private volatile String _outproxyPw;
-    /** Cached httpclient.userAgent.outproxy, null for the built-in string. @since 0.9.72+ */
+    /** <p>Cached httpclient.userAgent.outproxy, null for the built-in string. @since 0.9.72+ */
     private volatile String _uaClearnet;
-    /** Cached httpclient.userAgent.i2p, null for the built-in string. @since 0.9.72+ */
+    /** <p>Cached httpclient.userAgent.i2p, null for the built-in string. @since 0.9.72+ */
     private volatile String _uaI2P;
-    /** Cached i2ptunnel.httpclient.jumpServers, null for the defaults. @since 0.9.72+ */
+    /** <p>Cached i2ptunnel.httpclient.jumpServers, null for the defaults. @since 0.9.72+ */
     private volatile String _jumpServers;
-    /** Cached keepalive.browser, true when unset. @since 0.9.72+ */
+    /** <p>Cached keepalive.browser, true when unset. @since 0.9.72+ */
     private volatile boolean _keepAliveBrowser = DEFAULT_KEEPALIVE_BROWSER;
-    /** Cached keepalive.i2p, true when unset. @since 0.9.72+ */
+    /** <p>Cached keepalive.i2p, true when unset. @since 0.9.72+ */
     private volatile boolean _keepAliveI2P = DEFAULT_KEEPALIVE_I2P;
-    /** Cached i2p.emptyResponseRetries. @since 0.9.72+ */
+    /** <p>Cached i2p.emptyResponseRetries. @since 0.9.72+ */
     private volatile int _emptyRetries = DEFAULT_EMPTY_RETRIES;
-    /** Cached i2p.speculativeWarm, false when unset. @since 0.9.72+ */
+    /** <p>Cached i2p.speculativeWarm, false when unset. @since 0.9.72+ */
     private volatile boolean _speculativeWarm = DEFAULT_SPECULATIVE_WARM;
 
     /**
-     * Resolve the per-tunnel options read on the request path into fields.
+     * <p>Resolve the per-tunnel options read on the request path into fields.
      * Called from the constructors and from {@link #optionsUpdated(I2PTunnel)},
      * never from the request path.
      *
@@ -761,7 +761,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Parse the i2p.speculativeWarm option. Unset, blank or unparseable means
+     * <p>Parse the i2p.speculativeWarm option. Unset, blank or unparseable means
      * off: the second empty stream is what makes each GET cost the destination
      * two accepted streams instead of one, so it has to be asked for.
      *
@@ -774,7 +774,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Re-resolve the cached per-tunnel options, then call super.
+     * <p>Re-resolve the cached per-tunnel options, then call super.
      *
      * @param tunnel tunnel that was updated; ignored unless it is the tunnel we serve
      * @since 0.9.72+
@@ -787,7 +787,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Write an error page and drain any remaining request data.
+     * <p>Write an error page and drain any remaining request data.
      *
      * @param out the output stream
      * @param reader reads the browser's request data
@@ -804,7 +804,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
 
     /**
      *
-     * Note: This does not handle RFC 2616 header line splitting,
+     * <p>Note: This does not handle RFC 2616 header line splitting,
      * which is obsoleted in RFC 7230.
      */
     @Override
@@ -2349,7 +2349,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * The reason an exception carries, for a log row that deliberately prints no
+     * <p>The reason an exception carries, for a log row that deliberately prints no
      * stack trace. An exception with no message - an OutOfMemoryError usually
      * has none - is named by its class instead, so the row never ends with the
      * bare word null.
@@ -2364,7 +2364,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Write a minimal 503 response and close the connection.
+     * <p>Write a minimal 503 response and close the connection.
      * The socket close in the caller's finally block flushes the response.
      *
      * @param out the output stream for the error response
@@ -2381,7 +2381,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Probe whether the browser peer has closed while we wait on I2P connect.
+     * <p>Probe whether the browser peer has closed while we wait on I2P connect.
      * Only meaningful for GET/HEAD (no request body still unread). A timed
      * read returns -1 on FIN (peer closed), times out when still open, or
      * yields a pipelined byte which is pushed back so it is not lost.
@@ -2402,7 +2402,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Request-scoped state machine for one speculative warm socket.
+     * <p>Request-scoped state machine for one speculative warm socket.
      * <p>
      * The slot leases a per-destination connection permit from
      * {@link #open(Hash, int, Hash)} until the socket is handed to the
@@ -2421,39 +2421,39 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     static final class WarmSlot {
 
         /**
-         * Slot lifecycle. Only {@link #OPEN} may start an attempt or hold an
+         * <p>Slot lifecycle. Only {@link #OPEN} may start an attempt or hold an
          * installed socket; {@link #CANCELLED} is terminal for the request.
          */
         enum State {
-            /** Idle, or an attempt in flight (see {@code isIdle()}). */
+            /** <p>Idle, or an attempt in flight (see {@code isIdle()}). */
             OPEN,
-            /** A socket is installed and waiting to be taken. */
+            /** <p>A socket is installed and waiting to be taken. */
             FULL,
-            /** Retired for this request; no reuse, no further permits. */
+            /** <p>Retired for this request; no reuse, no further permits. */
             CANCELLED
         }
 
-        /** Lock for the connection state below. */
+        /** <p>Lock for the connection state below. */
         private final Object _lock = new Object();
-        /** Callback releasing the destination's connection permit. */
+        /** <p>Callback releasing the destination's connection permit. */
         private final Consumer<Hash> _releaser;
-        /** Current connection generation number. */
+        /** <p>Current connection generation number. */
         private long _generation;
-        /** Generation of the connection attempt in flight. */
+        /** <p>Generation of the connection attempt in flight. */
         private long _attemptGen;
-        /** The destination being connected to. */
+        /** <p>The destination being connected to. */
         private Hash _dest;
-        /** The destination port being connected to. */
+        /** <p>The destination port being connected to. */
         private int _port;
-        /** The destination holding our connection permit. */
+        /** <p>The destination holding our connection permit. */
         private Hash _permit;
-        /** The socket currently in use, null until connected. */
+        /** <p>The socket currently in use, null until connected. */
         private I2PSocket _sock;
-        /** Current state of this connection. */
+        /** <p>Current state of this connection. */
         private State _state = State.OPEN;
 
         /**
-         * At most once per permit the slot has held.
+         * <p>At most once per permit the slot has held.
          *
          * @param releaser callback that returns a permit to the pool; invoked
          */
@@ -2462,7 +2462,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Begin a warm-connect attempt, taking a lease on {@code permit}.
+         * <p>Begin a warm-connect attempt, taking a lease on {@code permit}.
          * The lease is owned by the attempt until it installs, fails, or is
          * rejected — {@link #install(long, I2PSocket)} on success,
          * {@link #releaseLease} otherwise.
@@ -2488,7 +2488,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Install the socket produced by the attempt for {@code gen}.
+         * <p>Install the socket produced by the attempt for {@code gen}.
          * Rejects a stale generation (the attempt already failed or the slot
          * was cancelled) so a late completion can never surface as the
          * request's socket. The caller must close {@code sock} and call
@@ -2511,7 +2511,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Take an installed socket for the request.
+         * <p>Take an installed socket for the request.
          * On a destination/port match the socket is returned and its lease
          * is released. The request already holds its own permit
          * ({@code heldPermitDest}), so keeping the warm one would
@@ -2550,7 +2550,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Give back the lease held by the current attempt (failed, rejected,
+         * <p>Give back the lease held by the current attempt (failed, rejected,
          * or interrupted connect). No-op while a socket is installed. The
          * installed connection keeps its permit until taken or cancelled —
          * and no-op when nothing is held, so it is safe to call from every
@@ -2572,7 +2572,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Retire the slot: close an installed socket if any and release the
+         * <p>Retire the slot: close an installed socket if any and release the
          * permit the slot still holds. An attempt still in flight keeps its
          * lease — it releases it itself when {@link #install(long,
          * I2PSocket)} rejects it. Idempotent.
@@ -2599,7 +2599,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Whether the slot is free to start a warm connect: still OPEN, with no
+         * <p>Whether the slot is free to start a warm connect: still OPEN, with no
          * attempt in flight and no socket installed.
          *
          * @return true when the slot is OPEN, no attempt is in flight, and no
@@ -2613,7 +2613,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * The slot's lifecycle state, for tests and diagnostics.
+         * <p>The slot's lifecycle state, for tests and diagnostics.
          *
          * @return the current lifecycle state
          * @since 0.9.71+
@@ -2625,7 +2625,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * The generation of the most recent warm-connect attempt, which is how a
+         * <p>The generation of the most recent warm-connect attempt, which is how a
          * late completion is matched against the attempt that is still current.
          *
          * @return the last issued attempt generation, or 0 before any open
@@ -2639,7 +2639,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Retire a request's warm slot: closes an installed socket, releases the
+     * <p>Retire a request's warm slot: closes an installed socket, releases the
      * permit the slot still holds, and rejects an attempt still in flight
      * (its thread releases the lease when the install is refused). Idempotent
      * and null-safe. Called from per-iteration cleanup and the request's
@@ -2653,7 +2653,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Open one secondary I2P socket in the background while the primary is
+     * <p>Open one secondary I2P socket in the background while the primary is
      * healthy. Fail-open: if the slot is not idle, the per-dest permit is
      * unavailable, or the connect fails, no warm socket is installed and
      * resume falls back to a cold open. Skipped when
@@ -2726,7 +2726,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Open a single fresh I2P socket for an empty-response / body-resume
+     * <p>Open a single fresh I2P socket for an empty-response / body-resume
      * reconnect, with the standard attempt budget and dead-pool fail-fast.
      * Shared by the {@code reconnect()} and {@code reconnectPair()} legs of
      * the callback so both paths get identical backoff and stop conditions.
@@ -2750,7 +2750,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Open a fresh I2P socket for a reconnect, with the bytes already delivered
+     * <p>Open a fresh I2P socket for a reconnect, with the bytes already delivered
      * to the browser taken into account.
      * <p>Only the body-resume caller passes a non-zero {@code bodyReceived}. For
      * it an emptied client pool is waited out rather than treated as terminal -
@@ -2836,7 +2836,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Closes a socket, ignoring any error.
+     * <p>Closes a socket, ignoring any error.
      *
      * @param sock the socket to close, may be null
      */
@@ -2846,7 +2846,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Sleep for the given delay, restoring the interrupt flag if interrupted.
+     * <p>Sleep for the given delay, restoring the interrupt flag if interrupted.
      *
      * @param delayMs the delay in ms
      * @return false if the current thread was interrupted during the sleep
@@ -2864,7 +2864,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * The value of a request header line, with the whitespace between the colon
+     * <p>The value of a request header line, with the whitespace between the colon
      * and the value removed. RFC 9112 5.3 allows any number of spaces and tabs
      * there, and none at all, so a header is matched on its name and colon and
      * the value starts after the colon - a fixed offset past "name: " reads the
@@ -2883,7 +2883,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Whether a request line is an NTLM Authorization, which is blocked after a
+     * <p>Whether a request line is an NTLM Authorization, which is blocked after a
      * far-end 401. The value is what is matched, not the literal
      * {@code "authorization: ntlm "}: a client that writes its headers compact
      * is still blocked, and a Basic header whose base64 happens to contain
@@ -2902,7 +2902,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Parse the empty-response retry count from a client option value.
+     * <p>Parse the empty-response retry count from a client option value.
      * <p>Clamps to {@code >= 0}; malformed or negative input falls back to 0.
      * Pure decision — no context access, safe for unit tests.
      *
@@ -2921,7 +2921,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Scale the reconnect attempt budget by the entity size already verified
+     * <p>Scale the reconnect attempt budget by the entity size already verified
      * from this exchange's Content-Length header.
      * <p>Body-resume reconnects run after response headers have arrived, so
      * the size is known and verifiable; the budget gains one attempt per
@@ -2945,7 +2945,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Exponential backoff delay (in ms) before the given connect retry.
+     * <p>Exponential backoff delay (in ms) before the given connect retry.
      * The first retry waits {@link #I2P_CONNECT_RETRY_BASE_DELAY} (1s), doubling
      * per attempt up to a hard cap of 8s.  During a tunnel-pool stall the capped
      * backoff gives the pool time to recover instead of hammering it every 2s,
@@ -2964,7 +2964,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Delay before a connect-loop retry, with the first retry taken immediately.
+     * <p>Delay before a connect-loop retry, with the first retry taken immediately.
      * <p>The shared ladder starts at 1s, which was calibrated for attempts that
      * each burn most of a 30s connect timeout, where the pause is noise. A
      * handshake that gives up on a stalled outbound tunnel now fails in a few
@@ -2983,7 +2983,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * How long to wait before the next connect attempt, told apart from whether
+     * <p>How long to wait before the next connect attempt, told apart from whether
      * another attempt fits at all. Pure decision — no clock access, safe for
      * unit tests.
      * <p>Clamping the ladder's delay to the deadline cannot answer both
@@ -3010,7 +3010,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * How long to wait before the next connect attempt, with the cooldown the
+     * <p>How long to wait before the next connect attempt, with the cooldown the
      * last failure reported taken into account.
      * <p>The ladder's pause and the destination's cooldown are different facts,
      * and the ladder does not know about the cooldown. Measured on a live router
@@ -3049,7 +3049,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Whether the empty-response reconnect loop should stop instead of trying again.
+     * <p>Whether the empty-response reconnect loop should stop instead of trying again.
      * A connect attempt that just failed should not be re-driven when the client
      * outbound pool is provably dead ({@code poolState == -1}): no further attempt
      * can succeed, so retrying only stalls the browser for the full backoff budget
@@ -3072,7 +3072,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * How long to wait before the next reconnect attempt, or whether to stop
+     * <p>How long to wait before the next reconnect attempt, or whether to stop
      * trying at all. Pure decision - no context access, safe for unit tests.
      * <p>What the fail-fast gate did not know is how much of the response the
      * browser is already holding. A first connect has nothing to lose, so an
@@ -3104,7 +3104,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Write the HTML form that prompts the user to save an address helper destination.
+     * <p>Write the HTML form that prompts the user to save an address helper destination.
      *
      * @param outs the stream to write the page to, does nothing if null
      * @param destination the hostname echoed into the hidden form field, the page
@@ -3181,7 +3181,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Write the HTML form that prompts the user to supply decryption/authentication data.
+     * <p>Write the HTML form that prompts the user to supply decryption/authentication data.
      *
      * @param outs the stream to write the page to, does nothing if null
      * @param destination the base32 address whose lookup needs more data
@@ -3243,18 +3243,18 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Read the first line unbuffered, then subsequent lines.
+     * <p>Read the first line unbuffered, then subsequent lines.
      * We can't use a BufferedReader for POST because we can't have readahead,
      * since we are passing the stream on to I2PTunnelRunner for the POST data.
      * <p>
      * Warning - DataHelper limits line length.
      */
     private static class InputReader {
-        /** Stream the status line is read from. */
+        /** <p>Stream the status line is read from. */
         InputStream _s;
 
         /**
-         * Reads the proxy response until the socket closes.
+         * <p>Reads the proxy response until the socket closes.
          *
          * @param s the input stream to wrap
          */
@@ -3263,7 +3263,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Reads one CRLF-terminated line.
+         * <p>Reads one CRLF-terminated line.
          *
          * @return the line without the terminator
          * @throws IOException if the stream fails or ends early
@@ -3273,7 +3273,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Probe whether the peer closed during a long wait. A timed read
+         * <p>Probe whether the peer closed during a long wait. A timed read
          * returns -1 on FIN (peer closed), times out when still open, or
          * yields a pipelined byte which is pushed back so it is not lost.
          *
@@ -3309,7 +3309,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
 
         /**
-         * Read the rest of the headers, which keeps firefox
+         * <p>Read the rest of the headers, which keeps firefox
          * from complaining about connection reset after
          * an error on the first line.
          * @since 0.9.14
@@ -3326,7 +3326,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * The hostname of the given host.
+     * <p>The hostname of the given host.
      * @param host the requested hostname, null yields null
      * @return b32hash.b32.i2p, or "i2p" on lookup failure.
      *         Prior to 0.7.12, returned b64 key
@@ -3343,7 +3343,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Whether to refuse a request as a sub-resource that a page on the other network
+     * <p>Whether to refuse a request as a sub-resource that a page on the other network
      * asked the browser to load.
      *
      * <p>A page on one network can embed a favicon, icon, image, script, stylesheet or
@@ -3412,7 +3412,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Whether a request that sent no Fetch Metadata is a navigation the user asked
+     * <p>Whether a request that sent no Fetch Metadata is a navigation the user asked
      * for, judged from its Accept header - the same signal the Accept spoofing uses
      * to tell a page from an image or a stylesheet. A header that names HTML is a
      * navigation; one that names only images, styles, fonts or <code>*&#47;*</code> is
@@ -3431,7 +3431,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Which network a Referer belongs to - <code>i2p</code>, <code>clearnet</code>,
+     * <p>Which network a Referer belongs to - <code>i2p</code>, <code>clearnet</code>,
      * <code>relative</code>, <code>none</code> or <code>unparseable</code> - for the
      * log only. Deliberately never returns the Referer itself: its path and query would
      * keep the user's browsing in the router log, the correlation this block exists to
@@ -3458,7 +3458,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * A Fetch Metadata header value for the log, in words when the browser sent
+     * <p>A Fetch Metadata header value for the log, in words when the browser sent
      * nothing, so a reader can tell a missing header from an empty one.
      *
      * @param value the header value, or null if it was not sent
@@ -3469,14 +3469,14 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         return value == null || value.isEmpty() ? "not sent" : value;
     }
 
-    /** Default jump server URLs. */
+    /** <p>Default jump server URLs. */
     public static final String DEFAULT_JUMP_SERVERS =
             "http://notbob.i2p/cgi-bin/jump.cgi?q=," +
             "http://reg.i2p/jump/," +
             "http://stats.i2p/cgi-bin/jump.cgi?a=";
 
     /**
-     * Checks whether the tunnel type serves this protocol.
+     * <p>Checks whether the tunnel type serves this protocol.
      *
      * @param protocol the request protocol
      * @return true if the address type is supported
@@ -3488,7 +3488,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Fix up a URI whose path or query holds characters that RFC 3986 reserves
+     * <p>Fix up a URI whose path or query holds characters that RFC 3986 reserves
      * but that browsers send unescaped: '[', ']', '|', '{' and '}'.
      * <p>
      * The scheme, host and port are left untouched, so a fixup cannot move the
@@ -3533,7 +3533,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         }
     }
 
-    /** Error response when address helpers are disabled. */
+    /** <p>Error response when address helpers are disabled. */
     private final static String ERR_HELPER_DISABLED =
             "HTTP/1.1 403 Disabled\r\n" +
             "Content-Type: text/plain\r\n" +
@@ -3542,7 +3542,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             "Address helpers disabled";
 
     /**
-     * Change various parts of the URI.
+     * <p>Change various parts of the URI.
      * String parameters are all non-encoded.
      * <p>
      * Scheme always preserved.
@@ -3571,7 +3571,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Replace query in the URI.
+     * <p>Replace query in the URI.
      * Userinfo cleared if uri contained a query.
      * Fragment cleared if uri contained a query.
      *
@@ -3599,7 +3599,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
-     * Remove the address helper from an encoded query.
+     * <p>Remove the address helper from an encoded query.
      *
      * @param query an ENCODED query, removed if null
      * @return rv[0] is ENCODED query with helper removed, non-null but possibly empty;
@@ -3659,7 +3659,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
 
 
     /**
-     * Look up a hostname with a timeout to prevent blocking the request handler.
+     * <p>Look up a hostname with a timeout to prevent blocking the request handler.
      * Naming service lookups can block on NetDB searches or network fetches
      * for minutes if the destination isn't cached locally.
      *

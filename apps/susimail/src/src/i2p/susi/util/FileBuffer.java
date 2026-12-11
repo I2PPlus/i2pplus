@@ -9,25 +9,25 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * Buffer implementation backed by a file.
+ * <p>Buffer implementation backed by a file.
  *
  * @since 0.9.34
  */
 public class FileBuffer implements Buffer {
 
-	/** The file. */
+	/** <p>The file. */
 	protected final File _file;
-	/** The offset. */
+	/** <p>The offset. */
 	protected final int _offset;
-	/** The sub-length. */
+	/** <p>The sub-length. */
 	protected final int _sublen;
-	/** Stream the bytes are read from. */
+	/** <p>Stream the bytes are read from. */
 	private InputStream _is;
-	/** Stream the bytes are written to. */
+	/** <p>Stream the bytes are written to. */
 	private OutputStream _os;
 
 	/**
-	 * Create a FileBuffer for the entire file.
+	 * <p>Create a FileBuffer for the entire file.
 	 *
 	 * @param file the file to buffer
 	 */
@@ -36,7 +36,7 @@ public class FileBuffer implements Buffer {
 	}
 
 	/**
-	 * Create a FileBuffer for a portion of the file.
+	 * <p>Create a FileBuffer for a portion of the file.
 	 *
 	 * @param file the file to buffer
 	 * @param offset the byte offset to start reading from
@@ -49,7 +49,7 @@ public class FileBuffer implements Buffer {
 	}
 
 	/**
-	 * Get the file being buffered.
+	 * <p>Get the file being buffered.
 	 *
 	 * @return the underlying file
 	 */
@@ -58,7 +58,7 @@ public class FileBuffer implements Buffer {
 	}
 
  /**
-  * Get an InputStream for the file, skipping to the offset if needed.
+  * <p>Get an InputStream for the file, skipping to the offset if needed.
   * Caller must call {@link #readComplete}.
   *
 	 * @return a stream positioned at the offset, reusing the open one
@@ -74,7 +74,7 @@ public class FileBuffer implements Buffer {
 	}
 
  /**
-  * Get an OutputStream for the file.
+  * <p>Get an OutputStream for the file.
   * Caller must call {@link #writeComplete}.
   *
 	 * @return a file output stream, reusing the open one
@@ -87,7 +87,7 @@ public class FileBuffer implements Buffer {
 	}
 
 	/**
-	 * Close the input stream.
+	 * <p>Close the input stream.
 	 *
 	 * @param success whether the read succeeded; the stream is closed either way
 	 */
@@ -99,7 +99,7 @@ public class FileBuffer implements Buffer {
 	}
 
 	/**
-	 * Close the output stream and delete the file if success is false.
+	 * <p>Close the output stream and delete the file if success is false.
 	 *
 	 * @param success if false, deletes the file
 	 */
@@ -113,7 +113,7 @@ public class FileBuffer implements Buffer {
 	}
 
 	/**
-	 * Get the length of data in this buffer.
+	 * <p>Get the length of data in this buffer.
 	 * Returns the sublen if set, otherwise the file length.
 	 *
 	 * @return length in bytes
@@ -125,7 +125,7 @@ public class FileBuffer implements Buffer {
 	}
 
 	/**
-	 * Get the byte offset into the file.
+	 * <p>Get the byte offset into the file.
 	 *
 	 * @return offset in bytes
 	 */

@@ -17,7 +17,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests for the coalesce-sweep heartbeat, {@link StatManager#getCoalesceSweepAgeMs} and
+ * <p>Tests for the coalesce-sweep heartbeat, {@link StatManager#getCoalesceSweepAgeMs} and
  * {@link StatManager#hasCoalesced}.
  *
  * <p>The gap this closes: nothing inside the stats package can detect its own
@@ -104,7 +104,7 @@ public class StatManagerCoalesceHeartbeatTest {
         assertEquals(90_000L, _sm.getCoalesceSweepAgeMs(T0 + 90_000L));
     }
 
-    /** A backwards clock step must not make a stale heartbeat look fresh. */
+    /** <p>A backwards clock step must not make a stale heartbeat look fresh. */
     @Test
     public void aNegativeDeltaClampsToZero() {
         _sm.coalesceStats();

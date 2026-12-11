@@ -65,80 +65,80 @@ import net.i2p.util.TempDirScanner;
  * relevant.
  */
 public class I2PAppContext {
-    /** The context that components without explicit root are bound. */
+    /** <p>The context that components without explicit root are bound. */
     protected static volatile I2PAppContext _globalAppContext;
 
-    /** Override properties for this context. */
+    /** <p>Override properties for this context. */
     protected final I2PProperties _overrideProps;
-    /** Config properties merged with the system properties. */
+    /** <p>Config properties merged with the system properties. */
     private volatile Properties _mergedProps;
 
-    /** The context's stat manager, created on demand. */
+    /** <p>The context's stat manager, created on demand. */
     private StatManager _statManager;
-    /** The session key manager. */
+    /** <p>The session key manager. */
     protected SessionKeyManager _sessionKeyManager;
-    /** The context's naming service, created on demand. */
+    /** <p>The context's naming service, created on demand. */
     private NamingService _namingService;
-    /** The context's ElGamal engine, created on demand. */
+    /** <p>The context's ElGamal engine, created on demand. */
     private ElGamalEngine _elGamalEngine;
-    /** The context's AES engine, created on demand. */
+    /** <p>The context's AES engine, created on demand. */
     private AESEngine _AESEngine;
-    /** The context's log manager, created on demand. */
+    /** <p>The context's log manager, created on demand. */
     private LogManager _logManager;
-    /** The context's HMAC-SHA256 generator, created on demand. */
+    /** <p>The context's HMAC-SHA256 generator, created on demand. */
     private HMAC256Generator _hmac256;
-    /** The context's SHA-256 generator, created on demand. */
+    /** <p>The context's SHA-256 generator, created on demand. */
     private SHA256Generator _sha;
-    /** The context clock, overridden in RouterContext. */
+    /** <p>The context clock, overridden in RouterContext. */
     protected Clock _clock;
-    /** The context's DSA engine, created on demand. */
+    /** <p>The context's DSA engine, created on demand. */
     private DSAEngine _dsa;
-    /** The context's secure random source, created on demand. */
+    /** <p>The context's secure random source, created on demand. */
     private RandomSource _random;
-    /** The context's key generator, created on demand. */
+    /** <p>The context's key generator, created on demand. */
     private KeyGenerator _keyGenerator;
-    /** The key ring, overridden in RouterContext. */
+    /** <p>The key ring, overridden in RouterContext. */
     protected KeyRing _keyRing;
-    /** The context's shared timer, created on demand. */
+    /** <p>The context's shared timer, created on demand. */
     private SimpleTimer2 _simpleTimer2;
-    /** The context's port mapper for UPnP. */
+    /** <p>The context's port mapper for UPnP. */
     private final PortMapper _portMapper;
-    /** Whether the stat manager has been created. */
+    /** <p>Whether the stat manager has been created. */
     private volatile boolean _statManagerInitialized;
     /**
-     * Whether the session key manager has been initialized.
+     * <p>Whether the session key manager has been initialized.
      */
     protected volatile boolean _sessionKeyManagerInitialized;
-    /** Whether the naming service has been created. */
+    /** <p>Whether the naming service has been created. */
     private volatile boolean _namingServiceInitialized;
-    /** Whether the ElGamal engine has been created. */
+    /** <p>Whether the ElGamal engine has been created. */
     private volatile boolean _elGamalEngineInitialized;
-    /** Whether the AES engine has been created. */
+    /** <p>Whether the AES engine has been created. */
     private volatile boolean _AESEngineInitialized;
-    /** Whether the log manager has been created. */
+    /** <p>Whether the log manager has been created. */
     private volatile boolean _logManagerInitialized;
-    /** Whether the HMAC generator has been created. */
+    /** <p>Whether the HMAC generator has been created. */
     private volatile boolean _hmac256Initialized;
-    /** Whether the SHA generator has been created. */
+    /** <p>Whether the SHA generator has been created. */
     private volatile boolean _shaInitialized;
-    /** Whether the clock is initialized, used in RouterContext. */
+    /** <p>Whether the clock is initialized, used in RouterContext. */
     protected volatile boolean _clockInitialized;
-    /** Whether the DSA engine has been created. */
+    /** <p>Whether the DSA engine has been created. */
     private volatile boolean _dsaInitialized;
-    /** Whether the random source has been created. */
+    /** <p>Whether the random source has been created. */
     private volatile boolean _randomInitialized;
-    /** Whether the key generator has been created. */
+    /** <p>Whether the key generator has been created. */
     private volatile boolean _keyGeneratorInitialized;
-    /** Whether the key ring is initialized, used in RouterContext. */
+    /** <p>Whether the key ring is initialized, used in RouterContext. */
     protected volatile boolean _keyRingInitialized;
-    /** Whether the shared timer has been created. */
+    /** <p>Whether the shared timer has been created. */
     private volatile boolean _simpleTimer2Initialized;
-    /** Shutdown tasks to run on context shutdown. */
+    /** <p>Shutdown tasks to run on context shutdown. */
     protected final Set<Runnable> _shutdownTasks;
-    /** The installation's base directory. */
+    /** <p>The installation's base directory. */
     private final File _baseDir;
     /**
-     * Name of the log directory used when <code>i2p.dir.log</code> is not set: a
+     * <p>Name of the log directory used when <code>i2p.dir.log</code> is not set: a
      * directory of this name under the router directory. Startup code that runs
      * before a context exists uses it to pick the same place.
      *
@@ -146,7 +146,7 @@ public class I2PAppContext {
      */
     public static final String LOG_DIR_NAME = "logs";
     /**
-     * Name of the key directory used when <code>i2p.dir.keys</code> is not set: a
+     * <p>Name of the key directory used when <code>i2p.dir.keys</code> is not set: a
      * directory of this name under the router directory, holding the private key
      * files and their backups.
      *
@@ -154,7 +154,7 @@ public class I2PAppContext {
      */
     public static final String KEYS_DIR_NAME = "PrivateKeys";
     /**
-     * Name of the directory for the process files - the wrapper's pid and status
+     * <p>Name of the directory for the process files - the wrapper's pid and status
      * files and the router's own <code>router.ping</code> - used when
      * <code>i2p.dir.pid</code> is not set: a directory of this name under the router
      * directory. The launcher script uses it to pick the same place.
@@ -164,7 +164,7 @@ public class I2PAppContext {
     public static final String RUN_DIR_NAME = "run";
 
     /**
-     * Name of the directory holding the router's own identity - the key file with its
+     * <p>Name of the directory holding the router's own identity - the key file with its
      * private keys and the published <code>router.info</code> built from them - used
      * when <code>i2p.dir.identity</code> is not set: a directory of this name under
      * the router directory. The two files are one thing: copying the directory to
@@ -176,7 +176,7 @@ public class I2PAppContext {
     public static final String IDENTITY_DIR_NAME = "routerId";
 
     /**
-     * Name of the directory under the key directory holding the key file of every
+     * <p>Name of the directory under the key directory holding the key file of every
      * destination this router runs - one <code>.dat</code> file per tunnel and
      * client destination, named by the tunnel's <code>privKeyFile</code> option. A
      * key file named by a config value is a name in this directory, not a path.
@@ -186,7 +186,7 @@ public class I2PAppContext {
     public static final String DESTINATIONS_DIR_NAME = "destinations";
 
     /**
-     * Name of the directory under the key directory holding a copy of the key file
+     * <p>Name of the directory under the key directory holding a copy of the key file
      * of every destination that was deleted - one copy per destination, never
      * pruned, so an old destination can be recovered. It is kept apart from
      * {@link #DESTINATIONS_DIR_NAME} so the live keys stay readable at a glance in a
@@ -197,7 +197,7 @@ public class I2PAppContext {
     public static final String DESTINATION_BACKUP_DIR_NAME = "destinations-backup";
 
     /**
-     * Name of the directory under the key directory holding the router identities
+     * <p>Name of the directory under the key directory holding the router identities
      * this router replaced - the key file and router info of each, stamped with the
      * time they were replaced, kept so a rebuilt identity can be put back.
      *
@@ -206,7 +206,7 @@ public class I2PAppContext {
     public static final String IDENTITY_BACKUP_DIR_NAME = "router-keys-backup";
 
     /**
-     * Name of the directory under the key directory holding the Java keystores -
+     * <p>Name of the directory under the key directory holding the Java keystores -
      * the TLS keypairs and certificates of the console, of I2CP, of tunnels that
      * authenticate clients by certificate, and of router families. A keystore named
      * by a config value is a name in this directory, not a path.
@@ -216,7 +216,7 @@ public class I2PAppContext {
     public static final String KEYSTORE_DIR_NAME = "keystore";
 
     /**
-     * Name of the directory under the log directory holding the tunnel access
+     * <p>Name of the directory under the log directory holding the tunnel access
      * filters: each definition file named in the tunnel manager, and the list and
      * recorder files those definitions name. A filter file named by a config value
      * or by a definition line is a name in this directory, not a path.
@@ -226,7 +226,7 @@ public class I2PAppContext {
     public static final String FILTER_DIR_NAME = "filter";
 
     /**
-     * Name of the directory holding the addressbook's own files: its config, its
+     * <p>Name of the directory holding the addressbook's own files: its config, its
      * subscriptions, the black and category lists, the host-check status, the
      * addressbook database and the address books themselves. An address book named
      * by a config value is a name in this directory, not a path.
@@ -236,7 +236,7 @@ public class I2PAppContext {
     public static final String ADDRESSBOOK_DIR_NAME = "addressbook";
 
     /**
-     * Name of the directory holding the router's regenerable caches: the reverse DNS
+     * <p>Name of the directory holding the router's regenerable caches: the reverse DNS
      * lookup cache, the blinded build cache, the round-robin database the graphs are
      * drawn from, the archive of news entries the console has fetched, and the
      * archive of news entries the console has fetched. None of it is configuration
@@ -249,7 +249,7 @@ public class I2PAppContext {
     public static final String CACHE_DIR_NAME = "cache";
 
     /**
-     * Name of the directory holding what the console's news fetcher leaves behind:
+     * <p>Name of the directory holding what the console's news fetcher leaves behind:
      * the news feed the console renders, and the router blocklist the same signed
      * feed carries. That blocklist is enforced by {@code net.i2p.router.Blocklist},
      * so neither file is a cache, and the directory is kept apart from
@@ -261,7 +261,7 @@ public class I2PAppContext {
     public static final String FEED_DIR_NAME = "feed";
 
     /**
-     * Name of the directory the HTTP server tunnels' blocklists live in: the URL
+     * <p>Name of the directory the HTTP server tunnels' blocklists live in: the URL
      * patterns the operator writes, and the client destinations those tunnels have
      * blocked. One directory because the two files are read and written together, by
      * the same code, for one feature. A blocklist file named by the code is a name in
@@ -272,13 +272,13 @@ public class I2PAppContext {
     public static final String HTTPBLOCK_DIR_NAME = "httpblock";
 
     /**
-     * Config property naming the installation directory - <code>webapps/</code>,
+     * <p>Config property naming the installation directory - <code>webapps/</code>,
      * <code>docs/</code>, <code>geoip/</code>, the jars' own home. Defaults to the
      * JVM's working directory.
      */
     public static final String PROP_BASE_DIR = "i2p.dir.base";
     /**
-     * Config property naming the data directory - the <code>*.config</code> files
+     * <p>Config property naming the data directory - the <code>*.config</code> files
      * and the directories of the files that go with them: <code>logs/</code>,
      * <code>PrivateKeys/</code>, <code>addressbook/</code>, <code>cache/</code>,
      * <code>feed/</code>, <code>httpblock/</code>, <code>run/</code> and the
@@ -287,7 +287,7 @@ public class I2PAppContext {
      */
     public static final String PROP_CONFIG_DIR = "i2p.dir.config";
     /**
-     * Config property naming the directory the router keeps its egress files in -
+     * <p>Config property naming the directory the router keeps its egress files in -
      * <code>netDb/</code>, <code>peerProfiles/</code>, <code>router.config</code>.
      * The router's own identity files are not here: they are in the identity
      * directory, see {@link #PROP_IDENTITY_DIR}.
@@ -295,7 +295,7 @@ public class I2PAppContext {
      */
     public static final String PROP_ROUTER_DIR = "i2p.dir.router";
     /**
-     * Config property naming the directory for the process files - the wrapper's
+     * <p>Config property naming the directory for the process files - the wrapper's
      * <code>i2p.pid</code>, <code>i2p.status</code> and <code>i2p.java.status</code>,
      * and the router's <code>router.ping</code>. A process file named by the code is
      * a name in this directory, not a path. Defaults to a {@link #RUN_DIR_NAME}
@@ -303,7 +303,7 @@ public class I2PAppContext {
      */
     public static final String PROP_PID_DIR = "i2p.dir.pid";
     /**
-     * Config property naming the directory the log files live in - the router's
+     * <p>Config property naming the directory the log files live in - the router's
      * rotating logs, the event log, the ban log, the wrapper log. A log filename is
      * a name in this directory, not a path. Defaults to a {@link #LOG_DIR_NAME}
      * directory under the router directory.
@@ -312,7 +312,7 @@ public class I2PAppContext {
      */
     public static final String PROP_LOG_DIR = "i2p.dir.log";
     /**
-     * Config property naming the directory the private key files live in - the
+     * <p>Config property naming the directory the private key files live in - the
      * tunnel and client destinations' <code>.dat</code> files and the backups of
      * them. A key filename is a name in this
      * directory, not a path. Defaults to a {@link #KEYS_DIR_NAME} directory under
@@ -322,7 +322,7 @@ public class I2PAppContext {
      */
     public static final String PROP_KEYS_DIR = "i2p.dir.keys";
     /**
-     * Config property naming the directory the addressbook's files live in - its
+     * <p>Config property naming the directory the addressbook's files live in - its
      * config and subscriptions, the address books, and the database the naming
      * service writes. An address book named by a config value is a name in this
      * directory, not a path. Defaults to an {@link #ADDRESSBOOK_DIR_NAME} directory
@@ -332,7 +332,7 @@ public class I2PAppContext {
      */
     public static final String PROP_ADDRESSBOOK_DIR = "i2p.dir.addressbook";
     /**
-     * Config property naming the directory the router's regenerable caches live in -
+     * <p>Config property naming the directory the router's regenerable caches live in -
      * the reverse DNS cache, the blinded build cache, the graphs' round-robin
      * database and the fetched news archive. A cache file is a
      * name in this directory, not a path. Defaults to a {@link #CACHE_DIR_NAME}
@@ -342,7 +342,7 @@ public class I2PAppContext {
      */
     public static final String PROP_CACHE_DIR = "i2p.dir.cache";
     /**
-     * Config property naming the directory the console's news fetcher leaves its
+     * <p>Config property naming the directory the console's news fetcher leaves its
      * results in - the news feed the console renders and the router blocklist the
      * same signed feed carries. A feed file is a name in this directory, not a path.
      * Defaults to a {@link #FEED_DIR_NAME} directory under the router directory.
@@ -351,7 +351,7 @@ public class I2PAppContext {
      */
     public static final String PROP_FEED_DIR = "i2p.dir.feed";
     /**
-     * Config property naming the directory the HTTP server tunnels' blocklists live
+     * <p>Config property naming the directory the HTTP server tunnels' blocklists live
      * in - <code>httpblocklist.txt</code>, the URL patterns the operator writes, and
      * <code>blockedclients.txt</code>, the destinations the tunnels have blocked. A
      * blocklist file is a name in this directory, not a path. Defaults to
@@ -361,7 +361,7 @@ public class I2PAppContext {
      */
     public static final String PROP_HTTPBLOCK_DIR = "i2p.dir.httpblock";
     /**
-     * Config property naming the directory the router's own identity lives in - its
+     * <p>Config property naming the directory the router's own identity lives in - its
      * key file and the published router info built from it. Both are named by the
      * code, not by a config value, so this is the only way to move them. Defaults to
      * an {@link #IDENTITY_DIR_NAME} directory under the router directory.
@@ -370,100 +370,100 @@ public class I2PAppContext {
      */
     public static final String PROP_IDENTITY_DIR = "i2p.dir.identity";
     /**
-     * Config property naming the directory applications may store data in -
+     * <p>Config property naming the directory applications may store data in -
      * <code>eepsite/</code>. Defaults to the router directory.
      */
     public static final String PROP_APP_DIR = "i2p.dir.app";
     /**
-     * Config property naming the directory the jars and native libraries are in.
+     * <p>Config property naming the directory the jars and native libraries are in.
      * Defaults to a <code>lib/</code> directory under the base directory.
      */
     public static final String PROP_LIB_DIR = "i2p.dir.lib";
     /**
-     * Config property naming the directory for temporary files. Defaults to a
+     * <p>Config property naming the directory for temporary files. Defaults to a
      * <code>temp/</code> directory under the system temp directory.
      */
     public static final String PROP_TEMP_DIR = "i2p.dir.temp";
     /**
-     * Config property naming the directory an application's own files are in.
+     * <p>Config property naming the directory an application's own files are in.
      */
     public static final String PROP_PORTABLE_MODE = "i2p.dir.portableMode";
-    /** Directory holding i2p.properties. */
+    /** <p>Directory holding i2p.properties. */
     private final File _configDir;
-    /** Directory holding the router's egress files. */
+    /** <p>Directory holding the router's egress files. */
     private final File _routerDir;
-    /** Directory for pid files. */
+    /** <p>Directory for pid files. */
     private final File _pidDir;
-    /** Directory holding the log files. */
+    /** <p>Directory holding the log files. */
     private final File _logDir;
-    /** Directory holding the private key files and their backups. */
+    /** <p>Directory holding the private key files and their backups. */
     private final File _keyDir;
-    /** Directory holding the key file of every destination this router runs. */
+    /** <p>Directory holding the key file of every destination this router runs. */
     private final File _destinationsDir;
     /**
-     * Directory holding the tunnel access filters, under the log directory. Created
+     * <p>Directory holding the tunnel access filters, under the log directory. Created
      * on first use, not at construction - only a router running filtered server
      * tunnels needs it.
      */
     private volatile File _filterDir;
     /**
-     * Directory holding the Java keystores, under the key directory. Created on
+     * <p>Directory holding the Java keystores, under the key directory. Created on
      * first use, not at construction - only a router with a TLS endpoint needs it.
      */
     private volatile File _keystoreDir;
     /**
-     * Directory holding the addressbook's files. Created on first use, not at
+     * <p>Directory holding the addressbook's files. Created on first use, not at
      * construction - only a router running the addressbook app needs it.
      */
     private volatile File _addressbookDir;
     /**
-     * Directory holding the router's regenerable caches. Created on first use, not
+     * <p>Directory holding the router's regenerable caches. Created on first use, not
      * at construction - only a router drawing graphs, doing reverse lookups or
      * blocking HTTP clients needs it.
      */
     private volatile File _cacheDir;
     /**
-     * Directory the console's news fetcher writes into. Created on first use, not at
+     * <p>Directory the console's news fetcher writes into. Created on first use, not at
      * construction - only a router that fetches news needs it.
      */
     private volatile File _feedDir;
     /**
-     * Directory of the HTTP server tunnels' blocklists. Created on first use, not at
+     * <p>Directory of the HTTP server tunnels' blocklists. Created on first use, not at
      * construction - only a router running an HTTP server tunnel needs it.
      */
     private volatile File _httpblockDir;
     /**
-     * Directory of the router's own identity - its key file and the router info built
+     * <p>Directory of the router's own identity - its key file and the router info built
      * from it. Created on first use, not at construction - the startup pass and the
      * router-info jobs are the only callers, and both run after the context exists.
      */
     private volatile File _identityDir;
-    /** Directory of the running application. */
+    /** <p>Directory of the running application. */
     private final File _appDir;
     /**
-     * Prefix of the scratch directory this context creates in the temp parent,
+     * <p>Prefix of the scratch directory this context creates in the temp parent,
      * and of the leftovers this cleanup looks for.
      */
     private static final String TEMP_PREFIX = "i2p-";
-    /** Suffix of the scratch directory this context creates and looks for. */
+    /** <p>Suffix of the scratch directory this context creates and looks for. */
     private static final String TEMP_SUFFIX = ".tmp";
     /**
-     * How long a leftover scratch directory must have gone untouched before this
+     * <p>How long a leftover scratch directory must have gone untouched before this
      * cleanup treats it as abandoned: two keep-alive intervals, because a
      * running JVM re-touches every file in its own scratch directory once an
      * interval, so one that is being touched is in use.
      */
     private static final long STALE_TEMP_AGE = 2 * TempDirScanner.KEEPALIVE_INTERVAL;
-    /** Directory for scratch files. */
+    /** <p>Directory for scratch files. */
     private volatile File _tmpDir;
-    /** Directory holding the jar files. */
+    /** <p>Directory holding the jar files. */
     private final File _libDir;
-    /** Random for unique temp directory names. */
+    /** <p>Random for unique temp directory names. */
     private final Random _tmpDirRand = new Random();
-    /** The context's client app manager. */
+    /** <p>The context's client app manager. */
     private final ClientAppManager _appManager;
     /**
-     * Guards for the lazily created context components, split from one
+     * <p>Guards for the lazily created context components, split from one
      * big lock to avoid deadlocks.
      */
     private final Object _lock1 = new Object(), _lock2 = new Object(), _lock3 = new Object(), _lock4 = new Object(),
@@ -473,7 +473,7 @@ public class I2PAppContext {
                          _lock17 = new Object(), _lock20 = new Object();
 
     /**
-     * Pull the default context, creating a new one if necessary, else using
+     * <p>Pull the default context, creating a new one if necessary, else using
      * the first one created.
      * <p>
      * Warning - do not save the returned value, or the value of any methods below,
@@ -499,7 +499,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Default context, unless there is one already.
+     * <p>Default context, unless there is one already.
      * NOT a public API, for use by RouterContext only, NOT for external use.
      *
      * @param ctx context constructed with doInit = false
@@ -527,7 +527,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The record for a context that was not installed because one already was.
+     * <p>The record for a context that was not installed because one already was.
      * <p>
      * The text written before this one went to stdout as "Warning - New context
      * not replacing old one, you now have a second one" - it did not say which
@@ -544,7 +544,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Pull the default context, WITHOUT creating a new one.
+     * <p>Pull the default context, WITHOUT creating a new one.
      * Use this in static methods used early in router initialization,
      * where creating a context messes things up.
      *
@@ -556,7 +556,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Create a brand new context.
+     * <p>Create a brand new context.
      * WARNING: In almost all cases, you should use getGlobalContext() instead,
      * to avoid creating additional contexts, which may spawn numerous
      * additional resources and threads, and may be the cause of logging
@@ -567,7 +567,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Create a brand new context.
+     * <p>Create a brand new context.
      * WARNING: In almost all cases, you should use getGlobalContext() instead,
      * to avoid creating additional contexts, which may spawn numerous
      * additional resources and threads, and may be the cause of logging
@@ -580,7 +580,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Create a brand new context.
+     * <p>Create a brand new context.
      * WARNING: In almost all cases, you should use getGlobalContext() instead,
      * to avoid creating additional contexts, which may spawn numerous
      * additional resources and threads, and may be the cause of logging
@@ -767,7 +767,7 @@ public class I2PAppContext {
     }
 
     /**
-     * This is the installation dir, often referred to as $I2P.
+     * <p>This is the installation dir, often referred to as $I2P.
      * Applications should consider this directory read-only and never
      * attempt to write to it.
      * It may actually be read-only on a multi-user installation.
@@ -782,7 +782,7 @@ public class I2PAppContext {
     public File getBaseDir() { return _baseDir; }
 
     /**
-     * The base dir for config files.
+     * <p>The base dir for config files.
      * Applications may use this to access router configuration files if necessary.
      * Usually ~/.i2p on Linux and %APPDIR%\I2P on Windows.
      * In installations originally installed with 0.7.5 or earlier, and in
@@ -794,7 +794,7 @@ public class I2PAppContext {
     public File getConfigDir() { return _configDir; }
 
     /**
-     * Where the router keeps its files.
+     * <p>Where the router keeps its files.
      * Applications should not use this.
      * The same as the config dir for now.
      *
@@ -804,7 +804,7 @@ public class I2PAppContext {
     public File getRouterDir() { return _routerDir; }
 
     /**
-     * Where the process files go - the wrapper's pid and status files and
+     * <p>Where the process files go - the wrapper's pid and status files and
      * {@code router.ping}. Applications should not use this.
      * A {@code run/} directory under the router directory as of 0.9.72; the router
      * directory before that, and the system temp dir before 0.8.12, which was a
@@ -816,7 +816,7 @@ public class I2PAppContext {
     public File getPIDDir() { return _pidDir; }
 
     /**
-     * Where the router keeps its log directory - a directory of its own, not the
+     * <p>Where the router keeps its log directory - a directory of its own, not the
      * data directory. A log filename is a name in this directory, not a path.
      *
      * @return dir constant for the life of the context
@@ -825,7 +825,7 @@ public class I2PAppContext {
     public File getLogDir() { return _logDir; }
 
     /**
-     * Where the private key files live - the tunnel and client destinations'
+     * <p>Where the private key files live - the tunnel and client destinations'
      * <code>.dat</code> files, the router's mirrored keys, and the backups of
      * both. A key file named by a config value is a name in this directory, not a
      * path.
@@ -836,7 +836,7 @@ public class I2PAppContext {
     public File getKeyDir() { return _keyDir; }
 
     /**
-     * Where the key file of each destination this router runs lives - a
+     * <p>Where the key file of each destination this router runs lives - a
      * {@link #DESTINATIONS_DIR_NAME} directory under the key directory. The router's
      * own key file is the exception: it stays in the router directory, where it is
      * read before this directory exists.
@@ -847,7 +847,7 @@ public class I2PAppContext {
     public File getDestinationsDir() { return _destinationsDir; }
 
     /**
-     * The private key file a config value names. A value is a name in the
+     * <p>The private key file a config value names. A value is a name in the
      * destination key directory, not a path, so this context's key directory decides
      * where it lives. An install that still has the file where it used to sit -
      * loose in the data directory, or in the key directory itself, from before the
@@ -881,7 +881,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The filter directory the tunnel access filters live in: a
+     * <p>The filter directory the tunnel access filters live in: a
      * {@link #FILTER_DIR_NAME} directory under the log directory, created on first
      * call. Only a router running filtered server tunnels needs it, so it is not
      * created at construction.
@@ -901,7 +901,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The filter file a tunnel config or a definition line names. A name with no
+     * <p>The filter file a tunnel config or a definition line names. A name with no
      * path data in it is a file in the filter directory, so a recorder writing to
      * <code>visitors.txt</code> writes to <code>logs/filter/visitors.txt</code>. An
      * install that still has the file in the <code>filter</code> directory beside
@@ -931,7 +931,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The directory the Java keystores live in: a {@link #KEYSTORE_DIR_NAME}
+     * <p>The directory the Java keystores live in: a {@link #KEYSTORE_DIR_NAME}
      * directory under the key directory, created on first call. Only a router with
      * an HTTPS console, a certificate-authenticating tunnel or a family needs it, so
      * it is not created at construction.
@@ -951,7 +951,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The keystore a config value names. A name with no path data in it is a file in
+     * <p>The keystore a config value names. A name with no path data in it is a file in
      * the keystore directory under the key directory; an install that still has it in
      * the <code>keystore</code> directory beside the data directory keeps using it
      * there, so a name resolves in the keystore directory first and in the old one
@@ -979,7 +979,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The directory the addressbook's files live in: an {@link #ADDRESSBOOK_DIR_NAME}
+     * <p>The directory the addressbook's files live in: an {@link #ADDRESSBOOK_DIR_NAME}
      * directory under the router directory, created on first call. Only a router
      * running the addressbook app needs it, so it is not created at construction.
      *
@@ -996,7 +996,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The directory one of the directory properties names, or a directory of the
+     * <p>The directory one of the directory properties names, or a directory of the
      * given name under the router directory when nothing is configured, created if it
      * did not exist. Used by the directories nothing needs until something asks for
      * them; the key and log directories are chosen at construction instead, because
@@ -1015,7 +1015,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The addressbook file a config value names - the addressbook database or one of
+     * <p>The addressbook file a config value names - the addressbook database or one of
      * the address books. A name with no path data in it is a file in the addressbook
      * directory; an install that still has it loose in the data directory keeps
      * using it there, so a name resolves in the addressbook directory first and in
@@ -1045,7 +1045,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The directory the router's regenerable caches live in: a
+     * <p>The directory the router's regenerable caches live in: a
      * {@link #CACHE_DIR_NAME} directory under the router directory, created on first
      * call. Nothing outside it reads these files, and losing them costs work, not
      * state, so it is not created at construction.
@@ -1063,7 +1063,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The cache file the code names. A name with no path data in it is a file in the
+     * <p>The cache file the code names. A name with no path data in it is a file in the
      * cache directory; an install that still has it loose in the data directory
      * keeps using it there, so a name resolves in the cache directory first and in
      * the data directory only where the file actually is. A value with path data in
@@ -1090,7 +1090,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The directory the console's news fetcher leaves its results in: a
+     * <p>The directory the console's news fetcher leaves its results in: a
      * {@link #FEED_DIR_NAME} directory under the router directory, created on first
      * call. A router that never fetches news has no use for it, so it is not created
      * at construction.
@@ -1108,7 +1108,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The feed file the code names, in the feed directory. A name with path data in
+     * <p>The feed file the code names, in the feed directory. A name with path data in
      * it is used as given.
      *
      * @param name name in the feed directory, or a path, may be null
@@ -1126,7 +1126,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The directory the HTTP server tunnels' blocklists live in: a
+     * <p>The directory the HTTP server tunnels' blocklists live in: a
      * {@link #HTTPBLOCK_DIR_NAME} directory under the router directory, created on
      * first call. A router running no HTTP server tunnel has no use for it, so it is
      * not created at construction.
@@ -1144,7 +1144,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The HTTP blocklist file the code names, in the blocklist directory. A name with
+     * <p>The HTTP blocklist file the code names, in the blocklist directory. A name with
      * path data in it is used as given, so an operator who keeps the patterns
      * somewhere else - under version control, say - points at that file.
      *
@@ -1163,7 +1163,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The directory the router's own identity lives in: an {@link #IDENTITY_DIR_NAME}
+     * <p>The directory the router's own identity lives in: an {@link #IDENTITY_DIR_NAME}
      * directory under the router directory, created on first call. The two files in it
      * are the whole identity - the key file holding the router's private keys and the
      * published router info built from them - so copying the directory moves the
@@ -1183,7 +1183,7 @@ public class I2PAppContext {
     }
 
     /**
-     * One of the router's identity files, in the identity directory. A name with path
+     * <p>One of the router's identity files, in the identity directory. A name with path
      * data in it is used as given, so an installation that keeps its identity
      * somewhere else - on a mount only the router can reach - points at those files.
      *
@@ -1202,7 +1202,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Where applications may store data.
+     * <p>Where applications may store data.
      * The same as the config dir for now, but may change in the future.
      * Apps should be careful not to overwrite router files.
      *
@@ -1212,7 +1212,7 @@ public class I2PAppContext {
     public File getAppDir() { return _appDir; }
 
     /**
-     * Where anybody may store temporary data.
+     * <p>Where anybody may store temporary data.
      * This is a directory created in the system temp dir on the
      * first call in this context, and is deleted on JVM exit.
      * Applications should create their own directory inside this directory
@@ -1255,7 +1255,7 @@ public class I2PAppContext {
     }
 
     /**
-     * This is the library dir, which is usually $I2P/lib.
+     * <p>This is the library dir, which is usually $I2P/lib.
      * It contains all the jars (i.e. the classpath).
      * Most applications will not need this, and must treat this directory as read-only.
      *
@@ -1264,7 +1264,7 @@ public class I2PAppContext {
      */
     public File getLibDir() { return _libDir; }
 
-    /** Don't rely on deleteOnExit(). */
+    /** <p>Don't rely on deleteOnExit(). */
     public void deleteTempDir() {
         synchronized (_lock1) {
             if (_tmpDir != null) {
@@ -1275,7 +1275,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Delete the scratch directories left behind by earlier sessions, and only
+     * <p>Delete the scratch directories left behind by earlier sessions, and only
      * those that are ours and no longer in use. The parent is the system temp
      * dir by default, which every local user may write to, so an entry that
      * merely looks like one of ours is not enough to delete it.
@@ -1309,7 +1309,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Is this entry ours to delete? It has to be a real directory and not a
+     * <p>Is this entry ours to delete? It has to be a real directory and not a
      * link - a link somebody else made in a world-writable parent can point at
      * our own config dir, and deleting "what is underneath" would empty it; it
      * has to have been created by the same user that owns our config dir, since
@@ -1342,7 +1342,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Has nothing inside this directory been modified at or after the cutoff?
+     * <p>Has nothing inside this directory been modified at or after the cutoff?
      * A link's own time is read through the link, which can only ever make the
      * directory look younger and in use; the link is not followed for the
      * recursion, so a directory on the other side of it is not searched.
@@ -1369,7 +1369,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Access the configuration attributes of this context, using properties
+     * <p>Access the configuration attributes of this context, using properties
      * provided during the context construction, or falling back on
      * System.getProperty if no properties were provided during construction
      * (or the specified prop wasn't included).
@@ -1387,7 +1387,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Access the configuration attributes of this context, using properties
+     * <p>Access the configuration attributes of this context, using properties
      * provided during the context construction, or falling back on
      * System.getProperty if no properties were provided during construction
      * (or the specified prop wasn't included).
@@ -1405,7 +1405,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Return an int with an int default.
+     * <p>Return an int with an int default.
      *
      * @param propName the property name
      * @param defaultVal the default value
@@ -1430,7 +1430,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Return a long with a long default.
+     * <p>Return a long with a long default.
      *
      * @param propName the property name
      * @param defaultVal the default value
@@ -1456,7 +1456,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Return a float with a float default.
+     * <p>Return a float with a float default.
      *
      * @param propName the property name
      * @param defaultVal the default value
@@ -1482,7 +1482,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Return a boolean with a boolean default.
+     * <p>Return a boolean with a boolean default.
      *
      * @param propName the property name
      * @param defaultVal the default value
@@ -1497,7 +1497,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Default false.
+     * <p>Default false.
      *
      * @param propName the property name
      * @return the boolean property
@@ -1508,7 +1508,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Boolean property, defaulting to true if not set.
+     * <p>Boolean property, defaulting to true if not set.
      *
      * @param propName the property name
      * @return the boolean property default true
@@ -1519,7 +1519,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Access the configuration attributes of this context, listing the properties
+     * <p>Access the configuration attributes of this context, listing the properties
      * provided during the context construction, as well as the ones included in
      * System.getProperties.
      * <p>
@@ -1534,7 +1534,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Access the configuration attributes of this context, listing the properties
+     * <p>Access the configuration attributes of this context, listing the properties
      * provided during the context construction, as well as the ones included in
      * System.getProperties.
      *
@@ -1555,7 +1555,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Add a callback, which will fire upon changes in the property
+     * <p>Add a callback, which will fire upon changes in the property
      * given in the specific callback.
      * <p>
      * This is an intentional no-op in a plain I2PAppContext: its properties are
@@ -1572,7 +1572,7 @@ public class I2PAppContext {
         // no property changes possible in a base context
     }
     /**
-     * The statistics component with which we can track various events
+     * <p>The statistics component with which we can track various events
      * over time.
      *
      * @return the stat manager
@@ -1583,7 +1583,7 @@ public class I2PAppContext {
         return _statManager;
     }
 
-    /** Creates the stat manager from the config. */
+    /** <p>Creates the stat manager from the config. */
     private void initializeStatManager() {
         synchronized (_lock2) {
             if (_statManager == null)
@@ -1593,7 +1593,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The session key manager which coordinates the sessionKey / sessionTag
+     * <p>The session key manager which coordinates the sessionKey / sessionTag
      * data.  This component allows transparent operation of the
      * ElGamal/AES+SessionTag algorithm, and contains all of the session tags
      * for one particular application.
@@ -1617,7 +1617,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Initialize the session key manager.
+     * <p>Initialize the session key manager.
      */
     protected void initializeSessionKeyManager() {
         synchronized (_lock3) {
@@ -1629,7 +1629,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Pull up the naming service used in this context.  The naming service itself
+     * <p>Pull up the naming service used in this context.  The naming service itself
      * works by querying the context's properties, so those props should be
      * specified to customize the naming service exposed.
      *
@@ -1641,7 +1641,7 @@ public class I2PAppContext {
         return _namingService;
     }
 
-    /** Creates the naming service from the config. */
+    /** <p>Creates the naming service from the config. */
     private void initializeNamingService() {
         synchronized (_lock4) {
             if (_namingService == null) {
@@ -1652,7 +1652,7 @@ public class I2PAppContext {
     }
 
     /**
-     * This is the ElGamal engine used within this context.  While it doesn't
+     * <p>This is the ElGamal engine used within this context.  While it doesn't
      * really have anything substantial that is context specific (the algorithm
      * just does the algorithm), it does transparently use the context for logging
      * its performance and activity.  In addition, the engine can be swapped with
@@ -1667,7 +1667,7 @@ public class I2PAppContext {
         return _elGamalEngine;
     }
 
-    /** Creates the ElGamal engine. */
+    /** <p>Creates the ElGamal engine. */
     private void initializeElGamalEngine() {
         synchronized (_lock5) {
             if (_elGamalEngine == null)
@@ -1677,7 +1677,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Ok, I'll admit it, there is no good reason for having a context specific AES engine.
+     * <p>Ok, I'll admit it, there is no good reason for having a context specific AES engine.
      * We don't really keep stats on it, since its just too fast to matter.
      * Though for the crazy people out there, we do expose a way to disable it.
      *
@@ -1688,7 +1688,7 @@ public class I2PAppContext {
         return _AESEngine;
     }
 
-    /** Creates the AES engine. */
+    /** <p>Creates the AES engine. */
     private void initializeAESEngine() {
         synchronized (_lock7) {
             if (_AESEngine == null) {_AESEngine = new CryptixAESEngine(this);}
@@ -1697,7 +1697,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Query the log manager for this context, which may in turn have its own
+     * <p>Query the log manager for this context, which may in turn have its own
      * set of configuration settings (loaded from the context's properties).
      * Each context's logManager keeps its own isolated set of Log instances with
      * their own log levels, output locations, and rotation configuration.
@@ -1710,7 +1710,7 @@ public class I2PAppContext {
         return _logManager;
     }
 
-    /** Creates the log manager from the config. */
+    /** <p>Creates the log manager from the config. */
     private void initializeLogManager() {
         synchronized (_lock8) {
             if (_logManager == null)
@@ -1720,7 +1720,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Overwrites the LogManager instance to be used by the router.
+     * <p>Overwrites the LogManager instance to be used by the router.
      * This should only be called after the Router is instantiated but
      * before it is started.  Calling this at any other time can have
      * unpredictable side effects.
@@ -1736,7 +1736,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Un-deprecated in 0.9.38.
+     * <p>Un-deprecated in 0.9.38.
      *
      * @return the HMAC256 generator
      */
@@ -1747,7 +1747,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Deprecated, used only by syndie.
+     * <p>Deprecated, used only by syndie.
      *
      * @deprecated used only by syndie
      */
@@ -1762,7 +1762,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Our SHA256 instance (see the hmac discussion for why its context specific).
+     * <p>Our SHA256 instance (see the hmac discussion for why its context specific).
      *
      * @return the SHA256 generator
      */
@@ -1772,7 +1772,7 @@ public class I2PAppContext {
         return _sha;
     }
 
-    /** Creates the SHA-256 generator. */
+    /** <p>Creates the SHA-256 generator. */
     private void initializeSHA() {
         synchronized (_lock11) {
             if (_sha == null)
@@ -1782,7 +1782,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Our DSA engine (see HMAC and SHA above).
+     * <p>Our DSA engine (see HMAC and SHA above).
      *
      * @return the DSA engine
      */
@@ -1792,7 +1792,7 @@ public class I2PAppContext {
         return _dsa;
     }
 
-    /** Creates the DSA engine. */
+    /** <p>Creates the DSA engine. */
     private void initializeDSA() {
         synchronized (_lock12) {
             if (_dsa == null)
@@ -1802,7 +1802,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Component to generate ElGamal, DSA, and Session keys.  For why it is in
+     * <p>Component to generate ElGamal, DSA, and Session keys.  For why it is in
      * the appContext, see the DSA, HMAC, and SHA comments above.
      *
      * @return the key generator
@@ -1813,7 +1813,7 @@ public class I2PAppContext {
         return _keyGenerator;
     }
 
-    /** Creates the key generator. */
+    /** <p>Creates the key generator. */
     private void initializeKeyGenerator() {
         synchronized (_lock13) {
             if (_keyGenerator == null)
@@ -1823,7 +1823,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The context's synchronized clock, which is kept context specific only to
+     * <p>The context's synchronized clock, which is kept context specific only to
      * enable simulators to play with clock skew among different instances.
      *
      * @return the context's Clock, initialized on the first call and shared by every caller
@@ -1835,7 +1835,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Initialize the clock.
+     * <p>Initialize the clock.
      */
     protected void initializeClock() { // overridden in RouterContext
         synchronized (_lock14) {
@@ -1846,7 +1846,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Determine how much do we want to mess with the keys to turn them
+     * <p>Determine how much do we want to mess with the keys to turn them
      * into something we can route.  This is context specific because we
      * may want to test out how things react when peers don't agree on
      * how to skew.
@@ -1861,7 +1861,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Basic hash map.
+     * <p>Basic hash map.
      *
      * @return the key ring
      */
@@ -1872,7 +1872,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Initialize the key ring.
+     * <p>Initialize the key ring.
      */
     protected void initializeKeyRing() {
         synchronized (_lock16) {
@@ -1883,7 +1883,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The random source for this context, created on first use.
+     * <p>The random source for this context, created on first use.
      * <p>
      * The first caller initializes it, holding a lock so that concurrent
      * callers share one instance; every later caller gets that same object.
@@ -1898,7 +1898,7 @@ public class I2PAppContext {
         return _random;
     }
 
-    /** Creates the secure random source. */
+    /** <p>Creates the secure random source. */
     private void initializeRandom() {
         synchronized (_lock17) {
             if (_random == null)
@@ -1908,7 +1908,7 @@ public class I2PAppContext {
     }
 
     /**
-     * WARNING - Shutdown tasks are not executed in an I2PAppContext.
+     * <p>WARNING - Shutdown tasks are not executed in an I2PAppContext.
      * You must be in a RouterContext for the tasks to be executed
      * at shutdown.
      * This method moved from Router in 0.7.1 so that clients
@@ -1922,7 +1922,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Remove a shutdown task.
+     * <p>Remove a shutdown task.
      *
      * @param task the previously added Runnable to drop from the shutdown set
      * @since 0.9.53
@@ -1932,7 +1932,7 @@ public class I2PAppContext {
     }
 
     /**
-     * List of shutdown tasks.
+     * <p>List of shutdown tasks.
      *
      * @return an unmodifiable Set of shutdown tasks
      * @since 0.7.1
@@ -1942,7 +1942,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Use this instead of context instanceof RouterContext.
+     * <p>Use this instead of context instanceof RouterContext.
      *
      * @return false always in I2PAppContext
      * @since 0.7.9
@@ -1952,7 +1952,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Use this to connect to the router in the same JVM.
+     * <p>Use this to connect to the router in the same JVM.
      *
      * @return always null in I2PAppContext, the client manager if in RouterContext
      * @since 0.8.3
@@ -1962,7 +1962,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Is the wrapper present?
+     * <p>Is the wrapper present?
      *
      * @return true if the wrapper is present
      * @since 0.8.8
@@ -1972,7 +1972,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Basic mapping from service names to ports.
+     * <p>Basic mapping from service names to ports.
      *
      * @return the port mapper
      * @since 0.8.12
@@ -1982,7 +1982,7 @@ public class I2PAppContext {
     }
 
     /**
-     * Use instead of {@link net.i2p.util.SimpleTimer2#getInstance}.
+     * <p>Use instead of {@link net.i2p.util.SimpleTimer2#getInstance}.
      *
      * @return the SimpleTimer2 instance
      */
@@ -1992,7 +1992,7 @@ public class I2PAppContext {
         return _simpleTimer2;
     }
 
-    /** Creates the shared timer. */
+    /** <p>Creates the shared timer. */
     private void initializeSimpleTimer2() {
         synchronized (_lock20) {
             if (_simpleTimer2 == null)
@@ -2002,7 +2002,7 @@ public class I2PAppContext {
     }
 
     /**
-     * The ClientAppManager for this context, non-null in a standalone context
+     * <p>The ClientAppManager for this context, non-null in a standalone context
      * and null in a router context. RouterContext overrides this to return the
      * RouterAppManager.
      *
@@ -2014,7 +2014,7 @@ public class I2PAppContext {
     }
 
     /**
-     * How long this router was down before it started, or 0 if unknown.
+     * <p>How long this router was down before it started, or 0 if unknown.
      * <p>
      * This may be used for a determination of whether to regenerate keys, for example.
      * We use the timestamp of the previous ping file left behind on crash,

@@ -9,7 +9,7 @@ import java.io.OutputStream;
 import org.junit.Test;
 
 /**
- *  Tests for MemoryBuffer.
+ * <p>Tests for MemoryBuffer.
  */
 public class MemoryBufferTest {
 

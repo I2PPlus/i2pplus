@@ -14,7 +14,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that a gradient stop's alpha reaches the SVG as a usable number.
+ * <p>Tests that a gradient stop's alpha reaches the SVG as a usable number.
  *
  * <p>The stop opacity was written through {@code transformDP}, which is a coordinate setting
  * and rounds to whole numbers by default. Every alpha a theme actually uses is below one -
@@ -30,12 +30,12 @@ import static org.junit.Assert.*;
  */
 public class GradientStopOpacityTest {
 
-    /** Matches one stop-opacity value so its parseability can be checked directly. */
+    /** <p>Matches one stop-opacity value so its parseability can be checked directly. */
     private static final Pattern STOP_OPACITY =
         Pattern.compile("stop-opacity=\"([^\"]*)\"");
 
     /**
-     * A two-stop gradient must keep both alphas.
+     * <p>A two-stop gradient must keep both alphas.
      *
      * <p>Checked by parsing each value rather than by matching text, because the failure was a
      * malformed number: "0." looks plausible in a diff and is not a number at all.
@@ -52,7 +52,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * Three stops is the case that only became reachable with multi-stop gradients.
+     * <p>Three stops is the case that only became reachable with multi-stop gradients.
      *
      * @throws Exception not expected; the SVG writer used here declares no checked exceptions
      */
@@ -68,7 +68,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * An opaque stop needs no attribute at all, which is how the writer has always done it.
+     * <p>An opaque stop needs no attribute at all, which is how the writer has always done it.
      *
      * @throws Exception not expected; the SVG writer used here declares no checked exceptions
      */
@@ -82,7 +82,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * The thinnest alpha a theme can write must still be a usable number.
+     * <p>The thinnest alpha a theme can write must still be a usable number.
      *
      * <p>#08 is the floor in every shipped fill, and it is the value that rounded away. A
      * regression to whole-number rounding would fail here rather than at the first translucent
@@ -107,7 +107,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * A flat fill of the same colour is unaffected, which is the asymmetry that hid this.
+     * <p>A flat fill of the same colour is unaffected, which is the asymmetry that hid this.
      *
      * @throws Exception not expected; drawing a flat fill and reading the SVG back throws
      *                   nothing checked
@@ -124,7 +124,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * Assert each written opacity parses and matches the expected fraction, in order.
+     * <p>Assert each written opacity parses and matches the expected fraction, in order.
      *
      * @param gradient the gradient definition whose stop-opacity attributes are checked
      * @param expected the opacity each stop must write, as a fraction of 1 in stop order; its
@@ -145,7 +145,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * Whether the text is a number a renderer will accept.
+     * <p>Whether the text is a number a renderer will accept.
      *
      * @param text the stop-opacity attribute value as written, for example ".03" or the
      *             malformed "0." this test exists to catch
@@ -162,7 +162,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * Count the stop elements the writer emitted inside one gradient definition.
+     * <p>Count the stop elements the writer emitted inside one gradient definition.
      *
      * @param gradient the gradient definition to count the stops of
      * @return how many stop elements the definition contains, zero when the gradient has none
@@ -172,7 +172,7 @@ public class GradientStopOpacityTest {
     }
 
     /**
-     * Render one filled shape and return just its gradient definition.
+     * <p>Render one filled shape and return just its gradient definition.
      *
      * @param paint the paint to fill the shape with, either a gradient or a flat colour
      * @return the text between the opening {@code <linearGradient} tag and its closing tag, so

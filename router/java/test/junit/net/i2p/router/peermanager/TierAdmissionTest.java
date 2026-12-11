@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The tier admission and eviction rules that separate the two tiers.
+ * <p>The tier admission and eviction rules that separate the two tiers.
  *
  * <p>High capacity is the reservoir the fast tier is seeded from, so its
  * <em>admission</em> deliberately ignores tunnel acceptance; acceptance decides
@@ -29,7 +29,7 @@ public class TierAdmissionTest {
     // ---------------- the soft-eviction floor is the tier's own minimum ----------------
 
     /**
-     * The floor is the tier minimum, unchanged: the number that already means
+     * <p>The floor is the tier minimum, unchanged: the number that already means
      * "this tier is healthy" is the number that has to be reached before the
      * tier is judged on how well its members perform.
      */
@@ -41,7 +41,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * An unknown minimum must not enable eviction: with no target there is no
+     * <p>An unknown minimum must not enable eviction: with no target there is no
      * evidence the tier is well stocked, and evicting on that basis is the
      * collapse this guard exists to prevent.
      */
@@ -52,7 +52,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * The measured live shape, and the defect this change fixes. The router ran
+     * <p>The measured live shape, and the defect this change fixes. The router ran
      * two days at 227 fast and 243 high-cap against a 1,000-peer minimum for
      * each, and the old floor of 100 let the soft reasons prune both tiers at
      * full strength the whole time.
@@ -67,7 +67,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * Reaching the minimum re-arms the soft reasons in full: the protection is a
+     * <p>Reaching the minimum re-arms the soft reasons in full: the protection is a
      * starvation guard, not a general amnesty for poor performers.
      */
     @Test
@@ -78,7 +78,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * The floor stays reachable on a small router, which is what the old
+     * <p>The floor stays reachable on a small router, which is what the old
      * population fraction was written to protect. A tier minimum of 100 - what
      * {@code profileOrganizer.minFastPeers} gives a small network - is a bar a
      * 100-peer tier can meet, not a constant it can never reach.
@@ -93,7 +93,7 @@ public class TierAdmissionTest {
     // ---------------- a starving tier is still protected ----------------
 
     /**
-     * The guard's whole purpose: a tier below its floor keeps its soft failures
+     * <p>The guard's whole purpose: a tier below its floor keeps its soft failures
      * rather than being emptied further.
      */
     @Test
@@ -105,7 +105,7 @@ public class TierAdmissionTest {
     // ---------------- admission and eviction are deliberately asymmetric ----------------
 
     /**
-     * Documents the asymmetry in one place so a future change to either side is
+     * <p>Documents the asymmetry in one place so a future change to either side is
      * a deliberate edit rather than an accident.
      *
      * <p>High-capacity admission passes {@code requireAcceptance = false}; fast
@@ -129,7 +129,7 @@ public class TierAdmissionTest {
     // ---------------- eviction reason precedence ----------------
 
     /**
-     * A poor accepter is evicted when the tier can afford the turnover.
+     * <p>A poor accepter is evicted when the tier can afford the turnover.
      *
      * <p>This is the path the live counters could not confirm: an all-zero
      * acceptance count is indistinguishable from a broken predicate, so the
@@ -143,7 +143,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * The same peer is kept when the tier is below the threshold, which is the
+     * <p>The same peer is kept when the tier is below the threshold, which is the
      * whole purpose of the guard - a starved tier must not be turned over.
      */
     @Test
@@ -154,7 +154,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * The categorical reasons apply at any tier size, including a starved one.
+     * <p>The categorical reasons apply at any tier size, including a starved one.
      *
      * <p>These are not judgements about performance; a banned or unreachable
      * peer is never a valid member whatever the tier size, so withholding its
@@ -174,7 +174,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * Reason precedence is a reporting decision, not six independent checks: the
+     * <p>Reason precedence is a reporting decision, not six independent checks: the
      * most actionable fact wins so the counter names something an operator can
      * act on rather than whichever test happened to be evaluated last.
      */
@@ -195,7 +195,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * A healthy peer is left alone, which is what keeps the purge from shrinking
+     * <p>A healthy peer is left alone, which is what keeps the purge from shrinking
      * a healthy tier for no reason.
      */
     @Test
@@ -208,7 +208,7 @@ public class TierAdmissionTest {
     }
 
     /**
-     * Loss probation counts as a soft reason alongside recent failures; both
+     * <p>Loss probation counts as a soft reason alongside recent failures; both
      * feed the same outcome so the two are not silently unequal.
      */
     @Test

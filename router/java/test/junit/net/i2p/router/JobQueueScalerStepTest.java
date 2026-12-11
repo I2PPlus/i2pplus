@@ -7,7 +7,7 @@ import java.lang.reflect.Method;
 import org.junit.Test;
 
 /**
- * The scaler's scale-up decision: how many runners one pass adds, and what may
+ * <p>The scaler's scale-up decision: how many runners one pass adds, and what may
  * enlarge that number.
  *
  * <p>The step used to be sized by the backlog signals and then widened by
@@ -25,20 +25,20 @@ import org.junit.Test;
 public class JobQueueScalerStepTest {
 
     /**
-     * A lag threshold high enough that the delay-proportional branch stays off,
+     * <p>A lag threshold high enough that the delay-proportional branch stays off,
      * so a case can pin the delay tiers on their own.
      */
     private static final int QUIET_THRESHOLD = 1000;
 
     /**
-     * The step ladder's cases. Every case calls the static decision, so the
+     * <p>The step ladder's cases. Every case calls the static decision, so the
      * instance holds no state and needs no router or job queue.
      */
     public JobQueueScalerStepTest() {
     }
 
     /**
-     * The step for a backlog of one oldest job's delay, with no other signal
+     * <p>The step for a backlog of one oldest job's delay, with no other signal
      * firing and the delay-proportional branch held off.
      *
      * @param maxLag ms the oldest ready job has waited
@@ -50,7 +50,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * The step with nothing but a trigger to explain it: the floor, not zero,
+     * <p>The step with nothing but a trigger to explain it: the floor, not zero,
      * because a scale-up that adds nothing leaves the queue exactly as loaded
      * as it was and buys another cooldown before the next attempt.
      */
@@ -60,7 +60,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * The 500 ms tier is exclusive: at it, the step is still the floor.
+     * <p>The 500 ms tier is exclusive: at it, the step is still the floor.
      */
     @Test
     public void halfASecondOfLagIsNotYetATier() {
@@ -69,7 +69,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * The 1 s tier is exclusive too, and it tops the tier ladder — nothing
+     * <p>The 1 s tier is exclusive too, and it tops the tier ladder — nothing
      * climbs further by tier alone.
      */
     @Test
@@ -80,7 +80,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * Once lag is more than five times the configured threshold, the step is
+     * <p>Once lag is more than five times the configured threshold, the step is
      * sized from the lag itself — and that path has its own cap of 6, below the
      * ceiling, so the other signals still have room to add to it.
      */
@@ -94,7 +94,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * The proportional branch starts above five times the threshold, not at it,
+     * <p>The proportional branch starts above five times the threshold, not at it,
      * and its answer can be smaller than the tiers it replaces.
      */
     @Test
@@ -107,7 +107,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * A threshold of 0 or less turns the proportional path off rather than
+     * <p>A threshold of 0 or less turns the proportional path off rather than
      * dividing by it: the tier ladder still sizes the step.
      */
     @Test
@@ -117,7 +117,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * Rapid queue growth adds the ratio of that growth to one check's worth of
+     * <p>Rapid queue growth adds the ratio of that growth to one check's worth of
      * jobs, and a growth under one check's worth adds nothing.
      */
     @Test
@@ -131,7 +131,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * Jobs dropped outright is the strongest backlog signal there is, and it
+     * <p>Jobs dropped outright is the strongest backlog signal there is, and it
      * sizes the step by how many: a queue shedding a handful and one shedding
      * hundreds are not the same emergency, and the boolean this signal used to
      * be could not tell them apart. The floor of two is kept, so a small count
@@ -154,7 +154,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * TestJobs count a third of a runner each, and always worth at least one,
+     * <p>TestJobs count a third of a runner each, and always worth at least one,
      * so a queue with a handful of them still gets a runner rather than nothing.
      */
     @Test
@@ -168,7 +168,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * Every signal at once cannot take more than the ceiling from one pass:
+     * <p>Every signal at once cannot take more than the ceiling from one pass:
      * each scale event creates OS threads, and the feedback check only judges
      * the pass after it has run.
      */
@@ -180,7 +180,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * Congestion bounds the step instead of refusing the scale-up. A congested
+     * <p>Congestion bounds the step instead of refusing the scale-up. A congested
      * minute used to be able to both hold a routine scale-up back and, on an
      * emergency override, enlarge it; now it never enlarges it and never adds
      * more than one runner, so the network is re-read before the next one is
@@ -210,7 +210,7 @@ public class JobQueueScalerStepTest {
     }
 
     /**
-     * The step is sized by the backlog signals plus one ceiling input. A
+     * <p>The step is sized by the backlog signals plus one ceiling input. A
      * saturation signal that let this pass through on an emergency override must
      * not also enlarge it: the gate that suppressed the routine scale-up already
      * read that saturation as evidence that more threads are not the answer.

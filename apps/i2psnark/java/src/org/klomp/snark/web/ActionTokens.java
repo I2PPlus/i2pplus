@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Mints and resolves short, unique action tokens for per-torrent form controls.
+ * <p>Mints and resolves short, unique action tokens for per-torrent form controls.
  *
  * A token is the shortest prefix of a torrent's base64 info-hash name that no
  * other currently-loaded torrent shares, floored at 4 chars so tokens stay
@@ -25,17 +25,17 @@ import java.util.Map;
  */
 public final class ActionTokens {
 
-    /** Base64 of a 32-byte hash is 44 chars including one '=' pad; tokens stop before it. */
+    /** <p>Base64 of a 32-byte hash is 44 chars including one '=' pad; tokens stop before it. */
     private static final int MAX_TOKEN_LEN = 43;
 
-    /** Floor for readability/stability: tokens shorter than this are too collision-prone. */
+    /** <p>Floor for readability/stability: tokens shorter than this are too collision-prone. */
     private static final int MIN_TOKEN_LEN = 4;
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ActionTokens() {}
 
     /**
-     * Mints minimal unique prefix tokens for the given names.
+     * <p>Mints minimal unique prefix tokens for the given names.
      *
      * Names are sorted once; each name's token length is one past the longest
      * common prefix it shares with either sorted neighbor, so every token is
@@ -63,7 +63,7 @@ public final class ActionTokens {
     }
 
     /**
-     * Resolves a token against candidate names: returns the single name that
+     * <p>Resolves a token against candidate names: returns the single name that
      * starts with the token, or null when none or several do. The multi-match
      * null return is what makes stale/ambiguous tokens a safe no-op instead of
      * a misdirected action.
@@ -85,7 +85,7 @@ public final class ActionTokens {
     }
 
     /**
-     * Longest common prefix length of two strings.
+     * <p>Longest common prefix length of two strings.
      *
      * @param a first string
      * @param b second string

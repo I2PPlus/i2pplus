@@ -19,7 +19,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.stat.StatManager;
 
 /**
- * The outbound-pressure figure the Tuner's dispatch-age and pump rules read.
+ * <p>The outbound-pressure figure the Tuner's dispatch-age and pump rules read.
  *
  * <p>{@code udp.outboundQueueDepth} was registered and read by four rules as the
  * cross-reference for outbound pressure, and nothing ever emitted it: the stats
@@ -34,17 +34,17 @@ import net.i2p.stat.StatManager;
 public class PeerStateQueueDepthTest {
 
     /**
-     * JUnit creates one instance per test method; the peers are built per case
+     * <p>JUnit creates one instance per test method; the peers are built per case
      * because each carries its own queue.
      */
     public PeerStateQueueDepthTest() {
     }
 
-    /** The context the peers and their message states read their clock from. */
+    /** <p>The context the peers and their message states read their clock from. */
     private static RouterContext _ctx;
 
     /**
-     * Grabs the context the cases assume, so a run with no router context
+     * <p>Grabs the context the cases assume, so a run with no router context
      * skips rather than fails.
      */
     @BeforeClass
@@ -53,7 +53,7 @@ public class PeerStateQueueDepthTest {
     }
 
     /**
-     * Index 6 totals the queued messages across the peer set - a total, not an
+     * <p>Index 6 totals the queued messages across the peer set - a total, not an
      * average, because the pressure a cap is sized against is how many messages
      * are waiting, not how many sit on one peer on average.
      */
@@ -71,7 +71,7 @@ public class PeerStateQueueDepthTest {
     }
 
     /**
-     * A peer with nothing queued contributes zero and does not pull the total
+     * <p>A peer with nothing queued contributes zero and does not pull the total
      * down by division - the figure is a sum.
      */
     @Test
@@ -82,7 +82,7 @@ public class PeerStateQueueDepthTest {
     }
 
     /**
-     * The name the aggregate emitter writes is registered, and a write to it is
+     * <p>The name the aggregate emitter writes is registered, and a write to it is
      * counted - the pair the silent drop breaks.
      */
     @Test
@@ -98,7 +98,7 @@ public class PeerStateQueueDepthTest {
     }
 
     /**
-     * One queued message state, the shape a send takes on its way into the
+     * <p>One queued message state, the shape a send takes on its way into the
      * peer's outbound queue.
      *
      * @param peer the peer the state belongs to, which {@link PeerState#add}
@@ -110,7 +110,7 @@ public class PeerStateQueueDepthTest {
     }
 
     /**
-     * A mocked payload of the given size, the form the neighbouring state tests
+     * <p>A mocked payload of the given size, the form the neighbouring state tests
      * use.
      *
      * @param size the reported message size, in bytes
@@ -125,7 +125,7 @@ public class PeerStateQueueDepthTest {
     }
 
     /**
-     * Builds one outbound peer carrying a single RTT sample.
+     * <p>Builds one outbound peer carrying a single RTT sample.
      *
      * @param rtt the RTT to seed the peer with, in ms
      * @return a fresh peer with that smoothed RTT

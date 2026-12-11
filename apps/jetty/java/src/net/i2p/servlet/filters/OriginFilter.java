@@ -13,7 +13,7 @@ import javax.servlet.http.HttpServletResponse;
 import net.i2p.servlet.util.OriginCheck;
 
 /**
- * Filter to refuse a cross-origin POST.
+ * <p>Filter to refuse a cross-origin POST.
  * <p>
  * The address book had no defense of its own: its forms carry a
  * <code>serial</code> field, which is the address book's own record version, not
@@ -35,7 +35,7 @@ import net.i2p.servlet.util.OriginCheck;
 public class OriginFilter implements Filter {
 
     /**
-     * The filter holds no state - {@link #init} and {@link #destroy} are no-ops
+     * <p>The filter holds no state - {@link #init} and {@link #destroy} are no-ops
      * and the decision is read off each request - so a bare instance is ready to
      * use.
      */
@@ -52,7 +52,7 @@ public class OriginFilter implements Filter {
     }
 
     /**
-     * Pass the request on, unless it is a POST whose Origin does not belong to
+     * <p>Pass the request on, unless it is a POST whose Origin does not belong to
      * the Host it arrived at.
      *
      * @param request the request being filtered

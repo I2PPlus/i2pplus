@@ -1,7 +1,7 @@
 package org.rrd4j.data;
 
 /**
- * Abstract class for custom data sources used in RRD graphs.<br>
+ * <p>Abstract class for custom data sources used in RRD graphs.<br>
  * Provides base functionality for implementing custom datasources that can be used in RRD graph
  * definitions.
  *
@@ -13,7 +13,7 @@ package org.rrd4j.data;
 @Deprecated
 public abstract class Plottable implements IPlottable {
     /**
-     * Retrieves datapoint value based on a given timestamp. Use this method if you only have one
+     * <p>Retrieves datapoint value based on a given timestamp. Use this method if you only have one
      * series of data in this class.
      *
      * @param timestamp Timestamp in seconds for the datapoint.

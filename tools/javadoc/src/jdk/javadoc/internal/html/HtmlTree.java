@@ -41,7 +41,7 @@ import java.util.function.Function;
 import jdk.javadoc.internal.doclets.toolkit.util.DocPath;
 
 /**
- * A tree node representing an HTML element, containing the name of the element,
+ * <p>A tree node representing an HTML element, containing the name of the element,
  * a collection of attributes, and content.
  *
  * Except where otherwise stated, all methods in this class will throw
@@ -62,25 +62,25 @@ import jdk.javadoc.internal.doclets.toolkit.util.DocPath;
 public class HtmlTree extends Content {
 
     /**
-     * The tag for the HTML element.
+     * <p>The tag for the HTML element.
      * This value is never {@code null}.
      */
     public final HtmlTag tag;
 
     /**
-     * The attributes for the HTML element.
+     * <p>The attributes for the HTML element.
      * The keys and values in this map are never {@code null}.
      */
     private Map<HtmlAttr, String> attrs = Map.of();
 
     /**
-     * The enclosed content ("inner HTML") for this HTML element.
+     * <p>The enclosed content ("inner HTML") for this HTML element.
      * The items in this list are never {@code null}.
      */
     private List<Content> content = List.of();
 
     /**
-     * Creates an {@code HTMLTree} object representing an HTML element
+     * <p>Creates an {@code HTMLTree} object representing an HTML element
      * with the given name.
      *
      * @param tag the name
@@ -90,7 +90,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an {@code HTMLTree} object representing an HTML element
+     * <p>Creates an {@code HTMLTree} object representing an HTML element
      * with the given name.
      *
      * @param tag the name
@@ -100,7 +100,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Adds an attribute.
+     * <p>Adds an attribute.
      *
      * @param attrName  the name of the attribute
      * @param attrValue the value of the attribute
@@ -114,7 +114,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Sets the {@code id} attribute.
+     * <p>Sets the {@code id} attribute.
      *
      * @param id the value for the attribute
      * @return this object
@@ -124,7 +124,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Sets the {@code title} attribute.
+     * <p>Sets the {@code title} attribute.
      * Any nested start or end tags in the content will be removed.
      *
      * @param body the content for the title attribute
@@ -135,7 +135,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Sets the {@code role} attribute.
+     * <p>Sets the {@code role} attribute.
      *
      * @param role the role
      * @return this object
@@ -145,7 +145,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Sets the {@code class} attribute.
+     * <p>Sets the {@code class} attribute.
      *
      * @param style the value for the attribute
      * @return this object
@@ -167,7 +167,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Adds additional content for the HTML element.
+     * <p>Adds additional content for the HTML element.
      *
      * @implSpec In order to facilitate creation of succinct output this method
      * silently drops discardable content as determined by {@link #isDiscardable()}.
@@ -191,7 +191,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Adds content to this HTML tree without checking whether it is discardable.
+     * <p>Adds content to this HTML tree without checking whether it is discardable.
      *
      * @param content the content to add
      * @return this HTML tree
@@ -208,7 +208,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Adds text content for the HTML element.
+     * <p>Adds text content for the HTML element.
      *
      * If the last content member that was added is a {@code StringContent},
      * appends the string to that item; otherwise, creates and uses a new {@code StringContent}
@@ -233,7 +233,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Adds each of a list of content items.
+     * <p>Adds each of a list of content items.
      *
      * @param list the list
      * @return this object
@@ -244,13 +244,14 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * {@return the contents of this node}
+     * <p>{@return the contents of this node}
      */
     public List<Content> getContents() {
         return content;
     }
 
     /**
+     * <p>
      * Adds each of a collection of items, using a map function to create the content for each item.
      *
      * @param items  the items
@@ -323,7 +324,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Apply percent-encoding to a URL.
+     * <p>Apply percent-encoding to a URL.
      * This is similar to {@link java.net.URLEncoder} but
      * is less aggressive about encoding some characters,
      * like '(', ')', ',' which are used in the anchor
@@ -351,7 +352,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code A} element.
+     * <p>Creates an HTML {@code A} element.
      * The {@code ref} argument will be URL-encoded for use as the attribute value.
      *
      * @param ref the value for the {@code href} attribute
@@ -365,7 +366,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code A} element.
+     * <p>Creates an HTML {@code A} element.
      * The {@code ref} argument is assumed to be already suitably encoded,
      * and will <i>not</i> be additionally URL-encoded, but will be
      * {@link URI#toASCIIString() converted} to ASCII for use as the attribute value.
@@ -381,7 +382,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code BODY} element with the given id.
+     * <p>Creates an HTML {@code BODY} element with the given id.
      *
      * @param id the id
      * @return the element
@@ -394,14 +395,14 @@ public class HtmlTree extends Content {
     private static final HtmlTree BR_INSTANCE = unmodifiableTree(HtmlTag.BR);
 
     /**
-     * {@return an HTML {@code BR} element}
+     * <p>{@return an HTML {@code BR} element}
      */
     public static HtmlTree BR() {
         return BR_INSTANCE;
     }
 
     /**
-     * Creates an HTML {@code BUTTON} element with the given id.
+     * <p>Creates an HTML {@code BUTTON} element with the given id.
      *
      * @param id the id
      * @return the element
@@ -411,7 +412,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code BUTTON} element with the given style.
+     * <p>Creates an HTML {@code BUTTON} element with the given style.
      *
      * @param style the style
      * @return the element
@@ -421,7 +422,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code CAPTION} element with the given content.
+     * <p>Creates an HTML {@code CAPTION} element with the given content.
      *
      * @param body content for the element
      * @return the element
@@ -432,7 +433,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an empty HTML {@code CODE} element.
+     * <p>Creates an empty HTML {@code CODE} element.
      *
      * @return the element
      */
@@ -441,7 +442,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code CODE} element with the given content.
+     * <p>Creates an HTML {@code CODE} element with the given content.
      *
      * @param body content for the element
      * @return the element
@@ -452,7 +453,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an empty HTML {@code DD} element.
+     * <p>Creates an empty HTML {@code DD} element.
      *
      * @return the element
      */
@@ -461,7 +462,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DD} element with the given content.
+     * <p>Creates an HTML {@code DD} element with the given content.
      *
      * @param body content for the element
      * @return the element
@@ -472,7 +473,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DETAILS} element.
+     * <p>Creates an HTML {@code DETAILS} element.
      *
      * @return the element
      */
@@ -481,7 +482,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DETAILS} element.
+     * <p>Creates an HTML {@code DETAILS} element.
      *
      * @return the element
      */
@@ -491,7 +492,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DIV} element with the given id.
+     * <p>Creates an HTML {@code DIV} element with the given id.
      *
      * @param id the id
      * @return the element
@@ -502,7 +503,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DIV} element with the given style.
+     * <p>Creates an HTML {@code DIV} element with the given style.
      *
      * @param style the style
      * @return the element
@@ -513,7 +514,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DIV} element with the given style and content.
+     * <p>Creates an HTML {@code DIV} element with the given style and content.
      *
      * @param style the style
      * @param body  the content
@@ -526,7 +527,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DIV} element with the given content.
+     * <p>Creates an HTML {@code DIV} element with the given content.
      *
      * @param body the content
      * @return the element
@@ -537,7 +538,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DL} element with the given style.
+     * <p>Creates an HTML {@code DL} element with the given style.
      *
      * @param style the style
      * @return the element
@@ -548,7 +549,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DL} element with the given style and content.
+     * <p>Creates an HTML {@code DL} element with the given style and content.
      *
      * @param style the style
      * @param body  the content
@@ -561,7 +562,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code DT} element with the given content.
+     * <p>Creates an HTML {@code DT} element with the given content.
      *
      * @param body the content
      * @return the element
@@ -572,7 +573,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code EM} element with the given content.
+     * <p>Creates an HTML {@code EM} element with the given content.
      *
      * @param body content for the element
      * @return the element
@@ -583,7 +584,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code FOOTER} element.
+     * <p>Creates an HTML {@code FOOTER} element.
      * The role is set to {@code contentinfo}.
      *
      * @return the element
@@ -593,7 +594,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code HEADER} element.
+     * <p>Creates an HTML {@code HEADER} element.
      * The role is set to {@code banner}.
      *
      * @return the element
@@ -604,7 +605,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML heading element with the given content.
+     * <p>Creates an HTML heading element with the given content.
      *
      * @param headingTag the tag for the heading
      * @param body       the content
@@ -616,7 +617,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML heading element with the given style and content.
+     * <p>Creates an HTML heading element with the given style and content.
      *
      * @param headingTag the tag for the heading
      * @param style      the stylesheet class
@@ -630,7 +631,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML heading element with the given style and content.
+     * <p>Creates an HTML heading element with the given style and content.
      * The {@code title} attribute is set from the content.
      *
      * @param headingTag the tag for the heading
@@ -647,7 +648,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML heading element with the given style and content.
+     * <p>Creates an HTML heading element with the given style and content.
      * The {@code title} attribute is set from the content.
      *
      * @param headingTag the tag for the heading
@@ -670,14 +671,14 @@ public class HtmlTree extends Content {
     private static final HtmlTree HR_INSTANCE = unmodifiableTree(HtmlTag.HR);
 
     /**
-     * {@return an HTML {@code HR} element}
+     * <p>{@return an HTML {@code HR} element}
      */
     public static HtmlTree HR() {
         return HR_INSTANCE;
     }
 
     /**
-     * Creates an HTML {@code HTML} element with the given {@code lang} attribute,
+     * <p>Creates an HTML {@code HTML} element with the given {@code lang} attribute,
      * and {@code HEAD} and {@code BODY} contents.
      *
      * @param lang the value for the {@code lang} attribute
@@ -693,7 +694,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code INPUT} element with the given id.
+     * <p>Creates an HTML {@code INPUT} element with the given id.
      * The element as marked as initially disabled.
      *
      * @param type  the type of input
@@ -708,7 +709,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code INPUT} element with the given type
+     * <p>Creates an HTML {@code INPUT} element with the given type
      * and style. The element is marked as initially disabled.
      * @param type  the input type
      * @param style the input style
@@ -722,7 +723,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates a {@code KBD} element with the given content.
+     * <p>Creates a {@code KBD} element with the given content.
      *
      * @param body the content
      * @return the element
@@ -732,7 +733,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code LABEL} element with the given content.
+     * <p>Creates an HTML {@code LABEL} element with the given content.
      *
      * @param forLabel the value of the {@code for} attribute
      * @param body     the content
@@ -745,7 +746,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an empty HTML {@code LI} element.
+     * <p>Creates an empty HTML {@code LI} element.
      *
      * @return the element
      */
@@ -755,7 +756,7 @@ public class HtmlTree extends Content {
 
 
     /**
-     * Creates an HTML {@code LI} element with the given style.
+     * <p>Creates an HTML {@code LI} element with the given style.
      *
      * @param style the style
      * @return the element
@@ -766,7 +767,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code LI} element with the given content.
+     * <p>Creates an HTML {@code LI} element with the given content.
      *
      * @param body the content
      * @return the element
@@ -777,7 +778,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code LI} element with the given style and the given content.
+     * <p>Creates an HTML {@code LI} element with the given style and the given content.
      *
      * @param style the style
      * @param body  the content
@@ -789,7 +790,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code LINK} tag with the given attributes.
+     * <p>Creates an HTML {@code LINK} tag with the given attributes.
      *
      * @param rel   the relevance of the link: the {@code rel} attribute
      * @param type  the type of link: the {@code type} attribute
@@ -804,7 +805,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code MAIN} element.
+     * <p>Creates an HTML {@code MAIN} element.
      * The role is set to {@code main}.
      *
      * @return the element
@@ -815,7 +816,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code MAIN} element with the given content.
+     * <p>Creates an HTML {@code MAIN} element with the given content.
      * The role is set to {@code main}.
      *
      * @return the element
@@ -827,6 +828,7 @@ public class HtmlTree extends Content {
     }
 
     /**
+     * <p>
      * Creates an HTML {@code META} element with {@code http-equiv} and {@code content} attributes.
      *
      * @param httpEquiv the value for the {@code http-equiv} attribute
@@ -841,7 +843,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code META} element with {@code name} and {@code content} attributes.
+     * <p>Creates an HTML {@code META} element with {@code name} and {@code content} attributes.
      *
      * @param name    the value for the {@code name} attribute
      * @param content the value for the {@code content} attribute
@@ -854,7 +856,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code NAV} element.
+     * <p>Creates an HTML {@code NAV} element.
      * The role is set to {@code navigation}.
      *
      * @return the element
@@ -865,7 +867,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code NOSCRIPT} element with some content.
+     * <p>Creates an HTML {@code NOSCRIPT} element with some content.
      *
      * @param body the content
      * @return the element
@@ -876,7 +878,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an empty HTML {@code NOSCRIPT} element. Use {@code addUnchecked} to
+     * <p>Creates an empty HTML {@code NOSCRIPT} element. Use {@code addUnchecked} to
      * place content that is itself empty-but-meaningful, such as an
      * {@code <iframe>} that carries only attributes.
      *
@@ -887,7 +889,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code OL} element.
+     * <p>Creates an HTML {@code OL} element.
      *
      * @return the element
      */
@@ -896,7 +898,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code OL} element with the given style.
+     * <p>Creates an HTML {@code OL} element with the given style.
      *
      * @param style the style
      * @return the element
@@ -907,7 +909,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code P} element with some content.
+     * <p>Creates an HTML {@code P} element with some content.
      *
      * @param body the content
      * @return the element
@@ -918,7 +920,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code P} element with the given style and some content.
+     * <p>Creates an HTML {@code P} element with the given style and some content.
      *
      * @param style the style
      * @param body  the content
@@ -930,7 +932,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an empty HTML {@code PRE} element.
+     * <p>Creates an empty HTML {@code PRE} element.
      *
      * @return the element
      */
@@ -939,7 +941,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code PRE} element with the given style
+     * <p>Creates an HTML {@code PRE} element with the given style
      *
      * @param style  the style
      * @return the element
@@ -949,7 +951,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code PRE} element with some content.
+     * <p>Creates an HTML {@code PRE} element with some content.
      *
      * @param body  the content
      * @return the element
@@ -959,7 +961,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SCRIPT} element with some script content.
+     * <p>Creates an HTML {@code SCRIPT} element with some script content.
      * The type of the script is set to {@code text/javascript}.
      *
      * @param src the content
@@ -973,7 +975,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SECTION} element with the given style.
+     * <p>Creates an HTML {@code SECTION} element with the given style.
      *
      * @param style the style
      * @return the element
@@ -984,7 +986,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SECTION} element with the given style and some content.
+     * <p>Creates an HTML {@code SECTION} element with the given style and some content.
      *
      * @param style the style
      * @param body  the content
@@ -997,7 +999,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SMALL} element with some content.
+     * <p>Creates an HTML {@code SMALL} element with some content.
      *
      * @param body  the content
      * @return the element
@@ -1008,7 +1010,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SPAN} element with some content.
+     * <p>Creates an HTML {@code SPAN} element with some content.
      *
      * @param body  the content
      * @return the element
@@ -1019,7 +1021,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SPAN} element with the given style.
+     * <p>Creates an HTML {@code SPAN} element with the given style.
      *
      * @param styleClass the style
      * @return the element
@@ -1030,7 +1032,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SPAN} element with the given style and some content.
+     * <p>Creates an HTML {@code SPAN} element with the given style and some content.
      *
      * @param styleClass the style
      * @param body       the content
@@ -1042,7 +1044,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SPAN} element with the given id and some content.
+     * <p>Creates an HTML {@code SPAN} element with the given id and some content.
      *
      * @param id    the id
      * @param body  the content
@@ -1055,7 +1057,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SPAN} element with the given id and style, and some content.
+     * <p>Creates an HTML {@code SPAN} element with the given id and style, and some content.
      *
      * @param id    the id
      * @param style the style
@@ -1070,7 +1072,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SUMMARY} element with the given content.
+     * <p>Creates an HTML {@code SUMMARY} element with the given content.
      *
      * @param body the content
      * @return the element
@@ -1081,7 +1083,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code SUP} element with the given style and content.
+     * <p>Creates an HTML {@code SUP} element with the given style and content.
      *
      * @param style the style
      * @param body  the content
@@ -1094,7 +1096,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code TITLE} element with some content.
+     * <p>Creates an HTML {@code TITLE} element with some content.
      *
      * @param body the content
      * @return the element
@@ -1105,7 +1107,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an empty HTML {@code UL} element.
+     * <p>Creates an empty HTML {@code UL} element.
      *
      * @return the element
      */
@@ -1114,7 +1116,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code UL} element with the given style.
+     * <p>Creates an HTML {@code UL} element with the given style.
      *
      * @param style the style
      * @return the element
@@ -1125,7 +1127,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code UL} element with the given id and style.
+     * <p>Creates an HTML {@code UL} element with the given id and style.
      *
      * @param id the id
      * @param style the style
@@ -1138,7 +1140,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code UL} element with the given style and some content.
+     * <p>Creates an HTML {@code UL} element with the given style and some content.
      *
      * @param style the style
      * @param first the initial content
@@ -1156,7 +1158,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Creates an HTML {@code UL} element with the given style and content generated
+     * <p>Creates an HTML {@code UL} element with the given style and content generated
      * from a collection of items.
      *
      * @param style the style
@@ -1173,21 +1175,21 @@ public class HtmlTree extends Content {
     private static final HtmlTree WBR_INSTANCE = unmodifiableTree(HtmlTag.WBR);
 
     /**
-     * {@return an HTML {@code WBR} element}
+     * <p>{@return an HTML {@code WBR} element}
      */
     public static HtmlTree WBR() {
         return WBR_INSTANCE;
     }
 
     /**
-     * {@return an HTML {@code IFRAME} element}
+     * <p>{@return an HTML {@code IFRAME} element}
      */
     public static HtmlTree IFRAME() {
         return new HtmlTree(HtmlTag.IFRAME);
     }
 
     /**
-     * {@return an HTML {@code IMG} element}
+     * <p>{@return an HTML {@code IMG} element}
      *
      * @param src the path of the image
      * @param alt alternate text for the image
@@ -1209,7 +1211,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Returns true if the HTML tree has content.
+     * <p>Returns true if the HTML tree has content.
      *
      * @return true if the HTML tree has content else return false
      */
@@ -1218,7 +1220,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Returns true if the HTML tree has attributes.
+     * <p>Returns true if the HTML tree has attributes.
      *
      * @return true if the HTML tree has attributes else return false
      */
@@ -1227,7 +1229,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Returns true if the HTML tree has a specific attribute.
+     * <p>Returns true if the HTML tree has a specific attribute.
      *
      * @param attrName name of the attribute to check within the HTML tree
      * @return true if the HTML tree has the specified attribute else return false
@@ -1237,7 +1239,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Returns {@code true} if the HTML tree does not affect the output and can be discarded.
+     * <p>Returns {@code true} if the HTML tree does not affect the output and can be discarded.
      * This implementation considers non-void elements without content or {@code id} attribute
      * as discardable, with the exception of {@code SCRIPT} which can sometimes be used without
      * content.
@@ -1253,7 +1255,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Returns true if the element is a normal element that is <em>phrasing content</em>.
+     * <p>Returns true if the element is a normal element that is <em>phrasing content</em>.
      *
      * @return true if this is an inline element
      *
@@ -1267,7 +1269,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Returns whether this is a <em>void</em> element.
+     * <p>Returns whether this is a <em>void</em> element.
      *
      * @return whether this is a void element
      *
@@ -1319,7 +1321,7 @@ public class HtmlTree extends Content {
     }
 
     /**
-     * Given a Content node, strips all html characters and
+     * <p>Given a Content node, strips all html characters and
      * returns the result.
      *
      * @param body The content node to check.

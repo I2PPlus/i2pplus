@@ -9,6 +9,7 @@ import javax.swing.*;
 import org.rrd4j.core.Util;
 
 /**
+ * <p>
  * Small swing-based utility to convert timestamps (seconds since epoch) to readable dates and vice
  * versa. Supports at-style time specification (like "now-2d", "noon yesterday") and other
  * human-readable data formats:
@@ -34,7 +35,7 @@ import org.rrd4j.core.Util;
  * The current timestamp is displayed in the title bar :)
  */
 public class Epoch extends JFrame {
-    /** Supported formats */
+    /** <p>Supported formats */
     private final String[] supportedFormats = {
         "MM/dd/yy HH:mm:ss",
         "dd.MM.yy HH:mm:ss",
@@ -53,22 +54,22 @@ public class Epoch extends JFrame {
         "HH:mm:ss yy-MM-dd"
     };
 
-    /** One lenient parser per entry of supportedFormats, tried in order when parsing input. */
+    /** <p>One lenient parser per entry of supportedFormats, tried in order when parsing input. */
     private final SimpleDateFormat[] parsers = new SimpleDateFormat[supportedFormats.length];
-    /** Help text */
+    /** <p>Help text */
     private final String helpText;
 
-    /** Top label */
+    /** <p>Top label */
     private final JLabel topLabel = new JLabel("Enter timestamp or readable date:");
-    /** Input field */
+    /** <p>Input field */
     private final JTextField inputField = new JTextField(25);
-    /** Convert button */
+    /** <p>Convert button */
     private final JButton convertButton = new JButton("Convert");
-    /** Help button */
+    /** <p>Help button */
     private final JButton helpButton = new JButton("Help");
 
     /**
-     * Format pattern for the output date. ROOT: the {@code EEE} weekday name is
+     * <p>Format pattern for the output date. ROOT: the {@code EEE} weekday name is
      * English, like every input format the help text offers, and a default of
      * another calendar (Thai Buddhist, Hijra) reads the digits back as a
      * different year.
@@ -76,7 +77,7 @@ public class Epoch extends JFrame {
     private final SimpleDateFormat OUTPUT_DATE_FORMAT =
             new SimpleDateFormat("MM/dd/yy HH:mm:ss EEE", Locale.ROOT);
 
-    /** Starts the epoch converter window. */
+    /** <p>Starts the epoch converter window. */
     private Epoch() {
         super("Epoch");
         for (int i = 0; i < parsers.length; i++) {
@@ -103,7 +104,7 @@ public class Epoch extends JFrame {
         timer.start();
     }
 
-    /** Builds the converter's text fields and buttons. */
+    /** <p>Builds the converter's text fields and buttons. */
     private void constructUI() {
         JPanel c = (JPanel) getContentPane();
         c.setLayout(new BorderLayout(3, 3));
@@ -129,7 +130,7 @@ public class Epoch extends JFrame {
         setVisible(true);
     }
 
-    /** Places the window in the middle of the screen. */
+    /** <p>Places the window in the middle of the screen. */
     private void centerOnScreen() {
         Toolkit t = Toolkit.getDefaultToolkit();
         Dimension screenSize = t.getScreenSize();
@@ -139,7 +140,7 @@ public class Epoch extends JFrame {
         setLocation((int) x, (int) y);
     }
 
-    /** Converts the entered epoch or date and shows the result. */
+    /** <p>Converts the entered epoch or date and shows the result. */
     private void convert() {
         String time = inputField.getText().trim();
         if (time.length() > 0) {
@@ -159,14 +160,14 @@ public class Epoch extends JFrame {
         }
     }
 
-    /** Shows the current time as an epoch value. */
+    /** <p>Shows the current time as an epoch value. */
     private void showTimestamp() {
         long timestamp = Util.getTime();
         setTitle(timestamp + " seconds since epoch");
     }
 
     /**
-     * Writes a date into the epoch field.
+     * <p>Writes a date into the epoch field.
      *
      * @param date the date to show
      */
@@ -175,7 +176,7 @@ public class Epoch extends JFrame {
     }
 
     /**
-     * Reads a date from the text field.
+     * <p>Reads a date from the text field.
      *
      * @param time the text to parse
      * @return the epoch seconds it names
@@ -190,7 +191,7 @@ public class Epoch extends JFrame {
     }
 
     /**
-     * Main method which runs this utility.
+     * <p>Main method which runs this utility.
      *
      * @param args Not used; the timestamp is read from stdin.
      */

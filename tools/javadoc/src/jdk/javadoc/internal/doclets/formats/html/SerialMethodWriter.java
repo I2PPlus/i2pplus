@@ -36,7 +36,7 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * Generate serialized form for Serializable/Externalizable methods.
+ * <p>Generate serialized form for Serializable/Externalizable methods.
  * Documentation denoted by the <code>serialData</code> tag is processed.
  */
 public class SerialMethodWriter extends MethodWriter {
@@ -54,7 +54,7 @@ public class SerialMethodWriter extends MethodWriter {
     }
 
     /**
-     * Add serializable methods.
+     * <p>Add serializable methods.
      *
      * @param heading the heading for the section
      * @param source the content to be added to the serializable methods
@@ -70,7 +70,7 @@ public class SerialMethodWriter extends MethodWriter {
     }
 
     /**
-     * Return the no customization message.
+     * <p>Return the no customization message.
      *
      * @param msg the message to be displayed
      * @return no customization message content
@@ -80,7 +80,7 @@ public class SerialMethodWriter extends MethodWriter {
     }
 
     /**
-     * Add the member header.
+     * <p>Add the member header.
      *
      * @param member the method document to be listed
      * @param methodsContent the content to which the member header will be added
@@ -93,7 +93,7 @@ public class SerialMethodWriter extends MethodWriter {
     }
 
     /**
-     * Add the deprecated information for this member.
+     * <p>Add the deprecated information for this member.
      *
      * @param member the method to document.
      * @param methodsContent the content to which the deprecated info will be added
@@ -103,7 +103,7 @@ public class SerialMethodWriter extends MethodWriter {
     }
 
     /**
-     * Add the description text for this member.
+     * <p>Add the description text for this member.
      *
      * @param member the method to document.
      * @param methodsContent the content to which the deprecated info will be added
@@ -113,7 +113,7 @@ public class SerialMethodWriter extends MethodWriter {
     }
 
     /**
-     * Add the tag information for this member.
+     * <p>Add the tag information for this member.
      *
      * @param member the method to document.
      * @param methodsContent the content to which the member tags info will be added

@@ -37,7 +37,7 @@ import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 /**
- * Utility class for creating and dispatching tunnel build request messages.
+ * <p>Utility class for creating and dispatching tunnel build request messages.
  * <p>This class handles:
  * <ul>
  * <li>Preparation of tunnel hop IDs</li>
@@ -52,56 +52,56 @@ import net.i2p.util.VersionComparator;
  */
 public abstract class BuildRequestor {
 
-    /** Prevents instantiating the utility class. */
+    /** <p>Prevents instantiating the utility class. */
     private BuildRequestor() {}
 
-    /** Oldest version with the new tunnel build messages. */
+    /** <p>Oldest version with the new tunnel build messages. */
     private static final String MIN_NEWTBM_VERSION = "0.9.51";
-    /** Developer switch for the variable build records. */
+    /** <p>Developer switch for the variable build records. */
     private static final boolean SEND_VARIABLE = true;
-    /** Build records sent by the short variant. */
+    /** <p>Build records sent by the short variant. */
     private static final int SHORT_RECORDS = 4;
-    /** 5 records (~2600 bytes) fit well within 3 tunnel messages. */
+    /** <p>5 records (~2600 bytes) fit well within 3 tunnel messages. */
     private static final int MEDIUM_RECORDS = 5;
-    /** Property to enable/disable pre-connect fallback on build failure. */
+    /** <p>Property to enable/disable pre-connect fallback on build failure. */
     static final String PROP_PRECONNECT_ENABLED = "i2p.tunnel.preConnect.enabled";
-    /** Default: true. */
+    /** <p>Default: true. */
     private static final boolean PROP_PRECONNECT_ENABLED_DEFAULT = true;
     /**
-     * Pre-connect retries one tunnel may spend per window. The fallback
+     * <p>Pre-connect retries one tunnel may spend per window. The fallback
      * re-dispatches the whole build, so more than one retry per window buys
      * nothing when the first hop is simply dead.
      */
     static final int MAX_PRECONNECT_RETRIES = 1;
     /**
-     * How long a spent pre-connect retry is remembered. Longer than two request
+     * <p>How long a spent pre-connect retry is remembered. Longer than two request
      * timeouts, so a runaway first-hop loop hits the cap, while isolated
      * failures minutes apart still get their retry.
      */
     static final long PRECONNECT_RETRY_WINDOW_MS = 2 * 60 * 1000L;
 
-    /** Context the cached config values came from. */
+    /** <p>Context the cached config values came from. */
     private static volatile RouterContext _cfgCtx;
-    /** When the config values were last read. */
+    /** <p>When the config values were last read. */
     private static volatile long _cfgRefreshed;
-    /** Cached build reply timeout, in ms. */
+    /** <p>Cached build reply timeout, in ms. */
     private static volatile int _cachedRequestTimeout;
-    /** Cached first hop reply timeout, in ms. */
+    /** <p>Cached first hop reply timeout, in ms. */
     private static volatile int _cachedFirstHopTimeout;
-    /** Time the cached config values stay valid. */
+    /** <p>Time the cached config values stay valid. */
     private static final long CONFIG_REFRESH_MS = 30 * 1000L;
 
     /**
-     * Tuned build timeouts, -1 = use router config.
+     * <p>Tuned build timeouts, -1 = use router config.
      * Set by the Tuner when autotuning the corresponding build params.
      * @since 0.9.71+
      */
     private static volatile int _tunedRequestTimeout = -1;
-    /** Tuner override for the first hop timeout. */
+    /** <p>Tuner override for the first hop timeout. */
     private static volatile int _tunedFirstHopTimeout = -1;
 
     /**
-     * The band the Tuner may move the first-hop timeout across, and the band
+     * <p>The band the Tuner may move the first-hop timeout across, and the band
      * the build executor keeps the timeout it dispatches with inside.
      * <p>Those two used to declare their bounds separately - the Tuner tuned 5s
      * to 20s while the executor clamped to 8s to 15s - so the tuner spent its
@@ -115,11 +115,11 @@ public abstract class BuildRequestor {
      */
     public static final int MIN_FIRST_HOP_TIMEOUT_MS = 8 * 1000;
 
-    /** Upper bound of the first-hop timeout band, see {@link #MIN_FIRST_HOP_TIMEOUT_MS}. @since 0.9.72+ */
+    /** <p>Upper bound of the first-hop timeout band, see {@link #MIN_FIRST_HOP_TIMEOUT_MS}. @since 0.9.72+ */
     public static final int MAX_FIRST_HOP_TIMEOUT_MS = 15 * 1000;
 
     /**
-     * Bring a requested first-hop timeout into the enforced band.
+     * <p>Bring a requested first-hop timeout into the enforced band.
      * <p>A negative value is the "nothing tuned yet" sentinel and is passed
      * through unchanged, so clearing the override still works.
      *
@@ -133,13 +133,13 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Set the build request timeout (called by Tuner).
+     * <p>Set the build request timeout (called by Tuner).
      * @param ms the build request timeout in ms
      * @since 0.9.71+
      */
     public static void setRequestTimeout(int ms) { _tunedRequestTimeout = ms; }
     /**
-     * Set the first-hop timeout (called by Tuner). Clamped to the band the
+     * <p>Set the first-hop timeout (called by Tuner). Clamped to the band the
      * executor enforces, so a Tuner range wider than that band cannot ask for a
      * timeout no build will ever use.
      *
@@ -149,7 +149,7 @@ public abstract class BuildRequestor {
     public static void setFirstHopTimeout(int ms) { _tunedFirstHopTimeout = clampFirstHopTimeout(ms); }
 
     /**
-     * Refresh the cached build configuration from properties at most once
+     * <p>Refresh the cached build configuration from properties at most once
      * per CONFIG_REFRESH_MS, or immediately when the context changes.
      * Benign race: duplicate refreshes are idempotent writes.
      *
@@ -165,11 +165,11 @@ public abstract class BuildRequestor {
         _cfgRefreshed = now;
     }
 
-    /** Record order for a full length build. */
+    /** <p>Record order for a full length build. */
     private static final List<Integer> ORDER;
-    /** Record order for the short build variant. */
+    /** <p>Record order for the short build variant. */
     private static final List<Integer> SHORT_ORDER;
-    /** Record order for the medium build variant. */
+    /** <p>Record order for the medium build variant. */
     private static final List<Integer> MEDIUM_ORDER;
 
     static {
@@ -193,11 +193,11 @@ public abstract class BuildRequestor {
         MEDIUM_ORDER = Collections.unmodifiableList(mediumOrder);
     }
 
-    /** Send priority of our own build messages. */
+    /** <p>Send priority of our own build messages. */
     private static final int PRIORITY = OutNetMessage.PRIORITY_MY_BUILD_REQUEST;
 
     /**
-     * How long we wait for a reply before trying a different pool/peers.
+     * <p>How long we wait for a reply before trying a different pool/peers.
      * Adaptive mechanism in {@link BuildExecutor} adjusts this upward when
      * success rates are low or timeout rates are high.
      * Default: 13s (normal), 18s (slow systems).
@@ -213,7 +213,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * How long the OutNetMessage for the first hop gets before
+     * <p>How long the OutNetMessage for the first hop gets before
      * TunnelBuildFirstHopFailJob fires. Shorter than request timeout
      * so first-hop failure is detected before the full build timeout.
      * <p>A Tuner override is inside {@link #MIN_FIRST_HOP_TIMEOUT_MS} and
@@ -233,7 +233,7 @@ public abstract class BuildRequestor {
     }
 
       /**
-       * The peer that will receive the tunnel build request (TBM): the
+       * <p>The peer that will receive the tunnel build request (TBM): the
        * gateway (peer 0) for inbound tunnels, or the next hop (peer 1) for
        * outbound tunnels.  BuildExecutor's per-peer pacing guard must target
        * the same peer the dispatch code sends the request to, so both use
@@ -252,7 +252,7 @@ public abstract class BuildRequestor {
       }
 
       /**
-       * The same derivation for a config that belongs to no pool, so expiry
+       * <p>The same derivation for a config that belongs to no pool, so expiry
        * attribution and the dispatch code cannot disagree about which hop was
        * asked.
        *
@@ -267,22 +267,22 @@ public abstract class BuildRequestor {
 
 
     /**
-     * Base expiration for the TunnelBuildMessage itself.
+     * <p>Base expiration for the TunnelBuildMessage itself.
      * Randomized per-message by +/- 20s jitter to obscure tunnel length.
      */
     private static final int BUILD_MSG_TIMEOUT = 60*1000;
 
-    /** Proposal 168 minimum bandwidth property key. */
+    /** <p>Proposal 168 minimum bandwidth property key. */
     static final String PROP_MIN_BW = "m";
-    /** Proposal 168 required bandwidth property key. */
+    /** <p>Proposal 168 required bandwidth property key. */
     static final String PROP_REQ_BW = "r";
-    /** Proposal 168 maximum bandwidth property key. */
+    /** <p>Proposal 168 maximum bandwidth property key. */
     static final String PROP_MAX_BW = "l";
-    /** Proposal 168 available bandwidth property key. */
+    /** <p>Proposal 168 available bandwidth property key. */
     static final String PROP_AVAIL_BW = "b";
 
     /**
-     * Paired tunnels are always used for client tunnels to prevent correlation
+     * <p>Paired tunnels are always used for client tunnels to prevent correlation
      * between different clients or tunnel pools.
      * <p>Historically this was configurable via {@code router.usePairedTunnels},
      * but it is now permanently enabled for security reasons.
@@ -294,7 +294,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Assigns tunnel IDs to each hop in the configuration.
+     * <p>Assigns tunnel IDs to each hop in the configuration.
      * For zero-hop tunnels, dummy IDs are assigned to maintain consistency.
      *
      * @param ctx the router context supplying the new tunnel IDs
@@ -329,7 +329,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Initiates a tunnel build request.
+     * <p>Initiates a tunnel build request.
      *
      * @param ctx   the router context issuing the build
      * @param cfg   tunnel configuration (must have ReplyMessageId set)
@@ -388,7 +388,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Selects an appropriate tunnel for sending the build reply.
+     * <p>Selects an appropriate tunnel for sending the build reply.
      * Exploratory pools use exploratory tunnels. Client pools pair strictly
      * within their own pool: borrowing another pool's tunnel for build
      * traffic would correlate otherwise-isolated clients. If the pool has no
@@ -466,7 +466,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Dispatch an inbound build request through the paired tunnel, garlic-wrapping
+     * <p>Dispatch an inbound build request through the paired tunnel, garlic-wrapping
      * the ShortTBM when the IBGW differs from the paired tunnel's endpoint so the
      * IBGW identity stays hidden.
      *
@@ -538,7 +538,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Builds and sends the records for one outbound tunnel.
+     * <p>Builds and sends the records for one outbound tunnel.
      *
      * @param ctx the router context
      * @param cfg the tunnel being built
@@ -666,7 +666,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * The paired inbound tunnel's length as the reply-path segment of a build
+     * <p>The paired inbound tunnel's length as the reply-path segment of a build
      * row, with the plural matching the number.
      * <p>A build row is one of the most common rows in the log, and "Reply via
      * 1 hops" is read as a defect in the router rather than in the sentence.
@@ -684,7 +684,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Creates a tunnel build message using the most efficient format supported
+     * <p>Creates a tunnel build message using the most efficient format supported
      * by all hops and the local router.
      *
      * @param ctx the context supplying the key manager and router identity
@@ -841,7 +841,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Sends the records for a zero hop tunnel.
+     * <p>Sends the records for a zero hop tunnel.
      *
      * @param ctx the router context
      * @param cfg the tunnel being built
@@ -859,17 +859,17 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Job executed when the first hop of an outbound tunnel build fails to receive the request.
+     * <p>Job executed when the first hop of an outbound tunnel build fails to receive the request.
      * Notifies the executor and updates peer profile.
      */
     private static class TunnelBuildFirstHopFailJob extends JobImpl {
-        /** The tunnel whose build failed. */
+        /** <p>The tunnel whose build failed. */
         private final PooledTunnelCreatorConfig _cfg;
-        /** The executor running the build. */
+        /** <p>The executor running the build. */
         private final BuildExecutor _exec;
 
         /**
-         * Records a failed first hop reply.
+         * <p>Records a failed first hop reply.
          *
          * @param ctx the router context
          * @param cfg the tunnel being built
@@ -962,7 +962,7 @@ public abstract class BuildRequestor {
     }
 
     /**
-     * Approach 2: Fire-and-forget fallback — attempt to establish
+     * <p>Approach 2: Fire-and-forget fallback — attempt to establish
      * the transport session and retry the build once.  Called from
      * {@code TunnelBuildFirstHopFailJob} when the first hop has no
      * established or connecting transport session.

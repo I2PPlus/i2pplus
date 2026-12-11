@@ -16,7 +16,7 @@ import net.i2p.router.crypto.pqc.MLKEM;
 import net.i2p.router.transport.crypto.X25519KeyFactory;
 
 /**
- * Round-trips a real NTCP2 message 1 through the Noise stack to pin where the
+ * <p>Round-trips a real NTCP2 message 1 through the Noise stack to pin where the
  * plaintext options block has to be staged in the message buffer.
  *
  * <p>For the PQ patterns, noise writes the F token - the ML-KEM encapsulation
@@ -38,7 +38,7 @@ public class NTCP2PQMsg1StagingTest {
     };
 
     /**
-     * The options must arrive at Bob unchanged when staged at the offset our
+     * <p>The options must arrive at Bob unchanged when staged at the offset our
      * code uses, for every PQ size.
      *
      * @throws Exception if the keys cannot be built or the handshake read fails
@@ -53,7 +53,7 @@ public class NTCP2PQMsg1StagingTest {
     }
 
     /**
-     * The old staging position is only correct without a PQ frame - that is the
+     * <p>The old staging position is only correct without a PQ frame - that is the
      * regression this pins.
      *
      * @throws Exception if the keys cannot be built or the handshake read fails
@@ -69,7 +69,7 @@ public class NTCP2PQMsg1StagingTest {
     }
 
     /**
-     * Writes message 1 as Alice with the options staged at stageOff, then reads
+     * <p>Writes message 1 as Alice with the options staged at stageOff, then reads
      * it back as Bob and returns what he recovered.
      *
      * @param version the NTCP2 handshake version to run, 2-5

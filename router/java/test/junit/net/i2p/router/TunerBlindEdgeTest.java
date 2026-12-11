@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests what happens to a parameter that has read no signal at all and is
+ * <p>Tests what happens to a parameter that has read no signal at all and is
  * parked against an end of its range.
  * <p>A range bound is a measurement, and a session whose signal never fired can
  * neither confirm it nor give it up, so the bound stays in force for the whole
@@ -24,21 +24,21 @@ import org.junit.Test;
  */
 public class TunerBlindEdgeTest {
 
-    /** Band floor used by most cases. */
+    /** <p>Band floor used by most cases. */
     private static final int FLOOR = 2;
 
-    /** Band ceiling used by most cases. */
+    /** <p>Band ceiling used by most cases. */
     private static final int CEILING = 16;
 
     /**
-     * JUnit creates one instance per test method; the helper under test is
+     * <p>JUnit creates one instance per test method; the helper under test is
      * static, so there is nothing to carry between tests.
      */
     public TunerBlindEdgeTest() {
     }
 
     /**
-     * A value inside the band is left alone - the release is about bounds, not
+     * <p>A value inside the band is left alone - the release is about bounds, not
      * about any value a blind parameter happens to hold.
      */
     @Test
@@ -48,7 +48,7 @@ public class TunerBlindEdgeTest {
     }
 
     /**
-     * A value parked at either bound goes back to the code default.
+     * <p>A value parked at either bound goes back to the code default.
      */
     @Test
     public void testBoundReleasesToDefault() {
@@ -57,7 +57,7 @@ public class TunerBlindEdgeTest {
     }
 
     /**
-     * A parameter whose default is the bound it sits at is at the value the
+     * <p>A parameter whose default is the bound it sits at is at the value the
      * subsystem was built with, and has nothing to release. This is the live
      * shape of {@code i2p.tunnel.build.maxLookupLimit}: 64 of a default of 64,
      * at a ceiling of 64.
@@ -69,7 +69,7 @@ public class TunerBlindEdgeTest {
     }
 
     /**
-     * A default the range cannot hold lands on the nearest bound instead of
+     * <p>A default the range cannot hold lands on the nearest bound instead of
      * being written outside the range - the same clamp a health revert uses.
      * This is the live shape of a resend-delay-bounded RTO range of 1,000-1,910
      * against a code default of 8,000ms.
@@ -81,7 +81,7 @@ public class TunerBlindEdgeTest {
     }
 
     /**
-     * A band with no room cannot be stepped within, and the value in it is the
+     * <p>A band with no room cannot be stepped within, and the value in it is the
      * only value allowed.
      */
     @Test
@@ -90,7 +90,7 @@ public class TunerBlindEdgeTest {
     }
 
     /**
-     * The live finding: 2 receive workers of a default of 8, in a 2-8 range, on
+     * <p>The live finding: 2 receive workers of a default of 8, in a 2-8 range, on
      * a signal with no events. The release lands on 8, and a second pass over
      * the released value has nothing left to do, so the row is logged once.
      */
@@ -102,7 +102,7 @@ public class TunerBlindEdgeTest {
     }
 
     /**
-     * A release never leaves the range, whichever way the default sits relative
+     * <p>A release never leaves the range, whichever way the default sits relative
      * to it.
      */
     @Test

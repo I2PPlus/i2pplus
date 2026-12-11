@@ -10,7 +10,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.util.LogManager;
 
 /**
- * Boundary conditions for the three decisions the tier reorganize makes about depth:
+ * <p>Boundary conditions for the three decisions the tier reorganize makes about depth:
  * whether a peer's acceptance counts as evidence, how deep the high-capacity tier may
  * aim, and how long a peer's history is allowed to age.
  *
@@ -38,7 +38,7 @@ public class TierAdmissionFloorTest {
     // ---- excludedOnAcceptance: the sample floor ----
 
     /**
-     * The floor is what makes the two tiers differ. Below it there is no evidence,
+     * <p>The floor is what makes the two tiers differ. Below it there is no evidence,
      * so neither tier may exclude on acceptance; at or above it both may.
      */
     @Test
@@ -50,7 +50,7 @@ public class TierAdmissionFloorTest {
     }
 
     /**
-     * The fast tier's floor is five samples, not one. One is what let a peer leave
+     * <p>The fast tier's floor is five samples, not one. One is what let a peer leave
      * both tiers for a single refusal while high-capacity admission insisted on
      * fifty: the asymmetry the code documented as "admission is permissive,
      * eviction is strict" had become "admission needs fifty samples, eviction
@@ -73,7 +73,7 @@ public class TierAdmissionFloorTest {
     }
 
     /**
-     * Eviction judges on the floor the tier's own admission uses, so a peer cannot
+     * <p>Eviction judges on the floor the tier's own admission uses, so a peer cannot
      * be admitted under one bar and evicted under a looser one.
      */
     @Test
@@ -85,7 +85,7 @@ public class TierAdmissionFloorTest {
     }
 
     /**
-     * A peer one sample short of the floor is not judged however bad its ratio, and
+     * <p>A peer one sample short of the floor is not judged however bad its ratio, and
      * the fast tier's floor of one means it always is. The pair is the whole point:
      * the same counts give opposite answers on the two tiers.
      */
@@ -98,7 +98,7 @@ public class TierAdmissionFloorTest {
                    ProfileOrganizer.excludedOnAcceptance(0, below, 1, false));
     }
 
-    /** Exactly at the floor the peer is judged, and a 0% ratio excludes it. */
+    /** <p>Exactly at the floor the peer is judged, and a 0% ratio excludes it. */
     @Test
     public void testExactlyAtFloorIsJudged() {
         assertTrue("at the floor a zero ratio excludes on the high-cap floor",
@@ -109,7 +109,7 @@ public class TierAdmissionFloorTest {
     // ---- excludedOnAcceptance: the small-sample bar ----
 
     /**
-     * Below {@code MIN_TUNNEL_REQUESTS} the bar is 0.20, and exclusion is strictly
+     * <p>Below {@code MIN_TUNNEL_REQUESTS} the bar is 0.20, and exclusion is strictly
      * below it: a peer sitting exactly on the bar is admitted.
      */
     @Test
@@ -126,7 +126,7 @@ public class TierAdmissionFloorTest {
     // ---- excludedOnAcceptance: the mature bar ----
 
     /**
-     * At or above the floor the bar rises to 0.40. A peer that clears the small bar
+     * <p>At or above the floor the bar rises to 0.40. A peer that clears the small bar
      * can still fail the mature one, which is why the fast tier needs the floor rather
      * than the looser number.
      */
@@ -142,7 +142,7 @@ public class TierAdmissionFloorTest {
     }
 
     /**
-     * Which bar applies is decided by the peer's actual request count, not by the
+     * <p>Which bar applies is decided by the peer's actual request count, not by the
      * sample floor the caller passes. The floor only decides whether the peer is
      * judged at all. A peer with 50 samples is on the mature bar even when asked
      * with a floor of one, which is the difference between the two tiers in
@@ -165,7 +165,7 @@ public class TierAdmissionFloorTest {
     // ---- excludedOnAcceptance: stress relief ----
 
     /**
-     * Under stress both bars drop to 0.10, so a peer that would otherwise be excluded
+     * <p>Under stress both bars drop to 0.10, so a peer that would otherwise be excluded
      * is admitted during congestion it did not cause.
      */
     @Test
@@ -190,7 +190,7 @@ public class TierAdmissionFloorTest {
     // ---- highCapActiveCap ----
 
     /**
-     * The tier ceiling is one per reachable peer. It was twice that, which asked for
+     * <p>The tier ceiling is one per reachable peer. It was twice that, which asked for
      * more members than there are peers to fill them, so the target could never be
      * met and the early return in the refill scan could never fire.
      */
@@ -220,7 +220,7 @@ public class TierAdmissionFloorTest {
     // ---- TIER_FILL_DEBOUNCE_MS ----
 
     /**
-     * The debounce exists to stop redundant scans, and it must never be able to
+     * <p>The debounce exists to stop redundant scans, and it must never be able to
      * delay a refill past the reorganize that would have done it anyway. The
      * reorganize runs every {@link net.i2p.router.peermanager.PeerManager#REORGANIZE_TIME_LONG}
      * once uptime passes two hours, so the debounce is pinned well inside that.
@@ -239,7 +239,7 @@ public class TierAdmissionFloorTest {
     // ---- TunnelHistory.decayLifetimeCounters ----
 
     /**
-     * The decay had exactly one caller before, the profile-load path, where the
+     * <p>The decay had exactly one caller before, the profile-load path, where the
      * interval had not elapsed - so it never ran and a peer's history never aged.
      * These pin that it does run once the interval has crossed, and that it does not
      * run before it.
@@ -279,7 +279,7 @@ public class TierAdmissionFloorTest {
     }
 
     /**
-     * A second call inside the same interval must not decay again, or the interval
+     * <p>A second call inside the same interval must not decay again, or the interval
      * would be per-call rather than per-elapsed-time.
      */
     @Test
@@ -302,7 +302,7 @@ public class TierAdmissionFloorTest {
         assertEquals("the next interval decays again", 225, th.getLifetimeAgreedTo());
     }
 
-    /** Decay is applied to counters that are already decayed, not to a floor of zero. */
+    /** <p>Decay is applied to counters that are already decayed, not to a floor of zero. */
     @Test
     public void testDecayKeepsTrackOfRejectionsToo() {
         TunnelHistory th = newHistory();
@@ -315,7 +315,7 @@ public class TierAdmissionFloorTest {
     }
 
     /**
-     * The interval is eight hours. Pinned rather than left implicit: at the previous
+     * <p>The interval is eight hours. Pinned rather than left implicit: at the previous
      * fifteen minutes a peer forgot its own record faster than it accumulated one,
      * and the constant is the one place that is expressed.
      */

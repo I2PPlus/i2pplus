@@ -7,7 +7,7 @@ import com.izforge.izpack.installer.util.PanelHelper;
 import com.izforge.izpack.panels.htmlinfo.HTMLInfoConsolePanel;
 
 /**
- * The text-mode counterpart of {@link LocalizedHTMLInfoPanel}.
+ * <p>The text-mode counterpart of {@link LocalizedHTMLInfoPanel}.
  *
  * <p>IzPack resolves a console panel by rewriting the declared class name's trailing
  * {@code Panel} to {@code ConsolePanel} ({@code PanelHelper.getConsolePanel}), so subclassing
@@ -42,7 +42,7 @@ public class LocalizedHTMLInfoConsolePanel extends HTMLInfoConsolePanel {
 
     private final Resources resources;
 
-    /** The stock panel's {@code HTMLInfoPanel.info}, not ours. */
+    /** <p>The stock panel's {@code HTMLInfoPanel.info}, not ours. */
     private final String resourceName;
 
     public LocalizedHTMLInfoConsolePanel(PanelView<ConsolePanel> panel, Resources resources) {

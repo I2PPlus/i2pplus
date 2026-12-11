@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests for {@link RequestThrottler.BurstWindowCounter}, the per-peer sliding
+ * <p>Tests for {@link RequestThrottler.BurstWindowCounter}, the per-peer sliding
  * window used to detect transit build-request bursts. The hot-path
  * {@code increment} was de-synchronized (the backing map is a
  * {@code ConcurrentHashMap} of {@code AtomicIntegerArray}s, so the per-bucket

@@ -32,7 +32,7 @@ import org.klomp.snark.Storage;
 import org.klomp.snark.TorrentCreateFilter;
 
 /**
- * SF-5 golden-equivalence harness: proves that the streamed rendering of a
+ * <p>SF-5 golden-equivalence harness: proves that the streamed rendering of a
  * torrent directory page (chunk drains + returned tail) is byte-identical
  * to the buffered rendering (single string) of the same request.
  *
@@ -45,19 +45,19 @@ import org.klomp.snark.TorrentCreateFilter;
 public class StreamingEquivalenceTest {
 
     /**
-     * A fixture group for the streaming render path; it holds no state.
+     * <p>A fixture group for the streaming render path; it holds no state.
      *
      * @since 0.9.72+
      */
     public StreamingEquivalenceTest() {}
 
     private static final String CTX = "/i2psnark";
-    /** CSP nonce handed to the renderer, fixed so two renders of one page match. */
+    /** <p>CSP nonce handed to the renderer, fixed so two renders of one page match. */
     private static final String TEST_CSP_NONCE = "testcspnonce";
     private static final Map<String, String> INIT_PARAMS = new HashMap<>();
     private static I2PSnarkServlet servlet;
 
-    /** PrintWriter that counts flushes so tests can prove the drain path ran. */
+    /** <p>PrintWriter that counts flushes so tests can prove the drain path ran. */
     private static class CountingWriter extends PrintWriter {
         int flushes;
         CountingWriter() {super(new StringWriter());}
@@ -66,7 +66,7 @@ public class StreamingEquivalenceTest {
     }
 
     /**
-     * Boots the servlet against throwaway I2P directories and registers the two
+     * <p>Boots the servlet against throwaway I2P directories and registers the two
      * on-disk torrents the tests render.
      *
      * @throws Exception if the servlet's init() or the torrent setup fails
@@ -118,7 +118,7 @@ public class StreamingEquivalenceTest {
     }
 
     /**
-     * InvocationHandler: mapped methods return their value; everything else type-defaults.
+     * <p>InvocationHandler: mapped methods return their value; everything else type-defaults.
      *
      * @param results method name to return value, for the calls that must not
      *                fall back to the type default
@@ -142,7 +142,7 @@ public class StreamingEquivalenceTest {
     }
 
     /**
-     * Builds an on-disk torrent directory with n files, creates its metainfo
+     * <p>Builds an on-disk torrent directory with n files, creates its metainfo
      * via Storage's create-from-directory constructor, writes the .torrent,
      * boots a stopped-mode Snark from it (running {@link org.klomp.snark.Storage#check}), and
      * registers it with the manager under the directory name.
@@ -197,7 +197,7 @@ public class StreamingEquivalenceTest {
     }
 
     /**
-     * Proxied GET for a torrent dir page; only parameters dir pages read are modeled.
+     * <p>Proxied GET for a torrent dir page; only parameters dir pages read are modeled.
      *
      * @param path the page path below the servlet context, e.g. "/TestTorrent/"
      * @return a proxied GET request whose URI and URL carry context plus path
@@ -222,7 +222,7 @@ public class StreamingEquivalenceTest {
     }
 
     /**
-     * The 80-file page streams in several drains, and the bytes it writes add up
+     * <p>The 80-file page streams in several drains, and the bytes it writes add up
      * to exactly what the buffered render returns.
      *
      * @throws Exception if the render or the temp torrent setup fails
@@ -243,7 +243,7 @@ public class StreamingEquivalenceTest {
     }
 
     /**
-     * The 12-file page stays under the streaming gate: one drain at most, and
+     * <p>The 12-file page stays under the streaming gate: one drain at most, and
      * the same bytes as the buffered render.
      *
      * @throws Exception if the render or the temp torrent setup fails

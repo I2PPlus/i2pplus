@@ -31,29 +31,30 @@ import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.util.Log;
 
 /**
- * Base impl of the client facade.
+ * <p>Base impl of the client facade.
  *
  */
 public class ClientManagerFacadeImpl extends ClientManagerFacade implements InternalClientManager {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The manager doing the work, null while rebuilding. */
+    /** <p>The manager doing the work, null while rebuilding. */
     private ClientManager _manager;
-    /** The router running the clients. */
+    /** <p>The router running the clients. */
     private final RouterContext _context;
-    /** Throttle lease expiration logging - only log once per client per interval. */
+    /** <p>Throttle lease expiration logging - only log once per client per interval. */
     private static final long LOG_THROTTLE = 10L * 60 * 1000; // 10 minutes
-    /** When each client's expiration was last logged. */
+    /** <p>When each client's expiration was last logged. */
     private final ConcurrentHashMap<Hash, Long> _lastExpiredLogTime = new ConcurrentHashMap<>();
-    /** Note that this is different than the property the client side uses, {@code i2cp.tcp.port}. */
+    /** <p>Note that this is different than the property the client side uses, {@code i2cp.tcp.port}. */
     public static final String PROP_CLIENT_PORT = "i2cp.port";
-    /** Default port. */
+    /** <p>Default port. */
     public static final int DEFAULT_PORT = I2PClient.DEFAULT_LISTEN_PORT;
-    /** Note that this is different than the property the client side uses, {@code i2cp.tcp.host}. */
+    /** <p>Note that this is different than the property the client side uses, {@code i2cp.tcp.host}. */
     public static final String PROP_CLIENT_HOST = "i2cp.hostname";
-    /** Default host. */
+    /** <p>Default host. */
     public static final String DEFAULT_HOST = "127.0.0.1";
     /**
+     * <p>
      * Creates the facade without starting anything; call {@link #startup()} to listen for I2CP connections.
      * @param context the router context this facade and the manager it creates are scoped to
      */
@@ -63,7 +64,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Start the client manager to accept I2CP connections.
+     * <p>Start the client manager to accept I2CP connections.
      */
     @Override
     public synchronized void startup() {
@@ -74,13 +75,13 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Shut down the client manager, disconnecting all clients.
+     * <p>Shut down the client manager, disconnecting all clients.
      */
     @Override
     public synchronized void shutdown() {shutdown("Router shutdown");}
 
     /**
-     * Disconnect all clients with the given error message.
+     * <p>Disconnect all clients with the given error message.
      *
      * @param msg message to send to the clients
      * @since 0.8.8
@@ -88,7 +89,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     public synchronized void shutdown(String msg) {
         if (_manager != null) {_manager.shutdown(msg);}
     }
-    /** Restart the service. */
+    /** <p>Restart the service. */
 
     public synchronized void restart() {
         if (_manager != null) {_manager.restart();}
@@ -96,18 +97,18 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Whether the client manager is running.
+     * <p>Whether the client manager is running.
      *
      * @return true if the manager exists and is running
      */
     @Override
     public boolean isAlive() {return _manager != null && _manager.isAlive();}
 
-    /** Longest to wait for a rebuild - up to 10 minutes. */
+    /** <p>Longest to wait for a rebuild - up to 10 minutes. */
     private static final long MAX_TIME_TO_REBUILD = 10L*60*1000;
 
     /**
-     * Minimum time to lease expiry across all clients.
+     * <p>Minimum time to lease expiry across all clients.
      * Used by RouterWatchdog to adjust the sleep interval.
      *
      * @return minimum time to expiry in milliseconds, or Long.MAX_VALUE if no leases
@@ -134,7 +135,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Verify that client lease sets are still live, requesting renewal when
+     * <p>Verify that client lease sets are still live, requesting renewal when
      * they have expired or are about to expire.
      */
     @Override
@@ -204,7 +205,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Remove lease-expiration log-throttle entries whose destination no longer
+     * <p>Remove lease-expiration log-throttle entries whose destination no longer
      * has a live runner. The throttle is only consulted for currently-connected
      * clients (see {@link #verifyClientLiveliness}), so an entry for a
      * disconnected destination can never be read again — retaining it would let
@@ -222,7 +223,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Request that a particular client authorize the Leases contained in the LeaseSet,
+     * <p>Request that a particular client authorize the Leases contained in the LeaseSet,
      * after which the onCreateJob is queued up.  If that doesn't occur within the timeout
      * specified, queue up the onFailedJob.  This call does not block.
      * <p>
@@ -244,7 +245,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Request that a particular client authorize the Leases contained in the LeaseSet.
+     * <p>Request that a particular client authorize the Leases contained in the LeaseSet.
      *
      * @param dest Destination from which the LeaseSet's authorization should be requested
      * @param set LeaseSet with requested leases - this object must be updated to contain the
@@ -257,6 +258,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
+     * <p>
      * Instruct the client (or all clients) that they are under attack.  This call does not block.
      *
      * @param dest Destination under attack, or null if all destinations are affected
@@ -270,7 +272,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Determine if the destination specified is managed locally.  This call DOES block.
+     * <p>Determine if the destination specified is managed locally.  This call DOES block.
      *
      * @param dest Destination to be checked
      * @return true if a local client is running for that destination
@@ -282,7 +284,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Determine if the destination specified is managed locally.  This call DOES block.
+     * <p>Determine if the destination specified is managed locally.  This call DOES block.
      *
      * @param destHash Hash of Destination to be checked
      * @return true if a local client is running for that destination
@@ -295,7 +297,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Whether the lease set for the destination should be published.
+     * <p>Whether the lease set for the destination should be published.
      *
      * @return whether publish lease set
      */
@@ -305,7 +307,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Report whether a client message was delivered or lost.
+     * <p>Report whether a client message was delivered or lost.
      *
      * @param id the router's ID for this message
      * @param messageNonce the client's ID for this message, greater than zero
@@ -322,7 +324,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Return the client's current config, or null if not connected.
+     * <p>Return the client's current config, or null if not connected.
      *
      * @return the client session config
      */
@@ -333,7 +335,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Return the client's current manager or null if not connected.
+     * <p>Return the client's current manager or null if not connected.
      *
      * @return the client session key manager
      */
@@ -345,7 +347,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Return the list of locally connected clients.
+     * <p>Return the list of locally connected clients.
      *
      * @return set of Destination objects
      */
@@ -356,7 +358,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * The InternalClientManager interface.
+     * <p>The InternalClientManager interface.
      * Connect to the router, receiving a message queue to talk to the router with.
      *
      * @throws I2PSessionException if the router isn't ready
@@ -368,7 +370,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Declare that we're going to publish a meta LS for this destination.
+     * <p>Declare that we're going to publish a meta LS for this destination.
      * Must be called before publishing the leaseset.
      *
      * @throws I2PSessionException on duplicate dest
@@ -380,7 +382,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * Declare that we're no longer going to publish a meta LS for this destination.
+     * <p>Declare that we're no longer going to publish a meta LS for this destination.
      *
      * @since 0.9.41
      */
@@ -390,7 +392,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * The FloodfillNetworkDatabaseFacade associated with a particular client destination.
+     * <p>The FloodfillNetworkDatabaseFacade associated with a particular client destination.
      * This is inside the runner, so it won't be there if the runner isn't ready.
      *
      * @param destHash destination hash associated with the client who's subDb we're looking for
@@ -404,7 +406,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     }
 
     /**
-     * All the primary hashes for all the clients as a set.
+     * <p>All the primary hashes for all the clients as a set.
      *
      * @return all the hashes or an empty set, non-null
      * @since 0.9.61
@@ -418,14 +420,14 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
     // ==================== Tuner delegation ====================
 
     /**
-     * Gets the cap on the client writer's outgoing message queue.
+     * <p>Gets the cap on the client writer's outgoing message queue.
      * @return the current client writer queue limit, in messages
      * @since 0.9.70+
      */
     public static int getWriterQueueSize() { return ClientWriterRunner.getQueueSize(); }
 
     /**
-     * Sets the cap on the client writer's outgoing message queue.
+     * <p>Sets the cap on the client writer's outgoing message queue.
      * @param val the requested queue limit in messages, clamped to 32..2048
      * @since 0.9.70+
      */

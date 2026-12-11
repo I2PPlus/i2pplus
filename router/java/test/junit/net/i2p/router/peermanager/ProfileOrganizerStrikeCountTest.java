@@ -6,7 +6,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the strike accumulation that gates tier demotion for a peer that did
+ * <p>Tests the strike accumulation that gates tier demotion for a peer that did
  * not answer a build request.
  *
  * <p>Previously this policy was exercised only against a mock of itself, which
@@ -21,13 +21,13 @@ public class ProfileOrganizerStrikeCountTest {
     private static final long T0 = 1_700_000_000_000L;
     private static final long DECAY = 10L * 60 * 1000L;
 
-    /** A first failure starts the count at one. */
+    /** <p>A first failure starts the count at one. */
     @Test
     public void firstFailureIsOneStrike() {
         assertEquals(1, ProfileOrganizer.nextStrikeCount(0, 0, T0));
     }
 
-    /** Consecutive failures inside the decay window accumulate. */
+    /** <p>Consecutive failures inside the decay window accumulate. */
     @Test
     public void consecutiveFailuresAccumulate() {
         assertEquals(2, ProfileOrganizer.nextStrikeCount(1, T0, T0 + 1000));
@@ -35,7 +35,7 @@ public class ProfileOrganizerStrikeCountTest {
     }
 
     /**
-     * The behaviour that justified the immediate eviction path: two silent
+     * <p>The behaviour that justified the immediate eviction path: two silent
      * builds must leave the count below the demotion threshold.
      */
     @Test
@@ -46,7 +46,7 @@ public class ProfileOrganizerStrikeCountTest {
                    s < ProfileOrganizer.DEMOTE_STRIKE_THRESHOLD);
     }
 
-    /** The third consecutive failure reaches the threshold. */
+    /** <p>The third consecutive failure reaches the threshold. */
     @Test
     public void thirdFailureReachesTheThreshold() {
         int s = ProfileOrganizer.nextStrikeCount(0, 0, T0);
@@ -55,27 +55,27 @@ public class ProfileOrganizerStrikeCountTest {
         assertEquals(ProfileOrganizer.DEMOTE_STRIKE_THRESHOLD, s);
     }
 
-    /** A failure outside the decay window restarts the count. */
+    /** <p>A failure outside the decay window restarts the count. */
     @Test
     public void staleStrikesExpire() {
         assertEquals("a strike older than the decay window is forgotten",
                      1, ProfileOrganizer.nextStrikeCount(2, T0, T0 + DECAY));
     }
 
-    /** Just inside the decay window the count still accumulates. */
+    /** <p>Just inside the decay window the count still accumulates. */
     @Test
     public void strikesInsideTheWindowAccumulate() {
         assertEquals(3, ProfileOrganizer.nextStrikeCount(2, T0, T0 + DECAY - 1));
     }
 
-    /** A clock that has not advanced past the last strike keeps the count. */
+    /** <p>A clock that has not advanced past the last strike keeps the count. */
     @Test
     public void sameInstantStillCounts() {
         assertEquals(2, ProfileOrganizer.nextStrikeCount(1, T0, T0));
     }
 
     /**
-     * The immediate eviction path is what actually removes the peer, so the
+     * <p>The immediate eviction path is what actually removes the peer, so the
      * threshold must be a backstop rather than the primary mechanism — a
      * single non-reply has to be enough on its own.
      */

@@ -1,7 +1,7 @@
 package freenet.support.CPUInformation;
 
 /**
- * Moved out of CPUID.java
+ * <p>Moved out of CPUID.java
  *
  * Ref: https://en.wikipedia.org/wiki/List_of_AMD_CPU_microarchitectures
  * Ref: https://gmplib.org/repo/gmp/file/tip/config.guess
@@ -9,48 +9,48 @@ package freenet.support.CPUInformation;
  * @since 0.8.7
  */
 class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
-    /** True if the CPU is a K6 or later AMD. */
+    /** <p>True if the CPU is a K6 or later AMD. */
     private static boolean isK6Compatible;
-    /** True if the CPU is a K6-2 or later AMD. */
+    /** <p>True if the CPU is a K6-2 or later AMD. */
     private static boolean isK6_2_Compatible;
-    /** True if the CPU is a K6-III or later AMD. */
+    /** <p>True if the CPU is a K6-III or later AMD. */
     private static boolean isK6_3_Compatible;
-    /** True if the CPU is a Geode or later AMD. */
+    /** <p>True if the CPU is a Geode or later AMD. */
     private static boolean isGeodeCompatible;
-    /** True if the CPU is an Athlon or later AMD. */
+    /** <p>True if the CPU is an Athlon or later AMD. */
     private static boolean isAthlonCompatible;
-    /** True if the CPU is an Athlon 64 or later AMD. */
+    /** <p>True if the CPU is an Athlon 64 or later AMD. */
     private static boolean isAthlon64Compatible;
-    /** True if the CPU uses the K10 family or later. */
+    /** <p>True if the CPU uses the K10 family or later. */
     private static boolean isK10Compatible;
-    /** True if the CPU is a Bobcat or later AMD. */
+    /** <p>True if the CPU is a Bobcat or later AMD. */
     private static boolean isBobcatCompatible;
-    /** True if the CPU is a Jaguar or later AMD. */
+    /** <p>True if the CPU is a Jaguar or later AMD. */
     private static boolean isJaguarCompatible;
-    /** True if the CPU is a Bulldozer or later AMD. */
+    /** <p>True if the CPU is a Bulldozer or later AMD. */
     private static boolean isBulldozerCompatible;
-    /** True if the CPU is a Piledriver or later AMD. */
+    /** <p>True if the CPU is a Piledriver or later AMD. */
     private static boolean isPiledriverCompatible;
-    /** True if the CPU is a Steamroller or later AMD. */
+    /** <p>True if the CPU is a Steamroller or later AMD. */
     private static boolean isSteamrollerCompatible;
-    /** True if the CPU is an Excavator or later AMD. */
+    /** <p>True if the CPU is an Excavator or later AMD. */
     private static boolean isExcavatorCompatible;
-    /** True if the CPU uses the Zen family or later. */
+    /** <p>True if the CPU uses the Zen family or later. */
     private static boolean isZenCompatible;
-    /** True if the CPU uses the Zen 2 family or later. */
+    /** <p>True if the CPU uses the Zen 2 family or later. */
     private static boolean isZen2Compatible;
-    /** True if the CPU uses the Zen 3 family or later. */
+    /** <p>True if the CPU uses the Zen 3 family or later. */
     private static boolean isZen3Compatible;
-    /** True if the CPU uses the Zen 4 family or later. */
+    /** <p>True if the CPU uses the Zen 4 family or later. */
     private static boolean isZen4Compatible;
-    /** True if the CPU uses the Zen 5 family or later. */
+    /** <p>True if the CPU uses the Zen 5 family or later. */
     private static boolean isZen5Compatible;
 
-    /** No-op, all state is static. */
+    /** <p>No-op, all state is static. */
     public AMDInfoImpl() {}
 
      /**
-      * Whether the CPU is at least a K6.
+      * <p>Whether the CPU is at least a K6.
       *
       * @return true if the CPU present in the machine is at least a 'k6' CPU
       */
@@ -70,7 +70,7 @@ class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
     public boolean IsExcavatorCompatible() {return isExcavatorCompatible;}
 
     /**
-     * Whether the CPU is at least Zen.
+     * <p>Whether the CPU is at least Zen.
      *
      * @return true if the CPU present in the machine is at least a Zen family CPU
      * @since 0.9.48
@@ -78,7 +78,7 @@ class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
     public boolean IsZenCompatible() {return isZenCompatible;}
 
     /**
-     * Whether the CPU is at least Zen 2.
+     * <p>Whether the CPU is at least Zen 2.
      *
      * @return true if the CPU present in the machine is at least a Zen2 family CPU
      * @since 0.9.48
@@ -86,7 +86,7 @@ class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
     public boolean IsZen2Compatible() {return isZen2Compatible;}
 
     /**
-     * Whether the CPU is at least Zen 3.
+     * <p>Whether the CPU is at least Zen 3.
      *
      * @return true if the CPU present in the machine is at least a Zen3 family CPU
      * @since 0.9.69+
@@ -94,7 +94,7 @@ class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
     public boolean IsZen3Compatible() {return isZen3Compatible;}
 
     /**
-     * Whether the CPU is at least Zen 4.
+     * <p>Whether the CPU is at least Zen 4.
      *
      * @return true if the CPU present in the machine is at least a Zen4 family CPU
      * @since 0.9.69+
@@ -102,7 +102,7 @@ class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
     public boolean IsZen4Compatible() {return isZen4Compatible;}
 
     /**
-     * Whether the CPU is at least Zen 5.
+     * <p>Whether the CPU is at least Zen 5.
      *
      * @return true if the CPU present in the machine is at least a Zen5 family CPU
      * @since 0.9.69+
@@ -120,7 +120,7 @@ class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
     }
 
     /**
-     * Finds the CPU's model name from the vendor data.
+     * <p>Finds the CPU's model name from the vendor data.
      *
      * @return the model name, null if unknown
      */
@@ -146,7 +146,7 @@ class AMDInfoImpl extends CPUIDCPUInfo implements AMDCPUInfo {
     }
 
     /**
-     * Sets the instruction-set compatibility flags from the raw CPUID family and
+     * <p>Sets the instruction-set compatibility flags from the raw CPUID family and
      * model numbers, and returns the microarchitecture guessed from them. The
      * flags are static, so they are cleared first: this runs more than once per
      * JVM (the jbigi probe and the router's processor-change check), and a second

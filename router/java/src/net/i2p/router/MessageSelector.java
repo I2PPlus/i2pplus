@@ -11,14 +11,14 @@ package net.i2p.router;
 import net.i2p.data.i2np.I2NPMessage;
 
 /**
- * Define a mechanism to select what messages are associated with a particular
+ * <p>Define a mechanism to select what messages are associated with a particular
  * OutNetMessage.  This is used for finding replies to messages.
  *
  */
 public interface MessageSelector {
 
     /**
-     * Returns true if the received message matches the selector.
+     * <p>Returns true if the received message matches the selector.
      * If this returns true, the job specified by {@link net.i2p.router.OutNetMessage#getOnReplyJob}
      * will be run for every OutNetMessage associated with this selector
      * (by {@link InNetMessagePool}), after calling setMessage() for that ReplyJob.
@@ -33,7 +33,7 @@ public interface MessageSelector {
     public boolean isMatch(I2NPMessage message);
 
     /**
-     * Returns true if the selector should still keep searching for further matches.
+     * <p>Returns true if the selector should still keep searching for further matches.
      * This is called only if isMatch() returns true.
      * If this returns true, isMatch() will not be called again.
      *
@@ -42,7 +42,7 @@ public interface MessageSelector {
     public boolean continueMatching();
 
     /**
-     * Returns the # of milliseconds since the epoch after which this selector should
+     * <p>Returns the # of milliseconds since the epoch after which this selector should
      * stop searching for matches.
      * At some time after expiration, if {@link #continueMatching()} has not returned false,
      * the job specified by {@link net.i2p.router.OutNetMessage#getOnFailedReplyJob}

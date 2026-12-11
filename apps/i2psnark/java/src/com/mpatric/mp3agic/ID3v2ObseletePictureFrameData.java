@@ -3,11 +3,11 @@ package com.mpatric.mp3agic;
 import java.io.UnsupportedEncodingException;
 import java.util.Locale;
 
-/** A picture frame in the older APIC layout. */
+/** <p>A picture frame in the older APIC layout. */
 public class ID3v2ObseletePictureFrameData extends ID3v2PictureFrameData {
 
     /**
-     * Starts an empty picture frame.
+     * <p>Starts an empty picture frame.
      *
      * @param unsynchronisation whether the frame is unsynchronised
      */
@@ -16,7 +16,7 @@ public class ID3v2ObseletePictureFrameData extends ID3v2PictureFrameData {
     }
 
     /**
-     * Makes a picture frame from its parts.
+     * <p>Makes a picture frame from its parts.
      *
      * @param unsynchronisation whether the frame is unsynchronised
      * @param mimeType the image type, e.g. image/png
@@ -34,7 +34,7 @@ public class ID3v2ObseletePictureFrameData extends ID3v2PictureFrameData {
     }
 
     /**
-     * Reads a picture frame from the bytes of a tag.
+     * <p>Reads a picture frame from the bytes of a tag.
      *
      * @param unsynchronisation whether the frame is unsynchronised
      * @param bytes the frame's bytes

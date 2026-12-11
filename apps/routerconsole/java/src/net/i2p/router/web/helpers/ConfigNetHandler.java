@@ -18,7 +18,7 @@ import net.i2p.router.web.FormHandler;
 import net.i2p.util.Addresses;
 
 /**
- * Handler to deal with form submissions from the main config form and act
+ * <p>Handler to deal with form submissions from the main config form and act
  * upon the values.
  * <p>
  * Used for both /config and /confignet.
@@ -26,59 +26,59 @@ import net.i2p.util.Addresses;
 public class ConfigNetHandler extends FormHandler {
 
     /**
-     * Create a new handler.
+     * <p>Create a new handler.
      */
     public ConfigNetHandler() {}
 
-    /** True when the form was submitted to save. */
+    /** <p>True when the form was submitted to save. */
     private boolean _saveRequested;
-    /** Form flag for requiring introductions. */
+    /** <p>Form flag for requiring introductions. */
     private boolean _requireIntroductions;
-    /** Form flag for hidden mode. */
+    /** <p>Form flag for hidden mode. */
     private boolean _hiddenMode;
-    /** Form flag for dynamic key re-creation. */
+    /** <p>Form flag for dynamic key re-creation. */
     private boolean _dynamicKeys;
-    /** Form value for the NTCP bind address. */
+    /** <p>Form value for the NTCP bind address. */
     private String _ntcpHostname;
-    /** Form value for the NTCP port. */
+    /** <p>Form value for the NTCP port. */
     private String _ntcpPort;
-    /** Form value for the UDP bind address. */
+    /** <p>Form value for the UDP bind address. */
     private String _udpHost1;
-    /** Form value for the UDP port. */
+    /** <p>Form value for the UDP port. */
     private String _udpPort;
-    /** Form value for the UDP auto-detected IP. */
+    /** <p>Form value for the UDP auto-detected IP. */
     private String _udpAutoIP;
-    /** Form value for the NTCP auto-detected IP. */
+    /** <p>Form value for the NTCP auto-detected IP. */
     private String _ntcpAutoIP;
-    /** Form flag for picking a random NTCP port. */
+    /** <p>Form flag for picking a random NTCP port. */
     private boolean _ntcpAutoPort;
-    /** Form flag for enabling UPnP. */
+    /** <p>Form flag for enabling UPnP. */
     private boolean _upnp;
-    /** Form flag for the laptop mode. */
+    /** <p>Form flag for the laptop mode. */
     private boolean _laptop;
-    /** Form value for the inbound bandwidth limit. */
+    /** <p>Form value for the inbound bandwidth limit. */
     private String _inboundRate;
-    /** Form value for the outbound bandwidth limit. */
+    /** <p>Form value for the outbound bandwidth limit. */
     private String _outboundRate;
-    /** Form value for the share percentage. */
+    /** <p>Form value for the share percentage. */
     private String _sharePct;
-    /** True to save the bandwidth limits only. */
+    /** <p>True to save the bandwidth limits only. */
     private boolean _ratesOnly;
-    /** Form flag for disabling UDP. */
+    /** <p>Form flag for disabling UDP. */
     private boolean _udpDisabled;
-    /** Form value for the IPv6 mode. */
+    /** <p>Form value for the IPv6 mode. */
     private String _ipv6Mode;
-    /** Form flag for forcing IPv4 firewalled. */
+    /** <p>Form flag for forcing IPv4 firewalled. */
     private boolean _ipv4Firewalled;
-    /** Form flag for forcing IPv6 firewalled. */
+    /** <p>Form flag for forcing IPv6 firewalled. */
     private boolean _ipv6Firewalled;
-    /** Config changes to show after a save. */
+    /** <p>Config changes to show after a save. */
     private final Map<String, String> changes = new HashMap<>();
-    /** Config key for hidden mode. */
+    /** <p>Config key for hidden mode. */
     private static final String PROP_HIDDEN = Router.PROP_HIDDEN_HIDDEN; // see Router for other choice
 
     /**
-     * Applies the submitted form, saving when a save was requested.
+     * <p>Applies the submitted form, saving when a save was requested.
      */
     @Override
     protected void processForm() {
@@ -88,27 +88,27 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Set that the user wants to save.
+     * <p>Set that the user wants to save.
      * @param moo a placeholder for the setter signature; the value is never read
      */
     public void setSave(String moo) { _saveRequested = true; }
     /**
-     * Set that the user wants to require introducers.
+     * <p>Set that the user wants to require introducers.
      * @param moo a placeholder for the setter signature; the value is never read
      */
     public void setRequireIntroductions(String moo) { _requireIntroductions = true; }
     /**
-     * Set that the user wants dynamic keys.
+     * <p>Set that the user wants dynamic keys.
      * @param moo a placeholder for the setter signature; the value is never read
      */
     public void setDynamicKeys(String moo) { _dynamicKeys = true; }
     /**
-     * Enable load testing.
+     * <p>Enable load testing.
      * @param moo a placeholder for the setter signature; the value is never read
      */
     public void setEnableloadtesting(String moo) { }
     /**
-     * Set the UDP address detection mode and whether the address is withheld.
+     * <p>Set the UDP address detection mode and whether the address is withheld.
      * @param mode comma-separated list of IP address detection sources to use
      *             ("local", "upnp", "ssu"), "fixed" to use the manually entered
      *             address, or "hidden" to withhold our address from the NetDb
@@ -118,14 +118,14 @@ public class ConfigNetHandler extends FormHandler {
         _hiddenMode = "hidden".equals(mode);
     }
     /**
-     * Set the NTCP auto IP mode.
+     * <p>Set the NTCP auto IP mode.
      * @param mode the auto IP mode
      */
     public void setNtcpAutoIP(String mode) {
         _ntcpAutoIP = mode;
     }
     /**
-     * Set the NTCP auto port mode.
+     * <p>Set the NTCP auto port mode.
      * @param mode the auto port mode
      */
     public void setNtcpAutoPort(String mode) {
@@ -133,32 +133,32 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Set that the user wants UPnP enabled.
+     * <p>Set that the user wants UPnP enabled.
      * @param moo a placeholder for the setter signature; the value is never read
      */
     public void setUpnp(String moo) { _upnp = true; }
     /**
-     * Set that the user wants laptop mode enabled.
+     * <p>Set that the user wants laptop mode enabled.
      * @param moo a placeholder for the setter signature; the value is never read
      */
     public void setLaptop(String moo) { _laptop = true; }
 
     /**
-     * Set whether IPv4 is firewalled.
+     * <p>Set whether IPv4 is firewalled.
      * @param moo a placeholder for the setter signature; the value is never read
      * @since 0.9.20
      */
     public void setIPv4Firewalled(String moo) { _ipv4Firewalled = true; }
 
     /**
-     * Set whether IPv6 is firewalled.
+     * <p>Set whether IPv6 is firewalled.
      * @param moo a placeholder for the setter signature; the value is never read
      * @since 0.9.28
      */
     public void setIPv6Firewalled(String moo) { _ipv6Firewalled = true; }
 
     /**
-     * Set the NTCP hostname.
+     * <p>Set the NTCP hostname.
      * @param host the hostname to store, trimmed of surrounding whitespace;
      *             null stores null
      */
@@ -166,14 +166,14 @@ public class ConfigNetHandler extends FormHandler {
         _ntcpHostname = (host != null ? host.trim() : null);
     }
     /**
-     * Set the NTCP port.
+     * <p>Set the NTCP port.
      * @param port the port number
      */
     public void setNtcpport(String port) {
         _ntcpPort = (port != null ? port.trim() : null);
     }
     /**
-     * Set the first UDP host.
+     * <p>Set the first UDP host.
      * @param host the hostname to store, trimmed of surrounding whitespace;
      *             null stores null
      */
@@ -181,14 +181,14 @@ public class ConfigNetHandler extends FormHandler {
         _udpHost1 = (host != null ? host.trim() : null);
     }
     /**
-     * Set the UDP port.
+     * <p>Set the UDP port.
      * @param port the port number
      */
     public void setUdpPort(String port) {
         _udpPort = (port != null ? port.trim() : null);
     }
     /**
-     * Set the inbound rate.
+     * <p>Set the inbound rate.
      * @param rate the inbound rate
      */
     public void setInboundrate(String rate) {
@@ -196,7 +196,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Set the outbound rate.
+     * <p>Set the outbound rate.
      * @param rate the outbound rate
      */
     public void setOutboundrate(String rate) {
@@ -204,7 +204,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Set the share percentage.
+     * <p>Set the share percentage.
      * @param pct the percentage to store, trimmed of surrounding whitespace;
      *            null leaves the percentage out of the pending changes
      */
@@ -213,7 +213,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Set rates-only mode (skip IP/transport changes).
+     * <p>Set rates-only mode (skip IP/transport changes).
      * @param foo a placeholder for the setter signature; the value is never read
      * @since 0.8.12
      */
@@ -222,7 +222,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Set whether UDP transport is disabled.
+     * <p>Set whether UDP transport is disabled.
      * @param foo the disable UDP mode
      * @since 0.8.13
      */
@@ -231,7 +231,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Set the IPv6 mode configuration.
+     * <p>Set the IPv6 mode configuration.
      * @param mode the IPv6 mode
      */
     public void setIpv6(String mode) {
@@ -239,7 +239,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * The user made changes to the network config and wants to save them, so
+     * <p>The user made changes to the network config and wants to save them, so
      * lets go ahead and do so.
      */
     private void saveChanges() {
@@ -524,7 +524,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * Do basic verification of address here to prevent problems later.
+     * <p>Do basic verification of address here to prevent problems later.
      *
      * @param addr the address string to verify
      * @return true if the address parses and is publicly routable; false adds a
@@ -547,7 +547,7 @@ public class ConfigNetHandler extends FormHandler {
     }
 
     /**
-     * A full restart is required to apply a hidden mode change. The new keys
+     * <p>A full restart is required to apply a hidden mode change. The new keys
      * are not built on shutdown: {@link Router#PROP_REBUILD_KEYS} has been
      * saved as true, so the next startup kills the old keys. There is no
      * rekey-only path here, and registerWrapperNotifier() is safe to call
@@ -559,13 +559,13 @@ public class ConfigNetHandler extends FormHandler {
         _context.router().shutdownGracefully(Router.EXIT_GRACEFUL_RESTART);
     }
 
-    /** Default burst percentage. */
+    /** <p>Default burst percentage. */
     static final int DEF_BURST_PCT = 10;
-    /** Default burst time. */
+    /** <p>Default burst time. */
     static final int DEF_BURST_TIME = 20;
 
     /**
-     * Apply the new rate settings, returning whether they changed.
+     * <p>Apply the new rate settings, returning whether they changed.
      *
      * @return true if any rate or share property was staged in the pending
      * changes map, meaning a restart is needed to apply it

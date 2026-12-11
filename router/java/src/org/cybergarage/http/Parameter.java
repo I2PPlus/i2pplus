@@ -6,21 +6,22 @@
 package org.cybergarage.http;
 
 /**
+ * <p>
  * Represents a name-value parameter pair used in {@link HTTP} requests and responses. This class provides a
  * simple container for storing parameter names and their corresponding values, commonly used for
  * query parameters, form data, and HTTP headers.
  */
 public class Parameter {
-    /** The parameter's name. */
+    /** <p>The parameter's name. */
     private String name = new String();
-    /** The parameter's value. */
+    /** <p>The parameter's value. */
     private String value = new String();
 
-    /** Creates a new empty Parameter with null name and value. */
+    /** <p>Creates a new empty Parameter with null name and value. */
     public Parameter() {}
 
     /**
-     * Creates a new Parameter with the specified name and value.
+     * <p>Creates a new Parameter with the specified name and value.
      *
      * @param name the parameter name
      * @param value the parameter value
@@ -35,7 +36,7 @@ public class Parameter {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the parameter name.
+     * <p>Sets the parameter name.
      *
      * @param name the parameter name to set
      */
@@ -44,7 +45,7 @@ public class Parameter {
     }
 
     /**
-     * Gets the parameter name.
+     * <p>Gets the parameter name.
      *
      * @return the parameter name
      */
@@ -57,7 +58,7 @@ public class Parameter {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the parameter value.
+     * <p>Sets the parameter value.
      *
      * @param value the parameter value to set
      */
@@ -66,7 +67,7 @@ public class Parameter {
     }
 
     /**
-     * Gets the parameter value.
+     * <p>Gets the parameter value.
      *
      * @return the parameter value
      */

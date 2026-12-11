@@ -4,7 +4,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Access filter definition.
+ * <p>Access filter definition.
  * <p>
  * POJO containing parsed representation from filter definition file.
  *
@@ -12,28 +12,28 @@ import net.i2p.util.Log;
  */
 class FilterDefinition {
 
-    /** The finding logged once for a rule the counters cannot hold. */
+    /** <p>The finding logged once for a rule the counters cannot hold. */
     private static final String UNBREACHABLE =
             "Access rule can never be met -> History too short";
 
-    /** Reports a definition whose rules cannot be enforced as written. */
+    /** <p>Reports a definition whose rules cannot be enforced as written. */
     private static final Log _log =
             I2PAppContext.getGlobalContext().logManager()
                     .getLog(FilterDefinition.class);
 
-    /** Limit applied when an element names none. */
+    /** <p>Limit applied when an element names none. */
     private final Threshold defaultThreshold;
-    /** The rules of this definition. */
+    /** <p>The rules of this definition. */
     private final FilterDefinitionElement[] elements;
-    /** Counters kept for the definition. */
+    /** <p>Counters kept for the definition. */
     private final Recorder[] recorders;
-    /** How long a record is kept, in seconds. */
+    /** <p>How long a record is kept, in seconds. */
     private final int purgeSeconds;
-    /** The widest recorder rule of this definition, in attempts per window. */
+    /** <p>The widest recorder rule of this definition, in attempts per window. */
     private final int maxRecorderConnections;
 
     /**
-     * Create a definition and derive the purge interval from the longest
+     * <p>Create a definition and derive the purge interval from the longest
      * threshold window among the default, the elements and the recorders.
      *
      * @param defaultThreshold threshold to apply to unknown remote destinations
@@ -67,7 +67,7 @@ class FilterDefinition {
     }
 
     /**
-     * Say once, when a definition is read, that a rule of it counts more attempts
+     * <p>Say once, when a definition is read, that a rule of it counts more attempts
      * than a counter retains. Such a rule is never breached, and the person who
      * wrote the line has no other way to find that out. A rule of
      * {@link Threshold#ALLOW} is meant never to breach, so it is not reported.
@@ -82,7 +82,7 @@ class FilterDefinition {
     }
 
     /**
-     * The threshold applied to a destination matched by no element.
+     * <p>The threshold applied to a destination matched by no element.
      *
      * @return the default threshold
      */
@@ -91,7 +91,7 @@ class FilterDefinition {
     }
 
     /**
-     * The widest recorder rule of this definition, in attempts per window. The
+     * <p>The widest recorder rule of this definition, in attempts per window. The
      * attempt history kept for a destination has to answer that rule as well as the
      * admission rule that owns it, or the recorder never breaches.
      *
@@ -103,7 +103,7 @@ class FilterDefinition {
     }
 
     /**
-     * The per-destination thresholds parsed from the definition file.
+     * <p>The per-destination thresholds parsed from the definition file.
      *
      * @return the array as parsed, not a copy
      */
@@ -112,7 +112,7 @@ class FilterDefinition {
     }
 
     /**
-     * The loggers invoked when a destination's threshold is reached.
+     * <p>The loggers invoked when a destination's threshold is reached.
      *
      * @return the recorder array as parsed, not a copy
      */
@@ -121,7 +121,7 @@ class FilterDefinition {
     }
 
     /**
-     * How often to purge access records, in seconds; the widest threshold
+     * <p>How often to purge access records, in seconds; the widest threshold
      * window in the definition.
      *
      * @return the purge seconds

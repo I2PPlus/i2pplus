@@ -4,20 +4,20 @@ import net.i2p.router.crypto.FamilyKeyCrypto;
 import net.i2p.router.web.HelperBase;
 
 /**
- * Helper for family configuration page rendering and form processing.
+ * <p>Helper for family configuration page rendering and form processing.
  * @since 0.9.33
  */
 public class ConfigFamilyHelper extends HelperBase {
 
     /**
-     * Creates a new instance of the family configuration helper.
+     * <p>Creates a new instance of the family configuration helper.
      */
     public ConfigFamilyHelper() {
         super();
     }
 
     /**
-     * Get the family name.
+     * <p>Get the family name.
      * @return the family name
      */
     public String getFamily() {
@@ -25,7 +25,7 @@ public class ConfigFamilyHelper extends HelperBase {
     }
 
     /**
-     * Get the key password.
+     * <p>Get the key password.
      * @return the key password
      */
     public String getKeyPW() {

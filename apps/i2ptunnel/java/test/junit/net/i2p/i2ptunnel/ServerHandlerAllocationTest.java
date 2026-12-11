@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * {@link TunnelControllerGroup#allocateServerThreads(int, int[], int)} budget
+ * <p>{@link TunnelControllerGroup#allocateServerThreads(int, int[], int)} budget
  * sharing across per-tunnel server handler pools.
  *
  * <p>Regression guard for the cross-destination starvation bug: a single
@@ -26,7 +26,7 @@ public class ServerHandlerAllocationTest {
         return s;
     }
 
-    /** Ceilings that fit under the budget are granted verbatim. */
+    /** <p>Ceilings that fit under the budget are granted verbatim. */
     @Test
     public void testWithinBudgetGrantsDesired() {
         int[] alloc = TunnelControllerGroup.allocateServerThreads(2048, new int[]{104, 104, 104}, 2);
@@ -34,7 +34,7 @@ public class ServerHandlerAllocationTest {
         assertEquals(312, total(alloc));
     }
 
-    /** Ceilings above budget are cut proportionally, preserving floor and exact total. */
+    /** <p>Ceilings above budget are cut proportionally, preserving floor and exact total. */
     @Test
     public void testOverBudgetSumsToBudgetPreservingFloor() {
         int[] alloc = TunnelControllerGroup.allocateServerThreads(100, new int[]{60, 60, 60}, 2);
@@ -42,7 +42,7 @@ public class ServerHandlerAllocationTest {
         for (int x : alloc) {assertTrue("entry below floor: " + x, x >= 2);}
     }
 
-    /** A single tunnel gets the whole budget (its cap clamped), no more. */
+    /** <p>A single tunnel gets the whole budget (its cap clamped), no more. */
     @Test
     public void testSingleHostGetsEntireBudget() {
         int[] alloc = TunnelControllerGroup.allocateServerThreads(2048, new int[]{4096}, 2);
@@ -51,20 +51,20 @@ public class ServerHandlerAllocationTest {
         assertArrayEquals(new int[]{64}, small);
     }
 
-    /** Zero or negative budget yields all zeros, matching "no handler threads yet". */
+    /** <p>Zero or negative budget yields all zeros, matching "no handler threads yet". */
     @Test
     public void testZeroBudget() {
         assertArrayEquals(new int[]{0, 0}, TunnelControllerGroup.allocateServerThreads(0, new int[]{8, 8}, 2));
         assertArrayEquals(new int[]{0, 0}, TunnelControllerGroup.allocateServerThreads(-5, new int[]{8, 8}, 2));
     }
 
-    /** No live tunnels yields no allocation. */
+    /** <p>No live tunnels yields no allocation. */
     @Test
     public void testEmpty() {
         assertArrayEquals(new int[]{}, TunnelControllerGroup.allocateServerThreads(2048, new int[]{}, 2));
     }
 
-    /** Desired below the floor is raised to the floor. */
+    /** <p>Desired below the floor is raised to the floor. */
     @Test
     public void testDesiredBelowFloorRaisedToFloor() {
         int[] alloc = TunnelControllerGroup.allocateServerThreads(100, new int[]{1, 1, 50}, 2);
@@ -72,7 +72,7 @@ public class ServerHandlerAllocationTest {
     }
 
     /**
-     * Budget too small to floor every tunnel splits evenly with at least one
+     * <p>Budget too small to floor every tunnel splits evenly with at least one
      * thread per live tunnel (a soft global ceiling during tunnel startup).
      */
     @Test
@@ -84,7 +84,7 @@ public class ServerHandlerAllocationTest {
         assertArrayEquals(new int[]{2, 2, 2}, exact);
     }
 
-    /** Big-cap flood tunnel + small siblings: total exact, siblings keep floor. */
+    /** <p>Big-cap flood tunnel + small siblings: total exact, siblings keep floor. */
     @Test
     public void testCascadeIsolation() {
         int[] alloc = TunnelControllerGroup.allocateServerThreads(2048, new int[]{4096, 64, 64, 64}, 2);
@@ -93,7 +93,7 @@ public class ServerHandlerAllocationTest {
         assertTrue("high-cap tunnel should get the lion's share", alloc[0] > alloc[1] * 10);
     }
 
-    /** Large budgets/ceilings must not overflow integer math. */
+    /** <p>Large budgets/ceilings must not overflow integer math. */
     @Test
     public void testNoOverflowAtCeilings() {
         int[] alloc = TunnelControllerGroup.allocateServerThreads(4096, new int[]{4096, 4096}, 2);
@@ -101,14 +101,14 @@ public class ServerHandlerAllocationTest {
         for (int x : alloc) {assertTrue("entry below floor: " + x, x >= 2);}
     }
 
-    /** Negative floor treated as zero. */
+    /** <p>Negative floor treated as zero. */
     @Test
     public void testNegativeFloor() {
         int[] alloc = TunnelControllerGroup.allocateServerThreads(10, new int[]{20, 20}, -1);
         assertArrayEquals(new int[]{5, 5}, alloc);
     }
 
-    /** Cap eligibility: only {@value TunnelControllerGroup#SERVER_HANDLER_FLOOR}..16384 counts as an override; everything else is "use default". */
+    /** <p>Cap eligibility: only {@value TunnelControllerGroup#SERVER_HANDLER_FLOOR}..16384 counts as an override; everything else is "use default". */
     @Test
     public void testNormalizeThreadOverride() {
         assertEquals(-1, TunnelControllerGroup.normalizeThreadOverride(1));
@@ -123,7 +123,7 @@ public class ServerHandlerAllocationTest {
     }
 
     /**
-     * The same allocator drives per-tunnel runner pools (client + server) from
+     * <p>The same allocator drives per-tunnel runner pools (client + server) from
      * the clientRunnerMax budget: floors, proportional cut, exact total.
      */
     @Test
@@ -145,7 +145,7 @@ public class ServerHandlerAllocationTest {
     // Load-aware claims (claimServerHandlerShare)
     // =====================================================================
 
-    /** Busy tunnel (queued or active work) claims its full ceiling. */
+    /** <p>Busy tunnel (queued or active work) claims its full ceiling. */
     @Test
     public void testBusyTunnelClaimsFullCeiling() {
         assertEquals(64, TunnelControllerGroup.claimServerHandlerShare(64, 4, 10, 0));
@@ -153,14 +153,14 @@ public class ServerHandlerAllocationTest {
         assertEquals(64, TunnelControllerGroup.claimServerHandlerShare(64, 4, 3, 5));
     }
 
-    /** Idle tunnel claims only a base share so a busy sibling can take the budget. */
+    /** <p>Idle tunnel claims only a base share so a busy sibling can take the budget. */
     @Test
     public void testIdleTunnelClaimsBaseShare() {
         assertEquals(32, TunnelControllerGroup.claimServerHandlerShare(64, 4, 0, 0));
         assertEquals(8, TunnelControllerGroup.claimServerHandlerShare(16, 4, 0, 0));
     }
 
-    /** Claim never drops below the floor or rises above the ceiling. */
+    /** <p>Claim never drops below the floor or rises above the ceiling. */
     @Test
     public void testClaimRespectsFloorAndCeiling() {
         // Cap below floor is raised to floor first.
@@ -173,7 +173,7 @@ public class ServerHandlerAllocationTest {
     }
 
     /**
-     * Under a tight budget, a busy tunnel's full claim beats an idle sibling's
+     * <p>Under a tight budget, a busy tunnel's full claim beats an idle sibling's
      * base share after proportional cutting — the flood port gets the threads.
      */
     @Test
@@ -195,7 +195,7 @@ public class ServerHandlerAllocationTest {
     // Runner-pool claims (claimRunnerShare) — shared clientRunnerMax budget
     // =====================================================================
 
-    /** Busy runner pool claims full ceiling; idle claims half (runner floor). */
+    /** <p>Busy runner pool claims full ceiling; idle claims half (runner floor). */
     @Test
     public void testClaimRunnerShareBusyVsIdle() {
         assertEquals(256, TunnelControllerGroup.claimRunnerShare(256, 40, 30));
@@ -207,7 +207,7 @@ public class ServerHandlerAllocationTest {
     }
 
     /**
-     * Under a tight clientRunnerMax budget, a busy HTTP-proxy pool's full claim
+     * <p>Under a tight clientRunnerMax budget, a busy HTTP-proxy pool's full claim
      * beats idle siblings' base shares so the proxy is not starved into
      * executor-full sheds.
      */

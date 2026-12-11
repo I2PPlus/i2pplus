@@ -12,7 +12,7 @@ import net.i2p.data.router.RouterInfo;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Tests for {@link TransportManager#peerIPFromRI}, the lazy host:port builder
+ * <p>Tests for {@link TransportManager#peerIPFromRI}, the lazy host:port builder
  * extracted when the per-message IP extraction in {@code getNextBid} was moved
  * off the hot path onto the rare ban/ghost branch. It picks the first usable
  * address, brackets bare IPv6 literals, and returns "" when nothing is usable.

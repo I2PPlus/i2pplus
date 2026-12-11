@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.util.SSLEepGet;
 
 /**
- * Whether the configured https reseed proxy type is one a reseed fetch can use.
+ * <p>Whether the configured https reseed proxy type is one a reseed fetch can use.
  * <p>
  * {@code router.reseedSSLProxyType} has no control on the reseed page, so it is
  * hand-typed into router.config, and {@link SSLEepGet.ProxyType} has seven values
@@ -26,7 +26,7 @@ import net.i2p.util.SSLEepGet;
 public class ReseedProxyTypeTest {
 
     /**
-     * The five types a reseed can be configured to use are used as configured.
+     * <p>The five types a reseed can be configured to use are used as configured.
      */
     @Test
     public void testUsableTypesAreKept() {
@@ -38,7 +38,7 @@ public class ReseedProxyTypeTest {
     }
 
     /**
-     * The property is matched the way every other proxy type in the tree is -
+     * <p>The property is matched the way every other proxy type in the tree is -
      * case-insensitively and ignoring the whitespace a hand-edited line picks up.
      */
     @Test
@@ -48,7 +48,7 @@ public class ReseedProxyTypeTest {
     }
 
     /**
-     * The two enum values {@code SSLEepGet} throws on are not reseed options, so
+     * <p>The two enum values {@code SSLEepGet} throws on are not reseed options, so
      * they become the default rather than a failed fetch.
      */
     @Test
@@ -58,7 +58,7 @@ public class ReseedProxyTypeTest {
     }
 
     /**
-     * A name that is not one of the seven used to throw out of the reseed request,
+     * <p>A name that is not one of the seven used to throw out of the reseed request,
      * leaving "Reseed failed to start" and a stack trace in place of a reseed.
      */
     @Test
@@ -69,7 +69,7 @@ public class ReseedProxyTypeTest {
     }
 
     /**
-     * An unset or empty property is the documented default, not a bad value, and it
+     * <p>An unset or empty property is the documented default, not a bad value, and it
      * must not be reported as one.
      */
     @Test
@@ -80,7 +80,7 @@ public class ReseedProxyTypeTest {
     }
 
     /**
-     * A reseed with SSL proxying enabled and this property never typed is the normal
+     * <p>A reseed with SSL proxying enabled and this property never typed is the normal
      * configuration, so resolving it to HTTP must not put a warning in the log.
      */
     @Test
@@ -94,7 +94,7 @@ public class ReseedProxyTypeTest {
     }
 
     /**
-     * Anything that was written down and then not used is worth one line saying so -
+     * <p>Anything that was written down and then not used is worth one line saying so -
      * otherwise the operator is left reading a reseed that quietly went out over a
      * different proxy than they configured.
      */

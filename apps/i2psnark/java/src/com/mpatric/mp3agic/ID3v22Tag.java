@@ -1,19 +1,19 @@
 package com.mpatric.mp3agic;
 
-/** An ID3v2.2 tag. */
+/** <p>An ID3v2.2 tag. */
 public class ID3v22Tag extends AbstractID3v2Tag {
 
-    /** Version of the tag format this class reads and writes. */
+    /** <p>Version of the tag format this class reads and writes. */
     public static final String VERSION = "2.0";
 
-    /** Starts an empty tag. */
+    /** <p>Starts an empty tag. */
     public ID3v22Tag() {
         super();
         version = VERSION;
     }
 
     /**
-     * Reads a tag from the bytes of a file's header.
+     * <p>Reads a tag from the bytes of a file's header.
      *
      * @param buffer the header bytes
      * @throws InvalidDataException if the tag data is corrupt
@@ -26,7 +26,7 @@ public class ID3v22Tag extends AbstractID3v2Tag {
     }
 
     /**
-     * Reads a tag, choosing the obselete picture layout when asked.
+     * <p>Reads a tag, choosing the obselete picture layout when asked.
      *
      * @param buffer the header bytes
      * @param obseleteFormat whether the picture frames use the older layout

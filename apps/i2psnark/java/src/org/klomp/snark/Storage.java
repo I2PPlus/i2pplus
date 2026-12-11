@@ -58,7 +58,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Storage manages torrent data files on disk for I2PSnark.
+ * <p>Storage manages torrent data files on disk for I2PSnark.
  *
  * <p>This class handles all aspects of storing and retrieving torrent pieces:
  * <ul>
@@ -82,23 +82,23 @@ import net.i2p.util.ThreadNames;
  * @see StorageListener
  */
 public class Storage implements Closeable {
-    /** The torrent's metadata. */
+    /** <p>The torrent's metadata. */
     private final MetaInfo metainfo;
-    /** The torrent's files, in piece order. */
+    /** <p>The torrent's files, in piece order. */
     private final List<TorrentFile> _torrentFiles;
-    /** Directory the torrent's files live under. */
+    /** <p>Directory the torrent's files live under. */
     private final File _base;
-    /** Notified of progress and errors. */
+    /** <p>Notified of progress and errors. */
     private final StorageListener listener;
-    /** The webapp's configuration helper. */
+    /** <p>The webapp's configuration helper. */
     private final I2PSnarkUtil _util;
-    /** Logger for file and piece operations. */
+    /** <p>Logger for file and piece operations. */
     private static final Log _log = new Log(Storage.class);
 
-    /** Which pieces are verified as present. */
+    /** <p>Which pieces are verified as present. */
     private /* FIXME final FIXME */ BitField bitfield; // BitField to represent the pieces
     /**
-     * Guards every read-modify-write of {@link #bitfield} and {@link #needed}.
+     * <p>Guards every read-modify-write of {@link #bitfield} and {@link #needed}.
      * The bitfield reference itself is swapped by the recheck path, so
      * synchronizing on the bitfield object (the old "bogus synch") let a
      * putPiece and a recheck lock different objects and lose set-bits or
@@ -107,50 +107,50 @@ public class Storage implements Closeable {
      * @since 0.9.72+
      */
     private final Object _bitfieldLock = new Object();
-    /** Pieces still missing from the torrent. */
+    /** <p>Pieces still missing from the torrent. */
     private int needed; // Number of pieces needed
-    /** Whether files may be opened read-only. */
+    /** <p>Whether files may be opened read-only. */
     private boolean _probablyComplete; // use this to decide whether to open files RO
 
-    /** Piece size in bytes. */
+    /** <p>Piece size in bytes. */
     private final int piece_size;
-    /** Number of pieces in the torrent. */
+    /** <p>Number of pieces in the torrent. */
     private final int pieces;
-    /** Total bytes across all files. */
+    /** <p>Total bytes across all files. */
     private final long total_length;
-    /** Whether the torrent's file names are kept as-is. */
+    /** <p>Whether the torrent's file names are kept as-is. */
     private final boolean _preserveFileNames;
-    /** Whether the verified-piece state changed since saving. */
+    /** <p>Whether the verified-piece state changed since saving. */
     private boolean changed;
-    /** Whether a hash check is running. */
+    /** <p>Whether a hash check is running. */
     private volatile boolean _isChecking;
-    /** Files whose allocation is in progress. */
+    /** <p>Files whose allocation is in progress. */
     private final AtomicInteger _allocateCount = new AtomicInteger();
-    /** Pieces verified by the running hash check. */
+    /** <p>Pieces verified by the running hash check. */
     private final AtomicInteger _checkProgress = new AtomicInteger();
-    /** When storage was last read or written. */
+    /** <p>When storage was last read or written. */
     private final AtomicLong _activity = new AtomicLong();
-    /** File names excluded from the download. */
+    /** <p>File names excluded from the download. */
     private List<String> _filesExcluded = new ArrayList<>();
-    /** Files or folders that exist but could not be read (e.g. permissions). */
+    /** <p>Files or folders that exist but could not be read (e.g. permissions). */
     private List<String> _unreadableFiles = new ArrayList<>();
 
     /**
-     * Directory where incomplete files are written while downloading, when the
+     * <p>Directory where incomplete files are written while downloading, when the
      * {@code i2psnark.tempDir} property is configured. Files are moved to the
      * data directory only when complete. Null when the feature is disabled.
      */
     private final File _stagingBase;
 
     /**
-     * Files currently being copied from the staging directory to the data
+     * <p>Files currently being copied from the staging directory to the data
      * directory, to prevent concurrent duplicate copies (putPiece may be
      * called concurrently).
      */
     private final Set<TorrentFile> _copying = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     /**
-     * Runs the staging copies, bounded, so a torrent with many files completing
+     * <p>Runs the staging copies, bounded, so a torrent with many files completing
      * at once queues them instead of starting a thread per file. Null when the
      * staging feature is disabled, which includes every torrent created for
      * seeding, since those are written straight to the data directory. Shut down
@@ -159,43 +159,43 @@ public class Storage implements Closeable {
     private final ExecutorService _copyExecutor;
 
     /**
-     * Copy buffer, one per copy-pool thread, so a torrent with many files
+     * <p>Copy buffer, one per copy-pool thread, so a torrent with many files
      * completing allocates a buffer per thread rather than per file.
      */
     private static final ThreadLocal<byte[]> _copyBuf = new ThreadLocal<>();
 
-    /** BEP 47 directory holding synthetic padding files; skipped when walking a source dir. */
+    /** <p>BEP 47 directory holding synthetic padding files; skipped when walking a source dir. */
     static final String PAD_DIR = ".pad";
 
     /**
-     * Maximum permitted piece size.
+     * <p>Maximum permitted piece size.
      * Torrents with pieces larger than this will be rejected.
      */
     public static final int MAX_PIECE_SIZE = 64 * 1024 * 1024;
 
-    /** The maximum number of pieces allowed in a single torrent. */
+    /** <p>The maximum number of pieces allowed in a single torrent. */
     public static final int MAX_PIECES = 64 * 1024;
 
-    /** Maximum total torrent size (MAX_PIECE_SIZE * MAX_PIECES). */
+    /** <p>Maximum total torrent size (MAX_PIECE_SIZE * MAX_PIECES). */
     public static final long MAX_TOTAL_SIZE = MAX_PIECE_SIZE * (long) MAX_PIECES;
 
-    /** Priority value indicating a file should be skipped during download. */
+    /** <p>Priority value indicating a file should be skipped during download. */
     public static final int PRIORITY_SKIP = -9;
 
-    /** Default priority value for files. */
+    /** <p>Default priority value for files. */
     public static final int PRIORITY_NORMAL = 0;
 
-    /** Cached sanitized file names. */
+    /** <p>Cached sanitized file names. */
     private static final Map<String, String> _filterNameCache =
             new ConcurrentHashMap<>();
 
-    /** True when running on Windows. */
+    /** <p>True when running on Windows. */
     private static final boolean _isWindows = SystemVersion.isWindows();
-    /** True when running on ARM. */
+    /** <p>True when running on ARM. */
     private static final boolean _isARM = SystemVersion.isARM();
 
     /**
-     * Kernel record of this process's mounts, one per line, each naming the block device
+     * <p>Kernel record of this process's mounts, one per line, each naming the block device
      * behind it as <code>major:minor</code>.
      *
      * @since 0.9.72+
@@ -203,7 +203,7 @@ public class Storage implements Closeable {
     static final String MOUNTINFO = "/proc/self/mountinfo";
 
     /**
-     * Sysfs directory a block device's attributes live under, suffixed with its
+     * <p>Sysfs directory a block device's attributes live under, suffixed with its
      * <code>major:minor</code> number. The rotational flag is under
      * <code>queue/rotational</code>, or one level up for a partition, which has no queue of
      * its own.
@@ -212,18 +212,19 @@ public class Storage implements Closeable {
      */
     static final String SYS_BLOCK = "/sys/dev/block/";
 
-    /** A block device number, as the mount table and sysfs name one. */
+    /** <p>A block device number, as the mount table and sysfs name one. */
     private static final Pattern _devNumber = Pattern.compile("\\d+:\\d+");
 
-    /** Cap on the buffer used for piece verification during a full recheck; checking never
+    /** <p>Cap on the buffer used for piece verification during a full recheck; checking never
      * allocates a whole piece-sized buffer (piece_size can be 64MB+ on large-piece torrents). */
     private static final int VERIFY_BUFSIZE = 256 * 1024;
 
-    /** Number of worker threads that verify pieces in parallel during a full recheck;
+    /** <p>Number of worker threads that verify pieces in parallel during a full recheck;
      * scaled to the CPU count, at least 4. Override with the i2psnark.verifyThreads property. */
     private static final int DEFAULT_VERIFY_THREADS = Math.max(SystemVersion.getCores() / 4, 4);
 
     /**
+     * <p>
      * Cap on simultaneous storage checks across all torrents; prevents a disk I/O storm when many
      * torrents start or are rechecked at the same time. Override with the
      * i2psnark.maxConcurrentChecks property (read once at class load; restart to change).
@@ -231,28 +232,28 @@ public class Storage implements Closeable {
     private static final int MAX_CONCURRENT_CHECKS = Math.max(1,
             I2PAppContext.getGlobalContext().getProperty("i2psnark.maxConcurrentChecks", 4));
 
-    /** Limits how many torrents hash-check at once. */
+    /** <p>Limits how many torrents hash-check at once. */
     private static final Semaphore _checkSemaphore = new Semaphore(MAX_CONCURRENT_CHECKS, true);
 
-    /** The default piece size for new torrents. */
+    /** <p>The default piece size for new torrents. */
     private static final int DEFAULT_PIECE_SIZE = 256 * 1024;
 
-    /** Number of attempts to copy a completed file out of the staging directory. */
+    /** <p>Number of attempts to copy a completed file out of the staging directory. */
     private static final int MAX_COPY_RETRIES = 5;
 
     /**
-     * Ceiling on how many files one torrent copies out of the staging directory
+     * <p>Ceiling on how many files one torrent copies out of the staging directory
      * at once. A many-file torrent finishing used to start one thread per file,
      * and they all competed for the same disk, so the torrent stalled at the
      * point it should have been finishing fastest.
      */
     private static final int MAX_COPY_THREADS = 3;
 
-    /** Delay in milliseconds between copy attempts. */
+    /** <p>Delay in milliseconds between copy attempts. */
     private static final long COPY_RETRY_DELAY = 30 * 1000;
 
     /**
-     * Creates a new storage based on the supplied MetaInfo.
+     * <p>Creates a new storage based on the supplied MetaInfo.
      *
      * <p>Does not check storage. Caller MUST call {@link #check()}, which will try to create and/or check
      * all needed files in the MetaInfo.
@@ -287,6 +288,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Creates a storage from the existing file or directory. Creates an in-memory metainfo but does
      * not save it to a file, caller must do that.
      *
@@ -326,6 +328,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Creates a storage from the existing file or directory. Creates an in-memory metainfo but does
      * not save it to a file, caller must do that.
      *
@@ -492,7 +495,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The staging directory for a torrent: the configured temp dir plus a
+     * <p>The staging directory for a torrent: the configured temp dir plus a
      * subdirectory unique to the torrent. Null when the feature is disabled
      * or the infohash is unavailable.
      *
@@ -518,6 +521,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Creates piece hashes for a new storage. This does NOT create the files, just the hashes. Also
      * sets all the bitfield bits.
      *
@@ -559,7 +563,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Reads one window of a piece for the creation-time hash pass, closing the
+     * <p>Reads one window of a piece for the creation-time hash pass, closing the
      * file handle behind it so no handle outlives the window that read it.
      *
      * @param piece the piece to read from
@@ -575,14 +579,14 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Supplies the bytes of one piece window, so {@link #digestPiece} can be
+     * <p>Supplies the bytes of one piece window, so {@link #digestPiece} can be
      * tested against an in-memory source as well as against disk.
      *
      * @since 0.9.72+
      */
     interface PieceWindowReader {
         /**
-         * Fill buf[0] through buf[length - 1] with the piece's bytes starting at
+         * <p>Fill buf[0] through buf[length - 1] with the piece's bytes starting at
          * begin.
          *
          * @param piece the piece to read from
@@ -596,7 +600,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Hash one piece into the digest and write its 20-byte hash into hashes at
+     * <p>Hash one piece into the digest and write its 20-byte hash into hashes at
      * offset, reading the piece in windows of at most buf.length bytes.
      * <p>
      * The windows must tile the piece exactly, in order, with a short final
@@ -639,7 +643,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Close every open file handle, whatever its last-use time. Used by the creation-time
+     * <p>Close every open file handle, whatever its last-use time. Used by the creation-time
      * hash pass, which runs before any periodic {@link #cleanRAFs} exists.
      */
     private void closeAllRAFs() {
@@ -651,7 +655,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Flush every open file handle to stable storage. Called when a download
+     * <p>Flush every open file handle to stable storage. Called when a download
      * completes, so the piece data is durable before the complete state is
      * recorded and trusted by the resume bitfile.
      *
@@ -668,7 +672,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Lists the files on disk matching the torrent.
+     * <p>Lists the files on disk matching the torrent.
      *
      * @param base the base directory
      * @param filters the filters selecting the files
@@ -696,7 +700,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Record a file or folder that exists but could not be read, and warn.
+     * <p>Record a file or folder that exists but could not be read, and warn.
      * The creation proceeds with the readable data; if there is none, the
      * caller fails with {@link #noDataMessage(File, List)} naming the unreadable paths.
      *
@@ -712,7 +716,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The message for a failed torrent creation with no readable data, so a
+     * <p>The message for a failed torrent creation with no readable data, so a
      * permission problem is reported as such rather than as an empty folder.
      *
      * @param base the data folder or file
@@ -734,7 +738,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The excluded files.
+     * <p>The excluded files.
      *
      * @param base the torrent data dir the excluded paths are reported relative to
      * @return comma-separated names of excluded files and directories
@@ -751,7 +755,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Returns a file's path relative to the base directory.
+     * <p>Returns a file's path relative to the base directory.
      *
      * @param path the file path
      * @param base the base directory
@@ -769,7 +773,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Is this a padding directory (BEP 47 ".pad" or a parse-renamed "_pad")?
+     * <p>Is this a padding directory (BEP 47 ".pad" or a parse-renamed "_pad")?
      * Padding entries hold only synthetic zero files: they must not count
      * toward the max files per torrent limit, nor be included as data when
      * creating a torrent.
@@ -782,7 +786,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Count the entries in a directory listing for the max files per torrent
+     * <p>Count the entries in a directory listing for the max files per torrent
      * check, excluding padding directories.
      *
      * @param files directory listing, may be null
@@ -802,7 +806,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Count the files in the torrent.
+     * <p>Count the files in the torrent.
      *
      * @param l the list the discovered files are added to
      * @param f the file or directory to walk
@@ -912,7 +916,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Returns the MetaInfo associated with this Storage.
+     * <p>Returns the MetaInfo associated with this Storage.
      *
      * @return the metainfo describing this torrent
      */
@@ -921,7 +925,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * How many pieces are still missing from this storage.
+     * <p>How many pieces are still missing from this storage.
      *
      * @return the count of pieces not yet present on disk
      */
@@ -930,7 +934,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether or not this storage contains all pieces if the MetaInfo.
+     * <p>Whether or not this storage contains all pieces if the MetaInfo.
      *
      * @return true if no pieces are still needed
      */
@@ -939,7 +943,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Has the storage changed since instantiation?
+     * <p>Has the storage changed since instantiation?
      *
      * @return true once any setter has flagged the storage as needing a save
      * @since 0.8.5
@@ -949,7 +953,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Clear the storage changed variable.
+     * <p>Clear the storage changed variable.
      *
      * @since 0.9.30
      */
@@ -958,7 +962,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The last activity timestamp.
+     * <p>The last activity timestamp.
      *
      * @return timestamp in milliseconds since epoch, or 0 if never set
      * @since 0.9.42
@@ -968,7 +972,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Mark the activity timestamp as now.
+     * <p>Mark the activity timestamp as now.
      *
      * @since 0.9.42
      */
@@ -977,7 +981,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Store the activity timestamp.
+     * <p>Store the activity timestamp.
      *
      * @param time timestamp in milliseconds since epoch
      * @since 0.9.42
@@ -988,7 +992,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * File checking in progress.
+     * <p>File checking in progress.
      *
      * @return true while {@link #checkCreateFiles} holds the check, cleared in a finally
      * @since 0.9.3
@@ -998,7 +1002,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * If checking is in progress, return completion 0.0 ... 1.0, else return 1.0.
+     * <p>If checking is in progress, return completion 0.0 ... 1.0, else return 1.0.
      *
      * @return the checking progress
      * @since 0.9.23
@@ -1012,7 +1016,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Disk allocation (ballooning) in progress. Always false on Windows.
+     * <p>Disk allocation (ballooning) in progress. Always false on Windows.
      *
      * @return true while at least one file is still ballooned
      * @since 0.9.3
@@ -1022,7 +1026,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The block of zeros a ballooning pass writes at a time: 32 KB, or the
+     * <p>The block of zeros a ballooning pass writes at a time: 32 KB, or the
      * whole file when the file is smaller than that.
      *
      * <p>The pass takes the file's monitor once per block rather than once for
@@ -1038,7 +1042,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * How many zero blocks a ballooning pass writes for a file of this length.
+     * <p>How many zero blocks a ballooning pass writes for a file of this length.
      * The last block is short when the length is not a multiple of the block
      * size, so the blocks cover the file exactly.
      *
@@ -1052,7 +1056,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether a ballooning pass over a file of this length is published as an
+     * <p>Whether a ballooning pass over a file of this length is published as an
      * in-flight allocation. A pass over a small file finishes before anyone can
      * notice, and the counter is what {@link #isAllocating()} reads.
      *
@@ -1065,7 +1069,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Index to pass to {@link #remaining()}, getPriority(), setPriority().
+     * <p>Index to pass to {@link #remaining()}, getPriority(), setPriority().
      *
      * @param file non-canonical path (non-directory)
      * @return internal index of file; -1 if unknown file
@@ -1084,7 +1088,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Precompute the file-to-index mapping for a whole listing: indexOf()
+     * <p>Precompute the file-to-index mapping for a whole listing: indexOf()
      * scans linearly, so building n entries cost O(n^2) on torrents with
      * thousands of files. Keys are absolute path strings, matching both the
      * active and the final location like indexOf() does.
@@ -1106,7 +1110,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * For efficiency, calculate remaining bytes for all files at once.
+     * <p>For efficiency, calculate remaining bytes for all files at once.
      *
      * @return number of bytes remaining for each file, use {@link #indexOf} to get index for a file
      * @since 0.9.23
@@ -1116,7 +1120,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The torrent-relative paths of every file in the torrent, index-aligned with the arrays
+     * <p>The torrent-relative paths of every file in the torrent, index-aligned with the arrays
      * returned by {@link #remaining2}.
      *
      * <p>BEP 47 padding files are included, as the synthetic name (a number, optionally
@@ -1137,7 +1141,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The length in bytes every file in the torrent is declared to have,
+     * <p>The length in bytes every file in the torrent is declared to have,
      * index-aligned with the arrays returned by {@link #remaining2} and with
      * the names from {@link #getFileNames}.
      * <p>These are the metainfo lengths, not the sizes on disk. A file staged
@@ -1162,7 +1166,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * For efficiency, calculate remaining bytes for all files at once. Remaining bytes is rv[0].
+     * <p>For efficiency, calculate remaining bytes for all files at once. Remaining bytes is rv[0].
      * Preview bytes is rv[1].
      *
      * @return number of bytes remaining and number of bytes available for a preview for each file,
@@ -1208,7 +1212,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The priority of the file at the index.
+     * <p>The priority of the file at the index.
      *
      * @param fileIndex as obtained from indexOf
      * @return a PRIORITY_* constant, or normal when the torrent is complete or
@@ -1226,6 +1230,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Must call {@link org.klomp.snark.Snark#updatePiecePriorities} (which calls getPiecePriorities()) after calling
      * this.
      *
@@ -1244,7 +1249,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The file priorities array.
+     * <p>The file priorities array.
      *
      * @return null on error, if complete, or if only one file
      * @since 0.8.1
@@ -1265,7 +1270,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The file priorities array. Only call this when stopped, but after check().
+     * <p>The file priorities array. Only call this when stopped, but after check().
      *
      * @param p may be null
      * @since 0.8.1
@@ -1287,6 +1292,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Call {@link #setPriority} for all changed files first, then call this. Set the piece priority to the
      * highest priority of all files spanning the piece. Caller must pass array to the
      * PeerCoordinator.
@@ -1320,6 +1326,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Call setPriority() for all changed files first, then call this. The length of all the pieces
      * that are not yet downloaded, and are set to skipped. This is not the same as the total of all
      * skipped files, since pieces may span multiple files.
@@ -1343,6 +1350,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * The BitField that tells which pieces this storage contains. Do not change this since this is
      * the current state of the storage.
      * @return the bit field
@@ -1352,6 +1360,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * The base file or directory name of the data, as specified in the .torrent file, but filtered
      * to remove illegal characters. This is where the data actually is, relative to the snark base
      * dir.
@@ -1364,7 +1373,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether original file names are being preserved, false if filtered.
+     * <p>Whether original file names are being preserved, false if filtered.
      *
      * @return true if original file names are being preserved, false if filtered
      * @since 0.9.15
@@ -1374,6 +1383,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Creates (and/or checks) all files from the metainfo file list. Only call this once, and only
      * after the constructor with the metainfo. Use {@link #recheck()} to check again later.
      *
@@ -1385,7 +1395,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Creates (and/or checks) all files from the metainfo file list. Use a saved bitfield and
+     * <p>Creates (and/or checks) all files from the metainfo file list. Use a saved bitfield and
      * timestamp from the metadata file. Only call this once, and only after the constructor with the
      * metainfo. Use recheck() to check again later.
      *
@@ -1607,7 +1617,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * For a multi-file torrent with some files trusted from a saved state, marks the pieces that
+     * <p>For a multi-file torrent with some files trusted from a saved state, marks the pieces that
      * lie entirely within a trusted file. A piece overlapping any changed file must be re-verified.
      *
      * @param fileTrusted one entry per file, in metainfo order
@@ -1650,6 +1660,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Doesn't really reopen the file descriptors for a restart. Just does an existence check but no
      * length check or data reverification.
      *
@@ -1717,7 +1728,7 @@ public class Storage implements Closeable {
         }
     }
 
-    /** Characters illegal in file names. */
+    /** <p>Characters illegal in file names. */
     private static final char[] ILLEGAL =
             new char[] {
                 '<',
@@ -1809,7 +1820,7 @@ public class Storage implements Closeable {
             };
 
     /**
-     * Names Windows reserves for devices.
+     * <p>Names Windows reserves for devices.
      * See also: <a href="https://docs.microsoft.com/en-us/windows/desktop/FileIO/naming-a-file">Windows file naming</a>
      */
     private static final String[] WIN_ILLEGAL =
@@ -1820,7 +1831,7 @@ public class Storage implements Closeable {
             };
 
     /**
-     * Filter the name, but only if configured to do so. We will do so on torrents received from
+     * <p>Filter the name, but only if configured to do so. We will do so on torrents received from
      * others, but not on those we created ourselves, so we do not lose track of files.
      *
      * @param name one unfiltered path element
@@ -1837,7 +1848,7 @@ public class Storage implements Closeable {
      }
 
     /**
-     * Removes 'suspicious' characters from the given file name.
+     * <p>Removes 'suspicious' characters from the given file name.
      * http://msdn.microsoft.com/en-us/library/aa365247%28VS.85%29.aspx Then replace chars not
      * supported in the charset.
      *
@@ -1908,7 +1919,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Note that filtering each path element individually may lead to things going in the wrong
+     * <p>Note that filtering each path element individually may lead to things going in the wrong
      * place if there are duplicates in intermediate path elements after filtering.
      *
      * @param base the directory the path is created under
@@ -1962,7 +1973,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Builds a file path under the given base from filtered path elements,
+     * <p>Builds a file path under the given base from filtered path elements,
      * without creating anything on disk.
      *
      * @param base the directory the path is built under
@@ -1980,7 +1991,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Recreates a missing file at its active location (the staging dir while
+     * <p>Recreates a missing file at its active location (the staging dir while
      * incomplete, the data dir otherwise).
      *
      * @param tf the file to recreate
@@ -2002,7 +2013,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The base file or directory.
+     * <p>The base file or directory.
      *
      * @return the base this storage was opened with
      * @since 0.9.15
@@ -2012,7 +2023,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The directory this torrent's incomplete files are staged in while
+     * <p>The directory this torrent's incomplete files are staged in while
      * downloading, or null when the staging feature is disabled. Paths
      * inside it mirror the data-directory layout of the torrent.
      *
@@ -2024,7 +2035,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Lists a directory within the torrent, merging the staging tree while
+     * <p>Lists a directory within the torrent, merging the staging tree while
      * the download is incomplete, so completed files already moved to the
      * data directory and files still staged in the temp dir both appear.
      * Entries are deduplicated by name, data-directory entries first.
@@ -2065,7 +2076,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Does not include directories. Unsorted.
+     * <p>Does not include directories. Unsorted.
      *
      * <p>In staging mode, returns the final data-directory location of each
      * file, even while the data is still being written to the staging dir.
@@ -2082,7 +2093,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Does not include directories.
+     * <p>Does not include directories.
      *
      * @return the file count
      * @since 0.9.23
@@ -2092,6 +2103,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Includes the base for a multi-file torrent. Sorted bottom-up for easy deletion. Slow. Use for
      * deletion only.
      *
@@ -2112,7 +2124,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Removes all partially downloaded data from the staging directory for
+     * <p>Removes all partially downloaded data from the staging directory for
      * this torrent. No-op when the staging feature is disabled.
      *
      * @since 0.9.71+
@@ -2132,7 +2144,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Delete the staging directories a completed file left behind, working up from
+     * <p>Delete the staging directories a completed file left behind, working up from
      * the directory the file used to sit in and stopping at the torrent's staging
      * root, which the caller removes with {@link #deleteIfEmpty(File)}.
      *
@@ -2162,7 +2174,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Remove the staging folders a completed file left behind: the folders that
+     * <p>Remove the staging folders a completed file left behind: the folders that
      * held it, then the torrent's own staging folder once nothing is staged in it.
      * This is what {@code copyOnce()} calls after it deletes the staging copy of a
      * file it has moved to the data directory.
@@ -2178,7 +2190,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Delete a directory, but only when it holds nothing. A directory that is
+     * <p>Delete a directory, but only when it holds nothing. A directory that is
      * missing, unreadable, or still holds an entry is left in place, which is what
      * makes this safe to call from several copy threads over the same tree.
      *
@@ -2192,7 +2204,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Blocking. Holds lock. Recommend running only when stopped. Caller should thread. Calls
+     * <p>Blocking. Holds lock. Recommend running only when stopped. Caller should thread. Calls
      * listener.setWantedPieces() on completion if anything changed.
      *
      * @return true if anything changed, false otherwise
@@ -2208,6 +2220,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * This is called at the beginning, and at presumed completion, so we have to be careful about
      * locking.
      *
@@ -2221,7 +2234,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Worker threads for a parallel piece verification: the i2psnark.verifyThreads property
+     * <p>Worker threads for a parallel piece verification: the i2psnark.verifyThreads property
      * when set, otherwise scaled to the CPU count (at least 4).
      *
      * @param ctx the context supplying the i2psnark.verifyThreads property
@@ -2233,7 +2246,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Variant that skips hashing pieces marked trusted, for resuming with a partially trusted
+     * <p>Variant that skips hashing pieces marked trusted, for resuming with a partially trusted
      * saved state.
      *
      * @param recheck if true, this is a check after we downloaded the last piece, and we don't
@@ -2264,7 +2277,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Check the pieces, reporting whether anything changed.
+     * <p>Check the pieces, reporting whether anything changed.
      *
      * @param recheck if true, this is a check after we downloaded the last piece, and we don't
      *                modify the global bitfield unless the check fails
@@ -2540,7 +2553,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Reports one finding from a check pass to the UI, to stdout for a
+     * <p>Reports one finding from a check pass to the UI, to stdout for a
      * standalone run, and to the log at warning level. A pass reports once for
      * the whole torrent, never once per file, so a torrent with hundreds of
      * files cannot bury the log in per-file noise.
@@ -2559,7 +2572,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Builds the single line a check pass reports for files that have no data
+     * <p>Builds the single line a check pass reports for files that have no data
      * on disk. This is not corruption: a zero-length file is the normal state
      * of a file the download has not written yet, and of a staging directory a
      * restart cleared, as a tmpfs temp dir does not survive a reboot. The files
@@ -2600,7 +2613,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * How the staging directory looks to a check pass, so a reader can tell a
+     * <p>How the staging directory looks to a check pass, so a reader can tell a
      * wiped tmpfs temp dir from a plain partial download.
      *
      * @param stagingDir the staging dir, or null when staging is disabled
@@ -2624,7 +2637,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Builds the single line a check pass reports for files that hold some
+     * <p>Builds the single line a check pass reports for files that hold some
      * bytes but are short of, or longer than, the length the torrent declares.
      * Those are real partial writes, resized back to the declared length so
      * their pieces can be re-verified and re-downloaded.
@@ -2647,7 +2660,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * BEP 47: true if the piece lies entirely within padding files, so it hashes as zeros.
+     * <p>BEP 47: true if the piece lies entirely within padding files, so it hashes as zeros.
      *
      * @param pieceStart the byte offset the piece begins at
      * @return true if the whole piece range is padding
@@ -2658,14 +2671,14 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether the device this storage writes to is known to be solid state, null until
+     * <p>Whether the device this storage writes to is known to be solid state, null until
      * something asks. Asked once per torrent: the read is cheap, but it is still a read, and
      * every file of one torrent sits on the same device.
      */
     private volatile Boolean _solidState;
 
     /**
-     * Whether the storage device is solid state, where a fragmented file costs nothing and the
+     * <p>Whether the storage device is solid state, where a fragmented file costs nothing and the
      * zero-fill that un-sparses one costs the file's whole length in writes.
      *
      * <p>ARM is taken as a proxy for solid state, as it always has been - those boards run
@@ -2695,7 +2708,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The block device the mount holding a path sits on, which is the device whose queue
+     * <p>The block device the mount holding a path sits on, which is the device whose queue
      * publishes whether it spins.
      *
      * @param path the absolute and resolved path to look up
@@ -2720,7 +2733,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether a mount point holds a path: the path is the mount itself or something below it,
+     * <p>Whether a mount point holds a path: the path is the mount itself or something below it,
      * never a longer name that merely starts with the same letters.
      *
      * @param mount the mount point as the kernel lists it
@@ -2734,7 +2747,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether the kernel says a block device spins.
+     * <p>Whether the kernel says a block device spins.
      *
      * @param dev the device as <code>major:minor</code>, or null
      * @return 0 for solid state, 1 for a spinning disk, -1 when there is no answer
@@ -2751,7 +2764,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Reads one sysfs flag file.
+     * <p>Reads one sysfs flag file.
      *
      * @param file the file to read
      * @return the parsed flag, -1 if the file is not there or does not hold one
@@ -2766,7 +2779,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The rotational flag as the kernel writes it.
+     * <p>The rotational flag as the kernel writes it.
      *
      * @param text the contents of the flag file
      * @return 1 for a spinning disk, 0 for solid state, -1 for anything else
@@ -2780,7 +2793,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether a file gets un-sparsed by being written full of zeros: only a file that was
+     * <p>Whether a file gets un-sparsed by being written full of zeros: only a file that was
      * empty before we extended it, only when preallocation is configured on, and only on a
      * device where fragmentation is a cost worth paying to avoid.
      *
@@ -2797,7 +2810,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Extend one torrent file to its full length and report it to the listener, so that reads
+     * <p>Extend one torrent file to its full length and report it to the listener, so that reads
      * don't fail with an IOE before the piece arrives.
      *
      * @param tf the file to extend
@@ -2812,7 +2825,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Closes the Storage and makes sure that all RandomAccessFiles are closed. The Storage is
+     * <p>Closes the Storage and makes sure that all RandomAccessFiles are closed. The Storage is
      * unusable after this. Queued staging copies are dropped, and the copy pool
      * is stopped, before the handles go away.
      */
@@ -2836,7 +2849,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Returns a byte array containing a portion of the requested piece or null if the storage
+     * <p>Returns a byte array containing a portion of the requested piece or null if the storage
      * doesn't contain the piece yet.
      *
      * @param piece the zero-based index of the piece
@@ -2895,7 +2908,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Write a (hash-verified) partial piece to the data files.
+     * <p>Write a (hash-verified) partial piece to the data files.
      *
      * @param pp the verified partial piece to write
      * @param piece the piece number
@@ -2998,7 +3011,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Closes the file's handle after a failed write or a failed pre-allocation,
+     * <p>Closes the file's handle after a failed write or a failed pre-allocation,
      * then rethrows with the file named. The original exception rarely carries
      * the path, and both the log and the caller's recovery need it.
      *
@@ -3018,6 +3031,7 @@ public class Storage implements Closeable {
     }
 
     /**
+     * <p>
      * Put the piece in the Storage if it is correct. Warning - takes a LONG time if complete as it.
      *
      * @param pp the received piece data, which is hashed against the metainfo to verify it
@@ -3108,7 +3122,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Moves any file whose pieces are all downloaded out of the staging
+     * <p>Moves any file whose pieces are all downloaded out of the staging
      * directory into the data directory. No-op when the staging feature is
      * disabled.
      *
@@ -3149,7 +3163,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Whether all pieces overlapping the byte range [start, end) are set in the bitfield.
+     * <p>Whether all pieces overlapping the byte range [start, end) are set in the bitfield.
      *
      * @param start first byte offset of the file in the torrent
      * @param end one past the last byte of the file
@@ -3172,7 +3186,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Queues copying a completed file from the staging directory to the data
+     * <p>Queues copying a completed file from the staging directory to the data
      * directory on the bounded copy pool, unless a copy for the file is already
      * running or queued.
      *
@@ -3212,7 +3226,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * How many staging-copy threads a torrent with fileCount files needs. One
+     * <p>How many staging-copy threads a torrent with fileCount files needs. One
      * file needs one thread; past a handful of files the disk, not the thread
      * count, is the limit, so the pool stays at {@link #MAX_COPY_THREADS}.
      *
@@ -3225,7 +3239,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * The pool that runs the staging copies. The queue is unbounded, and that is
+     * <p>The pool that runs the staging copies. The queue is unbounded, and that is
      * safe here: {@link #_copying} admits one task per file, so the queue can
      * never exceed the torrent's file count, and a queued copy is never dropped
      * on its way to a completed file's destination.
@@ -3239,7 +3253,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Take this thread's staging-copy buffer, allocating it on first use. It is
+     * <p>Take this thread's staging-copy buffer, allocating it on first use. It is
      * scratch for a chunked file copy, so its size only sets how much is copied per
      * pass - a chunk size changed later leaves it a different size, not a problem.
      *
@@ -3257,22 +3271,22 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Names and daemonizes the staging-copy threads, so a copy never keeps the
+     * <p>Names and daemonizes the staging-copy threads, so a copy never keeps the
      * JVM up on exit and the thread is identifiable in the logs.
      *
      * @since 0.9.72+
      */
     static class CopyThreadFactory implements ThreadFactory {
         /**
-         * A factory whose thread names count up from 1.
+         * <p>A factory whose thread names count up from 1.
          */
         CopyThreadFactory() {}
 
-        /** Sequence appended to the thread name, one per thread created. */
+        /** <p>Sequence appended to the thread name, one per thread created. */
         private final AtomicInteger _seq = new AtomicInteger();
 
         /**
-         * Create the next copy thread.
+         * <p>Create the next copy thread.
          *
          * @param r the copy work to run
          * @return a daemon {@link I2PAppThread} with a unique name
@@ -3284,16 +3298,16 @@ public class Storage implements Closeable {
     }
 
     /**
-     * One staging copy, queued on {@link #_copyExecutor}.
+     * <p>One staging copy, queued on {@link #_copyExecutor}.
      *
      * @since 0.9.72+
      */
     private class CopyTask implements Runnable {
-        /** The completed file to move out of the staging directory. */
+        /** <p>The completed file to move out of the staging directory. */
         private final TorrentFile _tf;
 
         /**
-         * Name the file this task copies.
+         * <p>Name the file this task copies.
          *
          * @param tf the completed file to copy
          */
@@ -3302,7 +3316,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Copy the file with this thread's buffer, releasing the file's claim on
+         * <p>Copy the file with this thread's buffer, releasing the file's claim on
          * the way out so a later pass can retry it.
          */
         @Override
@@ -3312,7 +3326,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Copies the file to the data directory with a bounded number of retries
+     * <p>Copies the file to the data directory with a bounded number of retries
      * in case the destination is temporarily unavailable. Always runs on a
      * copy-pool thread.
      *
@@ -3338,7 +3352,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Copies the file from the staging directory to the data directory once.
+     * <p>Copies the file from the staging directory to the data directory once.
      *
      * @param tf the completed file
      * @param buf the copy buffer, from {@link #copyBuffer()}
@@ -3402,7 +3416,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Copies a file's contents to the destination, truncating the destination
+     * <p>Copies a file's contents to the destination, truncating the destination
      * first.
      *
      * @param src the file to read
@@ -3438,7 +3452,7 @@ public class Storage implements Closeable {
         }
     }
 
-    /** Delays between copy attempts; returns immediately on interruption. */
+    /** <p>Delays between copy attempts; returns immediately on interruption. */
     private void sleep() {
         try {
             Thread.sleep(COPY_RETRY_DELAY);
@@ -3448,7 +3462,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * This is a dup of {@link org.klomp.snark.MetaInfo#getPieceLength} but we need it before the
+     * <p>This is a dup of {@link org.klomp.snark.MetaInfo#getPieceLength} but we need it before the
      * MetaInfo is created in our second constructor.
      *
      * @param piece the piece number whose length is wanted
@@ -3466,7 +3480,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Verify a piece's hash without a whole piece-sized buffer: reads the piece
+     * <p>Verify a piece's hash without a whole piece-sized buffer: reads the piece
      * in windows no larger than the supplied buffer, feeding each window to the
      * SHA1 digest before comparing against the stored hash. Padding regions
      * hash as zeros (BEP 47) via getUncheckedPiece, which never touches disk
@@ -3499,7 +3513,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Reads part of a piece without checking its hash.
+     * <p>Reads part of a piece without checking its hash.
      *
      * @param piece the piece number
      * @param bs the array to fill
@@ -3513,7 +3527,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Read a piece, or part of one, into the buffer.
+     * <p>Read a piece, or part of one, into the buffer.
      *
      * @param piece the piece index
      * @param bs the destination the piece bytes are copied into
@@ -3565,22 +3579,22 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Cursor over the torrent's files, mapping an absolute byte position in the torrent to the
+     * <p>Cursor over the torrent's files, mapping an absolute byte position in the torrent to the
      * containing file and the offset within it. Used for sequential reads and writes across file
      * boundaries.
      *
      * @since 0.9.71+
      */
     private final class FileCursor {
-        /** Index of the file holding the piece. */
+        /** <p>Index of the file holding the piece. */
         private int i;
-        /** Length of the file being read. */
+        /** <p>Length of the file being read. */
         private long raflen;
-        /** Offset where the piece starts in the file. */
+        /** <p>Offset where the piece starts in the file. */
         private long start;
 
         /**
-         * Position the cursor at the given absolute byte offset in the torrent.
+         * <p>Position the cursor at the given absolute byte offset in the torrent.
          *
          * @param pos the byte position in the torrent
          */
@@ -3604,7 +3618,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * The file containing the cursor position.
+         * <p>The file containing the cursor position.
          *
          * @return the file the cursor currently sits in
          */
@@ -3613,7 +3627,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * The offset of the cursor within the current file.
+         * <p>The offset of the cursor within the current file.
          *
          * @return the byte offset inside that file
          */
@@ -3622,7 +3636,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * The chunk length from the cursor position to the end of the current file, or need,
+         * <p>The chunk length from the cursor position to the end of the current file, or need,
          * whichever is smaller.
          *
          * @param need the number of bytes wanted
@@ -3633,6 +3647,7 @@ public class Storage implements Closeable {
         }
 
         /**
+         * <p>
          * Advance the cursor past a consumed chunk, moving to the next file when the chunk ended at
          * a file boundary.
          *
@@ -3648,10 +3663,10 @@ public class Storage implements Closeable {
         }
     }
 
-    /** A file handle is closed after 4 minutes idle. */
+    /** <p>A file handle is closed after 4 minutes idle. */
     private static final long RAF_CLOSE_DELAY = 4 * (long) 60 * 1000;
 
-    /** Close unused RAFs - call periodically. */
+    /** <p>Close unused RAFs - call periodically. */
     public void cleanRAFs() {
         long cutoff = System.currentTimeMillis() - RAF_CLOSE_DELAY;
         for (TorrentFile tf : _torrentFiles) {
@@ -3660,18 +3675,18 @@ public class Storage implements Closeable {
     }
 
     /**
-     * A single file in a torrent.
+     * <p>A single file in a torrent.
      *
      * @since 0.9.9
      */
     private class TorrentFile implements Comparable<TorrentFile> {
-        /** The file's length in bytes. */
+        /** <p>The file's length in bytes. */
         public final long length;
-        /** The file's path relative to the base directory. */
+        /** <p>The file's path relative to the base directory. */
         public final String name;
 
         /**
-         * The active file: the staging-dir file while the file is incomplete,
+         * <p>The active file: the staging-dir file while the file is incomplete,
          * the data-dir file after it has been moved. Never null. Not final:
          * replaced by the final file when the move completes. Locking: this;
          * volatile so the unsynchronized readers (UI, file matching) see
@@ -3680,21 +3695,21 @@ public class Storage implements Closeable {
         public volatile File RAFfile;
 
         /**
-         * The final data-directory location of the file. Constant even while
+         * <p>The final data-directory location of the file. Constant even while
          * the data is still being written to the staging dir, so paths shown
          * in the UI and used for file matching never change. Locking: none.
          */
         public final File finalFile;
 
         /**
-         * Absolute path of {@link #finalFile}, computed once: hashCode and
+         * <p>Absolute path of {@link #finalFile}, computed once: hashCode and
          * equals run inside the checkFileCompletions loops, and allocating a
          * path string per call was measurable there.
          */
         private final String _pathKey;
 
         /**
-         * Whether the "not pre-allocating this file" notice has been logged.
+         * <p>Whether the "not pre-allocating this file" notice has been logged.
          * {@code writePiece()} runs once per piece written and one file spans
          * many pieces, so without this the same notice is emitted once per
          * piece. Locking: this.
@@ -3702,42 +3717,42 @@ public class Storage implements Closeable {
         private boolean _preallocNoticeLogged;
 
         /**
-         * The staging-dir location while the file is incomplete, null once the
+         * <p>The staging-dir location while the file is incomplete, null once the
          * file lives in the data directory (or when staging is disabled).
          * Locking: none.
          */
         public final File workFile;
 
         /**
-         * Whether the file lives in the data directory; set when the copy out
+         * <p>Whether the file lives in the data directory; set when the copy out
          * of the staging dir completes. Locking: this.
          */
         public volatile boolean movedToDataDir;
 
-        /** When the RAF was last accessed, or 0 if closed; locking: this. */
+        /** <p>When the RAF was last accessed, or 0 if closed; locking: this. */
         private long RAFtime;
 
-        /** Null when closed; locking: this. */
+        /** <p>Null when closed; locking: this. */
         private RandomAccessFile raf;
 
-        /** Whether the file is empty and sparse; locking: this. */
+        /** <p>Whether the file is empty and sparse; locking: this. */
         public boolean isSparse;
 
         /**
-         * Whether a pre-allocation zero-fill is running on this file. Locking:
+         * <p>Whether a pre-allocation zero-fill is running on this file. Locking:
          * this, and a second caller waits on this monitor while it is set - the
          * pass writes zeros over the file's whole length, so a second pass
          * running alongside the first would zero over data already written.
          */
         private boolean _ballooning;
 
-        /** BEP 47 padding placeholder; hashes as zeros and is never read from or written to disk. */
+        /** <p>BEP 47 padding placeholder; hashes as zeros and is never read from or written to disk. */
         public final boolean isPadding;
 
-        /** Priority by file; default 0. */
+        /** <p>Priority by file; default 0. */
         public volatile int priority;
 
-        /** For new metainfo from files; use base == f for single-file torrent.
+        /** <p>For new metainfo from files; use base == f for single-file torrent.
          *
          * @param base the data dir, or the base file for a single-file torrent
          * @param f the file to track
@@ -3747,6 +3762,7 @@ public class Storage implements Closeable {
         }
 
         /**
+         * <p>
          * For existing metainfo with specified file length; use base == f for single-file torrent.
          *
          * @param base the data dir, or the base file for a single-file torrent
@@ -3758,6 +3774,7 @@ public class Storage implements Closeable {
         }
 
         /**
+         * <p>
          * For existing metainfo; a padding file is a synthetic BEP 47 zero-fill entry whose pieces
          * hash as zeros. The runtime never creates, allocates, or writes it to disk.
          *
@@ -3771,7 +3788,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Full constructor supporting the staging feature.
+         * <p>Full constructor supporting the staging feature.
          *
          * @param base the data dir (or the base file for a single-file torrent)
          * @param active the file to read and write now (staging or data dir)
@@ -3804,7 +3821,7 @@ public class Storage implements Closeable {
         }
 
 
-        /** This must be called before using the RAF to ensure it is open locking: this.
+        /** <p>This must be called before using the RAF to ensure it is open locking: this.
          *
          * @return the open handle, null only if the open failed
          * @throws IOException if the file cannot be opened
@@ -3819,7 +3836,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Like checkRAF(), but force a read-write open.  When the storage is
+         * <p>Like checkRAF(), but force a read-write open.  When the storage is
          * thought complete the files are opened read-only, and any write through
          * such a handle fails with EBADF on a perfectly healthy disk.  The write
          * path calls this to force a true RW handle, closing any existing
@@ -3848,7 +3865,7 @@ public class Storage implements Closeable {
             return raf;
         }
 
-        /** Locking: this.
+        /** <p>Locking: this.
          *
          * @throws IOException if the file cannot be opened
          */
@@ -3856,7 +3873,7 @@ public class Storage implements Closeable {
             openRAF(_probablyComplete);
         }
 
-        /** Locking: this.
+        /** <p>Locking: this.
          *
          * @param readonly true to open the file read-only
          * @throws IOException if the file cannot be opened
@@ -3865,7 +3882,7 @@ public class Storage implements Closeable {
             openRAF(readonly, false);
         }
 
-        /** Locking: this.
+        /** <p>Locking: this.
          *
          * @param readonly true to prefer a read-only open
          * @param forceRW true to force a read-write open regardless of writability
@@ -3876,7 +3893,7 @@ public class Storage implements Closeable {
             RAFtime = System.currentTimeMillis();
         }
 
-        /** Close if last used time older than cutoff. locking: this.
+        /** <p>Close if last used time older than cutoff. locking: this.
          *
          * @param cutoff the time to compare against, in ms since epoch
          */
@@ -3889,7 +3906,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Flush this file's buffered writes to stable storage. No-op when the
+         * <p>Flush this file's buffered writes to stable storage. No-op when the
          * handle is not open (the data is already in the file).
          *
          * @throws IOException if the flush fails
@@ -3901,7 +3918,7 @@ public class Storage implements Closeable {
             }
         }
 
-        /** Can be called even if not open locking: this.
+        /** <p>Can be called even if not open locking: this.
          *
          * @throws IOException if the handle cannot be closed
          */
@@ -3915,7 +3932,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Extend the file to its full length so reads don't fail with an IOE, and record
+         * <p>Extend the file to its full length so reads don't fail with an IOE, and record
          * whether the file is still sparse.
          *
          * <p>The file MUST already exist or this throws an IOE. A sparse file is defragged
@@ -3968,7 +3985,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * This "balloons" the file with zeros to eliminate disk fragmentation.
+         * <p>This "balloons" the file with zeros to eliminate disk fragmentation.
          * Overwrites the entire file with zeros, then clears isSparse.
          *
          * <p>Takes the file's monitor once per {@link #balloonBlockSize(long)}
@@ -4025,7 +4042,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Waits while another thread's pre-allocation pass runs on this file.
+         * <p>Waits while another thread's pre-allocation pass runs on this file.
          * The pass releases the file monitor once per block, so a waiter gets
          * in between blocks and this returns as soon as the pass clears the
          * flag, not after some fixed delay.
@@ -4053,7 +4070,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Whether hash code is present.
+         * <p>Whether hash code is present.
          *
          * <p>Keyed on the final data-directory path, which is constant while
          * the file is moved from staging to the data dir.
@@ -4066,7 +4083,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * Whether this equals the other.
+         * <p>Whether this equals the other.
          */
         @Override
         public boolean equals(Object o) {
@@ -4075,7 +4092,7 @@ public class Storage implements Closeable {
         }
 
         /**
-         * String form of the storage.
+         * <p>String form of the storage.
          */
         @Override
         public String toString() {
@@ -4084,7 +4101,7 @@ public class Storage implements Closeable {
     }
 
     /**
-     * Create a metainfo. Used in the installer build process; do not comment out.
+     * <p>Create a metainfo. Used in the installer build process; do not comment out.
      *
      * @param args the command line, with -a announce, -c created-by, -m comment and -w web seed options
      * @since 0.9.4

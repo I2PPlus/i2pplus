@@ -8,21 +8,21 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * An abstract backend factory which is used to store RRD data to ordinary files on the disk.
+ * <p>An abstract backend factory which is used to store RRD data to ordinary files on the disk.
  *
  * <p>Every backend factory storing RRD data as ordinary files should inherit from it, some check
  * are done in the code for instanceof.
  */
 public abstract class RrdFileBackendFactory extends RrdBackendFactory {
     /**
-     * Constructor for subclasses that build a backend storing RRD data in ordinary files.
+     * <p>Constructor for subclasses that build a backend storing RRD data in ordinary files.
      */
 
     public RrdFileBackendFactory() {}
 
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Method to determine if a file with the given path already exists.
      */
@@ -31,7 +31,7 @@ public abstract class RrdFileBackendFactory extends RrdBackendFactory {
         return Files.exists(Paths.get(path));
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public boolean canStore(URI uri) {
         if ((uri.isOpaque() || uri.isAbsolute()) && !"file".equals(uri.getScheme())) {

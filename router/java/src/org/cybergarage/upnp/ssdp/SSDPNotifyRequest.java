@@ -8,7 +8,7 @@ package org.cybergarage.upnp.ssdp;
 import org.cybergarage.http.HTTP;
 
 /**
- * Represents an SSDP NOTIFY request for device advertisement.
+ * <p>Represents an SSDP NOTIFY request for device advertisement.
  *
  * <p>This class extends SSDPRequest to handle NOTIFY messages used by UPnP devices to advertise
  * their presence and capabilities on the network. It manages the creation of notification messages

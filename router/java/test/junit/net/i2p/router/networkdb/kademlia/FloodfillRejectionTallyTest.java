@@ -8,7 +8,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests for the floodfill rejection tally: the reasons a selection refused its
+ * <p>Tests for the floodfill rejection tally: the reasons a selection refused its
  * candidates, ranked and wrapped onto one line.  A selection refuses hundreds of
  * candidates, so the tally replaces one log row per candidate and has to stay
  * readable and short while doing it.
@@ -18,7 +18,7 @@ import org.junit.Test;
 public class FloodfillRejectionTallyTest {
 
     /**
-     * A tally with the given counts.
+     * <p>A tally with the given counts.
      *
      * @param why the reason to count
      * @param count how many candidates were refused for it

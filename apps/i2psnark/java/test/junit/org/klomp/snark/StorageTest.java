@@ -30,6 +30,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
+ * <p>
  * Tests for {@link org.klomp.snark.Storage#check}savedTime, savedBitField), the fast-resume path.
  *
  * <p>Contract under test: on startup, the saved per-torrent bitfield and timestamp are trusted
@@ -62,7 +63,7 @@ public class StorageTest {
         deleteTree(_baseDir);
     }
 
-    /** A StorageListener that records every piece verification callback. */
+    /** <p>A StorageListener that records every piece verification callback. */
     private static class RecordingListener implements StorageListener {
         final List<Integer> checked = new ArrayList<>();
         final List<Boolean> results = new ArrayList<>();
@@ -93,7 +94,7 @@ public class StorageTest {
     }
 
     /**
-     * Writes two files "a.dat" (aSize) and "b.dat" (bSize) into dataDir with deterministic
+     * <p>Writes two files "a.dat" (aSize) and "b.dat" (bSize) into dataDir with deterministic
      * content and returns a parsed multi-file MetaInfo whose piece hashes match that content.
      *
      * @param aSize length of "a.dat" in bytes
@@ -106,7 +107,7 @@ public class StorageTest {
     }
 
     /**
-     * Writes the named files with deterministic content and returns a parsed MetaInfo.
+     * <p>Writes the named files with deterministic content and returns a parsed MetaInfo.
      *
      * @param names file names, relative to the data dir
      * @param sizes file lengths in bytes, parallel to names
@@ -133,7 +134,7 @@ public class StorageTest {
     }
 
     /**
-     * Writes a single file (true single-file torrent bencode, no "files" key) and returns the
+     * <p>Writes a single file (true single-file torrent bencode, no "files" key) and returns the
      * parsed MetaInfo. The file must already exist, so check() takes the single-file branch.
      *
      * @param file the data file to write and to name the torrent after
@@ -151,7 +152,7 @@ public class StorageTest {
     }
 
     /**
-     * Same metainfo as {@link #buildSingleFileTorrent(File, long)}, without
+     * <p>Same metainfo as {@link #buildSingleFileTorrent(File, long)}, without
      * writing the data file to disk, so check() can take the staging branch.
      *
      * @param file the data file path the torrent names, not written to disk
@@ -168,7 +169,7 @@ public class StorageTest {
     }
 
     /**
-     * Builds the single-file bencode for the given content and parses it.
+     * <p>Builds the single-file bencode for the given content and parses it.
      *
      * @param file the file whose name becomes the torrent's name field
      * @param content the torrent bytes to hash and bencode
@@ -197,7 +198,7 @@ public class StorageTest {
     }
 
     /**
-     * Same metainfo as {@link #buildTorrent(List, List)}, without writing any
+     * <p>Same metainfo as {@link #buildTorrent(List, List)}, without writing any
      * data files to disk, so check() can take the staging branch.
      *
      * @param names file names, relative to the data dir
@@ -237,7 +238,7 @@ public class StorageTest {
     }
 
     /**
-     * Builds a bencoded multi-file torrent byte stream.
+     * <p>Builds a bencoded multi-file torrent byte stream.
      *
      * @param names file names, parallel to sizes
      * @param sizes file lengths in bytes, parallel to names
@@ -249,6 +250,7 @@ public class StorageTest {
     }
 
     /**
+     * <p>
      * Builds a bencoded multi-file torrent byte stream with optional per-file BEP 47 attributes and
      * a custom piece length.
      *
@@ -302,7 +304,7 @@ public class StorageTest {
     }
 
     /**
-     * Flips one byte at the given offset so the file no longer matches its piece hashes.
+     * <p>Flips one byte at the given offset so the file no longer matches its piece hashes.
      *
      * @param f the file to corrupt
      * @param offset byte position to flip, from the start of the file
@@ -348,7 +350,7 @@ public class StorageTest {
     // ----- current behavior, must stay green -----
 
     /**
-     * No saved data: every piece must be hashed and verified.
+     * <p>No saved data: every piece must be hashed and verified.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or verify I/O failure
      */
@@ -365,7 +367,7 @@ public class StorageTest {
     }
 
     /**
-     * Pieces larger than the verify window cap must still hash correctly: the full recheck reads
+     * <p>Pieces larger than the verify window cap must still hash correctly: the full recheck reads
      * each piece in windows of at most VERIFY_BUFSIZE, so a correct piece passes and a corrupted
      * piece is detected across window boundaries.
      *
@@ -408,7 +410,7 @@ public class StorageTest {
     }
 
     /**
-     * Verification runs on multiple worker threads: with more pieces than verify threads, every
+     * <p>Verification runs on multiple worker threads: with more pieces than verify threads, every
      * piece must still be checked, corrupted pieces detected, and callbacks delivered in order.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or file I/O failure
@@ -459,7 +461,7 @@ public class StorageTest {
         assertEquals(expected, l2.checked);
     }
 
-    /** i2psnark.verifyThreads overrides the CPU-scaled default; unset falls back to the formula. */
+    /** <p>i2psnark.verifyThreads overrides the CPU-scaled default; unset falls back to the formula. */
     @Test
     public void testVerifyThreadsProperty() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
@@ -474,7 +476,7 @@ public class StorageTest {
     }
 
     /**
-     * BEP 47: a pad-only piece is counted complete on a full recheck without hashing.
+     * <p>BEP 47: a pad-only piece is counted complete on a full recheck without hashing.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or verify I/O failure
      */
@@ -509,7 +511,7 @@ public class StorageTest {
     }
 
     /**
-     * All files unchanged (mtime &lt;= savedTime, lengths match): no hashing at all,
+     * <p>All files unchanged (mtime &lt;= savedTime, lengths match): no hashing at all,
      * bitfield trusted.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or file I/O failure
@@ -534,7 +536,7 @@ public class StorageTest {
     }
 
     /**
-     * Single-file variant of the trust path.
+     * <p>Single-file variant of the trust path.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or verify I/O failure
      */
@@ -560,7 +562,7 @@ public class StorageTest {
     // ----- desired per-file granularity, FAIL on the current all-or-nothing implementation -----
 
     /**
-     * B.dat modified after the save: only b.dat's pieces (2, 3) may be re-verified; a.dat's
+     * <p>B.dat modified after the save: only b.dat's pieces (2, 3) may be re-verified; a.dat's
      * pieces (0, 1) must be trusted without re-hashing.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or file I/O failure
@@ -590,6 +592,7 @@ public class StorageTest {
     }
 
     /**
+     * <p>
      * Piece 1 spans a.dat and b.dat (a.dat = 5000 bytes). Only b.dat is modified: piece 1 must be
      * re-verified (it intersects the changed file) while piece 0 stays trusted. This guards the
      * piece-to-file boundary logic.
@@ -616,6 +619,7 @@ public class StorageTest {
     }
 
     /**
+     * <p>
      * Partial saved state (only a.dat verified, b.dat still missing) and b.dat modified after the
      * save: only b.dat's pieces may be re-verified; a.dat's verified pieces stay trusted.
      *
@@ -646,7 +650,7 @@ public class StorageTest {
     }
 
     /**
-     * B.dat has the wrong length even with an old mtime: only b.dat's pieces may be re-verified,
+     * <p>B.dat has the wrong length even with an old mtime: only b.dat's pieces may be re-verified,
      * proving the length check is per-file and independent of the mtime check.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or file I/O failure
@@ -680,7 +684,7 @@ public class StorageTest {
     // ----- BEP 47 padding -----
 
     /**
-     * Deterministic content for the given size: byte i has value (i * 31 + 7).
+     * <p>Deterministic content for the given size: byte i has value (i * 31 + 7).
      *
      * @param size number of bytes to generate
      * @return a byte array of size bytes filled with the pattern
@@ -694,7 +698,7 @@ public class StorageTest {
     }
 
     /**
-     * Creates a torrent from _dataDir and returns the resulting metainfo.
+     * <p>Creates a torrent from _dataDir and returns the resulting metainfo.
      *
      * @return the MetaInfo of the newly created torrent
      * @throws Throwable on directory scan or torrent write failure
@@ -716,7 +720,7 @@ public class StorageTest {
     }
 
     /**
-     * Multi-file creation with unaligned files: a .pad entry is inserted after each file except
+     * <p>Multi-file creation with unaligned files: a .pad entry is inserted after each file except
      * the last so files end on piece boundaries, pad content hashes as zeros, the serialized
      * .torrent file round-trips losslessly, and the torrent verifies end to end.
      *
@@ -767,7 +771,7 @@ public class StorageTest {
     }
 
     /**
-     * Creation with already-aligned files adds no pads and no attributes.
+     * <p>Creation with already-aligned files adds no pads and no attributes.
      *
      * @throws Throwable on temp-dir write, torrent creation, or verify I/O failure
      */
@@ -796,7 +800,7 @@ public class StorageTest {
     }
 
     /**
-     * Single-file creation is never padded (no file list, no root-level attr support).
+     * <p>Single-file creation is never padded (no file list, no root-level attr support).
      *
      * @throws Throwable on temp-dir write, torrent creation, or verify I/O failure
      */
@@ -820,7 +824,7 @@ public class StorageTest {
     }
 
     /**
-     * Creation with padding disabled adds no pads even for unaligned files, and the
+     * <p>Creation with padding disabled adds no pads even for unaligned files, and the
      * metainfo has no padding attributes.
      *
      * @throws Throwable on temp-dir write, torrent creation, or verify I/O failure
@@ -863,7 +867,7 @@ public class StorageTest {
     }
 
     /**
-     * Re-creating a torrent from a directory that already holds materialized pad files (e.g. the
+     * <p>Re-creating a torrent from a directory that already holds materialized pad files (e.g. the
      * data dir of a torrent created by an older version or another client) must not absorb the
      * synthetic files, and must produce the same metainfo. Covers both the .pad and the
      * parse-renamed _pad layouts.
@@ -891,7 +895,7 @@ public class StorageTest {
     }
 
     /**
-     * Creation from a truly empty folder fails with the plain no-data message.
+     * <p>Creation from a truly empty folder fails with the plain no-data message.
      *
      * @throws Throwable never thrown: the expected IOException is caught and checked inline
      */
@@ -917,7 +921,7 @@ public class StorageTest {
     }
 
     /**
-     * Creation skips unreadable files with a warning; only readable data is torrented.
+     * <p>Creation skips unreadable files with a warning; only readable data is torrented.
      *
      * @throws Throwable on temp-dir write or torrent creation failure
      */
@@ -947,7 +951,7 @@ public class StorageTest {
         assertEquals(1000, mi.getTotalLength());
     }
 
-    /** The no-data message distinguishes a permission problem from an empty folder. */
+    /** <p>The no-data message distinguishes a permission problem from an empty folder. */
     @Test
     public void testNoDataMessage() {
         assertEquals(
@@ -967,7 +971,7 @@ public class StorageTest {
 
     // ----- putPiece rectification -----
 
-    /** A no-op bandwidth listener for filling PartialPieces. */
+    /** <p>A no-op bandwidth listener for filling PartialPieces. */
     private static class NullBandwidthListener implements BandwidthListener {
         @Override
         public long getUploadRate() { return 0; }
@@ -1001,7 +1005,7 @@ public class StorageTest {
     }
 
     /**
-     * Builds a PartialPiece filled with the deterministic content of the given piece.
+     * <p>Builds a PartialPiece filled with the deterministic content of the given piece.
      *
      * @param mi the metainfo providing the piece length
      * @param piece the piece number to fill
@@ -1021,7 +1025,7 @@ public class StorageTest {
     }
 
     /**
-     * When the data file cannot be opened read-write (read-only storage state
+     * <p>When the data file cannot be opened read-write (read-only storage state
      * or file permissions), checkRAF() opens it "r" and the write fails with
      * EBADF - the exact failure seen in the field ("Error writing to storage
      * [piece N]", "Caused by: Bad file descriptor"). putPiece must close the
@@ -1058,7 +1062,7 @@ public class StorageTest {
         }
     }
 
-    /** Classify maps OS errno text and typed NIO exceptions to classified errors. */
+    /** <p>Classify maps OS errno text and typed NIO exceptions to classified errors. */
     @Test
     public void testClassifyStorageError() {
         // Unix errno text via plain java.io exceptions
@@ -1083,7 +1087,7 @@ public class StorageTest {
         assertClassify(StorageError.STALE_HANDLE, new IOException("The process cannot access the file because it is being used by another process"));
     }
 
-    /** Typed NIO exceptions classify without any message parsing. */
+    /** <p>Typed NIO exceptions classify without any message parsing. */
     @Test
     public void testClassifyTypedExceptions() {
         assertClassify(StorageError.MISSING, new NoSuchFileException("/data/torrent/file1"));
@@ -1098,7 +1102,7 @@ public class StorageTest {
         assertClassify(StorageError.OTHER, new FileSystemException("/data/torrent/file1"));
     }
 
-    /** Describe preserves the raw text only for unclassified errors. */
+    /** <p>Describe preserves the raw text only for unclassified errors. */
     @Test
     public void testDescribe() {
         assertEquals("No space left on device", StorageError.describe(new IOException("No space left on device")));
@@ -1107,7 +1111,7 @@ public class StorageTest {
         assertEquals("I/O error", StorageError.describe(new IOException((String) null)));
     }
 
-    /** The fatal set is the deduplicated single source of truth for stopping a torrent. */
+    /** <p>The fatal set is the deduplicated single source of truth for stopping a torrent. */
     @Test
     public void testFatalFlags() {
         StorageError[] fatal = {StorageError.NO_SPACE, StorageError.PERMISSION, StorageError.READ_ONLY,
@@ -1128,7 +1132,7 @@ public class StorageTest {
     }
 
     /**
-     * BEP 47: isRangePadding() maps byte ranges onto padding files.
+     * <p>BEP 47: isRangePadding() maps byte ranges onto padding files.
      *
      * @throws Throwable on metainfo parse or temp-dir write failure
      */
@@ -1171,7 +1175,7 @@ public class StorageTest {
     }
 
     /**
-     * BEP 47: getRequest() never requests padding-only sub-blocks and the piece still completes.
+     * <p>BEP 47: getRequest() never requests padding-only sub-blocks and the piece still completes.
      *
      * @throws Throwable on metainfo parse failure
      */
@@ -1262,7 +1266,7 @@ public class StorageTest {
     }
 
     /**
-     * BEP 47: a chunk straddling a padding file is fetched at sub-block granularity, so the
+     * <p>BEP 47: a chunk straddling a padding file is fetched at sub-block granularity, so the
      * fully-padding sub-block is never requested and at most one 4K sub-block of padding is
      * wasted.
      *
@@ -1307,7 +1311,7 @@ public class StorageTest {
     }
 
     /**
-     * BEP 47: a long padding tail leaves a single real sub-block; no padding is requested.
+     * <p>BEP 47: a long padding tail leaves a single real sub-block; no padding is requested.
      *
      * @throws Throwable on metainfo parse failure
      */
@@ -1344,7 +1348,7 @@ public class StorageTest {
     }
 
     /**
-     * getDownloaded() on an empty piece whose length is not a multiple of the 4K sub-block size
+     * <p>getDownloaded() on an empty piece whose length is not a multiple of the 4K sub-block size
      * must return 0, not throw (the short-tail correction must not index the bitfield when
      * nothing is received).
      */
@@ -1370,7 +1374,7 @@ public class StorageTest {
     }
 
     /**
-     * A temp-file piece (piece length above MAX_IN_MEM) whose trailing sub-blocks are padding is
+     * <p>A temp-file piece (piece length above MAX_IN_MEM) whose trailing sub-blocks are padding is
      * only written up to the last real sub-block, leaving the temp file shorter than the piece.
      * getHash() must still complete: the pad suffix reads back as zeros, not EOF.
      *
@@ -1389,7 +1393,7 @@ public class StorageTest {
         assertEquals(20, pp.getHash().length);
     }
 
-    /** Minimal BandwidthListener for partial piece read tests. */
+    /** <p>Minimal BandwidthListener for partial piece read tests. */
     private static class StubBWL implements BandwidthListener {
 
         @Override
@@ -1440,7 +1444,7 @@ public class StorageTest {
     }
 
     /**
-     * Marks the given sub-blocks as received, simulating their arrival.
+     * <p>Marks the given sub-blocks as received, simulating their arrival.
      *
      * @param pp the piece whose sub-blocks are marked
      * @param start the index of the first sub-block to mark
@@ -1453,7 +1457,7 @@ public class StorageTest {
     }
 
     /**
-     * Padding directory names are recognized by exact case-sensitive match.
+     * <p>Padding directory names are recognized by exact case-sensitive match.
      */
     @Test
     public void testIsPadDir() {
@@ -1468,7 +1472,7 @@ public class StorageTest {
     }
 
     /**
-     * CountNonPad excludes padding directories from a directory listing, so
+     * <p>CountNonPad excludes padding directories from a directory listing, so
      * they do not count toward the max files per torrent limit.
      *
      * @throws Throwable on temp-dir mkdir or file creation failure
@@ -1497,7 +1501,7 @@ public class StorageTest {
     // ----- i2psnark.tempDir staging -----
 
     /**
-     * Blocks until the background copy has moved the file to the data dir
+     * <p>Blocks until the background copy has moved the file to the data dir
      * (finalFile present, workFile gone).
      *
      * @param finalFile the data-dir file expected once the move completes
@@ -1516,7 +1520,7 @@ public class StorageTest {
     }
 
     /**
-     * Asserts that the file's bytes match the deterministic torrent content
+     * <p>Asserts that the file's bytes match the deterministic torrent content
      * (byte i of the torrent = (i * 31 + 7) &amp; 0xff). The file is a contiguous
      * run of the torrent starting at offset <code>start</code>.
      *
@@ -1540,7 +1544,7 @@ public class StorageTest {
     }
 
     /**
-     * With i2psnark.tempDir set, check() writes incomplete files into the
+     * <p>With i2psnark.tempDir set, check() writes incomplete files into the
      * per-torrent staging subdir, leaves the data dir empty, reports
      * data-dir paths through getFiles(), and deleteStagingData() removes the
      * staging data.
@@ -1595,7 +1599,7 @@ public class StorageTest {
     }
 
     /**
-     * A file whose pieces are all downloaded is copied into the data dir on a
+     * <p>A file whose pieces are all downloaded is copied into the data dir on a
      * background thread, with content intact; other files stay staged until
      * their pieces complete.
      *
@@ -1642,7 +1646,7 @@ public class StorageTest {
     }
 
     /**
-     * After a restart (simulated with a saved bitfield), a data-dir file is
+     * <p>After a restart (simulated with a saved bitfield), a data-dir file is
      * trusted from the saved state without re-hashing, and a staging file with
      * matching length and mtime is trusted too. Unfinished pieces keep their
      * saved clear bits and complete in place, moving out on completion.
@@ -1695,7 +1699,7 @@ public class StorageTest {
     }
 
     /**
-     * Single-file torrents: check() creates the work file in staging (the data
+     * <p>Single-file torrents: check() creates the work file in staging (the data
      * file appears only once the torrent is complete).
      *
      * @throws Throwable on staging I/O or interrupted move wait
@@ -1733,7 +1737,7 @@ public class StorageTest {
     // ----- file name / remaining index alignment -----
 
     /**
-     * getFileNames() must be index-aligned with remaining2(): callers pair the two to ask
+     * <p>getFileNames() must be index-aligned with remaining2(): callers pair the two to ask
      * whether a given file is complete, so a list that skips an entry shifts every
      * remaining count onto the wrong file.
      *
@@ -1755,7 +1759,7 @@ public class StorageTest {
     }
 
     /**
-     * BEP 47: a padding file keeps its slot, so the alignment survives padding.
+     * <p>BEP 47: a padding file keeps its slot, so the alignment survives padding.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or verify I/O failure
      */
@@ -1794,7 +1798,7 @@ public class StorageTest {
     }
 
     /**
-     * A partially downloaded torrent must report the missing bytes against the right file.
+     * <p>A partially downloaded torrent must report the missing bytes against the right file.
      *
      * @throws Throwable on temp-dir write, metainfo parse, or verify I/O failure
      */

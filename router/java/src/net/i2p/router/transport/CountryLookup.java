@@ -33,7 +33,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * Country-code lookup, caching, and strict-country policy for the router.
+ * <p>Country-code lookup, caching, and strict-country policy for the router.
  * <p>
  * Extracted from {@link CommSystemFacadeImpl} (2026-09-06) so the country
  * cluster - a per-peer country cache with periodic cleanup, over-capacity
@@ -49,43 +49,43 @@ import net.i2p.util.SystemVersion;
  */
 public class CountryLookup {
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The GeoIP databases. */
+    /** <p>The GeoIP databases. */
     private final GeoIP _geoIP;
-    /** Logger for the country lookup. */
+    /** <p>Logger for the country lookup. */
     private final Log _log;
 
     /**
-     * Delay before the first lookup run, hoping the router infos are
+     * <p>Delay before the first lookup run, hoping the router infos are
      * read in by then, though that is not required.
      */
     private static final int START_DELAY = SystemVersion.isSlow() ? 60*1000 : 5*1000;
-    /** Time allowed for one lookup run. */
+    /** <p>Time allowed for one lookup run. */
     private static final int LOOKUP_TIME = 75*1000;
     /**
-     * Interval between the lookup runs, re-queueing the whole net DB so
+     * <p>Interval between the lookup runs, re-queueing the whole net DB so
      * peers learned after startup are resolved even if their page is
      * never viewed explicitly.
      */
     private static final int QUEUE_TIME = 10*60*1000;
 
-    /** Most routers cached with a country. */
+    /** <p>Most routers cached with a country. */
     private static final int MAX_COUNTRY_CACHE_SIZE = 20000;
-    /** Age after which a cached country expires. */
+    /** <p>Age after which a cached country expires. */
     private static final long COUNTRY_CACHE_EXPIRY = 60*60*1000L; // 1 hour
 
-    /** When the unknown-country entries were last purged. */
+    /** <p>When the unknown-country entries were last purged. */
     private long lastUnknownPurge = 0;
-    /** When the country cache was last cleaned up. */
+    /** <p>When the country cache was last cleaned up. */
     private long lastCacheCleanup = 0;
-    /** The cached countries, by router hash. */
+    /** <p>The cached countries, by router hash. */
     private final ConcurrentHashMap<Hash, String> countryCache = new ConcurrentHashMap<>(MAX_COUNTRY_CACHE_SIZE);
-    /** When each cached country was stored. */
+    /** <p>When each cached country was stored. */
     private final ConcurrentHashMap<Hash, Long> countryCacheTimestamps = new ConcurrentHashMap<>(MAX_COUNTRY_CACHE_SIZE);
 
     /**
-     * Create a lookup over the netDb's router IPs, backed by the GeoIP database.
+     * <p>Create a lookup over the netDb's router IPs, backed by the GeoIP database.
      *
      * @param ctx non-null
      * @param geoIP non-null
@@ -98,7 +98,7 @@ public class CountryLookup {
     }
 
     /**
-     * Collect the IPs for all routers in the DB and queue them for lookup.
+     * <p>Collect the IPs for all routers in the DB and queue them for lookup.
      * The recurring lookup pipeline starts on the first pass only.
      *
      * @since 0.9.71
@@ -108,20 +108,20 @@ public class CountryLookup {
     }
 
     /**
-     * Collect the IPs for all routers in the DB, and queue them for lookup,
+     * <p>Collect the IPs for all routers in the DB, and queue them for lookup,
      * then fire off the periodic lookup task for the first time.
      * <p>
      * As of 0.9.32, works only for literal IPs, ignores host names.
      */
     private class QueueAll extends SimpleTimer2.TimedEvent {
-        /** True for the first lookup run. */
+        /** <p>True for the first lookup run. */
         private boolean _firstRun = true;
         /**
-         * Creates a one-shot timer for queueing every known router.
+         * <p>Creates a one-shot timer for queueing every known router.
          */
         public QueueAll() { super(_context.simpleTimer2()); }
         /**
-         * Run the scheduled task.
+         * <p>Run the scheduled task.
          */
         @Override
         public void timeReached() {
@@ -145,14 +145,14 @@ public class CountryLookup {
         }
     }
 
-    /** Periodic job looking up the new routers' countries. */
+    /** <p>Periodic job looking up the new routers' countries. */
     private class Lookup extends SimpleTimer2.TimedEvent {
         /**
-         * Creates a timer that re-arms the GeoIP lookup.
+         * <p>Creates a timer that re-arms the GeoIP lookup.
          */
         public Lookup() { super(_context.simpleTimer2()); }
         /**
-         * Run the scheduled task.
+         * <p>Run the scheduled task.
          */
         @Override
         public void timeReached() {
@@ -162,13 +162,13 @@ public class CountryLookup {
     }
 
     /**
-     * This takes too long to run on the SimpleTimer2 queue.
+     * <p>This takes too long to run on the SimpleTimer2 queue.
      * @since 0.9.10
      */
     private class LookupThread extends I2PThread {
 
         /**
-         * Creates a daemon thread named GeoIP Lookup.
+         * <p>Creates a daemon thread named GeoIP Lookup.
          */
         public LookupThread() {
             super("GeoIPLookup");
@@ -176,7 +176,7 @@ public class CountryLookup {
         }
 
         /**
-         * Run the GeoIP lookup for all routers in the NetDB.
+         * <p>Run the GeoIP lookup for all routers in the NetDB.
          */
         @Override
         public void run() {
@@ -189,14 +189,14 @@ public class CountryLookup {
     }
 
     /**
-     * Queues a GeoIP lookup for the given IP.
+     * <p>Queues a GeoIP lookup for the given IP.
      *
      * @param ip ipv4 or ipv6
      */
     public void queueLookup(byte[] ip) {_geoIP.add(ip);}
 
     /**
-     * Country code for this router, from the GeoIP lookup.
+     * <p>Country code for this router, from the GeoIP lookup.
      *
      * @return two-letter lower-case country code or null
      * @since 0.8.11
@@ -204,7 +204,7 @@ public class CountryLookup {
     public String getOurCountry() {return _context.getProperty(GeoIP.PROP_IP_COUNTRY);}
 
     /**
-     * Are we in a strict country.
+     * <p>Are we in a strict country.
      * @return whether in strict country
      * @since 0.8.13
      */
@@ -216,7 +216,7 @@ public class CountryLookup {
     }
 
     /**
-     * Are they in a strict country.
+     * <p>Are they in a strict country.
      * Not recommended for our local router hash, as we may not be either in the cache or netdb,
      * or may not be publishing an IP.
      *
@@ -230,7 +230,7 @@ public class CountryLookup {
     }
 
     /**
-     * Are they in a strict country.
+     * <p>Are they in a strict country.
      * @param ri non-null
      * @return whether in strict country
      * @since 0.9.16
@@ -245,7 +245,7 @@ public class CountryLookup {
     }
 
     /**
-     * Uses the transport IP first because that lookup is fast, then the IP from the netDb.
+     * <p>Uses the transport IP first because that lookup is fast, then the IP from the netDb.
      * Not recommended for our local router hash, as we may not be either in the cache or netdb,
      * or may not be publishing an IP.
      * <p>
@@ -327,7 +327,7 @@ public class CountryLookup {
     }
 
     /**
-     * The two-letter country code for an IP address string.
+     * <p>The two-letter country code for an IP address string.
      * @param ip IP address string
      * @return two-letter country code or null if unknown
      */
@@ -336,7 +336,7 @@ public class CountryLookup {
     }
 
     /**
-     * Convert IP string to raw address bytes and look up the GeoIP table.
+     * <p>Convert IP string to raw address bytes and look up the GeoIP table.
      * The string is accepted only as a literal address: it comes from a
      * peer's own RouterInfo or from a ban log entry, and handing a
      * peer-chosen name to the resolver would send it over DNS and block the
@@ -355,7 +355,7 @@ public class CountryLookup {
     }
 
     /**
-     * Clean up stale entries from the country cache.
+     * <p>Clean up stale entries from the country cache.
      */
     private void cleanupCountryCache() {
         int removed = evictExpired(countryCache, countryCacheTimestamps, System.currentTimeMillis(), COUNTRY_CACHE_EXPIRY);
@@ -365,7 +365,7 @@ public class CountryLookup {
     }
 
     /**
-     * Full name for a country code, or the code if we don't know the name.
+     * <p>Full name for a country code, or the code if we don't know the name.
      *
      * @param c the two letter country code to resolve
      * @return the untranslated country name, or the code itself when geoIP data is unavailable
@@ -378,7 +378,7 @@ public class CountryLookup {
     }
 
     /**
-     * Provides country code mappings.
+     * <p>Provides country code mappings.
      * @return Unmodifiable map of lower-case country codes to untranslated names.
      *         Returns empty map if geoIP data is unavailable.
      * @since 0.9.53
@@ -389,7 +389,7 @@ public class CountryLookup {
     }
 
     /**
-     * Domain name from a reverse DNS hostname.
+     * <p>Domain name from a reverse DNS hostname.
      * <p>
      * Multi-part TLDs (co.uk, com.au, ...) are recognized so the registrable
      * domain is returned rather than a bare second-level label.
@@ -443,10 +443,10 @@ public class CountryLookup {
         return filtered.get(len - 2) + "." + filtered.get(len - 1);
     }
 
-    /** Pre-compiled dot split for domain parsing. */
+    /** <p>Pre-compiled dot split for domain parsing. */
     private static final Pattern DOT_SPLIT = Pattern.compile("\\.");
 
-    /** Multi-part TLD list for domain extraction. */
+    /** <p>Multi-part TLD list for domain extraction. */
     private static final Set<String> MULTI_PART_TLDS;
 
     static {
@@ -466,7 +466,7 @@ public class CountryLookup {
     }
 
     /**
-     * Return first IP (v4 or v6) we find, any transport.
+     * <p>Return first IP (v4 or v6) we find, any transport.
      * Not validated, may be local, etc.
      * <p>
      * As of 0.9.32, works only for literal IPs, returns null for host names.
@@ -488,7 +488,7 @@ public class CountryLookup {
     }
 
     /**
-     * Return first valid IP (v4 or v6) we find, any transport.
+     * <p>Return first valid IP (v4 or v6) we find, any transport.
      * Local and other invalid IPs will not be returned.
      * <p>
      * As of 0.9.32, works only for literal IPs, returns null for host names.
@@ -507,7 +507,7 @@ public class CountryLookup {
     }
 
     /**
-     * IP address compatible with our capabilities (IPv4/IPv6).
+     * <p>IP address compatible with our capabilities (IPv4/IPv6).
      * Prefers IPv4 if we support it.
      *
      * @param ri RouterInfo to get IP from
@@ -549,7 +549,7 @@ public class CountryLookup {
     }
 
     /**
-     * First valid IP of the specified type (IPv4 or IPv6).
+     * <p>First valid IP of the specified type (IPv4 or IPv6).
      * @param ri the RouterInfo whose addresses are scanned
      * @param wantIPv6 true to accept a 16 byte address, false to accept a 4 byte one
      * @return the first valid IP of type
@@ -567,7 +567,7 @@ public class CountryLookup {
     }
 
     /**
-     * Check if we support outbound IPv4 connections.
+     * <p>Check if we support outbound IPv4 connections.
      *
      * @param ctx the router context supplying the transport enablement properties
      * @return true when NTCP or UDP is enabled, so an outbound IPv4 connection is possible
@@ -579,7 +579,7 @@ public class CountryLookup {
     }
 
     /**
-     * Check if we support outbound IPv6 connections.
+     * <p>Check if we support outbound IPv6 connections.
      *
      * @param ctx the router context supplying the transport enablement properties
      * @return true when neither NTCP nor UDP has IPv6 explicitly disabled
@@ -591,7 +591,7 @@ public class CountryLookup {
     }
 
     /**
-     * Remove stale and unresolved ("xx") entries from the country cache.
+     * <p>Remove stale and unresolved ("xx") entries from the country cache.
      * <p>
      * An entry is expired when its timestamp is strictly older than
      * {@code expiryMs}; "xx" (unresolved) entries are always dropped. Called
@@ -622,7 +622,7 @@ public class CountryLookup {
     }
 
     /**
-     * Bring an over-capacity country cache back under its size bound.
+     * <p>Bring an over-capacity country cache back under its size bound.
      * <p>
      * First advances the expired-entry pass via {@link #evictExpired}; if
      * still at or above {@code maxSize}, drops the oldest quarter by
@@ -654,7 +654,7 @@ public class CountryLookup {
     }
 
     /**
-     * True when the cache stores an unresolved-country marker ("xx").
+     * <p>True when the cache stores an unresolved-country marker ("xx").
      * @param code the cached country name to test
      * @return true for the unresolved "xx" marker, and for a null code
      * @since 0.9.71

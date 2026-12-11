@@ -40,34 +40,34 @@ import net.i2p.util.SystemVersion;
  */
 public class UrlLauncher implements ClientApp {
 
-    /** Helper running the browser command. */
+    /** <p>Helper running the browser command. */
     private final ShellCommand _shellCommand;
-    /** Current state of the launcher. */
+    /** <p>Current state of the launcher. */
     private volatile ClientAppState _state;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The manager notified of the state changes. */
+    /** <p>The manager notified of the state changes. */
     private final ClientAppManager _mgr;
-    /** The command line arguments given. */
+    /** <p>The command line arguments given. */
     private final String[] _args;
-    /** Logger for the URL launcher. */
+    /** <p>Logger for the URL launcher. */
     private final Log _log;
 
-    /** Time between the console readiness checks. */
+    /** <p>Time between the console readiness checks. */
     private static final int WAIT_TIME = 5*1000;
-    /** Longest wait for the console to come up. */
+    /** <p>Longest wait for the console to come up. */
     private static final int MAX_WAIT_TIME = 5*60*1000;
-    /** Most readiness checks before giving up. */
+    /** <p>Most readiness checks before giving up. */
     private static final int MAX_TRIES = 99;
-    /** Name the launcher registers with the manager. */
+    /** <p>Name the launcher registers with the manager. */
     private static final String REGISTERED_NAME = "UrlLauncher";
-    /** Config key of the browser command. */
+    /** <p>Config key of the browser command. */
     private static final String PROP_BROWSER = "routerconsole.browser";
-    /** True when running as a system service. */
+    /** <p>True when running as a system service. */
     private static final boolean IS_SERVICE = SystemVersion.isService();
 
     /**
-     * Browsers to try IN-ORDER.
+     * <p>Browsers to try IN-ORDER.
      */
     private static final String[] BROWSERS = {
             // This debian script tries everything in $BROWSER, then gnome-www-browser and x-www-browser
@@ -96,7 +96,7 @@ public class UrlLauncher implements ClientApp {
     };
 
     /**
-     * ClientApp constructor used from {@code clients.config}.
+     * <p>ClientApp constructor used from {@code clients.config}.
      *
      * @param context the router context supplying the console URL used when args is empty
      * @param mgr null OK
@@ -116,7 +116,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Constructor from SysTray.
+     * <p>Constructor from SysTray.
      *
      * @since 0.9.18
      */
@@ -131,7 +131,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Prevent bad user experience by waiting for the server to be there
+     * <p>Prevent bad user experience by waiting for the server to be there
      * before launching the browser.
      *
      * @param urlString the URL to probe, host and port are used for the socket
@@ -185,7 +185,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Obtains the default browser for the Windows platform, which by now should
+     * <p>Obtains the default browser for the Windows platform, which by now should
      * be Edgium in the worst-case scenario but in case it isn't, we can use this
      * function to figure it out. It can find:
      * <ol>
@@ -231,7 +231,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Obtains a value matching a key contained in the windows registry at a path
+     * <p>Obtains a value matching a key contained in the windows registry at a path
      * represented by hkeyquery.
      *
      * @param hkeyquery registry entry to ask for.
@@ -265,7 +265,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * If following a query back to the Default value doesn't work, what we
+     * <p>If following a query back to the Default value doesn't work, what we
      * have is a "ProgID", registered under \HKEY_CLASSES_ROOT\%ProgId% with a
      * \shell\open\command entry whose value contains the command it needs.
      * Takes a registry query in the same format as getDefaultOutOfRegistry
@@ -281,7 +281,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Cross-references a progId obtained by followUserConfiguredBrowserToCommand against
+     * <p>Cross-references a progId obtained by followUserConfiguredBrowserToCommand against
      * HKEY_CLASSES_ROOT\%ProgId%\shell\open\command, which holds the value of the command
      * which we need to run to launch the default browser.
      *
@@ -300,7 +300,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Obtains a default browsing command out of the Windows registry.
+     * <p>Obtains a default browsing command out of the Windows registry.
      *
      * @param hkeyquery registry entry to ask for.
      * @return either a registry "Default" value or null if one does not exist/is empty
@@ -319,7 +319,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Discovers the operating system the installer is running under and tries
+     * <p>Discovers the operating system the installer is running under and tries
      * to launch the given URL using the default browser for that platform; if
      * unsuccessful, an attempt is made to launch the URL using the most common
      * browsers.
@@ -384,7 +384,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Opens the given URL with the given browser.
+     * <p>Opens the given URL with the given browser.
      * As of 0.9.38, the browser parameter will be parsed into arguments
      * separated by spaces or tabs.
      * %1, if present, will be replaced with the url.
@@ -415,7 +415,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Parse args into arguments
+     * <p>Parse args into arguments
      * separated by spaces or tabs.
      * %1, if present, will be replaced with the url,
      * otherwise it will be added as the last argument.
@@ -487,7 +487,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Checks whether a URL is safe to open.
+     * <p>Checks whether a URL is safe to open.
      *
      * @param urlString the URL to check
      * @return true if the format is acceptable
@@ -503,7 +503,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * ClientApp interface
+     * <p>ClientApp interface
      * As of 0.9.46, stops immediately if JVM is a Windows or Linux Service.
      *
      * @since 0.9.18
@@ -525,9 +525,9 @@ public class UrlLauncher implements ClientApp {
         t.start();
     }
 
-    /** Thread waiting for the console then opening it. */
+    /** <p>Thread waiting for the console then opening it. */
     private class Runner implements Runnable {
-        /** Opens a URL in the user's browser. */
+        /** <p>Opens a URL in the user's browser. */
         private Runner() {}
         @Override
         public void run() {
@@ -539,7 +539,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @return the tracked application state
      * @since 0.9.18
      */
@@ -549,7 +549,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @return the name this application registers with the router, always {@code UrlLauncher}
      * @since 0.9.18
      */
@@ -559,7 +559,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @return the display name
      * @since 0.9.18
      */
@@ -569,7 +569,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * React to a client app state change.
+     * <p>React to a client app state change.
      *
      * @param state the new client app state
      * @since 0.9.18
@@ -579,7 +579,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * React to a state change with an error.
+     * <p>React to a state change with an error.
      *
      * @param state the new client app state
      * @param e the error that caused the change, null if none
@@ -592,7 +592,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @since 0.9.18
      */
     @Override
@@ -602,7 +602,7 @@ public class UrlLauncher implements ClientApp {
     }
 
     /**
-     * Obsolete, now uses ClientApp interface.
+     * <p>Obsolete, now uses ClientApp interface.
      * @param args URL(s) to open
      */
     public static void main(String[] args) {

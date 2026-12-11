@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the inbound flood guard. It used to count messages only, which implies a volume at
+ * <p>Tests for the inbound flood guard. It used to count messages only, which implies a volume at
  * exactly one block size: a peer splits its replies into whatever pieces it likes - every client
  * caps its own piece size, and our own chunk size is configurable down to 1 KiB - so a peer
  * streaming 200 KB/s in 1 KiB blocks was cut off as a flooder. The byte bound is the volume the
@@ -16,21 +16,21 @@ import org.junit.Test;
  */
 public class FloodGuardTest {
 
-    /** Bytes one message of the given payload takes on the wire: length prefix and id byte. */
+    /** <p>Bytes one message of the given payload takes on the wire: length prefix and id byte. */
     private static final int OVERHEAD = 4 + 1;
 
-    /** The default chunk size, the only size the old count was meaningful at. */
+    /** <p>The default chunk size, the only size the old count was meaningful at. */
     private static final int DEFAULT_CHUNK = 16 * 1024;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public FloodGuardTest() {}
 
     /**
-     * Bytes one window would hold if a peer sent that many blocks of that size.
+     * <p>Bytes one window would hold if a peer sent that many blocks of that size.
      *
      * @param messages how many blocks the peer sent
      * @param block the payload of each block, in bytes
@@ -41,7 +41,7 @@ public class FloodGuardTest {
     }
 
     /**
-     * A peer answering in small blocks is not cut off: two thousand 1 KiB blocks is 2 MB, a
+     * <p>A peer answering in small blocks is not cut off: two thousand 1 KiB blocks is 2 MB, a
      * fraction of what the window allows.
      */
     @Test
@@ -52,7 +52,7 @@ public class FloodGuardTest {
     }
 
     /**
-     * Eight thousand small blocks in a window - 800 a second - is still not a flood, which is
+     * <p>Eight thousand small blocks in a window - 800 a second - is still not a flood, which is
      * what the old count of two thousand refused.
      */
     @Test
@@ -63,7 +63,7 @@ public class FloodGuardTest {
     }
 
     /**
-     * The volume the old count implied at the default chunk size is still allowed, exactly.
+     * <p>The volume the old count implied at the default chunk size is still allowed, exactly.
      */
     @Test
     public void testTheImpliedVolumeIsAllowed() {
@@ -72,7 +72,7 @@ public class FloodGuardTest {
     }
 
     /**
-     * A peer that pushes more than that volume is still dropped, whatever size it splits it
+     * <p>A peer that pushes more than that volume is still dropped, whatever size it splits it
      * into.
      */
     @Test
@@ -82,7 +82,7 @@ public class FloodGuardTest {
     }
 
     /**
-     * A peer that sends only empty messages never moves the byte counter, so the count bound is
+     * <p>A peer that sends only empty messages never moves the byte counter, so the count bound is
      * what stops it - and it stops it well above any honest chatter rate.
      */
     @Test

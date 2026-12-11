@@ -13,16 +13,16 @@ public abstract class BasePRNGStandalone implements IRandomStandalone, Serializa
    // Constants and variables
    // -------------------------------------------------------------------------
 
-   /** The canonical name prefix of the PRNG algorithm. */
+   /** <p>The canonical name prefix of the PRNG algorithm. */
     protected final String name;
 
-   /** Indicate if this instance has already been initialised or not. */
+   /** <p>Indicate if this instance has already been initialised or not. */
     protected volatile boolean initialised;
 
-   /** A temporary buffer to serve random bytes. */
+   /** <p>A temporary buffer to serve random bytes. */
     protected volatile byte[] buffer;
 
-   /** The index into buffer of where the next byte will come from. */
+   /** <p>The index into buffer of where the next byte will come from. */
     protected int ndx;
 
    // Constructor(s)
@@ -119,7 +119,7 @@ public abstract class BasePRNGStandalone implements IRandomStandalone, Serializa
    // -------------------------------------------------------------------------
 
     /**
-     * Check whether this instance has been initialised.
+     * <p>Check whether this instance has been initialised.
      *
      * @return true if this instance has been initialised
      */
@@ -128,7 +128,7 @@ public abstract class BasePRNGStandalone implements IRandomStandalone, Serializa
     }
 
     /**
-     * Takes the next byte from the buffer, refilling the block when it
+     * <p>Takes the next byte from the buffer, refilling the block when it
      * runs out.
      * @return the next byte
      */
@@ -152,12 +152,12 @@ public abstract class BasePRNGStandalone implements IRandomStandalone, Serializa
     }
 
     /**
-     * Set up this PRNG instance with the given attributes.
+     * <p>Set up this PRNG instance with the given attributes.
      *
      * @param attributes the attributes for setup
      */
     public abstract void setup(Map<String, byte[]> attributes);
 
-    /** Fill the internal buffer with random bytes. */
+    /** <p>Fill the internal buffer with random bytes. */
     public abstract void fillBlock(); //throws LimitReachedException;
 }

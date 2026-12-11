@@ -38,7 +38,7 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * Constants and factory methods for common fragments of content
+ * <p>Constants and factory methods for common fragments of content
  * used by HtmlDoclet. The string content of these fragments is
  * generally obtained from the {@link Resources resources} found
  * in the doclet's configuration.
@@ -193,7 +193,7 @@ public class Contents {
     private final Resources resources;
 
     /**
-     * Creates a {@code Contents} object.
+     * <p>Creates a {@code Contents} object.
      *
      * @param configuration the configuration in which to find the
      * resources used to look up resource keys, and other details.
@@ -340,7 +340,7 @@ public class Contents {
     }
 
     /**
-     * Gets a {@code Content} object, containing the string for
+     * <p>Gets a {@code Content} object, containing the string for
      * a given key in the doclet's resources.
      *
      * @param key the key for the desired string
@@ -351,7 +351,7 @@ public class Contents {
     }
 
     /**
-     * Gets a {@code Content} object for a key in the doclet's resources,
+     * <p>Gets a {@code Content} object for a key in the doclet's resources,
      * falling back to a literal when neither the doclet's bundle nor the
      * common bundle defines the key. Some host JDKs ship the doclet bundles
      * as compiled classes that shadow the fork's staged properties, so a
@@ -370,7 +370,7 @@ public class Contents {
     }
 
     /**
-     * Gets a {@code Content} object, containing the string for
+     * <p>Gets a {@code Content} object, containing the string for
      * a given key in the doclet's resources, formatted with
      * given arguments.
      *
@@ -383,7 +383,7 @@ public class Contents {
     }
 
     /**
-     * Gets a {@code Content} object, containing the string for
+     * <p>Gets a {@code Content} object, containing the string for
      * a given key in the doclet's resources, formatted with
      * given arguments.
 
@@ -397,7 +397,7 @@ public class Contents {
     }
 
     /**
-     * Gets a {@code Content} object, containing the string for
+     * <p>Gets a {@code Content} object, containing the string for
      * a given key in the doclet's resources, formatted with
      * given arguments.
      *
@@ -438,7 +438,7 @@ public class Contents {
     }
 
     /**
-     * Returns content composed of items joined together with the specified separator.
+     * <p>Returns content composed of items joined together with the specified separator.
      *
      * @param separator the separator
      * @param items     the items
@@ -459,7 +459,7 @@ public class Contents {
     }
 
     /**
-     * Gets a {@code Content} object, containing the string for
+     * <p>Gets a {@code Content} object, containing the string for
      * a given key in the doclet's resources, substituting
      * <code>&nbsp;</code> for any space characters found in
      * the named resource string.
@@ -472,7 +472,7 @@ public class Contents {
     }
 
     /**
-     * Gets a {@code Content} object for a string, substituting
+     * <p>Gets a {@code Content} object for a string, substituting
      * <code>&nbsp;</code> for any space characters found in
      * the named resource string.
      *

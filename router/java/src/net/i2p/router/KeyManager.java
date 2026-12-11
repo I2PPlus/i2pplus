@@ -19,30 +19,30 @@ import net.i2p.data.SigningPublicKey;
 import net.i2p.util.Log;
 
 /**
- * Manages the router's cryptographic key pairs in memory - the router's own four
+ * <p>Manages the router's cryptographic key pairs in memory - the router's own four
  * keys and the lease set keys of its clients - and answers the lookups made while
  * routing. The router's keys are read and written by
  * {@link net.i2p.router.startup.CreateRouterInfoJob} as one file,
  * <code>router.keys.dat</code>; this class holds no copy of its own.
  */
 public class KeyManager {
-    /** Logger for the key manager. */
+    /** <p>Logger for the key manager. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Our router's private key. */
+    /** <p>Our router's private key. */
     private PrivateKey _privateKey;
-    /** Our router's public key. */
+    /** <p>Our router's public key. */
     private PublicKey _publicKey;
-    /** Our router's signing private key. */
+    /** <p>Our router's signing private key. */
     private SigningPrivateKey _signingPrivateKey;
-    /** Our router's signing public key. */
+    /** <p>Our router's signing public key. */
     private SigningPublicKey _signingPublicKey;
-    /** The lease set keys, by destination hash. */
+    /** <p>The lease set keys, by destination hash. */
     private final Map<Hash, LeaseSetKeys> _leaseSetKeys; // Destination --> LeaseSetKeys
 
     /**
-     * Create a key manager.
+     * <p>Create a key manager.
      *
      * @param context the router context
      */
@@ -53,7 +53,7 @@ public class KeyManager {
     }
 
     /**
-     * Configure the router's keys.
+     * <p>Configure the router's keys.
      *
      * @param key1 the router's public encryption key, published to peers and clients
      * @param key2 the router's private encryption key
@@ -71,35 +71,35 @@ public class KeyManager {
     }
 
     /**
-     * Router key.
+     * <p>Router key.
      *
      * @return will be null on error or before startup() or {@link #setKeys} is called
      */
     public synchronized PrivateKey getPrivateKey() { return _privateKey; }
 
     /**
-     * Router key.
+     * <p>Router key.
      *
      * @return will be null on error or before startup() or setKeys() is called
      */
     public synchronized PublicKey getPublicKey() { return _publicKey; }
 
     /**
-     * Router key.
+     * <p>Router key.
      *
      * @return will be null on error or before startup() or setKeys() is called
      */
     public synchronized SigningPrivateKey getSigningPrivateKey() { return _signingPrivateKey; }
 
     /**
-     * Router key.
+     * <p>Router key.
      *
      * @return will be null on error or before startup() or setKeys() is called
      */
     public synchronized SigningPublicKey getSigningPublicKey() { return _signingPublicKey; }
 
     /**
-     * Client with a single key.
+     * <p>Client with a single key.
      *
      * @param dest the destination these keys belong to
      * @param leaseRevocationPrivateKey unused, may be null
@@ -113,7 +113,7 @@ public class KeyManager {
     }
 
     /**
-     * Client with multiple keys.
+     * <p>Client with multiple keys.
      *
      * @param dest the destination these keys belong to
      * @param leaseRevocationPrivateKey unused, may be null
@@ -128,7 +128,7 @@ public class KeyManager {
     }
 
     /**
-     * Unregister keys for a destination, removing them from memory.
+     * <p>Unregister keys for a destination, removing them from memory.
      * Does not delete backup files from disk.
      *
      * @param dest the destination whose keys should be unregistered
@@ -141,7 +141,7 @@ public class KeyManager {
     }
 
     /**
-     * The keys registered for a destination.
+     * <p>The keys registered for a destination.
      *
      * @param dest the destination to look up
      * @return the LeaseSetKeys for the destination, or null if not found
@@ -151,7 +151,7 @@ public class KeyManager {
     }
 
     /**
-     * Client session lease set keys.
+     * <p>Client session lease set keys.
      *
      * @param dest the hash of the destination to look up
      * @return the LeaseSetKeys registered for the destination, or null if there are none

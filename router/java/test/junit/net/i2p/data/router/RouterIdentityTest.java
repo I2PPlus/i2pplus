@@ -26,7 +26,7 @@ import org.junit.Test;
 import java.io.ByteArrayOutputStream;
 
 /**
- * Tests RouterIdentity loading, storing and hashing.
+ * <p>Tests RouterIdentity loading, storing and hashing.
  *
  */
 public class RouterIdentityTest extends StructureTest {

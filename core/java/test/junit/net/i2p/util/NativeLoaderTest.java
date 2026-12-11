@@ -13,26 +13,26 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * Tests for {@link NativeLoader}: which load failures are worth retrying, and
+ * <p>Tests for {@link NativeLoader}: which load failures are worth retrying, and
  * that a failure which is not a file lock is reported without waiting.
  */
 public class NativeLoaderTest {
 
     /**
-     * A harness instance per test method; the tests share no state.
+     * <p>A harness instance per test method; the tests share no state.
      */
     public NativeLoaderTest() {}
 
-    /** Milliseconds before the first retry, used as the no-retry deadline. */
+    /** <p>Milliseconds before the first retry, used as the no-retry deadline. */
     private static final long FIRST_BACKOFF_MS = 200;
 
-    /** The exact wording a locked temp file produces on Windows. */
+    /** <p>The exact wording a locked temp file produces on Windows. */
     private static final String WINDOWS_LOCK =
             "C:\\Users\\admin\\AppData\\Local\\Temp\\i2p-HByFpvYV.tmp\\jcpuid.dll: " +
             "The process cannot access the file because it is being used by another process";
 
     /**
-     * The Windows sharing violation, and the other spellings of it, are retried.
+     * <p>The Windows sharing violation, and the other spellings of it, are retried.
      */
     @Test
     public void testRecognizesFileLocks() {
@@ -44,7 +44,7 @@ public class NativeLoaderTest {
     }
 
     /**
-     * Failures a retry cannot fix are not retried, so the loader moves on to the
+     * <p>Failures a retry cannot fix are not retried, so the loader moves on to the
      * next library in the list instead of burning seconds at startup.
      */
     @Test
@@ -58,7 +58,7 @@ public class NativeLoaderTest {
     }
 
     /**
-     * A missing library is not a lock, so it is reported on the first attempt
+     * <p>A missing library is not a lock, so it is reported on the first attempt
      * rather than after the backoff.
      */
     @Test
@@ -78,7 +78,7 @@ public class NativeLoaderTest {
     }
 
     /**
-     * A file that is not a library at all is reported, or on a lenient JVM
+     * <p>A file that is not a library at all is reported, or on a lenient JVM
      * loaded, but never retried.
      *
      * @throws IOException if the scratch file cannot be written

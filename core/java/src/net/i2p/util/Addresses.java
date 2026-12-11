@@ -34,7 +34,7 @@ import net.i2p.data.DataHelper;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Methods to get the local addresses, and other IP utilities.
+ * <p>Methods to get the local addresses, and other IP utilities.
  * <p>
  * <b>Performance Warning:</b> Many methods in this class are very slow on Windows
  * (approximately 200ms + 50ms per interface). Consider caching results when possible.
@@ -44,42 +44,42 @@ import java.nio.charset.StandardCharsets;
 public abstract class Addresses {
 
     /**
-     * Private constructor to prevent instantiation.
+     * <p>Private constructor to prevent instantiation.
      */
     private Addresses() {
     }
 
-    /** Proc file listing the IPv6 interfaces. */
+    /** <p>Proc file listing the IPv6 interfaces. */
     private static final File IF_INET6_FILE = new File("/proc/net/if_inet6");
-    /** Time the interface cache stays valid. */
+    /** <p>Time the interface cache stays valid. */
     private static final long INET6_CACHE_EXPIRE = 10 * (long) 60 * 1000;
-    /** True where the proc interface cache is usable. */
+    /** <p>True where the proc interface cache is usable. */
     private static final boolean INET6_CACHE_ENABLED = !SystemVersion.isMac() && !SystemVersion.isWindows() &&
                                                     !SystemVersion.isAndroid() && IF_INET6_FILE.exists();
-    /** Flag of a permanent interface address. */
+    /** <p>Flag of a permanent interface address. */
     private static final int FLAG_PERMANENT = 0x80;
-    /** Flag of a deprecated interface address. */
+    /** <p>Flag of a deprecated interface address. */
     private static final int FLAG_DEPRECATED = 0x20;
-    /** Flag of a temporary interface address. */
+    /** <p>Flag of a temporary interface address. */
     private static final int FLAG_TEMPORARY = 0x01;
-    /** When the interface cache was read. */
+    /** <p>When the interface cache was read. */
     private static long ifCacheTime;
-    /** Cached interface addresses, null if disabled. */
+    /** <p>Cached interface addresses, null if disabled. */
     private static final Map<Inet6Address, Inet6Addr> _ifCache = INET6_CACHE_ENABLED ? new HashMap<>(8) : null;
-    /** 12 char hex lower case. */
+    /** <p>12 char hex lower case. */
     private static final Set<String> _macCache = new HashSet<>();
 
     /**
-     * Regex matching the longest zero run.
+     * <p>Regex matching the longest zero run.
      * See also: <a href="https://datatracker.ietf.org/doc/html/rfc5952">RFC 5952 (IPv6 address text representation)</a>
      * See also: <a href="https://stackoverflow.com/questions/7043983/ipv6-address-into-compressed-form-in-java">compressed IPv6 form</a>
      */
     private static final String RFC5952_MATCH = "((?:(?:^|:)0+\\b){2,}):?(?!\\S*\\b\\1:0+\\b)(\\S*)";
-    /** Compiled matcher for the zero run. */
+    /** <p>Compiled matcher for the zero run. */
     private static final Pattern RFC5952_PATTERN = Pattern.compile(RFC5952_MATCH);
 
 /**
- * Do we have any address of this type?
+ * <p>Do we have any address of this type?
  * Use {@link #getConnectedAddressTypes()} to get all types at once for better performance.
  *
  * @param type the address type to check
@@ -101,7 +101,7 @@ public abstract class Addresses {
     }
 
 /**
- * Do we have any non-loop, non-wildcard IPv4 address at all?
+ * <p>Do we have any non-loop, non-wildcard IPv4 address at all?
  * Use getConnectedAddressTypes() to get all types at once for better performance.
  *
  * @return true if connected to IPv4
@@ -113,7 +113,7 @@ public abstract class Addresses {
     }
 
 /**
- * Do we have any non-loop, non-wildcard IPv6 address at all?
+ * <p>Do we have any non-loop, non-wildcard IPv6 address at all?
  * Use getConnectedAddressTypes() to get all types at once for better performance.
  *
  * @return true if connected to IPv6
@@ -129,7 +129,7 @@ public abstract class Addresses {
     }
 
 /**
- * First non-local IPv4 address found.
+ * <p>First non-local IPv4 address found.
  *
  * @return the first non-local IPv4 address found, or null
  */
@@ -141,7 +141,7 @@ public abstract class Addresses {
     }
 
 /**
- * All non-IPv6 addresses excluding local, broadcast, and multicast addresses.
+ * <p>All non-IPv6 addresses excluding local, broadcast, and multicast addresses.
  *
  * @return a sorted set of all addresses, excluding
  *         IPv6, local, broadcast, multicast, etc.
@@ -151,7 +151,7 @@ public abstract class Addresses {
     }
 
 /**
- * All addresses excluding only link-local and multicast addresses.
+ * <p>All addresses excluding only link-local and multicast addresses.
  *
  * @return a sorted set of all addresses, excluding
  *         only link-local and multicast
@@ -163,7 +163,7 @@ public abstract class Addresses {
     }
 
 /**
- * Warning: When includeLocal is false,
+ * <p>Warning: When includeLocal is false,
  * all returned addresses should be routable, but they are not necessarily
  * appropriate for external use. For example, Teredo and 6to4 addresses
  * are included with IPv6 results. Additional validation is recommended.
@@ -179,7 +179,7 @@ public abstract class Addresses {
     }
 
 /**
- * Warning: When includeSiteLocal and includeLoopbackAndWildcard are false,
+ * <p>Warning: When includeSiteLocal and includeLoopbackAndWildcard are false,
  * all returned addresses should be routable, but they are not necessarily
  * appropriate for external use. For example, Teredo and 6to4 addresses
  * are included with IPv6 results. Additional validation is recommended.
@@ -198,7 +198,7 @@ public abstract class Addresses {
     }
 
 /**
- * Warning: When includeSiteLocal and includeLoopbackAndWildcard are false,
+ * <p>Warning: When includeSiteLocal and includeLoopbackAndWildcard are false,
  * all returned addresses should be routable, but they are not necessarily
  * appropriate for external use. For example, Teredo and 6to4 addresses
  * are included with IPv6 results. Additional validation is recommended.
@@ -298,7 +298,7 @@ public abstract class Addresses {
     }
 
 /**
- * Caller should cache results for better performance.
+ * <p>Caller should cache results for better performance.
  *
  * @return the IPv6 address with prefix 02xx: or 03xx:, or null
  * @since 0.9.49
@@ -326,7 +326,7 @@ public abstract class Addresses {
     }
 
 /**
- * Efficiently get all connected address types in one pass.
+ * <p>Efficiently get all connected address types in one pass.
  * Caller should cache results for better performance.
  *
  * @return the set of connected address types, non-null
@@ -357,7 +357,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Strip the trailing "%nn" from {@link java.net.Inet6Address#getHostAddress}.
+     * <p>Strip the trailing "%nn" from {@link java.net.Inet6Address#getHostAddress}.
      *
      * @param ip the host address string, possibly with a %nn scope suffix
      * @return the address with any scope suffix removed
@@ -370,7 +370,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Checks whether an address counts as one of ours.
+     * <p>Checks whether an address counts as one of ours.
      *
      * @param ia the address to check
      * @param includeSiteLocal true to accept site local addresses
@@ -406,7 +406,7 @@ public abstract class Addresses {
     }
 
 /**
- * Convenience method to convert an IP address to a String without throwing an exception.
+ * <p>Convenience method to convert an IP address to a String without throwing an exception.
  *
  * @param addr the IP address as byte array
  * @return string representation, or "null" for null input, or "Bad IP length x" if length is invalid
@@ -423,6 +423,7 @@ public abstract class Addresses {
     }
 
 /**
+ * <p>
  * Convenience method to convert an IP address and port to a String without throwing an exception.
  *
  * @param addr the IP address as byte array
@@ -444,7 +445,7 @@ public abstract class Addresses {
     }
 
 /**
- * Same as {@link #toString()} but returns IPv6 in compressed form per RFC 5952.
+ * <p>Same as {@link #toString()} but returns IPv6 in compressed form per RFC 5952.
  *
  * @param addr the IP address as byte array
  * @return canonical string representation, or "null" for null input, or "bad IP length x" if length is invalid
@@ -464,7 +465,7 @@ public abstract class Addresses {
     }
 
 /**
- * Same as toString() but returns IPv6 in compressed form per RFC 5952.
+ * <p>Same as toString() but returns IPv6 in compressed form per RFC 5952.
  *
  * @param addr the IP address as byte array
  * @param port the port number
@@ -486,7 +487,7 @@ public abstract class Addresses {
     }
 
 /**
- * Converts IPv6 to compressed form per RFC 5952. IPv4 returned unchanged.
+ * <p>Converts IPv6 to compressed form per RFC 5952. IPv4 returned unchanged.
  *
  * @param host the address to compress, an IPv6 literal containing ':' or an
  *             IPv4 literal returned unchanged
@@ -502,7 +503,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Does the RFC 5952 substitution and drops a redundant leading zero group.
+     * <p>Does the RFC 5952 substitution and drops a redundant leading zero group.
      *
      * @param host non-null
      * @return the canonical form of the IPv6 host string
@@ -516,7 +517,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Convenience method to convert and validate a port String
+     * <p>Convenience method to convert and validate a port String
      * without throwing an exception.
      * Does not trim.
      *
@@ -537,14 +538,14 @@ public abstract class Addresses {
     }
 
     /**
-     * Textual IP to bytes, because {@link java.net.InetAddress#getByName} is slow.
+     * <p>Textual IP to bytes, because {@link java.net.InetAddress#getByName} is slow.
      *
      * @since 0.9.3
      */
     private static final Map<String, byte[]> _IPAddress;
-    /** Hosts recently found not to resolve. */
+    /** <p>Hosts recently found not to resolve. */
     private static final Map<String, Long> _negativeCache;
-    /** Time a failed lookup is remembered. */
+    /** <p>Time a failed lookup is remembered. */
     private static final long NEG_CACHE_TIME = 60*60*1000L;
 
     static {
@@ -564,6 +565,7 @@ public abstract class Addresses {
     }
 
 /**
+ * <p>
  * Caching version of {@link java.net.InetAddress#getByName(String) getByName(host)}.getAddress(), which is slow.
  * Caches numeric addresses only. Will resolve but not cache DNS addresses.
  * <p>
@@ -613,6 +615,7 @@ public abstract class Addresses {
     }
 
 /**
+ * <p>
  * Caching version of {@link java.net.InetAddress#getByName(String) getByName(host)}.getAddress(), which is slow.
  * Resolves literal IP addresses only without DNS lookups. Returns null for hostnames.
  * <p>
@@ -656,7 +659,7 @@ public abstract class Addresses {
     }
 
 /**
- * For literal IP addresses, same as getIP(String).
+ * <p>For literal IP addresses, same as getIP(String).
  * For hostnames, returns the preferred type (IPv4/v6) if available, else the other type.
  * Will resolve but not cache DNS hostnames.
  * <p>
@@ -707,7 +710,7 @@ public abstract class Addresses {
     }
 
 /**
- * For literal IP addresses, same as getIP(String).
+ * <p>For literal IP addresses, same as getIP(String).
  * For hostnames, may return multiple addresses (both IPv4 and IPv6), even if unreachable.
  * Will resolve but not cache DNS hostnames.
  * <p>
@@ -758,7 +761,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Checks if the host is a valid IPv4 address.
+     * <p>Checks if the host is a valid IPv4 address.
      *
      * @param host the string to test, not resolved or looked up
      * @return true if IPv4 address
@@ -769,7 +772,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Checks if the host is a valid IPv6 address.
+     * <p>Checks if the host is a valid IPv6 address.
      *
      * @param host the string to test, not resolved or looked up
      * @return true if IPv6 address
@@ -780,7 +783,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Checks if the host is a valid IP address (IPv4 or IPv6).
+     * <p>Checks if the host is a valid IP address (IPv4 or IPv6).
      *
      * @param host the string to test, not resolved or looked up
      * @return true if either IPv4 or IPv6
@@ -791,7 +794,7 @@ public abstract class Addresses {
     }
 
 /**
- * Fast IPv4 address parsing that avoids slow {@link java.net.InetAddress#getByName} on Windows.
+ * <p>Fast IPv4 address parsing that avoids slow {@link java.net.InetAddress#getByName} on Windows.
  * Also avoids split(), {@link java.lang.Integer#parseInt}, and object churn.
  *
  * @param host IPv4 address in w.x.y.z format only
@@ -824,7 +827,7 @@ public abstract class Addresses {
     }
 
 /**
- * Fast IPv6 address parsing that avoids slow {@link java.net.InetAddress#getByName} on Windows.
+ * <p>Fast IPv6 address parsing that avoids slow {@link java.net.InetAddress#getByName} on Windows.
  * Also avoids split(), {@link java.lang.Integer#parseInt}, and object churn.
  *
  * @param host full IPv6 address in 0:1:2:3:4:5:6:7 format only (no :: compression)
@@ -868,22 +871,22 @@ public abstract class Addresses {
 
 
     /**
-     * Cached IPv6 address with its scope.
+     * <p>Cached IPv6 address with its scope.
      *
      * @since 0.9.28
      */
     private static class Inet6Addr {
-        /** The interface address. */
+        /** <p>The interface address. */
         private final Inet6Address addr;
-        /** True unless the address is flagged permanent. */
+        /** <p>True unless the address is flagged permanent. */
         private final boolean isDyn;
-        /** True if the address is flagged deprecated. */
+        /** <p>True if the address is flagged deprecated. */
         private final boolean isDep;
-        /** True if the address is flagged temporary. */
+        /** <p>True if the address is flagged temporary. */
         private final boolean isTemp;
 
         /**
-         * Records one interface address with its flags.
+         * <p>Records one interface address with its flags.
          *
          * @param a the interface address
          * @param flags the flags from the proc file
@@ -896,25 +899,25 @@ public abstract class Addresses {
         }
 
         /**
-         * Returns the interface address.
+         * <p>Returns the interface address.
          *
          * @return the address of the interface
          */
         public Inet6Address getAddress() { return addr; }
         /**
-         * Checks whether the address may change.
+         * <p>Checks whether the address may change.
          *
          * @return true unless the address is permanent
          */
         public boolean isDynamic() { return isDyn; }
         /**
-         * Checks whether the address is deprecated.
+         * <p>Checks whether the address is deprecated.
          *
          * @return true if deprecated
          */
         public boolean isDeprecated() { return isDep; }
         /**
-         * Checks whether the address is temporary.
+         * <p>Checks whether the address is temporary.
          *
          * @return true if temporary
          */
@@ -922,7 +925,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Only call if INET6_CACHE_ENABLED.
+     * <p>Only call if INET6_CACHE_ENABLED.
      * Caller must sync on _ifCache.
      *
      * @since 0.9.28
@@ -971,7 +974,7 @@ public abstract class Addresses {
     }
 
 /**
- * Determines if an IPv6 address is dynamic.
+ * <p>Determines if an IPv6 address is dynamic.
  * Reliable on Linux. Best guess on Windows, Mac, and BSD (only valid for global scope).
  *
  * @param addr IPv6 address of a local interface, as returned from {@link #getAddresses()}
@@ -992,7 +995,7 @@ public abstract class Addresses {
     }
 
 /**
- * Determines if an IPv6 address is deprecated.
+ * <p>Determines if an IPv6 address is deprecated.
  * Reliable on Linux. Returns false on Windows, Mac, and BSD.
  *
  * @param addr IPv6 address of a local interface, as returned from getAddresses()
@@ -1013,7 +1016,7 @@ public abstract class Addresses {
     }
 
 /**
- * Determines if an IPv6 address is temporary.
+ * <p>Determines if an IPv6 address is temporary.
  * Reliable on Linux. Best guess on Windows, Mac, and BSD (only valid for global scope).
  *
  * @param addr IPv6 address of a local interface, as returned from getAddresses()
@@ -1057,7 +1060,7 @@ public abstract class Addresses {
 
 
     /**
-     * Clears all internal caches.
+     * <p>Clears all internal caches.
      *
      * @since 0.9.3
      */
@@ -1080,7 +1083,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Print out the local addresses.
+     * <p>Print out the local addresses.
      *
      * @param args command line arguments
      */
@@ -1166,7 +1169,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Print the addresses to stdout.
+     * <p>Print the addresses to stdout.
      *
      * @param a the address strings to print, one per line, or "none" if empty
      * @since 0.9.34
@@ -1182,7 +1185,7 @@ public abstract class Addresses {
     }
 
     /**
-     * Print the addresses in canonical form to stdout.
+     * <p>Print the addresses in canonical form to stdout.
      *
      * @param a the address strings to print canonically, one per line, or "none" if empty
      * @since 0.9.57
@@ -1198,7 +1201,7 @@ public abstract class Addresses {
     }
 
 /**
- * Checks if temporary IPv6 addresses are enabled system-wide.
+ * <p>Checks if temporary IPv6 addresses are enabled system-wide.
  *
  * @return "true", "false", or "unknown" (for Windows/Mac where detection is not supported)
  * @since 0.9.50
@@ -1220,7 +1223,7 @@ public abstract class Addresses {
     }
 
     /**
-     * RFC 4941.
+     * <p>RFC 4941.
      *
      * @return the privacy status
      * @since 0.9.34
@@ -1240,7 +1243,7 @@ public abstract class Addresses {
 
 
     /**
-     * Return first line in a file as a long.
+     * <p>Return first line in a file as a long.
      *
      * @param s the file path whose first line is parsed as a decimal long
      * @return -1 on failure

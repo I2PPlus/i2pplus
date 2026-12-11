@@ -10,7 +10,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Fortuna instance that tries to avoid blocking if at all possible by using separate
+ * <p>Fortuna instance that tries to avoid blocking if at all possible by using separate
  * filled buffer segments rather than one buffer (and blocking when that buffer's data
  * has been eaten).
  *
@@ -21,33 +21,33 @@ import net.i2p.util.SystemVersion;
  */
 @SuppressWarnings("java:S2975")
 public class AsyncFortunaStandalone extends FortunaStandalone implements Runnable {
-    /** Number of buffers filled in the background. */
+    /** <p>Number of buffers filled in the background. */
     private static final int DEFAULT_BUFFERS = 2;
-    /** Size of each background buffer, in bytes. */
+    /** <p>Size of each background buffer, in bytes. */
     private static final int DEFAULT_BUFSIZE = SystemVersion.isAndroid() ? 64*1024 : 256*1024;
-    /** How many buffers are cycled through, never less than 2. */
+    /** <p>How many buffers are cycled through, never less than 2. */
     private final int _bufferCount;
-    /** The size in bytes of each buffer, never less than 16384. */
+    /** <p>The size in bytes of each buffer, never less than 16384. */
     private final int _bufferSize;
-    /** The lock. */
+    /** <p>The lock. */
     private final Object asyncBuffers = new Object();
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The logger for this class. */
+    /** <p>The logger for this class. */
     private final Log _log;
-    /** True until {@link #shutdown()} is called, which stops the refill thread. */
+    /** <p>True until {@link #shutdown()} is called, which stops the refill thread. */
     private volatile boolean _isRunning;
-    /** The thread that refills empty buffers in the background. */
+    /** <p>The thread that refills empty buffers in the background. */
     private Thread _refillThread;
-    /** Buffers holding freshly generated output, waiting to be consumed. */
+    /** <p>Buffers holding freshly generated output, waiting to be consumed. */
     private final LinkedBlockingQueue<AsyncBuffer> _fullBuffers;
-    /** Consumed buffers waiting to be refilled. */
+    /** <p>Consumed buffers waiting to be refilled. */
     private final LinkedBlockingQueue<AsyncBuffer> _emptyBuffers;
-    /** The buffer the PRNG is currently handing out bytes from. */
+    /** <p>The buffer the PRNG is currently handing out bytes from. */
     private AsyncBuffer _currentBuffer;
 
     /**
-     * Create a new AsyncFortunaStandalone.
+     * <p>Create a new AsyncFortunaStandalone.
      * @param context the I2P app context
      */
     public AsyncFortunaStandalone(I2PAppContext context) {
@@ -66,13 +66,13 @@ public class AsyncFortunaStandalone extends FortunaStandalone implements Runnabl
         _log = context.logManager().getLog(AsyncFortunaStandalone.class);
     }
 
-    /** Return a copy of this object. */
+    /** <p>Return a copy of this object. */
     @Override
     public Object clone() {
         return super.clone();
     }
 
-    /** Start the PRNG. */
+    /** <p>Start the PRNG. */
     public void startup() {
         for (int i = 0; i < _bufferCount; i++) {_emptyBuffers.offer(new AsyncBuffer(_bufferSize));}
         _isRunning = true;
@@ -82,7 +82,7 @@ public class AsyncFortunaStandalone extends FortunaStandalone implements Runnabl
         _refillThread.start();
     }
 
-    /** Stop the PRNG. */
+    /** <p>Stop the PRNG. */
     public void shutdown() {
         _isRunning = false;
         _emptyBuffers.clear();
@@ -93,20 +93,20 @@ public class AsyncFortunaStandalone extends FortunaStandalone implements Runnabl
         buffer = null;
     }
 
-    /** The seed is only propogated once the prng is started with {@link #startup()}. */
+    /** <p>The seed is only propogated once the prng is started with {@link #startup()}. */
     @Override
     public void seed(byte[] val) {
         Map<String, byte[]> props = Collections.singletonMap(SEED, val);
         init(props);
     }
 
-    /** One buffer filled with random bytes in the background. */
+    /** <p>One buffer filled with random bytes in the background. */
     private static class AsyncBuffer {
-        /** The buffer data. */
+        /** <p>The buffer data. */
         public final byte[] buffer;
 
         /**
-         * Creates a buffer of the given size.
+         * <p>Creates a buffer of the given size.
          *
          * @param size the size of the buffer, in bytes
          */
@@ -116,7 +116,7 @@ public class AsyncFortunaStandalone extends FortunaStandalone implements Runnabl
     }
 
     /**
-     * Make the next available filled buffer current, scheduling any unfilled
+     * <p>Make the next available filled buffer current, scheduling any unfilled
      * buffers for refill, and blocking until at least one buffer is ready.
      */
     protected void rotateBuffer() {
@@ -136,7 +136,7 @@ public class AsyncFortunaStandalone extends FortunaStandalone implements Runnabl
     }
 
     /**
-     * The refiller thread. Runs until shutdown() is called, refilling
+     * <p>The refiller thread. Runs until shutdown() is called, refilling
      * empty buffers and swapping out full ones.
      */
     @Override
@@ -163,12 +163,12 @@ public class AsyncFortunaStandalone extends FortunaStandalone implements Runnabl
         }
     }
 
-    /** Fill the PRNG output block. */
+    /** <p>Fill the PRNG output block. */
     @Override
     public void fillBlock() {rotateBuffer();}
 
     /**
-     * Fills one buffer with random bytes.
+     * <p>Fills one buffer with random bytes.
      *
      * @param buf the buffer to fill
      */

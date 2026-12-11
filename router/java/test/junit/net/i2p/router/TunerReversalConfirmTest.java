@@ -9,7 +9,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests the dead-band {@link Tuner#confirmReversal(int, int, int, int, boolean)}
+ * <p>Tests the dead-band {@link Tuner#confirmReversal(int, int, int, int, boolean)}
  * now sits in front of every param's value change.
  *
  * <p>A param's {@code computeTarget()} compares one observed stat against one
@@ -27,19 +27,19 @@ import org.junit.Test;
 public class TunerReversalConfirmTest {
 
     /**
-     * The reversal-confirmation cases. Every case calls the static decision, so
+     * <p>The reversal-confirmation cases. Every case calls the static decision, so
      * the instance holds no state and needs no router or param.
      */
     public TunerReversalConfirmTest() {
     }
 
-    /** One cycle of a stat is noise, so a reversal has to survive two. */
+    /** <p>One cycle of a stat is noise, so a reversal has to survive two. */
     @Test
     public void reversalNeedsTwoCycles() {
         assertEquals(2, Tuner.REVERSAL_CONFIRM_CYCLES);
     }
 
-    /** A param that has not moved yet is never held - startup is not a reversal. */
+    /** <p>A param that has not moved yet is never held - startup is not a reversal. */
     @Test
     public void firstMoveIsNeverHeld() {
         assertEquals(11, Tuner.confirmReversal(10, 11, 0, 0, false));
@@ -47,7 +47,7 @@ public class TunerReversalConfirmTest {
     }
 
     /**
-     * A move in the direction the param already moved is applied on the cycle it
+     * <p>A move in the direction the param already moved is applied on the cycle it
      * is asked for: a genuine trend is not slowed by the dead-band.
      */
     @Test
@@ -58,7 +58,7 @@ public class TunerReversalConfirmTest {
     }
 
     /**
-     * The defect. A fresh reversal away from the last move is held on the cycle
+     * <p>The defect. A fresh reversal away from the last move is held on the cycle
      * it appears, so a stat that crosses its threshold for one pass out of two
      * leaves the param where it was instead of walking it back and forth.
      */
@@ -68,7 +68,7 @@ public class TunerReversalConfirmTest {
         assertEquals(10, Tuner.confirmReversal(10, 9, 1, 0, false));
     }
 
-    /** A reversal that persists is applied on the confirming cycle. */
+    /** <p>A reversal that persists is applied on the confirming cycle. */
     @Test
     public void sustainedReversalLands() {
         assertEquals(11, Tuner.confirmReversal(10, 11, -1, 1, false));
@@ -76,7 +76,7 @@ public class TunerReversalConfirmTest {
     }
 
     /**
-     * The recovery path is exempt: a param that has diverged from its default
+     * <p>The recovery path is exempt: a param that has diverged from its default
      * and has the stat turn against that divergence snaps back on the cycle it
      * is asked for, exactly as before the dead-band.
      */
@@ -86,7 +86,7 @@ public class TunerReversalConfirmTest {
         assertEquals(11, Tuner.confirmReversal(10, 11, -1, 0, true));
     }
 
-    /** A converged cycle is not a move and is never rewritten. */
+    /** <p>A converged cycle is not a move and is never rewritten. */
     @Test
     public void convergedCycleChangesNothing() {
         assertEquals(10, Tuner.confirmReversal(10, 10, 1, 0, false));
@@ -94,7 +94,7 @@ public class TunerReversalConfirmTest {
     }
 
     /**
-     * The live oscillation, replayed. {@code netdb.maxSearchTime} was asked for
+     * <p>The live oscillation, replayed. {@code netdb.maxSearchTime} was asked for
      * 29000, 28000, 27000, 26000, then back up 27000, 28000, 29000, 30000, then
      * down again - 44 asks in one rotation, 10 of them immediate reversals.
      * Run through the same state machine {@code applyTarget()} now keeps, the
@@ -117,7 +117,7 @@ public class TunerReversalConfirmTest {
     }
 
     /**
-     * Replay of the per-cycle state {@code applyTarget()} keeps.
+     * <p>Replay of the per-cycle state {@code applyTarget()} keeps.
      *
      * @param asked the target each cycle asked for, in order
      * @param start the value the param holds at the first cycle

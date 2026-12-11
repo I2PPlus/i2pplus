@@ -56,25 +56,25 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * Write the Constants Summary Page in HTML format.
+ * <p>Write the Constants Summary Page in HTML format.
  */
 public class ConstantsSummaryWriter extends HtmlDocletWriter {
 
     /**
-     * The maximum number of package directories shown in the headings of
+     * <p>The maximum number of package directories shown in the headings of
      * the constant values contents list and headings.
      */
     private static final int MAX_CONSTANT_VALUE_INDEX_LENGTH = 2;
 
     /**
-     * The current class being documented.
+     * <p>The current class being documented.
      */
     private TypeElement currentTypeElement;
 
     private final TableHeader constantsTableHeader;
 
     /**
-     * The HTML tree for constant values summary currently being written.
+     * <p>The HTML tree for constant values summary currently being written.
      */
     private HtmlTree summarySection;
 
@@ -84,12 +84,12 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
 
 
     /**
-     * The set of type elements that have constant fields.
+     * <p>The set of type elements that have constant fields.
      */
     protected final Set<TypeElement> typeElementsWithConstFields;
 
     /**
-     * The set of package-group headings.
+     * <p>The set of package-group headings.
      */
     protected final Set<String> packageGroupHeadings;
 
@@ -98,7 +98,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
 
 
     /**
-     * Construct a ConstantsSummaryWriter.
+     * <p>Construct a ConstantsSummaryWriter.
      * @param configuration the configuration used in this run
      *        of the standard doclet.
      */
@@ -125,7 +125,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds the constant summary page.
+     * <p>Builds the constant summary page.
      *
      * @throws DocletException if there is a problem while building the documentation
      */
@@ -140,7 +140,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Collects the package groups that appear on the constants summary page.
+     * <p>Collects the package groups that appear on the constants summary page.
      */
     protected void collectPackageGroups() {
         packageGroupHeadings.clear();
@@ -153,7 +153,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds the summary for each documented package.
+     * <p>Builds the summary for each documented package.
      */
     protected void buildConstantSummaries() {
         packageGroupHeadings.clear();
@@ -170,7 +170,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds the header for the given package.
+     * <p>Builds the header for the given package.
      *
      * @param target the content to which the package header will be added
      */
@@ -183,7 +183,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds the summary for the current class.
+     * <p>Builds the summary for the current class.
      */
     protected void buildClassConstantSummary() {
         SortedSet<TypeElement> classes = !currentPackage.isUnnamed()
@@ -205,7 +205,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds the summary of constant members in the class.
+     * <p>Builds the summary of constant members in the class.
      *
      * @param target the content to which the table of constant members will be added
      */
@@ -214,7 +214,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return true if the given package has constant fields to document}
+     * <p>{@return true if the given package has constant fields to document}
      *
      * @param pkg   the package to be checked
      */
@@ -232,7 +232,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return true if the given class has constant fields to document}
+     * <p>{@return true if the given class has constant fields to document}
      *
      * @param typeElement the class to be checked
      */
@@ -250,7 +250,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return the abbreviated name for a package, containing the leading segments of the name}
+     * <p>{@return the abbreviated name for a package, containing the leading segments of the name}
      *
      * @param pkg the package
      */
@@ -268,17 +268,17 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builder for the table of fields with constant values.
+     * <p>Builder for the table of fields with constant values.
      */
     private class ConstantFieldBuilder {
 
         /**
-         * The type element that we are examining constants for.
+         * <p>The type element that we are examining constants for.
          */
         protected TypeElement typeElement;
 
         /**
-         * Constructs a {@code ConstantFieldBuilder}.
+         * <p>Constructs a {@code ConstantFieldBuilder}.
          * @param typeElement the type element that we are examining constants for
          */
         public ConstantFieldBuilder(TypeElement typeElement) {
@@ -286,7 +286,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
         }
 
         /**
-         * Builds the table of constants for a given class.
+         * <p>Builds the table of constants for a given class.
          *
          * @param target the content to which the table of class constants will be added
          */
@@ -298,7 +298,7 @@ public class ConstantsSummaryWriter extends HtmlDocletWriter {
         }
 
         /**
-         * {@return a set of visible constant fields for the given type}
+         * <p>{@return a set of visible constant fields for the given type}
          */
         protected SortedSet<VariableElement> members() {
             VisibleMemberTable vmt = configuration.getVisibleMemberTable(typeElement);
@@ -387,7 +387,7 @@ String label = resources.getText("doclet.Constants_Summary");
     }
 
     /**
-     * Get the type column for the constant summary table row.
+     * <p>Get the type column for the constant summary table row.
      *
      * @param member the field to be documented.
      * @return the type column of the constant table row
@@ -408,7 +408,7 @@ String label = resources.getText("doclet.Constants_Summary");
     }
 
     /**
-     * Get the name column for the constant summary table row.
+     * <p>Get the name column for the constant summary table row.
      *
      * @param member the field to be documented.
      * @return the name column of the constant table row
@@ -420,7 +420,7 @@ String label = resources.getText("doclet.Constants_Summary");
     }
 
     /**
-     * Get the value column for the constant summary table row.
+     * <p>Get the value column for the constant summary table row.
      *
      * @param member the field to be documented.
      * @return the value column of the constant table row

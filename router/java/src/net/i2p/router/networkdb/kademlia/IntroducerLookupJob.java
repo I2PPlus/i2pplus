@@ -21,7 +21,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Background maintenance job that keeps introducer RouterInfos warm in the
+ * <p>Background maintenance job that keeps introducer RouterInfos warm in the
  * local netDb.
  * <p>
  * Unreachable (U-cap) peers publish SSU2 introducers as router hashes (the
@@ -55,62 +55,62 @@ import net.i2p.util.Log;
  * @since 0.9.71+
  */
 class IntroducerLookupJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The facade running the lookups. */
+    /** <p>The facade running the lookups. */
     private final FloodfillNetworkDatabaseFacade _facade;
 
     /**
-     * Introducer hash -&gt; {last attempt time, consecutive failures}.
+     * <p>Introducer hash -&gt; {last attempt time, consecutive failures}.
      * Entries are removed on lookup success and pruned when oversized.
      */
     private final Map<Hash, long[]> _attempts = new ConcurrentHashMap<>();
 
-    /** Remote introducer searches currently in flight. */
+    /** <p>Remote introducer searches currently in flight. */
     private final AtomicInteger _inFlight = new AtomicInteger();
 
-    /** Base delay between cycles, jittered ±CYCLE_JITTER before each requeue. */
+    /** <p>Base delay between cycles, jittered ±CYCLE_JITTER before each requeue. */
     private static final long CYCLE_INTERVAL = 5 * 60 * 1000L;
-    /** Random spread added to or subtracted from the cycle delay, up to 2 minutes. */
+    /** <p>Random spread added to or subtracted from the cycle delay, up to 2 minutes. */
     private static final long CYCLE_JITTER = 2 * 60 * 1000L;
-    /** First run 8-12 minutes after startup: let the netdb fill from bootstrap first. */
+    /** <p>First run 8-12 minutes after startup: let the netdb fill from bootstrap first. */
     private static final long STARTUP_DELAY_MIN = 8 * 60 * 1000L;
-    /** Random spread of the first lookup after startup, up to 4 min. */
+    /** <p>Random spread of the first lookup after startup, up to 4 min. */
     private static final long STARTUP_DELAY_JITTER = 4 * 60 * 1000L;
     /**
-     * Wall-time budget for one cycle's query phase: lookups are issued until
+     * <p>Wall-time budget for one cycle's query phase: lookups are issued until
      * this window closes (no per-cycle count cap), and each lookup's deadline
      * is clamped to the budget left at issue time, so every query of a cycle
      * completes within ~30s of cycle start.
      */
     private static final long CYCLE_QUERY_BUDGET_MS = 30 * 1000L;
-    /** Maximum remote searches in flight during the query phase. */
+    /** <p>Maximum remote searches in flight during the query phase. */
     private static final int MAX_CONCURRENT_LOOKUPS = 4;
     /**
-     * Issue floor: IterativeSearchJob never lets the RouterInfo lookup maximum
+     * <p>Issue floor: IterativeSearchJob never lets the RouterInfo lookup maximum
      * drop below 5s, so a search with less budget left is not worth issuing.
      */
     private static final int MIN_USEFUL_TIMEOUT_MS = 2000;
-    /** Re-attempt gate while a lookup may still be in flight (fails == 0). */
+    /** <p>Re-attempt gate while a lookup may still be in flight (fails == 0). */
     private static final long MIN_RETRY_MS = 10 * 60 * 1000L;
-    /** Base backoff after a failed lookup, doubling per consecutive failure. */
+    /** <p>Base backoff after a failed lookup, doubling per consecutive failure. */
     private static final long FAIL_BACKOFF_MS = 30 * 60 * 1000L;
-    /** Longest backoff after repeated failures - 6 hours. */
+    /** <p>Longest backoff after repeated failures - 6 hours. */
     private static final long MAX_FAIL_BACKOFF_MS = 6L * 60 * 60 * 1000L;
-    /** Prune threshold for the attempts map. */
+    /** <p>Prune threshold for the attempts map. */
     private static final int ATTEMPT_MAP_MAX = 256;
     /**
-     * Introducer slots per address. Mirrors UDPAddress.MAX_INTRODUCERS,
+     * <p>Introducer slots per address. Mirrors UDPAddress.MAX_INTRODUCERS,
      * which is package-private in the transport package.
      */
     private static final int MAX_INTRO_SLOTS = 5;
-    /** Introducer relay tag option prefix ("itag0".."itag4"); required in every slot. */
+    /** <p>Introducer relay tag option prefix ("itag0".."itag4"); required in every slot. */
     private static final String PROP_INTRO_TAG_PREFIX = "itag";
-    /** SSU2 introducer router hash option prefix ("ih0".."ih4"). */
+    /** <p>SSU2 introducer router hash option prefix ("ih0".."ih4"). */
     private static final String PROP_INTRO_HASH_PREFIX = "ih";
 
     /**
-     * Constructor. Sets the staggered initial start time.
+     * <p>Constructor. Sets the staggered initial start time.
      *
      * @param ctx the router context
      * @param facade the floodfill network database facade
@@ -184,7 +184,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Record the attempt and issue one non-blocking remote RI lookup with
+     * <p>Record the attempt and issue one non-blocking remote RI lookup with
      * the given deadline (never past this cycle's query budget, never above
      * the standard adaptive RouterInfo lookup cap).
      * Success clears the tracking entry (the RI is then cached locally and
@@ -224,7 +224,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Next cycle delay: CYCLE_INTERVAL with uniform ±CYCLE_JITTER.
+     * <p>Next cycle delay: CYCLE_INTERVAL with uniform ±CYCLE_JITTER.
      *
      * @param ctx the router context supplying the random source
      * @return the delay in ms until the next lookup cycle
@@ -234,7 +234,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Bound the attempts map: drop entries whose last attempt predates the
+     * <p>Bound the attempts map: drop entries whose last attempt predates the
      * maximum possible backoff window (they would fail {@link #canAttempt(long, long[])} as
      * eligible anyway and would be recreated fresh).
      *
@@ -254,7 +254,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Whether the peer publishes the unreachable capability ('U'), i.e. it
+     * <p>Whether the peer publishes the unreachable capability ('U'), i.e. it
      * is firewalled / cannot accept unsolicited connections and therefore
      * relies on introducers for inbound connectivity.
      *
@@ -268,7 +268,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Extract SSU2 introducer router hashes ("ih0".."ih4") from the given
+     * <p>Extract SSU2 introducer router hashes ("ih0".."ih4") from the given
      * addresses. An introducer slot exists only if its required relay tag
      * option ("itag{i}") is present; SSU1-only slots (ihost/iport/ikey with
      * no "ih") carry no hash and yield nothing. Duplicates removed.
@@ -297,7 +297,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Decode an "ih{i}" option value into a Hash: Base64 of exactly 32
+     * <p>Decode an "ih{i}" option value into a Hash: Base64 of exactly 32
      * bytes, else null. Pure decision — safe for unit tests.
      *
      * @param b64 the option value, may be null
@@ -314,7 +314,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Retry backoff for an introducer whose last lookup failed {@code fails}
+     * <p>Retry backoff for an introducer whose last lookup failed {@code fails}
      * consecutive times: 0 (in flight / find pending) → {@link #MIN_RETRY_MS};
      * 1+ → {@link #FAIL_BACKOFF_MS} doubling per failure, capped at
      * {@link #MAX_FAIL_BACKOFF_MS}. Pure decision. Safe for unit tests.
@@ -336,7 +336,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Gate for issuing a lookup now: true when never attempted, or when the
+     * <p>Gate for issuing a lookup now: true when never attempted, or when the
      * elapsed time since the last attempt meets the state's backoff.
      * Pure decision — safe for unit tests.
      *
@@ -352,7 +352,7 @@ class IntroducerLookupJob extends JobImpl {
     }
 
     /**
-     * Deadline for one issued lookup: the standard adaptive RouterInfo
+     * <p>Deadline for one issued lookup: the standard adaptive RouterInfo
      * lookup cap (the same deadline peer/transit next-hop lookups get),
      * never extended past this cycle's remaining query budget, and zero
      * when too little budget remains to fund a useful search.

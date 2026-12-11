@@ -19,7 +19,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Small, stub version of PeerState2, for handling destroy acks
+ * <p>Small, stub version of PeerState2, for handling destroy acks
  * with possible tokens in them.
  * <p>
  * This is the "closing state" as defined in QUIC RFC-9000 section 10.2.1.
@@ -33,57 +33,57 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.57
  */
 class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the destroyed peer state. */
+    /** <p>Logger for the destroyed peer state. */
     private final Log _log;
-    /** The SSU transport we serve. */
+    /** <p>The SSU transport we serve. */
     private final UDPTransport _transport;
-    /** The peer's host id. */
+    /** <p>The peer's host id. */
     private final RemoteHostId _remoteHostId;
-    /** The MTU for sending to the peer. */
+    /** <p>The MTU for sending to the peer. */
     private final int _mtu;
-    /** Connection id we send with. */
+    /** <p>Connection id we send with. */
     private final long _sendConnID;
-    /** Connection id we receive with. */
+    /** <p>Connection id we receive with. */
     private final long _rcvConnID;
-    /** Next packet number to send. */
+    /** <p>Next packet number to send. */
     private final AtomicInteger _packetNumber;
-    /** ChaCha20 state for encrypting sent packets. */
+    /** <p>ChaCha20 state for encrypting sent packets. */
     private final CipherState _sendCha;
-    /** ChaCha20 state for decrypting received packets. */
+    /** <p>ChaCha20 state for decrypting received packets. */
     private final CipherState _rcvCha;
-    /** First header encryption key for sending. */
+    /** <p>First header encryption key for sending. */
     private final byte[] _sendHeaderEncryptKey1;
-    /** First header encryption key for receiving. */
+    /** <p>First header encryption key for receiving. */
     private final byte[] _rcvHeaderEncryptKey1;
-    /** Second header encryption key for sending. */
+    /** <p>Second header encryption key for sending. */
     private final byte[] _sendHeaderEncryptKey2;
-    /** Second header encryption key for receiving. */
+    /** <p>Second header encryption key for receiving. */
     private final byte[] _rcvHeaderEncryptKey2;
-    /** Bitfield of received message numbers. */
+    /** <p>Bitfield of received message numbers. */
     private final SSU2Bitfield _receivedMessages;
-    /** Timer scheduling acks and retransmits. */
+    /** <p>Timer scheduling acks and retransmits. */
     private final ACKTimer _ackTimer;
-    /** Timer killing this state when it expires. */
+    /** <p>Timer killing this state when it expires. */
     private final KillTimer _killTimer;
-    /** When the state was destroyed. */
+    /** <p>When the state was destroyed. */
     private final long _destroyedOn;
     /**
-     * Redeclares the base class field: zero means no termination ACK is owed,
+     * <p>Redeclares the base class field: zero means no termination ACK is owed,
      * nonzero is when one first became due.
      */
     protected volatile long _wantACKSendSince;
-    /** Reason code for the destroy. */
+    /** <p>Reason code for the destroy. */
     private volatile int _destroyReason;
 
-    /** Maximum lifetime of a destroyed state. */
+    /** <p>Maximum lifetime of a destroyed state. */
     private static final long MAX_LIFETIME = 2*60*1000L;
-    /** Interval between Destroyed packet retransmits. */
+    /** <p>Interval between Destroyed packet retransmits. */
     private static final long TERMINATION_RETX_TIME = 7*1000L;
 
     /**
-     * This must be called after the first termination or termination ack
+     * <p>This must be called after the first termination or termination ack
      * was sent from {@link PeerState2}, so the next packet number is correct.
      *
      * @param ctx the router context
@@ -117,7 +117,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Direct from IES2, there was never a PS2.
+     * <p>Direct from IES2, there was never a PS2.
      * Caller must send termination after creating.
      *
      * @param ctx the router context
@@ -162,7 +162,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Call at transport shutdown or cache eviction.
+     * <p>Call at transport shutdown or cache eviction.
      */
     public void kill() {
         _ackTimer.cancel();
@@ -173,19 +173,19 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
 
 
     /**
-     * The remote host ID.
+     * <p>The remote host ID.
      *
      * @return the peer's IP and port as a RemoteHostId
      */
     public RemoteHostId getRemoteHostId() { return _remoteHostId; }
     /**
-     * Whether the peer is IPv6.
+     * <p>Whether the peer is IPv6.
      *
      * @return whether IPv6
      */
     public boolean isIPv6() { return _remoteHostId.getIP().length == 16; }
     /**
-     * The peer's IP address, built from its host id.
+     * <p>The peer's IP address, built from its host id.
      *
      * @return the peer's address
      */
@@ -197,73 +197,73 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
         }
     }
     /**
-     * The remote port.
+     * <p>The remote port.
      *
      * @return the peer's UDP port
      */
     public int getRemotePort() { return _remoteHostId.getPort(); }
     /**
-     * The MTU.
+     * <p>The MTU.
      *
      * @return the maximum UDP payload size in bytes for this peer
      */
     public int getMTU() { return _mtu; }
     /**
-     * The next packet number.
+     * <p>The next packet number.
      *
      * @return the number for the next outbound packet, then increments
      */
     public long getNextPacketNumber() { return _packetNumber.getAndIncrement(); }
     /**
-     * The send connection ID.
+     * <p>The send connection ID.
      *
      * @return the send conn i d
      */
     public long getSendConnID() { return _sendConnID; }
     /**
-     * The send cipher.
+     * <p>The send cipher.
      *
      * @return the Noise cipher state for outbound packets
      */
     public CipherState getSendCipher() { return _sendCha; }
     /**
-     * The first send header encryption key.
+     * <p>The first send header encryption key.
      *
      * @return the send header encrypt key1
      */
     public byte[] getSendHeaderEncryptKey1() { return _sendHeaderEncryptKey1; }
     /**
-     * The second send header encryption key.
+     * <p>The second send header encryption key.
      *
      * @return the send header encrypt key2
      */
     public byte[] getSendHeaderEncryptKey2() { return _sendHeaderEncryptKey2; }
     /**
-     * The destroy reason.
+     * <p>The destroy reason.
      */
     public void setDestroyReason(int reason) {
         // No-op - intentionally empty
     }
     /**
-     * The received messages bitfield.
+     * <p>The received messages bitfield.
      *
      * @return the received messages
      */
     public SSU2Bitfield getReceivedMessages() { return _receivedMessages; }
     /**
-     * No-op, we don't care what was acked.
+     * <p>No-op, we don't care what was acked.
      *
      * @return null always, we don't care what was acked
      */
     public SSU2Bitfield getAckedMessages() { return null; }
     /**
-     * Track sent fragments; no-op after destruction.
+     * <p>Track sent fragments; no-op after destruction.
      */
     public void fragmentsSent(long pktNum, int length, List<PacketBuilder2.Fragment> fragments) {
         // No-op - intentionally empty
     }
     /**
-     * The flags byte.
+     * <p>The flags byte.
      *
      * @return zero, as a destroyed session sends no packets
      */
@@ -271,13 +271,13 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
 
 
     /**
-     * The inbound connection ID for this session.
+     * <p>The inbound connection ID for this session.
      *
      * @return the connection ID
      */
     long getRcvConnID() { return _rcvConnID; }
 
-    /** Keeps the state alive while a message is partially received. */
+    /** <p>Keeps the state alive while a message is partially received. */
     private synchronized void messagePartiallyReceived() {
         if (_wantACKSendSince <= 0) {
             long now = _context.clock().now();
@@ -289,7 +289,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Handle one packet received from the peer.
+     * <p>Handle one packet received from the peer.
      *
      * @param packet fully encrypted, header and body decryption will be done here
      */
@@ -298,7 +298,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Handle one packet received from the given source address.
+     * <p>Handle one packet received from the given source address.
      *
      * @param from the address the packet was received from
      * @param packet fully encrypted, header and body decryption will be done here
@@ -388,20 +388,20 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
 
 
     /**
-     * Process a received DateTime block; no-op after destruction.
+     * <p>Process a received DateTime block; no-op after destruction.
      */
     public void gotDateTime(long time) {
         // No-op - intentionally empty
     }
     /**
-     * Process a received Options block; no-op after destruction.
+     * <p>Process a received Options block; no-op after destruction.
      */
     public void gotOptions(byte[] options, boolean isHandshake) {
         // No-op - intentionally empty
     }
 
     /**
-     * Process a received RouterInfo block.
+     * <p>Process a received RouterInfo block.
      */
     public void gotRI(RouterInfo ri, boolean isHandshake, boolean flood) {
         if (_log.shouldDebug())
@@ -410,7 +410,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received RouterInfo fragment block.
+     * <p>Process a received RouterInfo fragment block.
      */
     public void gotRIFragment(byte[] data, boolean isHandshake, boolean flood, boolean isGzipped, int frag, int totalFrags) {
         if (_log.shouldDebug())
@@ -419,26 +419,26 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received Address block; no-op after destruction.
+     * <p>Process a received Address block; no-op after destruction.
      */
     public void gotAddress(byte[] ip, int port) {
         // No-op - intentionally empty
     }
     /**
-     * Process a received RelayTagRequest block; no-op after destruction.
+     * <p>Process a received RelayTagRequest block; no-op after destruction.
      */
     public void gotRelayTagRequest() {
         // No-op - intentionally empty
     }
     /**
-     * Process a received RelayTag block; no-op after destruction.
+     * <p>Process a received RelayTag block; no-op after destruction.
      */
     public void gotRelayTag(long tag) {
         // No-op - intentionally empty
     }
 
     /**
-     * Process a received RelayRequest block.
+     * <p>Process a received RelayRequest block.
      */
     public void gotRelayRequest(byte[] data) {
         if (_log.shouldDebug())
@@ -447,7 +447,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received RelayResponse block.
+     * <p>Process a received RelayResponse block.
      */
     public void gotRelayResponse(int status, byte[] data) {
         if (_log.shouldDebug())
@@ -456,7 +456,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received RelayIntro block.
+     * <p>Process a received RelayIntro block.
      */
     public void gotRelayIntro(Hash aliceHash, byte[] data) {
         if (_log.shouldDebug())
@@ -465,7 +465,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received PeerTest block.
+     * <p>Process a received PeerTest block.
      */
     public void gotPeerTest(int msg, int status, Hash h, byte[] data) {
         if (_log.shouldDebug())
@@ -474,7 +474,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received Token block.
+     * <p>Process a received Token block.
      */
     public void gotToken(long token, long expires) {
         if (_log.shouldDebug())
@@ -485,7 +485,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received I2NP block.
+     * <p>Process a received I2NP block.
      */
     public void gotI2NP(I2NPMessage msg) {
         if (_log.shouldDebug())
@@ -494,7 +494,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received Fragment block.
+     * <p>Process a received Fragment block.
      */
     public void gotFragment(byte[] data, int off, int len, long messageId, int frag, boolean isLast) {
         if (_log.shouldDebug())
@@ -503,14 +503,14 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received ACK block; no-op after destruction.
+     * <p>Process a received ACK block; no-op after destruction.
      */
     public void gotACK(long ackThru, int acks, byte[] ranges) {
         // No-op - intentionally empty
     }
 
     /**
-     * Process a received Termination block.
+     * <p>Process a received Termination block.
      */
     public void gotTermination(int reason, long count) {
         if (_log.shouldInfo()) {
@@ -535,13 +535,13 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * Process a received PathChallenge block; no-op after destruction.
+     * <p>Process a received PathChallenge block; no-op after destruction.
      */
     public void gotPathChallenge(RemoteHostId from, byte[] data) {
         // No-op - intentionally empty
     }
     /**
-     * Process a received PathResponse block; no-op after destruction.
+     * <p>Process a received PathResponse block; no-op after destruction.
      */
     public void gotPathResponse(RemoteHostId from, byte[] data) {
         // No-op - intentionally empty
@@ -549,21 +549,21 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
 
 
     /**
-     * A timer to send an ack+destroy packet.
+     * <p>A timer to send an ack+destroy packet.
      */
     private class ACKTimer extends SimpleTimer2.TimedEvent {
-        /** Delay before the next Destroyed retransmit. */
+        /** <p>Delay before the next Destroyed retransmit. */
         private long _delay = TERMINATION_RETX_TIME;
 
         /**
-         * Caller must schedule.
+         * <p>Caller must schedule.
          */
         public ACKTimer() {
             super(_context.simpleTimer2());
         }
 
         /**
-         * Schedule the ack+destroy packet.
+         * <p>Schedule the ack+destroy packet.
          */
         public void schedule() {
             // delay to implement a simple rate limit, as recommended by QUIC
@@ -571,7 +571,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
         }
 
         /**
-         * Send a termination+ack+token packet, unless acks were already sent
+         * <p>Send a termination+ack+token packet, unless acks were already sent
          * as indicated by _wantACKSendSince == 0.
          * Also does retransmission, if we were the one that sent the first termination.
          */
@@ -598,19 +598,19 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * A timer to remove us from the transport list.
+     * <p>A timer to remove us from the transport list.
      */
     private class KillTimer extends SimpleTimer2.TimedEvent {
 
         /**
-         * Caller must schedule.
+         * <p>Caller must schedule.
          */
         public KillTimer() {
             super(_context.simpleTimer2());
         }
 
         /**
-         * Remove this peer from the transport list.
+         * <p>Remove this peer from the transport list.
          */
         public void timeReached() {
             _ackTimer.cancel();
@@ -621,7 +621,7 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     }
 
     /**
-     * String representation of this destroyed peer.
+     * <p>String representation of this destroyed peer.
      */
     @Override
     public String toString() {

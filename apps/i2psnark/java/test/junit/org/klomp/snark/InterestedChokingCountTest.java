@@ -14,7 +14,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins how the count of peers waiting for an upload slot is maintained. The unchoke set the
+ * <p>Pins how the count of peers waiting for an upload slot is maintained. The unchoke set the
  * counter from a fresh scan, and the checker then added the peers it had just choked on top
  * of a scan that had already seen them, so every choke was counted twice. And when the
  * upload limit was reached the unchoke returned before the scan at all, leaving the counter
@@ -25,21 +25,21 @@ import net.i2p.I2PAppContext;
  */
 public class InterestedChokingCountTest {
 
-    /** Piece length in bytes for the fixture torrent. */
+    /** <p>Piece length in bytes for the fixture torrent. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
-    /** Pieces in the fixture torrent. */
+    /** <p>Pieces in the fixture torrent. */
     private static final int PIECES = 64;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public InterestedChokingCountTest() {}
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -66,7 +66,7 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * The fixture metainfo, rebuilt per call so each test owns its own copy.
+     * <p>The fixture metainfo, rebuilt per call so each test owns its own copy.
      *
      * @return the metainfo parsed from the fixture torrent
      * @throws Throwable on a torrent the parser rejects
@@ -76,7 +76,7 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk and no coordinator listener. The
+     * <p>A coordinator over a torrent with nothing on disk and no coordinator listener. The
      * caller must halt it to stop the checker timer.
      *
      * @param mi the metainfo to build the storage from
@@ -93,12 +93,12 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * A bandwidth listener reporting no limit, or the upload limit exceeded, so the unchoke
+     * <p>A bandwidth listener reporting no limit, or the upload limit exceeded, so the unchoke
      * can be made to take its early path on purpose.
      */
     private static class FixedBWL implements BandwidthListener {
 
-        /** Whether this listener reports snark over its upload limit. */
+        /** <p>Whether this listener reports snark over its upload limit. */
         private final boolean _overUpLimit;
 
         /**
@@ -156,7 +156,7 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * A socketless peer on the fixture torrent, with its choke and interest flags set
+     * <p>A socketless peer on the fixture torrent, with its choke and interest flags set
      * directly.
      *
      * @param mi the torrent the peer is on
@@ -179,7 +179,7 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * The count is a recount, not a running total: two passes over the same peers report the
+     * <p>The count is a recount, not a running total: two passes over the same peers report the
      * same number, where the checker's addition on top used to grow it every pass.
      *
      * @throws Throwable on fixture construction failure
@@ -208,7 +208,7 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * A peer choked earlier on this same pass is waiting for a slot like any other, so it is
+     * <p>A peer choked earlier on this same pass is waiting for a slot like any other, so it is
      * counted even though it is not eligible to be unchoked again until the next pass.
      *
      * @throws Throwable on fixture construction failure
@@ -231,7 +231,7 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * Over the upload limit the unchoke opens no slot, but it still recounts, so the count
+     * <p>Over the upload limit the unchoke opens no slot, but it still recounts, so the count
      * the choke cascade reads does not climb for as long as we stay over the limit.
      *
      * @throws Throwable on fixture construction failure
@@ -264,7 +264,7 @@ public class InterestedChokingCountTest {
     }
 
     /**
-     * A peer the pass unchoked stops being counted, and a peer that does not want anything
+     * <p>A peer the pass unchoked stops being counted, and a peer that does not want anything
      * from us was never counted at all.
      *
      * @throws Throwable on fixture construction failure

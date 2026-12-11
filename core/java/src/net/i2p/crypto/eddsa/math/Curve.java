@@ -3,33 +3,33 @@ package net.i2p.crypto.eddsa.math;
 import java.io.Serializable;
 
 /**
- * A twisted Edwards curve.
+ * <p>A twisted Edwards curve.
  * Points on the curve satisfy $-x^2 + y^2 = 1 + d x^2y^2$.
  *
  */
 public class Curve implements Serializable {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 4578920872509827L;
-    /** The finite field. */
+    /** <p>The finite field. */
     private final Field f;
-    /** The curve parameter d. */
+    /** <p>The curve parameter d. */
     private final FieldElement d;
-    /** Twice the curve parameter d. */
+    /** <p>Twice the curve parameter d. */
     private final FieldElement d2;
-    /** The square root of -1. */
+    /** <p>The square root of -1. */
     private final FieldElement I;
 
-    /** Zero p2. */
+    /** <p>Zero p2. */
     private final GroupElement zeroP2;
-    /** Zero p3. */
+    /** <p>Zero p3. */
     private final GroupElement zeroP3;
-    /** Zero p3 precomputed double. */
+    /** <p>Zero p3 precomputed double. */
     private final GroupElement zeroP3PrecomputedDouble;
-    /** Zero precomp. */
+    /** <p>Zero precomp. */
     private final GroupElement zeroPrecomp;
 
     /**
-     * Create a twisted Edwards curve.
+     * <p>Create a twisted Edwards curve.
      *
      * @param f the finite field
      * @param d the curve parameter d
@@ -50,7 +50,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * Return the field this curve is defined over.
+     * <p>Return the field this curve is defined over.
      *
      * @return the prime field, which carries q as its modulus
      */
@@ -59,7 +59,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * Return the curve parameter d.
+     * <p>Return the curve parameter d.
      *
      * @return the curve parameter d
      */
@@ -68,7 +68,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * Return twice the curve parameter d.
+     * <p>Return twice the curve parameter d.
      *
      * @return 2 * d
      */
@@ -77,7 +77,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * Return the square root of -1.
+     * <p>Return the square root of -1.
      *
      * @return the square root of -1
      */
@@ -86,7 +86,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * Return the zero element for the given representation.
+     * <p>Return the zero element for the given representation.
      *
      * @param repr the representation type
      * @return the zero element, or null if unsupported
@@ -102,7 +102,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * Create a point from an encoded representation.
+     * <p>Create a point from an encoded representation.
      *
      * @param p the encoded point
      * @param precompute whether to precompute
@@ -114,7 +114,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * The hash code of this curve.
+     * <p>The hash code of this curve.
      *
      * @return The hash code.
      */
@@ -124,7 +124,7 @@ public class Curve implements Serializable {
     }
 
     /**
-     * Whether this curve equals the given object.
+     * <p>Whether this curve equals the given object.
      *
      * @param o The object to compare.
      * @return True if equal.

@@ -8,7 +8,7 @@ package org.cybergarage.http;
 import java.net.URL;
 
 /**
- * Utility class providing HTTP protocol constants and helper methods.
+ * <p>Utility class providing HTTP protocol constants and helper methods.
  *
  * <p>This class contains commonly used HTTP protocol constants including:
  *
@@ -26,7 +26,7 @@ import java.net.URL;
  */
 public class HTTP {
     /**
-     * Constructor. The header names, status codes and URL helpers below are all
+     * <p>Constructor. The header names, status codes and URL helpers below are all
      * static, so an instance holds nothing.
      */
     public HTTP() {}
@@ -35,121 +35,121 @@ public class HTTP {
     // Constants
     ////////////////////////////////////////////////
 
-    /** Host HTTP header field name */
+    /** <p>Host HTTP header field name */
     public static final String HOST = "Host";
 
-    /** Default HTTP version string */
+    /** <p>Default HTTP version string */
     public static final String VERSION = "1.1";
-    /** HTTP/1.0 version string */
+    /** <p>HTTP/1.0 version string */
     public static final String VERSION_10 = "1.0";
-    /** HTTP/1.1 version string */
+    /** <p>HTTP/1.1 version string */
     public static final String VERSION_11 = "1.1";
 
-    /** HTTP line terminator (CR+LF) */
+    /** <p>HTTP line terminator (CR+LF) */
     public static final String CRLF = "\r\n";
-    /** Carriage return character */
+    /** <p>Carriage return character */
     public static final byte CR = '\r';
-    /** Line feed character */
+    /** <p>Line feed character */
     public static final byte LF = '\n';
-    /** Tab character */
+    /** <p>Tab character */
     public static final String TAB = "\t";
 
-    /** SOAPAction HTTP header field name */
+    /** <p>SOAPAction HTTP header field name */
     public static final String SOAP_ACTION = "SOAPAction";
 
-    /** M-SEARCH HTTP method (used by UPnP discovery) */
+    /** <p>M-SEARCH HTTP method (used by UPnP discovery) */
     public static final String M_SEARCH = "M-SEARCH";
-    /** NOTIFY HTTP method (used by UPnP eventing) */
+    /** <p>NOTIFY HTTP method (used by UPnP eventing) */
     public static final String NOTIFY = "NOTIFY";
-    /** POST HTTP method */
+    /** <p>POST HTTP method */
     public static final String POST = "POST";
-    /** GET HTTP method */
+    /** <p>GET HTTP method */
     public static final String GET = "GET";
-    /** HEAD HTTP method */
+    /** <p>HEAD HTTP method */
     public static final String HEAD = "HEAD";
-    /** SUBSCRIBE HTTP method (used by UPnP eventing) */
+    /** <p>SUBSCRIBE HTTP method (used by UPnP eventing) */
     public static final String SUBSCRIBE = "SUBSCRIBE";
-    /** UNSUBSCRIBE HTTP method (used by UPnP eventing) */
+    /** <p>UNSUBSCRIBE HTTP method (used by UPnP eventing) */
     public static final String UNSUBSCRIBE = "UNSUBSCRIBE";
 
-    /** Date HTTP header field name */
+    /** <p>Date HTTP header field name */
     public static final String DATE = "Date";
-    /** Cache-Control HTTP header field name */
+    /** <p>Cache-Control HTTP header field name */
     public static final String CACHE_CONTROL = "Cache-Control";
-    /** Cache-Control no-cache directive value */
+    /** <p>Cache-Control no-cache directive value */
     public static final String NO_CACHE = "no-cache";
-    /** Cache-Control max-age directive name */
+    /** <p>Cache-Control max-age directive name */
     public static final String MAX_AGE = "max-age";
-    /** Connection HTTP header field name */
+    /** <p>Connection HTTP header field name */
     public static final String CONNECTION = "Connection";
-    /** Connection close directive value */
+    /** <p>Connection close directive value */
     public static final String CLOSE = "close";
-    /** Keep-Alive HTTP header field name */
+    /** <p>Keep-Alive HTTP header field name */
     public static final String KEEP_ALIVE = "Keep-Alive";
-    /** Content-Type HTTP header field name */
+    /** <p>Content-Type HTTP header field name */
     public static final String CONTENT_TYPE = "Content-Type";
-    /** Charset parameter name within Content-Type */
+    /** <p>Charset parameter name within Content-Type */
     public static final String CHARSET = "charset";
-    /** Content-Length HTTP header field name */
+    /** <p>Content-Length HTTP header field name */
     public static final String CONTENT_LENGTH = "Content-Length";
-    /** Content-Language HTTP header field name */
+    /** <p>Content-Language HTTP header field name */
     public static final String CONTENT_LANGUAGE = "Content-Language";
-    /** Content-Range HTTP header field name */
+    /** <p>Content-Range HTTP header field name */
     public static final String CONTENT_RANGE = "Content-Range";
-    /** Bytes range unit value for Content-Range */
+    /** <p>Bytes range unit value for Content-Range */
     public static final String CONTENT_RANGE_BYTES = "bytes";
-    /** Range HTTP header field name */
+    /** <p>Range HTTP header field name */
     public static final String RANGE = "Range";
-    /** Transfer-Encoding HTTP header field name */
+    /** <p>Transfer-Encoding HTTP header field name */
     public static final String TRANSFER_ENCODING = "Transfer-Encoding";
-    /** Chunked transfer encoding value */
+    /** <p>Chunked transfer encoding value */
     public static final String CHUNKED = "Chunked";
-    /** Location HTTP header field name (used for redirects) */
+    /** <p>Location HTTP header field name (used for redirects) */
     public static final String LOCATION = "Location";
-    /** Server HTTP header field name */
+    /** <p>Server HTTP header field name */
     public static final String SERVER = "Server";
 
-    /** ST (Search Target) header for UPnP discovery */
+    /** <p>ST (Search Target) header for UPnP discovery */
     public static final String ST = "ST";
-    /** MX (Maximum Wait) header for UPnP discovery */
+    /** <p>MX (Maximum Wait) header for UPnP discovery */
     public static final String MX = "MX";
-    /** MAN (Mandatory Extension) header for UPnP discovery */
+    /** <p>MAN (Mandatory Extension) header for UPnP discovery */
     public static final String MAN = "MAN";
-    /** NT (Notification Type) header for UPnP eventing */
+    /** <p>NT (Notification Type) header for UPnP eventing */
     public static final String NT = "NT";
-    /** NTS (Notification Sub Type) header for UPnP eventing */
+    /** <p>NTS (Notification Sub Type) header for UPnP eventing */
     public static final String NTS = "NTS";
-    /** USN (Unique Service Name) header for UPnP discovery */
+    /** <p>USN (Unique Service Name) header for UPnP discovery */
     public static final String USN = "USN";
-    /** EXT header confirming MAN was understood */
+    /** <p>EXT header confirming MAN was understood */
     public static final String EXT = "EXT";
-    /** SID (Session ID) header for UPnP eventing */
+    /** <p>SID (Session ID) header for UPnP eventing */
     public static final String SID = "SID";
-    /** SEQ (Sequence Number) header for UPnP eventing */
+    /** <p>SEQ (Sequence Number) header for UPnP eventing */
     public static final String SEQ = "SEQ";
-    /** CALLBACK header for UPnP event subscription */
+    /** <p>CALLBACK header for UPnP event subscription */
     public static final String CALLBACK = "CALLBACK";
-    /** TIMEOUT header for UPnP event subscription */
+    /** <p>TIMEOUT header for UPnP event subscription */
     public static final String TIMEOUT = "TIMEOUT";
 
-    /** BOOTID.UPNP.ORG header for UPnP device boot ID */
+    /** <p>BOOTID.UPNP.ORG header for UPnP device boot ID */
     public static final String BOOTID_UPNP_ORG = "BOOTID.UPNP.ORG";
 
-    /** MYNAME header for UPnP device identification */
+    /** <p>MYNAME header for UPnP device identification */
     public static final String MYNAME = "MYNAME";
 
-    /** Request line delimiter (space between method, URI, version) */
+    /** <p>Request line delimiter (space between method, URI, version) */
     public static final String REQEST_LINE_DELIM = " ";
-    /** Header line delimiter (colon-space between name and value) */
+    /** <p>Header line delimiter (colon-space between name and value) */
     public static final String HEADER_LINE_DELIM = " :";
-    /** Status line delimiter (space between version, code, phrase) */
+    /** <p>Status line delimiter (space between version, code, phrase) */
     public static final String STATUS_LINE_DELIM = " ";
 
-    /** Default HTTP port */
+    /** <p>Default HTTP port */
     public static final int DEFAULT_PORT = 80;
-    /** Default chunk size in bytes (512KB) */
+    /** <p>Default chunk size in bytes (512KB) */
     public static final int DEFAULT_CHUNK_SIZE = 512 * 1024;
-    /** Default timeout in seconds */
+    /** <p>Default timeout in seconds */
     public static final int DEFAULT_TIMEOUT = 30;
 
     ////////////////////////////////////////////////
@@ -157,7 +157,7 @@ public class HTTP {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if a string represents an absolute URL.
+     * <p>Checks if a string represents an absolute URL.
      *
      * @param urlStr string to check
      * @return true if the string is a valid absolute URL, false otherwise
@@ -172,7 +172,7 @@ public class HTTP {
     }
 
     /**
-     * Extracts the host name from a URL string.
+     * <p>Extracts the host name from a URL string.
      *
      * @param urlStr URL string to extract host from
      * @return host name, or empty string if URL is invalid
@@ -187,7 +187,7 @@ public class HTTP {
     }
 
     /**
-     * Extracts the port number from a URL string. Returns default HTTP port (80) if no port is
+     * <p>Extracts the port number from a URL string. Returns default HTTP port (80) if no port is
      * specified.
      *
      * @param urlStr URL string to extract port from
@@ -205,7 +205,7 @@ public class HTTP {
     }
 
     /**
-     * Creates a request host URL from host and port.
+     * <p>Creates a request host URL from host and port.
      *
      * @param host host name or IP address
      * @param port the port to append, used as given with no default substituted
@@ -217,7 +217,7 @@ public class HTTP {
     }
 
     /**
-     * Converts a URL to a relative URL path.
+     * <p>Converts a URL to a relative URL path.
      *
      * @param urlStr URL string to convert
      * @param withParam whether to include query parameters in result
@@ -244,7 +244,7 @@ public class HTTP {
     }
 
     /**
-     * Converts a URL to a relative URL path with query parameters.
+     * <p>Converts a URL to a relative URL path with query parameters.
      *
      * @param urlStr URL string to convert
      * @return relative URL path with query parameters
@@ -254,7 +254,7 @@ public class HTTP {
     }
 
     /**
-     * Creates an absolute URL by combining base URL with relative URL.
+     * <p>Creates an absolute URL by combining base URL with relative URL.
      *
      * @param baseURLStr base URL string
      * @param relURlStr relative URL to combine with base
@@ -280,11 +280,11 @@ public class HTTP {
     // Chunk Size
     ////////////////////////////////////////////////
 
-    /** Current default chunk size for HTTP transfer operations */
+    /** <p>Current default chunk size for HTTP transfer operations */
     private static int chunkSize = DEFAULT_CHUNK_SIZE;
 
     /**
-     * Sets the default chunk size for HTTP operations.
+     * <p>Sets the default chunk size for HTTP operations.
      *
      * @param size chunk size in bytes
      */
@@ -293,7 +293,7 @@ public class HTTP {
     }
 
     /**
-     * Gets the current default chunk size for HTTP operations.
+     * <p>Gets the current default chunk size for HTTP operations.
      *
      * @return chunk size in bytes
      */

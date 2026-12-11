@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins how many peers may pull one piece at a time. The cap used to be a constant eight,
+ * <p>Pins how many peers may pull one piece at a time. The cap used to be a constant eight,
  * which is a no-op for a torrent whose pieces are one block long and a hard stop for one
  * whose pieces are thirty-two blocks long - the second case left twenty four blocks' worth
  * of willing peers unused on every end-game piece.
@@ -14,18 +14,18 @@ import org.junit.Test;
  */
 public class ParallelRequestCapDecisionTest {
 
-    /** The default request block size, {@link PeerState#PARTSIZE} as shipped. */
+    /** <p>The default request block size, {@link PeerState#PARTSIZE} as shipped. */
     private static final int PART = 16 * 1024;
 
     /**
-     * Test instance; every test calls a static decision method, so the instance carries
+     * <p>Test instance; every test calls a static decision method, so the instance carries
      * no state.
      */
     public ParallelRequestCapDecisionTest() {
     }
 
     /**
-     * A piece that is a single block cannot be shared out, so the floor is what applies -
+     * <p>A piece that is a single block cannot be shared out, so the floor is what applies -
      * the old constant behaviour for a small-piece torrent.
      */
     @Test
@@ -35,7 +35,7 @@ public class ParallelRequestCapDecisionTest {
     }
 
     /**
-     * Eight blocks is exactly the floor, the point where scaling and the constant agree.
+     * <p>Eight blocks is exactly the floor, the point where scaling and the constant agree.
      */
     @Test
     public void testAPieceOfExactlyTheFloorNumberOfBlocksIsTheFloor() {
@@ -43,7 +43,7 @@ public class ParallelRequestCapDecisionTest {
     }
 
     /**
-     * Ten blocks of work and ten peers, between the floor and the ceiling - this is the
+     * <p>Ten blocks of work and ten peers, between the floor and the ceiling - this is the
      * case the constant silently dropped two peers on.
      */
     @Test
@@ -54,7 +54,7 @@ public class ParallelRequestCapDecisionTest {
     }
 
     /**
-     * A 512 KiB piece is 32 blocks at the default part size, so the ceiling applies and
+     * <p>A 512 KiB piece is 32 blocks at the default part size, so the ceiling applies and
      * the remaining 16 blocks' worth of demand is still served by those sixteen peers.
      */
     @Test
@@ -66,7 +66,7 @@ public class ParallelRequestCapDecisionTest {
     }
 
     /**
-     * With 128 KiB blocks configured, a 128 KiB piece is one block again, so the floor
+     * <p>With 128 KiB blocks configured, a 128 KiB piece is one block again, so the floor
      * holds no matter how big the pieces are - the scaling follows blocks, not bytes.
      */
     @Test
@@ -76,7 +76,7 @@ public class ParallelRequestCapDecisionTest {
     }
 
     /**
-     * A piece length we cannot read (no metainfo yet) or a part size that makes no sense
+     * <p>A piece length we cannot read (no metainfo yet) or a part size that makes no sense
      * falls back to the floor instead of dividing by zero or inventing a huge cap.
      */
     @Test
@@ -90,7 +90,7 @@ public class ParallelRequestCapDecisionTest {
     }
 
     /**
-     * The floor stays the floor and the ceiling stays the ceiling, so the bookkeeping the
+     * <p>The floor stays the floor and the ceiling stays the ceiling, so the bookkeeping the
      * cap exists to bound cannot grow past sixteen peers per piece.
      */
     @Test

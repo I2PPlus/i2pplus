@@ -16,7 +16,7 @@ import java.util.Vector;
 import org.cybergarage.util.Debug;
 
 /**
- * Utility class for network host interface management and configuration.
+ * <p>Utility class for network host interface management and configuration.
  *
  * <p>This class provides static methods for discovering and managing network interfaces and IP
  * addresses on the local system. It supports both IPv4 and IPv6 addresses, with configurable
@@ -39,7 +39,7 @@ import org.cybergarage.util.Debug;
  */
 public class HostInterface {
     /**
-     * Constructor. The interface list is read from the static NetworkInterface
+     * <p>Constructor. The interface list is read from the static NetworkInterface
      * and InetAddress helpers below, so an instance carries no state.
      */
     public HostInterface() {}
@@ -49,15 +49,15 @@ public class HostInterface {
     ////////////////////////////////////////////////
 
     /**
-     * Whether the loopback address is treated as usable.
+     * <p>Whether the loopback address is treated as usable.
      */
     public static boolean USE_LOOPBACK_ADDR = false;
     /**
-     * USE_ONLY_IPV4_ADDR.
+     * <p>USE_ONLY_IPV4_ADDR.
      */
     public static boolean USE_ONLY_IPV4_ADDR = false;
     /**
-     * USE_ONLY_IPV6_ADDR.
+     * <p>USE_ONLY_IPV6_ADDR.
      */
     public static boolean USE_ONLY_IPV6_ADDR = false;
 
@@ -67,20 +67,20 @@ public class HostInterface {
 
     private static String ifAddress = "";
     /**
-     * IPV4_BITMASK.
+     * <p>IPV4_BITMASK.
      */
     public static final int IPV4_BITMASK = 0x0001;
     /**
-     * IPV6_BITMASK.
+     * <p>IPV6_BITMASK.
      */
     public static final int IPV6_BITMASK = 0x0010;
     /**
-     * Bit selecting addresses that belong to a local network interface.
+     * <p>Bit selecting addresses that belong to a local network interface.
      */
     public static final int LOCAL_BITMASK = 0x0100;
 
     /**
-     * Restricts interface enumeration to a single address.
+     * <p>Restricts interface enumeration to a single address.
      *
      * @param ifaddr the address of the single interface to report, empty for all
      */
@@ -89,7 +89,7 @@ public class HostInterface {
     }
 
     /**
-     * Gets the address interface enumeration has been restricted to.
+     * <p>Gets the address interface enumeration has been restricted to.
      *
      * @return the assigned interface address, or an empty string if none was assigned
      */
@@ -98,7 +98,7 @@ public class HostInterface {
     }
 
     /**
-     * True if the host has an interface worth using.
+     * <p>True if the host has an interface worth using.
      *
      * @return true if an address was assigned
      */
@@ -112,7 +112,7 @@ public class HostInterface {
 
 
     /**
-     * Whether the address is usable for a network interface,
+     * <p>Whether the address is usable for a network interface,
      * loopbacks only when they are enabled.
      *
      * @param addr the address to check
@@ -132,7 +132,7 @@ public class HostInterface {
     }
 
     /**
-     * Counts the usable host addresses the machine has.
+     * <p>Counts the usable host addresses the machine has.
      *
      * @return the number of usable host addresses across the network interfaces, or 1
      *         when a single interface has been assigned
@@ -160,7 +160,7 @@ public class HostInterface {
     }
 
     /**
-     * Collects the addresses of the selected network interfaces.
+     * <p>Collects the addresses of the selected network interfaces.
      *
      * @param ipfilter bitmask of IPV4_BITMASK, IPV6_BITMASK and LOCAL_BITMASK; with
      *                 LOCAL_BITMASK clear, loopback addresses are skipped
@@ -208,7 +208,7 @@ public class HostInterface {
     }
 
     /**
-     * Gets the usable host address at a position in the enumeration.
+     * <p>Gets the usable host address at a position in the enumeration.
      *
      * @param n the zero-based index into the enumerated usable host addresses
      * @return the address at that index, or an empty string if there are not that many
@@ -245,7 +245,7 @@ public class HostInterface {
     ////////////////////////////////////////////////
 
     /**
-     * isIPv6Address.
+     * <p>isIPv6Address.
      *
      * @param host the host name or address literal to resolve
      * @return true if host resolves to an IPv6 address
@@ -260,7 +260,7 @@ public class HostInterface {
     }
 
     /**
-     * isIPv4Address.
+     * <p>isIPv4Address.
      *
      * @param host the host name or address literal to resolve
      * @return true if host resolves to an IPv4 address
@@ -279,7 +279,7 @@ public class HostInterface {
     ////////////////////////////////////////////////
 
     /**
-     * hasIPv4Addresses.
+     * <p>hasIPv4Addresses.
      *
      * @return true if any usable host address is IPv4
      */
@@ -293,7 +293,7 @@ public class HostInterface {
     }
 
     /**
-     * hasIPv6Addresses.
+     * <p>hasIPv6Addresses.
      *
      * @return true if any usable host address is IPv6
      */
@@ -311,7 +311,7 @@ public class HostInterface {
     ////////////////////////////////////////////////
 
     /**
-     * getIPv4Address.
+     * <p>getIPv4Address.
      *
      * @return the first usable host address that is IPv4, or an empty string if
      *         there is none
@@ -326,7 +326,7 @@ public class HostInterface {
     }
 
     /**
-     * getIPv6Address.
+     * <p>getIPv6Address.
      *
      * @return the first usable host address that is IPv6, or an empty string if
      *         there is none
@@ -345,7 +345,7 @@ public class HostInterface {
     ////////////////////////////////////////////////
 
     /**
-     * Builds an absolute http URL for a host, port and path.
+     * <p>Builds an absolute http URL for a host, port and path.
      *
      * @param host the host name or address literal to place in the URL
      * @param port the TCP port number to place in the URL

@@ -9,7 +9,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests the counter behind the Tuner's cadence question: how many steps it takes
+ * <p>Tests the counter behind the Tuner's cadence question: how many steps it takes
  * on a stat window it has already acted on.
  * <p>The tuning cycle runs every 15s while the shortest bucket any rule reads is
  * a minute, so one closed window is what a step should cost and a step taken
@@ -23,11 +23,11 @@ import org.junit.Test;
  */
 public class TunerWindowReuseTest {
 
-    /** A context real enough to build a parameter's autotune state from. */
+    /** <p>A context real enough to build a parameter's autotune state from. */
     private static RouterContext _ctx;
 
     /**
-     * The parameter constructor dereferences a real {@code LogManager} and
+     * <p>The parameter constructor dereferences a real {@code LogManager} and
      * autotune file, so these tests use the same context the other Tuner tests
      * use.
      */
@@ -38,15 +38,15 @@ public class TunerWindowReuseTest {
     }
 
     /**
-     * A parameter that moves one step every cycle and reports a window stamp the
+     * <p>A parameter that moves one step every cycle and reports a window stamp the
      * test controls, so window reuse is the only variable.
      */
     private static class StampParam extends Tuner.BaseParam {
 
-        /** The close time of the window this parameter is reading. */
+        /** <p>The close time of the window this parameter is reading. */
         double _stamp = 1_000.0;
 
-        /** The value the subsystem holds. */
+        /** <p>The value the subsystem holds. */
         int _current;
 
         /**
@@ -90,7 +90,7 @@ public class TunerWindowReuseTest {
     }
 
     /**
-     * The first step is never a reuse: there is no earlier window to have read.
+     * <p>The first step is never a reuse: there is no earlier window to have read.
      */
     @Test
     public void theFirstStepIsNotAReuse() {
@@ -101,7 +101,7 @@ public class TunerWindowReuseTest {
     }
 
     /**
-     * A second step inside the same window is a reuse - the reading behind it is
+     * <p>A second step inside the same window is a reuse - the reading behind it is
      * the reading the first step already acted on.
      */
     @Test
@@ -115,7 +115,7 @@ public class TunerWindowReuseTest {
     }
 
     /**
-     * A step after the window closes is not a reuse. This is the case a pacing
+     * <p>A step after the window closes is not a reuse. This is the case a pacing
      * rule must not suppress: it is the only step that carries new evidence.
      */
     @Test
@@ -131,7 +131,7 @@ public class TunerWindowReuseTest {
     }
 
     /**
-     * A parameter whose window cannot be stamped is not counted as reusing one.
+     * <p>A parameter whose window cannot be stamped is not counted as reusing one.
      * An unreadable stamp falls back to acting, so the counter does not blame a
      * parameter for a stat that reports no coalesce time.
      */
@@ -146,7 +146,7 @@ public class TunerWindowReuseTest {
     }
 
     /**
-     * The reuse counter is a stat the console can graph, so it has to be created
+     * <p>The reuse counter is a stat the console can graph, so it has to be created
      * under the name the Tuner writes it to.
      */
     @Test
@@ -159,7 +159,7 @@ public class TunerWindowReuseTest {
     }
 
     /**
-     * JUnit creates one instance per test method; the shared context holds no
+     * <p>JUnit creates one instance per test method; the shared context holds no
      * per-test state and each test builds its own parameter and key.
      */
     public TunerWindowReuseTest() {

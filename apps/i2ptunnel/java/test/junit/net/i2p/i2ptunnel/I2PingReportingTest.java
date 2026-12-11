@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What a finished ping run reports, and what it exits with.
+ * <p>What a finished ping run reports, and what it exits with.
  *
  * <p>Measured on a live router: three pings of a destination this router hosted,
  * every attempt answered "{@code ------}" with no reason, and the process exited
@@ -23,16 +23,16 @@ import org.junit.Test;
  */
 public class I2PingReportingTest {
 
-    /** The per-ping limit used by the measured run, in ms. */
+    /** <p>The per-ping limit used by the measured run, in ms. */
     private static final long TIMEOUT = 15_000;
 
     /**
-     * Builds nothing - the decisions under test are static.
+     * <p>Builds nothing - the decisions under test are static.
      */
     public I2PingReportingTest() {
     }
 
-    /** A session that is gone is named as the cause, before anything else. */
+    /** <p>A session that is gone is named as the cause, before anything else. */
     @Test
     public void testNoSessionIsNamed() {
         String why = I2Ping.failureReason(false, true, TIMEOUT, TIMEOUT);
@@ -40,7 +40,7 @@ public class I2PingReportingTest {
     }
 
     /**
-     * A destination this router has no LeaseSet for never saw the packet leave,
+     * <p>A destination this router has no LeaseSet for never saw the packet leave,
      * which is a different finding from a destination that did not answer.
      */
     @Test
@@ -49,7 +49,7 @@ public class I2PingReportingTest {
         assertTrue(why, why.contains("LeaseSet"));
     }
 
-    /** A wait that ran to its limit says so, with the limit and its unit. */
+    /** <p>A wait that ran to its limit says so, with the limit and its unit. */
     @Test
     public void testATimeoutCarriesItsLimit() {
         String why = I2Ping.failureReason(true, true, TIMEOUT, TIMEOUT);
@@ -58,7 +58,7 @@ public class I2PingReportingTest {
     }
 
     /**
-     * A wait that came back early is not a timeout, and saying "timed out" would
+     * <p>A wait that came back early is not a timeout, and saying "timed out" would
      * send the reader looking at the wrong clock.
      */
     @Test
@@ -68,35 +68,35 @@ public class I2PingReportingTest {
         assertTrue(why, why.contains("15s"));
     }
 
-    /** Any pong at all is a success - one reply proves the path exists. */
+    /** <p>Any pong at all is a success - one reply proves the path exists. */
     @Test
     public void testOnePongIsASuccess() {
         assertEquals(0, I2Ping.exitStatus(1, 0, 1));
         assertEquals(0, I2Ping.exitStatus(1, 3, 3));
     }
 
-    /** Nothing resolved at all is a different failure from no reply. */
+    /** <p>Nothing resolved at all is a different failure from no reply. */
     @Test
     public void testNothingResolvedIsTwo() {
         assertEquals(2, I2Ping.exitStatus(0, 1, 1));
         assertEquals(2, I2Ping.exitStatus(0, 3, 3));
     }
 
-    /** Resolved but unanswered is the ping(8) "no reply" status. */
+    /** <p>Resolved but unanswered is the ping(8) "no reply" status. */
     @Test
     public void testNoReplyIsOne() {
         assertEquals(1, I2Ping.exitStatus(0, 0, 1));
         assertEquals("partly resolved stays 1", 1, I2Ping.exitStatus(0, 1, 3));
     }
 
-    /** A run that never started a session is not "nothing resolved". */
+    /** <p>A run that never started a session is not "nothing resolved". */
     @Test
     public void testNoSessionsIsNotTwo() {
         assertEquals(1, I2Ping.exitStatus(0, 0, 0));
     }
 
     /**
-     * An address written on the command line is used as-is, so this client cannot
+     * <p>An address written on the command line is used as-is, so this client cannot
      * know whether the router can route to it; a name was looked up by the router,
      * so it can. Only the second may be blamed on a missing LeaseSet.
      */

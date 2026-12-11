@@ -66,6 +66,7 @@ import org.jfree.svg.util.LinearGradientPaintKey;
 import org.jfree.svg.util.RadialGradientPaintKey;
 
 /**
+ * <p>
  * A {@code Graphics2D} implementation that creates SVG output. After rendering the graphics via the
  * {@code SVGGraphics2D}, you can retrieve an SVG element (see {@link #getSVGElement}) or an SVG
  * document (see {@link #getSVGDocument}) containing your content. <b>Usage</b><br>
@@ -110,131 +111,134 @@ import org.jfree.svg.util.RadialGradientPaintKey;
  */
 public final class SVGGraphics2D extends Graphics2D {
 
-    /** The prefix for keys used to identify clip paths. */
+    /** <p>The prefix for keys used to identify clip paths. */
     private static final String CLIP_KEY_PREFIX = "clip-";
 
-    /** The width of the drawing area. */
+    /** <p>The width of the drawing area. */
     private final int width;
 
-    /** The height of the drawing area. */
+    /** <p>The height of the drawing area. */
     private final int height;
 
-    /** The units of the drawing area. */
+    /** <p>The units of the drawing area. */
     private final SVGUnits units;
 
     /**
-     * The shape rendering property to set for the SVG element. Permitted values are "auto",
+     * <p>The shape rendering property to set for the SVG element. Permitted values are "auto",
      * "crispEdges", "geometricPrecision" and "optimizeSpeed".
      */
     private String shapeRendering = "crispEdges";
 
     /**
-     * The text rendering property for the SVG element. Permitted values are "auto",
+     * <p>The text rendering property for the SVG element. Permitted values are "auto",
      * "optimizeSpeed", "optimizeLegibility" and "geometricPrecision".
      */
     private String textRendering = "optimizeLegibility";
 
-    /** The font size units. */
+    /** <p>The font size units. */
     private SVGUnits fontSizeUnits = SVGUnits.PX;
 
-    /** Rendering hints (see SVGHints). */
+    /** <p>Rendering hints (see SVGHints). */
     private final RenderingHints hints;
 
-    /** A flag that controls whether or not the KEY_STROKE_CONTROL hint is checked. */
+    /** <p>A flag that controls whether or not the KEY_STROKE_CONTROL hint is checked. */
     private boolean checkStrokeControlHint = true;
 
-    /** The number of decimal places to use when writing the matrix values for transformations. */
+    /** <p>The number of decimal places to use when writing the matrix values for transformations. */
     // private int transformDP = 6;
     private int transformDP = 0;
 
-    /** The number of decimal places to use when writing coordinates for geometrical shapes. */
+    /** <p>The number of decimal places to use when writing coordinates for geometrical shapes. */
     // private int geometryDP = 4;
     private int geometryDP = 1;
 
-    /** The buffer that accumulates the SVG output. */
+    /** <p>The buffer that accumulates the SVG output. */
     private final StringBuilder sb;
 
     /**
+     * <p>
      * A prefix for the keys used in the DEFS element. This can be used to ensure that the keys are
      * unique when creating more than one SVG element for a single HTML page.
      */
     private String defsKeyPrefix = "";
 
     /**
+     * <p>
      * A map of all the gradients used, and the corresponding id. When generating the SVG file, all
      * the gradient paints used must be defined in the defs element.
      */
     private Map<GradientPaintKey, String> gradientPaints = new HashMap<>();
 
     /**
-     * A map of all the linear gradients used, and the corresponding id. When generating the SVG
+     * <p>A map of all the linear gradients used, and the corresponding id. When generating the SVG
      * file, all the linear gradient paints used must be defined in the defs element.
      */
     private Map<LinearGradientPaintKey, String> linearGradientPaints = new HashMap<>();
 
     /**
-     * A map of all the radial gradients used, and the corresponding id. When generating the SVG
+     * <p>A map of all the radial gradients used, and the corresponding id. When generating the SVG
      * file, all the radial gradient paints used must be defined in the defs element.
      */
     private Map<RadialGradientPaintKey, String> radialGradientPaints = new HashMap<>();
 
-    /** A list of the registered clip regions. These will be written to the DEFS element. */
+    /** <p>A list of the registered clip regions. These will be written to the DEFS element. */
     private List<String> clipPaths = new ArrayList<>();
 
     /**
-     * The filename prefix for images that are referenced rather than embedded but don't have an
+     * <p>The filename prefix for images that are referenced rather than embedded but don't have an
      * {@code href} supplied via the {@link SVGHints#KEY_IMAGE_HREF} hint.
      */
     private String filePrefix = "image-";
 
     /**
-     * The filename suffix for images that are referenced rather than embedded but don't have an
+     * <p>The filename suffix for images that are referenced rather than embedded but don't have an
      * {@code href} supplied via the {@link SVGHints#KEY_IMAGE_HREF} hint.
      */
     private String fileSuffix = ".png";
 
     /**
+     * <p>
      * A list of images that are referenced but not embedded in the SVG. After the SVG is generated,
      * the caller can make use of this list to write PNG files if they don't already exist.
      */
     private List<ImageElement> imageElements;
 
-    /** The user clip (can be null). */
+    /** <p>The user clip (can be null). */
     private Shape clip;
 
-    /** The reference for the current clip. */
+    /** <p>The reference for the current clip. */
     private String clipRef;
 
-    /** The current transform. */
+    /** <p>The current transform. */
     private AffineTransform transform = new AffineTransform();
 
-    /** The paint used for filling. */
+    /** <p>The paint used for filling. */
     private Paint paint = Color.BLACK;
 
-    /** The color used for drawing text. */
+    /** <p>The color used for drawing text. */
     private Color color = Color.BLACK;
 
-    /** The alpha composite applied to the draws. */
+    /** <p>The alpha composite applied to the draws. */
     private Composite composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f);
 
-    /** The current stroke. */
+    /** <p>The current stroke. */
     private Stroke stroke = new BasicStroke(1.0f);
 
-    /** Cached strokeStyle() result, invalidated on setStroke/setPaint/setComposite. */
+    /** <p>Cached strokeStyle() result, invalidated on setStroke/setPaint/setComposite. */
     private String strokeStyleCache;
-    /** True while the cached stroke style is current. */
+    /** <p>True while the cached stroke style is current. */
     private boolean strokeStyleCacheValid;
 
-    /** Cached getSVGFillStyle() result, invalidated on setPaint/setComposite. */
+    /** <p>Cached getSVGFillStyle() result, invalidated on setPaint/setComposite. */
     private String fillStyleCache;
-    /** True while the cached fill style is current. */
+    /** <p>True while the cached fill style is current. */
     private boolean fillStyleCacheValid;
 
-    /** When true, the next draw(Path2D) emits a glow-filtered path before the original. */
+    /** <p>When true, the next draw(Path2D) emits a glow-filtered path before the original. */
     private boolean glowEnabled;
 
     /**
-     * Enables or disables the glow effect for subsequent draw(Path2D) calls.
+     * <p>Enables or disables the glow effect for subsequent draw(Path2D) calls.
      * When enabled, a filtered copy of the path is emitted before the original,
      * creating a soft glow behind stroked lines.
      *
@@ -245,7 +249,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * When true, plot paths hold curves rather than axis-aligned segments, so the global
+     * <p>When true, plot paths hold curves rather than axis-aligned segments, so the global
      * {@code shape-rendering:crispEdges} rule is overridden for them. Curves drawn with
      * crisp edges render aliased, which defeats the point of smoothing them.
      *
@@ -257,7 +261,7 @@ public final class SVGGraphics2D extends Graphics2D {
     private boolean smoothingEnabled;
 
     /**
-     * Enables or disables smoothing antialiasing for plot paths.
+     * <p>Enables or disables smoothing antialiasing for plot paths.
      *
      * @param enabled true when the plot paths contain curves
      * @since 0.9.71
@@ -267,81 +271,84 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * The width of the SVG stroke to use when the user supplies a BasicStroke with a width of 0.0
      * (in this case the Java specification says "If width is set to 0.0f, the stroke is rendered as
      * the thinnest possible line for the target device and the antialias hint setting.")
      */
     private double zeroStrokeWidth;
 
-    /** The last font that was set. */
+    /** <p>The last font that was set. */
     private Font font = new Font("SansSerif", Font.PLAIN, 12);
 
     /**
-     * The font render context. The fractional metrics flag solves the glyph positioning issue
+     * <p>The font render context. The fractional metrics flag solves the glyph positioning issue
      * identified by Christoph Nahr:
      * http://news.kynosarges.org/2014/06/28/glyph-positioning-in-jfreesvg-orsonpdf/
      */
     private final FontRenderContext fontRenderContext = new FontRenderContext(null, false, true);
 
-    /** Maps font family names to alternates (or leaves them unchanged). */
+    /** <p>Maps font family names to alternates (or leaves them unchanged). */
     private FontMapper fontMapper;
 
-    /** The background color, used by clearRect(). */
+    /** <p>The background color, used by clearRect(). */
     private Color background = Color.BLACK;
 
-    /** A hidden image used for font metrics. */
+    /** <p>A hidden image used for font metrics. */
     private BufferedImage fmImage;
 
-    /** Graphics of the cached font metric image. */
+    /** <p>Graphics of the cached font metric image. */
     private Graphics2D fmImageG2D;
 
     /**
-     * An instance that is lazily instantiated in drawLine and then subsequently reused to avoid
+     * <p>An instance that is lazily instantiated in drawLine and then subsequently reused to avoid
      * creating a lot of garbage.
      */
     private Line2D line;
 
     /**
-     * An instance that is lazily instantiated in fillRect and then subsequently reused to avoid
+     * <p>An instance that is lazily instantiated in fillRect and then subsequently reused to avoid
      * creating a lot of garbage.
      */
     Rectangle2D rect;
 
     /**
+     * <p>
      * An instance that is lazily instantiated in draw/fillRoundRect and then subsequently reused to
      * avoid creating a lot of garbage.
      */
     private RoundRectangle2D roundRect;
 
     /**
-     * An instance that is lazily instantiated in draw/fillOval and then subsequently reused to
+     * <p>An instance that is lazily instantiated in draw/fillOval and then subsequently reused to
      * avoid creating a lot of garbage.
      */
     private Ellipse2D oval;
 
     /**
+     * <p>
      * An instance that is lazily instantiated in draw/fillArc and then subsequently reused to avoid
      * creating a lot of garbage.
      */
     private Arc2D arc;
 
     /**
-     * If the current paint is an instance of {@link GradientPaint}, this field will contain the
+     * <p>If the current paint is an instance of {@link GradientPaint}, this field will contain the
      * reference id that is used in the DEFS element for that linear gradient.
      */
     private String gradientPaintRef = null;
 
     /**
-     * The device configuration (this is lazily instantiated in the getDeviceConfiguration()
+     * <p>The device configuration (this is lazily instantiated in the getDeviceConfiguration()
      * method).
      */
     private GraphicsConfiguration deviceConfiguration;
 
-    /** A set of element IDs. */
+    /** <p>A set of element IDs. */
     private final Set<String> elementIDs;
 
     /**
-     * Creates a new instance with the specified width and height.
+     * <p>Creates a new instance with the specified width and height.
      *
      * @param width the width of the SVG element.
      * @param height the height of the SVG element.
@@ -351,7 +358,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Creates a new instance with the specified width and height in the given units.
+     * <p>Creates a new instance with the specified width and height in the given units.
      *
      * @param width the width of the SVG element.
      * @param height the height of the SVG element.
@@ -363,7 +370,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Creates a new instance with the specified width and height that will populate the supplied
+     * <p>Creates a new instance with the specified width and height that will populate the supplied
      * StringBuilder instance. This constructor is used by the {@link #create} method, but won't
      * normally be called directly by user code.
      *
@@ -377,7 +384,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Creates a new instance with the specified width and height that will populate the supplied
+     * <p>Creates a new instance with the specified width and height that will populate the supplied
      * StringBuilder instance. This constructor is used by the {@link #create} method, but won't
      * normally be called directly by user code.
      *
@@ -402,7 +409,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Creates a new instance that is a child of the supplied parent.
+     * <p>Creates a new instance that is a child of the supplied parent.
      *
      * @param parent the parent ({@code null} not permitted).
      */
@@ -432,7 +439,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the width for the SVG element, specified in the constructor. This value will be
+     * <p>Returns the width for the SVG element, specified in the constructor. This value will be
      * written to the SVG element returned by the {@link #getSVGElement} method.
      *
      * @return The width for the SVG element.
@@ -442,7 +449,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the height for the SVG element, specified in the constructor. This value will be
+     * <p>Returns the height for the SVG element, specified in the constructor. This value will be
      * written to the SVG element returned by the {@link #getSVGElement} method.
      *
      * @return The height for the SVG element.
@@ -452,6 +459,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the units for the width and height of the SVG element's viewport, as specified in the
      * constructor. The default value is {@code null}).
      *
@@ -463,6 +471,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the value of the 'shape-rendering' property that will be written to the SVG element.
      * The default value is "auto".
      *
@@ -474,7 +483,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the value of the 'shape-rendering' property that will be written to the SVG element.
+     * <p>Sets the value of the 'shape-rendering' property that will be written to the SVG element.
      * Permitted values are "auto", "crispEdges", "geometricPrecision", "inherit" and
      * "optimizeSpeed".
      *
@@ -493,6 +502,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the value of the 'text-rendering' property that will be written to the SVG element.
      * The default value is "auto".
      *
@@ -504,7 +514,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the value of the 'text-rendering' property that will be written to the SVG element.
+     * <p>Sets the value of the 'text-rendering' property that will be written to the SVG element.
      * Permitted values are "auto", "optimizeSpeed", "optimizeLegibility" and "geometricPrecision".
      *
      * @param value the new value.
@@ -521,7 +531,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the flag that controls whether or not this object will observe the {@code
+     * <p>Returns the flag that controls whether or not this object will observe the {@code
      * KEY_STROKE_CONTROL} rendering hint. The default value is {@code true}.
      *
      * @return {@code true} if the {@code KEY_STROKE_CONTROL} rendering hint is
@@ -534,7 +544,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the flag that controls whether or not this object will observe the {@code
+     * <p>Sets the flag that controls whether or not this object will observe the {@code
      * KEY_STROKE_CONTROL} rendering hint. When enabled (the default), a hint to normalise strokes
      * will write a {@code stroke-style} attribute with the value {@code crispEdges}.
      *
@@ -548,7 +558,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the prefix used for all keys in the DEFS element. The default value is {@code "_"+
+     * <p>Returns the prefix used for all keys in the DEFS element. The default value is {@code "_"+
      * String.valueOf(System.nanoTime())}.
      *
      * @return The prefix string (never {@code null}).
@@ -559,6 +569,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Sets the prefix that will be used for all keys in the DEFS element. If required, this must be
      * set immediately after construction (before any content generation methods have been called).
      *
@@ -571,7 +582,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the number of decimal places used to write the transformation matrices in the SVG
+     * <p>Returns the number of decimal places used to write the transformation matrices in the SVG
      * output. The default value is 6.
      *
      * <p>Note that there is a separate attribute to control the number of decimal places for
@@ -585,7 +596,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the number of decimal places used to write the transformation matrices in the SVG
+     * <p>Sets the number of decimal places used to write the transformation matrices in the SVG
      * output. Values in the range 1 to 10 will be used to configure a formatter to that number of
      * decimal places, for all other values we revert to the normal {@code String} conversion of
      * {@code double} primitives (approximately 16 decimals places).
@@ -601,6 +612,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the number of decimal places used to write the coordinates of geometrical shapes. The
      * default value is 2.
      *
@@ -614,6 +626,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Sets the number of decimal places used to write the coordinates of geometrical shapes in the
      * SVG output. Values in the range 1 to 10 will be used to configure a formatter to that number
      * of decimal places, for all other values we revert to the normal String conversion of double
@@ -629,6 +642,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the prefix used to generate a filename for an image that is referenced from, rather
      * than embedded in, the SVG element.
      *
@@ -640,7 +654,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the prefix used to generate a filename for any image that is referenced from the SVG
+     * <p>Sets the prefix used to generate a filename for any image that is referenced from the SVG
      * element.
      *
      * @param prefix the new prefix ({@code null} not permitted).
@@ -652,6 +666,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the suffix used to generate a filename for an image that is referenced from, rather
      * than embedded in, the SVG element.
      *
@@ -663,7 +678,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the suffix used to generate a filename for any image that is referenced from the SVG
+     * <p>Sets the suffix used to generate a filename for any image that is referenced from the SVG
      * element.
      *
      * @param suffix the new prefix ({@code null} not permitted).
@@ -675,7 +690,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the width to use for the SVG stroke when the AWT stroke specified has a zero width
+     * <p>Returns the width to use for the SVG stroke when the AWT stroke specified has a zero width
      * (the default value is {@code 0.1}). In the Java specification for {@code BasicStroke} it
      * states "If width is set to 0.0f, the stroke is rendered as the thinnest possible line for the
      * target device and the antialias hint setting." We don't have a means to implement that
@@ -689,7 +704,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the width to use for the SVG stroke when the current AWT stroke has a width of 0.0.
+     * <p>Sets the width to use for the SVG stroke when the current AWT stroke has a width of 0.0.
      *
      * @param width the new width (must be 0 or greater).
      * @since 1.9
@@ -702,7 +717,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the device configuration associated with this {@code Graphics2D}.
+     * <p>Returns the device configuration associated with this {@code Graphics2D}.
      *
      * @return The graphics configuration.
      */
@@ -715,6 +730,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Creates a new graphics object that is a copy of this graphics object (except that it has not
      * accumulated the drawing operations). Not sure yet when or why this would be useful when
      * creating SVG output. Note that the {@code fontMapper} object ({@link #getFontMapper}) is
@@ -741,7 +757,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the paint used to draw or fill shapes (or text). The default value is {@link
+     * <p>Returns the paint used to draw or fill shapes (or text). The default value is {@link
      * Color#BLACK}.
      *
      * @return The paint (never {@code null}).
@@ -753,7 +769,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the paint used to draw or fill shapes (or text). If {@code paint} is an instance of
+     * <p>Sets the paint used to draw or fill shapes (or text). If {@code paint} is an instance of
      * {@code Color}, this method will also update the current color attribute (see {@link
      * #getColor()}). If you pass {@code null} to this method, it does nothing (in accordance with
      * the JDK specification).
@@ -811,7 +827,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the foreground color. This method exists for backwards compatibility in AWT, you
+     * <p>Returns the foreground color. This method exists for backwards compatibility in AWT, you
      * should use the {@link #getPaint} method.
      *
      * @return The foreground color (never {@code null}).
@@ -823,6 +839,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Sets the foreground color. This method exists for backwards compatibility in AWT, you should
      * use the {@link #setPaint(java.awt.Paint)} method.
      *
@@ -839,6 +856,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the background color. The default value is {@link Color#BLACK}. This is used by the
      * {@link #clearRect(int, int, int, int)} method.
      *
@@ -851,6 +869,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Sets the background color. This is used by the {@link #clearRect(int, int, int, int)} method.
      * The reference implementation allows {@code null} for the background color so we allow that
      * too (but for that case, the clearRect method will do nothing).
@@ -864,7 +883,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the current composite.
+     * <p>Returns the current composite.
      *
      * @return The current composite (never {@code null}).
      * @see #setComposite(java.awt.Composite)
@@ -875,7 +894,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the composite (only {@code AlphaComposite} is handled).
+     * <p>Sets the composite (only {@code AlphaComposite} is handled).
      *
      * @param comp the composite ({@code null} not permitted).
      * @see #getComposite()
@@ -891,7 +910,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the current stroke (used when drawing shapes).
+     * <p>Returns the current stroke (used when drawing shapes).
      *
      * @return The current stroke (never {@code null}).
      * @see #setStroke(java.awt.Stroke)
@@ -902,7 +921,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the stroke that will be used to draw shapes.
+     * <p>Sets the stroke that will be used to draw shapes.
      *
      * @param s the stroke ({@code null} not permitted).
      * @see #getStroke()
@@ -917,7 +936,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the current value for the specified hint. See the {@link SVGHints} class for
+     * <p>Returns the current value for the specified hint. See the {@link SVGHints} class for
      * information about the hints that can be used with {@code SVGGraphics2D}.
      *
      * @param hintKey the hint key ({@code null} permitted, but the result will be {@code null}
@@ -931,7 +950,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the value for a hint. See the {@link SVGHints} class for information about the hints
+     * <p>Sets the value for a hint. See the {@link SVGHints} class for information about the hints
      * that can be used with this implementation.
      *
      * @param hintKey the hint key ({@code null} not permitted).
@@ -1008,6 +1027,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns a copy of the rendering hints. Modifying the returned copy will have no impact on the
      * state of this {@code Graphics2D} instance.
      *
@@ -1020,7 +1040,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the rendering hints to the specified collection.
+     * <p>Sets the rendering hints to the specified collection.
      *
      * @param hints the new set of hints ({@code null} not permitted).
      * @see #getRenderingHints()
@@ -1033,7 +1053,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Adds all the supplied rendering hints.
+     * <p>Adds all the supplied rendering hints.
      *
      * @param hints the hints ({@code null} not permitted).
      */
@@ -1046,7 +1066,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * A utility method that appends an optional element id if one is specified via the rendering
+     * <p>A utility method that appends an optional element id if one is specified via the rendering
      * hints.
      *
      * @param sb the string builder ({@code null} not permitted).
@@ -1066,6 +1086,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Draws the specified shape with the current {@code paint} and {@code stroke}. There is direct
      * handling for {@code Line2D}, {@code Rectangle2D}, {@code Ellipse2D} and {@code Path2D}. All
      * other shapes are mapped to a {@code GeneralPath} and then drawn (effectively as {@code
@@ -1202,6 +1223,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Fills the specified shape with the current {@code paint}. There is direct handling for {@code
      * Rectangle2D}, {@code Ellipse2D} and {@code Path2D}. All other shapes are mapped to a {@code
      * GeneralPath} and then filled.
@@ -1288,7 +1310,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Creates an SVG path string for the supplied Java2D path.
+     * <p>Creates an SVG path string for the supplied Java2D path.
      *
      * @param path the path ({@code null} not permitted).
      * @return An SVG path string.
@@ -1298,7 +1320,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Convert a Path2D to SVG path data without smoothing (original behavior).
+     * <p>Convert a Path2D to SVG path data without smoothing (original behavior).
      *
      * @param path the path to convert
      * @return the s v g path data raw
@@ -1385,6 +1407,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the current alpha (transparency) in the range 0.0 to 1.0. If the current composite is
      * an {@link AlphaComposite} we read the alpha value from there, otherwise this method returns
      * 1.0.
@@ -1401,7 +1424,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns an SVG color string based on the current paint. To handle {@code GradientPaint} we
+     * <p>Returns an SVG color string based on the current paint. To handle {@code GradientPaint} we
      * rely on the {@code setPaint()} method having set the {@code gradientPaintRef} attribute.
      *
      * @return An SVG color string.
@@ -1419,7 +1442,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the SVG RGB color string for the specified color.
+     * <p>Returns the SVG RGB color string for the specified color.
      *
      * @param c the color ({@code null} not permitted).
      * @return The SVG RGB color string.
@@ -1435,13 +1458,13 @@ public final class SVGGraphics2D extends Graphics2D {
         return b.toString();
     }
 
-    /** SVG name of the default stroke cap. */
+    /** <p>SVG name of the default stroke cap. */
     private static final String DEFAULT_STROKE_CAP = "butt";
-    /** SVG name of the default stroke join. */
+    /** <p>SVG name of the default stroke join. */
     private static final String DEFAULT_STROKE_JOIN = "miter";
 
     /**
-     * Returns a stroke style string based on the current stroke and alpha settings.
+     * <p>Returns a stroke style string based on the current stroke and alpha settings.
      *
      * @return A stroke style string.
      */
@@ -1523,7 +1546,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the alpha value of the current {@code paint}, or {@code 1.0f} if it is not an
+     * <p>Returns the alpha value of the current {@code paint}, or {@code 1.0f} if it is not an
      * instance of {@code Color}.
      *
      * @return The alpha value (in the range {@code 0.0} to {@code 1.0}.
@@ -1537,7 +1560,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns a fill style string based on the current paint and alpha settings.
+     * <p>Returns a fill style string based on the current paint and alpha settings.
      *
      * @return A fill style string.
      */
@@ -1555,7 +1578,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the current font used for drawing text.
+     * <p>Returns the current font used for drawing text.
      *
      * @return The current font (never {@code null}).
      * @see #setFont(java.awt.Font)
@@ -1566,7 +1589,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the font to be used for drawing text.
+     * <p>Sets the font to be used for drawing text.
      *
      * @param font the font ({@code null} is permitted but ignored).
      * @see #getFont()
@@ -1580,6 +1603,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns the font mapper (an object that optionally maps font family names to alternates). The
      * default mapper will convert Java logical font names to the equivalent SVG generic font name,
      * and leave all other font names unchanged.
@@ -1593,7 +1617,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the font mapper.
+     * <p>Sets the font mapper.
      *
      * @param mapper the font mapper ({@code null} not permitted).
      * @since 1.5
@@ -1604,7 +1628,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the font size units. The default value is {@code SVGUnits.PX}.
+     * <p>Returns the font size units. The default value is {@code SVGUnits.PX}.
      *
      * @return The font size units.
      * @since 3.4
@@ -1614,6 +1638,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Sets the font size units. In general, if this method is used it should be called immediately
      * after the {@code SVGGraphics2D} instance is created and before any content is generated.
      *
@@ -1626,7 +1651,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns a string containing font style info.
+     * <p>Returns a string containing font style info.
      *
      * @return A string containing font style info.
      */
@@ -1648,7 +1673,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the font metrics for the specified font.
+     * <p>Returns the font metrics for the specified font.
      *
      * @param f the font to measure; the metrics come from an offscreen 10x10 image.
      * @return The font metrics.
@@ -1666,7 +1691,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the font render context.
+     * <p>Returns the font render context.
      *
      * @return The font render context (never {@code null}).
      */
@@ -1676,6 +1701,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Draws a string at {@code (x, y)}. The start of the text at the baseline level will be aligned
      * with the {@code (x, y)} point. <br>
      * <br>
@@ -1693,6 +1719,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Draws a string at {@code (x, y)}. The start of the text at the baseline level will be aligned
      * with the {@code (x, y)} point. <br>
      * <br>
@@ -1748,7 +1775,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws a string of attributed characters at {@code (x, y)}. The call is delegated to {@link
+     * <p>Draws a string of attributed characters at {@code (x, y)}. The call is delegated to {@link
      * #drawString(AttributedCharacterIterator, float, float)}.
      *
      * @param iterator an iterator for the characters.
@@ -1761,7 +1788,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws a string of attributed characters at {@code (x, y)}.
+     * <p>Draws a string of attributed characters at {@code (x, y)}.
      *
      * @param iterator an iterator over the characters ({@code null} not permitted).
      * @param x the user-space x-coordinate of the text baseline origin.
@@ -1785,7 +1812,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws the specified glyph vector at the location {@code (x, y)}.
+     * <p>Draws the specified glyph vector at the location {@code (x, y)}.
      *
      * @param g the glyph vector ({@code null} not permitted).
      * @param x the user-space x-coordinate at which to place the glyph outline origin.
@@ -1797,6 +1824,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Applies the translation {@code (tx, ty)}. This call is delegated to {@link #translate(double,
      * double)}.
      *
@@ -1810,7 +1838,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Applies the translation {@code (tx, ty)}.
+     * <p>Applies the translation {@code (tx, ty)}.
      *
      * @param tx the horizontal translation in user units, applied to later drawing.
      * @param ty the vertical translation in user units, applied to later drawing.
@@ -1823,7 +1851,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Applies a rotation (anti-clockwise) about {@code (0, 0)}.
+     * <p>Applies a rotation (anti-clockwise) about {@code (0, 0)}.
      *
      * @param theta the rotation angle (in radians).
      */
@@ -1835,7 +1863,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Applies a rotation (anti-clockwise) about {@code (x, y)}.
+     * <p>Applies a rotation (anti-clockwise) about {@code (x, y)}.
      *
      * @param theta the rotation angle (in radians).
      * @param x the user-space x-coordinate of the centre of rotation.
@@ -1849,7 +1877,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Applies a scale transformation.
+     * <p>Applies a scale transformation.
      *
      * @param sx the x-scaling factor.
      * @param sy the y-scaling factor.
@@ -1862,7 +1890,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Applies a shear transformation. This is equivalent to the following call to the {@code
+     * <p>Applies a shear transformation. This is equivalent to the following call to the {@code
      * transform} method: <br>
      * <br>
      *
@@ -1879,7 +1907,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Applies this transform to the existing transform by concatenating it.
+     * <p>Applies this transform to the existing transform by concatenating it.
      *
      * @param t the transform ({@code null} not permitted).
      */
@@ -1891,7 +1919,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns a copy of the current transform.
+     * <p>Returns a copy of the current transform.
      *
      * @return A copy of the current transform (never {@code null}).
      * @see #setTransform(java.awt.geom.AffineTransform)
@@ -1902,7 +1930,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the transform.
+     * <p>Sets the transform.
      *
      * @param t the new transform ({@code null} permitted, resets to the identity transform).
      * @see #getTransform()
@@ -1918,7 +1946,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns {@code true} if the rectangle (in device space) intersects with the shape (the
+     * <p>Returns {@code true} if the rectangle (in device space) intersects with the shape (the
      * interior, if {@code onStroke} is {@code false}, otherwise the stroked outline of the shape).
      *
      * @param rect a rectangle (in device space).
@@ -1945,14 +1973,14 @@ public final class SVGGraphics2D extends Graphics2D {
         return !a1.isEmpty();
     }
 
-    /** Does nothing in this {@code SVGGraphics2D} implementation. */
+    /** <p>Does nothing in this {@code SVGGraphics2D} implementation. */
     @Override
     public void setPaintMode() {
         // do nothing
     }
 
     /**
-     * Does nothing in this {@code SVGGraphics2D} implementation.
+     * <p>Does nothing in this {@code SVGGraphics2D} implementation.
      *
      * @param c the colour to XOR with - ignored, SVG output has no XOR mode
      */
@@ -1962,7 +1990,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the bounds of the user clipping region.
+     * <p>Returns the bounds of the user clipping region.
      *
      * @return The clip bounds (possibly {@code null}).
      * @see #getClip()
@@ -1976,7 +2004,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the user clipping region. The initial default value is {@code null}.
+     * <p>Returns the user clipping region. The initial default value is {@code null}.
      *
      * @return The user clipping region (possibly {@code null}).
      * @see #setClip(java.awt.Shape)
@@ -1996,7 +2024,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the user clipping region.
+     * <p>Sets the user clipping region.
      *
      * @param shape the new user clipping region ({@code null} permitted).
      * @see #getClip()
@@ -2009,7 +2037,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Registers the clip so that we can later write out all the clip definitions in the DEFS
+     * <p>Registers the clip so that we can later write out all the clip definitions in the DEFS
      * element.
      *
      * @param clip the clip (ignored if {@code null})
@@ -2032,7 +2060,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Formats a number for a transform value.
+     * <p>Formats a number for a transform value.
      *
      * @param d the value to format
      * @return the formatted text
@@ -2042,7 +2070,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * The {@code stop-opacity} for a gradient stop, or null when the stop is opaque.
+     * <p>The {@code stop-opacity} for a gradient stop, or null when the stop is opaque.
      *
      * <p>Deliberately not {@link #transformDP(double)}: that rounds to {@link #transformDP}
      * decimal places, which is zero by default because it is a <em>coordinate</em> setting.
@@ -2068,7 +2096,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Formats a number for a geometry value.
+     * <p>Formats a number for a geometry value.
      *
      * @param d the value to format
      * @return the formatted text
@@ -2078,7 +2106,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Converts a transform to its SVG text.
+     * <p>Converts a transform to its SVG text.
      *
      * @param t the transform to convert
      * @return the SVG transform text
@@ -2101,7 +2129,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Clips to the intersection of the current clipping region and the specified shape.
+     * <p>Clips to the intersection of the current clipping region and the specified shape.
      *
      * <p>The pre-JDK 17 API specification said this method accepts a {@code null}
      * argument; <a href="https://bugs.openjdk.org/browse/JDK-6206189">JDK-6206189</a>
@@ -2131,7 +2159,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Clips to the intersection of the current clipping region and the specified rectangle.
+     * <p>Clips to the intersection of the current clipping region and the specified rectangle.
      *
      * @param x the user-space x-coordinate of the left edge of the rectangle.
      * @param y the user-space y-coordinate of the top edge of the rectangle.
@@ -2145,7 +2173,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the user clipping region to the specified rectangle.
+     * <p>Sets the user clipping region to the specified rectangle.
      *
      * @param x the user-space x-coordinate of the left edge of the new clip region.
      * @param y the user-space y-coordinate of the top edge of the new clip region.
@@ -2160,7 +2188,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws a line from {@code (x1, y1)} to {@code (x2, y2)} using the current {@code paint} and
+     * <p>Draws a line from {@code (x1, y1)} to {@code (x2, y2)} using the current {@code paint} and
      * {@code stroke}.
      *
      * @param x1 the x-coordinate of the start point.
@@ -2179,7 +2207,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Fills the specified rectangle with the current {@code paint}.
+     * <p>Fills the specified rectangle with the current {@code paint}.
      *
      * @param x the user-space x-coordinate of the left edge of the rectangle.
      * @param y the user-space y-coordinate of the top edge of the rectangle.
@@ -2193,7 +2221,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Clears the specified rectangle by filling it with the current background color. If the
+     * <p>Clears the specified rectangle by filling it with the current background color. If the
      * background color is {@code null}, this method will do nothing.
      *
      * @param x the user-space x-coordinate of the left edge of the region.
@@ -2214,7 +2242,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws a rectangle with rounded corners using the current {@code paint} and {@code stroke}.
+     * <p>Draws a rectangle with rounded corners using the current {@code paint} and {@code stroke}.
      *
      * @param x the user-space x-coordinate of the left edge of the bounding rectangle.
      * @param y the user-space y-coordinate of the top edge of the bounding rectangle.
@@ -2231,7 +2259,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Fills a rectangle with rounded corners using the current {@code paint}.
+     * <p>Fills a rectangle with rounded corners using the current {@code paint}.
      *
      * @param x the user-space x-coordinate of the left edge of the bounding rectangle.
      * @param y the user-space y-coordinate of the top edge of the bounding rectangle.
@@ -2248,6 +2276,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Draws an oval framed by the rectangle {@code (x, y, width, height)} using the current {@code
      * paint} and {@code stroke}.
      *
@@ -2264,7 +2293,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Fills an oval framed by the rectangle {@code (x, y, width, height)}.
+     * <p>Fills an oval framed by the rectangle {@code (x, y, width, height)}.
      *
      * @param x the user-space x-coordinate of the left edge of the oval's frame.
      * @param y the user-space y-coordinate of the top edge of the oval's frame.
@@ -2279,6 +2308,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Draws an arc contained within the rectangle {@code (x, y, width, height)}, starting at {@code
      * startAngle} and continuing through {@code arcAngle} degrees using the current {@code paint}
      * and {@code stroke}.
@@ -2298,6 +2328,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Fills an arc contained within the rectangle {@code (x, y, width, height)}, starting at {@code
      * startAngle} and continuing through {@code arcAngle} degrees, using the current {@code paint}.
      *
@@ -2316,7 +2347,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws the specified multi-segment line using the current {@code paint} and {@code stroke}.
+     * <p>Draws the specified multi-segment line using the current {@code paint} and {@code stroke}.
      *
      * @param xPoints the user-space x-coordinates of the vertices; only the first
      *                {@code nPoints} entries are read
@@ -2331,7 +2362,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws the specified polygon using the current {@code paint} and {@code stroke}.
+     * <p>Draws the specified polygon using the current {@code paint} and {@code stroke}.
      *
      * @param xPoints the user-space x-coordinates of the vertices; only the first
      *                {@code nPoints} entries are read
@@ -2347,7 +2378,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Fills the specified polygon using the current {@code paint}.
+     * <p>Fills the specified polygon using the current {@code paint}.
      *
      * @param xPoints the user-space x-coordinates of the vertices; only the first
      *                {@code nPoints} entries are read
@@ -2363,7 +2394,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the bytes representing a PNG format image.
+     * <p>Returns the bytes representing a PNG format image.
      *
      * @param img the image to encode ({@code null} not permitted).
      * @return The bytes representing a PNG format image.
@@ -2391,7 +2422,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws an image at the location {@code (x, y)}. Note that the {@code observer} is ignored.
+     * <p>Draws an image at the location {@code (x, y)}. Note that the {@code observer} is ignored.
      *
      * @param img the image ({@code null} permitted...method will do nothing).
      * @param x the user-space x-coordinate of the top left corner of the image.
@@ -2416,7 +2447,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws the image into the rectangle defined by {@code (x, y, w, h)}. Note that the {@code
+     * <p>Draws the image into the rectangle defined by {@code (x, y, w, h)}. Note that the {@code
      * observer} is ignored (it is not useful in this context).
      *
      * @param img the image ({@code null} permitted...draws nothing).
@@ -2504,7 +2535,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws an image at the location {@code (x, y)}. Note that the {@code observer} is ignored.
+     * <p>Draws an image at the location {@code (x, y)}. Note that the {@code observer} is ignored.
      *
      * @param img the image ({@code null} permitted...draws nothing).
      * @param x the user-space x-coordinate of the top left corner of the image.
@@ -2530,6 +2561,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Draws an image to the rectangle {@code (x, y, w, h)} (scaling it if required), first filling
      * the background with the specified color. Note that the {@code observer} is ignored.
      *
@@ -2553,7 +2585,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws part of an image (defined by the source rectangle {@code (sx1, sy1, sx2, sy2)}) into
+     * <p>Draws part of an image (defined by the source rectangle {@code (sx1, sy1, sx2, sy2)}) into
      * the destination rectangle {@code (dx1, dy1, dx2, dy2)}. Note that the {@code observer} is
      * ignored.
      *
@@ -2589,7 +2621,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws part of an image (defined by the source rectangle {@code (sx1, sy1, sx2, sy2)}) into
+     * <p>Draws part of an image (defined by the source rectangle {@code (sx1, sy1, sx2, sy2)}) into
      * the destination rectangle {@code (dx1, dy1, dx2, dy2)}. The destination rectangle is first
      * cleared by filling it with the specified {@code bgcolor}. Note that the {@code observer} is
      * ignored.
@@ -2628,7 +2660,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws the rendered image. If {@code img} is {@code null} this method does nothing.
+     * <p>Draws the rendered image. If {@code img} is {@code null} this method does nothing.
      *
      * @param img the image ({@code null} permitted).
      * @param xform the transform mapping image space to user space ({@code null} permitted).
@@ -2643,7 +2675,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws the renderable image.
+     * <p>Draws the renderable image.
      *
      * @param img the renderable image.
      * @param xform the transform mapping image space to user space ({@code null} permitted).
@@ -2655,7 +2687,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Draws an image with the specified transform. Note that the {@code observer} is ignored.
+     * <p>Draws an image with the specified transform. Note that the {@code observer} is ignored.
      *
      * @param img the image to draw ({@code null} permitted...draws nothing).
      * @param xform the transform ({@code null} permitted).
@@ -2676,6 +2708,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Draws the image resulting from applying the {@code BufferedImageOp} to the specified image at
      * the location {@code (x, y)}.
      *
@@ -2694,6 +2727,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * This method does nothing. The operation assumes that the output is in bitmap form, which is
      * not the case for SVG, so we silently ignore this method call.
      *
@@ -2709,29 +2743,29 @@ public final class SVGGraphics2D extends Graphics2D {
         // do nothing, this operation is silently ignored.
     }
 
-    /** This method does nothing, there are no resources to dispose. */
+    /** <p>This method does nothing, there are no resources to dispose. */
     @Override
     public void dispose() {
         // nothing to do
     }
 
     /**
-     * Identifies the I2P console theme for SVG post-processing. Each theme requires different
+     * <p>Identifies the I2P console theme for SVG post-processing. Each theme requires different
      * gradient fills, stroke colors, and CSS class overrides in the generated SVG output.
      */
     private enum Theme {
-        /** Dark theme — green gradient fill, yellow-green axis/stroke colors. */
+        /** <p>Dark theme — green gradient fill, yellow-green axis/stroke colors. */
         DARK,
-        /** Light theme — blue gradient fill, dark gray axis/stroke colors. */
+        /** <p>Light theme — blue gradient fill, dark gray axis/stroke colors. */
         LIGHT,
-        /** Midnight theme — blue gradient fill, lavender axis/stroke colors. */
+        /** <p>Midnight theme — blue gradient fill, lavender axis/stroke colors. */
         MIDNIGHT,
-        /** Classic theme — no gradient fill (uses inline RGB), dark gray axis/stroke colors. */
+        /** <p>Classic theme — no gradient fill (uses inline RGB), dark gray axis/stroke colors. */
         CLASSIC
     }
 
     /**
-     * Regex pattern for extracting {@code font-family} and {@code font-size} from inline
+     * <p>Regex pattern for extracting {@code font-family} and {@code font-size} from inline
      * {@code style} attributes and converting them to shorthand CSS classes. Matches any
      * {@code style} attribute containing {@code font-family:(monospace|sans-serif)} and
      * {@code font-size:(\\d+)px} in any order relative to other properties, and captures
@@ -2743,7 +2777,7 @@ public final class SVGGraphics2D extends Graphics2D {
                     "[^\"]*?font-size:(\\d+)px[^\"]*\"");
 
     /**
-     * Matches one group boundary where the group before it ends with a {@code <text>}
+     * <p>Matches one group boundary where the group before it ends with a {@code <text>}
      * and the group after it opens with one - the boundary {@link #mergeAdjacentTexts(String)}
      * considers collapsing. Group 1 is the second group's attributes.
      */
@@ -2751,13 +2785,14 @@ public final class SVGGraphics2D extends Graphics2D {
             Pattern.compile("</text></g><g([^>]*)><text");
 
     /**
+     * <p>
      * Detects the I2P console theme from the SVG content by matching background color RGB values.
      *
      * @param svg the SVG content to scan.
      * @return the detected {@link Theme}.
      */
     /**
-     * Console theme supplied by the caller, or null to infer it from the SVG.
+     * <p>Console theme supplied by the caller, or null to infer it from the SVG.
      *
      * <p>The inference reads the area fill colour, which only a filled-area graph emits, so
      * a line-only graph (a combined multi-series plot) has nothing to read and used to be
@@ -2767,7 +2802,7 @@ public final class SVGGraphics2D extends Graphics2D {
     private String themeName;
 
     /**
-     * Set the console theme, overriding inference from the SVG content.
+     * <p>Set the console theme, overriding inference from the SVG content.
      *
      * @param name one of DARK, LIGHT, MIDNIGHT or CLASSIC; null restores inference
      */
@@ -2776,7 +2811,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Detects the theme used in the SVG text.
+     * <p>Detects the theme used in the SVG text.
      *
      * @param svg the SVG text to inspect
      * @return the theme found
@@ -2806,7 +2841,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Appends theme-specific linear gradient definitions to the SVG defs block.
+     * <p>Appends theme-specific linear gradient definitions to the SVG defs block.
      * Classic theme has no gradient fill (uses inline RGB colors).
      *
      * @param theme the detected theme.
@@ -2839,7 +2874,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Appends theme-specific CSS rule overrides (major/minor grid colors, graph stroke)
+     * <p>Appends theme-specific CSS rule overrides (major/minor grid colors, graph stroke)
      * to the defs block. These are appended inside the {@code <style>} element.
      *
      * @param theme the detected theme.
@@ -2861,7 +2896,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Post-processes the raw SVG output by normalizing values, assigning CSS classes,
+     * <p>Post-processes the raw SVG output by normalizing values, assigning CSS classes,
      * merging adjacent text elements, and applying theme-specific color overrides.
      * <p>
      * The replacements are ordered to preserve element structure: common normalizations
@@ -2874,7 +2909,7 @@ public final class SVGGraphics2D extends Graphics2D {
      */
 
     /**
-     * Retag the axis container lines so the theme's {@code .axis} rule supplies their stroke.
+     * <p>Retag the axis container lines so the theme's {@code .axis} rule supplies their stroke.
      *
      * <p>Package-visible and static so the rule can be tested against the exact markup the
      * serialiser produces, at every position the stroke width can occupy. Three separate
@@ -2895,7 +2930,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Cleans up the generated SVG text.
+     * <p>Cleans up the generated SVG text.
      *
      * @param svgRaw the SVG text as generated
      * @return the text ready to write
@@ -3074,7 +3109,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Collapses a group boundary between two adjacent text elements when doing so
+     * <p>Collapses a group boundary between two adjacent text elements when doing so
      * cannot change how either one renders.
      *
      * <p>The font-class step leaves each text in a group of its own, so a run of axis
@@ -3111,7 +3146,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Consolidates consecutive SVG {@code <line>} elements that share a CSS class into a shared
+     * <p>Consolidates consecutive SVG {@code <line>} elements that share a CSS class into a shared
      * {@code <g>} group. For example, 47 consecutive {@code <line class="dash minor"/>} elements
      * become a single {@code <g class="dash minor">} wrapper. Text consolidation is handled by
      * the existing font class extraction and text merge steps in {@code postProcessSvg}.
@@ -3133,7 +3168,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Groups one run of consecutive self-closing {@code <line>} elements, breaking the run into
+     * <p>Groups one run of consecutive self-closing {@code <line>} elements, breaking the run into
      * sub-runs at every class change and wrapping each classed sub-run in a {@code <g>} of that
      * class. Sub-runs carrying no class are emitted unchanged.
      *
@@ -3173,7 +3208,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Wraps one same-class sub-run in a group of that class, or emits it untouched when it
+     * <p>Wraps one same-class sub-run in a group of that class, or emits it untouched when it
      * carries no class - an unclassed sub-run would gain nothing from an empty wrapper.
      *
      * @param cssClass the class shared by every line in {@code lines}, or null for none
@@ -3190,32 +3225,32 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Matches a single self-closing {@code <line>} element with its trailing whitespace. The
+     * <p>Matches a single self-closing {@code <line>} element with its trailing whitespace. The
      * building block of {@link #LINE_RUN_PATTERN}; splitting a run needs the elements one by one
      * so each one's class can be read.
      */
     private static final String LINE_ELEMENT_REGEX = "<line[^/]*/>\\s*";
 
     /**
-     * Matches one self-closing {@code <line>} element, used to walk a run element by element.
+     * <p>Matches one self-closing {@code <line>} element, used to walk a run element by element.
      */
     private static final Pattern LINE_ELEMENT_PATTERN = Pattern.compile(LINE_ELEMENT_REGEX);
 
     /**
-     * Matches consecutive runs of self-closing {@code <line>} elements. A run is one or more
+     * <p>Matches consecutive runs of self-closing {@code <line>} elements. A run is one or more
      * {@code <line .../>} elements with no other element types between them.
      */
     private static final Pattern LINE_RUN_PATTERN =
             Pattern.compile("(?:" + LINE_ELEMENT_REGEX + ")+");
 
     /**
-     * Extracts the CSS class name from a {@code class="..."} attribute within a line run.
+     * <p>Extracts the CSS class name from a {@code class="..."} attribute within a line run.
      */
     private static final Pattern LINE_CLASS_PATTERN =
             Pattern.compile("class=\"([^\"]+)\"");
 
     /**
-     * Returns the SVG element that has been generated by calls to this {@code Graphics2D}
+     * <p>Returns the SVG element that has been generated by calls to this {@code Graphics2D}
      * implementation.
      *
      * @return The SVG element.
@@ -3225,7 +3260,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the SVG element that has been generated by calls to this {@code Graphics2D}
+     * <p>Returns the SVG element that has been generated by calls to this {@code Graphics2D}
      * implementation, giving it the specified {@code id}. If {@code id} is {@code null}, the
      * element will have no {@code id} attribute.
      *
@@ -3238,7 +3273,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the SVG element that has been generated by calls to this {@code Graphics2D}
+     * <p>Returns the SVG element that has been generated by calls to this {@code Graphics2D}
      * implementation, giving it the specified {@code id}. If {@code id} is {@code null}, the
      * element will have no {@code id} attribute. This method also allows for a {@code viewBox} to
      * be defined, along with the settings that handle scaling.
@@ -3383,7 +3418,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns an SVG document (this contains the content returned by the {@link #getSVGElement}
+     * <p>Returns an SVG document (this contains the content returned by the {@link #getSVGElement}
      * method, prepended with the required document header).
      *
      * @return An SVG document.
@@ -3395,7 +3430,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns the list of image elements that have been referenced in the SVG output but not
+     * <p>Returns the list of image elements that have been referenced in the SVG output but not
      * embedded. If the image files don't already exist, you can use this list as the basis for
      * creating the image files.
      *
@@ -3407,7 +3442,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns a new set containing the element IDs that have been used in output so far.
+     * <p>Returns a new set containing the element IDs that have been used in output so far.
      *
      * @return The element IDs.
      * @since 1.5
@@ -3417,6 +3452,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns an element to represent a linear gradient. All the linear gradients that are used get
      * written to the DEFS element in the SVG.
      *
@@ -3457,6 +3493,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns an element to represent a linear gradient. All the linear gradients that are used get
      * written to the DEFS element in the SVG.
      *
@@ -3494,6 +3531,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Returns an element to represent a radial gradient. All the radial gradients that are used get
      * written to the DEFS element in the SVG.
      *
@@ -3545,7 +3583,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Returns a clip path reference for the current user clip. This is written out on all SVG
+     * <p>Returns a clip path reference for the current user clip. This is written out on all SVG
      * elements that draw or fill shapes or text.
      *
      * @return A clip path reference.
@@ -3566,7 +3604,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the attributes of the reusable {@link Rectangle2D} object that is used by the {@link
+     * <p>Sets the attributes of the reusable {@link Rectangle2D} object that is used by the {@link
      * SVGGraphics2D#drawRect(int, int, int, int)} and {@link SVGGraphics2D#fillRect(int, int, int,
      * int)} methods.
      *
@@ -3584,7 +3622,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the attributes of the reusable {@link RoundRectangle2D} object that is used by the
+     * <p>Sets the attributes of the reusable {@link RoundRectangle2D} object that is used by the
      * {@link #drawRoundRect(int, int, int, int, int, int)} and {@link #fillRoundRect(int, int, int,
      * int, int, int)} methods.
      *
@@ -3604,6 +3642,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
+     * <p>
      * Sets the attributes of the reusable {@link Arc2D} object that is used by {@link #drawArc(int,
      * int, int, int, int, int)} and {@link #fillArc(int, int, int, int, int, int)} methods.
      *
@@ -3623,7 +3662,7 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * Sets the attributes of the reusable {@link Ellipse2D} object that is used by the {@link
+     * <p>Sets the attributes of the reusable {@link Ellipse2D} object that is used by the {@link
      * #drawOval(int, int, int, int)} and {@link #fillOval(int, int, int, int)} methods.
      *
      * @param x the user-space x-coordinate of the left edge of the oval's frame.

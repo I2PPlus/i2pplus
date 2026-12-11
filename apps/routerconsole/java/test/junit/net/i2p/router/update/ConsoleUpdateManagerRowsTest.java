@@ -22,7 +22,7 @@ import net.i2p.update.UpdateTask;
 import net.i2p.update.UpdateType;
 
 /**
- * Tests the pure row merge and dot mapping of
+ * <p>Tests the pure row merge and dot mapping of
  * {@link ConsoleUpdateManager#buildItemRows} and
  * {@link ConsoleUpdateManager#buildWorkerRows}: items merge across the
  * installed / downloaded / available maps with the most advanced stage
@@ -33,7 +33,7 @@ import net.i2p.update.UpdateType;
 public class ConsoleUpdateManagerRowsTest {
 
     /**
-     * Runs the row-building checks; it holds no state.
+     * <p>Runs the row-building checks; it holds no state.
      *
      * @since 0.9.72+
      */
@@ -90,7 +90,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * An item that is only installed, with nothing downloaded or available, is one row
+     * <p>An item that is only installed, with nothing downloaded or available, is one row
      * carrying the installed version and a dash where the available one would go.
      */
     @Test
@@ -109,7 +109,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * An item that is installed and also available is one row, not two: the status says
+     * <p>An item that is installed and also available is one row, not two: the status says
      * Available, both versions are shown, and the dot turns yellow.
      */
     @Test
@@ -129,7 +129,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * A download in progress outranks the available update for the same item: one row,
+     * <p>A download in progress outranks the available update for the same item: one row,
      * status Downloaded, a blue dot, and the reason it has not installed stays in the
      * available column.
      */
@@ -148,7 +148,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * Null for any of the four inputs reads as an empty map, and the result is an empty
+     * <p>Null for any of the four inputs reads as an empty map, and the result is an empty
      * row list rather than a null one.
      */
     @Test
@@ -158,7 +158,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * Rows come back ordered by display name through a collator, so a plugin named api
+     * <p>Rows come back ordered by display name through a collator, so a plugin named api
      * precedes the news feed and both precede zzzot.
      */
     @Test
@@ -175,7 +175,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * A 13-digit version string is a build date and is reformatted as one; any other
+     * <p>A 13-digit version string is a build date and is reformatted as one; any other
      * version is echoed exactly as the feed wrote it.
      */
     @Test
@@ -193,7 +193,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * A registered checker is Active only while a task of its own type and method is
+     * <p>A registered checker is Active only while a task of its own type and method is
      * running; with nothing running it is Idle and its dot is grey.
      */
     @Test
@@ -218,7 +218,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * An updater is Active when the downloaders map names it as the owner of a running
+     * <p>An updater is Active when the downloaders map names it as the owner of a running
      * task, and its dot is green.
      */
     @Test
@@ -238,7 +238,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * A registered post-processor has no state to report: its status is a dash, its role
+     * <p>A registered post-processor has no state to report: its status is a dash, its role
      * is PostProcessor, and its type column carries the file type it handles.
      */
     @Test
@@ -255,7 +255,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * Worker rows are ordered by role, then by class: Checker, then PostProcessor, then
+     * <p>Worker rows are ordered by role, then by class: Checker, then PostProcessor, then
      * Updater, whichever order they were registered in.
      */
     @Test
@@ -276,7 +276,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * A worker's version column carries the installed version recorded for its type, so
+     * <p>A worker's version column carries the installed version recorded for its type, so
      * the row cross-references the item it updates.
      */
     @Test
@@ -292,7 +292,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * An item with no id of its own is named for its type, and the sort follows that
+     * <p>An item with no id of its own is named for its type, and the sort follows that
      * readable name rather than the enum.
      */
     @Test
@@ -310,7 +310,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * Every update type has exactly one readable name, and it is the one the console
+     * <p>Every update type has exactly one readable name, and it is the one the console
      * shows wherever the type appears.
      */
     @Test
@@ -331,7 +331,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * The method column names the update methods of the checkers registered for that type,
+     * <p>The method column names the update methods of the checkers registered for that type,
      * sorted, and a dash for a type nobody registered a checker for.
      */
     @Test
@@ -354,7 +354,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * Both sections render in one table under the same seven-column header, with the status
+     * <p>Both sections render in one table under the same seven-column header, with the status
      * last as a coloured dot whose tooltip carries the state.
      */
     @Test
@@ -383,7 +383,7 @@ public class ConsoleUpdateManagerRowsTest {
     }
 
     /**
-     * A version string arrives from the update feed and a constraint is appended to it
+     * <p>A version string arrives from the update feed and a constraint is appended to it
      * verbatim, so both are remote text, and the status word is written into a quoted
      * tooltip. None of them may open a tag of its own or close the attribute it sits in.
      */

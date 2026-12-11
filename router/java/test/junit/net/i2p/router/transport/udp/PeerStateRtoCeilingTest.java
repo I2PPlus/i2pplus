@@ -18,7 +18,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Whether the retransmit ceiling the Tuner picks sits above the latency of the
+ * <p>Whether the retransmit ceiling the Tuner picks sits above the latency of the
  * peers it governs.
  *
  * <p>The ceiling is one global number and peer latencies are a spread. Tuned
@@ -36,17 +36,17 @@ import org.junit.Test;
 public class PeerStateRtoCeilingTest {
 
     /**
-     * JUnit creates one instance per test method; the peers are built per case
+     * <p>JUnit creates one instance per test method; the peers are built per case
      * because each carries its own latency sample.
      */
     public PeerStateRtoCeilingTest() {
     }
 
-    /** The context the peers read their clock and their MTU from. */
+    /** <p>The context the peers read their clock and their MTU from. */
     private static RouterContext _ctx;
 
     /**
-     * Grabs the context the peer cases assume, so a run with no router context
+     * <p>Grabs the context the peer cases assume, so a run with no router context
      * skips rather than fails.
      */
     @BeforeClass
@@ -55,7 +55,7 @@ public class PeerStateRtoCeilingTest {
     }
 
     /**
-     * The RFC 2988 estimate: the smoothed RTT plus four deviations. A peer's
+     * <p>The RFC 2988 estimate: the smoothed RTT plus four deviations. A peer's
      * first sample seeds the deviation at half the RTT, so one sample of 1s
      * yields an estimate of 3s, and that is the number a 3s ceiling is level
      * with - not the 1s RTT the Tuner's average-based floor is built from.
@@ -67,7 +67,7 @@ public class PeerStateRtoCeilingTest {
     }
 
     /**
-     * A peer with no latency sample has no estimate, so it must not drag the
+     * <p>A peer with no latency sample has no estimate, so it must not drag the
      * worst-peer figure up or count as clamped - a freshly built peer is not
      * evidence about the ceiling.
      */
@@ -78,7 +78,7 @@ public class PeerStateRtoCeilingTest {
     }
 
     /**
-     * A large deviation is shifted left, so the estimate is computed in long
+     * <p>A large deviation is shifted left, so the estimate is computed in long
      * arithmetic and saturates rather than wrapping negative - a wrapped value
      * would read as the lowest latency in the set.
      */
@@ -89,7 +89,7 @@ public class PeerStateRtoCeilingTest {
     }
 
     /**
-     * The aggregate reports where the slowest peer's own estimate sits and how
+     * <p>The aggregate reports where the slowest peer's own estimate sits and how
      * many peers the ceiling is holding under it. With the ceiling at the 3s the
      * ladder walks it to, a peer sampled at 2s RTT is clamped and a peer at 500ms
      * is not, and the two counts are what a tuner needs to move the ceiling.
@@ -112,7 +112,7 @@ public class PeerStateRtoCeilingTest {
     }
 
     /**
-     * Raise the ceiling to the tail and the clamp count goes to zero while the
+     * <p>Raise the ceiling to the tail and the clamp count goes to zero while the
      * fast peer's own timer is untouched - which is why raising the ceiling is
      * nearly free: a peer retransmits on its own estimate, and the ceiling only
      * ever binds the slow ones.
@@ -135,7 +135,7 @@ public class PeerStateRtoCeilingTest {
     }
 
     /**
-     * No peers means no aggregate, and the caller reads that as "no data" rather
+     * <p>No peers means no aggregate, and the caller reads that as "no data" rather
      * than as zeros - a zero would look like a healthy transport with no tail.
      */
     @Test
@@ -145,7 +145,7 @@ public class PeerStateRtoCeilingTest {
     }
 
     /**
-     * Builds one outbound peer carrying a single RTT sample, the state a peer
+     * <p>Builds one outbound peer carrying a single RTT sample, the state a peer
      * reaches the first time an ACK comes back.
      *
      * @param rtt the RTT to seed the peer with, in ms

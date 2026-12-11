@@ -11,7 +11,7 @@ import org.cybergarage.upnp.device.*;
 import org.cybergarage.xml.*;
 
 /**
- * Represents a UPnP event notification request.
+ * <p>Represents a UPnP event notification request.
  *
  * <p>This class extends SOAPRequest to handle GENA (General Event Notification Architecture) NOTIFY
  * messages sent by UPnP devices to inform subscribers about state variable changes. It manages the
@@ -34,11 +34,11 @@ import org.cybergarage.xml.*;
  * @since 1.0
  */
 public class NotifyRequest extends SOAPRequest {
-    /** Element name for the event namespace declaration. */
+    /** <p>Element name for the event namespace declaration. */
     private static final String XMLNS = "e";
-    /** Element name for one property in the set. */
+    /** <p>Element name for one property in the set. */
     private static final String PROPERTY = "property";
-    /** Element name wrapping the property set. */
+    /** <p>Element name wrapping the property set. */
     private static final String PROPERTYSET = "propertyset";
 
     ////////////////////////////////////////////////
@@ -46,12 +46,12 @@ public class NotifyRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Creates an empty GENA notification request.
+     * <p>Creates an empty GENA notification request.
      */
     public NotifyRequest() {}
 
     /**
-     * Creates a notification request whose headers come from a received NOTIFY.
+     * <p>Creates a notification request whose headers come from a received NOTIFY.
      *
      * @param httpReq the received NOTIFY request supplying the headers to parse
      */
@@ -64,7 +64,7 @@ public class NotifyRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the notification type header.
+     * <p>Sets the notification type header.
      *
      * @param value the event notification type to send, normally {@link NT#EVENT}
      */
@@ -77,7 +77,7 @@ public class NotifyRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the notification sub-type header.
+     * <p>Sets the notification sub-type header.
      *
      * @param value the notification sub-type to send, {@link NTS#PROPCHANGE} for a
               property change and {@link NTS#ALIVE} or {@link NTS#BYEBYE} for an advertisement
@@ -91,7 +91,7 @@ public class NotifyRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the subscription identifier, adding the required {@code uuid:} prefix.
+     * <p>Sets the subscription identifier, adding the required {@code uuid:} prefix.
      *
      * @param id the subscription identifier to send, wrapped in the
               {@code uuid:} prefix the SID header requires
@@ -101,7 +101,7 @@ public class NotifyRequest extends SOAPRequest {
     }
 
     /**
-     * Gets the subscription identifier with its {@code uuid:} prefix stripped.
+     * <p>Gets the subscription identifier with its {@code uuid:} prefix stripped.
      *
      * @return the bare subscription identifier with the {@code uuid:} prefix
      *         stripped, or "" when the request carries no SID header
@@ -115,7 +115,7 @@ public class NotifyRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the event sequence number, wrapping it at 32 bits.
+     * <p>Sets the event sequence number, wrapping it at 32 bits.
      *
      * @param value the event sequence number to send, which wraps
               at 32 bits as the GENA specification requires
@@ -125,7 +125,7 @@ public class NotifyRequest extends SOAPRequest {
     }
 
     /**
-     * Gets the event sequence number from the header.
+     * <p>Gets the event sequence number from the header.
      *
      * @return the event sequence number from the header, or 0 when absent or
      *         not parseable as a decimal integer
@@ -139,7 +139,7 @@ public class NotifyRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Fills in the NOTIFY method, URI, headers and property set for one change.
+     * <p>Fills in the NOTIFY method, URI, headers and property set for one change.
      *
      * @param sub the subscriber to notify, supplying the delivery URL,
               host, port, path, subscription identifier and event counter
@@ -172,7 +172,7 @@ public class NotifyRequest extends SOAPRequest {
     }
 
     /**
-     * Builds the propertyset element holding one named value.
+     * <p>Builds the propertyset element holding one named value.
      *
      * @param varName the state variable's name
      * @param value the new value
@@ -195,7 +195,7 @@ public class NotifyRequest extends SOAPRequest {
     }
 
     /**
-     * Reads a Property element out of a variable node.
+     * <p>Reads a Property element out of a variable node.
      *
      * @param varNode the variable node to read, null yields an empty property
      * @return the property, never null but empty if there was nothing to read
@@ -213,7 +213,7 @@ public class NotifyRequest extends SOAPRequest {
     }
 
     /**
-     * Reads the changed variables carried in the notification body.
+     * <p>Reads the changed variables carried in the notification body.
      *
      * @return the changed variables carried in the body, or an empty list when
      *         the request has no envelope or no properties to report

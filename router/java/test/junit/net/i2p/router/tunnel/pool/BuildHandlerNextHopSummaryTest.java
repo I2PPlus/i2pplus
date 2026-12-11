@@ -18,7 +18,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests the next-hop contact outcome summary added to {@link BuildHandler}.
+ * <p>Tests the next-hop contact outcome summary added to {@link BuildHandler}.
  *
  * The failure this covers was invisible: 42% of handled inbound builds hit the
  * hop-contact timeout, but the only record was one DEBUG line per event, so an
@@ -34,14 +34,14 @@ import static org.mockito.Mockito.when;
 public class BuildHandlerNextHopSummaryTest {
 
     /**
-     * JUnit fixture object; every test here drives static state of
+     * <p>JUnit fixture object; every test here drives static state of
      * {@link BuildHandler}, so the instance carries no state.
      */
     public BuildHandlerNextHopSummaryTest() {
     }
 
     /**
-     * Start each test from zeroed counters and an unseeded summary window -
+     * <p>Start each test from zeroed counters and an unseeded summary window -
      * the counters are static, so a test that ran first would otherwise feed
      * this one's summary line.
      */
@@ -50,7 +50,7 @@ public class BuildHandlerNextHopSummaryTest {
         BuildHandler.resetNextHopOutcomes();
     }
 
-    /** The summary must state the timeout rate against handled requests. */
+    /** <p>The summary must state the timeout rate against handled requests. */
     @Test
     public void summaryReportsTimeoutPercentage() {
         // 42% unanswered: the rate observed in production.
@@ -61,7 +61,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * The denominator is replied+timedOut, not all outcomes: "dropped" is a
+     * <p>The denominator is replied+timedOut, not all outcomes: "dropped" is a
      * rejection we made, not a peer that failed to answer, so including it
      * would understate the real unanswered rate.
      */
@@ -72,21 +72,21 @@ public class BuildHandlerNextHopSummaryTest {
                    withDrops.contains("100 handled") && withDrops.contains("(50%)"));
     }
 
-    /** A sustained high rate must call itself out, since that is the alarm. */
+    /** <p>A sustained high rate must call itself out, since that is the alarm. */
     @Test
     public void highRateIsFlagged() {
         assertTrue(">=20% must warn about unreachable peers",
                    BuildHandler.nextHopSummaryText(new long[] {10, 5, 0}, 60_000).contains("unreachable"));
     }
 
-    /** A healthy rate must not cry wolf. */
+    /** <p>A healthy rate must not cry wolf. */
     @Test
     public void lowRateIsNotFlagged() {
         assertFalse("low rate must not warn",
                     BuildHandler.nextHopSummaryText(new long[] {100, 2, 1}, 60_000).contains("unreachable"));
     }
 
-    /** No traffic means no division by zero and no bogus percentage. */
+    /** <p>No traffic means no division by zero and no bogus percentage. */
     @Test
     public void emptyCountsAreSafe() {
         String s = BuildHandler.nextHopSummaryText(new long[] {0, 0, 0}, 300_000);
@@ -94,7 +94,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * Exactly at the flag threshold the summary stays quiet. The rate is
+     * <p>Exactly at the flag threshold the summary stays quiet. The rate is
      * timedOut/(replied+timedOut), so 20% needs 20 unanswered per 80 answered,
      * not 20 per 100 — 20/120 is 17%.
      */
@@ -107,7 +107,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * Counting must accumulate into the right buckets.
+     * <p>Counting must accumulate into the right buckets.
      *
      * <p>Every call passes the log and the clock, never a counting-only
      * variant.  That is the regression this pins: the first version of the
@@ -128,7 +128,7 @@ public class BuildHandlerNextHopSummaryTest {
         assertEquals(1, c[2]);
     }
 
-    /** An out-of-range outcome must be ignored, not corrupt a bucket. */
+    /** <p>An out-of-range outcome must be ignored, not corrupt a bucket. */
     @Test
     public void invalidOutcomeIsIgnored() {
         BuildHandler.countNextHopOutcome(-1, null, 0);
@@ -138,7 +138,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * The dropped bucket must be reachable from production, not only from a
+     * <p>The dropped bucket must be reachable from production, not only from a
      * test.  A bucket nothing writes to always reads zero, which looks like a
      * healthy router and hides the rejections entirely. So assert the source
      * actually records the two drop paths we care about.
@@ -159,7 +159,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * The summary is rate limited: a burst of events must not produce a log
+     * <p>The summary is rate limited: a burst of events must not produce a log
      * line each. With a null log nothing is emitted, but the counters still
      * accumulate so the next real summary sees the full burst.
      */
@@ -174,14 +174,14 @@ public class BuildHandlerNextHopSummaryTest {
 
     // ---------------- the summary covers its own window ----------------
 
-    /** A clock well past the epoch: a window start of 0 is also the "unseeded" marker. */
+    /** <p>A clock well past the epoch: a window start of 0 is also the "unseeded" marker. */
     private static final long T0 = 1_000_000L;
 
-    /** One summary interval, the interval the line claims to cover. */
+    /** <p>One summary interval, the interval the line claims to cover. */
     private static final long WINDOW = BuildHandler.NEXT_HOP_SUMMARY_INTERVAL_MS;
 
     /**
-     * A WARN log that keeps every line written to it.
+     * <p>A WARN log that keeps every line written to it.
      *
      * @param lines list the captured lines are appended to
      * @return the mock, already answering shouldWarn() yes
@@ -194,7 +194,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * The counts on a line labelled "in 5m" must be the counts of that 5
+     * <p>The counts on a line labelled "in 5m" must be the counts of that 5
      * minutes, not the router's lifetime totals.
      *
      * <p>This was the defect: the counters were never advanced past the
@@ -241,7 +241,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * Taking a window advances the baseline, so the same event is never
+     * <p>Taking a window advances the baseline, so the same event is never
      * reported by two summaries.
      */
     @Test
@@ -259,7 +259,7 @@ public class BuildHandlerNextHopSummaryTest {
     }
 
     /**
-     * A window longer than the interval - no outcome for a while, then one
+     * <p>A window longer than the interval - no outcome for a while, then one
      * that triggers the summary - must label the real elapsed time and cover
      * exactly the counts in it.
      */

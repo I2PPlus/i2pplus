@@ -17,7 +17,7 @@ import net.i2p.data.PrivateKey;
 import net.i2p.data.PublicKey;
 
 /**
- * Round trip plus the small-subgroup / out-of-range y rejection added to
+ * <p>Round trip plus the small-subgroup / out-of-range y rejection added to
  * decrypt(): y must lie strictly between 1 and p-1 before any DH work,
  * closing the static-key parity oracle of y = p-1.
  */
@@ -29,7 +29,7 @@ public class ElGamalEngineTest {
     private static final int KEY_BYTES = 256;
 
     /**
-     * Big-endian, zero-padded (or trimmed) to exactly len bytes.
+     * <p>Big-endian, zero-padded (or trimmed) to exactly len bytes.
      *
      * @param v the BigInteger to encode
      * @param len the exact output length in bytes
@@ -67,7 +67,7 @@ public class ElGamalEngineTest {
         assertArrayEquals(data, dec);
     }
 
-    /** y = 0 is rejected. */
+    /** <p>y = 0 is rejected. */
     @Test
     public void testRejectYZero() {
         Object[] keys = makeKeys();
@@ -76,7 +76,7 @@ public class ElGamalEngineTest {
         assertNull(ctx.elGamalEngine().decrypt(enc, (PrivateKey) keys[1]));
     }
 
-    /** y = 1 is rejected. */
+    /** <p>y = 1 is rejected. */
     @Test
     public void testRejectYOne() {
         Object[] keys = makeKeys();
@@ -86,7 +86,7 @@ public class ElGamalEngineTest {
         assertNull(ctx.elGamalEngine().decrypt(enc, (PrivateKey) keys[1]));
     }
 
-    /** y = p-1 (order 2, the parity oracle) is rejected. */
+    /** <p>y = p-1 (order 2, the parity oracle) is rejected. */
     @Test
     public void testRejectYPm1() {
         Object[] keys = makeKeys();
@@ -98,7 +98,7 @@ public class ElGamalEngineTest {
         assertNull(ctx.elGamalEngine().decrypt(enc, (PrivateKey) keys[1]));
     }
 
-    /** y = p exactly (out of range) is rejected. */
+    /** <p>y = p exactly (out of range) is rejected. */
     @Test
     public void testRejectYGeP() {
         Object[] keys = makeKeys();
@@ -109,7 +109,7 @@ public class ElGamalEngineTest {
         assertNull(ctx.elGamalEngine().decrypt(enc, (PrivateKey) keys[1]));
     }
 
-    /** A random tamper of the y half still decrypts to null, no exception. */
+    /** <p>A random tamper of the y half still decrypts to null, no exception. */
     @Test
     public void testTamperedYStillNull() {
         Object[] keys = makeKeys();
@@ -119,7 +119,7 @@ public class ElGamalEngineTest {
     }
 
     /**
-     * encrypt() permits an empty payload, so the smallest well-formed masked
+     * <p>encrypt() permits an empty payload, so the smallest well-formed masked
      * value is 1 + 32 bytes and decrypt() must return a zero-length array
      * rather than null. Pins payloadLen == 0 as the boundary, which is the
      * smallest value the guard in decrypt() accepts.

@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * What the inbound message distributor says about a clove it unwraps.
+ * <p>What the inbound message distributor says about a clove it unwraps.
  *
  * <p>The LeaseSet line ran at info once per LeaseSet - 3,335 records in an
  * 18-minute ring - under the label "Sent to", which said neither that the
@@ -23,27 +23,27 @@ import net.i2p.data.Hash;
 public class InboundMessageDistributorLineTest {
 
     /**
-     * Runs the cases. The helpers under test are static and hold nothing, so no
+     * <p>Runs the cases. The helpers under test are static and hold nothing, so no
      * distributor or clove is needed.
      */
     public InboundMessageDistributorLineTest() {
     }
 
-    /** A hash whose bytes are all one value, so its rendering is predictable. */
+    /** <p>A hash whose bytes are all one value, so its rendering is predictable. */
     private static Hash hash(byte b) {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = b;}
         return new Hash(data);
     }
 
-    /** The netdb key the store message carries. */
+    /** <p>The netdb key the store message carries. */
     private static final Hash KEY = hash((byte) 1);
 
-    /** The client whose tunnel the clove came down. */
+    /** <p>The client whose tunnel the clove came down. */
     private static final Hash CLIENT = hash((byte) 2);
 
     /**
-     * A LeaseSet down a client tunnel names the key and the client, both as
+     * <p>A LeaseSet down a client tunnel names the key and the client, both as
      * bracketed eight-character base32 hashes, and says what happened to it.
      */
     @Test
@@ -57,7 +57,7 @@ public class InboundMessageDistributorLineTest {
     }
 
     /**
-     * One of our own exploratory tunnels is named as what it is. The stored
+     * <p>One of our own exploratory tunnels is named as what it is. The stored
      * nickname for that distributor is the internal marker "NULL/EXPL", which a
      * reader at 3am takes for a fault.
      */
@@ -70,7 +70,7 @@ public class InboundMessageDistributorLineTest {
     }
 
     /**
-     * A RouterInfo store reads the same way, and says which store it is - the
+     * <p>A RouterInfo store reads the same way, and says which store it is - the
      * two lines are not interchangeable.
      */
     @Test
@@ -85,7 +85,7 @@ public class InboundMessageDistributorLineTest {
     }
 
     /**
-     * The brackets on these lines are only ever around hashes - a message id or
+     * <p>The brackets on these lines are only ever around hashes - a message id or
      * a type in brackets reads as a broken link in the console log view.
      */
     @Test
@@ -98,7 +98,7 @@ public class InboundMessageDistributorLineTest {
     }
 
     /**
-     * The tunnel label is one value, not a label with a hash glued to it without
+     * <p>The tunnel label is one value, not a label with a hash glued to it without
      * a separator, so the linkifier sees the hash on its own.
      */
     @Test

@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Request the router look up the dest for a hash
+ * <p>Request the router look up the dest for a hash
  * or a host. Replaces DestLookupMessage. Do not send to routers
  * older than 0.9.11.
  *
@@ -23,42 +23,42 @@ import java.io.InputStream;
  */
 public class HostLookupMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type number of a host or hash lookup request.
+     * <p>I2CP message type number of a host or hash lookup request.
      */
     public static final int MESSAGE_TYPE = 38;
 
-    /** Id matching the reply to the request. */
+    /** <p>Id matching the reply to the request. */
     private long _reqID;
-    /** How long the router may take, in ms. */
+    /** <p>How long the router may take, in ms. */
     private long _timeout;
-    /** What kind of lookup to perform. */
+    /** <p>What kind of lookup to perform. */
     private int _lookupType;
-    /** The hash to look up, for hash lookups. */
+    /** <p>The hash to look up, for hash lookups. */
     private Hash _hash;
-    /** The host name to look up, for name lookups. */
+    /** <p>The host name to look up, for name lookups. */
     private String _host;
-    /** The session that asked for the lookup. */
+    /** <p>The session that asked for the lookup. */
     private SessionId _sessionId;
 
     /**
-     * Lookup type value asking for the Destination behind a hash.
+     * <p>Lookup type value asking for the Destination behind a hash.
      */
     public static final int LOOKUP_HASH = 0;
     /**
-     * Lookup type value asking for the HostName behind a Destination.
+     * <p>Lookup type value asking for the HostName behind a Destination.
      */
     public static final int LOOKUP_HOST = 1;
 
-    /** Largest id that fits on the wire. */
+    /** <p>Largest id that fits on the wire. */
     private static final long MAX_INT = (1L << 32) - 1;
 
     /**
-     * Creates a lookup request with no target, type or session set.
+     * <p>Creates a lookup request with no target, type or session set.
      */
     public HostLookupMessage() {}
 
     /**
-     * Session id.
+     * <p>Session id.
      * @param id the session id
      * @param h the hash to look up
      * @param reqID 0 to 2**32 - 1
@@ -76,7 +76,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session id.
+     * <p>Session id.
      * @param id the session id
      * @param host the hostname to look up
      * @param reqID 0 to 2**32 - 1
@@ -94,7 +94,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session making the lookup request.
+     * <p>Session making the lookup request.
      * @return the session id, null until set or read
      */
     public SessionId getSessionId() {
@@ -102,7 +102,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -112,7 +112,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the request ID.
+     * <p>Gets the request ID.
      *
      * @return 0 to 2**32 - 1
      */
@@ -121,7 +121,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the lookup timeout.
+     * <p>Gets the lookup timeout.
      *
      * @return ms 1 to 2**32 - 1
      */
@@ -130,7 +130,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * The lookup type selector.
+     * <p>The lookup type selector.
      *
      * @return 0 (hash) or 1 (host)
      */
@@ -139,7 +139,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the hash for hash-type lookups.
+     * <p>Gets the hash for hash-type lookups.
      *
      * @return only valid if lookup type == 0
      */
@@ -148,7 +148,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the hostname for host-type lookups.
+     * <p>Gets the hostname for host-type lookups.
      *
      * @return only valid if lookup type == 1
      */
@@ -157,7 +157,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -182,7 +182,7 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -214,14 +214,14 @@ public class HostLookupMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports this message as a host lookup request.
+     * <p>Reports this message as a host lookup request.
      * @return {@link #MESSAGE_TYPE}, 38
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

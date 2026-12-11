@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The retry decision for a LeaseSet request the client's I2CP queue refused.
+ * <p>The retry decision for a LeaseSet request the client's I2CP queue refused.
  * <p>
  * A full queue is not a dead client, so the request is retried with a growing
  * wait. The wait is a requeue of the job rather than a sleep, because the job
@@ -21,16 +21,16 @@ import org.junit.Test;
 public class LeaseRequestRetryDecisionTest {
 
     /**
-     * How long a LeaseSet request waits for the client, the value
+     * <p>How long a LeaseSet request waits for the client, the value
      * {@code ClientManager} passes in (private there). The retry sequence has to
      * fit inside it to be worth making.
      */
     private static final long REQUEST_TIMEOUT = 60 * 1000L;
 
-    /** Runs the decision; it holds no state. */
+    /** <p>Runs the decision; it holds no state. */
     public LeaseRequestRetryDecisionTest() {}
 
-    /** The wait grows with the attempt number: 2s, 4s, 6s, 8s by default. */
+    /** <p>The wait grows with the attempt number: 2s, 4s, 6s, 8s by default. */
     @Test
     public void theWaitGrowsWithTheAttempt() {
         assertEquals(2000, RequestLeaseSetJob.retryDelay(1000, 1));
@@ -39,7 +39,7 @@ public class LeaseRequestRetryDecisionTest {
         assertEquals(8000, RequestLeaseSetJob.retryDelay(1000, 4));
     }
 
-    /** An attempt number below one still waits like the first retry. */
+    /** <p>An attempt number below one still waits like the first retry. */
     @Test
     public void attemptNumbersBelowOneStillWait() {
         assertEquals(RequestLeaseSetJob.retryDelay(1000, 1), RequestLeaseSetJob.retryDelay(1000, 0));
@@ -47,7 +47,7 @@ public class LeaseRequestRetryDecisionTest {
     }
 
     /**
-     * The whole default retry sequence fits inside the request timeout. A retry
+     * <p>The whole default retry sequence fits inside the request timeout. A retry
      * the request's own timeout check would have beaten buys nothing, so the
      * configured waits and attempt count have to stay inside that window.
      */
@@ -61,13 +61,13 @@ public class LeaseRequestRetryDecisionTest {
                    total < REQUEST_TIMEOUT);
     }
 
-    /** Attempts remain and the retry would run before the request expires. */
+    /** <p>Attempts remain and the retry would run before the request expires. */
     @Test
     public void aRetryInsideTheBudgetIsWorthwhile() {
         assertTrue(RequestLeaseSetJob.retryWorthwhile(1, 5, 2000, 10000, 60000));
     }
 
-    /** The configured attempt count is a hard limit. */
+    /** <p>The configured attempt count is a hard limit. */
     @Test
     public void theLastAttemptIsTheLast() {
         assertFalse(RequestLeaseSetJob.retryWorthwhile(5, 5, 2000, 10000, 60000));
@@ -75,7 +75,7 @@ public class LeaseRequestRetryDecisionTest {
     }
 
     /**
-     * A retry that would land at or after the request's own expiration is only a
+     * <p>A retry that would land at or after the request's own expiration is only a
      * delay - the request has been failed by then - and the boundary is strict.
      */
     @Test
@@ -85,7 +85,7 @@ public class LeaseRequestRetryDecisionTest {
     }
 
     /**
-     * A wait an operator sets large is cut off by the deadline rather than
+     * <p>A wait an operator sets large is cut off by the deadline rather than
      * stretching the retries past the request's lifetime: with a 20-second base
      * wait, the first retry still fits and the second does not.
      */

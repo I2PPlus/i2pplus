@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the one line a check pass reports, and with it the rule that lets the pass stay
+ * <p>Pins the one line a check pass reports, and with it the rule that lets the pass stay
  * quiet. The checker runs every {@link PeerCoordinator#CHECK_PERIOD} whatever else is
  * happening, and it used to print its tally on every pass: 2,647 lines in a four hour
  * window, nearly all of them repeating the last. The pass now compares its line against
@@ -18,12 +18,12 @@ import org.junit.Test;
 public class CheckerPassLineTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public CheckerPassLineTest() {}
 
     /**
-     * Two passes with the same numbers produce the same line, which is what lets the
+     * <p>Two passes with the same numbers produce the same line, which is what lets the
      * second one stay unprinted.
      */
     @Test
@@ -33,7 +33,7 @@ public class CheckerPassLineTest {
     }
 
     /**
-     * Every number the pass reports moves the line when it moves, so a pass that has
+     * <p>Every number the pass reports moves the line when it moves, so a pass that has
      * anything new to say is never mistaken for one that has not.
      */
     @Test
@@ -48,7 +48,7 @@ public class CheckerPassLineTest {
     }
 
     /**
-     * A pass that choked nobody and is within its slots carries no second line - the
+     * <p>A pass that choked nobody and is within its slots carries no second line - the
      * two abnormal states are reported only when they happen.
      */
     @Test
@@ -62,7 +62,7 @@ public class CheckerPassLineTest {
     }
 
     /**
-     * The line leads with the event and points the arrow at what it counted, and every
+     * <p>The line leads with the event and points the arrow at what it counted, and every
      * count names what it counts - the form the logging guide requires of a tally.
      */
     @Test

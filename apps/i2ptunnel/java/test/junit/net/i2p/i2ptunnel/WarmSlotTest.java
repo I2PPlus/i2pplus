@@ -16,7 +16,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the request-scoped warm-socket state machine: generation
+ * <p>Unit tests for the request-scoped warm-socket state machine: generation
  * tagging of attempts, idempotent teardown, wrong-destination discard, and
  * exactly-once permit release along every exit path.
  */
@@ -32,7 +32,7 @@ public class WarmSlotTest {
     private static final int PORT = 80;
     private static final int OTHER_PORT = 443;
 
-    /** Permits the slot handed back, in order. */
+    /** <p>Permits the slot handed back, in order. */
     private final List<Hash> _released = new ArrayList<Hash>();
     private final WarmSlot _slot = new WarmSlot(h -> _released.add(h));
 
@@ -277,7 +277,7 @@ public class WarmSlotTest {
     }
 
     /**
-     * Mock I2PSocket whose close() increments the supplied counter.
+     * <p>Mock I2PSocket whose close() increments the supplied counter.
      *
      * @param closes counter of close() calls
      * @return the proxy socket

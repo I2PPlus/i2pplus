@@ -26,7 +26,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.VersionComparator;
 
 /**
- * RefreshRoutersJob performs router info refresh operations periodically.
+ * <p>RefreshRoutersJob performs router info refresh operations periodically.
  * <p>
  * After startup, refetches router infos, prioritizing floodfill routers,
  * to keep the network database fresh and healthy. This class tries to balance
@@ -35,26 +35,26 @@ import net.i2p.util.VersionComparator;
  * @since 0.8.9
  */
 class RefreshRoutersJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The facade whose routers are refreshed. */
+    /** <p>The facade whose routers are refreshed. */
     private final FloodfillNetworkDatabaseFacade _facade;
     /**
-     * The routers still to visit this cycle, highest-value first. A deque, not
+     * <p>The routers still to visit this cycle, highest-value first. A deque, not
      * an ArrayList: the job drains from the head a few at a time, and
      * {@code ArrayList.remove(0)} shifts every remaining element - up to the
      * whole netdb - on each visit.
      */
     private Deque<Hash> _routers;
 
-    /** How long to wait before restarting a stalled refresh - 1 minute. */
+    /** <p>How long to wait before restarting a stalled refresh - 1 minute. */
     private long _restartDelayMs = 60 * 1000L;
 
-    /** Shared instance, for the jitter and delays below. */
+    /** <p>Shared instance, for the jitter and delays below. */
     private static final Random _random = new Random();
 
     /**
-     * Stores the network database and the log the refresh runs under.
+     * <p>Stores the network database and the log the refresh runs under.
      *
      * @param ctx the router context
      * @param facade the network database the job refetches router infos through
@@ -66,7 +66,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue and the logs,
      *         "Refresh NetDb Routers"
@@ -77,7 +77,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Entry point for the job execution.
+     * <p>Entry point for the job execution.
      * Performs checks and delegates detailed router refresh logic.
      */
     @Override
@@ -103,7 +103,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Checks if conditions are suitable for running the refresh job.
+     * <p>Checks if conditions are suitable for running the refresh job.
      * @return whether run job
      */
     private boolean shouldRunJob() {
@@ -115,7 +115,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Logs job suspension reasons if not running.
+     * <p>Logs job suspension reasons if not running.
      */
     private void logSuspendedReason() {
         RouterContext ctx = getContext();
@@ -126,7 +126,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Score a peer for refresh priority.
+     * <p>Score a peer for refresh priority.
      * Higher score = refresh sooner (high-value peers first).
      *
      * @param peer the router to score from its RouterInfo in the local NetDb
@@ -153,7 +153,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Initializes the router list with floodfill routers sorted first,
+     * <p>Initializes the router list with floodfill routers sorted first,
      * then all other routers sorted by performance score.
      */
     private void initializeRouterListIfNeeded() {
@@ -171,7 +171,7 @@ class RefreshRoutersJob extends JobImpl {
             }
             Collections.sort(nonFloodfills, new Comparator<Hash>() {
                 /**
-                 * Compare two routers by precomputed refresh score, highest first.
+                 * <p>Compare two routers by precomputed refresh score, highest first.
                  */
                 public int compare(Hash a, Hash b) {
                     int sa = scores.getOrDefault(a, 0);
@@ -191,7 +191,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Adjust _restartDelayMs based on known router count and uptime.
+     * <p>Adjust _restartDelayMs based on known router count and uptime.
      */
     private void adjustRestartDelayBasedOnNetDbCount() {
         int netDbCount = getContext().netDb().getKnownRouters();
@@ -206,7 +206,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Logs completion message when refresh cycle finishes.
+     * <p>Logs completion message when refresh cycle finishes.
      */
     private void logRefreshCompletion() {
         int netDbCount = getContext().netDb().getKnownRouters();
@@ -220,7 +220,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Processes the next router(s) in the list to determine whether to refresh their info.
+     * <p>Processes the next router(s) in the list to determine whether to refresh their info.
      * Processes up to {@code router.refreshBatchSize} routers (default 5) per invocation for faster coverage.
      * @since 0.9.70
      */
@@ -249,7 +249,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Determines whether to refresh the given router info.
+     * <p>Determines whether to refresh the given router info.
      * Includes checks for age, version, capabilities, and context properties.
      *
      * @param ri the router info whose age and capabilities are examined
@@ -287,7 +287,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Returns the router age threshold in milliseconds for refresh decision.
+     * <p>Returns the router age threshold in milliseconds for refresh decision.
      *
      * @param uninteresting true for a router flagged unreachable, low bandwidth, or old version
      * @param refreshUninteresting the router.refreshUninteresting property, true to refresh those
@@ -318,7 +318,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Performs the router refresh operation by calling the facade search with proper timeout.
+     * <p>Performs the router refresh operation by calling the facade search with proper timeout.
      *
      * @param routerHash the router to look up again
      * @param ri its current router info, used for the reverse DNS lookup and the log line
@@ -369,7 +369,7 @@ class RefreshRoutersJob extends JobImpl {
     }
 
     /**
-     * Schedules the next run of the job with randomized delay.
+     * <p>Schedules the next run of the job with randomized delay.
      * Delay depends on router count, system load, and configured properties.
      */
     private void scheduleNextRunRandom() {
@@ -423,18 +423,18 @@ class RefreshRoutersJob extends JobImpl {
         }
     }
 
-    /** Disconnects a router whose refresh has stalled. */
+    /** <p>Disconnects a router whose refresh has stalled. */
     private class Disconnector extends SimpleTimer2.TimedEvent {
-        /** The router to disconnect. */
+        /** <p>The router to disconnect. */
         private final Hash h;
         /**
-         * Force a disconnect for the peer on refresh timeout.
+         * <p>Force a disconnect for the peer on refresh timeout.
          *
          * @param h the peer to disconnect if its refresh does not finish in time
          */
         public Disconnector(Hash h) {super(getContext().simpleTimer2()); this.h = h;}
         /**
-         * Disconnect the peer when the refresh timeout is reached.
+         * <p>Disconnect the peer when the refresh timeout is reached.
          */
         public void timeReached() {getContext().commSystem().forceDisconnect(h, "Routers refresh timeout");}
     }

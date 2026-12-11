@@ -7,17 +7,17 @@ import net.i2p.util.Log;
 import org.eclipse.jetty.server.Server;
 
 /**
- * Stop all plugins that are installed and running.
+ * <p>Stop all plugins that are installed and running.
  *
  * @since 0.7.13
  */
 class PluginStopper extends PluginStarter {
 
-    /** The webapp server being stopped. */
+    /** <p>The webapp server being stopped. */
     private final Server _server;
 
     /**
-     * Remembers the jetty server whose plugins are to be stopped.
+     * <p>Remembers the jetty server whose plugins are to be stopped.
      *
      * @param ctx the router context the plugin starter works against
      * @param server the jetty server whose running plugins are to be stopped
@@ -28,7 +28,7 @@ class PluginStopper extends PluginStarter {
     }
 
     /**
-     * Stops every running plugin.
+     * <p>Stops every running plugin.
      */
     @Override
     public void run() {
@@ -36,7 +36,7 @@ class PluginStopper extends PluginStarter {
     }
 
     /**
-     * Stop all running plugins
+     * <p>Stop all running plugins
      * <p>
      * this shouldn't throw anything.
      */

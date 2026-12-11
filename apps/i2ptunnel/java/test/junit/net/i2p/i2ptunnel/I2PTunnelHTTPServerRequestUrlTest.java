@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The request-line-to-log-string helper. The request line is entirely
+ * <p>The request-line-to-log-string helper. The request line is entirely
  * attacker-controlled, and extractRequestUrl() used to call substring(0, 12) on
  * any host merely containing "b32.i2p" - so a request for "/b32.i2p", 8
  * characters, aborted the eepsite handler with StringIndexOutOfBoundsException.
@@ -16,11 +16,11 @@ import org.junit.Test;
  */
 public class I2PTunnelHTTPServerRequestUrlTest {
 
-    /** A full base32 address: 52 characters of hash followed by the marker. */
+    /** <p>A full base32 address: 52 characters of hash followed by the marker. */
     private static final String FULL_B32 =
         "abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrstu.b32.i2p";
 
-    /** The crash: a short host that still contains the marker. */
+    /** <p>The crash: a short host that still contains the marker. */
     @Test
     public void testShortB32MarkerDoesNotThrow() {
         assertNotNull(I2PTunnelHTTPServer.extractRequestUrl("GET /b32.i2p HTTP/1.1"));
@@ -28,14 +28,14 @@ public class I2PTunnelHTTPServerRequestUrlTest {
         assertNotNull(I2PTunnelHTTPServer.extractRequestUrl("GET /a/b32.i2p HTTP/1.1"));
     }
 
-    /** A full address is shortened to its first 12 characters. */
+    /** <p>A full address is shortened to its first 12 characters. */
     @Test
     public void testFullB32AddressIsTruncated() {
         String out = I2PTunnelHTTPServer.extractRequestUrl("GET " + FULL_B32 + " HTTP/1.1");
         assertEquals(FULL_B32.substring(0, 12) + "...b32.i2p", out);
     }
 
-    /** Exactly at the truncation length it still shortens rather than throwing. */
+    /** <p>Exactly at the truncation length it still shortens rather than throwing. */
     @Test
     public void testBoundaryAtTruncationLength() {
         String url = "abcde" + "b32.i2p";   // 12 characters
@@ -44,7 +44,7 @@ public class I2PTunnelHTTPServerRequestUrlTest {
                      I2PTunnelHTTPServer.extractRequestUrl("GET " + url + " HTTP/1.1"));
     }
 
-    /** One short of the truncation length: returned as-is, no exception. */
+    /** <p>One short of the truncation length: returned as-is, no exception. */
     @Test
     public void testBelowTruncationLengthReturnedAsIs() {
         String url = "abcd" + "b32.i2p";    // 11 characters
@@ -52,7 +52,7 @@ public class I2PTunnelHTTPServerRequestUrlTest {
         assertEquals(url, I2PTunnelHTTPServer.extractRequestUrl("GET " + url + " HTTP/1.1"));
     }
 
-    /** Missing or empty headers fall back to the placeholder. */
+    /** <p>Missing or empty headers fall back to the placeholder. */
     @Test
     public void testMissingHeaders() {
         assertEquals("Unknown request", I2PTunnelHTTPServer.extractRequestUrl(null));
@@ -60,7 +60,7 @@ public class I2PTunnelHTTPServerRequestUrlTest {
         assertEquals("Unknown request", I2PTunnelHTTPServer.extractRequestUrl("GET"));
     }
 
-    /** An over-long URL is capped, so the log line stays bounded. */
+    /** <p>An over-long URL is capped, so the log line stays bounded. */
     @Test
     public void testLongUrlIsCapped() {
         StringBuilder sb = new StringBuilder("/");
@@ -72,7 +72,7 @@ public class I2PTunnelHTTPServerRequestUrlTest {
     }
 
     /**
-     * A battery of hostile request lines: none may throw, none may return null.
+     * <p>A battery of hostile request lines: none may throw, none may return null.
      */
     @Test
     public void testHostileInputsNeverThrowOrNull() {
@@ -102,7 +102,7 @@ public class I2PTunnelHTTPServerRequestUrlTest {
     }
 
     /**
-     * With a path suffix the host is the joined string, so the shortening keeps
+     * <p>With a path suffix the host is the joined string, so the shortening keeps
      * the first 12 characters of that and drops the rest. Pinned because it is
      * what the log shows, not because 12 is a natural boundary.
      */

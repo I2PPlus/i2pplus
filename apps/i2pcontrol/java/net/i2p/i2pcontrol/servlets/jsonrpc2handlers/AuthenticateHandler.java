@@ -31,22 +31,22 @@ import net.i2p.util.Log;
  */
 
 /**
- * JSON-RPC handler for authentication requests.
+ * <p>JSON-RPC handler for authentication requests.
  * Processes authentication and token generation for I2PControl API access.
  */
 public class AuthenticateHandler implements RequestHandler {
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(AuthenticateHandler.class);
-    /** Arguments the request must carry. */
+    /** <p>Arguments the request must carry. */
     private static final String[] requiredArgs = {"Password", "API"};
-    /** Reads the request's arguments. */
+    /** <p>Reads the request's arguments. */
     private final JSONRPC2Helper _helper;
-    /** Issues the token on success. */
+    /** <p>Issues the token on success. */
     private final SecurityManager _secMan;
 
     /**
-     * Binds the reply helper and the token-issuing security manager.
+     * <p>Binds the reply helper and the token-issuing security manager.
      * @param helper resolves the localized strings and version data used in the reply
      * @param secMan issues and tracks the authentication tokens
      */
@@ -56,7 +56,7 @@ public class AuthenticateHandler implements RequestHandler {
     }
 
     /**
-     * Method names this handler services.
+     * <p>Method names this handler services.
      *
      * @return method names handled by this handler
      */
@@ -65,7 +65,7 @@ public class AuthenticateHandler implements RequestHandler {
         return new String[] {"Authenticate"};
     }
 
-    /** Process an Authenticate request */
+    /** <p>Process an Authenticate request */
     @Override
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
         if (req.getMethod().equals("Authenticate")) {
@@ -101,7 +101,7 @@ public class AuthenticateHandler implements RequestHandler {
     }
 
     /**
-     * Validate the provided I2PControl API version against the ones supported by I2PControl.
+     * <p>Validate the provided I2PControl API version against the ones supported by I2PControl.
      *
      * @param api the API version value from the request
      * @return null if the version is supported, an error otherwise

@@ -28,7 +28,7 @@ import net.i2p.I2PAppContext;
 class SchedulerConnecting extends SchedulerImpl {
 
     /**
-     * Passes the context on to the shared scheduler base.
+     * <p>Passes the context on to the shared scheduler base.
      *
      * @param ctx the I2P app context supplying the clock and logger
      */
@@ -37,7 +37,7 @@ class SchedulerConnecting extends SchedulerImpl {
     }
 
     /**
-     * Accept connections where the SYN has been sent but not yet ACKed.
+     * <p>Accept connections where the SYN has been sent but not yet ACKed.
      *
      * @param con the connection to check
      * @return true if the connection is in the connecting state
@@ -51,7 +51,7 @@ class SchedulerConnecting extends SchedulerImpl {
     }
 
     /**
-     * Handle an event on a connecting connection. Checks for connect
+     * <p>Handle an event on a connecting connection. Checks for connect
      * timeout and sends available data when the send time arrives.
      * <p>The timeout gate uses the connection's effective connect window
      * ({@link Connection#getEffectiveConnectWindow}) rather than the raw un-scaled

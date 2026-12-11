@@ -8,20 +8,20 @@ import net.i2p.data.PublicKey;
 import net.i2p.data.SessionKey;
 
 /**
- * DH wrapper around Noise's Curve25519 with I2P types.
+ * <p>DH wrapper around Noise's Curve25519 with I2P types.
  *
  * @since 0.9.41
  */
 public class X25519DH {
 
-    /** The encryption type this engine implements. */
+    /** <p>The encryption type this engine implements. */
     private static final EncType TYPE = EncType.ECIES_X25519;
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private X25519DH() {}
 
     /**
-     * Curve25519 Diffie-Hellman: computes the shared secret for a private/public key pair.
+     * <p>Curve25519 Diffie-Hellman: computes the shared secret for a private/public key pair.
      *
      * @param priv the local ECIES_X25519 private key, the scalar of the Curve25519 op
      * @param pub MUST have MSB high bit cleared, i.e. pub.getData()[31] &amp; 0x80 == 0
@@ -38,7 +38,7 @@ public class X25519DH {
     }
 
     /**
-     * Test vectors from RFC 7748.
+     * <p>Test vectors from RFC 7748.
      *
      * @since 0.9.62
      */

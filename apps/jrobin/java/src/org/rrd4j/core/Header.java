@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * Class to represent RRD header. Header information is mainly static (once set, it cannot be
+ * <p>Class to represent RRD header. Header information is mainly static (once set, it cannot be
  * changed), with the exception of last update time (this value is changed whenever RRD gets
  * updated).
  *
@@ -14,42 +14,42 @@ import java.io.IOException;
  *
  */
 public class Header implements RrdUpdater<Header> {
-    /** Length of the RRD signature string. */
+    /** <p>Length of the RRD signature string. */
     static final int SIGNATURE_LENGTH = 5;
 
-    /** RRD4J signature string used to identify RRD4J files. */
+    /** <p>RRD4J signature string used to identify RRD4J files. */
     static final String SIGNATURE = "RRD4J";
 
-    /** Default signature string for RRD files created by RRD4J. */
+    /** <p>Default signature string for RRD files created by RRD4J. */
     static final String DEFAULT_SIGNATURE = "RRD4J, version 0.1";
 
-    /** Version identifier for RRDTool version 1 compatibility. */
+    /** <p>Version identifier for RRDTool version 1 compatibility. */
     static final String RRDTOOL_VERSION1 = "0001";
 
-    /** Version identifier for RRDTool version 3 compatibility. */
+    /** <p>Version identifier for RRDTool version 3 compatibility. */
     static final String RRDTOOL_VERSION3 = "0003";
 
-    /** The RRD file versions this library can read. */
+    /** <p>The RRD file versions this library can read. */
     private static final String[] VERSIONS = {"version 0.1", "version 0.2"};
 
-    /** The database whose header this is. */
+    /** <p>The database whose header this is. */
     private final RrdDb parentDb;
-    /** Index into VERSIONS, -1 until read. */
+    /** <p>Index into VERSIONS, -1 until read. */
     private int version = -1;
 
-    /** The file's signature text. */
+    /** <p>The file's signature text. */
     private final RrdString<Header> signature;
-    /** Base time step of the file, in seconds. */
+    /** <p>Base time step of the file, in seconds. */
     private final RrdLong<Header> step;
-    /** Number of data sources in the file. */
+    /** <p>Number of data sources in the file. */
     private final RrdInt<Header> dsCount;
-    /** Number of archives in the file. */
+    /** <p>Number of archives in the file. */
     private final RrdInt<Header> arcCount;
-    /** Time of the most recent update, in epoch seconds. */
+    /** <p>Time of the most recent update, in epoch seconds. */
     private final RrdLong<Header> lastUpdateTime;
 
     /**
-     * Construct a header from a definition, taking the version, step, arc and archive
+     * <p>Construct a header from a definition, taking the version, step, arc and archive
      * counts and start time from it. A null definition leaves the fields unset.
      *
      * @param parentDb the database this header belongs to
@@ -83,7 +83,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Construct a header from an imported RRDtool file, mapping its version string
+     * <p>Construct a header from an imported RRDtool file, mapping its version string
      * onto the RRD4J version number.
      *
      * @param parentDb the database this header belongs to
@@ -112,7 +112,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Returns RRD signature. Initially, the returned string will be of the form <b><i>Rrd4j,
+     * <p>Returns RRD signature. Initially, the returned string will be of the form <b><i>Rrd4j,
      * version x.x</i></b>.
      *
      * @return the RRD signature, identifying the file as RRD4J and its version
@@ -123,7 +123,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Reads the info string following the signature prefix.
+     * <p>Reads the info string following the signature prefix.
      * @return the info string (everything after the signature prefix)
      * @throws java.io.IOException if an I/O error occurs
      */
@@ -132,7 +132,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Override the info portion of the RRD signature.
+     * <p>Override the info portion of the RRD signature.
      *
      * @param info the new info string, or null/empty to clear it
      * @throws java.io.IOException if an I/O error occurs
@@ -146,7 +146,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Returns the last update time of the RRD.
+     * <p>Returns the last update time of the RRD.
      *
      * @return Timestamp (Unix epoch, no milliseconds) corresponding to the last update time.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -156,7 +156,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Returns primary RRD time step.
+     * <p>Returns primary RRD time step.
      *
      * @return Primary time step in seconds
      * @throws java.io.IOException Thrown in case of I/O error
@@ -166,7 +166,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Returns the number of datasources defined in the RRD.
+     * <p>Returns the number of datasources defined in the RRD.
      *
      * @return Number of datasources defined
      * @throws java.io.IOException Thrown in case of I/O error
@@ -176,7 +176,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Returns the number of archives defined in the RRD.
+     * <p>Returns the number of archives defined in the RRD.
      *
      * @return Number of archives defined
      * @throws java.io.IOException Thrown in case of I/O error
@@ -186,7 +186,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Sets the last update time of the RRD.
+     * <p>Sets the last update time of the RRD.
      *
      * @param lastUpdateTime the last update time (Unix epoch)
      * @throws java.io.IOException if an I/O error occurs
@@ -196,7 +196,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Returns a string representation of the header information.
+     * <p>Returns a string representation of the header information.
      *
      * @return a string containing header information
      * @throws java.io.IOException if an I/O error occurs
@@ -217,7 +217,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Appends header information to XML writer.
+     * <p>Appends header information to XML writer.
      *
      * @param writer the XML writer to append to
      * @throws java.io.IOException if an I/O error occurs
@@ -239,6 +239,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
+     * <p>
      * Returns the underlying storage (backend) object which actually performs all I/O operations.
      *
      * @return I/O backend object
@@ -248,7 +249,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Return the RRD version.
+     * <p>Return the RRD version.
      *
      * @return the RRD version number, 1 or 2
      * @throws java.io.IOException if the signature cannot be read from the backend to determine it
@@ -266,7 +267,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * True if the header matches RRD4J or JRobin format.
+     * <p>True if the header matches RRD4J or JRobin format.
      * @return true if the signature starts with RRD4J or JR, false on read errors
      */
     boolean isRrd4jHeader() {
@@ -279,7 +280,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * InvalidRrdException if the header is not a valid RRD4J/RRD file.
+     * <p>InvalidRrdException if the header is not a valid RRD4J/RRD file.
      * @throws InvalidRrdException if the header is not a valid RRD4J/RRD file
      */
     void validateHeader() throws IOException {
@@ -292,7 +293,7 @@ public class Header implements RrdUpdater<Header> {
     }
 
     /**
-     * Required to implement RrdUpdater interface. You should never call this method directly.
+     * <p>Required to implement RrdUpdater interface. You should never call this method directly.
      *
      * @return the allocator owning the canonical numeric representation of this header's values
      */

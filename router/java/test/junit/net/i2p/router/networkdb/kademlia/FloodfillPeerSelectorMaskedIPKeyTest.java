@@ -18,7 +18,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Unit tests for the compact masked-IP fingerprint used by
+ * <p>Unit tests for the compact masked-IP fingerprint used by
  * {@link FloodfillPeerSelector} on the floodfill selection path: the packed
  * {@code long} key must reproduce {@code MaskedIPSet} semantics (same masked
  * subnet =&gt; same key, IPv4 and IPv6 never collide) without allocating

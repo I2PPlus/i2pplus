@@ -18,7 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * How much work it costs to take one participating tunnel out of the expiration
+ * <p>How much work it costs to take one participating tunnel out of the expiration
  * queue. The queue was a ConcurrentLinkedQueue, so removing one config walked
  * the whole list looking for it, and the sweep removes one config per expired
  * tunnel - a pass over n tunnels with e of them expired cost n&times;e node
@@ -31,31 +31,31 @@ import org.junit.Test;
  */
 public class TunnelDispatcherExpiryQueueTest {
 
-    /** Participating tunnels queued before the one removal is timed. */
+    /** <p>Participating tunnels queued before the one removal is timed. */
     private static final int QUEUED = 400;
     private static final int BW = 1000;
     private static final long MIN = 60 * 1000L;
-    /** The dispatcher's private expiry fudge, rebuilt from the public constant. */
+    /** <p>The dispatcher's private expiry fudge, rebuilt from the public constant. */
     private static final long FUDGE = (3 * Router.CLOCK_FUDGE_FACTOR / 2) + 1000;
 
     /**
-     * Ceiling on how many queue entries one removal may compare against. A
+     * <p>Ceiling on how many queue entries one removal may compare against. A
      * linked queue compares against every entry, so it lands at QUEUED or just
      * under; a set compares only against the few entries sharing its bucket.
      */
     private static final int MAX_COMPARISONS = QUEUED / 8;
 
-    /** Context the dispatcher and its clock come from. */
+    /** <p>Context the dispatcher and its clock come from. */
     private RouterContext _ctx;
-    /** The dispatcher whose expiration queue the cases measure. */
+    /** <p>The dispatcher whose expiration queue the cases measure. */
     private TunnelDispatcher _dispatcher;
-    /** Dispatcher start time, the reference every expiry in the cases is set against. */
+    /** <p>Dispatcher start time, the reference every expiry in the cases is set against. */
     private long _now;
 
-    /** Builds a dispatcher over a test context for each case. */
+    /** <p>Builds a dispatcher over a test context for each case. */
     public TunnelDispatcherExpiryQueueTest() {}
 
-    /** Fresh context and dispatcher, so the queued set starts empty. */
+    /** <p>Fresh context and dispatcher, so the queued set starts empty. */
     @Before
     public void setUp() {
         _ctx = RouterTestHelper.newContext();
@@ -64,7 +64,7 @@ public class TunnelDispatcherExpiryQueueTest {
         _dispatcher = new TunnelDispatcher(_ctx);
     }
 
-    /** Clears the dispatcher's maps and its expiration queue. */
+    /** <p>Clears the dispatcher's maps and its expiration queue. */
     @After
     public void tearDown() {
         if (_dispatcher != null)
@@ -72,13 +72,13 @@ public class TunnelDispatcherExpiryQueueTest {
     }
 
     /**
-     * A hop config that counts every time the queue compares it against another
+     * <p>A hop config that counts every time the queue compares it against another
      * entry. Identity semantics are kept exactly - the counter only observes
      * them - so the queue behaves the same with or without it.
      */
     private static class CountingConfig extends HopConfig {
 
-        /** Times this config has been compared against another queue entry. */
+        /** <p>Times this config has been compared against another queue entry. */
         private final AtomicInteger _comparisons = new AtomicInteger();
 
         @Override
@@ -88,7 +88,7 @@ public class TunnelDispatcherExpiryQueueTest {
         }
 
         /**
-         * How many other entries this config has been compared against so far.
+         * <p>How many other entries this config has been compared against so far.
          *
          * @return the comparisons made by the queue's own lookup
          */
@@ -98,7 +98,7 @@ public class TunnelDispatcherExpiryQueueTest {
     }
 
     /**
-     * A live participant joined with a bandwidth allocation, so the sweep has a
+     * <p>A live participant joined with a bandwidth allocation, so the sweep has a
      * queue to search.
      *
      * @param id the receive tunnel id to join with, unique among the test's participants
@@ -114,7 +114,7 @@ public class TunnelDispatcherExpiryQueueTest {
     }
 
     /**
-     * Taking one tunnel out of the expiration queue does not search it. The
+     * <p>Taking one tunnel out of the expiration queue does not search it. The
      * sweep retires the expired config through remove(), which dequeues it from
      * the LeaveTunnel job's queue; on a linked queue that dequeue compared the
      * config against all QUEUED entries.
@@ -138,7 +138,7 @@ public class TunnelDispatcherExpiryQueueTest {
     }
 
     /**
-     * The queue still holds every live tunnel after the sweep, and none of the
+     * <p>The queue still holds every live tunnel after the sweep, and none of the
      * retired ones - a set that drops an entry the queue would have kept, or
      * keeps one it should have dropped, fails here.
      */

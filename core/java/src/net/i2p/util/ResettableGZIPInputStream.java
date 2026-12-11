@@ -10,7 +10,7 @@ import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
 /**
- * GZIP implementation per
+ * <p>GZIP implementation per
  * <a href="https://www.rfc-editor.org/rfc/rfc1952">RFC 1952</a>, reusing
  * java's standard CRC32 and Inflater and InflaterInputStream implementations.
  * The main difference is that this implementation allows its state to be
@@ -18,24 +18,24 @@ import java.util.zip.InflaterInputStream;
  * GZIPInputStream reads the GZIP header from the stream on instantiation.
  */
 public class ResettableGZIPInputStream extends InflaterInputStream {
-    /** Size of the gzip footer, the crc and the size. */
+    /** <p>Size of the gzip footer, the crc and the size. */
     private static final int FOOTER_SIZE = 8; // CRC32 + ISIZE
 
-    /** See below for why this is necessary. */
+    /** <p>See below for why this is necessary. */
     private final ExtraByteInputStream _extraByteInputStream;
 
-    /** Keep a typesafe copy of this. */
+    /** <p>Keep a typesafe copy of this. */
     private final LookaheadInputStream _lookaheadStream;
 
-    /** The checksum of the data read. */
+    /** <p>The checksum of the data read. */
     private final CRC32 _crc32;
-    /** A one byte buffer for single reads. */
+    /** <p>A one byte buffer for single reads. */
     private final byte[] _buf1 = new byte[1];
-    /** True once the stream is fully read. */
+    /** <p>True once the stream is fully read. */
     private boolean _complete;
 
     /**
-     * Build a new GZIP stream without a bound compressed stream.  You need
+     * <p>Build a new GZIP stream without a bound compressed stream.  You need
      * to initialize this with initialize(compressedStream) when you want to
      * decompress a stream.
      */
@@ -53,7 +53,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Warning - blocking!
+     * <p>Warning - blocking!
      *
      * @param compressedStream the GZIP member to decompress, read from on demand
      * @throws IOException if the GZIP header cannot be read or does not carry the
@@ -65,7 +65,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Blocking call to initialize this stream with the data from the given
+     * <p>Blocking call to initialize this stream with the data from the given
      * compressed stream.
      *
      * @param compressedStream the GZIP member to decompress, read from on demand
@@ -100,7 +100,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Read up to len bytes of uncompressed data into the given buffer.
+     * <p>Read up to len bytes of uncompressed data into the given buffer.
      */
     @Override
     public int read(byte[] buf, int off, int len) throws IOException {
@@ -129,7 +129,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
+     * <p>Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
      *
      * @return the total read
      * @since 0.8.9
@@ -143,7 +143,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
+     * <p>Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
      *
      * @return the total expanded
      * @since 0.8.9
@@ -158,7 +158,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
+     * <p>Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
      *
      * @return uncompressed bytes still buffered, or 0 if the inflater has been
      * closed
@@ -174,7 +174,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
+     * <p>Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
      *
      * @return true once the whole stream has been inflated, false if the
      * inflater has been closed
@@ -190,7 +190,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Calls super.{@link #close()}. May not be reused after this.
+     * <p>Calls super.{@link #close()}. May not be reused after this.
      *
      * @throws IOException if the underlying inflater cannot be shut down
      * @since 0.9.40
@@ -201,7 +201,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Does NOT call super.close(), as it cannot be reused if we do that.
+     * <p>Does NOT call super.close(), as it cannot be reused if we do that.
      * Broken before 0.9.20.
      *
      * @since 0.9.20
@@ -217,7 +217,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
+     * <p>Moved from i2ptunnel HTTPResponseOutputStream.InternalGZIPInputStream.
      *
      * @since 0.8.9
      */
@@ -227,7 +227,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Checks the footer of the stream.
+     * <p>Checks the footer of the stream.
      *
      * @throws IOException if the footer does not match
      */
@@ -244,7 +244,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Make sure the header is valid, throwing an IOException if its b0rked.
+     * <p>Make sure the header is valid, throwing an IOException if its b0rked.
      *
      * @throws IOException if the magic bytes or compression method are wrong,
      *                     or the stream ends mid-header
@@ -320,7 +320,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
     }
 
     /**
-     * Essentially a SequenceInputStream(in, new ByteArrayInputStream(new byte[1])),
+     * <p>Essentially a SequenceInputStream(in, new ByteArrayInputStream(new byte[1])),
      * except that this is resettable.
      * <p>
      * Unsupported:
@@ -360,13 +360,13 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
      * @since 0.8.12
      */
     private static class ExtraByteInputStream extends FilterInputStream {
-        /** The dummy byte appended at the end. */
+        /** <p>The dummy byte appended at the end. */
         private static final byte DUMMY = 0;
-        /** True once the dummy byte was sent. */
+        /** <p>True once the dummy byte was sent. */
         private boolean _extraSent;
 
         /**
-         * Appends one dummy byte to a stream.
+         * <p>Appends one dummy byte to a stream.
          *
          * @param in the stream to wrap
          */
@@ -400,14 +400,14 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
             in.close();
         }
 
-        /** Does NOT call in.{@link #reset()}. */
+        /** <p>Does NOT call in.{@link #reset()}. */
         @Override
         public void reset() {
             _extraSent = false;
         }
 
         /**
-         * The stream to read from.
+         * <p>The stream to read from.
          *
          * @return the wrapped stream
          */

@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * A DHT node whose destination is not the one its hash names is skipped, not thrown.
+ * <p>A DHT node whose destination is not the one its hash names is skipped, not thrown.
  *
  * <p>Both sources of that mismatch are somebody else's bad data: a peer's node list can
  * pair a node id with a destination belonging to another hash, and snark's shared
@@ -29,18 +29,18 @@ import org.junit.Test;
 public class NodeDestinationTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public NodeDestinationTest() {}
 
-    /** The context the KRPC takes its log manager from. */
+    /** <p>The context the KRPC takes its log manager from. */
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
-    /** The reply port every node here is built with. */
+    /** <p>The reply port every node here is built with. */
     private static final int PORT = 23060;
 
     /**
-     * A node whose id is the id the routing table would hold for that hash and port, so
+     * <p>A node whose id is the id the routing table would hold for that hash and port, so
      * the node's own {@code verify()} accepts it and only the destination is in question.
      *
      * @param hash the destination hash the node names
@@ -78,7 +78,7 @@ public class NodeDestinationTest {
     }
 
     /**
-     * The destination a node's hash names is attached, and the node becomes contactable.
+     * <p>The destination a node's hash names is attached, and the node becomes contactable.
      */
     @Test
     public void matchingDestinationIsAttached() {
@@ -89,7 +89,7 @@ public class NodeDestinationTest {
     }
 
     /**
-     * A destination belonging to another hash is refused, and the node is left exactly as
+     * <p>A destination belonging to another hash is refused, and the node is left exactly as
      * it was - unresolved, and still usable for the rest of the walk.
      */
     @Test
@@ -105,7 +105,7 @@ public class NodeDestinationTest {
     }
 
     /**
-     * The refusal is a return value, not an exception: the peer-fetch thread that meets it
+     * <p>The refusal is a return value, not an exception: the peer-fetch thread that meets it
      * is mid-walk, and an exception there ends the walk for the whole torrent.
      */
     @Test
@@ -122,7 +122,7 @@ public class NodeDestinationTest {
     }
 
     /**
-     * The rejection names the node and both hashes in full, so a reader can tell which
+     * <p>The rejection names the node and both hashes in full, so a reader can tell which
      * peer sent the bad entry and which of the two hashes is wrong.
      */
     @Test
@@ -142,7 +142,7 @@ public class NodeDestinationTest {
     }
 
     /**
-     * A node that already has a destination keeps it: the first answer wins, and a later
+     * <p>A node that already has a destination keeps it: the first answer wins, and a later
      * one is dropped rather than replacing it.
      */
     @Test

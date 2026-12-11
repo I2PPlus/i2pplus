@@ -8,22 +8,22 @@ import java.util.Map;
 import net.i2p.data.DataHelper;
 
 /**
- * Simple /dev/random reader.
+ * <p>Simple /dev/random reader.
  *
  * @since 0.9.58
  */
 class DevRandom implements IRandomStandalone {
 
-    /** Creates a reader for /dev/random. */
+    /** <p>Creates a reader for /dev/random. */
     DevRandom() {}
 
-    /** Path of the device the entropy is read from. */
+    /** <p>Path of the device the entropy is read from. */
     private static final String F = "/dev/random";
-    /** The device file, opened for each read. */
+    /** <p>The device file, opened for each read. */
     private final File file = new File(F);
 
     /**
-     * Check if /dev/random is available.
+     * <p>Check if /dev/random is available.
      * @return true if /dev/random can be read
      * @since 0.9.66
      */

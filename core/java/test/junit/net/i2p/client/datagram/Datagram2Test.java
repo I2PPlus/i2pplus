@@ -21,7 +21,7 @@ import net.i2p.util.ByteArrayStream;
 import org.junit.Test;
 
 /**
- * Round-trip tests for Datagram2, including the offline (transient key) path.
+ * <p>Round-trip tests for Datagram2, including the offline (transient key) path.
  * Regression test for the transient-key type mixup: the transient public key
  * and the main signature must use the transient sig type, not the destination
  * sig type.

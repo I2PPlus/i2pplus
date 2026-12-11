@@ -12,40 +12,40 @@ import net.i2p.data.Hash;
 import net.i2p.router.peermanager.PeerTestJob;
 
 /**
- * Manage peer references and keep them up to date so that when asked for peers,
+ * <p>Manage peer references and keep them up to date so that when asked for peers,
  * it can provide appropriate peers according to the criteria provided.  This
  * includes periodically queueing up outbound messages to the peers to test them.
  */
 public interface PeerManagerFacade extends Service {
     /**
-     * All peers with the given capability.
+     * <p>All peers with the given capability.
      *
      * @param capability the capability code to match, e.g. {@code 'f'} for floodfill
      * @return the peers by capability
      */
     public Set<Hash> getPeersByCapability(char capability);
     /**
-     * Count of peers with the given capability.
+     * <p>Count of peers with the given capability.
      *
      * @param capability the capability code to match, e.g. {@code 'f'} for floodfill
      * @return the number of known peers advertising that capability
      */
     public int countPeersByCapability(char capability);
 /**
- * The capabilities for a peer.
+ * <p>The capabilities for a peer.
  *
  * @param peer the router hash of the peer whose capabilities are to be set
  * @param caps the peer's capabilities, a case-insensitive string of PeerCapability chars
  */
     public void setCapabilities(Hash peer, String caps);
     /**
-     * Remove all capabilities from a peer.
+     * <p>Remove all capabilities from a peer.
      *
      * @param peer the router hash of the peer to clear capabilities from
      */
     public void removeCapabilities(Hash peer);
     /**
-     * The peer test job for testing peers.
+     * <p>The peer test job for testing peers.
      *
      * @return the peer test job
      */

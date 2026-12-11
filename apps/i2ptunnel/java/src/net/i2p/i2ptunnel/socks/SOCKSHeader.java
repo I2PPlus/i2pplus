@@ -1,7 +1,7 @@
 package net.i2p.i2ptunnel.socks;
 
 /**
- * Represents and parses SOCKS protocol headers from UDP datagrams.
+ * <p>Represents and parses SOCKS protocol headers from UDP datagrams.
  * <p>
  * This class handles SOCKS header parsing according to RFC 1928, supporting
  * multiple address types (IPv4, IPv6, domain names) and extracting
@@ -22,17 +22,17 @@ import net.i2p.socks.SOCKS5Constants.AddressType;
 import net.i2p.util.Addresses;
 
 /**
- * Save the SOCKS header from a datagram
+ * <p>Save the SOCKS header from a datagram
  * Ref: RFC 1928.
  */
 public class SOCKSHeader {
-    /** The SOCKS UDP request header. */
+    /** <p>The SOCKS UDP request header. */
     private byte[] header;
-    /** Fixed bytes a SOCKS UDP associate request starts with */
+    /** <p>Fixed bytes a SOCKS UDP associate request starts with */
     private static final byte[] beg = {0,0,0,3,60};
 
     /**
-     * Parse a SOCKS I2P datagram header, copying the header portion out of the
+     * <p>Parse a SOCKS I2P datagram header, copying the header portion out of the
      * datagram. The remaining payload is ignored.
      *
      * @param data the whole packet
@@ -65,7 +65,7 @@ public class SOCKSHeader {
     }
 
     /**
-     * Make a dummy header from a dest,
+     * <p>Make a dummy header from a dest,
      * for those cases where we want to receive unsolicited datagrams.
      * Unused for now.
      * @param dest the destination whose base32 hash fills the reply address field
@@ -82,7 +82,7 @@ public class SOCKSHeader {
     }
 
     /**
-     * The requested address, as a hostname or an IP address string.
+     * <p>The requested address, as a hostname or an IP address string.
      * As of 0.9.53 the IP address types 1 and 4 are returned as a string.
      * <p>
      * The address field starts at offset 4 - three reserved bytes and the
@@ -109,7 +109,7 @@ public class SOCKSHeader {
     }
 
     /**
-     * Extract the I2CP port that follows the address field.
+     * <p>Extract the I2CP port that follows the address field.
      *
      * @return 0 - 65535
      * @since 0.9.53
@@ -129,7 +129,7 @@ public class SOCKSHeader {
     }
 
     /**
-     * Resolve the header's hostname through the naming service.
+     * <p>Resolve the header's hostname through the naming service.
      *
      * @return destination or null
      */
@@ -142,7 +142,7 @@ public class SOCKSHeader {
     }
 
     /**
-     * Return the header bytes as parsed, for writing back to a datagram.
+     * <p>Return the header bytes as parsed, for writing back to a datagram.
      *
      * @return the header bytes as parsed, not a copy
      */

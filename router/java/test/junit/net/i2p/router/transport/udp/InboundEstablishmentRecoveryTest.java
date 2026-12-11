@@ -18,7 +18,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * An inbound establish attempt that dies before the handshake was cryptographically
+ * <p>An inbound establish attempt that dies before the handshake was cryptographically
  * verified must not cost the endpoint a ban. There the peer has spent nothing we
  * have to defend - a lost token request, a stale token after its NAT mapping
  * changed, or a lost retry - and the ban keeps it from trying again for the whole
@@ -28,16 +28,16 @@ import org.junit.Test;
  */
 public class InboundEstablishmentRecoveryTest {
 
-    /** Context for the manager's clock, logging and ban log. */
+    /** <p>Context for the manager's clock, logging and ban log. */
     private static RouterContext _ctx;
 
-    /** The transport the manager reports failures to. */
+    /** <p>The transport the manager reports failures to. */
     private UDPTransport _transport;
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private EstablishmentManager _manager;
 
-    /** The endpoint every state in these tests comes from. */
+    /** <p>The endpoint every state in these tests comes from. */
     private RemoteHostId _peer;
 
     @BeforeClass
@@ -60,7 +60,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * A token request that never got a reply: the endpoint must stay connectable.
+     * <p>A token request that never got a reply: the endpoint must stay connectable.
      *
      * @throws Exception if the private expiry method cannot be reached
      */
@@ -71,7 +71,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * A retry we sent that was never answered, still no ban.
+     * <p>A retry we sent that was never answered, still no ban.
      *
      * @throws Exception if the private expiry method cannot be reached
      */
@@ -82,7 +82,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * A stale token, the usual result of the peer's NAT mapping changing under it.
+     * <p>A stale token, the usual result of the peer's NAT mapping changing under it.
      *
      * @throws Exception if the private expiry method cannot be reached
      */
@@ -93,7 +93,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * Once the session was created the DH work is real, so the ban that keeps a
+     * <p>Once the session was created the DH work is real, so the ban that keeps a
      * flood off the CPU stays.
      *
      * @throws Exception if the private expiry method cannot be reached
@@ -109,7 +109,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * Same for a partially confirmed session.
+     * <p>Same for a partially confirmed session.
      *
      * @throws Exception if the private expiry method cannot be reached
      */
@@ -121,7 +121,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * Expiring an old attempt must not evict a newer attempt from the same
+     * <p>Expiring an old attempt must not evict a newer attempt from the same
      * endpoint that arrived while the old one was timing out.
      *
      * @throws Exception if the private expiry method cannot be reached
@@ -137,7 +137,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * Runs the expiry of one attempt in the given state and checks the parts that
+     * <p>Runs the expiry of one attempt in the given state and checks the parts that
      * do not depend on the state: the slot is released and the queued messages
      * are failed.
      *
@@ -156,7 +156,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * A mocked attempt from {@link #_peer} that reached the given state.
+     * <p>A mocked attempt from {@link #_peer} that reached the given state.
      *
      * @param phase the state to report
      * @return the state object
@@ -169,7 +169,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * Calls the private expiry handler.
+     * <p>Calls the private expiry handler.
      *
      * @param state the attempt to expire
      * @throws Exception if the method is missing or the call fails
@@ -182,7 +182,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * The manager's live inbound attempts.
+     * <p>The manager's live inbound attempts.
      *
      * @return the attempt map, keyed by endpoint
      * @throws NoSuchFieldException if the field was renamed
@@ -197,7 +197,7 @@ public class InboundEstablishmentRecoveryTest {
     }
 
     /**
-     * The manager's inbound ban map.
+     * <p>The manager's inbound ban map.
      *
      * @return the ban map, endpoint to expiry time
      * @throws NoSuchFieldException if the field was renamed

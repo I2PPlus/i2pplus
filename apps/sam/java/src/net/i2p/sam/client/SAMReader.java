@@ -14,25 +14,25 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * Read from a socket, producing events for any SAM message read.
+ * <p>Read from a socket, producing events for any SAM message read.
  *
  */
 public class SAMReader {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The stream read from the SAM server. */
+    /** <p>The stream read from the SAM server. */
     private final InputStream _inRaw;
-    /** Told about the messages read. */
+    /** <p>Told about the messages read. */
     private final SAMClientEventListener _listener;
-    /** False once the reader is stopping. */
+    /** <p>False once the reader is stopping. */
     private volatile boolean _live;
-    /** The thread reading messages, null before start. */
+    /** <p>The thread reading messages, null before start. */
     private Thread _thread;
-    /** Counts the readers created, for thread names. */
+    /** <p>Counts the readers created, for thread names. */
     private static final AtomicInteger _count = new AtomicInteger();
 
     /**
-     * Reads a SAM protocol stream and passes each message to a listener.
+     * <p>Reads a SAM protocol stream and passes each message to a listener.
      *
      * @param context the router context used to obtain the class log
      * @param samIn the stream positioned at the start of a SAM protocol stream
@@ -45,7 +45,7 @@ public class SAMReader {
     }
 
     /**
-     * Starts the thread that reads and parses the SAM stream.
+     * <p>Starts the thread that reads and parses the SAM stream.
      */
     public synchronized void startReading() {
         if (_live)
@@ -57,7 +57,7 @@ public class SAMReader {
     }
 
     /**
-     * Stops the reader thread and closes the underlying stream.
+     * <p>Stops the reader thread and closes the underlying stream.
      */
     public synchronized void stopReading() {
         _live = false;
@@ -69,91 +69,91 @@ public class SAMReader {
     }
 
     /**
-     * Async event notification interface for SAM clients.
+     * <p>Async event notification interface for SAM clients.
      *
      */
     public interface SAMClientEventListener {
         /**
-         * Session creation succeeded.
+         * <p>Session creation succeeded.
          */
         public static final String SESSION_STATUS_OK = "OK";
         /**
-         * Session creation failed because the destination is already in use.
+         * <p>Session creation failed because the destination is already in use.
          */
         public static final String SESSION_STATUS_DUPLICATE_DEST = "DUPLICATE_DEST";
         /**
-         * SESSION_STATUS_I2P_ERROR.
+         * <p>SESSION_STATUS_I2P_ERROR.
          */
         public static final String SESSION_STATUS_I2P_ERROR = "I2P_ERROR";
         /**
-         * Session creation failed because the supplied private key is invalid.
+         * <p>Session creation failed because the supplied private key is invalid.
          */
         public static final String SESSION_STATUS_INVALID_KEY = "INVALID_KEY";
 
         /**
-         * Stream connect succeeded.
+         * <p>Stream connect succeeded.
          */
         public static final String STREAM_STATUS_OK = "OK";
         /**
-         * Stream connect failed because the peer could not be reached.
+         * <p>Stream connect failed because the peer could not be reached.
          */
         public static final String STREAM_STATUS_CANT_REACH_PEER = "CANT_REACH_PEER";
         /**
-         * STREAM_STATUS_I2P_ERROR.
+         * <p>STREAM_STATUS_I2P_ERROR.
          */
         public static final String STREAM_STATUS_I2P_ERROR = "I2P_ERROR";
         /**
-         * Stream connect failed because the private key is invalid.
+         * <p>Stream connect failed because the private key is invalid.
          */
         public static final String STREAM_STATUS_INVALID_KEY = "INVALID_KEY";
         /**
-         * Stream connect failed because the lease expired before it was established.
+         * <p>Stream connect failed because the lease expired before it was established.
          */
         public static final String STREAM_STATUS_TIMEOUT = "TIMEOUT";
 
         /**
-         * Stream closed normally.
+         * <p>Stream closed normally.
          */
         public static final String STREAM_CLOSED_OK = "OK";
         /**
-         * Stream closed because the peer became unreachable.
+         * <p>Stream closed because the peer became unreachable.
          */
         public static final String STREAM_CLOSED_CANT_REACH_PEER = "CANT_REACH_PEER";
         /**
-         * STREAM_CLOSED_I2P_ERROR.
+         * <p>STREAM_CLOSED_I2P_ERROR.
          */
         public static final String STREAM_CLOSED_I2P_ERROR = "I2P_ERROR";
         /**
-         * Stream closed because the destination was no longer known to the router.
+         * <p>Stream closed because the destination was no longer known to the router.
          */
         public static final String STREAM_CLOSED_PEER_NOT_FOUND = "PEER_NOT_FOUND";
         /**
-         * Stream closed because the lease expired.
+         * <p>Stream closed because the lease expired.
          */
         public static final String STREAM_CLOSED_TIMEOUT = "CLOSED";
 
         /**
-         * Naming lookup succeeded.
+         * <p>Naming lookup succeeded.
          */
         public static final String NAMING_REPLY_OK = "OK";
         /**
-         * Naming lookup failed because the private key is invalid.
+         * <p>Naming lookup failed because the private key is invalid.
          */
         public static final String NAMING_REPLY_INVALID_KEY = "INVALID_KEY";
         /**
-         * Naming lookup failed because no key matches the requested name.
+         * <p>Naming lookup failed because no key matches the requested name.
          */
         public static final String NAMING_REPLY_KEY_NOT_FOUND = "KEY_NOT_FOUND";
 
         /**
-         * Called when the HELLO reply arrives.
+         * <p>Called when the HELLO reply arrives.
          *
          * @param ok whether the SAM bridge accepted our HELLO greeting
          * @param version the bridge version string it reported, null if none was sent
          */
         public void helloReplyReceived(boolean ok, String version);
         /**
-         * Called when a SESSION STATUS reply arrives.
+         * <p>Called when a SESSION STATUS reply arrives.
          *
          * @param result the session status, one of the SESSION_STATUS_* constants
          * @param destination the base64 destination the status refers to
@@ -161,7 +161,7 @@ public class SAMReader {
          */
         public void sessionStatusReceived(String result, String destination, String message);
         /**
-         * Called when a STREAM STATUS reply arrives.
+         * <p>Called when a STREAM STATUS reply arrives.
          *
          * @param result the stream status, one of the STREAM_STATUS_* constants
          * @param id the stream ID from the reply, null under SAM v3
@@ -169,14 +169,14 @@ public class SAMReader {
          */
         public void streamStatusReceived(String result, String id, String message);
         /**
-         * Called when a STREAM CONNECTED reply arrives.
+         * <p>Called when a STREAM CONNECTED reply arrives.
          *
          * @param remoteDestination the base64 destination the stream is connected to
          * @param id the stream ID assigned by the SAM bridge
          */
         public void streamConnectedReceived(String remoteDestination, String id);
         /**
-         * Called when a STREAM CLOSED reply arrives.
+         * <p>Called when a STREAM CLOSED reply arrives.
          *
          * @param result the close status, one of the STREAM_CLOSED_* constants
          * @param id the stream ID of the stream that was closed
@@ -184,7 +184,7 @@ public class SAMReader {
          */
         public void streamClosedReceived(String result, String id, String message);
         /**
-         * Called when data arrives on a stream.
+         * <p>Called when data arrives on a stream.
          *
          * @param id the stream ID the data arrived on
          * @param data the buffer holding the payload
@@ -193,7 +193,7 @@ public class SAMReader {
          */
         public void streamDataReceived(String id, byte[] data, int offset, int length);
         /**
-         * Called when a NAMING reply arrives.
+         * <p>Called when a NAMING reply arrives.
          *
          * @param name the requested host name or service string
          * @param result the reply status, one of the NAMING_REPLY_* constants
@@ -202,14 +202,14 @@ public class SAMReader {
          */
         public void namingReplyReceived(String name, String result, String value, String message);
         /**
-         * Called when a DEST reply arrives.
+         * <p>Called when a DEST reply arrives.
          *
          * @param publicKey the base64 destination the bridge generated for us
          * @param privateKey the base64 private key matching that destination
          */
         public void destReplyReceived(String publicKey, String privateKey);
         /**
-         * Called when a datagram arrives.
+         * <p>Called when a datagram arrives.
          *
          * @param dest the base64 destination that sent the datagram
          * @param data the buffer holding the datagram body
@@ -220,7 +220,7 @@ public class SAMReader {
          */
         public void datagramReceived(String dest, byte[] data, int offset, int length, int fromPort, int toPort);
         /**
-         * Called when a raw datagram arrives.
+         * <p>Called when a raw datagram arrives.
          *
          * @param data the buffer holding the raw datagram body
          * @param offset the index within data where the body starts
@@ -231,20 +231,20 @@ public class SAMReader {
          */
         public void rawReceived(byte[] data, int offset, int length, int fromPort, int toPort, int protocol);
         /**
-         * Called when a PING reply arrives.
+         * <p>Called when a PING reply arrives.
          *
          * @param data the payload echoed back, limited to the first token of the line
          */
         public void pingReceived(String data);
         /**
-         * Called when a PONG reply arrives.
+         * <p>Called when a PONG reply arrives.
          *
          * @param data the payload echoed back, limited to the first token of the line
          */
         public void pongReceived(String data);
 
         /**
-         * Called for a SAM message the reader does not parse.
+         * <p>Called for a SAM message the reader does not parse.
          *
          * @param major the first token of the SAM message, naming the command family
          * @param minor the second token, naming the specific command within that family
@@ -253,13 +253,13 @@ public class SAMReader {
         public void unknownMessageReceived(String major, String minor, Properties params);
     }
 
-    /** Reads SAM messages on its own thread. */
+    /** <p>Reads SAM messages on its own thread. */
     private class Runner implements Runnable {
-        /** Reads the SAM server's replies. */
+        /** <p>Reads the SAM server's replies. */
         private Runner() {}
 
         /**
-         * Reads SAM lines off the stream and dispatches them until stopped.
+         * <p>Reads SAM lines off the stream and dispatches them until stopped.
          */
         public void run() {
             Properties params = new Properties();
@@ -327,7 +327,7 @@ public class SAMReader {
     }
 
     /**
-     * Big ugly method parsing everything.  If I cared, I'd factor this out into
+     * <p>Big ugly method parsing everything.  If I cared, I'd factor this out into
      * a dozen tiny methods.
      *
      * @param major the event's major verb, e.g. HELLO or SESSION

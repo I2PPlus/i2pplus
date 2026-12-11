@@ -1,5 +1,5 @@
 /**
- * EdDSA-Java by str4d.
+ * <p>EdDSA-Java by str4d.
  *
  * To the extent possible under law, the person who associated CC0 with
  * EdDSA-Java has waived all copyright and related or neighboring rights
@@ -131,7 +131,7 @@ public class GroupElementTest {
     }
 
     /**
-     * Tests {@link GroupElement#GroupElement(Curve, byte[])} and
+     * <p>Tests {@link GroupElement#GroupElement(Curve, byte[])} and
      * {@link GroupElement#toByteArray} against valid public keys.
      */
     @Test
@@ -677,7 +677,7 @@ public class GroupElementTest {
 
     // region scalar multiplication
     /**
-     * Test values generated with Python Ed25519 implementation.
+     * <p>Test values generated with Python Ed25519 implementation.
      */
     @Test
     public void testScalarMultiplyByteArray() {

@@ -7,10 +7,10 @@ package org.cybergarage.upnp.control;
 
 import org.cybergarage.upnp.*;
 
-/** Interface for handling UPnP query control events. */
+/** <p>Interface for handling UPnP query control events. */
 public interface QueryListener {
     /**
-     * Called when a query control is received for a state variable.
+     * <p>Called when a query control is received for a state variable.
      *
      * @param stateVar the state variable being queried
      * @return true if the query was handled, false otherwise

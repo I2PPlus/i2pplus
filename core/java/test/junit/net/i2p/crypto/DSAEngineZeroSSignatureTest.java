@@ -13,7 +13,7 @@ import net.i2p.data.SigningPrivateKey;
 import net.i2p.data.SigningPublicKey;
 
 /**
- * A DSA signature with s == 0 mod q has no inverse, so modInverse() throws
+ * <p>A DSA signature with s == 0 mod q has no inverse, so modInverse() throws
  * ArithmeticException. Such a signature is trivially forgeable, so the path is
  * reachable at will by anything that can deliver a signature - it must return
  * false rather than propagate, and it must stay cheap when hit repeatedly.
@@ -25,7 +25,7 @@ public class DSAEngineZeroSSignatureTest {
     private static final I2PAppContext ctx = I2PAppContext.getGlobalContext();
 
     /**
-     * A fresh Signature whose s half (the second 20 bytes) is zeroed.
+     * <p>A fresh Signature whose s half (the second 20 bytes) is zeroed.
      *
      * @param sig the signature to copy and tamper with
      * @return a new signature of the same type with the s half zeroed
@@ -35,7 +35,7 @@ public class DSAEngineZeroSSignatureTest {
     }
 
     /**
-     * A fresh Signature whose r half (the first 20 bytes) is zeroed.
+     * <p>A fresh Signature whose r half (the first 20 bytes) is zeroed.
      *
      * @param sig the signature to copy and tamper with
      * @return a new signature of the same type with the r half zeroed
@@ -45,7 +45,7 @@ public class DSAEngineZeroSSignatureTest {
     }
 
     /**
-     * SimpleDataStructure.setData() refuses to overwrite, so the tampered copy
+     * <p>SimpleDataStructure.setData() refuses to overwrite, so the tampered copy
      * has to be a new Signature over the same type.
      *
      * @param sig the signature to copy and tamper with
@@ -68,7 +68,7 @@ public class DSAEngineZeroSSignatureTest {
         return KeyGenerator.getInstance().generateSigningKeypair();
     }
 
-    /** s == 0 must be rejected, not thrown. */
+    /** <p>s == 0 must be rejected, not thrown. */
     @Test
     public void testZeroSReturnsFalse() {
         byte[] message = new byte[256];
@@ -86,7 +86,7 @@ public class DSAEngineZeroSSignatureTest {
     }
 
     /**
-     * Repeated zero-s signatures must all return false. This is the path the
+     * <p>Repeated zero-s signatures must all return false. This is the path the
      * throttled warning sits on, so it also proves the throttle never throws.
      */
     @Test
@@ -104,7 +104,7 @@ public class DSAEngineZeroSSignatureTest {
                         DSAEngine.getInstance().verifySignature(bad, message, pub));
     }
 
-    /** A valid signature still verifies after the guard was touched. */
+    /** <p>A valid signature still verifies after the guard was touched. */
     @Test
     public void testValidSignatureStillVerifies() {
         byte[] message = new byte[128];
@@ -116,7 +116,7 @@ public class DSAEngineZeroSSignatureTest {
         assertTrue(DSAEngine.getInstance().verifySignature(sig, message, pub));
     }
 
-    /** Zeroing r instead of s must also be rejected without throwing. */
+    /** <p>Zeroing r instead of s must also be rejected without throwing. */
     @Test
     public void testZeroRReturnsFalse() {
         byte[] message = new byte[64];

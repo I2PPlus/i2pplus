@@ -12,7 +12,7 @@ import net.i2p.router.transport.UPnP;
 import org.cybergarage.upnp.Device;
 
 /**
- * A collection of HTTPServer instances that extends Vector. This class manages multiple HTTP
+ * <p>A collection of HTTPServer instances that extends Vector. This class manages multiple HTTP
  * servers, allowing them to be started, stopped, and configured as a group.
  */
 public class HTTPServerList extends Vector<HTTPServer> {
@@ -20,16 +20,16 @@ public class HTTPServerList extends Vector<HTTPServer> {
     //  Constructor
     ////////////////////////////////////////////////
 
-    /** Local addresses the servers are opened on, or null to bind all interfaces. */
+    /** <p>Local addresses the servers are opened on, or null to bind all interfaces. */
     private InetAddress[] binds = null;
-    /** Port each server is opened on. */
+    /** <p>Port each server is opened on. */
     private int port = Device.HTTP_DEFAULT_PORT;
 
-    /** Creates a new empty HTTPServerList. */
+    /** <p>Creates a new empty HTTPServerList. */
     public HTTPServerList() {}
 
     /**
-     * Creates a new HTTPServerList with specified bind addresses and port.
+     * <p>Creates a new HTTPServerList with specified bind addresses and port.
      *
      * @param list array of InetAddress objects to bind to
      * @param port the port number for all servers
@@ -44,7 +44,7 @@ public class HTTPServerList extends Vector<HTTPServer> {
     ////////////////////////////////////////////////
 
     /**
-     * Adds a request listener to all HTTP servers in this list.
+     * <p>Adds a request listener to all HTTP servers in this list.
      *
      * @param listener the request listener to add
      */
@@ -57,7 +57,7 @@ public class HTTPServerList extends Vector<HTTPServer> {
     }
 
     /**
-     * Gets the HTTPServer at the specified index.
+     * <p>Gets the HTTPServer at the specified index.
      *
      * @param n the index of the server to retrieve
      * @return the HTTPServer at the specified index
@@ -70,7 +70,7 @@ public class HTTPServerList extends Vector<HTTPServer> {
     //  open/close
     ////////////////////////////////////////////////
 
-    /** Closes all HTTP servers in this list. */
+    /** <p>Closes all HTTP servers in this list. */
     public void close() {
         int nServers = size();
         for (int n = 0; n < nServers; n++) {
@@ -80,6 +80,7 @@ public class HTTPServerList extends Vector<HTTPServer> {
     }
 
     /**
+     * <p>
      * Opens HTTP servers on all configured bind addresses. If no bind addresses are specified, uses
      * I2P local addresses.
      *
@@ -113,7 +114,7 @@ public class HTTPServerList extends Vector<HTTPServer> {
     }
 
     /**
-     * Opens HTTP servers on the specified port.
+     * <p>Opens HTTP servers on the specified port.
      *
      * @param port the port number to use
      * @return true if at least one server was opened successfully
@@ -127,7 +128,7 @@ public class HTTPServerList extends Vector<HTTPServer> {
     //  start/stop
     ////////////////////////////////////////////////
 
-    /** Starts all HTTP servers in this list. */
+    /** <p>Starts all HTTP servers in this list. */
     public void start() {
         int nServers = size();
         for (int n = 0; n < nServers; n++) {
@@ -136,7 +137,7 @@ public class HTTPServerList extends Vector<HTTPServer> {
         }
     }
 
-    /** Stops all HTTP servers in this list. */
+    /** <p>Stops all HTTP servers in this list. */
     public void stop() {
         int nServers = size();
         for (int n = 0; n < nServers; n++) {

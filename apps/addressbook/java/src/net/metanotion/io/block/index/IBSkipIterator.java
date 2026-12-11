@@ -7,7 +7,7 @@ import net.metanotion.util.skiplist.SkipIterator;
 import net.metanotion.util.skiplist.SkipSpan;
 
 /**
- * SkipList iterator with on-demand span loading (I2P version).
+ * <p>SkipList iterator with on-demand span loading (I2P version).
  *
  * <p>Loads spans from disk only when needed and unloads them
  * when moving to next span to minimize memory usage.</p>
@@ -22,7 +22,7 @@ import net.metanotion.util.skiplist.SkipSpan;
 public class IBSkipIterator<K extends Comparable<? super K>, V> extends SkipIterator<K, V> {
 
     /**
-     * Positions the underlying index at the starting key.
+     * <p>Positions the underlying index at the starting key.
      *
      * @param ss the span to iterate from
      * @param index the 0-based key position within ss to start at
@@ -32,7 +32,7 @@ public class IBSkipIterator<K extends Comparable<? super K>, V> extends SkipIter
     }
 
     /**
-     * Next value in the iteration.
+     * <p>Next value in the iteration.
      *
      * @return the next value, and advances the index
      * @throws NoSuchElementException if the iterator is past the last value
@@ -70,7 +70,7 @@ public class IBSkipIterator<K extends Comparable<? super K>, V> extends SkipIter
     }
 
     /**
-     * The key. Does NOT advance the index.
+     * <p>The key. Does NOT advance the index.
      * @return the key for which the value will be returned in the subsequent call to {@link #next()}
      * @throws NoSuchElementException if the iterator is past the last key
      * @throws RuntimeException wrapping any IOException from loading the span
@@ -91,7 +91,7 @@ public class IBSkipIterator<K extends Comparable<? super K>, V> extends SkipIter
     }
 
     /**
-     * Previous value in the iteration.
+     * <p>Previous value in the iteration.
      *
      * @return the previous value, and decrements the index
      * @throws NoSuchElementException if the iterator is before the first value

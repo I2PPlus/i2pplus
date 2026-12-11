@@ -4,22 +4,22 @@ import net.i2p.util.ObjectCounter;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Throttles connection attempts by IP address to prevent abuse.
+ * <p>Throttles connection attempts by IP address to prevent abuse.
  * Counts and limits requests from individual IPs within a time window.
  * Supports both IPv4 (direct IP) and IPv6 (hashed first 8 bytes) addresses.
  *
  * @since 0.9.3
  */
 class IPThrottler {
-    /** Recent messages counted per IP address. */
+    /** <p>Recent messages counted per IP address. */
     private ObjectCounter<Integer> _counter;
-    /** Most messages allowed from one IP in a window. */
+    /** <p>Most messages allowed from one IP in a window. */
     private final int _max;
-    /** How often the counts are decayed, in ms. */
+    /** <p>How often the counts are decayed, in ms. */
     private final long _cleanTime;
 
     /**
-     * Create an IP throttler.
+     * <p>Create an IP throttler.
      *
      * @param max the maximum count before throttling
      * @param time the cleanup interval in ms
@@ -32,7 +32,7 @@ class IPThrottler {
     }
 
     /**
-     * Increments before checking.
+     * <p>Increments before checking.
      *
      * @param ip the IP address bytes
      * @return true if the IP should be throttled
@@ -49,7 +49,7 @@ class IPThrottler {
     }
 
     /**
-     * Reduces an IP address to a map key.
+     * <p>Reduces an IP address to a map key.
      *
      * @param ip the address bytes
      * @return the key for that address
@@ -62,7 +62,7 @@ class IPThrottler {
     }
 
     /**
-     * Hash an IP address for throttling.
+     * <p>Hash an IP address for throttling.
      *
      * @param ip the raw address bytes, at least 8 bytes long
      * @return the hash value used as the throttle map key
@@ -75,9 +75,9 @@ class IPThrottler {
         return Integer.valueOf(rv);
     }
 
-    /** Decays the per-IP counts on a schedule. */
+    /** <p>Decays the per-IP counts on a schedule. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
-        /** Starts the cleaning schedule. */
+        /** <p>Starts the cleaning schedule. */
         public Cleaner() { super(SimpleTimer2.getInstance()); }
         public void timeReached() {
             _counter.clear();

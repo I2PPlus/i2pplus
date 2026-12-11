@@ -4,7 +4,7 @@ import net.i2p.data.PrivateKey;
 import net.i2p.data.PublicKey;
 
 /**
- * A pair of I2P cryptographic keys consisting of a public key and corresponding private key.
+ * <p>A pair of I2P cryptographic keys consisting of a public key and corresponding private key.
  * <p>
  * This class provides a type-safe container for I2P key pairs, similar to
  * {@link java.security.KeyPair} but specifically designed for I2P's cryptographic
@@ -16,13 +16,13 @@ import net.i2p.data.PublicKey;
  */
 public class KeyPair {
 
-    /** The public half of the pair. */
+    /** <p>The public half of the pair. */
     private final PublicKey pub;
-    /** The private half of the pair. */
+    /** <p>The private half of the pair. */
     private final PrivateKey priv;
 
     /**
-     * Non-null, same EncType as privateKey.
+     * <p>Non-null, same EncType as privateKey.
      * @param publicKey non-null, same EncType as privateKey
      * @param privateKey non-null, same EncType as publicKey
      */
@@ -34,7 +34,7 @@ public class KeyPair {
 
 
     /**
-     * Public key of this keypair.
+     * <p>Public key of this keypair.
      * @return the public key
      */
     public PublicKey getPublic() {
@@ -43,7 +43,7 @@ public class KeyPair {
 
 
     /**
-     * Private key of this keypair.
+     * <p>Private key of this keypair.
      * @return the private key
      */
     public PrivateKey getPrivate() {

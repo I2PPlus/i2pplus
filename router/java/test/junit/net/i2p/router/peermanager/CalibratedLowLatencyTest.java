@@ -10,7 +10,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * The calibrated bounds may only ever narrow the flag when the absolute rule has
+ * <p>The calibrated bounds may only ever narrow the flag when the absolute rule has
  * already accepted a peer, and an unknown bound must leave the verdict alone.
  *
  * <p>This is the property that makes the calibration safe to introduce: every
@@ -33,7 +33,7 @@ public class CalibratedLowLatencyTest {
     }
 
     /**
-     * A profile, plus a timestamp the profile's own clock will agree with.
+     * <p>A profile, plus a timestamp the profile's own clock will agree with.
      *
      * <p>recalculateLowLatency() reads the context clock rather than taking a
      * 'now' argument, so a fixed constant stamped into the profile would land

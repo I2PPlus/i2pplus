@@ -7,7 +7,7 @@ import net.i2p.util.ShellCommand;
 import net.i2p.util.SystemVersion;
 
 /**
- * Thread dump utility for debugging hung router instances.
+ * <p>Thread dump utility for debugging hung router instances.
  * <p>
  * This class provides functionality to request Java Service Wrapper
  * to dump all thread stacks to wrapper.log file. This is essential
@@ -31,11 +31,11 @@ import net.i2p.util.SystemVersion;
  */
 abstract class ThreadDump {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ThreadDump() {}
 
     /**
-     * Signal the wrapper to asynchronously dump threads to wrapper.log.
+     * <p>Signal the wrapper to asynchronously dump threads to wrapper.log.
      * <p>
      * This method sends a signal to the Java Service Wrapper to dump all
      * thread stacks to the wrapper log file. This is useful for debugging

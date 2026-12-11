@@ -20,7 +20,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Manages HTTP blocklists for request filtering.
+ * <p>Manages HTTP blocklists for request filtering.
  * <p>
  * This class handles two types of blocklists:
  * <ul>
@@ -39,52 +39,52 @@ import net.i2p.util.Log;
  */
 public class BlocklistManager {
 
-    /** Filename of the URL blocklist, in the HTTP blocklist directory. */
+    /** <p>Filename of the URL blocklist, in the HTTP blocklist directory. */
     public static final String HTTP_BLOCKLIST = "httpblocklist.txt";
 
-    /** Filename of the blocked-destination list, in the HTTP blocklist directory. */
+    /** <p>Filename of the blocked-destination list, in the HTTP blocklist directory. */
     public static final String HTTP_BLOCKLIST_CLIENTS = "blockedclients.txt";
 
-    /** Default maximum number of entries in the client blocklist. */
+    /** <p>Default maximum number of entries in the client blocklist. */
     public static final int DEFAULT_CLIENT_LIMIT = 512;
 
     /**
-     * Sentinel pattern that matches nothing, standing in for "the file has no
+     * <p>Sentinel pattern that matches nothing, standing in for "the file has no
      * usable entries" so an empty or comment-only blocklist is not re-read and
      * re-compiled on every request.
      */
     private static final Pattern NO_PATTERNS = Pattern.compile("(?!)");
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
     /**
-     * The destinations this router's HTTP server tunnels blocked themselves - it is
+     * <p>The destinations this router's HTTP server tunnels blocked themselves - it is
      * written from what the tunnels saw, so losing it costs the throttle history,
      * not a setting.
      */
     private final File _clientBlocklistFile;
     /**
-     * The URL patterns the operator writes. Read on the first request after the file
+     * <p>The URL patterns the operator writes. Read on the first request after the file
      * changes, so an edit takes effect without a restart.
      */
     private final File _urlBlocklistFile;
     /**
-     * Compiled URL pattern together with the file mtime it was built from, as
+     * <p>Compiled URL pattern together with the file mtime it was built from, as
      * one immutable holder swapped in a single volatile write — connection
      * threads must never see a pattern paired with another load's mtime.
      */
     private volatile UrlPattern _urlPattern;
-    /** The blocked addresses read from the file. Guarded by the instance monitor. */
+    /** <p>The blocked addresses read from the file. Guarded by the instance monitor. */
     private List<String> _clientBlockList = new ArrayList<>();
-    /** File timestamp this manager's client list was last read at. Instance state: each tunnel's manager tracks its own file view. */
+    /** <p>File timestamp this manager's client list was last read at. Instance state: each tunnel's manager tracks its own file view. */
     private long _blocklistClientsLastModified;
-    /** Size of this manager's client list, -1 before first read. */
+    /** <p>Size of this manager's client list, -1 before first read. */
     private int _cachedClientBlockListSize = -1;
-    /** Most clients this tunnel allows, from the blocklist. */
+    /** <p>Most clients this tunnel allows, from the blocklist. */
     private int _clientLimit;
 
     /**
-     * Creates a new BlocklistManager.
+     * <p>Creates a new BlocklistManager.
      *
      * @param log the Log instance for logging blocklist events
      * @param clientLimit the maximum number of entries to keep in the client blocklist;
@@ -99,7 +99,7 @@ public class BlocklistManager {
     }
 
     /**
-     * Checks if a request should be blocked based on the URL blocklist.
+     * <p>Checks if a request should be blocked based on the URL blocklist.
      * <p>
      * This method checks if the request URL matches any pattern in the
      * httpblocklist.txt file. The blocklist file is monitored for changes
@@ -136,7 +136,7 @@ public class BlocklistManager {
     }
 
     /**
-     * Gets the matched string from the blocklist for a request.
+     * <p>Gets the matched string from the blocklist for a request.
      * <p>
      * If {@link #shouldBlockRequest} returns true, this method can be called
      * to retrieve the specific pattern that matched.
@@ -157,7 +157,7 @@ public class BlocklistManager {
     }
 
     /**
-     * Reads and compiles the blocklist file into a regex pattern.
+     * <p>Reads and compiles the blocklist file into a regex pattern.
      * <p>
      * Each non-empty, non-comment line is treated as a literal string
      * that will be matched against request URLs. The resulting pattern
@@ -204,7 +204,7 @@ public class BlocklistManager {
     }
 
     /**
-     * Logs a blocked destination to the client blocklist.
+     * <p>Logs a blocked destination to the client blocklist.
      * <p>
      * This method adds the destination to the blockedclients.txt file
      * if not already present. The client blocklist is used to track destinations
@@ -264,7 +264,7 @@ public class BlocklistManager {
     }
 
     /**
-     * Rewrites the client blocklist file from the current in-memory list, so
+     * <p>Rewrites the client blocklist file from the current in-memory list, so
      * entries evicted by the size cap stay gone after a reload.
      * Throws on failure; the caller leaves the in-memory list unchanged.
      *
@@ -282,7 +282,7 @@ public class BlocklistManager {
     }
 
     /**
-     * Refreshes the in-memory client blocklist from disk if the file has changed.
+     * <p>Refreshes the in-memory client blocklist from disk if the file has changed.
      *
      * @param blocklistClients the client blocklist file
      * @throws IOException if an I/O error occurs
@@ -310,7 +310,7 @@ public class BlocklistManager {
     }
 
     /**
-     * Checks if a destination exists in the client blocklist.
+     * <p>Checks if a destination exists in the client blocklist.
      * <p>
      * This method checks if the given destination has been previously
      * blocked. The blocklist file is monitored for changes and will
@@ -330,7 +330,7 @@ public class BlocklistManager {
     }
 
     /**
-     * The number of entries in the client blocklist.
+     * <p>The number of entries in the client blocklist.
      *
      * @return the number of entries in the client blocklist, or -1 if not initialized
      */
@@ -339,20 +339,20 @@ public class BlocklistManager {
     }
 
     /**
-     * Immutable pair of the compiled URL pattern and the file mtime it was
+     * <p>Immutable pair of the compiled URL pattern and the file mtime it was
      * built from, swapped as one volatile write so readers never mix halves
      * of two different reloads.
      *
      * @since 0.9.72+
      */
     private static class UrlPattern {
-        /** Compiled pattern matching blocked URL substrings, never null. */
+        /** <p>Compiled pattern matching blocked URL substrings, never null. */
         final Pattern pattern;
-        /** Blocklist file mtime the pattern was compiled from. */
+        /** <p>Blocklist file mtime the pattern was compiled from. */
         final long lastModified;
 
         /**
-         * Pair a compiled pattern with the mtime it was built from.
+         * <p>Pair a compiled pattern with the mtime it was built from.
          *
          * @param pattern the compiled pattern, never null (NO_PATTERNS for an empty file)
          * @param lastModified the blocklist file mtime the pattern reflects

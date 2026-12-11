@@ -9,7 +9,7 @@ import net.i2p.router.TunnelTestStatus;
 import org.junit.Test;
 
 /**
- * Unit tests for the pure scan eligibility gates extracted from
+ * <p>Unit tests for the pure scan eligibility gates extracted from
  * {@link net.i2p.router.tunnel.pool.TunnelPool#scanPoolForTunnel}.
  *
  * @since 0.9.71+
@@ -88,7 +88,7 @@ public class TunnelPoolScanGateTest {
     }
 
     /**
-     * A tunnel marked by setTestFailing() can have _failures == 0, so the
+     * <p>A tunnel marked by setTestFailing() can have _failures == 0, so the
      * status has to be consulted directly. Both marked states are ineligible.
      */
     @Test
@@ -99,7 +99,7 @@ public class TunnelPoolScanGateTest {
                 info(false, 0, NOW + 1000, 3, TunnelTestStatus.FAILED), NOW, false));
     }
 
-    /** A dead tunnel must stay rejected even at the tolerated failure count. */
+    /** <p>A dead tunnel must stay rejected even at the tolerated failure count. */
     @Test
     public void testDeadTunnelRejectedAtToleranceBoundary() {
         // 3 consecutive failures is the cap the count check still tolerates
@@ -109,7 +109,7 @@ public class TunnelPoolScanGateTest {
                 info(false, 3, NOW + 1000, 3, TunnelTestStatus.FAILED), NOW, false));
     }
 
-    /** Only the marked states are excluded; the rest remain scannable. */
+    /** <p>Only the marked states are excluded; the rest remain scannable. */
     @Test
     public void testUnmarkedStatusesRemainEligible() {
         for (TunnelTestStatus ts : new TunnelTestStatus[] {

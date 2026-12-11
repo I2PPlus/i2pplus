@@ -12,7 +12,7 @@ package net.i2p.data.i2cp;
 import net.i2p.data.DataFormatException;
 
 /**
- * Tests ReportAbuseMessage serialization.
+ * <p>Tests ReportAbuseMessage serialization.
  *
  */
 public class ReportAbuseMessageTest extends I2CPTstBase {

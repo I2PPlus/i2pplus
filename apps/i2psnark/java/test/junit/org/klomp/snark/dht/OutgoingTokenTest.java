@@ -16,7 +16,7 @@ import net.i2p.data.Destination;
 import org.junit.Test;
 
 /**
- * Pins what happens to a get_peers token when the outbound token map is already full. The
+ * <p>Pins what happens to a get_peers token when the outbound token map is already full. The
  * map is bounded, and when it was full the token was simply not stored - but the response
  * still went out carrying it, so the node was told it could announce back to us and then
  * had its announce_peer refused as an unknown token. A torrent refusing its own served
@@ -29,13 +29,13 @@ public class OutgoingTokenTest {
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public OutgoingTokenTest() {}
 
-    /** A fake I2PSession good enough to construct a KRPC. */
+    /** <p>A fake I2PSession good enough to construct a KRPC. */
     private static final class FakeSession {
         final Destination dest;
         final I2PSession session;
@@ -67,7 +67,7 @@ public class OutgoingTokenTest {
     }
 
     /**
-     * Read a private field of a KRPC, the way the other DHT tests do.
+     * <p>Read a private field of a KRPC, the way the other DHT tests do.
      *
      * @param obj the object to read
      * @param name the field name
@@ -81,7 +81,7 @@ public class OutgoingTokenTest {
     }
 
     /**
-     * The map-bound decision: a token fits while the map is below its cap and does not
+     * <p>The map-bound decision: a token fits while the map is below its cap and does not
      * once it is at or over it.
      */
     @Test
@@ -94,7 +94,7 @@ public class OutgoingTokenTest {
     }
 
     /**
-     * A token that is stored can be looked up again, which is what lets the announce that
+     * <p>A token that is stored can be looked up again, which is what lets the announce that
      * comes back with it be traced to the node it was handed to.
      *
      * @throws Exception if the token map cannot be read
@@ -116,7 +116,7 @@ public class OutgoingTokenTest {
     }
 
     /**
-     * Once the map is at its bound, storing reports false rather than silently dropping
+     * <p>Once the map is at its bound, storing reports false rather than silently dropping
      * the token, so the caller knows not to hand the token out. The map never grows past
      * its bound however many tokens are offered.
      *
@@ -146,7 +146,7 @@ public class OutgoingTokenTest {
     }
 
     /**
-     * A refused token is not left half-stored: the map is unchanged by a store that
+     * <p>A refused token is not left half-stored: the map is unchanged by a store that
      * reported false, so the count a caller reads afterwards is the count that was really
      * handed out.
      *

@@ -15,6 +15,7 @@ import org.klomp.snark.bencode.BEValue;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
+ * <p>
  * Store the address information about a peer. Prior to 0.8.1, an instantiation required a peer ID,
  * and full Destination address. Starting with 0.8.1, to support compact tracker responses, a PeerID
  * can be instantiated with a Destination Hash alone. The full destination lookup is deferred until
@@ -22,27 +23,27 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
  * dest hash.
  */
 public class PeerID implements Comparable<PeerID> {
-    /** The 20-byte peer id, null if the peer sent none. */
+    /** <p>The 20-byte peer id, null if the peer sent none. */
     private byte[] id;
-    /** The peer's I2P destination. */
+    /** <p>The peer's I2P destination. */
     private Destination address;
-    /** The peer's torrent port, for HTTP trackers. */
+    /** <p>The peer's torrent port, for HTTP trackers. */
     private final int port;
-    /** Hash of the peer's destination, for the shared cache. */
+    /** <p>Hash of the peer's destination, for the shared cache. */
     private byte[] destHash;
 
-    /** Whether we have tried to get the dest from the hash; only do once. */
+    /** <p>Whether we have tried to get the dest from the hash; only do once. */
     private boolean triedDestLookup;
 
-    /** Precomputed hashCode. */
+    /** <p>Precomputed hashCode. */
     private final int hash;
-    /** Supplies the shared destination hash cache. */
+    /** <p>Supplies the shared destination hash cache. */
     private final I2PSnarkUtil util;
-    /** Cached display string. */
+    /** <p>Cached display string. */
     private String _toStringCache;
 
     /**
-     * Creates a PeerID from a peer ID byte array and destination address.
+     * <p>Creates a PeerID from a peer ID byte array and destination address.
      *
      * @param id the peer ID bytes
      * @param address the destination address
@@ -57,7 +58,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Creates a PeerID from a Map containing BEncoded peer id, ip and port.
+     * <p>Creates a PeerID from a Map containing BEncoded peer id, ip and port.
      * Non-compact tracker response.
      *
      * @param m the map containing peer id and ip entries
@@ -89,7 +90,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Creates a PeerID from a destHash.
+     * <p>Creates a PeerID from a destHash.
      *
      * @param destHashParam the destination hash, which must be exactly 32 bytes
      * @param util for eventual destination lookup
@@ -106,7 +107,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Returns the peer ID bytes.
+     * <p>Returns the peer ID bytes.
      *
      * @return the peer ID, or null if not yet set
      */
@@ -115,7 +116,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Store the peer ID bytes, for connecting out to the peer based on its dest hash.
+     * <p>Store the peer ID bytes, for connecting out to the peer based on its dest hash.
      *
      * @param xid the peer ID bytes
      * @since 0.8.1
@@ -125,7 +126,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * The destination. If this PeerId was instantiated with a destHash, and we have not yet
+     * <p>The destination. If this PeerId was instantiated with a destHash, and we have not yet
      * done so, lookup the full destination, which may take up to a minute.
      *
      * @return Dest or null if unknown
@@ -142,7 +143,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Whether this id already carries a full destination, without running the deferred lookup.
+     * <p>Whether this id already carries a full destination, without running the deferred lookup.
      * An id built from a destination, or from an inbound socket, does; the hash-only id a compact
      * tracker answer, a PEX reply or the DHT hands us does not, and that is the one whose
      * destination may never resolve.
@@ -155,7 +156,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Returns the port number.
+     * <p>Returns the port number.
      *
      * @return the TCP port this peer is reachable on
      */
@@ -164,7 +165,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * The dest hash.
+     * <p>The dest hash.
      *
      * @return the 32-byte I2P destination hash, or null
      * @since 0.8.1
@@ -174,7 +175,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * True if this is a BEP 19 webseed's synthetic id rather than a peer with a
+     * <p>True if this is a BEP 19 webseed's synthetic id rather than a peer with a
      * BitTorrent peer id. A webseed has no I2P destination - its dest hash is a
      * hash of the URL - so a caller that names the peer in a log message must not
      * render that hash as a destination link.
@@ -187,7 +188,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Computes the hashCode from the id bytes.
+     * <p>Computes the hashCode from the id bytes.
      *
      * @return the hash code computed from the id bytes
      */
@@ -195,13 +196,14 @@ public class PeerID implements Comparable<PeerID> {
         return DataHelper.hashCode(destHash);
     }
 
-    /** The hash code of a PeerID is the hashcode of the desthash. */
+    /** <p>The hash code of a PeerID is the hashcode of the desthash. */
     @Override
     public int hashCode() {
         return hash;
     }
 
     /**
+     * <p>
      * Returns true if and only if this peerID and the given peerID have the same destination hash.
      *
      * @param pid the peer to compare destination hashes with
@@ -211,7 +213,7 @@ public class PeerID implements Comparable<PeerID> {
         return DataHelper.eq(destHash, pid.getDestHash());
     }
 
-    /** Two PeerIDs are equal when they have the same dest hash. */
+    /** <p>Two PeerIDs are equal when they have the same dest hash. */
     @Override
     public boolean equals(Object o) {
         if (o instanceof PeerID) {
@@ -222,7 +224,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Returns the String "id@address" where id is the first four characters of the
+     * <p>Returns the String "id@address" where id is the first four characters of the
      * base64-encoded BEP 20 peer id and address is the first eight characters of the
      * base32 destination hash - the same eight characters the console log names this
      * peer's destination by. The id half stays base64: those first four characters are
@@ -251,7 +253,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Compares port, address and id.
+     * <p>Compares port, address and id.
      *
      * @param pid the peer ID to compare to
      * @return a negative, zero, or positive integer
@@ -272,7 +274,7 @@ public class PeerID implements Comparable<PeerID> {
     }
 
     /**
-     * Encode an id as a hex encoded string and remove leading zeros.
+     * <p>Encode an id as a hex encoded string and remove leading zeros.
      *
      * @param bs the peer id bytes, each rendered as two hex digits
      * @return the hex digits with any leading zero bytes omitted

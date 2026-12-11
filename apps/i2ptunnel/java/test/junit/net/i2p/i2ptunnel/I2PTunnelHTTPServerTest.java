@@ -23,20 +23,20 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the HTTP proxy server request handling helpers
+ * <p>Tests for the HTTP proxy server request handling helpers
  * extracted from {@link net.i2p.i2ptunnel.I2PTunnelHTTPServer#blockingHandle}.
  */
 public class I2PTunnelHTTPServerTest {
 
     /**
-     * Runs the request-reading and header helpers; the fixtures are per test.
+     * <p>Runs the request-reading and header helpers; the fixtures are per test.
      */
     public I2PTunnelHTTPServerTest() {}
 
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
     private static final Log LOG = new Log(I2PTunnelHTTPServerTest.class);
 
-    /** I2PSocket stub: configurable input, capture output, counts close(). */
+    /** <p>I2PSocket stub: configurable input, capture output, counts close(). */
     private static class FakeSocket implements I2PSocket {
         private InputStream _in;
         private final ByteArrayOutputStream _out = new ByteArrayOutputStream();
@@ -121,7 +121,7 @@ public class I2PTunnelHTTPServerTest {
     }
 
     /**
-     * A Content-Length the sender signed - the shape Jetty 9.3.30 reads as a
+     * <p>A Content-Length the sender signed - the shape Jetty 9.3.30 reads as a
      * number and Jetty 12 refuses - is answered with 400 and a closed
      * connection, before any of the body reaches the backend.
      *
@@ -137,7 +137,7 @@ public class I2PTunnelHTTPServerTest {
     }
 
     /**
-     * A Transfer-Encoding header is refused outright. Any coding, not just an
+     * <p>A Transfer-Encoding header is refused outright. Any coding, not just an
      * unknown one: the header reader refuses every request header named
      * <code>*-encoding</code> except Accept-Encoding, which is why no chunked
      * body reaches the backend through this tunnel at all.
@@ -154,7 +154,7 @@ public class I2PTunnelHTTPServerTest {
     }
 
     /**
-     * A plain decimal length is the framing every backend agrees on, so it
+     * <p>A plain decimal length is the framing every backend agrees on, so it
      * passes through untouched: nothing written, connection left open.
      *
      * @throws IOException if the socket read fails, which this fixture does not do

@@ -13,7 +13,7 @@ import net.i2p.I2PAppContext;
 import java.util.Locale;
 
 /**
- * Wrapper class for whatever logging system I2P uses.  This class should be
+ * <p>Wrapper class for whatever logging system I2P uses.  This class should be
  * instantiated and kept as a variable for each class it is used by, e.g.
  * <code>private final Log _log = context.logManager().getLog(MyClassName.class);</code>
  * <p>
@@ -21,73 +21,73 @@ import java.util.Locale;
  *
  */
 public class Log {
-    /** The class logging through this. */
+    /** <p>The class logging through this. */
     private final Class<?> _class;
-    /** Name of that class, for the records. */
+    /** <p>Name of that class, for the records. */
     private final String _className;
-    /** Logger name, usually the class name. */
+    /** <p>Logger name, usually the class name. */
     private final String _name;
-    /** Priority below which messages are dropped. */
+    /** <p>Priority below which messages are dropped. */
     private int _minPriority;
-    /** The scope whose settings apply. */
+    /** <p>The scope whose settings apply. */
     private final LogScope _scope;
-    /** The manager holding this logger. */
+    /** <p>The manager holding this logger. */
     private final LogManager _manager;
 
     /**
-     * Priority of a diagnostic message, for debugging only.
+     * <p>Priority of a diagnostic message, for debugging only.
      * Higher values are more severe; a message is recorded when its priority
      * is at least the logger's configured minimum.
      */
     public static final int DEBUG = 10;
     /**
-     * Priority of an informational message about normal operation.
+     * <p>Priority of an informational message about normal operation.
      * Higher values are more severe; a message is recorded when its priority
      * is at least the logger's configured minimum.
      */
     public static final int INFO = 20;
     /**
-     * Priority of a message about a condition that may need attention.
+     * <p>Priority of a message about a condition that may need attention.
      * Higher values are more severe; a message is recorded when its priority
      * is at least the logger's configured minimum.
      */
     public static final int WARN = 30;
     /**
-     * Priority of a message about a failure the router recovered from.
+     * <p>Priority of a message about a failure the router recovered from.
      * Higher values are more severe; a message is recorded when its priority
      * is at least the logger's configured minimum.
      */
     public static final int ERROR = 40;
     /**
-     * Priority of a message about a failure the router could not recover from.
+     * <p>Priority of a message about a failure the router could not recover from.
      * Higher values are more severe; a message is recorded when its priority
      * is at least the logger's configured minimum.
      */
     public static final int CRIT = 50;
 
     /**
-     * Property value selecting DEBUG messages in the config file.
+     * <p>Property value selecting DEBUG messages in the config file.
      */
     public static final String STR_DEBUG = "DEBUG";
     /**
-     * Property value selecting INFO messages in the config file.
+     * <p>Property value selecting INFO messages in the config file.
      */
     public static final String STR_INFO = "INFO";
     /**
-     * Property value selecting WARN messages in the config file.
+     * <p>Property value selecting WARN messages in the config file.
      */
     public static final String STR_WARN = "WARN";
     /**
-     * Property value selecting ERROR messages in the config file.
+     * <p>Property value selecting ERROR messages in the config file.
      */
     public static final String STR_ERROR = "ERROR";
     /**
-     * Property value selecting CRIT messages in the config file.
+     * <p>Property value selecting CRIT messages in the config file.
      */
     public static final String STR_CRIT = "CRIT";
 
     /**
-     * Integer log level for a string level name.
+     * <p>Integer log level for a string level name.
      *
      * @param level the level name to convert, matched case-insensitively
      * @return the integer level
@@ -104,7 +104,7 @@ public class Log {
     }
 
     /**
-     * Convert a log level integer to its string representation.
+     * <p>Convert a log level integer to its string representation.
      *
      * @param level the integer level
      * @return the level string
@@ -121,7 +121,7 @@ public class Log {
     }
 
     /**
-     * Warning - not recommended.
+     * <p>Warning - not recommended.
      * Use {@link net.i2p.I2PAppContext#getGlobalContext}{@code logManager().getLog(}cls).
      *
      * @param cls the class whose name prefixes each line logged through this log
@@ -132,7 +132,7 @@ public class Log {
     }
 
     /**
-     * Warning - not recommended.
+     * <p>Warning - not recommended.
      * Use {@link net.i2p.I2PAppContext#getGlobalContext}{@code logManager().getLog(}name).
      *
      * @param name the log's name, used in place of a class name to prefix each line
@@ -143,7 +143,7 @@ public class Log {
     }
 
     /**
-     * Create a log bound to a class.
+     * <p>Create a log bound to a class.
      *
      * @param manager the manager this log reports to
      * @param cls the class whose name scopes the log
@@ -153,7 +153,7 @@ public class Log {
     }
 
     /**
-     * Create a log bound to a name.
+     * <p>Create a log bound to a name.
      *
      * @param manager the manager this log reports to
      * @param name the name that scopes the log
@@ -163,7 +163,7 @@ public class Log {
     }
 
     /**
-     * Create a log bound to either a class or a name.
+     * <p>Create a log bound to either a class or a name.
      *
      * @param manager the manager this log reports to
      * @param cls the class whose name scopes the log, or null when scoping by name
@@ -179,7 +179,7 @@ public class Log {
     }
 
     /**
-     * Log a message at the given priority.
+     * <p>Log a message at the given priority.
      *
      * @param priority one of DEBUG, INFO, WARN, ERROR or CRIT
      * @param msg the message text to record
@@ -191,7 +191,7 @@ public class Log {
     }
 
     /**
-     * Log a message with a throwable at the given priority.
+     * <p>Log a message with a throwable at the given priority.
      *
      * @param priority one of DEBUG, INFO, WARN, ERROR or CRIT
      * @param msg the message text to record
@@ -204,7 +204,7 @@ public class Log {
     }
 
     /**
-     * Always log this message with the given priority, ignoring current minimum priority level.
+     * <p>Always log this message with the given priority, ignoring current minimum priority level.
      * This allows an INFO message about changing port numbers, for example, to always be logged.
      *
      * @param priority the level to record the message at (DEBUG, INFO, WARN, ERROR
@@ -217,14 +217,14 @@ public class Log {
     }
 
     /**
-     * The repeat suppressor backing the {@code *Throttled} methods.
+     * <p>The repeat suppressor backing the {@code *Throttled} methods.
      * <p>Lazily created: most logging classes never throttle anything, and this class is
      * instantiated for every class that logs.
      */
     private volatile LogSuppressor _suppressor;
 
     /**
-     * Log a message at the given priority, collapsing repeats of the same condition.
+     * <p>Log a message at the given priority, collapsing repeats of the same condition.
      * <p>The first occurrence of {@code key} is always written. After that, an
      * occurrence is written once {@link LogSuppressor#DEFAULT_BURST} repeats have
      * accumulated or {@link LogSuppressor#DEFAULT_WINDOW_MS} have passed, and the line
@@ -256,7 +256,7 @@ public class Log {
     }
 
     /**
-     * Add the count of collapsed repeats to the entry being written.
+     * <p>Add the count of collapsed repeats to the entry being written.
      * <p>The count rides on the entry's last line in shorthand, always: as
      * {@code Suppressed: N} it did not fit on a 90-character row and was pushed
      * onto a continuation line of its own, where it spent a whole row of the log
@@ -279,7 +279,7 @@ public class Log {
     }
 
     /**
-     * The collapsed-repeats tally in shorthand, for a caller that rate-limits on
+     * <p>The collapsed-repeats tally in shorthand, for a caller that rate-limits on
      * its own instead of going through {@link #throttled}.
      * <p>One form everywhere: the same tally written {@code * Suppressed: N} at
      * one site and {@code (1/N shown)} at another reads as two different facts,
@@ -295,7 +295,7 @@ public class Log {
     }
 
     /**
-     * Collapse repeats of a warning. See {@link #throttled}.
+     * <p>Collapse repeats of a warning. See {@link #throttled}.
      *
      * @param key stable identifier for the condition
      * @param msg the message text to record on the first occurrence and then per burst
@@ -307,7 +307,7 @@ public class Log {
     }
 
     /**
-     * Collapse repeats of an error. See {@link #throttled}.
+     * <p>Collapse repeats of an error. See {@link #throttled}.
      *
      * @param key stable identifier for the condition
      * @param msg the message text to record on the first occurrence and then per burst
@@ -319,7 +319,7 @@ public class Log {
     }
 
     /**
-     * Collapse repeats of an info message. See {@link #throttled}.
+     * <p>Collapse repeats of an info message. See {@link #throttled}.
      *
      * @param key stable identifier for the condition
      * @param msg the message text to record on the first occurrence and then per burst
@@ -331,7 +331,7 @@ public class Log {
     }
 
     /**
-     * Collapse repeats of a debug message. See {@link #throttled}.
+     * <p>Collapse repeats of a debug message. See {@link #throttled}.
      *
      * @param key stable identifier for the condition
      * @param msg the message text to record on the first occurrence and then per burst
@@ -343,7 +343,7 @@ public class Log {
     }
 
     /**
-     * Log a debug message.
+     * <p>Log a debug message.
      *
      * @param msg the message text to record
      */
@@ -352,7 +352,7 @@ public class Log {
     }
 
     /**
-     * Log a debug message with a throwable.
+     * <p>Log a debug message with a throwable.
      *
      * @param msg the message text to record
      * @param t the throwable whose stack trace is logged alongside the message
@@ -362,7 +362,7 @@ public class Log {
     }
 
     /**
-     * Log an info message.
+     * <p>Log an info message.
      *
      * @param msg the message text to record
      */
@@ -371,7 +371,7 @@ public class Log {
     }
 
     /**
-     * Log an info message with a throwable.
+     * <p>Log an info message with a throwable.
      *
      * @param msg the message text to record
      * @param t the throwable whose stack trace is logged alongside the message
@@ -381,7 +381,7 @@ public class Log {
     }
 
     /**
-     * Log a warning message.
+     * <p>Log a warning message.
      *
      * @param msg the message text to record
      */
@@ -390,7 +390,7 @@ public class Log {
     }
 
     /**
-     * Log a warning message with a throwable.
+     * <p>Log a warning message with a throwable.
      *
      * @param msg the message text to record
      * @param t the throwable whose stack trace is logged alongside the message
@@ -400,7 +400,7 @@ public class Log {
     }
 
     /**
-     * Log an error message.
+     * <p>Log an error message.
      *
      * @param msg the message text to record
      */
@@ -409,7 +409,7 @@ public class Log {
     }
 
     /**
-     * Log an error message with a throwable.
+     * <p>Log an error message with a throwable.
      *
      * @param msg the message text to record
      * @param t the throwable whose stack trace is logged alongside the message
@@ -419,7 +419,7 @@ public class Log {
     }
 
     /**
-     * Minimum priority for logging.
+     * <p>Minimum priority for logging.
      *
      * @return the minimum priority
      */
@@ -428,7 +428,7 @@ public class Log {
     }
 
     /**
-     * Configure the minimum priority for logging.
+     * <p>Configure the minimum priority for logging.
      *
      * @param priority the minimum priority
      */
@@ -437,7 +437,7 @@ public class Log {
     }
 
     /**
-     * Check if messages at the given priority should be logged.
+     * <p>Check if messages at the given priority should be logged.
      *
      * @param priority the priority level
      * @return true if messages at this priority will be logged
@@ -447,7 +447,7 @@ public class Log {
     }
 
     /**
-     * Check if DEBUG level logging is enabled.
+     * <p>Check if DEBUG level logging is enabled.
      *
      * @return true if DEBUG messages are recorded, false if the minimum priority excludes them
      * @since 0.9.20
@@ -457,7 +457,7 @@ public class Log {
     }
 
     /**
-     * Check if INFO level logging is enabled.
+     * <p>Check if INFO level logging is enabled.
      *
      * @return true if INFO messages are recorded, false if the minimum priority excludes them
      * @since 0.9.20
@@ -467,7 +467,7 @@ public class Log {
     }
 
     /**
-     * Check if WARN level logging is enabled.
+     * <p>Check if WARN level logging is enabled.
      *
      * @return true if WARN messages are recorded, false if the minimum priority excludes them
      * @since 0.9.20
@@ -477,7 +477,7 @@ public class Log {
     }
 
     /**
-     * Check if ERROR level logging is enabled.
+     * <p>Check if ERROR level logging is enabled.
      *
      * @return true if ERROR messages are recorded, false if the minimum priority excludes them
      * @since 0.9.20
@@ -487,7 +487,7 @@ public class Log {
     }
 
     /**
-     * Logs a loop when closing a resource with level DEBUG.
+     * <p>Logs a loop when closing a resource with level DEBUG.
      * This method is for debugging purposes only and
      * is subject to change or removal w/o notice.
      * NOT a supported API.
@@ -500,7 +500,7 @@ public class Log {
     }
 
     /**
-     * Logs a close loop when closing a resource
+     * <p>Logs a close loop when closing a resource
      * This method is for debugging purposes only and
      * is subject to change or removal w/o notice.
      * NOT a supported API.
@@ -522,7 +522,7 @@ public class Log {
         }
         Exception e = new Exception("check stack trace") {
             /**
-             * Skip stack trace filling for performance.
+             * <p>Skip stack trace filling for performance.
              */
             @Override
             public Throwable fillInStackTrace() {
@@ -533,7 +533,7 @@ public class Log {
     }
 
     /**
-     * Return the name this logger records against.
+     * <p>Return the name this logger records against.
      *
      * @return the logger class name when one was supplied, otherwise the explicit name
      */
@@ -545,7 +545,7 @@ public class Log {
     }
 
     /**
-     * The logging scope object for this log.
+     * <p>The logging scope object for this log.
      *
      * @return the scope object, whose {@link #equals} compares scope strings
      */
@@ -554,7 +554,7 @@ public class Log {
     }
 
     /**
-     * Scope string for a name and class.
+     * <p>Scope string for a name and class.
      *
      * @param name the logger name, or null if the class alone identifies it
      * @param cls the class the logger was created for, or null
@@ -573,13 +573,13 @@ public class Log {
         return name + "" + cls.getName();
     }
 
-    /** One named logging scope and its settings. */
+    /** <p>One named logging scope and its settings. */
     private static final class LogScope {
-        /** The scope name this cache was built for. */
+        /** <p>The scope name this cache was built for. */
         private final String _scopeCache;
 
         /**
-         * Create the scope, caching the computed string.
+         * <p>Create the scope, caching the computed string.
          *
          * @param name the logger name, or null if the class alone identifies it
          * @param cls the class the logger was created for, or null
@@ -589,7 +589,7 @@ public class Log {
         }
 
         /**
-         * Based on the scope cache string.
+         * <p>Based on the scope cache string.
          * @return the hash code of the cached scope string
          */
         @Override
@@ -598,7 +598,7 @@ public class Log {
         }
 
         /**
-         * Compare scope cache strings.
+         * <p>Compare scope cache strings.
          */
         @Override
         public boolean equals(Object obj) {

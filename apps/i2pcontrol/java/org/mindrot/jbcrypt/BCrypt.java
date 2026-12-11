@@ -18,7 +18,7 @@ import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
 
 /**
- * BCrypt implements OpenBSD-style Blowfish password hashing using
+ * <p>BCrypt implements OpenBSD-style Blowfish password hashing using
  * the scheme described in "A Future-Adaptable Password Scheme" by
  * Niels Provos and David Mazieres.
  * <p>
@@ -65,20 +65,20 @@ import java.security.SecureRandom;
  */
 public class BCrypt {
 	/**
-	 * Constructor. The instance holds only the per-hash key schedule,
+	 * <p>Constructor. The instance holds only the per-hash key schedule,
 	 * which {@link #init_key()} copies from the constant P_orig and S_orig tables.
 	 */
 	public BCrypt() {}
 
-	/** Default log two of the hashing rounds. */
+	/** <p>Default log two of the hashing rounds. */
 	private static final int GENSALT_DEFAULT_LOG2_ROUNDS = 10;
-	/** Length of the salt, in bytes. */
+	/** <p>Length of the salt, in bytes. */
 	private static final int BCRYPT_SALT_LEN = 16;
 
-	/** Rounds of the Blowfish cipher. */
+	/** <p>Rounds of the Blowfish cipher. */
 	private static final int BLOWFISH_NUM_ROUNDS = 16;
 
-	/** The original Blowfish P array. */
+	/** <p>The original Blowfish P array. */
 	private static final int P_orig[] = {
 		0x243f6a88, 0x85a308d3, 0x13198a2e, 0x03707344,
 		0xa4093822, 0x299f31d0, 0x082efa98, 0xec4e6c89,
@@ -86,7 +86,7 @@ public class BCrypt {
 		0xc0ac29b7, 0xc97c50dd, 0x3f84d5b5, 0xb5470917,
 		0x9216d5d9, 0x8979fb1b
 	};
-	/** The original Blowfish S boxes. */
+	/** <p>The original Blowfish S boxes. */
 	private static final int S_orig[] = {
 		0xd1310ba6, 0x98dfb5ac, 0x2ffd72db, 0xd01adfb7,
 		0xb8e1afed, 0x6a267e96, 0xba7c9045, 0xf12c7f99,
@@ -346,13 +346,13 @@ public class BCrypt {
 		0xb74e6132, 0xce77e25b, 0x578fdfe3, 0x3ac372e6
 	};
 
-	/** The constant text encrypted for the check. */
+	/** <p>The constant text encrypted for the check. */
 	static private final int bf_crypt_ciphertext[] = {
 		0x4f727068, 0x65616e42, 0x65686f6c,
 		0x64657253, 0x63727944, 0x6f756274
 	};
 
-	/** The bcrypt base64 alphabet. */
+	/** <p>The bcrypt base64 alphabet. */
 	static private final char base64_code[] = {
 		'.', '/', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
 		'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V',
@@ -362,7 +362,7 @@ public class BCrypt {
 		'6', '7', '8', '9'
 	};
 
-	/** The reverse table for bcrypt base64. */
+	/** <p>The reverse table for bcrypt base64. */
 	static private final byte index_64[] = {
 		-1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 		-1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -379,13 +379,13 @@ public class BCrypt {
 		51, 52, 53, -1, -1, -1, -1, -1
 	};
 
-	/** The expanded Blowfish P array. */
+	/** <p>The expanded Blowfish P array. */
 	private int P[];
-	/** The expanded Blowfish S boxes. */
+	/** <p>The expanded Blowfish S boxes. */
 	private int S[];
 
 	/**
-	 * Encode a byte array using bcrypt's slightly-modified base64
+	 * <p>Encode a byte array using bcrypt's slightly-modified base64
 	 * encoding scheme. Note that this is *not* compatible with
 	 * the standard MIME-base64 encoding.
 	 *
@@ -428,7 +428,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Look up the 3 bits base64-encoded by the specified character,
+	 * <p>Look up the 3 bits base64-encoded by the specified character,
 	 * range-checking against conversion table
 	 * @param x	the base64-encoded value
 	 * @return	the decoded value of x
@@ -440,7 +440,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Decode a string encoded using bcrypt's base64 scheme to a
+	 * <p>Decode a string encoded using bcrypt's base64 scheme to a
 	 * byte array. Note that this is *not* compatible with
 	 * the standard MIME-base64 encoding.
 	 * @param s	the string to decode
@@ -490,7 +490,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Blowfish encipher a single 64-bit block encoded as
+	 * <p>Blowfish encipher a single 64-bit block encoded as
 	 * two 32-bit halves
 	 * @param lr	an array containing the two 32-bit half blocks
 	 * @param off	the position in the array of the blocks
@@ -519,7 +519,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Cyclically extract a word of key material
+	 * <p>Cyclically extract a word of key material
 	 * @param data	the string to extract the data from
 	 * @param offp	a "pointer" (as a one-entry array) to the
 	 *             current offset into data
@@ -540,7 +540,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Initialise the Blowfish key schedule
+	 * <p>Initialise the Blowfish key schedule
 	 */
 	private void init_key() {
 		P = (int[])P_orig.clone();
@@ -548,7 +548,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Key the Blowfish cipher
+	 * <p>Key the Blowfish cipher
 	 * @param key	an array containing the key
 	 */
 	private void key(byte key[]) {
@@ -574,7 +574,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Perform the "enhanced key schedule" step described by
+	 * <p>Perform the "enhanced key schedule" step described by
 	 * Provos and Mazieres in "A Future-Adaptable Password Scheme"
 	 * http://www.openbsd.org/papers/bcrypt-paper.ps
 	 * @param data	salt information, consumed cyclically
@@ -607,7 +607,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Perform the central password hashing step in the
+	 * <p>Perform the central password hashing step in the
 	 * bcrypt scheme
 	 * @param password	the password to hash
 	 * @param salt	the binary salt to hash with the password
@@ -655,7 +655,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Hash a password using the OpenBSD bcrypt scheme
+	 * <p>Hash a password using the OpenBSD bcrypt scheme
 	 * @param password	the password to hash
 	 * @param salt	the salt to hash with (perhaps generated
 	 *             using BCrypt.gensalt)
@@ -718,7 +718,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Generate a salt for use with the BCrypt.{@link #hashpw} method
+	 * <p>Generate a salt for use with the BCrypt.{@link #hashpw} method
 	 * @param log_rounds	the log2 of the number of rounds of
 	 *                   hashing to apply - the work factor therefore increases as
 	 *                   2**log_rounds.
@@ -746,7 +746,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Generate a salt for use with the BCrypt.hashpw() method
+	 * <p>Generate a salt for use with the BCrypt.hashpw() method
 	 * @param log_rounds	the log2 of the number of rounds of
 	 *                   hashing to apply - the work factor therefore increases as
 	 *                   2**log_rounds.
@@ -757,7 +757,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Generate a salt for use with the BCrypt.hashpw() method,
+	 * <p>Generate a salt for use with the BCrypt.hashpw() method,
 	 * selecting a reasonable default for the number of hashing
 	 * rounds to apply
 	 * @return	an encoded salt value
@@ -767,7 +767,7 @@ public class BCrypt {
 	}
 
 	/**
-	 * Check that a plaintext password matches a previously hashed
+	 * <p>Check that a plaintext password matches a previously hashed
 	 * one
 	 * @param plaintext	the plaintext password to verify
 	 * @param hashed	the previously-hashed password

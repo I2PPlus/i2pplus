@@ -17,28 +17,28 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Log;
 
 /**
- * Helper for router event log display and filtering.
+ * <p>Helper for router event log display and filtering.
  * Renders system events including startup, crashes, network changes,
  * and configuration updates. Provides filtering by event type and time range.
  * Supports /events.jsp page in router console.
  */
 public class EventLogHelper extends FormHandler {
-    /** Matches the text after an event name. */
+    /** <p>Matches the text after an event name. */
     private static final Pattern EVENT_SPACE = Pattern.compile(" .+$");
-    /** Matches a single digit. */
+    /** <p>Matches a single digit. */
     private static final Pattern EVENT_DIGIT = Pattern.compile("\\d");
-    /** Start time of the events shown. */
+    /** <p>Start time of the events shown. */
     private long _from;
-    /** Age of the events shown. */
+    /** <p>Age of the events shown. */
     private long _age;
-    /** The event type filtered for. */
+    /** <p>The event type filtered for. */
     private String _event = ALL;
-    /** The EventLog names mapped to translated display strings. */
+    /** <p>The EventLog names mapped to translated display strings. */
     private final Map<String, String> _xevents;
 
-    /** Filter value selecting every event. */
+    /** <p>Filter value selecting every event. */
     private static final String ALL = "all";
-    /** The event names offered in the form. */
+    /** <p>The event names offered in the form. */
     private static final String[] _events = new String[] {
         EventLog.ABORTED, _x("Aborted startup"),
         EventLog.BECAME_FLOODFILL, _x("Enabled floodfill"),
@@ -63,13 +63,13 @@ public class EventLogHelper extends FormHandler {
         EventLog.UPDATED, _x("Updated router"),
         EventLog.WATCHDOG, _x("Watchdog warning")
     };
-    /** One day, in seconds. */
+    /** <p>One day, in seconds. */
     private static final long DAY = 24*60*60L;
-    /** The age options offered in the form, in seconds. */
+    /** <p>The age options offered in the form, in seconds. */
     private static final long[] _times = { 0, DAY, 7*DAY, 30*DAY, 90*DAY, 365*DAY };
 
     /**
-     * Prepares the helper with an empty, pre-sized event translation map.
+     * <p>Prepares the helper with an empty, pre-sized event translation map.
      */
     public EventLogHelper() {
         super();
@@ -77,7 +77,7 @@ public class EventLogHelper extends FormHandler {
     }
 
     /**
-     * Does nothing; the event log page submits no form.
+     * <p>Does nothing; the event log page submits no form.
      */
     @Override
     protected void processForm() {
@@ -93,7 +93,7 @@ public class EventLogHelper extends FormHandler {
     }
 
     /**
-     * Set the from.
+     * <p>Set the from.
      *
      * @param s the age of the events to list, in seconds; anything unparsable or zero shows all
      */
@@ -112,7 +112,7 @@ public class EventLogHelper extends FormHandler {
     }
 
     /**
-     * Set the type.
+     * <p>Set the type.
      *
      * @param s the event category to list, or the all-categories value to show every type
      */
@@ -121,7 +121,7 @@ public class EventLogHelper extends FormHandler {
     }
 
     /**
-     * Get the form.
+     * <p>Get the form.
      * @return always the empty string, as required by the JSP getter
      *         convention; the markup is written to the response writer
      */
@@ -160,7 +160,7 @@ public class EventLogHelper extends FormHandler {
     }
 
     /**
-     * Writes one option of the filter form.
+     * <p>Writes one option of the filter form.
      *
      * @param key the option value
      * @param val the option label
@@ -178,7 +178,7 @@ public class EventLogHelper extends FormHandler {
     }
 
     /**
-     * Write one age filter option.
+     * <p>Write one age filter option.
      *
      * @param age lookback window in seconds; 0 renders as "All events"
      * @throws IOException if the output writer fails
@@ -198,7 +198,7 @@ public class EventLogHelper extends FormHandler {
     }
 
     /**
-     * Get the events.
+     * <p>Get the events.
      * @return the filtered events rendered as HTML
      */
     public String getEvents() {

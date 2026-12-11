@@ -20,7 +20,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * This used be called from {@link StartAcceptingClientsJob} but is now disabled.
+ * <p>This used be called from {@link StartAcceptingClientsJob} but is now disabled.
  * It is still called once from {@link LoadRouterInfoJob} (but not run as a Job).
  * <p>
  * The following comments appear to be incorrect...
@@ -38,12 +38,12 @@ import net.i2p.util.SecureFileOutputStream;
  * identity directory, {@code routerId/} by default, and so is that flag file.
  */
 class RebuildRouterInfoJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
 
     /**
-     * Creates the job and opens its log.
+     * <p>Creates the job and opens its log.
      *
      * @param context router context, handed to the JobImpl superclass and used for the log
      */
@@ -53,7 +53,7 @@ class RebuildRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the fixed descriptive name {@code "Rebuild RouterInfo"} of this job
      */
@@ -61,7 +61,7 @@ class RebuildRouterInfoJob extends JobImpl {
     public String getName() { return "Rebuild RouterInfo"; }
 
     /**
-     * Not used; rebuilding is now triggered from LoadRouterInfoJob.
+     * <p>Not used; rebuilding is now triggered from LoadRouterInfoJob.
      */
     @Override
     public void runJob() {
@@ -69,14 +69,14 @@ class RebuildRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Rebuild with default settings.
+     * <p>Rebuild with default settings.
      */
     void rebuildRouterInfo() {
         rebuildRouterInfo(true);
     }
 
     /**
-     * Rebuild the router info and keys.
+     * <p>Rebuild the router info and keys.
      *
      * @param alreadyRunning carried along on the recursive retries but never read
      */

@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for {@link Connection#nextRetransmitDelay}, the once-only immediate
+ * <p>Tests for {@link Connection#nextRetransmitDelay}, the once-only immediate
  * retransmit rule.
  *
  * <p>The defect: an overdue head-of-line packet is legitimate to retransmit at once,
@@ -55,7 +55,7 @@ public class ConnectionRetransmitDelayTest {
     }
 
     /**
-     * The core property: any number of ACKs on an overdue connection yields exactly
+     * <p>The core property: any number of ACKs on an overdue connection yields exactly
      * one immediate fire, not one per ACK.
      */
     @Test

@@ -16,7 +16,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 
 /**
- * The UDP peer-count cap that was written without ever being created.
+ * <p>The UDP peer-count cap that was written without ever being created.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up and drops
  * the write when no such stat exists, so the expire pass recorded the active UDP
@@ -35,7 +35,7 @@ import net.i2p.stat.StatManager;
 public class UDPTransportStatRegistrationTest {
 
     /**
-     * Test case carrying the peer-count-cap registration cases. Every case calls
+     * <p>Test case carrying the peer-count-cap registration cases. Every case calls
      * the transport's static registration, so the instance holds no state and
      * needs no sockets.
      */
@@ -43,7 +43,7 @@ public class UDPTransportStatRegistrationTest {
     }
 
     /**
-     * A manager holding the UDP counters as the registration leaves them.
+     * <p>A manager holding the UDP counters as the registration leaves them.
      *
      * @return a manager with the whole UDP family created
      */
@@ -54,7 +54,7 @@ public class UDPTransportStatRegistrationTest {
     }
 
     /**
-     * The name the write site uses is registered. This is the invariant the
+     * <p>The name the write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write site and the registration
      * share one constant.
      */
@@ -66,7 +66,7 @@ public class UDPTransportStatRegistrationTest {
     }
 
     /**
-     * A write to the registered counter is counted. Registering a name the write
+     * <p>A write to the registered counter is counted. Registering a name the write
      * site does not use would pass the lookup case and still report nothing.
      */
     @Test
@@ -78,7 +78,7 @@ public class UDPTransportStatRegistrationTest {
     }
 
     /**
-     * The name stays the one the stats page and the Tuner cross-reference use,
+     * <p>The name stays the one the stats page and the Tuner cross-reference use,
      * and sits with the peer count it is compared against.
      */
     @Test
@@ -92,7 +92,7 @@ public class UDPTransportStatRegistrationTest {
     }
 
     /**
-     * Declared through the required variant, and not through the plain one. The
+     * <p>Declared through the required variant, and not through the plain one. The
      * plain {@code createRateStat()} returns without creating anything unless
      * <code>stat.full</code> is set, and that property defaults to false.
      */
@@ -107,7 +107,7 @@ public class UDPTransportStatRegistrationTest {
     }
 
     /**
-     * The move of the family into the static method kept every existing name,
+     * <p>The move of the family into the static method kept every existing name,
      * including the three added in the earlier peer-count pass that the Tuner
      * reads as cross-references - a lost registration in the move would put the
      * Tuner back to reading NaN.

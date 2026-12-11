@@ -8,18 +8,18 @@ import net.i2p.router.message.CloveSet;
 import net.i2p.util.Log;
 
 /**
- * Multiplexed decryption engine supporting both ElGamal and ECIES+AEAD with adaptive ordering.
+ * <p>Multiplexed decryption engine supporting both ElGamal and ECIES+AEAD with adaptive ordering.
  *
  * @since 0.9.44
  */
 final class MuxedEngine {
-    /** The router context the engine runs in. */
+    /** <p>The router context the engine runs in. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * Create the ratchet engine.
+     * <p>Create the ratchet engine.
      *
      * @param ctx the router context
      */
@@ -29,7 +29,7 @@ final class MuxedEngine {
     }
 
     /**
-     * Decrypt the message with the given private keys.
+     * <p>Decrypt the message with the given private keys.
      *
      * @param data the encrypted CloveSet to decrypt
      * @param elgKey must be ElG, non-null

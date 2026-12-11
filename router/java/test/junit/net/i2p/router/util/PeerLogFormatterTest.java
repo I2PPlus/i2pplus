@@ -14,7 +14,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Pins the peer-list layout: the label line with the count in parentheses, the
+ * <p>Pins the peer-list layout: the label line with the count in parentheses, the
  * peers on that line when they fit the logging guide's width, otherwise five
  * spaces of indent and at most sixteen hashes per line, and the "more" tail.
  * The layout is what the peer selectors emit, so it is tested here rather than
@@ -25,7 +25,7 @@ import org.junit.Test;
 public class PeerLogFormatterTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the pure formatting
      * helpers the assertions call.
      *
@@ -34,7 +34,7 @@ public class PeerLogFormatterTest {
     public PeerLogFormatterTest() {}
 
     /**
-     * A 32-byte hash filled with the byte {@code n}, so a test can name the peer it expects.
+     * <p>A 32-byte hash filled with the byte {@code n}, so a test can name the peer it expects.
      *
      * @param n the byte to fill every position of the hash with
      * @return a hash of {@code Hash.HASH_LENGTH} bytes, each one {@code n}
@@ -46,7 +46,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * Builds {@code n} distinct hashes, filled 1 through {@code n}, in order.
+     * <p>Builds {@code n} distinct hashes, filled 1 through {@code n}, in order.
      *
      * @param n how many hashes to build
      * @return {@code n} hashes filled 1 through {@code n}, in that order
@@ -58,7 +58,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * The 6-character base64 form of {@code hash(n)}, the form the formatter prints.
+     * <p>The 6-character base64 form of {@code hash(n)}, the form the formatter prints.
      *
      * @param n the byte {@code hash(n)} is filled with
      * @return the first 6 characters of that hash's base64 form
@@ -67,14 +67,14 @@ public class PeerLogFormatterTest {
         return hash(n).toBase64().substring(0, 6);
     }
 
-    /** One peer goes on the label's own line, beside the count it belongs to. */
+    /** <p>One peer goes on the label's own line, beside the count it belongs to. */
     @Test
     public void testSingleEntryShape() {
         String s = PeerLogFormatter.peerList(hashes(1), "Excluding", 1);
         assertEquals("\n* Excluding (1): [" + shortHash(1) + ']', s);
     }
 
-    /** A short list shares the label line, one space between hashes. */
+    /** <p>A short list shares the label line, one space between hashes. */
     @Test
     public void testEntriesShareOneLine() {
         String s = PeerLogFormatter.peerList(hashes(3), "Matched", 3);
@@ -82,7 +82,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * The width decides the shape, not a fixed count: seven peers under "Slow or
+     * <p>The width decides the shape, not a fixed count: seven peers under "Slow or
      * capped" render at 84 characters and stay inline, the eighth puts the line
      * past the logging guide's width and moves the whole list to the indented
      * shape. A shorter label fits more peers on the line.
@@ -101,7 +101,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * Whatever is rendered inline stays inside the logging guide's width, for
+     * <p>Whatever is rendered inline stays inside the logging guide's width, for
      * every label length - the indented shape has its own rule, sixteen hashes
      * to a line, and is not what this checks.
      */
@@ -118,7 +118,7 @@ public class PeerLogFormatterTest {
         }
     }
 
-    /** Sixteen is the last count that fits on the first entry line. */
+    /** <p>Sixteen is the last count that fits on the first entry line. */
     @Test
     public void testSixteenOnOneLine() {
         String s = PeerLogFormatter.peerList(hashes(16), "Good", 16);
@@ -128,7 +128,7 @@ public class PeerLogFormatterTest {
         assertEquals(16, countHashes(lines[1]));
     }
 
-    /** The seventeenth entry opens a second indented line, not a wider first one. */
+    /** <p>The seventeenth entry opens a second indented line, not a wider first one. */
     @Test
     public void testSeventeenthEntryWraps() {
         String s = PeerLogFormatter.peerList(hashes(17), "Good", 17);
@@ -138,7 +138,7 @@ public class PeerLogFormatterTest {
         assertEquals(1, countHashes(lines[2]));
     }
 
-    /** Thirty-two fills exactly two entry lines and does not open a third. */
+    /** <p>Thirty-two fills exactly two entry lines and does not open a third. */
     @Test
     public void testThirtyTwoFillsTwoLines() {
         String s = PeerLogFormatter.peerList(hashes(32), "Good", 32);
@@ -148,7 +148,7 @@ public class PeerLogFormatterTest {
         assertEquals(16, countHashes(lines[2]));
     }
 
-    /** Thirty-three opens the third entry line. */
+    /** <p>Thirty-three opens the third entry line. */
     @Test
     public void testThirtyThreeOpensThirdEntryLine() {
         String s = PeerLogFormatter.peerList(hashes(33), "Good", 33);
@@ -158,7 +158,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * Every entry line is indented by five spaces and carries no bullet, so the
+     * <p>Every entry line is indented by five spaces and carries no bullet, so the
      * block reads as one group under its label.
      */
     @Test
@@ -171,14 +171,14 @@ public class PeerLogFormatterTest {
         }
     }
 
-    /** The colon closes the label, before the count in parentheses. */
+    /** <p>The colon closes the label, before the count in parentheses. */
     @Test
     public void testLabelLineShape() {
         String s = PeerLogFormatter.peerList(hashes(2), "Tunnel", 2);
         assertEquals("\n* Tunnel (2): [" + shortHash(1) + "] [" + shortHash(2) + ']', s);
     }
 
-    /** A cap names that many peers, then reports the rest as a count. */
+    /** <p>A cap names that many peers, then reports the rest as a count. */
     @Test
     public void testCapAddsMoreTail() {
         String s = PeerLogFormatter.peerList(hashes(30), "Ignoring", 30, 16);
@@ -188,7 +188,7 @@ public class PeerLogFormatterTest {
         assertEquals("     (+14 more)", lines[2]);
     }
 
-    /** A cap that is not reached adds no tail. */
+    /** <p>A cap that is not reached adds no tail. */
     @Test
     public void testCapNotReachedAddsNoTail() {
         String s = PeerLogFormatter.peerList(hashes(5), "Ignoring", 5, 16);
@@ -196,7 +196,7 @@ public class PeerLogFormatterTest {
         assertFalse(s.contains("more)"));
     }
 
-    /** A cap of exactly eight lands on one line plus the tail. */
+    /** <p>A cap of exactly eight lands on one line plus the tail. */
     @Test
     public void testCapOfEight() {
         String s = PeerLogFormatter.peerList(hashes(9), "Ignoring", 9, 8);
@@ -206,14 +206,14 @@ public class PeerLogFormatterTest {
         assertEquals("     (+1 more)", lines[2]);
     }
 
-    /** The count in parentheses is the full size, not the number named. */
+    /** <p>The count in parentheses is the full size, not the number named. */
     @Test
     public void testCapKeepsTheFullCount() {
         String s = PeerLogFormatter.peerList(hashes(30), "Ignoring", 30, 16);
         assertTrue(s.startsWith("\n* Ignoring (30):\n"));
     }
 
-    /** A cap of zero means no cap. */
+    /** <p>A cap of zero means no cap. */
     @Test
     public void testZeroCapShowsAll() {
         String s = PeerLogFormatter.peerList(hashes(20), "Good", 20, 0);
@@ -221,14 +221,14 @@ public class PeerLogFormatterTest {
         assertEquals(20, countHashes(s));
     }
 
-    /** Null peers become a sentence, so a caller can append unconditionally. */
+    /** <p>Null peers become a sentence, so a caller can append unconditionally. */
     @Test
     public void testNullPeers() {
         assertEquals("\n* Excluding 0 peers", PeerLogFormatter.peerList(null, "Excluding", 0));
         assertEquals("\n* Tunnel 0 peers", PeerLogFormatter.peerListOrdered(null, "Tunnel", 0));
     }
 
-    /** An empty list becomes a sentence, never a colon with nothing after it. */
+    /** <p>An empty list becomes a sentence, never a colon with nothing after it. */
     @Test
     public void testEmptyPeers() {
         List<Hash> none = Collections.emptyList();
@@ -236,7 +236,7 @@ public class PeerLogFormatterTest {
         assertEquals("\n* Tunnel 0 peers", PeerLogFormatter.peerListOrdered(none, "Tunnel", 0));
     }
 
-    /** A null entry is skipped, and the rest stay laid out from the label line. */
+    /** <p>A null entry is skipped, and the rest stay laid out from the label line. */
     @Test
     public void testNullEntrySkipped() {
         List<Hash> peers = hashes(2);
@@ -246,7 +246,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * The exclusion helper states the count as a sentence when there is nothing
+     * <p>The exclusion helper states the count as a sentence when there is nothing
      * to name, with no colon and nothing after it.
      */
     @Test
@@ -257,7 +257,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * A capped list that still fits the width carries its "more" tail on the
+     * <p>A capped list that still fits the width carries its "more" tail on the
      * same line as the peers it is counting.
      */
     @Test
@@ -268,7 +268,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * A tail that would push the inline line past the width moves the whole list
+     * <p>A tail that would push the inline line past the width moves the whole list
      * to the indented shape - a wrapped tail under an inline head is neither.
      */
     @Test
@@ -280,7 +280,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * The ordered variant joins entries with an arrow, for a gateway-to-endpoint
+     * <p>The ordered variant joins entries with an arrow, for a gateway-to-endpoint
      * list, and a tunnel-sized list sits on the label's own line: three hops
      * over two lines do not read as a path.
      */
@@ -292,7 +292,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * The inline shape runs to {@link PeerLogFormatter#INLINE_LIMIT} entries, and
+     * <p>The inline shape runs to {@link PeerLogFormatter#INLINE_LIMIT} entries, and
      * one past it switches to the indented sub-list.
      */
     @Test
@@ -310,7 +310,7 @@ public class PeerLogFormatterTest {
         assertTrue(splitLines(indented)[1].startsWith("     ["));
     }
 
-    /** The ordered variant wraps at sixteen, and the arrow does not start a line. */
+    /** <p>The ordered variant wraps at sixteen, and the arrow does not start a line. */
     @Test
     public void testOrderedWrapsAtSixteen() {
         String s = PeerLogFormatter.peerListOrdered(hashes(17), "Tunnel", 17);
@@ -320,7 +320,7 @@ public class PeerLogFormatterTest {
         assertTrue(lines[2].startsWith("     [" + shortHash(17) + ']'));
     }
 
-    /** The tally leads with the total, then the reasons on one bullet line. */
+    /** <p>The tally leads with the total, then the reasons on one bullet line. */
     @Test
     public void testReasonsTally() {
         Map<String, Integer> counts = new LinkedHashMap<>();
@@ -330,14 +330,14 @@ public class PeerLogFormatterTest {
                      PeerLogFormatter.reasonsTally(counts));
     }
 
-    /** No reasons render as nothing. */
+    /** <p>No reasons render as nothing. */
     @Test
     public void testReasonsTallyEmpty() {
         assertEquals("", PeerLogFormatter.reasonsTally(null));
         assertEquals("", PeerLogFormatter.reasonsTally(Collections.<String, Integer> emptyMap()));
     }
 
-    /** A long tally wraps, so no bullet line runs past the logging guide's width. */
+    /** <p>A long tally wraps, so no bullet line runs past the logging guide's width. */
     @Test
     public void testReasonsTallyWraps() {
         Map<String, Integer> counts = new LinkedHashMap<>();
@@ -354,7 +354,7 @@ public class PeerLogFormatterTest {
         assertEquals(12, pairs);
     }
 
-    /** A reason with no registered label is shown as recorded, so it stays greppable. */
+    /** <p>A reason with no registered label is shown as recorded, so it stays greppable. */
     @Test
     public void testReasonLabelFallback() {
         assertEquals("Unreachable", PeerLogFormatter.reasonLabel("unreachable"));
@@ -362,20 +362,20 @@ public class PeerLogFormatterTest {
         assertEquals("some-new-reason", PeerLogFormatter.reasonLabel("some-new-reason"));
     }
 
-    /** Our own hash is never printed - a shared log would carry a permanent identifier for this router. */
+    /** <p>Our own hash is never printed - a shared log would carry a permanent identifier for this router. */
     @Test
     public void testOwnHashIsMasked() {
         assertEquals("[Us]", PeerLogFormatter.routerHashTag(hash(1), hash(1)));
         assertEquals(PeerLogFormatter.US, PeerLogFormatter.routerHashTag(hash(1), hash(1)));
     }
 
-    /** Any other router is named by its 6-character base64 form, bracketed so the log viewer links it. */
+    /** <p>Any other router is named by its 6-character base64 form, bracketed so the log viewer links it. */
     @Test
     public void testOtherRouterIsBracketed() {
         assertEquals("[" + shortHash(2) + "]", PeerLogFormatter.routerHashTag(hash(2), hash(1)));
     }
 
-    /** A caller with no context to ask has no mask to apply, and a missing router is named none. */
+    /** <p>A caller with no context to ask has no mask to apply, and a missing router is named none. */
     @Test
     public void testNoOwnHashAndNoRouter() {
         assertEquals("[" + shortHash(1) + "]", PeerLogFormatter.routerHashTag(hash(1), null));
@@ -384,7 +384,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * The mask is not a length the log linkifier parses as a hash - six
+     * <p>The mask is not a length the log linkifier parses as a hash - six
      * characters of base64 for a router, eight of base32 for a lease set - so it
      * stays plain text instead of becoming a broken link.
      */
@@ -395,7 +395,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * The rendered lines, with the leading newline of the block dropped so
+     * <p>The rendered lines, with the leading newline of the block dropped so
      * index 0 is the label line.
      *
      * @param s the rendered block
@@ -406,7 +406,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * No rendering ends in a colon. A label line is only emitted when peers
+     * <p>No rendering ends in a colon. A label line is only emitted when peers
      * follow it, and the empty case is a sentence.
      */
     @Test
@@ -432,7 +432,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * Count the bracketed hashes in a rendered block.
+     * <p>Count the bracketed hashes in a rendered block.
      *
      * @param s the rendered block to scan
      * @return how many open brackets it holds, one per bracketed hash
@@ -444,7 +444,7 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * Count the entry separators in one rendered line.
+     * <p>Count the entry separators in one rendered line.
      *
      * @param s the rendered line to scan
      * @return how many arrow separators it holds

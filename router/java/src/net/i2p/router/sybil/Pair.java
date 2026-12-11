@@ -4,26 +4,26 @@ import java.math.BigInteger;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * A pair of routers and the distance between them.
+ * <p>A pair of routers and the distance between them.
  *
  * @since 0.9.38 moved from SybilRenderer
  */
 public class Pair implements Comparable<Pair> {
     /**
-     * First router.
+     * <p>First router.
      */
     public final RouterInfo r1;
     /**
-     * Second router.
+     * <p>Second router.
      */
     public final RouterInfo r2;
     /**
-     * Distance between the routers.
+     * <p>Distance between the routers.
      */
     public final BigInteger dist;
 
     /**
-     * Holds the two routers and their Kademlia distance.
+     * <p>Holds the two routers and their Kademlia distance.
      *
      * @param ri1 the first router of the pair
      * @param ri2 the second router of the pair
@@ -34,14 +34,14 @@ public class Pair implements Comparable<Pair> {
     }
 
     /**
-     * Compare this pair's distance to another pair's.
+     * <p>Compare this pair's distance to another pair's.
      */
     public int compareTo(Pair p) {
         return this.dist.compareTo(p.dist);
     }
 
     /**
-     * Whether this pair equals the given object.
+     * <p>Whether this pair equals the given object.
      */
     @Override
     public boolean equals(Object o) {
@@ -52,7 +52,7 @@ public class Pair implements Comparable<Pair> {
     }
 
     /**
-     * Hash code for this pair.
+     * <p>Hash code for this pair.
      *
      * @return whether h code is present
      */

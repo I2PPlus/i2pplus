@@ -9,7 +9,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * What the router says about the first hop a build actually took.
+ * <p>What the router says about the first hop a build actually took.
  *
  * <p>The record is rate limited to one line per tier per minute, and the counter
  * that was meant to make the hidden volume visible was written and never read -
@@ -23,17 +23,17 @@ import org.junit.Test;
 public class FirstHopAcceptLineTest {
 
     /**
-     * Runs the cases. The line builder is static and takes the tag and the counts
+     * <p>Runs the cases. The line builder is static and takes the tag and the counts
      * directly, so no selector, pool or router is needed.
      */
     public FirstHopAcceptLineTest() {
     }
 
-    /** The gateway tag the selector passes in, as the log viewer renders it. */
+    /** <p>The gateway tag the selector passes in, as the log viewer renders it. */
     private static final String GATEWAY = "[hn3m0h]";
 
     /**
-     * The tally of accepts the rate limit hides is on the line, and it is the
+     * <p>The tally of accepts the rate limit hides is on the line, and it is the
      * value passed in rather than a constant - one accept and forty read
      * differently.
      */
@@ -46,7 +46,7 @@ public class FirstHopAcceptLineTest {
     }
 
     /**
-     * Whether we can actually reach the gateway is spelled out both ways - the
+     * <p>Whether we can actually reach the gateway is spelled out both ways - the
      * tier-2 accept that has no transport session is the case the line exists for.
      */
     @Test
@@ -59,7 +59,7 @@ public class FirstHopAcceptLineTest {
     }
 
     /**
-     * The ratio is formatted with a decimal point whatever the default locale is,
+     * <p>The ratio is formatted with a decimal point whatever the default locale is,
      * so the value a reader greps for is the same on every install.
      */
     @Test
@@ -76,7 +76,7 @@ public class FirstHopAcceptLineTest {
     }
 
     /**
-     * Every measured value carries its name, the attempt count says what it is
+     * <p>Every measured value carries its name, the attempt count says what it is
      * counted against, and the candidates segment names the candidates that are
      * left rather than leaving the reader to guess.
      */
@@ -91,7 +91,7 @@ public class FirstHopAcceptLineTest {
     }
 
     /**
-     * The gateway tag is the only bracketed value - it is the one value the console
+     * <p>The gateway tag is the only bracketed value - it is the one value the console
      * log viewer resolves.
      */
     @Test
@@ -102,7 +102,7 @@ public class FirstHopAcceptLineTest {
     }
 
     /**
-     * Both rendered lines fit the log budget and no arrow dangles at the end of a
+     * <p>Both rendered lines fit the log budget and no arrow dangles at the end of a
      * line, with the widest values the fields can carry.
      */
     @Test

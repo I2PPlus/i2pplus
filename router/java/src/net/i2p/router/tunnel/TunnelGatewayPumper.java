@@ -17,6 +17,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.ThreadNames;
 
 /**
+ * <p>
  * TunnelGatewayPumper runs a pool of threads that process PumpedTunnelGateway instances which need
  * messages pushed through preprocessing and sending.
  * <p>
@@ -38,60 +39,60 @@ import net.i2p.util.ThreadNames;
  * - Gateway drops are tracked via {@code tunnel.pumperQueueFull} stat.
  */
 class TunnelGatewayPumper implements Runnable {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the gateway pumper. */
+    /** <p>Logger for the gateway pumper. */
     private final Log _log;
 
-    /** Gateways waiting for a pump thread, a dynamically resizable queue. */
+    /** <p>Gateways waiting for a pump thread, a dynamically resizable queue. */
     private volatile BlockingQueue<PumpedTunnelGateway> _wantsPumping;
 
-    /** Gateways already in the wants queue. */
+    /** <p>Gateways already in the wants queue. */
     private final Set<PumpedTunnelGateway> _inQueue;
 
-    /** Gateways whose sends are falling behind, waiting to be requeued. */
+    /** <p>Gateways whose sends are falling behind, waiting to be requeued. */
     private final Set<PumpedTunnelGateway> _backlogged;
 
-    /** The running pump threads. */
+    /** <p>The running pump threads. */
     private final List<Thread> _threads;
 
-    /** Tracks how many pumper threads are actively processing (not parked on take()). */
+    /** <p>Tracks how many pumper threads are actively processing (not parked on take()). */
     private final AtomicInteger _activeCount = new AtomicInteger();
 
-    /** True to stop the pump threads. */
+    /** <p>True to stop the pump threads. */
     private volatile boolean _stop;
 
-    /** Capacity of the wants queue. */
+    /** <p>Capacity of the wants queue. */
     private static volatile int _queueCapacity;
-    /** Smallest wants queue capacity the Tuner may ask for. */
+    /** <p>Smallest wants queue capacity the Tuner may ask for. */
     private static final int MIN_QUEUE_CAPACITY = 64;
-    /** Largest wants queue capacity the Tuner may ask for. */
+    /** <p>Largest wants queue capacity the Tuner may ask for. */
     private static final int MAX_QUEUE_CAPACITY = 4096;
-    /** Most pump threads allowed. */
+    /** <p>Most pump threads allowed. */
     private static volatile int _maxPumpers;
 
-    /** Numbers for the pump threads, harvested back when a pump stops. */
+    /** <p>Numbers for the pump threads, harvested back when a pump stops. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
 
-    /** Running instance for dynamic resize from Tuner. */
+    /** <p>Running instance for dynamic resize from Tuner. */
     private static volatile TunnelGatewayPumper _instance;
 
-    /** Pump threads running now. */
+    /** <p>Pump threads running now. */
     private volatile int _pumpers;
 
     /**
-     * Wait time to requeue a backlogged gateway to allow task processing to catch up.
+     * <p>Wait time to requeue a backlogged gateway to allow task processing to catch up.
      */
     private static volatile long _requeueTime;
 
     /**
-     * Max time to wait for pumper queue space before dropping the request.
+     * <p>Max time to wait for pumper queue space before dropping the request.
      * Prevents blocking the I2CP reader thread indefinitely.
      */
     private static final long OFFER_TIMEOUT_MS = 50;
 
     /**
-     * Max time a pump thread waits for a gateway before going back to the field
+     * <p>Max time a pump thread waits for a gateway before going back to the field
      * for the queue to wait on. A resize replaces the queue object, so a thread
      * waiting on the old one is not woken by a gateway offered to the new one,
      * and this is how long that can go on. It is also how often an idle thread
@@ -125,14 +126,14 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * The current pumper queue capacity.
+     * <p>The current pumper queue capacity.
      * @return the queue capacity
      * @since 0.9.70+
      */
     public static int getQueueCapacity() { return _queueCapacity; }
 
     /**
-     * The pumper queue capacity. Does not resize existing queue;
+     * <p>The pumper queue capacity. Does not resize existing queue;
      * call {@link #resizeQueue} to apply to running instance.
      * @param capacity the requested queue capacity, clamped to the range 64 to 4096
      * @since 0.9.70+
@@ -142,28 +143,28 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * The current max pumper threads.
+     * <p>The current max pumper threads.
      * @return the max pumpers
      * @since 0.9.70+
      */
     public static int getMaxPumpers() { return _maxPumpers; }
 
     /**
-     * The max pumper threads.
+     * <p>The max pumper threads.
      * @param max the requested pump thread count, clamped to the range 2 to 16
      * @since 0.9.70+
      */
     public static void setMaxPumpers(int max) { _maxPumpers = Math.max(2, Math.min(16, max)); }
 
     /**
-     * The number of pumper threads actively processing (not parked on take()).
+     * <p>The number of pumper threads actively processing (not parked on take()).
      * @return the active count
      * @since 0.9.70+
      */
     public int getActiveCount() { return _activeCount.get(); }
 
     /**
-     * The pumper pool utilization as a ratio (0.0-1.0).
+     * <p>The pumper pool utilization as a ratio (0.0-1.0).
      * Returns NaN if no pumpers are running.
      *
      * @return the instance utilization
@@ -175,7 +176,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Resize the running instance's queue.
+     * <p>Resize the running instance's queue.
      * @param newCapacity desired queue depth; outside 64 to 4096 the resize is ignored
      * @since 0.9.70+
      */
@@ -185,7 +186,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Adjust the running instance's thread count.
+     * <p>Adjust the running instance's thread count.
      * @param newCount desired thread count
      * @since 0.9.70+
      */
@@ -195,7 +196,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * How long a message waits in the reschedule queue before it is tried again.
+     * <p>How long a message waits in the reschedule queue before it is tried again.
      *
      * @return the delay before a requeued message is tried again, in milliseconds
      * @since 0.9.70+
@@ -203,7 +204,7 @@ class TunnelGatewayPumper implements Runnable {
     public static long getRequeueTime() { return _requeueTime; }
 
     /**
-     * Change the reschedule delay, holding it inside the supported range.
+     * <p>Change the reschedule delay, holding it inside the supported range.
      *
      * @param ms the requested retry delay in milliseconds, clamped to the range 10 to 200
      * @since 0.9.70+
@@ -211,7 +212,7 @@ class TunnelGatewayPumper implements Runnable {
     public static void setRequeueTime(long ms) { _requeueTime = Math.max(10, Math.min(200, ms)); }
 
     /**
-     * The pumper pool utilization as a ratio (0.0-1.0).
+     * <p>The pumper pool utilization as a ratio (0.0-1.0).
      * Returns NaN if not started.
      *
      * @return active pumpers divided by pool size, or NaN if none are running
@@ -223,12 +224,12 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Special poison pill constant used to signal termination.
+     * <p>Special poison pill constant used to signal termination.
      */
     private static final int POISON_PTG = -99999;
 
     /**
-     * Creates a new TunnelGatewayPumper and starts configured number of pump threads.
+     * <p>Creates a new TunnelGatewayPumper and starts configured number of pump threads.
      * @param ctx the router context
      */
     public TunnelGatewayPumper(RouterContext ctx) {
@@ -257,7 +258,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Resize the pumper queue by building a new one and moving the gateways
+     * <p>Resize the pumper queue by building a new one and moving the gateways
      * waiting in the old one into it. Pump threads do not wait on this field
      * continuously - they wait on the queue they read and come back to the
      * field every QUEUE_RECHECK_MS - so a thread that was already waiting picks
@@ -279,7 +280,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Dynamically adjust the number of pumper threads.
+     * <p>Dynamically adjust the number of pumper threads.
      * Adds threads if count increased, signals excess threads to stop if decreased.
      * @param newCount desired thread count
      * @since 0.9.70+
@@ -307,7 +308,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Requests a graceful stop for pump threads.
+     * <p>Requests a graceful stop for pump threads.
      * Clears queues and signals all pump threads to terminate.
      * Waits for thread termination before returning.
      */
@@ -346,7 +347,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Requests pumping for a gateway. Uses a short timeout to avoid blocking
+     * <p>Requests pumping for a gateway. Uses a short timeout to avoid blocking
      * the I2CP reader thread when the pumper queue is full.
      * @param gw the gateway to pump
      */
@@ -372,7 +373,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Primary thread run loop. Picks gateways from the queue and pumps messages.
+     * <p>Primary thread run loop. Picks gateways from the queue and pumps messages.
      */
     @Override
     public void run() {
@@ -383,7 +384,7 @@ class TunnelGatewayPumper implements Runnable {
         }
     }
 
-    /** Pumps gateways from the wants queue. */
+    /** <p>Pumps gateways from the wants queue. */
     private void run2() {
         PumpedTunnelGateway gw = null;
         List<PendingGatewayMessage> queueBuf = new ArrayList<>(_queueCapacity);
@@ -433,7 +434,7 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Handle re-adding a gateway to the queue after a short delay if pumping was incomplete.
+     * <p>Handle re-adding a gateway to the queue after a short delay if pumping was incomplete.
      * Uses a concurrent set to avoid multiple requeues for same gateway.
      * @param gw gateway to requeue
      */
@@ -447,14 +448,14 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Timer event for requeuing backlogged gateways after delay.
+     * <p>Timer event for requeuing backlogged gateways after delay.
      */
     private class Requeue extends SimpleTimer2.TimedEvent {
-        /** The gateway to requeue. */
+        /** <p>The gateway to requeue. */
         private final PumpedTunnelGateway _ptg;
 
         /**
-         * Builds the job requeueing one gateway.
+         * <p>Builds the job requeueing one gateway.
          *
          * @param ptg the gateway to requeue
          */
@@ -473,11 +474,11 @@ class TunnelGatewayPumper implements Runnable {
     }
 
     /**
-     * Special poison pill PumpedTunnelGateway to signal thread shutdown.
+     * <p>Special poison pill PumpedTunnelGateway to signal thread shutdown.
      */
     private static class PoisonPTG extends PumpedTunnelGateway {
         /**
-         * Builds the gateway that stops a pump thread.
+         * <p>Builds the gateway that stops a pump thread.
          *
          * @param ctx the router context
          */
@@ -497,10 +498,10 @@ class TunnelGatewayPumper implements Runnable {
         }
 
         /**
-         * No-op receiver for poison pill to avoid null pointer issues.
+         * <p>No-op receiver for poison pill to avoid null pointer issues.
          */
         private static class NoOpReceiver implements Receiver {
-            /** A receiver that discards the message. */
+            /** <p>A receiver that discards the message. */
             private NoOpReceiver() {}
             @Override
             public long receiveEncrypted(byte[] encrypted) {

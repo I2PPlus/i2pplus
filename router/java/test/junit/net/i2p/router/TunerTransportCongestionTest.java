@@ -9,7 +9,7 @@ import net.i2p.router.transport.udp.PeerState;
 import org.junit.Test;
 
 /**
- * Tests the pure predicate {@link Tuner#transportCongested}, which replaced the
+ * <p>Tests the pure predicate {@link Tuner#transportCongested}, which replaced the
  * "is {@code udp.congestionOccurred} greater than zero" test at all five of its
  * call sites in the Tuner.
  *
@@ -27,14 +27,14 @@ import org.junit.Test;
 public class TunerTransportCongestionTest {
 
     /**
-     * The congestion-threshold cases. Every case calls the static predicate, so
+     * <p>The congestion-threshold cases. Every case calls the static predicate, so
      * the instance holds no state and needs no transport or peer state.
      */
     public TunerTransportCongestionTest() {
     }
 
     /**
-     * The threshold is the RFC 5681 initial window {@code PeerState} gives a
+     * <p>The threshold is the RFC 5681 initial window {@code PeerState} gives a
      * fresh peer - three MTUs - pinned to its source so it cannot drift into a
      * bare magic number.
      */
@@ -44,7 +44,7 @@ public class TunerTransportCongestionTest {
     }
 
     /**
-     * The defect. A router retransmitting at a healthy window is not congested.
+     * <p>The defect. A router retransmitting at a healthy window is not congested.
      * The live figures here - an average window of 11,574 bytes at congestion
      * against a 39,534 byte average window across peers - read as congested
      * under the old "greater than zero" test and do not now.
@@ -60,7 +60,7 @@ public class TunerTransportCongestionTest {
     }
 
     /**
-     * A congestion event that arrives with the window shut down to its initial
+     * <p>A congestion event that arrives with the window shut down to its initial
      * size is the transport actually collapsing, which is what the flag is for.
      */
     @Test
@@ -72,7 +72,7 @@ public class TunerTransportCongestionTest {
     }
 
     /**
-     * The boundary sits on the threshold, derived from the Tuner's own constant
+     * <p>The boundary sits on the threshold, derived from the Tuner's own constant
      * so the case cannot drift from it.
      */
     @Test
@@ -82,7 +82,7 @@ public class TunerTransportCongestionTest {
     }
 
     /**
-     * No event has fired, or the stat has no window recorded: neither calls the
+     * <p>No event has fired, or the stat has no window recorded: neither calls the
      * transport congested, so a router with no UDP traffic is not pushed onto
      * the congestion branches.
      */

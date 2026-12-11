@@ -17,7 +17,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Tests for the execute bit put on the install-wrapper scripts an update stages.
+ * <p>Tests for the execute bit put on the install-wrapper scripts an update stages.
  * Pins that both scripts an update leaves behind are made runnable, that a script
  * already runnable is not widened to every account, and that an install holding
  * only one of the two is left alone rather than failing.
@@ -27,19 +27,19 @@ import org.junit.rules.TemporaryFolder;
 public class InstallUpdateWrapperScriptTest {
 
     /**
-     * This test class holds only static checks against a fake install directory,
+     * <p>This test class holds only static checks against a fake install directory,
      * so it carries no state of its own.
      */
     public InstallUpdateWrapperScriptTest() {}
 
     /**
-     * Holds the fake install directory the scripts are staged in.
+     * <p>Holds the fake install directory the scripts are staged in.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * Runnable, and only for its owner: what an install's own umask gives a
+     * <p>Runnable, and only for its owner: what an install's own umask gives a
      * script, and what must not be widened by setting the bit again.
      */
     private static final Set<PosixFilePermission> OWNER_EXECUTABLE =
@@ -47,7 +47,7 @@ public class InstallUpdateWrapperScriptTest {
                    PosixFilePermission.OWNER_EXECUTE);
 
     /**
-     * Both scripts an update stages at the install root become runnable, so the
+     * <p>Both scripts an update stages at the install root become runnable, so the
      * line the startup notice prints works as written.
      *
      * @throws Exception on a temporary folder or write failure
@@ -66,7 +66,7 @@ public class InstallUpdateWrapperScriptTest {
     }
 
     /**
-     * A script the install already made runnable keeps the permissions it has, so
+     * <p>A script the install already made runnable keeps the permissions it has, so
      * the fix does not widen an install that set its own modes.
      *
      * @throws Exception on a temporary folder, write or attribute failure
@@ -82,7 +82,7 @@ public class InstallUpdateWrapperScriptTest {
     }
 
     /**
-     * An install holding neither script, or only the Windows one, is passed over:
+     * <p>An install holding neither script, or only the Windows one, is passed over:
      * nothing is created and nothing is thrown.
      *
      * @throws Exception on a temporary folder or write failure

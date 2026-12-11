@@ -8,7 +8,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Pins connection-migration decision logic extracted from
+ * <p>Pins connection-migration decision logic extracted from
  * {@link net.i2p.router.transport.udp.PeerState2#receivePacket}. The decision methods are pure and require no
  * router context, so the full migration-state classifier is exercised here.
  *
@@ -16,7 +16,7 @@ import org.junit.Test;
  */
 public class PeerState2DecisionTest {
 
-    /** Mirrored from PeerState2 so tests are independent of field privacy. */
+    /** <p>Mirrored from PeerState2 so tests are independent of field privacy. */
     private static final int MAX_PATH_CHALLENGE_SENDS = 4;
     private static final long MAX_PATH_CHALLENGE_TIME = 30*1000L;
 

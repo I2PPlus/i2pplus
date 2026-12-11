@@ -1,5 +1,5 @@
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -40,7 +40,7 @@ import net.i2p.util.I2PSSLSocketFactory;
 import net.i2p.util.Log;
 
 /**
- * SAMv3 STREAM session class.
+ * <p>SAMv3 STREAM session class.
  * <p>
  * Manages I2P streaming connections via the SAM v3 bridge. Supports
  * three modes: outgoing CONNECT, incoming ACCEPT (via a queue fed by
@@ -56,30 +56,30 @@ import net.i2p.util.Log;
  */
 class SAMv3StreamSession extends SAMStreamSession implements Session {
 
-    /** Buffer size for the stream forwarding, in bytes. */
+    /** <p>Buffer size for the stream forwarding, in bytes. */
     private static final int BUFFER_SIZE = 4096;
-    /** Largest accept queue allowed. */
+    /** <p>Largest accept queue allowed. */
     private static final int MAX_ACCEPT_QUEUE = 16384;
-    /** Seconds to wait for a queued socket before returning null. */
+    /** <p>Seconds to wait for a queued socket before returning null. */
     private static final int ACCEPT_POLL_TIMEOUT_SECS = 60;
 
-    /** Lock for the socket server state. */
+    /** <p>Lock for the socket server state. */
     private final Object socketServerLock = new Object();
-    /** This is ONLY set for FORWARD, not for ACCEPT. */
+    /** <p>This is ONLY set for FORWARD, not for ACCEPT. */
     private I2PServerSocket socketServer;
-    /** This is the count of active ACCEPT sockets. */
+    /** <p>This is the count of active ACCEPT sockets. */
     private final AtomicInteger _acceptors = new AtomicInteger();
-    /** For subsession only, null otherwise. */
+    /** <p>For subsession only, null otherwise. */
     private final LinkedBlockingQueue<I2PSocket> _acceptQueue;
 
-    /** Shared factory for the SSL forwarder sockets. */
+    /** <p>Shared factory for the SSL forwarder sockets. */
     private static I2PSSLSocketFactory sslSocketFactory;
 
-    /** Nickname of the session, for the logs. */
+    /** <p>Nickname of the session, for the logs. */
     private final String nick;
 
     /**
-     * Return the nickname this session is registered under.
+     * <p>Return the nickname this session is registered under.
      * @return the nick, the name the client registered this STREAM session under
      */
     public String getNick() {
@@ -87,7 +87,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Create a new SAM STREAM session, according to information
+     * <p>Create a new SAM STREAM session, according to information
      * registered with the given nickname
      * <p>
      * Caller MUST call start().
@@ -106,7 +106,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Build a Stream Session on an existing I2P session
+     * <p>Build a Stream Session on an existing I2P session
      * registered with the given nickname
      * <p>
      * Caller MUST call start().
@@ -126,7 +126,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Put a socket on the accept queue. Called by
+     * <p>Put a socket on the accept queue. Called by
      * {@code MasterSession.StreamAcceptor} when an I2P connection arrives
      * and matches this subsession's listen protocol and port.
      * <p>
@@ -146,7 +146,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Return how many accepted sockets are waiting to be handed to the client.
+     * <p>Return how many accepted sockets are waiting to be handed to the client.
      *
      * @return the number of sockets waiting in the accept queue, 0 if not a subsession
      */
@@ -155,7 +155,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Take a socket from the accept queue, with a timeout to avoid
+     * <p>Take a socket from the accept queue, with a timeout to avoid
      * indefinite blocking on stale connections. Under heavy tracker
      * traffic, sockets may accumulate faster than the client can
      * consume them. A timeout ensures the acceptor thread can check
@@ -179,7 +179,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Get the global sessions database shared by all SAM handlers.
+     * <p>Get the global sessions database shared by all SAM handlers.
      *
      * @return the sessions database
      */
@@ -188,7 +188,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Initiate an async STREAM CONNECT.  Validates parameters synchronously,
+     * <p>Initiate an async STREAM CONNECT.  Validates parameters synchronously,
      * unregisters from the pool, then hands the blocking connect to a shared
      * connector thread pool.  Returns immediately — the caller's worker is
      * never blocked by an I2P connection attempt.
@@ -237,24 +237,24 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Runnable that performs the blocking I2P socket connect in a connector
+     * <p>Runnable that performs the blocking I2P socket connect in a connector
      * pool thread, then sets up pipes on success or reports the error to the
      * SAM client.
      */
     private class ConnectTask implements Runnable {
-        /** The handler that started the connect. */
+        /** <p>The handler that started the connect. */
         private final SAMv3Handler handler;
-        /** The destination to connect to. */
+        /** <p>The destination to connect to. */
         private final Destination dest;
-        /** Socket options for the connect. */
+        /** <p>Socket options for the connect. */
         private final I2PSocketOptions opts;
-        /** True for extra logging. */
+        /** <p>True for extra logging. */
         private final boolean verbose;
-        /** Nickname of the session, for the logs. */
+        /** <p>Nickname of the session, for the logs. */
         private final String nick;
 
         /**
-         * Builds the connect task.
+         * <p>Builds the connect task.
          *
          * @param handler the handler that started the connect
          * @param dest the destination to connect to
@@ -272,7 +272,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         /**
-         * Connect to the requested destination and serve the connection until it closes.
+         * <p>Connect to the requested destination and serve the connection until it closes.
          */
         public void run() {
             SAMBridge bridge = handler.getBridge();
@@ -338,7 +338,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         /**
-         * Logs the failed connect once, then sends the error reply to the client.
+         * <p>Logs the failed connect once, then sends the error reply to the client.
          * <p>
          * One line, not two: each catch used to log the exception itself and then
          * log it again here, and the destination appeared only on the first of the
@@ -360,7 +360,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * The one line written for a failed STREAM CONNECT: what was attempted, to
+     * <p>The one line written for a failed STREAM CONNECT: what was attempted, to
      * whom, why it failed, and the SAM result code the client was handed. The
      * exception's own class name is left out - the message says what happened,
      * and the class adds a package the reader has to decode.
@@ -380,7 +380,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Nickname truncated to four characters.
+     * <p>Nickname truncated to four characters.
      *
      * @param n the session nickname, any length
      * @return first 4 chars of the session nickname for thread names
@@ -388,7 +388,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     private static String truncNick(String n) { return n.length() > 4 ? n.substring(0, 4) : n; }
 
     /**
-     * Accept a single incoming I2P stream and pipe data through the handler's
+     * <p>Accept a single incoming I2P stream and pipe data through the handler's
      * socket. Validation is synchronous; the blocking accept runs in a
      * dedicated thread so pool workers are never blocked waiting for an
      * incoming I2P connection.
@@ -420,7 +420,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         final boolean fVerbose = verbose;
         rec.startThread(new I2PAppThread(new Runnable() {
             /**
-             * Accept queued connections until the session is shut down.
+             * <p>Accept queued connections until the session is shut down.
              */
             @Override
             public void run() {
@@ -434,7 +434,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Blocking accept executed in a dedicated thread so pool workers
+     * <p>Blocking accept executed in a dedicated thread so pool workers
      * are never blocked waiting for incoming I2P connections.
      *
      * @param handler the handler whose bridge accepts the connection
@@ -490,7 +490,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Forward sockets from I2P to the host/port provided.
+     * <p>Forward sockets from I2P to the host/port provided.
      * Accepts and forwarding may not be done at the same time.
      *
      * @param props session properties supplying HOST, PORT, SSL, and SILENT
@@ -545,7 +545,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Forwards incoming I2P connections to a local TCP host:port.
+     * <p>Forwards incoming I2P connections to a local TCP host:port.
      * Runs in its own thread, accepting from the I2P server socket
      * and connecting to the local forwarding target. Each accepted
      * I2P socket is bridged to the local socket via {@link Pipe}.
@@ -555,19 +555,19 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
      * @since 0.9.60
      */
     private class SocketForwarder implements Runnable {
-        /** The clearnet host to forward to. */
+        /** <p>The clearnet host to forward to. */
         private final String host;
-        /** The clearnet port to forward to. */
+        /** <p>The clearnet port to forward to. */
         private final int port;
-        /** True to connect to the host with SSL. */
+        /** <p>True to connect to the host with SSL. */
         private final boolean isSSL;
-        /** True for extra logging. */
+        /** <p>True for extra logging. */
         private final boolean verbose;
-        /** True to report the ports in the replies. */
+        /** <p>True to report the ports in the replies. */
         private final boolean sendPorts;
 
         /**
-         * Builds the forwarder for one clearnet connection.
+         * <p>Builds the forwarder for one clearnet connection.
          *
          * @param host the clearnet host to forward to
          * @param port the clearnet port to forward to
@@ -584,7 +584,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         /**
-         * Forward one incoming I2P connection to the SAM client until it closes.
+         * <p>Forward one incoming I2P connection to the SAM client until it closes.
          */
         public void run() {
             while (getSocketServer() != null) {
@@ -682,7 +682,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Bidirectional byte copier between a local socket and an I2P socket.
+     * <p>Bidirectional byte copier between a local socket and an I2P socket.
      * Created by CONNECT and FORWARDDIRECT handlers to shuttle data
      * between the SAM client's TCP connection and the I2P network.
      * <p>
@@ -700,21 +700,21 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
      * @since 0.9.60
      */
     private static class Pipe implements Runnable, Handler {
-        /** Channel the data is read from. */
+        /** <p>Channel the data is read from. */
         private final ReadableByteChannel in;
-        /** Channel the data is written to. */
+        /** <p>Channel the data is written to. */
         private final WritableByteChannel out;
-        /** Buffer used for the copies. */
+        /** <p>Buffer used for the copies. */
         private final ByteBuffer buf;
-        /** The bridge that started the session. */
+        /** <p>The bridge that started the session. */
         private final SAMBridge bridge;
-        /** Nickname of the session, for the logs. */
+        /** <p>Nickname of the session, for the logs. */
         private final String nick;
-        /** When data last flowed in either direction. */
+        /** <p>When data last flowed in either direction. */
         private long lastTouch;
 
         /**
-         * Create a pipe without session tracking.
+         * <p>Create a pipe without session tracking.
          * Used for short-lived forwarding (e.g., host-anonymous).
          *
          * @param in source channel (local socket input)
@@ -726,7 +726,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         /**
-         * Create a pipe with session tracking. Touches the sessions
+         * <p>Create a pipe with session tracking. Touches the sessions
          * database periodically so the idle scanner does not reclaim
          * this session while data is flowing.
          *
@@ -745,7 +745,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         /**
-         * Pump bytes between the I2P connection and the SAM client's socket until
+         * <p>Pump bytes between the I2P connection and the SAM client's socket until
          * either side closes or the thread is interrupted.
          */
         public void run() {
@@ -783,7 +783,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         /**
-         * Stop forwarding incoming I2P connections to the SAM client, and close the
+         * <p>Stop forwarding incoming I2P connections to the SAM client, and close the
          * client-side socket.
          *
          * @since 0.9.20
@@ -796,7 +796,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Return the server socket this session accepts incoming I2P connections on.
+     * <p>Return the server socket this session accepts incoming I2P connections on.
      * @return the socket server
      */
     protected I2PServerSocket getSocketServer() {
@@ -805,7 +805,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
     }
     /**
-     * Stop forwarding an incoming connection coming from I2P.
+     * <p>Stop forwarding an incoming connection coming from I2P.
      * @throws SAMException if no socket server has been defined for this destination
      * @throws InterruptedIOException if the session record for this nickname has
      *                                already been removed
@@ -832,7 +832,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * Close the stream session.
+     * <p>Close the stream session.
      */
     @Override
     public void close() {

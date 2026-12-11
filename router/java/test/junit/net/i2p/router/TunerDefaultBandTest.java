@@ -17,7 +17,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Guards that a parameter's tuning band can hold the value the router ships.
+ * <p>Guards that a parameter's tuning band can hold the value the router ships.
  *
  * <p>A band narrower than the value the transport starts from is not a
  * conservative range, it is a broken one: the Tuner's revert-to-default, its
@@ -38,14 +38,14 @@ import org.junit.Test;
  */
 public class TunerDefaultBandTest {
 
-    /** The tuner under test, built once against an isolated context. */
+    /** <p>The tuner under test, built once against an isolated context. */
     private static Tuner _tuner;
 
-    /** Accessor for the package-private factory default of a parameter. */
+    /** <p>Accessor for the package-private factory default of a parameter. */
     private static Field _defaultField;
 
     /**
-     * Parameters whose band deliberately does not hold the shipped default, and
+     * <p>Parameters whose band deliberately does not hold the shipped default, and
      * why. Keyed by parameter name.
      */
     private static final Map<String, String> DELIBERATE = new HashMap<String, String>();
@@ -66,14 +66,14 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * JUnit creates one instance per test method; the tuner and the field
+     * <p>JUnit creates one instance per test method; the tuner and the field
      * accessor are built once in {@link #setUp()} and every case reads them.
      */
     public TunerDefaultBandTest() {
     }
 
     /**
-     * Builds the tuner. A tuner needs a context to read its parameters' runtime
+     * <p>Builds the tuner. A tuner needs a context to read its parameters' runtime
      * values, so without one every case here is skipped rather than passed.
      */
     @BeforeClass
@@ -92,7 +92,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * The tuner's registered parameters.
+     * <p>The tuner's registered parameters.
      *
      * @return one entry per registered parameter
      */
@@ -107,7 +107,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * The value the code ships for one parameter, before any persisted default.
+     * <p>The value the code ships for one parameter, before any persisted default.
      *
      * @param param the registered parameter
      * @return the factory default captured when the parameter was constructed
@@ -121,7 +121,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * Parameters whose shipped default falls outside their own band.
+     * <p>Parameters whose shipped default falls outside their own band.
      *
      * @return the offending parameter names, in sorted order for the failure text
      */
@@ -137,7 +137,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * Every band either holds its shipped default or is listed as deliberate.
+     * <p>Every band either holds its shipped default or is listed as deliberate.
      */
     @Test
     public void everyBandHoldsItsDefaultOrIsListed() {
@@ -147,7 +147,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * Every listed exception is still needed - a band that has since been widened
+     * <p>Every listed exception is still needed - a band that has since been widened
      * must drop its exception rather than hide the fix.
      */
     @Test
@@ -160,7 +160,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * The UDP retransmit-timeout bands are the transport's own clamp bounds, so
+     * <p>The UDP retransmit-timeout bands are the transport's own clamp bounds, so
      * the Tuner can hold every value {@code PeerState} accepts, including the
      * defaults it ships.
      */
@@ -182,7 +182,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * The SYN send band reaches the streaming setter's own clamp bounds, so the
+     * <p>The SYN send band reaches the streaming setter's own clamp bounds, so the
      * raise branch has room above the shipped default and the band can hold
      * every value the callee accepts. At a band ceiling equal to the shipped
      * default 12, the "raise when connects are failing" branch was a no-op:
@@ -215,7 +215,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * Reads or writes one streaming static reflectively - streaming is not on
+     * <p>Reads or writes one streaming static reflectively - streaming is not on
      * the router's compile classpath.
      *
      * @param cls the streaming class holding the static
@@ -233,7 +233,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * The band of one parameter, as a registered pair of bounds.
+     * <p>The band of one parameter, as a registered pair of bounds.
      *
      * @param name the registered parameter key
      * @return the parameter, never null - the case fails if the key is missing
@@ -248,7 +248,7 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * Asserts one band equals the transport's clamp bounds and holds its default.
+     * <p>Asserts one band equals the transport's clamp bounds and holds its default.
      *
      * @param name the registered parameter key
      * @param floor the bound {@code PeerState} clamps up to

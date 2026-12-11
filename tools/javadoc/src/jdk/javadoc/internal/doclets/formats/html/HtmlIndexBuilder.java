@@ -45,7 +45,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.IndexItem;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * Extensions to {@code IndexBuilder} to fill in remaining fields
+ * <p>Extensions to {@code IndexBuilder} to fill in remaining fields
  * in index items: {@code containingModule}, {@code containingPackage},
  * {@code containingClass}, and {@code url}, and to write out the
  * JavaScript files.
@@ -56,7 +56,7 @@ public class HtmlIndexBuilder extends IndexBuilder {
     private final HtmlIds htmlIds;
 
     /**
-     * Creates a new {@code HtmlIndexBuilder}.
+     * <p>Creates a new {@code HtmlIndexBuilder}.
      *
      * @param configuration the current configuration of the doclet
      */
@@ -67,7 +67,7 @@ public class HtmlIndexBuilder extends IndexBuilder {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * After the initial work to add the element items, the remaining fields in
      * the items are also initialized.
@@ -142,7 +142,7 @@ public class HtmlIndexBuilder extends IndexBuilder {
     }
 
     /**
-     * Generates the set of index files used by interactive search.
+     * <p>Generates the set of index files used by interactive search.
      *
      * @throws DocFileIOException if there is a problem creating any of the search index files
      */
@@ -191,7 +191,7 @@ public class HtmlIndexBuilder extends IndexBuilder {
     }
 
     /**
-     * Creates a search index file.
+     * <p>Creates a search index file.
      *
      * @param searchIndexJS the file for the JavaScript to be generated
      * @param indexItems    the search index items

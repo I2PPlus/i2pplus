@@ -14,7 +14,7 @@ import static org.mockito.Mockito.*;
 import org.junit.Test;
 
 /**
- * Unit tests for the shared build-priority decision helpers extracted from
+ * <p>Unit tests for the shared build-priority decision helpers extracted from
  * BuildExecutor: {@code isZeroHopEmergency()} (single definition of the
  * zero-hop emergency predicate used by both the allocation and dispatch
  * stages), {@code DISPATCH_COMPARATOR} (urgent-first dispatch ordering with

@@ -9,7 +9,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 /**
- * Reader for importing RRD data from XML format.
+ * <p>Reader for importing RRD data from XML format.
  *
  * <p>This class extends DataImporter to provide functionality for reading RRD definitions and data
  * from XML files. It parses the XML structure and provides methods to access various RRD components
@@ -17,15 +17,15 @@ import org.w3c.dom.Node;
  */
 class XmlReader extends DataImporter {
 
-    /** The document's root element. */
+    /** <p>The document's root element. */
     private final Element root;
-    /** The data source elements. */
+    /** <p>The data source elements. */
     private final Node[] dsNodes;
-    /** The archive elements. */
+    /** <p>The archive elements. */
     private final Node[] arcNodes;
 
     /**
-     * Creates an XmlReader for the specified XML file.
+     * <p>Creates an XmlReader for the specified XML file.
      *
      * @param xmlFilePath the path to the XML file to read
      * @throws java.io.IOException if an I/O error occurs while reading the file
@@ -37,7 +37,7 @@ class XmlReader extends DataImporter {
     }
 
     /**
-     * Gets the RRD version from the XML file.
+     * <p>Gets the RRD version from the XML file.
      *
      * @return the version string
      */
@@ -46,7 +46,7 @@ class XmlReader extends DataImporter {
     }
 
     /**
-     * Gets the last update time from the XML file.
+     * <p>Gets the last update time from the XML file.
      *
      * @return the last update time as Unix timestamp
      */
@@ -55,7 +55,7 @@ class XmlReader extends DataImporter {
     }
 
     /**
-     * Gets the step interval from the XML file.
+     * <p>Gets the step interval from the XML file.
      *
      * @return the step interval in seconds
      */

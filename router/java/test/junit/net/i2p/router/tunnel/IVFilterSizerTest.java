@@ -7,7 +7,7 @@ import net.i2p.router.util.DecayingBloomFilter;
 import org.junit.Test;
 
 /**
- * Tests for the filter sizing decision.
+ * <p>Tests for the filter sizing decision.
  *
  * <p>Exercises {@link BloomFilterIVValidator.IVFilterSizer#computeTargetM}
  * directly, so the policy is tested without a router. The sizing helpers it
@@ -20,13 +20,13 @@ import org.junit.Test;
 public class IVFilterSizerTest {
 
     private static final long GB = 1024L * 1024L * 1024L;
-    /** Budget a 128 MB heap gives the filter at a 10% share. */
+    /** <p>Budget a 128 MB heap gives the filter at a 10% share. */
     private static final long BUDGET_128M = (long) (128L * 1024 * 1024 * 0.10);
 
     // ==================== sizing helpers ====================
 
     /**
-     * MForEntries must reproduce the shipped table. At n=614400 the table
+     * <p>MForEntries must reproduce the shipped table. At n=614400 the table
      * records 1.48E-3 for m=23, so mForEntries(614400, 1.48E-3) has to land
      * on 24 (the exponent that achieves it) and mForEntries must never
      * under-size, which is what would cost good tunnel data.
@@ -39,7 +39,7 @@ public class IVFilterSizerTest {
         assertTrue(DecayingBloomFilter.mForEntries(614400, 1.5E-3) >= 23);
     }
 
-    /** A larger target rate must never demand a larger filter. */
+    /** <p>A larger target rate must never demand a larger filter. */
     @Test
     public void testTighterTargetNeedsMoreBits() {
         int loose = DecayingBloomFilter.mForEntries(600000, 1E-2);
@@ -47,7 +47,7 @@ public class IVFilterSizerTest {
         assertTrue("tighter target must need more bits", tight > loose);
     }
 
-    /** More entries at the same target must never need fewer bits. */
+    /** <p>More entries at the same target must never need fewer bits. */
     @Test
     public void testMoreEntriesNeedsMoreBits() {
         int small = DecayingBloomFilter.mForEntries(100000, 1E-3);
@@ -55,7 +55,7 @@ public class IVFilterSizerTest {
         assertTrue(big > small);
     }
 
-    /** Degenerate inputs must not throw or return nonsense. */
+    /** <p>Degenerate inputs must not throw or return nonsense. */
     @Test
     public void testSizingDegenerateInputs() {
         assertEquals(0, DecayingBloomFilter.mForEntries(0, 1E-3));
@@ -66,7 +66,7 @@ public class IVFilterSizerTest {
         assertEquals(0, DecayingBloomFilter.mForEntries(1000, Double.NaN));
     }
 
-    /** MForBudget must respect the key-width ceiling and the empty case. */
+    /** <p>MForBudget must respect the key-width ceiling and the empty case. */
     @Test
     public void testBudgetSizing() {
         assertEquals(0, DecayingBloomFilter.mForBudget(0));
@@ -80,13 +80,13 @@ public class IVFilterSizerTest {
         }
     }
 
-    /** A budget large enough for anything must still respect MAX_M. */
+    /** <p>A budget large enough for anything must still respect MAX_M. */
     @Test
     public void testBudgetSizingCapped() {
         assertEquals(DecayingBloomFilter.MAX_M, DecayingBloomFilter.mForBudget(Long.MAX_VALUE / 2));
     }
 
-    /** Memory accounting must match the documented 2^(m-2) for two buffers. */
+    /** <p>Memory accounting must match the documented 2^(m-2) for two buffers. */
     @Test
     public void testMemoryBytes() {
         assertEquals(1L << 20, memFor(22));
@@ -101,7 +101,7 @@ public class IVFilterSizerTest {
     // ==================== the decision ====================
 
     /**
-     * With no measurement yet the size must hold, because resizing on nothing
+     * <p>With no measurement yet the size must hold, because resizing on nothing
      * would throw away a window of duplicate detection for no reason.
      */
     @Test
@@ -110,7 +110,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * Too many entries for the current size must climb, one step at a time so
+     * <p>Too many entries for the current size must climb, one step at a time so
      * a resize is never more than one exponent per cycle.
      */
     @Test
@@ -121,7 +121,7 @@ public class IVFilterSizerTest {
         assertEquals("must climb exactly one step", m + 1, t);
     }
 
-    /** A comfortably oversized filter may shrink, but never below the floor. */
+    /** <p>A comfortably oversized filter may shrink, but never below the floor. */
     @Test
     public void testShrinksOnLightLoad() {
         assertEquals(22, target(23, 10, 0d, GB, 0d));
@@ -130,7 +130,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * Memory pressure is the one signal that must give capacity back, and it
+     * <p>Memory pressure is the one signal that must give capacity back, and it
      * has to win over the load signal.
      */
     @Test
@@ -139,7 +139,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * Mild pressure must not shrink by itself. A light load legitimately makes
+     * <p>Mild pressure must not shrink by itself. A light load legitimately makes
      * the filter oversized, so this uses a right-sized load to isolate the
      * pressure signal.
      */
@@ -151,7 +151,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * A false positive rate far over target is evidence the filter is genuinely
+     * <p>A false positive rate far over target is evidence the filter is genuinely
      * too small, so it must climb even when the entry count looks comfortable.
      */
     @Test
@@ -167,7 +167,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * The ceiling is the budget, so a load that would need an enormous filter
+     * <p>The ceiling is the budget, so a load that would need an enormous filter
      * on a small heap must stop at what the heap can hold.
      */
     @Test
@@ -179,7 +179,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * A budget too small to move anything must leave the size alone rather
+     * <p>A budget too small to move anything must leave the size alone rather
      * than clamp it somewhere the operator did not ask for.
      */
     @Test
@@ -189,7 +189,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * A share-bandwidth reading must never drive a shrink. There is no share
+     * <p>A share-bandwidth reading must never drive a shrink. There is no share
      * argument at all, which is the point: capacity is given back on memory
      * pressure and on measured load only.
      */
@@ -202,7 +202,7 @@ public class IVFilterSizerTest {
     }
 
     /**
-     * Roughly the entry count that m is sized for at the target rate, found by
+     * <p>Roughly the entry count that m is sized for at the target rate, found by
      * walking the sizing helper back down from m.
      *
      * @param m number of bits the filter was built with, the upper bound of the

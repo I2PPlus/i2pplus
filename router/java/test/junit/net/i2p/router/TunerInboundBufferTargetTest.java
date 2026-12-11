@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests the pure inbound-buffer cap decision
+ * <p>Tests the pure inbound-buffer cap decision
  * {@link Tuner#maxInboundBufferTarget}, extracted from
  * {@code MaxInboundBufferParam.computeTarget}.
  *
@@ -23,41 +23,41 @@ import org.junit.Test;
 public class TunerInboundBufferTargetTest {
 
     /**
-     * The inbound-buffer cases. Every case calls the static decision, so the
+     * <p>The inbound-buffer cases. Every case calls the static decision, so the
      * instance holds no state and needs no router or streaming connection.
      */
     public TunerInboundBufferTargetTest() {
     }
 
-    /** The parameter's floor, 8 MB. */
+    /** <p>The parameter's floor, 8 MB. */
     private static final int MIN = 8 * 1024 * 1024;
 
-    /** The parameter's ceiling, 64 MB. */
+    /** <p>The parameter's ceiling, 64 MB. */
     private static final int MAX = 64 * 1024 * 1024;
 
-    /** The parameter's step, 8 MB. */
+    /** <p>The parameter's step, 8 MB. */
     private static final int STEP = 8 * 1024 * 1024;
 
-    /** The factory default the cap eases back toward. */
+    /** <p>The factory default the cap eases back toward. */
     private static final int DEFAULT = 8 * 1024 * 1024;
 
-    /** A mid-range cap to re-evaluate. */
+    /** <p>A mid-range cap to re-evaluate. */
     private static final int BASE = 16 * 1024 * 1024;
 
-    /** A loss rate below the lossy threshold. */
+    /** <p>A loss rate below the lossy threshold. */
     private static final double CLEAN = 0.0d;
 
-    /** A loss rate at or above the lossy threshold. */
+    /** <p>A loss rate at or above the lossy threshold. */
     private static final double LOSSY = Tuner.STREAM_LOSSY_RATE;
 
-    /** Heap pressure with room to grow. */
+    /** <p>Heap pressure with room to grow. */
     private static final double HEAP_FREE = 0.2d;
 
-    /** Heap pressure above the tight threshold. */
+    /** <p>Heap pressure above the tight threshold. */
     private static final double HEAP_TIGHT = 0.9d;
 
     /**
-     * The decision with this parameter's own bounds filled in.
+     * <p>The decision with this parameter's own bounds filled in.
      *
      * @param current the cap being re-evaluated, in bytes
      * @param chokeEvents {@code stream.chokeSizeBegin} events per 60s
@@ -74,7 +74,7 @@ public class TunerInboundBufferTargetTest {
     }
 
     /**
-     * The cap with no choke signal at all and a clean path.
+     * <p>The cap with no choke signal at all and a clean path.
      *
      * @param current the cap being re-evaluated, in bytes
      * @return the new cap for those inputs, already clamped to [MIN, MAX]
@@ -84,7 +84,7 @@ public class TunerInboundBufferTargetTest {
     }
 
     /**
-     * The defect. Streams do begin choking here - 27 times a minute - but the
+     * <p>The defect. Streams do begin choking here - 27 times a minute - but the
      * queue behind each choke averages one message, which is a momentary pause,
      * not receive pressure. Under the old code the count alone grew the cap,
      * and the stat it read was the closed-stream count, always non-zero.
@@ -96,7 +96,7 @@ public class TunerInboundBufferTargetTest {
     }
 
     /**
-     * A choke with a deep queue behind it is real pressure and grows the cap by
+     * <p>A choke with a deep queue behind it is real pressure and grows the cap by
      * half its current value, the fast climb the parameter was written for.
      */
     @Test
@@ -110,7 +110,7 @@ public class TunerInboundBufferTargetTest {
     }
 
     /**
-     * The boundary sits on the Tuner's own depth constant so the case cannot
+     * <p>The boundary sits on the Tuner's own depth constant so the case cannot
      * drift from it.
      */
     @Test
@@ -123,14 +123,14 @@ public class TunerInboundBufferTargetTest {
                          CLEAN, HEAP_FREE));
     }
 
-    /** Growth stops at the ceiling the streaming setter accepts. */
+    /** <p>Growth stops at the ceiling the streaming setter accepts. */
     @Test
     public void growthStopsAtTheCeiling() {
         assertEquals(MAX, cap(MAX, 100.0d, 96.4d, LOSSY, HEAP_FREE));
     }
 
     /**
-     * A lossy path wants more in-flight capacity while the heap has room, and
+     * <p>A lossy path wants more in-flight capacity while the heap has room, and
      * must not get it while the heap is tight - the per-connection cap times
      * the stream slots is what over-commits the heap.
      */
@@ -141,7 +141,7 @@ public class TunerInboundBufferTargetTest {
     }
 
     /**
-     * With the pressure gone the cap comes back down one step per pass toward
+     * <p>With the pressure gone the cap comes back down one step per pass toward
      * the factory default, and never below it.
      */
     @Test
@@ -153,7 +153,7 @@ public class TunerInboundBufferTargetTest {
     }
 
     /**
-     * No stats yet - nothing measured - is not pressure, and does not push the
+     * <p>No stats yet - nothing measured - is not pressure, and does not push the
      * cap up out of the default.
      */
     @Test

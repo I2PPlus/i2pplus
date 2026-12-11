@@ -15,7 +15,7 @@ import net.i2p.kademlia.XORComparator;
 import org.junit.Test;
 
 /**
- * Tests the candidate widening of {@link IterativeSearchJob}: it must add the
+ * <p>Tests the candidate widening of {@link IterativeSearchJob}: it must add the
  * closest peers by XOR distance, and nothing else.
  * <p>
  * The selection runs on the first failed lookup of a key, over the whole netdb,
@@ -43,7 +43,7 @@ public class AddClosestTopKTest {
     }
 
     /**
-     * The cap closest, computed the slow obvious way, to compare against.
+     * <p>The cap closest, computed the slow obvious way, to compare against.
      *
      * @param all candidates, with us and key already excluded
      * @param rkey routing key
@@ -57,7 +57,7 @@ public class AddClosestTopKTest {
     }
 
     /**
-     * Against a brute-force sort over a netdb-sized population, the bounded
+     * <p>Against a brute-force sort over a netdb-sized population, the bounded
      * selection must return exactly the same peers - not merely the same count.
      */
     @Test
@@ -84,7 +84,7 @@ public class AddClosestTopKTest {
     }
 
     /**
-     * Us and the lookup target are excluded even when they are the two closest
+     * <p>Us and the lookup target are excluded even when they are the two closest
      * hashes to the routing key - asking ourselves, or the peer that already
      * failed to answer, is the whole reason the exclusion exists.
      */
@@ -107,7 +107,7 @@ public class AddClosestTopKTest {
     }
 
     /**
-     * A cap at or above the population adds everyone but us and the target -
+     * <p>A cap at or above the population adds everyone but us and the target -
      * the bounded heap must not drop entries once it stops overflowing.
      */
     @Test
@@ -130,7 +130,7 @@ public class AddClosestTopKTest {
     }
 
     /**
-     * A non-positive cap must add nothing. The caller passes twice the search
+     * <p>A non-positive cap must add nothing. The caller passes twice the search
      * limit, so this is a guard rather than a live path - but a heap built with
      * a zero capacity is an IllegalArgumentException waiting to happen.
      */
@@ -149,7 +149,7 @@ public class AddClosestTopKTest {
     }
 
     /**
-     * An empty netdb (a client DB, or before initialization) must be a no-op,
+     * <p>An empty netdb (a client DB, or before initialization) must be a no-op,
      * not a failure - widening is a last resort on a search that is already
      * failing.
      */

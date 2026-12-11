@@ -24,7 +24,7 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
 /**
- * The send-size telemetry that {@code PacketQueue.enqueue()} records.
+ * <p>The send-size telemetry that {@code PacketQueue.enqueue()} records.
  *
  * <p>The values are sampled every sixteenth send to keep the hot path cheap, and
  * the Tuner reads them two ways: {@code getAverageValue()} as a message size in
@@ -46,14 +46,14 @@ import org.mockito.stubbing.Answer;
  */
 public class SendSizeTelemetryTest {
 
-    /** The sampling period, spelled out so the assertions say what they check. */
+    /** <p>The sampling period, spelled out so the assertions say what they check. */
     private static final int PERIOD = 16;
 
-    /** Lifetime reported by the test packets, in ms. */
+    /** <p>Lifetime reported by the test packets, in ms. */
     private static final long LIFETIME = 1234L;
 
     /**
-     * Payload size giving a serialized packet that is a small message by the
+     * <p>Payload size giving a serialized packet that is a small message by the
      * Tuner's 200-byte line, and whose 16x inflated reading clears its
      * 1000-byte large-message line.
      */
@@ -62,9 +62,9 @@ public class SendSizeTelemetryTest {
     private I2PAppContext _ctx;
     private SimpleTimer2 _timer;
     private PacketQueue _queue;
-    /** The session the packets send through, with the send size captured. */
+    /** <p>The session the packets send through, with the send size captured. */
     private I2PSession _session;
-    /** Size of the last packet handed to the mocked session. */
+    /** <p>Size of the last packet handed to the mocked session. */
     private int _sentSize;
 
     @Before
@@ -92,7 +92,7 @@ public class SendSizeTelemetryTest {
     }
 
     /**
-     * One sampling period of identical sends records exactly one sample, and its
+     * <p>One sampling period of identical sends records exactly one sample, and its
      * value is the size the session was given - not that size times the period.
      * The event duration is the packet's lifetime, likewise unscaled.
      */
@@ -125,7 +125,7 @@ public class SendSizeTelemetryTest {
     }
 
     /**
-     * The retransmission ratio the Tuner computes from the two event counts
+     * <p>The retransmission ratio the Tuner computes from the two event counts
      * survives the sampling: each counter advances at 1/16 of its own
      * population, so the ratio of the samples is the ratio of the sends, and
      * the average of the sampled sizes is the average size of a send.
@@ -169,7 +169,7 @@ public class SendSizeTelemetryTest {
     }
 
     /**
-     * The duplicate gate, pinned. {@code enqueue()} counts a transmission as a
+     * <p>The duplicate gate, pinned. {@code enqueue()} counts a transmission as a
      * duplicate only from its third send on, because {@code incrementSends()}
      * runs after a successful send and the gate is {@code numSends > 1}. That is
      * deliberate: {@code Tuner.streamingLossRate()} documents the resulting rate
@@ -205,7 +205,7 @@ public class SendSizeTelemetryTest {
     }
 
     /**
-     * The rate the emitter writes to.
+     * <p>The rate the emitter writes to.
      *
      * @param name the rate stat's name
      * @return its ONE_MINUTE rate
@@ -215,7 +215,7 @@ public class SendSizeTelemetryTest {
     }
 
     /**
-     * A packet with a fixed payload and a fixed reported lifetime.
+     * <p>A packet with a fixed payload and a fixed reported lifetime.
      *
      * @return a packet ready to enqueue
      */
@@ -231,7 +231,7 @@ public class SendSizeTelemetryTest {
     }
 
     /**
-     * A packet reporting a fixed lifetime, so the recorded event duration is a
+     * <p>A packet reporting a fixed lifetime, so the recorded event duration is a
      * known value rather than whatever the clock says.
      */
     private static class FixedLifetimePacket extends PacketLocal {
@@ -251,7 +251,7 @@ public class SendSizeTelemetryTest {
     }
 
     /**
-     * {@code enqueue()} records the send sizes and the send time, so create the
+     * <p>{@code enqueue()} records the send sizes and the send time, so create the
      * rates and keep the test from logging about missing ones.
      *
      * @param ctx the context whose stat manager records the streaming rates

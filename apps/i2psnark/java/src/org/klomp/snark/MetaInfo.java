@@ -33,7 +33,7 @@ import org.klomp.snark.bencode.BEncoder;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * Holds all information extracted from a torrent file.
+ * <p>Holds all information extracted from a torrent file.
  *
  * <p>This class parses and stores the metadata from .torrent files, including:
  *
@@ -51,47 +51,47 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
  * @since 0.1.0
  */
 public class MetaInfo {
-    /** Logger for the torrent metadata. */
+    /** <p>Logger for the torrent metadata. */
     private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(MetaInfo.class);
-    /** The announce URL of the tracker. */
+    /** <p>The announce URL of the tracker. */
     private final String announce;
-    /** The SHA-1 hash of the info dictionary. */
+    /** <p>The SHA-1 hash of the info dictionary. */
     private final byte[] info_hash;
-    /** The suggested name of the download. */
+    /** <p>The suggested name of the download. */
     private final String name;
-    /** The file paths and lengths of a multi file torrent. */
+    /** <p>The file paths and lengths of a multi file torrent. */
     private final List<List<String>> files;
-    /** The file attributes, path components first. */
+    /** <p>The file attributes, path components first. */
     private final List<String> attributes;
-    /** The file lengths, in bytes. */
+    /** <p>The file lengths, in bytes. */
     private final List<Long> lengths;
-    /** The piece length, in bytes. */
+    /** <p>The piece length, in bytes. */
     private final int piece_length;
-    /** The SHA-1 hash of each piece. */
+    /** <p>The SHA-1 hash of each piece. */
     private final byte[] piece_hashes;
-    /** Cumulative exclusive end offset of each file, lazily computed; null for single-file. */
+    /** <p>Cumulative exclusive end offset of each file, lazily computed; null for single-file. */
     private volatile long[] _fileEnds;
-    /** The total length, in bytes. */
+    /** <p>The total length, in bytes. */
     private final long length;
-    /** 1 if the private flag is set, -1 if cleared, 0 if absent. */
+    /** <p>1 if the private flag is set, -1 if cleared, 0 if absent. */
     private final int privateTorrent; // 0: not present; 1: = 1; -1: = 0
-    /** The DHT and tracker announce groups. */
+    /** <p>The DHT and tracker announce groups. */
     private final List<List<String>> announce_list;
-    /** The comment from the torrent file. */
+    /** <p>The comment from the torrent file. */
     private final String comment;
-    /** The program that created the torrent. */
+    /** <p>The program that created the torrent. */
     private final String created_by;
-    /** When the torrent was created, epoch seconds. */
+    /** <p>When the torrent was created, epoch seconds. */
     private final long creation_date;
-    /** Extra web seeds, HTTP URLs. */
+    /** <p>Extra web seeds, HTTP URLs. */
     private final List<String> url_list;
-    /** Original bencoded info dictionary, preserved to keep infohash consistent on re-encode. */
+    /** <p>Original bencoded info dictionary, preserved to keep infohash consistent on re-encode. */
     private Map<String, BEValue> infoMap;
-    /** Length of the serialized info dictionary in bytes, cached after first computation. */
+    /** <p>Length of the serialized info dictionary in bytes, cached after first computation. */
     private int infoBytesLength;
 
     /**
-     * Called by Storage when creating a new torrent from local data.
+     * <p>Called by Storage when creating a new torrent from local data.
      *
      * @param announce the tracker announce URL, may be null
      * @param name the file or top-level directory name
@@ -142,7 +142,7 @@ public class MetaInfo {
     }
 
     /**
-     * Preserves privateTorrent int value, for use by {@link #main}.
+     * <p>Preserves privateTorrent int value, for use by {@link #main}.
      *
      * @param announce the tracker announce URL, may be null
      * @param name the file or top-level directory name
@@ -191,7 +191,7 @@ public class MetaInfo {
     }
 
     /**
-     * Will not change infohash. Retains creation date of old MetaInfo if nonzero.
+     * <p>Will not change infohash. Retains creation date of old MetaInfo if nonzero.
      *
      * @param old the source MetaInfo whose infohash, name, files, and hashes are reused
      * @param newAnnounce the replacement announce URL, may be null
@@ -231,7 +231,7 @@ public class MetaInfo {
     }
 
     /**
-     * Creates a new MetaInfo from the given InputStream. The InputStream must start with a
+     * <p>Creates a new MetaInfo from the given InputStream. The InputStream must start with a
      * correctly bencoded dictionary describing the torrent. Caller must close the stream.
      *
      * @param in the stream containing the bencoded torrent data
@@ -242,6 +242,7 @@ public class MetaInfo {
     }
 
     /**
+     * <p>
      * Creates a new MetaInfo from the given BDecoder. The BDecoder must have a complete dictionary
      * describing the torrent.
      *
@@ -260,7 +261,7 @@ public class MetaInfo {
     }
 
     /**
-     * Creates a new MetaInfo from a Map of BEValues and the SHA1 over the original bencoded
+     * <p>Creates a new MetaInfo from a Map of BEValues and the SHA1 over the original bencoded
      * info dictionary. This is a hack, we could reconstruct the bencoded stream and
      * recalculate the hash. Will NOT throw a InvalidBEncodingException if the given map does
      * not contain a valid announce string. WILL throw a InvalidBEncodingException if the given
@@ -504,7 +505,7 @@ public class MetaInfo {
     }
 
     /**
-     * Sorted, comma-separated key names of a bencoded dictionary, for the parse
+     * <p>Sorted, comma-separated key names of a bencoded dictionary, for the parse
      * log line. A dictionary's own toString() dumps every payload as
      * "BEValue [N bytes]", which is unbounded and unreadable; the key names are
      * what identify the writer that produced the torrent file.
@@ -532,7 +533,7 @@ public class MetaInfo {
     }
 
     /**
-     * The info dictionary rendered for the log as the values a reader acts on,
+     * <p>The info dictionary rendered for the log as the values a reader acts on,
      * not the BEValue wrappers around them: the piece size, how many pieces the
      * "pieces" blob describes, the file count and the total size. Every measured
      * value carries its unit, and nothing is bracketed, because the console log
@@ -585,7 +586,7 @@ public class MetaInfo {
     }
 
     /**
-     * The name an info dictionary gives its torrent, for the log message that
+     * <p>The name an info dictionary gives its torrent, for the log message that
      * leads with it.
      *
      * @param info the info dictionary, may be null
@@ -598,7 +599,7 @@ public class MetaInfo {
     }
 
     /**
-     * The untyped value of one key of a bencoded dictionary.
+     * <p>The untyped value of one key of a bencoded dictionary.
      *
      * @param info the dictionary, not null
      * @param key the key to read
@@ -610,7 +611,7 @@ public class MetaInfo {
     }
 
     /**
-     * The value of one key as a number, for the sizes the summary prints.
+     * <p>The value of one key as a number, for the sizes the summary prints.
      *
      * @param val the value to read, may be null or of any bencode type
      * @return the number, or 0 if the value is not a number
@@ -620,7 +621,7 @@ public class MetaInfo {
     }
 
     /**
-     * Efficiently returns the name and the 20 byte SHA1 hash of the info dictionary in a torrent
+     * <p>Efficiently returns the name and the 20 byte SHA1 hash of the info dictionary in a torrent
      * file. Caller must close the stream.
      *
      * @param in the stream containing the bencoded torrent data
@@ -654,7 +655,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns the string representing the URL of the tracker for this torrent.
+     * <p>Returns the string representing the URL of the tracker for this torrent.
      *
      * @return may be null!
      */
@@ -663,7 +664,7 @@ public class MetaInfo {
     }
 
     /**
-     * The tracker announce URLs grouped into tiers, each tier a set of
+     * <p>The tracker announce URLs grouped into tiers, each tier a set of
      * equivalent trackers, per BEP 12.
      *
      * @return tiered announce URLs per BEP 12, or null if none were specified
@@ -674,7 +675,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns the web seed URLs for BEP 19 HTTP seeding.
+     * <p>Returns the web seed URLs for BEP 19 HTTP seeding.
      *
      * @return list of web seed URLs, or null if none were specified
      * @since 0.9.48
@@ -684,7 +685,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns the original 20 byte SHA1 hash over the bencoded info map.
+     * <p>Returns the original 20 byte SHA1 hash over the bencoded info map.
      *
      * @return not a copy, do not modify
      */
@@ -693,7 +694,7 @@ public class MetaInfo {
     }
 
     /**
-     * The 20-byte SHA1 hash of each piece, concatenated.
+     * <p>The 20-byte SHA1 hash of each piece, concatenated.
      *
      * @return not a copy, do not modify
      * @since public since 0.9.53, was package private
@@ -703,6 +704,7 @@ public class MetaInfo {
     }
 
     /**
+     * <p>
      * Returns the requested name for the file or toplevel directory. If it is a toplevel directory
      * name {@link #getFiles()} will return a non-null List of file name hierarchy name.
      * @return the name the torrent requests for the file, or for the toplevel
@@ -713,7 +715,7 @@ public class MetaInfo {
     }
 
     /**
-     * Is it a private torrent?
+     * <p>Is it a private torrent?
      *
      * @return true if the private flag is present and set; false if it is absent
      *         or explicitly 0
@@ -724,7 +726,7 @@ public class MetaInfo {
     }
 
     /**
-     * The private tracker flag: 0 (default), 1 (set to 1), -1 (set to 0).
+     * <p>The private tracker flag: 0 (default), 1 (set to 1), -1 (set to 0).
      *
      * @return 0 (default), 1 (set to 1), -1 (set to 0)
      * @since 0.9.62
@@ -734,6 +736,7 @@ public class MetaInfo {
     }
 
     /**
+     * <p>
      * Returns a list of lists of file name hierarchies or null if it is a single name. It has the
      * same size as the list returned by {@link #getLengths()}.
      * @return the per-file name hierarchies, or null for a single-file torrent
@@ -743,7 +746,7 @@ public class MetaInfo {
     }
 
     /**
-     * Is this file a padding file?
+     * <p>Is this file a padding file?
      *
      * @param filenum the index of the file in the files list
      * @return true if the file has the padding attribute set
@@ -757,7 +760,7 @@ public class MetaInfo {
     }
 
     /**
-     * True if every byte in the given range lies within BEP 47 padding files.
+     * <p>True if every byte in the given range lies within BEP 47 padding files.
      *
      * <p>Padding bytes are all zeros and are never stored on disk, so chunks or pieces
      * entirely within padding need not be requested from peers (BEP 47).
@@ -788,7 +791,7 @@ public class MetaInfo {
     }
 
     /**
-     * Index of the first file whose cumulative exclusive end offset is above the given position,
+     * <p>Index of the first file whose cumulative exclusive end offset is above the given position,
      * mapping a torrent byte offset to the file containing it. A position exactly on a file
      * boundary maps to the following file. Single-file torrents always return 0.
      *
@@ -815,7 +818,7 @@ public class MetaInfo {
     }
 
     /**
-     * Cumulative exclusive end offset of each file; single-file torrents return null.
+     * <p>Cumulative exclusive end offset of each file; single-file torrents return null.
      *
      * @return one offset per file, in torrent order, or null when the torrent has no
      *         per-file length list
@@ -838,7 +841,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns a list of Longs indication the size of the individual files, or null if it is a
+     * <p>Returns a list of Longs indication the size of the individual files, or null if it is a
      * single file. It has the same size as the list returned by getFiles().
      * @return the file sizes in bytes, or null if it is a single file
      */
@@ -847,7 +850,7 @@ public class MetaInfo {
     }
 
     /**
-     * The comment string or null. Not available for locally-created torrents.
+     * <p>The comment string or null. Not available for locally-created torrents.
      *
      * @return the comment, or null if the torrent carries none
      * @since 0.9.7
@@ -857,7 +860,7 @@ public class MetaInfo {
     }
 
     /**
-     * The created-by string or null. Not available for locally-created torrents.
+     * <p>The created-by string or null. Not available for locally-created torrents.
      *
      * @return the created by
      * @since 0.9.7
@@ -867,7 +870,7 @@ public class MetaInfo {
     }
 
     /**
-     * The creation date (ms) or zero. As of 0.9.19, available for locally-created torrents.
+     * <p>The creation date (ms) or zero. As of 0.9.19, available for locally-created torrents.
      *
      * @return the creation date
      * @since 0.9.7
@@ -877,7 +880,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns the number of pieces in the torrent.
+     * <p>Returns the number of pieces in the torrent.
      *
      * @return the piece count computed from the hash array length divided by 20
      */
@@ -886,7 +889,7 @@ public class MetaInfo {
     }
 
     /**
-     * Return the length of a piece. All pieces are of equal length except for the
+     * <p>Return the length of a piece. All pieces are of equal length except for the
      * last one, number {@link #getPieces()} - 1.
      *
      * @param piece zero-based piece index, from 0 to {@link #getPieces} - 1
@@ -906,7 +909,7 @@ public class MetaInfo {
     }
 
     /**
-     * Checks that the given piece has the same SHA1 hash as the given byte array. Returns random
+     * <p>Checks that the given piece has the same SHA1 hash as the given byte array. Returns random
      * results or IndexOutOfBoundsExceptions when the piece number is unknown.
      *
      * @param piece the piece index
@@ -921,7 +924,7 @@ public class MetaInfo {
     }
 
     /**
-     * Fast path for piece hash verification. Computes SHA1 of the given data
+     * <p>Fast path for piece hash verification. Computes SHA1 of the given data
      * and compares it against the stored piece hash.
      *
      * @param piece the piece index
@@ -944,7 +947,7 @@ public class MetaInfo {
     }
 
     /**
-     * Checks a piece against the stored hashes using a PartialPiece.
+     * <p>Checks a piece against the stored hashes using a PartialPiece.
      *
      * @param pp the PartialPiece containing the piece data and hash
      * @return true if the hash embedded in the PartialPiece matches the stored hash for that piece
@@ -973,7 +976,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns the total length of the torrent in bytes. This includes any padding files.
+     * <p>Returns the total length of the torrent in bytes. This includes any padding files.
      *
      * @return the torrent size in bytes, padding included
      */
@@ -982,7 +985,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns the total length of the non-padding files in this torrent, or
+     * <p>Returns the total length of the non-padding files in this torrent, or
      * {@link #getTotalLength} if there are no padding files. The projected downloaded size.
      *
      * @return the length of all non-padding files
@@ -1002,7 +1005,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns a human-readable summary of this torrent's metadata. The file names
+     * <p>Returns a human-readable summary of this torrent's metadata. The file names
      * are deliberately left out: a multi-file torrent can hold thousands of them,
      * and the count is what a reader of the log acts on. A single-file torrent
      * carries no file list, so it reports one file.
@@ -1021,7 +1024,7 @@ public class MetaInfo {
     }
 
     /**
-     * Creates a copy of this MetaInfo that shares everything except the announce URL. Drops any
+     * <p>Creates a copy of this MetaInfo that shares everything except the announce URL. Drops any
      * announce-list. Preserves infohash and info map, including any non-standard fields.
      *
      * @param announce may be null
@@ -1040,7 +1043,7 @@ public class MetaInfo {
     }
 
     /**
-     * Returns the bencoded torrent file data. Used by the servlet when saving
+     * <p>Returns the bencoded torrent file data. Used by the servlet when saving
      * a torrent generated from local data.
      *
      * @return the bencoded byte array representing the complete torrent file
@@ -1074,7 +1077,7 @@ public class MetaInfo {
     }
 
     /**
-     * Side effect: Caches infoBytesLength.
+     * <p>Side effect: Caches infoBytesLength.
      *
      * @return the info bytes
      * @since 0.8.4
@@ -1089,7 +1092,7 @@ public class MetaInfo {
     }
 
     /**
-     * The size of {@link #getInfoBytes()}. Cached.
+     * <p>The size of {@link #getInfoBytes()}. Cached.
      *
      * @return the info bytes length
      * @since 0.9.48
@@ -1102,7 +1105,7 @@ public class MetaInfo {
     }
 
     /**
-     * An unmodifiable view of the info map.
+     * <p>An unmodifiable view of the info map.
      *
      * @return an unmodifiable view of the Map
      */
@@ -1157,7 +1160,7 @@ public class MetaInfo {
     }
 
     /**
-     * Computes the 20-byte SHA1 hash over the bencoded info dictionary.
+     * <p>Computes the 20-byte SHA1 hash over the bencoded info dictionary.
      * Creates the info map if it has not been built yet.
      *
      * @return the 20-byte info hash used as the torrent identifier
@@ -1179,7 +1182,7 @@ public class MetaInfo {
     }
 
     /**
-     * Command-line utility to inspect and optionally modify torrent file metadata.
+     * <p>Command-line utility to inspect and optionally modify torrent file metadata.
      * Usage: MetaInfo [-a announceURL] [-c created-by] [-m comment] [-w webseed-url]* file.torrent [file2.torrent...].
      *
      * @param args the options in {@code Usage} above, followed by the torrent files

@@ -16,7 +16,7 @@ import java.util.Properties;
 import net.i2p.router.RouterContext;
 
 /**
- * Whether a peer's tunnel build record counts as evidence when the selection
+ * <p>Whether a peer's tunnel build record counts as evidence when the selection
  * looks for peers to profile.
  * <p>
  * The unproven-preference scan draws unknown peers first, and it decided
@@ -29,14 +29,14 @@ import net.i2p.router.RouterContext;
  */
 public class ProfileOrganizerBuildHistoryTest {
 
-    /** Runs the build-history decisions; it holds no state. */
+    /** <p>Runs the build-history decisions; it holds no state. */
     public ProfileOrganizerBuildHistoryTest() {
     }
 
     private static RouterContext _ctx;
 
     /**
-     * A {@code TunnelHistory} needs a context for its clock and its rate
+     * <p>A {@code TunnelHistory} needs a context for its clock and its rate
      * stats. A context that cannot be built skips the class rather than
      * failing it, since nothing here needs a running router.
      */
@@ -50,7 +50,7 @@ public class ProfileOrganizerBuildHistoryTest {
     }
 
     /**
-     * A peer with no record at all is the genuine unknown the scan is meant to
+     * <p>A peer with no record at all is the genuine unknown the scan is meant to
      * find.
      */
     @Test
@@ -58,7 +58,7 @@ public class ProfileOrganizerBuildHistoryTest {
         assertTrue(ProfileOrganizer.isUnprofiledForBuilds(null));
     }
 
-    /** A record that has seen nothing is the same answer. */
+    /** <p>A record that has seen nothing is the same answer. */
     @Test
     public void emptyRecordIsUnprofiled() {
         Assume.assumeTrue(_ctx != null);
@@ -66,7 +66,7 @@ public class ProfileOrganizerBuildHistoryTest {
         assertTrue(ProfileOrganizer.isUnprofiledForBuilds(hist));
     }
 
-    /** An agreement is evidence. */
+    /** <p>An agreement is evidence. */
     @Test
     public void anAgreementIsEvidence() {
         Assume.assumeTrue(_ctx != null);
@@ -75,7 +75,7 @@ public class ProfileOrganizerBuildHistoryTest {
         assertFalse(ProfileOrganizer.isUnprofiledForBuilds(hist));
     }
 
-    /** A refusal is evidence. */
+    /** <p>A refusal is evidence. */
     @Test
     public void aRejectionIsEvidence() {
         Assume.assumeTrue(_ctx != null);
@@ -85,7 +85,7 @@ public class ProfileOrganizerBuildHistoryTest {
     }
 
     /**
-     * Never answering is evidence, and this is the case the scan used to get
+     * <p>Never answering is evidence, and this is the case the scan used to get
      * backwards: a silent peer has neither an agreement nor a rejection, and it
      * was preferred as the hop carrying our own builds.
      */
@@ -103,7 +103,7 @@ public class ProfileOrganizerBuildHistoryTest {
     }
 
     /**
-     * Being asked is evidence as well, and this is the case the record used to
+     * <p>Being asked is evidence as well, and this is the case the record used to
      * miss: an expired build charges only the hop we contacted, so its other
      * hops came out of the failure with no mark at all and were drawn again as
      * fresh unknowns, pass after pass.
@@ -117,7 +117,7 @@ public class ProfileOrganizerBuildHistoryTest {
     }
 
     /**
-     * The ask records that we probed a peer, not how it answered: it leaves the
+     * <p>The ask records that we probed a peer, not how it answered: it leaves the
      * timeout counters and the acceptance ratio where they were, so it cannot
      * demote anyone or feed a failure gate.
      */
@@ -136,7 +136,7 @@ public class ProfileOrganizerBuildHistoryTest {
     }
 
     /**
-     * The ask survives a profile write and read. Without this the marker is
+     * <p>The ask survives a profile write and read. Without this the marker is
      * forgotten at the next restart and the pool refills with peers we have
      * already tried.
      *

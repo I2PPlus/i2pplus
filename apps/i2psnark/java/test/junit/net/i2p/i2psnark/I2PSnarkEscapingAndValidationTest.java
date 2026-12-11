@@ -14,7 +14,7 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
 import org.klomp.snark.web.RedirectQuery;
 
 /**
- * Smoke tests guarding the robustness and presentation rules of the web UI:
+ * <p>Smoke tests guarding the robustness and presentation rules of the web UI:
  *
  * <ul>
  * <li>Status messages are HTML-escaped so torrent/error text can never inject markup,
@@ -150,7 +150,7 @@ public class I2PSnarkEscapingAndValidationTest {
     // ----- bencoded byte-array length handling -----
 
     /**
-     * Decode a bencoded string via reflection.
+     * <p>Decode a bencoded string via reflection.
      *
      * @param bencoded the ASCII bencoded text to decode, e.g. {@code 6:foobar}
      * @return the decoded bytes as a US-ASCII string, or null if the stream holds no value
@@ -204,7 +204,7 @@ public class I2PSnarkEscapingAndValidationTest {
     // ----- bencoded nesting depth: deep recursion must not overflow the stack -----
 
     /**
-     * Bencoded stream of the given number of nested lists.
+     * <p>Bencoded stream of the given number of nested lists.
      *
      * @param depth how many nested lists
      * @return the bencoded bytes

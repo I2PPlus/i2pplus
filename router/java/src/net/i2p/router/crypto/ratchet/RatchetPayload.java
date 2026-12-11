@@ -11,62 +11,62 @@ import net.i2p.util.Log;
 
 /**
  *
- * Ratchet payload generation and parsing.
+ * <p>Ratchet payload generation and parsing.
  *
  * @since 0.9.44 adapted from NTCP2Payload
  */
 class RatchetPayload {
 
-    /** Utility class with static methods only, not instantiable. */
+    /** <p>Utility class with static methods only, not instantiable. */
     private RatchetPayload() {}
 
-    /** Log, used only for the block-parsing debug line below. */
+    /** <p>Log, used only for the block-parsing debug line below. */
     private static final Log _log = new Log(RatchetPayload.class);
 
-    /** Block header size in bytes. */
+    /** <p>Block header size in bytes. */
     public static final int BLOCK_HEADER_SIZE = 3;
 
-    /** Block type of the date and time. */
+    /** <p>Block type of the date and time. */
     private static final int BLOCK_DATETIME = 0;
 
-    /** Block type of the termination reason. */
+    /** <p>Block type of the termination reason. */
     private static final int BLOCK_TERMINATION = 4;
-    /** Block type of the session options. */
+    /** <p>Block type of the session options. */
     private static final int BLOCK_OPTIONS = 5;
-    /** Block type of the message number. */
+    /** <p>Block type of the message number. */
     private static final int BLOCK_MSGNUM = 6;
-    /** Block type of the next ratchet key. */
+    /** <p>Block type of the next ratchet key. */
     private static final int BLOCK_NEXTKEY = 7;
-    /** Block type of the ack. */
+    /** <p>Block type of the ack. */
     private static final int BLOCK_ACK = 8;
-    /** Block type of the ack request. */
+    /** <p>Block type of the ack request. */
     private static final int BLOCK_ACKREQ = 9;
-    /** Block type of the garlic clove. */
+    /** <p>Block type of the garlic clove. */
     private static final int BLOCK_GARLIC = 11;
-    /** Block type of the padding. */
+    /** <p>Block type of the padding. */
     private static final int BLOCK_PADDING = 254;
 
     /**
-     * For all callbacks, recommend throwing exceptions only from the handshake.
+     * <p>For all callbacks, recommend throwing exceptions only from the handshake.
      * Exceptions will get thrown out of {@link #processPayload} and prevent
      * processing of succeeding blocks.
      */
     public interface PayloadCallback {
         /**
-         * Receive a datetime block.
+         * <p>Receive a datetime block.
          * @param time the peer's expiry timestamp, in ms since the epoch
          * @throws DataFormatException on bad data
          */
         public void gotDateTime(long time) throws DataFormatException;
 
         /**
-         * Receive a garlic clove block.
+         * <p>Receive a garlic clove block.
          * @param clove the garlic clove
          */
         public void gotGarlic(GarlicClove clove);
 
         /**
-         * Receive an options block.
+         * <p>Receive an options block.
          *
          * @param options the option bytes
          * @param isHandshake true only for message 3 part 2
@@ -75,28 +75,28 @@ class RatchetPayload {
         public void gotOptions(byte[] options, boolean isHandshake) throws DataFormatException;
 
         /**
-         * Receive a termination block.
+         * <p>Receive a termination block.
          *
          * @param reason 0-255
          */
         public void gotTermination(int reason);
 
         /**
-         * Receive a packet number block.
+         * <p>Receive a packet number block.
          *
          * @param pn 0-65535
          */
         public void gotPN(int pn);
 
         /**
-         * Receive a next key block.
+         * <p>Receive a next key block.
          *
          * @param nextKey the next one
          */
         public void gotNextKey(NextSessionKey nextKey);
 
         /**
-         * Receive an ACK block.
+         * <p>Receive an ACK block.
          *
          * @param id the key ID
          * @param n the message count acknowledged for that key
@@ -105,14 +105,14 @@ class RatchetPayload {
         public void gotAck(int id, int n);
 
         /**
-         * Receive an ACK request block.
+         * <p>Receive an ACK request block.
          *
          * @since 0.9.46
          */
         public void gotAckRequest();
 
         /**
-         * For stats.
+         * <p>For stats.
          *
          * @param paddingLength the number of padding bytes, not including the 3-byte block header
          * @param frameLength the total size of the frame, including all blocks and block headers
@@ -120,7 +120,7 @@ class RatchetPayload {
         public void gotPadding(int paddingLength, int frameLength);
 
         /**
-         * Receive an unknown block.
+         * <p>Receive an unknown block.
          *
          * @param type the block type
          * @param len the block length
@@ -129,7 +129,7 @@ class RatchetPayload {
     }
 
 /**
- * Process a ratchet payload, calling the callback for each block found.
+ * <p>Process a ratchet payload, calling the callback for each block found.
  *
  * @param ctx the I2P app context
  * @param cb the payload callback
@@ -273,7 +273,7 @@ class RatchetPayload {
     }
 
     /**
-     * Write blocks to a payload buffer.
+     * <p>Write blocks to a payload buffer.
      *
      * @param payload writes to it starting at off
      * @param off the starting offset
@@ -288,15 +288,15 @@ class RatchetPayload {
     }
 
     /**
-     * Base class for blocks to be transmitted.
+     * <p>Base class for blocks to be transmitted.
      * Not used for receive; we use callbacks instead.
      */
     public abstract static class Block {
-        /** Type of the block being read or written. */
+        /** <p>Type of the block being read or written. */
         private final int type;
 
         /**
-         * Block of the given type.
+         * <p>Block of the given type.
          *
          * @param ttype the block type
          */
@@ -305,7 +305,7 @@ class RatchetPayload {
         }
 
         /**
-         * Writes the block header and data to the target.
+         * <p>Writes the block header and data to the target.
          *
          * @param tgt the buffer the 3 byte header and the block data are written into
          * @param off the offset in tgt where the header starts
@@ -322,7 +322,7 @@ class RatchetPayload {
         }
 
         /**
-         * Total size of the block.
+         * <p>Total size of the block.
          *
          * @return the size of the block, including the 3 byte header (type and size)
          */
@@ -331,14 +331,14 @@ class RatchetPayload {
         }
 
         /**
-         * Data size of the block.
+         * <p>Data size of the block.
          *
          * @return the size of the block, NOT including the 3 byte header (type and size)
          */
         public abstract int getDataLength();
 
         /**
-         * Write the block data.
+         * <p>Write the block data.
          *
          * @param tgt the target buffer
          * @param off the offset in tgt where the block data starts
@@ -347,7 +347,7 @@ class RatchetPayload {
         public abstract int writeData(byte[] tgt, int off);
 
         /**
-         * A debug string naming the block type and length.
+         * <p>A debug string naming the block type and length.
          *
          * @return the debug text
          */
@@ -358,14 +358,14 @@ class RatchetPayload {
     }
 
     /**
-     * Garlic clove block for embedding I2NP messages in ratchet payload.
+     * <p>Garlic clove block for embedding I2NP messages in ratchet payload.
      */
     public static class GarlicBlock extends Block {
-        /** The clove carried in the garlic block. */
+        /** <p>The clove carried in the garlic block. */
         private GarlicClove c;
 
         /**
-         * The clove carried by this block.
+         * <p>The clove carried by this block.
          *
          * @param clove the garlic clove
          */
@@ -375,7 +375,7 @@ class RatchetPayload {
         }
 
         /**
-         * Set the clove carried by this block, for reuse.
+         * <p>Set the clove carried by this block, for reuse.
          *
          * @param clove the garlic clove
          * @since 0.9.71+
@@ -383,27 +383,27 @@ class RatchetPayload {
         void setClove(GarlicClove clove) {
             c = clove;
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return c.getSizeRatchet();
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             return c.writeBytesRatchet(tgt, off);
         }
     }
 
     /**
-     * Padding block for ratchet payload size alignment and obfuscation.
+     * <p>Padding block for ratchet payload size alignment and obfuscation.
      */
     public static class PaddingBlock extends Block {
-        /** Encoded size of the clove block. */
+        /** <p>Encoded size of the clove block. */
         private int sz;
-        /** The app context. */
+        /** <p>The app context. */
         private final I2PAppContext ctx;
 
         /**
-         * Size of the zero-filled padding.
+         * <p>Size of the zero-filled padding.
          *
          * @param size padding size, with zero-filled data
          */
@@ -412,7 +412,7 @@ class RatchetPayload {
         }
 
         /**
-         * Padding block filled with random data from the given context.
+         * <p>Padding block filled with random data from the given context.
          *
          * @param context the context used to generate the random padding data
          * @param size padding size, with random data
@@ -427,7 +427,7 @@ class RatchetPayload {
         }
 
         /**
-         * Set the padding size, for reuse.
+         * <p>Set the padding size, for reuse.
          *
          * @param size the new padding size
          * @since 0.9.71+
@@ -435,11 +435,11 @@ class RatchetPayload {
         void setSize(int size) {
             sz = size;
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return sz;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             if (ctx != null)
                 ctx.random().nextBytes(tgt, off, sz);
@@ -450,14 +450,14 @@ class RatchetPayload {
     }
 
     /**
-     * Timestamp block for ratchet payload synchronization and timing.
+     * <p>Timestamp block for ratchet payload synchronization and timing.
      */
     public static class DateTimeBlock extends Block {
-        /** The date and time sent in the payload. */
+        /** <p>The date and time sent in the payload. */
         private long now;
 
         /**
-         * Timestamp carried by this block.
+         * <p>Timestamp carried by this block.
          *
          * @param time the expiry in ms since the epoch; divided by 1000 on the wire
          */
@@ -467,7 +467,7 @@ class RatchetPayload {
         }
 
         /**
-         * Set the timestamp, for reuse.
+         * <p>Set the timestamp, for reuse.
          *
          * @param time the expiry in ms since the epoch; divided by 1000 on the wire
          * @since 0.9.71+
@@ -475,11 +475,11 @@ class RatchetPayload {
         void setTime(long time) {
             now = time;
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return 4;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             DataHelper.toLong(tgt, off, 4, now / 1000);
             return off + 4;
@@ -487,14 +487,14 @@ class RatchetPayload {
     }
 
     /**
-     * Options block for ratchet protocol configuration and negotiation.
+     * <p>Options block for ratchet protocol configuration and negotiation.
      */
     public static class OptionsBlock extends Block {
-        /** The option flags sent in the payload. */
+        /** <p>The option flags sent in the payload. */
         private final byte[] opts;
 
         /**
-         * Options bytes carried by this block.
+         * <p>Options bytes carried by this block.
          *
          * @param options the NTCP2 options in their serialized form
          */
@@ -502,11 +502,11 @@ class RatchetPayload {
             super(BLOCK_OPTIONS);
             opts = options;
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return opts.length;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             System.arraycopy(opts, 0, tgt, off, opts.length);
             return off + opts.length;
@@ -514,14 +514,14 @@ class RatchetPayload {
     }
 
     /**
-     * Next session key block for ratchet key exchange operations.
+     * <p>Next session key block for ratchet key exchange operations.
      */
     public static class NextKeyBlock extends Block {
-        /** The next ratchet key sent in the payload. */
+        /** <p>The next ratchet key sent in the payload. */
         private NextSessionKey next;
 
         /**
-         * Next session key carried by this block.
+         * <p>Next session key carried by this block.
          *
          * @param nextKey the next session key
          */
@@ -531,7 +531,7 @@ class RatchetPayload {
         }
 
         /**
-         * Set the next session key, for reuse.
+         * <p>Set the next session key, for reuse.
          *
          * @param nextKey the next session key
          * @since 0.9.71+
@@ -539,11 +539,11 @@ class RatchetPayload {
         void setNext(NextSessionKey nextKey) {
             next = nextKey;
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return next.getData() != null ? 35 : 3;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             if (next.getData() != null)
                 tgt[off] = 0x01;
@@ -561,15 +561,15 @@ class RatchetPayload {
     }
 
     /**
-     * Acknowledgment block for ratchet payload.
+     * <p>Acknowledgment block for ratchet payload.
      *
      * @since 0.9.46
      */
     public static class AckBlock extends Block {
-        /** The message number bytes sent in the payload. */
+        /** <p>The message number bytes sent in the payload. */
         private byte[] data;
         /**
-         * Builds an ACK block for a single key ID and count.
+         * <p>Builds an ACK block for a single key ID and count.
          *
          * @param keyID the ratchet key ID being acknowledged
          * @param n the message count acknowledged for that key
@@ -582,7 +582,7 @@ class RatchetPayload {
         }
 
         /**
-         * ACK block for multiple key IDs and counts.
+         * <p>ACK block for multiple key IDs and counts.
          *
          * @param acks each is id &lt;&lt; 16 | n
          */
@@ -597,7 +597,7 @@ class RatchetPayload {
         }
 
         /**
-         * Set the ACK data, for reuse.  Reallocates only if the size changes.
+         * <p>Set the ACK data, for reuse.  Reallocates only if the size changes.
          *
          * @param acks each is id &lt;&lt; 16 | n
          * @since 0.9.71+
@@ -613,11 +613,11 @@ class RatchetPayload {
                 i += 4;
             }
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return data.length;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             System.arraycopy(data, 0, tgt, off, data.length);
             return off + data.length;
@@ -625,22 +625,22 @@ class RatchetPayload {
     }
 
     /**
-     * Acknowledgment request block for ratchet payload.
+     * <p>Acknowledgment request block for ratchet payload.
      *
      * @since 0.9.46
      */
     public static class AckRequestBlock extends Block {
 
-        /** Builds an ACK request block with a zero flag byte. */
+        /** <p>Builds an ACK request block with a zero flag byte. */
         public AckRequestBlock() {
             super(BLOCK_ACKREQ);
             // flag is zero
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return 1;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             tgt[off] = 0;
             return off + 1;
@@ -648,14 +648,14 @@ class RatchetPayload {
     }
 
     /**
-     * Termination block for ratchet session closure with reason codes.
+     * <p>Termination block for ratchet session closure with reason codes.
      */
     public static class TerminationBlock extends Block {
-        /** The termination reason sent in the payload. */
+        /** <p>The termination reason sent in the payload. */
         private final byte rsn;
 
         /**
-         * Termination reason carried by this block.
+         * <p>Termination reason carried by this block.
          *
          * @param reason the termination reason
          */
@@ -663,11 +663,11 @@ class RatchetPayload {
             super(BLOCK_TERMINATION);
             rsn = (byte) reason;
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return 1;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             tgt[off] = rsn;
             return off + 1;
@@ -675,15 +675,15 @@ class RatchetPayload {
     }
 
     /**
-     * Packet number block for ratchet payload.
+     * <p>Packet number block for ratchet payload.
      *
      * @since 0.9.46
      */
     public static class PNBlock extends Block {
-        /** The packet number being acked. */
+        /** <p>The packet number being acked. */
         private final int pn;
         /**
-         * Builds a packet number block.
+         * <p>Builds a packet number block.
          *
          * @param pn the message sequence number this block reports
          */
@@ -691,11 +691,11 @@ class RatchetPayload {
             super(BLOCK_MSGNUM);
             this.pn = pn;
         }
-        /** Data length of the block. */
+        /** <p>Data length of the block. */
         public int getDataLength() {
             return 2;
         }
-        /** Writes the block to the output buffer at the given offset. */
+        /** <p>Writes the block to the output buffer at the given offset. */
         public int writeData(byte[] tgt, int off) {
             DataHelper.toLong(tgt, off, 2, pn);
             return off + 2;
@@ -703,7 +703,7 @@ class RatchetPayload {
     }
 
     /**
-     * Big endian.
+     * <p>Big endian.
      * Same as {@link net.i2p.data.DataHelper#toLong} for 4 bytes, but allows a
      * negative value.
      *

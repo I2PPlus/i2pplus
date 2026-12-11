@@ -26,7 +26,7 @@ import org.freenetproject.ForwardPortCallback;
 import org.freenetproject.ForwardPortStatus;
 
 /**
- * Universal Plug and Play (UPnP) manager for NAT traversal and port forwarding.
+ * <p>Universal Plug and Play (UPnP) manager for NAT traversal and port forwarding.
  * <p>
  * This class manages UPnP operations to automatically configure
  * port forwarding on UPnP-enabled routers, allowing I2P to
@@ -70,59 +70,59 @@ import org.freenetproject.ForwardPortStatus;
  * @since 0.7.4
  */
 class UPnPManager {
-    /** Logger for the UPnP forwarding. */
+    /** <p>Logger for the UPnP forwarding. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The UPnP protocol implementation. */
+    /** <p>The UPnP protocol implementation. */
     private final UPnP _upnp;
-    /** Callback for the UPnP results. */
+    /** <p>Callback for the UPnP results. */
     private final UPnPCallback _upnpCallback;
-    /** Callback for the gateway scans. */
+    /** <p>Callback for the gateway scans. */
     private final UPnPScannerCallback _scannerCallback;
-    /** Callback for the delayed retries. */
+    /** <p>Callback for the delayed retries. */
     private final DelayedCallback _delayedCallback;
-    /** True while UPnP is running. */
+    /** <p>True while UPnP is running. */
     private volatile boolean _isRunning;
-    /** True if the config wants UPnP on. */
+    /** <p>True if the config wants UPnP on. */
     private volatile boolean _shouldBeRunning;
-    /** When the gateway was last rescanned. */
+    /** <p>When the gateway was last rescanned. */
     private volatile long _lastRescan;
-    /** True once the current error was logged. */
+    /** <p>True once the current error was logged. */
     private boolean _errorLogged;
-    /** True once the gateway loss was logged. */
+    /** <p>True once the gateway loss was logged. */
     private boolean _disconLogged;
-    /** The gateway address detected. */
+    /** <p>The gateway address detected. */
     private InetAddress _detectedAddress;
-    /** The transport manager we forward for. */
+    /** <p>The transport manager we forward for. */
     private final TransportManager _manager;
-    /** Timer rescanning the gateway. */
+    /** <p>Timer rescanning the gateway. */
     private final SimpleTimer2.TimedEvent _rescanner;
     /**
-     * This is the TCP HTTP Event listener
+     * <p>This is the TCP HTTP Event listener
      * We move these so we don't conflict with other users of the same upnp library
      * UPnP also binds to port 1900 UDP for multicast reception - this cannot be changed.
      */
     private static final String PROP_HTTP_PORT = "i2np.upnp.HTTPPort";
-    /** Default HTTP port for the callbacks. */
+    /** <p>Default HTTP port for the callbacks. */
     private static final int DEFAULT_HTTP_PORT = 7652;
-    /** This is the UDP SSDP search reply listener. */
+    /** <p>This is the UDP SSDP search reply listener. */
     private static final String PROP_SSDP_PORT = "i2np.upnp.SSDPPort";
-    /** Default SSDP port for discovery. */
+    /** <p>Default SSDP port for discovery. */
     private static final int DEFAULT_SSDP_PORT = 7653;
-    /** Shortest delay between rescans. */
+    /** <p>Shortest delay between rescans. */
     private static final long RESCAN_MIN_DELAY = 60*1000L;
-    /** Rescan delay after a failure. */
+    /** <p>Rescan delay after a failure. */
     private static final long RESCAN_SHORT_DELAY = 2*60*1000L;
-    /** Rescan delay while everything works. */
+    /** <p>Rescan delay while everything works. */
     private static final long RESCAN_LONG_DELAY = 14*60*1000L;
-    /** Port mapping name for TCP. */
+    /** <p>Port mapping name for TCP. */
     private static final String TCP_PORT_NAME = "TCP";
-    /** Port mapping name for UDP. */
+    /** <p>Port mapping name for UDP. */
     private static final String UDP_PORT_NAME = "UDP";
 
     /**
-     * Set up UPnP discovery and hold the transport manager to notify.
+     * <p>Set up UPnP discovery and hold the transport manager to notify.
      *
      * @param context router context supplying properties, logging, and the SSDP/HTTP ports
      * @param manager transport manager notified of the port mappings UPnP discovers
@@ -156,7 +156,7 @@ class UPnPManager {
     }
 
     /**
-     * Blocking, may take a while.
+     * <p>Blocking, may take a while.
      * May be called even if already running.
      */
     public synchronized void start() {
@@ -212,7 +212,7 @@ class UPnPManager {
     }
 
     /**
-     * Blocking, may take a while, up to 20 seconds.
+     * <p>Blocking, may take a while, up to 20 seconds.
      */
     public synchronized void stop() {
         if (_log.shouldDebug())
@@ -228,7 +228,7 @@ class UPnPManager {
     }
 
     /**
-     * Call when IP or network connectivity might have changed.
+     * <p>Call when IP or network connectivity might have changed.
      * Starts UPnP if previous start failed, else starts a search.
      * Must have called {@link #start()} first, and not called stop().
      * <p>
@@ -265,19 +265,19 @@ class UPnPManager {
     }
 
     /**
-     * Initiate a UPnP search.
+     * <p>Initiate a UPnP search.
      *
      * @since 0.9.18
      */
     private class Rescanner extends SimpleTimer2.TimedEvent {
 
-        /** Caller must schedule(). */
+        /** <p>Caller must schedule(). */
         public Rescanner() {
             super(_context.simpleTimer2());
         }
 
         /**
-         * Rescan for UPnP devices and reschedule.
+         * <p>Rescan for UPnP devices and reschedule.
          */
         public void timeReached() {
             if (_shouldBeRunning) {
@@ -288,26 +288,26 @@ class UPnPManager {
     }
 
     /**
-     * Delayed Callback.
+     * <p>Delayed Callback.
      *
      * @since 0.9.41
      */
     private class DelayedCallback extends SimpleTimer2.TimedEvent {
 
-        /** Caller must reschedule(). */
+        /** <p>Caller must reschedule(). */
         public DelayedCallback() {
             super(_context.simpleTimer2());
         }
 
         /**
-         * Run the post-scan callback.
+         * <p>Run the post-scan callback.
          */
         public void timeReached() {
              _scannerCallback.afterScan();
         }
 
         /**
-         * Pushes out.
+         * <p>Pushes out.
          * We do it this way because we may have two scans running concurrently,
          * we only want to call afterScan() once.
          */
@@ -318,7 +318,7 @@ class UPnPManager {
     }
 
     /**
-     * Call when the ports might have changed
+     * <p>Call when the ports might have changed
      * The transports can call this pretty quickly at startup,
      * which can have multiple UPnP threads running at once, but
      * that should be ok.
@@ -361,17 +361,17 @@ class UPnPManager {
     }
 
     /**
-     * This is the callback from UPnP.
+     * <p>This is the callback from UPnP.
      * It calls the TransportManager callbacks.
      */
     private class UPnPCallback implements ForwardPortCallback {
 
         /**
-         * Callback that relays UPnP port-forward status changes to the transport.
+         * <p>Callback that relays UPnP port-forward status changes to the transport.
          */
         private UPnPCallback() {}
 
-        /** Called to indicate status on one or more forwarded ports. */
+        /** <p>Called to indicate status on one or more forwarded ports. */
         public void portForwardStatus(Map<ForwardPort,ForwardPortStatus> statuses) {
             if (_log.shouldDebug())
                  _log.debug("UPnP Callback: with " + statuses.size() + " statuses");
@@ -386,7 +386,7 @@ class UPnPManager {
         }
 
         /**
-         * Logs the port forwarding results, lock held.
+         * <p>Logs the port forwarding results, lock held.
          *
          * @param statuses the results, by port mapping
          */
@@ -459,7 +459,7 @@ class UPnPManager {
     }
 
     /**
-     * Warning - blocking, very slow, queries the active router,
+     * <p>Warning - blocking, very slow, queries the active router,
      * will take many seconds if it has vanished.
      *
      * @return an HTML fragment describing the mappings UPnP has discovered
@@ -470,11 +470,11 @@ class UPnPManager {
         return _upnp.renderStatusHTML();
     }
 
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Look up a translation key in the router web message bundle.
+     * <p>Look up a translation key in the router web message bundle.
      *
      * @param s the translation key
      * @return the translated string

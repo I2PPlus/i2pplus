@@ -24,7 +24,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests for the identicon request contract in {@link IdenticonServlet}:
+ * <p>Tests for the identicon request contract in {@link IdenticonServlet}:
  * the documented size limits and defaults, how the "c" parameter is turned
  * into a render code, and that a cache hit returns the cached image.
  */
@@ -33,7 +33,7 @@ public class IdenticonServletTest {
     private static final byte[] PNG_BYTES = new byte[] { 1, 2, 3, 4 };
 
     /**
-     * Cache used by the servlet under test, loaded by name through the
+     * <p>Cache used by the servlet under test, loaded by name through the
      * "cacheProvider" init parameter.
      */
     public static class TestCache implements IdenticonCache {

@@ -17,19 +17,19 @@
 package com.google.zxing.qrcode.encoder;
 
 /**
- * Represents a pair of data and error correction blocks for QR code encoding.
+ * <p>Represents a pair of data and error correction blocks for QR code encoding.
  * This class holds the data bytes and their corresponding error correction bytes
  * as generated during the QR code encoding process.
  */
 final class BlockPair {
 
-  /** The block's data codewords. */
+  /** <p>The block's data codewords. */
   private final byte[] dataBytes;
-  /** The block's error correction codewords. */
+  /** <p>The block's error correction codewords. */
   private final byte[] errorCorrectionBytes;
 
   /**
-   * Creates a block holding one slice of the message bytes and its error correction bytes.
+   * <p>Creates a block holding one slice of the message bytes and its error correction bytes.
    * @param data this block's slice of the message bytes, before interleaving
    * @param errorCorrection Reed-Solomon check codewords computed for this block
    */
@@ -39,7 +39,7 @@ final class BlockPair {
   }
 
   /**
-   * Returns the message bytes belonging to this block, before interleaving.
+   * <p>Returns the message bytes belonging to this block, before interleaving.
    * @return this block's slice of the message bytes
    */
   public byte[] getDataBytes() {
@@ -47,7 +47,7 @@ final class BlockPair {
   }
 
   /**
-   * Returns the error correction bytes belonging to this block, before interleaving.
+   * <p>Returns the error correction bytes belonging to this block, before interleaving.
    * @return this block's Reed-Solomon check codewords
    */
   public byte[] getErrorCorrectionBytes() {

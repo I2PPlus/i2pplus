@@ -32,31 +32,31 @@ import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * Store and retrieve analysis files from disk.
+ * <p>Store and retrieve analysis files from disk.
  * Each file is named with a timestamp.
  *
  * @since 0.9.38
  */
 public class PersistSybil {
 
-    /** The router the analysis runs on. */
+    /** <p>The router the analysis runs on. */
     private final I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
-    /** Directory the analysis data is kept in, under the log directory. */
+    /** <p>Directory the analysis data is kept in, under the log directory. */
     private static final String SDIR = "sybil-analysis";
-    /** Subdirectory the result files are written to. */
+    /** <p>Subdirectory the result files are written to. */
     private static final String DIR = SDIR + "/results";
-    /** Start of a result file name. */
+    /** <p>Start of a result file name. */
     private static final String PFX = "sybil-";
-    /** End of a result file name. */
+    /** <p>End of a result file name. */
     private static final String SFX = ".txt.gz";
-    /** File naming the routers blocked as sybils. */
+    /** <p>File naming the routers blocked as sybils. */
     private static final String BLOCKLIST_SYBIL_FILE = "blocklist-sybil.txt";
 
     /**
-     * Create a new PersistSybil instance.
+     * <p>Create a new PersistSybil instance.
      *
      * @param ctx the router context
      */
@@ -66,7 +66,7 @@ public class PersistSybil {
     }
 
     /**
-     * Store each entry.
+     * <p>Store each entry.
      *
      * @param date the timestamp for the file
      * @param entries each one should be "entry" at the root
@@ -94,7 +94,7 @@ public class PersistSybil {
     }
 
     /**
-     * The list of stored analysis sets, as a time stamp.
+     * <p>The list of stored analysis sets, as a time stamp.
      *
      * @return non-null, sorted by updated date, newest first
      */
@@ -116,7 +116,7 @@ public class PersistSybil {
     }
 
     /**
-     * Load the analysis for a certain date.
+     * <p>Load the analysis for a certain date.
      *
      * @param date the timestamp for the file
      * @return non-null, unsorted
@@ -152,7 +152,7 @@ public class PersistSybil {
     }
 
     /**
-     * Load all the analysis for a certain hash.
+     * <p>Load all the analysis for a certain hash.
      *
      * @param h the hash to load
      * @return non-null, unsorted
@@ -183,7 +183,7 @@ public class PersistSybil {
     }
 
     /**
-     * Remove all files older than configured threshold
+     * <p>Remove all files older than configured threshold
      * Inline for now, thread later if necessary.
      *
      * @since 0.9.41
@@ -230,7 +230,7 @@ public class PersistSybil {
 
 
     /**
-     * Delete the file for a particular date.
+     * <p>Delete the file for a particular date.
      *
      * @param date the timestamp for the file
      * @return true if the file was deleted
@@ -242,7 +242,7 @@ public class PersistSybil {
     }
 
     /**
-     * Get the blocklist path.
+     * <p>Get the blocklist path.
      *
      * @return the blocklist file
      * @since 0.9.57
@@ -253,7 +253,7 @@ public class PersistSybil {
     }
 
     /**
-     * Delete the blocklist.
+     * <p>Delete the blocklist.
      *
      * @since 0.9.63+
      */
@@ -272,7 +272,7 @@ public class PersistSybil {
     }
 
     /**
-     * Read the blocklist.
+     * <p>Read the blocklist.
      *
      * @return map of ip or hash to expiration (ms), or null on failure
      * @since 0.9.50
@@ -286,7 +286,7 @@ public class PersistSybil {
     }
 
     /**
-     * Read the blocklist.
+     * <p>Read the blocklist.
      *
      * @param blFile the blocklist file to read
      * @return map of ip or hash to expiration (ms), or null on failure
@@ -323,7 +323,7 @@ public class PersistSybil {
     }
 
     /**
-     * Write the blocklist.
+     * <p>Write the blocklist.
      * The format is different than other blocklists because we include an expiration.
      * Format: One per line: ip or hash,expiration time (ms).
      *
@@ -364,7 +364,7 @@ public class PersistSybil {
     }
 
     /**
-     * Notify the update manager of a new blocklist version.
+     * <p>Notify the update manager of a new blocklist version.
      *
      * @param v the newly installed blocklist version number
      * @since 0.9.50

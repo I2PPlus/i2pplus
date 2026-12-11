@@ -19,36 +19,36 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 /**
- * Abstract base class for DNS record data payloads.<br>
+ * <p>Abstract base class for DNS record data payloads.<br>
  * All DNS record types extend this class to provide their specific
  * data representation and parsing logic.
  */
 public abstract class Data {
     /**
-     * Constructor for record types; each subclass sets its own fields.
+     * <p>Constructor for record types; each subclass sets its own fields.
      */
 
     public Data() {}
 
 
     /**
-     * The payload type.
+     * <p>The payload type.
      * @return The DNS record type of this payload.
      */
     public abstract TYPE getType();
 
     /**
-     * The internal method used to serialize Data subclasses.
+     * <p>The internal method used to serialize Data subclasses.
      *
      * @param dos the output stream to serialize to.
      * @throws IOException if an I/O error occurs.
      */
     protected abstract void serialize(DataOutputStream dos) throws IOException;
 
-    /** The record's bytes. */
+    /** <p>The record's bytes. */
     private byte[] bytes;
 
-    /** Rebuilds the bytes from the parsed fields. */
+    /** <p>Rebuilds the bytes from the parsed fields. */
     private void setBytes() {
         if (bytes != null) return;
 
@@ -64,7 +64,7 @@ public abstract class Data {
     }
 
     /**
-     * Serialize this record, if that has not been done already, and report the
+     * <p>Serialize this record, if that has not been done already, and report the
      * resulting wire size.
      *
      * @return the number of bytes this record serializes to
@@ -75,7 +75,7 @@ public abstract class Data {
     }
 
     /**
-     * Write the binary representation to the given OutputStream.
+     * <p>Write the binary representation to the given OutputStream.
      *
      * @param outputStream the OutputStream to write to.
      * @throws IOException if an I/O error occurs.
@@ -86,7 +86,7 @@ public abstract class Data {
     }
 
     /**
-     * Write the binary representation of this payload to the given {@link DataOutputStream}.
+     * <p>Write the binary representation of this payload to the given {@link DataOutputStream}.
      *
      * @param dos the DataOutputStream to write to.
      * @throws IOException if an I/O error occurs.
@@ -97,7 +97,7 @@ public abstract class Data {
     }
 
     /**
-     * Serialize this record, if that has not been done already, and return a copy
+     * <p>Serialize this record, if that has not been done already, and return a copy
      * of the result so callers cannot mutate the cached bytes.
      *
      * @return the binary representation as a byte array
@@ -107,7 +107,7 @@ public abstract class Data {
         return bytes.clone();
     }
 
-    /** Cache of the computed hash code. */
+    /** <p>Cache of the computed hash code. */
     private transient Integer hashCodeCache;
 
     @Override

@@ -16,7 +16,7 @@ import net.i2p.data.ByteArray;
 import org.junit.Test;
 
 /**
- * Tests for the deferred-load state machine in {@link Message}: exactly-once loader execution,
+ * <p>Tests for the deferred-load state machine in {@link Message}: exactly-once loader execution,
  * release-once buffer ownership, discard racing with prefetch, and unchanged wire format.
  *
  * @since 0.9.71+
@@ -27,7 +27,7 @@ public class MessagePrefetchTest {
     private static final int BEGIN = 4096;
     private static final int SHORT_LEN = 1024;
 
-    /** Simple holder for an output stream pair so written bytes are retrievable. */
+    /** <p>Simple holder for an output stream pair so written bytes are retrievable. */
     private static final class Sink {
         final ByteArrayOutputStream bos = new ByteArrayOutputStream();
         final DataOutputStream dos = new DataOutputStream(bos);
@@ -38,7 +38,7 @@ public class MessagePrefetchTest {
         }
     }
 
-    /** Loader that counts invocations; returns the configured payload (may simulate failure). */
+    /** <p>Loader that counts invocations; returns the configured payload (may simulate failure). */
     private static final class CountingLoader implements DataLoader {
         final AtomicInteger calls = new AtomicInteger();
         final ByteArray payload;
@@ -67,7 +67,7 @@ public class MessagePrefetchTest {
     }
 
     /**
-     * Simulates PeerConnectionOut's prefetch task: claim, load, publish.
+     * <p>Simulates PeerConnectionOut's prefetch task: claim, load, publish.
      *
      * @param m the message whose deferred load is claimed, run and published
      */
@@ -216,7 +216,7 @@ public class MessagePrefetchTest {
     // ---- concurrency -------------------------------------------------------
 
     /**
-     * Races send, discard, and prefetch across threads; whatever interleaving occurs, the loader
+     * <p>Races send, discard, and prefetch across threads; whatever interleaving occurs, the loader
      * must never run more than once per message.
      *
      * @throws Exception if the expected wire bytes cannot be built
@@ -283,7 +283,7 @@ public class MessagePrefetchTest {
     }
 
     /**
-     * Deterministic variant: pre-claimed message; discard must wake an awaiting sender.
+     * <p>Deterministic variant: pre-claimed message; discard must wake an awaiting sender.
      *
      * @throws Exception if the latch await or the 50 ms sleep is interrupted
      */

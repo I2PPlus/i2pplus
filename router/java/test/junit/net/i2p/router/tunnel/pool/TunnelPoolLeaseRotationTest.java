@@ -18,7 +18,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Tests when a pool rotates its oldest LeaseSet lease for propagation.
+ * <p>Tests when a pool rotates its oldest LeaseSet lease for propagation.
  *
  * <p>Rotation exists to make the wire copy differ from the last one published, so
  * the floodfills see a new entry and re-flood it. That is only needed when the
@@ -49,20 +49,20 @@ import net.i2p.router.TunnelPoolSettings;
 public class TunnelPoolLeaseRotationTest {
 
     /**
-     * JUnit fixture object; every test builds its own pool, so the instance
+     * <p>JUnit fixture object; every test builds its own pool, so the instance
      * carries no state.
      */
     public TunnelPoolLeaseRotationTest() {
     }
 
-    /** Shared router context for the pools and tunnels this test builds. */
+    /** <p>Shared router context for the pools and tunnels this test builds. */
     private static RouterContext _ctx;
 
-    /** One minute in milliseconds, for the lifetimes below. */
+    /** <p>One minute in milliseconds, for the lifetimes below. */
     private static final long MINUTE = 60 * 1000L;
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -70,7 +70,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A started client inbound pool wanting the given number of tunnels.
+     * <p>A started client inbound pool wanting the given number of tunnels.
      *
      * <p>{@code _alive} is set directly rather than through {@code startup()},
      * which also publishes an initial LeaseSet and creates rate stats.
@@ -83,7 +83,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A started client inbound pool wanting the given number of tunnels and
+     * <p>A started client inbound pool wanting the given number of tunnels and
      * publishing its LeaseSet in the given wire format.
      *
      * @param quantity tunnels the pool is configured to hold, its LeaseSet target
@@ -103,7 +103,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A tested-GOOD three-hop inbound tunnel with the given identity and remaining
+     * <p>A tested-GOOD three-hop inbound tunnel with the given identity and remaining
      * life, every hop carrying the expiration the way
      * {@code TunnelPool.createConfig()} sets it.
      *
@@ -132,7 +132,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each fixture tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each fixture tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -149,7 +149,7 @@ public class TunnelPoolLeaseRotationTest {
     // ---- the decision ----
 
     /**
-     * A stable tunnel set — the same earliest lease end as the last publication —
+     * <p>A stable tunnel set — the same earliest lease end as the last publication —
      * rotates, which is the case rotation was written for.
      *
      * <p>Without it a healthy pool republishes a byte-identical LeaseSet every
@@ -164,7 +164,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A set whose earliest lease is shorter than the last publication's does not
+     * <p>A set whose earliest lease is shorter than the last publication's does not
      * rotate — the copy is already new, and the lease rotation would spend the
      * shortest lease the set has.
      *
@@ -181,7 +181,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A set whose earliest lease is longer than the last publication's does not
+     * <p>A set whose earliest lease is longer than the last publication's does not
      * rotate either — a fresher lease is a different copy like a shorter one is.
      */
     @Test
@@ -191,7 +191,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * Nothing rotates before anything has been published, so the first LeaseSet
+     * <p>Nothing rotates before anything has been published, so the first LeaseSet
      * keeps every lease it can assemble.
      */
     @Test
@@ -203,7 +203,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A pool that has never published GOOD tunnels does not rotate — it has no
+     * <p>A pool that has never published GOOD tunnels does not rotate — it has no
      * previous publication to distinguish itself from, and rotation spends a lease
      * the thin set cannot afford.
      */
@@ -214,7 +214,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A lease with no usable end date cannot be the rotation marker.
+     * <p>A lease with no usable end date cannot be the rotation marker.
      */
     @Test
     public void anUnusableEarliestLeaseDoesNotRotate() {
@@ -225,7 +225,7 @@ public class TunnelPoolLeaseRotationTest {
     // ---- the behaviour that follows from it ----
 
     /**
-     * A pool that has already published keeps a near-expiry lease a widened mint
+     * <p>A pool that has already published keeps a near-expiry lease a widened mint
      * added, instead of rotating it straight back out.
      *
      * <p>The normal mint advertises only the healthy tunnel and records that
@@ -253,7 +253,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A stable pool still rotates on a later mint, and the copy it publishes is
+     * <p>A stable pool still rotates on a later mint, and the copy it publishes is
      * newer by the test a floodfill applies, so the propagation the rule exists
      * for actually happens.
      *
@@ -293,7 +293,7 @@ public class TunnelPoolLeaseRotationTest {
     // ---- the wire-format gate ----
 
     /**
-     * Only a legacy LeaseSet is made new by dropping a lease.
+     * <p>Only a legacy LeaseSet is made new by dropping a lease.
      *
      * <p>{@code KademliaNetworkDatabaseFacade.isNewer()} compares the publish stamp
      * when both copies are LS2, and the client stamps every publication at least a
@@ -317,7 +317,7 @@ public class TunnelPoolLeaseRotationTest {
     }
 
     /**
-     * A pool publishing an LS2 keeps both leases on a second mint of the same
+     * <p>A pool publishing an LS2 keeps both leases on a second mint of the same
      * tunnel set. The copy is new to the floodfills by its publish stamp, so the
      * pool has nothing to buy and loses no tunnel.
      */

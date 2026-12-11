@@ -11,30 +11,30 @@ import net.i2p.util.OrderedProperties;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Bean for managing SusDNS configuration properties and file operations.
+ * <p>Bean for managing SusDNS configuration properties and file operations.
  */
 public class ConfigBean extends BaseBean implements Serializable {
-    /** Creates an empty config bean. */
+    /** <p>Creates an empty config bean. */
     public ConfigBean() {}
 
-    /** Config. */
+    /** <p>Config. */
     private String config;
-    /** Saved. */
+    /** <p>Saved. */
     private boolean saved;
     /**
-     * Get the config file path.
+     * <p>Get the config file path.
      * @return the absolute path to the config file
      */
     public String getfileName() {return configFile().toString();}
 
     /**
-     * Check if the config has been saved.
+     * <p>Check if the config has been saved.
      * @return true if the config was saved
      */
     public boolean isSaved() {return saved;}
 
     /**
-     * Get the current configuration content.
+     * <p>Get the current configuration content.
      * @return the configuration content
      */
     public String getConfig() {
@@ -44,7 +44,7 @@ public class ConfigBean extends BaseBean implements Serializable {
     }
 
     /**
-     * Reload the configuration from file.
+     * <p>Reload the configuration from file.
      */
     @Override
     protected void reload() {
@@ -58,7 +58,7 @@ public class ConfigBean extends BaseBean implements Serializable {
     }
 
     /**
-     * Save the configuration to file.
+     * <p>Save the configuration to file.
      */
     private void save() {
         try {
@@ -71,7 +71,7 @@ public class ConfigBean extends BaseBean implements Serializable {
     }
 
     /**
-     * Set the configuration content.
+     * <p>Set the configuration content.
      * @param config the new configuration content
      */
     public void setConfig(String config) {
@@ -81,7 +81,7 @@ public class ConfigBean extends BaseBean implements Serializable {
     }
 
     /**
-     * Get status messages for the UI.
+     * <p>Get status messages for the UI.
      * @return HTML formatted status message
      */
     public String getMessages() {

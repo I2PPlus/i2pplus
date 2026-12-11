@@ -22,6 +22,7 @@ import org.rrd4j.core.RrdDef;
 import org.rrd4j.core.Sample;
 
 /**
+ * <p>
  * End-to-end checks that the smoothed plot renderer produces well-formed SVG and that switching it
  * on leaves the default step rendering untouched.
  *
@@ -33,10 +34,10 @@ public class SmoothRenderTest {
 
     private static final String DS_NAME = "value";
     private static final int STEP = 60;
-    /** Periods stored in the RRD. */
+    /** <p>Periods stored in the RRD. */
     private static final int ROWS = 240;
     /**
-     * Periods actually plotted. The console's default is 60 periods across a 400px graph, so
+     * <p>Periods actually plotted. The console's default is 60 periods across a 400px graph, so
      * each period gets several pixels. That matters: when periods outnumber pixels, two periods
      * share a column and a step change falls inside a single column, where no curve can be drawn.
      */
@@ -44,13 +45,13 @@ public class SmoothRenderTest {
     private static final int WIDTH = 400;
     private static final int HEIGHT = 100;
     /**
-     * Fixed end timestamp in SECONDS (the unit RRD uses throughout), so rendered output is
+     * <p>Fixed end timestamp in SECONDS (the unit RRD uses throughout), so rendered output is
      * reproducible.
      */
     private static final long END = 1_700_000_000L;
 
     /**
-     * Start of the test data window.
+     * <p>Start of the test data window.
      *
      * @return the first timestamp covered by the RRD
      */
@@ -59,7 +60,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Start of the rendered window.
+     * <p>Start of the rendered window.
      *
      * @return the first timestamp of the plotted window
      */
@@ -71,7 +72,7 @@ public class SmoothRenderTest {
     private String path;
 
     /**
-     * Creates an in-memory RRD pre-filled with a representative series: long flat stretches,
+     * <p>Creates an in-memory RRD pre-filled with a representative series: long flat stretches,
      * step changes, and a ramp. This is the shape real router stats have, and the shape the
      * smoothing rules exist for.
      *
@@ -104,7 +105,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Discards the in-memory RRD so tests do not leak state into one another.
+     * <p>Discards the in-memory RRD so tests do not leak state into one another.
      *
      * @throws IOException if the RRD cannot be closed
      */
@@ -116,7 +117,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Builds a value shaped like a real router statistic: flat stretches, step changes that take
+     * <p>Builds a value shaped like a real router statistic: flat stretches, step changes that take
      * a few periods rather than one, and a ramp. The interesting part sits inside the plotted
      * window; earlier periods only need to be valid.
      *
@@ -143,7 +144,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Render a graph to an SVG string.
+     * <p>Render a graph to an SVG string.
      *
      * @param smooth whether to enable smoothing
      * @param line true to plot as a line, false as an area
@@ -155,7 +156,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Render a graph to an SVG string from the given time.
+     * <p>Render a graph to an SVG string from the given time.
      *
      * @param from start of the plotted window, in seconds
      * @param smooth whether to enable smoothing
@@ -168,7 +169,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Render a graph to an SVG string over the given range.
+     * <p>Render a graph to an SVG string over the given range.
      *
      * @param from start of the plotted window, in seconds
      * @param to end of the plotted window, in seconds
@@ -200,7 +201,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Resolves a plot path's relative deltas into the x coordinates it visits.
+     * <p>Resolves a plot path's relative deltas into the x coordinates it visits.
      *
      * @param d one plot path
      * @return every absolute x the path reaches, in order
@@ -243,6 +244,7 @@ public class SmoothRenderTest {
     }
 
     /**
+     * <p>
      * Reads the left edge of the plot area out of the document's clip path, which is the rectangle
      * {@code RrdGraphGenerator.drawData} clips the plots to.
      *
@@ -257,7 +259,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Extracts the plot path data from the document body. Clip path definitions are removed
+     * <p>Extracts the plot path data from the document body. Clip path definitions are removed
      * first: they also carry {@code d} attributes made of line segments, and are not plots.
      *
      * @param svg the SVG
@@ -275,7 +277,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Guards the fixture itself: the archive must resolve to one row per step. If the archive
+     * <p>Guards the fixture itself: the archive must resolve to one row per step. If the archive
      * step were accidentally a multiple of the RRD step, the fetch would consolidate to a coarse
      * resolution and every geometry assertion below would pass on a handful of points.
      *
@@ -297,6 +299,7 @@ public class SmoothRenderTest {
     }
 
     /**
+     * <p>
      * Counts how the plot path is drawn: horizontal segments (a flat run or a flat curve), curves
      * that actually change height, and unsmoothed vertical steps.
      *
@@ -348,7 +351,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Extract the plotted path from the SVG.
+     * <p>Extract the plotted path from the SVG.
      *
      * @param svg the rendered document whose body is searched for path data
      * @return the longest path in the document body, which is the plot
@@ -364,6 +367,7 @@ public class SmoothRenderTest {
     }
 
     /**
+     * <p>
      * The steps in the default renderer are structural: every sample's x is emitted twice, so each
      * value change lands on a zero-width edge that no curve can cross. Smoothing must switch to
      * one point per sample, which is what turns those vertical steps into curves.
@@ -381,6 +385,7 @@ public class SmoothRenderTest {
     }
 
     /**
+     * <p>
      * Flat stretches must survive smoothing as flat: a plateau is drawn with a horizontal tangent
      * at both ends, so it stays a straight line rather than bowing.
      *
@@ -396,7 +401,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * A smoothed area must be stroked as well as filled, exactly like the step renderer, which
+     * <p>A smoothed area must be stroked as well as filled, exactly like the step renderer, which
      * draws the filled polygon a second time to outline it. Without the stroke every smoothed
      * graph loses its border and does not read the same as the stepped one.
      *
@@ -422,7 +427,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * The same outline must be present whether or not smoothing is on.
+     * <p>The same outline must be present whether or not smoothing is on.
      *
      * @throws IOException if either the stepped or the smoothed area cannot be rendered
      */
@@ -447,7 +452,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * The default rendering must contain no curves at all.
+     * <p>The default rendering must contain no curves at all.
      *
      * @throws IOException if the stepped graph cannot be rendered
      */
@@ -461,7 +466,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * With smoothing on, the plot path must contain curve commands.
+     * <p>With smoothing on, the plot path must contain curve commands.
      *
      * @throws IOException if the smoothed graph cannot be rendered
      */
@@ -478,6 +483,7 @@ public class SmoothRenderTest {
     }
 
     /**
+     * <p>
      * A smoothed area must be emitted as a single closed subpath. Two open subpaths would each be
      * implicitly closed by the renderer and their windings could cancel under the default nonzero
      * rule, punching a hole in the fill.
@@ -505,7 +511,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * The smoothed fill must not self-intersect. Its upper curve cannot rise above the baseline
+     * <p>The smoothed fill must not self-intersect. Its upper curve cannot rise above the baseline
      * because the interpolation stays inside the band of the two samples it joins, and all samples
      * sit above the baseline, so the outline is a simple polygon.
      *
@@ -544,7 +550,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Turning smoothing on must add the antialiasing override, because the global
+     * <p>Turning smoothing on must add the antialiasing override, because the global
      * crispEdges rule would otherwise render the curves jagged.
      *
      * @throws IOException if either the smoothed or the stepped graph cannot be rendered
@@ -556,6 +562,7 @@ public class SmoothRenderTest {
     }
 
     /**
+     * <p>
      * With smoothing off, the crispEdges rule must still be the only shape-rendering declaration,
      * so the default rendering is byte-for-byte unaffected.
      *
@@ -568,7 +575,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * Smoothing must reduce the vertex count relative to the raw sample count, because flat runs
+     * <p>Smoothing must reduce the vertex count relative to the raw sample count, because flat runs
      * still collapse to single segments. If it did not, the payload would grow rather than shrink.
      *
      * @throws IOException if the stepped or the smoothed graph cannot be rendered
@@ -588,7 +595,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * A NaN gap in the data must produce separate paths rather than a curve bridging the gap.
+     * <p>A NaN gap in the data must produce separate paths rather than a curve bridging the gap.
      *
      * @throws IOException if rendering fails
      */
@@ -617,7 +624,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * The rendered document must stay well-formed enough to parse as XML.
+     * <p>The rendered document must stay well-formed enough to parse as XML.
      *
      * @throws IOException if one of the four renderings cannot be produced
      */
@@ -643,6 +650,7 @@ public class SmoothRenderTest {
     // ---- where the trace starts and ends ----
 
     /**
+     * <p>
      * The step renderer starts a run on the column of the sample before it, because its doubled x
      * array overwrites the trailing NaN while leaving that sample's x in place. The smoothed
      * renderer uses one x per sample and keeps its NaN, so it has to anchor the run back onto the
@@ -669,6 +677,7 @@ public class SmoothRenderTest {
     }
 
     /**
+     * <p>
      * The tail is checked on the furthest column the path reaches rather than its last coordinate,
      * because a filled area's outline closes back onto its first corner and so ends where it
      * started.
@@ -693,7 +702,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * The trace has to reach the plot area's left edge, so nothing is left blank along it. Plots
+     * <p>The trace has to reach the plot area's left edge, so nothing is left blank along it. Plots
      * are clipped to {@link #clipLeft}, so a trace starting right of that coordinate has been
      * inset into the graph; one starting at or left of it is drawn all the way out to the edge.
      *
@@ -718,7 +727,7 @@ public class SmoothRenderTest {
     }
 
     /**
-     * The largest x value, boxed to compare with parsed coordinates.
+     * <p>The largest x value, boxed to compare with parsed coordinates.
      *
      * @param xs x coordinates visited by a path
      * @return the largest of them, boxed so it compares as an object against a parsed coordinate

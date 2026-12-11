@@ -14,157 +14,157 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SystemVersion;
 
 /**
- * Wrap up the settings for a pool of tunnels.
+ * <p>Wrap up the settings for a pool of tunnels.
  */
 public class TunnelPoolSettings {
-    /** The tunnel's destination hash. */
+    /** <p>The tunnel's destination hash. */
     private final Hash _destination;
-    /** Nickname for the destination, may be null. */
+    /** <p>Nickname for the destination, may be null. */
     private String _destinationNickname;
     /**
-     * Wire format of the LeaseSet this pool's destination publishes, so the pool
+     * <p>Wire format of the LeaseSet this pool's destination publishes, so the pool
      * knows which date a floodfill compares when it decides the copy is new.
      * Legacy by default - a pool that never learns the format keeps the behaviour
      * of comparing lease dates.
      */
     private int _leaseSetType = DatabaseEntry.KEY_TYPE_LEASESET;
-    /** Active tunnels wanted. */
+    /** <p>Active tunnels wanted. */
     private int _quantity;
-    /** Backup tunnels wanted. */
+    /** <p>Backup tunnels wanted. */
     private int _backupQuantity;
-    /** Hop count of the tunnels. */
+    /** <p>Hop count of the tunnels. */
     private int _length;
-    /** Allowed random variation of the hop count. */
+    /** <p>Allowed random variation of the hop count. */
     private int _lengthVariance;
-    /** Hop count override for the next tunnels, -1 if none. */
+    /** <p>Hop count override for the next tunnels, -1 if none. */
     private int _lengthOverride;
-    /** True for an inbound tunnel pool. */
+    /** <p>True for an inbound tunnel pool. */
     private final boolean _isInbound;
-    /** True for the exploratory pools. */
+    /** <p>True for the exploratory pools. */
     private final boolean _isExploratory;
-    /** True to allow zero-hop tunnels. */
+    /** <p>True to allow zero-hop tunnels. */
     private boolean _allowZeroHop;
-    /** True to test the tunnels. */
+    /** <p>True to test the tunnels. */
     private boolean _shouldTest = true;
-    /** IP restriction level of the pool. */
+    /** <p>IP restriction level of the pool. */
     private int _IPRestriction;
-    /** Session options this version does not know. */
+    /** <p>Session options this version does not know. */
     private final Properties _unknownOptions;
-    /** Random key used for strict peer ordering. */
+    /** <p>Random key used for strict peer ordering. */
     private SessionKey _randomKey;
-    /** Priority of the pool for bandwidth and builds. */
+    /** <p>Priority of the pool for bandwidth and builds. */
     private int _priority;
-    /** Destination hashes aliasing this pool. */
+    /** <p>Destination hashes aliasing this pool. */
     private final Set<Hash> _aliases;
-    /** Destination this pool is an alias of, null if none. */
+    /** <p>Destination this pool is an alias of, null if none. */
     private Hash _aliasOf;
     /**
-     * Peers excluded as the first hop of a new tunnel, for diversity. Null if
+     * <p>Peers excluded as the first hop of a new tunnel, for diversity. Null if
      * none are configured.
      *
      * @since 0.9.68+ first peer exclusions for diversity
      */
     private Set<Hash> _firstPeerExclusions;
     /**
-     * Peers excluded as the last hop of a new tunnel, for diversity. Null if
+     * <p>Peers excluded as the last hop of a new tunnel, for diversity. Null if
      * none are configured.
      *
      * @since 0.9.68+ last peer exclusions for diversity
      */
     private Set<Hash> _lastPeerExclusions;
-    /** Prefix used to configure the inbound exploratory pool. */
+    /** <p>Prefix used to configure the inbound exploratory pool. */
     public static final String      PREFIX_INBOUND_EXPLORATORY = "router.inboundPool.";
-    /** Prefix used to configure the outbound exploratory pool. */
+    /** <p>Prefix used to configure the outbound exploratory pool. */
     public static final String      PREFIX_OUTBOUND_EXPLORATORY = "router.outboundPool.";
     /**
-     * Pool property naming the client a client pool serves.
+     * <p>Pool property naming the client a client pool serves.
      */
     public static final String      PROP_NICKNAME = "nickname";
     /**
-     * Pool property for how many tunnels to keep available.
+     * <p>Pool property for how many tunnels to keep available.
      */
     public static final String      PROP_QUANTITY = "quantity";
     /**
-     * Pool property for how many spare tunnels to keep on hand.
+     * <p>Pool property for how many spare tunnels to keep on hand.
      */
     public static final String      PROP_BACKUP_QUANTITY = "backupQuantity";
     /**
-     * Pool property for how long a tunnel is kept before being expired, in minutes.
+     * <p>Pool property for how long a tunnel is kept before being expired, in minutes.
      */
     public static final String      PROP_DURATION = "duration";
     /**
-     * Pool property for the number of hops in each tunnel.
+     * <p>Pool property for the number of hops in each tunnel.
      */
     public static final String      PROP_LENGTH = "length";
     /**
-     * Pool property for how much the hop count may vary around PROP_LENGTH.
+     * <p>Pool property for how much the hop count may vary around PROP_LENGTH.
      */
     public static final String      PROP_LENGTH_VARIANCE = "lengthVariance";
-    /** Config property allowing zero-hop tunnels; unreliable, zero hops are always possible. */
+    /** <p>Config property allowing zero-hop tunnels; unreliable, zero hops are always possible. */
     public static final String      PROP_ALLOW_ZERO_HOP = "allowZeroHop";
     /**
-     * Pool property for whether the pool's tunnels are tested.
+     * <p>Pool property for whether the pool's tunnels are tested.
      */
     public static final String      PROP_SHOULD_TEST = "shouldTest";
     /**
-     * Pool property for the IP address class the peers are drawn from, 0 to 4.
+     * <p>Pool property for the IP address class the peers are drawn from, 0 to 4.
      */
     public static final String      PROP_IP_RESTRICTION = "IPRestriction";
     /**
-     * Pool property for the outbound selection priority, -25 to 25.
+     * <p>Pool property for the outbound selection priority, -25 to 25.
      */
     public static final String      PROP_PRIORITY = "priority";
     /**
-     * Pool property holding the base64 random key used to order peer selection.
+     * <p>Pool property holding the base64 random key used to order peer selection.
      */
     public static final String      PROP_RANDOM_KEY = "randomKey";
     /**
-     * Default tunnels to keep available in a pool.
+     * <p>Default tunnels to keep available in a pool.
      */
     public static final int         DEFAULT_QUANTITY = 2;
     /**
-     * Default spare tunnels to keep on hand in a pool.
+     * <p>Default spare tunnels to keep on hand in a pool.
      */
     public static final int         DEFAULT_BACKUP_QUANTITY = 0;
     /**
-     * Default tunnel lifetime in milliseconds.
+     * <p>Default tunnel lifetime in milliseconds.
      */
     public static final int         DEFAULT_DURATION = 10*60*1000;
-    /** True on devices where defaults are reduced. */
+    /** <p>True on devices where defaults are reduced. */
     private static final boolean    IS_SLOW = SystemVersion.isSlow();
-    /** Default inbound tunnel length for client pools. */
+    /** <p>Default inbound tunnel length for client pools. */
     private static final int        DEFAULT_IB_LENGTH = 3;
-    /** Default hop count of outbound tunnels. */
+    /** <p>Default hop count of outbound tunnels. */
     private static final int        DEFAULT_OB_LENGTH = 3;
-    /** Default hop count variance. */
+    /** <p>Default hop count variance. */
     private static final int        DEFAULT_LENGTH_VARIANCE = 0;
-    /** Default inbound tunnel length for exploratory pools. */
+    /** <p>Default inbound tunnel length for exploratory pools. */
     private static final int        DEFAULT_IB_EXPL_LENGTH = IS_SLOW ? 2 : 3;
-    /** Default outbound exploratory hop count. */
+    /** <p>Default outbound exploratory hop count. */
     private static final int        DEFAULT_OB_EXPL_LENGTH = IS_SLOW ? 2 : 3;
-    /** Default inbound exploratory hop variance. */
+    /** <p>Default inbound exploratory hop variance. */
     private static final int        DEFAULT_IB_EXPL_LENGTH_VARIANCE = IS_SLOW ? 0 : 1;
-    /** Default outbound exploratory hop variance. */
+    /** <p>Default outbound exploratory hop variance. */
     private static final int        DEFAULT_OB_EXPL_LENGTH_VARIANCE = IS_SLOW ? 0 : 1;
     /**
-     * Default for PROP_ALLOW_ZERO_HOP: zero-hop tunnels are off.
+     * <p>Default for PROP_ALLOW_ZERO_HOP: zero-hop tunnels are off.
      */
     public static final boolean     DEFAULT_ALLOW_ZERO_HOP = false;
     /**
-     * Default for PROP_IP_RESTRICTION, restricting peers to a class B (/16) address range.
+     * <p>Default for PROP_IP_RESTRICTION, restricting peers to a class B (/16) address range.
      */
     public static final int         DEFAULT_IP_RESTRICTION = 2;    // class B (/16)
-    /** Lowest tunnel priority allowed. */
+    /** <p>Lowest tunnel priority allowed. */
     private static final int        MIN_PRIORITY = -25;
-    /** Highest tunnel priority allowed. */
+    /** <p>Highest tunnel priority allowed. */
     private static final int        MAX_PRIORITY = 25;
-    /** Priority of the exploratory pools. */
+    /** <p>Priority of the exploratory pools. */
     private static final int        EXPLORATORY_PRIORITY = 30;
-    /** XOR value randomizing the message id bloom filter. */
+    /** <p>XOR value randomizing the message id bloom filter. */
     private final long _msgIDBloomXor;
 
     /**
-     * An exploratory pool, with no destination and every default.
+     * <p>An exploratory pool, with no destination and every default.
      *
      * @param isInbound true for the inbound pool, false for the outbound one
      */
@@ -173,7 +173,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * A pool with the defaults, exploratory if dest is null and a client pool
+     * <p>A pool with the defaults, exploratory if dest is null and a client pool
      * otherwise.
      *
      * @param dest the client destination, or null for an exploratory pool
@@ -210,33 +210,33 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * How many tunnels should be available at all times.
+     * <p>How many tunnels should be available at all times.
      *
      * @return the desired quantity
      */
     public int getQuantity() { return _quantity; }
     /**
-     * How many tunnels should be available at all times.
+     * <p>How many tunnels should be available at all times.
      *
      * @param quantity the desired quantity
      */
     public void setQuantity(int quantity) { _quantity = quantity; }
 
     /**
-     * How many backup tunnels should be kept waiting in the wings.
+     * <p>How many backup tunnels should be kept waiting in the wings.
      *
      * @return the desired backup quantity
      */
     public int getBackupQuantity() { return _backupQuantity; }
     /**
-     * How many backup tunnels should be kept waiting in the wings.
+     * <p>How many backup tunnels should be kept waiting in the wings.
      *
      * @param quantity the desired backup quantity
      */
     public void setBackupQuantity(int quantity) { _backupQuantity = quantity; }
 
     /**
-     * Adds the primary and backup quantities into one target total.
+     * <p>Adds the primary and backup quantities into one target total.
      *
      * @return {@link #getQuantity()} + getBackupQuantity()
      * @since 0.8.11
@@ -246,21 +246,21 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * How many remote hops should be in the tunnel NOT including us.
+     * <p>How many remote hops should be in the tunnel NOT including us.
      *
      * @return 0 to 7
      */
     public int getLength() { return _length; }
 
     /**
-     * How many remote hops should be in the tunnel NOT including us.
+     * <p>How many remote hops should be in the tunnel NOT including us.
      *
      * @param length 0 to 7 (not enforced here)
      */
     public void setLength(int length) { _length = length; }
 
     /**
-     * If there are no tunnels to build with, will this pool allow 0 hop tunnels?
+     * <p>If there are no tunnels to build with, will this pool allow 0 hop tunnels?
      * <p>
      * As of 0.9.44, same goes for exploratory:
      * Prior to 0.9.35, generally true for client.
@@ -276,7 +276,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Whether the pool is expressly configured for zero-hop tunnels,
+     * <p>Whether the pool is expressly configured for zero-hop tunnels,
      * by length 0 or lengthOverride 0.  Excludes the allowZeroHop fallback
      * flag, which permits zero hops only as a last resort.
      *
@@ -287,7 +287,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Should tunnels in this pool be tested?
+     * <p>Should tunnels in this pool be tested?
      *
      * @return true for normal pools, false for hostchecker/ping tunnels
      * @since 0.9.68+
@@ -297,7 +297,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * How the length should be varied. If negative, this randomly skews from
+     * <p>How the length should be varied. If negative, this randomly skews from
      * (length - variance) to (length + variance), or if positive, from length
      * to (length + variance), inclusive.
      *
@@ -305,14 +305,14 @@ public class TunnelPoolSettings {
      */
     public int getLengthVariance() { return _lengthVariance; }
     /**
-     * How the length should be varied.
+     * <p>How the length should be varied.
      *
      * @param variance the length variance
      */
     public void setLengthVariance(int variance) { _lengthVariance = variance; }
 
     /**
-     * A temporary length to be used due to network conditions.
+     * <p>A temporary length to be used due to network conditions.
      * If less than zero, the standard length should be used.
      * Unused until 0.8.11.
      * @return the length override
@@ -320,7 +320,7 @@ public class TunnelPoolSettings {
     public int getLengthOverride() { return _lengthOverride; }
 
     /**
-     * A temporary length to be used due to network conditions.
+     * <p>A temporary length to be used due to network conditions.
      * If less than zero, the standard length will be used.
      * Unused until 0.8.11.
      *
@@ -329,28 +329,28 @@ public class TunnelPoolSettings {
     public void setLengthOverride(int length) { _lengthOverride = length; }
 
     /**
-     * Is this an inbound tunnel?
+     * <p>Is this an inbound tunnel?
      *
      * @return true if the pool builds inbound tunnels
      */
     public boolean isInbound() { return _isInbound; }
 
     /**
-     * Is this an exploratory tunnel (or a client tunnel)?
+     * <p>Is this an exploratory tunnel (or a client tunnel)?
      *
      * @return true if the pool has no destination
      */
     public boolean isExploratory() { return _isExploratory; }
 
     /**
-     * What destination is this a client tunnel for (or null if exploratory)?
+     * <p>What destination is this a client tunnel for (or null if exploratory)?
      *
      * @return the client destination, or null for an exploratory pool
      */
     public Hash getDestination() { return _destination; }
 
     /**
-     * Which LeaseSet format this destination is published in. A floodfill accepts a
+     * <p>Which LeaseSet format this destination is published in. A floodfill accepts a
      * new copy by comparing the publish stamp when both copies are LS2 and the
      * earliest lease end otherwise, so a pool has to know which of the two it is
      * paying for before it drops a working tunnel to move a date.
@@ -364,7 +364,7 @@ public class TunnelPoolSettings {
     public int getLeaseSetType() { return _leaseSetType; }
 
     /**
-     * Record the LeaseSet format this destination is published in. Not written to
+     * <p>Record the LeaseSet format this destination is published in. Not written to
      * router.config - the client re-states it through its session options every
      * time it establishes, which is before the pool publishes anything.
      *
@@ -374,7 +374,7 @@ public class TunnelPoolSettings {
     public void setLeaseSetType(int type) { _leaseSetType = type; }
 
     /**
-     * Other destinations that use the same tunnel (or null if exploratory).
+     * <p>Other destinations that use the same tunnel (or null if exploratory).
      * Modifiable, concurrent, not a copy.
      *
      * @return the live alias set, modifiable and concurrent, or null for an
@@ -386,7 +386,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Other destination that this is an alias of (or null).
+     * <p>Other destination that this is an alias of (or null).
      * If non-null, don't build tunnels.
      *
      * @return the alias of
@@ -398,7 +398,7 @@ public class TunnelPoolSettings {
 
 
     /**
-     * Other destination that this is an alias of (or null).
+     * <p>Other destination that this is an alias of (or null).
      * If non-null, don't build tunnels.
      *
      * @param h the destination this pool is an alias of, or null
@@ -409,7 +409,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * First peer exclusions for diversity.
+     * <p>First peer exclusions for diversity.
      * These are peers that should not be used as the first hop in new tunnels.
      *
      * @return Set of peer hashes to exclude, or null if none set
@@ -420,7 +420,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * First peer exclusions for diversity.
+     * <p>First peer exclusions for diversity.
      *
      * @param exclusions Set of peer hashes to exclude, or null to clear
      * @since 0.9.68+
@@ -430,7 +430,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Last peer exclusions for diversity.
+     * <p>Last peer exclusions for diversity.
      * These are peers that should not be used as the last hop in new tunnels.
      *
      * @return Set of peer hashes to exclude, or null if none set
@@ -441,7 +441,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Last peer exclusions for diversity.
+     * <p>Last peer exclusions for diversity.
      *
      * @param exclusions Set of peer hashes to exclude, or null to clear
      * @since 0.9.68+
@@ -451,27 +451,27 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Random key used for peer ordering.
+     * <p>Random key used for peer ordering.
      *
      * @return non-null
      */
     public SessionKey getRandomKey() { return _randomKey; }
 
     /**
-     * What user supplied name was given to the client connected (can be null).
+     * <p>What user supplied name was given to the client connected (can be null).
      *
      * @return the nickname, or null if none was supplied
      */
     public String getDestinationNickname() { return _destinationNickname; }
     /**
-     * User supplied name given to the connected client.
+     * <p>User supplied name given to the connected client.
      *
      * @param name the nickname, or null
      */
     public void setDestinationNickname(String name) { _destinationNickname = name; }
 
     /**
-     * How many bytes to match to determine if a router's IP is too close to another's
+     * <p>How many bytes to match to determine if a router's IP is too close to another's
      * to be in the same tunnel
      * (1-4, 0 to disable)
      * <p>
@@ -483,7 +483,7 @@ public class TunnelPoolSettings {
     public int getIPRestriction() { return _IPRestriction; }
 
     /**
-     * Outbound message priority - for outbound tunnels only.
+     * <p>Outbound message priority - for outbound tunnels only.
      *
      * @return -25 to +30, default 30 for outbound exploratory and 0 for others
      * @since 0.9.4
@@ -491,21 +491,21 @@ public class TunnelPoolSettings {
     public int getPriority() { return _priority; }
 
     /**
-     * Options not recognized when reading from properties.
+     * <p>Options not recognized when reading from properties.
      *
      * @return non-null
      */
     public Properties getUnknownOptions() { return _unknownOptions; }
 
     /**
-     * The msg ID bloom xor value used to randomize message IDs.
+     * <p>The msg ID bloom xor value used to randomize message IDs.
      *
      * @return the msg id bloom xor
      */
     public long getMsgIdBloomXor() { return _msgIDBloomXor; }
 
     /**
-     * Defaults in props are NOT honored.
+     * <p>Defaults in props are NOT honored.
      * In-JVM client side must promote defaults to the primary map.
      *
      * @param prefix the pool prefix to match, non-null
@@ -557,7 +557,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Write the settings into the given properties map. Does nothing if props
+     * <p>Write the settings into the given properties map. Does nothing if props
      * is null.
      *
      * @param prefix the pool prefix to write each property under, non-null
@@ -583,7 +583,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * String representation of these settings for debugging.
+     * <p>String representation of these settings for debugging.
      */
     @Override
     public String toString() {
@@ -601,7 +601,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Generates the random key for peer ordering.
+     * <p>Generates the random key for peer ordering.
      *
      * @return the new key
      */
@@ -612,7 +612,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Parses a boolean option with a fallback.
+     * <p>Parses a boolean option with a fallback.
      *
      * @param str the option text, may be null
      * @param defaultValue the value to return if unparseable
@@ -625,7 +625,7 @@ public class TunnelPoolSettings {
     }
 
     /**
-     * Parses an integer option with a fallback.
+     * <p>Parses an integer option with a fallback.
      *
      * @param str the option text, may be null
      * @param defaultValue the value to return if unparseable
@@ -634,7 +634,7 @@ public class TunnelPoolSettings {
     private static final int getInt(String str, int defaultValue) { return (int)getLong(str, defaultValue); }
 
     /**
-     * Parses a long option with a fallback.
+     * <p>Parses a long option with a fallback.
      *
      * @param str the option text, may be null
      * @param defaultValue the value to return if unparseable

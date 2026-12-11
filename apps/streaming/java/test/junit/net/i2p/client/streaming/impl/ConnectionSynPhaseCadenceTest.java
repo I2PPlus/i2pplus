@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the agreement between the handshake's retransmit cadence and the budgets
+ * <p>Pins the agreement between the handshake's retransmit cadence and the budgets
  * that are sized from it.
  *
  * <p>{@link Connection#computeSynPhaseBudgetMs(long, int, int)} and
@@ -30,24 +30,24 @@ import org.junit.Test;
 public class ConnectionSynPhaseCadenceTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
      */
     public ConnectionSynPhaseCadenceTest() {}
 
-    /** The production SYN send budget, as shipped. */
+    /** <p>The production SYN send budget, as shipped. */
     private static final int CONFIGURED_SENDS = 12;
 
-    /** The production initial RTO, as shipped. */
+    /** <p>The production initial RTO, as shipped. */
     private static final int INITIAL_RTO = 9000;
 
-    /** The connect window the I2P HTTP proxy asked for, measured live. */
+    /** <p>The connect window the I2P HTTP proxy asked for, measured live. */
     private static final long PROXY_WINDOW_MS = 15000;
 
     /**
-     * The handshake must be paced at the SYN interval, not at the RTO, and the
+     * <p>The handshake must be paced at the SYN interval, not at the RTO, and the
      * first probe must be able to fire inside the budget that interval produced.
      * This is the regression: the gap was the 9s RTO against an 8s budget.
      */
@@ -65,7 +65,7 @@ public class ConnectionSynPhaseCadenceTest {
     }
 
     /**
-     * The defect, pinned: arming the first pass with the RTO spends the whole
+     * <p>The defect, pinned: arming the first pass with the RTO spends the whole
      * handshake budget before that pass can fire, so the peer never gets a
      * second SYN and the caller's retry loop never sees a probe it could have
      * answered on a different outbound tunnel.
@@ -84,7 +84,7 @@ public class ConnectionSynPhaseCadenceTest {
     }
 
     /**
-     * A handshake on a path with a measured RTO is paced at the SYN interval
+     * <p>A handshake on a path with a measured RTO is paced at the SYN interval
      * capped by that measurement, so the cadence can only shorten, never lengthen
      * a path that is already probing faster than the SYN interval asks.
      */
@@ -98,7 +98,7 @@ public class ConnectionSynPhaseCadenceTest {
     }
 
     /**
-     * A seed RTO is not a measurement, and the handshake's budgets are sized from
+     * <p>A seed RTO is not a measurement, and the handshake's budgets are sized from
      * the SYN interval, so a seed shorter than that interval must not shorten the
      * gap. This is the case the faster pre-measurement seed creates: a Snark
      * connect window of 171,950ms once fitted twelve probes at 9s each, and a 2s
@@ -123,7 +123,7 @@ public class ConnectionSynPhaseCadenceTest {
     }
 
     /**
-     * Once an ACK has advanced the connection out of the handshake, the RTO and
+     * <p>Once an ACK has advanced the connection out of the handshake, the RTO and
      * its congestion backoff govern and the SYN interval must not shorten them.
      */
     @Test
@@ -134,7 +134,7 @@ public class ConnectionSynPhaseCadenceTest {
     }
 
     /**
-     * Across the range of connect windows a client may ask for, the budget must
+     * <p>Across the range of connect windows a client may ask for, the budget must
      * still buy the probe floor at the gap that is actually armed - otherwise
      * the phase ends before the probes it promised, which is what made a
      * handshake a single coin flip.
@@ -156,7 +156,7 @@ public class ConnectionSynPhaseCadenceTest {
     }
 
     /**
-     * A path with RTT evidence keeps the evidence-sized interval as its gap, and
+     * <p>A path with RTT evidence keeps the evidence-sized interval as its gap, and
      * the budget sized from that same interval still buys the probe floor.
      */
     @Test

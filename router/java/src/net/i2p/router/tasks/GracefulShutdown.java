@@ -5,20 +5,20 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * GracefulShutdown manages the router's graceful shutdown/restart lifecycle.
+ * <p>GracefulShutdown manages the router's graceful shutdown/restart lifecycle.
  * Uses configurable timings to control when to re-check state and how long to wait
  * before finalizing a restart/shutdown after signaling.
  */
 public class GracefulShutdown implements Runnable {
-    /** The router being shut down. */
+    /** <p>The router being shut down. */
     private final RouterContext _context;
-    /** Cleared to let the loop finish. */
+    /** <p>Cleared to let the loop finish. */
     private volatile boolean running = true;
-    /** Held while waiting between passes. */
+    /** <p>Held while waiting between passes. */
     private final Object _wakeLock = new Object();
 
     /**
-     * The lock object for wake/sleep coordination with the shutdown detector.
+     * <p>The lock object for wake/sleep coordination with the shutdown detector.
      *
      * @return the shared lock object
      */
@@ -26,14 +26,14 @@ public class GracefulShutdown implements Runnable {
         return _wakeLock;
     }
 
-    /** Delay before finalizing a restart/shutdown after a signaling condition is met (ms). */
+    /** <p>Delay before finalizing a restart/shutdown after a signaling condition is met (ms). */
     private static final int RESTART_DELAY_MS = 20_000;
 
-    /** Interval between status checks while a restart/shutdown is in progress (ms). */
+    /** <p>Interval between status checks while a restart/shutdown is in progress (ms). */
     private static final int CHECK_STATUS_INTERVAL_MS = 5_000;
 
     /**
-     * Create a new graceful shutdown handler.
+     * <p>Create a new graceful shutdown handler.
      *
      * @param ctx the router context for accessing router state and services
      */
@@ -96,7 +96,7 @@ public class GracefulShutdown implements Runnable {
     }
 
     /**
-     * Wake up the shutdown thread when a relevant state change occurs.
+     * <p>Wake up the shutdown thread when a relevant state change occurs.
      * This method should be called when the router's shutdown state changes
      * to prompt the graceful shutdown thread to re-evaluate the current situation.
      */
@@ -107,7 +107,7 @@ public class GracefulShutdown implements Runnable {
     }
 
     /**
-     * Stop the shutdown thread gracefully.
+     * <p>Stop the shutdown thread gracefully.
      * Sets the running flag to false and wakes up the thread to allow it
      * to exit cleanly. This should be called during router shutdown to
      * properly terminate the graceful shutdown monitor.

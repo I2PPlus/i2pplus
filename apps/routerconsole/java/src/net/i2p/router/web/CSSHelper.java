@@ -19,24 +19,24 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SystemVersion;
 
 /**
- * Copied and modded from I2PTunnel IndexBean (GPL).
+ * <p>Copied and modded from I2PTunnel IndexBean (GPL).
  */
 public class CSSHelper extends HelperBase {
 
-    /** The context is injected by setContextId(), not by the ctor. */
+    /** <p>The context is injected by setContextId(), not by the ctor. */
     public CSSHelper() {}
 
-    /** The log for the CSS helper. */
+    /** <p>The log for the CSS helper. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(CSSHelper.class);
-    /** Pattern of characters allowed in language names. */
+    /** <p>Pattern of characters allowed in language names. */
     private static final Pattern LANG_PATTERN = Pattern.compile("[a-zA-Z_]");
-    /** Pattern that splits text on whitespace. */
+    /** <p>Pattern that splits text on whitespace. */
     private static final Pattern SPACE_SPLIT = Pattern.compile("\\s+");
 
-    /** Max User-Agent strings retained by {@link #_UACache} before LRU eviction. */
+    /** <p>Max User-Agent strings retained by {@link #_UACache} before LRU eviction. */
     static final int MAX_UA_CACHE = 64;
     /**
-     * Bounded LRU memo of the "is this a small browser?" decision, keyed on the
+     * <p>Bounded LRU memo of the "is this a small browser?" decision, keyed on the
      * request User-Agent. The key is a client-supplied string, so an unbounded
      * map would grow with every unique UA ever seen; {@link LHMCache} caps it.
      * Wrapped in {@link Collections#synchronizedMap} because {@link LHMCache} is
@@ -45,103 +45,103 @@ public class CSSHelper extends HelperBase {
     private static final Map<String, Boolean> _UACache =
             Collections.synchronizedMap(new LHMCache<String, Boolean>(MAX_UA_CACHE));
     /**
-     * Property key selecting the universal (theme-independent) colour scheme.
+     * <p>Property key selecting the universal (theme-independent) colour scheme.
      */
     public static final String PROP_UNIVERSAL_THEMING = "routerconsole.universal.theme";
     /**
-     * Property key naming the console theme in use.
+     * <p>Property key naming the console theme in use.
      */
     public static final String PROP_THEME_NAME = "routerconsole.theme";
     /**
-     * Prefix for the per-theme properties mapping a theme name to its directory.
+     * <p>Prefix for the per-theme properties mapping a theme name to its directory.
      * @since 0.9.33 moved from ConfigUIHelper
      */
     public static final String PROP_THEME_PFX = PROP_THEME_NAME + '.';
     /**
-     * Theme applied when none is configured.
+     * <p>Theme applied when none is configured.
      */
     public static final String DEFAULT_THEME = "dark";
     /**
-     * Console-relative path each theme's directory is served under.
+     * <p>Console-relative path each theme's directory is served under.
      */
     public static final String BASE_THEME_PATH = "/themes/console/";
-    /** Theme name that forces the classic console. */
+    /** <p>Theme name that forces the classic console. */
     private static final String FORCE = "classic";
     /**
-     * Property key holding the summary page refresh interval in seconds.
+     * <p>Property key holding the summary page refresh interval in seconds.
      */
     public static final String PROP_REFRESH = "routerconsole.summaryRefresh";
     /**
-     * Refresh interval in seconds used when none is configured.
+     * <p>Refresh interval in seconds used when none is configured.
      */
     public static final String DEFAULT_REFRESH = "3";
     /**
-     * Lowest refresh interval accepted, disabling automatic refresh when zero.
+     * <p>Lowest refresh interval accepted, disabling automatic refresh when zero.
      */
     public static final int MIN_REFRESH = 0;
     /**
-     * Property key that suppresses the summary page's automatic refresh.
+     * <p>Property key that suppresses the summary page's automatic refresh.
      */
     public static final String PROP_DISABLE_REFRESH = "routerconsole.summaryDisableRefresh";
-    /** Config key for disabling the X-Frame protection. */
+    /** <p>Config key for disabling the X-Frame protection. */
     private static final String PROP_XFRAME = "routerconsole.disableXFrame";
     /**
-     * Property key forcing the narrow mobile console on wide screens.
+     * <p>Property key forcing the narrow mobile console on wide screens.
      */
     public static final String PROP_FORCE_MOBILE_CONSOLE = "routerconsole.forceMobileConsole";
-    /** Whether apps open inside a console IFrame instead of replacing the console.
+    /** <p>Whether apps open inside a console IFrame instead of replacing the console.
      * @since 0.9.32 */
     public static final String PROP_EMBED_APPS = "routerconsole.embedApps";
-    /** Whether the console uses the Sora display font instead of Open Sans.
+    /** <p>Whether the console uses the Sora display font instead of Open Sans.
      * @since 0.9.59+ */
     public static final String PROP_ENABLE_SORA_FONT = "routerconsole.displayFontSora";
     /**
-     * Whether the Sora display font is used when no preference is configured.
+     * <p>Whether the Sora display font is used when no preference is configured.
      */
     public static final boolean DEFAULT_ENABLE_SORA_FONT = false;
-    /** Rotating nonce for CSRF protection, rotates every 5 minutes. */
+    /** <p>Rotating nonce for CSRF protection, rotates every 5 minutes. */
     private static String currentNonce;
-    /** The nonces accepted for the current and previous rotation. */
+    /** <p>The nonces accepted for the current and previous rotation. */
     private static final String[] _recentNonces = new String[2];
-    /** When the content nonces were last rotated. */
+    /** <p>When the content nonces were last rotated. */
     private static long lastRotation;
-    /** Interval between the nonce rotations. */
+    /** <p>Interval between the nonce rotations. */
     private static final long NONCE_ROTATION_MS = 5 * (long) 60 * 1000; // 5 minutes
-    /** Whether the sidebar is unified with the main content column.
+    /** <p>Whether the sidebar is unified with the main content column.
      * @since 0.9.67+ */
     public static final String PROP_UNIFIED_SIDEBAR = "routerconsole.unifiedSidebar";
     /**
-     * Whether the sidebar is merged into the main content column by default.
+     * <p>Whether the sidebar is merged into the main content column by default.
      */
     public static final boolean DEFAULT_UNIFIED_SIDEBAR = false;
-    /** Whether a sidebar shorter than the viewport sticks to the top while scrolling.
+    /** <p>Whether a sidebar shorter than the viewport sticks to the top while scrolling.
      * @since 0.9.68+ */
     public static final String PROP_STICKY_SIDEBAR = "routerconsole.stickySidebar";
     /**
-     * Whether a short sidebar sticks to the top while the page scrolls.
+     * <p>Whether a short sidebar sticks to the top while the page scrolls.
      */
     public static final boolean DEFAULT_STICKY_SIDEBAR = true;
-    /** True for the legacy RRD4J minigraph renderer, false for the dual-baseline canvas.
+    /** <p>True for the legacy RRD4J minigraph renderer, false for the dual-baseline canvas.
      * @since 0.9.70+ */
     public static final String PROP_SIDEBAR_GRAPH_LEGACY = "routerconsole.sidebarGraphLegacy";
-    /** Default true for legacy RRD4J; set false for dual-baseline canvas.
+    /** <p>Default true for legacy RRD4J; set false for dual-baseline canvas.
      * @since 0.9.70+ */
     public static final boolean DEFAULT_SIDEBAR_GRAPH_LEGACY = true;
-    /** Sidebar graph time period in minutes (2–30, default 20).
+    /** <p>Sidebar graph time period in minutes (2–30, default 20).
      * @since 0.9.70+ */
     public static final String PROP_SIDEBAR_GRAPH_MINUTES = "routerconsole.sidebarGraphMinutes";
-    /** True to split the display (inbound top, outbound bottom), false to overlay.
+    /** <p>True to split the display (inbound top, outbound bottom), false to overlay.
      * @since 0.9.70+ */
     public static final String PROP_SIDEBAR_GRAPH_SPLIT = "routerconsole.sidebarGraphSplit";
-    /** Sidebar graph render direction: "ltr" or "rtl".
+    /** <p>Sidebar graph render direction: "ltr" or "rtl".
      * @since 0.9.70+ */
     public static final String PROP_SIDEBAR_GRAPH_DIRECTION = "routerconsole.sidebarGraphDirection";
-    /** True for a continuous scrolling graph, false for a full-buffer redraw (default).
+    /** <p>True for a continuous scrolling graph, false for a full-buffer redraw (default).
      * @since 0.9.70+ */
     public static final String PROP_SIDEBAR_GRAPH_CONTINUOUS = "routerconsole.sidebarGraphContinuous";
 
     /**
-     * How long a console property that is absent from {@code router.config}
+     * <p>How long a console property that is absent from {@code router.config}
      * keeps its cached value before the synchronized app-context fallback is
      * read again. Such a value comes from the JVM environment, which does not
      * change while the router runs; anything the console saves lands in
@@ -152,7 +152,7 @@ public class CSSHelper extends HelperBase {
     private static final long FALLBACK_TTL_MS = 5 * 1000L;
 
     /**
-     * Cached console property values, keyed by router context (helpers are
+     * <p>Cached console property values, keyed by router context (helpers are
      * built per request, so instance fields would not outlive the render).
      * <p>
      * A page render reads a dozen of these, and each read is a synchronized
@@ -169,41 +169,41 @@ public class CSSHelper extends HelperBase {
             Collections.synchronizedMap(new WeakHashMap<RouterContext, ConsoleProps>());
 
     /**
-     * Cached raw strings of the console properties read by the getters.
+     * <p>Cached raw strings of the console properties read by the getters.
      * Static and package-visible so the cache logic is reachable without a request.
      *
      * @since 0.9.72+
      */
     static final class ConsoleProps {
 
-        /** One cached property. */
+        /** <p>One cached property. */
         private static final class Cached {
 
-            /** One entry per property name, created on the first read of that name. */
+            /** <p>One entry per property name, created on the first read of that name. */
             private Cached() {}
 
-            /** Raw value last read from {@code router.config}, null when absent. */
+            /** <p>Raw value last read from {@code router.config}, null when absent. */
             volatile String fromConfig;
-            /** Effective raw value, including the app-context fallback. */
+            /** <p>Effective raw value, including the app-context fallback. */
             volatile String value;
-            /** When the app-context fallback was last read. */
+            /** <p>When the app-context fallback was last read. */
             volatile long checkedAt;
         }
 
-        /** The context whose config and properties we read. */
+        /** <p>The context whose config and properties we read. */
         private final RouterContext _ctx;
-        /** Cached entries, keyed by property name. */
+        /** <p>Cached entries, keyed by property name. */
         private final Map<String, Cached> _cache = new HashMap<>(24);
 
         /**
-         * Cache the console properties read through the given context.
+         * <p>Cache the console properties read through the given context.
          *
          * @param ctx the router context to read
          */
         ConsoleProps(RouterContext ctx) {_ctx = ctx;}
 
         /**
-         * Resolve one property, taking the synchronized app-context lookup only
+         * <p>Resolve one property, taking the synchronized app-context lookup only
          * when the cached value may have gone stale.
          *
          * @param key the property name
@@ -239,7 +239,7 @@ public class CSSHelper extends HelperBase {
         }
 
         /**
-         * Cached boolean read, parsed as {@code Boolean.parseBoolean} parses it.
+         * <p>Cached boolean read, parsed as {@code Boolean.parseBoolean} parses it.
          *
          * @param key the property name
          * @param dflt the raw string used when the property is unset
@@ -251,7 +251,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * The cached properties of this helper's router context.
+     * <p>The cached properties of this helper's router context.
      *
      * @return the cache, creating it on first use
      */
@@ -266,7 +266,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Cached read of one console property.
+     * <p>Cached read of one console property.
      *
      * @param key the property name
      * @param dflt the value to return when the property is unset
@@ -277,7 +277,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Cached read of one console boolean property, parsed the same way
+     * <p>Cached read of one console boolean property, parsed the same way
      * {@code I2PAppContext.getBooleanProperty} parses it.
      *
      * @param key the property name
@@ -288,7 +288,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Cached read of one console boolean property that defaults to true.
+     * <p>Cached read of one console boolean property that defaults to true.
      *
      * @param key the property name
      * @return false only when the property is explicitly set to "false"
@@ -297,10 +297,11 @@ public class CSSHelper extends HelperBase {
         return props().getBoolean(key, "true");
     }
 
-    /** Session-bound nonce for CSRF protection, replaces static nonces @since 0.9.69. */
+    /** <p>Session-bound nonce for CSRF protection, replaces static nonces @since 0.9.69. */
     private static final String SESSION_CONSOLE_NONCE = "__router.console.nonce.queue__";
 
     /**
+     * <p>
      * Session-bound nonce generation - replaces static consoleNonce, updateNonce, reseedNonce, systemNonce.
      * <p>Issue one nonce per nonce-guarded form or link. A nonce is consumed
      * by {@link #validateNonce(HttpSession, String)}, so two controls that
@@ -342,7 +343,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Session-bound nonce validation - replaces static nonce validation.
+     * <p>Session-bound nonce validation - replaces static nonce validation.
      * @param session returns false if null
      * @param nonce returns false if null
      * @return true if valid
@@ -353,7 +354,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Session-bound nonce validation with preserve option.
+     * <p>Session-bound nonce validation with preserve option.
      * <p>Validation consumes the nonce, so a control that submits a nonce
      * already used, or one the session has stopped remembering, is refused
      * here and does nothing at its own call site.
@@ -397,7 +398,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Get current CSRF nonce, rotating every 5 minutes.
+     * <p>Get current CSRF nonce, rotating every 5 minutes.
      * Keeps 2 previous nonces for backward compatibility (multi-tab, slow clients).
      * @return the current CSRF token, replaced with a fresh one once the
      *         rotation interval has elapsed
@@ -418,7 +419,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Get recent nonce for backward compatibility.
+     * <p>Get recent nonce for backward compatibility.
      * @param index 0 for most recent, 1 for second most recent
      * @return nonce or null if not available
      * @since 0.9.70+
@@ -431,7 +432,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Theme directory prefix, forced to classic for pre-Trident/6 IE.
+     * <p>Theme directory prefix, forced to classic for pre-Trident/6 IE.
      * @param userAgent the request User-Agent header, null for a normal browser
      * @return the theme path to prepend to console CSS and image references
      */
@@ -451,21 +452,21 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Returns whether app embedding is enabled or disabled.
+     * <p>Returns whether app embedding is enabled or disabled.
      * @return true to open apps in a console IFrame, false to replace the console
      * @since 0.9.32
      */
     public boolean embedApps() {return propBoolean(PROP_EMBED_APPS);}
 
     /**
-     * Whether the Sora display font is enabled.
+     * <p>Whether the Sora display font is enabled.
      * @return true to use Sora, false for Open Sans
      * @since 0.9.59+
      */
     public boolean useSoraDisplayFont() {return propBoolean(PROP_ENABLE_SORA_FONT);}
 
     /**
-     * Save the configuration to enable the Sora display font, if the
+     * <p>Save the configuration to enable the Sora display font, if the
      * property is set.
      * @since 0.9.59+
      */
@@ -476,20 +477,21 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Whether the unified sidebar is enabled, defaulting to false.
+     * <p>Whether the unified sidebar is enabled, defaulting to false.
      * @return true if explicitly enabled, false otherwise
      * @since 0.9.67+
      */
     public boolean useUnifiedSidebar() {return propBoolean(PROP_UNIFIED_SIDEBAR);}
 
     /**
-     * Whether the unified sidebar is in use, defaulting to true.
+     * <p>Whether the unified sidebar is in use, defaulting to true.
      * @return true unless the user has explicitly turned the unified sidebar off
      * @since 0.9.67+
      */
     public boolean enableUnifiedSidebar() {return propBooleanDefaultTrue(PROP_UNIFIED_SIDEBAR);}
 
     /**
+     * <p>
      * Returns whether we should use a sticky sidebar when the sidebar height is less than the height of the viewport.
      * @return true if explicitly enabled, false otherwise
      * @since 0.9.68+
@@ -497,7 +499,7 @@ public class CSSHelper extends HelperBase {
     public boolean useStickySidebar() {return propBoolean(PROP_STICKY_SIDEBAR);}
 
     /**
-     * Returns whether to use the legacy RRD4J minigraph renderer.
+     * <p>Returns whether to use the legacy RRD4J minigraph renderer.
      * When false, the new dual-baseline canvas renderer is used with
      * inbound spiking upward (top half) and outbound downward (bottom half).
      * @return true for RRD4J, false for the canvas renderer
@@ -506,7 +508,7 @@ public class CSSHelper extends HelperBase {
     public boolean useLegacySidebarGraph() {return propBoolean(PROP_SIDEBAR_GRAPH_LEGACY);}
 
     /**
-     * Returns the sidebar graph time period in minutes (2–30).
+     * <p>Returns the sidebar graph time period in minutes (2–30).
      * @return the sidebar graph minutes
      * @since 0.9.70+
      */
@@ -518,7 +520,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Returns whether the sidebar graph uses split mode (inbound top, outbound bottom).
+     * <p>Returns whether the sidebar graph uses split mode (inbound top, outbound bottom).
      * When false, overlay mode is used (both lines from top).
      * @return true unless the user has explicitly turned split mode off
      * @since 0.9.70+
@@ -526,7 +528,7 @@ public class CSSHelper extends HelperBase {
     public boolean useSidebarGraphSplit() {return propBooleanDefaultTrue(PROP_SIDEBAR_GRAPH_SPLIT);}
 
     /**
-     * Returns whether the sidebar graph uses continuous scroll mode.
+     * <p>Returns whether the sidebar graph uses continuous scroll mode.
      * When enabled, the graph scrolls left as new data arrives.
      * @return true for continuous scrolling, false to redraw the whole buffer
      * @since 0.9.70+
@@ -534,7 +536,7 @@ public class CSSHelper extends HelperBase {
     public boolean useSidebarGraphContinuous() {return propBoolean(PROP_SIDEBAR_GRAPH_CONTINUOUS);}
 
     /**
-     * Returns the sidebar graph render direction ("ltr" or "rtl").
+     * <p>Returns the sidebar graph render direction ("ltr" or "rtl").
      * @return the sidebar graph direction
      * @since 0.9.70+
      */
@@ -544,6 +546,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
+     * <p>
      * Returns whether we should use a sticky sidebar when the sidebar height is less than the height of the viewport.
      * @return true unless the user has explicitly turned the sticky sidebar off
      * @since 0.9.68+
@@ -551,7 +554,7 @@ public class CSSHelper extends HelperBase {
     public boolean enableStickySidebar() {return propBooleanDefaultTrue(PROP_STICKY_SIDEBAR);}
 
     /**
-     * Change default language for the router AND save it.
+     * <p>Change default language for the router AND save it.
      * @param lang xx OR xx_XX OR xxx OR xxx_XX
      */
     public void setLang(String lang) {
@@ -573,13 +576,13 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Needed for conditional css loads for zh.
+     * <p>Needed for conditional css loads for zh.
      * @return two-letter only, lower-case
      */
     public String getLang() {return Messages.getLanguage(_context);}
 
     /**
-     * Show / hide news on home page.
+     * <p>Show / hide news on home page.
      * @param val if non-null, "1" to show, else hide
      * @since 0.8.12
      */
@@ -589,7 +592,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Should we send X_Frame_Options=SAMEORIGIN
+     * <p>Should we send X_Frame_Options=SAMEORIGIN
      * Default true.
      * @return whether send x frame
      * @since 0.9.1
@@ -597,7 +600,7 @@ public class CSSHelper extends HelperBase {
     public boolean shouldSendXFrame() {return !propBoolean(PROP_XFRAME);}
 
     /**
-     * Change refresh and save it, "0" also disables the refresh entirely.
+     * <p>Change refresh and save it, "0" also disables the refresh entirely.
      * @param r the new refresh period in seconds
      */
     public void setRefresh(String r) {
@@ -609,7 +612,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * The summary page refresh period, floored at 5s under heavy CPU load.
+     * <p>The summary page refresh period, floored at 5s under heavy CPU load.
      * @return refresh time in seconds, as a string, or "3600" when refresh is disabled
      */
     public String getRefresh() {
@@ -622,7 +625,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Change disable refresh boolean and save it.
+     * <p>Change disable refresh boolean and save it.
      * @param r "0" to disable the refresh, anything else to re-enable it
      * @since 0.9.1
      */
@@ -633,14 +636,14 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Is the summary page refresh turned off?
+     * <p>Is the summary page refresh turned off?
      * @return true if refresh is disabled
      * @since 0.9.1
      */
     public boolean getDisableRefresh() {return propBoolean(PROP_DISABLE_REFRESH);}
 
     /**
-     * Translate the title and display consistently.
+     * <p>Translate the title and display consistently.
      * @param s the raw page title
      * @return a complete title element, prefixed by {@code routerconsole.pageTitlePrefix} if set
      */
@@ -663,7 +666,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Should we allow a refreshing IFrame?
+     * <p>Should we allow a refreshing IFrame?
      * @param ua the request User-Agent header, null to allow the IFrame
      * @return false if the mobile console is forced or the browser is too small
      * @since 0.8.5
@@ -676,7 +679,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Memoise the small-browser decision for a User-Agent in the bounded
+     * <p>Memoise the small-browser decision for a User-Agent in the bounded
      * {@link #_UACache}. Package-visible and static so the eviction behaviour is
      * testable without a router context.
      *
@@ -693,7 +696,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Number of User-Agent strings currently memoised in {@link #_UACache}.
+     * <p>Number of User-Agent strings currently memoised in {@link #_UACache}.
      *
      * @return the cache size, for tests and diagnostics
      * @since 0.9.72+
@@ -703,7 +706,7 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Whether the user agent may embed the console in a frame.
+     * <p>Whether the user agent may embed the console in a frame.
      *
      * @param ua the user agent string
      * @return true to allow the frame
@@ -713,21 +716,21 @@ public class CSSHelper extends HelperBase {
     }
 
     /**
-     * Are the advanced console settings pages shown?
+     * <p>Are the advanced console settings pages shown?
      * @return whether advanced mode
      */
     public boolean isAdvancedMode() {
         return propBoolean("routerconsole.advanced");
     }
 
-    /** Capitalize first letter of each word of string */
+    /** <p>Capitalize first letter of each word of string */
     public static class StringFormatter {
 
-        /** All methods are static; the ctor exists only for javadoc. */
+        /** <p>All methods are static; the ctor exists only for javadoc. */
         public StringFormatter() {}
 
         /**
-         * Capitalizes the first letter of every whitespace-separated word.
+         * <p>Capitalizes the first letter of every whitespace-separated word.
          * @param str the words to capitalize
          * @return the string with an upper case first letter in every word
          */

@@ -10,7 +10,7 @@ import java.util.zip.Deflater;
 import org.junit.Test;
 
 /**
- * Tests the GunzipOutputStream header state machine, in particular the
+ * <p>Tests the GunzipOutputStream header state machine, in particular the
  * FEXTRA (extra field) handling: the extra-field bytes must be skipped by
  * the header parser, never fed to the inflater, and the optional name,
  * comment and CRC fields must chain after it in RFC 1952 order.
@@ -20,7 +20,7 @@ import org.junit.Test;
 public class GunzipOutputStreamTest {
 
     /**
-     * Build a minimal RFC 1952 gzip stream.
+     * <p>Build a minimal RFC 1952 gzip stream.
      *
      * @param flags FLG byte (extra field 1&lt;&lt;5, name 1&lt;&lt;4, comment 1&lt;&lt;3, header CRC 1&lt;&lt;6, this stream's convention)
      * @param extra the XLEN-prefixed extra field bytes, used when FEXTRA is set

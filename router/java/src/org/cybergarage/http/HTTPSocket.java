@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
 
 /**
- * HTTP socket wrapper providing input/output stream management
+ * <p>HTTP socket wrapper providing input/output stream management
  */
 public class HTTPSocket {
     ////////////////////////////////////////////////
@@ -21,7 +21,7 @@ public class HTTPSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Creates an HTTP socket wrapper around a standard socket.
+     * <p>Creates an HTTP socket wrapper around a standard socket.
      *
      * @param socket underlying socket to wrap
      */
@@ -31,7 +31,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Creates an HTTP socket wrapper around another HTTP socket.
+     * <p>Creates an HTTP socket wrapper around another HTTP socket.
      *
      * @param socket HTTP socket to wrap
      */
@@ -48,7 +48,7 @@ public class HTTPSocket {
     private Socket socket = null;
 
     /**
-     * Sets the connection the request arrived on.
+     * <p>Sets the connection the request arrived on.
      *
      * @param socket the socket to use
      */
@@ -57,7 +57,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Returns the socket this object wraps.
+     * <p>Returns the socket this object wraps.
      *
      * @return the wrapped java.net.Socket
      */
@@ -70,7 +70,7 @@ public class HTTPSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the local address of this socket.
+     * <p>Gets the local address of this socket.
      *
      * @return local host address
      */
@@ -79,7 +79,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Gets the local port of this socket.
+     * <p>Gets the local port of this socket.
      *
      * @return local port number
      */
@@ -92,11 +92,11 @@ public class HTTPSocket {
     ////////////////////////////////////////////////
 
     private InputStream sockIn = null;
-    /** Stream responses are written to. */
+    /** <p>Stream responses are written to. */
     private OutputStream sockOut = null;
 
     /**
-     * Sets the stream requests are read from.
+     * <p>Sets the stream requests are read from.
      *
      * @param in the stream to use
      */
@@ -105,7 +105,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Get the input stream
+     * <p>Get the input stream
      *
      * @return the input stream
      */
@@ -114,7 +114,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Sets the stream responses are written to.
+     * <p>Sets the stream responses are written to.
      *
      * @param out the stream to use
      */
@@ -123,7 +123,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Gives the stream responses are written to.
+     * <p>Gives the stream responses are written to.
      *
      * @return the stream, null if the socket is closed
      */
@@ -136,7 +136,7 @@ public class HTTPSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Opens the socket streams for input/output operations.
+     * <p>Opens the socket streams for input/output operations.
      *
      * @return true if streams were opened successfully, false otherwise
      */
@@ -153,7 +153,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Closes the socket and all associated streams.
+     * <p>Closes the socket and all associated streams.
      *
      * @return true if closed successfully
      */
@@ -178,7 +178,7 @@ public class HTTPSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Sends an HTTP response using byte array content.
+     * <p>Sends an HTTP response using byte array content.
      *
      * <p>This private helper method sends an HTTP response with the specified content. It handles
      * both regular and chunked transfer encoding, sets appropriate headers, and manages the content
@@ -239,7 +239,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Sends an HTTP response using input stream content.
+     * <p>Sends an HTTP response using input stream content.
      *
      * <p>This private helper method sends an HTTP response with content from an input stream. It
      * handles both regular and chunked transfer encoding, reads content in chunks, and manages the
@@ -316,7 +316,7 @@ public class HTTPSocket {
     }
 
     /**
-     * Posts an HTTP response with the specified content parameters.
+     * <p>Posts an HTTP response with the specified content parameters.
      *
      * @param httpRes the HTTP response to post
      * @param contentOffset the offset in the content to start from

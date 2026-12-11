@@ -3,17 +3,17 @@ package net.i2p.router.peermanager;
 import net.i2p.stat.RateConstants;
 
 /**
- * Determine how well integrated a peer is - how likely they will be useful
+ * <p>Determine how well integrated a peer is - how likely they will be useful
  * to us if we are trying to get further connected.
  *
  */
 class IntegrationCalculator {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private IntegrationCalculator() {}
 
     /**
-     * How well integrated the peer is, as a weighted count of recent db introductions
+     * <p>How well integrated the peer is, as a weighted count of recent db introductions
      * plus the integration bonus.
      *
      * @param profile the peer whose integration is measured

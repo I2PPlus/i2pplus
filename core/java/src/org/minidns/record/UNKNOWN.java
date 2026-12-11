@@ -17,19 +17,19 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * DNS record payload for unknown or unsupported record types.<br>
+ * <p>DNS record payload for unknown or unsupported record types.<br>
  * Provides raw byte-level access to record data when the specific
  * record type is not recognized by the library.
  */
 public final class UNKNOWN extends Data {
 
-    /** The type this record stands for. */
+    /** <p>The type this record stands for. */
     private final TYPE type;
-    /** The record's bytes, as read. */
+    /** <p>The record's bytes, as read. */
     private final byte[] data;
 
     /**
-     * Reads a record of a type nothing else parses.
+     * <p>Reads a record of a type nothing else parses.
      *
      * @param dis the stream to read from
      * @param payloadLength the number of bytes to read
@@ -43,7 +43,7 @@ public final class UNKNOWN extends Data {
     }
 
     /**
-     * Return the record type this payload was read under.
+     * <p>Return the record type this payload was read under.
      */
     @Override
     public TYPE getType() {
@@ -51,7 +51,7 @@ public final class UNKNOWN extends Data {
     }
 
     /**
-     * Write the retained payload bytes verbatim to the stream.
+     * <p>Write the retained payload bytes verbatim to the stream.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -59,10 +59,10 @@ public final class UNKNOWN extends Data {
     }
 
     /**
-     * Read the payload of a record whose type this library does not support.
+     * <p>Read the payload of a record whose type this library does not support.
      */
     /**
-     * Parse an unknown record from a stream.
+     * <p>Parse an unknown record from a stream.
      *
      * @param dis the stream positioned at the first byte of the record payload
      * @param payloadLength the payload size in bytes, read and retained verbatim

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the per-destination stream cap and the refusal copy that reports it.
+ * <p>Tests for the per-destination stream cap and the refusal copy that reports it.
  * <p>The manager-wide cap {@code i2p.streaming.maxConcurrentStreams}, default 0
  * meaning unlimited, limits every destination together, so one host can spend the
  * whole admission budget: a router with the default unlimited cap held thousands
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class StreamCapRefusalTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
@@ -29,7 +29,7 @@ public class StreamCapRefusalTest {
     public StreamCapRefusalTest() {}
 
     /**
-     * With both caps configured the lower one binds, in either order, so a
+     * <p>With both caps configured the lower one binds, in either order, so a
      * per-destination cap tighter than the manager cap does the work and a
      * manager cap tighter than the per-destination cap is never relaxed by it.
      */
@@ -41,7 +41,7 @@ public class StreamCapRefusalTest {
     }
 
     /**
-     * An unlimited cap is left out of the min rather than winning it. This is the
+     * <p>An unlimited cap is left out of the min rather than winning it. This is the
      * whole point of the gate: with the manager cap at its default of 0
      * (unlimited), a configured per-destination cap still binds.
      */
@@ -54,7 +54,7 @@ public class StreamCapRefusalTest {
     }
 
     /**
-     * With neither cap configured nothing binds, and the gate stays exactly where
+     * <p>With neither cap configured nothing binds, and the gate stays exactly where
      * it was before the per-destination cap existed: unlimited in, unlimited out.
      */
     @Test
@@ -65,7 +65,7 @@ public class StreamCapRefusalTest {
     }
 
     /**
-     * A per-destination refusal names the per-destination cap and the streams the
+     * <p>A per-destination refusal names the per-destination cap and the streams the
      * destination actually holds. The manager cap is unlimited here, so the old
      * copy would have printed "Maximum 0 concurrent streams exceeded" for a
      * refusal that had nothing to do with a manager-wide limit.
@@ -79,7 +79,7 @@ public class StreamCapRefusalTest {
     }
 
     /**
-     * A tighter manager cap still reports the manager cap, unchanged from before
+     * <p>A tighter manager cap still reports the manager cap, unchanged from before
      * the per-destination gate existed, so existing log greps keep working.
      */
     @Test
@@ -91,7 +91,7 @@ public class StreamCapRefusalTest {
     }
 
     /**
-     * When the two caps are equal the manager copy is used: naming the same number
+     * <p>When the two caps are equal the manager copy is used: naming the same number
      * twice, once as a per-destination limit and once as a manager limit, tells the
      * reader nothing and the shorter line is the one already in the logs.
      */
@@ -102,7 +102,7 @@ public class StreamCapRefusalTest {
     }
 
     /**
-     * The per-destination copy must stay readable on one line: the held count is
+     * <p>The per-destination copy must stay readable on one line: the held count is
      * appended, not wrapped, and the whole clause fits well inside the log line's
      * budget even at a four-digit cap and count.
      */

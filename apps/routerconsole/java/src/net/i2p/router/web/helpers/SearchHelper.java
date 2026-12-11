@@ -6,35 +6,35 @@ import net.i2p.data.DataHelper;
 import net.i2p.router.web.HelperBase;
 
 /**
- * Helper for searches.
+ * <p>Helper for searches.
  *
  * @since 0.9
  */
 public class SearchHelper extends HelperBase {
 
     /**
-     * No query or engine chosen yet, and the engine map starts empty until
+     * <p>No query or engine chosen yet, and the engine map starts empty until
      * {@link #buildEngineMap()} parses the router property.
      */
     public SearchHelper() {}
 
-    /** Engine the search form submits to. */
+    /** <p>Engine the search form submits to. */
     private String _engine;
-    /** Text being searched for. */
+    /** <p>Text being searched for. */
     private String _query;
-    /** The search engines, by name. */
+    /** <p>The search engines, by name. */
     private Map<String, String> _engines = new TreeMap<>();
 
-    /** Separator between engines in the config property. */
+    /** <p>Separator between engines in the config property. */
     private static final char S = ',';
-    /** Search engines config property. */
+    /** <p>Search engines config property. */
     static final String PROP_ENGINES = "routerconsole.searchEngines";
-    /** Property naming the default search engine. */
+    /** <p>Property naming the default search engine. */
     private static final String PROP_DEFAULT = "routerconsole.searchEngine";
-    /** Engine used when the property is unset. */
+    /** <p>Engine used when the property is unset. */
     private static final String DEFAULT = "shinobi.i2p";
 
-    /** Default search engine list. */
+    /** <p>Default search engine list. */
     static final String ENGINES_DEFAULT =
         // TODO: add a checkbox or dropdown to UI to choose default engine
         "ahmia.i2p"                + S +     "http://ahmia.i2p/search/?q=%s" + S +
@@ -59,7 +59,7 @@ public class SearchHelper extends HelperBase {
         "";
 
     /**
-     * Selects the search engine, saving a non-default choice as the new default.
+     * <p>Selects the search engine, saving a non-default choice as the new default.
      * @param s search engine name to select; a non-default value is saved as the new default
      */
     public void setEngine(String s) {
@@ -71,15 +71,15 @@ public class SearchHelper extends HelperBase {
     }
 
     /**
-     * Stores the search string to hand to the selected engine.
+     * <p>Stores the search string to hand to the selected engine.
      * @param s the search string to hand to the selected engine
      */
     public void setQuery(String s) {_query = s;}
 
-    /** The separator as a string, for splitting. */
+    /** <p>The separator as a string, for splitting. */
     private static final String SS = Character.toString(S);
 
-    /** Reads the engine list from the config. */
+    /** <p>Reads the engine list from the config. */
     private void buildEngineMap() {
         String config = _context.getProperty(PROP_ENGINES, ENGINES_DEFAULT);
         String[] args = DataHelper.split(config, SS);
@@ -91,7 +91,7 @@ public class SearchHelper extends HelperBase {
     }
 
     /**
-     * Builds the HTML select element listing configured engines, or a notice if none.
+     * <p>Builds the HTML select element listing configured engines, or a notice if none.
      * @return the select markup, or the "no engines" notice
      */
     public String getSelector() {
@@ -110,7 +110,7 @@ public class SearchHelper extends HelperBase {
     }
 
     /**
-     * Build and return the search URL for the current query.
+     * <p>Build and return the search URL for the current query.
      *
      * @return null on error
      */

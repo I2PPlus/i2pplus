@@ -33,7 +33,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
- * Represents a chunk of bytecodes.
+ * <p>Represents a chunk of bytecodes.
  */
 class Code extends Attribute.Holder {
     Class.Method m;
@@ -206,7 +206,7 @@ class Code extends Attribute.Holder {
     }
 
     /**
-     * Encode the given BCI as an instruction boundary number.
+     * <p>Encode the given BCI as an instruction boundary number.
      * For completeness, irregular (non-boundary) BCIs are
      * encoded compactly immediately after the boundary numbers.
      * This encoding is the identity mapping outside 0..length,

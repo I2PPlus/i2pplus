@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import org.rrd4j.ConsolFun;
 
 /**
+ * <p>
  * Main class used to create and manipulate round robin databases (RRDs). Use this class to perform
  * update and fetch operations on existing RRDs, to create new RRD from the definition (object of
  * class {@link org.rrd4j.core.RrdDef RrdDef}) or from XML file (dumped content of RRDTool's or
@@ -45,35 +46,35 @@ import org.rrd4j.ConsolFun;
 public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
 
     /**
-     * Builder for {@link RrdDb} instances.
+     * <p>Builder for {@link RrdDb} instances.
      *
      * @since 3.5
      */
     public static class Builder {
-        /** Path of the database file. */
+        /** <p>Path of the database file. */
         private String path = null;
-        /** The URI of the database. */
+        /** <p>The URI of the database. */
         private URI uri = null;
-        /** The backend factory for the database. */
+        /** <p>The backend factory for the database. */
         private RrdBackendFactory factory = RrdBackendFactory.getDefaultFactory();
-        /** True if the database is opened read-only. */
+        /** <p>True if the database is opened read-only. */
         private boolean readOnly = false;
-        /** External file to import data from. */
+        /** <p>External file to import data from. */
         private String externalPath = null;
-        /** The importer for the external data. */
+        /** <p>The importer for the external data. */
         private DataImporter importer = null;
-        /** Definition of a database being created. */
+        /** <p>Definition of a database being created. */
         private RrdDef rrdDef = null;
-        /** True if the db pool is used. */
+        /** <p>True if the db pool is used. */
         private boolean usePool = false;
-        /** The pool holding the database. */
+        /** <p>The pool holding the database. */
         private RrdDbPool pool;
 
-        /** Builds a builder for a database request. */
+        /** <p>Builds a builder for a database request. */
         private Builder() {}
 
         /**
-         * Builds or imports a {@link RrdDb} instance.
+         * <p>Builds or imports a {@link RrdDb} instance.
          *
          * @return a new build RrdDb
          * @throws IOException in case of I/O error.
@@ -116,7 +117,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Import an external rrd data, import definition must have been done using {@link
+         * <p>Import an external rrd data, import definition must have been done using {@link
          * #setExternalPath(String)} or {@link #setImporter(DataImporter)}.
          *
          * <p>It can be used when it's not need to keep a reference to the rrd.
@@ -147,7 +148,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set the path to an existing RRD.
+         * <p>Set the path to an existing RRD.
          *
          * @param path a {@link java.lang.String} object.
          * @return the same builder.
@@ -160,7 +161,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set the URI to an existing RRD.
+         * <p>Set the URI to an existing RRD.
          *
          * @param uri a {@link java.net.URI} object.
          * @return the same builder.
@@ -173,7 +174,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set the backend factory for this RRD.
+         * <p>Set the backend factory for this RRD.
          *
          * @param factory The backend factory to use for that rrd.
          * @return the same builder.
@@ -184,7 +185,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set whether the RRD is read-only.
+         * <p>Set whether the RRD is read-only.
          *
          * @param readOnly true if the rrd is to be read only
          * @return the same builder.
@@ -195,7 +196,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set the rrd as readonly
+         * <p>Set the rrd as readonly
          *
          * @return the same builder.
          */
@@ -205,7 +206,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set whether to use the pool.
+         * <p>Set whether to use the pool.
          *
          * @param usePool true if the pool should be used
          * @return the same builder.
@@ -216,6 +217,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
+         * <p>
          * Activate the pool usage. If the pool is not declared using {@link #setPool(RrdDbPool)},
          * the singleton instance will be used.
          *
@@ -227,7 +229,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set the pool that will be used and set usePool to true.
+         * <p>Set the pool that will be used and set usePool to true.
          *
          * @param pool true if a pool is going to be used
          * @return the same builder.
@@ -239,7 +241,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Internal method used to memorize the pool, without generating a loop
+         * <p>Internal method used to memorize the pool, without generating a loop
          *
          * @param pool the pool the database will belong to; the pool-use flag is left off
          * @return this same builder, so that calls can be chained
@@ -251,6 +253,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
+         * <p>
          * Set when the builder will be used to import external data with a predefined source: XML
          * or RRDTool.
          *
@@ -266,7 +269,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set when the builder will be used to import external data with a custom source.
+         * <p>Set when the builder will be used to import external data with a custom source.
          *
          * @param importer a custom import
          * @return the same builder.
@@ -280,7 +283,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set when the builder will be used to import a RRDTool file.
+         * <p>Set when the builder will be used to import a RRDTool file.
          *
          * @param externalPath the path to a RRDTool file
          * @return the same builder.
@@ -295,7 +298,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Set the RRD definition for creating a new RRD.
+         * <p>Set the RRD definition for creating a new RRD.
          *
          * @param rrdDef a {@link RrdDef} to a new rrd file.
          * @return the same builder.
@@ -311,7 +314,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Resolves the backend factory for a request.
+         * <p>Resolves the backend factory for a request.
          *
          * @param uri the database URI
          * @param factory the requested factory, may be null
@@ -326,7 +329,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Builds the URI for a database request.
+         * <p>Builds the URI for a database request.
          *
          * @param rrdPath the database path
          * @param rrdUri the requested URI, may be null
@@ -344,7 +347,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Resolves the importer for an external file.
+         * <p>Resolves the importer for an external file.
          *
          * @param externalPath the external file path
          * @param importer the requested importer, may be null
@@ -369,7 +372,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         }
 
         /**
-         * Returns the pool to use or the default.
+         * <p>Returns the pool to use or the default.
          *
          * @param pool the requested pool, may be null
          * @return the pool in effect
@@ -380,7 +383,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Create a new builder for constructing RrdDb instances.
+     * <p>Create a new builder for constructing RrdDb instances.
      *
      * @return a new builder whose pool defaults to the shared {@link RrdDbPool}
      */
@@ -388,33 +391,34 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
         return new Builder();
     }
 
-    /** Prefix to identify external XML file source used in various RrdDb constructors. */
+    /** <p>Prefix to identify external XML file source used in various RrdDb constructors. */
     public static final String PREFIX_XML = "xml:/";
 
-    /** Prefix to identify external RRDTool file source used in various RrdDb constructors. */
+    /** <p>Prefix to identify external RRDTool file source used in various RrdDb constructors. */
     public static final String PREFIX_RRDTool = "rrdtool:/";
 
-    /** XML buffer capacity in bytes */
+    /** <p>XML buffer capacity in bytes */
     static final int XML_BUFFER_CAPACITY = 100000; // bytes
 
-    /** The backend holding the data. */
+    /** <p>The backend holding the data. */
     private final RrdBackend backend;
-    /** Allocator handing out file positions. */
+    /** <p>Allocator handing out file positions. */
     private final RrdAllocator allocator = new RrdAllocator();
 
-    /** The header of the database. */
+    /** <p>The header of the database. */
     private final Header header;
-    /** The datasources of the database. */
+    /** <p>The datasources of the database. */
     private final Datasource[] datasources;
-    /** The archives of the database. */
+    /** <p>The archives of the database. */
     private final Archive[] archives;
-    /** The pool holding this database. */
+    /** <p>The pool holding this database. */
     private final RrdDbPool pool;
 
-    /** True once the database is closed. */
+    /** <p>True once the database is closed. */
     private boolean closed = false;
 
     /**
+     * <p>
      * Constructor used to create new RRD object from the definition. If the rrdDef was constructed
      * giving an {@link java.net.URI}, {@link org.rrd4j.core.RrdBackendFactory#findFactory(URI)}
      * will be used to resolve the needed factory. If not, or a relative URI was given, this RRD
@@ -457,6 +461,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Returns a new RRD object from the definition. If the rrdDef was constructed giving an {@link
      * java.net.URI}, {@link org.rrd4j.core.RrdBackendFactory#findFactory(URI)} will be used to
      * resolve the needed factory. If not, or a relative URI was given, this RRD object will be
@@ -498,7 +503,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Constructor used to create new RRD object from the definition object but with a storage
+     * <p>Constructor used to create new RRD object from the definition object but with a storage
      * (backend) different from default.
      *
      * <p>Rrd4j uses <i>factories</i> to create RRD backend objects. There are three different
@@ -537,7 +542,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Creates a new database from a definition.
+     * <p>Creates a new database from a definition.
      *
      * @param rrdDef the database definition
      * @param factory the backend factory
@@ -580,6 +585,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Opens an existing RRD with read/write access. The path will be parsed as an URI and checked
      * against the active factories. If it's a relative URI (no scheme given, or just a plain path),
      * the default factory will be used.
@@ -593,7 +599,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Opens an existing RRD with read/write access. The URI will checked against the active
+     * <p>Opens an existing RRD with read/write access. The URI will checked against the active
      * factories. If it's a relative URI (no scheme given, or just a plain path), the default
      * factory will be used.
      *
@@ -606,6 +612,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Constructor used to open already existing RRD. The path will be parsed as an URI and checked
      * against the active factories. If it's a relative URI (no scheme given, or just a plain path),
      * the default factory will be used.
@@ -626,7 +633,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Constructor used to open already existing RRD. The URI will checked against the active
+     * <p>Constructor used to open already existing RRD. The URI will checked against the active
      * factories. If it's a relative URI (no scheme given, or just a plain path), the default
      * factory will be used.
      *
@@ -646,6 +653,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Constructor used to open already existing RRD backed with a storage (backend) different from
      * default. Constructor obtains read or read/write access to this RRD.
      *
@@ -666,6 +674,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Constructor used to open already existing RRD. The path will be parsed as an URI and checked
      * against the active factories. If it's a relative URI (no scheme given, or just a plain path),
      * the default factory will be used.
@@ -682,7 +691,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Constructor used to open already existing RRD. The URI will checked against the active
+     * <p>Constructor used to open already existing RRD. The URI will checked against the active
      * factories. If it's a relative URI (no scheme given, or just a plain path), the default
      * factory will be used.
      *
@@ -698,7 +707,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Constructor used to open already existing RRD in R/W mode with a storage (backend) type
+     * <p>Constructor used to open already existing RRD in R/W mode with a storage (backend) type
      * different from default.
      *
      * @param path Path to existing RRD.
@@ -713,7 +722,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Opens an existing database.
+     * <p>Opens an existing database.
      *
      * @param rrdPath the database path
      * @param rrdUri the database URI, may be null
@@ -760,7 +769,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Constructor used to create RRD files from external file sources. Supported external file
+     * <p>Constructor used to create RRD files from external file sources. Supported external file
      * sources are:
      *
      * <ul>
@@ -822,7 +831,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Constructor used to create RRD files from external file sources. Supported external file
+     * <p>Constructor used to create RRD files from external file sources. Supported external file
      * sources are:
      *
      * <ul>
@@ -884,6 +893,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Constructor used to create RRD files from external file sources with a backend type different
      * from default. Supported external file sources are:
      *
@@ -945,7 +955,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Opens a database importing an external file.
+     * <p>Opens a database importing an external file.
      *
      * @param rrdPath the database path
      * @param rrdUri the database URI, may be null
@@ -989,7 +999,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Closes RRD. No further operations are allowed on this RrdDb object.
+     * <p>Closes RRD. No further operations are allowed on this RrdDb object.
      *
      * @throws java.io.IOException Thrown in case of I/O related error.
      * @throws java.lang.IllegalStateException if the thread was interrupted in pool usage.
@@ -1004,7 +1014,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Internal close
+     * <p>Internal close
      *
      * @throws java.io.IOException if the backend fails to release the RRD file
      */
@@ -1016,7 +1026,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns true if the RRD is closed.
+     * <p>Returns true if the RRD is closed.
      *
      * @return true if closed, false otherwise
      */
@@ -1025,7 +1035,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns RRD header.
+     * <p>Returns RRD header.
      *
      * @return Header object
      */
@@ -1034,7 +1044,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns Datasource object for the given datasource index.
+     * <p>Returns Datasource object for the given datasource index.
      *
      * @param dsIndex Datasource index (zero based)
      * @return Datasource object
@@ -1044,7 +1054,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns Archive object for the given archive index.
+     * <p>Returns Archive object for the given archive index.
      *
      * @param arcIndex Archive index (zero based)
      * @return Archive object
@@ -1054,7 +1064,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns an array of datasource names defined in RRD.
+     * <p>Returns an array of datasource names defined in RRD.
      *
      * @return Array of datasource names.
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -1069,6 +1079,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Creates new sample with the given timestamp and all datasource values set to 'unknown'. Use
      * returned <code>Sample</code> object to specify datasource values for the given timestamp. See
      * documentation for {@link Sample Sample} for an explanation how to do this.
@@ -1086,7 +1097,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Creates new sample with the current timestamp and all data source values set to 'unknown'.
+     * <p>Creates new sample with the current timestamp and all data source values set to 'unknown'.
      * Use returned <code>Sample</code> object to specify datasource values for the current
      * timestamp. See documentation for {@link Sample Sample} for an explanation how to do this.
      *
@@ -1102,7 +1113,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Prepares fetch request to be executed on this RRD. Use returned <code>FetchRequest</code>
+     * <p>Prepares fetch request to be executed on this RRD. Use returned <code>FetchRequest</code>
      * object and its {@link org.rrd4j.core.FetchRequest#fetchData fetchData()} method to actually
      * fetch data from the RRD file.
      *
@@ -1120,7 +1131,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Prepares fetch request to be executed on this RRD. Use returned <code>FetchRequest</code>
+     * <p>Prepares fetch request to be executed on this RRD. Use returned <code>FetchRequest</code>
      * object and its {@link org.rrd4j.core.FetchRequest#fetchData fetchData()} method to actually
      * fetch data from this RRD. Data will be fetched with the smallest possible resolution (see
      * RRDTool's <a href="http://oss.oetiker.ch/rrdtool/doc/rrdfetch.en.html" target="man">rrdfetch
@@ -1136,7 +1147,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Store sample
+     * <p>Store sample
      *
      * @param sample the populated sample, whose timestamp must be at least one step after the last update
      * @throws java.io.IOException if a datasource fails to write the processed value
@@ -1164,7 +1175,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Fetch data
+     * <p>Fetch data
      *
      * @param request the fetch request naming the consolidation function, time range and resolution
      * @return the data consolidated from the archive that best matches the request
@@ -1179,7 +1190,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Picks the archive best able to serve the request, preferring a full over a partial
+     * <p>Picks the archive best able to serve the request, preferring a full over a partial
      * time-range match and then the closest step to the requested resolution.
      *
      * @param request a {@link org.rrd4j.core.FetchRequest} object.
@@ -1232,7 +1243,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Finds the archive that best matches to the start time (time period being start-time until
+     * <p>Finds the archive that best matches to the start time (time period being start-time until
      * now) and requested resolution.
      *
      * @param consolFun Consolidation function of the datasource.
@@ -1275,6 +1286,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Returns string representing complete internal RRD state. The returned string can be printed
      * to <code>stdout</code> and/or used for debugging purposes.
      *
@@ -1294,7 +1306,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Archive value
+     * <p>Archive value
      *
      * @param datasource the datasource being updated, whose name resolves to the archive slot index
      * @param value the current reading, archived into the AVERAGE consolidation archives
@@ -1315,7 +1327,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns internal index number for the given datasource name.
+     * <p>Returns internal index number for the given datasource name.
      *
      * @param dsName Data source name.
      * @return Internal index of the given data source name in this RRD.
@@ -1331,7 +1343,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Checks presence of a specific datasource.
+     * <p>Checks presence of a specific datasource.
      *
      * @param dsName Datasource name to check
      * @return <code>true</code> if datasource is present in this RRD, <code>false</code> otherwise
@@ -1347,7 +1359,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the data sources declared by this RRD.
+     * <p>Returns the data sources declared by this RRD.
      * @return the data source objects, in the order declared by the {@link RrdDef}
      */
     Datasource[] getDatasources() {
@@ -1355,7 +1367,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the round robin archives holding the consolidated data.
+     * <p>Returns the round robin archives holding the consolidated data.
      * @return the round robin archives, in the order declared by the {@link RrdDef}
      */
     Archive[] getArchives() {
@@ -1363,6 +1375,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Writes the RRD content to {@link XmlWriter} using XML format. This format is fully compatible
      * with RRDTool's XML dump format and can be used for conversion purposes or debugging.
      *
@@ -1386,7 +1399,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Writes the RRD content to {@link OutputStream} using XML format. This format is fully
+     * <p>Writes the RRD content to {@link OutputStream} using XML format. This format is fully
      * compatible with RRDTool's XML dump format and can be used for conversion purposes or
      * debugging.
      *
@@ -1398,7 +1411,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * This method is just an alias for {@link #dumpXml(OutputStream) dumpXml} method.
+     * <p>This method is just an alias for {@link #dumpXml(OutputStream) dumpXml} method.
      *
      * @param destination a {@link java.io.OutputStream} object.
      * @throws java.io.IOException Thrown in case of I/O related error
@@ -1408,6 +1421,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Returns string representing internal RRD state in XML format. This format is fully compatible
      * with RRDTool's XML dump format and can be used for conversion purposes or debugging.
      *
@@ -1426,7 +1440,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * This method is just an alias for {@link #getXml getXml} method.
+     * <p>This method is just an alias for {@link #getXml getXml} method.
      *
      * @return Internal RRD state in XML format.
      * @throws java.io.IOException Thrown in case of I/O related error
@@ -1436,6 +1450,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Dumps internal RRD state to XML file. Use this XML file to convert your Rrd4j RRD to RRDTool
      * format.
      *
@@ -1459,7 +1474,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * This method is just an alias for {@link #dumpXml(String) dumpXml(String)} method.
+     * <p>This method is just an alias for {@link #dumpXml(String) dumpXml(String)} method.
      *
      * @param filename a {@link java.lang.String} object.
      * @throws java.io.IOException Thrown in case of I/O related error
@@ -1469,7 +1484,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns time of last update operation as timestamp (in seconds).
+     * <p>Returns time of last update operation as timestamp (in seconds).
      *
      * @return Last update time (in seconds).
      * @throws java.io.IOException if the value cannot be read from the backend
@@ -1479,7 +1494,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns RRD definition object which can be used to create new RRD with the same creation
+     * <p>Returns RRD definition object which can be used to create new RRD with the same creation
      * parameters but with no data in it.
      *
      * <p>Example:
@@ -1530,7 +1545,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Copies object's internal state to another RrdDb object.
+     * <p>Copies object's internal state to another RrdDb object.
      *
      * @param otherRrd the target RrdDb
      * @throws IOException if an I/O error occurs
@@ -1552,7 +1567,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns Datasource object corresponding to the given datasource name.
+     * <p>Returns Datasource object corresponding to the given datasource name.
      *
      * @param dsName Datasource name
      * @return Datasource object corresponding to the give datasource name or null if not found.
@@ -1567,7 +1582,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns index of Archive object with the given consolidation function and the number of
+     * <p>Returns index of Archive object with the given consolidation function and the number of
      * steps. Exception is thrown if such archive could not be found.
      *
      * @param consolFun the consolidation function to match
@@ -1585,7 +1600,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns Archive object with the given consolidation function and the number of steps.
+     * <p>Returns Archive object with the given consolidation function and the number of steps.
      *
      * @param consolFun the consolidation function to match
      * @param steps Number of archive steps
@@ -1601,6 +1616,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Returns canonical path to the underlying RRD file. Note that this method makes sense just for
      * ordinary RRD files created on the disk - an exception will be thrown for RRD objects created
      * in memory or with custom backends.
@@ -1618,7 +1634,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the path to this RRD.
+     * <p>Returns the path to this RRD.
      *
      * @return Path to this RRD.
      */
@@ -1627,7 +1643,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the URI to this RRD, as seen by the backend.
+     * <p>Returns the URI to this RRD, as seen by the backend.
      *
      * @return URI to this RRD.
      */
@@ -1636,7 +1652,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the canonical URI for this RRD.
+     * <p>Returns the canonical URI for this RRD.
      *
      * @return the canonical URI
      */
@@ -1645,7 +1661,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns backend object for this RRD which performs actual I/O operations.
+     * <p>Returns backend object for this RRD which performs actual I/O operations.
      *
      * @return RRD backend for this RRD.
      */
@@ -1654,7 +1670,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Required to implement RrdUpdater interface. You should never call this method directly.
+     * <p>Required to implement RrdUpdater interface. You should never call this method directly.
      *
      * @return Allocator object
      */
@@ -1663,7 +1679,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns an array of bytes representing the whole RRD.
+     * <p>Returns an array of bytes representing the whole RRD.
      *
      * @return All RRD bytes
      * @throws java.io.IOException Thrown in case of I/O related error.
@@ -1673,6 +1689,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Returns an array of last datasource values. The first value in the array corresponds to the
      * first datasource defined in the RrdDb and so on.
      *
@@ -1688,7 +1705,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the last stored value for the given datasource.
+     * <p>Returns the last stored value for the given datasource.
      *
      * @param dsName Datasource name
      * @return Last stored value for the given datasource
@@ -1702,7 +1719,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the number of datasources defined in the file
+     * <p>Returns the number of datasources defined in the file
      *
      * @return The number of datasources defined in the file
      */
@@ -1711,7 +1728,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the number of RRA archives defined in the file
+     * <p>Returns the number of RRA archives defined in the file
      *
      * @return The number of RRA archives defined in the file
      */
@@ -1720,6 +1737,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
+     * <p>
      * Returns the last time when some of the archives in this RRD was updated. This time is not the
      * same as the {@link #getLastUpdateTime} since RRD file can be updated without updating any
      * of the archives.
@@ -1736,7 +1754,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Returns the free-form informational string stored in the RRD header.
+     * <p>Returns the free-form informational string stored in the RRD header.
      *
      * @return a {@link java.lang.String} object.
      * @throws java.io.IOException if the signature cannot be read from the backend
@@ -1746,7 +1764,7 @@ public class RrdDb implements RrdUpdater<RrdDb>, Closeable {
     }
 
     /**
-     * Replaces the free-form informational string stored in the RRD header.
+     * <p>Replaces the free-form informational string stored in the RRD header.
      *
      * @param info a {@link java.lang.String} object.
      * @throws java.io.IOException if the signature cannot be written to the backend

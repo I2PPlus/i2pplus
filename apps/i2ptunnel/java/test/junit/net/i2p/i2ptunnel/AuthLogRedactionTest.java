@@ -12,7 +12,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Unit tests for the log redaction helpers in I2PTunnelHTTPClientBase, which
+ * <p>Unit tests for the log redaction helpers in I2PTunnelHTTPClientBase, which
  * keep credential material and attacker-supplied values out of the logs.
  *
  * @since 0.9.71+
@@ -80,7 +80,7 @@ public class AuthLogRedactionTest {
     }
 
     /**
-     * Non-secret protocol parameters stay readable so a failed handshake can
+     * <p>Non-secret protocol parameters stay readable so a failed handshake can
      * still be diagnosed, but they are upstream-controlled and must be
      * stripped of line breaks and capped like any other hostile value.
      */
@@ -117,7 +117,7 @@ public class AuthLogRedactionTest {
                      I2PTunnelHTTPClientBase.addrAndPort(new FakeSocket("::1", 1234)));
     }
 
-    /** Socket reporting a fixed peer address without connecting. */
+    /** <p>Socket reporting a fixed peer address without connecting. */
     private static final class FakeSocket extends Socket {
         private final InetAddress _addr;
         private final int _port;

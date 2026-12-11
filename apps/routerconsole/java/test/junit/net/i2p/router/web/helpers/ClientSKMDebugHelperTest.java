@@ -10,7 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the pure section builder of {@link ClientSKMDebugHelper#buildSection}:
+ * <p>Tests the pure section builder of {@link ClientSKMDebugHelper#buildSection}:
  * one thead/tbody/tfoot per client with a colspan title, the shared column
  * grid, escaped cells and an optional counters footer.
  *

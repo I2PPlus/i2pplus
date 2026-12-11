@@ -8,7 +8,7 @@ package org.cybergarage.upnp.device;
 import org.cybergarage.upnp.ssdp.*;
 
 /**
- * Interface for receiving SSDP notification messages.
+ * <p>Interface for receiving SSDP notification messages.
  *
  * <p>This interface defines the contract for objects that wish to receive SSDP NOTIFY messages from
  * UPnP devices. It provides a callback mechanism for handling incoming device advertisements and
@@ -31,7 +31,7 @@ import org.cybergarage.upnp.ssdp.*;
  */
 public interface NotifyListener {
     /**
-     * Called when an SSDP notification is received from a UPnP device.
+     * <p>Called when an SSDP notification is received from a UPnP device.
      *
      * @param ssdpPacket the received SSDP packet containing notification data
      */

@@ -15,31 +15,31 @@ import net.i2p.router.web.NewsHelper;
 import net.i2p.util.Log;
 
 /**
- * Simple helper to control restarts/shutdowns in the left hand nav.
+ * <p>Simple helper to control restarts/shutdowns in the left hand nav.
  */
 public class ConfigRestartBean {
-    /** The log for the sidebar's router control. */
+    /** <p>The log for the sidebar's router control. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(ConfigRestartBean.class);
 
-    /** Creates a bean; the container calls it with no arguments before rendering the nav. */
+    /** <p>Creates a bean; the container calls it with no arguments before rendering the nav. */
     public ConfigRestartBean() {}
     /**
-     * All these are tagged below so no need to _x them here.
+     * <p>All these are tagged below so no need to _x them here.
      * order is: form value, form class, display text.
      */
     private static final String[] SET1 = {"shutdownImmediate", "stop now", "Shutdown immediately", "cancelShutdown", "cancel", "Cancel shutdown"};
-    /** Button labels shown to a basic-mode user. */
+    /** <p>Button labels shown to a basic-mode user. */
     private static final String[] SET2 = {"restartImmediate", "reload now", "Restart immediately", "cancelShutdown", "cancel", "Cancel restart"};
-    /** Button labels shown to an advanced-mode user. */
+    /** <p>Button labels shown to an advanced-mode user. */
     private static final String[] SET3 = {"restart", "reload", "Restart", "shutdown", "stop", "Shutdown"};
-    /** Button labels shown when the router may only stop. */
+    /** <p>Button labels shown when the router may only stop. */
     private static final String[] SET4 = {"shutdown", "stop", "Shutdown"};
 
-    /** Property selecting the advanced button set. */
+    /** <p>Property selecting the advanced button set. */
     private static final String PROP_ADVANCED = "routerconsole.advanced";
 
     /**
-     * Check if advanced mode is enabled.
+     * <p>Check if advanced mode is enabled.
      *
      * @return true if advanced mode is enabled
      */
@@ -49,7 +49,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * This also initiates the restart/shutdown based on action.
+     * <p>This also initiates the restart/shutdown based on action.
      *
      * @param urlBase the base URL
      * @param action the action to perform
@@ -160,7 +160,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Put the router-control block in a container of its own.
+     * <p>Put the router-control block in a container of its own.
      * <p>The sidebar's restart/shutdown form is submitted into a hidden iframe
      * so the page is not reloaded, and the countdown that follows lives in this
      * block: the status heading and the buttons are rendered as one run of
@@ -182,7 +182,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Value,class,label,... triplets.
+     * <p>Value,class,label,... triplets.
      *
      * @param ctx the router context used to translate the button labels
      * @param buf the HTML form is appended to
@@ -207,7 +207,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Check if the router is shutting down.
+     * <p>Check if the router is shutting down.
      *
      * @param ctx the router context
      * @return true if shutting down
@@ -218,7 +218,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Check if the router is restarting.
+     * <p>Check if the router is restarting.
      *
      * @param ctx the router context
      * @return true if restarting
@@ -229,7 +229,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * This is for sidebar.jsp.
+     * <p>This is for sidebar.jsp.
      *
      * @return the time remaining until restart
      */
@@ -240,7 +240,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Translates a label using the router's language.
+     * <p>Translates a label using the router's language.
      *
      * @param s the text to translate
      * @param ctx the context holding the language
@@ -251,7 +251,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Translates a label with one argument substituted.
+     * <p>Translates a label with one argument substituted.
      *
      * @param s the text to translate
      * @param o the argument to substitute
@@ -263,7 +263,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Translate a string whose form depends on a count (ngettext).
+     * <p>Translate a string whose form depends on a count (ngettext).
      *
      * @param s the singular English text, also the lookup key
      * @param p the plural English text
@@ -277,7 +277,7 @@ public class ConfigRestartBean {
     }
 
     /**
-     * Format seconds as "1m 30s" or just "45s".
+     * <p>Format seconds as "1m 30s" or just "45s".
      *
      * @param seconds the delay to format, 0 or less is shown as "0s"
      * @return the delay with an m and an s part, either omitted when it is zero

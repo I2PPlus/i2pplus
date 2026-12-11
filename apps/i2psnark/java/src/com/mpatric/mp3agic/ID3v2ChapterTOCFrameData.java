@@ -5,22 +5,22 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-/** Table of contents frame data for ID3v2 chapter and table-of-contents frames. */
+/** <p>Table of contents frame data for ID3v2 chapter and table-of-contents frames. */
 public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
 
-    /** True if this is the root table of contents. */
+    /** <p>True if this is the root table of contents. */
     protected boolean isRoot;
-    /** True if the child elements are ordered. */
+    /** <p>True if the child elements are ordered. */
     protected boolean isOrdered;
-    /** The element ID of this table of contents. */
+    /** <p>The element ID of this table of contents. */
     protected String id;
-    /** The element IDs of the children of this table of contents. */
+    /** <p>The element IDs of the children of this table of contents. */
     protected String[] children;
-    /** The subframes contained in this frame. */
+    /** <p>The subframes contained in this frame. */
     protected ArrayList<ID3v2Frame> subframes = new ArrayList<>();
 
         /**
-         * Create an empty chapter table of contents frame.
+         * <p>Create an empty chapter table of contents frame.
          *
          * @param unsynchronisation whether the frame uses unsynchronisation
          */
@@ -29,7 +29,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
         /**
-         * Create a chapter table of contents frame with the given values.
+         * <p>Create a chapter table of contents frame with the given values.
          *
          * @param unsynchronisation whether the frame uses unsynchronisation
          * @param isRoot true if this is the root table of contents
@@ -51,7 +51,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
         /**
-         * Create a chapter table of contents frame from the given frame bytes.
+         * <p>Create a chapter table of contents frame from the given frame bytes.
          *
          * @param unsynchronisation whether the frame uses unsynchronisation
          * @param bytes the raw frame bytes
@@ -93,7 +93,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
         /**
-         * Add a subframe with the given ID and data.
+         * <p>Add a subframe with the given ID and data.
          *
          * @param id the subframe ID
          * @param frame the subframe data
@@ -126,7 +126,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Packs the root and ordered flags into the frame's flag byte.
+     * <p>Packs the root and ordered flags into the frame's flag byte.
      *
      * @return the packed flag byte
      */
@@ -144,7 +144,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Whether this is the root table of contents.
+     * <p>Whether this is the root table of contents.
      *
      * @return true if this is the root table of contents
      */
@@ -153,7 +153,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets whether this is the root table of contents.
+     * <p>Sets whether this is the root table of contents.
      *
      * @param isRoot true if this is the root table of contents
      */
@@ -162,7 +162,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Whether the child elements are ordered.
+     * <p>Whether the child elements are ordered.
      *
      * @return true if the child elements are ordered
      */
@@ -171,7 +171,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets whether the child elements are ordered.
+     * <p>Sets whether the child elements are ordered.
      *
      * @param isOrdered true if the child elements are ordered
      */
@@ -180,7 +180,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * The element ID of this table of contents.
+     * <p>The element ID of this table of contents.
      *
      * @return the element id referenced by the child frames
      */
@@ -189,7 +189,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the element ID of this table of contents.
+     * <p>Sets the element ID of this table of contents.
      *
      * @param id the element ID of this table of contents
      */
@@ -198,7 +198,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * The element IDs of the children of this table of contents.
+     * <p>The element IDs of the children of this table of contents.
      *
      * @return the element IDs of the children
      */
@@ -207,7 +207,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the element IDs of the children of this table of contents.
+     * <p>Sets the element IDs of the children of this table of contents.
      *
      * @param children the element IDs of the children
      */
@@ -216,7 +216,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * The subframes contained in this frame.
+     * <p>The subframes contained in this frame.
      *
      * @return the child frames, empty if none
      */
@@ -225,7 +225,7 @@ public class ID3v2ChapterTOCFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the subframes contained in this frame.
+     * <p>Sets the subframes contained in this frame.
      *
      * @param subframes the subframes contained in this frame
      */

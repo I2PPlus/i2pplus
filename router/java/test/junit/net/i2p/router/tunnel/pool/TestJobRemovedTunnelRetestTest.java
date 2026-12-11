@@ -17,7 +17,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins that a tunnel taken out of its pool stops being tested.
+ * <p>Pins that a tunnel taken out of its pool stops being tested.
  *
  * <p>{@code TunnelPool.removeTunnel()} drops the tunnel from the pool's list
  * and leaves its config — gateway ID and expiration included — untouched, and
@@ -33,17 +33,17 @@ import org.junit.Test;
  */
 public class TestJobRemovedTunnelRetestTest {
 
-    /** Far future for the config expiration, so the lifetime gate passes. */
+    /** <p>Far future for the config expiration, so the lifetime gate passes. */
     private static final long FAR_FUTURE_MS = 10 * 60 * 1000L;
 
-    /** Gateway tunnel ID of the tunnel under test. */
+    /** <p>Gateway tunnel ID of the tunnel under test. */
     private static final long GATEWAY_ID = 42L;
 
     private RouterContext _ctx;
     private JobQueue _queue;
 
     /**
-     * Builds a context with a real job queue, so the scheduling decision
+     * <p>Builds a context with a real job queue, so the scheduling decision
      * writes to the queue the router would use.  Without a context every
      * case here is skipped rather than passed.
      */
@@ -55,7 +55,7 @@ public class TestJobRemovedTunnelRetestTest {
     }
 
     /**
-     * Stops the queue and releases the instance slots the test claimed, so a
+     * <p>Stops the queue and releases the instance slots the test claimed, so a
      * later test in the same JVM starts from an empty batch state.
      */
     @After
@@ -76,7 +76,7 @@ public class TestJobRemovedTunnelRetestTest {
     }
 
     /**
-     * A pool that is alive but no longer holds the tunnel must not re-arm the
+     * <p>A pool that is alive but no longer holds the tunnel must not re-arm the
      * round: the instance, its registration and its pool claim are released
      * instead of being held until the config expires.
      */
@@ -97,7 +97,7 @@ public class TestJobRemovedTunnelRetestTest {
     }
 
     /**
-     * The same job, with the tunnel still in the pool, does get re-armed —
+     * <p>The same job, with the tunnel still in the pool, does get re-armed —
      * the membership gate rejects removals, not live tunnels.
      */
     @Test
@@ -120,7 +120,7 @@ public class TestJobRemovedTunnelRetestTest {
     }
 
     /**
-     * The queue's timed set — where a re-armed round lands, since its start
+     * <p>The queue's timed set — where a re-armed round lands, since its start
      * is in the future.
      *
      * @return the contents of {@code JobQueue._timedJobs}
@@ -137,7 +137,7 @@ public class TestJobRemovedTunnelRetestTest {
     }
 
     /**
-     * A pool that is alive, non-exploratory, and inbound — the shape a client
+     * <p>A pool that is alive, non-exploratory, and inbound — the shape a client
      * inbound pool presents to the test.
      *
      * @return the mock pool
@@ -152,7 +152,7 @@ public class TestJobRemovedTunnelRetestTest {
     }
 
     /**
-     * A fully built, long-lived inbound tunnel config: gateway ID set,
+     * <p>A fully built, long-lived inbound tunnel config: gateway ID set,
      * expiration far in the future, nothing failed.
      *
      * @return the mock config

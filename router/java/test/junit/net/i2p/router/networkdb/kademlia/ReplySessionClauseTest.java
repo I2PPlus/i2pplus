@@ -11,7 +11,7 @@ import net.i2p.router.crypto.ratchet.RatchetSessionTag;
 import org.junit.Test;
 
 /**
- * Unit tests for the clause that names how a lookup's reply comes back. The
+ * <p>Unit tests for the clause that names how a lookup's reply comes back. The
  * line that reports the query going out carries it, so one line says what was
  * sent and how the answer is expected; the old form spent a second line per
  * query, 149,277 of them in 23 minutes, and printed six characters of the
@@ -22,13 +22,13 @@ import org.junit.Test;
 public class ReplySessionClauseTest {
 
     /**
-     * Builds sessions per case and holds nothing of its own.
+     * <p>Builds sessions per case and holds nothing of its own.
      */
     public ReplySessionClauseTest() {
     }
 
     /**
-     * The ratchet tag is the only identifier of the AEAD session that appears
+     * <p>The ratchet tag is the only identifier of the AEAD session that appears
      * anywhere else, so it is printed - once, under one key, not as
      * "Tag: RatchetSessionTag: ...".
      */
@@ -42,7 +42,7 @@ public class ReplySessionClauseTest {
     }
 
     /**
-     * The session key is a secret and its short form in brackets was linkified
+     * <p>The session key is a secret and its short form in brackets was linkified
      * as a router that does not exist, so neither form of it appears.
      */
     @Test
@@ -56,7 +56,7 @@ public class ReplySessionClauseTest {
     }
 
     /**
-     * The ElGamal session's own tag is 32 bytes of base64 that nothing else in
+     * <p>The ElGamal session's own tag is 32 bytes of base64 that nothing else in
      * the log quotes back, so that path names the cipher and spends no
      * characters on the tag.
      */
@@ -68,7 +68,7 @@ public class ReplySessionClauseTest {
     }
 
     /**
-     * No session means no reply to expect: the query goes out unencrypted and
+     * <p>No session means no reply to expect: the query goes out unencrypted and
      * the line says nothing about a session it does not have.
      */
     @Test
@@ -77,7 +77,7 @@ public class ReplySessionClauseTest {
     }
 
     /**
-     * The clause rides on a line that already names the key and the peer, so a
+     * <p>The clause rides on a line that already names the key and the peer, so a
      * long clause would push the emitted line past the house budget.
      */
     @Test
@@ -89,7 +89,7 @@ public class ReplySessionClauseTest {
     }
 
     /**
-     * A ratchet session with a fresh key.
+     * <p>A ratchet session with a fresh key.
      *
      * @param rtag the reply tag to carry
      * @return a session for the AEAD path
@@ -100,7 +100,7 @@ public class ReplySessionClauseTest {
     }
 
     /**
-     * A session key whose bytes are all zero - the value never reaches the log.
+     * <p>A session key whose bytes are all zero - the value never reaches the log.
      *
      * @return a 32-byte session key
      */

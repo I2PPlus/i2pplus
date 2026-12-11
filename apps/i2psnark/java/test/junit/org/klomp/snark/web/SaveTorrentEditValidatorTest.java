@@ -10,7 +10,7 @@ import org.klomp.snark.MetaInfo;
 import org.junit.Test;
 
 /**
- * Tests for I2PSnarkServlet saveTorrentEdit pure helpers:
+ * <p>Tests for I2PSnarkServlet saveTorrentEdit pure helpers:
  * {@link I2PSnarkServlet#parseEditParams},
  * {@link I2PSnarkServlet#hasChanges},
  * {@link I2PSnarkServlet#buildAnnounceList}.

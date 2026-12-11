@@ -14,7 +14,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * One ban per peer until that ban expires.
+ * <p>One ban per peer until that ban expires.
  *
  * <p>A standing ban used to be rewritten by every later finding against the same
  * peer: the entry was replaced, the mint was tallied again, and the netdb and the
@@ -37,7 +37,7 @@ public class BanlistMintOnceTest {
     private Banlist _banlist;
 
     /**
-     * Builds the context once. The banlist is the context's own, so the entry it
+     * <p>Builds the context once. The banlist is the context's own, so the entry it
      * stores is the one every caller reads.
      */
     public BanlistMintOnceTest() {
@@ -55,7 +55,7 @@ public class BanlistMintOnceTest {
         _banlist = _context.banlist();
     }
 
-    /** A peer hash with no RouterInfo behind it. */
+    /** <p>A peer hash with no RouterInfo behind it. */
     private Hash randomHash() {
         Hash h = new Hash();
         byte[] d = new byte[Hash.HASH_LENGTH];
@@ -64,18 +64,18 @@ public class BanlistMintOnceTest {
         return h;
     }
 
-    /** The stored record for a peer, or null when no ban was recorded. */
+    /** <p>The stored record for a peer, or null when no ban was recorded. */
     private Banlist.Entry record(Hash peer) {
         return _banlist.getEntries().get(peer);
     }
 
-    /** An expiry an hour out, in the form every policy caller passes. */
+    /** <p>An expiry an hour out, in the form every policy caller passes. */
     private long inAnHour() {
         return _context.clock().now() + 60 * 60 * 1000L;
     }
 
     /**
-     * The standing ban keeps its expiry: a later finding with a longer duration
+     * <p>The standing ban keeps its expiry: a later finding with a longer duration
      * does not extend a ban the peer is already serving.
      */
     @Test
@@ -88,7 +88,7 @@ public class BanlistMintOnceTest {
         assertEquals("the standing expiry is kept", standing, record(peer).expireOn);
     }
 
-    /** The cause of a live ban is not overwritten by a later finding either. */
+    /** <p>The cause of a live ban is not overwritten by a later finding either. */
     @Test
     public void aLaterFindingDoesNotReplaceTheCause() {
         Hash peer = randomHash();
@@ -97,7 +97,7 @@ public class BanlistMintOnceTest {
         assertEquals("LU Router", _banlist.getBanCause(peer));
     }
 
-    /** The age of a live ban runs from its first mint, not from the last finding. */
+    /** <p>The age of a live ban runs from its first mint, not from the last finding. */
     @Test
     public void theBanAgeRunsFromTheFirstMint() {
         Hash peer = randomHash();
@@ -107,7 +107,7 @@ public class BanlistMintOnceTest {
         assertEquals("the ban still runs from when it was minted", first, record(peer).addedOn);
     }
 
-    /** A repeat finding reports that the peer was already banned. */
+    /** <p>A repeat finding reports that the peer was already banned. */
     @Test
     public void aRepeatFindingReportsAnExistingBan() {
         Hash peer = randomHash();
@@ -117,7 +117,7 @@ public class BanlistMintOnceTest {
     }
 
     /**
-     * A ban scoped to a second transport is folded into the live one: the first
+     * <p>A ban scoped to a second transport is folded into the live one: the first
      * ban left that path open, so folding blocks a route rather than lengthening
      * the ban.
      */
@@ -132,7 +132,7 @@ public class BanlistMintOnceTest {
         assertEquals("and the ban is no longer", standing, record(peer).expireOn);
     }
 
-    /** A full ban already covers every transport, so a scoped finding adds nothing. */
+    /** <p>A full ban already covers every transport, so a scoped finding adds nothing. */
     @Test
     public void aScopedFindingAddsNothingToAFullBan() {
         Hash peer = randomHash();
@@ -145,7 +145,7 @@ public class BanlistMintOnceTest {
     }
 
     /**
-     * A permanent ban stays permanent: a temporary finding against the same peer
+     * <p>A permanent ban stays permanent: a temporary finding against the same peer
      * cannot take it down to an hour, and the trim never drops it either.
      */
     @Test
@@ -162,7 +162,7 @@ public class BanlistMintOnceTest {
     }
 
     /**
-     * Once the ban has expired the peer can be minted again - the rule is one ban
+     * <p>Once the ban has expired the peer can be minted again - the rule is one ban
      * per expiry, not one ban forever.
      */
     @Test
@@ -183,7 +183,7 @@ public class BanlistMintOnceTest {
     }
 
     /**
-     * A ban lifted by hand can be minted again immediately - the lift ends the
+     * <p>A ban lifted by hand can be minted again immediately - the lift ends the
      * ban, so nothing is standing to be left alone.
      */
     @Test

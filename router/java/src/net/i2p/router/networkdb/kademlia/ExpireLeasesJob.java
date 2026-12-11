@@ -27,7 +27,7 @@ import net.i2p.util.SystemVersion;
 import java.io.Serializable;
 
 /**
- * Periodically searches through all leases to find expired ones, failing those
+ * <p>Periodically searches through all leases to find expired ones, failing those
  * keys and firing up a new search for each (in case we want it later, might as
  * well preemptively fetch it).
  * Also refreshes leasesets that are about to expire to ensure continuity of service.
@@ -35,26 +35,26 @@ import java.io.Serializable;
  * @since 0.8.9
  */
 class ExpireLeasesJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The facade whose leases expire. */
+    /** <p>The facade whose leases expire. */
     private final KademliaNetworkDatabaseFacade _facade;
-    /** Pause before the next pass - 30 seconds. */
+    /** <p>Pause before the next pass - 30 seconds. */
     private static final long RERUN_DELAY_MS = 30*1000L;
-    /** Most leases a floodfill checks in one pass. */
+    /** <p>Most leases a floodfill checks in one pass. */
     private static final int LIMIT_LEASES_FF = 1250;
-    /** Most leases a normal router checks in one pass. */
+    /** <p>Most leases a normal router checks in one pass. */
     private static final int LIMIT_LEASES_CLIENT = SystemVersion.isSlow() ? 300 : 750;
-    /** Refresh leasesets with less than this much time remaining before expiry. */
+    /** <p>Refresh leasesets with less than this much time remaining before expiry. */
     private static final long REFRESH_THRESHOLD_MS = 2 * 60 * 1000L;
     /**
-     * After this long past expiry, a leaseset is considered stale and purged
+     * <p>After this long past expiry, a leaseset is considered stale and purged
      * immediately by {@link #purgeStaleLeasesets} in a client database.
      */
     private static final long STALE_EXPIRED_MS = 5 * 60 * 1000L;
 
     /**
-     * Opens the job log and remembers the facade whose leasesets are expired.
+     * <p>Opens the job log and remembers the facade whose leasesets are expired.
      *
      * @param ctx the router context supplying the clock, log manager and job queue
      * @param facade the network database whose leasesets this job expires and refreshes
@@ -66,14 +66,14 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue
      */
     public String getName() { return "Expire Leases"; }
 
     /**
-     * Expire outdated lease sets and refresh those about to expire.
+     * <p>Expire outdated lease sets and refresh those about to expire.
      */
     public void runJob() {
         long uptime = getContext().router().getUptime();
@@ -88,7 +88,7 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
-     * Aggressively purge leasesets that have been expired for longer than
+     * <p>Aggressively purge leasesets that have been expired for longer than
      * the stale threshold. This ensures expired leasesets don't linger
      * in the netdb for extended periods.
      */
@@ -117,7 +117,7 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
-     * Whether this database should search for lease sets that are about to
+     * <p>Whether this database should search for lease sets that are about to
      * expire. A floodfill is the authority for the entries stored to it, and its
      * own searches mark the other floodfills as recently queried for a minute,
      * which leaves the next store with nobody to flood to - so the main netDb of
@@ -135,7 +135,7 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
-     * Refresh leasesets that are about to expire to ensure continuity of service.
+     * <p>Refresh leasesets that are about to expire to ensure continuity of service.
      * This preemptively fetches new leasesets before the old ones expire,
      * avoiding any gap in service.
      */
@@ -169,7 +169,7 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
-     * Run through the entire data store, finding all expired leaseSets (ones that
+     * <p>Run through the entire data store, finding all expired leaseSets (ones that
      * don't have any leases that haven't yet passed, even with the LEASE_FUDGE_FACTOR).
      *
      * @return the keys of the leaseSets to expire, empty if none
@@ -237,17 +237,17 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
-     * Oldest first.
+     * <p>Oldest first.
      * @since 0.9.65
      */
     private static class LeaseSetComparator implements Comparator<LeaseSet>, Serializable {
         /**
-         * Orders lease sets by latest lease date, oldest first.
+         * <p>Orders lease sets by latest lease date, oldest first.
          */
         private LeaseSetComparator() {}
 
         /**
-         * Compare lease sets by latest lease date, oldest first.
+         * <p>Compare lease sets by latest lease date, oldest first.
          */
         @Override
         public int compare(LeaseSet l, LeaseSet r) {
@@ -260,7 +260,7 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
-     * Tunnel nickname for the given destination, if it has inbound tunnels.
+     * <p>Tunnel nickname for the given destination, if it has inbound tunnels.
      *
      * @param d the destination to name the tunnel pool for, or null for the empty name
      * @return the tunnel name

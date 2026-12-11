@@ -12,7 +12,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 /**
- * Base class for I2P data structures holding a single byte array in a
+ * <p>Base class for I2P data structures holding a single byte array in a
  * protected {@link #_data} field.
  * <p>What the base class actually provides:</p>
  * <ul>
@@ -55,16 +55,17 @@ import java.util.Arrays;
  * @since 0.8.2
  */
 public abstract class SimpleDataStructure implements DataStructure {
-    /** The byte array data for this structure. */
+    /** <p>The byte array data for this structure. */
     protected byte[] _data;
 
     /**
+     * <p>
      * A new instance with the data set to null. Call {@link #readBytes}, setData(), or fromByteArray() after this to set the data.
      */
     public SimpleDataStructure() {}
 
     /**
-     * Creates a SimpleDataStructure with the given data.
+     * <p>Creates a SimpleDataStructure with the given data.
      *
      * @param data the byte array, or null
      * @throws IllegalArgumentException if data is not the legal number of bytes (but null is ok)
@@ -74,7 +75,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * The legal length of the byte array in this data structure.
+     * <p>The legal length of the byte array in this data structure.
      *
      * @return the legal length of the byte array
      * @since 0.8.2
@@ -82,7 +83,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     public abstract int length();
 
     /**
-     * Data reference (not a copy). Mutating the returned array mutates this
+     * <p>Data reference (not a copy). Mutating the returned array mutates this
      * structure, and breaks the hashCode contract of any subclass that caches
      * a hash of the data.
      *
@@ -94,7 +95,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * The byte array data, or null. Not a copy - see the class documentation.
+     * <p>The byte array data, or null. Not a copy - see the class documentation.
      *
      * @param data of correct length, or null
      * @throws IllegalArgumentException if data is not the legal number of bytes (but null is ok)
@@ -107,7 +108,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * Data read from the stream.
+     * <p>Data read from the stream.
      *
      * @param in the stream to read
      * @throws RuntimeException if data already set.
@@ -122,7 +123,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * Repeated reads until the buffer is full or IOException is thrown.
+     * <p>Repeated reads until the buffer is full or IOException is thrown.
      *
      * @param in the stream to read from
      * @param target the buffer to fill
@@ -134,14 +135,14 @@ public abstract class SimpleDataStructure implements DataStructure {
         return DataHelper.read(in, target);
     }
 
-    /** Writes the data to the output stream. */
+    /** <p>Writes the data to the output stream. */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if (_data == null) throw new DataFormatException("No data to write out");
         out.write(_data);
     }
 
-    /** Renders the structure into modified base 64 notation. */
+    /** <p>Renders the structure into modified base 64 notation. */
     @Override
     public String toBase64() {
         if (_data == null) return null;
@@ -149,7 +150,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * Data from the base64 string.
+     * <p>Data from the base64 string.
      *
      * @throws DataFormatException if decoded data is not the legal number of bytes or on decoding error
      * @throws RuntimeException if data already set.
@@ -164,7 +165,7 @@ public abstract class SimpleDataStructure implements DataStructure {
         setData(d);
     }
 
-    /** SHA256 hash of the byte array, or null if data is null. */
+    /** <p>SHA256 hash of the byte array, or null if data is null. */
     @Override
     public Hash calculateHash() {
         if (_data != null) return SHA256Generator.getInstance().calculateHash(_data);
@@ -172,7 +173,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * Same thing as getData().
+     * <p>Same thing as getData().
      * @return same thing as getData()
      */
     @Override
@@ -181,7 +182,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * Does the same thing as {@link #setData} but null not allowed.
+     * <p>Does the same thing as {@link #setData} but null not allowed.
      *
      * @param data non-null byte array
      * @throws DataFormatException if null or wrong length
@@ -195,7 +196,7 @@ public abstract class SimpleDataStructure implements DataStructure {
         setData(data);
     }
 
-    /** Returns a string representation of this data structure. */
+    /** <p>Returns a string representation of this data structure. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(64);
@@ -211,7 +212,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * We assume the data has enough randomness in it, so use the first 4 bytes for speed.
+     * <p>We assume the data has enough randomness in it, so use the first 4 bytes for speed.
      * If this is not the case, override in the extending class.
      *
      * @return the hash code
@@ -225,7 +226,7 @@ public abstract class SimpleDataStructure implements DataStructure {
     }
 
     /**
-     * Compares the raw data only: two different SimpleDataStructure subclasses
+     * <p>Compares the raw data only: two different SimpleDataStructure subclasses
      * of the same length holding the same bytes are equal, e.g. a 32-byte
      * SessionKey and a 32-byte Hash. Only compare instances of the same class,
      * and only use them as map keys or set members when that cannot happen.

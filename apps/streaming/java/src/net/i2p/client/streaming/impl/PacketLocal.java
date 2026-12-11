@@ -13,53 +13,53 @@ import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
 
 /**
- * This is the class used for outbound packets.
+ * <p>This is the class used for outbound packets.
  * <p>
  * coordinate local attributes about a packet - send time, ack time, number of
  * retries, etc.
  */
 class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the local packet record. */
+    /** <p>Logger for the local packet record. */
     private final Log _log;
-    /** The connection the packet was sent on. */
+    /** <p>The connection the packet was sent on. */
     private final Connection _connection;
-    /** The peer the packet was sent to. */
+    /** <p>The peer the packet was sent to. */
     private final Destination _to;
-    /** When the packet was created. */
+    /** <p>When the packet was created. */
     private final long _createdOn;
-    /** Times the packet has been sent. */
+    /** <p>Times the packet has been sent. */
     private final AtomicInteger _numSends = new AtomicInteger();
-    /** Resend attempts triggered by a router soft failure (NO_TUNNELS / EXPIRED / LOCAL). */
+    /** <p>Resend attempts triggered by a router soft failure (NO_TUNNELS / EXPIRED / LOCAL). */
     private final AtomicInteger _numSoftResends = new AtomicInteger();
     /**
-     * Tail loss probes of this packet. A probe is a re-send, so it lands in
+     * <p>Tail loss probes of this packet. A probe is a re-send, so it lands in
      * {@link #_numSends}, but it is a loss *hypothesis* raised by the PTO timer,
      * not a retransmit of confirmed loss, and it fires routinely on a healthy
      * connection. Keep it counted separately so the SYN-phase logic can tell a
      * peer that is not answering from a peer whose probe simply arrived.
      */
     private final AtomicInteger _numTlpProbes = new AtomicInteger();
-    /** When the packet was last sent. */
+    /** <p>When the packet was last sent. */
     private volatile long _lastSend;
-    /** When the packet was acked, 0 while unacked. */
+    /** <p>When the packet was acked, 0 while unacked. */
     private long _acceptedOn;
-    /** LOCKING: this. */
+    /** <p>LOCKING: this. */
     private long _ackOn;
-    /** When the packet was cancelled, 0 while active. */
+    /** <p>When the packet was cancelled, 0 while active. */
     private long _cancelledOn;
-    /** Nacks received for the packet. */
+    /** <p>Nacks received for the packet. */
     private final AtomicInteger _nackCount = new AtomicInteger();
-    /** True once the packet was retransmitted. */
+    /** <p>True once the packet was retransmitted. */
     private volatile boolean _retransmitted;
-    /** Timeout used waiting for the packet's ack. */
+    /** <p>Timeout used waiting for the packet's ack. */
     private volatile int _timeout;
-    /** Whether this packet has been enqueued for I2CP send. */
+    /** <p>Whether this packet has been enqueued for I2CP send. */
     private volatile boolean _enqueued;
 
     /**
-     * Constructor for a packet not bound to a connection.
+     * <p>Constructor for a packet not bound to a connection.
      *
      * @param ctx the router context
      * @param to the remote destination the packet is addressed to
@@ -77,7 +77,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Constructor for a packet bound to a connection.
+     * <p>Constructor for a packet bound to a connection.
      *
      * @param ctx the router context
      * @param to the remote destination the packet is addressed to
@@ -95,7 +95,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * This sets the from field in the packet to the Destination for the session
+     * <p>This sets the from field in the packet to the Destination for the session
      * provided in the constructor.
      * This also sets flag FLAG_FROM_INCLUDED.
      * Also, as of 0.9.39, sets the offline signing data if supported by the session.
@@ -114,14 +114,14 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * The peer this packet was sent to.
+     * <p>The peer this packet was sent to.
      *
      * @return the peer's destination
      */
     public Destination getTo() { return _to; }
 
     /**
-     * Whether this packet should be signed.
+     * <p>Whether this packet should be signed.
      * @return true if this packet should be signed
      */
     public boolean shouldSign() {
@@ -132,19 +132,19 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Read the router clock time at which this packet was created.
+     * <p>Read the router clock time at which this packet was created.
      * @return the time this packet was created
      */
     public long getCreatedOn() { return _createdOn; }
 
     /**
-     * Lifetime of this packet.
+     * <p>Lifetime of this packet.
      * @return the lifetime of this packet in ms
      */
     public long getLifetime() { return _context.clock().now() - _createdOn; }
 
     /**
-     * Increment the number of times this packet has been sent.
+     * <p>Increment the number of times this packet has been sent.
      */
     public void incrementSends() {
         _numSends.incrementAndGet();
@@ -152,7 +152,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Record that this packet was ACKed.
+     * <p>Record that this packet was ACKed.
      */
     public void ackReceived() {
         final long now = _context.clock().now();
@@ -165,7 +165,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Return the payload to the shared pool instead of letting it GC.
+     * <p>Return the payload to the shared pool instead of letting it GC.
      * Only returns buffers that came from the MAX_PAYLOAD_SIZE pool;
      * zero-length or other-size payloads fall through to default no-op.
      * <p>
@@ -186,7 +186,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Shared outbound payload cache (MAX_PAYLOAD_SIZE buffers).
+     * <p>Shared outbound payload cache (MAX_PAYLOAD_SIZE buffers).
      * Must match the cache in {@link ConnectionDataReceiver}._payloadCache.
      *
      * @return the static cache of outbound payload buffers
@@ -195,11 +195,11 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
         return _payloadCache;
     }
 
-    /** Cache supplying the payload buffers. */
+    /** <p>Cache supplying the payload buffers. */
     private static final ByteCache _payloadCache = ByteCache.getInstance(128, Packet.MAX_PAYLOAD_SIZE);
 
     /**
-     * Record that this packet was cancelled.
+     * <p>Record that this packet was cancelled.
      */
     public void cancelled() {
         synchronized (this) {
@@ -212,7 +212,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * How long after packet creation was it acked?
+     * <p>How long after packet creation was it acked?
      * @return how long after packet creation the packet was ACKed in ms
      */
     public synchronized int getAckTime() {
@@ -223,7 +223,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * RTT sample for an ACKed packet: time between its last transmission and
+     * <p>RTT sample for an ACKed packet: time between its last transmission and
      * its ACK.
      * <p>Unlike {@link #getAckTime} (which measures lifetime since creation
      * and is used for the {@code stream.sendsBeforeAck} stat), this excludes
@@ -245,7 +245,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Pure RTT sample computation: ACK time minus last transmission time.
+     * <p>Pure RTT sample computation: ACK time minus last transmission time.
      * <p>The sample is only meaningful when the packet was transmitted exactly
      * once (RFC 6298 section 3); resend bookkeeping is left to the caller so
      * this helper stays testable without router context.
@@ -262,13 +262,13 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Number of times sent.
+     * <p>Number of times sent.
      * @return the number of times this packet has been sent
      */
     public int getNumSends() { return _numSends.get(); }
 
     /**
-     * Record a resend that was triggered by a router soft failure.  Soft
+     * <p>Record a resend that was triggered by a router soft failure.  Soft
      * failures (NO_TUNNELS / EXPIRED / LOCAL) mean the packet was never put
      * on the tunnel fabric, so the attempt should not consume the hard
      * retransmit budget (see {@link net.i2p.client.streaming.impl.Connection#hardResendBudgetExceeded}).
@@ -280,7 +280,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Number of send attempts that were router soft failures.
+     * <p>Number of send attempts that were router soft failures.
      *
      * @return the number of soft-failure-triggered resends
      * @since 0.9.71+
@@ -288,7 +288,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     public int getNumSoftResends() { return _numSoftResends.get(); }
 
     /**
-     * Record a tail loss probe of this packet. A probe re-sends the packet, so
+     * <p>Record a tail loss probe of this packet. A probe re-sends the packet, so
      * it is included in {@link #getNumSends()}; this counter lets a caller
      * subtract it back out and count only real retransmits.
      *
@@ -299,7 +299,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Number of tail loss probes sent for this packet.
+     * <p>Number of tail loss probes sent for this packet.
      *
      * @return the number of PTO-timer probes, never negative
      * @since 0.9.72+
@@ -307,19 +307,19 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     public int getNumTlpProbes() { return _numTlpProbes.get(); }
 
     /**
-     * Time of the last send.
+     * <p>Time of the last send.
      * @return the time of the last send, or -1 if never sent
      */
     public long getLastSend() { return _lastSend; }
 
     /**
-     * Read the connection this packet is bound to.
+     * <p>Read the connection this packet is bound to.
      * @return the bound connection, or null if not bound
      */
     public Connection getConnection() { return _connection; }
 
     /**
-     * Count a NACK for this packet, and on the
+     * <p>Count a NACK for this packet, and on the
      * {@link Connection#FAST_RETRANSMIT_THRESHOLD}th one ask for a fast
      * retransmit, provided the retransmit timer has demonstrably not already
      * fired: the packet must have been in flight long enough for the NACK to be
@@ -364,7 +364,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Pure decision: is this NACK one of a storm the fast-retransmit decision
+     * <p>Pure decision: is this NACK one of a storm the fast-retransmit decision
      * has to be made about?
      * <p>Below {@link Connection#FAST_RETRANSMIT_THRESHOLD} there is nothing to
      * decide, and the old code logged "not resending on the NACK storm" for the
@@ -387,14 +387,14 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Warning: This is different than getNacks() in super.
+     * <p>Warning: This is different than getNacks() in super.
      *
      * @return Number of times this packet has been nacked
      */
     public int getNACKs() { return _nackCount.get(); }
 
     /**
-     * Used by {@link PacketQueue} to feed an expiration to the router.
+     * <p>Used by {@link PacketQueue} to feed an expiration to the router.
      *
      * @return time from now, not absolute time. May be zero if unset.
      * @since 0.9.46
@@ -402,14 +402,14 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     public int getTimeout() { return _timeout; }
 
     /**
-     * Timeout for this packet.
+     * <p>Timeout for this packet.
      * @param timeout time from now, not absolute time
      * @since 0.9.46
      */
     public void setTimeout(int timeout) { _timeout = timeout; }
 
     /**
-     * Sign and write the packet to the buffer (starting at the offset) and return
+     * <p>Sign and write the packet to the buffer (starting at the offset) and return
      * the number of bytes written.
      *
      * @param buffer data to be written
@@ -459,7 +459,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public StringBuilder formatAsString() {
@@ -467,7 +467,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * <p>
      * Adds what this packet keeps score of since it was sent.
      *
@@ -481,7 +481,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Appends the delivery score of this packet: how often it was NACKed and how
+     * <p>Appends the delivery score of this packet: how often it was NACKed and how
      * long the acknowledgement took to arrive. Shared by the two formatters so a
      * one-line description and a multi-line one cannot disagree.
      *
@@ -499,7 +499,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * <p>
      * With {@code withContext} false this drops the send count and the
      * connection pair - the caller's connection prefix already names both
@@ -543,6 +543,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
 
 
     /**
+     * <p>
      * Blocks until outbound window is not full. See {@link net.i2p.client.streaming.impl.Connection#packetSendChoke}.
      * <p>On a refusal the payload stays attached unless the packet is already
      * finished: a packet that is still unacked and uncancelled will be
@@ -589,7 +590,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Block until the packet is acked from the far end.
+     * <p>Block until the packet is acked from the far end.
      *
      * @param maxWaitMs maximum time to wait in ms
      * @throws IOException if the connection is reset or cancelled
@@ -652,7 +653,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Pure decision rule for the write-timeout ACK-starvation fail-fast.
+     * <p>Pure decision rule for the write-timeout ACK-starvation fail-fast.
      * <p>When a {@code waitForCompletion} reaches its write timeout with this
      * packet still unacknowledged, the send should be treated as failed (rather
      * than silently timing out and dropping the payload) <em>only</em> when the
@@ -688,31 +689,31 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Whether this packet was cancelled.
+     * <p>Whether this packet was cancelled.
      * @return true if this packet was cancelled
      */
     private synchronized boolean isCancelled() { return _cancelledOn > 0; }
 
     /**
-     * Whether the send was accepted.
+     * <p>Whether the send was accepted.
      * @return true if this packet was accepted for sending
      */
     public synchronized boolean writeAccepted() { return _acceptedOn > 0 && _cancelledOn <= 0; }
 
     /**
-     * Whether the send failed.
+     * <p>Whether the send failed.
      * @return true if this packet's send failed
      */
     public synchronized boolean writeFailed() { return _cancelledOn > 0; }
 
     /**
-     * Whether the send succeeded and was ACKed.
+     * <p>Whether the send succeeded and was ACKed.
      * @return true if this packet was successfully sent and ACKed
      */
     public synchronized boolean writeSuccessful() { return _ackOn > 0 && _cancelledOn <= 0; }
 
     /**
-     * Whether this packet's payload has been released and it can no longer be
+     * <p>Whether this packet's payload has been released and it can no longer be
      * (re)transmitted.
      * <p>Both {@link #ackReceived} and {@link #cancelled} call
      * {@code releasePayload()}, which returns this packet's buffer to the shared
@@ -736,7 +737,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
 
 
     /**
-     * Generate a pcap/tcpdump-compatible format,
+     * <p>Generate a pcap/tcpdump-compatible format,
      * so we can use standard debugging tools.
      */
     public void logTCPDump() {
@@ -748,14 +749,14 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     }
 
     /**
-     * Flag this packet as handed to I2CP for sending.
+     * <p>Flag this packet as handed to I2CP for sending.
      *
      * @since 0.9.70+
      */
     public void markEnqueued() { _enqueued = true; }
 
     /**
-     * Report whether this packet has been queued for I2CP send.
+     * <p>Report whether this packet has been queued for I2CP send.
      *
      * @return true if this packet has been queued for I2CP send
      * @since 0.9.70+

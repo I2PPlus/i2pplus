@@ -48,7 +48,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Factory for navigation bar.
+ * <p>Factory for navigation bar.
  *
  * <p>
  * <b>This is NOT part of any supported API. If you write code that depends on this, you do so at
@@ -100,7 +100,7 @@ public class Navigation {
     }
 
     /**
-     * Creates a {@code Navigation} object for a specific file, to be written in a specific HTML
+     * <p>Creates a {@code Navigation} object for a specific file, to be written in a specific HTML
      * version.
      *
      * @param element element being documented. null if its not an element documentation page
@@ -126,7 +126,7 @@ public class Navigation {
     }
 
     /**
-     * Sets the title of the page, which is displayed at the right-hand end of the
+     * <p>Sets the title of the page, which is displayed at the right-hand end of the
      * top navigation bar rather than at the head of the text column.
      *
      * <p>The built-in I2P javadoc placed the page title on the navigation bar,
@@ -144,7 +144,7 @@ public class Navigation {
     }
 
     /**
-     * Adds the links for the main navigation.
+     * <p>Adds the links for the main navigation.
      *
      * @param target the content to which the main navigation will added
      */
@@ -252,7 +252,7 @@ public class Navigation {
     }
 
     /**
-     * Adds a link to the overview page if indicated by the configuration.
+     * <p>Adds a link to the overview page if indicated by the configuration.
      * Otherwise a link to the first module or package is added.
      *
      * @param target content to add the link to
@@ -287,7 +287,7 @@ public class Navigation {
     }
 
     /**
-     * Adds breadcrumb navigation links for {@code element} and its containing elements
+     * <p>Adds breadcrumb navigation links for {@code element} and its containing elements
      * to {@code contents}. Only module, package and type elements are supported in
      * breadcrumb navigation.
      *
@@ -348,7 +348,7 @@ public class Navigation {
     }
 
     /**
-     * The badge on a type's breadcrumb crumb, jumping to the source section of
+     * <p>The badge on a type's breadcrumb crumb, jumping to the source section of
      * that type's own page - which for an enclosing class means leaving this page
      * for the page that holds its code.
      *
@@ -373,7 +373,7 @@ public class Navigation {
     }
 
     /**
-     * Adds a link for every documented package above {@code pkg} in the package
+     * <p>Adds a link for every documented package above {@code pkg} in the package
      * name, shortest first, so the trail reads as the hierarchy it is:
      * {@code net | i2p | router | tunnel | pool}.
      *
@@ -410,7 +410,7 @@ public class Navigation {
     }
 
     /**
-     * Builds a link to a package summary, titled with its full qualified name.
+     * <p>Builds a link to a package summary, titled with its full qualified name.
      */
     private HtmlTree packageLink(PackageElement pkg, Content label) {
         return links.createLink(
@@ -460,7 +460,7 @@ public class Navigation {
     // past.
 
     /**
-     * Adds the whole-project reference listings to the top navigation bar.
+     * <p>Adds the whole-project reference listings to the top navigation bar.
      *
      * <p>The A-Z member index was dropped in favour of the sidebar type tree and
      * the search box, so the bar instead carries the four listings a reader still
@@ -484,7 +484,7 @@ public class Navigation {
     }
 
     /**
-     * Adds one reference-listing link, or its selected label when it names the
+     * <p>Adds one reference-listing link, or its selected label when it names the
      * page being read.
      *
      * @param target the content to which the link is added
@@ -511,7 +511,7 @@ public class Navigation {
     }
 
     /**
-     * Adds the theme toggle.
+     * <p>Adds the theme toggle.
      *
      * <p>One button that switches between light and dark, rather than a menu of
      * choices: there are only two themes, and a menu to pick one of two things
@@ -567,7 +567,7 @@ public class Navigation {
 
 
     /**
-     * Returns the navigation content.
+     * <p>Returns the navigation content.
      *
      * @return the navigation content
      */

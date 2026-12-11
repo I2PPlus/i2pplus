@@ -7,7 +7,7 @@ import org.junit.Test;
 import java.util.List;
 
 /**
- * Tests for Points scoring, reason tracking, comparison, and persistence.
+ * <p>Tests for Points scoring, reason tracking, comparison, and persistence.
  */
 public class PointsTest {
 

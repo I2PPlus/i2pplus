@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Accounting for a keepalive cycle.
+ * <p>Accounting for a keepalive cycle.
  *
  * <p>Added because the top-tier candidate pool was observed shrinking from roughly 395 peers
  * per cycle to roughly 203, while the pre-existing log line reported only what was
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class KeepAliveTallyTest {
 
     /**
-     * Every peer the selector offered for keepalive must land in exactly one bucket. A peer
+     * <p>Every peer the selector offered for keepalive must land in exactly one bucket. A peer
      * that falls through every branch unaccounted would let a real leak hide behind a
      * plausible-looking log line.
      *
@@ -81,7 +81,7 @@ public class KeepAliveTallyTest {
     }
 
     /**
-     * The erosion case this was built to expose: the pool cannot fill what it asks for.
+     * <p>The erosion case this was built to expose: the pool cannot fill what it asks for.
      * The line must name supply and delivery separately, since conflating them is what
      * let the collapse of the surplus above budget be read as a fall in keepalives.
      */
@@ -98,7 +98,7 @@ public class KeepAliveTallyTest {
     }
 
     /**
-     * Delivery is the figure that answers "did we reach the peers", and it is counted
+     * <p>Delivery is the figure that answers "did we reach the peers", and it is counted
      * after the cycle runs, not before.
      */
     @Test
@@ -133,7 +133,7 @@ public class KeepAliveTallyTest {
     }
 
     /**
-     * A zero-filled tally still has to say something useful, because the cycle that matters
+     * <p>A zero-filled tally still has to say something useful, because the cycle that matters
      * most is the one where nothing was selectable.
      */
     @Test

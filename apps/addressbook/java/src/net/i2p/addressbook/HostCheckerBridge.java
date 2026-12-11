@@ -4,24 +4,24 @@ import java.util.Map;
 import java.util.HashMap;
 
 /**
- * Bridge class to provide static access to HostChecker functionality for JSP pages
+ * <p>Bridge class to provide static access to HostChecker functionality for JSP pages
  * This avoids reflection issues and provides a clean interface.
  */
 public class HostCheckerBridge {
 
     /**
-     * Constructor. The checker is held in a static field set by Daemon, so an
+     * <p>Constructor. The checker is held in a static field set by Daemon, so an
      * instance carries no state of its own.
      */
     public HostCheckerBridge() {}
 
-    /** The shared checker, created on first use. */
+    /** <p>The shared checker, created on first use. */
     private static HostChecker hostChecker;
-    /** Guards creating and replacing the checker. */
+    /** <p>Guards creating and replacing the checker. */
     private static final Object lock = new Object();
 
     /**
-     * Get singleton HostChecker instance
+     * <p>Get singleton HostChecker instance
      * This should be set by Daemon.java to avoid duplicate instances.
      * @return the shared HostChecker, or null before Daemon sets it
      */
@@ -32,7 +32,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Set HostChecker instance (should be called by Daemon.java).
+     * <p>Set HostChecker instance (should be called by Daemon.java).
      *
      * @param checker the shared HostChecker that addressbook calls will ping through
      */
@@ -43,7 +43,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Ping a single host and return as result as a Map.
+     * <p>Ping a single host and return as result as a Map.
      * @param host hostname to ping
      * @return Map containing ping results (status, reachable, responseTime, timestamp)
      */
@@ -77,7 +77,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Get all current ping results.
+     * <p>Get all current ping results.
      * @return Map of all ping results
      */
     public static Map<String, HostChecker.PingResult> getAllPingResults() {
@@ -89,7 +89,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Start periodic ping checking.
+     * <p>Start periodic ping checking.
      */
     public static void startPeriodicChecking() {
         HostChecker checker = getInstance();
@@ -99,7 +99,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Stop periodic ping checking.
+     * <p>Stop periodic ping checking.
      */
     public static void stopPeriodicChecking() {
         HostChecker checker = getInstance();
@@ -109,7 +109,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Run a host check cycle immediately, unless one is already running.
+     * <p>Run a host check cycle immediately, unless one is already running.
      */
     public static void runCheckNow() {
         HostChecker checker = getInstance();
@@ -119,7 +119,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Whether a host check cycle is currently in progress.
+     * <p>Whether a host check cycle is currently in progress.
      *
      * @return true if a cycle is running
      */
@@ -129,7 +129,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Get description for a category.
+     * <p>Get description for a category.
      * @param category category name
      * @return category description, or category itself if unknown
      */
@@ -142,7 +142,7 @@ public class HostCheckerBridge {
     }
 
     /**
-     * Escape a category name for display in the address book page. Categories
+     * <p>Escape a category name for display in the address book page. Categories
      * come from a remotely downloaded feed over plaintext HTTP, so the value
      * is untrusted: it is rendered into quoted attributes and as element text,
      * and an unescaped quote or angle bracket could break out of either.

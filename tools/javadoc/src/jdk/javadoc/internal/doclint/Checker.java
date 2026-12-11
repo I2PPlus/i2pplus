@@ -114,7 +114,7 @@ import static jdk.javadoc.internal.doclint.Messages.Group.SYNTAX;
 
 
 /**
- * Validate a doc comment.
+ * <p>Validate a doc comment.
  */
 public class Checker extends DocTreePathScanner<Void, Void> {
     final Env env;
@@ -505,7 +505,7 @@ public class Checker extends DocTreePathScanner<Void, Void> {
     }
 
     /**
-     * Whether the node being visited sits below an SVG root.
+     * <p>Whether the node being visited sits below an SVG root.
      *
      * SVG is foreign content: the elements, attributes and text under an
      * {@code <svg>} belong to the SVG namespace, and none of the HTML rules this

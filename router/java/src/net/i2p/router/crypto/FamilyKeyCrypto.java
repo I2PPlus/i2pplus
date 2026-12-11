@@ -33,73 +33,73 @@ import net.i2p.util.SecureDirectory;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Utilities for creating, storing, retrieving the signing keys for
+ * <p>Utilities for creating, storing, retrieving the signing keys for
  * the netdb family feature.
  *
  * @since 0.9.24
  */
 public class FamilyKeyCrypto {
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the family certificates. */
+    /** <p>Logger for the family certificates. */
     private final Log _log;
-    /** The verified family members, by hash. */
+    /** <p>The verified family members, by hash. */
     private final Map<Hash, Verified> _verified;
-    /** The family signing keys, by family name. */
+    /** <p>The family signing keys, by family name. */
     private final Map<String, SigningPublicKey> _knownKeys;
-    /** The failed verifications, by hash. */
+    /** <p>The failed verifications, by hash. */
     private final Map<Hash, Result> _negativeCache;
-    /** The hashes of our own family members. */
+    /** <p>The hashes of our own family members. */
     private final Set<Hash> _ourFamily;
-    /** The family name we serve. */
+    /** <p>The family name we serve. */
     private final String _fname;
-    /** Our family signing private key. */
+    /** <p>Our family signing private key. */
     private final SigningPrivateKey _privkey;
-    /** Our family signing public key. */
+    /** <p>Our family signing public key. */
     private final SigningPublicKey _pubkey;
-    /** Consecutive certificate operation failures. */
+    /** <p>Consecutive certificate operation failures. */
     private final AtomicInteger _failCount = new AtomicInteger();
-    /** Property key for keystore password. */
+    /** <p>Property key for keystore password. */
 
     public static final String PROP_KEYSTORE_PASSWORD = "netdb.family.keystorePassword";
-    /** Property key for family name. */
+    /** <p>Property key for family name. */
     public static final String PROP_FAMILY_NAME = "netdb.family.name";
-    /** Property key for key password. */
+    /** <p>Property key for key password. */
     public static final String PROP_KEY_PASSWORD = "netdb.family.keyPassword";
-    /** Certificate file suffix. */
+    /** <p>Certificate file suffix. */
     public static final String CERT_SUFFIX = ".crt";
-    /** CRL file suffix. */
+    /** <p>CRL file suffix. */
     public static final String CRL_SUFFIX = ".crl";
-    /** Keystore file prefix. */
+    /** <p>Keystore file prefix. */
     public static final String KEYSTORE_PREFIX = "family-";
-    /** Keystore file suffix. */
+    /** <p>Keystore file suffix. */
     public static final String KEYSTORE_SUFFIX = ".ks";
-    /** Common name suffix. */
+    /** <p>Common name suffix. */
     public static final String CN_SUFFIX = ".family.i2p.net";
-    /** Default time a family certificate stays valid. */
+    /** <p>Default time a family certificate stays valid. */
     private static final int DEFAULT_KEY_VALID_DAYS = 3652;  // 10 years
     /**
-     * Default algorithm for the family keys. RSA is excluded because
+     * <p>Default algorithm for the family keys. RSA is excluded because
      * its signature would exceed the 255 character limit for a family
      * tag, and EdDSA because the keystore cannot encode or decode it.
      */
     private static final String DEFAULT_KEY_ALGORITHM = SigType.ECDSA_SHA256_P256.isAvailable() ? "EC" : "DSA";
-    /** Default family key size, in bits. */
+    /** <p>Default family key size, in bits. */
     private static final int DEFAULT_KEY_SIZE = SigType.ECDSA_SHA256_P256.isAvailable() ? 256 : 1024;
-    /** Directory holding the family certificates. */
+    /** <p>Directory holding the family certificates. */
     private static final String CERT_DIR = "certificates/family";
-    /** Directory holding the revocation lists. */
+    /** <p>Directory holding the revocation lists. */
     private static final String CRL_DIR = "crls";
-    /** Option key for family name. */
+    /** <p>Option key for family name. */
     public static final String OPT_NAME = "family";
-    /** Option key for family signature. */
+    /** <p>Option key for family signature. */
     public static final String OPT_SIG = "family.sig";
-    /** Option key for family certificate. */
+    /** <p>Option key for family certificate. */
     public static final String OPT_KEY = "family.key";
 
     /**
-     * For signing and verification.
+     * <p>For signing and verification.
      * <p>
      * If the context property {@code netdb.family.name} is set, this can be used for signing,
      * else only for verification.
@@ -136,7 +136,7 @@ public class FamilyKeyCrypto {
         loadCerts();
         // Schedule periodic cache cleanup (every hour) to prevent unbounded growth
         _context.simpleTimer2().addEvent(new SimpleTimer2.TimedEvent(_context.simpleTimer2()) {
-            /** Cleans up negative cache and reschedules. */
+            /** <p>Cleans up negative cache and reschedules. */
             @Override
             public void timeReached() {
                 cleanup();
@@ -146,7 +146,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Create (if necessary) and load the key store, then run.
+     * <p>Create (if necessary) and load the key store, then run.
      *
      * @return the family's private key, read from the key store
      * @throws GeneralSecurityException if the key store cannot be opened or the key is missing
@@ -158,7 +158,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Bound on the positive verification cache, in entries. One entry per router
+     * <p>Bound on the positive verification cache, in entries. One entry per router
      * whose family signature we have checked, each holding two strings, so the
      * map has to be bounded the same way the negative cache is. Clearing it only
      * costs a re-verification on the next lookup, so the bound is enforced by a
@@ -168,7 +168,7 @@ public class FamilyKeyCrypto {
     static final int MAX_VERIFIED = 4096;
 
     /**
-     * Clears the caches.
+     * <p>Clears the caches.
      */
     public void shutdown() {
         _verified.clear();
@@ -176,7 +176,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Run the periodic cache maintenance.
+     * <p>Run the periodic cache maintenance.
      * The negative cache is cleared outright, since a miss simply re-checks the
      * router. The positive cache is only cleared once it passes its bound -
      * dropping live entries costs a re-verification of every family router on
@@ -202,7 +202,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Periodic cleanup to prevent unbounded growth of the two caches.
+     * <p>Periodic cleanup to prevent unbounded growth of the two caches.
      * Runs every hour via {@link SimpleTimer2}.
      */
     private void cleanup() {
@@ -214,7 +214,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Caller must add family to RI also.
+     * <p>Caller must add family to RI also.
      * throws on all errors.
      *
      * @param family non-null, must match that we were initialized with or will throw GSE
@@ -249,7 +249,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Do we have a valid family?
+     * <p>Do we have a valid family?
      *
      * @return whether family is present
      * @since 0.9.28
@@ -259,7 +259,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Get verified members of our family.
+     * <p>Get verified members of our family.
      * Will not contain ourselves.
      *
      * @return non-null, not a copy, do not modify
@@ -270,7 +270,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Get our family name.
+     * <p>Get our family name.
      *
      * @return name or null
      * @since 0.9.28
@@ -280,51 +280,51 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Only STORED_KEY is fully trusted.
+     * <p>Only STORED_KEY is fully trusted.
      * RI_KEY is Java with key in the RI.
      * NO_KEY is i2pd without a key in the RI.
      *
      * @since 0.9.54
      */
     public enum Result {
-        /** Router has no family option. */
+        /** <p>Router has no family option. */
         NO_FAMILY,
-        /** Router has a family name but no key and no stored certificate. */
+        /** <p>Router has a family name but no key and no stored certificate. */
         NO_KEY,
-        /** Router has a family name but no signature. */
+        /** <p>Router has a family name but no signature. */
         NO_SIG,
-        /** Family name changed since last verification. */
+        /** <p>Family name changed since last verification. */
         NAME_CHANGED,
-        /** Signature changed since last verification, will re-verify. */
+        /** <p>Signature changed since last verification, will re-verify. */
         SIG_CHANGED,
-        /** Signature could not be decoded. */
+        /** <p>Signature could not be decoded. */
         INVALID_SIG,
-        /** Signature type is not available on this router. */
+        /** <p>Signature type is not available on this router. */
         UNSUPPORTED_SIG,
-        /** Key in the router info could not be decoded. */
+        /** <p>Key in the router info could not be decoded. */
         BAD_KEY,
-        /** Signature verification failed. */
+        /** <p>Signature verification failed. */
         BAD_SIG,
-        /** Verified with a key in the router info. */
+        /** <p>Verified with a key in the router info. */
         RI_KEY,
-        /** Verified with a stored certificate. */
+        /** <p>Verified with a stored certificate. */
         STORED_KEY,
     }
 
     /**
-     * Cached name/sig/result.
+     * <p>Cached name/sig/result.
      *
      * @since 0.9.54
      */
     private static class Verified {
-        /** The family name. */
+        /** <p>The family name. */
         public final String name;
-        /** The family signature. */
+        /** <p>The family signature. */
         public final String sig;
-        /** The verification result. */
+        /** <p>The verification result. */
         public final Result result;
         /**
-         * Stores the family name, signature, and verification result.
+         * <p>Stores the family name, signature, and verification result.
          *
          * @param n family name
          * @param s signature string
@@ -337,7 +337,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Verify the family signature in a RouterInfo.
+     * <p>Verify the family signature in a RouterInfo.
      * This requires a family key in the RI,
      * or a certificate file for the family
      * in certificates/family.
@@ -356,7 +356,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Verify the family in a RouterInfo matches ours and the signature is good.
+     * <p>Verify the family in a RouterInfo matches ours and the signature is good.
      * Returns false if we don't have a family and sig, or they don't.
      * Returns false for ourselves.
      *
@@ -387,7 +387,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Verify the family in a RouterInfo, name already retrieved.
+     * <p>Verify the family in a RouterInfo, name already retrieved.
      *
      * @param ri the router whose family signature is checked
      * @param name the family name already read from the router, compared with the cached one
@@ -518,7 +518,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Verify the family keystore can be opened and its aliases used.
+     * <p>Verify the family keystore can be opened and its aliases used.
      * Succeeds if it exists and we have a password, or it was created successfully.
      *
      * @param ks the keystore file to check, created when it does not exist
@@ -553,7 +553,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Call out to keytool to create a new keystore with a keypair in it.
+     * <p>Call out to keytool to create a new keystore with a keypair in it.
      * Trying to do this programatically is a nightmare, requiring either BouncyCastle
      * libs or using proprietary Sun libs, and it's a huge mess.
      * If successful, stores the keystore password and key password in {@code router.config}.
@@ -593,7 +593,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Save the public key certificate
+     * <p>Save the public key certificate
      * so the clients can get to it.
      *
      * @param cert the family's certificate to write into the certificate directory
@@ -619,7 +619,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Save the CRL just in case.
+     * <p>Save the CRL just in case.
      *
      * @param ksdir parent of directory to save in
      * @param crl the certificate revocation list to write out
@@ -645,7 +645,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Load all the certs.
+     * <p>Load all the certs.
      *
      * @since 0.9.54
      */
@@ -672,7 +672,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Load a public key from a cert.
+     * <p>Load a public key from a cert.
      *
      * @param file the certificate file to read
      * @return null on all errors
@@ -690,7 +690,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * Load the private key for this family from the keystore.
+     * <p>Load the private key for this family from the keystore.
      *
      * @param ks the keystore to read the family key from
      * @return non-null, throws on all errors
@@ -720,7 +720,7 @@ public class FamilyKeyCrypto {
     }
 
     /**
-     * CLI entry point for manual family key operations.
+     * <p>CLI entry point for manual family key operations.
      * @param args the keystore file to create, followed by the family name to issue the keys under
      * @since 0.9.36
      */

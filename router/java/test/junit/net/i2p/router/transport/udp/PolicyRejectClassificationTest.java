@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.router.networkdb.kademlia.RouterInfoPolicyException;
 
 /**
- * Telling a netdb policy rejection apart from a malformed SessionConfirmed.
+ * <p>Telling a netdb policy rejection apart from a malformed SessionConfirmed.
  *
  * <p>Both arrive at the same catch, and the catch charges the peer a bad packet
  * and logs it as corrupt. A live router held 54,511 suppressed rows behind that
@@ -29,11 +29,11 @@ import net.i2p.router.networkdb.kademlia.RouterInfoPolicyException;
  */
 public class PolicyRejectClassificationTest {
 
-    /** Holds no state; each case builds its own exception chain. */
+    /** <p>Holds no state; each case builds its own exception chain. */
     public PolicyRejectClassificationTest() {}
 
     /**
-     * The chain a store rejection actually travels: the netdb throws it, gotRI()
+     * <p>The chain a store rejection actually travels: the netdb throws it, gotRI()
      * wraps it in an RIException, processPayload() wraps that in a
      * GeneralSecurityException after sending the termination, and the inbound
      * state wraps that in the RuntimeException this catch sees.
@@ -50,7 +50,7 @@ public class PolicyRejectClassificationTest {
         return new RuntimeException(gse);
     }
 
-    /** A rejection the netdb raises directly is recognised. */
+    /** <p>A rejection the netdb raises directly is recognised. */
     @Test
     public void directPolicyRejectionIsRecognized() {
         assertTrue(EstablishmentManager.isLocalPolicyReject(
@@ -58,7 +58,7 @@ public class PolicyRejectClassificationTest {
     }
 
     /**
-     * The real four-deep chain is recognised. The rejection is two wraps down
+     * <p>The real four-deep chain is recognised. The rejection is two wraps down
      * from the exception the catch holds, so a check that only looked at the
      * thrown type would miss every one of them.
      */
@@ -68,7 +68,7 @@ public class PolicyRejectClassificationTest {
     }
 
     /**
-     * Every reason seen in one router's log is covered, and the wider set the
+     * <p>Every reason seen in one router's log is covered, and the wider set the
      * netdb can return beside them. The nine behind the corrupt-confirm catch
      * were LU 127, PU 33, OUG 20, XfU 13, OU 8, XU 6, PUG, XG and NU; an
      * allowlist naming two of those covered 128 of the 211 events.
@@ -95,7 +95,7 @@ public class PolicyRejectClassificationTest {
     }
 
     /**
-     * The same words in a plain IllegalArgumentException are not a policy
+     * <p>The same words in a plain IllegalArgumentException are not a policy
      * rejection. Matching text was the alternative, and it reads a defect the
      * netdb reported without the policy marker as if it were policy.
      */
@@ -106,7 +106,7 @@ public class PolicyRejectClassificationTest {
     }
 
     /**
-     * A defect in the RouterInfo the peer sent - a signature that does not
+     * <p>A defect in the RouterInfo the peer sent - a signature that does not
      * verify - is still the peer's fault and still gets its strike.
      */
     @Test
@@ -117,7 +117,7 @@ public class PolicyRejectClassificationTest {
                 new IllegalArgumentException("RouterInfo Hash collision")));
     }
 
-    /** A handshake failure with no netdb in it is not a policy rejection. */
+    /** <p>A handshake failure with no netdb in it is not a policy rejection. */
     @Test
     public void ordinaryHandshakeFailureIsNotAPolicyRejection() {
         assertFalse(EstablishmentManager.isLocalPolicyReject(
@@ -126,14 +126,14 @@ public class PolicyRejectClassificationTest {
                 new RuntimeException(new GeneralSecurityException("Connection ID mismatch"))));
     }
 
-    /** No exception at all is not a policy rejection. */
+    /** <p>No exception at all is not a policy rejection. */
     @Test
     public void nullIsNotAPolicyRejection() {
         assertFalse(EstablishmentManager.isLocalPolicyReject(null));
     }
 
     /**
-     * A Throwable is its own cause until one is set, so the walk must stop
+     * <p>A Throwable is its own cause until one is set, so the walk must stop
      * instead of spinning. This one terminates, which is the whole assertion.
      */
     @Test
@@ -145,7 +145,7 @@ public class PolicyRejectClassificationTest {
         assertFalse(EstablishmentManager.isLocalPolicyReject(loop));
     }
 
-    /** The rejection can sit under any number of wrappers. */
+    /** <p>The rejection can sit under any number of wrappers. */
     @Test
     public void deeplyNestedPolicyRejectionIsRecognized() {
         Throwable t = new RouterInfoPolicyException("Invalid NetDbStore attempt - XG Router");

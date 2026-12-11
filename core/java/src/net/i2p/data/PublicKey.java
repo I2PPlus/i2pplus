@@ -15,7 +15,7 @@ import java.io.InputStream;
 import java.util.Arrays;
 
 /**
- * Cryptographic public key for asymmetric encryption in I2P.
+ * <p>Cryptographic public key for asymmetric encryption in I2P.
  * <p>PublicKey provides the encryption component of I2P's asymmetric cryptography:</p>
  * <ul>
  * <li><strong>Default Algorithm:</strong> ElGamal 2048-bit (256 bytes)</li>
@@ -78,26 +78,26 @@ import java.util.Arrays;
  *
  */
 public class PublicKey extends SimpleDataStructure {
-    /** Type assumed when a key names none. */
+    /** <p>Type assumed when a key names none. */
     private static final EncType DEF_TYPE = EncType.ELGAMAL_2048;
-    /** Default key size in bytes (256 for ElGamal). */
+    /** <p>Default key size in bytes (256 for ElGamal). */
     public static final int KEYSIZE_BYTES = DEF_TYPE.getPubkeyLen();
     /**
-     * Shared result for the no-padding case. Zero-length arrays cannot be
+     * <p>Shared result for the no-padding case. Zero-length arrays cannot be
      * mutated, so a single instance may be handed to every caller.
      */
     private static final byte[] EMPTY = new byte[0];
-    /** Keys held in the shared cache. */
+    /** <p>Keys held in the shared cache. */
     private static final int CACHE_SIZE = 1024;
-    /** Shared cache of parsed keys. */
+    /** <p>Shared cache of parsed keys. */
     private static final SDSCache<PublicKey> _cache = new SDSCache<>(PublicKey.class, KEYSIZE_BYTES, CACHE_SIZE);
-    /** The encryption type of this key. */
+    /** <p>The encryption type of this key. */
     private final EncType _type;
-    /** The type number when the type is not known. */
+    /** <p>The type number when the type is not known. */
     private final int _unknownTypeCode;
 
     /**
-     * Pull from cache or return new.
+     * <p>Pull from cache or return new.
      * ELGAMAL_2048 only!
      * Deprecated - used only by deprecated {@code Destination.readBytes(}data, off).
      *
@@ -111,7 +111,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Pull from cache or return new.
+     * <p>Pull from cache or return new.
      * ELGAMAL_2048 only!
      *
      * @param in the input stream
@@ -123,13 +123,13 @@ public class PublicKey extends SimpleDataStructure {
         return _cache.get(in);
     }
 
-    /** Creates a new PublicKey with the default ElGamal type. */
+    /** <p>Creates a new PublicKey with the default ElGamal type. */
     public PublicKey() {
         this(DEF_TYPE);
     }
 
     /**
-     * New public key with the given encryption type.
+     * <p>New public key with the given encryption type.
      * @param type if null, type is unknown
      * @since 0.9.38
      */
@@ -140,7 +140,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Public key from raw key data.
+     * <p>Public key from raw key data.
      * @param data must be non-null
      */
     public PublicKey(byte[] data) {
@@ -148,7 +148,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * New public key with the given encryption type and raw key data.
+     * <p>New public key with the given encryption type and raw key data.
      * @param type if null, type is unknown
      * @param data must be non-null
      * @since 0.9.38
@@ -162,7 +162,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Unknown type only.
+     * <p>Unknown type only.
      *
      * @param typeCode must not match a known type. 1-255
      * @param data must be non-null
@@ -181,7 +181,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Public key from a string of base64 data. ElGamal only.
+     * <p>Public key from a string of base64 data. ElGamal only.
      *
      * @param base64Data a string of base64 data (the output of .toBase64() called
      *                   on a prior instance of PublicKey
@@ -192,7 +192,7 @@ public class PublicKey extends SimpleDataStructure {
         fromBase64(base64Data);
     }
 
-    /** Key length in bytes, determined by the encryption type. */
+    /** <p>Key length in bytes, determined by the encryption type. */
     @Override
     public int length() {
         if (_type != null) {
@@ -205,7 +205,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Encryption type of this public key.
+     * <p>Encryption type of this public key.
      *
      * @return null if unknown
      * @since 0.9.38
@@ -215,7 +215,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Type code for unknown encryption types.
+     * <p>Type code for unknown encryption types.
      * <p>
      * Only valid if {@link #getType()} returns null.
      *
@@ -227,7 +227,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Up-convert this from an untyped (type 0) PK to a typed PK based on the Key Cert given.
+     * <p>Up-convert this from an untyped (type 0) PK to a typed PK based on the Key Cert given.
      * The type of the returned key will be null if the kcert sigtype is null.
      *
      * @param kcert the key certificate
@@ -264,7 +264,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Padding portion of this (type 0) PK based on the Key Cert type given,
+     * <p>Padding portion of this (type 0) PK based on the Key Cert type given,
      * if any.
      *
      * @param kcert the key certificate
@@ -295,7 +295,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Clears the public key cache.
+     * <p>Clears the public key cache.
      *
      * @since 0.9.17
      */
@@ -304,7 +304,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * The key as eight characters of its Base 64, the form a log line names a key
+     * <p>The key as eight characters of its Base 64, the form a log line names a key
      * by. Enough to match one key across lines and to see that two keys differ;
      * the whole key - 344 characters for an ElGamal one - is unreadable there and
      * is not what a reader greps for.
@@ -324,7 +324,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * String representation showing type and data size.
+     * <p>String representation showing type and data size.
      *
      * @since 0.9.38
      */
@@ -347,7 +347,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Hash code combining the type and data.
+     * <p>Hash code combining the type and data.
      *
      * @since 0.9.42
      */
@@ -357,7 +357,7 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
-     * Compares this public key with another object for equality.
+     * <p>Compares this public key with another object for equality.
      *
      * @since 0.9.42
      */

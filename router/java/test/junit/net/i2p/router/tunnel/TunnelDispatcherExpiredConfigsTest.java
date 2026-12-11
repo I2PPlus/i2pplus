@@ -13,7 +13,7 @@ import net.i2p.router.Router;
 import org.junit.Test;
 
 /**
- * Which queued participating tunnels the LeaveTunnel job retires. The queue is
+ * <p>Which queued participating tunnels the LeaveTunnel job retires. The queue is
  * filled in join order, but the job used to stop at the first entry that had not
  * expired, on the assumption it was sorted by expiration. It never was, so every
  * expired entry behind a live head waited for that head's own expiration - up to
@@ -23,13 +23,13 @@ import org.junit.Test;
  */
 public class TunnelDispatcherExpiredConfigsTest {
 
-    /** The dispatcher's private expiry fudge, rebuilt from the public constant. */
+    /** <p>The dispatcher's private expiry fudge, rebuilt from the public constant. */
     private static final long FUDGE = (3 * Router.CLOCK_FUDGE_FACTOR / 2) + 1000;
     private static final long NOW = 10_000_000L;
     private static final long MIN = 60 * 1000L;
 
     /**
-     * A config clearly past expiration plus the fudge.
+     * <p>A config clearly past expiration plus the fudge.
      *
      * @return a HopConfig expiring FUDGE plus one minute before NOW, so the
      *         LeaveTunnel job must retire it
@@ -39,7 +39,7 @@ public class TunnelDispatcherExpiredConfigsTest {
     }
 
     /**
-     * A config clearly inside the fudge window, so still live.
+     * <p>A config clearly inside the fudge window, so still live.
      *
      * @return a HopConfig expiring one minute after NOW, so the job leaves it
      *         queued
@@ -60,19 +60,19 @@ public class TunnelDispatcherExpiredConfigsTest {
         return q;
     }
 
-    /** Nothing queued, nothing to retire. */
+    /** <p>Nothing queued, nothing to retire. */
     @Test
     public void testEmptyQueue() {
         assertTrue(TunnelDispatcher.expiredConfigs(new ConcurrentLinkedQueue<HopConfig>(), NOW).isEmpty());
     }
 
-    /** A live tunnel is not retired. */
+    /** <p>A live tunnel is not retired. */
     @Test
     public void testLiveTunnelNotRetired() {
         assertTrue(TunnelDispatcher.expiredConfigs(queue(live()), NOW).isEmpty());
     }
 
-    /** An expired tunnel is retired. */
+    /** <p>An expired tunnel is retired. */
     @Test
     public void testExpiredTunnelRetired() {
         HopConfig dead = dead();
@@ -82,7 +82,7 @@ public class TunnelDispatcherExpiredConfigsTest {
     }
 
     /**
-     * The head-of-line bug: a live head used to stop the scan, so the two expired
+     * <p>The head-of-line bug: a live head used to stop the scan, so the two expired
      * tunnels behind it were never retired until the head itself expired.
      */
     @Test
@@ -97,7 +97,7 @@ public class TunnelDispatcherExpiredConfigsTest {
         assertSame(dead2, rv.get(1));
     }
 
-    /** Alternating live and expired: every expired one is found. */
+    /** <p>Alternating live and expired: every expired one is found. */
     @Test
     public void testAlternatingOrder() {
         HopConfig a = cfg(NOW - FUDGE - 1000L);
@@ -112,7 +112,7 @@ public class TunnelDispatcherExpiredConfigsTest {
         assertSame(e, rv.get(2));
     }
 
-    /** Queue order is preserved, so the removals stay predictable. */
+    /** <p>Queue order is preserved, so the removals stay predictable. */
     @Test
     public void testJoinOrderPreserved() {
         HopConfig first = cfg(NOW - FUDGE - 100 * MIN);
@@ -126,7 +126,7 @@ public class TunnelDispatcherExpiredConfigsTest {
     }
 
     /**
-     * The fudge boundary: expiring exactly fudge ago is not yet retired, one
+     * <p>The fudge boundary: expiring exactly fudge ago is not yet retired, one
      * millisecond later is.
      */
     @Test
@@ -139,7 +139,7 @@ public class TunnelDispatcherExpiredConfigsTest {
         assertSame(pastEdge, rv.get(0));
     }
 
-    /** A large queue is scanned in full, not just its head. */
+    /** <p>A large queue is scanned in full, not just its head. */
     @Test
     public void testLargeQueueScannedFully() {
         ConcurrentLinkedQueue<HopConfig> q = new ConcurrentLinkedQueue<>();

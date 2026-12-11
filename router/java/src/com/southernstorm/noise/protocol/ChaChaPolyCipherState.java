@@ -7,30 +7,30 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.ShortBufferException;
 
 /**
- * Implements the ChaChaPoly cipher for Noise.
+ * <p>Implements the ChaChaPoly cipher for Noise.
  */
 public class ChaChaPolyCipherState implements CipherState {
 
-    /** The Poly1305 MAC calculator. */
+    /** <p>The Poly1305 MAC calculator. */
     private final Poly1305 poly;
-    /** Scratch words for the ChaCha20 block. */
+    /** <p>Scratch words for the ChaCha20 block. */
     private final int[] input;
-    /** Output words of the ChaCha20 block. */
+    /** <p>Output words of the ChaCha20 block. */
     private final int[] output;
-    /** The one-time key for the MAC. */
+    /** <p>The one-time key for the MAC. */
     private final byte[] polyKey;
-    /** The nonce counter. */
+    /** <p>The nonce counter. */
     private long n;
-    /** True once a key has been set. */
+    /** <p>True once a key has been set. */
     private boolean haskey;
-    /** Copy of the initial key, debug only. */
+    /** <p>Copy of the initial key, debug only. */
     private byte[] initialKey;
 
-    /** Switch for the key-dump debug logs. */
+    /** <p>Switch for the key-dump debug logs. */
     private static final boolean DEBUG = false;
 
     /**
-     * Constructs a new cipher state for the "ChaChaPoly" algorithm.
+     * <p>Constructs a new cipher state for the "ChaChaPoly" algorithm.
      */
     public ChaChaPolyCipherState() {
         poly = new Poly1305();
@@ -42,7 +42,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * Copy constructor for cloning.
+     * <p>Copy constructor for cloning.
      *
      * @param o the cipher state to copy
      * @throws CloneNotSupportedException if cloning is not supported
@@ -95,7 +95,7 @@ public class ChaChaPolyCipherState implements CipherState {
     public boolean hasKey() {return haskey;}
 
     /**
-     * Set up to encrypt or decrypt the next packet.
+     * <p>Set up to encrypt or decrypt the next packet.
      * I2P add off/len
      *
      * @param ad The associated data for the packet.
@@ -119,7 +119,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * Puts a 64-bit integer into a buffer in little-endian order.
+     * <p>Puts a 64-bit integer into a buffer in little-endian order.
      *
      * @param output The output buffer.
      * @param offset The offset into the output buffer.
@@ -138,7 +138,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * Finishes up the authentication tag for a packet.
+     * <p>Finishes up the authentication tag for a packet.
      * I2P changed ad to adLength; ad data not used here
      *
      * @param adLength The length of the associated data, 0 if none.
@@ -154,7 +154,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * Encrypts or decrypts a buffer of bytes for the active packet.
+     * <p>Encrypts or decrypts a buffer of bytes for the active packet.
      *
      * @param plaintext The plaintext data to be encrypted.
      * @param plaintextOffset The offset to the first plaintext byte.
@@ -163,7 +163,7 @@ public class ChaChaPolyCipherState implements CipherState {
      * @param length The number of bytes to encrypt.
      */
     /**
-     * Whether an offset and a length address bytes that exist in the buffer.
+     * <p>Whether an offset and a length address bytes that exist in the buffer.
      * <p>
      * Checked before {@link #setup} runs. setup() rewrites the nonce schedule and
      * derives the one-time MAC key, so a range that only fails inside it has
@@ -181,7 +181,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * The associated-data range, checked the same way. A null ad means no
+     * <p>The associated-data range, checked the same way. A null ad means no
      * associated data, which is only consistent with a length of zero.
      *
      * @param ad the buffer, null for no associated data
@@ -198,7 +198,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * XOR the plaintext against the ChaCha20 keystream, one 64-byte block at a
+     * <p>XOR the plaintext against the ChaCha20 keystream, one 64-byte block at a
      * time, advancing the block counter after each block. No Poly1305 tag is
      * produced here - the caller authenticates what this returns.
      *
@@ -229,7 +229,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * I2P
+     * <p>I2P
      * @since 0.9.54
      */
     @Override
@@ -272,7 +272,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * I2P
+     * <p>I2P
      * @since 0.9.54
      */
     @Override
@@ -323,7 +323,7 @@ public class ChaChaPolyCipherState implements CipherState {
     public void setNonce(long nonce) {n = nonce;}
 
     /**
-     * I2P
+     * <p>I2P
      * @since 0.9.44
      */
     @Override
@@ -332,7 +332,7 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * I2P debug
+     * <p>I2P debug
      */
     @Override
     public String toString() {

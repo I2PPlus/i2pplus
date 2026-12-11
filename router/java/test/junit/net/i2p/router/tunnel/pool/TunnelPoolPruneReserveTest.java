@@ -13,7 +13,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelTestStatus;
 
 /**
- * Decision tests for the prune pass that retires a client pool's non-GOOD
+ * <p>Decision tests for the prune pass that retires a client pool's non-GOOD
  * tunnels: {@link TunnelPool#isPrunableNonGood},
  * {@link TunnelPool#isRetestRecoverable},
  * {@link TunnelPool#computeNonGoodReserve} and
@@ -33,16 +33,16 @@ import net.i2p.router.TunnelTestStatus;
  */
 public class TunnelPoolPruneReserveTest {
 
-    /** One past the reserve's zombie bar (TunnelPool.MAX_RESERVE_FAILURES). */
+    /** <p>One past the reserve's zombie bar (TunnelPool.MAX_RESERVE_FAILURES). */
     private static final int ZOMBIE_FAILURES = 6;
 
     /**
-     * Runs the prune-reserve cases; it holds no state between them.
+     * <p>Runs the prune-reserve cases; it holds no state between them.
      */
     public TunnelPoolPruneReserveTest() {}
 
     /**
-     * A tunnel with the given test facts.
+     * <p>A tunnel with the given test facts.
      *
      * @param status the test status to report
      * @param failed what getTunnelFailed() answers
@@ -58,7 +58,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * A tunnel that failed test rounds the ordinary way: not hard-failed, no
+     * <p>A tunnel that failed test rounds the ordinary way: not hard-failed, no
      * send failures of its own.
      *
      * @param status the test status to report
@@ -69,7 +69,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * A tunnel with a test round on the wire keeps its slot in either kind of
+     * <p>A tunnel with a test round on the wire keeps its slot in either kind of
      * pool, even one already marked failed — the reply is already coming back.
      */
     @Test
@@ -80,13 +80,13 @@ public class TunnelPoolPruneReserveTest {
         assertFalse(TunnelPool.isPrunableNonGood(tunnel(TunnelTestStatus.TESTING, true, 0), false));
     }
 
-    /** An untested tunnel is the test pass's business, not the prune pass's. */
+    /** <p>An untested tunnel is the test pass's business, not the prune pass's. */
     @Test
     public void testUntestedTunnelIsLeftForTheTestPass() {
         assertFalse(TunnelPool.isPrunableNonGood(testTunnel(TunnelTestStatus.UNTESTED), false));
     }
 
-    /** A GOOD tunnel is never a prune candidate. */
+    /** <p>A GOOD tunnel is never a prune candidate. */
     @Test
     public void testGoodTunnelIsNeverPrunable() {
         assertFalse(TunnelPool.isPrunableNonGood(testTunnel(TunnelTestStatus.GOOD), false));
@@ -94,7 +94,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * Dead tunnels — three failed test rounds, or a retirement mark from the
+     * <p>Dead tunnels — three failed test rounds, or a retirement mark from the
      * early-expiry gate — leave either kind of pool.  A tunnel the dispatcher
      * gave up on while its tests still pass is different: a server pool keeps
      * it to the end because the LeaseSet already propagated to peers still
@@ -114,7 +114,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * A server pool keeps FAILING for the LeaseSet propagation window; a
+     * <p>A server pool keeps FAILING for the LeaseSet propagation window; a
      * client pool has no propagated LeaseSet, so its reserve, not the
      * predicate, decides whether the tunnel survives.
      */
@@ -125,7 +125,7 @@ public class TunnelPoolPruneReserveTest {
         assertTrue(TunnelPool.isPrunableNonGood(failing, false));
     }
 
-    /** Only a FAILING tunnel can be brought back by a retest. */
+    /** <p>Only a FAILING tunnel can be brought back by a retest. */
     @Test
     public void testOnlyFailingTunnelsAreRetestRecoverable() {
         assertTrue(TunnelPool.isRetestRecoverable(testTunnel(TunnelTestStatus.FAILING)));
@@ -140,7 +140,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * A FAILING tunnel that is hard-failed, or one already carrying zombie
+     * <p>A FAILING tunnel that is hard-failed, or one already carrying zombie
      * send failures, is not worth a retest slot.
      */
     @Test
@@ -153,7 +153,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * A client pool short of its target fills the deficit with FAILING
+     * <p>A client pool short of its target fills the deficit with FAILING
      * tunnels instead of trading them for coin-flip rebuilds.
      */
     @Test
@@ -164,7 +164,7 @@ public class TunnelPoolPruneReserveTest {
         assertEquals(2, TunnelPool.computeNonGoodReserve(candidates, 2, 4, false));
     }
 
-    /** Dead tunnels are never a client pool's reserve. */
+    /** <p>Dead tunnels are never a client pool's reserve. */
     @Test
     public void testClientPoolReservesNothingForDeadTunnels() {
         List<TunnelInfo> candidates = new ArrayList<>(Arrays.asList(testTunnel(TunnelTestStatus.FAILED),
@@ -173,7 +173,7 @@ public class TunnelPoolPruneReserveTest {
         assertEquals(0, TunnelPool.computeNonGoodReserve(candidates, 1, 4, false));
     }
 
-    /** At target there is no deficit to fill, so the FAILING tunnels go. */
+    /** <p>At target there is no deficit to fill, so the FAILING tunnels go. */
     @Test
     public void testClientPoolAtTargetReservesNothing() {
         List<TunnelInfo> candidates = new ArrayList<>(Arrays.asList(testTunnel(TunnelTestStatus.FAILING),
@@ -181,7 +181,7 @@ public class TunnelPoolPruneReserveTest {
         assertEquals(0, TunnelPool.computeNonGoodReserve(candidates, 4, 4, false));
     }
 
-    /** A zombie FAILING tunnel is not reserved even by a starving pool. */
+    /** <p>A zombie FAILING tunnel is not reserved even by a starving pool. */
     @Test
     public void testClientPoolReserveIgnoresZombies() {
         List<TunnelInfo> candidates = new ArrayList<>(Arrays.asList(
@@ -191,7 +191,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * A publishing pool keeps its LeaseSet fallback: with no GOOD tunnels the
+     * <p>A publishing pool keeps its LeaseSet fallback: with no GOOD tunnels the
      * published LeaseSet still needs leases, and with GOOD ones it keeps only
      * the deficit.
      */
@@ -204,7 +204,7 @@ public class TunnelPoolPruneReserveTest {
         assertEquals(2, TunnelPool.computeNonGoodReserve(candidates, 2, 4, true));
     }
 
-    /** Zombie fallback tunnels are dropped from a publishing pool too. */
+    /** <p>Zombie fallback tunnels are dropped from a publishing pool too. */
     @Test
     public void testPublishingPoolNeverReservesZombies() {
         List<TunnelInfo> candidates = new ArrayList<>(Arrays.asList(
@@ -214,7 +214,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * Given one slot, the reserve keeps the tunnel a retest can restore rather
+     * <p>Given one slot, the reserve keeps the tunnel a retest can restore rather
      * than a FAILED or early-expired one.
      */
     @Test
@@ -229,7 +229,7 @@ public class TunnelPoolPruneReserveTest {
     }
 
     /**
-     * When the reserve has to shrink inside one rank, the tunnel with the
+     * <p>When the reserve has to shrink inside one rank, the tunnel with the
      * fewest send failures is the one kept — the ordering that used to key on
      * failure count alone kept the zombie and retired the healthy tunnel.
      */
@@ -243,7 +243,7 @@ public class TunnelPoolPruneReserveTest {
         assertSame(healthy, kept.get(0));
     }
 
-    /** Reserving every candidate removes nothing. */
+    /** <p>Reserving every candidate removes nothing. */
     @Test
     public void testReserveOfEveryCandidateKeepsThemAll() {
         List<TunnelInfo> candidates = new ArrayList<>(Arrays.asList(testTunnel(TunnelTestStatus.FAILED),

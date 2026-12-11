@@ -10,7 +10,7 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.upnp.device.*;
 
 /**
- * Represents a UPnP event subscription request.
+ * <p>Represents a UPnP event subscription request.
  *
  * <p>This class extends HTTPRequest to handle GENA (General Event Notification Architecture)
  * subscription requests for UPnP event notifications. It manages the subscription process including
@@ -37,14 +37,14 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Create an empty subscription request with no content body.
+     * <p>Create an empty subscription request with no content body.
      */
     public SubscriptionRequest() {
         setContentLength(0);
     }
 
     /**
-     * Copy the method, URI and headers of an existing HTTP request.
+     * <p>Copy the method, URI and headers of an existing HTTP request.
      *
      * @param httpReq the request to copy this one's request line and headers from
      */
@@ -58,7 +58,7 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the service the subscription targets.
+     * <p>Sets the service the subscription targets.
      *
      * @param service the service being subscribed to
      */
@@ -95,7 +95,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Turn this request into an initial SUBSCRIBE for the given service.
+     * <p>Turn this request into an initial SUBSCRIBE for the given service.
      *
      * @param service the service to subscribe to, supplying the event URL and host
      * @param callback the event callback URL in angle brackets, where NOTIFYs go
@@ -110,7 +110,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Turn this request into a renewal of an existing subscription.
+     * <p>Turn this request into a renewal of an existing subscription.
      *
      * @param service the service holding the subscription, supplying the event URL
      * @param uuid the subscription ID of the subscription being renewed
@@ -124,7 +124,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Turn this request into an UNSUBSCRIBE, using the service's current
+     * <p>Turn this request into an UNSUBSCRIBE, using the service's current
      * subscription ID.
      *
      * @param service the service to cancel for, supplying the event URL and SID
@@ -140,7 +140,7 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Set the NT (notification type) header.
+     * <p>Set the NT (notification type) header.
      *
      * @param value the notification type, e.g. upnp:event for a subscription
      */
@@ -149,7 +149,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Get the NT (notification type) header value.
+     * <p>Get the NT (notification type) header value.
      *
      * @return the notification type, or null if the header is not set
      */
@@ -158,7 +158,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Test whether an NT header is present and non-empty.
+     * <p>Test whether an NT header is present and non-empty.
      *
      * @return true if a notification type has been set
      */
@@ -172,11 +172,11 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     private static final String CALLBACK_START_WITH = "<";
-    /** Character a callback URL ends with. */
+    /** <p>Character a callback URL ends with. */
     private static final String CALLBACK_END_WITH = ">";
 
     /**
-     * Set the CALLBACK header, enclosing the value in angle brackets.
+     * <p>Set the CALLBACK header, enclosing the value in angle brackets.
      *
      * @param value the event callback URL where NOTIFY requests are delivered
      */
@@ -185,7 +185,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Get the CALLBACK header value with the angle brackets stripped.
+     * <p>Get the CALLBACK header value with the angle brackets stripped.
      *
      * @return the event callback URL, or null if the header is not set
      */
@@ -194,7 +194,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Test whether a CALLBACK header is present and non-empty.
+     * <p>Test whether a CALLBACK header is present and non-empty.
      *
      * @return true if an event callback URL has been set
      */
@@ -208,7 +208,7 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Set the SID header from a bare subscription ID.
+     * <p>Set the SID header from a bare subscription ID.
      *
      * @param id the subscription ID to record in the header
      */
@@ -217,7 +217,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Get the subscription ID from the SID header, dropping the uuid: prefix.
+     * <p>Get the subscription ID from the SID header, dropping the uuid: prefix.
      *
      * @return the bare subscription ID, or an empty string if the header is
      *         unset or carries no SID
@@ -229,7 +229,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Test whether a SID header is present and non-empty.
+     * <p>Test whether a SID header is present and non-empty.
      *
      * @return true if a subscription ID has been set
      */
@@ -243,7 +243,7 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Set the TIMEOUT header naming the subscription duration.
+     * <p>Set the TIMEOUT header naming the subscription duration.
      *
      * @param value the subscription duration in seconds
      */
@@ -252,7 +252,7 @@ public class SubscriptionRequest extends HTTPRequest {
     }
 
     /**
-     * Get the subscription duration from the TIMEOUT header.
+     * <p>Get the subscription duration from the TIMEOUT header.
      *
      * @return the subscription duration in seconds, or 0 if the header is unset
      */
@@ -265,7 +265,7 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Send this request and read the reply as a subscription response.
+     * <p>Send this request and read the reply as a subscription response.
      *
      * @param subRes the response object to populate from the reply
      */
@@ -278,7 +278,7 @@ public class SubscriptionRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Send this request to its host and port and wrap the reply.
+     * <p>Send this request to its host and port and wrap the reply.
      *
      * @return the reply wrapped as a subscription response, never null
      */

@@ -16,7 +16,7 @@ import net.i2p.util.Translate;
 import org.eclipse.jetty.server.Server;
 
 /**
- * Common servlet for errors
+ * <p>Common servlet for errors
  * This is intended for webapps and local plugins.
  * It is not appropriate for eepsites or remotely-accessible plugins,
  * as it uses local console resources.
@@ -41,37 +41,37 @@ import org.eclipse.jetty.server.Server;
  */
 public class ErrorServlet extends HttpServlet {
 
-    /** Fixed id, the servlet is never serialized across versions. */
+    /** <p>Fixed id, the servlet is never serialized across versions. */
     private static final long serialVersionUID = 99356750L;
-    /** The context */
+    /** <p>The context */
     private final I2PAppContext _context;
-    /** Console bundle name */
+    /** <p>Console bundle name */
     private static final String CONSOLE_BUNDLE_NAME = "net.i2p.router.web.messages";
-    /** Theme property name */
+    /** <p>Theme property name */
     private static final String PROP_THEME_NAME = "routerconsole.theme";
-    /** Default theme */
+    /** <p>Default theme */
     private static final String DEFAULT_THEME = "dark";
-    /** Base theme path */
+    /** <p>Base theme path */
     private static final String BASE_THEME_PATH = "/themes/console/";
-    /** Default icon */
+    /** <p>Default icon */
     private static final String DEFAULT_ICO = "images/favicon.svg";
-    /** Default CSS */
+    /** <p>Default CSS */
     private static final String DEFAULT_CSS = "console.css";
-    /** Proxy CSS */
+    /** <p>Proxy CSS */
     private static final String PROXY_CSS = "proxy.css";
-    /** to be added to head */
+    /** <p>to be added to head */
     private final String _icoPath = BASE_THEME_PATH + DEFAULT_ICO;
-    /** The CSS path */
+    /** <p>The CSS path */
     private String _cssPath;
-    /** for webapp translation */
+    /** <p>for webapp translation */
     private String _webappName;
-    /** The bundle name */
+    /** <p>The bundle name */
     private String _bundleName;
-    /** The default bundle */
+    /** <p>The default bundle */
     private String _defaultBundle;
 
     /**
-     * Servlet for rendering error pages in webapps and plugins.
+     * <p>Servlet for rendering error pages in webapps and plugins.
      */
     public ErrorServlet() {
         super();
@@ -79,7 +79,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Load CSS path, webapp name, and bundle from init parameters.
+     * <p>Load CSS path, webapp name, and bundle from init parameters.
      */
     @Override
     public void init() throws ServletException {
@@ -96,7 +96,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Handle GET request and render error page HTML.
+     * <p>Handle GET request and render error page HTML.
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -166,7 +166,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Needed if the errored page was a POST
+     * <p>Needed if the errored page was a POST
      * @since 0.9.35
      */
     @Override
@@ -175,7 +175,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Override for specific cases.
+     * <p>Override for specific cases.
      * This supports 403, 404, and 500+.
      * Output HTML that goes inside the div.
      *
@@ -194,7 +194,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Links the theme's stylesheet into the error page.
+     * <p>Links the theme's stylesheet into the error page.
      *
      * @param out where the page is written
      * @param themePath path of the active theme
@@ -205,7 +205,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Writes the not-found error page.
+     * <p>Writes the not-found error page.
      *
      * @param out where the page is written
      * @param errorURI the address that was not found
@@ -217,7 +217,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Writes the internal error page.
+     * <p>Writes the internal error page.
      *
      * @param out where the page is written
      * @param errorCode the HTTP status to show
@@ -251,7 +251,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Writes the method-not-supported page.
+     * <p>Writes the method-not-supported page.
      *
      * @param out where the page is written
      * @param errorCode the HTTP status to show
@@ -261,7 +261,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Formats a stack trace with the paths stripped.
+     * <p>Formats a stack trace with the paths stripped.
      *
      * @param errorCause the exception to format
      * @return the trace to show, null if there is none
@@ -280,7 +280,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Writes the router version block of the error page.
+     * <p>Writes the router version block of the error page.
      *
      * @param out where the page is written
      */
@@ -306,7 +306,7 @@ public class ErrorServlet extends HttpServlet {
     }
 
     /**
-     * Translate a string using the webapp bundle.
+     * <p>Translate a string using the webapp bundle.
      *
      * @param s the string to translate
      * @return the translated string
@@ -314,7 +314,7 @@ public class ErrorServlet extends HttpServlet {
     protected String _w(String s) {return Translate.getString(s, _context, _defaultBundle);}
 
     /**
-     * Translate a string using the console bundle.
+     * <p>Translate a string using the console bundle.
      *
      * @param s the string to translate
      * @return the translated string
@@ -322,7 +322,7 @@ public class ErrorServlet extends HttpServlet {
     protected String _t(String s) {return Translate.getString(s, _context, CONSOLE_BUNDLE_NAME);}
 
     /**
-     * Translate a string using the console bundle.
+     * <p>Translate a string using the console bundle.
      *
      * @param s the string to translate
      * @param o argument substituted into the translation
@@ -331,7 +331,7 @@ public class ErrorServlet extends HttpServlet {
     protected String _t(String s, Object o) {return Translate.getString(s, o, _context, CONSOLE_BUNDLE_NAME);}
 
     /**
-     * Translate a string using the console bundle.
+     * <p>Translate a string using the console bundle.
      *
      * @param s the string to translate
      * @param o argument substituted into the translation

@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import net.i2p.util.Log;
 
 /**
- * A class to iterate through a hosts.txt or config file without
+ * <p>A class to iterate through a hosts.txt or config file without
  * reading the whole thing into memory.
  * Keys are always converted to lower case.
  * <p>
@@ -30,22 +30,22 @@ import net.i2p.util.Log;
  */
 class HostTxtIterator implements Iterator<Map.Entry<String, HostTxtEntry>>, Closeable {
 
-    /** The addressbook's own log. */
+    /** <p>The addressbook's own log. */
     private static final Log _log = new Log(HostTxtIterator.class);
-    /** The hosts.txt file being read. */
+    /** <p>The hosts.txt file being read. */
     private BufferedReader input;
-    /** The entry read ahead of the current position. */
+    /** <p>The entry read ahead of the current position. */
     private MapEntry next;
 
     /**
-     * A dummy iterator in which {@link #hasNext()} is always false.
+     * <p>A dummy iterator in which {@link #hasNext()} is always false.
      */
     public HostTxtIterator() {
         // Default constructor
     }
 
     /**
-     * An iterator over the key/value pairs in the file.
+     * <p>An iterator over the key/value pairs in the file.
      *
      * @param file the hosts.txt or subscription file to read, opened as UTF-8
      * @throws IOException if the file cannot be opened or read
@@ -56,7 +56,7 @@ class HostTxtIterator implements Iterator<Map.Entry<String, HostTxtEntry>>, Clos
     }
 
     /**
-     * Return true if there is another entry to return.
+     * <p>Return true if there is another entry to return.
      *
      * @return true if there is another entry
      */
@@ -86,7 +86,7 @@ class HostTxtIterator implements Iterator<Map.Entry<String, HostTxtEntry>>, Clos
     }
 
     /**
-     * Return the next entry. 'remove' entries will be returned with a null key,
+     * <p>Return the next entry. 'remove' entries will be returned with a null key,
      * and the value will contain a null name, null dest, and non-null props.
      *
      * @return the next entry
@@ -100,14 +100,14 @@ class HostTxtIterator implements Iterator<Map.Entry<String, HostTxtEntry>>, Clos
     }
 
     /**
-     * Not supported.
+     * <p>Not supported.
      *
      * @throws UnsupportedOperationException always; this iterator cannot remove
      */
     public void remove() {throw new UnsupportedOperationException();}
 
     /**
-     * Close the underlying stream.
+     * <p>Close the underlying stream.
      */
     public void close() {
         if (input != null) {
@@ -117,16 +117,16 @@ class HostTxtIterator implements Iterator<Map.Entry<String, HostTxtEntry>>, Clos
     }
 
     /**
-     * The object returned by the iterator.
+     * <p>The object returned by the iterator.
      */
     private static class MapEntry implements Map.Entry<String, HostTxtEntry> {
-        /** The entry's subscription key. */
+        /** <p>The entry's subscription key. */
         private final String key;
-        /** The entry's address and timing. */
+        /** <p>The entry's address and timing. */
         private final HostTxtEntry value;
 
         /**
-         * Creates an immutable map entry.
+         * <p>Creates an immutable map entry.
          *
          * @param k the key
          * @param v the value

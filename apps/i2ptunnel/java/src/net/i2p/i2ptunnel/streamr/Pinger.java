@@ -6,24 +6,25 @@ import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 
 /**
+ * <p>
  * Connectivity tester that pings streamr destinations at regular intervals to monitor network status.
  */
 public class Pinger implements Source, Runnable {
-    /** The destination that carries the ping messages. */
+    /** <p>The destination that carries the ping messages. */
     protected Sink sink;
-    /** The thread running the ping loop. */
+    /** <p>The thread running the ping loop. */
     protected final Thread thread;
-    /** Held while waiting for the next ping. */
+    /** <p>Held while waiting for the next ping. */
     private final Object waitlock = new Object();
-    /** True while the ping loop should keep running. */
+    /** <p>True while the ping loop should keep running. */
     protected volatile boolean running;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log;
-    /** UDP port the pings are sent from. */
+    /** <p>UDP port the pings are sent from. */
     private final int fromPort;
 
     /**
-     * Creates a pinger for the given I2CP from port.
+     * <p>Creates a pinger for the given I2CP from port.
      *
      * @param ctx the application context supplying the router log manager
      * @param fromPort the I2CP from port
@@ -36,7 +37,7 @@ public class Pinger implements Source, Runnable {
     }
 
     /**
-     * Sets the destination sink for ping messages.
+     * <p>Sets the destination sink for ping messages.
      * @param sink the sink to receive ping messages
      * @since 0.9.53
      */
@@ -46,7 +47,7 @@ public class Pinger implements Source, Runnable {
     }
 
     /**
-     * Starts the pinger thread to send periodic subscribe messages.
+     * <p>Starts the pinger thread to send periodic subscribe messages.
      * @since 0.9.53
      */
     public void start() {
@@ -55,7 +56,7 @@ public class Pinger implements Source, Runnable {
     }
 
     /**
-     * Stops the pinger thread and sends an unsubscribe message.
+     * <p>Stops the pinger thread and sends an unsubscribe message.
      * @since 0.9.53
      */
     public void stop() {
@@ -77,7 +78,7 @@ public class Pinger implements Source, Runnable {
     }
 
     /**
-     * Main run loop that periodically sends subscribe messages.
+     * <p>Main run loop that periodically sends subscribe messages.
      * Runs until {@link #stop()} is called.
      * @since 0.9.53
      */

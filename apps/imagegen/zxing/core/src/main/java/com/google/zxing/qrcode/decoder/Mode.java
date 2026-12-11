@@ -23,34 +23,34 @@ package com.google.zxing.qrcode.decoder;
  */
 public enum Mode {
 
-  /** Terminator mode for ending a QR symbol. */
+  /** <p>Terminator mode for ending a QR symbol. */
   TERMINATOR(new int[]{0, 0, 0}, 0x00), // Not really a mode...
-  /** Numeric mode for encoding digits. */
+  /** <p>Numeric mode for encoding digits. */
   NUMERIC(new int[]{10, 12, 14}, 0x01),
-  /** Alphanumeric mode for encoding letters and digits. */
+  /** <p>Alphanumeric mode for encoding letters and digits. */
   ALPHANUMERIC(new int[]{9, 11, 13}, 0x02),
-  /** Structured append mode for combining QR symbols. */
+  /** <p>Structured append mode for combining QR symbols. */
   STRUCTURED_APPEND(new int[]{0, 0, 0}, 0x03), // Not supported
-  /** Byte mode for arbitrary data. */
+  /** <p>Byte mode for arbitrary data. */
   BYTE(new int[]{8, 16, 16}, 0x04),
-  /** ECI mode for switching character sets. */
+  /** <p>ECI mode for switching character sets. */
   ECI(new int[]{0, 0, 0}, 0x07), // character counts don't apply
-  /** Kanji mode for encoding Shift JIS characters. */
+  /** <p>Kanji mode for encoding Shift JIS characters. */
   KANJI(new int[]{8, 10, 12}, 0x08),
-  /** FNC1 first position mode. */
+  /** <p>FNC1 first position mode. */
   FNC1_FIRST_POSITION(new int[]{0, 0, 0}, 0x05),
-  /** FNC1 second position mode. */
+  /** <p>FNC1 second position mode. */
   FNC1_SECOND_POSITION(new int[]{0, 0, 0}, 0x09),
-  /** See GBT 18284-2000; "Hanzi" is a transliteration of this mode name. */
+  /** <p>See GBT 18284-2000; "Hanzi" is a transliteration of this mode name. */
   HANZI(new int[]{8, 10, 12}, 0x0D);
 
-  /** Count-field size for each of the three version groups. */
+  /** <p>Count-field size for each of the three version groups. */
   private final int[] characterCountBitsForVersions;
-  /** The four bits naming the mode in the data. */
+  /** <p>The four bits naming the mode in the data. */
   private final int bits;
 
   /**
-   * Creates a mode with its character-count bit tables.
+   * <p>Creates a mode with its character-count bit tables.
    *
    * @param characterCountBitsForVersions per-version bit counts
    * @param bits the mode indicator bits
@@ -61,7 +61,7 @@ public enum Mode {
   }
 
   /**
-   * Look up the data mode a four-bit type field encodes.
+   * <p>Look up the data mode a four-bit type field encodes.
    * @param bits four bits encoding a QR Code data mode
    * @return Mode encoded by these bits
    * @throws IllegalArgumentException if bits do not correspond to a known mode
@@ -95,7 +95,7 @@ public enum Mode {
   }
 
   /**
-   * Return how many bits the character count field occupies for a version.
+   * <p>Return how many bits the character count field occupies for a version.
    *
    * @param version version in question
    * @return number of bits used, in this QR Code symbol {@link Version}, to encode the
@@ -114,7 +114,7 @@ public enum Mode {
   }
 
   /**
-   * Return the four-bit type field value for this mode.
+   * <p>Return the four-bit type field value for this mode.
    * @return the four-bit type field value that encodes this mode
    */
   public int getBits() {

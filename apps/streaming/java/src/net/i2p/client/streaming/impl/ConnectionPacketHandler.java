@@ -13,7 +13,7 @@ import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
 
 /**
- * Receive a packet for a particular connection - placing the data onto the
+ * <p>Receive a packet for a particular connection - placing the data onto the
  * queue, marking packets as acked, updating various fields, etc.
  * <p>
  * I2PSession -&gt; MessageHandler -&gt; PacketHandler -&gt; ConnectionPacketHandler -&gt; MessageInputStream
@@ -23,15 +23,15 @@ import net.i2p.util.Log;
  * It doesn't store any state.
  */
 class ConnectionPacketHandler {
-    /** Application context. */
+    /** <p>Application context. */
     private final I2PAppContext _context;
-    /** Class logger. */
+    /** <p>Class logger. */
     private final Log _log;
-    /** Byte cache for packet buffers. */
+    /** <p>Byte cache for packet buffers. */
     private final ByteCache _cache = ByteCache.getInstance(32, 4*1024);
 
     /**
-     * Record every Nth receive-size stat sample. Per-packet RateStat updates
+     * <p>Record every Nth receive-size stat sample. Per-packet RateStat updates
      * lock each period's Rate; these size stats are display-only telemetry, so
      * sampling the aggregate (scaling the recorded value by the period)
      * preserves the graph with a fraction of the monitor traffic.
@@ -39,7 +39,7 @@ class ConnectionPacketHandler {
     private static final int TELEMETRY_SAMPLE_PERIOD = 16;
 
     /**
-     * Register the live stream RTT and send-window stats.
+     * <p>Register the live stream RTT and send-window stats.
      * <p>Separated from the constructor so a test can register against a fresh
      * {@link StatManager} without building a whole handler — the same shape as
      * {@link ConnectionManager#registerRtxRatioStats(StatManager)}.
@@ -60,7 +60,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Whether this received message is the one that samples the receive-side
+     * <p>Whether this received message is the one that samples the receive-side
      * size stat and, from it, the live stream RTT and send window.
      * <p>One predicate for all three, because the live RTT and window are
      * deliberately written inside the same block as the existing size sample:
@@ -88,16 +88,16 @@ class ConnectionPacketHandler {
         return receiveMsgCount > 0
                 && (receiveMsgCount & (TELEMETRY_SAMPLE_PERIOD - 1)) == 0;
     }
-    /** Sample counters for the per-packet size stats (one per call site). */
+    /** <p>Sample counters for the per-packet size stats (one per call site). */
     private int _receiveMsgSizeCnt;
     /**
-     * Messages received with a payload size already seen in this
+     * <p>Messages received with a payload size already seen in this
      * connection
      */
     private int _receiveDupMsgSizeCnt;
 
     /**
-     * Maximum slow start window size.
+     * <p>Maximum slow start window size.
      * Tunable via {@code i2p.streaming.maxSlowStartWindow} (default: 32).
      * @param ctx the I2P application context, unused by this static lookup
      * @return the max slow start window
@@ -107,16 +107,16 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Immediate ACK delay in ms, applied as min(this, rtt/8) so it can only
+     * <p>Immediate ACK delay in ms, applied as min(this, rtt/8) so it can only
      * ever delay an immediate ACK by a fraction of the measured RTT.
      */
     static final String PROP_IMMEDIATE_ACK_DELAY = "i2p.streaming.immediateAckDelay";
 
-    /** Period for rates. */
+    /** <p>Period for rates. */
     private static final long[] RATES = new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
     /**
-     * Create a new ConnectionPacketHandler.
+     * <p>Create a new ConnectionPacketHandler.
      *
      * @param context the I2P application context
      */
@@ -149,7 +149,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Takes ownership of the packet and calls packet.releasePayload() unless
+     * <p>Takes ownership of the packet and calls packet.releasePayload() unless
      * it is passed to the MessageInputStream.
      *
      * @param packet the received packet
@@ -493,7 +493,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Process the acks in a received packet, and adjust our window and RTT.
+     * <p>Process the acks in a received packet, and adjust our window and RTT.
      *
      * @param con the connection whose window and RTT are adjusted; may be null
      * @param ackThrough the highest ACKed sequence number
@@ -604,7 +604,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Adjust the congestion window based on ACKs received.
+     * <p>Adjust the congestion window based on ACKs received.
      * This either does nothing or increases the window; it never decreases it.
      * Decreasing is done in {@link net.i2p.client.streaming.impl.Connection.ResendPacketEvent#retransmit()}.
      *
@@ -752,7 +752,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Credit increment for the deterministic congestion-avoidance ratchet.
+     * <p>Credit increment for the deterministic congestion-avoidance ratchet.
      * Accumulated in 20-bit fixed-point; each whole unit corresponds to one
      * packet-in-flight increment on the congestion window.
      * <p>The expected value equals {@code effAcked / (caFactor * windowSize)},
@@ -772,7 +772,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Whole-packet increments harvested from the fixed-point accumulator.
+     * <p>Whole-packet increments harvested from the fixed-point accumulator.
      *
      * @param accum the fixed-point credit accumulated so far
      * @return number of whole window increments
@@ -783,7 +783,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Fractional remainder after harvesting whole increments; carries
+     * <p>Fractional remainder after harvesting whole increments; carries
      * over into the next ACK event.
      *
      * @param accum the fixed-point credit accumulated so far
@@ -795,7 +795,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Growth credit carried across a congestion-window cut.
+     * <p>Growth credit carried across a congestion-window cut.
      * <p>A cut takes the window, not the credit already earned by ACKs of data the
      * peer has already acknowledged. Zeroing it threw that progress away, so a path
      * that loses every few seconds restarted its linear growth from nothing on every
@@ -815,7 +815,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Make sure this packet is ok and that we can continue processing its data.
+     * <p>Make sure this packet is ok and that we can continue processing its data.
      * <p>
      * SIDE EFFECT:
      * Sets the SendStreamId and RemotePeer for the con,
@@ -887,7 +887,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Make sure this RST packet is valid, and if it is, act on it.
+     * <p>Make sure this RST packet is valid, and if it is, act on it.
      * The destination is verified against the connection's own remote peer, so
      * a reset arriving on an established stream is checked against the peer we
      * actually negotiated with, not against a FROM field in the packet.
@@ -952,7 +952,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Whether a received RST packet belongs to this connection.
+     * <p>Whether a received RST packet belongs to this connection.
      * <p>A peer resets the stream it knows about, so the packet carries our
      * receive stream ID in its send stream ID field. Anything else is for a
      * different stream with the same peer - a connect attempt that was NACKed
@@ -971,7 +971,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * The two stream IDs behind an ignored reset, as log segments.
+     * <p>The two stream IDs behind an ignored reset, as log segments.
      * <p>Both IDs are rendered in the same base64 form the packet dump lines
      * use, so a reader can match the dropped reset against the SYN or data line
      * it belongs to. They are not bracketed: the console linkifier reads a
@@ -989,7 +989,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Verify the signature if necessary.
+     * <p>Verify the signature if necessary.
      *
      * @param packet the packet whose signature is checked
      * @param con the connection the packet arrived on; supplies the remote peer and key
@@ -1022,7 +1022,7 @@ class ConnectionPacketHandler {
     }
 
     /**
-     * Determine if a packet should keep the connection choked.
+     * <p>Determine if a packet should keep the connection choked.
      * Used for testing the unchoking decision logic.
      *
      * @param con the connection whose choked state is being decided

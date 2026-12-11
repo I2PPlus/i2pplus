@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Key pair generator for EdDSA (Edwards-curve Digital Signature Algorithm) keys.
+ * <p>Key pair generator for EdDSA (Edwards-curve Digital Signature Algorithm) keys.
  * <p>
  * This implementation generates EdDSA key pairs with a default key size of 256 bits
  * using the Ed25519 curve, which provides strong security with excellent performance
@@ -35,30 +35,30 @@ import java.util.Map;
  */
 public class KeyPairGenerator extends KeyPairGeneratorSpi {
     /**
-     * Constructor. The JCA framework calls {@link #initialize} with the strength and
+     * <p>Constructor. The JCA framework calls {@link #initialize} with the strength and
      * randomness source, so the instance starts uninitialized and empty.
      */
     public KeyPairGenerator() {}
 
     /**
-     * Key size in bits used when initialize() supplies no strength.
+     * <p>Key size in bits used when initialize() supplies no strength.
      */
     protected static final int DEFAULT_KEYSIZE = 256;
     /**
-     * EdDSA parameter specification, set by initialize().
+     * <p>EdDSA parameter specification, set by initialize().
      */
     protected EdDSAParameterSpec edParams;
     /**
-     * The random number source, set by initialize().
+     * <p>The random number source, set by initialize().
      */
     protected SecureRandom random;
     /**
-     * Whether the generator has been initialized.
+     * <p>Whether the generator has been initialized.
      */
     protected boolean initialized;
 
     /**
-     * Parameter specs for the supported curves, built once in the
+     * <p>Parameter specs for the supported curves, built once in the
      * static initializer
      */
     private static final Map<Integer, AlgorithmParameterSpec> edParameters;
@@ -70,7 +70,7 @@ public class KeyPairGenerator extends KeyPairGeneratorSpi {
     }
 
     /**
-     * Initialize with the given key size.
+     * <p>Initialize with the given key size.
      */
     @Override
     public void initialize(int keysize, SecureRandom random) {
@@ -84,7 +84,7 @@ public class KeyPairGenerator extends KeyPairGeneratorSpi {
     }
 
     /**
-     * Initialize with the given parameter spec.
+     * <p>Initialize with the given parameter spec.
      */
     @Override
     public void initialize(AlgorithmParameterSpec params, SecureRandom random) throws InvalidAlgorithmParameterException {
@@ -102,7 +102,7 @@ public class KeyPairGenerator extends KeyPairGeneratorSpi {
     }
 
     /**
-     * Generate a new EdDSA key pair.
+     * <p>Generate a new EdDSA key pair.
      *
      * @return the generated key pair
      */
@@ -120,7 +120,7 @@ public class KeyPairGenerator extends KeyPairGeneratorSpi {
     }
 
     /**
-     * Create an EdDSANamedCurveSpec from the provided curve name. The current
+     * <p>Create an EdDSANamedCurveSpec from the provided curve name. The current
      * implementation fetches the pre-created curve spec from a table.
      *
      * @param curveName the EdDSA named curve.

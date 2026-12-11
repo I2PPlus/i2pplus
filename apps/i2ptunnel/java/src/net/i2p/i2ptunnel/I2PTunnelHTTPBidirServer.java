@@ -9,7 +9,7 @@ import java.net.InetAddress;
 import net.i2p.util.EventDispatcher;
 
  /**
-  * Bidirectional HTTP server tunnel combining server and client functionality.
+  * <p>Bidirectional HTTP server tunnel combining server and client functionality.
   * <p>
   * Extends I2PTunnelHTTPServer to provide both inbound and outbound
   * HTTP connectivity through I2P. Creates a server tunnel for receiving
@@ -33,7 +33,7 @@ import net.i2p.util.EventDispatcher;
   public class I2PTunnelHTTPBidirServer extends I2PTunnelHTTPServer {
 
      /**
-      * Creates a bidirectional HTTP server tunnel.
+      * <p>Creates a bidirectional HTTP server tunnel.
       * <p>
       * The server listens for incoming HTTP connections on the specified port,
       * while the client proxy handles outbound requests through a separate port.
@@ -55,7 +55,7 @@ import net.i2p.util.EventDispatcher;
      }
 
      /**
-      * Creates a bidirectional HTTP server tunnel with a private key file.
+      * <p>Creates a bidirectional HTTP server tunnel with a private key file.
       *
       * @param host the local InetAddress to bind the server to
       * @param port the local port for incoming HTTP server connections
@@ -74,7 +74,7 @@ import net.i2p.util.EventDispatcher;
      }
 
      /**
-      * Creates a bidirectional HTTP server tunnel with an input stream for the private key.
+      * <p>Creates a bidirectional HTTP server tunnel with an input stream for the private key.
       *
       * @param host the local InetAddress to bind the server to
       * @param port the local port for incoming HTTP server connections
@@ -93,7 +93,7 @@ import net.i2p.util.EventDispatcher;
      }
 
      /**
-      * Completes the bidirectional server setup by initializing the client proxy.
+      * <p>Completes the bidirectional server setup by initializing the client proxy.
       * <p>
       * This method is called after the parent server tunnel is initialized.
       * It creates the outbound HTTP proxy component and starts both tunnels.

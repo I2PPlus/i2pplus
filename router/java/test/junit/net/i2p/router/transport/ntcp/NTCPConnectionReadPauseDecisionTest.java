@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Unit tests for the read-queue backpressure decisions extracted from
+ * <p>Unit tests for the read-queue backpressure decisions extracted from
  * {@link NTCPConnection}, which stop a peer that sends faster than we process
  * from growing the read queue without bound.
  *

@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * How much an RTO retransmits (5.1). RFC 5681 section 4.3 says a retransmit
+ * <p>How much an RTO retransmits (5.1). RFC 5681 section 4.3 says a retransmit
  * timeout resends no more than half the packets in flight, and the connection
  * caps that again with its own retransmit limit. The floor matters as much as
  * the ceiling: a window holding one packet still has to resend it, or a
@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 public class RetransmitCountTest {
 
     /**
-     * Half the window, rounded down, is the RFC ceiling.
+     * <p>Half the window, rounded down, is the RFC ceiling.
      */
     @Test
     public void testHalfTheWindow() {
@@ -25,7 +25,7 @@ public class RetransmitCountTest {
     }
 
     /**
-     * The connection's own cap binds below the half-window figure.
+     * <p>The connection's own cap binds below the half-window figure.
      */
     @Test
     public void testTheCapBinds() {
@@ -35,7 +35,7 @@ public class RetransmitCountTest {
     }
 
     /**
-     * A window of one or two packets still resends one - the floor is what
+     * <p>A window of one or two packets still resends one - the floor is what
      * stops a lone loss from being skipped entirely.
      */
     @Test

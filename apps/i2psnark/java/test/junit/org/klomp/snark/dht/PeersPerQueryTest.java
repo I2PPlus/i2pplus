@@ -6,7 +6,7 @@ import org.junit.Test;
 import org.klomp.snark.I2PSnarkUtil;
 
 /**
- * Tests for how many peer addresses one get_peers message carries, in each direction. BEP 5
+ * <p>Tests for how many peer addresses one get_peers message carries, in each direction. BEP 5
  * bounds neither, so the number is ours: every entry is a 32-byte hash inside a UDP packet,
  * and the requester queries the closest nodes and asks again later, so one reply never has to
  * hold the whole swarm. This used to be three times the operator's connection cap, 900
@@ -16,18 +16,18 @@ import org.klomp.snark.I2PSnarkUtil;
  */
 public class PeersPerQueryTest {
 
-    /** Length of a peer's destination hash, the unit the limit is counted in. */
+    /** <p>Length of a peer's destination hash, the unit the limit is counted in. */
     private static final int HASH_LENGTH = 32;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PeersPerQueryTest() {}
 
     /**
-     * Addresses past the limit are dropped rather than decoded, and a reply that already fits
+     * <p>Addresses past the limit are dropped rather than decoded, and a reply that already fits
      * is kept whole.
      */
     @Test
@@ -40,7 +40,7 @@ public class PeersPerQueryTest {
     }
 
     /**
-     * The limit is its own number, not the connection cap: the cap is about how many
+     * <p>The limit is its own number, not the connection cap: the cap is about how many
      * connections a torrent holds and is an operator setting, while this is about the size of
      * one routing-table reply.
      */
@@ -51,7 +51,7 @@ public class PeersPerQueryTest {
     }
 
     /**
-     * A reply stays a small packet, and a few of them still cover even the global connection
+     * <p>A reply stays a small packet, and a few of them still cover even the global connection
      * cap, which is what makes the cut safe.
      */
     @Test

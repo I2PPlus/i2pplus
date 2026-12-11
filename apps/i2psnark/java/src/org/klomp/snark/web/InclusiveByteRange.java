@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.StringTokenizer;
 
 /**
- * Byte range inclusive of end points.
+ * <p>Byte range inclusive of end points.
  *
  * <pre>
  *
@@ -46,13 +46,13 @@ import java.util.StringTokenizer;
  * @version $version$
  */
 public class InclusiveByteRange {
-    /** The first byte position. */
+    /** <p>The first byte position. */
     long first = 0;
-    /** The last byte position. */
+    /** <p>The last byte position. */
     long last = 0;
 
     /**
-     * Creates a new byte range.
+     * <p>Creates a new byte range.
      *
      * @param first the first byte in the range (inclusive), or negative for suffix ranges
      * @param last the last byte in the range (inclusive), or negative for suffix ranges
@@ -63,7 +63,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Returns the first byte position in this range.
+     * <p>Returns the first byte position in this range.
      *
      * @return the first byte position (may be negative for suffix ranges)
      */
@@ -72,7 +72,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Returns the last byte position in this range.
+     * <p>Returns the last byte position in this range.
      *
      * @return the last byte position (may be negative for suffix ranges)
      */
@@ -81,7 +81,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Parse the Range header fields into a list of byte ranges.
+     * <p>Parse the Range header fields into a list of byte ranges.
      *
      * @param headers Enumeration of Range header fields.
      * @param size Size of the resource.
@@ -147,7 +147,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Returns the first byte position, resolved against the total entity size.
+     * <p>Returns the first byte position, resolved against the total entity size.
      * For suffix ranges (negative first), returns {@code max(0, size - last)}.
      *
      * @param size the total size of the entity
@@ -165,7 +165,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Returns the last byte position, resolved against the total entity size.
+     * <p>Returns the last byte position, resolved against the total entity size.
      * Clamps to {@code size - 1} for open-ended or out-of-bounds ranges.
      *
      * @param size the total size of the entity
@@ -179,7 +179,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Returns the number of bytes in this range, resolved against the total entity size.
+     * <p>Returns the number of bytes in this range, resolved against the total entity size.
      *
      * @param size the total size of the entity
      * @return the number of bytes in the range (always &gt;= 1)
@@ -189,7 +189,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Formats this range as an HTTP Content-Range header value.
+     * <p>Formats this range as an HTTP Content-Range header value.
      * Returns a string of the form {@code bytes first-last/size}.
      *
      * @param size the total size of the entity
@@ -200,7 +200,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Formats a 416 Range Not Satisfiable response header value.
+     * <p>Formats a 416 Range Not Satisfiable response header value.
      * Returns a string of the form "bytes star/star-size".
      *
      * @param size the total size of the entity
@@ -211,7 +211,7 @@ public class InclusiveByteRange {
     }
 
     /**
-     * Returns a string representation of this range in the form {@code first:last}.
+     * <p>Returns a string representation of this range in the form {@code first:last}.
      *
      * @return string representation of this range
      */

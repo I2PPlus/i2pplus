@@ -4,15 +4,15 @@ import java.awt.BasicStroke;
 import java.awt.Paint;
 
 /**
- * Represents a horizontal rule in RRD graphs. Draws a horizontal line at a specific value across
+ * <p>Represents a horizontal rule in RRD graphs. Draws a horizontal line at a specific value across
  * the graph with optional legend.
  */
 class HRule extends Rule {
-    /** The value at which to draw the horizontal rule */
+    /** <p>The value at which to draw the horizontal rule */
     final double value;
 
     /**
-     * Creates a horizontal rule at the specified value.
+     * <p>Creates a horizontal rule at the specified value.
      *
      * @param value the y-axis value for the rule
      * @param color color for the rule line
@@ -25,7 +25,7 @@ class HRule extends Rule {
     }
 
     /**
-     * Sets legend visibility based on value range and force setting.
+     * <p>Sets legend visibility based on value range and force setting.
      *
      * @param minval minimum value range
      * @param maxval maximum value range

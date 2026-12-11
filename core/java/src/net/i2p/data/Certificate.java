@@ -14,7 +14,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 /**
- * Extensible certificate system for I2P structures providing metadata and capabilities.
+ * <p>Extensible certificate system for I2P structures providing metadata and capabilities.
  * <p>Certificate offers flexible metadata attachment to I2P identities:</p>
  * <ul>
  * <li><strong>Metadata:</strong> Additional information beyond cryptographic keys</li>
@@ -63,37 +63,37 @@ import java.util.Arrays;
  */
 @SuppressWarnings("PMD.OverrideBothEqualsAndHashcode")
 public class Certificate extends DataStructureImpl {
-    /** Null certificate singleton. */
+    /** <p>Null certificate singleton. */
     public static final Certificate NULL_CERT = new NullCert();
 
-    /** Certificate type identifier. */
+    /** <p>Certificate type identifier. */
     protected int _type;
-    /** Certificate payload data. */
+    /** <p>Certificate payload data. */
     protected byte[] _payload;
 
-    /** Specifies a null certificate type with no payload. */
+    /** <p>Specifies a null certificate type with no payload. */
     public static final int CERTIFICATE_TYPE_NULL = 0;
 
-    /** We should not be used for anything (don't use us in the netDb, in tunnels, or tell others about us). */
+    /** <p>We should not be used for anything (don't use us in the netDb, in tunnels, or tell others about us). */
     public static final int CERTIFICATE_TYPE_HIDDEN = 2;
 
-    /** Signed with 40-byte Signature and (optional) 32-byte hash. */
+    /** <p>Signed with 40-byte Signature and (optional) 32-byte hash. */
     public static final int CERTIFICATE_TYPE_SIGNED = 3;
 
-    /** Length of signed certificate with hash (signature + hash). */
+    /** <p>Length of signed certificate with hash (signature + hash). */
     public static final int CERTIFICATE_LENGTH_SIGNED_WITH_HASH = Signature.SIGNATURE_BYTES + Hash.HASH_LENGTH;
 
-    /** Contains multiple certs. */
+    /** <p>Contains multiple certs. */
     public static final int CERTIFICATE_TYPE_MULTIPLE = 4;
 
-    /** Key certificate type.
+    /** <p>Key certificate type.
      *
      * @since 0.9.12
      */
     public static final int CERTIFICATE_TYPE_KEY = 5;
 
     /**
-     * If null, P256 key, or Ed25519 key cert, return immutable static instance, else create new.
+     * <p>If null, P256 key, or Ed25519 key cert, return immutable static instance, else create new.
      *
      * @param data the source data
      * @param off the offset into data
@@ -132,7 +132,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * If null, P256 key, or Ed25519 key cert, return immutable static instance, else create new.
+     * <p>If null, P256 key, or Ed25519 key cert, return immutable static instance, else create new.
      *
      * @param in the input stream
      * @return the Certificate instance
@@ -164,11 +164,11 @@ public class Certificate extends DataStructureImpl {
         return new Certificate(type, payload);
     }
 
-    /** Creates a new Certificate with default values. */
+    /** <p>Creates a new Certificate with default values. */
     public Certificate() {}
 
     /**
-     * Certificate with the given type and payload.
+     * <p>Certificate with the given type and payload.
      *
      * @param type the certificate type
      * @param payload the certificate payload (may be null)
@@ -180,7 +180,7 @@ public class Certificate extends DataStructureImpl {
         _payload = payload;
     }
 
-    /** Certificate type.
+    /** <p>Certificate type.
      *
      * @return one of the CERTIFICATE_TYPE_* constants, 0 for none
      */
@@ -189,7 +189,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Certificate type to set.
+     * <p>Certificate type to set.
      *
      * @param type the certificate type to set
      * @throws IllegalArgumentException if type &lt; 0
@@ -202,7 +202,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Payload carried by this certificate.
+     * <p>Payload carried by this certificate.
      *
      * @return the payload bytes, or null if the certificate has no payload
      */
@@ -211,7 +211,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Certificate payload to set.
+     * <p>Certificate payload to set.
      *
      * @param payload the payload to set
      * @throws IllegalStateException if already set
@@ -222,7 +222,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Reads the certificate from an input stream.
+     * <p>Reads the certificate from an input stream.
      *
      * @throws IllegalStateException if already set
      */
@@ -255,7 +255,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Writes the certificate to the target array.
+     * <p>Writes the certificate to the target array.
      *
      * @param target the output array
      * @param offset the starting offset in the target
@@ -278,7 +278,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Reads the certificate from the source array.
+     * <p>Reads the certificate from the source array.
      *
      * @param source the array holding the certificate data
      * @param offset the starting offset in the source
@@ -309,7 +309,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Serialized size of this certificate.
+     * <p>Serialized size of this certificate.
      *
      * @return the size in bytes: 3 plus the payload length
      */
@@ -318,7 +318,7 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * Up-convert this to a KeyCertificate.
+     * <p>Up-convert this to a KeyCertificate.
      *
      * @return a new KeyCertificate wrapping this certificate's payload
      * @throws DataFormatException if cert type != CERTIFICATE_TYPE_KEY
@@ -372,65 +372,65 @@ public class Certificate extends DataStructureImpl {
     }
 
     /**
-     * An immutable null certificate.
+     * <p>An immutable null certificate.
      *
      * @since 0.8.3
      */
     @SuppressWarnings("checkstyle:EqualsHashCode")
     private static final class NullCert extends Certificate {
-        /** Bytes in the empty certificate. */
+        /** <p>Bytes in the empty certificate. */
         private static final int NULL_LENGTH = 1 + 2;
-        /** The bytes of the empty certificate. */
+        /** <p>The bytes of the empty certificate. */
         private static final byte[] NULL_DATA = new byte[NULL_LENGTH];
 
-        /** The certificate that carries nothing. */
+        /** <p>The certificate that carries nothing. */
         public NullCert() {
         }
 
-        /** Prevent mutation of the immutable null certificate. */
+        /** <p>Prevent mutation of the immutable null certificate. */
         @Override
         public void setCertificateType(int type) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable null certificate. */
+        /** <p>Prevent mutation of the immutable null certificate. */
         @Override
         public void setPayload(byte[] payload) {
             throw new RuntimeException("Data already set");
         }
 
-        /** Prevent mutation of the immutable null certificate. */
+        /** <p>Prevent mutation of the immutable null certificate. */
         @Override
         public void readBytes(InputStream in) throws DataFormatException, IOException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public void writeBytes(OutputStream out) throws IOException {
             out.write(NULL_DATA);
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int writeBytes(byte[] target, int offset) {
             System.arraycopy(NULL_DATA, 0, target, offset, NULL_LENGTH);
             return NULL_LENGTH;
         }
 
-        /** Prevent mutation of the immutable null certificate. */
+        /** <p>Prevent mutation of the immutable null certificate. */
         @Override
         public int readBytes(byte[] source, int offset) throws DataFormatException {
             throw new RuntimeException("Data already set");
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int size() {
             return NULL_LENGTH;
         }
 
-        /** Overridden for efficiency. */
+        /** <p>Overridden for efficiency. */
         @Override
         public int hashCode() {
             // must be the same as type + payload above

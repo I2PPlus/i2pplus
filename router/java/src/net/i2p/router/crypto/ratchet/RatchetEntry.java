@@ -3,30 +3,30 @@ package net.i2p.router.crypto.ratchet;
 import java.util.List;
 
 /**
- * Container for outbound ratchet encryption data including tag, key, nonce, and optional next
+ * <p>Container for outbound ratchet encryption data including tag, key, nonce, and optional next
  * session keys for message preparation
  * The object returned from {@code SKM.consumeNextAvailableTag()} to the engine encrypt.
  *
  * @since 0.9.44
  */
 class RatchetEntry {
-    /** The session tag. */
+    /** <p>The session tag. */
     public final RatchetSessionTag tag;
-    /** The session key. */
+    /** <p>The session key. */
     public final SessionKeyAndNonce key;
-    /** The key identifier. */
+    /** <p>The key identifier. */
     public final int keyID;
-    /** The previous chain length. */
+    /** <p>The previous chain length. */
     public final int pn;
-    /** The next {forward} chain key. */
+    /** <p>The next {forward} chain key. */
     public final NextSessionKey nextForwardKey;
-    /** The next {reverse} chain key. */
+    /** <p>The next {reverse} chain key. */
     public final NextSessionKey nextReverseKey;
-    /** ACKs queued for delivery with this entry, or null. */
+    /** <p>ACKs queued for delivery with this entry, or null. */
     public final List<Integer> acksToSend;
 
     /**
-     * Outbound-calculated key.
+     * <p>Outbound-calculated key.
      *
      * @param tag the session tag identifying the key being used
      * @param key the session key and nonce to encrypt with
@@ -38,7 +38,7 @@ class RatchetEntry {
     }
 
     /**
-     * Full constructor with optional next keys and pending ACKs.
+     * <p>Full constructor with optional next keys and pending ACKs.
      *
      * @param tag the session tag identifying the key being used
      * @param key the session key and nonce to encrypt with
@@ -61,7 +61,7 @@ class RatchetEntry {
     }
 
     /**
-     * The entry as log fragments: the tag's fingerprint and the session key's
+     * <p>The entry as log fragments: the tag's fingerprint and the session key's
      * size, never the key bytes. The tag is the symmetric key of one message, so
      * its full Base 64 does not belong in a dump either.
      * <p>

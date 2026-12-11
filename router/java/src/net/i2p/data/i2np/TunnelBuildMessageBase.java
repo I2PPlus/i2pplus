@@ -3,7 +3,7 @@ package net.i2p.data.i2np;
 import net.i2p.I2PAppContext;
 
 /**
- * Base for TBM, TBRM, VTBM, VTBRM
+ * <p>Base for TBM, TBRM, VTBM, VTBRM
  * Retrofitted over them.
  * There's really no difference between the build and build reply.
  * <p>
@@ -18,26 +18,26 @@ import net.i2p.I2PAppContext;
  */
 public abstract class TunnelBuildMessageBase extends I2NPMessageImpl {
     /**
-     * The encrypted records, one per hop, or null until {@link #readMessage}.
+     * <p>The encrypted records, one per hop, or null until {@link #readMessage}.
      */
     protected EncryptedBuildRecord[] _records;
     /**
-     * Number of records in _records, zero if not yet set.
+     * <p>Number of records in _records, zero if not yet set.
      */
     protected int RECORD_COUNT;
     /**
-     * Maximum number of records in any tunnel build message (8 hops).
+     * <p>Maximum number of records in any tunnel build message (8 hops).
      */
     public static final int MAX_RECORD_COUNT = 8;
 
     /**
-     * Create with the default number of records.
+     * <p>Create with the default number of records.
      * @param context the application context the message is read and written under
      */
     public TunnelBuildMessageBase(I2PAppContext context) {this(context, MAX_RECORD_COUNT);}
 
     /**
-     * Leaves the count to be set by readMessage().
+     * <p>Leaves the count to be set by readMessage().
      *
      * @param context the application context the message is read and written under
      * @param records the number of records to preallocate, up to MAX_RECORD_COUNT; zero
@@ -53,21 +53,21 @@ public abstract class TunnelBuildMessageBase extends I2NPMessageImpl {
     }
 
     /**
-     * Store a build record.
+     * <p>Store a build record.
      * @param index the zero-based position of the record in the record array
      * @param record may be null
      */
     public void setRecord(int index, EncryptedBuildRecord record) {_records[index] = record;}
 
     /**
-     * Build record at the given index, may be null.
+     * <p>Build record at the given index, may be null.
      * @param index the zero-based position of the record in the record array
      * @return may be null
      */
     public EncryptedBuildRecord getRecord(int index) {return _records[index];}
 
     /**
-     * How many encrypted build records this message carries, which sets both the
+     * <p>How many encrypted build records this message carries, which sets both the
      * length of every hop record array and the tunnel's depth.
      *
      * @return the number of records, from 0 to MAX_RECORD_COUNT
@@ -76,17 +76,17 @@ public abstract class TunnelBuildMessageBase extends I2NPMessageImpl {
     public int getRecordCount() {return RECORD_COUNT;}
 
     /**
-     * Size in bytes of one encrypted record: 16 byte IV + 512 byte payload.
+     * <p>Size in bytes of one encrypted record: 16 byte IV + 512 byte payload.
      */
     public static final int RECORD_SIZE = 512+16;
 
     /**
-     * Written length of the message body: one record size per record.
+     * <p>Written length of the message body: one record size per record.
      */
     protected int calculateWrittenLength() {return RECORD_SIZE * RECORD_COUNT;}
 
     /**
-     * Read the records from a byte array.
+     * <p>Read the records from a byte array.
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         if (type != getType()) {throw new I2NPMessageException("Message type is incorrect for this message");}
@@ -103,7 +103,7 @@ public abstract class TunnelBuildMessageBase extends I2NPMessageImpl {
     }
 
     /**
-     * Write the records to the output array, starting at the given index.
+     * <p>Write the records to the output array, starting at the given index.
      */
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
         int remaining = out.length - (curIndex + calculateWrittenLength());

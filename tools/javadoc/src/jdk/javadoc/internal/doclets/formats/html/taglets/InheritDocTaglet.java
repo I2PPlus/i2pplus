@@ -47,19 +47,19 @@ import jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable;
 import jdk.javadoc.internal.html.Content;
 
 /**
- * A taglet that represents the {@code {@inheritDoc}} tag.
+ * <p>A taglet that represents the {@code {@inheritDoc}} tag.
  */
 public class InheritDocTaglet extends BaseTaglet {
 
     /**
-     * Construct a new InheritDocTaglet.
+     * <p>Construct a new InheritDocTaglet.
      */
     InheritDocTaglet(HtmlConfiguration config) {
         super(config, DocTree.Kind.INHERIT_DOC, true, EnumSet.of(Location.METHOD));
     }
 
     /**
-     * Given an element and {@code @inheritDoc} tag in that element's doc comment,
+     * <p>Given an element and {@code @inheritDoc} tag in that element's doc comment,
      * returns the (recursive) expansion of that tag.
      *
      * <p>This method does not expand all {@code {@inheritDoc}} tags in the given

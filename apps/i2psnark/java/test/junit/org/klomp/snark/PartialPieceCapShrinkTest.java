@@ -11,7 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for lowering the ceiling on how large a piece may be held in memory
+ * <p>Tests for lowering the ceiling on how large a piece may be held in memory
  * after an allocation of that size runs out of memory.
  *
  * <p>Several torrents fail at the same moment on the same oversized piece, and
@@ -26,35 +26,35 @@ import org.junit.Test;
  */
 public class PartialPieceCapShrinkTest {
 
-    /** Threads running out of memory over one piece at the same time. */
+    /** <p>Threads running out of memory over one piece at the same time. */
     private static final int THREADS = 32;
 
-    /** Halvings between the ceiling each round starts at and the floor. */
+    /** <p>Halvings between the ceiling each round starts at and the floor. */
     private static final int HALVINGS = 16;
 
     /**
-     * Rounds of that contention to run. A single round collides most of the
+     * <p>Rounds of that contention to run. A single round collides most of the
      * time but not always - the workers are aligned by a spin, not by a
      * scheduler guarantee - so the case reports how many rounds lost a lowering
      * rather than asserting on one.
      */
     private static final int ROUNDS = 300;
 
-    /** How long one round waits for its workers. */
+    /** <p>How long one round waits for its workers. */
     private static final long TIMEOUT_MS = 30000;
 
-    /** The ceiling as it was before this class touched it. */
+    /** <p>The ceiling as it was before this class touched it. */
     private int _savedCap;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PartialPieceCapShrinkTest() {}
 
     /**
-     * Reads the live ceiling.
+     * <p>Reads the live ceiling.
      *
      * @return the piece length up to which pieces are kept in memory, in bytes
      * @throws Exception if the private field cannot be read
@@ -66,7 +66,7 @@ public class PartialPieceCapShrinkTest {
     }
 
     /**
-     * Writes the live ceiling.
+     * <p>Writes the live ceiling.
      *
      * @param len the piece length up to which pieces are kept in memory, in bytes
      * @throws Exception if the private field cannot be written
@@ -78,7 +78,7 @@ public class PartialPieceCapShrinkTest {
     }
 
     /**
-     * Remember the ceiling so the last test cannot leave it at the floor.
+     * <p>Remember the ceiling so the last test cannot leave it at the floor.
      *
      * @throws Exception if the private field cannot be read
      */
@@ -88,7 +88,7 @@ public class PartialPieceCapShrinkTest {
     }
 
     /**
-     * Put the ceiling back for the next class that reads it.
+     * <p>Put the ceiling back for the next class that reads it.
      *
      * @throws Exception if the private field cannot be written
      */
@@ -98,7 +98,7 @@ public class PartialPieceCapShrinkTest {
     }
 
     /**
-     * One failure halves the ceiling, and the floor is one partial-piece buffer:
+     * <p>One failure halves the ceiling, and the floor is one partial-piece buffer:
      * a piece at the floor is not halved to zero, which would send every later
      * piece to a temp file and then try to allocate a zero-length array.
      *
@@ -118,7 +118,7 @@ public class PartialPieceCapShrinkTest {
     }
 
     /**
-     * A storm of failures has to lower the ceiling the whole way to the floor.
+     * <p>A storm of failures has to lower the ceiling the whole way to the floor.
      * There are more attempts than there are halvings to get there, so a single
      * lost lowering shows up as a ceiling still above the floor, and the next
      * oversized piece is attempted in memory again.

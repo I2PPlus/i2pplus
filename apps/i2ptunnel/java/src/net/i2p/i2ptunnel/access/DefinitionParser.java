@@ -8,27 +8,27 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
- * Utility class for parsing filter definitions.
+ * <p>Utility class for parsing filter definitions.
  *
  * @since 0.9.40
  */
 class DefinitionParser {
 
-    /** Prevents instantiating the utility class. */
+    /** <p>Prevents instantiating the utility class. */
     private DefinitionParser() {}
 
-    /** The access rule kinds a definition line can name. */
+    /** <p>The access rule kinds a definition line can name. */
     /**
-     * The access rule kinds a definition line can name.
+     * <p>The access rule kinds a definition line can name.
      */
     private static enum Rule {
-        /** The built-in default rule. */
+        /** <p>The built-in default rule. */
         DEFAULT,
-        /** The rule using the configured address lists. */
+        /** <p>The rule using the configured address lists. */
         EXPLICIT,
-        /** The rule reading addresses from a file. */
+        /** <p>The rule reading addresses from a file. */
         FILE,
-        /** The rule recording the connections it sees. */
+        /** <p>The rule recording the connections it sees. */
         RECORDER,
     }
 
@@ -150,7 +150,7 @@ class DefinitionParser {
     }
 
     /**
-     * Parses a definition and resolves the files it names the way the router reads
+     * <p>Parses a definition and resolves the files it names the way the router reads
      * them: a name with no path data in it is a file in the filter directory under
      * the log directory, so <code>60/5 record suspicious.txt</code> records to
      * <code>logs/filter/suspicious.txt</code>. A name with path data in it is used
@@ -184,7 +184,7 @@ class DefinitionParser {
     }
 
     /**
-     * Parses one non-blank, non-comment definition line and adds what it declares
+     * <p>Parses one non-blank, non-comment definition line and adds what it declares
      * to the definition being built. The threshold and rule keywords are
      * case-insensitive, folded with {@link Locale#US} so a Turkish-locale JVM does
      * not turn a dotted I into a dotless one and stop recognising FILE or RECORD.
@@ -230,7 +230,7 @@ class DefinitionParser {
     }
 
     /**
-     * Parses the threshold word of a definition line.
+     * <p>Parses the threshold word of a definition line.
      *
      * @param s the word to parse
      * @return the threshold found
@@ -260,7 +260,7 @@ class DefinitionParser {
     }
 
     /**
-     * Parses the rule word of a definition line.
+     * <p>Parses the rule word of a definition line.
      *
      * @param s the word to parse
      * @return the rule found
@@ -280,7 +280,7 @@ class DefinitionParser {
     }
 
     /**
-     * Parses the file name of a definition line, which is everything after the
+     * <p>Parses the file name of a definition line, which is everything after the
      * threshold and rule words and is taken verbatim so a path may contain spaces.
      * <p>
      * The two leading words are skipped by position rather than searched for in
@@ -317,7 +317,7 @@ class DefinitionParser {
     }
 
     /**
-     * Whether a character separates the fields of a definition line, matching the
+     * <p>Whether a character separates the fields of a definition line, matching the
      * pattern the line is split on.
      *
      * @param c the character to test
@@ -328,19 +328,19 @@ class DefinitionParser {
     }
 
 
-    /** Accumulates the parts of one definition. */
+    /** <p>Accumulates the parts of one definition. */
     private static class DefinitionBuilder {
-        /** Accumulates one access definition while parsing. */
+        /** <p>Accumulates one access definition while parsing. */
         private DefinitionBuilder() {}
-        /** The default threshold of the definition. */
+        /** <p>The default threshold of the definition. */
         private Threshold threshold;
-        /** The filter elements of the definition. */
+        /** <p>The filter elements of the definition. */
         private List<FilterDefinitionElement> elements = new ArrayList<>();
-        /** The recorders of the definition. */
+        /** <p>The recorders of the definition. */
         private List<Recorder> recorders = new ArrayList<>();
 
         /**
-         * Sets the default threshold, once only.
+         * <p>Sets the default threshold, once only.
          *
          * @param threshold the threshold to set
          * @throws InvalidDefinitionException if a threshold was already set
@@ -352,7 +352,7 @@ class DefinitionParser {
         }
 
         /**
-         * Adds one filter element.
+         * <p>Adds one filter element.
          *
          * @param element the element to add
          */
@@ -361,7 +361,7 @@ class DefinitionParser {
         }
 
         /**
-         * Adds one recorder.
+         * <p>Adds one recorder.
          *
          * @param recorder the recorder to add
          */
@@ -370,7 +370,7 @@ class DefinitionParser {
         }
 
         /**
-         * Builds the definition from the parts added.
+         * <p>Builds the definition from the parts added.
          *
          * @return the definition built
          */

@@ -30,7 +30,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for NTCP2 payload generation and parsing (NTCP2Payload),
+ * <p>Tests for NTCP2 payload generation and parsing (NTCP2Payload),
  * and for the per-writer-thread block pooling (NTCPConnection.BlockPool).
  */
 public class NTCP2PayloadTest {
@@ -43,7 +43,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * A DataMessage with the given payload and unique id.
+     * <p>A DataMessage with the given payload and unique id.
      *
      * @param data the payload bytes, copied into the message
      * @param uniqueId the I2CP unique id set on the message, checked to survive
@@ -58,7 +58,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * Write the blocks and parse them back, recording the callbacks.
+     * <p>Write the blocks and parse them back, recording the callbacks.
      *
      * @param blocks the blocks to serialize into one frame, in order
      * @return the recorder holding every callback the parser made
@@ -72,7 +72,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * Write the blocks and parse them back, recording the callbacks.
+     * <p>Write the blocks and parse them back, recording the callbacks.
      *
      * @param isHandshake true for the NTCP2 message 3 part 2 handshake frame
      * @param blocks the blocks to serialize into one frame, in order
@@ -94,7 +94,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * Records every PayloadCallback invocation.
+     * <p>Records every PayloadCallback invocation.
      */
     private static class Recorder implements NTCP2Payload.PayloadCallback {
         private final List<I2NPMessage> i2np = new ArrayList<>(4);
@@ -147,7 +147,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * A small RouterInfo with one address, valid for serialization.
+     * <p>A small RouterInfo with one address, valid for serialization.
      * Compact enough that the flood flag survives the 3 KB limit
      * imposed by the NTCP2 payload parser.
      *
@@ -176,7 +176,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * A byte array filled with a deterministic pattern.
+     * <p>A byte array filled with a deterministic pattern.
      *
      * @param size number of bytes in the returned array, 0 or more
      * @param start the value of the first byte, each following byte one greater
@@ -419,7 +419,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * A frame ending in one or two stray bytes has no block header there. The
+     * <p>A frame ending in one or two stray bytes has no block header there. The
      * length is read past the end of the frame, and the read buffer is reused, so
      * those bytes belong to the previous frame - the peer gets a phantom block or
      * an index-out-of-bounds rather than a clean error.
@@ -440,7 +440,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * The same stray bytes with a buffer that goes on past the frame, which is how
+     * <p>The same stray bytes with a buffer that goes on past the frame, which is how
      * the read state hands the payload over. Without the check the stale byte is
      * read as a block type and the frame is rejected for the wrong reason.
      */
@@ -462,7 +462,7 @@ public class NTCP2PayloadTest {
     }
 
     /**
-     * A ROUTERINFO block with no data has no flag byte to read, and the payload
+     * <p>A ROUTERINFO block with no data has no flag byte to read, and the payload
      * length left for the RouterInfo itself is negative.
      */
     @Test

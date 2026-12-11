@@ -18,16 +18,16 @@
 
 package org.jfree.svg.util;
 
-/** A utility class that performs checks for method argument validity. */
+/** <p>A utility class that performs checks for method argument validity. */
 public class Args {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private Args() {
         // no need to instantiate this
     }
 
     /**
-     * Checks that an argument is non-{@code null} and throws an {@code IllegalArgumentException}
+     * <p>Checks that an argument is non-{@code null} and throws an {@code IllegalArgumentException}
      * otherwise.
      *
      * @param obj the object to check for {@code null}.
@@ -40,7 +40,7 @@ public class Args {
     }
 
     /**
-     * Checks an array to ensure it has the correct length and throws an {@code
+     * <p>Checks an array to ensure it has the correct length and throws an {@code
      * IllegalArgumentException} if it does not.
      *
      * @param length the required length.
@@ -55,7 +55,7 @@ public class Args {
     }
 
     /**
-     * Checks an array to ensure it has the correct length and throws an {@code
+     * <p>Checks an array to ensure it has the correct length and throws an {@code
      * IllegalArgumentException} if it does not.
      *
      * @param length the required length.

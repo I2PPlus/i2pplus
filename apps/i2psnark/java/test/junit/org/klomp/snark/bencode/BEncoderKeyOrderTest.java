@@ -15,7 +15,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests for BEncoder map key ordering.
+ * <p>Tests for BEncoder map key ordering.
  *
  * <p>The bencode spec requires dictionary keys to be sorted as raw byte strings, compared
  * byte by byte, with a key that is a prefix of another one ordered first. That is not the
@@ -30,11 +30,11 @@ import org.junit.Test;
  */
 public class BEncoderKeyOrderTest {
 
-    /** A value of a single byte, keeping the generated encodings short. */
+    /** <p>A value of a single byte, keeping the generated encodings short. */
     private static final byte[] V = {(byte) 0x61};
 
     /**
-     * Bencodes a map of the given keys to the same one-byte value and returns the keys in
+     * <p>Bencodes a map of the given keys to the same one-byte value and returns the keys in
      * the order they were written, decoded as UTF-8.
      *
      * @param keys the dictionary keys to encode, in any order
@@ -49,7 +49,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * Bencodes a map of the given byte[] keys to the same one-byte value and returns the
+     * <p>Bencodes a map of the given byte[] keys to the same one-byte value and returns the
      * keys in the order they were written.
      *
      * @param keys the dictionary keys to encode, in any order
@@ -64,7 +64,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * Reads back the keys of a bencoded dictionary whose values are all byte strings.
+     * <p>Reads back the keys of a bencoded dictionary whose values are all byte strings.
      *
      * @param bencoded the bencoded dictionary to scan
      * @return the key bytes in the order they appear in the encoding
@@ -81,7 +81,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * Reads a length-prefixed byte string at the given offset.
+     * <p>Reads a length-prefixed byte string at the given offset.
      *
      * @param bencoded the encoding to read from
      * @param at the offset of the length digits that start the string
@@ -116,7 +116,7 @@ public class BEncoderKeyOrderTest {
         }
     }
 
-    /** Plain ASCII keys keep their ordinary order. */
+    /** <p>Plain ASCII keys keep their ordinary order. */
     @Test
     public void testAsciiKeysSortedLexically() {
         assertOrder(
@@ -125,7 +125,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * A key that is a prefix of another sorts first because it is shorter. A length-only
+     * <p>A key that is a prefix of another sorts first because it is shorter. A length-only
      * comparison gets "files" and "info" backwards, because the longer one is also the
      * earlier one.
      */
@@ -137,7 +137,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * Above ASCII the UTF-8 byte order is the reverse of the UTF-16 order: U+0100 encodes
+     * <p>Above ASCII the UTF-8 byte order is the reverse of the UTF-16 order: U+0100 encodes
      * as C4 80 and U+00E9 as C3 A9, so U+00E9 sorts first as bytes even though its code
      * point is the lower one.
      */
@@ -147,7 +147,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * A three-byte character sorts after a two-byte one in UTF-8, while a supplementary
+     * <p>A three-byte character sorts after a two-byte one in UTF-8, while a supplementary
      * character (a surrogate pair in UTF-16, so a low code unit) sorts before it in UTF-16
      * order: the encodings disagree, so the bytes have to decide.
      */
@@ -158,7 +158,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * Keys that are not valid UTF-8 can only be bencoded from byte[]s. That path must apply
+     * <p>Keys that are not valid UTF-8 can only be bencoded from byte[]s. That path must apply
      * the same rule: compare byte by byte, not by length, so "ab" precedes "b" even though
      * it is longer.
      */
@@ -170,7 +170,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * Both key types must be encoded in the same order, so a dictionary of String keys and
+     * <p>Both key types must be encoded in the same order, so a dictionary of String keys and
      * the same dictionary of byte[] keys is written identically.
      */
     @Test
@@ -186,7 +186,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * A dictionary decoded from the wire and re-encoded must be byte identical, otherwise
+     * <p>A dictionary decoded from the wire and re-encoded must be byte identical, otherwise
      * the info hash recomputed from the re-encoded bytes would not match the original.
      *
      * @throws Throwable on bencode or bdecode failure
@@ -208,7 +208,7 @@ public class BEncoderKeyOrderTest {
     }
 
     /**
-     * Encoding to a stream and encoding to a byte array produce the same bytes.
+     * <p>Encoding to a stream and encoding to a byte array produce the same bytes.
      *
      * @throws IOException if writing the encoded bytes to the stream fails
      */

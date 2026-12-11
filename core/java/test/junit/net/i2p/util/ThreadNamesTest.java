@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The thread-name suffixes: fixed width, so the log column does not move and
+ * <p>The thread-name suffixes: fixed width, so the log column does not move and
  * a counter that has run for a month does not push the stem out of the
  * 12-character column.
  *
@@ -14,7 +14,7 @@ import org.junit.Test;
 public class ThreadNamesTest {
 
     /**
-     * A fresh test instance per method, as JUnit builds one per test; the
+     * <p>A fresh test instance per method, as JUnit builds one per test; the
      * class carries no state.
      *
      * @since 0.9.72+
@@ -22,7 +22,7 @@ public class ThreadNamesTest {
     public ThreadNamesTest() {}
 
     /**
-     * A single-digit sequence number is padded to two digits.
+     * <p>A single-digit sequence number is padded to two digits.
      */
     @Test
     public void testSeqPads() {
@@ -31,7 +31,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * The suffix is always three characters, which is the budget a stem is
+     * <p>The suffix is always three characters, which is the budget a stem is
      * sized against: 9 + 3 fills the column exactly.
      */
     @Test
@@ -43,7 +43,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * A monotonic counter wraps at 100 rather than growing the name.
+     * <p>A monotonic counter wraps at 100 rather than growing the name.
      */
     @Test
     public void testSeqWraps() {
@@ -53,7 +53,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * A negative counter, from a subtraction of two ids, stays in width
+     * <p>A negative counter, from a subtraction of two ids, stays in width
      * instead of gaining a sign character.
      */
     @Test
@@ -63,7 +63,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * An index from a bounded pool is padded, and shows the real number when
+     * <p>An index from a bounded pool is padded, and shows the real number when
      * the pool outgrows two digits.
      */
     @Test
@@ -73,7 +73,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * A pool hands out the lowest number no thread is using, so a family of
+     * <p>A pool hands out the lowest number no thread is using, so a family of
      * threads that come and go stays named .01 upward.
      */
     @Test
@@ -87,7 +87,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * The highest number in use is dropped rather than pooled, so a family that
+     * <p>The highest number in use is dropped rather than pooled, so a family that
      * shrinks back to nothing starts handing out .01 upward again instead of
      * recycling a tail of freed numbers.
      */
@@ -104,7 +104,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * A number released twice is not handed out twice, and a number that was
+     * <p>A number released twice is not handed out twice, and a number that was
      * never acquired is ignored.
      */
     @Test
@@ -116,7 +116,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * A thread made by the pool is named from its number, is a daemon when
+     * <p>A thread made by the pool is named from its number, is a daemon when
      * asked, and gives the number back when its run() returns.
      */
     @Test
@@ -137,7 +137,7 @@ public class ThreadNamesTest {
     }
 
     /**
-     * A thread that throws still releases its number - the harvest is in a
+     * <p>A thread that throws still releases its number - the harvest is in a
      * finally, not after the run.
      */
     @Test

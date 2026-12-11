@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that one plotted series produces exactly one legend row.
+ * <p>Tests that one plotted series produces exactly one legend row.
  *
  * <p>A legend row is emitted per plot element that carries legend text, not per series. A
  * series drawn as a filled path plus a thin outline is two plot elements on one datasource,
@@ -20,7 +20,7 @@ import static org.junit.Assert.*;
 public class LegendEntryTest {
 
     /**
-     * Legend rows recorded on the definition.
+     * <p>Legend rows recorded on the definition.
      *
      * @param def the graph definition whose comments are inspected
      * @return how many of the definition's comments are legend rows, i.e. LegendText instances
@@ -35,7 +35,7 @@ public class LegendEntryTest {
     }
 
     /**
-     * A bare definition with a fixed start and end time, so the tests never
+     * <p>A bare definition with a fixed start and end time, so the tests never
      * depend on the wall clock.
      *
      * @return a definition with no plottables and no legend text yet
@@ -61,7 +61,7 @@ public class LegendEntryTest {
         assertEquals(1, legendRows(d));
     }
 
-    /** The regression: both elements of one series were given the same legend text. */
+    /** <p>The regression: both elements of one series were given the same legend text. */
     @Test
     public void aFilledPathWithAnOutlineIsStillOneLegendRow() {
         RrdGraphDef d = def();
@@ -81,7 +81,7 @@ public class LegendEntryTest {
         assertEquals(2, legendRows(d));
     }
 
-    /** Two series sharing a name would be indistinguishable, whatever the row count. */
+    /** <p>Two series sharing a name would be indistinguishable, whatever the row count. */
     @Test
     public void twoSeriesMayCarryDifferentText() {
         RrdGraphDef d = def();

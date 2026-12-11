@@ -18,7 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Contract tests for the data-verified test trust that F1/F3 reworked, and for
+ * <p>Contract tests for the data-verified test trust that F1/F3 reworked, and for
  * the reply-partner attribution that F2/F6 added.
  *
  * <p>A round trip exercises the tunnel under test <em>and</em> the partner leg
@@ -64,7 +64,7 @@ public class TestJobDataTrustTest {
     }
 
     /**
-     * Pins the call site, not just the config method.  Asserting on
+     * <p>Pins the call site, not just the config method.  Asserting on
      * {@code TunnelCreatorConfig} alone would pass even if the test round
      * passed {@code realTraffic = true}, which is the original bug.
      */
@@ -122,7 +122,7 @@ public class TestJobDataTrustTest {
     }
 
     /**
-     * The guard on {@code lastTransferMs == 0} is only load-bearing early in a
+     * <p>The guard on {@code lastTransferMs == 0} is only load-bearing early in a
      * router's life.  With a large {@code now} the age of a never-set timestamp
      * already exceeds the staleness bound and the guard is redundant, so a test
      * using a realistic uptime cannot tell the difference.  This pins the case
@@ -152,7 +152,7 @@ public class TestJobDataTrustTest {
     }
 
     /**
-     * The window has to be wider than the traffic defer, or it can never be met:
+     * <p>The window has to be wider than the traffic defer, or it can never be met:
      * {@code shouldDeferActiveGoodTunnel} holds the retest of a GOOD tunnel that
      * carried traffic inside {@code TRAFFIC_DEFER_MS} while no test slot was
      * free, so by the time a failure is recorded the freshest proof on a working
@@ -166,7 +166,7 @@ public class TestJobDataTrustTest {
     }
 
     /**
-     * The measured population the old window excluded: 25 drop lines whose
+     * <p>The measured population the old window excluded: 25 drop lines whose
      * traffic proof was 7-12 minutes old, on tunnels whose own traffic had
      * deferred the retest.
      */
@@ -178,7 +178,7 @@ public class TestJobDataTrustTest {
         assertTrue(TestJob.isRecentDataTransfer(now - TestJob.RECENT_TRAFFIC_MS + 1, now));
     }
 
-    /** Proof older than one tunnel lifetime describes a tunnel that is gone. */
+    /** <p>Proof older than one tunnel lifetime describes a tunnel that is gone. */
     @Test
     public void proofOlderThanTheTunnelLifetimeDoesNotQualify() {
         long now = 1_000_000_000L;
@@ -242,7 +242,7 @@ public class TestJobDataTrustTest {
     }
 
     /**
-     * The reason the repeat flag was replaced.  A raw "blamed before" flag
+     * <p>The reason the repeat flag was replaced.  A raw "blamed before" flag
      * reads a stable pool as bad because the same partners are re-picked, and
      * a churning pool as good because partners are always new.  A rate is
      * immune to that: these two partners fail equally often, but the one

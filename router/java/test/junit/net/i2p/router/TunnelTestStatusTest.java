@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for the {@link TunnelTestStatus} classification predicates that the
+ * <p>Tests for the {@link TunnelTestStatus} classification predicates that the
  * capacity-counting and endpoint-selection paths share.
  *
  * <p>These exist because the consumers previously disagreed: the scan gates
@@ -54,7 +54,7 @@ public class TunnelTestStatusTest {
         }
     }
 
-    /** A healthy tunnel is neither dead nor failing, and stays capacity. */
+    /** <p>A healthy tunnel is neither dead nor failing, and stays capacity. */
     @Test
     public void testHealthyTunnelIsUsable() {
         assertFalse(TunnelTestStatus.GOOD.isDead());
@@ -62,7 +62,7 @@ public class TunnelTestStatusTest {
         assertFalse(TunnelTestStatus.GOOD.isUnusable());
     }
 
-    /** An unmeasured tunnel is not capacity-worthy but is not marked dead. */
+    /** <p>An unmeasured tunnel is not capacity-worthy but is not marked dead. */
     @Test
     public void testUntestedIsNotMarked() {
         assertFalse(TunnelTestStatus.UNTESTED.isDead());

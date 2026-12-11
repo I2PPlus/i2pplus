@@ -3,58 +3,58 @@ package net.i2p.crypto.eddsa.math;
 import java.io.Serializable;
 
 /**
- * An EdDSA finite field. Includes several pre-computed values.
+ * <p>An EdDSA finite field. Includes several pre-computed values.
  *
  */
 public class Field implements Serializable {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 8746587465875676L;
 
     /**
-     * The field's additive identity.
+     * <p>The field's additive identity.
      */
     public final FieldElement ZERO;
     /**
-     * The field's multiplicative identity.
+     * <p>The field's multiplicative identity.
      */
     public final FieldElement ONE;
     /**
-     * The field element two.
+     * <p>The field element two.
      */
     public final FieldElement TWO;
     /**
-     * The field element four.
+     * <p>The field element four.
      */
     public final FieldElement FOUR;
     /**
-     * The field element five.
+     * <p>The field element five.
      */
     public final FieldElement FIVE;
     /**
-     * The field element eight.
+     * <p>The field element eight.
      */
     public final FieldElement EIGHT;
 
-    /** The bit length of field elements. */
+    /** <p>The bit length of field elements. */
     private final int b;
-    /** The field prime q. */
+    /** <p>The field prime q. */
     private final FieldElement q;
 
     /**
-     * The value q - 2.
+     * <p>The value q - 2.
      */
     private final FieldElement qm2;
 
     /**
-     * (q-5) / 8.
+     * <p>(q-5) / 8.
      */
     private final FieldElement qm5d8;
 
-    /** The encoding for field elements. */
+    /** <p>The encoding for field elements. */
     private final Encoding enc;
 
     /**
-     * Create a finite field.
+     * <p>Create a finite field.
      *
      * @param b the bit length
      * @param q the field prime
@@ -81,7 +81,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Create a field element from a byte array.
+     * <p>Create a field element from a byte array.
      *
      * @param x the byte array
      * @return the field element
@@ -91,7 +91,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Return the bit length.
+     * <p>Return the bit length.
      *
      * @return the bit length
      */
@@ -100,7 +100,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Return the field prime.
+     * <p>Return the field prime.
      *
      * @return the field prime
      */
@@ -109,7 +109,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Return q - 2.
+     * <p>Return q - 2.
      *
      * @return q - 2
      */
@@ -118,7 +118,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Return (q - 5) / 8.
+     * <p>Return (q - 5) / 8.
      *
      * @return (q - 5) / 8
      */
@@ -127,7 +127,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Return the encoding for field elements, which converts them to and from bytes.
+     * <p>Return the encoding for field elements, which converts them to and from bytes.
      *
      * @return the Encoding that converts field elements to and from bytes
      */
@@ -136,7 +136,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Return the hash code.
+     * <p>Return the hash code.
      *
      * @return the hash code
      */
@@ -146,7 +146,7 @@ public class Field implements Serializable {
     }
 
     /**
-     * Compare for equality.
+     * <p>Compare for equality.
      *
      * @param obj the object
      * @return true if equal

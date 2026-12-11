@@ -18,7 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 
 /**
- * Test harness for loading / storing SigningPrivateKey objects.
+ * <p>Test harness for loading / storing SigningPrivateKey objects.
  *
  */
 public class SigningPrivateKeyTest extends StructureTest {

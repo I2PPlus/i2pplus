@@ -15,22 +15,22 @@ import net.i2p.util.SipHash;
 import java.util.Arrays;
 
 /**
- * 32 bytes, usually of random data.
+ * <p>32 bytes, usually of random data.
  * <p>
  * Not recommended for external use, subject to change.
  * <p>
  * As of 0.9.44, does NOT extend SimpleDataStructure, to save space.
  */
 public class SessionTag {
-    /** Tag length in bytes (32). */
+    /** <p>Tag length in bytes (32). */
     public static final int BYTE_LENGTH = 32;
-    /** Hash of the tag, computed once at construction. */
+    /** <p>Hash of the tag, computed once at construction. */
     private final int _cachedHashCode;
-    /** The 32 bytes of the tag. */
+    /** <p>The 32 bytes of the tag. */
     private final byte[] _data;
 
     /**
-     * Instantiate the data array and fill it with random data.
+     * <p>Instantiate the data array and fill it with random data.
      */
     public SessionTag() {
         _data = SimpleByteCache.acquire(BYTE_LENGTH);
@@ -39,7 +39,7 @@ public class SessionTag {
     }
 
     /**
-     * Instantiate the data array and fill it with random data.
+     * <p>Instantiate the data array and fill it with random data.
      *
      * @param create ignored as of 0.9.44, assumed true
      */
@@ -48,7 +48,7 @@ public class SessionTag {
     }
 
     /**
-     * Create a tag over a caller-supplied value, which must be exactly
+     * <p>Create a tag over a caller-supplied value, which must be exactly
      * BYTE_LENGTH bytes long.
      * @param val as of 0.9.44, non-null
      */
@@ -61,7 +61,7 @@ public class SessionTag {
     }
 
     /**
-     * Session tag data.
+     * <p>Session tag data.
      * @return a copy of the internal data to prevent callers from mutating the tag
      */
     public byte[] getData() {
@@ -69,14 +69,14 @@ public class SessionTag {
     }
 
     /**
-     * Length of the session tag.
+     * <p>Length of the session tag.
      * @return 32, the tag length in bytes
      */
     public int length() {
         return BYTE_LENGTH;
     }
 
-    /** SessionTags are generated both locally and by peers, in quantity,
+    /** <p>SessionTags are generated both locally and by peers, in quantity,
      * and are used as keys in several datastructures (see TransientSessionKeyManager),
      * so we use a secure hashCode function. */
     @Override
@@ -84,7 +84,7 @@ public class SessionTag {
         return _cachedHashCode;
     }
 
-    /** Compares this session tag with another object for equality. */
+    /** <p>Compares this session tag with another object for equality. */
     @Override
     public boolean equals(Object obj) {
         if (obj == this) {
@@ -97,7 +97,7 @@ public class SessionTag {
     }
 
     /**
-     * The tag as eight characters of its Base 64, enough to match one tag across
+     * <p>The tag as eight characters of its Base 64, enough to match one tag across
      * log lines. Use this in a log message instead of the tag itself: 44
      * characters of Base 64 on a line is both unreadable and the whole tag, and
      * the tag is what the peer presents to identify the session.
@@ -113,7 +113,7 @@ public class SessionTag {
         return Base64.encode(_data).substring(0, 8);
     }
 
-    /** Returns a string representation of this session tag. */
+    /** <p>Returns a string representation of this session tag. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(64);

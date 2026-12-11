@@ -26,7 +26,7 @@ import net.i2p.router.transport.udp.SSU2Payload.I2NPBlock;
 import net.i2p.util.Log;
 
 /**
- * Builds and encrypts SSU2 protocol packets for UDP transport.
+ * <p>Builds and encrypts SSU2 protocol packets for UDP transport.
  * Handles all SSU2 message types including data packets, session establishment,
  * peer testing, relay requests, and hole punching. Provides packet fragmentation,
  * padding, and encryption for secure UDP communication.
@@ -34,15 +34,15 @@ import net.i2p.util.Log;
  * @since 0.9.54
  */
 class PacketBuilder2 {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the packet builder. */
+    /** <p>Logger for the packet builder. */
     private final Log _log;
-    /** The transport the packets go out on. */
+    /** <p>The transport the packets go out on. */
     private final UDPTransport _transport;
 
     /**
-     * Per-thread pool of payload block objects and the reusable block list.
+     * <p>Per-thread pool of payload block objects and the reusable block list.
      * Blocks are used only within {@link #buildPacket(List, List, SSU2Sender)}
      * for serialization and are never retained after the packet is built, so
      * each thread can clear and refill its own pool across calls without
@@ -51,19 +51,19 @@ class PacketBuilder2 {
      * @since 0.9.71+
      */
     private static final class BlockPool {
-        /** Holds blocks ready for reuse. */
+        /** <p>Holds blocks ready for reuse. */
         private BlockPool() {}
-        /** The list passed to writePayload(); cleared and refilled per call. */
+        /** <p>The list passed to writePayload(); cleared and refilled per call. */
         final List<Block> blocks = new ArrayList<>(8);
-        /** Pooled I2NP blocks ready for reuse. */
+        /** <p>Pooled I2NP blocks ready for reuse. */
         final List<I2NPBlock> i2npBlocks = new ArrayList<>(4);
-        /** Pooled first fragment blocks ready for reuse. */
+        /** <p>Pooled first fragment blocks ready for reuse. */
         final List<FirstFragBlock> firstFragBlocks = new ArrayList<>(4);
-        /** Pooled follow-on fragment blocks ready for reuse. */
+        /** <p>Pooled follow-on fragment blocks ready for reuse. */
         final List<FollowFragBlock> followFragBlocks = new ArrayList<>(4);
 
         /**
-         * Takes an I2NP block from the pool.
+         * <p>Takes an I2NP block from the pool.
          *
          * @param state the message state to fill in
          * @return a pooled block ready to fill in
@@ -77,7 +77,7 @@ class PacketBuilder2 {
         }
 
         /**
-         * Takes a first fragment block from the pool.
+         * <p>Takes a first fragment block from the pool.
          *
          * @param state the message state to fill in
          * @return a pooled block ready to fill in
@@ -91,7 +91,7 @@ class PacketBuilder2 {
         }
 
         /**
-         * Takes a follow-on fragment block from the pool.
+         * <p>Takes a follow-on fragment block from the pool.
          *
          * @param state the message state to fill in
          * @param fragment the fragment number to carry
@@ -106,7 +106,7 @@ class PacketBuilder2 {
         }
 
         /**
-         * Returns all the blocks to their type pools for reuse.
+         * <p>Returns all the blocks to their type pools for reuse.
          *
          * @param used the blocks to return
          */
@@ -122,7 +122,7 @@ class PacketBuilder2 {
         }
     }
 
-    /** The block pool, one per thread. */
+    /** <p>The block pool, one per thread. */
     private static final ThreadLocal<BlockPool> _blockPool = new ThreadLocal<BlockPool>() {
         @Override
         protected BlockPool initialValue() {
@@ -131,83 +131,83 @@ class PacketBuilder2 {
     };
 
     /**
-     * For debugging and stats only - does not go out on the wire.
+     * <p>For debugging and stats only - does not go out on the wire.
      * These are chosen to be higher than the highest I2NP message type,
      * as a data packet is set to the underlying I2NP message type.
      * SSU2 packet type constant for debugging/stats.
      */
     static final int TYPE_FIRST = 62;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_ACK = TYPE_FIRST;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_PUNCH = 63;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_RESP = 64;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_INTRO = 65;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_RREQ = 66;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_TCB = 67;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_TBC = 68;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_TTA = 69;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_TFA = 70;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_CONF = 71;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_SREQ = 72;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_CREAT = 73;
-    /** SSU2 packet type constant for debugging/stats. */
+    /** <p>SSU2 packet type constant for debugging/stats. */
     static final int TYPE_DESTROY = 74;
 
-    /** IPv4 only. */
+    /** <p>IPv4 only. */
     public static final int IP_HEADER_SIZE = 20;
-    /** Same for IPv4 and IPv6. */
+    /** <p>Same for IPv4 and IPv6. */
     public static final int UDP_HEADER_SIZE = 8;
 
-    /** Minimum IPv4 data packet overhead with MAC in bytes (60). */
+    /** <p>Minimum IPv4 data packet overhead with MAC in bytes (60). */
     public static final int MIN_DATA_PACKET_OVERHEAD = IP_HEADER_SIZE + UDP_HEADER_SIZE + DATA_HEADER_SIZE + MAC_LEN;
 
-    /** IPv6 header size in bytes. */
+    /** <p>IPv6 header size in bytes. */
     public static final int IPV6_HEADER_SIZE = 40;
-    /** Minimum IPv6 data packet overhead with MAC in bytes (80). */
+    /** <p>Minimum IPv6 data packet overhead with MAC in bytes (80). */
     public static final int MIN_IPV6_DATA_PACKET_OVERHEAD = IPV6_HEADER_SIZE + UDP_HEADER_SIZE + DATA_HEADER_SIZE + MAC_LEN;
 
-    /** Most ack ranges allowed in one packet. */
+    /** <p>Most ack ranges allowed in one packet. */
     private static final int ABSOLUTE_MAX_ACK_RANGES = 512;
 
     /**
-     * Higher than all other OutNetMessage priorities, but still droppable,
+     * <p>Higher than all other OutNetMessage priorities, but still droppable,
      * and will be shown in the {@code codel.UDP-Sender.drop.500} stat.
      */
     static final int PRIORITY_HIGH = 550;
-    /** Send priority of the medium class messages. */
+    /** <p>Send priority of the medium class messages. */
     private static final int PRIORITY_MEDIUM = OutNetMessage.PRIORITY_MEDIUM;
 
-    /** Packets between date and time blocks. */
+    /** <p>Packets between date and time blocks. */
     private static final int DATETIME_SEND_FREQUENCY = 256;
 
     /**
-     * Class for passing multiple fragments to buildPacket().
+     * <p>Class for passing multiple fragments to buildPacket().
      *
      * @since 0.9.16, moved from the removed SSU1 PacketBuilder
      */
     public static class Fragment {
         /**
-         * The outbound message state.
+         * <p>The outbound message state.
          */
         public final OutboundMessageState state;
         /**
-         * The fragment number.
+         * <p>The fragment number.
          */
         public final int num;
 
         /**
-         * One fragment's slice of an outbound message, identified by its index.
+         * <p>One fragment's slice of an outbound message, identified by its index.
          *
          * @param state the outbound message state
          * @param num fragment number within the message, {@code 0} for the first
@@ -218,7 +218,7 @@ class PacketBuilder2 {
         }
 
         /**
-         * String representation of this fragment.
+         * <p>String representation of this fragment.
          */
         @Override
         public String toString() {
@@ -227,7 +227,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * No state, all methods are thread-safe.
+     * <p>No state, all methods are thread-safe.
      *
      * @param ctx router context for logging, randomness, and router identity
      * @param transport may be null for unit testing only
@@ -240,7 +240,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Will a packet to 'peer' that already has 'numFragments' fragments
+     * <p>Will a packet to 'peer' that already has 'numFragments' fragments
      * totalling 'curDataSize' bytes fit another fragment?
      * This includes the 3 byte block overhead, but NOT the 5 byte followon fragment overhead.
      * <p>
@@ -264,7 +264,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Total bytes a single fragment contributes to a data packet body:
+     * <p>Total bytes a single fragment contributes to a data packet body:
      * the fragment payload plus the per-block header, plus the extra
      * 5-byte overhead carried by follow-on fragments (fragment number and
      * message ID).
@@ -280,7 +280,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Size of the IP + UDP headers for a data packet to a peer.
+     * <p>Size of the IP + UDP headers for a data packet to a peer.
      * This excludes the SSU2 short packet header and MAC.
      *
      * @param isIPv6 {@code true} for IPv6 peers
@@ -294,7 +294,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Minimum fixed overhead (IP + UDP + short packet header + MAC) of a
+     * <p>Minimum fixed overhead (IP + UDP + short packet header + MAC) of a
      * data packet, used to compute how much room remains for acks and body
      * blocks at the peer's MTU.
      *
@@ -309,7 +309,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Sum of the on-wire lengths of the non-fragment blocks to be appended
+     * <p>Sum of the on-wire lengths of the non-fragment blocks to be appended
      * to a data packet, used to budget ack space.
      *
      * @param otherBlocks may be {@code null} or empty
@@ -327,7 +327,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Whether enough ack space remains to fit at least one ack range.
+     * <p>Whether enough ack space remains to fit at least one ack range.
      * An ack block needs its own block header plus a 5-byte first range.
      *
      * @param availableForAcks bytes free after the payload fragments
@@ -339,7 +339,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Maximum number of ack ranges that fit in the free space, capped at
+     * <p>Maximum number of ack ranges that fit in the free space, capped at
      * {@link #ABSOLUTE_MAX_ACK_RANGES}. Each additional range costs 2 bytes.
      *
      * @param availableForAcks bytes free after the payload fragments
@@ -351,7 +351,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Whether a message is carried as a single I2NP block: the first
+     * <p>Whether a message is carried as a single I2NP block: the first
      * fragment is also the only fragment.
      *
      * @param fragment fragment number within the message ({@code 0} = first)
@@ -364,7 +364,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Whether this packet number falls on the boundary where a DateTime
+     * <p>Whether this packet number falls on the boundary where a DateTime
      * block should be emitted ({@code packetNumber % DATETIME_SEND_FREQUENCY
      * == DATETIME_SEND_FREQUENCY - 1}). Kept cheap via a power-of-two mask.
      *
@@ -377,7 +377,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Whether a 7-byte DateTime block still fits in the packet at the
+     * <p>Whether a 7-byte DateTime block still fits in the packet at the
      * peer's MTU, counting the short header and MAC that surround the body.
      *
      * @param ipHeaderSize IP + UDP header size for this peer
@@ -391,7 +391,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * This builds a data packet (PAYLOAD_TYPE_DATA).
+     * <p>This builds a data packet (PAYLOAD_TYPE_DATA).
      * See the methods below for the other message types.
      * <p>
      * Note that while the UDP message spec allows for more than one fragment in a message,
@@ -410,7 +410,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet from multiple fragments.
+     * <p>Build a packet from multiple fragments.
      *
      * @param fragments one or more fragments of a message, in fragment order
      * @param peer the destination session
@@ -422,7 +422,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * The priority to stamp an SSU2 data packet with, from the highest priority
+     * <p>The priority to stamp an SSU2 data packet with, from the highest priority
      * of the messages it carries.
      * <p>There is deliberately no floor. The class was written with
      * {@link OutNetMessage#PRIORITY_PARTICIPATING} (200) as the priority of
@@ -448,7 +448,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet from multiple fragments and optional other blocks.
+     * <p>Build a packet from multiple fragments and optional other blocks.
      *
      * @param fragments one or more fragments of a message, in fragment order;
      *                  empty for an ack-only packet
@@ -619,7 +619,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * The line for a DATA packet that came out larger than the peer's current
+     * <p>The line for a DATA packet that came out larger than the peer's current
      * MTU, or null when the packet fits. Both log levels ask the same question:
      * the info arm used to skip the comparison entirely and call every packet it
      * built oversize - 49,844 of them in a 14-minute ring, 9 % of everything at
@@ -653,7 +653,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * A DATA packet with padding only.
+     * <p>A DATA packet with padding only.
      * We use this for keepalive purposes.
      *
      * @param peer the destination session
@@ -686,7 +686,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build the ack packet.
+     * <p>Build the ack packet.
      * An ack packet is just a data packet with no data.
      * See buildPacket() for format.
      *
@@ -699,7 +699,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a data packet with a termination block.
+     * <p>Build a data packet with a termination block.
      * This will also include acks, a new token block, and padding.
      *
      * @param reason termination reason code (0-255), also recorded on the peer
@@ -727,7 +727,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a new SessionRequest packet for the given peer, encrypting it
+     * <p>Build a new SessionRequest packet for the given peer, encrypting it
      * as necessary.
      *
      * @param state the outbound establish state carrying conn IDs, version, and keys
@@ -749,7 +749,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a new SessionRequest packet for the given peer, encrypting it
+     * <p>Build a new SessionRequest packet for the given peer, encrypting it
      * as necessary.
      *
      * @param state the outbound establish state carrying conn IDs, token, and keys
@@ -774,7 +774,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a new SessionCreated packet for the given peer, encrypting it
+     * <p>Build a new SessionCreated packet for the given peer, encrypting it
      * as necessary.
      *
      * @param state the inbound establish state carrying conn IDs and keys
@@ -801,7 +801,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a new Retry packet for the given peer, encrypting it
+     * <p>Build a new Retry packet for the given peer, encrypting it
      * as necessary.
      *
      * @param state the inbound establish state carrying conn IDs and keys
@@ -829,7 +829,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a new Retry packet with a termination code, for a rejection
+     * <p>Build a new Retry packet with a termination code, for a rejection
      * direct from the EstablishmentManager. No InboundEstablishState2 required.
      *
      * @param to remote address family, supplying the IP and port for the address block
@@ -856,7 +856,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a new series of SessionConfirmed packets for the given peer,
+     * <p>Build a new series of SessionConfirmed packets for the given peer,
      * encrypting it as necessary.
      * <p>
      * If the RI is large enough that it is fragmented, this will still only return
@@ -923,7 +923,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a single new SessionConfirmed packet for the given peer, unfragmented.
+     * <p>Build a single new SessionConfirmed packet for the given peer, unfragmented.
      *
      * @param state the in-progress outbound handshake state, source of the
      *              connection ID, header encryption keys, MTU and destination
@@ -946,7 +946,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build all the fragmented SessionConfirmed packets.
+     * <p>Build all the fragmented SessionConfirmed packets.
      *
      * @param state the in-progress outbound handshake state, source of the
      *              connection ID, header encryption keys, MTU and destination
@@ -1047,7 +1047,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet as Alice, to Bob to begin a  peer test.
+     * <p>Build a packet as Alice, to Bob to begin a  peer test.
      * In-session, message 1.
      *
      * @param signedData flag + signed data
@@ -1063,7 +1063,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet as Alice to Charlie.
+     * <p>Build a packet as Alice to Charlie.
      * Out-of-session, message 6.
      *
      * @param toIP Charlie's IP, taken from the introducer that gave us Bob's
@@ -1091,7 +1091,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet as Bob to Alice, with the response from Charlie,
+     * <p>Build a packet as Bob to Alice, with the response from Charlie,
      * or a rejection by Bob.
      * In-session, message 4.
      *
@@ -1107,7 +1107,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet as Bob to Alice, with the response from Charlie,
+     * <p>Build a packet as Bob to Alice, with the response from Charlie,
      * or a rejection by Bob.
      * In-session, message 4.
      *
@@ -1137,7 +1137,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet as Charlie to Alice.
+     * <p>Build a packet as Charlie to Alice.
      * Out-of-session, messages 5 and 7.
      *
      * @param aliceIP Alice's IP, taken from the peer test we are replying to
@@ -1167,7 +1167,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet as Bob to Charlie to help test Alice.
+     * <p>Build a packet as Bob to Charlie to help test Alice.
      * In-session, message 2.
      *
      * @param aliceHash hash of Alice's transient key, or all zeros if Alice is unknown
@@ -1194,7 +1194,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build a packet as Charlie to Bob verifying that we will help test Alice.
+     * <p>Build a packet as Charlie to Bob verifying that we will help test Alice.
      * In-session, message 3.
      *
      * @param code peer test response code relayed from Charlie to Bob
@@ -1211,7 +1211,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * From Alice to Bob.
+     * <p>From Alice to Bob.
      * In-session.
      *
      * @param signedData flag + signed data
@@ -1228,7 +1228,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * From Bob to Charlie.
+     * <p>From Bob to Charlie.
      * In-session.
      *
      * @param signedData flag + alice hash + signed data
@@ -1254,7 +1254,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * From Charlie to Bob or Bob to Alice.
+     * <p>From Charlie to Bob or Bob to Alice.
      * In-session.
      *
      * @param signedData flag + response code + signed data + optional token
@@ -1270,7 +1270,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Out-of-session, containing a RelayResponse block.
+     * <p>Out-of-session, containing a RelayResponse block.
      *
      * @param to the peer's IP address
      * @param port the peer's port
@@ -1299,7 +1299,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build the header block of a long SSU2 packet.
+     * <p>Build the header block of a long SSU2 packet.
      *
      * @param destID peer's connection ID we are addressing, or 0 when not yet
      *               known
@@ -1320,7 +1320,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Fills in the second half of a long SSU2 header, the half
+     * <p>Fills in the second half of a long SSU2 header, the half
      * {@link #buildShortPacketHeader} leaves out. Nothing needs to be zeroed
      * here: bytes 16-23 are the source connection ID and bytes 24-31 the token,
      * so the four writes below cover the range exactly, and the reserved long
@@ -1347,7 +1347,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Build the header block of a short SSU2 packet.
+     * <p>Build the header block of a short SSU2 packet.
      *
      * @param destID peer's connection ID we are addressing, or 0 when not yet
      *               known
@@ -1362,7 +1362,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Write the 16-byte short header at the start of a packet buffer, zeroing
+     * <p>Write the 16-byte short header at the start of a packet buffer, zeroing
      * only the 3-byte flags field at 13-15, not the whole header and not the
      * whole {@link UDPPacket#MAX_PACKET_SIZE} buffer. The other 13 header bytes
      * are written here, and every byte from the end of the header to the
@@ -1396,7 +1396,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Sets the destination address of the packet.
+     * <p>Sets the destination address of the packet.
      *
      * @param packet the packet to set
      * @param ip the destination address
@@ -1409,7 +1409,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * On-wire size of a handshake packet before padding: the IP and UDP
+     * <p>On-wire size of a handshake packet before padding: the IP and UDP
      * headers, the long header and ephemeral key, the PQ frame if any, the MAC,
      * and the payload blocks written so far. A version 4 session request fills
      * the minimum MTU with no padding at all - see
@@ -1431,7 +1431,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Offset within the packet, measured from the start of the long header,
+     * <p>Offset within the packet, measured from the start of the long header,
      * where the plaintext payload blocks of a handshake message are staged.
      * Noise writes the ephemeral key, and for the PQ versions the ML-KEM frame,
      * into the message buffer before it reads the payload, so staging the
@@ -1448,7 +1448,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * The size a handshake packet's padding budget is measured against. Version
+     * <p>The size a handshake packet's padding budget is measured against. Version
      * 4 needs the exact on-wire figure, because its ML-KEM frame already fills
      * the minimum MTU; the other versions have room to spare and are measured
      * against the payload blocks alone, as before the PQ work.
@@ -1465,7 +1465,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * The MTU a handshake packet's padding is sized against. Version 4 uses the
+     * <p>The MTU a handshake packet's padding is sized against. Version 4 uses the
      * peer's MTU, because its frame alone exceeds {@link PeerState2#MIN_MTU};
      * the other versions are sized against the minimum, as before the PQ work.
      *
@@ -1478,7 +1478,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Adds the padding block a handshake packet can afford to the block list,
+     * <p>Adds the padding block a handshake packet can afford to the block list,
      * returning the new payload length. The budget comes from the version's own
      * geometry - see {@link #handshakePaddingBase(int, boolean, int, int)} and
      * {@link #handshakePaddingMTU(int, int)} - and running out of room is not
@@ -1506,7 +1506,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Encrypt and write out message 1 of the handshake, the SessionRequest.
+     * <p>Encrypt and write out message 1 of the handshake, the SessionRequest.
      *
      * @param packet containing only 32 byte header
      * @param state the Noise handshake state, already started with our
@@ -1585,7 +1585,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Encrypt and write out message 2 of the handshake, the SessionCreated.
+     * <p>Encrypt and write out message 2 of the handshake, the SessionCreated.
      *
      * @param packet containing only 32 byte header
      * @param state the Noise handshake state, already started with our
@@ -1662,7 +1662,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Encrypt and write out the body of a Retry packet.
+     * <p>Encrypt and write out the body of a Retry packet.
      *
      * @param packet containing only 32 byte header
      * @param chachaKey 32-byte ChaCha20-Poly1305 key for the payload, the
@@ -1687,7 +1687,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Also used for hole punch with a relay request block.
+     * <p>Also used for hole punch with a relay request block.
      * Also used for retry with (usually) ptBlock = null.
      *
      * @param packet containing only 32 byte header
@@ -1745,7 +1745,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Encrypt and write out the body of a Token Request packet.
+     * <p>Encrypt and write out the body of a Token Request packet.
      *
      * @param packet containing only 32 byte header
      * @param chachaKey 32-byte ChaCha20-Poly1305 key for the payload, the
@@ -1791,7 +1791,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * If numFragments larger than 1, we do NOT encrypt the header here,
+     * <p>If numFragments larger than 1, we do NOT encrypt the header here,
      * that's caller's responsibility.
      *
      * @param packet containing only 16 byte header
@@ -1867,7 +1867,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Encrypts the payload of one data packet and appends the MAC.
+     * <p>Encrypts the payload of one data packet and appends the MAC.
      *
      * @param packet containing 16 byte header and all data with
      *               length set to the end of the data.
@@ -1908,7 +1908,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Random padding block up to the maximum size.
+     * <p>Random padding block up to the maximum size.
      *
      * @param len current length of the packet including IP/UDP header
      * (unless header subtracted from max)
@@ -1921,7 +1921,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Random padding block with an explicit cap.
+     * <p>Random padding block with an explicit cap.
      *
      * @param len current length of the packet including IP/UDP header
      * (unless header subtracted from max)
@@ -1948,7 +1948,7 @@ class PacketBuilder2 {
     }
 
     /**
-     * Calculates the maximum payload size that can be sent to this peer in a single data packet.
+     * <p>Calculates the maximum payload size that can be sent to this peer in a single data packet.
      * @param peer the destination session, may be null
      * @return the max data size in bytes
      * @since 0.9.68+

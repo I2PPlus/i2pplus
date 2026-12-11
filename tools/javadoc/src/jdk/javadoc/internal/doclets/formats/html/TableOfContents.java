@@ -33,20 +33,20 @@ import jdk.javadoc.internal.html.HtmlTree;
 import java.util.Locale;
 
 /**
- * A class used by various {@link HtmlDocletWriter} subclasses to build tables of contents.
+ * <p>A class used by various {@link HtmlDocletWriter} subclasses to build tables of contents.
  */
 public class TableOfContents {
     private final HtmlDocletWriter writer;
 
     /**
-     * The qualified name of the type or package the page documents, which the
+     * <p>The qualified name of the type or package the page documents, which the
      * sidebar uses to open and highlight the right part of the type tree.
      * Null for pages that document no single element.
      */
     private String currentNode;
 
     /**
-     * Sets the type tree node for the page being documented.
+     * <p>Sets the type tree node for the page being documented.
      *
      * @param id the qualified name of the type or package, or {@code null}
      */
@@ -55,7 +55,7 @@ public class TableOfContents {
     }
 
     /**
-     * Supported hierarchy levels for entries in the table of contents.
+     * <p>Supported hierarchy levels for entries in the table of contents.
      */
     public enum Level {
         FIRST,
@@ -63,7 +63,7 @@ public class TableOfContents {
         THIRD;
 
         /**
-         * {@return the appropriate level to represent the given HTML heading}
+         * <p>{@return the appropriate level to represent the given HTML heading}
          */
         public static Level forHeading(String tag) {
             return switch (tag.toLowerCase(Locale.ROOT)) {
@@ -76,7 +76,7 @@ public class TableOfContents {
     }
 
     /**
-     * Creates the sidebar for one page.
+     * <p>Creates the sidebar for one page.
      *
      * @param writer the writer whose configuration, resources and current page
      *               the sidebar is built for
@@ -86,7 +86,7 @@ public class TableOfContents {
     }
 
     /**
-     * Returns the sidebar: the type tree, plus whichever other panels this page
+     * <p>Returns the sidebar: the type tree, plus whichever other panels this page
      * actually has something to put in.
      *
      * <p>The type tree is on every page, because it is the one part of the
@@ -132,7 +132,7 @@ public class TableOfContents {
     }
 
     /**
-     * The script-off sidebar. The interactive tree is built by script, so with
+     * <p>The script-off sidebar. The interactive tree is built by script, so with
      * script disabled it never appears; this points an {@code <iframe>} at the
      * one shared {@code tree-noscript.html} page that holds the same tree as
      * native {@code <details>}. Only the iframe tag is written into each page, so

@@ -54,14 +54,14 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Class to generate file for each package contents in the right-hand
+ * <p>Class to generate file for each package contents in the right-hand
  * frame. This will list all the Class Kinds in the package. A click on any
  * class-kind will update the frame with the clicked class-kind page.
  */
 public class PackageWriter extends HtmlDocletWriter {
 
     /**
-     * The package being documented.
+     * <p>The package being documented.
      */
     protected PackageElement packageElement;
 
@@ -69,7 +69,7 @@ public class PackageWriter extends HtmlDocletWriter {
     private SortedSet<TypeElement> allClasses;
 
     /**
-     * The HTML element for the section tag being written.
+     * <p>The HTML element for the section tag being written.
      */
     private final HtmlTree section = HtmlTree.SECTION(HtmlStyles.packageDescription, new ContentBuilder());
 
@@ -81,7 +81,7 @@ public class PackageWriter extends HtmlDocletWriter {
 
 
     /**
-     * Constructor to construct PackageWriter object and to generate
+     * <p>Constructor to construct PackageWriter object and to generate
      * "package-summary.html" file in the respective package directory.
      * For example for package "java.lang" this will generate file
      * "package-summary.html" file in the "java/lang" directory. It will also
@@ -105,7 +105,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Build the package documentation.
+     * <p>Build the package documentation.
      *
      * @throws DocletException if there is a problem while building the documentation
      */
@@ -123,7 +123,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Build the content for the package.
+     * <p>Build the content for the package.
      */
     protected void buildContent() {
         Content packageContent = getContentHeader();
@@ -138,7 +138,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds the list of summaries for the different kinds of types in this package.
+     * <p>Builds the list of summaries for the different kinds of types in this package.
      *
      * @param packageContent the package content to which the summaries will
      *                       be added
@@ -153,7 +153,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds a list of "nearby" packages (subpackages, superpackages, and sibling packages).
+     * <p>Builds a list of "nearby" packages (subpackages, superpackages, and sibling packages).
      *
      * @param summariesList the list of summaries to which the summary will be added
      */
@@ -162,7 +162,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Builds the summary for all classes and interfaces in this package.
+     * <p>Builds the summary for all classes and interfaces in this package.
      *
      * @param summariesList the list of summaries to which the summary will be added
      */
@@ -171,7 +171,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Build the description of the summary.
+     * <p>Build the description of the summary.
      *
      * @param packageContent the content to which the package description will
      *                       be added
@@ -184,7 +184,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Build the tags of the summary.
+     * <p>Build the tags of the summary.
      *
      * @param packageContent the content to which the package tags will be added
      */
@@ -263,7 +263,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the package deprecation information to the documentation tree.
+     * <p>Add the package deprecation information to the documentation tree.
      *
      * @param div the content to which the deprecation information will be added
      */
@@ -297,7 +297,7 @@ public class PackageWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add all types to the content.
+     * <p>Add all types to the content.
      *
      * @param target the content to which the links will be added
      */

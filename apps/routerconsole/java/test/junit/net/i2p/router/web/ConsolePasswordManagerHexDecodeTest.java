@@ -7,7 +7,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Tests for ConsolePasswordManager.HexDecode()/HexEncode().
+ * <p>Tests for ConsolePasswordManager.HexDecode()/HexEncode().
  *
  * Regression guard for a past change that delegated hex decoding to
  * {@code DataHelper.fromHexString()}, which is a minimum-length, sign-aware

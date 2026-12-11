@@ -6,30 +6,30 @@ import net.i2p.client.datagram.I2PDatagramMaker;
 import net.i2p.data.Destination;
 
 /**
- * I2P sink implementation that sends datagrams to a fixed destination
+ * <p>I2P sink implementation that sends datagrams to a fixed destination
  * specified in the constructor.
  * <p>Supports both repliable and raw datagram modes. When not in raw mode,
  * data is wrapped with {@link I2PDatagramMaker} before sending.</p>
  */
 public class I2PSink implements Sink {
 
-    /** True to send data unwrapped, false to wrap it in a repliable datagram. */
+    /** <p>True to send data unwrapped, false to wrap it in a repliable datagram. */
     protected final boolean raw;
-    /** Session the datagrams are sent out on. */
+    /** <p>Session the datagrams are sent out on. */
     protected final I2PSession sess;
-    /** Destination every datagram is addressed to, fixed at construction. */
+    /** <p>Destination every datagram is addressed to, fixed at construction. */
     protected final Destination dest;
-    /** Repliable datagram wrapper, null when raw. */
+    /** <p>Repliable datagram wrapper, null when raw. */
     protected final I2PDatagramMaker maker;
     /**
-     * I2CP destination port sent with every datagram.
+     * <p>I2CP destination port sent with every datagram.
      *
      * @since 0.9.53
      */
     protected final int toPort;
 
     /**
-     * Creates a repliable (non-raw) sink for the given session and destination.
+     * <p>Creates a repliable (non-raw) sink for the given session and destination.
      *
      * @param sess the I2P session to send through
      * @param dest the fixed destination to send to
@@ -39,7 +39,7 @@ public class I2PSink implements Sink {
     }
 
     /**
-     * Creates a sink for the given session and destination.
+     * <p>Creates a sink for the given session and destination.
      *
      * @param sess the I2P session to send through
      * @param dest the fixed destination to send to
@@ -50,7 +50,7 @@ public class I2PSink implements Sink {
     }
 
     /**
-     * Creates a sink for the given session, destination, and port.
+     * <p>Creates a sink for the given session, destination, and port.
      *
      * @param sess the I2P session to send through
      * @param dest the fixed destination to send to
@@ -73,7 +73,7 @@ public class I2PSink implements Sink {
     }
 
     /**
-     * Sends data to the fixed destination configured in the constructor.
+     * <p>Sends data to the fixed destination configured in the constructor.
      *
      * @param src ignored; the destination is fixed by the constructor
      * @param fromPort I2CP source port, 0-65535

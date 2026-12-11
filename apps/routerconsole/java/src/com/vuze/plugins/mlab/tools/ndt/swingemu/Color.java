@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.Color for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.Color for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of color constants
  * to allow the NDT tool to run in headless environments. The class provides
@@ -21,9 +21,9 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
  *
  */
 public class Color {
-    /** Blue color constant */
+    /** <p>Blue color constant */
     public static final Color BLUE = null;
 
-    /** Constructs a new Color. */
+    /** <p>Constructs a new Color. */
     public Color() {}
 }

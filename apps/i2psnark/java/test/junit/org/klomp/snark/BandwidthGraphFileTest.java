@@ -15,7 +15,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for how BandwidthGraph picks its persistence file. The shared name in the
+ * <p>Tests for how BandwidthGraph picks its persistence file. The shared name in the
  * tmp dir belongs to whichever router claims it first, and a router running as a
  * different user can read that file but never replace it — the sticky bit on a
  * world-writable tmp dir protects it — so the next name in the sequence has to be
@@ -26,18 +26,18 @@ import org.junit.Test;
  */
 public class BandwidthGraphFileTest {
 
-    /** Scratch dir standing in for the JVM tmp dir. */
+    /** <p>Scratch dir standing in for the JVM tmp dir. */
     private File _dir;
 
     /**
-     * Test instance; each test builds its own scratch dir, so the instance carries
+     * <p>Test instance; each test builds its own scratch dir, so the instance carries
      * no state between them.
      */
     public BandwidthGraphFileTest() {
     }
 
     /**
-     * Create the scratch dir.
+     * <p>Create the scratch dir.
      */
     @Before
     public void setUp() {
@@ -46,7 +46,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * Make every scratch file writable again, then remove the dir.
+     * <p>Make every scratch file writable again, then remove the dir.
      */
     @After
     public void tearDown() {
@@ -61,7 +61,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * Read a scratch file back as text.
+     * <p>Read a scratch file back as text.
      *
      * @param f the file to read
      * @return its contents, UTF-8
@@ -72,7 +72,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * Claim one candidate name with a file we cannot rewrite, standing in for a
+     * <p>Claim one candidate name with a file we cannot rewrite, standing in for a
      * file owned by another user. Skips the test where permissions cannot be
      * taken away, i.e. when running as root.
      *
@@ -90,7 +90,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * The sequence is the shared name, then -1, -2 and so on.
+     * <p>The sequence is the shared name, then -1, -2 and so on.
      */
     @Test
     public void testFileNameSequence() {
@@ -101,7 +101,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * A free tmp dir gives the shared name to the first router that starts.
+     * <p>A free tmp dir gives the shared name to the first router that starts.
      */
     @Test
     public void testTakesSharedNameWhenAbsent() {
@@ -109,7 +109,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * A file we may write is kept, not skipped, so a restart reloads and rewrites
+     * <p>A file we may write is kept, not skipped, so a restart reloads and rewrites
      * its own history instead of opening a fresh file every time.
      *
      * @throws IOException on scratch file creation failure
@@ -122,7 +122,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * A shared name held by another user is skipped for the next one in the
+     * <p>A shared name held by another user is skipped for the next one in the
      * sequence, which is the case that used to fail every five minutes.
      *
      * @throws IOException on scratch file creation failure
@@ -134,7 +134,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * Every claimed name is skipped in turn, so several routers running as
+     * <p>Every claimed name is skipped in turn, so several routers running as
      * several users on one machine each get a file of their own.
      *
      * @throws IOException on scratch file creation failure
@@ -148,7 +148,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * Once the sequence is exhausted the shared name comes back, so the flush
+     * <p>Once the sequence is exhausted the shared name comes back, so the flush
      * reports one clear failure against a known file rather than nothing at all.
      *
      * @throws IOException on scratch file creation failure
@@ -162,7 +162,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * A write replaces the target's contents and leaves no temp file behind.
+     * <p>A write replaces the target's contents and leaves no temp file behind.
      *
      * @throws IOException on write or read failure
      */
@@ -177,7 +177,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * A stale .tmp from another router's interrupted flush is not ours to replace,
+     * <p>A stale .tmp from another router's interrupted flush is not ours to replace,
      * so writing to a name that would have used it used to fail every five
      * minutes. It has to succeed anyway, and still clean up after itself.
      *
@@ -197,7 +197,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * An access-denied flush names the reason in words and then the file, on one
+     * <p>An access-denied flush names the reason in words and then the file, on one
      * line — the stack trace of a denied write says nothing beyond the path.
      */
     @Test
@@ -209,7 +209,7 @@ public class BandwidthGraphFileTest {
     }
 
     /**
-     * Any other failure keeps the exception's own words, and one with no message
+     * <p>Any other failure keeps the exception's own words, and one with no message
      * falls back to the exception's name rather than printing nothing.
      */
     @Test

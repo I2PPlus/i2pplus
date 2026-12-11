@@ -46,7 +46,7 @@ import java.util.jar.JarFile;
 
 public class BrandingSuppressedTest {
 
-    /** Languages whose pack the IzPack distribution supplies, i.e. not ours. */
+    /** <p>Languages whose pack the IzPack distribution supplies, i.e. not ours. */
     private static final String[] UPSTREAM = {
         "cat", "ces", "dan", "deu", "ell", "eng", "fin", "fra", "hun", "ita",
         "jpn", "kor", "nld", "nor", "pol", "ron", "rus", "slk", "spa", "swe",
@@ -55,7 +55,7 @@ public class BrandingSuppressedTest {
 
     private static final String MADEWITH = "installer.madewith";
 
-    /** The welcome panel's declared class, as install5.xml declares it. */
+    /** <p>The welcome panel's declared class, as install5.xml declares it. */
     private static final String WELCOME_PANEL = "net.i2p.installer.LocalizedHTMLInfoPanel";
 
     public static void main(String[] args) throws Exception {
@@ -76,7 +76,7 @@ public class BrandingSuppressedTest {
                            + "is blank in all " + headingChecked + " packaged langpack(s)");
     }
 
-    /** installer.madewith, for the upstream languages only: ours are blanked at generation. */
+    /** <p>installer.madewith, for the upstream languages only: ours are blanked at generation. */
     private static int suppressBranding(List<String> failures) {
         ClassLoader loader = BrandingSuppressedTest.class.getClassLoader();
         int checked = 0;
@@ -116,7 +116,7 @@ public class BrandingSuppressedTest {
     }
 
     /**
-     * LocalizedHTMLInfoPanel.info, for every packaged langpack.
+     * <p>LocalizedHTMLInfoPanel.info, for every packaged langpack.
      *
      * <p>This one is not a translation of an upstream string and is not blanked in our own
      * packs; no langpack defines it at all. It is the heading HTMLInfoPanel builds from
@@ -151,7 +151,7 @@ public class BrandingSuppressedTest {
     }
 
     /**
-     * Every {@code <iso3>.xml} the installer carries under resources/langpacks.
+     * <p>Every {@code <iso3>.xml} the installer carries under resources/langpacks.
      *
      * <p>The classpath is scanned rather than this class's own code source, because the test
      * class itself is compiled to a separate directory and so never shares a code source with
@@ -208,7 +208,7 @@ public class BrandingSuppressedTest {
         return out;
     }
 
-    /** The iso3 code of a langpack path, or null for anything else. */
+    /** <p>The iso3 code of a langpack path, or null for anything else. */
     private static String langpackCode(String name) {
         String base = name;
         if (base.startsWith("resources/langpacks/")) {
@@ -227,7 +227,7 @@ public class BrandingSuppressedTest {
         }
     }
 
-    /** The merge AbstractInstallDataProvider.addCustomLangpack performs. */
+    /** <p>The merge AbstractInstallDataProvider.addCustomLangpack performs. */
     private static LocaleDatabase withCustomLangpack(LocaleDatabase db, ClassLoader loader) {
         try (InputStream custom = loader.getResourceAsStream("resources/CustomLangPack.xml")) {
             if (custom == null) {
@@ -241,7 +241,7 @@ public class BrandingSuppressedTest {
     }
 
     /**
-     * What HTMLInfoPanel's constructor puts in the header label: PanelHelper derives the key
+     * <p>What HTMLInfoPanel's constructor puts in the header label: PanelHelper derives the key
      * from the class name it finds in the descriptor, then IzPanel.getString answers it out
      * of installData.getMessages(). Reproduced here so the test measures the real lookup
      * rather than a hand-written key that could drift from it.

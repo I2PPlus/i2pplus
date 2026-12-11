@@ -3,13 +3,13 @@ package net.i2p.crypto.eddsa.math;
 import java.io.Serializable;
 
 /**
- * Interface for scalar operations in EdDSA.
+ * <p>Interface for scalar operations in EdDSA.
  *
  * @since 0.9.15
  */
 public interface ScalarOps extends Serializable {
     /**
-     * Reduce the given scalar mod $l$.
+     * <p>Reduce the given scalar mod $l$.
      * <p>
      * From the Ed25519 paper:<br>
      * Here we interpret $2b$-bit strings in little-endian form as integers in
@@ -21,7 +21,7 @@ public interface ScalarOps extends Serializable {
     public byte[] reduce(byte[] s);
 
     /**
-     * $r = (a * b + c) \bmod l$.
+     * <p>$r = (a * b + c) \bmod l$.
      *
      * @param a the first multiplicand, a scalar in little-endian form
      * @param b the second multiplicand, a scalar in little-endian form

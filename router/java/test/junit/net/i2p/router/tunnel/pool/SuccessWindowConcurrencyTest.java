@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 
 /**
- * Tests for the rolling window of test results the pool's success rate is read
+ * <p>Tests for the rolling window of test results the pool's success rate is read
  * from.
  *
  * <p>The success count is derived state: it has to equal the successes held in
@@ -28,26 +28,26 @@ import org.junit.Test;
  */
 public class SuccessWindowConcurrencyTest {
 
-    /** Results the window keeps, the size {@code TestJob} builds it at. */
+    /** <p>Results the window keeps, the size {@code TestJob} builds it at. */
     private static final int SIZE = 3;
 
-    /** Threads contending on one window. */
+    /** <p>Threads contending on one window. */
     private static final int THREADS = 8;
 
-    /** Records each thread makes. */
+    /** <p>Records each thread makes. */
     private static final int RECORDS = 2000;
 
-    /** How long a contention case waits for its workers. */
+    /** <p>How long a contention case waits for its workers. */
     private static final long TIMEOUT_MS = 30000;
 
-    /** The neutral rate a tunnel with nothing recorded is given. */
+    /** <p>The neutral rate a tunnel with nothing recorded is given. */
     private static final float NEUTRAL_RATE = 0.5f;
 
-    /** Runs the cases; it holds no state. */
+    /** <p>Runs the cases; it holds no state. */
     public SuccessWindowConcurrencyTest() {}
 
     /**
-     * Drives one window from several threads at once.
+     * <p>Drives one window from several threads at once.
      *
      * @param window the window to contend on
      * @param success the result every thread records
@@ -90,7 +90,7 @@ public class SuccessWindowConcurrencyTest {
     }
 
     /**
-     * The single-threaded contract: the count is the successes in the last
+     * <p>The single-threaded contract: the count is the successes in the last
      * {@code SIZE} results, the oldest result is the one dropped, and a window
      * with no successes in it reports the neutral rate rather than zero.
      */
@@ -123,7 +123,7 @@ public class SuccessWindowConcurrencyTest {
     }
 
     /**
-     * Every success replaces an older success, so a window hammered from eight
+     * <p>Every success replaces an older success, so a window hammered from eight
      * threads must end exactly full. A lost increment or decrement leaves it
      * short of the buffer size for good.
      *
@@ -141,7 +141,7 @@ public class SuccessWindowConcurrencyTest {
     }
 
     /**
-     * The mirror case: a full window hammered with failures must end empty,
+     * <p>The mirror case: a full window hammered with failures must end empty,
      * however the threads interleave. A lost decrement leaves a tunnel holding
      * successes it no longer has, which is the drift that makes
      * {@code getDelay()} treat a failing tunnel as a reliable one.
@@ -159,7 +159,7 @@ public class SuccessWindowConcurrencyTest {
     }
 
     /**
-     * Successes and failures contending at once, then a closing run of failures
+     * <p>Successes and failures contending at once, then a closing run of failures
      * long enough to flush the window. Whatever order the contending records
      * landed in, the window holds only failures at the end, so the count has to
      * be zero - and it may never leave the range the buffer can hold.

@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * The hand-off that keeps a SAM handler teardown off the pool's selector thread.
+ * <p>The hand-off that keeps a SAM handler teardown off the pool's selector thread.
  * stopHandling() runs SAMv3Handler.die(), which waits up to 10 seconds for a
  * session's threads to exit, and one selector serves every pooled connection -
  * so a teardown run inline behind a slow client stalls all the others.
@@ -26,7 +26,7 @@ import org.junit.Test;
 public class SAMHandlerPoolTeardownTest {
 
     /**
-     * A live pool accepts the teardown and runs it elsewhere.
+     * <p>A live pool accepts the teardown and runs it elsewhere.
      *
      * @throws Exception on interruption while awaiting the latch or the pool
      */
@@ -53,7 +53,7 @@ public class SAMHandlerPoolTeardownTest {
         }
     }
 
-    /** A shut-down pool rejects, and the caller is told so it can cope. */
+    /** <p>A shut-down pool rejects, and the caller is told so it can cope. */
     @Test
     public void testRejectedAfterShutdown() {
         ExecutorService pool = Executors.newSingleThreadExecutor();
@@ -64,7 +64,7 @@ public class SAMHandlerPoolTeardownTest {
         assertEquals("a rejected teardown must not have run", 0, ran.get());
     }
 
-    /** A pool that throws on execute is reported as a rejection, not propagated. */
+    /** <p>A pool that throws on execute is reported as a rejection, not propagated. */
     @Test
     public void testRejectingExecutorDoesNotThrow() {
         Executor alwaysRejects = r -> {
@@ -76,7 +76,7 @@ public class SAMHandlerPoolTeardownTest {
     }
 
     /**
-     * The teardown body runs exactly once - no double close.
+     * <p>The teardown body runs exactly once - no double close.
      *
      * @throws Exception on interruption while awaiting pool termination
      */
@@ -95,7 +95,7 @@ public class SAMHandlerPoolTeardownTest {
     }
 
     /**
-     * A live pool runs its teardowns on the pool built for that work - not on
+     * <p>A live pool runs its teardowns on the pool built for that work - not on
      * the caller, and not on the connector pool, whose four threads are what a
      * user-facing STREAM CONNECT or FORWARD waits on.
      *
@@ -123,7 +123,7 @@ public class SAMHandlerPoolTeardownTest {
     }
 
     /**
-     * Once stop() has taken the teardown pool down, the caller still runs the
+     * <p>Once stop() has taken the teardown pool down, the caller still runs the
      * teardown rather than dropping it - a handler left open keeps its session's
      * threads and its socket.
      */
@@ -137,7 +137,7 @@ public class SAMHandlerPoolTeardownTest {
     }
 
     /**
-     * stop() takes the teardown pool down with the rest, which is what puts the
+     * <p>stop() takes the teardown pool down with the rest, which is what puts the
      * inline fallback above on its reachable path.
      */
     @Test

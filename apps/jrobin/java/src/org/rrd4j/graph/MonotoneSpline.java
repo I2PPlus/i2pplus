@@ -3,7 +3,7 @@ package org.rrd4j.graph;
 import java.awt.geom.GeneralPath;
 
 /**
- * Monotone cubic Hermite interpolation (Fritsch-Carlson / Fritsch-Butland) used to smooth
+ * <p>Monotone cubic Hermite interpolation (Fritsch-Carlson / Fritsch-Butland) used to smooth
  * graph plot lines and area boundaries.
  *
  * <p>The unsmoothed renderer emits a staircase: runs of identical samples are collapsed to a
@@ -35,18 +35,18 @@ import java.awt.geom.GeneralPath;
  */
 final class MonotoneSpline {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private MonotoneSpline() {}
 
     /**
-     * Maximum allowed value of the normalized tangent {@code m[i] / d[i]}. Bounding it at 3 is
+     * <p>Maximum allowed value of the normalized tangent {@code m[i] / d[i]}. Bounding it at 3 is
      * the Fritsch-Carlson monotonicity condition: with alpha, beta at most 3 the cubic Hermite
      * interpolant on the interval cannot overshoot either endpoint.
      */
     private static final double MAX_NORMALIZED_TANGENT = 3.0;
 
     /**
-     * Computes the slope (dy/dx) at each of the vertices {@code x[start]} .. {@code x[end - 1]}.
+     * <p>Computes the slope (dy/dx) at each of the vertices {@code x[start]} .. {@code x[end - 1]}.
      *
      * @param x vertex x coordinates, strictly increasing within the range
      * @param y vertex y coordinates
@@ -119,7 +119,7 @@ final class MonotoneSpline {
     }
 
     /**
-     * Appends the smoothed curve through the vertices, walking forward from {@code xv[0]} to
+     * <p>Appends the smoothed curve through the vertices, walking forward from {@code xv[0]} to
      * {@code xv[n - 1]}.
      *
      * <p>The caller is responsible for having positioned the path at {@code (xv[0], yv[0])}.
@@ -156,7 +156,7 @@ final class MonotoneSpline {
     }
 
     /**
-     * Appends the smoothed curve through the vertices, walking backward from {@code xv[n - 1]}
+     * <p>Appends the smoothed curve through the vertices, walking backward from {@code xv[n - 1]}
      * to {@code xv[0]}. Used for the lower boundary of a filled area, which is traversed in
      * reverse to close the outline.
      *
@@ -189,7 +189,7 @@ final class MonotoneSpline {
     }
 
     /**
-     * Widens zero-width transitions so they have room to be drawn as curves.
+     * <p>Widens zero-width transitions so they have room to be drawn as curves.
      *
      * <p>When a graph plots more periods than it has pixels, several samples share one pixel
      * column and a value change lands inside that column. There is then no horizontal distance
@@ -244,7 +244,7 @@ final class MonotoneSpline {
     }
 
     /**
-     * Tells whether the interval at {@code i} is a zero-width value change that may be widened.
+     * <p>Tells whether the interval at {@code i} is a zero-width value change that may be widened.
      *
      * <p>Three conditions, all required. The x coordinates must be equal, or the transition
      * already spans pixels and there is nothing to widen. The y values must differ, or it is a
@@ -267,7 +267,7 @@ final class MonotoneSpline {
     }
 
     /**
-     * Rounds a Bezier control point coordinate to the nearest integer.
+     * <p>Rounds a Bezier control point coordinate to the nearest integer.
      *
      * <p>Control points are only shape hints, and the SVG writer emits relative deltas truncated
      * to integers. Emitting integral coordinates keeps every delta exact instead of accumulating

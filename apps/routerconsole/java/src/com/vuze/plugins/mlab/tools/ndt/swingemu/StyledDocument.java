@@ -14,7 +14,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Emulation of javax.swing.text.StyledDocument for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.text.StyledDocument for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a functional document model that captures text content
  * from the NDT tool and logs it to the I2P logging system. Unlike most components
@@ -31,20 +31,20 @@ public class
 StyledDocument
 {
 	/**
-	 * The emulated document starts as an empty StringBuilder with a logger attached;
+	 * <p>The emulated document starts as an empty StringBuilder with a logger attached;
 	 * {@link #insertString} is what puts text in it.
 	 */
 	public StyledDocument()
 	{
 	}
 
-	/** Logger for this class. */
+	/** <p>Logger for this class. */
 	private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(Tcpbw100.class);
-	/** The text held by the document. */
+	/** <p>The text held by the document. */
 	private final StringBuilder text = new StringBuilder();
 
 	/**
-	 * Return the document length.
+	 * <p>Return the document length.
 	 *
 	 * @return the number of characters appended to the document so far
 	 */
@@ -55,7 +55,7 @@ StyledDocument
 	}
 
 	/**
-	 * Insert a string at the given offset.
+	 * <p>Insert a string at the given offset.
 	 *
 	 * @param offset position the text is inserted at; not honored by this emulation
 	 * @param s the text to log at the I2P warn level and append to the document

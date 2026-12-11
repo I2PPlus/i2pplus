@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import org.junit.Test;
 
 /**
- * Conformance tests for the Tomcat/Jasper version shown on the router information page.
+ * <p>Conformance tests for the Tomcat/Jasper version shown on the router information page.
  *
  * <p>{@link RouterConsoleRunner#TOMCAT_VERSION} is a literal, because the Jasper jars
  * we ship are merged out of the checked-in apache-tomcat tree by apps/jetty/build.xml,
@@ -30,22 +30,22 @@ import org.junit.Test;
  */
 public class JasperVersionTest {
 
-    /** The pin the ant build and the packaging targets read. */
+    /** <p>The pin the ant build and the packaging targets read. */
     private static final Pattern ANT_PIN =
         Pattern.compile("<property name=\"tomcat\\.ver\" value=\"([^\"]+)\"");
 
-    /** The pin the app build.gradle files read. */
+    /** <p>The pin the app build.gradle files read. */
     private static final Pattern GRADLE_PIN =
         Pattern.compile("(?m)^[ \\t]*tomcatVersion[ \\t]*=[ \\t]*(\\S+)");
 
-    /** A Tomcat release as a version directory name. */
+    /** <p>A Tomcat release as a version directory name. */
     private static final Pattern DIR_VERSION = Pattern.compile("^apache-tomcat-(.+)$");
 
-    /** A Tomcat release as we report it: three dot-separated numbers. */
+    /** <p>A Tomcat release as we report it: three dot-separated numbers. */
     private static final Pattern RELEASE = Pattern.compile("\\d+\\.\\d+\\.\\d+");
 
     /**
-     * The shipped constant is a well-formed release, not an empty string or a
+     * <p>The shipped constant is a well-formed release, not an empty string or a
      * placeholder, and not the JSP spec version the page used to print.
      */
     @Test
@@ -56,7 +56,7 @@ public class JasperVersionTest {
     }
 
     /**
-     * The ant pin, the gradle pin and the checked-in apps/jetty/apache-tomcat-*
+     * <p>The ant pin, the gradle pin and the checked-in apps/jetty/apache-tomcat-*
      * directory all name the same release the console reports.
      *
      * @throws IOException if a pin file cannot be read
@@ -89,7 +89,7 @@ public class JasperVersionTest {
     }
 
     /**
-     * Walks up from the test's working directory to the checkout holding the pins.
+     * <p>Walks up from the test's working directory to the checkout holding the pins.
      * ant runs the suite from apps/routerconsole/java and gradle from apps/routerconsole,
      * so the root is never more than a few levels up.
      *

@@ -23,24 +23,24 @@ import net.i2p.router.crypto.ratchet.RatchetSKM;
 import net.i2p.util.Log;
 
 /**
- * Read a GarlicMessage, decrypt it, and return the resulting CloveSet.
+ * <p>Read a GarlicMessage, decrypt it, and return the resulting CloveSet.
  * Thread-safe, does not contain any state.
  * Public as it's now in the RouterContext.
  */
 public class GarlicMessageParser {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The router context the parser runs in. */
+    /** <p>The router context the parser runs in. */
     private final RouterContext _context;
 
     /**
-     * Huge limit just to reduce chance of trouble. Typ. usage is 3.
+     * <p>Huge limit just to reduce chance of trouble. Typ. usage is 3.
      * As of 0.9.12. Was 255.
      */
     private static final int MAX_CLOVES = 32;
 
     /**
-     * Create a garlic message parser.
+     * <p>Create a garlic message parser.
      *
      * @param context the router context
      */
@@ -51,7 +51,7 @@ public class GarlicMessageParser {
 
     // TODO need both for muxed
     /**
-     * Supports ELGAMAL_2048, ECIES_X25519, and PQ.
+     * <p>Supports ELGAMAL_2048, ECIES_X25519, and PQ.
      *
      * @param message the garlic message to decrypt
      * @param encryptionKey an ElGamal or ECIES_X25519 key
@@ -178,7 +178,7 @@ public class GarlicMessageParser {
     }
 
     /**
-     * Supports both ELGAMAL_2048 and ECIES_X25519.
+     * <p>Supports both ELGAMAL_2048 and ECIES_X25519.
      *
      * @param message the garlic message to decrypt
      * @param elgKey must be ElG OR PQ, non-null
@@ -213,7 +213,7 @@ public class GarlicMessageParser {
     }
 
     /**
-     * ElGamal only.
+     * <p>ElGamal only.
      *
      * @param data the raw data to read from
      * @param offset where in data to start

@@ -18,6 +18,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.RandomSource;
 
 /**
+ * <p>
  * Builds jobs to process garlic messages received outside tunnels. Handles floodfill netdb operations and garlic routing for direct peer communications.
  * <p>This is the handler for garlic message not received down a tunnel, which is the
  * case for floodfills receiving netdb messages.
@@ -26,16 +27,16 @@ import net.i2p.util.RandomSource;
  * and those garlic messages are handled in InboundMessageDistributor.</p>
  */
 public class GarlicMessageHandler implements HandlerJobBuilder {
-    /** The router handling the message. */
+    /** <p>The router handling the message. */
     private final RouterContext _context;
-    /** Xor mask for this router's own message ids. */
+    /** <p>Xor mask for this router's own message ids. */
     private final long _msgIDBloomXorLocal;
-    /** Xor mask for messages from other routers. */
+    /** <p>Xor mask for messages from other routers. */
     private final long _msgIDBloomXorRouter;
-    /** Xor mask for messages arriving through a tunnel. */
+    /** <p>Xor mask for messages arriving through a tunnel. */
     private final long _msgIDBloomXorTunnel;
     /**
-     * Create a handler that draws a fresh random message-ID XOR mask for each
+     * <p>Create a handler that draws a fresh random message-ID XOR mask for each
      * of the local, router and tunnel scopes.
      *
      * @param context the router context the built jobs run against
@@ -47,7 +48,7 @@ public class GarlicMessageHandler implements HandlerJobBuilder {
         _msgIDBloomXorTunnel = RandomSource.getInstance().nextLong(I2NPMessage.MAX_ID_VALUE);
     }
     /**
-     * Create a handler using fixed message-ID XOR masks, so the bloom filters
+     * <p>Create a handler using fixed message-ID XOR masks, so the bloom filters
      * can be primed identically across restarts.
      *
      * @param context the router context the built jobs run against
@@ -61,7 +62,7 @@ public class GarlicMessageHandler implements HandlerJobBuilder {
         _msgIDBloomXorRouter = msgIDBloomXorRouter;
         _msgIDBloomXorTunnel = msgIDBloomXorTunnel;
     }
-    /** Create and return a job to handle this message. */
+    /** <p>Create and return a job to handle this message. */
 
     public Job createJob(I2NPMessage receivedMessage, RouterIdentity from, Hash fromHash) {
         return new HandleGarlicMessageJob(_context, (GarlicMessage)receivedMessage, from, fromHash, _msgIDBloomXorLocal, _msgIDBloomXorRouter, _msgIDBloomXorTunnel);

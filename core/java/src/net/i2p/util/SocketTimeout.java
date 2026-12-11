@@ -5,7 +5,7 @@ import java.net.Socket;
 import java.time.Instant;
 
 /**
- * Implements one or two timers; one for inactivity, that is reset by {@link #resetTimer()},
+ * <p>Implements one or two timers; one for inactivity, that is reset by {@link #resetTimer()},
  * and optionally, a total time since instantiation, that is configured by {@link #setTotalTimeoutPeriod}.
  * <p>
  * On timer expiration, this will close a provided socket, and/or run a configured job.
@@ -22,23 +22,23 @@ import java.time.Instant;
  * Use socket.setsotimeout instead?
  */
 public class SocketTimeout extends SimpleTimer2.TimedEvent {
-    /** The socket this timeout watches. */
+    /** <p>The socket this timeout watches. */
     private volatile Socket _targetSocket;
-    /** When the timeout was created. */
+    /** <p>When the timeout was created. */
     private final long _startTime;
-    /** Quiet time past which the socket times out, in ms. */
+    /** <p>Quiet time past which the socket times out, in ms. */
     private volatile long _inactivityDelay;
-    /** When the socket last carried data. */
+    /** <p>When the socket last carried data. */
     private volatile long _lastActivity;
-    /** Absolute deadline past which the socket times out. */
+    /** <p>Absolute deadline past which the socket times out. */
     private volatile long _totalTimeoutTime;
-    /** True once the timeout will not fire. */
+    /** <p>True once the timeout will not fire. */
     private volatile boolean _cancelled;
-    /** What runs when the timeout fires. */
+    /** <p>What runs when the timeout fires. */
     private volatile Runnable _command;
 
     /**
-     * Create a timer that runs a command after a period of socket inactivity.
+     * <p>Create a timer that runs a command after a period of socket inactivity.
      *
      * @param delay The inactivity delay, greater than zero
      */
@@ -47,7 +47,7 @@ public class SocketTimeout extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * If socket is non-null, or is set later by {@link #setSocket},
+     * <p>If socket is non-null, or is set later by {@link #setSocket},
      * it will be closed when the timer expires.
      *
      * @param socket may be null
@@ -82,7 +82,7 @@ public class SocketTimeout extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Change in return value from void to boolean in
+     * <p>Change in return value from void to boolean in
      * 0.9.3 accidentally broke Syndie, sorry.
      * Recompile Syndie to fix it.
      */
@@ -93,7 +93,7 @@ public class SocketTimeout extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * If non-null, will be closed when the timer expires.
+     * <p>If non-null, will be closed when the timer expires.
      *
      * @param s the socket to close on expiry, or null to leave the socket alone
      */
@@ -102,14 +102,14 @@ public class SocketTimeout extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Call when there is activity.
+     * <p>Call when there is activity.
      */
     public void resetTimer() {
         _lastActivity = System.currentTimeMillis();
     }
 
     /**
-     * Changes the delay provided in the constructor.
+     * <p>Changes the delay provided in the constructor.
      *
      * @param delay greater than zero
      */
@@ -118,7 +118,7 @@ public class SocketTimeout extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * If greater than zero, must be greater than the inactivity timeout.
+     * <p>If greater than zero, must be greater than the inactivity timeout.
      *
      * @param timeoutPeriod Time since constructed, or less than or equal to zero to disable
      */
@@ -128,7 +128,7 @@ public class SocketTimeout extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * If non-null, will be run when the timer expires.
+     * <p>If non-null, will be run when the timer expires.
      *
      * @param job the command to run on expiry, or null to leave the current command in place
      */

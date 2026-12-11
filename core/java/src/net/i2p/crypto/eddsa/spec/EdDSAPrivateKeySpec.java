@@ -8,24 +8,24 @@ import java.security.spec.KeySpec;
 import java.util.Arrays;
 
 /**
- * EdDSA private key specification.
+ * <p>EdDSA private key specification.
  *
  * @since 0.9.15
  */
 public class EdDSAPrivateKeySpec implements KeySpec {
-    /** The 32-byte seed the key was derived from. */
+    /** <p>The 32-byte seed the key was derived from. */
     private final byte[] seed;
-    /** The hash of the seed, from which the scalar and prefix come. */
+    /** <p>The hash of the seed, from which the scalar and prefix come. */
     private final byte[] h;
-    /** The private scalar. */
+    /** <p>The private scalar. */
     private final byte[] a;
-    /** The matching public point. */
+    /** <p>The matching public point. */
     private final GroupElement A;
-    /** The curve parameters the key belongs to. */
+    /** <p>The curve parameters the key belongs to. */
     private final EdDSAParameterSpec spec;
 
     /**
-     * Create a new EdDSA private key specification from a seed.
+     * <p>Create a new EdDSA private key specification from a seed.
      *
      * @param seed the private key
      * @param spec the parameter specification for this key
@@ -59,7 +59,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * Initialize directly from the hash.
+     * <p>Initialize directly from the hash.
      * {@link #getSeed()} will return null if this constructor is used.
      *
      * @param spec the parameter specification for this key
@@ -88,7 +88,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * No validation of any parameters other than a.
+     * <p>No validation of any parameters other than a.
      * getSeed() and {@link #getH()} will return null if this constructor is used.
      *
      * @param a must be "clamped" (for Ed) or reduced mod l (for Red); it is
@@ -103,7 +103,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * No validation of any parameters other than a.
+     * <p>No validation of any parameters other than a.
      *
      * @param seed may be null; copied
      * @param h may be null; copied
@@ -122,7 +122,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * Defensive copy; null passes through unchanged.
+     * <p>Defensive copy; null passes through unchanged.
      *
      * @param b the array to copy, may be null
      * @return a clone of b, or null if b was null
@@ -134,7 +134,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * Return the seed, or null if constructed from the private key directly.
+     * <p>Return the seed, or null if constructed from the private key directly.
      *
      * @return a copy of the seed, or null if constructed directly from the private key
      */
@@ -143,7 +143,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * Return the clamped hash of the seed, H(k), from which the scalar a is derived.
+     * <p>Return the clamped hash of the seed, H(k), from which the scalar a is derived.
      *
      * @return a copy of the clamped hash of the seed, 2*bd8 bytes with the
      * low bits of the first byte cleared and bit 6 of the last byte set
@@ -153,7 +153,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * Return the private key.
+     * <p>Return the private key.
      *
      * @return a copy of the private key
      */
@@ -162,7 +162,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * Return the public key.
+     * <p>Return the public key.
      *
      * @return the public key
      */
@@ -171,7 +171,7 @@ public class EdDSAPrivateKeySpec implements KeySpec {
     }
 
     /**
-     * Returns the parameter specification for this key.
+     * <p>Returns the parameter specification for this key.
      *
      * @return the parameter specification
      */

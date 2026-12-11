@@ -36,7 +36,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Manages persistent on-disk email cache with custom compressed format.
+ * <p>Manages persistent on-disk email cache with custom compressed format.
  *
  * This is a custom format with subdirectories, compressed files, and the encoded
  * UIDL in the file name. A file is gzipped, and where the account has a mailbox
@@ -56,74 +56,74 @@ import net.i2p.util.ThreadNames;
 class PersistentMailCache {
 
     /**
-     * One lock for each user in the whole JVM, to protect against multiple sessions.
+     * <p>One lock for each user in the whole JVM, to protect against multiple sessions.
      * One big lock for the whole cache dir, not one for each file or subdir.
      * Never expired.
      * Sure, if we did a maildir format we wouldn't need this.
      */
     private static final ConcurrentHashMap<String, Object> _locks = new ConcurrentHashMap<>();
 
-    /** Lock for the cache state. */
+    /** <p>Lock for the cache state. */
     private final Object _lock;
-    /** Directory holding the cached mail. */
+    /** <p>Directory holding the cached mail. */
     private final File _cacheDir;
-    /** Directory for the drafts' attachments. */
+    /** <p>Directory for the drafts' attachments. */
     private final File _attachmentDir;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the mail cache. */
+    /** <p>Logger for the mail cache. */
     private final Log _log;
-    /** True for the drafts folder cache. */
+    /** <p>True for the drafts folder cache. */
     private final boolean _isDrafts;
     /**
-     * Key the cached messages are sealed with, or null to store them the way this
+     * <p>Key the cached messages are sealed with, or null to store them the way this
      * tree always did: gzip only.
      */
     private final SecretKey _key;
 
     /**
-     * How many of this folder's cached messages the last load could not open, written
+     * <p>How many of this folder's cached messages the last load could not open, written
      * when that load finished so the page listing the folder can say why it is short of
      * messages. A message with both a header and a full file is counted once. Zero until
      * the first load, and rewritten by each one.
      */
     private volatile int _unreadable;
 
-    /** Name of the mail data directory. */
+    /** <p>Name of the mail data directory. */
     private static final String DIR_SUSI = "susimail";
-    /** Name of the cache subdirectory. */
+    /** <p>Name of the cache subdirectory. */
     private static final String DIR_CACHE = "cache";
-    /** Prefix of the cache file names. */
+    /** <p>Prefix of the cache file names. */
     private static final String CACHE_PREFIX = "cache-";
     /**
-     * Directory beside the cache holding imported .eml files, debug only.
+     * <p>Directory beside the cache holding imported .eml files, debug only.
      */
     public static final String DIR_IMPORT = "import"; // Flat with .eml files, debug only for now
     /**
-     * Directory holding draft attachment files, created only by the drafts cache.
+     * <p>Directory holding draft attachment files, created only by the drafts cache.
      */
     public static final String DIR_ATTACHMENTS = "attachments"; // Flat with draft attachment files
-    /** Prefix of the per-user directory names. */
+    /** <p>Prefix of the per-user directory names. */
     private static final String DIR_PREFIX = "s";
-    /** Prefix of the mail file names. */
+    /** <p>Prefix of the mail file names. */
     private static final String FILE_PREFIX = "mail-";
-    /** Suffix of the header-only cache files. */
+    /** <p>Suffix of the header-only cache files. */
     private static final String HDR_SUFFIX = ".hdr.txt.gz";
-    /** Suffix of the full-message cache files. */
+    /** <p>Suffix of the full-message cache files. */
     private static final String FULL_SUFFIX = ".full.txt.gz";
-    /** Alphabet of the base64 mail uids. */
+    /** <p>Alphabet of the base64 mail uids. */
     private static final String B64 = Base64.ALPHABET_I2P;
-    /** Name of the per-account salt file, written beside the cache directories. */
+    /** <p>Name of the per-account salt file, written beside the cache directories. */
     private static final String SALT_FILE = "salt";
-    /** Suffix of the temporary file a legacy cache file is re-sealed into. */
+    /** <p>Suffix of the temporary file a legacy cache file is re-sealed into. */
     private static final String SEALING_SUFFIX = ".sealing";
-    /** A legacy file larger than this is left as it is rather than re-sealed. */
+    /** <p>A legacy file larger than this is left as it is rather than re-sealed. */
     private static final long MAX_SEAL_BYTES = 32L * 1024 * 1024;
-    /** Config key that turns cache encryption off, `true` unless set otherwise. */
+    /** <p>Config key that turns cache encryption off, `true` unless set otherwise. */
     private static final String CONFIG_CACHE_ENCRYPT = "cache.encrypt";
 
     /**
-     * Cache-encryption keys, one per account, keyed like the account locks, and
+     * <p>Cache-encryption keys, one per account, keyed like the account locks, and
      * holding the password each was derived from so a different password re-derives
      * it instead of reusing a key that cannot open the cache. The key the previous
      * password derived is kept beside it, long enough to re-seal the cache with the
@@ -132,24 +132,24 @@ class PersistentMailCache {
     private static final ConcurrentHashMap<String, CacheKey> _keys = new ConcurrentHashMap<>();
 
     /**
-     * A derived cache key with the password it came from, and the key the password
+     * <p>A derived cache key with the password it came from, and the key the password
      * before that derived.
      *
      * @since 0.9.72+
      */
     private static final class CacheKey {
-        /** The mailbox password the key was derived from. */
+        /** <p>The mailbox password the key was derived from. */
         private final String _pass;
-        /** The derived key. */
+        /** <p>The derived key. */
         private final SecretKey _key;
         /**
-         * The key the previous password derived, or null if this is the first password
+         * <p>The key the previous password derived, or null if this is the first password
          * this account has had since the router started.
          */
         private final SecretKey _previous;
 
         /**
-         * The key for a mailbox password, with the key it replaces.
+         * <p>The key for a mailbox password, with the key it replaces.
          *
          * @param pass the mailbox password the key was derived from
          * @param key the derived key
@@ -163,7 +163,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Use the params to generate a unique directory name.
+     * <p>Use the params to generate a unique directory name.
      *
      * Does NOT load the mails in. Caller MUST call {@link #getMails(String)}.
      *
@@ -215,7 +215,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Fetch all mails from disk, naming the folder in the completion log so a
+     * <p>Fetch all mails from disk, naming the folder in the completion log so a
      * reader can tell which mailbox the counts belong to.
      *
      * @param folder label for the log, null if the caller has none to give
@@ -228,7 +228,7 @@ class PersistentMailCache {
     }
 
     /**
-     * How many of this folder's cached messages the last load could not open. A sealed
+     * <p>How many of this folder's cached messages the last load could not open. A sealed
      * file that does not authenticate is the usual case: it was written with a mailbox
      * password no longer in hand, because the password changed while the router was
      * stopped. Those files are still on disk and untouched, and the folder shown is
@@ -242,7 +242,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Lists the cached mails, lock held.
+     * <p>Lists the cached mails, lock held.
      *
      * @param folder the folder to list
      * @return the mails found in the cache
@@ -294,24 +294,24 @@ class PersistentMailCache {
     }
 
     /**
-     * Load files from in, add mail to out.
+     * <p>Load files from in, add mail to out.
      * @since 0.9.34
      */
     private static class Loader implements Runnable {
-        /** Files being read from the cache. */
+        /** <p>Files being read from the cache. */
         private final Queue<File> _in;
-        /** Mails being written to the cache. */
+        /** <p>Mails being written to the cache. */
         private final Queue<Mail> _out;
-        /** True when reading from the cache. */
+        /** <p>True when reading from the cache. */
         private final boolean _isD;
-        /** Where a draft's uploaded attachments live, null when not drafts. */
+        /** <p>Where a draft's uploaded attachments live, null when not drafts. */
         private final File _attachDir;
-        /** Key a sealed cache file needs, null for a cache that does not encrypt. */
+        /** <p>Key a sealed cache file needs, null for a cache that does not encrypt. */
         private final SecretKey _key;
-        /** Logger for this loader, handed down from the cache. */
+        /** <p>Logger for this loader, handed down from the cache. */
         private final Log _log;
         /**
-         * Where this loader reports a message it could not open, shared by every loader
+         * <p>Where this loader reports a message it could not open, shared by every loader
          * thread draining one folder, so the folder gets one tally for the pass. Keyed on
          * the cache file name without its suffix, so a message with both a header and a
          * full file is reported once.
@@ -319,7 +319,7 @@ class PersistentMailCache {
         private final Set<String> _unreadable;
 
         /**
-         * Take the queues to drain and whether the files are drafts, so the
+         * <p>Take the queues to drain and whether the files are drafts, so the
          * resulting Mail objects are built the right way.
          *
          * @param in queue of files to load
@@ -343,7 +343,7 @@ class PersistentMailCache {
 
         @Override
         /**
-         * Execute the task. One unreadable file must not end the pass: the loader
+         * <p>Execute the task. One unreadable file must not end the pass: the loader
          * thread dying mid-queue leaves every message behind it in that queue
          * unloaded, with nothing to say why the folder is short.
          */
@@ -372,7 +372,7 @@ class PersistentMailCache {
     }
 
     /**
-     * The name the cache files of one message share, so a message with both a header and
+     * <p>The name the cache files of one message share, so a message with both a header and
      * a full file is counted once and not twice.
      *
      * @param f the cache file
@@ -389,7 +389,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Fetch any needed data from disk, filling in the header, or the body if
+     * <p>Fetch any needed data from disk, filling in the header, or the body if
      * that is what was asked for and only a header file is on disk.
      *
      * @param mail the mail to populate, matched on its uidl
@@ -402,7 +402,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Loads one cached mail, lock held.
+     * <p>Loads one cached mail, lock held.
      *
      * @param mail the mail to load
      * @param headerOnly true to load the headers only
@@ -463,7 +463,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Write the mail to disk as a full message when it has a body, otherwise
+     * <p>Write the mail to disk as a full message when it has a body, otherwise
      * as a header-only file. An existing file is left alone.
      *
      * @param mail the mail to save
@@ -476,7 +476,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Writes one mail to the cache, lock held.
+     * <p>Writes one mail to the cache, lock held.
      *
      * @param mail the mail to save
      * @return true if the mail was written
@@ -501,14 +501,14 @@ class PersistentMailCache {
     }
 
     /**
-     * Delete both the full-message and the header-only file for this mail.
+     * <p>Delete both the full-message and the header-only file for this mail.
      *
      * @param mail the mail to remove
      */
     public void deleteMail(Mail mail) {deleteMail(mail.uidl);}
 
     /**
-     * Delete both the full-message and the header-only file for this uidl.
+     * <p>Delete both the full-message and the header-only file for this uidl.
      *
      * @param uidl the unique ID of the mail to remove
      */
@@ -520,7 +520,7 @@ class PersistentMailCache {
     }
 
     /**
-     * The name one account's lock and its cache key are both stored under. Both maps
+     * <p>The name one account's lock and its cache key are both stored under. Both maps
      * have to agree on it or a folder's cache is guarded by another account's lock.
      *
      * @param host the mail host
@@ -534,7 +534,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Returns the lock shared by one account.
+     * <p>Returns the lock shared by one account.
      *
      * @param host the mail host
      * @param port the mail port
@@ -548,7 +548,7 @@ class PersistentMailCache {
     }
 
     /**
-     * ~/.i2p/susimail/cache/cache-xxxxx/cur/s[b64char]/mail-xxxxx.full.txt.gz
+     * <p>~/.i2p/susimail/cache/cache-xxxxx/cur/s[b64char]/mail-xxxxx.full.txt.gz
      * folder1 is the base.
      *
      * @param host the mail server host, part of the cache key
@@ -575,7 +575,7 @@ class PersistentMailCache {
     }
 
     /**
-     * The key this account's cache files are sealed with, or null to leave them as
+     * <p>The key this account's cache files are sealed with, or null to leave them as
      * plain gzip.
      *
      * The key is PBKDF2 over the mailbox password the user types at login and a salt
@@ -614,7 +614,7 @@ class PersistentMailCache {
     }
 
     /**
-     * The key the previous mailbox password derived for this account, taken out of the
+     * <p>The key the previous mailbox password derived for this account, taken out of the
      * map in the same step so the re-key pass runs once per account and not once per
      * folder. The caller holds the account lock.
      *
@@ -633,7 +633,7 @@ class PersistentMailCache {
     }
 
     /**
-     * The account's PBKDF2 salt, created and stored on first use.
+     * <p>The account's PBKDF2 salt, created and stored on first use.
      *
      * @param accountDir the directory holding this account's folders
      * @return {@link SealedFileBuffer#SALT_LENGTH} bytes
@@ -656,7 +656,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Re-seal the cache files an earlier release left as plain gzip, so upgrading
+     * <p>Re-seal the cache files an earlier release left as plain gzip, so upgrading
      * does not leave the mailbox readable.
      *
      * A file that already carries the sealed header is skipped, which is what lets an
@@ -683,7 +683,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Re-seal one legacy file: decompress it, write it back through the sealed
+     * <p>Re-seal one legacy file: decompress it, write it back through the sealed
      * buffer under a temporary name, then rename it into place.
      *
      * @param f the plain gzip cache file
@@ -737,7 +737,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Re-seal the cache files an earlier mailbox password wrote, under the current one.
+     * <p>Re-seal the cache files an earlier mailbox password wrote, under the current one.
      *
      * The cache is sealed with a key derived from the password the user types at login,
      * so changing it on the server leaves every cached message sealed under a key
@@ -771,7 +771,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Re-seal one cache file under a new key: open it with the old one, write it back
+     * <p>Re-seal one cache file under a new key: open it with the old one, write it back
      * through the new under a temporary name, then rename it into place.
      *
      * @param f the cache file, already sealed
@@ -829,7 +829,7 @@ class PersistentMailCache {
     }
 
     /**
-     * The buffer for a cache file: sealed whenever this cache has a key, except when
+     * <p>The buffer for a cache file: sealed whenever this cache has a key, except when
      * reading a file an earlier release wrote as plain gzip, which is read the way it
      * was written until the re-seal pass reaches it.
      *
@@ -846,7 +846,7 @@ class PersistentMailCache {
     }
 
     /**
-     * The header-only cache file for this uidl. The file need not exist yet.
+     * <p>The header-only cache file for this uidl. The file need not exist yet.
      *
      * @param uidl the unique ID of the mail
      * @return the header-only file for this UIDL
@@ -854,7 +854,7 @@ class PersistentMailCache {
     public File getHeaderFile(String uidl) {return getFile(uidl, HDR_SUFFIX);}
 
     /**
-     * The gzipped full-message file for this uidl. The file need not exist yet.
+     * <p>The gzipped full-message file for this uidl. The file need not exist yet.
      *
      * @param uidl the unique ID of the mail
      * @return the full message file for this UIDL
@@ -862,7 +862,7 @@ class PersistentMailCache {
     public File getFullFile(String uidl) {return getFile(uidl, FULL_SUFFIX);}
 
     /**
-     * For reading or writing a new full mail (NOT headers only).
+     * <p>For reading or writing a new full mail (NOT headers only).
      * For writing, caller MUST call writeComplete() on rv.
      * Does not necessarily exist.
      *
@@ -873,7 +873,7 @@ class PersistentMailCache {
     public Buffer getFullBuffer(String uidl) {return bufferFor(getFile(uidl, FULL_SUFFIX), false);}
 
     /**
-     * Where draft attachments are stored, which only the drafts cache creates.
+     * <p>Where draft attachments are stored, which only the drafts cache creates.
      *
      * @return non-null only for Drafts
      * @since 0.9.35
@@ -881,7 +881,7 @@ class PersistentMailCache {
     public File getAttachmentDir() {return _attachmentDir;}
 
     /**
-     * Builds the cache file name for a uid.
+     * <p>Builds the cache file name for a uid.
      *
      * @param uidl the mail uid
      * @param suffix the file suffix to use
@@ -897,7 +897,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Save data to disk.
+     * <p>Save data to disk.
      *
      * @param rb the in-memory buffer whose data is written to disk
      * @param f the cache file to write
@@ -933,7 +933,7 @@ class PersistentMailCache {
     }
 
     /**
-     * Wrap a cache file in a buffer that decompresses it, and decrypts it first when
+     * <p>Wrap a cache file in a buffer that decompresses it, and decrypts it first when
      * the file carries the sealed header.
      *
      * @param f the cache file to read
@@ -948,7 +948,7 @@ class PersistentMailCache {
     }
 
     /**
-     * This is for the initial load only.
+     * <p>This is for the initial load only.
      * Others will use {@link #getMail(Mail, boolean)}.
      *
      * @param f the cache file to parse, in full or header form
@@ -1004,7 +1004,7 @@ class PersistentMailCache {
     }
 
     /**
-     * For debugging. Import .eml files from the import/ directory.
+     * <p>For debugging. Import .eml files from the import/ directory.
      * @since 0.9.34
      */
     private void importMail() {

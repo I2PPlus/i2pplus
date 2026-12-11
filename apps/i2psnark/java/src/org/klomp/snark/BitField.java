@@ -9,7 +9,7 @@ package org.klomp.snark;
 import java.util.Arrays;
 
 /**
- * Container of a byte array representing set and unset bits for torrent piece availability.
+ * <p>Container of a byte array representing set and unset bits for torrent piece availability.
  *
  * <p>This class manages a bit field where each bit represents whether a particular piece of a
  * torrent is available (set) or not available (unset). It's used to:
@@ -25,15 +25,15 @@ import java.util.Arrays;
  */
 public class BitField {
 
-    /** The bits, packed into bytes. */
+    /** <p>The bits, packed into bytes. */
     private final byte[] data;
-    /** Number of bits this field spans, one per piece of the torrent. */
+    /** <p>Number of bits this field spans, one per piece of the torrent. */
     protected final int size;
-    /** How many bits are set. */
+    /** <p>How many bits are set. */
     private int count;
 
     /**
-     * Creates a new BitField that represents the given number of unset bits.
+     * <p>Creates a new BitField that represents the given number of unset bits.
      *
      * @param size the number of bits in the bit field
      */
@@ -44,6 +44,7 @@ public class BitField {
     }
 
     /**
+     * <p>
      * Creates a new BitField that represents the given number of bits as set by the given byte array.
      * This will make a copy of the array. Extra bytes will be ignored.
      *
@@ -64,7 +65,7 @@ public class BitField {
     }
 
     /**
-     * For CompleteBitField. All methods except {@link #size()} must be overridden.
+     * <p>For CompleteBitField. All methods except {@link #size()} must be overridden.
      *
      * @param size the number of bits in the bit field
      * @param dummy an ignored marker, here only to tell this constructor
@@ -77,7 +78,7 @@ public class BitField {
     }
 
     /**
-     * Returns the actual byte array used. Changes to this array affect this BitField. Note
+     * <p>Returns the actual byte array used. Changes to this array affect this BitField. Note
      * that some bits at the end of the byte array are supposed to be always unset if they represent
      * bits bigger then the size of the bitfield.
      *
@@ -90,7 +91,7 @@ public class BitField {
     }
 
     /**
-     * Returns the size of the BitField. The returned value is one bigger then the last valid bit
+     * <p>Returns the size of the BitField. The returned value is one bigger then the last valid bit
      * number (since bit numbers are counted from zero).
      *
      * @return the number of bits in the bit field
@@ -100,7 +101,7 @@ public class BitField {
     }
 
     /**
-     * Mark the given bit true.
+     * <p>Mark the given bit true.
      *
      * @param bit the zero-based piece index to flip, in the range 0 to size-1
      * @throws IndexOutOfBoundsException if bit is smaller then zero or bigger then or equal to size
@@ -118,7 +119,7 @@ public class BitField {
     }
 
     /**
-     * Mark the given bit false.
+     * <p>Mark the given bit false.
      *
      * @param bit the zero-based piece index to flip, in the range 0 to size-1
      * @throws IndexOutOfBoundsException if bit is smaller then zero or bigger then or equal to size
@@ -137,7 +138,7 @@ public class BitField {
     }
 
     /**
-     * Mark all bits true.
+     * <p>Mark all bits true.
      *
      * @since 0.9.21
      */
@@ -147,7 +148,7 @@ public class BitField {
     }
 
     /**
-     * Returns true if the bit is set or false if it is not.
+     * <p>Returns true if the bit is set or false if it is not.
      *
      * @param bit the zero-based piece index to flip, in the range 0 to size-1
      * @return true if the bit is set, false otherwise
@@ -162,7 +163,7 @@ public class BitField {
     }
 
     /**
-     * Returns the number of set bits.
+     * <p>Returns the number of set bits.
      *
      * @return the count of bits that are set to true
      */
@@ -171,7 +172,7 @@ public class BitField {
     }
 
     /**
-     * Returns true if all bits are set.
+     * <p>Returns true if all bits are set.
      *
      * @return true if all bits are set (bit field is complete), false otherwise
      */
@@ -180,7 +181,7 @@ public class BitField {
     }
 
     /**
-     * Returns a hash code value for this BitField.
+     * <p>Returns a hash code value for this BitField.
      *
      * @return a hash code value for this BitField
      * @since 0.9.33
@@ -191,7 +192,7 @@ public class BitField {
     }
 
     /**
-     * Compares this BitField to another object for equality.
+     * <p>Compares this BitField to another object for equality.
      *
      * @param o the object to compare with
      * @return true if the objects are equal, false otherwise
@@ -207,7 +208,7 @@ public class BitField {
     }
 
     /**
-     * Compact range representation - "BitField(128)[0-4 9 22-30]" instead
+     * <p>Compact range representation - "BitField(128)[0-4 9 22-30]" instead
      * of enumerating every set bit. Piece counts run into the thousands,
      * and this is called from logging on hot paths.
      */

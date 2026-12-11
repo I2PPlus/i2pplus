@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Registry of graph groupings: sets of stats that answer the same question and share a
+ * <p>Registry of graph groupings: sets of stats that answer the same question and share a
  * unit, so they can be drawn as one multi-series plot instead of several small ones.
  * <p>Every member of a group is either a count or a duration or a rate, and the members of
  * one group always agree on which. That constraint is the whole point. Combining stats
@@ -27,11 +27,11 @@ import java.util.TreeSet;
  */
 public final class GraphGroups {
 
-    /** Opt-in property; when false every stat renders on its own as before. */
+    /** <p>Opt-in property; when false every stat renders on its own as before. */
     public static final String PROP_COMBINE = "routerconsole.graphCombine";
 
     /**
-     * Most series drawn on one plot.
+     * <p>Most series drawn on one plot.
      * <p>Every group is now at or under {@link #MAX_SERIES}: no frame combines more than
      * two, because a tile is too small to read a third line and two hues are all the
      * palette needs. This stays as a hard cap so a group added later cannot silently
@@ -40,7 +40,7 @@ public final class GraphGroups {
     public static final int MAX_SERIES = 2;
 
     /**
-     * Marker at the head of a group id built from an In/Out bandwidth pair rather than
+     * <p>Marker at the head of a group id built from an In/Out bandwidth pair rather than
      * declared in the registry.
      * <p>Pool names come from configuration, so the two rates a pool publishes cannot be
      * listed in advance: an HTTP proxy is only there if the user named it one. The marker
@@ -51,27 +51,27 @@ public final class GraphGroups {
      */
     private static final String PAIR_PREFIX = "pair:";
 
-    /** Suffix of a pool's inbound rate, as built by TunnelPool. */
+    /** <p>Suffix of a pool's inbound rate, as built by TunnelPool. */
     private static final String IN_SUFFIX = " InBps";
 
-    /** Suffix of a pool's outbound rate, as built by TunnelPool. */
+    /** <p>Suffix of a pool's outbound rate, as built by TunnelPool. */
     private static final String OUT_SUFFIX = " OutBps";
 
     /**
-     * Subsystem a generated pair sorts under. A pool's rates answer how much traffic that
+     * <p>Subsystem a generated pair sorts under. A pool's rates answer how much traffic that
      * service is carrying, so they sort with the other service graphs rather than under
      * the tunnel jobs.
      */
     private static final String PAIR_SUBSYSTEM = "Service";
 
     /**
-     * Display name per group. A combined plot shows several stats, so naming it after the
+     * <p>Display name per group. A combined plot shows several stats, so naming it after the
      * primary series alone ("Number of NTCP Pumper loops/s") is misleading; these say what
      * the plot as a whole covers.
      */
     private static final Map<String, String> TITLES;
 
-    /** Group id to member stat names, in legend order. */
+    /** <p>Group id to member stat names, in legend order. */
     private static final Map<String, List<String>> GROUPS;
 
     static {
@@ -372,7 +372,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Subsystem each group belongs to, used to build the {@code [Subsystem] } prefix
+     * <p>Subsystem each group belongs to, used to build the {@code [Subsystem] } prefix
      * that makes the graph list sort by area.
      * <p>Deliberately untranslated and kept out of {@link #TITLES}: a title is a
      * translation <i>key</i> ({@link net.i2p.util.Translate} returns the key for English
@@ -424,7 +424,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The sort prefix for a group, ready to prepend to a title.
+     * <p>The sort prefix for a group, ready to prepend to a title.
      * <p>Untranslated by design, see {@link #SUBSYSTEMS}.
      *
      * @param groupId a group id, or null
@@ -438,7 +438,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The subsystem a group belongs to.
+     * <p>The subsystem a group belongs to.
      * <p>A generated In/Out pair is not in {@link #SUBSYSTEMS}; it is a pool rate and
      * answers "how much is this service carrying", so it sorts with the other service
      * graphs under the pool subsystem.
@@ -459,7 +459,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The display name of a group, for use as a combined graph title.
+     * <p>The display name of a group, for use as a combined graph title.
      * <p>A generated pair is named after the directionless half the two rates share, with
      * the brackets a pool name carries dropped: {@code [skank.i2p]} is already a name, and
      * nesting it inside the title's own brackets reads as markup.
@@ -483,7 +483,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Whether every group has a display name of its own.
+     * <p>Whether every group has a display name of its own.
      *
      * @return true when the title map covers the registry exactly
      */
@@ -491,11 +491,11 @@ public final class GraphGroups {
         return GROUPS.keySet().equals(TITLES.keySet());
     }
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private GraphGroups() {}
 
     /**
-     * List the stat names making up a graph group.
+     * <p>List the stat names making up a graph group.
      *
      * @param groupId a group id, or null
      * @return the member stat names in legend order, or an empty list if unknown
@@ -517,7 +517,7 @@ public final class GraphGroups {
     }
 
     /**
-     * List every known graph group id.
+     * <p>List every known graph group id.
      *
      * @return every known group id, in display order
      */
@@ -526,7 +526,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Whether an id names a generated In/Out pair rather than a registry group.
+     * <p>Whether an id names a generated In/Out pair rather than a registry group.
      *
      * @param groupId a group id, or null
      * @return true for a generated pair id
@@ -538,7 +538,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The directionless name the two rates of a pair share.
+     * <p>The directionless name the two rates of a pair share.
      *
      * @param statName a stat name such as {@code [skank.i2p] InBps}
      * @return the shared name, brackets included, or null when the stat is not half of a
@@ -555,7 +555,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The other half of a bandwidth pair, spelled exactly as a stat name.
+     * <p>The other half of a bandwidth pair, spelled exactly as a stat name.
      *
      * @param statName a stat name such as {@code [skank.i2p] InBps}
      * @return the counterpart's full stat name, or null when the stat is not half of a
@@ -572,7 +572,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The In/Out pairs the enabled stats form.
+     * <p>The In/Out pairs the enabled stats form.
      * <p>Only pairs the user has switched on both halves of are returned: a group id for a
      * half-enabled pair would render as an empty tile, and pairing must never turn a single
      * enabled stat into a combined plot. Stats the registry already claims are skipped, so
@@ -605,7 +605,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Every group id that may render for an enabled set: the registry, plus the In/Out
+     * <p>Every group id that may render for an enabled set: the registry, plus the In/Out
      * pairs those stats form.
      *
      * @param enabledStats stat names enabled by the user; may be null
@@ -619,7 +619,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The group id with the pair prefix removed.
+     * <p>The group id with the pair prefix removed.
      *
      * @param groupId the id to strip
      * @return the rest of the id
@@ -629,7 +629,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The in or out suffix of a stat name.
+     * <p>The in or out suffix of a stat name.
      *
      * @param statName the name to test
      * @return the suffix, null if there is none
@@ -648,7 +648,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Find the group a stat belongs to.
+     * <p>Find the group a stat belongs to.
      *
      * @param statName a stat name such as "{@code router.fastPeers}"
      * @return the owning group id, or null when the stat is not in any group
@@ -663,7 +663,7 @@ public final class GraphGroups {
     }
 
     /**
-     * The enabled members of a group, capped at {@link #MAX_SERIES}.
+     * <p>The enabled members of a group, capped at {@link #MAX_SERIES}.
      * <p>Never null; an empty list means the group has too few enabled members to be worth
      * combining.
      *
@@ -688,7 +688,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Whether a group should be drawn as one plot.
+     * <p>Whether a group should be drawn as one plot.
      * <p>Requires the opt-in, at least two enabled members, and no event-graph mode:
      * events change what a datasource means, so they are not combined.
      *
@@ -702,7 +702,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Whether an individual stat's own graph is replaced by its group.
+     * <p>Whether an individual stat's own graph is replaced by its group.
      *
      * @param statName the stat being rendered on its own
      * @param combined the stat name that stands for its group, or null when not combining
@@ -713,7 +713,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Work out which stat, if any, stands for each group given the enabled set.
+     * <p>Work out which stat, if any, stands for each group given the enabled set.
      *
      * @param enabledStats stat names enabled by the user
      * @param combine value of {@link #PROP_COMBINE}
@@ -737,7 +737,7 @@ public final class GraphGroups {
     }
 
     /**
-     * Every stat drawn on its own after grouping: the enabled stats, minus the members
+     * <p>Every stat drawn on its own after grouping: the enabled stats, minus the members
      * that their group's plot already covers.
      *
      * @param enabledStats stat names enabled by the user

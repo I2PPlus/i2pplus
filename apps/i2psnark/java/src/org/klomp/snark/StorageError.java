@@ -9,7 +9,7 @@ import java.nio.file.NotDirectoryException;
 import java.util.Locale;
 
 /**
- * Classified storage failures.  The JDK maps many errno failures to typed
+ * <p>Classified storage failures.  The JDK maps many errno failures to typed
  * NIO exceptions, so those are matched first without any message parsing;
  * the OS error text carried by the exception message is only a fallback for
  * classic java.io failures, which surface as plain IOException, and for errno
@@ -23,36 +23,36 @@ import java.util.Locale;
  */
 public enum StorageError {
 
-    /** fatal: ENOSPC, the device has no free blocks left. */
+    /** <p>fatal: ENOSPC, the device has no free blocks left. */
     NO_SPACE("No space left on device", true),
-    /** fatal: EACCES or EPERM, the torrent's paths are not writable. */
+    /** <p>fatal: EACCES or EPERM, the torrent's paths are not writable. */
     PERMISSION("Permission denied", true),
-    /** fatal: EROFS, the filesystem holding the torrent is mounted read-only. */
+    /** <p>fatal: EROFS, the filesystem holding the torrent is mounted read-only. */
     READ_ONLY("Read-only file system", true),
-    /** fatal: EDQUOT, the user's block quota on the filesystem is exhausted. */
+    /** <p>fatal: EDQUOT, the user's block quota on the filesystem is exhausted. */
     QUOTA("Disk quota exceeded", true),
-    /** fatal: EIO, the device reported an unrecoverable error. */
+    /** <p>fatal: EIO, the device reported an unrecoverable error. */
     IO_ERROR("Input/output error", true),
-    /** fatal: EISDIR, a path that must name a file is a directory. */
+    /** <p>fatal: EISDIR, a path that must name a file is a directory. */
     IS_DIRECTORY("Path is a directory", true),
-    /** fatal: ENAMETOOLONG, a path component exceeds the filesystem limit. */
+    /** <p>fatal: ENAMETOOLONG, a path component exceeds the filesystem limit. */
     NAME_TOO_LONG("File name too long", true),
-    /** transient: fd exhaustion, retry. */
+    /** <p>transient: fd exhaustion, retry. */
     TOO_MANY_OPEN("Too many open files", false),
-    /** transient: stale or read-only handle, retry. */
+    /** <p>transient: stale or read-only handle, retry. */
     STALE_HANDLE("Stale or invalid file handle", false),
-    /** transient: file vanished, retry. */
+    /** <p>transient: file vanished, retry. */
     MISSING("File or directory missing", false),
-    /** Unclassified error; the raw exception text is preserved by {@link #describe}. */
+    /** <p>Unclassified error; the raw exception text is preserved by {@link #describe}. */
     OTHER("I/O error", false);
 
-    /** Short name shown for this error. */
+    /** <p>Short name shown for this error. */
     private final String label;
-    /** True when the error stops the download. */
+    /** <p>True when the error stops the download. */
     private final boolean fatal;
 
     /**
-     * Describes one error condition.
+     * <p>Describes one error condition.
      *
      * @param label the name shown to the user
      * @param fatal whether it stops the download
@@ -63,7 +63,7 @@ public enum StorageError {
     }
 
     /**
-     * Human-readable label for console and log messages.
+     * <p>Human-readable label for console and log messages.
      */
     @Override
     public String toString() {
@@ -71,7 +71,7 @@ public enum StorageError {
     }
 
     /**
-     * Whether a torrent should stop on this failure rather than drop the
+     * <p>Whether a torrent should stop on this failure rather than drop the
      * request and retry.
      *
      * @return true if the torrent must stop, false if the failed request may be
@@ -82,7 +82,7 @@ public enum StorageError {
     }
 
     /**
-     * How far down an exception's cause chain {@link #classify} and
+     * <p>How far down an exception's cause chain {@link #classify} and
      * {@link #deepestMessage} look. A storage failure is wrapped once or twice to
      * name the file involved, so the reason sits a link or two below the wrapper.
      * The bound also keeps a cause cycle, two exceptions naming each other as each
@@ -91,7 +91,7 @@ public enum StorageError {
     private static final int MAX_CAUSE_DEPTH = 8;
 
     /**
-     * Classify a storage failure.  Typed NIO exceptions map directly;
+     * <p>Classify a storage failure.  Typed NIO exceptions map directly;
      * otherwise the errno text is matched case-insensitively, using the
      * JVM's canonical English messages for Unix and Windows.
      *
@@ -118,7 +118,7 @@ public enum StorageError {
     }
 
     /**
-     * Classify one link of a cause chain, with no search of its own causes.
+     * <p>Classify one link of a cause chain, with no search of its own causes.
      *
      * @param t the exception to classify, any link of the chain
      * @return the classified error, never null
@@ -167,7 +167,7 @@ public enum StorageError {
     }
 
     /**
-     * Human-readable description of a storage failure, preserving the raw
+     * <p>Human-readable description of a storage failure, preserving the raw
      * exception text for unclassified errors.
      *
      * @param ioe the storage error
@@ -189,7 +189,7 @@ public enum StorageError {
     }
 
     /**
-     * The message of the deepest link of an exception chain that has one. The
+     * <p>The message of the deepest link of an exception chain that has one. The
      * storage layer wraps a failure to name the file it was working on, so the
      * operating system's own reason usually sits further down than the wrapper's
      * text, and a reader wants that reason rather than the file name.

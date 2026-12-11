@@ -16,16 +16,16 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * Abstract base class for DNS resource records that point to a target domain name.<br>
+ * <p>Abstract base class for DNS resource records that point to a target domain name.<br>
  * Extended by record types like {@link CNAME}, NS, and others that contain a target field.
  */
 public abstract class RRWithTarget extends Data {
 
-    /** The target domain name */
+    /** <p>The target domain name */
     public final DnsName target;
 
     /**
-     * The target of this resource record.
+     * <p>The target of this resource record.
      * @deprecated {@link #target} instead.
      */
     @Deprecated public final DnsName name;
@@ -36,7 +36,7 @@ public abstract class RRWithTarget extends Data {
     }
 
     /**
-     * Anchors this record's rdata to the given owner name.
+     * <p>Anchors this record's rdata to the given owner name.
      * @param target the owner name the rdata is anchored to, stored under both
      *               the current field and the deprecated {@link #name} alias
      */
@@ -46,7 +46,7 @@ public abstract class RRWithTarget extends Data {
     }
 
     /**
-     * Renders the target name in presentation format with a trailing dot.
+     * <p>Renders the target name in presentation format with a trailing dot.
      */
     @Override
     public String toString() {
@@ -54,7 +54,7 @@ public abstract class RRWithTarget extends Data {
     }
 
     /**
-     * Gets the owner name this record's rdata is anchored to.
+     * <p>Gets the owner name this record's rdata is anchored to.
      * @return the target domain name
      */
     public final DnsName getTarget() {

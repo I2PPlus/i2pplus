@@ -16,7 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins how a torrent's browsable path is built.
+ * <p>Pins how a torrent's browsable path is built.
  *
  * <p>The path was assembled by escaping the storage name as HTML and then replacing
  * four characters by hand - '[', ']', '|' and space - plus three accented letters by
@@ -31,32 +31,32 @@ import org.junit.Test;
 public class TorrentURLTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public TorrentURLTest() {}
 
-    /** A name carrying most of the characters a URL has to survive. */
+    /** <p>A name carrying most of the characters a URL has to survive. */
     private static final String NAME = "My Torrent [v2] #1|50%.txt";
 
-    /** The same name with a letter outside ASCII in it. */
+    /** <p>The same name with a letter outside ASCII in it. */
     private static final String ACCENTED = "Fichier \u00e9t\u00e9.txt";
 
-    /** The webapp path the manager under test was built with. */
+    /** <p>The webapp path the manager under test was built with. */
     private static final String CONTEXT = "/i2psnark";
 
-    /** The manager whose paths are checked. */
+    /** <p>The manager whose paths are checked. */
     private SnarkManager mgr;
 
-    /** The context it runs in, standalone so nothing reaches the network. */
+    /** <p>The context it runs in, standalone so nothing reaches the network. */
     private I2PAppContext ctx;
 
-    /** The scratch directory the config and metadata are written to. */
+    /** <p>The scratch directory the config and metadata are written to. */
     private File baseDir;
 
     /**
-     * A manager deployed at /i2psnark in a scratch directory.
+     * <p>A manager deployed at /i2psnark in a scratch directory.
      */
     @Before
     public void setUp() {
@@ -70,7 +70,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * Remove the scratch directory.
+     * <p>Remove the scratch directory.
      */
     @After
     public void tearDown() {
@@ -80,7 +80,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * A torrent with the given storage name.
+     * <p>A torrent with the given storage name.
      *
      * @param baseName the name of the file or directory on disk
      * @param multiFile whether it holds more than one file
@@ -100,7 +100,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * The path for one torrent, with the webapp prefix taken off so the assertions
+     * <p>The path for one torrent, with the webapp prefix taken off so the assertions
      * below are about the encoded name alone.
      *
      * @param snark the torrent to ask about
@@ -114,7 +114,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * The defect: a name with a space, brackets, '#', '|' or '%' was put in the href
+     * <p>The defect: a name with a space, brackets, '#', '|' or '%' was put in the href
      * mostly as it came, so the link did not address the file.
      */
     @Test
@@ -135,7 +135,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * What encoding has to guarantee: the browser's decode gives the file's real
+     * <p>What encoding has to guarantee: the browser's decode gives the file's real
      * name back, not something near it.
      *
      * @throws Exception if the decode reports an unsupported encoding
@@ -149,7 +149,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * A multi-file torrent is a directory, so the path has to end in a slash for the
+     * <p>A multi-file torrent is a directory, so the path has to end in a slash for the
      * listing to be requested rather than a file of that name.
      *
      * @throws Exception if the decode reports an unsupported encoding
@@ -162,7 +162,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * A torrent that is still downloading shows its partial directory the same way.
+     * <p>A torrent that is still downloading shows its partial directory the same way.
      *
      * @throws Exception if the decode reports an unsupported encoding
      */
@@ -174,7 +174,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * A complete single-file torrent links to the file itself, with no slash after it.
+     * <p>A complete single-file torrent links to the file itself, with no slash after it.
      */
     @Test
     public void testACompleteSingleFileTorrentPathHasNoSlash() {
@@ -183,7 +183,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * A magnet, or a torrent whose metainfo or storage is gone, has no file to link
+     * <p>A magnet, or a torrent whose metainfo or storage is gone, has no file to link
      * to, and the path is the webapp root rather than a guess at a name.
      */
     @Test
@@ -196,7 +196,7 @@ public class TorrentURLTest {
     }
 
     /**
-     * Deployed at the root, the context path is already "/" and adding another slash
+     * <p>Deployed at the root, the context path is already "/" and adding another slash
      * makes the link protocol-relative - the browser reads it as a host name, not a
      * path.
      */

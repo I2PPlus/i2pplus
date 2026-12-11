@@ -65,14 +65,14 @@ import net.i2p.util.SystemVersion;
 import java.io.Serializable;
 
 /**
- * Coordinate the establishment of new sessions - both inbound and outbound.
+ * <p>Coordinate the establishment of new sessions - both inbound and outbound.
  * This has its own thread to add packets to the packet queue when necessary,
  * as well as to drop any failed establishment attempts.
  */
 public class EstablishmentManager {
 
     /**
-     * Name of the single establisher thread. The Tuner attributes CPU time to
+     * <p>Name of the single establisher thread. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, so the
      * name here and the Tuner's stage table are one fact, not two that can
      * drift.
@@ -80,27 +80,27 @@ public class EstablishmentManager {
      * @since 0.9.72+
      */
     static final String THREAD_NAME_PREFIX = "UDPEstab";
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for SSU connection establishment. */
+    /** <p>Logger for SSU connection establishment. */
     private final Log _log;
-    /** The SSU transport we serve. */
+    /** <p>The SSU transport we serve. */
     private final UDPTransport _transport;
-    /** The network id we communicate on. */
+    /** <p>The network id we communicate on. */
     private final int _networkID;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
 
-    /** Builder for SSU2 packets. */
+    /** <p>Builder for SSU2 packets. */
     private final PacketBuilder2 _builder2;
-    /** Tokens we hold for hosts we contact. */
+    /** <p>Tokens we hold for hosts we contact. */
     private final Map<RemoteHostId, Token> _outboundTokens;
-    /** Tokens issued to hosts that contacted us. */
+    /** <p>Tokens issued to hosts that contacted us. */
     private final Map<RemoteHostId, Token> _inboundTokens;
-    /** Counts termination messages per host. */
+    /** <p>Counts termination messages per host. */
     private final ObjectCounter<RemoteHostId> _terminationCounter;
     /**
-     * Cached "{@code udp.inboundTokenLifetime}" RateStat handle. Registered in the
+     * <p>Cached "{@code udp.inboundTokenLifetime}" RateStat handle. Registered in the
      * constructor and never replaced, so it is resolved once rather than on
      * every {@link #getInboundToken(RemoteHostId)} call: that path is
      * reachable from an unauthenticated inbound Token Request, so the stat
@@ -112,11 +112,11 @@ public class EstablishmentManager {
      */
     private volatile RateStat _inboundTokenLifetimeStat;
 
-    /** Map of RemoteHostId to InboundEstablishState. */
+    /** <p>Map of RemoteHostId to InboundEstablishState. */
     private final ConcurrentHashMap<RemoteHostId, InboundEstablishState> _inboundStates;
 
     /**
-     * Map of RemoteHostId to OutboundEstablishState.
+     * <p>Map of RemoteHostId to OutboundEstablishState.
      * The key could be either an IP/Port (for direct) or
      * a Hash (for indirect, before the RelayResponse is received).
      * Once the RelayResponse is received we change the key.
@@ -124,7 +124,7 @@ public class EstablishmentManager {
     private final ConcurrentHashMap<RemoteHostId, OutboundEstablishState> _outboundStates;
 
     /**
-     * Map of RemoteHostId to a bounded, thread-safe queue of OutNetMessage instances
+     * <p>Map of RemoteHostId to a bounded, thread-safe queue of OutNetMessage instances
      * for peers whose outbound establishment is pending due to concurrency limits.
      * Each queue is capped at {@link #MAX_QUEUED_PER_PEER} messages.
      * Thread-safe: no external synchronization required.
@@ -132,7 +132,7 @@ public class EstablishmentManager {
     private final ConcurrentHashMap<RemoteHostId, LinkedBlockingQueue<OutNetMessage>> _queuedOutbound;
 
     /**
-     * Map of nonce (Long) to OutboundEstablishState.
+     * <p>Map of nonce (Long) to OutboundEstablishState.
      * Only for indirect, before we receive the RelayResponse.
      * This is so we can lookup state for the RelayResponse.
      * After we receive the relay response, _outboundStates is keyed by actual IP.
@@ -140,7 +140,7 @@ public class EstablishmentManager {
     private final ConcurrentHashMap<Long, OutboundEstablishState> _liveIntroductions;
 
     /**
-     * Map of claimed IP/port to OutboundEstablishState.
+     * <p>Map of claimed IP/port to OutboundEstablishState.
      * Only for indirect, before we receive the RelayResponse.
      * This is so we can lookup a pending introduction by IP
      * even before we know the "real" IP, so we can match an inbound packet.
@@ -149,7 +149,7 @@ public class EstablishmentManager {
     private final ConcurrentHashMap<RemoteHostId, OutboundEstablishState> _outboundByClaimedAddress;
 
     /**
-     * Map of router hash to OutboundEstablishState.
+     * <p>Map of router hash to OutboundEstablishState.
      * Only for indirect, after we receive the RelayResponse.
      * This is so we can lookup a pending connection by Hash
      * even after we've got the IP/port, so we can match a subsequent outbound packet.
@@ -158,7 +158,7 @@ public class EstablishmentManager {
     private final ConcurrentHashMap<Hash, OutboundEstablishState> _outboundByHash;
 
     /**
-     * How long we hold off dialling a peer that answered our handshake with
+     * <p>How long we hold off dialling a peer that answered our handshake with
      * TERMINATION / resource limits exceeded, in ms.  They are full, not
      * misbehaving, so this is a retry delay and not a ban - a ban would also
      * refuse their inbound attempt, and they would read that as us banning them.
@@ -170,71 +170,71 @@ public class EstablishmentManager {
      */
     static final long LIMITS_BACKOFF_MS = 5 * 60 * 1000L;
 
-    /** How many held-off peers to keep before dropping the expired ones. */
+    /** <p>How many held-off peers to keep before dropping the expired ones. */
     private static final int LIMITS_BACKOFF_MAX_PEERS = 512;
 
     /**
-     * Router hash to the time we may dial them again, for the session-limits
+     * <p>Router hash to the time we may dial them again, for the session-limits
      * hold-off. Written by the TERMINATION handler, read on the outbound send
      * path, so it is pruned on write rather than on read.
      */
     private final ConcurrentHashMap<Hash, Long> _limitsBackoff = new ConcurrentHashMap<>();
 
     /**
-     * Temporary inbound bans after previous IB failure, to prevent excessive DH.
+     * <p>Temporary inbound bans after previous IB failure, to prevent excessive DH.
      * SSU 2. Value is expiration time.
      */
     private final Map<RemoteHostId, Long> _inboundBans;
 
-    /** False once the manager has shut down. */
+    /** <p>False once the manager has shut down. */
     private volatile boolean _alive;
-    /** Lock for the establishment activity count. */
+    /** <p>Lock for the establishment activity count. */
     private final Object _activityLock;
-    /** Establishment attempts currently in flight. */
+    /** <p>Establishment attempts currently in flight. */
     private int _activity;
 
-    /** Max outbound in progress - max inbound is half of this. */
+    /** <p>Max outbound in progress - max inbound is half of this. */
     private final int DEFAULT_MAX_CONCURRENT_ESTABLISH;
-    /** Default concurrent establishments for a low profile. */
+    /** <p>Default concurrent establishments for a low profile. */
     private static volatile int _defaultLowMaxConcurrentEstablish = SystemVersion.isSlow() ? 128 : 512;
-    /** Default concurrent establishments for a high profile. */
+    /** <p>Default concurrent establishments for a high profile. */
     private static volatile int _defaultHighMaxConcurrentEstablish = SystemVersion.isSlow() ? 256 : 2048;
     /**
-     * The default low max concurrent establish.
+     * <p>The default low max concurrent establish.
      * @return the default cap on concurrent outbound sessions before scaling
      */
     public static int getDefaultLowMaxConcurrentEstablish() { return _defaultLowMaxConcurrentEstablish; }
     /**
-     * The default low max concurrent establish, bounded 32-4096.
+     * <p>The default low max concurrent establish, bounded 32-4096.
      * @param val the desired max concurrent outbound sessions, clamped to 32-4096
      */
     public static void setDefaultLowMaxConcurrentEstablish(int val) { _defaultLowMaxConcurrentEstablish = Math.max(32, Math.min(4096, val)); }
     /**
-     * The default high max concurrent establish.
+     * <p>The default high max concurrent establish.
      * @return the default ceiling on concurrent outbound sessions
      */
     public static int getDefaultHighMaxConcurrentEstablish() { return _defaultHighMaxConcurrentEstablish; }
     /**
-     * The default high max concurrent establish, bounded 64-8192.
+     * <p>The default high max concurrent establish, bounded 64-8192.
      * @param val the desired max concurrent outbound sessions, clamped to 64-8192
      */
     public static void setDefaultHighMaxConcurrentEstablish(int val) { _defaultHighMaxConcurrentEstablish = Math.max(64, Math.min(8192, val)); }
-    /** Config key for the concurrent establishment limit. */
+    /** <p>Config key for the concurrent establishment limit. */
     private static final String PROP_MAX_CONCURRENT_ESTABLISH = "i2np.udp.maxConcurrentEstablish";
     /**
-     * Tuned max concurrent establish, -1 = use config. Set by Tuner.
+     * <p>Tuned max concurrent establish, -1 = use config. Set by Tuner.
      *
      * @since 0.9.71+
      */
     private static volatile int _tunedMaxConcurrentEstablish = -1;
     /**
-     * Set the max concurrent establish (called by Tuner).
+     * <p>Set the max concurrent establish (called by Tuner).
      * @param val the max concurrent outbound sessions
      * @since 0.9.71+
      */
     public static void setMaxConcurrentEstablish(int val) { _tunedMaxConcurrentEstablish = val; }
     /**
-     * The max concurrent establish in effect, tuned value if set else config.
+     * <p>The max concurrent establish in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the max concurrent outbound sessions
      * @since 0.9.71+
@@ -245,18 +245,18 @@ public class EstablishmentManager {
         return ctx.getProperty(PROP_MAX_CONCURRENT_ESTABLISH, _defaultLowMaxConcurrentEstablish);
     }
 
-    /** Max pending outbound connections (waiting because we are at MAX_CONCURRENT_ESTABLISH). */
+    /** <p>Max pending outbound connections (waiting because we are at MAX_CONCURRENT_ESTABLISH). */
     private static volatile int MAX_QUEUED_OUTBOUND = 128;
 
     /**
-     * The current max queued outbound connections.
+     * <p>The current max queued outbound connections.
      * @return the limit currently in effect
      * @since 0.9.70+
      */
     public static int getMaxQueuedOutbound() { return MAX_QUEUED_OUTBOUND; }
 
     /**
-     * The max queued outbound connections (called by Tuner).
+     * <p>The max queued outbound connections (called by Tuner).
      * @param max the maximum number of queued connections
      * @since 0.9.70+
      */
@@ -264,22 +264,22 @@ public class EstablishmentManager {
         MAX_QUEUED_OUTBOUND = Math.max(32, Math.min(512, max));
     }
 
-    /** Max queued msgs per peer while peer connection is queued. */
+    /** <p>Max queued msgs per peer while peer connection is queued. */
     private static final int MAX_QUEUED_PER_PEER = 32;
 
     /**
-     * Ban duration for a peer that supplied an invalid or spoofed SSU address,
+     * <p>Ban duration for a peer that supplied an invalid or spoofed SSU address,
      * an unusable MTU, or a bad introduction key.
      *
      * @since 0.9.71
      */
     private static final long BAN_DURATION_INVALID_ADDRESS_MS = 4*60*60*1000L;
 
-    /** Largest possible handshake nonce value. */
+    /** <p>Largest possible handshake nonce value. */
     private static final long MAX_NONCE = 0xFFFFFFFFL;
 
     /**
-     * Kill any outbound that takes more than this.
+     * <p>Kill any outbound that takes more than this.
      * Two round trips (Req-Created-Confirmed-Data) for direct;
      * 3 1/2 round trips (RReq-RResp+Intro-HolePunch-Req-Created-Confirmed-Data) for indirect.
      * Tuned to ~3-5x average establish time. The Tuner further adjusts this at runtime.
@@ -287,20 +287,20 @@ public class EstablishmentManager {
     static final AtomicLong MAX_OB_ESTABLISH_TIME = new AtomicLong(5*1000L);
 
     /**
-     * Kill any inbound that takes more than this.
+     * <p>Kill any inbound that takes more than this.
      * One round trip (Created-Confirmed), possibly two for SSU2 with retry.
      * Tuned to ~3-5x average establish time; the Tuner further adjusts this at runtime.
      */
     static final AtomicLong MAX_IB_ESTABLISH_TIME = new AtomicLong(5*1000L);
 
     /**
-     * Inbound retry-sent limit: how long we wait to get a session request
+     * <p>Inbound retry-sent limit: how long we wait to get a session request
      * back after a retry, before giving up (5x the retransmit delay).
      */
     private static final long IB_RETRY_SENT_MAX_TIME = 5 * InboundEstablishState.RETRANSMIT_DELAY;
 
     /**
-     * Extra establishment budget granted to an outbound attempt once a resend has been
+     * <p>Extra establishment budget granted to an outbound attempt once a resend has been
      * scheduled and still failed.
      * <p>Additive rather than an absolute like the inbound {@code IB_RETRY_SENT_MAX_TIME}.
      * The inbound figure is 5x its retransmit delay, but the outbound delay is 300ms
@@ -314,7 +314,7 @@ public class EstablishmentManager {
     private static final long OB_RETRY_EXTRA_MS = 2 * 1000L;
 
     /**
-     * Minimum gap between "Corrupt SessionConfirmed" reports.
+     * <p>Minimum gap between "Corrupt SessionConfirmed" reports.
      * <p>This one warning was 9.2% of an entire log - roughly 180 lines a minute - and it
      * carries no reason, so the volume bought no information. Two causes are folded into
      * this one catch: a peer that legitimately failed the handshake and then sent
@@ -327,7 +327,7 @@ public class EstablishmentManager {
     static final long CORRUPT_CONFIRM_LOG_INTERVAL_MS = 60 * 1000L;
 
     /**
-     * The inbound establishment base deadline, as the Tuner has it set.
+     * <p>The inbound establishment base deadline, as the Tuner has it set.
      * <p>Exposed so the inbound state machine can schedule its next send from the same budget
      * the expiry check uses. When those two were derived independently they drifted, and a state
      * could become due for a retransmission while still short of its deadline - which the
@@ -339,7 +339,7 @@ public class EstablishmentManager {
     static long getMaxIbEstablishTime() { return MAX_IB_ESTABLISH_TIME.get(); }
 
     /**
-     * The extended budget an inbound attempt gets once it has sent a retry.
+     * <p>The extended budget an inbound attempt gets once it has sent a retry.
      *
      * @return the retry budget in milliseconds
      * @since 0.9.71+
@@ -347,16 +347,16 @@ public class EstablishmentManager {
     static long getIbRetrySentMaxTime() { return IB_RETRY_SENT_MAX_TIME; }
 
     /**
-     * Minimum gap between inbound establishment give-up reports.  @since 0.9.71+.
+     * <p>Minimum gap between inbound establishment give-up reports.  @since 0.9.71+.
      */
     static final long INBOUND_GIVEUP_LOG_INTERVAL_MS = 60 * 1000L;
-    /** When the inbound giveup was last logged. */
+    /** <p>When the inbound giveup was last logged. */
     private static final AtomicLong _lastInboundGiveupLog = new AtomicLong();
-    /** Giveup logs suppressed since the last one. */
+    /** <p>Giveup logs suppressed since the last one. */
     private static final AtomicLong _inboundGiveupSuppressed = new AtomicLong();
 
     /**
-     * The deadline an inbound attempt was actually given.
+     * <p>The deadline an inbound attempt was actually given.
      * <p>This was written as a disjunction - {@code lifetime > base || (retried && lifetime >=
      * retryBudget)} - which never extended anything. The first clause expires the attempt at the
      * base on its own, so the second could only matter when the retry budget was the smaller of
@@ -377,7 +377,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Whether to emit an inbound give-up report now, counting any skipped.
+     * <p>Whether to emit an inbound give-up report now, counting any skipped.
      *
      * @param now current time in milliseconds
      * @return true if the caller should log; false if the event was only counted
@@ -394,19 +394,19 @@ public class EstablishmentManager {
     }
 
     /**
-     * Inbound give-up events rate-limited away since the last report.
+     * <p>Inbound give-up events rate-limited away since the last report.
      *
      * @return the number of suppressed give-up events
      * @since 0.9.71+
      */
     static long getInboundGiveupSuppressed() { return _inboundGiveupSuppressed.get(); }
-    /** When a corrupt confirm was last logged. */
+    /** <p>When a corrupt confirm was last logged. */
     private static final AtomicLong _lastCorruptConfirmLog = new AtomicLong();
-    /** Corrupt confirm logs suppressed since the last one. */
+    /** <p>Corrupt confirm logs suppressed since the last one. */
     private static final AtomicLong _corruptConfirmSuppressed = new AtomicLong();
 
     /**
-     * Whether to emit a corrupt-SessionConfirmed report now, counting any skipped.
+     * <p>Whether to emit a corrupt-SessionConfirmed report now, counting any skipped.
      *
      * @param now current wall clock
      * @return true if this caller should log; false if the event was only counted
@@ -423,7 +423,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * How many corrupt-SessionConfirmed events were rate-limited away.
+     * <p>How many corrupt-SessionConfirmed events were rate-limited away.
      *
      * @return suppressed event count since the last emitted report
      * @since 0.9.71+
@@ -431,7 +431,7 @@ public class EstablishmentManager {
     static long getCorruptConfirmSuppressed() { return _corruptConfirmSuppressed.get(); }
 
     /**
-     * The reason a SessionConfirmed was rejected, for the log line.
+     * <p>The reason a SessionConfirmed was rejected, for the log line.
      * The RuntimeException and GeneralSecurityException wrappers just
      * re-throw the real handshake failure, so report the root cause.
      *
@@ -458,7 +458,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Did this handshake failure come from our own netdb declining the RouterInfo
+     * <p>Did this handshake failure come from our own netdb declining the RouterInfo
      * the confirmation carried?
      * <p>
      * Every reason behind that rejection is a decision this router makes about an
@@ -494,7 +494,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Log a SessionConfirmed that failed only because our netdb declined to store
+     * <p>Log a SessionConfirmed that failed only because our netdb declined to store
      * the RouterInfo it carried.
      * <p>
      * Debug, and outside the corrupt-confirm throttle: the throttle exists for
@@ -515,7 +515,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * The peer an establish state is about, as a log row names it: a bracketed
+     * <p>The peer an establish state is about, as a log row names it: a bracketed
      * short hash, or {@code [none]} before the handshake has identified a peer.
      * <p>The state objects themselves are not printed - their toString() is a
      * multi-line block of stats, and a row that ends in one has its own values
@@ -531,7 +531,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Whether a failed handshake read is a fault in the state we hold for the peer
+     * <p>Whether a failed handshake read is a fault in the state we hold for the peer
      * rather than something the peer did to us.
      *
      * <p>The two arrive as the same unchecked type. Curve25519.eval rejects a
@@ -552,7 +552,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Completion time above which a handshake counts as slow.
+     * <p>Completion time above which a handshake counts as slow.
      * <p>The recorded {@code udp.*EstablishTime} stats only expose a mean, and the mean is
      * useless for sizing the deadline: measured live, successful outbound handshakes
      * average 196ms, so 4x the mean targets 784ms - below the 2250 that abandoned 117
@@ -564,32 +564,32 @@ public class EstablishmentManager {
      */
     static final long SLOW_ESTABLISH_MS = 1000L;
 
-    /** Max wait before receiving a response to a single message during outbound establishment. */
+    /** <p>Max wait before receiving a response to a single message during outbound establishment. */
     public static final long OB_MESSAGE_TIMEOUT = 2500L;
 
-    /** For the DSM and or netdb store. */
+    /** <p>For the DSM and or netdb store. */
     static final AtomicLong DATA_MESSAGE_TIMEOUT = new AtomicLong(30*1000L);
 
-    /** How long an inbound establishment failure bans a peer. */
+    /** <p>How long an inbound establishment failure bans a peer. */
     private static final long IB_BAN_TIME = 30*60L*1000L;
 
-    /** Fewest tokens issued to one host. */
+    /** <p>Fewest tokens issued to one host. */
     private static final int MIN_TOKENS = SystemVersion.isSlow() ? 64 : 128;
-    /** Most tokens issued to one host. */
+    /** <p>Most tokens issued to one host. */
     private static final int MAX_TOKENS = SystemVersion.isSlow() ? 1024 : 2048;
     /**
-     * How long an inbound token stays valid, in milliseconds.
+     * <p>How long an inbound token stays valid, in milliseconds.
      */
     public static final long IB_TOKEN_EXPIRATION = 60*60L*1000L;
-    /** Maximum clock skew accepted in a handshake. */
+    /** <p>Maximum clock skew accepted in a handshake. */
     private static final long MAX_SKEW = 2*60L*1000L;
-    /** File holding the SSU2 tokens across restarts. */
+    /** <p>File holding the SSU2 tokens across restarts. */
     private static final String TOKEN_FILE = "ssu2tokens.txt";
-    /** Max immediate terminations to send to a peer every FAILSAFE_INTERVAL. */
+    /** <p>Max immediate terminations to send to a peer every FAILSAFE_INTERVAL. */
     private static final int MAX_TERMINATIONS = 2;
 
     /**
-     * Creates the establishment manager.
+     * <p>Creates the establishment manager.
      * @param ctx the router context
      * @param transport the transport we establish sessions for
      */
@@ -645,7 +645,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Start the establishment manager.
+     * <p>Start the establishment manager.
      */
     public synchronized void startup() {
         loadTokens();
@@ -655,7 +655,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Shut down the establishment manager.
+     * <p>Shut down the establishment manager.
      */
     public synchronized void shutdown() {
         _alive = false;
@@ -670,7 +670,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Grab the active establishing state.
+     * <p>Grab the active establishing state.
      * @param from the peer's IP and port, keying the inbound state map
      * @return null if none
      */
@@ -679,7 +679,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Grab the active establishing state.
+     * <p>Grab the active establishing state.
      * @param from the peer's IP and port, tried against the claimed and hash-keyed maps
      * @return null if none
      */
@@ -695,7 +695,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * How many concurrent outbound sessions to deal with.
+     * <p>How many concurrent outbound sessions to deal with.
      * @return the max concurrent establish
      */
     private int getMaxConcurrentEstablish() {
@@ -705,7 +705,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the router with the given hash banlisted under any active ban?
+     * <p>Is the router with the given hash banlisted under any active ban?
      * Null-safe. Shared by the establish, receiveSessionOrTokenRequest, and
      * handleInbound confirmed-complete paths.
      * Any active ban - temporary, hostile, or permanent - blocks inbound
@@ -724,7 +724,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the given IP address in the router's blocklist?
+     * <p>Is the given IP address in the router's blocklist?
      * Null-safe. Shared by the session/establish and hole-punch paths.
      *
      * @param blocklist the router's blocklist
@@ -737,7 +737,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Does the exception carry a message worth showing to the user?
+     * <p>Does the exception carry a message worth showing to the user?
      * Legacy code stores the string "null" in the message.
      *
      * @param t may be null
@@ -750,7 +750,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Can the given introducer have signed the relay response?
+     * <p>Can the given introducer have signed the relay response?
      * A peer that was never contacted, terminated the session, or explicitly
      * rejected the hole punch cannot be the signer.
      *
@@ -776,7 +776,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the peer's network ID one we will not establish to?
+     * <p>Is the peer's network ID one we will not establish to?
      * The router communicates only with peers in its own network.
      *
      * @param id the peer's network ID
@@ -789,7 +789,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the peer's network ID unset (i.e. the legacy -1)?
+     * <p>Is the peer's network ID unset (i.e. the legacy -1)?
      * Used to pick the ban reason and duration when {@link #isWrongNetwork}
      * rejects the peer: unset networks get a shorter temporary ban, while
      * a present-but-different network ID is banned indefinitely.
@@ -803,7 +803,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the claimed address usable for a direct connection?
+     * <p>Is the claimed address usable for a direct connection?
      * A null address or a port outside 1-65535 is useless to us.
      *
      * @param remAddr the claimed host address, may be null
@@ -816,7 +816,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the claimed IP address unusable, either because it isn't a
+     * <p>Is the claimed IP address unusable, either because it isn't a
      * routable public address or because it is ours without local
      * connections allowed?  The caller supplies the per-transport
      * validity and "equals external IP" booleans so this stays a pure
@@ -833,7 +833,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Should this establish use the peer's introducers rather than the
+     * <p>Should this establish use the peer's introducers rather than the
      * claimed address?  True when the peer offers introducers or when no
      * usable direct address was found.
      *
@@ -847,7 +847,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Should the message be put on the deferred queue instead of starting a
+     * <p>Should the message be put on the deferred queue instead of starting a
      * new outbound state?  Only when queueing is requested and the active
      * outbound establish count is at or above the configured cap.
      *
@@ -862,7 +862,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Should the queued message be rejected outright rather than queued?
+     * <p>Should the queued message be rejected outright rather than queued?
      * True when the global deferred queue is at capacity and this peer does
      * not already have a queue we could append to.
      *
@@ -877,7 +877,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Has this peer's deferred queue hit its per-peer cap?
+     * <p>Has this peer's deferred queue hit its per-peer cap?
      *
      * @param queueCount the number of messages now queued for the peer
      * @param maxPerPeer the per-peer queue cap
@@ -889,7 +889,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Advance an introducer's state based on whether we already hold a live
+     * <p>Advance an introducer's state based on whether we already hold a live
      * PeerState for it.  Handles the connected-peer walk in
      * {@link #handlePendingIntro}: an INIT/CONNECTING intro that resolves to
      * a live peer becomes CONNECTED when the peer speaks a supported version,
@@ -922,7 +922,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Advance an introducer's state based on a local RouterInfo lookup.
+     * <p>Advance an introducer's state based on a local RouterInfo lookup.
      * Only intros we are allowed to connect to (INIT, LOOKUP_SENT, HAS_RI)
      * are advanced, and only to HAS_RI when a local RouterInfo is known;
      * every other state is returned unchanged.
@@ -945,7 +945,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is a raw IP/port pair usable to try a direct connection to an
+     * <p>Is a raw IP/port pair usable to try a direct connection to an
      * introducer?  Identity with {@link #isUsableUDPAddress(InetAddress, int)}
      * except operating on the already-extracted address bytes.
      *
@@ -959,7 +959,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the outbound establish state in a terminal state that should be
+     * <p>Is the outbound establish state in a terminal state that should be
      * dropped and processed (completed or failed) rather than retried?
      * Guards the scan loop in {@link #handleOutbound}.
      *
@@ -972,7 +972,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Has the outbound state gone unanswered for at least the message timeout?
+     * <p>Has the outbound state gone unanswered for at least the message timeout?
      * A zero/unknown send time never counts as timed out.  Shared by the
      * REQUEST_SENT / CONFIRMED_PARTIALLY / PENDING_INTRO dispatch arms in
      * {@link #handleOutbound}.
@@ -988,7 +988,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Should the outbound establish state be processed as expired, either
+     * <p>Should the outbound establish state be processed as expired, either
      * because its lifetime is over or because it has been unanswered for the
      * message timeout?
      *
@@ -1004,7 +1004,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the state due to send now (its next send time has arrived)?
+     * <p>Is the state due to send now (its next send time has arrived)?
      *
      * @param nextSendTime the scheduled send time
      * @param now current time in milliseconds
@@ -1016,7 +1016,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Whether an outbound establishment attempt has run out of time.
+     * <p>Whether an outbound establishment attempt has run out of time.
      * <p>Mirrors {@link #hasInboundEstablishExpired} for the outbound direction, which
      * until now had no equivalent: the outbound deadline was a flat
      * {@code lifetime >= MAX_OB_ESTABLISH_TIME} with no retry grace, while the inbound
@@ -1038,7 +1038,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Has the inbound establish state lived long enough to be expired, either
+     * <p>Has the inbound establish state lived long enough to be expired, either
      * past the overall establish cap or, when we are waiting for a session
      * request after sending a retry, past the retry-sent limit?
      *
@@ -1055,7 +1055,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is this a rejection from the introducer (Bob) rather than from Charlie
+     * <p>Is this a rejection from the introducer (Bob) rather than from Charlie
      * or a success? SSU2 relay response codes 1-63 reject at the introducer
      * layer. 0 is success and &gt;= 64 reject at the destination (Charlie).
      * Both the live-introduction map handling and the signer selection in
@@ -1070,7 +1070,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * The intro state to record for a relay response, by response code:
+     * <p>The intro state to record for a relay response, by response code:
      * 0 means Charlie accepted, codes 1-63 mean Bob (the introducer)
      * rejected, and codes 64+ mean Charlie rejected.
      *
@@ -1086,7 +1086,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Does this relay response end the introduction attempt? Only Charlie's
+     * <p>Does this relay response end the introduction attempt? Only Charlie's
      * rejection does (codes 64+) - he is the destination and he said no. Bob's
      * rejection (1-63) leaves the attempt alive so another introducer can be
      * asked, and an accepted response (0) must leave it alive too: the
@@ -1106,7 +1106,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Find the outbound state a HolePunch belongs to, looking, but not taking.
+     * <p>Find the outbound state a HolePunch belongs to, looking, but not taking.
      * The endpoint is tried first, because a punch that follows the relay
      * response is keyed by the address it named whenever Charlie's NAT maps the
      * same source port for every destination. When that lookup misses, the
@@ -1133,7 +1133,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * May a validated HolePunch still move an introduced handshake to the
+     * <p>May a validated HolePunch still move an introduced handshake to the
      * address it came from? Yes while the handshake is in flight or has not
      * been sent: the noise state, the token and the keys do not depend on the
      * endpoint, so only the destination changes. No once their SessionCreated
@@ -1156,7 +1156,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the endpoint a hole punch wants to move an attempt onto already held by
+     * <p>Is the endpoint a hole punch wants to move an attempt onto already held by
      * a different attempt? The establishment maps keep one state per endpoint,
      * so re-keying onto a taken endpoint silently drops the holder out of the
      * main map while leaving it in the byHash and byClaimedAddress maps, where
@@ -1174,7 +1174,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the claimed relay address unacceptable, meaning Charlie asked us to
+     * <p>Is the claimed relay address unacceptable, meaning Charlie asked us to
      * connect somewhere invalid, too close, on our own network, or a
      * blocklisted address? Finding the introducer's own IP in the claim is
      * also rejection-worthy (a relay must not send us back to itself).
@@ -1193,7 +1193,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Does the SSU2 address advertise at least one usable v2 introducer,
+     * <p>Does the SSU2 address advertise at least one usable v2 introducer,
      * meaning a hash that hasn't expired (expiration 0 means never
      * expires)? Used by {@link #createOutboundState} before building a
      * state for an indirect peer, since without any current introducer the
@@ -1215,7 +1215,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is either our MTU or the peer's advertised MTU below the minimum
+     * <p>Is either our MTU or the peer's advertised MTU below the minimum
      * usable for SSU2? MTUs of 0 are treated as unknown and pass, matching
      * the original inline check.
      *
@@ -1230,7 +1230,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * When we may dial a peer again after they answered us with TERMINATION /
+     * <p>When we may dial a peer again after they answered us with TERMINATION /
      * resource limits exceeded, or 0 when no hold-off is in force.  Pure and
      * map-injected so the window and its expiry are testable without a router.
      *
@@ -1247,7 +1247,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Start the hold-off on dialling a peer that answered us with TERMINATION /
+     * <p>Start the hold-off on dialling a peer that answered us with TERMINATION /
      * resource limits exceeded.  Prunes expired entries on write, since the read
      * is on the outbound send path.  Pure and map-injected for the same reason
      * as {@link #limitsRetryTime}.
@@ -1268,7 +1268,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Hold off on dialling a peer that answered our handshake with TERMINATION /
+     * <p>Hold off on dialling a peer that answered our handshake with TERMINATION /
      * resource limits exceeded.  Called from the establishment state that
      * received it.
      *
@@ -1281,7 +1281,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Send the message to its specified recipient by establishing a connection
+     * <p>Send the message to its specified recipient by establishing a connection
      * with them and sending it off.  This call does not block, and on failure,
      * the message is failed.
      * <p>
@@ -1292,7 +1292,7 @@ public class EstablishmentManager {
     public void establish(OutNetMessage msg) {establish(msg, true);}
 
     /**
-     * Establishes a connection to send the message, or queues it if the limit is exceeded.
+     * <p>Establishes a connection to send the message, or queues it if the limit is exceeded.
      *
      * @param msg the outbound message to send, queued if we are at the concurrency limit
      * @param queueIfMaxExceeded true normally, false if called from locked_admit so we don't loop
@@ -1463,7 +1463,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Queue the message on an inbound establish state that's already in progress,
+     * <p>Queue the message on an inbound establish state that's already in progress,
      * or send/fail it immediately if the state is already complete or failed.
      *
      * @param inState non-null
@@ -1501,7 +1501,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Look up an existing outbound establish state for the peer, first by
+     * <p>Look up an existing outbound establish state for the peer, first by
      * address, then by hash (for indirect connections).
      *
      * @param to the claimed address or hash key the state is filed under
@@ -1520,7 +1520,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Create a new outbound establish state for the peer, after verifying that
+     * <p>Create a new outbound establish state for the peer, after verifying that
      * its introducers, MTU, and introduction key are usable.  On failure, marks
      * the peer unreachable and fails the message, banning the peer if it isn't
      * already banned.
@@ -1621,7 +1621,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Mark the peer unreachable and fail the message.  If the peer is known
+     * <p>Mark the peer unreachable and fail the message.  If the peer is known
      * (has a hash) and not already banned, ban it for the given duration and
      * log a warning; otherwise warn that the claimed address is bad.
      *
@@ -1658,7 +1658,7 @@ public class EstablishmentManager {
         }
     }
     /**
-     * How many concurrent inbound sessions to deal with.
+     * <p>How many concurrent inbound sessions to deal with.
      * @return the max inbound establishers
      */
     private int getMaxInboundEstablishers() {
@@ -1666,7 +1666,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Should we allow another inbound establishment?
+     * <p>Should we allow another inbound establishment?
      *
      * @return whether allow inbound establishment
      * @since 0.9.2
@@ -1737,7 +1737,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Got a SessionRequest OR a TokenRequest (initiates an inbound establishment)
+     * <p>Got a SessionRequest OR a TokenRequest (initiates an inbound establishment)
      * <p>
      * SSU 2 only.
      * @param from the sender's IP and port, not yet a trusted peer identity
@@ -1888,7 +1888,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Send a Retry packet with a termination code, for a rejection
+     * <p>Send a Retry packet with a termination code, for a rejection
      * of a session/token request. No InboundEstablishState2 required.
      * <p>
      * SSU 2 only.
@@ -1945,7 +1945,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Got a SessionConfirmed, should only happen as part of an inbound establishment.
+     * <p>Got a SessionConfirmed, should only happen as part of an inbound establishment.
      * <p>
      * SSU 2 only.
      * @param state non-null
@@ -1997,7 +1997,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Got a SessionCreated (in response to our outbound SessionRequest)
+     * <p>Got a SessionCreated (in response to our outbound SessionRequest)
      * <p>
      * SSU 2 only.
      *
@@ -2045,7 +2045,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Got a Retry (in response to our outbound SessionRequest or TokenRequest)
+     * <p>Got a Retry (in response to our outbound SessionRequest or TokenRequest)
      * <p>
      * SSU 2 only.
      * @param state the outbound attempt that our Retry went to, null if we sent none
@@ -2089,7 +2089,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Got a SessionDestroy on an established conn
+     * <p>Got a SessionDestroy on an established conn
      * <p>
      * SSU 2.
      *
@@ -2104,7 +2104,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Got a SessionDestroy during outbound establish
+     * <p>Got a SessionDestroy during outbound establish
      * <p>
      * SSU 2.
      *
@@ -2124,7 +2124,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Got a SessionDestroy - maybe during an inbound establish?
+     * <p>Got a SessionDestroy - maybe during an inbound establish?
      * <p>
      * A SessionDestroy received before a session exists is only informational:
      * there is no state to drop, and a peer that never completed an
@@ -2146,7 +2146,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the peer on the blocklist or banlist?
+     * <p>Is the peer on the blocklist or banlist?
      *
      * @param hostId the peer's address and hash to test
      * @return true if the peer's IP is blocklisted or its hash is banlisted
@@ -2157,7 +2157,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the peer on the blocklist or banlist?
+     * <p>Is the peer on the blocklist or banlist?
      *
      * @param hostId the peer's address and hash to test
      * @param context what to call the peer in the log line naming the match
@@ -2187,7 +2187,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the peer on the blocklist or banlist?
+     * <p>Is the peer on the blocklist or banlist?
      *
      * @param state the inbound attempt whose peer to test
      * @return true if the peer's IP is blocklisted or its hash is banlisted
@@ -2198,7 +2198,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the peer on the blocklist or banlist?
+     * <p>Is the peer on the blocklist or banlist?
      *
      * @param state the outbound attempt whose peer to test
      * @return true if the peer's IP is blocklisted or its hash is banlisted
@@ -2209,7 +2209,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * A data packet arrived on an outbound connection being established, which
+     * <p>A data packet arrived on an outbound connection being established, which
      * means its complete (yay!).  This is a blocking call, more than I'd like...
      *
      * @param state the outbound attempt that completed, removed from the pending maps
@@ -2239,7 +2239,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Move pending outbound messages from {@link #_queuedOutbound} into active
+     * <p>Move pending outbound messages from {@link #_queuedOutbound} into active
      * outbound establishment states. This processes one peer at a time until
      * concurrency limits are reached.
      *
@@ -2280,7 +2280,7 @@ public class EstablishmentManager {
         return admitted;
     }
 
-    /** Records that an establishment attempt happened. */
+    /** <p>Records that an establishment attempt happened. */
     private void notifyActivity() {
         synchronized (_activityLock) {
             _activity++;
@@ -2289,7 +2289,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Ok, fully received, add it to the established cons and queue up a
+     * <p>Ok, fully received, add it to the established cons and queue up a
      * netDb store to them.
      *
      * @param state the inbound attempt that just completed, an SSU2 state,
@@ -2334,7 +2334,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Send our info immediately, bundled with the ACK of packet 0.
+     * <p>Send our info immediately, bundled with the ACK of packet 0.
      * <p>
      * The two messages share a packet, so this stays separate from
      * sendAck0() rather than being folded into it: sendAck0() may run before
@@ -2355,7 +2355,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Ok, fully received, add it to the established cons and send any
+     * <p>Ok, fully received, add it to the established cons and send any
      * queued messages.
      *
      * @param state the outbound attempt that just completed, an SSU2 state
@@ -2413,7 +2413,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * A database store message with our router info.
+     * <p>A database store message with our router info.
      * @return non-null
      * @since 0.9.24 split from sendOurInfo(), public since 0.9.55 for UDPTransport
      */
@@ -2424,11 +2424,11 @@ public class EstablishmentManager {
         return m;
     }
 
-    /** The relay tag is a 4-byte field in the protocol. */
+    /** <p>The relay tag is a 4-byte field in the protocol. */
     public static final long MAX_TAG_VALUE = 0xFFFFFFFFL;
 
     /**
-     * This handles both initial send and retransmission of Session Created,
+     * <p>This handles both initial send and retransmission of Session Created,
      * and, for SSU2, send of Retry.
      * Retry is never retransmitted except in response to a retransmitted Token Request.
      * <p>
@@ -2485,7 +2485,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * This handles both initial send and retransmission of SessionRequest,
+     * <p>This handles both initial send and retransmission of SessionRequest,
      * and, for SSU2, initial send and retransmission of Token Request.
      * <p>
      * This may be called more than once.
@@ -2546,7 +2546,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Send RelayRequests to multiple introducers.
+     * <p>Send RelayRequests to multiple introducers.
      * This may be called multiple times, it sets the nonce the first time only
      * Caller should probably synch on state.
      * <p>
@@ -2689,7 +2689,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is an introduction to this peer still being set up, in the sense that some
+     * <p>Is an introduction to this peer still being set up, in the sense that some
      * introducer is in a state a later pass acts on - a RouterInfo lookup we have
      * sent, a RouterInfo we hold but have not connected to yet, a connection in
      * flight, a session we have, a relay request awaiting its response, or an
@@ -2710,7 +2710,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is any introducer named in Charlie's address still in flight?
+     * <p>Is any introducer named in Charlie's address still in flight?
      *
      * @param state2 the outbound state, whose per-introducer states are read
      * @param addr Charlie's address, whose introducer list is walked
@@ -2728,7 +2728,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * We are Alice, send a RelayRequest to Bob.
+     * <p>We are Alice, send a RelayRequest to Bob.
      * <p>
      * SSU 2 only.
      *
@@ -2778,7 +2778,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * We are Alice, we sent a RelayRequest to Bob and got a RelayResponse back.
+     * <p>We are Alice, we sent a RelayRequest to Bob and got a RelayResponse back.
      * Time and version already checked by caller.
      * <p>
      * SSU 2 only.
@@ -2937,7 +2937,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Called from PacketHandler.
+     * <p>Called from PacketHandler.
      * Accelerate response to RelayResponse if we haven't sent it yet.
      * <p>
      * SSU 2 only.
@@ -3001,14 +3001,14 @@ public class EstablishmentManager {
     }
 
     /**
-     * Not a protocol code: what the hole-punch callback holds when the HolePunch
+     * <p>Not a protocol code: what the hole-punch callback holds when the HolePunch
      * payload never carried a RelayResponse block at all, so there is no
      * peer-supplied reason to report.
      */
     static final int RESP_CODE_NONE = 999;
 
     /**
-     * Why a HolePunch response was refused, in words a console reader can act on -
+     * <p>Why a HolePunch response was refused, in words a console reader can act on -
      * the introducer's own reason, or the fact that the payload carried none.
      *
      * @param code the response code from the RelayResponse block, or
@@ -3023,7 +3023,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Validate the decrypted HolePunch payload: response code, clock skew,
+     * <p>Validate the decrypted HolePunch payload: response code, clock skew,
      * the nonce echoing the receiving connection ID, the response time, and
      * the version.
      *
@@ -3064,7 +3064,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Find the outbound establish state this HolePunch belongs to, without
+     * <p>Find the outbound establish state this HolePunch belongs to, without
      * consuming the introduction - the caller removes it once the punch is
      * authenticated.
      *
@@ -3091,7 +3091,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Validate the introducer signature on the HolePunch, by trying each
+     * <p>Validate the introducer signature on the HolePunch, by trying each
      * introducer in a state that may have signed it.
      *
      * @param state outbound establish state
@@ -3136,7 +3136,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Ban the peer and fail the outbound establish state for bad
+     * <p>Ban the peer and fail the outbound establish state for bad
      * introduction data.
      *
      * @param state the outbound establish state
@@ -3152,7 +3152,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Validate the IP and port Charlie claims in the signed data.
+     * <p>Validate the IP and port Charlie claims in the signed data.
      * A port mismatch is tolerated (use the source port, Charlie may be
      * behind a symmetric NAT); an invalid source port is not.
      *
@@ -3212,7 +3212,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Update the state with the validated Charlie address, and swap the
+     * <p>Update the state with the validated Charlie address, and swap the
      * RemoteHostId the state is indexed under if this was a HolePunch
      * before the RelayResponse.
      *
@@ -3262,7 +3262,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Follow a validated HolePunch to the address it came from, when the
+     * <p>Follow a validated HolePunch to the address it came from, when the
      * RelayResponse arrived first and keyed the attempt to the address Charlie
      * named in it. Charlie publishes a mapping it observed through the
      * introducer, and a NAT that maps a different source port per destination
@@ -3325,7 +3325,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Are IP and port valid? This is only for checking the relay response.
+     * <p>Are IP and port valid? This is only for checking the relay response.
      * Allow IPv6 as of 0.9.50.
      * Refuse anybody in the same /16.
      * @param ip the address from the relay response, IPv4 or IPv6, may be null
@@ -3342,7 +3342,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * SSU 2.
+     * <p>SSU 2.
      * For SSU 2, it contains a full router info, so it may be fragmented.
      * <p>
      * Caller must synch on state.
@@ -3391,7 +3391,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Drive through the inbound establishment states, adjusting one of them
+     * <p>Drive through the inbound establishment states, adjusting one of them
      * as necessary. Called from Establisher thread only.
      * @return next requested time or Long.MAX_VALUE
      */
@@ -3515,7 +3515,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Drive through the outbound establishment states, adjusting one of them
+     * <p>Drive through the outbound establishment states, adjusting one of them
      * as necessary. Called from Establisher thread only.
      * @return next requested time or Long.MAX_VALUE
      */
@@ -3630,7 +3630,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Caller should probably synch on outboundState.
+     * <p>Caller should probably synch on outboundState.
      *
      * @param outboundState the outbound attempt that timed out; dropped from
      *                      the pending maps, and its queued messages failed
@@ -3683,7 +3683,7 @@ public class EstablishmentManager {
 
 
     /**
-     * Caller should probably synch on inboundState.
+     * <p>Caller should probably synch on inboundState.
      *
      * @param inboundState the inbound attempt that timed out; its queued
      *                     messages are failed, and its address is added to the
@@ -3729,7 +3729,7 @@ public class EstablishmentManager {
 
 
     /**
-     * Remember a token that can be used later to connect to the peer.
+     * <p>Remember a token that can be used later to connect to the peer.
      *
      * @param peer the peer's address and port, which keys the stored token
      * @param token nonzero token value to store
@@ -3749,7 +3749,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Token to connect to the peer.
+     * <p>Token to connect to the peer.
      *
      * @param peer the peer's address and port, consuming any stored token
      * @return 0 if none available
@@ -3764,7 +3764,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Check if an outbound SSU handshake is in progress for the given peer.
+     * <p>Check if an outbound SSU handshake is in progress for the given peer.
      *
      * @param dest the remote RouterIdentity hash, as stored in the outbound-by-hash map
      * @return true if we are currently trying to establish an outbound connection
@@ -3774,7 +3774,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Remove our tokens for this length.
+     * <p>Remove our tokens for this length.
      *
      * @param isIPv6 true if the new address is 16 bytes, false if 4
      * @since 0.9.54
@@ -3804,7 +3804,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Remove all tokens.
+     * <p>Remove all tokens.
      *
      * @since 0.9.54
      */
@@ -3814,13 +3814,13 @@ public class EstablishmentManager {
     }
 
     /**
-     * Token that can be used later for the peer to connect to us.
+     * <p>Token that can be used later for the peer to connect to us.
      *
      * @return the inbound token
      * @since 0.9.54
      */
     /**
-     * Resolves the "{@code udp.inboundTokenLifetime}" RateStat, caching the handle.
+     * <p>Resolves the "{@code udp.inboundTokenLifetime}" RateStat, caching the handle.
      * <p>
      * The stat is created in this class's constructor and never replaced, so
      * after the first successful lookup this is a single volatile read. A
@@ -3838,7 +3838,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Token that can be used later for the peer to connect to us.
+     * <p>Token that can be used later for the peer to connect to us.
      *
      * @param peer the peer's address and port, at most one live token per peer
      * @return the inbound token
@@ -3849,7 +3849,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Token that can be used later for the peer to connect to us.
+     * <p>Token that can be used later for the peer to connect to us.
      *
      * @param peer the peer's address and port, at most one live token per peer
      * @param expiration time from now, will be reduced if necessary based on cache eviction time.
@@ -3893,7 +3893,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Is the token from this peer valid?
+     * <p>Is the token from this peer valid?
      *
      * @param peer the peer's address and port, keying the stored token
      * @param token the offered value, a match consumes the stored token; 0 always fails
@@ -3915,20 +3915,20 @@ public class EstablishmentManager {
     }
 
     /**
-     * Token used for SSU2 session establishment and validation.
+     * <p>Token used for SSU2 session establishment and validation.
      * Contains expiration time and validation data.
      */
     @SuppressWarnings("PMD.AvoidFieldNameMatchingTypeName")
     public static class Token {
-        /** The token value itself. */
+        /** <p>The token value itself. */
         private final long token;
-        /** When the token expires, as an epoch second. */
+        /** <p>When the token expires, as an epoch second. */
         private final int expires;
-        /** When the token was added, as an epoch second. */
+        /** <p>When the token was added, as an epoch second. */
         private final int added;
 
         /**
-         * Token for the given value and expiration.
+         * <p>Token for the given value and expiration.
          *
          * @param tok nonzero value we later match an inbound request against
          * @param exp absolute time, not relative to now
@@ -3940,24 +3940,24 @@ public class EstablishmentManager {
             added = (int) (now >> 10);
         }
         /**
-         * The token value.
+         * <p>The token value.
          *
          * @return the opaque value we match an incoming request against
          */
         public long getToken() {return token;}
         /**
-         * The expiration time.
+         * <p>The expiration time.
          *
          * @return the absolute time after which the token is no longer accepted
          */
         public long getExpiration() {return (expires & 0xFFFFFFFFL) << 10;}
         /**
-         * When this token was added.
+         * <p>When this token was added.
          *
          * @return the absolute time the token was issued
          */
         public long getWhenAdded() {return (added & 0xFFFFFFFFL) << 10;}
-        /** String representation. */
+        /** <p>String representation. */
         public String toString() {
             return "Token [" + token + "]\n* Added: " + DataHelper.formatTime(getWhenAdded()) +
                    "\n* Expires: " + DataHelper.formatTime(getExpiration());
@@ -3965,7 +3965,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Not threaded, because we're holding the token cache locks anyway.
+     * <p>Not threaded, because we're holding the token cache locks anyway.
      * <p>
      * Format:
      * <pre>
@@ -4042,7 +4042,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Write unused intro tokens to disk.
+     * <p>Write unused intro tokens to disk.
      *
      * @since 0.9.55
      */
@@ -4097,15 +4097,15 @@ public class EstablishmentManager {
     }
 
     /**
-     * Soonest expiration first.
+     * <p>Soonest expiration first.
      * @since 0.9.57
      */
     private static class TokenComparator implements Comparator<Map.Entry<RemoteHostId, Token>>, Serializable {
-        /** Orders hosts by how many tokens they hold. */
+        /** <p>Orders hosts by how many tokens they hold. */
         private TokenComparator() {}
 
         /**
-         * Compare the two entries by expiration, soonest first.
+         * <p>Compare the two entries by expiration, soonest first.
          */
         @Override
         public int compare(Map.Entry<RemoteHostId, Token> l, Map.Entry<RemoteHostId, Token> r) {
@@ -4118,7 +4118,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * For inbound tokens only, to record eviction time in a stat,
+     * <p>For inbound tokens only, to record eviction time in a stat,
      * for use in setting expiration times.
      *
      * @since 0.9.57
@@ -4126,14 +4126,14 @@ public class EstablishmentManager {
     private class InboundTokens extends LHMCache<RemoteHostId, Token> {
 
         /**
-         * Creates the inbound token cache.
+         * <p>Creates the inbound token cache.
          *
          * @param max the maximum number of tokens held
          */
         public InboundTokens(int max) {super(max);}
 
         /**
-         * Remove the eldest entry, recording its eviction time.
+         * <p>Remove the eldest entry, recording its eviction time.
          */
         @Override
         protected boolean removeEldestEntry(Map.Entry<RemoteHostId, Token> eldest) {
@@ -4149,29 +4149,29 @@ public class EstablishmentManager {
     }
 
     /**
-     * Process SSU2 hole punch payload.
+     * <p>Process SSU2 hole punch payload.
      *
      * @since 0.9.55
      */
     private static class HPCallback implements SSU2Payload.PayloadCallback {
-        /** The host whose handshake failed. */
+        /** <p>The host whose handshake failed. */
         private final RemoteHostId _from;
-        /** Logger for this callback, may be null. */
+        /** <p>Logger for this callback, may be null. */
         private final Log _log;
 
-        /** Time the hole punch request was received. */
+        /** <p>Time the hole punch request was received. */
         public long _timeReceived;
-        /** Alice's IP from the Address block. */
+        /** <p>Alice's IP from the Address block. */
         public byte[] _aliceIP;
-        /** Alice's port from the Address block. */
+        /** <p>Alice's port from the Address block. */
         public int _alicePort;
-        /** Response code from the RelayResponse block. */
+        /** <p>Response code from the RelayResponse block. */
         public int _respCode = RESP_CODE_NONE;
-        /** Payload from the RelayResponse block. */
+        /** <p>Payload from the RelayResponse block. */
         public byte[] _respData;
 
         /**
-         * Creates the hole punch callback.
+         * <p>Creates the hole punch callback.
          *
          * @param from the host whose handshake failed
          * @param log the logger to use, may be null
@@ -4182,35 +4182,35 @@ public class EstablishmentManager {
         }
 
         /**
-         * Got a DateTime block.
+         * <p>Got a DateTime block.
          */
         public void gotDateTime(long time) {
             _timeReceived = time;
         }
 
         /**
-         * Got an Options block.
+         * <p>Got an Options block.
          */
         public void gotOptions(byte[] options, boolean isHandshake) {
             // Options are allowed in HolePunch (but ignored)
         }
 
         /**
-         * Got an RI block.
+         * <p>Got an RI block.
          */
         public void gotRI(RouterInfo ri, boolean isHandshake, boolean flood) {
             warn("Unexpected RouterInfo block in HolePunch");
         }
 
         /**
-         * Got an RI fragment block.
+         * <p>Got an RI fragment block.
          */
         public void gotRIFragment(byte[] data, boolean isHandshake, boolean flood, boolean isGzipped, int frag, int totalFrags) {
             warn("Unexpected RouterInfo fragment block in HolePunch");
         }
 
         /**
-         * Got an Address block.
+         * <p>Got an Address block.
          */
         public void gotAddress(byte[] ip, int port) {
             _aliceIP = ip;
@@ -4218,28 +4218,28 @@ public class EstablishmentManager {
         }
 
         /**
-         * Got a RelayTagRequest block.
+         * <p>Got a RelayTagRequest block.
          */
         public void gotRelayTagRequest() {
             warn("Unexpected RelayTagRequest block in HolePunch");
         }
 
         /**
-         * Got a RelayTag block.
+         * <p>Got a RelayTag block.
          */
         public void gotRelayTag(long tag) {
             warn("Unexpected RelayTag block in HolePunch");
         }
 
         /**
-         * Got a RelayRequest block.
+         * <p>Got a RelayRequest block.
          */
         public void gotRelayRequest(byte[] data) {
             warn("Unexpected RelayRequest block in HolePunch");
         }
 
         /**
-         * Got a RelayResponse block.
+         * <p>Got a RelayResponse block.
          */
         public void gotRelayResponse(int status, byte[] data) {
             if (data == null || data.length < 12) {
@@ -4251,70 +4251,70 @@ public class EstablishmentManager {
         }
 
         /**
-         * Got a RelayIntro block.
+         * <p>Got a RelayIntro block.
          */
         public void gotRelayIntro(Hash aliceHash, byte[] data) {
             warn("Unexpected RelayIntro block in HolePunch");
         }
 
         /**
-         * Got a PeerTest block.
+         * <p>Got a PeerTest block.
          */
         public void gotPeerTest(int msg, int status, Hash h, byte[] data) {
             warn("Unexpected PeerTest block in HolePunch");
         }
 
         /**
-         * Got a Token block.
+         * <p>Got a Token block.
          */
         public void gotToken(long token, long expires) {
             warn("Unexpected Token block in HolePunch");
         }
 
         /**
-         * Got an I2NP block.
+         * <p>Got an I2NP block.
          */
         public void gotI2NP(I2NPMessage msg) {
             warn("Unexpected I2NP block in HolePunch");
         }
 
         /**
-         * Got a Fragment block.
+         * <p>Got a Fragment block.
          */
         public void gotFragment(byte[] data, int off, int len, long messageId, int frag, boolean isLast) {
             warn("Unexpected Fragment block in HolePunch");
         }
 
         /**
-         * Got an ACK block.
+         * <p>Got an ACK block.
          */
         public void gotACK(long ackThru, int acks, byte[] ranges) {
             warn("Unexpected ACK block in HolePunch");
         }
 
         /**
-         * Got a Termination block.
+         * <p>Got a Termination block.
          */
         public void gotTermination(int reason, long count) {
             warn("Unexpected Termination block in HolePunch");
         }
 
         /**
-         * Got a PathChallenge block.
+         * <p>Got a PathChallenge block.
          */
         public void gotPathChallenge(RemoteHostId from, byte[] data) {
             warn("Unexpected PathChallenge block in HolePunch");
         }
 
         /**
-         * Got a PathResponse block.
+         * <p>Got a PathResponse block.
          */
         public void gotPathResponse(RemoteHostId from, byte[] data) {
             warn("Unexpected PathResponse block in HolePunch");
         }
 
         /**
-         * Logs a hole punch warning naming the host.
+         * <p>Logs a hole punch warning naming the host.
          *
          * @param msg the message to log
          */
@@ -4329,15 +4329,15 @@ public class EstablishmentManager {
 
 
     /**
-     * Driving thread, processing up to one step for an inbound peer and up to
+     * <p>Driving thread, processing up to one step for an inbound peer and up to
      * one step for an outbound peer.  This is prodded whenever any peer's state
      * changes as well.
      */
     private class Establisher implements Runnable {
         /**
-         * Run the establish loop.
+         * <p>Run the establish loop.
          */
-        /** Runs one SSU handshake. */
+        /** <p>Runs one SSU handshake. */
         private Establisher() {}
         @Override
         public void run() {
@@ -4360,17 +4360,17 @@ public class EstablishmentManager {
             _outboundByHash.clear();
         }
 
-        /** When the failsafe pass last ran. */
+        /** <p>When the failsafe pass last ran. */
         private long _lastFailsafe;
-        /** Interval between failsafe passes. */
+        /** <p>Interval between failsafe passes. */
         private static final long FAILSAFE_INTERVAL = 3*60*1000L;
 
-        /** When the establishment state was last printed. */
+        /** <p>When the establishment state was last printed. */
         private long _lastPrinted;
-        /** Interval between establishment state prints. */
+        /** <p>Interval between establishment state prints. */
         private static final long PRINT_INTERVAL = 5*1000L;
 
-        /** Prints the active establishment counts if the interval passed. */
+        /** <p>Prints the active establishment counts if the interval passed. */
         private void doPass() {
             long now = _context.clock().now();
             if (_log.shouldDebug() && _lastPrinted + PRINT_INTERVAL < now) {
@@ -4410,7 +4410,7 @@ public class EstablishmentManager {
         }
 
         /**
-         * Perform failsafe cleanup of stale establishment states.
+         * <p>Perform failsafe cleanup of stale establishment states.
          *
          * @param now the current time
          */
@@ -4467,7 +4467,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * Determines whether the given Throwable (or any of its causes)
+     * <p>Determines whether the given Throwable (or any of its causes)
      * contains a message that should be suppressed from logging.
      *
      * @param t the Throwable to check
@@ -4495,7 +4495,7 @@ public class EstablishmentManager {
     }
 
     /**
-     * The reason string for an SSU termination code.
+     * <p>The reason string for an SSU termination code.
      *
      * @param reasonCode the 1-byte termination code, one of the SSU2Util.REASON_ constants
      * @return the reason text, or "Unknown error" for an unrecognized code

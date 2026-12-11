@@ -18,34 +18,34 @@ import net.i2p.util.SyntheticREDQueue;
 import net.i2p.util.SystemVersion;
 
 /**
- * When a message arrives at the outbound tunnel endpoint, this distributor
+ * <p>When a message arrives at the outbound tunnel endpoint, this distributor
  * honors the instructions.
  */
 class OutboundMessageDistributor {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Send priority of the distributed messages. */
+    /** <p>Send priority of the distributed messages. */
     private final int _priority;
-    /** Logger for the message distributor. */
+    /** <p>Logger for the message distributor. */
     private final Log _log;
-    /** The routers the message was already sent to. */
+    /** <p>The routers the message was already sent to. */
     private final Set<Hash> _toRouters;
-    /** Queue estimating the outbound share, only for somebody else's endpoint. */
+    /** <p>Queue estimating the outbound share, only for somebody else's endpoint. */
     private final SyntheticREDQueue _partBWE;
-    /** New routers added in the current period. */
+    /** <p>New routers added in the current period. */
     private int _newRouterCount;
-    /** When the new router period started. */
+    /** <p>When the new router period started. */
     private long _newRouterTime;
 
-    /** Time allowed for one distribution. */
+    /** <p>Time allowed for one distribution. */
     private static final long MAX_DISTRIBUTE_TIME = 15*1000L;
-    /** Most routers sent to in one period. */
+    /** <p>Most routers sent to in one period. */
     private static final int MAX_ROUTERS_PER_PERIOD = SystemVersion.isSlow() ? 32 : 64;
-    /** Length of the new router allowance period. */
+    /** <p>Length of the new router allowance period. */
     private static final long NEW_ROUTER_PERIOD = SystemVersion.isSlow() ? 30*1000L : 15*1000L;
 
     /**
-     * Create a new outbound message distributor.
+     * <p>Create a new outbound message distributor.
      *
      * @param ctx our router context
      * @param priority OutNetMessage.PRIORITY_PARTICIPATING for somebody else's OBEP, or
@@ -56,7 +56,7 @@ class OutboundMessageDistributor {
     }
 
     /**
-     * Create a new outbound message distributor with bandwidth estimation.
+     * <p>Create a new outbound message distributor with bandwidth estimation.
      *
      * @param ctx our router context
      * @param priority OutNetMessage.PRIORITY_PARTICIPATING for somebody else's OBEP, or
@@ -77,7 +77,7 @@ class OutboundMessageDistributor {
     }
 
     /**
-     * Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
+     * <p>Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
      * and must be converted before handling locally.
      *
      * @param msg the message to deliver onward
@@ -88,7 +88,7 @@ class OutboundMessageDistributor {
     }
 
     /**
-     * Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
+     * <p>Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
      * and must be converted before handling locally.
      *
      * @param msg the message to deliver onward
@@ -132,7 +132,7 @@ class OutboundMessageDistributor {
     }
 
     /**
-     * Throttle msgs to unconnected routers after we hit
+     * <p>Throttle msgs to unconnected routers after we hit
      * the limit of new routers in a given time period.
      *
      * @param target the destination router's hash
@@ -160,7 +160,7 @@ class OutboundMessageDistributor {
     }
 
     /**
-     * Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
+     * <p>Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
      * and must be converted before handling locally.
      *
      * @param msg the message to distribute
@@ -205,17 +205,17 @@ class OutboundMessageDistributor {
         }
     }
 
-    /** Job sending one message to the next routers. */
+    /** <p>Job sending one message to the next routers. */
     private class DistributeJob extends JobImpl {
-        /** The message to distribute. */
+        /** <p>The message to distribute. */
         private final I2NPMessage _message;
-        /** The hash the message searches for. */
+        /** <p>The hash the message searches for. */
         private final Hash _target;
-        /** The tunnel the reply comes back on. */
+        /** <p>The tunnel the reply comes back on. */
         private final TunnelId _tunnel;
 
         /**
-         * Builds the distribution job.
+         * <p>Builds the distribution job.
          *
          * @param ctx the router context
          * @param msg the message to distribute
@@ -254,7 +254,7 @@ class OutboundMessageDistributor {
     }
 
     /**
-     * The entry one distribution job writes after its NetDb lookup, for both
+     * <p>The entry one distribution job writes after its NetDb lookup, for both
      * outcomes.
      * <p>The tunnel was previously named as {@code [TunnelID 123]}, and brackets
      * in a log line are what the console linkifier parses as a destination, so

@@ -16,7 +16,7 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * Which attempt histories are widened so a recorder rule can be met.
+ * <p>Which attempt histories are widened so a recorder rule can be met.
  *
  * <p>A recorder is tested over one set of trackers - the destinations no
  * access-list element names. A destination named by a {@code file} or
@@ -33,38 +33,38 @@ import net.i2p.data.Hash;
  */
 public class AccessFilterRetentionScopeTest {
 
-    /** The admission rule of the fixture definition. */
+    /** <p>The admission rule of the fixture definition. */
     private static final Threshold ADMISSION = new Threshold(15, 5);
 
-    /** The recorder rule of the fixture definition, far wider than any element. */
+    /** <p>The recorder rule of the fixture definition, far wider than any element. */
     private static final Threshold WIDE_RECORDER = new Threshold(1000, 60);
 
-    /** Fewest timestamps a counter retains, mirrored from the counter's own floor. */
+    /** <p>Fewest timestamps a counter retains, mirrored from the counter's own floor. */
     private static final int MIN_RETAINED = 64;
 
-    /** The destination the fixture's element names. */
+    /** <p>The destination the fixture's element names. */
     private static final Hash NAMED = Hash.FAKE_HASH;
 
     /**
-     * A fixture group for the recorder widening; it holds no state.
+     * <p>A fixture group for the recorder widening; it holds no state.
      *
      * @since 0.9.72+
      */
     public AccessFilterRetentionScopeTest() {}
 
     /**
-     * An element naming one destination, and remembering the recorder width the
+     * <p>An element naming one destination, and remembering the recorder width the
      * filter handed it when it was read.
      *
      * @since 0.9.72+
      */
     private static class NamingElement extends FilterDefinitionElement {
 
-        /** The widest recorder the filter passed in, -1 until the element is read. */
+        /** <p>The widest recorder the filter passed in, -1 until the element is read. */
         private int _recorderConnections = -1;
 
         /**
-         * Builds the element.
+         * <p>Builds the element.
          *
          * @param threshold the rule applied to the destination it names
          */
@@ -73,7 +73,7 @@ public class AccessFilterRetentionScopeTest {
         }
 
         /**
-         * Names one destination and records what the filter asked it to retain.
+         * <p>Names one destination and records what the filter asked it to retain.
          *
          * @param map the destination-to-tracker map to add to
          * @param recorderConnections the widest recorder rule of the definition
@@ -86,7 +86,7 @@ public class AccessFilterRetentionScopeTest {
     }
 
     /**
-     * A destination no element names, so the filter builds its tracker itself.
+     * <p>A destination no element names, so the filter builds its tracker itself.
      *
      * @return a fresh destination
      */
@@ -115,7 +115,7 @@ public class AccessFilterRetentionScopeTest {
     }
 
     /**
-     * A destination named by an element is never tested by a recorder, so its
+     * <p>A destination named by an element is never tested by a recorder, so its
      * history holds only what its own rule asks for: one timestamp for a deny
      * entry. Pre-fix the filter passed the recorder's 1000 to every element, so
      * each deny entry allocated a ring for attempts no rule would ever read.
@@ -134,7 +134,7 @@ public class AccessFilterRetentionScopeTest {
     }
 
     /**
-     * The same for a throttle entry: its own rule of 15 in 5s is narrower than the
+     * <p>The same for a throttle entry: its own rule of 15 in 5s is narrower than the
      * counter's floor, so the floor is what it keeps - 64 timestamps, not the
      * recorder's 1000. The floor and the widening are pinned beside it, so the
      * case cannot pass because the counter stopped sizing itself at all.
@@ -154,7 +154,7 @@ public class AccessFilterRetentionScopeTest {
     }
 
     /**
-     * The widening still happens where a recorder actually looks: a destination no
+     * <p>The widening still happens where a recorder actually looks: a destination no
      * element names keeps enough attempts for the widest recorder rule, or that
      * rule could never breach and the breach file would stay empty.
      *
@@ -171,7 +171,7 @@ public class AccessFilterRetentionScopeTest {
     }
 
     /**
-     * One of the filter's two tracker maps.
+     * <p>One of the filter's two tracker maps.
      *
      * @param filter the filter to read
      * @param field knownDests or unknownDests

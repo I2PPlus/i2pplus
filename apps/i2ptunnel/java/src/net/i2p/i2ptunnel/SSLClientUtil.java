@@ -17,37 +17,37 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
 
 /**
- * SSL server socket utilities for I2PTunnel clients.
+ * <p>SSL server socket utilities for I2PTunnel clients.
  *
  * @since 0.9.15 adopted from net.i2p.router.client.SSLClientListenerRunner
  */
 public class SSLClientUtil {
 
     /**
-     * {@link #verifyKeyStore} and the socket factories below are static, and the only fields are
+     * <p>{@link #verifyKeyStore} and the socket factories below are static, and the only fields are
      * property-name constants, so an instance carries nothing.
      */
     public SSLClientUtil() {}
 
-    /** Property of the keystore password. */
+    /** <p>Property of the keystore password. */
     private static final String PROP_KEYSTORE_PASSWORD = "keystorePassword";
-    /** Property of the key password. */
+    /** <p>Property of the key password. */
     private static final String PROP_KEY_PASSWORD = "keyPassword";
-    /** Property of the key alias. */
+    /** <p>Property of the key alias. */
     private static final String PROP_KEY_ALIAS = "keyAlias";
-    /** Suffix of the exported ASCII certificate. */
+    /** <p>Suffix of the exported ASCII certificate. */
     private static final String ASCII_KEYFILE_SUFFIX = ".local.crt";
-    /** Property of the keystore file name. */
+    /** <p>Property of the keystore file name. */
     private static final String PROP_KS_NAME = "keystoreFile";
-    /** Prefix of the tunnel keystore names. */
+    /** <p>Prefix of the tunnel keystore names. */
     private static final String PREFIX = "i2ptunnel-";
-    /** Suffix of the keystore file names. */
+    /** <p>Suffix of the keystore file names. */
     private static final String KS_SUFFIX = ".ks";
-    /** Directory holding the exported certificates. */
+    /** <p>Directory holding the exported certificates. */
     private static final String CERT_DIR = "certificates/i2ptunnel";
 
     /**
-     * Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
+     * <p>Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
      * May take a while.
      *
      * @param opts in/out, updated if rv is true
@@ -59,7 +59,7 @@ public class SSLClientUtil {
     }
 
     /**
-     * Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
+     * <p>Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
      * May take a while.
      *
      * @param opts in/out, updated if rv is true
@@ -72,7 +72,7 @@ public class SSLClientUtil {
     }
 
     /**
-     * Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
+     * <p>Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
      * May take a while.
      *
      * @param opts in/out, updated if rv is true
@@ -125,7 +125,7 @@ public class SSLClientUtil {
 
 
     /**
-     * Create a new keystore with a keypair in it.
+     * <p>Create a new keystore with a keypair in it.
      *
      * @param ks used in CNAME
      * @param opts in/out, updated if rv is true, must contain PROP_KEY_ALIAS
@@ -162,7 +162,7 @@ public class SSLClientUtil {
     }
 
     /**
-     * Pull the cert back OUT of the keystore and save it as ascii
+     * <p>Pull the cert back OUT of the keystore and save it as ascii
      * so the clients can get to it.
      *
      * @param ks the keystore file holding the certificate
@@ -185,7 +185,7 @@ public class SSLClientUtil {
     }
 
     /**
-     * Sets up the SSLContext and sets the socket factory.
+     * <p>Sets up the SSLContext and sets the socket factory.
      * No option prefix allowed.
      *
      * @param opts tunnel client options, read without a prefix for the keystore name,
@@ -224,7 +224,7 @@ public class SSLClientUtil {
     }
 
     /**
-     * Logs an error message.
+     * <p>Logs an error message.
      *
      * @param s the error message
      */
@@ -233,7 +233,7 @@ public class SSLClientUtil {
     }
 
     /**
-     * Logs a message the console always shows.
+     * <p>Logs a message the console always shows.
      *
      * @param s the message to show
      */

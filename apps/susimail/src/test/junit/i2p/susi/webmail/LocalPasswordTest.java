@@ -8,7 +8,7 @@ import java.lang.reflect.Field;
 import org.junit.Test;
 
 /**
- * Pins what the session's re-authorization check accepts.
+ * <p>Pins what the session's re-authorization check accepts.
  *
  * <p>The webmail hashes the login password at sign-in and asks the operator to offer
  * it again before the settings that decide where mail goes are rewritten. The pair
@@ -23,20 +23,20 @@ import org.junit.Test;
 public class LocalPasswordTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public LocalPasswordTest() {}
 
     /**
-     * The rounds used by the tests, low enough to keep the suite quick while still
+     * <p>The rounds used by the tests, low enough to keep the suite quick while still
      * exercising the real derivation.
      */
     private static final int TEST_ITERATIONS = 1000;
 
     /**
-     * The stored key, read through the private field so two hashes can be compared.
+     * <p>The stored key, read through the private field so two hashes can be compared.
      *
      * @param password the hash to look inside
      * @return the hex key it holds
@@ -52,7 +52,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * The password a session was signed in with is accepted.
+     * <p>The password a session was signed in with is accepted.
      */
     @Test
     public void testTheSignedInPasswordMatches() {
@@ -62,7 +62,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * A wrong password, an empty one and none at all are all refused.
+     * <p>A wrong password, an empty one and none at all are all refused.
      */
     @Test
     public void testAWrongOrMissingPasswordDoesNotMatch() {
@@ -75,7 +75,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * The salt is part of the hash: the same password signed in under two salts gives
+     * <p>The salt is part of the hash: the same password signed in under two salts gives
      * two different keys, so a key captured from one session cannot be replayed into
      * another, and a rainbow table of common passwords does not apply.
      */
@@ -89,7 +89,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * Nothing is stored for a password that is not there, or for unusable arguments,
+     * <p>Nothing is stored for a password that is not there, or for unusable arguments,
      * so the caller sees no check rather than a check that can never be passed.
      */
     @Test
@@ -102,7 +102,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * The cost of the check is a named constant, so the price paid on the login path
+     * <p>The cost of the check is a named constant, so the price paid on the login path
      * is visible in review, and the key it derives is the length it claims to be.
      */
     @Test
@@ -116,7 +116,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * The real cost still verifies, at the iteration count a session actually
+     * <p>The real cost still verifies, at the iteration count a session actually
      * uses. Two derivations, not three: the wrong-password branch is pinned at the
      * cheap iteration count by {@code testAWrongOrMissingPasswordDoesNotMatch}, and the cost
      * does not change what the comparison does - it only changes how long it takes.
@@ -128,7 +128,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * A password outside ASCII is stored and checked the same way, since PBKDF2 takes
+     * <p>A password outside ASCII is stored and checked the same way, since PBKDF2 takes
      * the characters, not bytes, and the mailbox accepts them on the login form.
      */
     @Test
@@ -140,7 +140,7 @@ public class LocalPasswordTest {
     }
 
     /**
-     * A new salt is hex and does not repeat, which is what keeps two sessions on one
+     * <p>A new salt is hex and does not repeat, which is what keeps two sessions on one
      * account from sharing a hash.
      */
     @Test

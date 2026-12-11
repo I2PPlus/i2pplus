@@ -9,7 +9,7 @@ import java.util.Map;
 import net.i2p.data.Hash;
 
 /**
- * Renders the peer lists the peer selectors log, in one shape everywhere: a
+ * <p>Renders the peer lists the peer selectors log, in one shape everywhere: a
  * label line with the count in parentheses, then the peers - on that same line
  * when they fit the logging guide's width, so the count and the names it counts
  * read as one row, or as an indented sub-list of at most sixteen bracketed
@@ -30,25 +30,25 @@ import net.i2p.data.Hash;
  */
 public class PeerLogFormatter {
 
-    /** Peer hashes shown on one sub-list line before wrapping. */
+    /** <p>Peer hashes shown on one sub-list line before wrapping. */
     static final int ENTRIES_PER_LINE = 16;
 
-    /** Spaces before the first hash on a sub-list line, lining the hashes up in one column. */
+    /** <p>Spaces before the first hash on a sub-list line, lining the hashes up in one column. */
     static final int INDENT = 5;
 
     /**
-     * Ordered entries small enough to read on the label's own line. A tunnel is
+     * <p>Ordered entries small enough to read on the label's own line. A tunnel is
      * three hops, so the common case is a short list, and a three-hop path split
      * over two lines is harder to read than one long line; past this the list is
      * long enough that the indented sub-list is the easier shape.
      */
     static final int INLINE_LIMIT = 10;
 
-    /** Label used for the exclusion list, the one case every selector spells the same way. */
+    /** <p>Label used for the exclusion list, the one case every selector spells the same way. */
     private static final String EXCLUDING = "Excluding";
 
     /**
-     * What stands in for this router's own hash. The exposure is in log
+     * <p>What stands in for this router's own hash. The exposure is in log
      * sharing: a log gets pasted into a bug report, a forum post or an IRC
      * channel, and a hash is a permanent identifier, so one paste ties every
      * line of it to this router for as long as that paste is read. Whoever can
@@ -60,7 +60,7 @@ public class PeerLogFormatter {
     public static final String US = "[Us]";
 
     /**
-     * A router info hash in the form a log line should carry it: bracketed, so
+     * <p>A router info hash in the form a log line should carry it: bracketed, so
      * the console log viewer linkifies it, and six characters of Base64, the
      * house truncation for a router. Our own hash is replaced by {@link #US},
      * both because it is a constant in these lines and because a shared log
@@ -84,14 +84,14 @@ public class PeerLogFormatter {
     }
 
     /**
-     * Target width of a rendered bullet line, the logging guide's 80-90 range.
+     * <p>Target width of a rendered bullet line, the logging guide's 80-90 range.
      * A pair, peer or entry that would push the line past this starts a new line
      * or moves the list to the indented shape.
      */
     private static final int MAX_BULLET_LINE = 90;
 
     /**
-     * Display labels for the peer skip reasons, in sentence case, keyed by the
+     * <p>Display labels for the peer skip reasons, in sentence case, keyed by the
      * raw reason string recorded in the excluders. A reason with no label here
      * is shown as recorded, so an unlabelled reason stays greppable.
      */
@@ -112,14 +112,14 @@ public class PeerLogFormatter {
     }
 
     /**
-     * Not instantiated; every method is a pure formatting function.
+     * <p>Not instantiated; every method is a pure formatting function.
      *
      * @since 0.9.72+
      */
     private PeerLogFormatter() {}
 
     /**
-     * The display label for a raw skip reason, or the reason itself when no
+     * <p>The display label for a raw skip reason, or the reason itself when no
      * label is registered for it.
      *
      * @param reason the raw reason string recorded by an excluder
@@ -131,7 +131,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * A destination nickname is whatever the client asked for, and a torrent
+     * <p>A destination nickname is whatever the client asked for, and a torrent
      * client names its pool after the torrent: this router has seen 70-character
      * names. The nickname is the subject of every pool row, so the cap is set
      * from the longest pool row, not from the name - with this cap the longest
@@ -141,7 +141,7 @@ public class PeerLogFormatter {
     public static final int NICKNAME_MAX = 32;
 
     /**
-     * Shorten a client-supplied destination nickname so it cannot push a row
+     * <p>Shorten a client-supplied destination nickname so it cannot push a row
      * past the logging guide's width.
      * <p>The cut is silent: no ellipsis, because the guide bans one, and no
      * marker at all reads better than a fake word ending. A name that has to be
@@ -167,7 +167,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * The exclusion sub-list, the one label every selector spells the same way.
+     * <p>The exclusion sub-list, the one label every selector spells the same way.
      *
      * @param peers the excluded peers, null for none
      * @param count the number excluded
@@ -179,7 +179,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * The form used when a label has no peers to name: a sentence stating the
+     * <p>The form used when a label has no peers to name: a sentence stating the
      * count, with no colon, since nothing follows it. A label line ending in a
      * colon with an empty list under it says nothing, so every label goes
      * through here.
@@ -193,7 +193,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * A labelled peer sub-list, led by its own "\n* " label line.
+     * <p>A labelled peer sub-list, led by its own "\n* " label line.
      *
      * @param peers the peers to show; null is shown as no peers
      * @param label the label to show, e.g. "Excluding"
@@ -207,7 +207,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * A labelled peer sub-list whose entries are joined by " -&gt; ", for a list
+     * <p>A labelled peer sub-list whose entries are joined by " -&gt; ", for a list
      * whose order is the point - a tunnel's gateway-to-endpoint sequence, for
      * example. Up to {@link #INLINE_LIMIT} entries go on the label's own line; a
      * longer list uses the indented sub-list, sixteen entries per line, same
@@ -253,7 +253,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * A labelled peer sub-list showing at most {@code maxShown} peers, with the
+     * <p>A labelled peer sub-list showing at most {@code maxShown} peers, with the
      * remainder reported as a count so a list bounded only by the netdb cannot
      * emit a line of unbounded length.
      * <p>A list short enough to read on the label's own line is put there, count
@@ -323,7 +323,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * Append one peer hash in the form a log line carries it: bracketed, six
+     * <p>Append one peer hash in the form a log line carries it: bracketed, six
      * characters of Base64, so the console log viewer linkifies it.
      *
      * @param sb the buffer to append to
@@ -334,7 +334,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * A flat tally of skip reasons, one {@code label: count} pair per reason,
+     * <p>A flat tally of skip reasons, one {@code label: count} pair per reason,
      * led by its own "\n* " line. No peer hashes - see {@link #peerList} for
      * the grouped form that names them. Pairs share a bullet line until the
      * line would exceed {@link #MAX_BULLET_LINE}, then they wrap onto a new one.
@@ -376,7 +376,7 @@ public class PeerLogFormatter {
     }
 
     /**
-     * Append the sub-list indent, the spaces that line every hash up in one
+     * <p>Append the sub-list indent, the spaces that line every hash up in one
      * column under its label.
      *
      * @param sb the buffer to append to

@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * An implementation of the EventDispatcher interface.  Since Java
+ * <p>An implementation of the EventDispatcher interface.  Since Java
  * doesn't support multiple inheritance, you could follow the Log.java
  * style: this class should be instantiated and kept as a variable by
  * each object it is used by, ala:
@@ -33,15 +33,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class EventDispatcherImpl implements EventDispatcher {
 
     /**
-     * Create a new EventDispatcherImpl.
+     * <p>Create a new EventDispatcherImpl.
      */
     public EventDispatcherImpl() {}
 
-    /** True while events are dropped, not dispatched. */
+    /** <p>True while events are dropped, not dispatched. */
     private boolean _ignore = false;
-    /** Listeners registered for each event name. */
+    /** <p>Listeners registered for each event name. */
     private final Map<String, Object> _events = new ConcurrentHashMap<>(4);
-    /** Dispatchers that also receive these events. */
+    /** <p>Dispatchers that also receive these events. */
     private final List<EventDispatcher> _attached = new CopyOnWriteArrayList<>();
 
     @Override

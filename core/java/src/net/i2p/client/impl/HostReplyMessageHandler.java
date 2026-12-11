@@ -11,14 +11,14 @@ import net.i2p.data.i2cp.HostReplyMessage;
 import net.i2p.data.i2cp.I2CPMessage;
 
 /**
- * Handle I2CP dest replies from the router.
+ * <p>Handle I2CP dest replies from the router.
  *
  * @since 0.9.11
  */
 class HostReplyMessageHandler extends HandlerImpl {
 
     /**
-     * Create the handler for I2CP host replies.
+     * <p>Create the handler for I2CP host replies.
      *
      * @param ctx application context used to reach the session and log
      */
@@ -27,7 +27,7 @@ class HostReplyMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Handle an incoming I2CP message.
+     * <p>Handle an incoming I2CP message.
      *
      * @param message the HostReplyMessage from the router
      * @param session the session the reply result applies to

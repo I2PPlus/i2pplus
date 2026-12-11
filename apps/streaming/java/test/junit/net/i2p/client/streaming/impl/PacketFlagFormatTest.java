@@ -6,21 +6,21 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.I2PSession;
 
 /**
- * Tests how a packet is described in the log: a packet that acknowledges nothing
+ * <p>Tests how a packet is described in the log: a packet that acknowledges nothing
  * must not print an empty "ACK 0", and a packet with nothing to say must not open
  * a continuation line that renders as an empty bullet.
  */
 public class PacketFlagFormatTest extends TestCase {
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      */
     public PacketFlagFormatTest() {
     }
 
     /**
-     * Builds a packet carrying one flag and the given ACK-through value.
+     * <p>Builds a packet carrying one flag and the given ACK-through value.
      *
      * @param flag the flag to set, 0 for none
      * @param ackThrough the ACK-through value
@@ -34,7 +34,7 @@ public class PacketFlagFormatTest extends TestCase {
     }
 
     /**
-     * A RESET against a closed session acknowledges nothing, so the description
+     * <p>A RESET against a closed session acknowledges nothing, so the description
      * says RESET and leaves the zero out.
      */
     public void testZeroAckIsNotPrinted() {
@@ -45,7 +45,7 @@ public class PacketFlagFormatTest extends TestCase {
     }
 
     /**
-     * A real acknowledgement is still printed.
+     * <p>A real acknowledgement is still printed.
      */
     public void testNonZeroAckIsPrinted() {
         String desc = packet(Packet.FLAG_RESET, 5).formatInline().toString();
@@ -53,7 +53,7 @@ public class PacketFlagFormatTest extends TestCase {
     }
 
     /**
-     * A packet with no flags and no acknowledgement contributes nothing, rather
+     * <p>A packet with no flags and no acknowledgement contributes nothing, rather
      * than the bare continuation marker the old code appended up front.
      */
     public void testEmptyDescriptionOpensNothing() {
@@ -62,7 +62,7 @@ public class PacketFlagFormatTest extends TestCase {
     }
 
     /**
-     * The multi-line form still opens its own continuation line when it has
+     * <p>The multi-line form still opens its own continuation line when it has
      * something to put on it.
      */
     public void testMultiLineFormStillOpensALine() {
@@ -73,7 +73,7 @@ public class PacketFlagFormatTest extends TestCase {
     }
 
     /**
-     * Builds a packet with a stream pair, a sequence number and an ACK.
+     * <p>Builds a packet with a stream pair, a sequence number and an ACK.
      *
      * @param flag the flag to set, 0 for none
      * @param ackThrough the ACK-through value
@@ -89,7 +89,7 @@ public class PacketFlagFormatTest extends TestCase {
     }
 
     /**
-     * The one-line identity tag names both stream IDs and labels the sequence
+     * <p>The one-line identity tag names both stream IDs and labels the sequence
      * number: the multi-line header prints it as a bare <code>[7]</code>, which
      * beside a stream pair reads as a second ID, and a caller that drops the
      * header to stay on one line would otherwise drop the number with it.
@@ -102,7 +102,7 @@ public class PacketFlagFormatTest extends TestCase {
     }
 
     /**
-     * Identity tag plus inline flags stay on one line even for a packet with
+     * <p>Identity tag plus inline flags stay on one line even for a packet with
      * flags and an acknowledgement - the whole point of the pair, since these
      * lines are emitted per packet and a wrapped copy doubles the log's line
      * count.

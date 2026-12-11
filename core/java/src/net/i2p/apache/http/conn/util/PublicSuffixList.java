@@ -31,7 +31,7 @@ import java.util.List;
 import net.i2p.apache.http.util.Args;
 
 /**
- * Public suffix is a set of DNS names or wildcards concatenated with dots. It represents
+ * <p>Public suffix is a set of DNS names or wildcards concatenated with dots. It represents
  * the part of a domain name which is not under the control of the individual registrant
  * <p>
  * An up-to-date list of suffixes can be obtained from
@@ -41,13 +41,13 @@ import net.i2p.apache.http.util.Args;
  */
 public final class PublicSuffixList {
 
-    /** The suffix rules. */
+    /** <p>The suffix rules. */
     private final List<String> rules;
-    /** Rules that override a matching rule. */
+    /** <p>Rules that override a matching rule. */
     private final List<String> exceptions;
 
     /**
-     * Wraps the supplied rules and exceptions as unmodifiable lists.
+     * <p>Wraps the supplied rules and exceptions as unmodifiable lists.
      * @param rules the domain suffix rules, must not be null
      * @param exceptions the exception rules, must not be null
      */
@@ -57,7 +57,7 @@ public final class PublicSuffixList {
     }
 
     /**
-     * Return the suffix rules.
+     * <p>Return the suffix rules.
      * @return the unmodifiable list of domain suffix rules given to the constructor
      */
     public List<String> getRules() {
@@ -65,7 +65,7 @@ public final class PublicSuffixList {
     }
 
     /**
-     * Return the exception rules.
+     * <p>Return the exception rules.
      * @return the unmodifiable list of exception rules given to the constructor
      */
     public List<String> getExceptions() {

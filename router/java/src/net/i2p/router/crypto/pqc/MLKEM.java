@@ -20,28 +20,28 @@ import org.bouncycastle.pqc.crypto.mlkem.MLKEMPrivateKeyParameters;
 import org.bouncycastle.pqc.crypto.mlkem.MLKEMPublicKeyParameters;
 
 /**
- * Wrapper around bouncycastle.
+ * <p>Wrapper around bouncycastle.
  *
  * @since 0.9.69
  */
 public final class MLKEM {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private MLKEM() {}
 
-    /** MLKEM-512 key factory. */
+    /** <p>MLKEM-512 key factory. */
     public static final KeyFactory MLKEM512KeyFactory = new MLKEMFactory(EncType.MLKEM512_X25519_INT);
-    /** MLKEM-768 key factory. */
+    /** <p>MLKEM-768 key factory. */
     public static final KeyFactory MLKEM768KeyFactory = new MLKEMFactory(EncType.MLKEM768_X25519_INT);
-    /** MLKEM-1024 key factory. */
+    /** <p>MLKEM-1024 key factory. */
     public static final KeyFactory MLKEM1024KeyFactory = new MLKEMFactory(EncType.MLKEM1024_X25519_INT);
 
-    /** Makes the key factories for one ML-KEM variant. */
+    /** <p>Makes the key factories for one ML-KEM variant. */
     private static class MLKEMFactory implements KeyFactory {
-        /** The ML-KEM variant this factory handles. */
+        /** <p>The ML-KEM variant this factory handles. */
         private final EncType t;
         /**
-         * Names the variant the factory handles.
+         * <p>Names the variant the factory handles.
          *
          * @param type the ML-KEM variant
          */
@@ -56,7 +56,7 @@ public final class MLKEM {
     }
 
     /**
-     * Alice side, key generation.
+     * <p>Alice side, key generation.
      *
      * @param type must be one of the internal types MLKEM*_INT
      * @return the key pair, public key in [0] and private key in [1]
@@ -70,7 +70,7 @@ public final class MLKEM {
     }
 
     /**
-     * Alice side, raw key generation.
+     * <p>Alice side, raw key generation.
      *
      * @param type must be one of the internal types MLKEM*_INT
      * @return a two element array holding the encoded public key in [0] and
@@ -91,7 +91,7 @@ public final class MLKEM {
     }
 
     /**
-     * Bob side.
+     * <p>Bob side.
      * <p>Fails if the public key is not a well formed ML-KEM public key of the
      * given parameter set, or if the type is not an ML-KEM type.
      *
@@ -118,7 +118,7 @@ public final class MLKEM {
     }
 
     /**
-     * Alice side.
+     * <p>Alice side.
      * <p>Decapsulation implements the implicit rejection required by FIPS 203
      * section 7.3: a ciphertext that is malformed, truncated, tampered with, or
      * addressed to a different key never raises. Instead the shared secret is
@@ -146,7 +146,7 @@ public final class MLKEM {
     }
 
     /**
-     * EncType to ML-KEM parameters.
+     * <p>EncType to ML-KEM parameters.
      *
      * @param type the encryption type
      * @return the parameters for the parameter set named by the type

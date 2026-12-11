@@ -9,23 +9,23 @@ import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.*;
 
 /**
- * Pins how a filter file named by bare file name is located: in the filter
+ * <p>Pins how a filter file named by bare file name is located: in the filter
  * directory under the log directory, with the old directory beside the data
  * directory still found, and a path used exactly as written.
  */
 public class FilterFileTest {
 
     /**
-     * Resolves filter file names against a temporary data directory.
+     * <p>Resolves filter file names against a temporary data directory.
      */
     public FilterFileTest() {}
 
-    /** A data directory to work in, removed afterwards. */
+    /** <p>A data directory to work in, removed afterwards. */
     @Rule
     public final TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * A name with no path data in it is a file in the filter directory under the log
+     * <p>A name with no path data in it is a file in the filter directory under the log
      * directory, which is created on demand and not at startup.
      */
     @Test
@@ -38,7 +38,7 @@ public class FilterFileTest {
     }
 
     /**
-     * A name with path data in it is used as given, so a filter file the operator
+     * <p>A name with path data in it is used as given, so a filter file the operator
      * keeps somewhere else stays there.
      */
     @Test
@@ -51,7 +51,7 @@ public class FilterFileTest {
     }
 
     /**
-     * An installation that still has the file in the <code>filter</code> directory
+     * <p>An installation that still has the file in the <code>filter</code> directory
      * beside the data directory keeps using it - the new location wins only where it
      * actually holds the file.
      */
@@ -79,7 +79,7 @@ public class FilterFileTest {
     }
 
     /**
-     * A context whose data directory is the given folder.
+     * <p>A context whose data directory is the given folder.
      *
      * @param data the folder to use as the data directory
      * @return a context over that folder

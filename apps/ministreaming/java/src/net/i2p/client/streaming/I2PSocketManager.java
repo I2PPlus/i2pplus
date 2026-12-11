@@ -20,7 +20,7 @@ import net.i2p.client.I2PSessionException;
 import net.i2p.data.Destination;
 
 /**
- * Centralize the coordination and multiplexing of the local client's streaming.
+ * <p>Centralize the coordination and multiplexing of the local client's streaming.
  * There should be one I2PSocketManager for each I2PSession, and if an application
  * is sending and receiving data through the streaming library using an
  * I2PSocketManager, it should not attempt to call I2PSession's setSessionListener
@@ -29,14 +29,14 @@ import net.i2p.data.Destination;
 public interface I2PSocketManager {
 
     /**
-     * The I2P session associated with this manager.
+     * <p>The I2P session associated with this manager.
      *
      * @return the session, non-null
      */
     public I2PSession getSession();
 
     /**
-     * For a server, you must call connect() on the returned object.
+     * <p>For a server, you must call connect() on the returned object.
      * Connecting the primary session does NOT connect any subsessions.
      * If the primary session is not connected, connecting a subsession will connect the primary session first.
      *
@@ -51,7 +51,7 @@ public interface I2PSocketManager {
     public I2PSession addSubsession(InputStream privateKeyStream, Properties opts) throws I2PSessionException;
 
     /**
-     * Remove a subsession.
+     * <p>Remove a subsession.
      *
      * @param session the subsession to remove
      * @since 0.9.21
@@ -59,7 +59,7 @@ public interface I2PSocketManager {
     public void removeSubsession(I2PSession session);
 
     /**
-     * All subsessions of the primary session.
+     * <p>All subsessions of the primary session.
      *
      * @return a list of subsessions, non-null, does not include the primary session
      * @since 0.9.21
@@ -67,20 +67,20 @@ public interface I2PSocketManager {
     public List<I2PSession> getSubsessions();
 
     /**
-     * How long should we wait for the client to .accept() a socket before
+     * <p>How long should we wait for the client to .accept() a socket before
      * sending back a NACK/Close?
      *
      * @param ms milliseconds to wait, maximum
      */
     public void setAcceptTimeout(long ms);
     /**
-     * The current accept timeout.
+     * <p>The current accept timeout.
      * @return the accept timeout
      */
     public long getAcceptTimeout();
 
     /**
-     * Update the options on a running socket manager.
+     * <p>Update the options on a running socket manager.
      * Parameters in the I2PSocketOptions interface may be changed directly
      * with the setters; no need to use this method for those.
      * This does NOT update the underlying I2CP or tunnel options; use getSession().updateOptions() for that.
@@ -89,14 +89,14 @@ public interface I2PSocketManager {
     public void setDefaultOptions(I2PSocketOptions options);
 
     /**
-     * Current options, not a copy, setters may be used to make changes.
+     * <p>Current options, not a copy, setters may be used to make changes.
      *
      * @return the default options
      */
     public I2PSocketOptions getDefaultOptions();
 
     /**
-     * Returns non-null socket.
+     * <p>Returns non-null socket.
      * This method does not throw exceptions, but methods on the returned socket
      * may throw exceptions if the socket or socket manager is closed.
      *
@@ -105,14 +105,14 @@ public interface I2PSocketManager {
     public I2PServerSocket getServerSocket();
 
     /**
-     * Create a copy of the current options, to be used in a setDefaultOptions() call.
+     * <p>Create a copy of the current options, to be used in a setDefaultOptions() call.
      *
      * @return a copy of the current options
      */
     public I2PSocketOptions buildOptions();
 
     /**
-     * Create a modified copy of the current options, to be used in a setDefaultOptions() call.
+     * <p>Create a modified copy of the current options, to be used in a setDefaultOptions() call.
      *
      * Defaults in opts are honored: a property absent from opts keeps its
      * current value rather than reverting to the default.
@@ -123,7 +123,7 @@ public interface I2PSocketManager {
     public I2PSocketOptions buildOptions(Properties opts);
 
     /**
-     * Create a new connected socket (block until the socket is created).
+     * <p>Create a new connected socket (block until the socket is created).
      *
      * @param peer Destination to connect to
      * @param options I2P socket options to be used for connecting
@@ -139,7 +139,7 @@ public interface I2PSocketManager {
                              NoRouteToHostException, InterruptedIOException;
 
     /**
-     * Create a new connected socket (block until the socket is created).
+     * <p>Create a new connected socket (block until the socket is created).
      *
      * @param peer Destination to connect to
      *
@@ -153,7 +153,7 @@ public interface I2PSocketManager {
                                                NoRouteToHostException, InterruptedIOException;
 
     /**
-     * Destroy the socket manager, freeing all the associated resources.  This
+     * <p>Destroy the socket manager, freeing all the associated resources.  This
      * method will block untill all the managed sockets are closed.
      *
      * The socket manager CANNOT be reused after this.
@@ -161,7 +161,7 @@ public interface I2PSocketManager {
     public void destroySocketManager();
 
     /**
-     * Has the socket manager been destroyed?
+     * <p>Has the socket manager been destroyed?
      *
      * @return true if destroyed
      * @since 0.9.9
@@ -169,14 +169,14 @@ public interface I2PSocketManager {
     public boolean isDestroyed();
 
     /**
-     * Retrieve a set of currently connected I2PSockets, either initiated locally or remotely.
+     * <p>Retrieve a set of currently connected I2PSockets, either initiated locally or remotely.
      *
      * @return a set of currently connected I2PSockets
      */
     public Set<I2PSocket> listSockets();
 
     /**
-     * Ping the specified peer, returning true if they replied to the ping within
+     * <p>Ping the specified peer, returning true if they replied to the ping within
      * the timeout specified, false otherwise.  This call blocks.
      *
      * Uses the ports from the default options.
@@ -189,7 +189,7 @@ public interface I2PSocketManager {
     public boolean ping(Destination peer, long timeoutMs);
 
     /**
-     * Ping the specified peer, returning true if they replied to the ping within
+     * <p>Ping the specified peer, returning true if they replied to the ping within
      * the timeout specified, false otherwise.  This call blocks.
      *
      * Uses the ports specified.
@@ -205,7 +205,7 @@ public interface I2PSocketManager {
     public boolean ping(Destination peer, int localPort, int remotePort, long timeoutMs);
 
     /**
-     * Ping the specified peer, returning true if they replied to the ping within
+     * <p>Ping the specified peer, returning true if they replied to the ping within
      * the timeout specified, false otherwise.  This call blocks.
      *
      * Uses the ports specified.
@@ -222,7 +222,7 @@ public interface I2PSocketManager {
     public byte[] ping(Destination peer, int localPort, int remotePort, long timeoutMs, byte[] payload);
 
     /**
-     * For logging / diagnostics only.
+     * <p>For logging / diagnostics only.
      *
      * @return the label reported for this manager in logs and console output,
      * as set by setName()
@@ -230,35 +230,35 @@ public interface I2PSocketManager {
     public String getName();
 
     /**
-     * For logging / diagnostics only.
+     * <p>For logging / diagnostics only.
      *
      * @param name the label reported in logs and console output
      */
     public void setName(String name);
 
     /**
-     * Register a listener to be notified when the I2P session disconnects.
+     * <p>Register a listener to be notified when the I2P session disconnects.
      *
      * @param lsnr the listener to invoke on session disconnect
      */
     public void addDisconnectListener(DisconnectListener lsnr);
     /**
-     * Remove a disconnection listener.
+     * <p>Remove a disconnection listener.
      *
      * @param lsnr the listener previously passed to {@link #addDisconnectListener}
      */
     public void removeDisconnectListener(DisconnectListener lsnr);
 
-    /** Listener for notification when an I2P session is disconnected. */
+    /** <p>Listener for notification when an I2P session is disconnected. */
     public static interface DisconnectListener {
         /**
-         * Called when the I2P session is disconnected.
+         * <p>Called when the I2P session is disconnected.
          */
         public void sessionDisconnected();
     }
 
     /**
-     * Like getServerSocket but returns a real ServerSocket for easier porting of apps.
+     * <p>Like getServerSocket but returns a real ServerSocket for easier porting of apps.
      *
      * @return a standard ServerSocket
      * @throws IOException on I/O error
@@ -267,7 +267,7 @@ public interface I2PSocketManager {
     public ServerSocket getStandardServerSocket() throws IOException;
 
     /**
-     * Like connect() but returns a real Socket, and throws only IOE,
+     * <p>Like connect() but returns a real Socket, and throws only IOE,
      * for easier porting of apps.
      *
      * @param peer destination to connect to
@@ -278,7 +278,7 @@ public interface I2PSocketManager {
     public Socket connectToSocket(Destination peer) throws IOException;
 
     /**
-     * Like connect() but returns a real Socket, and throws only IOE,
+     * <p>Like connect() but returns a real Socket, and throws only IOE,
      * for easier porting of apps.
      *
      * @param peer destination to connect to

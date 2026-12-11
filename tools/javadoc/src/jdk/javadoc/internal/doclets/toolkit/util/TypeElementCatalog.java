@@ -33,7 +33,7 @@ import javax.lang.model.element.TypeElement;
 import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 
 /**
- * This class acts as an artificial container for classes specified on the command line when
+ * <p>This class acts as an artificial container for classes specified on the command line when
  * running Javadoc. For example, if you specify several classes from package java.lang, this class
  * will catalog those classes so that we can retrieve all of the classes from a particular package
  * later.
@@ -46,13 +46,13 @@ import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 public class TypeElementCatalog {
 
     /**
-     * Stores the set of packages that the classes specified on the command line belong to. Note
+     * <p>Stores the set of packages that the classes specified on the command line belong to. Note
      * that the default package is "".
      */
     private final SortedSet<PackageElement> packageSet;
 
     /**
-     * Stores all classes for each package
+     * <p>Stores all classes for each package
      */
     private final Map<PackageElement, SortedSet<TypeElement>> allClasses;
 
@@ -61,7 +61,7 @@ public class TypeElementCatalog {
     private final Comparator<Element> comparator;
 
     /**
-     * Construct a new TypeElementCatalog.
+     * <p>Construct a new TypeElementCatalog.
      *
      * @param typeElements the array of TypeElements to catalog
      */
@@ -73,7 +73,7 @@ public class TypeElementCatalog {
     }
 
     /**
-     * Construct a new TypeElementCatalog.
+     * <p>Construct a new TypeElementCatalog.
      *
      */
     public TypeElementCatalog(BaseConfiguration config) {
@@ -85,7 +85,7 @@ public class TypeElementCatalog {
     }
 
     /**
-     * Add the given class to the catalog.
+     * <p>Add the given class to the catalog.
      *
      * @param typeElement the TypeElement to add to the catalog.
      */
@@ -97,7 +97,7 @@ public class TypeElementCatalog {
     }
 
     /**
-     * Add the given class to the given map.
+     * <p>Add the given class to the given map.
      *
      * @param typeElement the class to add to the catalog.
      * @param map the Map to add the TypeElement to.
@@ -122,7 +122,7 @@ public class TypeElementCatalog {
     }
 
     /**
-     * Return all of the classes specified on the command-line that belong to the given package.
+     * <p>Return all of the classes specified on the command-line that belong to the given package.
      *
      * @param packageElement the package to return the classes for.
      */
@@ -133,6 +133,7 @@ public class TypeElementCatalog {
     }
 
     /**
+     * <p>
      * Return all of the classes specified on the command-line that belong to the unnamed package.
      */
     public SortedSet<TypeElement> allUnnamedClasses() {
@@ -145,7 +146,7 @@ public class TypeElementCatalog {
     }
 
     /**
-     * Return a SortedSet of packages that this catalog stores.
+     * <p>Return a SortedSet of packages that this catalog stores.
      */
     public SortedSet<PackageElement> packages() {
          return packageSet;

@@ -25,23 +25,23 @@ import net.i2p.util.SecureFileOutputStream;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Bean for managing address book subscription sources and updates.
+ * <p>Bean for managing address book subscription sources and updates.
  */
 public class SubscriptionsBean extends BaseBean {
     /**
-     * No subscription file has been resolved yet; {@link #getFileName()} and loadConfig() fill
+     * <p>No subscription file has been resolved yet; {@link #getFileName()} and loadConfig() fill
      * fileName and content in from disk on first use.
      */
     public SubscriptionsBean() {}
 
-    /** The subscriptions file being edited. */
+    /** <p>The subscriptions file being edited. */
     private String fileName;
-    /** Contents of that file. */
+    /** <p>Contents of that file. */
     private String content;
-    /** Name of the subscriptions file. */
+    /** <p>Name of the subscriptions file. */
     private static final String SUBS_FILE = "subscriptions.txt";
     /**
-     * The default subscriptions, the hosts.txt feeds. If you change these,
+     * <p>The default subscriptions, the hosts.txt feeds. If you change these,
      * change the addressbook daemon's defaults as well.
      */
     private static final String DEFAULT_SUB = "http://stats.i2p/cgi-bin/newhosts.txt" + "\n" +
@@ -49,7 +49,7 @@ public class SubscriptionsBean extends BaseBean {
                                               "http://notbob.i2p/hosts.txt";
 
     /**
-     * Get the subscriptions file path.
+     * <p>Get the subscriptions file path.
      * @return the absolute path to the subscriptions file
      */
     public String getFileName() {
@@ -59,20 +59,20 @@ public class SubscriptionsBean extends BaseBean {
     }
 
     /**
-     * The subscriptions file.
+     * <p>The subscriptions file.
      *
      * @return the subscriptions file under the addressbook directory
      * @since 0.9.13
      */
     private File subsFile() {return new File(addressbookDir(), SUBS_FILE);}
 
-    /** Re-reads the subscriptions file. */
+    /** <p>Re-reads the subscriptions file. */
     private void reloadSubs() {
         synchronized(SubscriptionsBean.class) {locked_reloadSubs();}
     }
 
     /**
-     * Reload subscriptions from file (synchronized wrapper).
+     * <p>Reload subscriptions from file (synchronized wrapper).
      */
     private void locked_reloadSubs() {
         File file = subsFile();
@@ -98,14 +98,14 @@ public class SubscriptionsBean extends BaseBean {
     }
 
     /**
-     * Save subscriptions to file.
+     * <p>Save subscriptions to file.
      */
     private void save() {
         synchronized(SubscriptionsBean.class) {locked_save();}
     }
 
     /**
-     * Save subscriptions to file (synchronized wrapper).
+     * <p>Save subscriptions to file (synchronized wrapper).
      */
     private void locked_save() {
         File file = subsFile();
@@ -127,7 +127,7 @@ public class SubscriptionsBean extends BaseBean {
     }
 
     /**
-     * Get status messages for the UI.
+     * <p>Get status messages for the UI.
      *
      * @return HTML formatted status message
      */
@@ -160,7 +160,7 @@ public class SubscriptionsBean extends BaseBean {
     }
 
     /**
-     * Set the subscriptions content.
+     * <p>Set the subscriptions content.
      * @param content the new subscriptions content
      */
     public void setContent(String content) {
@@ -168,7 +168,7 @@ public class SubscriptionsBean extends BaseBean {
     }
 
     /**
-     * Get the current subscriptions content.
+     * <p>Get the current subscriptions content.
      * @return the subscriptions content, or default subscriptions if file doesn't exist
      */
     public String getContent() {

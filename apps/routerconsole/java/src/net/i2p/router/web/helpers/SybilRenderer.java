@@ -43,7 +43,7 @@ import net.i2p.util.Log;
 import net.i2p.util.Translate;
 
 /**
- * Renders Sybil attack analysis and detection information for debugging.
+ * <p>Renders Sybil attack analysis and detection information for debugging.
  * Displays router relationships, clustering analysis, and potential attack patterns.
  * Provides visualization of network topology and security metrics.
  * Adapted from {@link NetDbRenderer}; may become periodic router monitor.
@@ -52,35 +52,35 @@ import net.i2p.util.Translate;
  */
 public class SybilRenderer {
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the sybil page. */
+    /** <p>Logger for the sybil page. */
     private final Log _log;
-    /** Formatter for numbers with two decimals. */
+    /** <p>Formatter for numbers with two decimals. */
     private static final DecimalFormat TWO_DECIMALS = new DecimalFormat("#0.00");
     /**
-     * Formats a number with two decimals.
+     * <p>Formats a number with two decimals.
      *
      * @param val the number to format
      * @return the formatted text
      */
     private static String fmt(double val) { synchronized (TWO_DECIMALS) { return TWO_DECIMALS.format(val); } }
 
-    /** Maximum pairs counted per router. */
+    /** <p>Maximum pairs counted per router. */
     private static final int PAIRMAX = Analysis.PAIRMAX;
-    /** Maximum points counted per router. */
+    /** <p>Maximum points counted per router. */
     private static final int MAX = Analysis.MAX;
-    /** Minimum closeness counted as a match. */
+    /** <p>Minimum closeness counted as a match. */
     private static final double MIN_CLOSE = Analysis.MIN_CLOSE;
-    /** Minimum points shown on the page. */
+    /** <p>Minimum points shown on the page. */
     private static final double MIN_DISPLAY_POINTS = 20.0;
-    /** Hour ranges offered on the page. */
+    /** <p>Hour ranges offered on the page. */
     private static final int[] HOURS = { 1, 3, 6, 12, 24, 7*24, 30*24, 0 };
-    /** Day ranges offered on the page. */
+    /** <p>Day ranges offered on the page. */
     private static final int[] DAYS = { 2, 7, 30, 90, 365, 0 };
 
     /**
-     * Renders the Sybil analysis tables for the console.
+     * <p>Renders the Sybil analysis tables for the console.
      *
      * @param ctx the router context supplying the analysis data and logging
      */
@@ -90,7 +90,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Entry point.
+     * <p>Entry point.
      *
      * @param out the writer receiving the rendered HTML
      * @param nonce the CSP nonce the emitted markup references
@@ -104,13 +104,13 @@ public class SybilRenderer {
         return "";
     }
 
-    /** Orders router hashes by sybil points. */
+    /** <p>Orders router hashes by sybil points. */
     private static class PointsComparator implements Comparator<Hash>, Serializable {
-         /** The points, by router hash. */
+         /** <p>The points, by router hash. */
          private final transient Map<Hash, Points> _points;
 
          /**
-          * Orders hashes by sybil score, most points first.
+          * <p>Orders hashes by sybil score, most points first.
           *
           * @param points the points to compare by, by router hash
           */
@@ -118,7 +118,7 @@ public class SybilRenderer {
              _points = points;
          }
           /**
-           * Orders two hashes by their points, highest score first.
+           * <p>Orders two hashes by their points, highest score first.
            */
           @Override
           public int compare(Hash l, Hash r) {
@@ -128,15 +128,15 @@ public class SybilRenderer {
     }
 
     /**
-     * Reverse points, then forward by text.
+     * <p>Reverse points, then forward by text.
      * @since 0.9.38
      */
     private static class ReasonComparator implements Comparator<String>, Serializable {
-          /** Orders the sybil reasons by weight. */
+          /** <p>Orders the sybil reasons by weight. */
           private ReasonComparator() {}
 
           /**
-           * Orders two reason strings by their point count.
+           * <p>Orders two reason strings by their point count.
            */
           @Override
           public int compare(String l, String r) {
@@ -160,7 +160,7 @@ public class SybilRenderer {
     }
 
     /**
-     * The whole thing.
+     * <p>The whole thing.
      *
      * @param out the writer receiving the rendered HTML
      * @param nonce the CSP nonce the emitted markup references
@@ -321,7 +321,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the sybil analysis overview section.
+     * <p>Render the sybil analysis overview section.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -369,7 +369,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the form to start a new sybil analysis scan.
+     * <p>Render the form to start a new sybil analysis scan.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -400,7 +400,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the configuration form for background sybil analysis.
+     * <p>Render the configuration form for background sybil analysis.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -475,7 +475,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the floodfill summary section.
+     * <p>Render the floodfill summary section.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -497,7 +497,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the family group summary section.
+     * <p>Render the family group summary section.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -513,7 +513,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the IP group summary for our own IP address.
+     * <p>Render the IP group summary for our own IP address.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -534,7 +534,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the /32 IP group summary.
+     * <p>Render the /32 IP group summary.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -550,7 +550,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the /24 IP group summary.
+     * <p>Render the /24 IP group summary.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -566,7 +566,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the /16 IP group summary.
+     * <p>Render the /16 IP group summary.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -582,7 +582,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the /64 IPv6 group summary.
+     * <p>Render the /64 IPv6 group summary.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -598,7 +598,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the /48 IPv6 group summary.
+     * <p>Render the /48 IPv6 group summary.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -614,7 +614,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the pairwise distance summary.
+     * <p>Render the pairwise distance summary.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -632,7 +632,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the closest floodfills to our routing key.
+     * <p>Render the closest floodfills to our routing key.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -653,7 +653,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the closest floodfills to tomorrow's routing key.
+     * <p>Render the closest floodfills to tomorrow's routing key.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -676,7 +676,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the closest floodfills to our router hash.
+     * <p>Render the closest floodfills to our router hash.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -695,7 +695,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the closest floodfills to our published destinations.
+     * <p>Render the closest floodfills to our published destinations.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -748,7 +748,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the threats analysis HTML section.
+     * <p>Render the threats analysis HTML section.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -812,7 +812,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the floodfill pairwise distance table.
+     * <p>Render the floodfill pairwise distance table.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -841,21 +841,21 @@ public class SybilRenderer {
     }
 
     /**
-     * Orders keys by how many routers share each.
+     * <p>Orders keys by how many routers share each.
      *
      * @param <K> the key type compared
      */
     private static class FooComparator<K extends Comparable> implements Comparator<K>, Serializable {
-         /** The routers, by key. */
+         /** <p>The routers, by key. */
          private final Map<K, List<RouterInfo>> _o;
          /**
-          * Orders keys by how many routers share each, most first.
+          * <p>Orders keys by how many routers share each, most first.
           *
           * @param o the routers, by key, to compare by
           */
          public FooComparator(Map<K, List<RouterInfo>> o) { _o = o;}
           /**
-           * Orders two keys by shared-router count, then naturally.
+           * <p>Orders two keys by shared-router count, then naturally.
            */
          @SuppressWarnings("unchecked")
           @Override
@@ -869,20 +869,20 @@ public class SybilRenderer {
         }
     }
 
-    /** Orders names by how many routers share each. */
+    /** <p>Orders names by how many routers share each. */
     private static class FoofComparator implements Comparator<String>, Serializable {
-         /** The routers, by name. */
+         /** <p>The routers, by name. */
          private final Map<String, List<RouterInfo>> _o;
-         /** Collator comparing the names. */
+         /** <p>Collator comparing the names. */
          private final Collator _comp = Collator.getInstance();
          /**
-          * Orders names by how many routers share each, most first.
+          * <p>Orders names by how many routers share each, most first.
           *
           * @param o the routers, by name, to compare by
           */
          public FoofComparator(Map<String, List<RouterInfo>> o) { _o = o;}
           /**
-           * Orders two names by shared-router count, then by collation.
+           * <p>Orders two names by shared-router count, then by collation.
            */
           @Override
           public int compare(String l, String r) {
@@ -896,7 +896,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the HTML for IP groups matching our own IP address.
+     * <p>Render the HTML for IP groups matching our own IP address.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -954,7 +954,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the HTML for /32 IP groups (same IPv4 address).
+     * <p>Render the HTML for /32 IP groups (same IPv4 address).
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -989,7 +989,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the HTML for /24 IP groups.
+     * <p>Render the HTML for /24 IP groups.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -1023,7 +1023,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the HTML for /16 IP groups.
+     * <p>Render the HTML for /16 IP groups.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -1056,7 +1056,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the HTML for /64 IPv6 groups.
+     * <p>Render the HTML for /64 IPv6 groups.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -1093,7 +1093,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the HTML for /48 IPv6 groups.
+     * <p>Render the HTML for /48 IPv6 groups.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -1129,7 +1129,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render the HTML for router family groups.
+     * <p>Render the HTML for router family groups.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -1161,7 +1161,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Render routers closer than MIN_CLOSE up to MAX routers.
+     * <p>Render routers closer than MIN_CLOSE up to MAX routers.
      *
      * @param out the writer receiving the rendered HTML
      * @param buf the scratch buffer the markup is built in
@@ -1230,7 +1230,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Writes the buffer out and clears it.
+     * <p>Writes the buffer out and clears it.
      *
      * @param out where the text is written
      * @param buf the buffer to write
@@ -1243,7 +1243,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Countries now in a separate bundle.
+     * <p>Countries now in a separate bundle.
      * @param code two-letter country code
      * @return the translated country
      * @since 0.9.9
@@ -1254,7 +1254,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Be careful to use stripHTML for any displayed routerInfo data
+     * <p>Be careful to use stripHTML for any displayed routerInfo data
      * to prevent vulnerabilities.
      *
      * @param buf the scratch buffer the router-info table markup is built in
@@ -1465,7 +1465,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Called from NetDbRenderer.
+     * <p>Called from NetDbRenderer.
      *
      * @param out the writer receiving the rendered HTML
      * @param ctx the router context supplying the key generator and clock
@@ -1537,7 +1537,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Write a network distance in human units.
+     * <p>Write a network distance in human units.
      *
      * @param out the writer receiving the formatted distance
      * @param dist the raw XOR hash distance, written as log2 and highlighted
@@ -1553,7 +1553,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the translation key, holding the English text when untranslated
      * @return the translated string, or s itself when no translation exists
@@ -1563,7 +1563,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Tag only.
+     * <p>Tag only.
      *
      * @param s the English text, marked for translators but not translated here
      * @return the untranslated string, identical to s
@@ -1573,7 +1573,7 @@ public class SybilRenderer {
     }
 
     /**
-     * Translate a string with a parameter
+     * <p>Translate a string with a parameter
      * This is a lot more expensive than _t(s), so use sparingly.
      *
      * @param s string to be translated containing {0}

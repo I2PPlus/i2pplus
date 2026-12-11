@@ -32,7 +32,7 @@ import net.i2p.data.SessionTag;
 import org.junit.Test;
 
 /**
- * The datagram version a SAM DATAGRAM session is built with decides both ends
+ * <p>The datagram version a SAM DATAGRAM session is built with decides both ends
  * of the wire: the format it wraps outgoing payloads in and the I2CP protocol it
  * sends them on, and which of those formats it accepts coming back. A DG2 or
  * DG3 session fed a DG1 datagram, or the reverse, drops it rather than
@@ -46,18 +46,18 @@ import org.junit.Test;
  */
 public class SAMDatagramVersionTest {
 
-    /** Payload carried through every case, short enough for any datagram. */
+    /** <p>Payload carried through every case, short enough for any datagram. */
     private static final byte[] PAYLOAD = DataHelper.getASCII("datagram version test payload");
 
     /**
-     * Test case carrying the version-selection cases. None needs a running
+     * <p>Test case carrying the version-selection cases. None needs a running
      * router - the session double never connects.
      */
     public SAMDatagramVersionTest() {
     }
 
     /**
-     * A v1 session sends a DG1 datagram on PROTO_DATAGRAM, a v2 session a DG2
+     * <p>A v1 session sends a DG1 datagram on PROTO_DATAGRAM, a v2 session a DG2
      * datagram on PROTO_DATAGRAM2, and a v3 session a DG3 datagram on
      * PROTO_DATAGRAM3. The protocol the caller passes is ignored by all three.
      *
@@ -82,7 +82,7 @@ public class SAMDatagramVersionTest {
     }
 
     /**
-     * A version other than 1, 2 or 3 is refused at construction, so a session
+     * <p>A version other than 1, 2 or 3 is refused at construction, so a session
      * can never end up with neither a maker nor a dissector.
      *
      * @throws I2PSessionException if the generated keys cannot be read back
@@ -101,7 +101,7 @@ public class SAMDatagramVersionTest {
     }
 
     /**
-     * The datagram each version sends is the one that version reads back, and
+     * <p>The datagram each version sends is the one that version reads back, and
      * the sender it reports is the one that version carries: a destination for
      * DG1 and DG2, which are repliable, a hash only for DG3, which is not.
      *
@@ -134,7 +134,7 @@ public class SAMDatagramVersionTest {
     }
 
     /**
-     * A datagram arriving on a protocol the session was not built for is
+     * <p>A datagram arriving on a protocol the session was not built for is
      * dropped, not parsed as the version it was built for - the mismatch that
      * made a DG2 or DG3 subsession answer DG1 traffic.
      *
@@ -158,7 +158,7 @@ public class SAMDatagramVersionTest {
     }
 
     /**
-     * A session double with a real destination and keys, read out of a freshly
+     * <p>A session double with a real destination and keys, read out of a freshly
      * generated key file, that records the one send it is asked for instead of
      * building tunnels.
      *
@@ -172,7 +172,7 @@ public class SAMDatagramVersionTest {
     }
 
     /**
-     * Builds a datagram session of the given version over the given session.
+     * <p>Builds a datagram session of the given version over the given session.
      * The listen protocol is left ANY, since the test hands each datagram to
      * {@code messageReceived()} itself rather than going through a listener.
      *
@@ -190,19 +190,19 @@ public class SAMDatagramVersionTest {
     }
 
     /**
-     * Session double: real keys, read by {@link I2PSessionImpl} out of a key
+     * <p>Session double: real keys, read by {@link I2PSessionImpl} out of a key
      * file, with no tunnels, keeping the protocol and datagram of the one send
      * it is asked for for the assertions.
      */
     private static class RecordingSession extends I2PSessionImpl {
 
-        /** The I2CP protocol of the recorded send, -1 until one happens. */
+        /** <p>The I2CP protocol of the recorded send, -1 until one happens. */
         int _proto = -1;
-        /** The datagram of the recorded send, null until one happens. */
+        /** <p>The datagram of the recorded send, null until one happens. */
         byte[] _dgram;
 
         /**
-         * Wraps a generated key file as a session that never connects.
+         * <p>Wraps a generated key file as a session that never connects.
          *
          * @param keys the binary destination and private keys
          * @throws I2PSessionException if the keys cannot be read
@@ -227,40 +227,40 @@ public class SAMDatagramVersionTest {
             return true;
         }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram) { return false; }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram, int proto, int fromPort) {
             return false;
         }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram, SessionKey key,
                                    Set<SessionTag> tags) { return false; }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram, int proto, int fromPort,
                                    SessionKey key, Set<SessionTag> tags) { return false; }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram, int proto, int fromPort,
                                    SessionKey key, Set<SessionTag> tags,
                                    int a, int b, int c) { return false; }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram, int proto, int fromPort,
                                    SessionKey key, Set<SessionTag> tags, long date) {
             return false;
         }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram, int proto, int fromPort,
                                    SessionKey key, Set<SessionTag> tags, long date,
@@ -268,7 +268,7 @@ public class SAMDatagramVersionTest {
             return false;
         }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public boolean sendMessage(Destination to, byte[] dgram, int proto, int fromPort,
                                    SessionKey key, Set<SessionTag> tags, long date,
@@ -276,7 +276,7 @@ public class SAMDatagramVersionTest {
             return false;
         }
 
-        /** Not a form a datagram session uses. */
+        /** <p>Not a form a datagram session uses. */
         @Override
         public long sendMessage(Destination to, byte[] dgram, int off, int len, int proto,
                                 int fromPort, int toPort, SendMessageOptions opts,
@@ -285,7 +285,7 @@ public class SAMDatagramVersionTest {
         }
 
         /**
-         * Keeps the one datagram and protocol this session is asked to send.
+         * <p>Keeps the one datagram and protocol this session is asked to send.
          *
          * @param dgram the datagram handed to I2CP
          * @param proto the I2CP protocol handed to I2CP
@@ -295,61 +295,61 @@ public class SAMDatagramVersionTest {
             _proto = proto;
         }
 
-        /** Nothing to register - the test calls messageReceived() itself. */
+        /** <p>Nothing to register - the test calls messageReceived() itself. */
         @Override
         public void addMuxedSessionListener(I2PSessionMuxedListener l, int proto,
                                             int port) { /* no-op */ }
 
-        /** Nothing to register. */
+        /** <p>Nothing to register. */
         @Override
         public void addSessionListener(I2PSessionListener l, int proto, int port) { /* no-op */ }
 
-        /** Nothing to unregister. */
+        /** <p>Nothing to unregister. */
         @Override
         public void removeListener(int proto, int port) { /* no-op */ }
 
-        /** No tunnel status to record. */
+        /** <p>No tunnel status to record. */
         @Override
         public void receiveStatus(int status, long expiration, int size) { /* no-op */ }
 
-        /** No tunnels to rebuild. */
+        /** <p>No tunnels to rebuild. */
         @Override
         public void rebuildTunnels() { /* no-op */ }
 
-        /** No tunnels to add a listener for. */
+        /** <p>No tunnels to add a listener for. */
         @Override
         public void addTunnelStatusListener(TunnelStatusListener l) { /* no-op */ }
 
-        /** No tunnels to remove a listener for. */
+        /** <p>No tunnels to remove a listener for. */
         @Override
         public void removeTunnelStatusListener(TunnelStatusListener l) { /* no-op */ }
 
-        /** No tunnels to switch. */
+        /** <p>No tunnels to switch. */
         @Override
         public boolean switchToNewTunnel() { return false; }
 
-        /** No tunnels - the session never connects. */
+        /** <p>No tunnels - the session never connects. */
         @Override
         public TunnelPair getCurrentTunnelPair() { return null; }
 
-        /** No tunnels to record. */
+        /** <p>No tunnels to record. */
         @Override
         public void setCurrentTunnelPair(TunnelPair pair) { /* no-op */ }
     }
 
     /**
-     * Receiver double recording which of the two forms the datagram was
+     * <p>Receiver double recording which of the two forms the datagram was
      * delivered in, and what came with it.
      */
     private static class RecordingReceiver implements SAMDatagramReceiver {
 
-        /** True once either form has delivered a datagram. */
+        /** <p>True once either form has delivered a datagram. */
         boolean _delivered;
-        /** Sender of the delivered datagram, set for DG1 and DG2 only. */
+        /** <p>Sender of the delivered datagram, set for DG1 and DG2 only. */
         Destination _dest;
-        /** Sender of the delivered datagram, set for DG3 only. */
+        /** <p>Sender of the delivered datagram, set for DG3 only. */
         Hash _hash;
-        /** Payload of the delivered datagram. */
+        /** <p>Payload of the delivered datagram. */
         byte[] _payload;
 
         @Override
@@ -368,7 +368,7 @@ public class SAMDatagramVersionTest {
             _payload = data;
         }
 
-        /** Nothing to stop - the test drives the session directly. */
+        /** <p>Nothing to stop - the test drives the session directly. */
         @Override
         public void stopDatagramReceiving() { /* no-op */ }
     }

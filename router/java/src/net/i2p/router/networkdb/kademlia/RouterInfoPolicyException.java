@@ -1,7 +1,7 @@
 package net.i2p.router.networkdb.kademlia;
 
 /**
- * The netdb declined to store a RouterInfo that was well-formed on the wire,
+ * <p>The netdb declined to store a RouterInfo that was well-formed on the wire,
  * because this router's own policy rejects it: the peer is banlisted, its
  * capability combination is one we ban (LU, XG), it is stale, slow or
  * unreachable, published in the future, below the version floor, or in a
@@ -30,7 +30,7 @@ package net.i2p.router.networkdb.kademlia;
 public class RouterInfoPolicyException extends IllegalArgumentException {
 
     /**
-     * Builds the rejection from the reason the netdb gave.
+     * <p>Builds the rejection from the reason the netdb gave.
      *
      * @param msg the rejection message, naming the policy that declined the entry
      */
@@ -39,7 +39,7 @@ public class RouterInfoPolicyException extends IllegalArgumentException {
     }
 
     /**
-     * Builds the rejection with the failure that made the entry unacceptable.
+     * <p>Builds the rejection with the failure that made the entry unacceptable.
      *
      * @param msg the rejection message, naming the policy that declined the entry
      * @param t the underlying failure, or null

@@ -7,7 +7,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 
 /**
- * Tests for the pure decision helpers extracted from
+ * <p>Tests for the pure decision helpers extracted from
  * {@link ConnectionManager#receiveConnection(Packet)}:
  * the reject-response payload selector ({@link ConnectionManager#limitResponse})
  * and the NACK-vs-local-hash check ({@link ConnectionManager#synNacksMatch}).

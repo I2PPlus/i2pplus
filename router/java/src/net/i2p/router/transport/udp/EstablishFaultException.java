@@ -1,7 +1,7 @@
 package net.i2p.router.transport.udp;
 
 /**
- * A fault in the state we hold for a peer we are establishing with, rather than
+ * <p>A fault in the state we hold for a peer we are establishing with, rather than
  * something the peer did to us: the RouterAddress we have for it carries no usable
  * SSU2 static key, or the version our own state machine settled on has no handshake
  * pattern to run.
@@ -18,11 +18,11 @@ package net.i2p.router.transport.udp;
  */
 class EstablishFaultException extends IllegalArgumentException {
 
-    /** Serial version UID for this serializable class. */
+    /** <p>Serial version UID for this serializable class. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Names what is wrong with the state we hold, in the words the log shows.
+     * <p>Names what is wrong with the state we hold, in the words the log shows.
      *
      * @param message the fault, kept short enough to sit on one log line
      */

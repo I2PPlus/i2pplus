@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The cause recorded for a router the Sybil analysis blocks.
+ * <p>The cause recorded for a router the Sybil analysis blocks.
  * <p>
  * The cause is shown in the console's ban table, and the renderer also searches
  * it for an address. It used to carry the blocked RouterInfo's version string
@@ -19,10 +19,10 @@ import org.junit.Test;
  */
 public class SybilBanCauseTest {
 
-    /** Runs the cause decisions; it holds no state. */
+    /** <p>Runs the cause decisions; it holds no state. */
     public SybilBanCauseTest() {}
 
-    /** The cause names the analysis and the score that blocked the peer. */
+    /** <p>The cause names the analysis and the score that blocked the peer. */
     @Test
     public void theCauseNamesTheAnalysisAndTheScore() {
         String cause = Analysis.banCause(75);
@@ -32,7 +32,7 @@ public class SybilBanCauseTest {
     }
 
     /**
-     * Nothing in the cause is markup or an attribute delimiter, whatever the
+     * <p>Nothing in the cause is markup or an attribute delimiter, whatever the
      * score, so the table can render it as text.
      */
     @Test
@@ -48,7 +48,7 @@ public class SybilBanCauseTest {
     }
 
     /**
-     * The cause has exactly one pair of parentheses, the points tally. The
+     * <p>The cause has exactly one pair of parentheses, the points tally. The
      * renderer takes the text between the first pair for an address, and a
      * second pair is where the peer's version used to sit.
      */
@@ -60,7 +60,7 @@ public class SybilBanCauseTest {
     }
 
     /**
-     * Counts occurrences of one character.
+     * <p>Counts occurrences of one character.
      *
      * @param s the string to scan
      * @param c the character to count

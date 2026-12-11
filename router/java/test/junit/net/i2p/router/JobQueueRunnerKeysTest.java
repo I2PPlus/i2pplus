@@ -11,7 +11,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Which registry keys a scale-up is allowed to claim.
+ * <p>Which registry keys a scale-up is allowed to claim.
  *
  * <p>Scale-down retires whichever runners happen to be idle, so the free keys
  * are holes through the live range rather than a block above it. The allocator
@@ -27,14 +27,14 @@ import org.junit.Test;
 public class JobQueueRunnerKeysTest {
 
     /**
-     * The key-allocation cases. Every case calls the static allocator, so the
+     * <p>The key-allocation cases. Every case calls the static allocator, so the
      * instance holds no state and needs no router or job queue.
      */
     public JobQueueRunnerKeysTest() {
     }
 
     /**
-     * The occupied keys, in the form the registry holds them.
+     * <p>The occupied keys, in the form the registry holds them.
      *
      * @param keys the keys with a runner registered
      * @return the set of those keys
@@ -46,7 +46,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * Two wanted and two holes through the live range: both holes are taken,
+     * <p>Two wanted and two holes through the live range: both holes are taken,
      * and nothing above the range is touched.
      */
     @Test
@@ -56,7 +56,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * The range is extended only once every hole below it has been claimed.
+     * <p>The range is extended only once every hole below it has been claimed.
      */
     @Test
     public void extendsTheRangeOnlyAfterTheHolesAreFilled() {
@@ -64,7 +64,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * An empty registry starts at key 0, the lowest key there is.
+     * <p>An empty registry starts at key 0, the lowest key there is.
      */
     @Test
     public void startsAtZeroWhenNothingIsRegistered() {
@@ -72,7 +72,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * A dense low range is stepped over rather than reused under a live runner.
+     * <p>A dense low range is stepped over rather than reused under a live runner.
      */
     @Test
     public void startsAboveADenseRange() {
@@ -80,7 +80,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * A scale event that wants no runners, or a nonsensical negative number of
+     * <p>A scale event that wants no runners, or a nonsensical negative number of
      * them, claims nothing at all.
      */
     @Test
@@ -90,7 +90,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * Every key handed back is free and is handed back only once, however many
+     * <p>Every key handed back is free and is handed back only once, however many
      * holes it had to step over to find them.
      */
     @Test
@@ -107,7 +107,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * Keys come back ascending, so a caller reading the last one knows where
+     * <p>Keys come back ascending, so a caller reading the last one knows where
      * the pool's range now ends.
      */
     @Test
@@ -119,7 +119,7 @@ public class JobQueueRunnerKeysTest {
     }
 
     /**
-     * The probe stops at the ceiling rather than minting keys above it, and a
+     * <p>The probe stops at the ceiling rather than minting keys above it, and a
      * short answer is reported as the short answer it is.
      */
     @Test

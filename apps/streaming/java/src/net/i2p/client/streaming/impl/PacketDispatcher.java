@@ -12,7 +12,7 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * Dispatch inbound stream packets to a small pool of single-threaded shard
+ * <p>Dispatch inbound stream packets to a small pool of single-threaded shard
  * workers, so a slow or hostile connection no longer stalls the session
  * notifier thread for every other connection on the same destination.
  * <p>
@@ -44,32 +44,32 @@ import net.i2p.util.ThreadNames;
  */
 class PacketDispatcher {
 
-    /** All live dispatchers, so the Tuner can resize every manager at once. */
+    /** <p>All live dispatchers, so the Tuner can resize every manager at once. */
     private static final Set<PacketDispatcher> _live = ConcurrentHashMap.newKeySet();
 
     /**
-     * Process one dispatched (connection, packet) pair.  Implemented by
+     * <p>Process one dispatched (connection, packet) pair.  Implemented by
      * {@link PacketHandler#receiveKnownConnection}; the implementation must
      * consume the packet's payload exactly once.
      */
     interface PacketProcessor {
         /**
-         * Process the packet.
+         * <p>Process the packet.
          * @param con the connection the packet belongs to, may be null in tests
          * @param packet the packet to process
          */
         void process(Connection con, Packet packet);
     }
 
-    /** Queue element: keeps the already-resolved connection with its packet. */
+    /** <p>Queue element: keeps the already-resolved connection with its packet. */
     static final class Entry {
-        /** The connection the packet belongs to, resolved before queueing. */
+        /** <p>The connection the packet belongs to, resolved before queueing. */
         final Connection con;
-        /** The packet to process, payload still held until it is drained. */
+        /** <p>The packet to process, payload still held until it is drained. */
         final Packet packet;
 
         /**
-         * Pairs the two so a retired shard can free the payload on its own.
+         * <p>Pairs the two so a retired shard can free the payload on its own.
          *
          * @param con the connection the packet belongs to, null if unmatched
          * @param packet the packet to process
@@ -81,7 +81,7 @@ class PacketDispatcher {
     }
 
     /**
-     * Guards the shard array.  Dispatch holds the read lock, one reader in
+     * <p>Guards the shard array.  Dispatch holds the read lock, one reader in
      * practice — a single notifier thread — so it is uncontended on the hot
      * path. Resize and shutdown hold the write lock, excluding every dispatch
      * while the array is rebuilt, an old worker retired, or the dispatcher
@@ -89,21 +89,21 @@ class PacketDispatcher {
      */
     private final ReentrantReadWriteLock _lock = new ReentrantReadWriteLock();
 
-    /** Most packets in the dispatcher queue. */
+    /** <p>Most packets in the dispatcher queue. */
     private final int _queueCapacity;
-    /** The processor handling the packets. */
+    /** <p>The processor handling the packets. */
     private final PacketProcessor _processor;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The log for the dispatcher. */
+    /** <p>The log for the dispatcher. */
     private final Log _log;
-    /** The threads processing the packets. */
+    /** <p>The threads processing the packets. */
     private volatile Worker[] _workers;
-    /** True while the dispatcher runs. */
+    /** <p>True while the dispatcher runs. */
     private volatile boolean _running = true;
 
     /**
-     * Create and start the shard workers.  Package-visible for unit tests.
+     * <p>Create and start the shard workers.  Package-visible for unit tests.
      *
      * @param workerCount number of shards, at least 1 (higher values clamped)
      * @param queueCapacity queue size per shard, at least 1 (higher clamped)
@@ -114,7 +114,7 @@ class PacketDispatcher {
     }
 
     /**
-     * Create and start the shard workers.
+     * <p>Create and start the shard workers.
      *
      * @param workerCount number of shards, at least 1 (higher values clamped)
      * @param queueCapacity queue size per shard, at least 1 (higher clamped)
@@ -145,7 +145,7 @@ class PacketDispatcher {
     }
 
     /**
-     * Route (con, packet) to the shard owning the connection and return
+     * <p>Route (con, packet) to the shard owning the connection and return
      * promptly. Wait for space only while that shard's queue is full.  Records
      * the target shard's queue depth and any producer-blind back-pressure.
      * <p>The 1ms back-pressure wait runs OUTSIDE the read lock: a saturated
@@ -206,7 +206,7 @@ class PacketDispatcher {
     }
 
     /**
-     * Rebuild the shard array at a new size.  Takes the write lock, so no
+     * <p>Rebuild the shard array at a new size.  Takes the write lock, so no
      * dispatch is in flight. Each old shard is drained to idle, queue empty
      * and no entry mid-process, before its worker is retired and the new
      * workers take over.  A no-op when the size is unchanged.
@@ -233,7 +233,7 @@ class PacketDispatcher {
     }
 
     /**
-     * Resize every live dispatcher to the Tuner's current default, so existing
+     * <p>Resize every live dispatcher to the Tuner's current default, so existing
      * managers (not just ones created afterwards) follow the tunable value.
      *
      * @param n the new worker count, at least 1 (lower values clamped)
@@ -244,7 +244,7 @@ class PacketDispatcher {
     }
 
     /**
-     * Stop the workers and free queued-but-unprocessed packets.  Idempotent;
+     * <p>Stop the workers and free queued-but-unprocessed packets.  Idempotent;
      * after shutdown, {@link #dispatch} becomes a no-op.
      */
     void shutdown() {
@@ -259,13 +259,13 @@ class PacketDispatcher {
     }
 
     /**
-     * Current worker count (shard array length).  Package-visible for tests.
+     * <p>Current worker count (shard array length).  Package-visible for tests.
      * @return the current worker count, &gt;= 1
      */
     int getWorkerCount() { return _workers.length; }
 
     /**
-     * Build and start the shard array of the given size.
+     * <p>Build and start the shard array of the given size.
      *
      * @param n the number of worker shards to create and start
      * @return the started workers, in shard order
@@ -280,7 +280,7 @@ class PacketDispatcher {
     }
 
     /**
-     * Deterministic, in-range shard index for a connection's inbound stream id.
+     * <p>Deterministic, in-range shard index for a connection's inbound stream id.
      * <p>
      * The id is masked to 31 bits so the result is always non-negative even if
      * the id space wraps. Inbound stream ids are unique per live connection
@@ -296,14 +296,14 @@ class PacketDispatcher {
         return (int) ((sendStreamId & 0x7fffffffL) % nThreads);
     }
 
-    /** One worker drains its own bounded queue; started in the dispatcher ctor. */
+    /** <p>One worker drains its own bounded queue; started in the dispatcher ctor. */
     class Worker extends Thread {
-        /** The packets waiting for this worker. */
+        /** <p>The packets waiting for this worker. */
         private final LinkedBlockingQueue<Entry> _queue;
-        /** The processor handling the packets. */
+        /** <p>The processor handling the packets. */
         private final PacketProcessor _processor;
         /**
-         * Entries this worker has claimed from its queue and not finished
+         * <p>Entries this worker has claimed from its queue and not finished
          * processing yet; raised in the claim block under the worker monitor,
          * so it is nonzero for the whole window in which the worker holds an
          * entry. Read by awaitIdle() to prove the shard is idle.
@@ -316,19 +316,19 @@ class PacketDispatcher {
         volatile int _busy;
 
         /**
-         * Set only while the processor callback is executing. Test hook for
+         * <p>Set only while the processor callback is executing. Test hook for
          * parking a worker inside process().
          */
         volatile boolean _inProcess;
         /**
-         * Set by retire() before it drains, under the same monitor as offer(),
+         * <p>Set by retire() before it drains, under the same monitor as offer(),
          * so a handoff either lands before the drain (and is freed by it) or is
          * refused - never accepted into a queue nothing will ever drain again.
          */
         private boolean _retired;
 
         /**
-         * A shard's worker, not started here - the dispatcher starts the whole
+         * <p>A shard's worker, not started here - the dispatcher starts the whole
          * array at once so a resize can swap the shards over as a unit.
          *
          * @param shard shard index, used only to name the thread
@@ -343,7 +343,7 @@ class PacketDispatcher {
         }
 
         /**
-         * Hand an entry to this worker, refusing it if the worker has been
+         * <p>Hand an entry to this worker, refusing it if the worker has been
          * retired, so a handoff racing with a resize or shutdown cannot park
          * the entry in a queue nothing will drain again.
          *
@@ -356,7 +356,7 @@ class PacketDispatcher {
         }
 
         /**
-         * Wait until this shard has nothing queued and nothing claimed but
+         * <p>Wait until this shard has nothing queued and nothing claimed but
          * unprocessed, so retiring it cannot drop an entry that was already
          * accepted, and cannot retire a worker between taking an entry off
          * the queue and processing it.
@@ -369,7 +369,7 @@ class PacketDispatcher {
             }
         }
 
-        /** Interrupt the worker and free any queued-but-unprocessed entries. */
+        /** <p>Interrupt the worker and free any queued-but-unprocessed entries. */
         synchronized void retire() {
             _retired = true;
             interrupt();
@@ -380,7 +380,7 @@ class PacketDispatcher {
         }
 
         /**
-         * Drain the shard queue: poll one entry without holding the monitor
+         * <p>Drain the shard queue: poll one entry without holding the monitor
          * (so producers are never blocked behind the poll wait), then claim
          * it under the worker monitor — the same monitor as offer() and
          * retire() — so the take-then-process handoff cannot race a resize.

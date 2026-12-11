@@ -40,41 +40,41 @@ import org.json.simple.Jsoner;
 
 import java.nio.charset.StandardCharsets;
 /**
- * This handles the starting and stopping of a ServerSocket
+ * <p>This handles the starting and stopping of a ServerSocket
  * from a single static class so it can be called via clients.config.
  *
  * This class is NOT used for the webapp or the HTTP/HTTPS implementation.
  */
 public class SocketController implements RouterApp {
-    /** The router context, never null. */
+    /** <p>The router context, never null. */
     private final RouterContext _context;
-    /** The manager that starts the app. */
+    /** <p>The manager that starts the app. */
     private final ClientAppManager _mgr;
-    /** Logger for the control socket. */
+    /** <p>Logger for the control socket. */
     private final Log _log;
-    /** Directory of the installed plugins. */
+    /** <p>Directory of the installed plugins. */
     private final String _pluginDir;
-    /** The configuration manager used. */
+    /** <p>The configuration manager used. */
     private final ConfigurationManager _conf;
-    /** The key store provider used. */
+    /** <p>The key store provider used. */
     private final KeyStoreProvider _ksp;
-    /** The security manager used. */
+    /** <p>The security manager used. */
     private final SecurityManager _secMan;
-    /** The listening socket, while running. */
+    /** <p>The listening socket, while running. */
     private ServerSocket _server;
-    /** The sockets of the connected clients. */
+    /** <p>The sockets of the connected clients. */
     private final List<Socket> _listeners;
-    /** Current state of the app. */
+    /** <p>Current state of the app. */
     private ClientAppState _state = UNINITIALIZED;
-    /** Allowed hosts config property */
+    /** <p>Allowed hosts config property */
     static final String PROP_ALLOWED_HOSTS = "i2pcontrol.allowedhosts";
-    /** Service name of the control port. */
+    /** <p>Service name of the control port. */
     private static final String SVC_SKT_I2PCONTROL = "skt_i2pcontrol";
-    /** Default control socket port. */
+    /** <p>Default control socket port. */
     private static final int DEFAULT_PORT = 7640;
 
     /**
-     * RouterApp (new way)
+     * <p>RouterApp (new way)
      *
      * @param ctx the router context supplying the log manager and config directory
      * @param mgr the client app manager notified of state changes, or null when run outside the client app framework
@@ -94,7 +94,7 @@ public class SocketController implements RouterApp {
     }
 
 
-    /** Start the socket server */
+    /** <p>Start the socket server */
     @Override
     public synchronized void startup() {
         changeState(STARTING);
@@ -108,7 +108,7 @@ public class SocketController implements RouterApp {
         }
     }
 
-    /** Stop the socket server */
+    /** <p>Stop the socket server */
     @Override
     public synchronized void shutdown(String[] args) {
         if (_state == STOPPED)
@@ -119,7 +119,7 @@ public class SocketController implements RouterApp {
     }
 
     /**
-     * Current state of the managed client app.
+     * <p>Current state of the managed client app.
      *
      * @return the state of the app
      */
@@ -129,7 +129,7 @@ public class SocketController implements RouterApp {
     }
 
     /**
-     * Unique name of the client app.
+     * <p>Unique name of the client app.
      *
      * @return "I2PControl-Socket"
      */
@@ -139,7 +139,7 @@ public class SocketController implements RouterApp {
     }
 
     /**
-     * Display name of the client app.
+     * <p>Display name of the client app.
      *
      * @return "I2PControl-Socket"
      */
@@ -151,7 +151,7 @@ public class SocketController implements RouterApp {
     /////// end ClientApp methods
 
     /**
-     * Changes the app state with no result or error.
+     * <p>Changes the app state with no result or error.
      *
      * @param state the new state of the client app
      */
@@ -160,7 +160,7 @@ public class SocketController implements RouterApp {
     }
 
     /**
-     * Changes the app state and notifies listeners.
+     * <p>Changes the app state and notifies listeners.
      *
      * @param state the new state
      * @param msg the message for the listeners
@@ -179,7 +179,7 @@ public class SocketController implements RouterApp {
     }
 
     /**
-     * Opens the control socket and accepts clients.
+     * <p>Opens the control socket and accepts clients.
      *
      * @throws Exception if the socket cannot be opened
      */
@@ -192,7 +192,7 @@ public class SocketController implements RouterApp {
     }
 
     /**
-     * Builds a new server. Used for changing ports during operation and such.
+     * <p>Builds a new server. Used for changing ports during operation and such.
      *
      * Does NOT start the server. Must call {@link #start()} on the returned server.
      *
@@ -208,20 +208,20 @@ public class SocketController implements RouterApp {
         return server;
     }
 
-    /** Handles one connected client. */
+    /** <p>Handles one connected client. */
     private class Handler implements Runnable {
-        /** The client's socket. */
+        /** <p>The client's socket. */
         private final Socket s;
 
         /**
-         * Wraps one accepted socket, whose stream this handler drains.
+         * <p>Wraps one accepted socket, whose stream this handler drains.
          *
          * @param skt the client's socket
          */
         public Handler(Socket skt) { s = skt; }
 
         /**
-         * Reads and discards input from the socket until it closes, then deregisters it.
+         * <p>Reads and discards input from the socket until it closes, then deregisters it.
          */
         @Override
         public void run() {
@@ -246,7 +246,7 @@ public class SocketController implements RouterApp {
     }
 
     /**
-     * Stop it
+     * <p>Stop it
      */
     private synchronized void stopServer() {
         try {
@@ -267,7 +267,7 @@ public class SocketController implements RouterApp {
         }
     }
 
-    /** Closes the control socket and the clients. */
+    /** <p>Closes the control socket and the clients. */
     private synchronized void stop() {
         _conf.writeConfFile();
         _secMan.stopTimedEvents();

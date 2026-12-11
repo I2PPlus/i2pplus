@@ -7,7 +7,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.router.web.HelperBase;
 
 /**
- * The new user wizard.
+ * <p>The new user wizard.
  * <p>
  * This bean has SESSION scope so the results may be retrieved.
  * All necessary methods are synchronized.
@@ -17,37 +17,37 @@ import net.i2p.router.web.HelperBase;
 public class WizardHelper extends HelperBase {
 
     /**
-     * A session-scoped bean with no test run yet: the listener, the runner and the cached
+     * <p>A session-scoped bean with no test run yet: the listener, the runner and the cached
      * status are all filled in as the bandwidth test runs.
      */
     public WizardHelper() {}
 
     /**
-     * Session property recording that the welcome wizard already ran.
+     * <p>Session property recording that the welcome wizard already ran.
      */
     public static final String PROP_COMPLETE = "routerconsole.welcomeWizardComplete";
     /**
-     * Fraction of the measured bandwidth applied to the limiter settings.
+     * <p>Fraction of the measured bandwidth applied to the limiter settings.
      */
     public static final float BW_SCALE = 0.75f; // scale bw test results by this for limiter settings
-    /** Smallest download bandwidth the wizard accepts, in KBps. */
+    /** <p>Smallest download bandwidth the wizard accepts, in KBps. */
     private static final float MIN_DOWN_BW = 32.0f; // KBps
-    /** Smallest upload bandwidth the wizard accepts, in KBps. */
+    /** <p>Smallest upload bandwidth the wizard accepts, in KBps. */
     private static final float MIN_UP_BW = 12.0f;
-    /** The bandwidth test runner, a singleton under the hood. */
+    /** <p>The bandwidth test runner, a singleton under the hood. */
     private MLabRunner _mlab; // session scope, but it's an underlying singleton
 
-    /** Listener recording the test results, session scope. */
+    /** <p>Listener recording the test results, session scope. */
     private TestListener _listener;
-    /** The test running now, null if none. */
+    /** <p>The test running now, null if none. */
     private MLabRunner.ToolRun _runner;
-    /** Status text of the last test. */
+    /** <p>Status text of the last test. */
     private String _lastTestStatus;
-    /** Number of tests run so far. */
+    /** <p>Number of tests run so far. */
     private int _lastTestCount;
 
     /**
-     * Overriden to only do this once.
+     * <p>Overriden to only do this once.
      */
     @Override
     public void setContextId(String contextId) {
@@ -58,30 +58,30 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Record that the setup wizard has been finished, so it is not shown again.
+     * <p>Record that the setup wizard has been finished, so it is not shown again.
      */
     public void complete() {_context.router().saveConfig(PROP_COMPLETE, "true");}
     /**
-     * Whether the NDT bandwidth test listener reports the test as finished.
+     * <p>Whether the NDT bandwidth test listener reports the test as finished.
      *
      * @return whether n d t complete
      */
     public synchronized boolean isNDTComplete() {return _listener != null && _listener.isComplete();}
     /**
-     * Whether the NDT bandwidth test is in progress.
+     * <p>Whether the NDT bandwidth test is in progress.
      *
      * @return whether n d t running
      */
     public synchronized boolean isNDTRunning() {return _listener != null && !_listener.isComplete();}
     /**
-     * Whether the NDT bandwidth test completed and moved any bandwidth in both directions.
+     * <p>Whether the NDT bandwidth test completed and moved any bandwidth in both directions.
      *
      * @return whether n d t successful
      */
     public synchronized boolean isNDTSuccessful() {return isNDTComplete() && getUpBandwidth() > 0 && getDownBandwidth() > 0;}
 
     /**
-     * Return the current NDT bandwidth test status.
+     * <p>Return the current NDT bandwidth test status.
      *
      * @return HTML-escaped status string or ""
      */
@@ -117,7 +117,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Return the NDT test completion status.
+     * <p>Return the NDT test completion status.
      *
      * @return HTML-escaped status string or ""
      */
@@ -131,7 +131,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Return detailed NDT test status information.
+     * <p>Return detailed NDT test status information.
      *
      * @return HTML-escaped status string or ""
      */
@@ -145,21 +145,21 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Return the measured upload bandwidth.
+     * <p>Return the measured upload bandwidth.
      *
      * @return bytes per second or 0
      */
     public long getUpBandwidth() {return getLongResult("up");}
 
     /**
-     * Return the measured download bandwidth.
+     * <p>Return the measured download bandwidth.
      *
      * @return bytes per second or 0
      */
     public long getDownBandwidth() {return getLongResult("down");}
 
     /**
-     * Return the NDT test server location.
+     * <p>Return the NDT test server location.
      *
      * @return HTML-escaped location or ""
      */
@@ -175,7 +175,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Reads a numeric result of the last test.
+     * <p>Reads a numeric result of the last test.
      *
      * @param key the result name
      * @return the value, zero if absent
@@ -192,7 +192,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Reads a text result of the last test.
+     * <p>Reads a text result of the last test.
      *
      * @param key the result name
      * @return the value, null if absent
@@ -206,7 +206,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * To populate form with.
+     * <p>To populate form with.
      * Uses the test result if available, else the current setting
      * Adapted from {@link ConfigNetHelper}.
      * @return the inbound bandwidth limit in decimal KB/sec, rounded to an integer
@@ -220,7 +220,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * To populate form with.
+     * <p>To populate form with.
      * Uses the test result if available, else the current setting
      * Adapted from ConfigNetHelper.
      * @return the outbound bandwidth limit in decimal KB/sec, rounded to an integer
@@ -234,7 +234,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Copied from ConfigNetHelper.
+     * <p>Copied from ConfigNetHelper.
      * @return the inbound burst rate in bits per second and the per-month maximum
      */
     public String getInboundBurstRateBits() {
@@ -242,7 +242,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Copied from ConfigNetHelper.
+     * <p>Copied from ConfigNetHelper.
      * @return the outbound burst rate in bits per second and the per-month maximum
      */
     public String getOutboundBurstRateBits() {
@@ -250,13 +250,13 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Copied from ConfigNetHelper.
+     * <p>Copied from ConfigNetHelper.
      * @return the shared bandwidth in bits per second and the per-month maximum
      */
     public String getShareRateBits() {return kbytesToBits(getShareBandwidth());}
 
     /**
-     * Copied from ConfigNetHelper.
+     * <p>Copied from ConfigNetHelper.
      * @param kbytes the bandwidth in KB/sec, where 1 KB is 1024 bytes
      * @return the rate in bits per second, plus the per-month byte maximum
      */
@@ -267,7 +267,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Adapted from ConfigNetHelper.
+     * <p>Adapted from ConfigNetHelper.
      * @return in binary KBytes per second
      */
     public int getShareBandwidth() {
@@ -285,7 +285,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Start the test. Called from the Handler.
+     * <p>Start the test. Called from the Handler.
      * @return whether the test was started; false if one is already running
      */
     synchronized boolean startNDT() {
@@ -304,7 +304,7 @@ public class WizardHelper extends HelperBase {
     }
 
     /**
-     * Cancel the test. Called from the Handler.
+     * <p>Cancel the test. Called from the Handler.
      * @return whether a running test was cancelled
      */
     synchronized boolean cancelNDT() {
@@ -317,48 +317,48 @@ public class WizardHelper extends HelperBase {
         return rv;
     }
 
-    /** Test results. */
+    /** <p>Test results. */
     private static class TestListener implements MLabRunner.ToolListener {
-        /** Receives the setup wizard's speed test results. */
+        /** <p>Receives the setup wizard's speed test results. */
         private TestListener() {}
-        /** Summary line of the finished test. */
+        /** <p>Summary line of the finished test. */
         private String _summary;
-        /** Detail text of the finished test. */
+        /** <p>Detail text of the finished test. */
         private String _detail;
-        /** The raw results of the finished test, by name. */
+        /** <p>The raw results of the finished test, by name. */
         private Map<String, Object> _results;
         /**
-         * Store the progress line the speed test reports.
+         * <p>Store the progress line the speed test reports.
          */
         public synchronized void reportSummary(String str) {_summary = str;}
         /**
-         * Store the detail text the speed test reports.
+         * <p>Store the detail text the speed test reports.
          */
         public synchronized void reportDetail(String str) {_detail = str;}
         /**
-         * Store the final results, marking the run finished.
+         * <p>Store the final results, marking the run finished.
          */
         public synchronized void complete(Map<String, Object> results) {_results = results;}
         /**
-         * Whether the wizard finished.
+         * <p>Whether the wizard finished.
          *
          * @return whether the run has finished and stored its results
          */
         public synchronized boolean isComplete() {return _results != null;}
         /**
-         * One-line wizard result.
+         * <p>One-line wizard result.
          *
          * @return the progress line reported by the test, or null before it starts
          */
         public synchronized String getSummary() {return _summary;}
         /**
-         * Detailed wizard result.
+         * <p>Detailed wizard result.
          *
          * @return the detail text reported by the test, or null before it starts
          */
         public synchronized String getDetail() {return _detail;}
         /**
-         * Wizard results as a map.
+         * <p>Wizard results as a map.
          *
          * @return the result map, or null until the run completes
          */

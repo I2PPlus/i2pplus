@@ -9,7 +9,7 @@ import net.i2p.stat.Rate;
 import org.junit.Test;
 
 /**
- * Tests for {@link GraphListener}'s ledger and backfill decision helpers.
+ * <p>Tests for {@link GraphListener}'s ledger and backfill decision helpers.
  *
  * <p>Two rules carry the whole ledger. The baseline makes drift a delta, because
  * {@link Rate#getCoalesceCount} counts from the Rate's construction and a stat
@@ -27,13 +27,13 @@ import org.junit.Test;
  */
 public class GraphListenerLedgerDecisionTest {
 
-    /** A period short enough that {@code period - SLACK} is negative: always due. */
+    /** <p>A period short enough that {@code period - SLACK} is negative: always due. */
     private static final long ALWAYS_DUE_PERIOD = 1;
-    /** A representative 60s graph period. */
+    /** <p>A representative 60s graph period. */
     private static final long PERIOD = 60_000L;
 
     /**
-     * Build a rate that has actually coalesced, so its retained-sample ring holds real
+     * <p>Build a rate that has actually coalesced, so its retained-sample ring holds real
      * {@link Rate.CoalescedSample} instances oldest first.
      *
      * @param coalesces how many successful coalesces to perform
@@ -51,7 +51,7 @@ public class GraphListenerLedgerDecisionTest {
     ///////////// toArchiveSecondMs
 
     /**
-     * RRD stores one value per whole second and rejects a timestamp that is not
+     * <p>RRD stores one value per whole second and rejects a timestamp that is not
      * strictly newer than the last one stored, so the skip rule has to be applied at
      * second granularity. Millisecond granularity would let a sample 999ms into an
      * already-covered step look newer than it is and be attempted, and then be
@@ -66,7 +66,7 @@ public class GraphListenerLedgerDecisionTest {
         assertEquals(60_000L, GraphListener.toArchiveSecondMs(60_999L));
     }
 
-    /** Truncation goes down, never up: a later instant must never look earlier. */
+    /** <p>Truncation goes down, never up: a later instant must never look earlier. */
     @Test
     public void testTruncationNeverRoundsUp() {
         for (long ts = 0; ts < 5000; ts += 137) {
@@ -76,7 +76,7 @@ public class GraphListenerLedgerDecisionTest {
 
     ///////////// recoverable
 
-    /** Nothing retained means nothing to recover: the drift is permanent. */
+    /** <p>Nothing retained means nothing to recover: the drift is permanent. */
     @Test
     public void testNothingRetainedIsUnrecoverable() {
         assertFalse(GraphListener.recoverable(0, null));
@@ -84,7 +84,7 @@ public class GraphListenerLedgerDecisionTest {
     }
 
     /**
-     * The boundary that matters: a retained sample in a step the listener already
+     * <p>The boundary that matters: a retained sample in a step the listener already
      * stored is not recoverable work, and one in a later step is. Everything after the
      * ring's last remembered step is gone for good.
      */
@@ -104,7 +104,7 @@ public class GraphListenerLedgerDecisionTest {
     }
 
     /**
-     * A retained sample in the very step the listener last stored is not new work,
+     * <p>A retained sample in the very step the listener last stored is not new work,
      * even though its raw millisecond stamp is larger: the archive holds one value per
      * step and the newer one is the correct value to keep.
      */
@@ -122,7 +122,7 @@ public class GraphListenerLedgerDecisionTest {
     ///////////// sampleValue
 
     /**
-     * A period with no events records zero rather than dividing by nothing, which is
+     * <p>A period with no events records zero rather than dividing by nothing, which is
      * the value the live path has always stored and which a backfilled step has to
      * match or the trace gains a spike.
      */
@@ -133,7 +133,7 @@ public class GraphListenerLedgerDecisionTest {
     }
 
     /**
-     * A rate-style stat stores the average over its events; an event-counter stat,
+     * <p>A rate-style stat stores the average over its events; an event-counter stat,
      * whose total always equals its event count, stores the count itself, because
      * dividing those would give a flat 1.0 line.
      */
@@ -144,7 +144,7 @@ public class GraphListenerLedgerDecisionTest {
         assertEquals(1d, GraphListener.sampleValue(1d, 1), 0d);
     }
 
-    /** The live and backfill paths must not disagree about what a period looks like. */
+    /** <p>The live and backfill paths must not disagree about what a period looks like. */
     @Test
     public void testEventCountIsNotAValidValue() {
         // zero is the only stored value for an empty period, whatever the total was
@@ -154,7 +154,7 @@ public class GraphListenerLedgerDecisionTest {
     ///////////// ledger baselines
 
     /**
-     * The attach-time baseline is what stops a pre-attach history from reading as
+     * <p>The attach-time baseline is what stops a pre-attach history from reading as
      * drift. A rate that coalesced 40 times before any listener existed must show a
      * delta of zero to the listener that attaches next, not 40 lost steps.
      */
@@ -174,7 +174,7 @@ public class GraphListenerLedgerDecisionTest {
     }
 
     /**
-     * The recovery window is bounded by the ring, which is why drift beyond it is
+     * <p>The recovery window is bounded by the ring, which is why drift beyond it is
      * permanent loss rather than something to keep retrying: the eighth sample is the
      * oldest a later backfill could ever reach.
      */

@@ -8,7 +8,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
- * The mailbox password, kept for one session as a salted PBKDF2 hash so the webmail
+ * <p>The mailbox password, kept for one session as a salted PBKDF2 hash so the webmail
  * can ask the operator to prove it again before it rewrites the settings that decide
  * where mail goes. This is not the credential the reconnects use - the session holds
  * that in the clear - it is the proof that whoever holds the session still knows it.
@@ -21,7 +21,7 @@ import net.i2p.data.DataHelper;
 class LocalPassword {
 
     /**
-     * PBKDF2 rounds per hash, deliberately high: this hash is the only thing between a
+     * <p>PBKDF2 rounds per hash, deliberately high: this hash is the only thing between a
      * session id somebody else got hold of and a rewrite of the mail endpoint. It is
      * paid once per login and once per settings save, not per request. A million
      * rounds of HMAC-SHA256 is order half a second on a router-class core.
@@ -29,26 +29,26 @@ class LocalPassword {
     static final int ITERATIONS = 1000000;
 
     /**
-     * Length of the derived key, in bits.
+     * <p>Length of the derived key, in bits.
      */
     static final int KEY_BITS = 256;
 
     /**
-     * The salt the key was derived with, as hex.
+     * <p>The salt the key was derived with, as hex.
      */
     private final String _salt;
     /**
-     * The derived key, as hex, never null or empty.
+     * <p>The derived key, as hex, never null or empty.
      */
     private final String _key;
     /**
-     * The rounds the key was derived with, kept so a later change to ITERATIONS does
+     * <p>The rounds the key was derived with, kept so a later change to ITERATIONS does
      * not invalidate a session that is already signed in.
      */
     private final int _iterations;
 
     /**
-     * A password's derived key, as read back from the session store.
+     * <p>A password's derived key, as read back from the session store.
      *
      * @param salt the salt the key was derived with, as hex
      * @param key the derived key, as hex
@@ -61,7 +61,7 @@ class LocalPassword {
     }
 
     /**
-     * A salt for a new session: 64 bits from the router's RNG, as hex.
+     * <p>A salt for a new session: 64 bits from the router's RNG, as hex.
      *
      * @return the salt, never null
      */
@@ -70,7 +70,7 @@ class LocalPassword {
     }
 
     /**
-     * Derive the hash for a password at the current cost.
+     * <p>Derive the hash for a password at the current cost.
      *
      * @param password the password to derive from
      * @param salt the salt to derive with
@@ -82,7 +82,7 @@ class LocalPassword {
     }
 
     /**
-     * Derive the hash for a password, with the rounds named so a caller checking the
+     * <p>Derive the hash for a password, with the rounds named so a caller checking the
      * logic need not pay for the protection.
      *
      * @param password the password to derive from, null or empty meaning nothing to
@@ -100,7 +100,7 @@ class LocalPassword {
     }
 
     /**
-     * Whether a password offered now is the one this hash was derived from.
+     * <p>Whether a password offered now is the one this hash was derived from.
      *
      * @param password the password offered, null or empty meaning nothing was offered
      * @return true only if it derives to the stored key; a derivation that fails here
@@ -115,7 +115,7 @@ class LocalPassword {
     }
 
     /**
-     * Derive the hex key for a password.
+     * <p>Derive the hex key for a password.
      *
      * @param password the password to derive from
      * @param salt the salt to derive with

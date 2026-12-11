@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the sizing accessors and the run-time cap setter.
+ * <p>Tests for the sizing accessors and the run-time cap setter.
  *
  * @since 0.9.71+
  */
@@ -34,14 +34,14 @@ public class DecayingFilterSizingTest {
             set.stopDecaying();
     }
 
-    /** The filter must report the exponent and memory it was built with. */
+    /** <p>The filter must report the exponent and memory it was built with. */
     @Test
     public void testFilterReportsItsSize() {
         assertEquals(23, filter.getM());
         assertEquals(1L << 21, filter.getMemoryBytes());
     }
 
-    /** A larger exponent must report proportionally more memory. */
+    /** <p>A larger exponent must report proportionally more memory. */
     @Test
     public void testMemoryScalesWithM() {
         DecayingBloomFilter big = new DecayingBloomFilter(ctx, 60 * 1000, 16, "Big", 25);
@@ -53,14 +53,14 @@ public class DecayingFilterSizingTest {
         }
     }
 
-    /** A set keeps no bit array, so it reports no exponent and no memory. */
+    /** <p>A set keeps no bit array, so it reports no exponent and no memory. */
     @Test
     public void testSetHasNoBitArray() {
         assertEquals(0, set.getM());
         assertEquals(0L, set.getMemoryBytes());
     }
 
-    /** The window count starts at zero and has no meaning before a decay. */
+    /** <p>The window count starts at zero and has no meaning before a decay. */
     @Test
     public void testWindowCountStartsEmpty() {
         assertEquals(0, filter.getLastWindowCount());
@@ -69,7 +69,7 @@ public class DecayingFilterSizingTest {
                      0, filter.getLastWindowCount());
     }
 
-    /** The cap must be settable and readable while running. */
+    /** <p>The cap must be settable and readable while running. */
     @Test
     public void testSetMaxEntries() {
         assertEquals(DecayingHashSet.DEFAULT_MAX_ENTRIES, set.getMaxEntries());
@@ -79,7 +79,7 @@ public class DecayingFilterSizingTest {
         assertEquals(7000, set.getMaxEntries());
     }
 
-    /** A non-positive cap is refused rather than silently disabling the bound. */
+    /** <p>A non-positive cap is refused rather than silently disabling the bound. */
     @Test
     public void testSetMaxEntriesRejectsNonPositive() {
         for (int bad : new int[]{ 0, -1, Integer.MIN_VALUE }) {
@@ -94,7 +94,7 @@ public class DecayingFilterSizingTest {
                      DecayingHashSet.DEFAULT_MAX_ENTRIES, set.getMaxEntries());
     }
 
-    /** The constructor must also refuse a non-positive cap. */
+    /** <p>The constructor must also refuse a non-positive cap. */
     @Test
     public void testConstructorRejectsNonPositiveCap() {
         try {
@@ -106,7 +106,7 @@ public class DecayingFilterSizingTest {
     }
 
     /**
-     * A lowered cap must bound growth immediately. The default cap is only a
+     * <p>A lowered cap must bound growth immediately. The default cap is only a
      * backstop and waits for the scheduled decay, so it cannot bound anything
      * within one interval; a cap set through {@link DecayingHashSet#setMaxEntries(int)} is
      * enforced at once because the caller has declared memory to be the harder
@@ -126,7 +126,7 @@ public class DecayingFilterSizingTest {
     }
 
     /**
-     * The default cap must stay soft, so a fresh set is allowed to grow past
+     * <p>The default cap must stay soft, so a fresh set is allowed to grow past
      * it within the first interval rather than retiring live entries.
      */
     @Test
@@ -146,7 +146,7 @@ public class DecayingFilterSizingTest {
         }
     }
 
-    /** Reported memory must track occupancy at the measured per-entry cost. */
+    /** <p>Reported memory must track occupancy at the measured per-entry cost. */
     @Test
     public void testEstimatedMemoryTracksOccupancy() {
         assertEquals(0L, set.getEstimatedMemoryBytes());

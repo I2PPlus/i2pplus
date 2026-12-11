@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.Properties;
 
 /**
- * Class to represent various constants used for graphing. No methods are specified.
+ * <p>Class to represent various constants used for graphing. No methods are specified.
  *
  * <p>The fonts settings can be changed use some on the following properties, sorted by increased
  * priority.
@@ -39,227 +39,228 @@ import java.util.Properties;
  * /rrd4jfonts.properties</code> in the classpath.
  */
 public interface RrdGraphConstants {
-    /** Default graph starting time */
+    /** <p>Default graph starting time */
     String DEFAULT_START = "end-1d";
 
-    /** Default graph ending time */
+    /** <p>Default graph ending time */
     String DEFAULT_END = "now";
 
-    /** HH:mm time format */
+    /** <p>HH:mm time format */
     String HH_MM = "HH:mm";
 
-    /** Constant to represent second */
+    /** <p>Constant to represent second */
     int SECOND = Calendar.SECOND;
 
-    /** Constant to represent minute */
+    /** <p>Constant to represent minute */
     int MINUTE = Calendar.MINUTE;
 
-    /** Constant to represent hour */
+    /** <p>Constant to represent hour */
     int HOUR = Calendar.HOUR_OF_DAY;
 
-    /** Constant to represent day */
+    /** <p>Constant to represent day */
     int DAY = Calendar.DAY_OF_MONTH;
 
-    /** Constant to represent week */
+    /** <p>Constant to represent week */
     int WEEK = Calendar.WEEK_OF_YEAR;
 
-    /** Constant to represent month */
+    /** <p>Constant to represent month */
     int MONTH = Calendar.MONTH;
 
-    /** Constant to represent year */
+    /** <p>Constant to represent year */
     int YEAR = Calendar.YEAR;
 
-    /** Constant to represent Monday */
+    /** <p>Constant to represent Monday */
     int MONDAY = Calendar.MONDAY;
 
-    /** Constant to represent Tuesday */
+    /** <p>Constant to represent Tuesday */
     int TUESDAY = Calendar.TUESDAY;
 
-    /** Constant to represent Wednesday */
+    /** <p>Constant to represent Wednesday */
     int WEDNESDAY = Calendar.WEDNESDAY;
 
-    /** Constant to represent Thursday */
+    /** <p>Constant to represent Thursday */
     int THURSDAY = Calendar.THURSDAY;
 
-    /** Constant to represent Friday */
+    /** <p>Constant to represent Friday */
     int FRIDAY = Calendar.FRIDAY;
 
-    /** Constant to represent Saturday */
+    /** <p>Constant to represent Saturday */
     int SATURDAY = Calendar.SATURDAY;
 
-    /** Constant to represent Sunday */
+    /** <p>Constant to represent Sunday */
     int SUNDAY = Calendar.SUNDAY;
 
-    /** Index of the canvas color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the canvas color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_CANVAS = 0;
 
-    /** Index of the background color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the background color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_BACK = 1;
 
     /**
-     * Index of the top-left graph shade color. Used in {@link RrdGraphDef#setColor(int,
+     * <p>Index of the top-left graph shade color. Used in {@link RrdGraphDef#setColor(int,
      * java.awt.Paint)}
      */
     int COLOR_SHADEA = 2;
 
     /**
-     * Index of the bottom-right graph shade color. Used in {@link RrdGraphDef#setColor(int,
+     * <p>Index of the bottom-right graph shade color. Used in {@link RrdGraphDef#setColor(int,
      * java.awt.Paint)}
      */
     int COLOR_SHADEB = 3;
 
-    /** Index of the minor grid color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the minor grid color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_GRID = 4;
 
-    /** Index of the major grid color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the major grid color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_MGRID = 5;
 
-    /** Index of the font color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the font color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_FONT = 6;
 
-    /** Index of the frame color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the frame color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_FRAME = 7;
 
-    /** Index of the arrow color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the arrow color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_ARROW = 8;
 
-    /** Index of the x-axis color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the x-axis color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_XAXIS = 9;
 
-    /** Index of the yaxis color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
+    /** <p>Index of the yaxis color. Used in {@link RrdGraphDef#setColor(int, java.awt.Paint)} */
     int COLOR_YAXIS = 10;
 
 
 
-    /** Default first day of the week (obtained from the default locale) */
+    /** <p>Default first day of the week (obtained from the default locale) */
     int FIRST_DAY_OF_WEEK = Calendar.getInstance(Locale.getDefault()).getFirstDayOfWeek();
 
-    /** Default graph canvas color */
+    /** <p>Default graph canvas color */
     Color DEFAULT_CANVAS_COLOR = Color.WHITE;
 
-    /** Default graph background color */
+    /** <p>Default graph background color */
     Color DEFAULT_BACK_COLOR = new Color(245, 245, 245);
 
-    /** Default top-left graph shade color */
+    /** <p>Default top-left graph shade color */
     Color DEFAULT_SHADEA_COLOR = new Color(200, 200, 200);
 
-    /** Default bottom-right graph shade color */
+    /** <p>Default bottom-right graph shade color */
     Color DEFAULT_SHADEB_COLOR = new Color(150, 150, 150);
 
-    /** Default minor grid color */
+    /** <p>Default minor grid color */
     Color DEFAULT_GRID_COLOR = new Color(171, 171, 171, 95);
 
-    /** Default major grid color */
+    /** <p>Default major grid color */
     Color DEFAULT_MGRID_COLOR = new Color(255, 91, 91, 95);
 
-    /** Default font color */
+    /** <p>Default font color */
     Color DEFAULT_FONT_COLOR = Color.BLACK;
 
-    /** Default frame color */
+    /** <p>Default frame color */
     Color DEFAULT_FRAME_COLOR = Color.BLACK;
 
-    /** Default arrow color */
+    /** <p>Default arrow color */
     Color DEFAULT_ARROW_COLOR = new Color(0, 0, 0, 0);
 
-    /** Default x-axis color */
+    /** <p>Default x-axis color */
     Color DEFAULT_XAXIS_COLOR = new Color(51, 51, 63, 255);
 
-    /** Default x-axis color */
+    /** <p>Default x-axis color */
     Color DEFAULT_YAXIS_COLOR = new Color(51, 51, 63, 255);
 
-    /** An transparent color */
+    /** <p>An transparent color */
     Color BLIND_COLOR = new Color(0, 0, 0, 0);
 
-    /** Constant to represent left alignment marker */
+    /** <p>Constant to represent left alignment marker */
     @Deprecated String ALIGN_LEFT_MARKER = Markers.ALIGN_LEFT_MARKER.marker;
 
-    /** Constant to represent left alignment marker, without new line */
+    /** <p>Constant to represent left alignment marker, without new line */
     @Deprecated String ALIGN_LEFTNONL_MARKER = Markers.ALIGN_LEFTNONL_MARKER.marker;
 
-    /** Constant to represent centered alignment marker */
+    /** <p>Constant to represent centered alignment marker */
     @Deprecated String ALIGN_CENTER_MARKER = Markers.ALIGN_CENTER_MARKER.marker;
 
-    /** Constant to represent right alignment marker */
+    /** <p>Constant to represent right alignment marker */
     @Deprecated String ALIGN_RIGHT_MARKER = Markers.ALIGN_RIGHT_MARKER.marker;
 
-    /** Constant to represent justified alignment marker */
+    /** <p>Constant to represent justified alignment marker */
     @Deprecated String ALIGN_JUSTIFIED_MARKER = Markers.ALIGN_JUSTIFIED_MARKER.marker;
 
-    /** Constant to represent "glue" marker */
+    /** <p>Constant to represent "glue" marker */
     @Deprecated String GLUE_MARKER = Markers.GLUE_MARKER.marker;
 
-    /** Constant to represent vertical spacing marker */
+    /** <p>Constant to represent vertical spacing marker */
     @Deprecated String VERTICAL_SPACING_MARKER = Markers.VERTICAL_SPACING_MARKER.marker;
 
-    /** Constant to represent no justification markers */
+    /** <p>Constant to represent no justification markers */
     @Deprecated String NO_JUSTIFICATION_MARKER = Markers.NO_JUSTIFICATION_MARKER.marker;
 
-    /** Constant to represent in-memory image name */
+    /** <p>Constant to represent in-memory image name */
     String IN_MEMORY_IMAGE = "-";
 
-    /** Default units length */
+    /** <p>Default units length */
     int DEFAULT_UNITS_LENGTH = 9;
 
-    /** Default graph width */
+    /** <p>Default graph width */
     int DEFAULT_WIDTH = 400;
 
-    /** Default graph height */
+    /** <p>Default graph height */
     int DEFAULT_HEIGHT = 100;
 
-    /** Default image format */
+    /** <p>Default image format */
     String DEFAULT_IMAGE_FORMAT = "gif";
 
-    /** Default image quality, used only for jpeg graphs */
+    /** <p>Default image quality, used only for jpeg graphs */
     float DEFAULT_IMAGE_QUALITY = 0.8F; // only for jpegs, not used for png/gif
 
-    /** Default value base */
+    /** <p>Default value base */
     double DEFAULT_BASE = 1000;
 
     /**
-     * The file that contains font configuration searched in the class path. The default value is
+     * <p>The file that contains font configuration searched in the class path. The default value is
      * <code>/rrd4jfonts.properties</code>
      */
     String PROPERTYFONTSPROPERTIES = "org.rrd4j.fonts.properties";
 
-    /** A possible URL to a configuration file. */
+    /** <p>A possible URL to a configuration file. */
     String PROPERTYFONTSURL = "org.rrd4j.fonts.properties.url";
 
     /**
-     * The name of the plain font, used to define the {@link #DEFAULT_SMALL_FONT} and the {@link
+     * <p>The name of the plain font, used to define the {@link #DEFAULT_SMALL_FONT} and the {@link
      * RrdGraphDef#GATOR_FONT}. To be found in the classpath.
      */
     String PROPERTYFONTPLAIN = "org.rrd4j.font.plain";
 
     /**
+     * <p>
      * The name of the bold font, used to define the {@link #DEFAULT_LARGE_FONT}. To be found in the
      * classpath.
      */
     String PROPERTYFONTBOLD = "org.rrd4j.font.bold";
 
     /**
-     * A URL to the plain font, used to define the {@link #DEFAULT_SMALL_FONT} and the {@link
+     * <p>A URL to the plain font, used to define the {@link #DEFAULT_SMALL_FONT} and the {@link
      * RrdGraphDef#GATOR_FONT}.
      */
     String PROPERTYFONTPLAINURL = "org.rrd4j.font.plain.url";
 
-    /** A URL to the bold font, used to define the {@link #DEFAULT_LARGE_FONT}. */
+    /** <p>A URL to the bold font, used to define the {@link #DEFAULT_LARGE_FONT}. */
     String PROPERTYFONTBOLDURL = "org.rrd4j.font.bold.url";
 
     /**
-     * Font constructor, to use embedded fonts. Not really useful outside internal use for RRD4J.
+     * <p>Font constructor, to use embedded fonts. Not really useful outside internal use for RRD4J.
      */
     class FontConstructor {
-        /** Contents of the font properties file */
+        /** <p>Contents of the font properties file */
         private static final Properties fileProps = new Properties();
 
         static {
             refreshConf();
         }
 
-        /** Utility class, not intended for instantiation. */
+        /** <p>Utility class, not intended for instantiation. */
         private FontConstructor() {}
 
-        /** Used for tests */
+        /** <p>Used for tests */
         static void refreshConf() {
             fileProps.clear();
             Optional.ofNullable(
@@ -298,7 +299,7 @@ public interface RrdGraphConstants {
         }
 
         /**
-         * Return the default RRD4J's default font for the given strength
+         * <p>Return the default RRD4J's default font for the given strength
          *
          * @param type {@link java.awt.Font#BOLD} for a bold fond, any other value return plain
          *             style.
@@ -310,66 +311,66 @@ public interface RrdGraphConstants {
         }
     }
 
-    /** Default graph small font */
+    /** <p>Default graph small font */
     Font DEFAULT_SMALL_FONT = FontConstructor.getFont(Font.PLAIN, 10);
 
-    /** Default graph large font */
+    /** <p>Default graph large font */
     Font DEFAULT_LARGE_FONT = FontConstructor.getFont(Font.BOLD, 12);
 
-    /** Font for the Gator */
+    /** <p>Font for the Gator */
     Font GATOR_FONT = FontConstructor.getFont(Font.PLAIN, 9);
 
-    /** Used internally */
+    /** <p>Used internally */
     double LEGEND_LEADING = 1.2; // chars
 
-    /** Used internally */
+    /** <p>Used internally */
     double LEGEND_LEADING_SMALL = 0.7; // chars
 
-    /** Used internally */
+    /** <p>Used internally */
     double LEGEND_BOX_SPACE = 1.2; // chars
 
-    /** Used internally */
+    /** <p>Used internally */
     double LEGEND_BOX = 0.7; // chars
 
-    /** Used internally */
+    /** <p>Used internally */
     int LEGEND_INTERSPACING = 2; // chars
 
-    /** Used internally */
+    /** <p>Used internally */
     int PADDING_LEFT = 0; // pix
 
-    /** Used internally */
+    /** <p>Used internally */
     int PADDING_TOP = 5; // pix
 
-    /** Used internally */
+    /** <p>Used internally */
     int PADDING_TITLE = 7; // pix
 
-    /** Used internally */
+    /** <p>Used internally */
     int PADDING_RIGHT = 20; // pix
 
-    /** Used internally */
+    /** <p>Used internally */
     int PADDING_PLOT = 2; // chars
 
-    /** Used internally */
+    /** <p>Used internally */
     double PADDING_LEGEND = 2.1; // chars
 
-    /** Used internally */
+    /** <p>Used internally */
     int PADDING_BOTTOM = 6; // pix
 
-    /** Used internally */
+    /** <p>Used internally */
     int PADDING_VLABEL = 8; // pix
 
-    /** Stroke used to draw grid */
+    /** <p>Stroke used to draw grid */
     Stroke GRID_STROKE = new BasicStroke(1);
 
     /**
-     * Ink length of one dot in a series line, in device pixels.
+     * <p>Ink length of one dot in a series line, in device pixels.
      *
      * @since 0.9.71
      */
     float SERIES_DOT = 1f;
 
     /**
-     * The stroke a plotted series is drawn with.
+     * <p>The stroke a plotted series is drawn with.
      *
      * <p>A graph carrying more than one series draws dotted; a graph with a single series
      * draws solid. Dots are what separate two overlapping series, and a lone series has
@@ -414,7 +415,7 @@ public interface RrdGraphConstants {
     }
 
     /**
-     * The stroke a gridline is drawn with.
+     * <p>The stroke a gridline is drawn with.
      *
      * <p>A zero dot length is a theme asking for solid gridlines, which is what they have
      * always been; anything else is a dot-and-gap pattern, with the gap raised to
@@ -438,7 +439,7 @@ public interface RrdGraphConstants {
     }
 
     /**
-     * The smallest gap that keeps consecutive dots from touching at the given stroke width.
+     * <p>The smallest gap that keeps consecutive dots from touching at the given stroke width.
      *
      * <p>A round cap extends each dash by half the width on both ends, so one dot lays down
      * {@code dot + width} of ink. Dots stay separate while the period exceeds that, which
@@ -455,7 +456,7 @@ public interface RrdGraphConstants {
     }
 
     /**
-     * As {@link #seriesStroke(int, float, float, float)}, at the default dot length and a
+     * <p>As {@link #seriesStroke(int, float, float, float)}, at the default dot length and a
      * derived gap.
      *
      * @param seriesCount how many independently plotted series the graph carries
@@ -468,7 +469,7 @@ public interface RrdGraphConstants {
     }
 
     /**
-     * As {@link #seriesStroke(int, float, float)}, at the default dot length.
+     * <p>As {@link #seriesStroke(int, float, float)}, at the default dot length.
      *
      * @param seriesCount how many independently plotted series the graph carries
      * @param width requested line width in pixels
@@ -479,53 +480,53 @@ public interface RrdGraphConstants {
     }
 
 
-    /** Stroke used to draw ticks */
+    /** <p>Stroke used to draw ticks */
     Stroke TICK_STROKE = new BasicStroke(0);
 
     /**
-     * Allowed font tag names which can be used in {@link
+     * <p>Allowed font tag names which can be used in {@link
      * org.rrd4j.graph.RrdGraphDef#setFont(org.rrd4j.graph.RrdGraphConstants.FontTag,
      * java.awt.Font)} method
      */
     enum FontTag {
         /**
-         * Index of the default font. Used in {@link
+         * <p>Index of the default font. Used in {@link
          * org.rrd4j.graph.RrdGraphDef#setFont(org.rrd4j.graph.RrdGraphConstants.FontTag,
          * java.awt.Font)}
          */
         DEFAULT,
         /**
-         * Index of the title font. Used in {@link
+         * <p>Index of the title font. Used in {@link
          * org.rrd4j.graph.RrdGraphDef#setFont(org.rrd4j.graph.RrdGraphConstants.FontTag,
          * java.awt.Font)}
          */
         TITLE,
         /**
-         * Index of the axis label font. Used in {@link
+         * <p>Index of the axis label font. Used in {@link
          * org.rrd4j.graph.RrdGraphDef#setFont(org.rrd4j.graph.RrdGraphConstants.FontTag,
          * java.awt.Font)}
          */
         AXIS,
         /**
-         * Index of the vertical unit label font. Used in {@link
+         * <p>Index of the vertical unit label font. Used in {@link
          * org.rrd4j.graph.RrdGraphDef#setFont(org.rrd4j.graph.RrdGraphConstants.FontTag,
          * java.awt.Font)}
          */
         UNIT,
         /**
-         * Index of the graph legend font. Used in {@link
+         * <p>Index of the graph legend font. Used in {@link
          * org.rrd4j.graph.RrdGraphDef#setFont(org.rrd4j.graph.RrdGraphConstants.FontTag,
          * java.awt.Font)}
          */
         LEGEND,
         /**
-         * Index of the edge watermark font. Used in {@link
+         * <p>Index of the edge watermark font. Used in {@link
          * org.rrd4j.graph.RrdGraphDef#setFont(org.rrd4j.graph.RrdGraphConstants.FontTag,
          * java.awt.Font)}
          */
         WATERMARK;
         /**
-         * Records the font for this tag in the per-tag array.
+         * <p>Records the font for this tag in the per-tag array.
          * @param f the font to record for this tag, replacing any earlier entry
          * @param fonts the per-tag font array, indexed by each tag's ordinal
          */
@@ -534,7 +535,7 @@ public interface RrdGraphConstants {
             fonts[this.ordinal()] = f;
         }
         /**
-         * Reads back the font recorded for this tag.
+         * <p>Reads back the font recorded for this tag.
          * @param f unused, accepted only to mirror {@link #set(Font, Font[])}
          * @param fonts the per-tag font array, indexed by each tag's ordinal
          * @return the font recorded for this tag, or null if none was set
@@ -545,21 +546,21 @@ public interface RrdGraphConstants {
         }
     }
 
-    /** Default font tag */
+    /** <p>Default font tag */
     FontTag FONTTAG_DEFAULT = FontTag.DEFAULT;
 
-    /** Title font tag */
+    /** <p>Title font tag */
     FontTag FONTTAG_TITLE = FontTag.TITLE;
 
-    /** Axis font tag */
+    /** <p>Axis font tag */
     FontTag FONTTAG_AXIS = FontTag.AXIS;
 
-    /** Unit font tag */
+    /** <p>Unit font tag */
     FontTag FONTTAG_UNIT = FontTag.UNIT;
 
-    /** Legend font tag */
+    /** <p>Legend font tag */
     FontTag FONTTAG_LEGEND = FontTag.LEGEND;
 
-    /** Watermark font tag */
+    /** <p>Watermark font tag */
     FontTag FONTTAG_WATERMARK = FontTag.WATERMARK;
 }

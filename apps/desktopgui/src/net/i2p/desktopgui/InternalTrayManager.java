@@ -20,34 +20,34 @@ import net.i2p.util.Log;
 import net.i2p.util.Translate;
 
 /**
- * Tray manager for internal use with full router context access.
+ * <p>Tray manager for internal use with full router context access.
  * Provides comprehensive I2P management through system tray including
  * restart, shutdown, browser launch, and configuration options.
  * Requires {@code router.jar} for complete functionality.
  */
 class InternalTrayManager extends TrayManager {
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the tray menu. */
+    /** <p>Logger for the tray menu. */
     private final Log log;
-    /** The main application object. */
+    /** <p>The main application object. */
     private final Main _main;
-    /** Menu items of the tray popup. */
+    /** <p>Menu items of the tray popup. */
     private MenuItem _browserItem, _configItem, _restartItem, _stopItem,
                      _restartHardItem, _stopHardItem, _cancelItem;
-    /** Menu items of the Java menu bar. */
+    /** <p>Menu items of the Java menu bar. */
     private JMenuItem _jstatusItem, _jbrowserItem, _jconfigItem, _jrestartItem, _jstopItem,
                        _jrestartHardItem, _jstopHardItem, _jcancelItem;
 
-    /** True if the desktop console can be opened. */
+    /** <p>True if the desktop console can be opened. */
     private static final boolean CONSOLE_ENABLED = Desktop.isDesktopSupported() &&
                                                    Desktop.getDesktop().isSupported(Action.BROWSE);
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String CONSOLE_BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Create a new InternalTrayManager with full router context access.
+     * <p>Create a new InternalTrayManager with full router context access.
      *
      * @param ctx the router context
      * @param main the main application instance
@@ -61,7 +61,7 @@ class InternalTrayManager extends TrayManager {
     }
 
     /**
-     * Create the system tray icon and menu.
+     * <p>Create the system tray icon and menu.
      *
      * @since 0.9.53
      */
@@ -72,7 +72,7 @@ class InternalTrayManager extends TrayManager {
     }
 
     /**
-     * Build an AWT popup menu with router management controls.
+     * <p>Build an AWT popup menu with router management controls.
      *
      * @return the AWT popup menu
      */
@@ -233,7 +233,7 @@ class InternalTrayManager extends TrayManager {
     }
 
     /**
-     * Build a Swing popup menu with router management controls.
+     * <p>Build a Swing popup menu with router management controls.
      *
      * @return the Swing popup menu
      */
@@ -395,7 +395,7 @@ class InternalTrayManager extends TrayManager {
     }
 
     /**
-     * Update the menu.
+     * <p>Update the menu.
      * @since 0.9.26
      */
     protected synchronized void updateMenu() {
@@ -464,7 +464,7 @@ class InternalTrayManager extends TrayManager {
     }
 
     /**
-     * Configure whether the desktop GUI is enabled.
+     * <p>Configure whether the desktop GUI is enabled.
      *
      * @param enable true to enable, false to disable
      * @since 0.9.26 from removed gui/DesktopguiConfigurationFrame
@@ -481,7 +481,7 @@ class InternalTrayManager extends TrayManager {
     }
 
     /**
-     * Configure notification settings and save to router config.
+     * <p>Configure notification settings and save to router config.
      *
      * @param enable true to enable notifications, false to disable
      * @since 0.9.53
@@ -495,7 +495,7 @@ class InternalTrayManager extends TrayManager {
     }
 
     /**
-     * Build the console URL with info from the port mapper,
+     * <p>Build the console URL with info from the port mapper,
      * and launch the browser at it.
      *
      * Modified from I2PTunnelHTTPClientBase.

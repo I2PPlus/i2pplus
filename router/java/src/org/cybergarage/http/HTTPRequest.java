@@ -16,7 +16,7 @@ import java.net.SocketException;
 import java.util.StringTokenizer;
 import org.cybergarage.util.Debug;
 
-/** HTTP request message with method, URI, headers, and content body. */
+/** <p>HTTP request message with method, URI, headers, and content body. */
 public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
     //	Constructor
@@ -27,7 +27,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Parses an HTTP request from the given input stream.
+     * <p>Parses an HTTP request from the given input stream.
      *
      * @param in the stream supplying the raw request bytes
      */
@@ -36,7 +36,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Creates an HTTP request from the given socket's input stream.
+     * <p>Creates an HTTP request from the given socket's input stream.
      *
      * @param httpSock the socket supplying the request bytes, retained on the new request
      */
@@ -52,7 +52,7 @@ public class HTTPRequest extends HTTPPacket {
     private String method = null;
 
     /**
-     * Sets the HTTP method (e.g., GET, POST).
+     * <p>Sets the HTTP method (e.g., GET, POST).
      *
      * @param value the HTTP method string
      */
@@ -61,7 +61,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the HTTP method.
+     * <p>Returns the HTTP method.
      *
      * @return the HTTP method string, or null if not set
      */
@@ -71,7 +71,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Checks if the HTTP method matches the given string.
+     * <p>Checks if the HTTP method matches the given string.
      *
      * @param method the method string to compare
      * @return true if the methods match (case-insensitive), false otherwise
@@ -83,7 +83,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Determines if this is a GET request.
+     * <p>Determines if this is a GET request.
      *
      * @return true if the method is GET, false otherwise
      */
@@ -92,7 +92,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Determines if this is a POST request.
+     * <p>Determines if this is a POST request.
      *
      * @return true if the method is POST, false otherwise
      */
@@ -101,7 +101,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Determines if this is a HEAD request.
+     * <p>Determines if this is a HEAD request.
      *
      * @return true if the method is HEAD, false otherwise
      */
@@ -110,7 +110,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Determines if this is a SUBSCRIBE request.
+     * <p>Determines if this is a SUBSCRIBE request.
      *
      * @return true if the method is SUBSCRIBE, false otherwise
      */
@@ -119,7 +119,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Determines if this is an UNSUBSCRIBE request.
+     * <p>Determines if this is an UNSUBSCRIBE request.
      *
      * @return true if the method is UNSUBSCRIBE, false otherwise
      */
@@ -128,7 +128,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Determines if this is a NOTIFY request.
+     * <p>Determines if this is a NOTIFY request.
      *
      * @return true if the method is NOTIFY, false otherwise
      */
@@ -143,7 +143,7 @@ public class HTTPRequest extends HTTPPacket {
     private String uri = null;
 
     /**
-     * Sets the URI for this HTTP request.
+     * <p>Sets the URI for this HTTP request.
      *
      * <p>Sets the request URI and optionally converts it to a relative URL. This is used to handle
      * both absolute and relative URLs in {@link HTTP} requests.
@@ -159,7 +159,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Sets the URI for this HTTP request without relative URL conversion.
+     * <p>Sets the URI for this HTTP request without relative URL conversion.
      *
      * <p>This is a convenience method that calls {@link #setURI(String, boolean)} with
      * isCheckRelativeURL set to false.
@@ -171,7 +171,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the request URI.
+     * <p>Returns the request URI.
      *
      * @return the URI string, or null if not set
      */
@@ -185,7 +185,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Parses the URI query string and returns the parameters as a ParameterList.
+     * <p>Parses the URI query string and returns the parameters as a ParameterList.
      *
      * @return the ParameterList containing all query parameters, or an empty list if none exist
      */
@@ -209,7 +209,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the value of the specified URI query parameter.
+     * <p>Returns the value of the specified URI query parameter.
      *
      * @param name the parameter name
      * @return the parameter value, or null if not found
@@ -224,7 +224,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if this request has a SOAPAction header.
+     * <p>Checks if this request has a SOAPAction header.
      *
      * @return true if the SOAPAction header is present, false otherwise
      */
@@ -239,7 +239,7 @@ public class HTTPRequest extends HTTPPacket {
     private String requestHost = "";
 
     /**
-     * Sets the host for this request.
+     * <p>Sets the host for this request.
      *
      * @param host the host string
      */
@@ -248,7 +248,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the request host.
+     * <p>Returns the request host.
      *
      * @return the host string
      */
@@ -256,11 +256,11 @@ public class HTTPRequest extends HTTPPacket {
         return requestHost;
     }
 
-    /** Port the request was sent to, -1 until known. */
+    /** <p>Port the request was sent to, -1 until known. */
     private int requestPort = -1;
 
     /**
-     * Sets the port for this request.
+     * <p>Sets the port for this request.
      *
      * @param host the port number
      */
@@ -269,7 +269,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the request port.
+     * <p>Returns the request port.
      *
      * @return the port number
      */
@@ -284,7 +284,7 @@ public class HTTPRequest extends HTTPPacket {
     private HTTPSocket httpSocket = null;
 
     /**
-     * Sets the HTTPSocket for this request.
+     * <p>Sets the HTTPSocket for this request.
      *
      * @param value the HTTPSocket to set
      */
@@ -293,7 +293,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the HTTPSocket for this request.
+     * <p>Returns the HTTPSocket for this request.
      *
      * @return the HTTPSocket, or null if not set
      */
@@ -306,7 +306,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Returns the local address of the underlying socket.
+     * <p>Returns the local address of the underlying socket.
      *
      * @return the local address string
      */
@@ -315,7 +315,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the local port of the underlying socket.
+     * <p>Returns the local port of the underlying socket.
      *
      * @return the local port number
      */
@@ -328,7 +328,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Parses an HTTP request line and extracts method, URI, and version.
+     * <p>Parses an HTTP request line and extracts method, URI, and version.
      *
      * <p>This method parses a request line in the format "METHOD URI VERSION" (e.g., "GET /path
      * HTTP/1.1") and sets the corresponding properties on this HTTP request object.
@@ -352,7 +352,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Returns the HTTP version string for this request.
+     * <p>Returns the HTTP version string for this request.
      *
      * @return the HTTP version (e.g., "HTTP/1.1")
      */
@@ -362,7 +362,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Returns the first line of the HTTP request (method, URI, and version).
+     * <p>Returns the first line of the HTTP request (method, URI, and version).
      *
      * @return the request line string
      */
@@ -375,7 +375,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Returns the complete HTTP header as a string.
+     * <p>Returns the complete HTTP header as a string.
      *
      * @return the header string including the request line and headers
      */
@@ -395,7 +395,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Determines if this connection should be kept alive.
+     * <p>Determines if this connection should be kept alive.
      *
      * @return true if keep-alive is enabled, false otherwise
      */
@@ -413,7 +413,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Reads the HTTP request from the underlying socket.
+     * <p>Reads the HTTP request from the underlying socket.
      *
      * @return true if the request was read successfully, false otherwise
      */
@@ -426,7 +426,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Posts an HTTP response back to the client.
+     * <p>Posts an HTTP response back to the client.
      *
      * @param httpRes the HTTP response to send
      * @return true if the response was sent successfully, false otherwise
@@ -458,11 +458,11 @@ public class HTTPRequest extends HTTPPacket {
 
     private Socket postSocket = null;
 
-    /** Local address the connection is bound to. */
+    /** <p>Local address the connection is bound to. */
     private String bindTo = null;
 
     /**
-     * I2P - bind HTTP socket to specified local host address
+     * <p>I2P - bind HTTP socket to specified local host address
      *
      * @param host null to not bind to a particular local address
      * @since 0.9.50
@@ -472,7 +472,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Posts this HTTP request to the specified host and port.
+     * <p>Posts this HTTP request to the specified host and port.
      *
      * @param host the target host
      * @param port the target port
@@ -584,7 +584,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Posts this HTTP request to the specified host and port with no keep-alive.
+     * <p>Posts this HTTP request to the specified host and port with no keep-alive.
      *
      * @param host the target host
      * @param port the target port
@@ -599,7 +599,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Copies the contents of the given HTTP request into this request.
+     * <p>Copies the contents of the given HTTP request into this request.
      *
      * @param httpReq the HTTP request to copy from
      */
@@ -613,7 +613,7 @@ public class HTTPRequest extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Sends an HTTP response with the specified status code and no content.
+     * <p>Sends an HTTP response with the specified status code and no content.
      *
      * <p>This method creates a new HTTP response with the given status code, sets content length to
      * 0, and sends it back to the client using the {@link #post} method. This is commonly used for error
@@ -630,7 +630,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Sends an HTTP 200 OK response with no content.
+     * <p>Sends an HTTP 200 OK response with no content.
      *
      * <p>This is a convenience method that sends a 200 OK status code response, typically used to
      * indicate successful request processing when no response body is needed.
@@ -642,7 +642,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Sends an HTTP 400 Bad Request response with no content.
+     * <p>Sends an HTTP 400 Bad Request response with no content.
      *
      * <p>This is a convenience method that sends a 400 Bad Request status code response, typically
      * used when the client request is malformed or cannot be understood by the server.
@@ -668,7 +668,7 @@ public class HTTPRequest extends HTTPPacket {
     }
 
     /**
-     * Prints the HTTP request to the debug message stream.
+     * <p>Prints the HTTP request to the debug message stream.
      *
      * <p>This method outputs the complete HTTP request including headers and content to the debug
      * logging system using Debug.message(). Useful for debugging HTTP request processing.

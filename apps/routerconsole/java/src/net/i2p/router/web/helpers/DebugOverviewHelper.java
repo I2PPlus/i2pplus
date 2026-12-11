@@ -7,7 +7,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.router.web.HelperBase;
 
 /**
- * Overview tiles and mini-graphs for the debug page entry point, one tile
+ * <p>Overview tiles and mini-graphs for the debug page entry point, one tile
  * per debug tab summarizing what that tab shows, linking to it.
  *
  * @since 0.9.71
@@ -15,22 +15,22 @@ import net.i2p.router.web.HelperBase;
 public class DebugOverviewHelper extends HelperBase {
 
     /**
-     * Helper bean that gathers the debug overview's tiles and mini-graphs.
+     * <p>Helper bean that gathers the debug overview's tiles and mini-graphs.
      */
     public DebugOverviewHelper() {}
 
-    /** Priority-ordered single-stat graph wishes, after bw.combined. */
+    /** <p>Priority-ordered single-stat graph wishes, after bw.combined. */
     static final String[] GRAPH_STATS = {"tunnel.buildSuccessRate", "tunnel.participatingTunnels",
                                          "router.activePeers", "jobQueue.jobLag",
                                          "router.cpuLoad", "router.memoryUsed",
                                          "tunnel.buildInboundSuccessRate", "tunnel.buildOutboundSuccessRate",
                                          "tunnel.testSuccessTime"};
 
-    /** Number of mini-graphs shown, backfilled from other enabled stats. */
+    /** <p>Number of mini-graphs shown, backfilled from other enabled stats. */
     static final int GRAPH_COUNT = 4;
 
     /**
-     * Human-readable labels for the priority stats, for the graph caption;
+     * <p>Human-readable labels for the priority stats, for the graph caption;
      * backfilled stats fall back to their raw name. Values are translated
      * at render time.
      */
@@ -51,7 +51,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Build the ring cells in tab order: one per data-bearing debug tab
+     * <p>Build the ring cells in tab order: one per data-bearing debug tab
      * (the DHT tab gets two, fill and fullest) plus one for active streams
      * before it. Null stat arrays mean the subsystem reported nothing and
      * the cell degrades to a plain link tile. The SAM and translation tabs
@@ -129,7 +129,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * One ratchet-SKM cell: outbound sessions ring with tags and lifetime
+     * <p>One ratchet-SKM cell: outbound sessions ring with tags and lifetime
      * counters in the tooltip.
      *
      * @param label the cell label
@@ -149,7 +149,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Wrap a ring cell in a link to its debug tab.
+     * <p>Wrap a ring cell in a link to its debug tab.
      *
      * @param href the tab url
      * @param cell the ring cell html
@@ -160,7 +160,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Build the overview: tile grid then up to four recorded mini-graphs.
+     * <p>Build the overview: tile grid then up to four recorded mini-graphs.
      *
      * @return the page html, never null
      */
@@ -192,7 +192,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Pick up to GRAPH_COUNT stats to graph: bw.combined first when both
+     * <p>Pick up to GRAPH_COUNT stats to graph: bw.combined first when both
      * bw rates are enabled, then the priority wish list, then a
      * deterministic backfill from any other enabled stats so the row fills
      * out. A single stat not in the router's {@code stat.summaries} list would
@@ -227,7 +227,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Build the mini-graph row for the given stats, at the standard graph
+     * <p>Build the mini-graph row for the given stats, at the standard graph
      * size with grid but no legend or title - the tiny sidebar template
      * is not used here. bw.combined needs no period parameter (viewstat.jsp
      * resolves it specially) and links to the plain graphs page. A single
@@ -265,7 +265,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Counts the running services for the page.
+     * <p>Counts the running services for the page.
      *
      * @return the service count
      */
@@ -274,7 +274,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Counts the running apps for the page.
+     * <p>Counts the running apps for the page.
      *
      * @return the counts shown on the page
      */
@@ -284,7 +284,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Counts the available updates for the page.
+     * <p>Counts the available updates for the page.
      *
      * @return the counts shown on the page
      */
@@ -297,7 +297,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Reads the router's session key counts for the page.
+     * <p>Reads the router's session key counts for the page.
      *
      * @return the counts shown on the page
      */
@@ -306,7 +306,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Sum the ratchet stats across distinct client session key managers.
+     * <p>Sum the ratchet stats across distinct client session key managers.
      *
      * @return the summed stats, or null if no client reported any
      */
@@ -327,7 +327,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Counts the open streaming connections for the page.
+     * <p>Counts the open streaming connections for the page.
      *
      * @return the counts shown on the page
      */
@@ -336,7 +336,7 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
-     * Reads the torrent DHT statistics for the page.
+     * <p>Reads the torrent DHT statistics for the page.
      *
      * @return the counts shown on the page
      */

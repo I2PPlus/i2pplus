@@ -7,16 +7,16 @@ import net.i2p.i2ptunnel.udp.*;
 import net.i2p.util.Log;
 
 /**
- * Sends to one of many Sinks based on toPort.
+ * <p>Sends to one of many Sinks based on toPort.
  *
  * @param <S> type of Sink objects managed by this MultiSink
  */
 public class MultiSink<S extends Sink> implements Source, Sink {
-    /** Open streams keyed by their SOCKS stream number. */
+    /** <p>Open streams keyed by their SOCKS stream number. */
     private final Map<Integer, S> cache;
 
     /**
-     * Wrap the port-to-sink map that the caller keeps up to date, so that each
+     * <p>Wrap the port-to-sink map that the caller keeps up to date, so that each
      * send can be dispatched to the sink registered for its destination port.
      *
      * @param cache map of toPort to Sink
@@ -25,14 +25,14 @@ public class MultiSink<S extends Sink> implements Source, Sink {
         this.cache = cache;
     }
 
-    /** Don't use this - put sinks in the cache. */
+    /** <p>Don't use this - put sinks in the cache. */
     public void setSink(Sink sink) { /* no-op */ }
 
     @Override
     public void start() { /* no-op */ }
 
     /**
-     * Send to a single sink looked up by toPort
+     * <p>Send to a single sink looked up by toPort
      * <p>
      * May throw RuntimeException from underlying sinks.
      *

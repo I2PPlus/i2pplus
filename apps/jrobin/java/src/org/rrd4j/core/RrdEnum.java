@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * RRD primitive type for handling enum values.
+ * <p>RRD primitive type for handling enum values.
  *
  * <p>This class provides methods to store and retrieve enum values in RRD files. It handles the
  * conversion between enum constants and their string representations, with caching support for
@@ -14,13 +14,13 @@ import java.io.IOException;
  */
 class RrdEnum<U extends RrdUpdater<U>, E extends Enum<E>> extends RrdPrimitive<U> {
 
-/** The last value read, when caching is enabled. */
+/** <p>The last value read, when caching is enabled. */
     private E cache;
-    /** The enum type this instance reads and writes. */
+    /** <p>The enum type this instance reads and writes. */
     private final Class<E> clazz;
 
     /**
-     * Create an enum-valued primitive.
+     * <p>Create an enum-valued primitive.
      *
      * @param updater the source of values
      * @param isConstant true to read a constant rather than a varying value
@@ -32,7 +32,7 @@ class RrdEnum<U extends RrdUpdater<U>, E extends Enum<E>> extends RrdPrimitive<U
     }
 
     /**
-     * Create a varying enum-valued primitive.
+     * <p>Create a varying enum-valued primitive.
      *
      * @param updater the source of values
      * @param clazz the enum type to read and write
@@ -42,7 +42,7 @@ class RrdEnum<U extends RrdUpdater<U>, E extends Enum<E>> extends RrdPrimitive<U
     }
 
     /**
-     * Store an enum value with optional caching.
+     * <p>Store an enum value with optional caching.
      *
      * @param value the enum value to set
      * @throws java.io.IOException if an I/O error occurs
@@ -59,7 +59,7 @@ class RrdEnum<U extends RrdUpdater<U>, E extends Enum<E>> extends RrdPrimitive<U
     }
 
     /**
-     * Retrieve the stored enum value.
+     * <p>Retrieve the stored enum value.
      *
      * @return the stored enum
      * @throws java.io.IOException if an I/O error occurs
@@ -76,7 +76,7 @@ class RrdEnum<U extends RrdUpdater<U>, E extends Enum<E>> extends RrdPrimitive<U
     }
 
     /**
-     * Gets the name of the enum value.
+     * <p>Gets the name of the enum value.
      *
      * @return the name of the enum value
      * @throws java.io.IOException if an I/O error occurs

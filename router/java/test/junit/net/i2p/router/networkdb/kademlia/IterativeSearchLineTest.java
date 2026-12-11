@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * How one iterative NetDb search describes itself as it runs.
+ * <p>How one iterative NetDb search describes itself as it runs.
  *
  * <p>The search-start record pointed its arrow at a value - {@code New Search for
  * LeaseSet [esujyuuj] -> Routing key: [i6LBKA]} - and bracketed the routing key, so
@@ -24,20 +24,20 @@ import net.i2p.data.Hash;
 public class IterativeSearchLineTest {
 
     /**
-     * Runs the cases. The line builders are static and take the tags and the
+     * <p>Runs the cases. The line builders are static and take the tags and the
      * numbers directly, so no search job, facade or router is needed.
      */
     public IterativeSearchLineTest() {
     }
 
-    /** A key with predictable bytes. */
+    /** <p>A key with predictable bytes. */
     private static Hash key(int b) {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) (i + b);}
         return new Hash(data);
     }
 
-    /** The entry kind words, for both kinds of entry. */
+    /** <p>The entry kind words, for both kinds of entry. */
     @Test
     public void bothEntryKindsAreNamedInFull() {
         assertEquals("LeaseSet", IterativeSearchJob.entryKind(true));
@@ -45,7 +45,7 @@ public class IterativeSearchLineTest {
     }
 
     /**
-     * The routing key is eight characters of its Base 64 with no brackets. The
+     * <p>The routing key is eight characters of its Base 64 with no brackets. The
      * viewer reads a bracketed six-character Base 64 string as a router hash, and
      * a LeaseSet's routing key is not a router's hash at all.
      */
@@ -57,7 +57,7 @@ public class IterativeSearchLineTest {
     }
 
     /**
-     * A search that never got a routing key says so instead of printing null.
+     * <p>A search that never got a routing key says so instead of printing null.
      */
     @Test
     public void aMissingRoutingKeySaysSo() {
@@ -65,7 +65,7 @@ public class IterativeSearchLineTest {
     }
 
     /**
-     * The search-start record points its arrow at what the search does, and the
+     * <p>The search-start record points its arrow at what the search does, and the
      * routing key and the timeout follow it as named values with units.
      */
     @Test
@@ -83,7 +83,7 @@ public class IterativeSearchLineTest {
     }
 
     /**
-     * The routing key carries no brackets anywhere on the record - the one bracket
+     * <p>The routing key carries no brackets anywhere on the record - the one bracket
      * pair is the entry key, which the viewer resolves.
      */
     @Test
@@ -98,7 +98,7 @@ public class IterativeSearchLineTest {
     }
 
     /**
-     * A RouterInfo search is named in full, the same words its sibling records
+     * <p>A RouterInfo search is named in full, the same words its sibling records
      * use, so one grep finds every record about it.
      */
     @Test
@@ -113,7 +113,7 @@ public class IterativeSearchLineTest {
     }
 
     /**
-     * The widened record says what was widened and how many candidates the search
+     * <p>The widened record says what was widened and how many candidates the search
      * now holds - the old line said only "widening candidates", a gerund that
      * named neither the list nor its size.
      */
@@ -127,7 +127,7 @@ public class IterativeSearchLineTest {
     }
 
     /**
-     * Both records use one arrow, and it never dangles at the end of a rendered
+     * <p>Both records use one arrow, and it never dangles at the end of a rendered
      * line, with the widest values the fields carry.
      */
     @Test

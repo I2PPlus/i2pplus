@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the pure budget arithmetic
+ * <p>Tests the pure budget arithmetic
  * {@link Connection#synRotationRoomMs(long, long)} behind the SYN-phase tunnel
  * rotation's accounting.
  *
@@ -24,14 +24,14 @@ import org.junit.Test;
 public class ConnectionSynRotationTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The arithmetic under test is static and holds no state.
      *
      * @since 0.9.72+
      */
     public ConnectionSynRotationTest() {}
 
-    /** The room is what the budget has left, to the millisecond. */
+    /** <p>The room is what the budget has left, to the millisecond. */
     @Test
     public void roomIsTheBudgetLeft() {
         assertEquals(6_251L, Connection.synRotationRoomMs(8_831L, 2_580L));
@@ -39,7 +39,7 @@ public class ConnectionSynRotationTest {
     }
 
     /**
-     * A phase that has run past its budget has no room, not a negative room: the
+     * <p>A phase that has run past its budget has no room, not a negative room: the
      * caller formats this as a duration and a negative one would read as a
      * duration that has not happened yet. A phase that reads as having run for
      * negative time - the clock went backwards - has all of it left, the same
@@ -53,7 +53,7 @@ public class ConnectionSynRotationTest {
     }
 
     /**
-     * No configured SYN budget means no wall-clock bound, and this reports 0
+     * <p>No configured SYN budget means no wall-clock bound, and this reports 0
      * rather than inventing one - the stat says "no budget to measure against",
      * not "the connect had all the time in the world".
      */
@@ -64,7 +64,7 @@ public class ConnectionSynRotationTest {
     }
 
     /**
-     * The room falls as the phase ages, monotonically and never back up: a
+     * <p>The room falls as the phase ages, monotonically and never back up: a
      * rotation spent later in the same connect can only have less of it, which is
      * what makes the stat usable for a gate rather than only for a report.
      */

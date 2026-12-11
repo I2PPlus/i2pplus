@@ -10,7 +10,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for Banlist.
+ * <p>Tests for Banlist.
  *
  * Note: isBanlisted(Hash) currently delegates to isBanlisted(Hash, null)
  * which returns false when transport is null. Tests here use

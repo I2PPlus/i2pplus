@@ -3,6 +3,7 @@ package eu.bengreen.data.utility;
 import org.rrd4j.graph.DownSampler;
 
 /**
+ * <p>
  * Naive implementation of down sample with simple array input Largest-Triangle-Three-Buckets, from
  * <a href="https://skemman.is/en/item/view/1946/15343">Sveinn Steinarsson's thesis</a>, section
  * 4.2..
@@ -10,11 +11,11 @@ import org.rrd4j.graph.DownSampler;
  */
 public abstract class DownSampleImpl implements DownSampler {
 
-    /** Number of data points to downsample to. */
+    /** <p>Number of data points to downsample to. */
     protected final int threshold;
 
     /**
-     * Number of data points to downsample to.
+     * <p>Number of data points to downsample to.
      * @param threshold number of data points to downsample to
      */
     protected DownSampleImpl(int threshold) {
@@ -22,7 +23,7 @@ public abstract class DownSampleImpl implements DownSampler {
     }
 
     /**
-     * Populate a single element in the downsampled data set.
+     * <p>Populate a single element in the downsampled data set.
      *
      * @param sampled the data set receiving the timestamp and value at this rank
      * @param rank the position within the downsampled data set to write
@@ -57,7 +58,7 @@ public abstract class DownSampleImpl implements DownSampler {
     }
 
     /**
-     * Reduces the source series into the pre-allocated output set. Implementations pick the
+     * <p>Reduces the source series into the pre-allocated output set. Implementations pick the
      * ranks to keep, write them one slot at a time with {@link #setDataSetLine}, and return
      * that same set; {@link #downsize} has already rejected inputs shorter than the output
      * and mismatched array lengths.

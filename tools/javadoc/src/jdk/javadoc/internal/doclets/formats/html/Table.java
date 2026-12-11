@@ -46,7 +46,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * An HTML container used to display summary tables for various kinds of elements
+ * <p>An HTML container used to display summary tables for various kinds of elements
  * and other tabular data.
  * This class historically used to generate an HTML {@code <table>} element but has been
  * updated to render its content as a stream of {@code <div>} elements that rely on
@@ -90,7 +90,7 @@ public class Table<T> extends Content {
     private HtmlStyle gridStyle;
 private final List<Content> bodyRows;
       /**
-       * Which tabs each row belongs to, as tab indexes comma separated, held
+       * <p>Which tabs each row belongs to, as tab indexes comma separated, held
        * alongside {@link #bodyRows} rather than written onto the cells as they are
        * built. A row may belong to no visible tab at all - when every tab matches
        * every row they are all pruned, and the table renders statically - and an
@@ -101,20 +101,20 @@ private final List<Content> bodyRows;
       private final List<String> rowTabs;
       private HtmlId id;
       /**
-       * The id of a details section whose entries are filtered along with this
+       * <p>The id of a details section whose entries are filtered along with this
        * table's rows, or {@code null} when the tabs control only the table.
        */
       private HtmlId detailsTarget;
-      /** Whether {@link #prepare()} has already run; it must not run twice. */
+      /** <p>Whether {@link #prepare()} has already run; it must not run twice. */
       private boolean prepared;
 
     /**
-     * A record containing the data for a table tab.
+     * <p>A record containing the data for a table tab.
      */
     record Tab<T>(Content label, Predicate<T> predicate, int index) {}
 
     /**
-     * Creates a builder for an HTML element representing a table.
+     * <p>Creates a builder for an HTML element representing a table.
      *
      * @param tableStyle the style class for the top-level {@code <div>} element
      */
@@ -125,7 +125,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Sets the caption for the table.
+     * <p>Sets the caption for the table.
      * This is ignored if the table is configured to provide tabs to select
      * different subsets of rows within the table.
      *
@@ -138,7 +138,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Adds a tab to the table.
+     * <p>Adds a tab to the table.
      * Tabs provide a way to display subsets of rows, as determined by a
      * predicate for the tab, and an item associated with each row.
      * Tabs will appear left-to-right in the order they are added.
@@ -160,7 +160,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Sets the label for the default tab, which displays all the rows in the table.
+     * <p>Sets the label for the default tab, which displays all the rows in the table.
      * This tab will appear first in the left-to-right list of displayed tabs.
      *
      * @param label the default tab label
@@ -172,7 +172,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Names a details section whose entries the table's tabs also filter.
+     * <p>Names a details section whose entries the table's tabs also filter.
      *
      * <p>A class page documents its members twice: briefly in a summary table
      * and in full in a details section below. When the summary offers tabs, a
@@ -191,7 +191,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Returns which of this table's tabs an item belongs to, in the same form
+     * <p>Returns which of this table's tabs an item belongs to, in the same form
      * the table writes onto its own rows, so a details entry can be tagged with
      * the membership of its summary row and filtered identically.
      *
@@ -223,7 +223,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Allows to set whether tabs should be rendered for this table. Some pages use their
+     * <p>Allows to set whether tabs should be rendered for this table. Some pages use their
      * own controls to select table categories, in which case the tabs are omitted.
      *
      * @param renderTabs true if table tabs should be rendered
@@ -235,7 +235,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Removes the tab strip from the table and keeps it for {@link #tabList()}.
+     * <p>Removes the tab strip from the table and keeps it for {@link #tabList()}.
      *
      * <p>A tab strip is a row of buttons above the table, which suits a table that
      * is the whole point of the page but crowds a page whose table is one section
@@ -258,7 +258,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Returns the tab strip for a table whose tabs were {@link #detachTabs()
+     * <p>Returns the tab strip for a table whose tabs were {@link #detachTabs()
      * detached}, so a writer can render it somewhere other than above the table.
      *
      * <p>May be called before or after the table is written: the strip is built
@@ -276,7 +276,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Sets the header for the table.
+     * <p>Sets the header for the table.
      *
      * <p>Notes:
      * <ul>
@@ -292,7 +292,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Sets the styles for be used for the cells in each row.
+     * <p>Sets the styles for be used for the cells in each row.
      *
      * <p>Note:
      * <ul>
@@ -307,7 +307,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Sets the styles for be used for the cells in each row.
+     * <p>Sets the styles for be used for the cells in each row.
      *
      * <p>Note:
      * <ul>
@@ -323,7 +323,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Returns the number of columns the table was given by
+     * <p>Returns the number of columns the table was given by
      * {@link #setColumnStyles(HtmlStyle...)}. Every row must supply exactly this
      * many cells, whether or not a cell has anything to show in it.
      *
@@ -334,6 +334,7 @@ private final List<Content> bodyRows;
     }
 
     /**
+     * <p>
      * Sets the style for the table's grid which controls allocation of space among table columns.
      * The style should contain a {@code display: grid;} property and its number of columns must
      * match the number of column styles and content passed to other methods in this class.
@@ -347,7 +348,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Sets the id attribute of the table.
+     * <p>Sets the id attribute of the table.
      * This is required if the table has tabs, in which case a subsidiary id
      * will be generated for the tabpanel. This subsidiary id is required for
      * the ARIA support.
@@ -361,7 +362,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Adds a row of data to the table.
+     * <p>Adds a row of data to the table.
      * Each item of content should be suitable for use as the content of a
      * {@code <th>} or {@code <td>} cell.
      * This method should not be used when the table has tabs: use a method
@@ -374,7 +375,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Adds a row of data to the table.
+     * <p>Adds a row of data to the table.
      * Each item of content should be suitable for use as the content of a
      * {@code <th>} or {@code <td> cell}.
      * This method should not be used when the table has tabs: use a method
@@ -387,7 +388,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Adds a row of data to the table.
+     * <p>Adds a row of data to the table.
      * Each item of content should be suitable for use as the content of a
      * {@code <th>} or {@code <td>} cell.
      *
@@ -406,7 +407,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Adds a row of data to the table.
+     * <p>Adds a row of data to the table.
      * Each item of content should be suitable for use as the content of a
      * {@code <div>} cell.
      *
@@ -467,7 +468,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Returns whether the table is empty.
+     * <p>Returns whether the table is empty.
      * The table is empty if it has no (body) rows.
      *
      * @return true if the table has no rows
@@ -483,7 +484,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Returns the HTML for the table.
+     * <p>Returns the HTML for the table.
      *
      * @return the HTML
      */
@@ -530,7 +531,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Runs the checks that decide what the table renders, before any of it is
+     * <p>Runs the checks that decide what the table renders, before any of it is
      * turned into markup. Separate from {@link #toContent()} so that a caller
      * which needs the tab strip first, to put it in a sidebar, can ask for it
      * before the table itself is written.
@@ -553,7 +554,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Builds the row of buttons that selects which rows the table shows.
+     * <p>Builds the row of buttons that selects which rows the table shows.
      *
      * @return the tab strip, or {@code null} if this table renders no tabs
      */
@@ -583,7 +584,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * {@return the tab strip of a detached table, for a writer to render elsewhere}
+     * <p>{@return the tab strip of a detached table, for a writer to render elsewhere}
      */
     private Content detachedTabList() {
         if (detachedTabList == null) {
@@ -594,7 +595,7 @@ private final List<Content> bodyRows;
     }
 
     /**
-     * Removes any tab whose predicate selects every row of the table.
+     * <p>Removes any tab whose predicate selects every row of the table.
      * Such a tab displays exactly the rows that the default tab displays, so
      * selecting it has no effect and its button is misleading. A class whose
      * methods are all static, for example, offers "Static Methods" and "Concrete
@@ -667,7 +668,7 @@ private Content getTableBody() {
       }
 
       /**
-       * {@return whether this table renders a tab strip and filters its rows by tab}
+       * <p>{@return whether this table renders a tab strip and filters its rows by tab}
        */
       private boolean rendersTabs() {
           return !(tabs == null || (occurringTabs.size() <= 1 && renderTabs));

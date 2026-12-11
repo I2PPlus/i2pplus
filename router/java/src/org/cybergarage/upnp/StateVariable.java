@@ -15,7 +15,7 @@ import org.cybergarage.util.Debug;
 import org.cybergarage.xml.Node;
 
 /**
- * Holds a UPnP state variable definition and the value currently set on it.
+ * <p>Holds a UPnP state variable definition and the value currently set on it.
  */
 public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
@@ -23,7 +23,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * XML element name of a state variable definition.
+     * <p>XML element name of a state variable definition.
      */
     public static final String ELEM_NAME = "stateVariable";
 
@@ -32,11 +32,11 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     private Node stateVariableNode;
-    /** The XML node the variable was read from. */
+    /** <p>The XML node the variable was read from. */
     private Node serviceNode;
 
     /**
-     * Gets the service node this state variable belongs to.
+     * <p>Gets the service node this state variable belongs to.
      *
      * @return the enclosing service node, or null if none has been set
      */
@@ -45,7 +45,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Sets service node this state variable belongs to.
+     * <p>Sets service node this state variable belongs to.
      *
      * @param n the node to record as the enclosing service
      */
@@ -54,7 +54,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the service that owns this state variable.
+     * <p>Gets the service that owns this state variable.
      *
      * @return the owning service, or null if no service node is set
      */
@@ -65,7 +65,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the state variable node containing variable definition.
+     * <p>Gets the state variable node containing variable definition.
      *
      * @return state variable node
      */
@@ -77,14 +77,14 @@ public class StateVariable extends NodeData {
     //	Constructor
     ////////////////////////////////////////////////
 
-    /** Creates a new StateVariable with default initialization. */
+    /** <p>Creates a new StateVariable with default initialization. */
     public StateVariable() {
         this.serviceNode = null;
         this.stateVariableNode = new Node(ELEM_NAME);
     }
 
     /**
-     * Creates a StateVariable with specified service and state variable nodes.
+     * <p>Creates a StateVariable with specified service and state variable nodes.
      *
      * @param serviceNode service node this variable belongs to
      * @param stateVarNode state variable node containing definition
@@ -99,7 +99,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Tests whether a node names a state variable element.
+     * <p>Tests whether a node names a state variable element.
      *
      * @param node the XML node to test against the stateVariable element name
      * @return true if the node is a stateVariable element, false otherwise
@@ -115,7 +115,7 @@ public class StateVariable extends NodeData {
     private static final String NAME = "name";
 
     /**
-     * Sets name of this state variable.
+     * <p>Sets name of this state variable.
      *
      * @param value name to set
      */
@@ -124,7 +124,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the name of this state variable.
+     * <p>Gets the name of this state variable.
      *
      * @return state variable name
      */
@@ -139,7 +139,7 @@ public class StateVariable extends NodeData {
     private static final String DATATYPE = "dataType";
 
     /**
-     * Sets the dataType of this state variable.
+     * <p>Sets the dataType of this state variable.
      *
      * @param value the UPnP data type name, for example "string" or "i4"
      */
@@ -148,7 +148,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the dataType of this state variable.
+     * <p>Gets the dataType of this state variable.
      *
      * @return the UPnP data type name, or null if none is set
      */
@@ -161,13 +161,13 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     private static final String SENDEVENTS = "sendEvents";
-    /** Value of the send-events flag that turns events on. */
+    /** <p>Value of the send-events flag that turns events on. */
     private static final String SENDEVENTS_YES = "yes";
-    /** Value of the send-events flag that turns events off. */
+    /** <p>Value of the send-events flag that turns events off. */
     private static final String SENDEVENTS_NO = "no";
 
     /**
-     * Sets the sendEvents attribute of this state variable.
+     * <p>Sets the sendEvents attribute of this state variable.
      *
      * @param state true to notify subscribers when the value changes, false to
      *              suppress notification
@@ -178,7 +178,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Reports whether this state variable notifies subscribers on change.
+     * <p>Reports whether this state variable notifies subscribers on change.
      *
      * @return true if the sendEvents attribute reads "yes", false if it reads
      *         "no" or is absent
@@ -195,7 +195,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Copies the name, value, dataType and sendEvents flag from another state
+     * <p>Copies the name, value, dataType and sendEvents flag from another state
      * variable into this one.
      *
      * @param stateVar the state variable to copy the definition from
@@ -212,7 +212,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the user data attached to the state variable node, creating it on
+     * <p>Gets the user data attached to the state variable node, creating it on
      * first use.
      *
      * @return the StateVariableData attached to the node, never null
@@ -233,7 +233,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the value of this state variable and, when the variable has an
+     * <p>Sets the value of this state variable and, when the variable has an
      * owning service and event notification is enabled, notifies subscribers.
      *
      * @param value the new value, or null to clear it
@@ -254,7 +254,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Sets the value of this state variable from its decimal string form.
+     * <p>Sets the value of this state variable from its decimal string form.
      *
      * @param value the value to convert with Integer.toString()
      */
@@ -263,7 +263,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Sets the value of this state variable from its decimal string form.
+     * <p>Sets the value of this state variable from its decimal string form.
      *
      * @param value the value to convert with Long.toString()
      */
@@ -272,7 +272,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the current value of this state variable.
+     * <p>Gets the current value of this state variable.
      *
      * @return the value stored in the attached user data, or null if none is set
      */
@@ -285,7 +285,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the allowed value list of this state variable, wrapped from the
+     * <p>Gets the allowed value list of this state variable, wrapped from the
      * allowedValueList child node.
      *
      * @return the allowed values, or null if no allowedValueList node is present
@@ -305,7 +305,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * This method override the value of the AllowedValueList Node<br>
+     * <p>This method override the value of the AllowedValueList Node<br>
      * of this object. <br>
      * <br>
      * Note: This method should be used to create a dynamic<br>
@@ -332,7 +332,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Reports whether this state variable carries an allowedValueList node.
+     * <p>Reports whether this state variable carries an allowedValueList node.
      *
      * @return true if an allowedValueList is present, false otherwise
      */
@@ -346,7 +346,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the allowed value range of this state variable, wrapped from the
+     * <p>Gets the allowed value range of this state variable, wrapped from the
      * allowedValueRange child node.
      *
      * @return the allowed range, or null if no allowedValueRange node is present
@@ -358,7 +358,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * This method override the value of the AllowedValueRange Node<br>
+     * <p>This method override the value of the AllowedValueRange Node<br>
      * of this object. <br>
      * <br>
      * Note: This method should be used to create a dynamic<br>
@@ -378,7 +378,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Reports whether this state variable carries an allowedValueRange node.
+     * <p>Reports whether this state variable carries an allowedValueRange node.
      *
      * @return true if an allowedValueRange is present, false otherwise
      */
@@ -391,7 +391,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the listener notified when a query for this state variable arrives.
+     * <p>Gets the listener notified when a query for this state variable arrives.
      *
      * @return the registered query listener, or null if none is set
      */
@@ -400,7 +400,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Sets the listener notified when a query for this state variable arrives.
+     * <p>Sets the listener notified when a query for this state variable arrives.
      *
      * @param listener the listener to invoke, or null to clear it
      */
@@ -409,7 +409,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Runs the query listener against a copy of this variable and posts the
+     * <p>Runs the query listener against a copy of this variable and posts the
      * listener's outcome back to the requesting peer.
      *
      * @param queryReq the request the response is posted to
@@ -438,7 +438,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the response from the most recent query posted for this variable.
+     * <p>Gets the response from the most recent query posted for this variable.
      *
      * @return the last query response, or null if no query has been made
      */
@@ -447,7 +447,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Records the answer to a query on this variable.
+     * <p>Records the answer to a query on this variable.
      *
      * @param res the response to store
      */
@@ -456,7 +456,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the UPnP error carried by the most recent query response.
+     * <p>Gets the UPnP error carried by the most recent query response.
      *
      * @return the status of the last query response
      */
@@ -469,7 +469,7 @@ public class StateVariable extends NodeData {
     ////////////////////////////////////////////////
 
     /**
-     * Posts a query for this state variable and stores the reply as both the
+     * <p>Posts a query for this state variable and stores the reply as both the
      * query response and the variable's value.
      *
      * @return true if the query succeeded, false if it returned a UPnP error
@@ -497,7 +497,7 @@ public class StateVariable extends NodeData {
     private UPnPStatus upnpStatus = new UPnPStatus();
 
     /**
-     * Sets the UPnP status reported alongside this state variable.
+     * <p>Sets the UPnP status reported alongside this state variable.
      *
      * @param code the UPnP error code, for example UPnPStatus.INVALID_VAR (404)
      * @param descr the human readable text to report with the code
@@ -508,7 +508,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Sets the UPnP status code, deriving the description text from the code.
+     * <p>Sets the UPnP status code, deriving the description text from the code.
      *
      * @param code the UPnP error code, for example UPnPStatus.INVALID_VAR (404)
      */
@@ -517,7 +517,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the UPnP status currently held for this state variable.
+     * <p>Gets the UPnP status currently held for this state variable.
      *
      * @return the status, which is never null but starts out unset
      */
@@ -525,11 +525,11 @@ public class StateVariable extends NodeData {
         return upnpStatus;
     }
 
-    /** Tag naming a variable's default value in the XML. */
+    /** <p>Tag naming a variable's default value in the XML. */
     private static final String DEFAULT_VALUE = "defaultValue";
 
     /**
-     * Gives the declared default value of this state variable.
+     * <p>Gives the declared default value of this state variable.
      *
      * @return the declared default, or null if none is set
      */
@@ -538,7 +538,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * This method override the value of the DefaultValue of this object. <br>
+     * <p>This method override the value of the DefaultValue of this object. <br>
      * <br>
      * Note: This method should be used to create a dynamic<br>
      * Device without writing any XML that describe the device<br>
@@ -557,7 +557,7 @@ public class StateVariable extends NodeData {
     private Object userData = null;
 
     /**
-     * Sets the object this variable keeps as application private data,
+     * <p>Sets the object this variable keeps as application private data,
      * separate from the UPnP value and query response.
      *
      * @param data the object to retain, or null to clear it
@@ -567,7 +567,7 @@ public class StateVariable extends NodeData {
     }
 
     /**
-     * Gets the application private data retained by this variable.
+     * <p>Gets the application private data retained by this variable.
      *
      * @return the retained object, or null if none has been set
      */

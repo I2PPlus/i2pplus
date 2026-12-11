@@ -10,7 +10,7 @@ import java.util.Arrays;
 import org.junit.Test;
 
 /**
- * Pins how the SOCKS5 client frames the fields a single octet sizes.
+ * <p>Pins how the SOCKS5 client frames the fields a single octet sizes.
  *
  * <p>The username, the password and a domain name are each preceded by a one-byte
  * length, and the client wrote that byte without checking the value. A length of 256
@@ -24,14 +24,14 @@ import org.junit.Test;
 public class SOCKS5LengthTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public SOCKS5LengthTest() {}
 
     /**
-     * A proxy that agrees to whatever is asked: it selects username/password
+     * <p>A proxy that agrees to whatever is asked: it selects username/password
      * authentication, accepts the credentials, and reports the connect as successful
      * with a four-byte address in the reply.
      *
@@ -51,7 +51,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * The bytes the client wrote before it failed, as a hex-free array of the
+     * <p>The bytes the client wrote before it failed, as a hex-free array of the
      * greeting only: 05 then the method count then the methods.
      *
      * @param auth whether the client offered username/password
@@ -62,7 +62,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * A username of exactly the largest length the protocol can carry is written with
+     * <p>A username of exactly the largest length the protocol can carry is written with
      * that length, not a wrapped one.
      *
      * @throws IOException if the canned proxy reports a failure
@@ -84,7 +84,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * The defect: a username that does not fit is announced as length 0 and the
+     * <p>The defect: a username that does not fit is announced as length 0 and the
      * proxy then reads the request as credential bytes. It is refused instead, and
      * nothing of the attempt reaches the wire.
      *
@@ -110,7 +110,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * A password one byte too long is refused the same way.
+     * <p>A password one byte too long is refused the same way.
      *
      * @throws IOException if the canned proxy reports an unexpected failure
      */
@@ -132,7 +132,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * A domain name of the largest length the protocol can carry is written with that
+     * <p>A domain name of the largest length the protocol can carry is written with that
      * length.
      *
      * @throws IOException if the canned proxy reports a failure
@@ -153,7 +153,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * The defect, on the other field: a hostname from the ipmapping. property of any
+     * <p>The defect, on the other field: a hostname from the ipmapping. property of any
      * length is accepted and then framed wrong.
      *
      * @throws IOException if the canned proxy reports an unexpected failure
@@ -175,7 +175,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * Assert the client wrote its greeting and nothing else, which is what a refusal
+     * <p>Assert the client wrote its greeting and nothing else, which is what a refusal
      * before the first protocol byte has to look like.
      *
      * @param out the bytes the client wrote
@@ -186,7 +186,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * Where a byte pattern first appears in a request.
+     * <p>Where a byte pattern first appears in a request.
      *
      * @param haystack the bytes the client wrote
      * @param needle the pattern to find
@@ -206,7 +206,7 @@ public class SOCKS5LengthTest {
     }
 
     /**
-     * The canned reply is read in full, so a case that passes did complete the
+     * <p>The canned reply is read in full, so a case that passes did complete the
      * handshake rather than stopping early - checked here so the framing assertions
      * above are about a finished request.
      *

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the remote-silence window that ends a stream held open for a recovery, so
+ * <p>Pins the remote-silence window that ends a stream held open for a recovery, so
  * that bound cannot land inside the recovery it is waiting for.
  *
  * <p>A stream whose head-of-line packet has exhausted its resend budget is held
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class ConnectionSilenceWindowTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class holds no state.
      *
      * @since 0.9.72+
@@ -32,7 +32,7 @@ public class ConnectionSilenceWindowTest {
     public ConnectionSilenceWindowTest() {}
 
     /**
-     * The floor is the head-of-line deadline plus this path's own round trip and
+     * <p>The floor is the head-of-line deadline plus this path's own round trip and
      * window emission time - the measured case, a 591ms path emitting a window in
      * 1,555ms.
      */
@@ -43,7 +43,7 @@ public class ConnectionSilenceWindowTest {
     }
 
     /**
-     * No path evidence is no extra time: with neither a round trip nor a pacing
+     * <p>No path evidence is no extra time: with neither a round trip nor a pacing
      * rate measured, the floor is the deadline alone, which is still above the
      * Tuner's parked floor of 120s by nothing - the raise comes from the path.
      */
@@ -56,7 +56,7 @@ public class ConnectionSilenceWindowTest {
     }
 
     /**
-     * A pathological sample cannot hold a stream open forever: the floor is
+     * <p>A pathological sample cannot hold a stream open forever: the floor is
      * bounded by the ceiling the Tuner itself puts on the parameter.
      */
     @Test
@@ -69,7 +69,7 @@ public class ConnectionSilenceWindowTest {
     }
 
     /**
-     * The raise is one way. A configured window above the floor is the answer, and
+     * <p>The raise is one way. A configured window above the floor is the answer, and
      * a window the Tuner has parked at its floor is lifted to the floor this path
      * needs - the measured case, where both were 120s.
      */
@@ -84,7 +84,7 @@ public class ConnectionSilenceWindowTest {
     }
 
     /**
-     * A non-positive configured window still falls back to the protocol default
+     * <p>A non-positive configured window still falls back to the protocol default
      * before the floor is applied - the substitution that keeps a zombie stream
      * from hanging until the creation-anchored backstop.
      */
@@ -98,7 +98,7 @@ public class ConnectionSilenceWindowTest {
     }
 
     /**
-     * The floor must outrank the deadline it is sized from, or the raise buys
+     * <p>The floor must outrank the deadline it is sized from, or the raise buys
      * nothing: the whole point is that the silence bound lands after the recovery
      * envelope has run out.
      */

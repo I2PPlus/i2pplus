@@ -11,7 +11,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.Log;
 
 /**
- * Alternate location for determining the time which takes into account an offset.
+ * <p>Alternate location for determining the time which takes into account an offset.
  * This offset will ideally be periodically updated so as to serve as the difference
  * between the local computer's current time and the time as known by some reference
  * (such as an NTP synchronized clock).
@@ -23,7 +23,7 @@ import net.i2p.util.Log;
 public class RouterClock extends Clock {
 
     /**
-     * How often we will slew the clock
+     * <p>How often we will slew the clock
      * i.e. ppm = 1000000/MAX_SLEW
      * We should be able to slew really fast,
      * this is probably a lot faster than what NTP does
@@ -32,47 +32,47 @@ public class RouterClock extends Clock {
      */
     private static final long MAX_SLEW = 25;
     /**
-     * NTP stratum assumed before any external time source is known.
+     * <p>NTP stratum assumed before any external time source is known.
      */
     public static final int DEFAULT_STRATUM = 8;
-    /** Worst NTP stratum accepted. */
+    /** <p>Worst NTP stratum accepted. */
     private static final int WORST_STRATUM = 16;
 
-    /** The max NTP Timestamper delay is 30m right now, make this longer than that. */
+    /** <p>The max NTP Timestamper delay is 30m right now, make this longer than that. */
     private static final long MIN_DELAY_FOR_WORSE_STRATUM = 45L*60*1000;
-    /** The clock offset being sought. */
+    /** <p>The clock offset being sought. */
     private volatile long _desiredOffset;
-    /** When the clock was last slewed. */
+    /** <p>When the clock was last slewed. */
     private volatile long _lastSlewed;
-    /** Use system time for this. */
+    /** <p>Use system time for this. */
     private long _lastChanged;
-    /** The stratum of the last proposal. */
+    /** <p>The stratum of the last proposal. */
     private int _lastStratum;
-    /** The offset of the last proposal. */
+    /** <p>The offset of the last proposal. */
     private long _lastProposedOffset;
-    /** The timestamper making the proposals. */
+    /** <p>The timestamper making the proposals. */
     private final RouterTimestamper _timeStamper;
 
     /**
-     * If the system clock shifts by this much,
+     * <p>If the system clock shifts by this much,
      * call the callback, we probably need a soft restart.
      *
      * @since 0.8.8
      */
     private static final long MASSIVE_SHIFT_FORWARD = 360L*1000;
-    /** Backward shift that counts as massive. */
+    /** <p>Backward shift that counts as massive. */
     private static final long MASSIVE_SHIFT_BACKWARD = 61L*1000;
 
-    /** Testing only - disables clock adjustment when set. */
+    /** <p>Testing only - disables clock adjustment when set. */
     private static final String PROP_DISABLE_ADJUSTMENT = "time.disableOffset";
 
-    /** The listeners for clock shifts. */
+    /** <p>The listeners for clock shifts. */
     private final Set<ClockShiftListener> _shiftListeners;
-    /** When the clock was last shifted. */
+    /** <p>When the clock was last shifted. */
     private volatile long _lastShiftNanos;
 
     /**
-     * Does not start. Caller MUST call {@link #start()}.
+     * <p>Does not start. Caller MUST call {@link #start()}.
      *
      * @param context the router context used to create the timestamper and to
      * resolve clock settings
@@ -87,7 +87,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * Start the router clock and its associated timestamper.
+     * <p>Start the router clock and its associated timestamper.
      * The timestamper will begin synchronizing with NTP or peer time sources.
      *
      * @since 0.9.20
@@ -97,7 +97,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * The timestamper used for time synchronization.
+     * <p>The timestamper used for time synchronization.
      *
      * @return the RouterTimestamper instance
      */
@@ -105,7 +105,7 @@ public class RouterClock extends Clock {
     public Timestamper getTimestamper() { return _timeStamper; }
 
     /**
-     * Specify how far away from the "correct" time the computer is - a positive
+     * <p>Specify how far away from the "correct" time the computer is - a positive
      * value means that the system time is slow, while a negative value means the system time is fast.
      *
      * @param offsetMs the delta from {@link java.lang.System#currentTimeMillis} (NOT the delta from now())
@@ -116,7 +116,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * The offset with the given stratum.
+     * <p>The offset with the given stratum.
      *
      * @param offsetMs the delta from {@link java.lang.System#currentTimeMillis} (NOT the delta from now())
      * @param stratum the stratum of the time source
@@ -127,7 +127,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * The offset, optionally forcing the change.
+     * <p>The offset, optionally forcing the change.
      *
      * @param offsetMs the delta from {@link java.lang.System#currentTimeMillis} (NOT the delta from now())
      * @param force whether to bypass sanity checks
@@ -264,7 +264,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * The current time, used by the timestamper when synchronizing.
+     * <p>The current time, used by the timestamper when synchronizing.
      *
      * @param realTime the current time from the time source
      * @param stratum the stratum level
@@ -285,7 +285,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * Retrieve the current time synchronized with whatever reference clock is in use.
+     * <p>Retrieve the current time synchronized with whatever reference clock is in use.
      * Do really simple clock slewing, like NTP but without jitter prevention.
      * Slew the clock toward the desired offset, but only up to a maximum slew rate,
      * and never let the clock go backwards because of slewing.
@@ -328,7 +328,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * Notifies the listeners of a massive shift.
+     * <p>Notifies the listeners of a massive shift.
      *
      * @param shift the size of the shift, in milliseconds
      */
@@ -356,7 +356,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * Add a listener to be notified of massive system clock shifts.
+     * <p>Add a listener to be notified of massive system clock shifts.
      * These are shifts of one minute or more.
      *
      * @param lsnr the listener to add
@@ -367,7 +367,7 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * Remove a clock shift listener.
+     * <p>Remove a clock shift listener.
      *
      * @param lsnr the listener to remove
      * @since 0.8.8
@@ -377,13 +377,13 @@ public class RouterClock extends Clock {
     }
 
     /**
-     * Listener interface for receiving notifications when the router clock shifts.
+     * <p>Listener interface for receiving notifications when the router clock shifts.
      * Implementations can respond to significant time adjustments in the router's clock.
      */
     public interface ClockShiftListener {
 
         /**
-         * Notifies the listener that the router clock shifted.
+         * <p>Notifies the listener that the router clock shifted.
          *
          * @param delta The system clock and adjusted clock just changed by this much,
          *              in milliseconds (approximately)

@@ -7,7 +7,7 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- * Tests for <code>I2PSnarkUtil.buildOpts()</code>, the session properties snark hands to the
+ * <p>Tests for <code>I2PSnarkUtil.buildOpts()</code>, the session properties snark hands to the
  * socket manager factory. It starts from the context's properties, merges snark's own over them,
  * then writes snark's session defaults - unanswered pings, a three-minute streaming inactivity
  * timer, capped tunnel counts, tunnel nicknames - into the result. Two things have to hold for
@@ -22,14 +22,14 @@ import org.junit.Test;
 public class BuildOptsTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public BuildOptsTest() {}
 
     /**
-     * Snark's session defaults land in the properties it gets back and nowhere else: the
+     * <p>Snark's session defaults land in the properties it gets back and nowhere else: the
      * context's own merged properties are unchanged by the call, so an in-router snark cannot
      * rewrite router-wide settings for the rest of the process.
      */
@@ -49,7 +49,7 @@ public class BuildOptsTest {
     }
 
     /**
-     * The context's own values stay reachable from the result. They arrive through the defaults
+     * <p>The context's own values stay reachable from the result. They arrive through the defaults
      * chain rather than as entries of their own, which is exactly what a <code>putAll()</code>
      * copy of the result loses - the reason the per-torrent session path passes the result
      * through as it is.

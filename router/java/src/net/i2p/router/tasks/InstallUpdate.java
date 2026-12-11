@@ -19,7 +19,7 @@ import net.i2p.util.FileUtil;
 import net.i2p.util.SystemVersion;
 
 /**
- * Automatic I2P router update installer and processor.
+ * <p>Automatic I2P router update installer and processor.
  * <p>
  * This class handles the complete update process when an i2pupdate.zip
  * file is present in the router or base directory. It performs a
@@ -56,14 +56,14 @@ import net.i2p.util.SystemVersion;
  */
 public class InstallUpdate {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private InstallUpdate() {}
 
-    /** File listing what the previous update installed. */
+    /** <p>File listing what the previous update installed. */
     private static final String DELETE_FILE = "deletelist.txt";
 
     /**
-     * The version of the wrapper that started this JVM. The wrapper passes it on
+     * <p>The version of the wrapper that started this JVM. The wrapper passes it on
      * the JVM command line itself, so it is set whenever the router runs under
      * the wrapper and absent under runplain.sh, where there is no wrapper to
      * update.
@@ -71,7 +71,7 @@ public class InstallUpdate {
     private static final String WRAPPER_VERSION_PROP = "wrapper.version";
 
     /**
-     * Where an update leaves the wrapper release it staged. The launcher, the
+     * <p>Where an update leaves the wrapper release it staged. The launcher, the
      * native library it loads and the jar it starts belong to the process the
      * router runs under, and a restart from the console re-launches only the JVM,
      * so no update can put them in place while the router is running. The
@@ -79,27 +79,27 @@ public class InstallUpdate {
      */
     private static final String WRAPPER_STAGED_DIR = "lib/wrapper";
 
-    /** Names the release staged in {@link #WRAPPER_STAGED_DIR}. */
+    /** <p>Names the release staged in {@link #WRAPPER_STAGED_DIR}. */
     private static final String WRAPPER_STAGED_VERSION = WRAPPER_STAGED_DIR + "/version.txt";
 
-    /** Name the update gives the unix script, at the install root. */
+    /** <p>Name the update gives the unix script, at the install root. */
     private static final String WRAPPER_SCRIPT_UNIX_NAME = "install-wrapper.sh";
 
-    /** Name the update gives the Windows script, at the install root. */
+    /** <p>Name the update gives the Windows script, at the install root. */
     private static final String WRAPPER_SCRIPT_WINDOWS_NAME = "install-wrapper.ps1";
 
     /**
-     * Installs the staged wrapper files on linux, FreeBSD and macOS. Named for
+     * <p>Installs the staged wrapper files on linux, FreeBSD and macOS. Named for
      * <code>sh</code> so the line also works on an install that extracted the
      * script before its execute bit was set, where it is not runnable on its own.
      */
     private static final String WRAPPER_SCRIPT_UNIX = "sh ./" + WRAPPER_SCRIPT_UNIX_NAME;
 
-    /** Installs the staged wrapper files on Windows. */
+    /** <p>Installs the staged wrapper files on Windows. */
     private static final String WRAPPER_SCRIPT_WINDOWS = ".\\" + WRAPPER_SCRIPT_WINDOWS_NAME;
 
     /**
-     * Install updates from i2pupdate.zip file if present.
+     * <p>Install updates from i2pupdate.zip file if present.
      *
      * @param r the router instance, must have a valid context
      * @since 0.9.20 moved from Router.java
@@ -191,7 +191,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Say what to do when this install holds a wrapper release that an update
+     * <p>Say what to do when this install holds a wrapper release that an update
      * staged but could not install itself. Called on every start until the
      * staged files are put in place, so the notice is not a one-line accident in
      * the middle of an update log.
@@ -211,7 +211,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Gives the two scripts an update stages the execute bit that extracting a
+     * <p>Gives the two scripts an update stages the execute bit that extracting a
      * zip drops, so the operator can run the one the notice names rather than
      * having to know to start it with an interpreter. It also covers an install
      * that extracted the scripts under an older release, since this runs on every
@@ -226,7 +226,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Read the wrapper release an update staged, or null when this install holds
+     * <p>Read the wrapper release an update staged, or null when this install holds
      * no staged release.
      *
      * @param versionFile the version.txt inside the staged lib/wrapper directory
@@ -246,7 +246,7 @@ public class InstallUpdate {
     }
 
     /**
-     * The line to print when the staged release is newer than the wrapper that
+     * <p>The line to print when the staged release is newer than the wrapper that
      * started this JVM, or null when there is nothing to report. Split out of the
      * startup path so the comparison and the wording are testable without an
      * install directory.
@@ -265,7 +265,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Compare two dotted numeric versions, the form the wrapper and the updater
+     * <p>Compare two dotted numeric versions, the form the wrapper and the updater
      * both use. A field missing on one side counts as zero, so 3.7 equals 3.7.0,
      * and a field that is not a plain number compares as zero.
      *
@@ -286,7 +286,7 @@ public class InstallUpdate {
     }
 
     /**
-     * One dotted field of a version as a number, zero if it is not a plain number.
+     * <p>One dotted field of a version as a number, zero if it is not a plain number.
      *
      * @param field one component of a version, such as the 7 of 3.7.4
      * @return its value, or zero if it does not parse
@@ -300,7 +300,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Remove extracted libjbigi.so and libjcpuid.so files if we have a newer jbigi.jar,
+     * <p>Remove extracted libjbigi.so and libjcpuid.so files if we have a newer jbigi.jar,
      * so the new ones will be extracted.
      * We do this after the restart, not after the extract, because it's safer, and
      * because people may upgrade their jbigi.jar file manually.
@@ -340,7 +340,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Delete a native library if the jbigi.jar is newer.
+     * <p>Delete a native library if the jbigi.jar is newer.
      * Copies to .bak first, then deletes.
      *
      * @param jbigiJar the jar whose modification time is compared with the library's
@@ -362,7 +362,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Delete all files listed in the delete file.
+     * <p>Delete all files listed in the delete file.
      * Format: One file name per line, comment lines start with '#'.
      * All file names must be relative to $I2P, absolute file names not allowed.
      * Summarizes deletions at the end.
@@ -413,7 +413,7 @@ public class InstallUpdate {
     }
 
     /**
-     * Recursive directory delete.
+     * <p>Recursive directory delete.
      *
      * @param dir the directory to delete along with everything inside it
      * @return true if the directory was deleted

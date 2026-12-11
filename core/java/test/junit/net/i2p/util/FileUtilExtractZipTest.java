@@ -26,7 +26,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Tests how {@link FileUtil#extractZip} lands an entry on disk: an entry is
+ * <p>Tests how {@link FileUtil#extractZip} lands an entry on disk: an entry is
  * written beside its target and moved in only once it is complete, so an entry
  * that fails halfway leaves the file it was replacing exactly as it was, and a
  * successful run leaves no temporary file behind.
@@ -38,18 +38,18 @@ import java.util.zip.ZipOutputStream;
 public class FileUtilExtractZipTest {
 
     /**
-     * Runs the extraction cases; it holds no state.
+     * <p>Runs the extraction cases; it holds no state.
      */
     public FileUtilExtractZipTest() {}
 
     /**
-     * Holds the zip being extracted and the directory it is extracted into.
+     * <p>Holds the zip being extracted and the directory it is extracted into.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * A zip with one entry per map key, in insertion order.
+     * <p>A zip with one entry per map key, in insertion order.
      *
      * @param path the file to write the archive to
      * @param entries entry name to entry bytes
@@ -66,7 +66,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * Reads a file as text, or null if it does not exist.
+     * <p>Reads a file as text, or null if it does not exist.
      *
      * @param file the file to read
      * @return its contents, or null
@@ -78,7 +78,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * An extracted entry ends up at its target path, and the file it was written
+     * <p>An extracted entry ends up at its target path, and the file it was written
      * through is gone: nothing extra is left in the install directory.
      *
      * @throws Exception on a temporary folder or write failure
@@ -100,7 +100,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * An entry that replaces an existing file is replaced whole. The jar an
+     * <p>An entry that replaces an existing file is replaced whole. The jar an
      * update ships is the file the next boot loads classes from, so a run that
      * stops partway through must leave the old jar readable rather than a
      * truncated one - the shape a failed update takes when the router comes back
@@ -128,7 +128,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * The mode of the file being replaced survives the move: a rename installs a
+     * <p>The mode of the file being replaced survives the move: a rename installs a
      * new inode, and an install's scripts keep their execute bit only if it is
      * carried across.
      *
@@ -154,7 +154,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * A file an update installs is writable by the group that owns the install,
+     * <p>A file an update installs is writable by the group that owns the install,
      * not only by the service account that wrote it. An install is administered
      * by an account in the install's group, and an entry written by the JVM
      * lands at the process umask - 0644 under the usual 022 - so without this
@@ -182,7 +182,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * A directory the extraction creates is group-writable too, so a file may be
+     * <p>A directory the extraction creates is group-writable too, so a file may be
      * added to a directory the update installed - the theme directory a new
      * theme lands in is created by the update, not by the operator.
      *
@@ -209,7 +209,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * The group is given what the owner has, not a fixed mode: a file the owner
+     * <p>The group is given what the owner has, not a fixed mode: a file the owner
      * may run is runnable by the group as well, so an update that replaces a
      * script does not leave it executable to one account only.
      *
@@ -240,7 +240,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * A file the owner may only read is not made executable: the rule adds the
+     * <p>A file the owner may only read is not made executable: the rule adds the
      * group where the owner has access, it does not invent permissions the
      * archive never had.
      *
@@ -269,7 +269,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * Widening is additive and narrow. A file the group can already write is
+     * <p>Widening is additive and narrow. A file the group can already write is
      * left at that mode rather than opened to the world, and a directory that
      * already exists keeps the mode it was given - including a setgid directory,
      * which the permission API would clear if it rewrote the mode.
@@ -312,7 +312,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * The permission set of a path.
+     * <p>The permission set of a path.
      *
      * @param path the file or directory to read
      * @return its nine owner, group and other bits
@@ -323,7 +323,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * Whether the filesystem behind a path carries POSIX permissions.
+     * <p>Whether the filesystem behind a path carries POSIX permissions.
      *
      * @param path a path on the filesystem in question
      * @return true when its permission view is the POSIX one
@@ -333,7 +333,7 @@ public class FileUtilExtractZipTest {
     }
 
     /**
-     * A move that cannot happen - the temporary file is not there to move - is
+     * <p>A move that cannot happen - the temporary file is not there to move - is
      * reported as a failure and leaves the target holding what it held before.
      *
      * @throws Exception on a temporary folder or write failure

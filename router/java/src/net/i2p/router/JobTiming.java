@@ -11,20 +11,20 @@ package net.i2p.router;
 import net.i2p.util.Clock;
 
 /**
- * Define the timing requirements and statistics for a particular job
+ * <p>Define the timing requirements and statistics for a particular job
  * <p>
  * For use by the router only. Not to be used by applications or plugins.
  */
 public class JobTiming implements Clock.ClockUpdateListener {
-    /** When the job was scheduled to run, in ms. */
+    /** <p>When the job was scheduled to run, in ms. */
     private volatile long _start;
-    /** When the job really started, in ms. */
+    /** <p>When the job really started, in ms. */
     private volatile long _actualStart;
-    /** When the job really finished, in ms. */
+    /** <p>When the job really finished, in ms. */
     private volatile long _actualEnd;
 
     /**
-     * Create a JobTiming for the given context.
+     * <p>Create a JobTiming for the given context.
      *
      * @param context the router context
      */
@@ -33,14 +33,14 @@ public class JobTiming implements Clock.ClockUpdateListener {
     }
 
     /**
-     * # of milliseconds after the epoch to start the job.
+     * <p># of milliseconds after the epoch to start the job.
      *
      * @return the scheduled start time
      */
     public long getStartAfter() { return _start; }
 
     /**
-     * WARNING - this does not force a resort of the job queue any more...
+     * <p>WARNING - this does not force a resort of the job queue any more...
      * ALWAYS call {@link net.i2p.router.JobImpl#requeue} instead if job is already queued.
      *
      * @param startTime the new start time
@@ -50,21 +50,21 @@ public class JobTiming implements Clock.ClockUpdateListener {
     }
 
     /**
-     * The actual start time when the job began execution.
+     * <p>The actual start time when the job began execution.
      *
      * @return the actual start time
      */
     public long getActualStart() { return _actualStart; }
 
     /**
-     * The actual start time when the job began execution.
+     * <p>The actual start time when the job began execution.
      *
      * @param actualStartTime the actual start time
      */
     public void setActualStart(long actualStartTime) { _actualStart = actualStartTime; }
 
     /**
-     * Record the actual start.
+     * <p>Record the actual start.
      * <p>The caller supplies the timestamp because JobQueueRunner already
      * reads the clock once per job and reuses that value for the run start,
      * the queue-wait origin and the lag origin; a second read here only added
@@ -76,21 +76,21 @@ public class JobTiming implements Clock.ClockUpdateListener {
     public void start(long now) { _actualStart = now; }
 
     /**
-     * The actual end time when the job finished execution.
+     * <p>The actual end time when the job finished execution.
      *
      * @return the actual end time
      */
     public long getActualEnd() { return _actualEnd; }
 
     /**
-     * The actual end time when the job finished execution.
+     * <p>The actual end time when the job finished execution.
      *
      * @param actualEndTime the actual end time
      */
     public void setActualEnd(long actualEndTime) { _actualEnd = actualEndTime; }
 
     /**
-     * Record the actual end.
+     * <p>Record the actual end.
      * <p>As with {@link #start(long)}, the caller passes in a clock reading
      * it already needs, keeping the duration consistent with the timestamp
      * JobQueueRunner takes around updateStats().
@@ -101,7 +101,7 @@ public class JobTiming implements Clock.ClockUpdateListener {
     public void end(long now) { _actualEnd = now; }
 
     /**
-     * Adjust all timing values by the specified delta, after a clock change.
+     * <p>Adjust all timing values by the specified delta, after a clock change.
      * <p>
      * The compound updates below are safe without atomics, and the reason is
      * the writer set, not the field type. {@link #offsetChanged(long)} has one

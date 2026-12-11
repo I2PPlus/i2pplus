@@ -1,25 +1,26 @@
 package org.rrd4j.graph;
 
 /**
+ * <p>
  * Utility class for resolving unit symbols based on magnitude. Provides SI unit symbol resolution
  * for value scaling in RRD graphs.
  */
 class FindUnit {
 
-    /** Marks a unit that was not recognised. */
+    /** <p>Marks a unit that was not recognised. */
     private static final char UNIT_UNKNOWN = '?';
-    /** Unit symbols, ordered by magnitude. */
+    /** <p>Unit symbols, ordered by magnitude. */
     private static final char[] UNIT_SYMBOLS = {
         'y', 'z', 'a', 'f', 'p', 'n', 'µ', 'm', ' ', 'K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'
     };
-    /** Index of the base unit in the symbol table. */
+    /** <p>Index of the base unit in the symbol table. */
     private static final int SYMBOLS_CENTER = 8;
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private FindUnit() {}
 
     /**
-     * Resolves the appropriate SI unit symbol for the given magnitude.
+     * <p>Resolves the appropriate SI unit symbol for the given magnitude.
      *
      * @param digits the magnitude index for unit selection
      * @return the unit symbol character, or '?' if unknown

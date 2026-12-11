@@ -3,7 +3,7 @@ package net.i2p.data.i2np;
 import net.i2p.I2PAppContext;
 
 /**
- * Pool for reusing GarlicClove instances across message parsing.
+ * <p>Pool for reusing GarlicClove instances across message parsing.
  * Reduces per-clove allocation in the hot garlic message loop.
  * <p>
  * Cloves are acquired, populated via setters, used, then released back
@@ -14,15 +14,15 @@ import net.i2p.I2PAppContext;
  */
 public class GarlicClovePool {
 
-    /** The clove objects held for reuse. */
+    /** <p>The clove objects held for reuse. */
     private final GarlicClove[] pool;
-    /** How many clove objects are ready. */
+    /** <p>How many clove objects are ready. */
     private int available;
-    /** Supplies the pool's configuration. */
+    /** <p>Supplies the pool's configuration. */
     private final I2PAppContext context;
 
     /**
-     * Create a pool with the specified initial capacity.
+     * <p>Create a pool with the specified initial capacity.
      *
      * @param context the router/app context for creating new cloves
      * @param initialCapacity the number of cloves to pre-allocate
@@ -35,14 +35,14 @@ public class GarlicClovePool {
     }
 
     /**
-     * Create a pool with default capacity (4).
+     * <p>Create a pool with default capacity (4).
      *
      * @param context the router/app context
      */
     public GarlicClovePool(I2PAppContext context) {this(context, 4);}
 
     /**
-     * Acquire a clove from the pool. If the pool is empty, a new
+     * <p>Acquire a clove from the pool. If the pool is empty, a new
      * clove is allocated. The returned clove is in its initial state
      * (cloveId = -1, no data, no certificate) ready for population.
      *
@@ -54,7 +54,7 @@ public class GarlicClovePool {
     }
 
     /**
-     * Release a clove back to the pool for reuse. The clove is not
+     * <p>Release a clove back to the pool for reuse. The clove is not
      * cleared — callers should ensure they no longer hold references
      * to the released clove.
      *
@@ -65,14 +65,14 @@ public class GarlicClovePool {
     }
 
     /**
-     * Current number of available cloves in the pool.
+     * <p>Current number of available cloves in the pool.
      *
      * @return the number of cloves the pool can currently hand out
      */
     public synchronized int available() {return available;}
 
     /**
-     * Maximum capacity of the pool.
+     * <p>Maximum capacity of the pool.
      *
      * @return the most cloves the pool can hold at once
      */

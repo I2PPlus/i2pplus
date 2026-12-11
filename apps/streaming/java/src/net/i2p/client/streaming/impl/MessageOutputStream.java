@@ -14,7 +14,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * An OutputStream implementation that buffers data and forwards it
+ * <p>An OutputStream implementation that buffers data and forwards it
  * to a {@link DataReceiver} in chunks upon buffer full or flush.
  * Provides throttling and blocking behavior according to the data receiver's needs.
  * <p>
@@ -45,64 +45,64 @@ import net.i2p.util.SystemVersion;
  * - Close() flushes any remaining data and releases internal buffers.
  */
 class MessageOutputStream extends OutputStream {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the output stream. */
+    /** <p>Logger for the output stream. */
     private final Log _log;
 
-    /** The buffer accumulating the written data. */
+    /** <p>The buffer accumulating the written data. */
     private byte[] _buf;
-    /** Valid bytes held in the buffer. */
+    /** <p>Valid bytes held in the buffer. */
     private int _valid;  // Number of valid bytes currently in buffer
 
-    /** Lock for the write buffer. */
+    /** <p>Lock for the write buffer. */
     private final Object _dataLock = new Object();
 
     /**
-     * Reusable buffer for single byte writes, guarded by _oneByteLock,
+     * <p>Reusable buffer for single byte writes, guarded by _oneByteLock,
      * not _dataLock.
      */
     private final byte[] _oneByte = new byte[1];
-    /** Lock for the single byte writes. */
+    /** <p>Lock for the single byte writes. */
     private final Object _oneByteLock = new Object();
 
-    /** The connection receiving the data. */
+    /** <p>The connection receiving the data. */
     private final DataReceiver _dataReceiver;
 
-    /** The stream error, kept to rethrow on the next call. */
+    /** <p>The stream error, kept to rethrow on the next call. */
     private final AtomicReference<IOException> _streamError = new AtomicReference<>();
 
-    /** True once the stream is closed. */
+    /** <p>True once the stream is closed. */
     private final AtomicBoolean _closed = new AtomicBoolean(false);
 
-    /** Total bytes written to the connection since creation. */
+    /** <p>Total bytes written to the connection since creation. */
     private long _written;
 
-    /** Blocking write timeout, in ms, -1 for no timeout. */
+    /** <p>Blocking write timeout, in ms, -1 for no timeout. */
     private volatile int _writeTimeout = -1;
 
-    /** Cache supplying the write buffer. */
+    /** <p>Cache supplying the write buffer. */
     private final ByteCache _dataCache;
 
     /**
-     * Buffer size requested at construction, the two sizes control
+     * <p>Buffer size requested at construction, the two sizes control
      * when the buffer is flushed.
      */
     private final int _originalBufferSize;
-    /** Buffer size in use now. */
+    /** <p>Buffer size in use now. */
     private int _currentBufferSize;
 
-    /** Buffer size requested by the next flush, updated when buffer drains. */
+    /** <p>Buffer size requested by the next flush, updated when buffer drains. */
     private volatile int _nextBufferSize = 0;
-    /** Flusher that sends buffered data after a period of inactivity. */
+    /** <p>Flusher that sends buffered data after a period of inactivity. */
     private final Flusher _flusher;
-    /** Timestamp of the most recently buffered data, in context clock ms. */
+    /** <p>Timestamp of the most recently buffered data, in context clock ms. */
     private volatile long _lastBuffered;
-    /** Delay in milliseconds before a passive flush is triggered. */
+    /** <p>Delay in milliseconds before a passive flush is triggered. */
     private volatile int _passiveFlushDelay;
 
     /**
-     * Default passive flush delay optimized for lower latency while maintaining
+     * <p>Default passive flush delay optimized for lower latency while maintaining
      * stability: 200 ms on a slow system, 100 ms otherwise.
      *
      * @since 0.9.70+ mutable for adaptive tuning
@@ -110,7 +110,7 @@ class MessageOutputStream extends OutputStream {
     private static volatile int defaultPassiveFlushDelay = SystemVersion.isSlow() ? 200 : 100;
 
     /**
-     * Read the passive flush delay applied when a caller does not name one.
+     * <p>Read the passive flush delay applied when a caller does not name one.
      *
      * @return the flush delay in milliseconds used when none is specified
      * @since 0.9.70+
@@ -118,7 +118,7 @@ class MessageOutputStream extends OutputStream {
     public static int getDefaultPassiveFlushDelay() { return defaultPassiveFlushDelay; }
 
     /**
-     * Set the passive flush delay used when a caller does not name one.
+     * <p>Set the passive flush delay used when a caller does not name one.
      *
      * @param val requested flush delay in milliseconds, clamped to the range 10 - 500
      * @since 0.9.70+
@@ -126,7 +126,7 @@ class MessageOutputStream extends OutputStream {
     public static void setDefaultPassiveFlushDelay(int val) { defaultPassiveFlushDelay = Math.max(10, Math.min(500, val)); }
 
     /**
-     * Stream with default passive flush delay.
+     * <p>Stream with default passive flush delay.
      *
      * @param ctx          Application context for logging and utilities
      * @param timer        Timer used for scheduling passive flush events
@@ -140,7 +140,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Stream with specified passive flush delay.
+     * <p>Stream with specified passive flush delay.
      *
      * @param ctx                Application context for logging and utilities
      * @param timer              Timer used for scheduling passive flush events
@@ -181,7 +181,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Write timeout in milliseconds for blocking write operations.
+     * <p>Write timeout in milliseconds for blocking write operations.
      *
      * @param ms Timeout in milliseconds, -1 for infinite wait.
      */
@@ -193,7 +193,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Current write timeout.
+     * <p>Current write timeout.
      *
      * @return write timeout in milliseconds
      */
@@ -202,13 +202,13 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Current passive flush delay.
+     * <p>Current passive flush delay.
      * @return current passive flush delay in ms
      */
     public int getPassiveFlushDelay() { return _passiveFlushDelay; }
 
     /**
-     * Dynamically adjust the passive flush delay. Clamped to [10, 500].
+     * <p>Dynamically adjust the passive flush delay. Clamped to [10, 500].
      * Used by the interactive profile to reduce flush latency mid-connection.
      *
      * @param delayMs new delay, will be clamped to valid range
@@ -220,7 +220,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Requests resizing the buffer to the specified size.
+     * <p>Requests resizing the buffer to the specified size.
      * Effective only when the internal buffer is empty, and
      * must be &gt; 0 and &lt;= the original max buffer size.
      * Does not immediately resize the underlying byte array.
@@ -233,7 +233,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Writes the specified byte array to the stream, may block waiting for acceptance.
+     * <p>Writes the specified byte array to the stream, may block waiting for acceptance.
      *
      * @param b   byte array to write
      * @throws IOException if the stream is closed or write fails
@@ -244,7 +244,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Writes len bytes from the specified byte array starting at offset off.
+     * <p>Writes len bytes from the specified byte array starting at offset off.
      * Blocks if buffer becomes full waiting for acceptance.
      *
      * @param b     byte array source
@@ -345,7 +345,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Writes a single byte to the stream.
+     * <p>Writes a single byte to the stream.
      *
      * @param b byte to write (only least significant 8 bits used)
      * @throws IOException if the stream is closed or write fails
@@ -360,7 +360,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Updates the current buffer size if a new size has been requested.
+     * <p>Updates the current buffer size if a new size has been requested.
      * This occurs only when the buffer is empty to avoid data loss.
      *
      * @return the effective current buffer size
@@ -379,7 +379,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Flushes buffered data, blocking until accepted into the send queue.
+     * <p>Flushes buffered data, blocking until accepted into the send queue.
      * Does not wait for ACK from far end, to avoid performance bottlenecks.
      *
      * @throws IOException if flushing encounters an error
@@ -390,7 +390,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Flush implementation allowing control over wait behavior.
+     * <p>Flush implementation allowing control over wait behavior.
      *
      * @param waitForAcceptOnly true to wait only for buffer acceptance,
      *                          false to wait for full completion (ACK)
@@ -482,7 +482,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Closes the stream, flushing all buffered data and waiting
+     * <p>Closes the stream, flushing all buffered data and waiting
      * for any CLOSE packet acknowledgments.
      *
      * @throws IOException if closing encounters an error
@@ -521,7 +521,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Non-blocking internal close used within the package.
+     * <p>Non-blocking internal close used within the package.
      * Does not wait for flush or acknowledgment.
      * Marks the stream as closed and pushes any buffered data out
      * fire-and-forget, so a connection closed right after a write does not
@@ -537,7 +537,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Clears any buffered data, optionally flushing it out first.
+     * <p>Clears any buffered data, optionally flushing it out first.
      *
      * @param shouldFlush if true, send the buffered data (but do not wait for
      *                    acknowledgment); if false, discard it. The error path
@@ -573,7 +573,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Returns true if the stream is closed.
+     * <p>Returns true if the stream is closed.
      *
      * @return true if closed
      */
@@ -582,7 +582,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Throws any stored stream error and clears the error.
+     * <p>Throws any stored stream error and clears the error.
      *
      * @throws IOException if a stream error has occurred
      */
@@ -596,7 +596,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Records a stream error and clears buffered data.
+     * <p>Records a stream error and clears buffered data.
      *
      * @param ioe The IOException to record
      */
@@ -606,7 +606,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Attempts to flush buffered data to the target DataReceiver,
+     * <p>Attempts to flush buffered data to the target DataReceiver,
      * optionally blocking until accepted.
      *
      * @param target   the destination DataReceiver
@@ -650,7 +650,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Convenience overload variant with blocking flush.
+     * <p>Convenience overload variant with blocking flush.
      *
      * @param target DataReceiver to flush to
      * @throws IOException if flush fails or interrupted
@@ -660,7 +660,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Record how long a send took while the data lock was held. The send parks
+     * <p>Record how long a send took while the data lock was held. The send parks
      * while the session's write queue is full, and every writer on this stream
      * is blocked behind the lock for the whole of that park, so the hold has to
      * show up in the stats and not only in a warn line.
@@ -678,7 +678,7 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Releases resources without flushing.
+     * <p>Releases resources without flushing.
      */
     void destroy() {
         if (!_closed.compareAndSet(false, true)) {
@@ -700,11 +700,11 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Interface for receiving data flushed from this stream.
+     * <p>Interface for receiving data flushed from this stream.
      */
     public interface DataReceiver {
         /**
-         * Non-blocking write of data.
+         * <p>Non-blocking write of data.
          *
          * @param buf  buffer containing data
          * @param off  offset in buffer to start writing
@@ -714,7 +714,7 @@ class MessageOutputStream extends OutputStream {
         WriteStatus writeData(byte[] buf, int off, int size);
 
         /**
-         * Indicates whether a write is currently in process.
+         * <p>Indicates whether a write is currently in process.
          *
          * @return true if a write is in progress, false otherwise
          */
@@ -722,11 +722,11 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Interface to detect status of an asynchronous write operation.
+     * <p>Interface to detect status of an asynchronous write operation.
      */
     public interface WriteStatus {
         /**
-         * Wait until data write either succeeds or fails (ACK received).
+         * <p>Wait until data write either succeeds or fails (ACK received).
          *
          * @param maxWaitMs maximum wait time in milliseconds (-1 means wait forever)
          * @throws IOException          if write fails or times out
@@ -735,7 +735,7 @@ class MessageOutputStream extends OutputStream {
         void waitForCompletion(int maxWaitMs) throws IOException, InterruptedException;
 
         /**
-         * Wait until data write is accepted into outbound queue, indicating space is available.
+         * <p>Wait until data write is accepted into outbound queue, indicating space is available.
          *
          * @param maxWaitMs maximum wait time in milliseconds (-1 means wait forever)
          * @throws IOException          if acceptance fails or times out
@@ -744,14 +744,14 @@ class MessageOutputStream extends OutputStream {
         void waitForAccept(int maxWaitMs) throws IOException, InterruptedException;
 
         /**
-         * Returns true if the write was accepted by the outbound queue.
+         * <p>Returns true if the write was accepted by the outbound queue.
          *
          * @return true if accepted, false otherwise
          */
         boolean writeAccepted();
 
         /**
-         * Returns true if the write operation failed.
+         * <p>Returns true if the write operation failed.
          *
          * @return true if failed, false otherwise
          */
@@ -760,15 +760,15 @@ class MessageOutputStream extends OutputStream {
     }
 
     /**
-     * Passive flush timer to flush buffered data after inactivity delay.
+     * <p>Passive flush timer to flush buffered data after inactivity delay.
      * Ensures data does not stay buffered indefinitely.
      */
     private class Flusher extends SimpleTimer2.TimedEvent {
-        /** True while the stream waits in the event queue. */
+        /** <p>True while the stream waits in the event queue. */
         private volatile boolean _enqueued = false;
 
         /**
-         * Flusher with the given timer.
+         * <p>Flusher with the given timer.
          *
          * @param timer timer to schedule flush events
          */
@@ -777,7 +777,7 @@ class MessageOutputStream extends OutputStream {
         }
 
         /**
-         * Enqueues or reschedules the flush event after the passive flush delay.
+         * <p>Enqueues or reschedules the flush event after the passive flush delay.
          * Avoids scheduling duplicate flush events.
          */
         public void enqueue() {
@@ -793,7 +793,7 @@ class MessageOutputStream extends OutputStream {
         }
 
         /**
-         * Called when flush timer expires.
+         * <p>Called when flush timer expires.
          * Attempts passive flush if no recent writes detected or if no write in progress.
          */
         @Override
@@ -826,7 +826,7 @@ class MessageOutputStream extends OutputStream {
         }
 
         /**
-         * Performs the actual flush of buffered data, if any.
+         * <p>Performs the actual flush of buffered data, if any.
          * If data is available and the passive flush delay has elapsed,
          * writes data to the data receiver and resets the buffer.
          * <p>

@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.router.RouterContext;
 
 /**
- * Scoring a peer's build record: the raw acceptance ratio says what share of
+ * <p>Scoring a peer's build record: the raw acceptance ratio says what share of
  * the asks a peer answered, the answer score says how much we should believe
  * that share will keep holding. A peer we have never asked has no record at
  * all, and must not read as a perfect one.
@@ -19,7 +19,7 @@ import net.i2p.router.RouterContext;
 public class TunnelHistoryAnswerScoreTest {
 
     /**
-     * Mirrors {@code TunnelPeerSelector.PROVEN_ANSWER_SCORE_FLOOR} - the score
+     * <p>Mirrors {@code TunnelPeerSelector.PROVEN_ANSWER_SCORE_FLOOR} - the score
      * a peer must hold to count as proven from its build record alone. Kept as
      * a literal so a change to the floor has to move this arithmetic too.
      */
@@ -28,7 +28,7 @@ public class TunnelHistoryAnswerScoreTest {
     private static RouterContext _ctx;
 
     /**
-     * A {@code TunnelHistory} needs a context for its clock and its rate stats.
+     * <p>A {@code TunnelHistory} needs a context for its clock and its rate stats.
      * A context that cannot be built skips the record-backed checks rather than
      * failing them; the arithmetic checks never need one.
      */
@@ -41,7 +41,7 @@ public class TunnelHistoryAnswerScoreTest {
         }
     }
 
-    /** A record with nothing in it: no sample, and a score of unknown, not of perfect. */
+    /** <p>A record with nothing in it: no sample, and a score of unknown, not of perfect. */
     @Test
     public void testEmptyRecordIsUnknown() {
         Assume.assumeTrue(_ctx != null);
@@ -53,7 +53,7 @@ public class TunnelHistoryAnswerScoreTest {
         assertEquals(1.0, th.getAcceptanceRatio(), 0.0001);
     }
 
-    /** Every outcome counts toward the sample, including the ones that say no. */
+    /** <p>Every outcome counts toward the sample, including the ones that say no. */
     @Test
     public void testSampleCountsEveryOutcome() {
         Assume.assumeTrue(_ctx != null);
@@ -69,7 +69,7 @@ public class TunnelHistoryAnswerScoreTest {
     }
 
     /**
-     * A peer that answers every ask earns more credit the more it answers, so a
+     * <p>A peer that answers every ask earns more credit the more it answers, so a
      * long good record cannot be beaten by a short lucky one.
      */
     @Test
@@ -85,7 +85,7 @@ public class TunnelHistoryAnswerScoreTest {
     }
 
     /**
-     * Same ratio, bigger sample, higher score: 70% over 200 asks beats 70% over
+     * <p>Same ratio, bigger sample, higher score: 70% over 200 asks beats 70% over
      * ten, and 100% over one ask is the weakest claim there is.
      */
     @Test
@@ -100,7 +100,7 @@ public class TunnelHistoryAnswerScoreTest {
     }
 
     /**
-     * The proven-peer floor sits above what one lucky build can reach: two
+     * <p>The proven-peer floor sits above what one lucky build can reach: two
      * agreements in two asks clear it, one does not, and neither does a peer
      * that answers half its asks.
      */
@@ -118,7 +118,7 @@ public class TunnelHistoryAnswerScoreTest {
         assertEquals(0.425, two, 0.002);
     }
 
-    /** No trials, or a nonsense success count, is no evidence at all. */
+    /** <p>No trials, or a nonsense success count, is no evidence at all. */
     @Test
     public void testDegenerateInputs() {
         assertEquals(0.0, TunnelHistory.wilsonLowerBound(0, 0), 0.0001);
@@ -128,7 +128,7 @@ public class TunnelHistoryAnswerScoreTest {
     }
 
     /**
-     * The score is a discount, never a bonus: it stays inside [0, 1] and can
+     * <p>The score is a discount, never a bonus: it stays inside [0, 1] and can
      * only ever sit at or below the ratio it was computed from, so ranking on
      * it cannot invent quality the record does not show.
      */
@@ -145,7 +145,7 @@ public class TunnelHistoryAnswerScoreTest {
     }
 
     /**
-     * A record decayed away is unknown again, not proven: the score follows the
+     * <p>A record decayed away is unknown again, not proven: the score follows the
      * counters, so a peer whose history has aged out has to answer builds again
      * to earn its standing back.
      */

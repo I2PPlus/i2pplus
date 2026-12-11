@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the package-private helpers of {@link I2PTunnelHTTPClient}:
+ * <p>Unit tests for the package-private helpers of {@link I2PTunnelHTTPClient}:
  * the {@code fixupURI} bracket/pipe/brace fix-up extracted from
  * {@code clientConnectionRun()}, the connect-retry backoff ladder, the
  * empty-retry configuration parse, the Content-Length-scaled reconnect budget,
@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 public class I2PTunnelHTTPClientHelperTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The class carries no per-test state, only the ramp unit and the
      * reconnect deadline the decisions under test are called with.
      *
@@ -26,7 +26,7 @@ public class I2PTunnelHTTPClientHelperTest {
     public I2PTunnelHTTPClientHelperTest() {}
 
     /**
-     * A URI with nothing to escape is returned as parsed, so the fix-up cannot
+     * <p>A URI with nothing to escape is returned as parsed, so the fix-up cannot
      * move a plain request to a different target.
      *
      * @throws URISyntaxException if the clean URI fails to parse, which is the
@@ -39,7 +39,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A query string is left alone when it carries no reserved characters.
+     * <p>A query string is left alone when it carries no reserved characters.
      *
      * @throws URISyntaxException if the clean URI fails to parse
      */
@@ -50,7 +50,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The host and port are outside the fix-up's reach, so an explicit port
+     * <p>The host and port are outside the fix-up's reach, so an explicit port
      * survives unchanged.
      *
      * @throws URISyntaxException if the clean URI fails to parse
@@ -62,7 +62,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * Unencoded {@code [} and {@code ]} in the path - what a browser sends for a
+     * <p>Unencoded {@code [} and {@code ]} in the path - what a browser sends for a
      * literal IPv6 or a bracketed file name - are percent-escaped in place.
      *
      * @throws URISyntaxException if the fixed-up URI still fails to parse
@@ -74,7 +74,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * Brackets already sent percent-escaped in the query are not escaped twice.
+     * <p>Brackets already sent percent-escaped in the query are not escaped twice.
      *
      * @throws URISyntaxException if the clean URI fails to parse
      */
@@ -85,7 +85,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An escaped pipe in the path is kept as sent, so a path segment that
+     * <p>An escaped pipe in the path is kept as sent, so a path segment that
      * legitimately contains {@code |} is not rewritten.
      *
      * @throws URISyntaxException if the clean URI fails to parse
@@ -97,7 +97,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An escaped pipe in the query is kept as sent.
+     * <p>An escaped pipe in the query is kept as sent.
      *
      * @throws URISyntaxException if the clean URI fails to parse
      */
@@ -108,7 +108,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An escaped brace in the path stays escaped - the fix-up adds escapes, it
+     * <p>An escaped brace in the path stays escaped - the fix-up adds escapes, it
      * never removes them.
      *
      * @throws URISyntaxException if the clean URI fails to parse
@@ -120,7 +120,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An escaped brace in the query stays escaped.
+     * <p>An escaped brace in the query stays escaped.
      *
      * @throws URISyntaxException if the clean URI fails to parse
      */
@@ -131,7 +131,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A URI whose path and query carry every character the fix-up escapes -
+     * <p>A URI whose path and query carry every character the fix-up escapes -
      * {@code [ ] { } |} - comes back fully percent-encoded and otherwise
      * untouched.
      *
@@ -144,7 +144,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A string that is not a URI at all still fails the way the caller expects:
+     * <p>A string that is not a URI at all still fails the way the caller expects:
      * a {@link URISyntaxException} carrying a message, not a silently rewritten
      * target.
      */
@@ -159,7 +159,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An unencoded {@code [} that leaves the URI invalid even after escaping is
+     * <p>An unencoded {@code [} that leaves the URI invalid even after escaping is
      * still repaired, because the fix-up runs before the parse.
      *
      * @throws URISyntaxException if the fixed-up URI still fails to parse
@@ -171,7 +171,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An https request with nothing to escape passes through byte for byte - the
+     * <p>An https request with nothing to escape passes through byte for byte - the
      * fix-up must not rewrite a scheme or a clean path.
      *
      * @throws URISyntaxException if the clean URI fails to parse
@@ -183,7 +183,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * User info in the authority is left alone, so a request that carries
+     * <p>User info in the authority is left alone, so a request that carries
      * credentials is not sent to a different destination.
      *
      * @throws URISyntaxException if the clean URI fails to parse
@@ -195,7 +195,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The fragment is preserved - the proxy forwards it rather than dropping it
+     * <p>The fragment is preserved - the proxy forwards it rather than dropping it
      * on the way to the URI constructor.
      *
      * @throws URISyntaxException if the clean URI fails to parse
@@ -207,7 +207,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A bare origin with no path at all is returned as sent, so the fix-up does
+     * <p>A bare origin with no path at all is returned as sent, so the fix-up does
      * not invent a {@code /}.
      *
      * @throws URISyntaxException if the clean URI fails to parse
@@ -221,7 +221,7 @@ public class I2PTunnelHTTPClientHelperTest {
     // ---------- getConnectRetryDelayMs ----------
 
     /**
-     * An attempt count of zero or less has no failure to back off for, so the
+     * <p>An attempt count of zero or less has no failure to back off for, so the
      * delay is immediate.
      */
     @Test
@@ -231,7 +231,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The ladder doubles from the base delay: 1s, then 2s, then 4s.
+     * <p>The ladder doubles from the base delay: 1s, then 2s, then 4s.
      */
     @Test
     public void testConnectRetryDelay_ExponentialSequence() {
@@ -241,7 +241,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The ladder is capped at 8s so a long run of retries cannot stall a request
+     * <p>The ladder is capped at 8s so a long run of retries cannot stall a request
      * indefinitely.
      */
     @Test
@@ -253,7 +253,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The sequence is driven by the configured base-delay constant, at both ends
+     * <p>The sequence is driven by the configured base-delay constant, at both ends
      * of the ladder, so retuning the constant moves the whole ladder.
      */
     @Test
@@ -266,7 +266,7 @@ public class I2PTunnelHTTPClientHelperTest {
     // ---------- parseEmptyRetries ----------
 
     /**
-     * A missing value reads as zero retries rather than the field default, so an
+     * <p>A missing value reads as zero retries rather than the field default, so an
      * unset per-tunnel override disables the retry loop.
      */
     @Test
@@ -275,7 +275,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An empty or whitespace-only value also reads as zero.
+     * <p>An empty or whitespace-only value also reads as zero.
      */
     @Test
     public void testParseEmptyRetries_EmptyDefaultsZero() {
@@ -284,7 +284,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A plain non-negative count is taken as written, surrounding whitespace
+     * <p>A plain non-negative count is taken as written, surrounding whitespace
      * ignored.
      */
     @Test
@@ -296,7 +296,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A negative count is clamped to zero instead of making the retry loop run
+     * <p>A negative count is clamped to zero instead of making the retry loop run
      * forever or skip its bounds check.
      */
     @Test
@@ -306,7 +306,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * Anything that is not an integer reads as zero, so a typo in the tunnel
+     * <p>Anything that is not an integer reads as zero, so a typo in the tunnel
      * config cannot raise the retry count.
      */
     @Test
@@ -318,11 +318,11 @@ public class I2PTunnelHTTPClientHelperTest {
 
     // ---------- scaledEmptyReconnectBudget ----------
 
-    /** One ramp step of the retry ramp, the same unit the production constant uses. */
+    /** <p>One ramp step of the retry ramp, the same unit the production constant uses. */
     private static final long RAMP_UNIT = 1024L * 1024;
 
     /**
-     * An entity of unknown or sub-step size keeps the configured budget, and a
+     * <p>An entity of unknown or sub-step size keeps the configured budget, and a
      * budget of zero stays zero whatever the size - a disabled retry loop is a
      * configuration, not a default to be ramped.
      */
@@ -336,7 +336,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * Each megabyte of verified Content-Length buys one more attempt, so a large
+     * <p>Each megabyte of verified Content-Length buys one more attempt, so a large
      * entity gets proportionally more reconnects than a small one.
      */
     @Test
@@ -348,7 +348,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The ramp is capped at nine times the base budget, so an upstream that
+     * <p>The ramp is capped at nine times the base budget, so an upstream that
      * declares an enormous entity cannot buy an unbounded number of connects.
      */
     @Test
@@ -361,7 +361,7 @@ public class I2PTunnelHTTPClientHelperTest {
     // ---------- shouldStopEmptyReconnect ----------
 
     /**
-     * A pool with no valid tunnels and none being built is the one state that
+     * <p>A pool with no valid tunnels and none being built is the one state that
      * ends the retry loop early.
      */
     @Test
@@ -370,7 +370,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A pool holding tunnels can serve the next attempt, so it is not a reason
+     * <p>A pool holding tunnels can serve the next attempt, so it is not a reason
      * to stop.
      */
     @Test
@@ -379,7 +379,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A pool with builds in progress is recovering, which is the opposite of
+     * <p>A pool with builds in progress is recovering, which is the opposite of
      * dead.
      */
     @Test
@@ -388,7 +388,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * An unknown pool state must not fail fast. A standalone client with no
+     * <p>An unknown pool state must not fail fast. A standalone client with no
      * router pool, an outproxy for one, always reads -2, so treating unknown as
      * dead would abort every empty-response retry it attempts.
      */
@@ -399,11 +399,11 @@ public class I2PTunnelHTTPClientHelperTest {
 
     // ---------- reconnectRetryDelayMs ----------
 
-    /** The reconnect loop's own wall-clock bound, as the decision sees it. */
+    /** <p>The reconnect loop's own wall-clock bound, as the decision sees it. */
     private static final long LOOP_DEADLINE_MS = I2PTunnelHTTPClient.EMPTY_RECONNECT_DEADLINE_MS;
 
     /**
-     * A pool with tunnels, one still building, or an unknown state keeps the
+     * <p>A pool with tunnels, one still building, or an unknown state keeps the
      * plain backoff ladder: nothing here is a reason to stop.
      */
     @Test
@@ -415,7 +415,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * A first connect has delivered nothing, so an empty pool still ends the
+     * <p>A first connect has delivered nothing, so an empty pool still ends the
      * loop - the browser is waiting on a response, not on the rest of a body.
      */
     @Test
@@ -425,7 +425,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The measured truncation: 300,348 of 49,684,099 bytes were already in the
+     * <p>The measured truncation: 300,348 of 49,684,099 bytes were already in the
      * browser's hands when the client pool read empty, and the resume loop
      * returned null on its first failed attempt. The pool rebuilds its own
      * tunnels on a scheduled pass, so the loop waits for that pass instead.
@@ -440,7 +440,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * The longer backoff still wins once the ladder has climbed past the rebuild
+     * <p>The longer backoff still wins once the ladder has climbed past the rebuild
      * wait, so the pool wait never shortens an existing pause.
      */
     @Test
@@ -450,7 +450,7 @@ public class I2PTunnelHTTPClientHelperTest {
     }
 
     /**
-     * Waiting only helps if the loop can still fit a rebuild and an attempt
+     * <p>Waiting only helps if the loop can still fit a rebuild and an attempt
      * inside its own deadline; at the boundary, stopping is the honest answer.
      */
     @Test

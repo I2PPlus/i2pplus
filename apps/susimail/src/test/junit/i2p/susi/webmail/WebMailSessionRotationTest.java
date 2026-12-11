@@ -14,7 +14,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.junit.Test;
 
 /**
- * Tests which page transition re-keys the HTTP session identifier, and which one
+ * <p>Tests which page transition re-keys the HTTP session identifier, and which one
  * discards the session.
  *
  * <p>The defect: nothing rotated the identifier when a user authenticated into a
@@ -33,14 +33,14 @@ import org.junit.Test;
 public class WebMailSessionRotationTest {
 
     /**
-     * A fixture group for the session transitions; it holds no state.
+     * <p>A fixture group for the session transitions; it holds no state.
      *
      * @since 0.9.72+
      */
     public WebMailSessionRotationTest() {}
 
     /**
-     * The transition that was missing: the login page before the buttons ran, a
+     * <p>The transition that was missing: the login page before the buttons ran, a
      * mailbox after, so the session has just become an authenticated one.
      */
     @Test
@@ -49,7 +49,7 @@ public class WebMailSessionRotationTest {
     }
 
     /**
-     * A request that was already inside a mailbox keeps its identifier - the
+     * <p>A request that was already inside a mailbox keeps its identifier - the
      * rotation belongs to the anonymous-to-authenticated step, not to every
      * request an authenticated user makes.
      */
@@ -63,7 +63,7 @@ public class WebMailSessionRotationTest {
     }
 
     /**
-     * A login that produced no mailbox has nothing to protect: the session stays
+     * <p>A login that produced no mailbox has nothing to protect: the session stays
      * the anonymous one it was, and the user sees the login form again.
      */
     @Test
@@ -73,7 +73,7 @@ public class WebMailSessionRotationTest {
     }
 
     /**
-     * Leaving for the login page is the mirror transition, and it discards the
+     * <p>Leaving for the login page is the mirror transition, and it discards the
      * session rather than re-keying it.
      */
     @Test
@@ -85,7 +85,7 @@ public class WebMailSessionRotationTest {
     }
 
     /**
-     * The re-key really is applied to the request, and the new identifier is
+     * <p>The re-key really is applied to the request, and the new identifier is
      * handed back for the log line.
      */
     @Test
@@ -98,7 +98,7 @@ public class WebMailSessionRotationTest {
     }
 
     /**
-     * Every other transition leaves the identifier alone, and no byte of the
+     * <p>Every other transition leaves the identifier alone, and no byte of the
      * session is touched.
      */
     @Test
@@ -118,7 +118,7 @@ public class WebMailSessionRotationTest {
     }
 
     /**
-     * One request cannot both re-key the session and throw it away: the rotation
+     * <p>One request cannot both re-key the session and throw it away: the rotation
      * needs a mailbox at the end of it and the discard needs the login page at the
      * end, and no pair of states satisfies both.
      */

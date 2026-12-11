@@ -17,7 +17,7 @@ import java.io.DataInputStream;
 import java.io.IOException;
 
 /**
- * DNS DLV (DNSSEC Lookaside Validation) record payload.<br>
+ * <p>DNS DLV (DNSSEC Lookaside Validation) record payload.<br>
  * Provides DNSSEC trust anchors from external validation repositories.
  * Has same format as DS records but used for lookaside validation.
  *
@@ -26,7 +26,7 @@ import java.io.IOException;
 public class DLV extends DelegatingDnssecRR {
 
     /**
-     * Parse a DLV record from a data stream.
+     * <p>Parse a DLV record from a data stream.
      *
      * @param dis the data input stream
      * @param length the record length
@@ -39,7 +39,7 @@ public class DLV extends DelegatingDnssecRR {
     }
 
     /**
-     * Create a DLV record.
+     * <p>Create a DLV record.
      *
      * @param keyTag the key tag
      * @param algorithm the signature algorithm
@@ -51,7 +51,7 @@ public class DLV extends DelegatingDnssecRR {
     }
 
     /**
-     * Create a DLV record with typed algorithms.
+     * <p>Create a DLV record with typed algorithms.
      *
      * @param keyTag the key tag
      * @param algorithm the signature algorithm

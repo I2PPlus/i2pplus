@@ -17,7 +17,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Pins that the DHT asks snark's destination cache before it searches for a node's
+ * <p>Pins that the DHT asks snark's destination cache before it searches for a node's
  * destination, and puts what it learns back there. A {@code .b32.i2p} destination is only
  * a hash, and resolving it is a network-database search of up to a minute. The DHT used to
  * keep its answer only on the node it had looked up, and no negative answer at all, so a
@@ -32,30 +32,30 @@ public class DestCacheSharingTest {
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
     /**
-     * Each test builds its own KRPC, session and cache, so the instance carries no state
+     * <p>Each test builds its own KRPC, session and cache, so the instance carries no state
      * between them.
      */
     public DestCacheSharingTest() {}
 
     /**
-     * A destination cache that records what it was asked and answers from fixed values.
+     * <p>A destination cache that records what it was asked and answers from fixed values.
      */
     private static final class RecordingCache implements DestCache {
 
-        /** What {@link #cachedDest} hands back, null when nothing resolved is held. */
+        /** <p>What {@link #cachedDest} hands back, null when nothing resolved is held. */
         Destination resolved;
 
-        /** What {@link #destLookupQuiet} reports, 0 to ask now. */
+        /** <p>What {@link #destLookupQuiet} reports, 0 to ask now. */
         long quiet;
 
-        /** The hashes the DHT asked about, in the order it asked. */
+        /** <p>The hashes the DHT asked about, in the order it asked. */
         final List<String> asks = new ArrayList<>();
 
-        /** What the DHT recorded, null answer included - "it did not resolve" is an answer. */
+        /** <p>What the DHT recorded, null answer included - "it did not resolve" is an answer. */
         final Map<Hash, Destination> noted = new HashMap<>();
 
         /**
-         * An empty cache: nothing resolved, nothing held back.
+         * <p>An empty cache: nothing resolved, nothing held back.
          */
         RecordingCache() {}
 
@@ -79,21 +79,21 @@ public class DestCacheSharingTest {
     }
 
     /**
-     * A session that records whether a destination search ran, and answers it with nothing.
+     * <p>A session that records whether a destination search ran, and answers it with nothing.
      */
     private static final class RecordingSession {
 
-        /** Our own destination, generated fresh so the node id differs per run. */
+        /** <p>Our own destination, generated fresh so the node id differs per run. */
         final Destination dest;
 
-        /** Names of the session methods that were called. */
+        /** <p>Names of the session methods that were called. */
         final List<String> calls = new ArrayList<>();
 
-        /** The session under test, a proxy answering only what KRPC asks. */
+        /** <p>The session under test, a proxy answering only what KRPC asks. */
         final I2PSession session;
 
         /**
-         * Generates a fresh destination and wraps it in a session proxy that reports
+         * <p>Generates a fresh destination and wraps it in a session proxy that reports
          * itself closed, so the KRPC built on it never sends anything.
          */
         RecordingSession() {
@@ -123,7 +123,7 @@ public class DestCacheSharingTest {
         }
 
         /**
-         * Whether the session was asked to search the network database for a destination.
+         * <p>Whether the session was asked to search the network database for a destination.
          *
          * @return true if a search ran
          */
@@ -133,7 +133,7 @@ public class DestCacheSharingTest {
     }
 
     /**
-     * A node whose node id matches a hash and port the way {@code NodeInfo} requires:
+     * <p>A node whose node id matches a hash and port the way {@code NodeInfo} requires:
      * the first four bytes are the hash's, the next two are the hash's XOR the port.
      *
      * @param h the node's destination hash
@@ -151,7 +151,7 @@ public class DestCacheSharingTest {
     }
 
     /**
-     * A destination the cache already holds goes straight onto the node, and no search
+     * <p>A destination the cache already holds goes straight onto the node, and no search
      * runs - the same answer the dial path paid for is what the DHT uses.
      */
     @Test
@@ -172,7 +172,7 @@ public class DestCacheSharingTest {
     }
 
     /**
-     * A hash the cache still holds as unresolvable is not searched for again: the answer
+     * <p>A hash the cache still holds as unresolvable is not searched for again: the answer
      * is the backoff, and the swarm keeps naming the same dead node for the life of the
      * torrent.
      */
@@ -194,7 +194,7 @@ public class DestCacheSharingTest {
     }
 
     /**
-     * With nothing cached the search runs, and whatever it answered - including "nothing"
+     * <p>With nothing cached the search runs, and whatever it answered - including "nothing"
      * - goes back into the shared cache, so the next query for this node and the next dial
      * of this peer share one wait instead of paying for two searches.
      */
@@ -217,7 +217,7 @@ public class DestCacheSharingTest {
     }
 
     /**
-     * A KRPC built without a cache still works, searching and storing the answer on the
+     * <p>A KRPC built without a cache still works, searching and storing the answer on the
      * node as it always did - the sharing is an addition, not a requirement.
      */
     @Test

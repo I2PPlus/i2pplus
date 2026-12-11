@@ -22,7 +22,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Tests that the fast-retransmit decision is observable. Both of its outcomes
+ * <p>Tests that the fast-retransmit decision is observable. Both of its outcomes
  * used to be a DEBUG line on {@code PacketLocal}, a logger the shipped
  * {@code logger.config} does not enable - in 11.7 minutes of live log the
  * packet description printed "NACKed 3 times" 46 times, the threshold at which
@@ -41,24 +41,24 @@ import net.i2p.util.LogManager;
 public class PacketFastRetransmitStatTest {
 
     /**
-     * Exercises the NACK path of a packet bound to a mocked connection.
+     * <p>Exercises the NACK path of a packet bound to a mocked connection.
      */
     public PacketFastRetransmitStatTest() {
     }
 
-    /** The mocked context every packet under test is built against. */
+    /** <p>The mocked context every packet under test is built against. */
     private I2PAppContext _ctx;
-    /** The stat manager, to check both outcomes are counted. */
+    /** <p>The stat manager, to check both outcomes are counted. */
     private StatManager _stats;
-    /** The clock, parked so "since send" is a known duration. */
+    /** <p>The clock, parked so "since send" is a known duration. */
     private Clock _clock;
-    /** The connection the packet is sent over. */
+    /** <p>The connection the packet is sent over. */
     private Connection _con;
-    /** The packet whose NACK count is driven up to and past the threshold. */
+    /** <p>The packet whose NACK count is driven up to and past the threshold. */
     private PacketLocal _packet;
 
     /**
-     * Assembles a packet bound to a mocked connection with a 1s RTT and a
+     * <p>Assembles a packet bound to a mocked connection with a 1s RTT and a
      * mocked stat manager. The log is the real one - {@code LogManager.getLog}
      * is final and cannot be stubbed - and the assertion here is that the
      * decision reaches the {@link StatManager} at all, which is the part that
@@ -102,7 +102,7 @@ public class PacketFastRetransmitStatTest {
     }
 
     /**
-     * A packet that has been in flight one way round and NACKed
+     * <p>A packet that has been in flight one way round and NACKed
      * FAST_RETRANSMIT_THRESHOLD times is retransmitted and counted.
      */
     @Test
@@ -120,7 +120,7 @@ public class PacketFastRetransmitStatTest {
     }
 
     /**
-     * A storm the packet has not been in flight long enough to explain is
+     * <p>A storm the packet has not been in flight long enough to explain is
      * declined, and that decline is counted - this is the S-03 trust gate, and
      * without the counter it is invisible in the stats and the log alike.
      */
@@ -140,7 +140,7 @@ public class PacketFastRetransmitStatTest {
     }
 
     /**
-     * Below the threshold there is no storm, so nothing is counted either way.
+     * <p>Below the threshold there is no storm, so nothing is counted either way.
      * The old code logged a "not resending on the NACK storm" line for each of
      * these, about a storm that had not happened.
      */
@@ -154,7 +154,7 @@ public class PacketFastRetransmitStatTest {
     }
 
     /**
-     * The trigger is one-shot per packet: NACKs after the packet was already
+     * <p>The trigger is one-shot per packet: NACKs after the packet was already
      * fast-retransmitted are not further decisions, and counting them would
      * make the declined stat track the peer's NACK rate instead of our choices.
      */

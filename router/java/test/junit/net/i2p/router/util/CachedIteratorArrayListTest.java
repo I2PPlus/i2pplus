@@ -23,7 +23,7 @@ public class CachedIteratorArrayListTest {
         iter = l.iterator();
     }
 
-    /** Test iterations work. */
+    /** <p>Test iterations work. */
     @Test
     public void test() {
         String total = "";
@@ -69,7 +69,7 @@ public class CachedIteratorArrayListTest {
     }
 
     /**
-     * Tests the Collections.sort method because that is used
+     * <p>Tests the Collections.sort method because that is used
      * in the router and internally creates iterators.
      */
     @Test

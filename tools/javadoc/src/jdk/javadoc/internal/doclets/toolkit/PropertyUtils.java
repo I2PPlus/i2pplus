@@ -48,7 +48,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable;
 import static jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable.Kind.PROPERTIES;
 
 /**
- * This class provides basic JavaFX property related utility methods.
+ * <p>This class provides basic JavaFX property related utility methods.
  * Refer to the JavaFX conventions in the VisibleMemberTable comments.
  */
 public class PropertyUtils {
@@ -87,7 +87,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns a property helper for the given type element.
+     * <p>Returns a property helper for the given type element.
      * @param typeElement a type element
      * @return the property helper
      */
@@ -96,7 +96,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns a base name for a property method. Supposing we
+     * <p>Returns a base name for a property method. Supposing we
      * have {@code BooleanProperty acmeProperty()}, then "acme"
      * will be returned.
      * @param propertyMethod a property method
@@ -108,7 +108,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns a property getter's name. Supposing we have a property
+     * <p>Returns a property getter's name. Supposing we have a property
      * method {@code DoubleProperty acmeProperty()}, then "getAcme"
      * will be returned.
      * @param propertyMethod a property method
@@ -121,7 +121,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns an "is" method's name for a property method. Supposing
+     * <p>Returns an "is" method's name for a property method. Supposing
      * we have a property method {@code BooleanProperty acmeProperty()},
      * then "isAcme" will be returned.
      * @param propertyMethod a property method
@@ -134,7 +134,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns true if a property method could have an "is" method, meaning
+     * <p>Returns true if a property method could have an "is" method, meaning
      * {@code isAcme} could exist for a property method.
      * @param propertyMethod a property method
      * @return true if the property could have an "is" method, false otherwise.
@@ -146,7 +146,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns a property setter's name. Supposing we have a property
+     * <p>Returns a property setter's name. Supposing we have a property
      * method {@code DoubleProperty acmeProperty()}, then "setAcme"
      * will be returned.
      * @param propertyMethod a property method
@@ -159,7 +159,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns true if the given setter method is a valid property setter
+     * <p>Returns true if the given setter method is a valid property setter
      * method.
      * @param setterMethod a setter method
      * @return true if setter method, false otherwise.
@@ -169,7 +169,7 @@ public class PropertyUtils {
     }
 
     /**
-     * Returns true if the method is a property method.
+     * <p>Returns true if the method is a property method.
      * @param method a method
      * @return true if the method is a property method, false otherwise.
      */
@@ -198,7 +198,7 @@ public class PropertyUtils {
 
 
     /**
-     * A utility class to manage the property-related methods that should be
+     * <p>A utility class to manage the property-related methods that should be
      * synthesized or updated.
      *
      * A property may comprise a field (that is typically private, if present),
@@ -273,7 +273,7 @@ public class PropertyUtils {
         }
 
         /**
-         * Returns the element for the property documentation belonging to the given member.
+         * <p>Returns the element for the property documentation belonging to the given member.
          * @param element the member for which the property documentation is needed.
          * @return the element for the property documentation, null if there is none.
          */

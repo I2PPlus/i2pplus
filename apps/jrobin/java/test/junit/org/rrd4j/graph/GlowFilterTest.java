@@ -8,7 +8,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the glow filter emitted by {@link SVGImageWorker} when glow is enabled.
+ * <p>Tests the glow filter emitted by {@link SVGImageWorker} when glow is enabled.
  *
  * <p>The glow has to be a halo of the line's own colour. The filter used to blur
  * {@code SourceAlpha}, which carries the alpha channel alone, so the colour was thrown
@@ -18,7 +18,7 @@ import org.junit.Test;
 public class GlowFilterTest {
 
     /**
-     * Renders a stroked path with the glow on and returns the SVG.
+     * <p>Renders a stroked path with the glow on and returns the SVG.
      *
      * @param glow whether to enable the glow
      * @return the rendered SVG
@@ -33,7 +33,7 @@ public class GlowFilterTest {
         return os.toString("UTF-8");    }
 
     /**
-     * The glow filter must blur the graphic, not the alpha channel, to keep the line colour.
+     * <p>The glow filter must blur the graphic, not the alpha channel, to keep the line colour.
      *
      * @throws Exception if the SVG worker cannot render the line, or the bytes it wrote
      *                   cannot be decoded as UTF-8
@@ -53,7 +53,7 @@ public class GlowFilterTest {
     }
 
     /**
-     * The blur feeds a fade and is merged back under the line, so the line stays crisp.
+     * <p>The blur feeds a fade and is merged back under the line, so the line stays crisp.
      *
      * @throws Exception if the SVG worker cannot render the line, or the bytes it wrote
      *                   cannot be decoded as UTF-8
@@ -76,7 +76,7 @@ public class GlowFilterTest {
     }
 
     /**
-     * With the glow off no filter is emitted at all, so nothing renders a halo.
+     * <p>With the glow off no filter is emitted at all, so nothing renders a halo.
      *
      * @throws Exception if the SVG worker cannot render the glow-free line, or the bytes
      *                   it wrote cannot be decoded as UTF-8

@@ -15,35 +15,35 @@ import org.klomp.snark.Storage;
 import org.klomp.snark.TorrentDest;
 
 /**
- * Comparators for various columns.
+ * <p>Comparators for various columns.
  *
  * @since 0.9.16 from TorrentNameComparator, moved from I2PSnarkservlet
  */
 class Sorters {
 
     /**
-     * The outer class only groups the comparators below and holds their static patterns,
+     * <p>The outer class only groups the comparators below and holds their static patterns,
      * so an instance carries nothing.
      */
     Sorters() {}
 
-    /** See below. */
+    /** <p>See below. */
     private static final Pattern PATTERN_DE;
-    /** Extracts the sort key from an English torrent name. */
+    /** <p>Extracts the sort key from an English torrent name. */
     private static final Pattern PATTERN_EN;
-    /** Extracts the sort key from a Spanish torrent name. */
+    /** <p>Extracts the sort key from a Spanish torrent name. */
     private static final Pattern PATTERN_ES;
-    /** Extracts the sort key from a French torrent name. */
+    /** <p>Extracts the sort key from a French torrent name. */
     private static final Pattern PATTERN_FR;
-    /** Extracts the sort key from an Italian torrent name. */
+    /** <p>Extracts the sort key from an Italian torrent name. */
     private static final Pattern PATTERN_IT;
-    /** Extracts the sort key from a Dutch torrent name. */
+    /** <p>Extracts the sort key from a Dutch torrent name. */
     private static final Pattern PATTERN_NL;
-    /** Extracts the sort key from a Portuguese torrent name. */
+    /** <p>Extracts the sort key from a Portuguese torrent name. */
     private static final Pattern PATTERN_PT;
 
     /**
-     * Build the comparator that orders the torrent list by a details-page column.
+     * <p>Build the comparator that orders the torrent list by a details-page column.
      *
      * <ul>
      *   <li>0, 1: Name
@@ -150,6 +150,7 @@ class Sorters {
     }
 
     /**
+     * <p>
      * Sort alphabetically in current locale, ignore case, ignore leading articles such as "the" if
      * the pattern is set by setPattern().
      *
@@ -157,16 +158,16 @@ class Sorters {
      */
     private static class TorrentNameComparator implements Comparator<Snark>, Serializable {
 
-        /** Fixed id, the sorter is never serialized across versions. */
+        /** <p>Fixed id, the sorter is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
-        /** Pattern extracting the name's sort key. */
+        /** <p>Pattern extracting the name's sort key. */
         private final Pattern _p;
-        /** Collator ordering the names for the language. */
+        /** <p>Collator ordering the names for the language. */
         private final Collator _c;
 
         /**
-         * Create the comparator for the language.
+         * <p>Create the comparator for the language.
          *
          * @param lang may be null
          */
@@ -180,7 +181,7 @@ class Sorters {
         }
 
         /**
-         * Compare two torrents by name.
+         * <p>Compare two torrents by name.
          *
          * @param l the first torrent
          * @param r the second torrent
@@ -213,7 +214,7 @@ class Sorters {
     }
 
     /**
-     * The collator for the language, case-insensitive at secondary strength
+     * <p>The collator for the language, case-insensitive at secondary strength
      * (accents distinct, case not), the default locale when null.
      *
      * @param lang may be null
@@ -225,21 +226,21 @@ class Sorters {
         return c;
     }
 
-    /** Forward or reverse sort, but the fallback is always forward. */
+    /** <p>Forward or reverse sort, but the fallback is always forward. */
     private abstract static class Sort implements Comparator<Snark>, Serializable {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
-        /** True to reverse the order. */
+        /** <p>True to reverse the order. */
         private final boolean _rev;
-        /** Pattern extracting the name's sort key. */
+        /** <p>Pattern extracting the name's sort key. */
         private final Pattern _p;
-        /** Collator ordering the names for the language. */
+        /** <p>Collator ordering the names for the language. */
         private final Collator _c;
 
         /**
-         * Creates a sorter for one direction and language.
+         * <p>Creates a sorter for one direction and language.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -259,7 +260,7 @@ class Sorters {
         }
 
         /**
-         * Compare two torrents on the subclass's column, falling back to name order.
+         * <p>Compare two torrents on the subclass's column, falling back to name order.
          *
          * @param l the left-hand torrent to compare
          * @param r the right-hand torrent to compare
@@ -268,7 +269,7 @@ class Sorters {
         protected abstract int compareIt(Snark l, Snark r);
 
         /**
-         * Compares two longs without overflow.
+         * <p>Compares two longs without overflow.
          *
          * @param l the first value
          * @param r the second value
@@ -285,41 +286,41 @@ class Sorters {
         }
     }
 
-    /** Sort rank for a magnet-only torrent. */
+    /** <p>Sort rank for a magnet-only torrent. */
     private static final int STATUS_MAGNET = 10;
-    /** Sort rank for an unknown state. */
+    /** <p>Sort rank for an unknown state. */
     private static final int STATUS_UNKNOWN = 20;
-    /** Sort rank while allocating space. */
+    /** <p>Sort rank while allocating space. */
     private static final int STATUS_ALLOCATION = 30;
-    /** Sort rank while checking existing data. */
+    /** <p>Sort rank while checking existing data. */
     private static final int STATUS_CHECKING = 40;
-    /** Sort rank while starting up. */
+    /** <p>Sort rank while starting up. */
     private static final int STATUS_STARTING = 50;
-    /** Sort rank while downloading. */
+    /** <p>Sort rank while downloading. */
     private static final int STATUS_DOWNLOADING = 60;
-    /** Sort rank for a stalled download. */
+    /** <p>Sort rank for a stalled download. */
     private static final int STATUS_STALLED = 70;
-    /** Sort rank with peers but none active. */
+    /** <p>Sort rank with peers but none active. */
     private static final int STATUS_NO_ACTIVE_PEERS = 80;
-    /** Sort rank with no peers at all. */
+    /** <p>Sort rank with no peers at all. */
     private static final int STATUS_NO_PEERS = 90;
-    /** Sort rank while seeding with takers. */
+    /** <p>Sort rank while seeding with takers. */
     private static final int STATUS_SEEDING_ACTIVE = 100;
-    /** Sort rank while seeding with no takers. */
+    /** <p>Sort rank while seeding with no takers. */
     private static final int STATUS_SEEDING_INACTIVE = 110;
-    /** Sort rank while seeding without activity. */
+    /** <p>Sort rank while seeding without activity. */
     private static final int STATUS_SEEDING_IDLE = 120;
-    /** Sort rank offset added for a stopped torrent. */
+    /** <p>Sort rank offset added for a stopped torrent. */
     private static final int STATUS_STOPPED_OFFSET = 150;
 
-    /** Orders torrents by their download state. */
+    /** <p>Orders torrents by their download state. */
     private static class StatusComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the state comparator.
+         * <p>Creates the state comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -333,7 +334,7 @@ class Sorters {
         }
 
         /**
-         * Compare two torrents by status, with ties broken by swarm size
+         * <p>Compare two torrents by status, with ties broken by swarm size
          * for idle, inactive and magnet states, otherwise by active peer count.
          *
          * @param l the first torrent
@@ -361,7 +362,7 @@ class Sorters {
         }
 
         /**
-         * Gives the sort rank for a torrent's state.
+         * <p>Gives the sort rank for a torrent's state.
          *
          * @param snark the torrent to rank
          * @return its state rank
@@ -376,7 +377,7 @@ class Sorters {
         }
 
         /**
-         * Computes the state rank, stopped torrents offset.
+         * <p>Computes the state rank, stopped torrents offset.
          *
          * @param snark the torrent to rank
          * @return its state rank
@@ -422,18 +423,18 @@ class Sorters {
     }
 
     /**
-     * Sort strictly by pool number, then by status; ties fall back to the
+     * <p>Sort strictly by pool number, then by status; ties fall back to the
      * status tie-breaks. Torrents without a destination (stopped, or
      * multi-dest off) share pool -1 and sort after pool entries in ascending
      * order, first in descending.
      */
     private static class StatusPoolComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the state-and-pool comparator.
+         * <p>Creates the state-and-pool comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -451,7 +452,7 @@ class Sorters {
         }
 
         /**
-         * The pool number of a torrent's shared destination, Long.MAX_VALUE when
+         * <p>The pool number of a torrent's shared destination, Long.MAX_VALUE when
          * the torrent has no destination.
          *
          * @param snark the torrent whose shared destination is looked up
@@ -467,14 +468,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by peer count. */
+    /** <p>Orders torrents by peer count. */
     private static class PeersComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the peer-count comparator.
+         * <p>Creates the peer-count comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -488,14 +489,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by bytes left to download. */
+    /** <p>Orders torrents by bytes left to download. */
     private static class RemainingComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the remaining-bytes comparator.
+         * <p>Creates the remaining-bytes comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -509,14 +510,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by estimated finish time. */
+    /** <p>Orders torrents by estimated finish time. */
     private static class ETAComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the ETA comparator.
+         * <p>Creates the ETA comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -531,7 +532,7 @@ class Sorters {
         }
 
         /**
-         * Estimates when a download will finish.
+         * <p>Estimates when a download will finish.
          *
          * @param snark the torrent to estimate
          * @return seconds until done, Long.MAX_VALUE if never
@@ -588,14 +589,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by total size. */
+    /** <p>Orders torrents by total size. */
     private static class SizeComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the size comparator.
+         * <p>Creates the size comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -609,14 +610,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by bytes downloaded. */
+    /** <p>Orders torrents by bytes downloaded. */
     private static class DownloadedComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the downloaded-bytes comparator.
+         * <p>Creates the downloaded-bytes comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -632,14 +633,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by bytes uploaded. */
+    /** <p>Orders torrents by bytes uploaded. */
     private static class UploadedComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the uploaded-bytes comparator.
+         * <p>Creates the uploaded-bytes comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -653,14 +654,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by download rate. */
+    /** <p>Orders torrents by download rate. */
     private static class DownRateComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the download-rate comparator.
+         * <p>Creates the download-rate comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -674,14 +675,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by upload rate. */
+    /** <p>Orders torrents by upload rate. */
     private static class UpRateComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the upload-rate comparator.
+         * <p>Creates the upload-rate comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -695,14 +696,14 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by upload-to-download ratio. */
+    /** <p>Orders torrents by upload-to-download ratio. */
     private static class RatioComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the ratio comparator.
+         * <p>Creates the ratio comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -726,17 +727,17 @@ class Sorters {
         }
     }
 
-    /** Orders torrents by the type of their main file. */
+    /** <p>Orders torrents by the type of their main file. */
     private static class FileTypeComparator extends Sort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
-        /** Servlet consulted for the torrents' file names. */
+        /** <p>Servlet consulted for the torrents' file names. */
         private final I2PSnarkServlet servlet;
 
         /**
-         * Creates the file-type comparator.
+         * <p>Creates the file-type comparator.
          *
          * @param rev true to reverse the order
          * @param lang the language whose collation to use
@@ -754,7 +755,7 @@ class Sorters {
         }
 
         /**
-         * Gives the torrent name used for the type comparison.
+         * <p>Gives the torrent name used for the type comparison.
          *
          * @param snark the torrent to name
          * @return the name compared
@@ -773,24 +774,24 @@ class Sorters {
 
     ////////////// Comparators for details page below
 
-    /** Class to precompute and efficiently sort data on a torrent file entry. */
+    /** <p>Class to precompute and efficiently sort data on a torrent file entry. */
     public static class FileAndIndex {
-        /** The file or directory this entry describes. */
+        /** <p>The file or directory this entry describes. */
         public final File file;
-        /** True if the entry is a directory rather than a file held in storage. */
+        /** <p>True if the entry is a directory rather than a file held in storage. */
         public final boolean isDirectory;
-        /** Size in bytes, or 0 for a directory. */
+        /** <p>Size in bytes, or 0 for a directory. */
         public final long length;
-        /** Bytes still needed for this file, or -1 when it is not in storage. */
+        /** <p>Bytes still needed for this file, or -1 when it is not in storage. */
         public final long remaining;
-        /** Bytes of the file already in the preview, or 0 when none was computed. */
+        /** <p>Bytes of the file already in the preview, or 0 when none was computed. */
         public final long preview;
-        /** Storage priority of the file, or -999 to sort an unstored entry last. */
+        /** <p>Storage priority of the file, or -999 to sort an unstored entry last. */
         public final int priority;
-        /** Index of the file in storage, or -1 when it was not found. */
+        /** <p>Index of the file in storage, or -1 when it was not found. */
         public final int index;
         /**
-         * The length the torrent declares for the file, in bytes, or -1 when
+         * <p>The length the torrent declares for the file, in bytes, or -1 when
          * no declared lengths were supplied. Unlike {@link #length} this does
          * not depend on what is on disk, so it is the total a progress bar and
          * a size label should use: a file staged in the temp directory is
@@ -800,7 +801,7 @@ class Sorters {
         public final long declaredLength;
 
         /**
-         * Create a file/index entry.
+         * <p>Create a file/index entry.
          *
          * @param file the file or directory the entry describes
          * @param storage may be null
@@ -811,7 +812,7 @@ class Sorters {
         }
 
         /**
-         * Create a file/index entry with preview lengths.
+         * <p>Create a file/index entry with preview lengths.
          *
          * @param file the file or directory the entry describes
          * @param storage may be null
@@ -825,7 +826,7 @@ class Sorters {
         }
 
         /**
-         * Create a file/index entry resolving the storage index from a
+         * <p>Create a file/index entry resolving the storage index from a
          * precomputed map; pass {@link Storage#indexMap()} when building a
          * whole listing so the per-file indexOf() scan does not make the
          * listing quadratic.
@@ -845,7 +846,7 @@ class Sorters {
         }
 
         /**
-         * Create a file/index entry resolving the storage index from a
+         * <p>Create a file/index entry resolving the storage index from a
          * precomputed map and the declared length from a precomputed array.
          *
          * @param file the file or directory the entry describes
@@ -889,7 +890,7 @@ class Sorters {
     }
 
     /**
-     * Build the comparator that orders a torrent's file entries by a details-page column.
+     * <p>Build the comparator that orders a torrent's file entries by a details-page column.
      *
      * <ul>
      *   <li>0, 1: Name
@@ -942,19 +943,19 @@ class Sorters {
     }
 
     /**
-     * Sort alphabetically in current locale, ignore case, directories first.
+     * <p>Sort alphabetically in current locale, ignore case, directories first.
      *
      * @since 0.9.6 moved from {@link I2PSnarkServlet} in 0.9.16
      */
     private static class FileNameComparator implements Comparator<FileAndIndex>, Serializable {
 
-        /** Orders a torrent's files by name. */
+        /** <p>Orders a torrent's files by name. */
         private FileNameComparator() {}
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Collator is not thread-safe and request threads sort concurrently,
+         * <p>Collator is not thread-safe and request threads sort concurrently,
          * so each thread keeps its own cached instance.
          */
         private static final ThreadLocal<Collator> _c = ThreadLocal.withInitial(() -> {
@@ -968,7 +969,7 @@ class Sorters {
         }
 
         /**
-         * Compares two files of a torrent.
+         * <p>Compares two files of a torrent.
          *
          * @param l the first file
          * @param r the second file
@@ -987,17 +988,17 @@ class Sorters {
         }
     }
 
-    /** Forward or reverse sort, but the fallback is always forward. */
+    /** <p>Forward or reverse sort, but the fallback is always forward. */
     private abstract static class FAISort implements Comparator<FileAndIndex>, Serializable {
 
-        /** Fixed id, the sorter is never serialized across versions. */
+        /** <p>Fixed id, the sorter is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
-        /** True to reverse the order. */
+        /** <p>True to reverse the order. */
         private final boolean _rev;
 
         /**
-         * Creates a file sorter for one direction.
+         * <p>Creates a file sorter for one direction.
          *
          * @param rev true to reverse the order
          */
@@ -1014,7 +1015,7 @@ class Sorters {
         }
 
         /**
-         * Compare two file/index entries.
+         * <p>Compare two file/index entries.
          *
          * @param l the first entry
          * @param r the second entry
@@ -1023,7 +1024,7 @@ class Sorters {
         protected abstract int compareIt(FileAndIndex l, FileAndIndex r);
 
         /**
-         * Compares two longs without overflow.
+         * <p>Compares two longs without overflow.
          *
          * @param l the first value
          * @param r the second value
@@ -1040,14 +1041,14 @@ class Sorters {
         }
     }
 
-    /** Orders files by bytes left to download. */
+    /** <p>Orders files by bytes left to download. */
     private static class FAIRemainingComparator extends FAISort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the file remaining-bytes comparator.
+         * <p>Creates the file remaining-bytes comparator.
          *
          * @param rev true to reverse the order
          */
@@ -1060,14 +1061,14 @@ class Sorters {
         }
     }
 
-    /** Orders files by size. */
+    /** <p>Orders files by size. */
     private static class FAISizeComparator extends FAISort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the file size comparator.
+         * <p>Creates the file size comparator.
          *
          * @param rev true to reverse the order
          */
@@ -1080,17 +1081,17 @@ class Sorters {
         }
     }
 
-    /** Orders files by type. */
+    /** <p>Orders files by type. */
     private static class FAITypeComparator extends FAISort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
-        /** Servlet consulted for the files' names. */
+        /** <p>Servlet consulted for the files' names. */
         private final I2PSnarkServlet servlet;
 
         /**
-         * Creates the file type comparator.
+         * <p>Creates the file type comparator.
          *
          * @param rev true to reverse the order
          * @param servlet the servlet consulted for file names
@@ -1107,7 +1108,7 @@ class Sorters {
         }
 
         /**
-         * Gives the file name used for the type comparison.
+         * <p>Gives the file name used for the type comparison.
          *
          * @param fai the file to name
          * @return the name compared
@@ -1119,14 +1120,14 @@ class Sorters {
         }
     }
 
-    /** Orders files by download priority. */
+    /** <p>Orders files by download priority. */
     private static class FAIPriorityComparator extends FAISort {
 
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates the file priority comparator.
+         * <p>Creates the file priority comparator.
          *
          * @param rev true to reverse the order
          */
@@ -1134,7 +1135,7 @@ class Sorters {
             super(rev);
         }
 
-        /** Highest first. */
+        /** <p>Highest first. */
         public int compareIt(FileAndIndex l, FileAndIndex r) {
             return r.priority - l.priority;
         }
@@ -1173,7 +1174,7 @@ class Sorters {
     }
 
     /**
-     * The translated value, null for none.
+     * <p>The translated value, null for none.
      *
      * @param lang null for none
      * @return null for none

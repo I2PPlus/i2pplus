@@ -43,7 +43,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The type tree the sidebar shows: every documented package grouped into the
+ * <p>The type tree the sidebar shows: every documented package grouped into the
  * I2P sections, and under each package its types and their nested types.
  *
  * <p>The model is built once from the configuration and rendered two ways.
@@ -62,17 +62,17 @@ import java.util.TreeSet;
  */
 final class TypeTreeModel {
 
-    /** The name recorded for the unnamed package, which has no qualified name. */
+    /** <p>The name recorded for the unnamed package, which has no qualified name. */
     private static final String UNNAMED = "";
 
-    /** The section holding I2P code that lives outside the known modules. */
+    /** <p>The section holding I2P code that lives outside the known modules. */
     private static final String OTHER = "other";
 
-    /** The section holding code I2P bundles rather than writes. */
+    /** <p>The section holding code I2P bundles rather than writes. */
     private static final String BUNDLED = "bundled";
 
     /**
-     * The sections in display order, and the label each is shown under. The
+     * <p>The sections in display order, and the label each is shown under. The
      * order is the order the code stacks up in: a router needs a core, and an
      * application needs a router, so reading down the list is reading outwards
      * from the foundation.
@@ -83,7 +83,7 @@ final class TypeTreeModel {
             Map.entry("apps", "I2P Applications"),
             Map.entry("installer", "I2P Installer"));
 
-    /** The source directories of the applications, all of which belong to {@code apps}. */
+    /** <p>The source directories of the applications, all of which belong to {@code apps}. */
     private static final List<String> MODULE_DIRS = List.of(
             "apps/addressbook/java/src",
             "apps/desktopgui/src",
@@ -105,7 +105,7 @@ final class TypeTreeModel {
             "apps/systray/java/src");
 
     /**
-     * Orders packages the way the tree shows them: by the last segment of the
+     * <p>Orders packages the way the tree shows them: by the last segment of the
      * name, which is the only part the tree prints, case-insensitively. The
      * qualified name breaks the tie, both to keep the order stable and to keep
      * distinct packages that share a last segment apart in the sets this orders
@@ -117,7 +117,7 @@ final class TypeTreeModel {
                     .thenComparing(Comparator.naturalOrder());
 
     /**
-     * A labelled section of the tree, holding its packages in display order.
+     * <p>A labelled section of the tree, holding its packages in display order.
      *
      * @param key      the section's identifier, used by the page script to
      *                 remember whether the section was left open
@@ -127,7 +127,7 @@ final class TypeTreeModel {
     record Group(String key, String label, SortedSet<String> packages) { }
 
     /**
-     * One type in the tree: its simple name, its kind, and any nested types,
+     * <p>One type in the tree: its simple name, its kind, and any nested types,
      * those in display order.
      *
      * @param label  the simple name shown in the tree
@@ -140,7 +140,7 @@ final class TypeTreeModel {
     private final Map<String, List<TypeNode>> types;
 
     /**
-     * The packages whose tree label is more than their simple name, keyed by
+     * <p>The packages whose tree label is more than their simple name, keyed by
      * qualified name. Every other package is labelled with its simple name and is
      * deliberately absent from here.
      */
@@ -165,7 +165,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * The packages whose tree label is more than their simple name. The
+     * <p>The packages whose tree label is more than their simple name. The
      * interactive tree reads this from the index rather than working it out again,
      * so the script and the {@code <noscript>} tree cannot label a package
      * differently.
@@ -177,7 +177,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * The label a package is shown under in the tree.
+     * <p>The label a package is shown under in the tree.
      *
      * @param pkg the qualified package name
      * @return the disambiguated label, or the simple name when nothing in the same
@@ -188,7 +188,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Works out which packages cannot be labelled by simple name alone, and what
+     * <p>Works out which packages cannot be labelled by simple name alone, and what
      * label each needs. The tree prints only the last segment of a package name,
      * and a label is read beside its siblings rather than beside every package in
      * the section: {@code net.i2p.util} and {@code net.i2p.apache.http.util} both
@@ -224,7 +224,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Groups a section's packages by the package each one hangs under in the tree,
+     * <p>Groups a section's packages by the package each one hangs under in the tree,
      * which is the set of entries a reader sees side by side.
      *
      * @param packages the section's packages
@@ -239,7 +239,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * The package a package hangs under: the longest other package of the section
+     * <p>The package a package hangs under: the longest other package of the section
      * that is a prefix of its name, or the empty string when it sits at the top of
      * the section. The page script nests the same way, so both renderings agree
      * about which packages a reader compares.
@@ -259,7 +259,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * The longest run of whole leading segments every one of these names starts
+     * <p>The longest run of whole leading segments every one of these names starts
      * with, ending with a dot, or the empty string when they part company in their
      * first segment. It is cut at a segment boundary so a qualifier never starts
      * in the middle of a word.
@@ -287,7 +287,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * The leading segments that tell one package of a same-named set apart from the
+     * <p>The leading segments that tell one package of a same-named set apart from the
      * rest, dropping the prefix the whole set shares. {@code net.i2p.data.router}
      * beside {@code net.i2p.router} is shown as {@code router (data)}, while
      * {@code net.i2p.router} needs no qualifier at all.
@@ -305,7 +305,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Builds the tree model from the configuration: the documented packages and
+     * <p>Builds the tree model from the configuration: the documented packages and
      * the documented top-level types, each with its documented nested types.
      *
      * @param configuration the doclet configuration
@@ -337,7 +337,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Renders one type as a tree node, with its documented nested types as
+     * <p>Renders one type as a tree node, with its documented nested types as
      * children.
      *
      * @param configuration the doclet configuration
@@ -365,7 +365,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Returns whether a page is generated for a type. Visibility is the test
+     * <p>Returns whether a page is generated for a type. Visibility is the test
      * that matters: the doclet writes a page for a type that is public or
      * linkable, and nothing for one that is private or package-private.
      *
@@ -380,7 +380,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Splits the documented packages into the sections the tree shows. Order is
+     * <p>Splits the documented packages into the sections the tree shows. Order is
      * the order the code stacks up; membership is by I2P's own namespace first
      * and only then by source directory, because bundled code shares those
      * directories. Packages configured with {@code --app-package} count as I2P's
@@ -430,7 +430,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Returns whether a package was configured as a first-party application via
+     * <p>Returns whether a package was configured as a first-party application via
      * {@code --app-package}, even though its namespace is not I2P's own. Such a
      * package is I2P's code and belongs with the applications, not third-party.
      *
@@ -443,7 +443,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Returns whether a package was configured as bundled code via
+     * <p>Returns whether a package was configured as bundled code via
      * {@code --bundled-package}, even though it sits in I2P's own namespace.
      * I2P's Jetty integration is the case this exists for: it is glue written
      * for a server I2P bundles rather than code the router itself is built on,
@@ -484,7 +484,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Returns the types to place at the top of their package: the documented
+     * <p>Returns the types to place at the top of their package: the documented
      * types, minus hidden ones and the ones the doclet is not generating pages
      * for. A type declared inside another type is excluded, since it is emitted
      * as a child of its enclosing type instead.
@@ -527,13 +527,13 @@ final class TypeTreeModel {
         return "class";
     }
 
-    /** The classes the tree uses; the interactive tree adds these at run time. */
+    /** <p>The classes the tree uses; the interactive tree adds these at run time. */
     private static final HtmlStyle TREE_ITEM = () -> "treeItem";
     private static final HtmlStyle TREE_GROUP = () -> "treeGroup";
     private static final HtmlStyle TREE_PACKAGE = () -> "treePackage";
 
     /**
-     * Renders the model as the nested {@code <details>} tree used by the shared
+     * <p>Renders the model as the nested {@code <details>} tree used by the shared
      * {@code tree-noscript.html} page that the sidebar's {@code <noscript>}
      * iframe loads. Expand and collapse are native, so the navigation works with
      * script disabled. Links carry {@code target="_top"} so a click replaces the
@@ -561,7 +561,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Builds one package entry: a collapsible node whose summary links to the
+     * <p>Builds one package entry: a collapsible node whose summary links to the
      * package page and whose children are that package's types.
      *
      * @param pkg        the qualified package name
@@ -582,7 +582,7 @@ final class TypeTreeModel {
     }
 
     /**
-     * Builds one type entry, with its nested types as children. The page path is
+     * <p>Builds one type entry, with its nested types as children. The page path is
      * the package joined to the chain of enclosing simple names, which is how
      * the doclet names a nested type's page.
      *

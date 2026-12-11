@@ -45,7 +45,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Writer for a package file.
+ * <p>Writer for a package file.
  */
 class PackageWriter extends BandStructure {
     Package pkg;
@@ -1145,7 +1145,7 @@ class PackageWriter extends BandStructure {
     }
 
     /**
-     * If there are any extra InnerClasses entries to write which are
+     * <p>If there are any extra InnerClasses entries to write which are
      * not already implied by the global table, put them into a
      * local attribute.  This is expected to be rare.
      *

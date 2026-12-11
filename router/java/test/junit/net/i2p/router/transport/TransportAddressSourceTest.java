@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for how an address source and a reported address reach the log:
+ * <p>Unit tests for how an address source and a reported address reach the log:
  * {@link AddressSource#display()} and
  * {@link TransportImpl#reportedAddress(byte[], int)}.
  * <p>The rows that say an external address was seen or removed used to print
@@ -18,7 +18,7 @@ import static org.junit.Assert.*;
 public class TransportAddressSourceTest {
 
     /**
-     * Every source has words, and they are not the enum constant's name.
+     * <p>Every source has words, and they are not the enum constant's name.
      */
     @Test
     public void testEverySourceHasWords() {
@@ -33,7 +33,7 @@ public class TransportAddressSourceTest {
     }
 
     /**
-     * The config strings are untouched - they are what the router's config file
+     * <p>The config strings are untouched - they are what the router's config file
      * and the transport sources property are written with.
      */
     @Test
@@ -45,7 +45,7 @@ public class TransportAddressSourceTest {
     }
 
     /**
-     * A real address is written bare, as host:port: the console linkifier links
+     * <p>A real address is written bare, as host:port: the console linkifier links
      * a bare IPv4 to the netdb page and reads a bracketed token as a hash.
      */
     @Test
@@ -57,7 +57,7 @@ public class TransportAddressSourceTest {
     }
 
     /**
-     * A source that reported a port only is named as such, not rendered as a
+     * <p>A source that reported a port only is named as such, not rendered as a
      * null address.
      */
     @Test
@@ -68,7 +68,7 @@ public class TransportAddressSourceTest {
     }
 
     /**
-     * An IPv6 host keeps its brackets when a port follows - the address carries
+     * <p>An IPv6 host keeps its brackets when a port follows - the address carries
      * its own colons, so the brackets are what separates it from the port - and
      * no leading slash from Java's own notation.
      */

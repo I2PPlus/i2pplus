@@ -15,7 +15,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Tests the duplicate-sequence regeneration in TunnelPeerSelector:
+ * <p>Tests the duplicate-sequence regeneration in TunnelPeerSelector:
  * successive attempts must yield different, deterministic, key-derived
  * orderings (the old shuffle-then-sort reproduced the canonical order and
  * the retry loop always broke at attempt 1).

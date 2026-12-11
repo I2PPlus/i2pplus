@@ -13,7 +13,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Self-contained bandwidth sampler for the snark screen log graph.
+ * <p>Self-contained bandwidth sampler for the snark screen log graph.
  *
  * Every SAMPLE_INTERVAL_MS, snapshots the cumulative traffic counters (peer wire
  * rates summed over torrents, datagram counters fed by DatagramSender and the
@@ -30,21 +30,21 @@ import net.i2p.util.SimpleTimer2;
  */
 public class BandwidthGraph extends SimpleTimer2.TimedEvent {
 
-    /** Sample once per minute. */
+    /** <p>Sample once per minute. */
     public static final long SAMPLE_INTERVAL_MS = 60 * 1000;
-    /** Ring capacity: 240 samples = 4 hours at 60 s. */
+    /** <p>Ring capacity: 240 samples = 4 hours at 60 s. */
     public static final int CAPACITY = 240;
-    /** Window covered by a full ring, in ms; older persisted samples are dropped. */
+    /** <p>Window covered by a full ring, in ms; older persisted samples are dropped. */
     public static final long WINDOW_MS = CAPACITY * SAMPLE_INTERVAL_MS;
-    /** Flush to disk every five minutes. */
+    /** <p>Flush to disk every five minutes. */
     private static final long FLUSH_INTERVAL_MS = 5 * 60 * 1000;
 
-    /** Stem of the file holding the saved samples. */
+    /** <p>Stem of the file holding the saved samples. */
     private static final String FILE_STEM = "i2p-snark-bandwidth";
-    /** Extension of the file holding the saved samples. */
+    /** <p>Extension of the file holding the saved samples. */
     private static final String FILE_EXT = ".dat";
     /**
-     * How many file names to try before giving up. A router running as a
+     * <p>How many file names to try before giving up. A router running as a
      * different user on the same machine claims the shared name first, and the
      * sticky bit on a world-writable tmp dir lets us read its file but never
      * replace it, so each router needs its own.
@@ -52,31 +52,31 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     static final int MAX_FILE_ATTEMPTS = 8;
 
 
-    /** Bytes sent over the datagram sockets. */
+    /** <p>Bytes sent over the datagram sockets. */
     private static final AtomicLong _datagramTx = new AtomicLong();
-    /** Bytes received over the datagram sockets. */
+    /** <p>Bytes received over the datagram sockets. */
     private static final AtomicLong _datagramRx = new AtomicLong();
-    /** Bytes sent over the HTTP proxies. */
+    /** <p>Bytes sent over the HTTP proxies. */
     private static final AtomicLong _httpTx = new AtomicLong();
-    /** Bytes received over the HTTP proxies. */
+    /** <p>Bytes received over the HTTP proxies. */
     private static final AtomicLong _httpRx = new AtomicLong();
 
     /**
-     * Record datagram bytes sent (DHT + UDP tracker funnel).
+     * <p>Record datagram bytes sent (DHT + UDP tracker funnel).
      *
      * @param bytes the datagram byte count to add to the cumulative sent total
      */
     public static void datagramSent(int bytes) { _datagramTx.addAndGet(bytes); }
 
     /**
-     * Record datagram bytes received (DHT + UDP tracker listeners).
+     * <p>Record datagram bytes received (DHT + UDP tracker listeners).
      *
      * @param bytes the datagram byte count to add to the cumulative received total
      */
     public static void datagramReceived(int bytes) { _datagramRx.addAndGet(bytes); }
 
     /**
-     * Record an HTTP tracker/torrent fetch: approximate request size plus response size.
+     * <p>Record an HTTP tracker/torrent fetch: approximate request size plus response size.
      *
      * @param txBytes the bytes sent, added only when greater than zero
      * @param rxBytes the bytes received, added only when greater than zero
@@ -86,11 +86,11 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
         if (rxBytes > 0) {_httpRx.addAndGet(rxBytes);}
     }
 
-    /** The single instance of the graph. */
+    /** <p>The single instance of the graph. */
     private static volatile BandwidthGraph _instance;
 
     /**
-     * Start the sampler for this snark manager, loading prior history from the
+     * <p>Start the sampler for this snark manager, loading prior history from the
      * tmp-dir file when present. Subsequent calls are no-ops.
      *
      * @param manager the manager whose torrent transfers the sampler records
@@ -102,7 +102,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Stop the sampler and flush pending history. Safe to call repeatedly.
+     * <p>Stop the sampler and flush pending history. Safe to call repeatedly.
      *
      * @since 0.9.71+
      */
@@ -115,7 +115,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The current sample version: increments once per stored sample. Clients use it
+     * <p>The current sample version: increments once per stored sample. Clients use it
      * to detect new data without parsing the samples themselves.
      *
      * @return monotonically increasing sample counter
@@ -127,7 +127,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Serialize the ring oldest-first as "timestampSec,rxKB,txKB;...".
+     * <p>Serialize the ring oldest-first as "timestampSec,rxKB,txKB;...".
      * Values are KB (bytes/1024 rounded) to keep the wire format compact.
      *
      * @return compact CSV of every stored sample, empty string when none
@@ -138,36 +138,36 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
         return g != null ? g.serialize() : "";
     }
 
-    /** The manager whose torrents are counted. */
+    /** <p>The manager whose torrents are counted. */
     private final SnarkManager _manager;
-    /** Logger for the bandwidth graph. */
+    /** <p>Logger for the bandwidth graph. */
     private final Log _log;
-    /** The sample times, in a ring. */
+    /** <p>The sample times, in a ring. */
     private final long[] _times = new long[CAPACITY];
-    /** The received bytes per sample. */
+    /** <p>The received bytes per sample. */
     private final long[] _rx = new long[CAPACITY];
-    /** The sent bytes per sample. */
+    /** <p>The sent bytes per sample. */
     private final long[] _tx = new long[CAPACITY];
-    /** Position of the newest sample in the ring. */
+    /** <p>Position of the newest sample in the ring. */
     private int _head;
-    /** Samples held in the ring. */
+    /** <p>Samples held in the ring. */
     private int _count;
-    /** Increments whenever a sample is added. */
+    /** <p>Increments whenever a sample is added. */
     private long _version;
-    /** When the samples were last saved to disk. */
+    /** <p>When the samples were last saved to disk. */
     private long _lastFlush;
-    /** The file the samples are saved to, resolved once at startup. */
+    /** <p>The file the samples are saved to, resolved once at startup. */
     private final File _file;
-    /** Whether a flush failure has already been logged at WARN. */
+    /** <p>Whether a flush failure has already been logged at WARN. */
     private boolean _flushWarned;
 
-    /** Counter snapshots taken at the previous tick, for delta computation. */
+    /** <p>Counter snapshots taken at the previous tick, for delta computation. */
     private long _lastDatagramTx, _lastDatagramRx, _lastHttpTx, _lastHttpRx;
-    /** When the last sample was taken. */
+    /** <p>When the last sample was taken. */
     private long _lastSampleTime;
 
     /**
-     * Builds the graph for one manager.
+     * <p>Builds the graph for one manager.
      *
      * @param manager the manager whose torrents are counted
      */
@@ -183,7 +183,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * One sampling pass: derive interval bytes from counter deltas plus current
+     * <p>One sampling pass: derive interval bytes from counter deltas plus current
      * peer-wire rates, append to the ring, and flush periodically.
      */
     public synchronized void timeReached() {
@@ -203,7 +203,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Snapshot counters, compute deltas, and append one ring entry.
+     * <p>Snapshot counters, compute deltas, and append one ring entry.
      */
     private void sample() {
         SnarkManager mgr = _manager;
@@ -244,7 +244,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Counter delta with reset detection: a cumulative source that shrank was
+     * <p>Counter delta with reset detection: a cumulative source that shrank was
      * reset, so only the post-reset amount is attributable to this interval.
      *
      * @param current the cumulative counter at the end of the interval
@@ -257,7 +257,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Encode the graph data for saving.
+     * <p>Encode the graph data for saving.
      *
      * @return CSV "ts,rxKB,txKB;..." oldest-first — KB keeps the data URL small
      */
@@ -277,7 +277,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Write the serialized ring to the persistence file: a uniquely named temp
+     * <p>Write the serialized ring to the persistence file: a uniquely named temp
      * file in the same directory, then a rename over the target. Persistence is
      * best-effort by design, so a failure is logged and the graph keeps
      * sampling in memory.
@@ -297,7 +297,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Replace the target file's contents with the data by writing a uniquely
+     * <p>Replace the target file's contents with the data by writing a uniquely
      * named temp file in the same directory, then renaming over the target. The
      * unique name is what keeps a stale .tmp left behind by another router's
      * interrupted flush from blocking ours — under the sticky bit on a
@@ -322,7 +322,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Load persisted samples younger than the window, seeding the ring so a fresh
+     * <p>Load persisted samples younger than the window, seeding the ring so a fresh
      * webapp start still shows recent history. Reads only the file this router
      * resolved to write, so another user's router history never mixes in.
      */
@@ -369,7 +369,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pick which file to persist to: the shared name if we may write it,
+     * <p>Pick which file to persist to: the shared name if we may write it,
      * otherwise an incremented variant of it. A router running as a different
      * user claims the shared name first, and the sticky bit on a world-writable
      * tmp dir lets us read its file but never replace it, so each router needs
@@ -395,7 +395,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Name of the nth persistence file.
+     * <p>Name of the nth persistence file.
      *
      * @param n 0 for the shared name, higher for the per-router variants used
      *          when a lower-numbered name is already claimed
@@ -407,7 +407,7 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * One log line describing a persistence failure. No stack trace: an
+     * <p>One log line describing a persistence failure. No stack trace: an
      * access-denied write says nothing beyond the path, which is printed too.
      *
      * @param file the file the flush tried to write

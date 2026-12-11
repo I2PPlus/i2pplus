@@ -13,30 +13,30 @@ import net.i2p.util.Log;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Manage the configuration of I2PControl.
+ * <p>Manage the configuration of I2PControl.
  */
 public class ConfigurationManager {
-    /** Name of the config file. */
+    /** <p>Name of the config file. */
     private final String CONFIG_FILE = "I2PControl.conf";
-    /** Name of the webapp default config file. */
+    /** <p>Name of the webapp default config file. */
     private final String WEBAPP_CONFIG_FILE = "i2pcontrol.config";
-    /** Where the config file is read and written. */
+    /** <p>Where the config file is read and written. */
     private final File configLocation;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** True since settings changed without a save. */
+    /** <p>True since settings changed without a save. */
     private boolean _changed;
 
-    /** Settings whose value is a string. */
+    /** <p>Settings whose value is a string. */
     private final Map<String, String> stringConfigurations = new HashMap<>();
-    /** Settings whose value is a boolean. */
+    /** <p>Settings whose value is a boolean. */
     private final Map<String, Boolean> booleanConfigurations = new HashMap<>();
-    /** Settings whose value is an integer. */
+    /** <p>Settings whose value is an integer. */
     private final Map<String, Integer> integerConfigurations = new HashMap<>();
 
 
     /**
-     * Chooses the config filename for the plugin or webapp case, then reads it.
+     * <p>Chooses the config filename for the plugin or webapp case, then reads it.
      *
      * @param ctx the application context supplying the log manager
      * @param dir the directory the configuration file is read from
@@ -53,7 +53,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Report the file this manager reads its key=value settings from and
+     * <p>Report the file this manager reads its key=value settings from and
      * writes them back to.
      *
      * @return the conf file
@@ -64,7 +64,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Reads configuration from file, every line is parsed as key=value.
+     * <p>Reads configuration from file, every line is parsed as key=value.
      */
     public synchronized void readConfFile() {
         try {
@@ -82,7 +82,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Write configuration into default config file.
+     * <p>Write configuration into default config file.
      * As of 0.12, doesn't actually write unless something changed.
      */
     public synchronized void writeConfFile() {
@@ -105,7 +105,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Try to parse the input as 'key=value',
+     * <p>Try to parse the input as 'key=value',
      * where value will (in order) be parsed as integer/boolean/string.
      * @param input the properties to parse, each value tried as an integer, then a
      *              boolean, then a string
@@ -134,7 +134,7 @@ public class ConfigurationManager {
 
 
     /**
-     * Check if a specific boolean configuration exists.
+     * <p>Check if a specific boolean configuration exists.
      * @param settingName The key for the configuration.
      * @param defaultValue If the configuration is not found, we use a default value.
      * @return The value of a configuration: true if found, defaultValue if not found.
@@ -152,7 +152,7 @@ public class ConfigurationManager {
 
 
     /**
-     * Check if a specific boolean configuration exists.
+     * <p>Check if a specific boolean configuration exists.
      * @param settingName The key for the configuration.
      * @param defaultValue If the configuration is not found, we use a default value.
      * @return The value of a configuration: true if found, defaultValue if not found.
@@ -169,7 +169,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Get a specific String configuration.
+     * <p>Get a specific String configuration.
      * @param settingName The key for the configuration.
      * @param defaultValue If the configuration is not found, we use a default value.
      * @return The value of the configuration, or the defaultValue.
@@ -186,7 +186,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Set a specific int setting
+     * <p>Set a specific int setting
      * @param settingName the setting name
      * @param nbr the integer value to store for the setting
      */
@@ -196,7 +196,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Set a specific string setting
+     * <p>Set a specific string setting
      * @param settingName the setting name
      * @param str the string value to store for the setting
      */
@@ -206,7 +206,7 @@ public class ConfigurationManager {
     }
 
     /**
-     * Set a specific boolean setting
+     * <p>Set a specific boolean setting
      * @param settingName the setting name
      * @param bool the boolean value to store for the setting
      */

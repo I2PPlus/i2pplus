@@ -29,7 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Shared constants
+ * <p>Shared constants
  */
 class Constants {
 

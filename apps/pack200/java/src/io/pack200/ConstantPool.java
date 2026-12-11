@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Representation of constant pool entries and indexes.
+ * <p>Representation of constant pool entries and indexes.
  */
 abstract
 class ConstantPool {
@@ -48,7 +48,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for Utf8 string constants.
+     * <p>Factory for Utf8 string constants.
      * Used for well-known strings like "SourceFile", "{@code &lt;init&gt;}", etc.
      * Also used to back up more complex constant pool entries, like Class.
      *
@@ -66,7 +66,7 @@ class ConstantPool {
         return e;
     }
     /**
-     * Factory for Class constants.
+     * <p>Factory for Class constants.
      *
      * @param name the class name, in internal slash-separated form
      * @return the cached {@link ClassEntry} for {@code name}, created on
@@ -83,7 +83,7 @@ class ConstantPool {
         return e;
     }
     /**
-     * Factory for literal constants (String, Integer, etc.).
+     * <p>Factory for literal constants (String, Integer, etc.).
      *
      * @param value the literal value; a String becomes a
      *              {@link StringEntry}, a Number a {@link NumberEntry}
@@ -103,7 +103,7 @@ class ConstantPool {
         return e;
     }
     /**
-     * Factory for literal constants (String, Integer, etc.).
+     * <p>Factory for literal constants (String, Integer, etc.).
      *
      * @param value the string carried by the constant
      * @return the {@link StringEntry} for {@code value}
@@ -113,7 +113,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for signature (type) constants.
+     * <p>Factory for signature (type) constants.
      *
      * @param type the field type or method signature, e.g. {@code I} or
      *             {@code (II)V}
@@ -136,7 +136,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for descriptor (name-and-type) constants.
+     * <p>Factory for descriptor (name-and-type) constants.
      *
      * @param nameRef the simple name of the member
      * @param typeRef the signature of the member
@@ -161,7 +161,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for member reference constants.
+     * <p>Factory for member reference constants.
      *
      * @param tag the member tag, one of Fieldref, Methodref or InterfaceMethodref
      * @param classRef the {@link ClassEntry} naming the declaring class
@@ -183,7 +183,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for MethodHandle constants.
+     * <p>Factory for MethodHandle constants.
      *
      * @param refKind the reference kind, one of the REF_ constants
      * @param memRef the {@link MemberEntry} naming the referenced member
@@ -203,7 +203,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for MethodType constants.
+     * <p>Factory for MethodType constants.
      *
      * @param sigRef the {@link SignatureEntry} for the method signature
      * @return the cached {@link MethodTypeEntry} for {@code sigRef},
@@ -225,7 +225,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for InvokeDynamic constants.
+     * <p>Factory for InvokeDynamic constants.
      *
      * @param bssRef the {@link BootstrapMethodEntry} linking the call site
      * @param descRef the {@link DescriptorEntry} for the call site signature
@@ -245,7 +245,7 @@ class ConstantPool {
     }
 
     /**
-     * Factory for BootstrapMethod pseudo-constants.
+     * <p>Factory for BootstrapMethod pseudo-constants.
      *
      * @param bsmRef the {@link MethodHandleEntry} for the bootstrap method
      * @param argRefs the static arguments of the call site; the entry
@@ -265,7 +265,7 @@ class ConstantPool {
         return e;
     }
 
-    /** Entries in the constant pool. */
+    /** <p>Entries in the constant pool. */
     public abstract static
     class Entry implements Comparable<Object> {
         protected final byte tag;       // a CONSTANT_foo code
@@ -886,7 +886,7 @@ class ConstantPool {
     }
 
     /**
-     * Constant pool entry for a method handle.
+     * <p>Constant pool entry for a method handle.
      *
      * @since 1.7, JSR 292
      */
@@ -940,7 +940,7 @@ class ConstantPool {
     }
 
     /**
-     * Constant pool entry for a method type.
+     * <p>Constant pool entry for a method type.
      *
      * @since 1.7, JSR 292
      */
@@ -979,7 +979,7 @@ class ConstantPool {
     }
 
     /**
-     * Constant pool entry for an invokedynamic.
+     * <p>Constant pool entry for an invokedynamic.
      *
      * @since 1.7, JSR 292
      */
@@ -1036,7 +1036,7 @@ class ConstantPool {
     }
 
     /**
-     * Bootstrap method table entry.
+     * <p>Bootstrap method table entry.
      *
      * @since 1.7, JSR 292
      */
@@ -1117,7 +1117,7 @@ class ConstantPool {
     protected static final Entry[] noRefs = {};
     protected static final ClassEntry[] noClassRefs = {};
 
-    /** An Index is a mapping between CP entries and small integers. */
+    /** <p>An Index is a mapping between CP entries and small integers. */
     public static final
     class Index extends AbstractList<Entry> {
         protected String debugName;
@@ -1284,7 +1284,7 @@ class ConstantPool {
     }
 
     /**
-     * Sort this index (destructively) into canonical order.
+     * <p>Sort this index (destructively) into canonical order.
      *
      * @param ix the index whose entry array is sorted in place
      */
@@ -1298,7 +1298,7 @@ class ConstantPool {
     }
 
     /**
-     * Return a set of indexes partitioning these entries.
+     * <p>Return a set of indexes partitioning these entries.
      * The keys array must be of length this.size(), and marks entries.
      * The result array is as long as one plus the largest key value.
      * Entries with a negative key are dropped from the partition.
@@ -1358,11 +1358,11 @@ class ConstantPool {
         return byTag;
     }
 
-    /** Coherent group of constant pool indexes. */
+    /** <p>Coherent group of constant pool indexes. */
     public static
     class IndexGroup {
         /**
-         * Creates an empty index group with no tag groups built.
+         * <p>Creates an empty index group with no tag groups built.
          */
         public IndexGroup() {}
         private Index[] indexByTag = new Index[CONSTANT_Limit];
@@ -1372,7 +1372,7 @@ class ConstantPool {
         private Index[][] indexByTagAndClass;
 
         /**
-         * Index of all CP entries of a tag group, in definition order.
+         * <p>Index of all CP entries of a tag group, in definition order.
          *
          * @param tagGroupTag the tag-group pseudo-tag naming the index
          *                    to build
@@ -1460,7 +1460,7 @@ class ConstantPool {
         }
 
         /**
-         * Index of all CP entries of a given tag.
+         * <p>Index of all CP entries of a given tag.
          *
          * @param tag the constant tag, or a tag-group pseudo-tag
          * @return the index for {@code tag}; an empty one is created when
@@ -1500,7 +1500,7 @@ class ConstantPool {
         }
 
         /**
-         * Index of all CP entries of a given tag and class.
+         * <p>Index of all CP entries of a given tag and class.
          *
          * @param tag the member tag: Fieldref, Methodref or InterfaceMethodref
          * @param classRef the class whose members are wanted, not null
@@ -1585,7 +1585,7 @@ class ConstantPool {
     }
 
     /**
-     * Close the set cpRefs under the getRef(*) relation.
+     * <p>Close the set cpRefs under the getRef(*) relation.
      * Also, if flattenSigs, replace all signatures in cpRefs
      * by their equivalent Utf8s.
      * Also, discard null from cpRefs.

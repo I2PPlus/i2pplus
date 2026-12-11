@@ -9,7 +9,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link I2PTunnelServer#effectiveWriteTimeout(Properties)}.
+ * <p>Unit tests for {@link I2PTunnelServer#effectiveWriteTimeout(Properties)}.
  * <p>
  * The helper decides the bounded write timeout applied to the server's outbound I2P stream.
  * When the operator has set a write-timeout key (either the server's own

@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 import junit.framework.TestCase;
 
 /**
- * Tests for the I/O transfer pool and Sender progress tracking in
+ * <p>Tests for the I/O transfer pool and Sender progress tracking in
  * I2PTunnelHTTPServer.
  *
  * Headless — no RouterContext required.
@@ -20,7 +20,7 @@ import junit.framework.TestCase;
 public class I2PTunnelHTTPServerIOTest extends TestCase {
 
     /**
-     * Test that an I/O pool factory creates a valid, non-shutdown executor.
+     * <p>Test that an I/O pool factory creates a valid, non-shutdown executor.
      */
     public void testIOPoolCreation() {
         ThreadPoolExecutor pool = I2PTunnelHTTPServer.createIOExecutor(4);
@@ -31,7 +31,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Each tunnel gets its own I/O pool instance (isolation), not a shared singleton.
+     * <p>Each tunnel gets its own I/O pool instance (isolation), not a shared singleton.
      */
     public void testIOPoolsAreIsolated() {
         ThreadPoolExecutor a = I2PTunnelHTTPServer.createIOExecutor(4);
@@ -45,7 +45,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that Sender tracks bytes transferred correctly.
+     * <p>Test that Sender tracks bytes transferred correctly.
      *
      * @throws Exception not expected; the copy runs between in-memory byte arrays
      */
@@ -64,7 +64,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that Sender sets _lastReadNanos after a successful read.
+     * <p>Test that Sender sets _lastReadNanos after a successful read.
      *
      * @throws Exception not expected; the copy runs between in-memory byte arrays
      */
@@ -86,7 +86,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that Sender reports failure on IOException.
+     * <p>Test that Sender reports failure on IOException.
      */
     public void testSenderReportsFailure() {
         InputStream failIn = new InputStream() {
@@ -105,7 +105,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that Sender handles empty stream.
+     * <p>Test that Sender handles empty stream.
      *
      * @throws Exception not expected; the copy runs between in-memory byte arrays
      */
@@ -121,7 +121,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that Sender handles large data correctly.
+     * <p>Test that Sender handles large data correctly.
      *
      * @throws Exception not expected; the 256 KB copy stays in memory end to end
      */
@@ -139,7 +139,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test Sender stall detection: a Sender that never provides data should
+     * <p>Test Sender stall detection: a Sender that never provides data should
      * be interruptible via {@link java.lang.Thread#interrupt} and eventually stop.
      *
      * @throws Exception if the test thread is interrupted while pausing before the
@@ -182,7 +182,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that the I/O pool dynamic resizing works.
+     * <p>Test that the I/O pool dynamic resizing works.
      */
     public void testIOPoolResizing() {
         // Save original value
@@ -211,7 +211,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that the stall timeout is configurable and clamped.
+     * <p>Test that the stall timeout is configurable and clamped.
      */
     public void testStallTimeoutConfig() {
         long origTimeout = I2PTunnelHTTPServer.ioStallTimeoutMs;
@@ -235,7 +235,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Test that Sender tracks throughput logging threshold (&gt;5s logs).
+     * <p>Test that Sender tracks throughput logging threshold (&gt;5s logs).
      * Verify getBytesTransferred is 0 before run.
      *
      * @throws Exception not expected; the sender is only built and queried here
@@ -251,7 +251,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * The I/O pool queue must be bounded so a saturated pool cannot park an
+     * <p>The I/O pool queue must be bounded so a saturated pool cannot park an
      * unbounded number of sockets with their streams open.
      */
     public void testIOQueueBounded() {
@@ -270,7 +270,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * IoQueueCap must grow with the worker count while keeping a hard floor.
+     * <p>IoQueueCap must grow with the worker count while keeping a hard floor.
      */
     public void testIOQueueCapFormula() {
         assertEquals(32, I2PTunnelHTTPServer.ioQueueCap(1));
@@ -281,7 +281,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * When every worker and queue slot is occupied, handOffBody must NOT run the
+     * <p>When every worker and queue slot is occupied, handOffBody must NOT run the
      * body on the calling handler thread. Doing so pins that thread for the
      * whole transfer, which is what drives the runner pool to zero free threads
      * and stalls every other request to the service. The body is aborted
@@ -323,7 +323,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * The abort must be prompt: it must not have consumed the body, so the
+     * <p>The abort must be prompt: it must not have consumed the body, so the
      * caller's handler thread is free the instant handOffBody returns.
      *
      * @throws Exception not expected; handOffBody records any failure on the Sender
@@ -361,7 +361,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
     }
 
     /**
-     * Fill the pool with bodies that never finish, until handOffBody stops
+     * <p>Fill the pool with bodies that never finish, until handOffBody stops
      * accepting them, and report how many it took.
      *
      * <p>The count is found, not computed from the pool's creation size. A
@@ -412,7 +412,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
 
 
     /**
-     * Body watchdog stall decision: pure boundary, disabled, and not-started
+     * <p>Body watchdog stall decision: pure boundary, disabled, and not-started
      * cases for isBodyWatchdogStalled().
      */
     public void testIsBodyWatchdogStalled() {

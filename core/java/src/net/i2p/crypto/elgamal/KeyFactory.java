@@ -17,7 +17,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 
 /**
- * Java Security Provider KeyFactory implementation for ElGamal public-key cryptosystem.
+ * <p>Java Security Provider KeyFactory implementation for ElGamal public-key cryptosystem.
  * <p>
  * This class provides the bridge between ElGamal-specific key specifications and the standard
  * Java Cryptography Architecture (JCA) KeyFactory interface. It enables conversion between
@@ -67,11 +67,11 @@ import java.security.spec.X509EncodedKeySpec;
  */
 public final class KeyFactory extends KeyFactorySpi {
 
-    /** KeyFactory for ElGamal encryption keys. */
+    /** <p>KeyFactory for ElGamal encryption keys. */
     public KeyFactory() {}
 
     /**
-     * Generates an ElGamal private key from the provided key specification.
+     * <p>Generates an ElGamal private key from the provided key specification.
      * <p>
      * This method converts various key specification formats into ElGamal private keys,
      * supporting both ElGamal-specific specifications and standard PKCS#8 encoding.
@@ -93,7 +93,7 @@ public final class KeyFactory extends KeyFactorySpi {
     }
 
     /**
-     * Generates an ElGamal public key from the provided key specification.
+     * <p>Generates an ElGamal public key from the provided key specification.
      * <p>
      * This method converts various key specification formats into ElGamal public keys,
      * supporting both ElGamal-specific specifications and standard X.509 encoding.
@@ -115,7 +115,7 @@ public final class KeyFactory extends KeyFactorySpi {
     }
 
     /**
-     * Returns a specification (key material) of the given key object.
+     * <p>Returns a specification (key material) of the given key object.
      * <p>
      * This method extracts the underlying key parameters from ElGamal keys and
      * converts them into the requested specification format.
@@ -149,7 +149,7 @@ public final class KeyFactory extends KeyFactorySpi {
     }
 
     /**
-     * Translates a key object from one provider to another.
+     * <p>Translates a key object from one provider to another.
      * <p>
      * This method would allow conversion between ElGamal keys from different
      * security providers, but currently no other ElGamal providers are known

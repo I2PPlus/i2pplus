@@ -16,7 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for {@link Storage#getFileLengths()}, the declared per-file lengths a
+ * <p>Tests for {@link Storage#getFileLengths()}, the declared per-file lengths a
  * torrent's UI needs to size a progress bar.
  *
  * <p>The value under test is the length from the metainfo, not the size on
@@ -33,13 +33,13 @@ import org.junit.Test;
  */
 public class StorageFileLengthsTest {
 
-    /** Temp root the data directory lives under. */
+    /** <p>Temp root the data directory lives under. */
     private File _baseDir;
-    /** Where the torrent's files live. */
+    /** <p>Where the torrent's files live. */
     private File _dataDir;
 
     /**
-     * Create a fresh data directory for one test.
+     * <p>Create a fresh data directory for one test.
      *
      * @throws IOException if the temp directory cannot be created
      */
@@ -51,7 +51,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * Remove the temp tree a test wrote into.
+     * <p>Remove the temp tree a test wrote into.
      */
     @After
     public void tearDown() {
@@ -59,7 +59,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * A single-file torrent reports its one declared length, and the array is
+     * <p>A single-file torrent reports its one declared length, and the array is
      * index-aligned with the names and the remaining/preview arrays.
      *
      * @throws Throwable on torrent creation or verification failure
@@ -82,7 +82,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * A multi-file torrent reports every declared length, in the metainfo's
+     * <p>A multi-file torrent reports every declared length, in the metainfo's
      * order, matching its own length list entry for entry.
      *
      * @throws Throwable on torrent creation or verification failure
@@ -110,7 +110,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * The declared length does not depend on the file being there, which is
+     * <p>The declared length does not depend on the file being there, which is
      * the case a size label and a progress bar have to be built from.
      *
      * @throws Throwable on torrent creation, deletion, or verification failure
@@ -133,7 +133,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * A file short of its total reports the torrent's length, not its own: the
+     * <p>A file short of its total reports the torrent's length, not its own: the
      * case a progress bar measured against the bytes on disk gets wrong.
      *
      * @throws Throwable on torrent creation, truncation, or verification failure
@@ -152,7 +152,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * The per-file arrays, including the declared lengths and the index map,
+     * <p>The per-file arrays, including the declared lengths and the index map,
      * are filled by the check, not by the constructor, so a caller reading them
      * before the first check gets empty arrays rather than a partial view.
      *
@@ -173,7 +173,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * The util every Storage constructor needs, on the global context.
+     * <p>The util every Storage constructor needs, on the global context.
      *
      * @return a util with the default (disabled) staging directory
      */
@@ -182,7 +182,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * Build the metainfo for the file or directory, by creating a torrent from
+     * <p>Build the metainfo for the file or directory, by creating a torrent from
      * it. Padding is off so the file count is exactly what was written.
      *
      * @param util the util to build with
@@ -199,7 +199,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * A Storage that verifies the data on disk against a metainfo.
+     * <p>A Storage that verifies the data on disk against a metainfo.
      *
      * @param created the storage created from the data, to take the metainfo from
      * @return a storage over the same base and metainfo
@@ -212,7 +212,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * Round-trip a metainfo through its bencoded form.
+     * <p>Round-trip a metainfo through its bencoded form.
      *
      * @param mi the metainfo to reparse
      * @return the equivalent metainfo read back from bytes
@@ -228,7 +228,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * Write a file with the given content.
+     * <p>Write a file with the given content.
      *
      * @param f the file to create
      * @param content the bytes to write
@@ -241,7 +241,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * Cut a file down to a shorter length, as a staged file or a truncated one
+     * <p>Cut a file down to a shorter length, as a staged file or a truncated one
      * is: the data-directory file a check leaves behind is already full length.
      *
      * @param f the file to truncate
@@ -255,7 +255,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * Deterministic file content.
+     * <p>Deterministic file content.
      *
      * @param size the number of bytes to produce
      * @return a byte array of that size
@@ -269,7 +269,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * A fresh temp directory, not a temp file.
+     * <p>A fresh temp directory, not a temp file.
      *
      * @param prefix the name prefix
      * @return the created directory
@@ -283,7 +283,7 @@ public class StorageFileLengthsTest {
     }
 
     /**
-     * Delete a directory tree.
+     * <p>Delete a directory tree.
      *
      * @param f the root to delete, ignored when null
      */

@@ -11,33 +11,33 @@ import net.i2p.util.ConvertToHash;
 
 import java.nio.charset.StandardCharsets;
 /**
- * This servlet generates random art (visual identifier) images.
+ * <p>This servlet generates random art (visual identifier) images.
  *
  * @since 0.9.25
  */
 public class RandomArtServlet extends HttpServlet {
 
     /**
-     * A fresh servlet on format version 1 with the default 24 hour identicon expiry;
+     * <p>A fresh servlet on format version 1 with the default 24 hour identicon expiry;
      * init() may raise the version when a newer format is requested.
      */
     public RandomArtServlet() {}
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = -3507466186902317988L;
-    /** Request parameter naming the identicon code. */
+    /** <p>Request parameter naming the identicon code. */
     private static final String PARAM_IDENTICON_CODE_SHORT = "c";
-    /** Request parameter naming the identicon mode. */
+    /** <p>Request parameter naming the identicon mode. */
     private static final String PARAM_IDENTICON_MODE_SHORT = "m";
-    /** How long a generated identicon may be cached - 24 hours. */
+    /** <p>How long a generated identicon may be cached - 24 hours. */
     private static final long DEFAULT_IDENTICON_EXPIRES_IN_MILLIS = 24 * 60 * (long) 60 * 1000;
-    /** Bumped when the rendered output format changes. */
+    /** <p>Bumped when the rendered output format changes. */
     private int version = 1;
-    /** How long a rendered identicon stays in the cache. */
+    /** <p>How long a rendered identicon stays in the cache. */
     private long identiconExpiresInMillis = DEFAULT_IDENTICON_EXPIRES_IN_MILLIS;
 
     /**
-     * Handle GET request: generate random art from destination hash.
+     * <p>Handle GET request: generate random art from destination hash.
      */
     @Override
     protected void doGet(HttpServletRequest request,

@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the reason a deferred LeaseSet re-mint reports.
+ * <p>Tests the reason a deferred LeaseSet re-mint reports.
  *
  * <p>The row used to end "N/N viable leases, requesting build". The call beside it,
  * {@code TunnelPool.requestFreshTunnelBuild()}, returns without building whenever
@@ -24,14 +24,14 @@ import org.junit.Test;
 public class RepublishLeaseSetJobDeferralReasonTest {
 
     /**
-     * JUnit fixture object; the tests drive a static decision, so the instance
+     * <p>JUnit fixture object; the tests drive a static decision, so the instance
      * carries no state.
      */
     public RepublishLeaseSetJobDeferralReasonTest() {
     }
 
     /**
-     * A pool copy with nothing publishable is reported as that, not as a thin
+     * <p>A pool copy with nothing publishable is reported as that, not as a thin
      * copy — the two need different answers from whoever is reading the log.
      */
     @Test
@@ -42,7 +42,7 @@ public class RepublishLeaseSetJobDeferralReasonTest {
     }
 
     /**
-     * A pool copy below the minimum viable count is a capacity problem, and says
+     * <p>A pool copy below the minimum viable count is a capacity problem, and says
      * so.
      */
     @Test
@@ -53,7 +53,7 @@ public class RepublishLeaseSetJobDeferralReasonTest {
     }
 
     /**
-     * A pool copy that meets the viable minimum but cannot push the expiry
+     * <p>A pool copy that meets the viable minimum but cannot push the expiry
      * forward is the third case, and it is the one the old row mislabelled as a
      * build request.
      */
@@ -65,7 +65,7 @@ public class RepublishLeaseSetJobDeferralReasonTest {
     }
 
     /**
-     * The viable minimum itself is the full case, not the thin one — one lease
+     * <p>The viable minimum itself is the full case, not the thin one — one lease
      * short of {@code required} is a capacity problem, exactly {@code required}
      * is not.
      */
@@ -77,7 +77,7 @@ public class RepublishLeaseSetJobDeferralReasonTest {
     }
 
     /**
-     * No reason may promise a build. The pool decides whether a build happens and
+     * <p>No reason may promise a build. The pool decides whether a build happens and
      * logs its own row when it does; a refusal that claims one is what sent a
      * reader looking for failed builds in a window where the pool skipped them all.
      */

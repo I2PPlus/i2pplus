@@ -6,38 +6,38 @@ import java.util.Random;
 import net.i2p.util.RandomSource;
 
 /**
- * Skip list data structure implementation for efficient key-value storage and retrieval.
+ * <p>Skip list data structure implementation for efficient key-value storage and retrieval.
  * Provides O(log n) average time complexity for search, insertion, and deletion operations.
  *
  * @param <K> type of keys, must be comparable
  * @param <V> type of values
  */
 public class SkipList<K extends Comparable<? super K>, V> implements Flushable, Iterable<V> {
-    /** The probability of each next higher level. */
+    /** <p>The probability of each next higher level. */
     protected static final int P = 2;
-    /** What {@link #maxLevels()} reports - span counts are no longer tracked here. */
+    /** <p>What {@link #maxLevels()} reports - span counts are no longer tracked here. */
     private static final int MIN_SLOTS = 4;
-    /** First span in the list. Reassigned, though it is never replaced after construction. */
+    /** <p>First span in the list. Reassigned, though it is never replaced after construction. */
     protected SkipSpan<K, V> first;
-    /** Level stack above the first span. */
+    /** <p>Level stack above the first span. */
     protected SkipLevels<K, V> stack;
-    /** Random number generator, the I2P one rather than the upstream default. */
+    /** <p>Random number generator, the I2P one rather than the upstream default. */
     public static final Random rng = RandomSource.getInstance();
 
-    /** Number of items in the list. */
+    /** <p>Number of items in the list. */
     protected int size;
 
-    /** Flush any pending writes. */
+    /** <p>Flush any pending writes. */
     public void flush() { /* no-op */ }
     /**
-     * Constructor for subclass use.
+     * <p>Constructor for subclass use.
      */
     protected SkipList() {
         // Protected constructor for subclasses
     }
 
     /**
-     * Create a new skip list.
+     * <p>Create a new skip list.
      *
      * @param span the maximum number of entries per span, 1 to SkipSpan.MAX_SIZE
      * @throws IllegalArgumentException if size too big or too small
@@ -50,19 +50,19 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Return the number of items.
+     * <p>Return the number of items.
      *
      * @return the number of entries currently held in the list
      */
     public int size() { return size; }
 
-    /** Increment item count. */
+    /** <p>Increment item count. */
     public void addItem() {
         size++;
     }
 
     /**
-     * Decrement item count, minimum zero.
+     * <p>Decrement item count, minimum zero.
      */
     public void delItem() {
         if (size > 0)
@@ -70,7 +70,7 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Fix if for some reason you want a huge in-memory skiplist.
+     * <p>Fix if for some reason you want a huge in-memory skiplist.
      *
      * @return 4 since we don't track span count here any more - see override
      */
@@ -79,7 +79,7 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Choose the column height for a newly inserted node, using the geometric
+     * <p>Choose the column height for a newly inserted node, using the geometric
      * distribution that keeps the list's search cost logarithmic.
      *
      * @return 0..{@link #maxLevels()}, each successive one with probability 1 / P
@@ -96,7 +96,7 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Insert or update a key-value pair in the skip list.
+     * <p>Insert or update a key-value pair in the skip list.
      *
      * @param key the key to insert, or whose existing entry is to be replaced
      * @param val the value stored under that key
@@ -123,7 +123,7 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Remove a key-value pair from the skip list.
+     * <p>Remove a key-value pair from the skip list.
      *
      * @param key the key whose entry is to be removed
      * @return the previous value, or null if not found
@@ -149,7 +149,7 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Get the value for a key.
+     * <p>Get the value for a key.
      *
      * @param key the key whose stored value is wanted
      * @return the value, or null if not found
@@ -160,12 +160,12 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Return an iterator over all entries.
+     * <p>Return an iterator over all entries.
      */
     public SkipIterator<K, V> iterator() { return new SkipIterator<>(first, 0); }
 
     /**
-     * Look up the first stored key greater than or equal to the one given,
+     * <p>Look up the first stored key greater than or equal to the one given,
      * returning an iterator already positioned there.
      *
      * @param key the key to position the iterator at
@@ -179,7 +179,7 @@ public class SkipList<K extends Comparable<? super K>, V> implements Flushable, 
     }
 
     /**
-     * Rebalance the skip list levels, adjusted to guarantee O(log n) searches.
+     * <p>Rebalance the skip list levels, adjusted to guarantee O(log n) searches.
      * The work is proportional to the number of spans.
      */
     public void balance() {

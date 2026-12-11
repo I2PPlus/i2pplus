@@ -11,7 +11,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Serve as the gatekeeper for a tunnel, accepting messages, coalescing and/or
+ * <p>Serve as the gatekeeper for a tunnel, accepting messages, coalescing and/or
  * fragmenting them before wrapping them up for tunnel delivery. The flow here.
  * is: <ol>
  * <li>add an I2NPMessage (and a target tunnel/router, if necessary)</li>
@@ -33,27 +33,27 @@ import net.i2p.util.SimpleTimer2;
  * Unused directly - see {@link PumpedTunnelGateway}, ThrottledPumpedTunnelGateway, and TunnelGatewayZeroHop overrides.
  */
 abstract class TunnelGateway {
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
-    /** The log instance. */
+    /** <p>The log instance. */
     protected final Log _log;
-    /** The message queue. */
+    /** <p>The message queue. */
     protected final List<PendingGatewayMessage> _queue;
-    /** The queue preprocessor. */
+    /** <p>The queue preprocessor. */
     protected final QueuePreprocessor _preprocessor;
-    /** The message sender, encrypting and forwarding preprocessed messages. */
+    /** <p>The message sender, encrypting and forwarding preprocessed messages. */
     protected final Sender _sender;
-    /** The message receiver, consuming encrypted messages for forwarding. */
+    /** <p>The message receiver, consuming encrypted messages for forwarding. */
     protected final Receiver _receiver;
-    /** The last flush time. */
+    /** <p>The last flush time. */
     protected long _lastFlush;
-    /** The delayed flush timer. */
+    /** <p>The delayed flush timer. */
     protected final DelayedFlush _delayedFlush;
-    /** The messages sent count. */
+    /** <p>The messages sent count. */
     protected int _messagesSent;
 
     /**
-     * Creates a new TunnelGateway.
+     * <p>Creates a new TunnelGateway.
      *
      * @param context the router context
      * @param preprocessor this pulls Pending messages off a list, builds some
@@ -77,7 +77,7 @@ abstract class TunnelGateway {
     }
 
     /**
-     * Add a message to be sent down the tunnel, where we are the inbound gateway.
+     * <p>Add a message to be sent down the tunnel, where we are the inbound gateway.
      *
      * @param msg message received to be sent through the tunnel
      * @return true if the message was accepted, false if dropped
@@ -87,7 +87,7 @@ abstract class TunnelGateway {
     }
 
     /**
-     * Add a message to be sent down the tunnel, either sending it now (perhaps
+     * <p>Add a message to be sent down the tunnel, either sending it now (perhaps
      * coalesced with other pending messages) or after a brief pause (_flushFrequency).
      * If it is queued up past its expiration, it is silently dropped.
      * <p>
@@ -103,19 +103,19 @@ abstract class TunnelGateway {
     }
 
     /**
-     * The number of messages sent.
+     * <p>The number of messages sent.
      *
      * @return the number of messages sent
      */
     public int getMessagesSent() { return _messagesSent; }
 
     /**
-     * Interface for sending preprocessed tunnel data.
+     * <p>Interface for sending preprocessed tunnel data.
      * Handles encryption and forwarding of preprocessed messages to the receiver.
      */
     public interface Sender {
         /**
-         * Encrypt and forward preprocessed data to the receiver.
+         * <p>Encrypt and forward preprocessed data to the receiver.
          *
          * @param preprocessed the preprocessed data
          * @param receiver the gateway end that will accept the encrypted data
@@ -125,12 +125,12 @@ abstract class TunnelGateway {
     }
 
     /**
-     * Interface for preprocessing queued tunnel messages.
+     * <p>Interface for preprocessing queued tunnel messages.
      * Handles message coalescing, fragmentation, and preparation for sending.
      */
     public interface QueuePreprocessor {
         /**
-         * Caller must synchronize on the list!
+         * <p>Caller must synchronize on the list!
          *
          * @param pending list of Pending objects for messages either unsent
          *                or partly sent.  This list should be update with any
@@ -145,7 +145,7 @@ abstract class TunnelGateway {
         public boolean preprocessQueue(List<PendingGatewayMessage> pending, Sender sender, Receiver receiver);
 
         /**
-         * How long do we want to wait before flushing.
+         * <p>How long do we want to wait before flushing.
          *
          * @return delay in milliseconds
          */
@@ -153,12 +153,12 @@ abstract class TunnelGateway {
     }
 
     /**
-     * Interface for receiving encrypted tunnel data.
+     * <p>Interface for receiving encrypted tunnel data.
      * Handles delivery of encrypted messages to the next hop in the tunnel.
      */
     public interface Receiver {
         /**
-         * Forward encrypted data to the next hop.
+         * <p>Forward encrypted data to the next hop.
          *
          * @param encrypted the encrypted data
          * @return message ID it was sent in, or -1 if it had to be deferred
@@ -166,22 +166,22 @@ abstract class TunnelGateway {
         public long receiveEncrypted(byte[] encrypted);
 
         /**
-         * Tunnel the message should be sent through.
+         * <p>Tunnel the message should be sent through.
          *
          * @return non-null
          */
         public Hash getSendTo();
     }
 
-    /** Delayed flush timer event. */
+    /** <p>Delayed flush timer event. */
     protected class DelayedFlush extends SimpleTimer2.TimedEvent {
-        /** Schedule with the context timer. */
+        /** <p>Schedule with the context timer. */
         DelayedFlush() {
             super(_context.simpleTimer2());
         }
 
         /**
-         * Flush the queue of pending messages.
+         * <p>Flush the queue of pending messages.
          */
         public void timeReached() {
             boolean wantRequeue = false;

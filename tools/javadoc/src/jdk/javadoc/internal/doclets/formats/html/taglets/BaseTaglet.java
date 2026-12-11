@@ -39,7 +39,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.Utils;
 import jdk.javadoc.internal.html.Content;
 
 /**
- * A base class that implements the {@link Taglet} interface.
+ * <p>A base class that implements the {@link Taglet} interface.
  */
 public class BaseTaglet implements Taglet {
     // The following members are global to the lifetime of the doclet
@@ -95,7 +95,7 @@ public class BaseTaglet implements Taglet {
     }
 
     /**
-     * Returns the kind of trees recognized by this taglet.
+     * <p>Returns the kind of trees recognized by this taglet.
      *
      * @return the kind of trees recognized by this taglet
      */
@@ -104,7 +104,7 @@ public class BaseTaglet implements Taglet {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * @implSpec This implementation throws {@link UnsupportedTagletOperationException}.
      */
@@ -114,7 +114,7 @@ public class BaseTaglet implements Taglet {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * @implSpec This implementation throws {@link UnsupportedTagletOperationException}
      */

@@ -8,17 +8,17 @@ import net.i2p.i2ptunnel.udp.*;
 import net.i2p.util.Log;
 
 /**
- * Strip a SOCKS header off a datagram, convert it to a Destination and port
+ * <p>Strip a SOCKS header off a datagram, convert it to a Destination and port
  * Ref: RFC 1928.
  */
 public class SOCKSUDPUnwrapper implements Source, Sink {
-    /** Where the unwrapped datagram is passed on. */
+    /** <p>Where the unwrapped datagram is passed on. */
     private Sink sink;
-    /** Headers remembered for each peer address */
+    /** <p>Headers remembered for each peer address */
     private final Map<I2PSocketAddress, SOCKSHeader> cache;
 
     /**
-     * Hold the header cache that maps each unwrapped destination back to the
+     * <p>Hold the header cache that maps each unwrapped destination back to the
      * SOCKS header its returning datagrams must be re-encased with.
      *
      * @param cache put headers here to pass to SOCKSUDPWrapper
@@ -28,7 +28,7 @@ public class SOCKSUDPUnwrapper implements Source, Sink {
     }
 
     /**
-     * Sets the sink for outgoing unwrapped UDP datagrams.
+     * <p>Sets the sink for outgoing unwrapped UDP datagrams.
      *
      * @param sink the sink to receive unwrapped datagrams
      * @since 0.9.53
@@ -39,7 +39,7 @@ public class SOCKSUDPUnwrapper implements Source, Sink {
     }
 
     /**
-     * Starts the unwrapper. No-op for this implementation.
+     * <p>Starts the unwrapper. No-op for this implementation.
      *
      * @since 0.9.53
      */
@@ -48,7 +48,7 @@ public class SOCKSUDPUnwrapper implements Source, Sink {
 
     /**
      *
-     * May throw RuntimeException from underlying sink.
+     * <p>May throw RuntimeException from underlying sink.
      * @param ignoredFrom unused; the SOCKS header in the data supplies the
      * destination instead, as this unwrapper never sends
      * from itself

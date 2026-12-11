@@ -9,7 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests for the recently-active profile predicate behind {@code peer.activeProfileCount}.
+ * <p>Tests for the recently-active profile predicate behind {@code peer.activeProfileCount}.
  *
  * <p>The stat was fed the total in-RAM profile count - the same value as
  * {@code peer.profileCount} - so the Peers page's Active ring, which divides one by the other,
@@ -24,6 +24,7 @@ public class ProfileOrganizerActiveWindowTest {
     private static final long HIDE_BEFORE = NOW - 60 * 60 * 1000L;
 
     /**
+     * <p>
      * A profile with the four signals the window considers. {@code isActive} is separate from the
      * three timestamps because it is a peer-test-derived flag rather than a contact time.
      *
@@ -46,20 +47,20 @@ public class ProfileOrganizerActiveWindowTest {
         return p;
     }
 
-    /** Nothing set at all: an untouched profile is not active. */
+    /** <p>Nothing set at all: an untouched profile is not active. */
     @Test
     public void untouchedProfileIsNotActive() {
         assertFalse(ProfileOrganizer.isActiveInWindow(profile(false, 0, 0, 0), HIDE_BEFORE));
     }
 
-    /** The regression's subject: a fresh profile with no contacts must not read as active. */
+    /** <p>The regression's subject: a fresh profile with no contacts must not read as active. */
     @Test
     public void profileOutsideTheWindowIsNotActive() {
         long old = NOW - 2 * 60 * 60 * 1000L; // two hours ago
         assertFalse(ProfileOrganizer.isActiveInWindow(profile(false, old, old, old), HIDE_BEFORE));
     }
 
-    /** Any one signal inside the window is enough. */
+    /** <p>Any one signal inside the window is enough. */
     @Test
     public void recentSuccessfulSendCounts() {
         assertTrue(ProfileOrganizer.isActiveInWindow(profile(false, NOW - 1000, 0, 0), HIDE_BEFORE));
@@ -76,19 +77,19 @@ public class ProfileOrganizerActiveWindowTest {
         assertTrue(ProfileOrganizer.isActiveInWindow(profile(false, 0, 0, NOW - 1000), HIDE_BEFORE));
     }
 
-    /** The peer-test flag counts on its own, with no timestamps set. */
+    /** <p>The peer-test flag counts on its own, with no timestamps set. */
     @Test
     public void isActiveFlagAloneCounts() {
         assertTrue(ProfileOrganizer.isActiveInWindow(profile(true, 0, 0, 0), HIDE_BEFORE));
     }
 
-    /** Exactly on the boundary is inside the window: the comparison is &gt;=. */
+    /** <p>Exactly on the boundary is inside the window: the comparison is &gt;=. */
     @Test
     public void boundaryInstantCounts() {
         assertTrue(ProfileOrganizer.isActiveInWindow(profile(false, HIDE_BEFORE, 0, 0), HIDE_BEFORE));
     }
 
-    /** One millisecond older is outside. */
+    /** <p>One millisecond older is outside. */
     @Test
     public void justBeforeTheBoundaryDoesNotCount() {
         assertFalse(
@@ -96,7 +97,7 @@ public class ProfileOrganizerActiveWindowTest {
     }
 
     /**
-     * The window is an hour, so a peer heard four hours ago is active under the old
+     * <p>The window is an hour, so a peer heard four hours ago is active under the old
      * countActivePeers() (4h) but not here. Pins the window rather than just "recent".
      */
     @Test
@@ -106,7 +107,7 @@ public class ProfileOrganizerActiveWindowTest {
                 ProfileOrganizer.isActiveInWindow(profile(false, fourHoursAgo, 0, fourHoursAgo), HIDE_BEFORE));
     }
 
-    /** A peer currently active stays active however old its contact timestamps are. */
+    /** <p>A peer currently active stays active however old its contact timestamps are. */
     @Test
     public void activeFlagSurvivesStaleTimestamps() {
         long old = NOW - 5 * 60 * 60 * 1000L;
@@ -114,7 +115,7 @@ public class ProfileOrganizerActiveWindowTest {
     }
 
     /**
-     * The predicate must not depend on wall-clock time, only the cutoff it is handed, so the
+     * <p>The predicate must not depend on wall-clock time, only the cutoff it is handed, so the
      * published gauge and the sidebar's on-demand scan can share it.
      */
     @Test

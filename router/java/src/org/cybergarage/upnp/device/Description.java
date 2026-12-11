@@ -6,7 +6,7 @@
 package org.cybergarage.upnp.device;
 
 /**
- * Utility class for UPnP device description error messages.
+ * <p>Utility class for UPnP device description error messages.
  *
  * <p>This class provides constant error messages used during UPnP device description processing and
  * validation. It centralizes error message strings for consistent error reporting across the
@@ -30,15 +30,15 @@ package org.cybergarage.upnp.device;
 public class Description {
 
     /**
-     * Constructor. The error strings are fixed constants, so an instance holds
+     * <p>Constructor. The error strings are fixed constants, so an instance holds
      * nothing and the messages are read statically.
      */
     public Description() {}
 
-    /** Error message when description file cannot be loaded */
+    /** <p>Error message when description file cannot be loaded */
     public static final String LOADING_EXCEPTION = "Couldn't load a specified description file ";
-    /** Error message when root node is not found */
+    /** <p>Error message when root node is not found */
     public static final String NOROOT_EXCEPTION = "Couldn't find a root node";
-    /** Error message when root device node is not found */
+    /** <p>Error message when root device node is not found */
     public static final String NOROOTDEVICE_EXCEPTION = "Couldn't find a root device node";
 }

@@ -11,7 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for ReseedChecker state management and constants.
+ * <p>Tests for ReseedChecker state management and constants.
  */
 public class ReseedCheckerTest {
 

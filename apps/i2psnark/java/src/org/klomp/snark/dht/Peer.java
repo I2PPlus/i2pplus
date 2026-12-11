@@ -7,7 +7,7 @@ package org.klomp.snark.dht;
 import net.i2p.data.Hash;
 
 /**
- * Represents a single peer participating in a specific torrent within the DHT tracker.
+ * <p>Represents a single peer participating in a specific torrent within the DHT tracker.
  *
  * <p>This class extends Hash to store the peer's identification (typically their destination hash)
  * along with metadata about their participation in the torrent. The DHT tracker maintains
@@ -21,17 +21,17 @@ import net.i2p.data.Hash;
  */
 class Peer extends Hash {
 
-    /** Timestamp when this peer was last active in the torrent. */
+    /** <p>Timestamp when this peer was last active in the torrent. */
     private volatile long lastSeen;
 
     /**
-     * Flag indicating whether this peer has the complete torrent. It could
+     * <p>Flag indicating whether this peer has the complete torrent. It could
      * be packed into the upper bit of {@link #lastSeen} instead.
      */
     private volatile boolean isSeed;
 
     /**
-     * Creates a new peer with the specified identification data.
+     * <p>Creates a new peer with the specified identification data.
      *
      * @param data the peer's identification data (typically destination hash)
      */
@@ -40,7 +40,7 @@ class Peer extends Hash {
     }
 
     /**
-     * Returns the timestamp when this peer was last seen active in the torrent.
+     * <p>Returns the timestamp when this peer was last seen active in the torrent.
      *
      * @return the timestamp in milliseconds since epoch, or 0 if never seen
      */
@@ -49,7 +49,7 @@ class Peer extends Hash {
     }
 
     /**
-     * Updates the timestamp when this peer was last seen.
+     * <p>Updates the timestamp when this peer was last seen.
      *
      * @param now the current timestamp in milliseconds since epoch
      */
@@ -58,7 +58,7 @@ class Peer extends Hash {
     }
 
     /**
-     * Returns whether this peer is a seed (has the complete torrent).
+     * <p>Returns whether this peer is a seed (has the complete torrent).
      *
      * <p>Seeds are prioritized differently in peer responses as they can provide the complete
      * torrent to leechers. This information is also used to calculate swarm health statistics.
@@ -71,7 +71,7 @@ class Peer extends Hash {
     }
 
     /**
-     * Whether this peer is a seed.
+     * <p>Whether this peer is a seed.
      *
      * @param isSeed true if this peer has the complete torrent, false otherwise
      * @since 0.9.14

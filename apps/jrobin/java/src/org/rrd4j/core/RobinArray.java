@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.Arrays;
 
 /**
- * Class to represent archive values for a single datasource. Robin class is the heart of the
+ * <p>Class to represent archive values for a single datasource. Robin class is the heart of the
  * so-called "round robin database" concept. Basically, each Robin object is a fixed length array of
  * double values. Each double value represents consolidated, archived value for the specific
  * timestamp. When the underlying array of double values gets completely filled, new values will
@@ -15,17 +15,17 @@ import java.util.Arrays;
  *
  */
 class RobinArray implements Robin {
-    /** The archive whose values are stored. */
+    /** <p>The archive whose values are stored. */
     private final Archive parentArc;
-    /** Where the next value is written. */
+    /** <p>Where the next value is written. */
     private final RrdInt<Robin> pointer;
-    /** The stored values, in a ring. */
+    /** <p>The stored values, in a ring. */
     private final RrdDoubleArray<Robin> values;
-    /** How many values the ring holds. */
+    /** <p>How many values the ring holds. */
     private final int rows;
 
     /**
-     * Create robin array
+     * <p>Create robin array
      *
      * @param parentArc the archive whose single datasource this array stores
      * @param rows the number of rows the array holds, which fixes its size
@@ -45,7 +45,7 @@ class RobinArray implements Robin {
     }
 
     /**
-     * Getter for the field <code>values</code>.
+     * <p>Getter for the field <code>values</code>.
      *
      * @return an array of double.
      * @throws java.io.IOException if the backing file cannot be read.
@@ -54,14 +54,14 @@ class RobinArray implements Robin {
         return getValues(0, rows);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void store(double newValue) throws IOException {
         int position = pointer.get();
         values.set(position, newValue);
         pointer.set((position + 1) % rows);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void bulkStore(double newValue, int bulkCount) throws IOException {
         assert bulkCount <= rows : "Invalid number of bulk updates: " + bulkCount + " rows=" + rows;
 
@@ -82,7 +82,7 @@ class RobinArray implements Robin {
     }
 
     /**
-     * Writes a full row of values into the archive.
+     * <p>Writes a full row of values into the archive.
      *
      * @param newValues an array of double.
      * @throws java.io.IOException if the backing file cannot be read.
@@ -98,7 +98,7 @@ class RobinArray implements Robin {
         values.writeDouble(0, newValues);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void setValues(double... newValues) throws IOException {
         if (rows != newValues.length) {
             throw new IllegalArgumentException(
@@ -111,7 +111,7 @@ class RobinArray implements Robin {
         update(newValues);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void setValues(double newValue) throws IOException {
         double[] values = new double[rows];
         Arrays.fill(values, newValue);
@@ -119,7 +119,7 @@ class RobinArray implements Robin {
     }
 
     /**
-     * Renders the current row and values as text.
+     * <p>Renders the current row and values as text.
      *
      * @return a {@link java.lang.String} object.
      * @throws java.io.IOException if the backing file cannot be read.
@@ -134,19 +134,19 @@ class RobinArray implements Robin {
         return buffer.toString();
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public double getValue(int index) throws IOException {
         int arrayIndex = (pointer.get() + index) % rows;
         return values.get(arrayIndex);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void setValue(int index, double value) throws IOException {
         int arrayIndex = (pointer.get() + index) % rows;
         values.set(arrayIndex, value);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public double[] getValues(int index, int count) throws IOException {
         assert count <= rows : "Too many values requested: " + count + " rows=" + rows;
 
@@ -171,7 +171,7 @@ class RobinArray implements Robin {
     }
 
     /**
-     * Fetches the archive this array belongs to.
+     * <p>Fetches the archive this array belongs to.
      *
      * @return a {@link org.rrd4j.core.Archive} object.
      */
@@ -180,7 +180,7 @@ class RobinArray implements Robin {
     }
 
     /**
-     * Counts the rows this array stores.
+     * <p>Counts the rows this array stores.
      *
      * @return the fixed capacity, so that valid row indexes run from 0 to this
      *         value exclusive
@@ -189,7 +189,7 @@ class RobinArray implements Robin {
         return rows;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void copyStateTo(Robin robin) throws IOException {
         int rowsDiff = rows - robin.getSize();
         for (int i = 0; i < robin.getSize(); i++) {
@@ -198,7 +198,7 @@ class RobinArray implements Robin {
         }
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void filterValues(double minValue, double maxValue) throws IOException {
         for (int i = 0; i < rows; i++) {
             double value = values.get(i);
@@ -212,7 +212,7 @@ class RobinArray implements Robin {
     }
 
     /**
-     * Fetches the parent archive's backend.
+     * <p>Fetches the parent archive's backend.
      *
      * @return a {@link org.rrd4j.core.RrdBackend} object.
      */
@@ -221,7 +221,7 @@ class RobinArray implements Robin {
     }
 
     /**
-     * Fetches the parent archive's allocator.
+     * <p>Fetches the parent archive's allocator.
      *
      * @return a {@link org.rrd4j.core.RrdAllocator} object.
      */

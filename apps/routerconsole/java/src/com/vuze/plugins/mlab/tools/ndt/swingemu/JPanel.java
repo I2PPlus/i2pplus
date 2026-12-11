@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JPanel for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JPanel for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a generic container component
  * to allow the NDT tool to run in headless environments. The panel can contain other
@@ -26,7 +26,7 @@ public class
 JPanel
 	extends Component
 {
-	/** Create a new JPanel emulation. */
+	/** <p>Create a new JPanel emulation. */
 	public JPanel() {}
 
 	@Override

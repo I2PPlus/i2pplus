@@ -22,7 +22,7 @@ import net.i2p.I2PAppContext;
 import org.jfree.svg.SvgColor;
 
 /**
- * The display values a graph frame draws with, overridable per theme with CSS custom
+ * <p>The display values a graph frame draws with, overridable per theme with CSS custom
  * properties.
  * <p>Seventeen variables cover every themed part of a tile: the two plot strokes and fills,
  * the series dot pattern, both stroke widths, the text colour, the axis rules, both grids and
@@ -68,7 +68,7 @@ import org.jfree.svg.SvgColor;
 public final class GraphThemeColors {
 
     /**
-     * Where the console keeps its themes, relative to the router base directory.
+     * <p>Where the console keeps its themes, relative to the router base directory.
      * <p>{@code docs/themes/console}, which is where the theme picker scans
      * ({@code ConfigUIHelper}) and where an installed router puts them - not under
      * {@code webapps}, which holds the deployed console war. Getting this wrong is silent:
@@ -77,51 +77,51 @@ public final class GraphThemeColors {
      */
     public static final String THEME_SUBDIR = "docs/themes/console";
 
-    /** Dash length, in pixels, of the multi-plot dot pattern; zero asks for a solid line. */
+    /** <p>Dash length, in pixels, of the multi-plot dot pattern; zero asks for a solid line. */
     public static final String VAR_PLOT_DASH = "--graph_plotDash";
 
-    /** Text colour: axis labels, tick labels, the legend and the title. */
+    /** <p>Text colour: axis labels, tick labels, the legend and the title. */
     public static final String VAR_TEXT_COLOR = "--graph_textColor";
 
-    /** The two axis rules. */
+    /** <p>The two axis rules. */
     public static final String VAR_AXIS_COLOR = "--graph_axisColor";
 
-    /** The minor gridlines. */
+    /** <p>The minor gridlines. */
     public static final String VAR_GRID_MINOR = "--graph_gridMinor";
 
-    /** The major gridlines. */
+    /** <p>The major gridlines. */
     public static final String VAR_GRID_MAJOR = "--graph_gridMajor";
 
-    /** Dot length for the minor gridlines; zero asks for solid gridlines. */
+    /** <p>Dot length for the minor gridlines; zero asks for solid gridlines. */
     public static final String VAR_GRID_MINOR_DASH = "--graph_gridMinorDash";
 
-    /** Dot length for the major gridlines; zero asks for solid gridlines. */
+    /** <p>Dot length for the major gridlines; zero asks for solid gridlines. */
     public static final String VAR_GRID_MAJOR_DASH = "--graph_gridMajorDash";
 
-    /** The plot area's own background, behind the gridlines. */
+    /** <p>The plot area's own background, behind the gridlines. */
     public static final String VAR_BACKGROUND = "--graph_background";
 
-    /** The shading band drawn along the bottom and left edges of the plot area. */
+    /** <p>The shading band drawn along the bottom and left edges of the plot area. */
     public static final String VAR_EDGE_SHADE = "--graph_edgeShade";
 
-    /** The vertical rule and legend entry marking a router restart. */
+    /** <p>The vertical rule and legend entry marking a router restart. */
     public static final String VAR_RESTART_MARKER = "--graph_restartMarker";
 
     /**
-     * The gridline a tile too small for a minor grid keeps, which is not necessarily either
+     * <p>The gridline a tile too small for a minor grid keeps, which is not necessarily either
      * of its two grids: the shipped themes split on which one they would rather drop.
      */
     public static final String VAR_GRID_COMPACT = "--graph_gridCompact";
 
     /**
-     * Stroke width, in pixels, of a plot line on a tile up to {@link #WIDE_WIDTH}.
+     * <p>Stroke width, in pixels, of a plot line on a tile up to {@link #WIDE_WIDTH}.
      *
      * @since 0.9.71+
      */
     public static final String VAR_PLOT_LINE_WIDTH = "--graph_plotLineWidth";
 
     /**
-     * Stroke width, in pixels, of a plot line past {@link #WIDE_WIDTH}, where the series is
+     * <p>Stroke width, in pixels, of a plot line past {@link #WIDE_WIDTH}, where the series is
      * long enough that a thinner stroke breaks up into dashes.
      *
      * @since 0.9.71+
@@ -129,7 +129,7 @@ public final class GraphThemeColors {
     public static final String VAR_PLOT_LINE_WIDTH_WIDE = "--graph_plotLineWidthWide";
 
     /**
-     * Stroke width, in pixels, of a plot line on a narrow tile carrying condensed data.
+     * <p>Stroke width, in pixels, of a plot line on a narrow tile carrying condensed data.
      * <p>Distinct from {@link #VAR_PLOT_LINE_WIDTH} because the ordinary weight is tuned for a
      * series with room to separate. Pack the same number of points into a narrower frame and
      * the polyline's segments crowd together, so the weight that reads well on a roomy plot
@@ -140,7 +140,7 @@ public final class GraphThemeColors {
     public static final String VAR_PLOT_LINE_WIDTH_CONDENSED = "--graph_plotLineWidthCondensed";
 
     /**
-     * Stroke width, in pixels, of the line drawn over a filled plot.
+     * <p>Stroke width, in pixels, of the line drawn over a filled plot.
      * <p>Its own variable because it is not the plot line. {@link #VAR_PLOT_LINE_WIDTH} and its
      * siblings state how heavy a plot <em>line</em> is; this one states how heavy the edge over
      * a fill is, and the two are chosen for different jobs. It used to be half the plot width,
@@ -152,7 +152,7 @@ public final class GraphThemeColors {
     public static final String VAR_PLOT_LINE_WIDTH_FILLED = "--graph_plotLineWidthFilled";
 
     /**
-     * Stroke width, in pixels, of the line over a filled plot on a frame past
+     * <p>Stroke width, in pixels, of the line over a filled plot on a frame past
      * {@link #WIDE_WIDTH}.
      * <p>The filled family needs its own wide variant for the same reason the plot family does:
      * a longer series shows a thinner stroke's gaps more readily. Without it a wide filled
@@ -166,7 +166,7 @@ public final class GraphThemeColors {
             "--graph_plotLineWidthFilledWide";
 
     /**
-     * Stroke width, in pixels, of the line over a filled plot on a narrow, condensed frame.
+     * <p>Stroke width, in pixels, of the line over a filled plot on a narrow, condensed frame.
      * <p>The third member of the filled family, matching the plot family's plain, wide and
      * condensed. Without it the filled edge had only one weight, so a narrow filled graph drew
      * the same edge as a roomy one - which is the crowding the condensed slot exists to answer,
@@ -180,7 +180,7 @@ public final class GraphThemeColors {
 
 
     /**
-     * Frame width, in pixels, past which {@link #VAR_PLOT_LINE_WIDTH_WIDE} replaces
+     * <p>Frame width, in pixels, past which {@link #VAR_PLOT_LINE_WIDTH_WIDE} replaces
      * {@link #VAR_PLOT_LINE_WIDTH}.
      * <p>A layout constant rather than a theme choice: a tile is drawn wider when the console
      * has room for it, and a longer series shows a thinner stroke's gaps more readily, so the
@@ -191,7 +191,7 @@ public final class GraphThemeColors {
     public static final int WIDE_WIDTH = 800;
 
     /**
-     * Frame width, in pixels, at or below which a condensed plot takes
+     * <p>Frame width, in pixels, at or below which a condensed plot takes
      * {@link #VAR_PLOT_LINE_WIDTH_CONDENSED}.
      * <p>A layout constant, like {@link #WIDE_WIDTH}: the question is whether the points have
      * room to separate, which is a property of the frame rather than of the theme.
@@ -200,41 +200,41 @@ public final class GraphThemeColors {
      */
     public static final int CONDENSED_WIDTH = 400;
 
-    /** Prefix of the per-plot stroke variables; {@code --graph_plotLine1}, {@code --graph_plotLine2}. */
+    /** <p>Prefix of the per-plot stroke variables; {@code --graph_plotLine1}, {@code --graph_plotLine2}. */
     static final String VAR_PLOT_LINE_PREFIX = "--graph_plotLine";
 
-    /** Prefix of the per-plot fill variables; {@code --graph_plotFill1}, {@code --graph_plotFill2}. */
+    /** <p>Prefix of the per-plot fill variables; {@code --graph_plotFill1}, {@code --graph_plotFill2}. */
     static final String VAR_PLOT_FILL_PREFIX = "--graph_plotFill";
 
-    /** Plots per frame. Two by contract: see {@link GraphGroups#MAX_SERIES}. */
+    /** <p>Plots per frame. Two by contract: see {@link GraphGroups#MAX_SERIES}. */
     public static final int PLOTS = 2;
 
-    /** Matches one custom property declaration, anywhere in the stylesheet. */
+    /** <p>Matches one custom property declaration, anywhere in the stylesheet. */
     private static final Pattern DECL =
         Pattern.compile("--([A-Za-z0-9_-]+)\\s*:\\s*([^;}]+)");
 
-    /** The gradient function a fill variable may use; matched case-insensitively. */
+    /** <p>The gradient function a fill variable may use; matched case-insensitively. */
     private static final String LINEAR_GRADIENT = "linear-gradient(";
 
-    /** A gradient's leading direction, which an area under a series does not paint. */
+    /** <p>A gradient's leading direction, which an area under a series does not paint. */
     private static final Pattern GRADIENT_DIRECTION =
         Pattern.compile("to\\s+(?:top|bottom|left|right)|\\d+(?:\\.\\d+)?deg",
                          Pattern.CASE_INSENSITIVE);
 
-    /** Dash-list separator: commas and/or whitespace. */
+    /** <p>Dash-list separator: commas and/or whitespace. */
     private static final Pattern DASH_SPLIT = Pattern.compile("[,\\s]+");
 
-    /** Space-separated stop separator; a stop may itself contain commas, so never split on those. */
+    /** <p>Space-separated stop separator; a stop may itself contain commas, so never split on those. */
     private static final Pattern WS_SPLIT = Pattern.compile("\\s+");
 
-    /** Theme directory plus theme name to its parsed declarations. */
+    /** <p>Theme directory plus theme name to its parsed declarations. */
     private static final Map<String, Entry> CACHE = new ConcurrentHashMap<>();
 
-    /** Marker for "the stylesheet is not there", which is a cacheable state of its own. */
+    /** <p>Marker for "the stylesheet is not there", which is a cacheable state of its own. */
     private static final long NO_FILE = Long.MIN_VALUE;
 
     /**
-     * How long a parse may be reused even when the timestamp looks unchanged, in ms.
+     * <p>How long a parse may be reused even when the timestamp looks unchanged, in ms.
      * <p>The timestamp check is what normally keeps this current, and it means an edit is
      * visible on the very next page load. This interval is the fallback for a filesystem
      * that does not maintain last-modified reliably - a network mount, some container
@@ -246,22 +246,22 @@ public final class GraphThemeColors {
     static long maxCacheAgeMs = 30_000L;
 
     /**
-     * A theme's parsed declarations and the timestamps they were parsed from.
+     * <p>A theme's parsed declarations and the timestamps they were parsed from.
      * <p>The timestamp is what makes a theme edit visible without a restart. The minigraph
      * picks up a CSS change on page refresh because the browser re-reads the stylesheet;
      * these colours are resolved on the server, so nothing would re-read them and an edit
      * would otherwise need a router restart to show up.
      */
     private static final class Entry {
-        /** When the theme file was last modified. */
+        /** <p>When the theme file was last modified. */
         final long modified;
-        /** When the theme file was parsed. */
+        /** <p>When the theme file was parsed. */
         final long parsedAt;
-        /** The CSS variables parsed from the file. */
+        /** <p>The CSS variables parsed from the file. */
         final Map<String, String> variables;
 
         /**
-         * Caches one parsed theme file.
+         * <p>Caches one parsed theme file.
          *
          * @param modified when the file was last modified
          * @param parsedAt when the file was parsed
@@ -273,9 +273,9 @@ public final class GraphThemeColors {
             this.variables = variables;
         }
 
-        /** Whether this entry may still be served, given the files' stamps and the clock. */
+        /** <p>Whether this entry may still be served, given the files' stamps and the clock. */
         /**
-         * Whether the cached entry still matches its file.
+         * <p>Whether the cached entry still matches its file.
          *
          * @param modified the file's current modified time
          * @param now the current time
@@ -287,6 +287,7 @@ public final class GraphThemeColors {
     }
 
     /**
+     * <p>
      * Fallback stroke for each plot, used only when a theme declares no {@code --graph_plotLine<N>}.
      * <p>Light's pair, because light is the console's default look. A theme with a palette of
      * its own states it in its own {@code console.css}, which is where the palette belongs: a
@@ -298,6 +299,7 @@ public final class GraphThemeColors {
     };
 
     /**
+     * <p>
      * Fallback fill for each plot, used only when a theme declares no {@code --graph_plotFill<N>}.
      * <p>Light's pair, alpha included, for the reason given on {@link #PLOT_LINE}.
      * <p>The fills are translucent because a frame carries two of them and they overlap
@@ -310,7 +312,7 @@ public final class GraphThemeColors {
     };
 
     /**
-     * Fallback stroke for a plot.
+     * <p>Fallback stroke for a plot.
      *
      * @param plot the plot ordinal
      * @return the built-in stroke, used when the theme declares no {@code --graph_plotLine<N>}
@@ -320,7 +322,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Fallback fill for a plot.
+     * <p>Fallback fill for a plot.
      *
      * @param plot the plot ordinal
      * @return the built-in fill, used when the theme declares no {@code --graph_plotFill<N>}
@@ -330,65 +332,67 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Fallback series dot length, used only when a theme declares no {@code --graph_plotDash}.
+     * <p>Fallback series dot length, used only when a theme declares no {@code --graph_plotDash}.
      * <p>Zero asks for a solid line, which is what a frame with no theme to be should draw.
      * Every shipped theme asks for a solid series of its own, so none of them relies on it.
      */
     private static final float DEFAULT_DASH = 0f;
 
     /**
-     * Fallback minor-gridline dot and gap, used only when a theme declares no
+     * <p>Fallback minor-gridline dot and gap, used only when a theme declares no
      * {@code --graph_gridMinorDash}. A zero dot is a solid gridline.
      */
     private static final float[] GRID_MINOR_DASH_DEFAULT = { 0f, 0f };
 
     /**
-     * Fallback major-gridline dot and gap, used only when a theme declares no
+     * <p>Fallback major-gridline dot and gap, used only when a theme declares no
      * {@code --graph_gridMajorDash}. A zero dot is a solid gridline.
      */
     private static final float[] GRID_MAJOR_DASH_DEFAULT = { 0f, 0f };
 
-    /** Fallback text colour, used only when a theme declares no {@code --graph_textColor}. */
+    /** <p>Fallback text colour, used only when a theme declares no {@code --graph_textColor}. */
     private static final Color TEXT_COLOR_DEFAULT = new Color(51, 51, 63);
 
     /**
-     * Fallback axis rule colour, used only when a theme declares no {@code --graph_axisColor}.
+     * <p>Fallback axis rule colour, used only when a theme declares no {@code --graph_axisColor}.
      * <p>The text ink, since an axis carries the labels that sit along it.
      */
     private static final Color AXIS_COLOR_DEFAULT = new Color(51, 51, 63);
 
     /**
+     * <p>
      * Fallback minor gridline colour, used only when a theme declares no {@code --graph_gridMinor}.
      * Faint enough to sit behind the series.
      */
     private static final Color GRID_MINOR_DEFAULT = new Color(0xff, 0x5b, 0x5b, 0x33);
 
     /**
+     * <p>
      * Fallback major gridline colour, used only when a theme declares no {@code --graph_gridMajor}.
      * Twice the minor grid's weight, which is the whole of the difference from it.
      */
     private static final Color GRID_MAJOR_DEFAULT = new Color(0xff, 0x5b, 0x5b, 0x66);
 
     /**
-     * Fallback plot background, used only when a theme declares no {@code --graph_background}.
+     * <p>Fallback plot background, used only when a theme declares no {@code --graph_background}.
      * Opaque, since it is what a frame with no stylesheet sits on.
      */
     private static final Color BACKGROUND_DEFAULT = new Color(255, 255, 255);
 
-    /** Fallback edge shading, used only when a theme declares no {@code --graph_edgeShade}. */
+    /** <p>Fallback edge shading, used only when a theme declares no {@code --graph_edgeShade}. */
     private static final Color EDGE_SHADE_DEFAULT = new Color(255, 255, 255);
 
-    /** Fallback restart rule colour, used only when a theme declares no {@code --graph_restartMarker}. */
+    /** <p>Fallback restart rule colour, used only when a theme declares no {@code --graph_restartMarker}. */
     private static final Color RESTART_MARKER_DEFAULT = new Color(223, 13, 13);
 
     /**
-     * Fallback gridline for a tile too small for a minor grid, used only when a theme declares
+     * <p>Fallback gridline for a tile too small for a minor grid, used only when a theme declares
      * no {@code --graph_gridCompact}. Light's, which is its major grid.
      */
     private static final Color GRID_COMPACT_DEFAULT = new Color(0xff, 0x5b, 0x5b, 0x66);
 
     /**
-     * Fallback plot-line stroke width, used only when a theme declares no
+     * <p>Fallback plot-line stroke width, used only when a theme declares no
      * {@code --graph_plotLineWidth}.
      * <p>Light's, and what every shipped theme declares today. The renderer has separate
      * reasons to draw a thinner or thicker line - a dense tile, the sidebar sparkline - and
@@ -400,7 +404,7 @@ public final class GraphThemeColors {
     private static final float PLOT_LINE_WIDTH_DEFAULT = 3f;
 
     /**
-     * Fallback plot-line stroke width past {@link #WIDE_WIDTH}, used only when a theme
+     * <p>Fallback plot-line stroke width past {@link #WIDE_WIDTH}, used only when a theme
      * declares no {@code --graph_plotLineWidthWide}.
      * <p>Equal to {@link #PLOT_LINE_WIDTH_DEFAULT}, which is what the width rule did before
      * either variable existed. The two are separate so a theme can weight a long series more
@@ -411,7 +415,7 @@ public final class GraphThemeColors {
     private static final float PLOT_LINE_WIDTH_WIDE_DEFAULT = 4f;
 
     /**
-     * Fallback plot-line stroke width for a narrow, condensed plot, used only when a theme
+     * <p>Fallback plot-line stroke width for a narrow, condensed plot, used only when a theme
      * declares no {@code --graph_plotLineWidthCondensed}.
      * <p>Equal to {@link #PLOT_LINE_WIDTH_DEFAULT}, so a theme that says nothing about the
      * condensed case gets the same weight as an ordinary plot and only the themes that
@@ -420,7 +424,7 @@ public final class GraphThemeColors {
     private static final float PLOT_LINE_WIDTH_CONDENSED_DEFAULT = 2f;
 
     /**
-     * Fallback stroke width for the line over a filled plot, used only when a theme declares no
+     * <p>Fallback stroke width for the line over a filled plot, used only when a theme declares no
      * {@code --graph_plotLineWidthFilled}.
      * <p>What the old half-the-plot-width rule produced for every shipped theme, so a theme
      * that omits the variable draws the same edge it drew before the variable existed.
@@ -428,7 +432,7 @@ public final class GraphThemeColors {
     private static final float PLOT_LINE_WIDTH_FILLED_DEFAULT = 1.5f;
 
     /**
-     * Fallback for {@link #VAR_PLOT_LINE_WIDTH_FILLED_WIDE}, used only when a theme declares no
+     * <p>Fallback for {@link #VAR_PLOT_LINE_WIDTH_FILLED_WIDE}, used only when a theme declares no
      * such variable.
      * <p>What the old half-the-plot-width rule produced for a wide plot of every shipped theme
      * (4 &times; 0.5), so an ordinary theme draws the same wide filled edge it drew before the
@@ -437,7 +441,7 @@ public final class GraphThemeColors {
     private static final float PLOT_LINE_WIDTH_FILLED_WIDE_DEFAULT = 2f;
 
     /**
-     * Fallback for {@link #VAR_PLOT_LINE_WIDTH_FILLED_CONDENSED}, used only when a theme
+     * <p>Fallback for {@link #VAR_PLOT_LINE_WIDTH_FILLED_CONDENSED}, used only when a theme
      * declares no such variable.
      * <p>Two thirds of {@link #PLOT_LINE_WIDTH_FILLED_DEFAULT}, the same step the plot family
      * takes from its ordinary width to its condensed one (2 of 3). The old coupled rule gave a
@@ -447,21 +451,21 @@ public final class GraphThemeColors {
     private static final float PLOT_LINE_WIDTH_FILLED_CONDENSED_DEFAULT = 1f;
 
     /**
-     * Bounds on a declared stroke width: a hairline is not a line, and a width past the point
+     * <p>Bounds on a declared stroke width: a hairline is not a line, and a width past the point
      * of covering the data is not a theme's to choose.
      */
     private static final float MIN_LINE_WIDTH = 0.1f;
-    /** Largest line width of the graphs. */
+    /** <p>Largest line width of the graphs. */
     private static final float MAX_LINE_WIDTH = 16f;
 
-    /** Longest dash array accepted: one dot and one gap. */
+    /** <p>Longest dash array accepted: one dot and one gap. */
     private static final int MAX_DASH_VALUES = 2;
 
-    /** Not called, the class is only a collection of static methods. */
+    /** <p>Not called, the class is only a collection of static methods. */
     private GraphThemeColors() {}
 
     /**
-     * The stroke colour for a plot on a frame.
+     * <p>The stroke colour for a plot on a frame.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -480,7 +484,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The stops that shade plot lines by their value, or null when lines are drawn flat.
+     * <p>The stops that shade plot lines by their value, or null when lines are drawn flat.
      * <p>A plot line's declaration is read for this as well as for {@link #lineColor}, so a
      * theme opts in by naming two or more colours where it used to name one:
      * <pre>
@@ -509,7 +513,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The fill colour for a plot on a frame.
+     * <p>The fill colour for a plot on a frame.
      * <p>A {@code linear-gradient()} declaration has no single colour, so its first stop is
      * reported here: that is the ink the fill is made of. {@link #pathPaint} returns the whole
      * wash.
@@ -526,7 +530,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The fill for a plot as something to paint with: a colour, or a vertical gradient.
+     * <p>The fill for a plot as something to paint with: a colour, or a vertical gradient.
      * <p>A gradient needs a length to span, and the area under a series is a vertical wash,
      * so the frame's height is the caller's to supply. Only the CSS default direction - top
      * to bottom, which is what the minigraph's own fill variables use - is painted; a stated
@@ -570,7 +574,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The dot ink length for the pattern that distinguishes the second plot from the first.
+     * <p>The dot ink length for the pattern that distinguishes the second plot from the first.
      * <p>{@code --graph_plotDash} takes either a bare length or a CSS dash pair:
      * <pre>
      *   --graph_plotDash:1        a 1px dot, gap derived from the line width
@@ -589,7 +593,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The space after each dot, as stated by the theme, or zero when the renderer should
+     * <p>The space after each dot, as stated by the theme, or zero when the renderer should
      * derive it from the line width.
      * <p>A stated value is not a promise: {@link org.rrd4j.graph.RrdGraphConstants} raises
      * anything too tight to keep the dots apart, because with round caps each dot lays down
@@ -606,7 +610,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * One frame element's colour: the theme's, or the built-in fallback.
+     * <p>One frame element's colour: the theme's, or the built-in fallback.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -620,7 +624,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The text colour: axis labels, tick labels, the legend and the title.
+     * <p>The text colour: axis labels, tick labels, the legend and the title.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -632,7 +636,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The axis rule colour.
+     * <p>The axis rule colour.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -644,7 +648,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The minor gridline colour.
+     * <p>The minor gridline colour.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -656,7 +660,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The major gridline colour.
+     * <p>The major gridline colour.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -668,7 +672,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Dot length for the minor gridlines, or zero for solid ones.
+     * <p>Dot length for the minor gridlines, or zero for solid ones.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -680,7 +684,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The space after each minor gridline dot, or zero to derive it from the stroke width.
+     * <p>The space after each minor gridline dot, or zero to derive it from the stroke width.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -692,7 +696,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Dot length for the major gridlines, or zero for solid ones.
+     * <p>Dot length for the major gridlines, or zero for solid ones.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -704,7 +708,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The space after each major gridline dot, or zero to derive it.
+     * <p>The space after each major gridline dot, or zero to derive it.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -716,7 +720,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The plot area's own background: the rectangle behind the gridlines.
+     * <p>The plot area's own background: the rectangle behind the gridlines.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -728,7 +732,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The shading band along the bottom and left edges of the plot area.
+     * <p>The shading band along the bottom and left edges of the plot area.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -740,7 +744,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The vertical rule and legend entry marking a router restart.
+     * <p>The vertical rule and legend entry marking a router restart.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -752,7 +756,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The gridline a tile too small for a minor grid keeps in place of the minor grid.
+     * <p>The gridline a tile too small for a minor grid keeps in place of the minor grid.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -764,7 +768,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Stroke width of a plot line on a tile no wider than {@link #WIDE_WIDTH}.
+     * <p>Stroke width of a plot line on a tile no wider than {@link #WIDE_WIDTH}.
      * <p>A renderer decision outranks this one - see {@link GraphRenderer} for the dense-tile
      * and sparkline widths - so a theme sets the weight of an ordinary plot, not every plot.
      *
@@ -778,7 +782,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Stroke width of a plot line on a tile wider than {@link #WIDE_WIDTH}.
+     * <p>Stroke width of a plot line on a tile wider than {@link #WIDE_WIDTH}.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -791,7 +795,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Stroke width of a plot line on a tile no wider than {@link #CONDENSED_WIDTH} that carries
+     * <p>Stroke width of a plot line on a tile no wider than {@link #CONDENSED_WIDTH} that carries
      * condensed data.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
@@ -805,7 +809,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Stroke width of the line drawn over a filled plot.
+     * <p>Stroke width of the line drawn over a filled plot.
      * <p>Independent of {@link #plotLineWidth(File, String)} and its siblings: this is an edge
      * on a fill, not a plot line, and the two are set for different reasons.
      *
@@ -820,7 +824,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Stroke width of the line over a filled plot on a frame wider than {@link #WIDE_WIDTH}.
+     * <p>Stroke width of the line over a filled plot on a frame wider than {@link #WIDE_WIDTH}.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -834,7 +838,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Stroke width of the line over a filled plot on a narrow, condensed frame.
+     * <p>Stroke width of the line over a filled plot on a narrow, condensed frame.
      *
      * @param themeDir the directory holding {@code <theme>/console.css} trees
      * @param theme the console theme name
@@ -850,7 +854,7 @@ public final class GraphThemeColors {
 
 
     /**
-     * One declared length, bounded, or the built-in fallback.
+     * <p>One declared length, bounded, or the built-in fallback.
      * <p>An absent variable and an unusable one are the same case on purpose: both mean the
      * theme has no opinion, so both fall back rather than failing the render.
      *
@@ -877,7 +881,7 @@ public final class GraphThemeColors {
 
 
     /**
-     * Parse a dash variable into a dot length and a stated gap.
+     * <p>Parse a dash variable into a dot length and a stated gap.
      *
      * @param themeDir the console themes root holding the theme's CSS
      * @param theme the console theme name whose variables are read
@@ -901,7 +905,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Parse {@code --graph_plotDash} into a dot length and a stated gap.
+     * <p>Parse {@code --graph_plotDash} into a dot length and a stated gap.
      *
      * @param themeDir the console themes root holding the theme's CSS
      * @param theme the console theme name whose variables are read
@@ -914,7 +918,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Read one or two whitespace- or comma-separated lengths.
+     * <p>Read one or two whitespace- or comma-separated lengths.
      * <p>Longer lists are refused rather than truncated. CSS would cycle an odd-length
      * {@code stroke-dasharray} to make it even, but the minimum-gap rule below is stated
      * for a single dot and gap, and silently dropping the rest would render something the
@@ -940,7 +944,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Limits the plot index to the color range.
+     * <p>Limits the plot index to the color range.
      *
      * @param plot the index of the plot
      * @return the index within the colors
@@ -950,7 +954,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The colour a theme declared, or null when it declared nothing usable.
+     * <p>The colour a theme declared, or null when it declared nothing usable.
      * <p>An absent variable and an unparseable one are the same case on purpose: both mean
      * "this theme has no opinion about this slot", so both fall back to the default.
      *
@@ -965,7 +969,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The ink a declaration names: a colour, or the first stop of a gradient.
+     * <p>The ink a declaration names: a colour, or the first stop of a gradient.
      * <p>A gradient is a wash rather than a colour, so a caller that wants one colour - a
      * legend swatch, an alpha check - gets the ink the wash is made of.
      *
@@ -979,7 +983,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The colour stops of a {@code linear-gradient()} declaration, in the order written.
+     * <p>The colour stops of a {@code linear-gradient()} declaration, in the order written.
      * <p>A leading direction is skipped rather than obeyed: an area under a series is a
      * vertical wash, so only the endpoints say anything, and a direction this class cannot
      * paint is a no-op rather than a guess. A stop's stated position is dropped for the same
@@ -1007,7 +1011,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Split a gradient's own stop list on its commas, ignoring commas inside parentheses.
+     * <p>Split a gradient's own stop list on its commas, ignoring commas inside parentheses.
      * <p>A plain split would cut {@code rgba(0,0,0,.5)} into three fragments that parse as
      * nothing, which discarded the whole declaration and quietly drew a flat colour instead of
      * the gradient that was asked for. Splitting on top-level commas only keeps a colour
@@ -1036,7 +1040,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Colours from already-split terms, dropping a direction keyword where one is allowed.
+     * <p>Colours from already-split terms, dropping a direction keyword where one is allowed.
      *
      * @param terms the split declaration terms, each a colour or a direction keyword
      * @param gradient true for a {@code linear-gradient()} stop list, where a leading
@@ -1062,7 +1066,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The directory the console is installed into, taken from the running context.
+     * <p>The directory the console is installed into, taken from the running context.
      *
      * @return the theme directory, or null when there is no context (unit tests, shutdown)
      */
@@ -1077,7 +1081,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * The theme's declarations, re-parsed whenever the stylesheet changes.
+     * <p>The theme's declarations, re-parsed whenever the stylesheet changes.
      * <p>A cached entry is reused while the file's last-modified stamp is unchanged and the
      * entry is younger than {@link #maxCacheAgeMs}, so the cost of a warm lookup is one
      * stat() rather than a re-read. The stamp is checked before the cache is consulted for a
@@ -1108,7 +1112,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Read a file's stamp, treating an absent file as its own cacheable state.
+     * <p>Read a file's stamp, treating an absent file as its own cacheable state.
      *
      * @param file the stylesheet to stat, null counts as absent
      * @return the last-modified time, or {@link #NO_FILE}
@@ -1118,7 +1122,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Read a theme's stylesheet and collect its custom properties.
+     * <p>Read a theme's stylesheet and collect its custom properties.
      *
      * @param css the stylesheet to read, null or absent yields an empty map
      * @return the declarations, empty when the file is absent or unreadable, which is the
@@ -1142,7 +1146,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Locate a theme's {@code console.css}.
+     * <p>Locate a theme's {@code console.css}.
      *
      * @param themeDir the installed themes root, null when there is none
      * @param theme the console theme name, null or empty matches nothing
@@ -1154,7 +1158,7 @@ public final class GraphThemeColors {
     }
 
     /**
-     * Forget every parsed theme.
+     * <p>Forget every parsed theme.
      * <p>Not needed in normal operation: both the timestamp and the interval already pick
      * up edits. This exists so a caller that has just rewritten a stylesheet can force a
      * re-read without waiting.

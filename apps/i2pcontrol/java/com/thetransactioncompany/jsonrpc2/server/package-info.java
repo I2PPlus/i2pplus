@@ -1,5 +1,5 @@
 /**
- * Simple server framework for processing JSON-RPC 2.0 requests and
+ * <p>Simple server framework for processing JSON-RPC 2.0 requests and
  * notifications.
  *
  * <p>Usage:

@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.crypto.EncType;
 
 /**
- * What the ECIES/AEAD engine says when a message will not decrypt.
+ * <p>What the ECIES/AEAD engine says when a message will not decrypt.
  *
  * <p>The failure line ran at info - 1,397 records in ten minutes on a router
  * with a muxed session key manager, where it is the expected outcome of a
@@ -23,17 +23,17 @@ import net.i2p.crypto.EncType;
 public class ECIESDecryptFailureLineTest {
 
     /**
-     * Runs the cases. The helpers under test are static and take the sizes
+     * <p>Runs the cases. The helpers under test are static and take the sizes
      * directly, so no engine or key is needed.
      */
     public ECIESDecryptFailureLineTest() {
     }
 
-    /** The key type the line names. */
+    /** <p>The key type the line names. */
     private static final EncType TYPE = EncType.ELGAMAL_2048;
 
     /**
-     * Each value is its own segment on the house separator - the old line ran
+     * <p>Each value is its own segment on the house separator - the old line ran
      * them together with a single space.
      */
     @Test
@@ -46,7 +46,7 @@ public class ECIESDecryptFailureLineTest {
     }
 
     /**
-     * The line names what was being decrypted and says the payload did not
+     * <p>The line names what was being decrypted and says the payload did not
      * decrypt - the outcome, not the bare word "failure".
      */
     @Test
@@ -58,7 +58,7 @@ public class ECIESDecryptFailureLineTest {
     }
 
     /**
-     * A payload too short to attempt is a different finding, and says so in
+     * <p>A payload too short to attempt is a different finding, and says so in
      * words instead of the old "too small (N bytes) ... (minimum is M ...)" with
      * two parentheticals.
      */
@@ -73,7 +73,7 @@ public class ECIESDecryptFailureLineTest {
     }
 
     /**
-     * Both sizes carry their unit - a bare number is not a measurement, and the
+     * <p>Both sizes carry their unit - a bare number is not a measurement, and the
      * old line printed the minimum with none.
      */
     @Test
@@ -83,7 +83,7 @@ public class ECIESDecryptFailureLineTest {
     }
 
     /**
-     * One arrow per line, pointing at the reason, with the measurements after it
+     * <p>One arrow per line, pointing at the reason, with the measurements after it
      * on a continuation line.
      */
     @Test
@@ -97,7 +97,7 @@ public class ECIESDecryptFailureLineTest {
     }
 
     /**
-     * Neither emitted line runs past the log budget.
+     * <p>Neither emitted line runs past the log budget.
      */
     @Test
     public void everyEmittedLineFitsTheBudget() {

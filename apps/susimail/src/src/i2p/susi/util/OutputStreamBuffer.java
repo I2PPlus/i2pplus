@@ -5,17 +5,17 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Write-only Buffer implementation.
+ * <p>Write-only Buffer implementation.
  *
  * @since 0.9.34
  */
 public class OutputStreamBuffer implements Buffer {
 
-	/** Where the buffered bytes are written. */
+	/** <p>Where the buffered bytes are written. */
 	private final OutputStream _out;
 
 	/**
-	 * Create an OutputStreamBuffer wrapping the given output stream.
+	 * <p>Create an OutputStreamBuffer wrapping the given output stream.
 	 *
 	 * @param out the output stream to write to
 	 */
@@ -24,7 +24,7 @@ public class OutputStreamBuffer implements Buffer {
 	}
 
 	/**
-	 * This class only forwards writes to the wrapped stream, so it exposes no
+	 * <p>This class only forwards writes to the wrapped stream, so it exposes no
 	 * readable data of its own.
 	 *
 	 * @throws UnsupportedOperationException always, since there is nothing to read
@@ -35,7 +35,7 @@ public class OutputStreamBuffer implements Buffer {
 	}
 
 	/**
-	 * Stream that collects writes into the buffer.
+	 * <p>Stream that collects writes into the buffer.
 	 *
 	 * @return the same OutputStream that was passed to the constructor
 	 */
@@ -45,13 +45,13 @@ public class OutputStreamBuffer implements Buffer {
 	}
 
 	/**
-	 * Does nothing.
+	 * <p>Does nothing.
 	 */
 	@Override
 	public void readComplete(boolean success) { /* no-op */ }
 
 	/**
-	 * Close the output stream.
+	 * <p>Close the output stream.
 	 *
 	 * @param success ignored; the stream is closed unconditionally
 	 */
@@ -60,7 +60,7 @@ public class OutputStreamBuffer implements Buffer {
 	}
 
 	/**
-	 * Bytes written so far.
+	 * <p>Bytes written so far.
 	 *
 	 * @return 0 always
 	 */
@@ -69,7 +69,7 @@ public class OutputStreamBuffer implements Buffer {
 	}
 
 	/**
-	 * Current write position in the array.
+	 * <p>Current write position in the array.
 	 *
 	 * @return 0 always
 	 */

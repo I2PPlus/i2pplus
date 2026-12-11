@@ -23,17 +23,17 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * DNS TXT record payload for arbitrary text data.<br>
+ * <p>DNS TXT record payload for arbitrary text data.<br>
  * Contains one or more text strings, commonly used for verification,
  * policies, or other metadata. Each string is prefixed with a length byte.
  */
 public class TXT extends Data {
 
-    /** The record's bytes. */
+    /** <p>The record's bytes. */
     private final byte[] blob;
 
     /**
-     * Parse a TXT record's wire data, a sequence of length-prefixed strings.
+     * <p>Parse a TXT record's wire data, a sequence of length-prefixed strings.
      *
      * @param dis the stream positioned at the start of the record data
      * @param length how many bytes of record data to read
@@ -47,7 +47,7 @@ public class TXT extends Data {
     }
 
     /**
-     * Create a TXT record from its raw wire data.
+     * <p>Create a TXT record from its raw wire data.
      *
      * @param blob the raw TXT record data
      */
@@ -56,7 +56,7 @@ public class TXT extends Data {
     }
 
     /**
-     * Get the raw wire data of this record.
+     * <p>Get the raw wire data of this record.
      *
      * @return copy of the raw blob data
      */
@@ -64,11 +64,11 @@ public class TXT extends Data {
         return blob.clone();
     }
 
-    /** Cache of the text of the first string. */
+    /** <p>Cache of the text of the first string. */
     private transient String textCache;
 
     /**
-     * Return the strings joined by " / ", built once and then cached.
+     * <p>Return the strings joined by " / ", built once and then cached.
      *
      * @return the character strings joined by " / ", built once and then cached
      */
@@ -87,11 +87,11 @@ public class TXT extends Data {
         return textCache;
     }
 
-    /** Cache of the strings in the record. */
+    /** <p>Cache of the strings in the record. */
     private transient List<String> characterStringsCache;
 
     /**
-     * Get the character strings of this record, decoding each as UTF-8.
+     * <p>Get the character strings of this record, decoding each as UTF-8.
      *
      * @return individual character strings as UTF-8 strings
      */
@@ -109,7 +109,7 @@ public class TXT extends Data {
     }
 
     /**
-     * Get the character strings of this record as undecoded byte arrays.
+     * <p>Get the character strings of this record as undecoded byte arrays.
      *
      * @return individual character strings as raw byte arrays
      */
@@ -126,7 +126,7 @@ public class TXT extends Data {
     }
 
     /**
-     * Write the raw wire data to a DNS output stream.
+     * <p>Write the raw wire data to a DNS output stream.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -134,7 +134,7 @@ public class TXT extends Data {
     }
 
     /**
-     * Return the record type of this payload.
+     * <p>Return the record type of this payload.
      */
     @Override
     public TYPE getType() {
@@ -142,7 +142,7 @@ public class TXT extends Data {
     }
 
     /**
-     * Return the record's text in quotes, as it appears in a zone file.
+     * <p>Return the record's text in quotes, as it appears in a zone file.
      */
     @Override
     public String toString() {

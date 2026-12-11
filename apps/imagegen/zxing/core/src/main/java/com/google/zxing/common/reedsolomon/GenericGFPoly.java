@@ -26,13 +26,13 @@ package com.google.zxing.common.reedsolomon;
  */
 final class GenericGFPoly {
 
-  /** The Galois field the coefficients are arithmetic in. */
+  /** <p>The Galois field the coefficients are arithmetic in. */
   private final GenericGF field;
-  /** Coefficients, highest power first, with no leading zeroes */
+  /** <p>Coefficients, highest power first, with no leading zeroes */
   private final int[] coefficients;
 
   /**
-   * Builds a polynomial over a given field, in the standard form.
+   * <p>Builds a polynomial over a given field, in the standard form.
    *
    * @param field the {@link GenericGF} instance representing the field to use
    *              to perform computations
@@ -70,7 +70,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Get the coefficients.
+   * <p>Get the coefficients.
    * @return the coefficients, highest power of x first, so element 0 multiplies x^0
    */
   int[] getCoefficients() {
@@ -78,7 +78,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Get the degree.
+   * <p>Get the degree.
    * @return degree of this polynomial
    */
   int getDegree() {
@@ -86,7 +86,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Whether zero.
+   * <p>Whether zero.
    * @return true iff this polynomial is the monomial "0"
    */
   boolean isZero() {
@@ -94,7 +94,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Get the coefficient.
+   * <p>Get the coefficient.
    * @param degree the power of x whose coefficient is wanted
    * @return coefficient of x^degree term in this polynomial
    */
@@ -103,7 +103,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Evaluate this polynomial at a value.
+   * <p>Evaluate this polynomial at a value.
    * @param a the field element at which to evaluate
    * @return evaluation of this polynomial at a given point
    */
@@ -129,7 +129,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Add or subtract another polynomial.
+   * <p>Add or subtract another polynomial.
    * @param other the polynomial to add, which must be over the same field
    * @return the field sum if the field is characteristic two, the difference otherwise
    */
@@ -159,7 +159,7 @@ final class GenericGFPoly {
     for (int i = lengthDiff; i < largerCoefficients.length; i++) {
       sumDiff[i] = GenericGF.addOrSubtract(smallerCoefficients[i - lengthDiff], largerCoefficients[i]);
     /**
-     * The value.
+     * <p>The value.
      */
     }
 
@@ -167,7 +167,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Multiplies by another polynomial over the same field.
+   * <p>Multiplies by another polynomial over the same field.
    * @param other the polynomial to multiply by, which must be over the same field
    * @return a new polynomial holding the product
    */
@@ -181,7 +181,7 @@ final class GenericGFPoly {
     int[] aCoefficients = this.coefficients;
     int aLength = aCoefficients.length;
     /**
-     * B coefficients.
+     * <p>B coefficients.
      */
     int[] bCoefficients = other.coefficients;
     int bLength = bCoefficients.length;
@@ -197,7 +197,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Multiplies every coefficient by a field element.
+   * <p>Multiplies every coefficient by a field element.
    * @param scalar the field element to multiply every coefficient by
    * @return a new polynomial holding the scaled coefficients
    */
@@ -217,7 +217,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Multiply by a monomial term.
+   * <p>Multiply by a monomial term.
    * @param degree the power of x to multiply by, which must not be negative
    * @param coefficient the field element scaling each existing coefficient
    * @return a new polynomial shifted up by degree and scaled by coefficient
@@ -238,7 +238,7 @@ final class GenericGFPoly {
   }
 
   /**
-   * Divides by another polynomial, yielding quotient and remainder.
+   * <p>Divides by another polynomial, yielding quotient and remainder.
    * @param other the polynomial to divide by, which must be non-zero and over the same field
    * @return a two-element array holding the quotient and the remainder
    */

@@ -27,7 +27,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Moving an existing mailbox out of plaintext.
+ * <p>Moving an existing mailbox out of plaintext.
  *
  * <p>The defect: the cache files an earlier release wrote are plain gzip, and an
  * upgrade that only seals what it writes from then on leaves everything already on disk
@@ -39,27 +39,27 @@ import org.junit.rules.TemporaryFolder;
  */
 public class MailCacheSealLegacyTest {
 
-    /** The message body written into the fixture cache files. */
+    /** <p>The message body written into the fixture cache files. */
     private static final String MARKER = "Subject: SUBJECT-MARKER\r\n\r\nthe body BODY-MARKER\r\n";
-    /** Key the fixtures are sealed with. */
+    /** <p>Key the fixtures are sealed with. */
     private static final SecretKey KEY = new SecretKeySpec(new byte[32], "AES");
-    /** Log the re-seal pass reports through. */
+    /** <p>Log the re-seal pass reports through. */
     private static final Log LOG = I2PAppContext.getGlobalContext().logManager()
                                  .getLog(PersistentMailCache.class);
 
-    /** Scratch cache directories. */
+    /** <p>Scratch cache directories. */
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
 
     /**
-     * A fixture group for the cache re-seal pass; it holds no state.
+     * <p>A fixture group for the cache re-seal pass; it holds no state.
      *
      * @since 0.9.72+
      */
     public MailCacheSealLegacyTest() {}
 
     /**
-     * The salt is created once and stays: a mailbox that changed its salt between
+     * <p>The salt is created once and stays: a mailbox that changed its salt between
      * logins would open with a key that cannot read its own cache.
      * @throws IOException if a fixture directory or file cannot be created
      */
@@ -74,7 +74,7 @@ public class MailCacheSealLegacyTest {
     }
 
     /**
-     * A different account gets a different salt, so the same password in two accounts
+     * <p>A different account gets a different salt, so the same password in two accounts
      * is not the same key.
      * @throws IOException if a fixture directory or file cannot be created
      */
@@ -86,7 +86,7 @@ public class MailCacheSealLegacyTest {
     }
 
     /**
-     * A salt file that was truncated or edited is replaced rather than used, because a
+     * <p>A salt file that was truncated or edited is replaced rather than used, because a
      * short salt would derive a key nothing can read the cache with.
      * @throws IOException if a fixture directory or file cannot be created
      */
@@ -102,7 +102,7 @@ public class MailCacheSealLegacyTest {
     }
 
     /**
-     * The defect: a plain gzip cache file is left readable after the upgrade unless
+     * <p>The defect: a plain gzip cache file is left readable after the upgrade unless
      * something re-seals it. After the pass it is sealed, holds no plaintext on disk,
      * and still yields the same message.
      * @throws IOException if a fixture directory or file cannot be created
@@ -124,7 +124,7 @@ public class MailCacheSealLegacyTest {
     }
 
     /**
-     * A second pass seals nothing, which is what makes an interrupted pass resume
+     * <p>A second pass seals nothing, which is what makes an interrupted pass resume
      * instead of sealing a file twice and double-compressing it.
      * @throws IOException if a fixture directory or file cannot be created
      */
@@ -141,7 +141,7 @@ public class MailCacheSealLegacyTest {
     }
 
     /**
-     * Only cache files are touched: the salt and a stray file beside them stay as
+     * <p>Only cache files are touched: the salt and a stray file beside them stay as
      * they are.
      * @throws IOException if a fixture directory or file cannot be created
      */
@@ -160,7 +160,7 @@ public class MailCacheSealLegacyTest {
     }
 
     /**
-     * The defect end to end: a message saved to the cache is written sealed, reads
+     * <p>The defect end to end: a message saved to the cache is written sealed, reads
      * back through the same cache, and still reads back through a second one, which is
      * what a later login builds.
      *

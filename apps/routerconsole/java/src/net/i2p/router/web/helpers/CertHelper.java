@@ -10,36 +10,36 @@ import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 
 /**
- * Dump out our local SSL certs, if any.
+ * <p>Dump out our local SSL certs, if any.
  *
  * @since 0.9.23
  */
 public class CertHelper extends HelperBase {
 
     /**
-     * Creates the helper that renders the local SSL certificate summary.
+     * <p>Creates the helper that renders the local SSL certificate summary.
      */
     public CertHelper() {}
 
-    /** Directory the certificates are kept in. */
+    /** <p>Directory the certificates are kept in. */
     private static final String DIR = "certificates";
-    /** Path of the I2CP certificate. */
+    /** <p>Path of the I2CP certificate. */
     private static final String I2CP = "i2cp/i2cp.local.crt";
-    /** Path of the console certificate. */
+    /** <p>Path of the console certificate. */
     private static final String CONSOLE = "console/console.local.crt";
-    /** Directory the tunnel certificates are kept in. */
+    /** <p>Directory the tunnel certificates are kept in. */
     private static final String I2PTUNNEL_DIR = "i2ptunnel";
-    /** Directory the SAM certificates are kept in. */
+    /** <p>Directory the SAM certificates are kept in. */
     private static final String SAM_DIR = "sam";
-    /** Directory the eepsite certificates are kept in. */
+    /** <p>Directory the eepsite certificates are kept in. */
     private static final String EEPSITE_DIR = "eepsite";
-    /** File separator for building the certificate paths. */
+    /** <p>File separator for building the certificate paths. */
     private static final String slash = System.getProperty("file.separator");
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private Log _log;
 
     /**
-     * Generate the certificate summary HTML.
+     * <p>Generate the certificate summary HTML.
      * @return the HTML string
      */
     public String getSummary() {
@@ -118,7 +118,7 @@ public class CertHelper extends HelperBase {
     }
 
     /**
-     * Send a certificate file to the browser.
+     * <p>Send a certificate file to the browser.
      *
      * @param name the certificate name to show as a heading
      * @param file may be null

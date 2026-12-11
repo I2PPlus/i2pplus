@@ -5,7 +5,7 @@ import java.net.SocketTimeoutException;
 import net.i2p.I2PException;
 
 /**
- * Streaming server socket returned by {@link I2PSocketManager#getServerSocket}.
+ * <p>Streaming server socket returned by {@link I2PSocketManager#getServerSocket}.
  * Defines how to listen for streaming peer connections.
  * <p>
  * Note that this is not a standard Java {@link java.net.ServerSocket},
@@ -13,14 +13,14 @@ import net.i2p.I2PException;
  */
 public interface I2PServerSocket {
     /**
-     * Closes the socket.
+     * <p>Closes the socket.
      * @throws I2PException if the socket cannot be closed, usually because the
      *                      underlying I2PSession is already gone
      */
     public void close() throws I2PException;
 
     /**
-     * Waits for the next socket connecting.  If a remote user tried to make a
+     * <p>Waits for the next socket connecting.  If a remote user tried to make a
      * connection and the local application wasn't .accept()ing new connections,
      * they should get refused (if .accept() doesnt occur in some small period).
      * Unlike a regular ServerSocket, a connection left unaccepted is answered
@@ -40,19 +40,19 @@ public interface I2PServerSocket {
     public I2PSocket accept() throws I2PException, ConnectException, SocketTimeoutException;
 
     /**
-     * Accept timeout for incoming connections, in ms.
+     * <p>Accept timeout for incoming connections, in ms.
      * @param x timeout in ms
      */
     public void setSoTimeout(long x);
 
     /**
-     * Accept timeout for incoming connections, in ms.
+     * <p>Accept timeout for incoming connections, in ms.
      * @return timeout in ms
      */
     public long getSoTimeout();
 
     /**
-     * Access the manager which is coordinating the server socket.
+     * <p>Access the manager which is coordinating the server socket.
      * @return I2PSocketManager
      */
     public I2PSocketManager getManager();

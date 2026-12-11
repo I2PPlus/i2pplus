@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the pure decision and memory-independent helpers extracted
+ * <p>Unit tests for the pure decision and memory-independent helpers extracted
  * from the former peer-render cluster of {@link CommSystemFacadeImpl} into
  * {@link PeerHTMLRenderer}: bandwidth-capability classification.
  *

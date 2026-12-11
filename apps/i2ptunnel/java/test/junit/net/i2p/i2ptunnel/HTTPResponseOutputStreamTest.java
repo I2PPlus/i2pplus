@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.i2ptunnel.util.LimitOutputStream.DoneCallback;
 
 /**
- * Tests the header parsing, keepalive, and compression decisions of
+ * <p>Tests the header parsing, keepalive, and compression decisions of
  * HTTPResponseOutputStream, exercising the writeHeader() helpers.
  *
  * @since 0.9.70+
@@ -22,7 +22,7 @@ public class HTTPResponseOutputStreamTest {
     private static final String CONNECTION_CLOSE = "Connection: close\r\n";
 
     /**
-     * Plain stream, no keepalive.
+     * <p>Plain stream, no keepalive.
      *
      * @param baos the buffer the filtered response is written to
      * @return a stream with keepalive disallowed in both directions and no done callback
@@ -32,7 +32,7 @@ public class HTTPResponseOutputStreamTest {
     }
 
     /**
-     * Keepalive-enabled stream with a counting callback.
+     * <p>Keepalive-enabled stream with a counting callback.
      *
      * @param baos the buffer the filtered response is written to
      * @param done incremented by the done callback when the response stream completes
@@ -161,7 +161,7 @@ public class HTTPResponseOutputStreamTest {
     }
 
     /**
-     * Counts how many times a needle occurs in a haystack.
+     * <p>Counts how many times a needle occurs in a haystack.
      *
      * @param haystack the response text to search
      * @param needle the substring to count; occurrences never overlap
@@ -192,7 +192,7 @@ public class HTTPResponseOutputStreamTest {
     }
 
     /**
-     * A transient status on the Range attempt latches the fallback flag and
+     * <p>A transient status on the Range attempt latches the fallback flag and
      * resets header-written state without disturbing delivered progress —
      * the preconditions for the non-Range re-request.
      *
@@ -225,7 +225,7 @@ public class HTTPResponseOutputStreamTest {
     }
 
     /**
-     * Full recovery after a transient failure: the loop re-prepares and
+     * <p>Full recovery after a transient failure: the loop re-prepares and
      * re-requests without Range; the fresh 200's already-delivered prefix is
      * dropped so the browser sees one contiguous body and one status line.
      *

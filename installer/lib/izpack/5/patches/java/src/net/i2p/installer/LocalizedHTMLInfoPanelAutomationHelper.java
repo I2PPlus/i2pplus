@@ -6,7 +6,7 @@ import com.izforge.izpack.api.data.Overrides;
 import com.izforge.izpack.installer.automation.PanelAutomation;
 
 /**
- * The {@code -options-auto} counterpart of {@link LocalizedHTMLInfoPanel}.
+ * <p>The {@code -options-auto} counterpart of {@link LocalizedHTMLInfoPanel}.
  *
  * <p>IzPack resolves an automation helper the same way it resolves a console panel, from the
  * declared class name ({@code PanelHelper.getAutomatedPanel}), so a subclass of a panel the

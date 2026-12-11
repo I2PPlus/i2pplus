@@ -38,7 +38,7 @@ import javax.tools.JavaFileObject.Kind;
 import com.sun.source.util.DocTrees;
 
 /**
- * Represents the operating environment of a single invocation
+ * <p>Represents the operating environment of a single invocation
  * of the doclet. This object can be used to access the program
  * structures, various utilities and the user specified elements
  * on the command line.
@@ -48,7 +48,7 @@ import com.sun.source.util.DocTrees;
 public interface DocletEnvironment {
 
     /**
-     * Returns the elements <a href="package-summary.html#specified">specified</a>
+     * <p>Returns the elements <a href="package-summary.html#specified">specified</a>
      * when the tool is invoked.
      *
      * @return the set of specified elements
@@ -56,7 +56,7 @@ public interface DocletEnvironment {
     Set<? extends Element> getSpecifiedElements();
 
     /**
-     * Returns the module, package and type elements that should be
+     * <p>Returns the module, package and type elements that should be
      * <a href="package-summary.html#included">included</a> in the
      * documentation.
      *
@@ -65,7 +65,7 @@ public interface DocletEnvironment {
     Set<? extends Element> getIncludedElements();
 
     /**
-     * Returns an instance of the {@code DocTrees} utility class.
+     * <p>Returns an instance of the {@code DocTrees} utility class.
      * This class provides methods to access {@code TreePath}s, {@code DocCommentTree}s
      * and so on.
      *
@@ -74,7 +74,7 @@ public interface DocletEnvironment {
     DocTrees getDocTrees();
 
     /**
-     * Returns an instance of the {@code Elements} utility class.
+     * <p>Returns an instance of the {@code Elements} utility class.
      * This class provides methods for operating on
      * {@link javax.lang.model.element.Element elements}.
      *
@@ -83,7 +83,7 @@ public interface DocletEnvironment {
     Elements getElementUtils();
 
     /**
-     * Returns an instance of the {@code Types} utility class.
+     * <p>Returns an instance of the {@code Types} utility class.
      * This class provides methods for operating on
      * {@link javax.lang.model.type.TypeMirror type mirrors}.
      *
@@ -92,7 +92,7 @@ public interface DocletEnvironment {
     Types getTypeUtils();
 
     /**
-     * Returns true if an element should be
+     * <p>Returns true if an element should be
      * <a href="package-summary.html#included">included</a> in the
      * documentation.
      *
@@ -102,7 +102,7 @@ public interface DocletEnvironment {
     boolean isIncluded(Element e);
 
     /**
-     * Returns true if the element is <a href="package-summary.html#selected">selected</a>.
+     * <p>Returns true if the element is <a href="package-summary.html#selected">selected</a>.
      *
      * @param e the element
      * @return true if selected, false otherwise
@@ -110,28 +110,28 @@ public interface DocletEnvironment {
     boolean isSelected(Element e);
 
     /**
-     * Returns the file manager used to read and write files.
+     * <p>Returns the file manager used to read and write files.
      *
      * @return the file manager used to read and write files
      */
     JavaFileManager getJavaFileManager();
 
     /**
-     * Returns the source version of the source files that were read.
+     * <p>Returns the source version of the source files that were read.
      *
      * @return the source version
      */
     SourceVersion getSourceVersion();
 
     /**
-     * Returns the required level of module documentation.
+     * <p>Returns the required level of module documentation.
      *
      * @return the required level of module documentation
      */
     ModuleMode getModuleMode();
 
     /**
-     * Returns the file kind of a type element.
+     * <p>Returns the file kind of a type element.
      *
      * @param type the type element
      * @return the file kind
@@ -139,12 +139,12 @@ public interface DocletEnvironment {
     Kind getFileKind(TypeElement type);
 
     /**
-     * The mode specifying the level of detail of module documentation.
+     * <p>The mode specifying the level of detail of module documentation.
      */
     enum ModuleMode {
-        /** Indicate API level documentation is required */
+        /** <p>Indicate API level documentation is required */
         API,
-        /** Indicate Detailed documentation is required */
+        /** <p>Indicate Detailed documentation is required */
         ALL
     }
 }

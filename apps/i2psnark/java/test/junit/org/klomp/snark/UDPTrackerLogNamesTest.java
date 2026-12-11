@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the words a private-tracker log line uses for a BEP 15 action or announce
+ * <p>Pins the words a private-tracker log line uses for a BEP 15 action or announce
  * event. A bare number is not a finding - {@code "Sent 1"} says nothing - and the
  * number beside the word, {@code "announce (Action: 1)"}, repeats a fact the word
  * already states and eats the line's width, so the word alone is what the log
@@ -16,21 +16,21 @@ import org.junit.Test;
 public class UDPTrackerLogNamesTest {
 
     /**
-     * Test instance; every test calls a static naming method.
+     * <p>Test instance; every test calls a static naming method.
      */
     public UDPTrackerLogNamesTest() {
     }
 
-    /** BEP 15 action 0, connect. */
+    /** <p>BEP 15 action 0, connect. */
     private static final int ACTION_CONNECT = 0;
-    /** BEP 15 action 1, announce. */
+    /** <p>BEP 15 action 1, announce. */
     private static final int ACTION_ANNOUNCE = 1;
-    /** BEP 15 action 2, scrape. */
+    /** <p>BEP 15 action 2, scrape. */
     private static final int ACTION_SCRAPE = 2;
-    /** BEP 15 action 3, error reply. */
+    /** <p>BEP 15 action 3, error reply. */
     private static final int ACTION_ERROR = 3;
 
-    /** Every action is one greppable word, with no code and no parentheses. */
+    /** <p>Every action is one greppable word, with no code and no parentheses. */
     @Test
     public void actionsAreNamedInWordsOnly() {
         assertEquals("connect", UDPTrackerClient.actionName(ACTION_CONNECT));
@@ -45,13 +45,13 @@ public class UDPTrackerLogNamesTest {
         }
     }
 
-    /** An action outside BEP 15 is named in prose, not printed as a bare number. */
+    /** <p>An action outside BEP 15 is named in prose, not printed as a bare number. */
     @Test
     public void unknownActionIsNamedInProse() {
         assertEquals("unknown", UDPTrackerClient.actionName(99));
     }
 
-    /** Every announce event is one word, and an announce with no event says none. */
+    /** <p>Every announce event is one word, and an announce with no event says none. */
     @Test
     public void eventsAreNamedInWordsOnly() {
         assertEquals("completed", UDPTrackerClient.eventName(UDPTrackerClient.EVENT_COMPLETED));

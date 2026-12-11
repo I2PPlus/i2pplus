@@ -7,7 +7,7 @@ import java.io.IOException;
 import org.junit.Test;
 
 /**
- * Pins that an {@link InboundEstablishState2.RIException} carries no stack trace
+ * <p>Pins that an {@link InboundEstablishState2.RIException} carries no stack trace
  * of its own. Every one of them is raised while handling a packet from a peer
  * that has not proved itself yet, the message names the reason, and the catch
  * site answers with a SessionDestroy carrying {@code getReason()} - so the trace
@@ -20,14 +20,14 @@ import org.junit.Test;
 public class RIExceptionTraceTest {
 
     /**
-     * Test instance; each test builds one rejection and reads back what a log
+     * <p>Test instance; each test builds one rejection and reads back what a log
      * line about it would carry.
      */
     public RIExceptionTraceTest() {
     }
 
     /**
-     * A rejection with no cause has no frames, and the reason code and the words
+     * <p>A rejection with no cause has no frames, and the reason code and the words
      * are still there for the reader.
      */
     @Test
@@ -42,7 +42,7 @@ public class RIExceptionTraceTest {
     }
 
     /**
-     * Wrapping a cause leaves the cause's own trace intact - suppressing the
+     * <p>Wrapping a cause leaves the cause's own trace intact - suppressing the
      * outer trace hides where we decided to reject, never where the failure was.
      */
     @Test

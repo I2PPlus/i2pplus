@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the send-based RTT sample seam in
+ * <p>Tests the send-based RTT sample seam in
  * {@link PacketLocal#rttSample(long, long)} (see {@link PacketLocal#getRttTime}).
  *
  * <p>RTT must be measured from the packet's <i>last transmission</i>, not from
@@ -18,7 +18,7 @@ import org.junit.Test;
  */
 public class PacketLocalRttSampleTest {
 
-    /** Normal single-send case: sample is the time between last send and ack. */
+    /** <p>Normal single-send case: sample is the time between last send and ack. */
     @Test
     public void testValidSampleIsSendToAckDelta() {
         assertEquals(1000, PacketLocal.rttSample(9000, 8000));
@@ -27,7 +27,7 @@ public class PacketLocalRttSampleTest {
     }
 
     /**
-     * Degenerate send: the packet was never sent (lastSend unknown). A stale
+     * <p>Degenerate send: the packet was never sent (lastSend unknown). A stale
      * zero lastSend must not yield a bogus sample derived from epoch 0.
      */
     @Test
@@ -36,14 +36,14 @@ public class PacketLocalRttSampleTest {
         assertEquals(-1, PacketLocal.rttSample(9000, -1));
     }
 
-    /** Packet never ACKed -&gt; no sample. */
+    /** <p>Packet never ACKed -&gt; no sample. */
     @Test
     public void testUnackedPacketYieldsNoSample() {
         assertEquals(-1, PacketLocal.rttSample(0, 8000));
         assertEquals(-1, PacketLocal.rttSample(-1, 8000));
     }
 
-    /** Both times unknown -&gt; no sample. */
+    /** <p>Both times unknown -&gt; no sample. */
     @Test
     public void testNeverTransmittedOrAckedYieldsNoSample() {
         assertEquals(-1, PacketLocal.rttSample(0, 0));
@@ -51,7 +51,7 @@ public class PacketLocalRttSampleTest {
     }
 
     /**
-     * The sample is independent of creation time: a packet created at t=1000
+     * <p>The sample is independent of creation time: a packet created at t=1000
      * but (due to queueing) first sent at t=8000 and ACKed at t=9000 yields a
      * 1000ms sample, not an 8000ms lifetime. This is the entire point of the
      * send-based seam vs {@link PacketLocal#getAckTime}.

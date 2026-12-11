@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * A LinkedHashMap with a maximum size, for use as
+ * <p>A LinkedHashMap with a maximum size, for use as
  * an LRU cache. Unsynchronized.
  *
  * @param <K> type of keys in this cache
@@ -12,11 +12,11 @@ import java.util.Map;
  * @since 0.9.3
  */
 public class LHMCache<K, V> extends LinkedHashMap<K, V> {
-    /** Maximum number of entries. */
+    /** <p>Maximum number of entries. */
     private final int _max;
 
     /**
-     * Bounded cache with LRU eviction.
+     * <p>Bounded cache with LRU eviction.
      *
      * @param max maximum entries before oldest are evicted
      */
@@ -26,7 +26,7 @@ public class LHMCache<K, V> extends LinkedHashMap<K, V> {
     }
 
     /**
-     * Shallow clone.
+     * <p>Shallow clone.
      */
     @Override
     @SuppressWarnings("unchecked")
@@ -35,7 +35,7 @@ public class LHMCache<K, V> extends LinkedHashMap<K, V> {
     }
 
     /**
-     * Evict eldest when over capacity.
+     * <p>Evict eldest when over capacity.
      */
     @Override
     protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {

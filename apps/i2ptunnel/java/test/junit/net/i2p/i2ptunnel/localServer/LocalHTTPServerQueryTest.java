@@ -7,7 +7,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Pins what the proxy's local server does with a query it cannot read.
+ * <p>Pins what the proxy's local server does with a query it cannot read.
  *
  * <p>The address helper hands /add and /b32 a query the browser encoded, and the
  * decoder used to stop at the first escape it could not read and return what it had
@@ -22,14 +22,14 @@ import org.junit.Test;
 public class LocalHTTPServerQueryTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public LocalHTTPServerQueryTest() {}
 
     /**
-     * A percent escape for every byte of some text, the way a browser writes one.
+     * <p>A percent escape for every byte of some text, the way a browser writes one.
      *
      * @param text the text to escape
      * @return the escaped form, upper case hex as browsers emit it
@@ -44,7 +44,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * A bare percent is not an escape, and the rest of the query used to vanish with
+     * <p>A bare percent is not an escape, and the rest of the query used to vanish with
      * it.
      */
     @Test
@@ -58,7 +58,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * A percent with one hex digit, or none, or one that is not a hex digit, is the
+     * <p>A percent with one hex digit, or none, or one that is not a hex digit, is the
      * same defect in a different shape.
      */
     @Test
@@ -75,7 +75,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * A run of escapes is one byte sequence, so a character encoded as several pairs
+     * <p>A run of escapes is one byte sequence, so a character encoded as several pairs
      * comes back as that character rather than as the Latin-1 reading of its bytes.
      */
     @Test
@@ -89,7 +89,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * Escapes that are not valid UTF-8 - a lone continuation byte, a truncated
+     * <p>Escapes that are not valid UTF-8 - a lone continuation byte, a truncated
      * sequence - are refused rather than turned into replacement characters.
      */
     @Test
@@ -106,7 +106,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * A plus stays a plus. This is a URL query, not a form body: the helper
+     * <p>A plus stays a plus. This is a URL query, not a form body: the helper
      * destination and the blinding secrets carry literal pluses.
      */
     @Test
@@ -116,7 +116,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * Text with no escapes at all is returned as it came, and an empty string stays
+     * <p>Text with no escapes at all is returned as it came, and an empty string stays
      * empty.
      */
     @Test
@@ -128,7 +128,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * The defect as the handler sees it: one bad escape in the first parameter lost
+     * <p>The defect as the handler sees it: one bad escape in the first parameter lost
      * host and dest with it, and /add answered its generic failure page.
      */
     @Test
@@ -142,7 +142,7 @@ public class LocalHTTPServerQueryTest {
     }
 
     /**
-     * A well-formed query still decodes both keys and values, including an escaped
+     * <p>A well-formed query still decodes both keys and values, including an escaped
      * name, and a value with no equals sign stays an empty value.
      */
     @Test

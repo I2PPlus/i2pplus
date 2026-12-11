@@ -16,7 +16,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins that a peer choked on a pass is not unchoked again on that same pass. The checker
+ * <p>Pins that a peer choked on a pass is not unchoked again on that same pass. The checker
  * choked the worst uploader and then called the optimistic unchoke, which re-read the
  * allowed uploader count - now back up one after the choke - and picked in peer-list order,
  * while the choked peers were moved to the tail of the list only afterwards. The peer just
@@ -27,21 +27,21 @@ import net.i2p.I2PAppContext;
  */
 public class SamePassUnchokeTest {
 
-    /** Piece length in bytes for the fixture torrent. */
+    /** <p>Piece length in bytes for the fixture torrent. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
-    /** Pieces in the fixture torrent. */
+    /** <p>Pieces in the fixture torrent. */
     private static final int PIECES = 64;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public SamePassUnchokeTest() {}
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -68,7 +68,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * The fixture metainfo, rebuilt per call so callers own their own copy.
+     * <p>The fixture metainfo, rebuilt per call so callers own their own copy.
      *
      * @return the metainfo parsed from the fixture torrent
      * @throws Throwable on a torrent the parser rejects
@@ -78,7 +78,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk and no coordinator listener, so
+     * <p>A coordinator over a torrent with nothing on disk and no coordinator listener, so
      * the global upload limit is never reported exceeded. The caller must halt it to stop
      * the checker timer.
      *
@@ -94,7 +94,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * A peer that is choking us and wants pieces from us, so a candidate for the
+     * <p>A peer that is choking us and wants pieces from us, so a candidate for the
      * optimistic unchoke. Its peer state is attached directly; the peer has no socket.
      *
      * @param util the snark util the peer ids are built against
@@ -117,7 +117,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * A bandwidth listener that reports no limit, so the uploader ceiling is the plain
+     * <p>A bandwidth listener that reports no limit, so the uploader ceiling is the plain
      * per-torrent cap.
      */
     private static class NullBWL implements BandwidthListener {
@@ -170,7 +170,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * A peer choked moments ago is left choking, and the slot goes to a peer that was not
+     * <p>A peer choked moments ago is left choking, and the slot goes to a peer that was not
      * just choked. This is the pair the checker used to produce every pass it choked the
      * worst uploader.
      *
@@ -200,7 +200,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * With nothing choked on the pass, the unchoke still opens its one slot, so the skip
+     * <p>With nothing choked on the pass, the unchoke still opens its one slot, so the skip
      * list does not suppress the optimistic unchoke the checker relies on.
      *
      * @throws Throwable on fixture construction failure
@@ -227,7 +227,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * When the only peer waiting for a slot is the one just choked, nothing is unchoked on
+     * <p>When the only peer waiting for a slot is the one just choked, nothing is unchoked on
      * this pass rather than the same peer being opened again, and no upload slot is spent.
      *
      * @throws Throwable on fixture construction failure
@@ -251,7 +251,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * Every peer choked on the pass is skipped, not just the last one, so a pass that
+     * <p>Every peer choked on the pass is skipped, not just the last one, so a pass that
      * choked several uploaders to make room does not immediately hand the slots back to
      * those same peers.
      *
@@ -282,7 +282,7 @@ public class SamePassUnchokeTest {
     }
 
     /**
-     * The unchoke opens one slot per pass, which is what made the re-choke loop possible:
+     * <p>The unchoke opens one slot per pass, which is what made the re-choke loop possible:
      * the count the unchoke works to is the current uploader count plus one.
      *
      * @throws Throwable on fixture construction failure

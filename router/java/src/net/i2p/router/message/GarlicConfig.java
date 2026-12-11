@@ -17,7 +17,7 @@ import net.i2p.data.i2np.DeliveryInstructions;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * Configuration and content for a garlic message containing one or more cloves.
+ * <p>Configuration and content for a garlic message containing one or more cloves.
  * <p>
  * This is the top-level container for a GarlicMessage's cloves, their delivery
  * instructions, and the recipient's encryption key. Individual clove payloads
@@ -27,23 +27,23 @@ import net.i2p.data.router.RouterInfo;
  * not just configuration metadata.
  */
 class GarlicConfig {
-    /** The router the clove is for. */
+    /** <p>The router the clove is for. */
     private RouterInfo _recipient;
-    /** Key to encrypt the clove to. */
+    /** <p>Key to encrypt the clove to. */
     private PublicKey _recipientPublicKey;
-    /** Certificate to include, if any. */
+    /** <p>Certificate to include, if any. */
     private final Certificate _cert;
-    /** Id of the clove being configured. */
+    /** <p>Id of the clove being configured. */
     private final long _id;
-    /** Time past which the clove is invalid. */
+    /** <p>Time past which the clove is invalid. */
     private final long _expiration;
-    /** Nested cloves, for garlic within garlic. */
+    /** <p>Nested cloves, for garlic within garlic. */
     private final List<GarlicConfig> _cloveConfigs;
-    /** How the recipient should deliver the clove. */
+    /** <p>How the recipient should deliver the clove. */
     private final DeliveryInstructions _instructions;
 
     /**
-     * Creates a new GarlicConfig.
+     * <p>Creates a new GarlicConfig.
      *
      * @param cert the certificate, as carried into {@link #getCertificate()}
      * @param id the unique ID
@@ -55,7 +55,7 @@ class GarlicConfig {
     }
 
     /**
-     * Creates a new GarlicConfig with existing clove configs.
+     * <p>Creates a new GarlicConfig with existing clove configs.
      *
      * @param cloveConfigs the list of clove configs
      * @param cert the certificate, as carried into getCertificate()
@@ -73,7 +73,7 @@ class GarlicConfig {
     }
 
     /**
-     * Router to receive and process this clove.
+     * <p>Router to receive and process this clove.
      * It opens the delivery instructions and decides what to do: process it
      * locally as an I2NPMessage, or forward that I2NPMessage to a router, a
      * Destination, or a tunnel.
@@ -84,14 +84,14 @@ class GarlicConfig {
      */
     public void setRecipient(RouterInfo info) { _recipient = info; }
     /**
-     * The router that should receive and process this clove.
+     * <p>The router that should receive and process this clove.
      *
      * @return the recipient or null
      */
     public RouterInfo getRecipient() { return _recipient; }
 
     /**
-     * Public key of the router to receive and process this clove.  This is useful
+     * <p>Public key of the router to receive and process this clove.  This is useful
      * for garlic routed messages encrypted to the router at the end of a tunnel,
      * as their RouterIdentity is not known, but a PublicKey they handle is exposed
      * via the LeaseSet.
@@ -100,42 +100,42 @@ class GarlicConfig {
      */
     public void setRecipientPublicKey(PublicKey recipientPublicKey) { _recipientPublicKey = recipientPublicKey; }
     /**
-     * The public key of the router that should receive and process this clove.
+     * <p>The public key of the router that should receive and process this clove.
      *
      * @return the public key or null
      */
     public PublicKey getRecipientPublicKey() { return _recipientPublicKey; }
 
     /**
-     * Certificate for the {@link #getRecipient()} to pay for their processing.
+     * <p>Certificate for the {@link #getRecipient()} to pay for their processing.
      *
      * @return the certificate passed to the constructor, possibly null
      */
     public Certificate getCertificate() { return _cert; }
 
     /**
-     * Unique ID of the clove.
+     * <p>Unique ID of the clove.
      *
      * @return the unique ID
      */
     public long getId() { return _id; }
 
     /**
-     * Expiration of the clove, after which it should be dropped.
+     * <p>Expiration of the clove, after which it should be dropped.
      *
      * @return the expiration time
      */
     public long getExpiration() { return _expiration; }
 
     /**
-     * Specify how the I2NPMessage in the clove should be handled.
+     * <p>Specify how the I2NPMessage in the clove should be handled.
      *
      * @return the delivery instructions
      */
     public DeliveryInstructions getDeliveryInstructions() { return _instructions; }
 
     /**
-     * Add a clove to the current message - if any cloves are added, an I2NP message
+     * <p>Add a clove to the current message - if any cloves are added, an I2NP message
      * cannot be specified via setPayload.  This means that the resulting GarlicClove
      * represented by this GarlicConfig must be a GarlicMessage itself.
      *
@@ -148,14 +148,14 @@ class GarlicConfig {
     }
 
     /**
-     * The number of nested clove configs in this config.
+     * <p>The number of nested clove configs in this config.
      *
      * @return the clove count
      */
     public int getCloveCount() { return _cloveConfigs.size(); }
 
     /**
-     * The nested clove config at the given position.
+     * <p>The nested clove config at the given position.
      *
      * @param index the 0-based position in the clove list
      * @return the clove config
@@ -163,18 +163,18 @@ class GarlicConfig {
     public GarlicConfig getClove(int index) { return _cloveConfigs.get(index); }
 
     /**
-     * Clears all clove configs.
+     * <p>Clears all clove configs.
      */
     public void clearCloves() { _cloveConfigs.clear(); }
 
     /**
-     * The sub-data included in the {@link #toString()} output.
+     * <p>The sub-data included in the {@link #toString()} output.
      *
      * @return sub-data string
      */
     protected String getSubData() { return ""; }
 
-    /** Line separator for the tag dump. */
+    /** <p>Line separator for the tag dump. */
     private static final String NL = System.getProperty("line.separator");
 
     @Override

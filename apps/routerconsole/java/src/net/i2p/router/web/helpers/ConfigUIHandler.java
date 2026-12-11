@@ -19,30 +19,30 @@ import net.i2p.router.web.FormHandler;
 import net.i2p.router.web.RouterConsoleRunner;
 
 /**
- * Handles router console UI configuration and theme management.
+ * <p>Handles router console UI configuration and theme management.
  * Processes theme selection, mobile console settings, user management,
  * language settings, password configuration, and display preferences
  * for the router console interface.
  */
 public class ConfigUIHandler extends FormHandler {
-    /** ConfigUIHandler default constructor. */
+    /** <p>ConfigUIHandler default constructor. */
     public ConfigUIHandler() {
         super();
     }
 
-    /** Pattern of characters allowed in config keys. */
+    /** <p>Pattern of characters allowed in config keys. */
     private static final Pattern CONFIG_PATTERN = Pattern.compile("[a-zA-Z0-9_-]");
-    /** True if the form is to be saved. */
+    /** <p>True if the form is to be saved. */
     private boolean _shouldSave;
-    /** True to allow theming of all pages. */
+    /** <p>True to allow theming of all pages. */
     private boolean _universalTheming;
-    /** True to force the mobile console. */
+    /** <p>True to force the mobile console. */
     private boolean _forceMobileConsole;
-    /** True to embed the apps in the console. */
+    /** <p>True to embed the apps in the console. */
     private boolean _embedApps;
-    /** True to display the Sora font. */
+    /** <p>True to display the Sora font. */
     private boolean _useSoraFont;
-    /** The name of the config being edited. */
+    /** <p>The name of the config being edited. */
     private String _config;
 
     @Override
@@ -54,48 +54,48 @@ public class ConfigUIHandler extends FormHandler {
     }
 
     /**
-     * Sets the save flag for configuration changes.
+     * <p>Sets the save flag for configuration changes.
      *
      * @param moo the JSP form value; any string, including null, enables the
      *            save
      */
     public void setShouldsave(String moo) {_shouldSave = true;}
     /**
-     * Enables universal theming support.
+     * <p>Enables universal theming support.
      *
      * @param baa the JSP form value; any string, including null, enables
      *            universal theming
      */
     public void setUniversalTheming(String baa) {_universalTheming = true;}
     /**
-     * Forces the mobile console interface.
+     * <p>Forces the mobile console interface.
      *
      * @param baa the JSP form value; any string, including null, forces the
      *            mobile console
      */
     public void setForceMobileConsole(String baa) {_forceMobileConsole = true;}
     /**
-     * Enables embedded application display.
+     * <p>Enables embedded application display.
      *
      * @param baa the JSP form value; any string, including null, enables
      *            embedded application display
      */
     public void setEmbedApps(String baa) {_embedApps = true;}
     /**
-     * Enables Sora font usage.
+     * <p>Enables Sora font usage.
      *
      * @param baa the JSP form value; any string, including null, enables the
      *            Sora font
      */
     public void setUseSoraFont(String baa) {_useSoraFont = true;}
     /**
-     * Sets the theme name for configuration.
+     * <p>Sets the theme name for configuration.
      *
      * @param val the theme name
      */
     public void setTheme(String val) {_config = val;}
 
-    /** Note - lang change is handled in {@link CSSHelper} but we still need to save it here. */
+    /** <p>Note - lang change is handled in {@link CSSHelper} but we still need to save it here. */
     private void saveChanges() {
         if (_config == null || _config.length() <= 0) {return;}
         if (!CONFIG_PATTERN.matcher(_config).replaceAll("").isEmpty()) {
@@ -134,7 +134,7 @@ public class ConfigUIHandler extends FormHandler {
         }
     }
 
-    /** Adds a console user from the form. */
+    /** <p>Adds a console user from the form. */
     private void addUser() {
         String name = getJettyString("name");
         if (name == null || name.length() <= 0) {
@@ -175,7 +175,7 @@ public class ConfigUIHandler extends FormHandler {
         }
     }
 
-    /** Deletes a console user from the form. */
+    /** <p>Deletes a console user from the form. */
     private void delUser() {
         ConsolePasswordManager mgr = new ConsolePasswordManager(_context);
         boolean success = false;
@@ -195,7 +195,7 @@ public class ConfigUIHandler extends FormHandler {
     }
 
     /**
-     * Updates the theme of the login page.
+     * <p>Updates the theme of the login page.
      *
      * @param theme the new theme name
      */

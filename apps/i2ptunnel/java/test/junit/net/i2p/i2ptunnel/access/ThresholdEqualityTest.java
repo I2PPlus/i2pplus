@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests Threshold equality, the gate the access-filter reload uses to decide
+ * <p>Tests Threshold equality, the gate the access-filter reload uses to decide
  * whether a listed destination's rule changed and its tracker must be rebuilt.
  *
  * @since 0.9.72+

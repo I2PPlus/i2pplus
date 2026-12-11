@@ -29,7 +29,7 @@ public class ConvertToHashMockTest {
     }
 
     /**
-     * Reset the global context after all tests in the class are done.
+     * <p>Reset the global context after all tests in the class are done.
      *
      * We would otherwise pollute the other tests that depend on I2PAppContext
      */

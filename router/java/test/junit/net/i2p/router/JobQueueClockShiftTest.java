@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * One clock change shifts a job's timing once, wherever that job is parked.
+ * <p>One clock change shifts a job's timing once, wherever that job is parked.
  *
  * <p>A recurring job that requeues itself inside runJob() is in the future-scheduled
  * set and is its runner's current job at the same moment, and the pumper may have
@@ -29,27 +29,27 @@ import org.junit.Test;
  */
 public class JobQueueClockShiftTest {
 
-    /** The clock change to apply: a minute, well past the lag threshold. */
+    /** <p>The clock change to apply: a minute, well past the lag threshold. */
     private static final long DELTA = 60 * 1000L;
 
-    /** How far in the future a scheduled job starts out. */
+    /** <p>How far in the future a scheduled job starts out. */
     private static final long FUTURE_MS = 10 * 1000L;
 
-    /** The lag the tunnel pools treat as an overloaded queue. */
+    /** <p>The lag the tunnel pools treat as an overloaded queue. */
     private static final long LAG_THRESHOLD = 500;
 
     private RouterContext _ctx;
     private JobQueue _queue;
 
     /**
-     * A fixture group for the job queue's clock handling; it holds no state.
+     * <p>A fixture group for the job queue's clock handling; it holds no state.
      *
      * @since 0.9.72+
      */
     public JobQueueClockShiftTest() {}
 
     /**
-     * A queue with no runners, so nothing dispatches and every job stays where it
+     * <p>A queue with no runners, so nothing dispatches and every job stays where it
      * was put.
      */
     @Before
@@ -60,7 +60,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * Stops the queue and the runner each test installs.
+     * <p>Stops the queue and the runner each test installs.
      */
     @After
     public void tearDown() {
@@ -69,7 +69,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * The defect: a job that requeued itself while running is in the scheduled set
+     * <p>The defect: a job that requeued itself while running is in the scheduled set
      * and in its runner, and both walks shifted it, so its next start moved by
      * twice the clock change.
      *
@@ -98,7 +98,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * The fork's ready queue, which the pumper promotes due jobs into, was not
+     * <p>The fork's ready queue, which the pumper promotes due jobs into, was not
      * walked at all, so a job sitting there kept the start time the pumper gave it
      * before the clock moved.
      *
@@ -118,7 +118,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * What the missed queue costs. The lag the tunnel pools act on is the current
+     * <p>What the missed queue costs. The lag the tunnel pools act on is the current
      * clock against the job's start time, so once the clock has been corrected by
      * DELTA a job whose start was never corrected reads as DELTA of queue lag -
      * past the 500 ms at which the pools double the tunnel-removal interval and log
@@ -141,7 +141,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * A job that has never run keeps its zero sentinels: a shift must not turn
+     * <p>A job that has never run keeps its zero sentinels: a shift must not turn
      * "never started" into a timestamp.
      */
     @Test
@@ -157,7 +157,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * Read a private field of the job queue.
+     * <p>Read a private field of the job queue.
      *
      * @param name the private field name on JobQueue
      * @return the field's value
@@ -171,7 +171,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * The future-scheduled set, where a job with a start time in the future waits.
+     * <p>The future-scheduled set, where a job with a start time in the future waits.
      *
      * @return the live set, mutable
      * @throws Exception if the {@code _timedJobs} field is missing or inaccessible
@@ -182,7 +182,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * The queue the pumper promotes due jobs into, ahead of the runners taking them.
+     * <p>The queue the pumper promotes due jobs into, ahead of the runners taking them.
      *
      * @return the live queue, mutable
      * @throws Exception if the {@code _timedJobsReady} field is missing or
@@ -194,7 +194,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * A runner registered with the queue but never started, standing in for the one
+     * <p>A runner registered with the queue but never started, standing in for the one
      * that is executing the job which requeued itself.
      *
      * @return the runner, already in the queue's runner map
@@ -211,7 +211,7 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * Marks the runner as executing that job, the way the runner itself does when
+     * <p>Marks the runner as executing that job, the way the runner itself does when
      * it takes one off the queue.
      *
      * @param runner the runner to mark busy
@@ -227,15 +227,15 @@ public class JobQueueClockShiftTest {
     }
 
     /**
-     * Minimal job with a distinguishable name and no work to do.
+     * <p>Minimal job with a distinguishable name and no work to do.
      */
     private static class NamedJob extends JobImpl {
 
-        /** The name this job reports. */
+        /** <p>The name this job reports. */
         private final String _name;
 
         /**
-         * A job with a fixed name.
+         * <p>A job with a fixed name.
          *
          * @param ctx the router context
          * @param name the job name reported by getName()

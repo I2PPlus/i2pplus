@@ -16,7 +16,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Copied from http://www.i2p2.i2p/how_peerselection.html
+ * <p>Copied from http://www.i2p2.i2p/how_peerselection.html
  * <p>
  * See also main() below for additional commentary.
  * <p>
@@ -31,80 +31,80 @@ import net.i2p.util.SystemVersion;
 */
 
 public class PeerProfile {
-    /** Logger for this peer's profile. */
+    /** <p>Logger for this peer's profile. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The peer this profile describes. */
+    /** <p>The peer this profile describes. */
     private final Hash _peer;
-    /** When we first heard about this peer. */
+    /** <p>When we first heard about this peer. */
     private long _firstHeardAbout;
-    /** When we last heard about this peer. */
+    /** <p>When we last heard about this peer. */
     private long _lastHeardAbout;
-    /** When a send to this peer last succeeded. */
+    /** <p>When a send to this peer last succeeded. */
     private long _lastSentToSuccessfully;
-    /** When a send to this peer last failed. */
+    /** <p>When a send to this peer last failed. */
     private long _lastFailedSend;
-    /** When we last received from this peer. */
+    /** <p>When we last received from this peer. */
     private long _lastHeardFrom;
-    /** Average tunnel test response time, in ms. */
+    /** <p>Average tunnel test response time, in ms. */
     private float _tunnelTestResponseTimeAvg;
-    /** When the tunnel test average was last updated. */
+    /** <p>When the tunnel test average was last updated. */
     private long _tunnelTestTimeAvgLastUpdate;
-    /** Average direct ping response time, in ms. */
+    /** <p>Average direct ping response time, in ms. */
     private float _peerTestResponseTimeAvg;
     /**
-     * When the peer-test average was last updated. Persisted alongside it: the
+     * <p>When the peer-test average was last updated. Persisted alongside it: the
      * average is only evidence about the peer while it is fresh, and the flag
      * that says "tested, and slow" gates fast-tier admission, so an average
      * without its timestamp is a permanent verdict from an old measurement.
      */
     private volatile long _peerTestTimeLastUpdate;
-    /** Rate stat for netdb response times. */
+    /** <p>Rate stat for netdb response times. */
     private RateStat _dbResponseTime;
-    /** Rate stat for tunnel build response times. */
+    /** <p>Rate stat for tunnel build response times. */
     private RateStat _tunnelCreateResponseTime;
-    /** Rate stat for netdb introductions. */
+    /** <p>Rate stat for netdb introductions. */
     private RateStat _dbIntroduction;
     /**
-     * Retained for backward compatibility with stored profile data. No longer
+     * <p>Retained for backward compatibility with stored profile data. No longer
      * used for routing decisions; reads/writes go through the lowLatency flag.
      */
     private int _speedBonus;
     /**
-     * Last update time of the speed bonus, for the 4-hour expiry.
+     * <p>Last update time of the speed bonus, for the 4-hour expiry.
      */
     private long _speedBonusLastUpdate;
-    /** Bonus points for high measured capacity. */
+    /** <p>Bonus points for high measured capacity. */
     private int _capacityBonus;
-    /** When the capacity bonus was last recomputed. */
+    /** <p>When the capacity bonus was last recomputed. */
     private long _capacityBonusLastUpdate;
-    /** Bonus points for good netdb integration. */
+    /** <p>Bonus points for good netdb integration. */
     private int _integrationBonus;
-    /** Computed speed score for this peer. */
+    /** <p>Computed speed score for this peer. */
     private float _speedValue;
-    /** Computed capacity score for this peer. */
+    /** <p>Computed capacity score for this peer. */
     private float _capacityValue;
-    /** Computed integration score for this peer. */
+    /** <p>Computed integration score for this peer. */
     private float _integrationValue;
-    /** Speed score computed by the new calculator. */
+    /** <p>Speed score computed by the new calculator. */
     private float _speedValueNew;
-    /** Capacity score computed by the new calculator. */
+    /** <p>Capacity score computed by the new calculator. */
     private float _capacityValueNew;
-    /** Whether the profile is in coalescing state. */
+    /** <p>Whether the profile is in coalescing state. */
     private boolean _coalescing;
-    /** History of tunnel successes and failures. */
+    /** <p>History of tunnel successes and failures. */
     private TunnelHistory _tunnelHistory;
-    /** History of netdb successes and failures. */
+    /** <p>History of netdb successes and failures. */
     private DBHistory _dbHistory;
-    /** Floodfill reliability classification based on proven request-handling history. Persisted. */
+    /** <p>Floodfill reliability classification based on proven request-handling history. Persisted. */
     private FloodfillReliability _floodfillReliability;
-    /** Whether the tunnel history is expanded. */
+    /** <p>Whether the tunnel history is expanded. */
     private boolean _expanded;
-    /** Whether the netdb history is expanded. */
+    /** <p>Whether the netdb history is expanded. */
     private boolean _expandedDB;
     /**
-     * Low-latency flag, from the measured direct-link RTT, persisted.
+     * <p>Low-latency flag, from the measured direct-link RTT, persisted.
      * <p>Tri-state: {@code null} means the peer has no current first-hop
      * measurement, which is not the same answer as "measured and not low".
      * A boolean here froze at its last value the moment the RTT aged past its
@@ -115,44 +115,44 @@ public class PeerProfile {
      * @since 0.9.72+ (the tri-state form)
      */
     private volatile Boolean _lowLatency;
-    /** Keyspace distance from us, for profile sorting. */
+    /** <p>Keyspace distance from us, for profile sorting. */
     private final int _distance;
     /**
-     * Packet-loss (retransmit) ratio reported by the transport, 0.0 =
+     * <p>Packet-loss (retransmit) ratio reported by the transport, 0.0 =
      * unknown/healthy. Persisted as thousandths in
      * {@link ProfilePersistenceHelper}, because a ratio below 1 truncates to zero
      * in the integer property format the profile files use.
      */
     private transient volatile float _lossRatio;
     /**
-     * When _lossRatio was last reported by the transport. Persisted with it: the
+     * <p>When _lossRatio was last reported by the transport. Persisted with it: the
      * pair is the freshness test for loss readmission, and a probation flag that
      * outlives its evidence keeps a peer out of the tiers for good.
      */
     private transient volatile long _lossRatioLastUpdate;
-    /** Decayed loss score (max of past score and reported ratio, 50% per 15 min time decay). Not persisted. */
+    /** <p>Decayed loss score (max of past score and reported ratio, 50% per 15 min time decay). Not persisted. */
     private transient volatile float _lossScore;
-    /** When _lossScore was last updated. */
+    /** <p>When _lossScore was last updated. */
     private transient volatile long _lossScoreLastUpdate;
-    /** When the peer was last demoted from the fast/high-cap tiers for packet loss, 0 = never. Persisted. */
+    /** <p>When the peer was last demoted from the fast/high-cap tiers for packet loss, 0 = never. Persisted. */
     private volatile long _lossySince;
 
-    /** Keep track of the fastest 8 throughputs unless slow, then 4. */
+    /** <p>Keep track of the fastest 8 throughputs unless slow, then 4. */
     private static final int THROUGHPUT_COUNT = SystemVersion.isSlow() ? 4 : 8;
     /**
-     * Fastest 1 minute throughput, in bytes per minute, ordered with fastest
+     * <p>Fastest 1 minute throughput, in bytes per minute, ordered with fastest
      * first.  This is not synchronized, as we don't *need* perfection, and we only
      * reorder/insert values on coalesce.
      */
     private final float[] _peakThroughput = new float[THROUGHPUT_COUNT];
-    /** Throughput total for the current measurement period. */
+    /** <p>Throughput total for the current measurement period. */
     private final AtomicLong _peakThroughputCurrentTotal = new AtomicLong();
-    /** Peak tunnel throughputs per period. */
+    /** <p>Peak tunnel throughputs per period. */
     private final float[] _peakTunnelThroughput = new float[THROUGHPUT_COUNT];
-    /** Total number of bytes pushed through a single tunnel in a 1 minute period. */
+    /** <p>Total number of bytes pushed through a single tunnel in a 1 minute period. */
     private final float[] _peakTunnel1mThroughput = new float[THROUGHPUT_COUNT];
     /**
-     * When the 1-minute peak ring was last raised, in ms since the epoch.
+     * <p>When the 1-minute peak ring was last raised, in ms since the epoch.
      * Persisted with the ring: the ring is never decayed, so without this date
      * a peak earned once is a credential forever, and it is used as one by the
      * fast tier's quality mode.
@@ -161,32 +161,32 @@ public class PeerProfile {
      */
     private volatile long _peakTunnel1mTime;
     /**
-     * Monitor guarding {@link #_peakTunnel1mThroughput}. Private and final so
+     * <p>Monitor guarding {@link #_peakTunnel1mThroughput}. Private and final so
      * it cannot be locked from outside, unlike the array itself.
      * @since 0.9.71+
      */
     private final Object _peakTunnel1mLock = new Object();
-    /** When the last tunnel test of this peer started. */
+    /** <p>When the last tunnel test of this peer started. */
     private long _lastTestStarted;
-    /** When the throughput totals were last updated. */
+    /** <p>When the throughput totals were last updated. */
     private volatile long _lastThroughputUpdate;
-    /** When the profile was last coalesced. */
+    /** <p>When the profile was last coalesced. */
     private long _lastCoalesceDate = System.currentTimeMillis();
-    /** Rate stat periods for tunnel build responses. */
+    /** <p>Rate stat periods for tunnel build responses. */
     private static final long[] TUNNEL_CREATE_RESPONSE_RATES = {
         RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR, RateConstants.ONE_DAY
     };
-    /** Rate stat periods for netdb responses. */
+    /** <p>Rate stat periods for netdb responses. */
     private static final long[] DB_RESPONSE_RATES = { RateConstants.ONE_HOUR };
-    /** Rate stat periods for netdb introductions. */
+    /** <p>Rate stat periods for netdb introductions. */
     private static final long[] DB_INTRODUCTION_RATES = {
         RateConstants.ONE_HOUR, RateConstants.ONE_DAY
     };
-    /** Profile age needed before coalescing. */
+    /** <p>Profile age needed before coalescing. */
     private static final long MIN_AGE_FOR_COALESCE = 4 * RateConstants.ONE_HOUR;
 
     /**
-     * Countries with more than about a 2% share of the netdb.
+     * <p>Countries with more than about a 2% share of the netdb.
      * Only routers in these countries will use a same-country metric.
      * Yes this is an arbitrary cutoff.
      */
@@ -198,7 +198,7 @@ public class PeerProfile {
     }
 
     /**
-     * Caller should call {@link #setLastHeardAbout(long)} and
+     * <p>Caller should call {@link #setLastHeardAbout(long)} and
      * {@link #setFirstHeardAbout(long)}.
      *
      * @param context the router context
@@ -207,7 +207,7 @@ public class PeerProfile {
     public PeerProfile(RouterContext context, Hash peer) {this(context, peer, false);}
 
     /**
-     * Caller should call {@link #setLastHeardAbout(long)} and
+     * <p>Caller should call {@link #setLastHeardAbout(long)} and
      * {@link #setFirstHeardAbout(long)}.
      *
      * @param context the router context
@@ -227,14 +227,14 @@ public class PeerProfile {
     }
 
     /**
-     * What peer is being profiled.
+     * <p>What peer is being profiled.
      *
      * @return the peer, non-null
      */
     public Hash getPeer() {return _peer;}
 
     /**
-     * Whether the tunnel profile data has been allocated (RateStats, TunnelHistory).
+     * <p>Whether the tunnel profile data has been allocated (RateStats, TunnelHistory).
      * Profiles are created unexpanded and expanded lazily on first use.
      *
      * @return true if expanded
@@ -242,14 +242,14 @@ public class PeerProfile {
     public boolean getIsExpanded() {return _expanded;}
 
     /**
-     * Whether the DB profile data has been allocated.
+     * <p>Whether the DB profile data has been allocated.
      *
      * @return true if expanded DB
      */
     public boolean getIsExpandedDB() {return _expandedDB;}
 
     /**
-     * Whether the peer is currently known to be low latency.
+     * <p>Whether the peer is currently known to be low latency.
      * <p>{@code false} covers both "measured and not low" and "not measured", so
      * a caller that wants to give an unmeasured peer a chance must ask
      * {@link #hasLatencyEvidence()} as well.
@@ -259,7 +259,7 @@ public class PeerProfile {
     public boolean isLowLatency() {return Boolean.TRUE.equals(_lowLatency);}
 
     /**
-     * Whether the peer has a current first-hop RTT at all.
+     * <p>Whether the peer has a current first-hop RTT at all.
      * <p>The fast tier admits on {@code isLowLatency() || !hasLatencyEvidence()}:
      * a peer that has never been measured is not known to be slow. Without this
      * the two states collapse, and a peer whose measurement aged out is held to a
@@ -272,7 +272,7 @@ public class PeerProfile {
     public boolean hasLatencyEvidence() {return _lowLatency != null;}
 
     /**
-     * The low latency flag, as a tri-state.
+     * <p>The low latency flag, as a tri-state.
      *
      * @return {@link Boolean#TRUE} for low latency, {@link Boolean#FALSE} for
      *         measured-and-not-low, {@code null} for unmeasured
@@ -281,14 +281,14 @@ public class PeerProfile {
     public Boolean getLowLatency() {return _lowLatency;}
 
     /**
-     * The low latency flag.
+     * <p>The low latency flag.
      *
      * @param low true for low latency
      */
     public void setLowLatency(boolean low) {_lowLatency = Boolean.valueOf(low);}
 
     /**
-     * The low latency flag, including the unknown state.
+     * <p>The low latency flag, including the unknown state.
      * <p>Only for the recalculation path and for restoration from a persisted
      * profile, which has no way to express "unmeasured" and passes null for it.
      *
@@ -298,7 +298,7 @@ public class PeerProfile {
     void setLowLatencyState(Boolean low) {_lowLatency = low;}
 
     /**
-     * Packet-loss (retransmit) ratio reported by the transport, 0.0 = unknown/healthy.
+     * <p>Packet-loss (retransmit) ratio reported by the transport, 0.0 = unknown/healthy.
      *
      * @return ratio of retransmitted packets to transmitted packets
      * @since 0.9.71+
@@ -306,7 +306,7 @@ public class PeerProfile {
     public float getLossRatio() {return _lossRatio;}
 
     /**
-     * When the loss ratio was last reported by the transport.
+     * <p>When the loss ratio was last reported by the transport.
      *
      * @return time in ms
      * @since 0.9.71+
@@ -314,7 +314,7 @@ public class PeerProfile {
     public long getLossRatioLastUpdate() {return _lossRatioLastUpdate;}
 
     /**
-     * Record the packet-loss ratio reported by the transport.
+     * <p>Record the packet-loss ratio reported by the transport.
      * <p>
      * The reported ratio is folded into the decayed loss score (see
      * {@link #getLossScore(long)}) so a single clean report does not erase
@@ -332,7 +332,7 @@ public class PeerProfile {
     }
 
     /**
-     * Half-life of the decayed loss score: with no new transport report the
+     * <p>Half-life of the decayed loss score: with no new transport report the
      * score halves every 15 minutes, continuously. Chosen so a transient
      * congestion episode (a 25-40% retransmit ratio) falls back under the
      * 0.20 lossy threshold in roughly 20-40 minutes instead of the hour-plus
@@ -345,7 +345,7 @@ public class PeerProfile {
     static final long LOSS_DECAY_HALF_LIFE_MS = 15 * 60 * 1000L;
 
     /**
-     * Decayed loss score, the maximum of all loss ratios reported within the
+     * <p>Decayed loss score, the maximum of all loss ratios reported within the
      * last few hours, with continuous time-based decay: 50% every
      * {@link #LOSS_DECAY_HALF_LIFE_MS} since the last report, capped at 16
      * half-lives (4 hours, effectively zero). Unlike {@link #getLossRatio}
@@ -367,7 +367,7 @@ public class PeerProfile {
     }
 
     /**
-     * When the peer was last demoted from the fast/high-cap tiers for packet
+     * <p>When the peer was last demoted from the fast/high-cap tiers for packet
      * loss, or 0 if it was never demoted. Persisted across restarts so loss
      * probation survives a router reboot.
      *
@@ -377,7 +377,7 @@ public class PeerProfile {
     public long getLossySince() {return _lossySince;}
 
     /**
-     * Set when the peer is demoted from the fast/high-cap tiers for packet
+     * <p>Set when the peer is demoted from the fast/high-cap tiers for packet
      * loss. The peer must then produce fresh clean evidence before it is
      * re-admitted (see {@link ProfileOrganizer}.shouldReadmitLossy).
      *
@@ -387,14 +387,14 @@ public class PeerProfile {
     public void setLossySince(long when) {_lossySince = when;}
 
     /**
-     * Clear the loss demotion flag after the peer has been re-admitted.
+     * <p>Clear the loss demotion flag after the peer has been re-admitted.
      *
      * @since 0.9.71+
      */
     public void clearLossy() {_lossySince = 0;}
 
     /**
-     * Whether the peer is currently in loss probation.
+     * <p>Whether the peer is currently in loss probation.
      *
      * @return true if the peer was demoted for packet loss and not yet re-admitted
      * @since 0.9.71+
@@ -402,7 +402,7 @@ public class PeerProfile {
     public boolean isLossy() {return _lossySince != 0;}
 
     /**
-     * Is this peer active at the moment (sending/receiving messages within the last
+     * <p>Is this peer active at the moment (sending/receiving messages within the last
      * 10 minutes).
      *
      * @return true if active
@@ -412,7 +412,7 @@ public class PeerProfile {
     }
 
     /**
-     * Is this peer active at the moment (sending/receiving messages within the last 10 minutes).
+     * <p>Is this peer active at the moment (sending/receiving messages within the last 10 minutes).
      *
      * @param now the current clock reading in milliseconds
      * @return true if active
@@ -423,7 +423,7 @@ public class PeerProfile {
     }
 
     /**
-     * Is this peer established?
+     * <p>Is this peer established?
      *
      * @return true if established
      * @since 0.8.11
@@ -436,7 +436,7 @@ public class PeerProfile {
     }
 
     /**
-     * Was the peer previously unreachable?
+     * <p>Was the peer previously unreachable?
      *
      * @return true if unreachable
      * @since 0.8.11
@@ -449,7 +449,7 @@ public class PeerProfile {
     }
 
     /**
-     * Is the peer in the same country as us?
+     * <p>Is the peer in the same country as us?
      *
      * @return true if same country
      * @since 0.8.11
@@ -465,7 +465,7 @@ public class PeerProfile {
     }
 
     /**
-     * For now, just a one-byte comparison.
+     * <p>For now, just a one-byte comparison.
      *
      * @return -127 to +128, lower is closer
      * @since 0.8.11
@@ -473,7 +473,7 @@ public class PeerProfile {
     int getXORDistance() {return _distance;}
 
     /**
-     * Is this peer active at the moment (sending/receiving messages within the
+     * <p>Is this peer active at the moment (sending/receiving messages within the
      * given period?)
      * Also mark active if it is connected, as this will tend to encourage use
      * of already-connected peers.
@@ -490,14 +490,14 @@ public class PeerProfile {
     }
 
     /**
-     * When did we first hear about this peer?
+     * <p>When did we first hear about this peer?
      *
      * @return greater than zero, set to now in constructor
      */
     public synchronized long getFirstHeardAbout() {return _firstHeardAbout;}
 
     /**
-     * Remember when we first heard about this peer, only if older.
+     * <p>Remember when we first heard about this peer, only if older.
      * Package private, only set by profile management subsystem.
      *
      * @param when the time to set
@@ -507,14 +507,14 @@ public class PeerProfile {
     }
 
     /**
-     * When did we last hear about this peer?
+     * <p>When did we last hear about this peer?
      *
      * @return 0 if unset
      */
     public synchronized long getLastHeardAbout() {return _lastHeardAbout;}
 
     /**
-     * Remember when we last heard about this peer, only if unset or newer.
+     * <p>Remember when we last heard about this peer, only if unset or newer.
      * Also sets FirstHeardAbout if earlier.
      *
      * @param when the time to set
@@ -526,34 +526,34 @@ public class PeerProfile {
     }
 
     /**
-     * When did we last send to this peer successfully?
+     * <p>When did we last send to this peer successfully?
      *
      * @return milliseconds since the epoch, or 0 if never
      */
     public long getLastSendSuccessful() {return _lastSentToSuccessfully;}
 
     /**
-     * When we last sent to this peer successfully.
+     * <p>When we last sent to this peer successfully.
      *
      * @param when milliseconds since the epoch
      */
     public void setLastSendSuccessful(long when) {_lastSentToSuccessfully = when;}
 
     /**
-     * Measured direct-link RTT in ms, or 0 when never measured.
+     * <p>Measured direct-link RTT in ms, or 0 when never measured.
      *
      * @since 0.9.71+
      */
     private volatile int _firstHopRtt;
     /**
-     * When {@link #_firstHopRtt} was last refreshed, in ms since the epoch.
+     * <p>When {@link #_firstHopRtt} was last refreshed, in ms since the epoch.
      *
      * @since 0.9.71+
      */
     private volatile long _firstHopRttTime;
 
     /**
-     * How long a recorded first-hop RTT stays usable.
+     * <p>How long a recorded first-hop RTT stays usable.
      * <p>Four hours rather than the {@link RateConstants#ONE_HOUR} Active tier
      * period that {@link #getLastSendSuccessful} uses. Link latency is a
      * slow-changing property of a path, and it is now refreshed continuously by
@@ -572,14 +572,14 @@ public class PeerProfile {
     static final long FIRST_HOP_RTT_VALIDITY_MS = 4 * 60 * 60 * 1000L;
 
     /**
-     * Absolute ceiling for the low-latency flag, in ms. Fixed, not derived from
+     * <p>Absolute ceiling for the low-latency flag, in ms. Fixed, not derived from
      * the network, so a rising average cannot promote genuinely slow peers.
      * @since 0.9.71+
      */
     static final long LOW_LATENCY_CEILING_MS = 1000L;
 
     /**
-     * Absolute floor for the low-latency flag, in ms. This is the binding
+     * <p>Absolute floor for the low-latency flag, in ms. This is the binding
      * criterion: a peer counts as low latency only if its direct-link RTT is at
      * or below this value.
      * <p>This replaced a {@code 0.5 * mean} relative test. The relative form was
@@ -603,7 +603,7 @@ public class PeerProfile {
     static final long LOW_LATENCY_FLOOR_MS = 100L;
 
     /**
-     * The one smoothing applied to every latency measurement, whatever measured it.
+     * <p>The one smoothing applied to every latency measurement, whatever measured it.
      * <p>Peer latency reaches the profile from three directions — a peer test's
      * whole-tunnel round trip, the direct-link RTT a transport has measured for a
      * live session, and an SSU/NTCP handshake. They are different quantities, but
@@ -625,7 +625,7 @@ public class PeerProfile {
     }
 
     /**
-     * Record the transport's measured round trip time to this peer.
+     * <p>Record the transport's measured round trip time to this peer.
      * <p>This is the direct link cost, which is what first-hop selection needs.
      * A value of 0 means the session has not measured yet and is stored as
      * unknown rather than as zero latency.
@@ -656,7 +656,7 @@ public class PeerProfile {
     }
 
     /**
-     * The direct-link RTT to this peer, or -1 when it is unknown or stale.
+     * <p>The direct-link RTT to this peer, or -1 when it is unknown or stale.
      * <p>Stale means older than {@link #FIRST_HOP_RTT_VALIDITY_MS} (4 hours),
      * a window sized for the direct-link RTT itself rather than borrowed from
      * the tier freshness windows.
@@ -674,14 +674,14 @@ public class PeerProfile {
     }
 
     /**
-     * When the direct-link RTT was last refreshed.
+     * <p>When the direct-link RTT was last refreshed.
      * @return timestamp in ms, or 0 if never measured
      * @since 0.9.71+
      */
     public long getFirstHopRttTime() {return _firstHopRttTime;}
 
     /**
-     * Whether this peer counts as low latency, judged on its direct link.
+     * <p>Whether this peer counts as low latency, judged on its direct link.
      * <p>The single low-latency decision: {@link #recalculateLowLatency} is a thin
      * wrapper over this, so the flag is derived one way everywhere. Two
      * implementations of the same comparison is how the flag ends up disagreeing
@@ -712,35 +712,35 @@ public class PeerProfile {
     }
 
     /**
-     * When did we last have a problem sending to this peer?
+     * <p>When did we last have a problem sending to this peer?
      *
      * @return milliseconds since the epoch, or 0 if never
      */
     public long getLastSendFailed() {return _lastFailedSend;}
 
     /**
-     * When we last had a problem sending to this peer.
+     * <p>When we last had a problem sending to this peer.
      *
      * @param when milliseconds since the epoch
      */
     public void setLastSendFailed(long when) {_lastFailedSend = when;}
 
     /**
-     * When did we last hear from the peer?
+     * <p>When did we last hear from the peer?
      *
      * @return milliseconds since the epoch, or 0 if never
      */
     public long getLastHeardFrom() {return _lastHeardFrom;}
 
     /**
-     * When we last heard from the peer.
+     * <p>When we last heard from the peer.
      *
      * @param when milliseconds since the epoch
      */
     public void setLastHeardFrom(long when) {_lastHeardFrom = when;}
 
     /**
-     * History of tunnel activity with the peer.
+     * <p>History of tunnel activity with the peer.
      * Expands the profile lazily on first access.
      *
      * @return TunnelHistory, non-null after first access
@@ -754,7 +754,7 @@ public class PeerProfile {
     }
 
     /**
-     * Whether the peer has accepted or rejected at least one of our tunnel
+     * <p>Whether the peer has accepted or rejected at least one of our tunnel
      * build requests. Profiles without any tunnel history are not expanded,
      * not persisted, and dropped from memory quickly.
      *
@@ -767,7 +767,7 @@ public class PeerProfile {
     }
 
     /**
-     * Whether this peer has non-trivial DB interaction activity.
+     * <p>Whether this peer has non-trivial DB interaction activity.
      * Used to persist floodfill profiles across restarts so that
      * lookup/store success rates survive and the peer is not
      * misclassified as "too new" on the next startup.
@@ -782,14 +782,14 @@ public class PeerProfile {
     }
 
     /**
-     * The tunnel history.
+     * <p>The tunnel history.
      *
      * @param history the TunnelHistory to hold, retrieved by {@link #getTunnelHistory()}
      */
     public synchronized void setTunnelHistory(TunnelHistory history) {_tunnelHistory = history;}
 
     /**
-     * Tunnel acceptance ratio from tunnel history.
+     * <p>Tunnel acceptance ratio from tunnel history.
      *
      * @return ratio (0.0 to 1.0), or 1.0 if no data available
      */
@@ -800,7 +800,7 @@ public class PeerProfile {
     }
 
     /**
-     * Confidence-adjusted share of the build requests this peer answered by
+     * <p>Confidence-adjusted share of the build requests this peer answered by
      * agreeing to take part - the lower bound of a Wilson interval over its
      * recorded build outcomes, so a peer with no build record scores 0 rather
      * than the perfect 1.0 an empty {@link #getTunnelAcceptanceRatio()} returns.
@@ -816,7 +816,7 @@ public class PeerProfile {
     }
 
     /**
-     * How many build outcomes back this peer's acceptance ratio - agreements,
+     * <p>How many build outcomes back this peer's acceptance ratio - agreements,
      * rejections and timeouts. A ratio over a count this small is a guess.
      *
      * @return the recorded outcome count, 0 if the peer has no build record
@@ -829,7 +829,7 @@ public class PeerProfile {
     }
 
     /**
-     * When the peer last passed a tunnel test successfully.
+     * <p>When the peer last passed a tunnel test successfully.
      *
      * @return timestamp, or 0 if never
      */
@@ -840,7 +840,7 @@ public class PeerProfile {
     }
 
     /**
-     * History of DB activity with the peer.
+     * <p>History of DB activity with the peer.
      * Expands the DB profile lazily on first access.
      *
      * @return DBHistory, non-null after first access
@@ -851,14 +851,14 @@ public class PeerProfile {
     }
 
     /**
-     * The DB history.
+     * <p>The DB history.
      *
      * @param hist the DBHistory to hold, retrieved by {@link #getDBHistory()}
      */
     public synchronized void setDBHistory(DBHistory hist) {_dbHistory = hist;}
 
     /**
-     * Floodfill reliability classification based on proven request-handling history.
+     * <p>Floodfill reliability classification based on proven request-handling history.
      * Persisted across restarts.
      *
      * @return reliability classification, never null
@@ -869,7 +869,7 @@ public class PeerProfile {
     }
 
     /**
-     * Set the floodfill reliability classification.
+     * <p>Set the floodfill reliability classification.
      *
      * @param reliability the classification, must not be null
      * @since 0.9.71+
@@ -879,7 +879,7 @@ public class PeerProfile {
     }
 
     /**
-     * How long it takes to get a DB response from the peer (in milliseconds).
+     * <p>How long it takes to get a DB response from the peer (in milliseconds).
      * Expands the DB profile lazily on first access.
      *
      * @return RateStat, non-null after first access
@@ -890,7 +890,7 @@ public class PeerProfile {
     }
 
     /**
-     * How long it takes to get a tunnel create response from the peer (in milliseconds).
+     * <p>How long it takes to get a tunnel create response from the peer (in milliseconds).
      * Expands the profile lazily on first access. The profile is not expanded
      * (and this returns null) until the peer has accepted or rejected at least
      * one of our tunnel builds.
@@ -903,7 +903,7 @@ public class PeerProfile {
     }
 
     /**
-     * How many new peers we get from dbSearchReplyMessages or dbStore messages.
+     * <p>How many new peers we get from dbSearchReplyMessages or dbStore messages.
      * Expands the DB profile lazily on first access.
      *
      * @return RateStat, non-null after first access
@@ -914,7 +914,7 @@ public class PeerProfile {
     }
 
     /**
-     * Retained for backward compatibility with stored profile data. Returns 0
+     * <p>Retained for backward compatibility with stored profile data. Returns 0
      * unconditionally if not set, or the stored value with a 4-hour expiry for
      * existing profiles that still carry it.
      *
@@ -927,20 +927,20 @@ public class PeerProfile {
         return hoursSinceUpdate >= 4 ? 0 : _speedBonus;
     }
     /**
-     * Retained for backward compatibility with stored profile data.
+     * <p>Retained for backward compatibility with stored profile data.
      *
      * @param bonus the speed bonus
      */
     public void setSpeedBonus(int bonus) {_speedBonus = bonus; _speedBonusLastUpdate = _context.clock().now();}
     /**
-     * Last update time of the speed bonus, for the 4-hour expiry.
+     * <p>Last update time of the speed bonus, for the 4-hour expiry.
      * Only used by profile persistence.
      *
      * @return the last update time
      */
     long getSpeedBonusLastUpdate() {return _speedBonusLastUpdate;}
     /**
-     * Last update time of the speed bonus, for the 4-hour expiry.
+     * <p>Last update time of the speed bonus, for the 4-hour expiry.
      * Only used by profile persistence.
      *
      * @param ts the last update time
@@ -948,7 +948,7 @@ public class PeerProfile {
     void setSpeedBonusLastUpdate(long ts) {_speedBonusLastUpdate = ts;}
 
     /**
-     * Extra factor added to the capacity ranking - set manually on the
+     * <p>Extra factor added to the capacity ranking - set manually on the
      * configpeers page to nudge how the algorithm ranks a peer. Negative
      * values are penalties. Expires 4 hours after the last manual update
      * and is not persisted across a restart.
@@ -962,7 +962,7 @@ public class PeerProfile {
         return hoursSinceUpdate >= 4 ? 0 : _capacityBonus;
     }
     /**
-     * Set the capacity bonus, restarting its 4-hour expiry clock.
+     * <p>Set the capacity bonus, restarting its 4-hour expiry clock.
      * Live only - never written back to the profile file.
      *
      * @param bonus the capacity bonus
@@ -970,14 +970,14 @@ public class PeerProfile {
     public void setCapacityBonus(int bonus) {_capacityBonus = bonus; _capacityBonusLastUpdate = _context.clock().now();}
 
     /**
-     * The raw capacity bonus value.
+     * <p>The raw capacity bonus value.
      *
      * @return the bonus before time-decay is applied
      */
     int getCapacityBonusRaw() {return _capacityBonus;}
 
     /**
-     * Extra factor added to the integration ranking - this can be updated in the profile
+     * <p>Extra factor added to the integration ranking - this can be updated in the profile
      * written to disk to affect how the algorithm ranks integration.  Negative values are
      * penalties.
      *
@@ -986,14 +986,14 @@ public class PeerProfile {
     public int getIntegrationBonus() {return _integrationBonus;}
 
     /**
-     * The integration bonus.
+     * <p>The integration bonus.
      *
      * @param bonus the integration bonus
      */
     public void setIntegrationBonus(int bonus) {_integrationBonus = bonus;}
 
     /**
-     * How fast is the peer, taking into consideration both throughput and latency.
+     * <p>How fast is the peer, taking into consideration both throughput and latency.
      * This may even be made to take into consideration current rates vs. estimated
      * (or measured) max rates, allowing this speed to reflect the speed /available/.
      *
@@ -1001,20 +1001,20 @@ public class PeerProfile {
      */
     public float getSpeedValue() {return _speedValue;}
     /**
-     * How many tunnels do we think this peer can handle over the next hour?
+     * <p>How many tunnels do we think this peer can handle over the next hour?
      *
      * @return the capacity value
      */
     public float getCapacityValue() {return _capacityValue;}
     /**
-     * How well integrated into the network is this peer (as measured by how much they've
+     * <p>How well integrated into the network is this peer (as measured by how much they've
      * told us that we didn't already know).  Higher numbers means better integrated.
      *
      * @return the integration value
      */
     public float getIntegrationValue() {return _integrationValue;}
     /**
-     * EWMA average of the tunnel test response time.
+     * <p>EWMA average of the tunnel test response time.
      * <p>Returns 0 if the data is older than 1 hour, treating the peer as
      * untested. This ensures stale peers are re-tested rather than selected
      * for tunnel builds based on outdated latency data.</p>
@@ -1029,28 +1029,28 @@ public class PeerProfile {
     }
 
     /**
-     * Timestamp when the EWMA was last updated.
+     * <p>Timestamp when the EWMA was last updated.
      *
      * @return the time, in ms
      */
     public long getTunnelTestTimeAvgLastUpdate() {return _tunnelTestTimeAvgLastUpdate;}
 
     /**
-     * The tunnel test time average.
+     * <p>The tunnel test time average.
      *
      * @param avg the average in ms
      */
     void setTunnelTestTimeAverage(float avg) {_tunnelTestResponseTimeAvg = avg;}
 
     /**
-     * The timestamp of the last tunnel test time average update.
+     * <p>The timestamp of the last tunnel test time average update.
      *
      * @param ts milliseconds since the epoch of the last tunnel test time average update
      */
     void setTunnelTestTimeAvgLastUpdate(long ts) {_tunnelTestTimeAvgLastUpdate = ts;}
 
     /**
-     * Update the tunnel test time average with a new measurement.
+     * <p>Update the tunnel test time average with a new measurement.
      *
      * @param ms the new measurement in ms
      */
@@ -1072,7 +1072,7 @@ public class PeerProfile {
     }
 
     /**
-     * The record for folding one measured round trip into a peer's profile: the
+     * <p>The record for folding one measured round trip into a peer's profile: the
      * round trip that was just measured, and the average it was folded into.
      * <p>
      * The line written before this one read "Timed tunnel test for [x] updated to
@@ -1106,21 +1106,21 @@ public class PeerProfile {
     }
 
     /**
-     * The average peer test time.
+     * <p>The average peer test time.
      *
      * @return the peer test time average
      */
     public float getPeerTestTimeAverage() {return _peerTestResponseTimeAvg;}
 
     /**
-     * Store the average peer test time.
+     * <p>Store the average peer test time.
      *
      * @param testAvg the peer test time average
      */
     void setPeerTestTimeAverage(float testAvg) {_peerTestResponseTimeAvg = testAvg;}
 
     /**
-     * Update the peer test time average from a new measurement.
+     * <p>Update the peer test time average from a new measurement.
      * <p>Damped through {@link #dampLatency(float, float)}, the same smoothing every
      * other latency writer uses, so a test result and a transport RTT and a
      * handshake all accumulate into a comparable average.
@@ -1138,7 +1138,7 @@ public class PeerProfile {
     }
 
     /**
-     * How long a peer-test average stays a description of the peer.
+     * <p>How long a peer-test average stays a description of the peer.
      * <p>A day, not the 4 hours used for a direct-link RTT: a peer test is a
      * multi-hop round trip, only run for peers in the test pool, and at most every
      * few minutes for those. The bar gates fast-tier admission, not a hot path, so
@@ -1150,7 +1150,7 @@ public class PeerProfile {
     static final long PEER_TEST_VALIDITY_MS = 24 * 60 * 60 * 1000L;
 
     /**
-     * Whether the peer has been tested recently enough for the result to describe
+     * <p>Whether the peer has been tested recently enough for the result to describe
      * it.
      * <p>"Tested" used to mean "at some point in the life of this profile file",
      * and the fast tier's untested-peer path admits on {@code !hasBeenTested()}: a
@@ -1171,7 +1171,7 @@ public class PeerProfile {
     }
 
     /**
-     * When the peer-test average was last updated.
+     * <p>When the peer-test average was last updated.
      *
      * @return milliseconds since the epoch, 0 if never
      * @since 0.9.72+
@@ -1179,7 +1179,7 @@ public class PeerProfile {
     public long getPeerTestTimeLastUpdate() {return _peerTestTimeLastUpdate;}
 
     /**
-     * Only for restoration from a persisted profile.
+     * <p>Only for restoration from a persisted profile.
      *
      * @param ts when the peer-test average was last updated, in ms since the epoch
      * @since 0.9.72+
@@ -1187,7 +1187,7 @@ public class PeerProfile {
     void setPeerTestTimeLastUpdate(long ts) {_peerTestTimeLastUpdate = ts;}
 
     /**
-     * Whether the peer has ever been tested.
+     * <p>Whether the peer has ever been tested.
      * <p>Deprecated form: it never expires, so it reports "tested" for a
      * measurement of any age. Prefer {@link #hasBeenTested(long)}.
      *
@@ -1197,7 +1197,7 @@ public class PeerProfile {
     public boolean hasBeenTested() {return _peerTestResponseTimeAvg > 0;}
 
     /**
-     * Recalculate the low-latency flag from the measured direct-link RTT.
+     * <p>Recalculate the low-latency flag from the measured direct-link RTT.
      * <p>The only low-latency decision in the codebase: both callers. The
      * reorganize sampling pass and the recorder that runs when a measurement
      * arrives — come through here, so the flag cannot be derived two different
@@ -1216,7 +1216,7 @@ void recalculateLowLatency() {
       }
 
     /**
-     * Recompute the low-latency flag, optionally against a calibrated
+     * <p>Recompute the low-latency flag, optionally against a calibrated
      * per-transport floor instead of the absolute one.
      * <p>This remains the single low-latency decision. The calibrated floor only
      * supplies an alternative bar and never a separate verdict. It is
@@ -1237,7 +1237,7 @@ void recalculateLowLatency() {
       }
 
     /**
-     * Recompute the low-latency flag against the calibrated bounds.
+     * <p>Recompute the low-latency flag against the calibrated bounds.
      * <p>This remains the single low-latency decision. The calibrated values only
      * supply alternative bars and never a separate verdict. It is deliberately
      * one-directional: the floors are derived from measured link latencies across
@@ -1284,7 +1284,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * The peak throughput in KBps.
+     * <p>The peak throughput in KBps.
      *
      * @return the sum over all periods
      */
@@ -1296,7 +1296,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Only for restoration from persisted profile.
+     * <p>Only for restoration from persisted profile.
      *
      * @param kBps the peak throughput in KBps
      */
@@ -1307,7 +1307,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Record data pushed through this peer.
+     * <p>Record data pushed through this peer.
      *
      * @param size the number of bytes pushed; long because the running total is
      *             a long and a per-period sum can exceed Integer.MAX_VALUE
@@ -1315,7 +1315,7 @@ void recalculateLowLatency() {
     void dataPushed(long size) {_peakThroughputCurrentTotal.addAndGet(size);}
 
     /**
-     * The tunnel pushed that much data in its lifetime.
+     * <p>The tunnel pushed that much data in its lifetime.
      *
      * @param tunnelByteLifetime total bytes transferred
      */
@@ -1336,7 +1336,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * The peak tunnel throughput in KBps.
+     * <p>The peak tunnel throughput in KBps.
      *
      * @return the sum over all periods
      */
@@ -1348,7 +1348,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Only for restoration from persisted profile.
+     * <p>Only for restoration from persisted profile.
      *
      * @param kBps the peak tunnel throughput in KBps
      */
@@ -1359,7 +1359,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * The tunnel pushed that much data in a 1 minute period.
+     * <p>The tunnel pushed that much data in a 1 minute period.
      *
      * @param size the number of bytes in that minute, normalized; comparisons
      *             against the float ring widen, so the stored KBps average is unaffected
@@ -1405,7 +1405,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * This is the speed value.
+     * <p>This is the speed value.
      *
      * @return the average of the eight fastest one-minute data transfers (four
      * on slow JVMs), on a per-tunnel basis,
@@ -1423,7 +1423,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Only for restoration from persisted profile.
+     * <p>Only for restoration from persisted profile.
      *
      * @param kBps the peak 1-minute throughput in KBps
      */
@@ -1436,7 +1436,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * How long a proven-throughput peak counts as current evidence.
+     * <p>How long a proven-throughput peak counts as current evidence.
      * <p>A week. The peak ring is deliberately never decayed — it is the
      * peer's demonstrated capacity, and the only thing that raises it is a better
      * measurement — so it is the right thing to sort peers by, and the wrong thing
@@ -1453,7 +1453,7 @@ void recalculateLowLatency() {
     static final long PROVEN_THROUGHPUT_TTL_MS = 7 * 24 * 60 * 60 * 1000L;
 
     /**
-     * Whether the peer has proven it can carry a tunnel recently enough for that
+     * <p>Whether the peer has proven it can carry a tunnel recently enough for that
      * to be evidence about the peer.
      * <p>The peak itself is kept forever and stays the capacity signal used for
      * sorting; this is the admission test, and it is dated. A peer that has not
@@ -1473,7 +1473,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * When the peak 1-minute throughput ring was last raised.
+     * <p>When the peak 1-minute throughput ring was last raised.
      *
      * @return milliseconds since the epoch, 0 if the peer has never proven throughput
      * @since 0.9.72+
@@ -1481,7 +1481,7 @@ void recalculateLowLatency() {
     public long getPeakTunnel1mTime() {return _peakTunnel1mTime;}
 
     /**
-     * Only for restoration from a persisted profile.
+     * <p>Only for restoration from a persisted profile.
      *
      * @param ts when the peak ring was last raised, in ms since the epoch
      * @since 0.9.72+
@@ -1489,35 +1489,35 @@ void recalculateLowLatency() {
     void setPeakTunnel1mTime(long ts) {_peakTunnel1mTime = ts;}
 
     /**
-     * The timestamp of the last throughput update.
+     * <p>The timestamp of the last throughput update.
      *
      * @return the time, in ms
      */
     long getLastThroughputUpdate() {return _lastThroughputUpdate;}
 
     /**
-     * Store the timestamp of the last throughput update.
+     * <p>Store the timestamp of the last throughput update.
      *
      * @param ts milliseconds since the epoch of the last throughput update
      */
     void setLastThroughputUpdate(long ts) {_lastThroughputUpdate = ts;}
 
     /**
-     * The timestamp of the last test start.
+     * <p>The timestamp of the last test start.
      *
      * @return the time, in ms
      */
     public long getLastTestStarted() {return _lastTestStarted;}
 
     /**
-     * Store the timestamp of the last test start.
+     * <p>Store the timestamp of the last test start.
      *
      * @param ts milliseconds since the epoch of the last test start
      */
     void setLastTestStarted(long ts) {_lastTestStarted = ts;}
 
     /**
-     * When the given peer is performing well enough that we want to keep detailed
+     * <p>When the given peer is performing well enough that we want to keep detailed
      * stats on them again, call this to set up the info we dropped during shrinkProfile.
      * This will not however overwrite any existing data, so it can be safely called
      * repeatedly.
@@ -1536,7 +1536,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * For floodfills.
+     * <p>For floodfills.
      */
     public synchronized void expandDBProfile() {
         String group = (null == _peer ? "profileUnknown" : _peer.toShortBase64());
@@ -1553,7 +1553,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Shrink the profile by dropping the RateStat objects.
+     * <p>Shrink the profile by dropping the RateStat objects.
      * They will be re-created lazily by {@link #expandProfile()}
      * when the profile is used again.
      */
@@ -1567,7 +1567,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Shrink the DB-specific part of the profile.
+     * <p>Shrink the DB-specific part of the profile.
      */
     public synchronized void shrinkDBProfile() {
         if (_dbResponseTime != null) {
@@ -1583,7 +1583,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Coalesce throughput peaks: insert new measurement into the sorted
+     * <p>Coalesce throughput peaks: insert new measurement into the sorted
      * peak arrays.  Existing peaks are never modified. They represent
      * demonstrated capability, not recency.  Freshness is handled by
      * selection gates (isLowLatency, getIsActive, hasValidRouterInfo)
@@ -1612,7 +1612,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Update the speed, capacity, and integration values from the new values.
+     * <p>Update the speed, capacity, and integration values from the new values.
      *
      * @since 0.9.4
      */
@@ -1624,7 +1624,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Coalesce all stats and update values.
+     * <p>Coalesce all stats and update values.
      */
     public synchronized void coalesceStats() {
         coalesceOnly();
@@ -1632,7 +1632,7 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Caller must next call {@link #updateValues()}.
+     * <p>Caller must next call {@link #updateValues()}.
      * <p>No peak throughput value is decayed: coalescing only folds a new
      * measurement into the peak arrays and never erases demonstrated capacity.
      *
@@ -1659,26 +1659,26 @@ void recalculateLowLatency() {
     }
 
     /**
-     * Recomputes the speed score from the history.
+     * <p>Recomputes the speed score from the history.
      *
      * @return the new speed score
      */
     private float calculateSpeed() {return (float) SpeedCalculator.calc(this);}
     /**
-     * Recomputes the capacity score from the history.
+     * <p>Recomputes the capacity score from the history.
      *
      * @return the new capacity score
      */
     private float calculateCapacity() {return (float) CapacityCalculator.calc(this);}
     /**
-     * Recomputes the integration score from the history.
+     * <p>Recomputes the integration score from the history.
      *
      * @return the new integration score
      */
     private float calculateIntegration() {return (float) IntegrationCalculator.calc(this);}
 
     /**
-     * Helper for calculators.
+     * <p>Helper for calculators.
      *
      * @return the router context
      * @since 0.9.2
@@ -1699,7 +1699,7 @@ void recalculateLowLatency() {
     public String toString() {return "Profile: " + _peer;}
 
     /**
-     * RateStat memory per expanded profile:
+     * <p>RateStat memory per expanded profile:
      * PeerProfile:     3 RateStats (was 5. 2 dead removed), 1-3 Rates each -   6 rates total
      * DBHistory:       2 RateStats, 1-2 rates each -                           3 rates total
      * TunnelHistory:   2 RateStats, 2 rates each -                             4 rates total

@@ -34,7 +34,7 @@ import net.i2p.util.ConcurrentHashSet;
 import net.i2p.util.PasswordManager;
 
 /**
- * Helper class to generate a valid TunnelController configuration from provided
+ * <p>Helper class to generate a valid TunnelController configuration from provided
  * settings.
  * <p>
  * This class is also used by Android.
@@ -43,104 +43,104 @@ import net.i2p.util.PasswordManager;
  * @since 0.9.19 logic moved from IndexBean
  */
 public class TunnelConfig {
-    /** Nickname for the shared client tunnel config. */
+    /** <p>Nickname for the shared client tunnel config. */
     public static final String SHARED_CLIENT_NICKNAME = "Shared Clients";
 
-    /** Prefix shared by the tunnel option keys. */
+    /** <p>Prefix shared by the tunnel option keys. */
     private static final String OPT = TunnelController.PFX_OPTION;
 
-    /** App context, for the global context and key generation. */
+    /** <p>App context, for the global context and key generation. */
     protected final I2PAppContext _context;
 
-    /** The tunnel type name. */
+    /** <p>The tunnel type name. */
     private String _type;
-    /** The tunnel's display name. */
+    /** <p>The tunnel's display name. */
     private String _name;
-    /** The tunnel's description. */
+    /** <p>The tunnel's description. */
     private String _description;
-    /** Host of the I2CP router. */
+    /** <p>Host of the I2CP router. */
     private String _i2cpHost;
-    /** Port of the I2CP router. */
+    /** <p>Port of the I2CP router. */
     private String _i2cpPort;
-    /** Inbound tunnel depth, -1 for the default. */
+    /** <p>Inbound tunnel depth, -1 for the default. */
     private int _tunnelDepth = -1;
-    /** Inbound tunnel count, -1 for the default. */
+    /** <p>Inbound tunnel count, -1 for the default. */
     private int _tunnelQuantity = -1;
-    /** Inbound tunnel variance, -4 for the default. */
+    /** <p>Inbound tunnel variance, -4 for the default. */
     private int _tunnelVariance = -4;
-    /** Backup inbound tunnels, -1 for the default. */
+    /** <p>Backup inbound tunnels, -1 for the default. */
     private int _tunnelBackupQuantity = -1;
-    /** Outbound tunnel depth, -1 for the default. */
+    /** <p>Outbound tunnel depth, -1 for the default. */
     private int _tunnelDepthOut = -1;
-    /** Outbound tunnel count, -1 for the default. */
+    /** <p>Outbound tunnel count, -1 for the default. */
     private int _tunnelQuantityOut = -1;
-    /** Outbound tunnel variance, -4 for the default. */
+    /** <p>Outbound tunnel variance, -4 for the default. */
     private int _tunnelVarianceOut = -4;
-    /** Backup outbound tunnels, -1 for the default. */
+    /** <p>Backup outbound tunnels, -1 for the default. */
     private int _tunnelBackupQuantityOut = -1;
-    /** Whether the tunnel starts with a delay. */
+    /** <p>Whether the tunnel starts with a delay. */
     private boolean _connectDelay;
-    /** Extra I2CP options typed by the user. */
+    /** <p>Extra I2CP options typed by the user. */
     private String _customOptions;
-    /** Proxy list for the browsing proxy. */
+    /** <p>Proxy list for the browsing proxy. */
     private String _proxyList;
-    /** Local port the tunnel listens on. */
+    /** <p>Local port the tunnel listens on. */
     private int _port = -1;
-    /** Restriction on who may connect to the tunnel. */
+    /** <p>Restriction on who may connect to the tunnel. */
     private String _reachableBy;
-    /** Destination of the peer tunnel, for client tunnels. */
+    /** <p>Destination of the peer tunnel, for client tunnels. */
     private String _targetDestination;
-    /** Host the client tunnel connects to. */
+    /** <p>Host the client tunnel connects to. */
     private String _targetHost;
-    /** Port the client tunnel connects to. */
+    /** <p>Port the client tunnel connects to. */
     private int _targetPort = -1;
-    /** Host name the server tunnel claims. */
+    /** <p>Host name the server tunnel claims. */
     private String _spoofedHost;
-    /** File holding the tunnel's private keys. */
+    /** <p>File holding the tunnel's private keys. */
     private String _privKeyFile;
-    /** Advanced profile name for the tunnel. */
+    /** <p>Advanced profile name for the tunnel. */
     private String _profile;
-    /** Whether the tunnel starts when the router boots. */
+    /** <p>Whether the tunnel starts when the router boots. */
     private boolean _startOnLoad;
-    /** Whether the client tunnel is shared. */
+    /** <p>Whether the client tunnel is shared. */
     private boolean _sharedClient;
-    /** Minimum startup delay in seconds for server tunnels @since 0.9.68+. */
+    /** <p>Minimum startup delay in seconds for server tunnels @since 0.9.68+. */
     private int _startupDelayMin;
-    /** Maximum startup delay in seconds for server tunnels @since 0.9.68+. */
+    /** <p>Maximum startup delay in seconds for server tunnels @since 0.9.68+. */
     private int _startupDelayMax;
-    /** Minimum shutdown delay in seconds for server tunnels @since 0.9.68+. */
+    /** <p>Minimum shutdown delay in seconds for server tunnels @since 0.9.68+. */
     private int _shutdownDelayMin;
-    /** Maximum shutdown delay in seconds for server tunnels @since 0.9.68+. */
+    /** <p>Maximum shutdown delay in seconds for server tunnels @since 0.9.68+. */
     private int _shutdownDelayMax;
-    /** On/off options read from the config. */
+    /** <p>On/off options read from the config. */
     private final Set<String> _booleanOptions;
-    /** Valued options read from the config. */
+    /** <p>Valued options read from the config. */
     private final Map<String, String> _otherOptions;
-    /** User name for the proxy's basic auth. */
+    /** <p>User name for the proxy's basic auth. */
     private String _newProxyUser;
-    /** Password for the proxy's basic auth. */
+    /** <p>Password for the proxy's basic auth. */
     private String _newProxyPW;
-    /** The tunnel's destination, for server tunnels. */
+    /** <p>The tunnel's destination, for server tunnels. */
     private Destination _dest;
-    /** Access filter definition for the tunnel. */
+    /** <p>Access filter definition for the tunnel. */
     private String _filterDefinition;
-    /** Encryption level requested for the tunnel. */
+    /** <p>Encryption level requested for the tunnel. */
     private int _encryptMode;
-    /** Client authorization names, base64. */
+    /** <p>Client authorization names, base64. */
     private String[] _clientNames;
-    /** Client authorization keys, base64. */
+    /** <p>Client authorization keys, base64. */
     private String[] _clientKeys;
-    /** Indices of the client entries to remove. */
+    /** <p>Indices of the client entries to remove. */
     private Set<Integer> _clientRevocations;
-    /** Name for a newly added client entry. */
+    /** <p>Name for a newly added client entry. */
     private String _newClientName;
-    /** Key for a newly added client entry. */
+    /** <p>Key for a newly added client entry. */
     private String _newClientKey;
-    /** Whether a new client entry was submitted. */
+    /** <p>Whether a new client entry was submitted. */
     private boolean _addClientAuth;
 
     /**
-     * Creates an empty config, using the global context.
+     * <p>Creates an empty config, using the global context.
      */
     public TunnelConfig() {
         _context = I2PAppContext.getGlobalContext();
@@ -149,7 +149,7 @@ public class TunnelConfig {
     }
 
     /**
-     * What type of tunnel (httpclient, ircclient, client, or server).  This is
+     * <p>What type of tunnel (httpclient, ircclient, client, or server).  This is
      * required when adding a new tunnel.
      *
      * @param type the internal tunnel type
@@ -158,7 +158,7 @@ public class TunnelConfig {
         _type = (type != null ? type.trim() : null);
     }
     /**
-     * The type of tunnel.
+     * <p>The type of tunnel.
      * @return the internal tunnel type, one of the values set by
      *         {@link #setType(String)}
      */
@@ -166,33 +166,33 @@ public class TunnelConfig {
         return _type;
     }
 
-    /** Short name of the tunnel.
+    /** <p>Short name of the tunnel.
      * @param name name shown in the tunnel list
      */
     public void setName(String name) {
         _name = (name != null ? name.trim() : null);
     }
-    /** One line description.
+    /** <p>One line description.
      * @param description free text, '#' is replaced by a space
      */
     public void setDescription(String description) {
         // '#' will blow up DataHelper.storeProps()
         _description = (description != null ? description.replace('#', ' ').trim() : null);
     }
-    /** I2CP host the router is on, ignored when in router context.
+    /** <p>I2CP host the router is on, ignored when in router context.
      * @param host hostname of the I2CP router, ignored in router context
      */
     public void setClientHost(String host) {
         _i2cpHost = (host != null ? host.trim() : null);
     }
-    /** I2CP port the router is on, ignored when in router context.
+    /** <p>I2CP port the router is on, ignored when in router context.
      * @param port I2CP port, ignored in router context
      */
     public void setClientPort(String port) {
         _i2cpPort = (port != null ? port.trim() : null);
     }
 
-    /** How many hops to use for inbound tunnels
+    /** <p>How many hops to use for inbound tunnels
      * In or both in/out.
      * @param tunnelDepth hops per tunnel, negative for the default
      */
@@ -200,7 +200,7 @@ public class TunnelConfig {
         _tunnelDepth = tunnelDepth;
     }
 
-    /** How many parallel inbound tunnels to use
+    /** <p>How many parallel inbound tunnels to use
      * In or both in/out.
      * @param tunnelQuantity tunnels to maintain, negative for the default
      */
@@ -208,7 +208,7 @@ public class TunnelConfig {
         _tunnelQuantity = tunnelQuantity;
     }
 
-    /** How much randomisation to apply to the depth of tunnels
+    /** <p>How much randomisation to apply to the depth of tunnels
      * In or both in/out.
      * @param tunnelVariance depth spread, -2 or higher is meaningful
      */
@@ -216,7 +216,7 @@ public class TunnelConfig {
         _tunnelVariance = tunnelVariance;
     }
 
-    /** How many tunnels to hold in reserve to guard against failures
+    /** <p>How many tunnels to hold in reserve to guard against failures
      * In or both in/out.
      * @param tunnelBackupQuantity spare tunnels, negative for the default
      */
@@ -224,7 +224,7 @@ public class TunnelConfig {
         _tunnelBackupQuantity = tunnelBackupQuantity;
     }
 
-    /** How many hops to use for outbound tunnels.
+    /** <p>How many hops to use for outbound tunnels.
      * @param tunnelDepth hops per tunnel, negative copies the inbound depth
      * @since 0.9.33
      */
@@ -232,7 +232,7 @@ public class TunnelConfig {
         _tunnelDepthOut = tunnelDepth;
     }
 
-    /** How many parallel outbound tunnels to use.
+    /** <p>How many parallel outbound tunnels to use.
      * @param tunnelQuantity tunnels to maintain, negative copies the inbound quantity
      * @since 0.9.33
      */
@@ -240,7 +240,7 @@ public class TunnelConfig {
         _tunnelQuantityOut = tunnelQuantity;
     }
 
-    /** How much randomisation to apply to the depth of outbound tunnels.
+    /** <p>How much randomisation to apply to the depth of outbound tunnels.
      * @param tunnelVariance depth spread, below -2 copies the inbound variance
      * @since 0.9.33
      */
@@ -248,7 +248,7 @@ public class TunnelConfig {
         _tunnelVarianceOut = tunnelVariance;
     }
 
-    /** How many tunnels to hold in reserve to guard against failures.
+    /** <p>How many tunnels to hold in reserve to guard against failures.
      * @param tunnelBackupQuantity spare tunnels, negative copies the inbound count
      * @since 0.9.33
      */
@@ -256,57 +256,57 @@ public class TunnelConfig {
         _tunnelBackupQuantityOut = tunnelBackupQuantity;
     }
 
-    /** What I2P session overrides should be used.
+    /** <p>What I2P session overrides should be used.
      * @param customOptions space-separated key=value overrides, all tunnels
      */
     public void setCustomOptions(String customOptions) {
         _customOptions = (customOptions != null ? customOptions.trim() : null);
     }
-    /** What HTTP outproxies should be used (httpclient specific).
+    /** <p>What HTTP outproxies should be used (httpclient specific).
      * @param proxyList comma-separated outproxies, highest priority first
      */
     public void setProxyList(String proxyList) {
         _proxyList = (proxyList != null ? proxyList.trim() : null);
     }
-    /** What port should this client/httpclient/ircclient listen on.
+    /** <p>What port should this client/httpclient/ircclient listen on.
      * @param port local listen port, negative to leave unset
      */
     public void setPort(int port) {
         _port = port;
     }
     /**
-     * What interface should this client/httpclient/ircclient listen on.
+     * <p>What interface should this client/httpclient/ircclient listen on.
      * @param reachableBy interface address, or "" for all interfaces
      */
     public void setReachableBy(String reachableBy) {
         _reachableBy = (reachableBy != null ? reachableBy.trim() : null);
     }
-    /** What peer does this client tunnel point at.
+    /** <p>What peer does this client tunnel point at.
      * @param dest Base64 or Base32 destination
      */
     public void setTargetDestination(String dest) {
         _targetDestination = (dest != null ? dest.trim() : null);
     }
-    /** What host does this server tunnel point at.
+    /** <p>What host does this server tunnel point at.
      * @param host target hostname, IPv4 or IPv6 address
      */
     public void setTargetHost(String host) {
         _targetHost = (host != null ? host.trim() : null);
     }
-    /** What port does this server tunnel point at.
+    /** <p>What port does this server tunnel point at.
      * @param port target port, negative to leave unset
      */
     public void setTargetPort(int port) {
         _targetPort = port;
     }
-    /** What host does this http server tunnel spoof.
+    /** <p>What host does this http server tunnel spoof.
      * @param host Host header sent to the web browser
      */
     public void setSpoofedHost(String host) {
         _spoofedHost = (host != null ? host.trim() : null);
     }
     /**
-     * Set the private key filename for this server tunnel.
+     * <p>Set the private key filename for this server tunnel.
      * Absolute paths and paths containing ".." are rejected to prevent
      * writes outside the config directory.
      *
@@ -320,7 +320,7 @@ public class TunnelConfig {
         _privKeyFile = file;
     }
     /**
-     * The filename of the private key file.
+     * <p>The filename of the private key file.
      * @return the priv key file
      */
     public String getPrivKeyFile() {
@@ -328,7 +328,7 @@ public class TunnelConfig {
     }
 
     /**
-     * What filename is this server tunnel's alternate private keys stored in.
+     * <p>What filename is this server tunnel's alternate private keys stored in.
      * @param file key file path used only if the primary one is unusable
      * @since 0.9.30
      */
@@ -338,7 +338,7 @@ public class TunnelConfig {
     }
 
     /**
-     * If called with any value, we want this tunnel to start whenever it is
+     * <p>If called with any value, we want this tunnel to start whenever it is
      * loaded (aka right now and whenever the router is started up).
      * @param val true to start the tunnel on load
      */
@@ -347,7 +347,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Share the private key with other client tunnels.
+     * <p>Share the private key with other client tunnels.
      * @param val true to share the private key with other client tunnels
      */
     public void setShared(boolean val) {
@@ -355,7 +355,7 @@ public class TunnelConfig {
     }
 
     /**
-     * The minimum startup delay in seconds for server tunnels.
+     * <p>The minimum startup delay in seconds for server tunnels.
      * @param val the minimum startup delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -364,7 +364,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Returns the configured minimum startup delay.
+     * <p>Returns the configured minimum startup delay.
      * @return the delay, in seconds
      * @since 0.9.68+
      */
@@ -373,7 +373,7 @@ public class TunnelConfig {
     }
 
     /**
-     * The maximum startup delay in seconds for server tunnels.
+     * <p>The maximum startup delay in seconds for server tunnels.
      * @param val the maximum startup delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -382,7 +382,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Returns the configured maximum startup delay.
+     * <p>Returns the configured maximum startup delay.
      * @return the delay, in seconds
      * @since 0.9.68+
      */
@@ -391,7 +391,7 @@ public class TunnelConfig {
     }
 
     /**
-     * The minimum shutdown delay in seconds for server tunnels.
+     * <p>The minimum shutdown delay in seconds for server tunnels.
      * @param val the minimum shutdown delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -400,7 +400,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Returns the configured minimum shutdown delay.
+     * <p>Returns the configured minimum shutdown delay.
      * @return the delay, in seconds
      * @since 0.9.68+
      */
@@ -409,7 +409,7 @@ public class TunnelConfig {
     }
 
     /**
-     * The maximum shutdown delay in seconds for server tunnels.
+     * <p>The maximum shutdown delay in seconds for server tunnels.
      * @param val the maximum shutdown delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -418,7 +418,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Returns the configured maximum shutdown delay.
+     * <p>Returns the configured maximum shutdown delay.
      * @return the delay, in seconds
      * @since 0.9.68+
      */
@@ -427,20 +427,20 @@ public class TunnelConfig {
     }
 
     /**
-     * Delay the connection to the target until the first client connects.
+     * <p>Delay the connection to the target until the first client connects.
      * @param val true to delay the connection to the target until the first client connects
      */
     public void setConnectDelay(boolean val) {
         _connectDelay = val;
     }
-    /** Streaming profile, only "interactive" has an effect.
+    /** <p>Streaming profile, only "interactive" has an effect.
      * @param profile profile name, anything but "interactive" clears it
      */
     public void setProfile(String profile) {
         _profile = profile;
     }
 
-    /** Reduce the number of connections when idle.
+    /** <p>Reduce the number of connections when idle.
      * @param val true to reduce while idle, false to leave the setting unset
      */
     public void setReduce(boolean val) {
@@ -449,7 +449,7 @@ public class TunnelConfig {
         else
             _booleanOptions.remove("i2cp.reduceOnIdle");
     }
-    /** Close connections when idle.
+    /** <p>Close connections when idle.
      * @param val true to close while idle, false to leave the setting unset
      */
     public void setClose(boolean val) {
@@ -458,7 +458,7 @@ public class TunnelConfig {
         else
             _booleanOptions.remove("i2cp.closeOnIdle");
     }
-    /** Encrypt the lease set.
+    /** <p>Encrypt the lease set.
      * @param val true to encrypt, false to leave the setting unset
      */
     public void setEncrypt(boolean val) {
@@ -469,7 +469,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Set the lease set encryption mode.
+     * <p>Set the lease set encryption mode.
      * @param mode 0 for none, 1 for LS1, 2 for blinded, 3-9 blinded with a secret or keys
      * @since 0.9.40
      */
@@ -479,7 +479,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Set the secret required to decrypt hidden encrypted LeaseSets.
+     * <p>Set the secret required to decrypt hidden encrypted LeaseSets.
      * @param s password shared with clients, blank to clear
      * @since 0.9.40
      */
@@ -491,7 +491,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Multiple entries in form.
+     * <p>Multiple entries in form.
      * @param s display names, paired with the client keys
      * @since 0.9.41
      */
@@ -500,7 +500,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Multiple entries in form
+     * <p>Multiple entries in form
      * Handles either order addClientName/addClientKey.
      * @param s Base64 32 byte keys, paired with the client names
      * @since 0.9.41
@@ -510,7 +510,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Multiple entries in form.
+     * <p>Multiple entries in form.
      * @param s indexes of the client entries to revoke
      * @since 0.9.41
      */
@@ -524,7 +524,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Handles either order newClientName/newClientKey.
+     * <p>Handles either order newClientName/newClientKey.
      * @param s display name for the extra client, blank to auto-name it
      * @since 0.9.41
      */
@@ -533,7 +533,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Handles either order newClientName/newClientKey.
+     * <p>Handles either order newClientName/newClientKey.
      * @param s Base64 32 byte key for the extra client, blank to generate one
      * @since 0.9.41
      */
@@ -542,7 +542,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Generate an extra per-client key, as for encrypt modes 6-9.
+     * <p>Generate an extra per-client key, as for encrypt modes 6-9.
      * @param val true to add another client key
      * @since 0.9.41
      */
@@ -550,7 +550,7 @@ public class TunnelConfig {
         _addClientAuth = val;
     }
 
-    /** Allow DCC in IRC clients.
+    /** <p>Allow DCC in IRC clients.
      * @param val true to permit DCC, false to leave the setting unset
      */
     public void setDCC(boolean val) {
@@ -559,7 +559,7 @@ public class TunnelConfig {
         else
             _booleanOptions.remove(I2PTunnelIRCClient.PROP_DCC);
     }
-    /** Use SSL on the server port.
+    /** <p>Use SSL on the server port.
      * @param val true to terminate TLS, false to leave the setting unset
      */
     public void setUseSSL(boolean val) {
@@ -568,7 +568,7 @@ public class TunnelConfig {
         else
             _booleanOptions.remove(I2PTunnelServer.PROP_USE_SSL);
     }
-    /** Reject requests from inproxies.
+    /** <p>Reject requests from inproxies.
      * @param val true to refuse forwarding headers, false to leave unset
      */
     public void setRejectInproxy(boolean val) {
@@ -578,7 +578,7 @@ public class TunnelConfig {
             _booleanOptions.remove(I2PTunnelHTTPServer.OPT_REJECT_INPROXY);
     }
 
-    /** Reject requests carrying a Referer header.
+    /** <p>Reject requests carrying a Referer header.
      * @param val true to refuse Referer requests, false to leave unset
      * @since 0.9.25
      */
@@ -589,7 +589,7 @@ public class TunnelConfig {
             _booleanOptions.remove(I2PTunnelHTTPServer.OPT_REJECT_REFERER);
     }
 
-    /** Reject requests whose User-Agent matches the blocklist.
+    /** <p>Reject requests whose User-Agent matches the blocklist.
      * @param val true to apply the blocklist, false to leave unset
      * @since 0.9.25
      */
@@ -600,7 +600,7 @@ public class TunnelConfig {
             _booleanOptions.remove(I2PTunnelHTTPServer.OPT_REJECT_USER_AGENTS);
     }
 
-    /** Set the User-Agent blocklist.
+    /** <p>Set the User-Agent blocklist.
      * @param val comma-separated substrings to refuse; "none" blocks a blank header
      * @since 0.9.25
      */
@@ -609,7 +609,7 @@ public class TunnelConfig {
             _otherOptions.put(I2PTunnelHTTPServer.OPT_USER_AGENTS, val.trim());
     }
 
-    /** Assign unique local hostnames for destination lookup.
+    /** <p>Assign unique local hostnames for destination lookup.
      * @param val true to assign unique names, false to leave unset
      */
     public void setUniqueLocal(boolean val) {
@@ -619,13 +619,13 @@ public class TunnelConfig {
             _booleanOptions.remove(I2PTunnelServer.PROP_UNIQUE_LOCAL);
     }
 
-    /** Enables the access list as a whitelist, servers only. */
+    /** <p>Enables the access list as a whitelist, servers only. */
     protected static final String PROP_ENABLE_ACCESS_LIST = "i2cp.enableAccessList";
-    /** Enables the access list as a blacklist, servers only. */
+    /** <p>Enables the access list as a blacklist, servers only. */
     protected static final String PROP_ENABLE_BLACKLIST = "i2cp.enableBlackList";
 
     /**
-     * Controls how other tunnels are checked for access.
+     * <p>Controls how other tunnels are checked for access.
      * <p>
      * The list used for whitelisting/blacklisting can be set with
      * {@link #setAccessList(String)}.
@@ -649,7 +649,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Set the filter definition.
+     * <p>Set the filter definition.
      * @param filterDefinition filter definition string, servers only
      * @since 0.9.40
      */
@@ -661,7 +661,7 @@ public class TunnelConfig {
         }
     }
 
-    /** Delay opening to the target until the first client connects.
+    /** <p>Delay opening to the target until the first client connects.
      * @param val true to delay the connect, false to leave the setting unset
      */
     public void setDelayOpen(boolean val) {
@@ -672,7 +672,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Controls how ephemeral the I2P Destination of a client tunnel is.
+     * <p>Controls how ephemeral the I2P Destination of a client tunnel is.
      * <p>
      * If {@link #setClose(boolean)} is set to false then mode 1 == mode 0.
      *
@@ -694,19 +694,19 @@ public class TunnelConfig {
         }
     }
 
-    /** Idle time in minutes before reducing connections.
+    /** <p>Idle time in minutes before reducing connections.
      * @param val minutes of idleness before reducing
      */
     public void setReduceTime(int val) {
         _otherOptions.put("i2cp.reduceIdleTime", minutesToMillis(val));
     }
-    /** Number of connections to reduce to when idle.
+    /** <p>Number of connections to reduce to when idle.
      * @param val connections left open while idle
      */
     public void setReduceCount(int val) {
         _otherOptions.put("i2cp.reduceQuantity", Integer.toString(val));
     }
-    /** Key for encrypting the lease set.
+    /** <p>Key for encrypting the lease set.
      * @param val Base64 lease set encryption key, servers only; blank removes it
      */
     public void setEncryptKey(String val) {
@@ -719,7 +719,7 @@ public class TunnelConfig {
         }
     }
 
-    /** Comma-separated list of destinations to whitelist or blacklist.
+    /** <p>Comma-separated list of destinations to whitelist or blacklist.
      * @param val destinations, read as allow or deny per the access mode
      */
     public void setAccessList(String val) {
@@ -727,7 +727,7 @@ public class TunnelConfig {
             _otherOptions.put("i2cp.accessList", val.trim().replace("\r\n", ",").replace("\n", ",").replace(" ", ","));
     }
 
-    /** Comma-separated list of HTTP outproxy jump servers.
+    /** <p>Comma-separated list of HTTP outproxy jump servers.
      * @param val jump servers for multi-hop outproxying
      */
     public void setJumpList(String val) {
@@ -735,7 +735,7 @@ public class TunnelConfig {
             _otherOptions.put(I2PTunnelHTTPClient.PROP_JUMP_SERVERS, val.trim().replace("\r\n", ",").replace("\n", ",").replace(" ", ","));
     }
 
-    /** Idle time in minutes before closing connections.
+    /** <p>Idle time in minutes before closing connections.
      * @param val minutes of idleness before closing
      */
     public void setCloseTime(int val) {
@@ -743,7 +743,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Convert a minutes setting to the milliseconds the I2CP option needs,
+     * <p>Convert a minutes setting to the milliseconds the I2CP option needs,
      * saturating instead of overflowing — 35853 minutes already wraps int to
      * a negative idle time that the router then treats as "close immediately".
      *
@@ -761,7 +761,7 @@ public class TunnelConfig {
         return Integer.toString((int) ms);
     }
 
-    /** Allow the User-Agent header to pass through the HTTP client.
+    /** <p>Allow the User-Agent header to pass through the HTTP client.
      * @param val true to forward the header, false to leave the setting unset
      */
     public void setAllowUserAgent(boolean val) {
@@ -770,7 +770,7 @@ public class TunnelConfig {
         else
             _booleanOptions.remove(I2PTunnelHTTPClient.PROP_USER_AGENT);
     }
-    /** Allow the Referer header to pass through the HTTP client.
+    /** <p>Allow the Referer header to pass through the HTTP client.
      * @param val true to forward the header, false to leave the setting unset
      */
     public void setAllowReferer(boolean val) {
@@ -779,7 +779,7 @@ public class TunnelConfig {
         else
             _booleanOptions.remove(I2PTunnelHTTPClient.PROP_REFERER);
     }
-    /** Allow the Accept header to pass through the HTTP client.
+    /** <p>Allow the Accept header to pass through the HTTP client.
      * @param val true to forward the header, false to leave the setting unset
      */
     public void setAllowAccept(boolean val) {
@@ -789,7 +789,7 @@ public class TunnelConfig {
             _booleanOptions.remove(I2PTunnelHTTPClient.PROP_ACCEPT);
     }
     /**
-     * Refuse a sub-resource that a page on the other network asked the browser to
+     * <p>Refuse a sub-resource that a page on the other network asked the browser to
      * load. Unlike the header options above, this one defaults to true, so leaving it
      * out of the option set turns the block off rather than restoring a default -
      * the option is written out as true or false either way.
@@ -803,7 +803,7 @@ public class TunnelConfig {
         else
             _booleanOptions.remove(I2PTunnelHTTPClient.PROP_BLOCK_CROSS_NETWORK);
     }
-    /** Allow SSL connections through the HTTP client.
+    /** <p>Allow SSL connections through the HTTP client.
      * @param val true to forward SSL requests, false to leave the setting unset
      */
     public void setAllowInternalSSL(boolean val) {
@@ -813,7 +813,7 @@ public class TunnelConfig {
             _booleanOptions.remove(I2PTunnelHTTPClient.PROP_INTERNAL_SSL);
     }
 
-    /** Bundle reply info for multihoming.
+    /** <p>Bundle reply info for multihoming.
      * @param val true to bundle reply info, false to leave the setting unset
      */
     public void setMultihome(boolean val) {
@@ -824,7 +824,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Sets whether authentication should be used for client proxy tunnels.
+     * <p>Sets whether authentication should be used for client proxy tunnels.
      * Supported authentication types: "basic", "digest".
      *
      * @param authType the authentication type, or "false" for no authentication
@@ -834,7 +834,7 @@ public class TunnelConfig {
             _otherOptions.put(I2PTunnelHTTPClientBase.PROP_AUTH, authType.trim());
     }
 
-    /** Username for client proxy authentication.
+    /** <p>Username for client proxy authentication.
      * @param s username presented to the outproxy
      */
     public void setProxyUsername(String s) {
@@ -842,7 +842,7 @@ public class TunnelConfig {
             _newProxyUser = s.trim();
     }
 
-    /** Password for client proxy authentication.
+    /** <p>Password for client proxy authentication.
      * @param s password presented to the outproxy
      */
     public void setProxyPassword(String s) {
@@ -851,7 +851,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Sets whether authentication is required for any of the configured
+     * <p>Sets whether authentication is required for any of the configured
      * outproxies.
      *
      * @param val true if authentication is required, false otherwise
@@ -863,7 +863,7 @@ public class TunnelConfig {
             _booleanOptions.remove(I2PTunnelHTTPClientBase.PROP_OUTPROXY_AUTH);
     }
 
-    /** Username for outproxy authentication.
+    /** <p>Username for outproxy authentication.
      * @param s username presented to each outproxy
      */
     public void setOutproxyUsername(String s) {
@@ -871,7 +871,7 @@ public class TunnelConfig {
             _otherOptions.put(I2PTunnelHTTPClientBase.PROP_OUTPROXY_USER, s.trim());
     }
 
-    /** Password for outproxy authentication.
+    /** <p>Password for outproxy authentication.
      * @param s password presented to each outproxy
      */
     public void setOutproxyPassword(String s) {
@@ -879,7 +879,7 @@ public class TunnelConfig {
             _otherOptions.put(I2PTunnelHTTPClientBase.PROP_OUTPROXY_PW, s.trim());
     }
 
-    /** Comma-separated list of SSL-capable outproxies.
+    /** <p>Comma-separated list of SSL-capable outproxies.
      * @param s outproxies reachable over SSL, for 3-hop tunnels
      */
     public void setSslProxies(String s) {
@@ -887,7 +887,7 @@ public class TunnelConfig {
             _otherOptions.put(I2PTunnelHTTPClient.PROP_SSL_OUTPROXIES, s.trim().replace(" ", ","));
     }
 
-    /** Use the outproxy plugin for HTTP requests.
+    /** <p>Use the outproxy plugin for HTTP requests.
      * @param val true to use the plugin, false to leave the setting unset
      */
     public void setUseOutproxyPlugin(boolean val) {
@@ -898,7 +898,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Set the type of the outproxy.
+     * <p>Set the type of the outproxy.
      * @param s "connect" or "socks"
      * @since 0.9.57
      */
@@ -907,64 +907,64 @@ public class TunnelConfig {
             _otherOptions.put(I2PSOCKSTunnel.PROP_OUTPROXY_TYPE, s.trim());
     }
 
-    /** Streaming connection limit properties, moved from IndexBean. */
+    /** <p>Streaming connection limit properties, moved from IndexBean. */
     public static final String PROP_MAX_CONNS_MIN = TunnelController.PROP_MAX_CONNS_MIN;
-    /** Hourly connection limit. */
+    /** <p>Hourly connection limit. */
     public static final String PROP_MAX_CONNS_HOUR = TunnelController.PROP_MAX_CONNS_HOUR;
-    /** Daily connection limit. */
+    /** <p>Daily connection limit. */
     public static final String PROP_MAX_CONNS_DAY = TunnelController.PROP_MAX_CONNS_DAY;
-    /** Minute total connection limit, across all peers. */
+    /** <p>Minute total connection limit, across all peers. */
     public static final String PROP_MAX_TOTAL_CONNS_MIN = TunnelController.PROP_MAX_TOTAL_CONNS_MIN;
-    /** Hourly total connection limit, across all peers. */
+    /** <p>Hourly total connection limit, across all peers. */
     public static final String PROP_MAX_TOTAL_CONNS_HOUR = TunnelController.PROP_MAX_TOTAL_CONNS_HOUR;
-    /** Daily total connection limit, across all peers. */
+    /** <p>Daily total connection limit, across all peers. */
     public static final String PROP_MAX_TOTAL_CONNS_DAY = TunnelController.PROP_MAX_TOTAL_CONNS_DAY;
-    /** Concurrent stream limit. */
+    /** <p>Concurrent stream limit. */
     public static final String PROP_MAX_STREAMS = TunnelController.PROP_MAX_STREAMS;
 
-    /** Max connections per minute.
+    /** <p>Max connections per minute.
      * @param val connections allowed per minute, 0 for unlimited
      */
     public void setLimitMinute(int val) {
         _otherOptions.put(PROP_MAX_CONNS_MIN, Integer.toString(val));
     }
 
-    /** Max connections per hour.
+    /** <p>Max connections per hour.
      * @param val connections allowed per hour, 0 for unlimited
      */
     public void setLimitHour(int val) {
         _otherOptions.put(PROP_MAX_CONNS_HOUR, Integer.toString(val));
     }
 
-    /** Max connections per day.
+    /** <p>Max connections per day.
      * @param val connections allowed per day, 0 for unlimited
      */
     public void setLimitDay(int val) {
         _otherOptions.put(PROP_MAX_CONNS_DAY, Integer.toString(val));
     }
 
-    /** Max total connections per minute.
+    /** <p>Max total connections per minute.
      * @param val connections allowed for all peers per minute, 0 for unlimited
      */
     public void setTotalMinute(int val) {
         _otherOptions.put(PROP_MAX_TOTAL_CONNS_MIN, Integer.toString(val));
     }
 
-    /** Max total connections per hour.
+    /** <p>Max total connections per hour.
      * @param val connections allowed for all peers per hour, 0 for unlimited
      */
     public void setTotalHour(int val) {
         _otherOptions.put(PROP_MAX_TOTAL_CONNS_HOUR, Integer.toString(val));
     }
 
-    /** Max total connections per day.
+    /** <p>Max total connections per day.
      * @param val connections allowed for all peers per day, 0 for unlimited
      */
     public void setTotalDay(int val) {
         _otherOptions.put(PROP_MAX_TOTAL_CONNS_DAY, Integer.toString(val));
     }
 
-    /** Max concurrent streams.
+    /** <p>Max concurrent streams.
      * @param val streams allowed concurrently, 0 for unlimited
      */
     public void setMaxStreams(int val) {
@@ -972,42 +972,42 @@ public class TunnelConfig {
     }
 
     /**
-     * POST limits.
+     * <p>POST limits.
      * @param val POST or PUT requests allowed per peer per check window
      */
     public void setPostMax(int val) {
         _otherOptions.put(I2PTunnelHTTPServer.OPT_POST_MAX, Integer.toString(val));
     }
 
-    /** Max total POST requests in the check window.
+    /** <p>Max total POST requests in the check window.
      * @param val requests allowed for all peers, 0 for unlimited
      */
     public void setPostTotalMax(int val) {
         _otherOptions.put(I2PTunnelHTTPServer.OPT_POST_TOTAL_MAX, Integer.toString(val));
     }
 
-    /** POST check window in minutes.
+    /** <p>POST check window in minutes.
      * @param val minutes per window, converted to seconds on the way out
      */
     public void setPostCheckTime(int val) {
         _otherOptions.put(I2PTunnelHTTPServer.OPT_POST_WINDOW, Integer.toString(val * 60));
     }
 
-    /** POST ban duration in minutes.
+    /** <p>POST ban duration in minutes.
      * @param val minutes to ban a peer for a per-peer overrun
      */
     public void setPostBanTime(int val) {
         _otherOptions.put(I2PTunnelHTTPServer.OPT_POST_BAN_TIME, Integer.toString(val * 60));
     }
 
-    /** Total POST ban duration in minutes.
+    /** <p>Total POST ban duration in minutes.
      * @param val minutes to ban everyone for a window overrun
      */
     public void setPostTotalBanTime(int val) {
         _otherOptions.put(I2PTunnelHTTPServer.OPT_POST_TOTAL_BAN_TIME, Integer.toString(val * 60));
     }
 
-    /** Signature type for the destination.
+    /** <p>Signature type for the destination.
      * @param val SigType code, or the default if null
      */
     public void setSigType(String val) {
@@ -1016,7 +1016,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Adds to existing, comma separated.
+     * <p>Adds to existing, comma separated.
      * @param val encryption type to append to the lease set encryption list
      * @since 0.9.44
      */
@@ -1029,7 +1029,7 @@ public class TunnelConfig {
         }
     }
 
-    /** Random key for inbound tunnels.
+    /** <p>Random key for inbound tunnels.
      * @param s Base64 persistent key, servers and persistent clients; blank removes it
      */
     public void setInboundRandomKey(String s) {
@@ -1042,7 +1042,7 @@ public class TunnelConfig {
         }
     }
 
-    /** Random key for outbound tunnels.
+    /** <p>Random key for outbound tunnels.
      * @param s Base64 persistent key, servers and persistent clients; blank removes it
      */
     public void setOutboundRandomKey(String s) {
@@ -1055,7 +1055,7 @@ public class TunnelConfig {
         }
     }
 
-    /** Private key used to sign the lease set.
+    /** <p>Private key used to sign the lease set.
      * @param s SigType prefixed Base64 signing key, LS1 only
      */
     public void setLeaseSetSigningPrivateKey(String s) {
@@ -1063,7 +1063,7 @@ public class TunnelConfig {
             _otherOptions.put("i2cp.leaseSetSigningPrivateKey", s.trim());
     }
 
-    /** Private key used to encrypt the lease set.
+    /** <p>Private key used to encrypt the lease set.
      * @param s EncType prefixed Base64 encryption key, servers only
      */
     public void setLeaseSetPrivateKey(String s) {
@@ -1072,7 +1072,7 @@ public class TunnelConfig {
     }
 
     /**
-     * This is easier than requiring TunnelConfig to talk to
+     * <p>This is easier than requiring TunnelConfig to talk to
      * TunnelControllerGroup and TunnelController.
      *
      * @param dest the current Destination for this tunnel.
@@ -1082,7 +1082,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Based on all provided data, create a set of configuration parameters
+     * <p>Based on all provided data, create a set of configuration parameters
      * suitable for use in a TunnelController.  This will replace (not add to)
      * any existing parameters, so this should return a comprehensive mapping.
      *
@@ -1109,7 +1109,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Set the interface or target host and the generic client or
+     * <p>Set the interface or target host and the generic client or
      * server options, including the encryption mode for servers.
      *
      * @param config the config to fill
@@ -1165,7 +1165,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Set the outproxy list and migrate or add proxy authentication
+     * <p>Set the outproxy list and migrate or add proxy authentication
      * digests for HTTP, CONNECT, and SOCKS tunnels.
      *
      * @param config the config to fill
@@ -1251,7 +1251,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Set the destination, spoofed host, bidirectional server
+     * <p>Set the destination, spoofed host, bidirectional server
      * interface, and IRC DCC options.
      *
      * @param config the config to fill
@@ -1296,7 +1296,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Add persistent random keys and lease set signing and encryption
+     * <p>Add persistent random keys and lease set signing and encryption
      * keys for non-client tunnels and clients with persistent keys.
      *
      * @param config the config to fill
@@ -1377,7 +1377,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Servers only.
+     * <p>Servers only.
      *
      * @param config the tunnel config properties whose lease set options are
      *               set or cleared to match the selected encryption mode
@@ -1461,7 +1461,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Add the per-client PSK or DH keys for encrypt modes 6-9,
+     * <p>Add the per-client PSK or DH keys for encrypt modes 6-9,
      * generating new keys as needed.
      *
      * @param config the config to fill
@@ -1542,7 +1542,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Servers only.
+     * <p>Servers only.
      * Also sets/clears {@code i2cp.leaseSetType}.
      *
      * @param config the tunnel config properties to store the private key in
@@ -1572,19 +1572,19 @@ public class TunnelConfig {
         }
     }
 
-    /** Options hidden from the tunnel config form. */
+    /** <p>Options hidden from the tunnel config form. */
     private static final String[] _noShowOpts = {
         "inbound.length", "outbound.length", "inbound.lengthVariance", "outbound.lengthVariance",
         "inbound.backupQuantity", "outbound.backupQuantity", "inbound.quantity", "outbound.quantity",
         "inbound.nickname", "outbound.nickname", "i2p.streaming.connectDelay", "i2p.streaming.maxWindowSize",
         I2PTunnelIRCClient.PROP_DCC
         };
-    /** On/off options shown for client tunnels. */
+    /** <p>On/off options shown for client tunnels. */
     private static final String[] _booleanClientOpts = {
         "i2cp.reduceOnIdle", "i2cp.closeOnIdle", "i2cp.newDestOnResume", "persistentClientKey", "i2cp.delayOpen",
         I2PTunnelClientBase.PROP_USE_SSL,
         };
-    /** On/off options shown for proxy tunnels. */
+    /** <p>On/off options shown for proxy tunnels. */
     private static final String[] _booleanProxyOpts = {
         I2PTunnelHTTPClientBase.PROP_OUTPROXY_AUTH,
         I2PTunnelHTTPClientBase.PROP_USE_OUTPROXY_PLUGIN,
@@ -1595,7 +1595,7 @@ public class TunnelConfig {
         I2PTunnelHTTPClient.PROP_INTERNAL_SSL,
         I2PTunnelHTTPClient.PROP_SSL_SET
         };
-    /** On/off options shown for server tunnels. */
+    /** <p>On/off options shown for server tunnels. */
     private static final String[] _booleanServerOpts = {
         "i2cp.reduceOnIdle", "i2cp.encryptLeaseSet", PROP_ENABLE_ACCESS_LIST, PROP_ENABLE_BLACKLIST,
         I2PTunnelServer.PROP_USE_SSL,
@@ -1606,7 +1606,7 @@ public class TunnelConfig {
         "shouldBundleReplyInfo",
         TunnelController.PROP_LIMITS_SET
         };
-    /** Valued options shown for client tunnels. */
+    /** <p>Valued options shown for client tunnels. */
     private static final String[] _otherClientOpts = {
         "i2cp.reduceIdleTime", "i2cp.reduceQuantity", "i2cp.closeIdleTime",
         "outproxyUsername", "outproxyPassword",
@@ -1619,7 +1619,7 @@ public class TunnelConfig {
         "inbound.randomKey", "outbound.randomKey", "i2cp.leaseSetSigningPrivateKey", "i2cp.leaseSetPrivateKey",
         "i2cp.leaseSetEncType"
         };
-    /** Valued options shown for server tunnels. */
+    /** <p>Valued options shown for server tunnels. */
     private static final String[] _otherServerOpts = {
         "i2cp.reduceIdleTime", "i2cp.reduceQuantity", "i2cp.leaseSetKey", "i2cp.accessList",
          PROP_MAX_CONNS_MIN, PROP_MAX_CONNS_HOUR, PROP_MAX_CONNS_DAY,
@@ -1630,7 +1630,7 @@ public class TunnelConfig {
          "i2cp.leaseSetSecret", "i2cp.leaseSetType", "i2cp.leaseSetAuthType", "i2cp.leaseSetPrivKey",
         "i2cp.leaseSetEncType"
         };
-    /** Options specific to the http server tunnel. */
+    /** <p>Options specific to the http server tunnel. */
     private static final String[] _httpServerOpts = {
         I2PTunnelHTTPServer.OPT_POST_WINDOW,
         I2PTunnelHTTPServer.OPT_POST_BAN_TIME,
@@ -1641,16 +1641,16 @@ public class TunnelConfig {
         };
 
     /**
-     * Do NOT add these to noShoOpts, we must leave them in for HTTPClient, Connect, and SOCKS
+     * <p>Do NOT add these to noShoOpts, we must leave them in for HTTPClient, Connect, and SOCKS
      * so they will get migrated to MD5 / SHA256 digest authentication.
      */
     private static final String[] _otherProxyOpts = {
         "proxyUsername", "proxyPassword"
         };
 
-    /**  No show set. */
+    /**  <p>No show set. */
     static final Set<String> _noShowSet = new HashSet<>(128);
-    /**  Non proxy no show set. */
+    /**  <p>Non proxy no show set. */
     static final Set<String> _nonProxyNoShowSet = new HashSet<>(4);
     static {
         _noShowSet.addAll(Arrays.asList(_noShowOpts));
@@ -1664,7 +1664,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Writes the shared tunnel settings into the config.
+     * <p>Writes the shared tunnel settings into the config.
      *
      * @param config the tunnel's properties
      */
@@ -1734,7 +1734,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Update tunnel quantities for the provided config from this TunnelConfig.
+     * <p>Update tunnel quantities for the provided config from this TunnelConfig.
      *
      * @param config the properties to write into; a quantity is only set when it
      *               has been given a non-negative value
@@ -1767,7 +1767,7 @@ public class TunnelConfig {
     }
 
     /**
-     * Parse the args submitted in the custom options field.
+     * <p>Parse the args submitted in the custom options field.
      * <p>
      * Modified from {@link net.i2p.util.EepGet#parseAuthArgs}
      * Spaces or tabs separate args.

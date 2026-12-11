@@ -19,7 +19,7 @@ import net.i2p.router.transport.crypto.X25519KeyFactory;
 import org.junit.Test;
 
 /**
- * Pins that a failed Noise round scrubs the whole range it was working in, and
+ * <p>Pins that a failed Noise round scrubs the whole range it was working in, and
  * does not trade the failure it is cleaning up for an index exception of its own.
  * <p>
  * The four scrub calls passed a length where {@code Arrays.fill()} wants an end
@@ -36,7 +36,7 @@ import org.junit.Test;
 public class NoiseFailureScrubTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the fill pattern and the
      * sizes the assertions are built against.
      *
@@ -44,17 +44,17 @@ public class NoiseFailureScrubTest {
      */
     public NoiseFailureScrubTest() {}
 
-    /** Written everywhere before the round under test, so an unscrubbed byte stays visible. */
+    /** <p>Written everywhere before the round under test, so an unscrubbed byte stays visible. */
     private static final byte FILL = (byte) 0xaa;
 
-    /** Bytes of a SHA-256 digest, the length every Noise digest call is sized for. */
+    /** <p>Bytes of a SHA-256 digest, the length every Noise digest call is sized for. */
     private static final int DIGEST = 32;
 
-    /** Payload both handshake tests carry, long enough to need more room than is left. */
+    /** <p>Payload both handshake tests carry, long enough to need more room than is left. */
     private static final int PAYLOAD = 32;
 
     /**
-     * Reflects one of the two private digest helpers of {@link SymmetricState}
+     * <p>Reflects one of the two private digest helpers of {@link SymmetricState}
      * and calls it with data buffers that always fit and an output range that
      * always fits, so the only thing wrong with the call is that the round
      * failed. The digest is replaced first, because when the range itself does
@@ -94,7 +94,7 @@ public class NoiseFailureScrubTest {
     }
 
     /**
-     * A SHA-256 digest whose ranged digest call always fails, so the scrub
+     * <p>A SHA-256 digest whose ranged digest call always fails, so the scrub
      * handler is entered on its own terms rather than on whatever schedule the
      * registered provider has for rejecting a range. Everything else is left to
      * the JDK.
@@ -103,7 +103,7 @@ public class NoiseFailureScrubTest {
      */
     private static final class FailingDigest extends MessageDigest {
 
-        /** Names the algorithm the state expects of its digest. */
+        /** <p>Names the algorithm the state expects of its digest. */
         FailingDigest() {
             super("SHA-256");
         }
@@ -120,7 +120,7 @@ public class NoiseFailureScrubTest {
         }
 
         /**
-         * The failure both helpers catch.
+         * <p>The failure both helpers catch.
          *
          * @param buf unused, the call never writes
          * @param offset unused, the call never writes
@@ -143,7 +143,7 @@ public class NoiseFailureScrubTest {
     }
 
     /**
-     * Asserts that every byte of {@code [from, to)} was cleared and every byte
+     * <p>Asserts that every byte of {@code [from, to)} was cleared and every byte
      * outside it still holds the fill pattern, which is what a scrub sized to the
      * range the round owned looks like.
      *
@@ -162,7 +162,7 @@ public class NoiseFailureScrubTest {
     }
 
     /**
-     * A digest round that fails clears the range it was asked to write. At HEAD
+     * <p>A digest round that fails clears the range it was asked to write. At HEAD
      * it cleared nothing of the range: the end index was the length, so with the
      * offset at 40 and the length at 32 the pair was {@code (40, 32)} - inverted,
      * and {@code Arrays.fill()} answers an inverted range with
@@ -181,7 +181,7 @@ public class NoiseFailureScrubTest {
     }
 
     /**
-     * The HMAC path clears the same way. Its first digest call is the one that
+     * <p>The HMAC path clears the same way. Its first digest call is the one that
      * fails, and the handler must clear the HMAC range rather than leave the
      * half-written value, or an index exception, in its place.
      *
@@ -198,7 +198,7 @@ public class NoiseFailureScrubTest {
     }
 
     /**
-     * Alice and Bob on the SSU2 handshake pattern, with static keys on both
+     * <p>Alice and Bob on the SSU2 handshake pattern, with static keys on both
      * sides, as an SSU2 session request is built.
      *
      * @param xdh key factory to draw both static key pairs from, never null
@@ -223,7 +223,7 @@ public class NoiseFailureScrubTest {
     }
 
     /**
-     * A handshake write that cannot fit its message buffer fails, and everything
+     * <p>A handshake write that cannot fit its message buffer fails, and everything
      * from the message offset to the end of the buffer is cleared. At HEAD the
      * range was {@code (40, 60 - 40)} - inverted, so the handler threw
      * {@code IllegalArgumentException} out of the failure path and the caller saw
@@ -251,7 +251,7 @@ public class NoiseFailureScrubTest {
     }
 
     /**
-     * A handshake read whose payload does not fit fails, and everything from the
+     * <p>A handshake read whose payload does not fit fails, and everything from the
      * payload offset to the end of that buffer is cleared, so the plaintext the
      * cipher wrote before running out of room does not survive beside the bytes it
      * never reached. At HEAD the range was inverted the same way.

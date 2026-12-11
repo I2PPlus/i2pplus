@@ -38,7 +38,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Writes nested class documentation in HTML format.
+ * <p>Writes nested class documentation in HTML format.
  */
 public class NestedClassWriter extends AbstractMemberWriter {
 

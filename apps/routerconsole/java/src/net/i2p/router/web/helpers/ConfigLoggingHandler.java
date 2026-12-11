@@ -8,29 +8,29 @@ import net.i2p.router.web.FormHandler;
 import net.i2p.util.LogManager;
 
 /**
- * Handler to deal with form submissions from the logging config form and act
+ * <p>Handler to deal with form submissions from the logging config form and act
  * upon the values.
  */
 public class ConfigLoggingHandler extends FormHandler {
-    /** Handler for logging configuration form submissions. */
+    /** <p>Handler for logging configuration form submissions. */
     public ConfigLoggingHandler() {}
-    /** True if the form is to be saved. */
+    /** <p>True if the form is to be saved. */
     private boolean _shouldSave;
-    /** The log levels from the form. */
+    /** <p>The log levels from the form. */
     private String _levels;
-    /** The default log level from the form. */
+    /** <p>The default log level from the form. */
     private String _defaultLevel;
-    /** The record format from the form. */
+    /** <p>The record format from the form. */
     private String _recordFormat;
-    /** The date format from the form. */
+    /** <p>The date format from the form. */
     private String _dateFormat;
-    /** The log file size from the form. */
+    /** <p>The log file size from the form. */
     private String _fileSize;
-    /** The class of a new log. */
+    /** <p>The class of a new log. */
     private String _newLogClass;
-    /** The level of a new log. */
+    /** <p>The level of a new log. */
     private String _newLogLevel = "WARN";
-    /** True to compress the log files. */
+    /** <p>True to compress the log files. */
     private boolean _logCompress;
 
     @Override
@@ -43,14 +43,14 @@ public class ConfigLoggingHandler extends FormHandler {
     }
 
     /**
-     * Whether to save the configuration.
+     * <p>Whether to save the configuration.
      *
      * @param moo submitted form value; only its presence matters, the text is ignored
      */
     public void setShouldsave(String moo) { _shouldSave = true; }
 
     /**
-     * The log levels configuration string.
+     * <p>The log levels configuration string.
      *
      * @param levels submitted level string, trimmed, null if the field was empty
      */
@@ -58,7 +58,7 @@ public class ConfigLoggingHandler extends FormHandler {
         _levels = (levels != null ? levels.trim() : null);
     }
     /**
-     * The default log level.
+     * <p>The default log level.
      *
      * @param level submitted default level, trimmed, null if the field was empty
      */
@@ -66,7 +66,7 @@ public class ConfigLoggingHandler extends FormHandler {
         _defaultLevel = (level != null ? level.trim() : null);
     }
     /**
-     * The log record format.
+     * <p>The log record format.
      *
      * @param format submitted record format pattern, trimmed, null if the field was empty
      */
@@ -74,7 +74,7 @@ public class ConfigLoggingHandler extends FormHandler {
         _recordFormat = (format != null ? format.trim() : null);
     }
     /**
-     * The log date format pattern.
+     * <p>The log date format pattern.
      *
      * @param format submitted date format pattern, trimmed, null if the field was empty
      */
@@ -82,7 +82,7 @@ public class ConfigLoggingHandler extends FormHandler {
         _dateFormat = (format != null ? format.trim() : null);
     }
     /**
-     * The log file size limit.
+     * <p>The log file size limit.
      *
      * @param size submitted file size limit, trimmed, null if the field was empty
      */
@@ -91,7 +91,7 @@ public class ConfigLoggingHandler extends FormHandler {
     }
 
     /**
-     * Set whether to compress log files.
+     * <p>Set whether to compress log files.
      * @param foo the submitted value, ignored; compression is always enabled
      * @since 0.9.57
      */
@@ -100,7 +100,7 @@ public class ConfigLoggingHandler extends FormHandler {
     }
 
     /**
-     * Set a new class name for log level override.
+     * <p>Set a new class name for log level override.
      * @param s the class name
      * @since 0.8.1
      */
@@ -110,7 +110,7 @@ public class ConfigLoggingHandler extends FormHandler {
     }
 
     /**
-     * Set the log level for a new class override.
+     * <p>Set the log level for a new class override.
      * @param s the log level
      * @since 0.8.1
      */
@@ -120,7 +120,7 @@ public class ConfigLoggingHandler extends FormHandler {
     }
 
     /**
-     * The user made changes to the config and wants to save them, so
+     * <p>The user made changes to the config and wants to save them, so
      * lets go ahead and do so.
      */
     private void saveChanges() {

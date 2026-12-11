@@ -18,7 +18,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The counters written by the tunnel message distributors and receivers are
+ * <p>The counters written by the tunnel message distributors and receivers are
  * declared where those classes say they are.
  * <p>
  * Each of {@link InboundGatewayReceiver}, {@link OutboundReceiver},
@@ -37,7 +37,7 @@ import net.i2p.stat.StatManager;
  */
 public class TunnelDispatcherDistributorStatsTest {
 
-    /** Every counter name the distributors and receivers write. */
+    /** <p>Every counter name the distributors and receivers write. */
     private static final String[] WRITTEN = {
         "tunnel.inboundLookupSuccess",
         "tunnel.outboundLookupSuccess",
@@ -51,7 +51,7 @@ public class TunnelDispatcherDistributorStatsTest {
     };
 
     /**
-     * Test case carrying the distributor-counter registration cases. Every case
+     * <p>Test case carrying the distributor-counter registration cases. Every case
      * calls the dispatcher's static registration, so the instance holds no state
      * and needs no router.
      */
@@ -59,7 +59,7 @@ public class TunnelDispatcherDistributorStatsTest {
     }
 
     /**
-     * A manager holding the counters as the registration leaves them.
+     * <p>A manager holding the counters as the registration leaves them.
      *
      * @return a manager with the nine distributor counters registered
      */
@@ -70,7 +70,7 @@ public class TunnelDispatcherDistributorStatsTest {
     }
 
     /**
-     * Every name a write site uses is declared. This is the invariant the silent
+     * <p>Every name a write site uses is declared. This is the invariant the silent
      * drop breaks: an undeclared name reads as a stat that does not exist rather
      * than a measurement that was never taken.
      */
@@ -83,7 +83,7 @@ public class TunnelDispatcherDistributorStatsTest {
     }
 
     /**
-     * A write to a declared counter is counted, including the outcome markers,
+     * <p>A write to a declared counter is counted, including the outcome markers,
      * whose average is the hit ratio of the path they sit on.
      */
     @Test
@@ -99,7 +99,7 @@ public class TunnelDispatcherDistributorStatsTest {
     }
 
     /**
-     * The counters sit in the tunnel group and carry the periods the console
+     * <p>The counters sit in the tunnel group and carry the periods the console
      * graphs.
      */
     @Test
@@ -115,7 +115,7 @@ public class TunnelDispatcherDistributorStatsTest {
     }
 
     /**
-     * Every counter is declared through the required variant. The plain
+     * <p>Every counter is declared through the required variant. The plain
      * {@code createRateStat()} returns without creating anything unless
      * <code>stat.full</code> is set, and that property defaults to false, so a
      * plain declaration is the same silence under a different name.
@@ -131,7 +131,7 @@ public class TunnelDispatcherDistributorStatsTest {
     }
 
     /**
-     * Declaring twice keeps the first stat, so a second pass cannot discard the
+     * <p>Declaring twice keeps the first stat, so a second pass cannot discard the
      * samples the first one collected.
      */
     @Test

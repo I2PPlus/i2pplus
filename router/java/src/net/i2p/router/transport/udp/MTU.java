@@ -16,7 +16,7 @@ import net.i2p.util.SystemVersion;
 import java.io.Serializable;
 
 /**
- * The MTU for the network interface of an address.
+ * <p>The MTU for the network interface of an address.
  * Not available until Java 6 / Android API 9.
  * <p>
  * Public only for command line test.
@@ -26,14 +26,14 @@ import java.io.Serializable;
  */
 public class MTU {
 
-    /** False on Java 5, which has no MTU discovery. */
+    /** <p>False on Java 5, which has no MTU discovery. */
     private static final boolean HAS_MTU = SystemVersion.isJava6();
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private MTU() { /* no-op */ }
 
     /**
-     * The MTU for the socket interface, if available.
+     * <p>The MTU for the socket interface, if available.
      * Not available for Java 5.
      * <p>
      * Note that we don't return the value for the default interface if
@@ -187,7 +187,7 @@ public class MTU {
     }
 
     /**
-     * Rectify the MTU value to valid range and alignment.
+     * <p>Rectify the MTU value to valid range and alignment.
      *
      * @param isIPv6 true if IPv6
      * @param mtu the MTU value to rectify
@@ -210,7 +210,7 @@ public class MTU {
     }
 
     /**
-     * CLI test.
+     * <p>CLI test.
      *
      * @param args hostnames or IP addresses of interfaces to report MTU for;
      *             with no arguments, every local interface is reported
@@ -267,9 +267,9 @@ public class MTU {
         }
     }
 
-    /** Comparator for InetAddress by host address. */
+    /** <p>Comparator for InetAddress by host address. */
     private static class IAComparator implements Comparator<InetAddress>, Serializable {
-        /** Orders addresses by their host address. */
+        /** <p>Orders addresses by their host address. */
         private IAComparator() {}
         @Override
         public int compare(InetAddress l, InetAddress r) {

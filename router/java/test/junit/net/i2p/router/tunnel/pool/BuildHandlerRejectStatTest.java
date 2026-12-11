@@ -16,7 +16,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 
 /**
- * The rejection-reason counters for build requests we turn down. The name written
+ * <p>The rejection-reason counters for build requests we turn down. The name written
  * by handleReq() must be one BuildHandler registers: StatManager.addRateData()
  * drops writes to an unregistered name without a trace, so the earlier
  * "tunnel.reject." + response form counted nothing for its entire life while
@@ -26,7 +26,7 @@ import net.i2p.stat.StatManager;
  */
 public class BuildHandlerRejectStatTest {
 
-    /** Every reject code TunnelHistory defines. */
+    /** <p>Every reject code TunnelHistory defines. */
     private static final int[] ALL_CODES = {
         TunnelHistory.TUNNEL_REJECT_PROBABALISTIC_REJECT,
         TunnelHistory.TUNNEL_REJECT_TRANSIENT_OVERLOAD,
@@ -41,7 +41,7 @@ public class BuildHandlerRejectStatTest {
         return mgr;
     }
 
-    /** The invariant: any name rejectStatName() returns must be registered. */
+    /** <p>The invariant: any name rejectStatName() returns must be registered. */
     @Test
     public void testEveryMappedNameIsRegistered() {
         StatManager mgr = registeredStats();
@@ -55,7 +55,7 @@ public class BuildHandlerRejectStatTest {
     }
 
     /**
-     * The three codes handleReq() actually produces are counted. The
+     * <p>The three codes handleReq() actually produces are counted. The
      * probabilistic one comes from RouterThrottleImpl.acceptTunnelRequest(), so
      * it is easy to miss when reading handleReq() alone, and leaving it out
      * means the rejections the throttler is busiest making are the ones with no
@@ -72,7 +72,7 @@ public class BuildHandlerRejectStatTest {
     }
 
     /**
-     * A code with no stat maps to null rather than to a name nobody registered.
+     * <p>A code with no stat maps to null rather than to a name nobody registered.
      * Returning a plausible-looking unregistered name is the bug this guards.
      */
     @Test
@@ -85,7 +85,7 @@ public class BuildHandlerRejectStatTest {
     }
 
     /**
-     * The refactor artefact that made the old counters invisible was a numeric
+     * <p>The refactor artefact that made the old counters invisible was a numeric
      * suffix on the stat name. Forbid reintroducing it.
      */
     @Test
@@ -100,7 +100,7 @@ public class BuildHandlerRejectStatTest {
         }
     }
 
-    /** Three codes must not collapse onto one counter. */
+    /** <p>Three codes must not collapse onto one counter. */
     @Test
     public void testNamesAreDistinct() {
         Set<String> names = new HashSet<>();
@@ -112,7 +112,7 @@ public class BuildHandlerRejectStatTest {
         assertEquals(3, names.size());
     }
 
-    /** Writing through the mapped name must actually move a counter. */
+    /** <p>Writing through the mapped name must actually move a counter. */
     @Test
     public void testWriteLandsInRegisteredStat() {
         StatManager mgr = registeredStats();
@@ -121,7 +121,7 @@ public class BuildHandlerRejectStatTest {
         assertEquals(1, mgr.getRate(name).getLifetimeEventCount());
     }
 
-    /** Writing an unmapped name is a silent no-op - the failure mode being fixed. */
+    /** <p>Writing an unmapped name is a silent no-op - the failure mode being fixed. */
     @Test
     public void testUnregisteredNameIsSilentlyDropped() {
         StatManager mgr = registeredStats();

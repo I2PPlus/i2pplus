@@ -21,13 +21,13 @@ import net.i2p.update.*;
  * This does not do any checking, that is handled by the NewsFetcher.
  */
 class UpdateHandler implements Updater {
-    /** The router context for configuration access. */
+    /** <p>The router context for configuration access. */
     protected final RouterContext _context;
-    /** The update manager for coordinating updates. */
+    /** <p>The update manager for coordinating updates. */
     protected final ConsoleUpdateManager _mgr;
 
     /**
-     * Stores the context and the manager that owns the update runner.
+     * <p>Stores the context and the manager that owns the update runner.
      * @param ctx router context used to read the proxy setting and to run the download
      * @param mgr update manager that owns the runner and receives progress notifications
      */
@@ -37,7 +37,7 @@ class UpdateHandler implements Updater {
     }
 
     /**
-     * Start a download and return a handle to the download task.
+     * <p>Start a download and return a handle to the download task.
      * Should not block.
      *
      * @param id plugin name or ignored

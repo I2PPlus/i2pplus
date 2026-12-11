@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests DestTracker integration of AccessCounter + Threshold.
+ * <p>Tests DestTracker integration of AccessCounter + Threshold.
  *
  * @since 0.9.70+
  */

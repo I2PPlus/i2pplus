@@ -159,7 +159,7 @@ public class MLKEMTest {
     }
 
     /**
-     * FIPS 203 decapsulation uses implicit rejection, so a tampered ciphertext
+     * <p>FIPS 203 decapsulation uses implicit rejection, so a tampered ciphertext
      * must not raise: it yields a different 32 byte key instead. Callers that
      * need authentication must compare the key, not catch an exception.
      *
@@ -180,7 +180,7 @@ public class MLKEMTest {
     }
 
     /**
-     * Implicit rejection is deterministic: the same rejected ciphertext against
+     * <p>Implicit rejection is deterministic: the same rejected ciphertext against
      * the same decapsulation key always yields the same pseudorandom key, so a
      * peer that retries cannot learn anything new from the failure.
      *
@@ -199,7 +199,7 @@ public class MLKEMTest {
     }
 
     /**
-     * Every bit of the ciphertext feeds the rejection key, so two different
+     * <p>Every bit of the ciphertext feeds the rejection key, so two different
      * corruptions of the same ciphertext are rejected to different values.
      *
      * @throws GeneralSecurityException not expected; the ML-KEM1024 type is supported, and
@@ -219,7 +219,7 @@ public class MLKEMTest {
     }
 
     /**
-     * A ciphertext from a different key pair is also rejected silently rather
+     * <p>A ciphertext from a different key pair is also rejected silently rather
      * than raising, so a peer cannot distinguish a wrong key from a bad
      * ciphertext by the exception it gets back.
      *

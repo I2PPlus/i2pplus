@@ -20,32 +20,32 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 
 /**
- * EdDSA signature engine implementing the Java Signature API.
+ * <p>EdDSA signature engine implementing the Java Signature API.
  * Supports both standard streaming and one-shot operation modes for efficiency.
  *
  * @since 0.9.15
  */
 public class EdDSAEngine extends Signature {
-    /** The signature algorithm name. */
+    /** <p>The signature algorithm name. */
     public static final String SIGNATURE_ALGORITHM = "NONEwithEdDSA";
 
-    /** The message digest used for signing/verification. */
+    /** <p>The message digest used for signing/verification. */
     protected MessageDigest digest;
-    /** Collects the data to be signed. */
+    /** <p>Collects the data to be signed. */
     private ByteArrayOutputStream baos;
-    /** The key used to sign or verify. */
+    /** <p>The key used to sign or verify. */
     private EdDSAKey key;
-    /** True when the data is given in one call. */
+    /** <p>True when the data is given in one call. */
     private boolean oneShotMode;
-    /** The data given in one call. */
+    /** <p>The data given in one call. */
     private byte[] oneShotBytes;
-    /** Offset in the one call data. */
+    /** <p>Offset in the one call data. */
     private int oneShotOffset;
-    /** Length of the one call data. */
+    /** <p>Length of the one call data. */
     private int oneShotLength;
 
     /**
-     * To efficiently sign or verify data in one shot, pass this to setParameters()
+     * <p>To efficiently sign or verify data in one shot, pass this to setParameters()
      * after initSign() or initVerify() but BEFORE THE FIRST AND ONLY
      * update(data) or update(data, off, len). The data reference will be saved
      * and then used in sign() or verify() without copying the data.
@@ -55,11 +55,11 @@ public class EdDSAEngine extends Signature {
      */
     public static final AlgorithmParameterSpec ONE_SHOT_MODE = new OneShotSpec();
 
-    /** Encoder of big integers in little endian. */
+    /** <p>Encoder of big integers in little endian. */
     private static final BigIntegerLittleEndianEncoding _ble = new BigIntegerLittleEndianEncoding();
 
     /**
-     * {@link EdDSABlinding#ORDER} as 32 little-endian bytes, so that the
+     * <p>{@link EdDSABlinding#ORDER} as 32 little-endian bytes, so that the
      * RFC 8032 range check on S can be done by subtraction instead of building
      * a BigInteger. Verified against {@code BigInteger.compareTo()}.
      */
@@ -75,7 +75,7 @@ public class EdDSAEngine extends Signature {
     };
 
     /**
-     * Reusable buffer for the S half of a signature, to avoid allocating a
+     * <p>Reusable buffer for the S half of a signature, to avoid allocating a
      * fresh array for every verification. Only valid within one call, and
      * never retained by any callee. Like the digest, baos and oneShotBytes
      * state this class already keeps, it assumes the instance is used by one
@@ -84,21 +84,21 @@ public class EdDSAEngine extends Signature {
      */
     private byte[] sBuf;
 
-    /** Parameter spec carrying the one call data. */
+    /** <p>Parameter spec carrying the one call data. */
     private static class OneShotSpec implements AlgorithmParameterSpec {
-        /** A marker spec for a signature made without a context. */
+        /** <p>A marker spec for a signature made without a context. */
         private OneShotSpec() {}
     }
 
     /**
-     * No specific EdDSA-internal hash requested, allows any EdDSA key.
+     * <p>No specific EdDSA-internal hash requested, allows any EdDSA key.
      */
     public EdDSAEngine() {
         super(SIGNATURE_ALGORITHM);
     }
 
     /**
-     * Specific EdDSA-internal hash requested, only matching keys will be allowed.
+     * <p>Specific EdDSA-internal hash requested, only matching keys will be allowed.
      *
      * @param digest the hash algorithm that keys must have to sign or verify.
      */
@@ -108,7 +108,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Reset the signer and verifier state.
+     * <p>Reset the signer and verifier state.
      *
      * @since 0.9.25
      */
@@ -141,7 +141,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Initialize the digest for signing.
+     * <p>Initialize the digest for signing.
      *
      * @param privKey the private key
      */
@@ -182,7 +182,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Update the signature with one byte.
+     * <p>Update the signature with one byte.
      *
      * @throws SignatureException if in one-shot mode
      */
@@ -194,7 +194,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Update the signature with the given bytes.
+     * <p>Update the signature with the given bytes.
      *
      * @throws SignatureException if one-shot rules are violated
      */
@@ -225,7 +225,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Signs the collected data.
+     * <p>Signs the collected data.
      *
      * @return the signature bytes
      * @throws SignatureException if the signing fails
@@ -286,7 +286,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Checks the signature of the collected data.
+     * <p>Checks the signature of the collected data.
      *
      * @param sigBytes the signature to check
      * @return true if the signature is valid
@@ -348,7 +348,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Is the 32 byte little-endian value in {@code s} strictly less than
+     * <p>Is the 32 byte little-endian value in {@code s} strictly less than
      * {@link EdDSABlinding#ORDER}?
      * <p>
      * Equivalent to {@code _ble.toBigInteger(s).compareTo(EdDSABlinding.ORDER) < 0}
@@ -375,7 +375,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * To efficiently sign all the data in one shot, if it is available,
+     * <p>To efficiently sign all the data in one shot, if it is available,
      * use this method, which will avoid copying the data.
      * <p>
      * Same as:
@@ -396,7 +396,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * To efficiently sign all the data in one shot, if it is available,
+     * <p>To efficiently sign all the data in one shot, if it is available,
      * use this method, which will avoid copying the data.
      * <p>
      * Same as:
@@ -421,7 +421,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * To efficiently verify all the data in one shot, if it is available,
+     * <p>To efficiently verify all the data in one shot, if it is available,
      * use this method, which will avoid copying the data.
      * <p>
      * Same as:
@@ -443,7 +443,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * To efficiently verify all the data in one shot, if it is available,
+     * <p>To efficiently verify all the data in one shot, if it is available,
      * use this method, which will avoid copying the data.
      * <p>
      * Same as:
@@ -467,7 +467,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * To efficiently verify all the data in one shot, if it is available,
+     * <p>To efficiently verify all the data in one shot, if it is available,
      * use this method, which will avoid copying the data.
      * <p>
      * Same as:
@@ -491,7 +491,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * To efficiently verify all the data in one shot, if it is available,
+     * <p>To efficiently verify all the data in one shot, if it is available,
      * use this method, which will avoid copying the data.
      * <p>
      * Same as:
@@ -519,7 +519,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Only the one-shot mode parameter specification is supported.
+     * <p>Only the one-shot mode parameter specification is supported.
      *
      * @throws InvalidAlgorithmParameterException if spec is ONE_SHOT_MODE and update() already called
      * @see #ONE_SHOT_MODE
@@ -536,7 +536,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Deprecated and unsupported.
+     * <p>Deprecated and unsupported.
      *
      * @deprecated replaced with <a href="#engineSetParameter(java.security.spec.AlgorithmParameterSpec)">this</a>
      */
@@ -547,7 +547,7 @@ public class EdDSAEngine extends Signature {
     }
 
     /**
-     * Parameter retrieval; unsupported, always throws.
+     * <p>Parameter retrieval; unsupported, always throws.
      *
      * @return nothing, always throws
      * @deprecated

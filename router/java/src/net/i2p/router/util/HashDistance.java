@@ -13,7 +13,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 
 /**
- * Utility for calculating XOR distance between router hashes.
+ * <p>Utility for calculating XOR distance between router hashes.
  * <p>
  * Computes the XOR distance between two router hashes by
  * performing a bitwise XOR operation on the hash data.
@@ -29,11 +29,11 @@ import net.i2p.data.Hash;
  */
 public class HashDistance {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private HashDistance() {}
 
     /**
-     * Compute XOR distance between two hashes.
+     * <p>Compute XOR distance between two hashes.
      * Allocates a BigInteger. For comparison-only use cases,
      * prefer {@link #compare(Hash, Hash, Hash, Hash)}.
      * @param targetKey one of the two hashes whose XOR distance is wanted
@@ -47,7 +47,7 @@ public class HashDistance {
     }
 
     /**
-     * Compare two XOR distances without allocating BigInteger.
+     * <p>Compare two XOR distances without allocating BigInteger.
      * Returns negative, zero, or positive as dist(a,b) &lt; = &gt; dist(c,d).
      *
      * @param a the first hash of the left-hand pair

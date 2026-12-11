@@ -10,7 +10,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.I2PSession;
 
 /**
- * What the retransmit pass says about a packet it puts back on the wire.
+ * <p>What the retransmit pass says about a packet it puts back on the wire.
  *
  * <p>The line ran "Resending packet" at the point the packet is only queued -
  * {@code PacketQueue} has written nothing when {@code enqueue()} returns - and
@@ -25,17 +25,17 @@ import net.i2p.client.I2PSession;
 public class ConnectionResendLineTest {
 
     /**
-     * Runs the cases. The helpers under test are static and take the connection
+     * <p>Runs the cases. The helpers under test are static and take the connection
      * label as an argument, so no connection is needed.
      */
     public ConnectionResendLineTest() {
     }
 
-    /** The connection prefix every line leads with. */
+    /** <p>The connection prefix every line leads with. */
     private static final String LABEL = "From: [aaaaaa] * To: [by7luzwh]";
 
     /**
-     * A packet with something in its own description, so the dump is visible.
+     * <p>A packet with something in its own description, so the dump is visible.
      *
      * @param sends sends already made, as {@code PacketQueue} counts them
      * @param sequence the sequence number to carry
@@ -50,7 +50,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * The line says the packet was queued for another send - an enqueue is not a
+     * <p>The line says the packet was queued for another send - an enqueue is not a
      * send, and the old wording claimed one had happened.
      */
     @Test
@@ -62,7 +62,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * The count is labelled as the sends that came before this one. The value is
+     * <p>The count is labelled as the sends that came before this one. The value is
      * read before {@code PacketQueue} increments it on the actual write, so
      * "Sends so far" reported a send that has not happened yet.
      */
@@ -74,7 +74,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * The line names the connection it belongs to and the packet's sequence, so
+     * <p>The line names the connection it belongs to and the packet's sequence, so
      * a reader can tie the resend to one peer and one packet.
      */
     @Test
@@ -85,7 +85,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * Only the first resend of a packet carries its full dump - the later ones
+     * <p>Only the first resend of a packet carries its full dump - the later ones
      * repeat nine lines of unchanged flags.
      */
     @Test
@@ -99,7 +99,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * A queue that refuses the packet says so in the same shape, so the two read
+     * <p>A queue that refuses the packet says so in the same shape, so the two read
      * together, and still carries the dump.
      */
     @Test
@@ -112,7 +112,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * A resend held for pacing is reported too - the paced path was silent, so a
+     * <p>A resend held for pacing is reported too - the paced path was silent, so a
      * reader could not tell it from a packet the router gave up on - and the hold
      * is a duration with its unit, not a bare count of milliseconds.
      */
@@ -126,7 +126,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * A sub-second hold is not rounded away to "0s" by hand-rolled arithmetic,
+     * <p>A sub-second hold is not rounded away to "0s" by hand-rolled arithmetic,
      * and a multi-second one is not printed as a pile of milliseconds - the house
      * formatter picks the unit.
      */
@@ -141,7 +141,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * A resend row is a throttled tally, so the repeat count rides it as well.
+     * <p>A resend row is a throttled tally, so the repeat count rides it as well.
      * With a real connection label and that tail, the head and the measurement
      * line both stay inside the guide's width - the packet dump is the packet's
      * own report and is not this row's to size.
@@ -164,7 +164,7 @@ public class ConnectionResendLineTest {
     }
 
     /**
-     * Every line carries exactly one arrow, pointing at what the router did, with
+     * <p>Every line carries exactly one arrow, pointing at what the router did, with
      * the measurements after it as segments.
      */
     @Test

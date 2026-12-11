@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.junit.Test;
 
 /**
- * Decisions behind the I2PControl API password form.
+ * <p>Decisions behind the I2PControl API password form.
  * <p>
  * The form had no token and, while the shipped default password was in place,
  * it hid the current-password field and the handler substituted the default for
@@ -27,13 +27,13 @@ import org.junit.Test;
  */
 public class PasswordFormDecisionTest {
 
-    /** The time the nonce cases are judged at. */
+    /** <p>The time the nonce cases are judged at. */
     private static final long NOW = 1_700_000_000_000L;
 
-    /** Runs the field checks; it holds no state. */
+    /** <p>Runs the field checks; it holds no state. */
     public PasswordFormDecisionTest() {}
 
-    /** A submission with no current password is refused, not defaulted. */
+    /** <p>A submission with no current password is refused, not defaulted. */
     @Test
     public void missingCurrentPasswordIsRefused() {
         assertNotNull(JSONRPC2Servlet.passwordFormError(null, "new", "new"));
@@ -41,14 +41,14 @@ public class PasswordFormDecisionTest {
         assertNotNull(JSONRPC2Servlet.passwordFormError("   ", "new", "new"));
     }
 
-    /** A submission with the current password and two matching new ones passes. */
+    /** <p>A submission with the current password and two matching new ones passes. */
     @Test
     public void completeSubmissionIsAccepted() {
         assertNull(JSONRPC2Servlet.passwordFormError("itoopie", "new", "new"));
         assertNull(JSONRPC2Servlet.passwordFormError(" itoopie ", " new ", " new "));
     }
 
-    /** The new-password checks keep the messages the page already showed. */
+    /** <p>The new-password checks keep the messages the page already showed. */
     @Test
     public void newPasswordFieldsStillChecked() {
         assertEquals("Please fill in both fields&hellip;",
@@ -61,7 +61,7 @@ public class PasswordFormDecisionTest {
                      JSONRPC2Servlet.passwordFormError("itoopie", "one", "two"));
     }
 
-    /** A submission with no token at all - what a foreign form sends - is refused. */
+    /** <p>A submission with no token at all - what a foreign form sends - is refused. */
     @Test
     public void absentTokenIsRefused() {
         Map<String, Long> nonces = new ConcurrentHashMap<String, Long>();
@@ -70,7 +70,7 @@ public class PasswordFormDecisionTest {
         assertFalse(JSONRPC2Servlet.nonceMatches(nonces, "", NOW));
     }
 
-    /** A token the store handed out is accepted once and consumed. */
+    /** <p>A token the store handed out is accepted once and consumed. */
     @Test
     public void tokenIsSingleUse() {
         Map<String, Long> nonces = new ConcurrentHashMap<String, Long>();
@@ -80,7 +80,7 @@ public class PasswordFormDecisionTest {
                     JSONRPC2Servlet.nonceMatches(nonces, "token", NOW));
     }
 
-    /** A token from a page the browser left open past its lifetime is refused. */
+    /** <p>A token from a page the browser left open past its lifetime is refused. */
     @Test
     public void expiredTokenIsRefused() {
         Map<String, Long> nonces = new ConcurrentHashMap<String, Long>();
@@ -88,7 +88,7 @@ public class PasswordFormDecisionTest {
         assertFalse(JSONRPC2Servlet.nonceMatches(nonces, "token", NOW));
     }
 
-    /** A token the store never handed out - a guessed one - is refused. */
+    /** <p>A token the store never handed out - a guessed one - is refused. */
     @Test
     public void unknownTokenIsRefused() {
         Map<String, Long> nonces = new ConcurrentHashMap<String, Long>();

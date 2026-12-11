@@ -1,18 +1,18 @@
 package org.bouncycastle.pqc.crypto.mlkem;
 
 /**
- * Extractor for ML-KEM private key operations.
+ * <p>Extractor for ML-KEM private key operations.
  * Provides functionality to extract shared secrets from encapsulated data using private keys.
  */
 public class MLKEMExtractor
 {
-    /** The private key decapsulating the secret. */
+    /** <p>The private key decapsulating the secret. */
     private final MLKEMPrivateKeyParameters privateKey;
-    /** The ML-KEM engine doing the work. */
+    /** <p>The ML-KEM engine doing the work. */
     private final MLKEMEngine engine;
 
     /**
-     * Creates a new MLKEMExtractor instance.
+     * <p>Creates a new MLKEMExtractor instance.
      *
      * @param privateKey the private key to use for decapsulation
      */
@@ -28,7 +28,7 @@ public class MLKEMExtractor
     }
 
     /**
-     * Extract the shared secret from the encapsulated data.
+     * <p>Extract the shared secret from the encapsulated data.
      *
      * @param encapsulation the encapsulated data
      * @return the shared secret
@@ -39,7 +39,7 @@ public class MLKEMExtractor
     }
 
     /**
-     * Get the encapsulation length.
+     * <p>Get the encapsulation length.
      *
      * @return the encapsulation length in bytes
      */

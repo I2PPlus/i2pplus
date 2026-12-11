@@ -29,86 +29,86 @@ import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 /**
- * Defines the message a router sends to another router to search for a
+ * <p>Defines the message a router sends to another router to search for a
  * key in the network database.
  *
  */
 public class DatabaseLookupMessage extends FastI2NPMessageImpl {
-    /** Logger for the lookup messages. */
+    /** <p>Logger for the lookup messages. */
     private final static Log _log = new Log(DatabaseLookupMessage.class);
     /**
-     * The I2NP message type number identifying a database lookup.
+     * <p>The I2NP message type number identifying a database lookup.
      */
     public final static int MESSAGE_TYPE = 2;
-    /** The hash being looked up. */
+    /** <p>The hash being looked up. */
     private Hash _key;
-    /** The hash of the requester. */
+    /** <p>The hash of the requester. */
     private Hash _fromHash;
-    /** Tunnel id to reply through. */
+    /** <p>Tunnel id to reply through. */
     private TunnelId _replyTunnel;
-    /** This must be kept as a list to preserve the order and not break the checksum. */
+    /** <p>This must be kept as a list to preserve the order and not break the checksum. */
     private List<Hash> _dontIncludePeers;
-    /** Key to encrypt the reply with. */
+    /** <p>Key to encrypt the reply with. */
     private SessionKey _replyKey;
-    /** Tag identifying the reply. */
+    /** <p>Tag identifying the reply. */
     private SessionTag _replyTag;
-    /** Ratchet tag identifying the reply. */
+    /** <p>Ratchet tag identifying the reply. */
     private RatchetSessionTag _ratchetReplyTag;
-    /** Ratchet key to encrypt the reply to. */
+    /** <p>Ratchet key to encrypt the reply to. */
     private PublicKey _ratchetPubKey;
-    /** The record type the requester wants. */
+    /** <p>The record type the requester wants. */
     private Type _type;
 
     /**
-     * Whether a reply session may use ECIES X25519 keys, not just ElGamal.
+     * <p>Whether a reply session may use ECIES X25519 keys, not just ElGamal.
      */
     public static final boolean USE_ECIES_FF = true;
 
-    /** Insanely big. Not much more than 1500 will fit in a message.
+    /** <p>Insanely big. Not much more than 1500 will fit in a message.
         Have to prevent a huge alloc on rcv of a malicious msg though. */
     private static final int MAX_NUM_PEERS = 512;
 
-    /** Flag that the reply goes through a tunnel. */
+    /** <p>Flag that the reply goes through a tunnel. */
     private static final byte FLAG_TUNNEL = 0x01;
-    /** Flag that the reply is encrypted, unknown to old routers. */
+    /** <p>Flag that the reply is encrypted, unknown to old routers. */
     private static final byte FLAG_ENCRYPT = 0x02;
-    /** Mask of the record type bits. */
+    /** <p>Mask of the record type bits. */
     private static final byte FLAG_TYPE_MASK = 0x0c;
-    /** Type bits asking for any record. */
+    /** <p>Type bits asking for any record. */
     private static final byte FLAG_TYPE_ANY = 0;
-    /** Type bits asking for a lease set. */
+    /** <p>Type bits asking for a lease set. */
     private static final byte FLAG_TYPE_LS = 0x04;
-    /** Type bits asking for a router info. */
+    /** <p>Type bits asking for a router info. */
     private static final byte FLAG_TYPE_RI = 0x08;
-    /** Type bits asking for an exploratory search. */
+    /** <p>Type bits asking for an exploratory search. */
     private static final byte FLAG_TYPE_EXPL = 0x0c;
-    /** Flag that the reply uses a ratchet key, 0.9.46 or newer. */
+    /** <p>Flag that the reply uses a ratchet key, 0.9.46 or newer. */
     private static final byte FLAG_RATCHET = 0x10;
 
-    /** Database lookup type enumeration. @since 0.9.16. */
+    /** <p>Database lookup type enumeration. @since 0.9.16. */
     public enum Type {
-        /** Default - LS or RI. */
+        /** <p>Default - LS or RI. */
         ANY,
-        /** Lease set only - reply with the matching lease set. */
+        /** <p>Lease set only - reply with the matching lease set. */
         LS,
-        /** Router info only - reply with the matching router info. */
+        /** <p>Router info only - reply with the matching router info. */
         RI,
-        /** Exploratory - return closest non-floodfill router infos. */
+        /** <p>Exploratory - return closest non-floodfill router infos. */
         EXPL
     }
 
 
     /**
-     * It's not supported until 0.9.7, but as of
+     * <p>It's not supported until 0.9.7, but as of
      * 0.9.6 we can specify the bit in the flags without
      * the receiver rejecting the whole message as invalid.
      */
     private static final String MIN_ENCRYPTION_VERSION = "0.9.7";
-    /** Oldest version understanding ratchet replies. */
+    /** <p>Oldest version understanding ratchet replies. */
     private static final String MIN_RATCHET_VERSION = "0.9.46";
 
     /**
-     * Creates a database lookup message for the given context.
+     * <p>Creates a database lookup message for the given context.
      * @param context the application context the message is created for
      */
     public DatabaseLookupMessage(I2PAppContext context) {
@@ -116,7 +116,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Lookup message for the given context.
+     * <p>Lookup message for the given context.
      *
      * @param context the application context the message is created for
      * @param locallyCreated ignored; this constructor always behaves the same
@@ -127,13 +127,13 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Defines the key being searched for.
+     * <p>Defines the key being searched for.
      * @return the search key
      */
     public Hash getSearchKey() { return _key; }
 
     /**
-     * Assigns the key being searched for.
+     * <p>Assigns the key being searched for.
      *
      * @param key the key to look up, which may be set only once
      * @throws IllegalStateException if key previously set, to protect saved checksum
@@ -145,7 +145,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Defines the type of data being searched for.
+     * <p>Defines the type of data being searched for.
      * Default ANY.
      *
      * @return non-null
@@ -154,7 +154,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     public Type getSearchType() { return _type; }
 
     /**
-     * Defines the type of data being searched for.
+     * <p>Defines the type of data being searched for.
      * Default ANY.
      * Must be ANY for queried routers 0.9.5 or lower, but there are few if
      * any floodfills that old left, so not even worth checking.
@@ -169,14 +169,14 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Contains the router who requested this lookup.
+     * <p>Contains the router who requested this lookup.
      *
      * @return the hash of the router that requested this lookup
      */
     public Hash getFrom() { return _fromHash; }
 
     /**
-     * Assigns the router who requested this lookup.
+     * <p>Assigns the router who requested this lookup.
      *
      * @param from the requesting router, recorded once so a reply can be routed back to it
      * @throws IllegalStateException if from previously set, to protect saved checksum
@@ -188,14 +188,14 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Contains the tunnel ID a reply should be sent to.
+     * <p>Contains the tunnel ID a reply should be sent to.
      *
      * @return the reply tunnel
      */
     public TunnelId getReplyTunnel() { return _replyTunnel; }
 
     /**
-     * Assigns the tunnel a reply should be sent to.
+     * <p>Assigns the tunnel a reply should be sent to.
      *
      * @param replyTunnel the tunnel any reply to this lookup should be sent through
      * @throws IllegalStateException if tunnel previously set, to protect saved checksum
@@ -207,7 +207,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Does this router support encrypted replies?
+     * <p>Does this router support encrypted replies?
      *
      * @param to null OK returns true as of 0.9.69
      * @return true if the router is new enough and its public key type can encrypt replies
@@ -227,7 +227,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Does this router support ratchet replies?
+     * <p>Does this router support ratchet replies?
      *
      * @param to null OK returns true as of 0.9.69
      * @return true if the router is new enough and its public key type supports ratchets
@@ -249,7 +249,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The included session key or null if unset.
+     * <p>The included session key or null if unset.
      * If non-null, either {@link #getReplyTag()} or getRatchetReplyTag() is non-null.
      *
      * @return the reply key
@@ -258,7 +258,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     public SessionKey getReplyKey() { return _replyKey; }
 
     /**
-     * The included session tag or null if unset.
+     * <p>The included session tag or null if unset.
      *
      * @return the reply tag
      * @since 0.9.7
@@ -266,7 +266,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     public SessionTag getReplyTag() { return _replyTag; }
 
     /**
-     * Only worthwhile if sending reply via tunnel.
+     * <p>Only worthwhile if sending reply via tunnel.
      *
      * @param encryptKey non-null
      * @param encryptTag non-null
@@ -282,7 +282,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The included session tag or null if unset.
+     * <p>The included session tag or null if unset.
      *
      * @return the ratchet reply tag
      * @since 0.9.46
@@ -290,7 +290,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     public RatchetSessionTag getRatchetReplyTag() { return _ratchetReplyTag; }
 
     /**
-     * Sets the reply session for ratchet encryption; only once per message.
+     * <p>Sets the reply session for ratchet encryption; only once per message.
      *
      * @param encryptKey non-null
      * @param encryptTag non-null
@@ -306,7 +306,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The included session key or null if unset.
+     * <p>The included session key or null if unset.
      * Preliminary, not fully supported, see proposal 154.
      *
      * @return the ratchet public key
@@ -315,7 +315,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     public PublicKey getRatchetPublicKey() { return _ratchetPubKey; }
 
     /**
-     * Sets the reply session's ratchet public key.
+     * <p>Sets the reply session's ratchet public key.
      * Preliminary, not fully supported, see proposal 154.
      *
      * @param pubKey non-null
@@ -327,7 +327,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Collection of peers that a lookup reply should NOT include.
+     * <p>Collection of peers that a lookup reply should NOT include.
      * WARNING - returns a copy.
      *
      * @return Set of Hash objects, each of which is the H(routerIdentity) to skip, or null
@@ -339,7 +339,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Replace the dontInclude set with this set.
+     * <p>Replace the dontInclude set with this set.
      * WARNING - makes a copy.
      * Invalidates the checksum.
      *
@@ -354,7 +354,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Add to the set.
+     * <p>Add to the set.
      * Invalidates the checksum.
      *
      * @param peer non-null
@@ -370,7 +370,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Add to the set.
+     * <p>Add to the set.
      * Invalidates the checksum.
      *
      * @param peers non-null
@@ -389,7 +389,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Reads the message fields from the byte array.
+     * <p>Reads the message fields from the byte array.
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         if (type != MESSAGE_TYPE) throw new I2NPMessageException("Message type is incorrect for this message");
@@ -498,7 +498,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Calculates the length of the message body.
+     * <p>Calculates the length of the message body.
      */
     protected int calculateWrittenLength() {
         int totalLength = 0;
@@ -524,7 +524,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Writes the message body to the output array, returning the new index.
+     * <p>Writes the message body to the output array, returning the new index.
      */
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
         if (_key == null) throw new I2NPMessageException("Key being searched for not specified");
@@ -602,14 +602,14 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The message type.
+     * <p>The message type.
      *
      * @return the DatabaseLookupMessage message type constant
      */
     public int getType() { return MESSAGE_TYPE; }
 
     /**
-     * Hash code calculated from the message fields.
+     * <p>Hash code calculated from the message fields.
      *
      * @return the hash code
      */
@@ -622,7 +622,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Compares this message to another for equality of all fields.
+     * <p>Compares this message to another for equality of all fields.
      */
     @Override
     public boolean equals(Object object) {
@@ -638,7 +638,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * String form of the message, suitable for debugging. The INFO form masks
+     * <p>String form of the message, suitable for debugging. The INFO form masks
      * every hash to the house truncation and carries no key material; the full
      * keys are DEBUG-only, as in {@link BuildRequestRecord#toKeyString()}.
      */
@@ -670,7 +670,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The search key as the house truncation - 8 base32 characters for a lease
+     * <p>The search key as the house truncation - 8 base32 characters for a lease
      * set, 6 base64 for anything else - bracketed so the console links it.
      *
      * @param type what is being searched for, deciding the encoding used
@@ -683,7 +683,7 @@ public class DatabaseLookupMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Key material for lookup interop debugging only.
+     * <p>Key material for lookup interop debugging only.
      * Never log this at INFO or above.
      * Starts with a newline and an asterisk for multi-line log entries.
      *

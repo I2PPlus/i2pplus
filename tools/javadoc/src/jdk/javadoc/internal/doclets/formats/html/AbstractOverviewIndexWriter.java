@@ -36,18 +36,18 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.RawHtml;
 
 /**
- * Abstract class to generate the top-level "overview" files.
+ * <p>Abstract class to generate the top-level "overview" files.
  */
 public abstract class AbstractOverviewIndexWriter extends HtmlDocletWriter {
 
       /**
-       * The page title, built by {@link #addConfigurationTitle()} so that it can
+       * <p>The page title, built by {@link #addConfigurationTitle()} so that it can
        * be displayed in the navigation bar rather than at the head of the content.
        */
       private Content pageTitle;
 
       /**
-       * Constructs the AbstractOverviewIndexWriter.
+       * <p>Constructs the AbstractOverviewIndexWriter.
      *
      * @param configuration  The current configuration
      * @param filename Name of the module index file to be generated.
@@ -58,17 +58,17 @@ public abstract class AbstractOverviewIndexWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return the page description, for the {@code <meta>} element}
+     * <p>{@return the page description, for the {@code <meta>} element}
      */
     protected abstract String getDescription();
 
     /**
-     * {@return the title for the page}
+     * <p>{@return the title for the page}
      */
     protected abstract String getTitleKey();
 
     /**
-     * Adds the overview summary comment for this documentation. Add one line
+     * <p>Adds the overview summary comment for this documentation. Add one line
      * summary at the top of the page and generate a link to the description,
      * which is added at the end of this page.
      *
@@ -81,7 +81,7 @@ protected void addOverviewHeader(Content target) {
         }
 
     /**
-     * Adds the overview comment as provided in the file specified by the
+     * <p>Adds the overview comment as provided in the file specified by the
      * "-overview" option on the command line.
      *
      * @param content the content to which the overview comment will be added
@@ -93,7 +93,7 @@ protected void addOverviewHeader(Content target) {
     }
 
     /**
-     * Adds the block tags provided in the file specified by the "-overview" option.
+     * <p>Adds the block tags provided in the file specified by the "-overview" option.
      *
      * @param content the content to which the tags will be added
      */
@@ -127,14 +127,14 @@ protected void addOverviewHeader(Content target) {
     }
 
     /**
-     * Adds the index to the documentation.
+     * <p>Adds the index to the documentation.
      *
      * @param target the content to which the packages/modules list will be added
      */
     protected abstract void addIndex(Content target);
 
     /**
-     * Adds the doctitle to the documentation, if it is specified on the command line.
+     * <p>Adds the doctitle to the documentation, if it is specified on the command line.
      *
      * @param target the content to which the title will be added
      */

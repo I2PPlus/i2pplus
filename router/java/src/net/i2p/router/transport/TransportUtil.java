@@ -18,7 +18,7 @@ import net.i2p.util.AddressType;
 import net.i2p.util.Log;
 
 /**
- * Utility class providing common transport operations and configurations.
+ * <p>Utility class providing common transport operations and configurations.
  * <p>
  * This class contains static methods and constants used throughout
  * the transport system for address validation, port management,
@@ -52,78 +52,78 @@ import net.i2p.util.Log;
  */
 public abstract class TransportUtil {
     /**
-     * Constructor for subclasses; the operations in this base class are static.
+     * <p>Constructor for subclasses; the operations in this base class are static.
      */
 
     public TransportUtil() {}
 
 
     /**
-     * NTCP_IPV6_CONFIG.
+     * <p>NTCP_IPV6_CONFIG.
      */
     public static final String NTCP_IPV6_CONFIG = "i2np.ntcp.ipv6";
     /**
-     * SSU_IPV6_CONFIG.
+     * <p>SSU_IPV6_CONFIG.
      */
     public static final String SSU_IPV6_CONFIG = "i2np.udp.ipv6";
     /**
-     * PROP_IPV4_FIREWALLED.
+     * <p>PROP_IPV4_FIREWALLED.
      */
     public static final String PROP_IPV4_FIREWALLED = "i2np.ipv4.firewalled";
-    /** If true, this router believes its IPv6 address is firewalled. */
+    /** <p>If true, this router believes its IPv6 address is firewalled. */
     public static final String PROP_IPV6_FIREWALLED = "i2np.ipv6.firewalled";
     /**
-     * Config keys for the data port range and minimums.
+     * <p>Config keys for the data port range and minimums.
      *
      * @since 0.9.28
      */
     private static final String PROP_PORT_PFX = "i2np.";
-    /** Suffix of a transport's minimum-port property. */
+    /** <p>Suffix of a transport's minimum-port property. */
     private static final String PROP_MIN_PORT_SFX = ".minPort";
-    /** Suffix of a transport's maximum-port property. */
+    /** <p>Suffix of a transport's maximum-port property. */
     private static final String PROP_MAX_PORT_SFX = ".maxPort";
     /**
-     * 8998 is monotone, and 31000 is the wrapper outbound, so let's stay between those
+     * <p>8998 is monotone, and 31000 is the wrapper outbound, so let's stay between those
      * Was 9111, increase to skip Tor browser at 9050.
      */
     private static final int MIN_RANDOM_PORT = 9151;
-    /** Highest port chosen by the random picker. */
+    /** <p>Highest port chosen by the random picker. */
     private static final int MAX_RANDOM_PORT = 30777;
 
-    /** Matches an address on the Yggdrasil network. */
+    /** <p>Matches an address on the Yggdrasil network. */
     private static final Pattern YGGDRASIL_PATTERN = Pattern.compile("^[2-3][0-9a-fA-F]{2}:[0-9a-fA-F:]*");
 
     /**
-     * IPv6 configuration options for transports.
+     * <p>IPv6 configuration options for transports.
      */
     public enum IPv6Config {
-        /** IPv6 disabled. */
+        /** <p>IPv6 disabled. */
         IPV6_DISABLED("false"),
 
-        /** Lower priority than IPv4. */
+        /** <p>Lower priority than IPv4. */
         IPV6_NOT_PREFERRED("preferIPv4"),
 
-        /** Equal priority to IPv4. */
+        /** <p>Equal priority to IPv4. */
         IPV6_ENABLED("enable"),
 
-        /** Higher priority than IPv4. */
+        /** <p>Higher priority than IPv4. */
         IPV6_PREFERRED("preferIPv6"),
 
-        /** IPv4 disabled. */
+        /** <p>IPv4 disabled. */
         IPV6_ONLY("only"),
 
         /**
-         * Force enabled even if we don't have a public IP,
+         * <p>Force enabled even if we don't have a public IP,
          * mainly for Docker with an IPv6 bridge.
          * @since 0.9.71
          */
         IPV6_FORCE_ON("force");
 
-        /** The config value this mode was named by. */
+        /** <p>The config value this mode was named by. */
         private final String cfgstr;
 
         /**
-         * Names an IPv6 mode after its config value.
+         * <p>Names an IPv6 mode after its config value.
          *
          * @param cfgstr the config value
          */
@@ -132,7 +132,7 @@ public abstract class TransportUtil {
         }
 
         /**
-         * The config string for this option.
+         * <p>The config string for this option.
          *
          * @return the config string this option serialises to
          */
@@ -141,10 +141,10 @@ public abstract class TransportUtil {
         }
     }
 
-    /** The IPv6 modes, by config value. */
+    /** <p>The IPv6 modes, by config value. */
     private static final Map<String, IPv6Config> BY_NAME = new HashMap<>();
     /**
-     * DEFAULT_IPV6_CONFIG.
+     * <p>DEFAULT_IPV6_CONFIG.
      */
     public static final IPv6Config DEFAULT_IPV6_CONFIG = IPv6Config.IPV6_PREFERRED;
 
@@ -158,7 +158,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * The IPv6 config for the given transport style.
+     * <p>The IPv6 config for the given transport style.
      *
      * @param ctx the router context
      * @param transportStyle the transport to read the config for, NTCP or SSU
@@ -176,7 +176,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * The IPv6 config for the given config string.
+     * <p>The IPv6 config for the given config string.
      *
      * @param cfg the config string to look up
      * @return the IPv6 config
@@ -191,7 +191,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * This returns true if the force-firewalled setting is configured, false otherwise.
+     * <p>This returns true if the force-firewalled setting is configured, false otherwise.
      *
      * @param ctx the router context
      * @return whether i pv4 firewalled
@@ -202,7 +202,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * This returns true if the force-firewalled setting is configured, false otherwise.
+     * <p>This returns true if the force-firewalled setting is configured, false otherwise.
      *
      * @param ctx the router context
      * @return whether IPv6 firewalled
@@ -213,7 +213,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Addresses without a host (i.e. w/introducers)
+     * <p>Addresses without a host (i.e. w/introducers)
      * are assumed to be IPv4 unless a '6' cap is present.
      *
      * @param addr non-null
@@ -229,7 +229,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Is the RouterAddress usable for tunnel building?
+     * <p>Is the RouterAddress usable for tunnel building?
      * <p>SSU requires protocol v2 plus a valid IP/port or an introduction; SSU2 requires a
      * valid IP/port or an introduction; NTCP/NTCP2 require a valid IP/port.
      * <p>Lives here rather than in {@code TunnelPeerSelector} because both the tunnel
@@ -263,7 +263,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Does this RouterInfo carry at least one address we could still send to?
+     * <p>Does this RouterInfo carry at least one address we could still send to?
      * <p>A peer whose addresses have all expired or become unusable cannot be selected for
      * a build and cannot be pre-connected to, so admitting it to a selection tier only
      * produces a candidate that is guaranteed to fail. Gate promotion on this.
@@ -282,7 +282,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Whether the address is an in-network Yggdrasil address.
+     * <p>Whether the address is an in-network Yggdrasil address.
      * @param addr the address to classify
      * @return true if the host string matches the Yggdrasil overlay pattern
      * @since 0.9.49
@@ -294,7 +294,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Address type of the given RouterAddress.
+     * <p>Address type of the given RouterAddress.
      *
      * @param addr the address to classify
      * @return null if unknown
@@ -306,7 +306,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Address type of the given host string.
+     * <p>Address type of the given host string.
      *
      * @param host the host string to classify
      * @return null if unknown
@@ -326,7 +326,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Address type of the given IP address.
+     * <p>Address type of the given IP address.
      *
      * @param ip the raw 4 or 16 byte address to classify
      * @return null if unknown
@@ -346,7 +346,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Whether the address is publicly routable, optionally allowing IPv6.
+     * <p>Whether the address is publicly routable, optionally allowing IPv6.
      *
      * @param addr non-null
      * @param allowIPv6 true to treat global IPv6 addresses as routable
@@ -357,7 +357,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Ref: RFC 5735.
+     * <p>Ref: RFC 5735.
      *
      * @param addr non-null
      * @param allowIPv4 true to treat global IPv4 addresses as routable
@@ -447,7 +447,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Is this a valid port for us or a remote router?
+     * <p>Is this a valid port for us or a remote router?
      * <p>
      * ref: http://i2p-projekt.i2p/en/docs/ports
      * ref: https://cs.chromium.org/chromium/src/net/base/port_util.cc
@@ -489,7 +489,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Logs an error for an invalid port.
+     * <p>Logs an error for an invalid port.
      *
      * @param log the logger to write to
      * @param transportStyle the transport that was configured
@@ -502,7 +502,7 @@ public abstract class TransportUtil {
     }
 
     /**
-     * Pick a random port between the configured boundaries.
+     * <p>Pick a random port between the configured boundaries.
      *
      * @param ctx the router context
      * @param transportStyle the transport the port is for, NTCP or SSU

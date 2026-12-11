@@ -1,6 +1,6 @@
 package net.i2p.sam;
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -25,30 +25,30 @@ import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 
 /**
- * Base abstract class for SAM message-based sessions.
+ * <p>Base abstract class for SAM message-based sessions.
  *
  */
 abstract class SAMMessageSession implements SAMMessageSess {
 
     /**
-     * Logger for this session's messages.
+     * <p>Logger for this session's messages.
      */
     protected final Log _log;
-    /** The I2P session of this SAM session. */
+    /** <p>The I2P session of this SAM session. */
     private final I2PSession session;
     /**
-     * True for a session we opened, false for a remote peer's.
+     * <p>True for a session we opened, false for a remote peer's.
      */
     protected final boolean _isOwnSession;
-    /** The handler processing the messages. */
+    /** <p>The handler processing the messages. */
     private final SAMMessageSessionHandler handler;
-    /** The protocol listened for. */
+    /** <p>The protocol listened for. */
     private final int listenProtocol;
-    /** The port listened on. */
+    /** <p>The port listened on. */
     private final int listenPort;
 
     /**
-     * Initialize a new SAM message-based session.
+     * <p>Initialize a new SAM message-based session.
      *
      * @param dest Base64-encoded destination and private keys,
      *             and optional offline signature section (same format as PrivateKeyFile)
@@ -60,7 +60,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Initialize a new SAM message-based session.
+     * <p>Initialize a new SAM message-based session.
      *
      * @param destStream Input stream containing the binary destination and private keys,
      *                   and optional offline signature section (same format as PrivateKeyFile)
@@ -79,7 +79,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Initialize a new SAM message-based session using an existing I2PSession.
+     * <p>Initialize a new SAM message-based session using an existing I2PSession.
      *
      * @param sess the already-established I2P session to attach to, not owned by this wrapper
      * @param listenProtocol the I2CP protocol to bind, or I2PSession.PROTO_ANY for all
@@ -99,7 +99,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Start the SAM message session handler.
+     * <p>Start the SAM message session handler.
      *
      * @since 0.9.25
      */
@@ -109,7 +109,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Get the SAM message-based session Destination.
+     * <p>Get the SAM message-based session Destination.
      *
      * @return The SAM message-based session Destination.
      */
@@ -118,7 +118,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Protocol family to listen for.
+     * <p>Protocol family to listen for.
      *
      * @return the listen protocol
      * @since 0.9.25
@@ -128,7 +128,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Port to listen on.
+     * <p>Port to listen on.
      *
      * @return the listen port
      * @since 0.9.25
@@ -138,7 +138,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Send bytes through a SAM message-based session.
+     * <p>Send bytes through a SAM message-based session.
      *
      * @param dest destination to send to, as base64, a .b32.i2p name or a hostname
      * @param data Bytes to be sent
@@ -151,7 +151,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
                                       int fromPort, int toPort) throws DataFormatException, I2PSessionException;
 
     /**
-     * Actually send bytes through the SAM message-based session I2PSession
+     * <p>Actually send bytes through the SAM message-based session I2PSession
      * (er...).
      *
      * @param dest destination to send to, as base64, a .b32.i2p name or a hostname
@@ -177,7 +177,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Actually send bytes through the SAM message-based session I2PSession,
+     * <p>Actually send bytes through the SAM message-based session I2PSession,
      * using per-message extended options.
      * For efficiency, use the method without all the extra options if they are all defaults.
      *
@@ -220,7 +220,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Lookup a destination through the I2CP session.
+     * <p>Lookup a destination through the I2CP session.
      * Blocking.
      *
      * @return the Destination or null
@@ -231,7 +231,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Lookup a destination through the I2CP session.
+     * <p>Lookup a destination through the I2CP session.
      * Blocking.
      *
      * @param session the I2P session whose tunnel pool performs the lookup
@@ -247,14 +247,14 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * Close a SAM message-based session.
+     * <p>Close a SAM message-based session.
      */
     public void close() {
         handler.stopRunning();
     }
 
     /**
-     * Handle a new received message.
+     * <p>Handle a new received message.
      *
      * @param msg the received datagram payload, passed on to the handler
      * @param proto I2CP protocol
@@ -264,13 +264,13 @@ abstract class SAMMessageSession implements SAMMessageSess {
     protected abstract void messageReceived(byte[] msg, int proto, int fromPort, int toPort);
 
     /**
-     * Do whatever is needed to shutdown the SAM session.
+     * <p>Do whatever is needed to shutdown the SAM session.
      */
     protected abstract void shutDown();
 
 
     /**
-     * Get the I2PSession object used by the SAM message-based session.
+     * <p>Get the I2PSession object used by the SAM message-based session.
      *
      * @return The I2PSession of the SAM message-based session
      */
@@ -279,20 +279,20 @@ abstract class SAMMessageSession implements SAMMessageSess {
     }
 
     /**
-     * SAM message-based session handler, running in its own thread.
+     * <p>SAM message-based session handler, running in its own thread.
      *
      */
     private class SAMMessageSessionHandler implements Runnable, I2PSessionMuxedListener {
 
-        /** The session whose messages are received. */
+        /** <p>The session whose messages are received. */
         private final I2PSession _session;
-        /** The lock held while the receiver runs. */
+        /** <p>The lock held while the receiver runs. */
         private final Object runningLock = new Object();
-        /** True while the receiver runs. */
+        /** <p>True while the receiver runs. */
         private volatile boolean stillRunning = true;
 
         /**
-         * Create a new SAM message-based session handler.
+         * <p>Create a new SAM message-based session handler.
          *
          * @param destStream Input stream containing the destination keys
          * @param props Properties to setup the I2P session
@@ -323,7 +323,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * Create a new SAM message-based session handler on an existing I2PSession.
+         * <p>Create a new SAM message-based session handler on an existing I2PSession.
          *
          * @param sess the session to receive from
          * @since 0.9.25
@@ -334,7 +334,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * The session.
+         * <p>The session.
          * @return the I2PSession this handler was constructed around, either a
          *         newly created and connected one or an existing one passed in
          * @since 0.9.25
@@ -344,7 +344,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * Stop a SAM message-based session handling thread.
+         * <p>Stop a SAM message-based session handling thread.
          *
          */
         public final void stopRunning() {
@@ -355,7 +355,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * Serves the session's listener thread until the session stops.
+         * <p>Serves the session's listener thread until the session stops.
          */
         public void run() {
 
@@ -392,7 +392,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * Stops the session when the underlying I2P session drops.
+         * <p>Stops the session when the underlying I2P session drops.
          */
         public void disconnected(I2PSession session) {
             if (_log.shouldDebug())
@@ -408,7 +408,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * Fetches the named message with unspecified protocol and ports.
+         * <p>Fetches the named message with unspecified protocol and ports.
          */
         public void messageAvailable(I2PSession session, int msgId, long size) {
             messageAvailable(session, msgId, size, I2PSession.PROTO_UNSPECIFIED,
@@ -416,7 +416,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * Forward a received message to the SAM client.
+         * <p>Forward a received message to the SAM client.
          *
          * @since 0.9.24
          */
@@ -439,7 +439,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         }
 
         /**
-         * Logs the abuse report and stops the session.
+         * <p>Logs the abuse report and stops the session.
          */
         public void reportAbuse(I2PSession session, int severity) {
             _log.warn("Abuse reported (severity: " + severity + ")");

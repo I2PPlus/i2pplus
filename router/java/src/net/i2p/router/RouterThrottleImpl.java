@@ -13,54 +13,54 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
 
 /**
- * Simple throttle that basically stops accepting messages or nontrivial
+ * <p>Simple throttle that basically stops accepting messages or nontrivial
  * requests if the jobQueue lag is too large.
  */
 public class RouterThrottleImpl implements RouterThrottle {
-    /** Router context, used for the job queue, tunnel counts, bandwidth limits and rates. */
+    /** <p>Router context, used for the job queue, tunnel counts, bandwidth limits and rates. */
     protected final RouterContext _context;
-    /** Logger for the throttle. */
+    /** <p>Logger for the throttle. */
     private final Log _log;
-    /** Tunnel status text for the reject log. */
+    /** <p>Tunnel status text for the reject log. */
     private volatile String _tunnelStatus;
-    /** Startup time before the throttle may reject. */
+    /** <p>Startup time before the throttle may reject. */
     private final long _rejectStartupTime;
 
-    /** Arbitrary hard limit - if it's taking this long to get to a job, we're congested. */
+    /** <p>Arbitrary hard limit - if it's taking this long to get to a job, we're congested. */
     private static final long JOB_LAG_LIMIT_NETWORK = 3*1000L;
 
-    /** Property name for the participating tunnel cap. */
+    /** <p>Property name for the participating tunnel cap. */
     public static final String PROP_MAX_TUNNELS = "router.maxParticipatingTunnels";
-    /** Default maximum tunnels, adjusted by system speed and memory. */
+    /** <p>Default maximum tunnels, adjusted by system speed and memory. */
     public static volatile int defaultMaxTunnels = SystemVersion.isSlow() ? 3*1000 :
                                                   SystemVersion.getMaxMemory() < 512*1024*1024L ? 5*1000 :
                                                   SystemVersion.getCores() >= 8 ? 12*1000 : 8*1000;
     /**
-     * Participating tunnel cap in force when the property is unset.
+     * <p>Participating tunnel cap in force when the property is unset.
      * @return the default tunnel count
      * @since 0.9.70+
      */
     public static int getDefaultMaxTunnels() { return defaultMaxTunnels; }
     /**
-     * Set the default tunnel cap, clamped to 500..20000.
+     * <p>Set the default tunnel cap, clamped to 500..20000.
      * @param val participating tunnels to use when the property is unset
      * @since 0.9.70+
      */
     public static void setDefaultMaxTunnels(int val) { defaultMaxTunnels = Math.max(500, Math.min(20000, val)); }
-    /** Config key for the processing time limit. */
+    /** <p>Config key for the processing time limit. */
     private static final String PROP_MAX_PROCESSINGTIME = "router.defaultProcessingTimeThrottle";
-    /** Default startup delay before rejecting. */
+    /** <p>Default startup delay before rejecting. */
     private static final long DEFAULT_REJECT_STARTUP_TIME = 3*60*1000L;
-    /** Shortest reject startup delay allowed. */
+    /** <p>Shortest reject startup delay allowed. */
     private static final long MIN_REJECT_STARTUP_TIME = 90*1000L;
-    /** Config key for the reject startup delay. */
+    /** <p>Config key for the reject startup delay. */
     private static final String PROP_REJECT_STARTUP_TIME = "router.rejectStartupTime";
 
-    /** Config key for the minimum tunnels before throttling. */
+    /** <p>Config key for the minimum tunnels before throttling. */
     private static final String PROP_MIN_THROTTLE_TUNNELS = "router.minThrottleTunnels";
 
     /**
-     * How long the 1-minute message-processing average must stay above the
+     * <p>How long the 1-minute message-processing average must stay above the
      * throttle threshold before we actually reject tunnel requests. Brief lag
      * spikes (GC pauses, netdb churn, rebuild storms) that recover within this
      * window must not trip throttling. 3 minutes &gt; one 1-minute coalesce
@@ -70,21 +70,21 @@ public class RouterThrottleImpl implements RouterThrottle {
      */
     private static final long MSG_DELAY_SUSTAIN_MS = 3*60*1000L;
 
-    /** Timestamp (ms) the message-delay average first crossed the threshold, or -1. */
+    /** <p>Timestamp (ms) the message-delay average first crossed the threshold, or -1. */
     private volatile long _msgDelayOverSince = -1;
 
-    /** Default processing time limit, in ms. */
+    /** <p>Default processing time limit, in ms. */
     private static final int DEFAULT_MAX_PROCESSINGTIME = SystemVersion.isSlow() ? 3000 : 2000;
 
-    /** Tunnel acceptance. */
+    /** <p>Tunnel acceptance. */
     public static final int TUNNEL_ACCEPT = 0;
 
-    /** = TrivialPreprocessor.PREPROCESSED_SIZE. */
+    /** <p>= TrivialPreprocessor.PREPROCESSED_SIZE. */
     private static final int PREPROCESSED_SIZE = 1024;
 
 
     /**
-     * Create a throttle and schedule the reset of the "starting up" tunnel status.
+     * <p>Create a throttle and schedule the reset of the "starting up" tunnel status.
      * @param context the router context
      */
     public RouterThrottleImpl(RouterContext context) {
@@ -97,14 +97,14 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Reset status from starting up to not-starting up,
+     * <p>Reset status from starting up to not-starting up,
      * in case we don't get a tunnel request soon after the 20 minutes is up.
      *
      * @since 0.8.12
      */
     private class ResetStatus extends SimpleTimer2.TimedEvent {
         /**
-         * Timer event that clears the "Starting up" tunnel status later.
+         * <p>Timer event that clears the "Starting up" tunnel status later.
          */
         private ResetStatus() {}
 
@@ -114,7 +114,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Should we accept any more data from the network for any sort of message,
+     * <p>Should we accept any more data from the network for any sort of message,
      * taking into account our current load, or should we simply slow down?
      */
     public boolean acceptNetworkMessage() {
@@ -126,7 +126,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * If we should send a reject, return a nonzero reject code.
+     * <p>If we should send a reject, return a nonzero reject code.
      * Anything that causes us to drop a request instead of rejecting it
      * must go in {@link net.i2p.router.tunnel.pool.BuildHandler#handleInboundRequest}, not here.
      *
@@ -333,7 +333,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * This is the estimated number of 1 KB tunnel messages that we'll see in
+     * <p>This is the estimated number of 1 KB tunnel messages that we'll see in
      * 10 minute lifetime of an exploratory tunnel. We use it as a baseline
      * minimum for estimating tunnel bandwidth, if accepted.
      * <p>
@@ -343,7 +343,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     public static final int DEFAULT_MESSAGES_PER_TUNNEL_ESTIMATE = 600; // ~4KBps
 
     /**
-     * Calculate a floor for per-tunnel bandwidth allocation based on
+     * <p>Calculate a floor for per-tunnel bandwidth allocation based on
      * participating tunnel count and total outbound bandwidth share.
      * This ensures a minimum allocation even when many tunnels are hosted.
      *
@@ -362,20 +362,20 @@ public class RouterThrottleImpl implements RouterThrottle {
         return Math.min(floor, share / 2); // Cap at 50% of share
     }
 
-    /** Also limited to 90% - see below. */
+    /** <p>Also limited to 90% - see below. */
     private static final int MIN_AVAILABLE_BPS = 4*1024; // always leave at least 4KBps free when allowing
 
-    /** Fraction of the total bandwidth limit the ceiling is taken from. */
+    /** <p>Fraction of the total bandwidth limit the ceiling is taken from. */
     private static final float TOTAL_LIMIT_FRACTION = 0.9f;
 
     /**
-     * How full the allowance has to be before the rejection curve applies at all:
+     * <p>How full the allowance has to be before the rejection curve applies at all:
      * below this the probability is reported as 0.
      */
     private static final float REJECT_CURVE_THRESHOLD = 0.90f;
 
     /**
-     * The ceiling the throttle measures fullness against: the share of the
+     * <p>The ceiling the throttle measures fullness against: the share of the
      * bandwidth limit offered to participating tunnels, bounded by the total
      * limit less its reserve. Measuring against the unshared limit instead calls
      * a router at a fifth of its allowance nearly full, and the curve then
@@ -392,7 +392,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * How full the allowance is, as a fraction: 1 when the share leaves no
+     * <p>How full the allowance is, as a fraction: 1 when the share leaves no
      * allowance to measure against, so a degenerate share rejects rather than
      * dividing by zero or going negative.
      *
@@ -406,7 +406,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Probability of refusing a participating tunnel request at this fullness:
+     * <p>Probability of refusing a participating tunnel request at this fullness:
      * nothing below the curve threshold, then the fullness raised to the
      * configured exponent, so a small overshoot of a steep curve is a small
      * rate and a used-up allowance is near-certain rejection.
@@ -419,11 +419,11 @@ public class RouterThrottleImpl implements RouterThrottle {
     static double rejectProbability(float pctFull, int exponent) {
         return pctFull < REJECT_CURVE_THRESHOLD ? 0 : Math.pow(pctFull, exponent);
     }
-    /** Log text for a bandwidth-limit rejection. */
+    /** <p>Log text for a bandwidth-limit rejection. */
     private static final String LIMIT_STR = _x("Declining requests" + ": " + "Bandwidth limit");
 
     /**
-     * With bytesAllocated already accounted for across the numTunnels existing
+     * <p>With bytesAllocated already accounted for across the numTunnels existing
      * tunnels we have agreed to, can we handle another tunnel with our existing
      * bandwidth?
      *
@@ -533,7 +533,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Don't ever probabilistically throttle tunnels if we have less than this many.
+     * <p>Don't ever probabilistically throttle tunnels if we have less than this many.
      *
      * @return the configured minimum, or two thirds of the maximum tunnel
      *         count when the property is unset or invalid
@@ -558,27 +558,27 @@ public class RouterThrottleImpl implements RouterThrottle {
         return (getMaxTunnels() / 3) * 2;
     }
 
-    /** Config key for the tunnel growth factor. */
+    /** <p>Config key for the tunnel growth factor. */
     private static final String PROP_TUNNEL_GROWTH_FACTOR = "router.tunnelGrowthFactor";
-    /** Config key for the test time growth factor. */
+    /** <p>Config key for the test time growth factor. */
     private static final String PROP_TUNNEL_TEST_TIME_GROWTH_FACTOR = "router.tunnelTestTimeGrowthFactor";
-    /** Default tunnel growth factor. */
+    /** <p>Default tunnel growth factor. */
     private static final double DEFAULT_TUNNEL_GROWTH_FACTOR = 2.0d;
-    /** Default test time growth factor. */
+    /** <p>Default test time growth factor. */
     private static final double DEFAULT_TUNNEL_TEST_TIME_GROWTH_FACTOR = 1.5d;
 
-    /** Tuner override for the growth factor, -1 if unset. */
+    /** <p>Tuner override for the growth factor, -1 if unset. */
     private static volatile double _tunedGrowthFactor = -1.0d;
 
     /**
-     * Set the tunnel growth factor (called by Tuner).
+     * <p>Set the tunnel growth factor (called by Tuner).
      * @param factor the tunnel growth factor
      * @since 0.9.71+
      */
     public static void setTunnelGrowthFactor(double factor) { _tunedGrowthFactor = factor; }
 
     /**
-     * The tunnel growth factor in effect, tuned value if set else config.
+     * <p>The tunnel growth factor in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the tunnel growth factor
      * @since 0.9.71+
@@ -593,29 +593,29 @@ public class RouterThrottleImpl implements RouterThrottle {
         return DEFAULT_TUNNEL_GROWTH_FACTOR;
     }
 
-    /** Config value the cached growth factor was read from. */
+    /** <p>Config value the cached growth factor was read from. */
     private String _cachedGrowthFactorProp;
-    /** Cached tunnel growth factor. */
+    /** <p>Cached tunnel growth factor. */
     private double _cachedGrowthFactor = DEFAULT_TUNNEL_GROWTH_FACTOR;
-    /** Config value the cached test time factor was read from. */
+    /** <p>Config value the cached test time factor was read from. */
     private String _cachedTestTimeGrowthFactorProp;
-    /** Cached test time growth factor. */
+    /** <p>Cached test time growth factor. */
     private double _cachedTestTimeGrowthFactor = DEFAULT_TUNNEL_TEST_TIME_GROWTH_FACTOR;
-    /** Config value the cached max tunnels was read from. */
+    /** <p>Config value the cached max tunnels was read from. */
     private String _cachedMaxTunnelsProp;
-    /** Cached maximum tunnel count. */
+    /** <p>Cached maximum tunnel count. */
     private int _cachedMaxTunnels = defaultMaxTunnels;
-    /** Config value the cached processing time was read from. */
+    /** <p>Config value the cached processing time was read from. */
     private String _cachedMaxProcessingTimeProp;
-    /** Cached processing time limit, in ms. */
+    /** <p>Cached processing time limit, in ms. */
     private int _cachedMaxProcessingTime = DEFAULT_MAX_PROCESSINGTIME;
-    /** Config value the cached minimum throttle tunnels was read from. */
+    /** <p>Config value the cached minimum throttle tunnels was read from. */
     private String _cachedMinThrottleTunnelsProp;
-    /** Cached minimum tunnels before throttling, -1 if unset. */
+    /** <p>Cached minimum tunnels before throttling, -1 if unset. */
     private int _cachedMinThrottleTunnels = -1;
 
     /**
-     * Returns the cached maximum tunnel count.
+     * <p>Returns the cached maximum tunnel count.
      *
      * @return the maximum tunnels
      */
@@ -637,18 +637,18 @@ public class RouterThrottleImpl implements RouterThrottle {
         return _cachedMaxTunnels;
     }
 
-    /** Tuner override for the processing time, -1 if unset. */
+    /** <p>Tuner override for the processing time, -1 if unset. */
     private static volatile int _tunedMaxProcessingTime = -1;
 
     /**
-     * Set the max processing time (called by Tuner).
+     * <p>Set the max processing time (called by Tuner).
      * @param ms the max message processing time in milliseconds
      * @since 0.9.71+
      */
     public static void setMaxProcessingTime(int ms) { _tunedMaxProcessingTime = ms; }
 
     /**
-     * The max processing time in effect, tuned value if set else config.
+     * <p>The max processing time in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the max message processing time in milliseconds
      * @since 0.9.71+
@@ -659,18 +659,18 @@ public class RouterThrottleImpl implements RouterThrottle {
         return ctx.getProperty(PROP_MAX_PROCESSINGTIME, DEFAULT_MAX_PROCESSINGTIME);
     }
 
-    /** Tuner override for the reject exponent, -1 if unset. */
+    /** <p>Tuner override for the reject exponent, -1 if unset. */
     private static volatile int _tunedThrottleRejectExponent = -1;
 
     /**
-     * Set the throttle rejection-curve exponent (called by Tuner).
+     * <p>Set the throttle rejection-curve exponent (called by Tuner).
      * @param exp the rejection exponent in effect
      * @since 0.9.71+
      */
     public static void setThrottleRejectExponent(int exp) { _tunedThrottleRejectExponent = exp; }
 
     /**
-     * The throttle rejection-curve exponent, tuned value if set else the
+     * <p>The throttle rejection-curve exponent, tuned value if set else the
      * {@code router.throttleRejectExponent} config, clamped to the caller's
      * [3,20] validity window.
      * @param ctx the router context
@@ -684,7 +684,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * The lowest rejection exponent the throttle applies.
+     * <p>The lowest rejection exponent the throttle applies.
      *
      * <p>Public because the auto-tuner declares a range for this exponent and must
      * not propose a value the read path clamps away: the target lands back on the
@@ -696,7 +696,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     public static int throttleRejectExponentMin() { return 3; }
 
     /**
-     * The highest rejection exponent the throttle applies.
+     * <p>The highest rejection exponent the throttle applies.
      *
      * @return the upper end of the validity window
      * @since 0.9.72+
@@ -704,7 +704,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     public static int throttleRejectExponentMax() { return 20; }
 
     /**
-     * Returns the cached processing time limit.
+     * <p>Returns the cached processing time limit.
      *
      * @return the limit, in ms
      */
@@ -729,7 +729,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Returns the tunnel growth factor in effect.
+     * <p>Returns the tunnel growth factor in effect.
      *
      * @return the growth factor
      */
@@ -754,7 +754,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Returns the test time growth factor in effect.
+     * <p>Returns the test time growth factor in effect.
      *
      * @return the growth factor
      */
@@ -777,7 +777,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * The average message processing delay.
+     * <p>The average message processing delay.
      *
      * @return the message delay
      */
@@ -789,7 +789,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * The current tunnel lag.
+     * <p>The current tunnel lag.
      *
      * @return the tunnel lag
      */
@@ -799,14 +799,14 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * The current tunnel status message.
+     * <p>The current tunnel status message.
      *
      * @return the tunnel status
      */
     public String getTunnelStatus() {return _tunnelStatus;}
 
     /**
-     * The current tunnel status, translated if available.
+     * <p>The current tunnel status, translated if available.
      *
      * @return the localized tunnel status
      * @since 0.9.45
@@ -815,13 +815,13 @@ public class RouterThrottleImpl implements RouterThrottle {
         return Translate.getString(_tunnelStatus, _context, CommSystemFacade.ROUTER_BUNDLE_NAME);
     }
 
-    /** Rebuilds the tunnel status text for the reject log. */
+    /** <p>Rebuilds the tunnel status text for the reject log. */
     private void setTunnelStatus() {
         setTunnelStatus("[starting]" + _x("Starting up") + "&hellip;");
     }
 
     /**
-     * Whether the router is shutting down.
+     * <p>Whether the router is shutting down.
      *
      * @param context the router context
      * @return whether shutting down
@@ -832,7 +832,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Throttle hard while the router attempts to shut down.
+     * <p>Throttle hard while the router attempts to shut down.
      *
      * @since 0.8.12
      */
@@ -845,7 +845,7 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * Restore normal throttling after a shutdown attempt.
+     * <p>Restore normal throttling after a shutdown attempt.
      *
      * @since 0.8.12
      */
@@ -859,14 +859,14 @@ public class RouterThrottleImpl implements RouterThrottle {
     }
 
     /**
-     * The tunnel acceptance status message.
+     * <p>The tunnel acceptance status message.
      *
      * @param msg the status message
      */
     public void setTunnelStatus(String msg) {_tunnelStatus = msg;}
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      *

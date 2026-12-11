@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the direction tag packed into the build-result sliding window, and
+ * <p>Tests for the direction tag packed into the build-result sliding window, and
  * for the stat names it produces.
  *
  * <p>The direction is packed into the same byte as the result ordinal so one write
@@ -95,7 +95,7 @@ public class BuildExecutorDirectionWindowTest {
     }
 
     /**
-     * Walks a mixed window the way {@code updateBuildStats} does and asserts the
+     * <p>Walks a mixed window the way {@code updateBuildStats} does and asserts the
      * per-direction successes sum to the aggregate.
      *
      * <p>This is the reconciliation the shared window exists to guarantee.

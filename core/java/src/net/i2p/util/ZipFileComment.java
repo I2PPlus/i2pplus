@@ -11,7 +11,7 @@ import java.util.zip.ZipException;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Not available in ZipFile until Java 7. Refs:
+ * <p>Not available in ZipFile until Java 7. Refs:
  * <a href="https://secure.wikimedia.org/wikipedia/en/wiki/ZIP_%28file_format%29">ZIP file format</a>
  * <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/zip/ZipFile.html">ZipFile</a>
  * <p>
@@ -34,7 +34,7 @@ public abstract class ZipFileComment {
     private static final int MAGIC_LEN = magicDirEnd.length;
 
     /**
-     * Read the archive comment from the end-of-central-directory record.
+     * <p>Read the archive comment from the end-of-central-directory record.
      * The string is decoded with UTF-8.
      *
      * @param file the zip file to scan for the end-of-central-directory comment
@@ -47,7 +47,7 @@ public abstract class ZipFileComment {
     }
 
     /**
-     * Locate the end-of-central-directory record, searching back from the end for
+     * <p>Locate the end-of-central-directory record, searching back from the end for
      * a plausible magic number followed by a comment length that fits inside the
      * file.
      *
@@ -79,7 +79,7 @@ public abstract class ZipFileComment {
     }
 
     /**
-     * Go backwards from the end.
+     * <p>Go backwards from the end.
      *
      * @param buffer the tail of the zip file, searched for the magic bytes
      * @return the UTF-8 comment stored after the last end-of-central-directory

@@ -11,7 +11,7 @@ import net.i2p.router.RouterTestHelper;
 import org.junit.BeforeClass;
 
 /**
- * Base class for tests that need a functioning router set up.
+ * <p>Base class for tests that need a functioning router set up.
  *
  */
 public abstract class RouterITBase {

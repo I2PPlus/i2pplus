@@ -9,7 +9,7 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 /**
- * ArrayList with per-thread cached iterators for reduced object allocation overhead.
+ * <p>ArrayList with per-thread cached iterators for reduced object allocation overhead.
  * <p>
  * Extends ArrayList to provide per-thread reusable iterator instances,
  * avoiding the creation of new iterator objects during repeated
@@ -27,19 +27,19 @@ import java.util.NoSuchElementException;
 @SuppressWarnings("java:S2975")
 public class CachedIteratorArrayList<E> extends ArrayList<E> {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 4863212596318574111L;
 
-    /** Thread local. */
+    /** <p>Thread local. */
     private volatile ThreadLocal<CachedIterator<E>> iterator = ThreadLocal.withInitial(() -> new CachedIterator<>());
 
-    /** Creates a new empty CachedIteratorArrayList. */
+    /** <p>Creates a new empty CachedIteratorArrayList. */
     public CachedIteratorArrayList() {
         super();
     }
 
     /**
-     * Creates a CachedIteratorArrayList containing the elements of the given collection.
+     * <p>Creates a CachedIteratorArrayList containing the elements of the given collection.
      * @param c the collection whose elements are to be placed into this list
      */
     public CachedIteratorArrayList(Collection<? extends E> c) {
@@ -47,7 +47,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
     }
 
     /**
-     * Returns a shallow copy of this list.
+     * <p>Returns a shallow copy of this list.
      */
     @Override
     public CachedIteratorArrayList clone() {
@@ -55,7 +55,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
     }
 
     /**
-     * Creates a CachedIteratorArrayList with the specified initial capacity.
+     * <p>Creates a CachedIteratorArrayList with the specified initial capacity.
      * @param initialCapacity the initial capacity of the list
      */
     public CachedIteratorArrayList(int initialCapacity) {
@@ -63,7 +63,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
     }
 
     /**
-     * Returns a per-thread cached iterator over the elements in this list.
+     * <p>Returns a per-thread cached iterator over the elements in this list.
      */
     @Override
     public Iterator<E> iterator() {
@@ -78,7 +78,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
     }
 
     /**
-     * Clear the list and release the ThreadLocal so its entries can be
+     * <p>Clear the list and release the ThreadLocal so its entries can be
      * reclaimed from all threads' ThreadLocalMaps.
      */
     @Override
@@ -92,38 +92,38 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
     }
 
     /**
-     * An iterator reused across traversals of the list.
+     * <p>An iterator reused across traversals of the list.
      *
      * @param <E> the element type of the list
      */
     private static class CachedIterator<E> implements Iterator<E>, Serializable {
-        /** An iterator that keeps its own position. */
+        /** <p>An iterator that keeps its own position. */
         private CachedIterator() {}
 
         /**
-         * Index of element to be returned by subsequent call to next.
+         * <p>Index of element to be returned by subsequent call to next.
          */
         int cursor = 0;
 
         /**
-         * Index of element returned by most recent call to next or
+         * <p>Index of element returned by most recent call to next or
          * previous.  Reset to -1 if this element is deleted by a call
          * to remove.
          */
         int lastRet = -1;
 
         /**
-         * The modCount value that the iterator believes that the backing
+         * <p>The modCount value that the iterator believes that the backing
          * List should have.  If this expectation is violated, the iterator
          * has detected concurrent modification.
          */
         int expectedModCount;
 
-        /** Reference to the owning list, set on each call to {@link #iterator()}. */
+        /** <p>Reference to the owning list, set on each call to {@link #iterator()}. */
         private transient WeakReference<CachedIteratorArrayList<E>> listRef;
 
         /**
-         * Reset iterator state for the given list.
+         * <p>Reset iterator state for the given list.
          *
          * @param list the list to iterate
          */
@@ -135,7 +135,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
         }
 
         /**
-         * Gives the list this iterator belongs to.
+         * <p>Gives the list this iterator belongs to.
          *
          * @return the owning list, null if it was collected
          */
@@ -147,7 +147,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
         }
 
         /**
-         * Whether there is a next element available.
+         * <p>Whether there is a next element available.
          *
          * @return whether next is present
          */
@@ -157,7 +157,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
         }
 
         /**
-         * The next element in the iteration.
+         * <p>The next element in the iteration.
          *
          * @return the next element
          * @throws NoSuchElementException if the iteration is finished
@@ -175,7 +175,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
         }
 
         /**
-         * Removes from the underlying list the last element returned by {@link #next()}.
+         * <p>Removes from the underlying list the last element returned by {@link #next()}.
          */
         public void remove() {
             if (lastRet < 0)
@@ -195,7 +195,7 @@ public class CachedIteratorArrayList<E> extends ArrayList<E> {
         }
 
         /**
-         * Fails if the list changed since the iterator was created.
+         * <p>Fails if the list changed since the iterator was created.
          *
          * @param l the list to check
          */

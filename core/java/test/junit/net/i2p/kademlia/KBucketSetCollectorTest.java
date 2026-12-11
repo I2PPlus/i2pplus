@@ -15,7 +15,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.Hash;
 
 /**
- * Tests for {@link KBucketSet}'s collector traversal.
+ * <p>Tests for {@link KBucketSet}'s collector traversal.
  *
  * <p>{@code getAll(SelectionCollector)} now copies the bucket references under
  * the read lock and releases it before running the collector, so a collector
@@ -41,7 +41,7 @@ public class KBucketSetCollectorTest {
     private KBucketSet<Hash> set;
     private static final int K = 8;
     private static final int B = 1;
-    /** Enough for several buckets to exist after splitting. */
+    /** <p>Enough for several buckets to exist after splitting. */
     private static final int ENTRIES = 500;
 
     @Before
@@ -59,7 +59,7 @@ public class KBucketSetCollectorTest {
         }
     }
 
-    /** Collector that accumulates, so the result can be compared with getAll(). */
+    /** <p>Collector that accumulates, so the result can be compared with getAll(). */
     private static final class ListCollector implements SelectionCollector<Hash> {
         private final List<Hash> _seen = new ArrayList<>();
 

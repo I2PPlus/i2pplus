@@ -12,7 +12,7 @@ import org.junit.Test;
 import org.rrd4j.data.Variable;
 
 /**
- * Tests the order and the wiring of the legend's summary block.
+ * <p>Tests the order and the wiring of the legend's summary block.
  *
  * <p>The console has always read {@code Min: … Max: … Avg: … Now: …}, and the graphs on
  * {@code /graphs} kept that order, but the block a combined graph prints for its second
@@ -27,15 +27,15 @@ import org.rrd4j.data.Variable;
  */
 public class GraphRendererLegendOrderTest {
 
-    /** The house order, spelled out here so a change to the production list fails loudly. */
+    /** <p>The house order, spelled out here so a change to the production list fails loudly. */
     private static final String[] EXPECTED_KEYS = { "min", "max", "avg", "last" };
 
-    /** The labels beside those keys, as the translation bundle knows them. */
+    /** <p>The labels beside those keys, as the translation bundle knows them. */
     private static final String[] EXPECTED_LABELS = { "Min", "Max", "Avg", "Now" };
 
     ///////////// order
 
-    /** The summary block reads min, max, average, now, in that order, everywhere. */
+    /** <p>The summary block reads min, max, average, now, in that order, everywhere. */
     @Test
     public void testFieldsAreInHouseOrder() {
         assertEquals(EXPECTED_KEYS.length, GraphRenderer.SUMMARY_FIELDS.length);
@@ -46,7 +46,7 @@ public class GraphRendererLegendOrderTest {
     }
 
     /**
-     * The block ends with the current value, so a caller that ends the legend line on the
+     * <p>The block ends with the current value, so a caller that ends the legend line on the
      * last field puts {@code Now} there, as every graph on {@code /graphs} does.
      */
     @Test
@@ -58,7 +58,7 @@ public class GraphRendererLegendOrderTest {
     ///////////// ids
 
     /**
-     * The ids have to be distinct, because a graph definition cannot declare one twice and
+     * <p>The ids have to be distinct, because a graph definition cannot declare one twice and
      * the primary's block is declared alongside an extra series' suffixed one.
      */
     @Test
@@ -71,7 +71,7 @@ public class GraphRendererLegendOrderTest {
 
     ///////////// variables
 
-    /** Each field reads the value its label claims, not the one the block used to lead with. */
+    /** <p>Each field reads the value its label claims, not the one the block used to lead with. */
     @Test
     public void testFieldsReadTheirOwnVariable() {
         assertSame(Variable.MIN.class, GraphRenderer.summaryVariable("min").getClass());
@@ -81,7 +81,7 @@ public class GraphRendererLegendOrderTest {
     }
 
     /**
-     * An id that is not a field is a programming error, and reading it as the last value
+     * <p>An id that is not a field is a programming error, and reading it as the last value
      * would draw a wrong number on a graph rather than say what is missing.
      */
     @Test

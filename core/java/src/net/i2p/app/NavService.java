@@ -1,7 +1,7 @@
 package net.i2p.app;
 
 /**
- * Service to put links on the console.
+ * <p>Service to put links on the console.
  * Here so webapps can use it without dependency on console.
  *
  * @since 0.9.56 adapted from console NavHelper
@@ -9,7 +9,7 @@ package net.i2p.app;
 public interface NavService {
 
     /**
-     * To register a new client application so that it shows up on the router
+     * <p>To register a new client application so that it shows up on the router
      * console's nav bar, it should be registered with this singleton.
      *
      * @param appName standard name for the app (plugin)
@@ -25,7 +25,7 @@ public interface NavService {
     public void registerApp(String appName, String displayName, String path, String tooltip, String iconpath);
 
     /**
-     * Unregister a client application from the nav bar.
+     * <p>Unregister a client application from the nav bar.
      *
      * @param name standard name for the app
      */

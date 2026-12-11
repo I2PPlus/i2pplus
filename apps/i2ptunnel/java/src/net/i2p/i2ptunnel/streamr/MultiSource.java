@@ -8,18 +8,18 @@ import net.i2p.i2ptunnel.udp.*;
 import net.i2p.util.Log;
 
 /**
- * Multi-source data distributor that forwards data to multiple sink destinations.
+ * <p>Multi-source data distributor that forwards data to multiple sink destinations.
  */
 public class MultiSource implements Source, Sink {
-    /** Where the incoming data is sent. */
+    /** <p>Where the incoming data is sent. */
     private Sink sink;
-    /** The listeners this source feeds. */
+    /** <p>The listeners this source feeds. */
     private final List<MSink> sinks;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
 
     /**
-     * Creates a new multi-source distributor.
+     * <p>Creates a new multi-source distributor.
      * @since 0.9.53
      */
     public MultiSource() {
@@ -27,7 +27,7 @@ public class MultiSource implements Source, Sink {
     }
 
     /**
-     * Sets the destination sink for all outgoing data.
+     * <p>Sets the destination sink for all outgoing data.
      * @param sink the sink to receive distributed data
      * @since 0.9.53
      */
@@ -37,14 +37,14 @@ public class MultiSource implements Source, Sink {
     }
 
     /**
-     * Initializes the multi-source. No-op for this implementation.
+     * <p>Initializes the multi-source. No-op for this implementation.
      * @since 0.9.53
      */
     @Override
     public void start() { /* no-op */ }
 
     /**
-     * Stops the multi-source and clears all registered sinks.
+     * <p>Stops the multi-source and clears all registered sinks.
      * @since 0.9.53
      */
     public void stop() {
@@ -52,7 +52,7 @@ public class MultiSource implements Source, Sink {
     }
 
     /**
-     * May throw RuntimeException from underlying sinks.
+     * <p>May throw RuntimeException from underlying sinks.
      * @throws RuntimeException if one of the registered sinks fails to send the data
      * @since 0.9.53 added fromPort and toPort parameters
      */
@@ -71,7 +71,7 @@ public class MultiSource implements Source, Sink {
     }
 
     /**
-     * Range that receive each copy of the data.
+     * <p>Range that receive each copy of the data.
      *
      * @param ms the subscriber to deliver to, naming the destination and the port
      * @since 0.9.53 changed to MSink parameter
@@ -81,7 +81,7 @@ public class MultiSource implements Source, Sink {
     }
 
     /**
-     * Object identity.
+     * <p>Object identity.
      *
      * @param ms the subscriber to drop; matched against the registered sinks by
      * @since 0.9.53 changed to MSink parameter
@@ -91,19 +91,19 @@ public class MultiSource implements Source, Sink {
     }
 
     /**
-     * Sink wrapper for multi-source destinations.
+     * <p>Sink wrapper for multi-source destinations.
      * @since 0.9.53
      */
     static class MSink {
-        /** Destination the message is forwarded to. */
+        /** <p>Destination the message is forwarded to. */
         public final Destination dest;
-        /** Local port the stream arrived on. */
+        /** <p>Local port the stream arrived on. */
         public final int fromPort;
-        /** Local port the stream should be forwarded from. */
+        /** <p>Local port the stream should be forwarded from. */
         public final int toPort;
 
         /**
-         * Create a forwarding entry for one destination.
+         * <p>Create a forwarding entry for one destination.
          *
          * @param dest the destination to forward to
          * @param fromPort the local port the stream arrived on
@@ -114,7 +114,7 @@ public class MultiSource implements Source, Sink {
         }
 
         /**
-         * Hash by source address and port.
+         * <p>Hash by source address and port.
          *
          * @return whether h code is present
          */
@@ -124,7 +124,7 @@ public class MultiSource implements Source, Sink {
         }
 
         /**
-         * Two sinks are equal when their destination and both ports match.
+         * <p>Two sinks are equal when their destination and both ports match.
          */
         @Override
         public boolean equals(Object o) {
@@ -135,7 +135,7 @@ public class MultiSource implements Source, Sink {
         }
 
         /**
-         * Returns the source port, destination and destination port as text.
+         * <p>Returns the source port, destination and destination port as text.
          */
         @Override
         public String toString() {

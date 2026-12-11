@@ -13,118 +13,118 @@ import net.i2p.util.FileUtil;
 import net.i2p.util.PortMapper;
 
 /**
- * Handler for router update configuration.
+ * <p>Handler for router update configuration.
  */
 public class ConfigUpdateHandler extends FormHandler {
-    /** ConfigUpdateHandler default constructor. */
+    /** <p>ConfigUpdateHandler default constructor. */
     public ConfigUpdateHandler() {
         super();
     }
 
-    /** The URL of the news feed. */
+    /** <p>The URL of the news feed. */
     private String _newsURL;
-    /** Interval between the update checks. */
+    /** <p>Interval between the update checks. */
     private long _refreshFrequency;
-    /** The URL of the update stream. */
+    /** <p>The URL of the update stream. */
     private String _updateURL;
-    /** The policy for applying the updates. */
+    /** <p>The policy for applying the updates. */
     private String _updatePolicy;
-    /** The proxy host for the downloads. */
+    /** <p>The proxy host for the downloads. */
     private String _proxyHost;
-    /** The proxy port for the downloads. */
+    /** <p>The proxy port for the downloads. */
     private String _proxyPort;
-    /** True to download updates through the proxy. */
+    /** <p>True to download updates through the proxy. */
     private boolean _updateThroughProxy;
-    /** True to fetch the news through the proxy. */
+    /** <p>True to fetch the news through the proxy. */
     private boolean _newsThroughProxy;
-    /** The signing keys trusted for the updates. */
+    /** <p>The signing keys trusted for the updates. */
     private String _trustedKeys;
-    /** True to accept the unsigned updates. */
+    /** <p>True to accept the unsigned updates. */
     private boolean _updateUnsigned;
-    /** The URL of the i2pzip update stream. */
+    /** <p>The URL of the i2pzip update stream. */
     private String _zipURL;
-    /** True to follow the development stream. */
+    /** <p>True to follow the development stream. */
     private boolean _updateDevSU3;
-    /** The URL of the development stream. */
+    /** <p>The URL of the development stream. */
     private String _devSU3URL;
 
-    /** Property for news URL. */
+    /** <p>Property for news URL. */
     public static final String PROP_NEWS_URL = "router.newsURL";
     /**
-     * Current default, i2pnews.i2p, run by echelon
+     * <p>Current default, i2pnews.i2p, run by echelon
      * <p>
      * NOTE: If you change, also change in Android:
      * app/src/main/java/net/i2p/android/apps/NewsFetcher.java.
      */
     public static final String DEFAULT_NEWS_URL_SU3 = "http://tc73n4kivdroccekirco7rhgxdg5f3cjvbaapabupeyzrqwv5guq.b32.i2p/news.su3";
-    /** Property for news refresh frequency. */
+    /** <p>Property for news refresh frequency. */
     public static final String PROP_REFRESH_FREQUENCY = "router.newsRefreshFrequency";
-    /** Default refresh frequency (36 hours). */
+    /** <p>Default refresh frequency (36 hours). */
     public static final long DEFAULT_REFRESH_FREQ = 36*60*60*1000L;
-    /** Default refresh frequency as String. */
+    /** <p>Default refresh frequency as String. */
     public static final String DEFAULT_REFRESH_FREQUENCY = Long.toString(DEFAULT_REFRESH_FREQ);
-    /** Property for update policy. */
+    /** <p>Property for update policy. */
     public static final String PROP_UPDATE_POLICY = "router.updatePolicy";
-    /** Default update policy. */
+    /** <p>Default update policy. */
     public static final String DEFAULT_UPDATE_POLICY = "notify";
-    /** Property for update through proxy. */
+    /** <p>Property for update through proxy. */
     public static final String PROP_SHOULD_PROXY = "router.updateThroughProxy";
-    /** Default for update through proxy. */
+    /** <p>Default for update through proxy. */
     public static final boolean DEFAULT_SHOULD_PROXY = true;
     /**
-     * Property for fetching news through proxy.
+     * <p>Property for fetching news through proxy.
      * @since 0.9.9
      */
     public static final String PROP_SHOULD_PROXY_NEWS = "router.fetchNewsThroughProxy";
     /**
-     * Default for fetching news through proxy.
+     * <p>Default for fetching news through proxy.
      * @since 0.9.9
      */
     public static final boolean DEFAULT_SHOULD_PROXY_NEWS = true;
-    /** Property for update proxy host. */
+    /** <p>Property for update proxy host. */
     public static final String PROP_PROXY_HOST = "router.updateProxyHost";
-    /** Default proxy host. */
+    /** <p>Default proxy host. */
     public static final String DEFAULT_PROXY_HOST = "127.0.0.1";
-    /** Property for update proxy port. */
+    /** <p>Property for update proxy port. */
     public static final String PROP_PROXY_PORT = "router.updateProxyPort";
-    /** Default proxy port as int. */
+    /** <p>Default proxy port as int. */
     public static final int DEFAULT_PROXY_PORT_INT = 4444;
-    /** Default proxy port as String. */
+    /** <p>Default proxy port as String. */
     public static final String DEFAULT_PROXY_PORT = Integer.toString(DEFAULT_PROXY_PORT_INT);
-    /** Default false. */
+    /** <p>Default false. */
     public static final boolean DEFAULT_UPDATE_UNSIGNED = true;
-    /** Property for unsigned update flag. */
+    /** <p>Property for unsigned update flag. */
     public static final String PROP_UPDATE_UNSIGNED = "router.updateUnsigned";
-    /** Default false - use for distros. */
+    /** <p>Default false - use for distros. */
     public static final String PROP_UPDATE_DISABLED = "router.updateDisabled";
-    /** No default. */
+    /** <p>No default. */
     public static final String PROP_ZIP_URL = "router.updateUnsignedURL";
 
-    /** Property for update URL. */
+    /** <p>Property for update URL. */
     public static final String PROP_UPDATE_URL = "router.updateURL";
 
     /**
-     * If true, offer development SU3 builds; default false.
+     * <p>If true, offer development SU3 builds; default false.
      * @since 0.9.20
      */
     public static final String PROP_UPDATE_DEV_SU3 = "router.updateDevSU3";
     /**
-     * If true, the development SU3 URL; no default.
+     * <p>If true, the development SU3 URL; no default.
      * @since 0.9.20
      */
     public static final String PROP_DEV_SU3_URL = "router.updateDevSU3URL";
 
     /**
-     * These are only for .sud and .su2.
+     * <p>These are only for .sud and .su2.
      * Do NOT use this for .su3.
      */
     public static final String DEFAULT_UPDATE_URL = "";
 
-    /** Directory holding the trusted SU3 signing certificates. */
+    /** <p>Directory holding the trusted SU3 signing certificates. */
     private static final String SU3_CERT_DIR = "certificates/router";
 
     /**
-     * Only enabled if we have trusted public key certificates installed.
+     * <p>Only enabled if we have trusted public key certificates installed.
      * @since 0.9.9
      */
     public static final boolean USE_SU3_UPDATE;
@@ -133,11 +133,11 @@ public class ConfigUpdateHandler extends FormHandler {
         USE_SU3_UPDATE = files != null && files.length > 0;
     }
 
-    /** Property for trusted update keys. */
+    /** <p>Property for trusted update keys. */
     public static final String PROP_TRUSTED_KEYS = "router.trustedUpdateKeys";
 
     /**
-     * Convenience method for updaters.
+     * <p>Convenience method for updaters.
      * @param ctx the context for retrieving configuration
      * @return the configured value, else the registered HTTP proxy, else the default
      * @since 0.8.13
@@ -292,13 +292,13 @@ public class ConfigUpdateHandler extends FormHandler {
     }
 
     /**
-     * Record the news URL to fetch.
+     * <p>Record the news URL to fetch.
      *
      * @param url the news URL
      */
     public void setNewsURL(String url) {_newsURL = url;}
     /**
-     * Record the interval between update checks.
+     * <p>Record the interval between update checks.
      *
      * @param freq the interval in milliseconds; unparseable input is ignored
      */
@@ -307,67 +307,67 @@ public class ConfigUpdateHandler extends FormHandler {
         catch (NumberFormatException nfe) { /* ignored */ }
     }
     /**
-     * Record the update URL to fetch.
+     * <p>Record the update URL to fetch.
      *
      * @param url the update URL
      */
     public void setUpdateURL(String url) {_updateURL = url;}
     /**
-     * Record the policy to apply when an update is offered.
+     * <p>Record the policy to apply when an update is offered.
      *
      * @param policy the update policy
      */
     public void setUpdatePolicy(String policy) {_updatePolicy = policy;}
     /**
-     * Record the signing keys accepted for update verification.
+     * <p>Record the signing keys accepted for update verification.
      *
      * @param keys the trusted keys
      */
     public void setTrustedKeys(String keys) {_trustedKeys = keys;}
     /**
-     * Enable update proxying.
+     * <p>Enable update proxying.
      *
      * @param foo ignored; this setter only ever turns the option on
      */
     public void setUpdateThroughProxy(String foo) {_updateThroughProxy = true;}
     /**
-     * Record the proxy host to fetch through.
+     * <p>Record the proxy host to fetch through.
      *
      * @param host the proxy host
      */
     public void setProxyHost(String host) {_proxyHost = host;}
     /**
-     * Record the proxy port to fetch through.
+     * <p>Record the proxy port to fetch through.
      *
      * @param port the proxy port
      */
     public void setProxyPort(String port) {_proxyPort = port;}
     /**
-     * Allow updates to be installed without a signature.
+     * <p>Allow updates to be installed without a signature.
      *
      * @param foo ignored; this setter only ever turns the option on
      */
     public void setUpdateUnsigned(String foo) {_updateUnsigned = true;}
     /**
-     * Record the zip download URL used for unsigned updates.
+     * <p>Record the zip download URL used for unsigned updates.
      *
      * @param url the zip URL to download
      */
     public void setZipURL(String url) {_zipURL = url;}
     /**
-     * Set whether to fetch news through proxy.
+     * <p>Set whether to fetch news through proxy.
      * @param foo ignored; the value only marks the setting as enabled
      * @since 0.9.9
      */
     public void setNewsThroughProxy(String foo) {_newsThroughProxy = true;}
     /**
-     * Set whether to update development SU3 builds.
+     * <p>Set whether to update development SU3 builds.
      * @param foo ignored; the value only marks the setting as enabled
      * @since 0.9.20
      */
     public void setUpdateDevSU3(String foo) {_updateDevSU3  = true;}
     /**
-     * Set the development SU3 URL.
+     * <p>Set the development SU3 URL.
      * @param url the development SU3 zip URL to download
      * @since 0.9.20
      */

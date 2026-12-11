@@ -21,7 +21,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * The first hops a new selection is told to avoid, before it wastes a build on
+ * <p>The first hops a new selection is told to avoid, before it wastes a build on
  * one the dispatch guard would have held back.
  * <p>
  * The guard and the seed must agree: a hop the seed leaves out is a hop the
@@ -35,17 +35,17 @@ import net.i2p.data.Hash;
  */
 public class BuildExecutorBusyFirstHopSeedTest {
 
-    /** A stamp far enough back that no window of any size holds it. */
+    /** <p>A stamp far enough back that no window of any size holds it. */
     private static final long OLD = 1_000_000L;
 
-    /** The instant the seed is asked about. */
+    /** <p>The instant the seed is asked about. */
     private static final long NOW = 10_000_000L;
 
-    /** Runs the collector; it holds no state. */
+    /** <p>Runs the collector; it holds no state. */
     public BuildExecutorBusyFirstHopSeedTest() {}
 
     /**
-     * A distinct hash built from an index, so a test can name the peer it means.
+     * <p>A distinct hash built from an index, so a test can name the peer it means.
      *
      * @param b the byte every element of the digest is set to
      * @return a 32-byte hash of {@code b}
@@ -57,7 +57,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * A config whose build request goes to {@code hop}.
+     * <p>A config whose build request goes to {@code hop}.
      *
      * @param hop the peer the request is sent to
      * @param inbound whether the tunnel is inbound, which decides the slot the
@@ -74,7 +74,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * An outbound build's request goes to config slot 1, not slot 0 - the seed
+     * <p>An outbound build's request goes to config slot 1, not slot 0 - the seed
      * must collect the peer the request actually reaches, or it excludes the
      * wrong hop and the guard still fires.
      */
@@ -89,7 +89,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
         assertFalse("collected the wrong slot", into.contains(gateway));
     }
 
-    /** An inbound build is dispatched to slot 0, the inbound gateway. */
+    /** <p>An inbound build is dispatched to slot 0, the inbound gateway. */
     @Test
     public void inboundBuildContributesItsGateway() {
         Hash gateway = hash(2);
@@ -100,7 +100,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * A zero-hop tunnel has no request target, so it must not put anything in
+     * <p>A zero-hop tunnel has no request target, so it must not put anything in
      * the exclusion set - excluding our own hash would make every inbound
      * selection retry for nothing.
      */
@@ -114,7 +114,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
         assertTrue(into.isEmpty());
     }
 
-    /** A hop asked inside the spacing window is held; one asked earlier is not. */
+    /** <p>A hop asked inside the spacing window is held; one asked earlier is not. */
     @Test
     public void recentlyAskedHopIsHeldAndAnOlderOneIsNot() {
         Map<Hash, Long> last = new HashMap<>(4);
@@ -127,7 +127,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * The seed and the guard must agree at the boundary, or the seed excludes a
+     * <p>The seed and the guard must agree at the boundary, or the seed excludes a
      * hop the guard would dispatch and the selection is narrowed for nothing.
      */
     @Test
@@ -144,7 +144,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * A stamp ahead of now is a clock that stepped backwards. The guard holds
+     * <p>A stamp ahead of now is a clock that stepped backwards. The guard holds
      * that hop for the whole window rather than for the window plus the skew, and
      * the seed has to hold it too or the two disagree for the life of the entry.
      */
@@ -157,7 +157,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
         assertTrue(into.contains(hash(6)));
     }
 
-    /** A peer that was never dispatched to (stamp 0) is free. */
+    /** <p>A peer that was never dispatched to (stamp 0) is free. */
     @Test
     public void neverDispatchedIsFree() {
         Map<Hash, Long> last = new HashMap<>(2);
@@ -168,7 +168,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * The seed adds to the caller's batch set rather than replacing it: the hops
+     * <p>The seed adds to the caller's batch set rather than replacing it: the hops
      * already chosen by builds configured earlier in the same pass stay excluded.
      */
     @Test
@@ -181,7 +181,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
         assertEquals(new HashSet<>(Arrays.asList(hash(8), hash(9))), into);
     }
 
-    /** A hop both in flight and recently asked is one exclusion, not two. */
+    /** <p>A hop both in flight and recently asked is one exclusion, not two. */
     @Test
     public void sameHopFromBothSourcesIsOneExclusion() {
         Hash shared = hash(10);
@@ -193,7 +193,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
         assertEquals(1, into.size());
     }
 
-    /** Missing inputs are the normal case for a router with nothing building. */
+    /** <p>Missing inputs are the normal case for a router with nothing building. */
     @Test
     public void nothingBuildingExcludesNobody() {
         Set<Hash> into = new HashSet<>(4);
@@ -204,7 +204,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * A stale stamp left in the map by a prune that has not run yet must not park
+     * <p>A stale stamp left in the map by a prune that has not run yet must not park
      * a hop forever: the window is what bounds it, not the map's lifetime.
      */
     @Test
@@ -217,7 +217,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * The window the seed uses is the guard's own constant, so a Tuner or source
+     * <p>The window the seed uses is the guard's own constant, so a Tuner or source
      * change to the spacing moves both at once.
      */
     @Test
@@ -235,7 +235,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * A hop carrying two in-flight builds is excluded once, and a hop carrying
+     * <p>A hop carrying two in-flight builds is excluded once, and a hop carrying
      * none of the sampled builds is not excluded at all.
      */
     @Test
@@ -252,7 +252,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * The collector reads the request target and nothing else: a build whose hop
+     * <p>The collector reads the request target and nothing else: a build whose hop
      * config is missing still excludes the peer it was sent to, and no hop config
      * is consulted on the way.
      */

@@ -15,7 +15,7 @@ import org.junit.rules.TemporaryFolder;
 import net.i2p.I2PAppContext;
 
 /**
- * Where a tunnel's private key file is found. The key files used to be loose in
+ * <p>Where a tunnel's private key file is found. The key files used to be loose in
  * the data directory, named by a bare <code>privKeyFile=</code> value; they are in
  * a directory of their own now, and the same bare name has to keep working in both
  * places, because an install is upgraded in place and the migration may not have
@@ -29,18 +29,18 @@ import net.i2p.I2PAppContext;
 public class KeyFileLocationTest {
 
     /**
-     * Runs the resolution cases; it holds no state.
+     * <p>Runs the resolution cases; it holds no state.
      */
     public KeyFileLocationTest() {}
 
     /**
-     * Stands in for the data directory.
+     * <p>Stands in for the data directory.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * A context whose config, router and key directories are under the temporary
+     * <p>A context whose config, router and key directories are under the temporary
      * folder.
      *
      * @return a context with its directories under the scratch folder
@@ -54,7 +54,7 @@ public class KeyFileLocationTest {
     }
 
     /**
-     * A name with no file on disk yet resolves into the destination key directory,
+     * <p>A name with no file on disk yet resolves into the destination key directory,
      * which is where a newly created tunnel's key file is written.
      */
     @Test
@@ -65,7 +65,7 @@ public class KeyFileLocationTest {
     }
 
     /**
-     * A name whose file is still in the data directory keeps resolving there, so a
+     * <p>A name whose file is still in the data directory keeps resolving there, so a
      * tunnel configured before the key directory existed still finds its existing
      * destination key.
      *
@@ -80,7 +80,7 @@ public class KeyFileLocationTest {
     }
 
     /**
-     * Once the file has been migrated, the key directory wins - and when copies
+     * <p>Once the file has been migrated, the key directory wins - and when copies
      * exist in both places, the migrated one is used.
      *
      * @throws IOException when a fixture file cannot be created
@@ -97,7 +97,7 @@ public class KeyFileLocationTest {
     }
 
     /**
-     * An absolute value is used as given - the case of a key file deliberately kept
+     * <p>An absolute value is used as given - the case of a key file deliberately kept
      * outside the data directory, which the migration leaves alone.
      */
     @Test
@@ -108,7 +108,7 @@ public class KeyFileLocationTest {
     }
 
     /**
-     * No name, no file.
+     * <p>No name, no file.
      */
     @Test
     public void nullAndBlankResolveToNothing() {
@@ -118,7 +118,7 @@ public class KeyFileLocationTest {
     }
 
     /**
-     * The destination-key backups live under the key directory, in one directory
+     * <p>The destination-key backups live under the key directory, in one directory
      * the console and the controller both use, and apart from the keys of the
      * destinations still running.
      */

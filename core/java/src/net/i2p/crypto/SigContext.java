@@ -4,36 +4,36 @@ import java.security.spec.AlgorithmParameterSpec;
 import net.i2p.data.DataHelper;
 
 /**
- * Defines the context for signing with personalized hashes.
+ * <p>Defines the context for signing with personalized hashes.
  * See proposal 148.
  *
  * @since 0.9.40
  */
 public enum SigContext {
-    /** No context personalization. */
+    /** <p>No context personalization. */
     SC_NONE(null),
-    /** Context for datagram protocol signatures (proposal 148). */
+    /** <p>Context for datagram protocol signatures (proposal 148). */
     SC_DATAGRAM("sign_datagramI2P"),
-    /** Context for I2CP session configuration. */
+    /** <p>Context for I2CP session configuration. */
     SC_I2CP("I2CP_SessionConf"),
-    /** Context for network database entries. */
+    /** <p>Context for network database entries. */
     SC_NETDB("network_database"),
-    /** Context for NTCP handshake signatures. */
+    /** <p>Context for NTCP handshake signatures. */
     SC_NTCP("NTCP_1_handshake"),
-    /** Context for SSU handshake signatures. */
+    /** <p>Context for SSU handshake signatures. */
     SC_SSU("SSUHandshakeSign"),
-    /** Context for streaming protocol signatures. */
+    /** <p>Context for streaming protocol signatures. */
     SC_STREAMING("streaming_i2psig"),
-    /** Context for SU3 file format signatures. */
+    /** <p>Context for SU3 file format signatures. */
     SC_SU3("i2pSU3FileFormat"),
-    /** Test context for development. */
+    /** <p>Test context for development. */
     SC_TEST("test1234test5678");
 
-    /** The curve parameters this context uses. */
+    /** <p>The curve parameters this context uses. */
     private final SigContextSpec spec;
 
     /**
-     * Creates a context for the named signature type.
+     * <p>Creates a context for the named signature type.
      *
      * @param p the name of the signature type
      */
@@ -42,7 +42,7 @@ public enum SigContext {
     }
 
     /**
-     * The AlgorithmParameterSpec.
+     * <p>The AlgorithmParameterSpec.
      * Pass this as an argument in setParameter()
      * to the Blake sign/verify engines.
      * @return the spec wrapping this context's personalization string
@@ -52,7 +52,7 @@ public enum SigContext {
     }
 
     /**
-     * Algorithm parameter specification for personalized hash contexts in digital signatures.
+     * <p>Algorithm parameter specification for personalized hash contexts in digital signatures.
      * <p>
      * This class implements {@link AlgorithmParameterSpec} to provide context-specific
      * data for cryptographic signature operations using personalized hash functions.
@@ -99,11 +99,11 @@ public enum SigContext {
      * @since 0.9.40
      */
     public static class SigContextSpec implements AlgorithmParameterSpec {
-        /** The context string as ASCII bytes, 16 of them. */
+        /** <p>The context string as ASCII bytes, 16 of them. */
         private final byte[] b;
 
         /**
-         * Creates a signature context specification from the given context string.
+         * <p>Creates a signature context specification from the given context string.
          *
          * @param context the ASCII context string, must be exactly 16 characters,
          *                or null for no context (SC_NONE)
@@ -122,7 +122,7 @@ public enum SigContext {
         }
 
         /**
-         * Returns the raw context data for cryptographic operations.
+         * <p>Returns the raw context data for cryptographic operations.
          * <p>
          * The returned array is the internal storage and should not be modified.
          *

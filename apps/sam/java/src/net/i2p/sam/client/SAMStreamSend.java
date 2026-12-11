@@ -27,7 +27,7 @@ import net.i2p.util.VersionComparator;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Swiss army knife tester.
+ * <p>Swiss army knife tester.
  * Sends a file (datafile) to a peer (b64 dest in peerDestFile).
  * <p>
  * Usage: SAMStreamSend [options] peerDestFile dataFile
@@ -39,49 +39,49 @@ import java.nio.charset.StandardCharsets;
  *
  */
 public class SAMStreamSend {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the SAM client. */
+    /** <p>Logger for the SAM client. */
     private final Log _log;
-    /** Host of the SAM bridge. */
+    /** <p>Host of the SAM bridge. */
     private final String _samHost;
-    /** Port of the SAM bridge. */
+    /** <p>Port of the SAM bridge. */
     private final String _samPort;
-    /** File holding the peer destination. */
+    /** <p>File holding the peer destination. */
     private final String _destFile;
-    /** File holding the data to send. */
+    /** <p>File holding the data to send. */
     private final String _dataFile;
-    /** Extra connection options from the command line. */
+    /** <p>Extra connection options from the command line. */
     private String _conOptions;
-    /** Reader for the SAM session replies. */
+    /** <p>Reader for the SAM session replies. */
     private SAMReader _reader;
-    /** Reader for the second master session stream. */
+    /** <p>Reader for the second master session stream. */
     private SAMReader _reader2;
-    /** Whether SAM version 3 is used. */
+    /** <p>Whether SAM version 3 is used. */
     private boolean _isV3;
-    /** Whether SAM version 3.2 or later is used. */
+    /** <p>Whether SAM version 3.2 or later is used. */
     private boolean _isV32;
-    /** Session id used with SAM version 3. */
+    /** <p>Session id used with SAM version 3. */
     private String _v3ID;
 
-    /** Connection id (Integer) to peer (Flooder). */
+    /** <p>Connection id (Integer) to peer (Flooder). */
     private final Map<String, Sender> _remotePeers;
-    /** Factory for the SSL bridge connections. */
+    /** <p>Factory for the SSL bridge connections. */
     private static I2PSSLSocketFactory sslSocketFactory;
 
-    /** Mode number for stream send. */
+    /** <p>Mode number for stream send. */
     private static final int STREAM=0;
-    /** Mode number for datagram send. */
+    /** <p>Mode number for datagram send. */
     private static final int DG=1;
-    /** Mode number for version 1 datagram send. */
+    /** <p>Mode number for version 1 datagram send. */
     private static final int V1DG=2;
-    /** Mode number for raw send. */
+    /** <p>Mode number for raw send. */
     private static final int RAW=3;
-    /** Mode number for version 1 raw send. */
+    /** <p>Mode number for version 1 raw send. */
     private static final int V1RAW=4;
-    /** Mode number for a master session. */
+    /** <p>Mode number for a master session. */
     private static final int MASTER=8;
-    /** The usage message printed on bad arguments. */
+    /** <p>The usage message printed on bad arguments. */
     private static final String USAGE = "Usage: SAMStreamSend [-s] [-x] [-m mode] [-v version] [-b samHost] [-p samPort]\n" +
                                         "                     [-o opt=val] [-u user] [-w password] peerDestFile dataDir\n" +
                                         "       modes: stream: 0; datagram: 1; v1datagram: 2; raw: 3; v1raw: 4\n" +
@@ -91,7 +91,7 @@ public class SAMStreamSend {
                                         "       multiple -o session options are allowed";
 
     /**
-     * Streams a file over a SAM stream connect, for testing the bridge.
+     * <p>Streams a file over a SAM stream connect, for testing the bridge.
      *
      * @param args the command line options parsed by {@link Getopt}; the last two name the files
      */
@@ -188,7 +188,7 @@ public class SAMStreamSend {
     }
 
     /**
-     * Holds the command line arguments for one stream send.
+     * <p>Holds the command line arguments for one stream send.
      *
      * @param ctx the application context supplying the log manager
      * @param samHost the host name or address of the SAM bridge to connect to
@@ -209,7 +209,7 @@ public class SAMStreamSend {
     }
 
     /**
-     * Negotiates a SAM session and connects it to the destination stream.
+     * <p>Negotiates a SAM session and connects it to the destination stream.
      *
      * @param version the SAM protocol version to negotiate, at least 3.2 for user and password
      * @param isSSL true to connect to the bridge over TLS rather than plaintext
@@ -265,17 +265,17 @@ public class SAMStreamSend {
         }
     }
 
-    /** Handles session events for the send. */
+    /** <p>Handles session events for the send. */
     private class SendEventHandler extends SAMEventHandler {
         /**
-         * Creates the handler that tracks stream closes reported by the bridge.
+         * <p>Creates the handler that tracks stream closes reported by the bridge.
          *
          * @param ctx the app context for the handler
          */
         public SendEventHandler(I2PAppContext ctx) { super(ctx); }
 
         /**
-         * Drops the sender the bridge has just reported closed.
+         * <p>Drops the sender the bridge has just reported closed.
          */
         @Override
         public void streamClosedReceived(String result, String id, String message) {
@@ -294,7 +294,7 @@ public class SAMStreamSend {
     }
 
     /**
-     * Opens the connection to the SAM bridge.
+     * <p>Opens the connection to the SAM bridge.
      *
      * @param isSSL whether to connect over SSL
      * @return the connected socket
@@ -325,7 +325,7 @@ public class SAMStreamSend {
     }
 
     /**
-     * Send the HELLO and log in.
+     * <p>Send the HELLO and log in.
      *
      * @param samOut the stream to write the HELLO and session commands to
      * @param version the maximum SAM version to request, e.g. "3.5"
@@ -451,7 +451,7 @@ public class SAMStreamSend {
     }
 
     /**
-     * Sends the data file over the SAM session.
+     * <p>Sends the data file over the SAM session.
      *
      * @param samOut the SAM command stream
      * @param eventHandler handler for the session events
@@ -469,33 +469,33 @@ public class SAMStreamSend {
         }
     }
 
-    /** One open SAM session sending data. */
+    /** <p>One open SAM session sending data. */
     private class Sender implements Runnable {
-        /** The SAM connection id. */
+        /** <p>The SAM connection id. */
         private final String _connectionId;
-        /** The destination being sent to. */
+        /** <p>The destination being sent to. */
         private String _remoteDestination;
-        /** Stream the data is read from. */
+        /** <p>Stream the data is read from. */
         private InputStream _in;
-        /** Whether the session has been closed. */
+        /** <p>Whether the session has been closed. */
         private volatile boolean _closed;
-        /** When the session opened. */
+        /** <p>When the session opened. */
         private long _started;
-        /** Total bytes sent so far. */
+        /** <p>Total bytes sent so far. */
         private long _totalSent;
-        /** Stream for sending through this session. */
+        /** <p>Stream for sending through this session. */
         private final OutputStream _samOut;
-        /** Handler for this session's events. */
+        /** <p>Handler for this session's events. */
         private final SAMEventHandler _eventHandler;
-        /** The send mode to run. */
+        /** <p>The send mode to run. */
         private final int _mode;
-        /** Datagram socket for datagram modes. */
+        /** <p>Datagram socket for datagram modes. */
         private final DatagramSocket _dgSock;
-        /** Bridge address for datagram sends. */
+        /** <p>Bridge address for datagram sends. */
         private final InetSocketAddress _dgSAM;
 
         /**
-         * Registers a sender with the stream, opening a datagram socket for datagram modes.
+         * <p>Registers a sender with the stream, opening a datagram socket for datagram modes.
          *
          * @param samOut the SAM output stream for stream modes, null for datagram modes
          * @param eventHandler the handler tracking events for this stream
@@ -524,7 +524,7 @@ public class SAMStreamSend {
         }
 
         /**
-         * Reads the destination key from disk and issues STREAM CONNECT.
+         * <p>Reads the destination key from disk and issues STREAM CONNECT.
          *
          * @return true if the bridge reported the stream connected, false on any error
          */
@@ -574,13 +574,13 @@ public class SAMStreamSend {
         }
 
         /**
-         * SAM connection id.
+         * <p>SAM connection id.
          *
          * @return the connection id
          */
         public String getConnectionId() { return _connectionId; }
         /**
-         * Remote destination of the stream.
+         * <p>Remote destination of the stream.
          *
          * @return the remote destination read from the dest file, or null before
          * the connection is opened
@@ -588,7 +588,7 @@ public class SAMStreamSend {
         public String getDestination() { return _remoteDestination; }
 
         /**
-         * Closes the stream once and records its lifetime in the statistics.
+         * <p>Closes the stream once and records its lifetime in the statistics.
          */
         public void closed() {
             if (_closed) return;
@@ -599,7 +599,7 @@ public class SAMStreamSend {
         }
 
         /**
-         * Sends the data file over the stream in chunks until it ends or closes.
+         * <p>Sends the data file over the stream in chunks until it ends or closes.
          */
         public void run() {
             _started = _context.clock().now();

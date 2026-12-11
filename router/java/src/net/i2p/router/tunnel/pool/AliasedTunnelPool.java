@@ -12,18 +12,18 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 
 /**
- * A tunnel pool with its own settings and Destination,
+ * <p>A tunnel pool with its own settings and Destination,
  * but uses another pool for its tunnels.
  *
  * @since 0.9.21
  */
 public class AliasedTunnelPool extends TunnelPool {
 
-    /** The pool this one is a handle on. */
+    /** <p>The pool this one is a handle on. */
     private final TunnelPool _aliasOf;
 
     /**
-     * Create an aliased tunnel pool.
+     * <p>Create an aliased tunnel pool.
      *
      * @param ctx the router context
      * @param mgr the tunnel pool manager
@@ -176,7 +176,7 @@ public class AliasedTunnelPool extends TunnelPool {
     }
 
     /**
-     * Aliased pools have no tunnels of their own; the primary pool builds and
+     * <p>Aliased pools have no tunnels of their own; the primary pool builds and
      * maintains tunnels for all aliases.  Running the full build-decision logic
      * on the empty local pool would log false "EMERGENCY: Zero usable tunnels"
      * warnings and waste cycles on every maintenance pass.

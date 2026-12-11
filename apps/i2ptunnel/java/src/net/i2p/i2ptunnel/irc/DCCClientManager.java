@@ -13,7 +13,7 @@ import net.i2p.util.EventDispatcher;
 import net.i2p.util.Log;
 
 /**
- * Start, track, and expire the I2PTunnelDCCClients.
+ * <p>Start, track, and expire the I2PTunnelDCCClients.
  * <pre>
  *
  *                                            direct conn
@@ -29,33 +29,33 @@ import net.i2p.util.Log;
  * @since 0.8.9
  */
 public class DCCClientManager extends EventReceiver {
-    /** Opens the DCC tunnels. */
+    /** <p>Opens the DCC tunnels. */
     private final I2PSocketManager sockMgr;
-    /** Dispatches the events the DCC clients raise. */
+    /** <p>Dispatches the events the DCC clients raise. */
     private final EventDispatcher _dispatch;
-    /** Sends status lines to the IRC client. */
+    /** <p>Sends status lines to the IRC client. */
     private final Logging l;
-    /** The IRC tunnel being served. */
+    /** <p>The IRC tunnel being served. */
     private final I2PTunnel _tunnel;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
-    /** Key is the DCC client's local port. */
+    /** <p>Key is the DCC client's local port. */
     private final ConcurrentHashMap<Integer, I2PTunnelDCCClient> _incoming;
-    /** Key is the DCC client's local port. */
+    /** <p>Key is the DCC client's local port. */
     private final ConcurrentHashMap<Integer, I2PTunnelDCCClient> _active;
-    /** Key is the DCC client's local port. */
+    /** <p>Key is the DCC client's local port. */
     private final ConcurrentHashMap<Integer, I2PTunnelDCCClient> _complete;
 
-    /** Counter for generating unique DCC session ids. Atomic: managers for several IRC tunnels share it. */
+    /** <p>Counter for generating unique DCC session ids. Atomic: managers for several IRC tunnels share it. */
     private static final AtomicLong _nextId = new AtomicLong();
 
-    /** Most inbound DCC tunnels waiting to be accepted. */
+    /** <p>Most inbound DCC tunnels waiting to be accepted. */
     private static final int MAX_INCOMING_PENDING = 10;
-    /** Most inbound DCC tunnels running at once. */
+    /** <p>Most inbound DCC tunnels running at once. */
     private static final int MAX_INCOMING_ACTIVE = 10;
     /**
-     * Create a new manager for DCC client tunnels.
+     * <p>Create a new manager for DCC client tunnels.
      *
      * @param sktMgr the socket manager for creating connections
      * @param logging the logging facility
@@ -76,7 +76,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Close all DCC client tunnels managed by this manager.
+     * <p>Close all DCC client tunnels managed by this manager.
      * Stops all incoming, active, and complete client tunnels and clears the internal maps.
      *
      * @param forced unused parameter, retained for compatibility
@@ -97,7 +97,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Handle an incoming DCC request from a remote peer.
+     * <p>Handle an incoming DCC request from a remote peer.
      * Validates the base32 address and creates a new DCC client tunnel.
      *
      * @param b32 the remote DCC server's base32 destination (60 chars, ending in .b32.i2p)
@@ -111,7 +111,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Register an incoming DCC session, returning its id.
+     * <p>Register an incoming DCC session, returning its id.
      *
      * @param b32 the base32 destination address of the peer offering the session
      * @param port the remote DCC port
@@ -161,7 +161,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Handle an outgoing DCC RESUME request.
+     * <p>Handle an outgoing DCC RESUME request.
      * Stops the existing client tunnel for the given local port.
      *
      * @param port the local DCC client tunnel port to resume
@@ -185,7 +185,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Handle an incoming DCC ACCEPT response from the remote peer.
+     * <p>Handle an incoming DCC ACCEPT response from the remote peer.
      * Searches for a matching tunnel in complete, active, or incoming states
      * and creates a new incoming connection with the original parameters.
      *
@@ -214,7 +214,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * EventReceiver callback for DCC client connection events.
+     * <p>EventReceiver callback for DCC client connection events.
      * Handles connection start and stop events to update tunnel state.
      *
      * @param eventName the event name (CONNECT_START_EVENT or CONNECT_STOP_EVENT)
@@ -236,7 +236,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Called when a DCC client connection has started successfully.
+     * <p>Called when a DCC client connection has started successfully.
      * Moves the tunnel from incoming to active state.
      *
      * @param client the DCC client tunnel that has started
@@ -256,7 +256,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Called when a DCC client connection has stopped.
+     * <p>Called when a DCC client connection has stopped.
      * Moves the tunnel from incoming or active to complete state.
      *
      * @param lport the local port of the tunnel that stopped
@@ -277,7 +277,7 @@ public class DCCClientManager extends EventReceiver {
     }
 
     /**
-     * Expires timed-out inbound and complete DCC client tunnels.
+     * <p>Expires timed-out inbound and complete DCC client tunnels.
      * Removes and stops any tunnels whose expiration time has passed.
      *
      * @since 0.8.9

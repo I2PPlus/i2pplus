@@ -12,7 +12,7 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 import java.net.URL;
 
 /**
- * Emulation of javax.swing.JApplet for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JApplet for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of an applet container
  * to allow the NDT tool to run in headless environments. The applet extends JFrame
@@ -25,7 +25,7 @@ import java.net.URL;
 public class JApplet extends JFrame{
 
 	/**
-	 * Constructor. Every method below is a stub returning null or doing nothing,
+	 * <p>Constructor. Every method below is a stub returning null or doing nothing,
 	 * so a bare instance is already a complete headless applet.
 	 */
 	public JApplet()
@@ -33,7 +33,7 @@ public class JApplet extends JFrame{
 	}
 
     /**
-     * Code base.
+     * <p>Code base.
      * @return the code base
      */
     public URL
@@ -43,7 +43,7 @@ public class JApplet extends JFrame{
     }
 
     /**
-     * Applet context.
+     * <p>Applet context.
      * @return the applet context
      */
     public AppletContext
@@ -53,7 +53,7 @@ public class JApplet extends JFrame{
     }
 
     /**
-     * Parameter value for the given name.
+     * <p>Parameter value for the given name.
      * @param name parameter name
      * @return the parameter value
      */
@@ -65,7 +65,7 @@ public class JApplet extends JFrame{
     }
 
     /**
-     * Status text.
+     * <p>Status text.
      * @param str the status text, which this stub discards
      */
     public void
@@ -74,7 +74,7 @@ public class JApplet extends JFrame{
     {
     }
 
-    /** Start the applet. */
+    /** <p>Start the applet. */
     public void
     start()
     {

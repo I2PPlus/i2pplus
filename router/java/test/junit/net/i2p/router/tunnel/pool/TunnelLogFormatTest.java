@@ -12,7 +12,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Pins the tunnel-pool log entries to the house style the router log audit
+ * <p>Pins the tunnel-pool log entries to the house style the router log audit
  * found them breaking: key: value rather than key=value, a capital after
  * "-&gt; ", hashes truncated and bracketed, durations rather than raw epoch
  * milliseconds, and no emitted line over 100 characters.
@@ -20,14 +20,14 @@ import static org.mockito.Mockito.when;
 public class TunnelLogFormatTest {
 
     /**
-     * JUnit fixture object; every test here drives a static log-line builder,
+     * <p>JUnit fixture object; every test here drives a static log-line builder,
      * so the instance carries no state.
      */
     public TunnelLogFormatTest() {
     }
 
     /**
-     * A failed test on a busy tunnel keeps it, and the entry has to say why
+     * <p>A failed test on a busy tunnel keeps it, and the entry has to say why
      * without running onto one 165-character line.
      */
     @Test
@@ -41,7 +41,7 @@ public class TunnelLogFormatTest {
         assertFalse("no key=value pairs: " + entry, entry.matches("(?s).*\\w+=\\w.*"));
     }
 
-    /** A deferred retest names the pool size and the failures as values. */
+    /** <p>A deferred retest names the pool size and the failures as values. */
     @Test
     public void thinPoolRetestLineIsHouseStyle() {
         assertEquals("Deferring the ASAP retest -> Pool is thin * Tunnels: 2 * Failures: 1",
@@ -49,7 +49,7 @@ public class TunnelLogFormatTest {
     }
 
     /**
-     * The expiration is always in the future, so a duration says what the
+     * <p>The expiration is always in the future, so a duration says what the
      * reader wants; the raw epoch the old line printed said nothing.
      */
     @Test
@@ -61,7 +61,7 @@ public class TunnelLogFormatTest {
         assertFalse("must not print raw epochs: " + entry, entry.contains(Long.toString(now)));
     }
 
-    /** A missing client pool names the direction and truncates the destination. */
+    /** <p>A missing client pool names the direction and truncates the destination. */
     @Test
     public void noPoolLineTruncatesTheDestination() {
         Hash dest = hash(1);
@@ -72,7 +72,7 @@ public class TunnelLogFormatTest {
                    TunnelPoolManager.noPoolLine(false, dest).startsWith("No outbound client pool for ["));
     }
 
-    /** The failure line is prose about what happened, not the method that noticed. */
+    /** <p>The failure line is prose about what happened, not the method that noticed. */
     @Test
     public void noPeersSelectedLineIsProse() {
         assertEquals("No peers selected for harry.i2p (inbound pool) -> Cannot build a new tunnel",
@@ -82,7 +82,7 @@ public class TunnelLogFormatTest {
                    outbound.startsWith("No peers selected for [abcdefgh] (outbound pool)"));
     }
 
-    /** Every entry above is emitted as-is, so each of its lines has to fit. */
+    /** <p>Every entry above is emitted as-is, so each of its lines has to fit. */
     @Test
     public void entriesStayWithinTheLineLimit() {
         long now = 1759480000000L;
@@ -99,7 +99,7 @@ public class TunnelLogFormatTest {
     }
 
     /**
-     * The expired-build entry names the gateway's role, not a hop index. The
+     * <p>The expired-build entry names the gateway's role, not a hop index. The
      * index was always derivable from the direction and the length printed
      * beside it, and for an outbound tunnel it named our own hop - an identity
      * in a log a reader can act on nothing about.
@@ -114,7 +114,7 @@ public class TunnelLogFormatTest {
     }
 
     /**
-     * A config with its direction fixed, for the gateway-role cases.
+     * <p>A config with its direction fixed, for the gateway-role cases.
      *
      * @param inbound the direction to report
      * @return a config that answers {@code isInbound()} with that direction
@@ -126,7 +126,7 @@ public class TunnelLogFormatTest {
     }
 
     /**
-     * A hash with a known, distinct value, so the truncation the entries use
+     * <p>A hash with a known, distinct value, so the truncation the entries use
      * can be pinned exactly.
      *
      * @param b the byte value written to the first position of the hash, and one less than the
@@ -142,7 +142,7 @@ public class TunnelLogFormatTest {
     }
 
     /**
-     * Asserts every emitted line of a multi-line entry is at most 100
+     * <p>Asserts every emitted line of a multi-line entry is at most 100
      * characters, the house maximum.
      *
      * @param entry the entry as emitted by one of the log-line builders, split on its newlines

@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Picking which pending session a New Session Reply promotes (C-5). The pick
+ * <p>Picking which pending session a New Session Reply promotes (C-5). The pick
  * happens under the pending-sessions map monitor, which is one lock for every
  * NSR the router handles, so it has to be a map operation and nothing else -
  * the key derivations and tagset inserts that follow run outside it. What the
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 public class PendingSessionPromotionTest {
 
     /**
-     * The matching session comes out of the queue; the others stay.
+     * <p>The matching session comes out of the queue; the others stay.
      */
     @Test
     public void testTheMatchIsDetached() {
@@ -41,7 +41,7 @@ public class PendingSessionPromotionTest {
     }
 
     /**
-     * A late or duplicate NSR for a handshake that is no longer queued promotes
+     * <p>A late or duplicate NSR for a handshake that is no longer queued promotes
      * nothing and must not disturb the queue - the sessions in it belong to a
      * different handshake that is still waiting for its own reply.
      */
@@ -58,7 +58,7 @@ public class PendingSessionPromotionTest {
     }
 
     /**
-     * Two queue entries for one handshake should not both be promoted: the
+     * <p>Two queue entries for one handshake should not both be promoted: the
      * first wins and the second is left in the queue for the caller to destroy
      * as stale.
      */
@@ -78,7 +78,7 @@ public class PendingSessionPromotionTest {
     }
 
     /**
-     * Nothing queued, nothing to promote.
+     * <p>Nothing queued, nothing to promote.
      */
     @Test
     public void testEmptyQueue() {

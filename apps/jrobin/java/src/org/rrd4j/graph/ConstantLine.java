@@ -6,16 +6,16 @@ import java.util.Arrays;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Represents a line plot element with a constant value in RRD graphs. Extends Line to provide
+ * <p>Represents a line plot element with a constant value in RRD graphs. Extends Line to provide
  * horizontal lines with fixed values across all data points. Useful for showing reference lines,
  * thresholds, or target values.
  */
 public class ConstantLine extends Line {
-    /** The constant value for this line */
+    /** <p>The constant value for this line */
     private final double value;
 
     /**
-     * Creates a constant line with the specified value, color, stroke, and parent.
+     * <p>Creates a constant line with the specified value, color, stroke, and parent.
      *
      * @param value the constant value for all data points
      * @param color the line color
@@ -28,7 +28,7 @@ public class ConstantLine extends Line {
     }
 
     /**
-     * Assigns constant values to all data points, optionally stacking with parent values.
+     * <p>Assigns constant values to all data points, optionally stacking with parent values.
      *
      * @param dproc the data processor for value assignment
      */

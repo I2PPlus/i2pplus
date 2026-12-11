@@ -7,7 +7,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Whether the resend-delay pair can be left inverted (§4.4).
+ * <p>Whether the resend-delay pair can be left inverted (§4.4).
  * The Tuner applies minResendDelay, maxResendDelay and maxRTO one at a time, in
  * whatever order its cycles happen to reach them, and each setter used to clamp
  * only against its own range. A pair could therefore land with the floor above
@@ -40,7 +40,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * Raising the floor above the ceiling lifts the ceiling with it.
+     * <p>Raising the floor above the ceiling lifts the ceiling with it.
      */
     @Test
     public void testMinAboveMaxRaisesMax() {
@@ -51,7 +51,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * Lowering the ceiling below the floor drops the floor with it.
+     * <p>Lowering the ceiling below the floor drops the floor with it.
      */
     @Test
     public void testMaxBelowMinLowersMin() {
@@ -62,7 +62,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * The pair is ordered, labelled with the application order being asserted.
+     * <p>The pair is ordered, labelled with the application order being asserted.
      *
      * @param when the order under test, used as the failure message
      */
@@ -72,7 +72,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * Both application orders of the pathological pair end up ordered — the
+     * <p>Both application orders of the pathological pair end up ordered — the
      * Tuner's cycle order is not ours to control.
      */
     @Test
@@ -86,7 +86,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * The backoff ceiling a connection actually gets never exceeds the ceiling
+     * <p>The backoff ceiling a connection actually gets never exceeds the ceiling
      * computeRTO() applies, whichever order the Tuner sets the two knobs in.
      */
     @Test
@@ -102,7 +102,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * The setting survives being set while the other knob sits low. This parameter
+     * <p>The setting survives being set while the other knob sits low. This parameter
      * used to be rewritten to the resend-delay ceiling on the way in — every raise
      * the Tuner proposed landed back at 2856ms on a measured live router — and
      * lifting that ceiling afterwards did not undo the rewrite, so the pair
@@ -121,7 +121,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * The initial resend delay is capped by the ceiling too.
+     * <p>The initial resend delay is capped by the ceiling too.
      */
     @Test
     public void testDefaultResendDelayCappedByMax() {
@@ -132,7 +132,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * A well-ordered pair clamps both ways and passes a value through.
+     * <p>A well-ordered pair clamps both ways and passes a value through.
      */
     @Test
     public void testClampRtoOrderedPair() {
@@ -142,7 +142,7 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * An inverted pair still clamps to the ordered span, not to whichever bound
+     * <p>An inverted pair still clamps to the ordered span, not to whichever bound
      * the expression happened to apply last.
      */
     @Test

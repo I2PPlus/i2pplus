@@ -17,7 +17,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * Unit tests for the address-selection decisions extracted from
+ * <p>Unit tests for the address-selection decisions extracted from
  * {@link NTCPTransport#externalAddressReceived(byte[], boolean, int)} and
  * {@link NTCPTransport#getConfiguredIP}, plus the pure decisions reused by
  * {@link NTCPTransport#startListening} and {@link NTCPTransport#bindAddress(int)}.

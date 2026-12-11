@@ -60,7 +60,7 @@ import java.nio.charset.StandardCharsets;
 import net.i2p.util.Escapes;
 
 /**
- * Comprehensive utility class for I2P data structure serialization, encoding, and manipulation.
+ * <p>Comprehensive utility class for I2P data structure serialization, encoding, and manipulation.
  * <p>DataHelper provides essential utilities for working with I2P data structures:</p>
  * <ul>
  * <li><strong>Serialization:</strong> Read/write primitive types to/from streams</li>
@@ -122,14 +122,14 @@ import net.i2p.util.Escapes;
 @SuppressWarnings("PMD.CloseResource")
 public class DataHelper {
 
-    /** Utility class. */
+    /** <p>Utility class. */
     private DataHelper() {}
 
-    /** See {@link #storeProps(Properties, File)}. 600-750 ms on RPi. */
+    /** <p>See {@link #storeProps(Properties, File)}. 600-750 ms on RPi. */
     private static final boolean SHOULD_SYNC = !(SystemVersion.isAndroid() || SystemVersion.isARM());
 
     /**
-     * Map of String to itself to cache common
+     * <p>Map of String to itself to cache common
      * keys in RouterInfo, RouterAddress, and BlockfileNamingService properties.
      * Reduces Object proliferation caused by frequent deserialization.
      *
@@ -211,27 +211,27 @@ public class DataHelper {
         }
     }
 
-    /** Characters not allowed in a property key. */
+    /** <p>Characters not allowed in a property key. */
     private static final Pattern ILLEGAL_KEY = Pattern.compile("[#=\\r\\n; ]");
-    /** Characters not allowed in a property value. */
+    /** <p>Characters not allowed in a property value. */
     private static final Pattern ILLEGAL_VALUE = Pattern.compile("[#\\r\\n]");
 
     /**
-     * The default formatting for date/time, current locale, local time zone.
+     * <p>The default formatting for date/time, current locale, local time zone.
      *
      * @since 0.9.43
      */
     private static final DateFormat DATE_FORMAT = DateFormat.getDateInstance(DateFormat.MEDIUM);
 
-    /** Formatter for the date and time strings. */
+    /** <p>Formatter for the date and time strings. */
     private static final DateFormat TIME_FORMAT = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
-    /** True once the date formatter's time zone is set. */
+    /** <p>True once the date formatter's time zone is set. */
     private static boolean dateTzSet;
-    /** True once the time formatter's time zone is set. */
+    /** <p>True once the time formatter's time zone is set. */
     private static boolean timeTzSet;
 
     /**
-     * Read a mapping from the stream, as defined by the I2P data structure spec,
+     * <p>Read a mapping from the stream, as defined by the I2P data structure spec,
      * and store it into a Properties object.
      * <p>
      * A mapping is a set of key / value pairs. It starts with a 2 byte Integer (ala readLong(rawStream, 2))
@@ -260,7 +260,7 @@ public class DataHelper {
     }
 
     /**
-     * Ditto, load into an existing properties
+     * <p>Ditto, load into an existing properties
      * <p>
      * As of 0.9.18, throws DataFormatException on duplicate key
      * Does NOT enforce key ordering.
@@ -281,7 +281,7 @@ public class DataHelper {
     }
 
     /**
-     * Ditto, load into an existing properties
+     * <p>Ditto, load into an existing properties
      * <p>
      * As of 0.9.18, throws DataFormatException on duplicate key.
      *
@@ -338,7 +338,7 @@ public class DataHelper {
     }
 
     /**
-     * Write a mapping to the stream, as defined by the I2P data structure spec,
+     * <p>Write a mapping to the stream, as defined by the I2P data structure spec,
      * and store it into a Properties object.  See readProperties for the format.
      * Output is sorted by property name.
      * Property keys and values must not contain '=' or ';', this is not checked and they are not escaped
@@ -359,7 +359,7 @@ public class DataHelper {
     }
 
     /**
-     * Writes the props to the stream, sorted by property name.
+     * <p>Writes the props to the stream, sorted by property name.
      * See readProperties() for the format.
      * Property keys and values must not contain '=' or ';', this is not checked and they are not escaped
      * Keys and values must be 255 bytes or less,
@@ -385,7 +385,7 @@ public class DataHelper {
     }
 
     /**
-     * Writes the props to the stream, sorted by property name if sort == true or
+     * <p>Writes the props to the stream, sorted by property name if sort == true or
      * if props is an OrderedProperties.
      * See readProperties() for the format.
      * Property keys and values must not contain '=' or ';', this is not checked and they are not escaped
@@ -448,7 +448,7 @@ public class DataHelper {
     }
 
     /**
-     * Writes the props to the byte array, sorted
+     * <p>Writes the props to the byte array, sorted
      * See readProperties() for the format.
      * Property keys and values must not contain '=' or ';', this is not checked and they are not escaped
      * Keys and values must be 255 bytes or less,
@@ -500,7 +500,7 @@ public class DataHelper {
     }
 
     /**
-     * Reads the props from the byte array and puts them in the Properties target
+     * <p>Reads the props from the byte array and puts them in the Properties target
      * See readProperties() for the format.
      * Warning - confusing method name, Properties is the target.
      * Strings must be UTF-8 encoded in the byte array.
@@ -552,7 +552,7 @@ public class DataHelper {
     }
 
     /**
-     * Writes the props to returned byte array, not sorted
+     * <p>Writes the props to returned byte array, not sorted
      * (unless the opts param is an OrderedProperties)
      * Strings will be UTF-8 encoded in the byte array.
      * See readProperties() for the format.
@@ -578,7 +578,7 @@ public class DataHelper {
     }
 
     /**
-     * Pretty print the mapping, unsorted
+     * <p>Pretty print the mapping, unsorted
      * (unless the options param is an OrderedProperties).
      *
      * @param options properties to print, may be null
@@ -589,7 +589,7 @@ public class DataHelper {
     }
 
     /**
-     * Pretty print the mapping, unsorted
+     * <p>Pretty print the mapping, unsorted
      * (unless the options param is an OrderedProperties).
      *
      * @param options map to print, may be null
@@ -611,7 +611,7 @@ public class DataHelper {
     }
 
     /**
-     * A more efficient Properties.load
+     * <p>A more efficient Properties.load
      * <p>
      * Some of the other differences:
      * - UTF-8 encoding, not ISO-8859-1
@@ -633,7 +633,7 @@ public class DataHelper {
     }
 
     /**
-     * Load properties from a file, optionally forcing keys to lower case.
+     * <p>Load properties from a file, optionally forcing keys to lower case.
      *
      * @param props the properties object to load into
      * @param file the file to read from
@@ -645,7 +645,7 @@ public class DataHelper {
     }
 
     /**
-     * Load properties from a stream.
+     * <p>Load properties from a stream.
      *
      * @param props the properties object to load into
      * @param inStr the input stream to read from
@@ -656,7 +656,7 @@ public class DataHelper {
     }
 
     /**
-     * Load properties from a stream, optionally forcing keys to lower case.
+     * <p>Load properties from a stream, optionally forcing keys to lower case.
      *
      * @param props the properties object to load into
      * @param inStr the input stream to read from
@@ -694,7 +694,7 @@ public class DataHelper {
     }
 
     /**
-     * Writes the props to the file, unsorted (unless props is an OrderedProperties)
+     * <p>Writes the props to the file, unsorted (unless props is an OrderedProperties)
      * Note that this does not escape the \r or \n in values.
      * As of 0.8.1, file will be mode 600 (best effort; group read/write is
      * also granted where POSIX permissions are supported, e.g. 660 on Linux).
@@ -754,7 +754,7 @@ public class DataHelper {
     }
 
     /**
-     * Pretty print the collection.
+     * <p>Pretty print the collection.
      *
      * @param col the collection to print, may be null
      * @return string representation
@@ -774,7 +774,7 @@ public class DataHelper {
     }
 
     /**
-     * Lower-case hex with leading zeros.
+     * <p>Lower-case hex with leading zeros.
      * Use toHexString(byte[]) to not get leading zeros.
      *
      * @param buf may be null (returns "")
@@ -787,14 +787,14 @@ public class DataHelper {
         return toString(buf, buf.length);
     }
 
-    /** Shared empty byte array, to avoid allocating one. */
+    /** <p>Shared empty byte array, to avoid allocating one. */
     private static final byte[] EMPTY_BUFFER = new byte[0];
 
-    /** Lower-case hex digits, so toString(byte[], int) never calls {@link java.lang.Integer#toHexString}. */
+    /** <p>Lower-case hex digits, so toString(byte[], int) never calls {@link java.lang.Integer#toHexString}. */
     private static final char[] HEX_CHARS = "0123456789abcdef".toCharArray();
 
     /**
-     * Lower-case hex with leading zeros.
+     * <p>Lower-case hex with leading zeros.
      * Use toHexString(byte[]) to not get leading zeros.
      *
      * @param buf may be null
@@ -822,7 +822,7 @@ public class DataHelper {
     }
 
     /**
-     * Lower-case hex without leading zeros.
+     * <p>Lower-case hex without leading zeros.
      * Use toString(byte[]) to get leading zeros.
      *
      * @param data may be null (returns "00")
@@ -837,7 +837,7 @@ public class DataHelper {
     }
 
     /**
-     * Decode a hex string to a byte array.
+     * <p>Decode a hex string to a byte array.
      * Use {@link net.i2p.data.DataHelper#toString(byte[])} for the reverse operation.
      *
      * @param val non-null, may have leading minus sign
@@ -849,7 +849,7 @@ public class DataHelper {
     }
 
     /**
-     * Read the stream for an integer as defined by the I2P data structure specification.
+     * <p>Read the stream for an integer as defined by the I2P data structure specification.
      * Integers are a fixed number of bytes (numBytes), stored as unsigned integers in network byte order.
      *
      * @param rawStream stream to read from
@@ -895,7 +895,7 @@ public class DataHelper {
     }
 
     /**
-     * Write an integer as defined by the I2P data structure specification to the stream.
+     * <p>Write an integer as defined by the I2P data structure specification to the stream.
      * Integers are a fixed number of bytes (numBytes), stored as unsigned integers in network byte order.
      *
      * @param rawStream stream to write to
@@ -918,7 +918,7 @@ public class DataHelper {
     }
 
     /**
-     * Big endian.
+     * <p>Big endian.
      *
      * @param numBytes 1-8
      * @param value non-negative
@@ -932,7 +932,7 @@ public class DataHelper {
     }
 
     /**
-     * Big endian.
+     * <p>Big endian.
      *
      * @param target byte array the numBytes long value is written into
      * @param offset starting offset in target
@@ -951,7 +951,7 @@ public class DataHelper {
     }
 
     /**
-     * Little endian, i.e. backwards. Not for use in I2P protocols.
+     * <p>Little endian, i.e. backwards. Not for use in I2P protocols.
      *
      * @param target byte array the numBytes long value is written into, backwards
      * @param offset starting offset in target
@@ -974,7 +974,7 @@ public class DataHelper {
     }
 
     /**
-     * Big endian.
+     * <p>Big endian.
      *
      * @param src source byte array, may be null (returns 0)
      * @param offset starting offset in src
@@ -1002,7 +1002,7 @@ public class DataHelper {
     }
 
     /**
-     * Little endian, i.e. backwards. Not for use in I2P protocols.
+     * <p>Little endian, i.e. backwards. Not for use in I2P protocols.
      *
      * @param src source byte array, may be null (returns 0)
      * @param offset starting offset in src
@@ -1028,7 +1028,7 @@ public class DataHelper {
     }
 
     /**
-     * Big endian.
+     * <p>Big endian.
      * Same as fromLong(src, offset, 8) but allows negative result.
      *
      * @param src source byte array
@@ -1048,7 +1048,7 @@ public class DataHelper {
     }
 
     /**
-     * Big endian.
+     * <p>Big endian.
      * Same as toLong(target, offset, 8, value) but allows negative value.
      *
      * @param target byte array the 8 byte long value is written into
@@ -1065,7 +1065,7 @@ public class DataHelper {
     }
 
     /**
-     * Read in a date from the stream as specified by the I2P data structure spec.
+     * <p>Read in a date from the stream as specified by the I2P data structure spec.
      * A date is an 8 byte unsigned integer in network byte order specifying the number of
      * milliseconds since midnight on January 1, 1970 in the GMT timezone. If the number is
      * 0, the date is undefined or null. (yes, this means you can't represent midnight on 1/1/1970).
@@ -1084,7 +1084,7 @@ public class DataHelper {
     }
 
     /**
-     * Write out a date to the stream as specified by the I2P data structure spec.
+     * <p>Write out a date to the stream as specified by the I2P data structure spec.
      *
      * @param out stream to write to
      * @param date date to write (can be null)
@@ -1100,7 +1100,7 @@ public class DataHelper {
     }
 
     /**
-     * Prefer toDate(byte[], int, long).
+     * <p>Prefer toDate(byte[], int, long).
      *
      * @param date may be null (returns zero date)
      * @return a newly-allocated byte array of length DATE_LENGTH
@@ -1115,7 +1115,7 @@ public class DataHelper {
     }
 
     /**
-     * Write a date (8-byte timestamp) to a byte array.
+     * <p>Write a date (8-byte timestamp) to a byte array.
      *
      * @param target byte array the 8 byte timestamp is written into
      * @param offset the starting offset
@@ -1127,7 +1127,7 @@ public class DataHelper {
     }
 
     /**
-     * Read a date (8-byte timestamp) from a byte array.
+     * <p>Read a date (8-byte timestamp) from a byte array.
      *
      * @param src the source byte array
      * @param offset the starting offset
@@ -1150,11 +1150,11 @@ public class DataHelper {
         }
     }
 
-    /** Number of bytes in a date field (8). */
+    /** <p>Number of bytes in a date field (8). */
     public static final int DATE_LENGTH = 8;
 
     /**
-     * Read in a string from the stream as specified by the I2P data structure spec.
+     * <p>Read in a string from the stream as specified by the I2P data structure spec.
      * A string is 1 or more bytes where the first byte is the number of bytes (not characters!)
      * in the string and the remaining 0-255 bytes are the non-null terminated UTF-8 encoded character array.
      *
@@ -1180,6 +1180,7 @@ public class DataHelper {
     }
 
     /**
+     * <p>
      * Write out a string to the stream as specified by the I2P data structure spec.  Note that the max
      * size for a string allowed by the spec is 255 bytes.
      * <p>
@@ -1209,6 +1210,7 @@ public class DataHelper {
     }
 
     /**
+     * <p>
      * Write out a string to the stream as specified by the I2P data structure spec.  Note that the max
      * size for a string allowed by the spec is 255 bytes.
      * <p>
@@ -1239,7 +1241,7 @@ public class DataHelper {
 
 
     /**
-     * Helper util to compare two objects, including null handling.
+     * <p>Helper util to compare two objects, including null handling.
      * <p>
      * This treats (null == null) as true, and (null == (!null)) as false.
      *
@@ -1256,7 +1258,7 @@ public class DataHelper {
     }
 
     /**
-     * Run a deep comparison across the two collections.
+     * <p>Run a deep comparison across the two collections.
      * <p>
      * This treats (null == null) as true, (null == (!null)) as false, and then
      * comparing each element via eq(object, object). <p>
@@ -1283,7 +1285,7 @@ public class DataHelper {
     }
 
     /**
-     * Run a comparison on the byte arrays, byte by byte.  <p>
+     * <p>Run a comparison on the byte arrays, byte by byte.  <p>
      * This treats (null == null) as true, (null == (!null)) as false,
      * and unequal length arrays as false.
      * <p>
@@ -1298,7 +1300,7 @@ public class DataHelper {
     }
 
     /**
-     * Unlike eq(byte[], byte[]), this returns false if either lhs or rhs is null.
+     * <p>Unlike eq(byte[], byte[]), this returns false if either lhs or rhs is null.
      * Variable time.
      *
      * @param lhs first byte array
@@ -1322,7 +1324,7 @@ public class DataHelper {
     }
 
     /**
-     * Unlike eq(), this throws NPE if either lhs or rhs is null.
+     * <p>Unlike eq(), this throws NPE if either lhs or rhs is null.
      * Constant time.
      *
      * @param lhs first byte array
@@ -1344,7 +1346,7 @@ public class DataHelper {
     }
 
     /**
-     * Copy a range of a byte array into a new array, mirroring
+     * <p>Copy a range of a byte array into a new array, mirroring
      * {@link java.util.Arrays#copyOfRange(byte[], int, int)} but throwing DataFormatException on
      * invalid bounds so callers in the data layer can handle it with their
      * existing exception flow.
@@ -1371,7 +1373,7 @@ public class DataHelper {
     }
 
     /**
-     * Constant time string comparison.
+     * <p>Constant time string comparison.
      * Null-safe. Different lengths handled in constant time.
      *
      * @param lhs first string, may be null
@@ -1396,7 +1398,7 @@ public class DataHelper {
     }
 
     /**
-     * Big endian compare, treats bytes as unsigned.
+     * <p>Big endian compare, treats bytes as unsigned.
      * Shorter arg is lesser.
      * Args may be null, null is less than non-null.
      * Variable time.
@@ -1422,7 +1424,7 @@ public class DataHelper {
     }
 
     /**
-     * XOR two byte arrays.
+     * <p>XOR two byte arrays.
      *
      * @param lhs first byte array, may be null
      * @param rhs second byte array, may be null
@@ -1436,7 +1438,7 @@ public class DataHelper {
     }
 
     /**
-     * Xor the lhs with the rhs, storing the result in out.
+     * <p>Xor the lhs with the rhs, storing the result in out.
      *
      * @param lhs one of the source arrays
      * @param startLeft starting index in the lhs array to begin the xor
@@ -1467,7 +1469,7 @@ public class DataHelper {
 
 
     /**
-     * Calculate the hashcode of the object, using 0 for null.
+     * <p>Calculate the hashcode of the object, using 0 for null.
      *
      * @param obj the object, may be null
      * @return the value of {@code Object.hashCode()}, or 0 for null
@@ -1480,7 +1482,7 @@ public class DataHelper {
     }
 
     /**
-     * Calculate the hashcode of the date, using 0 for null.
+     * <p>Calculate the hashcode of the date, using 0 for null.
      *
      * @param obj the date, may be null
      * @return the low 32 bits of the time in milliseconds, or 0 for null
@@ -1493,7 +1495,7 @@ public class DataHelper {
     }
 
     /**
-     * Calculate the hashcode of the byte array, using 0 for null.
+     * <p>Calculate the hashcode of the byte array, using 0 for null.
      *
      * @param b byte array, may be null
      * @return a hash of the contents, using only the first 32 bytes for longer arrays
@@ -1516,7 +1518,7 @@ public class DataHelper {
     }
 
     /**
-     * Calculate the hashcode of the collection, using 0 for null.
+     * <p>Calculate the hashcode of the collection, using 0 for null.
      *
      * @param col the collection, may be null
      * @return an order-dependent hash of the elements, or 0 for null
@@ -1533,7 +1535,7 @@ public class DataHelper {
     }
 
     /**
-     * This is different than {@link java.io.InputStream#skip}, in that it
+     * <p>This is different than {@link java.io.InputStream#skip}, in that it
      * does repeated reads until the full amount is skipped.
      * To fix findbugs issues with {@link #skip}.
      * <p>
@@ -1582,7 +1584,7 @@ public class DataHelper {
     }
 
     /**
-     * This is different than {@link java.io.InputStream#read(byte[]) read(target)}, in that it
+     * <p>This is different than {@link java.io.InputStream#read(byte[]) read(target)}, in that it
      * does repeated reads until the full data is received.
      * <p>
      * As of 0.9.27, throws EOFException if the full length is not read.
@@ -1598,7 +1600,7 @@ public class DataHelper {
     }
 
     /**
-     * WARNING - This is different than
+     * <p>WARNING - This is different than
      * {@link java.io.InputStream#read(byte[], int, int) read(target, offset, length)}
      * for a nonzero offset, in that it
      * returns the new offset (== old offset + length).
@@ -1628,7 +1630,7 @@ public class DataHelper {
     }
 
     /**
-     * Read a newline delimited line from the stream, returning the line without
+     * <p>Read a newline delimited line from the stream, returning the line without
      * the newline, or null if EOF is reached on an empty line.
      * Warning - strips \n but not \r.
      * Warning - 8KB line length limit as of 0.7.13, throws IOException if exceeded.
@@ -1643,7 +1645,7 @@ public class DataHelper {
     }
 
     /**
-     * Update the hash along the way
+     * <p>Update the hash along the way
      * Warning - strips \n but not \r
      * Warning - 8KB line length limit as of 0.7.13, @throws IOException if exceeded
      * Warning - not UTF-8.
@@ -1665,13 +1667,13 @@ public class DataHelper {
     }
 
     /**
-     * Ridiculously long, just to prevent OOM DOS.
+     * <p>Ridiculously long, just to prevent OOM DOS.
      * @since 0.7.13
      */
     private static final int MAX_LINE_LENGTH = 8 * 1024;
 
     /**
-     * Read in a line, placing it into the buffer (excluding the newline).
+     * <p>Read in a line, placing it into the buffer (excluding the newline).
      * Warning - strips \n but not \r
      * Warning - 8KB line length limit as of 0.7.13, @throws IOException if exceeded
      * Warning - not UTF-8.
@@ -1687,7 +1689,7 @@ public class DataHelper {
     }
 
     /**
-     * Update the hash along the way
+     * <p>Update the hash along the way
      * Warning - strips \n but not \r
      * Warning - 8KB line length limit as of 0.7.13, @throws IOException if exceeded
      * Warning - not UTF-8.
@@ -1717,7 +1719,7 @@ public class DataHelper {
     }
 
     /**
-     * Write data to the output stream while updating the MessageDigest along the way.
+     * <p>Write data to the output stream while updating the MessageDigest along the way.
      *
      * @param out the output stream to write to
      * @param data the byte array to write
@@ -1731,7 +1733,7 @@ public class DataHelper {
     }
 
     /**
-     * Format a duration in milliseconds to a human-readable string.
+     * <p>Format a duration in milliseconds to a human-readable string.
      * NOTE: {@link #formatDuration2} recommended in most cases for readability.
      *
      * @param ms the duration in milliseconds
@@ -1756,7 +1758,7 @@ public class DataHelper {
     }
 
     /**
-     * Text that came from the network, made safe to put in a log line: control
+     * <p>Text that came from the network, made safe to put in a log line: control
      * characters become spaces, since a CR or an LF writes a line the router
      * never logged and breaks the {@code \n* } continuation layout, and the
      * value is cut at {@code max} characters, so a length bounded only by a
@@ -1785,7 +1787,7 @@ public class DataHelper {
     }
 
     /**
-     * Like formatDuration but with a non-breaking space after the number,
+     * <p>Like formatDuration but with a non-breaking space after the number,
      * 0 is unitless, and the unit is translated.
      * This seems consistent with most style guides out there.
      * Use only in HTML.
@@ -1852,7 +1854,7 @@ public class DataHelper {
     }
 
     /**
-     * Like formatDuration2(long) but with microsec and nanosec also.
+     * <p>Like formatDuration2(long) but with microsec and nanosec also.
      *
      * @param ms the duration in milliseconds (fractional values supported)
      * @return a translated string with appropriate units (ns, &mu;s, ms, sec, min, etc.)
@@ -1895,11 +1897,11 @@ public class DataHelper {
         return t.replace(" ", "&nbsp;");
     }
 
-    /** Name of the translation resource bundle. */
+    /** <p>Name of the translation resource bundle. */
     private static final String BUNDLE_NAME = "net.i2p.util.messages";
 
     /**
-     * Translates a string in the default bundle.
+     * <p>Translates a string in the default bundle.
      *
      * @param key the string to translate
      * @return the translated string
@@ -1909,7 +1911,7 @@ public class DataHelper {
     }
 
     /**
-     * Translates a countable string, picking the plural form.
+     * <p>Translates a countable string, picking the plural form.
      *
      * @param s the singular form
      * @param p the plural form
@@ -1921,7 +1923,7 @@ public class DataHelper {
     }
 
     /**
-     * This is binary, i.e. multiples of 1024.
+     * <p>This is binary, i.e. multiples of 1024.
      * For decimal, see {@link #formatSize2Decimal}.
      * <p>
      * Caller should append 'B' or 'b' as appropriate.
@@ -1964,7 +1966,7 @@ public class DataHelper {
     }
 
     /**
-     * This is binary, i.e. multiples of 1024.
+     * <p>This is binary, i.e. multiples of 1024.
      * For decimal, see formatSize2Decimal().
      * <p>
      * Caller should append 'B' or 'b' as appropriate.
@@ -1982,7 +1984,7 @@ public class DataHelper {
     }
 
     /**
-     * This is binary, i.e. multiples of 1024.
+     * <p>This is binary, i.e. multiples of 1024.
      * For decimal, see formatSize2Decimal().
      * <p>
      * Caller should append 'B' or 'b' as appropriate,
@@ -2033,7 +2035,7 @@ public class DataHelper {
     }
 
     /**
-     * This is decimal, i.e. multiples of 1000.
+     * <p>This is decimal, i.e. multiples of 1000.
      * For binary, see formatSize2().
      * <p>
      * Caller should append 'B' or 'b' as appropriate.
@@ -2049,7 +2051,7 @@ public class DataHelper {
     }
 
     /**
-     * This is decimal, i.e. multiples of 1000.
+     * <p>This is decimal, i.e. multiples of 1000.
      * For binary, see formatSize2().
      * <p>
      * Caller should append 'B' or 'b' as appropriate.
@@ -2093,7 +2095,7 @@ public class DataHelper {
     }
 
     /**
-     * The default formatting for date, current locale, local time zone.
+     * <p>The default formatting for date, current locale, local time zone.
      * Warning - NOT UTC!
      * Examples:
      * en: Aug 30, 2019
@@ -2116,7 +2118,7 @@ public class DataHelper {
     }
 
     /**
-     * The default formatting for date/time, current locale, local time zone.
+     * <p>The default formatting for date/time, current locale, local time zone.
      * Warning - NOT UTC!
      * Examples:
      * en: Aug 30, 2019 12:38 PM
@@ -2139,7 +2141,7 @@ public class DataHelper {
     }
 
     /**
-     * Strip out any HTML (simply removing any less than / greater than symbols).
+     * <p>Strip out any HTML (simply removing any less than / greater than symbols).
      *
      * @param orig may be null, returns empty string if null
      * @return the stripped string, or "" if null
@@ -2156,7 +2158,7 @@ public class DataHelper {
     }
 
     /**
-     * Escape a string for inclusion in HTML.
+     * <p>Escape a string for inclusion in HTML.
      * Delegates to {@link Escapes#html}, which also encodes the backtick.
      *
      * @param unescaped the unescaped string, may be null
@@ -2167,34 +2169,34 @@ public class DataHelper {
     }
 
     /**
-     * Maximum uncompressed size.
+     * <p>Maximum uncompressed size.
      */
     public static final int MAX_UNCOMPRESSED = 40 * 1024;
 
     /**
-     * Appx. 30% slower, 2.5% smaller than MEDIUM_COMPRESSION.
+     * <p>Appx. 30% slower, 2.5% smaller than MEDIUM_COMPRESSION.
      */
     public static final int MAX_COMPRESSION = Deflater.BEST_COMPRESSION;
 
     /**
-     * Appx. 15% slower, 1.5% smaller than MEDIUM_COMPRESSION.
+     * <p>Appx. 15% slower, 1.5% smaller than MEDIUM_COMPRESSION.
      *
      * @since 0.9.47
      */
     public static final int HIGH_COMPRESSION = 8;
 
     /**
-     * New default as of 0.9.47.
+     * <p>New default as of 0.9.47.
      *
      * @since 0.9.47
      */
     public static final int MEDIUM_COMPRESSION = 5;
 
-    /** No compression (level 0). */
+    /** <p>No compression (level 0). */
     public static final int NO_COMPRESSION = Deflater.NO_COMPRESSION;
 
     /**
-     * Compress the data and return a new GZIP compressed byte array.
+     * <p>Compress the data and return a new GZIP compressed byte array.
      * The compressed data conforms to RFC 1952,
      * with a 10-byte gzip header and a 8-byte gzip checksum footer.
      * <p>
@@ -2216,7 +2218,7 @@ public class DataHelper {
     }
 
     /**
-     * Compress the data and return a new GZIP compressed byte array.
+     * <p>Compress the data and return a new GZIP compressed byte array.
      * The compressed data conforms to RFC 1952,
      * with a 10-byte gzip header and a 8-byte gzip checksum footer.
      * <p>
@@ -2240,7 +2242,7 @@ public class DataHelper {
     }
 
     /**
-     * Compress the data and return a new GZIP compressed byte array.
+     * <p>Compress the data and return a new GZIP compressed byte array.
      * The compressed data conforms to RFC 1952,
      * with a 10-byte gzip header and a 8-byte gzip checksum footer.
      * <p>
@@ -2289,7 +2291,7 @@ public class DataHelper {
     }
 
     /**
-     * Fast NO_COMPRESSION.
+     * <p>Fast NO_COMPRESSION.
      * 135x faster for 23 bytes, 15x faster for 1752 bytes.
      * <p>
      * Ref: RFC 1951, RFC 1952, ResettableGzipOutputStream.
@@ -2326,7 +2328,7 @@ public class DataHelper {
     }
 
     /**
-     * The shared output buffer for {@link #decompress(byte[])}.
+     * <p>The shared output buffer for {@link #decompress(byte[])}.
      * <p>
      * A holder class rather than a static field of DataHelper, so the lookup is
      * done once and I2PAppContext is still not initialized until the first call.
@@ -2335,15 +2337,15 @@ public class DataHelper {
      * @since 0.9.72+
      */
     private static final class DecompressCacheHolder {
-        /** Not a DataHelper static field - see the class comment. */
+        /** <p>Not a DataHelper static field - see the class comment. */
         private static final ByteCache CACHE = ByteCache.getInstance(8, MAX_UNCOMPRESSED);
 
-        /** Not called, the cache holder class is never instantiated. */
+        /** <p>Not called, the cache holder class is never instantiated. */
         private DecompressCacheHolder() {}
     }
 
     /**
-     * Decompress the GZIP compressed data (returning null on error).
+     * <p>Decompress the GZIP compressed data (returning null on error).
      *
      * @param orig the GZIP compressed data
      * @return null if orig is null
@@ -2356,7 +2358,7 @@ public class DataHelper {
     }
 
     /**
-     * Decompress the GZIP compressed data (returning null on error).
+     * <p>Decompress the GZIP compressed data (returning null on error).
      *
      * @param orig the GZIP compressed data
      * @param offset the offset into orig at which the compressed data starts
@@ -2403,7 +2405,7 @@ public class DataHelper {
     }
 
     /**
-     * Fast NO_COMPRESSION.
+     * <p>Fast NO_COMPRESSION.
      * ~30x faster for typ. lengths, ~20x faster for 4 KB or more.
      * <p>
      * Ref: RFC 1951, RFC 1952, ResettableGzipOutputStream.
@@ -2452,7 +2454,7 @@ public class DataHelper {
     }
 
     /**
-     * Same as orig.getBytes("UTF-8") but throws an unchecked RuntimeException
+     * <p>Same as orig.getBytes("UTF-8") but throws an unchecked RuntimeException
      * instead of an UnsupportedEncodingException if no UTF-8, for ease of use.
      *
      * @param orig the string to encode as UTF-8
@@ -2465,7 +2467,7 @@ public class DataHelper {
     }
 
     /**
-     * Same as new String(orig, "UTF-8") but throws an unchecked RuntimeException
+     * <p>Same as new String(orig, "UTF-8") but throws an unchecked RuntimeException
      * instead of an UnsupportedEncodingException if no UTF-8, for ease of use.
      * Used by Syndie.
      *
@@ -2481,7 +2483,7 @@ public class DataHelper {
     }
 
     /**
-     * Same as new String(orig, "UTF-8") but throws an unchecked RuntimeException
+     * <p>Same as new String(orig, "UTF-8") but throws an unchecked RuntimeException
      * instead of an UnsupportedEncodingException if no UTF-8, for ease of use.
      *
      * @param orig the UTF-8 bytes to decode into a String
@@ -2498,7 +2500,7 @@ public class DataHelper {
     }
 
     /**
-     * Roughly the same as orig.getBytes("ISO-8859-1") but much faster and
+     * <p>Roughly the same as orig.getBytes("ISO-8859-1") but much faster and
      * will not throw an exception.
      * <p>
      * Warning - misnamed, converts to ISO-8859-1.
@@ -2516,7 +2518,7 @@ public class DataHelper {
     }
 
     /**
-     * Same as s.split(regex) but caches the compiled pattern for speed.
+     * <p>Same as s.split(regex) but caches the compiled pattern for speed.
      * This saves about 10 microseconds (Bulldozer) on subsequent invocations.
      * <p>
      * Note: For an input "" this returns [""], not a zero-length array.
@@ -2533,11 +2535,11 @@ public class DataHelper {
         return split(s, regex, 0);
     }
 
-    /** Cache of the compiled patterns. */
+    /** <p>Cache of the compiled patterns. */
     private static final ConcurrentHashMap<String, Pattern> patterns = new ConcurrentHashMap<>(64);
 
     /**
-     * Same as s.split(regex, limit) but caches the compiled pattern for speed.
+     * <p>Same as s.split(regex, limit) but caches the compiled pattern for speed.
      * This saves about 10 microseconds (Bulldozer) on subsequent invocations.
      * <p>
      * Note: For an input "" this returns [""], not a zero-length array.
@@ -2562,7 +2564,7 @@ public class DataHelper {
     }
 
     /**
-     * Copy in to out. Caller MUST close the streams.
+     * <p>Copy in to out. Caller MUST close the streams.
      *
      * @param in non-null
      * @param out non-null
@@ -2584,20 +2586,22 @@ public class DataHelper {
     }
 
     /**
+     * <p>
      * The shared buffer for {@link #copy(InputStream, OutputStream)}, resolved once for the same reason and in the
      * same way as {@link DecompressCacheHolder}.
      *
      * @since 0.9.72+
      */
     private static final class CopyCacheHolder {
-        /** Not a DataHelper static field - see DecompressCacheHolder. */
+        /** <p>Not a DataHelper static field - see DecompressCacheHolder. */
         private static final ByteCache CACHE = ByteCache.getInstance(8, 8 * 1024);
 
-        /** Not called, the cache holder class is never instantiated. */
+        /** <p>Not called, the cache holder class is never instantiated. */
         private CopyCacheHolder() {}
     }
 
     /**
+     * <p>
      * Same as {@link java.util.Collections#sort}, but guaranteed not to throw an IllegalArgumentException if the
      * sort is unstable. As of Java 7, TimSort will throw an IAE if the underlying sort order
      * changes during the sort.
@@ -2624,6 +2628,7 @@ public class DataHelper {
     }
 
     /**
+     * <p>
      * Same as {@link java.util.Arrays#sort}, but guaranteed not to throw an IllegalArgumentException if the
      * sort is unstable. As of Java 7, TimSort will throw an IAE if the underlying sort order
      * changes during the sort.
@@ -2650,7 +2655,7 @@ public class DataHelper {
     }
 
     /**
-     * The throwable's message, never null.
+     * <p>The throwable's message, never null.
      * <p>{@link Throwable#getMessage} returns null routinely, and not only for
      * exotic exceptions: a stream that dies mid-read produces an
      * {@link java.io.IOException} with no message at all. Four sites in the HTTP
@@ -2673,7 +2678,7 @@ public class DataHelper {
         return (msg != null && !msg.isEmpty()) ? msg : t.getClass().getSimpleName();
     }
     /**
-     * Replace all instances of "from" with "to" in the StringBuilder buf.
+     * <p>Replace all instances of "from" with "to" in the StringBuilder buf.
      * Same as {@link java.lang.String#replace}, but in-memory with no object churn,
      * as long as "to" is equal size or smaller than "from", or buf has capacity.
      * Use for large Strings or for multiple replacements in a row.

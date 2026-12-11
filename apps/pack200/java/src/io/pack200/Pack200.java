@@ -35,7 +35,7 @@ import java.util.jar.JarInputStream;
 import java.util.jar.JarOutputStream;
 
 /**
- * Transforms a JAR file to or from a packed stream in Pack200 format.
+ * <p>Transforms a JAR file to or from a packed stream in Pack200 format.
  * Please refer to <a href="{@docRoot}/../specs/pack-spec.html">Network Transfer Format JSR 200 Specification</a>
  * <p>
  * Typically the packer engine is used by application developers
@@ -106,7 +106,7 @@ public abstract class Pack200 {
     private Pack200() {} //prevent instantiation
 
     /**
-     * Obtain new instance of a class that implements Packer.
+     * <p>Obtain new instance of a class that implements Packer.
      * <ul>
      * <li><p>If the system property {@code io.pack200.Pack200.Packer}
      * is defined, then the value is taken to be the fully-qualified name
@@ -132,7 +132,7 @@ public abstract class Pack200 {
 
 
     /**
-     * Obtain new instance of a class that implements Unpacker.
+     * <p>Obtain new instance of a class that implements Unpacker.
      * <ul>
      * <li><p>If the system property {@code io.pack200.Pack200.Unpacker}
      * is defined, then the value is taken to be the fully-qualified
@@ -158,7 +158,7 @@ public abstract class Pack200 {
     }
 
     /**
-     * The packer engine applies various transformations to the input JAR file,
+     * <p>The packer engine applies various transformations to the input JAR file,
      * making the pack stream highly compressible by a compressor such as
      * gzip or zip. An instance of the engine can be obtained
      * using {@link #newPacker}.
@@ -226,7 +226,7 @@ public abstract class Pack200 {
      */
     public interface Packer {
         /**
-         * This property is a numeral giving the estimated target size N
+         * <p>This property is a numeral giving the estimated target size N
          * (in bytes) of each archive segment.
          * If a single input file requires more than N bytes,
          * it will be given its own archive segment.
@@ -253,7 +253,7 @@ public abstract class Pack200 {
         String SEGMENT_LIMIT    = "pack.segment.limit";
 
         /**
-         * If this property is set to {@link #TRUE}, the packer will transmit
+         * <p>If this property is set to {@link #TRUE}, the packer will transmit
          * all elements in their original order within the source archive.
          * <p>
          * If it is set to {@link #FALSE}, the packer may reorder elements,
@@ -268,7 +268,7 @@ public abstract class Pack200 {
 
 
         /**
-         * If this property is set to a single decimal digit, the packer will
+         * <p>If this property is set to a single decimal digit, the packer will
          * use the indicated amount of effort in compressing the archive.
          * Level 1 may produce somewhat larger size and faster compression speed,
          * while level 9 will take much longer but may produce better compression.
@@ -284,7 +284,7 @@ public abstract class Pack200 {
         String EFFORT           = "pack.effort";
 
         /**
-         * If this property is set to {@link #TRUE} or {@link #FALSE}, the packer
+         * <p>If this property is set to {@link #TRUE} or {@link #FALSE}, the packer
          * will set the deflation hint accordingly in the output archive, and
          * will not transmit the individual deflation hints of archive elements.
          * <p>
@@ -305,7 +305,7 @@ public abstract class Pack200 {
         String DEFLATE_HINT     = "pack.deflate.hint";
 
         /**
-         * If this property is set to the special string {@link #LATEST},
+         * <p>If this property is set to the special string {@link #LATEST},
          * the packer will attempt to determine the latest modification time,
          * among all the available entries in the original archive or the latest
          * modification time of all the available entries in each segment.
@@ -330,7 +330,7 @@ public abstract class Pack200 {
         String MODIFICATION_TIME        = "pack.modification.time";
 
         /**
-         * Indicates that a file should be passed through bytewise, with no
+         * <p>Indicates that a file should be passed through bytewise, with no
          * compression.  Multiple files may be specified by specifying
          * additional properties with distinct strings appended, to
          * make a family of properties with the common prefix.
@@ -360,7 +360,7 @@ public abstract class Pack200 {
         /// Attribute control.
 
         /**
-         * Indicates the action to take when a class-file containing an unknown
+         * <p>Indicates the action to take when a class-file containing an unknown
          * attribute is encountered.  Possible values are the strings {@link #ERROR},
          * {@link #STRIP}, and {@link #PASS}.
          * <p>
@@ -384,7 +384,7 @@ public abstract class Pack200 {
         String UNKNOWN_ATTRIBUTE        = "pack.unknown.attribute";
 
         /**
-         * When concatenated with a class attribute name,
+         * <p>When concatenated with a class attribute name,
          * indicates the format of that attribute,
          * using the layout language specified in the JSR 200 specification.
          * <p>
@@ -416,7 +416,7 @@ public abstract class Pack200 {
         String CLASS_ATTRIBUTE_PFX      = "pack.class.attribute.";
 
         /**
-         * When concatenated with a field attribute name,
+         * <p>When concatenated with a field attribute name,
          * indicates the format of that attribute.
          * For example, the effect of this option is built in:
          * {@code pack.field.attribute.Deprecated=}.
@@ -427,7 +427,7 @@ public abstract class Pack200 {
         String FIELD_ATTRIBUTE_PFX      = "pack.field.attribute.";
 
         /**
-         * When concatenated with a method attribute name,
+         * <p>When concatenated with a method attribute name,
          * indicates the format of that attribute.
          * For example, the effect of this option is built in:
          * {@code pack.method.attribute.Exceptions=NH[RCH]}.
@@ -438,7 +438,7 @@ public abstract class Pack200 {
         String METHOD_ATTRIBUTE_PFX     = "pack.method.attribute.";
 
         /**
-         * When concatenated with a code attribute name,
+         * <p>When concatenated with a code attribute name,
          * indicates the format of that attribute.
          * For example, the effect of this option is built in:
          * {@code pack.code.attribute.LocalVariableTable=NH[PHOHRUHRSHH]}.
@@ -449,7 +449,7 @@ public abstract class Pack200 {
         String CODE_ATTRIBUTE_PFX       = "pack.code.attribute.";
 
         /**
-         * The packer's progress as a percentage, as periodically
+         * <p>The packer's progress as a percentage, as periodically
          * updated by the packer.
          * Values of 0 - 100 are normal, and -1 indicates a stall.
          * Progress can be monitored by polling the value of this
@@ -461,13 +461,13 @@ public abstract class Pack200 {
          */
         String PROGRESS                 = "pack.progress";
 
-        /** The string "keep", a possible value for certain properties.
+        /** <p>The string "keep", a possible value for certain properties.
          * @see #DEFLATE_HINT
          * @see #MODIFICATION_TIME
          */
         String KEEP  = "keep";
 
-        /** The string "pass", a possible value for certain properties.
+        /** <p>The string "pass", a possible value for certain properties.
          * @see #UNKNOWN_ATTRIBUTE
          * @see #CLASS_ATTRIBUTE_PFX
          * @see #FIELD_ATTRIBUTE_PFX
@@ -476,7 +476,7 @@ public abstract class Pack200 {
          */
         String PASS  = "pass";
 
-        /** The string "strip", a possible value for certain properties.
+        /** <p>The string "strip", a possible value for certain properties.
          * @see #UNKNOWN_ATTRIBUTE
          * @see #CLASS_ATTRIBUTE_PFX
          * @see #FIELD_ATTRIBUTE_PFX
@@ -485,7 +485,7 @@ public abstract class Pack200 {
          */
         String STRIP = "strip";
 
-        /** The string "error", a possible value for certain properties.
+        /** <p>The string "error", a possible value for certain properties.
          * @see #UNKNOWN_ATTRIBUTE
          * @see #CLASS_ATTRIBUTE_PFX
          * @see #FIELD_ATTRIBUTE_PFX
@@ -494,25 +494,25 @@ public abstract class Pack200 {
          */
         String ERROR = "error";
 
-        /** The string "true", a possible value for certain properties.
+        /** <p>The string "true", a possible value for certain properties.
          * @see #KEEP_FILE_ORDER
          * @see #DEFLATE_HINT
          */
         String TRUE = "true";
 
-        /** The string "false", a possible value for certain properties.
+        /** <p>The string "false", a possible value for certain properties.
          * @see #KEEP_FILE_ORDER
          * @see #DEFLATE_HINT
          */
         String FALSE = "false";
 
-        /** The string "latest", a possible value for certain properties.
+        /** <p>The string "latest", a possible value for certain properties.
          * @see #MODIFICATION_TIME
          */
         String LATEST = "latest";
 
         /**
-         * Get the set of this engine's properties.
+         * <p>Get the set of this engine's properties.
          * This set is a "live view", so that changing its
          * contents immediately affects the Packer engine, and
          * changes from the engine (such as progress indications)
@@ -541,7 +541,7 @@ public abstract class Pack200 {
         SortedMap<String,String> properties();
 
         /**
-         * Takes a JarFile and converts it into a Pack200 archive.
+         * <p>Takes a JarFile and converts it into a Pack200 archive.
          * <p>
          * Closes its input but not its output.  (Pack200 archives are appendable.)
          * @param in the JAR file to pack; it is closed by this call
@@ -552,7 +552,7 @@ public abstract class Pack200 {
         void pack(JarFile in, OutputStream out) throws IOException;
 
         /**
-         * Takes a JarInputStream and converts it into a Pack200 archive.
+         * <p>Takes a JarInputStream and converts it into a Pack200 archive.
          * <p>
          * Closes its input but not its output.  (Pack200 archives are appendable.)
          * <p>
@@ -570,7 +570,7 @@ public abstract class Pack200 {
     }
 
     /**
-     * The unpacker engine converts the packed stream to a JAR file.
+     * <p>The unpacker engine converts the packed stream to a JAR file.
      * An instance of the engine can be obtained
      * using {@link #newUnpacker}.
      * <p>
@@ -587,23 +587,23 @@ public abstract class Pack200 {
      */
     public interface Unpacker {
 
-        /** The string "keep", a possible value for certain properties.
+        /** <p>The string "keep", a possible value for certain properties.
          * @see #DEFLATE_HINT
          */
         String KEEP  = "keep";
 
-        /** The string "true", a possible value for certain properties.
+        /** <p>The string "true", a possible value for certain properties.
          * @see #DEFLATE_HINT
          */
         String TRUE = "true";
 
-        /** The string "false", a possible value for certain properties.
+        /** <p>The string "false", a possible value for certain properties.
          * @see #DEFLATE_HINT
          */
         String FALSE = "false";
 
         /**
-         * Property indicating that the unpacker should
+         * <p>Property indicating that the unpacker should
          * ignore all transmitted values for DEFLATE_HINT,
          * replacing them by the given value, {@link #TRUE} or {@link #FALSE}.
          * The default value is the special string {@link #KEEP},
@@ -615,7 +615,7 @@ public abstract class Pack200 {
 
 
         /**
-         * The unpacker's progress as a percentage, as periodically
+         * <p>The unpacker's progress as a percentage, as periodically
          * updated by the unpacker.
          * Values of 0 - 100 are normal, and -1 indicates a stall.
          * Progress can be monitored by polling the value of this
@@ -628,7 +628,7 @@ public abstract class Pack200 {
         String PROGRESS         = "unpack.progress";
 
         /**
-         * Get the set of this engine's properties. This set is
+         * <p>Get the set of this engine's properties. This set is
          * a "live view", so that changing its
          * contents immediately affects the Unpacker engine, and
          * changes from the engine (such as progress indications)
@@ -654,7 +654,7 @@ public abstract class Pack200 {
         SortedMap<String,String> properties();
 
         /**
-         * Read a Pack200 archive, and write the encoded JAR to
+         * <p>Read a Pack200 archive, and write the encoded JAR to
          * a JarOutputStream.
          * The entire contents of the input stream will be read.
          * It may be more efficient to read the Pack200 archive
@@ -669,7 +669,7 @@ public abstract class Pack200 {
         void unpack(InputStream in, JarOutputStream out) throws IOException;
 
         /**
-         * Read a Pack200 archive, and write the encoded JAR to
+         * <p>Read a Pack200 archive, and write the encoded JAR to
          * a JarOutputStream.
          * <p>
          * Does not close its output.  (The output can accumulate more elements.)
@@ -686,7 +686,7 @@ public abstract class Pack200 {
     private static final String UNPACK_PROVIDER = "io.pack200.Pack200.Unpacker";
 
     /**
-     * Instantiate the packer or unpacker, honouring an optional class-name
+     * <p>Instantiate the packer or unpacker, honouring an optional class-name
      * override supplied in the given system property.
      *
      * <p>This used to read the property inside

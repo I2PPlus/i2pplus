@@ -28,7 +28,7 @@ import org.eclipse.jetty.util.component.LifeCycle;
 import org.eclipse.jetty.xml.XmlConfiguration;
 
 /**
- * Start Jetty where the args are one or more XML files.
+ * <p>Start Jetty where the args are one or more XML files.
  * Save a reference to the Server so it can be cleanly stopped later.
  * Caller must call {@link #startup()}
  *
@@ -39,32 +39,32 @@ import org.eclipse.jetty.xml.XmlConfiguration;
  */
 public class JettyStart implements ClientApp {
 
-    /** The manager that starts the apps. */
+    /** <p>The manager that starts the apps. */
     private final ClientAppManager _mgr;
-    /** The command line arguments given. */
+    /** <p>The command line arguments given. */
     private final String[] _args;
-    /** The Jetty servers that were started. */
+    /** <p>The Jetty servers that were started. */
     private final List<LifeCycle> _jettys;
-    /** The app context, null when run standalone from main. */
+    /** <p>The app context, null when run standalone from main. */
     private final I2PAppContext _context;
-    /** Current state of the server. */
+    /** <p>Current state of the server. */
     private volatile ClientAppState _state;
-    /** The HTTP port in use. */
+    /** <p>The HTTP port in use. */
     private volatile int _port;
-    /** The HTTPS port in use. */
+    /** <p>The HTTPS port in use. */
     private volatile int _sslPort;
-    /** Config directory for Jetty 9.3 and newer. */
+    /** <p>Config directory for Jetty 9.3 and newer. */
     private static final String GZIP_DIR = "eepsite-jetty9.3";
-    /** Config file enabling the gzip handler. */
+    /** <p>Config file enabling the gzip handler. */
     private static final String GZIP_CONFIG = "jetty-gzip.xml";
-    /** Oldest Jetty version with the gzip handler. */
+    /** <p>Oldest Jetty version with the gzip handler. */
     private static final String MIN_GZIP_HANDLER_VER = "9.3";
-    /** Config directory for the rewrite handler. */
+    /** <p>Config directory for the rewrite handler. */
     private static final String REWRITE_DIR = "eepsite-jetty9";
-    /** Config file enabling the rewrite handler. */
+    /** <p>Config file enabling the rewrite handler. */
     private static final String REWRITE_CONFIG = "jetty-rewrite.xml";
     /**
-     * All args must be XML file names.
+     * <p>All args must be XML file names.
      * Does not support any of the other argument types from org.mortbay.start.Main.
      *
      * @param context may be null
@@ -84,7 +84,7 @@ public class JettyStart implements ClientApp {
     }
 
     /**
-     * Whether a startup argument names a file with this suffix. The comparison
+     * <p>Whether a startup argument names a file with this suffix. The comparison
      * ignores case, and folds the case with ROOT rather than the JVM's default
      * locale: under tr and az an ASCII 'I' folds to a dotless ı, and then an
      * argument carrying one matches none of the suffixes, so the gzip handler,
@@ -101,7 +101,7 @@ public class JettyStart implements ClientApp {
     }
 
     /**
-     * Modified from XmlConfiguration.main()
+     * <p>Modified from XmlConfiguration.main()
      *
      * @param args the command line arguments, Jetty XML config files and properties
      * @throws Exception if a Jetty XML configuration file cannot be read or applied
@@ -219,16 +219,16 @@ public class JettyStart implements ClientApp {
         }
     }
 
-    /** Thread starting the server. */
+    /** <p>Thread starting the server. */
     private class Starter extends I2PAppThread {
-        /** Builds the server startup thread. */
+        /** <p>Builds the server startup thread. */
         public Starter() {
             super("JettyStarter");
             changeState(STARTING);
         }
 
         /**
-         * Modified from XmlConfiguration.main()
+         * <p>Modified from XmlConfiguration.main()
          */
         public void run() {
             for (LifeCycle lc : _jettys) {
@@ -300,9 +300,9 @@ public class JettyStart implements ClientApp {
         }
     }
 
-    /** Thread stopping the server. */
+    /** <p>Thread stopping the server. */
     private class Stopper extends I2PAppThread {
-        /** Builds the server shutdown thread. */
+        /** <p>Builds the server shutdown thread. */
         public Stopper() {
             super("JettyStopper");
             changeState(STOPPING);
@@ -347,7 +347,7 @@ public class JettyStart implements ClientApp {
     }
 
     /**
-     * Changes the app state and notifies listeners.
+     * <p>Changes the app state and notifies listeners.
      *
      * @param state the new state
      */
@@ -356,7 +356,7 @@ public class JettyStart implements ClientApp {
     }
 
     /**
-     * Changes the app state and notifies listeners.
+     * <p>Changes the app state and notifies listeners.
      *
      * @param state the new state
      * @param e the exception, null if none
@@ -368,7 +368,7 @@ public class JettyStart implements ClientApp {
     }
 
     /**
-     * For use in a plugin clients.config
+     * <p>For use in a plugin clients.config
      * @param args passed to constructor
      * @since 0.9.6
      */

@@ -33,7 +33,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Contain all of the state about a UDP connection to a peer.
+ * <p>Contain all of the state about a UDP connection to a peer.
  * This is instantiated only after a connection is fully established.
  * <p>
  * Public only for UI peers page. Not a public API, not for external use.
@@ -43,165 +43,165 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.54
  */
 public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback, SSU2Bitfield.Callback, SSU2Sender {
-    /** Connection id we send with. */
+    /** <p>Connection id we send with. */
     private final long _sendConnID;
-    /** Connection id we receive with. */
+    /** <p>Connection id we receive with. */
     private final long _rcvConnID;
-    /** Next SSU2 packet number to send. */
+    /** <p>Next SSU2 packet number to send. */
     private final AtomicLong _packetNumber = new AtomicLong();
-    /** Last usable outbound packet number, see getNextPacketNumber(). @since 0.9.71+ */
+    /** <p>Last usable outbound packet number, see getNextPacketNumber(). @since 0.9.71+ */
     private static final long MAX_PACKET_NUMBER = 0xFFFFFF00L;
-    /** Hash of the last ack sent, to skip duplicates. */
+    /** <p>Hash of the last ack sent, to skip duplicates. */
     private final AtomicInteger _lastAckHashCode = new AtomicInteger(-1);
-    /** ChaCha20 state for encrypting sent packets. */
+    /** <p>ChaCha20 state for encrypting sent packets. */
     private final CipherState _sendCha;
-    /** ChaCha20 state for decrypting received packets. */
+    /** <p>ChaCha20 state for decrypting received packets. */
     private final CipherState _rcvCha;
-    /** First header encryption key for sending. */
+    /** <p>First header encryption key for sending. */
     private final byte[] _sendHeaderEncryptKey1;
-    /** First header encryption key for receiving. */
+    /** <p>First header encryption key for receiving. */
     private final byte[] _rcvHeaderEncryptKey1;
-    /** Second header encryption key for sending. */
+    /** <p>Second header encryption key for sending. */
     private final byte[] _sendHeaderEncryptKey2;
-    /** Second header encryption key for receiving. */
+    /** <p>Second header encryption key for receiving. */
     private final byte[] _rcvHeaderEncryptKey2;
-    /** Bitfield of received message numbers. */
+    /** <p>Bitfield of received message numbers. */
     private final SSU2Bitfield _receivedMessages;
     /**
-     * PS1 has _ackedMessages which is a map of message ID to sequence number.
+     * <p>PS1 has _ackedMessages which is a map of message ID to sequence number.
      * Here we have the reverse, a bitfield of acked packet (sequence) numbers,
      * and map of unacked packet (sequence) numbers to the fragments that packet contained.
      */
     private final SSU2Bitfield _ackedMessages;
-    /** Sent messages awaiting acks, by message id. */
+    /** <p>Sent messages awaiting acks, by message id. */
     private final ConcurrentHashMap<Long, List<PacketBuilder2.Fragment>> _sentMessages;
-    /** Timer scheduling acks and retransmits. */
+    /** <p>Timer scheduling acks and retransmits. */
     private final ACKTimer _ackTimer;
 
-    /** When sent messages were last expired. */
+    /** <p>When sent messages were last expired. */
     private long _sentMessagesLastExpired;
-    /** Our IP as the peer sees it. */
+    /** <p>Our IP as the peer sees it. */
     private volatile byte[] _ourIP;
-    /** Our port as the peer sees it. */
+    /** <p>Our port as the peer sees it. */
     private volatile int _ourPort;
-    /** Reason code for destroying this state. */
+    /** <p>Reason code for destroying this state. */
     private volatile int _destroyReason;
 
-    /** Session Confirmed packets held for retransmission. */
+    /** <p>Session Confirmed packets held for retransmission. */
     private byte[][] _sessConfForReTX;
-    /** When a Session Confirmed was last sent. */
+    /** <p>When a Session Confirmed was last sent. */
     private long _sessConfSentTime;
-    /** Session Confirmed retransmit attempts so far. */
+    /** <p>Session Confirmed retransmit attempts so far. */
     private int _sessConfSentCount;
 
     /**
-     * State of one SSU2 connection migration.
+     * <p>State of one SSU2 connection migration.
      */
     private enum MigrationState {
-        /** No migration in progress. */
+        /** <p>No migration in progress. */
         MIGRATION_STATE_NONE,
-        /** A migration was chosen and is being attempted. */
+        /** <p>A migration was chosen and is being attempted. */
         MIGRATION_STATE_PENDING
     }
 
     /**
-     * Decision of the connection-migration classifier for MIGRATION_STATE_PENDING.
+     * <p>Decision of the connection-migration classifier for MIGRATION_STATE_PENDING.
      *
      * @since 0.9.71+
      */
     enum MigrationPendingDecision {
-        /** Packet from the current (pre-migration) remote host, cancel the migration. */
+        /** <p>Packet from the current (pre-migration) remote host, cancel the migration. */
         CANCEL,
-        /** Migration timed out and must be reset to NONE. */
+        /** <p>Migration timed out and must be reset to NONE. */
         EXPIRED,
-        /** From the pending host and the retransmit interval has elapsed. */
+        /** <p>From the pending host and the retransmit interval has elapsed. */
         RETRANSMIT,
-        /** From the pending host but within the retransmit interval, keep waiting. */
+        /** <p>From the pending host but within the retransmit interval, keep waiting. */
         STILL_WAITING,
-        /** a third address entirely, do not switch. */
+        /** <p>a third address entirely, do not switch. */
         THIRD_ADDRESS
     }
-    /** Lock for the connection migration state. */
+    /** <p>Lock for the connection migration state. */
     private final Object _migrationLock = new Object();
-    /** Current connection migration state. */
+    /** <p>Current connection migration state. */
     private MigrationState _migrationState = MigrationState.MIGRATION_STATE_NONE;
-    /** When the current migration started. */
+    /** <p>When the current migration started. */
     private long _migrationStarted;
-    /** When the next migration path challenge is due. */
+    /** <p>When the next migration path challenge is due. */
     private long _migrationNextSendTime;
-    /** Data of the path challenge we sent. */
+    /** <p>Data of the path challenge we sent. */
     private byte[] _pathChallengeData;
-    /** Path challenges sent for the current migration. */
+    /** <p>Path challenges sent for the current migration. */
     private long _pathChallengeSendCount;
-    /** New host id pending confirmation during migration. */
+    /** <p>New host id pending confirmation during migration. */
     private RemoteHostId _pendingRemoteHostId;
-    /** Path challenge retransmissions before the migration is declared expired. */
+    /** <p>Path challenge retransmissions before the migration is declared expired. */
     static final int MAX_PATH_CHALLENGE_SENDS = 4;
-    /** Total time a path challenge may span, in ms, before it is declared expired. */
+    /** <p>Total time a path challenge may span, in ms, before it is declared expired. */
     static final long MAX_PATH_CHALLENGE_TIME = 30*1000L;
-    /** Base interval between path challenge sends in ms, doubled per retransmission. */
+    /** <p>Base interval between path challenge sends in ms, doubled per retransmission. */
     static final long PATH_CHALLENGE_DELAY = 5*1000L;
 
     /**
-     * MIN_SSU_IPV4_MTU.
+     * <p>MIN_SSU_IPV4_MTU.
      */
     public static final int MIN_SSU_IPV4_MTU = 1292;
     /**
-     * MAX_SSU_IPV4_MTU.
+     * <p>MAX_SSU_IPV4_MTU.
      */
     public static final int MAX_SSU_IPV4_MTU = 1484;
     /**
-     * DEFAULT_SSU_IPV4_MTU.
+     * <p>DEFAULT_SSU_IPV4_MTU.
      */
     public static final int DEFAULT_SSU_IPV4_MTU = MAX_SSU_IPV4_MTU;
     /**
-     * MIN_SSU_IPV6_MTU.
+     * <p>MIN_SSU_IPV6_MTU.
      */
     public static final int MIN_SSU_IPV6_MTU = 1280;
     /**
-     * MAX_SSU_IPV6_MTU.
+     * <p>MAX_SSU_IPV6_MTU.
      */
     public static final int MAX_SSU_IPV6_MTU = 1488;
     /**
-     * DEFAULT_SSU_IPV6_MTU.
+     * <p>DEFAULT_SSU_IPV6_MTU.
      */
     public static final int DEFAULT_SSU_IPV6_MTU = MIN_SSU_IPV6_MTU; // should always be published
     /**
-     * Smallest MTU we will advertise to SSU2 peers, in bytes.
+     * <p>Smallest MTU we will advertise to SSU2 peers, in bytes.
      */
     public static final int MIN_MTU = 1280;
     /**
-     * Largest MTU we will advertise to SSU2 peers, in bytes.
+     * <p>Largest MTU we will advertise to SSU2 peers, in bytes.
      */
     public static final int MAX_MTU = 1500;
     /**
-     * MTU advertised unless the profile overrides it.
+     * <p>MTU advertised unless the profile overrides it.
      */
     public static final int DEFAULT_MTU = MAX_MTU;
     /**
-     * MIN_MLKEM768_IPV4_MTU.
+     * <p>MIN_MLKEM768_IPV4_MTU.
      */
     public static final int MIN_MLKEM768_IPV4_MTU = 1318;
     /**
-     * MIN_MLKEM768_IPV6_MTU.
+     * <p>MIN_MLKEM768_IPV6_MTU.
      */
     public static final int MIN_MLKEM768_IPV6_MTU = 1338;
 
-    /** Message numbers tracked in the received bitfield. */
+    /** <p>Message numbers tracked in the received bitfield. */
     private static final int BITFIELD_SIZE = 512;
-    /** Session Confirmed retransmits before giving up. */
+    /** <p>Session Confirmed retransmits before giving up. */
     private static final int MAX_SESS_CONF_RETX = 5;
-    /** Configurable sent-messages sweep interval. Default 60s, shortened under load. */
+    /** <p>Configurable sent-messages sweep interval. Default 60s, shortened under load. */
     private static volatile long _sentMessagesCleanTime = 60*1000L;
     /**
-     * Whether debug logging is on for this peer.
+     * <p>Whether debug logging is on for this peer.
      *
      * @return true if debug logging is enabled
      */
     private boolean shouldLogDebug() { return _log.shouldDebug(); }
 
     /**
-     * Current sent-messages cleanup interval.
+     * <p>Current sent-messages cleanup interval.
      *
      * @return current sent-messages cleanup interval in ms
      * @since 0.9.70+
@@ -209,7 +209,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     public static long getSentMessagesCleanTime() { return _sentMessagesCleanTime; }
 
     /**
-     * Sent-messages cleanup interval, called by Tuner.
+     * <p>Sent-messages cleanup interval, called by Tuner.
      * @param ms cleanup interval in ms, clamped to [2000, 300000]
      * @since 0.9.70+
      */
@@ -218,7 +218,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * A session with a remote peer over SSU2: the connection ids, the four
+     * <p>A session with a remote peer over SSU2: the connection ids, the four
      * cipher states and the header encryption keys are all fixed here, so the
      * transport can build one without a separate handshake step.
      * <p>If inbound, caller MUST immediately call setWeRelayToThemAs() (if nonzero) and sendAck0().
@@ -261,7 +261,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Send immediate ACK 0 of Session Confirmed. Inbound only.
+     * <p>Send immediate ACK 0 of Session Confirmed. Inbound only.
      * Bundle relay tag if requested, see {@link InboundEstablishState2}.
      *
      * @since 0.9.62
@@ -283,7 +283,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * The version.
+     * <p>The version.
      *
      * @return 2, as this class implements SSU2
      */
@@ -291,7 +291,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     public int getVersion() {return 2;}
 
     /**
-     * How much payload data can we shove in there?
+     * <p>How much payload data can we shove in there?
      * This is 5 bytes too low for first or only fragment,
      * because the 9 byte I2NP header is included in that fragment.
      * Does NOT leave any room for acks with a full-size fragment.
@@ -308,7 +308,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Packet overhead
+     * <p>Packet overhead
      * This is 5 bytes too high for first or only fragment,
      * because the 9 byte I2NP header is included in that fragment.
      * Does NOT leave any room for acks with a full-size fragment.
@@ -324,7 +324,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * All acks have been sent.
+     * <p>All acks have been sent.
      */
     @Override
     void clearWantedACKSendSince() {
@@ -333,7 +333,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Overridden to use our version of ACKTimer.
+     * <p>Overridden to use our version of ACKTimer.
      */
     @Override
     protected synchronized void messagePartiallyReceived(long now) {
@@ -344,7 +344,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Expire complete or timed-out entries from _sentMessages.
+     * <p>Expire complete or timed-out entries from _sentMessages.
      * <p>An entry is removed only when every fragment's message is complete or
      * expired, so it never expires early.  The whole map is covered in one pass,
      * as it was before the incremental cursor of f0471ca7dd: that cursor never
@@ -366,7 +366,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * One full sweep of a sent-but-unacked message map, removing every entry
+     * <p>One full sweep of a sent-but-unacked message map, removing every entry
      * whose fragments are all complete or expired.  Package-visible, and free
      * of peer state, so the extent of a single sweep is testable on its own.
      *
@@ -400,7 +400,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Single-pass combined cleanup + send allocation, overriding the base class
+     * <p>Single-pass combined cleanup + send allocation, overriding the base class
      * to incorporate SSU2-specific _sentMessages cleanup and SessionConfirmed
      * retransmit logic.
      *
@@ -445,7 +445,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Only call for outbound, if we don't have ack 0 yet.
+     * <p>Only call for outbound, if we don't have ack 0 yet.
      *
      * @param now the current time in ms for the retransmit timer
      * @param force ignore timer, always send
@@ -471,7 +471,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Only call for outbound, if we don't have ack 0 yet.
+     * <p>Only call for outbound, if we don't have ack 0 yet.
      *
      * @param now the current time in ms for the retransmit timer
      * @param force ignore timer, always send
@@ -504,7 +504,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Next outbound packet number,
+     * <p>Next outbound packet number,
      * starts at 1 for Alice (0 is Session Confirmed) and 0 for Bob.
      * The packet number is a 4-byte header field and doubles as the ChaCha20
      * and Poly1305 nonce, so the session must not outlive the number space -
@@ -534,63 +534,63 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * For PeerStateDestroyed only, after we are dead.
+     * <p>For PeerStateDestroyed only, after we are dead.
      * @return the next packet number no throw
      * @since 0.9.57
      */
     protected long getNextPacketNumberNoThrow() {return _packetNumber.getAndIncrement();}
 
     /**
-     * The send connection ID.
+     * <p>The send connection ID.
      * For PeerStateDestroyed only, after we are dead.
      *
      * @return the send conn i d
      */
     public long getSendConnID() {return _sendConnID;}
     /**
-     * Caller must sync on returned object when encrypting.
+     * <p>Caller must sync on returned object when encrypting.
      * @return the send cipher
      */
     public CipherState getSendCipher() {return _sendCha;}
     /**
-     * The send header encryption key 1.
+     * <p>The send header encryption key 1.
      * Caller must sync on returned object when encrypting.
      *
      * @return the send header encrypt key1
      */
     public byte[] getSendHeaderEncryptKey1() {return _sendHeaderEncryptKey1;}
     /**
-     * The send header encryption key 2.
+     * <p>The send header encryption key 2.
      * Caller must sync on returned object when encrypting.
      *
      * @return the send header encrypt key2
      */
     public byte[] getSendHeaderEncryptKey2() {return _sendHeaderEncryptKey2;}
     /**
-     * Record why the peer was destroyed, for the Destroy message.
+     * <p>Record why the peer was destroyed, for the Destroy message.
      *
      * @since 0.9.57
      */
     public void setDestroyReason(int reason) {_destroyReason = reason;}
 
     /**
-     * The connection ID we expect to receive packets with.
+     * <p>The connection ID we expect to receive packets with.
      * @return the receive connection ID
      */
     long getRcvConnID() {return _rcvConnID;}
     /**
-     * The first header encryption key for received packets.
+     * <p>The first header encryption key for received packets.
      * @return the receive header key 1
      */
     byte[] getRcvHeaderEncryptKey1() {return _rcvHeaderEncryptKey1;}
     /**
-     * The second header encryption key for received packets.
+     * <p>The second header encryption key for received packets.
      * @return the receive header key 2
      */
     byte[] getRcvHeaderEncryptKey2() {return _rcvHeaderEncryptKey2;}
 
     /**
-     * The destroy reason, for PeerStateDestroyed only, after we are dead.
+     * <p>The destroy reason, for PeerStateDestroyed only, after we are dead.
      *
      * @return 0 (REASON_UNSPEC) if unset
      * @since 0.9.57 for PeerStateDestroyed
@@ -598,7 +598,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     int getDestroyReason() {return _destroyReason;}
 
     /**
-     * The inbound cipher state, paired with the peer's first header key.
+     * <p>The inbound cipher state, paired with the peer's first header key.
      *
      * @return the inbound payload cipher state
      * @since 0.9.57 for PeerStateDestroyed
@@ -606,7 +606,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     CipherState getRcvCipher() {return _rcvCha;}
 
     /**
-     * For initialization by IES2/OES2 only.
+     * <p>For initialization by IES2/OES2 only.
      *
      * @param ip our address as the peer will see it, 4 or 16 bytes
      * @param port our port as the peer will see it
@@ -614,7 +614,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     void setOurAddress(byte[] ip, int port) {_ourIP = ip; _ourPort = port;}
 
     /**
-     * As received in the Address Block in the handshake,
+     * <p>As received in the Address Block in the handshake,
      * or subsequently in the data phase.
      * Unvalidated.
      * Also, if a transient IPv6 address, may be deprecated and not match
@@ -626,7 +626,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
 
 
     /**
-     * As received in the Address Block in the handshake,
+     * <p>As received in the Address Block in the handshake,
      * or subsequently in the data phase.
      * Unvalidated.
      *
@@ -635,7 +635,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     int getOurPort() {return _ourPort;}
 
     /**
-     * Bitfield of messages received from the peer.
+     * <p>Bitfield of messages received from the peer.
      * @return the received messages
      */
     public SSU2Bitfield getReceivedMessages() {
@@ -647,13 +647,13 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Bitfield of messages acknowledged to the peer.
+     * <p>Bitfield of messages acknowledged to the peer.
      * @return the acked messages
      */
     public SSU2Bitfield getAckedMessages() {return _ackedMessages;}
 
     /**
-     * Receives and decrypts the given packet.
+     * <p>Receives and decrypts the given packet.
      *
      * @param packet fully encrypted, header and body decryption will be done here
      */
@@ -662,7 +662,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * From different than expected source IP/port.
+     * <p>From different than expected source IP/port.
      *
      * @param from source address the packet did not come from; a mismatch
      * causes the packet to be dropped
@@ -792,7 +792,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Report and charge one payload block that was wrong on its face.
+     * <p>Report and charge one payload block that was wrong on its face.
      * <p>
      * Unlike the unparseable-packet case above, this one is not a mystery: the
      * block parsed far enough to say what is wrong with it, and what is wrong is
@@ -821,7 +821,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Connection migration attempt while in MIGRATION_STATE_NONE.
+     * <p>Connection migration attempt while in MIGRATION_STATE_NONE.
      * <p>
      * A packet from a host different from the current remote host starts a
      * migration only when it passes the pure {@link #shouldInitiateMigration}
@@ -873,7 +873,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Connection migration attempt while in MIGRATION_STATE_PENDING.
+     * <p>Connection migration attempt while in MIGRATION_STATE_PENDING.
      * <p>
      * The packet source is classified by the pure {@link #decidePendingMigration}
      * method. This method applies the side effects (cancel/timeout state reset,
@@ -938,7 +938,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Decide whether a packet from a new source address may initiate a
+     * <p>Decide whether a packet from a new source address may initiate a
      * connection migration while the connection is in MIGRATION_STATE_NONE.
      * <p>
      * The source IP family must match the current remote host, the packet must
@@ -958,7 +958,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Classify what to do with a packet received while the connection is in
+     * <p>Classify what to do with a packet received while the connection is in
      * MIGRATION_STATE_PENDING. Pure decision; side effects are applied by the
      * caller. Order of precedence: the current remote host wins (cancel), the
      * timeout/send-budget check wins over retransmission.
@@ -985,7 +985,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Caller must synch on _migrationState.
+     * <p>Caller must synch on _migrationState.
      *
      * @param toIP the address to send the path challenge to
      * @param toPort the port to send the path challenge to
@@ -1011,7 +1011,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received DateTime block.
+     * <p>Process a received DateTime block.
      */
     public void gotDateTime(long time) {
         // super adds CLOCK_SKEW_FUDGE that doesn't apply here
@@ -1019,7 +1019,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received Options block.
+     * <p>Process a received Options block.
      * <p>
      * Ignored. The specification allows an OPTIONS block in the data phase, to
      * update the padding parameters of a live session, and we neither negotiate
@@ -1037,7 +1037,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received RouterInfo block, storing and possibly flooding it.
+     * <p>Process a received RouterInfo block, storing and possibly flooding it.
      */
     public void gotRI(RouterInfo ri, boolean isHandshake, boolean flood) throws DataFormatException {
         if (shouldLogDebug()) {
@@ -1074,19 +1074,19 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received RouterInfo fragment block.
+     * <p>Process a received RouterInfo fragment block.
      */
     public void gotRIFragment(byte[] data, boolean isHandshake, boolean flood, boolean isGzipped, int frag, int totalFrags) {
         throw new IllegalStateException("RouterInfo fragment in Data phase");
     }
 
     /**
-     * Process a received Address block, updating our external address.
+     * <p>Process a received Address block, updating our external address.
      */
     public void gotAddress(byte[] ip, int port) {_ourIP = ip; _ourPort = port;} // TODO validate
 
     /**
-     * Process a received RelayTagRequest block, offering a relay tag if possible.
+     * <p>Process a received RelayTagRequest block, offering a relay tag if possible.
      */
     public void gotRelayTagRequest() {
         if (shouldLogDebug()) {_log.debug("[SSU] Received RELAY TAG REQUEST " + this);}
@@ -1109,7 +1109,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received RelayTag block.
+     * <p>Process a received RelayTag block.
      */
     public void gotRelayTag(long tag) {
         long old = getTheyRelayToUsAs();
@@ -1126,7 +1126,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received RelayRequest block.
+     * <p>Process a received RelayRequest block.
      */
     public void gotRelayRequest(byte[] data) {
         _transport.getIntroManager().receiveRelayRequest(this, data);
@@ -1135,7 +1135,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received RelayResponse block.
+     * <p>Process a received RelayResponse block.
      */
     public void gotRelayResponse(int status, byte[] data) {
         _transport.getIntroManager().receiveRelayResponse(this, status, data);
@@ -1144,7 +1144,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received RelayIntro block.
+     * <p>Process a received RelayIntro block.
      */
     public void gotRelayIntro(Hash aliceHash, byte[] data) {
         _transport.getIntroManager().receiveRelayIntro(this, aliceHash, data);
@@ -1153,7 +1153,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received PeerTest block.
+     * <p>Process a received PeerTest block.
      */
     public void gotPeerTest(int msg, int status, Hash h, byte[] data) {
         _transport.getPeerTestManager().receiveTest(_remoteHostId, this, msg, status, h, data);
@@ -1162,7 +1162,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received Token block.
+     * <p>Process a received Token block.
      */
     public void gotToken(long token, long expires) {
         if (shouldLogDebug()) {
@@ -1172,7 +1172,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received I2NP block.
+     * <p>Process a received I2NP block.
      */
     public void gotI2NP(I2NPMessage msg) {
         if (shouldLogDebug()) {_log.debug("[SSU] Received I2NP block: " + msg);}
@@ -1192,7 +1192,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received Fragment block.
+     * <p>Process a received Fragment block.
      */
     public void gotFragment(byte[] data, int off, int len, long messageId, int frag, boolean isLast) throws DataFormatException {
         if (shouldLogDebug()) {
@@ -1297,7 +1297,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received ACK block.
+     * <p>Process a received ACK block.
      */
     public void gotACK(long ackThru, int acks, byte[] ranges) {
         int hc = (((int) ackThru) << 8) ^ (acks << 24) ^ DataHelper.hashCode(ranges);
@@ -1329,7 +1329,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
 
 
     /**
-     * Process a received Termination block.
+     * <p>Process a received Termination block.
      */
     public void gotTermination(int reason, long count) {
         if (shouldLogDebug()) {
@@ -1354,7 +1354,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received PathChallenge block, replying with a PathResponse.
+     * <p>Process a received PathChallenge block, replying with a PathResponse.
      */
     public void gotPathChallenge(RemoteHostId from, byte[] data) {
         if (shouldLogDebug()) {_log.debug("Received PATH CHALLENGE block, length: " + data.length + " " + this);}
@@ -1373,7 +1373,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Process a received PathResponse block.
+     * <p>Process a received PathResponse block.
      */
     public void gotPathResponse(RemoteHostId from, byte[] data) {
         if (shouldLogDebug()) {
@@ -1512,7 +1512,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * End the session of a peer that was just banned for failing path
+     * <p>End the session of a peer that was just banned for failing path
      * verification. Without this the ban changes nothing about the flood: the
      * peer already holds the session key, so its packets keep decrypting and
      * keep re-arming a migration we keep losing. Destroying the session makes
@@ -1537,7 +1537,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Caller should sync; UDPTransport must remove and add to peersByRemoteHost map.
+     * <p>Caller should sync; UDPTransport must remove and add to peersByRemoteHost map.
      *
      * @param id the new remote host id, carrying both the address and the port
      * @since 0.9.56
@@ -1548,7 +1548,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Reassemble a complete multi-fragment message and deliver it inline,
+     * <p>Reassemble a complete multi-fragment message and deliver it inline,
      * without a queue or a receiver pool between the datagram and the router.
      * Will always be more than one fragment.
      *
@@ -1602,7 +1602,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Record the mapping of packet number to what fragments were in it,
+     * <p>Record the mapping of packet number to what fragments were in it,
      * so we can process acks.
      *
      * @param length including ip/udp header, for logging only
@@ -1620,7 +1620,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Callback from {@link net.i2p.router.transport.udp.SSU2Bitfield#forEachAndNot}.
+     * <p>Callback from {@link net.i2p.router.transport.udp.SSU2Bitfield#forEachAndNot}.
      * A new ack was received.
      */
     public void bitSet(long pktNum) {
@@ -1657,7 +1657,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Highest sequence number acked by the ACK block being processed, for
+     * <p>Highest sequence number acked by the ACK block being processed, for
      * the single batched outbound-queue walk in {@link #flushDeferredSeqAcked}
      * instead of one walk per acked packet number. Calling
      * {@link #highestSeqNumAcked} per callback re-walked the whole send
@@ -1666,7 +1666,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     private long _deferredHighestSeqAcked = -1;
 
     /**
-     * Report the ACK block's highest acked sequence number to the outbound
+     * <p>Report the ACK block's highest acked sequence number to the outbound
      * queue, once for the block. Call after {@link SSU2Bitfield#forEachAndNot}
      * for each received ACK block.
      */
@@ -1677,7 +1677,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Note that we just sent the SessionConfirmed packets
+     * <p>Note that we just sent the SessionConfirmed packets
      * and save them for retransmission.
      * This is only called the first time.
      * For retransmit see allocateSend() above.
@@ -1692,7 +1692,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * The saved SessionConfirmed packets for retransmission.
+     * <p>The saved SessionConfirmed packets for retransmission.
      *
      * @return null if not sent or already got the ack
      */
@@ -1717,7 +1717,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Flag byte to be sent in header.
+     * <p>Flag byte to be sent in header.
      *
      * @return the header flag byte, {@code 0x01} when the send window has under
      * a third of its capacity left and an immediate ack is requested,
@@ -1727,7 +1727,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     public byte getFlags() {return shouldRequestImmediateAck() ? (byte) 0x01 : 0;}
 
     /**
-     * Whether a SessionDestroy has been sent or received on this session, so the
+     * <p>Whether a SessionDestroy has been sent or received on this session, so the
      * transport can drop the session without a second teardown exchange.
      *
      * @return true once the session has been destroyed
@@ -1736,7 +1736,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     boolean isDead() {return _dead;}
 
     /**
-     * Number of pending sent-but-unacked packet entries.
+     * <p>Number of pending sent-but-unacked packet entries.
      *
      * @return the number of packet entries awaiting an ACK, not a byte count
      * @since 0.9.70+
@@ -1744,7 +1744,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     public int sentMessagesSize() { return _sentMessages.size(); }
 
     /**
-     * Overridden to also clear sent-but-unacked fragments and cancel ACKTimer.
+     * <p>Overridden to also clear sent-but-unacked fragments and cancel ACKTimer.
      * Prevents lingering references from keeping orphaned PeerState2 alive.
      */
     @Override
@@ -1755,17 +1755,17 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * A timer to send an ack-only packet.
+     * <p>A timer to send an ack-only packet.
      */
     private class ACKTimer extends SimpleTimer2.TimedEvent {
 
         /**
-         * Caller must schedule.
+         * <p>Caller must schedule.
          */
         public ACKTimer() {super(_context.simpleTimer2());}
 
         /**
-         * Ack soon, based on the current RTT.
+         * <p>Ack soon, based on the current RTT.
          *
          * @since 0.9.56
          */
@@ -1778,7 +1778,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         }
 
         /**
-         * Ack almost immediately.
+         * <p>Ack almost immediately.
          *
          * @since 0.9.56
          */
@@ -1793,7 +1793,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         }
 
         /**
-         * Send an ack-only packet, unless acks were already sent
+         * <p>Send an ack-only packet, unless acks were already sent
          * as indicated by _wantACKSendSince == 0.
          * Will not requeue unless the acks don't all fit (unlikely).
          */

@@ -8,7 +8,7 @@ import java.util.*;
 import org.junit.Test;
 
 /**
- * Tests for I2PSnarkServlet renderFileRow context and counter classes.
+ * <p>Tests for I2PSnarkServlet renderFileRow context and counter classes.
  *
  * @since 0.9.71+
  */

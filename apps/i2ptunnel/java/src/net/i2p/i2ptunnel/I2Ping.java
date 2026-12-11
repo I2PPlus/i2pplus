@@ -24,26 +24,26 @@ import net.i2p.util.I2PAppThread;
 
 import java.nio.charset.StandardCharsets;
 /**
- * I2P ping utility for CLI use.
+ * <p>I2P ping utility for CLI use.
  * <p>
  * Warning: Not stable API. Sample code for I2PTunnel CLI only.
  * Not for external use.
  */
 public class I2Ping extends I2PTunnelClientBase {
 
-    /** Config key for the ping command string. */
+    /** <p>Config key for the ping command string. */
     public static final String PROP_COMMAND = "command";
-    /** Pings sent to a tunnel peer. */
+    /** <p>Pings sent to a tunnel peer. */
     private static final int PING_COUNT = 10;
-    /** Pings sent to a client destination. */
+    /** <p>Pings sent to a client destination. */
     private static final int CPING_COUNT = 5;
-    /** Time allowed for one ping reply. */
+    /** <p>Time allowed for one ping reply. */
     private static final int PING_TIMEOUT = 90 * 1000;
-    /** True once the ping run is over. */
+    /** <p>True once the ping run is over. */
     private volatile boolean finished;
 
     /**
-     * What the process will exit with: 0 when a pong arrived, 1 when none did,
+     * <p>What the process will exit with: 0 when a pong arrived, 1 when none did,
      * 2 when the destination could not be resolved at all. Set by the run once
      * the handlers have finished; see {@link #run()}.
      *
@@ -52,27 +52,27 @@ public class I2Ping extends I2PTunnelClientBase {
     private volatile int _exitStatus;
 
     /**
-     * Set when the process is interrupted, so the ping loop stops at once and the
+     * <p>Set when the process is interrupted, so the ping loop stops at once and the
      * shutdown hook knows it is the one that ended the run.
      *
      * @since 0.9.72+
      */
     private volatile boolean _interrupted;
 
-    /** True if the destination came from the local list. */
+    /** <p>True if the destination came from the local list. */
     private boolean fromList = false;
 
-    /** The outcome of one ping. */
+    /** <p>The outcome of one ping. */
     private static class PingResult {
-        /** True if a reply arrived. */
+        /** <p>True if a reply arrived. */
         final boolean success;
-        /** Time the reply took, in ms. */
+        /** <p>Time the reply took, in ms. */
         final long duration;
-        /** Why the attempt could not be made at all, null if it was made. */
+        /** <p>Why the attempt could not be made at all, null if it was made. */
         final String error;
 
         /**
-         * Records one ping result.
+         * <p>Records one ping result.
          *
          * @param success true if a reply arrived
          * @param duration the time the reply took, in ms
@@ -82,7 +82,7 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
-         * Records one ping result, including why the attempt never ran.
+         * <p>Records one ping result, including why the attempt never ran.
          *
          * @param success true if a reply arrived
          * @param duration the time the reply took, in ms
@@ -96,7 +96,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Construct a ping tunnel client over an existing command.
+     * <p>Construct a ping tunnel client over an existing command.
      * <p>The command line to run must be carried in {@code tunnel.getOptions} as
      * "command".
      *
@@ -114,7 +114,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Overrides super. No client ServerSocket is created.
+     * <p>Overrides super. No client ServerSocket is created.
      */
     @Override
     public void run() {
@@ -157,7 +157,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Parse the command line options, then ping each requested host.
+     * <p>Parse the command line options, then ping each requested host.
      *
      * @param cmd the command line arguments, as a single space-separated string
      * @throws InterruptedException if the calling thread is interrupted while pinging
@@ -286,7 +286,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * The process status a finished set of ping sessions deserves.
+     * <p>The process status a finished set of ping sessions deserves.
      * <p>A ping that got no pong is a failure even though the tool ran, and the
      * shell wrappers cannot tell that from the output alone because the result
      * lines are filtered. ping(8) uses 1 for "no reply" and 2 for "nothing
@@ -307,7 +307,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Whether the string is an address used as-is rather than looked up.
+     * <p>Whether the string is an address used as-is rather than looked up.
      * <p>A base32 or base64 address is decoded in this client and never sent to
      * the router's naming service or netdb, so nothing here can say whether the
      * router could route a packet to it. A name goes through that lookup, so a
@@ -325,7 +325,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Ends the run and hands the router its tunnels back when the process is
+     * <p>Ends the run and hands the router its tunnels back when the process is
      * interrupted.
      * <p>Ctrl+C has to close the client, not just stop printing: the destination
      * and the client pools this run built belong to its I2CP session, and with no
@@ -352,7 +352,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Why one ping attempt failed, in words a reader can act on.
+     * <p>Why one ping attempt failed, in words a reader can act on.
      * <p>{@code ConnectionManager.ping()} answers with a bare boolean, so the
      * reason has to be assembled from what the client can see around the attempt:
      * whether its session to the router is open, whether this router holds a
@@ -378,7 +378,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Return the command line usage text.
+     * <p>Return the command line usage text.
      *
      * @return the usage and option list, for display to the user
      */
@@ -405,7 +405,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Close the tunnel, warning if pings were still running.
+     * <p>Close the tunnel, warning if pings were still running.
      *
      * @param forced true to close without waiting for the pings to finish
      * @return true if the tunnel was closed or was already closed
@@ -426,7 +426,7 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Attempts to "ping" by opening an I2P socket to the destination.
+     * <p>Attempts to "ping" by opening an I2P socket to the destination.
      * The result reports whether the connection succeeded within the timeout.
      *
      * @param dest the destination to ping
@@ -451,41 +451,41 @@ public class I2Ping extends I2PTunnelClientBase {
     }
 
     /**
-     * Handle one accepted connection; a ping tunnel accepts none, so this does nothing.
+     * <p>Handle one accepted connection; a ping tunnel accepts none, so this does nothing.
      *
      * @param s the accepted connection
      */
     @Override
     protected void clientConnectionRun(Socket s) { /* no-op */ }
 
-    /** Thread running one ping session. */
+    /** <p>Thread running one ping session. */
     private class PingHandler extends I2PAppThread {
-        /** The destination being pinged. */
+        /** <p>The destination being pinged. */
         private final String destination;
-        /** Number of pings to send. */
+        /** <p>Number of pings to send. */
         private final int cnt;
-        /** Time allowed for one reply. */
+        /** <p>Time allowed for one reply. */
         private final long timeout;
-        /** True to count the replies toward the tunnel stats. */
+        /** <p>True to count the replies toward the tunnel stats. */
         private final boolean countPing;
-        /** True to report each reply time. */
+        /** <p>True to report each reply time. */
         private final boolean reportTimes;
-        /** The local I2CP port to send from. */
+        /** <p>The local I2CP port to send from. */
         private final int localPort;
-        /** The remote I2CP port to send to. */
+        /** <p>The remote I2CP port to send to. */
         private final int remotePort;
 
-        /** Pongs this session received, read by the caller for the exit status. */
+        /** <p>Pongs this session received, read by the caller for the exit status. */
         private volatile int _pongs;
 
-        /** True when the destination could not be resolved at all. */
+        /** <p>True when the destination could not be resolved at all. */
         private volatile boolean _unresolved;
 
-        /** Why the last attempt failed, null while none has. */
+        /** <p>Why the last attempt failed, null while none has. */
         private volatile String _lastFailure;
 
         /**
-         * Runs one ping session.
+         * <p>Runs one ping session.
          *
          * @param dest the destination to ping
          * @param count the number of pings to send
@@ -508,7 +508,7 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
-         * Pongs this session received, read by the caller for the exit status.
+         * <p>Pongs this session received, read by the caller for the exit status.
          *
          * @return how many of the pings were answered
          * @since 0.9.72+
@@ -518,7 +518,7 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
-         * Whether the destination resolved at all.
+         * <p>Whether the destination resolved at all.
          *
          * @return true if the name or address never resolved to a destination
          * @since 0.9.72+
@@ -528,7 +528,7 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
-         * Whether this client still has an open session to the router.
+         * <p>Whether this client still has an open session to the router.
          *
          * @return true if a session exists and is open
          * @since 0.9.72+
@@ -544,7 +544,7 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
-         * Why one attempt did not get a pong, in words.
+         * <p>Why one attempt did not get a pong, in words.
          * <p>An attempt rejected before it sent carries its own reason; otherwise
          * the reason is assembled from what this client can see around the wait.
          *
@@ -560,7 +560,7 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
-         * Ping the destination once per requested count and report the result.
+         * <p>Ping the destination once per requested count and report the result.
          */
         @Override
         public void run() {
@@ -696,7 +696,7 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
-         * Finds the destination for a name or address.
+         * <p>Finds the destination for a name or address.
          *
          * @param name the base32 or base64 address, or a local name
          * @return the destination found

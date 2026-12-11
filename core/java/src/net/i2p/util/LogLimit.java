@@ -10,17 +10,17 @@ package net.i2p.util;
  */
 
 /**
- * Defines the log limit for a particular set of logs.
+ * <p>Defines the log limit for a particular set of logs.
  *
  */
 class LogLimit {
-    /** Logger whose output is being limited. */
+    /** <p>Logger whose output is being limited. */
     private final String _rootName;
-    /** Messages allowed before the rest are dropped. */
+    /** <p>Messages allowed before the rest are dropped. */
     private int _limit;
 
     /**
-     * Binds a minimum priority level to every log under the given root name.
+     * <p>Binds a minimum priority level to every log under the given root name.
      *
      * @param name the root log name this override applies to, matched by class hierarchy
      * @param limit the minimum priority level, from {@link Log#toLevelString}, that
@@ -32,7 +32,7 @@ class LogLimit {
     }
 
     /**
-     * Root name matched by this limit.
+     * <p>Root name matched by this limit.
      *
      * @return the root name
      */
@@ -41,7 +41,7 @@ class LogLimit {
     }
 
     /**
-     * Priority limit applied to matching logs.
+     * <p>Priority limit applied to matching logs.
      *
      * @return the minimum priority level that logs under the root name emit
      */
@@ -50,7 +50,7 @@ class LogLimit {
     }
 
     /**
-     * Configure the priority limit.
+     * <p>Configure the priority limit.
      *
      * @param limit the minimum priority level that logs under this root name emit
      */
@@ -59,7 +59,7 @@ class LogLimit {
     }
 
     /**
-     * Whether the log matches this limit, by name or class hierarchy.
+     * <p>Whether the log matches this limit, by name or class hierarchy.
      *
      * @param log the log to test, whose class name is compared against the root name
      * @return true if this limit applies to that log, false if the name is absent or
@@ -74,7 +74,7 @@ class LogLimit {
     }
 
     /**
-     * Hash code derived from the root name.
+     * <p>Hash code derived from the root name.
      *
      * @return the hash code
      */
@@ -84,7 +84,7 @@ class LogLimit {
     }
 
     /**
-     * Compare by root name.
+     * <p>Compare by root name.
      */
     @Override
     public boolean equals(Object o) {

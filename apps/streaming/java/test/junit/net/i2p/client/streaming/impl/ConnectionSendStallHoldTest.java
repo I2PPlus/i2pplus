@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the decision about what a send-side stall proves: a stalled
+ * <p>Tests the decision about what a send-side stall proves: a stalled
  * head-of-line packet with the peer still answering is a recoverable stall, not
  * a dead connection, and only a stall the peer has also gone silent on closes
  * the stream. Measured on a live router, all 20 stall episodes in 48 minutes of
@@ -20,7 +20,7 @@ public class ConnectionSendStallHoldTest {
     private static final int WINDOW = 120_000;
     private static final long ANCHOR = 100_000L;
 
-    /** Not past the stall budget: nothing to decide, whatever the peer is doing. */
+    /** <p>Not past the stall budget: nothing to decide, whatever the peer is doing. */
     @Test
     public void notStalledIsNeverFatal() {
         assertFalse(Connection.sendStallIsFatal(BUDGET, ANCHOR + BUDGET, ANCHOR,
@@ -29,7 +29,7 @@ public class ConnectionSendStallHoldTest {
                                                 ANCHOR - 10_000L, WINDOW));
     }
 
-    /** The measured IRC shape: 321s of stall, a line from the peer 30s ago. */
+    /** <p>The measured IRC shape: 321s of stall, a line from the peer 30s ago. */
     @Test
     public void stallWithPeerAnsweringHoldsTheStream() {
         long now = ANCHOR + 321_000L;
@@ -37,7 +37,7 @@ public class ConnectionSendStallHoldTest {
                                                 now - 30_000L, 320_000));
     }
 
-    /** Stall plus a peer silent past the inactivity window: both directions dead. */
+    /** <p>Stall plus a peer silent past the inactivity window: both directions dead. */
     @Test
     public void stallWithSilentPeerCloses() {
         long now = ANCHOR + BUDGET + 1;
@@ -45,7 +45,7 @@ public class ConnectionSendStallHoldTest {
                                                now - WINDOW - 1, WINDOW));
     }
 
-    /** A peer on the window boundary is still a live peer. */
+    /** <p>A peer on the window boundary is still a live peer. */
     @Test
     public void stallWithPeerOnWindowBoundaryHolds() {
         long now = ANCHOR + BUDGET + 1;
@@ -54,7 +54,7 @@ public class ConnectionSendStallHoldTest {
     }
 
     /**
-     * A remote that has never sent anything is not a live peer - holding on it
+     * <p>A remote that has never sent anything is not a live peer - holding on it
      * would make the backstop unreachable.
      */
     @Test
@@ -64,7 +64,7 @@ public class ConnectionSendStallHoldTest {
         assertTrue(Connection.sendStallIsFatal(BUDGET, now, ANCHOR, -1, WINDOW));
     }
 
-    /** A disabled stall budget disables the whole check. */
+    /** <p>A disabled stall budget disables the whole check. */
     @Test
     public void disabledBudgetNeverCloses() {
         long now = ANCHOR + 10L * BUDGET;
@@ -72,7 +72,7 @@ public class ConnectionSendStallHoldTest {
         assertFalse(Connection.sendStallIsFatal(-1, now, ANCHOR, 0, WINDOW));
     }
 
-    /** An unknown anchor leaves the stall unmeasurable, so nothing is closed. */
+    /** <p>An unknown anchor leaves the stall unmeasurable, so nothing is closed. */
     @Test
     public void unknownAnchorNeverCloses() {
         long now = 900_000L;
@@ -81,7 +81,7 @@ public class ConnectionSendStallHoldTest {
     }
 
     /**
-     * The same stream moves from held to closed as the peer falls silent - the
+     * <p>The same stream moves from held to closed as the peer falls silent - the
      * hold is a delay, not a licence to hang forever.
      */
     @Test
@@ -97,7 +97,7 @@ public class ConnectionSendStallHoldTest {
     }
 
     /**
-     * A disarmed inactivity window proves no silence, so the stall alone never
+     * <p>A disarmed inactivity window proves no silence, so the stall alone never
      * closes. The caller cannot reach this with a disarmed window - it floors it
      * through {@link Connection#effectiveInactivityTimeout(int, int)} - and the
      * helper stays consistent with {@link Connection#remoteSilentTooLong(long, int, long)}.

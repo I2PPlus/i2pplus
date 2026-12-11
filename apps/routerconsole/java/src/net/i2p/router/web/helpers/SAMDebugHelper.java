@@ -11,7 +11,7 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Log;
 
 /**
- * Helper for the /samdebug page - shows SAM bridge status with rings
+ * <p>Helper for the /samdebug page - shows SAM bridge status with rings
  * and a session table.  The page is accessible from the Debug tab when
  * the SAM bridge is running.
  *
@@ -20,12 +20,12 @@ import net.i2p.util.Log;
 public class SAMDebugHelper extends HelperBase {
 
     /**
-     * Explicit no-arg constructor, as the console requires.
+     * <p>Explicit no-arg constructor, as the console requires.
      */
     public SAMDebugHelper() {}
 
     /**
-     * Render the full SAM debug page content (rings + session table).
+     * <p>Render the full SAM debug page content (rings + session table).
      *
      * @return the rendered html, or an empty string when writing to a writer
      */
@@ -46,7 +46,7 @@ public class SAMDebugHelper extends HelperBase {
     }
 
     /**
-     * Writes the SAM debug page's table of current connections.
+     * <p>Writes the SAM debug page's table of current connections.
      *
      * @param out where the page is written
      * @throws IOException if the writer fails
@@ -100,7 +100,7 @@ public class SAMDebugHelper extends HelperBase {
     }
 
     /**
-     * Get the SAM bridge instance if running.
+     * <p>Get the SAM bridge instance if running.
      *
      * @return the SAMBridge instance, or null if not running
      */

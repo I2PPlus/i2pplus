@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What an eepget progress line reports when a fetch resumes.
+ * <p>What an eepget progress line reports when a fetch resumes.
  *
  * <p>Pins {@link EepGet#progressReceivedBytes(long, long)}: the byte figure and
  * the percentage have to carry the bytes already on disk, or a resumed fetch of
@@ -21,20 +21,20 @@ public class EepGetProgressDisplayTest {
     private static final long RESUMED = 12_404_418L;
 
     /**
-     * Builds nothing; the figure under test is static and this class holds no
+     * <p>Builds nothing; the figure under test is static and this class holds no
      * state.
      */
     public EepGetProgressDisplayTest() {
     }
 
-    /** A resumed fetch reports the bytes on disk plus this attempt's writes. */
+    /** <p>A resumed fetch reports the bytes on disk plus this attempt's writes. */
     @Test
     public void testResumeShowsTheResumePoint() {
         assertEquals(RESUMED + 40_960, EepGet.progressReceivedBytes(40_960, RESUMED));
     }
 
     /**
-     * At the very first progress mark of a resumed fetch the readout is already
+     * <p>At the very first progress mark of a resumed fetch the readout is already
      * at the resume point - 12.4 MB, not 40K.
      */
     @Test
@@ -44,7 +44,7 @@ public class EepGetProgressDisplayTest {
                    shown > RESUMED);
     }
 
-    /** A fetch that started over reports only what it has written. */
+    /** <p>A fetch that started over reports only what it has written. */
     @Test
     public void testFreshFetchShowsOnlyItsOwnBytes() {
         assertEquals(40_960, EepGet.progressReceivedBytes(40_960, 0));
@@ -52,7 +52,7 @@ public class EepGetProgressDisplayTest {
     }
 
     /**
-     * A server that refused the range discards the resume offset before the
+     * <p>A server that refused the range discards the resume offset before the
      * first mark, so the readout correctly restarts at zero.
      */
     @Test
@@ -61,7 +61,7 @@ public class EepGetProgressDisplayTest {
     }
 
     /**
-     * The percentage at the first mark of a resumed fetch is the file's real
+     * <p>The percentage at the first mark of a resumed fetch is the file's real
      * fraction, not the attempt's.
      */
     @Test
@@ -73,7 +73,7 @@ public class EepGetProgressDisplayTest {
         assertEquals(3.41, withResume, 0.01);
     }
 
-    /** A negative resume offset never subtracts from the figure shown. */
+    /** <p>A negative resume offset never subtracts from the figure shown. */
     @Test
     public void testNegativeResumeOffsetIgnored() {
         assertEquals(40_960, EepGet.progressReceivedBytes(40_960, -1));

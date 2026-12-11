@@ -12,7 +12,7 @@ import net.i2p.data.TunnelId;
 import org.junit.Test;
 
 /**
- * A published LeaseSet is not advertised by the shortest lease the pool happens to
+ * <p>A published LeaseSet is not advertised by the shortest lease the pool happens to
  * stuff into it, and trimming it is not allowed to cost routes.
  *
  * <p>Measured on a live router: a server pool holding 11 tunnels with 11m, 11m, 9m,
@@ -40,28 +40,28 @@ import org.junit.Test;
  */
 public class TunnelPoolLeaseTrimTest {
 
-    /** The shipped advertised-lease floor, so the pins move only if the policy does. */
+    /** <p>The shipped advertised-lease floor, so the pins move only if the policy does. */
     private static final long FLOOR = TunnelPool.LEASE_ADVERTISED_MIN_MS;
 
-    /** Wall-clock base for the arithmetic. */
+    /** <p>Wall-clock base for the arithmetic. */
     private static final long NOW = 1_764_000_000_000L;
 
-    /** A minute, for the lifetimes below. */
+    /** <p>A minute, for the lifetimes below. */
     private static final long MIN = 60L * 1000;
 
     /**
-     * Builds nothing - the decisions under test are static.
+     * <p>Builds nothing - the decisions under test are static.
      */
     public TunnelPoolLeaseTrimTest() {
     }
 
-    /** A lease with life to spare is published. */
+    /** <p>A lease with life to spare is published. */
     @Test
     public void testALongLeaseIsPublished() {
         assertFalse(TunnelPool.shouldWithholdLease(NOW + 10 * MIN, NOW, FLOOR, 7, 4));
     }
 
-    /** A lease ending inside the floor is withheld while the set can spare it. */
+    /** <p>A lease ending inside the floor is withheld while the set can spare it. */
     @Test
     public void testAShortLeaseIsWithheldWhenTheSetCanSpareIt() {
         assertTrue(TunnelPool.shouldWithholdLease(NOW + 142 * 1000L, NOW, FLOOR, 7, 4));
@@ -69,14 +69,14 @@ public class TunnelPoolLeaseTrimTest {
                    TunnelPool.shouldWithholdLease(NOW + FLOOR - 1, NOW, FLOOR, 7, 4));
     }
 
-    /** Exactly at the floor is published - the floor is a minimum, not a target. */
+    /** <p>Exactly at the floor is published - the floor is a minimum, not a target. */
     @Test
     public void testALeaseAtTheFloorIsPublished() {
         assertFalse(TunnelPool.shouldWithholdLease(NOW + FLOOR, NOW, FLOOR, 7, 4));
     }
 
     /**
-     * The set never goes below the floor it is given, however short the leases are.
+     * <p>The set never goes below the floor it is given, however short the leases are.
      * A thin set still answers a lookup; an empty one answers nothing.
      */
     @Test
@@ -90,7 +90,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * The trim's floor is the pool's lease target, not half of it: a pool at its
+     * <p>The trim's floor is the pool's lease target, not half of it: a pool at its
      * target has no spare leases, and dropping one from a set that is already at
      * the target removes a route the network could have used.
      */
@@ -106,7 +106,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * The measured failure: a pool of 4 inbound tunnels, target 4, every lease
+     * <p>The measured failure: a pool of 4 inbound tunnels, target 4, every lease
      * short. It publishes all 4 and advertises the short lifetime, rather than
      * publishing 2 of 4 and answering half the connects.
      */
@@ -126,7 +126,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * The measured shape: 11 tunnels and a target of 4, so the pool holds leases
+     * <p>The measured shape: 11 tunnels and a target of 4, so the pool holds leases
      * beyond what it publishes and the short ones are the extras - the set then
      * advertises the floor instead of 142s, and still carries the full target.
      */
@@ -157,7 +157,7 @@ public class TunnelPoolLeaseTrimTest {
                    assembled.last().getEndTime() >= NOW + FLOOR);
     }
 
-    /** A set already below the target is left alone even when every lease is short. */
+    /** <p>A set already below the target is left alone even when every lease is short. */
     @Test
     public void testAThinSetIsLeftAlone() {
         TreeSet<Lease> leases = new TreeSet<>(new TunnelPool.LeaseComparator());
@@ -168,7 +168,7 @@ public class TunnelPoolLeaseTrimTest {
         assertEquals(2, leases.size());
     }
 
-    /** An empty set is not a trim, and must not throw. */
+    /** <p>An empty set is not a trim, and must not throw. */
     @Test
     public void testAnEmptySetIsNotATrim() {
         TreeSet<Lease> leases = new TreeSet<>(new TunnelPool.LeaseComparator());
@@ -177,7 +177,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * Trimming raises the advertised lifetime monotonically: the shortest lease
+     * <p>Trimming raises the advertised lifetime monotonically: the shortest lease
      * that survives is never shorter than one that was dropped.
      */
     @Test
@@ -196,7 +196,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * A set whose shortest lease still has the rebuild window left heals itself:
+     * <p>A set whose shortest lease still has the rebuild window left heals itself:
      * the pool starts the replacement build inside that window and the publication
      * cycle re-mints inside it. Measured over 5 minutes, 19 of 23 short-lease rows
      * named exactly this state - a shortest lease of 3-5m.
@@ -213,7 +213,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * The measured failure: published sets advertising 134-171s, a lifetime
+     * <p>The measured failure: published sets advertising 134-171s, a lifetime
      * shorter than the pool's own rebuild window, so the route lapses before a
      * replacement exists.
      */
@@ -226,7 +226,7 @@ public class TunnelPoolLeaseTrimTest {
                    TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW - MIN, NOW, window));
     }
 
-    /** One ms inside the boundary is already a finding; the boundary itself is not. */
+    /** <p>One ms inside the boundary is already a finding; the boundary itself is not. */
     @Test
     public void testTheWindowBoundaryIsExclusive() {
         long window = TunnelPool.PRE_BUILD_WINDOW_MS;
@@ -236,7 +236,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * The window is the one this pool is working to, not the base constant. A pool
+     * <p>The window is the one this pool is working to, not the base constant. A pool
      * whose builds are timing out starts replacements further ahead -
      * {@link TunnelPool#computePreBuildWindowMs(double)} scales it up to
      * {@code MAX_PRE_BUILD_WINDOW_MS} - so a lease a struggling pool has been
@@ -257,7 +257,7 @@ public class TunnelPoolLeaseTrimTest {
         assertEquals(base, TunnelPool.computePreBuildWindowMs(Double.NaN));
     }
 
-    /** No window to lapse inside - a pool that has not started rebuilding says nothing. */
+    /** <p>No window to lapse inside - a pool that has not started rebuilding says nothing. */
     @Test
     public void testNoWindowReportsNothing() {
         assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW - MIN, NOW, 0));
@@ -265,7 +265,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * A distinct lease for the set, keyed by its tunnel id so the comparator's
+     * <p>A distinct lease for the set, keyed by its tunnel id so the comparator's
      * tie-break can tell the leases apart.
      *
      * @param id the tunnel id to carry, 1 or more - TunnelId refuses 0

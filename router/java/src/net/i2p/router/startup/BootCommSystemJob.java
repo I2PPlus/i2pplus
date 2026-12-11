@@ -16,16 +16,16 @@ import net.i2p.router.tasks.ReadConfigJob;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
-/** This actually boots almost everything. */
+/** <p>This actually boots almost everything. */
 class BootCommSystemJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
-    /** Property to enable trusted links. */
+    /** <p>Property to enable trusted links. */
     public static final String PROP_USE_TRUSTED_LINKS = "router.trustedLinks";
 
     /**
-     * Create a new BootCommSystemJob.
+     * <p>Create a new BootCommSystemJob.
      * @param context the router context
      */
     public BootCommSystemJob(RouterContext context) {
@@ -62,7 +62,7 @@ class BootCommSystemJob extends JobImpl {
         ((RouterClock) getContext().clock()).addShiftListener(getContext().router());
     }
 
-    /** Starts the network database once the comm system is up. */
+    /** <p>Starts the network database once the comm system is up. */
     private void startupDb() {
         Job bootDb = new BootNetworkDbJob(getContext());
         boolean useTrusted = getContext().getBooleanProperty(PROP_USE_TRUSTED_LINKS);

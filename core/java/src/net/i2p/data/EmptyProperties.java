@@ -7,7 +7,7 @@ import java.io.Reader;
 import java.util.Map;
 
 /**
- * Immutable OrderedProperties, to reduce object churn
+ * <p>Immutable OrderedProperties, to reduce object churn
  * in LS2 where it's expected to be empty.
  * Returned from {@code DataHelper.readProperties(}in, null).
  * <p>
@@ -18,10 +18,10 @@ import java.util.Map;
  */
 public class EmptyProperties extends OrderedProperties {
 
-/** Singleton immutable empty properties instance. */
+/** <p>Singleton immutable empty properties instance. */
     public static final EmptyProperties INSTANCE = new EmptyProperties();
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private EmptyProperties() {
         super();
     }

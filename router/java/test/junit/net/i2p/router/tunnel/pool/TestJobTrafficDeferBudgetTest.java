@@ -7,7 +7,7 @@ import net.i2p.router.TunnelTestStatus;
 import org.junit.Test;
 
 /**
- * Unit tests for the traffic-defer budget
+ * <p>Unit tests for the traffic-defer budget
  * ({@link TestJob#trafficDeferDecision}).  The GOOD-tunnel traffic defer
  * re-checks contention every 5-30 s and had no exit: a tunnel on a busy pool
  * deferred for its whole lifetime, each poll holding a job, an instance slot
@@ -21,15 +21,15 @@ public class TestJobTrafficDeferBudgetTest {
 
     private static final long NOW = 1_000_000L;
 
-    /** A GOOD tunnel that carried traffic 30 s ago, with slots contended. */
+    /** <p>A GOOD tunnel that carried traffic 30 s ago, with slots contended. */
     private static final long BUSY_TRAFFIC = NOW - 30_000L;
 
-    /** In-flight and cap with no free test slot. */
+    /** <p>In-flight and cap with no free test slot. */
     private static final int CONTENDED = 64;
     private static final int CAP = 64;
 
     /**
-     * Below the budget, a contended round on a busy GOOD tunnel waits.
+     * <p>Below the budget, a contended round on a busy GOOD tunnel waits.
      */
     @Test
     public void testDefersWhileBudgetRemains() {
@@ -41,7 +41,7 @@ public class TestJobTrafficDeferBudgetTest {
     }
 
     /**
-     * At the budget the round runs anyway, and says so — the budget spent is
+     * <p>At the budget the round runs anyway, and says so — the budget spent is
      * not the same event as an ebb, and counting only one of them would hide
      * the bound's effect.
      */
@@ -57,7 +57,7 @@ public class TestJobTrafficDeferBudgetTest {
     }
 
     /**
-     * A free test slot runs the round and the budget is irrelevant — the
+     * <p>A free test slot runs the round and the budget is irrelevant — the
      * traffic alone is not a reason to wait, since waiting costs the tunnel
      * the latency sample the console shows for it.
      */
@@ -75,7 +75,7 @@ public class TestJobTrafficDeferBudgetTest {
     }
 
     /**
-     * Nothing is being waited out when the tunnel has carried no traffic, or
+     * <p>Nothing is being waited out when the tunnel has carried no traffic, or
      * its traffic is older than the defer window.
      */
     @Test
@@ -89,7 +89,7 @@ public class TestJobTrafficDeferBudgetTest {
     }
 
     /**
-     * Untested and failing tunnels keep strict priority — the budget never
+     * <p>Untested and failing tunnels keep strict priority — the budget never
      * turns a defer into a wait for them, because they never defer at all.
      */
     @Test
@@ -103,7 +103,7 @@ public class TestJobTrafficDeferBudgetTest {
     }
 
     /**
-     * A zero or negative cap means "always defer" in the contention test, and
+     * <p>A zero or negative cap means "always defer" in the contention test, and
      * the budget still bounds it.
      */
     @Test
@@ -117,7 +117,7 @@ public class TestJobTrafficDeferBudgetTest {
     }
 
     /**
-     * The budget is four rounds of the 5-30 s ebb poll — long enough for a
+     * <p>The budget is four rounds of the 5-30 s ebb poll — long enough for a
      * burst to clear, short enough that a permanently busy GOOD tunnel is
      * still sampled.
      */

@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Alternate location for determining the time which takes into account an offset.
+ * <p>Alternate location for determining the time which takes into account an offset.
  * This offset will ideally be periodically updated so as to serve as the difference
  * between the local computer's current time and the time as known by some reference
  * (such as an NTP synchronized clock).
@@ -22,30 +22,30 @@ import java.util.concurrent.atomic.AtomicLong;
  * to second-guess the sanity of clock adjustments.
  */
 public class Clock implements Timestamper.UpdateListener {
-    /** The I2P application context. */
+    /** <p>The I2P application context. */
     protected final I2PAppContext _context;
-    /** Whether the system clock was determined to be invalid at startup. */
+    /** <p>Whether the system clock was determined to be invalid at startup. */
     protected final boolean _isSystemClockBad;
-    /** The time when this clock was started. */
+    /** <p>The time when this clock was started. */
     protected long _startedOn;
-    /** Whether the clock skew stat has been created. */
+    /** <p>Whether the clock skew stat has been created. */
     protected boolean _statCreated;
-    /** The current offset from system time. */
+    /** <p>The current offset from system time. */
     protected volatile long _offset;
-    /** Whether the offset has ever been changed. */
+    /** <p>Whether the offset has ever been changed. */
     protected boolean _alreadyChanged;
-    /** Notified when the clock is reconfigured. */
+    /** <p>Notified when the clock is reconfigured. */
     private final Set<ClockUpdateListener> _listeners;
 
-    /** How many times the clock has been reconfigured. */
+    /** <p>How many times the clock has been reconfigured. */
     private AtomicInteger _iter = new AtomicInteger(0);
-    /** How often the clock is reconfigured, in ms. */
+    /** <p>How often the clock is reconfigured, in ms. */
     private AtomicInteger _frequency = new AtomicInteger(0);
-    /** Last time read from the saved clock file. */
+    /** <p>Last time read from the saved clock file. */
     private AtomicLong _savedTime = new AtomicLong(0);
 
     /**
-     * Create a new Clock with the given context, detecting system clock validity.
+     * <p>Create a new Clock with the given context, detecting system clock validity.
      *
      * @param context the I2P app context
      */
@@ -80,7 +80,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Shared clock for code without a router context.
+     * <p>Shared clock for code without a router context.
      *
      * @return the clock of the global context, never null
      */
@@ -89,7 +89,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * This is a dummy, see RouterClock and RouterTimestamper for the real thing.
+     * <p>This is a dummy, see RouterClock and RouterTimestamper for the real thing.
      *
      * @return a newly built dummy timestamper, as the base Clock keeps none
      */
@@ -98,7 +98,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Fetch the log on demand to avoid circular dependencies (logging uses the clock).
+     * <p>Fetch the log on demand to avoid circular dependencies (logging uses the clock).
      *
      * @return the log for this class, fetched from the context's LogManager on
      *         each call
@@ -107,17 +107,17 @@ public class Clock implements Timestamper.UpdateListener {
         return _context.logManager().getLog(Clock.class);
     }
 
-    /** If the clock is skewed by 3+ days, forget it. */
+    /** <p>If the clock is skewed by 3+ days, forget it. */
     public static final long MAX_OFFSET = 3 * 24 * 60 * (long) 60 * 1000;
 
-    /** After we've started up and shifted the clock, don't allow shifts of more than 10 minutes. */
+    /** <p>After we've started up and shifted the clock, don't allow shifts of more than 10 minutes. */
     public static final long MAX_LIVE_OFFSET = 10 * (long) 60 * 1000;
 
-    /** If the clock skew changes by less than this, ignore the update (so we don't slide all over the place). */
+    /** <p>If the clock skew changes by less than this, ignore the update (so we don't slide all over the place). */
     public static final long MIN_OFFSET_CHANGE = (long) 5 * 1000;
 
     /**
-     * Specify how far away from the "correct" time the computer is - a positive
+     * <p>Specify how far away from the "correct" time the computer is - a positive
      * value means that the system time is slow, while a negative value means the system time is fast.
      *
      * @param offsetMs the delta from {@link java.lang.System#currentTimeMillis} (NOT the delta from now())
@@ -127,7 +127,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Specify how far away from the "correct" time the computer is - a positive
+     * <p>Specify how far away from the "correct" time the computer is - a positive
      * value means that the system time is slow, while a negative value means the system time is fast.
      * <p>
      * Warning - overridden in RouterClock.
@@ -181,7 +181,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Current offset from system time.
+     * <p>Current offset from system time.
      *
      * @return the current delta from {@link java.lang.System#currentTimeMillis} in milliseconds
      */
@@ -190,7 +190,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Check whether the offset has been updated at least once.
+     * <p>Check whether the offset has been updated at least once.
      *
      * @return whether the offset has been updated at least once
      */
@@ -199,7 +199,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Adjust the clock to the given real time, computing the offset.
+     * <p>Adjust the clock to the given real time, computing the offset.
      *
      * @param realTime the real time in milliseconds
      */
@@ -216,7 +216,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Warning - overridden in RouterClock.
+     * <p>Warning - overridden in RouterClock.
      *
      * @param stratum the reference clock's stratum, discarded here and used only by {@code RouterClock}
      * @since 0.7.12
@@ -227,7 +227,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Retrieve the current time synchronized with whatever reference clock is in
+     * <p>Retrieve the current time synchronized with whatever reference clock is in
      * use.
      *
      * @return the current synchronized time in milliseconds
@@ -247,7 +247,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Register a listener for clock offset changes.
+     * <p>Register a listener for clock offset changes.
      *
      * @param lsnr the listener to add
      */
@@ -256,7 +256,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Unregister a listener for clock offset changes.
+     * <p>Unregister a listener for clock offset changes.
      *
      * @param lsnr the listener to remove
      */
@@ -265,7 +265,7 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Notify registered listeners of a clock offset change.
+     * <p>Notify registered listeners of a clock offset change.
      *
      * @param delta the offset change in milliseconds
      */
@@ -276,14 +276,14 @@ public class Clock implements Timestamper.UpdateListener {
     }
 
     /**
-     * Listener for clock offset changes.
+     * <p>Listener for clock offset changes.
      *
      * @since 0.9.35
      */
     public interface ClockUpdateListener {
 
         /**
-         * Called when the clock offset changes.
+         * <p>Called when the clock offset changes.
          *
          * @param delta = (new offset - old offset),
          * where each offset = (now() - {@link java.lang.System#currentTimeMillis})

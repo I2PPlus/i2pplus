@@ -33,17 +33,17 @@ import java.util.Arrays;
  */
 public final class BitMatrix implements Cloneable {
 
-  /** Width of the matrix, in bits. */
+  /** <p>Width of the matrix, in bits. */
   private final int width;
-  /** Height of the matrix, in bits. */
+  /** <p>Height of the matrix, in bits. */
   private final int height;
-  /** Ints used per row of the packed storage. */
+  /** <p>Ints used per row of the packed storage. */
   private final int rowSize;
-  /** The bits, packed into ints. */
+  /** <p>The bits, packed into ints. */
   private final int[] bits;
 
   /**
-   * Creates an empty square {@code BitMatrix}.
+   * <p>Creates an empty square {@code BitMatrix}.
    *
    * @param dimension height and width
    */
@@ -52,7 +52,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Creates an empty {@code BitMatrix}.
+   * <p>Creates an empty {@code BitMatrix}.
    *
    * @param width bit matrix width
    * @param height bit matrix height
@@ -68,7 +68,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Wraps dimensions and storage already packed into ints.
+   * <p>Wraps dimensions and storage already packed into ints.
    *
    * @param width the width in bits
    * @param height the height in bits
@@ -83,7 +83,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Interprets a 2D array of booleans as a {@code BitMatrix}, where "true" means an "on" bit.
+   * <p>Interprets a 2D array of booleans as a {@code BitMatrix}, where "true" means an "on" bit.
    *
    * @param image bits of the image, as a row-major 2D array. Elements are arrays representing rows
    * @return {@code BitMatrix} representation of image
@@ -214,7 +214,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Exclusive-or (XOR): Flip the bit in this {@code BitMatrix} if the corresponding
+   * <p>Exclusive-or (XOR): Flip the bit in this {@code BitMatrix} if the corresponding
    * mask bit is set.
    *
    * @param mask the matrix to XOR in, which must have the same width, height
@@ -235,7 +235,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Clears all bits (sets to false).
+   * <p>Clears all bits (sets to false).
    */
   public void clear() {
     int max = bits.length;
@@ -273,7 +273,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * A fast method to retrieve one row of data from the matrix as a BitArray.
+   * <p>A fast method to retrieve one row of data from the matrix as a BitArray.
    *
    * @param y The row to retrieve
    * @param row An optional caller-allocated BitArray, will be allocated if null or too small
@@ -304,7 +304,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Modifies this {@code BitMatrix} to represent the same but rotated 180 degrees
+   * <p>Modifies this {@code BitMatrix} to represent the same but rotated 180 degrees
    */
   public void rotate180() {
     BitArray topRow = new BitArray(width);
@@ -322,7 +322,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * This is useful in detecting the enclosing rectangle of a 'pure' barcode.
+   * <p>This is useful in detecting the enclosing rectangle of a 'pure' barcode.
    *
    * @return {@code left,top,width,height} enclosing rectangle of all 1 bits, or null if it is all white
    */
@@ -372,7 +372,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * This is useful in detecting a corner of a 'pure' barcode.
+   * <p>This is useful in detecting a corner of a 'pure' barcode.
    *
    * @return {@code x,y} coordinate of top-left-most 1 bit, or null if it is all white
    */
@@ -492,7 +492,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Matrix as text with custom set, unset and separator strings.
+   * <p>Matrix as text with custom set, unset and separator strings.
    *
    * @param setString representation of a set bit
    * @param unsetString representation of an unset bit
@@ -506,7 +506,7 @@ public final class BitMatrix implements Cloneable {
   }
 
   /**
-   * Renders the matrix as text.
+   * <p>Renders the matrix as text.
    *
    * @param setString the text for a set bit
    * @param unsetString the text for an unset bit

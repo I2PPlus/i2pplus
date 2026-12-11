@@ -5,7 +5,7 @@ import net.i2p.data.SessionKey;
 import net.i2p.util.SimpleByteCache;
 
 /**
- * Abstract base class for HMAC (Hash-based Message Authentication Code) operations.
+ * <p>Abstract base class for HMAC (Hash-based Message Authentication Code) operations.
  * <p>
  * This class provides the foundation for HMAC algorithm implementations
  * used throughout I2P for message authentication and integrity verification.
@@ -28,12 +28,12 @@ import net.i2p.util.SimpleByteCache;
 public abstract class HMACGenerator {
 
     /**
-     * Initializes nothing; subclasses are called through it implicitly.
+     * <p>Initializes nothing; subclasses are called through it implicitly.
      */
     public HMACGenerator() {}
 
     /**
-     * Calculate the HMAC of the data with the given key.
+     * <p>Calculate the HMAC of the data with the given key.
      *
      * @param key the session key
      * @param data the data to HMAC
@@ -46,7 +46,7 @@ public abstract class HMACGenerator {
     public abstract void calculate(SessionKey key, byte[] data, int offset, int length, byte[] target, int targetOffset);
 
     /**
-     * Verify the MAC inline, reducing some unnecessary memory churn.
+     * <p>Verify the MAC inline, reducing some unnecessary memory churn.
      *
      * @param key session key to verify the MAC with
      * @param curData MAC to verify
@@ -61,7 +61,7 @@ public abstract class HMACGenerator {
     public abstract boolean verify(SessionKey key, byte[] curData, int curOffset, int curLength, byte[] origMAC, int origMACOffset, int origMACLength);
 
     /**
-     * 32 bytes from the byte array cache.
+     * <p>32 bytes from the byte array cache.
      * Does NOT zero.
      *
      * @return 32-byte tmp array
@@ -71,7 +71,7 @@ public abstract class HMACGenerator {
     }
 
     /**
-     * Release a temporary array back to the cache.
+     * <p>Release a temporary array back to the cache.
      *
      * @param tmp a 32-byte array acquired from the byte cache, not zeroed
      */

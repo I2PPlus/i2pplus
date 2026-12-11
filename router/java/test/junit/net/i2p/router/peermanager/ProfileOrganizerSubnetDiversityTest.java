@@ -27,7 +27,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * Tests the /n subnet-diversity gate that keeps one peer per masked subnet, per
+ * <p>Tests the /n subnet-diversity gate that keeps one peer per masked subnet, per
  * port and per family out of a tunnel.
  *
  * <p>Motivation: the gate's result was inverted when the {@code MaskedIPSet}
@@ -62,7 +62,7 @@ import org.junit.Test;
 public class ProfileOrganizerSubnetDiversityTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the fixtures the gate is
      * called with.
      *
@@ -79,7 +79,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * A RouterInfo publishing one address per host, all on the same port, plus an
+     * <p>A RouterInfo publishing one address per host, all on the same port, plus an
      * optional family.
      *
      * @param port the port every published NTCP2 address listens on
@@ -117,14 +117,14 @@ public class ProfileOrganizerSubnetDiversityTest {
 
     // ---- gate direction ----
 
-    /** The case the inverted polarity got wrong: a peer on a fresh subnet passes. */
+    /** <p>The case the inverted polarity got wrong: a peer on a fresh subnet passes. */
     @Test
     public void freshSubnetPasses() {
         RouterContext c = ctx(ri(1024, null, "1.2.3.4"), null);
         assertTrue(ProfileOrganizer.notRestricted(c, hash(1), new MaskedIPSet(), MASK));
     }
 
-    /** A second peer in the same /16 as an accepted peer is rejected. */
+    /** <p>A second peer in the same /16 as an accepted peer is rejected. */
     @Test
     public void sameSubnetIsRejected() {
         RouterContext c1 = ctx(ri(1024, null, "1.2.3.4"), null);
@@ -134,7 +134,7 @@ public class ProfileOrganizerSubnetDiversityTest {
         assertFalse(ProfileOrganizer.notRestricted(c2, hash(2), ipSet, MASK));
     }
 
-    /** A peer in another /16 is unaffected by the first one's claim. */
+    /** <p>A peer in another /16 is unaffected by the first one's claim. */
     @Test
     public void differentSubnetPasses() {
         RouterContext c1 = ctx(ri(1024, null, "1.2.3.4"), null);
@@ -145,7 +145,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * Two transports on one address overlap by design, so a dual-stack peer must
+     * <p>Two transports on one address overlap by design, so a dual-stack peer must
      * not be rejected by its own fingerprint. This is what folding the collision
      * test into the adds broke: the second add hit a key the peer had just added.
      */
@@ -157,7 +157,7 @@ public class ProfileOrganizerSubnetDiversityTest {
 
     // ---- what counts as the same fingerprint ----
 
-    /** Different subnets but a shared port still collide, the upstream rule. */
+    /** <p>Different subnets but a shared port still collide, the upstream rule. */
     @Test
     public void sharedPortIsRejected() {
         RouterContext c1 = ctx(ri(30000, null, "1.2.3.4"), null);
@@ -167,7 +167,7 @@ public class ProfileOrganizerSubnetDiversityTest {
         assertFalse(ProfileOrganizer.notRestricted(c2, hash(2), ipSet, MASK));
     }
 
-    /** Family is a fingerprint of its own, independent of address. */
+    /** <p>Family is a fingerprint of its own, independent of address. */
     @Test
     public void sharedFamilyIsRejected() {
         RouterContext c1 = ctx(ri(1024, "eeps", "1.2.3.4"), null);
@@ -178,7 +178,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * The comm system's record of the peer's IP counts even when the published
+     * <p>The comm system's record of the peer's IP counts even when the published
      * address carries none, so a peer already seen on the wire is gated.
      */
     @Test
@@ -194,7 +194,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     // ---- who gets to claim a fingerprint ----
 
     /**
-     * A rejected peer claims nothing. The accumulator is shared across a whole
+     * <p>A rejected peer claims nothing. The accumulator is shared across a whole
      * tunnel build — one {@link MaskedIPSet} handed to every hop and every
      * fallback tier — so a key claimed by a peer that was never used stays
      * excluded for the rest of the build. Claiming on rejection is what starved
@@ -217,7 +217,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * The first peer of a subnet claims it, and a peer rejected against that
+     * <p>The first peer of a subnet claims it, and a peer rejected against that
      * claim leaves everything else it owns free for the next hop or the next
      * pass. Order therefore matters, and that is acceptable: the scan starts at
      * a random offset each pass, so which peer claims a subnet varies by build.
@@ -239,7 +239,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * The live failure, end to end: hop 1 takes a peer, hop 2's candidate is
+     * <p>The live failure, end to end: hop 1 takes a peer, hop 2's candidate is
      * rejected for sharing that peer's port, and hop 3 still finds a peer in the
      * subnet hop 2's rejected candidate sat in. Under the claim-on-rejection rule
      * hop 3 was excluded by a peer no tunnel ever used.
@@ -253,7 +253,7 @@ public class ProfileOrganizerSubnetDiversityTest {
         assertTrue(ProfileOrganizer.notRestricted(ctx(ri(2048, null, "9.9.5.5"), null), hash(3), ipSet, MASK));
     }
 
-    /** Nothing known about the peer means nothing to collide with. */
+    /** <p>Nothing known about the peer means nothing to collide with. */
     @Test
     public void noFingerprintsPasses() {
         assertTrue(ProfileOrganizer.tryClaimKeys(new HashSet<>(), new HashSet<>()));
@@ -263,7 +263,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     // ---- what reaches the build's accumulator ----
 
     /**
-     * A candidate that passed the gate but lost the priority pick leaves no mark
+     * <p>A candidate that passed the gate but lost the priority pick leaves no mark
      * on the accumulator, so the next hop of the same build may still use its
      * subnet. Only the peers the cascade actually selected are merged back.
      */
@@ -283,7 +283,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * The merge adds to what the earlier hops of this build already claimed — it
+     * <p>The merge adds to what the earlier hops of this build already claimed — it
      * never replaces the accumulator, which would let a later hop reuse a subnet
      * an earlier hop is already tunnelling through.
      */
@@ -300,7 +300,7 @@ public class ProfileOrganizerSubnetDiversityTest {
         assertTrue(ipSet.contains(".aa"));
     }
 
-    /** A candidate with nothing to fingerprint holds a null entry, not an NPE. */
+    /** <p>A candidate with nothing to fingerprint holds a null entry, not an NPE. */
     @Test
     public void nullFingerprintsAreSkipped() {
         Set<String> ipSet = new HashSet<>();
@@ -315,7 +315,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * One candidate's fingerprints, as the scan would have claimed them.
+     * <p>One candidate's fingerprints, as the scan would have claimed them.
      *
      * @param fingerprints the fingerprints to hold, in no particular order
      * @return a mutable set containing each of them
@@ -325,7 +325,7 @@ public class ProfileOrganizerSubnetDiversityTest {
     }
 
     /**
-     * A candidate entry; the merge reads only the peer hash, never the profile.
+     * <p>A candidate entry; the merge reads only the peer hash, never the profile.
      *
      * @param b selects the peer's hash, see {@link #hash(int)}
      * @return an entry carrying that peer and a null profile
@@ -336,7 +336,7 @@ public class ProfileOrganizerSubnetDiversityTest {
 
     // ---- key format ----
 
-    /** One key space: the fingerprints must equal what {@link MaskedIPSet} builds. */
+    /** <p>One key space: the fingerprints must equal what {@link MaskedIPSet} builds. */
     @Test
     public void keysMatchMaskedIPSet() {
         RouterInfo info = ri(30000, "eeps", "1.2.3.4", "9.9.9.9");

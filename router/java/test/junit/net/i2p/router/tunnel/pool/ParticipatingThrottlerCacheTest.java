@@ -13,7 +13,7 @@ import org.junit.Test;
 import net.i2p.router.RouterContext;
 
 /**
- * Tests for the two TTL caches in front of the per-request throttling work,
+ * <p>Tests for the two TTL caches in front of the per-request throttling work,
  * plus the limit arithmetic they wrap. The caches hold the load score
  * consulted by every throttled participating request and the two invariant
  * inputs behind the participation limit.
@@ -29,21 +29,21 @@ import net.i2p.router.RouterContext;
 public class ParticipatingThrottlerCacheTest {
 
     /**
-     * Distinct contexts for the context-invalidation checks. Mocked rather than
+     * <p>Distinct contexts for the context-invalidation checks. Mocked rather than
      * constructed: a real RouterContext registers itself in a static list that
      * outlives this test.
      */
     private static final RouterContext CTX_A = mock(RouterContext.class);
     private static final RouterContext CTX_B = mock(RouterContext.class);
 
-    /** Configured participating tunnel ceiling the assertions assume. */
+    /** <p>Configured participating tunnel ceiling the assertions assume. */
     private static final int MAX_TUNNELS = 7500;
-    /** Bandwidth usage and system load that switch off both relaxations. */
+    /** <p>Bandwidth usage and system load that switch off both relaxations. */
     private static final double BW_BUSY = 1.0;
     private static final int LOAD_BUSY = 100;
 
     /**
-     * The percentage share alone, with min=80, max=300, pct=10, per platform.
+     * <p>The percentage share alone, with min=80, max=300, pct=10, per platform.
      *
      * <p>Fast: {@code min(3 * 80, max(150, n * 10 / 100))}. Slow:
      * {@code min(80, max(30, n * 10 / 300))}. At n=2000 the share is 200 and 66,
@@ -292,7 +292,7 @@ public class ParticipatingThrottlerCacheTest {
     }
 
     /**
-     * The limit for a peer with both relaxations switched off, so the
+     * <p>The limit for a peer with both relaxations switched off, so the
      * assertions can be compared against a hand-computed share.
      *
      * @param numTunnels the current count of participating tunnels

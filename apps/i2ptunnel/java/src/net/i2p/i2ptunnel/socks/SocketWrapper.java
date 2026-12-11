@@ -10,7 +10,7 @@ import net.i2p.data.DataFormatException;
 import net.i2p.data.Destination;
 
 /**
- * I2PSocket implementation wrapping a standard TCP Socket obtained from an
+ * <p>I2PSocket implementation wrapping a standard TCP Socket obtained from an
  * outproxy, which is itself a wrapper around the Orchid stream.
  * <p>
  * SOCKS and HTTP tunnels use this so the tunnel framework can treat an
@@ -22,10 +22,10 @@ import net.i2p.data.Destination;
  */
 class SocketWrapper implements I2PSocket {
 
-    /** The java.net socket whose reads and writes are wrapped. */
+    /** <p>The java.net socket whose reads and writes are wrapped. */
     private final Socket socket;
 
-    /** Placeholder destination for a connection with no real one */
+    /** <p>Placeholder destination for a connection with no real one */
     private static final Destination DUMMY_DEST = new Destination();
     static {
         try {
@@ -36,7 +36,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Wraps a TCP socket obtained from an outproxy so that the tunnel
+     * <p>Wraps a TCP socket obtained from an outproxy so that the tunnel
      * framework can treat it as an I2P connection.
      *
      * @param sock the TCP socket to wrap, obtained from the outproxy
@@ -46,7 +46,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Local destination of the socket.
+     * <p>Local destination of the socket.
      *
      * @return the Destination of this side of the socket.
      */
@@ -55,7 +55,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Peer destination of the socket.
+     * <p>Peer destination of the socket.
      *
      * @return the destination of the peer.
      */
@@ -65,7 +65,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Gets the input stream from the underlying socket.
+     * <p>Gets the input stream from the underlying socket.
      *
      * @return the socket's input stream
      * @throws IOException if the socket is closed
@@ -76,7 +76,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Gets the output stream from the underlying socket.
+     * <p>Gets the output stream from the underlying socket.
      *
      * @return the socket's output stream
      * @throws IOException if the socket is closed
@@ -87,7 +87,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Returns no socket options, because the outproxy has already configured
+     * <p>Returns no socket options, because the outproxy has already configured
      * the wrapped TCP socket.
      * @return null always
      */
@@ -97,14 +97,14 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Discards the options without applying them, because the outproxy has
+     * <p>Discards the options without applying them, because the outproxy has
      * already configured the wrapped TCP socket.
      */
     @Override
     public void setOptions(I2PSocketOptions options) { /* no-op */ }
 
     /**
-     * Socket read timeout in milliseconds.
+     * <p>Socket read timeout in milliseconds.
      *
      * @return the read timeout
      */
@@ -113,7 +113,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Ignores the requested timeout, because the read timeout belongs to the
+     * <p>Ignores the requested timeout, because the read timeout belongs to the
      * wrapped outproxy socket.
      *
      * @param ms the requested timeout in milliseconds, discarded
@@ -126,7 +126,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Closes the wrapper by closing the wrapped outproxy socket.
+     * <p>Closes the wrapper by closing the wrapped outproxy socket.
      * @since 0.9.30
      */
     @Override
@@ -135,7 +135,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Whether the socket is closed.
+     * <p>Whether the socket is closed.
      *
      * @return true if the wrapped outproxy socket is closed
      */
@@ -144,7 +144,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Gets the remote port of the wrapped outproxy socket, which the wrapper
+     * <p>Gets the remote port of the wrapped outproxy socket, which the wrapper
      * always reports as unspecified.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      */
@@ -158,7 +158,7 @@ class SocketWrapper implements I2PSocket {
     }
 
     /**
-     * Gets the local port of the wrapped outproxy socket, which the wrapper
+     * <p>Gets the local port of the wrapped outproxy socket, which the wrapper
      * always reports as unspecified.
      * @return 0 always
      */

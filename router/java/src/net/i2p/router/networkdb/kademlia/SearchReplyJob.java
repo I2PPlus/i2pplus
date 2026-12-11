@@ -9,7 +9,7 @@ import net.i2p.util.Log;
 
 
 /**
- * Processes DatabaseSearchReplyMessage responses from floodfill peers.
+ * <p>Processes DatabaseSearchReplyMessage responses from floodfill peers.
  * <p>
  * Validates reply messages and extracts router information for search operations.
  * Implements security measures to prevent exploitation through malformed
@@ -24,25 +24,25 @@ import net.i2p.util.Log;
  * @since 0.9.16
  */
 class SearchReplyJob extends JobImpl {
-    /** The search reply being processed. */
+    /** <p>The search reply being processed. */
     private final DatabaseSearchReplyMessage _msg;
-    /** The log for the reply job. */
+    /** <p>The log for the reply job. */
     private final Log _log;
-    /** The peer that sent the reply. */
+    /** <p>The peer that sent the reply. */
     private final Hash _peer;
-    /** Peers seen in the reply. */
+    /** <p>Peers seen in the reply. */
     private int _seenPeers;
-    /** New peers added from the reply. */
+    /** <p>New peers added from the reply. */
     private int _newPeers;
-    /** Duplicate peers in the reply. */
+    /** <p>Duplicate peers in the reply. */
     private int _duplicatePeers;
-    /** How long the search took. */
+    /** <p>How long the search took. */
     private final long _duration;
-    /** The search job this reply answers. */
+    /** <p>The search job this reply answers. */
     private final SearchJob _searchJob;
 
     /**
-     * Opens a log and clamps a non-positive duration to zero.
+     * <p>Opens a log and clamps a non-positive duration to zero.
      *
      * @param enclosingContext the router context this job runs in
      * @param job the search job that requested the reply, credited with any peers found
@@ -62,7 +62,7 @@ class SearchReplyJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the fixed label "Process Kademlia Search Reply", used to identify
      *         this job in logs and job statistics
@@ -70,7 +70,7 @@ class SearchReplyJob extends JobImpl {
     public String getName() { return "Process Kademlia Search Reply"; }
 
     /**
-     * Process the peers referenced in the search reply.
+     * <p>Process the peers referenced in the search reply.
      */
     public void runJob() {
         int count = Math.min(_msg.getNumReplies(), 2 * SingleLookupJob.MAX_TO_FOLLOW);
@@ -86,7 +86,7 @@ class SearchReplyJob extends JobImpl {
     }
 
     /**
-     * Processes one peer of the reply.
+     * <p>Processes one peer of the reply.
      *
      * @param curIndex the index of the peer
      */

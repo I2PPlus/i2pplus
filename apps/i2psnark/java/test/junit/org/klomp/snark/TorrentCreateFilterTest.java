@@ -10,7 +10,7 @@ import java.io.ObjectOutputStream;
 import org.junit.Test;
 
 /**
- * Verify {@link TorrentCreateFilter} survives Java serialization with its
+ * <p>Verify {@link TorrentCreateFilter} survives Java serialization with its
  * explicit {@code serialVersionUID}. The UI reads this object back from the
  * serialized {@code filters.conf} file, so the added SUID must not break the
  * round trip.
@@ -20,7 +20,7 @@ import org.junit.Test;
 public class TorrentCreateFilterTest {
 
     /**
-     * A plain data round trip must reproduce every field.
+     * <p>A plain data round trip must reproduce every field.
      *
      * @throws Exception if the filter cannot be serialized or read back
      */
@@ -38,7 +38,7 @@ public class TorrentCreateFilterTest {
     }
 
     /**
-     * The default filter (isDefault=true) must serialize and come back as the default.
+     * <p>The default filter (isDefault=true) must serialize and come back as the default.
      *
      * @throws Exception if the filter cannot be serialized or read back
      */
@@ -54,7 +54,7 @@ public class TorrentCreateFilterTest {
     }
 
     /**
-     * The explicit SUID must equal the JVM-computed value of the original
+     * <p>The explicit SUID must equal the JVM-computed value of the original
      * (pre-SUID) class so already-written {@code filters.conf} files remain
      * deserializable. Changing it to any other value (e.g. {@code 1L}) makes
      * {@code SnarkManager.initTorrentCreateFilterMap()} log
@@ -68,7 +68,7 @@ public class TorrentCreateFilterTest {
     }
 
     /**
-     * Empty pattern/value fields must survive a round trip unchanged.
+     * <p>Empty pattern/value fields must survive a round trip unchanged.
      *
      * @throws Exception if the filter cannot be serialized or read back
      */

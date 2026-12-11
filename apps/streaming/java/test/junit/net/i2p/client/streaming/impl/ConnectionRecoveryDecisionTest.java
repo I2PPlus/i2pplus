@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the recovery-liveness backstop and retransmit pacing decisions.
+ * <p>Tests the recovery-liveness backstop and retransmit pacing decisions.
  *
  * <p>{@link Connection#stuckLifetimeExceeded(long, long, long)} is the pure
  * predicate behind the hard liveness backstop that force-closes a dead
@@ -22,7 +22,7 @@ public class ConnectionRecoveryDecisionTest {
 
     // ---- stuckLifetimeExceeded ----
 
-    /** A packet whose lifetime matches the worst-case budget is not yet stuck. */
+    /** <p>A packet whose lifetime matches the worst-case budget is not yet stuck. */
     @Test
     public void testAtBudgetBoundaryNotStuck() {
         long createdOn = 100_000;
@@ -31,21 +31,21 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.stuckLifetimeExceeded(180_000, 280_000, 100_000));
     }
 
-    /** A packet in flight beyond the worst-case budget is stuck. */
+    /** <p>A packet in flight beyond the worst-case budget is stuck. */
     @Test
     public void testBeyondBudgetIsStuck() {
         assertTrue(Connection.stuckLifetimeExceeded(180_000, 280_001, 100_000));
         assertTrue(Connection.stuckLifetimeExceeded(180_000, 300_000, 100_000));
     }
 
-    /** A packet with any progress within the budget is not stuck. */
+    /** <p>A packet with any progress within the budget is not stuck. */
     @Test
     public void testWithinBudgetNotStuck() {
         assertFalse(Connection.stuckLifetimeExceeded(180_000, 179_999, 100_000));
         assertFalse(Connection.stuckLifetimeExceeded(180_000, 100_000, 100_000));
     }
 
-    /** Never-sent or unknown packets are never declared stuck. */
+    /** <p>Never-sent or unknown packets are never declared stuck. */
     @Test
     public void testUnknownTimesNotStuck() {
         assertFalse(Connection.stuckLifetimeExceeded(180_000, 500_000, 0));
@@ -53,7 +53,7 @@ public class ConnectionRecoveryDecisionTest {
     }
 
     /**
-     * Degenerate configuration never triggers: a zero or negative budget disables the
+     * <p>Degenerate configuration never triggers: a zero or negative budget disables the
      * backstop rather than making it fire unconditionally.
      *
      * <p>The former {@code maxRto <= 0} cases are gone with the RTO term: the budget is
@@ -67,7 +67,7 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.stuckLifetimeExceeded(Long.MIN_VALUE, 500_000, 100_000));
     }
 
-    /** The comparison is exact-inequality so a live path on the boundary survives. */
+    /** <p>The comparison is exact-inequality so a live path on the boundary survives. */
     @Test
     public void testLivePathOnBoundarySurvives() {
         long createdOn = 100_000;
@@ -76,7 +76,7 @@ public class ConnectionRecoveryDecisionTest {
         assertTrue(Connection.stuckLifetimeExceeded(180_000, createdOn + budget + 1, createdOn));
     }
 
-    /** Creation anchoring: frequent retransmissions (fresh lastSend) cannot
+    /** <p>Creation anchoring: frequent retransmissions (fresh lastSend) cannot
      * extend the deadline — an old packet being actively resent is still dead
      * once its CREATION age exceeds the budget. */
     @Test
@@ -91,7 +91,7 @@ public class ConnectionRecoveryDecisionTest {
 
     // ---- remoteSilentTooLong ----
 
-    /** A remote that reached the exact inactivity boundary is not yet silent. */
+    /** <p>A remote that reached the exact inactivity boundary is not yet silent. */
     @Test
     public void testAtInactivityBoundaryNotSilent() {
         long lastReceivedOn = 100_000;
@@ -100,14 +100,14 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.remoteSilentTooLong(lastReceivedOn, 120_000, 220_000));
     }
 
-    /** A remote silent beyond the full inactivity window is too long. */
+    /** <p>A remote silent beyond the full inactivity window is too long. */
     @Test
     public void testBeyondInactivityIsSilent() {
         assertTrue(Connection.remoteSilentTooLong(100_000, 120_000, 220_001));
         assertTrue(Connection.remoteSilentTooLong(100_000, 120_000, 240_000));
     }
 
-    /** A remote that sent anything within the window is not silent. */
+    /** <p>A remote that sent anything within the window is not silent. */
     @Test
     public void testWithinWindowNotSilent() {
         assertFalse(Connection.remoteSilentTooLong(100_000, 120_000, 220_000));
@@ -115,7 +115,7 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.remoteSilentTooLong(100_000, 120_000, 100_000));
     }
 
-    /** Connect-phase connections (nothing ever received) are never declared
+    /** <p>Connect-phase connections (nothing ever received) are never declared
      * silent — they are bounded separately by the SYN give-up budget. */
     @Test
     public void testNeverReceivedNotSilent() {
@@ -123,14 +123,14 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.remoteSilentTooLong(0, 120_000, 500_000));
     }
 
-    /** Degenerate configuration never triggers. */
+    /** <p>Degenerate configuration never triggers. */
     @Test
     public void testDegenerateConfigNeverSilent() {
         assertFalse(Connection.remoteSilentTooLong(100_000, 0, 500_000));
         assertFalse(Connection.remoteSilentTooLong(100_000, -1, 500_000));
     }
 
-    /** The comparison is exact-inequality so a connection on the boundary survives. */
+    /** <p>The comparison is exact-inequality so a connection on the boundary survives. */
     @Test
     public void testLiveConnectionOnBoundarySurvives() {
         long lastReceivedOn = 100_000;
@@ -139,7 +139,7 @@ public class ConnectionRecoveryDecisionTest {
         assertTrue(Connection.remoteSilentTooLong(lastReceivedOn, (int) window, lastReceivedOn + window + 1));
     }
 
-    /** Receive anchoring: retransmitting (a fresh last SEND) does not extend the
+    /** <p>Receive anchoring: retransmitting (a fresh last SEND) does not extend the
      * deadline — the connection is still dead once the remote has been silent
      * for the full window. */
     @Test
@@ -154,7 +154,7 @@ public class ConnectionRecoveryDecisionTest {
 
     // ---- effectiveInactivityTimeout (remote-silence fallback floor) ----
 
-    /** A non-positive configured window falls back to the protocol default. */
+    /** <p>A non-positive configured window falls back to the protocol default. */
     @Test
     public void testZeroConfiguredWindowFallsBack() {
         assertEquals(Connection.REMOTE_SILENT_FALLBACK_MS,
@@ -163,14 +163,14 @@ public class ConnectionRecoveryDecisionTest {
                      Connection.effectiveInactivityTimeout(-1, Connection.REMOTE_SILENT_FALLBACK_MS));
     }
 
-    /** A positive configured window is honored as-is (never tightened). */
+    /** <p>A positive configured window is honored as-is (never tightened). */
     @Test
     public void testPositiveWindowHonored() {
         assertEquals(120_000, Connection.effectiveInactivityTimeout(120_000, Connection.REMOTE_SILENT_FALLBACK_MS));
         assertEquals(300_000, Connection.effectiveInactivityTimeout(300_000, Connection.REMOTE_SILENT_FALLBACK_MS));
     }
 
-    /** The remote-silence bound still disarms on a truly unknown last-received
+    /** <p>The remote-silence bound still disarms on a truly unknown last-received
      * time even with the effective (floored) window. */
     @Test
     public void testBoundRequiresKnownLastReceived() {
@@ -179,7 +179,7 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.remoteSilentTooLong(-1, Connection.REMOTE_SILENT_FALLBACK_MS, now));
     }
 
-    /** Wiring-level: a zero configured timeout no longer disarms the bound; the
+    /** <p>Wiring-level: a zero configured timeout no longer disarms the bound; the
      * effective window floor is what gates it. */
     @Test
     public void testZeroConfigStillFiresBoundWithFallback() {
@@ -191,19 +191,19 @@ public class ConnectionRecoveryDecisionTest {
 
     // ---- budgetExhaustionClosesConnection (resume, don't close) ----
 
-    /** Established connections resume: budget exhaustion alone does not close. */
+    /** <p>Established connections resume: budget exhaustion alone does not close. */
     @Test
     public void testEstablishedResumesOverClose() {
         assertFalse(Connection.budgetExhaustionClosesConnection(true, true));
     }
 
-    /** Connect-phase connections (no forward progress) still close. */
+    /** <p>Connect-phase connections (no forward progress) still close. */
     @Test
     public void testConnectPhaseClosesOnBudget() {
         assertTrue(Connection.budgetExhaustionClosesConnection(true, false));
     }
 
-    /** A connection within its budget never closes on this decision. */
+    /** <p>A connection within its budget never closes on this decision. */
     @Test
     public void testWithinBudgetNeverCloses() {
         assertFalse(Connection.budgetExhaustionClosesConnection(false, false));
@@ -212,7 +212,7 @@ public class ConnectionRecoveryDecisionTest {
 
     // ---- shouldPaceRetx ----
 
-    /** The first IMMEDIATE_RETX_BURST packets always send directly. */
+    /** <p>The first IMMEDIATE_RETX_BURST packets always send directly. */
     @Test
     public void testFirstBurstGoesDirect() {
         for (int n = 0; n <= 3; n++) {
@@ -223,7 +223,7 @@ public class ConnectionRecoveryDecisionTest {
         }
     }
 
-    /** Beyond the burst, ordinary packets are paced. */
+    /** <p>Beyond the burst, ordinary packets are paced. */
     @Test
     public void testBeyondBurstPaces() {
         assertTrue(Connection.shouldPaceRetx(Connection.IMMEDIATE_RETX_BURST, 1));
@@ -231,7 +231,7 @@ public class ConnectionRecoveryDecisionTest {
         assertTrue(Connection.shouldPaceRetx(Connection.IMMEDIATE_RETX_BURST, 3));
     }
 
-    /** Recovery-critical packets (MAX_PACED_RETX+ transmissions) never pace. */
+    /** <p>Recovery-critical packets (MAX_PACED_RETX+ transmissions) never pace. */
     @Test
     public void testRecoveryCriticalNeverPaces() {
         for (int b = Connection.IMMEDIATE_RETX_BURST; b < 50; b += 5) {
@@ -241,14 +241,14 @@ public class ConnectionRecoveryDecisionTest {
         }
     }
 
-    /** Boundary: exactly MAX_PACED_RETX transmissions switches to direct. */
+    /** <p>Boundary: exactly MAX_PACED_RETX transmissions switches to direct. */
     @Test
     public void testMaxPacedBoundary() {
         assertTrue(Connection.shouldPaceRetx(10, Connection.MAX_PACED_RETX - 1));
         assertFalse(Connection.shouldPaceRetx(10, Connection.MAX_PACED_RETX));
     }
 
-    /** Constants are coherent: burst number and recovery threshold are positive. */
+    /** <p>Constants are coherent: burst number and recovery threshold are positive. */
     @Test
     public void testConstantsCoherent() {
         assertTrue(Connection.IMMEDIATE_RETX_BURST > 0);
@@ -259,7 +259,7 @@ public class ConnectionRecoveryDecisionTest {
 
     // ---- lossEpisodeRecovered ----
 
-    /** Without a congestion cut ever having occurred, the episode is never recovered. */
+    /** <p>Without a congestion cut ever having occurred, the episode is never recovered. */
     @Test
     public void testNoCongestionMarkNeverRecovered() {
         assertFalse(Connection.lossEpisodeRecovered(false, 100, -1, 0));
@@ -267,21 +267,21 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.lossEpisodeRecovered(false, 0, 0, 0));
     }
 
-    /** ACK stream past the mark with no outstanding retransmits: recovered. */
+    /** <p>ACK stream past the mark with no outstanding retransmits: recovered. */
     @Test
     public void testPastMarkWithNoResendsRecovered() {
         assertTrue(Connection.lossEpisodeRecovered(true, 51, 50, 0));
         assertTrue(Connection.lossEpisodeRecovered(true, 1000, 500, 0));
     }
 
-    /** A recovered episode needs the ACK to strictly pass the congestion mark. */
+    /** <p>A recovered episode needs the ACK to strictly pass the congestion mark. */
     @Test
     public void testAtMarkNotYetRecovered() {
         assertFalse(Connection.lossEpisodeRecovered(true, 50, 50, 0));
         assertFalse(Connection.lossEpisodeRecovered(true, 49, 50, 0));
     }
 
-    /** Outstanding retransmits block recovery even when the ACKs have passed: a stale
+    /** <p>Outstanding retransmits block recovery even when the ACKs have passed: a stale
      * ACK on a NACK path must not claim recovery before the paced resends clear. */
     @Test
     public void testOutstandingResendsBlockRecovery() {
@@ -289,7 +289,7 @@ public class ConnectionRecoveryDecisionTest {
         assertFalse(Connection.lossEpisodeRecovered(true, 1000, 500, 5));
     }
 
-    /** A trickle-backed pipe recovers without the window being fully drained. */
+    /** <p>A trickle-backed pipe recovers without the window being fully drained. */
     @Test
     public void testRecoveryNeedsNoDrainedWindow() {
         // ack passed the mark, retransmits cleared, but packets remain in flight —

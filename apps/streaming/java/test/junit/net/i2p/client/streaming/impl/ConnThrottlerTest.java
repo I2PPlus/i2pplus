@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for ConnThrottler behavior.
+ * <p>Tests for ConnThrottler behavior.
  * Misconfigured throttling leads to either poor connection
  * acceptance rate or vulnerability to DoS.
  */
@@ -97,7 +97,7 @@ public class ConnThrottlerTest {
     }
 
     /**
-     * A ConnThrottler with zero limits (unlimited) must not leak memory.
+     * <p>A ConnThrottler with zero limits (unlimited) must not leak memory.
      * The Cleaner must still be scheduled so that if limits are later
      * updated via updateLimits(), the counter is properly cleaned up.
      */
@@ -121,7 +121,7 @@ public class ConnThrottlerTest {
     }
 
     /**
-     * updateLimits() from 0 to &gt;0 must enable cleanup properly.
+     * <p>updateLimits() from 0 to &gt;0 must enable cleanup properly.
      * The Cleaner was scheduled at construction even when limits were 0.
      */
     @Test

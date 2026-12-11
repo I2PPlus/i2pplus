@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests for <code>IntroductionManager.RecentRelays</code>, the anti-replay
+ * <p>Tests for <code>IntroductionManager.RecentRelays</code>, the anti-replay
  * window that decides whether a relay request or response has been handled
  * already. It is bookkeeping, not a cache, so the two properties that matter are
  * pinned here: a nonce we recorded is reported as a repeat, and the window keeps
@@ -24,16 +24,16 @@ import org.junit.Test;
  */
 public class RecentRelaysTest {
 
-    /** Nonces the window keeps, the value the assertions are written against. */
+    /** <p>Nonces the window keeps, the value the assertions are written against. */
     private static final int CAPACITY = 64;
 
     /**
-     * A fixture group for the relay window; it holds no state.
+     * <p>A fixture group for the relay window; it holds no state.
      */
     public RecentRelaysTest() {}
 
     /**
-     * A relay request we have already handled is dropped the second time, and
+     * <p>A relay request we have already handled is dropped the second time, and
      * every time after that, which is the entire job of the window: i2pd
      * retransmits relay requests, and a retransmit relayed twice introduces
      * Alice to Charlie twice.
@@ -49,7 +49,7 @@ public class RecentRelaysTest {
     }
 
     /**
-     * The response path asks the question without recording an answer, so a
+     * <p>The response path asks the question without recording an answer, so a
      * nonce the request path recorded is visible to it, and asking never makes a
      * later duplicate test answer differently.
      */
@@ -65,7 +65,7 @@ public class RecentRelaysTest {
     }
 
     /**
-     * Nonce 0 is a legitimate relay nonce - it comes out of a 4 byte unsigned
+     * <p>Nonce 0 is a legitimate relay nonce - it comes out of a 4 byte unsigned
      * field - so it must not be swallowed by whatever marks a slot unused.
      */
     @Test
@@ -77,7 +77,7 @@ public class RecentRelaysTest {
     }
 
     /**
-     * A nonce never recorded is never called a duplicate, whatever else is in
+     * <p>A nonce never recorded is never called a duplicate, whatever else is in
      * the window. A false duplicate here drops a fresh introduction, which the
      * requester would not retry inside the clock-skew window.
      */
@@ -91,7 +91,7 @@ public class RecentRelaysTest {
     }
 
     /**
-     * The window holds exactly {@code CAPACITY} nonces: the full window still
+     * <p>The window holds exactly {@code CAPACITY} nonces: the full window still
      * contains the first one, one nonce more pushes it out, and the newcomer is
      * kept in its place.
      */
@@ -110,7 +110,7 @@ public class RecentRelaysTest {
     }
 
     /**
-     * Bounded under a flood of introductions: after 4096 distinct nonces, the
+     * <p>Bounded under a flood of introductions: after 4096 distinct nonces, the
      * window holds the last {@code CAPACITY} of them and nothing older. Memory
      * here cannot be allowed to follow the introduction rate.
      */
@@ -128,7 +128,7 @@ public class RecentRelaysTest {
     }
 
     /**
-     * A repeat does not consume a slot, so a retransmitting requester cannot
+     * <p>A repeat does not consume a slot, so a retransmitting requester cannot
      * push the other introductions out of the window and get them relayed
      * twice. Filling the window, testing one of its nonces as a duplicate, and
      * then adding one more nonce must still leave the whole window intact until
@@ -152,7 +152,7 @@ public class RecentRelaysTest {
     }
 
     /**
-     * Concurrent introducers, as several SSU2 receive paths hand in relay
+     * <p>Concurrent introducers, as several SSU2 receive paths hand in relay
      * requests at once. Nothing may be lost or invented, and the window may not
      * grow: after 8 threads record 1000 distinct nonces each, at most
      * {@code CAPACITY} of them are still remembered.

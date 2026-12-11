@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.router.TunnelTestStatus;
 
 /**
- * Which bucket a tunnel falls in when a pool asks for replacements that can
+ * <p>Which bucket a tunnel falls in when a pool asks for replacements that can
  * carry a full lease.
  *
  * <p>The pass used one count for "not fresh" and one row for all of it:
@@ -20,21 +20,21 @@ import net.i2p.router.TunnelTestStatus;
  */
 public class FreshBuildBucketDecisionTest {
 
-    /** Base time for the fixtures, far from 0 so a zero default cannot pass. */
+    /** <p>Base time for the fixtures, far from 0 so a zero default cannot pass. */
     private static final long NOW = 1_700_000_000_000L;
 
-    /** A tunnel must outlive this to be worth advertising. */
+    /** <p>A tunnel must outlive this to be worth advertising. */
     private static final long FRESH_UNTIL = NOW + 3L * 60 * 1000;
 
     /**
-     * Runs the cases. The classifier is static and takes the tunnel's three
+     * <p>Runs the cases. The classifier is static and takes the tunnel's three
      * facts, so no pool, lock or clock is needed.
      */
     public FreshBuildBucketDecisionTest() {
     }
 
     /**
-     * A tunnel that outlives the viability window and has not failed can carry
+     * <p>A tunnel that outlives the viability window and has not failed can carry
      * a full lease.
      */
     @Test
@@ -45,7 +45,7 @@ public class FreshBuildBucketDecisionTest {
     }
 
     /**
-     * A tunnel that expires inside the window cannot: a lease signed onto it
+     * <p>A tunnel that expires inside the window cannot: a lease signed onto it
      * would be dead before the peer that cached it tried to use it.
      */
     @Test
@@ -56,7 +56,7 @@ public class FreshBuildBucketDecisionTest {
     }
 
     /**
-     * The boundary is strict: a tunnel ending exactly at the cutoff has no
+     * <p>The boundary is strict: a tunnel ending exactly at the cutoff has no
      * lease life left past it.
      */
     @Test
@@ -70,7 +70,7 @@ public class FreshBuildBucketDecisionTest {
     }
 
     /**
-     * A tunnel marked failed is a failed tunnel, however long it has left - it
+     * <p>A tunnel marked failed is a failed tunnel, however long it has left - it
      * is on its way out and that, not age, is why the pool is short.
      */
     @Test
@@ -81,7 +81,7 @@ public class FreshBuildBucketDecisionTest {
     }
 
     /**
-     * A tunnel that failed its last test round counts the same way: the test
+     * <p>A tunnel that failed its last test round counts the same way: the test
      * result is the failure, and the flag is set separately and later.
      */
     @Test
@@ -92,7 +92,7 @@ public class FreshBuildBucketDecisionTest {
     }
 
     /**
-     * A tunnel that is both broken and short-lived is reported as broken. It is
+     * <p>A tunnel that is both broken and short-lived is reported as broken. It is
      * leaving either way, and the row has to name the reason the pool is short
      * now - the defect this classifier exists for.
      */
@@ -104,7 +104,7 @@ public class FreshBuildBucketDecisionTest {
     }
 
     /**
-     * A tunnel that has never been tested, or is being tested now, is not a
+     * <p>A tunnel that has never been tested, or is being tested now, is not a
      * failed one: it is unproven, and counting it as failed would start a
      * replacement pass for a pool that is simply new.
      */

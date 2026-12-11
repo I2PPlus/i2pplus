@@ -1,7 +1,7 @@
 package org.rrd4j.core;
 
 /**
- * Logging hook for the vendored rrd4j tree.
+ * <p>Logging hook for the vendored rrd4j tree.
  *
  * <p>This library is built standalone (see {@code apps/jrobin/java/build.xml},
  * which compiles with no classpath), so it cannot reference I2P's LogManager
@@ -17,10 +17,10 @@ package org.rrd4j.core;
  */
 public final class RrdLog {
 
-    /** Sink for rrd4j diagnostics. */
+    /** <p>Sink for rrd4j diagnostics. */
     public interface Delegate {
         /**
-         * Hand one diagnostic to the installed sink.
+         * <p>Hand one diagnostic to the installed sink.
          *
          * @param severity one of "debug", "warn", "error"
          * @param message the diagnostic text handed to the sink
@@ -29,14 +29,14 @@ public final class RrdLog {
         void log(String severity, String message, Throwable cause);
     }
 
-    /** Where the messages go, installed once. */
+    /** <p>Where the messages go, installed once. */
     private static volatile Delegate _delegate;
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private RrdLog() {}
 
     /**
-     * Install the sink for rrd4j diagnostics.
+     * <p>Install the sink for rrd4j diagnostics.
      *
      * @param delegate the sink, or null to silence rrd4j again
      */
@@ -45,7 +45,7 @@ public final class RrdLog {
     }
 
     /**
-     * Return the currently installed sink.
+     * <p>Return the currently installed sink.
      *
      * @return the installed sink, or null if none
      */
@@ -54,7 +54,7 @@ public final class RrdLog {
     }
 
     /**
-     * Log at debug severity.
+     * <p>Log at debug severity.
      *
      * @param message the debug text passed to the installed delegate
      */
@@ -63,7 +63,7 @@ public final class RrdLog {
     }
 
     /**
-     * Log at warning severity.
+     * <p>Log at warning severity.
      *
      * @param message the warning text passed to the installed delegate
      * @param cause the exception being warned about, or null if there is none
@@ -73,7 +73,7 @@ public final class RrdLog {
     }
 
     /**
-     * Log at error severity.
+     * <p>Log at error severity.
      *
      * @param message the error text passed to the installed delegate
      * @param cause the exception being reported, or null if there is none
@@ -83,7 +83,7 @@ public final class RrdLog {
     }
 
     /**
-     * Passes one message to the installed delegate.
+     * <p>Passes one message to the installed delegate.
      *
      * @param severity the level name
      * @param message the text to log

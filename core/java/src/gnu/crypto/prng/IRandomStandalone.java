@@ -74,7 +74,7 @@ public interface IRandomStandalone extends Cloneable {
     byte nextByte() throws IllegalStateException;
 
    /**
-    * Fill the output byte array with random bytes.
+    * <p>Fill the output byte array with random bytes.
     *
     * @param out the output array to fill
     * @since 0.9.58 added to interface

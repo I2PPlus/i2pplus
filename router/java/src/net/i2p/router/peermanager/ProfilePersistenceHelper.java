@@ -35,19 +35,19 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
 
 /**
- * Write profiles to disk at shutdown, read at startup.
+ * <p>Write profiles to disk at shutdown, read at startup.
  * The files are gzip compressed, we previously stored them
  * with a ".dat" extension instead of ".txt.gz", so it wasn't apparent.
  * Now migrated to a ".txt.gz" extension.
  */
 class ProfilePersistenceHelper {
-    /** Logger for the profile storage. */
+    /** <p>Logger for the profile storage. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
 
     /**
-     * Age beyond which a peer that is also absent from the network database is
+     * <p>Age beyond which a peer that is also absent from the network database is
      * treated as gone, making its profile file deletable at any store size.
      * <p>Seven days. The previous logic used a 24-hour activity threshold and
      * separately deleted K/L/M/Unknown bandwidth peers regardless of age, so a peer
@@ -61,47 +61,47 @@ class ProfilePersistenceHelper {
     static final long STALE_PROFILE_AGE_MS = 7 * 24 * 60 * 60 * 1000L;
 
     /**
-     * Config property naming the base directory that peer profiles are stored under.
+     * <p>Config property naming the base directory that peer profiles are stored under.
      */
     public static final String PROP_PEER_PROFILE_DIR = "router.profileDir";
     /**
-     * Default peer profile directory name, relative to the router directory.
+     * <p>Default peer profile directory name, relative to the router directory.
      */
     public static final String DEFAULT_PEER_PROFILE_DIR = "peerProfiles";
-    /** The platform line separator. */
+    /** <p>The platform line separator. */
     private static final String NL = System.getProperty("line.separator");
-    /** Comment rule line of the profile file. */
+    /** <p>Comment rule line of the profile file. */
     private static final String HR = "# ----------------------------------------------------------------------------------------";
-    /** Filename prefix of the profile files. */
+    /** <p>Filename prefix of the profile files. */
     private static final String PREFIX = "profile-";
-    /** Filename suffix of the compressed profile files. */
+    /** <p>Filename suffix of the compressed profile files. */
     private static final String SUFFIX = ".txt.gz";
-    /** Filename suffix of the uncompressed profile files. */
+    /** <p>Filename suffix of the uncompressed profile files. */
     private static final String UNCOMPRESSED_SUFFIX = ".txt";
-    /** Filename suffix of the old serialized profile files. */
+    /** <p>Filename suffix of the old serialized profile files. */
     private static final String OLD_SUFFIX = ".dat";
-    /** Shortest valid profile file name. */
+    /** <p>Shortest valid profile file name. */
     private static final int MIN_NAME_LENGTH = PREFIX.length() + 44 + OLD_SUFFIX.length();
-    /** Prefix of the profile subdirectory names. */
+    /** <p>Prefix of the profile subdirectory names. */
     private static final String DIR_PREFIX = "p";
-    /** Alphabet of the base64 hash in the file names. */
+    /** <p>Alphabet of the base64 hash in the file names. */
     private static final String B64 = Base64.ALPHABET_I2P;
-    /** Profiles kept on disk. */
+    /** <p>Profiles kept on disk. */
     private static final int LIMIT_PROFILES = SystemVersion.isSlow() ? 2000 : 8000;
 
-    /** Directory holding the profile files. */
+    /** <p>Directory holding the profile files. */
     private final File _profileDir;
-    /** Our router hash. */
+    /** <p>Our router hash. */
     private Hash _us;
 
-    /** Last known number of profile files on disk, from the most recent load or purge. */
+    /** <p>Last known number of profile files on disk, from the most recent load or purge. */
     private volatile int _storedProfileCount;
 
-    /** Stat name for the number of stored profiles. */
+    /** <p>Stat name for the number of stored profiles. */
     private static final String STAT_STORED_PROFILES = "peer.storedProfileCount";
 
     /**
-     * Profiles that loaded with a first-hop RTT still inside its validity
+     * <p>Profiles that loaded with a first-hop RTT still inside its validity
      * window. A non-zero value here is the confirmation that a transport is
      * actually supplying latency: without one, every profile would fall into
      * {@link #STAT_LOADED_RTT_EXPIRED} or neither, and the fast tier would be
@@ -109,12 +109,12 @@ class ProfilePersistenceHelper {
      */
     private static final String STAT_LOADED_WITH_RTT = "peer.loadedWithFirstHopRtt";
 
-    /** Profiles whose stored first-hop RTT had aged past the validity window. */
+    /** <p>Profiles whose stored first-hop RTT had aged past the validity window. */
     private static final String STAT_LOADED_RTT_EXPIRED = "peer.loadedFirstHopRttExpired";
 
-    /** Profiles that loaded carrying the persisted low-latency flag. */
+    /** <p>Profiles that loaded carrying the persisted low-latency flag. */
     private static final String STAT_LOADED_LOW_LATENCY = "peer.loadedLowLatency";
-    /** Rate stat periods for the profile statistics. */
+    /** <p>Rate stat periods for the profile statistics. */
     private static final long[] RATES = {
         RateConstants.ONE_MINUTE,
         RateConstants.FIVE_MINUTES,
@@ -123,7 +123,7 @@ class ProfilePersistenceHelper {
     };
 
     /**
-     * Record the number of profile files on disk and publish it for graphing.
+     * <p>Record the number of profile files on disk and publish it for graphing.
      * <p>
      * Every path that recomputes the count routes through here rather than
      * assigning the field directly, so the graphed gauge cannot drift from the
@@ -136,7 +136,7 @@ class ProfilePersistenceHelper {
     }
 
     /**
-     * Last known number of profile files on disk, from the most recent load,
+     * <p>Last known number of profile files on disk, from the most recent load,
      * stale-profile cleanup, or purge.
      *
      * @return the stored profile count, 0 if the store has never been scanned
@@ -145,7 +145,7 @@ class ProfilePersistenceHelper {
     public int getStoredProfileCount() {return _storedProfileCount;}
 
     /**
-     * Construct a helper that reads and writes peer profiles under the router directory.
+     * <p>Construct a helper that reads and writes peer profiles under the router directory.
      *
      * @param ctx the router context, whose router directory holds the profile files
      */
@@ -170,14 +170,14 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
     }
 
     /**
-     * Store the local router identity hash for filtering out the router's own profile.
+     * <p>Store the local router identity hash for filtering out the router's own profile.
      *
      * @param routerIdentHash this router's identity hash, or null to stop filtering it out
      */
     public void setUs(Hash routerIdentHash) {_us = routerIdentHash;}
 
     /**
-     * Write the data from the profile to the file.
+     * <p>Write the data from the profile to the file.
      * <p>A rare, benign failure mode: a concurrent purge
      * ({@link #purgeExcessProfiles}) or expiry sweep can remove the profile,
      * or its shard directory ({@code peerProfiles/pX}), between
@@ -213,7 +213,7 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
     }
 
     /**
-     * Write the data from the profile to the stream
+     * <p>Write the data from the profile to the stream
      * includes comments.
      *
      * @param profile the profile to serialize
@@ -223,7 +223,7 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
     public void writeProfile(PeerProfile profile, OutputStream out) throws IOException {writeProfile(profile, out, true);}
 
     /**
-     * Write the data from the profile to the stream.
+     * <p>Write the data from the profile to the stream.
      *
      * @param profile the profile to serialize
      * @param out the stream to write the serialized profile to, not closed by this method
@@ -367,7 +367,7 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
     }
 
     /**
-     * Write a date property, with a comment if requested.
+     * <p>Write a date property, with a comment if requested.
      *
      * @param buf the builder to append the line to
      * @param addComments true to append the comment line, false the property line
@@ -384,7 +384,7 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
     }
 
     /**
-     * Write a profile property, with a comment if requested.
+     * <p>Write a profile property, with a comment if requested.
      *
      * @param buf the builder to append the line to
      * @param addComments true to append the comment line, false the property line
@@ -399,7 +399,7 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
     }
 
     /**
-     * Load all existing profiles from the profile directory.
+     * <p>Load all existing profiles from the profile directory.
      *
      * @return the profiles read, most recently modified first, capped at the store limit
      */
@@ -484,15 +484,15 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
         return profiles;
     }
 
-    /** Filter selecting the profile files. */
+    /** <p>Filter selecting the profile files. */
     private static class ProfileFilter implements FilenameFilter {
         /**
-         * Filter accepting filenames that match the profile naming pattern.
+         * <p>Filter accepting filenames that match the profile naming pattern.
          */
         private ProfileFilter() {}
 
         /**
-         * Whether the filename matches the profile naming pattern.
+         * <p>Whether the filename matches the profile naming pattern.
          */
         @Override
         public boolean accept(File dir, String filename) {
@@ -503,7 +503,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Picks the profile files to load, newest first.
+     * <p>Picks the profile files to load, newest first.
      *
      * @return the files selected
      */
@@ -522,7 +522,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Migrate from one-level to two-level directory structure.
+     * <p>Migrate from one-level to two-level directory structure.
      *
      * @param files the flat profile files to move into the two-level structure
      * @since 0.9.4
@@ -538,7 +538,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Delete profile files with timestamps older than 'age' ago.
+     * <p>Delete profile files with timestamps older than 'age' ago.
      *
      * @param age how far back in milliseconds a profile must predate to be deleted
      * @return the number of profile files removed
@@ -563,7 +563,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Read and parse a single stored profile.
+     * <p>Read and parse a single stored profile.
      *
      * @param file the profile file to read
      * @param cutoff delete and return null if older than this (absolute time)
@@ -717,7 +717,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * First heard about wasn't always set correctly before,
+     * <p>First heard about wasn't always set correctly before,
      * set it to the minimum of all recorded timestamps.
      *
      * @param p the profile whose firstHeardAbout is corrected in place
@@ -757,7 +757,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Drop the capacity-bonus keys from a loaded profile's properties.
+     * <p>Drop the capacity-bonus keys from a loaded profile's properties.
      * A capacity bonus is a live, manual nudge set on the configpeers page;
      * it must not survive a restart, and old profile files could carry one
      * with no expiry timestamp, which the 4-hour decay would then treat as
@@ -772,7 +772,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Parse a long value from the properties, or 0 if missing or invalid.
+     * <p>Parse a long value from the properties, or 0 if missing or invalid.
      *
      * @param props the parsed profile properties
      * @param key the property name to read
@@ -789,7 +789,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Reads a float property with a default of zero.
+     * <p>Reads a float property with a default of zero.
      *
      * @param props the properties read
      * @param key the property name
@@ -806,7 +806,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Loads one profile file's properties.
+     * <p>Loads one profile file's properties.
      *
      * @param props the properties to fill
      * @param file the file to read
@@ -832,7 +832,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Peers whose profile was loaded while the netdb held no RouterInfo, collected
+     * <p>Peers whose profile was loaded while the netdb held no RouterInfo, collected
      * during {@link #readProfiles}.
      * <p>These profiles are kept on disk but inert until the RouterInfo is fetched
      * again, so the caller needs the list to go and request it. Empty when no
@@ -843,7 +843,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     private Set<Hash> _missingRouterInfo;
 
     /**
-     * Supply the set to collect peers-without-RouterInfo into.
+     * <p>Supply the set to collect peers-without-RouterInfo into.
      *
      * @param missingRouterInfo the set to fill during {@link #readProfiles},
      * or null to collect nothing
@@ -852,7 +852,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     void setMissingRouterInfoSink(Set<Hash> missingRouterInfo) { _missingRouterInfo = missingRouterInfo; }
 
     /**
-     * Extracts the router hash from a profile file name.
+     * <p>Extracts the router hash from a profile file name.
      *
      * @param name the file name
      * @return the hash, null if the name is malformed
@@ -874,7 +874,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Chooses the profile file for a peer.
+     * <p>Chooses the profile file for a peer.
      *
      * @param profile the profile to name
      * @return the file to use
@@ -886,7 +886,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Is a profile file genuinely stale, and therefore deletable whatever the
+     * <p>Is a profile file genuinely stale, and therefore deletable whatever the
      * store size?
      * <p>Both conditions are required. Absence from the network database alone
      * means the RouterInfo expired, which happens routinely while a peer is
@@ -914,7 +914,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * How many surplus (non-stale) profiles to delete to bring the store back
+     * <p>How many surplus (non-stale) profiles to delete to bring the store back
      * to the retention floor.
      * <p>Stale profiles are deleted independently of this, so this counts only
      * the additional trimming that the store being over its floor justifies. It
@@ -937,7 +937,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Delete profile files that are no longer worth keeping.
+     * <p>Delete profile files that are no longer worth keeping.
      * <p>Two rules, in this order:
      * <ol>
      * <li>a profile that is {@linkplain #isGenuinelyStale genuinely stale} is
@@ -1028,7 +1028,7 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * Newest of three timestamps, treating absent (0) as oldest.
+     * <p>Newest of three timestamps, treating absent (0) as oldest.
      *
      * @param a first timestamp, 0 if unknown
      * @param b second timestamp, 0 if unknown
@@ -1041,23 +1041,23 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     }
 
     /**
-     * A profile file considered for deletion, with the age that decides its order.
+     * <p>A profile file considered for deletion, with the age that decides its order.
      *
      * @since 0.9.71+
      */
     private static final class FileMetadata {
 
-        /** Least recently active first. */
+        /** <p>Least recently active first. */
         static final Comparator<FileMetadata> BY_AGE =
             (a, b) -> Long.compare(a.lastActivity, b.lastActivity);
 
-        /** The profile file on disk. */
+        /** <p>The profile file on disk. */
         private final File file;
-        /** Newest recorded activity, or 0 if the profile records none. */
+        /** <p>Newest recorded activity, or 0 if the profile records none. */
         private final long lastActivity;
 
         /**
-         * Records one profile file's metadata.
+         * <p>Records one profile file's metadata.
          *
          * @param f the profile file
          * @param lastActivity the last activity time from the file

@@ -11,7 +11,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for which Tuner parameters carry a value across a restart and
+ * <p>Unit tests for which Tuner parameters carry a value across a restart and
  * which start from the code default.
  * <p>{@code BaseParam.restorePersistedValue()} is true, so a parameter reopens at
  * the number last session's measurements left behind. That is correct for a queue
@@ -27,12 +27,12 @@ import static org.junit.Assert.*;
  */
 public class TunerConditionDrivenParamTest {
 
-    /** Holds the reflection checks over Tuner's parameter class hierarchy. */
+    /** <p>Holds the reflection checks over Tuner's parameter class hierarchy. */
     public TunerConditionDrivenParamTest() {
     }
 
     /**
-     * Parameters whose value describes a condition in force when it was written -
+     * <p>Parameters whose value describes a condition in force when it was written -
      * a path, a load of transit, a load spike. Each must extend
      * {@code Tuner.ConditionDrivenParam} so it starts from the code default.
      */
@@ -68,7 +68,7 @@ public class TunerConditionDrivenParamTest {
     };
 
     /**
-     * Parameters that describe this machine: thread pools, queue capacities, key
+     * <p>Parameters that describe this machine: thread pools, queue capacities, key
      * precalculation pools, queue-management thresholds. Their persisted value is a
      * measurement of this router and must keep being restored.
      */
@@ -88,7 +88,7 @@ public class TunerConditionDrivenParamTest {
     };
 
     /**
-     * The marker class exists, is abstract, and overrides the restore policy.
+     * <p>The marker class exists, is abstract, and overrides the restore policy.
      *
      * @throws Exception if a named parameter class is not declared by Tuner,
      *                   which means the parameter was renamed and this list went stale
@@ -105,7 +105,7 @@ public class TunerConditionDrivenParamTest {
     }
 
     /**
-     * Every parameter that describes a condition is a subclass of the marker.
+     * <p>Every parameter that describes a condition is a subclass of the marker.
      *
      * @throws Exception if a named parameter class is not declared by Tuner,
      *                   which means the parameter was renamed and this list went stale
@@ -121,7 +121,7 @@ public class TunerConditionDrivenParamTest {
     }
 
     /**
-     * A parameter that describes this machine keeps its persisted value: a queue
+     * <p>A parameter that describes this machine keeps its persisted value: a queue
      * sized by this router's own load is a fact about this router, and walking it
      * back up through the range at every boot costs throughput for no information.
      * @throws Exception if a named parameter class is not declared by Tuner,
@@ -138,7 +138,7 @@ public class TunerConditionDrivenParamTest {
     }
 
     /**
-     * The marker exists so the policy is stated once. A parameter that extends it
+     * <p>The marker exists so the policy is stated once. A parameter that extends it
      * and then overrides the same method again is a contradiction waiting to be
      * read wrong.
      * @throws Exception if a named parameter class is not declared by Tuner,
@@ -160,7 +160,7 @@ public class TunerConditionDrivenParamTest {
     }
 
     /**
-     * The two lists are the audit's answer to "why is the Tuner pinned at boot", so
+     * <p>The two lists are the audit's answer to "why is the Tuner pinned at boot", so
      * they have to stay apart: a name in both would be asserted in both directions
      * and pass in neither.
      */
@@ -174,7 +174,7 @@ public class TunerConditionDrivenParamTest {
     }
 
     /**
-     * Looks up one of Tuner's inner parameter classes.
+     * <p>Looks up one of Tuner's inner parameter classes.
      *
      * @param simpleName the class name as declared in {@code Tuner}, e.g.
      *                   {@code MaxRTOParam}

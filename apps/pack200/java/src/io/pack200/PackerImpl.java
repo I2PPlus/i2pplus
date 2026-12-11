@@ -55,13 +55,13 @@ import java.util.jar.JarInputStream;
 public class PackerImpl  extends TLGlobals implements Pack200.Packer {
 
     /**
-     * Constructs a Packer object and sets the initial state of
+     * <p>Constructs a Packer object and sets the initial state of
      * the packer engines.
      */
     public PackerImpl() {}
 
     /**
-     * Get the set of options for the pack and unpack engines.
+     * <p>Get the set of options for the pack and unpack engines.
      * @return A sorted association of option key strings to option values.
      */
     public SortedMap<String, String> properties() {
@@ -69,7 +69,7 @@ public class PackerImpl  extends TLGlobals implements Pack200.Packer {
     }
 
     /**
-     * Driver routine: takes a JarFile and converts into a pack-stream.
+     * <p>Driver routine: takes a JarFile and converts into a pack-stream.
      * <p>
      * Closes its input but not its output.  (Pack200 archives are appendable.)
      * @param in the JarFile to read entries from; closed by this call
@@ -93,7 +93,7 @@ public class PackerImpl  extends TLGlobals implements Pack200.Packer {
     }
 
     /**
-     * Takes a JarInputStream and converts into a pack-stream.
+     * <p>Takes a JarInputStream and converts into a pack-stream.
      * <p>
      * Closes its input but not its output.  (Pack200 archives are appendable.)
      * <p>
@@ -542,7 +542,7 @@ public class PackerImpl  extends TLGlobals implements Pack200.Packer {
             }
         }
 
-        /** Write all information in the current package segment
+        /** <p>Write all information in the current package segment
          * to the output stream.
          */
         void flushPackage(OutputStream out, int nextCount) throws IOException {

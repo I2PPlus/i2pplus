@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests for {@link MonotoneSpline}, the interpolation behind the optional bezier plot renderer.
+ * <p>Tests for {@link MonotoneSpline}, the interpolation behind the optional bezier plot renderer.
  *
  * <p>The properties pinned here are the ones the smoothed renderer relies on: no overshoot, and
  * genuinely flat data staying flat. A regression in either shows up as a visual anomaly rather
@@ -21,11 +21,11 @@ import org.junit.Test;
 public class MonotoneSplineTest {
 
     private static final double EPS = 1e-9;
-    /** Sub-steps per cubic segment used when scanning a curve. */
+    /** <p>Sub-steps per cubic segment used when scanning a curve. */
     private static final int SCAN_STEPS = 64;
 
     /**
-     * Walks a path, densely sampling every cubic segment. The start point of each cubic is the
+     * <p>Walks a path, densely sampling every cubic segment. The start point of each cubic is the
      * point already emitted, so only t = 1/SCAN_STEPS .. 1 are added per segment.
      *
      * @param path the path to walk
@@ -73,7 +73,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Builds the smoothed path the way the renderer does: tangents, then a forward walk.
+     * <p>Builds the smoothed path the way the renderer does: tangents, then a forward walk.
      *
      * @param xv vertex x coordinates
      * @param yv vertex y coordinates
@@ -88,7 +88,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Convert the ints to doubles.
+     * <p>Convert the ints to doubles.
      *
      * @param iv source coordinates
      * @return the values widened to double
@@ -101,14 +101,14 @@ public class MonotoneSplineTest {
         return out;
     }
 
-    /** An empty range yields no tangents rather than throwing. */
+    /** <p>An empty range yields no tangents rather than throwing. */
     @Test
     public void testTangentsEmptyRange() {
         assertEquals(0, MonotoneSpline.tangents(new double[] {1}, new double[] {2}, 0, 0).length);
         assertEquals(0, MonotoneSpline.tangents(new double[] {1}, new double[] {2}, 1, 1).length);
     }
 
-    /** A lone vertex has no direction, so its slope is zero. */
+    /** <p>A lone vertex has no direction, so its slope is zero. */
     @Test
     public void testTangentsSingleVertex() {
         double[] m = MonotoneSpline.tangents(new double[] {5}, new double[] {9}, 0, 1);
@@ -116,7 +116,7 @@ public class MonotoneSplineTest {
         assertEquals(0.0, m[0], EPS);
     }
 
-    /** Two vertices interpolate linearly, so both end slopes equal the secant. */
+    /** <p>Two vertices interpolate linearly, so both end slopes equal the secant. */
     @Test
     public void testTangentsTwoVerticesIsStraightLine() {
         double[] m = MonotoneSpline.tangents(new double[] {0, 10}, new double[] {0, 20}, 0, 2);
@@ -126,7 +126,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * The headline requirement: a plateau flanked by two step changes must produce zero tangents
+     * <p>The headline requirement: a plateau flanked by two step changes must produce zero tangents
      * at every vertex, so the flat run renders as a straight horizontal line and only the two
      * transitions are curved.
      */
@@ -140,7 +140,7 @@ public class MonotoneSplineTest {
         }
     }
 
-    /** A completely flat series must produce an entirely flat curve. */
+    /** <p>A completely flat series must produce an entirely flat curve. */
     @Test
     public void testEntirelyFlatSeriesStaysFlat() {
         int[] yv = new int[40];
@@ -156,7 +156,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * With every tangent zero the transition between two plateaus is a smoothstep: it eases out
+     * <p>With every tangent zero the transition between two plateaus is a smoothstep: it eases out
      * of the first flat run, crosses, and eases into the second, never leaving the band between
      * the two values.
      */
@@ -175,7 +175,7 @@ public class MonotoneSplineTest {
         assertEquals(100.0, pts[3], 0.5);
     }
 
-    /** A local maximum must not be exceeded; this is the anti-overshoot guarantee. */
+    /** <p>A local maximum must not be exceeded; this is the anti-overshoot guarantee. */
     @Test
     public void testNoOvershootAboveLocalMaximum() {
         double[] x = {0, 1, 2, 3, 4, 5};
@@ -199,7 +199,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * A one-sample spike is the classic case where an unconstrained spline shoots far past the
+     * <p>A one-sample spike is the classic case where an unconstrained spline shoots far past the
      * peak. The limiter must keep the curve inside the data range.
      */
     @Test
@@ -214,7 +214,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Alternating extremes are the worst case for overshoot: every interior vertex is a local
+     * <p>Alternating extremes are the worst case for overshoot: every interior vertex is a local
      * extremum, so every tangent must be zeroed.
      */
     @Test
@@ -234,7 +234,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Non-uniform x, which is what a downsampler produces, must still give a curve that is
+     * <p>Non-uniform x, which is what a downsampler produces, must still give a curve that is
      * monotone in y within each stretch of same-sign data.
      */
     @Test
@@ -256,7 +256,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Uniformly scaling the data must scale the tangents by the same factor. This is the
+     * <p>Uniformly scaling the data must scale the tangents by the same factor. This is the
      * observable face of the limiter being homogeneous, and it is what stops the curve's shape
      * from depending on the unit exponent chosen for the y axis.
      */
@@ -271,7 +271,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * The curve must never leave the horizontal span of the two vertices it joins, whatever the
+     * <p>The curve must never leave the horizontal span of the two vertices it joins, whatever the
      * slopes are. A control point whose x offset was derived from the slope rather than from the
      * span used to push the curve well outside the plot area on widely uneven sampling.
      */
@@ -295,7 +295,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Control point x offsets must come from the span, never from the slope, so that x advances
+     * <p>Control point x offsets must come from the span, never from the slope, so that x advances
      * linearly across each cubic.
      */
     @Test
@@ -317,7 +317,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Pins the specific non-additivity that documents why stacked bands are not smoothed:
+     * <p>Pins the specific non-additivity that documents why stacked bands are not smoothed:
      * subtracting the two curves does not reproduce the interpolation of their difference.
      */
     @Test
@@ -344,6 +344,7 @@ public class MonotoneSplineTest {
     }
 
     /**
+     * <p>
      * Reverse traversal must retrace the forward curve exactly, otherwise the outline of a filled
      * band would not close on itself.
      */
@@ -374,7 +375,7 @@ public class MonotoneSplineTest {
     // ---- sub-pixel transition widening ----
 
     /**
-     * A transition with no width is given one, so it can be drawn as a curve instead of a
+     * <p>A transition with no width is given one, so it can be drawn as a curve instead of a
      * vertical line. This is the case that appears once a graph plots more periods than pixels.
      * The transition has to sit inside the run, since the run's end intervals are its anchors.
      */
@@ -387,7 +388,7 @@ public class MonotoneSplineTest {
         assertTrue("transition must gain width", xv[2] - xv[1] >= 2);
     }
 
-    /** A flat run is not a transition and must be left exactly where it is. */
+    /** <p>A flat run is not a transition and must be left exactly where it is. */
     @Test
     public void testWidenLeavesFlatRunsAlone() {
         int[] xv = {0, 10, 20};
@@ -397,7 +398,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Widening may only take width from the plateaus beside a transition; the vertices of those
+     * <p>Widening may only take width from the plateaus beside a transition; the vertices of those
      * plateaus must not move, and the vertex order must stay strictly increasing.
      */
     @Test
@@ -428,7 +429,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Widening must not let a transition eat its whole plateau: each side gives up at most half
+     * <p>Widening must not let a transition eat its whole plateau: each side gives up at most half
      * the span it had, so a flat stretch always keeps a visible core.
      */
     @Test
@@ -444,7 +445,7 @@ public class MonotoneSplineTest {
         assertTrue("plateau must keep a visible core", xv[3] - xv[2] >= 10);
     }
 
-    /** Nothing to borrow means nothing is done, rather than collapsing vertices together. */
+    /** <p>Nothing to borrow means nothing is done, rather than collapsing vertices together. */
     @Test
     public void testWidenIsANoOpWhenThereIsNoRoom() {
         int[] xv = {5, 5, 6, 6, 7};
@@ -455,7 +456,7 @@ public class MonotoneSplineTest {
         assertArrayEquals("positions must be untouched", before, xv);
     }
 
-    /** A width below two pixels cannot produce a usable curve, so it is refused. */
+    /** <p>A width below two pixels cannot produce a usable curve, so it is refused. */
     @Test
     public void testWidenRefusesDegenerateWidth() {
         int[] xv = {10, 10, 20};
@@ -465,7 +466,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * End to end: a widened transition must come out as a curve, must stay within the two values
+     * <p>End to end: a widened transition must come out as a curve, must stay within the two values
      * it joins, and must not push the series outside its own horizontal span.
      */
     @Test
@@ -490,7 +491,7 @@ public class MonotoneSplineTest {
     // ---- the run's anchor intervals are never widened ----
 
     /**
-     * The first interval of a run is where the trace starts. Widening it pushed the start of the
+     * <p>The first interval of a run is where the trace starts. Widening it pushed the start of the
      * trace to the right of the plot area's left edge, so it must be left exactly where the data
      * put it - including when the series has no plateau before it to borrow width from.
      */
@@ -505,7 +506,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * The mirror of the leading edge: the last interval is where the trace ends, and widening it
+     * <p>The mirror of the leading edge: the last interval is where the trace ends, and widening it
      * ran the tail of the series past the plot area's right edge.
      */
     @Test
@@ -519,7 +520,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * Both anchors must survive any input, including a series made entirely of zero-width
+     * <p>Both anchors must survive any input, including a series made entirely of zero-width
      * transitions. Both endpoints are what the plot area's boundaries are measured against.
      */
     @Test
@@ -535,7 +536,7 @@ public class MonotoneSplineTest {
     }
 
     /**
-     * The anchor rule itself: an interval qualifies only when it is a value change with no width
+     * <p>The anchor rule itself: an interval qualifies only when it is a value change with no width
      * and it is not one of the run's two end intervals.
      */
     @Test
@@ -563,7 +564,7 @@ public class MonotoneSplineTest {
                 MonotoneSpline.isInteriorTransition(spaced, spacedY, 1));
     }
 
-    /** Degenerate input: two vertices sharing an x must not produce NaN tangents. */
+    /** <p>Degenerate input: two vertices sharing an x must not produce NaN tangents. */
     @Test
     public void testDuplicateXDoesNotProduceNaN() {
         double[] m = MonotoneSpline.tangents(new double[] {0, 0, 1}, new double[] {5, 9, 4}, 0, 3);
@@ -573,7 +574,7 @@ public class MonotoneSplineTest {
         }
     }
 
-    /** Duplicate x must still draw, as a straight hop rather than a curve. */
+    /** <p>Duplicate x must still draw, as a straight hop rather than a curve. */
     @Test
     public void testDuplicateXDrawsStraightSegment() {
         int[] xv = {0, 0, 10};

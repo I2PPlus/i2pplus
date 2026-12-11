@@ -1,7 +1,7 @@
 package net.i2p.desktopgui;
 
 /**
- * Main.java - Entry point for the I2P Desktop GUI application.
+ * <p>Main.java - Entry point for the I2P Desktop GUI application.
  */
 
 import static net.i2p.app.ClientAppState.*;
@@ -25,33 +25,33 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
 
 /**
- * Main entry point for the I2P Desktop GUI application.
+ * <p>Main entry point for the I2P Desktop GUI application.
  * Implements RouterApp and NotificationService to provide system tray functionality
  * with full router context access for comprehensive I2P management.
  */
 public class Main implements RouterApp, NotificationService {
 
-    /** The app context, always present. */
+    /** <p>The app context, always present. */
     private final I2PAppContext _appContext;
-    /** The router context, null when running without a router. */
+    /** <p>The router context, null when running without a router. */
     private final RouterContext _context;
-    /** Starts and stops the client apps. */
+    /** <p>Starts and stops the client apps. */
     private final ClientAppManager _mgr;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log;
-    /** The state the GUI is currently showing. */
+    /** <p>The state the GUI is currently showing. */
     private ClientAppState _state = UNINITIALIZED;
-    /** The system tray icon, null before startup. */
+    /** <p>The system tray icon, null before startup. */
     private TrayManager _trayManager;
     /**
-     * Property to enable or disable the desktop GUI.
+     * <p>Property to enable or disable the desktop GUI.
      */
     public static final String PROP_ENABLE = "desktopgui.enabled";
-    /** Property selecting the Swing implementation over AWT. */
+    /** <p>Property selecting the Swing implementation over AWT. */
     private static final String PROP_SWING = "desktopgui.swing";
 
     /**
-     * Construct the GUI bound to a running router, so it registers with the
+     * <p>Construct the GUI bound to a running router, so it registers with the
      * given client app manager and gets the router's context directly.
      *
      * @param ctx router context supplying the global app context and logging
@@ -66,7 +66,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Construct the GUI from the global app context alone, for standalone
+     * <p>Construct the GUI from the global app context alone, for standalone
      * launch outside a running router. The router context is left null when
      * the global context is not a router context, and no client app manager is
      * available to register with.
@@ -86,7 +86,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Start the tray icon code (loads tray icon in the tray area).
+     * <p>Start the tray icon code (loads tray icon in the tray area).
      *
      * @throws Exception on startup error, including systray not supported
      */
@@ -117,7 +117,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Main entry point for the I2P Desktop GUI application.
+     * <p>Main entry point for the I2P Desktop GUI application.
      *
      * @param args command line arguments (unused)
      */
@@ -135,7 +135,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Main method launching the application.
+     * <p>Main method launching the application.
      */
     private void beginStartup() {
         changeState(STARTING);
@@ -172,7 +172,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Unless we do this, when we start DesktopGUI we get a Java coffee cup
+     * <p>Unless we do this, when we start DesktopGUI we get a Java coffee cup
      * in the tray.
      *
      * Same implementation as {@link ExternalMain}, which carries the
@@ -202,7 +202,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Avoids the app terminating because no Window is opened anymore.
+     * <p>Avoids the app terminating because no Window is opened anymore.
      * More info: <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/java/awt/doc-files/AWTThreadIssues.html#Autoshutdown">AWT Thread Issues</a>
      */
     private static void launchForeverLoop() {
@@ -224,7 +224,7 @@ public class Main implements RouterApp, NotificationService {
     /////// NotificationService methods
 
     /**
-     * Send a notification to the user.
+     * <p>Send a notification to the user.
      *
      * @param source ignored, the tray implementation does not use it
      * @param category ignored, the tray implementation does not use it
@@ -243,7 +243,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Cancel a notification if possible.
+     * <p>Cancel a notification if possible.
      * Unsupported.
      *
      * @return false always
@@ -254,7 +254,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Update the text of a notification if possible.
+     * <p>Update the text of a notification if possible.
      * Unsupported.
      *
      * @return false always
@@ -267,7 +267,7 @@ public class Main implements RouterApp, NotificationService {
     /////// ClientApp methods
 
     /**
-     * Start the router.
+     * <p>Start the router.
      *
      * @since 0.9.26
      */
@@ -277,7 +277,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Stop the router.
+     * <p>Stop the router.
      *
      * @since 0.9.26
      */
@@ -292,7 +292,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Current router state.
+     * <p>Current router state.
      *
      * @since 0.9.26
      */
@@ -301,7 +301,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Name of the managed app.
+     * <p>Name of the managed app.
      *
      * @since 0.9.26
      */
@@ -310,7 +310,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Display name of the managed app.
+     * <p>Display name of the managed app.
      *
      * @since 0.9.26
      */
@@ -321,7 +321,7 @@ public class Main implements RouterApp, NotificationService {
     /////// end ClientApp methods
 
     /**
-     * Update the tray on a router state change.
+     * <p>Update the tray on a router state change.
      *
      * @param state the new client state to show in the tray
      * @since 0.9.26
@@ -331,7 +331,7 @@ public class Main implements RouterApp, NotificationService {
     }
 
     /**
-     * Update the tray with a state change message.
+     * <p>Update the tray with a state change message.
      *
      * @param state the new client state, recorded and passed to the tray manager
      * @param msg an optional message describing the change, null if none

@@ -16,7 +16,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests that the pump threads keep pumping across a queue resize.
+ * <p>Tests that the pump threads keep pumping across a queue resize.
  * <p>
  * The Tuner grows the pumper queue at run time, and resizeQueue() does it by
  * building a new queue and pointing the field at it. A thread parked on the old
@@ -32,32 +32,32 @@ import org.junit.Test;
 public class PumperResizeWakeupTest {
 
     /**
-     * Capacity to resize to. Deliberately not one of the memory-scaled defaults
+     * <p>Capacity to resize to. Deliberately not one of the memory-scaled defaults
      * (256, 512 or 1024), so resizeQueue() never treats it as a no-op.
      */
     private static final int RESIZED_CAPACITY = 384;
 
-    /** Gateways queued at once, well under any queue capacity. */
+    /** <p>Gateways queued at once, well under any queue capacity. */
     private static final int GATEWAYS = 8;
 
-    /** How long to wait for a gateway that should be pumped. */
+    /** <p>How long to wait for a gateway that should be pumped. */
     private static final int PUMP_WAIT_MS = 3000;
 
-    /** Context the pumpers and gateways are built on. */
+    /** <p>Context the pumpers and gateways are built on. */
     private static RouterContext _context;
 
-    /** Builds the isolated context, skipping the class if none can be created. */
+    /** <p>Builds the isolated context, skipping the class if none can be created. */
     @BeforeClass
     public static void setUpClass() {
         _context = RouterTestHelper.newContext();
         Assume.assumeTrue("No RouterContext available", _context != null);
     }
 
-    /** Holds no state of its own beyond the context built for the class. */
+    /** <p>Holds no state of its own beyond the context built for the class. */
     public PumperResizeWakeupTest() {}
 
     /**
-     * A pumper with its threads started and parked, plus one gateway pumped
+     * <p>A pumper with its threads started and parked, plus one gateway pumped
      * through it to prove the threads are working before anything is resized.
      *
      * @return the pumper, with its threads waiting on the queue it was built with
@@ -73,7 +73,7 @@ public class PumperResizeWakeupTest {
     }
 
     /**
-     * A gateway queued after the queue was replaced is pumped anyway. This is
+     * <p>A gateway queued after the queue was replaced is pumped anyway. This is
      * the regression: the threads stayed on the old queue, so nothing pumped it
      * until the router restarted.
      *
@@ -94,7 +94,7 @@ public class PumperResizeWakeupTest {
     }
 
     /**
-     * A gateway already queued when the queue is replaced is moved into the new
+     * <p>A gateway already queued when the queue is replaced is moved into the new
      * one and pumped, rather than dropped with the old one.
      *
      * @throws InterruptedException if the wait for the pump was interrupted
@@ -114,7 +114,7 @@ public class PumperResizeWakeupTest {
     }
 
     /**
-     * Resizing moves every gateway waiting in the old queue into the new one, so
+     * <p>Resizing moves every gateway waiting in the old queue into the new one, so
      * nothing that was queued when the Tuner resized is dropped along with the
      * queue it was waiting in.
      *
@@ -144,7 +144,7 @@ public class PumperResizeWakeupTest {
     }
 
     /**
-     * Waits for a gateway to be pumped the wanted number of times.
+     * <p>Waits for a gateway to be pumped the wanted number of times.
      *
      * @param gw the gateway being watched
      * @param wanted pumps to wait for
@@ -162,16 +162,16 @@ public class PumperResizeWakeupTest {
     }
 
     /**
-     * Gateway that only counts the times it is pumped, so the test never needs a
+     * <p>Gateway that only counts the times it is pumped, so the test never needs a
      * tunnel, a preprocessor or a sender.
      */
     private static class CountingGateway extends PumpedTunnelGateway {
 
-        /** Times pump() has been called. */
+        /** <p>Times pump() has been called. */
         private final AtomicInteger _pumps = new AtomicInteger();
 
         /**
-         * Builds an inert gateway on the given context.
+         * <p>Builds an inert gateway on the given context.
          *
          * @param ctx the router context the gateway's queues are built against
          */
@@ -187,7 +187,7 @@ public class PumperResizeWakeupTest {
     }
 
     /**
-     * Receiver the inert gateway is built with, discarding anything it is given.
+     * <p>Receiver the inert gateway is built with, discarding anything it is given.
      */
     private static class NullReceiver implements TunnelGateway.Receiver {
 

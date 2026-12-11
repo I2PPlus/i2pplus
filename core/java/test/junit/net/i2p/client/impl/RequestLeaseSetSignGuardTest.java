@@ -38,7 +38,7 @@ import net.i2p.data.TunnelId;
 import org.junit.Test;
 
 /**
- * Guards that keep {@link net.i2p.data.LeaseSet2#writeHeader} from rejecting a client-built
+ * <p>Guards that keep {@link net.i2p.data.LeaseSet2#writeHeader} from rejecting a client-built
  * set with "LeaseSet expired": positive TTL vs published and current time,
  * and no empty sign.
  */
@@ -81,7 +81,7 @@ public class RequestLeaseSetSignGuardTest {
     }
 
     /**
-     * Delayed signing: when the clock has moved past the published stamp,
+     * <p>Delayed signing: when the clock has moved past the published stamp,
      * the floor is measured from the current time so the set still carries
      * a full second of validity when it is finally signed.
      */
@@ -96,7 +96,7 @@ public class RequestLeaseSetSignGuardTest {
     }
 
     /**
-     * A published stamp ahead of the clock (monotonic floor from an earlier
+     * <p>A published stamp ahead of the clock (monotonic floor from an earlier
      * sign) must still set the margin, not the smaller current time.
      */
     @Test
@@ -109,7 +109,7 @@ public class RequestLeaseSetSignGuardTest {
     }
 
     /**
-     * writeHeader() computes exp = (_expires/1000) - (published/1000) with
+     * <p>writeHeader() computes exp = (_expires/1000) - (published/1000) with
      * independent truncation; the floor must keep that difference at least
      * one second for any sub-second remainder.
      */
@@ -167,7 +167,7 @@ public class RequestLeaseSetSignGuardTest {
     }
 
     /**
-     * A pre-decryption EncryptedLeaseSet reports 0 leases but is still
+     * <p>A pre-decryption EncryptedLeaseSet reports 0 leases but is still
      * signable: its real leases are only visible after decryption, and a
      * non-zero expiry proves leases were added.
      */
@@ -187,7 +187,7 @@ public class RequestLeaseSetSignGuardTest {
     }
 
     /**
-     * Full ELS2 wire round-trip: build with real keys, sign (inner with the
+     * <p>Full ELS2 wire round-trip: build with real keys, sign (inner with the
      * unblinded key, then encrypt and sign the outer with the blinded key),
      * serialize, parse, rebind the destination, and verify both signatures
      * plus the decrypted lease count.
@@ -244,7 +244,7 @@ public class RequestLeaseSetSignGuardTest {
     }
 
     /**
-     * A destination in the production wire layout, as built by
+     * <p>A destination in the production wire layout, as built by
      * {@link net.i2p.client.impl.I2PClientImpl#createDestination}: a 256-byte public key, a KeyCertificate
      * derived from the signing key, and the padding that completes the
      * 128-byte signing-key field. The public encryption key is unused here;

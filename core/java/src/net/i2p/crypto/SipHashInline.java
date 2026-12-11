@@ -11,7 +11,7 @@ package net.i2p.crypto;
  */
 
 /**
- * SipHash implementation with hand inlining the SIPROUND.
+ * <p>SipHash implementation with hand inlining the SIPROUND.
  * <p>
  * To know details about SipHash, see;
  * "a fast short-input PRF" https://www.131002.net/siphash/
@@ -29,14 +29,14 @@ package net.i2p.crypto;
 public final class SipHashInline {
 
     /**
-     * Static class, no instances.
+     * <p>Static class, no instances.
      *
      * @since 0.9.27
      */
     private SipHashInline() {}
 
     /**
-     * Hash the whole of {@code data} with SipHash-2-4 under a 16 byte key split
+     * <p>Hash the whole of {@code data} with SipHash-2-4 under a 16 byte key split
      * across two longs.
      *
      * @param k0 the first 8 bytes of the key
@@ -49,7 +49,7 @@ public final class SipHashInline {
     }
 
     /**
-     * Hash a slice of {@code data} with SipHash-2-4 under a 16 byte key split
+     * <p>Hash a slice of {@code data} with SipHash-2-4 under a 16 byte key split
      * across two longs. Bytes outside the slice are ignored, so a message may be
      * hashed in place without copying it.
      *
@@ -249,7 +249,7 @@ public final class SipHashInline {
     }
 
     /**
-     * Test vectors from https://www.131002.net/siphash/siphash.pdf
+     * <p>Test vectors from https://www.131002.net/siphash/siphash.pdf
      */
 
 }

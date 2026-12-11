@@ -22,7 +22,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Go through the routing table pick routers that are
+ * <p>Go through the routing table pick routers that are
  * out of date, but don't expire routers we're actively connected to.
  * <p>
  * The normal path uses _facade's validate(), a sliding expiration based on
@@ -33,22 +33,22 @@ import net.i2p.util.SystemVersion;
  *
  */
 class ExpireRoutersJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The store whose entries are expired. */
+    /** <p>The store whose entries are expired. */
     private final KademliaNetworkDatabaseFacade _facade;
 
-    /** Rerun fairly often, so the fails don't queue up too many netdb searches at once. */
+    /** <p>Rerun fairly often, so the fails don't queue up too many netdb searches at once. */
     private static final long RERUN_DELAY_MS = 15*60*1000L;
-    /** Most router entries examined in one run. */
+    /** <p>Most router entries examined in one run. */
     private static final int LIMIT_ROUTERS = SystemVersion.isSlow() ? 4000 : 8000;
-    /** Attested more recently than this: never dropped by the size-pressure path. */
+    /** <p>Attested more recently than this: never dropped by the size-pressure path. */
     static final long PROTECTED_ATTESTED = 12*60*60*1000L;
-    /** Attested more recently than this: dropped at half the base probability. */
+    /** <p>Attested more recently than this: dropped at half the base probability. */
     static final long STALE_ATTESTED = 36*60*60*1000L;
 
     /**
-     * Expire outdated routers from the network database.
+     * <p>Expire outdated routers from the network database.
      *
      * @param ctx the router context
      * @param facade the Kademlia network database facade
@@ -84,7 +84,7 @@ class ExpireRoutersJob extends JobImpl {
 
 
     /**
-     * Run through all of the known peers and pick ones that have really old
+     * <p>Run through all of the known peers and pick ones that have really old
      * routerInfo publish dates, excluding ones that we are connected to,
      * so that they can be failed.
      *
@@ -168,7 +168,7 @@ class ExpireRoutersJob extends JobImpl {
     }
 
     /**
-     * Profile-weighted drop probability (chance in 128) for the size-pressure
+     * <p>Profile-weighted drop probability (chance in 128) for the size-pressure
      * eviction path. Peers with no contact evidence are dropped harder than
      * the flat probability; peers attested within {@link #PROTECTED_ATTESTED}
      * are skipped entirely, so netdb size pressure evicts known-dead entries

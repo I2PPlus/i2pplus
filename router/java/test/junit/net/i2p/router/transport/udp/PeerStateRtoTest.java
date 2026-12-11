@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for {@link PeerState#effectiveRTO(int, int, int)}, the clamp that turns
+ * <p>Tests for {@link PeerState#effectiveRTO(int, int, int)}, the clamp that turns
  * a raw retransmission-timeout estimate into the value a peer actually waits
  * under before retransmitting.
  *
@@ -44,7 +44,7 @@ public class PeerStateRtoTest {
     }
 
     /**
-     * The clamped value must never leave the window, whatever the raw estimate
+     * <p>The clamped value must never leave the window, whatever the raw estimate
      * is — that is the invariant {@link PeerState#getRTO} promises.
      */
     @Test
@@ -59,7 +59,7 @@ public class PeerStateRtoTest {
     }
 
     /**
-     * Degenerate window (ceiling below floor): still floors the value so a
+     * <p>Degenerate window (ceiling below floor): still floors the value so a
      * caller cannot end up below MIN_RTO.
      */
     @Test
@@ -70,7 +70,7 @@ public class PeerStateRtoTest {
     }
 
     /**
-     * A raw estimate below the floor is exactly where raw and effective
+     * <p>A raw estimate below the floor is exactly where raw and effective
      * telemetry must disagree — the whole point of tracking both.
      */
     @Test

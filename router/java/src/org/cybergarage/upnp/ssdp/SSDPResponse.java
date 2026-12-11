@@ -9,7 +9,7 @@ import java.io.InputStream;
 import org.cybergarage.http.*;
 
 /**
- * Represents an SSDP response message.
+ * <p>Represents an SSDP response message.
  *
  * <p>This class extends HTTPResponse to handle SSDP (Simple Service Discovery Protocol) response
  * messages used in UPnP device discovery. It manages the creation and parsing of responses to
@@ -37,14 +37,14 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Creates an empty response declaring HTTP 1.1.
+     * <p>Creates an empty response declaring HTTP 1.1.
      */
     public SSDPResponse() {
         setVersion(HTTP.VERSION_11);
     }
 
     /**
-     * Creates a response whose headers are parsed from a stream.
+     * <p>Creates a response whose headers are parsed from a stream.
      *
      * @param in the response stream to parse the headers from
      */
@@ -57,7 +57,7 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the search target header.
+     * <p>Sets the search target header.
      *
      * @param value the search target, identifying which service answered
      */
@@ -66,7 +66,7 @@ public class SSDPResponse extends HTTPResponse {
     }
 
     /**
-     * Gets the search target header.
+     * <p>Gets the search target header.
      *
      * @return the ST header, or null if this response carries none
      */
@@ -79,7 +79,7 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the Location header to a device description URL.
+     * <p>Sets the Location header to a device description URL.
      *
      * @param value the URL of the device description document that was searched
      */
@@ -88,7 +88,7 @@ public class SSDPResponse extends HTTPResponse {
     }
 
     /**
-     * Gets the Location header.
+     * <p>Gets the Location header.
      *
      * @return the Location header, or null if this response carries none
      */
@@ -101,7 +101,7 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the unique service name header.
+     * <p>Sets the unique service name header.
      *
      * @param value the unique service name identifying the answering device
      */
@@ -110,7 +110,7 @@ public class SSDPResponse extends HTTPResponse {
     }
 
     /**
-     * Gets the unique service name header.
+     * <p>Gets the unique service name header.
      *
      * @return the USN header, or null if this response carries none
      */
@@ -123,7 +123,7 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the MYNAME header, Intel's friendly-name extension.
+     * <p>Sets the MYNAME header, Intel's friendly-name extension.
      *
      * @param value the friendly device name, for Intel's MYNAME extension
      */
@@ -132,7 +132,7 @@ public class SSDPResponse extends HTTPResponse {
     }
 
     /**
-     * Gets the MYNAME header.
+     * <p>Gets the MYNAME header.
      *
      * @return the MYNAME header, or null if this response carries none
      */
@@ -145,7 +145,7 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the CACHE-CONTROL max-age header from a lifetime in seconds.
+     * <p>Sets the CACHE-CONTROL max-age header from a lifetime in seconds.
      *
      * @param len the advertisement lifetime in seconds, advertised as max-age
      */
@@ -154,7 +154,7 @@ public class SSDPResponse extends HTTPResponse {
     }
 
     /**
-     * Gets the advertisement lifetime from the CACHE-CONTROL header.
+     * <p>Gets the advertisement lifetime from the CACHE-CONTROL header.
      *
      * @return the max-age value in seconds, 0 if the header is absent or unparsable
      */
@@ -168,7 +168,7 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the boot identifier header.
+     * <p>Sets the boot identifier header.
      *
      * @param bootId the device's boot identifier, bumped on each reboot
      */
@@ -177,7 +177,7 @@ public class SSDPResponse extends HTTPResponse {
     }
 
     /**
-     * Gets the boot identifier header.
+     * <p>Gets the boot identifier header.
      *
      * @return the BOOTID.UPNP.ORG value, 0 if this response carries none
      */
@@ -190,7 +190,7 @@ public class SSDPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Renders the whole response as a status line, headers and blank line.
+     * <p>Renders the whole response as a status line, headers and blank line.
      */
     public String getHeader() {
         StringBuffer str = new StringBuffer();

@@ -28,7 +28,7 @@ import org.klomp.snark.bencode.BEValue;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * Manages the state and protocol logic for a BitTorrent peer connection.<br>
+ * <p>Manages the state and protocol logic for a BitTorrent peer connection.<br>
  * This class tracks peer interest/choking status, piece availability, request queues, and handles
  * all BitTorrent protocol message processing.
  * Methods that inspect or change the state synchronize (on this).
@@ -36,44 +36,44 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
  * @since 0.1
  */
 class PeerState implements DataLoader {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(PeerState.class);
-    /** The peer this state describes. */
+    /** <p>The peer this state describes. */
     private final Peer peer;
 
-    /** Fixme, used by {@code Peer.disconnect()} to get to the coordinator. */
+    /** <p>Fixme, used by {@code Peer.disconnect()} to get to the coordinator. */
     final PeerListener listener;
 
-    /** Told about bytes transferred with this peer. */
+    /** <p>Told about bytes transferred with this peer. */
     private final BandwidthListener bwListener;
 
     /**
-     * Null before we have it. locking: this. Volatile: set in the
+     * <p>Null before we have it. locking: this. Volatile: set in the
      * constructor, read by the peer's connection threads.
      */
     private volatile MetaInfo metainfo;
 
-    /** Null unless needed. Contains -1 for all. locking: this. */
+    /** <p>Null unless needed. Contains -1 for all. locking: this. */
     private List<Integer> havesBeforeMetaInfo;
 
-    /** Whether we are interested in the peer. */
+    /** <p>Whether we are interested in the peer. */
     volatile boolean interesting;
-    /** Whether we are choking the peer. */
+    /** <p>Whether we are choking the peer. */
     volatile boolean choking = true;
 
-    /** Whether the peer is interested in us. */
+    /** <p>Whether the peer is interested in us. */
     volatile boolean interested;
-    /** Whether the peer has choked us. */
+    /** <p>Whether the peer has choked us. */
     volatile boolean choked = true;
 
-    /** BEP 6: pieces we advertised to the peer, servable even while choking it. */
+    /** <p>BEP 6: pieces we advertised to the peer, servable even while choking it. */
     private volatile Set<Integer> _allowedFast;
 
-    /** BEP 6: pieces the peer advertised to us, requestable while it chokes us. */
+    /** <p>BEP 6: pieces the peer advertised to us, requestable while it chokes us. */
     final Set<Integer> _peerAllowedFast = new HashSet<>(8);
 
     /**
-     * BEP 6: pieces a conforming sender may advertise to us. The union of two
+     * <p>BEP 6: pieces a conforming sender may advertise to us. The union of two
      * derivations: our own destination-hash-based set, for I2PSnark peers, and the
      * libtorrent-style set derived from a zeroed IPv4 address, for qBittorrent and
      * other libtorrent clients over I2P whose "remote address" is 0.0.0.0 for every
@@ -82,21 +82,21 @@ class PeerState implements DataLoader {
     Set<Integer> _expectedAllowedFast;
 
     /**
-     * The four zero bytes libtorrent uses in place of an IPv4 address when its
+     * <p>The four zero bytes libtorrent uses in place of an IPv4 address when its
      * remote peer is an I2P destination; shared read-only.
      */
     private static final byte[] LT_I2P_ADDR_PREFIX = new byte[4];
 
-    /** The pieces the peer has. Locking: this. */
+    /** <p>The pieces the peer has. Locking: this. */
     BitField bitfield;
 
-    /** Inbound connection. */
+    /** <p>Inbound connection. */
     final PeerConnectionIn in;
-    /** Outbound connection. */
+    /** <p>Outbound connection. */
     final PeerConnectionOut out;
 
     /**
-     * Piece requests sent but not yet answered, in the order they were sent. An array list,
+     * <p>Piece requests sent but not yet answered, in the order they were sent. An array list,
      * not a linked one: the block-arrival path walks this by index - it finds the first
      * request for the piece, then steps forward until the chunk offset matches - and a
      * {@code get(i)} on a linked list walks from the head each time, which made every
@@ -106,43 +106,43 @@ class PeerState implements DataLoader {
     private final List<Request> outstandingRequests = new ArrayList<>(DEFAULT_MAX_PIPELINE);
 
     /**
-     * Bytes of piece data the peer cancelled after requesting, within the
+     * <p>Bytes of piece data the peer cancelled after requesting, within the
      * current CHECK_PERIOD window; reset in step with Peer's rolling
      * uploaded counter so the discard ratio compares like windows.
      */
     private long _cancelledBytes;
-    /** Start of the current _cancelledBytes window, in millis. */
+    /** <p>Start of the current _cancelledBytes window, in millis. */
     private long _cancelledWindowStart;
 
-    /** Time of the last inbound request from the peer. */
+    /** <p>Time of the last inbound request from the peer. */
     private long _lastRequestTime;
 
     /**
-     * Anti-snub: unchoked peers that send no request for this long are snubbing.
+     * <p>Anti-snub: unchoked peers that send no request for this long are snubbing.
      * Measured from the last request, or from the last unchoke we sent.
      */
     private static final long SNUB_TIMEOUT = 60 * 1000;
 
-    /** The tail (NOT the head) of the request queue. */
+    /** <p>The tail (NOT the head) of the request queue. */
     private Request lastRequest;
 
-    /** Most requests that may be outstanding at once. */
+    /** <p>Most requests that may be outstanding at once. */
     private int currentMaxPipeline;
 
-    /** Default minimum request pipeline depth for outbound requests. */
+    /** <p>Default minimum request pipeline depth for outbound requests. */
     private static final int DEFAULT_MIN_PIPELINE = 5;
 
-    /** Default maximum request pipeline depth for outbound requests. */
+    /** <p>Default maximum request pipeline depth for outbound requests. */
     private static final int DEFAULT_MAX_PIPELINE = 32;
 
-    /** Default chunk size for outbound piece requests. */
+    /** <p>Default chunk size for outbound piece requests. */
     private static final int DEFAULT_PARTSIZE = 16 * 1024;
 
-    /** Default cap on a single piece request from a peer. */
+    /** <p>Default cap on a single piece request from a peer. */
     private static final int DEFAULT_MAX_PARTSIZE = 128 * 1024;
 
     /**
-     * Buffers the shared block cache holds. Three classes pool buffers of one chunk size -
+     * <p>Buffers the shared block cache holds. Three classes pool buffers of one chunk size -
      * the piece writer in Storage, the assembler in PartialPiece and the reader in Message -
      * and ByteCache keys its caches by entry size, so all three get the same cache object and
      * the capacity has to be one number: asking for 16 in one class and 64 in another means
@@ -154,31 +154,31 @@ class PeerState implements DataLoader {
      */
     static final int BLOCK_CACHE_OBJECTS = 64;
 
-    /** Discard-ratio auto-ban: minimum cancelled+uploaded bytes before evaluation. */
+    /** <p>Discard-ratio auto-ban: minimum cancelled+uploaded bytes before evaluation. */
     private static final long DISCARD_MIN_BYTES = 5L * 1024 * 1024;
 
-    /** Discard-ratio auto-ban: cancelled percentage above which the peer is banned. */
+    /** <p>Discard-ratio auto-ban: cancelled percentage above which the peer is banned. */
     private static final int DISCARD_BAN_PERCENT = 90;
 
-    /** Absolute cap on pipeline depth, outbound or inbound. */
+    /** <p>Absolute cap on pipeline depth, outbound or inbound. */
     private static final int MAX_PIPELINE_CAP = 256;
 
     /**
-     * How much data to keep in flight with one peer, expressed as time rather than as a
+     * <p>How much data to keep in flight with one peer, expressed as time rather than as a
      * count: this many seconds of that peer's own measured download rate. Three seconds
      * is the round trip the request loop already assumes when it budgets bytes.
      */
     static final int REQUEST_RTT_SECONDS = 3;
 
     /**
-     * Minimum request pipeline depth for outbound requests.
+     * <p>Minimum request pipeline depth for outbound requests.
      *
      * @since 0.9.47
      */
     public static volatile int MIN_PIPELINE = DEFAULT_MIN_PIPELINE;
 
     /**
-     * Maximum request pipeline depth for outbound requests. Bumped from 16 to 32 so a single
+     * <p>Maximum request pipeline depth for outbound requests. Bumped from 16 to 32 so a single
      * peer can keep enough chunks in flight to saturate a fast connection at tunnel latency;
      * the per-connection AIMD still dials this down under bandwidth pressure.
      *
@@ -187,12 +187,12 @@ class PeerState implements DataLoader {
     public static volatile int MAX_PIPELINE = DEFAULT_MAX_PIPELINE;
 
     /**
-     * Chunk size for outbound piece requests.
+     * <p>Chunk size for outbound piece requests.
      */
     public static volatile int PARTSIZE = DEFAULT_PARTSIZE;
 
     /**
-     * Maximum bytes of pipelined inbound requests to a single peer. Derived from MAX_PIPELINE
+     * <p>Maximum bytes of pipelined inbound requests to a single peer. Derived from MAX_PIPELINE
      * and PARTSIZE, so it follows the configurable values.
      *
      * @return the inbound pipeline byte ceiling
@@ -202,20 +202,20 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Cap on a single piece request from a peer.
+     * <p>Cap on a single piece request from a peer.
      *
      * @since 0.9.71+
      */
     public static volatile int MAX_PARTSIZE = DEFAULT_MAX_PARTSIZE;
     /**
-     * Stands for every piece at once, in the piece-number sets used to record that a
+     * <p>Stands for every piece at once, in the piece-number sets used to record that a
      * peer has everything rather than listing all of them. Piece numbers are zero-based
      * and never negative, so -1 cannot be mistaken for one.
      */
     private static final Integer PIECE_ALL = Integer.valueOf(-1);
 
     /**
-     * The pooled block buffers for the chunk size in force. Resolved once per chunk
+     * <p>The pooled block buffers for the chunk size in force. Resolved once per chunk
      * size rather than per block: {@link ByteCache#getInstance} takes a global lock,
      * and the block path reaches it twice per 16 KB block on every peer thread, so
      * looking it up each time serialises the uploads behind one static monitor.
@@ -227,7 +227,7 @@ class PeerState implements DataLoader {
             ByteCache.getInstance(BLOCK_CACHE_OBJECTS, DEFAULT_PARTSIZE);
 
     /**
-     * Apply configurable pipeline bounds, chunk size, and per-request cap, clamped to safe
+     * <p>Apply configurable pipeline bounds, chunk size, and per-request cap, clamped to safe
      * limits. Call once at startup; standalone snark reads these from its own config file.
      *
      * @param min minimum pipeline depth, clamped to [1, max]
@@ -253,7 +253,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * The pooled buffers for one chunk of piece data, sized to the chunk size as it
+     * <p>The pooled buffers for one chunk of piece data, sized to the chunk size as it
      * is now rather than as it was when the calling class loaded. The console can
      * change the chunk size while a download runs, and ByteCache keys a cache by
      * its entry size, so a cache bound at class load to the size we no longer ask
@@ -280,7 +280,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Effective request pipeline depth for this peer. When the torrent's piece length is
+     * <p>Effective request pipeline depth for this peer. When the torrent's piece length is
      * smaller than a chunk size, each request carries fewer bytes, so we scale the count up to
      * keep roughly the same volume in flight. Starts from the negotiated peer reqq and is
      * capped at the absolute pipeline limit, keeping the byte volume intact for small pieces.
@@ -300,7 +300,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * The blocks one peer may have in flight, sized from that peer's own measured
+     * <p>The blocks one peer may have in flight, sized from that peer's own measured
      * download rate as a time target: the blocks of {@code blockSize} bytes it can pull in
      * {@code rttSeconds}. Sizing the window from the aggregate download rate against the
      * aggregate limit, as this did, makes it a deadband shared by every torrent: the
@@ -331,7 +331,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * The largest block to ask a peer for, in bytes.
+     * <p>The largest block to ask a peer for, in bytes.
      *
      * <p>Snark asks every peer for {@link #PARTSIZE} and serves up to {@link #MAX_PARTSIZE}, so
      * the larger allowance is receive-only: a peer that could answer with 128 KiB in one message
@@ -371,7 +371,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * This peer's block size right now, from its own measured rate and whether it carries the
+     * <p>This peer's block size right now, from its own measured rate and whether it carries the
      * BEP 6 FAST option bit.
      *
      * @return the block size to ask this peer for, in bytes
@@ -382,7 +382,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * The window for the next request: one block more while below the target, the target
+     * <p>The window for the next request: one block more while below the target, the target
      * itself once at or above it. Growing one block per call instead of jumping to the
      * target is the slow start - a peer finds its own pipe rather than being handed a
      * full window it may not be able to drain. Falling is immediate: a peer that has
@@ -398,7 +398,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Create the peer state for the torrent.
+     * <p>Create the peer state for the torrent.
      *
      * @param peer the peer this state tracks, whose availability and stats drive the decisions
      * @param listener the coordinator callback told about choke, interest, haves and requests
@@ -425,7 +425,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Returns the bandwidth listener for this peer state.
+     * <p>Returns the bandwidth listener for this peer state.
      *
      * @return the bandwidth listener
      * @since 0.9.62
@@ -435,14 +435,14 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle a keepalive message from the peer. Nothing to report: the receipt
+     * <p>Handle a keepalive message from the peer. Nothing to report: the receipt
      * is already on the wire line PeerConnectionIn writes for it.
      */
     void keepAliveMessage() {
     }
 
     /**
-     * Handle a choke or unchoke message from the peer.
+     * <p>Handle a choke or unchoke message from the peer.
      *
      * @param choke true if the peer is now choking us, false if it has unchoked
      */
@@ -468,7 +468,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle an interested or uninterested message from the peer.
+     * <p>Handle an interested or uninterested message from the peer.
      *
      * @param interest true if the peer is now interested in us, false if not
      */
@@ -478,7 +478,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle a have message from the peer.
+     * <p>Handle a have message from the peer.
      *
      * @param piece the zero-based index of the piece being acted on
      */
@@ -533,7 +533,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle a bitfield message from the peer.
+     * <p>Handle a bitfield message from the peer.
      *
      * @param bitmap the peer's have bits as received, highest bit first
      */
@@ -542,7 +542,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Mark the peer's bitfield.
+     * <p>Mark the peer's bitfield.
      *
      * @param bitmap null to use the isAll param
      * @param isAll only if bitmap == null: true for have_all, false for have_none
@@ -627,7 +627,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle a request message from the peer.
+     * <p>Handle a request message from the peer.
      *
      * @param piece the zero-based index of the piece being acted on
      * @param begin the byte offset into the piece where the requested block starts
@@ -717,7 +717,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * This is the callback that PeerConnectionOut calls.
+     * <p>This is the callback that PeerConnectionOut calls.
      *
      * @return bytes or null for errors such as not having the piece yet
      * @throws RuntimeException on IOE getting the data
@@ -754,7 +754,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Called when some bytes have left the outgoing connection.
+     * <p>Called when some bytes have left the outgoing connection.
      * Does not indicate whether the bytes were a real piece or overhead.
      *
      * @param size the number of bytes just sent to the peer
@@ -764,6 +764,7 @@ class PeerState implements DataLoader {
     }
 
     /**
+     * <p>
      * True if the peer is snubbing us: it is unchoked by us and interested but has sent no request
      * for SNUB_TIMEOUT, and nothing is queued to send it. The clock restarts when we unchoke the
      * peer, so a freshly unchoked peer always gets the full window to respond.
@@ -782,10 +783,11 @@ class PeerState implements DataLoader {
         return System.currentTimeMillis() - lastRequest > SNUB_TIMEOUT;
     }
 
-    /** Flag to back up from firstOutstandingRequest when calculating progress. */
+    /** <p>Flag to back up from firstOutstandingRequest when calculating progress. */
     private Request pendingRequest;
 
     /**
+     * <p>
      * Called when a full chunk (i.e. a piece message) has been received by {@link PeerConnectionIn}.
      *
      * <p>If this chunk completes a piece, the hash check, the write and the have
@@ -832,7 +834,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Drop the claim that this peer holds a piece, because the copy it sent us failed
+     * <p>Drop the claim that this peer holds a piece, because the copy it sent us failed
      * the hash check or could not be written. Called from the torrent's piece-writer
      * thread, which is where the hash check now runs, so it takes this state's
      * monitor rather than relying on being on the connection thread.
@@ -850,7 +852,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Finds the first outstanding request for a piece.
+     * <p>Finds the first outstanding request for a piece.
      *
      * @param piece the piece number asked about, or PIECE_ALL
      * @return its position, -1 if there is none
@@ -865,6 +867,7 @@ class PeerState implements DataLoader {
     }
 
     /**
+     * <p>
      * Called when a piece message is being processed by the incoming connection. That is, when the
      * header of the piece message was received. Returns null when there was no such request. It
      * also requeues/sends requests when it thinks that they must have been lost.
@@ -960,7 +963,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Finds the outstanding request for the piece with the lowest offset.
+     * <p>Finds the outstanding request for the piece with the lowest offset.
      *
      * @param piece the piece number to look for among the outstanding requests
      * @return the request, null if none outstanding for the piece
@@ -991,7 +994,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Return partial pieces to the PeerCoordinator and clear the request queue.
+     * <p>Return partial pieces to the PeerCoordinator and clear the request queue.
      *
      * @return List of PartialPieces, even those with an offset == 0, or empty list
      * @since 0.8.2
@@ -1012,7 +1015,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Return the partial piece for a piece to the PeerCoordinator. Clears the requests
+     * <p>Return the partial piece for a piece to the PeerCoordinator. Clears the requests
      * for that piece.
      *
      * @param piece the piece index
@@ -1046,7 +1049,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Gives back the blocks these requests were claiming on their pieces, so another
+     * <p>Gives back the blocks these requests were claiming on their pieces, so another
      * peer can be asked for them. A piece several peers are filling tracks which blocks
      * are already spoken for, and a block nobody is pulling any more has to be put back.
      *
@@ -1059,7 +1062,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * How many requests for one piece are still in flight with this peer. For the tests.
+     * <p>How many requests for one piece are still in flight with this peer. For the tests.
      *
      * @param piece the piece to count the requests for
      * @return the number of outstanding requests for that piece
@@ -1076,7 +1079,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Whether to stop asking a peer for pieces and tell it we are uninterested.
+     * <p>Whether to stop asking a peer for pieces and tell it we are uninterested.
      *
      * <p>A peer with requests still in flight stops sending as soon as we say we are
      * uninterested, so giving up while it still owes us blocks strands them: the blocks
@@ -1095,7 +1098,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * All pieces we are currently requesting, or an empty set.
+     * <p>All pieces we are currently requesting, or an empty set.
      *
      * @return all pieces we are currently requesting, or empty Set
      */
@@ -1109,7 +1112,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle a cancel message from the peer.
+     * <p>Handle a cancel message from the peer.
      *
      * @param piece the zero-based index of the piece being acted on
      * @param begin the byte offset into the piece where the cancelled block starts
@@ -1126,7 +1129,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Count cancelled bytes and ban the peer if it cancels most of what it
+     * <p>Count cancelled bytes and ban the peer if it cancels most of what it
      * requests within one window. Conservative: requires at least
      * DISCARD_MIN_BYTES of windowed volume and a cancel ratio above
      * DISCARD_BAN_PERCENT, so legitimate peers under congestion are not affected.
@@ -1174,7 +1177,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Whether a peer's windowed cancel volume warrants a ban: at least
+     * <p>Whether a peer's windowed cancel volume warrants a ban: at least
      * DISCARD_MIN_BYTES of combined cancelled and uploaded bytes, with the
      * cancelled share at or above DISCARD_BAN_PERCENT.
      *
@@ -1190,7 +1193,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle an extension message from the peer.
+     * <p>Handle an extension message from the peer.
      *
      * @param id the extension message ID
      * @param bs the message payload
@@ -1223,7 +1226,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle a BEP 54 lt_donthave message: the peer no longer has a piece it advertised.
+     * <p>Handle a BEP 54 lt_donthave message: the peer no longer has a piece it advertised.
      * Without the Fast extension, silently cancel outstanding requests for the piece.
      *
      * @param piece the piece index
@@ -1275,6 +1278,7 @@ class PeerState implements DataLoader {
     }
 
     /**
+     * <p>
      * Switch from magnet mode to normal mode. If we already have the metainfo, this does nothing.
      *
      * @param meta non-null
@@ -1315,7 +1319,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle a port message from the peer.
+     * <p>Handle a port message from the peer.
      *
      * @param port the port number
      * @since 0.8.4
@@ -1328,6 +1332,7 @@ class PeerState implements DataLoader {
     /////////// fast message handlers /////////
 
     /**
+     * <p>
      * BEP 6 Suggest. Treated as a one-shot request hint: the peer is hinting that this piece is a
      * good one to request from it. Request it immediately if we want it and are unchoked. Never
      * recorded as a permanent have, as that would distort availability for the swarm.
@@ -1381,7 +1386,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * BEP 6.
+     * <p>BEP 6.
      *
      * @param isAll true for have_all, false for have_none
      * @since 0.9.21
@@ -1391,7 +1396,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * BEP 6.
+     * <p>BEP 6.
      *
      * @param piece the zero-based index of the piece being acted on
      * @param begin the byte offset into the piece where the rejected block starts
@@ -1439,6 +1444,7 @@ class PeerState implements DataLoader {
     }
 
     /**
+     * <p>
      * Handle an allowed fast message (BEP 6): the peer will serve this piece even while it chokes
      * us. Store it and pull a request now, while we are still choked.
      *
@@ -1480,7 +1486,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * The set of piece indices a conforming sender may advertise to us, or null when nothing
+     * <p>The set of piece indices a conforming sender may advertise to us, or null when nothing
      * can be derived. The union of two derivations:
      *
      * <ul>
@@ -1522,7 +1528,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Whether the piece is in our BEP 6 allowed fast set for this peer.
+     * <p>Whether the piece is in our BEP 6 allowed fast set for this peer.
      *
      * @param piece the piece index
      * @return true if servable even while we choke the peer
@@ -1534,7 +1540,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Generate and queue the BEP 6 allowed fast set for this peer.
+     * <p>Generate and queue the BEP 6 allowed fast set for this peer.
      *
      * <p>The set is derived from the peer's destination hash, so both ends compute the same
      * pieces. Only pieces we actually have are advertised, and requests for them are served even
@@ -1575,7 +1581,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Generate the BEP 6 allowed fast set for a peer.
+     * <p>Generate the BEP 6 allowed fast set for a peer.
      *
      * <p>The first four bytes of the peer's destination hash stand in for the masked IP
      * address, so both ends of an I2P connection can compute the same up to ten piece
@@ -1619,7 +1625,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Handle an unknown message type from the peer.
+     * <p>Handle an unknown message type from the peer.
      *
      * @param type the message type byte
      * @param bs the message payload
@@ -1634,7 +1640,7 @@ class PeerState implements DataLoader {
     /////////// end message handlers /////////
 
     /**
-     * We now have this piece. Tell the peer and cancel any requests for the piece.
+     * <p>We now have this piece. Tell the peer and cancel any requests for the piece.
      *
      * @param piece the zero-based index of the piece we now hold in full
      */
@@ -1656,7 +1662,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Tell the other side that we are no longer interested in any of its
+     * <p>Tell the other side that we are no longer interested in any of its
      * outstanding requests for this piece.
      *
      * @param piece the zero-based index of the piece whose requests are dropped
@@ -1688,7 +1694,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Starts or resumes requesting pieces.
+     * <p>Starts or resumes requesting pieces.
      *
      * @param resend should we resend outstanding requests?
      */
@@ -1710,6 +1716,7 @@ class PeerState implements DataLoader {
     }
 
     /**
+     * <p>
      * Adds a new request to the outstanding requests list. Then send interested if we weren't. Then
      * send new requests if not choked. If nothing to request, send not interested if we were.
      *
@@ -1880,6 +1887,7 @@ class PeerState implements DataLoader {
     }
 
     /**
+     * <p>
      * Starts requesting first chunk of next piece. Returns true if something has been added to the
      * requests, false otherwise. Caller should synchronize.
      *
@@ -1946,7 +1954,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Whether we are interested in pieces from this peer.
+     * <p>Whether we are interested in pieces from this peer.
      *
      * @param interest true if interested
      */
@@ -1966,18 +1974,18 @@ class PeerState implements DataLoader {
         }
     }
 
-    /** Last time a choke message was sent. */
+    /** <p>Last time a choke message was sent. */
     private long lastChokeSendTime = 0;
 
     /**
-     * Minimum spacing between two choke-state messages to one peer, in millis. A peer that is
+     * <p>Minimum spacing between two choke-state messages to one peer, in millis. A peer that is
      * told it is unchoked and choked again inside a few hundred milliseconds learns nothing
      * useful from either.
      */
     private static final long CHOKE_SEND_SPACING_MS = 200;
 
     /**
-     * The choke state the wire has not been told about yet, or null when the wire and
+     * <p>The choke state the wire has not been told about yet, or null when the wire and
      * {@link #choking} agree. Set when the spacing guard below holds a message back, and
      * cleared when it goes out, so a suppressed decision is not lost - the next call for this
      * peer sends it once the spacing allows.
@@ -1985,7 +1993,7 @@ class PeerState implements DataLoader {
     private Boolean _chokeMsgPending;
 
     /**
-     * Whether we are choking the peer.
+     * <p>Whether we are choking the peer.
      *
      * @param choke true to choke, false to unchoke
      */
@@ -1994,7 +2002,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Whether we are choking the peer, with the clock the message spacing is judged against
+     * <p>Whether we are choking the peer, with the clock the message spacing is judged against
      * supplied, for the tests.
      *
      * @param choke true to choke, false to unchoke
@@ -2027,7 +2035,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Puts a choke-state change on the wire and records that the wire now agrees with us.
+     * <p>Puts a choke-state change on the wire and records that the wire now agrees with us.
      *
      * @param choke the state to announce
      * @param now the time the message goes out, in millis
@@ -2042,14 +2050,14 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Send a keepalive message to the peer.
+     * <p>Send a keepalive message to the peer.
      */
     void keepAlive() {
         out.sendAlive();
     }
 
     /**
-     * Retransmit outstanding requests if necessary.
+     * <p>Retransmit outstanding requests if necessary.
      *
      * Only call if !supportsFast()
      */
@@ -2060,7 +2068,7 @@ class PeerState implements DataLoader {
     }
 
     /**
-     * Debug string for the peer, or null.
+     * <p>Debug string for the peer, or null.
      *
      * @return string or null
      * @since 0.8.1

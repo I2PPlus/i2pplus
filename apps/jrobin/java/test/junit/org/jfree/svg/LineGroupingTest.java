@@ -10,7 +10,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the line-run grouping that collapses adjacent {@code <line>} elements into {@code <g>}
+ * <p>Tests the line-run grouping that collapses adjacent {@code <line>} elements into {@code <g>}
  * wrappers on the way out of {@code postProcessSvg}.
  *
  * <p>The grouping used to hand the whole run the first class it found and strip every line's own
@@ -27,11 +27,11 @@ import static org.junit.Assert.*;
  */
 public class LineGroupingTest {
 
-    /** A value-axis gridline, drawn with a class by the theme rewrite. */
+    /** <p>A value-axis gridline, drawn with a class by the theme rewrite. */
     private static final String GRIDLINE =
         "<line x1=\"63\" y1=\"31\" x2=\"1063\" y2=\"31\" class=\"dash major\" />";
 
-    /** The plot box's top and right edges: drawn in the grid colour, no class. */
+    /** <p>The plot box's top and right edges: drawn in the grid colour, no class. */
     private static final String BOUNDARY_V =
         "<line x1=\"1063\" y1=\"311\" x2=\"1063\" y2=\"31\""
         + " style=\"stroke:rgb(244,244,190);stroke-opacity:.12\"/>";
@@ -39,16 +39,16 @@ public class LineGroupingTest {
         "<line x1=\"63\" y1=\"31\" x2=\"1063\" y2=\"31\""
         + " style=\"stroke:rgb(244,244,190);stroke-opacity:.12\"/>";
 
-    /** The two axis container lines, already tagged by SVGGraphics2D.tagAxis(). */
+    /** <p>The two axis container lines, already tagged by SVGGraphics2D.tagAxis(). */
     private static final String AXIS_X =
         "<line x1=\"59\" y1=\"311\" x2=\"1067\" y2=\"311\" class=\"axis\" />";
     private static final String AXIS_Y =
         "<line x1=\"63\" y1=\"315\" x2=\"63\" y2=\"27\" class=\"axis\" />";
 
-    /** The live run, in the order the serialiser emitted it. */
+    /** <p>The live run, in the order the serialiser emitted it. */
     private static final String LIVE_RUN = GRIDLINE + BOUNDARY_V + BOUNDARY_H + AXIS_X + AXIS_Y;
 
-    /** The class each line in {@link #LIVE_RUN} must render with, in document order. */
+    /** <p>The class each line in {@link #LIVE_RUN} must render with, in document order. */
     private static final String[] LIVE_EXPECTED = {
         "dash major", null, null, "axis", "axis",
     };
@@ -59,7 +59,7 @@ public class LineGroupingTest {
     private static final Pattern OWN_CLASS = Pattern.compile("class=\"([^\"]+)\"");
 
     /**
-     * Walks the markup in document order and reports the class each line actually renders with:
+     * <p>Walks the markup in document order and reports the class each line actually renders with:
      * its own class if it still has one, otherwise the class of the group that encloses it.
      * A line that renders under a class it was not drawn with is exactly the defect.
      *
@@ -98,7 +98,7 @@ public class LineGroupingTest {
     }
 
     /**
-     * The live 1000x280 case: a classed gridline in front of the axis must not take the axis
+     * <p>The live 1000x280 case: a classed gridline in front of the axis must not take the axis
      * with it, and the unclassed plot-box edges must not be handed a class either.
      */
     @Test
@@ -108,7 +108,7 @@ public class LineGroupingTest {
                           LIVE_EXPECTED, effectiveClasses(out));
     }
 
-    /** The axis lines belong to the axis group, and to nothing else. */
+    /** <p>The axis lines belong to the axis group, and to nothing else. */
     @Test
     public void theAxisLinesEndUpInTheAxisGroup() {
         String axis = group(SVGGraphics2D.groupLineRun(LIVE_RUN), "axis");
@@ -119,7 +119,7 @@ public class LineGroupingTest {
         assertFalse("an unclassed line inherited the axis class", axis.contains("stroke-opacity"));
     }
 
-    /** The gridline keeps its own class, and only itself. */
+    /** <p>The gridline keeps its own class, and only itself. */
     @Test
     public void theGridlineKeepsItsOwnGroup() {
         String major = group(SVGGraphics2D.groupLineRun(LIVE_RUN), "dash major");
@@ -128,14 +128,14 @@ public class LineGroupingTest {
         assertFalse("the axis was folded into the gridline's group", major.contains("x1=\"59\""));
     }
 
-    /** An unclassed line is emitted exactly as it arrived: no wrapper, no borrowed class. */
+    /** <p>An unclassed line is emitted exactly as it arrived: no wrapper, no borrowed class. */
     @Test
     public void anUnclassedLineIsLeftAlone() {
         String out = SVGGraphics2D.groupLineRun(BOUNDARY_V + BOUNDARY_H);
         assertEquals(BOUNDARY_V + BOUNDARY_H, out);
     }
 
-    /** One class across the whole run still collapses to a single group. */
+    /** <p>One class across the whole run still collapses to a single group. */
     @Test
     public void aRunOfTheSameClassCollapsesToOneGroup() {
         String run = "<line x1=\"1\" y1=\"1\" x2=\"2\" y2=\"2\" class=\"dash minor\"/>"
@@ -145,7 +145,7 @@ public class LineGroupingTest {
                      + "<line x1=\"3\" y1=\"3\" x2=\"4\" y2=\"4\" /></g>", out);
     }
 
-    /** The order must not matter: axis first, gridline after, same result for both. */
+    /** <p>The order must not matter: axis first, gridline after, same result for both. */
     @Test
     public void theOutcomeDoesNotDependOnTheOrderInTheRun() {
         String reversed = AXIS_X + AXIS_Y + GRIDLINE;
@@ -153,7 +153,7 @@ public class LineGroupingTest {
                           effectiveClasses(SVGGraphics2D.groupLineRun(reversed)));
     }
 
-    /** Classes alternating inside one run split at every change rather than averaging. */
+    /** <p>Classes alternating inside one run split at every change rather than averaging. */
     @Test
     public void alternatingClassesSplitAtEveryChange() {
         String run = "<line x1=\"1\" class=\"dash major\"/>"

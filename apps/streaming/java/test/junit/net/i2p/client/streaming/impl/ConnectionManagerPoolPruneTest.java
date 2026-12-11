@@ -13,7 +13,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests for {@link ConnectionManager#pruneEmptyPoolBuckets} (LEAK-03). The
+ * <p>Tests for {@link ConnectionManager#pruneEmptyPoolBuckets} (LEAK-03). The
  * per-destination stream pool kept an (eventually empty) deque entry for every
  * destination it had ever pooled a connection to. A destination that went quiet
  * was never drained, so the map grew without bound. The sweep drops empty
@@ -30,7 +30,7 @@ public class ConnectionManagerPoolPruneTest {
         return Hash.create(data);
     }
 
-    /** Empty buckets are removed; a non-empty bucket is kept. */
+    /** <p>Empty buckets are removed; a non-empty bucket is kept. */
     @Test
     public void testRemovesEmptyKeepsNonEmpty() {
         Map<Hash, ConcurrentLinkedDeque<PooledConnectionStub>> pools = new ConcurrentHashMap<>();
@@ -47,7 +47,7 @@ public class ConnectionManagerPoolPruneTest {
         assertTrue("non-empty bucket must survive", pools.containsKey(live));
     }
 
-    /** An all-empty map is fully drained. */
+    /** <p>An all-empty map is fully drained. */
     @Test
     public void testAllEmptyDrained() {
         Map<Hash, ConcurrentLinkedDeque<PooledConnectionStub>> pools = new ConcurrentHashMap<>();
@@ -57,7 +57,7 @@ public class ConnectionManagerPoolPruneTest {
         assertTrue(pools.isEmpty());
     }
 
-    /** An empty map is a no-op. */
+    /** <p>An empty map is a no-op. */
     @Test
     public void testEmptyMap() {
         Map<Hash, ConcurrentLinkedDeque<PooledConnectionStub>> pools = new ConcurrentHashMap<>();
@@ -65,7 +65,7 @@ public class ConnectionManagerPoolPruneTest {
     }
 
     /**
-     * Stand-in element type: the prune only inspects deque emptiness, so the
+     * <p>Stand-in element type: the prune only inspects deque emptiness, so the
      * element value is irrelevant. The production signature uses the private
      * {@code PooledConnection}; the helper is generic over the element type so
      * the test can exercise it without constructing one.

@@ -1,45 +1,45 @@
 package com.southernstorm.noise.protocol;
 
 /**
- * Interface to a Diffie-Hellman algorithm for the Noise protocol.
+ * <p>Interface to a Diffie-Hellman algorithm for the Noise protocol.
  */
 public interface DHState extends Destroyable, Cloneable {
 
     /**
-     * Gets the Noise protocol name for this Diffie-Hellman algorithm.
+     * <p>Gets the Noise protocol name for this Diffie-Hellman algorithm.
      *
      * @return The algorithm name.
      */
     String getDHName();
 
     /**
-     * Gets the length of public keys for this algorithm.
+     * <p>Gets the length of public keys for this algorithm.
      *
      * @return The length of public keys in bytes.
      */
     int getPublicKeyLength();
 
     /**
-     * Gets the length of private keys for this algorithm.
+     * <p>Gets the length of private keys for this algorithm.
      *
      * @return The length of private keys in bytes.
      */
     int getPrivateKeyLength();
 
     /**
-     * Gets the length of shared keys for this algorithm.
+     * <p>Gets the length of shared keys for this algorithm.
      *
      * @return The length of shared keys in bytes.
      */
     int getSharedKeyLength();
 
     /**
-     * Generates a new random keypair.
+     * <p>Generates a new random keypair.
      */
     void generateKeyPair();
 
     /**
-     * Gets the public key associated with this object.
+     * <p>Gets the public key associated with this object.
      *
      * @param key The buffer to copy the public key to.
      * @param offset The first offset in the key buffer to copy to.
@@ -47,7 +47,7 @@ public interface DHState extends Destroyable, Cloneable {
     void getPublicKey(byte[] key, int offset);
 
     /**
-     * Sets the public key for this object.
+     * <p>Sets the public key for this object.
      *
      * @param key The buffer containing the public key.
      * @param offset The first offset in the buffer that contains the key.
@@ -58,7 +58,7 @@ public interface DHState extends Destroyable, Cloneable {
     void setPublicKey(byte[] key, int offset);
 
     /**
-     * Gets the private key associated with this object.
+     * <p>Gets the private key associated with this object.
      *
      * @param key The buffer to copy the private key to.
      * @param offset The first offset in the key buffer to copy to.
@@ -66,7 +66,7 @@ public interface DHState extends Destroyable, Cloneable {
     void getPrivateKey(byte[] key, int offset);
 
     /**
-     * Sets the private and public keys for this object.
+     * <p>Sets the private and public keys for this object.
      * I2P for efficiency, since setPrivateKey() calculates the public key
      * and overwrites it.
      * Does NOT check that the two keys match.
@@ -80,17 +80,17 @@ public interface DHState extends Destroyable, Cloneable {
     void setKeys(byte[] privkey, int privoffset, byte[] pubkey, int puboffset);
 
     /**
-     * Sets this object to the null public key and clears the private key.
+     * <p>Sets this object to the null public key and clears the private key.
      */
     void setToNullPublicKey();
 
     /**
-     * Clears the key pair.
+     * <p>Clears the key pair.
      */
     void clearKey();
 
     /**
-     * Determine if this object contains a public key.
+     * <p>Determine if this object contains a public key.
      *
      * @return Returns true if this object contains a public key,
      *         or false if the public key has not yet been set.
@@ -98,7 +98,7 @@ public interface DHState extends Destroyable, Cloneable {
     boolean hasPublicKey();
 
     /**
-     * Determine if this object contains a private key.
+     * <p>Determine if this object contains a private key.
      *
      * @return Returns true if this object contains a private key,
      *         or false if the private key has not yet been set.
@@ -106,7 +106,7 @@ public interface DHState extends Destroyable, Cloneable {
     boolean hasPrivateKey();
 
     /**
-     * Determine if the public key in this object is the special null value.
+     * <p>Determine if the public key in this object is the special null value.
      *
      * @return Returns true if the public key is the special null value,
      *         or false otherwise.
@@ -114,7 +114,7 @@ public interface DHState extends Destroyable, Cloneable {
     boolean isNullPublicKey();
 
     /**
-     * Determine if this object contains an optional encoded public key.
+     * <p>Determine if this object contains an optional encoded public key.
      *
      * @return Returns true if this object contains an encoded public key,
      *         or false if the public key has not yet been set.
@@ -124,7 +124,7 @@ public interface DHState extends Destroyable, Cloneable {
     boolean hasEncodedPublicKey();
 
     /**
-     * Gets the public key associated with this object.
+     * <p>Gets the public key associated with this object.
      *
      * @param key The buffer to copy the public key to.
      * @param offset The first offset in the key buffer to copy to.
@@ -134,7 +134,7 @@ public interface DHState extends Destroyable, Cloneable {
     void getEncodedPublicKey(byte[] key, int offset);
 
     /**
-     * Performs a Diffie-Hellman calculation with this object as the private key.
+     * <p>Performs a Diffie-Hellman calculation with this object as the private key.
      *
      * @param sharedKey Buffer to put the shared key into.
      * @param offset Offset of the first byte for the shared key.
@@ -146,7 +146,7 @@ public interface DHState extends Destroyable, Cloneable {
     void calculate(byte[] sharedKey, int offset, DHState publicDH);
 
     /**
-     * Copies the key values from another DH object of the same type.
+     * <p>Copies the key values from another DH object of the same type.
      *
      * @param other The other DH object to copy from
      *
@@ -156,7 +156,7 @@ public interface DHState extends Destroyable, Cloneable {
     void copyFrom(DHState other);
 
     /**
-     * I2P
+     * <p>I2P
      * @return a copy of this DH state holding the same key material
      * @throws CloneNotSupportedException if this DH state does not implement Cloneable
      * @since 0.9.44

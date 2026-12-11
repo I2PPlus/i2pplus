@@ -11,7 +11,7 @@ import org.junit.Test;
 import net.i2p.data.ByteArray;
 
 /**
- * Tests for how one shared {@link ByteCache} is sized. There is one cache per entry
+ * <p>Tests for how one shared {@link ByteCache} is sized. There is one cache per entry
  * size for the life of the JVM, and components ask for the same size with different
  * capacities - the streaming managers ask for 128 of 4 KB while every connection
  * handler asks for 32, and the handlers run once per stream. Resizing on every
@@ -30,14 +30,14 @@ import net.i2p.data.ByteArray;
 public class ByteCacheCapacityTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public ByteCacheCapacityTest() {}
 
     /**
-     * A smaller request leaves the shared pool alone. This is the regression: the
+     * <p>A smaller request leaves the shared pool alone. This is the regression: the
      * per-connection handlers ask for 32 of 4 KB while the managers ask for 128, so
      * shrinking here cut the pool on every stream that opened.
      */
@@ -55,7 +55,7 @@ public class ByteCacheCapacityTest {
     }
 
     /**
-     * A larger request grows the pool, and the extra room is available to every
+     * <p>A larger request grows the pool, and the extra room is available to every
      * caller of that size at once - the growth is not deferred to the next cache
      * creation, and buffers released past the old capacity are pooled rather than
      * discarded.
@@ -74,7 +74,7 @@ public class ByteCacheCapacityTest {
     }
 
     /**
-     * Growth is monotonic across callers: the pool ends at the largest capacity
+     * <p>Growth is monotonic across callers: the pool ends at the largest capacity
      * asked for, whichever order the requests arrive in, so no caller can be
      * starved by one that started later.
      */
@@ -92,7 +92,7 @@ public class ByteCacheCapacityTest {
     }
 
     /**
-     * A request far past the global byte budget is trimmed rather than trusted, so
+     * <p>A request far past the global byte budget is trimmed rather than trusted, so
      * one caller cannot size a shared pool in gigabytes. The trim keeps a usable
      * floor, and a zero entry size is raised to one byte so the request finds a
      * cache instead of dividing by zero.
@@ -111,7 +111,7 @@ public class ByteCacheCapacityTest {
     }
 
     /**
-     * A zero-entry request does not clear a pool that is already holding buffers,
+     * <p>A zero-entry request does not clear a pool that is already holding buffers,
      * the same last-caller-wins defect seen from the other side.
      */
     @Test
@@ -126,7 +126,7 @@ public class ByteCacheCapacityTest {
     }
 
     /**
-     * Makes and releases n buffers of one size.
+     * <p>Makes and releases n buffers of one size.
      *
      * @param cache the cache to hand the buffers back to
      * @param n how many buffers to make and release
@@ -145,7 +145,7 @@ public class ByteCacheCapacityTest {
     }
 
     /**
-     * Takes n buffers and counts how many are ones that were released earlier, so a
+     * <p>Takes n buffers and counts how many are ones that were released earlier, so a
      * pool that was shrunk or capped shows up as fewer reuses.
      *
      * @param cache the cache to take from

@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the coalesce skip counter, {@link Rate#getCoalesceSkips}.
+ * <p>Tests for the coalesce skip counter, {@link Rate#getCoalesceSkips}.
  *
  * <p>The skip path in {@link Rate#coalesce} is otherwise completely silent: no
  * log line, no exception, no counter. A rate stuck skipping stops feeding its
@@ -22,11 +22,11 @@ import static org.junit.Assert.*;
  */
 public class RateCoalesceSkipTest {
 
-    /** A period short enough that {@code period - SLACK} is negative, so every
+    /** <p>A period short enough that {@code period - SLACK} is negative, so every
      * coalesce is due immediately and none should ever be skipped. */
     private static final long ALWAYS_DUE_PERIOD = 1;
 
-    /** Just above the 2000ms slack, so the threshold is 100ms and both the skip
+    /** <p>Just above the 2000ms slack, so the threshold is 100ms and both the skip
      * and the coalesce branches are reachable within a test's patience. */
     private static final long NEAR_SLACK_PERIOD = 2100;
 
@@ -88,7 +88,7 @@ public class RateCoalesceSkipTest {
     }
 
     /**
-     * The extreme totals are computed during coalesce from the current period, so
+     * <p>The extreme totals are computed during coalesce from the current period, so
      * before any successful coalesce they are still zero. A skipped coalesce must
      * leave them untouched at zero and must not consume the current period that
      * the next successful coalesce will read.

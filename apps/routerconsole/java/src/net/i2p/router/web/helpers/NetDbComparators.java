@@ -15,24 +15,24 @@ import net.i2p.router.web.Messages;
 import net.i2p.util.Translate;
 
 /**
- * Comparators used when rendering the network database pages.
+ * <p>Comparators used when rendering the network database pages.
  *
  * @since 0.9.71+
  */
 final class NetDbComparators {
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private NetDbComparators() {}
 
     /**
-     * Comparator for LeaseSets, used in the leaseset listing.
+     * <p>Comparator for LeaseSets, used in the leaseset listing.
      * Prioritizes published, nicknamed, named, client, and meta leasesets.
      */
     static class LeaseSetComparator implements Comparator<LeaseSet> {
-        /** The router context used to look up lease and country data. */
+        /** <p>The router context used to look up lease and country data. */
         private final RouterContext _context;
 
         /**
-         * Create a comparator for the console's leaseset listing.
+         * <p>Create a comparator for the console's leaseset listing.
          *
          * @param ctx the router context
          */
@@ -67,18 +67,18 @@ final class NetDbComparators {
     }
 
     /**
-     * Comparator for LeaseSets sorted by hash distance from local router.
+     * <p>Comparator for LeaseSets sorted by hash distance from local router.
      * Used in debug/floodfill mode.
      * @since 0.7.14
      */
     static class LeaseSetRoutingKeyComparator implements Comparator<LeaseSet>, Serializable {
-        /** Pinned for serialized-form compatibility. */
+        /** <p>Pinned for serialized-form compatibility. */
         private static final long serialVersionUID = 1L;
-        /** The destination whose routing key entries are being ordered. */
+        /** <p>The destination whose routing key entries are being ordered. */
         private final transient Hash _us;
 
         /**
-         * Create a comparator ordering leases by their routing key entry.
+         * <p>Create a comparator ordering leases by their routing key entry.
          *
          * @param us the destination the keys belong to
          */
@@ -91,16 +91,16 @@ final class NetDbComparators {
     }
 
     /**
-     * Comparator for countries by translated name.
+     * <p>Comparator for countries by translated name.
      */
     static class CountryComparator implements Comparator<String> {
-        /** The router context used to read the display language. */
+        /** <p>The router context used to read the display language. */
         private final RouterContext _context;
-        /** Locale-sensitive collator, so country names sort in the user's language. */
+        /** <p>Locale-sensitive collator, so country names sort in the user's language. */
         private final Collator coll;
 
         /**
-         * Create a comparator ordering country names in the console's language.
+         * <p>Create a comparator ordering country names in the console's language.
          *
          * @param ctx the router context
          */
@@ -115,7 +115,7 @@ final class NetDbComparators {
         }
 
         /**
-         * Translates a country code for display.
+         * <p>Translates a country code for display.
          *
          * @param code the two-letter code
          * @return the name to show
@@ -126,15 +126,15 @@ final class NetDbComparators {
     }
 
     /**
-     * Comparator for router addresses by transport then host.
+     * <p>Comparator for router addresses by transport then host.
      * @since 0.9.38
      */
     static class RAComparator implements Comparator<RouterAddress>, Serializable {
-        /** Pinned for serialized-form compatibility. */
+        /** <p>Pinned for serialized-form compatibility. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * A stateless comparator, so a bare instance is enough: {@link #compare} reads
+         * <p>A stateless comparator, so a bare instance is enough: {@link #compare} reads
          * nothing but the two addresses it is handed.
          */
         RAComparator() {}

@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The two pure classifiers that decide whether a received payload block is worth
+ * <p>The two pure classifiers that decide whether a received payload block is worth
  * delivering to a callback at all.
  *
  * <p>Both decisions are made once, in the parser, so that every phase of the
@@ -23,14 +23,14 @@ import org.junit.Test;
 public class SSU2BlockFaultDecisionTest {
 
     /**
-     * Test case for the block classifiers. Nothing is held, so each case calls a
+     * <p>Test case for the block classifiers. Nothing is held, so each case calls a
      * static classifier directly.
      */
     public SSU2BlockFaultDecisionTest() {
     }
 
     /**
-     * An all-zeros IPv4 or IPv6 is a fault; a single bit set anywhere is a host
+     * <p>An all-zeros IPv4 or IPv6 is a fault; a single bit set anywhere is a host
      * again.
      */
     @Test
@@ -49,7 +49,7 @@ public class SSU2BlockFaultDecisionTest {
     }
 
     /**
-     * A port of zero, or a missing one, is a fault: there is no socket to send to.
+     * <p>A port of zero, or a missing one, is a fault: there is no socket to send to.
      */
     @Test
     public void testZeroPortIsAFault() {
@@ -63,7 +63,7 @@ public class SSU2BlockFaultDecisionTest {
     }
 
     /**
-     * The port is judged before the address, so an all-zeros endpoint reports the
+     * <p>The port is judged before the address, so an all-zeros endpoint reports the
      * port - the value that says the peer wrote nothing at all - rather than
      * reading as a host problem.
      */
@@ -74,7 +74,7 @@ public class SSU2BlockFaultDecisionTest {
     }
 
     /**
-     * A peer that named no host at all is not a fault here: an address reached
+     * <p>A peer that named no host at all is not a fault here: an address reached
      * through introducers carries no host, and that is a normal RouterAddress, not
      * a bad block.
      */
@@ -85,7 +85,7 @@ public class SSU2BlockFaultDecisionTest {
     }
 
     /**
-     * Routability is deliberately not judged: a peer behind carrier-grade NAT
+     * <p>Routability is deliberately not judged: a peer behind carrier-grade NAT
      * legitimately tells us a 100.64/10 address, and {@code i2np.allowLocal}
      * exists so a private address stays usable.
      */
@@ -98,7 +98,7 @@ public class SSU2BlockFaultDecisionTest {
     }
 
     /**
-     * Twelve option bytes is the floor the specification states; one less cannot be
+     * <p>Twelve option bytes is the floor the specification states; one less cannot be
      * read.
      */
     @Test
@@ -115,7 +115,7 @@ public class SSU2BlockFaultDecisionTest {
     }
 
     /**
-     * Every fault is reported in words, never as a bare number or an enum name:
+     * <p>Every fault is reported in words, never as a bare number or an enum name:
      * the log line is built from {@link PayloadFaultException.Fault#words()}, so a
      * member added without words would read as nothing to an operator.
      */
@@ -132,7 +132,7 @@ public class SSU2BlockFaultDecisionTest {
     }
 
     /**
-     * The exception carries the fault, says it in its message, and captures no
+     * <p>The exception carries the fault, says it in its message, and captures no
      * stack trace of its own - a peer can buy one of these per packet, and the
      * frames would be our own receive path.
      */

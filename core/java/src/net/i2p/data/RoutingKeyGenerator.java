@@ -11,7 +11,7 @@ package net.i2p.data;
 import net.i2p.I2PAppContext;
 
 /**
- * Interface for transforming a hash into the key under which it is stored in
+ * <p>Interface for transforming a hash into the key under which it is stored in
  * the network database (KBucketSet).
  * <p>What the interface defines:</p>
  * <ul>
@@ -38,14 +38,14 @@ import net.i2p.I2PAppContext;
  */
 public abstract class RoutingKeyGenerator {
     /**
-     * Constructor for implementations that map a hash to the key it is stored under.
+     * <p>Constructor for implementations that map a hash to the key it is stored under.
      */
 
     public RoutingKeyGenerator() {}
 
 
     /**
-     * Generator for this context.
+     * <p>Generator for this context.
      *
      * @return null in {@link I2PAppContext}; non-null in RouterContext.
      */
@@ -54,7 +54,7 @@ public abstract class RoutingKeyGenerator {
     }
 
     /**
-     * The version of the current (today's) mod data.
+     * <p>The version of the current (today's) mod data.
      * Use to determine if the routing key should be regenerated.
      *
      * @return the last changed
@@ -62,7 +62,7 @@ public abstract class RoutingKeyGenerator {
     public abstract long getLastChanged();
 
     /**
-     * Routing key for a key.
+     * <p>Routing key for a key.
      * <p>
      * The result depends on the mod data of the implementing generator, so
      * compare {@link #getLastChanged()} before reusing a previously derived key.

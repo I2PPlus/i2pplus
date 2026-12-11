@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * Tests for ClientAppConfig construction, fields, parsing, equals, and hashCode.
+ * <p>Tests for ClientAppConfig construction, fields, parsing, equals, and hashCode.
  */
 public class ClientAppConfigTest {
 

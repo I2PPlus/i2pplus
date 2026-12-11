@@ -34,60 +34,60 @@ import net.i2p.util.VersionComparator;
 import java.io.Serializable;
 
 /**
- * Keep track of inbound and outbound introductions.
+ * <p>Keep track of inbound and outbound introductions.
  * See http://i2p-projekt.i2p/spec/ssu2 for documentation.
  */
 class IntroductionManager {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the SSU introductions. */
+    /** <p>Logger for the SSU introductions. */
     private final Log _log;
-    /** The SSU transport we serve. */
+    /** <p>The SSU transport we serve. */
     private final UDPTransport _transport;
-    /** Builder for the SSU2 packets. */
+    /** <p>Builder for the SSU2 packets. */
     private final PacketBuilder2 _builder2;
-    /** Map of relay tag to Charlie PeerState that should receive the introduction (we are Bob). */
+    /** <p>Map of relay tag to Charlie PeerState that should receive the introduction (we are Bob). */
     private final Map<Long, PeerState> _outbound;
-    /** Map of relay tag to Bob PeerState who have given us introduction tags (we are Charlie). */
+    /** <p>Map of relay tag to Bob PeerState who have given us introduction tags (we are Charlie). */
     private final Map<Long, PeerState> _inbound;
-    /** Map of relay nonce to Alice PeerState who requested it. */
+    /** <p>Map of relay nonce to Alice PeerState who requested it. */
     private final ConcurrentHashMap<Long, PeerState2> _nonceToAlice;
-    /** Hole punch nonces recently sent. */
+    /** <p>Hole punch nonces recently sent. */
     private final Set<Long> _recentHolePunches;
-    /** When the hole punch set was last cleaned. */
+    /** <p>When the hole punch set was last cleaned. */
     private long _lastHolePunchClean;
     /**
-     * Relay nonces recently handled, for dropping a retransmitted relay request
+     * <p>Relay nonces recently handled, for dropping a retransmitted relay request
      * or response. Lock-free, so an introduction does not serialise behind every
      * other one on a shared map monitor.
      */
     private final RecentRelays _recentRelaysAsBob;
 
     /**
-     * Limit since we ping to keep the conn open.
+     * <p>Limit since we ping to keep the conn open.
      * @since 0.8.11
      */
     private static final int MAX_INBOUND = 100;
 
     /**
-     * This is enforced in {@link EstablishmentManager}.
+     * <p>This is enforced in {@link EstablishmentManager}.
      * @since 0.8.11
      */
     public static final int MAX_OUTBOUND = 200;
 
-    /** Time an introducer stays valid. */
+    /** <p>Time an introducer stays valid. */
     private static final long INTRODUCER_EXPIRATION = 80*60*1000L;
-    /** First version supporting IPv6 introducers. */
+    /** <p>First version supporting IPv6 introducers. */
     private static final String MIN_IPV6_INTRODUCER_VERSION = "0.9.50";
-    /** Maximum clock skew accepted in an introduction. */
+    /** <p>Maximum clock skew accepted in an introduction. */
     private static final long MAX_SKEW = 2*60*1000L;
-    /** Interval between hole punch cleanups. */
+    /** <p>Interval between hole punch cleanups. */
     private static final long PUNCH_CLEAN_TIME = 5*1000L;
-    /** Hole punches remembered at once. */
+    /** <p>Hole punches remembered at once. */
     private static final int MAX_PUNCHES = 20;
 
     /**
-     * Creates the introduction manager.
+     * <p>Creates the introduction manager.
      *
      * @param ctx the router context
      * @param transport the UDP transport it serves
@@ -106,7 +106,7 @@ class IntroductionManager {
     }
 
     /**
-     * Clear all introduction mappings.
+     * <p>Clear all introduction mappings.
      */
     public void reset() {
         _inbound.clear();
@@ -114,7 +114,7 @@ class IntroductionManager {
     }
 
     /**
-     * Register the peer's relay tags.
+     * <p>Register the peer's relay tags.
      *
      * @param peer the peer whose tags are being registered
      */
@@ -134,7 +134,7 @@ class IntroductionManager {
     }
 
     /**
-     * Unregister the peer's relay tags.
+     * <p>Unregister the peer's relay tags.
      *
      * @param peer the peer whose tags are being dropped
      */
@@ -150,7 +150,7 @@ class IntroductionManager {
     }
 
     /**
-     * Is this inbound tag currently valid,
+     * <p>Is this inbound tag currently valid,
      * i.e. is the peer still connected?
      *
      * @param tag the relay tag to look up
@@ -162,7 +162,7 @@ class IntroductionManager {
     }
 
     /**
-     * Grab a bunch of peers who are willing to be introducers for us that
+     * <p>Grab a bunch of peers who are willing to be introducers for us that
      * are locally known (duh) and have published their own SSU address (duh^2).
      * The picked peers have their info tacked on to the ssuOptions parameter for
      * use in the SSU RouterAddress.
@@ -340,7 +340,7 @@ class IntroductionManager {
     }
 
     /**
-     * For picking introducers.
+     * <p>For picking introducers.
      * Lowest uptime first, to reduce idle timeout and disconnect,
      * and ensure variety.
      *
@@ -348,7 +348,7 @@ class IntroductionManager {
      */
     private static class PeerStateComparator implements Comparator<PeerState>, Serializable {
 
-        /** Orders peers by how recently they were introduced. */
+        /** <p>Orders peers by how recently they were introduced. */
         private PeerStateComparator() {}
         public int compare(PeerState l, PeerState r) {
             long d = r.getKeyEstablishedTime() - l.getKeyEstablishedTime();
@@ -361,19 +361,19 @@ class IntroductionManager {
     }
 
     /**
-     * So we can sort them.
+     * <p>So we can sort them.
      * @since 0.9.18
      */
     private static class Introducer implements Comparable<Introducer> {
-        /** Session tag of the introduction. */
+        /** <p>Session tag of the introduction. */
         public final String stag;
-        /** Session key of the introduction. */
+        /** <p>Session key of the introduction. */
         public final String sexp;
-        /** Session hash of the introduction. */
+        /** <p>Session hash of the introduction. */
         public final String shash;
 
         /**
-         * SSU 2.
+         * <p>SSU 2.
          *
          * @param h the hash of the introducer router
          * @param tag the inbound introduction tag
@@ -411,7 +411,7 @@ class IntroductionManager {
     }
 
     /**
-     * Was part of {@link #pickInbound}, moved out so we can call it more often.
+     * <p>Was part of {@link #pickInbound}, moved out so we can call it more often.
      * @since 0.8.11
      */
     public void pingIntroducers() {
@@ -438,7 +438,7 @@ class IntroductionManager {
     }
 
     /**
-     * Not as elaborate as pickInbound() above.
+     * <p>Not as elaborate as pickInbound() above.
      * Just a quick check to see how many volunteers we know,
      * which the Transport uses to see if we need more.
      *
@@ -455,7 +455,7 @@ class IntroductionManager {
     }
 
     /**
-     * Combined IPv4 and IPv6.
+     * <p>Combined IPv4 and IPv6.
      *
      * @return number of peers we have volunteered to introduce
      * @since 0.9.3
@@ -465,7 +465,7 @@ class IntroductionManager {
     }
 
     /**
-     * We are Bob and we got this from Alice.
+     * <p>We are Bob and we got this from Alice.
      * Send Alice's RI and a RelayIntro to Charlie, or reject with a RelayResponse to Alice.
      * We should already have a session with Charlie and definitely with Alice.
      * <p>
@@ -619,7 +619,7 @@ class IntroductionManager {
     }
 
     /**
-     * Processes a relay introduction message received from another peer.
+     * <p>Processes a relay introduction message received from another peer.
      * <p>
      * This method is responsible for initiating a HolePunch to the specified
      * destination peer ('Alice') and preparing a RelayResponse to be sent back
@@ -678,7 +678,7 @@ class IntroductionManager {
     }
 
     /**
-     * Sends a relay reject when Bob is over the limit.
+     * <p>Sends a relay reject when Bob is over the limit.
      *
      * @param bob Bob's peer state
      * @param data the relay request data
@@ -702,7 +702,7 @@ class IntroductionManager {
     }
 
     /**
-     * We are Charlie and we got this from Bob.
+     * <p>We are Charlie and we got this from Bob.
      * Bob should have sent us the RI, but maybe it's in the block
      * after this, or maybe it's in a different packet.
      * Check for RI, if not found, return true to retry, unless retryCount is at the limit.
@@ -737,19 +737,19 @@ class IntroductionManager {
     }
 
     /**
-     * Wait for a relay request, then relay the RouterInfo.
+     * <p>Wait for a relay request, then relay the RouterInfo.
      *
      * @since 0.9.55
      */
     private class DelayIntro extends SimpleTimer2.TimedEvent {
-        /** Bob's peer state being relayed through. */
+        /** <p>Bob's peer state being relayed through. */
         private final PeerState2 bob;
-        /** Alice's router hash. */
+        /** <p>Alice's router hash. */
         private final Hash alice;
-        /** The relay request data. */
+        /** <p>The relay request data. */
         private final byte[] data;
         /**
-         * Relays sent for this request so far.
+         * <p>Relays sent for this request so far.
          * <p>One writer: only {@code timeReached()} reads or writes it, and the
          * event reschedules itself from inside that run, so two runs of one
          * instance never overlap and the increment cannot race itself. The
@@ -757,11 +757,11 @@ class IntroductionManager {
          * event may be handed to different threads.
          */
         private volatile int count;
-        /** Delay between relay retries, in ms. */
+        /** <p>Delay between relay retries, in ms. */
         private static final long DELAY = 50;
 
         /**
-         * Schedules a delayed introduction relay.
+         * <p>Schedules a delayed introduction relay.
          *
          * @param b Bob's peer state
          * @param a Alice's router hash
@@ -783,17 +783,17 @@ class IntroductionManager {
     }
 
     /**
-     * Simple fix for RI DSM getting there before RelayIntro.
+     * <p>Simple fix for RI DSM getting there before RelayIntro.
      * Most times not needed as the compressed RI will fit in the packet with the RelayIntro.
      * SSU2 only.
      * @since 0.9.57
      */
     private class DelaySend extends SimpleTimer2.TimedEvent {
-        /** The packet to send late. */
+        /** <p>The packet to send late. */
         private final UDPPacket pkt;
 
         /**
-         * Schedules a delayed packet send.
+         * <p>Schedules a delayed packet send.
          *
          * @param packet the packet to send
          * @param delay how long to wait
@@ -810,7 +810,7 @@ class IntroductionManager {
     }
 
     /**
-     * We are Charlie and we got this from Bob.
+     * <p>We are Charlie and we got this from Bob.
      * Send a HolePunch to Alice, who will soon be sending us a SessionRequest.
      * And send a RelayResponse to bob.
      * <p>
@@ -943,7 +943,7 @@ class IntroductionManager {
     }
 
     /**
-     * We are Bob and we got this from Charlie, OR
+     * <p>We are Bob and we got this from Charlie, OR
      * we are Alice and we got this from Bob.
      * <p>
      * If we are Bob, send to Alice.
@@ -1025,7 +1025,7 @@ class IntroductionManager {
     }
 
     /**
-     * We are Alice and we got this from Charlie.
+     * <p>We are Alice and we got this from Charlie.
      * Send a SessionRequest to Charlie, whether or not we got the Relay Response already.
      * <p>
      * SSU 2 only, out-of-session.
@@ -1040,7 +1040,7 @@ class IntroductionManager {
     }
 
     /**
-     * Address out of a RouterInfo. SSU2 only.
+     * <p>Address out of a RouterInfo. SSU2 only.
      *
      * @param ri the router info to take the address from
      * @param isIPv6 true to select an IPv6 address, false for IPv4
@@ -1055,7 +1055,7 @@ class IntroductionManager {
 
 
     /**
-     * Are IP and port valid?
+     * <p>Are IP and port valid?
      *
      * @param ip the address bytes to check
      * @param port the port to check
@@ -1073,7 +1073,7 @@ class IntroductionManager {
     }
 
     /**
-     * Loop and cleanup _nonceToAlice
+     * <p>Loop and cleanup _nonceToAlice
      * Called from EstablishmentManager doFailSafe() so we don't need a cleaner timer here.
      * @since 0.9.57
      */
@@ -1088,7 +1088,7 @@ class IntroductionManager {
     }
 
     /**
-     * The relay nonces handled recently, for dropping a retransmitted relay
+     * <p>The relay nonces handled recently, for dropping a retransmitted relay
      * request or response. This is anti-replay bookkeeping - the only questions
      * asked of it are "have we introduced this nonce already" and "remember
      * it" - not a cache whose values anyone reads back.
@@ -1112,23 +1112,23 @@ class IntroductionManager {
      * @since 0.9.72+
      */
     static final class RecentRelays {
-        /** Slots in the ring, a power of two so the write index is masked, not divided. */
+        /** <p>Slots in the ring, a power of two so the write index is masked, not divided. */
         static final int CAPACITY = 64;
-        /** Mask for the write index, one less than {@link #CAPACITY}. */
+        /** <p>Mask for the write index, one less than {@link #CAPACITY}. */
         private static final int MASK = CAPACITY - 1;
         /**
-         * Contents of a slot no nonce has ever occupied. A relay nonce is read
+         * <p>Contents of a slot no nonce has ever occupied. A relay nonce is read
          * out of a 4 byte unsigned field, so it is never negative and this can
          * not collide with one.
          */
         private static final long EMPTY = -1L;
-        /** The nonces, in the order they were recorded, oldest slot overwritten next. */
+        /** <p>The nonces, in the order they were recorded, oldest slot overwritten next. */
         private final AtomicLongArray _slots;
-        /** How many nonces have been recorded, masked by {@link #MASK} to index {@link #_slots}. */
+        /** <p>How many nonces have been recorded, masked by {@link #MASK} to index {@link #_slots}. */
         private final AtomicInteger _next;
 
         /**
-         * Create the ring with every slot empty.
+         * <p>Create the ring with every slot empty.
          */
         RecentRelays() {
             _slots = new AtomicLongArray(CAPACITY);
@@ -1139,7 +1139,7 @@ class IntroductionManager {
         }
 
         /**
-         * Has this nonce been recorded already? A read only, so asking does not
+         * <p>Has this nonce been recorded already? A read only, so asking does not
          * extend how long the nonce is remembered and a duplicate test is not
          * influenced by an earlier question about the same nonce.
          *
@@ -1158,7 +1158,7 @@ class IntroductionManager {
         }
 
         /**
-         * Report whether this nonce was a repeat, and remember it when it was
+         * <p>Report whether this nonce was a repeat, and remember it when it was
          * not, overwriting the oldest nonce recorded. Two callers that ask about
          * the same unseen nonce at the same instant may both be told it is new;
          * see the class documentation for why that is the safe way to race.

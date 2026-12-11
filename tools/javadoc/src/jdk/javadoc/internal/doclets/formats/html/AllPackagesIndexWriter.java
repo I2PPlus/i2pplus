@@ -38,12 +38,12 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Generate the file with list of all the packages in this run.
+ * <p>Generate the file with list of all the packages in this run.
  */
 public class AllPackagesIndexWriter extends HtmlDocletWriter {
 
     /**
-     * Construct AllPackagesIndexWriter object.
+     * <p>Construct AllPackagesIndexWriter object.
      *
      * @param configuration The current configuration
      */
@@ -52,7 +52,7 @@ public class AllPackagesIndexWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Print all the packages in the file.
+     * <p>Print all the packages in the file.
      */
     @Override
     public void buildPage() throws DocFileIOException {
@@ -72,7 +72,7 @@ var pHeading = HtmlTree.HEADING_TITLE(Headings.PAGE_TITLE_HEADING,
     }
 
     /**
-     * Add all the packages to the content.
+     * <p>Add all the packages to the content.
      *
      * @param target the content to which the links will be added
      */

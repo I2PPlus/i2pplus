@@ -7,7 +7,7 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Log;
 
 /**
- * Helper for tunnel status page rendering and form processing.
+ * <p>Helper for tunnel status page rendering and form processing.
  * Provides tunnel summary information, status display, and configuration
  * guidance for I2P tunnel management.
  *
@@ -15,12 +15,12 @@ import net.i2p.util.Log;
  */
 public class TunnelHelper extends HelperBase {
     /**
-     * Create the helper; the superclass constructor sets up the request context.
+     * <p>Create the helper; the superclass constructor sets up the request context.
      */
     public TunnelHelper() { /* nop */ }
 
     /**
-     * Write the tunnel status and guide HTML into the response.
+     * <p>Write the tunnel status and guide HTML into the response.
      *
      * @return the rendered tunnel status and guide, or an empty string when the
      *         rendering failed
@@ -45,7 +45,7 @@ public class TunnelHelper extends HelperBase {
     }
 
     /**
-     * Report whether the console is in advanced mode.
+     * <p>Report whether the console is in advanced mode.
      *
      * @return the value of the {@code routerconsole.advanced} property, which enables the
      * extra pages the full console shows
@@ -56,7 +56,7 @@ public class TunnelHelper extends HelperBase {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode of the
+     * <p>Render a single named element for the contentonly fragment mode of the
      * local tunnels page.
      *
      * @param id the element id

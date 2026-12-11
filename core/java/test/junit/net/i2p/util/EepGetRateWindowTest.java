@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What an eepget progress line reports for the transfer rate.
+ * <p>What an eepget progress line reports for the transfer rate.
  *
  * <p>Pins {@link EepGet.RateWindow}: the figure has to be the bytes delivered over
  * a trailing window of time, not an average of the rate of each progress line. The
@@ -19,20 +19,20 @@ import org.junit.Test;
  */
 public class EepGetRateWindowTest {
 
-    /** Bytes between progress lines at eepget's default mark and line size. */
+    /** <p>Bytes between progress lines at eepget's default mark and line size. */
     private static final long LINE = 40_960;
 
-    /** The window the readout is measured over, as the listener uses it. */
+    /** <p>The window the readout is measured over, as the listener uses it. */
     private static final long WINDOW = 15_000;
 
     /**
-     * Builds nothing; the window under test is a plain object holding two arrays.
+     * <p>Builds nothing; the window under test is a plain object holding two arrays.
      */
     public EepGetRateWindowTest() {
     }
 
     /**
-     * A bursty transfer reports its average, not its burst. Ten lines arrive 27 ms
+     * <p>A bursty transfer reports its average, not its burst. Ten lines arrive 27 ms
      * apart - 1.5 MB/s while it lasts - then the path waits 3.985 s for the next
      * window's worth, for an average of 103 KB/s.
      */
@@ -56,7 +56,7 @@ public class EepGetRateWindowTest {
     }
 
     /**
-     * The old estimator, kept here as the counter-example: averaging each line's
+     * <p>The old estimator, kept here as the counter-example: averaging each line's
      * rate over the same bursty run lands an order of magnitude high, because the
      * 27 ms lines count as much as the 3.5 s one.
      */
@@ -76,7 +76,7 @@ public class EepGetRateWindowTest {
     }
 
     /**
-     * An interval longer than the window still reports that interval, rather than
+     * <p>An interval longer than the window still reports that interval, rather than
      * nothing: a 21 s stall between two lines is 1.9 KB/s, and that is what the eta
      * beside it should be computed from.
      */
@@ -89,7 +89,7 @@ public class EepGetRateWindowTest {
     }
 
     /**
-     * The window does not reach further back than it is told to: a path that speeds
+     * <p>The window does not reach further back than it is told to: a path that speeds
      * up mid-fetch reports the new speed, not the average of both halves.
      */
     @Test
@@ -113,7 +113,7 @@ public class EepGetRateWindowTest {
                    + rate, rate > 900_000);
     }
 
-    /** One sample is not a rate; the caller falls back to the line it has. */
+    /** <p>One sample is not a rate; the caller falls back to the line it has. */
     @Test
     public void testOneSampleIsNotARate() {
         EepGet.RateWindow win = new EepGet.RateWindow();
@@ -125,7 +125,7 @@ public class EepGetRateWindowTest {
     }
 
     /**
-     * A fast path prints a progress line every few ms. Sampling every one of them
+     * <p>A fast path prints a progress line every few ms. Sampling every one of them
      * would leave the window holding only the last second of a bursty transfer, so
      * samples are taken on the clock and the byte deltas between them carry the rest.
      */
@@ -145,7 +145,7 @@ public class EepGetRateWindowTest {
     }
 
     /**
-     * A resume the server refused moves the byte counter backwards. Nothing measured
+     * <p>A resume the server refused moves the byte counter backwards. Nothing measured
      * before that is comparable with what comes after, so the window starts over
      * rather than reporting the discarded bytes as delivered in negative.
      */
@@ -161,7 +161,7 @@ public class EepGetRateWindowTest {
     }
 
     /**
-     * A fast path prints more lines than the ring holds, and the window is then the
+     * <p>A fast path prints more lines than the ring holds, and the window is then the
      * ring's span rather than the whole transfer: 1,000 lines at 27 ms apart still
      * reports the current speed.
      */
@@ -181,7 +181,7 @@ public class EepGetRateWindowTest {
     }
 
     /**
-     * A clock that does not move between two lines cannot make the rate infinite or
+     * <p>A clock that does not move between two lines cannot make the rate infinite or
      * negative: the span is what it is, and an unmeasurable span reports nothing.
      */
     @Test

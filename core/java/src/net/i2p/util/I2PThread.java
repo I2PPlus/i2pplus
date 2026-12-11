@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
- * Preferred over {@link Thread} for all router uses.
+ * <p>Preferred over {@link Thread} for all router uses.
  * For applications, {@link I2PAppThread} is preferred.
  * <p>
  * Provides the following features:
@@ -28,11 +28,11 @@ import java.util.concurrent.CopyOnWriteArraySet;
  */
 public class I2PThread extends Thread {
 
-    /** OOM listeners registered for every thread */
+    /** <p>OOM listeners registered for every thread */
     private static final Set<OOMEventListener> _listeners = new CopyOnWriteArraySet<>();
 
     /**
-     * I2PThread.
+     * <p>I2PThread.
      */
     public I2PThread() {
         super();
@@ -40,7 +40,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * I2PThread.
+     * <p>I2PThread.
      *
      * @param name the thread name shown in logs and thread dumps
      */
@@ -50,7 +50,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * I2PThread.
+     * <p>I2PThread.
      *
      * @param r the body the new thread runs
      */
@@ -60,7 +60,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * I2PThread.
+     * <p>I2PThread.
      *
      * @param r the body the new thread runs
      * @param name the thread name shown in logs and thread dumps
@@ -71,7 +71,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * I2PThread.
+     * <p>I2PThread.
      *
      * @param r the body the new thread runs
      * @param name the thread name shown in logs and thread dumps
@@ -84,7 +84,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * I2PThread.
+     * <p>I2PThread.
      *
      * @param g the thread group the new thread joins, which decides its default priority
      * @param r the body the new thread runs
@@ -95,7 +95,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * Create a named thread in the given group, at normal priority.
+     * <p>Create a named thread in the given group, at normal priority.
      *
      * @param group the thread group the new thread joins
      * @param r the body the new thread runs
@@ -108,7 +108,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * Overridden to provide useful info to users on OOM, and to prevent
+     * <p>Overridden to provide useful info to users on OOM, and to prevent
      * shutting down the whole JVM for what is most likely not a heap issue.
      * If the calling thread is an I2PThread an OOM would shut down the JVM.
      * Telling the user to increase the heap size may make the problem worse.
@@ -132,7 +132,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * Run the thread, catching and reporting OOM and other failures.
+     * <p>Run the thread, catching and reporting OOM and other failures.
      */
     @Override
     public void run() {
@@ -147,7 +147,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * Notify listeners that an OutOfMemoryError occurred.
+     * <p>Notify listeners that an OutOfMemoryError occurred.
      *
      * @param oom the error passed to every registered listener
      */
@@ -156,7 +156,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * Register a new component that wants notification of OOM events.
+     * <p>Register a new component that wants notification of OOM events.
      *
      * @param lsnr the listener to add, ignored if already registered
      */
@@ -165,7 +165,7 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * Unregister a component that wants notification of OOM events.
+     * <p>Unregister a component that wants notification of OOM events.
      *
      * @param lsnr the listener to drop, a no-op if it is not registered
      */
@@ -174,13 +174,13 @@ public class I2PThread extends Thread {
     }
 
     /**
-     * Listener for out-of-memory events.
+     * <p>Listener for out-of-memory events.
      *
      * @since 0.9.35
      */
     public interface OOMEventListener {
         /**
-         * Notify that an OutOfMemoryError occurred.
+         * <p>Notify that an OutOfMemoryError occurred.
          *
          * @param err the error the thread died of
          */

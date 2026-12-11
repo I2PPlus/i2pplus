@@ -5,7 +5,7 @@ import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
 /**
- * A basic iterator for a skip list.
+ * <p>A basic iterator for a skip list.
  * This is not a complete ListIterator, in particular, since the
  * skip list is a map and is therefore indexed by Comparable objects instead
  * of int's, nextIndex and previousIndex methods are not really relevant.
@@ -17,18 +17,18 @@ import java.util.NoSuchElementException;
  * @param <V> type of values returned by this iterator
  */
 public class SkipIterator<K extends Comparable<? super K>, V> implements ListIterator<V> {
-    /** The current span being iterated over. */
+    /** <p>The current span being iterated over. */
     protected SkipSpan<K, V> ss;
-    /** Current index position. */
+    /** <p>Current index position. */
     protected int index;
 
-    /** Constructor for subclass use. */
+    /** <p>Constructor for subclass use. */
     protected SkipIterator() {
         // Protected constructor for subclasses
     }
 
     /**
-     * Rejects a null span, then starts iterating at the given index.
+     * <p>Rejects a null span, then starts iterating at the given index.
      *
      * @param ss the span to iterate over
      * @param index the zero-based entry index to start iterating from
@@ -40,7 +40,7 @@ public class SkipIterator<K extends Comparable<? super K>, V> implements ListIte
     }
 
 /**
- * Whether more values follow.
+ * <p>Whether more values follow.
  *
  * @return whether next is present
  */
@@ -49,7 +49,7 @@ public boolean hasNext() {
     }
 
     /**
-     * Next value in the iteration.
+     * <p>Next value in the iteration.
      *
      * @return the next value, and advances the index
      * @throws NoSuchElementException if the iterator is past the last value
@@ -74,7 +74,7 @@ public boolean hasNext() {
     }
 
     /**
-     * The key. Does NOT advance the index.
+     * <p>The key. Does NOT advance the index.
      * @return the key for which the value will be returned in the subsequent call to {@link #next()}
      * @throws NoSuchElementException if the iterator is past the last key
      */
@@ -84,7 +84,7 @@ public boolean hasNext() {
     }
 
 /**
- * Whether a previous value exists.
+ * <p>Whether a previous value exists.
  *
  * @return whether previous is present
  */
@@ -93,7 +93,7 @@ public boolean hasPrevious() {
     }
 
     /**
-     * Previous value in the iteration.
+     * <p>Previous value in the iteration.
      *
      * @return the previous value, and decrements the index
      * @throws NoSuchElementException if the iterator is before the first value
@@ -110,16 +110,16 @@ public boolean hasPrevious() {
     }
 
     /**
-     * Not supported: the skip list is indexed by keys, not by position.
+     * <p>Not supported: the skip list is indexed by keys, not by position.
      */
     public void add(V o) { throw new UnsupportedOperationException(); }
-    /** Not supported. */
+    /** <p>Not supported. */
     public void remove() { throw new UnsupportedOperationException(); }
-    /** Not supported. */
+    /** <p>Not supported. */
     public void set(V o) { throw new UnsupportedOperationException(); }
-    /** Not supported. */
+    /** <p>Not supported. */
     public int nextIndex() { throw new UnsupportedOperationException(); }
-    /** Not supported. */
+    /** <p>Not supported. */
     public int previousIndex() { throw new UnsupportedOperationException(); }
 
 }

@@ -23,7 +23,7 @@ import org.eclipse.jetty.server.handler.ContextHandlerCollection;
 import org.eclipse.jetty.webapp.WebAppContext;
 
 /**
- * Add, start or stop a webapp.
+ * <p>Add, start or stop a webapp.
  * Add to the webapp classpath if specified in {@code webapps.config}.
  * <p>
  * Sadly, setting Class-Path in MANIFEST.MF doesn't work for jetty wars.
@@ -36,34 +36,34 @@ import org.eclipse.jetty.webapp.WebAppContext;
  */
 public class WebAppStarter {
 
-    /** All methods are static; the ctor exists only for javadoc. */
+    /** <p>All methods are static; the ctor exists only for javadoc. */
     public WebAppStarter() {}
 
-    /** The webapp file times, by name. */
+    /** <p>The webapp file times, by name. */
     private static final Map<String, Long> warModTimes = new ConcurrentHashMap<>();
-    /** Init parameters for webapps. */
+    /** <p>Init parameters for webapps. */
     static final Map<String, String> INIT_PARAMS = new HashMap<>(4);
-    /** Plugin name parameter. */
+    /** <p>Plugin name parameter. */
     static final String PARAM_PLUGIN_NAME = "net.i2p.router.web.WebAppStarter.PLUGIN_NAME";
 
-    /** Class checked for annotation support. */
+    /** <p>Class checked for annotation support. */
     private static final String CLASS_ANNOT = "org.eclipse.jetty.annotations.AnnotationConfiguration";
-    /** Class checked for lifecycle callbacks, from jetty-plus.jar. */
+    /** <p>Class checked for lifecycle callbacks, from jetty-plus.jar. */
     private static final String CLASS_ANNOT2 = "org.eclipse.jetty.plus.annotation.LifeCycleCallback";
-    /** Class checked for asm support, from asm.jar. */
+    /** <p>Class checked for asm support, from asm.jar. */
     private static final String CLASS_ANNOT3 = "org.objectweb.asm.Type";
-    /** Class checked for the run as annotation, from the annotations api jar. */
+    /** <p>Class checked for the run as annotation, from the annotations api jar. */
     private static final String CLASS_ANNOT4 = "javax.annotation.security.RunAs";
 
-    /** Class checked for the webxml configuration. */
+    /** <p>Class checked for the webxml configuration. */
     private static final String CLASS_CONFIG = "org.eclipse.jetty.webapp.JettyWebXmlConfiguration";
 
-    /** True when the annotation classes are present. */
+    /** <p>True when the annotation classes are present. */
     private static final boolean HAS_ANNOTATION_CLASSES;
-    /** The names of the built-in webapps. */
+    /** <p>The names of the built-in webapps. */
     private static final Set<String> BUILTINS = new HashSet<>(8);
 
-    /** The log for the webapp starter. */
+    /** <p>The log for the webapp starter. */
     private static Log _log;
     static {
         try { _log = ContextHelper.getContext(null).logManager().getLog(WebAppStarter.class); } catch (Throwable t) { /* no context during static init; _log stays null and the class continues without logging */ }
@@ -96,7 +96,7 @@ public class WebAppStarter {
 
 
     /**
-     * Adds and starts.
+     * <p>Adds and starts.
      * Prior to 0.9.28, was not guaranteed to throw on failure.
      * Not for {@code routerconsole.war}, it's started in RouterConsoleRunner.
      * Not for plugins, use 5-arg method.
@@ -116,7 +116,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Adds and starts.
+     * <p>Adds and starts.
      * Not for {@code routerconsole.war}, it's started in RouterConsoleRunner.
      * <p>
      * The appName will be registered with the PortMapper.
@@ -148,7 +148,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Add but don't start
+     * <p>Add but don't start
      * This is used only by {@link RouterConsoleRunner}, which adds all the webapps first
      * and then starts all at once.
      *
@@ -213,7 +213,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Choose the Jetty configuration classes, adding annotation scanning only when asked.
+     * <p>Choose the Jetty configuration classes, adding annotation scanning only when asked.
      * WebAppConfiguration is always added last so the console passwords are read.
      *
      * @param wac the context to configure
@@ -252,7 +252,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Stop it and remove the context.
+     * <p>Stop it and remove the context.
      * Throws just about anything, caller would be wise to catch Throwable
      * <p>
      * Warning, this will NOT work during shutdown, because
@@ -281,7 +281,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Stop it and remove the context.
+     * <p>Stop it and remove the context.
      * Throws just about anything, caller would be wise to catch Throwable.
      * @param ctx router context supplying the PortMapper
      * @param s the Jetty server holding the console contexts, so this also works
@@ -308,7 +308,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Determine if a webapp is running.
+     * <p>Determine if a webapp is running.
      * Warning, this will NOT work during shutdown, because
      * the console is already unregistered.
      * <p>
@@ -328,7 +328,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Determine if a webapp is running.
+     * <p>Determine if a webapp is running.
      * @param s the Jetty server holding the console contexts
      * @param appName context path, e.g. "i2psnark"
      * @return true if the context exists and has been started
@@ -342,7 +342,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Warning, this will NOT work during shutdown, because
+     * <p>Warning, this will NOT work during shutdown, because
      * the console is already unregistered.
      *
      * @param ctx router context used to locate the console server
@@ -357,7 +357,7 @@ public class WebAppStarter {
     }
 
     /**
-     * Find a webapp by name.
+     * <p>Find a webapp by name.
      * @param s the Jetty server holding the console contexts
      * @param appName context path, e.g. "i2psnark"
      * @return the context, or null if the console server or the webapp is not found
@@ -371,7 +371,7 @@ public class WebAppStarter {
     }
 
     /**
-     * The handler for the named webapp, if deployed.
+     * <p>The handler for the named webapp, if deployed.
      *
      * @param server the handler collection holding the deployed web apps
      * @param appName the web app name, matched against the context path /appName
@@ -394,7 +394,7 @@ public class WebAppStarter {
     }
 
     /**
-     * See comments in ConfigClientsHandler
+     * <p>See comments in ConfigClientsHandler
      * <p>
      * Warning, this will NOT work during shutdown, because
      * the console is already unregistered.
@@ -411,7 +411,7 @@ public class WebAppStarter {
     }
 
     /**
-     * The console's handler collection.
+     * <p>The console's handler collection.
      *
      * @param s the console server to search for the handler collection
      * @return the console server

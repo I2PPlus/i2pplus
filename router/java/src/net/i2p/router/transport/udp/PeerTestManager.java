@@ -33,7 +33,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Entry points are {@link #runTest} to start a new test as Alice,
+ * <p>Entry points are {@link #runTest} to start a new test as Alice,
  * and {@link #receiveTest} for all received test packets.
  * <p>
  * IPv6 info: All Alice-Bob and Alice-Charlie communication is via IPv4.
@@ -131,73 +131,73 @@ with either Bob or Charlie, but it is not required.</p>
 
  */
 class PeerTestManager {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for SSU peer tests. */
+    /** <p>Logger for SSU peer tests. */
     private final Log _log;
-    /** The SSU transport we test through. */
+    /** <p>The SSU transport we test through. */
     private final UDPTransport _transport;
-    /** Builder for SSU2 peer test packets. */
+    /** <p>Builder for SSU2 peer test packets. */
     private final PacketBuilder2 _packetBuilder2;
-    /** Map of Long(nonce) to PeerTestState for tests currently in progress (as Bob/Charlie). */
+    /** <p>Map of Long(nonce) to PeerTestState for tests currently in progress (as Bob/Charlie). */
     private final Map<Long, PeerTestState> _activeTests;
     /**
-     * Current test we are running (as Alice), or null.  Volatile: cleared by
+     * <p>Current test we are running (as Alice), or null.  Volatile: cleared by
      * {@link #testComplete()} on the UDP handle threads as well as set under the instance
      * lock by runTest(), and ContinueTimer reads it after dropping the lock.
      *
      * @since 0.9.71+
      */
     private volatile PeerTestState _currentTest;
-    /** True when the current test round is done. */
+    /** <p>True when the current test round is done. */
     private volatile boolean _currentTestComplete;
-    /** Test being run as Alice. */
+    /** <p>Test being run as Alice. */
     private final Queue<Long> _recentTests;
-    /** Throttles the rate of peer tests. */
+    /** <p>Throttles the rate of peer tests. */
     private final IPThrottler _throttle;
 
-    /** Relays allowed per test for Alice. */
+    /** <p>Relays allowed per test for Alice. */
     private static final int MAX_RELAYED_PER_TEST_ALICE = 9;
 
-    /** Longest we will keep track of a Charlie nonce for. */
+    /** <p>Longest we will keep track of a Charlie nonce for. */
     private static final int MAX_CHARLIE_LIFETIME = 15*1000;
-    /** Longest we will keep track of the test as Bob to forward the response from Charlie. */
+    /** <p>Longest we will keep track of the test as Bob to forward the response from Charlie. */
     private static final int MAX_BOB_LIFETIME = 10*1000;
 
-    /** Tests running as Bob/Charlie. */
+    /** <p>Tests running as Bob/Charlie. */
     private static final int MAX_ACTIVE_TESTS = 20;
-    /** Recent test records kept. */
+    /** <p>Recent test records kept. */
     private static final int MAX_RECENT_TESTS = 40;
 
-    /** For the throttler. */
+    /** <p>For the throttler. */
     private static final int MAX_PER_IP = 12;
-    /** Interval between throttle cleanups. */
+    /** <p>Interval between throttle cleanups. */
     private static final long THROTTLE_CLEAN_TIME = 10*60*1000L;
 
-    /** Initial timeout; ContinueTimer adds backoff. */
+    /** <p>Initial timeout; ContinueTimer adds backoff. */
     private static final int RESEND_TIMEOUT = 4*1000;
-    /** Longest a single peer test may take. */
+    /** <p>Longest a single peer test may take. */
     private static final int MAX_TEST_TIME = 20*1000;
-    /** Maximum clock skew accepted in a test. */
+    /** <p>Maximum clock skew accepted in a test. */
     private static final long MAX_SKEW = 2*60*1000L;
-    /** Largest possible peer test nonce. */
+    /** <p>Largest possible peer test nonce. */
     private static final long MAX_NONCE = (1L << 32) - 1L;
 
-    /** Marker IP for pending SSU2 introducers. */
+    /** <p>Marker IP for pending SSU2 introducers. */
     private static final InetAddress PENDING_IP;
     static {
         InetAddress p = null;
         try { p = InetAddress.getByName("0.0.0.1"); } catch (UnknownHostException uhe) { /* ignored */ }
         PENDING_IP = p;
     }
-    /** Marker port for pending SSU2 introducers. */
+    /** <p>Marker port for pending SSU2 introducers. */
     private static final int PENDING_PORT = 99999;
 
-    /** Whether the SSU2 symmetric NAT test runs. */
+    /** <p>Whether the SSU2 symmetric NAT test runs. */
     private static final boolean ENABLE_SSU2_SYMNAT_TEST = true;
 
     /**
-     * Per-thread ChaChaPoly scratch for decrypting out-of-session Peer Test
+     * <p>Per-thread ChaChaPoly scratch for decrypting out-of-session Peer Test
      * packets.  Every such packet uses the same static intro key and sets the
      * nonce from the packet number, so one instance per thread is safe.
      *
@@ -208,14 +208,14 @@ class PeerTestManager {
         protected ChaChaPolyCipherState initialValue() {return new ChaChaPolyCipherState();}
     };
 
-    /** Used to wipe the reused per-thread cipher's key schedule after use. @since 0.9.71+ */
+    /** <p>Used to wipe the reused per-thread cipher's key schedule after use. @since 0.9.71+ */
     private static final byte[] ZERO_INTRO_KEY = new byte[32];
 
-    /** How long a "no RouterInfo for this Peer Test" answer is reused. @since 0.9.71+. */
+    /** <p>How long a "no RouterInfo for this Peer Test" answer is reused. @since 0.9.71+. */
     private static final long TEST_RI_MISS_TTL = 250;
 
     /**
-     * Bytes a peer test message carries ahead of the address it declares: the
+     * <p>Bytes a peer test message carries ahead of the address it declares: the
      * version byte, the 4-byte nonce, the 4-byte time, and the address length.
      * Every read in {@link #receiveTest} before the address stays inside this.
      *
@@ -224,7 +224,7 @@ class PeerTestManager {
     static final int PEERTEST_HEADER_LENGTH = 10;
 
     /**
-     * The fewest bytes a peer test message must carry so that reading it cannot
+     * <p>The fewest bytes a peer test message must carry so that reading it cannot
      * run off the end, given the address length the message itself declares.
      * An out-of-session peer test is attacker-controlled, so the declared length
      * is a claim to check, not a fact to trust.
@@ -238,7 +238,7 @@ class PeerTestManager {
         return iplen == 0 ? PEERTEST_HEADER_LENGTH : PEERTEST_HEADER_LENGTH + iplen;
     }
     /**
-     * Last hash whose RouterInfo lookup missed, with the time it was recorded.
+     * <p>Last hash whose RouterInfo lookup missed, with the time it was recorded.
      * Both in one immutable holder: read as two separate volatiles a writer
      * landing between the reads could pair a hash with a foreign timestamp and
      * stretch or collapse the TTL.
@@ -246,12 +246,12 @@ class PeerTestManager {
      * @since 0.9.71+
      */
     private static final class RIMiss {
-        /** The router whose router info went missing. */
+        /** <p>The router whose router info went missing. */
         private final Hash hash;
-        /** When the miss was recorded. */
+        /** <p>When the miss was recorded. */
         private final long when;
         /**
-         * Records a missing router info.
+         * <p>Records a missing router info.
          *
          * @param hash the router hash
          * @param when the time of the miss
@@ -259,11 +259,11 @@ class PeerTestManager {
         RIMiss(Hash hash, long when) {this.hash = hash; this.when = when;}
     }
 
-    /** Single-entry negative cache for "no RouterInfo for this Peer Test". */
+    /** <p>Single-entry negative cache for "no RouterInfo for this Peer Test". */
     private volatile RIMiss _testRIMiss;
 
     /**
-     * Have seen peer tests (as Alice) get stuck (_currentTest != null)
+     * <p>Have seen peer tests (as Alice) get stuck (_currentTest != null)
      * so I've thrown some synchronizization on the methods;
      * don't know the root cause or whether this fixes it.
      *
@@ -282,7 +282,7 @@ class PeerTestManager {
     }
 
     /**
-     * The next few methods are for when we are Alice.
+     * <p>The next few methods are for when we are Alice.
      *
      * @param bob IPv4 only
      * @return true if we successfully started a test
@@ -361,14 +361,14 @@ class PeerTestManager {
     }
 
     /**
-     * SSU 1 or 2. We are Alice.
+     * <p>SSU 1 or 2. We are Alice.
      */
     private class ContinueTimer extends SimpleTimer2.TimedEvent {
-        /** The nonce of the current test. */
+        /** <p>The nonce of the current test. */
         private final long _nonce;
 
         /**
-         * Schedules itself.
+         * <p>Schedules itself.
          *
          * @param nonce the peer test to continue when the timer fires
          */
@@ -379,7 +379,7 @@ class PeerTestManager {
         }
 
         /**
-         * Decide what to do under the instance lock, then send outside it.
+         * <p>Decide what to do under the instance lock, then send outside it.
          * <p>
          * The decision reads and clears _currentTest, so it needs the lock. The
          * send builds a packet and can block, and holding the lock across that
@@ -457,18 +457,18 @@ class PeerTestManager {
         }
     }
 
-    /** No retransmit needed. @since 0.9.71+. */
+    /** <p>No retransmit needed. @since 0.9.71+. */
     static final int ACTION_NONE = 0;
-    /** Retransmit msg 1 to Bob. @since 0.9.71+. */
+    /** <p>Retransmit msg 1 to Bob. @since 0.9.71+. */
     static final int ACTION_SEND_BOB = 1;
-    /** Send msg 6 to Charlie. @since 0.9.71+. */
+    /** <p>Send msg 6 to Charlie. @since 0.9.71+. */
     static final int ACTION_SEND_CHARLIE = 2;
 
-    /** How long after msg 4 we may send msg 6 without having seen msg 5. @since 0.9.71+. */
+    /** <p>How long after msg 4 we may send msg 6 without having seen msg 5. @since 0.9.71+. */
     private static final long SYMNAT_GRACE = 5000;
 
     /**
-     * Which retransmit (if any) the ContinueTimer should make.  Pure decision
+     * <p>Which retransmit (if any) the ContinueTimer should make.  Pure decision
      * logic, with the test state passed in as scalars so it is testable without
      * a running test.
      *
@@ -523,7 +523,7 @@ class PeerTestManager {
     }
 
     /**
-     * Has the given test (which may be null) run past its time budget?
+     * <p>Has the given test (which may be null) run past its time budget?
      *
      * @param state the test being tracked, or null when no test is running
      * @return true if the test is null or expired
@@ -537,7 +537,7 @@ class PeerTestManager {
     }
 
     /**
-     * SSU 2. We are Alice.  Builds and enqueues msg 1.
+     * <p>SSU 2. We are Alice.  Builds and enqueues msg 1.
      * Packet construction can block, so this runs without the instance lock
      * (from ContinueTimer) and takes the state as a parameter.
      *
@@ -584,7 +584,7 @@ class PeerTestManager {
     }
 
     /**
-     * Message 6. SSU 2. We are Alice.
+     * <p>Message 6. SSU 2. We are Alice.
      * Packet construction can block, so this runs without the instance lock
      * (from ContinueTimer) and takes the state as a parameter.
      *
@@ -627,7 +627,7 @@ class PeerTestManager {
 
 
     /**
-     * Reset all state and call testComplete(). We are Alice.
+     * <p>Reset all state and call testComplete(). We are Alice.
      * <p>
      * call from a synchronized method.
      *
@@ -645,7 +645,7 @@ class PeerTestManager {
     }
 
     /**
-     * Evaluate the info we have and act accordingly, since the test has either timed out or
+     * <p>Evaluate the info we have and act accordingly, since the test has either timed out or
      * we have successfully received the second PeerTest from a Charlie.
      * <p>
      * call from a synchronized method
@@ -701,7 +701,7 @@ class PeerTestManager {
     private void testComplete() {testComplete(_currentTest);}
 
     /**
-     * Complete the given test.
+     * <p>Complete the given test.
      * <p>The test is passed in rather than re-read from {@link #_currentTest},
      * so a caller that decided to complete a specific test cannot end up
      * completing its successor: {@link ContinueTimer#timeReached} releases the
@@ -808,7 +808,7 @@ class PeerTestManager {
     }
 
     /**
-     * Depending upon the status, fire off different events
+     * <p>Depending upon the status, fire off different events
      * (using received port/ip/etc as necessary).
      *
      * @param status the test outcome to report to the transport
@@ -821,7 +821,7 @@ class PeerTestManager {
     }
 
     /**
-     * Entry point for all out-of-session packets, messages 5-7 only.
+     * <p>Entry point for all out-of-session packets, messages 5-7 only.
      * <p>
      * SSU 2 only.
      * <p>
@@ -869,7 +869,7 @@ class PeerTestManager {
     }
 
     /**
-     * Entry point for all in-session incoming packets.
+     * <p>Entry point for all in-session incoming packets.
      * <p>
      * SSU 2 only.
      * <p>
@@ -895,7 +895,7 @@ class PeerTestManager {
     }
 
     /**
-     * Status 0 only, Msg 2 and 4 only, SSU 2 only.
+     * <p>Status 0 only, Msg 2 and 4 only, SSU 2 only.
      * Bob should have sent us the RI, but maybe it's in the block
      * after this, or maybe it's in a different packet.
      * Check for RI, if not found, return true to retry, unless retryCount is at the limit.
@@ -927,7 +927,7 @@ class PeerTestManager {
     }
 
     /**
-     * Look up the RouterInfo a Peer Test message refers to, with a short
+     * <p>Look up the RouterInfo a Peer Test message refers to, with a short
      * negative cache.
      * <p>
      * DelayTest retries on a 50ms doubling backoff, so a miss would otherwise be
@@ -950,22 +950,22 @@ class PeerTestManager {
     }
 
     /**
-     * Wait for RI.
+     * <p>Wait for RI.
      * @since 0.9.55
      */
     private class DelayTest extends SimpleTimer2.TimedEvent {
-        /** The host the relay request came from. */
+        /** <p>The host the relay request came from. */
         private final RemoteHostId from;
-        /** The peer state of the requester. */
+        /** <p>The peer state of the requester. */
         private final PeerState2 fromPeer;
-        /** The message type being relayed. */
+        /** <p>The message type being relayed. */
         private final int msg;
-        /** The target peer's hash. */
+        /** <p>The target peer's hash. */
         private final Hash hash;
-        /** The relayed payload. */
+        /** <p>The relayed payload. */
         private final byte[] data;
         /**
-         * Relays already sent for this request.
+         * <p>Relays already sent for this request.
          * <p>One writer: only {@code timeReached()} reads or writes it, and the
          * event reschedules itself from inside that run, so two runs of one
          * instance never overlap and the increment cannot race itself. The
@@ -973,11 +973,11 @@ class PeerTestManager {
          * event may be handed to different threads.
          */
         private volatile int count;
-        /** Delay between relay retries. */
+        /** <p>Delay between relay retries. */
         private static final long DELAY = 50;
 
         /**
-         * Schedules itself.
+         * <p>Schedules itself.
          *
          * @param f remote host id of the sender
          * @param fp peer state of the sender
@@ -1003,14 +1003,14 @@ class PeerTestManager {
     }
 
     /**
-     * Not a protocol code: what this router records when a PeerTest message
+     * <p>Not a protocol code: what this router records when a PeerTest message
      * carries no status at all, so that a missing status is not reported as an
      * accepted test.
      */
     static final int STATUS_NONE = 999;
 
     /**
-     * A PeerTest status in words for the log, keeping the raw byte beside them
+     * <p>A PeerTest status in words for the log, keeping the raw byte beside them
      * for grepping.
      *
      * @param status the status from the message, or {@link #STATUS_NONE} when the
@@ -1025,6 +1025,7 @@ class PeerTestManager {
     }
 
     /**
+     * <p>
      * Called from above for in-session 1-4 or the PTCallback via processPayload() for out-of-session 5-7
      * <p>
      * SSU 2 only.
@@ -1983,7 +1984,7 @@ class PeerTestManager {
     }
 
     /**
-     * Send reject to Alice. We are Bob. SSU2 only.
+     * <p>Send reject to Alice. We are Bob. SSU2 only.
      *
      * @param reason reject reason code to send
      * @param data received peer test data echoed in the reject
@@ -1998,7 +1999,7 @@ class PeerTestManager {
     }
 
     /**
-     * Get an address out of a RI. SSU2 only.
+     * <p>Get an address out of a RI. SSU2 only.
      *
      * @param ri the router info to pick an address from
      * @param isIPv6 true to look for IPv6 addresses, false for IPv4
@@ -2011,7 +2012,7 @@ class PeerTestManager {
     }
 
     /**
-     * Get an address out of a list of addresses. SSU2 only.
+     * <p>Get an address out of a list of addresses. SSU2 only.
      *
      * @param addrs the list of addresses
      * @param isIPv6 whether to look for IPv6 addresses
@@ -2048,7 +2049,7 @@ class PeerTestManager {
     }
 
     /**
-     * Get an intro key out of an address. SSU2 only.
+     * <p>Get an intro key out of an address. SSU2 only.
      *
      * @param ra the router address
      * @return the intro key or null
@@ -2071,15 +2072,15 @@ class PeerTestManager {
     }
 
     /**
-     * For when we are Bob or Charlie: SSU 1 Bob/Charlie and SSU 2 Bob
+     * <p>For when we are Bob or Charlie: SSU 1 Bob/Charlie and SSU 2 Bob
      * forget about charlie's nonce after a short while.
      */
     private class RemoveTest extends SimpleTimer2.TimedEvent {
-        /** The nonce the reply must carry. */
+        /** <p>The nonce the reply must carry. */
         private final Long _nonce;
 
         /**
-         * Schedules itself.
+         * <p>Schedules itself.
          *
          * @param nonce the test whose nonce should be forgotten
          * @param delay ms to wait before expiring the test
@@ -2091,7 +2092,7 @@ class PeerTestManager {
         }
 
         /**
-         * Expire the test. A code is not sent to Alice when Charlie never
+         * <p>Expire the test. A code is not sent to Alice when Charlie never
          * answered: the test is simply dropped, and Alice's own test timeout
          * decides the outcome.
          */
@@ -2101,18 +2102,18 @@ class PeerTestManager {
     }
 
     /**
-     * SSU 2 Charlie only.
+     * <p>SSU 2 Charlie only.
      * Retransmit msg 5 if necessary, and then
      * forget about charlie's nonce after a short while.
      *
      * @since 0.9.57
      */
     private class CharlieTimer extends SimpleTimer2.TimedEvent {
-        /** The nonce the failure reply must carry. */
+        /** <p>The nonce the failure reply must carry. */
         private final Long _nonce;
 
         /**
-         * Schedules itself.
+         * <p>Schedules itself.
          *
          * @param nonce the peer test to retransmit for when the timer fires
          */
@@ -2158,7 +2159,7 @@ class PeerTestManager {
     }
 
     /**
-     * Send RI and Peer Test. SSU2 only. We are Bob.
+     * <p>Send RI and Peer Test. SSU2 only. We are Bob.
      * <p>
      * Msg 2 Bob to Charlie with Alice's RI
      * Msg 4 Bob to Alice with Charlie's RI.
@@ -2221,16 +2222,16 @@ class PeerTestManager {
     }
 
     /**
-     * Simple fix for RI getting there before PeerTest.
+     * <p>Simple fix for RI getting there before PeerTest.
      * SSU2 only. We are Bob, for delaying msg sent after RI to Alice or Charlie.
      * @since 0.9.57
      */
     private class DelaySend extends SimpleTimer2.TimedEvent {
-        /** The packet to send late. */
+        /** <p>The packet to send late. */
         private final UDPPacket pkt;
 
         /**
-         * Schedules a delayed packet send.
+         * <p>Schedules a delayed packet send.
          *
          * @param packet the packet to send
          * @param delay how long to wait
@@ -2247,13 +2248,13 @@ class PeerTestManager {
     }
 
     /**
-     * This is only for out-of-session messages 5-7,
+     * <p>This is only for out-of-session messages 5-7,
      * where most blocks are not allowed.
      *
      * @since 0.9.54
      */
     /**
-     * The bare cause from a netdb store rejection, stripped of the
+     * <p>The bare cause from a netdb store rejection, stripped of the
      * "Invalid NetDbStore attempt" wrapper, capability flags and router ID.
      *
      * @param iae the rejection from the netdb
@@ -2273,19 +2274,19 @@ class PeerTestManager {
         return reason;
     }
 
-    /** Collects the payloads of one peer test reply. */
+    /** <p>Collects the payloads of one peer test reply. */
     private class PTCallback implements SSU2Payload.PayloadCallback {
-        /** The host the reply came from. */
+        /** <p>The host the reply came from. */
         private final RemoteHostId _from;
-        /** When the reply arrived. */
+        /** <p>When the reply arrived. */
         public long _timeReceived;
-        /** Alice's IP as seen by the peer. */
+        /** <p>Alice's IP as seen by the peer. */
         public byte[] _aliceIP;
-        /** Alice's port as seen by the peer. */
+        /** <p>Alice's port as seen by the peer. */
         public int _alicePort;
 
         /**
-         * Prepares to collect one peer test reply.
+         * <p>Prepares to collect one peer test reply.
          *
          * @param from the host the reply comes from
          */

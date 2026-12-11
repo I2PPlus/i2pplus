@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * Tests for ChaCha20 stream cipher.
+ * <p>Tests for ChaCha20 stream cipher.
  * Includes RFC 7539 Section 2.3.2 known-answer test vectors.
  */
 public class ChaCha20Test {

@@ -29,52 +29,52 @@ import net.i2p.util.SystemVersion;
 
 import java.nio.charset.StandardCharsets;
 /**
- * This servlet generates QR code images.
+ * <p>This servlet generates QR code images.
  *
  * @since 0.9.25
  */
 public class QRServlet extends HttpServlet {
 
     /**
-     * A servlet with no init parameters applied yet; the container calls init()
+     * <p>A servlet with no init parameters applied yet; the container calls init()
      * before the first request, so construction alone configures nothing.
      */
     public QRServlet() {}
 
-    /** The serialization version of the servlet. */
+    /** <p>The serialization version of the servlet. */
     private static final long serialVersionUID = -3507466186902317988L;
-    /** Init parameter naming the image version. */
+    /** <p>Init parameter naming the image version. */
     private static final String INIT_PARAM_VERSION = "version";
-    /** Init parameter naming the cache provider class. */
+    /** <p>Init parameter naming the cache provider class. */
     private static final String INIT_PARAM_CACHE_PROVIDER = "cacheProvider";
-    /** Request parameter for the identicon size. */
+    /** <p>Request parameter for the identicon size. */
     private static final String PARAM_IDENTICON_SIZE_SHORT = "s";
-    /** Request parameter for the identicon code. */
+    /** <p>Request parameter for the identicon code. */
     private static final String PARAM_IDENTICON_CODE_SHORT = "c";
-    /** Request parameter for the identicon text. */
+    /** <p>Request parameter for the identicon text. */
     private static final String PARAM_IDENTICON_TEXT_SHORT = "t";
-    /** Request parameter for the image format. */
+    /** <p>Request parameter for the image format. */
     private static final String PARAM_FORMAT = "fmt";
-    /** Image format name the writer is asked for. */
+    /** <p>Image format name the writer is asked for. */
     private static final String IDENTICON_IMAGE_FORMAT = "PNG";
-    /** Mime type of the identicon raster image. */
+    /** <p>Mime type of the identicon raster image. */
     private static final String IDENTICON_IMAGE_MIMETYPE = "image/png";
-    /** Mime type of the identicon SVG image. */
+    /** <p>Mime type of the identicon SVG image. */
     private static final String IDENTICON_SVG_MIMETYPE = "image/svg+xml";
-    /** Default time before an identicon expires. */
+    /** <p>Default time before an identicon expires. */
     private static final long DEFAULT_IDENTICON_EXPIRES_IN_MILLIS = 24 * 60 * (long) 60 * 1000;
-    /** Font used when the request names none. */
+    /** <p>Font used when the request names none. */
     private static final String DEFAULT_FONT_NAME = SystemVersion.isWindows() ?
                                                     "Lucida Sans Typewriter" : Font.MONOSPACED;
-    /** Bumped when the rendered output format changes. */
+    /** <p>Bumped when the rendered output format changes. */
     private int version = 1;
-    /** Cache of rendered identicons, keyed by seed. */
+    /** <p>Cache of rendered identicons, keyed by seed. */
     private IdenticonCache cache;
-    /** How long a rendered identicon stays in the cache. */
+    /** <p>How long a rendered identicon stays in the cache. */
     private long identiconExpiresInMillis = DEFAULT_IDENTICON_EXPIRES_IN_MILLIS;
 
     /**
-     * Check if client accepts SVG.
+     * <p>Check if client accepts SVG.
      *
      * @param req the request whose Accept header is inspected
      * @return true if the Accept header mentions image/svg+xml
@@ -85,7 +85,7 @@ public class QRServlet extends HttpServlet {
     }
 
     /**
-     * Convert QR BitMatrix to SVG markup.
+     * <p>Convert QR BitMatrix to SVG markup.
      *
      * @param matrix the QR code modules to render
      * @param text the label to draw under the QR code, may be null
@@ -133,7 +133,7 @@ public class QRServlet extends HttpServlet {
     }
 
     /**
-     * Append SVG path data for QR modules.
+     * <p>Append SVG path data for QR modules.
      *
      * @param sb the buffer the path data is appended to
      * @param matrix the QR code modules to scan
@@ -170,7 +170,7 @@ public class QRServlet extends HttpServlet {
     }
 
     /**
-     * Escape XML special characters. Delegates to {@link Escapes#xml}.
+     * <p>Escape XML special characters. Delegates to {@link Escapes#xml}.
      *
      * @param s the text to escape
      * @return s with &amp;, &lt;, &gt;, a double quote and an apostrophe
@@ -181,7 +181,7 @@ public class QRServlet extends HttpServlet {
     }
 
     /**
-     * Load configuration from servlet initialization parameters.
+     * <p>Load configuration from servlet initialization parameters.
      */
     @Override
     public void init(ServletConfig cfg) throws ServletException {
@@ -212,7 +212,7 @@ public class QRServlet extends HttpServlet {
     }
 
     /**
-     * Handle GET request: generate QR code image or SVG.
+     * <p>Handle GET request: generate QR code image or SVG.
      */
     @Override
     protected void doGet(HttpServletRequest request,

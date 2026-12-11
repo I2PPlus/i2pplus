@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * An external class to handle complex processing of update files,
+ * <p>An external class to handle complex processing of update files,
  * where necessary instead of simply copying i2pupdate.zip to the config dir.
  *
  * @since 0.9.51
@@ -12,7 +12,7 @@ import java.io.IOException;
 public interface UpdatePostProcessor {
 
     /**
-     * Notify the post-processor that an update has been downloaded and verified.
+     * <p>Notify the post-processor that an update has been downloaded and verified.
      * The version will be higher than the currently-installed version.
      * <p>This method MUST immediately postprocess, copy, or rename the file, which
      * will be located in the temporary directory.

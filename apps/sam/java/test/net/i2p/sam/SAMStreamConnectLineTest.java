@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link SAMv3StreamSession#connectFailureLine}, the one line
+ * <p>Unit tests for {@link SAMv3StreamSession#connectFailureLine}, the one line
  * written for a failed STREAM CONNECT.
  * <p>
  * The line used to be two: the catch block logged the exception and
@@ -20,14 +20,14 @@ import static org.junit.Assert.*;
 public class SAMStreamConnectLineTest {
 
     /**
-     * The reason a real failed proxy connect carried on a live router -
+     * <p>The reason a real failed proxy connect carried on a live router -
      * {@code NoRouteToHostException} from a streaming connect whose SYN was never
      * acknowledged. Long enough to be the interesting case for line length.
      */
     private static final String TIMEOUT_REASON = "Connection timed out: SYN not acknowledged";
 
     /**
-     * A failed connect names the destination, the reason and the SAM result code
+     * <p>A failed connect names the destination, the reason and the SAM result code
      * the client was handed, in that order, on one line.
      */
     @Test
@@ -38,7 +38,7 @@ public class SAMStreamConnectLineTest {
     }
 
     /**
-     * The destination is the one bracketed value on the line - a 6-character
+     * <p>The destination is the one bracketed value on the line - a 6-character
      * base64 router hash, the only form the console log linkifier turns into a
      * link.
      */
@@ -53,7 +53,7 @@ public class SAMStreamConnectLineTest {
     }
 
     /**
-     * The exception's own class name is not written: the message says what
+     * <p>The exception's own class name is not written: the message says what
      * happened, and {@code java.net.NoRouteToHostException:} adds a package in
      * front of the reason without adding a fact.
      */
@@ -67,7 +67,7 @@ public class SAMStreamConnectLineTest {
     }
 
     /**
-     * An exception with no message still gets a reason - its simple class name -
+     * <p>An exception with no message still gets a reason - its simple class name -
      * rather than the word {@code null} where the reason belongs.
      */
     @Test
@@ -77,7 +77,7 @@ public class SAMStreamConnectLineTest {
     }
 
     /**
-     * An empty message is the same as no message.
+     * <p>An empty message is the same as no message.
      */
     @Test
     public void testEmptyMessageFallsBackToTheClass() {
@@ -87,7 +87,7 @@ public class SAMStreamConnectLineTest {
     }
 
     /**
-     * A typical failure fits the house limit for an emitted log line.
+     * <p>A typical failure fits the house limit for an emitted log line.
      */
     @Test
     public void testTypicalLineFitsOneLine() {
@@ -96,7 +96,7 @@ public class SAMStreamConnectLineTest {
     }
 
     /**
-     * The line under test, with the destination the real caller always supplies.
+     * <p>The line under test, with the destination the real caller always supplies.
      *
      * @param status the SAM result code sent to the client
      * @param e the failure being reported
@@ -107,7 +107,7 @@ public class SAMStreamConnectLineTest {
     }
 
     /**
-     * Stand-in for a checked exception whose simple name is used as the reason.
+     * <p>Stand-in for a checked exception whose simple name is used as the reason.
      */
     private static class ConnectExceptionLike extends IOException {
         private static final long serialVersionUID = 1L;

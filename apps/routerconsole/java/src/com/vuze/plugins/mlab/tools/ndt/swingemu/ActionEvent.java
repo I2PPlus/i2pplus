@@ -9,14 +9,14 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Simple action event class for swing emulation.
+ * <p>Simple action event class for swing emulation.
  * Provides basic event functionality.
  */
 public class
 ActionEvent
 {
 	/**
-	 * Gets the source of this action event.
+	 * <p>Gets the source of this action event.
 	 * @return a new Object as the source
 	 */
 	public Object
@@ -25,7 +25,7 @@ ActionEvent
 		return( new Object());
 	}
 
-	/** Creates an action event with no command. */
+	/** <p>Creates an action event with no command. */
 	public ActionEvent() {
 	}
 }

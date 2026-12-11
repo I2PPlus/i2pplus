@@ -6,25 +6,25 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.web.Messages;
 
 /**
- * Renders router capability strings as HTML links, identically for the NetDb
+ * <p>Renders router capability strings as HTML links, identically for the NetDb
  * and Sybil views.
  *
  * @since 0.9.70+
  */
 class CapabilitiesRenderer {
     /**
-     * Constructor. The letter-to-HTML tables are static and built in the
+     * <p>Constructor. The letter-to-HTML tables are static and built in the
      * static initializer, so an instance carries no state of its own.
      */
     CapabilitiesRenderer() {}
 
-    /** Link HTML for the capability letters used by both views. */
+    /** <p>Link HTML for the capability letters used by both views. */
     static final Map<Character, String> CAP_REPLACEMENTS;
 
-    /** CAP_REPLACEMENTS plus the letters only the Sybil view links. */
+    /** <p>CAP_REPLACEMENTS plus the letters only the Sybil view links. */
     static final Map<Character, String> SYBIL_REPLACEMENTS;
 
-    /** Tier link letters, in the order they are suffixed. */
+    /** <p>Tier link letters, in the order they are suffixed. */
     static final char[] TIER_LINK_LETTERS = { 'K', 'L', 'M', 'N', 'O', 'P', 'X' };
 
     static {
@@ -46,7 +46,7 @@ class CapabilitiesRenderer {
     }
 
     /**
-     * Replaces each capability letter with its link HTML, leaving unknown
+     * <p>Replaces each capability letter with its link HTML, leaving unknown
      * letters as-is.
      *
      * @param caps the raw capability string
@@ -65,16 +65,16 @@ class CapabilitiesRenderer {
         return buf.toString();
     }
 
-    /** Tier state letters {@link #applyTierState} is built for, indexed by tier. */
+    /** <p>Tier state letters {@link #applyTierState} is built for, indexed by tier. */
     private static final char[] TIER_LETTERS = { 'D', 'E', 'G' };
-    /** Reachability suffix letters, indexed by suffix (0 is "no suffix"). */
+    /** <p>Reachability suffix letters, indexed by suffix (0 is "no suffix"). */
     private static final char[] SUFFIX_LETTERS = { '\0', 'R', 'U' };
-    /** {@code class=tier} rewritten to {@code class="tier is<letter>"}, indexed by tier. */
+    /** <p>{@code class=tier} rewritten to {@code class="tier is<letter>"}, indexed by tier. */
     private static final String[] TIER_CLASS_REPLACEMENTS;
-    /** Link openers rewritten to carry {@code <suffix><tier>}, indexed by suffix then tier. */
+    /** <p>Link openers rewritten to carry {@code <suffix><tier>}, indexed by suffix then tier. */
     private static final String[][] SUFFIXED_OPENERS;
     /**
-     * Tier link openers rewritten to carry {@code <suffix><tier>}, indexed by
+     * <p>Tier link openers rewritten to carry {@code <suffix><tier>}, indexed by
      * suffix, then tier, then as interleaved {needle, replacement} pairs over
      * {@link #TIER_LINK_LETTERS}.
      */
@@ -105,7 +105,7 @@ class CapabilitiesRenderer {
     }
 
     /**
-     * Index of a tier letter in {@link #TIER_LETTERS}.
+     * <p>Index of a tier letter in {@link #TIER_LETTERS}.
      *
      * @param tier the tier letter, or 0 for none
      * @return the index, or -1 for an unrecognized letter
@@ -119,7 +119,7 @@ class CapabilitiesRenderer {
     }
 
     /**
-     * Index of a reachability suffix in {@link #SUFFIX_LETTERS}.
+     * <p>Index of a reachability suffix in {@link #SUFFIX_LETTERS}.
      *
      * @param suffix the suffix letter, or 0 for none
      * @return the index, or -1 for an unrecognized letter
@@ -133,7 +133,7 @@ class CapabilitiesRenderer {
     }
 
 /**
- * Applies the router tier state to linkified caps: removes the bare tier
+ * <p>Applies the router tier state to linkified caps: removes the bare tier
  * letter, marks the tier class, and appends the reachability suffix to
  * the capability links. Every replacement string is pre-built in
  * {@link #TIER_CLASS_REPLACEMENTS}, {@link #SUFFIXED_OPENERS} and
@@ -167,7 +167,7 @@ class CapabilitiesRenderer {
     }
 
 /**
- * Tier-state rewrite for letters outside the pre-built tables. Not reachable
+ * <p>Tier-state rewrite for letters outside the pre-built tables. Not reachable
  * from the console, which only passes D, E or G with an optional R or U; kept
  * so an unexpected letter degrades to the original behaviour rather than
  * being dropped.
@@ -195,7 +195,7 @@ class CapabilitiesRenderer {
     }
 
     /**
-     * Tooltip suffix shared by all capability links.
+     * <p>Tooltip suffix shared by all capability links.
      *
      * @param ctx the router context for translation
      * @return the tooltip suffix

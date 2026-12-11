@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.io.PipedOutputStream;
 
 /**
- * Helper for TimeoutPipedInputStream.
+ * <p>Helper for TimeoutPipedInputStream.
  * There isn't any timeout implemented here.
  * <p>
  * To support {@link net.i2p.util.InternalSocket#setSoTimeout}.
@@ -15,11 +15,11 @@ import java.io.PipedOutputStream;
  */
 class TimeoutPipedOutputStream extends PipedOutputStream {
 
-    /** The stream that receives the bytes written here. */
+    /** <p>The stream that receives the bytes written here. */
     private final TimeoutPipedInputStream sink;
 
     /**
-     * Connects this stream to the timeout-aware pipe that will read it.
+     * <p>Connects this stream to the timeout-aware pipe that will read it.
      * @param snk the pipe to feed, which also gets notified when this stream closes
      * @throws IOException if the sink is already connected to another output stream
      */
@@ -29,7 +29,7 @@ class TimeoutPipedOutputStream extends PipedOutputStream {
     }
 
     /**
-     * Overridden only so we can tell snk.
+     * <p>Overridden only so we can tell snk.
      * We have to do this because TPIS can't get to pkg private receivedLast() in super.
      */
     @Override

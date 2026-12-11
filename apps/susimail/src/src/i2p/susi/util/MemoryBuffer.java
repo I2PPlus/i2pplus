@@ -7,29 +7,29 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Buffer implementation backed by a byte array.
+ * <p>Buffer implementation backed by a byte array.
  * Suitable for small amounts of data only.
  *
  * @since 0.9.34
  */
 public class MemoryBuffer implements Buffer {
 
-	/** Buffer collecting the bytes written. */
+	/** <p>Buffer collecting the bytes written. */
 	private ByteArrayOutputStream _baos;
-	/** The bytes read back, filled in when the buffer closes. */
+	/** <p>The bytes read back, filled in when the buffer closes. */
 	private byte[] content;
-	/** Initial buffer size, in bytes. */
+	/** <p>Initial buffer size, in bytes. */
 	private final int _size;
 	
 	/**
-	 * Create a MemoryBuffer with default initial capacity.
+	 * <p>Create a MemoryBuffer with default initial capacity.
 	 */
 	public MemoryBuffer() {
 		this(4096);
 	}
 
 	/**
-	 * Create a MemoryBuffer with specified initial capacity.
+	 * <p>Create a MemoryBuffer with specified initial capacity.
 	 *
 	 * @param size the initial capacity in bytes
 	 */
@@ -38,7 +38,7 @@ public class MemoryBuffer implements Buffer {
 	}
 
 	/**
-	 * Get an InputStream for the buffered data.
+	 * <p>Get an InputStream for the buffered data.
 	 *
 	 * @return a stream over the buffered bytes, positioned at the start
 	 * @throws IOException if no data has been written
@@ -51,7 +51,7 @@ public class MemoryBuffer implements Buffer {
 	}
 
 	/**
-	 * Get an OutputStream for writing data to this buffer.
+	 * <p>Get an OutputStream for writing data to this buffer.
 	 *
 	 * @return new or existing ByteArrayOutputStream
 	 */
@@ -66,7 +66,7 @@ public class MemoryBuffer implements Buffer {
 	public void readComplete(boolean success) { /* no-op */ }
 
 	/**
-	 * Finalize the write. If successful, the data is stored.
+	 * <p>Finalize the write. If successful, the data is stored.
 	 * If not, the data is discarded.
 	 *
 	 * @param success if true, stores the data; if false, discards it
@@ -82,7 +82,7 @@ public class MemoryBuffer implements Buffer {
 	}
 
 	/**
-	 * Get the current size of data in this buffer.
+	 * <p>Get the current size of data in this buffer.
 	 *
 	 * @return the size in bytes
 	 */
@@ -96,7 +96,7 @@ public class MemoryBuffer implements Buffer {
 	}
 
 	/**
-	 * Current write position in the array.
+	 * <p>Current write position in the array.
 	 *
 	 * @return 0 always
 	 */
@@ -105,7 +105,7 @@ public class MemoryBuffer implements Buffer {
 	}
 
 	/**
-	 * Get the buffered content after writeComplete(true).
+	 * <p>Get the buffered content after writeComplete(true).
 	 *
 	 * @return content bytes if writeComplete(true) was called, otherwise null
 	 */

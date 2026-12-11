@@ -91,7 +91,7 @@ public interface DocletElement extends Element {
     }
 
     /**
-     * Returns the anchoring package element, in the case of a
+     * <p>Returns the anchoring package element, in the case of a
      * module element, this is the module's unnamed package.
      *
      * @return the anchor element.
@@ -99,20 +99,20 @@ public interface DocletElement extends Element {
     PackageElement getPackageElement();
 
     /**
-     * Returns the file object associated with this special
+     * <p>Returns the file object associated with this special
      * element such as {@code overview.html}, {@code doc-files/foo.html}.
      * @return the file object
      */
     FileObject getFileObject();
 
     /**
-     * Returns the subkind of this element.
+     * <p>Returns the subkind of this element.
      * @return a subkind
      */
     Kind getSubKind();
 
     /**
-     * Subkind enums that this element supports.
+     * <p>Subkind enums that this element supports.
      */
     enum Kind {
         OVERVIEW, DOCFILE;

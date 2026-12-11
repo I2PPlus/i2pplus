@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The ratchet's one-message session tag: the eight bytes that identify a single
+ * <p>The ratchet's one-message session tag: the eight bytes that identify a single
  * ratchet message, built from a long or from a byte array, compared by value,
  * and named in a log by a fingerprint rather than by the whole tag.
  *
@@ -14,13 +14,13 @@ import org.junit.Test;
 public class RatchetSessionTagTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      */
     public RatchetSessionTagTest() {}
 
     /**
-     * A tag built from a long keeps that long, and the byte array derived from it
+     * <p>A tag built from a long keeps that long, and the byte array derived from it
      * is the same eight bytes in big-endian order.
      */
     @Test
@@ -31,7 +31,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Zero is a valid tag value, not a sentinel for "no tag".
+     * <p>Zero is a valid tag value, not a sentinel for "no tag".
      */
     @Test
     public void testLongConstructorZero() {
@@ -40,7 +40,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * A negative long is kept whole - the tag is the full eight bits, and the
+     * <p>A negative long is kept whole - the tag is the full eight bits, and the
      * sign of the long carries no meaning.
      */
     @Test
@@ -51,7 +51,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * A tag built from a byte array returns those same bytes.
+     * <p>A tag built from a byte array returns those same bytes.
      */
     @Test
     public void testByteArrayConstructor() {
@@ -62,7 +62,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Eight zero bytes are the tag zero, not a missing tag.
+     * <p>Eight zero bytes are the tag zero, not a missing tag.
      */
     @Test
     public void testByteArrayConstructorZero() {
@@ -72,7 +72,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * A longer array is read as its first eight bytes - the tag is always eight
+     * <p>A longer array is read as its first eight bytes - the tag is always eight
      * bytes long, whatever the caller passed in.
      */
     @Test
@@ -86,7 +86,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Seven bytes cannot be a tag, so the constructor refuses them.
+     * <p>Seven bytes cannot be a tag, so the constructor refuses them.
      */
     @Test(expected = IllegalArgumentException.class)
     public void testByteArrayConstructorTooShort() {
@@ -95,7 +95,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * An empty array cannot be a tag either.
+     * <p>An empty array cannot be a tag either.
      */
     @Test(expected = IllegalArgumentException.class)
     public void testByteArrayConstructorEmpty() {
@@ -103,7 +103,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * The bytes handed back are the tag's eight bytes in big-endian order, so a
+     * <p>The bytes handed back are the tag's eight bytes in big-endian order, so a
      * peer reading the wire sees the same order we built the tag from.
      */
     @Test
@@ -117,7 +117,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * The length is always eight bytes, the same as the {@code LENGTH} constant
+     * <p>The length is always eight bytes, the same as the {@code LENGTH} constant
      * callers size their buffers from.
      */
     @Test
@@ -128,7 +128,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * The Base 64 of a tag is twelve characters ending in padding - eight bytes
+     * <p>The Base 64 of a tag is twelve characters ending in padding - eight bytes
      * is not a multiple of three, so one '=' is always there.
      */
     @Test
@@ -141,7 +141,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Two tags over the same long encode the same way, so a tag a peer echoes
+     * <p>Two tags over the same long encode the same way, so a tag a peer echoes
      * back matches the one we sent.
      */
     @Test
@@ -153,7 +153,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * The object's own form names the class, which is what a debug dump of a tag
+     * <p>The object's own form names the class, which is what a debug dump of a tag
      * set prints.
      */
     @Test
@@ -165,7 +165,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * The log form is eight characters of the Base 64 with no brackets: the tag
+     * <p>The log form is eight characters of the Base 64 with no brackets: the tag
      * is the symmetric key of one message, so all twelve characters of it put a
      * live key in a log anyone with console access can read, and a bracketed
      * eight characters is the shape the console log viewer links as a lease set.
@@ -182,7 +182,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Two different tags name themselves differently, so a reader can tell a
+     * <p>Two different tags name themselves differently, so a reader can tell a
      * replayed tag from a fresh one.
      */
     @Test
@@ -192,7 +192,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Tags are equal by value, not by identity - a tag copied out of a received
+     * <p>Tags are equal by value, not by identity - a tag copied out of a received
      * message has to match the one in our tag set.
      */
     @Test
@@ -203,7 +203,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * A tag equals itself, the reflexive half of the equals contract the tag sets
+     * <p>A tag equals itself, the reflexive half of the equals contract the tag sets
      * rely on when they search by key.
      */
     @Test
@@ -213,7 +213,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * A tag one greater is not equal - the whole eight bytes decide equality, so
+     * <p>A tag one greater is not equal - the whole eight bytes decide equality, so
      * a replayed tag one off is rejected.
      */
     @Test
@@ -224,7 +224,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * A tag is never equal to null, so a tag set's lookups cannot match a
+     * <p>A tag is never equal to null, so a tag set's lookups cannot match a
      * missing tag.
      */
     @Test
@@ -234,7 +234,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * A tag is not equal to an unrelated type, however similar it looks.
+     * <p>A tag is not equal to an unrelated type, however similar it looks.
      */
     @Test
     public void testNotEqualsDifferentType() {
@@ -243,7 +243,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Equal tags hash alike, which is what lets a tag be a key in the tag sets'
+     * <p>Equal tags hash alike, which is what lets a tag be a key in the tag sets'
      * maps and binary-searched arrays.
      */
     @Test
@@ -254,7 +254,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * The hash is computed once and stays put, so a tag can sit in a map without
+     * <p>The hash is computed once and stays put, so a tag can sit in a map without
      * being lost when the map is next searched.
      */
     @Test
@@ -266,7 +266,7 @@ public class RatchetSessionTagTest {
     }
 
     /**
-     * Bytes go in and come back unchanged, including the high bit - a tag is
+     * <p>Bytes go in and come back unchanged, including the high bit - a tag is
      * eight opaque bytes, not a signed number.
      */
     @Test

@@ -52,16 +52,16 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * A taglet that represents the {@code @param} tag.
+ * <p>A taglet that represents the {@code @param} tag.
  */
 public class ParamTaglet extends BaseTaglet implements InheritableTaglet {
 
     public enum ParamKind {
-        /** Parameter of an executable element. */
+        /** <p>Parameter of an executable element. */
         PARAMETER,
-        /** State components of a record. */
+        /** <p>State components of a record. */
         RECORD_COMPONENT,
-        /** Type parameters of an executable element or type element. */
+        /** <p>Type parameters of an executable element or type element. */
         TYPE_PARAMETER
     }
 
@@ -113,7 +113,7 @@ public class ParamTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Given a list of parameter elements, returns a name-position map.
+     * <p>Given a list of parameter elements, returns a name-position map.
      * @param params the list of parameters from a type or an executable member
      * @return a name-position map
      */
@@ -151,17 +151,17 @@ public class ParamTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns a {@code Content} representation of a list of {@code ParamTree}
+     * <p>Returns a {@code Content} representation of a list of {@code ParamTree}
      * of the specified kind.
      *
-     * <p> This method correlates a {@code ParamTree} with a parameter
+     * <p>This method correlates a {@code ParamTree} with a parameter
      * {@code Element} by name. Once it's done, a particular {@code ParamTree}
      * is addressed by the position (index) of the correlated {@code Element}
      * in the list of parameter elements. This is needed for documentation
      * inheritance because the corresponding parameters in the inheritance
      * hierarchy may be named differently.
      *
-     * <p> This method warns about {@code @param} tags that do not map to
+     * <p>This method warns about {@code @param} tags that do not map to
      * parameter elements and param tags that are duplicated. </p>
      *
      * @param kind the kind of <em>all</em> parameters in the lists
@@ -232,7 +232,7 @@ public class ParamTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Tries to inherit documentation for a specific parameter (element).
+     * <p>Tries to inherit documentation for a specific parameter (element).
      * If unsuccessful, the returned content is empty.
      */
     private Content getInheritedTagletOutput(ParamKind kind,
@@ -299,7 +299,7 @@ public class ParamTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Converts an individual {@code ParamTree} to {@code Content}, which is
+     * <p>Converts an individual {@code ParamTree} to {@code Content}, which is
      * prepended with the header if the parameter is first in the list.
      */
     private Content convertParam(Element e,

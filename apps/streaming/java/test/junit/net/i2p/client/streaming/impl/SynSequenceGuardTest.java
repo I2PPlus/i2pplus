@@ -13,7 +13,7 @@ import net.i2p.data.SigningPublicKey;
 import org.junit.Test;
 
 /**
- * The line reported when an inbound SYN is dropped for carrying a sequence
+ * <p>The line reported when an inbound SYN is dropped for carrying a sequence
  * number other than zero.
  * <p>
  * The streaming spec fixes a SYN's sequence number at zero, and both ingress
@@ -28,18 +28,18 @@ import org.junit.Test;
 public class SynSequenceGuardTest {
 
     /**
-     * The formatting cases. Each one calls the formatter directly, so the
+     * <p>The formatting cases. Each one calls the formatter directly, so the
      * instance holds no state and needs no session or router.
      *
      * @since 0.9.72+
      */
     public SynSequenceGuardTest() {}
 
-    /** The sequence number used by the cases that supply one. */
+    /** <p>The sequence number used by the cases that supply one. */
     private static final long SEQ = 7;
 
     /**
-     * A structurally valid destination, so its hash can be calculated the way the
+     * <p>A structurally valid destination, so its hash can be calculated the way the
      * log line does it.
      *
      * @return a destination with an ElGamal and a DSA key, non-null
@@ -57,7 +57,7 @@ public class SynSequenceGuardTest {
     }
 
     /**
-     * The line names the drop, the reason, the sequence number that broke the
+     * <p>The line names the drop, the reason, the sequence number that broke the
      * rule, and the peer that sent it - bracketed and eight characters, which is
      * the only form the console linkifier turns into a destination link.
      *
@@ -77,7 +77,7 @@ public class SynSequenceGuardTest {
     }
 
     /**
-     * A SYN with no source option gets no peer segment, and no dangling separator
+     * <p>A SYN with no source option gets no peer segment, and no dangling separator
      * where the segment would have been.
      */
     @Test
@@ -89,7 +89,7 @@ public class SynSequenceGuardTest {
     }
 
     /**
-     * The line is one line, and short enough for the console log page - the
+     * <p>The line is one line, and short enough for the console log page - the
      * house limit for an emitted line is 100 characters.
      *
      * @throws Exception if the fixture destination's keys cannot be generated
@@ -102,7 +102,7 @@ public class SynSequenceGuardTest {
     }
 
     /**
-     * The whole line is pinned, because it is the grep term for this class of
+     * <p>The whole line is pinned, because it is the grep term for this class of
      * drop and both ingress paths emit exactly this text.
      */
     @Test

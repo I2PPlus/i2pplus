@@ -1,5 +1,5 @@
 /**
- * EdDSA-Java by str4d.
+ * <p>EdDSA-Java by str4d.
  *
  * To the extent possible under law, the person who associated CC0 with
  * EdDSA-Java has waived all copyright and related or neighboring rights
@@ -20,7 +20,7 @@ import org.hamcrest.core.IsEqual;
 import org.junit.Test;
 
 /**
- * Self-check of the MathUtils test helpers themselves: neutral-element
+ * <p>Self-check of the MathUtils test helpers themselves: neutral-element
  * addition, representation conversions, and scalar multiply by zero.
  * Originally a @Test inside MathUtils, which the *Test scan never ran.
  */

@@ -11,7 +11,7 @@
 package org.minidns.dnslabel;
 
 /**
- * A LDH (<b>L</b>etters, <b>D</b>igits, <b>H</b>yphen) label, which is the
+ * <p>A LDH (<b>L</b>etters, <b>D</b>igits, <b>H</b>yphen) label, which is the
  * classical label form.
  * <p>
  * Note that it is a common misconception that LDH labels can not start with a
@@ -49,7 +49,7 @@ package org.minidns.dnslabel;
 public abstract class LdhLabel extends DnsLabel {
 
     /**
-     * Creates a new LdhLabel
+     * <p>Creates a new LdhLabel
      *
      * @param label the label string
      */
@@ -58,7 +58,7 @@ public abstract class LdhLabel extends DnsLabel {
     }
 
     /**
-     * Determine if the given label is an LDH (letters, digits, hyphen) label.
+     * <p>Determine if the given label is an LDH (letters, digits, hyphen) label.
      *
      * @param label the label to check
      * @return true if the label is an LDH label
@@ -76,7 +76,7 @@ public abstract class LdhLabel extends DnsLabel {
     }
 
     /**
-     * Creates an LdhLabel from internal representation
+     * <p>Creates an LdhLabel from internal representation
      *
      * @param label the internal label string
      * @return the LdhLabel instance

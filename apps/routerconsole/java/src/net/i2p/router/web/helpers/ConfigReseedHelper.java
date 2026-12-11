@@ -8,18 +8,18 @@ import net.i2p.router.networkdb.reseed.Reseeder;
 import net.i2p.router.web.HelperBase;
 
 /**
- * Helper for reseed configuration page rendering and form processing.
+ * <p>Helper for reseed configuration page rendering and form processing.
  * @since 0.9.33
  */
 public class ConfigReseedHelper extends HelperBase {
 
     /**
-     * Create a new helper for reseed configuration.
+     * <p>Create a new helper for reseed configuration.
      */
     public ConfigReseedHelper() {}
 
     /**
-     * Retrieve the configured proxy port for reseeding.
+     * <p>Retrieve the configured proxy port for reseeding.
      *
      * @return the proxy port, or empty string if not set
      */
@@ -28,7 +28,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured proxy host for reseeding.
+     * <p>Retrieve the configured proxy host for reseeding.
      *
      * @return the proxy host, or empty string if not set
      */
@@ -37,7 +37,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured proxy username for reseeding.
+     * <p>Retrieve the configured proxy username for reseeding.
      *
      * @return the proxy username
      * @since 0.8.9
@@ -47,7 +47,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured proxy password for reseeding.
+     * <p>Retrieve the configured proxy password for reseeding.
      *
      * @return the proxy password
      * @since 0.8.9
@@ -57,7 +57,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured SSL proxy port for reseeding.
+     * <p>Retrieve the configured SSL proxy port for reseeding.
      *
      * @return the SSL proxy port
      * @since 0.8.9
@@ -67,7 +67,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured SSL proxy host for reseeding.
+     * <p>Retrieve the configured SSL proxy host for reseeding.
      *
      * @return the SSL proxy host
      * @since 0.8.9
@@ -77,7 +77,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured SSL proxy username for reseeding.
+     * <p>Retrieve the configured SSL proxy username for reseeding.
      *
      * @return the SSL proxy username
      * @since 0.8.9
@@ -87,7 +87,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured SSL proxy password for reseeding.
+     * <p>Retrieve the configured SSL proxy password for reseeding.
      *
      * @return the SSL proxy password
      * @since 0.8.9
@@ -97,7 +97,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Check whether the given SSL mode matches the current configuration.
+     * <p>Check whether the given SSL mode matches the current configuration.
      *
      * @param mode the mode to check (0=optional, 1=required, 2=disabled)
      * @return the CHECKED constant if mode matches, empty string otherwise
@@ -113,7 +113,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Check whether the given proxy mode matches the current proxy configuration.
+     * <p>Check whether the given proxy mode matches the current proxy configuration.
      *
      * @param mode the proxy mode to check (0=disabled, 1=HTTP, 2=SOCKS4, 3=SOCKS5, 4=INTERNAL)
      * @return the CHECKED constant if mode matches, empty string otherwise
@@ -132,7 +132,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve whether proxy reseeding is enabled.
+     * <p>Retrieve whether proxy reseeding is enabled.
      *
      * @return the CHECKED constant if enabled, empty string otherwise
      */
@@ -141,7 +141,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve whether proxy authentication is enabled.
+     * <p>Retrieve whether proxy authentication is enabled.
      *
      * @return the CHECKED constant if auth enabled, empty string otherwise
      * @since 0.8.9
@@ -151,7 +151,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve whether SSL proxy authentication is enabled.
+     * <p>Retrieve whether SSL proxy authentication is enabled.
      *
      * @return the CHECKED constant if auth enabled, empty string otherwise
      * @since 0.8.9
@@ -161,7 +161,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * The reseed URLs the reseed job is currently working through.
+     * <p>The reseed URLs the reseed job is currently working through.
      * @return the URLs, an empty list if the job is not running
      */
     private List<String> reseedList() {
@@ -177,7 +177,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Retrieve the configured reseed URLs as a newline-separated string.
+     * <p>Retrieve the configured reseed URLs as a newline-separated string.
      *
      * @return the reseed URLs, one per line
      */
@@ -194,7 +194,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Determine if both HTTP and HTTPS reseed URLs are available.
+     * <p>Determine if both HTTP and HTTPS reseed URLs are available.
      *
      * @return true only if we have both http and https URLs
      * @since 0.9.33
@@ -217,7 +217,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Determine if any HTTP reseed URLs are configured.
+     * <p>Determine if any HTTP reseed URLs are configured.
      *
      * @return true only if we have a http URL
      * @since 0.9.33
@@ -231,7 +231,7 @@ public class ConfigReseedHelper extends HelperBase {
     }
 
     /**
-     * Determine if any HTTPS reseed URLs are configured.
+     * <p>Determine if any HTTPS reseed URLs are configured.
      *
      * @return true only if we have a https URL
      * @since 0.9.33

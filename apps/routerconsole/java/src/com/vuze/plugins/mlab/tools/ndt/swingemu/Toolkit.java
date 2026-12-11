@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.Toolkit for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.Toolkit for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of the system toolkit
  * to allow the NDT tool to run in headless environments. The toolkit provides
@@ -23,7 +23,7 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 	public class Toolkit {
 
 	/**
-	 * Headless stub; every call builds a fresh empty Clipboard, so an instance
+	 * <p>Headless stub; every call builds a fresh empty Clipboard, so an instance
 	 * holds nothing between calls.
 	 */
 	public Toolkit()
@@ -31,7 +31,7 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 	}
 
 	/**
-	 * Return the system clipboard.
+	 * <p>Return the system clipboard.
 	 *
 	 * @return a fresh empty Clipboard stub, as headless mode has none to share
 	 */

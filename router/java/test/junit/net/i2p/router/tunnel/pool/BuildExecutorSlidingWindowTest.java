@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the sliding window build-result tracker and proportional
+ * <p>Tests for the sliding window build-result tracker and proportional
  * per-iteration cap that replaced the counter-halving approach.
  *
  * @since 0.9.71+

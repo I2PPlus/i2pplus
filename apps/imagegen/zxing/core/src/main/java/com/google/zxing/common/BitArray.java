@@ -24,13 +24,13 @@ import java.util.Arrays;
  */
 public final class BitArray implements Cloneable {
 
-  /** The bits, packed into ints. */
+  /** <p>The bits, packed into ints. */
   private int[] bits;
-  /** How many bits are stored. */
+  /** <p>How many bits are stored. */
   private int size;
 
   /**
-   * Creates a new empty BitArray with zero size.
+   * <p>Creates a new empty BitArray with zero size.
    */
   public BitArray() {
     this.size = 0;
@@ -38,7 +38,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Creates a new BitArray with the specified size.
+   * <p>Creates a new BitArray with the specified size.
    *
    * @param size the number of bits in the array
    */
@@ -48,7 +48,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * For testing only.
+   * <p>For testing only.
    * @param bits the bit array data
    * @param size the number of bits
    */
@@ -58,7 +58,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Get the number of bits in the array.
+   * <p>Get the number of bits in the array.
    * @return the number of bits in the array
    */
   public int getSize() {
@@ -66,7 +66,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Get the size of the array in bytes.
+   * <p>Get the size of the array in bytes.
    * @return the size of the array in bytes (rounded up)
    */
   public int getSizeInBytes() {
@@ -74,7 +74,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Grows the storage if it is too small.
+   * <p>Grows the storage if it is too small.
    *
    * @param size the number of bits needed
    */
@@ -87,7 +87,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Gets the bit at the specified index.
+   * <p>Gets the bit at the specified index.
    *
    * @param i bit to get
    * @return true iff bit i is set
@@ -97,7 +97,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Sets bit i.
+   * <p>Sets bit i.
    *
    * @param i bit to set
    */
@@ -106,7 +106,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Flips bit i.
+   * <p>Flips bit i.
    *
    * @param i bit to set
    */
@@ -115,7 +115,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Gets the index of the next set bit.
+   * <p>Gets the index of the next set bit.
    *
    * @param from first bit to check
    * @return index of first bit that is set, starting from the given index, or size if none are set
@@ -141,7 +141,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Gets the index of the next unset bit.
+   * <p>Gets the index of the next unset bit.
    *
    * @param from index to start looking for unset bit
    * @return index of next unset bit, or {@code size} if none are unset until the end
@@ -166,7 +166,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Sets a block of 32 bits, starting at bit i.
+   * <p>Sets a block of 32 bits, starting at bit i.
    *
    * @param i first bit to set
    * @param newBits the new value of the next 32 bits. Note again that the least-significant bit
@@ -177,7 +177,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Sets a range of bits.
+   * <p>Sets a range of bits.
    *
    * @param start start of range, inclusive.
    * @param end end of range, exclusive
@@ -202,7 +202,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Clears all bits (sets to false).
+   * <p>Clears all bits (sets to false).
    */
   public void clear() {
     int max = bits.length;
@@ -212,7 +212,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Efficient method to check if a range of bits is set, or not set.
+   * <p>Efficient method to check if a range of bits is set, or not set.
    *
    * @param start start of range, inclusive.
    * @param end end of range, exclusive
@@ -246,12 +246,12 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Appends a single bit to the end of the array.
+   * <p>Appends a single bit to the end of the array.
    *
    * @param bit the bit value to append
    */
   /**
-   * Appends a single bit to the end of the array.
+   * <p>Appends a single bit to the end of the array.
    * @param bit the bit value to append.
    */
   public void appendBit(boolean bit) {
@@ -263,7 +263,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Appends the least-significant bits, from value, in order from most-significant to
+   * <p>Appends the least-significant bits, from value, in order from most-significant to
    * least-significant. For example, appending 6 bits from 0x000001E will append the bits
    * 0, 1, 1, 1, 1, 0 in that order.
    *
@@ -281,12 +281,12 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Appends another BitArray to the end of this array.
+   * <p>Appends another BitArray to the end of this array.
    *
    * @param other the BitArray to append
    */
   /**
-   * Appends another BitArray to the end of this array.
+   * <p>Appends another BitArray to the end of this array.
    * @param other the BitArray to append
    */
   public void appendBitArray(BitArray other) {
@@ -298,13 +298,13 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Performs a bitwise XOR of this array with another.
+   * <p>Performs a bitwise XOR of this array with another.
    *
    * @param other the BitArray to XOR with
    * @throws IllegalArgumentException if sizes don't match
    */
   /**
-   * Performs a bitwise XOR of this array with another.
+   * <p>Performs a bitwise XOR of this array with another.
    * @param other the BitArray to XOR with
    * @throws IllegalArgumentException if sizes don't match
    */
@@ -320,7 +320,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Writes the bits to an array of bytes.
+   * <p>Writes the bits to an array of bytes.
    *
    * @param bitOffset first bit to start writing
    * @param array array to write into. Bytes are written most-significant byte first. This is the opposite
@@ -342,7 +342,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Returns the underlying array of ints.
+   * <p>Returns the underlying array of ints.
    *
    * @return underlying array of ints. The first element holds the first 32 bits, and the least
    *         significant bit is bit 0.
@@ -352,7 +352,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Reverses all bits in the array.
+   * <p>Reverses all bits in the array.
    */
   public void reverse() {
     int[] newBits = new int[bits.length];
@@ -384,7 +384,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Allocates enough ints to hold a number of bits.
+   * <p>Allocates enough ints to hold a number of bits.
    *
    * @param size the number of bits
    * @return the storage to hold them
@@ -394,7 +394,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Whether the other array has the same bits.
+   * <p>Whether the other array has the same bits.
    *
    * @param o the object to compare
    * @return true if this BitArray equals the given object
@@ -409,7 +409,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Hash of the bit words.
+   * <p>Hash of the bit words.
    *
    * @return the hash code value for this BitArray
    */
@@ -419,7 +419,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * Bits as text for debugging.
+   * <p>Bits as text for debugging.
    *
    * @return a string representation of this BitArray
    */
@@ -436,7 +436,7 @@ public final class BitArray implements Cloneable {
   }
 
   /**
-   * A copy of this array.
+   * <p>A copy of this array.
    *
    * @return a copy of this BitArray
    */

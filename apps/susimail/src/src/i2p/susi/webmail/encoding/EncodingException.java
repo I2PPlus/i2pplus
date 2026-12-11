@@ -4,16 +4,16 @@ package i2p.susi.webmail.encoding;
 import java.io.IOException;
 
 /**
- * Converted from Exception to IOException in 0.9.33.
+ * <p>Converted from Exception to IOException in 0.9.33.
  */
 public class EncodingException extends IOException {
 	/**
-	 * Comment for <code>serialVersionUID</code>.
+	 * <p>Comment for <code>serialVersionUID</code>.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Create an EncodingException with a message.
+	 * <p>Create an EncodingException with a message.
 	 *
 	 * @param msg the detail message
 	 * @since 0.9.33
@@ -24,7 +24,7 @@ public class EncodingException extends IOException {
 	}
 
 	/**
-	 * Create an EncodingException with a message and cause.
+	 * <p>Create an EncodingException with a message and cause.
 	 *
 	 * @param msg the detail message
 	 * @param cause the exception that triggered the encoding failure

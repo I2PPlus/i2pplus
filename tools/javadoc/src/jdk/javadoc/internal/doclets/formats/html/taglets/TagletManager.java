@@ -83,12 +83,12 @@ import static com.sun.source.doctree.DocTree.Kind.VERSION;
 import static javax.tools.DocumentationTool.Location.TAGLET_PATH;
 
 /**
- * Manages the {@code Taglet}s used by the standard doclet.
+ * <p>Manages the {@code Taglet}s used by the standard doclet.
  */
 public class TagletManager {
 
     /**
-     * All taglets, keyed either by their {@link Taglet#getName() name},
+     * <p>All taglets, keyed either by their {@link Taglet#getName() name},
      * or by an alias.
      *
      * In general, taglets do <i>not</i> provide aliases;
@@ -98,17 +98,17 @@ public class TagletManager {
     private final LinkedHashMap<String, Taglet> allTaglets;
 
     /**
-     * Block (non-inline) taglets, grouped by {@link Location location}.
+     * <p>Block (non-inline) taglets, grouped by {@link Location location}.
      */
     private Map<Location, List<Taglet>> blockTagletsByLocation;
 
     /**
-     * The taglets that can appear inline in descriptive text.
+     * <p>The taglets that can appear inline in descriptive text.
      */
     private Map<String, Taglet> inlineTags;
 
     /**
-     * The taglets that can appear in the serialized form.
+     * <p>The taglets that can appear in the serialized form.
      */
     private List<Taglet> serializedFormTags;
 
@@ -120,49 +120,50 @@ public class TagletManager {
     private final Resources resources;
 
     /**
-     * Keep track of standard tags.
+     * <p>Keep track of standard tags.
      */
     private final Set<String> standardTags;
 
     /**
-     * Keep track of overridden standard tags.
+     * <p>Keep track of overridden standard tags.
      */
     private final Set<String> overriddenStandardTags;
 
     /**
-     * Keep track of the tags that may conflict
+     * <p>Keep track of the tags that may conflict
      * with standard tags in the future (any custom tag without
      * a period in its name).
      */
     private final Set<String> potentiallyConflictingTags;
 
     /**
-     * The set of unseen custom tags.
+     * <p>The set of unseen custom tags.
      */
     private final Set<String> unseenCustomTags;
 
     /**
-     * True if we do not want to use {@code @since} tags.
+     * <p>True if we do not want to use {@code @since} tags.
      */
     private final boolean nosince;
 
     /**
-     * True if we want to use {@code @version} tags.
+     * <p>True if we want to use {@code @version} tags.
      */
     private final boolean showversion;
 
     /**
-     * True if we want to use {@code @author} tags.
+     * <p>True if we want to use {@code @author} tags.
      */
     private final boolean showauthor;
 
     /**
+     * <p>
      * True if we want to use JavaFX-related tags ({@code @defaultValue}, {@code @treatAsPrivate}).
      */
     private final boolean javafx;
 
     /**
-     * Show the taglets table when it has been initialized.
+     * <p>Show the taglets table when it has been initialized.
      */
     private final boolean showTaglets;
 
@@ -171,7 +172,7 @@ public class TagletManager {
     private final HtmlConfiguration config;
 
     /**
-     * Constructs a new {@code TagletManager}.
+     * <p>Constructs a new {@code TagletManager}.
      *
      * @param config the configuration for this taglet manager
      */
@@ -202,7 +203,7 @@ public class TagletManager {
     }
 
     /**
-     * Initializes the location TAGLET_PATH which is used to locate the custom taglets.
+     * <p>Initializes the location TAGLET_PATH which is used to locate the custom taglets.
      *
      * @param fileManager the file manager to load classes and resources
      * @throws IOException if an error occurs while setting the location
@@ -224,7 +225,7 @@ public class TagletManager {
     }
 
     /**
-     * Adds a new {@code Taglet}.
+     * <p>Adds a new {@code Taglet}.
      *
      * Prints a message to indicate whether or not the Taglet was registered properly.
      *
@@ -254,7 +255,7 @@ public class TagletManager {
     }
 
     /**
-     * Loads taglets from a taglet path using the service loader.
+     * <p>Loads taglets from a taglet path using the service loader.
      *
      * @param fileManager the file manager to load the taglets
      * @throws IOException if an error occurs while getting the service loader
@@ -271,7 +272,7 @@ public class TagletManager {
     }
 
     /**
-     * Registers the {@code Taglet}.
+     * <p>Registers the {@code Taglet}.
      *
      * Prints a message if the {@code Taglet} got registered properly.
      *
@@ -285,7 +286,7 @@ public class TagletManager {
     }
 
     /**
-     * Adds a new {@code SimpleTaglet}.
+     * <p>Adds a new {@code SimpleTaglet}.
      *
      * If this tag already exists and the header passed as an argument is {@code null},
      * move tag to the back of the list. If this tag already exists and the
@@ -314,7 +315,7 @@ public class TagletManager {
     }
 
     /**
-     * Given a tag name, add it to the set of tags it belongs to.
+     * <p>Given a tag name, add it to the set of tags it belongs to.
      */
     private void checkTagName(String name) {
         if (standardTags.contains(name)) {
@@ -328,7 +329,7 @@ public class TagletManager {
     }
 
     /**
-     * Reports that a tag was seen in a doc comment.
+     * <p>Reports that a tag was seen in a doc comment.
      * It is removed from the list of custom tags that have not yet been seen.
      *
      * @param name the name of the tag
@@ -338,7 +339,7 @@ public class TagletManager {
     }
 
     /**
-     * Given a series of {@code DocTree}s, check for misuse and spelling mistakes.
+     * <p>Given a series of {@code DocTree}s, check for misuse and spelling mistakes.
      *
      * @param element the tags holder
      * @param trees the trees containing the comments
@@ -432,7 +433,7 @@ public class TagletManager {
     }
 
     /**
-     * Given the taglet, the tag and the type of documentation that the tag
+     * <p>Given the taglet, the tag and the type of documentation that the tag
      * was found in, print a tag misuse warning.
      *
      * @param taglet the taglet representing the misused tag
@@ -473,7 +474,7 @@ public class TagletManager {
     }
 
     /**
-     * Returns the taglets that can appear inline, in descriptive text.
+     * <p>Returns the taglets that can appear inline, in descriptive text.
      * @return the taglets that can appear inline
      */
     Map<String, Taglet> getInlineTaglets() {
@@ -484,7 +485,7 @@ public class TagletManager {
     }
 
     /**
-     * Returns the taglets that can appear in the serialized form.
+     * <p>Returns the taglets that can appear in the serialized form.
      * @return the taglet that can appear in the serialized form
      */
     public List<Taglet> getSerializedFormTaglets() {
@@ -495,7 +496,7 @@ public class TagletManager {
     }
 
     /**
-     * Returns the custom tags for a given element.
+     * <p>Returns the custom tags for a given element.
      *
      * @param e the element to get custom tags for
      * @return the array of {@code Taglet}s that can
@@ -543,7 +544,7 @@ public class TagletManager {
     }
 
     /**
-     * Initialize the tag collections.
+     * <p>Initialize the tag collections.
      */
     private void initTaglets() {
 
@@ -579,7 +580,7 @@ public class TagletManager {
     }
 
     /**
-     * Initialize standard Javadoc tags for ordering purposes.
+     * <p>Initialize standard Javadoc tags for ordering purposes.
      */
     private void initStandardTaglets() {
         if (javafx) {
@@ -635,7 +636,7 @@ public class TagletManager {
     }
 
     /**
-     * Initialize JavaFX-related tags.
+     * <p>Initialize JavaFX-related tags.
      */
     private void initJavaFXTaglets() {
         addStandardTaglet(new SimpleTaglet(config, "propertyDescription",
@@ -665,7 +666,7 @@ public class TagletManager {
     }
 
     /**
-     * Print a list of {@link Taglet}s that might conflict with
+     * <p>Print a list of {@link Taglet}s that might conflict with
      * standard tags in the future and a list of standard tags
      * that have been overridden.
      */
@@ -687,7 +688,7 @@ public class TagletManager {
     }
 
     /**
-     * Given the name of a tag, return the corresponding taglet.
+     * <p>Given the name of a tag, return the corresponding taglet.
      *
      * @param name the name of the taglet to retrieve
      * @return the corresponding taglet or {@code null} if the tag is unknown

@@ -27,7 +27,7 @@ import net.i2p.util.Log;
 
 /**
  *
- * NTCP 2 only. We are Alice.
+ * <p>NTCP 2 only. We are Alice.
  * <p>
  * Also contains static constants and methods used by {@link InboundEstablishState} for NTCP2.
  * Does not extend EstablishBase.
@@ -36,55 +36,55 @@ import net.i2p.util.Log;
  */
 class OutboundNTCP2State implements EstablishState {
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the NTCP connection. */
+    /** <p>Logger for the NTCP connection. */
     private final Log _log;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
-    /** The NTCP transport we serve. */
+    /** <p>The NTCP transport we serve. */
     private final NTCPTransport _transport;
-    /** The connection being established. */
+    /** <p>The connection being established. */
     private final NTCPConnection _con;
-    /** Scratch buffer for the handshake fields. */
+    /** <p>Scratch buffer for the handshake fields. */
     private final byte[] _tmp;
-    /** Bytes received so far. */
+    /** <p>Bytes received so far. */
     private int _received;
-    /** Our clock skew to the peer, in ms. */
+    /** <p>Our clock skew to the peer, in ms. */
     private long _peerSkew;
 
     /**
-     * Static key length in bytes (32).
+     * <p>Static key length in bytes (32).
      */
     public static final int KEY_SIZE = 32;
     /**
-     * MAC length in bytes, appended to each encrypted block (16).
+     * <p>MAC length in bytes, appended to each encrypted block (16).
      */
     public static final int MAC_SIZE = 16;
     /**
-     * IV length in bytes, taken from the tail of the static key (16).
+     * <p>IV length in bytes, taken from the tail of the static key (16).
      */
     public static final int IV_SIZE = 16;
-    /** Options block size in bytes. */
+    /** <p>Options block size in bytes. */
     public static final int OPTIONS1_SIZE = 16;
-    /** NTCP2 message 1 size in bytes (64). */
+    /** <p>NTCP2 message 1 size in bytes (64). */
     public static final int MSG1_SIZE = KEY_SIZE + OPTIONS1_SIZE + MAC_SIZE;
     /**
-     * The short handshake message total used by i2pd (287). It compares the message it
+     * <p>The short handshake message total used by i2pd (287). It compares the message it
      * just built or received against this to decide which padding scale to use.
      */
     static final int MSG_SHORT_MAX = 287;
     /**
-     * Exclusive upper bound for the "short" handshake padding, i2pd's
+     * <p>Exclusive upper bound for the "short" handshake padding, i2pd's
      * 287 - 64 (223). Used with a peer that does not advertise PQ support and
      * may predate the 2026 padding increase.
      */
     static final int PADDING_SHORT_MAX = MSG_SHORT_MAX - MSG1_SIZE;
-    /** Largest padding length in message 3. */
+    /** <p>Largest padding length in message 3. */
     private static final int PADDING3_MAX = 64;
 
     /**
-     * Extra bytes in message 1 for the PQ frame (PQ AEAD MAC + encapsulation
+     * <p>Extra bytes in message 1 for the PQ frame (PQ AEAD MAC + encapsulation
      * key), 0 for the non-PQ version 2. This is the Noise "F" token: the ML-KEM
      * public key written via encryptAndHash(), so it carries one MAC.
      * Mirrors i2pd's SessionRequest ML-KEM frame (keyLen + 16).
@@ -103,7 +103,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Full message 1 length (no padding) for the version: X (32) + options (16)
+     * <p>Full message 1 length (no padding) for the version: X (32) + options (16)
      * + options MAC (16) + PQ frame. For MLKEM-768 this is 1264, byte-identical
      * to i2pd's SessionRequest (X + encapKey+tag + options+tag).
      *
@@ -115,7 +115,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Upper bound (exclusive) for the message 1 padding we send, per version,
+     * <p>Upper bound (exclusive) for the message 1 padding we send, per version,
      * equal to i2pd's maxPaddingLength in CreateSessionRequestMessage: offset +
      * 32 for a PQ frame, clamped so the whole message fits i2pd's 2528-byte
      * handshake budget (944 + MLKEM-1024 key + 16), which is what pulls
@@ -141,7 +141,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Largest message 1 padding we accept, per session version. Never below
+     * <p>Largest message 1 padding we accept, per session version. Never below
      * {@link #padding1Max(int)}: i2pd's Alice drops to a non-PQ session one
      * time in four (ClientLogin) but keeps long padding because the peer
      * advertises PQ, so a version 2 session may legally carry 880 bytes of
@@ -160,13 +160,13 @@ class OutboundNTCP2State implements EstablishState {
         }
     }
 
-    /** Options block size in bytes. */
+    /** <p>Options block size in bytes. */
     public static final int OPTIONS2_SIZE = 16;
-    /** NTCP2 message 2 size in bytes. */
+    /** <p>NTCP2 message 2 size in bytes. */
     public static final int MSG2_SIZE = KEY_SIZE + OPTIONS2_SIZE + MAC_SIZE;
 
     /**
-     * Extra bytes in message 2 for Bob's ML-KEM ciphertext and its MAC, 0 for
+     * <p>Extra bytes in message 2 for Bob's ML-KEM ciphertext and its MAC, 0 for
      * the non-PQ version 2. Same Noise "F" token as message 1, with the
      * ciphertext lengths instead of the encapsulation key lengths.
      *
@@ -184,7 +184,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Full message 2 length (no padding) for the version: Y (32) + options (16)
+     * <p>Full message 2 length (no padding) for the version: Y (32) + options (16)
      * + options MAC (16) + PQ ciphertext frame.
      *
      * @param version the negotiated NTCP2 intro version
@@ -195,7 +195,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Upper bound (exclusive) for the message 2 padding, in both directions,
+     * <p>Upper bound (exclusive) for the message 2 padding, in both directions,
      * equal to i2pd's maxPaddingLength in CreateSessionCreatedMessage (offset +
      * 32, clamped by the same 2528-byte budget). Bob applies it only when Alice
      * used long padding, otherwise {@link #PADDING_SHORT_MAX}.
@@ -214,7 +214,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * The padding cap for message 2, scaled to what Alice sent. i2pd's Bob uses
+     * <p>The padding cap for message 2, scaled to what Alice sent. i2pd's Bob uses
      * long padding only when Alice's message 1 came in longer than the short
      * handshake - ProcessSessionRequestMessage sets m_IsLongPadding - so a peer
      * that kept its message 1 small gets a small answer back, and our reply
@@ -231,7 +231,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Offset of the plaintext options block within the message 1 buffer. For
+     * <p>Offset of the plaintext options block within the message 1 buffer. For
      * versions 3-5 the Noise F token - the ML-KEM encapsulation key and its MAC -
      * is written between X and the options, so the options have to be staged
      * past it: writeMessage() lays down the F token first and only then reads
@@ -247,7 +247,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Bytes needed to hold message 1 or its padding, whichever is longer. The
+     * <p>Bytes needed to hold message 1 or its padding, whichever is longer. The
      * inbound handshake buffer holds message 1 first, then is reused from
      * offset 0 for the padding, so the two do not add up.
      *
@@ -259,7 +259,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Bytes needed by the outbound handshake buffer. Message 1 and its padding
+     * <p>Bytes needed by the outbound handshake buffer. Message 1 and its padding
      * are written back to back and sent as one block, so they add up; message 2
      * and its padding are each read from offset 0, so each only has to fit on
      * its own.
@@ -272,65 +272,65 @@ class OutboundNTCP2State implements EstablishState {
                         Math.max(msg2Size(version), padding2Max(version)));
     }
 
-    /** NTCP2 message 3 part 1 size in bytes (48). */
+    /** <p>NTCP2 message 3 part 1 size in bytes (48). */
     public static final int MSG3P1_SIZE = KEY_SIZE + MAC_SIZE;
-    /** Size of the options field in message 3. */
+    /** <p>Size of the options field in message 3. */
     private static final int OPTIONS3_SIZE = 12;
-    /** In SECONDS. */
+    /** <p>In SECONDS. */
     public static final long MAX_SKEW = 60;
-    /** Shared empty array for zero-length values. */
+    /** <p>Shared empty array for zero-length values. */
     private static final byte[] ZEROLEN = new byte[0];
     /**
-     * All-zero key marking a static key or IV as unset.
+     * <p>All-zero key marking a static key or IV as unset.
      */
     public static final byte[] ZEROKEY = new byte[KEY_SIZE];
-    /** For SipHash keygen. */
+    /** <p>For SipHash keygen. */
     private static final byte[] SIPHASH = DataHelper.getASCII("siphash");
 
-    /** Lock for the handshake state. */
+    /** <p>Lock for the handshake state. */
     private final Object _stateLock = new Object();
-    /** Current state of the handshake. */
+    /** <p>Current state of the handshake. */
     private State _state;
-    /** Reason the handshake failed, null until then. */
+    /** <p>Reason the handshake failed, null until then. */
     private String _failReason;
 
-    /** Handshake state for the ratchet keys. */
+    /** <p>Handshake state for the ratchet keys. */
     private final HandshakeState _handshakeState;
-    /** Alice's router info. */
+    /** <p>Alice's router info. */
     private final RouterInfo _aliceRI;
-    /** Size of Alice's router info, in bytes. */
+    /** <p>Size of Alice's router info, in bytes. */
     private final int _aliceRISize;
-    /** Padding length of message 2. */
+    /** <p>Padding length of message 2. */
     private int _padlen2;
-    /** Padding length of message 3. */
+    /** <p>Padding length of message 3. */
     private final int _padlen3;
-    /** Hash of Bob's handshake. */
+    /** <p>Hash of Bob's handshake. */
     private final SessionKey _bobHash;
-    /** IV of Bob's handshake. */
+    /** <p>IV of Bob's handshake. */
     private final byte[] _bobIV;
-    /** Version of the handshake. */
+    /** <p>Version of the handshake. */
     private final int _version;
 
     /**
-     * State of the outbound NTCP2 handshake.
+     * <p>State of the outbound NTCP2 handshake.
      */
     private enum State {
-        /** Nothing sent yet. */
+        /** <p>Nothing sent yet. */
         OB_INIT,
-        /** Sent 1. */
+        /** <p>Sent 1. */
         OB_SENT_X,
-        /** Sent 1, got 2 but not padding. */
+        /** <p>Sent 1, got 2 but not padding. */
         OB_GOT_HXY,
-        /** Sent 1, got 2 incl. padding. */
+        /** <p>Sent 1, got 2 incl. padding. */
         OB_GOT_PADDING,
-        /** Sent 1, got 2 incl. padding, sent 3. */
+        /** <p>Sent 1, got 2 incl. padding, sent 3. */
         VERIFIED,
-        /** The handshake failed a check. */
+        /** <p>The handshake failed a check. */
         CORRUPT
     }
 
     /**
-     * Create a new outbound NTCP2 state.
+     * <p>Create a new outbound NTCP2 state.
      * @param ctx supplies the log and the ban logger
      * @param transport supplies the XDH factory and the transport settings
      * @param con the connection being established; supplies the remote
@@ -396,7 +396,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Whether a peer's advertised static IV can be used for a handshake: the right
+     * <p>Whether a peer's advertised static IV can be used for a handshake: the right
      * length and not all zeros, an all-zero IV being what an address with no IV at
      * all decodes to.
      *
@@ -409,7 +409,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Whether a peer's advertised static key can be used for a handshake: the right
+     * <p>Whether a peer's advertised static key can be used for a handshake: the right
      * length, not all zeros, and without the high bit of the last byte set - that
      * bit is the PQ handshake marker we write into message 1, so a published key
      * carrying it is not a key at all.
@@ -425,7 +425,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Moves to the next handshake state.
+     * <p>Moves to the next handshake state.
      *
      * @param state the new state
      */
@@ -436,7 +436,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Parse the contents of the buffer as part of the handshake.
+     * <p>Parse the contents of the buffer as part of the handshake.
      * <p>
      * All data must be copied out of the buffer as {@link net.i2p.router.transport.ntcp.Reader#processRead}
      * will return it to the pool.
@@ -452,7 +452,7 @@ class OutboundNTCP2State implements EstablishState {
         receiveOutbound(src);
     }
 
-    /** Did the handshake fail for some reason? */
+    /** <p>Did the handshake fail for some reason? */
     public boolean isCorrupt() {
         synchronized (_stateLock) {
             return _state == State.CORRUPT;
@@ -460,7 +460,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Don't synchronize this, deadlocks all over.
+     * <p>Don't synchronize this, deadlocks all over.
      *
      * @return is the handshake complete and valid?
      */
@@ -471,13 +471,13 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * NTCP version.
+     * <p>NTCP version.
      * @return 2-5
      */
     public int getVersion() { return _version; }
 
     /**
-     * Check if the connection is in initial state and ready for {@link #prepareOutbound()}.
+     * <p>Check if the connection is in initial state and ready for {@link #prepareOutbound()}.
      *
      * @return whether initial state
      * @since 0.9.59
@@ -487,7 +487,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Check if the connection is in a state where prepareOutbound() has already been called
+     * <p>Check if the connection is in a state where prepareOutbound() has already been called
      * to avoid duplicate calls that cause IllegalStateException.
      * @return whether prepare outbound called
      */
@@ -497,7 +497,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * We are Alice.
+     * <p>We are Alice.
      * We are establishing an outbound connection, so prepare ourselves by
      * writing the first message in the handshake.
      * Encrypt X and write X, the options block, and the padding.
@@ -591,7 +591,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * We are Alice, so receive these bytes as part of an outbound connection.
+     * <p>We are Alice, so receive these bytes as part of an outbound connection.
      * This method receives message 2, and sends message 3.
      * <p>
      * IV (CBC from msg 1) must be in _bobIV
@@ -703,7 +703,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * We are Alice.
+     * <p>We are Alice.
      * Write the 3rd message.
      * <p>
      * Caller must synch.
@@ -764,7 +764,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
 /**
- * NTCP 2 only. We are Alice.
+ * <p>NTCP 2 only. We are Alice.
  * State machine for establishing outbound NTCP2 connections as Alice.
  * Manages cryptographic handshake, key exchange, and transition to data phase.
  *
@@ -795,7 +795,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * KDF for SipHash.
+     * <p>KDF for SipHash.
      *
      * @param ctx the router context, supplying the HKDF implementation
      * @param state the handshake state whose chaining key and handshake hash are the KDF inputs
@@ -823,19 +823,19 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Release resources on timeout.
+     * <p>Release resources on timeout.
      * @param e may be null
      * @since 0.9.16
      */
     public synchronized void close(String reason, Exception e) {fail(reason, e);}
     /**
-     * Fail the handshake with the given reason.
+     * <p>Fail the handshake with the given reason.
      * @param reason stored as the fail reason and reported by
      * {@link #getFailReason}
      */
     protected void fail(String reason) {fail(reason, null);}
     /**
-     * Fail the handshake with the given reason and exception.
+     * <p>Fail the handshake with the given reason and exception.
      * @param reason stored as the fail reason and reported by
      * {@link #getFailReason}
      * @param e the exception cause, may be null
@@ -843,7 +843,7 @@ class OutboundNTCP2State implements EstablishState {
     protected void fail(String reason, Exception e) {fail(reason, e, false);}
 
     /**
-     * Fail the handshake, optionally skew-related.
+     * <p>Fail the handshake, optionally skew-related.
      * @param reason stored as the fail reason and reported by
      * {@link #getFailReason}
      * @param e the exception cause, may be null
@@ -865,7 +865,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * A handshake state in words, for a row a reader has no source open for.
+     * <p>A handshake state in words, for a row a reader has no source open for.
      * <p>The enum names are the handshake's internal vocabulary; every row this
      * class writes carries the state, so the words are printed and the name is
      * not.
@@ -886,7 +886,7 @@ class OutboundNTCP2State implements EstablishState {
         }
     }
 
-    /** Failure reason if the handshake failed. */
+    /** <p>Failure reason if the handshake failed. */
     @Override
     public String getFailReason() {
         if (_failReason != null) { return _failReason; }
@@ -894,7 +894,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * Only call once.
+     * <p>Only call once.
      * <p>
      * Caller must synch.
      *
@@ -906,7 +906,7 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * String representation of this state.
+     * <p>String representation of this state.
      */
     @Override
     public String toString() {

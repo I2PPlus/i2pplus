@@ -38,7 +38,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * This is where we implement semi-Kademlia with the floodfills, by selecting
+ * <p>This is where we implement semi-Kademlia with the floodfills, by selecting
  * floodfills closest to a given key for searches and stores.
  * <p>
  * Warning - most methods taking a key as an argument require the routing key,
@@ -46,52 +46,52 @@ import net.i2p.stat.StatManager;
  */
 public class FloodfillPeerSelector extends PeerSelector {
 
-    /** Records why floodfills were banned. */
+    /** <p>Records why floodfills were banned. */
     private BanLogger _banLogger;
 
     /**
-     * Peer hashes named in one debug list before the "more" tail, two lines of
+     * <p>Peer hashes named in one debug list before the "more" tail, two lines of
      * eight. The candidate set is bounded only by the netdb, so an uncapped
      * list would emit a line of unbounded length.
      */
     private static final int MAX_LOGGED_PEERS = 16;
 
-    /** Rate periods for the two rotation counters. */
+    /** <p>Rate periods for the two rotation counters. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Counts the floodfills one selection rotated away from because it had
+     * <p>Counts the floodfills one selection rotated away from because it had
      * asked them a moment ago. Package-visible so the test can name exactly what
      * the selection writes.
      */
     static final String STAT_ROTATED_OUT = "netDb.floodfillRotatedOut";
 
     /**
-     * Counts the rotated floodfills the same selection had to ask anyway,
+     * <p>Counts the rotated floodfills the same selection had to ask anyway,
      * because nothing fresher filled its slots.
      */
     static final String STAT_REASKED = "netDb.floodfillReasked";
 
-    /** The floodfill's own database facade. */
+    /** <p>The floodfill's own database facade. */
     private final KademliaNetworkDatabaseFacade _facade;
 
-    /** Context the cached config values were read from. */
+    /** <p>Context the cached config values were read from. */
     private static volatile RouterContext _cfgCtx;
-    /** When the config values were last refreshed. */
+    /** <p>When the config values were last refreshed. */
     private static volatile long _cfgRefreshed;
-    /** Cached ban setting for unresponsive floodfills. */
+    /** <p>Cached ban setting for unresponsive floodfills. */
     private static volatile boolean _cachedEnableUnresponsiveFloodfillBan;
-    /** Interval between config refreshes. */
+    /** <p>Interval between config refreshes. */
     private static final long CONFIG_REFRESH_MS = 30 * 1000L;
-    /** Rate stat slots for the failed lookups. */
+    /** <p>Rate stat slots for the failed lookups. */
     private final RateStat[] _failedLookupRateStatSlot = new RateStat[1];
-    /** Rate stat slots for the test success times. */
+    /** <p>Rate stat slots for the test success times. */
     private final RateStat[] _testSuccessTimeStatSlot = new RateStat[1];
-    /** When the last "nobody to ask" WARN was logged. */
+    /** <p>When the last "nobody to ask" WARN was logged. */
     private volatile long _lastEmptySelectionWarn;
 
     /**
-     * Refresh the cached configuration from properties at most once per
+     * <p>Refresh the cached configuration from properties at most once per
      * CONFIG_REFRESH_MS, or immediately when the context changes.
      * Benign race: duplicate refreshes are idempotent writes.
      *
@@ -107,7 +107,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Reads the unresponsive floodfill ban setting.
+     * <p>Reads the unresponsive floodfill ban setting.
      *
      * @param ctx the context to read the config from
      * @return true to ban unresponsive floodfills
@@ -118,7 +118,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Get the RateStat handle, caching it in the slot for subsequent calls.
+     * <p>Get the RateStat handle, caching it in the slot for subsequent calls.
      * Null is not cached, the stat may register later.
      *
      * @param slot one-element array holding the cached stat between calls
@@ -135,7 +135,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Binds the facade and prepares the ban logger.
+     * <p>Binds the facade and prepares the ban logger.
      * @param ctx the router context
      * @param facade the network database to select peers from
      */
@@ -148,7 +148,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Register the two counters the rotation tier reports, so the names the
+     * <p>Register the two counters the rotation tier reports, so the names the
      * selection writes exist to be written to.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
@@ -175,7 +175,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Pick out peers with the floodfill capacity set, returning them first, but then
+     * <p>Pick out peers with the floodfill capacity set, returning them first, but then
      * after they're complete, sort via kademlia.
      * <p>
      * Walks the kbuckets with a FloodfillSelectionCollector, which gathers floodfill
@@ -209,7 +209,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * List will not include our own hash.
+     * <p>List will not include our own hash.
      * List is not sorted and not shuffled.
      * Returns new list, may be modified.
      *
@@ -222,7 +222,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * List MAY INCLUDE our own hash.
+     * <p>List MAY INCLUDE our own hash.
      * List is not sorted and not shuffled.
      * Returns new list, may be modified.
      *
@@ -239,7 +239,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Build the floodfill candidate list with only the cheap per-peer checks:
+     * <p>Build the floodfill candidate list with only the cheap per-peer checks:
      * the exclusion set, the two banlist tiers, and the unreachable capability
      * flag. No profile is touched.
      * <p>{@link net.i2p.router.peermanager.ProfileOrganizer#peerSendsBadReplies(Hash)} is deliberately not applied here —
@@ -273,7 +273,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Sort the floodfills. The challenge here is to keep the good ones at the front
+     * <p>Sort the floodfills. The challenge here is to keep the good ones at the front
      * and the bad ones at the back. If they are all good or bad, searches and stores won't work well.
      * <p>
      * List will not include our own hash. Returns new list, may be modified.
@@ -295,30 +295,30 @@ public class FloodfillPeerSelector extends PeerSelector {
         return selectFloodfillParticipants(key, maxNumRouters, ignore, kbuckets);
     }
 
-    /** Age a no-fail floodfill counts as OK. */
+    /** <p>Age a no-fail floodfill counts as OK. */
     private static final int NO_FAIL_STORE_OK = 5*60*1000;
-    /** Age a no-fail floodfill counts as good. */
+    /** <p>Age a no-fail floodfill counts as good. */
     private static final int NO_FAIL_STORE_GOOD = NO_FAIL_STORE_OK * 2;
-    /** This must be longer than the max streaming timeout (60s). */
+    /** <p>This must be longer than the max streaming timeout (60s). */
     private static final int NO_FAIL_LOOKUP_OK = 70*1000;
-    /** Age a lookup counts as good with no failures. */
+    /** <p>Age a lookup counts as good with no failures. */
     private static final int NO_FAIL_LOOKUP_GOOD = NO_FAIL_LOOKUP_OK * 3;
-    /** Response time still counted as good, in ms. */
+    /** <p>Response time still counted as good, in ms. */
     private static final int MAX_GOOD_RESP_TIME = 2000;
-    /** Age after which a floodfill counts as recently heard about. */
+    /** <p>Age after which a floodfill counts as recently heard about. */
     private static final long HEARD_AGE = 45*60*1000L;
     /**
-     * Grace period after router startup before enforcing HEARD_AGE.
+     * <p>Grace period after router startup before enforcing HEARD_AGE.
      * After a restart, profiles may not be fully loaded yet and floodfills
      * we re-discover get temporary firstHeardAbout=now() — locking them
      * out for 45 minutes would hurt the most vulnerable moment.
      */
     private static final long STARTUP_GRACE_PERIOD = HEARD_AGE;
-    /** Floodfills with {@link RouterInfo} published longer ago than this are skipped. */
+    /** <p>Floodfills with {@link RouterInfo} published longer ago than this are skipped. */
     private static final long MAX_RI_AGE = 3*60*60*1000L;
 
     /**
-     * See above for description
+     * <p>See above for description
      * List will not include our own hash
      * Returns new list, may be modified.
      *
@@ -346,7 +346,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * See above for description
+     * <p>See above for description
      * List MAY CONTAIN our own hash unless included in toIgnore
      * Returns new list, may be modified.
      *
@@ -511,7 +511,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Pure decision: the floodfills a search rotated away from, in the order it
+     * <p>Pure decision: the floodfills a search rotated away from, in the order it
      * stopped asking them, capped at the slots still open.
      * <p>Each value is when that peer's query cooldown ends, in ms since the
      * epoch, so the entry with the smallest value is the peer this router asked
@@ -541,7 +541,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Pure decision: is this floodfill one this router can put a question to at
+     * <p>Pure decision: is this floodfill one this router can put a question to at
      * all, as opposed to one that is merely healthy and nearby?
      * <p>The same predicate the lookup path applies in
      * {@code IterativeSearchJob.sendQuery} - a peer below the minimum store
@@ -563,30 +563,30 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Classification result for floodfill peer selection.
+     * <p>Classification result for floodfill peer selection.
      *
      * @since 0.9.71+
      */
     public enum PeerClass {
-        /** Fresh database response time and no recent failures. */
+        /** <p>Fresh database response time and no recent failures. */
         GOOD,
-        /** No recent failures, but outside the {@link #GOOD} thresholds. */
+        /** <p>No recent failures, but outside the {@link #GOOD} thresholds. */
         OK,
-        /** Fails an eligibility gate, or has recent failures. */
+        /** <p>Fails an eligibility gate, or has recent failures. */
         BAD,
-        /** No database history yet, so the peer cannot be judged. */
+        /** <p>No database history yet, so the peer cannot be judged. */
         UNKNOWN
     }
 
     /**
-     * Byte count matched when fingerprinting a peer for same-subnet
+     * <p>Byte count matched when fingerprinting a peer for same-subnet
      * exclusion: /16 for IPv4, /32 for IPv6, mirroring the historic
      * {@code MaskedIPSet(_context, entry, info, 2)} call.
      */
     private static final int SAME_IP_MASK = 2;
 
     /**
-     * Compact long fingerprint of a masked IP, replacing the per-candidate
+     * <p>Compact long fingerprint of a masked IP, replacing the per-candidate
      * String construction (one StringBuilder plus up to 2*mask heap chars)
      * that the historic {@code MaskedIPSet.maskedIP()} did per address on the
      * selection hot path. Semantics match MaskedIPSet: the first
@@ -623,7 +623,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Fingerprint a candidate peer into the exclusion accumulators, adding
+     * <p>Fingerprint a candidate peer into the exclusion accumulators, adding
      * compact masked-IP keys, ports, and the claimed family option. One call
      * replaces the per-candidate {@code MaskedIPSet} construction (and its
      * per-address toString churn) of the historic selection loop.
@@ -669,7 +669,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Compute the maximum acceptable failure rate for a floodfill peer,
+     * <p>Compute the maximum acceptable failure rate for a floodfill peer,
      * based on the network average over the last 10 minutes.
      * Returns a value between 0.20 and 0.95.
      *
@@ -695,7 +695,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Why a floodfill candidate was refused, carrying the words the selection
+     * <p>Why a floodfill candidate was refused, carrying the words the selection
      * tally prints for it. One entry per reason the classifier can reach.
      * <p>
      * The reasons are counted, not logged one row each: one selection walks
@@ -707,34 +707,34 @@ public class FloodfillPeerSelector extends PeerSelector {
      * @since 0.9.72+
      */
     enum FloodfillRejection {
-                    /** No RouterInfo in the local NetDb for the candidate. */
+                    /** <p>No RouterInfo in the local NetDb for the candidate. */
         NO_ROUTER_INFO("No RouterInfo"),
-                    /** The RouterInfo does not advertise the reachable capability. */
+                    /** <p>The RouterInfo does not advertise the reachable capability. */
         UNREACHABLE("Unreachable"),
-                    /** Shares a /16, port or family flag with an accepted candidate. */
+                    /** <p>Shares a /16, port or family flag with an accepted candidate. */
         SAME_SUBNET("Same subnet, family or port"),
-                    /** RouterInfo older than the maximum accepted age. */
+                    /** <p>RouterInfo older than the maximum accepted age. */
         STALE_ROUTER_INFO("Stale RouterInfo"),
-                    /** The router sits in a country with strict filtering. */
+                    /** <p>The router sits in a country with strict filtering. */
         STRICT_COUNTRY("Strict country"),
-                    /** Bandwidth tier L or M. */
+                    /** <p>Bandwidth tier L or M. */
         SLOW_TIER("Slow bandwidth tier"),
-                    /** No PeerProfile could be read without blocking. */
+                    /** <p>No PeerProfile could be read without blocking. */
         NO_PROFILE("No profile"),
-                    /** Profile heard about less than the minimum age ago. */
+                    /** <p>Profile heard about less than the minimum age ago. */
         HEARD_RECENTLY("Heard about too recently"),
-                    /** Profile carries no database history at all. */
+                    /** <p>Profile carries no database history at all. */
         NO_HISTORY("Profile has no history"),
-                    /** Over 95% of this peer's queries failed and none succeeded recently. */
+                    /** <p>Over 95% of this peer's queries failed and none succeeded recently. */
         UNRESPONSIVE("Unresponsive floodfill"),
-                    /** Profile history is too poor to store through. */
+                    /** <p>Profile history is too poor to store through. */
         POOR_HISTORY("Poor profile history");
 
-        /** The words the selection tally prints for this reason. */
+        /** <p>The words the selection tally prints for this reason. */
         private final String _label;
 
         /**
-         * Binds this reason to the words the tally prints for it.
+         * <p>Binds this reason to the words the tally prints for it.
          *
          * @param label the prose label to print
          */
@@ -743,7 +743,7 @@ public class FloodfillPeerSelector extends PeerSelector {
         }
 
         /**
-         * The words to print for this reason in the selection tally.
+         * <p>The words to print for this reason in the selection tally.
          *
          * @return the prose label for the selection tally, never null
          */
@@ -752,17 +752,17 @@ public class FloodfillPeerSelector extends PeerSelector {
         }
     }
 
-            /** Rejection reasons named in one tally line; the rest are totalled. */
+            /** <p>Rejection reasons named in one tally line; the rest are totalled. */
     static final int MAX_TALLY_REASONS = 4;
 
-            /** Column at which a rejection tally wraps to a continuation line. */
+            /** <p>Column at which a rejection tally wraps to a continuation line. */
     static final int TALLY_LINE_CHARS = 76;
 
-            /** Minimum spacing between "nobody to ask" WARN lines (ms). */
+            /** <p>Minimum spacing between "nobody to ask" WARN lines (ms). */
     static final long EMPTY_WARN_INTERVAL_MS = 3 * 60 * 1000L;
 
     /**
-     * Add one refused candidate to the selection's rejection tally, when a
+     * <p>Add one refused candidate to the selection's rejection tally, when a
      * tally is being kept.
      *
      * @param rejects the tally, or null to count nothing
@@ -775,7 +775,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Format a rejection tally as prose key: value segments, most-rejected
+     * <p>Format a rejection tally as prose key: value segments, most-rejected
      * first, so one line says why a whole selection of candidates went away.
      * Only the {@link #MAX_TALLY_REASONS} largest reasons are named; anything
      * smaller is totalled as "Other reasons", which keeps the line inside the
@@ -827,7 +827,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Classify a single floodfill peer as GOOD, OK, or BAD for selection.
+     * <p>Classify a single floodfill peer as GOOD, OK, or BAD for selection.
      * GOOD: no recent failures, fast response, good profile.
      * OK: some recent failures but still usable.
      * BAD: unreachable, stale, slow, same IP, strict country, or poor profile.
@@ -949,7 +949,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Classify a floodfill peer for display purposes. Uses the same logic
+     * <p>Classify a floodfill peer for display purposes. Uses the same logic
      * as the internal selection classifier but without same-IP tracking.
      *
      * @param entry the peer hash
@@ -1001,7 +1001,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Ban, log, and disconnect from a floodfill peer, with separate texts for
+     * <p>Ban, log, and disconnect from a floodfill peer, with separate texts for
      * the banlist, the ban log, and the disconnect reason.
      *
      * @param entry the peer hash
@@ -1022,7 +1022,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Log the classification results at debug level.
+     * <p>Log the classification results at debug level.
      *
      * @param good hashes classified GOOD, listed first
      * @param ok hashes classified OK
@@ -1058,25 +1058,25 @@ public class FloodfillPeerSelector extends PeerSelector {
         }
     }
 
-    /** Collector picking the closest floodfills. */
+    /** <p>Collector picking the closest floodfills. */
     private class FloodfillSelectionCollector implements SelectionCollector<Hash> {
-        /** Candidate hashes, sorted by distance. */
+        /** <p>Candidate hashes, sorted by distance. */
         private final TreeSet<Hash> _sorted;
-        /** Floodfill hashes matching the search. */
+        /** <p>Floodfill hashes matching the search. */
         private final List<Hash>  _floodfillMatches;
-        /** The hash being searched for. */
+        /** <p>The hash being searched for. */
         private final Hash _key;
-        /** Hashes to skip in the search. */
+        /** <p>Hashes to skip in the search. */
         private final Set<Hash> _toIgnore;
-        /** Matches counted so far. */
+        /** <p>Matches counted so far. */
         private int _matches;
-        /** Matches wanted from the search. */
+        /** <p>Matches wanted from the search. */
         private final int _wanted;
-        /** Router infos cached during the search. */
+        /** <p>Router infos cached during the search. */
         private final Map<Hash, RouterInfo> _infoCache = new HashMap<>(64);
 
         /**
-         * Warning - may return our router hash - add to toIgnore if necessary.
+         * <p>Warning - may return our router hash - add to toIgnore if necessary.
          * @param key the ROUTING key (NOT the original key)
          * @param toIgnore can be null
          * @param wanted target match count; non-floodfill candidates stop being
@@ -1089,10 +1089,10 @@ public class FloodfillPeerSelector extends PeerSelector {
             _toIgnore = toIgnore;
             _wanted = wanted;
         }
-        /** Extra matches the collector keeps beyond the wanted count. */
+        /** <p>Extra matches the collector keeps beyond the wanted count. */
         private static final int EXTRA_MATCHES = 200;
         /**
-         * Add an entry to the selection, skipping ignored, banlisted,
+         * <p>Add an entry to the selection, skipping ignored, banlisted,
          * or non-floodfill entries once enough matches have been collected.
          *
          * @param entry the candidate router hash
@@ -1115,7 +1115,7 @@ public class FloodfillPeerSelector extends PeerSelector {
         }
 
         /**
-         * The first howMany matching entries, floodfills with the 'f' mark in their
+         * <p>The first howMany matching entries, floodfills with the 'f' mark in their
          * NetDb except for banlisted ones; non-floodfills only if there aren't enough floodfills.
          * <p>
          * The list is in 3 groups - unsorted (shuffled) within each group.
@@ -1170,7 +1170,7 @@ public class FloodfillPeerSelector extends PeerSelector {
         }
 
         /**
-         * Look up the RouterInfo for an entry, caching the result.
+         * <p>Look up the RouterInfo for an entry, caching the result.
          * Null results are cached too, so unknown peers are not re-looked-up.
          *
          * @param entry the router hash
@@ -1183,7 +1183,7 @@ public class FloodfillPeerSelector extends PeerSelector {
             return info;
         }
         /**
-         * Number of entries collected so far.
+         * <p>Number of entries collected so far.
          *
          * @return the match count
          */
@@ -1191,7 +1191,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Floodfill peers only. Used only by HandleDatabaseLookupMessageJob to populate the DSRM.
+     * <p>Floodfill peers only. Used only by HandleDatabaseLookupMessageJob to populate the DSRM.
      * UNLESS peersToIgnore contains Hash.FAKE_HASH (all zeros), in which case this is an exploratory
      * lookup, and the response should not include floodfills.
      * List MAY INCLUDE our own router - add to peersToIgnore if you don't want.
@@ -1216,7 +1216,7 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * Extract IP:port from RouterInfo.
+     * <p>Extract IP:port from RouterInfo.
      *
      * @param ri the router info to read addresses from, may be null
      * @return host:port of the first address with both set, or null if ri is

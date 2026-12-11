@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import java.util.Vector;
 
 /**
- * A collection of UPnP action arguments.
+ * <p>A collection of UPnP action arguments.
  *
  * <p>This class extends Vector to manage multiple Argument objects that represent parameters for
  * UPnP service actions. It provides type-safe collection management for action argument
@@ -46,7 +46,7 @@ public class ArgumentList extends Vector<Argument> {
     ////////////////////////////////////////////////
 
     /**
-     * Get an argument by index.
+     * <p>Get an argument by index.
      *
      * @param n the zero-based position in the list
      * @return the argument at that index
@@ -56,7 +56,7 @@ public class ArgumentList extends Vector<Argument> {
     }
 
     /**
-     * Get an argument by name.
+     * <p>Get an argument by name.
      *
      * @param name the argument name
      * @return the argument with that name, or null if not found
@@ -77,7 +77,7 @@ public class ArgumentList extends Vector<Argument> {
     ////////////////////////////////////////////////
 
     /**
-     * Set all the Argument which are Input Argument to the given value in the argument list
+     * <p>Set all the Argument which are Input Argument to the given value in the argument list
      *
      * @param inArgList the argument list containing input values
      */
@@ -96,7 +96,7 @@ public class ArgumentList extends Vector<Argument> {
     }
 
     /**
-     * Set all the Argument which are Output Argument to the given value in the argument list
+     * <p>Set all the Argument which are Output Argument to the given value in the argument list
      *
      * @param outArgList the argument list containing output values
      */

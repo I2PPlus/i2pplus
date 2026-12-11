@@ -12,7 +12,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests that a router is not selectable through the normal selection path.
+ * <p>Tests that a router is not selectable through the normal selection path.
  *
  * <p>The local RouterInfo sits in our own netdb, so we are a candidate in
  * every pool. We are nevertheless <em>meant</em> to appear in a client
@@ -60,7 +60,7 @@ public class ProfileOrganizerSelfExclusionTest {
     }
 
     /**
-     * The core contract: selection never offers us as a candidate. Checked
+     * <p>The core contract: selection never offers us as a candidate. Checked
      * before any banlist or netdb work so the guard cannot be reordered behind
      * a cheaper test and accidentally dropped.
      */
@@ -70,7 +70,7 @@ public class ProfileOrganizerSelfExclusionTest {
                     _org.isSelectable(_us));
     }
 
-    /** Repeated queries must stay false: selection scans retry, not once. */
+    /** <p>Repeated queries must stay false: selection scans retry, not once. */
     @Test
     public void repeatedQueriesStayFalse() {
         for (int i = 0; i < 5; i++) {
@@ -79,7 +79,7 @@ public class ProfileOrganizerSelfExclusionTest {
     }
 
     /**
-     * A null self-hash must not throw. {@code setUs} is called from the
+     * <p>A null self-hash must not throw. {@code setUs} is called from the
      * PeerManager constructor, but the self check runs on the selection hot
      * path, so an unset organizer has to degrade to "no self exclusion"
      * rather than raise.
@@ -93,7 +93,7 @@ public class ProfileOrganizerSelfExclusionTest {
     }
 
     /**
-     * Other peers are unaffected — the guard must not degenerate into
+     * <p>Other peers are unaffected — the guard must not degenerate into
      * excluding everything.
      */
     @Test
@@ -105,7 +105,7 @@ public class ProfileOrganizerSelfExclusionTest {
         assertNotEquals(_us, other);
     }
 
-    /** The organizer must report the identity it was given. */
+    /** <p>The organizer must report the identity it was given. */
     @Test
     public void getUsReturnsWhatWasSet() {
         assertEquals(_us, _org.getUs());

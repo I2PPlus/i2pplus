@@ -9,7 +9,7 @@ import net.i2p.data.Destination;
 import org.junit.Test;
 
 /**
- * Pins when a peer we were handed is left alone rather than dialed. The tracker, PEX and the
+ * <p>Pins when a peer we were handed is left alone rather than dialed. The tracker, PEX and the
  * DHT re-advertise the same peers every announce round, and a compact answer is often only a
  * destination hash that may never resolve, so each round used to start a connection thread
  * that died on the cached "nothing". The destination lookup's own backoff now paces those
@@ -21,13 +21,13 @@ import org.junit.Test;
 public class UnresolvedPeerDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decision under test is static and carries no state.
      */
     public UnresolvedPeerDecisionTest() {}
 
     /**
-     * A generated destination, for the id that arrives with one already attached.
+     * <p>A generated destination, for the id that arrives with one already attached.
      *
      * @return a destination with a fresh key pair
      * @throws Exception if the keys cannot be generated
@@ -39,7 +39,7 @@ public class UnresolvedPeerDecisionTest {
     }
 
     /**
-     * A dial at a hash-only peer id is deferred while the lookup holds its hash as
+     * <p>A dial at a hash-only peer id is deferred while the lookup holds its hash as
      * unresolvable.
      */
     @Test
@@ -48,7 +48,7 @@ public class UnresolvedPeerDecisionTest {
     }
 
     /**
-     * Nothing is deferred once the wait has run out - that is the next attempt, not a skip.
+     * <p>Nothing is deferred once the wait has run out - that is the next attempt, not a skip.
      */
     @Test
     public void testNothingIsDeferredOnceTheWaitHasRunOut() {
@@ -56,7 +56,7 @@ public class UnresolvedPeerDecisionTest {
     }
 
     /**
-     * A peer whose id already carries a full destination is dialed whatever the cache says
+     * <p>A peer whose id already carries a full destination is dialed whatever the cache says
      * about some earlier attempt at its hash.
      */
     @Test
@@ -65,7 +65,7 @@ public class UnresolvedPeerDecisionTest {
     }
 
     /**
-     * A peer that has finished its handshake is not a dial, so it is not deferred either.
+     * <p>A peer that has finished its handshake is not a dial, so it is not deferred either.
      */
     @Test
     public void testAConnectedPeerIsNotDeferred() {
@@ -73,7 +73,7 @@ public class UnresolvedPeerDecisionTest {
     }
 
     /**
-     * The hash-only id a compact tracker answer, a PEX reply or the DHT hands us reports no
+     * <p>The hash-only id a compact tracker answer, a PEX reply or the DHT hands us reports no
      * destination and would have to ask the router; an id built from a destination answers
      * without asking, and that is the difference the decision turns on.
      *

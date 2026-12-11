@@ -8,7 +8,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * FIFO trimming of the recent-build-id set: keeps the newest entries and
+ * <p>FIFO trimming of the recent-build-id set: keeps the newest entries and
  * drops the oldest, so late duplicate replies are still detected.
  *
  * @since 0.9.71+

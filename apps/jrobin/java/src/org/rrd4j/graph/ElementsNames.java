@@ -1,31 +1,32 @@
 package org.rrd4j.graph;
 
 /**
+ * <p>
  * The elements of the graph. For use in {@link RrdGraphDef#setColor(ElementsNames, java.awt.Paint)}
  * method.
  *
  */
 public enum ElementsNames {
-    /** The canvas color */
+    /** <p>The canvas color */
     canvas,
-    /** The background color */
+    /** <p>The background color */
     back,
-    /** The top-left graph shade color */
+    /** <p>The top-left graph shade color */
     shadea,
-    /** The bottom-right graph shade color */
+    /** <p>The bottom-right graph shade color */
     shadeb,
-    /** The minor grid color */
+    /** <p>The minor grid color */
     grid,
-    /** The major grid color */
+    /** <p>The major grid color */
     mgrid,
-    /** The font color */
+    /** <p>The font color */
     font,
-    /** The frame color */
+    /** <p>The frame color */
     frame,
-    /** The arrow color */
+    /** <p>The arrow color */
     arrow,
-    /** The x-axis color */
+    /** <p>The x-axis color */
     xaxis,
-    /** The y-axis color */
+    /** <p>The y-axis color */
     yaxis
 }

@@ -8,7 +8,7 @@ import java.net.Inet6Address;
 import java.net.UnknownHostException;
 
 /**
- * Tests for the Addresses utility.
+ * <p>Tests for the Addresses utility.
  *
  * @since 0.9.49
  */
@@ -62,7 +62,7 @@ public class AddressesTest {
     }
 
     /**
-     * Should always return false when the address isn't in the cache.
+     * <p>Should always return false when the address isn't in the cache.
      *
      * @throws UnknownHostException if the loopback Inet6Address cannot be built from
      *                              the host name given to getByAddress()
@@ -75,7 +75,7 @@ public class AddressesTest {
     }
 
     /**
-     * Should always return false when the address isn't in the cache.
+     * <p>Should always return false when the address isn't in the cache.
      *
      * @throws UnknownHostException if the loopback Inet6Address cannot be built from
      *                              the host name given to getByAddress()

@@ -59,7 +59,7 @@ import static com.sun.source.doctree.DocTree.Kind.LINK_PLAIN;
 import static com.sun.source.doctree.DocTree.Kind.SEE;
 
 /**
- * A taglet that represents the {@code {@link ...}} and {@linkplain ...} tags,
+ * <p>A taglet that represents the {@code {@link ...}} and {@linkplain ...} tags,
  * with support for links to program elements in {@code @see} and
  * {@code {@snippet ...}} tags.
  */
@@ -110,7 +110,7 @@ public class LinkTaglet extends BaseTaglet {
     }
 
     /**
-     * Worker method to generate a link from the information in different kinds of tags,
+     * <p>Worker method to generate a link from the information in different kinds of tags,
      * such as {@code {@link ...}} tags, {@code @see ...} tags and the {@code link} markup tag
      * in a {@code {@snippet ...}} tag.
      *

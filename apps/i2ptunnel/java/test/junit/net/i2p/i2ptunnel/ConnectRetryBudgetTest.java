@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the deadline-budget-sized ceiling on timeout-classified connect attempts.
+ * <p>Pins the deadline-budget-sized ceiling on timeout-classified connect attempts.
  * <p>The fixed ceiling of one (two while the pool is building) was calibrated for
  * attempts that each burn most of a 30 s connect timeout. Now that a handshake on
  * a SYN-ACK-dropping path tears itself down after a few seconds
@@ -19,11 +19,11 @@ import org.junit.Test;
  */
 public class ConnectRetryBudgetTest {
 
-    /** The shared request deadline, for readability below. */
+    /** <p>The shared request deadline, for readability below. */
     private static final long DEADLINE_MS = I2PTunnelHTTPClient.REQUEST_CONNECT_DEADLINE_MS;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the deadline budgets the
      * pure retry ceiling is called with.
      *
@@ -33,7 +33,7 @@ public class ConnectRetryBudgetTest {
 
     // ---------- ceiling sizing ----------
 
-    /** A spent deadline buys nothing extra: the historical floor applies. */
+    /** <p>A spent deadline buys nothing extra: the historical floor applies. */
     @Test
     public void testSpentDeadlineKeepsHistoricalFloor() {
         assertEquals(1, I2PTunnelClientBase.maxTimeoutConnectRetries(0, 4_000, false));
@@ -43,7 +43,7 @@ public class ConnectRetryBudgetTest {
     }
 
     /**
-     * The measured case: a 4 s handshake give-up with almost the whole 120 s
+     * <p>The measured case: a 4 s handshake give-up with almost the whole 120 s
      * request deadline left. The deadline alone would buy the full ceiling of
      * four, which is what let one image take 25 s; the per-request spend cap
      * brings that to three attempts.
@@ -61,7 +61,7 @@ public class ConnectRetryBudgetTest {
                      I2PTunnelClientBase.maxTimeoutConnectRetries(remaining, 4_000, false, 0));
     }
 
-    /** A connect that failed almost instantly is still charged a full step. */
+    /** <p>A connect that failed almost instantly is still charged a full step. */
     @Test
     public void testInstantFailureIsChargedAMinimumStep() {
         assertEquals(I2PTunnelClientBase.MAX_TIMEOUT_CONNECT_RETRIES,
@@ -70,7 +70,7 @@ public class ConnectRetryBudgetTest {
         assertEquals(3, I2PTunnelClientBase.maxTimeoutConnectRetries(3_000, 0, false));
     }
 
-    /** A slow 30 s attempt against 40 s left genuinely cannot fit a second one. */
+    /** <p>A slow 30 s attempt against 40 s left genuinely cannot fit a second one. */
     @Test
     public void testSlowAttemptIsNotRewarded() {
         assertEquals(1, I2PTunnelClientBase.maxTimeoutConnectRetries(40_000, 30_000, false));
@@ -78,7 +78,7 @@ public class ConnectRetryBudgetTest {
         assertEquals(2, I2PTunnelClientBase.maxTimeoutConnectRetries(40_000, 30_000, true));
     }
 
-    /** Partial budgets scale: 12 s left at 4 s per attempt buys three. */
+    /** <p>Partial budgets scale: 12 s left at 4 s per attempt buys three. */
     @Test
     public void testPartialBudgetScales() {
         assertEquals(3, I2PTunnelClientBase.maxTimeoutConnectRetries(12_000, 4_000, false));
@@ -86,7 +86,7 @@ public class ConnectRetryBudgetTest {
         assertEquals(1, I2PTunnelClientBase.maxTimeoutConnectRetries(4_000, 4_000, false));
     }
 
-    /** The ceiling is a hard bound, so an unreachable destination fails in bounded time. */
+    /** <p>The ceiling is a hard bound, so an unreachable destination fails in bounded time. */
     @Test
     public void testCeilingIsBounded() {
         assertEquals(I2PTunnelClientBase.MAX_TIMEOUT_CONNECT_RETRIES,
@@ -97,7 +97,7 @@ public class ConnectRetryBudgetTest {
 
     // ---------- the retry decision ----------
 
-    /** A fast timeout give-up with budget left is retried. */
+    /** <p>A fast timeout give-up with budget left is retried. */
     @Test
     public void testFastTimeoutIsRetried() {
         assertTrue(I2PTunnelClientBase.shouldOuterRetryConnect(1, 1, true, 1, false, 4));
@@ -105,40 +105,40 @@ public class ConnectRetryBudgetTest {
         assertTrue(I2PTunnelClientBase.shouldOuterRetryConnect(3, 3, true, 1, false, 4));
     }
 
-    /** The ceiling is honoured once reached. */
+    /** <p>The ceiling is honoured once reached. */
     @Test
     public void testCeilingStopsRetrying() {
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(1, 4, true, 1, false, 4));
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(2, 5, true, 1, false, 4));
     }
 
-    /** An expired shared deadline stops everything, ceiling or not. */
+    /** <p>An expired shared deadline stops everything, ceiling or not. */
     @Test
     public void testExpiredDeadlineStops() {
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(1, 1, true, 1, true, 4));
     }
 
-    /** A provably dead pool cannot be retried into life. */
+    /** <p>A provably dead pool cannot be retried into life. */
     @Test
     public void testDeadPoolStops() {
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(1, 1, true, -1, false, 4));
     }
 
-    /** The general attempt budget still caps the loop. */
+    /** <p>The general attempt budget still caps the loop. */
     @Test
     public void testGeneralAttemptBudgetCaps() {
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(I2PTunnelHTTPClient.I2P_CONNECT_MAX_RETRIES,
                                                                 1, true, 1, false, 4));
     }
 
-    /** A ceiling of 0 is treated as 1, so at least one timeout retry is always allowed. */
+    /** <p>A ceiling of 0 is treated as 1, so at least one timeout retry is always allowed. */
     @Test
     public void testZeroCeilingStillAllowsOne() {
         assertTrue(I2PTunnelClientBase.shouldOuterRetryConnect(1, 0, true, 1, false, 0));
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(1, 1, true, 1, false, 0));
     }
 
-    /** Non-timeout failures keep their existing "always retry" behaviour. */
+    /** <p>Non-timeout failures keep their existing "always retry" behaviour. */
     @Test
     public void testNonTimeoutFailureRetries() {
         assertTrue(I2PTunnelClientBase.shouldOuterRetryConnect(1, 0, false, 1, false, 0));
@@ -146,7 +146,7 @@ public class ConnectRetryBudgetTest {
     }
 
     /**
-     * The legacy overloads are unchanged: one timeout retry on a built pool, two
+     * <p>The legacy overloads are unchanged: one timeout retry on a built pool, two
      * while it is building. The new ceiling must not have moved them.
      */
     @Test
@@ -157,7 +157,7 @@ public class ConnectRetryBudgetTest {
         assertTrue(I2PTunnelClientBase.shouldOuterRetryConnect(1, 1, false, 1, false));
     }
 
-    /** A browser that hung up is never retried, whatever the ceiling. */
+    /** <p>A browser that hung up is never retried, whatever the ceiling. */
     @Test
     public void testBrowserClosedStops() {
         assertFalse(I2PTunnelClientBase.shouldOuterRetryConnect(1, 0, true, false, false, true, 4));
@@ -166,7 +166,7 @@ public class ConnectRetryBudgetTest {
     // ---------- the per-request connect-spend cap ----------
 
     /**
-     * The measured regression the cap exists for: a 120s deadline with 4s
+     * <p>The measured regression the cap exists for: a 120s deadline with 4s
      * give-ups bought four attempts, and one image took 25s end to end. Against
      * the 15s cap the same inputs buy three.
      */
@@ -180,7 +180,7 @@ public class ConnectRetryBudgetTest {
                      I2PTunnelClientBase.maxTimeoutConnectRetries(remaining, 4_000, false, 0));
     }
 
-    /** A cap of 0 or less means "no cap beyond the deadline", not "no budget". */
+    /** <p>A cap of 0 or less means "no cap beyond the deadline", not "no budget". */
     @Test
     public void testNonPositiveCapMeansNoCap() {
         assertEquals(I2PTunnelClientBase.MAX_TIMEOUT_CONNECT_RETRIES,
@@ -189,7 +189,7 @@ public class ConnectRetryBudgetTest {
                      I2PTunnelClientBase.maxTimeoutConnectRetries(DEADLINE_MS, 4_000, false, -1));
     }
 
-    /** The 3-arg overload applies the production cap. */
+    /** <p>The 3-arg overload applies the production cap. */
     @Test
     public void testLegacyOverloadAppliesTheCap() {
         // 4s attempts: the spend cap leaves the hard ceiling in charge
@@ -202,7 +202,7 @@ public class ConnectRetryBudgetTest {
     }
 
     /**
-     * A handshake on a drained router fails at the connect-window floor, not in
+     * <p>A handshake on a drained router fails at the connect-window floor, not in
      * 4s: with the attempt now capped at 15s, a 15s attempt must still leave
      * the request a second one. Under the old 15s cap this came out at zero,
      * which is why a request died on a single 58s handshake.
@@ -213,21 +213,21 @@ public class ConnectRetryBudgetTest {
         assertEquals(2, I2PTunnelClientBase.maxTimeoutConnectRetries(120_000, 15_000, false, 30_000));
     }
 
-    /** A cap tighter than one attempt still allows the historical floor. */
+    /** <p>A cap tighter than one attempt still allows the historical floor. */
     @Test
     public void testTightCapKeepsTheFloor() {
         assertEquals(1, I2PTunnelClientBase.maxTimeoutConnectRetries(DEADLINE_MS, 4_000, false, 2_000));
         assertEquals(2, I2PTunnelClientBase.maxTimeoutConnectRetries(DEADLINE_MS, 4_000, true, 2_000));
     }
 
-    /** A spent deadline outranks the cap. */
+    /** <p>A spent deadline outranks the cap. */
     @Test
     public void testSpentDeadlineBeatsTheCap() {
         assertEquals(1, I2PTunnelClientBase.maxTimeoutConnectRetries(0, 4_000, false, 15_000));
     }
 
     /**
-     * The cap is what bounds the request, given the ladder the retries use:
+     * <p>The cap is what bounds the request, given the ladder the retries use:
      * three 4s attempts plus the 0s and 1s delays stay inside it, and the
      * fourth attempt is what the cap is refusing.
      */
@@ -245,7 +245,7 @@ public class ConnectRetryBudgetTest {
     // ---------- the first retry is immediate ----------
 
     /**
-     * The first retry waits for nothing: a fresh handshake to the same peer is
+     * <p>The first retry waits for nothing: a fresh handshake to the same peer is
      * measured to open in 596ms, so a 1s pause costs more than the attempt it
      * precedes. The ladder then resumes at 1s, 2s, 4s, 8s.
      */
@@ -260,7 +260,7 @@ public class ConnectRetryBudgetTest {
         assertEquals(8_000, I2PTunnelHTTPClient.getConnectAttemptDelayMs(9));
     }
 
-    /** The shared ladder is untouched, so the empty-response loop keeps its 1s start. */
+    /** <p>The shared ladder is untouched, so the empty-response loop keeps its 1s start. */
     @Test
     public void testSharedLadderUnchanged() {
         assertEquals(1_000, I2PTunnelHTTPClient.getConnectRetryDelayMs(1));
@@ -271,7 +271,7 @@ public class ConnectRetryBudgetTest {
     // ---------- retry sleep vs. remaining budget ----------
 
     /**
-     * The regression: an immediate retry inside a live deadline is 0 ms of sleep,
+     * <p>The regression: an immediate retry inside a live deadline is 0 ms of sleep,
      * not a stop. Measured live on 2026-11-24 a handshake gave up at 8.8s into a
      * 120s request budget, logged "Retrying after connection failure", and failed
      * 1ms later because the clamped 0 read as a spent deadline.
@@ -284,7 +284,7 @@ public class ConnectRetryBudgetTest {
                 I2PTunnelHTTPClient.getConnectAttemptDelayMs(1), deadline, now));
     }
 
-    /** A spent deadline is the only thing that stops the retry, and it says so. */
+    /** <p>A spent deadline is the only thing that stops the retry, and it says so. */
     @Test
     public void testSpentDeadlineStopsTheRetry() {
         long now = 1_000_000L;
@@ -292,7 +292,7 @@ public class ConnectRetryBudgetTest {
         assertEquals(-1, I2PTunnelHTTPClient.connectRetrySleepMs(4_000, now - 1, now));
     }
 
-    /** A pause longer than what is left is cut to what is left, not dropped. */
+    /** <p>A pause longer than what is left is cut to what is left, not dropped. */
     @Test
     public void testPauseIsClampedToTheRemainingBudget() {
         long now = 1_000_000L;
@@ -300,7 +300,7 @@ public class ConnectRetryBudgetTest {
         assertEquals(1_000, I2PTunnelHTTPClient.connectRetrySleepMs(1_000, now + 90_000, now));
     }
 
-    /** With no shared budget the ladder is passed through untouched. */
+    /** <p>With no shared budget the ladder is passed through untouched. */
     @Test
     public void testNoDeadlinePassesTheLadderThrough() {
         long now = 1_000_000L;
@@ -309,7 +309,7 @@ public class ConnectRetryBudgetTest {
                 4_000, I2PTunnelClientBase.NO_DEADLINE, now));
     }
 
-    /** A nonsensical negative pause means retry at once, never stop. */
+    /** <p>A nonsensical negative pause means retry at once, never stop. */
     @Test
     public void testNegativePauseRetriesImmediately() {
         long now = 1_000_000L;
@@ -319,7 +319,7 @@ public class ConnectRetryBudgetTest {
     // ---------- retry sleep vs. the destination's cooldown ----------
 
     /**
-     * The regression: a refusal says when an attempt can next run, and the ladder
+     * <p>The regression: a refusal says when an attempt can next run, and the ladder
      * does not know that. Measured live on 2026-11-24 one connect slept 1s, 2s,
      * 4s, 8s, 16s and 32s — 63s — against a 39s cooldown, every attempt inside
      * the window was refused in 0 ms, and the request died at its deadline having
@@ -333,7 +333,7 @@ public class ConnectRetryBudgetTest {
                 I2PTunnelHTTPClient.getConnectAttemptDelayMs(2), 40_000L, deadline, now));
     }
 
-    /** A ladder pause longer than the window is still the longer of the two. */
+    /** <p>A ladder pause longer than the window is still the longer of the two. */
     @Test
     public void testLadderWinsWhenItOutlastsTheWindow() {
         long now = 1_000_000L;
@@ -342,7 +342,7 @@ public class ConnectRetryBudgetTest {
     }
 
     /**
-     * A window the request cannot outlast is a stop, not a sleep: an attempt
+     * <p>A window the request cannot outlast is a stop, not a sleep: an attempt
      * cannot run before the window lapses, so sleeping to the deadline and being
      * refused on the way out buys nothing.
      */
@@ -357,7 +357,7 @@ public class ConnectRetryBudgetTest {
                 0, 85_000L, now + 95_000L, now));
     }
 
-    /** No window known is not a window of zero: the ladder is used unchanged. */
+    /** <p>No window known is not a window of zero: the ladder is used unchanged. */
     @Test
     public void testNoWindowIsNotTreatedAsZero() {
         long now = 1_000_000L;
@@ -365,14 +365,14 @@ public class ConnectRetryBudgetTest {
         assertEquals(0L, I2PTunnelHTTPClient.connectRetrySleepMs(0, -1, now + 100_000L, now));
     }
 
-    /** A spent deadline stops a refusal too — the window does not extend the budget. */
+    /** <p>A spent deadline stops a refusal too — the window does not extend the budget. */
     @Test
     public void testSpentDeadlineStopsARefusalRetry() {
         long now = 1_000_000L;
         assertEquals(-1, I2PTunnelHTTPClient.connectRetrySleepMs(0, 1_000L, now, now));
     }
 
-    /** With no shared budget, the window is taken in full. */
+    /** <p>With no shared budget, the window is taken in full. */
     @Test
     public void testNoDeadlineTakesTheWholeWindow() {
         long now = 1_000_000L;
@@ -381,7 +381,7 @@ public class ConnectRetryBudgetTest {
     }
 
     /**
-     * End to end over the ladder: a refusal at attempt 1 parks for the window,
+     * <p>End to end over the ladder: a refusal at attempt 1 parks for the window,
      * and the attempt after it still has a full leg to run — the shape the live
      * failure never reached.
      */
@@ -397,7 +397,7 @@ public class ConnectRetryBudgetTest {
     }
 
     /**
-     * The whole ladder walks inside the request budget: four retries at 0, 1s,
+     * <p>The whole ladder walks inside the request budget: four retries at 0, 1s,
      * 2s and 4s all fit in the 120s deadline after one 8.8s attempt, so the
      * ceiling that bounds timeout attempts, not the clock, ends the walk.
      */

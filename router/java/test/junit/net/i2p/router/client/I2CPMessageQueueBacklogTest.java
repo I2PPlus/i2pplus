@@ -19,7 +19,7 @@ import net.i2p.internal.PoisonI2CPMessage;
 import org.junit.Test;
 
 /**
- * Tests for the in-JVM I2CP queue pair shared with a client.
+ * <p>Tests for the in-JVM I2CP queue pair shared with a client.
  *
  * <p>The router reports "the client is not draining its I2CP queue" from these queues, and
  * used to print the depth of the wrong one: the read side it drains itself, not the write side
@@ -35,11 +35,11 @@ import org.junit.Test;
  */
 public class I2CPMessageQueueBacklogTest {
 
-    /** Capacity used for the bounded pairs, small enough to fill in a test. */
+    /** <p>Capacity used for the bounded pairs, small enough to fill in a test. */
     private static final int CAPACITY = 4;
 
     /**
-     * Each end's backlog and pending counts describe opposite sides of the same pair.
+     * <p>Each end's backlog and pending counts describe opposite sides of the same pair.
      *
      * <p>{@code pending()} is what this end has not read; {@code writeBacklog()} is what this
      * end has written and the peer has not taken. A router's failed offer is explained only by
@@ -59,7 +59,7 @@ public class I2CPMessageQueueBacklogTest {
                      CAPACITY - 3, pair._toClient.remainingCapacity());
     }
 
-    /** The backlog is the number that explains a rejected offer, at the moment it is rejected. */
+    /** <p>The backlog is the number that explains a rejected offer, at the moment it is rejected. */
     @Test
     public void testBacklogEqualsCapacityWhenTheOfferFails() {
         Pair pair = new Pair(CAPACITY);
@@ -74,7 +74,7 @@ public class I2CPMessageQueueBacklogTest {
     }
 
     /**
-     * A close at either end has to be visible from both.
+     * <p>A close at either end has to be visible from both.
      *
      * <p>Each end holds its own wrapper over the shared pair, so without the link a router
      * writing to a client that has gone away sees a queue that merely looks full, and keeps
@@ -98,7 +98,7 @@ public class I2CPMessageQueueBacklogTest {
     }
 
     /**
-     * A close that cannot queue its poison message is still a close.
+     * <p>A close that cannot queue its poison message is still a close.
      *
      * <p>The usual reason to close is that the peer has already gone and its queue is full, so
      * the poison no longer fits. The offer failing must not turn the close into a no-op: an
@@ -118,7 +118,7 @@ public class I2CPMessageQueueBacklogTest {
     }
 
     /**
-     * Queueing a message for the peer must reach the reader that serves it.
+     * <p>Queueing a message for the peer must reach the reader that serves it.
      *
      * <p>The dispatcher pool leaves a reader that drained its queue out of its ready list, so
      * a message arriving later has to schedule that reader itself. This is the wake-up the
@@ -135,7 +135,7 @@ public class I2CPMessageQueueBacklogTest {
         assertEquals(2, wakes.get());
     }
 
-    /** A wake-up registered for one direction must not fire for the other. */
+    /** <p>A wake-up registered for one direction must not fire for the other. */
     @Test
     public void testWakeHookFiresOnlyForItsOwnDirection() {
         Pair pair = new Pair(CAPACITY);
@@ -151,7 +151,7 @@ public class I2CPMessageQueueBacklogTest {
         assertEquals(1, fromClient.get());
     }
 
-    /** Unregistering the hook stops the wake-ups, which is what a stopped reader does. */
+    /** <p>Unregistering the hook stops the wake-ups, which is what a stopped reader does. */
     @Test
     public void testClearingTheWakeHookStopsWakeUps() {
         Pair pair = new Pair(CAPACITY);
@@ -163,7 +163,7 @@ public class I2CPMessageQueueBacklogTest {
     }
 
     /**
-     * A wake-up that throws must not lose the message or the offer.
+     * <p>A wake-up that throws must not lose the message or the offer.
      *
      * <p>The hook runs on the writer's thread, which may be a transport thread, and the message
      * is already queued by the time the hook is reached. Losing the wake-up only delays the
@@ -179,7 +179,7 @@ public class I2CPMessageQueueBacklogTest {
     }
 
     /**
-     * A queue built without a peer still works.
+     * <p>A queue built without a peer still works.
      *
      * <p>Only {@code internalConnect()} links a pair; a stand-alone queue has nobody to wake
      * and nobody to tell that it closed.
@@ -197,13 +197,13 @@ public class I2CPMessageQueueBacklogTest {
         assertTrue(alone.isClosed());
     }
 
-    /** One pair of backing queues and the two wrappers, as {@code internalConnect()} builds them. */
+    /** <p>One pair of backing queues and the two wrappers, as {@code internalConnect()} builds them. */
     private static class Pair {
         final I2CPMessageQueueImpl _toClient;
         final I2CPMessageQueueImpl _fromClient;
 
         /**
-         * Build the pair with the queues swapped for each end.
+         * <p>Build the pair with the queues swapped for each end.
          *
          * @param capacity capacity of each backing queue (messages)
          */
@@ -216,7 +216,7 @@ public class I2CPMessageQueueBacklogTest {
         }
     }
 
-    /** A message with no content beyond its identity. */
+    /** <p>A message with no content beyond its identity. */
     private static class Msg implements I2CPMessage {
         private final int _seq;
 

@@ -28,7 +28,7 @@ import net.i2p.I2PAppContext;
 class SchedulerClosing extends SchedulerImpl {
 
     /**
-     * Creates the closing-connection scheduler for the given application context.
+     * <p>Creates the closing-connection scheduler for the given application context.
      *
      * @param ctx application context supplying the transport and clock
      */
@@ -37,7 +37,7 @@ class SchedulerClosing extends SchedulerImpl {
     }
 
     /**
-     * Accept connections where both sides have closed but at least one
+     * <p>Accept connections where both sides have closed but at least one
      * direction hasn't ACKed the close.
      *
      * @param con the connection to check
@@ -56,7 +56,7 @@ class SchedulerClosing extends SchedulerImpl {
     }
 
     /**
-     * Handle an event on a closing connection. If there's data to send
+     * <p>Handle an event on a closing connection. If there's data to send
      * and the send delay has elapsed, send it. Otherwise reschedule.
      *
      * @param con the connection that had an event

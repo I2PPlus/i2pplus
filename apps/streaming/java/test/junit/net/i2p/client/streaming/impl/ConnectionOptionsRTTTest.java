@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for ConnectionOptions RTT/RTO calculations.
+ * <p>Tests for ConnectionOptions RTT/RTO calculations.
  * These directly impact retransmission timing and throughput.
  * RFC 6298 compliance is critical for good performance.
  */
@@ -151,7 +151,7 @@ public class ConnectionOptionsRTTTest {
     }
 
     /**
-     * A connection killed during connect has never sampled an RTT, so
+     * <p>A connection killed during connect has never sampled an RTT, so
      * getRTT() and getWindowSize() still hold the class defaults. Those must
      * not be published as observations at teardown, or each hard kill drags
      * the lifetimeRTT / lifetimeSendWindowSize aggregates the Tuner reads
@@ -174,7 +174,7 @@ public class ConnectionOptionsRTTTest {
         assertEquals(500, opts.getRTT());
     }
 
-    /** Establishment must be monotonic: smoothing never reverts to the default. */
+    /** <p>Establishment must be monotonic: smoothing never reverts to the default. */
     @Test
     public void testRTTPresenceIsMonotonic() {
         ConnectionOptions opts = new ConnectionOptions();

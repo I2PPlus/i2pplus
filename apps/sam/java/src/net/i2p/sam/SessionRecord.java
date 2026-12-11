@@ -13,25 +13,25 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * A record of a SAM session stored in the {@link SessionsDB}.
+ * <p>A record of a SAM session stored in the {@link SessionsDB}.
  * Contains the destination, properties, and handler for a session.
  *
  * @since 0.9.25 moved from {@link SAMv3Handler}
  */
 class SessionRecord {
-	/** The session's destination. */
+	/** <p>The session's destination. */
 	private final String m_dest;
-	/** Options the session was opened with. */
+	/** <p>Options the session was opened with. */
 	private final Properties m_props;
-	/** Threads reading and writing for the session. */
+	/** <p>Threads reading and writing for the session. */
 	private final List<Thread> m_threads = new ArrayList<Thread>();
-	/** The handler serving the session's commands. */
+	/** <p>The handler serving the session's commands. */
 	private final SAMv3Handler m_handler;
-	/** When the session was last used, in ms. */
+	/** <p>When the session was last used, in ms. */
 	private volatile long _lastAccessed; // NOSONAR volatile is correct: assigned and read as a timestamp, not read-modify-written
 
 	/**
-	 * Create a new session record.
+	 * <p>Create a new session record.
 	 *
 	 * @param dest base64-encoded destination
 	 * @param props the session properties, copied into this record
@@ -47,7 +47,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * Update the last-accessed timestamp.
+	 * <p>Update the last-accessed timestamp.
 	 * Called by {@link net.i2p.sam.SessionsDB#get}.
 	 */
 	void touch() {
@@ -55,7 +55,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * When this session was last looked up, used for session expiry.
+	 * <p>When this session was last looked up, used for session expiry.
 	 *
 	 * @return timestamp of last access via get(), or construction time
 	 */
@@ -64,7 +64,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * Copy constructor.
+	 * <p>Copy constructor.
 	 *
 	 * @param in the session record to copy
 	 */
@@ -78,7 +78,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * Get the base64-encoded destination.
+	 * <p>Get the base64-encoded destination.
 	 *
 	 * @return the destination string
 	 */
@@ -88,7 +88,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * Get a copy of the session properties.
+	 * <p>Get a copy of the session properties.
 	 *
 	 * @return a copy of the properties
 	 */
@@ -100,7 +100,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * Get the SAM handler for this session.
+	 * <p>Get the SAM handler for this session.
 	 *
 	 * @return the SAMv3Handler this record was created with, which is whatever
 	 *         handler the caller's constructor argument supplied
@@ -111,7 +111,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * Get a snapshot of the threads running for this session.
+	 * <p>Get a snapshot of the threads running for this session.
 	 *
 	 * @return the session threads, as a copy
 	 */
@@ -121,7 +121,7 @@ class SessionRecord {
 	}
 
 	/**
-	 * Register a new session thread and start it.
+	 * <p>Register a new session thread and start it.
 	 *
 	 * @param thread the thread to register and start
 	 */

@@ -11,17 +11,18 @@ package net.i2p.router;
 import net.i2p.util.Log;
 
 /**
+ * <p>
  * Routes outbound messages to the communication system for delivery. Validates messages, manages reply selectors, and coordinates with the message registry for reliable delivery.
  *
  */
 public class OutNetMessagePool {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The router context the pool belongs to. */
+    /** <p>The router context the pool belongs to. */
     private final RouterContext _context;
 
     /**
-     * Retains the context and opens the pool's log.
+     * <p>Retains the context and opens the pool's log.
      *
      * @param context the router context whose transport and log manager are used
      */
@@ -31,7 +32,7 @@ public class OutNetMessagePool {
     }
 
     /**
-     * Add a new outbound network message to the pool for delivery.
+     * <p>Add a new outbound network message to the pool for delivery.
      * The message will be validated before being queued.
      *
      * @param msg the OutNetMessage to add
@@ -56,7 +57,7 @@ public class OutNetMessagePool {
     }
 
     /**
-     * Validate an outbound message before adding it to the pool.
+     * <p>Validate an outbound message before adding it to the pool.
      *
      * @param msg the message to validate
      * @return true if the message is valid and should be processed

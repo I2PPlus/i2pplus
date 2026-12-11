@@ -5,7 +5,7 @@ import net.i2p.util.ObjectCounter;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Provides basic denial-of-service protection for database flood operations.
+ * <p>Provides basic denial-of-service protection for database flood operations.
  * <p>
  * Tracks recent flood frequency for each key to prevent excessive flooding
  * of the same data. Implements simple rate limiting with configurable
@@ -19,16 +19,16 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.7.11
  */
 class FloodThrottler {
-    /** Lookup floods counted per peer. */
+    /** <p>Lookup floods counted per peer. */
     private final ObjectCounter<Hash> counter;
-    /** Timer clearing the counts periodically. */
+    /** <p>Timer clearing the counts periodically. */
     private final Cleaner _cleaner;
-    /** Most floods from one peer before it is throttled. */
+    /** <p>Most floods from one peer before it is throttled. */
     private static final int MAX_FLOODS = 3;
-    /** How often the counts are cleared: 45 sec. */
+    /** <p>How often the counts are cleared: 45 sec. */
     private static final long CLEAN_TIME = 45*1000L;
 
-    /** Creates a new FloodThrottler. */
+    /** <p>Creates a new FloodThrottler. */
     FloodThrottler() {
         this.counter = new ObjectCounter<>();
         _cleaner = new Cleaner();
@@ -36,7 +36,7 @@ class FloodThrottler {
     }
 
     /**
-     * Increments the counter and checks if the hash should be throttled.
+     * <p>Increments the counter and checks if the hash should be throttled.
      *
      * @param h the hash to check
      * @return true if the hash should be throttled
@@ -46,7 +46,7 @@ class FloodThrottler {
     }
 
     /**
-     * Stop the periodic cleaner. Call on facade shutdown.
+     * <p>Stop the periodic cleaner. Call on facade shutdown.
      *
      * @since 0.9.70+
      */
@@ -54,9 +54,9 @@ class FloodThrottler {
         _cleaner.cancel();
     }
 
-    /** Clears the flood counts on a schedule. */
+    /** <p>Clears the flood counts on a schedule. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
-        /** Starts the cleaning schedule. */
+        /** <p>Starts the cleaning schedule. */
         public Cleaner() { super(SimpleTimer2.getInstance()); }
         public void timeReached() {
             FloodThrottler.this.counter.decay(2);

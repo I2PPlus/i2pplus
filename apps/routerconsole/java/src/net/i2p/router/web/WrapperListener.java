@@ -11,7 +11,7 @@ import org.tanukisoftware.wrapper.event.WrapperEventListener;
 import org.tanukisoftware.wrapper.event.WrapperServiceControlEvent;
 
 /**
- * Listen for events. Requires wrapper 3.2.0 or higher.
+ * <p>Listen for events. Requires wrapper 3.2.0 or higher.
  * Hides the actual listener so that
  * ConfigServiceHandler can have a static field and not die on
  * class not found error with wrapper 3.1.1.
@@ -19,14 +19,14 @@ import org.tanukisoftware.wrapper.event.WrapperServiceControlEvent;
  * @since 0.8.13
  */
 class WrapperListener {
-    /** Notified of wrapper events. */
+    /** <p>Notified of wrapper events. */
     private final WrapperEventListener _listener;
 
-    /** Property asking for a graceful stop on HUP. */
+    /** <p>Property asking for a graceful stop on HUP. */
     private static final String PROP_GRACEFUL_HUP = "router.gracefulHUP";
 
     /**
-     * Wrapper must be 3.2.0 or higher, or will throw class not found error.
+     * <p>Wrapper must be 3.2.0 or higher, or will throw class not found error.
      * Registers with the wrapper in the constructor.
      *
      * @param ctx the router context handed to the nested signal handler, which
@@ -41,14 +41,14 @@ class WrapperListener {
     }
 
     /**
-     * Unregister the handler for signals.
+     * <p>Unregister the handler for signals.
      */
     public void unregister() {
         WrapperManager.removeWrapperEventListener(_listener);
     }
 
     /**
-     * Catch signals.
+     * <p>Catch signals.
      * The wrapper will potentially forward HUP, USR1, and USR2.
      * But USR1 and USR2 are used by the JVM GC and cannot be trapped.
      * So we will only get HUP.
@@ -56,11 +56,11 @@ class WrapperListener {
      * @since 0.8.13
      */
     private static class SignalHandler implements WrapperEventListener {
-        /** The router being signalled. */
+        /** <p>The router being signalled. */
         private final RouterContext _ctxt;
 
         /**
-         * Records the router to stop.
+         * <p>Records the router to stop.
          *
          * @param ctx the router being signalled
          */

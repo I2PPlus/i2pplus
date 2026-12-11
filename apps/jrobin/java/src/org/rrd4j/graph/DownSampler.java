@@ -3,23 +3,23 @@ package org.rrd4j.graph;
 import java.util.Arrays;
 
 /**
- * A class that implement a downsampler, used to reduce the number of point to display.
+ * <p>A class that implement a downsampler, used to reduce the number of point to display.
  *
  */
 public interface DownSampler {
 
     /**
-     * Represents a dataset containing timestamps and corresponding values. Used to store
+     * <p>Represents a dataset containing timestamps and corresponding values. Used to store
      * downsampled data for graph rendering.
      */
     class DataSet {
-        /** Timestamps for each data point. */
+        /** <p>Timestamps for each data point. */
         public final long[] timestamps;
-        /** Values corresponding to each timestamp. */
+        /** <p>Values corresponding to each timestamp. */
         public final double[] values;
 
         /**
-         * Create a new DataSet.
+         * <p>Create a new DataSet.
          *
          * @param timestamps the timestamps, parallel to values
          * @param values the sampled values, parallel to timestamps
@@ -40,7 +40,7 @@ public interface DownSampler {
     }
 
     /**
-     * Downsample the given data.
+     * <p>Downsample the given data.
      *
      * @param timestamps the timestamps, parallel to values
      * @param values the values, parallel to timestamps

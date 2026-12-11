@@ -1,13 +1,13 @@
 package com.mpatric.mp3agic;
 
-/** The text held by a text frame. */
+/** <p>The text held by a text frame. */
 public class ID3v2TextFrameData extends AbstractID3v2FrameData {
 
-    /** The frame's text. */
+    /** <p>The frame's text. */
     protected EncodedText text;
 
     /**
-     * Creates an empty text frame.
+     * <p>Creates an empty text frame.
      *
      * @param unsynchronisation whether the frame uses unsynchronisation
      */
@@ -16,7 +16,7 @@ public class ID3v2TextFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Creates a text frame with given text.
+     * <p>Creates a text frame with given text.
      *
      * @param unsynchronisation whether the frame uses unsynchronisation
      * @param text the frame's text
@@ -27,7 +27,7 @@ public class ID3v2TextFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Reads a text frame from frame bytes.
+     * <p>Reads a text frame from frame bytes.
      *
      * @param unsynchronisation whether the frame uses unsynchronisation
      * @param bytes the frame contents to parse
@@ -64,7 +64,7 @@ public class ID3v2TextFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Reads the frame's text.
+     * <p>Reads the frame's text.
      *
      * @return the text, null if unset
      */
@@ -73,7 +73,7 @@ public class ID3v2TextFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the frame's text.
+     * <p>Sets the frame's text.
      *
      * @param text the text to hold
      */

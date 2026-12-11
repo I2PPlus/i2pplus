@@ -26,7 +26,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for ProfileOrganizer profile registration and peer selection.
+ * <p>Tests for ProfileOrganizer profile registration and peer selection.
  * Peer profiles are seeded through the dummy netdb so that the
  * profiling-exclusion check passes, then registered via addProfile()
  * and selected through the not-failing selection path.
@@ -76,7 +76,7 @@ public class ProfileOrganizerTest {
     }
 
     /**
-     * Register a router info in the dummy netdb so profiling-exclusion passes.
+     * <p>Register a router info in the dummy netdb so profiling-exclusion passes.
      *
      * @param ri the router info to insert, stored under its own identity hash
      * @throws Exception if the netdb's private _routers field cannot be found in

@@ -18,7 +18,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the base message implementation.
+ * <p>Defines the base message implementation.
  * <p>
  * As of 0.9.48, does NOT extend DataStructureImpl.
  *
@@ -26,11 +26,12 @@ import java.io.OutputStream;
 public abstract class I2CPMessageImpl implements I2CPMessage {
 
     /**
-     * I2CPMessageImpl.
+     * <p>I2CPMessageImpl.
      */
     public I2CPMessageImpl() {} // nop
 
     /**
+     * <p>
      * Validate the type and size of the message, and then read the message into the data structures.
      *
      * @throws IOException if there's an error reading from the stream
@@ -55,7 +56,7 @@ public abstract class I2CPMessageImpl implements I2CPMessage {
     }
 
     /**
-     * Read the body into the data structures.
+     * <p>Read the body into the data structures.
      *
      * @param length number of bytes in the message payload
      * @throws IOException if there's an error reading from the stream
@@ -73,7 +74,7 @@ public abstract class I2CPMessageImpl implements I2CPMessage {
     }
 
     /**
-     * Read in the payload part of the message (after the initial 4 byte size and 1
+     * <p>Read in the payload part of the message (after the initial 4 byte size and 1
      * byte type).
      *
      * @param buf positioned just past the 4 byte size and 1 byte type header
@@ -84,7 +85,7 @@ public abstract class I2CPMessageImpl implements I2CPMessage {
     protected abstract void doReadMessage(InputStream buf, int size) throws I2CPMessageException, IOException;
 
     /**
-     * Write out the payload part of the message (not including the 4 byte size and
+     * <p>Write out the payload part of the message (not including the 4 byte size and
      * 1 byte type).
      *
      * @return byte array
@@ -94,7 +95,7 @@ public abstract class I2CPMessageImpl implements I2CPMessage {
     protected abstract byte[] doWriteMessage() throws I2CPMessageException, IOException;
 
     /**
-     * Write out the full message to the stream, including the 4 byte size and 1
+     * <p>Write out the full message to the stream, including the 4 byte size and 1
      * byte type header.
      *
      * @throws IOException if there's an error writing to the stream
@@ -112,6 +113,7 @@ public abstract class I2CPMessageImpl implements I2CPMessage {
     }
 
     /**
+     * <p>
      * Read the message from the stream, wrapping I2CPMessageException in {@link DataFormatException}.
      *
      * @param in the input stream to read from
@@ -127,7 +129,7 @@ public abstract class I2CPMessageImpl implements I2CPMessage {
     }
 
     /**
-     * Write the message to the stream, wrapping I2CPMessageException in DataFormatException.
+     * <p>Write the message to the stream, wrapping I2CPMessageException in DataFormatException.
      *
      * @param out the output stream to write to
      * @throws DataFormatException if the message cannot be written
@@ -142,7 +144,7 @@ public abstract class I2CPMessageImpl implements I2CPMessage {
     }
 
     /**
-     * Return the SessionId for this type of message.
+     * <p>Return the SessionId for this type of message.
      * Most but not all message types include a SessionId.
      * The ones that do already define getSessionId(), but some return a SessionId and
      * some return a long, so we define a new method here.

@@ -11,12 +11,12 @@ import net.i2p.data.LeaseSet;
 import net.i2p.router.Job;
 
 /**
- * Bundle up the data points necessary when asynchronously requesting a lease
+ * <p>Bundle up the data points necessary when asynchronously requesting a lease
  * from a client.
  */
 class LeaseRequestState {
     /**
-     * Maximum prompt re-requests after netdb publish() rejected the client's
+     * <p>Maximum prompt re-requests after netdb publish() rejected the client's
      * LeaseSet as expired. Bounds the retry loop when the client's clock or
      * signer stays skewed; after the bound the timeout check resolves the
      * request as before.
@@ -25,25 +25,25 @@ class LeaseRequestState {
      */
     static final int MAX_TRANSIENT_PUBLISH_RETRIES = 3;
 
-    /** The lease set being requested. */
+    /** <p>The lease set being requested. */
     private final LeaseSet _requestedLeaseSet;
-    /** Job run when the request succeeds. */
+    /** <p>Job run when the request succeeds. */
     private final Job _onGranted;
-    /** Job run when the request fails. */
+    /** <p>Job run when the request fails. */
     private final Job _onFailed;
-    /** Time past which the request is abandoned. */
+    /** <p>Time past which the request is abandoned. */
     private final long _expiration;
-    /** Earliest lease end seen so far. */
+    /** <p>Earliest lease end seen so far. */
     private final long _currentEarliestLeastDate;
-    /** True once the request has succeeded. */
+    /** <p>True once the request has succeeded. */
     private volatile boolean _successful;
-    /** Publish retries used so far. */
+    /** <p>Publish retries used so far. */
     private int _transientPublishRetries;
-    /** True once the outcome has been acted on. */
+    /** <p>True once the outcome has been acted on. */
     private boolean _resolutionClaimed;
 
     /**
-     * Create a new LeaseRequestState.
+     * <p>Create a new LeaseRequestState.
      *
      * @param onGranted job to run on success
      * @param onFailed job to run on failure
@@ -65,31 +65,31 @@ class LeaseRequestState {
     }
 
     /**
-     * The lease set this request is for.
+     * <p>The lease set this request is for.
      * @return the unsigned lease set, updated in place once it is signed
      */
     public LeaseSet getRequested() {return _requestedLeaseSet;}
 
     /**
-     * The job to run once the lease set is created.
+     * <p>The job to run once the lease set is created.
      * @return what to do once the lease set is created
      */
     public Job getOnGranted() { return _onGranted; }
 
     /**
-     * The job to run if the lease set create fails or times out.
+     * <p>The job to run if the lease set create fails or times out.
      * @return what to do if the lease set create fails / times out
      */
     public Job getOnFailed() { return _onFailed; }
 
     /**
-     * When the request is abandoned if the client has not answered.
+     * <p>When the request is abandoned if the client has not answered.
      * @return absolute adjusted time in ms, not the lease set's own expiration
      */
     public long getExpiration() { return _expiration; }
 
     /**
-     * The earliest lease expiration time in the current LS (NOT the requested one),
+     * <p>The earliest lease expiration time in the current LS (NOT the requested one),
      * or 0 if none.
      *
      * @return the earliest lease date
@@ -98,19 +98,19 @@ class LeaseRequestState {
     public long getCurrentEarliestLeaseDate() {return _currentEarliestLeastDate;}
 
     /**
-     * Whether the request was successful in the time allotted.
+     * <p>Whether the request was successful in the time allotted.
      * @return true if successful
      */
     public boolean getIsSuccessful() {return _successful;}
 
     /**
-     * Record whether the request was successful.
+     * <p>Record whether the request was successful.
      * @param is true if successful
      */
     public void setIsSuccessful(boolean is) {_successful = is;}
 
     /**
-     * Claim one attempt to re-request the LeaseSet after netdb publish()
+     * <p>Claim one attempt to re-request the LeaseSet after netdb publish()
      * rejected it as expired (client clock skew or slow signing). The first
      * {@link #MAX_TRANSIENT_PUBLISH_RETRIES} callers receive true so the
      * request is promptly re-run with freshly floored lease times. Later
@@ -127,7 +127,7 @@ class LeaseRequestState {
     }
 
     /**
-     * Claim the single accounting resolution for this request. Exactly one
+     * <p>Claim the single accounting resolution for this request. Exactly one
      * resolution path (early job failure, timeout-check success, or
      * timeout-check failure) proceeds past this claim, so onFailed fires at
      * most once and success/timeout stats are never double-counted when

@@ -5,42 +5,43 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Base helper class for JSP helper beans.
+ * <p>Base helper class for JSP helper beans.
  * Provides common functionality for router context access,
  * translation services, and UI helper methods.
  */
 public abstract class HelperBase {
     /**
+     * <p>
      * Constructor for JSP helper beans; a subclass calls the constructor taking its context and translator.
      */
 
     public HelperBase() {}
 
-    /** The router context. */
+    /** <p>The router context. */
     protected RouterContext _context;
-    /** The writer for output. */
+    /** <p>The writer for output. */
     protected Writer _out;
-    /** The log instance. */
+    /** <p>The log instance. */
     protected Log _log;
 
     /**
-     * Property key for advanced mode.
+     * <p>Property key for advanced mode.
      * @since 0.9.33
      */
     public static final String PROP_ADVANCED = "routerconsole.advanced";
     /**
-     * Checked attribute for HTML checkboxes.
+     * <p>Checked attribute for HTML checkboxes.
      * @since 0.9.33
      */
     public static final String CHECKED = " checked ";
     /**
-     * Selected attribute for HTML select options.
+     * <p>Selected attribute for HTML select options.
      * @since 0.9.43
      */
     public static final String SELECTED = " selected ";
 
     /**
-     * Configure this bean to query a particular router context.
+     * <p>Configure this bean to query a particular router context.
      *
      * @param contextId beginning few characters of the routerHash, or null to pick
      *                  the first one we come across.
@@ -53,7 +54,7 @@ public abstract class HelperBase {
     }
 
     /**
-     * Check if advanced mode is enabled.
+     * <p>Check if advanced mode is enabled.
      * @return true if advanced mode is enabled
      * @since 0.9.9
      */
@@ -62,7 +63,7 @@ public abstract class HelperBase {
     }
 
     /**
-     * Store the writer for output.
+     * <p>Store the writer for output.
      * Renamed from setWriter, we really don't want setFoo(non-String)
      * to prevent {@code jsp.error.beans.property.conversion} 500 error for ?writer=foo.
      * @param out the writer to store
@@ -71,7 +72,7 @@ public abstract class HelperBase {
     public void storeWriter(Writer out) { _out = out; }
 
     /**
-     * Get the checked attribute for a boolean property.
+     * <p>Get the checked attribute for a boolean property.
      * @param prop the property name, must default to false
      * @return non-null, either "" or " checked "
      * @since 0.9.24 consolidated from various helpers
@@ -82,7 +83,7 @@ public abstract class HelperBase {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      * @param s the string to translate
      * @return the translated string
      */
@@ -91,7 +92,7 @@ public abstract class HelperBase {
     }
 
     /**
-     * Translate a string with a parameter.
+     * <p>Translate a string with a parameter.
      * This is a lot more expensive than _t(s), so use sparingly.
      *
      * @param s string to be translated containing {0}
@@ -108,7 +109,7 @@ public abstract class HelperBase {
     }
 
     /**
-     * Translate a string with two parameters.
+     * <p>Translate a string with two parameters.
      * @param s string to be translated containing {0} and {1}
      * @param o substituted for {0} in the string to be translated
      * @param o2 substituted for {1} in the string to be translated
@@ -120,7 +121,7 @@ public abstract class HelperBase {
     }
 
     /**
-     * Translate a string with plural forms (ngettext).
+     * <p>Translate a string with plural forms (ngettext).
      * @param s singular message key, used when n is 1
      * @param p plural message key, used when n is not 1
      * @param n the count to determine which form to use
@@ -132,7 +133,7 @@ public abstract class HelperBase {
     }
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      * @param s the string to mark

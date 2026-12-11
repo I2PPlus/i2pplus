@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
- * A least recently used cache with a max size, for SimpleDataStructures.
+ * <p>A least recently used cache with a max size, for SimpleDataStructures.
  * The index to the cache is the first 4 bytes of the data, so
  * the data must be sufficiently random.
  * <p>
@@ -43,11 +43,11 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  */
 public class SDSCache<V extends SimpleDataStructure> {
 
-    /** Smallest scaling factor applied to the expected size. */
+    /** <p>Smallest scaling factor applied to the expected size. */
     private static final double MIN_FACTOR = 0.20;
-    /** Largest scaling factor applied to the expected size. */
+    /** <p>Largest scaling factor applied to the expected size. */
     private static final double MAX_FACTOR = 5.0;
-    /** Scaling factor from the available memory. */
+    /** <p>Scaling factor from the available memory. */
     private static final double FACTOR;
 
     static {
@@ -55,17 +55,17 @@ public class SDSCache<V extends SimpleDataStructure> {
         FACTOR = Math.max(MIN_FACTOR, Math.min(MAX_FACTOR, maxMemory / (128 * 1024 * 1024d)));
     }
 
-    /** The cache. */
+    /** <p>The cache. */
     private final IntWeakCache<V> _cache;
 
-    /** The byte array length for the class we are caching. */
+    /** <p>The byte array length for the class we are caching. */
     private final int _datalen;
 
-    /** The constructor for the class we are caching. */
+    /** <p>The constructor for the class we are caching. */
     private final Constructor<V> _rvCon;
 
     /**
-     * Class that we are storing, i.e. an extension of SimpleDataStructure.
+     * <p>Class that we are storing, i.e. an extension of SimpleDataStructure.
      * @param rvClass the class that we are storing, i.e. an extension of SimpleDataStructure
      * @param len the length of the byte array in the SimpleDataStructure
      * @param max maximum size of the cache assuming 128MB of mem.
@@ -84,20 +84,20 @@ public class SDSCache<V extends SimpleDataStructure> {
     }
 
     /**
-     * Saves the cache when the router shuts down.
+     * <p>Saves the cache when the router shuts down.
      *
      * @since 0.8.8
      */
     private static class Shutdown implements Runnable {
-        /** The cache being shut down. */
+        /** <p>The cache being shut down. */
         private final SDSCache _cache;
         /**
-         * Builds the hook closing one cache.
+         * <p>Builds the hook closing one cache.
          *
          * @param cache the cache to close
          */
         Shutdown(SDSCache cache) { _cache = cache; }
-        /** Clear the cache on shutdown. */
+        /** <p>Clear the cache on shutdown. */
         @Override
         public void run() {
             _cache.clear();
@@ -105,7 +105,7 @@ public class SDSCache<V extends SimpleDataStructure> {
     }
 
     /**
-     * Clear all entries from the cache.
+     * <p>Clear all entries from the cache.
      *
      * @since 0.9.17
      */
@@ -114,7 +114,7 @@ public class SDSCache<V extends SimpleDataStructure> {
     }
 
     /**
-     * WARNING - If the SDS is found in the cache, the passed-in
+     * <p>WARNING - If the SDS is found in the cache, the passed-in
      * byte array will be returned to the SimpleByteCache for reuse.
      * Do NOT save a reference to the passed-in data, or use or modify it,
      * after this call.
@@ -153,7 +153,7 @@ public class SDSCache<V extends SimpleDataStructure> {
     }
 
     /**
-     * Non-null byte array containing the data, data will be copied to not hold the reference.
+     * <p>Non-null byte array containing the data, data will be copied to not hold the reference.
      * @param b non-null byte array containing the data, data will be copied to not hold the reference
      * @param off offset in the array to start reading from
      * @return the cached value if available, otherwise
@@ -168,7 +168,7 @@ public class SDSCache<V extends SimpleDataStructure> {
     }
 
     /**
-     * Stream from which the bytes will be read.
+     * <p>Stream from which the bytes will be read.
      * @param in a stream from which the bytes will be read
      * @return the cached value if available, otherwise
      *         makes a new object and returns it
@@ -182,7 +182,7 @@ public class SDSCache<V extends SimpleDataStructure> {
     }
 
     /**
-     * We assume the data has enough randomness in it, so use the first 4 bytes for speed.
+     * <p>We assume the data has enough randomness in it, so use the first 4 bytes for speed.
      *
      * @param data the raw encoded bytes, at least 4 bytes long
      * @return the first 4 bytes of data combined into an int, used as the
@@ -195,7 +195,7 @@ public class SDSCache<V extends SimpleDataStructure> {
     }
 
     /**
-     * An int-keyed, weak-value cache, replacing a
+     * <p>An int-keyed, weak-value cache, replacing a
      * ConcurrentHashMap&lt;Integer, WeakReference&lt;V&gt;&gt; so the hot lookup
      * neither hashes an Integer nor boxes the key - the first 4 bytes of a
      * SimpleDataStructure almost always fall outside the Integer cache.
@@ -215,20 +215,20 @@ public class SDSCache<V extends SimpleDataStructure> {
      */
     static final class IntWeakCache<V> {
 
-        /** Largest table allocated up front, however big the caller expects the cache to get. */
+        /** <p>Largest table allocated up front, however big the caller expects the cache to get. */
         private static final int MAX_INITIAL_CAPACITY = 1024;
 
-        /** Replaced wholesale (never resized in place) so a reader always sees a complete table. */
+        /** <p>Replaced wholesale (never resized in place) so a reader always sees a complete table. */
         private static final class Table {
-            /** Mask selecting the slot from a key. */
+            /** <p>Mask selecting the slot from a key. */
             private final int mask;
-            /** The keys held in the table. */
+            /** <p>The keys held in the table. */
             private final int[] keys;
-            /** The cached objects, weakly held. */
+            /** <p>The cached objects, weakly held. */
             private final AtomicReferenceArray<WeakReference<?>> refs;
 
             /**
-             * Builds an empty table of the capacity.
+             * <p>Builds an empty table of the capacity.
              *
              * @param capacity the number of slots, a power of two
              */
@@ -239,21 +239,21 @@ public class SDSCache<V extends SimpleDataStructure> {
             }
         }
 
-        /** The table in use now. */
+        /** <p>The table in use now. */
         private volatile Table _table;
 
-        /** Occupied slots in the current table. Guarded by this. */
+        /** <p>Occupied slots in the current table. Guarded by this. */
         private int _size;
 
         /**
-         * Largest table the cache will use, from the size it was built for. At
+         * <p>Largest table the cache will use, from the size it was built for. At
          * most half the slots are occupied, so this is twice the number of
          * entries the cache is sized to hold.
          */
         private final int _maxCapacity;
 
         /**
-         * Builds a cache for the expected size.
+         * <p>Builds a cache for the expected size.
          *
          * @param expectedSize the number of entries expected
          */
@@ -265,7 +265,7 @@ public class SDSCache<V extends SimpleDataStructure> {
         }
 
         /**
-         * Mixes the key, so that nearby keys land in different slots.
+         * <p>Mixes the key, so that nearby keys land in different slots.
          *
          * @param key the key to hash
          * @param mask the mask of the table
@@ -278,7 +278,7 @@ public class SDSCache<V extends SimpleDataStructure> {
         }
 
         /**
-         * The cached entry, if still referenced.
+         * <p>The cached entry, if still referenced.
          *
          * @param key the 4-byte index
          * @return the reference for the key, or null. A slot whose key is
@@ -299,7 +299,7 @@ public class SDSCache<V extends SimpleDataStructure> {
         }
 
         /**
-         * Store a reference, replacing any existing entry for the key.
+         * <p>Store a reference, replacing any existing entry for the key.
          * Only misses reach here, so this is off the hot path.
          *
          * @param key the 4-byte index
@@ -332,7 +332,7 @@ public class SDSCache<V extends SimpleDataStructure> {
         }
 
         /**
-         * Doubles the table, dropping the entries whose values have been collected
+         * <p>Doubles the table, dropping the entries whose values have been collected
          * rather than carrying them into the new table. Callers must synchronize
          * on this.
          *
@@ -358,7 +358,7 @@ public class SDSCache<V extends SimpleDataStructure> {
         }
 
         /**
-         * Replaces a table that is half full of live entries at the ceiling with an
+         * <p>Replaces a table that is half full of live entries at the ceiling with an
          * empty one of the same size, so the cache holds at its high-water mark
          * instead of growing with every distinct key the router parses. Callers
          * must synchronize on this.
@@ -372,7 +372,7 @@ public class SDSCache<V extends SimpleDataStructure> {
             return t;
         }
 
-        /** Drop all entries. */
+        /** <p>Drop all entries. */
         void clear() {
             synchronized (this) {
                 _table = new Table(16);
@@ -381,14 +381,14 @@ public class SDSCache<V extends SimpleDataStructure> {
         }
 
         /**
-         * Slots holding an entry right now, for tests and diagnostics.
+         * <p>Slots holding an entry right now, for tests and diagnostics.
          *
          * @return the occupied slot count
          */
         synchronized int size() { return _size; }
 
         /**
-         * Slots in the table in use, for tests and diagnostics.
+         * <p>Slots in the table in use, for tests and diagnostics.
          *
          * @return the table capacity
          */

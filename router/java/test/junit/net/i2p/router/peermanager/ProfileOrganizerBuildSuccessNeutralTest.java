@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The unknown-reading contract for {@code ProfileOrganizer.getTunnelBuildSuccess()}.
+ * <p>The unknown-reading contract for {@code ProfileOrganizer.getTunnelBuildSuccess()}.
  *
  * <p>The ratio itself is implemented in core and tested in {@code BuildSuccessRatioTest} there;
  * it cannot be exercised from this module because the router's test classpath carries core's
@@ -27,7 +27,7 @@ public class ProfileOrganizerBuildSuccessNeutralTest {
         assertEquals(1.0, ProfileOrganizer.neutraliseUnknownBuildSuccess(Double.NaN), 0.0);
     }
 
-    /** The whole point: unknown must not be readable as failure. */
+    /** <p>The whole point: unknown must not be readable as failure. */
     @Test
     public void unknownIsNotBelowTheAttackThreshold() {
         double mapped = ProfileOrganizer.neutraliseUnknownBuildSuccess(Double.NaN);
@@ -45,7 +45,7 @@ public class ProfileOrganizerBuildSuccessNeutralTest {
     }
 
     /**
-     * A genuine collapse must survive the mapping. Only NaN is softened - 0.0 is a real answer
+     * <p>A genuine collapse must survive the mapping. Only NaN is softened - 0.0 is a real answer
      * meaning builds settled and none won, and softening it would hide exactly the condition
      * the guard exists to catch.
      */

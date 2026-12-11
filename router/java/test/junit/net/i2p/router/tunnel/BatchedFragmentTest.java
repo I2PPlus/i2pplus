@@ -20,7 +20,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 
 /**
- * Test the batching behavior of the preprocessor with one, two, or three
+ * <p>Test the batching behavior of the preprocessor with one, two, or three
  * messages of various sizes and settings.
  *
  */
@@ -36,7 +36,7 @@ public class BatchedFragmentTest extends FragmentTest {
     }
 
     /**
-     * Send a small message, wait a second, then send a large message, pushing
+     * <p>Send a small message, wait a second, then send a large message, pushing
      * the first one through immediately, with the rest of the large one passed
      * after a brief delay.
      *
@@ -77,7 +77,7 @@ public class BatchedFragmentTest extends FragmentTest {
     }
 
     /**
-     * Send a message that fits inside a single fragment through.
+     * <p>Send a message that fits inside a single fragment through.
      *
      */
     @Test
@@ -105,7 +105,7 @@ public class BatchedFragmentTest extends FragmentTest {
     }
 
     /**
-     * Send a message with two fragments through with no delay.
+     * <p>Send a message with two fragments through with no delay.
      *
      */
     @Test

@@ -11,7 +11,7 @@
 package org.minidns.dnslabel;
 
 /**
- * Represents a fake A-label in DNS labels.<br>
+ * <p>Represents a fake A-label in DNS labels.<br>
  * A fake A-label is a special type of XN-label used for handling
  * certain edge cases in internationalized domain names.
  *
@@ -19,7 +19,7 @@ package org.minidns.dnslabel;
 public final class FakeALabel extends XnLabel {
 
     /**
-     * Create fake A-label
+     * <p>Create fake A-label
      *
      * @param label the ASCII form of the label to be wrapped as a fake A-label
      */

@@ -8,7 +8,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The peer named on a build-expiry report.
+ * <p>The peer named on a build-expiry report.
  *
  * <p>Every other fact on that report describes the build that died: which pool it
  * belonged to, how long it was to be, who had to relay the request. The one fact a
@@ -20,14 +20,14 @@ import org.junit.Test;
 public class BuildExpiryReportTest {
 
     /**
-     * Test case for the asked-peer segment. Nothing is held, so each case calls
+     * <p>Test case for the asked-peer segment. Nothing is held, so each case calls
      * the static helper directly.
      */
     public BuildExpiryReportTest() {
     }
 
     /**
-     * A build with no contacted hop - a length-1 outbound config, a length-0
+     * <p>A build with no contacted hop - a length-1 outbound config, a length-0
      * inbound one - names nobody rather than printing an empty label.
      */
     @Test
@@ -36,7 +36,7 @@ public class BuildExpiryReportTest {
     }
 
     /**
-     * The peer is a router, so it is the six-character base64 form, bracketed.
+     * <p>The peer is a router, so it is the six-character base64 form, bracketed.
      * The eight-character base32 form is a destination, and the console
      * linkifier would send a reader to the wrong object.
      */
@@ -49,7 +49,7 @@ public class BuildExpiryReportTest {
     }
 
     /**
-     * The segment opens its own line, because the first line is already at the
+     * <p>The segment opens its own line, because the first line is already at the
      * house length with the pool, the hop count and the gateway, and a value
      * appended there would push the peer off the end of a line nobody can read.
      */
@@ -68,7 +68,7 @@ public class BuildExpiryReportTest {
     }
 
     /**
-     * A hash the netdb does not hold, padded to length so no context is needed.
+     * <p>A hash the netdb does not hold, padded to length so no context is needed.
      *
      * @param b the byte to vary per caller
      * @return a hash whose first byte is b

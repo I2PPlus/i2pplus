@@ -41,7 +41,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Renders a documented type's own source file as one pane of numbered lines, to be
+ * <p>Renders a documented type's own source file as one pane of numbered lines, to be
  * embedded at the foot of that type's page.
  *
  * <p>This is the only copy of the source in the documentation: there is no
@@ -53,19 +53,19 @@ import jdk.javadoc.internal.html.Text;
 public class SourceToHTMLConverter {
 
     /**
-     * The line break written between two lines of source, so the pane's own text
+     * <p>The line break written between two lines of source, so the pane's own text
      * holds real newlines and a copied snippet pastes as code.
      */
     private static final String NEW_LINE = Text.NL;
 
     /**
-     * Utility class: no instance.
+     * <p>Utility class: no instance.
      */
     private SourceToHTMLConverter() {
     }
 
     /**
-     * A type's source, rendered as one pane of numbered lines.
+     * <p>A type's source, rendered as one pane of numbered lines.
      *
      * @param block the pane, a {@code div.sourceContainer} with one span per line
      * @param lines the number of lines it holds
@@ -74,7 +74,7 @@ public class SourceToHTMLConverter {
     }
 
     /**
-     * Reads the type's file and renders it as one pane.
+     * <p>Reads the type's file and renders it as one pane.
      *
      * <p>Each line is its own span, numbered in the gutter and given an id of its
      * line number: that is how a member's snippet finds the lines it is made of,
@@ -122,7 +122,7 @@ public class SourceToHTMLConverter {
     }
 
     /**
-     * Adds one line number to the gutter of the pane.
+     * <p>Adds one line number to the gutter of the pane.
      *
      * @param pre the content to which the line number will be added
      * @param lineno the number of the line this gutter entry stands for
@@ -137,7 +137,7 @@ public class SourceToHTMLConverter {
     }
 
     /**
-     * {@return the number of digits in a value, which is the width in characters of
+     * <p>{@return the number of digits in a value, which is the width in characters of
      * the widest line number a page can show}
      *
      * @param value the largest line number on the page
@@ -147,7 +147,7 @@ public class SourceToHTMLConverter {
     }
 
     /**
-     * Adds one line of source to the pane, as a span a snippet can be cut from.
+     * <p>Adds one line of source to the pane, as a span a snippet can be cut from.
      *
      * @param pre the content to which the line will be added
      * @param utils used to expand tabs the same way every other page does

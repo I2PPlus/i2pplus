@@ -11,7 +11,7 @@ import java.nio.file.Files;
 import org.junit.Test;
 
 /**
- * Which leftover scratch directories the start-up cleanup may delete.
+ * <p>Which leftover scratch directories the start-up cleanup may delete.
  * <p>
  * The cleanup runs on the first {@code getTempDir()} and sweeps the temp
  * parent, which by default is the system temp dir - a directory every local
@@ -26,13 +26,13 @@ import org.junit.Test;
  */
 public class StaleTempDirDecisionTest {
 
-    /** A day, the unit the ages below are counted in. */
+    /** <p>A day, the unit the ages below are counted in. */
     private static final long DAY = 24 * 60 * 60 * 1000L;
 
-    /** Runs the decision; it holds no state. */
+    /** <p>Runs the decision; it holds no state. */
     public StaleTempDirDecisionTest() {}
 
-    /** A directory we made a moment ago is in use and stays. */
+    /** <p>A directory we made a moment ago is in use and stays. */
     @Test
     public void aFreshDirectoryIsStillInUse() {
         File root = tempDir("fresh");
@@ -44,7 +44,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * A directory of ours that has gone untouched for well over the keep-alive
+     * <p>A directory of ours that has gone untouched for well over the keep-alive
      * interval is a leftover from a session that ended without cleaning up.
      */
     @Test
@@ -59,7 +59,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * The reported attack: a link somebody else made, named like one of ours,
+     * <p>The reported attack: a link somebody else made, named like one of ours,
      * pointing at our own config directory. It is not a directory we created,
      * and deleting what is underneath it would empty our configuration.
      */
@@ -79,7 +79,7 @@ public class StaleTempDirDecisionTest {
         }
     }
 
-    /** A plain file named like one of ours is not a directory to delete. */
+    /** <p>A plain file named like one of ours is not a directory to delete. */
     @Test
     public void aPlainFileIsNotADirectory() {
         File parent = tempDir("file");
@@ -98,7 +98,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * An owner this JVM cannot read is an owner it cannot prove is ours, so the
+     * <p>An owner this JVM cannot read is an owner it cannot prove is ours, so the
      * cleanup does nothing rather than delete what it cannot account for.
      */
     @Test
@@ -113,7 +113,7 @@ public class StaleTempDirDecisionTest {
         }
     }
 
-    /** A file written inside a leftover directory keeps it in use. */
+    /** <p>A file written inside a leftover directory keeps it in use. */
     @Test
     public void aFreshFileInsideKeepsItInUse() {
         File root = tempDir("inner");
@@ -132,7 +132,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * The keep-alive scanner touches files at any depth, so a file written deep
+     * <p>The keep-alive scanner touches files at any depth, so a file written deep
      * inside a leftover tree says the same thing about it.
      */
     @Test
@@ -159,7 +159,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * The cutoff is the boundary: an entry modified at it is in use, one
+     * <p>The cutoff is the boundary: an entry modified at it is in use, one
      * modified before it is a leftover.
      */
     @Test
@@ -176,7 +176,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * Makes a uniquely-named directory under the system temp dir.
+     * <p>Makes a uniquely-named directory under the system temp dir.
      *
      * @param tag what the directory is for, kept in its name to stay greppable
      * @return the directory, already created
@@ -189,7 +189,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * Sets a path's modification time to an absolute time.
+     * <p>Sets a path's modification time to an absolute time.
      *
      * @param f the path to backdate
      * @param when the time to set, in milliseconds since the epoch
@@ -199,7 +199,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * Sets a path's modification time to the given age before now.
+     * <p>Sets a path's modification time to the given age before now.
      *
      * @param f the path to backdate
      * @param age how long ago the path is to look as if it was modified
@@ -209,7 +209,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * Makes {@code link} a symbolic link to {@code target}, or skips the test on
+     * <p>Makes {@code link} a symbolic link to {@code target}, or skips the test on
      * a platform or filesystem that will not make one.
      *
      * @param link the path the link is created at
@@ -224,7 +224,7 @@ public class StaleTempDirDecisionTest {
     }
 
     /**
-     * Removes a directory tree, links included, whatever a test leaves behind.
+     * <p>Removes a directory tree, links included, whatever a test leaves behind.
      *
      * @param f the path to remove
      */

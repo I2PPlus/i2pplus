@@ -72,249 +72,249 @@ import net.i2p.util.Translate;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Main webmail application class providing email functionality for I2P.
+ * <p>Main webmail application class providing email functionality for I2P.
  */
 public class WebMail extends HttpServlet {
     /**
-     * A fresh servlet: the logger is built by the field initialiser and every other
+     * <p>A fresh servlet: the logger is built by the field initialiser and every other
      * setting is static, so {@link #init()} and the requests do the rest.
      */
     public WebMail() {}
 
-    /** Router log for this servlet. */
+    /** <p>Router log for this servlet. */
     private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(WebMail.class);
-    /** Fixed id, the servlet is never serialized across versions. */
+    /** <p>Fixed id, the servlet is never serialized across versions. */
     private static final long serialVersionUID = 1L;
-    /** Mail server host used when none is configured. */
+    /** <p>Mail server host used when none is configured. */
     private static final String DEFAULT_HOST = "127.0.0.1";
-    /** POP3 port used when none is configured. */
+    /** <p>POP3 port used when none is configured. */
     private static final int DEFAULT_POP3PORT = 7660;
-    /** SMTP port used when none is configured. */
+    /** <p>SMTP port used when none is configured. */
     private static final int DEFAULT_SMTPPORT = 7659;
     /**
-     * The page the servlet shows next. Package visible so the transitions between
+     * <p>The page the servlet shows next. Package visible so the transitions between
      * pages, and what each one does to the session, can be pinned by test.
      */
     enum State {
-        /** Waiting for the login form. */
+        /** <p>Waiting for the login form. */
         AUTH,
-        /** Fetching the mailbox for the first time. */
+        /** <p>Fetching the mailbox for the first time. */
         LOADING,
-        /** Showing the message list. */
+        /** <p>Showing the message list. */
         LIST,
-        /** Showing one message. */
+        /** <p>Showing one message. */
         SHOW,
-        /** Composing a message. */
+        /** <p>Composing a message. */
         NEW,
-        /** Editing the settings. */
+        /** <p>Editing the settings. */
         CONFIG }
 
     /**
-     * How HTML parts are displayed.
+     * <p>How HTML parts are displayed.
      *
      * @since 0.9.62
      */
     private enum HtmlMode {
-        /** Show the text part only. */
+        /** <p>Show the text part only. */
         NONE,
-        /** Offer a link to the HTML part. */
+        /** <p>Offer a link to the HTML part. */
         LINK,
-        /** Show the HTML part when the user allows it. */
+        /** <p>Show the HTML part when the user allows it. */
         ALLOW,
-        /** Show the HTML part unless the user opts out. */
+        /** <p>Show the HTML part unless the user opts out. */
         PREFER }
 
     // TODO generate from servlet name to allow for renaming or multiple instances
-    /** Path prefix used to build the page's own links. */
+    /** <p>Path prefix used to build the page's own links. */
     private static final String myself = "/susimail/";
 
-    /** Parameter for the login action. */
+    /** <p>Parameter for the login action. */
     private static final String LOGIN = "login";
-    /** Parameter set while the mail server is unreachable. */
+    /** <p>Parameter set while the mail server is unreachable. */
     private static final String OFFLINE = "offline";
-    /** Parameter carrying the login user. */
+    /** <p>Parameter carrying the login user. */
     private static final String USER = "user";
-    /** Parameter carrying the login password. */
+    /** <p>Parameter carrying the login password. */
     private static final String PASS = "pass";
-    /** Parameter carrying the mail server host. */
+    /** <p>Parameter carrying the mail server host. */
     private static final String HOST = "host";
-    /** Parameter carrying the POP3 port. */
+    /** <p>Parameter carrying the POP3 port. */
     private static final String POP3 = "pop3";
-    /** Parameter carrying the SMTP port. */
+    /** <p>Parameter carrying the SMTP port. */
     private static final String SMTP = "smtp";
 
-    /** Parameter carrying the page number. */
+    /** <p>Parameter carrying the page number. */
     private static final String CUR_PAGE  = "page";
 
-    /** Parameter carrying the form nonce. */
+    /** <p>Parameter carrying the form nonce. */
     private static final String SUSI_NONCE = "susiNonce";
-    /** Parameter naming the message to show, by base64 UIDL. */
+    /** <p>Parameter naming the message to show, by base64 UIDL. */
     private static final String B64UIDL = "msg";
-    /** Parameter naming a newly arrived message. */
+    /** <p>Parameter naming a newly arrived message. */
     private static final String NEW_UIDL = "newmsg";
-    /** Parameter naming the previous message. */
+    /** <p>Parameter naming the previous message. */
     private static final String PREV_B64UIDL = "prevmsg";
-    /** Parameter naming the next message. */
+    /** <p>Parameter naming the next message. */
     private static final String NEXT_B64UIDL = "nextmsg";
-    /** Parameter carrying the previous page number. */
+    /** <p>Parameter carrying the previous page number. */
     private static final String PREV_PAGE_NUM = "prevpagenum";
-    /** Parameter carrying the next page number. */
+    /** <p>Parameter carrying the next page number. */
     private static final String NEXT_PAGE_NUM = "nextpagenum";
-    /** Parameter naming the sort in effect. */
+    /** <p>Parameter naming the sort in effect. */
     private static final String CURRENT_SORT = "currentsort";
-    /** Parameter naming the folder being shown. */
+    /** <p>Parameter naming the folder being shown. */
     private static final String CURRENT_FOLDER = "folder";
-    /** Parameter naming a folder to create. */
+    /** <p>Parameter naming a folder to create. */
     private static final String NEW_FOLDER  = "newfolder";
-    /** Parameter set when a draft is already stored. */
+    /** <p>Parameter set when a draft is already stored. */
     private static final String DRAFT_EXISTS = "draftexists";
-    /** Parameter reporting the current state, for debugging. */
+    /** <p>Parameter reporting the current state, for debugging. */
     private static final String DEBUG_STATE = "currentstate";
 
-    /** Button ending the session. */
+    /** <p>Button ending the session. */
     private static final String LOGOUT = "logout";
-    /** Button saving the settings. */
+    /** <p>Button saving the settings. */
     private static final String SAVE = "save";
-    /** Button saving the settings under a new name. */
+    /** <p>Button saving the settings under a new name. */
     private static final String SAVE_AS = "saveas";
-    /** Button re-fetching the mailbox. */
+    /** <p>Button re-fetching the mailbox. */
     private static final String REFRESH = "refresh";
-    /** Button opening the settings page. */
+    /** <p>Button opening the settings page. */
     private static final String CONFIGURE = "configure"; // also a GET param
-    /** Button starting a new message. */
+    /** <p>Button starting a new message. */
     private static final String NEW = "new";
-    /** Button replying to the message. */
+    /** <p>Button replying to the message. */
     private static final String REPLY = "reply";
-    /** Button replying to all recipients. */
+    /** <p>Button replying to all recipients. */
     private static final String REPLYALL = "replyall";
-    /** Button forwarding the message. */
+    /** <p>Button forwarding the message. */
     private static final String FORWARD = "forward";
-    /** Button moving the message to the trash. */
+    /** <p>Button moving the message to the trash. */
     private static final String DELETE = "delete";
-    /** Button deleting the message for good. */
+    /** <p>Button deleting the message for good. */
     private static final String REALLYDELETE = "really_delete";
-    /** Button moving the message to another folder. */
+    /** <p>Button moving the message to another folder. */
     private static final String MOVE_TO = "moveto";
-    /** Button switching to another folder. */
+    /** <p>Button switching to another folder. */
     private static final String SWITCH_TO = "switchto";
-    /** Button showing one message. */
+    /** <p>Button showing one message. */
     private static final String SHOW = "show"; // also a GET param
-    /** Button downloading an attachment. */
+    /** <p>Button downloading an attachment. */
     private static final String DOWNLOAD = "download";
-    /** Parameter naming an attachment to download. */
+    /** <p>Parameter naming an attachment to download. */
     private static final String RAW_ATTACHMENT = "att";
-    /** Parameter naming an inline part by content id. */
+    /** <p>Parameter naming an inline part by content id. */
     private static final String CID_ATTACHMENT = "cid";
-    /** Parameter naming a draft's attachment. */
+    /** <p>Parameter naming a draft's attachment. */
     private static final String DRAFT_ATTACHMENT = "datt";
-    /** Parameter requesting the HTML view. */
+    /** <p>Parameter requesting the HTML view. */
     private static final String HTML = "html";
-    /** Button marking every message read. */
+    /** <p>Button marking every message read. */
     private static final String MARKALL = "markall";
-    /** Button clearing the message selection. */
+    /** <p>Button clearing the message selection. */
     private static final String CLEAR = "clearselection";
-    /** Button inverting the message selection. */
+    /** <p>Button inverting the message selection. */
     private static final String INVERT = "invertselection";
-    /** Button showing the previous page. */
+    /** <p>Button showing the previous page. */
     private static final String PREVPAGE = "prevpage";
-    /** Button showing the next page. */
+    /** <p>Button showing the next page. */
     private static final String NEXTPAGE = "nextpage";
-    /** Button showing the first page. */
+    /** <p>Button showing the first page. */
     private static final String FIRSTPAGE = "firstpage";
-    /** Button showing the last page. */
+    /** <p>Button showing the last page. */
     private static final String LASTPAGE = "lastpage";
-    /** Parameter carrying the current page size. */
+    /** <p>Parameter carrying the current page size. */
     private static final String PAGESIZE = "pagesize";
-    /** Button changing the page size. */
+    /** <p>Button changing the page size. */
     private static final String SETPAGESIZE = "setpagesize";
-    /** Button sending the composed message. */
+    /** <p>Button sending the composed message. */
     private static final String SEND = "send";
-    /** Button saving the composed message as a draft. */
+    /** <p>Button saving the composed message as a draft. */
     private static final String SAVE_AS_DRAFT = "saveasdraft";
-    /** Button discarding the composed message. */
+    /** <p>Button discarding the composed message. */
     private static final String CANCEL = "cancel";
-    /** Button dropping an attachment from the draft. */
+    /** <p>Button dropping an attachment from the draft. */
     private static final String DELETE_ATTACHMENT = "delete_attachment";
-    /** Compose field for the sender address. */
+    /** <p>Compose field for the sender address. */
     private static final String NEW_FROM = "new_from";
-    /** Compose field for the subject. */
+    /** <p>Compose field for the subject. */
     private static final String NEW_SUBJECT = "new_subject";
-    /** Compose field for the recipients. */
+    /** <p>Compose field for the recipients. */
     private static final String NEW_TO = "new_to";
-    /** Compose field for the cc list. */
+    /** <p>Compose field for the cc list. */
     private static final String NEW_CC = "new_cc";
-    /** Compose field for the bcc list. */
+    /** <p>Compose field for the bcc list. */
     private static final String NEW_BCC = "new_bcc";
-    /** Compose field for the message body. */
+    /** <p>Compose field for the message body. */
     private static final String NEW_TEXT = "new_text";
-    /** Compose field naming an attachment to upload. */
+    /** <p>Compose field naming an attachment to upload. */
     private static final String NEW_FILENAME = "new_filename";
-    /** Compose field carrying the uploaded attachment. */
+    /** <p>Compose field carrying the uploaded attachment. */
     private static final String NEW_UPLOAD = "new_upload";
-    /** Button returning to the message list. */
+    /** <p>Button returning to the message list. */
     private static final String LIST = "list";
-    /** Button showing the previous message. */
+    /** <p>Button showing the previous message. */
     private static final String PREV = "prev";
-    /** Button showing the next message. */
+    /** <p>Button showing the next message. */
     private static final String NEXT = "next";
-    /** Parameter naming the sort to apply. */
+    /** <p>Parameter naming the sort to apply. */
     private static final String SORT = "sort"; // SORT is a GET or POST param, SORT_XX are the values, possibly prefixed by '-'
-    /** Sort value for the message id. */
+    /** <p>Sort value for the message id. */
     static final String SORT_ID = "id";
-    /** Sort value for the sender. */
+    /** <p>Sort value for the sender. */
     static final String SORT_SENDER = "sender";
-    /** Sort value for the subject. */
+    /** <p>Sort value for the subject. */
     static final String SORT_SUBJECT = "subject";
-    /** Sort value for the date. */
+    /** <p>Sort value for the date. */
     static final String SORT_DATE = "date";
-    /** Sort value for the size. */
+    /** <p>Sort value for the size. */
     static final String SORT_SIZE = "size";
-    /** Default sort column. */
+    /** <p>Default sort column. */
     static final String SORT_DEFAULT = SORT_DATE;
-    /** Default sort order. */
+    /** <p>Default sort order. */
     static final SortOrder SORT_ORDER_DEFAULT = SortOrder.UP;
-    /** The sort values accepted from a request, anything else is rejected. */
+    /** <p>The sort values accepted from a request, anything else is rejected. */
     private static final List<String> VALID_SORTS = Arrays.asList(new String[] {// for XSS
                                       SORT_ID, SORT_SENDER, SORT_SUBJECT, SORT_DATE, SORT_SIZE,
                                       '-' + SORT_ID, '-' + SORT_SENDER, '-' + SORT_SUBJECT, '-' +
                                       SORT_DATE, '-' + SORT_SIZE});
-    /** Maildir subfolder for current mail. */
+    /** <p>Maildir subfolder for current mail. */
     static final String DIR_FOLDER = "cur"; // MailDir-like
-    /** Translated "Drafts" folder name. */
+    /** <p>Translated "Drafts" folder name. */
     public static final String DIR_DRAFTS = _x("Drafts"); // MailDir-like
-    /** Translated "Sent" folder name. */
+    /** <p>Translated "Sent" folder name. */
     public static final String DIR_SENT = _x("Sent"); // MailDir-like
-    /** Display name of the trash folder. */
+    /** <p>Display name of the trash folder. */
     private static final String DIR_TRASH = _x("Trash"); // MailDir-like
-    /** Display name of the spam folder. */
+    /** <p>Display name of the spam folder. */
     private static final String DIR_SPAM = _x("Bulk Mail"); // MailDir-like
-    /** The folder names, in internal order. */
+    /** <p>The folder names, in internal order. */
     private static final String[] DIRS = {DIR_FOLDER, DIR_DRAFTS, DIR_SENT, DIR_TRASH, DIR_SPAM }; // internal/on-disk names
-    /** The folder names as shown, translated on use. */
+    /** <p>The folder names as shown, translated on use. */
     private static final String[] DISPLAY_DIRS = {_x("Inbox"), DIR_DRAFTS, DIR_SENT, DIR_TRASH, DIR_SPAM }; // untranslated, translate on use
-    /** Compose-style field carrying the raw config text. */
+    /** <p>Compose-style field carrying the raw config text. */
     private static final String CONFIG_TEXT = "config_text";
     /**
-     * Field carrying the mailbox password a settings change is authorized with.
+     * <p>Field carrying the mailbox password a settings change is authorized with.
      *
      * @since 0.9.72+
      */
     private static final String CONFIG_PASSWORD = "config_password";
-    /** Switch enabling the HTML view of a message. */
+    /** <p>Switch enabling the HTML view of a message. */
     private static final boolean SHOW_HTML = true;
-    /** Switch forcing the text-only view of every message. */
+    /** <p>Switch forcing the text-only view of every message. */
     private static final boolean TEXT_ONLY = false;
 
-    /** Config key for the mail server host. */
+    /** <p>Config key for the mail server host. */
     private static final String CONFIG_HOST = "host";
-    /** Config key pinning the POP3 and SMTP ports. */
+    /** <p>Config key pinning the POP3 and SMTP ports. */
     private static final String CONFIG_PORTS_FIXED = "ports.fixed";
-    /** Config key for the POP3 port. */
+    /** <p>Config key for the POP3 port. */
     private static final String CONFIG_PORTS_POP3 = "ports.pop3";
-    /** Config key for the SMTP port. */
+    /** <p>Config key for the SMTP port. */
     private static final String CONFIG_PORTS_SMTP = "ports.smtp";
     /**
-     * Config keys that decide where mail goes, kept at their current values when the
+     * <p>Config keys that decide where mail goes, kept at their current values when the
      * settings are saved from the page, as the host already is. POP3 authentication is
      * cleartext, so moving its port moves where the next login's password goes.
      *
@@ -323,105 +323,105 @@ public class WebMail extends HttpServlet {
     private static final String[] PINNED_SETTINGS = {CONFIG_PORTS_POP3, CONFIG_PORTS_SMTP,
                                                      CONFIG_PORTS_FIXED};
     /**
-     * Attempts to authorize a settings change in one session before it has to sign in
+     * <p>Attempts to authorize a settings change in one session before it has to sign in
      * again, so the password check cannot be worked through.
      *
      * @since 0.9.72+
      */
     static final int MAX_CONFIG_ATTEMPTS = 5;
-    /** Config key pinning the sender address. */
+    /** <p>Config key pinning the sender address. */
     private static final String CONFIG_SENDER_FIXED = "sender.fixed";
-    /** Config key for the sender domain. */
+    /** <p>Config key for the sender domain. */
     private static final String CONFIG_SENDER_DOMAIN = "sender.domain";
-    /** Config key for the display name sent with mail. */
+    /** <p>Config key for the display name sent with mail. */
     private static final String CONFIG_SENDER_NAME = "sender.name";
-    /** Config key for the composer width in columns. */
+    /** <p>Config key for the composer width in columns. */
     private static final String CONFIG_COMPOSER_COLS = "composer.cols";
-    /** Config key for the composer height in rows. */
+    /** <p>Config key for the composer height in rows. */
     private static final String CONFIG_COMPOSER_ROWS = "composer.rows";
-    /** Composer width used when the key is unset or unreadable, in characters. */
+    /** <p>Composer width used when the key is unset or unreadable, in characters. */
     private static final int DEFAULT_COMPOSER_COLS = 80;
-    /** Composer height used when the key is unset or unreadable, in lines. */
+    /** <p>Composer height used when the key is unset or unreadable, in lines. */
     private static final int DEFAULT_COMPOSER_ROWS = 10;
-    /** Narrowest composer the page draws, in characters - the config page takes any integer. */
+    /** <p>Narrowest composer the page draws, in characters - the config page takes any integer. */
     private static final int MIN_COMPOSER_COLS = 1;
-    /** Shortest composer the page draws, in lines. */
+    /** <p>Shortest composer the page draws, in lines. */
     private static final int MIN_COMPOSER_ROWS = 1;
-    /** Config key allowing HTML mail at all. */
+    /** <p>Config key allowing HTML mail at all. */
     private static final String CONFIG_HTML_ALLOWED = "view.html.allowed";
-    /** Config key preferring the HTML view. */
+    /** <p>Config key preferring the HTML view. */
     private static final String CONFIG_HTML_PREFERRED = "view.html.preferred";
-    /** Config key showing a warning before HTML mail. */
+    /** <p>Config key showing a warning before HTML mail. */
     private static final String CONFIG_HTML_SHOW_WARNING = "view.html.warning";
-    /** Config key inverting HTML mail for dark themes. */
+    /** <p>Config key inverting HTML mail for dark themes. */
     private static final String CONFIG_HTML_ENABLE_DARKMODE = "view.html.darkMode";
-    /** Config key marking blocked images in HTML mail. */
+    /** <p>Config key marking blocked images in HTML mail. */
     private static final String CONFIG_HTML_SHOW_BLOCKED_IMAGES = "view.html.blockedImages";
-    /** Config key enabling one-line message previews. */
+    /** <p>Config key enabling one-line message previews. */
     private static final String CONFIG_ENABLE_MAIL_PREVIEWS = "view.enableMailPreviews";
-    /** Config key copying sent mail to the sent folder. */
+    /** <p>Config key copying sent mail to the sent folder. */
     private static final String CONFIG_COPY_TO_SENT = "composer.copy.to.sent";
-    /** Config key: leave mail on the server. */
+    /** <p>Config key: leave mail on the server. */
     static final String CONFIG_LEAVE_ON_SERVER = "pop3.leave.on.server";
     /**
-     * Property key enabling the background POP3 check for new mail.
+     * <p>Property key enabling the background POP3 check for new mail.
      */
     public static final String CONFIG_BACKGROUND_CHECK = "pop3.check.enable";
     /**
-     * Property key setting the interval between background POP3 checks, in minutes.
+     * <p>Property key setting the interval between background POP3 checks, in minutes.
      */
     public static final String CONFIG_CHECK_MINUTES = "pop3.check.interval.minutes";
     /**
-     * Property key setting the POP3 idle timeout, in seconds.
+     * <p>Property key setting the POP3 idle timeout, in seconds.
      */
     public static final String CONFIG_IDLE_SECONDS = "pop3.idle.timeout.seconds";
-    /** Console property naming the theme. */
+    /** <p>Console property naming the theme. */
     private static final String RC_PROP_THEME = "routerconsole.theme";
-    /** Console property applying one theme to all apps. */
+    /** <p>Console property applying one theme to all apps. */
     private static final String RC_PROP_UNIVERSAL_THEMING = "routerconsole.universal.theme";
-    /** Console property forcing the mobile layout. */
+    /** <p>Console property forcing the mobile layout. */
     private static final String RC_PROP_FORCE_MOBILE_CONSOLE = "routerconsole.forceMobileConsole";
-    /** Console property selecting the Sora font. */
+    /** <p>Console property selecting the Sora font. */
     private static final String RC_PROP_ENABLE_SORA_FONT = "routerconsole.displayFontSora";
-    /** Config key for the susimail theme. */
+    /** <p>Config key for the susimail theme. */
     private static final String CONFIG_THEME = "theme";
-    /** Theme used when none is configured. */
+    /** <p>Theme used when none is configured. */
     private static final String DEFAULT_THEME = "dark";
-    /** Spacer cell text, spacing is better done with CSS. */
+    /** <p>Spacer cell text, spacing is better done with CSS. */
     private static final String spacer = ""; /* this is best done with css */
-    /** Bundle holding the console's translated strings. */
+    /** <p>Bundle holding the console's translated strings. */
     private static final String CONSOLE_BUNDLE_NAME = "net.i2p.router.web.messages";
     static {Config.setPrefix("susimail");}
 
-    /** Data structure to hold any persistent data (to store them in session dictionary). */
+    /** <p>Data structure to hold any persistent data (to store them in session dictionary). */
     private static class SessionObject implements HttpSessionBindingListener, NewMailListener {
 
-        /** SMTP port this session sends through. */
+        /** <p>SMTP port this session sends through. */
         int smtpPort;
-        /** The connected mailbox, null until login succeeds. */
+        /** <p>The connected mailbox, null until login succeeds. */
         POP3MailBox mailbox;
-        /** The message caches, by folder. */
+        /** <p>The message caches, by folder. */
         final Map<String, MailCache> caches;
-        /** True while the threaded connector is fetching. */
+        /** <p>True while the threaded connector is fetching. */
         boolean isFetching;
-        /** Error from the threaded connector, null if it connected. */
+        /** <p>Error from the threaded connector, null if it connected. */
         String connectError; // Set by threaded connector. Error or null
-        /** New messages from the last fetch, -1 until it completes. */
+        /** <p>New messages from the last fetch, -1 until it completes. */
         int newMails = -1; // Set by threaded connector. -1 if nothing to report, 0 or more after fetch complete
-        /** The login user. */
+        /** <p>The login user. */
         String user;
-        /** The login password. */
+        /** <p>The login password. */
         String pass;
-        /** The mail server host. */
+        /** <p>The mail server host. */
         String host;
-        /** Error message to show the user. */
+        /** <p>Error message to show the user. */
         String error = "";
-        /** Info message to show the user. */
+        /** <p>Info message to show the user. */
         String info = "";
-        /** UIDL of the draft being edited. */
+        /** <p>UIDL of the draft being edited. */
         String draftUIDL; // Just convenience to pass from PSCB to P-R-G
         /**
-         * The login password, hashed with a per-session salt, so a settings rewrite
+         * <p>The login password, hashed with a per-session salt, so a settings rewrite
          * can ask the session to prove it still holds the credential. Null until a
          * login supplies a password, and null again once the mailbox is gone.
          *
@@ -429,48 +429,48 @@ public class WebMail extends HttpServlet {
          */
         private LocalPassword _localPassword;
         /**
-         * Settings changes this session has been refused for want of the password.
+         * <p>Settings changes this session has been refused for want of the password.
          *
          * @since 0.9.72+
          */
         private int _configFails;
         /**
-         * Attachments staged for this session, cleared and deleted together.
+         * <p>Attachments staged for this session, cleared and deleted together.
          */
         public ArrayList<Attachment> attachments; // TODO Map of UIDL to List
         /**
-         * P-R-G.
+         * <p>P-R-G.
          */
         public boolean reallyDelete; // This is only for multi-delete. Single-message delete is handled with P-R-G
-        /** Path prefix for the theme's links. */
+        /** <p>Path prefix for the theme's links. */
         String themePath;
-        /** Path prefix for the images' links. */
+        /** <p>Path prefix for the images' links. */
         String imgPath;
-        /** True when serving the mobile layout. */
+        /** <p>True when serving the mobile layout. */
         boolean isMobile;
-        /** The form nonces still accepted. */
+        /** <p>The form nonces still accepted. */
         private final List<String> nonces;
-        /** How many issued nonces stay valid. */
+        /** <p>How many issued nonces stay valid. */
         private static final int MAX_NONCES = 15;
         /**
-         * Log scoped to this session's requests.
+         * <p>Log scoped to this session's requests.
          */
         public final Log log;
         /**
-         * Cached error text from the last render, to avoid repeating it.
+         * <p>Cached error text from the last render, to avoid repeating it.
          */
         public String lastError = "";
         /**
-         * Cached informational text from the last render, to avoid repeating it.
+         * <p>Cached informational text from the last render, to avoid repeating it.
          */
         public String lastInfo = "";
         /**
-         * Status message slot for the session, alongside lastError and lastInfo.
+         * <p>Status message slot for the session, alongside lastError and lastInfo.
          */
         public String lastNotice = "";
 
         /**
-         * Creates the session state for one browser.
+         * <p>Creates the session state for one browser.
          *
          * @param log the logger to report through
          */
@@ -481,7 +481,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Hash and store a local password.
+         * <p>Hash and store a local password.
          *
          * @param password the plain text password to store
          * @since 0.9.70+
@@ -496,7 +496,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Verify a password against the stored hash.
+         * <p>Verify a password against the stored hash.
          *
          * @param password the password to check
          * @return true if password matches
@@ -507,7 +507,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Is there a password to re-authorize against? A mailbox signed into without a
+         * <p>Is there a password to re-authorize against? A mailbox signed into without a
          * password has none, and there the sign-in itself is the proof.
          *
          * @return true if a login password was stored for this session
@@ -518,7 +518,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Forget the hashed login password, because the mailbox it belonged to is gone
+         * <p>Forget the hashed login password, because the mailbox it belonged to is gone
          * and the next sign-in will supply a new one.
          *
          * @since 0.9.72+
@@ -528,7 +528,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * How many settings changes this session has been refused for want of the
+         * <p>How many settings changes this session has been refused for want of the
          * password.
          *
          * @return the failures counted so far
@@ -539,7 +539,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Count a settings change refused for want of the password, so the check cannot
+         * <p>Count a settings change refused for want of the password, so the check cannot
          * be worked through at leisure.
          *
          * @since 0.9.72+
@@ -549,7 +549,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Forget the refused settings changes, because the account was just signed into
+         * <p>Forget the refused settings changes, because the account was just signed into
          * again and proved the password another way.
          *
          * @since 0.9.72+
@@ -559,14 +559,14 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * No-op, nothing to do when the session is bound.
+         * <p>No-op, nothing to do when the session is bound.
          *
          * @since 0.9.13
          */
         public void valueBound(HttpSessionBindingEvent event) { /* no-op */ }
 
         /**
-         * Called when the session attribute is removed.
+         * <p>Called when the session attribute is removed.
          * @since 0.9.13
          */
         public void valueUnbound(HttpSessionBindingEvent event) {
@@ -579,7 +579,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Handle new mail notification.
+         * <p>Handle new mail notification.
          *
          * @since 0.9.13
          */
@@ -594,7 +594,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Record a form nonce for the session.
+         * <p>Record a form nonce for the session.
          *
          * @param nonce the nonce to record
          * @since 0.9.27
@@ -607,7 +607,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Check and consume a form nonce.
+         * <p>Check and consume a form nonce.
          *
          * @param nonce the nonce to check
          * @return true if the nonce was issued and not yet used
@@ -618,7 +618,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Clear the attachment list.
+         * <p>Clear the attachment list.
          * @since 0.9.33
          */
         public void clearAttachments() {
@@ -626,7 +626,7 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Delete attachment files.
+         * <p>Delete attachment files.
          * @since 0.9.35
          */
         public void deleteAttachments() {
@@ -638,7 +638,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Compares two strings, counting null as equal only to null.
+     * <p>Compares two strings, counting null as equal only to null.
      *
      * @param a one of the two strings to compare, may be null
      * @param b the string compared against a, may be null
@@ -650,7 +650,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Returns html string of a form button with name and label.
+     * <p>Returns html string of a form button with name and label.
      *
      * @param name the button name, also used as its CSS class; some known
      *             names get extra classes or a title attribute
@@ -676,7 +676,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Returns html string of a disabled form button with name and label.
+     * <p>Returns html string of a disabled form button with name and label.
      *
      * @param name the button name, also used as its CSS class
      * @param label the text displayed on the button
@@ -687,7 +687,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Returns a html string of the label and two imaged links using the parameter name
+     * <p>Returns a html string of the label and two imaged links using the parameter name
      * (used for sorting buttons in folder view).
      *
      * @param name the column name this header sorts by, also the sort link's
@@ -728,7 +728,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Check whether the named submit button "was pressed" in the request.
+     * <p>Check whether the named submit button "was pressed" in the request.
      *
      * @param request the current HTTP request
      * @param key the button name to look up as a request parameter
@@ -740,7 +740,7 @@ public class WebMail extends HttpServlet {
         return value != null && (!value.isEmpty() || key.equals(CONFIGURE) || key.equals(NEW_UIDL));
     }
     /**
-     * Recursively render all mail body parts.
+     * <p>Recursively render all mail body parts.
      *
      * 1. if type is multipart/alternative, look for preferred section and ignore others
      * 2. if type is multipart/*, recursively call all these parts
@@ -976,7 +976,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Capitalizes the first letter of each word.
+     * <p>Capitalizes the first letter of each word.
      *
      * @param input the text to convert
      * @return the text in title case
@@ -988,7 +988,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Prepare line for presentation between html tags.
+     * <p>Prepare line for presentation between html tags.
      *
      * Escapes html tags
      *
@@ -1002,7 +1002,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Escape a label the correspondent wrote, after taking out the characters that
+     * <p>Escape a label the correspondent wrote, after taking out the characters that
      * let it hide or reverse text. The list rows, the attachment labels and the
      * compose form's headers all show text from the mail, and a zero-width or
      * directional character in one of them shows the operator something other than
@@ -1020,7 +1020,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Start of state change and button processing: handle the login form,
+     * <p>Start of state change and button processing: handle the login form,
      * connecting to the mailbox.
      *
      * @param sessionObject the session to authenticate and store the mailbox in
@@ -1117,6 +1117,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
+     * <p>
      * Starts one thread to load the emails from disk, and in parallel starts a second thread to connect
      * to the POP3 server (unless user clicked the 'read mail offline' at login). Either could finish first,
      * but unless the local disk cache is really big, the loading will probably finish first.
@@ -1202,17 +1203,17 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Callback from {@link i2p.susi.webmail.MailCache#loadFromDisk}.
+     * <p>Callback from {@link i2p.susi.webmail.MailCache#loadFromDisk}.
      * @since 0.9.34
      */
     private static class LoadWaiter implements NewMailListener {
-        /** The session rendering the page. */
+        /** <p>The session rendering the page. */
         private final SessionObject _so;
-        /** The folder being listed. */
+        /** <p>The folder being listed. */
         private final MailCache _mc;
 
         /**
-         * Waits for the mailbox to load for this session.
+         * <p>Waits for the mailbox to load for this session.
          *
          * @param so the session waiting on the disk load, notified when it finishes
          * @param mc the cache supplying the UIDLs that just arrived on disk
@@ -1220,11 +1221,11 @@ public class WebMail extends HttpServlet {
         public LoadWaiter(SessionObject so, MailCache mc) {_so = so; _mc = mc;}
 
         /**
-         * Merge any newly arrived UIDLs into the folder and wake the waiter.
+         * <p>Merge any newly arrived UIDLs into the folder and wake the waiter.
          */
         @Override
         /**
-         * Handle new mail notification.
+         * <p>Handle new mail notification.
          */
         public void foundNewMail(boolean yes) {
             synchronized(_so) {
@@ -1239,29 +1240,29 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Callback from {@link i2p.susi.webmail.pop3.POP3MailBox#connectToServer}.
+     * <p>Callback from {@link i2p.susi.webmail.pop3.POP3MailBox#connectToServer}.
      * @since 0.9.34
      */
     private static class ConnectWaiter implements NewMailListener, Runnable {
-        /** The session waiting for the fetch. */
+        /** <p>The session waiting for the fetch. */
         private final SessionObject _so;
-        /** The mailbox being fetched. */
+        /** <p>The mailbox being fetched. */
         private final POP3MailBox _mb;
 
         /**
-         * Waits for the mailbox to connect for this session.
+         * <p>Waits for the mailbox to connect for this session.
          *
          * @param so the session waiting on the mailbox connection attempt
          */
         public ConnectWaiter(SessionObject so) {_so = so; _mb = _so.mailbox;}
 
         @Override
-        /** Run this way if already connected. */
+        /** <p>Run this way if already connected. */
         public void run() {foundNewMail(true);}
 
         @Override
         /**
-         * Wake the waiting page when mail arrives.
+         * <p>Wake the waiting page when mail arrives.
          *
          * @param connected true if the connection to the server succeeded,
          *                  false to record the connection error instead
@@ -1319,7 +1320,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * End the session and show the login page.
+     * <p>End the session and show the login page.
      *
      * @param sessionObject the session to invalidate and disconnect on logout
      * @param request the current HTTP request
@@ -1357,7 +1358,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Process all buttons, which possibly change internal state.
+     * <p>Process all buttons, which possibly change internal state.
      * Also processes ?show=x for a GET.
      *
      * @param sessionObject the current session with the mailbox and caches
@@ -1659,7 +1660,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Returns e.g. 3,5 for ?check3=1&amp;check5=1 (or POST equivalent).
+     * <p>Returns e.g. 3,5 for ?check3=1&amp;check5=1 (or POST equivalent).
      *
      * @param request the current HTTP request, scanned for checkN parameters
      *                set to 1
@@ -1670,7 +1671,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The checkN parameters that are set to 1, split out of the request so it can
+     * <p>The checkN parameters that are set to 1, split out of the request so it can
      * be answered without one.
      * <p>
      * The value is compared with the constant on the left because a name can be
@@ -1697,7 +1698,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Handle the common folder and message buttons.
+     * <p>Handle the common folder and message buttons.
      *
      * @param sessionObject the current session, whose mailbox is reconnected
      *                      on refresh
@@ -1731,7 +1732,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Process buttons of compose message dialog
+     * <p>Process buttons of compose message dialog
      * This must be called BEFORE processStateChangeButtons so we can add the attachment before SEND.
      *
      * @param sessionObject the current session; uploaded attachments are
@@ -1829,7 +1830,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Process buttons of message view.
+     * <p>Process buttons of message view.
      *
      * @param sessionObject the current session, used to locate the mail cache
      *                      for delete and move
@@ -1894,7 +1895,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Process download link in message view.
+     * <p>Process download link in message view.
      *
      * @param sessionObject the current session, used to locate the mail cache
      * @param showUIDL the UIDL of the message whose attachment is requested
@@ -1946,7 +1947,7 @@ public class WebMail extends HttpServlet {
     }
 
    /**
-    * Process thumbnail link in compose view
+    * <p>Process thumbnail link in compose view
     * Draft attachments are stored in the SessionObject and identified by hashcode only.
     *
     * @param sessionObject the current session, whose attachment list is
@@ -1997,7 +1998,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Process save-as link in message view.
+     * <p>Process save-as link in message view.
      *
      * @param sessionObject the current session, used to locate the mail cache
      * @param showUIDL the UIDL of the message to save
@@ -2024,7 +2025,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Find the part with the given id, recursively.
+     * <p>Find the part with the given id, recursively.
      *
      * @param part the root part to search, may be null
      * @param id as retrieved from getID()
@@ -2044,7 +2045,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Find the part with the given content-id, recursively.
+     * <p>Find the part with the given content-id, recursively.
      *
      * @param part the root part to search, may be null
      * @param id a content-id, without the surrounding &lt;&gt; or trailing @ part
@@ -2072,7 +2073,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Process buttons of folder view.
+     * <p>Process buttons of folder view.
      *
      * @param sessionObject the current session; error and info messages and
      *                      the reallyDelete flag are updated here
@@ -2138,7 +2139,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Applies the sort buttons found in the request.
+     * <p>Applies the sort buttons found in the request.
      *
      * @param sessionObject the session to update
      * @param request the request to read
@@ -2159,7 +2160,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Processes the config buttons, both entering and exiting the page.
+     * <p>Processes the config buttons, both entering and exiting the page.
      *
      * @param sessionObject the session to update
      * @param request the request to read
@@ -2241,7 +2242,7 @@ public class WebMail extends HttpServlet {
     } // End state change and button processing
 
     /**
-     * The message for a session that may read the settings but has no mailbox in hand to
+     * <p>The message for a session that may read the settings but has no mailbox in hand to
      * prove a save of them.
      *
      * @return the message to show
@@ -2252,7 +2253,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Why this session may read the settings page but not save it, or null if the save is
+     * <p>Why this session may read the settings page but not save it, or null if the save is
      * open to it.
      *
      * The page is open to every session on purpose: an operator whose mailbox password
@@ -2274,7 +2275,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The notice shown above the settings save button, if there is one to show.
+     * <p>The notice shown above the settings save button, if there is one to show.
      *
      * @param notice why the save is closed to this session, null if it is open
      * @return the markup to render, empty if there is nothing to say
@@ -2287,7 +2288,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Why this request may not rewrite the on-disk settings, or null if it may.
+     * <p>Why this request may not rewrite the on-disk settings, or null if it may.
      *
      * The settings are global: they say which host and ports mail goes to, whether the
      * sender address is pinned, and whether HTML messages are rendered at all, for every
@@ -2328,7 +2329,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Ask the session to prove it still holds the mailbox password before it may
+     * <p>Ask the session to prove it still holds the mailbox password before it may
      * rewrite the settings, and count the attempt when it got one wrong.
      *
      * @param sessionObject the session asking
@@ -2357,7 +2358,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Keep the settings that decide where mail goes at the values they already have,
+     * <p>Keep the settings that decide where mail goes at the values they already have,
      * the way the host is kept. POP3 sends its login in clear, so a settings save that
      * moved the port moves where the next login's password goes.
      *
@@ -2383,7 +2384,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The session's state, creating it if needed.
+     * <p>The session's state, creating it if needed.
      *
      * @param httpSession the servlet session the state is stored in under the
      *                    "sessionObject" attribute
@@ -2407,7 +2408,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Either mobile or text browser
+     * <p>Either mobile or text browser
      * Copied from net.i2p.router.web.CSSHelper.
      * @param ua null ok
      * @return true if the user agent is a small-screen or text browser, false
@@ -2420,7 +2421,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The mail cache for the requested folder.
+     * <p>The mail cache for the requested folder.
      *
      * @param session the current session, holding the caches by folder name
      * @param request the current HTTP request, read for the folder name
@@ -2455,7 +2456,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The folder selected in the request.
+     * <p>The folder selected in the request.
      *
      * @param session the current session, holding the caches by folder name
      * @param request the current HTTP request, read for the folder name
@@ -2469,7 +2470,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Blocking wait, bounded to 5 seconds so a stuck loader cannot hang the
+     * <p>Blocking wait, bounded to 5 seconds so a stuck loader cannot hang the
      * servlet thread indefinitely.
      *
      * @param sessionObject the session whose monitor is held while waiting
@@ -2499,7 +2500,7 @@ public class WebMail extends HttpServlet {
     } // Start request handling here
 
     /**
-     * Plain-language name of the page a state value leads to, for the request log.
+     * <p>Plain-language name of the page a state value leads to, for the request log.
      * <p>The state names are internal ({@code LIST}, {@code SHOW}, {@code NEW}),
      * and a log line that prints one says nothing to a reader trying to work out
      * why a page came up empty. This maps each to what the browser is about to
@@ -2531,7 +2532,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Null-tolerant wrapper for the log call sites.
+     * <p>Null-tolerant wrapper for the log call sites.
      * <p>{@code state} starts null and stays that way on a GET for a mailbox that
      * needs no login step, so the call sites cannot assume a value.
      *
@@ -2544,7 +2545,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Whether this request has just opened a mailbox, so the session identifier
+     * <p>Whether this request has just opened a mailbox, so the session identifier
      * has to change. The page before the state-change buttons ran was the login
      * form and a mailbox exists now: that is the step from an anonymous session
      * to an authenticated one, and the identifier the browser already carried
@@ -2561,7 +2562,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Re-keys the session identifier when this request has just opened a mailbox,
+     * <p>Re-keys the session identifier when this request has just opened a mailbox,
      * answering with the new identifier. The identifier the browser held before it
      * logged in must not be the one the signed-in mailbox answers on, or an
      * identifier fixed earlier - by an earlier request, or handed over already
@@ -2583,7 +2584,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Whether this request has just left a mailbox for the login form - the
+     * <p>Whether this request has just left a mailbox for the login form - the
      * mirror of {@link #rotatesSessionId(State, boolean)}, and the reason the two
      * must not be confused: one re-keys the session, the other discards it.
      *
@@ -2598,7 +2599,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * A Jetty session id is a long hex blob that nothing in the log viewer
+     * <p>A Jetty session id is a long hex blob that nothing in the log viewer
      * links, and it repeats on every request, so only its head is kept and
      * bracketed.
      *
@@ -2612,7 +2613,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The frame an HTML message body is shown in.
+     * <p>The frame an HTML message body is shown in.
      *
      * The sandbox attribute is the load-bearing part. The frame's document is the
      * message's own markup, served from this origin, so without a sandbox anything
@@ -2646,7 +2647,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The Content-Security-Policy for the response that carries a message's own
+     * <p>The Content-Security-Policy for the response that carries a message's own
      * HTML, its cid: parts and a draft attachment.
      *
      * This is the one response in the webmail whose body is written by somebody
@@ -2671,7 +2672,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The entry point for all web page loads.
+     * <p>The entry point for all web page loads.
      *
      * @param httpRequest the incoming request, read for parameters, headers,
      *                    and session
@@ -3216,7 +3217,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Renders the notification banners if needed.
+     * <p>Renders the notification banners if needed.
      *
      * This separates errors and info/notes so that each type is handled independently,
      * and at most one of each is shown.
@@ -3293,7 +3294,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Determine if a user-provided override.css file is active.
+     * <p>Determine if a user-provided override.css file is active.
      *
      * @return true if an override.css exists in the current theme's
      * susimail directory
@@ -3310,7 +3311,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Redirect a POST to a GET (P-R-G), replacing the query string.
+     * <p>Redirect a POST to a GET (P-R-G), replacing the query string.
      *
      * @param req the current request, source of the redirect URL
      * @param resp the response the 303 status and Location header are set on
@@ -3335,7 +3336,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Translate with the console bundle.
+     * <p>Translate with the console bundle.
      *
      * @param s the English string to look up
      * @param ctx the app context supplying the translation
@@ -3347,7 +3348,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The name of the file inside a downloaded attachment's ZIP archive. That name
+     * <p>The name of the file inside a downloaded attachment's ZIP archive. That name
      * comes straight out of the message's Content-Disposition header, so it can
      * carry a path: an entry named ../../evil.sh lands outside the directory the
      * user chose to extract into. The sanitizer the HTTP header already uses maps
@@ -3368,7 +3369,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Stream one attachment part to the browser.
+     * <p>Stream one attachment part to the browser.
      *
      * @param sessionObject the current session, used for logging
      * @param part the MIME part to stream, or null for nothing to send
@@ -3471,7 +3472,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Send the mail to be saved by the browser.
+     * <p>Send the mail to be saved by the browser.
      *
      * @param sessionObject the current session, used for logging a failed
      *                      copy
@@ -3515,7 +3516,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Take the data from the request, and put it in a StringBuilder
+     * <p>Take the data from the request, and put it in a StringBuilder
      * suitable for writing out as a Draft.
      *
      * We do no validation of recipients, total length, sender, etc. here.
@@ -3538,7 +3539,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Take the data from the parameters, and put it in a StringBuilder
+     * <p>Take the data from the parameters, and put it in a StringBuilder
      * suitable for writing out as a Draft.
      *
      * We do no validation of recipients, total length, sender, etc. here.
@@ -3628,7 +3629,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Write out the draft.
+     * <p>Write out the draft.
      *
      * @param sessionObject only for error messages.
      * @param uidl the UIDL identifying the draft in the Drafts folder
@@ -3652,7 +3653,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Caller must hold the MailCache write lock.
+     * <p>Caller must hold the MailCache write lock.
      *
      * @param log the session log, used for debug messages
      * @param sessionObject the current session; the failure reason is
@@ -3688,7 +3689,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Take the data from the request, and put it in a StringBuilder
+     * <p>Take the data from the request, and put it in a StringBuilder
      * suitable for writing out as a Draft.
      *
      * @param sessionObject only for error messages. All data is in the draft.
@@ -3803,35 +3804,35 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Threaded sending.
+     * <p>Threaded sending.
      * @since 0.9.35
      */
     private static class EmailSender implements Runnable {
-        /** The session sending the mail. */
+        /** <p>The session sending the mail. */
         private final SessionObject sessionObject;
-        /** The draft being sent. */
+        /** <p>The draft being sent. */
         private final Draft draft;
-        /** The SMTP host to connect to. */
+        /** <p>The SMTP host to connect to. */
         private final String host;
-        /** The SMTP login user. */
+        /** <p>The SMTP login user. */
         private final String user;
-        /** The SMTP login password. */
+        /** <p>The SMTP login password. */
         private final String pass;
-        /** The sender address to announce. */
+        /** <p>The sender address to announce. */
         private final String sender;
-        /** The MIME boundary separating the parts. */
+        /** <p>The MIME boundary separating the parts. */
         private final String boundary;
-        /** The SMTP port to connect to. */
+        /** <p>The SMTP port to connect to. */
         private final int port;
-        /** The addresses to send to. */
+        /** <p>The addresses to send to. */
         private final List<String> recipients;
-        /** The message body text. */
+        /** <p>The message body text. */
         private final StringBuilder body;
-        /** The attachments to include. */
+        /** <p>The attachments to include. */
         private final List<Attachment> attachments;
 
         /**
-         * Prepares to send one draft through SMTP.
+         * <p>Prepares to send one draft through SMTP.
          *
          * @param so the session sending the mail
          * @param d the draft to send
@@ -3850,11 +3851,11 @@ public class WebMail extends HttpServlet {
         }
 
         /**
-         * Hands the queued draft to the SMTP relay and records the outcome.
+         * <p>Hands the queued draft to the SMTP relay and records the outcome.
          */
         @Override
         /**
-         * Execute the task.
+         * <p>Execute the task.
          */
         public void run() {
             Log log = sessionObject.log;
@@ -3930,7 +3931,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Validate Origin header for POST requests.
+     * <p>Validate Origin header for POST requests.
      * Allows requests with matching Origin (same-origin), or no Origin header.
      * Rejects cross-origin POST requests to prevent CSRF attacks.
      * <p>
@@ -3948,7 +3949,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Join the array elements into a comma-separated string.
+     * <p>Join the array elements into a comma-separated string.
      *
      * @param arr the values to join, may be null
      * @return the joined string, empty if arr is null
@@ -3966,7 +3967,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The compose form's message body box, with the text it is showing already
+     * <p>The compose form's message body box, with the text it is showing already
      * escaped. A reply quotes the message it answers, so the text in here is
      * attacker-authored, and written raw a body containing &lt;/textarea&gt;
      * closes the element early and everything after it is markup the browser
@@ -3988,7 +3989,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Show the compose form.
+     * <p>Show the compose form.
      *
      * @param out where the form is written
      * @param sessionObject the current session; supplies the Drafts cache and
@@ -4126,7 +4127,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The sender string.
+     * <p>The sender string.
      *
      * @param sessionObject the current session, supplying the logged-in user
      * @return the sender as an RFC 822 personal name plus angle-addr, e.g.
@@ -4158,7 +4159,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Show the login form.
+     * <p>Show the login form.
      *
      * @param out where the form is written
      */
@@ -4206,7 +4207,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Show the loading page, refreshed by meta tag.
+     * <p>Show the loading page, refreshed by meta tag.
      *
      * @param out where the page is written
      * @param sessionObject the current session, unused by the current page
@@ -4220,7 +4221,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Show the message list for a folder.
+     * <p>Show the message list for a folder.
      *
      * @param out where the list is written
      * @param sessionObject the current session, supplying the fetch state and
@@ -4373,7 +4374,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Renders a single mail row for the mailbox list.
+     * <p>Renders a single mail row for the mailbox list.
      *
      * This method encapsulates all per-row HTML construction for a given mail item.
      * It returns the row markup as a String so the caller can append it to the
@@ -4494,7 +4495,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Builds the HTML for the date cell of a mail row.
+     * <p>Builds the HTML for the date cell of a mail row.
      * @param mail The Mail object for which the date cell is being rendered
      * @param jslink The string used to enable JavaScript-driven row interactions
      * @return the date cell markup, empty if mail is null
@@ -4525,7 +4526,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * HTML escaping helper.
+     * <p>HTML escaping helper.
      *
      * @param s the text to escape, may be null
      * @return the escaped text, empty if s is null or empty
@@ -4551,7 +4552,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Render pagination controls for a given page.
+     * <p>Render pagination controls for a given page.
      * @param out          writer to emit HTML
      * @param folderName   folder being listed, unused by the current markup
      * @param page         current page number (1-based)
@@ -4624,7 +4625,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * HTML select control listing the folders.
+     * <p>HTML select control listing the folders.
      *
      * @param currentName the folder being viewed, left out of the list since
      *                    one cannot move or switch to the current folder
@@ -4659,7 +4660,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Show one message with its parts.
+     * <p>Show one message with its parts.
      *
      * @param out where the rendered message is written
      * @param sessionObject the session holding the mailbox and the view settings
@@ -4787,7 +4788,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Build a comma-separated recipient line from the addresses.
+     * <p>Build a comma-separated recipient line from the addresses.
      *
      * @param to the addresses, null yields an empty line
      * @return the HTML-quoted CSV line, never null
@@ -4809,7 +4810,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * The settings page: the whole on-disk configuration in a text area, the folder page
+     * <p>The settings page: the whole on-disk configuration in a text area, the folder page
      * size control, and the save that rewrites the file.
      *
      * @param out where the page is written
@@ -4851,7 +4852,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Tag for translation.
+     * <p>Tag for translation.
      *
      * @param s the English string to mark for extraction
      * @return the same string, unchanged
@@ -4861,7 +4862,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the message key
      * @return the localized string
@@ -4871,7 +4872,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the message key
      * @param o the value substituted for {0}
@@ -4882,7 +4883,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the message key
      * @param o the value substituted for {0}
@@ -4894,7 +4895,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Looks up the localized plural form for n items.
+     * <p>Looks up the localized plural form for n items.
      *
      * @param s the singular form
      * @param p the plural form
@@ -4906,7 +4907,7 @@ public class WebMail extends HttpServlet {
     }
 
     /**
-     * Find all themes installed under docs/themes/susimail.
+     * <p>Find all themes installed under docs/themes/susimail.
      *
      * @param ctx the app context supplying the base directory
      * @return array of all the theme directory names found, empty if the

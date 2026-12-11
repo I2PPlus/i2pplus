@@ -13,7 +13,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Tests the selection orchestration extracted into
+ * <p>Tests the selection orchestration extracted into
  * {@link TunnelPool#selectFromPool(long, long, boolean)} (TUN-022):
  * empty pool -&gt; null, pool with a usable tunnel -&gt; that tunnel.
  *
@@ -29,7 +29,7 @@ public class TunnelPoolSelectTunnelTest {
     }
 
     /**
-     * Real pool over a real context; manager and peer selector are mocks.
+     * <p>Real pool over a real context; manager and peer selector are mocks.
      *
      * @param settings pool configuration to use: exploratory flag, tunnel length
      *                 and zero-hop setting
@@ -42,7 +42,7 @@ public class TunnelPoolSelectTunnelTest {
     }
 
     /**
-     * An empty client pool with zero-hop disabled must return null
+     * <p>An empty client pool with zero-hop disabled must return null
      * without building a fallback (zero-hop is refused) and without recursing.
      */
     @Test
@@ -56,7 +56,7 @@ public class TunnelPoolSelectTunnelTest {
     }
 
     /**
-     * A pool holding one fresh inbound tunnel must return that tunnel.
+     * <p>A pool holding one fresh inbound tunnel must return that tunnel.
      */
     @Test
     public void testPoolWithUsableTunnelReturnsIt() {

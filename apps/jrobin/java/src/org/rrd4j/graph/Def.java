@@ -6,22 +6,22 @@ import org.rrd4j.core.RrdBackendFactory;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Represents a data definition (DEF) in RRD graphs. A DEF defines a data source by specifying an
+ * <p>Represents a data definition (DEF) in RRD graphs. A DEF defines a data source by specifying an
  * RRD file, data source name, and consolidation function. This is the primary way to import data
  * from RRD files into graphs.
  */
 class Def extends Source {
-    /** The RRD file the definition reads. */
+    /** <p>The RRD file the definition reads. */
     private final URI rrdUri;
-    /** The data source to read. */
+    /** <p>The data source to read. */
     private final String dsName;
-    /** Backend used to open the file. */
+    /** <p>Backend used to open the file. */
     private final RrdBackendFactory backend;
-    /** Consolidation function to read with. */
+    /** <p>Consolidation function to read with. */
     private final ConsolFun consolFun;
 
     /**
-     * Creates a DEF naming the RRD, datasource, consolidation function and backend to read from,
+     * <p>Creates a DEF naming the RRD, datasource, consolidation function and backend to read from,
      * which {@link #requestData(DataProcessor)} hands to a data processor as a source to fetch.
      *
      * @param name DEF name, used to identify this series within the graph
@@ -38,7 +38,7 @@ class Def extends Source {
         this.backend = backend;
     }
     /**
-     * Request data
+     * <p>Request data
      */
 
     void requestData(DataProcessor dproc) {

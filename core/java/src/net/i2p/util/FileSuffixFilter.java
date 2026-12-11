@@ -5,20 +5,20 @@ import java.io.FileFilter;
 import java.util.Locale;
 
 /**
- * A FileFilter that accepts regular files
+ * <p>A FileFilter that accepts regular files
  * with a suffix and optionally a prefix, case-insensitive.
  *
  * @since 0.9.34
  */
 public class FileSuffixFilter implements FileFilter {
 
-    /** The name must start with this, or null. */
+    /** <p>The name must start with this, or null. */
     private final String begin;
-    /** The name must end with this, or null. */
+    /** <p>The name must end with this, or null. */
     private final String end;
 
     /**
-     * A filter that accepts regular files that
+     * <p>A filter that accepts regular files that
      * end with suffix, case-insensitive.
      *
      * @param suffix the ending filename suffix to require, matched case-insensitively
@@ -29,7 +29,7 @@ public class FileSuffixFilter implements FileFilter {
     }
 
     /**
-     * A filter that accepts regular files that
+     * <p>A filter that accepts regular files that
      * start with prefix and
      * end with suffix, case-insensitive.
      *

@@ -7,7 +7,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * One IRC client session's shared bookkeeping: what its two filters carried, and
+ * <p>One IRC client session's shared bookkeeping: what its two filters carried, and
  * which of them ended the session.
  * <p>An IRC session is two filter threads over one socket, and whichever notices
  * the break first closes that socket, so the other filter always fails
@@ -20,26 +20,26 @@ import net.i2p.util.Log;
  */
 public class IrcSession {
 
-    /** When the session's socket was opened, in ms. */
+    /** <p>When the session's socket was opened, in ms. */
     private final long _startedOn;
 
-    /** The IRC server's destination as a truncated base32 tag, null when unknown. */
+    /** <p>The IRC server's destination as a truncated base32 tag, null when unknown. */
     private final String _peerTag;
 
-    /** Logger the single teardown row is written to. */
+    /** <p>Logger the single teardown row is written to. */
     private final Log _log;
 
-    /** Protocol lines read from the IRC server over this session. */
+    /** <p>Protocol lines read from the IRC server over this session. */
     private final AtomicLong _linesIn = new AtomicLong();
 
-    /** Protocol lines written to the IRC server over this session. */
+    /** <p>Protocol lines written to the IRC server over this session. */
     private final AtomicLong _linesOut = new AtomicLong();
 
-    /** Whether the teardown row has been written, so only the first end logs. */
+    /** <p>Whether the teardown row has been written, so only the first end logs. */
     private final AtomicBoolean _ended = new AtomicBoolean();
 
     /**
-     * Start tracking one session. Public because the IRC client tunnel creates the
+     * <p>Start tracking one session. Public because the IRC client tunnel creates the
      * record and hands it to both filters.
      *
      * @param log the logger the teardown row is written to, never null
@@ -52,18 +52,18 @@ public class IrcSession {
         _startedOn = System.currentTimeMillis();
     }
 
-    /** Count one protocol line received from the IRC server. */
+    /** <p>Count one protocol line received from the IRC server. */
     void lineIn() {
         _linesIn.incrementAndGet();
     }
 
-    /** Count one protocol line sent to the IRC server. */
+    /** <p>Count one protocol line sent to the IRC server. */
     void lineOut() {
         _linesOut.incrementAndGet();
     }
 
     /**
-     * End the session, writing the one teardown row if this is the first call.
+     * <p>End the session, writing the one teardown row if this is the first call.
      *
      * @param reason what ended the session, in words, e.g. "IRC server closed
      *               the stream"
@@ -79,7 +79,7 @@ public class IrcSession {
     }
 
     /**
-     * The single teardown row: the reason after the arrow, then the session's
+     * <p>The single teardown row: the reason after the arrow, then the session's
      * size and quiet period as segments. The segments go on a continuation line
      * because the first line plus all four runs past the house width.
      * <p>The idle figure is what separates a server that hung up on an idle

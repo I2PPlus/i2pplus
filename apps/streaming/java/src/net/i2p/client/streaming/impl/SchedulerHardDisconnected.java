@@ -25,7 +25,7 @@ import net.i2p.I2PAppContext;
 class SchedulerHardDisconnected extends SchedulerImpl {
 
     /**
-     * Hands the application context to the superclass.
+     * <p>Hands the application context to the superclass.
      *
      * @param ctx application context the connection scheduler runs under
      */
@@ -34,7 +34,7 @@ class SchedulerHardDisconnected extends SchedulerImpl {
     }
 
     /**
-     * Accept connections that have been locally hard disconnected or
+     * <p>Accept connections that have been locally hard disconnected or
      * sent a RESET, and the final timeout hasn't passed.
      *
      * @param con the connection to check
@@ -51,7 +51,7 @@ class SchedulerHardDisconnected extends SchedulerImpl {
     }
 
     /**
-     * Handle an event on a hard-disconnected connection. No-op since
+     * <p>Handle an event on a hard-disconnected connection. No-op since
      * timeout is handled by the simpleTimer.
      *
      * @param con the connection that had an event

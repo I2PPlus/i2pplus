@@ -13,7 +13,7 @@ import java.security.NoSuchAlgorithmException;
 import net.i2p.util.SystemVersion;
 
 /**
- * Implementation of the SHA-1 secure hash algorithm as specified in FIPS PUB 180-2.
+ * <p>Implementation of the SHA-1 secure hash algorithm as specified in FIPS PUB 180-2.
  * <p>The FIPS PUB 180-2 standard specifies four secure hash algorithms (SHA-1,
  * SHA-256, SHA-384 and SHA-512) for computing a condensed representation of
  * electronic data (message).  When a message of any length &lt; 2^^64 bits (for
@@ -53,40 +53,40 @@ import net.i2p.util.SystemVersion;
 public final class SHA1 extends MessageDigest implements Cloneable {
 
     /**
-     * This implementation returns a fixed-size digest.
+     * <p>This implementation returns a fixed-size digest.
      */
     static final int HASH_LENGTH = 20; // bytes == 160 bits
 
     /**
-     * Private context for incomplete blocks and padding bytes.
+     * <p>Private context for incomplete blocks and padding bytes.
      * INVARIANT: padding must be in 0..63.
      * When the padding reaches 64, a new block is computed, and
      * the 56 last bytes are kept in the padding history.
      */
     private byte[] pad;
-    /** Bytes of padding still to be added. */
+    /** <p>Bytes of padding still to be added. */
     private int padding;
 
     /**
-     * Private contextual byte count, sent in the next block,
+     * <p>Private contextual byte count, sent in the next block,
      * after the ending padding block.
      */
     private long bytes;
 
     /**
-     * Private context that contains the current digest key.
+     * <p>Private context that contains the current digest key.
      */
     private int hA;
-    /** Chaining variable B. */
+    /** <p>Chaining variable B. */
     private int hB;
-    /** Chaining variable C. */
+    /** <p>Chaining variable C. */
     private int hC;
-    /** Chaining variable D. */
+    /** <p>Chaining variable D. */
     private int hD;
-    /** Chaining variable E. */
+    /** <p>Chaining variable E. */
     private int hE;
 
-    /** True to use the original implementation rather than the JVM's. */
+    /** <p>True to use the original implementation rather than the JVM's. */
     private static final boolean _useBitzi;
     static {
         // oddly, Bitzi is faster than Oracle - see test results below
@@ -102,7 +102,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Creates a SHA1 object with default initial state.
+     * <p>Creates a SHA1 object with default initial state.
      * <p><strong>Performance Note:</strong> For optimal performance, use {@link #getInstance}
      * instead of direct construction. {@link #getInstance()} will return the JVM's native
      * MessageDigest implementation if it's faster than the local implementation.</p>
@@ -116,7 +116,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Returns the fastest available SHA-1 MessageDigest implementation.
+     * <p>Returns the fastest available SHA-1 MessageDigest implementation.
      * <p>This method automatically selects between the local SHA1 implementation
      * and the JVM's native MessageDigest based on performance characteristics.
      * On most systems, the JVM's native implementation is preferred for speed.</p>
@@ -136,7 +136,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Copy this SHA-1 object.
+     * <p>Copy this SHA-1 object.
      * @return a copy with its own pad buffer
      */
     @Override
@@ -147,7 +147,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Returns the digest length in bytes.
+     * <p>Returns the digest length in bytes.
      * <p>
      * Can be used to allocate your own output buffer when
      * computing multiple digests.
@@ -163,7 +163,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Reset and then initialize the digest context.
+     * <p>Reset and then initialize the digest context.
      * <p>
      * Overrides the protected abstract method of
      * <code>java.security.MessageDigestSpi</code>.
@@ -183,7 +183,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Initialize the digest context.
+     * <p>Initialize the digest context.
      */
     protected void init() {
         hA = 0x67452301;
@@ -194,7 +194,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Updates the digest using the specified byte.
+     * <p>Updates the digest using the specified byte.
      * Requires internal buffering, and may be slow.
      * <p>
      * Overrides the protected abstract method of
@@ -215,7 +215,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Updates the digest using the specified array of bytes,
+     * <p>Updates the digest using the specified array of bytes,
      * starting at the specified offset.
      * <p>
      * Input length can be any size. May require internal buffering,
@@ -271,7 +271,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Completes the hash computation by performing final operations
+     * <p>Completes the hash computation by performing final operations
      * such as padding. Computes the final hash and returns the final
      * value as a byte[20] array. Once engineDigest has been called,
      * the engine will be automatically reset as specified in the
@@ -297,7 +297,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Completes the hash computation by performing final operations
+     * <p>Completes the hash computation by performing final operations
      * such as padding. Once engineDigest has been called, the engine
      * will be automatically reset (see engineReset).
      * <p>
@@ -416,7 +416,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Updates the digest using the specified array of bytes,
+     * <p>Updates the digest using the specified array of bytes,
      * starting at the specified offset, but an implied length
      * of exactly 64 bytes.
      * <p>
@@ -754,7 +754,7 @@ public final class SHA1 extends MessageDigest implements Cloneable {
     }
 
     /**
-     * Test the GNU and the JVM's implementations for speed
+     * <p>Test the GNU and the JVM's implementations for speed
      * <p>
      * Results: 2011-05 eeepc Atom.
      *  <pre>

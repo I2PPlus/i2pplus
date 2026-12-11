@@ -1,7 +1,7 @@
 package net.i2p.router.transport;
 
 /**
- * Manages geographic IP lookups using Tor geoip format.
+ * <p>Manages geographic IP lookups using Tor geoip format.
  */
 
 import com.maxmind.db.CHMCache;
@@ -54,7 +54,7 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
 
 /**
- * Manage geoip lookup in a file with the Tor geoip format.
+ * <p>Manage geoip lookup in a file with the Tor geoip format.
  * <p>
  * The lookup is expensive, so a lookup is queued with add().
  * The actual lookup of multiple IPs is fired with lookup().
@@ -68,96 +68,96 @@ import net.i2p.util.SystemVersion;
  *
  */
 public class GeoIP {
-    /** Logger for the GeoIP lookups. */
+    /** <p>Logger for the GeoIP lookups. */
     private final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private static volatile BanLogger _banLogger;
-    /** Country names, by country code. */
+    /** <p>Country names, by country code. */
     private final Map<String, String> _codeToName;
-    /** Code to itself to prevent String proliferation. */
+    /** <p>Code to itself to prevent String proliferation. */
     private final Map<String, String> _codeCache;
 
     /**
-     * Country codes, keyed by the IP: an IPv4 address as a non-negative
+     * <p>Country codes, keyed by the IP: an IPv4 address as a non-negative
      * long, the first 8 bytes of an IPv6 address as a signed long.
      */
     private final Map<Long, String> _IPToCountry;
-    /** Cap for _IPToCountry to prevent unbounded growth. */
+    /** <p>Cap for _IPToCountry to prevent unbounded growth. */
     private static final int MAX_IP_CACHE_SIZE = 32768;
 
-    /** IPv4 addresses queued for lookup. */
+    /** <p>IPv4 addresses queued for lookup. */
     private final Set<Long> _pendingSearch;
-    /** IPv6 addresses queued for lookup. */
+    /** <p>IPv6 addresses queued for lookup. */
     private final Set<Long> _pendingIPv6Search;
-    /** Addresses searched already without a result. */
+    /** <p>Addresses searched already without a result. */
     private final Set<Long> _notFound;
 
-    /** True while a lookup run is in progress. */
+    /** <p>True while a lookup run is in progress. */
     private final AtomicBoolean _lock;
-    /** Lookups run in the current batch. */
+    /** <p>Lookups run in the current batch. */
     private int _lookupRunCount;
-    /** Countries treated as one, by country code. */
+    /** <p>Countries treated as one, by country code. */
     private static final Map<String, List<String>> _associatedCountries;
 
-    /** Reader for the ASN to organization name lookups. */
+    /** <p>Reader for the ASN to organization name lookups. */
     private volatile com.maxmind.db.Reader _asnReader;
 
-    /** Property: whether GeoIP lookups are enabled. */
+    /** <p>Property: whether GeoIP lookups are enabled. */
     static final String PROP_GEOIP_ENABLED = "routerconsole.geoip.enable";
-    /** Normalize ISP/org names from ASN database (strip suffixes, abbreviate, title-case). */
+    /** <p>Normalize ISP/org names from ASN database (strip suffixes, abbreviate, title-case). */
     static final String PROP_NORMALIZE_ISP = "routerconsole.enableISPNameNormalization";
     /**
-     * Property: the directory the GeoIP databases are read from.
+     * <p>Property: the directory the GeoIP databases are read from.
      */
     public static final String PROP_GEOIP_DIR = "geoip.dir";
     /**
-     * Default GeoIP directory, under the router's base directory.
+     * <p>Default GeoIP directory, under the router's base directory.
      */
     public static final String GEOIP_DIR_DEFAULT = "geoip";
-    /** Default geoip file name. */
+    /** <p>Default geoip file name. */
     static final String GEOIP_FILE_DEFAULT = "geoip.txt";
     /**
-     * GEOIP2_FILE_DEFAULT.
+     * <p>GEOIP2_FILE_DEFAULT.
      */
     public static final String GEOIP2_FILE_DEFAULT = "GeoLite2-Country.mmdb";
     /**
-     * Default MaxMind ASN database file name.
+     * <p>Default MaxMind ASN database file name.
      */
     public static final String ASN_FILE_DEFAULT = "db-ip-asn.mmdb";
-    /** Default country names file name. */
+    /** <p>Default country names file name. */
     static final String COUNTRY_FILE_DEFAULT = "countries.txt";
     /**
-     * Property: the last country an IP was seen in, set for the console.
+     * <p>Property: the last country an IP was seen in, set for the console.
      */
     public static final String PROP_IP_COUNTRY = "i2np.lastCountry";
     /**
-     * Property: the Debian-packaged IPv4 GeoIP database path.
+     * <p>Property: the Debian-packaged IPv4 GeoIP database path.
      */
     public static final String PROP_DEBIAN_GEOIP = "geoip.dat";
     /**
-     * PROP_DEBIAN_GEOIPV6.
+     * <p>PROP_DEBIAN_GEOIPV6.
      */
     public static final String PROP_DEBIAN_GEOIPV6 = "geoip.v6.dat";
-    /** Debian's IPv4 GeoIP database path. */
+    /** <p>Debian's IPv4 GeoIP database path. */
     private static final String DEBIAN_GEOIP_FILE = "/usr/share/GeoIP/GeoIP.dat";
-    /** Debian's IPv6 GeoIP database path. */
+    /** <p>Debian's IPv6 GeoIP database path. */
     private static final String DEBIAN_GEOIPV6_FILE = "/usr/share/GeoIP/GeoIPv6.dat";
-    /** Developer switch disabling the Debian databases. */
+    /** <p>Developer switch disabling the Debian databases. */
     private static final boolean DISABLE_DEBIAN = false;
     /**
-     * SystemVersion.isAndroid())
+     * <p>SystemVersion.isAndroid())
      * True where the Debian databases are usable.
      */
     private static final boolean ENABLE_DEBIAN = !DISABLE_DEBIAN && !(SystemVersion.isWindows() || SystemVersion.isAndroid());
     /**
-     * Property: whether to refuse tunnels to destinations in our own country.
+     * <p>Property: whether to refuse tunnels to destinations in our own country.
      */
     public static final String PROP_BLOCK_MY_COUNTRY = "i2np.blockMyCountry";
-    /** Maxmind API. */
+    /** <p>Maxmind API. */
     private static final String UNKNOWN_COUNTRY_CODE = "--";
-    /** Unknown code from db-ip.com (https://db-ip.com/faq.php). */
+    /** <p>Unknown code from db-ip.com (https://db-ip.com/faq.php). */
     private static final String UNKNOWN_COUNTRY_CODE2 = "ZZ";
 
     static {
@@ -174,7 +174,7 @@ public class GeoIP {
     }
 
     /**
-     * GeoIP lookup service for IP to country mapping.
+     * <p>GeoIP lookup service for IP to country mapping.
      *
      * @param context RouterContext in production, I2PAppContext for testing only
      */
@@ -192,7 +192,7 @@ public class GeoIP {
         readCountryFile();
     }
 
-    /** Shutdown and release resources. */
+    /** <p>Shutdown and release resources. */
     public void shutdown() {
         _codeToName.clear();
         _codeCache.clear();
@@ -208,7 +208,7 @@ public class GeoIP {
     }
 
     /**
-     * Blocking lookup of all pending IPs.
+     * <p>Blocking lookup of all pending IPs.
      * Results will be added to the table and available via get() after completion.
      * <p>
      * Public for BundleRouterInfos.
@@ -229,15 +229,15 @@ public class GeoIP {
         }
     }
 
-    /** Runs the GeoIP lookups for the console. */
+    /** <p>Runs the GeoIP lookups for the console. */
     private class LookupJob implements Runnable {
-        /** Runs one GeoIP lookup for the console. */
+        /** <p>Runs one GeoIP lookup for the console. */
         private LookupJob() {}
-        /** Lookups between clears of the not-found set. */
+        /** <p>Lookups between clears of the not-found set. */
         private static final int CLEAR = 8;
 
         /**
-         * Run the current lookup batch.
+         * <p>Run the current lookup batch.
          */
         @Override
         public void run() {
@@ -245,7 +245,7 @@ public class GeoIP {
         }
 
         /**
-         * Loads the GeoIP IPv4 database and reports its timestamp.
+         * <p>Loads the GeoIP IPv4 database and reports its timestamp.
          *
          * @return timestamp of the geoip ipv4 file used, or 0 on failure
          */
@@ -460,7 +460,7 @@ public class GeoIP {
     }
 
     /**
-     * Write all IP ranges for country to blocklist-country.txt.
+     * <p>Write all IP ranges for country to blocklist-country.txt.
      * Inline, blocking.
      *
      * @param country lower-case two-letter country code
@@ -540,7 +540,7 @@ public class GeoIP {
     }
 
    /**
-    * The GeoIP2 database file to use.
+    * <p>The GeoIP2 database file to use.
     *
     * @return null if not found
     * @since 0.9.38
@@ -560,7 +560,7 @@ public class GeoIP {
     }
 
    /**
-    * The ASN database file to use.
+    * <p>The ASN database file to use.
     *
     * @return null if not found
     * @since 0.9.65+
@@ -580,7 +580,7 @@ public class GeoIP {
     }
 
    /**
-    * Open the ASN database reader (lazy, cached).
+    * <p>Open the ASN database reader (lazy, cached).
     *
     * @return the reader for the ASN database, or null if the database file is missing
     * @throws IOException if the file exists but cannot be read as a MaxMind database
@@ -600,7 +600,7 @@ public class GeoIP {
     }
 
     /**
-     * The organization name for an IP from the local ASN database.
+     * <p>The organization name for an IP from the local ASN database.
      * Returns the AS organization (e.g. "Google LLC") or null if not found.
      *
      * @param ipAddress IPv4 or IPv6 address string
@@ -643,7 +643,7 @@ public class GeoIP {
     }
 
 
-    /** Known broken org names in the MaxMind ASN DB — straight replacements. */
+    /** <p>Known broken org names in the MaxMind ASN DB — straight replacements. */
     private static final Map<String, String> ASN_DB_OVERRIDES;
     static {
         ASN_DB_OVERRIDES = new HashMap<>();
@@ -698,7 +698,7 @@ public class GeoIP {
     }
 
     /**
-     * Common org/internet words used to detect character-reversed names.
+     * <p>Common org/internet words used to detect character-reversed names.
      * If enough words in a name match their reversed form, the name is auto-reversed.
      */
     private static final Set<String> KNOWN_WORDS = new HashSet<>(Arrays.asList(
@@ -770,7 +770,7 @@ public class GeoIP {
     ));
 
     /**
-     * Reverse a single word.
+     * <p>Reverse a single word.
      *
      * @param word the characters to reverse
      * @return the same characters in the opposite order
@@ -779,7 +779,7 @@ public class GeoIP {
         return new StringBuilder(word).reverse().toString();
     }
 
-    /** Suffixes to strip from org names — single combined alternation (44→1). */
+    /** <p>Suffixes to strip from org names — single combined alternation (44→1). */
     private static final Pattern SUFFIX_ALL = Pattern.compile(
         "(?:,?\\s+Pty\\.?\\s+Ltd\\.?|,?\\s+PTY\\s+LTD\\.?|" +
         ",?\\s+Limited\\s+Liability\\s+Partnership\\.?|" +
@@ -810,7 +810,7 @@ public class GeoIP {
         Pattern.CASE_INSENSITIVE
     );
 
-    /** Words to keep uppercase. */
+    /** <p>Words to keep uppercase. */
     private static final Set<String> KEEP_UPPER = new HashSet<>(Arrays.asList(
         "IP", "IPv4", "IPv6", "ATM", "TV", "DNS", "IPTV", "AS",
         "USA", "UK", "EU", "APAC", "EMEA", "LAN", "WAN", "DSL",
@@ -822,7 +822,7 @@ public class GeoIP {
         "RCN", "MCI"
     ));
 
-    /** Brand names that should keep their exact casing. */
+    /** <p>Brand names that should keep their exact casing. */
     private static final Map<String, String> BRAND_NAMES = new HashMap<>();
     static {
         String[][] brands = {
@@ -838,11 +838,11 @@ public class GeoIP {
     }
 
     /**
-     * Vodafone subsidiaries: "Vodafone &lt;Country&gt;" names, longest first so a
+     * <p>Vodafone subsidiaries: "Vodafone &lt;Country&gt;" names, longest first so a
      * multi-word country matches before a shorter prefix of it.
      */
     private static final List<String> VODAFONE_COUNTRIES;
-    /** Vodafone regional brand aliases that are not country names. */
+    /** <p>Vodafone regional brand aliases that are not country names. */
     private static final Map<String, String> VODAFONE_ALIASES;
     static {
         List<String> countries = new ArrayList<>(Arrays.asList(
@@ -892,7 +892,7 @@ public class GeoIP {
         VODAFONE_ALIASES = Collections.unmodifiableMap(aliases);
     }
 
-    /** Trailing generic words to drop (redundant suffixes like "Communications", "Services"). */
+    /** <p>Trailing generic words to drop (redundant suffixes like "Communications", "Services"). */
     private static final Pattern TRAILING_VERBOSE = Pattern.compile(
         "\\s*(?:\\bCommunications?\\b|\\bTelecommunications?\\b|\\bNetworks?\\b|\\bSolutions?\\b|" +
         "\\bServices?\\b|\\bSystems?\\b|\\bTechnolog(?:y|ies)\\b|\\bComputer\\b|\\bPrivate\\b)\\s*$",
@@ -900,7 +900,7 @@ public class GeoIP {
     );
 
     /**
-     * China carrier network labels and region designators to drop (China169 backbone,
+     * <p>China carrier network labels and region designators to drop (China169 backbone,
      * IP Network, Province, Municipality, Autonomous Region); leftover spaces are
      * collapsed by the DOUBLE_SPACE step below.
      */
@@ -909,9 +909,9 @@ public class GeoIP {
         Pattern.CASE_INSENSITIVE
     );
 
-    /** Abbreviation map for verbose words. */
+    /** <p>Abbreviation map for verbose words. */
     private static final Map<String, String> ABBREV_MAP;
-    /** Single combined abbreviation pattern. */
+    /** <p>Single combined abbreviation pattern. */
     private static final Pattern ABBREV_ALL;
     static {
         Map<String, String> map = new HashMap<>();
@@ -965,7 +965,7 @@ public class GeoIP {
     }
 
     /**
-     * Single-pass abbreviation replacement (was 29× replaceAll).
+     * <p>Single-pass abbreviation replacement (was 29× replaceAll).
      *
      * @param name the organisation name to shorten
      * @return the name with every verbose-word match replaced by its abbreviation
@@ -983,7 +983,7 @@ public class GeoIP {
         return sb.toString();
     }
 
-    /** Filler prepositions/articles to drop. */
+    /** <p>Filler prepositions/articles to drop. */
     private static final Pattern FILLER_DROP = Pattern.compile(
         "\\b(?:de|do|da|dos|das|em|para|por|com|e|y|o|a|os|as|dan|serta|untuk|dari|ke|pada|" +
         "im|am|von|der|den|del|della|delle|dello|alla|alle|il|le|la|i|gli|un|una|sul|negli|nel|" +
@@ -991,34 +991,34 @@ public class GeoIP {
         Pattern.CASE_INSENSITIVE
     );
 
-    /** Embedded ASN numbers (e.g. AS12345). */
+    /** <p>Embedded ASN numbers (e.g. AS12345). */
     private static final Pattern ASN_EMBEDDED = Pattern.compile("\\bAS\\d+\\b\\s*", Pattern.CASE_INSENSITIVE);
-    /** Matches a trailing AS number in an organization name. */
+    /** <p>Matches a trailing AS number in an organization name. */
     private static final Pattern ASN_TRAILING = Pattern.compile("\\s*\\bAS\\d+\\b$", Pattern.CASE_INSENSITIVE);
 
-    /** Paired single quotes around text (e.g. 'TIMEWEB') — keeps internal apostrophes like O'Brien. */
+    /** <p>Paired single quotes around text (e.g. 'TIMEWEB') — keeps internal apostrophes like O'Brien. */
     private static final Pattern PAIRED_SINGLE_QUOTES = Pattern.compile("'([^']{2,})'");
 
-    /** Parentheticals to strip (anywhere, not just trailing). */
+    /** <p>Parentheticals to strip (anywhere, not just trailing). */
     private static final Pattern PAREN_ALL = Pattern.compile("\\s*\\([^)]{0,50}\\)\\s*");
 
-    /** Normalize mangled dash separators: "hosted- -vdsina" → "hosted - vdsina". */
+    /** <p>Normalize mangled dash separators: "hosted- -vdsina" → "hosted - vdsina". */
     private static final Pattern DASH_SPACE_DASH = Pattern.compile("(\\w)-\\s+-(\\w)");
 
-    /** Leading/trailing junk. */
+    /** <p>Leading/trailing junk. */
     private static final Pattern LEADING_JUNK = Pattern.compile("^[-\u2013\u2014\\s\"']+");
-    /** Matches trailing punctuation in an organization name. */
+    /** <p>Matches trailing punctuation in an organization name. */
     private static final Pattern TRAILING_JUNK = Pattern.compile("[-\u2013\u2014\\s\"']+$");
-    /** Matches doubled commas in an organization name. */
+    /** <p>Matches doubled commas in an organization name. */
     private static final Pattern DOUBLE_COMMA = Pattern.compile(",\\s*,");
-    /** Matches doubled spaces in an organization name. */
+    /** <p>Matches doubled spaces in an organization name. */
     private static final Pattern DOUBLE_SPACE = Pattern.compile("  +");
-    /** Whitespace split. */
+    /** <p>Whitespace split. */
     private static final Pattern SPACE_SPLIT = Pattern.compile("\\s+");
-    /** Leading/trailing punctuation trim. */
+    /** <p>Leading/trailing punctuation trim. */
     private static final Pattern LEADING_TRAILING_JUNK = Pattern.compile("^[ ,.]+|[ ,.]+$");
 
-    /** Verbose prefixes to strip — single combined alternation (3→1). */
+    /** <p>Verbose prefixes to strip — single combined alternation (3→1). */
     private static final Pattern STRIP_PREFIX_ALL = Pattern.compile(
         "^(?:Internet Domain Name System|" +
         "Internet (?:Backbone|Network|Service|Provider|Telecom|Communications)|" +
@@ -1026,7 +1026,7 @@ public class GeoIP {
         Pattern.CASE_INSENSITIVE
     );
 
-    /** Filler words that can be trimmed from long names. */
+    /** <p>Filler words that can be trimmed from long names. */
     private static final Pattern FILLER_WORDS = Pattern.compile(
         "\\b(?:Center|Centre|Engineering|Development|Technical|Technology|Information|" +
         "Communications?|Telecommunications?|Network(?:s)?|Services?|Solutions?|Systems?|" +
@@ -1034,17 +1034,17 @@ public class GeoIP {
         Pattern.CASE_INSENSITIVE
     );
 
-    /** Precompiled pattern for short all-caps acronym detection. */
+    /** <p>Precompiled pattern for short all-caps acronym detection. */
     private static final Pattern ACRONYM_PATTERN = Pattern.compile("[A-Z]+");
 
-    /** Names that should be returned as-is — single combined pattern vs array. */
+    /** <p>Names that should be returned as-is — single combined pattern vs array. */
     private static final Pattern SKIP_ALL = Pattern.compile(
         "^(?:Reserved\\s+AS|Autonomous\\s+System\\s+number|N/?A)$",
         Pattern.CASE_INSENSITIVE
     );
 
     /**
-     * Detect and fix character-reversed words from MaxMind ASN DB.
+     * <p>Detect and fix character-reversed words from MaxMind ASN DB.
      * e.g. "eteicoS esiacnarF uD enohpeletoidaR" -&gt; "Societe France Du RadioTelephone"
      * <p>
      * Detection passes:
@@ -1122,7 +1122,7 @@ public class GeoIP {
     }
 
     /**
-     * Score a candidate by known-word matches (weighted 3x) plus title-case word count.
+     * <p>Score a candidate by known-word matches (weighted 3x) plus title-case word count.
      * Title-case words are a strong signal because ASN org names are stored title-cased,
      * and reversed names are all-lowercase.
      *
@@ -1135,7 +1135,7 @@ public class GeoIP {
     }
 
     /**
-     * Count words starting with uppercase (title-case signal for proper org names).
+     * <p>Count words starting with uppercase (title-case signal for proper org names).
      *
      * @param text the name to scan
      * @return how many space-separated words of two or more characters start with an
@@ -1152,7 +1152,7 @@ public class GeoIP {
     }
 
     /**
-     * Detect "as trading" pattern (lowercase), a strong signal that word order is
+     * <p>Detect "as trading" pattern (lowercase), a strong signal that word order is
      * reversed.
      * A correct org name has "Trading as X", but word-order reversal produces
      * "X as trading".
@@ -1175,7 +1175,7 @@ public class GeoIP {
     }
 
     /**
-     * If text contains "as trading", reverse word order and check for "trading as".
+     * <p>If text contains "as trading", reverse word order and check for "trading as".
      *
      * @param text the candidate name to test
      * @return the reordered name if it now reads "trading as", otherwise ""
@@ -1190,7 +1190,7 @@ public class GeoIP {
     }
 
     /**
-     * Try reversing individual words that look reversed (lowercase start, uppercase end).
+     * <p>Try reversing individual words that look reversed (lowercase start, uppercase end).
      *
      * @param words the name split on spaces
      * @return the name with the reversed-looking words flipped, "" if none look reversed
@@ -1211,7 +1211,7 @@ public class GeoIP {
     }
 
     /**
-     * Try swapping the case of first and last characters in each word.
+     * <p>Try swapping the case of first and last characters in each word.
      * Handles MaxMind corruption where "Techtel" becomes "techteL", with the first and
      * last characters' case swapped.
      * Only acts if at least one word has the corruption signature, a lowercase start
@@ -1236,7 +1236,7 @@ public class GeoIP {
     }
 
     /**
-     * Swap the case of the first and last characters of a word.
+     * <p>Swap the case of the first and last characters of a word.
      *
      * @param word the word to swap; returned as-is if shorter than two characters
      * @return the word with its first and last characters' case flipped
@@ -1251,7 +1251,7 @@ public class GeoIP {
     }
 
     /**
-     * Try reversing the entire string as one block (for compound words).
+     * <p>Try reversing the entire string as one block (for compound words).
      *
      * @param name the organisation name to reverse as a whole
      * @return the reversed name if some word of it starts with an uppercase letter,
@@ -1269,7 +1269,7 @@ public class GeoIP {
     }
 
     /**
-     * Reverse every word at character level unconditionally.
+     * <p>Reverse every word at character level unconditionally.
      * Catches all-lowercase reversed words like "enofadov" where the decoded
      * form ("vodafone") isn't in the known-words list, so case-pattern detection
      * wouldn't trigger.
@@ -1287,7 +1287,7 @@ public class GeoIP {
     }
 
     /**
-     * Reverse the order of words.
+     * <p>Reverse the order of words.
      * Catches word-order reversal like "loclix as trading sciacca filiberto matteo"
      * → "matteo filiberto sciacca trading as loclix".
      *
@@ -1306,7 +1306,7 @@ public class GeoIP {
     }
 
     /**
-     * Count how many space-separated words match known words.
+     * <p>Count how many space-separated words match known words.
      *
      * @param text the name to scan
      * @return how many of its words are in the known-words set, ignoring case
@@ -1321,7 +1321,7 @@ public class GeoIP {
     }
 
     /**
-     * A word looks reversed if:
+     * <p>A word looks reversed if:
      * 1. Its first letter is lowercase and last letter is uppercase
      * (e.g. "puorG" → "Group"), OR
      * 2. Reversing its letters yields a known word (e.g. "CSJP" → "PJSC").
@@ -1358,7 +1358,7 @@ public class GeoIP {
     }
 
     /**
-     * Normalize an ISP/org name from the ASN database.
+     * <p>Normalize an ISP/org name from the ASN database.
      * Strips suffixes, abbreviates verbose words, title-cases with acronym preservation.
      *
      * @param raw original org name from MMDB
@@ -1470,7 +1470,7 @@ public class GeoIP {
     }
 
     /**
-     * Collapse "Vodafone &lt;Country&gt; ..." names, with corporate-suffix cruft from
+     * <p>Collapse "Vodafone &lt;Country&gt; ..." names, with corporate-suffix cruft from
      * truncated MaxMind entries, to just "Vodafone &lt;Country&gt;".
      * Country matching is multi-word aware ("Czech Republic", "New Zealand").
      * Non-country Vodafone names (Group, Idea, etc.) pass through unchanged.
@@ -1507,7 +1507,7 @@ public class GeoIP {
     }
 
     /**
-     * First whitespace-delimited word of a string with trailing punctuation stripped,
+     * <p>First whitespace-delimited word of a string with trailing punctuation stripped,
      * or the whole string.
      *
      * @param s the string to take the first word of
@@ -1522,7 +1522,7 @@ public class GeoIP {
     }
 
     /**
-     * Title-case a name while preserving acronyms and brand names.
+     * <p>Title-case a name while preserving acronyms and brand names.
      *
      * @param name the name to re-case, split on spaces
      * @return the re-cased name, with brand names, short all-caps acronyms and
@@ -1556,7 +1556,7 @@ public class GeoIP {
     }
 
      /**
-      * Open a GeoIP2 database.
+      * <p>Open a GeoIP2 database.
       *
       * @param geoFile the GeoIP2 database file to open
       * @return a reader with a 256-entry cache, whose build date is also reported to
@@ -1575,7 +1575,7 @@ public class GeoIP {
     }
 
    /**
-    * Formats a database build date for the console, e.g. "Oct 22, 2026".
+    * <p>Formats a database build date for the console, e.g. "Oct 22, 2026".
     * One formatter per thread, as SimpleDateFormat is not thread-safe.
     *
     * @since 0.9.65+
@@ -1583,7 +1583,7 @@ public class GeoIP {
     private static final ThreadLocal<DateFormat> _GEOIP_DATE_FORMAT = ThreadLocal.withInitial(() -> new SimpleDateFormat("MMM d, yyyy", Locale.US));
 
     /**
-     * Return the country database's build date, size and path, for the console.
+     * <p>Return the country database's build date, size and path, for the console.
      * @return the HTML build info, or a not-found or error message
      * @since 0.9.65+
      */
@@ -1605,7 +1605,7 @@ public class GeoIP {
     }
 
     /**
-     * Return the current ASN database version.
+     * <p>Return the current ASN database version.
      * @return the HTML build info, or a not-found or error message
      * @since 0.9.65+
      */
@@ -1628,7 +1628,7 @@ public class GeoIP {
     }
 
    /**
-    * Read in and parse the country file.
+    * <p>Read in and parse the country file.
     * The file need not be sorted.
     * <p>
     * Acceptable formats:
@@ -1676,7 +1676,7 @@ public class GeoIP {
     }
 
    /**
-    * Read in and parse the geoip file.
+    * <p>Read in and parse the geoip file.
     * The geoip file must be sorted, and may not contain overlapping entries.
     * <p>
     * Acceptable formats (IPV4 only):
@@ -1740,7 +1740,7 @@ public class GeoIP {
     }
 
     /**
-     * Tell the update manager.
+     * <p>Tell the update manager.
      *
      * @param subtype the updater subtype recorded against the GEOIP update type
      * @param version the version number to report; zero or below is ignored
@@ -1751,7 +1751,7 @@ public class GeoIP {
     }
 
     /**
-     * Tell the update manager.
+     * <p>Tell the update manager.
      *
      * @param ctx the application context whose client app manager holds the registered update manager
      * @param subtype the updater subtype recorded against the GEOIP update type, e.g. "GeoIP"
@@ -1764,7 +1764,7 @@ public class GeoIP {
     }
 
     /**
-     * Tell the update manager, with a version string as-is, e.g. the
+     * <p>Tell the update manager, with a version string as-is, e.g. the
      * product version embedded in a database's metadata.
      *
      * @param ctx the application context whose client app manager holds the registered update manager
@@ -1784,7 +1784,7 @@ public class GeoIP {
     }
 
     /**
-     * Put our country code in the config, where others (such as Timestamper) can get it,
+     * <p>Put our country code in the config, where others (such as Timestamper) can get it,
      * and it will be there next time at startup.
      * <p>
      * Does nothing in {@link I2PAppContext}.
@@ -1879,7 +1879,7 @@ public class GeoIP {
     }
 
     /**
-     * Bans routers located in a specified country.
+     * <p>Bans routers located in a specified country.
      * <p>
      * This method iterates through all known routers in the network database
      * and adds those located in the specified country to the banlist.
@@ -1919,7 +1919,7 @@ public class GeoIP {
     }
 
     /**
-     * Add to the list needing lookup
+     * <p>Add to the list needing lookup
      * Public for BundleRouterInfos.
      *
      * @param ip IPv4 or IPv6
@@ -1931,7 +1931,7 @@ public class GeoIP {
     }
 
     /**
-     * Add to the list needing lookup
+     * <p>Add to the list needing lookup
      * Public for BundleRouterInfos.
      *
      * @param ip IPv4 or IPv6
@@ -1951,7 +1951,7 @@ public class GeoIP {
     }
 
     /**
-     * See above for ip-to-long mapping.
+     * <p>See above for ip-to-long mapping.
      *
      * @param ip the address as a long, IPv4 in the low 32 bits, IPv6 as the first 8 bytes
      */
@@ -1964,7 +1964,7 @@ public class GeoIP {
     }
 
     /**
-     * The country for an IP from the cache.
+     * <p>The country for an IP from the cache.
      * Public for BundleRouterInfos.
      *
      * @param ip IPv4 or IPv6
@@ -1977,7 +1977,7 @@ public class GeoIP {
     }
 
     /**
-     * The country for an IP from the cache.
+     * <p>The country for an IP from the cache.
      * @param ip IPv4 or IPv6
      * @return lower-case code, generally two letters, or null.
      */
@@ -1989,7 +1989,7 @@ public class GeoIP {
     }
 
     /**
-     * The country for an IP from the cache.
+     * <p>The country for an IP from the cache.
      * See above for ip-to-long mapping.
      *
      * @param ip the address as a long, IPv4 in the low 32 bits, IPv6 as the first 8 bytes
@@ -1998,7 +1998,7 @@ public class GeoIP {
     private String get(long ip) {return _IPToCountry.get(Long.valueOf(ip));}
 
     /**
-     * Convert an address to the long form used as the cache key.
+     * <p>Convert an address to the long form used as the cache key.
      * See above for ip-to-long mapping.
      *
      * @param ip four bytes for IPv4, sixteen bytes for IPv6
@@ -2016,7 +2016,7 @@ public class GeoIP {
     }
 
     /**
-     * The given IPv4 as a dotted-quad string.
+     * <p>The given IPv4 as a dotted-quad string.
      * @param ip the IPv4 address as a non-negative long
      * @return the address in dotted-quad form, for example 1.2.3.4
      * @since 0.9.38 for maxmind
@@ -2032,7 +2032,7 @@ public class GeoIP {
     }
 
     /**
-     * The given IPv6 as a hex string.
+     * <p>The given IPv6 as a hex string.
      * @param ip the first 8 bytes of the IPv6 address as a long
      * @return the address in hex form, for example aabb:ccdd:eeff:1122::
      * @since 0.9.26 for maxmind
@@ -2048,7 +2048,7 @@ public class GeoIP {
     }
 
     /**
-     * The untranslated country name for a country code.
+     * <p>The untranslated country name for a country code.
      * Public for BundleRouterInfos.
      *
      * @param code two-letter lower case code
@@ -2060,7 +2060,7 @@ public class GeoIP {
     }
 
     /**
-     * The country code map.
+     * <p>The country code map.
      *
      * @return Map of two-letter lower case code to untranslated country name, unmodifiable
      * @since 0.9.53

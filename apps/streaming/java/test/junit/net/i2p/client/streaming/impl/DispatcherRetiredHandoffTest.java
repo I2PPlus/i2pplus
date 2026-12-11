@@ -9,7 +9,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Hands a packet to a dispatcher worker that a concurrent resize or shutdown
+ * <p>Hands a packet to a dispatcher worker that a concurrent resize or shutdown
  * has just retired (1.2). The worker's queue still has room and its drain has
  * already run, so the entry is accepted and then never processed: the
  * connection's packet sits there until the dispatcher is shut down again, and
@@ -24,7 +24,7 @@ import static org.junit.Assert.*;
 public class DispatcherRetiredHandoffTest {
 
     /**
-     * A retired worker must not accept work, whatever room its queue has.
+     * <p>A retired worker must not accept work, whatever room its queue has.
      */
     @Test
     public void testRetiredWorkerRefusesTheHandoff() {
@@ -41,7 +41,7 @@ public class DispatcherRetiredHandoffTest {
     }
 
     /**
-     * Retiring frees everything already queued, so a handoff that got in just
+     * <p>Retiring frees everything already queued, so a handoff that got in just
      * before the retirement cannot leave its payload unreleased behind it.
      */
     @Test
@@ -63,7 +63,7 @@ public class DispatcherRetiredHandoffTest {
     }
 
     /**
-     * A worker retired while the packet was in flight must not end up holding
+     * <p>A worker retired while the packet was in flight must not end up holding
      * it: the dispatcher notices the refusal and hands the packet to the shard's
      * replacement.
      *
@@ -122,7 +122,7 @@ public class DispatcherRetiredHandoffTest {
     }
 
     /**
-     * A queue that is genuinely full is still a full queue, not a retired
+     * <p>A queue that is genuinely full is still a full queue, not a retired
      * worker: the entry is refused for capacity and the dispatcher waits for
      * space rather than dropping the packet.
      *
@@ -175,7 +175,7 @@ public class DispatcherRetiredHandoffTest {
     }
 
     /**
-     * A packet that counts how often its payload was freed. The label names it
+     * <p>A packet that counts how often its payload was freed. The label names it
      * in a failure so a stranded entry can be told from a released one.
      */
     private static class ReleaseCountPacket extends Packet {

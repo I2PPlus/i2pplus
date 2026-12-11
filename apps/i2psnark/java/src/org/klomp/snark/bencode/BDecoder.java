@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 /**
- * Decodes a bencoded stream to <code>BEValue</code>s.
+ * <p>Decodes a bencoded stream to <code>BEValue</code>s.
  *
  * <p>A bencoded byte stream can represent byte arrays, numbers, lists and maps (dictionaries).
  *
@@ -37,19 +37,19 @@ import java.util.Map;
 public class BDecoder {
 
     /**
-     * Largest byte array that may be allocated, to keep an attacker-controlled
+     * <p>Largest byte array that may be allocated, to keep an attacker-controlled
      * length from exhausting memory.
      */
     private static final int MAX_BYTE_ARRAY_LENGTH = 64 * 1024 * 1024;
 
     /**
-     * Deepest nesting of lists and maps allowed, to stop a StackOverflowError
+     * <p>Deepest nesting of lists and maps allowed, to stop a StackOverflowError
      * on attacker-controlled input.
      */
     private static final int MAX_DEPTH = 64;
 
     /**
-     * Most digits a bencoded number may carry, to stop a stream of digits from
+     * <p>Most digits a bencoded number may carry, to stop a stream of digits from
      * filling memory before it is parsed. A number longer than this is not a
      * number anyone meant: the widest value that fits a BigInteger usefully in
      * this protocol is a 40-character SHA-1 hash, and that is a string, not a
@@ -57,11 +57,11 @@ public class BDecoder {
      */
     private static final int MAX_DIGITS = 256;
 
-    /** The stream bencode is read from. */
+    /** <p>The stream bencode is read from. */
     private final InputStream in;
 
     /**
-     * Largest byte string this decoder may allocate, from the constructor. It is
+     * <p>Largest byte string this decoder may allocate, from the constructor. It is
      * the size of the message being decoded wherever the caller has the whole
      * message in hand, so a length in the header cannot claim more memory than
      * the message could possibly hold; a stream of unknown length, a torrent
@@ -70,34 +70,35 @@ public class BDecoder {
     private final int maxStringLength;
 
     /**
-     * The last indicator read, zero if unknown: '0'..'9' indicates a byte[],
+     * <p>The last indicator read, zero if unknown: '0'..'9' indicates a byte[],
      * 'i' a Number, 'l' a List, 'd' a Map, 'e' the end of a Number, List or
      * Map (only used internally), and -1 the end of the stream. Call
      * getNextIndicator to get the current value (it will never return zero).
      */
     private int indicator = 0;
 
-    /** The current nesting depth of lists and maps being decoded. */
+    /** <p>The current nesting depth of lists and maps being decoded. */
     private int depth = 0;
 
     /**
-     * Name of the dictionary whose bytes are hashed: the info dictionary of a torrent.
+     * <p>Name of the dictionary whose bytes are hashed: the info dictionary of a torrent.
      *
      * @see #get_special_map_digest()
      */
     private static final String special_map = "info";
 
-    /** True while the bytes being read belong to the info dictionary. */
+    /** <p>True while the bytes being read belong to the info dictionary. */
     private boolean in_special_map = false;
 
     /**
+     * <p>
      * Creation deferred until we encounter the special map, to make processing of announce replies
      * more efficient.
      */
     private MessageDigest sha_digest;
 
     /**
-     * Returns the SHA-1 digest over the original bytes of the info dictionary, which is the
+     * <p>Returns the SHA-1 digest over the original bytes of the info dictionary, which is the
      * torrent's info hash. Must be called after that dictionary has been decoded, and only
      * once: the digest is finalized by this call.
      *
@@ -111,7 +112,7 @@ public class BDecoder {
     }
 
     /**
-     * Initializes a new BDecoder. Nothing is read from the given InputStream yet.
+     * <p>Initializes a new BDecoder. Nothing is read from the given InputStream yet.
      * A byte string it decodes may be as large as {@link #MAX_BYTE_ARRAY_LENGTH}.
      *
      * @param in the InputStream to decode from
@@ -121,7 +122,7 @@ public class BDecoder {
     }
 
     /**
-     * Initializes a new BDecoder that will not allocate a byte string bigger than
+     * <p>Initializes a new BDecoder that will not allocate a byte string bigger than
      * the message it is decoding. Nothing is read from the stream yet.
      *
      * Use this wherever the whole message is already in memory — a peer extension
@@ -139,7 +140,7 @@ public class BDecoder {
     }
 
     /**
-     * Creates a new BDecoder and immediately decodes the first value it sees.
+     * <p>Creates a new BDecoder and immediately decodes the first value it sees.
      *
      * @param in the InputStream to decode from
      * @return the first BEValue on the stream, or null when the stream has ended
@@ -151,7 +152,7 @@ public class BDecoder {
     }
 
     /**
-     * Start hashing the info dictionary bytes. Only the first info dictionary of a stream is
+     * <p>Start hashing the info dictionary bytes. Only the first info dictionary of a stream is
      * hashed: a second one, which the spec does not allow, would make the digest
      * wrong, and MetaInfo's constructor rejects the resulting info hash mismatch.
      */
@@ -166,7 +167,7 @@ public class BDecoder {
     }
 
     /**
-     * Returns what the next bencoded object will be on the stream, or -1 at end of stream.
+     * <p>Returns what the next bencoded object will be on the stream, or -1 at end of stream.
      * Can return something unexpected when the stream isn't bencoded.
      * This might or might not read one extra byte from the stream.
      *
@@ -183,7 +184,7 @@ public class BDecoder {
     }
 
     /**
-     * Read the next indicator, returning null when the stream has ended, or bdecode the
+     * <p>Read the next indicator, returning null when the stream has ended, or bdecode the
      * rest of the stream and returns the appropriate BEValue encoded object.
      *
      * @return the next BEValue on the stream, or null if the stream has ended
@@ -203,6 +204,7 @@ public class BDecoder {
     }
 
     /**
+     * <p>
      * Returns the next bencoded value on the stream and makes sure it is a byte array. If it is not
      * a bencoded byte array it will throw InvalidBEncodingException.
      *
@@ -234,6 +236,7 @@ public class BDecoder {
     }
 
     /**
+     * <p>
      * Returns the next bencoded value on the stream and makes sure it is a number. If it is not a
      * number it will throw InvalidBEncodingException.
      *
@@ -304,7 +307,7 @@ public class BDecoder {
     }
 
     /**
-     * Returns the next bencoded value on the stream and makes sure it is a list. If it is not a
+     * <p>Returns the next bencoded value on the stream and makes sure it is a list. If it is not a
      * list it will throw InvalidBEncodingException.
      *
      * @return the next BEValue as a List
@@ -344,6 +347,7 @@ public class BDecoder {
     }
 
     /**
+     * <p>
      * Returns the next bencoded value on the stream and makes sure it is a map (dictionary). If it
      * is not a map it will throw InvalidBEncodingException.
      *
@@ -410,7 +414,7 @@ public class BDecoder {
     }
 
     /**
-     * Returns the next byte read from the InputStream.
+     * <p>Returns the next byte read from the InputStream.
      *
      * @return the next byte as an int (0-255)
      * @throws EOFException if end of stream is reached
@@ -424,7 +428,7 @@ public class BDecoder {
     }
 
     /**
-     * Reads the specified number of bytes from the InputStream.
+     * <p>Reads the specified number of bytes from the InputStream.
      *
      * @param length the number of bytes to read
      * @return a byte array containing the requested bytes
@@ -446,7 +450,7 @@ public class BDecoder {
     }
 
     /**
-     * Prints out the decoded data from a torrent file.
+     * <p>Prints out the decoded data from a torrent file.
      *
      * @param args command line arguments (expects one argument: the torrent file path)
      */

@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The first-hop segment of the client pool's selection record: both guard
+ * <p>The first-hop segment of the client pool's selection record: both guard
  * counts in one segment, and nothing at all when neither guard did anything,
  * so the common selection does not carry an empty segment.
  *
@@ -19,7 +19,7 @@ import org.junit.Test;
  */
 public class ClientPeerSelectorSkipTagTest {
 
-    /** Neither guard acted - the common pass, and the record stays short. */
+    /** <p>Neither guard acted - the common pass, and the record stays short. */
     @Test
     public void noGuardActivityIsNoSegment() {
         assertEquals("", ClientPeerSelector.firstHopTag(0, null));
@@ -27,14 +27,14 @@ public class ClientPeerSelectorSkipTagTest {
         assertEquals("", ClientPeerSelector.firstHopTag(0, new HashSet<Hash>()));
     }
 
-    /** A pass with no first-hop-only filter still reports the failures counted. */
+    /** <p>A pass with no first-hop-only filter still reports the failures counted. */
     @Test
     public void failuresWithoutAFilterAreStillReported() {
         assertEquals(" * First-hop: 3 fails, 0 skipped",
                      ClientPeerSelector.firstHopTag(3, null));
     }
 
-    /** A filter with no failures behind it is reported on its own. */
+    /** <p>A filter with no failures behind it is reported on its own. */
     @Test
     public void heldBackPeersAreCounted() {
         Set<Hash> skipped = new HashSet<Hash>();
@@ -48,7 +48,7 @@ public class ClientPeerSelectorSkipTagTest {
                      ClientPeerSelector.firstHopTag(0, skipped));
     }
 
-    /** Both counts ride in one segment, so the record stays on two lines. */
+    /** <p>Both counts ride in one segment, so the record stays on two lines. */
     @Test
     public void bothCountsShareOneSegment() {
         Set<Hash> skipped = new HashSet<Hash>();

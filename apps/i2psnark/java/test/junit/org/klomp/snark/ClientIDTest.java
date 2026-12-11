@@ -13,7 +13,7 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- * Tests for the client identity registry: recognition table, spoof profile
+ * <p>Tests for the client identity registry: recognition table, spoof profile
  * consistency, peer ID generation, and property parsing.
  *
  * @since 0.9.71+
@@ -97,7 +97,7 @@ public class ClientIDTest {
     }
 
     /**
-     * The version digits in the peer ID prefix must match the versions in the
+     * <p>The version digits in the peer ID prefix must match the versions in the
      * UA and handshake strings, as trackers may cross-check them.
      */
     @Test
@@ -172,7 +172,7 @@ public class ClientIDTest {
         assertEquals(1, ClientID.parseCandidateList("Vuze,vuze").size());
     }
 
-    /** The generated peer ID is recognized by our own identification table. */
+    /** <p>The generated peer ID is recognized by our own identification table. */
     @Test
     public void testGeneratedIdsAreRecognized() {
         for (ClientID.Profile p : ClientID.profiles()) {

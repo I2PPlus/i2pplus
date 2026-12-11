@@ -34,23 +34,23 @@ import net.i2p.router.networkdb.kademlia.PersistentDataStore;
 import net.i2p.util.Log;
 
 /**
- * Run once or twice at startup by {@link StartupJob},
+ * <p>Run once or twice at startup by {@link StartupJob},
  * and then runs BootCommSystemJob.
  */
 class LoadRouterInfoJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Records routers that send bad data. */
+    /** <p>Records routers that send bad data. */
     private final BanLogger _banLogger;
-    /** Our own router info, read once. */
+    /** <p>Our own router info, read once. */
     private RouterInfo _us;
-    /** True once the key length has been checked. */
+    /** <p>True once the key length has been checked. */
     private static final AtomicBoolean _keyLengthChecked = new AtomicBoolean();
-    /** One chance in this many to rekey if the key is too short. */
+    /** <p>One chance in this many to rekey if the key is too short. */
     private static final int REKEY_PROBABILITY = 1;
 
     /**
-     * Opens the job's log and initializes the ban logger.
+     * <p>Opens the job's log and initializes the ban logger.
      * @param ctx the router context supplying the log and the ban logger
      */
     public LoadRouterInfoJob(RouterContext ctx) {
@@ -61,7 +61,7 @@ class LoadRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue and the logs,
      *         "Load Local RouterInfo"
@@ -70,7 +70,7 @@ class LoadRouterInfoJob extends JobImpl {
     public String getName() { return "Load Local RouterInfo"; }
 
     /**
-     * Load the local RouterInfo, rebuilding it if the files are missing.
+     * <p>Load the local RouterInfo, rebuilding it if the files are missing.
      */
     @Override
     public void runJob() {
@@ -90,7 +90,7 @@ class LoadRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Loads {@code router.info} and either {@code router.keys.dat} or
+     * <p>Loads {@code router.info} and either {@code router.keys.dat} or
      * {@code router.keys}, both from the identity directory.
      * <p>
      * See CreateRouterInfoJob for file formats.
@@ -245,7 +245,7 @@ class LoadRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Does our RI ElGamal private key length match the configuration?
+     * <p>Does our RI ElGamal private key length match the configuration?
      * If not, return true.
      *
      * @param privkey the router's ElGamal private key whose data length is checked
@@ -281,26 +281,26 @@ class LoadRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Key data container for router information.
+     * <p>Key data container for router information.
      *
      * @since 0.9.16
      */
     public static class KeyData {
         /**
-         * Router identity of this router.
+         * <p>Router identity of this router.
          */
         public final RouterIdentity routerIdentity;
         /**
-         * ElGamal private key for this router.
+         * <p>ElGamal private key for this router.
          */
         public final PrivateKey privateKey;
         /**
-         * Signing private key for this router.
+         * <p>Signing private key for this router.
          */
         public final SigningPrivateKey signingPrivateKey;
 
         /**
-         * Pairs a router identity with the private keys that match it.
+         * <p>Pairs a router identity with the private keys that match it.
          * @param ri the identity whose public keys these private keys belong to
          * @param pk the private key matching the identity's encryption public key
          * @param spk the signing private key matching the identity's signing public key
@@ -313,7 +313,7 @@ class LoadRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Read key data from the specified files.
+     * <p>Read key data from the specified files.
      *
      * @param rkf1 in {@code router.keys} format, tried second
      * @param rkf2 in eepPriv.dat format, tried first

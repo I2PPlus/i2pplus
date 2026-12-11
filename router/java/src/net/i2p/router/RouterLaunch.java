@@ -1,7 +1,7 @@
 package net.i2p.router;
 
 /**
- * This is the class called by the runplain.sh script on linux
+ * <p>This is the class called by the runplain.sh script on linux
  * and the {@code i2p.exe} launcher on Windows.
  * (i.e. no wrapper)
  * <p>
@@ -14,13 +14,13 @@ package net.i2p.router;
 public class RouterLaunch {
 
     /**
-     * Launching is entirely {@link #main}'s job - it hands the arguments to Router - so an
+     * <p>Launching is entirely {@link #main}'s job - it hands the arguments to Router - so an
      * instance starts nothing and carries no state.
      */
     public RouterLaunch() {}
 
     /**
-     * Usage: RouterLaunch [rebuild]
+     * <p>Usage: RouterLaunch [rebuild]
      * No other options allowed, for now.
      *
      * @param args null ok

@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that the two plots on a combined graph are told apart, in every theme.
+ * <p>Tests that the two plots on a combined graph are told apart, in every theme.
  *
  * <p>A frame carries at most two series ({@link GraphGroups#MAX_SERIES}), so "which colour
  * is the second line" has exactly one answer and it is themeable. That answer used to be a
@@ -21,7 +21,7 @@ public class GraphRendererExtraSeriesColorTest {
     private static final String[] THEMES = { "light", "dark", "midnight", "classic" };
 
     /**
-     * The colour's hue, saturation and brightness components.
+     * <p>The colour's hue, saturation and brightness components.
      *
      * @param c the colour to convert
      * @return hue, saturation and brightness, each a float from 0.0 to 1.0
@@ -33,7 +33,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * The colour's hue as an angle rather than a fraction.
+     * <p>The colour's hue as an angle rather than a fraction.
      *
      * @param c the colour to convert
      * @return the hue in degrees, from 0 up to but not including 360
@@ -41,7 +41,7 @@ public class GraphRendererExtraSeriesColorTest {
     private static float hue(Color c) { return hsb(c)[0] * 360f; }
 
     /**
-     * The primary is plot 0.
+     * <p>The primary is plot 0.
      *
      * @param theme console theme name, e.g. {@code dark}; an unknown name falls back to light
      * @return the theme's first-plot stroke colour
@@ -51,7 +51,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * The extra series is plot 1.
+     * <p>The extra series is plot 1.
      *
      * @param theme console theme name, e.g. {@code dark}; an unknown name falls back to light
      * @return the colour of the first extra series drawn as a line, never a filled area
@@ -61,7 +61,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * The core requirement: two lines on one frame must not be the same colour, or the
+     * <p>The core requirement: two lines on one frame must not be the same colour, or the
      * legend describes a graph nobody can read.
      */
     @Test
@@ -73,7 +73,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * Grouping must not recolour anything. A stat plotted alone and the same stat plotted
+     * <p>Grouping must not recolour anything. A stat plotted alone and the same stat plotted
      * in a pair are the same measurement, so the same line has to come out the same colour.
      */
     @Test
@@ -85,7 +85,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * A frame has no third plot, so every extra position resolves to the same second
+     * <p>A frame has no third plot, so every extra position resolves to the same second
      * colour. This is what keeps the old palette walk from reappearing.
      */
     @Test
@@ -98,7 +98,7 @@ public class GraphRendererExtraSeriesColorTest {
         }
     }
 
-    /** An unrecognised theme falls back to the light palette rather than failing. */
+    /** <p>An unrecognised theme falls back to the light palette rather than failing. */
     @Test
     public void anUnknownThemeFallsBackToTheLightPalette() {
         assertEquals(primary("light"), primary("noSuchTheme"));
@@ -106,7 +106,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * Distinct hues are what make the two lines separable where they cross. This is the
+     * <p>Distinct hues are what make the two lines separable where they cross. This is the
      * property the old hue-rotation design was for, so it is kept as a requirement even
      * though the colour itself is now themeable.
      */
@@ -122,7 +122,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * The extra series is the theme's own second ink, declared rather than derived.
+     * <p>The extra series is the theme's own second ink, declared rather than derived.
      *
      * <p>This used to pin a 60-degree rotation of the primary, because that is what the
      * palettes were: the first plot turned into the second. They are declared now - each
@@ -140,7 +140,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * Plot 2's fill is plot 2's line colour, so a frame in filled-path mode carries the same
+     * <p>Plot 2's fill is plot 2's line colour, so a frame in filled-path mode carries the same
      * two hues as one in line mode.
      *
      * <p>Scoped to plot 2 on purpose. Plot 1's fill is an independent long-standing colour
@@ -157,7 +157,7 @@ public class GraphRendererExtraSeriesColorTest {
         }
     }
 
-    /** Both fills are translucent, so overlapping areas both stay readable. */
+    /** <p>Both fills are translucent, so overlapping areas both stay readable. */
     @Test
     public void bothFillsAreTranslucent() {
         for (String theme : THEMES) {
@@ -170,7 +170,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * Every per-plot lookup for an extra series must agree on its slot.
+     * <p>Every per-plot lookup for an extra series must agree on its slot.
      *
      * <p>The slot was once computed separately for the colour and the fill, and the value
      * shading used a third rule that inverted it, so an extra series could take one plot's
@@ -192,7 +192,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * The extra series must ask for its own plot's value shading.
+     * <p>The extra series must ask for its own plot's value shading.
      *
      * <p>This is the assertion that catches the inverted ordinal. Comparing colours could not,
      * because every shipped theme draws both plots flat and a flat plot has no stops to
@@ -208,7 +208,7 @@ public class GraphRendererExtraSeriesColorTest {
                      1, GraphRenderer.extraPlotForTest(0));
     }
 
-    /** The extra series' colour is drawn from the slot the resolver names. */
+    /** <p>The extra series' colour is drawn from the slot the resolver names. */
     @Test
     public void theExtraSeriesColourComesFromItsOwnSlot() {
         for (int i = 0; i < 3; i++) {
@@ -221,7 +221,7 @@ public class GraphRendererExtraSeriesColorTest {
     }
 
     /**
-     * Both strokes must be visible, which is not the same as opaque.
+     * <p>Both strokes must be visible, which is not the same as opaque.
      *
      * <p>Stroke alpha belongs to the theme and is stated in its {@code --graph_plotLine<N>}:
      * light draws at two thirds, dark and midnight at half, classic at seven eighths. The

@@ -16,7 +16,7 @@ import net.i2p.i2ptunnel.I2PTunnelRunner.RaceWin;
 import org.junit.Test;
 
 /**
- * Unit tests for dual-race winner preservation on empty-response retries:
+ * <p>Unit tests for dual-race winner preservation on empty-response retries:
  * the race delivers the winner inside a pushback stream that still holds the
  * first response byte, so the redrive path must read from the supplied stream
  * instead of reacquiring a fresh socket stream that starts past that byte
@@ -30,7 +30,7 @@ public class I2PTunnelRunnerRaceTest {
     private static final byte[] REQ = "GET / HTTP/1.1\r\n\r\n".getBytes(StandardCharsets.UTF_8);
 
     /**
-     * The supplied stream (a race winner's pushback wrapper) must win over a
+     * <p>The supplied stream (a race winner's pushback wrapper) must win over a
      * fresh socket stream: reacquiring would hand the forwarder a stream that
      * never saw the byte the race already consumed.
      *
@@ -49,7 +49,7 @@ public class I2PTunnelRunnerRaceTest {
     }
 
     /**
-     * With no caller-supplied stream the picker falls back to the live socket.
+     * <p>With no caller-supplied stream the picker falls back to the live socket.
      *
      * @throws Exception if the socket's input stream cannot be opened or read; the mock
      *                   proxy hands out an in-memory stream, so it should not fail
@@ -65,7 +65,7 @@ public class I2PTunnelRunnerRaceTest {
     }
 
     /**
-     * Neither side available: null, no throw.
+     * <p>Neither side available: null, no throw.
      *
      * @throws Exception not expected; the body only calls the picker with two nulls and
      *                   asserts the result
@@ -76,7 +76,7 @@ public class I2PTunnelRunnerRaceTest {
     }
 
     /**
-     * The socket holding first-byte data wins; its pushback stream still
+     * <p>The socket holding first-byte data wins; its pushback stream still
      * delivers that byte; the loser is closed and the winner stays open;
      * both legs received the buffered request.
      *
@@ -99,7 +99,7 @@ public class I2PTunnelRunnerRaceTest {
     }
 
     /**
-     * Both legs empty: nothing returned, both sockets closed.
+     * <p>Both legs empty: nothing returned, both sockets closed.
      *
      * @throws Exception not expected; raceEmptyPair swallows its own I/O and latch
      *                   failures, and the body only asserts on what it returned
@@ -116,7 +116,7 @@ public class I2PTunnelRunnerRaceTest {
     }
 
     /**
-     * End-to-end pin for the header-corruption bug: the redrive stream
+     * <p>End-to-end pin for the header-corruption bug: the redrive stream
      * picker must return the race winner's pushback wrapper (still holding
      * the first byte), not a freshly acquired socket stream without it.
      *
@@ -137,7 +137,7 @@ public class I2PTunnelRunnerRaceTest {
     }
 
     /**
-     * Construct a never-started base runner; raceEmptyPair only touches its
+     * <p>Construct a never-started base runner; raceEmptyPair only touches its
      * pair arguments and the logger.
      *
      * @return a base runner built from throwaway socket and stream mocks, never started
@@ -149,7 +149,7 @@ public class I2PTunnelRunnerRaceTest {
     }
 
     /**
-     * Configurable I2PSocket proxy: fresh input stream per call, shared
+     * <p>Configurable I2PSocket proxy: fresh input stream per call, shared
      * captured output, close() flips the flag.
      */
     private static final class MockI2PSocket {

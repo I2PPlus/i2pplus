@@ -7,7 +7,7 @@ import i2p.susi.util.LogHelper;
 import org.junit.Test;
 
 /**
- * Tests the log form of a message id. A UIDL is a base64 blob of up to 70
+ * <p>Tests the log form of a message id. A UIDL is a base64 blob of up to 70
  * characters, and a fetch logs one per message, so the full form buries the
  * page it is written on.
  *
@@ -30,7 +30,7 @@ public class MailCacheShortIdTest {
     }
 
     /**
-     * A message that continues past the id writes its own brackets around it, so
+     * <p>A message that continues past the id writes its own brackets around it, so
      * the helper must not add a second pair — the doubled form is what a reader
      * would have to strip before grepping for the id.
      */
@@ -42,7 +42,7 @@ public class MailCacheShortIdTest {
     }
 
     /**
-     * The bracketed head is what a reader can line up against the UIDL shown in
+     * <p>The bracketed head is what a reader can line up against the UIDL shown in
      * the webmail page, and it keeps a fetch line inside one log line.
      */
     @Test
@@ -54,7 +54,7 @@ public class MailCacheShortIdTest {
     }
 
     /**
-     * The head is also what appears in the cache filename, so the truncated id
+     * <p>The head is also what appears in the cache filename, so the truncated id
      * still leads a reader to the stored message.
      */
     @Test

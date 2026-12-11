@@ -14,7 +14,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for {@link RateSampleDelivery}, the off-timer queue that keeps RRD writes
+ * <p>Tests for {@link RateSampleDelivery}, the off-timer queue that keeps RRD writes
  * off the shared two-thread coalesce timer.
  *
  * <p>Three properties carry real risk, and each is asserted here.
@@ -40,10 +40,10 @@ import static org.junit.Assert.*;
  */
 public class RateSampleDeliveryTest {
 
-    /** Rate period used throughout; one archive step per {@link #PERIOD} ms. */
+    /** <p>Rate period used throughout; one archive step per {@link #PERIOD} ms. */
     private static final long PERIOD = 60000;
 
-    /** Collects samples in arrival order. */
+    /** <p>Collects samples in arrival order. */
     private static final class CollectingListener implements RateSummaryListener {
         final List<Double> values = Collections.synchronizedList(new ArrayList<Double>());
         final CountDownLatch received;
@@ -64,7 +64,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * Parks the consumer inside its first delivery so the queue can be filled
+     * <p>Parks the consumer inside its first delivery so the queue can be filled
      * deterministically, and records everything it is handed once released.
      */
     private static final class BlockingListener implements RateSummaryListener {
@@ -88,7 +88,7 @@ public class RateSampleDeliveryTest {
         }
     }
 
-    /** Records deliveries, then throws, mimicking a listener whose database failed. */
+    /** <p>Records deliveries, then throws, mimicking a listener whose database failed. */
     private static final class ThrowingListener implements RateSummaryListener {
         final AtomicInteger calls = new AtomicInteger();
         final CountDownLatch failed = new CountDownLatch(1);
@@ -102,7 +102,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * Stamp placing a sample in archive step {@code step}.
+     * <p>Stamp placing a sample in archive step {@code step}.
      *
      * @param step the zero-based archive step index
      * @return the timestamp at the start of that step, step * PERIOD ms
@@ -112,7 +112,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * Wait for a listener to have recorded {@code n} samples.
+     * <p>Wait for a listener to have recorded {@code n} samples.
      *
      * @param values the listener's recorded-value list being polled
      * @param n the number of samples to wait for
@@ -134,7 +134,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * Wait for the delivery counter to reach {@code n}. The consumer counts a
+     * <p>Wait for the delivery counter to reach {@code n}. The consumer counts a
      * sample after its listener returns, so a listener's own latch can fire a
      * hair before the counter lands on a loaded runner - read the counter with
      * a poll, never once.
@@ -195,7 +195,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * FIFO across distinct steps. Timestamps are spread one period apart so no two
+     * <p>FIFO across distinct steps. Timestamps are spread one period apart so no two
      * samples compete for the same archive step and supersession cannot mask an
      * ordering defect.
      *
@@ -223,7 +223,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * Two samples for one archive step are not two pieces of history: storage keeps
+     * <p>Two samples for one archive step are not two pieces of history: storage keeps
      * one value per step, so the older is unwritable and the queue must replace it
      * rather than grow. The replacement is also the correct value to deliver.
      *
@@ -258,7 +258,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * Supersession must not fire across a step boundary: consecutive steps are
+     * <p>Supersession must not fire across a step boundary: consecutive steps are
      * separate history and both must be delivered.
      *
      * @throws Exception if a latch await or poll sleep is interrupted
@@ -286,7 +286,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * The step is only mergeable for the listener that owns it. Two distinct
+     * <p>The step is only mergeable for the listener that owns it. Two distinct
      * listeners for one rate compare equal by rate name, so this also pins the
      * identity test the supersession check relies on.
      *
@@ -319,7 +319,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * The policy that actually loses data: only a full queue evicts, and then it
+     * <p>The policy that actually loses data: only a full queue evicts, and then it
      * keeps the newest samples, because a graph whose tail is frozen is the
      * failure this class exists to prevent. The overrun is counted exactly, so it
      * cannot be quietly absorbed.
@@ -384,7 +384,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * A listener that throws must not kill the consumer: the remaining samples
+     * <p>A listener that throws must not kill the consumer: the remaining samples
      * belong to other rates, and losing the thread would silently stop delivery
      * for all of them.
      *
@@ -410,7 +410,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * A rate with no listener is the normal case when no console is attached, so a
+     * <p>A rate with no listener is the normal case when no console is attached, so a
      * null listener must be skipped rather than throwing on the consumer — which
      * would otherwise be logged once per rate per period.
      *
@@ -432,7 +432,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * The queue's staleness is the live signal that the consumer has stopped
+     * <p>The queue's staleness is the live signal that the consumer has stopped
      * making progress, and it keeps rising while a listener is wedged — which is
      * when the overrun counter can no longer report anything useful.
      *
@@ -459,7 +459,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * A stamp from the step just past the current wall clock is normal for a rate
+     * <p>A stamp from the step just past the current wall clock is normal for a rate
      * whose period has only just turned over, so the age must clamp at zero rather
      * than read as negative.
      *
@@ -504,7 +504,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * shutdown() must not return while the consumer is still running, otherwise a
+     * <p>shutdown() must not return while the consumer is still running, otherwise a
      * caller that closes the listeners' databases right afterwards races an
      * in-flight delivery.
      *
@@ -562,7 +562,7 @@ public class RateSampleDeliveryTest {
     }
 
     /**
-     * A null listener must be refused, not enqueued.
+     * <p>A null listener must be refused, not enqueued.
      *
      * <p>Regression guard for a production failure: {@code Rate.coalesce()} briefly
      * lost its null-listener guard when delivery moved off-thread, so every
@@ -585,7 +585,7 @@ public void nullListenerIsRefusedRatherThanEnqueued() throws Exception {
 }
 
 /**
- * The consumer must survive a burst of null submissions, which is what the
+ * <p>The consumer must survive a burst of null submissions, which is what the
  * missing guard produced in production.
  *
  * @throws Exception if the latch await for the delivered sample is interrupted

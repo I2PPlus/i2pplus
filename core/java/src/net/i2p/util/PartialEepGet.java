@@ -14,7 +14,7 @@ import java.util.Locale;
 import net.i2p.I2PAppContext;
 
 /**
- * Fetch exactly the first 'size' bytes into a stream
+ * <p>Fetch exactly the first 'size' bytes into a stream
  * Anything less or more will throw an IOException
  * Retries may be given; zero for no retries.
  * If the server does not return a Content-Length header of the correct size,
@@ -26,11 +26,11 @@ import net.i2p.I2PAppContext;
  */
 @SuppressWarnings("PMD.CloseResource")
 public class PartialEepGet extends EepGet {
-    /** Size of the byte range to fetch. */
+    /** <p>Size of the byte range to fetch. */
     private final long _fetchSize;
 
     /**
-     * Instantiate an EepGet that will fetch exactly size bytes when fetch() is called.
+     * <p>Instantiate an EepGet that will fetch exactly size bytes when fetch() is called.
      * Uses {@link EepGet#DEFAULT_NUM_RETRIES} retries so a transient empty or
      * flaky upstream response does not immediately declare the source dead.
      *
@@ -47,7 +47,7 @@ public class PartialEepGet extends EepGet {
     }
 
     /**
-     * Instantiate an EepGet that will fetch exactly size bytes when fetch() is called.
+     * <p>Instantiate an EepGet that will fetch exactly size bytes when fetch() is called.
      *
      * @param ctx the I2P app context
      * @param proxyHost use null or &quot;&quot; for no proxy
@@ -79,7 +79,7 @@ public class PartialEepGet extends EepGet {
     }
 
     /**
-     * Entry point for command-line usage.
+     * <p>Entry point for command-line usage.
      *
      * @param args command line arguments
      */
@@ -189,7 +189,7 @@ public class PartialEepGet extends EepGet {
         }
     }
 
-    /** Prints how to fetch part of a file from the command line. */
+    /** <p>Prints how to fetch part of a file from the command line. */
     private static void usage() {
         System.err.println("PartialEepGet [-p 127.0.0.1[:4444]] [-c] [-o outputFile]\n"
                 + "              [-l #bytes] (default 56)\n" + "              [-u username] [-x password] url\n"

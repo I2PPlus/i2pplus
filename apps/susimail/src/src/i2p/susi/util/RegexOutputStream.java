@@ -9,29 +9,29 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * OutputStream that performs case-insensitive regex replacement during streaming.
+ * <p>OutputStream that performs case-insensitive regex replacement during streaming.
  *
  * @since 0.9.62
  */
 public class RegexOutputStream extends FilterOutputStream {
 
-    /** Pattern string to match, lowercased. */
+    /** <p>Pattern string to match, lowercased. */
     private final String match;
-    /** Replacement string. */
+    /** <p>Replacement string. */
     private final String repl;
-    /** Parse in progress. */
+    /** <p>Parse in progress. */
     private final StringBuilder buf;
-    /** On-no-match fallback string. */
+    /** <p>On-no-match fallback string. */
     private final String noMatch;
-    /** Logger. */
+    /** <p>Logger. */
     private final Log _log;
-    /** Whether a match was found. */
+    /** <p>Whether a match was found. */
     private boolean found;
-    /** Match position within the pattern. */
+    /** <p>Match position within the pattern. */
     int idx;
 
     /**
-     * Construct with a literal pattern that may contain a single '*' wildcard.
+     * <p>Construct with a literal pattern that may contain a single '*' wildcard.
      *
      * @param out MUST be buffered because this writes one byte at a time
      * @param pattern the only special char recognized is '*' and cannot be at the beginning or end
@@ -50,7 +50,7 @@ public class RegexOutputStream extends FilterOutputStream {
     }
 
         /**
-         * Write a single byte, with streaming pattern matching.
+         * <p>Write a single byte, with streaming pattern matching.
          */
     @Override
     public void write(int val) throws IOException {
@@ -84,7 +84,7 @@ public class RegexOutputStream extends FilterOutputStream {
 
 
     /**
-     * Put in the pending parse buf.
+     * <p>Put in the pending parse buf.
      *
      * @param c the character to append to the parse buffer
      */
@@ -93,7 +93,7 @@ public class RegexOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Flush buf to out, start over.
+     * <p>Flush buf to out, start over.
      *
      * @throws IOException if writing to the underlying writer fails
      */
@@ -107,7 +107,7 @@ public class RegexOutputStream extends FilterOutputStream {
         }
     }
     /**
-     * Throw out inbuf, output replacement, start over.
+     * <p>Throw out inbuf, output replacement, start over.
      *
      * @throws IOException if writing the replacement to the underlying writer fails
      */
@@ -126,7 +126,7 @@ public class RegexOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Keeps a pattern, replacement or buffer readable in the log. These values
+     * <p>Keeps a pattern, replacement or buffer readable in the log. These values
      * are HTML fragments of several hundred characters, and one of them per
      * replacement would bury the message the reader is scanning for.
      *
@@ -140,7 +140,7 @@ public class RegexOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Start over.
+     * <p>Start over.
      */
     private void clearit() {
         buf.setLength(0);
@@ -148,7 +148,7 @@ public class RegexOutputStream extends FilterOutputStream {
     }
 
         /**
-         * Flush pending output and close.
+         * <p>Flush pending output and close.
          */
     @Override
     public void close() throws IOException {

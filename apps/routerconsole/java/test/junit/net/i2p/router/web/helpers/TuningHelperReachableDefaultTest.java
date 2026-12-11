@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * The tuning page measures a tuned value against a default the parameter can
+ * <p>The tuning page measures a tuned value against a default the parameter can
  * actually hold.
  *
  * <p>A range ceiling is not always a constant: the retransmit backoff ceiling
@@ -25,14 +25,14 @@ import org.junit.Test;
 public class TuningHelperReachableDefaultTest {
 
     /**
-     * JUnit creates one instance per test method; every value under test is
+     * <p>JUnit creates one instance per test method; every value under test is
      * passed in, so the instance holds no state.
      */
     public TuningHelperReachableDefaultTest() {
     }
 
     /**
-     * A default the band holds is used unchanged, in either direction of a
+     * <p>A default the band holds is used unchanged, in either direction of a
      * tuned value - the clamp must not move a number that is already legal.
      */
     @Test
@@ -43,7 +43,7 @@ public class TuningHelperReachableDefaultTest {
     }
 
     /**
-     * The measured live case: a shipped default of 8,000ms against a derived
+     * <p>The measured live case: a shipped default of 8,000ms against a derived
      * ceiling of 1,323ms. The page measures against 1,323, so the value sitting
      * at the ceiling shows no delta at all.
      */
@@ -53,14 +53,14 @@ public class TuningHelperReachableDefaultTest {
         assertEquals(0, 1323 - TuningHelper.reachableDefault(8000, 1000, 1323));
     }
 
-    /** A default below the floor moves up to the floor. */
+    /** <p>A default below the floor moves up to the floor. */
     @Test
     public void testDefaultBelowTheFloorMovesToTheFloor() {
         assertEquals(1000, TuningHelper.reachableDefault(500, 1000, 8000));
     }
 
     /**
-     * A degenerate band - floor above ceiling, which the Tuner repairs but the
+     * <p>A degenerate band - floor above ceiling, which the Tuner repairs but the
      * page may still be shown a snapshot of - resolves to the floor rather than
      * to a value neither bound allows.
      */
@@ -69,7 +69,7 @@ public class TuningHelperReachableDefaultTest {
         assertEquals(8000, TuningHelper.reachableDefault(1000, 8000, 1000));
     }
 
-    /** A zero-everywhere band, the shape an unresolved parameter reports, stays zero. */
+    /** <p>A zero-everywhere band, the shape an unresolved parameter reports, stays zero. */
     @Test
     public void testZeroBandStaysZero() {
         assertEquals(0, TuningHelper.reachableDefault(0, 0, 0));

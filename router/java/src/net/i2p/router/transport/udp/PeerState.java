@@ -25,139 +25,139 @@ import net.i2p.util.SystemVersion;
 import java.util.Collection;
 
 /**
- * Contain all of the state about a UDP connection to a peer.
+ * <p>Contain all of the state about a UDP connection to a peer.
  * This is instantiated only after a connection is fully established.
  * <p>
  * Public only for UI peers page. Not a public API, not for external use.
  */
 public class PeerState {
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
-    /** The log. */
+    /** <p>The log. */
     protected final Log _log;
     /**
-     * The peer are we talking to.  This should be set as soon as this
+     * <p>The peer are we talking to.  This should be set as soon as this
      * state is created if we are initiating a connection, but if we are
      * receiving the connection this will be set only after the connection
      * is established.
      */
     protected final Hash _remotePeer;
     /**
-     * Six-char base64 prefix of the remote peer hash, pre-computed for log
+     * <p>Six-char base64 prefix of the remote peer hash, pre-computed for log
      * messages (the full encode per log line was hot on floodfills).
      *
      * @since 0.9.71+
      */
     protected final String _shortHash;
 
-    /** The key establishment time. */
+    /** <p>The key establishment time. */
     protected final long _keyEstablishedTime;
 
     /**
-     * How far off is the remote peer from our clock, in milliseconds?
+     * <p>How far off is the remote peer from our clock, in milliseconds?
      * A positive number means our clock is ahead of theirs.
      */
     private long _clockSkew;
-    /** Lock for the clock skew calculations. */
+    /** <p>Lock for the clock skew calculations. */
     private final Object _clockSkewLock = new Object();
 
-    /** When did we last send them a packet? */
+    /** <p>When did we last send them a packet? */
     private long _lastSendTime;
-    /** When did we last send them a message that was ACKed. */
+    /** <p>When did we last send them a message that was ACKed. */
     private volatile long _lastSendFullyTime;
-    /** When did we last send them a ping? */
+    /** <p>When did we last send them a ping? */
     private long _lastPingTime;
-    /** When did we last receive a packet from them? */
+    /** <p>When did we last receive a packet from them? */
     private volatile long _lastReceiveTime;
-    /** How many consecutive messages have we sent and not received an ACK to. */
+    /** <p>How many consecutive messages have we sent and not received an ACK to. */
     private volatile int _consecutiveFailedSends;
-    /** When did we last send ACKs to the peer? */
+    /** <p>When did we last send ACKs to the peer? */
     protected volatile long _lastACKSend;
-    /** When did we decide we need to ACK to this peer? */
+    /** <p>When did we decide we need to ACK to this peer? */
     protected volatile long _wantACKSendSince;
-    /** How many bytes should we send to the peer in a second. */
+    /** <p>How many bytes should we send to the peer in a second. */
     private final AtomicInteger _sendWindowBytes = new AtomicInteger();
-    /** How many bytes can we send to the peer in the current second. */
+    /** <p>How many bytes can we send to the peer in the current second. */
     private volatile int _sendWindowBytesRemaining;
-    /** Lock for the send window calculations. */
+    /** <p>Lock for the send window calculations. */
     private final Object _sendWindowBytesRemainingLock = new Object();
-    /** Estimator of the peer's bandwidth. */
+    /** <p>Estimator of the peer's bandwidth. */
     private final SimpleBandwidthEstimator _bwEstimator;
-    /** Smoothed receive rate, for display only. */
+    /** <p>Smoothed receive rate, for display only. */
     private int _receiveBps;
-    /** Bytes received in the current period. */
+    /** <p>Bytes received in the current period. */
     private int _receiveBytes;
-    /** When the receive period began. */
+    /** <p>When the receive period began. */
     private long _receivePeriodBegin;
-    /** When congestion last occurred. */
+    /** <p>When congestion last occurred. */
     private volatile long _lastCongestionOccurred;
-    /** When the path-unverified send-window growth freeze expires; 0 = not frozen. */
+    /** <p>When the path-unverified send-window growth freeze expires; 0 = not frozen. */
     private volatile long _pathUnverifiedUntil;
     /**
-     * When sendWindowBytes is below this, grow the window size quickly,
+     * <p>When sendWindowBytes is below this, grow the window size quickly,
      * but after we reach it, grow it slowly.
      */
     private volatile int _slowStartThreshold;
-    /** What IP is the peer sending and receiving packets on? */
+    /** <p>What IP is the peer sending and receiving packets on? */
     protected final byte[] _remoteIP;
-    /** Cached IP address. */
+    /** <p>Cached IP address. */
     protected volatile InetAddress _remoteIPAddress;
-    /** What port is the peer sending and receiving packets on? */
+    /** <p>What port is the peer sending and receiving packets on? */
     protected volatile int _remotePort;
-    /** Cached RemoteHostId, used to find the peerState by remote info. */
+    /** <p>Cached RemoteHostId, used to find the peerState by remote info. */
     protected volatile RemoteHostId _remoteHostId;
 
     /**
-     * If we are serving as an introducer to them, this is the the tag that
+     * <p>If we are serving as an introducer to them, this is the the tag that
      * they can publish that, when presented to us, will cause us to send
      * a relay introduction to the current peer.
      */
     private long _weRelayToThemAs;
     /**
-     * If they have offered to serve as an introducer to us, this is the tag
+     * <p>If they have offered to serve as an introducer to us, this is the tag
      * we can use to publish that fact.
      */
     private long _theyRelayToUsAs;
-    /** What is the largest packet we can currently send to the peer? */
+    /** <p>What is the largest packet we can currently send to the peer? */
     protected volatile int _mtu;
-    /** The MTU for receiving from the peer. */
+    /** <p>The MTU for receiving from the peer. */
     private int _mtuReceive;
-    /** What is the largest packet we will ever send to the peer? */
+    /** <p>What is the largest packet we will ever send to the peer? */
     private int _largeMTU;
-    /** Smallest MTU allowed for this peer. */
+    /** <p>Smallest MTU allowed for this peer. */
     private final int _minMTU;
-    /** Consecutive small packets seen for MTU probing. */
+    /** <p>Consecutive small packets seen for MTU probing. */
     private long _consecutiveSmall;
-    /** MTU increases counted for this peer. */
+    /** <p>MTU increases counted for this peer. */
     private int _mtuIncreases;
-    /** MTU decreases counted for this peer. */
+    /** <p>MTU decreases counted for this peer. */
     private int _mtuDecreases;
-    /** Current round trip time estimate. */
+    /** <p>Current round trip time estimate. */
     protected volatile int _rtt;
-    /** Smoothed mean deviation in the RTT. */
+    /** <p>Smoothed mean deviation in the RTT. */
     private volatile int _rttDeviation;
-    /** Current retransmission timeout. */
+    /** <p>Current retransmission timeout. */
     private volatile int _rto;
 
-    /** How many packets will be considered within the retransmission rate calculation. */
+    /** <p>How many packets will be considered within the retransmission rate calculation. */
     static final long RETRANSMISSION_PERIOD_WIDTH = SystemVersion.isSlow() ? 100 : 200;
 
-    /** Messages received from the peer. */
+    /** <p>Messages received from the peer. */
     private int _messagesReceived;
-    /** Messages sent to the peer. */
+    /** <p>Messages sent to the peer. */
     private final AtomicInteger _messagesSent = new AtomicInteger();
-    /** Last time we logged a send rejection (for rate-limited logging). */
+    /** <p>Last time we logged a send rejection (for rate-limited logging). */
     private long _lastRejectionLogTime;
-    /** Interval between rejection log messages. */
+    /** <p>Interval between rejection log messages. */
     private static final long REJECTION_LOG_INTERVAL = 1000;  // 1 second
-    /** Packets transmitted to the peer. */
+    /** <p>Packets transmitted to the peer. */
     private int _packetsTransmitted;
-    /** How many packets were retransmitted within the last RETRANSMISSION_PERIOD_WIDTH packets. */
+    /** <p>How many packets were retransmitted within the last RETRANSMISSION_PERIOD_WIDTH packets. */
     private int _packetsRetransmitted;
-    /** Last 5% loss-ratio bucket reported to the profile, -1 = nothing reported yet. Lock: _outboundLock. */
+    /** <p>Last 5% loss-ratio bucket reported to the profile, -1 = nothing reported yet. Lock: _outboundLock. */
     private int _lastReportedLossBucket = -1;
     /**
-     * Minimum transmitted packets before a loss ratio is reported, from
+     * <p>Minimum transmitted packets before a loss ratio is reported, from
      * {@link ProfileOrganizer#PROP_LOSSY_MIN_PACKETS}. Read once per peer
      * rather than per volley: {@link #reportLossRatio()} is called under _outboundLock,
      * and a property lookup there falls through to System.getProperty every
@@ -166,63 +166,63 @@ public class PeerState {
      * @since 0.9.71+
      */
     private final int _lossyMinPackets;
-    /** Next outbound message sequence number. */
+    /** <p>Next outbound message sequence number. */
     private long _nextSequenceNumber;
-    /** True while a fast retransmit is pending. */
+    /** <p>True while a fast retransmit is pending. */
     private final AtomicBoolean _fastRetransmit = new AtomicBoolean();
 
-    /** How many duplicate packets were received within the last RETRANSMISSION_PERIOD_WIDTH packets. */
+    /** <p>How many duplicate packets were received within the last RETRANSMISSION_PERIOD_WIDTH packets. */
     protected volatile int _packetsReceivedDuplicate;
-    /** Packets received from the peer. */
+    /** <p>Packets received from the peer. */
     private int _packetsReceived;
-    /** True when the peer may be disconnected. */
+    /** <p>True when the peer may be disconnected. */
     private volatile boolean _mayDisconnect;
 
-    /** List of InboundMessageState for active messages. */
+    /** <p>List of InboundMessageState for active messages. */
     protected final ConcurrentMap<Long, InboundMessageState> _inboundMessages;
 
     /**
-     * Mostly messages that have been transmitted and are awaiting acknowledgement,
+     * <p>Mostly messages that have been transmitted and are awaiting acknowledgement,
      * although there could be some that have not been sent yet.
      */
     private final CachedIteratorCollection<OutboundMessageState> _outboundMessages;
 
     /**
-     * Priority queue of messages that have not yet been sent.
+     * <p>Priority queue of messages that have not yet been sent.
      * They are taken from here and put in _outboundMessages.
      */
     private final PriBlockingQueue<OutboundMessageState> _outboundQueue;
 
-    /** When the retransmit timer is about to trigger. */
+    /** <p>When the retransmit timer is about to trigger. */
     private final AtomicLong _retransmitTimer = new AtomicLong();
 
-    /** The UDP transport. */
+    /** <p>The UDP transport. */
     protected final UDPTransport _transport;
 
-    /** Have we migrated away from this peer to another newer one? */
+    /** <p>Have we migrated away from this peer to another newer one? */
     protected volatile boolean _dead;
 
-    /** The minimum number of outstanding messages (NOT fragments/packets) — configurable. */
+    /** <p>The minimum number of outstanding messages (NOT fragments/packets) — configurable. */
     private static volatile int MIN_CONCURRENT_MSGS = SystemVersion.isSlow() ? 8 : 32;
-    /** Maximum lifetime before a message is considered stuck and expired (60 seconds). */
+    /** <p>Maximum lifetime before a message is considered stuck and expired (60 seconds). */
     private static final long MAX_MESSAGE_LIFETIME = 60 * 1000L;
     /**
-     * Hard cap on partially-received inbound messages held per peer. Each entry
+     * <p>Hard cap on partially-received inbound messages held per peer. Each entry
      * owns pooled fragment buffers of up to {@link UDPPacket#MAX_PACKET_SIZE}, and
      * a peer that sends one fragment per distinct message ID never trips the
      * same-ID expiry branch, so without a cap the map grows for the life of the
      * connection.
      */
     static final int MAX_INBOUND_MESSAGES = 64;
-    /** After this time, we start adding backoff delay (5 seconds). */
+    /** <p>After this time, we start adding backoff delay (5 seconds). */
     private static final long BACKOFF_START_LIFETIME = 5 * 1000L;
-    /** Initial concurrent messages per peer — configurable. */
+    /** <p>Initial concurrent messages per peer — configurable. */
     private static volatile int INIT_CONCURRENT_MSGS = SystemVersion.isSlow() ? 16 : 64;
-    /** Hard cap on concurrent messages per peer — adjustable via Tuner. */
+    /** <p>Hard cap on concurrent messages per peer — adjustable via Tuner. */
     private static volatile int MAX_CONCURRENT_MSGS = SystemVersion.isSlow() ? 64 : 256;
 
     /**
-     * Max concurrent messages per peer.
+     * <p>Max concurrent messages per peer.
      *
      * @return the current max concurrent messages per peer
      * @since 0.9.70+
@@ -230,7 +230,7 @@ public class PeerState {
     public static int getMaxConcurrentMessages() { return MAX_CONCURRENT_MSGS; }
 
     /**
-     * Max concurrent messages per peer (called by Tuner).
+     * <p>Max concurrent messages per peer (called by Tuner).
      * Scales with available RAM: ~1/4 of RAM in MB, clamped 256-4096.
      *
      * @param max the max concurrent messages to set
@@ -244,7 +244,7 @@ public class PeerState {
     }
 
     /**
-     * Bridge to PeerState2.sentMessagesCleanTime for Tuner (different package).
+     * <p>Bridge to PeerState2.sentMessagesCleanTime for Tuner (different package).
      *
      * @return the sent messages clean time
      * @since 0.9.70+
@@ -252,7 +252,7 @@ public class PeerState {
     public static long getSentMessagesCleanTime() { return PeerState2.getSentMessagesCleanTime(); }
 
     /**
-     * Bridge to PeerState2.setSentMessagesCleanTime for Tuner (different package).
+     * <p>Bridge to PeerState2.setSentMessagesCleanTime for Tuner (different package).
      *
      * @param ms the clean time in ms
      * @since 0.9.70+
@@ -260,7 +260,7 @@ public class PeerState {
     public static void setSentMessagesCleanTime(long ms) { PeerState2.setSentMessagesCleanTime(ms); }
 
     /**
-     * Bridge to OutboundMessageState.getMessageExpiration for Tuner (different package).
+     * <p>Bridge to OutboundMessageState.getMessageExpiration for Tuner (different package).
      *
      * @return the outbound message expiration
      * @since 0.9.70+
@@ -268,7 +268,7 @@ public class PeerState {
     public static long getOutboundMsgExpiration() { return OutboundMessageState.getMessageExpiration(); }
 
     /**
-     * Bridge to OutboundMessageState.setMessageExpiration for Tuner (different package).
+     * <p>Bridge to OutboundMessageState.setMessageExpiration for Tuner (different package).
      *
      * @param ms the expiration in ms
      * @since 0.9.70+
@@ -276,7 +276,7 @@ public class PeerState {
     public static void setOutboundMsgExpiration(long ms) { OutboundMessageState.setMessageExpiration(ms); }
 
     /**
-     * Load configurable UDP transport parameters from {@code router.config}.
+     * <p>Load configurable UDP transport parameters from {@code router.config}.
      * Called once during UDPTransport initialization.
      *
      * @param ctx router context for property access
@@ -314,7 +314,7 @@ public class PeerState {
     }
 
     /**
-     * Stat carrying index 4 of {@link #getAggregateStats(Collection)} — the
+     * <p>Stat carrying index 4 of {@link #getAggregateStats(Collection)} — the
      * highest RFC 2988 retransmit estimate anywhere in the peer set, before the
      * global ceiling. Named here so the emitter in
      * {@link OutboundMessageFragments} and the reader in the Tuner's
@@ -327,7 +327,7 @@ public class PeerState {
     public static final String STAT_WORST_RTO_ESTIMATE = "udp.worstRTOEstimate";
 
     /**
-     * Stat carrying index 5 of {@link #getAggregateStats(Collection)} — how many
+     * <p>Stat carrying index 5 of {@link #getAggregateStats(Collection)} — how many
      * peers the retransmit ceiling is holding under their own estimate, so the
      * ceiling's own rule can see whether it bites.
      *
@@ -336,7 +336,7 @@ public class PeerState {
     public static final String STAT_RTO_CLAMPED_PEERS = "udp.rtoClamped";
 
     /**
-     * Stat carrying index 6 of {@link #getAggregateStats(Collection)} — the
+     * <p>Stat carrying index 6 of {@link #getAggregateStats(Collection)} — the
      * messages waiting behind a send window across the whole peer set, the
      * outbound-pressure figure several Tuner rules cross-reference. Named here
      * so the registration in {@link UDPTransport} and the emitter in
@@ -348,7 +348,7 @@ public class PeerState {
     public static final String STAT_OUTBOUND_QUEUE_DEPTH = "udp.outboundQueueDepth";
 
     /**
-     * Compute aggregate transport stats across all peers for tuner visibility.
+     * <p>Compute aggregate transport stats across all peers for tuner visibility.
      * Called periodically from {@link OutboundMessageFragments}.
      *
      * @param peers collection of active peer states
@@ -404,7 +404,7 @@ public class PeerState {
     }
 
     /**
-     * The retransmit estimate one peer's own latency samples produce, before any
+     * <p>The retransmit estimate one peer's own latency samples produce, before any
      * global ceiling - the smoothed RTT plus four deviations, the RFC 2988 K = 4
      * rule {@link #recalculateTimeouts} applies. Unlike {@code _rto}, which is
      * stored already clamped, this is the number the ceiling is compared against,
@@ -422,39 +422,39 @@ public class PeerState {
     }
 
     /**
-     * Target RTT in ms — below this, increase concurrency; above this, decrease.
+     * <p>Target RTT in ms — below this, increase concurrency; above this, decrease.
      * I2P network RTT through 2-4 hops is typically 500-2000ms.
      * High enough to avoid false congestion signals from normal network latency.
      * Configurable via {@code i2p.transport.udp.targetRTT}.
      */
     private static volatile int TARGET_RTT = 2000;
     /**
-     * RTT multiplier above which we multiplicative-decrease concurrency.
+     * <p>RTT multiplier above which we multiplicative-decrease concurrency.
      * Only decrease when RTT &gt; TARGET_RTT * RTT_DECREASE_FACTOR — truly congested.
      * Configurable via {@code i2p.transport.udp.rttDecreaseFactor}.
      */
     private static volatile int RTT_DECREASE_FACTOR = 4;
-    /** When RTT &gt; TARGET_RTT but there are queued messages, increase modestly. */
+    /** <p>When RTT &gt; TARGET_RTT but there are queued messages, increase modestly. */
     private static final int QUEUE_BACKPRESSURE_INCREASE = 4;
     /**
-     * How many concurrent outbound messages do we allow OutboundMessageFragments to send.
+     * <p>How many concurrent outbound messages do we allow OutboundMessageFragments to send.
      * This counts full messages, NOT fragments (UDP packets).
      * Dynamically adjusted based on measured RTT: increased when RTT &lt; TARGET_RTT,
      * decreased when RTT &gt; TARGET_RTT * RTT_DECREASE_FACTOR.
      */
     private int _concurrentMessagesAllowed = INIT_CONCURRENT_MSGS;
-    /** How many concurrency rejections have we had in a row. */
+    /** <p>How many concurrency rejections have we had in a row. */
     private int _consecutiveRejections;
-    /** Is it inbound? */
+    /** <p>Is it inbound? */
     protected final boolean _isInbound;
-    /** Last time it was made an introducer. */
+    /** <p>Last time it was made an introducer. */
     private long _lastIntroducerTime;
 
-    /** Max send window bytes — configurable via {@code i2p.transport.udp.maxSendWindow}. */
+    /** <p>Max send window bytes — configurable via {@code i2p.transport.udp.maxSendWindow}. */
     private static volatile int MAX_SEND_WINDOW_BYTES = SystemVersion.isSlow() ? 32*1024 : 128*1024;
 
     /**
-     * Heap-scaled CWIN ceiling: 1MB minimum, up to 16MB, roughly 1MB per
+     * <p>Heap-scaled CWIN ceiling: 1MB minimum, up to 16MB, roughly 1MB per
      * 256MB of heap. Replaces the fixed 1MB cap that clamped tuner growth
      * and kept high-memory routers below 1MB/s throughput (0.9.70+), and
      * doubled from heap/512 to heap/256 in 0.9.71+ so a 4GB router can
@@ -466,11 +466,11 @@ public class PeerState {
             Math.max(1024 * 1024, Math.min(16 * 1024 * 1024, (int) (SystemVersion.getMaxMemory() / 256)));
 
 
-    /** Default MTU. */
+    /** <p>Default MTU. */
     public static final int DEFAULT_MTU = 1484;
 
     /**
-     * IPv4 minimum MTU.
+     * <p>IPv4 minimum MTU.
      * <p>
      * Sized so a 1044 byte tunnel data message still fits in two packets: that
      * needs 522 fragment bytes each, plus 46 for SSU, 20 for IP and 8 for UDP,
@@ -490,19 +490,19 @@ public class PeerState {
     public static final int MIN_MTU = 620;
 
     /**
-     * IPv6 minimum MTU. The IPv6 IP and UDP headers are 48 bytes, so
+     * <p>IPv6 minimum MTU. The IPv6 IP and UDP headers are 48 bytes, so
      * 1280 - 48 = 1232, which is 77 whole 16-byte blocks.
      */
     public static final int MIN_IPV6_MTU = 1280;
 
     /**
-     * IPv6 maximum MTU. 1488 - 48 = 1440, which is 90 whole 16-byte blocks, so
+     * <p>IPv6 maximum MTU. 1488 - 48 = 1440, which is 90 whole 16-byte blocks, so
      * it satisfies the same payload alignment as {@link #MIN_IPV6_MTU}.
      */
     public static final int MAX_IPV6_MTU = 1488;
 
     /**
-     * IPv4 maximum MTU.
+     * <p>IPv4 maximum MTU.
      * <p>The size is set by two constraints.
      * <p>First, 1480 bytes are needed to carry a maximum-size I2NP message as
      * two fragments: 2646 / 2 = 1323 data bytes each, plus 157 bytes of
@@ -520,19 +520,19 @@ public class PeerState {
     public static final int LARGE_MTU = 1484;
 
     /**
-     * Max of IPv4 and IPv6 max MTUs.
+     * <p>Max of IPv4 and IPv6 max MTUs.
      * @since 0.9.28
      */
     public static final int MAX_MTU = Math.max(LARGE_MTU, MAX_IPV6_MTU);
 
     /**
-     * Amount to adjust up or down in {@link #adjustMTU(int, boolean)} - should be
+     * <p>Amount to adjust up or down in {@link #adjustMTU(int, boolean)} - should be
      * multiple of 16, at least for SSU 1.
      */
     private static final int MTU_STEP = 64;
 
     /**
-     * Lower bound {@link #setMinRTO(int)} and {@link #loadConfig(RouterContext)}
+     * <p>Lower bound {@link #setMinRTO(int)} and {@link #loadConfig(RouterContext)}
      * allow for the retransmit-timeout floor — low enough that the Tuner's
      * death-spiral cut has somewhere to cut to. The Tuner's tuning band for
      * {@code udp.peer.minRTO} is built from these two bounds, so a band can never
@@ -543,7 +543,7 @@ public class PeerState {
     public static final int MIN_RTO_FLOOR = 100;
 
     /**
-     * Upper bound for the retransmit-timeout floor, above which a peer with no
+     * <p>Upper bound for the retransmit-timeout floor, above which a peer with no
      * RTT sample would sit un-retransmitted for longer than the floor is worth.
      *
      * @since 0.9.72+
@@ -551,14 +551,14 @@ public class PeerState {
     public static final int MIN_RTO_CEILING = 2000;
 
     /**
-     * Lower bound for the RTO a peer gets before its first RTT sample.
+     * <p>Lower bound for the RTO a peer gets before its first RTT sample.
      *
      * @since 0.9.72+
      */
     public static final int INIT_RTO_FLOOR = 250;
 
     /**
-     * Upper bound for the pre-measurement RTO, above which a new peer's first
+     * <p>Upper bound for the pre-measurement RTO, above which a new peer's first
      * loss would go undetected for an unreasonable time.
      *
      * @since 0.9.72+
@@ -566,7 +566,7 @@ public class PeerState {
     public static final int INIT_RTO_CEILING = 2000;
 
     /**
-     * Lower bound for the retransmit-timeout ceiling — low enough that the
+     * <p>Lower bound for the retransmit-timeout ceiling — low enough that the
      * Tuner's death-spiral cut is effective.
      *
      * @since 0.9.72+
@@ -574,7 +574,7 @@ public class PeerState {
     public static final int MAX_RTO_FLOOR = 3000;
 
     /**
-     * Upper bound for the retransmit-timeout ceiling. The Tuner's tuning band for
+     * <p>Upper bound for the retransmit-timeout ceiling. The Tuner's tuning band for
      * {@code udp.peer.maxRTO} is built from it, and its slow-peer floor is capped
      * at the band ceiling, so a ceiling below the slowest peer's own RFC 2988
      * estimate cannot be honoured at all.
@@ -584,7 +584,7 @@ public class PeerState {
     public static final int MAX_RTO_CEILING = 120 * 1000;
 
     /**
-     * Retransmit-timeout floor used when "{@code i2p.transport.udp.minRTO}" is
+     * <p>Retransmit-timeout floor used when "{@code i2p.transport.udp.minRTO}" is
      * not configured.
      *
      * @since 0.9.72+
@@ -592,7 +592,7 @@ public class PeerState {
     public static final int DEFAULT_MIN_RTO = 1000;
 
     /**
-     * Pre-measurement RTO used when "{@code i2p.transport.udp.initRTO}" is not
+     * <p>Pre-measurement RTO used when "{@code i2p.transport.udp.initRTO}" is not
      * configured.
      *
      * @since 0.9.72+
@@ -600,7 +600,7 @@ public class PeerState {
     public static final int DEFAULT_INIT_RTO = 1000;
 
     /**
-     * Retransmit-timeout ceiling used when "{@code i2p.transport.udp.maxRTO}" is
+     * <p>Retransmit-timeout ceiling used when "{@code i2p.transport.udp.maxRTO}" is
      * not configured — two minutes of tolerance for a high-latency peer.
      *
      * @since 0.9.72+
@@ -608,34 +608,34 @@ public class PeerState {
     public static final int DEFAULT_MAX_RTO = 60 * 1000;
 
     /**
-     * Minimum retransmission timeout in milliseconds, configurable via
+     * <p>Minimum retransmission timeout in milliseconds, configurable via
      * "{@code i2p.transport.udp.minRTO}" and clamped to
      * [{@link #MIN_RTO_FLOOR}, {@link #MIN_RTO_CEILING}].
      */
     private static volatile int MIN_RTO = DEFAULT_MIN_RTO;
     /**
-     * Initial RTO before first RTT sample — configurable via
+     * <p>Initial RTO before first RTT sample — configurable via
      * "{@code i2p.transport.udp.initRTO}" and clamped to
      * [{@link #INIT_RTO_FLOOR}, {@link #INIT_RTO_CEILING}].
      */
     private static volatile int INIT_RTO = DEFAULT_INIT_RTO;
-    /** Initial round trip time estimate. */
+    /** <p>Initial round trip time estimate. */
     private static final int INIT_RTT = 0;
     /**
-     * Maximum retransmission timeout — configurable via
+     * <p>Maximum retransmission timeout — configurable via
      * "{@code i2p.transport.udp.maxRTO}" and clamped to
      * [{@link #MAX_RTO_FLOOR}, {@link #MAX_RTO_CEILING}].
      */
     private static volatile int MAX_RTO = DEFAULT_MAX_RTO;
     /**
-     * Number of MTUs to restart the send window at after an RTO-timeout collapse.
+     * <p>Number of MTUs to restart the send window at after an RTO-timeout collapse.
      * 1 = RFC 5681 loss window (one packet, the conservative default). Higher
      * values speed slow-start recovery for bulk peers at the cost of more
      * in-flight bytes immediately after loss. Tuned via Tuner.
      */
     private static volatile int POST_RTO_WINDOW_MTUS = 3;
     /**
-     * Floor on the gap between full congestion responses (ms).
+     * <p>Floor on the gap between full congestion responses (ms).
      * Congestion cooldown used to track {@code _rto}, which the death-spiral
      * fix pulled from tens of seconds down to ~1s — allowing a window collapse
      * every second under sustained loss. Real congestion still uses
@@ -644,26 +644,26 @@ public class PeerState {
      */
     static final long CONGESTION_COOLDOWN_MIN_MS = 5000;
     /**
-     * How long send-window growth stays frozen after a path-unverified
+     * <p>How long send-window growth stays frozen after a path-unverified
      * migration signal (ms). Refreshed while the path remains unverified;
      * cleared by {@link #pathVerified} when migration ends.
      * @since 0.9.71+
      */
     static final long PATH_UNVERIFIED_FREEZE_MS = 5000;
     /**
-     * Outbound message queue depth per peer, -1 = use router config.
+     * <p>Outbound message queue depth per peer, -1 = use router config.
      * Set by the Tuner when autotuning {@code router.peerOutboundQueueSize}.
      * @since 0.9.71+
      */
     private static volatile int OUTBOUND_QUEUE_SIZE = -1;
     /**
-     * Outbound message queue depth per peer (called by Tuner).
+     * <p>Outbound message queue depth per peer (called by Tuner).
      * @param size queue depth; the Tuner clamps to 50-1000 before calling
      * @since 0.9.71+
      */
     public static void setOutboundQueueSize(int size) { OUTBOUND_QUEUE_SIZE = size; }
     /**
-     * Outbound message queue depth per peer.
+     * <p>Outbound message queue depth per peer.
      * @param ctx router context for config fallback when untuned
      * @param def fallback default when neither tuned nor configured
      * @return the queue depth to use
@@ -674,17 +674,17 @@ public class PeerState {
         if (i > 0) return i;
         return ctx.getProperty("router.peerOutboundQueueSize", def);
     }
-    /** How frequently do we want to send ACKs to a peer? (dynamically tuned). */
+    /** <p>How frequently do we want to send ACKs to a peer? (dynamically tuned). */
     private static final AtomicInteger ACK_FREQUENCY = new AtomicInteger(300);
     /**
-     * Current ACK frequency.
+     * <p>Current ACK frequency.
      *
      * @return seconds between ACKs to a peer, dynamically tuned
      * @since 0.9.70+
      */
     public static int getAckFrequency() { return ACK_FREQUENCY.get(); }
     /**
-     * ACK frequency.
+     * <p>ACK frequency.
      *
      * @param freq new ACK frequency (bounded 50-300)
      * @since 0.9.70+
@@ -694,7 +694,7 @@ public class PeerState {
     }
 
     /**
-     * Initial RTO for new peers (called by Tuner).
+     * <p>Initial RTO for new peers (called by Tuner).
      * @param ms initial RTO in ms, clamped [{@link #INIT_RTO_FLOOR},
      *           {@link #INIT_RTO_CEILING}]
      * @since 0.9.70+
@@ -702,7 +702,7 @@ public class PeerState {
     public static void setInitRTO(int ms) { INIT_RTO = Math.max(INIT_RTO_FLOOR, Math.min(INIT_RTO_CEILING, ms)); }
 
     /**
-     * Minimum RTO floor (called by Tuner).
+     * <p>Minimum RTO floor (called by Tuner).
      * Floor is {@link #MIN_RTO_FLOOR} so the Tuner's death-spiral cut is effective;
      * {@link #recalculateTimeouts} still uses max(MIN_RTO, RTT-based estimate).
      * @param ms minimum RTO in ms, clamped [{@link #MIN_RTO_FLOOR},
@@ -712,7 +712,7 @@ public class PeerState {
     public static void setMinRTO(int ms) { MIN_RTO = Math.max(MIN_RTO_FLOOR, Math.min(MIN_RTO_CEILING, ms)); }
 
     /**
-     * Maximum RTO ceiling (called by Tuner).
+     * <p>Maximum RTO ceiling (called by Tuner).
      * Floor is {@link #MAX_RTO_FLOOR} so the Tuner's death-spiral cut is effective;
      * the ceiling is {@link #MAX_RTO_CEILING}, which is also the top of the Tuner's
      * tuning band, so the band can hold both the shipped default
@@ -725,7 +725,7 @@ public class PeerState {
     public static void setMaxRTO(int ms) { MAX_RTO = Math.max(MAX_RTO_FLOOR, Math.min(MAX_RTO_CEILING, ms)); }
 
     /**
-     * Max send window / CWIN (called by Tuner).
+     * <p>Max send window / CWIN (called by Tuner).
      *
      * @param bytes max send window in bytes, clamped 32KB to heap-scaled ceiling
      * @since 0.9.70+
@@ -733,7 +733,7 @@ public class PeerState {
     public static void setMaxSendWindow(int bytes) { MAX_SEND_WINDOW_BYTES = Math.max(32*1024, Math.min(MAX_SEND_WINDOW_CEILING, bytes)); }
 
     /**
-     * Post-RTO-collapse window restart size.
+     * <p>Post-RTO-collapse window restart size.
      *
      * @return the post-RTO-collapse window restart size, in MTUs
      * @since 0.9.70+
@@ -741,7 +741,7 @@ public class PeerState {
     public static int getPostRTOWindowMTUs() { return POST_RTO_WINDOW_MTUS; }
 
     /**
-     * Send-window restart size after an RTO-timeout collapse (called by Tuner).
+     * <p>Send-window restart size after an RTO-timeout collapse (called by Tuner).
      *
      * @param mtus number of MTUs, clamped 1-4 (1 = RFC 5681 loss window)
      * @since 0.9.70+
@@ -749,7 +749,7 @@ public class PeerState {
     public static void setPostRTOWindowMTUs(int mtus) { POST_RTO_WINDOW_MTUS = Math.max(1, Math.min(8, mtus)); }
 
     /**
-     * Initial concurrent messages per peer (called by Tuner).
+     * <p>Initial concurrent messages per peer (called by Tuner).
      *
      * @param msgs initial concurrent messages, clamped 16-256
      * @since 0.9.70+
@@ -757,7 +757,7 @@ public class PeerState {
     public static void setInitConcurrentMsgs(int msgs) { INIT_CONCURRENT_MSGS = Math.max(16, Math.min(256, msgs)); }
 
     /**
-     * Minimum concurrent messages per peer (called by Tuner).
+     * <p>Minimum concurrent messages per peer (called by Tuner).
      *
      * @param msgs minimum concurrent messages, clamped 8-128
      * @since 0.9.70+
@@ -765,7 +765,7 @@ public class PeerState {
     public static void setMinConcurrentMsgs(int msgs) { MIN_CONCURRENT_MSGS = Math.max(8, Math.min(128, msgs)); }
 
     /**
-     * Initial RTO for new peers.
+     * <p>Initial RTO for new peers.
      *
      * @return the initial RTO for new peers in ms
      * @since 0.9.70+
@@ -773,7 +773,7 @@ public class PeerState {
     public static int getInitRTO() { return INIT_RTO; }
 
     /**
-     * Minimum RTO floor.
+     * <p>Minimum RTO floor.
      *
      * @return the minimum RTO floor in ms
      * @since 0.9.70+
@@ -781,7 +781,7 @@ public class PeerState {
     public static int getMinRTO() { return MIN_RTO; }
 
     /**
-     * Maximum RTO ceiling.
+     * <p>Maximum RTO ceiling.
      *
      * @return the maximum RTO ceiling in ms
      * @since 0.9.70+
@@ -789,7 +789,7 @@ public class PeerState {
     public static int getMaxRTO() { return MAX_RTO; }
 
     /**
-     * Max send window (CWIN).
+     * <p>Max send window (CWIN).
      *
      * @return the max send window (CWIN) in bytes
      * @since 0.9.70+
@@ -797,7 +797,7 @@ public class PeerState {
     public static int getMaxSendWindow() { return MAX_SEND_WINDOW_BYTES; }
 
     /**
-     * The heap-scaled CWIN ceiling, for use by the Tuner's MaxSendWindowParam
+     * <p>The heap-scaled CWIN ceiling, for use by the Tuner's MaxSendWindowParam
      * (max range must match the clamp applied in {@link #setMaxSendWindow(int)}).
      *
      * @return the CWIN ceiling in bytes
@@ -806,7 +806,7 @@ public class PeerState {
     public static int getMaxSendWindowCeiling() { return MAX_SEND_WINDOW_CEILING; }
 
     /**
-     * Concurrent messages a new peer starts with.
+     * <p>Concurrent messages a new peer starts with.
      *
      * @return the initial window, in messages
      * @since 0.9.70+
@@ -814,7 +814,7 @@ public class PeerState {
     public static int getInitConcurrentMsgs() { return INIT_CONCURRENT_MSGS; }
 
     /**
-     * Concurrent messages a degraded peer is limited to.
+     * <p>Concurrent messages a degraded peer is limited to.
      *
      * @return the minimum window, in messages
      * @since 0.9.70+
@@ -822,74 +822,74 @@ public class PeerState {
     public static int getMinConcurrentMsgs() { return MIN_CONCURRENT_MSGS; }
 
     /**
-     * Clock skew fudge factor.
+     * <p>Clock skew fudge factor.
      *
      * @return clock skew fudge derived from current ACK frequency
      * @since 0.9.70+
      */
     public static int getClockSkewFudge() { return (getAckFrequency() * 2) / 3; }
 
-    /** If this many acks arrive out of order, fast rtx. */
+    /** <p>If this many acks arrive out of order, fast rtx. */
     private static final int FAST_RTX_ACKS = 3;
 
-    /** Lock for outbound operations. */
+    /** <p>Lock for outbound operations. */
     private final Object _outboundLock = new Object() {
         private static final long serialVersionUID = 1L;
     };
-    /** Lock for inbound operations. */
+    /** <p>Lock for inbound operations. */
     protected final Object _inboundLock = new Object();
 
-    /** Reusable lists for finishAndAllocate() — avoids per-volley allocation churn. */
+    /** <p>Reusable lists for finishAndAllocate() — avoids per-volley allocation churn. */
     private final List<OutboundMessageState> _succeededBuffer = new ArrayList<>(4);
-    /** Messages that failed, buffered for retry. */
+    /** <p>Messages that failed, buffered for retry. */
     private final List<OutboundMessageState> _failedBuffer = new ArrayList<>(4);
 
     /**
-     * Cached count from the most recent finishAndAllocate() pass.
+     * <p>Cached count from the most recent finishAndAllocate() pass.
      * Used by getNextVolley() to determine if a peer has messages.
      */
     private volatile int _cachedOutboundCount;
 
     /**
-     * Cached oldest message lifetime from the most recent finishAndAllocate() pass.
+     * <p>Cached oldest message lifetime from the most recent finishAndAllocate() pass.
      * Updated during the finishAndAllocate() iteration across _outboundMessages.
      *
      * @since 0.9.70+
      */
     private volatile long _cachedOldestLifetime;
 
-    /** Failsafe push of the retransmit timer when a retransmit pass selected nothing. */
+    /** <p>Failsafe push of the retransmit timer when a retransmit pass selected nothing. */
     private static final long RETRANSMIT_FAILSAFE_MS = 250;
 
     /**
-     * Result of classifying one outbound message during a finishAndAllocate()
+     * <p>Result of classifying one outbound message during a finishAndAllocate()
      * scan over _outboundMessages.
      * @since 0.9.71+
      */
     enum Outcome {
-        /** All fragments were acknowledged; the message leaves the send queue. */
+        /** <p>All fragments were acknowledged; the message leaves the send queue. */
         COMPLETE,
-        /** The message's expiry has passed; it is dropped without further retransmits. */
+        /** <p>The message's expiry has passed; it is dropped without further retransmits. */
         EXPIRED,
-        /** The message exceeded {@link OutboundMessageFragments#MAX_VOLLEYS} in one scan. */
+        /** <p>The message exceeded {@link OutboundMessageFragments#MAX_VOLLEYS} in one scan. */
         OVER_SENT,
-        /** The message may be sent this pass; it needs no further classification. */
+        /** <p>The message may be sent this pass; it needs no further classification. */
         SENDABLE }
 
     /**
-     * Fast-retransmit recovery stage for a single message, by NACK count.
+     * <p>Fast-retransmit recovery stage for a single message, by NACK count.
      * @since 0.9.71+
      */
     enum FastRtxMode {
-        /** No NACKs have arrived, so no recovery is in progress. */
+        /** <p>No NACKs have arrived, so no recovery is in progress. */
         NONE,
-        /** The first NACK arrived and triggered a fast retransmit of the whole message. */
+        /** <p>The first NACK arrived and triggered a fast retransmit of the whole message. */
         START,
-        /** A further NACK arrived while the fast retransmit was still running. */
+        /** <p>A further NACK arrived while the fast retransmit was still running. */
         CONTINUE }
 
     /**
-     * Per-message outcome in a finishAndAllocate() scan, computed once per
+     * <p>Per-message outcome in a finishAndAllocate() scan, computed once per
      * message so the scan loop stays a thin dispatcher. Precedence:
      * COMPLETE &gt; EXPIRED &gt; OVER_SENT &gt; SENDABLE - an expired message is
      * reported as EXPIRED even when it also exceeded the volley cap, keeping
@@ -909,7 +909,7 @@ public class PeerState {
     }
 
     /**
-     * Decide the next retransmit-timer fire time after a volley. A new timer is
+     * <p>Decide the next retransmit-timer fire time after a volley. A new timer is
      * armed on first arming or while fast retransmit is active; otherwise the
      * existing timer is left alone. Pure so the RTO policy is unit-testable.
      *
@@ -925,7 +925,7 @@ public class PeerState {
     }
 
     /**
-     * Whether to skip a message during a retransmit-mode scan. During fast
+     * <p>Whether to skip a message during a retransmit-mode scan. During fast
      * retransmit, messages that have not yet accumulated {@link #FAST_RTX_ACKS}
      * NACKs are spared — they were not implicated in the loss and resending
      * them would merely amplify congestion (RFC 5681 sec. 4.2). Pure so the
@@ -941,7 +941,7 @@ public class PeerState {
     }
 
     /**
-     * Whether a retransmit-mode scan has accumulated enough messages to stop.
+     * <p>Whether a retransmit-mode scan has accumulated enough messages to stop.
      * Caps each pass at half of the pre-cleanup active set unless fast
      * retransmit is active (which deliberately floods the tail to trigger
      * duplicate ACKs, RFC 5681 sec. 4.2). Pure so the scan cap is
@@ -958,7 +958,7 @@ public class PeerState {
     }
 
     /**
-     * Whether a failed outbound message counts as a total-first-message
+     * <p>Whether a failed outbound message counts as a total-first-message
      * failure. Only the first outbound message (sequence number 0) of an
      * outbound connection can destroy the peer. Failures of messages sent to
      * an inbound peer are never total. Pure so the destroy decision is
@@ -975,7 +975,7 @@ public class PeerState {
     }
 
     /**
-     * Replaces the two-pass pattern of finishMessages() + allocateSend() with a single pass
+     * <p>Replaces the two-pass pattern of finishMessages() + allocateSend() with a single pass
      * through _outboundMessages. Cleans up completed/expired messages and selects messages
      * to send in one iteration.
      * <p>
@@ -1145,7 +1145,7 @@ public class PeerState {
     }
 
     /**
-     * Refund {@code refund} bytes into the send-window remaining budget,
+     * <p>Refund {@code refund} bytes into the send-window remaining budget,
      * capped at the window size (never let the remaining budget exceed the
      * congestion window, per RFC 5681). Pure so the refund bookkeeping is
      * unit-testable.
@@ -1163,7 +1163,7 @@ public class PeerState {
     }
 
     /**
-     * Process failed outbound messages and their side effects, completely
+     * <p>Process failed outbound messages and their side effects, completely
      * outside _outboundLock. Window bytes for unacked fragments are refunded
      * under _sendWindowBytesRemainingLock (capped at the full window). A total
      * failure of the first outbound message destroys the peer with
@@ -1228,7 +1228,7 @@ public class PeerState {
     }
 
     /**
-     * After a finishAndAllocate() pass, reports whether any outbound messages remain.
+     * <p>After a finishAndAllocate() pass, reports whether any outbound messages remain.
      *
      * @return true if there are pending outbound messages
      * @since 0.9.70+
@@ -1236,7 +1236,7 @@ public class PeerState {
     boolean hasOutbound() { return _cachedOutboundCount > 0; }
 
     /**
-     * For SSU2.
+     * <p>For SSU2.
      *
      * @param ctx the router context, supplying the log manager and tunables
      * @param transport the UDP transport that owns this peer state and can drop the peer
@@ -1289,7 +1289,7 @@ public class PeerState {
     }
 
     /**
-     * Peer SSU version.
+     * <p>Peer SSU version.
      *
      * @return the version number (1 for SSU1)
      * @since 0.9.54
@@ -1297,7 +1297,7 @@ public class PeerState {
     public int getVersion() {return 1;}
 
     /**
-     * Change the remote port.
+     * <p>Change the remote port.
      * Caller should sync; UDPTransport must remove and add to peersByRemoteHost map.
      *
      * @param newPort the new port number
@@ -1311,7 +1311,7 @@ public class PeerState {
     }
 
     /**
-     * Remote peer hash.
+     * <p>Remote peer hash.
      * The peer are we talking to. Non-null.
      *
      * @return the remote peer hash
@@ -1319,7 +1319,7 @@ public class PeerState {
     public Hash getRemotePeer() {return _remotePeer;}
 
     /**
-     * When the cipher and MAC keys were established.
+     * <p>When the cipher and MAC keys were established.
      * When were the current cipher and MAC keys established/rekeyed?
      * This is the connection uptime.
      *
@@ -1328,7 +1328,7 @@ public class PeerState {
     public long getKeyEstablishedTime() {return _keyEstablishedTime;}
 
     /**
-     * Clock skew.
+     * <p>Clock skew.
      * How far off is the remote peer from our clock, in milliseconds?
      * A positive number means our clock is ahead of theirs.
      *
@@ -1337,7 +1337,7 @@ public class PeerState {
     public long getClockSkew() {return _clockSkew;}
 
     /**
-     * Last send time.
+     * <p>Last send time.
      * When did we last send them a packet?
      * Updated for data, relay, and peer test, but not acks, pings, or termination.
      *
@@ -1346,14 +1346,14 @@ public class PeerState {
     public long getLastSendTime() {return _lastSendTime;}
 
     /**
-     * Last send fully time.
+     * <p>Last send fully time.
      *
      * @return the time in ms of the last send that did not need a retransmit
      */
     public long getLastSendFullyTime() {return _lastSendFullyTime;}
 
     /**
-     * Last receive time.
+     * <p>Last receive time.
      * When did we last receive a packet from them?
      * Updated for data, relay, and peer test, but not acks, pings, or termination.
      *
@@ -1362,7 +1362,7 @@ public class PeerState {
     public long getLastReceiveTime() {return _lastReceiveTime;}
 
     /**
-     * Consecutive failed sends count.
+     * <p>Consecutive failed sends count.
      *
      * @return how many sends to this peer have failed back to back, reset by the
      *         first send that succeeds
@@ -1370,7 +1370,7 @@ public class PeerState {
     public int getConsecutiveFailedSends() {return _consecutiveFailedSends;}
 
     /**
-     * Send window bytes.
+     * <p>Send window bytes.
      * How many bytes should we send to the peer in a second.
      * 1st stat in CWND column, otherwise unused,
      * candidate for removal.
@@ -1382,7 +1382,7 @@ public class PeerState {
     }
 
     /**
-     * Send window bytes remaining.
+     * <p>Send window bytes remaining.
      *
      * @return the bytes still allowed in the current one-second send window
      */
@@ -1391,14 +1391,14 @@ public class PeerState {
     }
 
     /**
-     * Remote IP address bytes.
+     * <p>Remote IP address bytes.
      *
      * @return the raw address of the remote peer, 4 bytes for IPv4 and 16 for IPv6
      */
     public byte[] getRemoteIP() {return _remoteIP;}
 
     /**
-     * Cached remote IP address.
+     * <p>Cached remote IP address.
      *
      * @return may be null if IP is invalid
      */
@@ -1416,14 +1416,14 @@ public class PeerState {
     }
 
     /**
-     * Remote port.
+     * <p>Remote port.
      *
      * @return the UDP port number the remote peer is reached on
      */
     public int getRemotePort() {return _remotePort;}
 
     /**
-     * Tag we relay to them as.
+     * <p>Tag we relay to them as.
      * If we are serving as an introducer to them, this is the the tag that
      * they can publish that, when presented to us, will cause us to send
      * a relay introduction to the current peer.
@@ -1432,7 +1432,7 @@ public class PeerState {
     public long getWeRelayToThemAs() {return _weRelayToThemAs;}
 
     /**
-     * Tag they relay to us as.
+     * <p>Tag they relay to us as.
      * If they have offered to serve as an introducer to us, this is the tag
      * we can use to publish that fact.
      * @return 0 (no relay) if unset previously
@@ -1440,14 +1440,14 @@ public class PeerState {
     public long getTheyRelayToUsAs() {return _theyRelayToUsAs;}
 
     /**
-     * Maximum transmission unit.
+     * <p>Maximum transmission unit.
      *
      * @return the largest packet we will send to this peer, in bytes
      */
     public int getMTU() {return _mtu;}
 
     /**
-     * Receive MTU estimate.
+     * <p>Receive MTU estimate.
      * Estimate how large the other side's MTU is.
      * This could be wrong.
      * It is used only for the HTML status.
@@ -1456,7 +1456,7 @@ public class PeerState {
     public int getReceiveMTU() {return _mtuReceive;}
 
     /**
-     * Update the moving-average clock skew based on the current difference.
+     * <p>Update the moving-average clock skew based on the current difference.
      * The raw skew will be adjusted for RTT/2 here.
      * A positive number means our clock is ahead of theirs.
      * @param skew milliseconds, NOT adjusted for RTT.
@@ -1478,7 +1478,7 @@ public class PeerState {
     }
 
     /**
-     * Last send time.
+     * <p>Last send time.
      * When did we last send them a packet?
      * Updated for data, relay, and peer test, but not acks, pings, or termination.
      *
@@ -1487,7 +1487,7 @@ public class PeerState {
     void setLastSendTime(long when) {_lastSendTime = when;}
 
     /**
-     * Last receive time.
+     * <p>Last receive time.
      * When did we last receive a packet from them?
      * Updated for data, relay, and peer test, but not acks, pings, or termination.
      *
@@ -1496,7 +1496,7 @@ public class PeerState {
     void setLastReceiveTime(long when) {_lastReceiveTime = when;}
 
     /**
-     * Last ping time.
+     * <p>Last ping time.
      * Note ping sent. Does not update last send time.
      *
      * @param when the time to set
@@ -1505,7 +1505,7 @@ public class PeerState {
     void setLastPingTime(long when) {_lastPingTime = when;}
 
     /**
-     * Latest of last sent, last ACK, last ping.
+     * <p>Latest of last sent, last ACK, last ping.
      *
      * @return the latest time
      * @since 0.9.3
@@ -1515,7 +1515,7 @@ public class PeerState {
     }
 
     /**
-     * The Westwood+ bandwidth estimate.
+     * <p>The Westwood+ bandwidth estimate.
      *
      * @param now the current time
      * @return the smoothed send transfer rate
@@ -1523,7 +1523,7 @@ public class PeerState {
     public int getSendBps(long now) {return (int) (_bwEstimator.getBandwidthEstimate(now) * 1000);}
 
     /**
-     * Receive Bps estimate.
+     * <p>Receive Bps estimate.
      * An approximation, for display only.
      *
      * @param now the current time
@@ -1542,7 +1542,7 @@ public class PeerState {
     }
 
     /**
-     * Increment consecutive failed sends.
+     * <p>Increment consecutive failed sends.
      *
      * @return the consecutive failed send count after this increment
      */
@@ -1554,7 +1554,7 @@ public class PeerState {
     }
 
     /**
-     * Time since the peer was last heard from or sent to fully.
+     * <p>Time since the peer was last heard from or sent to fully.
      *
      * @return the time, in ms
      */
@@ -1565,7 +1565,7 @@ public class PeerState {
     }
 
     /**
-     * Decrement the remaining bytes in the current period's window,
+     * <p>Decrement the remaining bytes in the current period's window,
      * returning true if the full size can be decremented, false if it
      * cannot.  If it is not decremented, the window size remaining is
      * not adjusted at all.
@@ -1604,6 +1604,7 @@ public class PeerState {
     }
 
     /**
+     * <p>
      * If we are serving as an introducer to them, this is the the tag that they can publish that,
      * when presented to us, will cause us to send a relay introduction to the current peer.
      * @param tag 1 to Integer.MAX_VALUE, or 0 if relaying disabled
@@ -1611,13 +1612,14 @@ public class PeerState {
     void setWeRelayToThemAs(long tag) {_weRelayToThemAs = tag;}
 
     /**
+     * <p>
      * If they have offered to serve as an introducer to us, this is the tag we can use to publish that fact.
      * @param tag 1 to Integer.MAX_VALUE, or 0 if relaying disabled
      */
     void setTheyRelayToUsAs(long tag) {_theyRelayToUsAs = tag;}
 
     /**
-     * Slow start threshold.
+     * <p>Slow start threshold.
      * Stat in SST column, otherwise unused - candidate for removal.
      *
      * @return the slow start threshold
@@ -1625,7 +1627,7 @@ public class PeerState {
     public int getSlowStartThreshold() {return _slowStartThreshold;}
 
     /**
-     * Concurrent sends count.
+     * <p>Concurrent sends count.
      * 2nd stat in CWND column, otherwise unused - candidate for removal.
      *
      * @return the concurrent sends count
@@ -1635,7 +1637,7 @@ public class PeerState {
     }
 
     /**
-     * Concurrent send window.
+     * <p>Concurrent send window.
      * 3rd stat in CWND column, otherwise unused,
      * candidate for removal.
      *
@@ -1646,7 +1648,7 @@ public class PeerState {
     }
 
     /**
-     * Consecutive send rejections count.
+     * <p>Consecutive send rejections count.
      * 4th stat in CWND column, otherwise unused - candidate for removal.
      *
      * @return the consecutive send rejections count
@@ -1656,31 +1658,31 @@ public class PeerState {
     }
 
     /**
-     * Whether this is an inbound connection.
+     * <p>Whether this is an inbound connection.
      *
      * @return true if we accepted this connection rather than dialling out
      */
     public boolean isInbound() {return _isInbound;}
 
     /**
-     * Whether the connection uses IPv6.
+     * <p>Whether the connection uses IPv6.
      *
      * @return whether the peer is using IPv6
      */
     public boolean isIPv6() {return _remoteIP.length == 16;}
 
     /**
-     * Last introducer time.
+     * <p>Last introducer time.
      *
      * @return the last time we used them as an introducer, or 0
      */
     long getIntroducerTime() {return _lastIntroducerTime;}
 
-    /** Record the last time we used them as an introducer. */
+    /** <p>Record the last time we used them as an introducer. */
     void setIntroducerTime() {_lastIntroducerTime = _context.clock().now();}
 
     /**
-     * We received the message specified completely.
+     * <p>We received the message specified completely.
      *
      * @param messageId the message ID
      * @param bytes if less than or equal to zero, message is a duplicate.
@@ -1704,14 +1706,14 @@ public class PeerState {
     }
 
     /**
-     * We received a partial message, or we want to send some acks.
+     * <p>We received a partial message, or we want to send some acks.
      */
     void messagePartiallyReceived() {
         messagePartiallyReceived(_context.clock().now());
     }
 
     /**
-     * We received a partial message, or we want to send some acks.
+     * <p>We received a partial message, or we want to send some acks.
      *
      * @param now the current time
      * @since 0.9.52
@@ -1721,7 +1723,7 @@ public class PeerState {
     }
 
     /**
-     * Fetch the internal id (Long) to InboundMessageState for incomplete inbound messages.
+     * <p>Fetch the internal id (Long) to InboundMessageState for incomplete inbound messages.
      * Access to this map must be synchronized explicitly!
      *
      * @return a map of message IDs to inbound message states
@@ -1733,7 +1735,7 @@ public class PeerState {
     }
 
     /**
-     * Expire partially received inbound messages, returning how many are still pending.
+     * <p>Expire partially received inbound messages, returning how many are still pending.
      * This should probably be fired periodically, in case a peer goes silent and we don't
      * try to send them any messages (and don't receive any messages from them either).
      *
@@ -1758,7 +1760,7 @@ public class PeerState {
     }
 
     /**
-     * Make room for one more partially-received inbound message. Expired and
+     * <p>Make room for one more partially-received inbound message. Expired and
      * complete entries go first, since they are dead weight that simply has not
      * been swept yet; only when none are left do we drop the live entry that has
      * been waiting longest, which under a fragment flood is the one least likely
@@ -1798,7 +1800,7 @@ public class PeerState {
     }
 
     /**
-     * Either they told us to back off, or we had to resend to get the data through.
+     * <p>Either they told us to back off, or we had to resend to get the data through.
      * Caller should synch on this.
      */
     private void congestionOccurred() {
@@ -1843,7 +1845,7 @@ public class PeerState {
     }
 
     /**
-     * Compute the RTO to apply after a congestion signal.
+     * <p>Compute the RTO to apply after a congestion signal.
      * <p>
      * Congestion must not inflate RTO. RFC 6298 §5.5 doubling applies to
      * retransmit-timer expiry, not every retransmit volley (which includes
@@ -1873,7 +1875,7 @@ public class PeerState {
     }
 
     /**
-     * Whether enough time has elapsed since the last congestion response to
+     * <p>Whether enough time has elapsed since the last congestion response to
      * allow another one. Pure so the cooldown policy is unit-testable.
      * <p>
      * The cooldown is {@code max(rto, CONGESTION_COOLDOWN_MIN_MS)} so a low
@@ -1892,7 +1894,7 @@ public class PeerState {
     }
 
     /**
-     * Whether send-window growth must be held because the path is unverified
+     * <p>Whether send-window growth must be held because the path is unverified
      * (SSU2 connection migration). Pure so the freeze gate is unit-testable.
      *
      * @param now current time in ms
@@ -1905,7 +1907,7 @@ public class PeerState {
     }
 
     /**
-     * Compute the next concurrent-messages limit after an ACK, pure so the
+     * <p>Compute the next concurrent-messages limit after an ACK, pure so the
      * AIMD tuning policy is unit-testable. Latency-based: additive increase
      * while RTT is healthy (backlog-aware, ramping faster far from the cap),
      * a soft *3/4 multiplicative decrease when RTT is well above target, a
@@ -1966,7 +1968,7 @@ public class PeerState {
     }
 
     /**
-     * Whether an ACK should grow the send window. Classic slow-start /
+     * <p>Whether an ACK should grow the send window. Classic slow-start /
      * congestion-avoidance split (RFC 5681): grow unconditionally while at or
      * below the slow-start threshold, otherwise grow probabilistically with
      * probability {@code bytesACKed / (2 * sendWindow)}. Pure so the growth
@@ -1988,7 +1990,7 @@ public class PeerState {
     }
 
     /**
-     * We sent a message which was ACKed containing the given # of bytes.
+     * <p>We sent a message which was ACKed containing the given # of bytes.
      * Caller should synch on this.
      *
      * @param bytesACKed bytes newly confirmed by the ACK, added to the send window
@@ -2057,7 +2059,7 @@ public class PeerState {
     }
 
     /**
-     * We sent a message which was ACKed containing the given # of bytes.
+     * <p>We sent a message which was ACKed containing the given # of bytes.
      * Takes the send-window lock and delegates to
      * {@link #locked_messageACKed(int, int, long, int, boolean, boolean)}.
      *
@@ -2079,11 +2081,11 @@ public class PeerState {
         }
     }
 
-    /** This is the value specified in RFC 2988. */
+    /** <p>This is the value specified in RFC 2988. */
     private static final float RTT_DAMPENING = 0.125f;
 
     /**
-     * Adjust the tcp-esque timeouts.
+     * <p>Adjust the tcp-esque timeouts.
      * Caller should synch on this.
      *
      * @param lifetime network RTT — time from first send to ACK (excludes queue time)
@@ -2103,7 +2105,7 @@ public class PeerState {
     }
 
     /**
-     * Whether a near-lossless transmission history warrants probing a larger MTU.
+     * <p>Whether a near-lossless transmission history warrants probing a larger MTU.
      * Requires a successful send on a link with an observed retransmit ratio under
      * 10%. Pure so the MTU tuning policy is unit-testable.
      *
@@ -2119,7 +2121,7 @@ public class PeerState {
     }
 
     /**
-     * Whether a larger MTU is eligible after a clean transmission. Requires the
+     * <p>Whether a larger MTU is eligible after a clean transmission. Requires the
      * probe packet to have credibly hit the current MTU ceiling, and, after any
      * prior decrease, a probabilistic gate (increasingly likely to allow the
      * probe the longer the link has stayed healthy). Pure so the eligibility
@@ -2141,7 +2143,7 @@ public class PeerState {
     }
 
     /**
-     * Whether the MTU should be reduced after a lossy transmission. Requires a
+     * <p>Whether the MTU should be reduced after a lossy transmission. Requires a
      * packet that credibly hit the current ceiling. Pure so the eligibility
      * policy is unit-testable.
      *
@@ -2156,7 +2158,7 @@ public class PeerState {
     }
 
     /**
-     * Adjust upward if a large packet was successfully sent without retransmission.
+     * <p>Adjust upward if a large packet was successfully sent without retransmission.
      * Adjust downward if a packet was retransmitted.
      * <p>
      * Caller should synch on this.
@@ -2195,7 +2197,7 @@ public class PeerState {
     }
 
     /**
-     * Remote peer's MTU.
+     * <p>Remote peer's MTU.
      *
      * @param mtu the MTU to set
      * @since 0.9.2
@@ -2209,7 +2211,7 @@ public class PeerState {
     }
 
     /**
-     * Handle a message retransmission.
+     * <p>Handle a message retransmission.
      *
      * @param packets the number of packets retransmitted
      * @param maxPktSz the maximum packet size
@@ -2226,7 +2228,7 @@ public class PeerState {
     }
 
     /**
-     * Record that packets were transmitted.
+     * <p>Record that packets were transmitted.
      *
      * @param packets the number of packets just handed to the transport, not bytes
      */
@@ -2238,7 +2240,7 @@ public class PeerState {
     }
 
         /**
-         * Report the current retransmit ratio to the profile when it crosses a 5% bucket
+         * <p>Report the current retransmit ratio to the profile when it crosses a 5% bucket
          * boundary since the last report. Bucketing keeps profile writes to at most one
          * per bucket change per connection.
          * <p>
@@ -2262,13 +2264,13 @@ public class PeerState {
     }
 
     /**
-     * Round trip time.
+     * <p>Round trip time.
      *
      * @return the RTT in ms
      */
     public int getRTT() {return _rtt;}
     /**
-     * Retransmission timeout.
+     * <p>Retransmission timeout.
      * <p>
      * Clamped to the current [MIN_RTO, MAX_RTO] so a peer that inflated
      * before the Tuner cut the ceiling is not stuck on a stale high RTO.
@@ -2278,7 +2280,7 @@ public class PeerState {
     public int getRTO() {return effectiveRTO(_rto, MIN_RTO, MAX_RTO);}
 
     /**
-     * Clamp a raw RTO estimate into the active [minRto, maxRto] window.
+     * <p>Clamp a raw RTO estimate into the active [minRto, maxRto] window.
      * <p>
      * Extracted from {@link #getRTO} so telemetry can report the value a
      * packet actually waits under — raw estimates can sit outside the window
@@ -2296,14 +2298,14 @@ public class PeerState {
         return Math.min(maxRto, Math.max(minRto, rto));
     }
     /**
-     * RTT deviation.
+     * <p>RTT deviation.
      *
      * @return the RTT deviation in ms
      */
     public int getRTTDeviation() {return _rttDeviation;}
 
     /**
-     * I2NP messages sent - does not include duplicates.
+     * <p>I2NP messages sent - does not include duplicates.
      * As of 0.9.24, incremented when bandwidth is allocated just before sending, not when acked.
      *
      * @return the messages sent count
@@ -2313,7 +2315,7 @@ public class PeerState {
      }
 
     /**
-     * I2NP messages received.
+     * <p>I2NP messages received.
      * As of 0.9.24, does not include duplicates.
      *
      * @return the messages received count
@@ -2323,7 +2325,7 @@ public class PeerState {
     }
 
     /**
-     * Packets transmitted count.
+     * <p>Packets transmitted count.
      *
      * @return how many packets have been handed to the transport for this peer
      */
@@ -2332,7 +2334,7 @@ public class PeerState {
     }
 
     /**
-     * Packets retransmitted count.
+     * <p>Packets retransmitted count.
      *
      * @return how many packets had to be sent again after loss or congestion
      */
@@ -2341,7 +2343,7 @@ public class PeerState {
     }
 
     /**
-     * Packets received count.
+     * <p>Packets received count.
      *
      * @return how many packets have arrived from this peer
      */
@@ -2350,7 +2352,7 @@ public class PeerState {
     }
 
     /**
-     * Packets received duplicate count.
+     * <p>Packets received duplicate count.
      *
      * @return how many packets from this peer repeated data we had already stored
      */
@@ -2358,17 +2360,17 @@ public class PeerState {
         synchronized (_inboundLock) {return _packetsReceivedDuplicate;}
     }
 
-    /** Receive MTU change shown in the log. */
+    /** <p>Receive MTU change shown in the log. */
     private static final int MTU_RCV_DISPLAY_THRESHOLD = 20;
-    /** IPv4 packet overhead in bytes (IP + UDP + MAC + IV, 60). */
+    /** <p>IPv4 packet overhead in bytes (IP + UDP + MAC + IV, 60). */
     private static final int OVERHEAD_SIZE = PacketBuilder2.IP_HEADER_SIZE + PacketBuilder2.UDP_HEADER_SIZE +
                                              UDPPacket.MAC_SIZE + UDPPacket.IV_SIZE;
-    /** IPv6 packet overhead in bytes (IP + UDP + MAC + IV, 80). */
+    /** <p>IPv6 packet overhead in bytes (IP + UDP + MAC + IV, 80). */
     private static final int IPV6_OVERHEAD_SIZE = PacketBuilder2.IPV6_HEADER_SIZE + PacketBuilder2.UDP_HEADER_SIZE +
                                                   UDPPacket.MAC_SIZE + UDPPacket.IV_SIZE;
 
     /**
-     * Record a received packet.
+     * <p>Record a received packet.
      *
      * @param size not including IP header, UDP header, MAC or IV
      */
@@ -2389,7 +2391,7 @@ public class PeerState {
     }
 
     /**
-     * Hold send-window growth while the path is unverified (SSU2 connection
+     * <p>Hold send-window growth while the path is unverified (SSU2 connection
      * migration, {@code limitSending}). Freezes growth only for a short window;
      * does not collapse CWIN or adjust RTO. Migration is a path change, not
      * congestion, and a full collapse thrashes multi-homed peers.
@@ -2403,7 +2405,7 @@ public class PeerState {
     }
 
     /**
-     * Clear the path-unverified growth freeze (migration completed, failed,
+     * <p>Clear the path-unverified growth freeze (migration completed, failed,
      * or cancelled — the current path is again the verified one).
      * @since 0.9.71+
      */
@@ -2412,33 +2414,33 @@ public class PeerState {
     }
 
     /**
-     * Same as setLastReceivedTime(now).
+     * <p>Same as setLastReceivedTime(now).
      */
     void dataReceived() {_lastReceiveTime = _context.clock().now();}
 
     /**
-     * When we last sent an ACK.
+     * <p>When we last sent an ACK.
      *
      * @return the last ACK send time
      */
     public long getLastACKSend() {return _lastACKSend;}
 
     /**
-     * All acks have been sent - SSU 1 only, see override.
+     * <p>All acks have been sent - SSU 1 only, see override.
      *
      * @since 0.9.52
      */
     void clearWantedACKSendSince() {throw new UnsupportedOperationException();}
 
     /**
-     * Remote host ID.
+     * <p>Remote host ID.
      *
      * @return non-null
      */
     public RemoteHostId getRemoteHostId() {return _remoteHostId;}
 
     /**
-     * Add an outbound message state to the queue.
+     * <p>Add an outbound message state to the queue.
      *
      * @param state the outbound message state to add
      */
@@ -2469,7 +2471,7 @@ public class PeerState {
         }
     }
 
-    /** Drop all outbound messages. */
+    /** <p>Drop all outbound messages. */
     void dropOutbound() {
         _dead = true;
         List<OutboundMessageState> tempList;
@@ -2484,7 +2486,7 @@ public class PeerState {
     }
 
     /**
-     * Outbound message count.
+     * <p>Outbound message count.
      *
      * @return number of active outbound messages remaining (unsynchronized)
      */
@@ -2494,7 +2496,7 @@ public class PeerState {
     }
 
     /**
-     * How long the oldest message already being sent to this peer has been
+     * <p>How long the oldest message already being sent to this peer has been
      * waiting, as cached by the most recent build pass.
      * <p>Not a live scan: the value is refreshed by {@code finishAndAllocate()},
      * and it covers messages that have started, not ones still waiting in the
@@ -2510,13 +2512,13 @@ public class PeerState {
     }
 
     /**
-     * May disconnect to true.
+     * <p>May disconnect to true.
      * @since 0.9.24
      */
     public void setMayDisconnect() {_mayDisconnect = true;}
 
     /**
-     * Whether we may disconnect.
+     * <p>Whether we may disconnect.
      *
      * @return true if we may disconnect
      * @since 0.9.24
@@ -2524,7 +2526,7 @@ public class PeerState {
     public boolean getMayDisconnect() {return _mayDisconnect;}
 
     /**
-     * Uses cached oldest lifetime from the most recent finishAndAllocate() pass.
+     * <p>Uses cached oldest lifetime from the most recent finishAndAllocate() pass.
      *
      * @param now what time it is now
      * @return how long to wait before sending, or Integer.MAX_VALUE if we have nothing to send.
@@ -2550,7 +2552,7 @@ public class PeerState {
     }
 
     /**
-     * Whether the peer is dead or its outbound queue is backlogged.
+     * <p>Whether the peer is dead or its outbound queue is backlogged.
      *
      * @return true if the peer is dead or its outbound queue is full
      * @since 0.9.3
@@ -2558,16 +2560,16 @@ public class PeerState {
     public boolean isBacklogged() {return _dead || _outboundQueue.isBacklogged();}
 
     /**
-     * Always leave room for this many explicit acks.
+     * <p>Always leave room for this many explicit acks.
      * Only for data packets. Does not affect ack-only packets.
      * This directly affects data packet overhead, adjust with care.
      */
     private static final int MIN_EXPLICIT_ACKS = 3;
-    /** This is room for three explicit acks or two partial acks or one of each = 13. */
+    /** <p>This is room for three explicit acks or two partial acks or one of each = 13. */
     private static final int MIN_ACK_SIZE = 1 + (4 * MIN_EXPLICIT_ACKS);
 
     /**
-     * How much payload data can we shove in there?
+     * <p>How much payload data can we shove in there?
      * @return MTU - 87, i.e. 533 or 1397 (IPv4), MTU - 107 (IPv6)
      */
     int fragmentSize() {
@@ -2577,7 +2579,7 @@ public class PeerState {
     }
 
     /**
-     * Packet overhead plus room for acks.
+     * <p>Packet overhead plus room for acks.
      * @return 87 (IPv4), 107 (IPv6)
      * @since 0.9.49
      */
@@ -2588,7 +2590,7 @@ public class PeerState {
     }
 
     /**
-     * Locks this.
+     * <p>Locks this.
      *
      * @param state the message to allocate send-window space for
      * @param now current time in ms, used to throttle the rejection log
@@ -2613,7 +2615,7 @@ public class PeerState {
     }
 
     /**
-     * Compute the bytes newly confirmed by one incoming ACK for a single
+     * <p>Compute the bytes newly confirmed by one incoming ACK for a single
      * message: the full previously-unacked size when the message just became
      * complete, otherwise only the delta newly covered by this ACK. Pure so
      * the partial-ACK byte accounting is unit-testable.
@@ -2630,7 +2632,7 @@ public class PeerState {
     }
 
     /**
-     * An ACK of a fragment was received.
+     * <p>An ACK of a fragment was received.
      * <p>
      * SSU 2 only.
      *
@@ -2710,7 +2712,7 @@ public class PeerState {
     }
 
     /**
-     * Fast-retransmit progression as a function of the NACK count for a single
+     * <p>Fast-retransmit progression as a function of the NACK count for a single
      * message. Threshold {@link #FAST_RTX_ACKS}: the first exactly-threshold
      * NACK starts fast retransmit (recovery begins, SST/cwnd set per RFC 5681
      * sec. 3.2 #2/#3); subsequent NACKs continue it (cwnd inflate per #4).
@@ -2728,7 +2730,7 @@ public class PeerState {
     }
 
     /**
-     * Enter or leave fast retransmit mode, and adjust SST and window variables accordingly.
+     * <p>Enter or leave fast retransmit mode, and adjust SST and window variables accordingly.
      * See RFC 5681 sec. 2.4.
      *
      * @param highest the highest sequence number that was acked
@@ -2797,6 +2799,7 @@ public class PeerState {
     }
 
     /**
+     * <p>
      * Leave fast retransmit mode if we were in it, and adjust SST and window variables accordingly.
      * See RFC 5681 sec. 2.4.
      *
@@ -2816,7 +2819,7 @@ public class PeerState {
     }
 
     /**
-     * SSU 2 only.
+     * <p>SSU 2 only.
      *
      * @return whether request immediate ack
      * @since 0.9.56
@@ -2828,7 +2831,7 @@ public class PeerState {
     }
 
     /**
-     * Transfer the basic activity/state from the old peer to the current peer
+     * <p>Transfer the basic activity/state from the old peer to the current peer
      * <p>
      * SSU 1 or 2.
      *
@@ -2861,7 +2864,7 @@ public class PeerState {
     }
 
     /**
-     * Convenience for OutboundMessageState so it can fail itself.
+     * <p>Convenience for OutboundMessageState so it can fail itself.
      *
      * @return the UDPTransport this peer state belongs to
      * @since 0.9.3
@@ -2869,10 +2872,10 @@ public class PeerState {
     UDPTransport getTransport() {return _transport;}
 
     /**
-     * String representation.
+     * <p>String representation.
      */
     /**
-     * Compact one-line peer identifier for log output: the peer as key-value
+     * <p>Compact one-line peer identifier for log output: the peer as key-value
      * segments - hash, transport, direction, address. No stats, no newlines.
      *
      * @return the peer named in segments, on one line

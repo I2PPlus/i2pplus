@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Implementation of Lease2 as specified in
+ * <p>Implementation of Lease2 as specified in
  * <a href="https://i2p.net/en/proposals/123-new-netdb-entries/">Proposal 123: New NetDb Entries</a>.
  * <p>Lease2 extends the original Lease format with enhanced timestamp resolution:</p>
  * <ul>
@@ -40,13 +40,13 @@ import java.io.OutputStream;
 public class Lease2 extends Lease {
 
     /**
-     * Constructor. An empty lease; the gateway, tunnel id and end date are filled
+     * <p>Constructor. An empty lease; the gateway, tunnel id and end date are filled
      * in by {@link #readBytes} or by the LeaseSet that owns it.
      */
     public Lease2() {}
 
     /**
-     * Length of Lease2 in bytes.
+     * <p>Length of Lease2 in bytes.
      */
     public static final int LENGTH = 40;
 

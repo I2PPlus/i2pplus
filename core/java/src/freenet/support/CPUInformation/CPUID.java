@@ -23,7 +23,7 @@ import net.i2p.util.NativeLoader;
 import net.i2p.util.SystemVersion;
 
 /**
- * Retrieves CPU details via the x86 CPUID instruction through a native JNI library (jcpuid).
+ * <p>Retrieves CPU details via the x86 CPUID instruction through a native JNI library (jcpuid).
  *
  * <p>This class provides low-level access to CPU identification and feature flags.
  * It loads a platform-specific native library ({@code libjcpuid.so} / {@code jcpuid.dll})
@@ -104,18 +104,18 @@ import net.i2p.util.SystemVersion;
 public class CPUID {
 
     /**
-     * Constructs an instance that carries no per-instance state: every
+     * <p>Constructs an instance that carries no per-instance state: every
      * detection method here is static and reads process-global CPUID state.
      */
     public CPUID() {}
 
-    /** did we load the native lib correctly? */
+    /** <p>did we load the native lib correctly? */
     private static boolean _nativeOk = false;
-    /** Version of the loaded jcpuid library. */
+    /** <p>Version of the loaded jcpuid library. */
     private static int _jcpuidVersion;
 
     /**
-     * Should basic success and failure info be dumped to stderr during initialization?
+     * <p>Should basic success and failure info be dumped to stderr during initialization?
      * This would otherwise use the Log component, but this makes it easier for other
      * systems to reuse this class.
      *
@@ -128,27 +128,27 @@ public class CPUID {
     private static boolean _doLog = System.getProperty("jcpuid.dontLog") == null &&
                                     I2PAppContext.getGlobalContext().isRouterContext();
 
-    /** True on an x86 CPU. */
+    /** <p>True on an x86 CPU. */
     private static final boolean isX86 = SystemVersion.isX86();
-    /** True on Windows. */
+    /** <p>True on Windows. */
     private static final boolean isWindows = SystemVersion.isWindows();
-    /** The lower case name of the operating system. */
+    /** <p>The lower case name of the operating system. */
     private static final String OS_NAME = System.getProperty("os.name", "").toLowerCase(Locale.US);
-    /** True on kFreeBSD. */
+    /** <p>True on kFreeBSD. */
     private static final boolean isKFreebsd = OS_NAME.contains("kfreebsd");
-    /** True on FreeBSD, not counting kFreeBSD. */
+    /** <p>True on FreeBSD, not counting kFreeBSD. */
     private static final boolean isFreebsd = (!isKFreebsd) && OS_NAME.contains("freebsd");
-    /** True on NetBSD. */
+    /** <p>True on NetBSD. */
     private static final boolean isNetbsd = OS_NAME.contains("netbsd");
-    /** True on OpenBSD. */
+    /** <p>True on OpenBSD. */
     private static final boolean isOpenbsd = OS_NAME.contains("openbsd");
-    /** True on Solaris. */
+    /** <p>True on Solaris. */
     private static final boolean isSunos = OS_NAME.contains("sunos");
-    /** True on a Mac. */
+    /** <p>True on a Mac. */
     private static final boolean isMac = SystemVersion.isMac();
 
     /**
-     * CPUID leaf 1 result cache. CPUID leaf 1 (function 0x01) returns processor
+     * <p>CPUID leaf 1 result cache. CPUID leaf 1 (function 0x01) returns processor
      * version information (family, model, stepping) and feature bits (SSE, AVX, etc.).
      * This is called by nearly every method in this class, so caching eliminates
      * ~8 redundant native JNI round-trips per CPU detection cycle.
@@ -158,7 +158,7 @@ public class CPUID {
     static {loadNative();}
 
     /**
-     * Holds the four 32-bit register values (EAX, EBX, ECX, EDX) returned
+     * <p>Holds the four 32-bit register values (EAX, EBX, ECX, EDX) returned
      * by a single CPUID instruction call.
      *
      * <p>For CPUID leaf 1, the EAX register contains:</p>
@@ -172,16 +172,16 @@ public class CPUID {
      * </ul>
      */
     protected static class CPUIDResult {
-        /** EAX register value */
+        /** <p>EAX register value */
         final int EAX;
-        /** EBX register value */
+        /** <p>EBX register value */
         final int EBX;
-        /** ECX register value */
+        /** <p>ECX register value */
         final int ECX;
-        /** EDX register value */
+        /** <p>EDX register value */
         final int EDX;
         /**
-         * Holds the four register values returned by one CPUID instruction.
+         * <p>Holds the four register values returned by one CPUID instruction.
          *
          * @param EAX EAX register value
          * @param EBX EBX register value
@@ -197,7 +197,7 @@ public class CPUID {
     }
 
     /**
-     * Executes a CPUID instruction with the given function number and returns
+     * <p>Executes a CPUID instruction with the given function number and returns
      * the register values.
      *
      * <p>Common CPUID functions:</p>
@@ -218,7 +218,7 @@ public class CPUID {
     private static native CPUIDResult doCPUID(int iFunction);
 
     /**
-     * Get the jbigi version, only available since jbigi version 3
+     * <p>Get the jbigi version, only available since jbigi version 3
      * Caller must catch Throwable
      *
      * @return the version reported by the native jcpuid code
@@ -227,7 +227,7 @@ public class CPUID {
     private native static int nativeJcpuidVersion();
 
     /**
-     * Get the jcpuid version
+     * <p>Get the jcpuid version
      * @return 0 if no jcpuid available, 2 if version not supported
      * @since 0.9.26
      */
@@ -238,13 +238,13 @@ public class CPUID {
     }
 
     /**
-     * Return the jcpuid version
+     * <p>Return the jcpuid version
      * @return 0 if no jcpuid available, 2 if version not supported
      */
     public static int getJcpuidVersion() {return _jcpuidVersion;}
 
     /**
-     * Returns cached CPUID leaf 1 result, performing the native call only once.
+     * <p>Returns cached CPUID leaf 1 result, performing the native call only once.
      * @return the cached leaf 1 result
      */
     private static CPUIDResult getLeaf1() {
@@ -257,7 +257,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the 12-byte CPU vendor ID string from CPUID leaf 0.
+     * <p>Returns the 12-byte CPU vendor ID string from CPUID leaf 0.
      * The string is constructed from EBX:EDX:ECX (in that order).
      *
      * <p>Known vendor strings:</p>
@@ -293,7 +293,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the Base Family ID from CPUID leaf 1, EAX bits 11:8.
+     * <p>Returns the Base Family ID from CPUID leaf 1, EAX bits 11:8.
      *
      * <p><b>WARNING:</b> This is the raw Base Family, NOT the computed family.
      * For AMD CPUs with Base Family == 0xF (15), you must add
@@ -309,7 +309,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the Base Model ID from CPUID leaf 1, EAX bits 7:4.
+     * <p>Returns the Base Model ID from CPUID leaf 1, EAX bits 7:4.
      *
      * <p><b>WARNING:</b> This is the raw Base Model, NOT the computed model.
      * For CPUs with Base Family == 0x6 or 0xF, you must add
@@ -325,7 +325,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the Extended Model ID from CPUID leaf 1, EAX bits 19:16.
+     * <p>Returns the Extended Model ID from CPUID leaf 1, EAX bits 19:16.
      *
      * <p>To compute the actual model for CPUs where Base Family is 6 or 0xF:</p>
      * <pre>
@@ -341,7 +341,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the Type field from CPUID leaf 1, EAX bits 15:12.
+     * <p>Returns the Type field from CPUID leaf 1, EAX bits 15:12.
      *
      * @return the Type field, 0 through 15
      */
@@ -350,7 +350,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the Extended Family ID from CPUID leaf 1, EAX bits 27:20.
+     * <p>Returns the Extended Family ID from CPUID leaf 1, EAX bits 27:20.
      *
      * <p>To compute the actual family when Base Family == 0xF:</p>
      * <pre>
@@ -366,7 +366,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the Stepping ID from CPUID leaf 1, EAX bits 3:0.
+     * <p>Returns the Stepping ID from CPUID leaf 1, EAX bits 3:0.
      *
      * @return the Stepping ID, 0 through 15
      */
@@ -375,7 +375,7 @@ public class CPUID {
     }
 
     /**
-     * Return the EDX feature flags
+     * <p>Return the EDX feature flags
      *
      * @return the raw 32 bit feature flags from CPUID leaf 1, EDX
      */
@@ -384,7 +384,7 @@ public class CPUID {
     }
 
     /**
-     * Return the ECX feature flags
+     * <p>Return the ECX feature flags
      *
      * @return the raw 32 bit feature flags from CPUID leaf 1, ECX
      */
@@ -393,7 +393,7 @@ public class CPUID {
     }
 
     /**
-     * Return the extended ECX feature flags
+     * <p>Return the extended ECX feature flags
      *
      * @return the raw 32 bit feature flags from CPUID leaf 0x80000001, ECX
      */
@@ -403,7 +403,7 @@ public class CPUID {
     }
 
     /**
-     * Return the extended EDX feature flags from CPUID leaf 0x80000001.
+     * <p>Return the extended EDX feature flags from CPUID leaf 0x80000001.
      *
      * @return the raw 32 bit feature flags from CPUID leaf 0x80000001, EDX
      * @since 0.8.7
@@ -414,7 +414,7 @@ public class CPUID {
     }
 
     /**
-     * Return the EBX feature flags from CPUID leaf 7.
+     * <p>Return the EBX feature flags from CPUID leaf 7.
      *
      * @return the raw 32 bit feature flags from CPUID leaf 7, EBX
      * @since 0.9.26
@@ -428,7 +428,7 @@ public class CPUID {
     }
 
     /**
-     * There's almost nothing in here.
+     * <p>There's almost nothing in here.
      *
      * @return the raw 32 bit feature flags from CPUID leaf 7, ECX
      * @since 0.9.26
@@ -442,7 +442,7 @@ public class CPUID {
     }
 
     /**
-     * Returns the CPU brand string from CPUID extended leaves 0x80000002-0x80000004.
+     * <p>Returns the CPU brand string from CPUID extended leaves 0x80000002-0x80000004.
      *
      * <p>This is the most reliable way to identify a specific CPU model. The brand
      * string is a 48-byte ASCII string programmed by AMD/Intel into the CPU.
@@ -478,7 +478,7 @@ public class CPUID {
     }
 
     /**
-     * Extracts up to 4 bytes from a CPUID register into a StringBuilder.
+     * <p>Extracts up to 4 bytes from a CPUID register into a StringBuilder.
      * Stops at the first null byte (CPUID strings are null-terminated).
      *
      * @param reg 32-bit register value (little-endian byte order)
@@ -494,7 +494,7 @@ public class CPUID {
     }
 
     /**
-     * Return a {@link CPUInfo} instance for the current CPU.
+     * <p>Return a {@link CPUInfo} instance for the current CPU.
      *
      * <p>Detects the CPU vendor via CPUID leaf 0, then returns the appropriate
      * implementation:</p>
@@ -524,7 +524,7 @@ public class CPUID {
     }
 
     /**
-     * Print the detected CPU details to stdout, for scripts and diagnostics.
+     * <p>Print the detected CPU details to stdout, for scripts and diagnostics.
      *
      * @param args currently unused; the CPU details come from the native library
      */
@@ -705,7 +705,7 @@ public class CPUID {
     }
 
     /**
-     * Extract a single resource, copy it to a temp location in the file system,
+     * <p>Extract a single resource, copy it to a temp location in the file system,
      * and attempt to load it. If the load succeeds, copy it to the installation
      * directory. Return value reflects only load success - copy will fail silently.
      *
@@ -746,7 +746,7 @@ public class CPUID {
     }
 
     /**
-     * Resource name of the cpuid native library.
+     * <p>Resource name of the cpuid native library.
      *
      * @return non-null
      */
@@ -755,7 +755,7 @@ public class CPUID {
     }
 
     /**
-     * File name prefix of the native library for this OS.
+     * <p>File name prefix of the native library for this OS.
      *
      * @return the prefix, empty if none
      */
@@ -765,7 +765,7 @@ public class CPUID {
     }
 
     /**
-     * 64-bit only, jcpuid is not built for 32-bit platforms
+     * <p>64-bit only, jcpuid is not built for 32-bit platforms
      *
      * @return the platform-specific library name, e.g. jcpuid-x86_64-linux
      */
@@ -781,7 +781,7 @@ public class CPUID {
     }
 
     /**
-     * File name suffix of the native library for this OS.
+     * <p>File name suffix of the native library for this OS.
      *
      * @return the suffix, empty if none
      */

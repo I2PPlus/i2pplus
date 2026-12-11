@@ -8,7 +8,7 @@ import net.i2p.util.HexDump;
 import org.junit.Test;
 
 /**
- * Differential test for {@link LogsHelper#applyRewrites(String, String[][])}: the table-driven
+ * <p>Differential test for {@link LogsHelper#applyRewrites(String, String[][])}: the table-driven
  * rewrite has to reproduce the {@code String.replace} chains it replaced exactly, order included,
  * because the console renders the result to the user.
  *
@@ -17,7 +17,7 @@ import org.junit.Test;
  */
 public class LogsHelperRewritesTest {
 
-    /** Representative escaped log lines: levels, thread columns, arrows, ticks, stack frames. */
+    /** <p>Representative escaped log lines: levels, thread columns, arrows, ticks, stack frames. */
     private static final String[] LINES = {
         "",
         "2024-01-02 03:04:05.678 INFO  | net.i2p.router.transport.Foo: message text",
@@ -48,7 +48,7 @@ public class LogsHelperRewritesTest {
     };
 
     /**
-     * {@code String.repeat} is Java 11 and this module compiles at release 8.
+     * <p>{@code String.repeat} is Java 11 and this module compiles at release 8.
      *
      * @param s the string to repeat
      * @param n how many copies
@@ -61,7 +61,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * {@code formatMessages} rewrites A: escaped entities through the yes/no tick.
+     * <p>{@code formatMessages} rewrites A: escaped entities through the yes/no tick.
      *
      * @param msg the log message to rewrite, with its HTML entities still escaped
      * @return the message after group A's replacements, applied in the original order
@@ -95,7 +95,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * {@code formatMessages} rewrites B: the un-ticking of "=true" / "=false" and IRC labels.
+     * <p>{@code formatMessages} rewrites B: the un-ticking of "=true" / "=false" and IRC labels.
      *
      * @param msg the message already rewritten by group A
      * @return the message after group B's replacements, ending with the bullet separator
@@ -113,7 +113,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * {@code formatMessages} rewrites C: markup stripping, the ellipsis, and the double bracket.
+     * <p>{@code formatMessages} rewrites C: markup stripping, the ellipsis, and the double bracket.
      *
      * @param msg the message already rewritten by groups A and B
      * @return the message after group C's replacements, with the inline markup removed
@@ -131,7 +131,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * {@code getServiceLogs} rewrites: the wrapper-log column fixups, in their original order.
+     * <p>{@code getServiceLogs} rewrites: the wrapper-log column fixups, in their original order.
      *
      * @param str one wrapper-log line, as read from the wrapper log file
      * @return the line with its level column and thread-name padding corrected
@@ -160,7 +160,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * The message rewrite tables are private, so drive them through the shared engine.
+     * <p>The message rewrite tables are private, so drive them through the shared engine.
      *
      * @param msg the log message to rewrite
      * @return the message after rewrite groups A, B and C, applied in that order
@@ -172,7 +172,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * Reads a private rewrite table or pattern reflectively so the test cannot
+     * <p>Reads a private rewrite table or pattern reflectively so the test cannot
      * drift from the source.
      *
      * @param name the {@code LogsHelper} field to read, e.g. {@code MSG_REWRITES_A}
@@ -183,7 +183,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * Fetches a static {@code LogsHelper} field without recompiling against it, so a
+     * <p>Fetches a static {@code LogsHelper} field without recompiling against it, so a
      * renamed or retyped field fails here with a named assertion instead of a cast error.
      *
      * @param name the field's simple name, e.g. {@code LOG_HUTD}
@@ -200,7 +200,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * The four hoisted anchor-strip patterns must match the old inline regexes exactly; a
+     * <p>The four hoisted anchor-strip patterns must match the old inline regexes exactly; a
      * hand-edited pattern here would silently change rendered log lines.
      */
     @Test
@@ -212,7 +212,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * The seven wrapper-log patterns must match the old inline regexes exactly; a narrowed
+     * <p>The seven wrapper-log patterns must match the old inline regexes exactly; a narrowed
      * pattern would stop rewriting a log line that used to be rewritten.
      */
     @Test
@@ -228,7 +228,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * The wrapper-log pattern for a name, as declared before the hoisting.
+     * <p>The wrapper-log pattern for a name, as declared before the hoisting.
      *
      * @param name one of the {@code LOG_*} wrapper-log field names; anything else
      *             falls through to the queue pattern, as in the original switch
@@ -246,7 +246,7 @@ public class LogsHelperRewritesTest {
         }
     }
 
-    /** The message rewrite chain must match the pre-optimization chain line for line. */
+    /** <p>The message rewrite chain must match the pre-optimization chain line for line. */
     @Test
     public void testMessageRewritesMatchReference() {
         for (String line : LINES) {
@@ -255,7 +255,7 @@ public class LogsHelperRewritesTest {
         }
     }
 
-    /** The wrapper-log rewrite chain must match too, including the "| ERR  |" ordering trap. */
+    /** <p>The wrapper-log rewrite chain must match too, including the "| ERR  |" ordering trap. */
     @Test
     public void testWrapperRewritesMatchReference() {
         String[] wrappers = {
@@ -273,6 +273,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
+     * <p>
      * The two guarded regex passes must be no-ops when their necessary precondition is absent, so
      * skipping them cannot change a line that has no double bracket or no newline.
      */
@@ -290,7 +291,7 @@ public class LogsHelperRewritesTest {
         }
     }
 
-    /** The patterns must also be no-ops on every line that does hit their precondition. */
+    /** <p>The patterns must also be no-ops on every line that does hit their precondition. */
     @Test
     public void testGuardedPassesStillApplyWhenPreconditionPresent() {
         Pattern bracketCleanup = Pattern.compile("\\[\\[(&#10004;|&#10008;)\\]\\]");
@@ -305,7 +306,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * The thread column as the page renders it: the rewrite chain that
+     * <p>The thread column as the page renders it: the rewrite chain that
      * {@code formatMessages} applies, then the padding pass, with every entity
      * counted as the single character the browser draws for it.
      *
@@ -321,7 +322,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * Every form of the thread column renders at the 12 characters the formatter
+     * <p>Every form of the thread column renders at the 12 characters the formatter
      * wrote: padded, truncated to the tail, and the forms the rewrite tables
      * lengthen by a space or by widening the name. HTML collapses a plain space,
      * so a column padded with spaces is short on the page until the padding pass
@@ -349,7 +350,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * A truncated thread column is the one column the server hands to the page a
+     * <p>A truncated thread column is the one column the server hands to the page a
      * cell short: the formatter writes a two-character marker plus a 10-character
      * tail, and the tail rewrite folds the marker and the tail's leading dot into
      * a single ellipsis. The page pass in refreshLogs.js restores the cell; this
@@ -367,7 +368,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * The widths the console assumes for the two framed columns have to be the
+     * <p>The widths the console assumes for the two framed columns have to be the
      * widths the formatter actually writes, or the page pass that renders the
      * truncation marker looks at the wrong offsets.
      *
@@ -381,7 +382,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * Reads a private int constant reflectively so the check above cannot drift.
+     * <p>Reads a private int constant reflectively so the check above cannot drift.
      *
      * @param cls the class holding the constant
      * @param name the field's name
@@ -395,7 +396,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * A truncated class column keeps the last 14 characters of the name behind
+     * <p>A truncated class column keeps the last 14 characters of the name behind
      * the two-character marker, so the column stays 16 wide on the page.
      */
     @Test
@@ -410,7 +411,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * Nothing in the server's chain touches a ".." in the message body - a path,
+     * <p>Nothing in the server's chain touches a ".." in the message body - a path,
      * an elided quote - because the only ellipsis rewrite there needs three
      * consecutive dots. Rendering the formatter's marker as an ellipsis is the
      * page pass in refreshLogs.js, which locates it by the column framing.
@@ -423,7 +424,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * A line whose only bracket sits in the message body is unchanged where it
+     * <p>A line whose only bracket sits in the message body is unchanged where it
      * matters: the pass writes &nbsp; for a space in it, and that renders as the
      * space that was there.
      */
@@ -434,7 +435,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * A hex dump's lines are padded, and round-trip back to exactly what
+     * <p>A hex dump's lines are padded, and round-trip back to exactly what
      * {@link HexDump} wrote once &nbsp; is read back as a space. The padding is
      * what keeps the ASCII column in one column on the page; HTML collapses a
      * run of plain spaces, and the dump reads ragged.
@@ -450,7 +451,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * The last line of a dump is short and padded out to the full width, which
+     * <p>The last line of a dump is short and padded out to the full width, which
      * is the line that reads ragged: "58" followed by the ASCII column, with
      * nothing between them once the spaces collapse.
      */
@@ -463,7 +464,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * Only dump lines are touched. A message with ordinary spacing, and a line
+     * <p>Only dump lines are touched. A message with ordinary spacing, and a line
      * that starts with eight hex digits without being a dump, come back
      * unchanged - the pass must not reflow the log it is handed.
      */
@@ -476,7 +477,7 @@ public class LogsHelperRewritesTest {
     }
 
     /**
-     * An ASCII column holding a pipe - a 0x7c byte renders as "|D.|" - is still
+     * <p>An ASCII column holding a pipe - a 0x7c byte renders as "|D.|" - is still
      * one line, so the pattern has to end at the last pipe, not the first.
      */
     @Test

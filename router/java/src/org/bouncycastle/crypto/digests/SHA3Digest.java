@@ -4,6 +4,7 @@ package org.bouncycastle.crypto.digests;
 import org.bouncycastle.crypto.CryptoServicePurpose;
 
 /**
+ * <p>
  * Implementation of SHA-3 based on following KeccakNISTInterface.c from <a href="https://keccak.team/">keccak.team</a>
  * <p>
  * Following the naming conventions used in the C source code to enable easy review of the implementation.
@@ -12,7 +13,7 @@ public class SHA3Digest
     extends KeccakDigest
 {
     /**
-     * Rejects a bit length that is not a multiple of 8.
+     * <p>Rejects a bit length that is not a multiple of 8.
      *
      * @param bitLength the length to check
      * @return the length, if valid
@@ -32,7 +33,7 @@ public class SHA3Digest
     }
 
     /**
-     * SHA3Digest.
+     * <p>SHA3Digest.
      */
     public SHA3Digest()
     {
@@ -40,7 +41,7 @@ public class SHA3Digest
     }
 
     /**
-     * SHA3Digest.
+     * <p>SHA3Digest.
      *
      * @param purpose the intended use of this digest, carried to the crypto
      *                services registrar when the digest is registered
@@ -51,7 +52,7 @@ public class SHA3Digest
     }
 
     /**
-     * SHA3Digest.
+     * <p>SHA3Digest.
      *
      * @param bitLength the digest size in bits, one of 224, 256, 384 or 512
      */
@@ -61,7 +62,7 @@ public class SHA3Digest
     }
 
     /**
-     * SHA3Digest.
+     * <p>SHA3Digest.
      *
      * @param bitLength the digest size in bits, one of 224, 256, 384 or 512
      * @param purpose the intended use of this digest, carried to the crypto
@@ -73,7 +74,7 @@ public class SHA3Digest
     }
 
     /**
-     * SHA3Digest.
+     * <p>SHA3Digest.
      *
      * @param source the digest to copy the sponge state from, so a partially
      *               absorbed message can be continued in the new instance
@@ -84,7 +85,7 @@ public class SHA3Digest
     }
 
     /**
-     * Names the digest by family and output size, e.g. "SHA3-256".
+     * <p>Names the digest by family and output size, e.g. "SHA3-256".
      */
     public String getAlgorithmName()
     {
@@ -92,7 +93,7 @@ public class SHA3Digest
     }
 
     /**
-     * Pad the sponge and squeeze out the digest.
+     * <p>Pad the sponge and squeeze out the digest.
      */
     public int doFinal(byte[] out, int outOff)
     {
@@ -105,7 +106,7 @@ public class SHA3Digest
      * TODO Possible API change to support partial-byte suffixes.
      */
     /**
-     * Pad and squeeze out the digest for a message ending mid-byte.
+     * <p>Pad and squeeze out the digest for a message ending mid-byte.
      */
     protected int doFinal(byte[] out, int outOff, byte partialByte, int partialBits)
     {

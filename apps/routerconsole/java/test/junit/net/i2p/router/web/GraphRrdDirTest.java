@@ -15,7 +15,7 @@ import org.junit.rules.TemporaryFolder;
 import net.i2p.I2PAppContext;
 
 /**
- * Where the graphs' round-robin databases are looked for. The writer put them under
+ * <p>Where the graphs' round-robin databases are looked for. The writer put them under
  * the cache directory while the two sweeps - the one deleting the databases of rates
  * no longer configured, the one deleting them all when the graphs are turned off -
  * still looked under the router directory, so neither ever found a file and the
@@ -29,16 +29,16 @@ import net.i2p.I2PAppContext;
 public class GraphRrdDirTest {
 
     /**
-     * Runs the database-directory cases; it holds no state.
+     * <p>Runs the database-directory cases; it holds no state.
      */
     public GraphRrdDirTest() {}
 
-    /** A data directory to build contexts over. */
+    /** <p>A data directory to build contexts over. */
     @Rule
     public final TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * The databases are under the cache directory, not loose under the router
+     * <p>The databases are under the cache directory, not loose under the router
      * directory where the sweeps used to look.
      */
     @Test
@@ -51,7 +51,7 @@ public class GraphRrdDirTest {
     }
 
     /**
-     * A configured cache directory moves the databases with it, so the sweeps follow
+     * <p>A configured cache directory moves the databases with it, so the sweeps follow
      * an operator who puts the regenerable files on their own filesystem.
      *
      * @throws IOException if a scratch folder cannot be created
@@ -66,7 +66,7 @@ public class GraphRrdDirTest {
     }
 
     /**
-     * The cache directory exists before the first database is written: the writer
+     * <p>The cache directory exists before the first database is written: the writer
      * creates the directory only when its file is missing, and the sweeps list it
      * without creating it, so a directory that is not there reads as "nothing to
      * delete".
@@ -79,7 +79,7 @@ public class GraphRrdDirTest {
     }
 
     /**
-     * A context over the scratch folder, with the logger pointed at a file that does
+     * <p>A context over the scratch folder, with the logger pointed at a file that does
      * not exist so no log is written next to the fixtures.
      *
      * @param extra additional properties, may be null

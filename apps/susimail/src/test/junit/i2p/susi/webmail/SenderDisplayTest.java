@@ -10,7 +10,7 @@ import i2p.susi.util.MemoryBuffer;
 import org.junit.Test;
 
 /**
- * Pins what the mailbox shows for text the correspondent wrote.
+ * <p>Pins what the mailbox shows for text the correspondent wrote.
  *
  * <p>The list rows, the attachment labels and the compose form escape HTML in
  * mail-supplied text, which stops markup but says nothing about characters that
@@ -30,14 +30,14 @@ import org.junit.Test;
 public class SenderDisplayTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public SenderDisplayTest() {}
 
     /**
-     * The defect: a bidi override in the middle of a name reverses what is rendered,
+     * <p>The defect: a bidi override in the middle of a name reverses what is rendered,
      * and the escaper leaves it alone because it is not markup.
      */
     @Test
@@ -49,7 +49,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * The characters that take up no width at all: zero-width space and joiners, the
+     * <p>The characters that take up no width at all: zero-width space and joiners, the
      * word joiner and invisible operators, and the byte-order mark.
      */
     @Test
@@ -63,7 +63,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * A combining mark is the word, not a hidden character. Text sent in the
+     * <p>A combining mark is the word, not a hidden character. Text sent in the
      * decomposed form - the usual case from macOS - is a base letter plus its mark,
      * and stripping that range rewrote the sender and the subject, handed the
      * mangled form back into the reply header, and saved it into the draft. The mark
@@ -76,7 +76,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * Text that is simply not ASCII is left alone: precomposed accents, CJK and the
+     * <p>Text that is simply not ASCII is left alone: precomposed accents, CJK and the
      * scripts that reach the mailbox every day survive untouched.
      */
     @Test
@@ -88,7 +88,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * A null stays null so the callers that already pass one keep working, and text
+     * <p>A null stays null so the callers that already pass one keep working, and text
      * with nothing to remove comes back as it went in.
      */
     @Test
@@ -99,7 +99,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * The filter runs before the escaper, which is the order the labels use: the
+     * <p>The filter runs before the escaper, which is the order the labels use: the
      * invisible character is gone and the markup is still escaped.
      */
     @Test
@@ -109,7 +109,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * The defect end to end: a header line as it arrives from the server, parsed the
+     * <p>The defect end to end: a header line as it arrives from the server, parsed the
      * way the list page reads it.
      *
      * @throws IOException on a buffer error in the fixture
@@ -128,7 +128,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * The same path on a name and a subject sent in the decomposed form, which is
+     * <p>The same path on a name and a subject sent in the decomposed form, which is
      * what macOS and many mobile keyboards produce: the mark is part of the word, and
      * it used to be stripped out of the strings the reply header and any saved draft
      * are built from, so "Renée" arrived, rendered as "Renee", and went back out that
@@ -149,7 +149,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * A message parsed from the header lines as they arrive from the server.
+     * <p>A message parsed from the header lines as they arrive from the server.
      *
      * @param raw the header lines, terminated by a blank line
      * @return the parsed message, never null
@@ -168,7 +168,7 @@ public class SenderDisplayTest {
     }
 
     /**
-     * Whether any character in the invisible or directional ranges survives in text.
+     * <p>Whether any character in the invisible or directional ranges survives in text.
      * Combining marks are not one of them - they are the word, and they are expected
      * to survive.
      *

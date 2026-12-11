@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the sampling cadence for the two choke-depth stats in
+ * <p>Tests the sampling cadence for the two choke-depth stats in
  * {@link Connection#packetSendChoke(long)}:
  * {@link Connection#shouldSampleChokeSizeBegin(int)} and
  * {@link Connection#shouldSampleChokeSizeEnd(int)}.
@@ -26,7 +26,7 @@ public class ConnectionChokeSizeSamplingTest {
 
     private static final int PERIOD = 16;
 
-    /** A first block must be recordable, or the stat is dead again. */
+    /** <p>A first block must be recordable, or the stat is dead again. */
     @Test
     public void testBeginSamplesOnceCounterReachesPeriod() {
         for (int i = 1; i < PERIOD; i++) {
@@ -38,7 +38,7 @@ public class ConnectionChokeSizeSamplingTest {
     }
 
     /**
-     * The regression that mattered: counter 1 is the only counter reachable
+     * <p>The regression that mattered: counter 1 is the only counter reachable
      * while {@code !started} on the first iteration, and the old mask rejected
      * it. Period-based sampling must not reintroduce "never emits".
      */
@@ -54,7 +54,7 @@ public class ConnectionChokeSizeSamplingTest {
         assertTrue("chokeSizeBegin must become emit-able", emitted);
     }
 
-    /** A successful release follows the same cadence. */
+    /** <p>A successful release follows the same cadence. */
     @Test
     public void testEndSamplesOnceCounterReachesPeriod() {
         for (int i = 1; i < PERIOD; i++) {
@@ -64,7 +64,7 @@ public class ConnectionChokeSizeSamplingTest {
     }
 
     /**
-     * A zero or negative counter never reaches the period, so a stat value of
+     * <p>A zero or negative counter never reaches the period, so a stat value of
      * zero outstanding messages can never be mistaken for a real observation.
      */
     @Test
@@ -76,7 +76,7 @@ public class ConnectionChokeSizeSamplingTest {
     }
 
     /**
-     * The counter is reset to zero by the caller after an emit, so the cadence
+     * <p>The counter is reset to zero by the caller after an emit, so the cadence
      * must be periodic rather than one-shot at some absolute counter value.
      */
     @Test
@@ -93,7 +93,7 @@ public class ConnectionChokeSizeSamplingTest {
     }
 
     /**
-     * Over a long idle-free run the emit rate must stay bounded — the whole
+     * <p>Over a long idle-free run the emit rate must stay bounded — the whole
      * point of the period is to keep Rate lock traffic off the send path.
      */
     @Test

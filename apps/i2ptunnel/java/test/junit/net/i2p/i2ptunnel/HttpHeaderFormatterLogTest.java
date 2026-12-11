@@ -14,7 +14,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Unit tests for the log form of the HTTP header dump. The wire form names the
+ * <p>Unit tests for the log form of the HTTP header dump. The wire form names the
  * client destination three times, once as a 500 character base64 blob, and a
  * tracker request repeats it again in the query string, so the log form keeps
  * the base32 head and cuts everything else. The header pairs come first and the
@@ -26,16 +26,16 @@ import org.junit.Test;
 public class HttpHeaderFormatterLogTest {
 
     /**
-     * Builds header maps per case and holds nothing of its own.
+     * <p>Builds header maps per case and holds nothing of its own.
      */
     public HttpHeaderFormatterLogTest() {
     }
 
-    /** The client destination in the form the log viewer links. */
+    /** <p>The client destination in the form the log viewer links. */
     private static final String B32 =
         "cznm7wm6wnr6uivj5aemqn4x3jr7ztd7kxaq34gkw7i7bbahulza.b32.i2p";
 
-    /** The client destination in the 500 character base64 form the wire carries. */
+    /** <p>The client destination in the 500 character base64 form the wire carries. */
     private static final String B64 =
         "SnfiX2SaPn7ZHvl0Dc2s-EzYyZfskMZlnBVhSopkOW5Kd-JfZJo-ftke-XQNzaz4TNjJl-yQxmWcFWFK" +
         "imQ5bkp34l9kmj5-2R75dA3NrPhM2MmX7JDGZZwVYUqKZDluSnfiX2SaPn7ZHvl0Dc2s-EzYyZfskMZl" +
@@ -43,7 +43,7 @@ public class HttpHeaderFormatterLogTest {
         "7JDGZZwVYUqKZDluSnfiX2SaPn7ZHvl0Dc2s-EzYyZfskMZlnBVhSopkOW5Kd-JfZJo-ftke-XQNzaz4";
 
     /**
-     * The wire form names the client destination three times; the log form keeps
+     * <p>The wire form names the client destination three times; the log form keeps
      * only the base32 head the console links.
      */
     @Test
@@ -61,7 +61,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A tracker request carries the whole destination in the query string. The
+     * <p>A tracker request carries the whole destination in the query string. The
      * method, the path and the protocol version are what a reader needs.
      */
     @Test
@@ -73,7 +73,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A request inside the budget is passed through untouched, query included.
+     * <p>A request inside the budget is passed through untouched, query included.
      */
     @Test
     public void testShortRequestPassesThrough() {
@@ -82,7 +82,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A value with no query to cut is still cut, and the hidden length is
+     * <p>A value with no query to cut is still cut, and the hidden length is
      * reported so the reader knows what was left out.
      */
     @Test
@@ -96,7 +96,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A base32 destination is cut to the eight characters the log viewer links,
+     * <p>A base32 destination is cut to the eight characters the log viewer links,
      * and a missing one is named rather than printed blank.
      */
     @Test
@@ -107,7 +107,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * The same header sent twice is one pair, so a repeat cannot bury the
+     * <p>The same header sent twice is one pair, so a repeat cannot bury the
      * request the line is about.
      */
     @Test
@@ -119,7 +119,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A header sent with nothing after the colon reports nothing. Measured on
+     * <p>A header sent with nothing after the colon reports nothing. Measured on
      * 2026-11-26 over 6,481 HTTP server request dumps: 1,375 of the 2,800
      * Accept-Encoding lines were empty, each one a line that says nothing.
      */
@@ -133,7 +133,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * The pair every browser sends identically is dropped; a pair that varies is
+     * <p>The pair every browser sends identically is dropped; a pair that varies is
      * kept, because the variation is the finding.
      */
     @Test
@@ -147,7 +147,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * Short pairs share a continuation line, and the request line follows them
+     * <p>Short pairs share a continuation line, and the request line follows them
      * on one of its own, so a three-header request costs two lines rather than
      * four.
      */
@@ -162,7 +162,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * Packing never runs a continuation line past the budget: a pair that will
+     * <p>Packing never runs a continuation line past the budget: a pair that will
      * not fit starts a new line, and the dump still needs fewer lines than it
      * has pairs.
      */
@@ -185,7 +185,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * The request the router actually serves: who is asking on one line, what
+     * <p>The request the router actually serves: who is asking on one line, what
      * for on the next, with the authority the client sent folded into the
      * request target instead of repeated beside it.
      */
@@ -203,7 +203,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * The tunnel serves plain HTTP, so a folded target invents no scheme. An
+     * <p>The tunnel serves plain HTTP, so a folded target invents no scheme. An
      * absolute-form target keeps what the client wrote: an http:// is the
      * assumed default and is dropped, an https:// is a fact about the request
      * and stays. Either way the Host pair is a repeat of the target and goes.
@@ -218,7 +218,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A Host that is not a plain authority - a bracketed IPv6 literal, or junk
+     * <p>A Host that is not a plain authority - a bracketed IPv6 literal, or junk
      * someone put there - is not moved into the request line, where it would
      * read as the host the request was for. It stays a pair, cut like any other
      * over-long value, and the request line is left as the client wrote it.
@@ -232,7 +232,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A request line with no query to cut is still cut, so the authority folded
+     * <p>A request line with no query to cut is still cut, so the authority folded
      * into it cannot push the emitted line past the budget.
      */
     @Test
@@ -248,7 +248,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A request line with no target, or one that is not a path, is left alone -
+     * <p>A request line with no target, or one that is not a path, is left alone -
      * there is nothing to fold an authority into.
      */
     @Test
@@ -263,7 +263,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A request block a proxy rebuilt for its destination dumps the same way a
+     * <p>A request block a proxy rebuilt for its destination dumps the same way a
      * header map does: the request line last with the authority in its target,
      * the Host pair dropped as a repeat of it, and the boilerplate the tunnel
      * adds left out.
@@ -280,7 +280,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A block with no headers at all still reports its request line, and an
+     * <p>A block with no headers at all still reports its request line, and an
      * empty or missing block reports nothing rather than a blank line.
      */
     @Test
@@ -292,7 +292,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * A distinct value of a fixed length, so the packing arithmetic is stable.
+     * <p>A distinct value of a fixed length, so the packing arithmetic is stable.
      *
      * @param i the index to vary the value by
      * @return a 20 character value
@@ -305,7 +305,7 @@ public class HttpHeaderFormatterLogTest {
     }
 
     /**
-     * The log dump for a single Host header and a request line, the shape most
+     * <p>The log dump for a single Host header and a request line, the shape most
      * of these cases need.
      *
      * @param host the Host value, or null to send no Host at all

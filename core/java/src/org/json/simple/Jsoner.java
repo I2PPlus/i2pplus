@@ -22,62 +22,62 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Set;
 
-/** Jsoner provides JSON utilities for escaping strings to be JSON compatible, thread safe parsing (RFC 4627) JSON
+/** <p>Jsoner provides JSON utilities for escaping strings to be JSON compatible, thread safe parsing (RFC 4627) JSON
  * strings, and serializing data to strings in JSON format.
  * @since 2.0.0 */
 public class Jsoner {
-    /** Flags to tweak the behavior of the primary deserialization method. */
+    /** <p>Flags to tweak the behavior of the primary deserialization method. */
     private static enum DeserializationOptions {
-        /** Whether multiple JSON values can be deserialized as a root element. */
+        /** <p>Whether multiple JSON values can be deserialized as a root element. */
         ALLOW_CONCATENATED_JSON_VALUES,
-        /** Whether a JsonArray can be deserialized as a root element. */
+        /** <p>Whether a JsonArray can be deserialized as a root element. */
         ALLOW_JSON_ARRAYS,
-        /** Whether a boolean, null, Number, or String can be deserialized as a root element. */
+        /** <p>Whether a boolean, null, Number, or String can be deserialized as a root element. */
         ALLOW_JSON_DATA,
-        /** Whether a JsonObject can be deserialized as a root element. */
+        /** <p>Whether a JsonObject can be deserialized as a root element. */
         ALLOW_JSON_OBJECTS;
     }
 
-    /** Flags to tweak the behavior of the primary serialization method. */
+    /** <p>Flags to tweak the behavior of the primary serialization method. */
     private static enum SerializationOptions {
-        /** Instead of aborting serialization on non-JSON values that are Enums it will continue serialization with the
+        /** <p>Instead of aborting serialization on non-JSON values that are Enums it will continue serialization with the
          * Enums' "${PACKAGE}.${DECLARING_CLASS}.${NAME}".
          * @see Enum
          * @deprecated 2.3.0 the enum should implement Jsonable instead. */
         @Deprecated
         ALLOW_FULLY_QUALIFIED_ENUMERATIONS,
-        /** Instead of aborting serialization on non-JSON values it will continue serialization by serializing the
+        /** <p>Instead of aborting serialization on non-JSON values it will continue serialization by serializing the
          * non-JSON value directly into the now invalid JSON. Be mindful that invalid JSON will not successfully
          * deserialize. */
         ALLOW_INVALIDS,
-        /** Instead of aborting serialization on non-JSON values that implement Jsonable it will continue serialization
+        /** <p>Instead of aborting serialization on non-JSON values that implement Jsonable it will continue serialization
          * by deferring serialization to the Jsonable.
          * @see Jsonable */
         ALLOW_JSONABLES;
     }
 
-    /** The possible States of a JSON deserializer. */
+    /** <p>The possible States of a JSON deserializer. */
     private static enum States {
-        /** Post-parsing state. */
+        /** <p>Post-parsing state. */
         DONE,
-        /** Pre-parsing state. */
+        /** <p>Pre-parsing state. */
         INITIAL,
-        /** Parsing error, ParsingException should be thrown. */
+        /** <p>Parsing error, ParsingException should be thrown. */
         PARSED_ERROR,
-        /** State while reading an array. */
+        /** <p>State while reading an array. */
         PARSING_ARRAY,
-        /** Parsing a key-value pair inside of an object. */
+        /** <p>Parsing a key-value pair inside of an object. */
         PARSING_ENTRY,
-        /** State while reading an object. */
+        /** <p>State while reading an object. */
         PARSING_OBJECT;
     }
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private Jsoner() {
         /* Keeping it classy. */
     }
 
-    /** Deserializes a readable stream according to the RFC 4627 JSON specification.
+    /** <p>Deserializes a readable stream according to the RFC 4627 JSON specification.
      * @param readableDeserializable representing content to be deserialized as JSON.
      * @return either a boolean, null, Number, String, JsonObject, or JsonArray that best represents the deserializable.
      * @throws DeserializationException if an unexpected token is encountered in the deserializable. To recover from a
@@ -88,7 +88,7 @@ public class Jsoner {
         return Jsoner.deserialize(readableDeserializable, EnumSet.of(DeserializationOptions.ALLOW_JSON_ARRAYS, DeserializationOptions.ALLOW_JSON_OBJECTS, DeserializationOptions.ALLOW_JSON_DATA)).get(0);
     }
 
-    /** Deserialize a stream with all deserialized JSON values are wrapped in a JsonArray.
+    /** <p>Deserialize a stream with all deserialized JSON values are wrapped in a JsonArray.
      * @param deserializable representing content to be deserialized as JSON.
      * @param flags representing the allowances and restrictions on deserialization.
      * @return the allowable object best represented by the deserializable.
@@ -237,7 +237,7 @@ public class Jsoner {
         return new JsonArray(valueStack);
     }
 
-    /** A convenience method that assumes a StringReader to deserialize a string.
+    /** <p>A convenience method that assumes a StringReader to deserialize a string.
      * @param deserializable representing content to be deserialized as JSON.
      * @return either a boolean, null, Number, String, JsonObject, or JsonArray that best represents the deserializable.
      * @throws DeserializationException if an unexpected token is encountered in the deserializable. To recover from a
@@ -264,7 +264,7 @@ public class Jsoner {
         return returnable;
     }
 
-    /** A convenience method that assumes a JsonArray must be deserialized.
+    /** <p>A convenience method that assumes a JsonArray must be deserialized.
      * @param deserializable representing content to be deserializable as a JsonArray.
      * @param defaultValue representing what would be returned if deserializable isn't a JsonArray or an IOException,
      *                     NullPointerException, or DeserializationException occurs during deserialization.
@@ -289,7 +289,7 @@ public class Jsoner {
         return returnable;
     }
 
-    /** A convenience method that assumes a JsonObject must be deserialized.
+    /** <p>A convenience method that assumes a JsonObject must be deserialized.
      * @param deserializable representing content to be deserializable as a JsonObject.
      * @param defaultValue representing what would be returned if deserializable isn't a JsonObject or an IOException,
      *                     NullPointerException, or DeserializationException occurs during deserialization.
@@ -314,7 +314,7 @@ public class Jsoner {
         return returnable;
     }
 
-    /** A convenience method that assumes multiple RFC 4627 JSON values (except numbers) have been concatenated together
+    /** <p>A convenience method that assumes multiple RFC 4627 JSON values (except numbers) have been concatenated together
      * for deserilization which will be collectively returned in a JsonArray wrapper.
      * There may be numbers included, they just must not be concatenated together as it is prone to
      * NumberFormatExceptions (thus causing a DeserializationException) or the numbers no longer represent their
@@ -340,7 +340,7 @@ public class Jsoner {
         return Jsoner.deserialize(deserializable, EnumSet.of(DeserializationOptions.ALLOW_JSON_ARRAYS, DeserializationOptions.ALLOW_JSON_OBJECTS, DeserializationOptions.ALLOW_JSON_DATA, DeserializationOptions.ALLOW_CONCATENATED_JSON_VALUES));
     }
 
-    /** Escapes potentially confusing or important characters in the String provided.
+    /** <p>Escapes potentially confusing or important characters in the String provided.
      * @param escapable an unescaped string.
      * @return an escaped string for usage in JSON; An escaped string is one that has escaped all of the quotes ("),
      *         backslashes (\), return character (\r), new line character (\n), tab character (\t),
@@ -388,7 +388,7 @@ public class Jsoner {
         return builder.toString();
     }
 
-    /** Processes the lexer's reader for the next token.
+    /** <p>Processes the lexer's reader for the next token.
      * @param lexer represents a text processor being used in the deserialization process.
      * @return a token representing a meaningful element encountered by the lexer.
      * @throws DeserializationException if an unexpected character is encountered while processing the text. */
@@ -407,7 +407,7 @@ public class Jsoner {
         return returnable;
     }
 
-    /** Creates a new JsonKey that wraps the given string and value. This function should NOT be
+    /** <p>Creates a new JsonKey that wraps the given string and value. This function should NOT be
      * used in favor of existing constants and enumerations to make code easier to maintain.
      * @param key represents the JsonKey as a String.
      * @param value represents the value the JsonKey uses.
@@ -426,7 +426,7 @@ public class Jsoner {
         };
     }
 
-    /** Used for state transitions while deserializing.
+    /** <p>Used for state transitions while deserializing.
      * @param stateStack represents the deserialization states saved for future processing.
      * @return a state for deserialization context so it knows how to consume the next token. */
     private static States popNextState(final LinkedList<States> stateStack) {
@@ -437,7 +437,7 @@ public class Jsoner {
         }
     }
 
-    /** Formats the JSON string to be more easily human readable using tabs for indentation.
+    /** <p>Formats the JSON string to be more easily human readable using tabs for indentation.
      * @param printable representing a JSON formatted string with out extraneous characters, like one returned from
      *                  Jsoner#serialize(Object).
      * @return printable except it will have '\n' then '\t' characters inserted after '[', '{', ',' and before ']' '}'
@@ -446,7 +446,7 @@ public class Jsoner {
         return Jsoner.prettyPrint(printable, "\t");
     }
 
-    /** Formats the JSON string to be more easily human readable using an arbitrary amount of spaces for indentation.
+    /** <p>Formats the JSON string to be more easily human readable using an arbitrary amount of spaces for indentation.
      * @param printable representing a JSON formatted string with out extraneous characters, like one returned from
      *                  Jsoner#serialize(Object).
      * @param spaces representing the amount of spaces to use for indentation. Must be between 2 and 10.
@@ -466,7 +466,7 @@ public class Jsoner {
         return Jsoner.prettyPrint(printable, indentation.toString());
     }
 
-    /** Makes the JSON string more easily human readable using indentation of the caller's choice.
+    /** <p>Makes the JSON string more easily human readable using indentation of the caller's choice.
      * @param printable representing a JSON formatted string with out extraneous characters, like one returned from
      *                  Jsoner#serialize(Object).
      * @param indentation representing the indentation used to format the JSON string.
@@ -525,7 +525,7 @@ public class Jsoner {
         return returnable.toString();
     }
 
-    /** A convenience method that assumes a StringWriter.
+    /** <p>A convenience method that assumes a StringWriter.
      * @param jsonSerializable represents the object that should be serialized as a string in JSON format.
      * @return a string, in JSON format, that represents the object provided.
      * @throws IllegalArgumentException if the jsonSerializable isn't serializable in JSON.
@@ -541,7 +541,7 @@ public class Jsoner {
         return writableDestination.toString();
     }
 
-    /** Serializes values according to the RFC 4627 JSON specification. It will also trust the serialization provided by
+    /** <p>Serializes values according to the RFC 4627 JSON specification. It will also trust the serialization provided by
      * any Jsonables it serializes and serializes Enums that don't implement Jsonable as a string of their fully
      * qualified name.
      * @param jsonSerializable represents the object that should be serialized in JSON format.
@@ -552,7 +552,7 @@ public class Jsoner {
         Jsoner.serialize(jsonSerializable, writableDestination, EnumSet.of(SerializationOptions.ALLOW_JSONABLES, SerializationOptions.ALLOW_FULLY_QUALIFIED_ENUMERATIONS));
     }
 
-	/** Serialize values to JSON and write them to the provided writer based on behavior flags.
+	/** <p>Serialize values to JSON and write them to the provided writer based on behavior flags.
 	 * @param jsonSerializable represents the object that should be serialized to a string in JSON format.
 	 * @param writableDestination represents where the resulting JSON text is written to.
 	 * @param flags represents the allowances and restrictions on serialization.
@@ -777,7 +777,7 @@ public class Jsoner {
 		//System.out.println(writableDestination.toString());
 	}
 
-    /** Serializes like the first version of this library.
+    /** <p>Serializes like the first version of this library.
      * It has been adapted to use Jsonable for serializing custom objects, but otherwise works like the old JSON string
      * serializer. It
      * will allow non-JSON values in its output like the old one. It can be helpful for last resort log statements and
@@ -790,7 +790,7 @@ public class Jsoner {
         Jsoner.serialize(jsonSerializable, writableDestination, EnumSet.of(SerializationOptions.ALLOW_JSONABLES, SerializationOptions.ALLOW_INVALIDS));
     }
 
-    /** Serializes JSON values and only JSON values according to the RFC 4627 JSON specification.
+    /** <p>Serializes JSON values and only JSON values according to the RFC 4627 JSON specification.
      * @param jsonSerializable represents the object that should be serialized in JSON format.
      * @param writableDestination represents where the resulting JSON text is written to.
      * @throws IOException if the writableDestination encounters an I/O problem, like being closed while in use.

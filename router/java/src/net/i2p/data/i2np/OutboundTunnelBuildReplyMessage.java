@@ -4,7 +4,7 @@ package net.i2p.data.i2np;
 import net.i2p.I2PAppContext;
 
 /**
- * Sent from the OBEP to the tunnel creator via an inbound tunnel.
+ * <p>Sent from the OBEP to the tunnel creator via an inbound tunnel.
  * Contains a variable number of encrypted records.
  * This message must be garlic-encrypted to hide the contents from the OBGW.
  * <p>
@@ -14,16 +14,16 @@ import net.i2p.I2PAppContext;
  */
 public class OutboundTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     /**
-     * I2NP message type code for an outbound tunnel build reply.
+     * <p>I2NP message type code for an outbound tunnel build reply.
      */
     public static final int MESSAGE_TYPE = 26;
     /**
-     * Record size used here, identical to the short form in {@link ShortTunnelBuildMessage}.
+     * <p>Record size used here, identical to the short form in {@link ShortTunnelBuildMessage}.
      */
     public static final int SHORT_RECORD_SIZE = ShortTunnelBuildMessage.SHORT_RECORD_SIZE;
 
     /**
-     * Zero record count, will be set with {@link #readMessage}.
+     * <p>Zero record count, will be set with {@link #readMessage}.
      *
      * @param context the I2P app context used to read and write the message
      */
@@ -32,7 +32,7 @@ public class OutboundTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Creates a reply holding the given number of encrypted records.
+     * <p>Creates a reply holding the given number of encrypted records.
      *
      * @param context the I2P app context
      * @param records the number of encrypted records to allocate
@@ -42,7 +42,7 @@ public class OutboundTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Store a build record, checking its length.
+     * <p>Store a build record, checking its length.
      * @param record must be ShortEncryptedBuildRecord or null
      * @throws IllegalArgumentException on bad slot or record length.
      */
@@ -54,7 +54,7 @@ public class OutboundTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Written length of the message body: one record count byte plus the records.
+     * <p>Written length of the message body: one record count byte plus the records.
      */
     @Override
     protected int calculateWrittenLength() {
@@ -62,14 +62,14 @@ public class OutboundTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * I2NP message type of an outbound tunnel build reply.
+     * <p>I2NP message type of an outbound tunnel build reply.
      * @return the I2NP message type ID, always {@link #MESSAGE_TYPE}
      */
     @Override
     public int getType() { return MESSAGE_TYPE; }
 
     /**
-     * Read the records from a byte array.
+     * <p>Read the records from a byte array.
      */
     @Override
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
@@ -91,7 +91,7 @@ public class OutboundTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Write the records to the output array, starting at the given index.
+     * <p>Write the records to the output array, starting at the given index.
      */
     @Override
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
@@ -109,7 +109,7 @@ public class OutboundTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * String form for debugging, showing the id and record count.
+     * <p>String form for debugging, showing the id and record count.
      */
     @Override
     public String toString() {

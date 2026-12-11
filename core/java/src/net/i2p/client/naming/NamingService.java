@@ -27,31 +27,31 @@ import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
- * Naming services create a subclass of this class.
+ * <p>Naming services create a subclass of this class.
  */
 public abstract class NamingService {
 
-    /** The logger. */
+    /** <p>The logger. */
     protected final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     protected final I2PAppContext _context;
-    /** The listeners. */
+    /** <p>The listeners. */
     protected final Set<NamingServiceListener> _listeners;
-    /** The updaters. */
+    /** <p>The updaters. */
     protected final Set<NamingServiceUpdater> _updaters;
 
-    /** What classname should be used as the naming service impl? */
+    /** <p>What classname should be used as the naming service impl? */
     public static final String PROP_IMPL = "i2p.naming.impl";
 
-    /** Naming service used when the property is unset. */
+    /** <p>Naming service used when the property is unset. */
     private static final String DEFAULT_IMPL = "net.i2p.router.naming.BlockfileNamingService";
-    /** The previous default, still accepted. */
+    /** <p>The previous default, still accepted. */
     private static final String OLD_DEFAULT_IMPL = "net.i2p.client.naming.BlockfileNamingService";
-    /** Service tried when the configured one fails. */
+    /** <p>Service tried when the configured one fails. */
     private static final String BACKUP_IMPL = "net.i2p.client.naming.HostsTxtNamingService";
 
     /**
-     * The naming service should only be constructed and accessed through the
+     * <p>The naming service should only be constructed and accessed through the
      * application context.  This constructor should only be used by the
      * appropriate application context itself.
      *
@@ -65,7 +65,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Look up a hostname.
+     * <p>Look up a hostname.
      *
      * @param hostname the host name to resolve, which may be a hostname,
                    an IPv4 address, or a Base 32 address
@@ -77,7 +77,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Reverse lookup a destination.
+     * <p>Reverse lookup a destination.
      * This implementation returns reverseLookup(dest, null).
      *
      * @param dest non-null destination to look up
@@ -90,7 +90,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Reverse lookup a hash.
+     * <p>Reverse lookup a hash.
      * This implementation returns null.
      * Subclasses implementing reverse lookups should override.
      *
@@ -104,7 +104,7 @@ public abstract class NamingService {
     }
 
     /**
-     * If the hostname is a valid Base64 encoded destination, return the
+     * <p>If the hostname is a valid Base64 encoded destination, return the
      * decoded Destination. Useful as a "fallback" in custom naming
      * implementations.
      * This is misnamed as it isn't a "lookup" at all, but
@@ -125,7 +125,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Returns a string representation of this naming service.
+     * <p>Returns a string representation of this naming service.
      *
      * @return the class simple name
      */
@@ -137,7 +137,7 @@ public abstract class NamingService {
     ///// New API Starts Here
 
     /**
-     * The name of this naming service.
+     * <p>The name of this naming service.
      *
      * @return Class simple name by default
      * @since 0.8.7
@@ -147,7 +147,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Warning - unimplemented in any subclass.
+     * <p>Warning - unimplemented in any subclass.
      * Returns null always.
      *
      * @return NamingService-specific options or null
@@ -158,7 +158,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Warning - unimplemented in any subclass.
+     * <p>Warning - unimplemented in any subclass.
      * Returns true always.
      *
      * @param p the properties to set
@@ -170,7 +170,7 @@ public abstract class NamingService {
     }
 
     /**
-     * For daisy chaining (MetaNamingService).
+     * <p>For daisy chaining (MetaNamingService).
      * This implementation returns null.
      * Subclasses implementing chaining should override.
      *
@@ -182,7 +182,7 @@ public abstract class NamingService {
     }
 
     /**
-     * This implementation returns null.
+     * <p>This implementation returns null.
      * Subclasses implementing chaining should override.
      *
      * @return parent naming service or null if this is the root
@@ -193,7 +193,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Only for chaining-capable NamingServices. Add to end of the list.
+     * <p>Only for chaining-capable NamingServices. Add to end of the list.
      *
      * @param ns the naming service to add
      * @return as {@link #addNamingService(NamingService, boolean)} with head false
@@ -204,7 +204,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Only for chaining-capable NamingServices.
+     * <p>Only for chaining-capable NamingServices.
      * This implementation returns false.
      * Subclasses implementing chaining should override.
      *
@@ -218,7 +218,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Only for chaining-capable NamingServices.
+     * <p>Only for chaining-capable NamingServices.
      * This implementation returns false.
      * Subclasses implementing chaining should override.
      *
@@ -231,7 +231,7 @@ public abstract class NamingService {
     }
 
     /**
-     * The number of entries in this naming service.
+     * <p>The number of entries in this naming service.
      *
      * @return number of entries or -1 if unknown
      * @since 0.8.7
@@ -241,7 +241,7 @@ public abstract class NamingService {
     }
 
     /**
-     * This implementation returns -1.
+     * <p>This implementation returns -1.
      * Most subclasses should override.
      *
      * @param options NamingService-specific, can be null
@@ -253,7 +253,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Warning - This obviously brings the whole database into memory,
+     * <p>Warning - This obviously brings the whole database into memory,
      * so use is discouraged.
      *
      * @return every stored hostname mapped to its Destination
@@ -267,7 +267,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Warning - This will bring the whole database into memory
+     * <p>Warning - This will bring the whole database into memory
      * if options is null, empty, or unsupported, use with caution.
      *
      * @param options NamingService-specific, can be null
@@ -282,7 +282,7 @@ public abstract class NamingService {
     }
 
     /**
-     * This may be more or less efficient than {@link #getEntries()},
+     * <p>This may be more or less efficient than {@link #getEntries()},
      * depending on the implementation.
      * Warning - This will bring the whole database into memory
      * if options is null, empty, or unsupported, use with caution.
@@ -308,7 +308,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Export in a hosts.txt format.
+     * <p>Export in a hosts.txt format.
      * Output is not necessarily sorted, implementation dependent.
      * Output may or may not contain comment lines, implementation dependent.
      * Caller must close writer.
@@ -325,7 +325,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Export in a hosts.txt format.
+     * <p>Export in a hosts.txt format.
      * Output is not necessarily sorted, implementation dependent.
      * Output may or may not contain comment lines, implementation dependent.
      * Caller must close writer.
@@ -370,7 +370,7 @@ public abstract class NamingService {
     }
 
     /**
-     * All known hostnames.
+     * <p>All known hostnames.
      *
      * @return all known hostnames or empty Set if none;
      *         Returned Set is not necessarily sorted, implementation dependent
@@ -382,7 +382,7 @@ public abstract class NamingService {
     }
 
     /**
-     * All known hostnames matching the specified options.
+     * <p>All known hostnames matching the specified options.
      *
      * @param options NamingService-specific, can be null
      * @return all known hostnames (matching the options if non-null)
@@ -396,7 +396,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Add a hostname and Destination to the addressbook.
+     * <p>Add a hostname and Destination to the addressbook.
      * Overwrites old entry if it exists.
      * See also {@link #putIfAbsent} and update().
      *
@@ -410,7 +410,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Add a hostname and Destination to the addressbook.
+     * <p>Add a hostname and Destination to the addressbook.
      * Overwrites old entry if it exists.
      * See also putIfAbsent() and {@link #update}.
      *
@@ -426,7 +426,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Add a hostname and Destination to the addressbook.
+     * <p>Add a hostname and Destination to the addressbook.
      * Fails if entry previously exists.
      * See also put() and update().
      *
@@ -440,7 +440,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Add a hostname and Destination to the addressbook.
+     * <p>Add a hostname and Destination to the addressbook.
      * Fails if entry previously exists.
      * See also put() and update().
      *
@@ -456,7 +456,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Put all the entries, each with the given options.
+     * <p>Put all the entries, each with the given options.
      * This implementation calls put() for each entry.
      * Subclasses may override if a more efficient implementation is available.
      *
@@ -474,7 +474,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Fails if entry did not previously exist.
+     * <p>Fails if entry did not previously exist.
      * Warning - unimplemented in any subclass.
      * This implementation returns false.
      *
@@ -490,7 +490,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Delete the entry.
+     * <p>Delete the entry.
      *
      * @param hostname the host name whose entry is to be deleted
      * @return true if removed successfully, false on error or if it did not exist
@@ -501,7 +501,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Delete the entry.
+     * <p>Delete the entry.
      *
      * @param hostname the host name whose entry is to be deleted
      * @param options NamingService-specific, can be null
@@ -513,7 +513,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Ask any registered updaters to update now.
+     * <p>Ask any registered updaters to update now.
      *
      * @param options NamingService- or updater-specific, may be null
      * @since 0.8.7
@@ -525,7 +525,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Register a listener for naming service changes.
+     * <p>Register a listener for naming service changes.
      *
      * @param nsl the listener to register
      * @since 0.8.7
@@ -535,7 +535,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Unregister a listener for naming service changes.
+     * <p>Unregister a listener for naming service changes.
      *
      * @param nsl the listener to unregister
      * @since 0.8.7
@@ -545,7 +545,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Register an updater for the naming service.
+     * <p>Register an updater for the naming service.
      *
      * @param nsu the updater to register
      * @since 0.8.7
@@ -555,7 +555,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Unregister an updater for the naming service.
+     * <p>Unregister an updater for the naming service.
      *
      * @param nsu the updater to unregister
      * @since 0.8.7
@@ -565,7 +565,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Same as lookup(hostname) but with in and out options
+     * <p>Same as lookup(hostname) but with in and out options
      * Note that whether this (and lookup(hostname)) resolve Base 32 addresses
      * in the form {52 chars}.b32.i2p is NamingService-specific.
      *
@@ -579,7 +579,7 @@ public abstract class NamingService {
     public abstract Destination lookup(String hostname, Properties lookupOptions, Properties storedOptions);
 
     /**
-     * Same as reverseLookup(dest) but with options
+     * <p>Same as reverseLookup(dest) but with options
      * This implementation returns null.
      * Subclasses implementing reverse lookups should override.
      *
@@ -593,7 +593,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Lookup a Base 32 address. This may require the router to fetch the LeaseSet,
+     * <p>Lookup a Base 32 address. This may require the router to fetch the LeaseSet,
      * which may take quite a while.
      * This implementation returns null.
      * See also lookup(Hash, int).
@@ -608,7 +608,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Same as {@link #lookupBase32} but with the SHA256 Hash precalculated
+     * <p>Same as {@link #lookupBase32} but with the SHA256 Hash precalculated
      * This implementation returns null.
      *
      * @param hash the hash to look up
@@ -621,7 +621,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Parent will call when added.
+     * <p>Parent will call when added.
      * If this is the root naming service, the core will start it.
      * Should not be called by others.
      *
@@ -630,7 +630,7 @@ public abstract class NamingService {
     public void start() {}
 
     /**
-     * Parent will call when removed.
+     * <p>Parent will call when removed.
      * If this is the root naming service, the core will stop it.
      * Should not be called by others.
      *
@@ -643,7 +643,7 @@ public abstract class NamingService {
     //// Begin new API for multiple Destinations
 
     /**
-     * For NamingServices that support multiple Destinations for a single hostname,
+     * <p>For NamingServices that support multiple Destinations for a single hostname,
      * return all of them.
      * <p>
      * It is recommended that the returned list is in order of priority, highest-first,
@@ -662,6 +662,7 @@ public abstract class NamingService {
     }
 
     /**
+     * <p>
      * For NamingServices that support multiple Destinations and Properties for a single hostname,
      * return all of them.
      * <p>
@@ -701,7 +702,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Add a Destination to an existing hostname's entry in the addressbook.
+     * <p>Add a Destination to an existing hostname's entry in the addressbook.
      *
      * @param hostname the host name whose existing entry is to be extended
      * @param d the destination to add
@@ -713,7 +714,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Add a Destination to an existing hostname's entry in the addressbook.
+     * <p>Add a Destination to an existing hostname's entry in the addressbook.
      * This implementation simply calls putIfAbsent().
      * Subclasses implementing multiple destinations per hostname should override.
      *
@@ -729,7 +730,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Remove a hostname's entry only if it contains the Destination d.
+     * <p>Remove a hostname's entry only if it contains the Destination d.
      * If the NamingService supports multiple Destinations per hostname,
      * and this is the only Destination, removes the entire entry.
      * If additional Destinations remain, it only removes the
@@ -745,7 +746,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Remove a hostname's entry only if it contains the Destination d.
+     * <p>Remove a hostname's entry only if it contains the Destination d.
      * If the NamingService supports multiple Destinations per hostname,
      * and this is the only Destination, removes the entire entry.
      * If additional Destinations remain, it only removes the
@@ -769,7 +770,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Reverse lookup a hash.
+     * <p>Reverse lookup a hash.
      * This implementation returns the result from reverseLookup, or null.
      * Subclasses implementing reverse lookups should override.
      *
@@ -786,7 +787,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Reverse lookup a destination
+     * <p>Reverse lookup a destination
      * This implementation returns reverseLookupAll(dest, null).
      *
      * @param dest non-null destination to look up
@@ -801,7 +802,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Same as reverseLookupAll(dest) but with options
+     * <p>Same as reverseLookupAll(dest) but with options
      * This implementation returns the result from reverseLookup, or null.
      * Subclasses implementing reverse lookups should override.
      *
@@ -818,7 +819,7 @@ public abstract class NamingService {
     //// End new API for multiple Destinations
 
     /**
-     * Is this an i2p hostname?
+     * <p>Is this an i2p hostname?
      * <p>
      * ref: https://www.rfc-editor.org/rfc/rfc9476.html
      *
@@ -832,7 +833,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Is this a b32 hostname?
+     * <p>Is this a b32 hostname?
      * Does NOT validate the base32 part except for length.
      * <p>
      * ref: https://www.rfc-editor.org/rfc/rfc9476.html
@@ -851,7 +852,7 @@ public abstract class NamingService {
     }
 
     /**
-     * Is this a blinded ("b33") hostname?
+     * <p>Is this a blinded ("b33") hostname?
      * Does NOT validate the base32 part except for length.
      * See {@link net.i2p.crypto.Blinding#decode} for full validation.
      * <p>
@@ -871,7 +872,7 @@ public abstract class NamingService {
     }
 
     /**
-     * WARNING - for use by {@link I2PAppContext} only - others must use
+     * <p>WARNING - for use by {@link I2PAppContext} only - others must use
      * {@link net.i2p.I2PAppContext#namingService}.
      *
      * <p>

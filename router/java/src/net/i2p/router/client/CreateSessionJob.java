@@ -17,19 +17,19 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Given an established connection, walk through the process of establishing the
+ * <p>Given an established connection, walk through the process of establishing the
  * leaseset.  This requests the TunnelManagerFacade to build tunnels for the
  * client and then once thats done (asynchronously) it requests a lease set from
  * the client.
  *
  */
 class CreateSessionJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Options for the session being created. */
+    /** <p>Options for the session being created. */
     private final SessionConfig _config;
     /**
-     * Create a job to request tunnels and then a LeaseSet for one client session.
+     * <p>Create a job to request tunnels and then a LeaseSet for one client session.
      *
      * @param context the router context, used for the log and the tunnel facade
      * @param config the session config naming the destination to build tunnels for
@@ -40,10 +40,10 @@ class CreateSessionJob extends JobImpl {
         _config = config;
         if (_log.shouldDebug()) {_log.debug("CreateSessionJob for config: " + config);}
     }
-    /** Return the name. */
+    /** <p>Return the name. */
 
     public String getName() {return "Request Tunnels for New Client";}
-    /** Execute the job. */
+    /** <p>Execute the job. */
 
     public void runJob() {
         Hash dest = _config.getDestination().calculateHash();
@@ -52,6 +52,7 @@ class CreateSessionJob extends JobImpl {
         Properties props = new Properties();
 
         /**
+         * <p>
          * We're NOT going to force all clients to use the router's defaults, since that may be excessive.
          * This means that unless the user says otherwise, we'll be satisfied with whatever is available.
          * Otherwise, when the router starts up, if there aren't sufficient tunnels with the adequate number

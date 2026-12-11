@@ -21,6 +21,7 @@ package org.jfree.svg.util;
 import java.awt.GradientPaint;
 
 /**
+ * <p>
  * A wrapper for a {@code GradientPaint} that can be used as the key for a {@code Map} (including a
  * {@code HashMap}). This class is used internally by {@code SVGGraphics2D} to track and re-use
  * gradient definitions. {@code GradientPaint} itself does not implement the equals() and hashCode()
@@ -28,11 +29,11 @@ import java.awt.GradientPaint;
  */
 public final class GradientPaintKey {
 
-    /** The paint this instance is a cache key for. */
+    /** <p>The paint this instance is a cache key for. */
     private final GradientPaint paint;
 
     /**
-     * Creates a new instance based on the specified {@code paint}.
+     * <p>Creates a new instance based on the specified {@code paint}.
      *
      * @param paint the paint ({@code null} not permitted).
      */
@@ -42,7 +43,7 @@ public final class GradientPaintKey {
     }
 
     /**
-     * Returns the {@code GradientPaint} that was supplied to the constructor.
+     * <p>Returns the {@code GradientPaint} that was supplied to the constructor.
      *
      * @return The {@code GradientPaint} (never {@code null}).
      */
@@ -51,7 +52,7 @@ public final class GradientPaintKey {
     }
 
     /**
-     * Checks this instance for equality with an arbitrary object.
+     * <p>Checks this instance for equality with an arbitrary object.
      *
      * @param obj the object to test against ({@code null} permitted).
      * @return {@code true} if {@code obj} is this instance or another
@@ -91,7 +92,7 @@ public final class GradientPaintKey {
     }
 
     /**
-     * Returns a hash code for this instance.
+     * <p>Returns a hash code for this instance.
      *
      * @return A hash code.
      */

@@ -1,17 +1,17 @@
 package org.bouncycastle.util;
 
 /**
- * Utility methods for converting byte arrays into ints and longs, and back again.
+ * <p>Utility methods for converting byte arrays into ints and longs, and back again.
  */
 public abstract class Pack
 {
     /**
-     * Constructor for subclasses; the packing helpers in this base class are static.
+     * <p>Constructor for subclasses; the packing helpers in this base class are static.
      */
 
      public Pack() {}
     /**
-     * Convert a big-endian byte array to a short.
+     * <p>Convert a big-endian byte array to a short.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -25,7 +25,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a big-endian byte array to an int.
+     * <p>Convert a big-endian byte array to an int.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -41,7 +41,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a big-endian byte array to an array of ints.
+     * <p>Convert a big-endian byte array to an array of ints.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -57,7 +57,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a big-endian byte array to a range of an int array.
+     * <p>Convert a big-endian byte array to a range of an int array.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -75,7 +75,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert an int to a big-endian byte array.
+     * <p>Convert an int to a big-endian byte array.
      *
      * @param n the int value
      * @return the byte array
@@ -88,7 +88,7 @@ public abstract class Pack
     }
 
     /**
-     * Write an int to a byte array in big-endian order.
+     * <p>Write an int to a byte array in big-endian order.
      *
      * @param n the int value
      * @param bs the target byte array
@@ -103,7 +103,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert an int array to a big-endian byte array.
+     * <p>Convert an int array to a big-endian byte array.
      *
      * @param ns the int array
      * @return the byte array
@@ -116,7 +116,7 @@ public abstract class Pack
     }
 
     /**
-     * Write an int array to a byte array in big-endian order.
+     * <p>Write an int array to a byte array in big-endian order.
      *
      * @param ns the int array
      * @param bs the target byte array
@@ -132,7 +132,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a range of an int array to a byte array in big-endian order.
+     * <p>Write a range of an int array to a byte array in big-endian order.
      *
      * @param ns the int array
      * @param nsOff the offset into the int array
@@ -150,7 +150,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a big-endian byte array to a long.
+     * <p>Convert a big-endian byte array to a long.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -164,7 +164,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a big-endian byte array to a long array.
+     * <p>Convert a big-endian byte array to a long array.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -180,7 +180,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a big-endian byte array to a range of a long array.
+     * <p>Convert a big-endian byte array to a range of a long array.
      *
      * @param bs the byte array
      * @param bsOff the offset into the byte array
@@ -198,7 +198,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a big-endian byte array of variable length to a long.
+     * <p>Convert a big-endian byte array of variable length to a long.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -216,7 +216,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a long to a big-endian byte array.
+     * <p>Convert a long to a big-endian byte array.
      *
      * @param n the long value
      * @return the byte array
@@ -229,7 +229,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a long to a byte array in big-endian order.
+     * <p>Write a long to a byte array in big-endian order.
      *
      * @param n the long value
      * @param bs the target byte array
@@ -242,7 +242,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a long array to a big-endian byte array.
+     * <p>Convert a long array to a big-endian byte array.
      *
      * @param ns the long array
      * @return the byte array
@@ -255,7 +255,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a long array to a byte array in big-endian order.
+     * <p>Write a long array to a byte array in big-endian order.
      *
      * @param ns the long array
      * @param bs the target byte array
@@ -271,7 +271,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a range of a long array to a byte array in big-endian order.
+     * <p>Write a range of a long array to a byte array in big-endian order.
      *
      * @param ns the long array
      * @param nsOff the offset into the long array
@@ -289,7 +289,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to a short.
+     * <p>Convert a little-endian byte array to a short.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -303,7 +303,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to an int.
+     * <p>Convert a little-endian byte array to an int.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -319,7 +319,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array of variable length to the high-order bits of an int.
+     * <p>Convert a little-endian byte array of variable length to the high-order bits of an int.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -332,7 +332,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array of variable length to an int (low-order bits).
+     * <p>Convert a little-endian byte array of variable length to an int (low-order bits).
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -354,7 +354,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to an int array.
+     * <p>Convert a little-endian byte array to an int array.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -370,7 +370,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to a range of an int array.
+     * <p>Convert a little-endian byte array to a range of an int array.
      *
      * @param bs the byte array
      * @param bOff the offset into the byte array
@@ -388,7 +388,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to a new int array of specified count.
+     * <p>Convert a little-endian byte array to a new int array of specified count.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -407,7 +407,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a short to a little-endian byte array.
+     * <p>Convert a short to a little-endian byte array.
      *
      * @param n the short value
      * @return the byte array
@@ -420,7 +420,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a short to a byte array in little-endian order.
+     * <p>Write a short to a byte array in little-endian order.
      *
      * @param n the short value
      * @param bs the target byte array
@@ -434,7 +434,7 @@ public abstract class Pack
 
 
     /**
-     * Convert a short to a big-endian byte array.
+     * <p>Convert a short to a big-endian byte array.
      *
      * @param n the short value
      * @return the byte array
@@ -447,7 +447,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a short to a byte array in big-endian order.
+     * <p>Write a short to a byte array in big-endian order.
      *
      * @param n the short value
      * @param bs the target byte array
@@ -461,7 +461,7 @@ public abstract class Pack
 
 
     /**
-     * Convert an int to a little-endian byte array.
+     * <p>Convert an int to a little-endian byte array.
      *
      * @param n the int value
      * @return the byte array
@@ -474,7 +474,7 @@ public abstract class Pack
     }
 
     /**
-     * Write an int to a byte array in little-endian order.
+     * <p>Write an int to a byte array in little-endian order.
      *
      * @param n the int value
      * @param bs the target byte array
@@ -489,7 +489,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert an int array to a little-endian byte array.
+     * <p>Convert an int array to a little-endian byte array.
      *
      * @param ns the int array
      * @return the byte array
@@ -502,7 +502,7 @@ public abstract class Pack
     }
 
     /**
-     * Write an int array to a byte array in little-endian order.
+     * <p>Write an int array to a byte array in little-endian order.
      *
      * @param ns the int array
      * @param bs the target byte array
@@ -518,7 +518,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a range of an int array to a byte array in little-endian order.
+     * <p>Write a range of an int array to a byte array in little-endian order.
      *
      * @param ns the int array
      * @param nsOff the offset into the int array
@@ -536,7 +536,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to a long.
+     * <p>Convert a little-endian byte array to a long.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -550,7 +550,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to a long array.
+     * <p>Convert a little-endian byte array to a long array.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -566,7 +566,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array of variable length to a long.
+     * <p>Convert a little-endian byte array of variable length to a long.
      *
      * @param input the byte array
      * @param off the offset into the array
@@ -584,7 +584,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array to a range of a long array.
+     * <p>Convert a little-endian byte array to a range of a long array.
      *
      * @param bs the byte array
      * @param bsOff the offset into the byte array
@@ -602,7 +602,7 @@ public abstract class Pack
     }
 
     /**
-     * Write the high-order bytes of a long to a byte array in little-endian order.
+     * <p>Write the high-order bytes of a long to a byte array in little-endian order.
      *
      * @param n the long value
      * @param bs the target byte array
@@ -622,7 +622,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a long to a byte array in little-endian order with variable length.
+     * <p>Write a long to a byte array in little-endian order with variable length.
      *
      * @param n the long value
      * @param bs the target byte array
@@ -638,7 +638,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array of variable length to the high-order bits of a long.
+     * <p>Convert a little-endian byte array of variable length to the high-order bits of a long.
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -651,7 +651,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a little-endian byte array of variable length to a long (low-order bits).
+     * <p>Convert a little-endian byte array of variable length to a long (low-order bits).
      *
      * @param bs the byte array
      * @param off the offset into the array
@@ -671,7 +671,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a long to a little-endian byte array.
+     * <p>Convert a long to a little-endian byte array.
      *
      * @param n the long value
      * @return the byte array
@@ -684,7 +684,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a long to a byte array in little-endian order.
+     * <p>Write a long to a byte array in little-endian order.
      *
      * @param n the long value
      * @param bs the target byte array
@@ -697,7 +697,7 @@ public abstract class Pack
     }
 
     /**
-     * Convert a long array to a little-endian byte array.
+     * <p>Convert a long array to a little-endian byte array.
      *
      * @param ns the long array
      * @return the byte array
@@ -710,7 +710,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a long array to a byte array in little-endian order.
+     * <p>Write a long array to a byte array in little-endian order.
      *
      * @param ns the long array
      * @param bs the target byte array
@@ -726,7 +726,7 @@ public abstract class Pack
     }
 
     /**
-     * Write a range of a long array to a byte array in little-endian order.
+     * <p>Write a range of a long array to a byte array in little-endian order.
      *
      * @param ns the long array
      * @param nsOff the offset into the long array

@@ -6,34 +6,34 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.SystemVersion;
 
 /**
- * Honor the 'batchFrequency' tunnel pool setting or the '{@code router.batchFrequency}'
+ * <p>Honor the 'batchFrequency' tunnel pool setting or the '{@code router.batchFrequency}'
  * router config setting, and track fragmentation.
  */
 class BatchedRouterPreprocessor extends BatchedPreprocessor {
-    /** The tunnel the batch is built for. */
+    /** <p>The tunnel the batch is built for. */
     private final TunnelCreatorConfig _config;
-    /** The hop config for inbound gateways. */
+    /** <p>The hop config for inbound gateways. */
     protected final HopConfig _hopConfig;
-    /** Delay before the first batch is sent, in ms. */
+    /** <p>Delay before the first batch is sent, in ms. */
     private final long _sendDelay;
 
     /**
-     * How frequently should we flush non-full messages, in milliseconds
+     * <p>How frequently should we flush non-full messages, in milliseconds
      * This goes in I2CP custom options for the pool.
      * Only applies to OBGWs.
      */
     public static final String PROP_BATCH_FREQUENCY = "batchFrequency";
-    /** This goes in router advanced config. */
+    /** <p>This goes in router advanced config. */
     public static final String PROP_ROUTER_BATCH_FREQUENCY = "router.batchFrequency";
-    /** For client OBGWs only (our data). */
+    /** <p>For client OBGWs only (our data). */
     public static final int OB_CLIENT_BATCH_FREQ = SystemVersion.isSlow() ? 37 : 25;
-    /** For exploratory OBGWs only (our tunnel tests and build messages). */
+    /** <p>For exploratory OBGWs only (our tunnel tests and build messages). */
     public static final int OB_EXPL_BATCH_FREQ = SystemVersion.isSlow() ? 100 : 75;
-    /** For IBGWs for efficiency (not our data). */
+    /** <p>For IBGWs for efficiency (not our data). */
     public static final int DEFAULT_BATCH_FREQUENCY = SystemVersion.isSlow() ? 75 : 50;
 
     /**
-     * Create a preprocessor for outbound gateway tunnels.
+     * <p>Create a preprocessor for outbound gateway tunnels.
      *
      * @param ctx the router context
      * @param cfg the tunnel creator config
@@ -46,7 +46,7 @@ class BatchedRouterPreprocessor extends BatchedPreprocessor {
     }
 
     /**
-     * Create a preprocessor for inbound gateway tunnels.
+     * <p>Create a preprocessor for inbound gateway tunnels.
      *
      * @param ctx the router context
      * @param cfg the hop config
@@ -59,7 +59,7 @@ class BatchedRouterPreprocessor extends BatchedPreprocessor {
     }
 
     /**
-     * Names a hop for the log. The role leads and the tunnel id follows, so the
+     * <p>Names a hop for the log. The role leads and the tunnel id follows, so the
      * pair never reads as one of the bracketed hash forms the console parses.
      * Package-visible so the presentation is testable.
      *
@@ -79,7 +79,7 @@ class BatchedRouterPreprocessor extends BatchedPreprocessor {
     }
 
     /**
-     * Names a tunnel for the log, in the same role-then-id form.
+     * <p>Names a tunnel for the log, in the same role-then-id form.
      *
      * @param cfg the tunnel's configuration
      * @return the name to show
@@ -97,7 +97,7 @@ class BatchedRouterPreprocessor extends BatchedPreprocessor {
     }
 
     /**
-     * How long we should wait before flushing a batch.
+     * <p>How long we should wait before flushing a batch.
      *
      * @return the send delay, in ms
      * @since 0.9.72+
@@ -106,7 +106,7 @@ class BatchedRouterPreprocessor extends BatchedPreprocessor {
     protected long getSendDelay() { return _sendDelay; }
 
     /**
-     * Chooses the delay before the first batch is sent, extending the
+     * <p>Chooses the delay before the first batch is sent, extending the
      * batching time for exploratory OBGWs: they carry many small tunnel test
      * messages and build messages that don't fit perfectly, and those are not
      * as delay-sensitive. Config changes are not picked up after the

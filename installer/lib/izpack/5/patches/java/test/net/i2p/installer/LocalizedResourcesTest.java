@@ -15,7 +15,7 @@ import com.izforge.izpack.api.exception.ResourceNotFoundException;
 import com.izforge.izpack.api.resource.Resources;
 
 /**
- * Tests the language-to-body mapping, which is the whole point of the panel.
+ * <p>Tests the language-to-body mapping, which is the whole point of the panel.
  *
  * <p>No installer, no GUI: the proxy is exercised against a stub Resources that behaves the
  * way IzPack's does, which is the detail that matters - Resources.getURL throws
@@ -25,7 +25,7 @@ import com.izforge.izpack.api.resource.Resources;
 public class LocalizedResourcesTest {
 
     /**
-     * Serves only the names it is given, throwing for anything else, as IzPack's does.
+     * <p>Serves only the names it is given, throwing for anything else, as IzPack's does.
      *
      * <p>The descriptor registers the body under the stock panel's resource id, so that is
      * what a miss has to fall back to - not "welcome.html", which is only the file that id
@@ -53,14 +53,14 @@ public class LocalizedResourcesTest {
         }
 
         /**
-         * Langpack keys this stub knows, for the getString assertions.
+         * <p>Langpack keys this stub knows, for the getString assertions.
          */
         private final java.util.Map<String, String> strings = new java.util.HashMap<>();
 
         @Override public InputStream getInputStream(String name) { return null; }
 
         /**
-         * Answers langpack keys, and reproduces the trap this test exists for: an unknown key
+         * <p>Answers langpack keys, and reproduces the trap this test exists for: an unknown key
          * comes back as the key itself, exactly as LocaleDatabase.get does. A stub that
          * returned null would let a missing translation pass unnoticed.
          */
@@ -160,7 +160,7 @@ public class LocalizedResourcesTest {
 
 
     /**
-     * Our panel must offer exactly the constructor signatures the class it replaces offers.
+     * <p>Our panel must offer exactly the constructor signatures the class it replaces offers.
      *
      * <p>IzPack instantiates panels through picocontainer, which autowires by parameter type
      * and cannot satisfy a primitive boolean - there is no binding for it. HTMLInfoPanel
@@ -184,7 +184,7 @@ public class LocalizedResourcesTest {
     }
 
     /**
-     * The console and automation siblings must resolve under IzPack's own naming rule.
+     * <p>The console and automation siblings must resolve under IzPack's own naming rule.
      *
      * <p>IzPack finds a panel's console counterpart by rewriting the trailing {@code Panel} of the
      * declared class name to {@code ConsolePanel}, and its automation helper the same way. Nothing
@@ -246,7 +246,7 @@ public class LocalizedResourcesTest {
         return failures;
     }
 
-    /** Parameter type names of every declared constructor, as a comparable set. */
+    /** <p>Parameter type names of every declared constructor, as a comparable set. */
     private static Set<String> signatures(Class<?> type) {
         Set<String> out = new TreeSet<>();
         for (Constructor<?> c : type.getDeclaredConstructors()) {

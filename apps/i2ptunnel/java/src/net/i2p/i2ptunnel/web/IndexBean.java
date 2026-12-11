@@ -56,92 +56,93 @@ import net.i2p.util.MigrationNotices;
 import net.i2p.util.UIMessages;
 
 /**
- * Backend bean for I2P tunnel management web interface.
+ * <p>Backend bean for I2P tunnel management web interface.
  * <p>Simple accessor for exposing tunnel info, but also an ugly form handler.</p>
  * <p>Warning - This class is not part of the i2ptunnel API,
  * it has been moved from the jar to the war.
  * Usage by classes outside of {@code i2ptunnel.war} is deprecated.</p>
  */
 public class IndexBean {
-    /** App context, for properties, randomness and key generation. */
+    /** <p>App context, for properties, randomness and key generation. */
     protected final I2PAppContext _context;
-    /** Log for this bean. */
+    /** <p>Log for this bean. */
     protected final Log _log;
-    /** The configured tunnels, null if the group is not initialized. */
+    /** <p>The configured tunnels, null if the group is not initialized. */
     protected final TunnelControllerGroup _group;
-    /** Reads tunnel properties, shared with subclasses. */
+    /** <p>Reads tunnel properties, shared with subclasses. */
     protected final GeneralHelper _helper;
-    /** Fatal error message shown instead of the form. */
+    /** <p>Fatal error message shown instead of the form. */
     private final String _fatalError;
-    /** Action requested by the form. */
+    /** <p>Action requested by the form. */
     private String _action;
-    /** Tunnel number being edited. */
+    /** <p>Tunnel number being edited. */
     private int _tunnel;
-    /** The current form nonce for this session. */
+    /** <p>The current form nonce for this session. */
     private String _curNonce;
-    /** Message id to highlight on the page. */
+    /** <p>Message id to highlight on the page. */
     private int _msgID = -1;
-    /** The tunnel config being edited. */
+    /** <p>The tunnel config being edited. */
     private final TunnelConfig _config;
-    /** True if tunnel removal was confirmed. */
+    /** <p>True if tunnel removal was confirmed. */
     private boolean _removeConfirmed;
 
-    /** Certificate type to display. */
+    /** <p>Certificate type to display. */
     private int _certType;
-    /** Certificate signer to display. */
+    /** <p>Certificate signer to display. */
     private String _certSigner;
 
-    /** Tunnel status: running. */
+    /** <p>Tunnel status: running. */
     public static final int RUNNING = GeneralHelper.RUNNING;
-    /** Tunnel status: starting. */
+    /** <p>Tunnel status: starting. */
     public static final int STARTING = GeneralHelper.STARTING;
-    /** Tunnel status: not running. */
+    /** <p>Tunnel status: not running. */
     public static final int NOT_RUNNING = GeneralHelper.NOT_RUNNING;
-    /** Tunnel status: standby. */
+    /** <p>Tunnel status: standby. */
     public static final int STANDBY = GeneralHelper.STANDBY;
     /**
+     * <p>
      * 3 wasn't enough for some browsers. They are reloading the page for some reason - maybe HEAD?
      *
      * @since 0.8.1
      */
     private static final int MAX_NONCES = 8;
     /**
-     * Store nonces in a static FIFO instead of in System Properties
+     * <p>Store nonces in a static FIFO instead of in System Properties
      *
      * @since 0.8.1
      */
     private static final List<String> _nonces = new ArrayList<>(MAX_NONCES + 1);
 
     /**
-     * Session-bound nonce for CSRF protection, replaces static nonces
+     * <p>Session-bound nonce for CSRF protection, replaces static nonces
      *
      * @since 0.9.69
      */
     private static final String SESSION_NONCE = "__i2ptunnel.nonce.queue__";
-    /** Nonces kept per session. */
+    /** <p>Nonces kept per session. */
     private static final int SESSION_NONCE_QUEUE_SIZE = 10;
 
-    /** Form keys kept for the session. */
+    /** <p>Form keys kept for the session. */
     private static final int MAX_FORM_KEYS = 100;
-    /** Form keys, keyed by a random per-form token echoed in the form. Insertion-order LinkedHashMap so eviction is genuinely FIFO — HashMap iteration order is unspecified. */
+    /** <p>Form keys, keyed by a random per-form token echoed in the form. Insertion-order LinkedHashMap so eviction is genuinely FIFO — HashMap iteration order is unspecified. */
     private static final Map<String, SessionKey> _formKeys = new LinkedHashMap<>();
-    /** Messages shown on the page. */
+    /** <p>Messages shown on the page. */
     private static final UIMessages _messages = new UIMessages(100);
-    /** Messages with their timestamps. */
+    /** <p>Messages with their timestamps. */
     private static final List<TimestampedMessage> _timestampedMessages = Collections.synchronizedList(new ArrayList<TimestampedMessage>(100));
-    /** Seen messages remembered to avoid repeats. */
+    /** <p>Seen messages remembered to avoid repeats. */
     private static final int MAX_SEEN_MESSAGES = 500;
-    /** Texts of the messages already seen. */
+    /** <p>Texts of the messages already seen. */
     private static final Set<String> _seenMessages = new LinkedHashSet<>(MAX_SEEN_MESSAGES);
-    /** Config key for the console theme. */
+    /** <p>Config key for the console theme. */
     private static final String PROP_THEME_NAME = "routerconsole.theme";
-    /** Default console theme. */
+    /** <p>Default console theme. */
     private static final String DEFAULT_THEME = "dark";
-    /** Config key enabling the Sora display font. */
+    /** <p>Config key enabling the Sora display font. */
     private static final String PROP_ENABLE_SORA_FONT = "routerconsole.displayFontSora";
 
     /**
-     * Create the IndexBean, initializing the tunnel controller group and helper.
+     * <p>Create the IndexBean, initializing the tunnel controller group and helper.
      * Nonces are initialized for CSRF protection.
      */
     public IndexBean() {
@@ -167,33 +168,33 @@ public class IndexBean {
     }
 
     /**
-     * Session for nonce storage.
+     * <p>Session for nonce storage.
      * @since 0.9.69
      */
     private HttpSession _session;
 
     /**
-     * Request method for P-R-G.
+     * <p>Request method for P-R-G.
      * @since 0.9.69
      */
     private String _method;
 
     /**
-     * For session-bound nonce generation and validation.
+     * <p>For session-bound nonce generation and validation.
      * @param session the HTTP session
      * @since 0.9.69
      */
     public void setSession(HttpSession session) { _session = session; }
 
     /**
-     * Store request method for P-R-G pattern.
+     * <p>Store request method for P-R-G pattern.
      * @param method the request method
      * @since 0.9.69
      */
     public void storeMethod(String method) { _method = method; }
 
     /**
-     * Check if the tunnel group is initialized.
+     * <p>Check if the tunnel group is initialized.
      *
      * @return true if initialized
      * @since 0.9.4
@@ -201,7 +202,7 @@ public class IndexBean {
     public boolean isInitialized() {return _group != null;}
 
     /**
-     * Get the next nonce from the queue.
+     * <p>Get the next nonce from the queue.
      *
      * @return the next nonce
      */
@@ -210,7 +211,7 @@ public class IndexBean {
     }
 
     /**
-     * Set the current nonce.
+     * <p>Set the current nonce.
      *
      * @param nonce the nonce to require of subsequent submissions; ignored if null or blank
      */
@@ -220,7 +221,7 @@ public class IndexBean {
     }
 
     /**
-     * Add a random nonce to the head of the queue
+     * <p>Add a random nonce to the head of the queue
      *
      * @since 0.8.1
      */
@@ -234,7 +235,7 @@ public class IndexBean {
     }
 
     /**
-     * Whether we know this nonce.
+     * <p>Whether we know this nonce.
      * @param nonce the nonce to check
      * @return true if the nonce is known
      * @since 0.8.1 public since 0.9.35
@@ -244,7 +245,7 @@ public class IndexBean {
     }
 
     /**
-     * Session-bound nonce generation - replaces static nonce when session available.
+     * <p>Session-bound nonce generation - replaces static nonce when session available.
      *
      * @param session returns static nonce if null
      * @return a new nonce for each call
@@ -271,7 +272,7 @@ public class IndexBean {
     }
 
     /**
-     * Session-bound nonce validation.
+     * <p>Session-bound nonce validation.
      * @param nonce returns false if null
      * @param session returns static nonce check if null
      * @return true if valid
@@ -298,7 +299,7 @@ public class IndexBean {
     }
 
     /**
-     * Validate the current nonce from the session-bound queue.
+     * <p>Validate the current nonce from the session-bound queue.
      *
      * @return true if valid and removed from queue
      * @since 0.9.69
@@ -308,7 +309,7 @@ public class IndexBean {
     }
 
     /**
-     * Set the action to process.
+     * <p>Set the action to process.
      *
      * @param action the action string
      */
@@ -318,7 +319,7 @@ public class IndexBean {
     }
 
     /**
-     * Set the tunnel number.
+     * <p>Set the tunnel number.
      *
      * @param tunnel the tunnel number to select, parsed as an integer; ignored if null or blank
      */
@@ -329,7 +330,7 @@ public class IndexBean {
     }
 
     /**
-     * Set the message ID for clearing messages.
+     * <p>Set the message ID for clearing messages.
      *
      * @param id the message ID
      * @since 0.9.33
@@ -341,7 +342,7 @@ public class IndexBean {
     }
 
     /**
-     * Process the current action.
+     * <p>Process the current action.
      *
      * @return non-null
      */
@@ -385,7 +386,7 @@ public class IndexBean {
     }
 
     /**
-     * Stop all tunnel controllers and queue the resulting messages for display.
+     * <p>Stop all tunnel controllers and queue the resulting messages for display.
      */
     private void stopAll() {
         List<String> msgs = _group.stopAllControllers();
@@ -393,7 +394,7 @@ public class IndexBean {
     }
 
     /**
-     * Start all tunnel controllers and queue the resulting messages for display.
+     * <p>Start all tunnel controllers and queue the resulting messages for display.
      */
     private void startAll() {
         List<String> msgs = _group.startAllControllers();
@@ -401,7 +402,7 @@ public class IndexBean {
     }
 
     /**
-     * Restart all running tunnels only, stopped tunnels will remain stopped.
+     * <p>Restart all running tunnels only, stopped tunnels will remain stopped.
      *
      * @return empty string, or an error message if no services are configured
      * @since 0.9.67+
@@ -412,7 +413,7 @@ public class IndexBean {
     }
 
     /**
-     * Restart the running tunnels in scope on one background thread.
+     * <p>Restart the running tunnels in scope on one background thread.
      * <p>
      * The pass used to run on the request thread and slept a second between
      * stopping and starting each tunnel, so "Restart all" held the browser on a
@@ -444,7 +445,7 @@ public class IndexBean {
     }
 
     /**
-     * One restart pass: for each tunnel in the pass, stop it, wait for the
+     * <p>One restart pass: for each tunnel in the pass, stop it, wait for the
      * sockets to close, then start it again unless it has been taken down since.
      *
      * <p>One tunnel at a time. A stop drops every stream running over that
@@ -465,7 +466,7 @@ public class IndexBean {
     }
 
     /**
-     * The pass itself, with the delay and the message sink handed to it, so the
+     * <p>The pass itself, with the delay and the message sink handed to it, so the
      * order the tunnels are touched in, and what counts as started, can be tested
      * without waiting a second per tunnel or reading the page's message list.
      *
@@ -510,7 +511,7 @@ public class IndexBean {
     }
 
     /**
-     * The message a restart pass ends with.
+     * <p>The message a restart pass ends with.
      *
      * @param scope which kind of tunnel the pass covered
      * @param started how many tunnels the pass handed off a start for
@@ -527,7 +528,7 @@ public class IndexBean {
     }
 
     /**
-     * Restart all running client tunnels only, stopped tunnels will remain stopped.
+     * <p>Restart all running client tunnels only, stopped tunnels will remain stopped.
      *
      * @return empty string, or an error message if no clients are configured
      * @since 0.9.67+
@@ -538,7 +539,7 @@ public class IndexBean {
     }
 
     /**
-     * Restart all running server tunnels only, stopped tunnels will remain stopped.
+     * <p>Restart all running server tunnels only, stopped tunnels will remain stopped.
      *
      * @return empty string, or an error message if no servers are configured
      * @since 0.9.67+
@@ -549,7 +550,7 @@ public class IndexBean {
     }
 
     /**
-     * Reload the controller configuration from disk for all tunnels.
+     * <p>Reload the controller configuration from disk for all tunnels.
      *
      * @return a translated, check-marked confirmation for the message queue
      */
@@ -559,7 +560,7 @@ public class IndexBean {
     }
 
     /**
-     * Start the selected tunnel.
+     * <p>Start the selected tunnel.
      *
      * @return empty string on success, error message on failure
      */
@@ -576,7 +577,7 @@ public class IndexBean {
     }
 
     /**
-     * Stop the selected tunnel.
+     * <p>Stop the selected tunnel.
      *
      * @return empty string on success, error message on failure
      */
@@ -593,7 +594,7 @@ public class IndexBean {
     }
 
     /**
-     * Restart the selected tunnel (stop then start).
+     * <p>Restart the selected tunnel (stop then start).
      * <p>
      * The start is queued on a background thread rather than run inline, so the
      * request is not held for the tunnel's stop plus the whole blocking tunnel
@@ -629,14 +630,14 @@ public class IndexBean {
     }
 
     /**
-     * Only call this ONCE! Or you will get duplicate tunnels on save.
+     * <p>Only call this ONCE! Or you will get duplicate tunnels on save.
      */
     private void saveChanges() {
         getMessages(_helper.saveTunnel(_tunnel, _config));
     }
 
     /**
-     * Stop the tunnel, delete from config,
+     * <p>Stop the tunnel, delete from config,
      * rename the private key file if in the default directory.
      */
     private void deleteTunnel() {
@@ -645,24 +646,24 @@ public class IndexBean {
     }
 
     /**
-     * A message with an associated timestamp for display in the web UI.
+     * <p>A message with an associated timestamp for display in the web UI.
      * Used to show ordered status updates with time information.
      */
     private static class TimestampedMessage {
-        /** Per-thread formatter for the message timestamps. */
+        /** <p>Per-thread formatter for the message timestamps. */
         private static final ThreadLocal<DateFormat> _FORMAT = new ThreadLocal<DateFormat>() {
             @Override
             protected DateFormat initialValue() {
                 return new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US);
             }
         };
-        /** When the message was created. */
+        /** <p>When the message was created. */
         final long timestamp;
-        /** The message text. */
+        /** <p>The message text. */
         final String message;
 
         /**
-         * Create a timestamped message with the current time.
+         * <p>Create a timestamped message with the current time.
          *
          * @param message the message text to timestamp
          */
@@ -672,7 +673,7 @@ public class IndexBean {
         }
 
         /**
-         * Format the timestamp as "dd/MM HH:mm:ss".
+         * <p>Format the timestamp as "dd/MM HH:mm:ss".
          *
          * @return the formatted timestamp string
          */
@@ -682,7 +683,7 @@ public class IndexBean {
     }
 
     /**
-     * Executes any action requested (start/stop/etc) and dump out the messages.
+     * <p>Executes any action requested (start/stop/etc) and dump out the messages.
      * Only call this ONCE! Or you will get duplicate tunnels on save.
      *
      * @return HTML escaped or "" if empty
@@ -765,7 +766,7 @@ public class IndexBean {
     }
 
     /**
-     * Add a message to the timestamped message list if it has not been seen before.
+     * <p>Add a message to the timestamped message list if it has not been seen before.
      * Maintains a bounded set of seen messages and removes oldest entries when full.
      *
      * @param message status line to display, skipped if already shown above
@@ -791,7 +792,7 @@ public class IndexBean {
     }
 
     /**
-     * The last stored message ID.
+     * <p>The last stored message ID.
      *
      * @return the last message ID
      * @since 0.9.33
@@ -800,7 +801,7 @@ public class IndexBean {
 
 
     /**
-     * Get the theme path.
+     * <p>Get the theme path.
      *
      * @return the theme path
      */
@@ -810,7 +811,7 @@ public class IndexBean {
     }
 
     /**
-     * Get the theme name.
+     * <p>Get the theme name.
      *
      * @return the configured theme, never null
      * @since 0.9.67+
@@ -821,7 +822,7 @@ public class IndexBean {
     }
 
     /**
-     * Check if the Sora font is enabled.
+     * <p>Check if the Sora font is enabled.
      *
      * @return true if Sora font is enabled
      * @since 0.9.59+
@@ -831,7 +832,7 @@ public class IndexBean {
     }
 
     /**
-     * Get the number of tunnels.
+     * <p>Get the number of tunnels.
      *
      * @return the tunnel count
      */
@@ -841,7 +842,7 @@ public class IndexBean {
     }
 
     /**
-     * Return tunnel numbers of clients or servers only, sorted by tunnel name.
+     * <p>Return tunnel numbers of clients or servers only, sorted by tunnel name.
      * @param isClient true for clients, false for servers
      * @return non-null, may be empty
      * @since 0.9.57
@@ -859,16 +860,16 @@ public class IndexBean {
     }
 
     /**
-     * Sort tunnel numbers by the name of the tunnel.
+     * <p>Sort tunnel numbers by the name of the tunnel.
      * @since 0.9.57
      */
     private class TCComparator implements Comparator<Integer> {
-         /** Orders tunnel controllers for display. */
+         /** <p>Orders tunnel controllers for display. */
          private TCComparator() {}
-         /** Collator comparing the tunnel names. */
+         /** <p>Collator comparing the tunnel names. */
          private final Collator _comp = Collator.getInstance();
          /**
-          * Compare two tunnel numbers by tunnel name, then by number.
+          * <p>Compare two tunnel numbers by tunnel name, then by number.
           */
          @Override
          public int compare(Integer l, Integer r) {
@@ -879,7 +880,7 @@ public class IndexBean {
     }
 
     /**
-     * Is it a client or server in the UI and I2P side?
+     * <p>Is it a client or server in the UI and I2P side?
      * Note that a streamr client is a UI and I2P client but a server on the localhost side.
      * Note that a streamr server is a UI and I2P server but a client on the localhost side.
      *
@@ -893,7 +894,7 @@ public class IndexBean {
     }
 
     /**
-     * Is it a client or server in the UI and I2P side?
+     * <p>Is it a client or server in the UI and I2P side?
      * Note that a streamr client is a UI and I2P client but a server on the localhost side.
      * Note that a streamr server is a UI and I2P server but a client on the localhost side.
      *
@@ -905,7 +906,7 @@ public class IndexBean {
     }
 
     /**
-     * Check if the tunnel is a shared client.
+     * <p>Check if the tunnel is a shared client.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if shared client
@@ -916,7 +917,7 @@ public class IndexBean {
     }
 
     /**
-     * Get the tunnel name.
+     * <p>Get the tunnel name.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the name as configured, never null
@@ -928,7 +929,7 @@ public class IndexBean {
     }
 
     /**
-     * No validation.
+     * <p>No validation.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the client port
@@ -939,7 +940,7 @@ public class IndexBean {
     }
 
     /**
-     * Returns error message if blank or invalid.
+     * <p>Returns error message if blank or invalid.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the client port or error message
@@ -979,7 +980,7 @@ public class IndexBean {
     }
 
     /**
-     * Get the tunnel type.
+     * <p>Get the tunnel type.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the type of the running tunnel, or the config value if not running
@@ -991,7 +992,7 @@ public class IndexBean {
     }
 
     /**
-     * Get the display name for an internal type.
+     * <p>Get the display name for an internal type.
      *
      * @param internalType the internal type
      * @return the display name
@@ -1013,35 +1014,35 @@ public class IndexBean {
     }
 
     /**
-     * The internal type string for the specified tunnel.
+     * <p>The internal type string for the specified tunnel.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the internal type
      */
     public String getInternalType(int tunnel) {return _helper.getTunnelType(tunnel);}
     /**
-     * The interface the specified client tunnel is configured to listen on.
+     * <p>The interface the specified client tunnel is configured to listen on.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the client interface
      */
     public String getClientInterface(int tunnel) {return _helper.getClientInterface(tunnel);}
     /**
-     * The current status of the specified tunnel.
+     * <p>The current status of the specified tunnel.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the tunnel status
      */
     public int getTunnelStatus(int tunnel) {return _helper.getTunnelStatus(tunnel);}
     /**
-     * The remaining startup delay for the specified tunnel.
+     * <p>The remaining startup delay for the specified tunnel.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the remaining startup delay
      */
     public int getRemainingStartupDelay(int tunnel) {return _helper.getRemainingStartupDelay(tunnel);}
     /**
-     * The description for the specified tunnel, HTML-escaped.
+     * <p>The description for the specified tunnel, HTML-escaped.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the tunnel description
@@ -1049,7 +1050,7 @@ public class IndexBean {
     public String getTunnelDescription(int tunnel) {return DataHelper.escapeHTML(_helper.getTunnelDescription(tunnel));}
 
     /**
-     * Get the shared client for a tunnel.
+     * <p>Get the shared client for a tunnel.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the shared client
@@ -1061,7 +1062,7 @@ public class IndexBean {
     }
 
     /**
-     * The destination Base64 for the specified client tunnel.
+     * <p>The destination Base64 for the specified client tunnel.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the client destination
@@ -1069,7 +1070,7 @@ public class IndexBean {
     public String getClientDestination(int tunnel) {return _helper.getClientDestination(tunnel);}
 
     /**
-     * Call this to see if it is ok to linkify {@link #getServerTarget}.
+     * <p>Call this to see if it is ok to linkify {@link #getServerTarget}.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the server target link is valid
@@ -1084,7 +1085,7 @@ public class IndexBean {
     }
 
     /**
-     * Is this an IRC server? Call to establish if we should provide irc://
+     * <p>Is this an IRC server? Call to establish if we should provide irc://
      * link on index page.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
@@ -1098,7 +1099,7 @@ public class IndexBean {
     }
 
     /**
-     * Is this a server tunnel?
+     * <p>Is this a server tunnel?
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if it is a server
@@ -1115,7 +1116,7 @@ public class IndexBean {
     }
 
     /**
-     * Get the server target.
+     * <p>Get the server target.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return valid host:port only if {@link #isServerTargetLinkValid} is true
@@ -1137,7 +1138,7 @@ public class IndexBean {
     }
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return Destination or null
@@ -1146,7 +1147,7 @@ public class IndexBean {
     protected Destination getDestination(int tunnel) {return _helper.getDestination(tunnel);}
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return Base64 or ""
@@ -1158,7 +1159,7 @@ public class IndexBean {
     }
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return "{52 chars}.b32.i2p" or ""
@@ -1170,7 +1171,7 @@ public class IndexBean {
     }
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return "{56 chars}.b32.i2p" or "" if not blinded
@@ -1194,7 +1195,7 @@ public class IndexBean {
     }
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return Destination or null
@@ -1203,7 +1204,7 @@ public class IndexBean {
     protected Destination getAltDestination(int tunnel) {return _helper.getAltDestination(tunnel);}
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return Base64 or ""
@@ -1216,7 +1217,7 @@ public class IndexBean {
     }
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return "{52 chars}.b32.i2p" or ""
@@ -1229,7 +1230,7 @@ public class IndexBean {
     }
 
     /**
-     * Works even if tunnel is not running.
+     * <p>Works even if tunnel is not running.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if offline keys
@@ -1238,7 +1239,7 @@ public class IndexBean {
     public boolean getIsOfflineKeys(int tunnel) {return _helper.isOfflineKeys(tunnel);}
 
     /**
-     * For index.jsp.
+     * <p>For index.jsp.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the plugin is enabled, installed, and running
@@ -1257,7 +1258,7 @@ public class IndexBean {
     }
 
     /**
-     * Get the spoofed host for a tunnel.
+     * <p>Get the spoofed host for a tunnel.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the spoofed host
@@ -1267,7 +1268,7 @@ public class IndexBean {
 
 
     /**
-     * What type of tunnel (httpclient, ircclient, client, or server).
+     * <p>What type of tunnel (httpclient, ircclient, client, or server).
      * This is required when adding a new tunnel.
      *
      * @param type the tunnel type
@@ -1275,38 +1276,38 @@ public class IndexBean {
     public void setType(String type) {_config.setType(type);}
 
     /**
-     * The tunnel type.
+     * <p>The tunnel type.
      *
      * @return the configured type, e.g. HTTP or IRC
      */
     String getType() { return _config.getType(); }
 
     /**
-     * Short name of the tunnel.
+     * <p>Short name of the tunnel.
      * @param name the tunnel name
      */
     public void setNofilter_name(String name) {_config.setName(name);}
 
     /**
-     * One line host description.
+     * <p>One line host description.
      * @param description the tunnel description
      */
     public void setNofilter_description(String description) {_config.setDescription(description);}
 
     /**
-     * I2CP host the router is on, ignored when in router context.
+     * <p>I2CP host the router is on, ignored when in router context.
      * @param host the client host
      */
     public void setClientHost(String host) {_config.setClientHost(host);}
 
     /**
-     * I2CP port the router is on, ignored when in router context.
+     * <p>I2CP port the router is on, ignored when in router context.
      * @param port the client port
      */
     public void setClientport(String port) {_config.setClientPort(port);}
 
     /**
-     * How many hops to use for inbound tunnels
+     * <p>How many hops to use for inbound tunnels
      * In or both in/out.
      *
      * @param tunnelDepth the tunnel depth
@@ -1319,7 +1320,7 @@ public class IndexBean {
     }
 
     /**
-     * How many parallel inbound tunnels to use
+     * <p>How many parallel inbound tunnels to use
      * In or both in/out.
      *
      * @param tunnelQuantity the tunnel quantity
@@ -1331,7 +1332,7 @@ public class IndexBean {
         }
     }
 
-    /** How much randomisation to apply to the depth of tunnels
+    /** <p>How much randomisation to apply to the depth of tunnels
      * In or both in/out.
      * @param tunnelVariance the tunnel variance
      */
@@ -1342,7 +1343,7 @@ public class IndexBean {
         }
     }
 
-    /** How many tunnels to hold in reserve to guard against failures
+    /** <p>How many tunnels to hold in reserve to guard against failures
      * In or both in/out.
      * @param tunnelBackupQuantity the backup quantity
      */
@@ -1353,7 +1354,7 @@ public class IndexBean {
         }
     }
 
-    /** How many hops to use for outbound tunnels.
+    /** <p>How many hops to use for outbound tunnels.
      * @param tunnelDepth the outbound tunnel depth
      * @since 0.9.33
      */
@@ -1364,7 +1365,7 @@ public class IndexBean {
         }
     }
 
-    /** How many parallel outbound tunnels to use.
+    /** <p>How many parallel outbound tunnels to use.
      * @param tunnelQuantity the outbound tunnel quantity
      * @since 0.9.33
      */
@@ -1375,7 +1376,7 @@ public class IndexBean {
         }
     }
 
-    /** How much randomisation to apply to the depth of outbound tunnels.
+    /** <p>How much randomisation to apply to the depth of outbound tunnels.
      * @param tunnelVariance the outbound tunnel variance
      * @since 0.9.33
      */
@@ -1386,7 +1387,7 @@ public class IndexBean {
         }
     }
 
-    /** How many outbound tunnels to hold in reserve to guard against failures.
+    /** <p>How many outbound tunnels to hold in reserve to guard against failures.
      * @param tunnelBackupQuantity the outbound backup quantity
      * @since 0.9.33
      */
@@ -1398,21 +1399,21 @@ public class IndexBean {
     }
 
     /**
-     * What I2P session overrides should be used.
+     * <p>What I2P session overrides should be used.
      * @param customOptions the custom options
      */
     public void setNofilter_customOptions(String customOptions) {
         _config.setCustomOptions(customOptions);
     }
     /**
-     * What HTTP outproxies should be used (httpclient specific).
+     * <p>What HTTP outproxies should be used (httpclient specific).
      * @param proxyList the proxy list
      */
     public void setProxyList(String proxyList) {
         _config.setProxyList(proxyList);
     }
     /**
-     * What port should this client/httpclient/ircclient listen on.
+     * <p>What port should this client/httpclient/ircclient listen on.
      * @param port the port number
      */
     public void setPort(String port) {
@@ -1422,7 +1423,7 @@ public class IndexBean {
         }
     }
     /**
-     * What interface should this client/httpclient/ircclient listen on.
+     * <p>What interface should this client/httpclient/ircclient listen on.
      *
      * @param reachableBy the reachable interface
      */
@@ -1430,21 +1431,21 @@ public class IndexBean {
         _config.setReachableBy(reachableBy);
     }
     /**
-     * What peer does this client tunnel point at.
+     * <p>What peer does this client tunnel point at.
      * @param dest the target destination
      */
     public void setTargetDestination(String dest) {
         _config.setTargetDestination(dest);
     }
     /**
-     * What host does this server tunnel point at.
+     * <p>What host does this server tunnel point at.
      * @param host the target host
      */
     public void setTargetHost(String host) {
         _config.setTargetHost(host);
     }
     /**
-     * What port does this server tunnel point at.
+     * <p>What port does this server tunnel point at.
      * @param port the target port
      */
     public void setTargetPort(String port) {
@@ -1454,14 +1455,14 @@ public class IndexBean {
         }
     }
     /**
-     * What host does this http server tunnel spoof.
+     * <p>What host does this http server tunnel spoof.
      * @param host the spoofed host
      */
     public void setSpoofedHost(String host) {
         _config.setSpoofedHost(host);
     }
 
-    /** What filename is this server tunnel's private keys stored in.
+    /** <p>What filename is this server tunnel's private keys stored in.
      * @param file relative filename for the destination keys, or null to clear
      */
     public void setPrivKeyFile(String file) {
@@ -1469,7 +1470,7 @@ public class IndexBean {
     }
 
     /**
-     * What filename is this server tunnel's alternate private keys stored in.
+     * <p>What filename is this server tunnel's alternate private keys stored in.
      * @param file key file path used only if the primary one is unusable
      * @since 0.9.30
      */
@@ -1478,7 +1479,7 @@ public class IndexBean {
     }
 
     /**
-     * If called with any value (and the form submitted with action=Remove),
+     * <p>If called with any value (and the form submitted with action=Remove),
      * we really do want to stop and remove the tunnel.
      *
      * @param val any value confirms removal
@@ -1487,7 +1488,7 @@ public class IndexBean {
         _removeConfirmed = true;
     }
     /**
-     * If called with any value, we want this tunnel to start whenever it is
+     * <p>If called with any value, we want this tunnel to start whenever it is
      * loaded (aka right now and whenever the router is started up).
      * @param val any value triggers startup on load
      */
@@ -1496,7 +1497,7 @@ public class IndexBean {
     }
 
     /**
-     * Share the private key with other client tunnels.
+     * <p>Share the private key with other client tunnels.
      * @param val any value triggers shared private key mode
      */
     public void setShared(String val) {
@@ -1504,7 +1505,7 @@ public class IndexBean {
     }
 
     /**
-     * Share the private key with other client tunnels.
+     * <p>Share the private key with other client tunnels.
      * @param val true to share the private key with other client tunnels
      */
     public void setShared(boolean val) {
@@ -1512,7 +1513,7 @@ public class IndexBean {
     }
 
     /**
-     * The minimum startup delay in seconds for server tunnels.
+     * <p>The minimum startup delay in seconds for server tunnels.
      * @param val the minimum startup delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -1525,7 +1526,7 @@ public class IndexBean {
     }
 
     /**
-     * The maximum startup delay in seconds for server tunnels.
+     * <p>The maximum startup delay in seconds for server tunnels.
      * @param val the maximum startup delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -1538,7 +1539,7 @@ public class IndexBean {
     }
 
     /**
-     * The minimum shutdown delay in seconds for server tunnels.
+     * <p>The minimum shutdown delay in seconds for server tunnels.
      * @param val the minimum shutdown delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -1551,7 +1552,7 @@ public class IndexBean {
     }
 
     /**
-     * The maximum shutdown delay in seconds for server tunnels.
+     * <p>The maximum shutdown delay in seconds for server tunnels.
      * @param val the maximum shutdown delay in seconds for server tunnels
      * @since 0.9.68+
      */
@@ -1563,35 +1564,35 @@ public class IndexBean {
         }
     }
 
-    /** Delay the connection to the target until the first client connects.
+    /** <p>Delay the connection to the target until the first client connects.
      * @param val any value enables connect delay
      */
     public void setConnectDelay(String val) {
         _config.setConnectDelay(true);
     }
 
-    /** Set the streaming profile.
+    /** <p>Set the streaming profile.
      * @param profile profile name; only "interactive" changes behavior
      */
     public void setProfile(String profile) {
         _config.setProfile(profile);
     }
 
-    /** Reduce the number of connections when idle.
+    /** <p>Reduce the number of connections when idle.
      * @param val any value enables reduce on idle
      */
     public void setReduce(String val) {
         _config.setReduce(true);
     }
 
-    /** Close connections when idle.
+    /** <p>Close connections when idle.
      * @param val any value enables close on idle
      */
     public void setClose(String val) {
         _config.setClose(true);
     }
 
-    /** Encrypt the lease set.
+    /** <p>Encrypt the lease set.
      * @param val any value enables lease set encryption
      */
     public void setEncrypt(String val) {
@@ -1599,7 +1600,7 @@ public class IndexBean {
     }
 
     /**
-     * Set the LeaseSet encryption mode.
+     * <p>Set the LeaseSet encryption mode.
      *
      * @param val the encryption mode value
      * @since 0.9.40
@@ -1612,7 +1613,7 @@ public class IndexBean {
     }
 
     /**
-     * Set the blinded password for hidden encrypted LeaseSets.
+     * <p>Set the blinded password for hidden encrypted LeaseSets.
      *
      * @param s the blinded password
      * @since 0.9.40
@@ -1622,7 +1623,7 @@ public class IndexBean {
     }
 
     /**
-     * Set client names for access control (multiple entries in form).
+     * <p>Set client names for access control (multiple entries in form).
      *
      * @param s the client names
      * @since 0.9.41
@@ -1632,7 +1633,7 @@ public class IndexBean {
     }
 
     /**
-     * Set client keys for access control (multiple entries in form).
+     * <p>Set client keys for access control (multiple entries in form).
      *
      * @param s the client keys
      * @since 0.9.41
@@ -1642,7 +1643,7 @@ public class IndexBean {
     }
 
     /**
-     * Revoke access for specified clients (multiple entries in form, values are integers).
+     * <p>Revoke access for specified clients (multiple entries in form, values are integers).
      *
      * @param s the client indices to revoke
      * @since 0.9.41
@@ -1651,7 +1652,7 @@ public class IndexBean {
         if (s != null) {_config.revokeClients(s);}
     }
 
-    /** Add a client for per-client LeaseSet encryption.
+    /** <p>Add a client for per-client LeaseSet encryption.
      * @param s display name for the new client
      * @since 0.9.41
      */
@@ -1660,7 +1661,7 @@ public class IndexBean {
     }
 
     /**
-     * Add a key for per-client LeaseSet encryption.
+     * <p>Add a key for per-client LeaseSet encryption.
      * @param s Base64 key for the new client, blank to generate one
      * @since 0.9.41
      */
@@ -1669,7 +1670,7 @@ public class IndexBean {
     }
 
     /**
-     * Generate an extra per-client key, as for encrypt modes 6-9.
+     * <p>Generate an extra per-client key, as for encrypt modes 6-9.
      * @param val any value requests another client key
      * @since 0.9.41
      */
@@ -1677,7 +1678,7 @@ public class IndexBean {
         _config.setAddClient(true);
     }
 
-    /** Allow DCC in IRC clients.
+    /** <p>Allow DCC in IRC clients.
      * @param val any value enables DCC
      * @since 0.8.9
      */
@@ -1685,7 +1686,7 @@ public class IndexBean {
         _config.setDCC(true);
     }
 
-    /** Use SSL on the server port.
+    /** <p>Use SSL on the server port.
      * @param val any value enables SSL
      * @since 0.9.9
      */
@@ -1694,7 +1695,7 @@ public class IndexBean {
     }
 
     /**
-     * Is SSL enabled for the server tunnel?
+     * <p>Is SSL enabled for the server tunnel?
      * @param tunnel index of the tunnel in the configured list
      * @return true if the server tunnel terminates TLS
      * @since 0.9.9
@@ -1703,7 +1704,7 @@ public class IndexBean {
         return _helper.isSSLEnabled(tunnel);
     }
 
-    /** Reject requests carrying inproxy forwarding headers.
+    /** <p>Reject requests carrying inproxy forwarding headers.
      * @param val any value enables inproxy rejection
      * @since 0.9.12
      */
@@ -1712,7 +1713,7 @@ public class IndexBean {
     }
 
     /**
-     * Are requests carrying inproxy forwarding headers rejected?
+     * <p>Are requests carrying inproxy forwarding headers rejected?
      * @param tunnel index of the tunnel in the configured list
      * @return true if inproxy requests are refused
      * @since 0.9.12
@@ -1721,7 +1722,7 @@ public class IndexBean {
         return _helper.getRejectInproxy(tunnel);
     }
 
-    /** Reject requests carrying a Referer header.
+    /** <p>Reject requests carrying a Referer header.
      * @param val any value enables Referer rejection
      * @since 0.9.25
      */
@@ -1730,7 +1731,7 @@ public class IndexBean {
     }
 
     /**
-     * Are requests carrying a Referer header rejected?
+     * <p>Are requests carrying a Referer header rejected?
      * @param tunnel index of the tunnel in the configured list
      * @return true if Referer requests are refused
      * @since 0.9.25
@@ -1739,7 +1740,7 @@ public class IndexBean {
         return _helper.getRejectReferer(tunnel);
     }
 
-    /** Reject requests whose User-Agent matches the blocklist.
+    /** <p>Reject requests whose User-Agent matches the blocklist.
      * @param val any value enables User-Agent rejection
      * @since 0.9.25
      */
@@ -1748,7 +1749,7 @@ public class IndexBean {
     }
 
     /**
-     * Are blacklisted User-Agents rejected?
+     * <p>Are blacklisted User-Agents rejected?
      * @param tunnel index of the tunnel in the configured list
      * @return true if User-Agent requests are refused
      * @since 0.9.25
@@ -1757,7 +1758,7 @@ public class IndexBean {
         return _helper.getRejectUserAgents(tunnel);
     }
 
-    /** Set the User-Agent blocklist.
+    /** <p>Set the User-Agent blocklist.
      * @param agents comma-separated substrings to refuse; "none" blocks a blank header
      * @since 0.9.25
      */
@@ -1765,13 +1766,13 @@ public class IndexBean {
         _config.setUserAgents(agents);
     }
 
-    /** Assign unique local hostnames for destination lookup.
+    /** <p>Assign unique local hostnames for destination lookup.
      * @param val any value enables unique local hostnames
      * @since 0.9.13
      */
     public void setUniqueLocal(String val) {_config.setUniqueLocal(true);}
 
-    /** Set the access mode, 0 for none, 1 for whitelist, 2 for blacklist.
+    /** <p>Set the access mode, 0 for none, 1 for whitelist, 2 for blacklist.
      * @param val 0 for no access control, 1 for whitelist, 2 for blacklist
      */
     public void setAccessMode(String val) {
@@ -1781,7 +1782,7 @@ public class IndexBean {
         }
     }
 
-    /** Set the filter definition.
+    /** <p>Set the filter definition.
      * @param val filter definition, servers only
      * @since 0.9.40
      */
@@ -1789,12 +1790,12 @@ public class IndexBean {
         if (val != null) {_config.setFilterDefinition(val);}
     }
 
-    /** Delay opening to the target until the first client connects.
+    /** <p>Delay opening to the target until the first client connects.
      * @param val any value enables delay open
      */
     public void setDelayOpen(String val) {_config.setDelayOpen(true);}
 
-    /** Control how ephemeral the destination is.
+    /** <p>Control how ephemeral the destination is.
      * @param val 0 for new dest on restart, 1 on idle resume, 2 to keep the key
      */
     public void setNewDest(String val) {
@@ -1804,7 +1805,7 @@ public class IndexBean {
         }
     }
 
-    /** Idle time in minutes before reducing connections.
+    /** <p>Idle time in minutes before reducing connections.
      * @param val minutes of idleness before reducing
      */
     public void setReduceTime(String val) {
@@ -1813,7 +1814,7 @@ public class IndexBean {
             catch (NumberFormatException nfe) { /* ignored */ }
         }
     }
-    /** Number of connections to reduce to when idle.
+    /** <p>Number of connections to reduce to when idle.
      * @param val connections left open while idle
      */
     public void setReduceCount(String val) {
@@ -1822,28 +1823,28 @@ public class IndexBean {
             catch (NumberFormatException nfe) { /* ignored */ }
         }
     }
-    /** Key for encrypting the lease set.
+    /** <p>Key for encrypting the lease set.
      * @param val Base64 lease set encryption key
      */
     public void setEncryptKey(String val) {
         _config.setEncryptKey(val);
     }
 
-    /** Comma-separated list of destinations to whitelist or blacklist.
+    /** <p>Comma-separated list of destinations to whitelist or blacklist.
      * @param val destinations, read as allow or deny per the access mode
      */
     public void setAccessList(String val) {
         _config.setAccessList(val);
     }
 
-    /** Comma-separated list of HTTP outproxy jump servers.
+    /** <p>Comma-separated list of HTTP outproxy jump servers.
      * @param val jump servers for multi-hop outproxying
      */
     public void setJumpList(String val) {
         _config.setJumpList(val);
     }
 
-    /** Idle time in minutes before closing connections.
+    /** <p>Idle time in minutes before closing connections.
      * @param val minutes of idleness before closing
      */
     public void setCloseTime(String val) {
@@ -1853,7 +1854,7 @@ public class IndexBean {
         }
     }
 
-    /** Allow the User-Agent header to pass through the HTTP client.
+    /** <p>Allow the User-Agent header to pass through the HTTP client.
      * @param val any value allows the User-Agent header
      * @since 0.9.14
      */
@@ -1861,7 +1862,7 @@ public class IndexBean {
         _config.setAllowUserAgent(true);
     }
 
-    /** Allow the Referer header to pass through the HTTP client.
+    /** <p>Allow the Referer header to pass through the HTTP client.
      * @param val any value allows the Referer header
      * @since 0.9.14
      */
@@ -1869,7 +1870,7 @@ public class IndexBean {
         _config.setAllowReferer(true);
     }
 
-    /** Allow the Accept header to pass through the HTTP client.
+    /** <p>Allow the Accept header to pass through the HTTP client.
      * @param val any value allows the Accept header
      * @since 0.9.14
      */
@@ -1878,7 +1879,7 @@ public class IndexBean {
     }
 
     /**
-     * Turn the cross-network sub-resource block on for this tunnel. The block
+     * <p>Turn the cross-network sub-resource block on for this tunnel. The block
      * defaults to on, so a form that does not send the field turns it off.
      *
      * @param val any value enables the block
@@ -1888,7 +1889,7 @@ public class IndexBean {
         _config.setBlockCrossNetwork(true);
     }
 
-    /** Allow SSL connections through the HTTP client.
+    /** <p>Allow SSL connections through the HTTP client.
      * @param val any value allows internal SSL connections
      * @since 0.9.14
      */
@@ -1896,7 +1897,7 @@ public class IndexBean {
         _config.setAllowInternalSSL(true);
     }
 
-    /** Bundle reply info for multihoming.
+    /** <p>Bundle reply info for multihoming.
      * @param val any value bundles reply info
      * @since 0.9.18
      */
@@ -1904,7 +1905,7 @@ public class IndexBean {
         _config.setMultihome(true);
     }
 
-    /** Set the proxy authentication type.
+    /** <p>Set the proxy authentication type.
      * @param s any value enables proxy authentication
      * @since 0.8.2
      */
@@ -1915,42 +1916,42 @@ public class IndexBean {
         _config.setProxyAuth(isSOCKS ? "true" : I2PTunnelHTTPClientBase.DIGEST_AUTH);
     }
 
-    /** Username for client proxy authentication.
+    /** <p>Username for client proxy authentication.
      * @param s username offered to the outproxy
      */
     public void setProxyUsername(String s) {
         _config.setProxyUsername(s);
     }
 
-    /** Password for client proxy authentication.
+    /** <p>Password for client proxy authentication.
      * @param s password offered to the outproxy
      */
     public void setNofilter_proxyPassword(String s) {
         _config.setProxyPassword(s);
     }
 
-    /** Require authentication for the outproxies.
+    /** <p>Require authentication for the outproxies.
      * @param s any value requires outproxy authentication
      */
     public void setOutproxyAuth(String s) {
         _config.setOutproxyAuth(true);
     }
 
-    /** Username for outproxy authentication.
+    /** <p>Username for outproxy authentication.
      * @param s username presented to each outproxy
      */
     public void setOutproxyUsername(String s) {
         _config.setOutproxyUsername(s);
     }
 
-    /** Password for outproxy authentication.
+    /** <p>Password for outproxy authentication.
      * @param s password presented to each outproxy
      */
     public void setNofilter_outproxyPassword(String s) {
         _config.setOutproxyPassword(s);
     }
 
-    /** Comma-separated list of SSL-capable outproxies.
+    /** <p>Comma-separated list of SSL-capable outproxies.
      * @param s outproxies reachable over SSL, for 3-hop tunnels
      * @since 0.9.11
      */
@@ -1959,7 +1960,7 @@ public class IndexBean {
     }
 
     /**
-     * Use the outproxy plugin for HTTP requests.
+     * <p>Use the outproxy plugin for HTTP requests.
      * @param val any value enables the plugin instead of the proxy list
      * @since 0.9.11
      */
@@ -1968,7 +1969,7 @@ public class IndexBean {
     }
 
     /**
-     * Set the type of the outproxy.
+     * <p>Set the type of the outproxy.
      * @param s "connect" or "socks"
      * @since 0.9.57
      */
@@ -1976,7 +1977,7 @@ public class IndexBean {
         _config.setOutproxyType(s);
     }
 
-    /** Maximum total number of connections per minute.
+    /** <p>Maximum total number of connections per minute.
      * @param s connections allowed per minute, 0 for unlimited
      */
     public void setLimitMinute(String s) {
@@ -1986,7 +1987,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum total number of connections per hour.
+    /** <p>Maximum total number of connections per hour.
      * @param s connections allowed per hour, 0 for unlimited
      */
     public void setLimitHour(String s) {
@@ -1996,7 +1997,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum total number of connections per day.
+    /** <p>Maximum total number of connections per day.
      * @param s connections allowed per day, 0 for unlimited
      */
     public void setLimitDay(String s) {
@@ -2006,7 +2007,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum total number of connections per minute, enforced by the total limit.
+    /** <p>Maximum total number of connections per minute, enforced by the total limit.
      * @param s connections allowed for all peers per minute, 0 for unlimited
      */
     public void setTotalMinute(String s) {
@@ -2016,7 +2017,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum total number of connections per hour, enforced by the total limit.
+    /** <p>Maximum total number of connections per hour, enforced by the total limit.
      * @param s connections allowed for all peers per hour, 0 for unlimited
      */
     public void setTotalHour(String s) {
@@ -2026,7 +2027,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum total number of connections per day, enforced by the total limit.
+    /** <p>Maximum total number of connections per day, enforced by the total limit.
      * @param s connections allowed for all peers per day, 0 for unlimited
      */
     public void setTotalDay(String s) {
@@ -2036,7 +2037,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum number of concurrent streams.
+    /** <p>Maximum number of concurrent streams.
      * @param s streams allowed concurrently, 0 for unlimited
      */
     public void setMaxStreams(String s) {
@@ -2046,7 +2047,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum number of POST or PUT requests per check window, per peer.
+    /** <p>Maximum number of POST or PUT requests per check window, per peer.
      * @param s requests allowed per peer, 0 for unlimited
      * @since 0.9.9
      */
@@ -2057,7 +2058,7 @@ public class IndexBean {
         }
     }
 
-    /** Maximum total number of POST or PUT requests in the check interval.
+    /** <p>Maximum total number of POST or PUT requests in the check interval.
      * @param s requests allowed for all peers, 0 for unlimited
      */
     public void setPostTotalMax(String s) {
@@ -2067,7 +2068,7 @@ public class IndexBean {
         }
     }
 
-    /** How often the total POST limit is checked, in minutes.
+    /** <p>How often the total POST limit is checked, in minutes.
      * @param s check window in minutes
      */
     public void setPostCheckTime(String s) {
@@ -2077,7 +2078,7 @@ public class IndexBean {
         }
     }
 
-    /** How long to ban a client that exceeds the POST limits, in minutes.
+    /** <p>How long to ban a client that exceeds the POST limits, in minutes.
      * @param s ban duration in minutes for a per-peer overrun
      */
     public void setPostBanTime(String s) {
@@ -2087,7 +2088,7 @@ public class IndexBean {
         }
     }
 
-    /** How long to ban a client that exceeds the total POST limit, in minutes.
+    /** <p>How long to ban a client that exceeds the total POST limit, in minutes.
      * @param s ban duration in minutes for a window overrun
      */
     public void setPostTotalBanTime(String s) {
@@ -2097,7 +2098,7 @@ public class IndexBean {
         }
     }
 
-    /** Set the certificate type, from the form selection.
+    /** <p>Set the certificate type, from the form selection.
      * @param val Certificate.CERTIFICATE_TYPE_* value
      */
     public void setCert(String val) {
@@ -2107,13 +2108,13 @@ public class IndexBean {
         }
     }
 
-    /** Set the certificate signer.
+    /** <p>Set the certificate signer.
      * @param val name or spoofed host of the tunnel whose destination signs
      */
     public void setSigner(String val) {_certSigner = val;}
 
     /**
-     * Set the destination signature type, and rewrite the certificate to match.
+     * <p>Set the destination signature type, and rewrite the certificate to match.
      * @param val SigType code; also selects a hidden or signed certificate
      * @since 0.9.12
      */
@@ -2132,18 +2133,18 @@ public class IndexBean {
         }
     }
 
-    /** Set by setSigType when the destination must be rewritten after binding. */
+    /** <p>Set by setSigType when the destination must be rewritten after binding. */
     private boolean _sigTypeChanged;
 
     /**
-     * Adds to existing, comma separated.
+     * <p>Adds to existing, comma separated.
      * @param s encryption type to append to the lease set encryption list
      * @since 0.9.44
      */
     public void setEncType(String s) {_config.setEncType(s);}
 
     /**
-     * Random keys, hidden in forms.
+     * <p>Random keys, hidden in forms.
      * @param s encrypted inbound random key
      * @since 0.9.18
      */
@@ -2152,7 +2153,7 @@ public class IndexBean {
         _config.setInboundRandomKey(s);
     }
 
-    /** Random outbound key, hidden in forms.
+    /** <p>Random outbound key, hidden in forms.
      * @param s encrypted outbound random key
      * @since 0.9.18
      */
@@ -2161,7 +2162,7 @@ public class IndexBean {
         _config.setOutboundRandomKey(s);
     }
 
-    /** Lease set signing private key, hidden in forms.
+    /** <p>Lease set signing private key, hidden in forms.
      * @param s encrypted lease set signing private key
      * @since 0.9.18
      */
@@ -2170,7 +2171,7 @@ public class IndexBean {
         _config.setLeaseSetSigningPrivateKey(s);
     }
 
-    /** Lease set private key, hidden in forms.
+    /** <p>Lease set private key, hidden in forms.
      * @param s encrypted lease set private key
      * @since 0.9.18
      */
@@ -2179,11 +2180,11 @@ public class IndexBean {
         _config.setLeaseSetPrivateKey(s);
     }
 
-    /** The per-request form key token, set by the form on POST or generated on GET. */
+    /** <p>The per-request form key token, set by the form on POST or generated on GET. */
     private String _formKeyToken;
 
     /**
-     * Decrypt a property using an in-memory key, for
+     * <p>Decrypt a property using an in-memory key, for
      * interaction with the UI only, using {@link ChaCha20}.
      * The IV is random and prepended to the ciphertext (12 bytes).
      * <p>
@@ -2212,7 +2213,7 @@ public class IndexBean {
     }
 
     /**
-     * The random token identifying this form's encryption key. Generated when
+     * <p>The random token identifying this form's encryption key. Generated when
      * the form is rendered and echoed back as a hidden input; the POST binds
      * it (before the key1-4 setters run) so the keys decrypt with the same
      * key they were encrypted with, even if other tunnels were added or
@@ -2250,7 +2251,7 @@ public class IndexBean {
     }
 
     /**
-     * Binds the form key token echoed by the edit form's hidden input. Bound
+     * <p>Binds the form key token echoed by the edit form's hidden input. Bound
      * by the generic request binding before the key1-4 setters decrypt.
      *
      * @param token the token from the form, ignored if not 32 hex chars
@@ -2263,7 +2264,7 @@ public class IndexBean {
     }
 
     /**
-     * Encrypt a property using an in-memory key, for interaction with the UI only,
+     * <p>Encrypt a property using an in-memory key, for interaction with the UI only,
      * using ChaCha20. The IV is random and prepended to the ciphertext (12 bytes);
      * the previous IV = SHA256(k) reused the keystream for the same property name
      * under the same cached form key.
@@ -2312,7 +2313,7 @@ public class IndexBean {
     }
 
     /**
-     * Modify or create a destination.
+     * <p>Modify or create a destination.
      *
      * @return a message to display, with the new destination on success
      */
@@ -2381,7 +2382,7 @@ public class IndexBean {
      }
 
     /**
-     * Generate a new random LeaseSet encryption key and save it.
+     * <p>Generate a new random LeaseSet encryption key and save it.
      *
      * @return a message with the new Base64 key, or an error if the tunnel is running
      */
@@ -2401,7 +2402,7 @@ public class IndexBean {
      }
 
     /**
-     * Based on all provided data, create a set of configuration parameters
+     * <p>Based on all provided data, create a set of configuration parameters
      * suitable for use in a TunnelController.  This will replace (not add to)
      * any existing parameters, so this should return a comprehensive mapping.
      *
@@ -2416,7 +2417,7 @@ public class IndexBean {
     }
 
     /**
-     * The controller for the given tunnel index.
+     * <p>The controller for the given tunnel index.
      * @param tunnel index of the tunnel in the configured list
      * @return the controller, or null if there is none
      */
@@ -2425,7 +2426,7 @@ public class IndexBean {
     }
 
     /**
-     * Collects the messages to show on the page.
+     * <p>Collects the messages to show on the page.
      *
      * @param msgs the list to fill
      */
@@ -2438,7 +2439,7 @@ public class IndexBean {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      * @param key the string to translate
      * @return the translated string
      */
@@ -2446,7 +2447,7 @@ public class IndexBean {
         return Messages._t(key, _context);
     }
 
-    /** translate (ngettext).
+    /** <p>translate (ngettext).
      * @param s the message in its singular form, used when n is 1
      * @param p the message in its plural form, used when n is anything else
      * @param n the count deciding the form

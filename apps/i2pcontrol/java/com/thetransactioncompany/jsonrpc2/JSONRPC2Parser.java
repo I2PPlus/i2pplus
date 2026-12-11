@@ -7,7 +7,7 @@ import org.json.simple.DeserializationException;
 import org.json.simple.Jsoner;
 
 /**
- * Parses JSON-RPC 2.0 request, notification and response messages.
+ * <p>Parses JSON-RPC 2.0 request, notification and response messages.
  *
  * <p>Parsing of batched requests / notifications is not supported.
  *
@@ -53,28 +53,28 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * If {@code true} the order of the parsed JSON object members must be
+	 * <p>If {@code true} the order of the parsed JSON object members must be
 	 * preserved.
 	 */
 	private boolean preserveOrder;
 
 
 	/**
-	 * If {@code true} the {@code "jsonrpc":"2.0"} version attribute in the
+	 * <p>If {@code true} the {@code "jsonrpc":"2.0"} version attribute in the
 	 * JSON-RPC 2.0 message must be ignored during parsing.
 	 */
 	private boolean ignoreVersion;
 
 
 	/**
-	 * If {@code true} non-standard JSON-RPC 2.0 message attributes must be
+	 * <p>If {@code true} non-standard JSON-RPC 2.0 message attributes must be
 	 * parsed too.
 	 */
 	private boolean parseNonStdAttributes;
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 message parser.
+	 * <p>Creates a new JSON-RPC 2.0 message parser.
 	 *
 	 * <p>The member order of parsed JSON objects in parameters and results
 	 * will not be preserved; strict checking of the 2.0 JSON-RPC version
@@ -89,7 +89,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 message parser.
+	 * <p>Creates a new JSON-RPC 2.0 message parser.
 	 *
 	 * <p>Strict checking of the 2.0 JSON-RPC version attribute will be
 	 * enforced; non-standard message attributes will be ignored. Check the
@@ -105,7 +105,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 message parser.
+	 * <p>Creates a new JSON-RPC 2.0 message parser.
 	 *
 	 * <p>Non-standard message attributes will be ignored. Check the other
 	 * constructors if you want to specify different behaviour.
@@ -124,7 +124,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 message parser.
+	 * <p>Creates a new JSON-RPC 2.0 message parser.
 	 *
 	 * <p>This constructor allows full specification of the available
 	 * JSON-RPC message parsing properties.
@@ -151,7 +151,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Parses a JSON object string. Provides the initial parsing of
+	 * <p>Parses a JSON object string. Provides the initial parsing of
 	 * JSON-RPC 2.0 messages. The member order of JSON objects will be
 	 * preserved if {@link #preserveOrder} is set to {@code true}.
 	 *
@@ -197,7 +197,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Ensures the specified parameter is a {@code String} object set to
+	 * <p>Ensures the specified parameter is a {@code String} object set to
 	 * "2.0". This method is intended to check the "jsonrpc" attribute
 	 * during parsing of JSON-RPC messages.
 	 *
@@ -222,7 +222,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Provides common parsing of JSON-RPC 2.0 requests, notifications
+	 * <p>Provides common parsing of JSON-RPC 2.0 requests, notifications
 	 * and responses. Use this method if you don't know which type of
 	 * JSON-RPC message the input string represents.
 	 *
@@ -283,7 +283,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Parses a JSON-RPC 2.0 request string.
+	 * <p>Parses a JSON-RPC 2.0 request string.
 	 *
 	 * @param jsonString The JSON-RPC 2.0 request string, UTF-8 encoded.
 	 *                   Must not be {@code null}.
@@ -367,7 +367,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Parses a JSON-RPC 2.0 notification string.
+	 * <p>Parses a JSON-RPC 2.0 notification string.
 	 *
 	 * @param jsonString The JSON-RPC 2.0 notification string, UTF-8
 	 *                   encoded. Must not be {@code null}.
@@ -435,7 +435,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Parses a JSON-RPC 2.0 response string.
+	 * <p>Parses a JSON-RPC 2.0 response string.
 	 *
 	 * @param jsonString The JSON-RPC 2.0 response string, UTF-8 encoded.
 	 *                   Must not be {@code null}.
@@ -552,7 +552,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Controls the preservation of JSON object member order in parsed
+	 * <p>Controls the preservation of JSON object member order in parsed
 	 * JSON-RPC 2.0 messages.
 	 *
 	 * @param preserveOrder {@code true} to preserve the order of JSON
@@ -565,7 +565,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Returns {@code true} if the order of JSON object members in parsed
+	 * <p>Returns {@code true} if the order of JSON object members in parsed
 	 * JSON-RPC 2.0 messages is preserved, else {@code false}.
 	 *
 	 * @return {@code true} if order is preserved, else {@code false}.
@@ -577,7 +577,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Specifies whether to ignore the {@code "jsonrpc":"2.0"} version
+	 * <p>Specifies whether to ignore the {@code "jsonrpc":"2.0"} version
 	 * attribute during parsing of JSON-RPC 2.0 messages.
 	 *
 	 * <p>You may with to disable strict 2.0 version checking if the parsed
@@ -596,7 +596,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Returns {@code true} if the {@code "jsonrpc":"2.0"} version
+	 * <p>Returns {@code true} if the {@code "jsonrpc":"2.0"} version
 	 * attribute in parsed JSON-RPC 2.0 messages is ignored, else
 	 * {@code false}.
 	 *
@@ -611,7 +611,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Specifies whether to parse non-standard attributes found in JSON-RPC
+	 * <p>Specifies whether to parse non-standard attributes found in JSON-RPC
 	 * 2.0 messages.
 	 *
 	 * @param enable {@code true} to parse non-standard attributes, else
@@ -624,7 +624,7 @@ public class JSONRPC2Parser {
 
 
 	/**
-	 * Returns {@code true} if non-standard attributes in JSON-RPC 2.0
+	 * <p>Returns {@code true} if non-standard attributes in JSON-RPC 2.0
 	 * messages are parsed.
 	 *
 	 * @return {@code true} if non-standard attributes are parsed, else

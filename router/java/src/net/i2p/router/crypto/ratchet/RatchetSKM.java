@@ -37,54 +37,54 @@ import net.i2p.util.Translate;
 
 /**
  *
- * Session key manager for ratchet encryption.
+ * <p>Session key manager for ratchet encryption.
  *
  * @since 0.9.44
  */
 public class RatchetSKM extends SessionKeyManager implements SessionTagListener {
-    /** Logger for ratchet session management. */
+    /** <p>Logger for ratchet session management. */
     private final Log _log;
-    /** Map allowing us to go from the targeted PublicKey to the OutboundSession used. */
+    /** <p>Map allowing us to go from the targeted PublicKey to the OutboundSession used. */
     private final ConcurrentHashMap<PublicKey, OutboundSession> _outboundSessions;
-    /** Outbound sessions waiting for a reply, by key. */
+    /** <p>Outbound sessions waiting for a reply, by key. */
     private final HashMap<PublicKey, List<OutboundSession>> _pendingOutboundSessions;
-    /** Map allowing us to go from a SessionTag to the containing RatchetTagSet. */
+    /** <p>Map allowing us to go from a SessionTag to the containing RatchetTagSet. */
     private final ConcurrentHashMap<RatchetSessionTag, RatchetTagSet> _inboundTagSets;
     /**
-     * Lifetime counters for the debug page, incremented only at low-frequency
+     * <p>Lifetime counters for the debug page, incremented only at low-frequency
      * events (session add/replace, inbound set completion, tag lookup miss),
      * never per tag.
      */
     private final LongAdder _sessionsCreated = new LongAdder();
-    /** Sessions replaced by a newer one. */
+    /** <p>Sessions replaced by a newer one. */
     private final LongAdder _sessionsReplaced = new LongAdder();
-    /** Inbound handshakes completed. */
+    /** <p>Inbound handshakes completed. */
     private final LongAdder _inboundCompleted = new LongAdder();
-    /** Tag mismatches seen. */
+    /** <p>Tag mismatches seen. */
     private final LongAdder _tagMisses = new LongAdder();
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
-    /** False once the manager has shut down. */
+    /** <p>False once the manager has shut down. */
     private volatile boolean _alive;
-    /** The queued cleanup event, kept for cancellation. */
+    /** <p>The queued cleanup event, kept for cancellation. */
     private CleanupEvent _cleanupEvent;
-    /** Key derivation function for the ratchet tags. */
+    /** <p>Key derivation function for the ratchet tags. */
     private final HKDF _hkdf;
-    /** Filter rejecting replayed messages. */
+    /** <p>Filter rejecting replayed messages. */
     private final DecayingHashSet _replayFilter;
-    /** The destination these sessions serve. */
+    /** <p>The destination these sessions serve. */
     private final Destination _destination;
-    /** The encryption type these sessions use. */
+    /** <p>The encryption type these sessions use. */
     private final EncType _type;
 
     /**
-     * Let outbound session tags sit around for this long before expiring them.
+     * <p>Let outbound session tags sit around for this long before expiring them.
      * Inbound tag expiration is set by SESSION_LIFETIME_MAX_MS.
      */
     static final long SESSION_TAG_DURATION_MS = 8 * 60 * 1000L;
 
     /**
-     * How long unused inbound session tags are kept.
+     * <p>How long unused inbound session tags are kept.
      * A few minutes longer than the outbound tag lifetime, so no reasonable
      * network lag can cause failed decrypts.
      * <p>
@@ -92,13 +92,13 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      */
     static final long SESSION_LIFETIME_MAX_MS = SESSION_TAG_DURATION_MS + 2 * 60 * 1000L;
 
-    /** How long a session stays pending in ms. */
+    /** <p>How long a session stays pending in ms. */
     static final long SESSION_PENDING_DURATION_MS = 3 * 60 * 1000L;
-    /** Age after which a session created earlier is replaced when a new NS arrives. */
+    /** <p>Age after which a session created earlier is replaced when a new NS arrives. */
     private static final long SESSION_REPLACE_AGE = 2*60*1000L;
 
     /**
-     * Silence after warning that a peer's next-session-key reuses a stored
+     * <p>Silence after warning that a peer's next-session-key reuses a stored
      * key ID with different data. The peer retransmits the key on every
      * message until our NEXTKEY block adopts it, which it never will, so an
      * unthrottled warning floods the log at message rate.
@@ -108,7 +108,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     static final long KEY_MISMATCH_WARN_MS = 10 * 60 * 1000L;
 
     /**
-     * Whether to warn (vs debug) that a next-session-key reuses a stored key
+     * <p>Whether to warn (vs debug) that a next-session-key reuses a stored key
      * ID with different data. Pure, so the pacing is testable.
      *
      * @param now current time in ms
@@ -120,28 +120,28 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         return lastWarned == 0 || now - lastWarned > KEY_MISMATCH_WARN_MS;
     }
 
-    /** Shared empty array for zero-length values. */
+    /** <p>Shared empty array for zero-length values. */
     private static final byte[] ZEROLEN = new byte[0];
 
-    /** Reporting periods for the ratchet key counters. @since 0.9.72+ */
+    /** <p>Reporting periods for the ratchet key counters. @since 0.9.72+ */
     private static final long[] KEY_RATES = new long[] {60 * 1000L};
 
     /**
-     * How often a peer's next-session key was refused.
+     * <p>How often a peer's next-session key was refused.
      *
      * @since 0.9.72+
      */
     static final String STAT_KEY_REJECTED = "crypto.ratchetKeyRejected";
 
     /**
-     * How often a next-session key pair was handed to a peer to use.
+     * <p>How often a next-session key pair was handed to a peer to use.
      *
      * @since 0.9.72+
      */
     static final String STAT_KEYS_SENT = "crypto.ratchetKeysSent";
 
     /**
-     * For the router SKM only.
+     * <p>For the router SKM only.
      *
      * @param context the router context
      * @since 0.9.48
@@ -151,7 +151,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * ECIES only.
+     * <p>ECIES only.
      *
      * @param context the router context
      * @param dest null for router's SKM only
@@ -162,7 +162,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The session key manager is constructed and accessed through the
+     * <p>The session key manager is constructed and accessed through the
      * client manager.
      *
      * @param context the router context
@@ -189,7 +189,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Register the two ratchet key counters. Both are required frequency stats,
+     * <p>Register the two ratchet key counters. Both are required frequency stats,
      * so they appear on the stats page even at zero.
      * <p>
      * {@code crypto.ratchetKeysSent} is the aggregate behind the "Sending keys"
@@ -212,7 +212,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Cannot be restarted.
+     * <p>Cannot be restarted.
      */
     @Override
     public void shutdown() {
@@ -227,7 +227,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The Diffie-Hellman shared secret for a peer's next-session key, or null when
+     * <p>The Diffie-Hellman shared secret for a peer's next-session key, or null when
      * the peer sent a point the Curve25519 math refuses.
      * <p>
      * A NEXTKEY block carries 32 raw bytes and nothing checks that they are a curve
@@ -251,14 +251,14 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
     }
 
-    /** Periodically cleans up stale ratchet sessions. */
+    /** <p>Periodically cleans up stale ratchet sessions. */
     private class CleanupEvent extends SimpleTimer2.TimedEvent {
-        /** Creates cleanup timer with initial delay for first expiration pass. */
+        /** <p>Creates cleanup timer with initial delay for first expiration pass. */
         public CleanupEvent() {
             // wait until first expiration time to start
             super(_context.simpleTimer2(), SESSION_PENDING_DURATION_MS);
         }
-        /** Perform recurring maintenance. */
+        /** <p>Perform recurring maintenance. */
 
         public void timeReached() {
             if (!_alive)
@@ -269,7 +269,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The local destination for this SKM.
+     * <p>The local destination for this SKM.
      *
      * @return our destination or null for the router SKM
      * @since 0.9.46
@@ -279,7 +279,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The encryption type for this session key manager.
+     * <p>The encryption type for this session key manager.
      *
      * @return the encryption type
      * @since 0.9.44
@@ -289,7 +289,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * A snapshot of all inbound ratchet tag sets.
+     * <p>A snapshot of all inbound ratchet tag sets.
      *
      * @return a new set, safe to iterate
      */
@@ -300,7 +300,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * OutboundSession - used only by HTML.
+     * <p>OutboundSession - used only by HTML.
      *
      * @return a snapshot copy of the current outbound sessions, never null
      */
@@ -309,7 +309,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @return the current key
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
@@ -320,7 +320,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @return the current or new key
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
@@ -331,7 +331,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -341,7 +341,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Check if a public key is a duplicate.
+     * <p>Check if a public key is a duplicate.
      *
      * @param pk the public key to check
      * @return true if a dup
@@ -352,7 +352,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Check whether the raw (pre-decode) bytes of a NewSession ephemeral key
+     * <p>Check whether the raw (pre-decode) bytes of a NewSession ephemeral key
      * are a replay of a previously processed one, without adding them.
      * Lets replays be rejected before paying for Elligator2 decoding.
      *
@@ -365,7 +365,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Remember the raw (pre-decode) bytes of a successfully processed
+     * <p>Remember the raw (pre-decode) bytes of a successfully processed
      * NewSession key, so a later replay of the same packet is caught by
      * isDuplicateRaw() before any crypto work.
      *
@@ -377,7 +377,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Inbound or outbound. Checks state.getRole() to determine.
+     * <p>Inbound or outbound. Checks state.getRole() to determine.
      * For outbound (NS sent), adds to list of pending inbound sessions and returns true.
      * For inbound (NS rcvd), if no other pending outbound sessions, creates one
      * and returns true, or false if one already exists.
@@ -425,7 +425,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Inbound or outbound. Checks state.getRole() to determine.
+     * <p>Inbound or outbound. Checks state.getRole() to determine.
      * For outbound (NSR rcvd by Alice), sets session to transition to ES mode outbound.
      * For inbound (NSR sent by Bob), sets up inbound ES tagset.
      *
@@ -526,7 +526,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Detach the pending session this New Session Reply belongs to, so the
+     * <p>Detach the pending session this New Session Reply belongs to, so the
      * caller can promote it outside the map monitor. The first match wins and is
      * removed from the list; a second entry for the same handshake is left
      * behind for the caller to clean up as stale.
@@ -550,7 +550,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Process a received next key.
+     * <p>Process a received next key.
      *
      * @param target the target public key
      * @param key the next session key
@@ -567,7 +567,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Side effect - binds this session to the supplied destination.
+     * <p>Side effect - binds this session to the supplied destination.
      *
      * @param target the target public key
      * @param d the far-end Destination for this PublicKey if known, or null
@@ -586,7 +586,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The far-end destination for a public key.
+     * <p>The far-end destination for a public key.
      *
      * @param target the target public key
      * @return the far-end Destination for this PublicKey, or null
@@ -601,7 +601,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -611,7 +611,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Takes the next outbound session tag and key for sending a message to the target.
+     * <p>Takes the next outbound session tag and key for sending a message to the target.
      * <p>
      * If this returns null, no session is set up yet, and a New Session message should be sent.
      * <p>
@@ -641,7 +641,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * How many to send, IF we need to.
+     * <p>How many to send, IF we need to.
      *
      * @return the configured value (not adjusted for current available)
      */
@@ -649,7 +649,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     public int getTagsToSend() { return 0; }
 
     /**
-     * The configured threshold for sending more tags.
+     * <p>The configured threshold for sending more tags.
      *
      * @return the configured value
      */
@@ -657,7 +657,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     public int getLowThreshold() { return 999999; }
 
     /**
-     * Whether to send more tags, always false here.
+     * <p>Whether to send more tags, always false here.
      *
      * @return false always
      */
@@ -667,7 +667,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Determine (approximately) how many available session tags for the current target
+     * <p>Determine (approximately) how many available session tags for the current target
      * have been confirmed and are available.
      *
      * @return the available tags
@@ -684,7 +684,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Determine how long the available tags will be available for before expiring, in
+     * <p>Determine how long the available tags will be available for before expiring, in
      * milliseconds.
      * @return the available time left
      */
@@ -704,7 +704,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -714,7 +714,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -724,7 +724,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -734,7 +734,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -744,7 +744,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -754,7 +754,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * One time session.
+     * <p>One time session.
      *
      * @param key the session key
      * @param tag the ratchet session tag
@@ -765,7 +765,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Not supported for this key manager.
+     * <p>Not supported for this key manager.
      *
      * @throws UnsupportedOperationException always; the ratchet key manager does not support this
      */
@@ -775,7 +775,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Determines whether a session key was received for the given session tag.
+     * <p>Determines whether a session key was received for the given session tag.
      * <p>
      * If one was, it is discarded and returned along with the decryption
      * key it was received with (via tagsReceived(...)).  returns null if no session key
@@ -857,7 +857,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Returns the pending session for a target key.
+     * <p>Returns the pending session for a target key.
      *
      * @param target the peer's ratchet key
      * @return the session, or null if none is pending
@@ -867,7 +867,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * For inbound, we are Bob, NS received, replace if very old
+     * <p>For inbound, we are Bob, NS received, replace if very old
      * For outbound, we are Alice, NSR received, never replace.
      *
      * @param sess the outbound session to add, keyed by its target key
@@ -902,7 +902,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Aggressively expire inbound tag sets and outbound sessions.
+     * <p>Aggressively expire inbound tag sets and outbound sessions.
      *
      * @return number of tag sets expired (bogus as it overcounts inbound)
      */
@@ -959,7 +959,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * SessionTagListener: map the tag to this tagset.
+     * <p>SessionTagListener: map the tag to this tagset.
      *
      * @return true if added, false if dup
      */
@@ -969,7 +969,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Remove the tag associated with this tagset.
+     * <p>Remove the tag associated with this tagset.
      */
     @Override
     public void expireTag(RatchetSessionTag tag, RatchetTagSet ts) {
@@ -977,7 +977,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * ACKS: Register a callback for an ACK.
+     * <p>ACKS: Register a callback for an ACK.
      *
      * @param target the target public key
      * @param id the callback ID
@@ -996,7 +996,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Process a received ACK.
+     * <p>Process a received ACK.
      *
      * @param target the target public key
      * @param id the ACK ID
@@ -1012,7 +1012,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Process an ACK request.
+     * <p>Process an ACK request.
      *
      * @param target the target public key
      * @param id the ACK ID
@@ -1030,7 +1030,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Return a map of PublicKey to a set of inbound RatchetTagSets for that key.
+     * <p>Return a map of PublicKey to a set of inbound RatchetTagSets for that key.
      * Only for {@link #renderStatusHTML(Writer)} below.
      * Does not return expired sets or sets with null keys.
      *
@@ -1058,7 +1058,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * Snapshot counts only, no key material.
      */
     @Override
@@ -1069,7 +1069,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Render the session status HTML as three tables: inbound tag
+     * <p>Render the session status HTML as three tables: inbound tag
      * sets, outbound sessions, and outbound tag sets, each with a totals
      * line, plus a line of lifetime counters.
      */
@@ -1141,7 +1141,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Render a peer cell as a router-info reference
+     * <p>Render a peer cell as a router-info reference
      * (flag, netdb link, bandwidth) when the label is a base64 hash; the label
      * itself is the fallback for the "null" key.
      *
@@ -1155,7 +1155,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Console translation for the debug page strings.
+     * <p>Console translation for the debug page strings.
      *
      * @param s the message key in the router console bundle
      * @return the translated string
@@ -1165,7 +1165,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Unified debug rows for the consolidated client-SKM table: one row per
+     * <p>Unified debug rows for the consolidated client-SKM table: one row per
      * inbound tag set, outbound session and outbound tag set, sharing the
      * columns {kind, peer, set, acked, created, established, last used,
      * last received, expires in, tags, remaining, NK sent}. Cells that do
@@ -1183,7 +1183,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The session counters line, or null when all counters are zero.
+     * <p>The session counters line, or null when all counters are zero.
      * Only for the debug console.
      *
      * @return the summary text, or null
@@ -1199,7 +1199,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Formats the session statistics for the log.
+     * <p>Formats the session statistics for the log.
      *
      * @param created sessions created since startup
      * @param replaced sessions replaced by newer ones
@@ -1214,7 +1214,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Map the three per-kind row shapes of buildInboundRows,
+     * <p>Map the three per-kind row shapes of buildInboundRows,
      * buildOutboundRows and buildOutboundSetRows into the shared
      * 12-column layout, padding non-applicable cells with an em-dash.
      * The session row's set count is dropped, as it is derivable from
@@ -1242,7 +1242,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Label a peer by the base64 hash of its public key, so the debug console
+     * <p>Label a peer by the base64 hash of its public key, so the debug console
      * can turn the cell into a router-info reference
      * (flag, link, bandwidth) via {@code commSystem().renderPeerHTML()}.
      *
@@ -1255,7 +1255,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Label a tag set as its id
+     * <p>Label a tag set as its id
      * (NSR for a new-session-request set, ES for a single established-session set)
      * followed by its debug id.
      *
@@ -1277,7 +1277,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Label a next-session key as its direction, an eight-character fingerprint
+     * <p>Label a next-session key as its direction, an eight-character fingerprint
      * of its Base 64, and its key id. The key itself goes on the wire in the
      * PNBlock, so a log line needs only enough to identify it: the 44-character
      * base64 of an X25519 key pushes the whole message onto continuation lines,
@@ -1302,7 +1302,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The line for handing a peer its next-session keys: the tag set they belong
+     * <p>The line for handing a peer its next-session keys: the tag set they belong
      * to, then each key's direction, fingerprint and id. A key with no data -
      * one built for an ack or a request - still gets its id, and a direction the
      * session does not have is left out rather than printed empty.
@@ -1325,16 +1325,16 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                (rev != null ? " * " + keyFingerprint(rev, "Reverse") : "");
     }
 
-    /** Row order for the peer/set tables: peer (column 0), then set (column 1). */
+    /** <p>Row order for the peer/set tables: peer (column 0), then set (column 1). */
     private static final Comparator<String[]> ROW_PEER_SET =
         Comparator.comparing((String[] r) -> r[0]).thenComparing(r -> r[1]);
 
-    /** Row order for the peer-keyed table: peer (column 0). */
+    /** <p>Row order for the peer-keyed table: peer (column 0). */
     private static final Comparator<String[]> ROW_PEER =
         Comparator.comparing((String[] r) -> r[0]);
 
     /**
-     * One row per inbound tag set of {peer, set, expires in, tags,
+     * <p>One row per inbound tag set of {peer, set, expires in, tags,
      * remaining}, sorted by peer then set. The caller must have already
      * dropped null-key and expired sets.
      * Pure, for unit tests.
@@ -1361,7 +1361,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * One row per outbound session of {peer, established, last used, last
+     * <p>One row per outbound session of {peer, established, last used, last
      * received, sets}, sorted by peer.
      * Pure, for unit tests.
      *
@@ -1384,7 +1384,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * One row per live (not yet expired) outbound tag set of {peer, set,
+     * <p>One row per live (not yet expired) outbound tag set of {peer, set,
      * acked, created, last used, expires in, remaining, NK sent}, sorted by
      * peer then set.
      * Pure, for unit tests.
@@ -1417,7 +1417,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The peer's ratchet public key as it is named in every ratchet log line:
+     * <p>The peer's ratchet public key as it is named in every ratchet log line:
      * eight characters of its Base 64, with no brackets and no ellipsis - the
      * same form {@link PublicKey#fingerprint()} gives every other key the router
      * logs, so one key is one shape everywhere.
@@ -1438,7 +1438,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The line for a NewSession that arrived and opened a session for us as Bob.
+     * <p>The line for a NewSession that arrived and opened a session for us as Bob.
      * <p>The old line put the handshake's identity hash in square brackets - the
      * one form the console linkifier reads as a truncated hash - and aimed its
      * arrow at the peer, which is the subject, not the outcome.
@@ -1455,7 +1455,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The line for a NewSession that arrived for a peer we already have a
+     * <p>The line for a NewSession that arrived for a peer we already have a
      * session with - the duplicate is refused, and that is worth a record.
      *
      * @param target the peer's ratchet key
@@ -1469,7 +1469,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The line for a NewSession we sent, as Alice, when one is already waiting.
+     * <p>The line for a NewSession we sent, as Alice, when one is already waiting.
      *
      * @param target the peer's ratchet key
      * @param handshakeId the handshake state's identity hash
@@ -1484,7 +1484,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The line for the first NewSession we sent to a peer, as Alice.
+     * <p>The line for the first NewSession we sent to a peer, as Alice.
      *
      * @param target the peer's ratchet key
      * @param handshakeId the handshake state's identity hash
@@ -1497,7 +1497,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The line for a handshake that finished, in either direction.
+     * <p>The line for a handshake that finished, in either direction.
      * <p>It ran at info once per completed handshake - 5,278 records in an
      * 18-minute ring, the largest producer left at the default level - and said
      * "NSR", an abbreviation for the NextSessionReply that a reader skimming the
@@ -1526,27 +1526,27 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * The state for a crypto session to a single public key.
+     * <p>The state for a crypto session to a single public key.
      */
     class OutboundSession {
-        /** The peer's ratchet public key. */
+        /** <p>The peer's ratchet public key. */
         private final PublicKey _target;
-        /** Current state of the handshake. */
+        /** <p>Current state of the handshake. */
         private final HandshakeState _state;
-        /** Callback for an NS reply. */
+        /** <p>Callback for an NS reply. */
         private ReplyCallback _NScallback;
-        /** Callback for an NSR reply. */
+        /** <p>Callback for an NSR reply. */
         private ReplyCallback _NSRcallback;
-        /** Key used for the most recent messages. */
+        /** <p>Key used for the most recent messages. */
         private SessionKey _currentKey;
-        /** When the session was created. */
+        /** <p>When the session was created. */
         private final long _established;
-        /** When we last sent through the session. */
+        /** <p>When we last sent through the session. */
         private long _lastUsed;
-        /** When we last received through the session. */
+        /** <p>When we last received through the session. */
         private long _lastReceived;
         /**
-         * Before the first ack, all tagsets go here. These are dropped by
+         * <p>Before the first ack, all tagsets go here. These are dropped by
          * clear() when the session's tag state is reset or the session dies;
          * a failsafe expire also removes stale sets.
          * Unsynchronized, sync to use.
@@ -1554,64 +1554,64 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
          */
         private final Set<RatchetTagSet> _unackedTagSets;
         /**
-         * There is only one active outbound tagset.
+         * <p>There is only one active outbound tagset.
          * Synch on _unackedTagSets to access this.
          */
         private RatchetTagSet _tagSet;
-        /** Reply callbacks by tag id. */
+        /** <p>Reply callbacks by tag id. */
         private final ConcurrentHashMap<Integer, ReplyCallback> _callbacks;
-        /** Acknowledgements waiting to be sent. */
+        /** <p>Acknowledgements waiting to be sent. */
         private final LinkedBlockingQueue<Integer> _acksToSend;
-        /** Timer that flushes the pending acks. */
+        /** <p>Timer that flushes the pending acks. */
         private SimpleTimer2.TimedEvent _ackTimer;
-        /** The local destination owning the session. */
+        /** <p>The local destination owning the session. */
         private Destination _destination;
 
-        /** Key id for our next outbound ratchet key. */
+        /** <p>Key id for our next outbound ratchet key. */
         private int _myOBKeyID = -1;
-        /** Key id for our next inbound ratchet key. */
+        /** <p>Key id for our next inbound ratchet key. */
         private int _myIBKeyID = -1;
-        /** Messages sent under our current inbound key. */
+        /** <p>Messages sent under our current inbound key. */
         private int _myIBKeySendCount;
-        /** Our current inbound ratchet key pair. */
+        /** <p>Our current inbound ratchet key pair. */
         private KeyPair _myIBKeys;
-        /** Our current outbound ratchet key pair. */
+        /** <p>Our current outbound ratchet key pair. */
         private KeyPair _myOBKeys;
-        /** Our next inbound key, sent ahead of use. */
+        /** <p>Our next inbound key, sent ahead of use. */
         private NextSessionKey _myIBKey;
-        /** The last key received from the peer, possibly without data, for the duplicate check. */
+        /** <p>The last key received from the peer, possibly without data, for the duplicate check. */
         private NextSessionKey _hisIBKey;
-        /** Their latest outbound key, possibly without data. */
+        /** <p>Their latest outbound key, possibly without data. */
         private NextSessionKey _hisOBKey;
-        /** The last key received from the peer that carried data. */
+        /** <p>The last key received from the peer that carried data. */
         private NextSessionKey _hisIBKeyWithData;
-        /** Their latest outbound key that carried data. */
+        /** <p>Their latest outbound key that carried data. */
         private NextSessionKey _hisOBKeyWithData;
-        /** When the key-ID-collision warning last fired for this peer, 0 for never. */
+        /** <p>When the key-ID-collision warning last fired for this peer, 0 for never. */
         private long _lastKeyMismatchWarn;
-        /** Root key for the next inbound receive chain. */
+        /** <p>Root key for the next inbound receive chain. */
         private SessionKey _nextIBRootKey;
 
-        /** Smallest NSR receive window, in keys. */
+        /** <p>Smallest NSR receive window, in keys. */
         private static final int MIN_RCV_WINDOW_NSR = 12;
-        /** Largest NSR receive window, in keys. */
+        /** <p>Largest NSR receive window, in keys. */
         private static final int MAX_RCV_WINDOW_NSR = 12;
-        /** Smallest ES receive window, in keys. */
+        /** <p>Smallest ES receive window, in keys. */
         private static final int MIN_RCV_WINDOW_ES = 24;
-        /** Largest ES receive window, in keys. */
+        /** <p>Largest ES receive window, in keys. */
         private static final int MAX_RCV_WINDOW_ES = 320;
 
-        /** HKDF info string for the reply tags. */
+        /** <p>HKDF info string for the reply tags. */
         private static final String INFO_0 = "SessionReplyTags";
-        /** HKDF info string for the ratchet tag set. */
+        /** <p>HKDF info string for the ratchet tag set. */
         private static final String INFO_7 = "XDHRatchetTagSet";
-        /** Most acknowledgements sent in one message. */
+        /** <p>Most acknowledgements sent in one message. */
         private static final int MAX_SEND_ACKS = 16;
-        /** Most reverse keys sent in one message. */
+        /** <p>Most reverse keys sent in one message. */
         private static final int MAX_SEND_REVERSE_KEY = 128;
 
         /**
-         * Outbound session for the given target.
+         * <p>Outbound session for the given target.
          *
          * @param d may be null
          * @param key may be null
@@ -1661,7 +1661,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Inbound or outbound. Checks state.getRole() to determine.
+         * <p>Inbound or outbound. Checks state.getRole() to determine.
          * For outbound (NSR rcvd by Alice), sets session to transition to ES mode outbound.
          * For inbound (NSR sent by Bob), sets up inbound ES tagset.
          *
@@ -1735,7 +1735,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Process a Next Session Key message, validating the ID sequence
+         * <p>Process a Next Session Key message, validating the ID sequence
          * before advancing the ratchet to the new tag set key.
          *
          * @param key the received next-session-key message
@@ -2032,7 +2032,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Reverse key to send, or null.
+         * <p>Reverse key to send, or null.
          *
          * @return the reverse send key
          * @since 0.9.46
@@ -2049,7 +2049,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * A tag was received for this inbound (ES) tagset.
+         * <p>A tag was received for this inbound (ES) tagset.
          *
          * @param set the inbound tagset
          * @since 0.9.46
@@ -2059,7 +2059,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * First tag was received for this inbound (ES) tagset.
+         * <p>First tag was received for this inbound (ES) tagset.
          * Find the corresponding outbound (ES) tagset in _unackedTagSets,
          * move it to _tagSets, and remove all others from _unackedTagSets.
          * <p>
@@ -2102,7 +2102,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * This is used only by renderStatusHTML().
+         * <p>This is used only by renderStatusHTML().
          * It includes both acked and unacked RatchetTagSets.
          *
          * @return list of RatchetTagSet objects
@@ -2117,7 +2117,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             return rv;
         }
         /**
-         * The far-end public key this session talks to.
+         * <p>The far-end public key this session talks to.
          *
          * @return the target key, set at construction
          */
@@ -2126,14 +2126,14 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Original outbound state, null for inbound.
+         * <p>Original outbound state, null for inbound.
          * @return the handshake state
          */
         public HandshakeState getHandshakeState() {
             return _state;
         }
         /**
-         * The session key stored at construction; never updated afterwards.
+         * <p>The session key stored at construction; never updated afterwards.
          *
          * @return the key, or null if the session was created without one
          */
@@ -2141,7 +2141,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             return _currentKey;
         }
         /**
-         * When this session was established.
+         * <p>When this session was established.
          *
          * @return creation time in ms
          */
@@ -2150,7 +2150,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * NOT updated for inbound except for NSR and first ES tag used.
+         * <p>NOT updated for inbound except for NSR and first ES tag used.
          * @return the last used date
          */
         public long getLastUsedDate() {
@@ -2158,7 +2158,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * ONLY updated for inbound NS/NSR/ES tag used.
+         * <p>ONLY updated for inbound NS/NSR/ES tag used.
          *
          * @return the last received date
          * @since 0.9.46
@@ -2168,7 +2168,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Expire old tags, returning the number of tag sets removed.
+         * <p>Expire old tags, returning the number of tag sets removed.
          *
          * @param now current time in ms, tag sets expiring at or before it
          * are removed
@@ -2192,7 +2192,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             return removed;
         }
         /**
-         * Consume the next available tag and advance.
+         * <p>Consume the next available tag and advance.
          *
          * @return the next tag with its key, rotation keys and pending acks,
          * or null if the session or tag set has expired or drained
@@ -2248,7 +2248,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * A timer that we will cancel when we send something.
+         * <p>A timer that we will cancel when we send something.
          * Side effect - binds this session to the supplied destination.
          *
          * @param d the far-end Destination for this PublicKey if known, or null
@@ -2278,7 +2278,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Destination for the current session's far end.
+         * <p>Destination for the current session's far end.
          *
          * @return the far-end Destination for this PublicKey, or null
          * @since 0.9.47
@@ -2290,7 +2290,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Number of tags remaining in acked tag sets.
+         * <p>Number of tags remaining in acked tag sets.
          *
          * @return the total number of tags in acked RatchetTagSets
          */
@@ -2308,7 +2308,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Furthest away tag set expiration date, after which all of the
+         * <p>Furthest away tag set expiration date, after which all of the
          * tags will have expired.
          *
          * @return the last expiration date
@@ -2322,7 +2322,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Register the callback to run when the ACK for one ratchet tag
+         * <p>Register the callback to run when the ACK for one ratchet tag
          * arrives; a live callback for the same tag is not replaced.
          *
          * @param id tag set ID the ACK is for
@@ -2343,7 +2343,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Run and remove the callback registered for the ACKed tag, if any.
+         * <p>Run and remove the callback registered for the ACKed tag, if any.
          *
          * @param id tag set ID the ACK is for
          * @param n tag index within the tag set
@@ -2365,7 +2365,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Queue the ACK for one ratchet tag to be sent back.
+         * <p>Queue the ACK for one ratchet tag to be sent back.
          *
          * @param id tag set ID being ACKed
          * @param n tag index within the tag set
@@ -2377,7 +2377,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Pending acks drained from the queue, up to the send limit.
+         * <p>Pending acks drained from the queue, up to the send limit.
          *
          * @return the acks to send, non empty, or null
          * @since 0.9.46
@@ -2396,7 +2396,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         }
 
         /**
-         * Drop reply callbacks whose expiration has passed.
+         * <p>Drop reply callbacks whose expiration has passed.
          *
          * @param now current time in ms
          * @return the number of callbacks removed

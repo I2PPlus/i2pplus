@@ -14,7 +14,7 @@ import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 /**
- * Second migration, as of 2.9.0.
+ * <p>Second migration, as of 2.9.0.
  * <p>
  * Migrate all the jetty*.xml files to change
  * Ref id= to Ref refid= because dup ids is a fatal error.
@@ -47,35 +47,35 @@ import net.i2p.util.VersionComparator;
  * DOES preserve everything in the migration to 9.
  */
 abstract class MigrateJetty {
-    /** Not called, the migration class is never instantiated. */
+    /** <p>Not called, the migration class is never instantiated. */
     private MigrateJetty() {}
 
-    /** True once the migration was checked. */
+    /** <p>True once the migration was checked. */
     private static boolean _wasChecked;
-    /** True if the latest Jetty is installed. */
+    /** <p>True if the latest Jetty is installed. */
     private static boolean _hasLatestJetty;
 
-    /** Class present only in the old Jetty 6. */
+    /** <p>Class present only in the old Jetty 6. */
     private static final String OLD_CLASS = "org.mortbay.jetty.Server";
-    /** Main class present only in the old Jetty 6. */
+    /** <p>Main class present only in the old Jetty 6. */
     private static final String OLD_CLASS_6 = "org.mortbay.start.Main";
-    /** Class of the current Jetty launcher. */
+    /** <p>Class of the current Jetty launcher. */
     private static final String NEW_CLASS = "net.i2p.jetty.JettyStart";
-    /** Class testing that the new Jetty works. */
+    /** <p>Class testing that the new Jetty works. */
     private static final String TEST_CLASS = "org.eclipse.jetty.server.Server";
-    /** Suffix of the Jetty 6 config backups. */
+    /** <p>Suffix of the Jetty 6 config backups. */
     private static final String BACKUP_SUFFIX = ".jetty6";
-    /** Suffix of the Jetty 8 config backups. */
+    /** <p>Suffix of the Jetty 8 config backups. */
     private static final String BACKUP_SUFFIX_8 = ".jetty8";
-    /** Suffix of the Jetty 9 config backups. */
+    /** <p>Suffix of the Jetty 9 config backups. */
     private static final String BACKUP_SUFFIX_9 = ".jetty9-id";
-    /** Config key marking the Jetty 9 migration done. */
+    /** <p>Config key marking the Jetty 9 migration done. */
     private static final String PROP_JETTY9_MIGRATED = "router.startup.jetty9.migrated";
-    /** Config key marking the second migration done. */
+    /** <p>Config key marking the second migration done. */
     private static final String PROP_JETTY9_MIGRATED_2 = "router.startup.jetty-ids.migrated";
 
     /**
-     * For each entry in apps, if the main class is an old Jetty class,
+     * <p>For each entry in apps, if the main class is an old Jetty class,
      * migrate it to the new Jetty class, and update the Jetty config files.
      *
      * @param ctx router context used to read app configs and save migration flags
@@ -180,7 +180,7 @@ abstract class MigrateJetty {
     }
 
     /**
-     * Whether the latest Jetty (7/8/9) is available.
+     * <p>Whether the latest Jetty (7/8/9) is available.
      *
      * @return true if the Jetty client test class loads
      */
@@ -196,7 +196,7 @@ abstract class MigrateJetty {
     }
 
     /**
-     * Backup a file with given suffix.
+     * <p>Backup a file with given suffix.
      *
      * @param from the file to back up
      * @param suffix appended to the original name for the backup copy

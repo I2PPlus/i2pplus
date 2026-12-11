@@ -16,7 +16,7 @@ import net.i2p.data.SigningPublicKey;
 import org.junit.Test;
 
 /**
- * Tests the ingress hardening of {@link Packet#readPacket(byte[], int, int)}
+ * <p>Tests the ingress hardening of {@link Packet#readPacket(byte[], int, int)}
  * and the NACK count cap in {@link Packet#writePacket(byte[], int)}.
  *
  * <p>The NACK count byte wraps above 255 (300 becomes 44), corrupting the
@@ -31,7 +31,7 @@ import org.junit.Test;
  */
 public class PacketIngressHardeningTest {
 
-    /** A 300-entry NACK list is truncated to the count byte's range. */
+    /** <p>A 300-entry NACK list is truncated to the count byte's range. */
     @Test
     public void testNackCountCappedOnWrite() {
         Packet p = new Packet(null);
@@ -58,7 +58,7 @@ public class PacketIngressHardeningTest {
         assertEquals(10, p2.getAckThrough());
     }
 
-    /** A delay flag with an option region too small is rejected. */
+    /** <p>A delay flag with an option region too small is rejected. */
     @Test
     public void testDelayOptionTooSmall() {
         byte[] buf = new byte[64];
@@ -80,7 +80,7 @@ public class PacketIngressHardeningTest {
         }
     }
 
-    /** A signature flag with no room for the signature is rejected. */
+    /** <p>A signature flag with no room for the signature is rejected. */
     @Test
     public void testSignatureOptionTooSmall() {
         byte[] buf = new byte[64];
@@ -103,7 +103,7 @@ public class PacketIngressHardeningTest {
     }
 
     /**
-     * The FROM option stream is bounded by the packet end measured from the
+     * <p>The FROM option stream is bounded by the packet end measured from the
      * read offset, so a packet read at a non-zero offset parses its FROM
      * (and everything else) identically to offset 0.
      *
@@ -139,7 +139,7 @@ public class PacketIngressHardeningTest {
     }
 
     /**
-     * The payload runs to the end of the packet measured from the read offset,
+     * <p>The payload runs to the end of the packet measured from the read offset,
      * so a packet read out of a larger buffer keeps every payload byte instead of
      * losing the offset's worth off the tail.
      */

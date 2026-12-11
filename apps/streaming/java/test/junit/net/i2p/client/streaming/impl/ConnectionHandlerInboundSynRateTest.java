@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the per-hosted-destination inbound SYN rate guard,
+ * <p>Tests the per-hosted-destination inbound SYN rate guard,
  * {@link ConnectionHandler#inboundSynAdmitted(int, int)} and
  * {@link ConnectionHandler#synRateWindowEnded(long, long, long)}.
  *
@@ -28,7 +28,7 @@ import org.junit.Test;
  */
 public class ConnectionHandlerInboundSynRateTest {
 
-    /** A cap of 0 or less is the unlimited sentinel, at any count. */
+    /** <p>A cap of 0 or less is the unlimited sentinel, at any count. */
     @Test
     public void testUnlimitedCapAdmitsAnyCount() {
         for (int cap : new int[] {0, -1}) {
@@ -39,7 +39,7 @@ public class ConnectionHandlerInboundSynRateTest {
     }
 
     /**
-     * The cap is a count of handshakes per window, so it binds on the count that
+     * <p>The cap is a count of handshakes per window, so it binds on the count that
      * would be the (cap+1)-th: counts below it are admitted, the count equal to it
      * is the first one refused.
      */
@@ -52,14 +52,14 @@ public class ConnectionHandlerInboundSynRateTest {
         assertFalse(ConnectionHandler.inboundSynAdmitted(cap + 1, cap));
     }
 
-    /** A cap of one admits exactly one handshake per window. */
+    /** <p>A cap of one admits exactly one handshake per window. */
     @Test
     public void testCapOfOneAdmitsOne() {
         assertTrue(ConnectionHandler.inboundSynAdmitted(0, 1));
         assertFalse(ConnectionHandler.inboundSynAdmitted(1, 1));
     }
 
-    /** The window ends when it has run its length, inclusive, and not before. */
+    /** <p>The window ends when it has run its length, inclusive, and not before. */
     @Test
     public void testWindowEndsAtItsLength() {
         long windowMs = 10_000L;
@@ -71,7 +71,7 @@ public class ConnectionHandlerInboundSynRateTest {
     }
 
     /**
-     * No window open yet ends immediately, so the first SYN after startup, or
+     * <p>No window open yet ends immediately, so the first SYN after startup, or
      * after the cap is written into the config, opens one rather than being
      * measured against a window that began at clock zero.
      */
@@ -83,7 +83,7 @@ public class ConnectionHandlerInboundSynRateTest {
     }
 
     /**
-     * The shipped defaults: unlimited, counted over ten seconds. A cap that
+     * <p>The shipped defaults: unlimited, counted over ten seconds. A cap that
      * defaults on would set policy for every hosted destination from one
      * router's measurement.
      */
@@ -97,7 +97,7 @@ public class ConnectionHandlerInboundSynRateTest {
     }
 
     /**
-     * The measured shape: the flood arrived at 1,907 SYNs a minute, so a cap of
+     * <p>The measured shape: the flood arrived at 1,907 SYNs a minute, so a cap of
      * 100 per ten-second window - 600 a minute - sheds more than two thirds of it
      * while still admitting ten handshakes a second, well above what this router's
      * legitimate traffic needed (14 outbound streams a minute in the same window).

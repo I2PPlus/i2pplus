@@ -16,15 +16,15 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.web.HelperBase;
 
 /**
- * Helper for keyring configuration page rendering and form processing.
+ * <p>Helper for keyring configuration page rendering and form processing.
  * @since 0.9.33
  */
 public class ConfigKeyringHelper extends HelperBase {
-    /** Creates a helper; the container calls it with no arguments before rendering the page. */
+    /** <p>Creates a helper; the container calls it with no arguments before rendering the page. */
     public ConfigKeyringHelper() { /* nop */ }
 
     /**
-     * Get the summary HTML.
+     * <p>Get the summary HTML.
      *
      * @return summary HTML string
      */
@@ -35,7 +35,7 @@ public class ConfigKeyringHelper extends HelperBase {
     }
 
     /**
-     * Render the keyring page.
+     * <p>Render the keyring page.
      *
      * @param out the writer the rendered page is appended to
      * @since 0.9.33 moved from PersistentKeyRing
@@ -57,7 +57,7 @@ public class ConfigKeyringHelper extends HelperBase {
     }
 
     /**
-     * Render the table of encrypted destinations into buf.
+     * <p>Render the table of encrypted destinations into buf.
      *
      * @param buf the buffer to append the table HTML to
      * @param local true for local (Enc. LS1 only), false for remote (all types)
@@ -170,12 +170,12 @@ public class ConfigKeyringHelper extends HelperBase {
     }
 
     /**
-     * Comparator for sorting blind data by base32 string.
+     * <p>Comparator for sorting blind data by base32 string.
      * @since 0.9.41
      */
     private static class BDComparator implements Comparator<BlindData>, Serializable {
          /**
-          * Sorts blind data by its base32 string.
+          * <p>Sorts blind data by its base32 string.
           */
          private BDComparator() {}
 

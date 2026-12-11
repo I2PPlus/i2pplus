@@ -24,7 +24,7 @@ import net.i2p.router.networkdb.kademlia.FloodfillVerifyStoreJob.FloodCheckResul
 import org.junit.Test;
 
 /**
- * Which floodfill the flood check is allowed to ask, and what its answer is worth.
+ * <p>Which floodfill the flood check is allowed to ask, and what its answer is worth.
  * <p>
  * A lease set is published to two floodfills, and only the second of them can
  * answer a question about our own publish. On a live router, 201 of the 229
@@ -38,14 +38,14 @@ import org.junit.Test;
  */
 public class FloodfillVerifyCandidateTest {
 
-    /** Lease set entry type - the common subject of a flood check. */
+    /** <p>Lease set entry type - the common subject of a flood check. */
     private static final int LS = DatabaseEntry.KEY_TYPE_LEASESET;
 
-    /** Encrypted LS2 entry type, which needs the higher store gate. */
+    /** <p>Encrypted LS2 entry type, which needs the higher store gate. */
     private static final int ENCLS2 = DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2;
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -54,7 +54,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * Builds a RouterInfo carrying only what the store gate reads.
+     * <p>Builds a RouterInfo carrying only what the store gate reads.
      *
      * @param version the value for the <code>router.version</code> option
      * @param sig the signing key type, non-null
@@ -74,7 +74,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A peer we would store to today: current version, non-DSA signing key.
+     * <p>A peer we would store to today: current version, non-DSA signing key.
      *
      * @return the RouterInfo, non-null
      */
@@ -83,7 +83,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A peer this build would refuse to store to: a version below the store gate.
+     * <p>A peer this build would refuse to store to: a version below the store gate.
      *
      * @return the RouterInfo, non-null
      */
@@ -92,7 +92,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A peer still on DSA signing keys, which this build will not store to.
+     * <p>A peer still on DSA signing keys, which this build will not store to.
      *
      * @return the RouterInfo, non-null
      */
@@ -101,7 +101,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A hash built from a fixed byte so two calls return equal, non-null hashes.
+     * <p>A hash built from a fixed byte so two calls return equal, non-null hashes.
      *
      * @param b the distinguishing byte, unique within a test
      * @return the Hash, non-null
@@ -113,7 +113,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * The second floodfill of a two-peer publish is the candidate; the peer that
+     * <p>The second floodfill of a two-peer publish is the candidate; the peer that
      * accepted the store is not, because phase 1 already asked it.
      */
     @Test
@@ -127,7 +127,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A store that reached only one floodfill has no offered peer to ask, which is
+     * <p>A store that reached only one floodfill has no offered peer to ask, which is
      * the case the nearest-to-key query is written for - a direct RouterInfo store
      * really is re-flooded, so an unrelated peer's answer says something there.
      */
@@ -142,7 +142,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A null hash in the skip set is not a candidate, and a null store peer leaves
+     * <p>A null hash in the skip set is not a candidate, and a null store peer leaves
      * every offered peer one - the flood-check-only job has no store peer to exclude.
      */
     @Test
@@ -155,7 +155,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * The candidate list is read-only: the job drains it through
+     * <p>The candidate list is read-only: the job drains it through
      * {@link FloodfillVerifyStoreJob} state, never by editing the store's skip set.
      */
     @Test
@@ -173,7 +173,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A peer we would no longer store to is not worth a lookup, and handing it to
+     * <p>A peer we would no longer store to is not worth a lookup, and handing it to
      * runJob() would end the whole verify: that path gives up when it cannot reach
      * the target.
      */
@@ -186,7 +186,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * An encrypted lease set is checked against its own store gate, so the flood
+     * <p>An encrypted lease set is checked against its own store gate, so the flood
      * check cannot ask a peer the store would have refused. Both gates read the
      * same version floor in this build; the point is that the entry type's gate is
      * the one applied, not the lease set's.
@@ -199,7 +199,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * The re-publish decision for a final "no key" answer from
+     * <p>The re-publish decision for a final "no key" answer from
      * <code>target</code>, spelled out once so the assertions stay readable.
      *
      * @param target the peer that answered, non-null
@@ -213,7 +213,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * A flood check keeps moving to the next candidate until it has given up on as
+     * <p>A flood check keeps moving to the next candidate until it has given up on as
      * many peers as it would have spent round trips on, so a key whose reply crypto
      * no floodfill can answer cannot walk the candidate list forever.
      */
@@ -229,7 +229,7 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
-     * The point of asking an offered peer: its "no key" answer is a finding, so it
+     * <p>The point of asking an offered peer: its "no key" answer is a finding, so it
      * is charged and the entry is published again. The nearest-to-key selection
      * cannot produce this answer, because its skip set already excludes every peer
      * this store wrote to.

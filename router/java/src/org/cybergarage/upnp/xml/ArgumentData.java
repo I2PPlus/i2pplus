@@ -6,7 +6,7 @@
 package org.cybergarage.upnp.xml;
 
 /**
- * Data container for UPnP action argument information.
+ * <p>Data container for UPnP action argument information.
  *
  * <p>This class extends NodeData to represent action argument definitions from UPnP service
  * descriptions. It encapsulates metadata about action arguments including their values, directions,
@@ -28,7 +28,7 @@ package org.cybergarage.upnp.xml;
  * @since 1.0
  */
 public class ArgumentData extends NodeData {
-    /** ArgumentData default constructor */
+    /** <p>ArgumentData default constructor */
     public ArgumentData() {}
 
     ////////////////////////////////////////////////
@@ -38,7 +38,7 @@ public class ArgumentData extends NodeData {
     private String value = "";
 
     /**
-     * Get the argument value.
+     * <p>Get the argument value.
      *
      * @return the argument value, empty when none was set
      */
@@ -47,7 +47,7 @@ public class ArgumentData extends NodeData {
     }
 
     /**
-     * Set the argument value.
+     * <p>Set the argument value.
      *
      * @param value the value to set
      */

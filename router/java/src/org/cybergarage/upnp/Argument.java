@@ -9,7 +9,7 @@ import org.cybergarage.upnp.xml.ArgumentData;
 import org.cybergarage.xml.Node;
 
 /**
- * Represents a UPnP argument for an action.
+ * <p>Represents a UPnP argument for an action.
  * An argument has a name, direction (in/out), and an optional related state variable.
  */
 public class Argument {
@@ -17,13 +17,13 @@ public class Argument {
     //	Constants
     ////////////////////////////////////////////////
 
-    /** Element name for argument */
+    /** <p>Element name for argument */
     public static final String ELEM_NAME = "argument";
 
-    /** Direction constant for input arguments */
+    /** <p>Direction constant for input arguments */
     public static final String IN = "in";
 
-    /** Direction constant for output arguments */
+    /** <p>Direction constant for output arguments */
     public static final String OUT = "out";
 
     ////////////////////////////////////////////////
@@ -31,11 +31,11 @@ public class Argument {
     ////////////////////////////////////////////////
 
     private Node argumentNode;
-    /** The node of the service this argument belongs to. */
+    /** <p>The node of the service this argument belongs to. */
     private Node serviceNode;
 
     /**
-     * Gets the argument node containing argument definition.
+     * <p>Gets the argument node containing argument definition.
      *
      * @return the node holding this argument's definition
      */
@@ -44,7 +44,7 @@ public class Argument {
     }
 
     /**
-     * Gets the service node this argument belongs to.
+     * <p>Gets the service node this argument belongs to.
      *
      * @return the node of the service this argument belongs to
      */
@@ -53,7 +53,7 @@ public class Argument {
     }
 
     /**
-     * Gets the service this argument belongs to.
+     * <p>Gets the service this argument belongs to.
      *
      * @return service object
      */
@@ -62,7 +62,7 @@ public class Argument {
     }
 
     /**
-     * Sets the service this argument belongs to.
+     * <p>Sets the service this argument belongs to.
      *
      * @param s service to set
      */
@@ -71,7 +71,7 @@ public class Argument {
     }
 
     /**
-     * Gets the action node this argument belongs to.
+     * <p>Gets the action node this argument belongs to.
      *
      * @return action node, or null if not found
      */
@@ -85,7 +85,7 @@ public class Argument {
     }
 
     /**
-     * Gets the action this argument belongs to.
+     * <p>Gets the action this argument belongs to.
      *
      * @return action object
      */
@@ -98,7 +98,7 @@ public class Argument {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a new Argument with no associated service.
+     * <p>Creates a new Argument with no associated service.
      */
     public Argument() {
         argumentNode = new Node(ELEM_NAME);
@@ -106,7 +106,7 @@ public class Argument {
     }
 
     /**
-     * Creates a new Argument associated with the specified service node.
+     * <p>Creates a new Argument associated with the specified service node.
      *
      * @param servNode service node to associate
      */
@@ -116,7 +116,7 @@ public class Argument {
     }
 
     /**
-     * Creates a new Argument associated with the specified service node and argument node.
+     * <p>Creates a new Argument associated with the specified service node and argument node.
      *
      * @param servNode service node to associate
      * @param argNode argument node containing definition
@@ -127,7 +127,7 @@ public class Argument {
     }
 
     /**
-     * Creates a new Argument with the specified name and value.
+     * <p>Creates a new Argument with the specified name and value.
      *
      * @param name argument name
      * @param value argument value
@@ -143,7 +143,7 @@ public class Argument {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the specified node is an argument node.
+     * <p>Checks if the specified node is an argument node.
      *
      * @param node node to check
      * @return true if the node is an argument node, false otherwise
@@ -159,7 +159,7 @@ public class Argument {
     private static final String NAME = "name";
 
     /**
-     * Sets the name of this argument.
+     * <p>Sets the name of this argument.
      *
      * @param value name to set
      */
@@ -168,7 +168,7 @@ public class Argument {
     }
 
     /**
-     * Gets the name of this argument.
+     * <p>Gets the name of this argument.
      *
      * @return argument name
      */
@@ -183,7 +183,7 @@ public class Argument {
     private static final String DIRECTION = "direction";
 
     /**
-     * Sets the direction of this argument (in or out).
+     * <p>Sets the direction of this argument (in or out).
      *
      * @param value direction to set
      */
@@ -192,7 +192,7 @@ public class Argument {
     }
 
     /**
-     * Gets the direction of this argument.
+     * <p>Gets the direction of this argument.
      *
      * @return direction string ("in" or "out")
      */
@@ -201,7 +201,7 @@ public class Argument {
     }
 
     /**
-     * Checks if this argument is an input argument.
+     * <p>Checks if this argument is an input argument.
      *
      * @return true if direction is "in", false otherwise
      */
@@ -212,7 +212,7 @@ public class Argument {
     }
 
     /**
-     * Checks if this argument is an output argument.
+     * <p>Checks if this argument is an output argument.
      *
      * @return true if direction is "out", false otherwise
      */
@@ -227,7 +227,7 @@ public class Argument {
     private static final String RELATED_STATE_VARIABLE = "relatedStateVariable";
 
     /**
-     * Sets the name of the related state variable for this argument.
+     * <p>Sets the name of the related state variable for this argument.
      *
      * @param value state variable name to set
      */
@@ -236,7 +236,7 @@ public class Argument {
     }
 
     /**
-     * Gets the name of the related state variable for this argument.
+     * <p>Gets the name of the related state variable for this argument.
      *
      * @return related state variable name
      */
@@ -245,7 +245,7 @@ public class Argument {
     }
 
     /**
-     * Gets the related state variable for this argument.
+     * <p>Gets the related state variable for this argument.
      *
      * @return state variable object, or null if not found
      */
@@ -261,7 +261,7 @@ public class Argument {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the argument data associated with this argument.
+     * <p>Gets the argument data associated with this argument.
      *
      * @return argument data object
      */
@@ -281,7 +281,7 @@ public class Argument {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the string value of this argument.
+     * <p>Sets the string value of this argument.
      *
      * @param value value to set
      */
@@ -290,7 +290,7 @@ public class Argument {
     }
 
     /**
-     * Sets the integer value of this argument.
+     * <p>Sets the integer value of this argument.
      *
      * @param value integer value to set
      */
@@ -299,7 +299,7 @@ public class Argument {
     }
 
     /**
-     * Gets the string value of this argument.
+     * <p>Gets the string value of this argument.
      *
      * @return argument value as string
      */
@@ -308,7 +308,7 @@ public class Argument {
     }
 
     /**
-     * Gets the integer value of this argument.
+     * <p>Gets the integer value of this argument.
      *
      * @return argument value as integer, or 0 if parsing fails
      */
@@ -324,11 +324,11 @@ public class Argument {
     //	userData
     ////////////////////////////////////////////////
 
-    /** User-defined data associated with this argument */
+    /** <p>User-defined data associated with this argument */
     private Object userData = null;
 
     /**
-     * Sets user-defined data for this argument.
+     * <p>Sets user-defined data for this argument.
      *
      * @param data data to set
      */
@@ -337,7 +337,7 @@ public class Argument {
     }
 
     /**
-     * Gets the user-defined data associated with this argument.
+     * <p>Gets the user-defined data associated with this argument.
      *
      * @return user data object
      */

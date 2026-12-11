@@ -18,18 +18,18 @@ import java.io.OutputStream;
 import java.util.Properties;
 
 /**
- * Simple client implementation with no Destination,
+ * <p>Simple client implementation with no Destination,
  * just used to talk to the router.
  */
 public class I2PSimpleClient implements I2PClient {
     /**
-     * Constructor. Sessions are created by {@link #createSession} against the router
+     * <p>Constructor. Sessions are created by {@link #createSession} against the router
      * named in the properties it is handed, so a bare instance is ready to connect.
      */
     public I2PSimpleClient() {}
 
     /**
-     * This method is not supported.
+     * <p>This method is not supported.
      *
      * @deprecated Don't do this
      * @throws UnsupportedOperationException always, as this method is unsupported
@@ -41,7 +41,7 @@ public class I2PSimpleClient implements I2PClient {
     }
 
     /**
-     * This method is not supported.
+     * <p>This method is not supported.
      *
      * @deprecated Don't do this
      * @throws UnsupportedOperationException always, as this method is unsupported
@@ -54,7 +54,7 @@ public class I2PSimpleClient implements I2PClient {
     }
 
     /**
-     * This method is not supported.
+     * <p>This method is not supported.
      *
      * @deprecated Don't do this
      * @throws UnsupportedOperationException always, as this method is unsupported
@@ -66,7 +66,7 @@ public class I2PSimpleClient implements I2PClient {
     }
 
     /**
-     * Create a new session (though do not connect it yet).
+     * <p>Create a new session (though do not connect it yet).
      *
      * @param destKeyStream stream containing the private key data
      * @param options set of options to configure the router with
@@ -78,7 +78,7 @@ public class I2PSimpleClient implements I2PClient {
     }
 
     /**
-     * Create a new session (though do not connect it yet).
+     * <p>Create a new session (though do not connect it yet).
      *
      * @param context the application context
      * @param options set of options to configure the router with

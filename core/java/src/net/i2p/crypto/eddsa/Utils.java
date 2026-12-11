@@ -1,7 +1,7 @@
 package net.i2p.crypto.eddsa;
 
 /**
- * Basic utilities for EdDSA.
+ * <p>Basic utilities for EdDSA.
  * Not for external use, not maintained as a public API.
  *
  * @since 0.9.15
@@ -9,12 +9,12 @@ package net.i2p.crypto.eddsa;
  */
 public class Utils {
     /**
-     * Every helper below is static, so an instance carries nothing.
+     * <p>Every helper below is static, so an instance carries nothing.
      */
     public Utils() {}
 
     /**
-     * Constant-time byte comparison.
+     * <p>Constant-time byte comparison.
      *
      * @param b the first value; only its low 8 bits, which carry the byte, are compared
      * @param c the second value; only its low 8 bits, which carry the byte, are compared
@@ -30,7 +30,7 @@ public class Utils {
     }
 
     /**
-     * Constant-time byte[] comparison.
+     * <p>Constant-time byte[] comparison.
      *
      * @param b a byte[]
      * @param c a byte[]
@@ -46,7 +46,7 @@ public class Utils {
     }
 
     /**
-     * Constant-time determine if byte is negative.
+     * <p>Constant-time determine if byte is negative.
      *
      * @param b the byte to check.
      * @return 1 if the byte is negative, 0 otherwise.
@@ -56,7 +56,7 @@ public class Utils {
     }
 
     /**
-     * The i'th bit of a byte array.
+     * <p>The i'th bit of a byte array.
      *
      * @param h The byte array.
      * @param i The bit index.
@@ -67,7 +67,7 @@ public class Utils {
     }
 
     /**
-     * Converts a hex string to bytes.
+     * <p>Converts a hex string to bytes.
      *
      * @param s the hex string to be converted.
      * @return the byte[]
@@ -85,7 +85,7 @@ public class Utils {
     }
 
     /**
-     * Converts bytes to a hex string.
+     * <p>Converts bytes to a hex string.
      *
      * @param raw the byte[] to be converted.
      * @return the hex representation as a string.

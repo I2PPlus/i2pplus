@@ -6,7 +6,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the structural precondition behind the time axis's gridline overlap.
+ * <p>Tests the structural precondition behind the time axis's gridline overlap.
  *
  * <p>The time axis draws its grid in two passes over two different units, so nothing stopped a
  * position that satisfied both from being emitted twice - once by the minor pass and once by the
@@ -33,7 +33,7 @@ import static org.junit.Assert.*;
 public class TimeAxisGridOverlapTest {
 
     /**
-     * The tick-settings table, private and static.
+     * <p>The tick-settings table, private and static.
      *
      * @return the live static table read out of {@link TimeAxis} by reflection
      * @throws Exception if the field is absent or reflection on it is refused
@@ -45,7 +45,7 @@ public class TimeAxisGridOverlapTest {
     }
 
     /**
-     * Calendar units have no fixed length, so they are excluded from the arithmetic.
+     * <p>Calendar units have no fixed length, so they are excluded from the arithmetic.
      *
      * @param unit the tick unit to classify
      * @return true for units with a fixed length in seconds, false for MONTH and YEAR
@@ -66,7 +66,7 @@ public class TimeAxisGridOverlapTest {
     }
 
     /**
-     * Names a setting for a failure message.
+     * <p>Names a setting for a failure message.
      *
      * @param s the tick setting to name
      * @return the setting as "minorUnit xN / majorUnit xN", for assertion messages
@@ -76,7 +76,7 @@ public class TimeAxisGridOverlapTest {
     }
 
     /**
-     * The precondition the exclusion relies on. If a setting ever named a major unit that is
+     * <p>The precondition the exclusion relies on. If a setting ever named a major unit that is
      * not a multiple of the minor unit, the overlap would become partial rather than total and
      * the coordinate-based exclusion would need re-examining, so pin the relationship.
      *
@@ -104,7 +104,7 @@ public class TimeAxisGridOverlapTest {
     }
 
     /**
-     * The overlap is total: every major position is also a minor position, which is why the
+     * <p>The overlap is total: every major position is also a minor position, which is why the
      * minor pass can exclude by coordinate rather than by testing timestamps. Guards the
      * reasoning in the fix's comment rather than any rendered output.
      *
@@ -121,7 +121,7 @@ public class TimeAxisGridOverlapTest {
     }
 
     /**
-     * The two grids must be able to look different, or "which is major" is not a question the
+     * <p>The two grids must be able to look different, or "which is major" is not a question the
      * renderer can answer. A theme dashes the major stroke apart from the minor one, so the
      * two have to remain independently settable.
      */

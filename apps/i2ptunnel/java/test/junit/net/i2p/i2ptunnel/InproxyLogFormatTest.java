@@ -11,7 +11,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests the inproxy refusal's rendering of the forwarding headers a client
+ * <p>Tests the inproxy refusal's rendering of the forwarding headers a client
  * sent: {@link I2PTunnelHTTPServer#forwardedSegments(Map)}.
  *
  * <p>The refusal used to append each header on its own line, unbounded. An
@@ -26,13 +26,13 @@ import org.junit.Test;
 public class InproxyLogFormatTest {
 
     /**
-     * Groups the forwarding-header formatting checks; the class holds no state,
+     * <p>Groups the forwarding-header formatting checks; the class holds no state,
      * each test calls the static formatter directly.
      */
     public InproxyLogFormatTest() {}
 
     /**
-     * Adds one header with one value.
+     * <p>Adds one header with one value.
      *
      * @param headers the map to add to
      * @param name the header name as the client wrote it
@@ -45,7 +45,7 @@ public class InproxyLogFormatTest {
         return headers;
     }
 
-    /** A request with no forwarding headers renders no segments at all. */
+    /** <p>A request with no forwarding headers renders no segments at all. */
     @Test
     public void noForwardingHeadersRendersNothing() {
         Map<String, List<String>> h = new LinkedHashMap<String, List<String>>();
@@ -55,7 +55,7 @@ public class InproxyLogFormatTest {
     }
 
     /**
-     * Only the headers that were sent appear, and in the order the refusal
+     * <p>Only the headers that were sent appear, and in the order the refusal
      * checks them, so the same request always renders the same lines.
      */
     @Test
@@ -69,7 +69,7 @@ public class InproxyLogFormatTest {
     }
 
     /**
-     * A chain the client controls is cut to the same length the request dump
+     * <p>A chain the client controls is cut to the same length the request dump
      * cuts a header to, and reports how much was hidden rather than pretending
      * the value ended there.
      */
@@ -92,7 +92,7 @@ public class InproxyLogFormatTest {
     }
 
     /**
-     * Short pairs share lines rather than spending one each: four of them fit on
+     * <p>Short pairs share lines rather than spending one each: four of them fit on
      * two lines, where the old refusal spent four.
      */
     @Test
@@ -112,7 +112,7 @@ public class InproxyLogFormatTest {
     }
 
     /**
-     * A long chain forces a new line, and every line stays within the budget
+     * <p>A long chain forces a new line, and every line stays within the budget
      * plus the one segment that cannot be split.
      */
     @Test

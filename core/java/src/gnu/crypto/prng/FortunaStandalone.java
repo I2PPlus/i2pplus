@@ -13,7 +13,7 @@ import net.i2p.crypto.CryptixRijndael_Algorithm;
 import net.i2p.crypto.SHA256Generator;
 
 /**
- * The Fortuna continuously-seeded pseudo-random number generator. This
+ * <p>The Fortuna continuously-seeded pseudo-random number generator. This
  * generator is composed of two major pieces: the entropy accumulator
  * and the generator function. The former takes in random bits and
  * incorporates them into the generator's state. The latter takes this
@@ -54,34 +54,34 @@ import net.i2p.crypto.SHA256Generator;
  */
 @SuppressWarnings("java:S2975")
 public class FortunaStandalone extends BasePRNGStandalone implements Serializable {
-    /** Fixed id, the generator is never serialized across versions. */
+    /** <p>Fixed id, the generator is never serialized across versions. */
     private static final long serialVersionUID = 0xFACADE;
-    /** Bytes stored in the seed file. */
+    /** <p>Bytes stored in the seed file. */
     private static final int SEED_FILE_SIZE = 64;
-    /** Number of entropy pools. */
+    /** <p>Number of entropy pools. */
     static final int NUM_POOLS = 32;
-    /** Minimum bytes in pool 0 before reseed. */
+    /** <p>Minimum bytes in pool 0 before reseed. */
     static final int MIN_POOL_SIZE = 64;
-    /** The underlying PRNG generator. */
+    /** <p>The underlying PRNG generator. */
     protected final IRandomStandalone generator;
-    /** Null if using {@link DevRandom}. */
+    /** <p>Null if using {@link DevRandom}. */
     protected final MessageDigest[] pools;
-    /** Timestamp of last reseed. */
+    /** <p>Timestamp of last reseed. */
     protected long lastReseed;
-    /** Current pool index for entropy distribution. */
+    /** <p>Current pool index for entropy distribution. */
     private int pool;
-    /** Bytes added to pool 0. */
+    /** <p>Bytes added to pool 0. */
     protected int pool0Count;
-    /** Number of reseeds performed. */
+    /** <p>Number of reseeds performed. */
     protected int reseedCount;
-    /** Property name for the seed attribute. */
+    /** <p>Property name for the seed attribute. */
     public static final String SEED = "gnu.crypto.prng.fortuna.seed";
 
-    /** With DevRandom disabled. */
+    /** <p>With DevRandom disabled. */
     public FortunaStandalone() {this(false);}
 
     /**
-     * Create a Fortuna instance backed either by the /dev/random device or by
+     * <p>Create a Fortuna instance backed either by the /dev/random device or by
      * the built-in generator with its 32 SHA-256 entropy pools.
      * @param useDevRandom if true, use DevRandom instead of the Fortuna Generator
      */
@@ -98,14 +98,14 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
     }
 
   /**
-   * Unused, see {@link AsyncFortunaStandalone}.
+   * <p>Unused, see {@link AsyncFortunaStandalone}.
    * @param val the seed data (unused)
    */
     public void seed(byte[] val) {
         throw new UnsupportedOperationException("use override");
     }
 
-    /** Set up the PRNG instance. */
+    /** <p>Set up the PRNG instance. */
     public void setup(Map<String, byte[]> attributes) {
         lastReseed = 0;
         reseedCount = 0;
@@ -114,13 +114,13 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
         generator.init(attributes);
     }
 
-    /** Unused, see AsyncFortunaStandalone. */
+    /** <p>Unused, see AsyncFortunaStandalone. */
     public void fillBlock() {
         throw new UnsupportedOperationException("use override");
     }
 
     /**
-     * Return a copy of this object.
+     * <p>Return a copy of this object.
      */
     @Override
     public Object clone() {
@@ -131,7 +131,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
         }
     }
 
-    /** Add a random byte to the entropy pool. */
+    /** <p>Add a random byte to the entropy pool. */
     @Override
     public void addRandomByte(byte b) {
         if (pools == null) {return;}
@@ -140,7 +140,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
         pool = (pool + 1) % NUM_POOLS;
     }
 
-    /** Add random bytes to the entropy pool. */
+    /** <p>Add random bytes to the entropy pool. */
     @Override
     public void addRandomBytes(byte[] buf, int offset, int length) {
         if (pools == null) {return;}
@@ -150,7 +150,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
     }
 
     /**
-     * Writes the generator state as SEED_FILE_SIZE bytes of seed, so that
+     * <p>Writes the generator state as SEED_FILE_SIZE bytes of seed, so that
      * reading and writing this object is equivalent to storing and retrieving
      * the seed.
      *
@@ -164,7 +164,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
     }
 
     /**
-     * Read object.
+     * <p>Read object.
      * @param in the stream holding the previously written SEED_FILE_SIZE bytes of generator state
      * @throws IOException if the stream ends early or the read fails
      */
@@ -175,28 +175,28 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
     }
 
     /**
-     * The Fortuna generator function. The generator is a PRNG in its own
+     * <p>The Fortuna generator function. The generator is a PRNG in its own
      * right; Fortuna itself is basically a wrapper around this generator
      * that manages reseeding in a secure way.
      */
     @SuppressWarnings("java:S2975")
     private static class Generator extends BasePRNGStandalone implements Cloneable {
-        /** Most bytes one generator instance may return. */
+        /** <p>Most bytes one generator instance may return. */
         private static final int LIMIT = 1 << 20;
-        /** The SHA-256 digest used for reseeding. */
+        /** <p>The SHA-256 digest used for reseeding. */
         private final MessageDigest hash;
-        /** The counter incremented between generations. */
+        /** <p>The counter incremented between generations. */
         private final byte[] counter;
-        /** The current 32-byte key. */
+        /** <p>The current 32-byte key. */
         private final byte[] key;
-        /** Current encryption key built from the keying material. */
+        /** <p>Current encryption key built from the keying material. */
         private Object cryptixKey;
-        /** AES key buffer reused to avoid reallocating. */
+        /** <p>AES key buffer reused to avoid reallocating. */
         private CryptixAESKeyCache.KeyCacheEntry cryptixKeyBuf;
-        /** True once the generator has been seeded. */
+        /** <p>True once the generator has been seeded. */
         private boolean seeded;
 
-        /** PRNG generator instance. */
+        /** <p>PRNG generator instance. */
         public Generator () {
             super("Fortuna.generator.i2p");
             this.hash = SHA256Generator.getDigestInstance();
@@ -208,7 +208,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
         }
 
         /**
-         * Return a copy of this object.
+         * <p>Return a copy of this object.
          */
         @Override
         public Object clone() {
@@ -219,7 +219,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
             }
         }
 
-        /** Return the next random byte. */
+        /** <p>Return the next random byte. */
         @Override
         public final byte nextByte() {
             byte[] b = new byte[1];
@@ -227,7 +227,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
             return b[0];
         }
 
-        /** Fill the output buffer with random bytes. */
+        /** <p>Fill the output buffer with random bytes. */
         @Override
         public final void nextBytes(byte[] out, int offset, int length) {
             if (!seeded) {
@@ -256,13 +256,13 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
             ndx = 0;
         }
 
-        /** Add a random byte to the generator seed. */
+        /** <p>Add a random byte to the generator seed. */
         @Override
         public final void addRandomByte(byte b) {
             addRandomBytes(new byte[] { b });
         }
 
-        /** Add random bytes to the generator seed. */
+        /** <p>Add random bytes to the generator seed. */
         @Override
         public final void addRandomBytes(byte[] seed, int offset, int length) {
             hash.update(key, 0, key.length);
@@ -275,13 +275,13 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
             seeded = true;
         }
 
-        /** Fill the PRNG output block. */
+        /** <p>Fill the PRNG output block. */
         public final void fillBlock() {
             CryptixRijndael_Algorithm.blockEncrypt(counter, buffer, 0, 0, cryptixKey);
             incrementCounter();
         }
 
-        /** Set up the PRNG instance. */
+        /** <p>Set up the PRNG instance. */
         public void setup(Map<String, byte[]> attributes) {
             seeded = false;
             Arrays.fill(key, (byte) 0);
@@ -291,7 +291,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
         }
 
         /**
-         * Resets the cipher's key. This is done after every reseed, which
+         * <p>Resets the cipher's key. This is done after every reseed, which
          * combines the old key and the seed, and processes that throigh the
          * hash function.
          */
@@ -301,7 +301,7 @@ public class FortunaStandalone extends BasePRNGStandalone implements Serializabl
         }
 
         /**
-         * Increment `counter' as a sixteen-byte little-endian unsigned integer
+         * <p>Increment `counter' as a sixteen-byte little-endian unsigned integer
          * by one.
          */
         private final void incrementCounter() {

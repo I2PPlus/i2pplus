@@ -10,7 +10,7 @@ import net.i2p.data.router.RouterInfo;
 import net.i2p.router.RouterContext;
 
 /**
- * IP address masking utility for router family and network detection.
+ * <p>IP address masking utility for router family and network detection.
  * <p>
  * Provides IP address masking functionality to detect routers
  * with matching IP addresses or belonging to the same network family.
@@ -30,14 +30,14 @@ import net.i2p.router.RouterContext;
 public class MaskedIPSet extends HashSet<String> {
 
     /**
-     * Create an empty set.
+     * <p>Create an empty set.
      */
     public MaskedIPSet() {
         super();
     }
 
     /**
-     * Masked IP set with a given initial capacity.
+     * <p>Masked IP set with a given initial capacity.
      *
      * @param initialCapacity the initial capacity
      */
@@ -46,7 +46,7 @@ public class MaskedIPSet extends HashSet<String> {
     }
 
     /**
-     * The Set of IPs for this peer, with a given mask.
+     * <p>The Set of IPs for this peer, with a given mask.
      * Includes the comm system's record of the IP, and all netDb addresses.
      * <p>
      * As of 0.9.24, returned set will include netdb family as well.
@@ -64,7 +64,7 @@ public class MaskedIPSet extends HashSet<String> {
     }
 
     /**
-     * This gets the peer from the netdb without validation,
+     * <p>This gets the peer from the netdb without validation,
      * for efficiency and to avoid deadlocks.
      *
      * @param ctx the context holding the NetDb to search
@@ -80,7 +80,7 @@ public class MaskedIPSet extends HashSet<String> {
     }
 
     /**
-     * The Set of IPs for this peer, with a given mask.
+     * <p>The Set of IPs for this peer, with a given mask.
      * Includes the comm system's record of the IP, and all netDb addresses.
      * <p>
      * As of 0.9.24, returned set will include netdb family as well.
@@ -94,7 +94,7 @@ public class MaskedIPSet extends HashSet<String> {
     }
 
     /**
-     * The Set of IPs for this peer, with a given mask.
+     * <p>The Set of IPs for this peer, with a given mask.
      * Includes the comm system's record of the IP, and all netDb addresses.
      * <p>
      * As of 0.9.24, returned set will include netdb family as well.
@@ -134,7 +134,7 @@ public class MaskedIPSet extends HashSet<String> {
     }
 
     /**
-     * Generate an arbitrary unique value for this ip/mask (mask = 1-4).
+     * <p>Generate an arbitrary unique value for this ip/mask (mask = 1-4).
      * If IPv6, double the mask value.
      * <p>Format: a family-delimiting leading char, '.' for IPv4 or ':' for IPv6,
      * and the IPv6 form also doubles the matched byte count; then two
@@ -170,7 +170,7 @@ public class MaskedIPSet extends HashSet<String> {
     }
 
     /**
-     * Does this contain any of the elements in b?
+     * <p>Does this contain any of the elements in b?
      *
      * @param b the set of elements to check
      * @return true if any element is contained

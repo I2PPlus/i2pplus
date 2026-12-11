@@ -26,7 +26,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Tests how a LeaseSet treats a tunnel whose local transport session has died.
+ * <p>Tests how a LeaseSet treats a tunnel whose local transport session has died.
  *
  * <p>An advertised lease is an instruction to the rest of the network: send bytes
  * to this gateway and tunnel id. When the local hop's session dies, those bytes
@@ -46,23 +46,23 @@ import net.i2p.router.TunnelPoolSettings;
 public class TunnelPoolDeadLeaseTest {
 
     /**
-     * JUnit fixture object; every test builds its own pool, so the instance
+     * <p>JUnit fixture object; every test builds its own pool, so the instance
      * itself carries no state.
      */
     public TunnelPoolDeadLeaseTest() {
     }
 
-    /** Shared router context for the pools, tunnels and leases built below. */
+    /** <p>Shared router context for the pools, tunnels and leases built below. */
     private static RouterContext _ctx;
 
-    /** One minute in milliseconds, for the tunnel lifetimes below. */
+    /** <p>One minute in milliseconds, for the tunnel lifetimes below. */
     private static final long MINUTE = 60 * 1000L;
 
-    /** Propagation deadline used by the top-up tests. */
+    /** <p>Propagation deadline used by the top-up tests. */
     private static final long EXPIRE_AFTER = 5 * MINUTE;
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -70,7 +70,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A client inbound pool - a server pool, so it advertises a LeaseSet.
+     * <p>A client inbound pool - a server pool, so it advertises a LeaseSet.
      *
      * @param quantity the LeaseSet target, i.e. the pool's configured quantity
      * @return a pool over the shared context
@@ -84,7 +84,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * An inbound tunnel with a distinct lease identity and a comfortable lifetime.
+     * <p>An inbound tunnel with a distinct lease identity and a comfortable lifetime.
      *
      * @param pool the pool the fixture belongs to, carried by the config
      * @param receiveTunnelId the receive tunnel id of the single hop, the value a
@@ -103,7 +103,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each fixture tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each fixture tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -118,7 +118,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A tunnel whose local transport session was seen gone at the given time.
+     * <p>A tunnel whose local transport session was seen gone at the given time.
      *
      * @param cfg the fixture tunnel to stamp, modified in place
      * @param missingSince wall-clock time the session was first seen missing, in ms
@@ -131,7 +131,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A published LeaseSet holding one lease per tunnel, in the order given.
+     * <p>A published LeaseSet holding one lease per tunnel, in the order given.
      *
      * @param tunnels the tunnels the leases name, best first
      * @return a LeaseSet carrying exactly those leases, never null
@@ -149,7 +149,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A tunnel promoted by a successful test.
+     * <p>A tunnel promoted by a successful test.
      *
      * @param cfg the fixture tunnel to promote, modified in place
      * @return the same config, now GOOD
@@ -160,7 +160,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A tunnel with verified inbound arrival inside the proof window.
+     * <p>A tunnel with verified inbound arrival inside the proof window.
      *
      * @param cfg the fixture tunnel to mark, modified in place
      * @return the same config, UNTESTED and traffic-proven
@@ -172,7 +172,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * An empty shortfall tally, for the top-up calls that report one.
+     * <p>An empty shortfall tally, for the top-up calls that report one.
      *
      * @return a fresh tally, never null
      */
@@ -183,7 +183,7 @@ public class TunnelPoolDeadLeaseTest {
     // ---- counting a published LeaseSet ----
 
     /**
-     * A lease whose tunnel has no session to its local hop is counted as dead, so
+     * <p>A lease whose tunnel has no session to its local hop is counted as dead, so
      * the pool republishes instead of leaving the network sending into it.
      */
     @Test
@@ -203,7 +203,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A session that flapped and came back inside the grace the health counts use
+     * <p>A session that flapped and came back inside the grace the health counts use
      * is not a dead lease - the tunnel is still carrying traffic.
      */
     @Test
@@ -221,7 +221,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A lease whose tunnel is no longer in the pool is not counted here - the
+     * <p>A lease whose tunnel is no longer in the pool is not counted here - the
      * removal path already republished the LeaseSet when that tunnel left.
      */
     @Test
@@ -237,7 +237,7 @@ public class TunnelPoolDeadLeaseTest {
     // ---- the session predicate ----
 
     /**
-     * The grace boundary is exact: a session seen gone one ms short of the window
+     * <p>The grace boundary is exact: a session seen gone one ms short of the window
      * is tolerated, one ms past it is not, and an unstamped tunnel is never dead.
      */
     @Test
@@ -258,7 +258,7 @@ public class TunnelPoolDeadLeaseTest {
     // ---- the hold-back decision ----
 
     /**
-     * A dead lease is withheld as soon as the set has one live lease. A peer
+     * <p>A dead lease is withheld as soon as the set has one live lease. A peer
      * chooses a lease at random, so padding a one-lease set out to four with
      * dead leases turns three quarters of inbound connects into sends that die
      * at our own gateway, while the unpadded set answers every one of them.
@@ -274,7 +274,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * The publish decision and the drop-from-pool decision are deliberately
+     * <p>The publish decision and the drop-from-pool decision are deliberately
      * asymmetric: advertising a dead lease is a coin flip on every inbound
      * connect, while holding a dead tunnel in the pool is cheap insurance for
      * capacity. The publish bar is one live lease, the drop bar the usable
@@ -297,7 +297,7 @@ public class TunnelPoolDeadLeaseTest {
     // ---- the drop-from-pool decision ----
 
     /**
-     * A lost-session tunnel is dropped from the pool once the live tunnels alone
+     * <p>A lost-session tunnel is dropped from the pool once the live tunnels alone
      * carry a usable LeaseSet - the usable minimum. Below it the pool is in a
      * transport outage, and dropping everything into a rebuild that fails the
      * same way achieves nothing. This is looser than the publish bar above on
@@ -322,7 +322,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * The drop is not only decided, it happens: a GOOD tunnel whose session has
+     * <p>The drop is not only decided, it happens: a GOOD tunnel whose session has
      * been gone past the hysteresis leaves the pool, freeing the slot
      * {@link TunnelPool#addTunnel} counts against the target. This is the path that
      * never ran on a live router - 236 health-count exclusions over 219 minutes
@@ -345,7 +345,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * Below the floor the pool keeps the tunnel: with one live tunnel against a
+     * <p>Below the floor the pool keeps the tunnel: with one live tunnel against a
      * target of four, dropping the second leaves a destination nobody can reach,
      * and its own expiry clears it.
      */
@@ -363,7 +363,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A session lost only a moment ago is not dropped, however healthy the rest of
+     * <p>A session lost only a moment ago is not dropped, however healthy the rest of
      * the pool is - the hysteresis is what lets a reconnect keep its tunnel.
      */
     @Test
@@ -383,7 +383,7 @@ public class TunnelPoolDeadLeaseTest {
     // ---- the top-up tiers ----
 
     /**
-     * The tier that advertises untested tunnels must not put a dead tunnel back
+     * <p>The tier that advertises untested tunnels must not put a dead tunnel back
      * into the set it exists to fill, or the hold-back above is undone.
      */
     @Test
@@ -402,7 +402,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * Fresh inbound traffic is not evidence for a tunnel whose session is gone:
+     * <p>Fresh inbound traffic is not evidence for a tunnel whose session is gone:
      * the bytes arrived before the session died.
      */
     @Test
@@ -419,7 +419,7 @@ public class TunnelPoolDeadLeaseTest {
     // ---- a LeaseSet that cannot deliver anything ----
 
     /**
-     * Install the LeaseSet this pool last published, so the drop decision can be
+     * <p>Install the LeaseSet this pool last published, so the drop decision can be
      * exercised without running a publish.
      *
      * @param pool the pool to stamp
@@ -434,7 +434,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A published LeaseSet is undeliverable only when it advertises something and
+     * <p>A published LeaseSet is undeliverable only when it advertises something and
      * every advertised lease is dead. A pool that advertises nothing has no dead
      * reply path to fix, and a set with one live lease in it is still reachable.
      */
@@ -449,7 +449,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * The measured failure: a client pool in a full transport outage holds every
+     * <p>The measured failure: a client pool in a full transport outage holds every
      * dead tunnel because the live-session floor is not met, and advertises a
      * LeaseSet that cannot deliver for as long as the tunnels take to expire. The
      * floor is void in exactly that case, so the slots free up for builds that
@@ -477,7 +477,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * One live lease in the published set and the floor is back in force: the
+     * <p>One live lease in the published set and the floor is back in force: the
      * destination is reachable, so a lost-session tunnel is still worth holding
      * below the floor rather than rebuilding into a dead transport.
      *
@@ -499,7 +499,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A pool that has published nothing yet has no dead reply path to repair, so
+     * <p>A pool that has published nothing yet has no dead reply path to repair, so
      * the undeliverable path cannot lower the bar for it.
      *
      * @throws Exception if the published LeaseSet cannot be inspected
@@ -523,7 +523,7 @@ public class TunnelPoolDeadLeaseTest {
     /* ---- countUndeliverableLeases: the count the republish gate reads ---- */
 
     /**
-     * A published lease whose tunnel the pool still holds, with the local
+     * <p>A published lease whose tunnel the pool still holds, with the local
      * session gone past the grace, is undeliverable even though the tunnel is
      * there. The pool's own staleness test matched tunnels only, so the republish
      * job called the correction a no-op and held it off while the network kept
@@ -546,7 +546,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A published lease whose tunnel has left the pool is counted by the same
+     * <p>A published lease whose tunnel has left the pool is counted by the same
      * call, so the caller does not have to ask the two questions separately.
      *
      * @throws Exception if the published LeaseSet cannot be installed
@@ -564,7 +564,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * The two failure modes add: a set naming one gone tunnel and one
+     * <p>The two failure modes add: a set naming one gone tunnel and one
      * session-dead tunnel reports both, so a republish asked for by either path
      * is never held off as a no-op.
      *
@@ -586,7 +586,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * A session that has only just been seen gone is a reconnect, not a lost
+     * <p>A session that has only just been seen gone is a reconnect, not a lost
      * hop, and inside that grace the lease still delivers - the same 15s the
      * pool's health counts use, so the mint and the count agree.
      *
@@ -605,7 +605,7 @@ public class TunnelPoolDeadLeaseTest {
     }
 
     /**
-     * Nothing published, or a published set with no leases, has nothing to
+     * <p>Nothing published, or a published set with no leases, has nothing to
      * repair.
      *
      * @throws Exception if the published LeaseSet cannot be installed

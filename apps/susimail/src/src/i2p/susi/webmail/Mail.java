@@ -30,87 +30,87 @@ import net.i2p.util.RFC822Date;
 import net.i2p.util.SystemVersion;
 
 /**
- * Data structure representing a single email message for folder display and sorting.
+ * <p>Data structure representing a single email message for folder display and sorting.
  *
  */
 class Mail {
 
-    /** Default unknown date string. */
+    /** <p>Default unknown date string. */
     private static final String unknown = "unknown";
-    /** Regex for email address without angle brackets. */
+    /** <p>Regex for email address without angle brackets. */
     private static final String P1 = "^[^@< \t]+@[A-Za-z0-9-]+\\.[A-Za-z0-9\\.-]+$";
-    /** Regex for email address with angle brackets. */
+    /** <p>Regex for email address with angle brackets. */
     private static final String P2 = "^<[^@< \t]+@[A-Za-z0-9-]+\\.[A-Za-z0-9\\.-]+>$";
-    /** Compiled pattern for bare email addresses. */
+    /** <p>Compiled pattern for bare email addresses. */
     private static final Pattern PATTERN1 = Pattern.compile(P1);
-    /** Compiled pattern for bracketed email addresses. */
+    /** <p>Compiled pattern for bracketed email addresses. */
     private static final Pattern PATTERN2 = Pattern.compile(P2);
     /**
-     * Also used by {@link MailPart}
+     * <p>Also used by {@link MailPart}
      * See MailPart for why we don't do \r\n\r\n.
      */
     static final byte[] HEADER_MATCH = DataHelper.getASCII("\r\n\r");
 
-    /** Message size in bytes. */
+    /** <p>Message size in bytes. */
     private long size;
-    /** As received, trimmed only, not HTML escaped. */
+    /** <p>As received, trimmed only, not HTML escaped. */
     public String sender;       // as received, trimmed only, not HTML escaped
-    /** Address only, enclosed by {@code <>}. */
+    /** <p>Address only, enclosed by {@code <>}. */
     public String reply;        // address only, enclosed by <>
-    /** As received, trimmed only, not HTML escaped. Default "". */
+    /** <p>As received, trimmed only, not HTML escaped. Default "". */
     public String subject;      // as received, trimmed only, not HTML escaped, non-null, default ""
-    /** Raw date string from the Date header. */
+    /** <p>Raw date string from the Date header. */
     public String dateString;
-    /** Formatted date string in UTC. */
+    /** <p>Formatted date string in UTC. */
     public String formattedDate;       // US Locale, UTC
-    /** Formatted date string in local time zone. */
+    /** <p>Formatted date string in local time zone. */
     public String localFormattedDate;  // Current Locale, local time zone
-    /** Sender name or address truncated with &hellip; */
+    /** <p>Sender name or address truncated with &hellip; */
     public String shortSender;         // Either name or address but not both, HTML escaped, double-quotes removed, truncated with hellip
-    /** Subject truncated with &hellip;. Default "". */
+    /** <p>Subject truncated with &hellip;. Default "". */
     public String shortSubject;        // HTML escaped, truncated with hellip, non-null, default ""
-    /** Quoted date in local time zone, longer format. */
+    /** <p>Quoted date in local time zone, longer format. */
     public String quotedDate;          // Current Locale, local time zone, longer format
-    /** Long date-only format for mail list tooltips. */
+    /** <p>Long date-only format for mail list tooltips. */
     public String dateOnly;            // Long date only format for mail list date tooltips e.g. Tuesday 30th December, 1999
-    /** Unique ID assigned by the POP3 server. */
+    /** <p>Unique ID assigned by the POP3 server. */
     public final String uidl;
-    /** The parsed message date. */
+    /** <p>The parsed message date. */
     public Date date;
-    /** Raw header buffer. */
+    /** <p>Raw header buffer. */
     private Buffer header;
-    /** Raw body buffer. */
+    /** <p>Raw body buffer. */
     private Buffer body;
-    /** Parsed mail part tree. */
+    /** <p>Parsed mail part tree. */
     private MailPart part;
     /**
-     * True when a MIME safety limit cut the part tree short, so the message on disk
+     * <p>True when a MIME safety limit cut the part tree short, so the message on disk
      * holds fewer parts than the message on the server.
      */
     private boolean _structureTruncated;
-    /** May be null. Non-empty if non-null. Not HTML escaped. */
+    /** <p>May be null. Non-empty if non-null. Not HTML escaped. */
     String[] to; // addresses only, enclosed by <>
-    /** Addresses only, enclosed by {@code <>}. */
+    /** <p>Addresses only, enclosed by {@code <>}. */
     String[] cc;
-    /** Whether this message is unread. */
+    /** <p>Whether this message is unread. */
     private boolean isNew;
-    /** Whether this message is flagged as spam. */
+    /** <p>Whether this message is flagged as spam. */
     private boolean isSpam;
-    /** Whether headers have been parsed. */
+    /** <p>Whether headers have been parsed. */
     private boolean headersParsed;
-    /** Content-Type header value. */
+    /** <p>Content-Type header value. */
     public String contentType;
-    /** Message-ID as received, not HTML escaped. */
+    /** <p>Message-ID as received, not HTML escaped. */
     public String messageID; // as received, trimmed only, probably enclosed with <>, not HTML escaped
-    /** Error message from parsing, or empty. */
+    /** <p>Error message from parsing, or empty. */
     public String error;
-    /** Whether this message is flagged for deletion. */
+    /** <p>Whether this message is flagged for deletion. */
     public boolean markForDeletion;
-    /** Logger. */
+    /** <p>Logger. */
     private final Log _log;
 
     /**
-     * Create an empty message placeholder for one UIDL.
+     * <p>Create an empty message placeholder for one UIDL.
      *
      * @param uidl unique ID for this mail
     */
@@ -128,13 +128,13 @@ class Mail {
     }
 
     /**
-     * This may or may not contain the body also.
+     * <p>This may or may not contain the body also.
      * @return if null, nothing has been loaded yet for this UIDL
      */
     public synchronized Buffer getHeader() {return header;}
 
     /**
-     * Record the header bytes fetched from the server.
+     * <p>Record the header bytes fetched from the server.
      *
      * @param rb buffer containing header data
      * @return true if the header was read and the fields parsed out of it; false if the
@@ -152,7 +152,7 @@ class Mail {
     }
 
     /**
-     * Parse and store the message headers.
+     * <p>Parse and store the message headers.
      *
      * @param rb the fetched header buffer, null to do nothing
      * @param in stream to read the header lines from
@@ -176,20 +176,20 @@ class Mail {
     }
 
     /**
-     * Whether the header has been fetched for this UIDL.
+     * <p>Whether the header has been fetched for this UIDL.
      *
      * @return if false, nothing has been loaded yet for this UIDL
     */
     public synchronized boolean hasHeader() {return header != null;}
 
     /**
-     * This contains the header also.
+     * <p>This contains the header also.
      * @return may be null
      */
     public synchronized Buffer getBody() {return body;}
 
     /**
-     * Delete the backing file of a body buffer if it is a susimail-new-* temp file.
+     * <p>Delete the backing file of a body buffer if it is a susimail-new-* temp file.
      * The disk cache files (GzipFileBuffer) are never deleted here.
      * @param rb the buffer whose backing file should be removed when it is a susimail-new-* temp file; any other buffer, and every disk cache file, is left alone
      * @since 0.9.71+
@@ -202,7 +202,7 @@ class Mail {
     }
 
     /**
-     * Record the body bytes fetched from the server, and parse them into the
+     * <p>Record the body bytes fetched from the server, and parse them into the
      * message's MIME structure. The body is kept only if that parse succeeds: a
      * message this tree cannot read is left as a message with no body, so it is not
      * counted as fetched and understood, and nothing drops the server's copy of it.
@@ -254,21 +254,21 @@ class Mail {
     }
 
     /**
-     * Whether the body has been loaded.
+     * <p>Whether the body has been loaded.
      *
      * @return true if body is loaded
      */
     public synchronized boolean hasBody() {return body != null;}
 
     /**
-     * The parsed message part.
+     * <p>The parsed message part.
      *
      * @return the parsed MailPart, or null
      */
     public synchronized MailPart getPart() {return part;}
 
     /**
-     * Whether the parsed part tree is complete. A message with more MIME parts, or
+     * <p>Whether the parsed part tree is complete. A message with more MIME parts, or
      * more nesting, than the parser allows keeps what it got through: the body is
      * readable and is not fetched again, but the parts past the cut are only on the
      * server, so the server copy of such a message is not dropped.
@@ -279,21 +279,21 @@ class Mail {
     synchronized boolean structureTruncated() {return _structureTruncated;}
 
     /**
-     * Whether the body has been parsed into a MailPart.
+     * <p>Whether the body has been parsed into a MailPart.
      *
      * @return true if the body has been parsed into a MailPart
      */
     public synchronized boolean hasPart() {return part != null;}
 
     /**
-     * The size the server reported for this message.
+     * <p>The size the server reported for this message.
      *
      * @return 0 if unknown
     */
     public synchronized long getSize() {return size;}
 
     /**
-     * Record the size the server reported.
+     * <p>Record the size the server reported.
      *
      * @param size the message size
     */
@@ -303,28 +303,28 @@ class Mail {
     }
 
     /**
-     * Whether this message is identified as spam.
+     * <p>Whether this message is identified as spam.
      *
      * @return true if identified as spam
      */
     public synchronized boolean isSpam() {return isSpam;}
 
     /**
-     * Whether this message is new (unread).
+     * <p>Whether this message is new (unread).
      *
      * @return true if mail is new (unread)
      */
     public synchronized boolean isNew() {return isNew;}
 
     /**
-     * Mark this message read or unread.
+     * <p>Mark this message read or unread.
      *
      * @param isNew the new/unread flag
     */
     public synchronized void setNew(boolean isNew) {this.isNew = isNew;}
 
     /**
-     * Whether the content type suggests an attachment.
+     * <p>Whether the content type suggests an attachment.
      *
      * @return true if the content type suggests an attachment
      */
@@ -340,7 +340,7 @@ class Mail {
     }
 
     /**
-     * Get the attachment type.
+     * <p>Get the attachment type.
      * @return the attachment type string
      * @since 0.9.62+
      */
@@ -351,7 +351,7 @@ class Mail {
     }
 
     /**
-     * Check an address for the shape a mail server will accept.
+     * <p>Check an address for the shape a mail server will accept.
      *
      * @param address E-mail address to be validated
      * @return Is the e-mail address valid?
@@ -370,7 +370,7 @@ class Mail {
     }
 
     /**
-     * Remove the characters that let a display name hide or reverse text: the
+     * <p>Remove the characters that let a display name hide or reverse text: the
      * zero-width spaces and joiners, the bidi embeddings, overrides and isolates,
      * the word joiner and invisible operators, and the byte-order mark. A name built
      * as "paypal" plus the right-to-left override plus "leap.com" otherwise renders
@@ -414,7 +414,7 @@ class Mail {
     }
 
     /**
-     * Pull the first e-mail address out of a header line.
+     * <p>Pull the first e-mail address out of a header line.
      *
      * @param address the header text to scan
      * @return the address enclosed in angle brackets, or null
@@ -430,7 +430,7 @@ class Mail {
     }
 
     /**
-     * A little misnamed. Adds all addresses from the comma-separated
+     * <p>A little misnamed. Adds all addresses from the comma-separated
      * line in text to the recipients list.
      *
      * @param recipients collects the addresses parsed from text
@@ -447,7 +447,7 @@ class Mail {
     }
 
     /**
-     * A little misnamed. Adds all addresses from the elements
+     * <p>A little misnamed. Adds all addresses from the elements
      * in text to the recipients list.
      *
      * @param recipients collects the addresses parsed from text
@@ -472,7 +472,7 @@ class Mail {
     }
 
     /**
-     * Adds all items from the list
+     * <p>Adds all items from the list
      * to the builder, separated by tabs.
      * This is for SMTP/POP.
      *
@@ -491,7 +491,7 @@ class Mail {
     }
 
     /**
-     * Adds all items from the array
+     * <p>Adds all items from the array
      * to the builder, separated by commas
      * This is for display of a forwarded email.
      *
@@ -514,19 +514,19 @@ class Mail {
         if (buf.length() > 0) {out.println(buf);}
     }
 
-    /** Formatter for short UTC date display. */
+    /** <p>Formatter for short UTC date display. */
     private static final ThreadLocal<DateFormat> dateFormatter = ThreadLocal.withInitial(
         () -> new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US));
-    /** Formatter for long date-only tooltips. */
+    /** <p>Formatter for long date-only tooltips. */
     private static final ThreadLocal<DateFormat> dateOnlyFormatter = ThreadLocal.withInitial(
         () -> new SimpleDateFormat("EEEE dd MMMM, yyyy", Locale.US));
-    /** Formatter for short local time zone display. */
+    /** <p>Formatter for short local time zone display. */
     private static final ThreadLocal<DateFormat> localDateFormatter = ThreadLocal.withInitial(() -> {
         DateFormat df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
         df.setTimeZone(SystemVersion.getSystemTimeZone());
         return df;
     });
-    /** Formatter for medium local time zone display. */
+    /** <p>Formatter for medium local time zone display. */
     private static final ThreadLocal<DateFormat> longLocalDateFormatter = ThreadLocal.withInitial(() -> {
         DateFormat df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
         df.setTimeZone(SystemVersion.getSystemTimeZone());
@@ -534,7 +534,7 @@ class Mail {
     });
 
     /**
-     * Sets the date from a long value.
+     * <p>Sets the date from a long value.
      *
      * @param dateLong milliseconds since the epoch, never negative
      * @since 0.9.34 pulled from {@link #parseHeaders(InputStream)}
@@ -548,7 +548,7 @@ class Mail {
     }
 
     /**
-     * Parse the header lines of a message.
+     * <p>Parse the header lines of a message.
      *
      * @param in stream to read the header lines from
      * @return all headers, to pass to MailPart, or null on error

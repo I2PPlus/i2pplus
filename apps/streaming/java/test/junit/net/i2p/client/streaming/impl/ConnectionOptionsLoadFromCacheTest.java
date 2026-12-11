@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the per-destination RTT contract that links the TCB share cache
+ * <p>Pins the per-destination RTT contract that links the TCB share cache
  * ({@link TCBShare}) to the first-SYN evidence gate
  * ({@link Connection#getSynRetransmitInterval} / {@link Connection#computeSynRetransmitInterval(int, int)}).
  *
@@ -22,7 +22,7 @@ import org.junit.Test;
  */
 public class ConnectionOptionsLoadFromCacheTest {
 
-    /** Fresh options (no TCB entry) are NOT SYN evidence; the gate returns the global RTO. */
+    /** <p>Fresh options (no TCB entry) are NOT SYN evidence; the gate returns the global RTO. */
     @Test
     public void testNoCacheIsNotSynEvidence() {
         ConnectionOptions opts = new ConnectionOptions();
@@ -34,7 +34,7 @@ public class ConnectionOptionsLoadFromCacheTest {
                      Connection.computeSynRetransmitInterval(gateRtt, ConnectionOptions.getInitialRTO()));
     }
 
-    /** A cache-seeded destination reports ACK evidence and the first SYN uses 1.5x the cached RTT. */
+    /** <p>A cache-seeded destination reports ACK evidence and the first SYN uses 1.5x the cached RTT. */
     @Test
     public void testLoadFromCacheProvidesSynEvidence() {
         ConnectionOptions opts = new ConnectionOptions();
@@ -51,7 +51,7 @@ public class ConnectionOptionsLoadFromCacheTest {
                    interval < ConnectionOptions.getInitialRTO());
     }
 
-    /** A cached RTT above the SYN cap is clamped to the global RTO, never lengthened. */
+    /** <p>A cached RTT above the SYN cap is clamped to the global RTO, never lengthened. */
     @Test
     public void testSlowCachedRttCappedAtGlobalRto() {
         ConnectionOptions opts = new ConnectionOptions();
@@ -61,7 +61,7 @@ public class ConnectionOptionsLoadFromCacheTest {
                      Connection.computeSynRetransmitInterval(opts.getRTT(), ConnectionOptions.getInitialRTO()));
     }
 
-    /** The seed only front-loads the first SYN: the first real sample takes over via STEADY dampening. */
+    /** <p>The seed only front-loads the first SYN: the first real sample takes over via STEADY dampening. */
     @Test
     public void testFirstMeasurementReplacesSeed() {
         ConnectionOptions opts = new ConnectionOptions();

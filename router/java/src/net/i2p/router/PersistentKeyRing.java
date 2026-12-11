@@ -7,21 +7,21 @@ import net.i2p.data.SessionKey;
 import net.i2p.util.KeyRing;
 
 /**
- * ConcurrentHashMap with backing in the {@code router.config} file.
+ * <p>ConcurrentHashMap with backing in the {@code router.config} file.
  * {@code router.keyring.key}.{base64 hash, with = replaced with $}={base64 session key}
  * Caution - not all HashMap methods are overridden.
  */
 public class PersistentKeyRing extends KeyRing {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
-    /** The context whose properties hold the keys. */
+    /** <p>The context whose properties hold the keys. */
     private final transient RouterContext _ctx;
-    /** Start of each stored key's property name. */
+    /** <p>Start of each stored key's property name. */
     private static final String PROP_PFX = "router.keyring.key.";
 
     /**
-     * Retains the context and loads any keys already persisted in the router config.
+     * <p>Retains the context and loads any keys already persisted in the router config.
      *
      * @param ctx the router context, retained so keys can reach {@code router.config}
      */
@@ -32,7 +32,7 @@ public class PersistentKeyRing extends KeyRing {
     }
 
     /**
-     * Store a session key, persisting it to the router config.
+     * <p>Store a session key, persisting it to the router config.
      *
      * @param h the destination hash
      * @param sk the session key
@@ -49,7 +49,7 @@ public class PersistentKeyRing extends KeyRing {
     }
 
     /**
-     * Remove a session key, clearing it from the router config.
+     * <p>Remove a session key, clearing it from the router config.
      *
      * @param o the destination hash or key
      * @return the previous key, or null
@@ -64,7 +64,7 @@ public class PersistentKeyRing extends KeyRing {
         return rv;
     }
 
-    /** Loads the keys saved in the router's properties. */
+    /** <p>Loads the keys saved in the router's properties. */
     private void addFromProperties() {
         for (String prop : _ctx.getPropertyNames()) {
             if (!prop.startsWith(PROP_PFX))

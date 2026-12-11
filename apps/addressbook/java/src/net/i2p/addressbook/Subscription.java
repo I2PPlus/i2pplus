@@ -2,21 +2,21 @@
 package net.i2p.addressbook;
 
 /**
- * A subscription to a remote address book.
+ * <p>A subscription to a remote address book.
  */
 class Subscription {
 
-    /** Where the subscription list is fetched from. */
+    /** <p>Where the subscription list is fetched from. */
     private final String location;
-    /** Entity tag of the last fetch, for a conditional request. */
+    /** <p>Entity tag of the last fetch, for a conditional request. */
     private String etag;
-    /** Modified time of the last fetch. */
+    /** <p>Modified time of the last fetch. */
     private String lastModified;
-    /** When the list was last fetched, in ms. */
+    /** <p>When the list was last fetched, in ms. */
     private long lastFetched;
 
     /**
-     * Construct a Subscription pointing to the address book at location, that
+     * <p>Construct a Subscription pointing to the address book at location, that
      * was last read at the time represented by etag and lastModified.
      *
      * @param location
@@ -42,7 +42,7 @@ class Subscription {
     }
 
     /**
-     * Return the location this Subscription points at.
+     * <p>Return the location this Subscription points at.
      *
      * @return A String representing a url to a remote address book.
      */
@@ -51,7 +51,7 @@ class Subscription {
     }
 
     /**
-     * Return the etag header that we received the last time we read this
+     * <p>Return the etag header that we received the last time we read this
      * subscription.
      *
      * @return A String containing the etag header.
@@ -61,7 +61,7 @@ class Subscription {
     }
 
     /**
-     * Set the etag header.
+     * <p>Set the etag header.
      *
      * @param etag
      *            A String containing the etag header.
@@ -71,7 +71,7 @@ class Subscription {
     }
 
     /**
-     * Return the last-modified header that we received the last time we read
+     * <p>Return the last-modified header that we received the last time we read
      * this subscription.
      *
      * @return A String containing the last-modified header.
@@ -81,7 +81,7 @@ class Subscription {
     }
 
     /**
-     * Set the last-modified header.
+     * <p>Set the last-modified header.
      *
      * @param lastModified
      *            A String containing the last-modified header.
@@ -91,7 +91,7 @@ class Subscription {
     }
 
     /**
-     * Return when the subscription was last fetched.
+     * <p>Return when the subscription was last fetched.
      *
      * @return the time the subscription was last fetched (Java time in ms)
      * @since 0.8.2
@@ -101,7 +101,7 @@ class Subscription {
     }
 
     /**
-     * Set when the subscription was last fetched.
+     * <p>Set when the subscription was last fetched.
      *
      * @param t the time the subscription was last fetched (Java time in ms)
      * @since 0.8.2

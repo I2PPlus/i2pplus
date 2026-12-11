@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that the adaptive build ladder stays genuinely adaptive.
+ * <p>Tests that the adaptive build ladder stays genuinely adaptive.
  *
  * <p>The defect these pin: the base (Tuner range 10s-30s) and the delta table
  * ({@code adaptiveTimeoutDelta}, spanning 8s from -3s to +5s) were both clamped to
@@ -24,19 +24,19 @@ import static org.junit.Assert.*;
  */
 public class BuildExecutorAdaptiveDistinctnessTest {
 
-    /** The Tuner's own range for the build request timeout, in ms. */
+    /** <p>The Tuner's own range for the build request timeout, in ms. */
     private static final int[] BASE_RANGE_MS = {
         10000, 11000, 12000, 13000, 14000, 15000, 16000, 17000, 18000, 19000,
         20000, 21000, 22000, 23000, 24000, 25000, 26000, 27000, 28000, 29000, 30000
     };
 
-    /** One success rate per branch, chosen to sit inside each band. */
+    /** <p>One success rate per branch, chosen to sit inside each band. */
     private static final double[] SUCCESS_RATES = {0.95, 0.75, 0.60, 0.20};
 
     private static final String[] BAND_NAMES = {"FAST", "GOOD", "MODERATE", "LOW"};
 
     /**
-     * Every branch must produce a distinct value at some base in the Tuner's range.
+     * <p>Every branch must produce a distinct value at some base in the Tuner's range.
      *
      * <p>This is the property that was broken. Asserting it per-base would be too
      * strict -- some branch pairs legitimately coincide at a given base -- but
@@ -66,7 +66,7 @@ public class BuildExecutorAdaptiveDistinctnessTest {
     }
 
     /**
-     * The FAST branch must actually shorten the budget somewhere.
+     * <p>The FAST branch must actually shorten the budget somewhere.
      *
      * <p>Guards the specific symptom: with the floor at the base's own value, the
      * -3s reduction was clamped straight back and the router could never shorten a
@@ -85,7 +85,7 @@ public class BuildExecutorAdaptiveDistinctnessTest {
     }
 
     /**
-     * At the top of the Tuner range, the failure branches must stay distinguishable.
+     * <p>At the top of the Tuner range, the failure branches must stay distinguishable.
      *
      * <p>This is the case that was pinned 75% of the time: base 30s with GOOD,
      * MODERATE and LOW all clamping to 30s.
@@ -102,7 +102,7 @@ public class BuildExecutorAdaptiveDistinctnessTest {
     }
 
     /**
-     * At the bottom of the Tuner range, the reduction must stay distinguishable.
+     * <p>At the bottom of the Tuner range, the reduction must stay distinguishable.
      *
      * <p>The mirror image: base 10s with FAST clamping up to 10s.
      */
@@ -116,7 +116,7 @@ public class BuildExecutorAdaptiveDistinctnessTest {
     }
 
     /**
-     * Four distinct success rates must be able to yield four distinct budgets.
+     * <p>Four distinct success rates must be able to yield four distinct budgets.
      *
      * <p>Existence rather than per-base: somewhere in the range the ladder must
      * discriminate all four bands at once, which a degenerate clamp makes impossible
@@ -137,7 +137,7 @@ public class BuildExecutorAdaptiveDistinctnessTest {
     }
 
     /**
-     * The ladder must be monotone non-decreasing as success falls.
+     * <p>The ladder must be monotone non-decreasing as success falls.
      *
      * <p>A worse network should never get a shorter deadline. This held before and
      * must survive the unclamp; it is the one property a naive fix would break.

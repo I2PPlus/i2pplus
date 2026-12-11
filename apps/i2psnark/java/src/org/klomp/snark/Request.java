@@ -10,24 +10,24 @@ import java.io.DataInputStream;
 import java.io.IOException;
 
 /**
- * Holds all information needed for a partial piece request.
+ * <p>Holds all information needed for a partial piece request.
  *
  * <p>This class should be used only by {@link PeerState}, PeerConnectionIn, and PeerConnectionOut.
  *
  * @since 0.1.0
  */
 class Request {
-    /** The piece this request covers. */
+    /** <p>The piece this request covers. */
     private final PartialPiece piece;
-    /** Offset in the piece. */
+    /** <p>Offset in the piece. */
     final int off;
-    /** Length in bytes. */
+    /** <p>Length in bytes. */
     final int len;
-    /** Send time. */
+    /** <p>Send time. */
     long sendTime;
 
     /**
-     * Creates a new Request.
+     * <p>Creates a new Request.
      *
      * @param piece Piece number requested.
      * @param off the offset in the array.
@@ -44,7 +44,7 @@ class Request {
     }
 
     /**
-     * Dummy Request for {@code PeerState.returnPartialPieces()}; len is zero.
+     * <p>Dummy Request for {@code PeerState.returnPartialPieces()}; len is zero.
      *
      * @param piece Piece number requested.
      * @param off the offset in the array.
@@ -61,7 +61,7 @@ class Request {
     }
 
     /**
-     * Read from stream.
+     * <p>Read from stream.
      *
      * @param din stream carrying the requested block data
      * @param bwl listener credited with the downloaded bytes
@@ -72,7 +72,7 @@ class Request {
     }
 
     /**
-     * The piece number this Request is for.
+     * <p>The piece number this Request is for.
      *
      * @return the index of the piece this request covers
      * @since 0.9.1
@@ -82,7 +82,7 @@ class Request {
     }
 
     /**
-     * The PartialPiece this Request is for.
+     * <p>The PartialPiece this Request is for.
      *
      * @return the partial piece
      * @since 0.9.1
@@ -91,14 +91,14 @@ class Request {
         return piece;
     }
 
-    /** Hash based on piece number, offset, and length. */
+    /** <p>Hash based on piece number, offset, and length. */
     @Override
     public int hashCode() {
         return piece.getPiece() ^ off ^ len;
     }
 
     /**
-     * The request as log segments - {@code " -> Piece: 3 * Offset: 16384 bytes *
+     * <p>The request as log segments - {@code " -> Piece: 3 * Offset: 16384 bytes *
      * Size: 16384 bytes"} - the same shape {@link Message#logArgs()} gives a
      * queued message, so a request line reads the same wherever it is written.
      * {@link #toString()} is the bare {@code (piece,off,len)} tuple, which
@@ -111,7 +111,7 @@ class Request {
     }
 
     /**
-     * The same three labelled values as {@link #logForm()} without the leading arrow, for
+     * <p>The same three labelled values as {@link #logForm()} without the leading arrow, for
      * a line whose outcome sits between the event and the block it names - the arrow goes
      * once, after the event, and the block follows as segments.
      *
@@ -123,7 +123,7 @@ class Request {
     }
 
     /**
-     * A block named by piece, offset and length, as the same log segments
+     * <p>A block named by piece, offset and length, as the same log segments
      * {@link #logForm()} gives a request we made. PeerState holds the three
      * numbers loose rather than a Request when a peer asks us for a block, and a
      * block has to read identically whether we asked for it or the peer did, so
@@ -140,7 +140,7 @@ class Request {
     }
 
     /**
-     * The same three labelled values as {@link #logForm(int, int, int)} without the leading
+     * <p>The same three labelled values as {@link #logForm(int, int, int)} without the leading
      * arrow, for a line whose outcome sits between the event and the block it names - the
      * arrow goes once, after the event, and the block follows as segments.
      *
@@ -154,7 +154,7 @@ class Request {
         return "Piece: " + piece + " * Offset: " + begin + " bytes * Size: " + length + " bytes";
     }
 
-    /** Two requests are equal if they share the same piece, offset, and length. */
+    /** <p>Two requests are equal if they share the same piece, offset, and length. */
     @Override
     public boolean equals(Object o) {
         if (o instanceof Request) {
@@ -166,7 +166,7 @@ class Request {
     }
 
     /**
-     * A string representation of the request.
+     * <p>A string representation of the request.
      *
      * @return "(piece,off,len)" as the {@link #toString()} form
      */

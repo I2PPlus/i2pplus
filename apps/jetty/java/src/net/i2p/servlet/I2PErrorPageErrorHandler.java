@@ -18,7 +18,7 @@ import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.servlet.ErrorPageErrorHandler;
 
 /**
- * Error handler for the eepsite, picking the error response's content type and
+ * <p>Error handler for the eepsite, picking the error response's content type and
  * charset from the client's headers without ranking them.
  *
  * <p>Jetty's own handler asks {@link org.eclipse.jetty.http.HttpFields} for the
@@ -44,14 +44,14 @@ import org.eclipse.jetty.servlet.ErrorPageErrorHandler;
 public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
 
     /**
-     * Constructor. {@link I2PDefaultServlet} installs this handler on the
+     * <p>Constructor. {@link I2PDefaultServlet} installs this handler on the
      * context and adds the error pages to it, so a bare instance is the
      * starting state.
      */
     public I2PErrorPageErrorHandler() {}
 
     /**
-     * Writes the error body with the type the client's Accept header asks for
+     * <p>Writes the error body with the type the client's Accept header asks for
      * most strongly among the ones a body can be written as, chosen without
      * sorting the header.
      *
@@ -82,7 +82,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * Returns a writer in the first charset the client's Accept-Charset header
+     * <p>Returns a writer in the first charset the client's Accept-Charset header
      * names and this JVM can encode with, chosen without sorting the header.
      *
      * @param baseRequest the Jetty request, for its headers
@@ -97,7 +97,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * A writer for the response, in the first charset the client's Accept-Charset
+     * <p>A writer for the response, in the first charset the client's Accept-Charset
      * values name that this JVM can encode with and the response will take.
      *
      * @param values the raw Accept-Charset header values, one per header line,
@@ -135,7 +135,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * The usable names in a comma-separated header, in the order the client sent
+     * <p>The usable names in a comma-separated header, in the order the client sent
      * them: each value split on commas, each parameter after a semicolon - the
      * <code>q</code> value included - dropped, blanks removed. One pass over the
      * characters, which is the point.
@@ -157,7 +157,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * Which Accept value to write the error body as: the entry with the highest
+     * <p>Which Accept value to write the error body as: the entry with the highest
      * <code>q</code> among the ones the six argument form can write a body for.
      * A tie goes to the one the client named first, and an entry the client
      * rejected with <code>q=0</code> is dropped, as Jetty's own sort drops it.
@@ -198,7 +198,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * Whether the six argument form writes a body for a content type at all. It
+     * <p>Whether the six argument form writes a body for a content type at all. It
      * switches on exactly these three strings and returns without writing for
      * anything else, so a type outside this set can only ever buy an empty body.
      *
@@ -210,7 +210,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * The <code>q</code> value of an entry, from the parameters after the first
+     * <p>The <code>q</code> value of an entry, from the parameters after the first
      * semicolon. An entry with no <code>q</code> parameter is wanted as much as
      * one with <code>q=1</code>; one whose <code>q</code> does not parse is
      * worth nothing, which is how Jetty reads it too.
@@ -235,7 +235,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * Which charset to write the error body in. A bare <code>*</code> means the
+     * <p>Which charset to write the error body in. A bare <code>*</code> means the
      * client has no preference and UTF-8 is the better answer for a page nobody
      * else is reading; otherwise the first name this JVM can encode with.
      *
@@ -253,7 +253,7 @@ public class I2PErrorPageErrorHandler extends ErrorPageErrorHandler {
     }
 
     /**
-     * The name to put on the response for one charset the client named, or null
+     * <p>The name to put on the response for one charset the client named, or null
      * for a name this JVM cannot encode with.
      *
      * @param name the charset name, as the client wrote it

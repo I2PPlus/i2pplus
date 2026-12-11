@@ -7,7 +7,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests the pure I/O transfer budget growth policy
+ * <p>Tests the pure I/O transfer budget growth policy
  * {@link Tuner#computeIOTransferTarget}, extracted from
  * {@code I2PTunnelServerIOTransferParam#computeTarget}.
  *
@@ -43,7 +43,7 @@ public class TunerIOTransferTargetTest {
     }
 
     /**
-     * The floor is the live tunnel count, not the static minimum: a router with
+     * <p>The floor is the live tunnel count, not the static minimum: a router with
      * 40 server tunnels transferring bodies cannot be tuned down to 8 threads
      * without stranding 32 tunnels of their one reserved worker.
      */
@@ -64,7 +64,7 @@ public class TunerIOTransferTargetTest {
     }
 
     /**
-     * The regression this policy exists for. A pool saturated at a small budget
+     * <p>The regression this policy exists for. A pool saturated at a small budget
      * must grow the budget, and it used to hold: the observed value was
      * (active + queued) / the pool's own maximum, so 1 transfer in a 2-thread
      * pool read as 0.5 and sat in the hold band while every later body queued
@@ -122,7 +122,7 @@ public class TunerIOTransferTargetTest {
     }
 
     /**
-     * The signal this policy tunes from must be absolute demand, and it must be
+     * <p>The signal this policy tunes from must be absolute demand, and it must be
      * bound. The name it replaced, {@code getIOMaxPoolUtilization}, divides by
      * the pool's own maximum — the number this same param sets — so the pool was
      * measured against itself: a saturated pool at a small budget read as

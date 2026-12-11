@@ -24,7 +24,7 @@
  */
 
 /**
- * The Doclet API provides an environment which, in conjunction with
+ * <p>The Doclet API provides an environment which, in conjunction with
  * the Language Model API and Compiler Tree API, allows clients
  * to inspect the source-level structures of programs and
  * libraries, including API comments embedded in the source.

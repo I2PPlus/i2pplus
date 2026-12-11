@@ -15,7 +15,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 /**
- * Tests the StandardSocket state machine.
+ * <p>Tests the StandardSocket state machine.
  *
  * <p>These pin the java.net.Socket contract a caller can observe:
  * after close() {@code isConnected()} reports false, {@code isInputShutdown()}
@@ -41,14 +41,14 @@ public class StandardSocketContractTest {
         when(_opts.getInboundBufferSize()).thenReturn(64*1024);
     }
 
-    /** getSendBufferSize() must return the same as getInboundBufferSize(). */
+    /** <p>getSendBufferSize() must return the same as getInboundBufferSize(). */
     @Test
     public void testGetSendBufferSizeMatchesInbound() {
         assertEquals(_socket.getReceiveBufferSize(), _socket.getSendBufferSize());
     }
 
     /**
-     * close() must set isClosed() to true.
+     * <p>close() must set isClosed() to true.
      *
      * @throws IOException if close() finds the socket already closed, or the
      *                     underlying I2PSocket's close() fails
@@ -61,7 +61,7 @@ public class StandardSocketContractTest {
     }
 
     /**
-     * close() must set isConnected() to false.
+     * <p>close() must set isConnected() to false.
      *
      * @throws IOException if close() finds the socket already closed, or the
      *                     underlying I2PSocket's close() fails
@@ -74,7 +74,7 @@ public class StandardSocketContractTest {
     }
 
     /**
-     * close() must set isInputShutdown() to true.
+     * <p>close() must set isInputShutdown() to true.
      *
      * @throws IOException if close() finds the socket already closed, or the
      *                     underlying I2PSocket's close() fails
@@ -87,7 +87,7 @@ public class StandardSocketContractTest {
     }
 
     /**
-     * close() must set isOutputShutdown() to true.
+     * <p>close() must set isOutputShutdown() to true.
      *
      * @throws IOException if close() finds the socket already closed, or the
      *                     underlying I2PSocket's close() fails
@@ -100,7 +100,7 @@ public class StandardSocketContractTest {
     }
 
     /**
-     * Double close must throw IOException.
+     * <p>Double close must throw IOException.
      *
      * @throws IOException expected here: the second close() finds the socket
      *                     already closed and reports "Already closed"
@@ -112,7 +112,7 @@ public class StandardSocketContractTest {
     }
 
     /**
-     * shutdownInput() must set isInputShutdown() and isConnected().
+     * <p>shutdownInput() must set isInputShutdown() and isConnected().
      *
      * @throws IOException propagated from close(): the socket was already
      *                     closed, or the underlying I2PSocket's close() fails
@@ -128,7 +128,7 @@ public class StandardSocketContractTest {
     }
 
     /**
-     * shutdownOutput() must set isOutputShutdown() and isConnected().
+     * <p>shutdownOutput() must set isOutputShutdown() and isConnected().
      *
      * @throws IOException propagated from close(): the socket was already
      *                     closed, or the underlying I2PSocket's close() fails
@@ -144,7 +144,7 @@ public class StandardSocketContractTest {
     }
 
     /**
-     * isConnected() must return false after close.
+     * <p>isConnected() must return false after close.
      *
      * @throws IOException if close() finds the socket already closed, or the
      *                     underlying I2PSocket's close() fails

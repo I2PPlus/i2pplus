@@ -11,12 +11,13 @@ import org.cybergarage.soap.*;
 import org.cybergarage.upnp.*;
 
 /**
+ * <p>
  * Base class for UPnP control requests. Extends SOAPRequest to provide functionality for handling
  * both action and query control requests.
  */
 public class ControlRequest extends SOAPRequest {
     /**
-     * Service type for WAN IPv6 firewall control, the service I2P
+     * <p>Service type for WAN IPv6 firewall control, the service I2P
      * uses, see {@link #setRequestHost(Service)}.
      */
     private static final String WAN_IPV6_CONNECTION =
@@ -29,7 +30,7 @@ public class ControlRequest extends SOAPRequest {
     public ControlRequest() {}
 
     /**
-     * Constructs a ControlRequest from an HTTP request.
+     * <p>Constructs a ControlRequest from an HTTP request.
      *
      * @param httpReq the HTTP request to wrap
      */
@@ -42,7 +43,7 @@ public class ControlRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if this is a query control request.
+     * <p>Checks if this is a query control request.
      *
      * @return true if this is a query request, false otherwise
      */
@@ -51,7 +52,7 @@ public class ControlRequest extends SOAPRequest {
     }
 
     /**
-     * Checks if this is an action control request.
+     * <p>Checks if this is an action control request.
      *
      * @return true if this is an action request, false otherwise
      */
@@ -64,7 +65,7 @@ public class ControlRequest extends SOAPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the request host and port for the specified service. Handles various edge cases
+     * <p>Sets the request host and port for the specified service. Handles various edge cases
      * including absolute URLs, missing URLBase, and IPv6 service types.
      *
      * @param service the service to set the host for

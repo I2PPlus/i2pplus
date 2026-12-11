@@ -8,7 +8,7 @@ import net.i2p.data.Destination;
 import org.klomp.snark.BandwidthGraph;
 
 /**
- * Shared low-level datagram send path for the DHT and UDP tracker clients.
+ * <p>Shared low-level datagram send path for the DHT and UDP tracker clients.
  * Wraps the session send call with the common protocol selection (repliable
  * datagrams on PROTO_DATAGRAM vs raw datagrams on PROTO_DATAGRAM_RAW), so the
  * two transports cannot drift apart on port/protocol pairing.
@@ -17,11 +17,11 @@ import org.klomp.snark.BandwidthGraph;
  */
 public final class DatagramSender {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private DatagramSender() {}
 
     /**
-     * Send a pre-wrapped datagram payload through the session.
+     * <p>Send a pre-wrapped datagram payload through the session.
      *
      * @param session the session to send through
      * @param opts the send options (date, lease set, crypto tags)

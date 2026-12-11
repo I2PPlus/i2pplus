@@ -9,7 +9,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.SessionKey;
 
 /**
- * Class that creates an encrypted tunnel build message record.
+ * <p>Class that creates an encrypted tunnel build message record.
  * <p>
  * The reply record is the same size as the request record (528 bytes).
  * <p>
@@ -23,7 +23,7 @@ import net.i2p.data.SessionKey;
 public class BuildResponseRecord {
 
     /**
-     * Creates a new AES-encrypted response record.
+     * <p>Creates a new AES-encrypted response record.
      * Create a new encrypted response.
      * AES only for ElGamal routers.
      * @param ctx the application context
@@ -45,7 +45,7 @@ public class BuildResponseRecord {
     }
 
     /**
-     * Creates a new ChaCha/Poly-encrypted response record (long format).
+     * <p>Creates a new ChaCha/Poly-encrypted response record (long format).
      * Create a new encrypted response (long record).
      * ChaCha/Poly only for ECIES routers.
      * @param ctx the application context
@@ -79,7 +79,7 @@ public class BuildResponseRecord {
     }
 
     /**
-     * Creates a new ChaCha/Poly-encrypted response record (short format).
+     * <p>Creates a new ChaCha/Poly-encrypted response record (short format).
      * Create a new encrypted response (short record).
      * ChaCha/Poly only for ECIES routers.
      * @param ctx the application context
@@ -114,7 +114,7 @@ public class BuildResponseRecord {
     }
 
     /**
-     * Encrypts a standard record using ChaCha/Poly.
+     * <p>Encrypts a standard record using ChaCha/Poly.
      * Encrypts in place.
      * Handles standard (528) byte records only.
      * @param ad non-null associated data (32 bytes)
@@ -140,7 +140,7 @@ public class BuildResponseRecord {
     }
 
     /**
-     * Decrypts a standard ChaCha/Poly-encrypted record.
+     * <p>Decrypts a standard ChaCha/Poly-encrypted record.
      * ChaCha/Poly only for ECIES routers.
      * Handles standard (528) byte records only.
      * Decrypts in place.
@@ -171,7 +171,7 @@ public class BuildResponseRecord {
     }
 
     /**
-     * Encrypts a short record using ChaCha/Poly.
+     * <p>Encrypts a short record using ChaCha/Poly.
      * Encrypts in place.
      * Handles short (218) byte records only.
      * @param ad non-null associated data (32 bytes)
@@ -199,7 +199,7 @@ public class BuildResponseRecord {
     }
 
     /**
-     * Decrypts a short ChaCha/Poly-encrypted record.
+     * <p>Decrypts a short ChaCha/Poly-encrypted record.
      * ChaCha/Poly only for ECIES routers.
      * Handles short (218) byte records only.
      * Decrypts in place.
@@ -232,7 +232,7 @@ public class BuildResponseRecord {
     }
 
     /**
-     * Utility class - prevent instantiation.
+     * <p>Utility class - prevent instantiation.
      */
     private BuildResponseRecord() {}
 }

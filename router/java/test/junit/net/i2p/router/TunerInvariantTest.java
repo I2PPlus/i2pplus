@@ -9,7 +9,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests the pure cross-parameter decision helpers {@link Tuner#findInversions}
+ * <p>Tests the pure cross-parameter decision helpers {@link Tuner#findInversions}
  * and {@link Tuner#rttFloorMs}, the parts of the invariant check that need no
  * router.
  *
@@ -71,7 +71,7 @@ public class TunerInvariantTest {
     }
 
     /**
-     * The shipped table names the pairs that actually broke: the streaming
+     * <p>The shipped table names the pairs that actually broke: the streaming
      * resend-delay pair, and the UDP RTO ladder.
      */
     @Test
@@ -93,7 +93,7 @@ public class TunerInvariantTest {
     }
 
     /**
-     * The tunnel-test pairs the bands let converge. Measured live, the test
+     * <p>The tunnel-test pairs the bands let converge. Measured live, the test
      * period floor reached 10,000ms while its ceiling walked down to 11,000ms -
      * one step of range between them - and the bands allow a full crossing,
      * because the floor's ceiling is 10,000ms and the ceiling's floor is 3,000ms.
@@ -114,7 +114,7 @@ public class TunerInvariantTest {
     }
 
     /**
-     * A pair squeezed to one step of range is not an inversion. The guard resets
+     * <p>A pair squeezed to one step of range is not an inversion. The guard resets
      * both members, so it has to fire on the ordering actually broken, not on a
      * tight pair that still works.
      */
@@ -137,7 +137,7 @@ public class TunerInvariantTest {
     }
 
     /**
-     * A healthy router's live values must not trip the table, or the check would
+     * <p>A healthy router's live values must not trip the table, or the check would
      * reset working parameters every cycle.
      */
     @Test
@@ -190,7 +190,7 @@ public class TunerInvariantTest {
     // ----- clampCeiling / clampFloor -----
 
     /**
-     * The prevention that replaces the reset: a member of a pair cannot be tuned
+     * <p>The prevention that replaces the reset: a member of a pair cannot be tuned
      * past the other member. Without this the ceiling walked down to its RTT floor
      * while the floor walked up 50 ms a cycle, and the only thing that noticed was
      * the invariant check resetting both to their factory defaults.
@@ -201,7 +201,7 @@ public class TunerInvariantTest {
         assertEquals(2850, Tuner.clampFloor(1985, 2850));
     }
 
-    /** A target already inside the pair is left alone. */
+    /** <p>A target already inside the pair is left alone. */
     @Test
     public void anOrderedTargetIsUntouched() {
         assertEquals(1500, Tuner.clampCeiling(1500, 1985));
@@ -210,7 +210,7 @@ public class TunerInvariantTest {
     }
 
     /**
-     * A partner with nothing readable to report is not a constraint. Streaming's
+     * <p>A partner with nothing readable to report is not a constraint. Streaming's
      * reflector returns 0 when the class is not loaded, and treating that as a
      * ceiling of zero would pin every member of the pair at zero.
      */
@@ -224,7 +224,7 @@ public class TunerInvariantTest {
 
     // ----- pairName -----
 
-    /** The live inversion this formats: the shared package stated once. */
+    /** <p>The live inversion this formats: the shared package stated once. */
     @Test
     public void sharedPackageIsStatedOnce() {
         assertEquals("maxResendDelay",
@@ -232,7 +232,7 @@ public class TunerInvariantTest {
         assertEquals("initRTO", Tuner.pairName("udp.peer.initRTO", "udp.peer.minRTO"));
     }
 
-    /** The cut is at a dot, never mid-word, even when the two names share a word. */
+    /** <p>The cut is at a dot, never mid-word, even when the two names share a word. */
     @Test
     public void cutIsAlwaysAtADot() {
         assertEquals("maxResendDelay",
@@ -241,14 +241,14 @@ public class TunerInvariantTest {
                      Tuner.pairName("i2p.streaming.maxRTO", "i2p.streaming.maxResendDelay"));
     }
 
-    /** A pair with no shared prefix is printed in full, so the name stays findable. */
+    /** <p>A pair with no shared prefix is printed in full, so the name stays findable. */
     @Test
     public void noSharedPrefixMeansTheFullName() {
         assertEquals("a.b.thing", Tuner.pairName("a.b.thing", "c.d.other"));
     }
 
     /**
-     * Every pair in the table shortens to the bare parameter name. The first name
+     * <p>Every pair in the table shortens to the bare parameter name. The first name
      * of a pair is always printed in full, which is what keeps this safe: maxRTO
      * exists under both i2p.streaming. and udp.peer., so a shortened first name
      * would be ambiguous.

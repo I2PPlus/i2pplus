@@ -8,6 +8,7 @@ import org.bouncycastle.crypto.ExtendedDigest;
 import org.bouncycastle.util.Pack;
 
 /**
+ * <p>
  * Implementation of Keccak based on following KeccakNISTInterface.c from <a href="https://keccak.team/">keccak.team</a>
  * <p>
  * Following the naming conventions used in the C source code to enable easy review of the implementation.
@@ -15,31 +16,31 @@ import org.bouncycastle.util.Pack;
 public class KeccakDigest
     implements ExtendedDigest
 {
-    /** The round constants of the Keccak permutation. */
+    /** <p>The round constants of the Keccak permutation. */
     private static long[] KeccakRoundConstants = new long[]{ 0x0000000000000001L, 0x0000000000008082L,
         0x800000000000808aL, 0x8000000080008000L, 0x000000000000808bL, 0x0000000080000001L, 0x8000000080008081L,
         0x8000000000008009L, 0x000000000000008aL, 0x0000000000000088L, 0x0000000080008009L, 0x000000008000000aL,
         0x000000008000808bL, 0x800000000000008bL, 0x8000000000008089L, 0x8000000000008003L, 0x8000000000008002L,
         0x8000000000000080L, 0x000000000000800aL, 0x800000008000000aL, 0x8000000080008081L, 0x8000000000008080L,
         0x0000000080000001L, 0x8000000080008008L };
-    /** Crypto service purpose this digest instance was created for. */
+    /** <p>Crypto service purpose this digest instance was created for. */
     protected final CryptoServicePurpose purpose;
 
-    /** The sponge state, 25 lanes of 64 bits each. */
+    /** <p>The sponge state, 25 lanes of 64 bits each. */
     protected long[] state = new long[25];
-    /** Buffer holding message bits not yet absorbed into the state. */
+    /** <p>Buffer holding message bits not yet absorbed into the state. */
     protected byte[] dataQueue = new byte[192];
-    /** Sponge rate in bits, the number of message bits absorbed per permutation. */
+    /** <p>Sponge rate in bits, the number of message bits absorbed per permutation. */
     protected int rate;
-    /** Number of message bits currently held in dataQueue. */
+    /** <p>Number of message bits currently held in dataQueue. */
     protected int bitsInQueue;
-    /** Digest capacity in bits, twice the output length. */
+    /** <p>Digest capacity in bits, twice the output length. */
     protected int fixedOutputLength;
-    /** True once padding has been applied and output is being squeezed. */
+    /** <p>True once padding has been applied and output is being squeezed. */
     protected boolean squeezing;
 
     /**
-     * Create a Keccak-288 digest for any crypto service purpose.
+     * <p>Create a Keccak-288 digest for any crypto service purpose.
      */
     public KeccakDigest()
     {
@@ -47,7 +48,7 @@ public class KeccakDigest
     }
 
     /**
-     * Create a Keccak-288 digest for the given crypto service purpose.
+     * <p>Create a Keccak-288 digest for the given crypto service purpose.
      *
      * @param purpose the crypto service purpose to register the digest under
      */
@@ -57,7 +58,7 @@ public class KeccakDigest
     }
 
     /**
-     * Create a digest of the given capacity, for any crypto service purpose.
+     * <p>Create a digest of the given capacity, for any crypto service purpose.
      *
      * @param bitLength the capacity in bits, i.e. twice the digest length
      */
@@ -67,7 +68,7 @@ public class KeccakDigest
     }
 
     /**
-     * Create a digest of the given capacity and crypto service purpose.
+     * <p>Create a digest of the given capacity and crypto service purpose.
      *
      * @param bitLength the capacity in bits, i.e. twice the digest length
      * @param purpose the crypto service purpose to register the digest under
@@ -81,7 +82,7 @@ public class KeccakDigest
     }
 
     /**
-     * Copy the state of an existing digest, including any partially absorbed data.
+     * <p>Copy the state of an existing digest, including any partially absorbed data.
      *
      * @param source the digest to copy the state and rate from
      */
@@ -99,7 +100,7 @@ public class KeccakDigest
     }
 
     /**
-     * Get the JCA name of this algorithm.
+     * <p>Get the JCA name of this algorithm.
      *
      * @return the digest length in bits, prefixed with "Keccak-"
      */
@@ -109,7 +110,7 @@ public class KeccakDigest
     }
 
     /**
-     * Get the size of the digest this class produces.
+     * <p>Get the size of the digest this class produces.
      *
      * @return the digest length in bytes
      */
@@ -119,7 +120,7 @@ public class KeccakDigest
     }
 
     /**
-     * Absorb one more byte of message.
+     * <p>Absorb one more byte of message.
      *
      * @param in the byte to add to the message
      */
@@ -129,7 +130,7 @@ public class KeccakDigest
     }
 
     /**
-     * Absorb more message bytes.
+     * <p>Absorb more message bytes.
      *
      * @param in the buffer holding the message
      * @param inOff the offset into in of the first byte to absorb
@@ -141,7 +142,7 @@ public class KeccakDigest
     }
 
     /**
-     * Finish the digest, write it out and reset this instance.
+     * <p>Finish the digest, write it out and reset this instance.
      *
      * @param out the buffer to write the digest into
      * @param outOff the offset into out at which to write the digest
@@ -160,7 +161,7 @@ public class KeccakDigest
      * TODO Possible API change to support partial-byte suffixes.
      */
     /**
-     * Finish the digest, first absorbing the trailing bits of a partial byte.
+     * <p>Finish the digest, first absorbing the trailing bits of a partial byte.
      *
      * @param out the buffer to write the digest into
      * @param outOff the offset into out at which to write the digest
@@ -183,7 +184,7 @@ public class KeccakDigest
     }
 
     /**
-     * Clear all absorbed message and output state, making the instance ready
+     * <p>Clear all absorbed message and output state, making the instance ready
      * for a fresh message at its existing capacity.
      */
     public void reset()
@@ -192,7 +193,7 @@ public class KeccakDigest
     }
 
     /**
-     * Return the size of block that the compression function is applied to in bytes.
+     * <p>Return the size of block that the compression function is applied to in bytes.
      *
      * @return internal byte length of a block.
      */
@@ -202,7 +203,7 @@ public class KeccakDigest
     }
 
     /**
-     * Sets up the digest for a given output size.
+     * <p>Sets up the digest for a given output size.
      *
      * @param bitLength the output size, in bits
      */
@@ -224,7 +225,7 @@ public class KeccakDigest
     }
 
     /**
-     * Sets up the sponge for a given rate.
+     * <p>Sets up the sponge for a given rate.
      *
      * @param rate the sponge rate, in bits
      */
@@ -247,7 +248,7 @@ public class KeccakDigest
     }
 
     /**
-     * Absorb one byte into the sponge, permuting once the rate is reached.
+     * <p>Absorb one byte into the sponge, permuting once the rate is reached.
      *
      * @param data the byte to absorb
      */
@@ -271,7 +272,7 @@ public class KeccakDigest
     }
 
     /**
-     * Absorb a byte range into the sponge, permuting once per rate-sized block.
+     * <p>Absorb a byte range into the sponge, permuting once per rate-sized block.
      *
      * @param data the buffer holding the message
      * @param off the offset into data of the first byte to absorb
@@ -319,7 +320,7 @@ public class KeccakDigest
     }
 
     /**
-     * Absorb the trailing 1-7 bits of a message, leaving the queue not a
+     * <p>Absorb the trailing 1-7 bits of a message, leaving the queue not a
      * multiple of 8 so that no further absorbing is possible.
      *
      * @param data the value holding the final bits, of which only the low ones count
@@ -347,7 +348,7 @@ public class KeccakDigest
         bitsInQueue += bits;
     }
 
-    /** Applies the padding and moves to the squeezing phase. */
+    /** <p>Applies the padding and moves to the squeezing phase. */
     private void padAndSwitchToSqueezingPhase()
     {
         dataQueue[bitsInQueue >>> 3] |= (byte)(1 << (bitsInQueue & 7));
@@ -380,7 +381,7 @@ public class KeccakDigest
     }
 
     /**
-     * Squeeze outputLength bits out of the sponge, padding first if the
+     * <p>Squeeze outputLength bits out of the sponge, padding first if the
      * message has not been finished.
      *
      * @param output the buffer to write the output into
@@ -414,7 +415,7 @@ public class KeccakDigest
     }
 
     /**
-     * Absorbs one block of input.
+     * <p>Absorbs one block of input.
      *
      * @param data the input bytes
      * @param off where the block starts
@@ -433,7 +434,7 @@ public class KeccakDigest
         KeccakPermutation();
     }
 
-    /** Copies the current state into the output buffer. */
+    /** <p>Copies the current state into the output buffer. */
     private void KeccakExtract()
     {
 //        assert 0 == bitsInQueue;
@@ -445,7 +446,7 @@ public class KeccakDigest
         this.bitsInQueue = rate;
     }
 
-    /** Runs the permutation over the state. */
+    /** <p>Runs the permutation over the state. */
     private void KeccakPermutation()
     {
         long[] A = state;
@@ -557,7 +558,7 @@ public class KeccakDigest
     }
 
     /**
-     * Describe this digest's properties for the crypto services registrar.
+     * <p>Describe this digest's properties for the crypto services registrar.
      *
      * @return the digest's service properties, or null if it declares none
      */

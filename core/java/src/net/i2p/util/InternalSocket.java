@@ -8,7 +8,7 @@ import java.io.OutputStream;
 import java.net.Socket;
 
 /**
- * A simple in-JVM Socket using Piped Streams.
+ * <p>A simple in-JVM Socket using Piped Streams.
  * We use port numbers just like regular sockets.
  * Can only connect to InternalServerSocket.
  *
@@ -16,15 +16,15 @@ import java.net.Socket;
  */
 @SuppressWarnings("PMD.CloseResource")
 public class InternalSocket extends Socket {
-    /** Stream the peer's bytes are read from. */
+    /** <p>Stream the peer's bytes are read from. */
     private InputStream _is;
-    /** Stream bytes are written to the peer on. */
+    /** <p>Stream bytes are written to the peer on. */
     private OutputStream _os;
-    /** Port the socket is connected to. */
+    /** <p>Port the socket is connected to. */
     private final int _port;
 
     /**
-     * Server side.
+     * <p>Server side.
      *
      * @param is the piped stream carrying data from the client to this end
      * @param os the piped stream carrying data from this end to the client
@@ -36,7 +36,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Client side.
+     * <p>Client side.
      *
      * @param port &gt; 0
      * @throws IOException if the port is not positive, or no internal server
@@ -49,7 +49,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Convenience method to return either a Socket or an InternalSocket.
+     * <p>Convenience method to return either a Socket or an InternalSocket.
      *
      * @param host the host requested, which is only honoured for the loopback
      * names inside a running router
@@ -70,7 +70,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Input stream connected to the internal server.
+     * <p>Input stream connected to the internal server.
      * @return the input stream
      */
     @Override
@@ -79,7 +79,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Output stream connected to the internal server.
+     * <p>Output stream connected to the internal server.
      * @return the output stream
      */
     @Override
@@ -88,7 +88,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Input stream.
+     * <p>Input stream.
      *
      * @param is the replacement stream, installed by the internal server after
      * a client has connected
@@ -98,7 +98,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Output stream.
+     * <p>Output stream.
      *
      * @param os the replacement stream, installed by the internal server after
      * a client has connected
@@ -108,7 +108,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Close both streams.
+     * <p>Close both streams.
      */
     @Override
     public synchronized void close() {
@@ -127,7 +127,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * True if either stream is null.
+     * <p>True if either stream is null.
      * @return true once either stream has been shut down
      */
     @Override
@@ -136,7 +136,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Descriptive label.
+     * <p>Descriptive label.
      */
     @Override
     public String toString() {
@@ -144,7 +144,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Supported as of 0.9.34, if constructed with {@link TimeoutPipedInputStream}
+     * <p>Supported as of 0.9.34, if constructed with {@link TimeoutPipedInputStream}
      * and TimeoutPipedOutputStream. Otherwise, does nothing.
      *
      * @see TimeoutPipedInputStream
@@ -155,7 +155,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Always returns 0, even if {@link #setSoTimeout} was called.
+     * <p>Always returns 0, even if {@link #setSoTimeout} was called.
      * @return the so timeout
      */
     @Override
@@ -164,7 +164,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      *
      * @return 1 if connected, -1 if not
      */
@@ -175,7 +175,7 @@ public class InternalSocket extends Socket {
 
 
     /**
-     * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      *
      * @return if connected: actual port for clients, 1 for servers; -1 if not
      */
@@ -186,7 +186,7 @@ public class InternalSocket extends Socket {
 
 
     /**
-     * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      *
      * @return -1 always
      */
@@ -197,7 +197,7 @@ public class InternalSocket extends Socket {
 
 
     /**
-     * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      * @return true unless both streams are shut down; a plain socket is never "connected"
      */
     @Override
@@ -206,7 +206,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      * @return whether input shutdown
      */
     @Override
@@ -215,7 +215,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      * @return whether output shutdown
      */
     @Override
@@ -225,14 +225,14 @@ public class InternalSocket extends Socket {
 
 
     /**
-     * Does nothing as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Does nothing as of 0.9.33, prior to that threw UnsupportedOperationException.
      */
     @Override
     public void setSoLinger(boolean on, int linger) { /* nop */ }
 
 
     /**
-     * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
+     * <p>Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      */
     @Override
     public synchronized void shutdownInput() throws IOException {
@@ -243,7 +243,7 @@ public class InternalSocket extends Socket {
     }
 
     /**
-     * Flushes (as the Socket javadocs advise) and closes.
+     * <p>Flushes (as the Socket javadocs advise) and closes.
      * Supported as of 0.9.33, prior to that threw UnsupportedOperationException.
      */
     @Override

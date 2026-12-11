@@ -37,7 +37,7 @@ import jdk.javadoc.internal.html.Content;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * An inline taglet representing {@code {@docRoot}}.  This taglet is
+ * <p>An inline taglet representing {@code {@docRoot}}.  This taglet is
  * used to get the relative path to the document's root output
  * directory.
  */

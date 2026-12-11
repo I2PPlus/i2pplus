@@ -46,7 +46,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Generate package usage information.
+ * <p>Generate package usage information.
  */
 public class PackageUseWriter extends SubWriterHolderWriter {
 
@@ -54,7 +54,7 @@ public class PackageUseWriter extends SubWriterHolderWriter {
     final SortedMap<String, Set<TypeElement>> usingPackageToUsedClasses = new TreeMap<>();
 
     /**
-     * Constructor.
+     * <p>Constructor.
      *
      * @param configuration the configuration
      * @param mapper a mapper to provide details of where elements are used
@@ -92,7 +92,7 @@ public class PackageUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Generate the package use list.
+     * <p>Generate the package use list.
      * @throws DocFileIOException if there is a problem generating the package use page
      */
     @Override
@@ -114,7 +114,7 @@ public class PackageUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the package use information.
+     * <p>Add the package use information.
      *
      * @param content the content to which the package use information will be added
      */
@@ -128,7 +128,7 @@ public class PackageUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the list of packages that use the given package.
+     * <p>Add the list of packages that use the given package.
      *
      * @param content the content to which the package list will be added
      */
@@ -156,7 +156,7 @@ public class PackageUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the list of classes that use the given package.
+     * <p>Add the list of classes that use the given package.
      *
      * @param content the content to which the class list will be added
      */
@@ -195,7 +195,7 @@ public class PackageUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * {@return the package use HTML BODY element}
+     * <p>{@return the package use HTML BODY element}
      */
     private HtmlTree getBody() {
         String packageText = resources.getText("doclet.Package");

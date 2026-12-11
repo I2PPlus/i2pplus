@@ -17,7 +17,7 @@ import java.time.Instant;
 import java.util.Date;
 
 /**
- * Authorization grant proving a router/tunnel may receive messages for a destination.
+ * <p>Authorization grant proving a router/tunnel may receive messages for a destination.
  * <p>Lease represents the fundamental routing authorization in I2P:</p>
  * <ul>
  * <li><strong>Authorization:</strong> Proves specific router can receive messages</li>
@@ -76,18 +76,18 @@ import java.util.Date;
  *
  */
 public class Lease extends DataStructureImpl {
-    /** Gateway router hash. */
+    /** <p>Gateway router hash. */
     protected Hash _gateway;
-    /** Tunnel identifier on the gateway. */
+    /** <p>Tunnel identifier on the gateway. */
     protected TunnelId _tunnelId;
-    /** Lease expiration time in milliseconds since epoch. */
+    /** <p>Lease expiration time in milliseconds since epoch. */
     protected long _end;
 
-    /** Required for deserialization. */
+    /** <p>Required for deserialization. */
     public Lease() { /* required for deserialization */ }
 
     /**
-     * Retrieve the router at which the destination can be contacted.
+     * <p>Retrieve the router at which the destination can be contacted.
      *
      * @return identity of the router acting as a gateway
      */
@@ -96,7 +96,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Configure the router at which the destination can be contacted.
+     * <p>Configure the router at which the destination can be contacted.
      *
      * @param ident router acting as the gateway
      */
@@ -105,7 +105,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Tunnel on the gateway to communicate with.
+     * <p>Tunnel on the gateway to communicate with.
      *
      * @return the tunnel on the gateway, or null if none is set
      */
@@ -114,7 +114,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Configure the tunnel on the gateway to communicate with.
+     * <p>Configure the tunnel on the gateway to communicate with.
      *
      * @param id the tunnel on the gateway to communicate with; null clears it
      */
@@ -123,7 +123,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Convenience wrapper, prefer {@link #getEndTime()} for new code.
+     * <p>Convenience wrapper, prefer {@link #getEndTime()} for new code.
      *
      * @return when the lease expires, as a Date
      */
@@ -132,7 +132,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Convenience wrapper, prefer the long overload for new code.
+     * <p>Convenience wrapper, prefer the long overload for new code.
      *
      * @param date when the lease expires; converted to the millisecond value
      *             stored in the lease
@@ -142,7 +142,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Gets the lease end time.
+     * <p>Gets the lease end time.
      *
      * @return the end time
      * @since 0.9.48
@@ -152,7 +152,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Sets the lease end date.
+     * <p>Sets the lease end date.
      *
      * @param date end time in milliseconds since the epoch, replacing any prior value
      * @since 0.9.48
@@ -162,7 +162,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * True if the lease has expired.
+     * <p>True if the lease has expired.
      * @return true if the lease has expired
      */
     public boolean isExpired() {
@@ -170,7 +170,7 @@ public class Lease extends DataStructureImpl {
     }
 
     /**
-     * Fudge factor in milliseconds for clock skew.
+     * <p>Fudge factor in milliseconds for clock skew.
      * @param fudgeFactor fudge factor in milliseconds for clock skew
      * @return true if the lease has expired
      */
@@ -178,7 +178,7 @@ public class Lease extends DataStructureImpl {
         return _end < Clock.getInstance().now() - fudgeFactor;
     }
 
-    /** Reads the lease from an input stream. */
+    /** <p>Reads the lease from an input stream. */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
         _gateway = Hash.create(in);
@@ -187,7 +187,7 @@ public class Lease extends DataStructureImpl {
         _end = DataHelper.readLong(in, 8);
     }
 
-    /** Writes the lease to an output stream. */
+    /** <p>Writes the lease to an output stream. */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if ((_gateway == null) || (_tunnelId == null)) {
@@ -198,7 +198,7 @@ public class Lease extends DataStructureImpl {
         DataHelper.writeLong(out, 8, _end);
     }
 
-    /** Compares this Lease with another object for equality. */
+    /** <p>Compares this Lease with another object for equality. */
     @Override
     public boolean equals(Object object) {
         if (object == this) {
@@ -211,14 +211,14 @@ public class Lease extends DataStructureImpl {
         return _end == lse.getEndTime() && DataHelper.eq(_tunnelId, lse.getTunnelId()) && DataHelper.eq(_gateway, lse.getGateway());
     }
 
-    /** Hash code based on end time, gateway, and tunnel ID. */
+    /** <p>Hash code based on end time, gateway, and tunnel ID. */
     @Override
     public int hashCode() {
         return (int) _end ^ DataHelper.hashCode(_gateway) ^ DataHelper.hashCode(_tunnelId);
     }
 
     /**
-     * A string representation of this Lease, as log-entry bullets: the gateway
+     * <p>A string representation of this Lease, as log-entry bullets: the gateway
      * in the six-character Base64 a router is printed as, the end time, and the
      * tunnel ID. The brackets are only around the hash - the console log viewer
      * linkifies a bracketed token, so a bracketed ID reads as a broken link.

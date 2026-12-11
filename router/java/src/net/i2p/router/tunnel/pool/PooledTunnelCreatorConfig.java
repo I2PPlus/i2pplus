@@ -7,24 +7,24 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Data about a tunnel we created.
+ * <p>Data about a tunnel we created.
  */
 public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
-    /** The pool this config belongs to. */
+    /** <p>The pool this config belongs to. */
     private final TunnelPool _pool;
     /**
-     * The gateway tunnel paired with this one, by id only - storing the
+     * <p>The gateway tunnel paired with this one, by id only - storing the
      * config itself leads to OOM.
      */
     private TunnelId _pairedGW;
-    /** When the tunnel last carried a message. */
+    /** <p>When the tunnel last carried a message. */
     private volatile long _lastActivity;
-    /** True to use the tunnel only when nothing better is available. */
+    /** <p>True to use the tunnel only when nothing better is available. */
     private volatile boolean _lastResort;
-    /** True to send through the tunnel without waiting for pacing. */
+    /** <p>True to send through the tunnel without waiting for pacing. */
     private volatile boolean _bypassPacing;
     /**
-     * I2NP message ID of the most recent build request sent for this config.
+     * <p>I2NP message ID of the most recent build request sent for this config.
      * <p>This is the join key between the send side ({@code BuildRequestor}
      * logs it as {@code (MsgID ...)}, on both the direct and exploratory send
      * paths) and the expiry side ({@code
@@ -41,11 +41,11 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
      * @since 0.9.71+
      */
     private volatile long _lastRequestMsgId;
-    /** Quiet time past which the tunnel counts as inactive: 30 seconds. */
+    /** <p>Quiet time past which the tunnel counts as inactive: 30 seconds. */
     private static final long ACTIVITY_TIMEOUT = 30*1000L;
 
     /**
-     * Creates a new instance of PooledTunnelCreatorConfig.
+     * <p>Creates a new instance of PooledTunnelCreatorConfig.
      *
      * @param ctx the router context supplying the transport and profile lookups
      * @param length the tunnel length in hops, 1 minimum (a 0-hop tunnel is length 1)
@@ -64,13 +64,13 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     }
 
     /**
-     * Record that a test of this tunnel succeeded, as TestJob does after a round trip.
+     * <p>Record that a test of this tunnel succeeded, as TestJob does after a round trip.
      * @param ms the round-trip time of the successful tunnel test, in milliseconds
      */
     public void testJobSuccessful(int ms) {testSuccessful(ms);}
 
     /**
-     * The tunnel failed a test, so (maybe) stop using it.
+     * <p>The tunnel failed a test, so (maybe) stop using it.
      */
     @Override
     public boolean tunnelFailed() {
@@ -87,7 +87,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     }
 
     /**
-     * We failed to contact the first hop for an outbound tunnel,
+     * <p>We failed to contact the first hop for an outbound tunnel,
      * so immediately stop using it.
      * For outbound non-zero-hop tunnels only.
      * <p>
@@ -106,7 +106,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     }
 
     /**
-     * Re-warm the session to the first hop of an outbound tunnel whose send
+     * <p>Re-warm the session to the first hop of an outbound tunnel whose send
      * failures are approaching the fatal threshold.  A direct transport send
      * forces the connection up again, so the next tunnel message is not
      * queued behind a stale session.
@@ -125,7 +125,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     }
 
     /**
-     * Whether a first-hop send-failure streak warrants a pre-connect re-warm.
+     * <p>Whether a first-hop send-failure streak warrants a pre-connect re-warm.
      * <p>
      * Fires only on the strike immediately below
      * {@link #FIRST_HOP_FAILURE_THRESHOLD} — the last point at which the
@@ -144,7 +144,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     }
 
     /**
-     * Get the extra options configured on the owning pool.
+     * <p>Get the extra options configured on the owning pool.
      *
      * @return the pool's unknown options, never null
      */
@@ -152,14 +152,14 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public Properties getOptions() {return _pool.getSettings().getUnknownOptions();}
 
     /**
-     * Get the pool this tunnel belongs to.
+     * <p>Get the pool this tunnel belongs to.
      *
      * @return the owning pool, never null
      */
     public TunnelPool getTunnelPool() {return _pool;}
 
     /**
-     * Test whether this tunnel was built because the pool had nothing else.
+     * <p>Test whether this tunnel was built because the pool had nothing else.
      *
      * @return true if this tunnel was built as a last-resort fallback
      * @since 0.9.69+
@@ -167,13 +167,13 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public boolean isLastResort() {return _lastResort;}
 
     /**
-     * Mark this tunnel as a last-resort fallback.
+     * <p>Mark this tunnel as a last-resort fallback.
      * @since 0.9.69+
      */
     public void setLastResort() {_lastResort = true;}
 
     /**
-     * Test whether this build may ignore the per-peer in-flight guard.
+     * <p>Test whether this build may ignore the per-peer in-flight guard.
      *
      * @return true if this build bypasses the per-peer in-flight guard in
      * @since 0.9.71+
@@ -181,7 +181,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public boolean isBypassPacing() {return _bypassPacing;}
 
     /**
-     * Mark this build as emergency recovery: it must be sent even if the
+     * <p>Mark this build as emergency recovery: it must be sent even if the
      * first-hop peer already has a build in flight.  Set by the pool when
      * it has zero usable tunnels and cannot wait for the guard to clear.
      * @since 0.9.71+
@@ -189,13 +189,13 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public void setBypassPacing() {_bypassPacing = true;}
 
     /**
-     * Record activity on this tunnel (message processed).
+     * <p>Record activity on this tunnel (message processed).
      * @since 0.9.69+
      */
     public void recordActivity() {_lastActivity = System.currentTimeMillis();}
 
     /**
-     * Get the time this tunnel last processed a message.
+     * <p>Get the time this tunnel last processed a message.
      *
      * @return timestamp of last activity, or 0 if never used
      * @since 0.9.69+
@@ -203,7 +203,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public long getLastActivity() {return _lastActivity;}
 
     /**
-     * Test whether this tunnel has been used recently enough to count as live.
+     * <p>Test whether this tunnel has been used recently enough to count as live.
      *
      * @return true if this tunnel has been recently active (within ACTIVITY_TIMEOUT)
      * @since 0.9.69+
@@ -213,7 +213,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     }
 
     /**
-     * The ID of the gateway of the paired tunnel used to send/receive the build request.
+     * <p>The ID of the gateway of the paired tunnel used to send/receive the build request.
      *
      * @param gw for paired inbound, the GW rcv tunnel ID; for paired outbound, the GW send tunnel ID.
      * @since 0.9.53
@@ -221,7 +221,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public void setPairedGW(TunnelId gw) {_pairedGW = gw;}
 
     /**
-     * The ID of the gateway of the paired tunnel used to send/receive the build request.
+     * <p>The ID of the gateway of the paired tunnel used to send/receive the build request.
      *
      * @return for paired inbound, the GW rcv tunnel ID; for paired outbound, the GW send tunnel ID.
      * null if not previously set
@@ -230,7 +230,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public TunnelId getPairedGW() {return _pairedGW;}
 
     /**
-     * Record the I2NP message ID of a build request just sent for this config.
+     * <p>Record the I2NP message ID of a build request just sent for this config.
      * <p>A config may be retried, so this holds the most recent attempt rather
      * than the first; the expiry report wants the send that actually went out.
      *
@@ -241,7 +241,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
     public void setLastRequestMsgId(long msgId) {if (msgId != 0) {_lastRequestMsgId = msgId;}}
 
     /**
-     * The I2NP message ID of the most recent build request sent for this config.
+     * <p>The I2NP message ID of the most recent build request sent for this config.
      *
      * @return the message ID, or 0 if no request has been sent yet
      * @since 0.9.71+

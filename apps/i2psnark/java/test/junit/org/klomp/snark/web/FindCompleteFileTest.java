@@ -9,7 +9,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests for I2PSnarkServlet.findCompleteFile: the Storage-metadata lookup
+ * <p>Tests for I2PSnarkServlet.findCompleteFile: the Storage-metadata lookup
  * that replaced the recursive filesystem walk for the audio-playlist check.
  *
  * @since 0.9.71+

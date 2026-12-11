@@ -13,12 +13,12 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for FIFOBandwidthLimiter.
+ * <p>Tests for FIFOBandwidthLimiter.
  */
 public class FIFOBandwidthLimiterTest {
 
     /**
-     * Runs the limiter cases - each case builds its own limiter, so there is
+     * <p>Runs the limiter cases - each case builds its own limiter, so there is
      * nothing for the instance to hold.
      */
     public FIFOBandwidthLimiterTest() {
@@ -27,7 +27,7 @@ public class FIFOBandwidthLimiterTest {
     private static RouterContext _ctx;
 
     /**
-     * Grabs the context every case below assumes, so a run with no router
+     * <p>Grabs the context every case below assumes, so a run with no router
      * context skips rather than fails.
      */
     @BeforeClass
@@ -35,7 +35,7 @@ public class FIFOBandwidthLimiterTest {
         _ctx = RouterTestHelper.getContext();
     }
 
-    /** A limiter built on a live context comes up instead of throwing. */
+    /** <p>A limiter built on a live context comes up instead of throwing. */
     @Test
     public void testCreation() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -43,7 +43,7 @@ public class FIFOBandwidthLimiterTest {
         assertNotNull(limiter);
     }
 
-    /** The inbound allocation total a fresh limiter reports is not negative. */
+    /** <p>The inbound allocation total a fresh limiter reports is not negative. */
     @Test
     public void testTotalAllocatedInbound() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -52,7 +52,7 @@ public class FIFOBandwidthLimiterTest {
         assertTrue(total >= 0);
     }
 
-    /** The outbound allocation total a fresh limiter reports is not negative. */
+    /** <p>The outbound allocation total a fresh limiter reports is not negative. */
     @Test
     public void testTotalAllocatedOutbound() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -62,7 +62,7 @@ public class FIFOBandwidthLimiterTest {
     }
 
     /**
-     * The inbound burst peak a fresh limiter reports is not negative - the peak
+     * <p>The inbound burst peak a fresh limiter reports is not negative - the peak
      * is held in an int, and the refiller's KB to bytes conversion used to wrap
      * it below zero on any router above 35 MB/s.
      */
@@ -74,7 +74,7 @@ public class FIFOBandwidthLimiterTest {
         assertTrue(burst >= 0);
     }
 
-    /** The outbound burst peak a fresh limiter reports is not negative. */
+    /** <p>The outbound burst peak a fresh limiter reports is not negative. */
     @Test
     public void testOutboundBurstBytes() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -83,7 +83,7 @@ public class FIFOBandwidthLimiterTest {
         assertTrue(burst >= 0);
     }
 
-    /** The send share bandwidth a fresh limiter reports is not negative. */
+    /** <p>The send share bandwidth a fresh limiter reports is not negative. */
     @Test
     public void testSendBps() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -92,7 +92,7 @@ public class FIFOBandwidthLimiterTest {
         assertTrue(bps >= 0);
     }
 
-    /** The receive share bandwidth a fresh limiter reports is not negative. */
+    /** <p>The receive share bandwidth a fresh limiter reports is not negative. */
     @Test
     public void testReceiveBps() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -101,7 +101,7 @@ public class FIFOBandwidthLimiterTest {
         assertTrue(bps >= 0);
     }
 
-    /** The inbound rate a fresh limiter reports is not negative. */
+    /** <p>The inbound rate a fresh limiter reports is not negative. */
     @Test
     public void testInboundKBytesPerSecond() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -110,7 +110,7 @@ public class FIFOBandwidthLimiterTest {
         assertTrue(kbps >= 0);
     }
 
-    /** The outbound rate a fresh limiter reports is not negative. */
+    /** <p>The outbound rate a fresh limiter reports is not negative. */
     @Test
     public void testOutboundKBytesPerSecond() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -119,7 +119,7 @@ public class FIFOBandwidthLimiterTest {
         assertTrue(kbps >= 0);
     }
 
-    /** An inbound request gets a request object back, satisfied at once or not. */
+    /** <p>An inbound request gets a request object back, satisfied at once or not. */
     @Test
     public void testRequestInbound() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -128,7 +128,7 @@ public class FIFOBandwidthLimiterTest {
         assertNotNull(req);
     }
 
-    /** An outbound request gets a request object back, satisfied at once or not. */
+    /** <p>An outbound request gets a request object back, satisfied at once or not. */
     @Test
     public void testRequestOutbound() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -138,7 +138,7 @@ public class FIFOBandwidthLimiterTest {
     }
 
     /**
-     * A request that has not been fully allocated (bytesPending &gt; 0) must
+     * <p>A request that has not been fully allocated (bytesPending &gt; 0) must
      * not be silently reset and reused: doing so would lose the bytes a
      * concurrent allocator had already granted. The candidate is discarded and
      * a fresh request is returned.
@@ -162,7 +162,7 @@ public class FIFOBandwidthLimiterTest {
     }
 
     /**
-     * A fully-allocated, non-aborted request is reset and reused, the same object
+     * <p>A fully-allocated, non-aborted request is reset and reused, the same object
      * returned, instead of allocating a new one.
      *
      * @throws Exception if the wait for the refiller to grant the request is interrupted
@@ -192,7 +192,7 @@ public class FIFOBandwidthLimiterTest {
     }
 
     /**
-     * An aborted request is never reused; a fresh request is returned and the
+     * <p>An aborted request is never reused; a fresh request is returned and the
      * aborted candidate is left untouched.
      *
      * @since 0.9.71+
@@ -212,7 +212,7 @@ public class FIFOBandwidthLimiterTest {
     }
 
     /**
-     * The refill loop reports a backlog rather than rewriting its status dump
+     * <p>The refill loop reports a backlog rather than rewriting its status dump
      * every pass. A negative allowance is the backlog: an allocation is allowed
      * to overdraw, and the refill has to earn the deficit back before the next
      * sender is satisfied.

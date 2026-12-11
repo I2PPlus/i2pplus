@@ -10,7 +10,7 @@ package net.i2p.client;
  */
 
 /**
- * Define a means for the router to asynchronously notify the client that a
+ * <p>Define a means for the router to asynchronously notify the client that a
  * new message is available or the router is under attack.
  * <p>
  * A client must implement and register this via addSessionListener()
@@ -23,7 +23,7 @@ package net.i2p.client;
  */
 public interface I2PSessionListener {
     /**
-     * Instruct the client that the given session has received a message with
+     * <p>Instruct the client that the given session has received a message with
      * size # of bytes.
      * <p>
      * After this is called, the client should call receiveMessage(msgId).
@@ -41,7 +41,7 @@ public interface I2PSessionListener {
      */
     void messageAvailable(I2PSession session, int msgId, long size);
 
-    /** Instruct the client that the session specified seems to be under attack
+    /** <p>Instruct the client that the session specified seems to be under attack
      * and that the client may wish to move its destination to another router.
      * <p>
      * Unused. Not fully implemented.
@@ -52,14 +52,14 @@ public interface I2PSessionListener {
     void reportAbuse(I2PSession session, int severity);
 
     /**
-     * Notify the client that the session has been terminated.
+     * <p>Notify the client that the session has been terminated.
      *
      * @param session the session that was terminated
      */
     void disconnected(I2PSession session);
 
     /**
-     * Notify the client that some error occurred.
+     * <p>Notify the client that some error occurred.
      *
      * @param session the session that reported the error
      * @param message a human-readable description of the error

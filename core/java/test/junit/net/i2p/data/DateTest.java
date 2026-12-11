@@ -18,7 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.Date;
 
 /**
- * Test harness for the date structure.
+ * <p>Test harness for the date structure.
  *
  */
 public class DateTest {

@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import net.i2p.util.RandomSource;
 
 /**
- * The publish-attempt bookkeeping. The timestamp map is not just a log throttle:
+ * <p>The publish-attempt bookkeeping. The timestamp map is not just a log throttle:
  * cleanupPublishedOnce(), cleanupGlobalFailCount() and cleanupRemintDefers() all
  * treat it as the set of destinations still being published for. When the write
  * sat inside a shouldInfo() guard it stayed empty at the default log level, so
@@ -30,7 +30,7 @@ public class RepublishLeaseSetJobPublishLogTest {
         return new Hash(b);
     }
 
-    /** First attempt for a destination is always worth logging. */
+    /** <p>First attempt for a destination is always worth logging. */
     @Test
     public void testFirstAttemptIsLogged() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -39,7 +39,7 @@ public class RepublishLeaseSetJobPublishLogTest {
         assertEquals(Long.valueOf(1000L), map.get(d));
     }
 
-    /** Within the throttle window the log is suppressed. */
+    /** <p>Within the throttle window the log is suppressed. */
     @Test
     public void testSuppressedWithinWindow() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -48,7 +48,7 @@ public class RepublishLeaseSetJobPublishLogTest {
         assertFalse(RepublishLeaseSetJob.recordPublishAttempt(map, d, 1000L, 1000L + THROTTLE - 1));
     }
 
-    /** Exactly at the window it is still suppressed - the test is strictly greater. */
+    /** <p>Exactly at the window it is still suppressed - the test is strictly greater. */
     @Test
     public void testBoundaryAtWindowIsSuppressed() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -56,7 +56,7 @@ public class RepublishLeaseSetJobPublishLogTest {
         assertFalse(RepublishLeaseSetJob.recordPublishAttempt(map, d, 1000L, 1000L + THROTTLE));
     }
 
-    /** Past the window it logs again. */
+    /** <p>Past the window it logs again. */
     @Test
     public void testLoggedAfterWindow() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -65,7 +65,7 @@ public class RepublishLeaseSetJobPublishLogTest {
     }
 
     /**
-     * The regression itself: a suppressed call must still record the timestamp.
+     * <p>The regression itself: a suppressed call must still record the timestamp.
      * If it did not, the destination would age out of the map and the cleanups
      * would treat it as no longer tracked.
      */
@@ -83,7 +83,7 @@ public class RepublishLeaseSetJobPublishLogTest {
     }
 
     /**
-     * Sustained attempts must keep the destination fresh, i.e. older than the
+     * <p>Sustained attempts must keep the destination fresh, i.e. older than the
      * cleanup threshold only when publishing genuinely stopped.
      */
     @Test
@@ -100,7 +100,7 @@ public class RepublishLeaseSetJobPublishLogTest {
                    now - map.get(d).longValue() <= 1000L);
     }
 
-    /** Destinations are tracked independently. */
+    /** <p>Destinations are tracked independently. */
     @Test
     public void testPerDestinationIndependence() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -114,7 +114,7 @@ public class RepublishLeaseSetJobPublishLogTest {
         assertEquals(Long.valueOf(600L), map.get(b));
     }
 
-    /** A null previous with an existing entry still records and logs. */
+    /** <p>A null previous with an existing entry still records and logs. */
     @Test
     public void testNullPreviousOverridesExistingEntry() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();
@@ -125,7 +125,7 @@ public class RepublishLeaseSetJobPublishLogTest {
         assertEquals(Long.valueOf(1_000_000L), map.get(d));
     }
 
-    /** Repeated attempts for one destination never grow the map. */
+    /** <p>Repeated attempts for one destination never grow the map. */
     @Test
     public void testNoMapGrowthForOneDestination() {
         ConcurrentHashMap<Hash, Long> map = new ConcurrentHashMap<>();

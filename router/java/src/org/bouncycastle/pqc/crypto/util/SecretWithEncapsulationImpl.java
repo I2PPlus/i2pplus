@@ -7,22 +7,22 @@ import org.bouncycastle.crypto.SecretWithEncapsulation;
 import org.bouncycastle.util.Util;
 
 /**
- * Implementation of SecretWithEncapsulation for post-quantum cryptography.
+ * <p>Implementation of SecretWithEncapsulation for post-quantum cryptography.
  * Provides secure storage and destruction of encapsulated secrets and session keys.
  */
 public class SecretWithEncapsulationImpl
     implements SecretWithEncapsulation
 {
-    /** Set once the key material has been wiped. */
+    /** <p>Set once the key material has been wiped. */
     private final AtomicBoolean hasBeenDestroyed = new AtomicBoolean(false);
 
-    /** The shared secret that was established. */
+    /** <p>The shared secret that was established. */
     private final byte[] sessionKey;
-    /** The encapsulated key sent to the other side. */
+    /** <p>The encapsulated key sent to the other side. */
     private final byte[] cipher_text;
 
     /**
-     * Stores the shared key and the encapsulated key.
+     * <p>Stores the shared key and the encapsulated key.
      * @param sessionKey the shared key agreed by the KEM, zeroed by {@link #destroy()} and copied on every read
      * @param cipher_text the encapsulated key produced by the encapsulator, zeroed by destroy() and copied on every read
      */
@@ -33,7 +33,7 @@ public class SecretWithEncapsulationImpl
     }
 
     /**
-     * Returns a copy of the KEM session key.
+     * <p>Returns a copy of the KEM session key.
      * @return a copy of the KEM session key
      * @throws IllegalStateException if the secret has already been destroyed
      */
@@ -47,7 +47,7 @@ public class SecretWithEncapsulationImpl
     }
 
     /**
-     * Returns a copy of the encapsulated key.
+     * <p>Returns a copy of the encapsulated key.
      * @return a copy of the encapsulated key
      * @throws IllegalStateException if the secret has already been destroyed
      */
@@ -61,7 +61,7 @@ public class SecretWithEncapsulationImpl
     }
 
     /**
-     * Zeroes the session key and encapsulated key.
+     * <p>Zeroes the session key and encapsulated key.
      */
     public void destroy()
         throws DestroyFailedException
@@ -74,7 +74,7 @@ public class SecretWithEncapsulationImpl
     }
 
     /**
-     * Reports whether destroy() has already run.
+     * <p>Reports whether destroy() has already run.
      * @return true if the secret has been destroyed
      */
     public boolean isDestroyed()
@@ -83,7 +83,7 @@ public class SecretWithEncapsulationImpl
     }
 
     /**
-     * Throws if the secret has already been destroyed.
+     * <p>Throws if the secret has already been destroyed.
      */
     void checkDestroyed()
     {

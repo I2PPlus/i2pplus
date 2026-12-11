@@ -1,7 +1,7 @@
 package freenet.support.CPUInformation;
 
 /**
- * Identifies Intel CPUs via {@link CPUID} and exposes instruction set support flags.
+ * <p>Identifies Intel CPUs via {@link CPUID} and exposes instruction set support flags.
  *
  * <h2>Identification Strategy</h2>
  * <p>Two identification paths are used, in order of priority:</p>
@@ -50,77 +50,77 @@ package freenet.support.CPUInformation;
 class IntelInfoImpl extends CPUIDCPUInfo implements IntelCPUInfo
 {
     /**
-     * Constructor. The family and model detection below reads the static CPUID
+     * <p>Constructor. The family and model detection below reads the static CPUID
      * results, so an instance carries no state beyond the base class.
      */
     IntelInfoImpl() {}
 
-    /** True for a Pentium class CPU or better. */
+    /** <p>True for a Pentium class CPU or better. */
     private static boolean isPentiumCompatible;
-    /** True for a Pentium MMX class CPU or better. */
+    /** <p>True for a Pentium MMX class CPU or better. */
     private static boolean isPentiumMMXCompatible;
-    /** True for a Pentium II class CPU or better. */
+    /** <p>True for a Pentium II class CPU or better. */
     private static boolean isPentium2Compatible;
-    /** True for a Pentium III class CPU or better. */
+    /** <p>True for a Pentium III class CPU or better. */
     private static boolean isPentium3Compatible;
-    /** True for a Pentium 4 class CPU or better. */
+    /** <p>True for a Pentium 4 class CPU or better. */
     private static boolean isPentium4Compatible;
-    /** True for a Pentium M class CPU or better. */
+    /** <p>True for a Pentium M class CPU or better. */
     private static boolean isPentiumMCompatible;
-    /** True for an Atom class CPU or better. */
+    /** <p>True for an Atom class CPU or better. */
     private static boolean isAtomCompatible;
-    /** True for a Core 2 class CPU or better. */
+    /** <p>True for a Core 2 class CPU or better. */
     private static boolean isCore2Compatible;
-    /** True for a Core i class CPU or better. */
+    /** <p>True for a Core i class CPU or better. */
     private static boolean isCoreiCompatible;
-    /** True for a Sandy Bridge class CPU or better. */
+    /** <p>True for a Sandy Bridge class CPU or better. */
     private static boolean isSandyCompatible;
-    /** True for an Ivy Bridge class CPU or better. */
+    /** <p>True for an Ivy Bridge class CPU or better. */
     private static boolean isIvyCompatible;
-    /** True for a Haswell class CPU or better. */
+    /** <p>True for a Haswell class CPU or better. */
     private static boolean isHaswellCompatible;
-    /** True for a Broadwell class CPU or better. */
+    /** <p>True for a Broadwell class CPU or better. */
     private static boolean isBroadwellCompatible;
-    /** True for a Skylake class CPU or better. */
+    /** <p>True for a Skylake class CPU or better. */
     private static boolean isSkylakeCompatible;
 
-    /** Identified processor name from {@link #identifyCPU}, or {@code null} if unrecognized. */
+    /** <p>Identified processor name from {@link #identifyCPU}, or {@code null} if unrecognized. */
     private static final String smodel = identifyCPU();
 
-    /** {@code true} if the CPU supports Pentium (P5) instructions. */
+    /** <p>{@code true} if the CPU supports Pentium (P5) instructions. */
     public boolean IsPentiumCompatible(){ return isPentiumCompatible; }
-    /** {@code true} if the CPU supports Pentium MMX instructions. */
+    /** <p>{@code true} if the CPU supports Pentium MMX instructions. */
     public boolean IsPentiumMMXCompatible(){ return isPentiumMMXCompatible; }
-    /** {@code true} if the CPU supports Pentium II (P6) instructions. */
+    /** <p>{@code true} if the CPU supports Pentium II (P6) instructions. */
     public boolean IsPentium2Compatible(){ return isPentium2Compatible; }
-    /** {@code true} if the CPU supports Pentium III instructions (SSE). */
+    /** <p>{@code true} if the CPU supports Pentium III instructions (SSE). */
     public boolean IsPentium3Compatible(){ return isPentium3Compatible; }
-    /** {@code true} if the CPU supports Pentium 4 instructions (SSE2). */
+    /** <p>{@code true} if the CPU supports Pentium 4 instructions (SSE2). */
     public boolean IsPentium4Compatible(){ return isPentium4Compatible; }
-    /** {@code true} if the CPU supports Pentium M (Dothan/Core) instructions. */
+    /** <p>{@code true} if the CPU supports Pentium M (Dothan/Core) instructions. */
     public boolean IsPentiumMCompatible(){ return isPentiumMCompatible; }
-    /** {@code true} if the CPU is an Intel Atom (Silvermont/Goldmont/etc.). */
+    /** <p>{@code true} if the CPU is an Intel Atom (Silvermont/Goldmont/etc.). */
     public boolean IsAtomCompatible(){ return isAtomCompatible; }
-    /** {@code true} if the CPU supports Core 2 (SSSE3) instructions. */
+    /** <p>{@code true} if the CPU supports Core 2 (SSSE3) instructions. */
     public boolean IsCore2Compatible(){ return isCore2Compatible; }
-    /** {@code true} if the CPU supports Core i-series (SSE4.2) instructions. */
+    /** <p>{@code true} if the CPU supports Core i-series (SSE4.2) instructions. */
     public boolean IsCoreiCompatible(){ return isCoreiCompatible; }
-    /** {@code true} if the CPU supports Sandy Bridge (AVX) instructions. */
+    /** <p>{@code true} if the CPU supports Sandy Bridge (AVX) instructions. */
     public boolean IsSandyCompatible(){ return isSandyCompatible; }
-    /** {@code true} if the CPU supports Ivy Bridge (AVX, PCMPGTQ) instructions. */
+    /** <p>{@code true} if the CPU supports Ivy Bridge (AVX, PCMPGTQ) instructions. */
     public boolean IsIvyCompatible(){ return isIvyCompatible; }
-    /** {@code true} if the CPU supports Haswell (AVX2, BMI1/2, FMA) instructions. */
+    /** <p>{@code true} if the CPU supports Haswell (AVX2, BMI1/2, FMA) instructions. */
     public boolean IsHaswellCompatible(){ return isHaswellCompatible; }
-    /** {@code true} if the CPU supports Broadwell (ADX, AVX-512PF/ER) instructions. */
+    /** <p>{@code true} if the CPU supports Broadwell (ADX, AVX-512PF/ER) instructions. */
     public boolean IsBroadwellCompatible(){ return isBroadwellCompatible; }
     /**
-     * {@code true} if the CPU supports Skylake (AVX-512F/DQ/BW/VL) instructions.
+     * <p>{@code true} if the CPU supports Skylake (AVX-512F/DQ/BW/VL) instructions.
      * @since 0.9.41
      */
     public boolean IsSkylakeCompatible() { return isSkylakeCompatible; }
 
     /**
-     * Returns the identified processor name, or throws if unrecognized.
+     * <p>Returns the identified processor name, or throws if unrecognized.
      *
      * @return the CPU model string (e.g. "Intel(R) Core(TM) i9-14900K" or "Skylake Core i3/i5/i7")
      * @throws UnknownCPUException if the CPU could not be identified
@@ -134,7 +134,7 @@ class IntelInfoImpl extends CPUIDCPUInfo implements IntelCPUInfo
     }
 
     /**
-     * Identifies the Intel CPU and sets instruction set compatibility flags.
+     * <p>Identifies the Intel CPU and sets instruction set compatibility flags.
      *
      * <p>Strategy:</p>
      * <ol>

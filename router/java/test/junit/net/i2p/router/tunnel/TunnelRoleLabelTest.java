@@ -11,7 +11,7 @@ import org.junit.Test;
 import net.i2p.data.TunnelId;
 
 /**
- * How the tunnel participants name themselves and the tunnels they hold.
+ * <p>How the tunnel participants name themselves and the tunnels they hold.
  *
  * <p>A tunnel id is a ten-digit number, and the router wrapped it in square
  * brackets in four places - the endpoint and gateway dumps, the refused-message
@@ -25,17 +25,17 @@ import net.i2p.data.TunnelId;
 public class TunnelRoleLabelTest {
 
     /**
-     * Runs the cases. The helpers under test are static and take the id and the
+     * <p>Runs the cases. The helpers under test are static and take the id and the
      * counts directly, so no tunnel, gateway or dispatcher is needed.
      */
     public TunnelRoleLabelTest() {
     }
 
-    /** A tunnel id at the top of the range, so the width is the real one. */
+    /** <p>A tunnel id at the top of the range, so the width is the real one. */
     private static final long TUNNEL = TunnelId.MAX_ID_VALUE;
 
     /**
-     * The outbound endpoint names its role in words and its tunnel as a value,
+     * <p>The outbound endpoint names its role in words and its tunnel as a value,
      * with no brackets and no camel-cased single word.
      */
     @Test
@@ -47,7 +47,7 @@ public class TunnelRoleLabelTest {
     }
 
     /**
-     * The inbound gateway spells out the role instead of writing IBGW.
+     * <p>The inbound gateway spells out the role instead of writing IBGW.
      */
     @Test
     public void theGatewayLabelSpellsOutTheAbbreviation() {
@@ -58,7 +58,7 @@ public class TunnelRoleLabelTest {
     }
 
     /**
-     * The refusal reason sits after the arrow, where the reader looks for the
+     * <p>The refusal reason sits after the arrow, where the reader looks for the
      * finding, and the tunnel id is a segment rather than a bracketed value.
      */
     @Test
@@ -72,7 +72,7 @@ public class TunnelRoleLabelTest {
     }
 
     /**
-     * The no-matching-gateway line names the tunnel, the gateway count, and at
+     * <p>The no-matching-gateway line names the tunnel, the gateway count, and at
      * debug the ids that are registered - the comparison that tells a reader
      * whether the tunnel expired or never existed.
      */
@@ -89,7 +89,7 @@ public class TunnelRoleLabelTest {
     }
 
     /**
-     * Without the debug ids the line is two lines and carries no empty segment
+     * <p>Without the debug ids the line is two lines and carries no empty segment
      * and no trailing separator.
      */
     @Test
@@ -102,7 +102,7 @@ public class TunnelRoleLabelTest {
     }
 
     /**
-     * Every emitted line of the new forms fits the log budget, and none of them
+     * <p>Every emitted line of the new forms fits the log budget, and none of them
      * leaves an arrow dangling at the end of a line.
      */
     @Test

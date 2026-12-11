@@ -41,7 +41,7 @@ import com.sun.tools.javac.util.DefinedBy;
 import com.sun.tools.javac.util.DefinedBy.Api;
 
 /**
- * A DocTree scanner to detect use of JavaScript in a doc comment tree.
+ * <p>A DocTree scanner to detect use of JavaScript in a doc comment tree.
  */
 public class JavaScriptScanner extends DocTreePathScanner<Void, Consumer<DocTreePath>> {
 
@@ -89,7 +89,7 @@ public class JavaScriptScanner extends DocTreePathScanner<Void, Consumer<DocTree
     }
 
     /**
-     * Used to indicate a fault when parsing, typically used in
+     * <p>Used to indicate a fault when parsing, typically used in
      * lambda methods.
      */
     public static class Fault extends RuntimeException {

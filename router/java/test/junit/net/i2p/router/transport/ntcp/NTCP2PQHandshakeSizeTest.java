@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins NTCP2 handshake message sizes, padding bounds and buffer sizes to
+ * <p>Pins NTCP2 handshake message sizes, padding bounds and buffer sizes to
  * i2pd's implementation (libi2pd/NTCP2.cpp CreateSessionRequestMessage and
  * CreateSessionCreatedMessage, libi2pd/NTCP2.h, libi2pd/PostQuantum.h), so a
  * cross-implementation handshake cannot silently regress, and so our padding
@@ -102,7 +102,7 @@ public class NTCP2PQHandshakeSizeTest {
     }
 
     /**
-     * We must never send more padding than i2pd's own send bound, or we stand
+     * <p>We must never send more padding than i2pd's own send bound, or we stand
      * out on the wire, and never more than the peer's handshake buffer holds.
      */
     @Test
@@ -116,7 +116,7 @@ public class NTCP2PQHandshakeSizeTest {
         }
     }
 
-    /** A peer that predates the 2026 padding increase must take what we send. */
+    /** <p>A peer that predates the 2026 padding increase must take what we send. */
     @Test
     public void testNonPqPaddingFitsOldPeers() {
         assertTrue(OutboundNTCP2State.msg1Size(2) + OutboundNTCP2State.padding1Max(2) - 1
@@ -126,7 +126,7 @@ public class NTCP2PQHandshakeSizeTest {
     }
 
     /**
-     * Whatever we accept, our buffers hold it, and whatever we send, our peer
+     * <p>Whatever we accept, our buffers hold it, and whatever we send, our peer
      * accepts - so a session we start can never be rejected by us on the way in.
      */
     @Test
@@ -148,7 +148,7 @@ public class NTCP2PQHandshakeSizeTest {
     }
 
     /**
-     * The inbound buffer is reused for the padding from offset 0, so it must be
+     * <p>The inbound buffer is reused for the padding from offset 0, so it must be
      * the larger of the two, never the sum - the sum doubles the memory per
      * inbound handshake attempt.
      */
@@ -167,7 +167,7 @@ public class NTCP2PQHandshakeSizeTest {
     }
 
     /**
-     * The plaintext options have to be staged clear of the PQ frame noise
+     * <p>The plaintext options have to be staged clear of the PQ frame noise
      * writes ahead of them, or writeMessage() encrypts the encapsulation key
      * instead. See NTCP2PQMsg1StagingTest for the round trip.
      */
@@ -202,7 +202,7 @@ public class NTCP2PQHandshakeSizeTest {
     }
 
     /**
-     * Bob's message 2 padding follows Alice's: i2pd switches to long padding
+     * <p>Bob's message 2 padding follows Alice's: i2pd switches to long padding
      * only once her message 1 came in longer than its 287-byte short handshake,
      * so the threshold is measured on the whole message, not on the padding
      * field alone.
@@ -221,7 +221,7 @@ public class NTCP2PQHandshakeSizeTest {
     }
 
     /**
-     * A PQ message 1 is already past the short-handshake threshold by itself, so
+     * <p>A PQ message 1 is already past the short-handshake threshold by itself, so
      * a negotiated PQ version always answers with long padding.
      */
     @Test
@@ -233,7 +233,7 @@ public class NTCP2PQHandshakeSizeTest {
     }
 
     /**
-     * Whatever Alice sent, Bob's cap stays inside the version's own message 2
+     * <p>Whatever Alice sent, Bob's cap stays inside the version's own message 2
      * bound, so the padding he picks always fits the buffer sized for it.
      */
     @Test

@@ -13,7 +13,7 @@ import net.i2p.i2ptunnel.TunnelController;
 import org.junit.Test;
 
 /**
- * The order a bulk tunnel restart touches its tunnels in, and what it counts as
+ * <p>The order a bulk tunnel restart touches its tunnels in, and what it counts as
  * restarted.
  *
  * <p>A stop drops every stream running over that tunnel. When the pass stopped
@@ -36,18 +36,18 @@ import org.junit.Test;
  */
 public class IndexBeanRestartPassTest {
 
-    /** How long the pass waits between stopping and starting one tunnel. */
+    /** <p>How long the pass waits between stopping and starting one tunnel. */
     private static final long DELAY_MS = 1;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public IndexBeanRestartPassTest() {}
 
     /**
-     * One tunnel at a time: the pass must not touch a second tunnel until the
+     * <p>One tunnel at a time: the pass must not touch a second tunnel until the
      * first is started again, so at most one tunnel is ever down.
      */
     @Test
@@ -64,7 +64,7 @@ public class IndexBeanRestartPassTest {
     }
 
     /**
-     * Only a start that was handed off counts. A tunnel whose start was
+     * <p>Only a start that was handed off counts. A tunnel whose start was
      * superseded, or which was no longer stopped, starts nothing, and the count
      * the page turns into its closing line must say so.
      */
@@ -80,7 +80,7 @@ public class IndexBeanRestartPassTest {
     }
 
     /**
-     * A pass that starts nothing reports none, rather than one per tunnel it
+     * <p>A pass that starts nothing reports none, rather than one per tunnel it
      * walked over.
      */
     @Test
@@ -94,7 +94,7 @@ public class IndexBeanRestartPassTest {
     }
 
     /**
-     * The start is queued against the generation read after this pass's own stop:
+     * <p>The start is queued against the generation read after this pass's own stop:
      * the stop the pass made itself must not supersede the start it then queues,
      * while a second stop from anywhere else still does.
      */
@@ -113,7 +113,7 @@ public class IndexBeanRestartPassTest {
     }
 
     /**
-     * A tunnel whose stop throws is reported to the operator, by name, and the
+     * <p>A tunnel whose stop throws is reported to the operator, by name, and the
      * pass carries on with the tunnels after it rather than abandoning them.
      */
     @Test
@@ -144,7 +144,7 @@ public class IndexBeanRestartPassTest {
     }
 
     /**
-     * A tunnel for the pass, recording the two lifecycle calls that matter.
+     * <p>A tunnel for the pass, recording the two lifecycle calls that matter.
      *
      * @param name the tunnel's name, as the pass reports it
      * @param events where this tunnel's stops and starts are recorded

@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 
 /**
- *  Tests for I2NPMessageImpl unique id handling.
+ * <p>Tests for I2NPMessageImpl unique id handling.
  */
 public class I2NPMessageImplTest {
 

@@ -18,7 +18,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
- * Whether each site in the Sites of Interest listing is still worth showing.
+ * <p>Whether each site in the Sites of Interest listing is still worth showing.
  * <p>A site can fail in two independent ways, so two sources are consulted.
  * <p><b>Addressbook membership.</b> The router resolves names through
  * {@code BlockfileNamingService}, backed by {@code hostsdb.blockfile} - the live addressbook,
@@ -47,57 +47,57 @@ import net.i2p.data.DataHelper;
 public class HostCheckStatus {
 
     /**
-     * Constructor. Every read below resolves the status directory from the
+     * <p>Constructor. Every read below resolves the status directory from the
      * router context on the spot, so a bare instance holds no state.
      */
     public HostCheckStatus() {}
 
-    /** Directory under the router dir holding the addressbook's own state. */
+    /** <p>Directory under the router dir holding the addressbook's own state. */
     static final String STATUS_DIR = I2PAppContext.ADDRESSBOOK_DIR_NAME;
 
-    /** The probe results, written by the addressbook host checker. */
+    /** <p>The probe results, written by the addressbook host checker. */
     static final String STATUS_FILE = "hosts_check.txt";
 
-    /** Hostnames the operator has blacklisted, maintained by susidns/addressbook. */
+    /** <p>Hostnames the operator has blacklisted, maintained by susidns/addressbook. */
     static final String BLACKLIST_FILE = "blacklist.txt";
 
-    /** Where the ping interval is configured. */
+    /** <p>Where the ping interval is configured. */
     static final String CONFIG_FILE = "config.txt";
 
-    /** Key naming the ping interval in {@link #CONFIG_FILE}. */
+    /** <p>Key naming the ping interval in {@link #CONFIG_FILE}. */
     static final String PROP_PING_INTERVAL = "pingInterval";
 
-    /** Used when the config is absent or unparseable. Matches the checker's own default. */
+    /** <p>Used when the config is absent or unparseable. Matches the checker's own default. */
     static final long DEFAULT_INTERVAL_MS = 4L * 60L * 60L * 1000L;
 
-    /** The reachable flag as the checker writes it. */
+    /** <p>The reachable flag as the checker writes it. */
     static final String REACHABLE_YES = "y";
-    /** The unreachable flag as the checker writes it. */
+    /** <p>The unreachable flag as the checker writes it. */
     static final String REACHABLE_NO = "n";
 
-    /** Rows carry at least timestamp, host and reachable. */
+    /** <p>Rows carry at least timestamp, host and reachable. */
     private static final int MIN_FIELDS = 3;
-    /** Field index of the host in a results line. */
+    /** <p>Field index of the host in a results line. */
     private static final int FIELD_HOST = 1;
-    /** Field index of the reachable flag in a results line. */
+    /** <p>Field index of the reachable flag in a results line. */
     private static final int FIELD_REACHABLE = 2;
 
-    /** Longest results line read, in bytes. */
+    /** <p>Longest results line read, in bytes. */
     private static final int MAX_LINE = 4096;
 
-    /** Directory the cached results were read from. */
+    /** <p>Directory the cached results were read from. */
     private static File _cachedDir;
-    /** Reachability results, by host. */
+    /** <p>Reachability results, by host. */
     private static Map<String, Boolean> _probed = Collections.emptyMap();
-    /** Hosts excluded from the checks. */
+    /** <p>Hosts excluded from the checks. */
     private static Set<String> _blacklisted = Collections.emptySet();
-    /** Time the cached results were read. */
+    /** <p>Time the cached results were read. */
     private static long _loadedAt;
-    /** Age past which the cached results are refreshed. */
+    /** <p>Age past which the cached results are refreshed. */
     private static long _ttl = DEFAULT_INTERVAL_MS;
 
     /**
-     * The probe results, cached for the current ping interval.
+     * <p>The probe results, cached for the current ping interval.
      * <p>Callers rendering a whole list should fetch once and use
      * {@link #isDown(String, boolean, Map)} per entry, rather than re-reading per entry.
      *
@@ -111,7 +111,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Hostnames the operator has blacklisted, cached on the same cycle as the probe results.
+     * <p>Hostnames the operator has blacklisted, cached on the same cycle as the probe results.
      * <p>This is the susidns/addressbook blacklist, one lowercased hostname per line. It is
      * not the router's {@code Banlist}, which is a separate peer-hash mechanism with
      * expiry: the two answer different questions, and a hostname can be blacklisted here
@@ -126,7 +126,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Reload both files if the cache has expired.
+     * <p>Reload both files if the cache has expired.
      * <p>They are refreshed together on purpose: the checker rewrites both, so they have the
      * same cadence, and one timestamp for the pair means a page render can never mix a fresh
      * blacklist with stale probe results. Freshness is keyed on the timestamp rather than on
@@ -151,7 +151,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Whether a site should be hidden from the listing.
+     * <p>Whether a site should be hidden from the listing.
      * <p>A site is hidden when it is not in the addressbook at all, or when its latest probe
      * failed. A site in the addressbook with no probe result is shown, because untested is
      * not the same as down.
@@ -170,7 +170,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Whether a hostname is blacklisted.
+     * <p>Whether a hostname is blacklisted.
      * <p>A blacklisted host is never offered as a link, whatever the probe results say. That
      * is a stronger rule than "down": the operator has said they do not want it reached, so a
      * successful probe does not earn it a place back.
@@ -184,7 +184,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Record one entry of the blacklist, which is a bare hostname per line.
+     * <p>Record one entry of the blacklist, which is a bare hostname per line.
      * <p>Comments and blank lines are skipped and the name is lowercased, so the file stays
      * usable if it is ever hand-edited. A line carrying anything other than a hostname is
      * ignored rather than stored, since a malformed entry must not silently blank a link.
@@ -203,7 +203,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Extract the host from a link's URL.
+     * <p>Extract the host from a link's URL.
      * <p>Strips the scheme, any path, any port, and lowercases the result. Returns null when
      * there is no host to extract, which is also the signal that the link is not a site the
      * addressbook could ever hold.
@@ -226,7 +226,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Whether a host is one the addressbook can hold, i.e. an I2P name.
+     * <p>Whether a host is one the addressbook can hold, i.e. an I2P name.
      * <p>Links to clearnet or to the console's own paths are always shown; only .i2p names
      * can be judged down.
      * <p>A {@code .b32.i2p} name is deliberately included: it is an I2P name, and the naming
@@ -241,7 +241,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Record one row of the results file.
+     * <p>Record one row of the results file.
      * <p>Comments and blank lines are skipped, as is any row whose reachable flag is neither
      * {@code y} nor {@code n}, so a half-written row cannot be mistaken for a verdict and hide
      * a working site. Hosts are lowercased so lookups need not worry about case. Later rows
@@ -267,7 +267,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Convert a configured ping interval to milliseconds.
+     * <p>Convert a configured ping interval to milliseconds.
      * <p>Follows the checker's own convention: a trailing {@code M} means minutes, anything
      * else means hours. The config in use reads {@code pingInterval=1}, which means one hour
      * rather than one minute.
@@ -291,7 +291,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Read the probe results.
+     * <p>Read the probe results.
      *
      * @param routerDir the router's working directory
      * @return host to reachable, or null if the file could not be read
@@ -311,7 +311,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Read the susidns/addressbook blacklist.
+     * <p>Read the susidns/addressbook blacklist.
      *
      * @param routerDir the router's working directory
      * @return the blacklisted hostnames, or null if the file could not be read
@@ -331,7 +331,7 @@ public class HostCheckStatus {
     }
 
     /**
-     * Read the configured ping interval.
+     * <p>Read the configured ping interval.
      *
      * @param routerDir the router's working directory
      * @return the interval in milliseconds, defaulting if unreadable
@@ -348,7 +348,7 @@ public class HostCheckStatus {
         return parseInterval(props.getProperty(PROP_PING_INTERVAL));
     }
 
-    /** Drop the cache. For tests, and for reacting to a configuration change. */
+    /** <p>Drop the cache. For tests, and for reacting to a configuration change. */
     static synchronized void clearCache() {
         _cachedDir = null;
         _probed = Collections.emptyMap();

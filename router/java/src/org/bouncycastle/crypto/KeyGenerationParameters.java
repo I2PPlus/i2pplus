@@ -3,17 +3,17 @@ package org.bouncycastle.crypto;
 import java.security.SecureRandom;
 
 /**
- * The base class for parameters to key generators.
+ * <p>The base class for parameters to key generators.
  */
 public class KeyGenerationParameters
 {
-    /** Source of randomness for the generation. */
+    /** <p>Source of randomness for the generation. */
     private SecureRandom    random;
-    /** Strength the generated key should have. */
+    /** <p>Strength the generated key should have. */
     private int             strength;
 
     /**
-     * Initialise the generator with a source of randomness
+     * <p>Initialise the generator with a source of randomness
      * and a strength (in bits).
      *
      * @param random the random byte source.
@@ -28,7 +28,7 @@ public class KeyGenerationParameters
     }
 
     /**
-     * Return the random source associated with this
+     * <p>Return the random source associated with this
      * generator.
      *
      * @return the generators random source.
@@ -39,7 +39,7 @@ public class KeyGenerationParameters
     }
 
     /**
-     * Return the bit strength for keys produced by this generator,
+     * <p>Return the bit strength for keys produced by this generator,
      *
      * @return the strength of the keys this generator produces (in bits).
      */

@@ -16,27 +16,27 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * Abstract base class for EDNS options.
+ * <p>Abstract base class for EDNS options.
  */
 public abstract class EdnsOption {
 
     /**
-     * The EDNS option code.
+     * <p>The EDNS option code.
      */
     public final int optionCode;
 
     /**
-     * The length of the option data.
+     * <p>The length of the option data.
      */
     public final int optionLength;
 
     /**
-     * The raw option data.
+     * <p>The raw option data.
      */
     protected final byte[] optionData;
 
     /**
-     * Creates a new EDNS option with the specified option code and data.
+     * <p>Creates a new EDNS option with the specified option code and data.
      *
      * @param optionCode the option code
      * @param optionData the option data
@@ -48,7 +48,7 @@ public abstract class EdnsOption {
     }
 
     /**
-     * Build an option whose code is taken from the subclass's option code.
+     * <p>Build an option whose code is taken from the subclass's option code.
      *
      * @param optionData the raw option payload; its length becomes the option length
      */
@@ -60,7 +60,7 @@ public abstract class EdnsOption {
     }
 
     /**
-     * Writes this EDNS option to the specified data output stream.
+     * <p>Writes this EDNS option to the specified data output stream.
      *
      * @param dos the data output stream to write to
      * @throws IOException if an I/O error occurs
@@ -72,17 +72,17 @@ public abstract class EdnsOption {
     }
 
     /**
-     * Returns the option code for this EDNS option.
+     * <p>Returns the option code for this EDNS option.
      *
      * @return the option code
      */
     public abstract OptionCode getOptionCode();
 
-    /** The rendered form, computed once and kept. */
+    /** <p>The rendered form, computed once and kept. */
     private volatile String toStringCache;
 
     /**
-     * Returns the cached string form, computing it from {@link #toStringInternal} on first use.
+     * <p>Returns the cached string form, computing it from {@link #toStringInternal} on first use.
      *
      * @return the string form of this option
      */
@@ -99,17 +99,17 @@ public abstract class EdnsOption {
     }
 
     /**
-     * Returns the string representation of this EDNS option.
+     * <p>Returns the string representation of this EDNS option.
      *
      * @return the string representation
      */
     protected abstract CharSequence toStringInternal();
 
-    /** The terminal-rendered form, computed once and kept. */
+    /** <p>The terminal-rendered form, computed once and kept. */
     private String terminalOutputCache;
 
     /**
-     * Returns the terminal output representation of this EDNS option.
+     * <p>Returns the terminal output representation of this EDNS option.
      *
      * @return the terminal output representation
      */
@@ -121,14 +121,14 @@ public abstract class EdnsOption {
     }
 
     /**
-     * Returns the terminal output representation of this EDNS option.
+     * <p>Returns the terminal output representation of this EDNS option.
      *
      * @return the terminal output representation
      */
     protected abstract CharSequence asTerminalOutputInternal();
 
     /**
-     * Parses an EDNS option from the specified option code and data.
+     * <p>Parses an EDNS option from the specified option code and data.
      *
      * @param intOptionCode the option code as an integer
      * @param optionData the option data

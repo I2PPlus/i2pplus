@@ -3,319 +3,319 @@ package com.mpatric.mp3agic;
 import java.io.UnsupportedEncodingException;
 import java.util.*;
 
-/** Abstract base class for ID3v2 tags. */
+/** <p>Abstract base class for ID3v2 tags. */
 public abstract class AbstractID3v2Tag implements ID3v2 {
 
-    /** Image frame ID. */
+    /** <p>Image frame ID. */
     public static final String ID_IMAGE = "APIC";
 
-    /** Encoder frame ID. */
+    /** <p>Encoder frame ID. */
     public static final String ID_ENCODER = "TENC";
 
-    /** URL frame ID. */
+    /** <p>URL frame ID. */
     public static final String ID_URL = "WXXX";
 
-    /** Artist URL frame ID. */
+    /** <p>Artist URL frame ID. */
     public static final String ID_ARTIST_URL = "WOAR";
 
-    /** Commercial URL frame ID. */
+    /** <p>Commercial URL frame ID. */
     public static final String ID_COMMERCIAL_URL = "WCOM";
 
-    /** Copyright URL frame ID. */
+    /** <p>Copyright URL frame ID. */
     public static final String ID_COPYRIGHT_URL = "WCOP";
 
-    /** Audio file URL frame ID. */
+    /** <p>Audio file URL frame ID. */
     public static final String ID_AUDIOFILE_URL = "WOAF";
 
-    /** Audio source URL frame ID. */
+    /** <p>Audio source URL frame ID. */
     public static final String ID_AUDIOSOURCE_URL = "WOAS";
 
-    /** Radio station URL frame ID. */
+    /** <p>Radio station URL frame ID. */
     public static final String ID_RADIOSTATION_URL = "WORS";
 
-    /** Payment URL frame ID. */
+    /** <p>Payment URL frame ID. */
     public static final String ID_PAYMENT_URL = "WPAY";
 
-    /** Publisher URL frame ID. */
+    /** <p>Publisher URL frame ID. */
     public static final String ID_PUBLISHER_URL = "WPUB";
 
-    /** Copyright frame ID. */
+    /** <p>Copyright frame ID. */
     public static final String ID_COPYRIGHT = "TCOP";
 
-    /** Original artist frame ID. */
+    /** <p>Original artist frame ID. */
     public static final String ID_ORIGINAL_ARTIST = "TOPE";
 
-    /** BPM frame ID. */
+    /** <p>BPM frame ID. */
     public static final String ID_BPM = "TBPM";
 
-    /** Composer frame ID. */
+    /** <p>Composer frame ID. */
     public static final String ID_COMPOSER = "TCOM";
 
-    /** Publisher frame ID. */
+    /** <p>Publisher frame ID. */
     public static final String ID_PUBLISHER = "TPUB";
 
-    /** Comment frame ID. */
+    /** <p>Comment frame ID. */
     public static final String ID_COMMENT = "COMM";
 
-    /** Text lyrics frame ID. */
+    /** <p>Text lyrics frame ID. */
     public static final String ID_TEXT_LYRICS = "USLT";
 
-    /** Genre frame ID. */
+    /** <p>Genre frame ID. */
     public static final String ID_GENRE = "TCON";
 
-    /** Year frame ID. */
+    /** <p>Year frame ID. */
     public static final String ID_YEAR = "TYER";
 
-    /** Date frame ID. */
+    /** <p>Date frame ID. */
     public static final String ID_DATE = "TDAT";
 
-    /** Album frame ID. */
+    /** <p>Album frame ID. */
     public static final String ID_ALBUM = "TALB";
 
-    /** Title frame ID. */
+    /** <p>Title frame ID. */
     public static final String ID_TITLE = "TIT2";
 
-    /** Key frame ID. */
+    /** <p>Key frame ID. */
     public static final String ID_KEY = "TKEY";
 
-    /** Artist frame ID. */
+    /** <p>Artist frame ID. */
     public static final String ID_ARTIST = "TPE1";
 
-    /** Album artist frame ID. */
+    /** <p>Album artist frame ID. */
     public static final String ID_ALBUM_ARTIST = "TPE2";
 
-    /** Track frame ID. */
+    /** <p>Track frame ID. */
     public static final String ID_TRACK = "TRCK";
 
-    /** Part of set frame ID. */
+    /** <p>Part of set frame ID. */
     public static final String ID_PART_OF_SET = "TPOS";
 
-    /** Compilation frame ID. */
+    /** <p>Compilation frame ID. */
     public static final String ID_COMPILATION = "TCMP";
 
-    /** Chapter table of contents frame ID. */
+    /** <p>Chapter table of contents frame ID. */
     public static final String ID_CHAPTER_TOC = "CTOC";
 
-    /** Chapter frame ID. */
+    /** <p>Chapter frame ID. */
     public static final String ID_CHAPTER = "CHAP";
 
-    /** Grouping frame ID. */
+    /** <p>Grouping frame ID. */
     public static final String ID_GROUPING = "TIT1";
 
-    /** Rating frame ID. */
+    /** <p>Rating frame ID. */
     public static final String ID_RATING = "POPM";
 
-    /** Obsolete image frame ID. */
+    /** <p>Obsolete image frame ID. */
     public static final String ID_IMAGE_OBSELETE = "PIC";
 
-    /** Obsolete encoder frame ID. */
+    /** <p>Obsolete encoder frame ID. */
     public static final String ID_ENCODER_OBSELETE = "TEN";
 
-    /** Obsolete URL frame ID. */
+    /** <p>Obsolete URL frame ID. */
     public static final String ID_URL_OBSELETE = "WXX";
 
-    /** Obsolete copyright frame ID. */
+    /** <p>Obsolete copyright frame ID. */
     public static final String ID_COPYRIGHT_OBSELETE = "TCR";
 
-    /** Obsolete original artist frame ID. */
+    /** <p>Obsolete original artist frame ID. */
     public static final String ID_ORIGINAL_ARTIST_OBSELETE = "TOA";
 
-    /** Obsolete BPM frame ID. */
+    /** <p>Obsolete BPM frame ID. */
     public static final String ID_BPM_OBSELETE = "TBP";
 
-    /** Obsolete composer frame ID. */
+    /** <p>Obsolete composer frame ID. */
     public static final String ID_COMPOSER_OBSELETE = "TCM";
 
-    /** Obsolete publisher frame ID. */
+    /** <p>Obsolete publisher frame ID. */
     public static final String ID_PUBLISHER_OBSELETE = "TPB";
 
-    /** Obsolete comment frame ID. */
+    /** <p>Obsolete comment frame ID. */
     public static final String ID_COMMENT_OBSELETE = "COM";
 
-    /** Obsolete genre frame ID. */
+    /** <p>Obsolete genre frame ID. */
     public static final String ID_GENRE_OBSELETE = "TCO";
 
-    /** Obsolete year frame ID. */
+    /** <p>Obsolete year frame ID. */
     public static final String ID_YEAR_OBSELETE = "TYE";
 
-    /** Obsolete date frame ID. */
+    /** <p>Obsolete date frame ID. */
     public static final String ID_DATE_OBSELETE = "TDA";
 
-    /** Obsolete album frame ID. */
+    /** <p>Obsolete album frame ID. */
     public static final String ID_ALBUM_OBSELETE = "TAL";
 
-    /** Obsolete title frame ID. */
+    /** <p>Obsolete title frame ID. */
     public static final String ID_TITLE_OBSELETE = "TT2";
 
-    /** Obsolete key frame ID. */
+    /** <p>Obsolete key frame ID. */
     public static final String ID_KEY_OBSELETE = "TKE";
 
-    /** Obsolete artist frame ID. */
+    /** <p>Obsolete artist frame ID. */
     public static final String ID_ARTIST_OBSELETE = "TP1";
 
-    /** Obsolete album artist frame ID. */
+    /** <p>Obsolete album artist frame ID. */
     public static final String ID_ALBUM_ARTIST_OBSELETE = "TP2";
 
-    /** Obsolete track frame ID. */
+    /** <p>Obsolete track frame ID. */
     public static final String ID_TRACK_OBSELETE = "TRK";
 
-    /** Obsolete part of set frame ID. */
+    /** <p>Obsolete part of set frame ID. */
     public static final String ID_PART_OF_SET_OBSELETE = "TPA";
 
-    /** Obsolete compilation frame ID. */
+    /** <p>Obsolete compilation frame ID. */
     public static final String ID_COMPILATION_OBSELETE = "TCP";
 
-    /** Obsolete grouping frame ID. */
+    /** <p>Obsolete grouping frame ID. */
     public static final String ID_GROUPING_OBSELETE = "TT1";
 
-    /** Other picture type. */
+    /** <p>Other picture type. */
     public static final byte PICTURETYPE_OTHER = 0x0;
 
-    /** 32x32 pixels icon picture type. */
+    /** <p>32x32 pixels icon picture type. */
     public static final byte PICTURETYPE_32PXICON = 0x1;
 
-    /** Other icon picture type. */
+    /** <p>Other icon picture type. */
     public static final byte PICTURETYPE_OTHERICON = 0x2;
 
-    /** Front cover picture type. */
+    /** <p>Front cover picture type. */
     public static final byte PICTURETYPE_FRONTCOVER = 0x3;
 
-    /** Back cover picture type. */
+    /** <p>Back cover picture type. */
     public static final byte PICTURETYPE_BACKCOVER = 0x4;
 
-    /** Leaflet page picture type. */
+    /** <p>Leaflet page picture type. */
     public static final byte PICTURETYPE_LEAFLET = 0x5;
 
-    /** Media picture type. */
+    /** <p>Media picture type. */
     public static final byte PICTURETYPE_MEDIA = 0x6;
 
-    /** Lead artist picture type. */
+    /** <p>Lead artist picture type. */
     public static final byte PICTURETYPE_LEADARTIST = 0x7;
 
-    /** Artist picture type. */
+    /** <p>Artist picture type. */
     public static final byte PICTURETYPE_ARTIST = 0x8;
 
-    /** Conductor picture type. */
+    /** <p>Conductor picture type. */
     public static final byte PICTURETYPE_CONDUCTOR = 0x9;
 
-    /** Band picture type. */
+    /** <p>Band picture type. */
     public static final byte PICTURETYPE_BAND = 0xA;
 
-    /** Composer picture type. */
+    /** <p>Composer picture type. */
     public static final byte PICTURETYPE_COMPOSER = 0xB;
 
-    /** Lyricist picture type. */
+    /** <p>Lyricist picture type. */
     public static final byte PICTURETYPE_LYRICIST = 0xC;
 
-    /** Recording location picture type. */
+    /** <p>Recording location picture type. */
     public static final byte PICTURETYPE_RECORDINGLOCATION = 0xD;
 
-    /** During recording picture type. */
+    /** <p>During recording picture type. */
     public static final byte PICTURETYPE_DURING_RECORDING = 0xE;
 
-    /** During performance picture type. */
+    /** <p>During performance picture type. */
     public static final byte PICTURETYPE_DURING_PERFORMANCE = 0xF;
 
-    /** Screen capture picture type. */
+    /** <p>Screen capture picture type. */
     public static final byte PICTURETYPE_SCREEN_CAPTURE = 0x10;
 
-    /** Illustration picture type. */
+    /** <p>Illustration picture type. */
     public static final byte PICTURETYPE_ILLUSTRATION = 0x12;
 
-    /** Band logotype picture type. */
+    /** <p>Band logotype picture type. */
     public static final byte PICTURETYPE_BAND_LOGOTYPE = 0x13;
 
-    /** Publisher logotype picture type. */
+    /** <p>Publisher logotype picture type. */
     public static final byte PICTURETYPE_PUBLISHER_LOGOTYPE = 0x14;
 
-    /** ID3 tag identifier. */
+    /** <p>ID3 tag identifier. */
     protected static final String TAG = "ID3";
 
-    /** ID3 footer tag identifier. */
+    /** <p>ID3 footer tag identifier. */
     protected static final String FOOTER_TAG = "3DI";
 
-    /** ID3 header length in bytes. */
+    /** <p>ID3 header length in bytes. */
     protected static final int HEADER_LENGTH = 10;
 
-    /** ID3 footer length in bytes. */
+    /** <p>ID3 footer length in bytes. */
     protected static final int FOOTER_LENGTH = 10;
 
-    /** Major version offset in header. */
+    /** <p>Major version offset in header. */
     protected static final int MAJOR_VERSION_OFFSET = 3;
 
-    /** Minor version offset in header. */
+    /** <p>Minor version offset in header. */
     protected static final int MINOR_VERSION_OFFSET = 4;
 
-    /** Flags offset in tag header. */
+    /** <p>Flags offset in tag header. */
     protected static final int FLAGS_OFFSET = 5;
 
-    /** Data length offset in tag header. */
+    /** <p>Data length offset in tag header. */
     protected static final int DATA_LENGTH_OFFSET = 6;
 
-    /** Footer bit in flags. */
+    /** <p>Footer bit in flags. */
     protected static final int FOOTER_BIT = 4;
 
-    /** Experimental bit in flags. */
+    /** <p>Experimental bit in flags. */
     protected static final int EXPERIMENTAL_BIT = 5;
 
-    /** Extended header bit in flags. */
+    /** <p>Extended header bit in flags. */
     protected static final int EXTENDED_HEADER_BIT = 6;
 
-    /** Compression bit in flags. */
+    /** <p>Compression bit in flags. */
     protected static final int COMPRESSION_BIT = 6;
 
-    /** Unsynchronization bit in flags. */
+    /** <p>Unsynchronization bit in flags. */
     protected static final int UNSYNCHRONISATION_BIT = 7;
 
-    /** Padding length. */
+    /** <p>Padding length. */
     protected static final int PADDING_LENGTH = 256;
 
-    /** ITunes comment description. */
+    /** <p>ITunes comment description. */
     private static final String ITUNES_COMMENT_DESCRIPTION = "iTunNORM";
 
-    /** Unsynchronization flag. */
+    /** <p>Unsynchronization flag. */
     protected boolean unsynchronisation = false;
 
-    /** Extended header flag. */
+    /** <p>Extended header flag. */
     protected boolean extendedHeader = false;
 
-    /** Experimental flag. */
+    /** <p>Experimental flag. */
     protected boolean experimental = false;
 
-    /** Footer flag. */
+    /** <p>Footer flag. */
     protected boolean footer = false;
 
-    /** Compression flag. */
+    /** <p>Compression flag. */
     protected boolean compression = false;
 
-    /** Padding flag. */
+    /** <p>Padding flag. */
     protected boolean padding = false;
 
-    /** ID3 version string. */
+    /** <p>ID3 version string. */
     protected String version = null;
 
-    /** Data length in bytes. */
+    /** <p>Data length in bytes. */
     private int dataLength = 0;
 
-    /** Extended header length in bytes. */
+    /** <p>Extended header length in bytes. */
     private int extendedHeaderLength;
 
-    /** Extended header data. */
+    /** <p>Extended header data. */
     private byte[] extendedHeaderData;
 
-    /** Obsolete format flag. */
+    /** <p>Obsolete format flag. */
     private boolean obseleteFormat = false;
 
-    /** Map of frame sets keyed by frame ID. */
+    /** <p>Map of frame sets keyed by frame ID. */
     private final Map<String, ID3v2FrameSet> frameSets;
 
-    /** Creates an empty tag. */
+    /** <p>Creates an empty tag. */
     public AbstractID3v2Tag() {
         frameSets = new TreeMap<>();
     }
 
     /**
-     * Constructor for parsing ID3v2 tag from byte array.
+     * <p>Constructor for parsing ID3v2 tag from byte array.
      *
      * @param bytes the byte array containing the ID3v2 tag
      * @throws NoSuchTagException if no ID3v2 tag is found
@@ -328,7 +328,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Constructor for parsing ID3v2 tag from byte array with format option.
+     * <p>Constructor for parsing ID3v2 tag from byte array with format option.
      *
      * @param bytes the byte array containing the ID3v2 tag
      * @param obseleteFormat true if using obsolete format
@@ -344,7 +344,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Unpacks the ID3v2 tag from the given byte array.
+     * <p>Unpacks the ID3v2 tag from the given byte array.
      *
      * @param bytes the byte array containing the tag data
      * @throws NoSuchTagException if no ID3v2 tag is found
@@ -371,7 +371,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Unpacks the ID3v2 header from the given byte array.
+     * <p>Unpacks the ID3v2 header from the given byte array.
      *
      * @param bytes the byte array containing the header data
      * @return the offset after the header
@@ -399,14 +399,14 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Unpacks flags from the given byte array.
+     * <p>Unpacks flags from the given byte array.
      *
      * @param bytes the byte array containing flag data
      */
     protected abstract void unpackFlags(byte[] bytes);
 
     /**
-     * Unpacks the extended header from the given byte array.
+     * <p>Unpacks the extended header from the given byte array.
      *
      * @param bytes the byte array containing the extended header data
      * @param offset the starting offset of the extended header
@@ -425,7 +425,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Unpacks frames from the given byte array.
+     * <p>Unpacks frames from the given byte array.
      *
      * @param bytes the byte array containing the frame data
      * @param offset the starting offset of the frame data
@@ -448,7 +448,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Adds a frame to the frame sets.
+     * <p>Adds a frame to the frame sets.
      *
      * @param frame the frame to add
      * @param replace true to replace existing frames, false to add to existing set
@@ -468,7 +468,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Creates a frame from the given byte array at the specified offset.
+     * <p>Creates a frame from the given byte array at the specified offset.
      *
      * @param bytes the byte array containing the frame data
      * @param currentOffset the current offset in the byte array
@@ -481,7 +481,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Creates a frame with the given ID and data.
+     * <p>Creates a frame with the given ID and data.
      *
      * @param id the frame ID
      * @param data the frame data
@@ -493,7 +493,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Unpacks the footer from the given byte array.
+     * <p>Unpacks the footer from the given byte array.
      *
      * @param bytes the byte array containing the footer data
      * @param offset the starting offset of the footer
@@ -517,7 +517,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Packs the entire tag into the given byte array.
+     * <p>Packs the entire tag into the given byte array.
      *
      * @param bytes the byte array to pack the tag into
      * @throws NotSupportedException if packing is not supported
@@ -534,7 +534,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Writes the tag marker, version, flags and length.
+     * <p>Writes the tag marker, version, flags and length.
      *
      * @param bytes the buffer to write into
      * @param offset where the header starts
@@ -559,7 +559,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Packs flags into the given byte array.
+     * <p>Packs flags into the given byte array.
      *
      * @param bytes the byte array to pack flags into
      * @param i the offset in bytes where the flags byte goes
@@ -567,7 +567,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     protected abstract void packFlags(byte[] bytes, int i);
 
     /**
-     * Writes the extended header's length and data.
+     * <p>Writes the extended header's length and data.
      *
      * @param bytes the buffer to write into
      * @param offset where the header starts
@@ -581,7 +581,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Packs all frames into the given byte array.
+     * <p>Packs all frames into the given byte array.
      *
      * @param bytes the byte array to pack frames into
      * @param offset the starting offset
@@ -595,7 +595,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Packs specified frames into the given byte array.
+     * <p>Packs specified frames into the given byte array.
      *
      * @param bytes the byte array to pack frames into
      * @param offset the starting offset
@@ -623,7 +623,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Packs footer into the given byte array.
+     * <p>Packs footer into the given byte array.
      *
      * @param bytes the byte array to pack the footer into
      * @param offset the starting offset for the footer
@@ -648,7 +648,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Calculates the total data length of the tag.
+     * <p>Calculates the total data length of the tag.
      *
      * @return the data length in bytes
      */
@@ -666,7 +666,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Determines whether to use frame unsynchronization.
+     * <p>Determines whether to use frame unsynchronization.
      *
      * @return true if frame unsynchronization should be used
      */
@@ -679,7 +679,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
         return version;
     }
 
-    /** Invalidates the cached data length, forcing recalculation. */
+    /** <p>Invalidates the cached data length, forcing recalculation. */
     protected void invalidateDataLength() {
         dataLength = 0;
     }
@@ -929,7 +929,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts genre number from genre text.
+     * <p>Extracts genre number from genre text.
      *
      * @param text the genre text
      * @return the genre number, or -1 if not found
@@ -1051,7 +1051,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts genre number from genre value string.
+     * <p>Extracts genre number from genre value string.
      *
      * @param genreValue the genre value string
      * @return the genre number
@@ -1069,7 +1069,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts genre description from genre value string.
+     * <p>Extracts genre description from genre value string.
      *
      * @param genreValue the genre value string
      * @return the genre description, or null if not found
@@ -1133,7 +1133,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts lyrics frame data for the given frame ID.
+     * <p>Extracts lyrics frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the lyrics frame data, or null if not found
@@ -1538,7 +1538,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts chapter frame data for the given frame ID.
+     * <p>Extracts chapter frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the list of chapter frame data, or null if not found
@@ -1564,7 +1564,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts chapter table of contents frame data for the given frame ID.
+     * <p>Extracts chapter table of contents frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the list of chapter TOC frame data, or null if not found
@@ -1591,7 +1591,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts text frame data for the given frame ID.
+     * <p>Extracts text frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the text frame data, or null if not found
@@ -1612,7 +1612,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts WWW frame data for the given frame ID.
+     * <p>Extracts WWW frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the WWW frame data, or null if not found
@@ -1633,7 +1633,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts URL frame data for the given frame ID.
+     * <p>Extracts URL frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the URL frame data, or null if not found
@@ -1654,7 +1654,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts comment frame data for the given frame ID.
+     * <p>Extracts comment frame data for the given frame ID.
      *
      * @param id the frame ID
      * @param itunes true to extract iTunes comment, false for regular comment
@@ -1684,7 +1684,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Creates picture frame data for the given frame ID.
+     * <p>Creates picture frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the picture frame data, or null if not found
@@ -1711,7 +1711,7 @@ public abstract class AbstractID3v2Tag implements ID3v2 {
     }
 
     /**
-     * Extracts POPM (popularimeter) frame data for the given frame ID.
+     * <p>Extracts POPM (popularimeter) frame data for the given frame ID.
      *
      * @param id the frame ID
      * @return the POPM frame data, or null if not found

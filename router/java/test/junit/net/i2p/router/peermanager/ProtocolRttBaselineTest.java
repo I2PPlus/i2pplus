@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the per-protocol latency baseline estimator.
+ * <p>Tests for the per-protocol latency baseline estimator.
  *
  * <p>The properties that matter are that the baseline only appears once there
  * is enough evidence for it, that it tracks the achievable floor rather than

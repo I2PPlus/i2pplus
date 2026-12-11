@@ -12,7 +12,7 @@ import com.izforge.izpack.api.resource.Resources;
 import com.izforge.izpack.panels.htmlinfo.HTMLInfoPanel;
 
 /**
- * An HTML info panel whose body is chosen by the selected installer language.
+ * <p>An HTML info panel whose body is chosen by the selected installer language.
  *
  * <p>IzPack's HTML panels cannot be localized through a langpack. The body is fetched with
  * {@link Resources#getURL(String)}, which resolves a single packaged resource name and never
@@ -48,29 +48,29 @@ public class LocalizedHTMLInfoPanel extends HTMLInfoPanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** Suffix of the per-language body, e.g. {@code welcome_ces.html}. */
+    /** <p>Suffix of the per-language body, e.g. {@code welcome_ces.html}. */
     private static final String LOCALIZED_PREFIX = "welcome_";
     private static final String LOCALIZED_SUFFIX = ".html";
 
-    /** The language-neutral body, used when no translation has been supplied. */
+    /** <p>The language-neutral body, used when no translation has been supplied. */
     private static final String FALLBACK = "welcome.html";
 
     /**
-     * The superclass's simple name, which is the resource prefix IzPack would have used had
+     * <p>The superclass's simple name, which is the resource prefix IzPack would have used had
      * the descriptor named {@code HTMLInfoPanel}.
      *
      * <p>See the class comment: this prefix has to be put back, or nothing resolves.
      */
     private static final String SUPER_SIMPLE_NAME = "HTMLInfoPanel";
 
-    /** This class's own simple name, the prefix IzPack actually asks with. */
+    /** <p>This class's own simple name, the prefix IzPack actually asks with. */
     private static final String OWN_SIMPLE_NAME = "LocalizedHTMLInfoPanel";
 
-    /** Built once: getResources() is called for every string the panel renders. */
+    /** <p>Built once: getResources() is called for every string the panel renders. */
     private transient Resources localized;
 
     /**
-     * The constructor IzPack's container actually uses.
+     * <p>The constructor IzPack's container actually uses.
      *
      * <p>Panels are instantiated reflectively through picocontainer, which autowires by
      * parameter type and cannot satisfy a primitive {@code boolean} - there is no binding for
@@ -122,7 +122,7 @@ public class LocalizedHTMLInfoPanel extends HTMLInfoPanel {
     }
 
     /**
-     * The ISO3 code of the selected language, or null when it cannot be determined.
+     * <p>The ISO3 code of the selected language, or null when it cannot be determined.
      *
      * <p>Empty rather than guessed: a wrong code would silently show the wrong translation,
      * whereas no code simply shows English.
@@ -137,7 +137,7 @@ public class LocalizedHTMLInfoPanel extends HTMLInfoPanel {
     }
 
     /**
-     * Puts the superclass's resource prefix back on a name IzPack derived from our class.
+     * <p>Puts the superclass's resource prefix back on a name IzPack derived from our class.
      *
      * <p>IzPack names a panel's resources {@code <PanelClass>.<suffix>}, taking the class name
      * from the object it instantiated, so subclassing renames every key the panel asks for:
@@ -161,7 +161,7 @@ public class LocalizedHTMLInfoPanel extends HTMLInfoPanel {
     }
 
     /**
-     * Delegates everything, and rewrites the panel's body resource to the language-specific
+     * <p>Delegates everything, and rewrites the panel's body resource to the language-specific
      * one when it exists.
      *
      * <p>Only {@code getURL} is rewritten. The panel loads its body through it, and the other
@@ -196,7 +196,7 @@ public class LocalizedHTMLInfoPanel extends HTMLInfoPanel {
         }
 
         /**
-         * Puts the superclass's resource prefix back on a name derived from this class.
+         * <p>Puts the superclass's resource prefix back on a name derived from this class.
          *
          * <p>IzPack names a panel's resources {@code <PanelClass>.<suffix>}, and it takes the
          * class name from the object it instantiated. Subclassing therefore renames every
@@ -259,7 +259,7 @@ public class LocalizedHTMLInfoPanel extends HTMLInfoPanel {
     }
 
     /**
-     * The body this panel would load, for a given language. Package-private so a test can
+     * <p>The body this panel would load, for a given language. Package-private so a test can
      * assert the lookup without a running installer.
      *
      * @param iso3 the ISO3 language code, or null for the language-neutral body

@@ -24,7 +24,7 @@ import org.klomp.snark.bencode.BEncoder;
 import org.klomp.snark.bencode.BEValue;
 
 /**
- * Pins where a received KRPC datagram is worked on. The session's listener thread used to
+ * <p>Pins where a received KRPC datagram is worked on. The session's listener thread used to
  * dissect, bdecode, update the routing table and send the reply itself, so a get_peers
  * flood kept that thread busy for the whole session - the torrent's streaming shares it.
  * Now the listener only queues, one worker does the work in arrival order, and a datagram
@@ -37,18 +37,18 @@ public class RxQueueTest {
 
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
-    /** The thread name the receive worker starts with. */
+    /** <p>The thread name the receive worker starts with. */
     private static final String RX_THREAD = "DHTReceive";
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public RxQueueTest() {}
 
     /**
-     * A fake session that hands out queued datagrams and records the replies it is asked
+     * <p>A fake session that hands out queued datagrams and records the replies it is asked
      * to send, along with the thread that asked. A gate lets a test hold the receive
      * worker inside one send while it fills the queue.
      *
@@ -56,15 +56,15 @@ public class RxQueueTest {
      */
     private static final class FakeSession {
 
-        /** Our own destination, the one the KRPC identifies itself by. */
+        /** <p>Our own destination, the one the KRPC identifies itself by. */
         final Destination dest;
-        /** Datagrams returned by receiveMessage(), in order. */
+        /** <p>Datagrams returned by receiveMessage(), in order. */
         final List<byte[]> inbox = new ArrayList<>();
-        /** One entry per send: the sending thread's name, a pipe, then the reply's message id. */
+        /** <p>One entry per send: the sending thread's name, a pipe, then the reply's message id. */
         final List<String> sends = new ArrayList<>();
-        /** Held open while the receive worker is inside a send, null to let sends through. */
+        /** <p>Held open while the receive worker is inside a send, null to let sends through. */
         volatile CountDownLatch gate;
-        /** True once a send has been entered. */
+        /** <p>True once a send has been entered. */
         volatile boolean inSend;
         final I2PSession session;
 
@@ -100,14 +100,14 @@ public class RxQueueTest {
                                     });
         }
 
-        /** Queues one datagram for the next messageAvailable() call to read. */
+        /** <p>Queues one datagram for the next messageAvailable() call to read. */
         void offer(byte[] datagram) {
             synchronized (inbox) {
                 inbox.add(datagram);
             }
         }
 
-        /** Records the sending thread and the reply's message id, then waits for the gate. */
+        /** <p>Records the sending thread and the reply's message id, then waits for the gate. */
         private void recordSend(Object[] args) throws InterruptedException {
             sends.add(Thread.currentThread().getName() + "|" + msgId((byte[]) args[1]));
             inSend = true;
@@ -117,7 +117,7 @@ public class RxQueueTest {
             }
         }
 
-        /** Waits until the receive worker is blocked inside a send. */
+        /** <p>Waits until the receive worker is blocked inside a send. */
         boolean awaitInSend(long millis) throws InterruptedException {
             long end = System.currentTimeMillis() + millis;
             while (!inSend && System.currentTimeMillis() < end) {
@@ -126,7 +126,7 @@ public class RxQueueTest {
             return inSend;
         }
 
-        /** Waits for n replies to have gone out. */
+        /** <p>Waits for n replies to have gone out. */
         boolean awaitSends(int n, long millis) throws InterruptedException {
             long end = System.currentTimeMillis() + millis;
             while (sends.size() < n && System.currentTimeMillis() < end) {
@@ -137,7 +137,7 @@ public class RxQueueTest {
     }
 
     /**
-     * Generates a destination, so a reply can be sent to a node that is not ourselves.
+     * <p>Generates a destination, so a reply can be sent to a node that is not ourselves.
      *
      * @return a fresh destination
      */
@@ -152,7 +152,7 @@ public class RxQueueTest {
     }
 
     /**
-     * One announce_peer query, sent on the unsigned port so it needs no I2P datagram
+     * <p>One announce_peer query, sent on the unsigned port so it needs no I2P datagram
      * wrapper. It answers to the token we handed out by the earlier get_peers, which is
      * what makes the worker send a pong back and give the test something to observe.
      *
@@ -175,7 +175,7 @@ public class RxQueueTest {
     }
 
     /**
-     * The message id of an outgoing reply, so the order replies went out in can be checked.
+     * <p>The message id of an outgoing reply, so the order replies went out in can be checked.
      *
      * @param payload the bencoded reply
      * @return the id, or "?" if it could not be read
@@ -191,7 +191,7 @@ public class RxQueueTest {
     }
 
     /**
-     * Read a private field of a KRPC, the way the other DHT tests do.
+     * <p>Read a private field of a KRPC, the way the other DHT tests do.
      *
      * @param obj the object to read
      * @param name the field name
@@ -213,7 +213,7 @@ public class RxQueueTest {
     }
 
     /**
-     * Hands one announce query to the listener entry point.
+     * <p>Hands one announce query to the listener entry point.
      *
      * @param krpc the instance receiving it
      * @param sess the fake session holding the datagram
@@ -227,7 +227,7 @@ public class RxQueueTest {
     }
 
     /**
-     * A node whose token we stored, so the announce is accepted and answered.
+     * <p>A node whose token we stored, so the announce is accepted and answered.
      *
      * @param krpc the instance to store it on
      * @return the token the node will quote back
@@ -240,7 +240,7 @@ public class RxQueueTest {
     }
 
     /**
-     * The reply to a received query goes out on the receive worker, not on the thread that
+     * <p>The reply to a received query goes out on the receive worker, not on the thread that
      * handed the datagram over. That is the whole point of the queue: the caller is the
      * session's listener thread, shared with the torrent's streaming.
      *
@@ -264,7 +264,7 @@ public class RxQueueTest {
     }
 
     /**
-     * The worker takes datagrams off the queue in the order they arrived, so a node's
+     * <p>The worker takes datagrams off the queue in the order they arrived, so a node's
      * queries are answered in sequence and the routing table sees them that way too.
      *
      * @throws Exception if the worker cannot be waited for
@@ -294,7 +294,7 @@ public class RxQueueTest {
     }
 
     /**
-     * Once the queue is full the listener drops and counts rather than queueing, so the
+     * <p>Once the queue is full the listener drops and counts rather than queueing, so the
      * backlog of remote-triggered allocations stays bounded and the listener thread is
      * never made to wait.
      *
@@ -326,7 +326,7 @@ public class RxQueueTest {
     }
 
     /**
-     * The bound is small enough that a flooded torrent cannot grow the backlog without
+     * <p>The bound is small enough that a flooded torrent cannot grow the backlog without
      * bound, and large enough to ride out a normal burst of replies to our own queries.
      */
     @Test
@@ -336,7 +336,7 @@ public class RxQueueTest {
     }
 
     /**
-     * The worker is a single thread, so the routing table, the token maps and the reply
+     * <p>The worker is a single thread, so the routing table, the token maps and the reply
      * sends stay written by one thread as they were when the listener did the work, and it
      * is gone once the DHT is stopped.
      *

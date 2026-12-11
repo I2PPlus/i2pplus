@@ -9,7 +9,7 @@ import net.i2p.router.transport.ntcp.NTCPTransport.NetworkIdIssue;
 import org.junit.Test;
 
 /**
- * Unit tests for the bid-selection decisions extracted from
+ * <p>Unit tests for the bid-selection decisions extracted from
  * {@link NTCPTransport#bid}.
  *
  * <p>Each helper is a pure function pinned without router context: the NTCP2

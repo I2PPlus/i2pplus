@@ -11,7 +11,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Tests the bulk (array) reads of LookaheadInputStream against the byte-at-a-time
+ * <p>Tests the bulk (array) reads of LookaheadInputStream against the byte-at-a-time
  * path they replaced: the same data, the same footer, whatever the footer size,
  * the read size, or how the source chooses to split its reads.
  *
@@ -19,14 +19,14 @@ import org.junit.Test;
  */
 public class LookaheadInputStreamBulkTest {
 
-    /** Footer sizes exercised, from one byte to a full block. */
+    /** <p>Footer sizes exercised, from one byte to a full block. */
     private static final int[] FOOTERS = {1, 2, 7, 8, 31, 1024};
 
-    /** Read sizes exercised, including sizes below, equal to, and above the footer. */
+    /** <p>Read sizes exercised, including sizes below, equal to, and above the footer. */
     private static final int[] BLOCKS = {1, 2, 3, 7, 8, 31, 512, 4096};
 
     /**
-     * Every footer size against every read size: the bytes delivered are the
+     * <p>Every footer size against every read size: the bytes delivered are the
      * source minus its footer, in order, and getFooter() is the footer.
      *
      * @throws IOException if the generated source cannot be read back
@@ -53,7 +53,7 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * The bulk path must answer exactly what reading one byte at a time answers,
+     * <p>The bulk path must answer exactly what reading one byte at a time answers,
      * for random data, footers, and read sizes.
      *
      * @throws IOException if one of the generated sources cannot be read back
@@ -96,7 +96,7 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * Mixed single-byte and offset bulk reads over a source that hands back at
+     * <p>Mixed single-byte and offset bulk reads over a source that hands back at
      * most five bytes at a time, so the short-read path is exercised as well.
      *
      * @throws IOException if the short-read source cannot be read back
@@ -128,7 +128,7 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * A stream with no footer passes everything through, and the bulk path must
+     * <p>A stream with no footer passes everything through, and the bulk path must
      * not shift the caller's array.
      *
      * @throws IOException not expected; a byte array source never fails
@@ -146,7 +146,7 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * A null buffer is rejected before the source is touched, not left for the
+     * <p>A null buffer is rejected before the source is touched, not left for the
      * source to trip over - a source that tolerates null would otherwise write
      * nothing and report a short read.
      *
@@ -184,7 +184,7 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * The range check is written as offset &gt; buf.length - len; adding the two
+     * <p>The range check is written as offset &gt; buf.length - len; adding the two
      * overflows for a huge len and the range then looks legal.
      *
      * @throws IOException not expected; the range is rejected before the source
@@ -196,7 +196,7 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * A bad range fails at once, against a source that would happily accept any
+     * <p>A bad range fails at once, against a source that would happily accept any
      * arguments, so the failure is this stream's check and not the source's.
      *
      * @param buffer the caller's array
@@ -219,7 +219,7 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * A zero-length read returns at once without touching the source, so a caller
+     * <p>A zero-length read returns at once without touching the source, so a caller
      * cannot stall a stream by polling it with an empty buffer.
      *
      * @throws IOException not expected; the zero-length read never reaches the
@@ -236,13 +236,13 @@ public class LookaheadInputStreamBulkTest {
     }
 
     /**
-     * A source that accepts any arguments and reports the whole request as read.
+     * <p>A source that accepts any arguments and reports the whole request as read.
      * Anything this stream does not check itself therefore cannot be caught here,
      * which is what makes the range assertions above real assertions.
      */
     private static class Tolerant extends InputStream {
 
-        /** How many array reads the source has been asked for. */
+        /** <p>How many array reads the source has been asked for. */
         int calls;
 
         @Override

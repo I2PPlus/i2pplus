@@ -14,7 +14,7 @@ import org.junit.After;
 import org.junit.Test;
 
 /**
- * The root-directory boundary {@link FileUtil#readFile(String, String, java.io.OutputStream)}
+ * <p>The root-directory boundary {@link FileUtil#readFile(String, String, java.io.OutputStream)}
  * enforces on every path it is asked to serve.
  * <p>
  * The console and the local server hand this method a name taken from the request
@@ -32,21 +32,21 @@ import org.junit.Test;
 public class FileUtilReadFileTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the instance carries only the temporary tree to clean up.
      *
      * @since 0.9.72+
      */
     public FileUtilReadFileTest() {}
 
-    /** Written into every fixture file, so a served file is recognizable. */
+    /** <p>Written into every fixture file, so a served file is recognizable. */
     private static final byte[] CONTENT = "the file the console asked for".getBytes(StandardCharsets.UTF_8);
 
-    /** The temporary tree the current test built, deleted after it runs. */
+    /** <p>The temporary tree the current test built, deleted after it runs. */
     private File _temp;
 
     /**
-     * Creates a temporary directory for one test and remembers it for cleanup.
+     * <p>Creates a temporary directory for one test and remembers it for cleanup.
      *
      * @param hint a name prefix saying which case the tree belongs to
      * @return the new directory, never null
@@ -57,7 +57,7 @@ public class FileUtilReadFileTest {
         return _temp;
     }
 
-    /** Remove the tree the test built, ignoring a tree that was never made. */
+    /** <p>Remove the tree the test built, ignoring a tree that was never made. */
     @After
     public void removeTempTree() {
         if (_temp == null) {return;}
@@ -65,7 +65,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * Deletes a file or directory and everything below it.
+     * <p>Deletes a file or directory and everything below it.
      *
      * @param f what to delete, never null
      */
@@ -80,7 +80,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * Writes one fixture file, making its parent directories.
+     * <p>Writes one fixture file, making its parent directories.
      *
      * @param parent the directory the file goes in, created if missing
      * @param name the file's name
@@ -95,7 +95,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * Reads one path through the helper.
+     * <p>Reads one path through the helper.
      *
      * @param path the name to serve, relative to the root
      * @param root the directory to serve it from
@@ -109,7 +109,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * A file sitting in the root is served, with its bytes intact.
+     * <p>A file sitting in the root is served, with its bytes intact.
      *
      * @throws IOException if the fixture file could not be written
      */
@@ -121,7 +121,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * A file in a subdirectory of the root is served too - the boundary is the
+     * <p>A file in a subdirectory of the root is served too - the boundary is the
      * root, not the depth below it.
      *
      * @throws IOException if the fixture file could not be written
@@ -134,7 +134,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * A sibling directory whose name starts with the root's name is not the root.
+     * <p>A sibling directory whose name starts with the root's name is not the root.
      * At HEAD the check was a bare prefix test, so {@code docs-old} passed for a
      * {@code docs} root and the file was served from outside.
      *
@@ -156,7 +156,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * A plain escape is refused, and the boundary did not become so strict that
+     * <p>A plain escape is refused, and the boundary did not become so strict that
      * it now refuses the paths it should keep.
      *
      * @throws IOException if the fixture tree could not be written
@@ -176,7 +176,7 @@ public class FileUtilReadFileTest {
     }
 
     /**
-     * A file directly under a filesystem root is served. A canonical filesystem
+     * <p>A file directly under a filesystem root is served. A canonical filesystem
      * root already ends with the separator, so appending another would put two
      * separators between the root and the file, and every path below it would be
      * refused. Skipped on a machine with no plain file at the top of a

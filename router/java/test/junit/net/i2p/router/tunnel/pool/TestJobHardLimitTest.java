@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for the TestJob hard-limit rules: the job-queue-lag floor on the
+ * <p>Tests for the TestJob hard-limit rules: the job-queue-lag floor on the
  * limit ({@link TestJob#scaleHardLimit(int, long)}), the queue-cap floor on
  * the base ({@link TestJob#effectiveHardLimit(int, int)}), and the boundary
  * the reservation itself uses ({@link TestJob#canClaimInstance(int, int)}).
@@ -124,7 +124,7 @@ public class TestJobHardLimitTest {
     }
 
     /**
-     * The two rules compose: lag still halves the raised bound, so a
+     * <p>The two rules compose: lag still halves the raised bound, so a
      * raised cap cannot disable the job-queue protection.
      */
     @Test

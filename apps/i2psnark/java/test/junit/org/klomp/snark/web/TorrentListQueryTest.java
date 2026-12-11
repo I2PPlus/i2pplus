@@ -16,7 +16,7 @@ import org.junit.Test;
 import net.i2p.data.Base64;
 
 /**
- * What the torrent list carries from one link to the next: the peer display,
+ * <p>What the torrent list carries from one link to the next: the peer display,
  * the sort, the page, the page size, the status filter and the search text.
  * <p>
  * The links used to accept only exact integers, so a search phrase and a
@@ -30,13 +30,13 @@ import net.i2p.data.Base64;
  */
 public class TorrentListQueryTest {
 
-    /** A request answering nothing; individual tests stub what they need. */
+    /** <p>A request answering nothing; individual tests stub what they need. */
     private static HttpServletRequest req() {
         return mock(HttpServletRequest.class);
     }
 
     /**
-     * A request carrying one parameter.
+     * <p>A request carrying one parameter.
      *
      * @param name the parameter name
      * @param value the value it answers with
@@ -49,7 +49,7 @@ public class TorrentListQueryTest {
     }
 
     /**
-     * A 32-byte digest filled with one byte, so a test can hold a real info hash
+     * <p>A 32-byte digest filled with one byte, so a test can hold a real info hash
      * rather than a string that only looks like base64.
      *
      * @param fill the byte every element is set to
@@ -64,7 +64,7 @@ public class TorrentListQueryTest {
     // ---- the view state survives a link ----
 
     /**
-     * The filter and the page size are part of the view, so a sort or page link
+     * <p>The filter and the page size are part of the view, so a sort or page link
      * has to carry them. They were not emitted at all, which is why clicking a
      * page control dropped an active filter.
      */
@@ -78,7 +78,7 @@ public class TorrentListQueryTest {
     }
 
     /**
-     * A search phrase is free text, and the old integer-only gate threw it away.
+     * <p>A search phrase is free text, and the old integer-only gate threw it away.
      * It comes back percent-encoded, so a space or an ampersand cannot break the
      * link or start a second parameter.
      */
@@ -89,7 +89,7 @@ public class TorrentListQueryTest {
                      I2PSnarkServlet.getQueryString(req, null, null, null, null));
     }
 
-    /** A quote in a search phrase cannot close the href attribute it is written into. */
+    /** <p>A quote in a search phrase cannot close the href attribute it is written into. */
     @Test
     public void quoteInSearchCannotBreakTheHref() {
         HttpServletRequest req = req("search", "a\"b'c");
@@ -99,7 +99,7 @@ public class TorrentListQueryTest {
     }
 
     /**
-     * A per-torrent peer view names the torrent as a base64 info hash in p. It
+     * <p>A per-torrent peer view names the torrent as a base64 info hash in p. It
      * is not an integer, so every link dropped it - the peer display did not
      * persist past the next click.
      *
@@ -115,7 +115,7 @@ public class TorrentListQueryTest {
     }
 
     /**
-     * An I2P-alphabet base64 hash ends in '-' and '~' and carries '=' padding.
+     * <p>An I2P-alphabet base64 hash ends in '-' and '~' and carries '=' padding.
      * Written raw into a query string, the padding is a legal but meaningless
      * tail and '~' is left to the decoder's discretion, so the value has to
      * survive the round trip through the link intact.
@@ -139,7 +139,7 @@ public class TorrentListQueryTest {
     }
 
     /**
-     * The value of the first {@code p=} pair in a generated query string,
+     * <p>The value of the first {@code p=} pair in a generated query string,
      * percent-decoded the way a browser hands it back to the servlet.
      *
      * @param qs the generated query string
@@ -149,21 +149,21 @@ public class TorrentListQueryTest {
         return java.net.URLDecoder.decode(qs.substring(qs.indexOf('=') + 1), "UTF-8");
     }
 
-    /** The sort key is normalized on the way in, as it always was. */
+    /** <p>The sort key is normalized on the way in, as it always was. */
     @Test
     public void sortKeyIsNormalized() {
         HttpServletRequest req = req("sort", "status-desc");
         assertEquals("?sort=-2", I2PSnarkServlet.getQueryString(req, null, null, null, null));
     }
 
-    /** A sort key that is not a known column is not emitted. */
+    /** <p>A sort key that is not a known column is not emitted. */
     @Test
     public void unknownSortKeyIsDropped() {
         HttpServletRequest req = req("sort", "banana");
         assertEquals("", I2PSnarkServlet.getQueryString(req, null, null, null, null));
     }
 
-    /** An empty override means "leave this one out", not "inherit it". */
+    /** <p>An empty override means "leave this one out", not "inherit it". */
     @Test
     public void emptyOverrideOmitsTheParameter() {
         HttpServletRequest req = req("p", "1");
@@ -173,14 +173,14 @@ public class TorrentListQueryTest {
                      I2PSnarkServlet.getQueryString(req, null, null, null, null, "", null));
     }
 
-    /** A filter id outside the bar's own set is not a filter and is not carried. */
+    /** <p>A filter id outside the bar's own set is not a filter and is not carried. */
     @Test
     public void unknownFilterIdIsDropped() {
         HttpServletRequest req = req("filter", "<script>");
         assertEquals("", I2PSnarkServlet.getQueryString(req, null, null, null, null));
     }
 
-    /** Every id the filter bar offers is carried. */
+    /** <p>Every id the filter bar offers is carried. */
     @Test
     public void everyOfferedFilterIdIsCarried() {
         String[] ids = {"all", "search", "active", "inactive", "connected",
@@ -193,7 +193,7 @@ public class TorrentListQueryTest {
     }
 
     /**
-     * One link is written per filter button, sort column and page control, so an
+     * <p>One link is written per filter button, sort column and page control, so an
      * unbounded search phrase is paid for many times over on a single page.
      */
     @Test
@@ -208,14 +208,14 @@ public class TorrentListQueryTest {
         assertTrue(qs, qs.startsWith("?search="));
     }
 
-    /** Nothing in the request and nothing to override is an empty query string. */
+    /** <p>Nothing in the request and nothing to override is an empty query string. */
     @Test
     public void nothingToCarryIsAnEmptyQuery() {
         assertEquals("", I2PSnarkServlet.getQueryString(req(), null, null, null, null));
     }
 
     /**
-     * Garbage in a numeric parameter is not echoed back through every link on
+     * <p>Garbage in a numeric parameter is not echoed back through every link on
      * the page.
      */
     @Test
@@ -229,7 +229,7 @@ public class TorrentListQueryTest {
 
     // ---- parameter-level validation ----
 
-    /** Only a 32-byte digest is an info hash; a 31-byte one is not. */
+    /** <p>Only a 32-byte digest is an info hash; a 31-byte one is not. */
     @Test
     public void onlyAFullDigestIsAnInfoHash() {
         assertTrue(I2PSnarkServlet.isInfoHash(Base64.encode(digest((byte) 7))));
@@ -242,7 +242,7 @@ public class TorrentListQueryTest {
         assertFalse(I2PSnarkServlet.isInfoHash(tooLong.toString()));
     }
 
-    /** Integers are written as written; everything else is encoded. */
+    /** <p>Integers are written as written; everything else is encoded. */
     @Test
     public void encodingLeavesIntegersAlone() {
         assertEquals("-42", I2PSnarkServlet.encodeQueryValue("-42"));
@@ -254,7 +254,7 @@ public class TorrentListQueryTest {
     // ---- link paths ----
 
     /**
-     * A root-mounted standalone build hands the servlet "/" as its context path.
+     * <p>A root-mounted standalone build hands the servlet "/" as its context path.
      * Appending another '/' makes "//", which the browser reads as
      * protocol-relative and sends to the host root instead of to this app.
      */
@@ -268,7 +268,7 @@ public class TorrentListQueryTest {
     // ---- the filter bar ----
 
     /**
-     * The bar's base ends at {@code filter=} so the id appended to it becomes
+     * <p>The bar's base ends at {@code filter=} so the id appended to it becomes
      * the filter being asked for, and it carries the rest of the view.
      */
     @Test
@@ -283,14 +283,14 @@ public class TorrentListQueryTest {
         assertEquals("/i2psnark/?p=1&sort=-2&search=one+two&filter=", base);
     }
 
-    /** With no view to carry, the base is still a single well-formed prefix. */
+    /** <p>With no view to carry, the base is still a single well-formed prefix. */
     @Test
     public void filterBarBaseWithNoView() {
         assertEquals("/i2psnark/?filter=", I2PSnarkServlet.filterBarBase(req(), "/i2psnark"));
     }
 
     /**
-     * Standalone I2PSnark is mounted at the root, where the old hardcoded
+     * <p>Standalone I2PSnark is mounted at the root, where the old hardcoded
      * {@code /i2psnark/?} prefix pointed every filter button at a path this
      * install does not have.
      */
@@ -300,7 +300,7 @@ public class TorrentListQueryTest {
     }
 
     /**
-     * The double separator the hand-rolled join produced: a '?' before the
+     * <p>The double separator the hand-rolled join produced: a '?' before the
      * filter when the link already had one, and a second '&amp;' when it did
      * not. Neither survives the shared joiner.
      */
@@ -321,7 +321,7 @@ public class TorrentListQueryTest {
 
     // ---- the redirect query ----
 
-    /** The whole view state round-trips through a post/redirect/get. */
+    /** <p>The whole view state round-trips through a post/redirect/get. */
     @Test
     public void redirectAcceptsTheWholeViewState() {
         assertTrue(RedirectQuery.isSafeRedirectQuery(
@@ -331,7 +331,7 @@ public class TorrentListQueryTest {
         assertTrue(RedirectQuery.isSafeRedirectQuery("?search=a%22b%26c"));
     }
 
-    /** A redirect target still cannot be an external URL or carry markup. */
+    /** <p>A redirect target still cannot be an external URL or carry markup. */
     @Test
     public void redirectRejectsInjection() {
         assertFalse(RedirectQuery.isSafeRedirectQuery("?p=javascript:alert(1)"));
@@ -345,7 +345,7 @@ public class TorrentListQueryTest {
         assertFalse(RedirectQuery.isSafeRedirectQuery("?p"));
     }
 
-    /** The numeric parameters keep their old strictness. */
+    /** <p>The numeric parameters keep their old strictness. */
     @Test
     public void redirectKeepsNumericParametersStrict() {
         assertTrue(RedirectQuery.isSafeRedirectQuery("?st=0&ps=10&sort=-13"));

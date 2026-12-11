@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.net.Inet4Address;
 
 /**
- * DNS A record payload representing an IPv4 address.<br>
+ * <p>DNS A record payload representing an IPv4 address.<br>
  * Maps a domain name to an IPv4 address, the most common DNS record type.
  */
 public class A extends InternetAddressRR<Inet4Address> {
@@ -29,7 +29,7 @@ public class A extends InternetAddressRR<Inet4Address> {
     }
 
     /**
-     * Create A record from IPv4 address.
+     * <p>Create A record from IPv4 address.
      * @param inet4Address the IPv4 address
      */
     public A(Inet4Address inet4Address) {
@@ -38,7 +38,7 @@ public class A extends InternetAddressRR<Inet4Address> {
     }
 
     /**
-     * Create A record from four octets.
+     * <p>Create A record from four octets.
      * @param q1 the most significant octet, 0-255; another value throws
      * @param q2 the next octet, 0-255; another value throws
      * @param q3 the next octet, 0-255; another value throws
@@ -52,7 +52,7 @@ public class A extends InternetAddressRR<Inet4Address> {
     }
 
     /**
-     * Create A record from byte array.
+     * <p>Create A record from byte array.
      * @param ip byte array containing IPv4 address (must be 4 bytes)
      */
     public A(byte[] ip) {
@@ -63,7 +63,7 @@ public class A extends InternetAddressRR<Inet4Address> {
     }
 
     /**
-     * Create A record from character sequence.
+     * <p>Create A record from character sequence.
      * @param ipv4CharSequence character sequence containing IPv4 address
      */
     public A(CharSequence ipv4CharSequence) {
@@ -71,7 +71,7 @@ public class A extends InternetAddressRR<Inet4Address> {
     }
 
     /**
-     * Parse A record from data input stream.
+     * <p>Parse A record from data input stream.
      * @param dis data input stream to read from
      * @return parsed A record
      * @throws java.io.IOException if I/O error occurs

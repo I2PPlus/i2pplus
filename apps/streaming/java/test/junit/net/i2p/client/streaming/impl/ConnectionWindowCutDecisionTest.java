@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the gate in front of the RetransmitEvent window cut,
+ * <p>Tests the gate in front of the RetransmitEvent window cut,
  * {@link Connection#cutsWindowOnLoss(boolean)}.
  *
  * <p>The cut is a congestion response, so it needs a measured congestion. A
@@ -39,21 +39,21 @@ import org.junit.Test;
 public class ConnectionWindowCutDecisionTest {
 
     /**
-     * Test case carrying the window-cut gate cases for one streaming
+     * <p>Test case carrying the window-cut gate cases for one streaming
      * connection. Every case calls a static helper, so the instance itself
      * holds no state and needs no router.
      */
     public ConnectionWindowCutDecisionTest() {
     }
 
-    /** Connect phase: nothing acknowledged yet, so there is no congestion to cut. */
+    /** <p>Connect phase: nothing acknowledged yet, so there is no congestion to cut. */
     @Test
     public void testConnectPhaseNeverCuts() {
         assertFalse(Connection.cutsWindowOnLoss(false));
     }
 
     /**
-     * Established connection: every retransmit timeout cuts, whatever the head of
+     * <p>Established connection: every retransmit timeout cuts, whatever the head of
      * line has been sent. The send count used to gate this at two, to discount a
      * tail loss probe that re-sends the head of line and bumps the count, but the
      * count does not say which of its sends were probes - so after one probe the
@@ -69,7 +69,7 @@ public class ConnectionWindowCutDecisionTest {
     }
 
     /**
-     * The gate must agree with the connect-phase test the same pass uses for
+     * <p>The gate must agree with the connect-phase test the same pass uses for
      * RTO backoff, or a pass could halve the RTO while declining to treat the
      * event as congestion. Both read {@code _highestAckedThrough >= 0}, which
      * is false while the counter holds its -1 initial value and true from the
@@ -84,7 +84,7 @@ public class ConnectionWindowCutDecisionTest {
     }
 
     /**
-     * What escalating while one packet stays head of line buys: each timeout
+     * <p>What escalating while one packet stays head of line buys: each timeout
      * records a strike and the graduated profile concedes another tier, so a
      * stream that has retransmitted the same packet repeatedly ends up sending a
      * half window instead of the pre-loss one it was holding at resend 310.
@@ -99,7 +99,7 @@ public class ConnectionWindowCutDecisionTest {
     }
 
     /**
-     * The escalation is floored, not open-ended: a window never goes below four
+     * <p>The escalation is floored, not open-ended: a window never goes below four
      * packets, so a stream that has timed out many times still sends a usable
      * amount per round trip.
      */
@@ -110,7 +110,7 @@ public class ConnectionWindowCutDecisionTest {
     }
 
     /**
-     * What a spurious connect-phase strike costs: the second tier gives up a
+     * <p>What a spurious connect-phase strike costs: the second tier gives up a
      * further eighth of a window that was never used. This is the regression
      * the gate removes, measured through the graduated profile rather than
      * through the connection's private counter.
@@ -126,7 +126,7 @@ public class ConnectionWindowCutDecisionTest {
     }
 
     /**
-     * A connect that retried its SYN must not be pushed into the halving tier
+     * <p>A connect that retried its SYN must not be pushed into the halving tier
      * either: two spurious strikes would open the stream at half its initial
      * window before a byte of data has been exchanged.
      */

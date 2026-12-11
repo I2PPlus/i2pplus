@@ -28,35 +28,35 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * Manages outgoing BitTorrent protocol messages to a peer.<br>
+ * <p>Manages outgoing BitTorrent protocol messages to a peer.<br>
  * This class maintains a queue of outgoing messages and handles bandwidth limiting, message
  * prioritization, and reliable delivery to the peer.
  * @since 0.1
  */
 class PeerConnectionOut implements Runnable {
-    /** Logger for the outbound peer connection. */
+    /** <p>Logger for the outbound peer connection. */
     private final Log _log =
             I2PAppContext.getGlobalContext().logManager().getLog(PeerConnectionOut.class);
-    /** The peer this connection serves. */
+    /** <p>The peer this connection serves. */
     private final Peer peer;
-    /** Stream the messages are written to. */
+    /** <p>Stream the messages are written to. */
     private final DataOutputStream dout;
-    /** The thread draining the send queue. Volatile: close() reads it from another thread. */
+    /** <p>The thread draining the send queue. Volatile: close() reads it from another thread. */
     private volatile Thread thread;
-    /** True once the connection should close. Volatile: set by close(), polled by run(). */
+    /** <p>True once the connection should close. Volatile: set by close(), polled by run(). */
     private volatile boolean quit;
     /**
-     * Capacity of the send queue, bounded so a slow network cannot grow the memory holding
+     * <p>Capacity of the send queue, bounded so a slow network cannot grow the memory holding
      * unsent messages without limit. Package-private for the tests.
      */
     static final int MAX_QUEUE_SIZE = 1000;
-    /** Max consecutive PIECE messages the priority scan walks before giving up. */
+    /** <p>Max consecutive PIECE messages the priority scan walks before giving up. */
     private static final int MAX_PRIORITY_SCAN = 16;
-    /** The messages waiting to be written. */
+    /** <p>The messages waiting to be written. */
     private final BlockingQueue<Message> sendQueue = new LinkedBlockingQueue<>(MAX_QUEUE_SIZE);
 
     /**
-     * Global ceiling on the piece-prefetch thread pool, shared by every torrent and every
+     * <p>Global ceiling on the piece-prefetch thread pool, shared by every torrent and every
      * uploading peer. It is the number of piece loads that can run off the sender threads at
      * once; a load that cannot get a thread falls back to running inline on the sender
      * thread, which is what the pool exists to avoid, so this is the aggregate upload limit
@@ -66,7 +66,7 @@ class PeerConnectionOut implements Runnable {
     private static final int DEFAULT_MAX_PREFETCH_THREADS = 12;
 
     /**
-     * Max uncompleted prefetches for one uploading peer. Six matches the six concurrent
+     * <p>Max uncompleted prefetches for one uploading peer. Six matches the six concurrent
      * blocks i2pd keeps in its per-peer send buffer (its MAX_NUM_PIECES); eight covers the
      * request pipelines the larger clients keep open, so a fast peer's later blocks are
      * already read by the time the sender thread reaches them. It bounds pinned buffers to
@@ -75,29 +75,29 @@ class PeerConnectionOut implements Runnable {
      */
     private static final int DEFAULT_MAX_PREFETCH_INFLIGHT = 8;
 
-    /** Ceiling on the per-connection depth, so a bad config cannot pin unbounded buffers. */
+    /** <p>Ceiling on the per-connection depth, so a bad config cannot pin unbounded buffers. */
     private static final int MAX_PREFETCH_INFLIGHT_CAP = 32;
 
-    /** Ceiling on the global pool, so a bad config cannot spawn unbounded concurrent disk reads. */
+    /** <p>Ceiling on the global pool, so a bad config cannot spawn unbounded concurrent disk reads. */
     private static final int MAX_PREFETCH_THREADS_CAP = 16;
 
-    /** Idle prefetch threads exit after this long. */
+    /** <p>Idle prefetch threads exit after this long. */
     private static final long PREFETCH_THREAD_IDLE_MS = 60 * 1000;
 
     /**
-     * Max uncompleted prefetches per connection; bounds pinned buffers to the depth
+     * <p>Max uncompleted prefetches per connection; bounds pinned buffers to the depth
      * times the request part size - {@link PeerState#PARTSIZE} at 16 KB by default,
      * up to {@link PeerState#MAX_PARTSIZE} of 128 KB when configured larger.
      */
     static volatile int MAX_PREFETCH_INFLIGHT = DEFAULT_MAX_PREFETCH_INFLIGHT;
 
-    /** Current global prefetch pool ceiling, changed only through {@link #setPrefetchParams}. */
+    /** <p>Current global prefetch pool ceiling, changed only through {@link #setPrefetchParams}. */
     static volatile int MAX_PREFETCH_THREADS = DEFAULT_MAX_PREFETCH_THREADS;
-    /** Loads slower than this are logged; sustained counts confirm cold-read stalls. */
+    /** <p>Loads slower than this are logged; sustained counts confirm cold-read stalls. */
     private static final long SLOW_LOAD_WARN_MS = 1000;
-    /** Sequence number of the prefetch threads. */
+    /** <p>Sequence number of the prefetch threads. */
     private static final AtomicInteger _prefetchThreadId = new AtomicInteger();
-    /** Pool running the piece prefetches. */
+    /** <p>Pool running the piece prefetches. */
     private static final ThreadPoolExecutor _prefetchExec =
             new ThreadPoolExecutor(
                     0,
@@ -119,7 +119,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Apply the configurable prefetch depth and pool ceiling, clamped to safe bounds.
+     * <p>Apply the configurable prefetch depth and pool ceiling, clamped to safe bounds.
      * Call once at startup, before any connection has queued a piece. The pool keeps
      * a core size of zero and idle threads time out, so lowering the ceiling only
      * stops new bursts from spawning threads; raising it takes effect immediately.
@@ -141,7 +141,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Current ceiling of the shared prefetch pool, for tests and the status page.
+     * <p>Current ceiling of the shared prefetch pool, for tests and the status page.
      *
      * @return the pool's maximum thread count
      * @since 0.9.72+
@@ -150,14 +150,15 @@ class PeerConnectionOut implements Runnable {
         return _prefetchExec.getMaximumPoolSize();
     }
 
-    /** Prefetches measured, cheap instrumentation for the cold read stall share. */
+    /** <p>Prefetches measured, cheap instrumentation for the cold read stall share. */
     private static final AtomicLong _loadCount = new AtomicLong();
-    /** Total prefetch time measured, in ms. */
+    /** <p>Total prefetch time measured, in ms. */
     private static final AtomicLong _loadTotalMs = new AtomicLong();
-    /** Slowest prefetch measured, in ms. */
+    /** <p>Slowest prefetch measured, in ms. */
     private static volatile long _maxLoadMs;
 
     /**
+     * <p>
      * Record a deferred-load duration. Called from both the prefetch task and the inline fallback
      * in {@link Message#sendMessage(DataOutputStream)}.
      *
@@ -185,18 +186,18 @@ class PeerConnectionOut implements Runnable {
         }
     }
 
-    /** Sequence number of the created connections. */
+    /** <p>Sequence number of the created connections. */
     private static final AtomicLong __id = new AtomicLong();
-    /** This connection's position in that sequence. */
+    /** <p>This connection's position in that sequence. */
     private final long _id;
-    /** Last send time. */
-    /** Time of the last message sent. Volatile - read by the peer checker task. */
+    /** <p>Last send time. */
+    /** <p>Time of the last message sent. Volatile - read by the peer checker task. */
     volatile long lastSent;
-    /** Uncompleted prefetch tasks for this connection; bounds memory to depth x block size. */
+    /** <p>Uncompleted prefetch tasks for this connection; bounds memory to depth x block size. */
     private final AtomicInteger _prefetchInFlight = new AtomicInteger();
 
     /**
-     * Creates a new outgoing connection handler.
+     * <p>Creates a new outgoing connection handler.
      *
      * @param peer the remote peer this connection sends to, whose state and
      *             preferences drive the message queue
@@ -210,7 +211,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Start the sender thread.
+     * <p>Start the sender thread.
      */
     public void startup() {
         thread = new I2PAppThread(this, "SnarkSnd" + ThreadNames.seq(_id));
@@ -218,7 +219,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Whether a PIECE message is still queued, i.e. we are actively uploading to the peer.
+     * <p>Whether a PIECE message is still queued, i.e. we are actively uploading to the peer.
      *
      * @return true if any PIECE message is pending
      * @since 0.9.71+
@@ -233,7 +234,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * The first queued PIECE message in send order.
+     * <p>The first queued PIECE message in send order.
      *
      * @return the oldest pending PIECE message, or null if none queued
      * @since 0.9.71+
@@ -248,7 +249,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Current number of uncompleted prefetch loads for this connection.
+     * <p>Current number of uncompleted prefetch loads for this connection.
      *
      * @return in-flight prefetch count, capped by MAX_PREFETCH_INFLIGHT
      * @since 0.9.71+
@@ -258,7 +259,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Pull messages from the send queue and deliver to the peer.
+     * <p>Pull messages from the send queue and deliver to the peer.
      */
     @Override
     public void run() {
@@ -440,7 +441,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Disconnect and close the output stream.
+     * <p>Disconnect and close the output stream.
      */
     public void disconnect() {
         synchronized (sendQueue) {
@@ -467,6 +468,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
+     * <p>
      * Adds a message to the sendQueue and notifies the method waiting on the sendQueue to change.
      * Control messages are never silently dropped: if the queue is full, a queued piece message is
      * dropped to make room for it. Piece messages are dropped instead, the requester will retry.
@@ -478,7 +480,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queues one message under the send-queue monitor and returns the REJECTs that making room
+     * <p>Queues one message under the send-queue monitor and returns the REJECTs that making room
      * for it produced, without writing them. See {@link #addMessage(Message)} for the policy;
      * this is that policy with the socket writes taken out of it, for callers that already hold
      * the monitor and must not write under it.
@@ -519,11 +521,11 @@ class PeerConnectionOut implements Runnable {
         return rejects;
     }
 
-    /** Remove messages not sent in 3m. */
+    /** <p>Remove messages not sent in 3m. */
     private static final int SEND_TIMEOUT = 3 * 60 * 1000;
 
     /**
-     * Removes every queued message of one type and returns the REJECTs those pieces owe the
+     * <p>Removes every queued message of one type and returns the REJECTs those pieces owe the
      * peer, without writing them.
      *
      * <p>The caller writes what comes back, and writes it after leaving the send-queue monitor.
@@ -568,7 +570,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Writes the REJECTs a purge produced to the socket, on the calling thread, once that
+     * <p>Writes the REJECTs a purge produced to the socket, on the calling thread, once that
      * caller is outside the send-queue monitor. A failure here is not reported: the sender
      * thread sees the same broken stream and logs the connection closing.
      *
@@ -585,7 +587,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue a keepalive message if the queue is empty.
+     * <p>Queue a keepalive message if the queue is empty.
      */
     void sendAlive() {
         synchronized (sendQueue) {
@@ -598,7 +600,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue a choke or unchoke message, cancelling any pending inverse.
+     * <p>Queue a choke or unchoke message, cancelling any pending inverse.
      *
      * @param choke true to choke, false to unchoke
      */
@@ -620,7 +622,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue an interested or not-interested message, cancelling any pending inverse.
+     * <p>Queue an interested or not-interested message, cancelling any pending inverse.
      *
      * @param interest true for interested, false for not-interested
      */
@@ -640,7 +642,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue a have message for the given piece.
+     * <p>Queue a have message for the given piece.
      *
      * @param piece the piece number
      */
@@ -650,7 +652,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue a bitfield, have_all, or have_none message as appropriate.
+     * <p>Queue a bitfield, have_all, or have_none message as appropriate.
      *
      * @param bitfield the bitfield to send
      */
@@ -679,11 +681,11 @@ class PeerConnectionOut implements Runnable {
         }
     }
 
-    /** Retransmit requests not received in 7m. */
+    /** <p>Retransmit requests not received in 7m. */
     private static final int REQ_TIMEOUT = (2 * SEND_TIMEOUT) + (60 * 1000);
 
     /**
-     * Retransmit requests that haven't been received within REQ_TIMEOUT.
+     * <p>Retransmit requests that haven't been received within REQ_TIMEOUT.
      *
      * Only call if !supportsFast()
      *
@@ -705,7 +707,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Send all requests in the list.
+     * <p>Send all requests in the list.
      *
      * @param requests the list of requests to send
      */
@@ -718,7 +720,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue a request message, checking for duplicates.
+     * <p>Queue a request message, checking for duplicates.
      *
      * @param req the request to send
      */
@@ -747,7 +749,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * How many messages of one type are waiting to go out. Package-private for the tests, which
+     * <p>How many messages of one type are waiting to go out. Package-private for the tests, which
      * do not start the sender thread and so can only read the queue.
      *
      * @param type the Message type to count
@@ -767,7 +769,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Returns the total bytes of piece messages currently queued.
+     * <p>Returns the total bytes of piece messages currently queued.
      * Used by {@link PeerState} to limit pipelined requests.
      *
      * @return total queued piece bytes
@@ -787,7 +789,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue a piece message with a callback to load the data from disk when required.
+     * <p>Queue a piece message with a callback to load the data from disk when required.
      *
      * @param piece the zero-based index of the piece requested
      * @param begin the offset within that piece where the wanted bytes start
@@ -805,6 +807,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
+     * <p>
      * Submit an off-thread load for a freshly queued PIECE so its data is ready before the sender
      * thread reaches it, decoupling disk latency from the write path. Best-effort: when the depth
      * cap or thread pool is saturated the message stays lazy and loads inline as before. The
@@ -826,7 +829,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Prefetch task: claim exclusive load rights, skip if purged meanwhile, read outside all
+     * <p>Prefetch task: claim exclusive load rights, skip if purged meanwhile, read outside all
      * locks, then publish. Storage errors already surface as a null result (with REJECT) via
      * PeerCoordinator; an unexpected Throwable here drops only this block instead of killing
      * the connection as the old inline path would have.
@@ -856,7 +859,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Send a cancel message and remove any matching request from the queue.
+     * <p>Send a cancel message and remove any matching request from the queue.
      *
      * @param req the request to cancel
      */
@@ -881,7 +884,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Remove all Request messages from the queue. Does not send a cancel message.
+     * <p>Remove all Request messages from the queue. Does not send a cancel message.
      *
      * @since 0.8.2
      */
@@ -896,7 +899,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Remove Request messages for a piece from the queue. Does not send a cancel message.
+     * <p>Remove Request messages for a piece from the queue. Does not send a cancel message.
      *
      * @param piece the piece index
      * @since 0.9.71+
@@ -913,6 +916,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
+     * <p>
      * Called by the PeerState when the other side doesn't want this request to be handled anymore.
      * Removes any pending Piece Message from our send queue. Does not send a cancel message.
      *
@@ -937,7 +941,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue an extension message.
+     * <p>Queue an extension message.
      *
      * @param id the extension message id from the BEP 10 handshake
      * @param bytes the extension payload, queued by reference and not copied
@@ -948,7 +952,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue a port message.
+     * <p>Queue a port message.
      *
      * @param port the port the peer is listening on for incoming connections
      */
@@ -957,20 +961,20 @@ class PeerConnectionOut implements Runnable {
         addMessage(m);
     }
 
-    /** Queue a have-all message. */
+    /** <p>Queue a have-all message. */
     private void sendHaveAll() {
         Message m = new Message(Message.HAVE_ALL);
         addMessage(m);
     }
 
-    /** Queue a have-none message. */
+    /** <p>Queue a have-none message. */
     private void sendHaveNone() {
         Message m = new Message(Message.HAVE_NONE);
         addMessage(m);
     }
 
     /**
-     * Queue a reject message.
+     * <p>Queue a reject message.
      *
      * @param piece the zero-based index of the rejected piece
      * @param begin the offset within that piece that was rejected
@@ -982,7 +986,7 @@ class PeerConnectionOut implements Runnable {
     }
 
     /**
-     * Queue an allowed fast message (BEP 6).
+     * <p>Queue an allowed fast message (BEP 6).
      *
      * @param piece the zero-based index of the piece the peer may request
      *              without asking

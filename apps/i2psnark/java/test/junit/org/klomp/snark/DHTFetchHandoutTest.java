@@ -31,7 +31,7 @@ import net.i2p.I2PAppContext;
 import org.klomp.snark.dht.DHT;
 
 /**
- * Who owns a torrent's DHT fetch while the drain is working through the line every
+ * <p>Who owns a torrent's DHT fetch while the drain is working through the line every
  * torrent shares.
  *
  * <p>The defect: the drain looked at the head of the line with peek(), decided the
@@ -57,29 +57,29 @@ import org.klomp.snark.dht.DHT;
 public class DHTFetchHandoutTest {
 
     /**
-     * A fixture group for the DHT fetch hand-out; it holds no state of its own.
+     * <p>A fixture group for the DHT fetch hand-out; it holds no state of its own.
      *
      * @since 0.9.72+
      */
     public DHTFetchHandoutTest() {}
 
-    /** The infohash of the torrent every client here stands for. */
+    /** <p>The infohash of the torrent every client here stands for. */
     private static final byte[] IH = new byte[20];
 
-    /** Our own peer id, as the announce URL query needs it. */
+    /** <p>Our own peer id, as the announce URL query needs it. */
     private static final byte[] ID = new byte[20];
 
-    /** Enough running fetches to fill every slot, so the drain stops before handing one out. */
+    /** <p>Enough running fetches to fill every slot, so the drain stops before handing one out. */
     private static final int SLOTS_FULL = 99;
 
-    /** How long to wait for a fetch the drain handed out to ask its DHT for peers. */
+    /** <p>How long to wait for a fetch the drain handed out to ask its DHT for peers. */
     private static final int FETCH_GRACE_MS = 5000;
 
-    /** How long to wait for the fetches and drain passes one case started to finish. */
+    /** <p>How long to wait for the fetches and drain passes one case started to finish. */
     private static final int QUIESCE_MS = 5000;
 
     /**
-     * Nodes the DHT has to know for the drain to fetch faster than the one-a-minute
+     * <p>Nodes the DHT has to know for the drain to fetch faster than the one-a-minute
      * floor - above the bootstrap floor the drain reads.
      */
     private static final int NODES_TO_FETCH = 40;
@@ -87,7 +87,7 @@ public class DHTFetchHandoutTest {
     private static I2PAppContext _ctx;
 
     /**
-     * One context for the whole group, real enough to hand out a log and a clock.
+     * <p>One context for the whole group, real enough to hand out a log and a clock.
      *
      * @since 0.9.72+
      */
@@ -97,7 +97,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * Leaves the shared line, the demand count and the running-fetch count as the
+     * <p>Leaves the shared line, the demand count and the running-fetch count as the
      * next case expects them.
      *
      * @throws Exception if one of the private fields is gone
@@ -117,7 +117,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * The race: a cancellation landing while the drain is deciding about the head
+     * <p>The race: a cancellation landing while the drain is deciding about the head
      * of the line must not cost the client behind it its place. The drain holds the
      * head once it has taken it out of the line, so the cancellation finds nothing
      * to remove and the line keeps both clients.
@@ -158,7 +158,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * The harm the rule prevents, with a slot free: the old drain handed the fetch to
+     * <p>The harm the rule prevents, with a slot free: the old drain handed the fetch to
      * the client it had looked at and took the one behind it out of the line, so that
      * second client was left with no queue entry, no fetch running, and its queued
      * flag still true - it never asked the DHT for peers again.
@@ -207,7 +207,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * A client the drain takes out and cannot serve goes back to the line with its
+     * <p>A client the drain takes out and cannot serve goes back to the line with its
      * queued flag and its demand intact, so the fetch that frees a slot serves it
      * rather than making the torrent wait a whole announce round.
      *
@@ -231,7 +231,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * A client that halted while it waited is taken out of the line and its own
+     * <p>A client that halted while it waited is taken out of the line and its own
      * flags given back, and the client behind it keeps its place.
      *
      * @throws Exception if one of the private fields is gone or reflection is not
@@ -254,7 +254,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * Runs one drain pass over the shared line, on this thread.
+     * <p>Runs one drain pass over the shared line, on this thread.
      *
      * @throws Exception if the drain cannot be reached
      */
@@ -265,7 +265,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * How many times the drain asked this DHT how many nodes it knows - the call it
+     * <p>How many times the drain asked this DHT how many nodes it knows - the call it
      * makes about a client before it hands that client's fetch out. A client the
      * drain takes out of the line and never decides about is a client it never
      * fetched.
@@ -285,7 +285,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * How many times a fetch was actually handed to this DHT - every fetch starts
+     * <p>How many times a fetch was actually handed to this DHT - every fetch starts
      * with a peer lookup, so a client the drain took out of the line and never
      * served shows no call.
      *
@@ -305,7 +305,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * Waits for the fetch handed to this client to finish - the moment its queued
+     * <p>Waits for the fetch handed to this client to finish - the moment its queued
      * flag comes off and its share of the demand goes back.
      *
      * @param tc the client to watch
@@ -331,7 +331,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * Waits for the fetches the drain handed out, and the drain pass each one
+     * <p>Waits for the fetches the drain handed out, and the drain pass each one
      * schedules when it finishes, to be over, so the shared counters are quiet before
      * the next case sets them up.
      *
@@ -354,7 +354,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * A client with a fetch waiting its turn: queued, in the line, and holding a
+     * <p>A client with a fetch waiting its turn: queued, in the line, and holding a
      * DHT to fetch from.
      *
      * @param dht the DHT to hand the client, null for one that has none
@@ -404,7 +404,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * The fetch line every torrent queues on, shared by all clients.
+     * <p>The fetch line every torrent queues on, shared by all clients.
      *
      * @return the static queue
      * @throws Exception if the field is gone or reflection is not allowed to open it
@@ -416,7 +416,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * A one-file torrent's metadata with the private flag set as asked.
+     * <p>A one-file torrent's metadata with the private flag set as asked.
      *
      * @param privateFlag 1 for private, 0 for the key absent
      * @return metadata a magnet would resolve
@@ -428,7 +428,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * Put a value in one of the tracker client's private fields.
+     * <p>Put a value in one of the tracker client's private fields.
      *
      * @param target the client to write to, null to write a static field
      * @param name the field name
@@ -442,7 +442,7 @@ public class DHTFetchHandoutTest {
     }
 
     /**
-     * Read one of the tracker client's private fields.
+     * <p>Read one of the tracker client's private fields.
      *
      * @param target the client to read from, null to read a static field
      * @param name the field name

@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * The pure decision behind holding a client send instead of failing it: {@link
+ * <p>The pure decision behind holding a client send instead of failing it: {@link
  * OutboundClientMessageOneShotJob#leaseSetRetryHoldMs(long, long, long, long, long, long)}
  * says how long the send waits for the reason it could not search for the
  * destination's LeaseSet to lapse, or that it cannot afford to wait at all.
@@ -23,7 +23,7 @@ import org.junit.Test;
 public class LeaseSetHoldDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the bounds the pure
      * decision is called with.
      *
@@ -31,22 +31,22 @@ public class LeaseSetHoldDecisionTest {
      */
     public LeaseSetHoldDecisionTest() {}
 
-    /** A fixed wall-clock instant, so the fixtures read as offsets. */
+    /** <p>A fixed wall-clock instant, so the fixtures read as offsets. */
     private static final long NOW = 1_700_000_000_000L;
 
-    /** Longest single poll of a running search, as the production gate uses it. */
+    /** <p>Longest single poll of a running search, as the production gate uses it. */
     private static final long POLL = 1_500;
 
-    /** Longest single wait for a cooldown window whose lapse is known. */
+    /** <p>Longest single wait for a cooldown window whose lapse is known. */
     private static final long MAX_WAIT = 10_000;
 
-    /** Shortest wait, so a window lapsing now cannot spin the job queue. */
+    /** <p>Shortest wait, so a window lapsing now cannot spin the job queue. */
     private static final long MIN = 250;
 
-    /** Time that must remain for the send itself once the wait ends. */
+    /** <p>Time that must remain for the send itself once the wait ends. */
     private static final long MARGIN = 1_000;
 
-    /** A search ending inside one poll is waited out exactly to its marker, so a
+    /** <p>A search ending inside one poll is waited out exactly to its marker, so a
      *  LeaseSet that lands early is used as soon as the search says it is done. */
     @Test
     public void waitsForTheSearchThatIsAlreadyRunning() {
@@ -57,7 +57,7 @@ public class LeaseSetHoldDecisionTest {
     }
 
     /**
-     * A marker that lapsed between the gate reading it and this decision still
+     * <p>A marker that lapsed between the gate reading it and this decision still
      * waits the floor, rather than re-queueing the job in the same millisecond.
      */
     @Test
@@ -70,7 +70,7 @@ public class LeaseSetHoldDecisionTest {
     }
 
     /**
-     * A search stamped with its full deadline is polled, not waited out: the
+     * <p>A search stamped with its full deadline is polled, not waited out: the
      * re-run re-reads the marker, so a search that finished early is noticed
      * within one poll instead of after the whole window.
      */
@@ -82,7 +82,7 @@ public class LeaseSetHoldDecisionTest {
     }
 
     /**
-     * A cooldown window is not polled - its lapse is a known instant - so the wait
+     * <p>A cooldown window is not polled - its lapse is a known instant - so the wait
      * runs to the cap and the re-probe starts two or three passes into a 30s
      * cooldown, inside the minute a client message is worth.
      */
@@ -98,7 +98,7 @@ public class LeaseSetHoldDecisionTest {
     }
 
     /**
-     * A send with no room left to actually send is failed now, not held into its
+     * <p>A send with no room left to actually send is failed now, not held into its
      * own expiry, where it would die as EXPIRED having said nothing to the caller.
      */
     @Test
@@ -115,7 +115,7 @@ public class LeaseSetHoldDecisionTest {
     }
 
     /**
-     * The margin is exact: leaving precisely enough time for the send is enough,
+     * <p>The margin is exact: leaving precisely enough time for the send is enough,
      * mirroring the inclusive comparison the gate is written with.
      */
     @Test
@@ -129,7 +129,7 @@ public class LeaseSetHoldDecisionTest {
     }
 
     /**
-     * A clock that moved backwards past the window's lapse cannot produce a
+     * <p>A clock that moved backwards past the window's lapse cannot produce a
      * negative wait: the floor is what the job queue sees.
      */
     @Test

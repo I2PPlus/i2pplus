@@ -3,34 +3,34 @@ package org.bouncycastle.pqc.crypto.mlkem;
 import org.bouncycastle.pqc.crypto.KEMParameters;
 
 /**
- * Parameters for ML-KEM (Module-Lattice Key Encapsulation Mechanism) algorithms.
+ * <p>Parameters for ML-KEM (Module-Lattice Key Encapsulation Mechanism) algorithms.
  * Defines configuration for different ML-KEM security levels and variants.
  */
 public class MLKEMParameters
     implements KEMParameters
 {
     /**
-     * ml_kem_512.
+     * <p>ml_kem_512.
      */
     public static final MLKEMParameters ml_kem_512 = new MLKEMParameters("ML-KEM-512", 2, 256);
     /**
-     * ml_kem_768.
+     * <p>ml_kem_768.
      */
     public static final MLKEMParameters ml_kem_768 = new MLKEMParameters("ML-KEM-768", 3, 256);
     /**
-     * ml_kem_1024.
+     * <p>ml_kem_1024.
      */
     public static final MLKEMParameters ml_kem_1024 = new MLKEMParameters("ML-KEM-1024", 4, 256);
 
-    /** Name of the parameter set. */
+    /** <p>Name of the parameter set. */
     private final String name;
-    /** The security parameter k of the set. */
+    /** <p>The security parameter k of the set. */
     private final int k;
-    /** Session key length of the set, in bytes. */
+    /** <p>Session key length of the set, in bytes. */
     private final int sessionKeySize;
 
     /**
-     * Names one parameter set.
+     * <p>Names one parameter set.
      *
      * @param name the set's name
      * @param k the security parameter
@@ -44,7 +44,7 @@ public class MLKEMParameters
     }
 
     /**
-     * Return the standardized parameter-set name.
+     * <p>Return the standardized parameter-set name.
      *
      * @return the standardized name, for example ML-KEM-1024
      */
@@ -54,7 +54,7 @@ public class MLKEMParameters
     }
 
     /**
-     * Create an ML-KEM engine for this parameter set.
+     * <p>Create an ML-KEM engine for this parameter set.
      *
      * @return a new engine sized for this parameter set's K value
      */
@@ -64,7 +64,7 @@ public class MLKEMParameters
     }
 
     /**
-     * Return the encapsulated shared-secret size.
+     * <p>Return the encapsulated shared-secret size.
      *
      * @return the size of the encapsulated shared secret in bytes
      */

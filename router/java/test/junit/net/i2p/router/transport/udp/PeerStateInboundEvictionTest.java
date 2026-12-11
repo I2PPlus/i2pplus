@@ -20,7 +20,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.util.RandomSource;
 
 /**
- * Eviction decisions for the per-peer cap on partially-received inbound
+ * <p>Eviction decisions for the per-peer cap on partially-received inbound
  * messages. Without a cap, a peer that sends one fragment per distinct message
  * ID grows the map - and the pooled fragment buffers behind it - for the life of
  * the connection, because the same-message-ID expiry branch never fires.
@@ -43,7 +43,7 @@ public class PeerStateInboundEvictionTest {
     }
 
     /**
-     * Backdate the first-fragment time so the state is past MAX_RECEIVE_TIME.
+     * <p>Backdate the first-fragment time so the state is past MAX_RECEIVE_TIME.
      *
      * @param st the inbound state whose receive-begin time is moved
      * @param ms how far back to move it, in milliseconds before the current time
@@ -56,7 +56,7 @@ public class PeerStateInboundEvictionTest {
         f.setLong(st, ctx.clock().now() - ms);
     }
 
-    /** An empty map has nothing to evict, and must not throw. */
+    /** <p>An empty map has nothing to evict, and must not throw. */
     @Test
     public void testEmptyMapYieldsNull() {
         ConcurrentMap<Long, InboundMessageState> map = new ConcurrentHashMap<>();
@@ -65,7 +65,7 @@ public class PeerStateInboundEvictionTest {
     }
 
     /**
-     * Expired entries are dead weight and go before any live one.
+     * <p>Expired entries are dead weight and go before any live one.
      *
      * @throws Exception if the private {@code _receiveBegin} field cannot be set
      */
@@ -88,7 +88,7 @@ public class PeerStateInboundEvictionTest {
     }
 
     /**
-     * With nothing expired, the entry waiting longest is the one least likely to finish.
+     * <p>With nothing expired, the entry waiting longest is the one least likely to finish.
      *
      * @throws Exception if the private {@code _receiveBegin} field cannot be set
      */
@@ -115,7 +115,7 @@ public class PeerStateInboundEvictionTest {
     }
 
     /**
-     * Repeated eviction drains one entry at a time and never goes past empty.
+     * <p>Repeated eviction drains one entry at a time and never goes past empty.
      *
      * @throws Exception not expected; the body only builds valid inbound states
      *                   and asserts
@@ -135,7 +135,7 @@ public class PeerStateInboundEvictionTest {
     }
 
     /**
-     * Every evicted state must have released its buffers, or the cap saves nothing.
+     * <p>Every evicted state must have released its buffers, or the cap saves nothing.
      *
      * @throws Exception not expected; the body only builds valid inbound states
      *                   and asserts
@@ -153,7 +153,7 @@ public class PeerStateInboundEvictionTest {
         }
     }
 
-    /** The cap is a compile-time constant; pin it so a widening is a deliberate act. */
+    /** <p>The cap is a compile-time constant; pin it so a widening is a deliberate act. */
     @Test
     public void testCapIsPositive() {
         assertTrue(PeerState.MAX_INBOUND_MESSAGES > 0);
@@ -161,7 +161,7 @@ public class PeerStateInboundEvictionTest {
     }
 
     /**
-     * A single-entry map evicts that entry rather than returning null.
+     * <p>A single-entry map evicts that entry rather than returning null.
      *
      * @throws Exception not expected; the body only builds a valid inbound state
      *                   and asserts
@@ -177,7 +177,7 @@ public class PeerStateInboundEvictionTest {
     }
 
     /**
-     * Eviction must not disturb the identity of the survivors.
+     * <p>Eviction must not disturb the identity of the survivors.
      *
      * @throws Exception if the private {@code _receiveBegin} field cannot be set
      */

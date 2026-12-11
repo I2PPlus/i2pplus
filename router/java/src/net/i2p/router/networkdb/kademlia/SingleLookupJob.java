@@ -7,7 +7,7 @@ import net.i2p.router.JobImpl;
 import net.i2p.router.RouterContext;
 import net.i2p.util.SystemVersion;
 /**
- * Performs targeted followup lookups for RouterInfo entries from search replies.
+ * <p>Performs targeted followup lookups for RouterInfo entries from search replies.
  * <p>
  * Processes RouterInfo hashes received in {@link DatabaseSearchReplyMessage} by
  * initiating direct queries to obtain missing or stale RouterInfo data.
@@ -23,17 +23,17 @@ import net.i2p.util.SystemVersion;
  * to prevent resource exhaustion during high-volume search responses.
  */
 class SingleLookupJob extends JobImpl {
-    /** The search reply being processed. */
+    /** <p>The search reply being processed. */
     private final DatabaseSearchReplyMessage _dsrm;
 
     /**
-     * I2NP spec allows 255, max actually sent (in ../HDLMJ) is 3,
+     * <p>I2NP spec allows 255, max actually sent (in ../HDLMJ) is 3,
      * so just to prevent trouble, we don't want to queue 255 jobs at once.
      */
     public static final int MAX_TO_FOLLOW = SystemVersion.isSlow() || SystemVersion.getCPULoadAvg() > 90 ? 6 : 12;
 
     /**
-     * Stores the reply whose router hashes this job will look up.
+     * <p>Stores the reply whose router hashes this job will look up.
      *
      * @param ctx the router context
      * @param dsrm the search reply naming the router hashes to follow up on
@@ -44,7 +44,7 @@ class SingleLookupJob extends JobImpl {
     }
 
     /**
-     * Kick off single searches for the peers referenced in the reply.
+     * <p>Kick off single searches for the peers referenced in the reply.
      */
     public void runJob() {
         Hash from = _dsrm.getFromHash();
@@ -65,7 +65,7 @@ class SingleLookupJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue
      */

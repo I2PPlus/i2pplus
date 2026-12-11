@@ -40,25 +40,25 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * Warning - misnamed. This creates a new RouterIdentity, i.e.
+ * <p>Warning - misnamed. This creates a new RouterIdentity, i.e.
  * new router keys and hash. It then builds a new RouterInfo
  * and saves all the keys. This is generally run only once, on a new install.
  */
 public class CreateRouterInfoJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The job to run after the router info is published. */
+    /** <p>The job to run after the router info is published. */
     private final Job _next;
 
-    /** Router info filename. */
+    /** <p>Router info filename. */
     public static final String INFO_FILENAME = "router.info";
-    /** Old router keys filename. */
+    /** <p>Old router keys filename. */
     public static final String KEYS_FILENAME = "router.keys";
-    /** Router keys filename. */
+    /** <p>Router keys filename. */
     public static final String KEYS2_FILENAME = "router.keys.dat";
 
     /**
-     * One of the router's identity files - its key file, the published router info,
+     * <p>One of the router's identity files - its key file, the published router info,
      * or the old-format key file - in the identity directory, where this build keeps
      * them. A file of that name still loose in the router directory is found there:
      * the startup pass moves it into the identity directory, and reading it where it
@@ -79,7 +79,7 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * The router's own key file: the one file holding its identity keys, read at
+     * <p>The router's own key file: the one file holding its identity keys, read at
      * startup and rewritten whenever the identity is rebuilt. It sits in the identity
      * directory beside the router info built from it, so copying that directory moves
      * the identity to another installation and removing the directory forces a new
@@ -94,7 +94,7 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * The router's published router info: the identity from its key file, this
+     * <p>The router's published router info: the identity from its key file, this
      * router's addresses and its statistics, signed with the key file's signing key.
      * It is derived from the key file and rewritten on every start, so the key file is
      * the one of the two that has to be backed up.
@@ -106,20 +106,20 @@ public class CreateRouterInfoJob extends JobImpl {
     public static File infoFile(I2PAppContext ctx) {
         return identityFile(ctx, INFO_FILENAME);
     }
-    /** Property for router signature type. */
+    /** <p>Property for router signature type. */
     static final String PROP_ROUTER_SIGTYPE = "router.sigType";
-    /** Property for router encryption type.
+    /** <p>Property for router encryption type.
      * @since 0.9.48 */
     static final String PROP_ROUTER_ENCTYPE = "router.encType";
-    /** Signature type chosen for a new router. */
+    /** <p>Signature type chosen for a new router. */
     private static final SigType DEFAULT_SIGTYPE = SigType.EdDSA_SHA512_Ed25519;
-    /** Encryption type chosen for a new router. */
+    /** <p>Encryption type chosen for a new router. */
     private static final EncType DEFAULT_ENCTYPE = EncType.ECIES_X25519;
-    /** Bits of entropy in the packet padding choice. */
+    /** <p>Bits of entropy in the packet padding choice. */
     private static final int PADDING_ENTROPY = 32;
 
     /**
-     * Creates a new CreateRouterInfoJob.
+     * <p>Creates a new CreateRouterInfoJob.
      *
      * @param ctx the router context
      * @param next the job to run after creation
@@ -144,7 +144,7 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Writes the router's two identity files into the identity directory:
+     * <p>Writes the router's two identity files into the identity directory:
      * {@code router.info} (standard RI format) and {@code router.keys.dat}. The four
      * individual key files an older build wrote under a key mirror directory are no
      * longer written - they are byte for byte inside {@code router.keys.dat}.
@@ -258,7 +258,7 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * The configured SigType to expect on read-in.
+     * <p>The configured SigType to expect on read-in.
      *
      * @param ctx the router context
      * @return the configured signature type
@@ -285,7 +285,7 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * The configured EncType to expect on read-in.
+     * <p>The configured EncType to expect on read-in.
      *
      * @param ctx the router context
      * @return the configured encryption type
@@ -306,7 +306,7 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * We probably don't want to expose the exact time at which a router published its info.
+     * <p>We probably don't want to expose the exact time at which a router published its info.
      * perhaps round down to the nearest minute?  10 minutes?  30 minutes?  day?
      *
      * @param context the router context
@@ -317,7 +317,7 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Only called at startup via {@link LoadRouterInfoJob} and RebuildRouterInfoJob.
+     * <p>Only called at startup via {@link LoadRouterInfoJob} and RebuildRouterInfoJob.
      * Not called by periodic RepublishLocalRouterInfoJob.
      * We don't want to change the cert on the fly as it changes the router hash.
      * {@link net.i2p.data.router.RouterInfo#isHidden} checks the capability, but

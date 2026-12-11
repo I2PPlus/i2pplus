@@ -12,7 +12,7 @@ import net.i2p.util.ByteCache;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * What happens to the output buffer when a stream is destroyed (§3.1). The
+ * <p>What happens to the output buffer when a stream is destroyed (§3.1). The
  * stream takes its buffer from a ByteCache and hands it back on close(); the
  * destroy() path cancelled the flusher and dropped the buffer to the garbage
  * collector instead, so every aborted stream cost the next one a fresh
@@ -21,14 +21,14 @@ import net.i2p.util.SimpleTimer2;
 public class MessageOutputStreamDestroyTest {
 
     /**
-     * A buffer size no other stream asks for, so the cache keyed on it belongs
+     * <p>A buffer size no other stream asks for, so the cache keyed on it belongs
      * to this test alone and the buffer that comes back out is the one that went
      * in.
      */
     private static final int BUF = 100_000;
 
     /**
-     * The buffer is back in the cache where the next stream can pick it up.
+     * <p>The buffer is back in the cache where the next stream can pick it up.
      *
      * @throws Exception if the stream's {@code _buf} field cannot be found or read
      *                   reflectively
@@ -44,7 +44,7 @@ public class MessageOutputStreamDestroyTest {
     }
 
     /**
-     * Destroying twice does not pool the same array twice - the second call
+     * <p>Destroying twice does not pool the same array twice - the second call
      * would hand two streams the same buffer.
      *
      * @throws Exception if the stream's {@code _buf} field cannot be found or read
@@ -64,7 +64,7 @@ public class MessageOutputStreamDestroyTest {
     }
 
     /**
-     * A stream with a receiver that never gets used - destroy() must not flush.
+     * <p>A stream with a receiver that never gets used - destroy() must not flush.
      *
      * @return a stream sized at {@code BUF} for both its maximum and its initial buffer,
      *         on the global context and the shared simple timer
@@ -87,7 +87,7 @@ public class MessageOutputStreamDestroyTest {
     }
 
     /**
-     * A receiver that is never written to.
+     * <p>A receiver that is never written to.
      */
     private static class NullReceiver implements MessageOutputStream.DataReceiver {
 

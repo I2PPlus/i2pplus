@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JSpinner for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JSpinner for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a spinner component
  * to allow the NDT tool to run in headless environments. The spinner maintains
@@ -25,18 +25,18 @@ JSpinner
 	extends Component
 {
 	/**
-	 * Constructor. A bare instance holds a number model with no bounds and no UI,
+	 * <p>Constructor. A bare instance holds a number model with no bounds and no UI,
 	 * which is what the headless NDT tool relies on.
 	 */
 	public JSpinner()
 	{
 	}
 
-	/** Holds the spinner's value, range and step. */
+	/** <p>Holds the spinner's value, range and step. */
 	private SpinnerNumberModel		model;
 
 	/**
-	 * Get the spinner value.
+	 * <p>Get the spinner value.
 	 *
 	 * @return the current value
 	 */
@@ -52,7 +52,7 @@ JSpinner
 	}
 
 	/**
-	 * Set the spinner model.
+	 * <p>Set the spinner model.
 	 *
 	 * @param _model the spinner number model
 	 */

@@ -16,7 +16,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Guards that every parameter the Tuner declares is registered, and that every
+ * <p>Guards that every parameter the Tuner declares is registered, and that every
  * name its ordering invariants cite belongs to a registered parameter.
  *
  * <p>Both halves of this were silent defects. {@code MaxHighCapPeersParam} sat
@@ -34,53 +34,53 @@ import org.junit.Test;
  */
 public class TunerParamRegistrationTest {
 
-    /** Key of the high-capacity tier's floor. */
+    /** <p>Key of the high-capacity tier's floor. */
     private static final String CAP_MIN =
             "profileOrganizer.minHighCapacityPeers";
 
-    /** Key of the high-capacity tier's ceiling. */
+    /** <p>Key of the high-capacity tier's ceiling. */
     private static final String CAP_MAX =
             "profileOrganizer.maxHighCapacityPeers";
 
-    /** Key of the fast tier's floor. */
+    /** <p>Key of the fast tier's floor. */
     private static final String FAST_MIN = "profileOrganizer.minFastPeers";
 
-    /** Key of the fast tier's ceiling. */
+    /** <p>Key of the fast tier's ceiling. */
     private static final String FAST_MAX = "profileOrganizer.maxFastPeers";
 
-    /** The stat both members of the high-capacity pair hill-climb against. */
+    /** <p>The stat both members of the high-capacity pair hill-climb against. */
     private static final String CAP_STAT = "peer.qualityPeerCount";
 
-    /** The stat the fast tier's floor watches - the tier's own size. */
+    /** <p>The stat the fast tier's floor watches - the tier's own size. */
     private static final String FAST_MIN_STAT = "peer.fastPeerCount";
 
-    /** The stat the fast tier's ceiling watches - the pool it draws from. */
+    /** <p>The stat the fast tier's ceiling watches - the pool it draws from. */
     private static final String FAST_MAX_STAT = "peer.qualityPeerCount";
 
-    /** Key of the tunnel test failure window floor. */
+    /** <p>Key of the tunnel test failure window floor. */
     private static final String TEST_WINDOW_FLOOR =
             "i2p.tunnel.testJob.minTestPeriod";
 
-    /** The stat the floor must watch - rounds answered too late. */
+    /** <p>The stat the floor must watch - rounds answered too late. */
     private static final String LATE_REPLY_STAT =
             "tunnel.testFailedLateReplyTime";
 
     /**
-     * The gauge one throttle parameter writes with the target it computed, so
+     * <p>The gauge one throttle parameter writes with the target it computed, so
      * the units of its integers are measured rather than inferred. Named by
      * literal because the parameter that writes it is private.
      */
     private static final String THROTTLE_TARGET_STAT =
             "router.defaultProcessingTimeThrottleTarget";
 
-    /** The tuner under test, built once against an isolated context. */
+    /** <p>The tuner under test, built once against an isolated context. */
     private static Tuner _tuner;
 
-    /** The stat manager the tuner above registered its own counters into. */
+    /** <p>The stat manager the tuner above registered its own counters into. */
     private static StatManager _stats;
 
     /**
-     * Builds the tuner. A tuner needs a context to read its parameters' runtime
+     * <p>Builds the tuner. A tuner needs a context to read its parameters' runtime
      * values, so without one every case here is skipped rather than passed.
      */
     @BeforeClass
@@ -97,14 +97,14 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * The registration cases. Every case reads the tuner built above, so the
+     * <p>The registration cases. Every case reads the tuner built above, so the
      * instance itself holds no state.
      */
     public TunerParamRegistrationTest() {
     }
 
     /**
-     * The parameter instances the tuner registered.
+     * <p>The parameter instances the tuner registered.
      * <p>Read off the private field rather than {@code getSnapshots()}: a
      * snapshot is a {@code ParamSnapshot}, so it cannot say which parameter
      * class produced it, and the point of these cases is the class.
@@ -122,7 +122,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * Registered names of the tuner's parameters.
+     * <p>Registered names of the tuner's parameters.
      *
      * @return one entry per registered parameter
      */
@@ -134,7 +134,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * Snapshot for one parameter key.
+     * <p>Snapshot for one parameter key.
      *
      * @param name the registered parameter key
      * @return the snapshot, null when that key is not registered
@@ -148,7 +148,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * Is the ordered pair named in the invariant table?
+     * <p>Is the ordered pair named in the invariant table?
      *
      * @param lower the parameter that must stay at or below
      * @param upper the parameter that must stay at or above
@@ -163,7 +163,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * Every concrete {@code BaseParam} nested in Tuner must be registered.
+     * <p>Every concrete {@code BaseParam} nested in Tuner must be registered.
      * <p>A parameter class that is never instantiated reads alive in every
      * search, promises tuning that never happens, and leaves the value it
      * guards at its code default for the life of the router.
@@ -193,7 +193,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * Every key the invariant table cites must be a registered parameter.
+     * <p>Every key the invariant table cites must be a registered parameter.
      * <p>{@code findInversions()} skips a pair whose values it cannot read, and
      * {@code readRuntimeValue()} reports an unknown name once for the whole
      * router's life, so an unregistered member makes the pair silently inert.
@@ -210,7 +210,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * The defect. The high-capacity tier's ceiling was declared and never
+     * <p>The defect. The high-capacity tier's ceiling was declared and never
      * registered, so only its floor was tuned.
      */
     @Test
@@ -220,7 +220,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * Both tier pairs are ordering invariants. The high-capacity pair climbs
+     * <p>Both tier pairs are ordering invariants. The high-capacity pair climbs
      * and falls on one stat, so an inverted pair is that signal read in
      * opposite directions; the fast pair watches the tier's own size against
      * the pool it draws from, which inverts just as easily.
@@ -236,7 +236,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * The ranges must be able to hold the order at every legal value: a floor
+     * <p>The ranges must be able to hold the order at every legal value: a floor
      * whose own ceiling sat above the ceiling's ceiling could be pushed past it
      * by the range check alone.
      */
@@ -254,7 +254,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * The test failure window floor must hill-climb on the late-reply stat, not
+     * <p>The test failure window floor must hill-climb on the late-reply stat, not
      * on the successful-test RTT. {@code tunnel.testSuccessTime} only ever
      * samples rounds that finished inside the window, so a floor anchored there
      * walked to its bound on a fast network while replies kept arriving late:
@@ -270,7 +270,7 @@ public class TunerParamRegistrationTest {
     }
 
     /**
-     * The Tuner's own counters must be created, not only written.
+     * <p>The Tuner's own counters must be created, not only written.
      * <p>{@code StatManager.addRateData()} looks the name up and, finding
      * nothing, emits a DEBUG line and returns - so a counter written without
      * its registration reports nothing while looking like a working one.

@@ -25,7 +25,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Unit tests for the reliability gate shared by both selectors
+ * <p>Unit tests for the reliability gate shared by both selectors
  * (TunnelPeerSelector.isReliable / ClientPeerSelector.filterByReliability).
  * Each signal is consulted exactly once; the filter preserves input order and
  * never ranks.

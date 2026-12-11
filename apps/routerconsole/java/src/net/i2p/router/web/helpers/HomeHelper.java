@@ -23,32 +23,32 @@ import net.i2p.CoreVersion;
 import net.i2p.I2PAppContext;
 
 /**
- * Helper for router console home page and configuration.
+ * <p>Helper for router console home page and configuration.
  * Renders main dashboard with service links, favorites, monitoring,
  * and quick access to router management features.
  * Supports both /home and /confighome pages.
  */
 public class HomeHelper extends HelperBase {
 
-    /** Construct the home page helper. */
+    /** <p>Construct the home page helper. */
     public HomeHelper() {}
 
-    /** Separator between app names in the config property. */
+    /** <p>Separator between app names in the config property. */
     private static final char S = ',';
-    /** Path prefix for the app icons. */
+    /** <p>Path prefix for the app icons. */
     private static final String I = "/themes/console/images/";
-    /** Service list property. */
+    /** <p>Service list property. */
     static final String PROP_SERVICES = "routerconsole.services";
-    /** Favorites list property. */
+    /** <p>Favorites list property. */
     static final String PROP_FAVORITES = "routerconsole.favorites";
-    /** Config opts property. */
+    /** <p>Config opts property. */
     static final String PROP_CONFIG = "routerconsole.configopts";
-    /** Monitoring property. */
+    /** <p>Monitoring property. */
     static final String PROP_MONITORING = "routerconsole.monitoring";
-    /** Search property. */
+    /** <p>Search property. */
     static final String PROP_SEARCH = "routerconsole.showSearch";
 
-    /** Default services list, comma-separated. */
+    /** <p>Default services list, comma-separated. */
     static final String DEFAULT_SERVICES =
         _x("Addressbook") + S + _x("Manage your I2P hosts file here (I2P domain name resolution)") + S + "/dns?book=router&filter=latest" + S + I + "addressbook.svg" + S +
         _x("Graphs") + S + _x("Graph Router Performance") + S + "/graphs" + S + I + "graphs.svg" + S +
@@ -70,7 +70,7 @@ public class HomeHelper extends HelperBase {
         _x("Web Server") + S + _x("Local web server for hosting your own content on I2P") + S + "http://127.0.0.1:7658/" + S + I + "webserver.svg" + S +
         "";
 
-    /** Default services list for new installs. */
+    /** <p>Default services list for new installs. */
     static final String NEWINSTALL_SERVICES =
         _x("Addressbook") + S + _x("Manage your I2P hosts file here (I2P domain name resolution)") + S + "/dns?book=router&filter=latest" + S + I + "addressbook.svg" + S +
         _x("Configure Bandwidth") + S + _x("I2P Bandwidth Configuration") + S + "/config" + S + I + "speedometer.svg" + S +
@@ -95,7 +95,7 @@ public class HomeHelper extends HelperBase {
         _x("Wizard") + S + _x("Configuration and bandwidth tester") + S + "/wizard" + S + I + "wizard.svg" + S +
         "";
 
-    /** Advanced services list. */
+    /** <p>Advanced services list. */
     static final String ADVANCED_SERVICES =
         _x("Addressbook") + S + _x("Manage your I2P hosts file here (I2P domain name resolution)") + S + "/dns?book=router&filter=latest" + S + I + "addressbook.svg" + S +
         _x("Advanced Config") + S + _x("Advanced router configuration") + S + "/configadvanced" + S + I + "configure.svg" + S +
@@ -119,7 +119,7 @@ public class HomeHelper extends HelperBase {
         _x("Web Server") + S + _x("Local web server for hosting your own content on I2P") + S + "http://127.0.0.1:7658/" + S + I + "webserver.svg" + S +
         "";
 
-    /** Default favorites list. */
+    /** <p>Default favorites list. */
     static final String DEFAULT_FAVORITES =
 
 // I2P specific
@@ -252,32 +252,32 @@ public class HomeHelper extends HelperBase {
         "";
 
     /**
-     * True if no language has been configured.
+     * <p>True if no language has been configured.
      * @return true if routerconsole.lang is unset
      */
     public boolean shouldShowWelcome() {return _context.getProperty(Messages.PROP_LANG) == null;}
 
     /**
-     * True if bandwidth is not yet configured.
+     * <p>True if bandwidth is not yet configured.
      * @return true if i2np.bandwidth.outboundKBytesPerSecond is unset
      */
     public boolean shouldShowBandwidthConfig() {return _context.getProperty("i2np.bandwidth.outboundKBytesPerSecond") == null;}
 
     /**
-     * True if search should be shown.
+     * <p>True if search should be shown.
      * @return true if routerconsole.showSearch is set
      */
     public boolean shouldShowSearch() {return _context.getBooleanProperty(PROP_SEARCH);}
 
     /**
-     * Whether the console is in advanced mode.
+     * <p>Whether the console is in advanced mode.
      * @return true if i2pconsole.advanced is set
      */
     @Override
     public boolean isAdvanced() {return _context.getBooleanProperty(PROP_ADVANCED);}
 
     /**
-     * The services table for the home page.
+     * <p>The services table for the home page.
      * @return the rendered table html, new-user or advanced layout
      */
     public String getServices() {
@@ -291,31 +291,31 @@ public class HomeHelper extends HelperBase {
     }
 
     /**
-     * The favorites table for the home page.
+     * <p>The favorites table for the home page.
      * @return the rendered table html
      */
     public String getFavorites() {return homeTable(PROP_FAVORITES, DEFAULT_FAVORITES, null);}
 
     /**
-     * The services table for the config page.
+     * <p>The services table for the config page.
      * @return the rendered table html
      */
     public String getConfigServices() {return configTable(PROP_SERVICES, DEFAULT_SERVICES);}
 
     /**
-     * The favorites table for the config page.
+     * <p>The favorites table for the config page.
      * @return the rendered table html
      */
     public String getConfigFavorites() {return configTable(PROP_FAVORITES, DEFAULT_FAVORITES);}
 
     /**
-     * The search engines table for the config page.
+     * <p>The search engines table for the config page.
      * @return the rendered table html
      */
     public String getConfigSearch() {return configTable(SearchHelper.PROP_ENGINES, SearchHelper.ENGINES_DEFAULT);}
 
     /**
-     * Builds the HTTP proxy status check for the home page. It loads a
+     * <p>Builds the HTTP proxy status check for the home page. It loads a
      * one-pixel image through the proxy, so the alt text only shows when the
      * browser is not configured to use it.
      * @return a translated warning if the proxy port is down, else an img tag
@@ -330,7 +330,7 @@ public class HomeHelper extends HelperBase {
     }
 
     /**
-     * Builds the table of apps shown on the home page.
+     * <p>Builds the table of apps shown on the home page.
      *
      * @param prop property naming the apps to show
      * @param dflt the default app list
@@ -346,7 +346,7 @@ public class HomeHelper extends HelperBase {
     }
 
     /**
-     * Drop sites that are gone from the Sites of Interest listing.
+     * <p>Drop sites that are gone from the Sites of Interest listing.
      * <p>Applies only to the favourites shown on the home and sitemap pages. The config
      * table is left complete so a link that is merely down can still be seen and removed.
      * <p>A site is dropped when the naming service cannot resolve it, or when the addressbook
@@ -382,7 +382,7 @@ public class HomeHelper extends HelperBase {
     }
 
     /**
-     * Builds the table of app config links.
+     * <p>Builds the table of app config links.
      *
      * @param prop property naming the apps to show
      * @param dflt the default app list
@@ -396,11 +396,11 @@ public class HomeHelper extends HelperBase {
         return renderConfig(apps);
     }
 
-    /** The separator as a string, for splitting. */
+    /** <p>The separator as a string, for splitting. */
     private static final String SS = Character.toString(S);
 
     /**
-     * Parse the config string into the set of apps to offer.
+     * <p>Parse the config string into the set of apps to offer.
      * @param ctx context used to translate app names and descriptions
      * @param config the configuration, four S-separated fields per app
      * @return collection of apps
@@ -419,7 +419,7 @@ public class HomeHelper extends HelperBase {
     }
 
     /**
-     * Config string.
+     * <p>Config string.
      * @param config the config string
      * @return collection of search apps
      */
@@ -435,7 +435,7 @@ public class HomeHelper extends HelperBase {
     }
 
     /**
-     * Write the app list back out to the named property.
+     * <p>Write the app list back out to the named property.
      * @param ctx context whose property store receives the value
      * @param prop the property name
      * @param apps the apps to save
@@ -453,7 +453,7 @@ public class HomeHelper extends HelperBase {
     }
 
     /**
-     * Renders one app's icon and links.
+     * <p>Renders one app's icon and links.
      *
      * @param apps the apps to render
      * @return the markup for the apps
@@ -523,7 +523,7 @@ public class HomeHelper extends HelperBase {
         }
 
     /**
-     * Renders one app's config link.
+     * <p>Renders one app's config link.
      *
      * @param apps the apps to render
      * @return the markup for the links
@@ -569,13 +569,13 @@ public class HomeHelper extends HelperBase {
         return buf.toString();
     }
 
-    /** Case-insensitive, and independent of the JVM's default locale. */
+    /** <p>Case-insensitive, and independent of the JVM's default locale. */
     static class AppComparator implements Comparator<App>, Serializable {
-        /** Orders the console's apps. */
+        /** <p>Orders the console's apps. */
         AppComparator() {}
 
         /**
-         * Order apps by name, ignoring case and the current locale. The fold is
+         * <p>Order apps by name, ignoring case and the current locale. The fold is
          * ROOT deliberately: under tr and az an ASCII 'I' folds to a dotless ı,
          * which would sort an app name differently on two otherwise identical
          * routers.

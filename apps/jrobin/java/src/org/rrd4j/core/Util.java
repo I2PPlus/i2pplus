@@ -33,30 +33,30 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
 /**
- * Class defines various utility functions used in Rrd4j.
+ * <p>Class defines various utility functions used in Rrd4j.
  *
  */
 public class Util {
 
-    /** Constant <code>MAX_LONG=Long.MAX_VALUE</code> */
+    /** <p>Constant <code>MAX_LONG=Long.MAX_VALUE</code> */
     public static final long MAX_LONG = Long.MAX_VALUE;
 
-    /** Constant <code>MIN_LONG=-Long.MAX_VALUE</code> */
+    /** <p>Constant <code>MIN_LONG=-Long.MAX_VALUE</code> */
     public static final long MIN_LONG = -Long.MAX_VALUE;
 
-    /** Constant <code>MAX_DOUBLE=Double.MAX_VALUE</code> */
+    /** <p>Constant <code>MAX_DOUBLE=Double.MAX_VALUE</code> */
     public static final double MAX_DOUBLE = Double.MAX_VALUE;
 
-    /** Constant <code>MIN_DOUBLE=-Double.MAX_VALUE</code> */
+    /** <p>Constant <code>MIN_DOUBLE=-Double.MAX_VALUE</code> */
     public static final double MIN_DOUBLE = -Double.MAX_VALUE;
 
-    /** DecimalFormat pattern giving the RRDTool-like "+1.234567E+02" rendering */
+    /** <p>DecimalFormat pattern giving the RRDTool-like "+1.234567E+02" rendering */
     static final String PATTERN = "0.0000000000E00";
 
-    /** Name of the directory created under the user home for demo graphs */
+    /** <p>Name of the directory created under the user home for demo graphs */
     static final String RRD4J_DIR = "rrd4j-demo";
 
-    /** Per-thread {@link NumberFormat} applying {@link #PATTERN} and a leading '+' for positives */
+    /** <p>Per-thread {@link NumberFormat} applying {@link #PATTERN} and a leading '+' for positives */
     static final ThreadLocal<NumberFormat> df =
             ThreadLocal.withInitial(
                     () -> {
@@ -67,15 +67,15 @@ public class Util {
                         return ldf;
                     });
 
-    /** Matches a sprintf-style placeholder in a format string. */
+    /** <p>Matches a sprintf-style placeholder in a format string. */
     private static final Pattern SPRINTF_PATTERN =
             Pattern.compile("([^%]|^)%([^a-zA-Z%]*)l(f|g|e)");
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private Util() {}
 
     /**
-     * Converts an array of long primitives to an array of doubles.
+     * <p>Converts an array of long primitives to an array of doubles.
      *
      * @param array input array of long values.
      * @return Same array but with all values as double.
@@ -87,6 +87,7 @@ public class Util {
     }
 
     /**
+     * <p>
      * Returns current timestamp in seconds (without milliseconds). Returned timestamp is obtained
      * with the following expression:
      *
@@ -99,7 +100,7 @@ public class Util {
     }
 
     /**
-     * Just an alias for {@link #getTime} method.
+     * <p>Just an alias for {@link #getTime} method.
      *
      * @return Current timestamp (without milliseconds)
      */
@@ -108,6 +109,7 @@ public class Util {
     }
 
     /**
+     * <p>
      * Rounds the given timestamp to the nearest whole &quot;step&quot;. Rounded value is obtained
      * from the following expression:
      *
@@ -122,6 +124,7 @@ public class Util {
     }
 
     /**
+     * <p>
      * Returns the greater of two double values, but treats NaN as the smallest possible value. Note
      * that <code>Math.max()</code> behaves differently for NaN arguments.
      *
@@ -134,6 +137,7 @@ public class Util {
     }
 
     /**
+     * <p>
      * Returns the smaller of two double values, but treats NaN as the greatest possible value. Note
      * that <code>Math.min()</code> behaves differently for NaN arguments.
      *
@@ -146,7 +150,7 @@ public class Util {
     }
 
     /**
-     * Calculates sum of two doubles, but treats NaNs as zeros.
+     * <p>Calculates sum of two doubles, but treats NaNs as zeros.
      *
      * @param x First double
      * @param y Second double
@@ -157,7 +161,7 @@ public class Util {
     }
 
     /**
-     * Formats a double value as a string.
+     * <p>Formats a double value as a string.
      *
      * @param x value to format
      * @param nanString string to use for NaN values
@@ -175,7 +179,7 @@ public class Util {
     }
 
     /**
-     * Formats a double value as a string with default NaN string.
+     * <p>Formats a double value as a string with default NaN string.
      *
      * @param x value to format
      * @param forceExponents whether to force exponential notation
@@ -186,7 +190,7 @@ public class Util {
     }
 
     /**
-     * Formats double as a string using exponential notation (RRDTool like). Used for debugging
+     * <p>Formats double as a string using exponential notation (RRDTool like). Used for debugging
      * through the project.
      *
      * @param x value to be formatted
@@ -197,6 +201,7 @@ public class Util {
     }
 
     /**
+     * <p>
      * Returns <code>Date</code> object for the given timestamp (in seconds, without milliseconds)
      *
      * @param timestamp Timestamp in seconds.
@@ -207,7 +212,7 @@ public class Util {
     }
 
     /**
-     * Returns <code>Calendar</code> object for the given timestamp (in seconds, without
+     * <p>Returns <code>Calendar</code> object for the given timestamp (in seconds, without
      * milliseconds)
      *
      * @param timestamp Timestamp in seconds.
@@ -220,7 +225,7 @@ public class Util {
     }
 
     /**
-     * Returns <code>Calendar</code> object for the given Date object
+     * <p>Returns <code>Calendar</code> object for the given Date object
      *
      * @param date instant to build the calendar from, in the default time zone
      * @return Corresponding Calendar object.
@@ -232,7 +237,7 @@ public class Util {
     }
 
     /**
-     * Returns timestamp (unix epoch) for the given Date object
+     * <p>Returns timestamp (unix epoch) for the given Date object
      *
      * @param date instant to build the calendar from, in the default time zone
      * @return Corresponding timestamp (without milliseconds)
@@ -243,7 +248,7 @@ public class Util {
     }
 
     /**
-     * Returns timestamp (unix epoch) for the given Calendar object
+     * <p>Returns timestamp (unix epoch) for the given Calendar object
      *
      * @param gc Calendar object
      * @return Corresponding timestamp (without milliseconds)
@@ -253,7 +258,7 @@ public class Util {
     }
 
     /**
-     * Returns timestamp (unix epoch) for the given year, month, day, hour and minute.
+     * <p>Returns timestamp (unix epoch) for the given year, month, day, hour and minute.
      *
      * <p>The date is resolved in the current time zone
      *
@@ -272,7 +277,7 @@ public class Util {
     }
 
     /**
-     * Returns timestamp (unix epoch) for the given year, month and day.
+     * <p>Returns timestamp (unix epoch) for the given year, month and day.
      *
      * <p>The date is resolved in the current time zone
      *
@@ -286,7 +291,7 @@ public class Util {
     }
 
     /**
-     * Parses at-style time specification and returns the corresponding timestamp. For example:
+     * <p>Parses at-style time specification and returns the corresponding timestamp. For example:
      *
      * <pre>
      * long t = Util.getTimestamp("now-1d");
@@ -302,7 +307,7 @@ public class Util {
     }
 
     /**
-     * Parses two related at-style time specifications and returns corresponding timestamps. For
+     * <p>Parses two related at-style time specifications and returns corresponding timestamps. For
      * example:
      *
      * <pre>
@@ -323,6 +328,7 @@ public class Util {
     }
 
     /**
+     * <p>
      * Parses input string as a double value. If the value cannot be parsed, Double.NaN is returned
      * (NumberFormatException is never thrown).
      *
@@ -340,7 +346,7 @@ public class Util {
     }
 
     /**
-     * Checks if a string can be parsed as double.
+     * <p>Checks if a string can be parsed as double.
      *
      * @param s Input string
      * @return <code>true</code> if the string can be parsed as double, <code>false</code> otherwise
@@ -355,7 +361,7 @@ public class Util {
     }
 
     /**
-     * Parses input string as a boolean value. The parser is case insensitive.
+     * <p>Parses input string as a boolean value. The parser is case insensitive.
      *
      * @param valueStr String representing boolean value
      * @return <code>true</code>, if valueStr equals to 'true', 'on', 'yes', 'y' or '1'; <code>false
@@ -371,7 +377,7 @@ public class Util {
     }
 
     /**
-     * Parses input string as color. The color string should be of the form #RRGGBB (no alpha
+     * <p>Parses input string as color. The color string should be of the form #RRGGBB (no alpha
      * specified, opaque color) or #RRGGBBAA (alpa specified, transparent colors). Leading character
      * '#' is optional.
      *
@@ -400,7 +406,7 @@ public class Util {
     }
 
     /**
-     * Returns file system separator string.
+     * <p>Returns file system separator string.
      *
      * @return File system separator ("/" on Unix, "\" on Windows)
      */
@@ -409,7 +415,7 @@ public class Util {
     }
 
     /**
-     * Returns path to user's home directory.
+     * <p>Returns path to user's home directory.
      *
      * @return Path to users home directory, with file separator appended.
      */
@@ -418,7 +424,7 @@ public class Util {
     }
 
     /**
-     * Returns path to directory used for placement of Rrd4j demo graphs and creates it if
+     * <p>Returns path to directory used for placement of Rrd4j demo graphs and creates it if
      * necessary.
      *
      * @return Path to demo directory (defaults to $HOME/rrd4j/) if directory exists or was
@@ -440,7 +446,7 @@ public class Util {
     }
 
     /**
-     * Returns full path to the file stored in the demo directory of Rrd4j
+     * <p>Returns full path to the file stored in the demo directory of Rrd4j
      *
      * @param filename Partial path to the file stored in the demo directory of Rrd4j (just name and
      *                 extension, without parent directories)
@@ -455,7 +461,7 @@ public class Util {
         }
     }
     /**
-     * Tells whether two paths denote the same existing file, resolving symbolic links
+     * <p>Tells whether two paths denote the same existing file, resolving symbolic links
      *
      * @param pathname1 first file path, absolute or relative
      * @param pathname2 second file path, absolute or relative
@@ -478,7 +484,7 @@ public class Util {
     }
 
     /**
-     * Looks up in <code>rrd2</code> the datasource sharing the name of datasource
+     * <p>Looks up in <code>rrd2</code> the datasource sharing the name of datasource
      * <code>dsIndex</code> of <code>rrd1</code>
      *
      * @param rrd1 database to read the datasource name from
@@ -497,7 +503,7 @@ public class Util {
     }
 
     /**
-     * Looks up in <code>rrd2</code> the archive whose consolidation function and row count match
+     * <p>Looks up in <code>rrd2</code> the archive whose consolidation function and row count match
      * archive <code>arcIndex</code> of <code>rrd1</code>
      *
      * @param rrd1 database to read the archive properties from
@@ -518,7 +524,7 @@ public class Util {
     }
 
     /**
-     * Creates a new empty temporary file with the <code>rrd4j_</code> prefix and
+     * <p>Creates a new empty temporary file with the <code>rrd4j_</code> prefix and
      * <code>.tmp</code> suffix
      *
      * @return canonical path to the newly created file
@@ -528,11 +534,11 @@ public class Util {
         return File.createTempFile("rrd4j_", ".tmp").getCanonicalPath();
     }
 
-    /** The single date pattern {@link #getCalendar(String)} accepts and names on failure */
+    /** <p>The single date pattern {@link #getCalendar(String)} accepts and names on failure */
     static final String ISO_DATE_FORMAT = "yyyy-MM-dd HH:mm:ss"; // ISO
 
     /**
-     * Creates Calendar object from a string. The string should represent either a long integer
+     * <p>Creates Calendar object from a string. The string should represent either a long integer
      * (UNIX timestamp in seconds without milliseconds, like "1002354657") or a human readable date
      * string in the format "yyyy-MM-dd HH:mm:ss" (like "2004-02-25 12:23:45").
      *
@@ -560,16 +566,16 @@ public class Util {
         }
     }
 
-    /** Various DOM utility functions. */
+    /** <p>Various DOM utility functions. */
     public static class Xml {
         /**
-         * SingletonHelper class.
+         * <p>SingletonHelper class.
          */
 
         private static class SingletonHelper {
-            /** Holds the one Util instance, created on demand. */
+            /** <p>Holds the one Util instance, created on demand. */
             private SingletonHelper() {}
-            /** Shared factory for parsing XML. */
+            /** <p>Shared factory for parsing XML. */
             private static final DocumentBuilderFactory factory;
 
             static {
@@ -593,16 +599,16 @@ public class Util {
             }
         }
 
-        /** Handler reporting XML errors through the logging system. */
+        /** <p>Handler reporting XML errors through the logging system. */
         private static final ErrorHandler eh =
                 new ErrorHandler() {
                     /**
-                     * Rethrows a recoverable parse error rather than continuing.
+                     * <p>Rethrows a recoverable parse error rather than continuing.
                      */
                     public void error(SAXParseException exception) throws SAXException {
                         throw exception;
                     }
-                    /** Fatal error */
+                    /** <p>Fatal error */
                     public void fatalError(SAXParseException exception) throws SAXException {
                         throw exception;
                     }
@@ -611,11 +617,11 @@ public class Util {
                     }
                 };
 
-        /** Utility class, not intended for instantiation. */
+        /** <p>Utility class, not intended for instantiation. */
         private Xml() {}
 
         /**
-         * Returns every element child of the given node
+         * <p>Returns every element child of the given node
          *
          * @param parentNode node whose children are collected
          * @return element children in document order, empty if there are none
@@ -625,7 +631,7 @@ public class Util {
         }
 
         /**
-         * Returns the element children of the given node whose name matches
+         * <p>Returns the element children of the given node whose name matches
          *
          * @param parentNode node whose children are collected
          * @param childName element name to match, or <code>null</code> to accept every element
@@ -645,7 +651,7 @@ public class Util {
         }
 
         /**
-         * Returns the first element child carrying the requested name
+         * <p>Returns the first element child carrying the requested name
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -660,7 +666,7 @@ public class Util {
             throw new IllegalArgumentException("XML Error, no such child: " + childName);
         }
         /**
-         * Checks whether the given node has an element child of the requested name
+         * <p>Checks whether the given node has an element child of the requested name
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -672,7 +678,7 @@ public class Util {
         }
 
         /**
-         * Returns the trimmed text of the first child element carrying the requested name
+         * <p>Returns the trimmed text of the first child element carrying the requested name
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -684,7 +690,7 @@ public class Util {
         }
 
         /**
-         * Returns the text of the first child element carrying the requested name
+         * <p>Returns the text of the first child element carrying the requested name
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -704,7 +710,7 @@ public class Util {
         }
 
         /**
-         * Returns the trimmed text of the node's first child
+         * <p>Returns the trimmed text of the node's first child
          *
          * @param node element whose child supplies the text
          * @return text of the first child, trimmed, or <code>null</code> if the node has no child
@@ -714,7 +720,7 @@ public class Util {
         }
 
         /**
-         * Returns the text of the node's first child
+         * <p>Returns the text of the node's first child
          *
          * @param node element whose child supplies the text
          * @param trimValue whether to strip leading and trailing whitespace from the text
@@ -734,7 +740,7 @@ public class Util {
         }
 
         /**
-         * Reads a child element's text as an <code>int</code>
+         * <p>Reads a child element's text as an <code>int</code>
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -748,7 +754,7 @@ public class Util {
         }
 
         /**
-         * Reads a node's text as an <code>int</code>
+         * <p>Reads a node's text as an <code>int</code>
          *
          * @param node element whose child supplies the text
          * @return the text parsed as an int, typically a row or step count
@@ -760,7 +766,7 @@ public class Util {
         }
 
         /**
-         * Reads a child element's text as a <code>long</code>
+         * <p>Reads a child element's text as a <code>long</code>
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -774,7 +780,7 @@ public class Util {
         }
 
         /**
-         * Reads a node's text as a <code>long</code>
+         * <p>Reads a node's text as a <code>long</code>
          *
          * @param node element whose child supplies the text
          * @return the text parsed as a long, typically a timestamp in seconds or a heartbeat span
@@ -786,7 +792,7 @@ public class Util {
         }
 
         /**
-         * Reads a child element's text as a <code>double</code>, yielding NaN when unparsable
+         * <p>Reads a child element's text as a <code>double</code>, yielding NaN when unparsable
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -799,7 +805,7 @@ public class Util {
         }
 
         /**
-         * Reads a node's text as a <code>double</code>, yielding NaN when unparsable
+         * <p>Reads a node's text as a <code>double</code>, yielding NaN when unparsable
          *
          * @param node element whose child supplies the text
          * @return the text parsed as a double, or NaN if it is not a valid double
@@ -810,7 +816,7 @@ public class Util {
         }
 
         /**
-         * Reads a child element's text as a boolean
+         * <p>Reads a child element's text as a boolean
          *
          * @param parentNode node whose children are searched
          * @param childName element name to match
@@ -824,7 +830,7 @@ public class Util {
         }
 
         /**
-         * Reads a node's text as a boolean
+         * <p>Reads a node's text as a boolean
          *
          * @param node element whose child supplies the text
          * @return <code>true</code> for true/on/yes/y/1 (any case), <code>false</code> for anything
@@ -836,7 +842,7 @@ public class Util {
         }
 
         /**
-         * Parses an RRD XML document and returns its root element
+         * <p>Parses an RRD XML document and returns its root element
          *
          * @param inputSource source of the XML text, for example a file or a string reader
          * @return the document element of the parsed document
@@ -855,7 +861,7 @@ public class Util {
         }
 
         /**
-         * Parses RRD XML held in a string and returns its root element
+         * <p>Parses RRD XML held in a string and returns its root element
          *
          * @param xmlString the XML text
          * @return the document element of the parsed document
@@ -867,7 +873,7 @@ public class Util {
         }
 
         /**
-         * Parses an RRD XML file, read as UTF-8, and returns its root element
+         * <p>Parses an RRD XML file, read as UTF-8, and returns its root element
          *
          * @param xmlFile file holding the XML text
          * @return the document element of the parsed document
@@ -882,11 +888,11 @@ public class Util {
         }
     }
 
-    /** When the previous lap of the timer ended. */
+    /** <p>When the previous lap of the timer ended. */
     private static long lastLap = System.currentTimeMillis();
 
     /**
-     * Function used for debugging purposes and performance bottlenecks detection. Probably of no
+     * <p>Function used for debugging purposes and performance bottlenecks detection. Probably of no
      * use for end users of Rrd4j.
      *
      * @return String representing time in seconds since last <code>getLapTime()</code> method call.
@@ -899,7 +905,7 @@ public class Util {
     }
 
     /**
-     * Returns the root directory of the Rrd4j distribution. Useful in some demo applications,
+     * <p>Returns the root directory of the Rrd4j distribution. Useful in some demo applications,
      * probably of no use anywhere else.
      *
      * <p>The function assumes that all Rrd4j .class files are placed under the &lt;root&gt;/classes
@@ -929,7 +935,7 @@ public class Util {
     }
 
     /**
-     * Compares two doubles but treats all NaNs as equal. In Java (by default) Double.NaN ==
+     * <p>Compares two doubles but treats all NaNs as equal. In Java (by default) Double.NaN ==
      * Double.NaN always returns <code>false</code>
      *
      * @param x the first value
@@ -942,7 +948,7 @@ public class Util {
     }
 
     /**
-     * Returns canonical file path for the given file path
+     * <p>Returns canonical file path for the given file path
      *
      * @param path Absolute or relative file path
      * @return Canonical file path
@@ -953,7 +959,7 @@ public class Util {
     }
 
     /**
-     * Returns last modification time for the given file.
+     * <p>Returns last modification time for the given file.
      *
      * @param file File object representing file on the disk
      * @return Last modification time in seconds (without milliseconds)
@@ -970,7 +976,7 @@ public class Util {
     }
 
     /**
-     * Returns last modification time for the given file.
+     * <p>Returns last modification time for the given file.
      *
      * @param file File object representing file on the disk
      * @return Last modification time in seconds (without milliseconds)
@@ -981,7 +987,7 @@ public class Util {
     }
 
     /**
-     * Checks if the file with the given file name exists
+     * <p>Checks if the file with the given file name exists
      *
      * @param filename File name
      * @return <code>true</code> if file exists, <code>false</code> otherwise
@@ -991,7 +997,7 @@ public class Util {
     }
 
     /**
-     * Finds max value for an array of doubles (NaNs are ignored). If all values in the array are
+     * <p>Finds max value for an array of doubles (NaNs are ignored). If all values in the array are
      * NaNs, NaN is returned.
      *
      * @param values Array of double values
@@ -1006,7 +1012,7 @@ public class Util {
     }
 
     /**
-     * Finds min value for an array of doubles (NaNs are ignored). If all values in the array are
+     * <p>Finds min value for an array of doubles (NaNs are ignored). If all values in the array are
      * NaNs, NaN is returned.
      *
      * @param values Array of double values
@@ -1021,7 +1027,7 @@ public class Util {
     }
 
     /**
-     * Equivalent of the C-style sprintf function.
+     * <p>Equivalent of the C-style sprintf function.
      *
      * @param l a {@link java.util.Locale} object.
      * @param format Format string

@@ -3,7 +3,7 @@ package edu.internet2.ndt;
 import com.vuze.plugins.mlab.tools.ndt.swingemu.*;
 
 /**
- * Utility class that creates a new "Frame" with a window closing functionality.
+ * <p>Utility class that creates a new "Frame" with a window closing functionality.
  * This Class is used to provide a base "frame" for the Statistics, Details and
  * Options windows.
  *
@@ -13,7 +13,7 @@ import com.vuze.plugins.mlab.tools.ndt.swingemu.*;
  */
 public class NewFrame extends JFrame {
     /**
-     * Creates a new frame with the specified parent applet.
+     * <p>Creates a new frame with the specified parent applet.
      *
      * @param parent the parent JApplet
      */

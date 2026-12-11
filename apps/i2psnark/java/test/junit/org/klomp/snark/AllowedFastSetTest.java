@@ -9,7 +9,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Tests for the BEP 6 allowed-fast set generation in
+ * <p>Tests for the BEP 6 allowed-fast set generation in
  * {@link PeerState#generateAllowedFastSet}: determinism, bounds, small-torrent
  * termination (the modular loop cannot reach ten distinct indices when the
  * torrent has fewer pieces), and symmetry between the sending side's
@@ -20,7 +20,7 @@ import org.junit.Test;
 public class AllowedFastSetTest {
 
     /**
-     * 32-byte destination hash stand-in with every byte set to the given value.
+     * <p>32-byte destination hash stand-in with every byte set to the given value.
      *
      * @param val the byte value written into all 32 bytes
      * @return the 32-byte stand-in hash, every byte set to val

@@ -7,7 +7,7 @@ import static org.mockito.Mockito.mock;
 import org.junit.Test;
 
 /**
- * Tests the counter and ordering logic of {@link MuxedPQSKM}, including the
+ * <p>Tests the counter and ordering logic of {@link MuxedPQSKM}, including the
  * ratio-log checkpoint fix: failures must not advance the counters (the old
  * condition matched total == 0 on every failure and flooded the log), and
  * preferRatchet() must adapt to the reported success mix.
@@ -21,7 +21,7 @@ public class MuxedPQSKMTest {
         return new MuxedPQSKM(mock(RatchetSKM.class), mock(RatchetSKM.class));
     }
 
-    /** Failures do not change counters, so ordering stays at the default. */
+    /** <p>Failures do not change counters, so ordering stays at the default. */
     @Test
     public void testFailuresDoNotAdvanceCounters() {
         MuxedPQSKM m = muxed();
@@ -33,7 +33,7 @@ public class MuxedPQSKMTest {
         assertTrue(m.preferRatchet());
     }
 
-    /** PQ successes flip the ordering to PQ-first. */
+    /** <p>PQ successes flip the ordering to PQ-first. */
     @Test
     public void testPQSuccessesAffectOrdering() {
         MuxedPQSKM m = muxed();
@@ -43,7 +43,7 @@ public class MuxedPQSKMTest {
         assertFalse(m.preferRatchet());
     }
 
-    /** The 25th success hits the log checkpoint without throwing. */
+    /** <p>The 25th success hits the log checkpoint without throwing. */
     @Test
     public void testCheckpointDoesNotThrow() {
         MuxedPQSKM m = muxed();
@@ -54,7 +54,7 @@ public class MuxedPQSKMTest {
             m.reportDecryptResult(i % 2 == 0, false);
     }
 
-    /** Both sides above threshold past the restart point zeroes counters. */
+    /** <p>Both sides above threshold past the restart point zeroes counters. */
     @Test
     public void testCounterRestart() {
         MuxedPQSKM m = muxed();

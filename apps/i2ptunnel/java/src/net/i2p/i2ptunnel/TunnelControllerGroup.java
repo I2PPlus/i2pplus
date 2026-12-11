@@ -39,65 +39,65 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Coordinates tunnel groups within the JVM, managing configuration persistence.
+ * <p>Coordinates tunnel groups within the JVM, managing configuration persistence.
  * <p>
  * Loads and stores tunnel configurations to disk, builds new tunnels on request.
  * Entry point from {@code clients.config}.
  */
 public class TunnelControllerGroup implements ClientApp {
-    /** Logger for the tunnel controllers. */
+    /** <p>Logger for the tunnel controllers. */
     private final Log _log;
-    /** Current state of the tunnel apps. */
+    /** <p>Current state of the tunnel apps. */
     private volatile ClientAppState _state;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The manager that starts the apps. */
+    /** <p>The manager that starts the apps. */
     private final ClientAppManager _mgr;
-    /** The single instance of the group. */
+    /** <p>The single instance of the group. */
     private static volatile TunnelControllerGroup instance;
-    /** Default config file name. */
+    /** <p>Default config file name. */
     static final String DEFAULT_CONFIG_FILE = "i2ptunnel.config";
-    /** Config directory for split config files. */
+    /** <p>Config directory for split config files. */
     private static final String CONFIG_DIR = "i2ptunnel.config.d";
-    /** Config key prefix. */
+    /** <p>Config key prefix. */
     private static final String PREFIX = "tunnel.";
 
-    /** The client and server controllers. */
+    /** <p>The client and server controllers. */
     private final List<TunnelController> _controllers;
-    /** Lock for the controller list. */
+    /** <p>Lock for the controller list. */
     private final ReadWriteLock _controllersLock;
-    /** True once the configs were read. Volatile: read unsynchronized by delayed-startup helpers. */
+    /** <p>True once the configs were read. Volatile: read unsynchronized by delayed-startup helpers. */
     private volatile boolean _controllersLoaded;
-    /** File holding the tunnel definitions. */
+    /** <p>File holding the tunnel definitions. */
     private final String _configFile;
-    /** Directory of the per-tunnel configs. */
+    /** <p>Directory of the per-tunnel configs. */
     private final String _configDirectory;
 
-    /** Service name for ClientApp registration. */
+    /** <p>Service name for ClientApp registration. */
     private static final String REGISTERED_NAME = "i2ptunnel";
 
     /**
-     * Flag to indicate if delayed server tunnel shutdown is in progress.
+     * <p>Flag to indicate if delayed server tunnel shutdown is in progress.
      * Set by {@link #shutdownDelayedServers()} and checked by GracefulShutdown.
      * @since 0.9.68+
      */
     private static volatile boolean delayedShutdownInProgress = false;
 
     /**
-     * Timestamp when delayed shutdown started, used to calculate remaining wait time.
+     * <p>Timestamp when delayed shutdown started, used to calculate remaining wait time.
      * @since 0.9.68+
      */
     private static volatile long delayedShutdownStartTime = 0;
 
     /**
-     * Flag to signal that delayed shutdown should be cancelled.
+     * <p>Flag to signal that delayed shutdown should be cancelled.
      * Set by {@link #cancelDelayedShutdown()} and checked by shutdown tasks.
      * @since 0.9.68+
      */
     private static volatile boolean cancelDelayedShutdown = false;
 
     /**
-     * Executor service for delayed shutdown tasks, used for cancellation.
+     * <p>Executor service for delayed shutdown tasks, used for cancellation.
      * Volatile: it is assigned on the worker thread
      * {@link #prepareGracefulShutdown()} starts, and read by
      * {@link #cancelDelayedShutdown()} on the caller's, which is not inside the
@@ -106,50 +106,50 @@ public class TunnelControllerGroup implements ClientApp {
      */
     private volatile ExecutorService _delayedShutdownExecutor;
 
-    /** Session ownership map for preventing premature session close. */
+    /** <p>Session ownership map for preventing premature session close. */
     private final Map<I2PSession, Set<TunnelController>> _sessions;
 
     /**
-     * Pool of socket handlers for all clients; volatile so the per-tunnel and
+     * <p>Pool of socket handlers for all clients; volatile so the per-tunnel and
      * per-request read path ({@link #getClientExecutor}) never takes
      * {@link #_executorLock} in steady state. Mutation (create/resize/kill)
      * stays under the lock.
      * @since 0.9.71+
      */
     private volatile ThreadPoolExecutor _executor;
-    /** Client handler threads created. */
+    /** <p>Client handler threads created. */
     private static final AtomicLong _executorThreadCount = new AtomicLong();
-    /** Lock for the client thread pool. */
+    /** <p>Lock for the client thread pool. */
     private final Object _executorLock = new Object();
-    /** How long to wait before dropping an idle thread. */
+    /** <p>How long to wait before dropping an idle thread. */
     private static final long HANDLER_KEEPALIVE_MS = (long) 30*1000;
 
     /**
-     * Private handler pools for server tunnels, keyed by the server instance.
+     * <p>Private handler pools for server tunnels, keyed by the server instance.
      * Each server tunnel owns its pool so a saturated destination (its threads
      * and its queue full) rejects only ITS excess connections; a flood on one
      * port can no longer consume threads that other ports need.
      * @since 0.9.71+
      */
     private final ConcurrentHashMap<I2PTunnelServer, ServerHandler> _serverHandlers = new ConcurrentHashMap<>(4);
-    /** Server handler threads created. */
+    /** <p>Server handler threads created. */
     private static final AtomicLong _serverExecutorThreadCount = new AtomicLong();
-    /** Lock for the server thread pool. */
+    /** <p>Lock for the server thread pool. */
     private final Object _serverExecutorLock = new Object();
-    /** True once the server pool stats are registered. */
+    /** <p>True once the server pool stats are registered. */
     private boolean _serverHandlerStatsRegistered;
-    /** Server handler idle keepalive. */
+    /** <p>Server handler idle keepalive. */
     private static final long SERVER_KEEPALIVE_MS = (long) 30*1000;
 
-    /** Heap-safety ceiling on summed server handler threads (Tuner param, heap-clamped in the Tuner). */
+    /** <p>Heap-safety ceiling on summed server handler threads (Tuner param, heap-clamped in the Tuner). */
     static final int SERVER_HANDLER_MAX_THREADS = 16384;
-    /** Per-tunnel server-handler cap ceiling (Tuner per-tunnel param max). */
+    /** <p>Per-tunnel server-handler cap ceiling (Tuner per-tunnel param max). */
     static final int SERVER_HANDLER_PER_TUNNEL_MAX = 4096;
-    /** Absolute floor for a live server tunnel's handler pool. */
+    /** <p>Absolute floor for a live server tunnel's handler pool. */
     static final int SERVER_HANDLER_FLOOR = 4;
 
     /**
-     * Worker threads kept for a server tunnel that is currently serving
+     * <p>Worker threads kept for a server tunnel that is currently serving
      * nothing. Deliberately 1, not {@link #SERVER_HANDLER_FLOOR}: a fixed
      * floor is charged against every open server tunnel before any demand
      * weighting is applied, so on a router with many eepsites it consumed
@@ -161,7 +161,7 @@ public class TunnelControllerGroup implements ClientApp {
     static final int SERVER_HANDLER_IDLE = 1;
 
     /**
-     * Extra threads a saturated pool is granted beyond its current load, so a
+     * <p>Extra threads a saturated pool is granted beyond its current load, so a
      * pool that is exactly full can still accept the connection that is being
      * admitted right now instead of rejecting it and then growing.
      * @since 0.9.71+
@@ -169,7 +169,7 @@ public class TunnelControllerGroup implements ClientApp {
     static final int SERVER_HANDLER_HEADROOM = 1;
 
     /**
-     * Private runner pools for client and server tunnels, keyed by tunnel
+     * <p>Private runner pools for client and server tunnels, keyed by tunnel
      * identity (I2PTunnel or I2PTunnelServer). Each pool is a share of the
      * global clientRunnerMax budget so a saturated dest/tunnel cannot consume
      * every runner thread. Rejection is per-tunnel (AbortPolicy after the
@@ -177,16 +177,16 @@ public class TunnelControllerGroup implements ClientApp {
      * @since 0.9.71+
      */
     private final ConcurrentHashMap<Object, RunnerHandler> _runnerPools = new ConcurrentHashMap<>(8);
-    /** Runner threads created. */
+    /** <p>Runner threads created. */
     private static final AtomicLong _runnerPoolThreadCount = new AtomicLong();
-    /** Lock for the runner thread pool. */
+    /** <p>Lock for the runner thread pool. */
     private final Object _runnerPoolLock = new Object();
-    /** True once the runner pool stats are registered. */
+    /** <p>True once the runner pool stats are registered. */
     private boolean _runnerPoolStatsRegistered;
-    /** Absolute floor for a live tunnel's runner pool (shares of clientRunnerMax). */
+    /** <p>Absolute floor for a live tunnel's runner pool (shares of clientRunnerMax). */
     static final int RUNNER_POOL_FLOOR = 4;
     /**
-     * Micro-burst absorption: tasks wait here when every worker is busy before
+     * <p>Micro-burst absorption: tasks wait here when every worker is busy before
      * AbortPolicy. Small enough that a stuck flood still rejects promptly
      * (and sheds with a real HTTP page), large enough to cover a browser's
      * parallel open (typically ~6) plus a short spike.
@@ -194,22 +194,22 @@ public class TunnelControllerGroup implements ClientApp {
      */
     static final int RUNNER_BURST_QUEUE = 64;
 
-    /** Tuned by Tuner: heap-safety ceiling on summed server handler threads across all server tunnels. */
+    /** <p>Tuned by Tuner: heap-safety ceiling on summed server handler threads across all server tunnels. */
     private static volatile int serverHandlerThreads = Math.max(SystemVersion.getCores() * 4, 16);
-    /** Tuned by Tuner. */
+    /** <p>Tuned by Tuner. */
     private static volatile int clientRunnerMax = 1024;
-    /** Tuned by Tuner: how many inbound connections may wait in the server handler queue. */
+    /** <p>Tuned by Tuner: how many inbound connections may wait in the server handler queue. */
     private static volatile int serverBacklogQueueCapacity = 2048;
 
     /**
-     * The number of server handler threads available in total across all server
+     * <p>The number of server handler threads available in total across all server
      * tunnels: the heap-safety ceiling for the per-tunnel handler pools.
      * @return the global server handler thread budget
      * @since 0.9.71+
      */
     public static int getServerHandlerThreads() { return serverHandlerThreads; }
     /**
-     * Clamp and set the heap-safety ceiling on summed server handler threads,
+     * <p>Clamp and set the heap-safety ceiling on summed server handler threads,
      * 2 to {@value #SERVER_HANDLER_MAX_THREADS}. This is not a budget the pools
      * divide: each pool is sized from its own inbound demand by
      * {@link #serverThreadsForDemand} and capped by its per-tunnel ceiling
@@ -229,14 +229,14 @@ public class TunnelControllerGroup implements ClientApp {
         if (g != null) {g.rebalanceAll();}
     }
     /**
-     * The maximum number of connections that may wait in the server handler
+     * <p>The maximum number of connections that may wait in the server handler
      * bounded queue before overflow rejection ({@link java.util.concurrent.ThreadPoolExecutor.AbortPolicy}).
      * @return the queue capacity
      * @since 0.9.71+
      */
     public static int getServerBacklogQueueCapacity() { return serverBacklogQueueCapacity; }
     /**
-     * Clamp and set the server handler queue capacity, 16 to 65536.
+     * <p>Clamp and set the server handler queue capacity, 16 to 65536.
      * The Tuner I2PTunnelServerBacklogParam stays within this same range.
      * @param val the desired capacity
      * @since 0.9.71+
@@ -246,7 +246,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * I/O transfer pool size for Server→Client data forwarding.
+     * <p>I/O transfer pool size for Server→Client data forwarding.
      * Delegates to {@link I2PTunnelHTTPServer}.
      *
      * @return the current I/O transfer thread count
@@ -254,7 +254,7 @@ public class TunnelControllerGroup implements ClientApp {
      */
     public static int getIOTransferThreads() { return I2PTunnelHTTPServer.getIOTransferThreads(); }
     /**
-     * Set the I/O transfer pool size (clamped to [2, 64]).
+     * <p>Set the I/O transfer pool size (clamped to [2, 64]).
      *
      * @param val desired pool size
      * @since 0.9.71+
@@ -262,7 +262,7 @@ public class TunnelControllerGroup implements ClientApp {
     public static void setIOTransferThreads(int val) { I2PTunnelHTTPServer.setIOTransferThreads(val); }
 
     /**
-     * Active thread count in the I/O transfer pool (live saturation signal).
+     * <p>Active thread count in the I/O transfer pool (live saturation signal).
      *
      * @return active threads, or 0 if pool not yet created
      * @since 0.9.71+
@@ -270,7 +270,7 @@ public class TunnelControllerGroup implements ClientApp {
     public static int getIOTransferActiveCount() { return I2PTunnelHTTPServer.getIOTransferActiveCount(); }
 
     /**
-     * The busiest per-tunnel I/O transfer pool's utilization: its active plus
+     * <p>The busiest per-tunnel I/O transfer pool's utilization: its active plus
      * queued transfers divided by its present maximum, as a rate that may exceed
      * 1.0 when the queue backs up past the pool's ceiling. Delegates to
      * {@link I2PTunnelHTTPServer}.
@@ -286,7 +286,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Threads committed to body transfers across every live per-tunnel I/O pool
+     * <p>Threads committed to body transfers across every live per-tunnel I/O pool
      * — the sum of the pools' maxima, not the budget the router is willing to
      * spend. The tuner grows the budget when demand presses against this, so
      * the elastic per-pool growth in {@code growIOExecutorForDemand} has room
@@ -300,7 +300,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Live per-tunnel I/O pool count, i.e. the number of server tunnels
+     * <p>Live per-tunnel I/O pool count, i.e. the number of server tunnels
      * currently transferring bodies. The tuner floors the global budget at this
      * number so every live tunnel is guaranteed its one reserved worker no
      * matter how far the shrink policy runs the budget down.
@@ -313,14 +313,14 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * I/O stall timeout in ms for Server→Client transfers.
+     * <p>I/O stall timeout in ms for Server→Client transfers.
      *
      * @return the current stall timeout
      * @since 0.9.71+
      */
     public static long getIOStallTimeoutMs() { return I2PTunnelHTTPServer.getIOStallTimeoutMs(); }
     /**
-     * Set the I/O stall timeout in ms (clamped to [5000, 300000]).
+     * <p>Set the I/O stall timeout in ms (clamped to [5000, 300000]).
      *
      * @param val desired timeout in ms
      * @since 0.9.71+
@@ -328,7 +328,7 @@ public class TunnelControllerGroup implements ClientApp {
     public static void setIOStallTimeoutMs(long val) { I2PTunnelHTTPServer.setIOStallTimeoutMs(val); }
 
     /**
-     * Total stall events detected since router start (monotonically increasing).
+     * <p>Total stall events detected since router start (monotonically increasing).
      * Used by the Tuner as a real-time signal for stall timeout adjustment.
      *
      * @return total stall event count
@@ -337,7 +337,7 @@ public class TunnelControllerGroup implements ClientApp {
     public static long getStallEventCount() { return I2PTunnelHTTPServer.getStallEventCount(); }
 
     /**
-     * Live aggregate queue depth across all server tunnel executor pools.
+     * <p>Live aggregate queue depth across all server tunnel executor pools.
      * Reads directly from each {@link ThreadPoolExecutor#getQueue}'s {@code size},
      * bypassing the Rate-averaged stat for instant saturation detection.
      *
@@ -358,7 +358,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Live aggregate active thread count across all server tunnel executor pools.
+     * <p>Live aggregate active thread count across all server tunnel executor pools.
      * Reads directly from each {@link ThreadPoolExecutor#getActiveCount},
      * bypassing the Rate-averaged stat for instant saturation detection.
      *
@@ -379,7 +379,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Live aggregate max pool size across all server tunnel executor pools.
+     * <p>Live aggregate max pool size across all server tunnel executor pools.
      * The sum of each pool's {@link ThreadPoolExecutor#getMaximumPoolSize},
      * representing total handler capacity.
      *
@@ -400,7 +400,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * How many server tunnels currently own a private handler pool. The Tuner
+     * <p>How many server tunnels currently own a private handler pool. The Tuner
      * divides the summed handler-thread budget across this count to get the
      * ceiling any one tunnel's pool may reach - see
      * {@code Tuner.perTunnelThreadCap}.
@@ -413,12 +413,12 @@ public class TunnelControllerGroup implements ClientApp {
         return g == null ? 0 : g._serverHandlers.size();
     }
 
-    /** Tuned by Tuner: default per-tunnel ceiling on server handler threads. */
+    /** <p>Tuned by Tuner: default per-tunnel ceiling on server handler threads. */
     private static volatile int serverThreadsPerTunnel =
         Math.max(64, Math.min(SERVER_HANDLER_PER_TUNNEL_MAX, SystemVersion.getCores() * 16));
 
     /**
-     * The default per-tunnel ceiling on server handler threads (the private
+     * <p>The default per-tunnel ceiling on server handler threads (the private
      * handler-pool size for a server tunnel that does not set an explicit
      * {@code i2ptunnel.server.threads} override). The pool for any server
      * tunnel is at most this many threads, bounded in total by the global
@@ -428,7 +428,7 @@ public class TunnelControllerGroup implements ClientApp {
      */
     public static int getServerThreadsPerTunnel() { return serverThreadsPerTunnel; }
     /**
-     * Clamp and set the default per-tunnel ceiling on server handler threads,
+     * <p>Clamp and set the default per-tunnel ceiling on server handler threads,
      * 2 to {@value #SERVER_HANDLER_PER_TUNNEL_MAX}. The Tuner
      * {@code I2PTunnelServerThreadsParam} stays within this range.
      * @param val the desired default per-tunnel cap
@@ -440,14 +440,14 @@ public class TunnelControllerGroup implements ClientApp {
         if (g != null) {g.rebalanceAll();}
     }
     /**
-     * The maximum number of concurrent client connections.
+     * <p>The maximum number of concurrent client connections.
      * @return the client runner max
      */
     public static int getClientRunnerMax() { return clientRunnerMax; }
-    /** Ceiling for the concurrent client worker pool. */
+    /** <p>Ceiling for the concurrent client worker pool. */
     private static final int CLIENT_RUNNER_MAX_MAX = 16384;
     /**
-     * Clamp and set the maximum concurrent client connections, 4 to 16384.
+     * <p>Clamp and set the maximum concurrent client connections, 4 to 16384.
      * The Tuner I2PTunnelClientRunnerMaxParam stays within this same range.
      * <p>Enforces a one-way invariant against the Tuner-managed admission gate
      * ({@link #clientDefaultMaxConnections}): the worker pool may never be shrunk
@@ -469,13 +469,13 @@ public class TunnelControllerGroup implements ClientApp {
         if (g != null) {g.rebalanceAllRunnerPools();}
     }
 
-    /** Low clamp for the Tuner-managed default client cap. */
+    /** <p>Low clamp for the Tuner-managed default client cap. */
     private static final int CLIENT_MAX_CONNECTIONS_MIN = 256;
-    /** High clamp for the Tuner-managed default client cap. */
+    /** <p>High clamp for the Tuner-managed default client cap. */
     private static final int CLIENT_MAX_CONNECTIONS_MAX = 16384;
 
     /**
-     * The Tuner-managed default concurrent-connection cap for client tunnels that
+     * <p>The Tuner-managed default concurrent-connection cap for client tunnels that
      * do not configure an explicit {@value I2PTunnelClientBase#PROP_MAX_CONNECTIONS}
      * override. Kept separate from {@link #clientRunnerMax} (the shared HTTP proxy
      * executor ceiling) because that cap bounds the worker pool, whereas this cap
@@ -490,13 +490,13 @@ public class TunnelControllerGroup implements ClientApp {
     private static volatile int clientDefaultMaxConnections = I2PTunnelClientBase.DEFAULT_MAX_CONNECTIONS;
 
     /**
-     * The Tuner-managed default concurrent-connection cap for unset client tunnels.
+     * <p>The Tuner-managed default concurrent-connection cap for unset client tunnels.
      * @return the default caps, 256 to 16384
      * @since 0.9.71+
      */
     public static int getClientDefaultMaxConnections() { return clientDefaultMaxConnections; }
     /**
-     * Clamp and set the Tuner-managed default concurrent-connection cap, 256 to 16384.
+     * <p>Clamp and set the Tuner-managed default concurrent-connection cap, 256 to 16384.
      * The Tuner {@code I2PTunnelClientMaxConnectionsParam} stays within this range.
      * @param val the desired default cap
      * @since 0.9.71+
@@ -507,27 +507,27 @@ public class TunnelControllerGroup implements ClientApp {
         if (g != null) {g.rebalanceAllRunnerPools();}
     }
 
-    /** Socket connect timeout in ms, tuned by Tuner. */
+    /** <p>Socket connect timeout in ms, tuned by Tuner. */
     private static volatile int socketConnectTimeout = 10000;
 
     /**
-     * The socket connect timeout in milliseconds.
+     * <p>The socket connect timeout in milliseconds.
      * @return the socket connect timeout
      */
     public static int getSocketConnectTimeout() { return socketConnectTimeout; }
     /**
-     * Clamp and set the socket connect timeout, 5000 to 120000 ms.
+     * <p>Clamp and set the socket connect timeout, 5000 to 120000 ms.
      * @param val the timeout in milliseconds
      */
     public static void setSocketConnectTimeout(int val) {
         socketConnectTimeout = Math.max(5000, Math.min(120000, val));
     }
 
-    /** Rate stat intervals. */
+    /** <p>Rate stat intervals. */
     static final long[] RATES = {60*1000L, 10*60*1000L, 60*60*1000L};
 
     /**
-     * In I2PAppContext will instantiate if necessary and always return non-null.
+     * <p>In I2PAppContext will instantiate if necessary and always return non-null.
      * As of 0.9.4, when in RouterContext, will return null
      * if the TCG has not yet been started by the router.
      * As of 0.9.41, that's true for Android as well.
@@ -553,7 +553,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * In I2PAppContext will instantiate if necessary and always return non-null.
+     * <p>In I2PAppContext will instantiate if necessary and always return non-null.
      * When in RouterContext, will return null (except in Android)
      * if the TCG has not yet been started by the router.
      * In Android, if the old instance uses a stale context, it will replace it.
@@ -585,7 +585,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Instantiation only. Caller must call {@link #startup()}.
+     * <p>Instantiation only. Caller must call {@link #startup()}.
      * Config file problems will not throw exception until startup().
      *
      * @param context the context the tunnels are created in
@@ -626,7 +626,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Reads argument list and returns two strings that can be used to
+     * <p>Reads argument list and returns two strings that can be used to
      * instantiate _configFile and _configDirectory. After calling this
      * method, the returned Strings must be assigned to _configFile and
      * _configDirectory.
@@ -648,7 +648,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Resolve a config path to an absolute file under the config dir.
+     * <p>Resolve a config path to an absolute file under the config dir.
      *
      * @param name the config file or directory path
      * @return the resolved file
@@ -661,7 +661,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Load the tunnel configs from a file, for running standalone.
+     * <p>Load the tunnel configs from a file, for running standalone.
      * @param args one arg, the config file, if not absolute will be relative to the context's config dir,
      * if no args, the default is {@code i2ptunnel.config}
      * @throws IllegalArgumentException if unable to load from config from file
@@ -675,7 +675,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Retrieves the application context the group was created with.
+     * <p>Retrieves the application context the group was created with.
      * @return the context this group was built against
      * @since 0.9.49
      */
@@ -684,7 +684,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @throws IllegalArgumentException if unable to load config from file
      * @since 0.9.4
      */
@@ -714,7 +714,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @return the current client app state
      * @since 0.9.4
      */
@@ -724,7 +724,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * The registered name of this tunnel group, for the ClientApp interface.
+     * <p>The registered name of this tunnel group, for the ClientApp interface.
      * @return the constant {@code "i2ptunnel"} under which this group is
      *         registered with the ClientApp manager, distinct from the display name
      * @since 0.9.4
@@ -735,7 +735,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * The display name of this tunnel group, for the ClientApp interface.
+     * <p>The display name of this tunnel group, for the ClientApp interface.
      * @return the display name
      * @since 0.9.4
      */
@@ -745,7 +745,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Change the client app state.
+     * <p>Change the client app state.
      * @param state the new state
      */
     private void changeState(ClientAppState state) {
@@ -753,7 +753,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Change the client app state and notify the manager.
+     * <p>Change the client app state and notify the manager.
      * @param state the new state
      * @param e cause of the change, null if there is none
      */
@@ -763,16 +763,16 @@ public class TunnelControllerGroup implements ClientApp {
             _mgr.notify(this, state, null, e);
     }
 
-    /** Warning - destroys the singleton. */
+    /** <p>Warning - destroys the singleton. */
     private class Shutdown implements Runnable {
-        /** Stops the group's controllers when the router exits. */
+        /** <p>Stops the group's controllers when the router exits. */
         private Shutdown() {}
         @Override
         public void run() {shutdown();}
     }
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @since 0.9.4
      */
     public void shutdown(String[] args) {
@@ -780,7 +780,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Warning - destroys the singleton!
+     * <p>Warning - destroys the singleton!
      * Caller must root a new context before calling instance() or {@link #main} again.
      * Aggressively kill and null everything to reduce memory usage in the JVM
      * after stopping, and to recognize what must be reinitialized on restart (Android).
@@ -814,7 +814,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Convenience method - calls shutdown(true) to wait for.
+     * <p>Convenience method - calls shutdown(true) to wait for.
      * @since 0.9.68+
      */
     public synchronized void shutdown() {
@@ -822,7 +822,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Prepare for graceful shutdown by stopping delayed server tunnels.
+     * <p>Prepare for graceful shutdown by stopping delayed server tunnels.
      * This should be called during graceful shutdown period, before
      * final shutdown is triggered. It stops server tunnels with delays
      * but does not unload controllers or release resources.
@@ -858,7 +858,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Check if delayed server tunnel shutdown is currently in progress.
+     * <p>Check if delayed server tunnel shutdown is currently in progress.
      * @return true if shutdownDelayedServers() is currently executing
      * @since 0.9.68+
      */
@@ -867,7 +867,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Get the maximum configured shutdown delay among all server tunnels.
+     * <p>Get the maximum configured shutdown delay among all server tunnels.
      * @return maximum delay in seconds, or 0 if no servers have delays configured
      * @since 0.9.68+
      */
@@ -890,7 +890,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Get the remaining time until the longest-delayed server tunnel will stop.
+     * <p>Get the remaining time until the longest-delayed server tunnel will stop.
      * @return remaining delay in seconds, or 0 if shutdown not in progress or delay has passed
      * @since 0.9.68+
      */
@@ -909,7 +909,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Cancel a delayed server tunnel shutdown and restart any servers that were stopped.
+     * <p>Cancel a delayed server tunnel shutdown and restart any servers that were stopped.
      * This should be called when the user cancels a graceful router shutdown/restart.
      * @since 0.9.68+
      */
@@ -924,7 +924,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Stop the delayed server tunnels and wait for them, collecting the servers to
+     * <p>Stop the delayed server tunnels and wait for them, collecting the servers to
      * stop first. This is the form the router's own shutdown path uses, where
      * waiting for the delayed tunnels is the point of the call; the graceful
      * shutdown path hands the wait to a worker thread, see
@@ -937,7 +937,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Stop server tunnels with shutdown delays independently.
+     * <p>Stop server tunnels with shutdown delays independently.
      * Each server with a delay gets its own timer and stops independently.
      * <p>synchronized so concurrent invocations, e.g. a cancel racing a repeated
      * graceful-shutdown, cannot both create and tear down the shared
@@ -1007,7 +1007,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * How long to wait for the delayed servers to stop before giving up on the
+     * <p>How long to wait for the delayed servers to stop before giving up on the
      * wait. The delay is what the user configured for their servers, so it is
      * honoured in full, plus a grace margin for a stop that started at the end of
      * the window; the cap keeps a misconfigured delay from stalling the shutdown
@@ -1026,7 +1026,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Whether a server tunnel has a shutdown delay to honour, i.e. a range to
+     * <p>Whether a server tunnel has a shutdown delay to honour, i.e. a range to
      * pick from. A server with no range stops at once, so it is not part of the
      * delayed shutdown and the router does not defer for it.
      *
@@ -1040,7 +1040,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Collect the running server tunnels that have a shutdown delay.
+     * <p>Collect the running server tunnels that have a shutdown delay.
      *
      * @return the delayed servers, empty if none
      */
@@ -1065,7 +1065,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Submit one shutdown task per delayed server, each waiting a
+     * <p>Submit one shutdown task per delayed server, each waiting a
      * random delay in the configured range before stopping its tunnel.
      *
      * @param delayedServers the servers to stop
@@ -1106,7 +1106,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Stop the shutdown executor, restarting any servers that were
+     * <p>Stop the shutdown executor, restarting any servers that were
      * stopped if the shutdown was cancelled.
      *
      * @param stoppedServers the servers stopped by the shutdown tasks
@@ -1132,7 +1132,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Detects whether a migration to split configuration files should/will/has
+     * <p>Detects whether a migration to split configuration files should/will/has
      * happened based on the platform and installation type. Does not tell
      * whether a migration has actually occurred.
      *
@@ -1150,7 +1150,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Load up all of the tunnels configured in the given file.
+     * <p>Load up all of the tunnels configured in the given file.
      * Prior to 0.9.20, also started the tunnels.
      * As of 0.9.20, does not start the tunnels, you must call startup()
      * or {@link #getInstance()} instead of loadControllers().
@@ -1168,7 +1168,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Load the controllers from the config file.
+     * <p>Load the controllers from the config file.
      *
      * @param cfgFile the i2ptunnel config file to read
      * @param shouldMigrate migrate to, and load from, {@code i2ptunnel.config.d}
@@ -1253,7 +1253,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Copies old tunnel configs into the new format.
+     * <p>Copies old tunnel configs into the new format.
      *
      * @param tunnels the tunnel configs to migrate
      * @param from the directory of the old configs
@@ -1293,7 +1293,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Start all of the tunnels. Must call {@link #loadControllers(File)} first.
+     * <p>Start all of the tunnels. Must call {@link #loadControllers(File)} first.
      * @since 0.9.20
      */
     private synchronized void startControllers() {
@@ -1303,9 +1303,9 @@ public class TunnelControllerGroup implements ClientApp {
         changeState(RUNNING);
     }
 
-    /** Start all configured tunnels. */
+    /** <p>Start all configured tunnels. */
     private class StartControllers implements Runnable {
-        /** Starts the tunnels the group is configured for. */
+        /** <p>Starts the tunnels the group is configured for. */
         private StartControllers() {}
         @Override
         public void run() {
@@ -1381,7 +1381,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Stop all tunnels, reload config, and restart those configured to do so.
+     * <p>Stop all tunnels, reload config, and restart those configured to do so.
      * WARNING - Does NOT simply reload the configuration!!! This is probably not what you want.
      * This does not return or clear the controller messages.
      *
@@ -1395,6 +1395,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
+     * <p>
      * Stop and remove reference to all known tunnels (but don't delete any config file or do other silly things).
      */
     public synchronized void unloadControllers() {
@@ -1415,6 +1416,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
+     * <p>
      * Add the given tunnel to the set of known controllers (but don't add it to a config file or start
      * it or anything).
      *
@@ -1430,7 +1432,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Stop and remove the given tunnel.
+     * <p>Stop and remove the given tunnel.
      * Side effect - clears all messages the controller.
      * Does NOT delete the configuration - must call {@link #saveConfig()} or removeConfig() also.
      *
@@ -1452,7 +1454,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Stop all tunnels. May be restarted.
+     * <p>Stop all tunnels. May be restarted.
      * Side effect - clears all messages from all controllers.
      *
      * @return list of messages the tunnels generate when stopped
@@ -1474,7 +1476,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Stop all tunnels. They may not be restarted, you must reload.
+     * <p>Stop all tunnels. They may not be restarted, you must reload.
      * Caller must synch. Caller must clear controller list.
      *
      * @since 0.9.17
@@ -1488,7 +1490,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Start all tunnels.
+     * <p>Start all tunnels.
      * Side effect - clears all messages from all controllers.
      *
      * @return list of messages the tunnels generate when started
@@ -1511,27 +1513,27 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Which tunnels a bulk restart pass covers: every running tunnel.
+     * <p>Which tunnels a bulk restart pass covers: every running tunnel.
      *
      * @see #isRestartable(TunnelController, int)
      * @since 0.9.72+
      */
     public static final int RESTART_ALL = 0;
     /**
-     * Which tunnels a bulk restart pass covers: the running client tunnels only.
+     * <p>Which tunnels a bulk restart pass covers: the running client tunnels only.
      *
      * @since 0.9.72+
      */
     public static final int RESTART_CLIENTS = 1;
     /**
-     * Which tunnels a bulk restart pass covers: the running server tunnels only.
+     * <p>Which tunnels a bulk restart pass covers: the running server tunnels only.
      *
      * @since 0.9.72+
      */
     public static final int RESTART_SERVERS = 2;
 
     /**
-     * Whether a tunnel takes part in a bulk restart pass. Only a running tunnel
+     * <p>Whether a tunnel takes part in a bulk restart pass. Only a running tunnel
      * is restarted - one the operator stopped stays stopped, or the pass would
      * undo a deliberate stop. The client and server scopes do not overlap, so
      * half of a busy router can be restarted without dropping the other half.
@@ -1552,7 +1554,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Restart all tunnels.
+     * <p>Restart all tunnels.
      * Side effect - clears all messages from all controllers.
      * <p>
      * The stops happen here, the starts on one background thread after the usual
@@ -1605,7 +1607,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Fetch and clear all outstanding messages from any of the known tunnels.
+     * <p>Fetch and clear all outstanding messages from any of the known tunnels.
      *
      * @return list of messages the tunnels have generated
      */
@@ -1623,7 +1625,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Save the configuration of all known tunnels to the given file.
+     * <p>Save the configuration of all known tunnels to the given file.
      * Side effect: for split config, sets "confFile" property to absolute path.
      *
      * @param cfgFile the file to write all tunnel configs to
@@ -1651,7 +1653,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Save the configuration of all known tunnels to the default config
+     * <p>Save the configuration of all known tunnels to the default config
      * file.
      *
      * @throws IOException if the configuration file cannot be written
@@ -1679,7 +1681,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Save the configuration of this tunnel only, may be new.
+     * <p>Save the configuration of this tunnel only, may be new.
      * Side effect: for split config, sets "confFile" property to absolute path.
      *
      * @param tc the controller whose configuration is saved
@@ -1702,7 +1704,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Remove the configuration of this tunnel only.
+     * <p>Remove the configuration of this tunnel only.
      *
      * @param tc the controller whose config file is renamed to a .bak and deleted
      * @throws IOException if the config file cannot be renamed
@@ -1717,7 +1719,7 @@ public class TunnelControllerGroup implements ClientApp {
             saveConfig();
     }
 
-    /** From i2psnark Storage.java. */
+    /** <p>From i2psnark Storage.java. */
     private static final char[] ILLEGAL = new char[] {
         '<', '>', ':', '"', '/', '\\', '|', '?', '*',
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
@@ -1732,7 +1734,7 @@ public class TunnelControllerGroup implements ClientApp {
     };
 
     /**
-     * Replace problematic characters in file name.
+     * <p>Replace problematic characters in file name.
      *
      * @param rv the proposed file name, replaced characters become '_'
      * @return the name with every illegal character replaced by '_'
@@ -1747,7 +1749,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Return the config File associated with a TunnelController or a default
+     * <p>Return the config File associated with a TunnelController or a default
      * File based on the tunnel name.
      *
      * @param tc the controller whose config file is wanted
@@ -1774,7 +1776,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * List all the config files in the config directory, or the monolithic
+     * <p>List all the config files in the config directory, or the monolithic
      * config file, if they exist.
      *
      * @return non-null list of files, sorted
@@ -1801,7 +1803,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Load up the config data from either type of config file automatically.
+     * <p>Load up the config data from either type of config file automatically.
      * Side effect: for split config, sets "confFile" property to absolute path.
      *
      * @param cfgFile the monolithic or split config file to read
@@ -1830,7 +1832,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Split up the config data loaded from a single file, this is the old version for the
+     * <p>Split up the config data loaded from a single file, this is the old version for the
      * numbered config file, into properties one for each tunnel.
      *
      * @param config the monolithic properties with numbered tunnel key prefixes
@@ -1860,7 +1862,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Retrieve a list of tunnels known.
+     * <p>Retrieve a list of tunnels known.
      * <p>
      * Side effect: if the tunnels have not been loaded from config yet, they
      * will be.
@@ -1876,7 +1878,7 @@ public class TunnelControllerGroup implements ClientApp {
      }
 
     /**
-     * Retrieve a list of tunnels known.
+     * <p>Retrieve a list of tunnels known.
      * <p>
      * Side effect: if the tunnels have not been loaded from config yet, they
      * will be.
@@ -1901,7 +1903,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Note the fact that the controller is using the session so that
+     * <p>Note the fact that the controller is using the session so that
      * it isn't destroyed prematurely.
      *
      * @param controller the controller claiming a reference to the session
@@ -1924,7 +1926,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Note the fact that the controller is no longer using the session, and if
+     * <p>Note the fact that the controller is no longer using the session, and if
      * no other controllers are using it, destroy the session.
      *
      * @param controller the controller giving up its reference to the session
@@ -1973,7 +1975,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * The executor pool for client tunnel tasks.
+     * <p>The executor pool for client tunnel tasks.
      * <p>Read path is lock-free in steady state ({@link #_executor} is
      * volatile): the common case is a null-and-no-change return with no
      * synchronized acquisition, so per-request callers
@@ -2020,7 +2022,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Get (creating and sizing on first use) the private handler pool for a
+     * <p>Get (creating and sizing on first use) the private handler pool for a
      * server tunnel. All pools are sized together so their sum never exceeds
      * the Tuner-managed global budget while each pool respects its per-tunnel
      * ceiling. Registration records the tunnel's explicit {@code
@@ -2055,7 +2057,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Recompute and apply a server tunnel's per-tunnel thread cap after a live
+     * <p>Recompute and apply a server tunnel's per-tunnel thread cap after a live
      * config change ({@code optionsUpdated}), resizing the private pool when the
      * override differs from what was registered.
      *
@@ -2074,7 +2076,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Deregister a stopped server tunnel: shut down its private pool (queued
+     * <p>Deregister a stopped server tunnel: shut down its private pool (queued
      * tasks drain, then the worker threads exit) and redistribute its share of
      * the global budget to the remaining tunnels.
      *
@@ -2094,7 +2096,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Get (creating and sizing on first use) the private runner pool for a
+     * <p>Get (creating and sizing on first use) the private runner pool for a
      * server tunnel's connection handlers (HTTP runner, CompressedRequestor,
      * IRC/DCC). Split from the client runner budget so inbound server load
      * cannot starve client tunnels and vice versa. Each pool is a share of
@@ -2116,7 +2118,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Get (creating and sizing on first use) the private runner pool for a
+     * <p>Get (creating and sizing on first use) the private runner pool for a
      * client tunnel. Ceiling is the tunnel's effective maxConnections so a
      * flood on one dest cannot consume runners other tunnels need.
      *
@@ -2134,7 +2136,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Sample a runner pool's live active-thread count into the Tuner primary
+     * <p>Sample a runner pool's live active-thread count into the Tuner primary
      * stat {@code i2ptunnel.clientRunner.activeThreads}. Per-tunnel pools never
      * go through {@link #getClientExecutor}, so without this the Tuner only
      * sees the unused shared fallback and cannot grow the budget under load.
@@ -2154,7 +2156,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Deregister a stopped tunnel's runner pool: shut it down (queued burst
+     * <p>Deregister a stopped tunnel's runner pool: shut it down (queued burst
      * tasks drain, then workers exit) and redistribute its share of the
      * global budget to the remaining tunnels.
      *
@@ -2173,7 +2175,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Shared create-or-get for a per-tunnel runner pool. Must run under
+     * <p>Shared create-or-get for a per-tunnel runner pool. Must run under
      * {@link #_runnerPoolLock}. Rebalances every live pool so the sum of
      * maxima never exceeds {@link #clientRunnerMax}.
      *
@@ -2203,7 +2205,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Rebalance every live runner pool from the global clientRunnerMax budget
+     * <p>Rebalance every live runner pool from the global clientRunnerMax budget
      * and each tunnel's ceiling. Must run under {@link #_runnerPoolLock}.
      * The global budget is a cap on the sum of maxima, so reducing one
      * tunnel's share or removing a tunnel frees budget for the rest.
@@ -2250,7 +2252,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Register the per-tunnel runner pool rate stats exactly once.
+     * <p>Register the per-tunnel runner pool rate stats exactly once.
      * @since 0.9.71+
      */
     private void ensureRunnerPoolStats() {
@@ -2265,7 +2267,7 @@ public class TunnelControllerGroup implements ClientApp {
         }
     }
 
-    /** Trigger a full runner-pool rebalance after a global budget change. */
+    /** <p>Trigger a full runner-pool rebalance after a global budget change. */
     private void rebalanceAllRunnerPools() {
         synchronized (_runnerPoolLock) {
             rebalanceRunnerPools();
@@ -2273,7 +2275,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Trigger a load-aware runner-pool rebalance from the accept hot path
+     * <p>Trigger a load-aware runner-pool rebalance from the accept hot path
      * after a RejectedExecutionException: an idle sibling may shrink its
      * claim and free budget for this tunnel before the retry.
      * Safe to call with no router instance (no-op).
@@ -2290,7 +2292,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Load-aware runner-pool claim: same semantics as
+     * <p>Load-aware runner-pool claim: same semantics as
      * {@link #claimServerHandlerShare} with the runner floor. Idle pools
      * claim half their ceiling; busy pools (queued or active work) claim
      * the full ceiling so the proportional cut prefers them.
@@ -2306,7 +2308,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * The runner ceiling for one pool, read now rather than remembered.
+     * <p>The runner ceiling for one pool, read now rather than remembered.
      *
      * @param h the pool's state; may be null
      * @return the explicit cap, or the Tuner-managed default as it stands now,
@@ -2323,7 +2325,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * How many threads a pool pinned at {@code current} with work queued may be
+     * <p>How many threads a pool pinned at {@code current} with work queued may be
      * elevated to above its ceiling, and how often the elevation is logged.
      *
      * <p>Both are deliberate: a bounded multiple keeps one tunnel from claiming an
@@ -2343,29 +2345,29 @@ public class TunnelControllerGroup implements ClientApp {
         return cap + Math.max(cap / 2, 32);
     }
 
-    /** Minimum interval between elevation warnings for one tunnel. */
+    /** <p>Minimum interval between elevation warnings for one tunnel. */
     private static final long RUNNER_ELEVATION_LOG_INTERVAL_MS = 5 * 60 * 1000L;
 
     /**
-     * Bound on tracked tunnels for {@link #_lastElevationLog}, cleared wholesale
+     * <p>Bound on tracked tunnels for {@link #_lastElevationLog}, cleared wholesale
      * when reached. The map is keyed by tunnel instance, which is bounded by the
      * number of tunnels this router runs, so the cap only guards against a leak
      * from tunnels created and destroyed repeatedly.
      */
     private static final int MAX_TRACKED_ELEVATION_TUNNELS = 64;
 
-    /** Last elevation warning per tunnel, for {@link #shouldLogElevation}. */
+    /** <p>Last elevation warning per tunnel, for {@link #shouldLogElevation}. */
     private static final Map<Object, Long> _lastElevationLog =
         new ConcurrentHashMap<>(8);
 
-    /** Minimum interval between rebalances triggered from the accept hot path. */
+    /** <p>Minimum interval between rebalances triggered from the accept hot path. */
     private static final long REBALANCE_THROTTLE_MS = 5_000L;
 
-    /** Last time a hot-path rebalance was run. */
+    /** <p>Last time a hot-path rebalance was run. */
     private static volatile long _lastRebalanceAt = 0L;
 
     /**
-     * Whether to log an elevation for this tunnel now. Rate-limited per tunnel, so a
+     * <p>Whether to log an elevation for this tunnel now. Rate-limited per tunnel, so a
      * sustained burst is reported once per interval rather than once per request.
      *
      * @param key the tunnel identity used as the map key
@@ -2384,7 +2386,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Whether an elevation has gone stale and should be released.
+     * <p>Whether an elevation has gone stale and should be released.
      *
      * <p>Pure, so the decay rule can be pinned without a group or a live pool.
      * The rule: a pool elevated to {@code elevatedMax} gives the shared budget
@@ -2406,7 +2408,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Whether a pinned pool with this backlog should be elevated past its ceiling.
+     * <p>Whether a pinned pool with this backlog should be elevated past its ceiling.
      *
      * <p>Pure, so the trigger can be pinned without a group or a live pool. It
      * requires the queue to be at least half of {@link #RUNNER_BURST_QUEUE}: a
@@ -2427,7 +2429,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Note that a submit found this pool quiet, and drop a stale elevation if the
+     * <p>Note that a submit found this pool quiet, and drop a stale elevation if the
      * tunnel has done enough work while quiet to say the burst is over.
      *
      * <p>The rule is expressed in work, not seconds: the floor is released once the
@@ -2475,7 +2477,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Grow one server tunnel's runner pool to match the load it is actually seeing,
+     * <p>Grow one server tunnel's runner pool to match the load it is actually seeing,
      * elevating past the ceiling and warning when demand warrants.
      *
      * <p>Called immediately before a runner submit rather than from the accept loop:
@@ -2557,7 +2559,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Per-tunnel runner pool state: the explicit per-tunnel ceiling and the
+     * <p>Per-tunnel runner pool state: the explicit per-tunnel ceiling and the
      * lazily created executor.
      *
      * <p>{@code ceiling} is the tunnel's own configured cap, or {@code 0} when it
@@ -2570,12 +2572,12 @@ public class TunnelControllerGroup implements ClientApp {
      */
     static class RunnerHandler {
         /**
-         * This tunnel's explicit runner-thread cap, or 0 to follow the
+         * <p>This tunnel's explicit runner-thread cap, or 0 to follow the
          * Tuner-managed default at each rebalance.
          */
         volatile int ceiling;
         /**
-         * The highest this pool has been elevated to under demand, or 0. Kept
+         * <p>The highest this pool has been elevated to under demand, or 0. Kept
          * separate from {@link #ceiling} so the two compose: an elevation survives
          * the next rebalance, and a later rise in the Tuner default is still
          * picked up. Decays back to 0 once the pool has done enough work while
@@ -2584,17 +2586,17 @@ public class TunnelControllerGroup implements ClientApp {
          */
         volatile int elevatedMax;
         /**
-         * The pool's completed-task count as last observed while it was busy.
+         * <p>The pool's completed-task count as last observed while it was busy.
          * Decay measures idle work against this, so the rule is expressed in the
          * pool's own throughput rather than in wall-clock seconds.
          */
         volatile long idleSinceCompleted;
         /**
-         * The per-tunnel pool, created on first use; null until then.
+         * <p>The per-tunnel pool, created on first use; null until then.
          */
         volatile ThreadPoolExecutor executor;
         /**
-         * Creates the holder without a pool.
+         * <p>Creates the holder without a pool.
          *
          * @param ceiling the maximum number of worker threads this tunnel's pool may grow to
          */
@@ -2602,7 +2604,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Create a thread-per-connection runner pool for one tunnel. Core == max
+     * <p>Create a thread-per-connection runner pool for one tunnel. Core == max
      * so concurrent admits grow workers up to the ceiling before anything
      * queues; a short {@link #RUNNER_BURST_QUEUE} absorbs a micro-burst
      * (browser parallel opens) instead of rejecting to a shed page; overflow
@@ -2637,7 +2639,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Resize a per-tunnel runner pool, keeping core == max so the burst
+     * <p>Resize a per-tunnel runner pool, keeping core == max so the burst
      * queue is only reached after every worker is busy.
      * @param ex the pool; ignored if null or shut down
      * @param newMax the new max pool size
@@ -2657,7 +2659,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Rebalance every live server-tunnel pool from the global budget, the
+     * <p>Rebalance every live server-tunnel pool from the global budget, the
      * per-tunnel caps, and the per-tunnel floor. Called on budget/cap changes
      * and on server start/stop; must run under {@link #_serverExecutorLock}.
      * The global budget is a cap on the sum, so reducing one tunnel's share or
@@ -2705,7 +2707,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Load-aware claim for one server tunnel's share of the global handler
+     * <p>Load-aware claim for one server tunnel's share of the global handler
      * budget. Pure decision, no router context.
      * <p>When the sum of per-tunnel ceilings exceeds the budget, proportional
      * cutting of equal full-cap claims starves the busy tunnel just as much as
@@ -2734,7 +2736,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Grow one server's handler pool to match the load it is actually seeing.
+     * <p>Grow one server's handler pool to match the load it is actually seeing.
      * <p>Called from the accept loop before the admission gate, because that is
      * the only place queue depth is visible at the moment it matters.
      * {@link #rebalanceServerExecutors} runs on pool registration and on
@@ -2762,7 +2764,7 @@ public class TunnelControllerGroup implements ClientApp {
         if (want > ex.getMaximumPoolSize()) {resizeServerExecutor(ex, want);}
     }
 
-    /** Trigger a full handler-pool rebalance after a global or per-tunnel cap change. */
+    /** <p>Trigger a full handler-pool rebalance after a global or per-tunnel cap change. */
     private void rebalanceAll() {
         synchronized (_serverExecutorLock) {
             rebalanceServerExecutors();
@@ -2770,7 +2772,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * The per-tunnel thread cap as used by {@link #getServerExecutor} and
+     * <p>The per-tunnel thread cap as used by {@link #getServerExecutor} and
      * {@link #rebalanceServerExecutors}; a value outside the valid cap range
      * means "follow the Tuner-managed default".
      *
@@ -2783,7 +2785,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Allocate a global server-handler thread budget across the live server
+     * <p>Allocate a global server-handler thread budget across the live server
      * tunnels, preserving each tunnel's ceiling ({@code desired}) and a shared
      * floor. Pure decision, no router context: lets the Tuner shrink or grow
      * one budget while the per-tunnel pools inherit exactly their share.
@@ -2834,7 +2836,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Worker threads one server tunnel needs, from its own demand alone.
+     * <p>Worker threads one server tunnel needs, from its own demand alone.
      * <p>Each server tunnel is sized independently. There is no global budget
      * to divide, because dividing one is what made the busiest eepsite
      * unusable: every open server tunnel was charged a floor first, so with
@@ -2868,7 +2870,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Scale per-pool demands down to a global ceiling, proportionally.
+     * <p>Scale per-pool demands down to a global ceiling, proportionally.
      * <p>A safety valve against exhausting the heap, not a budget the pools
      * compete for: each pool is sized by its own demand first, and only if the
      * total is genuinely unsupportable is every pool trimmed together.
@@ -2905,21 +2907,21 @@ public class TunnelControllerGroup implements ClientApp {
 
 
     /**
-     * Per-tunnel server-handler pool state: the explicit per-tunnel cap
+     * <p>Per-tunnel server-handler pool state: the explicit per-tunnel cap
      * (or -1 for the Tuner-managed default) and the lazily created executor.
      * @since 0.9.71+
      */
     static class ServerHandler {
         /**
-         * The per-tunnel server-handler cap, or -1 for the Tuner-managed default.
+         * <p>The per-tunnel server-handler cap, or -1 for the Tuner-managed default.
          */
         volatile int override;
         /**
-         * The per-tunnel handler pool, created on first use; null until then.
+         * <p>The per-tunnel handler pool, created on first use; null until then.
          */
         volatile ThreadPoolExecutor executor;
         /**
-         * Creates the holder without a pool.
+         * <p>Creates the holder without a pool.
          *
          * @param override the per-tunnel server-handler cap, or -1 for the Tuner-managed default
          */
@@ -2927,7 +2929,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Create a bounded executor that runs inbound server-tunnel connection
+     * <p>Create a bounded executor that runs inbound server-tunnel connection
      * handlers.
      * <p>Handlers are dispatched off the accept thread so a single slow
      * connection cannot stall connection admission. Overflow uses
@@ -2954,7 +2956,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * As {@link #createServerExecutor(int, AtomicLong)} but with an explicit
+     * <p>As {@link #createServerExecutor(int, AtomicLong)} but with an explicit
      * worker keepalive.
      * <p>The production keepalive is {@link #SERVER_KEEPALIVE_MS} (30s), which a
      * test cannot wait out: the I2PTunnel suite is run with a 15s per-test
@@ -2991,7 +2993,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Resize a server-tunnel handler pool, preserving a fixed core == max pool.
+     * <p>Resize a server-tunnel handler pool, preserving a fixed core == max pool.
      * Called by {@link #rebalanceServerExecutors}.
      * @param ex the pool; ignored if null or shut down
      * @param newThreads the new fixed size
@@ -3009,7 +3011,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Register the server-handler rate stats exactly once, on first pool use.
+     * <p>Register the server-handler rate stats exactly once, on first pool use.
      * @since 0.9.71+
      */
     private void ensureServerHandlerStats() {
@@ -3026,7 +3028,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Shutdown the per-tunnel server handler pools. Queued tasks drain and the
+     * <p>Shutdown the per-tunnel server handler pools. Queued tasks drain and the
      * worker threads exit; the registry is cleared so a group restart starts
      * fresh pools.
      * @since 0.9.71+
@@ -3043,7 +3045,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Shutdown the client executor and all per-tunnel runner pools, waiting
+     * <p>Shutdown the client executor and all per-tunnel runner pools, waiting
      * for termination of the shared fallback pool.
      */
     private void killClientExecutor() {
@@ -3073,7 +3075,7 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * Resize the shared (fallback) client executor max pool size. Called by Tuner
+     * <p>Resize the shared (fallback) client executor max pool size. Called by Tuner
      * for the null-tunnel path; per-tunnel pools are resized by {@link #rebalanceAllRunnerPools()}.
      *
      * @param newMax the new maximum pool size, applied only while the shared executor is running
@@ -3090,18 +3092,18 @@ public class TunnelControllerGroup implements ClientApp {
         rebalanceAllRunnerPools();
     }
 
-    /** Thread pool executor for I2P tunnel client handlers. */
+    /** <p>Thread pool executor for I2P tunnel client handlers. */
     static class CustomThreadPoolExecutor extends ThreadPoolExecutor {
-        /** Create with default configuration. */
+        /** <p>Create with default configuration. */
         public CustomThreadPoolExecutor() {
              super(0, clientRunnerMax, HANDLER_KEEPALIVE_MS, TimeUnit.MILLISECONDS,
                    new SynchronousQueue<>(), new CustomThreadFactory());
         }
     }
 
-    /** Thread factory that sets daemon flag and names threads. */
+    /** <p>Thread factory that sets daemon flag and names threads. */
     private static class CustomThreadFactory implements ThreadFactory {
-        /** Names the group's threads after their tunnel. */
+        /** <p>Names the group's threads after their tunnel. */
         private CustomThreadFactory() {}
         @Override
         public Thread newThread(Runnable r) {

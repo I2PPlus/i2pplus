@@ -51,7 +51,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.Utils;
 import static javax.tools.Diagnostic.Kind.ERROR;
 
 /**
- * Storage for the format-independent options supported by the toolkit.
+ * <p>Storage for the format-independent options supported by the toolkit.
  * The objects to handle command-line options, and to initialize this
  * object, are all subtypes of {@link BaseOptions.Option},
  * returned by {@link BaseOptions#getSupportedOptions()}.
@@ -67,26 +67,26 @@ public abstract class BaseOptions {
     //<editor-fold desc="Option values">
 
     /**
-     * Argument for command-line option {@code --allow-script-in-comments}.
+     * <p>Argument for command-line option {@code --allow-script-in-comments}.
      * Allow JavaScript in doc comments.
      */
     private boolean allowScriptInComments = false;
 
     /**
-     * Argument for command-line option {@code --date}.
+     * <p>Argument for command-line option {@code --date}.
      * {@code null} if option not given.
      */
     private ZonedDateTime date;
 
     /**
-     * Argument for command-line option {@code -d}.
+     * <p>Argument for command-line option {@code -d}.
      * Destination directory name, in which doclet will generate the entire
      * documentation. Default is current directory.
      */
     private String destDirName = "";
 
     /**
-     * Argument for command-line option {@code --disable-javafx-strict-checks}.
+     * <p>Argument for command-line option {@code --disable-javafx-strict-checks}.
      * Primarily used to disable strict checks in the regression
      * tests allowing those tests to be executed successfully, for
      * instance, with OpenJDK builds which may not contain FX libraries.
@@ -94,50 +94,50 @@ public abstract class BaseOptions {
     private boolean disableJavaFxStrictChecks = false;
 
     /**
-     * Argument for command-line option {@code -docencoding}.
+     * <p>Argument for command-line option {@code -docencoding}.
      * Encoding for this document. Default is default encoding for this
      * platform.
      */
     private String docEncoding = null;
 
     /**
-     * Argument for hidden command-line option {@code --dump-on-error}.
+     * <p>Argument for hidden command-line option {@code --dump-on-error}.
      */
     private boolean dumpOnError = false;
 
     /**
-     * Argument for command-line option {@code -encoding}.
+     * <p>Argument for command-line option {@code -encoding}.
      * Encoding for this document. Default is default encoding for this
      * platform.
      */
     private String encoding = null;
 
     /**
-     * Argument for command-line option {@code -excludedocfilessubdir}.
+     * <p>Argument for command-line option {@code -excludedocfilessubdir}.
      * The set of doc-file subdirectories to exclude.
      */
     private Set<String> excludedDocFileDirs;
 
     /**
-     * Argument for command-line option {@code -noqualifier}.
+     * <p>Argument for command-line option {@code -noqualifier}.
      * The set of qualifiers to exclude.
      */
     private Set<String> excludedQualifiers;
 
     /**
-     * Arguments for command-line option {@code -group}
+     * <p>Arguments for command-line option {@code -group}
      */
     private List<Utils.Pair<String, String>> groupPairs;
 
     /**
-     * Argument for command-line option {@code --javafx} or {@code -javafx}.
+     * <p>Argument for command-line option {@code --javafx} or {@code -javafx}.
      * Generate documentation for JavaFX getters and setters automatically
      * by copying it from the appropriate property definition.
      */
     private boolean javafx = false;
 
     /**
-     * Argument for command-line option {@code -keywords}.
+     * <p>Argument for command-line option {@code -keywords}.
      * True if user wants to add member names as meta keywords.
      * Set to false because meta keywords are ignored in general
      * by most Internet search engines.
@@ -145,19 +145,19 @@ public abstract class BaseOptions {
     private boolean keywords = false;
 
     /**
-     * Arguments for command-line option {@code -link}.
+     * <p>Arguments for command-line option {@code -link}.
      */
     // A list containing urls
     private final List<String> linkList = new ArrayList<>();
 
     /**
-     * Arguments for command-line option {@code -linkoffline}.
+     * <p>Arguments for command-line option {@code -linkoffline}.
      */
     // A list of pairs containing urls and package list
     private final List<Utils.Pair<String, String>> linkOfflineList = new ArrayList<>();
 
     /**
-     * An enum of policies for handling modularity mismatches in external documentation.
+     * <p>An enum of policies for handling modularity mismatches in external documentation.
      */
     public enum ModularityMismatchPolicy {
         INFO,
@@ -165,30 +165,30 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --link-modularity-mismatch}.
+     * <p>Argument for command-line option {@code --link-modularity-mismatch}.
      * Describes how to handle external documentation with non-matching modularity.
      */
     private ModularityMismatchPolicy linkModularityMismatch = ModularityMismatchPolicy.WARN;
 
     /**
-     * Location of alternative platform link properties file.
+     * <p>Location of alternative platform link properties file.
      */
     private String linkPlatformProperties;
 
     /**
-     * Argument for command-line option {@code -linksource}.
+     * <p>Argument for command-line option {@code -linksource}.
      * True if we should generate browsable sources.
      */
     private boolean linkSource = false;
 
     /**
-     * Argument for command-line option {@code -nocomment}.
+     * <p>Argument for command-line option {@code -nocomment}.
      * True if user wants to suppress descriptions and tags.
      */
     private boolean noComment = false;
 
     /**
-     * Argument for command-line option {@code -nodeprecated}.
+     * <p>Argument for command-line option {@code -nodeprecated}.
      * Don't generate deprecated API information at all, if -nodeprecated
      * option is used. <code>nodeprecated</code> is set to true if
      * -nodeprecated option is used. Default is generate deprecated API
@@ -197,28 +197,28 @@ public abstract class BaseOptions {
     private boolean noDeprecated = false;
 
     /**
-     * Argument for command-line option {@code --no-platform-links}.
+     * <p>Argument for command-line option {@code --no-platform-links}.
      * True if command-line option "--no-platform-links" is used. Default value is
      * false.
      */
     private boolean noPlatformLinks = false;
 
     /**
-     * Argument for command-line option {@code -nosince}.
+     * <p>Argument for command-line option {@code -nosince}.
      * True if command-line option "-nosince" is used. Default value is
      * false.
      */
     private boolean noSince = false;
 
     /**
-     * Argument for command-line option {@code -notimestamp}.
+     * <p>Argument for command-line option {@code -notimestamp}.
      * True if user wants to suppress time stamp in output.
      * Default is false.
      */
     private boolean noTimestamp = false;
 
     /**
-     * Argument for command-line option {@code --preview-note-tag}.
+     * <p>Argument for command-line option {@code --preview-note-tag}.
      * If set, the JavaDoc tag with the given name can be used to add
      * preview-related notes to permanent APIs or override the default
      * preview note for preview APIs.
@@ -226,27 +226,27 @@ public abstract class BaseOptions {
     private String previewNoteTag = null;
 
     /**
-     * Argument for command-line option {@code --preview-feature-tag}.
+     * <p>Argument for command-line option {@code --preview-feature-tag}.
      * If set, the JavaDoc inline tag with the given name is used to
      * add mark an API element as preview feature in non-JDK contexts.
      */
     private String previewFeatureTag = null;
 
     /**
-     * Argument for command-line option {@code -quiet}.
+     * <p>Argument for command-line option {@code -quiet}.
      * Suppress all messages
      */
     private boolean quiet = false;
 
     /**
-     * Argument for command-line option {@code -serialwarn}.
+     * <p>Argument for command-line option {@code -serialwarn}.
      * This is true if option "-serialwarn" is used. Default value is false to
      * suppress excessive warnings about serial tag.
      */
     private boolean serialWarn = false;
 
     /**
-     * Argument for command-line option {@code -author}.
+     * <p>Argument for command-line option {@code -author}.
      * Generate author specific information for all the classes if @author
      * tag is used in the doc comment and if -author option is used.
      * <code>showauthor</code> is set to true if -author option is used.
@@ -255,7 +255,7 @@ public abstract class BaseOptions {
     private boolean showAuthor = false;
 
     /**
-     * Argument for command-line option {@code -version}.
+     * <p>Argument for command-line option {@code -version}.
      * Generate version specific information for the all the classes
      * if @version tag is used in the doc comment and if -version option is
      * used. {@code showVersion} is set to true if -version option is
@@ -264,19 +264,19 @@ public abstract class BaseOptions {
     private boolean showVersion = false;
 
     /**
-     * Argument for command-line option {@code -sourcetab}.
+     * <p>Argument for command-line option {@code -sourcetab}.
      * The specified amount of space between tab stops.
      */
     private int sourceTabSize;
 
     /**
-     * Argument for command-line option {@code --spec-base-url}.
+     * <p>Argument for command-line option {@code --spec-base-url}.
      * The base URL for relative URLs in {@code @spec} tags.
      */
     private URI specBaseURI;
 
     /**
-     * Value for command-line option {@code --override-methods summary}
+     * <p>Value for command-line option {@code --override-methods summary}
      * or {@code --override-methods detail}.
      * Specifies whether those methods that override a supertype's method
      * with no changes to the API contract should be summarized in the
@@ -289,7 +289,7 @@ public abstract class BaseOptions {
     private final BaseConfiguration config;
 
     /**
-     * The default amount of space between tab stops.
+     * <p>The default amount of space between tab stops.
      */
     public static final int DEFAULT_TAB_STOP_LENGTH = 8;
 
@@ -632,7 +632,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * This checks for the validity of the options used by the user.
+     * <p>This checks for the validity of the options used by the user.
      * As of this writing, this checks only docencoding.
      *
      * @return true if all the options are valid.
@@ -652,7 +652,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Check the validity of the given Source or Output File encoding on this
+     * <p>Check the validity of the given Source or Output File encoding on this
      * platform.
      *
      * @param docencoding output file encoding.
@@ -678,7 +678,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Add a trailing file separator, if not found. Remove superfluous
+     * <p>Add a trailing file separator, if not found. Remove superfluous
      * file separators if any. Preserve the front double file separator for
      * UNC paths.
      *
@@ -699,7 +699,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --allow-script-in-comments}.
+     * <p>Argument for command-line option {@code --allow-script-in-comments}.
      * Allow JavaScript in doc comments.
      */
     boolean allowScriptInComments() {
@@ -707,14 +707,14 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --date}.
+     * <p>Argument for command-line option {@code --date}.
      */
     public ZonedDateTime date() {
         return date;
     }
 
     /**
-     * Argument for command-line option {@code -d}.
+     * <p>Argument for command-line option {@code -d}.
      * Destination directory name, in which doclet will generate the entire
      * documentation. Default is current directory.
      */
@@ -723,7 +723,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --disable-javafx-strict-checks}.
+     * <p>Argument for command-line option {@code --disable-javafx-strict-checks}.
      * Primarily used to disable strict checks in the regression
      * tests allowing those tests to be executed successfully, for
      * instance, with OpenJDK builds which may not contain FX libraries.
@@ -733,7 +733,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -docencoding}.
+     * <p>Argument for command-line option {@code -docencoding}.
      * Encoding for this document. Default is default encoding for this
      * platform.
      */
@@ -746,14 +746,14 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for hidden command-line option {@code --dump-on-error}.
+     * <p>Argument for hidden command-line option {@code --dump-on-error}.
      */
     boolean dumpOnError() {
         return dumpOnError;
     }
 
     /**
-     * Argument for command-line option {@code -encoding}.
+     * <p>Argument for command-line option {@code -encoding}.
      * Encoding for this document. Default is default encoding for this
      * platform.
      */
@@ -762,7 +762,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -excludedocfilessubdir}.
+     * <p>Argument for command-line option {@code -excludedocfilessubdir}.
      * The set of doc-file subdirectories to exclude.
      */
     Set<String> excludedDocFileDirs() {
@@ -770,7 +770,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -noqualifier}.
+     * <p>Argument for command-line option {@code -noqualifier}.
      * The set of qualifiers to exclude.
      */
     Set<String> excludedQualifiers() {
@@ -778,14 +778,14 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Arguments for command-line option {@code -group}
+     * <p>Arguments for command-line option {@code -group}
      */
     List<Utils.Pair<String, String>> groupPairs() {
         return groupPairs;
     }
 
     /**
-     * Argument for command-line option {@code --javafx} or {@code -javafx}.
+     * <p>Argument for command-line option {@code --javafx} or {@code -javafx}.
      * Generate documentation for JavaFX getters and setters automatically
      * by copying it from the appropriate property definition.
      */
@@ -798,7 +798,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -keywords}.
+     * <p>Argument for command-line option {@code -keywords}.
      * True if user wants to add member names as meta keywords.
      * Set to false because meta keywords are ignored in general
      * by most Internet search engines.
@@ -808,21 +808,21 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Arguments for command-line option {@code -link}.
+     * <p>Arguments for command-line option {@code -link}.
      */
     List<String> linkList() {
         return linkList;
     }
 
     /**
-     * Arguments for command-line option {@code -linkoffline}.
+     * <p>Arguments for command-line option {@code -linkoffline}.
      */
     List<Utils.Pair<String, String>> linkOfflineList() {
         return linkOfflineList;
     }
 
     /**
-     * Argument for command-line option {@code --link-modularity-mismatch}.
+     * <p>Argument for command-line option {@code --link-modularity-mismatch}.
      * Describes how to handle external documentation with non-matching modularity.
      */
     public ModularityMismatchPolicy linkModularityMismatch() {
@@ -830,14 +830,14 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --link-platform-properties}.
+     * <p>Argument for command-line option {@code --link-platform-properties}.
      */
     String linkPlatformProperties() {
         return linkPlatformProperties;
     }
 
     /**
-     * Argument for command-line option {@code -linksource}.
+     * <p>Argument for command-line option {@code -linksource}.
      * True if we should generate browsable sources.
      */
     public boolean linkSource() {
@@ -845,7 +845,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -nocomment}.
+     * <p>Argument for command-line option {@code -nocomment}.
      * True if user wants to suppress descriptions and tags.
      */
     public boolean noComment() {
@@ -853,7 +853,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -nodeprecated}.
+     * <p>Argument for command-line option {@code -nodeprecated}.
      * Don't generate deprecated API information at all if -nodeprecated
      * option is used. {@code noDeprecated} is set to {@code true} if
      * {@code -nodeprecated} option is used.
@@ -864,7 +864,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --no-platform-links}.
+     * <p>Argument for command-line option {@code --no-platform-links}.
      * True if command-line option {@code --no-platform-links"} is used.
      * Default value is false.
      */
@@ -873,7 +873,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -nosince}.
+     * <p>Argument for command-line option {@code -nosince}.
      * True if command-line option {@code -nosince"} is used.
      * Default value is false.
      */
@@ -882,7 +882,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -notimestamp}.
+     * <p>Argument for command-line option {@code -notimestamp}.
      * True if user wants to suppress time stamp in output.
      * Default is false.
      */
@@ -891,19 +891,19 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --preview-note-tag}.
+     * <p>Argument for command-line option {@code --preview-note-tag}.
      * Name of inline tag for preview notes on permanent APIs.
      */
     public String previewNoteTag() { return previewNoteTag; }
 
     /**
-     * Argument for command-line option {@code --preview-feature-tag}.
+     * <p>Argument for command-line option {@code --preview-feature-tag}.
      * Name of inline tag for marking APIs as preview feature.
      */
     public String previewFeatureTag() { return previewFeatureTag; }
 
     /**
-     * Argument for command-line option {@code -quiet}.
+     * <p>Argument for command-line option {@code -quiet}.
      * Suppress all messages
      */
     boolean quiet() {
@@ -911,7 +911,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -serialwarn}.
+     * <p>Argument for command-line option {@code -serialwarn}.
      * This is true if option "-serialwarn" is used. Default value is false to
      * suppress excessive warnings about serial tag.
      */
@@ -920,7 +920,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -author}.
+     * <p>Argument for command-line option {@code -author}.
      * Generate author specific information for all the classes if @author
      * tag is used in the doc comment and if -author option is used.
      * <code>showauthor</code> is set to true if -author option is used.
@@ -931,7 +931,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -version}.
+     * <p>Argument for command-line option {@code -version}.
      * Generate version specific information for the all the classes
      * if @version tag is used in the doc comment and if -version option is
      * used. {@code showVersion} is set to true if -version option is
@@ -942,7 +942,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code -sourcetab}.
+     * <p>Argument for command-line option {@code -sourcetab}.
      * The specified amount of space between tab stops.
      */
     public int sourceTabSize() {
@@ -950,7 +950,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Argument for command-line option {@code --spec-base-url}.
+     * <p>Argument for command-line option {@code --spec-base-url}.
      * The base URL for relative URLs in {@code @spec} tags.
      */
     public URI specBaseURI() {
@@ -958,7 +958,7 @@ public abstract class BaseOptions {
     }
 
     /**
-     * Value for command-line option {@code --override-methods summary}
+     * <p>Value for command-line option {@code --override-methods summary}
      * or {@code --override-methods detail}.
      * Specifies whether those methods that override a supertype's method
      * with no changes to the API contract should be summarized in the

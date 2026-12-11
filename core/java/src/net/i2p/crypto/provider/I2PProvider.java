@@ -3,22 +3,22 @@ import java.security.Provider;
 import java.security.Security;
 
 /**
- * I2P security provider for Java cryptography.
+ * <p>I2P security provider for Java cryptography.
  *
  * @since 0.9.15
  */
 public final class I2PProvider extends Provider {
     /**
-     * Name this provider registers itself under in the JCA.
+     * <p>Name this provider registers itself under in the JCA.
      */
     public static final String PROVIDER_NAME = "I2P";
-    /** Description the provider reports about itself. */
+    /** <p>Description the provider reports about itself. */
     private static final String INFO = "I2P Security Provider v0.1, implementing" + "several algorithms used by I2P.";
-    /** True once the provider has been added. */
+    /** <p>True once the provider has been added. */
     private static boolean _installed;
 
     /**
-     * I2P provider instance.  This should only be required
+     * <p>I2P provider instance.  This should only be required
      * when using runtime registration of the provider via
      * <code>{@link java.security.Security#addProvider}</code>.
      */
@@ -29,7 +29,7 @@ public final class I2PProvider extends Provider {
         setup();
     }
 
-    /** Registers the ciphers and key managers offered. */
+    /** <p>Registers the ciphers and key managers offered. */
     private void setup() {
         // TODO: Implement SPIs for existing code
         // However -
@@ -89,7 +89,7 @@ public final class I2PProvider extends Provider {
     }
 
     /**
-     * Install the I2PProvider.
+     * <p>Install the I2PProvider.
      * Harmless to call multiple times.
      *
      * @since 0.9.25

@@ -22,7 +22,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The two outbound I2CP message-size counters are registered, not just written.
+ * <p>The two outbound I2CP message-size counters are registered, not just written.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up and drops
  * the write when no such stat was created, so both counters reported nothing
@@ -38,19 +38,19 @@ import net.i2p.stat.StatManager;
  */
 public class I2CPSessionStatRegistrationTest {
 
-    /** Every counter name the session writes. */
+    /** <p>Every counter name the session writes. */
     private static final String[] WRITTEN = {
         I2PSessionMuxedImpl.STAT_TX_MSG_COMPRESSED,
         I2PSessionMuxedImpl.STAT_TX_MSG_EXPANDED,
     };
 
-    /** The periods the counters record on, as the registration is handed them. */
+    /** <p>The periods the counters record on, as the registration is handed them. */
     private static final long[] PERIODS = {
         RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR
     };
 
     /**
-     * Test case carrying the outbound-counter registration cases. Every case
+     * <p>Test case carrying the outbound-counter registration cases. Every case
      * calls the session's static registration or opens a session, so the
      * instance holds no state and needs no router.
      */
@@ -58,7 +58,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * A manager holding the counters as the registration leaves them.
+     * <p>A manager holding the counters as the registration leaves them.
      *
      * @return a manager with both outbound-size counters registered
      */
@@ -69,7 +69,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * Every name a write site uses is registered. This is the invariant the
+     * <p>Every name a write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write sites and the registration
      * share the same constants.
      */
@@ -82,7 +82,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * A write to a registered counter is counted. Registering names the write
+     * <p>A write to a registered counter is counted. Registering names the write
      * sites do not use would pass the lookup cases and still report nothing.
      */
     @Test
@@ -96,7 +96,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * The names stay the ones the stats page and any saved graph search for. A
+     * <p>The names stay the ones the stats page and any saved graph search for. A
      * rename at the constant alone recreates the unregistered-name fault this
      * pins, because the write sites and the registration move together.
      */
@@ -107,7 +107,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * The counters sit in the group the other I2CP counters use and carry the
+     * <p>The counters sit in the group the other I2CP counters use and carry the
      * periods the console graphs - a stat in the wrong group is a stat nobody
      * looks for.
      */
@@ -124,7 +124,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * Both counters are declared through the required variant. The plain
+     * <p>Both counters are declared through the required variant. The plain
      * {@code createRateStat()} returns without creating anything unless
      * <code>stat.full</code> is set, and that property defaults to false, so a
      * plain declaration is the same silence under a different name.
@@ -139,7 +139,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * Registering twice keeps the first stat. The registration runs on every
+     * <p>Registering twice keeps the first stat. The registration runs on every
      * session open, so a second pass that replaced the stat would discard the
      * samples the first one collected.
      */
@@ -156,7 +156,7 @@ public class I2CPSessionStatRegistrationTest {
     }
 
     /**
-     * Opening a session registers the counters, so the write sites are never
+     * <p>Opening a session registers the counters, so the write sites are never
      * the only place the names appear. A registration nobody calls is the same
      * silent drop as no registration at all.
      *

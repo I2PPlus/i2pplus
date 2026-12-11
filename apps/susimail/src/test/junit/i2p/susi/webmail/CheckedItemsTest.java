@@ -13,7 +13,7 @@ import java.util.function.Function;
 import org.junit.Test;
 
 /**
- * Pins that a parameter with no value is not a checked item.
+ * <p>Pins that a parameter with no value is not a checked item.
  *
  * <p>The list page ticks a message by sending checkN=1, and the scan walked the
  * parameter names and compared each value. A name can be listed and still have no
@@ -27,14 +27,14 @@ import org.junit.Test;
 public class CheckedItemsTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public CheckedItemsTest() {}
 
     /**
-     * A parameter reader over a fixed set of values.
+     * <p>A parameter reader over a fixed set of values.
      *
      * @param values the value of each parameter name, null for a name that has none
      * @return the names in insertion order, and the value reader
@@ -47,7 +47,7 @@ public class CheckedItemsTest {
     }
 
     /**
-     * The defect: a check parameter whose value the filter dropped. The name is
+     * <p>The defect: a check parameter whose value the filter dropped. The name is
      * still enumerated, and the comparison dereferenced the null.
      */
     @Test
@@ -64,7 +64,7 @@ public class CheckedItemsTest {
     }
 
     /**
-     * A checked item is still found, and a rejected neighbour does not hide it -
+     * <p>A checked item is still found, and a rejected neighbour does not hide it -
      * this is the request that used to crash the page.
      */
     @Test
@@ -79,7 +79,7 @@ public class CheckedItemsTest {
     }
 
     /**
-     * Only checkN parameters count, and only when the value is exactly 1.
+     * <p>Only checkN parameters count, and only when the value is exactly 1.
      */
     @Test
     public void testOnlyCheckParametersSetToOneCount() {
@@ -94,7 +94,7 @@ public class CheckedItemsTest {
     }
 
     /**
-     * An empty enumeration is a request with no parameters at all, and answers an
+     * <p>An empty enumeration is a request with no parameters at all, and answers an
      * empty list rather than null.
      */
     @Test

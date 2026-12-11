@@ -7,7 +7,7 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Pins which torrents get their own I2P destination in multi-destination mode. A zzzot
+ * <p>Pins which torrents get their own I2P destination in multi-destination mode. A zzzot
  * metadata lookup is a throwaway torrent: it lives for minutes, and an unresolved hash
  * is retried for hours, so a destination per cycle means a session and a set of tunnels
  * built and torn down over and over for a torrent that only ever reports a name and a
@@ -18,14 +18,14 @@ import org.junit.Test;
  */
 public class SnarkLookupDestinationTest {
 
-    /** A normal torrent's data directory. */
+    /** <p>A normal torrent's data directory. */
     private static final File USER_DIR = new File("/data/torrents");
 
-    /** The temp directory a zzzot lookup is created under. */
+    /** <p>The temp directory a zzzot lookup is created under. */
     private static final File LOOKUP_DIR = new File("/tmp/zzzot-lookup-4912");
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one;
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one;
      * the decision under test is static and carries no state.
      *
      * @since 0.9.72+
@@ -33,7 +33,7 @@ public class SnarkLookupDestinationTest {
     public SnarkLookupDestinationTest() {}
 
     /**
-     * A real torrent in multi-destination mode keeps its own destination; with the
+     * <p>A real torrent in multi-destination mode keeps its own destination; with the
      * mode off nothing has one.
      */
     @Test
@@ -43,7 +43,7 @@ public class SnarkLookupDestinationTest {
     }
 
     /**
-     * A lookup named by the hash, or living under the lookup temp directory, rides the
+     * <p>A lookup named by the hash, or living under the lookup temp directory, rides the
      * shared destination.
      */
     @Test
@@ -54,7 +54,7 @@ public class SnarkLookupDestinationTest {
     }
 
     /**
-     * A torrent whose name and directory are both unknown is not a lookup: the markers
+     * <p>A torrent whose name and directory are both unknown is not a lookup: the markers
      * are what identify one, and their absence means the torrent is a real one.
      */
     @Test
@@ -63,7 +63,7 @@ public class SnarkLookupDestinationTest {
     }
 
     /**
-     * The lookup markers themselves, pinned separately because the destination decision
+     * <p>The lookup markers themselves, pinned separately because the destination decision
      * and the console's hide-lookups filter both read them: the name can be replaced
      * when the metadata arrives, which is why the directory is checked too.
      */

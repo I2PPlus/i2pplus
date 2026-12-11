@@ -17,7 +17,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * How one pass through a gateway's send queue reports itself. The preprocessor
+ * <p>How one pass through a gateway's send queue reports itself. The preprocessor
  * ran on every gateway pump and wrote two or three lines each time, at INFO,
  * about a queue that is normally empty or normally full - 215,133 of them in a
  * 12-minute DEBUG ring, 39 % of everything the router wrote at INFO or above.
@@ -33,21 +33,21 @@ import org.junit.Test;
  */
 public class BatchedPreprocessorStatusTest {
 
-    /** Context the messages and ids come from. */
+    /** <p>Context the messages and ids come from. */
     private static RouterContext _ctx;
 
-    /** Builds the bare context a pending message needs. */
+    /** <p>Builds the bare context a pending message needs. */
     @BeforeClass
     public static void globalSetUp() {
         _ctx = new RouterContext(null);
     }
 
-    /** Runs the cases; the helpers under test are static and hold nothing. */
+    /** <p>Runs the cases; the helpers under test are static and hold nothing. */
     public BatchedPreprocessorStatusTest() {
     }
 
     /**
-     * A queued message of the given payload size, with some of it already sent
+     * <p>A queued message of the given payload size, with some of it already sent
      * so the dump has a non-zero offset to report. DataMessage carries a 20-byte
      * data type ahead of the payload, so the queued entry is 20 bytes longer
      * than the size asked for here.
@@ -68,10 +68,10 @@ public class BatchedPreprocessorStatusTest {
         return rv;
     }
 
-    /** The hop form the preprocessor is handed, exactly as the gateway names it. */
+    /** <p>The hop form the preprocessor is handed, exactly as the gateway names it. */
     private static final String HOP = "Outbound tunnel 179442242";
 
-    /** The subject leads, the arrow points at what the pass did, the values follow. */
+    /** <p>The subject leads, the arrow points at what the pass did, the values follow. */
     @Test
     public void theLineLeadsWithTheHopAndPointsAtWhatThePassDid() {
         assertEquals("Outbound tunnel 179442242 -> Flushed a full batch" +
@@ -80,7 +80,7 @@ public class BatchedPreprocessorStatusTest {
     }
 
     /**
-     * The time left before the batch is flushed regardless of size is only a
+     * <p>The time left before the batch is flushed regardless of size is only a
      * fact while a delayed flush is armed, and it carries its unit when it is.
      */
     @Test
@@ -92,7 +92,7 @@ public class BatchedPreprocessorStatusTest {
     }
 
     /**
-     * No semicolon separators, and no brackets around anything that is not a
+     * <p>No semicolon separators, and no brackets around anything that is not a
      * hash - the console linkifier parses {@code [179442242]} as a broken link.
      */
     @Test
@@ -106,7 +106,7 @@ public class BatchedPreprocessorStatusTest {
     }
 
     /**
-     * Each queued message says how much of it went and how long it has waited,
+     * <p>Each queued message says how much of it went and how long it has waited,
      * with a unit on both numbers. The old {@code [0] - 0 / 1400 / 1234} named
      * neither the numbers nor their units.
      */
@@ -118,14 +118,14 @@ public class BatchedPreprocessorStatusTest {
         assertTrue(dump, dump.endsWith("ms"));
     }
 
-    /** An empty queue adds nothing to the line. */
+    /** <p>An empty queue adds nothing to the line. */
     @Test
     public void nothingQueuedDumpsNothing() {
         assertEquals("", BatchedPreprocessor.pendingDump(new ArrayList<PendingGatewayMessage>()));
     }
 
     /**
-     * A batch that wrote nothing is dropped, not retried - the caller removes
+     * <p>A batch that wrote nothing is dropped, not retried - the caller removes
      * the range from the pending list after send() returns - and the line says
      * that, then names the range and what it cost.
      */
@@ -139,7 +139,7 @@ public class BatchedPreprocessorStatusTest {
     }
 
     /**
-     * The hop is named by role and tunnel id, never in brackets, and the
+     * <p>The hop is named by role and tunnel id, never in brackets, and the
      * receive id is preferred over the send id because that is the one the
      * gateway sends on.
      */
@@ -161,7 +161,7 @@ public class BatchedPreprocessorStatusTest {
     }
 
     /**
-     * The outbound name uses the first hop's id, the one this router sends
+     * <p>The outbound name uses the first hop's id, the one this router sends
      * through, and says outbound rather than inbound.
      */
     @Test

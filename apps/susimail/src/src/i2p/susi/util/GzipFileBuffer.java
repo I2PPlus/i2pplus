@@ -13,21 +13,21 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * Gzip-compressed file Buffer implementation.
+ * <p>Gzip-compressed file Buffer implementation.
  *
  * @since 0.9.34
  */
 public class GzipFileBuffer extends FileBuffer {
 
-	/** Length of the decoded data, in bytes. */
+	/** <p>Length of the decoded data, in bytes. */
 	private long _actualLength;
-	/** Stream counting the bytes read. */
+	/** <p>Stream counting the bytes read. */
 	private CountingInputStream _cis;
-	/** Stream counting the bytes written. */
+	/** <p>Stream counting the bytes written. */
 	private CountingOutputStream _cos;
 
 	/**
-	 * Create a GzipFileBuffer for the entire file.
+	 * <p>Create a GzipFileBuffer for the entire file.
 	 *
 	 * @param file the gzip-compressed file
 	 */
@@ -36,7 +36,7 @@ public class GzipFileBuffer extends FileBuffer {
 	}
 
 	/**
-	 * Create a GzipFileBuffer for a portion of the uncompressed data.
+	 * <p>Create a GzipFileBuffer for a portion of the uncompressed data.
 	 *
 	 * @param file the gzip-compressed file
 	 * @param offset the byte offset to start reading from (uncompressed)
@@ -47,7 +47,7 @@ public class GzipFileBuffer extends FileBuffer {
 	}
 
 	/**
-	 * Get a GZIP decompressing InputStream, wrapped with a counter.
+	 * <p>Get a GZIP decompressing InputStream, wrapped with a counter.
 	 * Caller must call {@link #readComplete}.
 	 *
 	 * @return new InputStream chain for reading uncompressed data
@@ -69,7 +69,7 @@ public class GzipFileBuffer extends FileBuffer {
 	}
 
 	/**
-	 * Get a GZIP compressing OutputStream, wrapped with a counter.
+	 * <p>Get a GZIP compressing OutputStream, wrapped with a counter.
 	 * Caller must call {@link #writeComplete}.
 	 *
 	 * @return new OutputStream chain for writing compressed data
@@ -87,7 +87,7 @@ public class GzipFileBuffer extends FileBuffer {
 	}
 
 	/**
-	 * Close the input stream and record the uncompressed length if successful.
+	 * <p>Close the input stream and record the uncompressed length if successful.
 	 *
 	 * @param success if true, records the bytes read
 	 */
@@ -102,7 +102,7 @@ public class GzipFileBuffer extends FileBuffer {
 	}
 
 	/**
-	 * Close the output stream and record the uncompressed length if successful.
+	 * <p>Close the output stream and record the uncompressed length if successful.
 	 *
 	 * @param success if true, records the bytes written
 	 */
@@ -117,7 +117,7 @@ public class GzipFileBuffer extends FileBuffer {
 	}
 
 	/**
-	 * Returns the actual uncompressed size.
+	 * <p>Returns the actual uncompressed size.
 	 * Only known after reading and calling readComplete(true),
 	 * or after writing and calling writeComplete(true),
 	 * otherwise returns 0.

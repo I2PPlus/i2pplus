@@ -11,6 +11,7 @@ import org.rrd4j.ConsolFun;
 import org.rrd4j.DsType;
 
 /**
+ * <p>
  * Class to represent definition of new Round Robin Database (RRD). Object of this class is used to
  * create new RRD from scratch - pass its reference as a <code>RrdDb</code> constructor argument
  * (see documentation for {@link org.rrd4j.core.RrdDb RrdDb} class). <code>RrdDef</code> object
@@ -34,33 +35,34 @@ import org.rrd4j.DsType;
  *
  */
 public class RrdDef {
-    /** Default RRD step to be used if not specified in constructor (300 seconds). */
+    /** <p>Default RRD step to be used if not specified in constructor (300 seconds). */
     public static final long DEFAULT_STEP = 300L;
 
     /**
-     * If not specified in constructor, starting timestamp will be set to current timestamp plus
+     * <p>If not specified in constructor, starting timestamp will be set to current timestamp plus
      * DEFAULT_INITIAL_SHIFT seconds (-10).
      */
     public static final long DEFAULT_INITIAL_SHIFT = -10L;
 
-    /** Default RRD file format version. */
+    /** <p>Default RRD file format version. */
     public static final int DEFAULTVERSION = 2;
 
-    /** Where the RRD file will be created. */
+    /** <p>Where the RRD file will be created. */
     private URI uri;
-    /** Time of the first step the file can hold. */
+    /** <p>Time of the first step the file can hold. */
     private long startTime = Util.getTime() + DEFAULT_INITIAL_SHIFT;
-    /** Seconds between steps. */
+    /** <p>Seconds between steps. */
     private long step = DEFAULT_STEP;
-    /** File format version to write. */
+    /** <p>File format version to write. */
     private int version = DEFAULTVERSION;
 
-    /** The data sources to create. */
+    /** <p>The data sources to create. */
     private final List<DsDef> dsDefs = new ArrayList<>();
-    /** The archives to create. */
+    /** <p>The archives to create. */
     private final List<ArcDef> arcDefs = new ArrayList<>();
 
     /**
+     * <p>
      * Creates new RRD definition object with the given path. When this object is passed to <code>
      * RrdDb</code> constructor, new RRD will be created using the specified path.
      *
@@ -76,6 +78,7 @@ public class RrdDef {
     }
 
     /**
+     * <p>
      * Creates new RRD definition object with the given path. When this object is passed to <code>
      * RrdDb</code> constructor, new RRD will be created using the specified path.
      *
@@ -86,7 +89,7 @@ public class RrdDef {
     }
 
     /**
-     * Creates new RRD definition object with the given path and step.
+     * <p>Creates new RRD definition object with the given path and step.
      *
      * <p>The will be transformed internally to an URI using the default backend factory.
      *
@@ -102,7 +105,7 @@ public class RrdDef {
     }
 
     /**
-     * Creates new RRD definition object with the given path and step.
+     * <p>Creates new RRD definition object with the given path and step.
      *
      * @param uri URI to new RRD.
      * @param step RRD step in seconds, must be positive.
@@ -116,7 +119,7 @@ public class RrdDef {
     }
 
     /**
-     * Creates new RRD definition object with the given path, starting timestamp and step.
+     * <p>Creates new RRD definition object with the given path, starting timestamp and step.
      *
      * <p>The will be transformed internally to an URI using the default backend factory.
      *
@@ -133,7 +136,7 @@ public class RrdDef {
     }
 
     /**
-     * Creates new RRD definition object with the given path, starting timestamp and step.
+     * <p>Creates new RRD definition object with the given path, starting timestamp and step.
      *
      * @param uri URI to new RRD.
      * @param startTime RRD starting timestamp.
@@ -148,6 +151,7 @@ public class RrdDef {
     }
 
     /**
+     * <p>
      * Creates new RRD definition object with the given path, starting timestamp, step and version.
      *
      * <p>The will be transformed internally to an URI using the default backend factory.
@@ -166,6 +170,7 @@ public class RrdDef {
     }
 
     /**
+     * <p>
      * Creates new RRD definition object with the given path, starting timestamp, step and version.
      *
      * @param uri URI to new RRD.
@@ -182,10 +187,11 @@ public class RrdDef {
     }
 
     /**
+     * <p>
      * Returns path for the new RRD. It's extracted from the URI. If it's an opaque URI, it return
      * the scheme specific part. <br>
      * It's not a reliable way to resolve an file path. Instead, one should use <code>
-     *  Paths.get(def.{@link #getUri()})</code> when the URI scheme is file.
+     * Paths.get(def.{@link #getUri()})</code> when the URI scheme is file.
      *
      * @return path to the new RRD which should be created
      */
@@ -202,7 +208,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns URI for the new RRD
+     * <p>Returns URI for the new RRD
      *
      * @return URI to the new RRD which should be created
      */
@@ -211,7 +217,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns starting time stamp for the RRD that should be created.
+     * <p>Returns starting time stamp for the RRD that should be created.
      *
      * @return RRD starting time stamp
      */
@@ -220,7 +226,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns time step for the RRD that will be created.
+     * <p>Returns time step for the RRD that will be created.
      *
      * @return RRD step in seconds
      */
@@ -229,7 +235,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns the RRD file version
+     * <p>Returns the RRD file version
      *
      * @return the RRD file format version
      */
@@ -238,7 +244,7 @@ public class RrdDef {
     }
 
     /**
-     * Sets path to RRD.
+     * <p>Sets path to RRD.
      *
      * <p>The will be transformed internally to an URI using the default backend factory.
      *
@@ -249,7 +255,7 @@ public class RrdDef {
     }
 
     /**
-     * Sets URI to RRD.
+     * <p>Sets URI to RRD.
      *
      * @param uri URI to new RRD.
      */
@@ -258,7 +264,7 @@ public class RrdDef {
     }
 
     /**
-     * Sets RRD's starting timestamp.
+     * <p>Sets RRD's starting timestamp.
      *
      * @param startTime RRD starting timestamp in seconds since the epoch, not negative.
      */
@@ -267,7 +273,7 @@ public class RrdDef {
     }
 
     /**
-     * Sets RRD's starting timestamp.
+     * <p>Sets RRD's starting timestamp.
      *
      * @param date starting date, converted to a timestamp
      */
@@ -276,7 +282,7 @@ public class RrdDef {
     }
 
     /**
-     * Sets RRD's starting timestamp.
+     * <p>Sets RRD's starting timestamp.
      *
      * @param gc starting date, converted to a timestamp
      */
@@ -285,7 +291,7 @@ public class RrdDef {
     }
 
     /**
-     * Sets RRD's time step.
+     * <p>Sets RRD's time step.
      *
      * @param step RRD time step.
      */
@@ -294,7 +300,7 @@ public class RrdDef {
     }
 
     /**
-     * Sets RRD's file version.
+     * <p>Sets RRD's file version.
      *
      * @param version the version to set
      */
@@ -303,7 +309,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds single datasource definition represented with object of class <code>DsDef</code>.
+     * <p>Adds single datasource definition represented with object of class <code>DsDef</code>.
      *
      * @param dsDef Datasource definition to add, which must not already be present.
      */
@@ -315,7 +321,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds single datasource to RRD definition by specifying its data source name, source type,
+     * <p>Adds single datasource to RRD definition by specifying its data source name, source type,
      * heartbeat, minimal and maximal value. For the complete explanation of all data source
      * definition parameters see the
      * <a href="https://oss.oetiker.ch/rrdtool/doc/rrdcreate.en.html">rrdcreate</a> man page.
@@ -339,7 +345,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds single datasource to RRD definition from a RRDTool-like datasource definition string.
+     * <p>Adds single datasource to RRD definition from a RRDTool-like datasource definition string.
      * The string must have six elements separated with colons (:) in the following order:
      *
      * <pre>
@@ -404,7 +410,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds data source definitions to RRD definition in bulk.
+     * <p>Adds data source definitions to RRD definition in bulk.
      *
      * @param dsDefs Array of data source definition objects.
      */
@@ -415,7 +421,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds single archive definition represented with object of class <code>ArcDef</code>.
+     * <p>Adds single archive definition represented with object of class <code>ArcDef</code>.
      *
      * @param arcDef Archive definition to add.
      * @throws java.lang.IllegalArgumentException Thrown if archive with the same consolidation
@@ -429,7 +435,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds archive definitions to RRD definition in bulk.
+     * <p>Adds archive definitions to RRD definition in bulk.
      *
      * @param arcDefs Array of archive definition objects
      * @throws java.lang.IllegalArgumentException Thrown if RRD definition already contains archive
@@ -442,7 +448,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds single archive definition by specifying its consolidation function, X-files factor,
+     * <p>Adds single archive definition by specifying its consolidation function, X-files factor,
      * number of steps and rows. For the complete explanation of all archive definition parameters
      * see the <a href="https://oss.oetiker.ch/rrdtool/doc/rrdcreate.en.html">rrdcreate</a>
      * man page.
@@ -459,7 +465,7 @@ public class RrdDef {
     }
 
     /**
-     * Adds single archive to RRD definition from a RRDTool-like archive definition string. The
+     * <p>Adds single archive to RRD definition from a RRDTool-like archive definition string. The
      * string must have five elements separated with colons (:) in the following order:
      *
      * <pre>
@@ -515,7 +521,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns all data source definition objects specified so far.
+     * <p>Returns all data source definition objects specified so far.
      *
      * @return Array of data source definition objects
      */
@@ -524,7 +530,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns all archive definition objects specified so far.
+     * <p>Returns all archive definition objects specified so far.
      *
      * @return Array of archive definition objects.
      */
@@ -533,7 +539,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns number of defined datasources.
+     * <p>Returns number of defined datasources.
      *
      * @return Number of defined datasources.
      */
@@ -542,7 +548,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns number of defined archives.
+     * <p>Returns number of defined archives.
      *
      * @return Number of defined archives.
      */
@@ -551,6 +557,7 @@ public class RrdDef {
     }
 
     /**
+     * <p>
      * Returns string that represents all specified RRD creation parameters. Returned string has the
      * syntax of RRDTool's <code>create</code> command.
      *
@@ -577,7 +584,7 @@ public class RrdDef {
     }
 
     /**
-     * Builds the rrdtool command line for this definition.
+     * <p>Builds the rrdtool command line for this definition.
      * @return the command, identical to dump()
      */
     String getRrdToolCommand() {
@@ -585,7 +592,7 @@ public class RrdDef {
     }
 
     /**
-     * Remove datasource
+     * <p>Remove datasource
      *
      * @param dsName the name of the datasource to drop from this definition
      */
@@ -601,7 +608,7 @@ public class RrdDef {
     }
 
     /**
-     * Save single datasource
+     * <p>Save single datasource
      *
      * @param dsName the name of the one datasource to keep; every other is
      *               removed from this definition
@@ -611,7 +618,7 @@ public class RrdDef {
     }
 
     /**
-     * Remove archive
+     * <p>Remove archive
      *
      * @param consolFun the consolidation function of the archive to remove
      * @param steps the step count of the archive to remove
@@ -625,7 +632,7 @@ public class RrdDef {
     }
 
     /**
-     * Searches the archive definitions for a matching consolidation and step count.
+     * <p>Searches the archive definitions for a matching consolidation and step count.
      * @param consolFun the consolidation function of the wanted archive
      * @param steps the step count of the wanted archive
      * @return the matching archive definition
@@ -640,7 +647,7 @@ public class RrdDef {
     }
 
     /**
-     * Returns the number of storage bytes required to create RRD from this RrdDef object.
+     * <p>Returns the number of storage bytes required to create RRD from this RrdDef object.
      *
      * @return Estimated byte count of the underlying RRD storage.
      */
@@ -659,7 +666,7 @@ public class RrdDef {
     }
 
     /**
-     * Calculate estimated storage size
+     * <p>Calculate estimated storage size
      *
      * @param dsCount the number of datasources the archive stores
      * @param arcCount the number of archives defined over the time range
@@ -685,7 +692,7 @@ public class RrdDef {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Compares the current RrdDef with another. RrdDefs are considered equal if:
      *
@@ -747,7 +754,7 @@ public class RrdDef {
     }
 
     /**
-     * Hashes the archive definitions, data source definitions and step.
+     * <p>Hashes the archive definitions, data source definitions and step.
      */
     @Override
     public int hashCode() {
@@ -760,7 +767,7 @@ public class RrdDef {
     }
 
     /**
-     * Tests whether any data source is defined.
+     * <p>Tests whether any data source is defined.
      *
      * @return true if at least one datasource is defined
      */
@@ -769,7 +776,7 @@ public class RrdDef {
     }
 
     /**
-     * Tests whether any archive is defined.
+     * <p>Tests whether any archive is defined.
      *
      * @return true if at least one archive (consolidation source) is defined
      */
@@ -777,12 +784,12 @@ public class RrdDef {
         return !arcDefs.isEmpty();
     }
 
-    /** Removes all datasource definitions. */
+    /** <p>Removes all datasource definitions. */
     public void removeDatasources() {
         dsDefs.clear();
     }
 
-    /** Removes all RRA archive definitions. */
+    /** <p>Removes all RRA archive definitions. */
     public void removeArchives() {
         arcDefs.clear();
     }

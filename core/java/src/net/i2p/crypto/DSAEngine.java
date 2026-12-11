@@ -27,22 +27,22 @@ import java.security.interfaces.ECKey;
 import java.security.interfaces.RSAKey;
 
 /**
- * Digital signature algorithm engine supporting DSA, ECDSA, RSA, and EdDSA.
+ * <p>Digital signature algorithm engine supporting DSA, ECDSA, RSA, and EdDSA.
  * Provides signing and verification operations for all supported signature types.
  *
  * @since 0.8.1
  */
 public final class DSAEngine {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The context supplying the random. */
+    /** <p>The context supplying the random. */
     private final I2PAppContext _context;
 
-    /** Whether to use the JVM's own DSA implementation. */
+    /** <p>Whether to use the JVM's own DSA implementation. */
     private static final boolean _useJavaLibs = false; // = _isAndroid;
 
     /**
-     * Thread-local SHA-1 digest for {@link #calculateHash(byte[], int, int)} and
+     * <p>Thread-local SHA-1 digest for {@link #calculateHash(byte[], int, int)} and
      * {@link #calculateHash(InputStream)}, so that a DSA-SHA1 hash does not
      * allocate a fresh SHA1 (a MessageDigestSpi plus a 64 byte pad) each time.
      * Reset on every acquire and never handed outside this class, so there is
@@ -51,7 +51,7 @@ public final class DSAEngine {
     private static final ThreadLocal<MessageDigest> _sha1 = ThreadLocal.withInitial(SHA1::getInstance);
 
     /**
-     * Thread-local SHA-512 digest for the EdDSA sign/verify paths, so that
+     * <p>Thread-local SHA-512 digest for the EdDSA sign/verify paths, so that
      * each operation does not clone a fresh MessageDigest off the SigType
      * prototype. The engine resets it on every init, and it is never handed
      * outside this class, so no state can leak between calls.
@@ -59,14 +59,14 @@ public final class DSAEngine {
     private static final ThreadLocal<MessageDigest> _sha512 = ThreadLocal.withInitial(DSAEngine::sha512);
 
     /**
-     * Two less than dsaq, the Fermat exponent for the constant-time DSA nonce inverse.
+     * <p>Two less than dsaq, the Fermat exponent for the constant-time DSA nonce inverse.
      *
      * @see #signIt
      */
     private static final BigInteger DSAQ_MINUS_2 = CryptoConstants.dsaq.subtract(BigInteger.valueOf(2));
 
     /**
-     * Gives a SHA-512 digest, from a pool.
+     * <p>Gives a SHA-512 digest, from a pool.
      *
      * @return a digest ready for use
      */
@@ -79,7 +79,7 @@ public final class DSAEngine {
     }
 
     /**
-     * New EdDSA or RedDSA engine for the given type, sharing the caller's
+     * <p>New EdDSA or RedDSA engine for the given type, sharing the caller's
      * (thread-local) SHA-512 digest.
      *
      * @param type the signature type; RedDSA_SHA512_Ed25519 selects the RedDSA
@@ -94,7 +94,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Create a DSA engine for the given context.
+     * <p>Create a DSA engine for the given context.
      *
      * @param context the application context, supplying the log, clock and random source
      */
@@ -104,7 +104,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Get the DSA engine instance from the global context.
+     * <p>Get the DSA engine instance from the global context.
      *
      * @return the DSA engine
      */
@@ -113,7 +113,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Verify a signature using any supported signature type.
+     * <p>Verify a signature using any supported signature type.
      *
      * @param signature the signature to verify
      * @param signedData the data that was signed
@@ -125,7 +125,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Verify using any sig type as of 0.9.12 (DSA only prior to that).
+     * <p>Verify using any sig type as of 0.9.12 (DSA only prior to that).
      *
      * @param signature the signature to verify
      * @param signedData the data that was signed
@@ -166,7 +166,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Report a signature that did not verify.
+     * <p>Report a signature that did not verify.
      * <p>Plain failures are collapsed by signature type. A peer that cannot verify
      * one signature usually cannot verify thousands, and a line per key is not
      * collapsible by the log viewer because every line names a different key - one
@@ -192,7 +192,7 @@ public final class DSAEngine {
     }
 
     /**
-     * The log line for a signature that did not verify.
+     * <p>The log line for a signature that did not verify.
      * <p>No bracketed token in it: the console log viewer links a bracketed six
      * characters as a router and a bracketed eight as a lease set, and a signing
      * key is neither, so the bracketed form this line used to carry sent every
@@ -210,7 +210,7 @@ public final class DSAEngine {
     }
 
     /**
-     * The verifying key as eight characters of the Base 64 of its SHA-256, the form
+     * <p>The verifying key as eight characters of the Base 64 of its SHA-256, the form
      * a log line names a key by - enough to see that two failures name the same key
      * and to tell two keys apart.
      * <p>Unbracketed, deliberately: the console log viewer turns any bracketed six
@@ -229,7 +229,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Verify using DSA-SHA1 ONLY.
+     * <p>Verify using DSA-SHA1 ONLY.
      *
      * @param signature the signature to verify
      * @param in the data to hash and verify, read to EOF but not closed
@@ -241,7 +241,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Verify using DSA-SHA1 ONLY.
+     * <p>Verify using DSA-SHA1 ONLY.
      *
      * @param signature the signature to verify
      * @param hash SHA-1 hash, NOT a SHA-256 hash
@@ -253,7 +253,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Nonstandard.
+     * <p>Nonstandard.
      * Used by Syndie.
      *
      * @param signature the signature to verify
@@ -267,7 +267,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic signature type.
+     * <p>Generic signature type.
      * <p>
      * Warning, nonstandard for EdDSA, double-hashes, not recommended.
      *
@@ -292,7 +292,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic signature type.
+     * <p>Generic signature type.
      * If you have a Java pubkey, use this, so you don't lose the key parameters,
      * which may be different than the ones defined in {@link SigType}.
      * <p>
@@ -314,7 +314,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Verify using DSA-SHA1 or Syndie DSA-SHA256 ONLY.
+     * <p>Verify using DSA-SHA1 or Syndie DSA-SHA256 ONLY.
      *
      * @param signature a DSA-SHA1 signature, the only type accepted
      * @param hash either a Hash or a SHA1Hash
@@ -390,7 +390,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Sign using any key type.
+     * <p>Sign using any key type.
      * Uses TheCrypto code unless configured to use the java.security libraries.
      *
      * @param data the data to sign
@@ -402,7 +402,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Sign using any key type as of 0.9.12 (DSA-SHA1 only prior to that).
+     * <p>Sign using any key type as of 0.9.12 (DSA-SHA1 only prior to that).
      *
      * @param data the data to sign
      * @param offset index within data of the first byte to sign
@@ -434,7 +434,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Sign using DSA-SHA1 ONLY.
+     * <p>Sign using DSA-SHA1 ONLY.
      * Reads the stream until EOF. Does not close the stream.
      *
      * @param in the data to hash and sign, read to EOF but not closed
@@ -448,7 +448,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Sign using DSA-SHA1 ONLY.
+     * <p>Sign using DSA-SHA1 ONLY.
      *
      * @param hash SHA-1 hash, NOT a SHA-256 hash
      * @param signingKey the private key matching the signature type
@@ -460,7 +460,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Nonstandard.
+     * <p>Nonstandard.
      * Used by Syndie.
      *
      * @param hash the pre-computed hash, of the length required by the key's type
@@ -474,7 +474,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic signature type.
+     * <p>Generic signature type.
      * <p>
      * Warning, nonstandard for EdDSA, double-hashes, not recommended.
      *
@@ -497,7 +497,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic signature type.
+     * <p>Generic signature type.
      * If you have a Java privkey, use this, so you don't lose the key parameters,
      * which may be different than the ones defined in SigType.
      * <p>
@@ -522,7 +522,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Sign using DSA-SHA1 or Syndie DSA-SHA256 ONLY.
+     * <p>Sign using DSA-SHA1 or Syndie DSA-SHA256 ONLY.
      *
      * @param hash either a Hash or a SHA1Hash
      * @param signingKey a DSA-SHA1 private key, the only type accepted
@@ -597,7 +597,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Reads the stream until EOF. Does not close the stream.
+     * <p>Reads the stream until EOF. Does not close the stream.
      * Prefer calculateHash(byte[], int, int) for byte array inputs.
      *
      * @param in the stream to read to EOF, not closed here
@@ -620,7 +620,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Calculate a SHA-1 hash of the source data.
+     * <p>Calculate a SHA-1 hash of the source data.
      *
      * @param source the data to hash
      * @param offset the offset in the source data
@@ -636,7 +636,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic verify any type.
+     * <p>Generic verify any type.
      *
      * @param signature the signature to check, of any signature type
      * @param data the data the signature was made over
@@ -673,7 +673,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic raw verify any type
+     * <p>Generic raw verify any type
      * <p>
      * Warning, nonstandard for EdDSA, double-hashes, not recommended.
      *
@@ -695,7 +695,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic raw verify any type.
+     * <p>Generic raw verify any type.
      * If you have a Java pubkey, use this, so you don't lose the key parameters,
      * which may be different than the ones defined in SigType.
      * <p>
@@ -736,7 +736,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Alternate to {@link #verifySignature(Signature, byte[], int, int, SigningPublicKey)}
+     * <p>Alternate to {@link #verifySignature(Signature, byte[], int, int, SigningPublicKey)}
      * using java.security libraries.
      *
      * @param signature the DSA-SHA1 signature to check
@@ -757,7 +757,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic sign any type.
+     * <p>Generic sign any type.
      *
      * @param data the data to sign
      * @param offset where the data to sign starts in data
@@ -799,7 +799,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic raw sign any type.
+     * <p>Generic raw sign any type.
      * <p>
      * Warning, nonstandard for EdDSA, double-hashes, not recommended.
      *
@@ -817,7 +817,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Generic raw sign any type.
+     * <p>Generic raw sign any type.
      * <p>
      * Warning, nonstandard for EdDSA, double-hashes, not recommended.
      *
@@ -864,7 +864,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Alternate to {@link #sign(byte[], int, int, SigningPrivateKey)} using
+     * <p>Alternate to {@link #sign(byte[], int, int, SigningPrivateKey)} using
      * java.security libraries.
      *
      * @param data the data to sign
@@ -884,7 +884,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Map a signature type to the raw (prehashed) JCA algorithm name.
+     * <p>Map a signature type to the raw (prehashed) JCA algorithm name.
      *
      * @param type the signature type whose base algorithm selects the name
      * @return the JCA algorithm name, e.g. {@code NONEwithDSA}
@@ -903,7 +903,7 @@ public final class DSAEngine {
     }
 
     /**
-     * Map a Java key to the raw (prehashed) JCA algorithm name.
+     * <p>Map a Java key to the raw (prehashed) JCA algorithm name.
      *
      * @param key the Java key whose class selects the algorithm name
      * @return the JCA algorithm name, e.g. {@code NONEwithDSA}

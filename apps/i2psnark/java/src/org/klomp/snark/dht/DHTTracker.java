@@ -19,48 +19,48 @@ import net.i2p.util.SimpleTimer2;
 import org.klomp.snark.SnarkLogFormatter;
 
 /**
- * The tracker stores peers, i.e. Dest hashes (not nodes).
+ * <p>The tracker stores peers, i.e. Dest hashes (not nodes).
  *
  * @since 0.9.2
  */
 class DHTTracker {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The torrents whose peers are tracked. */
+    /** <p>The torrents whose peers are tracked. */
     private final Torrents _torrents;
 
-    /** How long built bloom filters are reused before being rebuilt. */
+    /** <p>How long built bloom filters are reused before being rebuilt. */
     private static final long FILTER_CACHE_TIME = 60 * 1000;
 
-    /** Cached BEP 33 bloom filters per torrent, keyed by info hash. */
+    /** <p>Cached BEP 33 bloom filters per torrent, keyed by info hash. */
     private final Map<InfoHash, FilterCache> _filterCache = new HashMap<>(16);
 
-    /** How long built bloom filters are reused before being rebuilt. */
+    /** <p>How long built bloom filters are reused before being rebuilt. */
     private final long _filterCacheTime;
-    /** Age after which a tracked entry expires. */
+    /** <p>Age after which a tracked entry expires. */
     private long _expireTime;
-    /** Logger for the DHT tracker. */
+    /** <p>Logger for the DHT tracker. */
     private final Log _log;
-    /** True while the tracker runs. */
+    /** <p>True while the tracker runs. */
     private volatile boolean _isRunning;
 
-    /** Not current; updated by the cleaner. */
+    /** <p>Not current; updated by the cleaner. */
     private int _peerCount;
 
-    /** Not current; updated by the cleaner. */
+    /** <p>Not current; updated by the cleaner. */
     private int _torrentCount;
 
-    /** Stagger with other cleaners. */
+    /** <p>Stagger with other cleaners. */
     private static final long CLEAN_TIME = (long) 199 * 1000;
 
-    /** No guidance in BEP 5; Vuze is 8h. Under sustained pressure the cleaner descends here. */
+    /** <p>No guidance in BEP 5; Vuze is 8h. Under sustained pressure the cleaner descends here. */
     private static final long MIN_EXPIRE_TIME = 15 * (long) 60 * 1000;
-    /** Step adjusting the expire time by entry count. */
+    /** <p>Step adjusting the expire time by entry count. */
     private static final long DELTA_EXPIRE_TIME = 3 * (long) 60 * 1000;
 
     /**
-     * Base allowance for the global peer store. The effective ceiling is
+     * <p>Base allowance for the global peer store. The effective ceiling is
      * this floor scaled up by {@link #MAX_PEERS_PER_TORRENT} per torrent
      * being tracked, see {@link #getMaxPeers(int)}. Because each torrent is
      * already LRU trimmed to MAX_PEERS_PER_TORRENT every sweep and admission
@@ -69,18 +69,18 @@ class DHTTracker {
      */
     static final int MAX_PEERS = 400;
 
-    /** How many recent peers to retain per torrent; admission allows up to twice this between sweeps. */
+    /** <p>How many recent peers to retain per torrent; admission allows up to twice this between sweeps. */
     static final int MAX_PEERS_PER_TORRENT = 250;
-    /** Most peers stored for one torrent. */
+    /** <p>Most peers stored for one torrent. */
     private static final int ABSOLUTE_MAX_PER_TORRENT = MAX_PEERS_PER_TORRENT * 2;
-    /** Most torrents tracked at once. */
+    /** <p>Most torrents tracked at once. */
     private static final int MAX_TORRENTS = 2000;
 
-    /** Upper bound on cached filter entries; the swarm map holds up to {@link #MAX_TORRENTS}. */
+    /** <p>Upper bound on cached filter entries; the swarm map holds up to {@link #MAX_TORRENTS}. */
     private static final int MAX_FILTER_CACHE = MAX_TORRENTS / 4;
 
     /**
-     * The maximum expiration period, scaled by how many peers are known:
+     * <p>The maximum expiration period, scaled by how many peers are known:
      * the fewer peers we know, the longer we keep them around.
      * Tiers are aligned with the per-torrent retention cap {@link #MAX_PEERS_PER_TORRENT};
      * a single torrent approaching its cap keeps a 2-hour window, so a few
@@ -102,7 +102,7 @@ class DHTTracker {
     }
 
     /**
-     * The dynamic ceiling for the global peer store: a fixed base allowance
+     * <p>The dynamic ceiling for the global peer store: a fixed base allowance
      * plus a per-torrent budget, so torrents loaded at runtime get their share
      * rather than contending for one fixed cap. The per-torrent LRU trim and
      * the ABSOLUTE_MAX_PER_TORRENT admission cap are the real limiters; this
@@ -117,7 +117,7 @@ class DHTTracker {
     }
 
     /**
-     * Create a tracker for the given context.
+     * <p>Create a tracker for the given context.
      *
      * @param ctx the app context
      */
@@ -126,7 +126,7 @@ class DHTTracker {
     }
 
     /**
-     * Construct a tracker that caches each built bloom filter for the default
+     * <p>Construct a tracker that caches each built bloom filter for the default
      * reuse interval.
      *
      * @param ctx the app context
@@ -140,20 +140,20 @@ class DHTTracker {
         _log = _context.logManager().getLog(DHTTracker.class);
     }
 
-    /** Mark the tracker live and start the timer that expires stale torrents and peers. */
+    /** <p>Mark the tracker live and start the timer that expires stale torrents and peers. */
     public void start() {
         _isRunning = true;
         new Cleaner();
     }
 
-    /** Stop the tracker. */
+    /** <p>Stop the tracker. */
     void stop() {
         _torrents.clear();
         _isRunning = false;
     }
 
     /**
-     * Announce a peer for a torrent.
+     * <p>Announce a peer for a torrent.
      *
      * @param ih the info hash of the torrent
      * @param hash the peer's destination hash
@@ -193,7 +193,7 @@ class DHTTracker {
     }
 
     /**
-     * Remove a peer from a torrent's peer list.
+     * <p>Remove a peer from a torrent's peer list.
      *
      * @param ih the info hash of the torrent
      * @param hash the peer's destination hash
@@ -205,7 +205,7 @@ class DHTTracker {
     }
 
     /**
-     * Fetch peers for a torrent.
+     * <p>Fetch peers for a torrent.
      * Caller's responsibility to remove himself from the list.
      *
      * @param ih the info hash of the torrent
@@ -254,7 +254,7 @@ class DHTTracker {
     }
 
     /**
-     * Build BEP 33 bloom filters for a torrent, one for the stored seeds
+     * <p>Build BEP 33 bloom filters for a torrent, one for the stored seeds
      * and one for the stored peers, by inserting the 32-byte destination
      * hash of each peer into the appropriate filter.
      *
@@ -306,17 +306,17 @@ class DHTTracker {
     }
 
     /**
-     * Bloom filters for a torrent, with the time they were built, so the per-query rebuild cost
+     * <p>Bloom filters for a torrent, with the time they were built, so the per-query rebuild cost
      * is amortized and the filters are rebuilt once they age out.
      */
     private static class FilterCache {
-        /** The cached bloom filters, one per torrent. */
+        /** <p>The cached bloom filters, one per torrent. */
         final BloomFilter[] filters;
-        /** When the cached filters were built. */
+        /** <p>When the cached filters were built. */
         final long created;
 
         /**
-         * Caches the bloom filters of all torrents.
+         * <p>Caches the bloom filters of all torrents.
          *
          * @param filters the cached bloom filters
          * @param created when they were built
@@ -328,7 +328,7 @@ class DHTTracker {
     }
 
     /**
-     * Debug info, HTML formatted.
+     * <p>Debug info, HTML formatted.
      *
      * @param buf the buffer to append HTML to
      */
@@ -349,10 +349,10 @@ class DHTTracker {
                 .append(separator); // append blacklisted peers info here
     }
 
-    /** Timer event expiring the tracked entries. */
+    /** <p>Timer event expiring the tracked entries. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
 
-        /** Builds the cleaner timer event. */
+        /** <p>Builds the cleaner timer event. */
         public Cleaner() {
             super(SimpleTimer2.getInstance(), 2 * CLEAN_TIME);
         }

@@ -32,7 +32,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * This class manages the visible member table for each type element.
+ * <p>This class manages the visible member table for each type element.
  */
 public class VisibleMemberCache {
     private final Map<TypeElement, VisibleMemberTable> cache;

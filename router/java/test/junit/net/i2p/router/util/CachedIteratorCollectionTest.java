@@ -7,7 +7,7 @@ import org.junit.Test;
 import java.util.*;
 
 /**
- * Unit tests for the CachedIteratorCollection class.
+ * <p>Unit tests for the CachedIteratorCollection class.
  * Verifies it behaves similarly to LinkedList in iteration, removal, and state changes.
  */
 public class CachedIteratorCollectionTest {

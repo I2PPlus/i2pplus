@@ -7,7 +7,7 @@ import net.i2p.crypto.SigType;
 import java.time.Instant;
 
 /**
- * Cache data for EdDSA key blinding as specified in
+ * <p>Cache data for EdDSA key blinding as specified in
  * <a href="https://i2p.net/en/proposals/123-new-netdb-entries/">Proposal 123: New NetDb Entries</a>.
  * <p>BlindData provides the infrastructure for cryptographic key blinding in I2P:</p>
  * <ul>
@@ -50,69 +50,69 @@ import java.time.Instant;
  */
 public class BlindData {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The clear signing key of the destination. */
+    /** <p>The clear signing key of the destination. */
     private final SigningPublicKey _clearSPK;
-    /** The secret code required to use the destination. */
+    /** <p>The secret code required to use the destination. */
     private final String _secret;
-    /** The blinded signing key, once calculated. */
+    /** <p>The blinded signing key, once calculated. */
     private volatile SigningPublicKey _blindSPK;
-    /** The signature type of the blinded key. */
+    /** <p>The signature type of the blinded key. */
     private final SigType _blindType;
-    /** The authorization type of the destination. */
+    /** <p>The authorization type of the destination. */
     private final int _authType;
-    /** The key proving the authorization, if any. */
+    /** <p>The key proving the authorization, if any. */
     private final PrivateKey _authKey;
-    /** The hash of the blinded destination. */
+    /** <p>The hash of the blinded destination. */
     private volatile Hash _blindHash;
-    /** The blinding private key, for the server side. */
+    /** <p>The blinding private key, for the server side. */
     private volatile SigningPrivateKey _alpha;
-    /** The blinded destination, once calculated. */
+    /** <p>The blinded destination, once calculated. */
     private volatile Destination _dest;
-    /** Modifier for the blinded routing key derivation. */
+    /** <p>Modifier for the blinded routing key derivation. */
     private volatile long _routingKeyGenMod;
-    /** True if the secret code must be presented. */
+    /** <p>True if the secret code must be presented. */
     private volatile boolean _secretRequired;
-    /** True if the authorization key must be presented. */
+    /** <p>True if the authorization key must be presented. */
     private volatile boolean _authRequired;
-    /** When the blind data was created. */
+    /** <p>When the blind data was created. */
     private volatile long _date;
-    /** When the blind data expires. */
+    /** <p>When the blind data expires. */
     private volatile long _expiration;
-    /** Cached base32 address of the destination. */
+    /** <p>Cached base32 address of the destination. */
     private volatile String _b32;
 
     /**
-     * Bits 3-0 including per-client bit.
+     * <p>Bits 3-0 including per-client bit.
      *
      * @since 0.9.41
      */
     public static final int AUTH_NONE = 0;
 
     /**
-     * Bits 3-0 including per-client bit.
+     * <p>Bits 3-0 including per-client bit.
      *
      * @since 0.9.41
      */
     public static final int AUTH_DH = 1;
 
     /**
-     * Bits 3-0 including per-client bit.
+     * <p>Bits 3-0 including per-client bit.
      *
      * @since 0.9.41
      */
     public static final int AUTH_PSK = 3;
 
     /**
-     * Enabled, unspecified type.
+     * <p>Enabled, unspecified type.
      *
      * @since 0.9.41
      */
     public static final int AUTH_ON = 999;
 
     /**
-     * How long a blinded destination is kept once it has been looked up, when using
+     * <p>How long a blinded destination is kept once it has been looked up, when using
      * it takes something the client has to hold - a private key or a lookup password.
      * A year, so a destination the operator keeps is not re-blinded every few months.
      *
@@ -121,7 +121,7 @@ public class BlindData {
     public static final long AUTHENTICATED_LIFETIME = 365L * 24 * 60 * 60 * 1000;
 
     /**
-     * How long a blinded destination is kept once it has been looked up, when nothing
+     * <p>How long a blinded destination is kept once it has been looked up, when nothing
      * has to be held to use it. Three months, so a destination whose key or secret the
      * operator rotates is retired without a manual flush.
      *
@@ -130,7 +130,7 @@ public class BlindData {
     public static final long UNAUTHENTICATED_LIFETIME = 90L * 24 * 60 * 60 * 1000;
 
     /**
-     * How long a freshly minted BlindData should be kept, so the two places that mint
+     * <p>How long a freshly minted BlindData should be kept, so the two places that mint
      * one - the console's blinding-info form and a name lookup of a b32 address -
      * stamp the same lifetime.
      *
@@ -144,7 +144,7 @@ public class BlindData {
     }
 
     /**
-     * Creates a new BlindData instance for the given destination.
+     * <p>Creates a new BlindData instance for the given destination.
      *
      * @param ctx the application context
      * @param dest the destination, whose signing public key is the one blinded; must be non-null
@@ -157,7 +157,7 @@ public class BlindData {
     }
 
     /**
-     * Creates a new BlindData instance for the given destination with authentication.
+     * <p>Creates a new BlindData instance for the given destination with authentication.
      *
      * @param ctx the application context
      * @param dest the destination, whose signing public key is the one blinded; must be non-null
@@ -174,7 +174,7 @@ public class BlindData {
     }
 
     /**
-     * Creates a new BlindData instance for the given signing public key.
+     * <p>Creates a new BlindData instance for the given signing public key.
      *
      * @param ctx the application context
      * @param spk the signing public key
@@ -187,7 +187,7 @@ public class BlindData {
     }
 
     /**
-     * Creates a new BlindData instance for the given signing public key with authentication.
+     * <p>Creates a new BlindData instance for the given signing public key with authentication.
      *
      * @param ctx the application context
      * @param spk the signing public key
@@ -214,7 +214,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the unblinded signing public key.
+     * <p>Gets the unblinded signing public key.
      *
      * @return The unblinded SPK, non-null
      */
@@ -223,7 +223,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the type of the blinded signature.
+     * <p>Gets the type of the blinded signature.
      *
      * @return The type of the blinded key
      */
@@ -232,7 +232,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the blinded signing public key for the current day.
+     * <p>Gets the blinded signing public key for the current day.
      *
      * @return The blinded key for the current day, non-null
      * @throws IllegalArgumentException if the blinded key cannot be derived, a
@@ -245,7 +245,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the destination hash if known.
+     * <p>Gets the destination hash if known.
      *
      * @return The hash of the destination if known, or null
      */
@@ -255,7 +255,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the hash of the blinded key for the current day.
+     * <p>Gets the hash of the blinded key for the current day.
      *
      * @return The hash of the blinded key for the current day
      * @throws IllegalArgumentException if the blinded key cannot be derived, a
@@ -268,7 +268,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the alpha value for the current day.
+     * <p>Gets the alpha value for the current day.
      *
      * @return Alpha for the current day
      * @throws IllegalArgumentException if the blinded key cannot be derived, a
@@ -281,7 +281,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the destination if known.
+     * <p>Gets the destination if known.
      *
      * @return null if unknown
      */
@@ -290,7 +290,7 @@ public class BlindData {
     }
 
     /**
-     * Sets the destination for this blinded data.
+     * <p>Sets the destination for this blinded data.
      *
      * @param d the destination to set
      * @throws IllegalArgumentException on SigningPublicKey mismatch
@@ -305,7 +305,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the secret if set.
+     * <p>Gets the secret if set.
      *
      * @return null if none
      */
@@ -314,7 +314,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the authentication type.
+     * <p>Gets the authentication type.
      *
      * @return 0 for no client auth, 1 for DH, 3 for PSK
      */
@@ -323,7 +323,7 @@ public class BlindData {
     }
 
     /**
-     * Gets the authentication private key.
+     * <p>Gets the authentication private key.
      *
      * @return null for no client auth
      */
@@ -332,7 +332,7 @@ public class BlindData {
     }
 
     /**
-     * Calculates the blinded key, hash and alpha, skipping the work when the
+     * <p>Calculates the blinded key, hash and alpha, skipping the work when the
      * routing key modifier has not changed since the last calculation.
      *
      * @throws IllegalArgumentException if the blinded key cannot be derived, a
@@ -362,7 +362,7 @@ public class BlindData {
     }
 
     /**
-     * Encodes the blinded key in b33 format.
+     * <p>Encodes the blinded key in b33 format.
      *
      * @return the b33 encoded string
      * @since 0.9.41
@@ -377,7 +377,7 @@ public class BlindData {
     }
 
     /**
-     * Marks that a secret is required for this blinded key.
+     * <p>Marks that a secret is required for this blinded key.
      *
      * @since 0.9.41
      */
@@ -387,7 +387,7 @@ public class BlindData {
     }
 
     /**
-     * Checks if a secret is required.
+     * <p>Checks if a secret is required.
      *
      * @return true if a secret is required
      * @since 0.9.41
@@ -397,7 +397,7 @@ public class BlindData {
     }
 
     /**
-     * Marks that authentication is required for this blinded key.
+     * <p>Marks that authentication is required for this blinded key.
      *
      * @since 0.9.41
      */
@@ -407,7 +407,7 @@ public class BlindData {
     }
 
     /**
-     * Checks if authentication is required.
+     * <p>Checks if authentication is required.
      *
      * @return true if authentication is required
      * @since 0.9.41
@@ -417,7 +417,7 @@ public class BlindData {
     }
 
     /**
-     * Creation date. Absolute timestamp.
+     * <p>Creation date. Absolute timestamp.
      *
      * @param date the creation date in milliseconds
      * @since 0.9.41
@@ -427,7 +427,7 @@ public class BlindData {
     }
 
     /**
-     * Creation date. Absolute timestamp.
+     * <p>Creation date. Absolute timestamp.
      * Returns zero if not specified.
      *
      * @return creation date or as overridden by {@link #setDate}
@@ -438,7 +438,7 @@ public class BlindData {
     }
 
     /**
-     * Expiration date. Absolute timestamp.
+     * <p>Expiration date. Absolute timestamp.
      *
      * @param date the expiration date in milliseconds
      * @since 0.9.43
@@ -448,7 +448,7 @@ public class BlindData {
     }
 
     /**
-     * Expiration date. Absolute timestamp.
+     * <p>Expiration date. Absolute timestamp.
      * Returns zero if not specified.
      *
      * @return expiration date or as overridden by {@link #setExpiration}

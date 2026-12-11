@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link Banlist#banMintedTally(Map)}, the one row that reports
+ * <p>Unit tests for {@link Banlist#banMintedTally(Map)}, the one row that reports
  * a burst of bans, and for the cause wording it counts and prints.
  * <p>
  * A ban is a per-peer event, and a router mints hundreds a minute, so the
@@ -18,14 +18,14 @@ import static org.junit.Assert.*;
 public class BanMintedTallyTest {
 
     /**
-     * Runs the cases. The tally builder is static and takes the cause counts
+     * <p>Runs the cases. The tally builder is static and takes the cause counts
      * directly, so no banlist or router is needed.
      */
     public BanMintedTallyTest() {
     }
 
     /**
-     * One ban is one peer, singular, and its cause is named with its count.
+     * <p>One ban is one peer, singular, and its cause is named with its count.
      */
     @Test
     public void testSingleBanNamesTheCause() {
@@ -36,7 +36,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * Several causes: the total first, then the causes busiest first on one
+     * <p>Several causes: the total first, then the causes busiest first on one
      * {@code * }-separated line, whatever order the caller collected them in.
      */
     @Test
@@ -52,7 +52,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * The total is the sum of the causes, so a reader can see that the named
+     * <p>The total is the sum of the causes, so a reader can see that the named
      * causes and the collapsed remainder account for every ban.
      */
     @Test
@@ -68,7 +68,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * A long tail of causes is collapsed into one segment so the row stays two
+     * <p>A long tail of causes is collapsed into one segment so the row stays two
      * lines, and the collapsed count keeps the arithmetic honest.
      */
     @Test
@@ -84,7 +84,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * At most three causes are named: the row is one line of breakdown, and the
+     * <p>At most three causes are named: the row is one line of breakdown, and the
      * banlist page carries the rest.
      */
     @Test
@@ -99,7 +99,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * The breakdown is one line the reader scans once, so it stays inside the
+     * <p>The breakdown is one line the reader scans once, so it stays inside the
      * house limit for an emitted line however many causes there are, and the
      * collapsed remainder is counted against that limit before the last cause
      * is named, not appended past it.
@@ -119,7 +119,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * A cause recorded with no wording still shows up rather than vanishing
+     * <p>A cause recorded with no wording still shows up rather than vanishing
      * from the arithmetic.
      */
     @Test
@@ -131,7 +131,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * The same rule firing on peers of different versions is one cause, not one
+     * <p>The same rule firing on peers of different versions is one cause, not one
      * row per version, and the two version-floor bans - the RouterInfo check and
      * the handshake check - are one finding under one name.
      */
@@ -147,7 +147,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * The grouping is by the finding, not by the wording: the handshake check
+     * <p>The grouping is by the finding, not by the wording: the handshake check
      * names no version at all and still lands beside the RouterInfo check.
      */
     @Test
@@ -161,7 +161,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * A qualifier with no number in it names a different rule, so it is not
+     * <p>A qualifier with no number in it names a different rule, so it is not
      * folded away with the versions.
      */
     @Test
@@ -176,7 +176,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * A cause is stored in the words the console shows, and those words are
+     * <p>A cause is stored in the words the console shows, and those words are
      * plain: no markup and no leading arrow marker. What the log has to defend
      * against is a cause written across several lines, which would break the
      * line it is printed on, so the whitespace is collapsed.
@@ -189,7 +189,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * An arrow in the middle of a cause is that cause's own spine and stays. A
+     * <p>An arrow in the middle of a cause is that cause's own spine and stays. A
      * cause that is nothing but a parenthetical keeps it rather than becoming an
      * empty label, and a cause that is blank says so rather than printing null.
      */
@@ -204,7 +204,7 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * A cause whose parenthetical is a timestamp differs every time the rule
+     * <p>A cause whose parenthetical is a timestamp differs every time the rule
      * fires, so it folds to its head too - one rule, one row.
      */
     @Test

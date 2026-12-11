@@ -7,7 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests the sample floor the fast tier needs before it will admit a peer. The
+ * <p>Tests the sample floor the fast tier needs before it will admit a peer. The
  * fast tier is the one client-tunnel selection draws from, and a peer with no
  * build history is scored on numbers it declared itself: the bandwidth tier it
  * wrote into its own RouterInfo, and the speed value derived from that tier
@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
 public class TierAdmissionEvidenceTest {
 
     /**
-     * A profile whose lifetime build counts are the given ones.
+     * <p>A profile whose lifetime build counts are the given ones.
      *
      * @param agreed builds the peer agreed to
      * @param rejected builds the peer rejected

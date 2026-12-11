@@ -13,89 +13,89 @@ import net.i2p.util.I2PThread;
 import net.i2p.util.Log;
 
 /**
- * Periodically query a series of NTP servers and update any associated
+ * <p>Periodically query a series of NTP servers and update any associated
  * listeners.  It tries the NTP servers in order, contacting them using
  * SNTP (UDP port 123).
  *
  * @since 0.9.1 moved from net.i2p.time
  */
 public class RouterTimestamper extends Timestamper {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger, may be null before the context is ready. */
+    /** <p>Logger, may be null before the context is ready. */
     private Log _log;
-    /** The NTP server names configured. */
+    /** <p>The NTP server names configured. */
     private final List<String> _servers;
-    /** NTP servers grouped by priority. */
+    /** <p>NTP servers grouped by priority. */
     private List<List<String>> _priorityServers;
-    /** Listeners notified of clock updates. */
+    /** <p>Listeners notified of clock updates. */
     private final List<UpdateListener> _listeners;
-    /** Interval between queries, in ms. */
+    /** <p>Interval between queries, in ms. */
     private int _queryFrequency;
-    /** Servers queried per round. */
+    /** <p>Servers queried per round. */
     private int _concurringServers;
-    /** Query rounds failed in a row. */
+    /** <p>Query rounds failed in a row. */
     private int _consecutiveFails;
-    /** True while NTP is disabled. */
+    /** <p>True while NTP is disabled. */
     private volatile boolean _disabled;
-    /** True to run the thread as a daemon. */
+    /** <p>True to run the thread as a daemon. */
     private final boolean _daemon;
-    /** True once the first query succeeded. */
+    /** <p>True once the first query succeeded. */
     private volatile boolean _initialized;
-    /** True when the clock is well synchronized. */
+    /** <p>True when the clock is well synchronized. */
     private boolean _wellSynced;
-    /** True while the timestamper thread runs. */
+    /** <p>True while the timestamper thread runs. */
     private volatile boolean _isRunning;
-    /** The thread running the queries. */
+    /** <p>The thread running the queries. */
     private Thread _timestamperThread;
-    /** Zone file for the stratum calculations. */
+    /** <p>Zone file for the stratum calculations. */
     private final Zones _zones;
 
-    /** Shortest query interval allowed. */
+    /** <p>Shortest query interval allowed. */
     private static final int MIN_QUERY_FREQUENCY = 5*60*1000;
-    /** Default query interval. */
+    /** <p>Default query interval. */
     private static final int DEFAULT_QUERY_FREQUENCY = 11*60*1000;
-    /** Default NTP servers, comma separated. */
+    /** <p>Default NTP servers, comma separated. */
     private static final String DEFAULT_SERVER_LIST = "0.pool.ntp.org,1.pool.ntp.org,2.pool.ntp.org";
-    /** Default setting, NTP off until enabled. */
+    /** <p>Default setting, NTP off until enabled. */
     private static final boolean DEFAULT_DISABLED = true;
-    /** Number of servers to query when changing the clock. */
+    /** <p>Number of servers to query when changing the clock. */
     private static final int DEFAULT_CONCURRING_SERVERS = 3;
-    /** Failed rounds before slowing down. */
+    /** <p>Failed rounds before slowing down. */
     private static final int MAX_CONSECUTIVE_FAILS = 10;
-    /** Default query timeout, in ms. */
+    /** <p>Default query timeout, in ms. */
     private static final int DEFAULT_TIMEOUT = 10*1000;
-    /** Query timeout while well synced, in ms. */
+    /** <p>Query timeout while well synced, in ms. */
     private static final int SHORT_TIMEOUT = 5*1000;
-    /** Time callers wait for the first query. */
+    /** <p>Time callers wait for the first query. */
     private static final long MAX_WAIT_INITIALIZATION = 45*1000L;
 
     /**
-     * Property key for the milliseconds between time queries.
+     * <p>Property key for the milliseconds between time queries.
      */
     public static final String PROP_QUERY_FREQUENCY = "time.queryFrequencyMs";
     /**
-     * Property key naming the SNTP servers to query.
+     * <p>Property key naming the SNTP servers to query.
      */
     public static final String PROP_SERVER_LIST = "time.sntpServerList";
     /**
-     * Property key that turns time synchronization off.
+     * <p>Property key that turns time synchronization off.
      */
     public static final String PROP_DISABLED = "time.disabled";
     /**
-     * Property key for how many SNTP servers are queried at once.
+     * <p>Property key for how many SNTP servers are queried at once.
      */
     public static final String PROP_CONCURRING_SERVERS = "time.concurringServers";
     /**
-     * Property key holding the country of our last public IP address.
+     * <p>Property key holding the country of our last public IP address.
      */
     public static final String PROP_IP_COUNTRY = "i2np.lastCountry";
 
-    /** If different SNTP servers differ by more than 10s, someone is b0rked. */
+    /** <p>If different SNTP servers differ by more than 10s, someone is b0rked. */
     private static final int MAX_VARIANCE = 10*1000;
 
     /**
-     * Does not start. Caller MUST call {@link #startTimestamper()}.
+     * <p>Does not start. Caller MUST call {@link #startTimestamper()}.
      *
      * @param ctx the application context used to read properties and locate the router
      */
@@ -104,7 +104,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Does not start. Caller MUST call startTimestamper().
+     * <p>Does not start. Caller MUST call startTimestamper().
      *
      * @param ctx the application context used to read properties and locate the router
      * @param lsnr listener notified of each time update, or null to register none yet
@@ -114,7 +114,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Does not start. Caller MUST call startTimestamper().
+     * <p>Does not start. Caller MUST call startTimestamper().
      *
      * @param ctx the application context used to read properties and locate the router
      * @param lsnr listener notified of each time update, or null to register none yet
@@ -148,7 +148,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Number of NTP servers in the configured list.
+     * <p>Number of NTP servers in the configured list.
      *
      * @return the server count
      */
@@ -158,7 +158,7 @@ public class RouterTimestamper extends Timestamper {
         }
     }
     /**
-     * NTP server at the given index in the configured list.
+     * <p>NTP server at the given index in the configured list.
      *
      * @param index zero-based position within the configured server list
      * @return the NTP server address at that position in the configured list
@@ -170,14 +170,14 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * How often to query the NTP servers, in ms.
+     * <p>How often to query the NTP servers, in ms.
      *
      * @return the query frequency ms
      */
     public int getQueryFrequencyMs() { return _queryFrequency; }
 
     /**
-     * Whether NTP is disabled.
+     * <p>Whether NTP is disabled.
      *
      * @return true when NTP is switched off at startup, either by configuration
      *         or because the VM comm system is in use
@@ -185,7 +185,7 @@ public class RouterTimestamper extends Timestamper {
     public boolean getIsDisabled() { return _disabled; }
 
     /**
-     * Register a listener to be notified of time updates.
+     * <p>Register a listener to be notified of time updates.
      *
      * @param lsnr the listener to add; adding the same listener twice registers it once
      */
@@ -193,7 +193,7 @@ public class RouterTimestamper extends Timestamper {
             _listeners.add(lsnr);
     }
     /**
-     * Unregister a listener from time update notifications.
+     * <p>Unregister a listener from time update notifications.
      *
      * @param lsnr the listener to remove; absent listeners are ignored
      */
@@ -201,7 +201,7 @@ public class RouterTimestamper extends Timestamper {
             _listeners.remove(lsnr);
     }
     /**
-     * Number of registered time update listeners.
+     * <p>Number of registered time update listeners.
      *
      * @return the listener count
      */
@@ -209,7 +209,7 @@ public class RouterTimestamper extends Timestamper {
             return _listeners.size();
     }
     /**
-     * Time update listener at the given index.
+     * <p>Time update listener at the given index.
      *
      * @param index zero-based position within the registered listener list
      * @return the registered time update listener at that position
@@ -219,7 +219,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Start the SNTP query thread, unless disabled or already initialized.
+     * <p>Start the SNTP query thread, unless disabled or already initialized.
      */
     public void startTimestamper() {
         if (_disabled || _initialized)
@@ -232,7 +232,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Wait until the initial time synchronization completes, or the timeout is reached.
+     * <p>Wait until the initial time synchronization completes, or the timeout is reached.
      */
     @Override
     public void waitForInitialization() {
@@ -247,7 +247,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Update the time immediately.
+     * <p>Update the time immediately.
      *
      * @since 0.8.8
      */
@@ -258,16 +258,16 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Flushes timestamp data when the router shuts down.
+     * <p>Flushes timestamp data when the router shuts down.
      *
      * @since 0.8.8
      */
     private class Shutdown implements Runnable {
-        /** Stops the timestamper when the JVM exits. */
+        /** <p>Stops the timestamper when the JVM exits. */
         private Shutdown() {}
 
         /**
-         * Stop the timestamper and interrupt the query thread.
+         * <p>Stop the timestamper and interrupt the query thread.
          */
         public void run() {
              _isRunning = false;
@@ -277,7 +277,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Run the main SNTP query loop, updating the time periodically.
+     * <p>Run the main SNTP query loop, updating the time periodically.
      */
     @Override
     public void run() {
@@ -375,7 +375,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Query the NTP servers, compare the results, and stamp the time if they agree.
+     * <p>Query the NTP servers, compare the results, and stamp the time if they agree.
      *
      * @param serverList the NTP servers to query, tried in random order
      * @param perServerTimeout how long to wait for each server's reply, in milliseconds
@@ -438,7 +438,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Notify the listeners.
+     * <p>Notify the listeners.
      *
      * @param now the current internet time in milliseconds
      * @param stratum 1-15, 1 being the best
@@ -458,7 +458,7 @@ public class RouterTimestamper extends Timestamper {
     }
 
     /**
-     * Reload all the config elements from the appContext.
+     * <p>Reload all the config elements from the appContext.
      * No logging allowed here.
      */
     private void updateConfig() {

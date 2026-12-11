@@ -5,11 +5,11 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for DontHaveMemo, the per-peer BEP 54 dont_have remembered state.
+ * <p>Tests for DontHaveMemo, the per-peer BEP 54 dont_have remembered state.
  */
 public class DontHaveMemoTest {
 
-    /** A dont_have piece is remembered within the retention window. */
+    /** <p>A dont_have piece is remembered within the retention window. */
     @Test
     public void testRemembered() {
         DontHaveMemo memo = new DontHaveMemo(60000);
@@ -19,7 +19,7 @@ public class DontHaveMemoTest {
     }
 
     /**
-     * Re-adding refreshes the expiry, so an expired piece can be re-remembered.
+     * <p>Re-adding refreshes the expiry, so an expired piece can be re-remembered.
      *
      * @throws Exception if the 70 ms sleep is interrupted
      */
@@ -34,7 +34,7 @@ public class DontHaveMemoTest {
     }
 
     /**
-     * Expired entries are dropped, and other pieces are unaffected.
+     * <p>Expired entries are dropped, and other pieces are unaffected.
      *
      * @throws Exception if the 70 ms sleep is interrupted
      */

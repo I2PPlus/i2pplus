@@ -4,7 +4,7 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.ShortBufferException;
 
 /**
- * Interface to an authenticated cipher for use in the Noise protocol.
+ * <p>Interface to an authenticated cipher for use in the Noise protocol.
  *
  * CipherState objects are used to encrypt or decrypt data during a
  * session.  Once the handshake has completed, HandshakeState.split()
@@ -14,21 +14,21 @@ import javax.crypto.ShortBufferException;
 public interface CipherState extends Destroyable, Cloneable {
 
     /**
-     * Gets the Noise protocol name for this cipher.
+     * <p>Gets the Noise protocol name for this cipher.
      *
      * @return The cipher name.
      */
     String getCipherName();
 
     /**
-     * Gets the length of the key values for this cipher.
+     * <p>Gets the length of the key values for this cipher.
      *
      * @return The length of the key in bytes; usually 32.
      */
     int getKeyLength();
 
     /**
-     * Gets the length of the MAC values for this cipher.
+     * <p>Gets the length of the MAC values for this cipher.
      *
      * @return The length of MAC values in bytes, or zero if the
      *         key has not yet been initialized.
@@ -36,7 +36,7 @@ public interface CipherState extends Destroyable, Cloneable {
     int getMACLength();
 
     /**
-     * Initializes the key on this cipher object.
+     * <p>Initializes the key on this cipher object.
      *
      * @param key Points to a buffer that contains the key.
      * @param offset The offset of the key in the key buffer.
@@ -49,7 +49,7 @@ public interface CipherState extends Destroyable, Cloneable {
     void initializeKey(byte[] key, int offset);
 
     /**
-     * Determine if this cipher object has been configured with a key.
+     * <p>Determine if this cipher object has been configured with a key.
      *
      * @return true if this cipher object has a key; false if the
      *         key has not yet been set with initializeKey().
@@ -59,7 +59,7 @@ public interface CipherState extends Destroyable, Cloneable {
     boolean hasKey();
 
     /**
-     * Encrypts a plaintext buffer using the cipher and a block of associated data.
+     * <p>Encrypts a plaintext buffer using the cipher and a block of associated data.
      *
      * @param ad The associated data, or null if there is none.
      * @param plaintext The buffer containing the plaintext to encrypt.
@@ -88,6 +88,7 @@ public interface CipherState extends Destroyable, Cloneable {
     int encryptWithAd(byte[] ad, byte[] plaintext, int plaintextOffset, byte[] ciphertext, int ciphertextOffset, int length) throws ShortBufferException;
 
     /**
+     * <p>
      * Encrypts a plaintext buffer with a block of associated data, with separate offset/length for the AD.
      *
      * @param ad The associated data, or null if there is none.
@@ -120,7 +121,7 @@ public interface CipherState extends Destroyable, Cloneable {
                              byte[] ciphertext, int ciphertextOffset, int length) throws ShortBufferException;
 
     /**
-     * Decrypts a ciphertext buffer using the cipher and a block of associated data.
+     * <p>Decrypts a ciphertext buffer using the cipher and a block of associated data.
      *
      * @param ad The associated data, or null if there is none.
      * @param ciphertext The buffer containing the ciphertext to decrypt.
@@ -147,7 +148,7 @@ public interface CipherState extends Destroyable, Cloneable {
     int decryptWithAd(byte[] ad, byte[] ciphertext, int ciphertextOffset, byte[] plaintext, int plaintextOffset, int length) throws ShortBufferException, BadPaddingException;
 
     /**
-     * Decrypts a ciphertext buffer using the cipher and a block of associated data,
+     * <p>Decrypts a ciphertext buffer using the cipher and a block of associated data,
      * with separate offset/length for the AD.
      *
      * @param ad The associated data, or null if there is none.
@@ -181,7 +182,7 @@ public interface CipherState extends Destroyable, Cloneable {
                              int length) throws ShortBufferException, BadPaddingException;
 
     /**
-     * Creates a new instance of this cipher and initializes it with a key.
+     * <p>Creates a new instance of this cipher and initializes it with a key.
      *
      * @param key The buffer containing the key.
      * @param offset The offset into the key buffer of the first key byte.
@@ -190,7 +191,7 @@ public interface CipherState extends Destroyable, Cloneable {
     CipherState fork(byte[] key, int offset);
 
     /**
-     * Sets the nonce value.
+     * <p>Sets the nonce value.
      *
      * @param nonce The new nonce value, which must be greater than or equal
      *              to the current value.
@@ -201,7 +202,7 @@ public interface CipherState extends Destroyable, Cloneable {
     void setNonce(long nonce);
 
     /**
-     * Creates a clone of this cipher state.
+     * <p>Creates a clone of this cipher state.
      *
      * @return A clone of this CipherState.
      *

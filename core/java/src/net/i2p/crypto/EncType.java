@@ -7,7 +7,7 @@ import java.security.spec.InvalidParameterSpecException;
 import java.util.Locale;
 
 /**
- * Defines the properties for various encryption types
+ * <p>Defines the properties for various encryption types
  * that I2P supports or may someday support.
  * <p>
  * All PublicKeys and PrivateKeys have a type.
@@ -18,35 +18,35 @@ import java.util.Locale;
  */
 public enum EncType {
     /**
-     * 2048-bit MODP Group from RFC 3526.
+     * <p>2048-bit MODP Group from RFC 3526.
      * This is the default.
      * Pubkey 256 bytes, privkey 256 bytes.
      */
     ELGAMAL_2048(0, 256, 256, EncAlgo.ELGAMAL, "ElGamal/None/NoPadding", CryptoConstants.I2P_ELGAMAL_2048_SPEC, "0"),
 
     /**
-     * Used by i2pd. Not yet supported by Java I2P.
+     * <p>Used by i2pd. Not yet supported by Java I2P.
      * Pubkey 64 bytes; privkey 32 bytes.
      * See proposal 145.
      */
     EC_P256(1, 64, 32, EncAlgo.EC, "EC/None/NoPadding", ECConstants.P256_SPEC, "0.9.38"),
 
     /**
-     * Reserved, not used by anybody.
+     * <p>Reserved, not used by anybody.
      * Pubkey 96 bytes; privkey 48 bytes.
      * See proposal 145.
      */
     EC_P384(2, 96, 48, EncAlgo.EC, "EC/None/NoPadding", ECConstants.P384_SPEC, "0.9.38"),
 
     /**
-     * Reserved, not used by anybody.
+     * <p>Reserved, not used by anybody.
      * Pubkey 132 bytes; privkey 66 bytes.
      * See proposal 145.
      */
     EC_P521(3, 132, 66, EncAlgo.EC, "EC/None/NoPadding", ECConstants.P521_SPEC, "0.9.38"),
 
     /**
-     * Proposal 144.
+     * <p>Proposal 144.
      * Pubkey 32 bytes; privkey 32 bytes.
      *
      * @since 0.9.38
@@ -54,7 +54,7 @@ public enum EncType {
     ECIES_X25519(4, 32, 32, EncAlgo.ECIES, "EC/None/NoPadding", X25519_SPEC, "0.9.38"),
 
     /**
-     * Proposal 169.
+     * <p>Proposal 169.
      * Pubkey 32 bytes; privkey 32 bytes.
      *
      * @since 0.9.67
@@ -62,7 +62,7 @@ public enum EncType {
     MLKEM512_X25519(5, 32, 32, EncAlgo.ECIES_MLKEM, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * Proposal 169.
+     * <p>Proposal 169.
      * Pubkey 32 bytes; privkey 32 bytes.
      *
      * @since 0.9.67
@@ -70,7 +70,7 @@ public enum EncType {
     MLKEM768_X25519(6, 32, 32, EncAlgo.ECIES_MLKEM, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * Proposal 169.
+     * <p>Proposal 169.
      * Pubkey 32 bytes; privkey 32 bytes.
      *
      * @since 0.9.67
@@ -78,7 +78,7 @@ public enum EncType {
     MLKEM1024_X25519(7, 32, 32, EncAlgo.ECIES_MLKEM, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * For internal use only (Alice side)
+     * <p>For internal use only (Alice side)
      * Proposal 169.
      * Pubkey 800 bytes; privkey 1632 bytes.
      *
@@ -87,7 +87,7 @@ public enum EncType {
     MLKEM512_X25519_INT(100005, 800, 1632, EncAlgo.ECIES_MLKEM_INT, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * For internal use only (Alice side)
+     * <p>For internal use only (Alice side)
      * Proposal 169.
      * Pubkey 1184 bytes; privkey 2400 bytes.
      *
@@ -96,7 +96,7 @@ public enum EncType {
     MLKEM768_X25519_INT(100006, 1184, 2400, EncAlgo.ECIES_MLKEM_INT, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * For internal use only (Alice side)
+     * <p>For internal use only (Alice side)
      * Proposal 169.
      * Pubkey 1568 bytes; privkey 3168 bytes.
      *
@@ -105,7 +105,7 @@ public enum EncType {
     MLKEM1024_X25519_INT(100007, 1568, 3168, EncAlgo.ECIES_MLKEM_INT, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * For internal use only (Bob side ciphertext)
+     * <p>For internal use only (Bob side ciphertext)
      * Proposal 169.
      * Pubkey 768 bytes; privkey 0.
      *
@@ -114,7 +114,7 @@ public enum EncType {
     MLKEM512_X25519_CT(100008, 768, 0, EncAlgo.ECIES_MLKEM_INT, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * For internal use only (Bob side ciphertext)
+     * <p>For internal use only (Bob side ciphertext)
      * Proposal 169.
      * Pubkey 1088 bytes; privkey 0.
      *
@@ -123,34 +123,34 @@ public enum EncType {
     MLKEM768_X25519_CT(100009, 1088, 0, EncAlgo.ECIES_MLKEM_INT, "EC/None/NoPadding", X25519_SPEC, "0.9.67"),
 
     /**
-     * For internal use only (Bob side ciphertext)
+     * <p>For internal use only (Bob side ciphertext)
      * Proposal 169.
      * Pubkey 1568 bytes; privkey 0.
      *
      * @since 0.9.67
      */
     MLKEM1024_X25519_CT(100010, 1568, 0, EncAlgo.ECIES_MLKEM_INT, "EC/None/NoPadding", X25519_SPEC, "0.9.67");
-    /** The two byte encryption type code. */
+    /** <p>The two byte encryption type code. */
     private final int code;
-    /** Length of the public key, in bytes. */
+    /** <p>Length of the public key, in bytes. */
     private final int pubkeyLen;
-    /** Length of the private key, in bytes. */
+    /** <p>Length of the private key, in bytes. */
     private final int privkeyLen;
-    /** The underlying algorithm family. */
+    /** <p>The underlying algorithm family. */
     private final EncAlgo base;
-    /** Name of the algorithm for display. */
+    /** <p>Name of the algorithm for display. */
     private final String algoName;
-    /** Version that introduced this type. */
+    /** <p>Version that introduced this type. */
     private final String since;
-    /** Parameters of the algorithm, if any. */
+    /** <p>Parameters of the algorithm, if any. */
     private final AlgorithmParameterSpec params;
-    /** True if the implementation is available. */
+    /** <p>True if the implementation is available. */
     private final boolean isAvail;
-    /** True for a post quantum type. */
+    /** <p>True for a post quantum type. */
     private final boolean isPQ;
 
     /**
-     * Creates an encryption type with its parameters.
+     * <p>Creates an encryption type with its parameters.
      *
      * @param transformation full JCE transformation string, e.g. "EC/None/NoPadding"
      * @param cod the two byte encryption type code
@@ -182,7 +182,7 @@ public enum EncType {
     }
 
     /**
-     * The unique identifier for this type.
+     * <p>The unique identifier for this type.
      *
      * @return the numeric code used in RouterInfo and LeaseSet encodings
      */
@@ -191,7 +191,7 @@ public enum EncType {
     }
 
     /**
-     * The length of the public key, in bytes.
+     * <p>The length of the public key, in bytes.
      *
      * @return the key length in bytes
      */
@@ -200,7 +200,7 @@ public enum EncType {
     }
 
     /**
-     * The length of the private key, in bytes.
+     * <p>The length of the private key, in bytes.
      *
      * @return the key length in bytes
      */
@@ -209,7 +209,7 @@ public enum EncType {
     }
 
     /**
-     * The standard base algorithm name used for the Java crypto factories.
+     * <p>The standard base algorithm name used for the Java crypto factories.
      *
      * @return the JCE base algorithm family, without the padding or digest mode
      */
@@ -218,7 +218,7 @@ public enum EncType {
     }
 
     /**
-     * The standard name used for the Java crypto factories.
+     * <p>The standard name used for the Java crypto factories.
      *
      * @return the full JCE transformation string, base algorithm plus mode
      */
@@ -227,7 +227,7 @@ public enum EncType {
     }
 
     /**
-     * The elliptic curve ECParameterSpec for ECDSA; DSAParameterSpec for DSA.
+     * <p>The elliptic curve ECParameterSpec for ECDSA; DSAParameterSpec for DSA.
      *
      * @return the algorithm's parameter spec, ECParameterSpec for ECDSA or
      * DSAParameterSpec for DSA
@@ -239,7 +239,7 @@ public enum EncType {
     }
 
     /**
-     * The router version in which this type was first supported.
+     * <p>The router version in which this type was first supported.
      * @return the supported since
      */
     public String getSupportedSince() {
@@ -247,7 +247,7 @@ public enum EncType {
     }
 
     /**
-     * Checks if this encryption type is available in the JVM.
+     * <p>Checks if this encryption type is available in the JVM.
      *
      * @return true if supported in this JVM
      */
@@ -256,7 +256,7 @@ public enum EncType {
     }
 
     /**
-     * Checks whether the implementation loads.
+     * <p>Checks whether the implementation loads.
      *
      * @return true if the cipher can be used
      */
@@ -280,7 +280,7 @@ public enum EncType {
     }
 
     /**
-     * Checks if the encryption type with the given code is available.
+     * <p>Checks if the encryption type with the given code is available.
      *
      * @param code the numeric code assigned to the encryption type
      * @return true if supported in this JVM
@@ -292,7 +292,7 @@ public enum EncType {
     }
 
     /**
-     * Checks if the encryption type with the given name or number is available.
+     * <p>Checks if the encryption type with the given name or number is available.
      *
      * @param stype the encryption type code or name to look up, as accepted by parseEncType
      * @return true if supported in this JVM
@@ -304,7 +304,7 @@ public enum EncType {
     }
 
     /**
-     * Checks if this is a post-quantum encryption type.
+     * <p>Checks if this is a post-quantum encryption type.
      *
      * @return true if this is a PQ type
      * @since 0.9.67
@@ -313,7 +313,7 @@ public enum EncType {
         return isPQ;
     }
 
-    /** The types indexed by their code. */
+    /** <p>The types indexed by their code. */
     private static final EncType[] BY_CODE;
 
     static {
@@ -328,7 +328,7 @@ public enum EncType {
     }
 
     /**
-     * Encryption type by code.
+     * <p>Encryption type by code.
      *
      * @param code the numeric code assigned to the encryption type
      * @return Null if not supported.
@@ -339,7 +339,7 @@ public enum EncType {
     }
 
     /**
-     * Convenience for user apps.
+     * <p>Convenience for user apps.
      *
      * @param stype the encryption type code or name to look up, as accepted by parseEncType
      * @return null if not found

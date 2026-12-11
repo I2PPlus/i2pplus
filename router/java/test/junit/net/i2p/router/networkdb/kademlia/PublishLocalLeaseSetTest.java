@@ -40,7 +40,7 @@ import net.i2p.util.LogManager;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * End-to-end verification of publish() for a local client whose LeaseSet is
+ * <p>End-to-end verification of publish() for a local client whose LeaseSet is
  * not published to the network ({@code i2cp.dontPublishLeaseSet}, e.g. the HTTP
  * proxy).  The local copy must be stored and a republish job scheduled so it
  * is re-minted before its ~6-minute lease expires. Previously publish()
@@ -116,7 +116,7 @@ public class PublishLocalLeaseSetTest {
     }
 
     /**
-     * An active local client that does not publish must be stored locally AND
+     * <p>An active local client that does not publish must be stored locally AND
      * get a republish job so the copy is re-minted before lease expiry.
      *
      * @throws Exception on crypto setup failure
@@ -137,7 +137,7 @@ public class PublishLocalLeaseSetTest {
     }
 
     /**
-     * A client that is no longer local must still be stored locally but must
+     * <p>A client that is no longer local must still be stored locally but must
      * NOT get a republish job — the republish job itself cleans it up once it
      * runs.
      *
@@ -159,7 +159,7 @@ public class PublishLocalLeaseSetTest {
     }
 
     /**
-     * A publishing local client must still schedule a republish — the new
+     * <p>A publishing local client must still schedule a republish — the new
      * non-publishing bypass must not disturb the normal path.
      *
      * @throws Exception on crypto setup failure
@@ -178,7 +178,7 @@ public class PublishLocalLeaseSetTest {
     }
 
     /**
-     * Builds a valid, self-signed legacy LeaseSet with a single lease that
+     * <p>Builds a valid, self-signed legacy LeaseSet with a single lease that
      * expires two minutes after {@code now}, matching what the router's own
      * clients publish.
      *
@@ -214,7 +214,7 @@ public class PublishLocalLeaseSetTest {
     }
 
     /**
-     * Recursively delete a temporary directory tree.
+     * <p>Recursively delete a temporary directory tree.
      *
      * @param file the directory to delete
      */

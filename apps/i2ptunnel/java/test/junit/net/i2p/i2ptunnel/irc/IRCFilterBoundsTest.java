@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the IRCFilter line filters against bare and short command lines:
+ * <p>Tests the IRCFilter line filters against bare and short command lines:
  * a bare PRIVMSG or PART used to throw ArrayIndexOutOfBoundsException out
  * of the filter and kill the connection instead of dropping the line.
  *

@@ -22,7 +22,7 @@ import net.i2p.socks.SOCKSException;
 import net.i2p.util.EventDispatcher;
 
 /**
- * SOCKS proxy server that routes TCP connections through I2P network.
+ * <p>SOCKS proxy server that routes TCP connections through I2P network.
  * <p>
  * This class implements a SOCKS4a/5 proxy server that accepts local SOCKS
  * connections and forwards them to I2P destinations or configured outproxies.
@@ -37,7 +37,7 @@ import net.i2p.util.EventDispatcher;
 public class I2PSOCKSTunnel extends I2PTunnelClientBase {
 
     /**
-     * This is a standard soTimeout, not a total timeout.
+     * <p>This is a standard soTimeout, not a total timeout.
      * We have no slowloris protection on the client side.
      * See I2PTunnelHTTPServer or SAM's ReadLine if we need that.
      * @since 0.9.33
@@ -45,7 +45,7 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
     protected static final int INITIAL_SO_TIMEOUT = 30*1000;
 
     /**
-     * Proxy settings by port, with a "default" entry for the rest.
+     * <p>Proxy settings by port, with a "default" entry for the rest.
      * Replaced wholesale (never mutated in place) by parseOptions() on the
      * config thread while connection threads read it — the volatile reference
      * gives them a consistent snapshot.
@@ -53,20 +53,20 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
     private volatile Map<String, List<String>> proxies = new HashMap<>(2);
 
     /**
-     * The HTTP auth realm presented to clients that authenticate.
+     * <p>The HTTP auth realm presented to clients that authenticate.
      *
      * @since 0.9.57 for storing passwords
      */
     public static final String AUTH_REALM = "I2P SOCKS Proxy";
     /**
-     * The property naming the outproxy type ("none", "HTTP", "SOCKS", "SOCKS4a").
+     * <p>The property naming the outproxy type ("none", "HTTP", "SOCKS", "SOCKS4a").
      *
      * @since 0.9.57
      */
     public static final String PROP_OUTPROXY_TYPE = "outproxyType";
 
     /**
-     * Create a SOCKS proxy on the given local port.
+     * <p>Create a SOCKS proxy on the given local port.
      * <p>
      * Since 0.9.20 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call startRunning() for that.
@@ -116,15 +116,15 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
         }
     }
 
-/** Prefix of the per-port proxy property names. */
+/** <p>Prefix of the per-port proxy property names. */
     public static final String PROP_PROXY_PREFIX = "i2ptunnel.socks.proxy.";
-    /** The key used for the default (first) proxy. */
+    /** <p>The key used for the default (first) proxy. */
     public static final String DEFAULT = "default";
-    /** The full property name of the default proxy. */
+    /** <p>The full property name of the default proxy. */
     public static final String PROP_PROXY_DEFAULT = PROP_PROXY_PREFIX + DEFAULT;
 
     /**
-     * Update the outproxy list then call super.
+     * <p>Update the outproxy list then call super.
      *
      * @since 0.9.57
      */
@@ -136,7 +136,7 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
         super.optionsUpdated(tunnel);
     }
 
-    /** Reads the proxy settings out of the tunnel's options and swaps in the new map. */
+    /** <p>Reads the proxy settings out of the tunnel's options and swaps in the new map. */
     private void parseOptions() {
         Properties opts = getTunnel().getClientOptions();
         if (!opts.containsKey(PROP_PROXY_DEFAULT)) {
@@ -170,21 +170,21 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
     }
 
     /**
-     * Gets the proxy map for all configured ports.
+     * <p>Gets the proxy map for all configured ports.
      *
      * @return a map of port strings to proxy lists
      */
     public Map<String, List<String>> getProxyMap() {return proxies;}
 
     /**
-     * Get the default proxy list.
+     * <p>Get the default proxy list.
      *
      * @return the default proxy list
      */
     public List<String> getDefaultProxies() {return proxies.get(DEFAULT);}
 
     /**
-     * Gets the proxy list for a specific port.
+     * <p>Gets the proxy list for a specific port.
      * <p>
      * If no proxies are configured for the port, returns the default proxies.
      * </p>
@@ -199,7 +199,7 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
     }
 
     /**
-     * Build socket options from the tunnel config merged with overrides.
+     * <p>Build socket options from the tunnel config merged with overrides.
      *
      * @param overrides properties to override the default options
      * @return the built socket options

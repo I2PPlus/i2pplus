@@ -9,31 +9,31 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the IRC latency-tolerance profile applied by
+ * <p>Unit tests for the IRC latency-tolerance profile applied by
  * I2PTunnelIRCClient.setLatencyTolerantOptions: the option keys it writes,
  * the window it writes, and the operator settings it must not overwrite.
  */
 public class I2PTunnelIRCClientLatencyTest {
 
     /**
-     * The idle-client timeout an I2P IRC server applies, as the network
+     * <p>The idle-client timeout an I2P IRC server applies, as the network
      * configures it.
      */
     private static final long SERVER_PING_TIMEOUT_MS = 300 * 1000L;
 
     /**
-     * The PING cycle an IRC client runs, deliberately set past the server's
+     * <p>The PING cycle an IRC client runs, deliberately set past the server's
      * timeout.
      */
     private static final long CLIENT_PING_CYCLE_MS = 320 * 1000L;
 
     /**
-     * The tunnel's own idle close, the i2ptunnel.config closeIdleTime in use.
+     * <p>The tunnel's own idle close, the i2ptunnel.config closeIdleTime in use.
      */
     private static final long TUNNEL_IDLE_CLOSE_MS = 15 * 60 * 1000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the option keys the
      * profile is checked against.
      *
@@ -42,7 +42,7 @@ public class I2PTunnelIRCClientLatencyTest {
     public I2PTunnelIRCClientLatencyTest() {}
 
     /**
-     * The tolerance is two full IRC keepalive cycles: the quiet gap a healthy
+     * <p>The tolerance is two full IRC keepalive cycles: the quiet gap a healthy
      * session carries is the client's 320s PING cycle, and the window has to
      * clear it by a cycle, not by seconds.
      */
@@ -52,7 +52,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * The bound has to sit above the IRC keepalive cycle with real margin - a
+     * <p>The bound has to sit above the IRC keepalive cycle with real margin - a
      * PONG crossing a slow path is the case it exists for - and below the
      * tunnel's own idle close, so the teardown names a reason instead of the
      * tunnel going quiet on its own.
@@ -69,7 +69,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * The tolerance has to outlast both router-wide streaming bounds it
+     * <p>The tolerance has to outlast both router-wide streaming bounds it
      * replaces, or raising the IRC one would not change the outcome.
      */
     @Test
@@ -79,7 +79,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * The keys are written out in the tunnel rather than imported from the
+     * <p>The keys are written out in the tunnel rather than imported from the
      * streaming module, so a rename there has to fail here.
      */
     @Test
@@ -93,7 +93,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * The resend ceiling is four times the 600s tolerance counted in sends, so
+     * <p>The resend ceiling is four times the 600s tolerance counted in sends, so
      * it stays clear of every liveness bound instead of racing them. At the
      * measured one resend a second, one send per second of tolerance lands the
      * cap in the same 600s as the socket read timeout - and 49 sessions were
@@ -111,7 +111,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * An IRC tunnel with nothing configured gets all three bounds raised.
+     * <p>An IRC tunnel with nothing configured gets all three bounds raised.
      */
     @Test
     public void testAppliesAllBoundsWhenUnset() {
@@ -126,7 +126,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * A stall give-up the operator set wins outright, and the other bound
+     * <p>A stall give-up the operator set wins outright, and the other bound
      * is still raised.
      */
     @Test
@@ -141,7 +141,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * An inactivity window the operator set wins outright, and the other
+     * <p>An inactivity window the operator set wins outright, and the other
      * bound is still raised.
      */
     @Test
@@ -156,7 +156,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * A resend ceiling the operator set wins outright - it is how a tunnel is
+     * <p>A resend ceiling the operator set wins outright - it is how a tunnel is
      * told to give up on a dead path sooner, and overriding it would put the
      * IRC profile back in charge of a number they chose.
      */
@@ -172,7 +172,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * A zero or negative operator value is left alone too: it is a request
+     * <p>A zero or negative operator value is left alone too: it is a request
      * to disarm the bound, not a missing setting.
      */
     @Test
@@ -188,7 +188,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * Only the three bounds are written; the options object is otherwise
+     * <p>Only the three bounds are written; the options object is otherwise
      * untouched.
      */
     @Test
@@ -203,7 +203,7 @@ public class I2PTunnelIRCClientLatencyTest {
     // ---------- readTimeoutMs ----------
 
     /**
-     * With no read timeout configured - no options at all, or none carrying the
+     * <p>With no read timeout configured - no options at all, or none carrying the
      * key - the socket read is bounded by the IRC tolerance, so it outlasts the
      * server's keepalive cycle instead of ending an idle session first.
      */
@@ -215,7 +215,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * A read timeout the operator set on the tunnel wins outright: the socket
+     * <p>A read timeout the operator set on the tunnel wins outright: the socket
      * is given this value after being opened with the tunnel's options, so a
      * configured value that were ignored would be silently replaced.
      */
@@ -227,7 +227,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * A non-positive read timeout cannot be honoured - a socket read must not
+     * <p>A non-positive read timeout cannot be honoured - a socket read must not
      * block forever - so the tolerance bounds it too.
      */
     @Test
@@ -240,7 +240,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * An unparseable or blank value falls back rather than ending the connect.
+     * <p>An unparseable or blank value falls back rather than ending the connect.
      */
     @Test
     public void testReadTimeout_UnparseableFallsBack() {
@@ -252,7 +252,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * Surrounding whitespace in the config file is tolerated.
+     * <p>Surrounding whitespace in the config file is tolerated.
      */
     @Test
     public void testReadTimeout_TrimsSurroundingSpace() {

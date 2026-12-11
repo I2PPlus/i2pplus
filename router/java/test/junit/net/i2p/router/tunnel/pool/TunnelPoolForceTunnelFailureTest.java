@@ -17,7 +17,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests for {@link TunnelPool#forceTunnelFailure(TunnelInfo)},
+ * <p>Tests for {@link TunnelPool#forceTunnelFailure(TunnelInfo)},
  * which immediately removes a dead tunnel and triggers a replacement build
  * when rotation is saturated.
  *
@@ -37,7 +37,7 @@ public class TunnelPoolForceTunnelFailureTest {
     }
 
     /**
-       * ForceTunnelFailure on a tunnel that is not yet failed
+       * <p>ForceTunnelFailure on a tunnel that is not yet failed
        * should mark it dead and remove it from the pool.
        */
     @Test
@@ -52,7 +52,7 @@ public class TunnelPoolForceTunnelFailureTest {
     }
 
     /**
-       * ForceTunnelFailure on an already-failed tunnel should be a no-op.
+       * <p>ForceTunnelFailure on an already-failed tunnel should be a no-op.
        */
     @Test
     public void forceTunnelFailureAlreadyFailedIsNoOp() {
@@ -67,7 +67,7 @@ public class TunnelPoolForceTunnelFailureTest {
     }
 
     /**
-       * ForceTunnelFailure on a null tunnel should be a no-op.
+       * <p>ForceTunnelFailure on a null tunnel should be a no-op.
        */
     @Test
     public void forceTunnelFailureNullIsNoOp() {
@@ -77,7 +77,7 @@ public class TunnelPoolForceTunnelFailureTest {
     }
 
     /**
-       * ForceTunnelFailure should not throw for a healthy tunnel.
+       * <p>ForceTunnelFailure should not throw for a healthy tunnel.
        */
     @Test
     public void forceTunnelFailureNoException() {

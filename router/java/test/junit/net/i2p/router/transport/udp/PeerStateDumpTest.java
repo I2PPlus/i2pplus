@@ -17,24 +17,24 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for how a peer renders in the SSU2 log dumps - the peer form is pasted
+ * <p>Tests for how a peer renders in the SSU2 log dumps - the peer form is pasted
  * into several messages verbatim, so its separators and its keys are log output
  * and are held to the same presentation as a written message.
  */
 public class PeerStateDumpTest {
 
     /**
-     * Builds one peer per case - the peer is built here because the dump reads
+     * <p>Builds one peer per case - the peer is built here because the dump reads
      * its timings off the instance.
      */
     public PeerStateDumpTest() {
     }
 
-    /** The context the peer reads its clock and its log limits from. */
+    /** <p>The context the peer reads its clock and its log limits from. */
     private static RouterContext _ctx;
 
     /**
-     * Grabs the context every case assumes, so a run with no router context
+     * <p>Grabs the context every case assumes, so a run with no router context
      * skips rather than fails, and turns on logging for the SSU2 package so the
      * peer's own INFO block renders. A limit matches at a package boundary, and
      * the peer below is an anonymous subclass, so a class-name limit would not
@@ -53,7 +53,7 @@ public class PeerStateDumpTest {
     }
 
     /**
-     * Drops the package limit again, so a later test in the same JVM does not
+     * <p>Drops the package limit again, so a later test in the same JVM does not
      * inherit it.
      */
     @AfterClass
@@ -63,7 +63,7 @@ public class PeerStateDumpTest {
     }
 
     /**
-     * The version tag ends its line, the peer is named in the bracketed
+     * <p>The version tag ends its line, the peer is named in the bracketed
      * six-character form the console links, and no line carries a trailing
      * space where the version used to leave one.
      */
@@ -78,7 +78,7 @@ public class PeerStateDumpTest {
     }
 
     /**
-     * The congestion block spells its keys in prose and never opens a line with
+     * <p>The congestion block spells its keys in prose and never opens a line with
      * a bare bullet: the consecutive-failure segment used to be appended to an
      * unconditional newline, so a healthy peer rendered an empty bullet, and the
      * fast-retransmit flag was written as a question.
@@ -98,7 +98,7 @@ public class PeerStateDumpTest {
     }
 
     /**
-     * A peer with failed sends behind it reports them on a line of their own,
+     * <p>A peer with failed sends behind it reports them on a line of their own,
      * with no dangling bullet after the count.
      */
     @Test
@@ -115,7 +115,7 @@ public class PeerStateDumpTest {
     }
 
     /**
-     * A peer to dump.
+     * <p>A peer to dump.
      *
      * @param failing whether to put three consecutive failed sends behind it
      * @return an SSU2-version peer with the base peer's constructor
@@ -125,7 +125,7 @@ public class PeerStateDumpTest {
         when(transport.getSSU2MTU(anyBoolean())).thenReturn(1239);
         Hash hash = new Hash(new byte[32]);
         PeerState peer = new PeerState(_ctx, transport, new InetSocketAddress("1.2.3.4", 11111), hash, false, 0) {
-            /** Report as SSU2 so the version tag renders. */
+            /** <p>Report as SSU2 so the version tag renders. */
             @Override
             public int getVersion() { return 2; }
         };

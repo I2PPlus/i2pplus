@@ -9,7 +9,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Take a received tunnel message, verify that it isn't a
+ * <p>Take a received tunnel message, verify that it isn't a
  * duplicate, and translate it into what the next hop will
  * want.  The hop processor works the same on all peers -
  * inbound and outbound participants, outbound endpoints,
@@ -17,17 +17,17 @@ import net.i2p.util.Log;
  * InboundGatewayProcessor).
  */
 class HopProcessor {
-    /** Router or client context, supplying the log and the AES engine. */
+    /** <p>Router or client context, supplying the log and the AES engine. */
     protected final I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Config for this hop, holding the IV and layer keys and the expected previous hop. */
+    /** <p>Config for this hop, holding the IV and layer keys and the expected previous hop. */
     protected final HopConfig _config;
-    /** Checks the IV of each relay message. */
+    /** <p>Checks the IV of each relay message. */
     private final IVValidator _validator;
 
     /**
-     * Length in bytes of the per-hop IV preceding the message data (16).
+     * <p>Length in bytes of the per-hop IV preceding the message data (16).
      * The tunnel crypto encrypts the IV both before and after using it at each
      * hop so as to prevent a certain type of replay/confirmation attack.
      * <p>
@@ -36,7 +36,7 @@ class HopProcessor {
     static final int IV_LENGTH = 16;
 
     /**
-     * Create a processor for a single hop of a tunnel.
+     * <p>Create a processor for a single hop of a tunnel.
      * @param ctx the router or client context
      * @param config this hop's tunnel config
      * @param validator checks that the message IV is one we have not seen
@@ -49,7 +49,7 @@ class HopProcessor {
     }
 
     /**
-     * Process the data for the current hop, overwriting the original data with
+     * <p>Process the data for the current hop, overwriting the original data with
      * what should be sent to the next peer.  This also validates the previous
      * peer and the IV, making sure its not a repeat and not a loop.
      *
@@ -102,7 +102,7 @@ class HopProcessor {
     }
 
     /**
-     * Processor summary for log messages.
+     * <p>Processor summary for log messages.
      *
      * @since 0.8.12
      */

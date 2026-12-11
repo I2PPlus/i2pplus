@@ -6,35 +6,35 @@ import java.util.Comparator;
 import java.util.Locale;
 
 /**
- * Collection of comparators for sorting email messages by various criteria.
+ * <p>Collection of comparators for sorting email messages by various criteria.
  *
  * @since 0.9.34 pulled out of WebMail
  */
 class Sorters {
 
     /**
-     * The outer class only groups the sorters below, each of which is a static nested
+     * <p>The outer class only groups the sorters below, each of which is a static nested
      * class, so an instance carries nothing.
      */
     Sorters() {}
 
     /**
-     * Base for the various sorters.
+     * <p>Base for the various sorters.
      *
      * @since 0.9.13
      */
     private abstract static class SorterBase implements Comparator<String>, Serializable {
-        /** Mail cache to fetch mail objects from. */
+        /** <p>Mail cache to fetch mail objects from. */
         private final MailCache mailCache;
 
         /**
-         * Mail cache for fetching mail objects to compare.
+         * <p>Mail cache for fetching mail objects to compare.
          * @param mailCache the cache to retrieve Mail objects from
          */
         protected SorterBase(MailCache mailCache) {this.mailCache = mailCache;}
 
         /**
-         * Compare two objects.
+         * <p>Compare two objects.
          */
         public int compare(String arg0, String arg1) {
             Mail a = mailCache.getMail(arg0, MailCache.FetchMode.HEADER_CACHE_ONLY);
@@ -47,7 +47,7 @@ class Sorters {
         }
 
         /**
-         * Compare two mail objects.
+         * <p>Compare two mail objects.
          *
          * @param a the mail on the left of the comparison
          * @param b the mail on the right of the comparison
@@ -56,7 +56,7 @@ class Sorters {
         protected abstract int compare(Mail a, Mail b);
 
         /**
-         * Date-based fallback comparator.
+         * <p>Date-based fallback comparator.
          *
          * @param a the first mail to compare
          * @param b the second mail to compare
@@ -66,21 +66,21 @@ class Sorters {
     }
 
     /**
-     * Sorts Mail objects by sender field.
+     * <p>Sorts Mail objects by sender field.
      */
     public static class SenderSorter extends SorterBase {
 
-        /** Locale-aware string collator. */
+        /** <p>Locale-aware string collator. */
         private final Comparator<Object> collator = Collator.getInstance();
 
         /**
-         * Sorts by sender field.
+         * <p>Sorts by sender field.
          * @param mailCache the mail cache
          */
         public SenderSorter(MailCache mailCache) {super(mailCache);}
 
         /**
-         * Compare two objects.
+         * <p>Compare two objects.
          */
         protected int compare(Mail a, Mail b) {
             String as = a.sender.replace("\"", "").replace("<", "").replace(">", "");
@@ -90,23 +90,23 @@ class Sorters {
     }
 
     /**
-     * Sorts Mail objects by recipient fields.
+     * <p>Sorts Mail objects by recipient fields.
      *
      * @since 0.9.43
      */
     public static class ToSorter extends SorterBase {
 
-        /** Locale-aware string collator. */
+        /** <p>Locale-aware string collator. */
         private final Comparator<Object> collator = Collator.getInstance();
 
         /**
-         * Sorts by recipient field.
+         * <p>Sorts by recipient field.
          * @param mailCache the mail cache
          */
         public ToSorter(MailCache mailCache) {super(mailCache);}
 
         /**
-         * Compare two objects.
+         * <p>Compare two objects.
          */
         protected int compare(Mail a, Mail b) {
             if (a.to == null) {return b.to == null ? 0 : -1;}
@@ -125,24 +125,24 @@ class Sorters {
     }
 
     /**
-     * Sorts Mail objects by subject field.
+     * <p>Sorts Mail objects by subject field.
      */
     public static class SubjectSorter extends SorterBase {
-        /** Lower-cased "Re:" prefix, stripped when sorting by subject */
+        /** <p>Lower-cased "Re:" prefix, stripped when sorting by subject */
         private static final String xre = Messages.getString("Re:").toLowerCase(Locale.US);
-        /** Lower-cased "Fwd:" prefix, stripped when sorting by subject */
+        /** <p>Lower-cased "Fwd:" prefix, stripped when sorting by subject */
         private static final String xfwd = Messages.getString("Fwd:").toLowerCase(Locale.US);
-        /** Locale-aware string collator. */
+        /** <p>Locale-aware string collator. */
         private final Comparator<Object> collator = Collator.getInstance();
 
         /**
-         * Sorts by subject field.
+         * <p>Sorts by subject field.
          * @param mailCache the mail cache
          */
         public SubjectSorter(MailCache mailCache) {super(mailCache);}
 
         /**
-         * Compare two objects.
+         * <p>Compare two objects.
          */
         protected int compare(Mail a, Mail b) {
             String as = a.subject;
@@ -170,23 +170,23 @@ class Sorters {
     }
 
     /**
-     * Sorts Mail objects by date field.
+     * <p>Sorts Mail objects by date field.
      */
     public static class DateSorter extends SorterBase {
 
         /**
-         * Sorts by date field.
+         * <p>Sorts by date field.
          * @param mailCache the mail cache
          */
         public DateSorter(MailCache mailCache) {super(mailCache);}
 
         /**
-         * Compare two objects.
+         * <p>Compare two objects.
          */
         protected int compare(Mail a, Mail b) {return scompare(a, b);}
 
         /**
-         * Use as fallback in other sorters.
+         * <p>Use as fallback in other sorters.
          * @param a non-null
          * @param b non-null
          * @return negative, zero or positive as the first mail sorts before, at the same
@@ -198,18 +198,18 @@ class Sorters {
     }
 
     /**
-     * Sorts Mail objects by message size.
+     * <p>Sorts Mail objects by message size.
      */
     public static class SizeSorter extends SorterBase {
 
         /**
-         * Sorts by message size.
+         * <p>Sorts by message size.
          * @param mailCache the mail cache
          */
         public SizeSorter(MailCache mailCache) {super(mailCache);}
 
         /**
-         * Compare two objects.
+         * <p>Compare two objects.
          */
         protected int compare(Mail a, Mail b) {
             long as = a.getSize();

@@ -11,7 +11,7 @@ import org.junit.Assume;
 import org.junit.Test;
 
 /**
- * Tests the order {@code installUpdates()} makes its two durable writes in: the
+ * <p>Tests the order {@code installUpdates()} makes its two durable writes in: the
  * archive is extracted first, and the record that an update was installed is
  * written only once that succeeded. Written before the extract, an update that
  * failed halfway was still recorded as installed with the running version
@@ -30,12 +30,12 @@ import org.junit.Test;
 public class InstallUpdateRecordOrderTest {
 
     /**
-     * Runs the ordering checks; it holds no state.
+     * <p>Runs the ordering checks; it holds no state.
      */
     public InstallUpdateRecordOrderTest() {}
 
     /**
-     * The body of {@code installUpdates()}, read out of the source file, up to
+     * <p>The body of {@code installUpdates()}, read out of the source file, up to
      * and including the line that closes it.
      *
      * @return the method body
@@ -61,7 +61,7 @@ public class InstallUpdateRecordOrderTest {
     }
 
     /**
-     * The extract happens before anything is written to the config, and the
+     * <p>The extract happens before anything is written to the config, and the
      * write is guarded by the extract's own result.
      *
      * @throws Exception if the source file cannot be read
@@ -79,7 +79,7 @@ public class InstallUpdateRecordOrderTest {
     }
 
     /**
-     * The record is still built before the extract, so every class it needs is
+     * <p>The record is still built before the extract, so every class it needs is
      * loaded while the running classes and the jars on disk still agree.
      *
      * @throws Exception if the source file cannot be read

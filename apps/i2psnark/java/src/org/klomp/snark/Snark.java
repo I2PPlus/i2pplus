@@ -27,87 +27,87 @@ import org.klomp.snark.comments.Comment;
 import org.klomp.snark.comments.CommentSet;
 
 /**
- * Main Snark program startup class.
+ * <p>Main Snark program startup class.
  */
 public class Snark implements StorageListener, CoordinatorListener, ShutdownListener {
 
 
-    /** Maximum connections. */
+    /** <p>Maximum connections. */
     public static final String PROP_MAX_CONNECTIONS = "i2psnark.maxConnections";
 
-    /** Most of these used to be public; use accessors below instead. */
+    /** <p>Most of these used to be public; use accessors below instead. */
     private String torrent;
 
     /**
-     * Metadata of the torrent being downloaded. Volatile: assigned on a peer
+     * <p>Metadata of the torrent being downloaded. Volatile: assigned on a peer
      * thread when a magnet resolves it, read on the announce and web threads.
      */
     private volatile MetaInfo meta;
     /**
-     * The torrent's storage. Volatile: reassigned on restart, read by
+     * <p>The torrent's storage. Volatile: reassigned on restart, read by
      * web threads.
      */
     private volatile Storage storage;
-    /** Coordinator of the peer connections. */
+    /** <p>Coordinator of the peer connections. */
     private PeerCoordinator coordinator;
-    /** Acceptor of incoming peer connections. */
+    /** <p>Acceptor of incoming peer connections. */
     private ConnectionAcceptor acceptor;
     /**
-     * The tracker client. Volatile: handed the metadata from a peer thread when
+     * <p>The tracker client. Volatile: handed the metadata from a peer thread when
      * a magnet resolves it, started and halted from the torrent's own thread.
      */
     private volatile TrackerClient trackerclient;
-    /** Root directory of the downloaded data. */
+    /** <p>Root directory of the downloaded data. */
     private final File rootDataDir;
-    /** Listener notified when the download completes. */
+    /** <p>Listener notified when the download completes. */
     private final CompleteListener completeListener;
-    /** True once the download has stopped. */
+    /** <p>True once the download has stopped. */
     private volatile boolean stopped;
-    /** True while the download is starting up. */
+    /** <p>True while the download is starting up. */
     private volatile boolean starting;
-    /** Our 20-byte peer id for this download. */
+    /** <p>Our 20-byte peer id for this download. */
     private final byte[] id;
-    /** The torrent's info hash. */
+    /** <p>The torrent's info hash. */
     private final byte[] infoHash;
-    /** Extra tracker URL from the config, may be null. */
+    /** <p>Extra tracker URL from the config, may be null. */
     private String additionalTrackerURL;
-    /** The transient destination, when multi-dest is enabled; null otherwise or on stop. */
+    /** <p>The transient destination, when multi-dest is enabled; null otherwise or on stop. */
     private volatile TorrentDest _dest;
-    /** The util. */
+    /** <p>The util. */
     protected final I2PSnarkUtil _util;
-    /** Logger for the download. */
+    /** <p>Logger for the download. */
     private final Log _log;
-    /** Shared set of connected peers. */
+    /** <p>Shared set of connected peers. */
     private final PeerCoordinatorSet _peerCoordinatorSet;
-    /** Last tracker error message, null if none. */
+    /** <p>Last tracker error message, null if none. */
     private volatile String trackerProblems;
-    /** When the tracker last replied. */
+    /** <p>When the tracker last replied. */
     private volatile long lastTrackerResponse;
-    /** Peers reported by the tracker. */
+    /** <p>Peers reported by the tracker. */
     private volatile int trackerSeenPeers;
-    /** Seeders from the last scrape. */
+    /** <p>Seeders from the last scrape. */
     private volatile int _scrapeSeeders;
-    /** Leechers from the last scrape. */
+    /** <p>Leechers from the last scrape. */
     private volatile int _scrapeLeechers;
-    /** Partial completions from the last scrape. */
+    /** <p>Partial completions from the last scrape. */
     private volatile int _scrapePartials;
-    /** True if the download may stop itself. */
+    /** <p>True if the download may stop itself. */
     private volatile boolean _autoStoppable;
-    /** Uploaded bytes saved in the stats file. */
+    /** <p>Uploaded bytes saved in the stats file. */
     private long savedUploaded;
-    /** When the download started. */
+    /** <p>When the download started. */
     private long _startedTime;
-    /** Comments fetched for the torrent. */
+    /** <p>Comments fetched for the torrent. */
     private CommentSet _comments;
-    /** Lock for the comments state. */
+    /** <p>Lock for the comments state. */
     private final Object _commentLock = new Object();
-    /** Counter numbering the downloads for the console. */
+    /** <p>Counter numbering the downloads for the console. */
     private static final AtomicInteger __RPCID = new AtomicInteger();
-    /** This download's console id. */
+    /** <p>This download's console id. */
     private final int _rpcID = __RPCID.incrementAndGet();
 
     /**
-     * Create the torrent in multitorrent mode.
+     * <p>Create the torrent in multitorrent mode.
      *
      * <p>Will not start itself. Caller must call {@link #startTorrent()} if desired.
      *
@@ -150,7 +150,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Create the torrent in multitorrent mode.
+     * <p>Create the torrent in multitorrent mode.
      *
      * <p>Will not start itself. Caller must call startTorrent() if desired.
      *
@@ -299,7 +299,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Create the torrent in multitorrent or magnet mode, for the snark-rpc plugin.
+     * <p>Create the torrent in multitorrent or magnet mode, for the snark-rpc plugin.
      *
      * <p>Will not start itself. Caller must call startTorrent() if desired.
      *
@@ -338,7 +338,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Create the torrent in multitorrent or magnet mode.
+     * <p>Create the torrent in multitorrent or magnet mode.
      *
      * <p>Will not start itself. Caller must call startTorrent() if desired.
      *
@@ -383,7 +383,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Our peer ID for trackers and peers: the spoofed client identity selected
+     * <p>Our peer ID for trackers and peers: the spoofed client identity selected
      * for this torrent's destination when i2psnark.clientId is configured, else
      * the legacy anonymous ID of nine zero bytes, three 0x03 bytes, then eight
      * random bytes.
@@ -425,36 +425,37 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Initial startup retry delay after a failed per-torrent session creation, in milliseconds.
+     * <p>Initial startup retry delay after a failed per-torrent session creation, in milliseconds.
      *
      * @since 0.9.71+
      */
     private static final long RETRY_INITIAL_MS = 60 * 1000;
 
     /**
-     * Maximum startup retry delay (backoff cap), in milliseconds.
+     * <p>Maximum startup retry delay (backoff cap), in milliseconds.
      *
      * @since 0.9.71+
      */
     private static final long RETRY_MAX_MS = 5 * 60 * 1000;
 
     /**
-     * Give up on a per-torrent session after this long, in milliseconds.
+     * <p>Give up on a per-torrent session after this long, in milliseconds.
      *
      * @since 0.9.71+
      */
     private static final long RETRY_TOTAL_MS = 60 * 60 * 1000;
 
-    /** Startup retry event, when a per-torrent session creation failed. */
+    /** <p>Startup retry event, when a per-torrent session creation failed. */
     private volatile SimpleTimer2.TimedEvent _retryEvent;
 
-    /** Current backoff delay for the next session creation retry. */
+    /** <p>Current backoff delay for the next session creation retry. */
     private long _retryDelay = RETRY_INITIAL_MS;
 
-    /** Wall-clock time of the first failed session creation, for the give-up window. */
+    /** <p>Wall-clock time of the first failed session creation, for the give-up window. */
     private long _retryStart;
 
     /**
+     * <p>
      * Stop count, incremented by {@link #stopTorrent()} so a retry event that already fired cannot
      * reconnect a torrent stopped while its event was pending.
      *
@@ -463,7 +464,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     private long _stopCount;
 
     /**
-     * Set when {@link #gotMetaInfo} could not create the storage. The torrent is then left
+     * <p>Set when {@link #gotMetaInfo} could not create the storage. The torrent is then left
      * with no metainfo and possibly with some of its files already created on disk, so a
      * restart would fetch the metainfo again only to fail on the pre-existing data location.
      * startTorrent() refuses to start such a torrent; the user has to remove the leftover
@@ -474,7 +475,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     private volatile boolean _storageCreationFailed;
 
     /**
-     * Start up contacting peers and querying the tracker. Blocks if tunnel is not yet open.
+     * <p>Start up contacting peers and querying the tracker. Blocks if tunnel is not yet open.
      *
      * <p>Does nothing if the storage could not be created for a magnet: that leaves the
      * torrent without metainfo and possibly with a partial data location on disk, and a
@@ -508,7 +509,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
     }
 
-    /** Starts the torrent's components. */
+    /** <p>Starts the torrent's components. */
     private void x_startTorrent() {
         boolean ok = _util.connect();
         if (!ok) {
@@ -634,7 +635,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Schedule a retry of startTorrent() after a per-torrent session creation failure.
+     * <p>Schedule a retry of startTorrent() after a per-torrent session creation failure.
      * Rescheduled on each subsequent failure; cancelled by stopTorrent() or a manual start.
      *
      * @param delay delay before the retry, in milliseconds
@@ -672,7 +673,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Reset the session creation retry backoff state, on success and on stop.
+     * <p>Reset the session creation retry backoff state, on success and on stop.
      *
      * @since 0.9.71+
      */
@@ -682,7 +683,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Cancel a pending startup retry, if any.
+     * <p>Cancel a pending startup retry, if any.
      *
      * @since 0.9.71+
      */
@@ -693,13 +694,13 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
     }
 
-    /** Stop contacting the tracker and talking with peers. */
+    /** <p>Stop contacting the tracker and talking with peers. */
     public void stopTorrent() {
         stopTorrent(false, false);
     }
 
     /**
-     * Stop contacting the tracker and talking with peers.
+     * <p>Stop contacting the tracker and talking with peers.
      *
      * @param fast if true, limit the life of the unannounce threads
      * @since 0.9.1
@@ -709,7 +710,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Stop contacting the tracker and talking with peers, optionally leaving the
+     * <p>Stop contacting the tracker and talking with peers, optionally leaving the
      * I2P session open so the caller can dispatch unannounces before teardown.
      *
      * @param fast if true, limit the life of the unannounce threads
@@ -781,7 +782,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Destroy the I2P session for this stopped torrent. Called by stopTorrent()
+     * <p>Destroy the I2P session for this stopped torrent. Called by stopTorrent()
      * or, after the stop's unannounces have had a chance to dispatch, by
      * stopAllTorrents().
      *
@@ -812,7 +813,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Wait, capped at ms, for this torrent's unannounces to dispatch.
+     * <p>Wait, capped at ms, for this torrent's unannounces to dispatch.
      *
      * @param ms the time in milliseconds to wait before giving up, 0 to return immediately
      * @since 0.9.71+
@@ -826,7 +827,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
 
 
     /**
-     * The file name of the .torrent file.
+     * <p>The file name of the .torrent file.
      *
      * @return file name of .torrent file (should be full absolute path), or a fake name if in
      *         magnet mode.
@@ -837,7 +838,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The base name of the torrent.
+     * <p>The base name of the torrent.
      *
      * @return base name of torrent [filtered version of getMetaInfo.{@link #getName()}], or a fake name if
      *         in magnet mode
@@ -851,7 +852,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The base name with path and error info, for error logging only.
+     * <p>The base name with path and error info, for error logging only.
      *
      * @return base name for torrent [filtered version of getMetaInfo.getName()], or a fake name if
      *         in magnet mode, followed by path info and error message, for error logging only
@@ -868,7 +869,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The peer ID.
+     * <p>The peer ID.
      *
      * @return always will be valid even in magnet mode
      * @since 0.8.4
@@ -878,7 +879,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The info hash.
+     * <p>The info hash.
      *
      * @return always will be valid even in magnet mode
      * @since 0.8.4
@@ -892,7 +893,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The transient multi-dest destination, or null when multi-dest is
+     * <p>The transient multi-dest destination, or null when multi-dest is
      * disabled or the torrent is stopped.
      *
      * @return the destination, or null
@@ -903,7 +904,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The metainfo.
+     * <p>The metainfo.
      *
      * @return may be null if in magnet mode
      * @since 0.8.4
@@ -913,7 +914,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The storage.
+     * <p>The storage.
      *
      * @return may be null if in magnet mode
      * @since 0.8.4
@@ -923,7 +924,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Check if the torrent is stopped.
+     * <p>Check if the torrent is stopped.
      *
      * @return true if stopped
      * @since 0.8.4
@@ -933,7 +934,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Check if startup is in progress.
+     * <p>Check if startup is in progress.
      *
      * @return true if starting
      * @since 0.9.1
@@ -943,7 +944,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Mark startup in progress.
+     * <p>Mark startup in progress.
      *
      * @since 0.9.1
      */
@@ -952,7 +953,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Check if file checking is in progress.
+     * <p>Check if file checking is in progress.
      *
      * @return true if checking is in progress, false otherwise
      * @since 0.9.3
@@ -962,7 +963,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The progress of file checking as a percentage. If checking is in progress, return
+     * <p>The progress of file checking as a percentage. If checking is in progress, return
      * completion 0.0 ... 1.0, else return 1.0.
      *
      * @return checking progress as a percentage (0.0 to 1.0)
@@ -977,7 +978,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Check if disk allocation (ballooning) is in progress.
+     * <p>Check if disk allocation (ballooning) is in progress.
      *
      * @return true if allocating, false otherwise
      * @since 0.9.3
@@ -987,7 +988,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The current download rate in bytes per second.
+     * <p>The current download rate in bytes per second.
      *
      * @return download rate in bytes per second, or 0 if not available
      * @since 0.8.4
@@ -1001,7 +1002,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The current upload rate in bytes per second.
+     * <p>The current upload rate in bytes per second.
      *
      * @return upload rate in bytes per second, or 0 if not available
      * @since 0.8.4
@@ -1015,7 +1016,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The total number of bytes downloaded.
+     * <p>The total number of bytes downloaded.
      *
      * @return total bytes downloaded, or 0 if not available
      * @since 0.8.4
@@ -1029,7 +1030,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The total number of bytes uploaded.
+     * <p>The total number of bytes uploaded.
      *
      * @return total bytes uploaded, including saved uploaded if coordinator is not available
      * @since 0.8.4
@@ -1043,7 +1044,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The peer count.
+     * <p>The peer count.
      *
      * @return connected peers, 0 if the coordinator has not been created yet
      */
@@ -1056,7 +1057,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The peer list.
+     * <p>The peer list.
      *
      * @return the live list of peers, not a copy
      */
@@ -1069,7 +1070,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Distinct swarm peers seen recently (via announce, PEX or DHT) or
+     * <p>Distinct swarm peers seen recently (via announce, PEX or DHT) or
      * currently connected, for the torrent view peer count.
      *
      * @return the count, 0 if no coordinator
@@ -1084,7 +1085,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Not HTML escaped.
+     * <p>Not HTML escaped.
      *
      * @return String returned from tracker, or null if no error
      * @since 0.8.4
@@ -1094,7 +1095,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Store the tracker problems string.
+     * <p>Store the tracker problems string.
      *
      * @param p tracker error string or null
      * @since 0.8.4
@@ -1104,7 +1105,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The wall-clock time of the last valid tracker announce or scrape
+     * <p>The wall-clock time of the last valid tracker announce or scrape
      * response, or 0 if none was ever received.
      *
      * @return milliseconds since epoch
@@ -1115,7 +1116,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Record a valid tracker announce or scrape response.
+     * <p>Record a valid tracker announce or scrape response.
      *
      * @param t milliseconds since epoch
      * @since 0.9.68
@@ -1125,7 +1126,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The tracker seen peers count.
+     * <p>The tracker seen peers count.
      *
      * @return count returned from tracker
      * @since 0.8.4
@@ -1135,7 +1136,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Store the tracker seen peers count.
+     * <p>Store the tracker seen peers count.
      *
      * @param p peer count from tracker
      */
@@ -1144,7 +1145,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The best-known seed count from tracker scrapes.
+     * <p>The best-known seed count from tracker scrapes.
      *
      * @return the seed count, 0 if no scrape yet
      * @since 0.9.71+
@@ -1154,7 +1155,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The best-known leech count from tracker scrapes.
+     * <p>The best-known leech count from tracker scrapes.
      *
      * @return the leech count, 0 if no scrape yet
      * @since 0.9.71+
@@ -1164,7 +1165,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The best-known partial seed count from tracker scrapes.
+     * <p>The best-known partial seed count from tracker scrapes.
      *
      * <p>Partial seeds have some files but download nothing more (BEP 21).
      *
@@ -1176,7 +1177,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Update the best-known swarm composition from a tracker scrape (BEP 15/48).
+     * <p>Update the best-known swarm composition from a tracker scrape (BEP 15/48).
      *
      * <p>Keeps the maximum of each count, and raises the aggregate tracker seen peers to the sum
      * when larger.
@@ -1190,7 +1191,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Update the best-known swarm composition from a tracker scrape (BEP 15/48/21).
+     * <p>Update the best-known swarm composition from a tracker scrape (BEP 15/48/21).
      *
      * <p>Keeps the maximum of each count, and raises the aggregate tracker seen peers to the sum
      * when larger.
@@ -1219,7 +1220,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
     }
 
-    /** Recalculate piece priorities. */
+    /** <p>Recalculate piece priorities. */
     public void updatePiecePriorities() {
         PeerCoordinator coord = coordinator;
         if (coord != null) {
@@ -1228,7 +1229,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The total length of all torrent files, padding files included.
+     * <p>The total length of all torrent files, padding files included.
      *
      * @return total of all torrent files, or total of metainfo file if fetching magnet, or -1
      * @since 0.8.4
@@ -1241,7 +1242,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The total length of all non-padding torrent files; equals {@link #getTotalLength} for
+     * <p>The total length of all non-padding torrent files; equals {@link #getTotalLength} for
      * torrents without BEP 47 padding files. The projected downloaded size.
      *
      * @return total of all non-padding files, or -1 if unavailable
@@ -1254,7 +1255,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Bytes not yet in storage. Does NOT account for skipped files.
+     * <p>Bytes not yet in storage. Does NOT account for skipped files.
      *
      * @return exact value. or -1 if no storage yet. {@link #getNeeded()} * pieceLength(0) isn't accurate if
      *         last piece is still needed.
@@ -1278,7 +1279,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Bytes still wanted. DOES account for (i.e. does not include) skipped files.
+     * <p>Bytes still wanted. DOES account for (i.e. does not include) skipped files.
      *
      * @return exact value. or -1 if no storage yet or when not running.
      * @since 0.9.1
@@ -1292,7 +1293,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Bytes not received and set to skipped. This is not the same as the total of all skipped
+     * <p>Bytes not received and set to skipped. This is not the same as the total of all skipped
      * files, since pieces may span multiple files.
      *
      * @return exact value. or 0 if no storage yet.
@@ -1315,7 +1316,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The number of pieces still missing. Does not account for (i.e. includes) skipped files.
+     * <p>The number of pieces still missing. Does not account for (i.e. includes) skipped files.
      *
      * <p>In metadata-only mode (the metainfo is known from a magnet but no Storage exists
      * yet, which is how a zzzot hashlist lookup is answered) no piece has been received,
@@ -1336,7 +1337,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The piece length.
+     * <p>The piece length.
      *
      * @param p the piece number
      * @return metainfo piece length or 16K if fetching magnet
@@ -1350,7 +1351,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The number of pieces.
+     * <p>The number of pieces.
      *
      * @return number of pieces, or -1 if the metainfo is not known yet (a magnet that has
      *         not resolved), in which case {@link #getPieceLength(int)} reports the 16 KiB
@@ -1365,7 +1366,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Restart the connection acceptor.
+     * <p>Restart the connection acceptor.
      *
      * @return true if restarted
      * @since 0.8.4
@@ -1379,7 +1380,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * The tracker URL.
+     * <p>The tracker URL.
      *
      * @return trackerURL string from magnet-mode constructor, may be null
      * @since 0.8.4
@@ -1389,7 +1390,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Check if the torrent is auto-stoppable.
+     * <p>Check if the torrent is auto-stoppable.
      *
      * @return true if auto-stoppable
      * @since 0.9.9
@@ -1399,7 +1400,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Store whether the torrent is auto-stoppable.
+     * <p>Store whether the torrent is auto-stoppable.
      *
      * @param yes true if auto-stoppable
      * @since 0.9.9
@@ -1409,7 +1410,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Aborts program abnormally.
+     * <p>Aborts program abnormally.
      *
      * @param s the failure text logged and reported to the CompleteListener
      * @throws RuntimeException always, after stopping the torrent and notifying
@@ -1420,7 +1421,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Aborts program abnormally: logs the failure, stops the torrent, tells the
+     * <p>Aborts program abnormally: logs the failure, stops the torrent, tells the
      * CompleteListener, and throws.
      *
      * @param s the failure text logged and reported to the CompleteListener
@@ -1441,6 +1442,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
+     * <p>
      * Throws a unique exception class to blame the router that can be caught by {@link SnarkManager}.
      *
      * @param s the error message to log and pass to the CompleteListener
@@ -1462,15 +1464,15 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * A unique exception class to blame the router that can be caught by SnarkManager.
+     * <p>A unique exception class to blame the router that can be caught by SnarkManager.
      *
      * @since 0.9.46
      */
     static class RouterException extends RuntimeException {
-        /** Serial version of the saved state. */
+        /** <p>Serial version of the saved state. */
         private static final long serialVersionUID = 1L;
         /**
-         * With message only.
+         * <p>With message only.
          *
          * @param s the reason the torrent was stopped, reported to the caller
          */
@@ -1479,7 +1481,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
 
         /**
-         * With message and cause.
+         * <p>With message and cause.
          *
          * @param s the reason the torrent was stopped, reported to the caller
          * @param t the underlying exception or error, may be null
@@ -1489,12 +1491,12 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
     }
 
-    /** CoordinatorListener no-op. */
+    /** <p>CoordinatorListener no-op. */
     @Override
     public void peerChange(PeerCoordinator coordinator, Peer peer) { /* no-op */ }
 
     /**
-     * Called when the PeerCoordinator got the MetaInfo via magnet. CoordinatorListener. Create
+     * <p>Called when the PeerCoordinator got the MetaInfo via magnet. CoordinatorListener. Create
      * the storage, tell the tracker client and SnarkManager, and give the storage back to the
      * coordinator.
      *
@@ -1574,7 +1576,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Whether a torrent is a transient zzzot metadata lookup rather than a user
+     * <p>Whether a torrent is a transient zzzot metadata lookup rather than a user
      * torrent. Lookup magnets are named "Lookup [hash8]" and live under a
      * "zzzot-lookup-*" temp directory; both markers are checked because the name
      * can be replaced when the metadata arrives, while the data directory cannot.
@@ -1593,7 +1595,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Whether this torrent gets its own I2P destination. Multi-destination mode says
+     * <p>Whether this torrent gets its own I2P destination. Multi-destination mode says
      * yes for a real torrent; a zzzot metadata lookup is exempt. A lookup lives for
      * minutes and the same unresolved hash is retried for hours, so a destination per
      * cycle means a session and a set of tunnels built and torn down over and over for
@@ -1610,7 +1612,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Whether a torrent author's own name can be used as the data directory name
+     * <p>Whether a torrent author's own name can be used as the data directory name
      * exactly as written: one path component, and not one of the four names that
      * are directions rather than names — the empty string, " ", "." and "..". The
      * metainfo name is chosen by whoever made the torrent and, in preserve-original-
@@ -1631,7 +1633,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Whether a built data path still sits directly inside the download directory,
+     * <p>Whether a built data path still sits directly inside the download directory,
      * resolved past any symlinks. The name is author-chosen, so this is the check
      * that does not have to enumerate everything a name may contain.
      *
@@ -1647,7 +1649,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Whether this torrent is a transient zzzot metadata lookup.
+     * <p>Whether this torrent is a transient zzzot metadata lookup.
      *
      * @return true if this is a transient metadata-lookup torrent
      * @since 0.9.72+
@@ -1657,7 +1659,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Call after editing torrent. Caller must ensure infohash, files, etc. did not change.
+     * <p>Call after editing torrent. Caller must ensure infohash, files, etc. did not change.
      *
      * @param metainfo the replacement metainfo describing the same torrent under new
      *                 parameters such as trackers and comment metadata
@@ -1673,7 +1675,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
 
 
     /**
-     * The hosts of this torrent's announce set that we announce to over BEP 15
+     * <p>The hosts of this torrent's announce set that we announce to over BEP 15
      * (udp) rather than over http, so a page can label a tracker with the
      * transport it is using.
      *
@@ -1687,22 +1689,22 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
 
-    /** StorageListener no-op. */
+    /** <p>StorageListener no-op. */
     @Override
     public void storageCreateFile(Storage storage, String name, long length) { /* no-op */ }
 
 
-    /** No-op; deliberately empty. */
+    /** <p>No-op; deliberately empty. */
     @Override
     public void storageAllocated(Storage storage, long length) { /* no-op */ }
 
-    /** True when every file has been checked. */
+    /** <p>True when every file has been checked. */
     private boolean allChecked;
-    /** True while a file check is running. */
+    /** <p>True while a file check is running. */
     private boolean checking;
 
     /**
-     * StorageListener callback called when a piece check completes.
+     * <p>StorageListener callback called when a piece check completes.
      *
      * @param storage the Storage that completed the check
      * @param num the piece number
@@ -1719,7 +1721,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * StorageListener callback called when all pieces have been checked.
+     * <p>StorageListener callback called when all pieces have been checked.
      *
      * @param storage the Storage that finished checking every piece
      */
@@ -1738,11 +1740,11 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
     }
 
-    /** Whether the torrent storage has reported completion. */
+    /** <p>Whether the torrent storage has reported completion. */
     public boolean storageCompleted;
 
     /**
-     * StorageListener callback called when the torrent has completed.
+     * <p>StorageListener callback called when the torrent has completed.
      *
      * @param storage the Storage that reported the download complete
      */
@@ -1760,7 +1762,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Whether the torrent storage has completed.
+     * <p>Whether the torrent storage has completed.
      *
      * @return true if the torrent storage has completed
      */
@@ -1769,7 +1771,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * StorageListener callback to update the coordinator's wanted piece set.
+     * <p>StorageListener callback to update the coordinator's wanted piece set.
      *
      * @param storage the Storage whose wanted piece set has changed
      */
@@ -1784,12 +1786,12 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
 
-    /** SnarkShutdown callback unused. */
+    /** <p>SnarkShutdown callback unused. */
     @Override
     public void shutdown() { /* no-op */ }
 
     /**
-     * StorageListener and CoordinatorListener callback.
+     * <p>StorageListener and CoordinatorListener callback.
      *
      * @since 0.9.2
      */
@@ -1800,13 +1802,14 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
     }
 
-    /** Maintain a configurable total uploader cap CoordinatorListener. */
+    /** <p>Maintain a configurable total uploader cap CoordinatorListener. */
     static final int MIN_TOTAL_UPLOADERS = 10;
 
-    /** Maximum peers we upload to across all torrents. */
+    /** <p>Maximum peers we upload to across all torrents. */
     static final int MAX_TOTAL_UPLOADERS = 50;
 
     /**
+     * <p>
      * CoordinatorListener callback to check if the total uploaders across all torrents exceeds the
      * configured limit.
      *
@@ -1843,7 +1846,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * A unique ID for this torrent, useful for RPC.
+     * <p>A unique ID for this torrent, useful for RPC.
      *
      * @return positive value unless you wrap around
      * @since 0.9.30
@@ -1853,7 +1856,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * When did we start this torrent For RPC.
+     * <p>When did we start this torrent For RPC.
      *
      * @return 0 if not started before. Not cleared when stopped.
      * @since 0.9.30
@@ -1863,7 +1866,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * A snapshot of the comment set for this torrent, built under the internal
+     * <p>A snapshot of the comment set for this torrent, built under the internal
      * lock. The set is a copy, so the caller needs no synchronization on it and
      * changes to it do not reach the torrent; additions go through
      * {@link #addComments}. The {@link Comment} objects in it are shared with
@@ -1882,6 +1885,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
+     * <p>
      * Add to the current comment set for this torrent, creating it if it didn't previously exist.
      *
      * @param comments the comments to add, becoming the entire set if none existed yet
@@ -1901,11 +1905,11 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
         }
     }
 
-    /** True once the completion notice was sent. */
+    /** <p>True once the completion notice was sent. */
     private boolean notificationSent;
 
     /**
-     * Whether a completion notification has already been sent for this torrent.
+     * <p>Whether a completion notification has already been sent for this torrent.
      *
      * @return true if a completion notification has already been sent for this torrent
      */
@@ -1914,7 +1918,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Mark that a completion notification has been sent.
+     * <p>Mark that a completion notification has been sent.
      *
      * @param sent true if the notification was sent
      */
@@ -1923,7 +1927,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Is the given hash banned?
+     * <p>Is the given hash banned?
      *
      * @param h the peer's destination hash, counted as bad up to the acceptor's limit
      * @return true if banned
@@ -1934,7 +1938,7 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
     }
 
     /**
-     * Ban the given hash.
+     * <p>Ban the given hash.
      *
      * @param h the peer's destination hash to count against the acceptor's limit
      * @since 0.9.71

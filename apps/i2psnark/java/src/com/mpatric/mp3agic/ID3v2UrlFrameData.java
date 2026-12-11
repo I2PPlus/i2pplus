@@ -2,16 +2,16 @@ package com.mpatric.mp3agic;
 
 import java.io.UnsupportedEncodingException;
 
-/** An ID3v2 user URL frame. */
+/** <p>An ID3v2 user URL frame. */
 public class ID3v2UrlFrameData extends AbstractID3v2FrameData {
 
-    /** The URL of the frame. */
+    /** <p>The URL of the frame. */
     protected String url;
-    /** The description of the URL. */
+    /** <p>The description of the URL. */
     protected EncodedText description;
 
     /**
-     * Builds an empty URL frame.
+     * <p>Builds an empty URL frame.
      *
      * @param unsynchronisation true for the unsynchronisation scheme
      */
@@ -20,7 +20,7 @@ public class ID3v2UrlFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Builds a URL frame from its parts.
+     * <p>Builds a URL frame from its parts.
      *
      * @param unsynchronisation true for the unsynchronisation scheme
      * @param description the description of the URL
@@ -33,7 +33,7 @@ public class ID3v2UrlFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Builds a URL frame from the frame bytes.
+     * <p>Builds a URL frame from the frame bytes.
      *
      * @param unsynchronisation true for the unsynchronisation scheme
      * @param bytes the raw frame bytes
@@ -93,7 +93,7 @@ public class ID3v2UrlFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the description of the URL.
+     * <p>Returns the description of the URL.
      *
      * @return the description of the URL
      */
@@ -102,7 +102,7 @@ public class ID3v2UrlFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the description of the URL.
+     * <p>Sets the description of the URL.
      *
      * @param description the description to set
      */
@@ -111,7 +111,7 @@ public class ID3v2UrlFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Returns the URL of the frame.
+     * <p>Returns the URL of the frame.
      *
      * @return the URL of the frame
      */
@@ -120,7 +120,7 @@ public class ID3v2UrlFrameData extends AbstractID3v2FrameData {
     }
 
     /**
-     * Sets the URL of the frame.
+     * <p>Sets the URL of the frame.
      *
      * @param url the URL to set
      */

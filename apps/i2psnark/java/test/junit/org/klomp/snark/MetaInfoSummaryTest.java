@@ -12,7 +12,7 @@ import org.junit.Test;
 import org.klomp.snark.bencode.BEValue;
 
 /**
- * Tests for the info-dictionary summary that replaced the per-entry BEValue dump:
+ * <p>Tests for the info-dictionary summary that replaced the per-entry BEValue dump:
  * the name leads the message, the measurements follow on one continuation line,
  * every value carries its unit, nothing is bracketed, and a key that says nothing
  * (a public torrent's "private") is left out.
@@ -22,7 +22,7 @@ import org.klomp.snark.bencode.BEValue;
 public class MetaInfoSummaryTest {
 
     /**
-     * A single-file info dictionary as a torrent writer would build it.
+     * <p>A single-file info dictionary as a torrent writer would build it.
      *
      * @return the info dict, 930 pieces of a 30 MB file
      */
@@ -37,7 +37,7 @@ public class MetaInfoSummaryTest {
     }
 
     /**
-     * The message as the call site builds it.
+     * <p>The message as the call site builds it.
      *
      * @param info the info dict to summarise
      * @return the two-line message the formatter emits

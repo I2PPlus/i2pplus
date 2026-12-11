@@ -27,38 +27,38 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * Maintain the state controlling a streaming connection between two destinations.
+ * <p>Maintain the state controlling a streaming connection between two destinations.
  */
 class Connection {
 
-    /** Router context for accessing services and configuration. */
+    /** <p>Router context for accessing services and configuration. */
     private final I2PAppContext _context;
-    /** Logger for this connection. */
+    /** <p>Logger for this connection. */
     private final Log _log;
-    /** Manager that created and tracks this connection. */
+    /** <p>Manager that created and tracks this connection. */
     private final ConnectionManager _connectionManager;
-    /** I2P session used to send and receive messages. */
+    /** <p>I2P session used to send and receive messages. */
     private final I2PSession _session;
-    /** Destination of the remote peer, or null if not yet established. */
+    /** <p>Destination of the remote peer, or null if not yet established. */
     private Destination _remotePeer;
-    /** Transient signing key for this connection, or null if not using offline keys. */
+    /** <p>Transient signing key for this connection, or null if not using offline keys. */
     private SigningPublicKey _transientSPK;
-    /** Next outbound stream ID to assign. */
+    /** <p>Next outbound stream ID to assign. */
     private final AtomicLong _sendStreamId = new AtomicLong();
-    /** Next inbound stream ID to assign. */
+    /** <p>Next inbound stream ID to assign. */
     private final AtomicLong _receiveStreamId = new AtomicLong();
-    /** Timestamp of the last packet sent, in context clock ms. */
+    /** <p>Timestamp of the last packet sent, in context clock ms. */
     private volatile long _lastSendTime;
-    /** ID of the last message sent. */
+    /** <p>ID of the last message sent. */
     private final AtomicLong _lastSendId;
-    /** Whether a RESET packet has been received from the remote peer. */
+    /** <p>Whether a RESET packet has been received from the remote peer. */
     private final AtomicBoolean _resetReceived = new AtomicBoolean();
-    /** Timestamp when a RESET was sent, or 0 if none. */
+    /** <p>Timestamp when a RESET was sent, or 0 if none. */
     private final AtomicLong _resetSentOn = new AtomicLong();
-    /** Timestamp when a RESET was received, or 0 if none. */
+    /** <p>Timestamp when a RESET was received, or 0 if none. */
     private final AtomicLong _resetReceivedOn = new AtomicLong();
     /**
-     * Wall-clock ms of the last SYN-ACK <em>re-send</em> recorded for this
+     * <p>Wall-clock ms of the last SYN-ACK <em>re-send</em> recorded for this
      * connection, or 0 when only the initial SYN-ACK has gone out. Only
      * {@link #recordSynAckResend} writes it; the spacing gate in
      * {@link #shouldResendSynAck} treats 0 as "never re-sent" and always
@@ -66,7 +66,7 @@ class Connection {
      */
     private volatile long _lastSynAckSentOn;
     /**
-     * Count of SYN-ACK re-sends triggered by retransmitted SYNs for this
+     * <p>Count of SYN-ACK re-sends triggered by retransmitted SYNs for this
      * connection. Atomic because the duplicate-SYN path runs on whichever accept
      * worker took the SYN off the shared queue, and two workers can hold
      * retransmitted SYNs for the same connection at once. The count is what
@@ -75,14 +75,14 @@ class Connection {
      * longer than the cap allows.
      */
     private final AtomicInteger _synAckResends = new AtomicInteger();
-    /** Whether the regenerated SYN-ACK WARN has been logged for this connection (rate limit). */
+    /** <p>Whether the regenerated SYN-ACK WARN has been logged for this connection (rate limit). */
     private volatile boolean _synAckWarnLogged;
-    /** Whether the connection is currently established and usable. */
+    /** <p>Whether the connection is currently established and usable. */
     private final AtomicBoolean _connected = new AtomicBoolean(true);
-    /** Whether the final disconnect sequence has been initiated. */
+    /** <p>Whether the final disconnect sequence has been initiated. */
     private final AtomicBoolean _finalDisconnect = new AtomicBoolean();
     /**
-     * Slot-release claim: CAS'd exactly once when this connection's budget
+     * <p>Slot-release claim: CAS'd exactly once when this connection's budget
      * slot is given back (reservation token consumed, or peer fallback when
      * no token was bound), and re-armed only when a new generation binds a
      * fresh token (assignReceiveStreamId). Lets every teardown path race to
@@ -91,77 +91,77 @@ class Connection {
      * @since 0.9.71+
      */
     private final AtomicBoolean _slotReleaseClaimed = new AtomicBoolean();
-    /** Whether the connection has been hard-disconnected (unrecoverable). */
+    /** <p>Whether the connection has been hard-disconnected (unrecoverable). */
     private volatile boolean _hardDisconnected;
-    /** Stream for receiving incoming data from the remote peer. */
+    /** <p>Stream for receiving incoming data from the remote peer. */
     private final MessageInputStream _inputStream;
-    /** Stream for sending outgoing data to the remote peer. */
+    /** <p>Stream for sending outgoing data to the remote peer. */
     private final MessageOutputStream _outputStream;
-    /** Selects the appropriate scheduler for packet pacing. */
+    /** <p>Selects the appropriate scheduler for packet pacing. */
     private final SchedulerChooser _chooser;
-    /** Locking: _nextSendLock. */
+    /** <p>Locking: _nextSendLock. */
     private long _nextSendTime;
-    /** Packets acked by the peer. */
+    /** <p>Packets acked by the peer. */
     private final AtomicLong _ackedPackets = new AtomicLong();
-    /** When the connection was created. */
+    /** <p>When the connection was created. */
     private final long _createdOn;
-    /** Timestamp CLOSE was sent, or 0. */
+    /** <p>Timestamp CLOSE was sent, or 0. */
     private final AtomicLong _closeSentOn = new AtomicLong();
-    /** Timestamp CLOSE was received, or 0. */
+    /** <p>Timestamp CLOSE was received, or 0. */
     private final AtomicLong _closeReceivedOn = new AtomicLong();
-    /** Unacknowledged packets counter. */
+    /** <p>Unacknowledged packets counter. */
     private final AtomicInteger _unackedPacketsReceived = new AtomicInteger();
-    /** Congestion window end. */
+    /** <p>Congestion window end. */
     private long _congestionWindowEnd;
-    /** Highest throughput byte acked so far, -1 when none. */
+    /** <p>Highest throughput byte acked so far, -1 when none. */
     private final AtomicLong _highestAckedThrough = new AtomicLong(-1);
-    /** Duplicate ACK tracking for fast retransmit (accessed inside _outboundPacketsLock). */
+    /** <p>Duplicate ACK tracking for fast retransmit (accessed inside _outboundPacketsLock). */
     private int _dupAckCount;
-    /** Timestamp of the last duplicate ACK. */
+    /** <p>Timestamp of the last duplicate ACK. */
     private long _lastDupAck;
-    /** Slow start threshold. */
+    /** <p>Slow start threshold. */
     private volatile int _ssthresh;
-    /** Whether this is an inbound connection. */
+    /** <p>Whether this is an inbound connection. */
     private final boolean _isInbound;
-    /** Whether share options have been updated. */
+    /** <p>Whether share options have been updated. */
     private boolean _updatedShareOpts;
     /**
-     * Packet ID (Long) to PacketLocal for sent but unacked packets.
+     * <p>Packet ID (Long) to PacketLocal for sent but unacked packets.
      * Lazily allocated on the first send so inbound-only connections allocate
      * no window at all. All access (including reads) happens under
      * {@link #_outboundPacketsLock}; null until first write.
      */
     private TreeMap<Long, PacketLocal> _outboundPackets;
-    /** Monitor for {@link #_outboundPackets} and the sender window. Exposed via
+    /** <p>Monitor for {@link #_outboundPackets} and the sender window. Exposed via
      * {@link #getWindowLock} so ConnectionPacketHandler serializes with us. */
     private final Object _outboundPacketsLock = new Object();
-    /** Outbound queue. */
+    /** <p>Outbound queue. */
     private final PacketQueue _outboundQueue;
-    /** Packet handler for this connection. */
+    /** <p>Packet handler for this connection. */
     private final ConnectionPacketHandler _handler;
-    /** Connection options. */
+    /** <p>Connection options. */
     /**
-     * Options for this connection. Volatile: {@link #setOptions} replaces it
+     * <p>Options for this connection. Volatile: {@link #setOptions} replaces it
      * from an app thread while the retransmit timer and the receive path read
      * it, and a non-volatile swap has no happens-before edge with those reads.
      */
     private volatile ConnectionOptions _options;
-    /** Data receiver for outbound packets. */
+    /** <p>Data receiver for outbound packets. */
     private final ConnectionDataReceiver _receiver;
     /**
-     * I2P socket for this connection. Volatile: set on the connect thread,
+     * <p>I2P socket for this connection. Volatile: set on the connect thread,
      * read and nulled by teardown on the timer thread, read by the app thread
      * through {@link #getSocket}.
      */
     private volatile I2PSocketFull _socket;
     /**
-     * Why the connection failed or gave up, in the words an application reads
+     * <p>Why the connection failed or gave up, in the words an application reads
      * through {@link #getConnectionError()}. Set by the give-up paths just before
      * they disconnect; null while the connection is live.
      */
     private volatile String _connectionError;
     /**
-     * Why a caller is disconnecting the stream, named by that caller and read
+     * <p>Why a caller is disconnecting the stream, named by that caller and read
      * only by the disconnect log line. Most give-up paths record the reason on
      * {@link #_connectionError} anyway; the ones that do not - a pooled stream
      * evicted for age, the manager shutting down, the application closing a
@@ -169,21 +169,21 @@ class Connection {
      * reports only that the connection was removed.
      */
     private volatile String _disconnectCause;
-    /** Timestamp a disconnect was scheduled at, or 0. */
+    /** <p>Timestamp a disconnect was scheduled at, or 0. */
     private final AtomicLong _disconnectScheduledOn = new AtomicLong();
     /**
-     * Last received on. Written on the receive/notification thread
+     * <p>Last received on. Written on the receive/notification thread
      * (packetReceived), read by the inactivity backstop timer
      * (remoteSilentTooLong, getLastActivityOn) — volatile for a stable
      * reading across threads.
      */
     private volatile long _lastReceivedOn;
-    /** Activity timer. */
+    /** <p>Activity timer. */
     private final ActivityTimer _activityTimer;
-    /** Last congestion highest unacked. */
+    /** <p>Last congestion highest unacked. */
     private volatile long _lastCongestionHighestUnacked;
     /**
-     * Consecutive loss events since the last recovery (graduated backoff).
+     * <p>Consecutive loss events since the last recovery (graduated backoff).
      * Reset in {@link #ackPackets(long, long[])} once the lost window is fully recovered, and
      * decayed by one tier in {@link ResendPacketEvent#retransmit()} when a fresh strike arrives more
      * than one smoothed RTT after the previous one (see
@@ -192,12 +192,12 @@ class Connection {
      */
     private int _lossStrikes;
     /**
-     * Wall-clock ms of the most recent loss strike, for strike decay.
+     * <p>Wall-clock ms of the most recent loss strike, for strike decay.
      * Same lock discipline as {@link #_lossStrikes}.
      */
     private long _lastLossStrikeTime;
     /**
-     * Whether the established-connection resume WARN was already logged for
+     * <p>Whether the established-connection resume WARN was already logged for
      * this connection object when a data packet exceeded its retransmit
      * budget. There is no reset — a pooled reconnect builds a new Connection,
      * so "once per connection" is once per object. Volatile because the flag
@@ -206,41 +206,41 @@ class Connection {
      */
     private volatile boolean _establishedResumeWarned;
     /**
-     * Whether an immediate retransmit-timer fire has already been granted for the
+     * <p>Whether an immediate retransmit-timer fire has already been granted for the
      * current overdue head-of-line packet. Cleared as soon as the timer is no longer
      * overdue, so each new overdue period gets one immediate attempt. See
      * {@link #nextRetransmitDelay}.
      */
     private boolean _immediateRtoFired;
     /**
-     * Whether the rising edge of a retransmit stall has already been logged for this
+     * <p>Whether the rising edge of a retransmit stall has already been logged for this
      * episode. Keeps the warning to one line per stall instead of one per timer firing;
      * cleared as soon as forward ACK progress resumes. See the retransmit timer.
      */
     private boolean _retransmitStallLogged;
     /**
-     * Clock value at which the current run of retransmit firings without forward ACK
+     * <p>Clock value at which the current run of retransmit firings without forward ACK
      * progress began, or 0 when there is no such run. The stall verdict is measured
      * from here rather than from a count of firings, because RTO doubling makes a
      * count mean a different duration on every connection.
      */
     private long _retransmitStallSince;
     /**
-     * How many outbound-tunnel rotations the current run of retransmit firings
+     * <p>How many outbound-tunnel rotations the current run of retransmit firings
      * without forward ACK progress has asked for. Cleared when forward ACK
      * progress resumes, so a recovered stream gets the whole allowance again.
      * See {@link #stallRotationDue(int, int, int, int, int)}.
      */
     private int _stallRotations;
     /**
-     * Firing count at which this stall episode last asked for a new outbound
+     * <p>Firing count at which this stall episode last asked for a new outbound
      * tunnel, so the next ask is spaced by {@link #STALL_ROTATION_PASSES}
      * firings instead of landing on the pass that follows it.
      */
     private int _stallRotationAtPass;
 
     /**
-     * Clock value at which a stalled connection was handed a different outbound
+     * <p>Clock value at which a stalled connection was handed a different outbound
      * tunnel, or 0 when it has kept the one it started with. The liveness backstop
      * measures its give-up budget from here rather than from the packet's creation,
      * once per connection, so the path that replaces a stalled one is tried for the
@@ -250,14 +250,14 @@ class Connection {
     private volatile long _pathReanchoredOn;
 
     /**
-     * How long the retransmit timer must go without forward ACK progress before the
+     * <p>How long the retransmit timer must go without forward ACK progress before the
      * connection is called stalled. Matches {@link #STALL_GRACE_MS} so the timer-driven
      * and the goodput-driven detectors agree on what "stalled" means rather than one
      * firing on a condition the other considers normal.
      */
     private static final long RETRANSMIT_STALL_MS = 30000;
     /**
-     * Retransmit firings without forward ACK progress between two outbound-tunnel
+     * <p>Retransmit firings without forward ACK progress between two outbound-tunnel
      * rotations for one stalled stream.
      * <p>The stall verdict is measured in time because RTO doubling makes a firing
      * count a different duration on every connection; the retry spacing is counted
@@ -271,7 +271,7 @@ class Connection {
      */
     static final int STALL_ROTATION_PASSES = 4;
     /**
-     * Outbound-tunnel rotations one stall episode may ask for.
+     * <p>Outbound-tunnel rotations one stall episode may ask for.
      * <p>Bounded so a destination that has simply gone cannot spend a whole pool
      * through one stream: the measured episode ran 76s and 60 retransmits of a
      * single head-of-line packet, which is six rotations at
@@ -282,7 +282,7 @@ class Connection {
      */
     static final int STALL_ROTATION_MAX = 6;
     /**
-     * Fixed-point congestion-avoidance credit for the deterministic growth
+     * <p>Fixed-point congestion-avoidance credit for the deterministic growth
      * ratchet in {@code ConnectionPacketHandler.adjustWindow}. Increments are
      * derived from accumulated ACK credit instead of a per-ACK random draw,
      * giving the same expected growth rate as the probabilistic gate without
@@ -295,37 +295,37 @@ class Connection {
      */
     long _caWindowAccumulator;
 
-    /** Pacing rate in bytes per second, for smooth transmission. */
+    /** <p>Pacing rate in bytes per second, for smooth transmission. */
     private volatile long _pacingRate; // bytes per second; refreshed on window/RTT change, read by calculatePacingDelay
-    /** Last packet send time. */
+    /** <p>Last packet send time. */
     private volatile long _lastPacketSendTime;
-    /** Pacing lock. */
+    /** <p>Pacing lock. */
     private final Object _pacingLock = new Object();
 
-    /** Window size saved before the remote choked us, restored on unchoke.
+    /** <p>Window size saved before the remote choked us, restored on unchoke.
      *  -1 means no saved value (not choked, or choked before field existed). */
     private volatile int _preChokeWindowSize = -1;
-    /** Whether the other side has choked us. */
+    /** <p>Whether the other side has choked us. */
     private volatile boolean _isChoked;
-    /** Whether we are choking the other side. */
+    /** <p>Whether we are choking the other side. */
     private volatile boolean _isChoking;
-    /** When we last sent a choke ACK, for persist-timer rate-limiting of re-asserts. */
+    /** <p>When we last sent a choke ACK, for persist-timer rate-limiting of re-asserts. */
     private volatile long _lastChokeAckTime;
-    /** When we last logged the persist-timer auto-unchoke WARN, to rate-limit it
+    /** <p>When we last logged the persist-timer auto-unchoke WARN, to rate-limit it
      *  against a persistently choked peer. 0 = never (resets on unchoke). */
     private volatile long _lastPersistWarnTime;
-    /** Unchoke messages pending. */
+    /** <p>Unchoke messages pending. */
     private final AtomicInteger _unchokesToSend = new AtomicInteger();
-    /** Ack since congestion. */
+    /** <p>Ack since congestion. */
     private final AtomicBoolean _ackSinceCongestion;
-    /** Notify this on connection (or connection failure). */
+    /** <p>Notify this on connection (or connection failure). */
     private final Object _connectLock;
-    /** Locking for _nextSendTime. */
+    /** <p>Locking for _nextSendTime. */
     private final Object _nextSendLock;
-    /** How many messages have been resent and not yet ACKed. */
+    /** <p>How many messages have been resent and not yet ACKed. */
     private final AtomicInteger _activeResends = new AtomicInteger();
     /**
-     * Set when a soft failure triggers an immediate retransmit pass, so the
+     * <p>Set when a soft failure triggers an immediate retransmit pass, so the
      * resend loop can tag those resends as soft (not consuming the hard
      * retransmit budget).  Written on the router callback thread in
      * {@link #scheduleSoftFailureRetransmit}, read and cleared atomically on
@@ -336,7 +336,7 @@ class Connection {
      */
     private final AtomicBoolean _softFailureResendPending = new AtomicBoolean();
     /**
-     * Asks the next send through {@link PacketQueue#enqueue(PacketLocal)} to use
+     * <p>Asks the next send through {@link PacketQueue#enqueue(PacketLocal)} to use
      * {@link net.i2p.client.SendMessageOptions#setFreshConnection(boolean)} and
      * rotate to a different outbound tunnel instead of retrying the same one.
      * Three sites arm it: a soft send failure
@@ -355,7 +355,7 @@ class Connection {
     private final AtomicBoolean _nextSendFreshConnection = new AtomicBoolean();
 
     /**
-     * How many outbound-tunnel rotations this connect has spent. A rotation
+     * <p>How many outbound-tunnel rotations this connect has spent. A rotation
      * costs a fresh tunnel selection from the pool and discards the tunnel a
      * SYN-ACK may be travelling back on, so it is bounded rather than one per
      * resend: measured un-latched, one connect rotated on every resend - 2,186
@@ -369,7 +369,7 @@ class Connection {
     private final AtomicInteger _synRotations = new AtomicInteger();
 
     /**
-     * When this connect spent its most recent outbound-tunnel rotation, or 0
+     * <p>When this connect spent its most recent outbound-tunnel rotation, or 0
      * while it has spent none. The wait gate for the next rotation is measured
      * from here, not from the SYN's age, so a repeat rotation cannot fire on the
      * resend right after the first. Volatile: written on the retransmit timer
@@ -380,7 +380,7 @@ class Connection {
     private volatile long _synRotatedAt;
 
     /**
-     * Count of consecutive retransmit timer firings without ACK progress
+     * <p>Count of consecutive retransmit timer firings without ACK progress
      * (highestAckedThrough unchanged).  Used to detect stalled downloads
      * on slow/lossy paths where soft-failure rotation does not trigger.
      * Reset to 0 only when ackPackets() was called since the last
@@ -392,7 +392,7 @@ class Connection {
      */
     private volatile int _retransmitCount;
     /**
-     * Flag set when ackPackets() recorded forward progress since the
+     * <p>Flag set when ackPackets() recorded forward progress since the
      * last RetransmitEvent.fire.  Used to decide whether to reset
      * _retransmitCount in {@link RetransmitEvent#timeReached}.
      * Written on the receive thread, consumed and reset to false by
@@ -401,7 +401,7 @@ class Connection {
      */
     private volatile boolean _ackProgress;
     /**
-     * Wall-clock time (ms) of the last permitted immediate retransmit scheduled
+     * <p>Wall-clock time (ms) of the last permitted immediate retransmit scheduled
      * from {@link #scheduleSoftFailureRetransmit}.  Gates back-to-back soft
      * failures (e.g. NO_LEASESET while the LeaseSet fetch is in flight) so they
      * defer to the retransmit timer instead of firing a new immediate pass at
@@ -411,7 +411,7 @@ class Connection {
     private volatile long _lastSoftFailRetransmit;
 
     /**
-     * Wall-clock time (ms) of the last outbound-tunnel rotation asked for by
+     * <p>Wall-clock time (ms) of the last outbound-tunnel rotation asked for by
      * {@link #scheduleSoftFailureRetransmit}. Gates the rotation, not the
      * resend: one soft-failure storm asked the router for a fresh tunnel on
      * every permitted pass and moved the pair between two tunnels while a full
@@ -421,53 +421,53 @@ class Connection {
     private volatile long _lastSoftFailRotation;
 
     /**
-     * How many No LeaseSet statuses the router has reported for this connection.
+     * <p>How many No LeaseSet statuses the router has reported for this connection.
      * Counted apart from the soft-failure retransmit pacing because it decides when
      * a connect stops being worth attempting, not when the next resend may run.
      * Written on the router callback thread, read on itself.
      */
     private final AtomicInteger _noLeaseSetStatuses = new AtomicInteger();
-    /** Connection event. */
+    /** <p>Connection event. */
     private final ConEvent _connectionEvent;
-    /** Retransmit event. */
+    /** <p>Retransmit event. */
     private final RetransmitEvent _retransmitEvent;
-    /** Paced event. */
+    /** <p>Paced event. */
     private final PacedPacketEvent _pacedEvent;
     /**
-     * Paced-send queue, lazy like {@link #_outboundPackets}: null until the
+     * <p>Paced-send queue, lazy like {@link #_outboundPackets}: null until the
      * first paced packet, so connections that never pace allocate nothing.
      * All access happens under {@link #_pacedQueueLock}.
      */
     private LinkedList<PacketLocal> _pacedQueue;
-    /** Monitor for {@link #_pacedQueue}. */
+    /** <p>Monitor for {@link #_pacedQueue}. */
     private final Object _pacedQueueLock = new Object();
-    /** Tlp event. */
+    /** <p>Tlp event. */
     private final TLProbeEvent _tlpEvent;
-    /** Ack dup event. */
+    /** <p>Ack dup event. */
     private final AckDupEvent _ackDupEvent;
-    /** Acked list, reusable for ackPackets() — avoids per-call allocation.
+    /** <p>Acked list, reusable for ackPackets() — avoids per-call allocation.
      *  Only accessed from the receive thread, serialized by _dataLock. */
     private final List<PacketLocal> _ackedList;
-    /** Random wait. */
+    /** <p>Random wait. */
     private final int _randomWait;
-    /** Local port. */
+    /** <p>Local port. */
     private final int _localPort;
-    /** Remote port. */
+    /** <p>Remote port. */
     private final int _remotePort;
-    /** Retransmission timer. */
+    /** <p>Retransmission timer. */
     private final SimpleTimer2 _timer;
-    /** Bandwidth estimator. */
+    /** <p>Bandwidth estimator. */
     private final BandwidthEstimator _bwEstimator;
 
     /**
-     * Recompute the per-stream window ceiling at most this often. The ceiling
+     * <p>Recompute the per-stream window ceiling at most this often. The ceiling
      * feathers at the RTT/estimator cadence anyway, so a cached value remains
      * accurate across the several write attempts an eagerly blocked app will
      * issue.
      */
     private static final long BDP_CACHE_MS = 250;
     /**
-     * Headroom (%) applied to the BDP estimate for the per-stream ceiling.
+     * <p>Headroom (%) applied to the BDP estimate for the per-stream ceiling.
      * The Westwood+ sample lags ACK cadence and the 500ms RTT floor
      * under-measures fast paths, so the raw estimate would park the window
      * just under the true pipe; loss — not the ceiling — bounds overshoot.
@@ -475,7 +475,7 @@ class Connection {
      */
     private static final int WINDOW_CEILING_HEADROOM_PCT = 125;
     /**
-     * Last {@link #getWindowCeiling} sample, ceiling and timestamp as ONE
+     * <p>Last {@link #getWindowCeiling} sample, ceiling and timestamp as ONE
      * value: two separate volatiles let a reader pair one writer's ceiling
      * with the other writer's newer (or its own later) timestamp, serving a
      * stale ceiling for another BDP_CACHE_MS or inverting the age check.
@@ -485,19 +485,19 @@ class Connection {
     private volatile WindowCeilingSample _windowCeilingSample;
 
     /**
-     * Record every Nth choke-size stat sample. These fire per packet sent or
+     * <p>Record every Nth choke-size stat sample. These fire per packet sent or
      * released; sampling the aggregate (scaling the value by the period)
      * preserves the display stats with a fraction of the Rate lock traffic.
      */
     private static final int TELEMETRY_SAMPLE_PERIOD = 16;
     /**
-     * Sample counters for the choke-size stats (one per call site).
+     * <p>Sample counters for the choke-size stats (one per call site).
      * Monotonic per connection: the emission test is a threshold on the counter,
      * so a counter that resets can only fire again once it has climbed back to
      * the period.
      */
     private int _chokeSizeBeginCnt;
-    /** Counts completed releases, driving the {@code stream.chokeSizeEnd} sample. */
+    /** <p>Counts completed releases, driving the {@code stream.chokeSizeEnd} sample. */
     private int _chokeSizeEndCnt;
 
     // ---------------------------------------------------------------------
@@ -512,21 +512,21 @@ class Connection {
     // ---------------------------------------------------------------------
 
     /**
-     * Verdict of one floor evaluation.
+     * <p>Verdict of one floor evaluation.
      *
      * @since 0.9.71+
      */
     enum StallState {
-        /** Healthy, or not enough history to judge. */
+        /** <p>Healthy, or not enough history to judge. */
         NONE,
-        /** Bytes arriving, but far below this connection's own baseline. */
+        /** <p>Bytes arriving, but far below this connection's own baseline. */
         THROTTLED,
-        /** No bytes at all for longer than the grace period. */
+        /** <p>No bytes at all for longer than the grace period. */
         STALLED
     }
 
     /**
-     * Consecutive sub-floor windows tolerated before the baseline is
+     * <p>Consecutive sub-floor windows tolerated before the baseline is
      * re-established from the observed rate. Without this the baseline would
      * hold a stale high-water mark forever; with a plain EWMA it would instead
      * decay toward the degraded rate within a few windows and silently excuse
@@ -538,14 +538,14 @@ class Connection {
     private static final int FLOOR_REBASE_WINDOWS = 10;
 
     /**
-     * Rolling goodput sample window.
+     * <p>Rolling goodput sample window.
      *
      * @since 0.9.71+
      */
     private static final long FLOOR_SAMPLE_MS = 10000;
 
     /**
-     * Samples required before the floor arms. A connection that starts slow
+     * <p>Samples required before the floor arms. A connection that starts slow
      * must never be judged against a baseline built from its own slow start,
      * which is the failure mode that would leave this detector permanently
      * inert on exactly the cold-pool case it exists to catch.
@@ -554,20 +554,20 @@ class Connection {
     private static final int FLOOR_MIN_SAMPLES = 3;
 
     /**
-     * Fraction of the baseline below which the link counts as throttled.
+     * <p>Fraction of the baseline below which the link counts as throttled.
      * @since 0.9.71+
      */
     private static final double FLOOR_RATIO = 0.35;
 
     /**
-     * Absolute floor in bytes/sec, capping the proportional floor so a very
+     * <p>Absolute floor in bytes/sec, capping the proportional floor so a very
      * small baseline is not held to a bar it can never clear.
      * @since 0.9.71+
      */
     private static final double FLOOR_ABSOLUTE_BPS = 8192;
 
     /**
-     * Grace with no bytes at all before reporting a hard stall. Generous
+     * <p>Grace with no bytes at all before reporting a hard stall. Generous
      * relative to {@link #FLOOR_SAMPLE_MS} so a single quiet window does not
      * trip it. Package-visible so the head-of-line deadline test can pin that it
      * comes after this grace period.
@@ -576,7 +576,7 @@ class Connection {
     static final long STALL_GRACE_MS = 30000;
 
     /**
-     * Congestion window, in messages, at or below which a connection counts as
+     * <p>Congestion window, in messages, at or below which a connection counts as
      * pinned at the floor rather than merely slow.
      * <p>The graduated loss cut floors the window at 4 messages so repeated RTO
      * events cannot collapse it below a usable minimum, so a window that stays
@@ -590,7 +590,7 @@ class Connection {
     static final int PINNED_WINDOW_CEILING_MSGS = 8;
 
     /**
-     * How long the window must stay at or below {@link #PINNED_WINDOW_CEILING_MSGS}
+     * <p>How long the window must stay at or below {@link #PINNED_WINDOW_CEILING_MSGS}
      * before it is reported, in ms.
      * <p>Two minutes: at eight messages that is room for several round trips of
      * growth, so a pin that survives it is not one transient cut.
@@ -600,14 +600,14 @@ class Connection {
     static final long PINNED_WINDOW_MS = 2 * 60 * 1000;
 
     /**
-     * Weight of a new goodput sample in the baseline EWMA, scaled by 100.
+     * <p>Weight of a new goodput sample in the baseline EWMA, scaled by 100.
      *
      * @since 0.9.71+
      */
     private static final int FLOOR_EWMA_PERCENT = 30;
 
     /**
-     * EWMA of achieved goodput in bytes/sec, 0 until the floor arms.
+     * <p>EWMA of achieved goodput in bytes/sec, 0 until the floor arms.
      * <p>
      * Volatile: written on the ACK path and read by {@link FloorCheckEvent} on the
      * timer thread. A non-volatile double is not required to be read atomically,
@@ -618,14 +618,14 @@ class Connection {
     private volatile double _floorBaselineBps;
 
     /**
-     * Completed goodput samples backing {@link #_floorBaselineBps}.
+     * <p>Completed goodput samples backing {@link #_floorBaselineBps}.
      * Volatile for the same cross-thread reason.
      * @since 0.9.71+
      */
     private volatile int _floorSamples;
 
     /**
-     * Whether the periodic floor check has been armed for this connection.
+     * <p>Whether the periodic floor check has been armed for this connection.
      * Set once, on the first acknowledged progress, so the timer is not
      * re-scheduled by every ACK batch afterwards.
      * @since 0.9.72+
@@ -633,7 +633,7 @@ class Connection {
     private volatile boolean _floorCheckArmed;
 
     /**
-     * Bytes counted toward the sample open at {@link #_floorSampleStart}.
+     * <p>Bytes counted toward the sample open at {@link #_floorSampleStart}.
      * <p>Only the ACK path touches this pair: {@code ackPackets()} calls
      * {@link #noteProgress(int, int)}, and that is the only reader and writer of
      * either field, so the pair is consistent by thread confinement rather than
@@ -648,14 +648,14 @@ class Connection {
     private volatile long _floorSampleBytes;
 
     /**
-     * Clock value at which the current goodput sample opened, written and read
+     * <p>Clock value at which the current goodput sample opened, written and read
      * only by the ACK path, for the reason given on {@link #_floorSampleBytes}.
      * @since 0.9.71+
      */
     private volatile long _floorSampleStart;
 
     /**
-     * When the congestion window last sat above {@link #PINNED_WINDOW_CEILING_MSGS},
+     * <p>When the congestion window last sat above {@link #PINNED_WINDOW_CEILING_MSGS},
      * or 0 while it is above it. Volatile: written on the ACK path, read by the
      * floor-check timer and the stat page.
      *
@@ -664,7 +664,7 @@ class Connection {
     private volatile long _windowPinnedSince;
 
     /**
-     * Whether the current pin has been reported, so a connection pinned for an
+     * <p>Whether the current pin has been reported, so a connection pinned for an
      * hour reports once instead of every sample. Cleared when the window
      * recovers, so a later pin is reported again.
      *
@@ -673,7 +673,7 @@ class Connection {
     private volatile boolean _windowPinnedReported;
 
     /**
-     * Clock value of the most recent observed progress, for stall detection.
+     * <p>Clock value of the most recent observed progress, for stall detection.
      * Volatile: the ACK path advances it and the timer thread reads it to decide
      * whether the connection has gone quiet.
      * @since 0.9.71+
@@ -681,7 +681,7 @@ class Connection {
     private volatile long _lastProgressAt;
 
     /**
-     * Consecutive sample windows that fell below the floor. Reset by any
+     * <p>Consecutive sample windows that fell below the floor. Reset by any
      * at-or-above-floor window. Written and read only inside
      * {@link #evaluateFloor(long, double)}, on the ACK path, so like the sample
      * pair it needs no cross-thread visibility today - unlike
@@ -692,7 +692,7 @@ class Connection {
     private volatile int _floorBelowCount;
 
     /**
-     * Periodic floor evaluation. Armed only once a baseline exists, so a
+     * <p>Periodic floor evaluation. Armed only once a baseline exists, so a
      * connection that never transfers data does not pay for a timer, and it is
      * what makes a hard stall observable at all: the ACK path can only evaluate
      * the floor when bytes are being acknowledged, so a connection that has
@@ -702,7 +702,7 @@ class Connection {
     private final FloorCheckEvent _floorCheckEvent;
 
     /**
-     * Last reported verdict, so the caller can log a rising edge only. Volatile:
+     * <p>Last reported verdict, so the caller can log a rising edge only. Volatile:
      * both the ACK path and {@link FloorCheckEvent} report verdicts, and each has
      * to see the other's to avoid logging the same edge twice.
      * @since 0.9.71+
@@ -710,7 +710,7 @@ class Connection {
     private volatile StallState _lastStallState = StallState.NONE;
 
     /**
-     * CAS updater for {@link #_lastStallState} so the edge check and the
+     * <p>CAS updater for {@link #_lastStallState} so the edge check and the
      * update are one atomic step — a plain read-compare-write let the ACK
      * path and FloorCheckEvent both see the old verdict and each emit the
      * same rising edge (double stat, double WARN, double rotation mark).
@@ -719,19 +719,19 @@ class Connection {
         AtomicReferenceFieldUpdater.newUpdater(Connection.class, StallState.class, "_lastStallState");
 
 
-    /** Lifetime bytes sent, for stats. */
+    /** <p>Lifetime bytes sent, for stats. */
     private final AtomicLong _lifetimeBytesSent = new AtomicLong();
-    /** Lifetime bytes received, for stats. */
+    /** <p>Lifetime bytes received, for stats. */
     private final AtomicLong _lifetimeBytesReceived = new AtomicLong();
-    /** Lifetime duplicate messages sent, for stats. */
+    /** <p>Lifetime duplicate messages sent, for stats. */
     private final AtomicLong _lifetimeDupMessageSent = new AtomicLong();
-    /** Lifetime duplicate messages received, for stats. */
+    /** <p>Lifetime duplicate messages received, for stats. */
     private final AtomicLong _lifetimeDupMessageReceived = new AtomicLong();
-    /** Lifetime duplicate bytes sent, for stats. */
+    /** <p>Lifetime duplicate bytes sent, for stats. */
     private final AtomicLong _lifetimeDupBytesSent = new AtomicLong();
 
     /**
-     * The {@code i2p.streaming.maxResendDelay} config property in ms, as an
+     * <p>The {@code i2p.streaming.maxResendDelay} config property in ms, as an
      * operator set it.
      * <p>This is <em>not</em> the ceiling the streaming stack clamps a computed RTO
      * to: the Tuner writes that one every few minutes and it lives in
@@ -745,7 +745,7 @@ class Connection {
         return I2PAppContext.getGlobalContext().getProperty("i2p.streaming.maxResendDelay", 20*1000);
     }
     /**
-     * Default resend delay ({@code i2p.streaming.minResendDelay}) in ms.
+     * <p>Default resend delay ({@code i2p.streaming.minResendDelay}) in ms.
      * @return the router-wide resend delay floor in ms
      * @since 0.9.70+
      */
@@ -753,6 +753,7 @@ class Connection {
         return I2PAppContext.getGlobalContext().getProperty("i2p.streaming.minResendDelay", 100);
     }
     /**
+     * <p>
      * Idle time after which an established connection is dropped ({@code i2p.streaming.disconnectTimeout}) in ms.
      * @return the disconnect timeout in ms
      * @since 0.9.70+
@@ -761,7 +762,7 @@ class Connection {
         return I2PAppContext.getGlobalContext().getProperty("i2p.streaming.disconnectTimeout", 2*60*1000);
     }
     /**
-     * Default <em>base</em> connect timeout in milliseconds (30 seconds), the
+     * <p>Default <em>base</em> connect timeout in milliseconds (30 seconds), the
      * value used for an outbound connect that has none configured.  It is not
      * the effective connect window: that is this value (plus the connect delay
      * on the delayed-SYN path) scaled by {@link #getConnectTimeoutMultiplier}
@@ -769,7 +770,7 @@ class Connection {
      */
     public static final int DEFAULT_CONNECT_TIMEOUT = 30*1000;
     /**
-     * Router-wide absolute cap on the effective connect window, in
+     * <p>Router-wide absolute cap on the effective connect window, in
      * milliseconds.  Defaults to 75 seconds; an operator may raise or lower it
      * with {@link I2PSocketOptions#PROP_MAX_CONNECT_TIMEOUT}, and a
      * per-connection override (ConnectionOptions#setMaxConnectTimeout()) wins
@@ -781,7 +782,7 @@ class Connection {
         return I2PAppContext.getGlobalContext().getProperty(I2PSocketOptions.PROP_MAX_CONNECT_TIMEOUT, 75*1000);
     }
     /**
-     * Absolute cap on this connection's connect window, in milliseconds.
+     * <p>Absolute cap on this connection's connect window, in milliseconds.
      * Uses the per-connection override (ConnectionOptions#getMaxConnectTimeout())
      * when set, otherwise the router-wide {@code i2p.streaming.maxConnectTimeout}.
      * @return the cap in ms, never negative
@@ -793,7 +794,7 @@ class Connection {
     }
 
     /**
-     * Connect timeout multiplier (50-200, 100=1.0x), set by the Tuner based on
+     * <p>Connect timeout multiplier (50-200, 100=1.0x), set by the Tuner based on
      * observed RTT. Scales each client's desired timeout so fast networks fail
      * fast and slow networks get enough time. Applied in waitForConnect().
      * @since 0.9.70+
@@ -801,7 +802,7 @@ class Connection {
     private static volatile int connectTimeoutMultiplier = 100;
 
     /**
-     * Set the connect timeout multiplier, clamped to [30, 200] percent.
+     * <p>Set the connect timeout multiplier, clamped to [30, 200] percent.
      * @param pct the multiplier percentage (100 = no scaling)
      * @since 0.9.70+
      */
@@ -810,7 +811,7 @@ class Connection {
     }
 
     /**
-     * Current Tuner-scaled connect timeout percentage.
+     * <p>Current Tuner-scaled connect timeout percentage.
      * @return the connect timeout multiplier percentage (100 = no scaling)
      * @since 0.9.70+
      */
@@ -819,7 +820,7 @@ class Connection {
     }
 
     /**
-     * Compute the effective connect timeout (ms) an outbound connect will wait, as used
+     * <p>Compute the effective connect timeout (ms) an outbound connect will wait, as used
      * by both {@link #waitForConnect(int)} and the SYN give-up budget in
      * {@link #getMaxSynSends}.
      * <p>Scales the desired base window ({@code connectDelay + connectTimeout}, or just
@@ -864,7 +865,7 @@ class Connection {
     }
 
     /**
-     * Default window size cap used when no per-connection or global override is set.
+     * <p>Default window size cap used when no per-connection or global override is set.
      * This global is the guaranteed floor of the per-stream ceiling
      * ({@link #getWindowCeiling}), which the Tuner adjusts based on observed
      * RTT, bandwidth, loss, and memory pressure — every stream ramps at least
@@ -880,7 +881,7 @@ class Connection {
     public static final int MAX_WINDOW_SIZE_DEFAULT = SystemVersion.isSlow() ? 512 : 1024;
 
     /**
-     * Absolute ceiling on in-flight packets regardless of BDP estimate.
+     * <p>Absolute ceiling on in-flight packets regardless of BDP estimate.
      * Prevents runaway window growth from estimator noise or bugs.
      * Set to accommodate high-BDP paths (e.g. 50Mbps @ 1s RTT ~ 6250 packets @ 1KB).
      * Raised from 4096 to 8192 for high-throughput bulk transfers.
@@ -888,7 +889,7 @@ class Connection {
     public static final int ABSOLUTE_MAX_WINDOW = 8192;
 
     /**
-     * Lowest ceiling floor the Tuner may park on every stream, in packets.
+     * <p>Lowest ceiling floor the Tuner may park on every stream, in packets.
      * <p>A measured live router ran 89 KB/s at a 1.5s streaming RTT - a bandwidth-
      * delay product of 8 packets - and streams still reached a 629-packet window,
      * so 10 MB sat unacknowledged in tunnel queues that drain in tens of seconds.
@@ -901,19 +902,19 @@ class Connection {
     static final int MIN_GLOBAL_MAX_WINDOW = 64;
 
     /**
-     * Window ceiling floor shared by every stream, in messages; the per-stream
+     * <p>Window ceiling floor shared by every stream, in messages; the per-stream
      * ceiling builds up from this before any BDP term.
      * @since 0.9.70+ mutable for adaptive tuning via Tuner
      */
     private static volatile int maxWindowSize = MAX_WINDOW_SIZE_DEFAULT;
     /**
-     * Ceiling floor every stream ramps at least to, whatever its own BDP says.
+     * <p>Ceiling floor every stream ramps at least to, whatever its own BDP says.
      * @return the Tuner-managed global window ceiling, in messages
      * @since 0.9.70+
      */
     public static int getGlobalMaxWindowSize() { return maxWindowSize; }
     /**
-     * Raise or lower the ceiling floor shared by every stream.
+     * <p>Raise or lower the ceiling floor shared by every stream.
      * <p>The floor of the band is {@value #MIN_GLOBAL_MAX_WINDOW} packets, not 128:
      * a measured live router put its path at 89 KB/s with a 1.5s RTT, a bandwidth-
      * delay product of 8 packets, and the smallest ceiling the old band allowed was
@@ -940,21 +941,21 @@ class Connection {
         }
     }
 
-    /** Number of remaining unchoke assertions to send. */
+    /** <p>Number of remaining unchoke assertions to send. */
     private static final int UNCHOKES_TO_SEND = 8;
-    /** Multiplier for the Westwood BDP estimate used to calculate the new slow start threshold. */
+    /** <p>Multiplier for the Westwood BDP estimate used to calculate the new slow start threshold. */
     private static final int SSTHR_BW_FACTOR = 2;
-    /** Minimum slow start threshold after fast retransmit. */
+    /** <p>Minimum slow start threshold after fast retransmit. */
     private static final int MIN_SSTHR_FAST_RETX = 16;
     /**
-     * Minimum RTT (ms) used when deriving the bandwidth slow-start threshold anchor.
+     * <p>Minimum RTT (ms) used when deriving the bandwidth slow-start threshold anchor.
      * A raw sub-second min-RTT would shrink the anchor toward the degenerate 16-packet
      * floor after the first loss event, locking a healthy pipe at ~10KB/s.
      */
     static final int SS_THRESH_BW_ANCHOR_MIN_RTT = 1000;
 
     /**
-     * The longest min-RTT believed to be a measurement. Anything at or above it is
+     * <p>The longest min-RTT believed to be a measurement. Anything at or above it is
      * treated as the never-measured sentinel rather than a reading: a real minimum
      * round trip inside the network is seconds at the very most, and the sentinel is
      * 24 days. Without the distinction the bandwidth anchor is computed against the
@@ -965,7 +966,7 @@ class Connection {
     static final int MAX_PLAUSIBLE_MIN_RTT_MS = 60_000;
 
     /**
-     * Give up resending an unacked SYN after this many sends.
+     * <p>Give up resending an unacked SYN after this many sends.
      * SYN retransmission uses a fixed RTO interval (no backoff — there is no
      * congestion to manage before the connection is established), so the total
      * SYN budget equals maxSynResends * interval.  The interval is the
@@ -986,7 +987,7 @@ class Connection {
     private static volatile int maxSynResends = 12;
 
     /**
-     * Minimum connect window (ms) after Tuner-multiplier scaling, so a fast network
+     * <p>Minimum connect window (ms) after Tuner-multiplier scaling, so a fast network
      * never cuts a handshake below a full SYN retransmit cycle.
      * <p>16s, the {@link #SYN_HANDSHAKE_PATIENCE_MS} both ends of a handshake commit
      * to. The SYN-phase wall-clock budget is capped at the connect window, so a
@@ -1000,12 +1001,12 @@ class Connection {
      */
     static final long CONNECT_TIMEOUT_FLOOR_MS = 16*1000;
 
-    /** Accurate error set when an outbound SYN is never acknowledged within its retransmit budget.
+    /** <p>Accurate error set when an outbound SYN is never acknowledged within its retransmit budget.
      *  @since 0.9.71+ */
     static final String ERR_SYN_NOT_ACKNOWLEDGED = "Connection timed out: SYN not acknowledged";
 
     /**
-     * Accurate error set when the router reported, repeatedly, that it has no
+     * <p>Accurate error set when the router reported, repeatedly, that it has no
      * LeaseSet for the destination: nothing was ever put on the wire for the peer
      * to acknowledge, so reporting a SYN timeout blames the peer for this router's
      * missing routing information.
@@ -1015,7 +1016,7 @@ class Connection {
     static final String ERR_NO_LEASESET = "Connection failed: No LeaseSet for destination";
 
     /**
-     * How many No LeaseSet reports a connection that has never been acknowledged
+     * <p>How many No LeaseSet reports a connection that has never been acknowledged
      * tolerates before the connect is abandoned. Enough for the router to run a
      * LeaseSet search and hold the send through it, and no more: 56% of the failed
      * connects in one 62-minute window were this status repeating, at 9.4 SYNs and
@@ -1025,20 +1026,20 @@ class Connection {
      */
     static final int NO_LEASESET_STATUS_LIMIT = 3;
 
-    /** Accurate error set when an established data packet exceeds its retransmit limit.
+    /** <p>Accurate error set when an established data packet exceeds its retransmit limit.
      *  @since 0.9.71+ */
     static final String ERR_RETRANSMIT_LIMIT = "Connection failed: Retransmission limit reached";
 
-    /** Accurate error set when the remote closes an outbound connection before it was established.
+    /** <p>Accurate error set when the remote closes an outbound connection before it was established.
      *  @since 0.9.71+ */
     static final String ERR_CONNECTION_REFUSED = "Connection failed: Closed by remote before establishment";
 
-    /** Accurate error reported by {@link #waitForConnect(int)} on its own timeout.
+    /** <p>Accurate error reported by {@link #waitForConnect(int)} on its own timeout.
      *  @since 0.9.71+ */
     static final String ERR_CONNECTION_TIMED_OUT = "Connection timed out";
 
     /**
-     * Minimum SYN retransmit interval (ms) ever used once positive RTT evidence for
+     * <p>Minimum SYN retransmit interval (ms) ever used once positive RTT evidence for
      * the path exists.  Keeps a fresh SYN from re-firing faster than the fabric can
      * plausibly round-trip even on a very fast tunnel, avoiding a retransmit storm on
      * a peer that is merely slow to complete the handshake.
@@ -1046,7 +1047,7 @@ class Connection {
     static final int SYN_RTO_MIN = 750;
 
     /**
-     * How often one connection may ask the router for a fresh outbound tunnel
+     * <p>How often one connection may ask the router for a fresh outbound tunnel
      * after a soft failure.
      * <p>The router holds a source-destination pair on the tunnel it has just
      * moved to for 5s before it will switch again
@@ -1062,7 +1063,7 @@ class Connection {
     static final long SOFT_ROTATION_SPACING_MS = 10 * 1000L;
 
     /**
-     * Headroom factor applied to a measured path RTT to derive the SYN retransmit
+     * <p>Headroom factor applied to a measured path RTT to derive the SYN retransmit
      * interval.  A single RTT sample is a lower bound on the true round-trip under a
      * congested tunnel, so scale it up (as a percentage, e.g. 150 = 1.5x) to give the
      * SYN and its ACK room to complete without a spurious retransmit.
@@ -1070,7 +1071,7 @@ class Connection {
     private static final int SYN_RTO_HEADROOM_PCT = 150;
 
     /**
-     * Ceiling on the SYN retransmit spacing (ms) for a handshake with no RTT
+     * <p>Ceiling on the SYN retransmit spacing (ms) for a handshake with no RTT
      * evidence, however long its caller's window is.
      * <p>The spacing on an unmeasured path is sized from the connect window so the
      * configured probes fit inside it, and the SYN-phase wall-clock budget is
@@ -1098,7 +1099,7 @@ class Connection {
     static final int SYN_RTO_NO_EVIDENCE_MAX = 2000;
 
     /**
-     * Whether this connection has unacknowledged data it could be stuck behind.
+     * <p>Whether this connection has unacknowledged data it could be stuck behind.
      * <p>Read without {@link #_outboundPacketsLock}: the verdict is evaluated from a
      * timer as well as from the ACK path, and taking the send lock from the timer
      * invites the established ordering problem with the bandwidth estimator. The
@@ -1112,7 +1113,7 @@ class Connection {
     }
 
     /**
-     * Decide whether the retransmit timer has gone long enough without forward ACK
+     * <p>Decide whether the retransmit timer has gone long enough without forward ACK
      * progress to call it a stall.
      * <p>Time, not a count of firings. RTO doubles on every firing for an established
      * connection, so "two firings" is about three seconds early in a connection's life
@@ -1140,7 +1141,7 @@ class Connection {
     }
 
     /**
-     * Whether this firing should produce a stall warning, given the latch state.
+     * <p>Whether this firing should produce a stall warning, given the latch state.
      * <p>The stall condition holds for as long as the path is stuck and the timer
      * keeps firing, so an unconditional warning emits once per RTO tick. That produced
      * over 90,000 identical lines in under an hour here, which is worse than no report
@@ -1157,7 +1158,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: does this stalled stream get another outbound tunnel?
+     * <p>Pure decision: does this stalled stream get another outbound tunnel?
      * <p>The stall condition holds on every firing once the threshold is crossed,
      * but the rotation used to be armed only on the rising edge because it shared
      * its gate with the once-per-episode warning - so a log-volume rule decided how
@@ -1184,7 +1185,7 @@ class Connection {
     }
 
     /**
-     * Delay before the next retransmit-timer fire.
+     * <p>Delay before the next retransmit-timer fire.
      * <p>An overdue head-of-line packet is worth exactly one immediate attempt.
      * Before this, every subsequent ACK re-armed the timer with {@code schedule(0)},
      * so on a stalled connection each arriving ACK enqueued another immediate run.
@@ -1218,7 +1219,7 @@ class Connection {
     }
 
     /**
-     * Compute the inter-SYN retransmit interval for an outbound connection, evidence-gated
+     * <p>Compute the inter-SYN retransmit interval for an outbound connection, evidence-gated
      * and RTT-aware.
      * <p>SYN retransmission uses a fixed interval (no backoff — there is no congestion to
      * manage before the connection is established), so the total SYN budget is {@code
@@ -1259,7 +1260,7 @@ class Connection {
     }
 
     /**
-     * Compute the effective number of SYN sends before this connection gives up, used by
+     * <p>Compute the effective number of SYN sends before this connection gives up, used by
      * {@link #getMaxSynSends} on each give-up decision.
      * <p>The total SYN budget is {@code sends * synIntervalMs} (fixed interval, no backoff).
      * With RTT evidence the interval can collapse toward {@link #SYN_RTO_MIN} (750ms), so a
@@ -1287,7 +1288,7 @@ class Connection {
     }
 
     /**
-     * How long one handshake attempt is worth keeping alive at both ends of it:
+     * <p>How long one handshake attempt is worth keeping alive at both ends of it:
      * as a client, how long we keep retransmitting a SYN before giving up on the
      * attempt; as a server, how long we keep answering a peer's retransmitted
      * SYN before closing the half-open connection.
@@ -1307,7 +1308,7 @@ class Connection {
     static final long SYN_HANDSHAKE_PATIENCE_MS = 16_000;
 
     /**
-     * Floor for the SYN-phase wall-clock budget (ms), used when the path's own
+     * <p>Floor for the SYN-phase wall-clock budget (ms), used when the path's own
      * evidence would allow a shorter one.
      * <p>16s, the {@link #SYN_HANDSHAKE_PATIENCE_MS} both ends commit to, and
      * still capped by the caller's connect window. It was 8s, half the horizon a
@@ -1328,7 +1329,7 @@ class Connection {
     static final long SYN_PHASE_BUDGET_MIN_MS = SYN_HANDSHAKE_PATIENCE_MS;
 
     /**
-     * SYN sends the wall-clock budget must cover, so the phase never ends before
+     * <p>SYN sends the wall-clock budget must cover, so the phase never ends before
      * the last probe it sent could have been answered.
      * <p>Eight, not four. Measured on a live router on 2026-11-24, the outbound
      * give-ups were concentrated at exactly four sends — 16 of them, at ages of
@@ -1350,7 +1351,7 @@ class Connection {
     static final int SYN_PHASE_BUDGET_MIN_PROBES = 8;
 
     /**
-     * Wall-clock budget (ms) for the unacknowledged-SYN phase of a handshake.
+     * <p>Wall-clock budget (ms) for the unacknowledged-SYN phase of a handshake.
      * <p>{@link #computeSynResendBudget} deliberately scales the send count so the
      * retransmits cover the whole connect window, which is right for a peer that is
      * slow but alive. It is wrong for a path that is dropping the SYN-ACK: measured
@@ -1403,7 +1404,7 @@ class Connection {
     }
 
     /**
-     * Minimum SYNs that must have reached the tunnel fabric before the wall-clock
+     * <p>Minimum SYNs that must have reached the tunnel fabric before the wall-clock
      * budget may end the handshake.
      * <p>The send-count bound discounts router-side soft failures
      * ({@link #synGiveUpBudgetExceeded(int, int, int)}): a SYN the router never
@@ -1417,7 +1418,7 @@ class Connection {
     static final int SYN_PHASE_MIN_FABRIC_SENDS = 1;
 
     /**
-     * RTT multiplier for {@link #computeSynPhaseBudgetMs}, in percent, so 1000 is
+     * <p>RTT multiplier for {@link #computeSynPhaseBudgetMs}, in percent, so 1000 is
      * ten round trips. A healthy handshake needs one round trip; ten covers the
      * retransmit ladder of a path that is losing single packets without letting a
      * path that is losing everything run for the whole connect window.
@@ -1427,7 +1428,7 @@ class Connection {
     static final int SYN_PHASE_BUDGET_RTT_PCT = 1000;
 
     /**
-     * Pure decision: has the unacknowledged-SYN phase spent its wall-clock budget?
+     * <p>Pure decision: has the unacknowledged-SYN phase spent its wall-clock budget?
      *
      * @param elapsedMs the SYN phase's age so far (ms), from
      *                  {@link #synPhaseAgeMs(long, long)}
@@ -1442,7 +1443,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: has the unacknowledged-SYN phase spent its wall-clock budget,
+     * <p>Pure decision: has the unacknowledged-SYN phase spent its wall-clock budget,
      * and did the peer actually get a SYN to answer?
      * <p>The two bounds in the give-up branch discount router-side soft failures
      * differently, and this overload makes them agree: a phase in which every send
@@ -1467,7 +1468,7 @@ class Connection {
     }
 
     /**
-     * Age of the SYN phase (ms), measured from when the SYN packet was created.
+     * <p>Age of the SYN phase (ms), measured from when the SYN packet was created.
      * <p>Not the connection's lifetime. A connect is constructed before it has a
      * route, a LeaseSet, or the first SYN: {@link
      * ConnectionOptions#getConnectDelay()} delays the SYN send via
@@ -1492,7 +1493,7 @@ class Connection {
     }
 
     /**
-     * Minimum spacing (ms) between SYN-ACK re-sends to an existing connection in
+     * <p>Minimum spacing (ms) between SYN-ACK re-sends to an existing connection in
      * response to retransmitted SYNs.
      * <p>This is the <em>floor</em>: the live spacing used by
      * {@link #shouldResendSynAck(long)} is the connection's own
@@ -1510,7 +1511,7 @@ class Connection {
     static final long SYN_ACK_RESEND_MIN_SPACING_MS = 2000;
 
     /**
-     * Maximum number of SYN-ACK re-sends to an existing connection in response to
+     * <p>Maximum number of SYN-ACK re-sends to an existing connection in response to
      * retransmitted SYNs, per connection lifetime.
      * <p>Used when no connection window is configured (connect timeout absent).
      * The live cap is {@link #computeSynAckResendCap(long, long)}, derived from the
@@ -1523,7 +1524,7 @@ class Connection {
     static final int SYN_ACK_RESEND_MAX = Integer.MAX_VALUE;
 
     /**
-     * Compute the per-connection SYN-ACK re-send cap: the number of retransmitted
+     * <p>Compute the per-connection SYN-ACK re-send cap: the number of retransmitted
      * SYNs the client can fit within its effective connect window, given the
      * inter-SYN interval in use.  Answering past this point is wasted work — by
      * then the client has given up on the handshake — so the cap hard-bounds
@@ -1554,7 +1555,7 @@ class Connection {
     }
 
     /**
-     * Decide whether to re-send a SYN-ACK for an existing connection in response to
+     * <p>Decide whether to re-send a SYN-ACK for an existing connection in response to
      * a retransmitted SYN.
      * <p>Bound is applied <em>before</em> the SYN-ACK is minted so a throttled
      * retransmit costs nothing (no packet object, no signature, no enqueue).  The
@@ -1590,7 +1591,7 @@ class Connection {
     }
 
     /**
-     * Whether this connection should re-send a SYN-ACK for a retransmitted SYN
+     * <p>Whether this connection should re-send a SYN-ACK for a retransmitted SYN
      * right now, given its own send history.  Pure delegate over
      * {@link #shouldResendSynAck(long, int, long, long, int)} using the
      * RTT-aware spacing this connection actually arms, so the heuristic is
@@ -1607,7 +1608,7 @@ class Connection {
     }
 
     /**
-     * Record that a SYN-ACK was sent for this connection at {@code now} (initial
+     * <p>Record that a SYN-ACK was sent for this connection at {@code now} (initial
      * re-send from {@code ConnectionHandler#resendSynAck} only. The initial
      * handshake SYN-ACK is a normal outbound packet and is not counted here).  This
      * snapshot advances the throttle window so subsequent retransmitted SYNs are
@@ -1622,7 +1623,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: has a hosted handshake run out of both answers and evidence?
+     * <p>Pure decision: has a hosted handshake run out of both answers and evidence?
      * <p>{@link #shouldResendSynAck(long, int, long, long, int)} answers no for two
      * different reasons — the re-send spacing has not elapsed, or the re-send cap is
      * spent — and only the second one can end a handshake. A peer that retransmits
@@ -1658,7 +1659,7 @@ class Connection {
     }
 
     /**
-     * Whether this hosted connection's handshake is over: the SYN-ACK re-send cap
+     * <p>Whether this hosted connection's handshake is over: the SYN-ACK re-send cap
      * derived from its own connect window is spent, and the peer has sent nothing
      * but SYNs for that whole window. Pure delegate over
      * {@link #handshakeAbandoned(int, long, long, long, long)} using the same spacing
@@ -1680,7 +1681,7 @@ class Connection {
     }
 
     /**
-     * How many SYN-ACK re-sends this connection has performed, so the abandoned
+     * <p>How many SYN-ACK re-sends this connection has performed, so the abandoned
      * handshake can be logged with the budget it ran out of.
      *
      * @return the re-send count, 0 if the SYN-ACK has never been re-sent
@@ -1691,7 +1692,7 @@ class Connection {
     }
 
     /**
-     * Whether the "re-sending SYN-ACK" WARN has already been logged for this
+     * <p>Whether the "re-sending SYN-ACK" WARN has already been logged for this
      * connection, and mark it logged on first check.  Prevents a retransmit storm
      * against a single stuck connection from flooding the log with identical WARN
      * lines (observed as ~15% of log volume during the tracker-tunnel storm); the
@@ -1708,39 +1709,39 @@ class Connection {
     }
 
     /**
-     * Maximum number of packets to retransmit when the timer hits.
+     * <p>Maximum number of packets to retransmit when the timer hits.
      * Default 32 allows faster loss recovery on wide windows (256-packet window
      * backlog clears in 4 rounds instead of 8).
      * @since 0.9.70+
      */
     private static volatile int maxRetransmissions = 32;
     /**
-     * Maximum packets to retransmit per timer fire.
+     * <p>Maximum packets to retransmit per timer fire.
      * @return the resend batch size cap
      * @since 0.9.70+
      */
     public static int getMaxRetransmissionsStatic() { return maxRetransmissions; }
     /**
-     * Resend batch size cap, clamped to [8, 128] packets.
+     * <p>Resend batch size cap, clamped to [8, 128] packets.
      * @param val the resend batch size cap in packets
      * @since 0.9.70+
      */
     public static void setMaxRetransmissions(int val) { maxRetransmissions = Math.max(8, Math.min(128, val)); }
     /**
-     * Configured give-up count for an unacknowledged SYN.
+     * <p>Configured give-up count for an unacknowledged SYN.
      * @return the SYN give-up count before {@link #getMaxSynSends} scaling
      * @since 0.9.70+
      */
     public static int getMaxSynResendsStatic() { return maxSynResends; }
     /**
-     * Configured SYN give-up count, clamped to [3, 16].
+     * <p>Configured SYN give-up count, clamped to [3, 16].
      * @param val the SYN give-up count
      * @since 0.9.70+
      */
     public static void setMaxSynResends(int val) { maxSynResends = Math.max(3, Math.min(16, val)); }
 
     /**
-     * Set the flag so the next send through PacketQueue uses a fresh
+     * <p>Set the flag so the next send through PacketQueue uses a fresh
      * connection, rotating to a different outbound tunnel when the
      * current one has stalled. Cleared on first use.
      * @since 0.9.71+
@@ -1748,7 +1749,7 @@ class Connection {
     synchronized void setNextSendFreshConnection() { _nextSendFreshConnection.set(true); }
 
     /**
-     * Claim one of this connect's outbound-tunnel rotations, if its allowance
+     * <p>Claim one of this connect's outbound-tunnel rotations, if its allowance
      * has any left.
      * <p>A rotation is not free: it discards the tunnel a SYN-ACK may be
      * travelling back on and asks the pool for a fresh selection, which on a
@@ -1775,7 +1776,7 @@ class Connection {
     }
 
     /**
-     * How much of the SYN-phase budget is left for a rotated tunnel to build, be
+     * <p>How much of the SYN-phase budget is left for a rotated tunnel to build, be
      * selected and shake hands in.
      * <p>A rotation asks the pool for a fresh outbound tunnel. If the pool has a
      * spare, that is instant; if it does not, the rotation starts a build that
@@ -1800,7 +1801,7 @@ class Connection {
     }
 
     /**
-     * Count the last outbound-tunnel rotation this handshake spent as what it was
+     * <p>Count the last outbound-tunnel rotation this handshake spent as what it was
      * spent for, once its synchronize packet is acknowledged, and clear the
      * tracker so a connection reports at most once. The acknowledgement is the
      * peer's SYN-ACK on a connection we opened, or its ACK of our SYN-ACK on one
@@ -1821,7 +1822,7 @@ class Connection {
         _context.statManager().addRateData("stream.synRotationOpened", elapsed);
     }
     /**
-     * Returns true if the next send should use a fresh connection
+     * <p>Returns true if the next send should use a fresh connection
      * (tunnel rotation). Cleared on read so only the first send
      * in a soft-failure pass triggers rotation.
      * @return true if the next send should rotate to a fresh connection
@@ -1829,13 +1830,13 @@ class Connection {
      */
     synchronized boolean isNextSendFreshConnection() { return _nextSendFreshConnection.get(); }
     /**
-     * Clears the pending tunnel-rotation flag, so the next soft-failure pass
+     * <p>Clears the pending tunnel-rotation flag, so the next soft-failure pass
      * does not rotate again.
      * @since 0.9.71+
      */
     synchronized void clearNextSendFreshConnection() { _nextSendFreshConnection.set(false); }
     /**
-     * Returns true (once) if the next send should rotate to a fresh
+     * <p>Returns true (once) if the next send should rotate to a fresh
      * connection, clearing the flag in the same atomic step. An AtomicBoolean
      * getAndSet, not the is-then-clear pair, because the setter runs on the
      * router callback thread without the Connection monitor — a check-then-act
@@ -1846,7 +1847,7 @@ class Connection {
      */
     boolean consumeNextSendFreshConnection() { return _nextSendFreshConnection.getAndSet(false); }
     /**
-     * Returns the current retransmit count (consecutive retransmit
+     * <p>Returns the current retransmit count (consecutive retransmit
      * timer firings without ACK progress). Used by external callers
      * to detect stalled downloads.
      * @return the consecutive no-progress retransmit firings
@@ -1854,7 +1855,7 @@ class Connection {
      */
     synchronized int getRetransmitCount() { return _retransmitCount; }
     /**
-     * Returns true if the retransmit count exceeds the stall threshold,
+     * <p>Returns true if the retransmit count exceeds the stall threshold,
      * indicating a stalled download on a slow/lossy path.
      * @return true when two or more firings have passed with no ACK progress
      * @since 0.9.71+
@@ -1862,7 +1863,7 @@ class Connection {
     synchronized boolean isRetransmitStall() { return _retransmitCount >= 2; }
 
     /**
-     * Returns the number of milliseconds between the last send
+     * <p>Returns the number of milliseconds between the last send
      * and now, for external stall detection callers.
      * @return milliseconds elapsed since the last send
      * @since 0.9.71+
@@ -1870,7 +1871,7 @@ class Connection {
     long getTimeSinceLastSend() { return _context.clock().now() - _lastSendTime; }
 
     /**
-     * Maximum number of packets to retransmit in a single timer fire.
+     * <p>Maximum number of packets to retransmit in a single timer fire.
      * This caps the resend batch size only; the give-up threshold is
      * {@link ConnectionOptions#getMaxResends}, checked separately.
      * Tunable via {@code i2p.streaming.maxRetransmissions} (default: 32).
@@ -1881,7 +1882,7 @@ class Connection {
     }
 
     /**
-     * The fixed interval between SYN retransmits for this connection, evidence-gated.
+     * <p>The fixed interval between SYN retransmits for this connection, evidence-gated.
      * <p>Delegate for {@link #computeSynRetransmitInterval(int, int)} using this
      * connection's current path evidence ({@code ConnectionOptions#getRTT()} is a real
      * measurement only once {@code ConnectionOptions#receivedAck()} is true — either a
@@ -1902,7 +1903,7 @@ class Connection {
     }
 
     /**
-     * Delay to arm this connection's retransmit timer with for its next probe.
+     * <p>Delay to arm this connection's retransmit timer with for its next probe.
      * <p>A handshake that has not seen its first ACK is paced at the fixed
      * SYN-phase interval; an established path is paced at the connection's RTO.
      * Every arming site must go through here, because the SYN-phase wall-clock
@@ -1937,7 +1938,7 @@ class Connection {
     }
 
     /**
-     * Pure decision behind {@link #retransmitArmDelayMs(int)}: the handshake is
+     * <p>Pure decision behind {@link #retransmitArmDelayMs(int)}: the handshake is
      * paced at the SYN interval, or at the RTO when the RTO is a measurement of
      * this path; an established path is paced at the RTO.
      *
@@ -1958,7 +1959,7 @@ class Connection {
     }
 
     /**
-     * Size the blind SYN retransmit interval so the configured SYN budget fits
+     * <p>Size the blind SYN retransmit interval so the configured SYN budget fits
      * the caller's own connect window.
      * <p>With no RTT evidence for the path,
      * {@link #computeSynRetransmitInterval(int, int)} returns the configured
@@ -1996,7 +1997,7 @@ class Connection {
     }
 
     /**
-     * Effective SYN give-up count for this connection: {@link #maxSynResends} scaled up so
+     * <p>Effective SYN give-up count for this connection: {@link #maxSynResends} scaled up so
      * the retransmit budget (count * inter-SYN interval) covers the connect window, so the
      * retransmit timer cannot tear this connection down while {@link #waitForConnect(int)}
      * is still waiting.
@@ -2013,7 +2014,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: is this RTT value evidence the SYN-phase budget may be sized
+     * <p>Pure decision: is this RTT value evidence the SYN-phase budget may be sized
      * from, or a placeholder?
      * <p>{@link ConnectionOptions#getRTT()} is initialised to
      * {@link ConnectionOptions#DEFAULT_INITIAL_RTT} and keeps that value until an
@@ -2034,7 +2035,7 @@ class Connection {
     }
 
     /**
-     * This connection's SYN-phase wall-clock budget, read from its own options so
+     * <p>This connection's SYN-phase wall-clock budget, read from its own options so
      * the retransmit loop applies one consistent view of the path.
      *
      * @return the budget in ms from {@link #computeSynPhaseBudgetMs(long, int, int)},
@@ -2056,7 +2057,7 @@ class Connection {
     }
 
     /**
-     * Assemble the un-scaled base connect window (ms) for a connection's options.
+     * <p>Assemble the un-scaled base connect window (ms) for a connection's options.
      * <p>connectDelay is added to connectTimeout only on the delayed-SYN path (both
      * set), so the base matches how {@link ConnectionManager#connect} invokes
      * {@code waitForConnect(int)} — there the SYN has not yet been sent and {@code
@@ -2075,7 +2076,7 @@ class Connection {
     }
 
     /**
-     * The total time (ms) from connection creation during which this connecting
+     * <p>The total time (ms) from connection creation during which this connecting
      * connection may wait for its SYN to be acknowledged before the connect path
      * tears the handshake down.
      * <p>This is the single authoritative connect window shared by
@@ -2102,7 +2103,7 @@ class Connection {
     }
 
     /**
-     * Constructor for this connection.
+     * <p>Constructor for this connection.
      * @param ctx application context supplying the clock, logger and stats
      * @param manager the owning connection manager
      * @param session the I2P session this connection runs over
@@ -2179,7 +2180,7 @@ class Connection {
     }
 
     /**
-     * Calculate pacing rate based on current congestion window and RTT.
+     * <p>Calculate pacing rate based on current congestion window and RTT.
      * Rate = (cwnd * mss) / rtt to smooth transmission.
      * @return the pacing rate in bytes per second, rescued by
      * {@link ConnectionOptions#getMinPacingRate} only when the window's own pace
@@ -2192,7 +2193,7 @@ class Connection {
     }
 
     /**
-     * Inter-packet spacing, in ms, at which the configured pacing floor is allowed
+     * <p>Inter-packet spacing, in ms, at which the configured pacing floor is allowed
      * to outrun the congestion window.
      * <p>At the house MSS of 1400 bytes, 100ms of spacing is a derived pace of
      * 14 KB/s - the same region the 16 KB/s shipped floor names. Below that the
@@ -2205,7 +2206,7 @@ class Connection {
     static final long PACING_FLOOR_STALL_MS = 100;
 
     /**
-     * Pacing rate for one connection: the rate the congestion window itself
+     * <p>Pacing rate for one connection: the rate the congestion window itself
      * supports, with the configured floor applied only when that rate would space
      * packets further apart than {@link #PACING_FLOOR_STALL_MS}.
      * <p>The floor used to be a plain {@code max(derived, floor)}, so whenever the
@@ -2236,7 +2237,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: how long this connection needs to put one full congestion
+     * <p>Pure decision: how long this connection needs to put one full congestion
      * window on the fabric at a given pacing rate, in ms.
      * <p>That is the interval a retransmit timer must outlast, and a measured RTT
      * does not cover it: the timer is armed for the ACK of the first packet of the
@@ -2263,7 +2264,7 @@ class Connection {
     }
 
     /**
-     * Refresh the cached pacing rate when the congestion window or RTT changes.
+     * <p>Refresh the cached pacing rate when the congestion window or RTT changes.
      * {@link #calculatePacingDelay(int)} reads this cache rather than recomputing
      * the rate per packet, so it must be called whenever an input to
      * {@link #calculatePacingRate} changes.
@@ -2281,7 +2282,7 @@ class Connection {
     }
 
     /**
-     * Calculate delay needed for pacing based on packet size and current rate.
+     * <p>Calculate delay needed for pacing based on packet size and current rate.
      * Pacing delay = (packetSize / rate) - timeSinceLastPacket.
      * <p>
      * Uses the cached {@link #_pacingRate} (refreshed on every window / RTT change)
@@ -2298,7 +2299,7 @@ class Connection {
     }
 
     /**
-     * Same as above, but for a rate the caller has already computed.
+     * <p>Same as above, but for a rate the caller has already computed.
      *
      * @param packetSize size in bytes of the packet about to go out
      * @param pacingRate rate in bytes per second; must be a real rate, as the
@@ -2318,7 +2319,7 @@ class Connection {
     }
 
     /**
-     * Current slow-start threshold: the window at which congestion avoidance
+     * <p>Current slow-start threshold: the window at which congestion avoidance
      * takes over from exponential slow start.
      * @return the slow-start threshold in messages
      * @since 0.9.46
@@ -2326,7 +2327,7 @@ class Connection {
     int getSSThresh() {return _ssthresh;}
 
     /**
-     * The slow-start threshold a freshly constructed connection starts with,
+     * <p>The slow-start threshold a freshly constructed connection starts with,
      * clamped so it can never exceed the connection's window ceiling.
      * <p>{@code ConnectionPacketHandler.adjustWindow()} picks its growth path on
      * {@code window < ssthresh}: below is exponential slow start, at or above is
@@ -2361,18 +2362,18 @@ class Connection {
     }
 
     /**
-     * Modulus of the 4-byte unsigned on-wire sequence field. Both sides count
+     * <p>Modulus of the 4-byte unsigned on-wire sequence field. Both sides count
      * packets monotonically, but only the low 32 bits reach the wire.
      */
     static final long SEQ_MOD = 0x100000000L;
 
     /**
-     * Half the modulus - the range within which a wrapped value is resolved.
+     * <p>Half the modulus - the range within which a wrapped value is resolved.
      */
     static final long SEQ_HALF = SEQ_MOD / 2;
 
     /**
-     * Next outbound packet sequence number. The first number handed out is 0
+     * <p>Next outbound packet sequence number. The first number handed out is 0
      * — the SYN/SYN-ACK consumes block 0, and the peer's promotion gate in
      * {@link MessageInputStream#messageReceived(long, net.i2p.data.ByteArray)}
      * ({@code _highestReadyBlockId + 1 == messageId}, ready id starting at -1)
@@ -2400,7 +2401,7 @@ class Connection {
     }
 
     /**
-     * Pure successor step used by the CAS loop in
+     * <p>Pure successor step used by the CAS loop in
      * {@link #getNextOutboundPacketNum()}: increment cur, stepping over a
      * wrapped wire-zero value. The first step (-1 to 0) is NOT a step-over —
      * block 0 is the SYN's own block and the receiver's in-order gate
@@ -2418,7 +2419,7 @@ class Connection {
     }
 
     /**
-     * Pure wire-zero skip rule used by tests: whether a raw counter value may
+     * <p>Pure wire-zero skip rule used by tests: whether a raw counter value may
      * be used as a sequence number. 0 is usable exactly once — as block 0, the
      * SYN/SYN-ACK's block — while a wrapped value whose low 32 bits are zero
      * would go out as wire sequence 0 ("ack-only") and lose its payload. The
@@ -2435,7 +2436,7 @@ class Connection {
     }
 
     /**
-     * Resolve a 4-byte on-wire sequence value into the unbounded local counter
+     * <p>Resolve a 4-byte on-wire sequence value into the unbounded local counter
      * space against a reference point from the same stream. Past 2^32 packets a
      * raw comparison sees the peer's ACK land "behind" our own counter and the
      * send window wedges permanently, so every value taken off the wire must be
@@ -2462,7 +2463,7 @@ class Connection {
     }
 
     /**
-     * Resolve a received packet's sequence number into this connection's
+     * <p>Resolve a received packet's sequence number into this connection's
      * receive space, referenced against the highest block the input stream
      * already knows about.
      *
@@ -2476,7 +2477,7 @@ class Connection {
     }
 
     /**
-     * This doesn't "send a choke". Rather, it blocks if the outbound window is full,
+     * <p>This doesn't "send a choke". Rather, it blocks if the outbound window is full,
      * thus choking the sender that calls this.
      * <p>
      * Block until there is an open outbound packet slot or the write timeout expires.
@@ -2574,7 +2575,7 @@ class Connection {
     }
 
     /**
-     * Assert the connection is still usable, throwing instead of reporting it.
+     * <p>Assert the connection is still usable, throwing instead of reporting it.
      *
      * @return true, always; unusable connections throw rather than return false
      * @throws IOException if the peer reset, the socket closed, or the output
@@ -2590,7 +2591,7 @@ class Connection {
     }
 
     /**
-     * Per-stream window ceiling: the minimum of {@link #ABSOLUTE_MAX_WINDOW}
+     * <p>Per-stream window ceiling: the minimum of {@link #ABSOLUTE_MAX_WINDOW}
      * and the larger of the Tuner-managed global ceiling (or the per-connection
      * override) and this stream's own bandwidth-delay product scaled by
      * {@link #WINDOW_CEILING_HEADROOM_PCT}. The global value is the FLOOR of
@@ -2631,18 +2632,18 @@ class Connection {
     }
 
     /**
-     * One {@link #getWindowCeiling} cache entry: ceiling + sample time as a
+     * <p>One {@link #getWindowCeiling} cache entry: ceiling + sample time as a
      * single atomically-published value (see the field's Javadoc).
      * @since 0.9.71+
      */
     private static final class WindowCeilingSample {
-        /** Computed ceiling in messages. */
+        /** <p>Computed ceiling in messages. */
         final int ceiling;
-        /** Router-clock ms of the sample. */
+        /** <p>Router-clock ms of the sample. */
         final long at;
 
         /**
-         * Immutable ceiling/timestamp pair, published in one shot.
+         * <p>Immutable ceiling/timestamp pair, published in one shot.
          *
          * @param ceiling computed ceiling in messages
          * @param at router-clock ms of the sample
@@ -2654,7 +2655,7 @@ class Connection {
     }
 
     /**
-     * Pure decision helper for {@link #getWindowCeiling}: the per-stream
+     * <p>Pure decision helper for {@link #getWindowCeiling}: the per-stream
      * window ceiling in messages —
      * {@code min(absMax, max(globalMax, floor, headroom * bwe * rtt))}, falling
      * back to {@code min(absMax, max(globalMax, floor))} when no bandwidth
@@ -2691,7 +2692,7 @@ class Connection {
     }
 
     /**
-     * Tail Loss Probe timeout (PTO).
+     * <p>Tail Loss Probe timeout (PTO).
      * Time after which we send a probe if no ACK has been received for the
      * oldest unacked packet. Fires at ~2*RTT to detect loss before RTO.
      *
@@ -2702,18 +2703,18 @@ class Connection {
         return computeProbeTimeoutMs(_options.getRTT(), _options.getRTO());
     }
 
-    /** Floor for the tail loss probe: no probe fires under this, however fast the path. */
+    /** <p>Floor for the tail loss probe: no probe fires under this, however fast the path. */
     static final int PROBE_MIN_MS = 200;
     /**
-     * Floor for the probe ceiling. It is also the ceiling the formula had before
+     * <p>Floor for the probe ceiling. It is also the ceiling the formula had before
      * the ceiling was derived from the path, so a path under ~1s RTT is unaffected.
      */
     static final int PROBE_CEILING_MIN_MS = 2000;
-    /** Ceiling when no RTT is known: half the retransmit timer, never past this. */
+    /** <p>Ceiling when no RTT is known: half the retransmit timer, never past this. */
     static final int PROBE_NO_RTT_MAX_MS = 3000;
 
     /**
-     * Pure decision: when to send the tail loss probe for a path.
+     * <p>Pure decision: when to send the tail loss probe for a path.
      * <p>The target is two round trips, the point at which a tail packet has been
      * unacknowledged long enough to be presumed lost rather than delayed. The
      * ceiling used to be a flat 2000 ms, and that is what broke it here: this
@@ -2743,7 +2744,7 @@ class Connection {
     }
 
     /**
-     * Whether the sender should block.
+     * <p>Whether the sender should block.
      * @param unacked number of unacked packets
      * @param wsz the current window size
      * @param windowCeiling per-stream window ceiling from {@link #getWindowCeiling}, sampled outside the lock
@@ -2755,7 +2756,7 @@ class Connection {
     }
 
     /**
-     * Whether to log another persist-timer auto-unchoke WARN.
+     * <p>Whether to log another persist-timer auto-unchoke WARN.
      * Guard: emit at most one WARN per persist interval per connection. The
      * persist branch in {@link #packetSendChoke(long)} is re-armed on every
      * block and its backoff is a per-call local, so an application that keeps
@@ -2773,7 +2774,7 @@ class Connection {
     }
 
     /**
-     * Whether a completed packet release should emit a
+     * <p>Whether a completed packet release should emit a
      * {@code stream.chokeSizeEnd} sample.
      * <p>Pure helper for the send branch of {@link #packetSendChoke(long)} so the
      * sampling cadence is unit-testable without a router. The caller increments
@@ -2788,7 +2789,7 @@ class Connection {
     }
 
     /**
-     * Whether a first-block iteration should emit a {@code stream.chokeSizeBegin}
+     * <p>Whether a first-block iteration should emit a {@code stream.chokeSizeBegin}
      * sample.
      * <p>Pure helper for the wait branch of {@link #packetSendChoke(long)}. The
      * stat exists to tell the Tuner how deep the outbound window was when we
@@ -2810,7 +2811,7 @@ class Connection {
     }
 
     /**
-     * Decide whether a connection is delivering far below its own established
+     * <p>Decide whether a connection is delivering far below its own established
      * rate, is fully stalled, or is healthy.
      * <p>Pure, so the arming rules are testable without a router. The order
      * matters: a hard stall is reported even when the baseline is unknown,
@@ -2840,7 +2841,7 @@ class Connection {
     }
 
     /**
-     * Decide the stall verdict for one window, told whether anything is actually in
+     * <p>Decide the stall verdict for one window, told whether anything is actually in
      * flight to be stalled on.
      * <p>{@code outstandingData} is the guard against the false positive that made this
      * detector harmful: a download that is simply waiting on a slow peer sends nothing,
@@ -2888,7 +2889,7 @@ class Connection {
     }
 
     /**
-     * Fold a completed goodput sample into the baseline EWMA.
+     * <p>Fold a completed goodput sample into the baseline EWMA.
      * <p>Pure. The baseline tracks capacity changes rather than freezing at the
      * first observation, but it moves slowly enough that a transient dip does
      * not immediately become the new reference the next window is judged
@@ -2914,7 +2915,7 @@ class Connection {
     }
 
     /**
-     * Roll the goodput sample forward, returning the rate of the window that
+     * <p>Roll the goodput sample forward, returning the rate of the window that
      * just closed.
      * <p>Pure. A window that closed having seen no bytes reports 0, which the
      * caller feeds to {@link #updatedBaseline} — a quiet window must not be
@@ -2933,7 +2934,7 @@ class Connection {
     }
 
     /**
-     * Whether the periodic floor check should run for a connection.
+     * <p>Whether the periodic floor check should run for a connection.
      * <p>One acknowledged-progress observation is enough to start looking. The
      * hard-stall rule in {@link #stallVerdict} needs no baseline and no goodput
      * windows, so arming the check only once the floor has three windows means a
@@ -2952,7 +2953,7 @@ class Connection {
     }
 
     /**
-     * Record acknowledged progress and, when a goodput window has closed, fold
+     * <p>Record acknowledged progress and, when a goodput window has closed, fold
      * its rate into the baseline and evaluate the floor.
      * <p>Called from the ACK path outside {@code _outboundPacketsLock}. Only
      * the rising edge of a verdict is reported, so a persistently throttled
@@ -2996,7 +2997,7 @@ class Connection {
     }
 
     /**
-     * Track and report a congestion window stuck at the floor.
+     * <p>Track and report a congestion window stuck at the floor.
      * <p>Telemetry only. Unlike a hard stall this does not mark the destination
      * for tunnel rotation: a pinned window is a path that keeps losing without
      * ever being proven dead, and rotating tunnels on it is a change to be made
@@ -3026,7 +3027,7 @@ class Connection {
     }
 
     /**
-     * Advance the pinned-window tracker for one sample.
+     * <p>Advance the pinned-window tracker for one sample.
      * <p>Pure: it moves a timestamp and decides nothing else. A window above the
      * ceiling clears the tracker, so the recovery edge is visible to the caller;
      * a window at or below it keeps the time the pin began, so the pin's age is
@@ -3047,7 +3048,7 @@ class Connection {
     }
 
     /**
-     * Has the congestion window been pinned at the floor long enough to report?
+     * <p>Has the congestion window been pinned at the floor long enough to report?
      * <p>Pure. The pin must have a start time: a tracker of 0 means the window
      * is above the ceiling, not that it has been pinned since the epoch.
      *
@@ -3062,7 +3063,7 @@ class Connection {
     }
 
     /**
-     * Roll the baseline forward and report the verdict for one closed window.
+     * <p>Roll the baseline forward and report the verdict for one closed window.
      * <p>The baseline is only moved by a window that met the floor, or by a
      * long enough run of windows that did not. Letting a single slow window
      * pull the baseline down is what makes a self-referential floor disarm
@@ -3100,7 +3101,7 @@ class Connection {
         _floorSamples++;
     }
     /**
-     * Periodic evaluation of the throughput floor.
+     * <p>Periodic evaluation of the throughput floor.
      * <p>The ACK path can only reach the floor while bytes are being
      * acknowledged, so a connection that has gone entirely quiet would never
      * be examined and a hard stall would be undetectable from there. This
@@ -3113,7 +3114,7 @@ class Connection {
     private class FloorCheckEvent extends SimpleTimer2.TimedEvent {
 
         /**
-         * Bind to the connection's shared timer with a 500ms reschedule
+         * <p>Bind to the connection's shared timer with a 500ms reschedule
          * threshold, so re-arming within that window of the pending fire is
          * coalesced instead of churning the timer.
          */
@@ -3122,13 +3123,13 @@ class Connection {
             setFuzz(500);
         }
 
-        /** Start the periodic check for a connection that has made progress. */
+        /** <p>Start the periodic check for a connection that has made progress. */
         void arm() {
             schedule(FLOOR_SAMPLE_MS);
         }
 
         /**
-         * Reschedule on the next sample boundary.
+         * <p>Reschedule on the next sample boundary.
          *
          * @param delay wait in ms until the next evaluation
          */
@@ -3154,7 +3155,7 @@ class Connection {
     }
 
     /**
-     * Emit {@code stream.con.stallDetected} and {@code stream.con.throttleDetected}
+     * <p>Emit {@code stream.con.stallDetected} and {@code stream.con.throttleDetected}
      * on the rising edge of a verdict.
      *
      * @param verdict the StallState just computed, compared against the last one
@@ -3194,7 +3195,7 @@ class Connection {
     }
 
     /**
-     * The stall entry: which stream, and how long nothing has been acknowledged.
+     * <p>The stall entry: which stream, and how long nothing has been acknowledged.
      *
      * @param label the connection label from {@link #shortLabel()}
      * @param graceMs how long a stream may go unacknowledged before it is a stall
@@ -3208,7 +3209,7 @@ class Connection {
     }
 
     /**
-     * The throttle key for the stall entry: one per remote destination, so a
+     * <p>The throttle key for the stall entry: one per remote destination, so a
      * burst of parallel streams to one peer reports once and counts the rest.
      *
      * @param remoteTag the remote peer's truncated hash from {@link #remoteTag()}
@@ -3221,7 +3222,7 @@ class Connection {
     }
 
     /**
-     * Publish a stall to the router so outbound tunnel selection can prefer a
+     * <p>Publish a stall to the router so outbound tunnel selection can prefer a
      * different path for this destination.
      * <p>Only STALLED marks, not THROTTLED: a slow-but-delivering path is not
      * proven dead, and rotating on it would churn a destination that simply has
@@ -3252,7 +3253,7 @@ class Connection {
         }
     }
     /**
-     * Tell the router that the outbound path this connect died on is not usable
+     * <p>Tell the router that the outbound path this connect died on is not usable
      * for this destination, so its next send prefers another tunnel.
      * <p>The only other writer of this signal is the retransmit-stall watchdog,
      * and it cannot fire in the SYN phase: it wants {@link #STALL_GRACE_MS} of no
@@ -3279,7 +3280,7 @@ class Connection {
     }
 
     /**
-     * Writes the mark the router reads. Split out, and taking the hash directly,
+     * <p>Writes the mark the router reads. Split out, and taking the hash directly,
      * so the writer-to-consumer contract is testable without a live connection.
      *
      * @param remote the destination whose path failed, ignored when null - a
@@ -3293,7 +3294,7 @@ class Connection {
     }
 
     /**
-     * How many packets a retransmission timeout resends: at most half the
+     * <p>How many packets a retransmission timeout resends: at most half the
      * packets in flight (RFC 5681 section 4.3), never more than the retransmit
      * cap, and at least one so a lone lost packet is not skipped.
      *
@@ -3307,7 +3308,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: does this retransmit pass cut the congestion window and the
+     * <p>Pure decision: does this retransmit pass cut the congestion window and the
      * slow-start threshold at all?
      * <p>A cut is a congestion response, and a connection that has never had a
      * packet acknowledged has no congestion measured: it has not completed a
@@ -3341,7 +3342,7 @@ class Connection {
     }
 
     /**
-     * Floor for {@link #nackTrustFlightMs(long)}, in ms: a NACK about a packet
+     * <p>Floor for {@link #nackTrustFlightMs(long)}, in ms: a NACK about a packet
      * sent less than this ago cannot have been provoked by that send on any path
      * this network routes.
      * @since 0.9.72+
@@ -3349,7 +3350,7 @@ class Connection {
     static final long NACK_TRUST_FLIGHT_MIN_MS = 500;
 
     /**
-     * The least time a packet must have been in flight before a NACK naming it
+     * <p>The least time a packet must have been in flight before a NACK naming it
      * counts as loss evidence and earns a fast retransmit.
      * <p>A NACK is only evidence about a packet that has had time to reach the
      * peer and come back as a complaint, so the honest floor is one way: half
@@ -3378,7 +3379,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: is a NACK naming this packet trusted as loss evidence, so
+     * <p>Pure decision: is a NACK naming this packet trusted as loss evidence, so
      * that it should earn a fast retransmit?
      * <p>See {@link #nackTrustFlightMs(long)} for why the trust test is one way
      * and not a fixed delay. A packet that has never been sent has no flight
@@ -3395,7 +3396,7 @@ class Connection {
     }
 
     /**
-     * Graduated congestion response: the window is cut by an amount that
+     * <p>Graduated congestion response: the window is cut by an amount that
      * scales with the number of CONSECUTIVE loss events since the last
      * recovery, so a single failed packet does not collapse the connection
      * while persistent loss still backs off.
@@ -3421,7 +3422,7 @@ class Connection {
     }
 
     /**
-     * Slow-start threshold for a graduated loss response: never below the
+     * <p>Slow-start threshold for a graduated loss response: never below the
      * graduated window (so the connection can regrow to at least its post-cut
      * capacity) and never below the bandwidth-derived estimate.
      *
@@ -3435,7 +3436,7 @@ class Connection {
     }
 
     /**
-     * Slow-start threshold to leave behind after a loss cut: a high-water mark,
+     * <p>Slow-start threshold to leave behind after a loss cut: a high-water mark,
      * not a second cut.
      * <p>The window has already conceded capacity through
      * {@link #graduatedLossWindow(int, int)}. Setting the threshold equal to
@@ -3463,7 +3464,7 @@ class Connection {
     }
 
     /**
-     * The bandwidth-derived slow-start threshold anchor: the packets the pipe
+     * <p>The bandwidth-derived slow-start threshold anchor: the packets the pipe
      * can hold, estimated as measured bandwidth times the effective RTT times
      * the growth factor, floored at the given minimum.
      * <p>The effective RTT is floored at {@link #SS_THRESH_BW_ANCHOR_MIN_RTT}
@@ -3491,7 +3492,7 @@ class Connection {
 
 
     /**
-     * Whether a congestion episode's lost window has been fully recovered.
+     * <p>Whether a congestion episode's lost window has been fully recovered.
      * <p>Recovery is declared once the ACK stream has passed the congestion
      * mark <em>and</em> no retransmits remain outstanding. The window itself
      * need not be empty: a pipe dribbling data must not stay locked in the
@@ -3513,7 +3514,7 @@ class Connection {
     }
 
     /**
-     * Strike decay: a single loss strike is forgiven once at least one
+     * <p>Strike decay: a single loss strike is forgiven once at least one
      * smoothed RTT (floored at 500 ms) has passed without another strike,
      * rolling the graduated backoff back down toward the gentle tier. One-off
      * losses are normal on I2P, and keying the decay to elapsed time rather
@@ -3542,7 +3543,7 @@ class Connection {
     }
 
     /**
-     * What the liveness backstop measures its give-up budget from.
+     * <p>What the liveness backstop measures its give-up budget from.
      * <p>A stalled connection is handed a different outbound tunnel and the packet
      * that stalled is retransmitted out of that one. Measured from the packet's
      * creation, the trial the new path gets is whatever was left when the old one
@@ -3564,7 +3565,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: the clock value a connection should record for the hand-over
+     * <p>Pure decision: the clock value a connection should record for the hand-over
      * that moves its liveness anchor.
      * <p>The first stall only, so the backstop can be postponed exactly once. A
      * stream that stalls repeatedly on each new path in turn would otherwise move
@@ -3582,7 +3583,7 @@ class Connection {
     }
 
     /**
-     * Pure predicate: has the oldest unacked packet been in flight beyond the
+     * <p>Pure predicate: has the oldest unacked packet been in flight beyond the
      * worst-case retransmit budget, measured from the anchor the caller supplies?
      * <p>The worst case is one transmission per RTO for the full per-packet
      * retransmit budget, which the caller computes from the configured
@@ -3615,7 +3616,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: is a send-side stall enough on its own to close the
+     * <p>Pure decision: is a send-side stall enough on its own to close the
      * connection, or is the remote still proving the session alive?
      * <p>A stalled head-of-line packet says only that one direction is broken.
      * Measured on a live router over 48 minutes of an IRC session: all 20 stall
@@ -3651,7 +3652,7 @@ class Connection {
     }
 
     /**
-     * Pure predicate: has the remote sent nothing at all for a full inactivity
+     * <p>Pure predicate: has the remote sent nothing at all for a full inactivity
      * window, while unacked packets are still in flight?
      * <p>An ACK (or a data packet) is emitted by a live remote on receipt within
      * the ack window, so a connection that has unacked in-flight packets AND has
@@ -3692,7 +3693,7 @@ class Connection {
     }
 
     /**
-     * Floor for the remote-silence bound ({@link #remoteSilentTooLong(long, int, long)})
+     * <p>Floor for the remote-silence bound ({@link #remoteSilentTooLong(long, int, long)})
      * when no positive inactivity window is configured: the protocol's default
      * inactivity window (120s). A connection must never be held past this on a
      * dead path just because an options object carries a non-positive timeout.
@@ -3700,7 +3701,7 @@ class Connection {
     static final int REMOTE_SILENT_FALLBACK_MS = 120000;
 
     /**
-     * Effective inactivity window for the remote-silence bound.
+     * <p>Effective inactivity window for the remote-silence bound.
      * <p>The predicate requires a positive window and is silently disarmed by a
      * {@code <= 0} configured timeout, which would leave a dead path hanging
      * until the creation-anchored backstop
@@ -3719,7 +3720,7 @@ class Connection {
     }
 
     /**
-     * Ceiling for the per-path raise of the remote-silence window: the ceiling the
+     * <p>Ceiling for the per-path raise of the remote-silence window: the ceiling the
      * Tuner itself puts on <code>i2p.streaming.inactivityTimeout</code>, so a
      * path's own evidence can never out-patience the operator's bound on the
      * parameter.
@@ -3729,7 +3730,7 @@ class Connection {
     static final int MAX_SILENCE_WINDOW_MS = 600_000;
 
     /**
-     * Pure decision: the shortest remote-silence window that does not end a stream
+     * <p>Pure decision: the shortest remote-silence window that does not end a stream
      * while the recovery it is holding for is still in flight.
      * <p>The hold's terminal bound is the remote going silent for one inactivity
      * window, and the recovery it waits for is bounded by
@@ -3761,7 +3762,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: the remote-silence window in force, the configured one raised
+     * <p>Pure decision: the remote-silence window in force, the configured one raised
      * when it lands inside the recovery it is meant to wait for.
      * <p>The configured window is never lowered: an operator or Tuner value above
      * the floor is the answer, and a {@code <= 0} configured value falls back to
@@ -3781,7 +3782,7 @@ class Connection {
     }
 
     /**
-     * The remote-silence window in force for this connection, sized by this path's
+     * <p>The remote-silence window in force for this connection, sized by this path's
      * own round trip and window emission time.
      *
      * @return the window in ms, always positive
@@ -3793,7 +3794,7 @@ class Connection {
     }
 
     /**
-     * Human name of the configured inactivity action, so a log line says what
+     * <p>Human name of the configured inactivity action, so a log line says what
      * the router will do instead of printing a bare option number.
      *
      * @param action one of {@link ConnectionOptions#INACTIVITY_ACTION_NOOP},
@@ -3812,7 +3813,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: has the number of HARD send attempts (sends that took the
+     * <p>Pure decision: has the number of HARD send attempts (sends that took the
      * router's reply as something to retry after, i.e. not router soft failures)
      * exceeded the retransmit budget?
      * <p>A router soft failure (NO_TUNNELS / EXPIRED / LOCAL) means the message
@@ -3838,13 +3839,13 @@ class Connection {
     }
 
     /**
-     * Times the connect-phase resend budget an established stream may spend on
+     * <p>Times the connect-phase resend budget an established stream may spend on
      * one packet.  See {@link #effectiveEstablishedMaxResends(int, int)}.
      */
     private static final int ESTABLISHED_BUDGET_MULTIPLIER = 4;
 
     /**
-     * Pure decision: the per-packet resend budget for a stream that has already
+     * <p>Pure decision: the per-packet resend budget for a stream that has already
      * made forward progress.
      * <p>An established stream is deliberately allowed past the connect-phase
      * budget - see {@link #budgetExhaustionClosesConnection(boolean, boolean)} -
@@ -3873,7 +3874,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: has an established stream exhausted its (larger) per-packet
+     * <p>Pure decision: has an established stream exhausted its (larger) per-packet
      * resend budget? Soft-failure resends are excluded exactly as in
      * {@link #hardResendBudgetExceeded(int, int, int)} - a resend the router
      * asked for never reached the tunnel fabric, so it is not evidence of a hole
@@ -3893,7 +3894,7 @@ class Connection {
     }
 
     /**
-     * How long one packet may hold the head of an established stream's send
+     * <p>How long one packet may hold the head of an established stream's send
      * window, in ms, however many times it has been resent.
      * <p>Two minutes. The other bound is a send count - four times the
      * connect-phase budget, 120 sends at the shipped defaults - and a count
@@ -3915,7 +3916,7 @@ class Connection {
     static final long HOL_DEADLINE_MS = 120_000;
 
     /**
-     * Pure decision: has one packet held the head of an established stream's send
+     * <p>Pure decision: has one packet held the head of an established stream's send
      * window past the point where waiting longer can help?
      * <p>The clock runs from the packet's creation, the same anchor the SYN-phase
      * budget uses, so route lookup and the delayed-SYN wait are not charged to it.
@@ -3936,7 +3937,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: an established stream has spent its per-packet resend
+     * <p>Pure decision: an established stream has spent its per-packet resend
      * budget on one packet - does that end the stream, or is it still alive in
      * the direction the remote is sending?
      * <p>The budget borrows its patience from the connect phase, where nothing
@@ -3969,7 +3970,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: how long a held stream may wait on a remote that has stopped
+     * <p>Pure decision: how long a held stream may wait on a remote that has stopped
      * answering.
      * <p>The hold exists to let the retransmit-stall rotation move the stream onto
      * another outbound tunnel, and that rotation is offered at
@@ -4004,7 +4005,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: has the remote been silent past the bound a held stream may
+     * <p>Pure decision: has the remote been silent past the bound a held stream may
      * give it?
      * <p>A stream that has never heard from the peer has no silence to measure, and
      * the clock and count bounds end that one.
@@ -4024,7 +4025,7 @@ class Connection {
     }
 
     /**
-     * The row for an established stream held past its bounds because the remote is
+     * <p>The row for an established stream held past its bounds because the remote is
      * still sending. The send count and the cap say how deep the hole is; how long
      * the packet has held the head of line says how close this stream is to the
      * deadline that ends it, how long the remote has been audible for says why it
@@ -4050,7 +4051,7 @@ class Connection {
     }
 
     /**
-     * The row for an established stream given up on. Both bounds and both
+     * <p>The row for an established stream given up on. Both bounds and both
      * measurements are printed so the reader can see which one fired: sends past
      * the cap is the count bound, held past {@link #HOL_DEADLINE_MS} is the clock
      * bound, and remote silence past
@@ -4073,7 +4074,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: log this resend, or let a later line carry the count?
+     * <p>Pure decision: log this resend, or let a later line carry the count?
      * <p>One line per send per packet is the largest single producer of log
      * volume in this layer: 123,962 lines in one 22-minute rotation, 71% of them
      * from a single connection, with the tail reaching 181 sends of one packet.
@@ -4091,14 +4092,14 @@ class Connection {
     }
 
     /**
-     * Sends of one packet past which a resend row is written in full instead of
+     * <p>Sends of one packet past which a resend row is written in full instead of
      * collapsed. Ten sends is where a packet has stopped being one hiccup and
      * started being a stalled stream.
      */
     static final int RESEND_ESCALATION_SENDS = 10;
 
     /**
-     * Write one resend row, collapsing the routine ones.
+     * <p>Write one resend row, collapsing the routine ones.
      * <p>A packet's first few resends are the ordinary shape of a stall: 12,612 of
      * 19,600 resend rows in one 107-minute window of a live router's log were a
      * packet's second or third send. Collapsing them per connection did not
@@ -4121,7 +4122,7 @@ class Connection {
     }
 
     /**
-     * The throttle key for one resend row.
+     * <p>The throttle key for one resend row.
      * <p>A routine resend names nothing a reader can act on - the peer has not
      * acknowledged a packet yet - so all of them share one key and the router
      * reports the condition once a minute. A deep resend is the opposite: the
@@ -4143,7 +4144,7 @@ class Connection {
     }
 
     /**
-     * Whether the resend line carries the packet's full dump. Pure decision.
+     * <p>Whether the resend line carries the packet's full dump. Pure decision.
      * <p>The first send of a packet is the one whose shape is worth reading;
      * after that the line already carries the send count and the sequence, and
      * the dump is nine lines of unchanged flags and payload size on a line that
@@ -4158,7 +4159,7 @@ class Connection {
     }
 
     /**
-     * The line for a packet put back on the outbound queue to be sent again.
+     * <p>The line for a packet put back on the outbound queue to be sent again.
      * <p>The two retransmit paths - direct and the paced queue's zero-delay
      * fallback - reported the same event in identical words, so both are served
      * by this one method. The line used to say "Resending packet" at the
@@ -4181,7 +4182,7 @@ class Connection {
     }
 
     /**
-     * The line for a resend the outbound queue would not take. Same shape as
+     * <p>The line for a resend the outbound queue would not take. Same shape as
      * {@link #resendLine(String, PacketLocal)} so the two read together, with
      * the packet dump for the one case where the reader needs its shape.
      *
@@ -4198,7 +4199,7 @@ class Connection {
     }
 
     /**
-     * The line for a resend held on the paced queue instead of going straight
+     * <p>The line for a resend held on the paced queue instead of going straight
      * out. The direct path has reported its resends at info for years while the
      * paced path - the route most resends take once a burst is past the
      * immediate window - reported nothing, so a reader could not tell a paced
@@ -4219,7 +4220,7 @@ class Connection {
     }
 
     /**
-     * Suppressor key for one of this connection's recurring debug lines. Pure.
+     * <p>Suppressor key for one of this connection's recurring debug lines. Pure.
      * <p>The key names the condition, never the occurrence, so the suppressor
      * can collapse the repeats and print how many it collapsed. A key carrying
      * a sequence number or a timer delay would let every line through and flood
@@ -4235,7 +4236,7 @@ class Connection {
     }
 
     /**
-     * Write one of this connection's recurring debug lines through the
+     * <p>Write one of this connection's recurring debug lines through the
      * router-wide suppressor: the first occurrence, then once per burst or once
      * the window expires, with the collapsed count on the line.
      * <p>These fire per ACK pass or per timer fire, so a busy stream writes
@@ -4266,7 +4267,7 @@ class Connection {
     }
 
     /**
-     * Write the delay-flag line for one resent packet, through the same
+     * <p>Write the delay-flag line for one resent packet, through the same
      * suppressor as {@link #debugPeriodic}.
      * <p>This one is asked per packet, not per pass - 67,296 lines in one
      * rotation - so the level is checked before the line is built: at the
@@ -4286,7 +4287,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: should an exhausted per-packet retransmit budget close the
+     * <p>Pure decision: should an exhausted per-packet retransmit budget close the
      * connection?
      * <p>Once a connection has made forward progress (any packet acknowledged) it
      * may carry an in-flight download with app-level state to preserve. A single
@@ -4315,7 +4316,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: has the retransmit loop exceeded the SYN give-up budget
+     * <p>Pure decision: has the retransmit loop exceeded the SYN give-up budget
      * after excluding soft-failure-triggered resends?
      * <p>Mirror of {@link #hardResendBudgetExceeded(int, int, int)} for the
      * SYN-phase give-up.  A SYN resent only because the router reported a soft
@@ -4338,7 +4339,7 @@ class Connection {
     }
 
     /**
-     * Hard SYN sends to allow on the outbound tunnel picked for a connect before
+     * <p>Hard SYN sends to allow on the outbound tunnel picked for a connect before
      * a resend rotates to a fresh one.
      *
      * @since 0.9.72+
@@ -4346,7 +4347,7 @@ class Connection {
     static final int SYN_RESEND_ROTATION_SENDS = 2;
 
     /**
-     * SYN sends that count as evidence the peer is not answering.
+     * <p>SYN sends that count as evidence the peer is not answering.
      * <p>{@link net.i2p.client.streaming.impl.PacketLocal#getNumSends} counts
      * every send, including two kinds that say nothing about the peer:
      * <ul>
@@ -4377,7 +4378,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: should this SYN resend go out a fresh outbound tunnel?
+     * <p>Pure decision: should this SYN resend go out a fresh outbound tunnel?
      * <p>A connect picks one outbound tunnel, and the SYN-ACK can go missing
      * because that tunnel, or its gateway, is dropping the reply. The established
      * path has a way out — a retransmit stall arms
@@ -4414,7 +4415,7 @@ class Connection {
     }
 
     /**
-     * Retransmit periods an unanswered SYN must outlast before a resend may
+     * <p>Retransmit periods an unanswered SYN must outlast before a resend may
      * rotate the connect onto a fresh outbound tunnel.
      * <p>Three, not the rotation's own send count. The measured false positive
      * fired every rotation in one 15-minute window about 2s into a 20s phase, on
@@ -4429,7 +4430,7 @@ class Connection {
     static final int SYN_ROTATION_MIN_PERIODS = 3;
 
     /**
-     * Retransmit periods a rotated tunnel must still have left in the handshake's
+     * <p>Retransmit periods a rotated tunnel must still have left in the handshake's
      * budget for that rotation to be affordable.
      * <p>Two, deliberately the same number that triggers the rotation,
      * {@link #SYN_RESEND_ROTATION_SENDS}: a fresh tunnel is worth switching to
@@ -4449,7 +4450,7 @@ class Connection {
     static final int SYN_ROTATION_AFFORD_PERIODS = 2;
 
     /**
-     * Pure decision: has this handshake waited long enough on the tunnel it
+     * <p>Pure decision: has this handshake waited long enough on the tunnel it
      * picked for a rotation to be a verdict rather than a guess?
      * <p>The send-count threshold alone is not a measure of time. SYN retransmits
      * are paced at {@link #getSynRetransmitInterval()}, which tracks the path —
@@ -4481,7 +4482,7 @@ class Connection {
     }
 
     /**
-     * Ceiling on the outbound-tunnel rotations one handshake may spend, however
+     * <p>Ceiling on the outbound-tunnel rotations one handshake may spend, however
      * long its budget is.
      * <p>Each rotation is a fresh tunnel selection and a fresh set of SYN
      * retransmits; past a handful the connect is no longer trying paths, it is
@@ -4496,7 +4497,7 @@ class Connection {
     static final int SYN_ROTATION_MAX = 3;
 
     /**
-     * Pure decision: how many outbound-tunnel rotations this handshake's
+     * <p>Pure decision: how many outbound-tunnel rotations this handshake's
      * wall-clock budget can pay for.
      * <p>A rotation only counts as a try at a new path if the new tunnel gets the
      * patience the first one got - {@link #SYN_ROTATION_AFFORD_PERIODS}
@@ -4527,7 +4528,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: does the handshake still have enough budget left for a
+     * <p>Pure decision: does the handshake still have enough budget left for a
      * rotated tunnel to be worth rotating to?
      * <p>The room is asked for in SYN retransmit intervals: a fresh tunnel has to
      * be selected, carry a SYN and bring the answer back at all, and less than
@@ -4550,7 +4551,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: how long this connect has waited on the outbound tunnel it
+     * <p>Pure decision: how long this connect has waited on the outbound tunnel it
      * is about to blame.
      * <p>The first rotation is judged against the SYN's own age. A repeat
      * rotation has to be judged against the previous rotation instead, or the
@@ -4569,7 +4570,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: should this packet's retransmit be paced through the paced
+     * <p>Pure decision: should this packet's retransmit be paced through the paced
      * queue rather than sent directly?
      * <p>The first {@link #IMMEDIATE_RETX_BURST} packets of a timer fire are sent
      * directly to avoid flooding the I2CP queue with a single-timer-fire burst.
@@ -4588,7 +4589,7 @@ class Connection {
     }
 
     /**
-     * Notify all threads waiting in {@link #packetSendChoke}.
+     * <p>Notify all threads waiting in {@link #packetSendChoke}.
      * Also update pacing rate since window size may have changed.
      */
     void windowAdjusted() {
@@ -4596,7 +4597,7 @@ class Connection {
         updatePacingRate();
     }
 
-    /** Ack immediately. */
+    /** <p>Ack immediately. */
     void ackImmediately() {
         PacketLocal packet;
         // if we don't have anything to retransmit, send a small ACK
@@ -4613,7 +4614,7 @@ class Connection {
     }
 
     /**
-     * Got a packet we shouldn't have, send 'em a reset.
+     * <p>Got a packet we shouldn't have, send 'em a reset.
      * More than one reset may be sent.
      */
     private void sendReset() {
@@ -4649,7 +4650,7 @@ class Connection {
     }
 
     /**
-     * Flush any data that we can. Non-blocking.
+     * <p>Flush any data that we can. Non-blocking.
      */
     void sendAvailable() {
         // this grabs the data, builds a packet, and queues it up via sendPacket
@@ -4660,7 +4661,7 @@ class Connection {
     }
 
     /**
-     * Trigger immediate retransmission of unacked packets after a soft failure
+     * <p>Trigger immediate retransmission of unacked packets after a soft failure
      * (e.g., tunnel expiry, no tunnels). This schedules the retransmit event
      * with zero delay to retry sending on a new tunnel without waiting for RTO.
      * <p>Immediate reschedules are rate-limited: when the router soft-fails
@@ -4727,7 +4728,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: is this soft-failure report too close to the last
+     * <p>Pure decision: is this soft-failure report too close to the last
      * permitted immediate retransmit to fire another now?
      * <p>Derived from {@link #scheduleSoftFailureRetransmit}; extracted for
      * testability.  A report at exactly {@code minSpacingMs} after the last is
@@ -4748,7 +4749,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: how long must pass before a soft-failure report may force
+     * <p>Pure decision: how long must pass before a soft-failure report may force
      * another immediate retransmit pass?
      * <p>An established connection is paced by its own retransmit timeout, not
      * by the SYN-phase floor. The floor is a SYN constant - 750ms, chosen for a
@@ -4782,7 +4783,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: may this soft failure ask the router for a fresh outbound
+     * <p>Pure decision: may this soft failure ask the router for a fresh outbound
      * tunnel, or has the connection rotated recently enough that another ask
      * would only move the pair again?
      * <p>See {@link #SOFT_ROTATION_SPACING_MS} for why the rotation is paced
@@ -4803,7 +4804,7 @@ class Connection {
     }
 
     /**
-     * Record one No LeaseSet status from the router, and decide whether this
+     * <p>Record one No LeaseSet status from the router, and decide whether this
      * connect should be abandoned rather than resent.
      * <p>The router holds a client message while it searches for the destination's
      * LeaseSet, so a second and third report are the search failing again, not a
@@ -4833,7 +4834,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: has this connection been told often enough that the router has
+     * <p>Pure decision: has this connection been told often enough that the router has
      * no LeaseSet for the destination to stop attempting the connect?
      * <p>An established connection is left alone: the status describes a send that
      * could not be routed, and a connection already carrying acknowledged data has
@@ -4850,7 +4851,7 @@ class Connection {
     }
 
     /**
-     * This sends all 'normal' packets (acks and data) for the first time.
+     * <p>This sends all 'normal' packets (acks and data) for the first time.
      * Retransmits are done in ResendPacketEvent below.
      * Resets, pings, and pongs are done elsewhere in this class,
      * or in {@link ConnectionManager} or ConnectionHandler.
@@ -4959,7 +4960,7 @@ class Connection {
     }
 
     /**
-     * Process the acks and nacks received in a packet.
+     * <p>Process the acks and nacks received in a packet.
      * <p>Note: the returned list is a reused, internally-owned buffer
      * ({@code _ackedList}) that is cleared at the start of the next
      * {@code ackPackets()} call. Callers MUST fully consume it before the
@@ -5203,7 +5204,7 @@ class Connection {
     }
 
     /**
-     * Notify the scheduler that an event occurred on this connection.
+     * <p>Notify the scheduler that an event occurred on this connection.
      */
     void eventOccurred() {
         TaskScheduler sched = _chooser.getScheduler(this);
@@ -5222,7 +5223,7 @@ class Connection {
     }
 
     /**
-     * Tell the manager this path to the peer died, so the next connect to that
+     * <p>Tell the manager this path to the peer died, so the next connect to that
      * destination waits out its cooldown instead of paying the stall again.
      * <p>Only a death after the stream established belongs here: a connect that
      * never established is recorded by
@@ -5239,7 +5240,7 @@ class Connection {
     }
 
     /**
-     * Called by CPH when a CLOSE packet is sent.
+     * <p>Called by CPH when a CLOSE packet is sent.
      * Idempotent: only the first call sets the timestamp.
      */
     public void notifyCloseSent() {
@@ -5266,20 +5267,20 @@ class Connection {
         // that's it, wait for notifyLastPacketAcked() or closeReceived()
     }
 
-    /** Interval between "Duplicate CLOSE sent" reports. */
+    /** <p>Interval between "Duplicate CLOSE sent" reports. */
     private static final long DUPLICATE_CLOSE_LOG_INTERVAL_MS = 60 * 1000L;
 
-    /** Duplicate-close notifications seen since startup. */
+    /** <p>Duplicate-close notifications seen since startup. */
     private static final AtomicLong _duplicateCloseSent = new AtomicLong();
 
-    /** Notifications suppressed since the last emitted report. */
+    /** <p>Notifications suppressed since the last emitted report. */
     private static final AtomicLong _duplicateCloseSuppressed = new AtomicLong();
 
-    /** When the last report was emitted. */
+    /** <p>When the last report was emitted. */
     private static final AtomicLong _lastDuplicateCloseLog = new AtomicLong();
 
     /**
-     * Rate-limit the duplicate-close report.
+     * <p>Rate-limit the duplicate-close report.
      *
      * @param now current time in milliseconds
      * @return true if this occurrence should be reported
@@ -5295,7 +5296,7 @@ class Connection {
     }
 
     /**
-     * Notify that a close was received.
+     * <p>Notify that a close was received.
      * Called by CPH.
      * May be called multiple times.
      */
@@ -5331,7 +5332,7 @@ class Connection {
     }
 
     /**
-     * Notify that a close that we sent, and all previous packets, were acked.
+     * <p>Notify that a close that we sent, and all previous packets, were acked.
      * Called by CPH. Only call this once.
      * @since 0.9.9
      */
@@ -5345,7 +5346,7 @@ class Connection {
     }
 
     /**
-     * Notify that a reset was received.
+     * <p>Notify that a reset was received.
      * May be called multiple times.
      */
     public void resetReceived() {
@@ -5361,27 +5362,27 @@ class Connection {
     }
 
     /**
-     * Check if a reset has been received on this connection.
+     * <p>Check if a reset has been received on this connection.
      *
      * @return true if a reset was received
      */
     public boolean getResetReceived() {return _resetReceived.get();}
 
     /**
-     * Timestamp when a reset was received.
+     * <p>Timestamp when a reset was received.
      * @return 0 if not received
      */
     public long getResetReceivedOn() {return _resetReceivedOn.get();}
 
     /**
-     * Check if this is an inbound connection.
+     * <p>Check if this is an inbound connection.
      *
      * @return true if inbound
      */
     public boolean isInbound() {return _isInbound;}
 
     /**
-     * Always true at the start, even if we haven't gotten a reply on an
+     * <p>Always true at the start, even if we haven't gotten a reply on an
      * outbound connection. Only set to false on disconnect.
      * For outbound, use {@link #getHighestAckedThrough()} &gt;= 0 also,
      * to determine if the connection is up.
@@ -5395,33 +5396,33 @@ class Connection {
     public boolean getIsConnected() {return _connected.get();}
 
     /**
-     * Check if this connection has been hard-disconnected (via RESET).
+     * <p>Check if this connection has been hard-disconnected (via RESET).
      *
      * @return true if hard-disconnected
      */
     public boolean getHardDisconnected() {return _hardDisconnected;}
 
     /**
-     * Check if a reset has been sent on this connection.
+     * <p>Check if a reset has been sent on this connection.
      *
      * @return true if a reset was sent
      */
     public boolean getResetSent() {return _resetSentOn.get() > 0;}
 
     /**
-     * Timestamp when a reset was sent.
+     * <p>Timestamp when a reset was sent.
      * @return 0 if not sent
      */
     public long getResetSentOn() {return _resetSentOn.get();}
 
     /**
-     * Timestamp when the disconnect was scheduled.
+     * <p>Timestamp when the disconnect was scheduled.
      * @return 0 if not scheduled
      */
     public long getDisconnectScheduledOn() {return _disconnectScheduledOn.get();}
 
     /**
-     * Must be called when we are done with this connection.
+     * <p>Must be called when we are done with this connection.
      * Enters TIME-WAIT if necessary, and removes from connection manager.
      * May be called multiple times.
      * This closes the socket side.
@@ -5437,7 +5438,7 @@ class Connection {
     }
 
     /**
-     * Must be called when we are done with this connection.
+     * <p>Must be called when we are done with this connection.
      * May be called multiple times.
      * This closes the socket side.
      * In normal operation, this is called when a CLOSE has been received,
@@ -5525,7 +5526,7 @@ class Connection {
     }
 
     /**
-     * Must be called when we are done with this connection.
+     * <p>Must be called when we are done with this connection.
      * Final disconnect. Remove from conn manager.
      * May be called multiple times.
      */
@@ -5571,7 +5572,7 @@ class Connection {
     }
 
     /**
-     * Cancel and remove all packets awaiting ack.
+     * <p>Cancel and remove all packets awaiting ack.
      */
     private void killOutstandingPackets() {
         synchronized (_outboundPacketsLock) {
@@ -5584,7 +5585,7 @@ class Connection {
     }
 
     /**
-     * Schedule the end of the TIME-WAIT state,
+     * <p>Schedule the end of the TIME-WAIT state,
      * but only if not previously scheduled.
      * Must call either this or disconnectComplete().
      *
@@ -5597,10 +5598,10 @@ class Connection {
         return true;
     }
 
-    /** Disconnect scheduled event. */
+    /** <p>Disconnect scheduled event. */
     private class DisconnectEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Log that the TIME-WAIT window opened on this connection.
+         * <p>Log that the TIME-WAIT window opened on this connection.
          */
         DisconnectEvent() {
             super();
@@ -5610,13 +5611,13 @@ class Connection {
             }
         }
         /**
-         * Disconnect the connection when the timer fires.
+         * <p>Disconnect the connection when the timer fires.
          */
         public void timeReached() {disconnectComplete();}
     }
 
     /**
-     * Called from {@link SchedulerImpl}.
+     * <p>Called from {@link SchedulerImpl}.
      *
      * @param msToWait wait in ms before the ConEvent releases its waiters
      * @since 0.9.23 moved here so we can use our timer
@@ -5626,7 +5627,7 @@ class Connection {
     }
 
     /**
-     * Schedule an event on our timer.
+     * <p>Schedule an event on our timer.
      * The event should use the no-arg constructor; the pool is set here.
      *
      * @return the reusable AckDupEvent for duplicate ACK scheduling
@@ -5635,13 +5636,13 @@ class Connection {
     AckDupEvent getAckDupEvent() { return _ackDupEvent; }
 
     /**
-     * Destination of the remote peer.
+     * <p>Destination of the remote peer.
      * @return peer Destination or null if unset
      */
     public synchronized Destination getRemotePeer() {return _remotePeer;}
 
     /**
-     * Short label for the remote peer, for log lines.
+     * <p>Short label for the remote peer, for log lines.
      * @return the first 8 base32 chars of the peer hash in brackets,
      *         or "[Unknown]" while the peer is still unset
      */
@@ -5650,7 +5651,7 @@ class Connection {
     }
 
     /**
-     * The remote peer's truncated hash on its own, for the log-throttle keys
+     * <p>The remote peer's truncated hash on its own, for the log-throttle keys
      * that must not carry the brackets a log line needs.
      *
      * @return the first 8 base32 chars of the peer hash, or {@code Unknown}
@@ -5663,7 +5664,7 @@ class Connection {
     }
 
     /**
-     * Remote peer of this connection, non-null.
+     * <p>Remote peer of this connection, non-null.
      * @param peer non-null
      */
     public void setRemotePeer(Destination peer) {
@@ -5679,7 +5680,7 @@ class Connection {
     }
 
     /**
-     * The key to verify signatures with.
+     * <p>The key to verify signatures with.
      * The transient SPK if previously received,
      * else {@link #getRemotePeer()}.getSigningPublicKey() if previously received,
      * else null.
@@ -5694,7 +5695,7 @@ class Connection {
     }
 
     /**
-     * Transient signing public key of the remote peer.
+     * <p>Transient signing public key of the remote peer.
      * @param transientSPK null ok
      * @since 0.9.39
      */
@@ -5708,13 +5709,13 @@ class Connection {
     }
 
     /**
-     * What stream do we send data to the peer on?
+     * <p>What stream do we send data to the peer on?
      * @return non-global stream sending ID, or 0 if unknown
      */
     public long getSendStreamId() {return _sendStreamId.get();}
 
     /**
-     * Stream ID that we send data on.
+     * <p>Stream ID that we send data on.
      * @param id 0 to 0xffffffff
      * @throws IllegalStateException if already set to nonzero
      */
@@ -5726,13 +5727,13 @@ class Connection {
     }
 
     /**
-     * The stream ID of a peer connection that sends data to us, or zero if unknown.
+     * <p>The stream ID of a peer connection that sends data to us, or zero if unknown.
      * @return receive stream ID, or 0 if unknown
      */
     public long getReceiveStreamId() {return _receiveStreamId.get();}
 
     /**
-     * Claim this connection's slot release, once per generation. The winner
+     * <p>Claim this connection's slot release, once per generation. The winner
      * (first CAS false→true) owns the budget release; every other teardown
      * path — a disconnectAllHard() sweep racing disconnectComplete(), a
      * failed bind's catch racing a later teardown — sees true and must skip
@@ -5747,7 +5748,7 @@ class Connection {
     }
 
     /**
-     * Re-arm the slot-release claim for a new generation, called by
+     * <p>Re-arm the slot-release claim for a new generation, called by
      * {@link net.i2p.client.streaming.impl.ConnectionManager#assignReceiveStreamId} when a pooled connection
      * binds a fresh reservation token: the next teardown of this object must
      * be able to claim again.
@@ -5758,7 +5759,7 @@ class Connection {
     }
 
     /**
-     * Clear both stream IDs so this connection can be bound to a fresh pair.
+     * <p>Clear both stream IDs so this connection can be bound to a fresh pair.
      * <p>{@link #setSendStreamId(long)} and {@link #setReceiveStreamId(long)} are
      * one-shot {@code compareAndSet(0, id)} and throw when the slot is occupied,
      * so a connection handed back by the stream pool could never be re-bound:
@@ -5775,7 +5776,7 @@ class Connection {
     }
 
     /**
-     * Stream ID that the peer sends data on.
+     * <p>Stream ID that the peer sends data on.
      * @param id 0 to 0xffffffff
      * @throws IllegalStateException if already set to nonzero
      */
@@ -5787,50 +5788,50 @@ class Connection {
     }
 
     /**
-     * When did we last send anything to the peer?
+     * <p>When did we last send anything to the peer?
      * @return Last time we sent data
      */
     public long getLastSendTime() {return _lastSendTime;}
 
     /**
-     * What was the last packet Id sent to the peer?
+     * <p>What was the last packet Id sent to the peer?
      * @return The last sent packet ID
      */
     public long getLastSendId() {return _lastSendId.get();}
     /**
-     * Retrieve the current ConnectionOptions.
+     * <p>Retrieve the current ConnectionOptions.
      * @return the current ConnectionOptions, non-null
      */
     public ConnectionOptions getOptions() {return _options;}
     /**
-     * ConnectionOptions for this connection.
+     * <p>ConnectionOptions for this connection.
      * @param opts ConnectionOptions non-null
      */
     public void setOptions(ConnectionOptions opts) {_options = opts;}
 
     /**
-     * The ConnectionManager that created this connection.
+     * <p>The ConnectionManager that created this connection.
      * @return the owning connection manager
      * @since 0.9.21
      */
     public ConnectionManager getConnectionManager() {return _connectionManager;}
 
     /**
-     * I2P session for this connection.
+     * <p>I2P session for this connection.
      *
      * @return the I2PSession this connection sends and receives over
      */
     public I2PSession getSession() {return _session;}
 
     /**
-     * Socket associated with this connection.
+     * <p>Socket associated with this connection.
      *
      * @return the socket, or null if not yet set
      */
     public I2PSocketFull getSocket() {return _socket;}
 
     /**
-     * Socket associated with this connection.
+     * <p>Socket associated with this connection.
      *
      * @param socket the socket the connection will read and write on once it is
      *               established
@@ -5838,21 +5839,21 @@ class Connection {
     public void setSocket(I2PSocketFull socket) {_socket = socket;}
 
     /**
-     * The remote port.
+     * <p>The remote port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getPort() {return _remotePort;}
 
     /**
-     * Local port of this connection.
+     * <p>Local port of this connection.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getLocalPort() {return _localPort;}
 
     /**
-     * Why this connection failed or gave up, in the words an application reads
+     * <p>Why this connection failed or gave up, in the words an application reads
      * back after a failed connect.
      *
      * @return the recorded reason, or null while no failure has been recorded
@@ -5860,7 +5861,7 @@ class Connection {
     public String getConnectionError() {return _connectionError;}
 
     /**
-     * Records why this connection failed or gave up. The give-up paths call this
+     * <p>Records why this connection failed or gave up. The give-up paths call this
      * just before {@link #disconnect(boolean)} so the disconnect line can name the
      * rule that fired; an application reading it after a failed connect gets the
      * same words.
@@ -5870,7 +5871,7 @@ class Connection {
     public void setConnectionError(String err) {_connectionError = err;}
 
     /**
-     * Names the reason a caller is disconnecting the stream, for the disconnect
+     * <p>Names the reason a caller is disconnecting the stream, for the disconnect
      * log line only. Use it where no application-facing error is recorded - a
      * pooled stream evicted for age, the manager shutting down - so the line does
      * not have to fall back to saying nothing was recorded.
@@ -5881,7 +5882,7 @@ class Connection {
     void setDisconnectCause(String cause) {_disconnectCause = cause;}
 
     /**
-     * Lifetime of this connection in milliseconds.
+     * <p>Lifetime of this connection in milliseconds.
      *
      * @return connection lifetime in ms
      */
@@ -5892,84 +5893,84 @@ class Connection {
     }
 
     /**
-     * Packet handler for this connection.
+     * <p>Packet handler for this connection.
      *
      * @return the packet handler
      */
     public ConnectionPacketHandler getPacketHandler() {return _handler;}
 
     /**
-     * Total bytes sent on this connection.
+     * <p>Total bytes sent on this connection.
      *
      * @return lifetime bytes sent
      */
     public long getLifetimeBytesSent() {return _lifetimeBytesSent.get();}
 
     /**
-     * Total bytes received on this connection.
+     * <p>Total bytes received on this connection.
      *
      * @return lifetime bytes received
      */
     public long getLifetimeBytesReceived() {return _lifetimeBytesReceived.get();}
 
     /**
-     * Total duplicate messages sent on this connection.
+     * <p>Total duplicate messages sent on this connection.
      *
      * @return lifetime duplicate messages sent
      */
     public long getLifetimeDupMessagesSent() {return _lifetimeDupMessageSent.get();}
 
     /**
-     * Total duplicate bytes sent on this connection.
+     * <p>Total duplicate bytes sent on this connection.
      *
      * @return lifetime duplicate bytes sent
      */
     public long getLifetimeDupBytesSent() {return _lifetimeDupBytesSent.get();}
 
     /**
-     * Total duplicate messages received on this connection.
+     * <p>Total duplicate messages received on this connection.
      *
      * @return lifetime duplicate messages received
      */
     public long getLifetimeDupMessagesReceived() {return _lifetimeDupMessageReceived.get();}
 
     /**
-     * Increment the lifetime bytes sent counter.
+     * <p>Increment the lifetime bytes sent counter.
      *
      * @param bytes number of bytes to add
      */
     public void incrementBytesSent(int bytes) {_lifetimeBytesSent.addAndGet(bytes);}
 
     /**
-     * Increment the lifetime duplicate messages sent counter.
+     * <p>Increment the lifetime duplicate messages sent counter.
      *
      * @param msgs number of duplicate messages to add
      */
     public void incrementDupMessagesSent(int msgs) {_lifetimeDupMessageSent.addAndGet(msgs);}
 
     /**
-     * Increment the lifetime duplicate bytes sent counter.
+     * <p>Increment the lifetime duplicate bytes sent counter.
      *
      * @param bytes number of duplicate bytes to add
      */
     public void incrementDupBytesSent(int bytes) {_lifetimeDupBytesSent.addAndGet(bytes);}
 
     /**
-     * Increment the lifetime bytes received counter.
+     * <p>Increment the lifetime bytes received counter.
      *
      * @param bytes number of bytes to add
      */
     public void incrementBytesReceived(int bytes) {_lifetimeBytesReceived.addAndGet(bytes);}
 
     /**
-     * Increment the lifetime duplicate messages received counter.
+     * <p>Increment the lifetime duplicate messages received counter.
      *
      * @param msgs number of duplicate messages to add
      */
     public void incrementDupMessagesReceived(int msgs) {_lifetimeDupMessageReceived.addAndGet(msgs);}
 
     /**
-     * Time when the scheduler next want to send a packet, or -1 if
+     * <p>Time when the scheduler next want to send a packet, or -1 if
      * never.  This should be set when we want to send on timeout, for
      * instance, or want to delay an ACK.
      * @return the next time the scheduler will want to send a packet, or -1 if never.
@@ -5979,7 +5980,7 @@ class Connection {
     }
 
     /**
-     * If the next send time is currently &gt;= 0 (i.e. not "never"),
+     * <p>If the next send time is currently &gt;= 0 (i.e. not "never"),
      * this may make the next time sooner but will not make it later.
      * If the next send time is currently &lt; 0 (i.e. "never"),
      * this will set it to the time specified, but not later than
@@ -6002,7 +6003,7 @@ class Connection {
     }
 
     /**
-     * Choking state toward the other side.
+     * <p>Choking state toward the other side.
      * If on is true or the value has changed, this will call ackImmediately().
      * @param on true for choking
      * @since 0.9.29
@@ -6028,7 +6029,7 @@ class Connection {
     }
 
     /**
-     * Choked state set by the other side.
+     * <p>Choked state set by the other side.
      * @param on true for choked
      * @since 0.9.29
      */
@@ -6097,14 +6098,14 @@ class Connection {
     }
 
     /**
-     * Whether the other side is choking us.
+     * <p>Whether the other side is choking us.
      * @return true if the remote has advertised a zero window
      * @since 0.9.29
      */
     public boolean isChoked() {return _isChoked;}
 
     /**
-     * The window to restore when the remote unchokes us.
+     * <p>The window to restore when the remote unchokes us.
      * <p>Restores the pre-choke window and nothing more, capped at the current
      * per-stream ceiling so a window saved under a more generous ceiling cannot
      * jump the queue past what the pipe and heap allow now.
@@ -6128,31 +6129,31 @@ class Connection {
     }
 
     /**
-     * How many packets have we sent and the other side has ACKed?
+     * <p>How many packets have we sent and the other side has ACKed?
      * @return Count of how many packets ACKed.
      */
     public long getAckedPackets() {return _ackedPackets.get();}
     /**
-     * Timestamp when this connection was created.
+     * <p>Timestamp when this connection was created.
      *
      * @return router clock time in milliseconds at construction
      */
     public long getCreatedOn() {return _createdOn;}
 
     /**
-     * Timestamp when a close was sent.
+     * <p>Timestamp when a close was sent.
      * @return 0 if not sent
      */
     public long getCloseSentOn() {return _closeSentOn.get();}
 
     /**
-     * Timestamp when a close was received.
+     * <p>Timestamp when a close was received.
      * @return 0 if not received
      */
     public long getCloseReceivedOn() {return _closeReceivedOn.get();}
 
     /**
-     * Update shared options from the TCB cache.
+     * <p>Update shared options from the TCB cache.
      */
     public void updateShareOpts() {
         if (_closeSentOn.get() > 0 && !_updatedShareOpts) {
@@ -6162,19 +6163,19 @@ class Connection {
     }
 
     /**
-     * Increment the count of unacked packets received.
+     * <p>Increment the count of unacked packets received.
      */
     public void incrementUnackedPacketsReceived() {_unackedPacketsReceived.incrementAndGet();}
 
     /**
-     * Count of unacked packets received.
+     * <p>Count of unacked packets received.
      *
      * @return number of unacked packets received
      */
     public int getUnackedPacketsReceived() {return _unackedPacketsReceived.get();}
 
     /**
-     * How many packets have we sent but not yet received an ACK for?
+     * <p>How many packets have we sent but not yet received an ACK for?
      * @return Count of packets in-flight.
      */
     public int getUnackedPacketsSent() {
@@ -6182,7 +6183,7 @@ class Connection {
     }
 
     /**
-     * For {@link net.i2p.client.streaming.impl.ConnectionPacketHandler#adjustWindow}.
+     * <p>For {@link net.i2p.client.streaming.impl.ConnectionPacketHandler#adjustWindow}.
      *
      * @return the monitor guarding the outbound window map
      * @since 0.9.71
@@ -6190,7 +6191,7 @@ class Connection {
     public Object getWindowLock() {return _outboundPacketsLock;}
 
     /**
-     * Lazily allocate the sender-side unacked-window map.
+     * <p>Lazily allocate the sender-side unacked-window map.
      * Caller must hold {@link #_outboundPacketsLock}.
      *
      * @return the non-null window map
@@ -6203,7 +6204,7 @@ class Connection {
     }
 
     /**
-     * Null-safe window size.
+     * <p>Null-safe window size.
      * Caller must hold {@link #_outboundPacketsLock}.
      *
      * @return 0 when the window was never allocated
@@ -6214,7 +6215,7 @@ class Connection {
     }
 
     /**
-     * Lazily allocate the paced-send queue.
+     * <p>Lazily allocate the paced-send queue.
      * Caller must hold {@link #_pacedQueueLock}.
      *
      * @return the non-null paced queue
@@ -6227,27 +6228,27 @@ class Connection {
     }
 
     /**
-     * Congestion window end sequence number.
+     * <p>Congestion window end sequence number.
      *
      * @return the congestion window end
      */
     public long getCongestionWindowEnd() {return _congestionWindowEnd;}
 
     /**
-     * Congestion window end sequence number.
+     * <p>Congestion window end sequence number.
      *
      * @param endMsg the new congestion window end
      */
     public void setCongestionWindowEnd(long endMsg) {_congestionWindowEnd = endMsg;}
 
     /**
-     * Highest outbound packet we have received an ack for.
+     * <p>Highest outbound packet we have received an ack for.
      * @return the message id, -1 until the first ack
      */
     public long getHighestAckedThrough() {return _highestAckedThrough.get();}
 
     /**
-     * Timestamp of the last send or receive activity.
+     * <p>Timestamp of the last send or receive activity.
      *
      * @return the later of last send time and last receive time
      */
@@ -6255,7 +6256,7 @@ class Connection {
         return (_lastSendTime > _lastReceivedOn ? _lastSendTime : _lastReceivedOn);
     }
 
-    /** Congestion occurred. */
+    /** <p>Congestion occurred. */
     private void congestionOccurred() {
         // Record the highest unacked packet ID at the time of congestion.
         // This is used by ResendPacketEvent to determine whether to shrink
@@ -6267,7 +6268,7 @@ class Connection {
     }
 
     /**
-     * Called when a packet is received on this connection.
+     * <p>Called when a packet is received on this connection.
      * Updates the last received timestamp and resets the activity timer.
      */
     void packetReceived() {
@@ -6277,14 +6278,14 @@ class Connection {
     }
 
     /**
-     * Wait for the connection to be established, with the option's connectTimeout.
+     * <p>Wait for the connection to be established, with the option's connectTimeout.
      */
      void waitForConnect() {
          waitForConnect(0);
      }
 
     /**
-     * Wait for the connection to be established, but no longer than timeoutMs.
+     * <p>Wait for the connection to be established, but no longer than timeoutMs.
      * If the connection fails or the timeout is exceeded, sets _connectionError.
      * @param timeoutMs max wait in ms; if &lt;= 0 uses the connection option's connectTimeout
      */
@@ -6351,7 +6352,7 @@ class Connection {
       }
 
     /**
-     * The entry a blocking connect writes while it waits, naming how long it is
+     * <p>The entry a blocking connect writes while it waits, naming how long it is
      * prepared to wait for the handshake to finish.
      *
      * @param peer the remote peer as the bracketed hash truncation
@@ -6366,7 +6367,7 @@ class Connection {
     }
 
     /**
-     * The entry for the end of a blocking connect's wait, whether it ended with
+     * <p>The entry for the end of a blocking connect's wait, whether it ended with
      * a connection or with the timeout giving up.
      *
      * @param peer the remote peer as the bracketed hash truncation
@@ -6383,7 +6384,7 @@ class Connection {
     }
 
     /**
-     * The entry for a handshake that stops resending its synchronize packet
+     * <p>The entry for a handshake that stops resending its synchronize packet
      * because the peer has never acknowledged it.
      * <p>The send count is the point of the line: it says whether the give-up
      * fired on the send budget or on the wall clock, and 18,727 of these entries
@@ -6414,7 +6415,7 @@ class Connection {
     }
 
     /**
-     * The entry for spending a handshake's one outbound-tunnel rotation.
+     * <p>The entry for spending a handshake's one outbound-tunnel rotation.
      * <p>The budget left is the point of the line: it says whether the rotation
      * can ride a tunnel the pool already holds or has to start a build this
      * handshake will not live to see.
@@ -6439,7 +6440,7 @@ class Connection {
     }
 
     /**
-     * The entry for a stalled established connection rotating its outbound tunnel.
+     * <p>The entry for a stalled established connection rotating its outbound tunnel.
      * <p>The run length and the firing count are what make the line actionable:
      * they say whether this is one lost packet or a tunnel that is not carrying
      * anything, and the rotation is the router's answer to the second case.
@@ -6457,7 +6458,7 @@ class Connection {
     }
 
     /**
-     * The words for why a stream is being hard-disconnected, for the arrow of the
+     * <p>The words for why a stream is being hard-disconnected, for the arrow of the
      * disconnect line. A caller that decided the reason names it; otherwise the
      * error recorded on the connection is the reason, with the
      * {@code "Connection failed: "} or {@code "Connection timed out: "} prefix the
@@ -6482,7 +6483,7 @@ class Connection {
     }
 
     /**
-     * The entry one hard disconnect writes.
+     * <p>The entry one hard disconnect writes.
      * <p>The RESET is what a hard disconnect <em>is</em>, so it is not a finding
      * worth a segment, and every caller except {@code ConnectionManager} drops
      * the connection - the clause is written only for the caller that kept it and
@@ -6503,7 +6504,7 @@ class Connection {
     }
 
     /**
-     * The connection-manager half of a disconnect entry. The clean-disconnect
+     * <p>The connection-manager half of a disconnect entry. The clean-disconnect
      * path reports both halves; the hard-disconnect path writes it only for the
      * caller that kept the connection, since every other caller drops it.
      * Printing the boolean would read as "true" where the reader needs to know
@@ -6521,7 +6522,7 @@ class Connection {
     }
 
     /**
-     * The smallest remaining inactivity window the timer will wait out instead
+     * <p>The smallest remaining inactivity window the timer will wait out instead
      * of performing the inactivity action, in ms. It is the fuzz the timer is
      * built with, so it is the granularity at which the deadline is actually
      * maintained.
@@ -6531,7 +6532,7 @@ class Connection {
     static final long INACTIVITY_RESCHEDULE_FLOOR_MS = 5 * 1000;
 
     /**
-     * Whether a fired inactivity timer should wait out the time left on the
+     * <p>Whether a fired inactivity timer should wait out the time left on the
      * window instead of performing the inactivity action now.
      *
      * <p>{@code resetActivityTimer()} arms the deadline at
@@ -6553,7 +6554,7 @@ class Connection {
     }
 
     /**
-     * Pure decision: the inactivity window has elapsed and the disconnect action
+     * <p>Pure decision: the inactivity window has elapsed and the disconnect action
      * is configured - does the stream still have data on our side that the
      * application has not read?
      * <p>A remote that has sent nothing for the window while we are still
@@ -6577,7 +6578,7 @@ class Connection {
     }
 
     /**
-     * The row for an inactivity timeout that did not close the stream because
+     * <p>The row for an inactivity timeout that did not close the stream because
      * the application still has unread data in hand. The unread count is the
      * number that says how far behind the reader is, which is what separates a
      * slow application from a dead path.
@@ -6594,7 +6595,7 @@ class Connection {
                DataHelper.formatDuration(windowMs);
     }
 
-    /** Reset activity timer. */
+    /** <p>Reset activity timer. */
     private void resetActivityTimer() {
         long howLong = _options.getInactivityTimeout();
         if (howLong <= 0) {return;}
@@ -6602,10 +6603,10 @@ class Connection {
         _activityTimer.reschedule(howLong, false); // use the later of current and previous timeout
     }
 
-    /** Activity timer. */
+    /** <p>Activity timer. */
     private class ActivityTimer extends SimpleTimer2.TimedEvent {
         /**
-         * Registers the inactivity event on the connection timer with a 5 second fuzz.
+         * <p>Registers the inactivity event on the connection timer with a 5 second fuzz.
          */
         public ActivityTimer() {
             super(_timer);
@@ -6615,7 +6616,7 @@ class Connection {
             setFuzz((int) INACTIVITY_RESCHEDULE_FLOOR_MS);
         }
         /**
-         * Perform the configured inactivity action.
+         * <p>Perform the configured inactivity action.
          */
         public void timeReached() {
             debugPeriodic("inactivity-fire",
@@ -6722,7 +6723,7 @@ class Connection {
         }
 
         /**
-         * Time left before the inactivity timeout.
+         * <p>Time left before the inactivity timeout.
          * @return the time left
          */
         public final long getTimeLeft() {
@@ -6735,21 +6736,21 @@ class Connection {
     }
 
     /**
-     * Input stream that the local peer receives data on.
+     * <p>Input stream that the local peer receives data on.
      *
      * @return the inbound message stream, non-null
      */
     public MessageInputStream getInputStream() {return _inputStream;}
 
     /**
-     * Output stream that the local peer sends data to the remote peer on.
+     * <p>Output stream that the local peer sends data to the remote peer on.
      *
      * @return the outbound message stream, non-null
      */
     public MessageOutputStream getOutputStream() {return _outputStream;}
 
     /**
-     * Receive/send stream IDs as {@code "recv/send"}, {@code "Unknown"} when
+     * <p>Receive/send stream IDs as {@code "recv/send"}, {@code "Unknown"} when
      * not yet assigned.
      *
      * @return the receive and send stream IDs joined with a slash, never null
@@ -6761,7 +6762,7 @@ class Connection {
     }
 
     /**
-     * First 8 characters of the local destination's base32 hash, so a log line
+     * <p>First 8 characters of the local destination's base32 hash, so a log line
      * names which of this router's services owns the stream. "unknown" until
      * the session has a local destination.
      *
@@ -6775,7 +6776,7 @@ class Connection {
     }
 
     /**
-     * One-line identity for log lines that have to stay short: which of this
+     * <p>One-line identity for log lines that have to stay short: which of this
      * router's services owns the stream, and the peer at the other end.
      * {@link #toString()} is a multi-line diagnostic dump, and a per-event line
      * built from it buries the log — the tail loss probe alone emitted 17,700
@@ -6792,7 +6793,7 @@ class Connection {
     }
 
     /**
-     * Human-readable summary of this connection.
+     * <p>Human-readable summary of this connection.
      */
     @Override
     public String toString() {
@@ -6853,7 +6854,7 @@ class Connection {
     }
 
     /**
-     * Tail Loss Probe: fire at ~2*RTT to detect loss before the RTO timer.
+     * <p>Tail Loss Probe: fire at ~2*RTT to detect loss before the RTO timer.
      * Re-sends the oldest unacked packet as a probe. If the original was lost,
      * the probe fills the gap and the peer's ACK triggers fast recovery.
      * If the original was delivered, the duplicate triggers ackImmediately().
@@ -6865,7 +6866,7 @@ class Connection {
      */
     private class TLProbeEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Whether a probe is already scheduled. Every read and write,
+         * <p>Whether a probe is already scheduled. Every read and write,
          * including the clear in timeReached(), happens under this event's
          * monitor — clearing it unlocked let a scheduleProbe() racing the
          * fire get dropped: the flag was still true for the scheduler, then
@@ -6873,11 +6874,11 @@ class Connection {
          */
         private boolean _pending;
 
-        /** The timer event that fires a throughput probe. */
+        /** <p>The timer event that fires a throughput probe. */
         TLProbeEvent() { super(_timer); }
 
         /**
-         * Schedules a throughput probe.
+         * <p>Schedules a throughput probe.
          *
          * @param delayMs how long to wait before probing, in milliseconds
          */
@@ -6889,7 +6890,7 @@ class Connection {
         }
 
         /**
-         * Cancel the pending probe, if any.
+         * <p>Cancel the pending probe, if any.
          */
         @Override
         public synchronized boolean cancel() {
@@ -6898,7 +6899,7 @@ class Connection {
         }
 
         /**
-         * Send the tail loss probe when the timer fires.
+         * <p>Send the tail loss probe when the timer fires.
          */
         @Override
         public void timeReached() {
@@ -6910,7 +6911,7 @@ class Connection {
     }
 
     /**
-     * Send a tail loss probe: re-enqueue the oldest unacked packet.
+     * <p>Send a tail loss probe: re-enqueue the oldest unacked packet.
      * No congestion control — TLP is a probe, not a confirmed loss.
      */
     private void sendTLProbe() {
@@ -6950,7 +6951,7 @@ class Connection {
     }
 
     /**
-     * A single retransmit timer for all packets.
+     * <p>A single retransmit timer for all packets.
      * See RFCs 5681 and 6298.
      *
      * @since 0.9.46
@@ -6958,7 +6959,7 @@ class Connection {
     class RetransmitEvent extends SimpleTimer2.TimedEvent {
 
         /**
-         * Whether a timer event is pending. Every read and write happens
+         * <p>Whether a timer event is pending. Every read and write happens
          * under this event's monitor — including the clear at the top of
          * timeReached() — so a schedule racing the pass cannot observe a
          * half-updated state.
@@ -6966,7 +6967,7 @@ class Connection {
         private boolean _scheduled;
 
         /**
-         * True while a retransmit pass (timeReached) is executing. Kept under
+         * <p>True while a retransmit pass (timeReached) is executing. Kept under
          * this event's monitor so schedulers racing the pass can tell that
          * _scheduled == false is transient (the pass is mid-flight) rather
          * than "no timer pending, arm a fresh one the pass will overwrite".
@@ -6974,7 +6975,7 @@ class Connection {
         private boolean _passRunning;
 
         /**
-         * Set when a caller armed a fresh timer while a pass was running.
+         * <p>Set when a caller armed a fresh timer while a pass was running.
          * The pass then skips its own end-of-pass re-arm, so a soft-failure
          * immediate retry or an ACK-anchored deadline is not clobbered by a
          * full-RTO push-back issued after the pass had already read the
@@ -6982,11 +6983,11 @@ class Connection {
          */
         private boolean _freshArmedDuringPass;
 
-        /** Retransmit event. */
+        /** <p>Retransmit event. */
         RetransmitEvent() {super(_timer);}
 
         /**
-         * Cancel the pending retransmission timer.
+         * <p>Cancel the pending retransmission timer.
          */
         @Override
         public synchronized boolean cancel() {
@@ -6998,7 +6999,7 @@ class Connection {
         }
 
         /**
-         * Schedule the retransmit timer if it is not already running.
+         * <p>Schedule the retransmit timer if it is not already running.
          * While a pass is executing this reports "already running" without
          * arming: the pass re-arms at its end, or has been superseded by a
          * fresh arm which it then skips, so a caller racing the timer
@@ -7017,7 +7018,7 @@ class Connection {
         }
 
         /**
-         * Force immediate reschedule with minimum delay, cancelling any
+         * <p>Force immediate reschedule with minimum delay, cancelling any
          * pending timer. Used by scheduleSoftFailureRetransmit() so that
          * a soft-failure notification triggers a retransmit without
          * waiting for the current RTO to elapse.
@@ -7038,7 +7039,7 @@ class Connection {
         }
 
         /**
-         * Push back the retransmission timeout to the given RTO.
+         * <p>Push back the retransmission timeout to the given RTO.
          *
          * @param rto the new retransmission timeout (ms)
          */
@@ -7052,7 +7053,7 @@ class Connection {
         }
 
         /**
-         * Push back the retransmission timer to the given DELAY FROM NOW, but
+         * <p>Push back the retransmission timer to the given DELAY FROM NOW, but
          * allow the fire time to move EARLIER if the new deadline is earlier
          * than the currently scheduled one. RFC 6298 section 5.3 restarts the
          * timer at the full RTO on every new ACK; with trickle ACKs that keeps
@@ -7078,7 +7079,7 @@ class Connection {
         }
 
         /**
-         * Re-arm the timer at the end of a retransmit pass. Skipped when a
+         * <p>Re-arm the timer at the end of a retransmit pass. Skipped when a
          * caller armed a fresh event while the pass was running — a
          * soft-failure immediate retry or an ACK-anchored deadline — since
          * re-arming here would push that earlier fire time back out to a
@@ -7098,7 +7099,7 @@ class Connection {
         }
 
         /**
-         * Retransmit packets and adjust congestion state when the timer fires.
+         * <p>Retransmit packets and adjust congestion state when the timer fires.
          */
         @Override
         public void timeReached() {
@@ -7119,7 +7120,7 @@ class Connection {
         }
 
         /**
-         * The retransmit pass itself, split out of timeReached() so the
+         * <p>The retransmit pass itself, split out of timeReached() so the
          * monitor-scoped bookkeeping around it stays legible. Runs with no
          * lock held.
          */
@@ -7641,7 +7642,7 @@ class Connection {
             }
         }
         /**
-         * Records a retransmit timer firing and detects stalls.
+         * <p>Records a retransmit timer firing and detects stalls.
          * If ackPackets() was called since the last retransmit, resets the
          * counter. Otherwise increments it, and reports a stall once the run
          * without forward ACK progress passes RETRANSMIT_STALL_MS on a
@@ -7668,7 +7669,7 @@ synchronized boolean checkRetransmitStall() {
         }
 
         /**
-         * Length of the current run of retransmit firings without forward ACK
+         * <p>Length of the current run of retransmit firings without forward ACK
          * progress.
          *
          * @param now the clock reading to measure from (ms since the epoch)
@@ -7679,7 +7680,7 @@ synchronized boolean checkRetransmitStall() {
         }
 
         /**
-         * Checks liveness backstops: if the remote has been silent for the full
+         * <p>Checks liveness backstops: if the remote has been silent for the full
          * inactivity window, or has been silent while the oldest unacked packet is
          * also past its wall-clock budget, forces a disconnect. A send-side stall
          * alone does not close the connection - see {@link #sendStallIsFatal(long,
@@ -7745,19 +7746,19 @@ synchronized boolean checkRetransmitStall() {
     }
 
     /**
-     * Inner class for paced packet transmission.
+     * <p>Inner class for paced packet transmission.
      * Drains from _pacedQueue, one packet per firing.
      * If more packets remain, reschedules itself with the next packet's delay.
      */
     private class PacedPacketEvent extends SimpleTimer2.TimedEvent {
 
-        /** The timer event that sends the next paced packet. */
+        /** <p>The timer event that sends the next paced packet. */
         PacedPacketEvent() {
             super(_timer);
         }
 
         /**
-         * Send the next paced packet when the timer fires.
+         * <p>Send the next paced packet when the timer fires.
          */
         public void timeReached() {
             PacketLocal packet;
@@ -7798,27 +7799,27 @@ synchronized boolean checkRetransmitStall() {
         }
     }
 
-    /** Reusable event to send an ACK for a duplicate packet after a short delay. */
+    /** <p>Reusable event to send an ACK for a duplicate packet after a short delay. */
     class AckDupEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Timestamp of the last ACK DUP mark. Volatile: written on the
+         * <p>Timestamp of the last ACK DUP mark. Volatile: written on the
          * receive thread by mark(), read on the timer thread by
          * timeReached(); a plain long also permits a torn read.
          */
         private volatile long _created;
 
-        /** Ack dup event. */
+        /** <p>Ack dup event. */
         AckDupEvent() {
             super(_timer);
         }
 
-        /** Call before each forceReschedule() to record the creation time. */
+        /** <p>Call before each forceReschedule() to record the creation time. */
         void mark() {
             _created = _context.clock().now();
         }
 
         /**
-         * Send an ACK for a duplicate packet when the timer fires.
+         * <p>Send an ACK for a duplicate packet when the timer fires.
          */
         public void timeReached() {
             // Same guard the other per-connection timers carry — a dup-ACK
@@ -7856,37 +7857,37 @@ synchronized boolean checkRetransmitStall() {
     }
 
     /**
-     * Notify waiters to reschedule the connection event.
+     * <p>Notify waiters to reschedule the connection event.
      */
     class ConEvent extends SimpleTimer2.TimedEvent {
-        /** Con event. */
+        /** <p>Con event. */
         ConEvent() {super();}
         /**
-         * Notify event waiters when the timer fires.
+         * <p>Notify event waiters when the timer fires.
          */
         public void timeReached() {eventOccurred();}
         /**
-         * Description of the event.
+         * <p>Description of the event.
          */
         @Override
         public String toString() {return "event on connection to " + getRemotePeerString();}
     }
 
     /**
-     * If we have been explicitly NACKed three times, retransmit the packet even if
+     * <p>If we have been explicitly NACKed three times, retransmit the packet even if
      * there are other packets in flight.
      */
     static final int FAST_RETRANSMIT_THRESHOLD = 3;
 
     /**
-     * Number of retransmits sent directly per RTO fire before remaining
+     * <p>Number of retransmits sent directly per RTO fire before remaining
      * retransmits are paced, to avoid flooding the I2CP queue with a
      * single-timer-fire burst. @since 0.9.71+.
      */
     static final int IMMEDIATE_RETX_BURST = 4;
 
     /**
-     * Once a packet has been transmitted this many times, always send it
+     * <p>Once a packet has been transmitted this many times, always send it
      * directly instead of pacing it: a repeatedly-resent packet is
      * recovery-critical and must not starve behind a stale pacing rate in the
      * paced queue (hard drain deadline). @since 0.9.71+.
@@ -7894,7 +7895,7 @@ synchronized boolean checkRetransmitStall() {
     static final int MAX_PACED_RETX = 4;
 
     /**
-     * Window size below which pacing is bypassed to avoid the stale-initial-RTT
+     * <p>Window size below which pacing is bypassed to avoid the stale-initial-RTT
      * throttle.  During slow-start the window itself is the bottleneck and the
      * pacing rate (computed from {@code DEFAULT_INITIAL_RTO = 2s}) would cap
      * throughput at ~108 KB/s regardless of actual path capacity.
@@ -7903,7 +7904,7 @@ synchronized boolean checkRetransmitStall() {
     static final int PACING_SLOWSTART_THRESHOLD = 8;
 
     /**
-     * A new ResendPacketEvent from the pool or a fresh instance.
+     * <p>A new ResendPacketEvent from the pool or a fresh instance.
      * @param packet the packet the event will retransmit
      * @return the reused-or-new event, already bound to that packet
      * @since 0.9.46
@@ -7918,19 +7919,19 @@ synchronized boolean checkRetransmitStall() {
         return evt;
     }
 
-    /** Pool of reusable ResendPacketEvent instances for fast retransmit. */
+    /** <p>Pool of reusable ResendPacketEvent instances for fast retransmit. */
     private final ConcurrentLinkedQueue<ResendPacketEvent> _resendEventPool = new ConcurrentLinkedQueue<>();
 
     /**
-     * Timer event that resends a single outbound packet when it fires and then
+     * <p>Timer event that resends a single outbound packet when it fires and then
      * offers itself back to {@code _resendEventPool} for reuse.
      */
     class ResendPacketEvent extends SimpleTimer2.TimedEvent {
-        /** The packet to retransmit. */
+        /** <p>The packet to retransmit. */
         private PacketLocal _packet;
 
         /**
-         * Bind the event to a packet and the router's shared timer.
+         * <p>Bind the event to a packet and the router's shared timer.
          *
          * @param packet the packet to retransmit when the event fires
          */
@@ -7940,7 +7941,7 @@ synchronized boolean checkRetransmitStall() {
         }
 
         /**
-         * Retransmit the packet when the timer fires, then return this
+         * <p>Retransmit the packet when the timer fires, then return this
          * event to the pool for reuse.
          */
         public void timeReached() {
@@ -7949,13 +7950,13 @@ synchronized boolean checkRetransmitStall() {
         }
 
         /**
-         * Fire an immediate retransmit instead of waiting out the current RTO.
+         * <p>Fire an immediate retransmit instead of waiting out the current RTO.
          * @since 0.9.46
          */
         void fastRetransmit() {reschedule(0);}
 
         /**
-         * Retransmit the packet if we need to.
+         * <p>Retransmit the packet if we need to.
          * <p>
          * ackImmediately() above calls directly in here, so
          * we have to use forceReschedule() instead of schedule() below,

@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for {@link TunnelPool#poolPrefix(String, Hash)}, the prefix every
+ * <p>Unit tests for {@link TunnelPool#poolPrefix(String, Hash)}, the prefix every
  * log message about a client pool leads with.
  * <p>Brackets in a log line are reserved for hashes: the console linkifier
  * ({@code refreshLogs.js}) turns any bracketed 8-character token into a lease
@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 public class TunnelPoolPrefixTest {
 
     /**
-     * A nickname is written bare, with no brackets around it.
+     * <p>A nickname is written bare, with no brackets around it.
      */
     @Test
     public void testNicknameIsNotBracketed() {
@@ -28,7 +28,7 @@ public class TunnelPoolPrefixTest {
     }
 
     /**
-     * A nickname that happens to be 8 characters long is still not bracketed -
+     * <p>A nickname that happens to be 8 characters long is still not bracketed -
      * that is exactly the length the linkifier parses as a lease set.
      */
     @Test
@@ -40,7 +40,7 @@ public class TunnelPoolPrefixTest {
     }
 
     /**
-     * With no nickname the destination hash is used, and there the brackets are
+     * <p>With no nickname the destination hash is used, and there the brackets are
      * right: an 8-character base32 hash is a lease set, and the link goes to the
      * destination the row is about.
      */
@@ -53,7 +53,7 @@ public class TunnelPoolPrefixTest {
     }
 
     /**
-     * A nickname wins over the hash - it is what the operator typed and what
+     * <p>A nickname wins over the hash - it is what the operator typed and what
      * the tunnels page shows.
      */
     @Test
@@ -63,7 +63,7 @@ public class TunnelPoolPrefixTest {
     }
 
     /**
-     * A 32-byte destination hash built from a name, so each test has a hash
+     * <p>A 32-byte destination hash built from a name, so each test has a hash
      * whose base32 form is stable.
      *
      * @param name the bytes to fill the hash from, padded or truncated to 32
@@ -77,7 +77,7 @@ public class TunnelPoolPrefixTest {
     }
 
     /**
-     * A pool whose destination is not known yet still gets a prefix that says
+     * <p>A pool whose destination is not known yet still gets a prefix that says
      * so in words, rather than a bracketed "null" the linkifier would try to
      * resolve.
      */

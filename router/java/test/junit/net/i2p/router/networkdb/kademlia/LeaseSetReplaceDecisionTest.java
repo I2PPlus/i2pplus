@@ -13,7 +13,7 @@ import net.i2p.data.LeaseSet2;
 import net.i2p.router.Router;
 
 /**
- * Tests the replace/reject decision for incoming LeaseSet stores.
+ * <p>Tests the replace/reject decision for incoming LeaseSet stores.
  * The decision is the choke point shared by
  * {@link net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade#store}
  * and {@link net.i2p.router.networkdb.kademlia.TransientDataStore#put}: keep the

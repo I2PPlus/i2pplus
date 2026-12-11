@@ -14,7 +14,7 @@ import net.i2p.data.PrivateKeyFile;
 import net.i2p.data.SigningPrivateKey;
 
 /**
- * Handles router private key files, extending PrivateKeyFile to provide
+ * <p>Handles router private key files, extending PrivateKeyFile to provide
  * RouterIdentity access instead of Destination. Maintains the same file format
  * as the parent class while adding router-specific functionality.
  *
@@ -22,7 +22,7 @@ import net.i2p.data.SigningPrivateKey;
  */
 public class RouterPrivateKeyFile extends PrivateKeyFile {
     /**
-     * Constructor with the router private key file path.
+     * <p>Constructor with the router private key file path.
      *
      * @param file the router private key file to read the identity from
      */
@@ -32,7 +32,7 @@ public class RouterPrivateKeyFile extends PrivateKeyFile {
     }
 
     /**
-     * Read it in from the file.
+     * <p>Read it in from the file.
      * Also sets the local privKey and signingPrivKey.
      * @return the router identity
      * @throws IOException if the file cannot be opened or its bytes cannot be read

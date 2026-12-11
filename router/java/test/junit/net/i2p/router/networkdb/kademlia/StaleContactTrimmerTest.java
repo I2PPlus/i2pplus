@@ -23,7 +23,7 @@ import net.i2p.router.peermanager.ProfileOrganizer;
 import net.i2p.util.Clock;
 
 /**
- * Tests {@link StaleContactTrimmer}: a full bucket evicts the entry with the
+ * <p>Tests {@link StaleContactTrimmer}: a full bucket evicts the entry with the
  * oldest contact evidence, but only past the grace window; otherwise the
  * newcomer is rejected.
  *

@@ -4,7 +4,7 @@ import java.util.Map;
 import net.i2p.data.Hash;
 
 /**
- * Filter definition element for a single explicitly defined remote destination.
+ * <p>Filter definition element for a single explicitly defined remote destination.
  * <p>Defines access control for a specific remote destination using a .b32 address,
  * applying the given threshold to limit connection behavior from that destination.</p>
  *
@@ -12,11 +12,11 @@ import net.i2p.data.Hash;
  */
 class ExplicitFilterDefinitionElement extends FilterDefinitionElement {
 
-    /** The destination this rule matches, decoded from its address. */
+    /** <p>The destination this rule matches, decoded from its address. */
     private final Hash hash;
 
     /**
-     * Create an element for the single destination named by the address, and
+     * <p>Create an element for the single destination named by the address, and
      * decode it to the hash used as the tracker's key.
      *
      * @param b32 A string with the .b32 representation of the remote destination

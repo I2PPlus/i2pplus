@@ -6,16 +6,16 @@ import org.bouncycastle.crypto.params.AsymmetricKeyParameter;
 import org.bouncycastle.pqc.crypto.util.SecretWithEncapsulationImpl;
 
 /**
- * Generator for ML-KEM encapsulated secrets.
+ * <p>Generator for ML-KEM encapsulated secrets.
  * Creates encapsulated secrets for secure key exchange in post-quantum cryptography.
  */
 public class MLKEMGenerator
 {
-    /** The source of randomness. */
+    /** <p>The source of randomness. */
     private final SecureRandom sr;
 
     /**
-     * Creates a generator that draws its randomness from the given source.
+     * <p>Creates a generator that draws its randomness from the given source.
      *
      * @param random the source of randomness the KEM engine is initialized from
      */
@@ -25,7 +25,7 @@ public class MLKEMGenerator
     }
 
     /**
-     * Draws 32 fresh random bytes and encapsulates a shared secret for the recipient.
+     * <p>Draws 32 fresh random bytes and encapsulates a shared secret for the recipient.
      *
      * @param recipientKey the recipient's ML-KEM public key, from which the parameter set and
      *                     engine are taken
@@ -45,7 +45,7 @@ public class MLKEMGenerator
         return new SecretWithEncapsulationImpl(kemEncrypt[0], kemEncrypt[1]);
     }
     /**
-     * Encapsulates a secret using the supplied randomness instead of drawing fresh bytes.
+     * <p>Encapsulates a secret using the supplied randomness instead of drawing fresh bytes.
      *
      * @param recipientKey the recipient's ML-KEM public key, from which the parameter set and
      *                     engine are taken

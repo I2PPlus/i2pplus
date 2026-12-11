@@ -12,19 +12,20 @@ import java.io.IOException;
 import java.io.Writer;
 
 /**
+ * <p>
  * Defines the lifecycle interface for router subsystems. Provides startup, shutdown, restart, and status reporting capabilities for manageable components.
  *
  */
 public interface Service {
     /**
-     * Instruct the service that it should start normal operation.
+     * <p>Instruct the service that it should start normal operation.
      * This call DOES block until the service is ready.
      *
      */
     public void startup();
 
     /**
-     * Instruct the service that the router is shutting down and that it should do
+     * <p>Instruct the service that the router is shutting down and that it should do
      * whatever is necessary to go down gracefully.  It should not depend on other
      * components at this point.  This call DOES block.
      *
@@ -32,13 +33,13 @@ public interface Service {
     public void shutdown();
 
     /**
-     * Perform a soft restart.
+     * <p>Perform a soft restart.
      *
      */
     public void restart();
 
     /**
-     * Render the status as HTML.
+     * <p>Render the status as HTML.
      *
      * @param out the writer to write to
      * @throws IOException if an error occurs writing

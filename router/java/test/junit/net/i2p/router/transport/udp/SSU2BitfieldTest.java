@@ -7,7 +7,7 @@ import java.util.Arrays;
 import org.junit.Test;
 
 /**
- * Tests the ACK-block to bitfield conversion, in particular that the span derived
+ * <p>Tests the ACK-block to bitfield conversion, in particular that the span derived
  * from unvalidated range bytes is bounded before any bitfield is allocated.
  *
  * The span is attacker-controlled: a ~1.5KB ACK block with 767 ranges of 0xff
@@ -18,11 +18,11 @@ import org.junit.Test;
  */
 public class SSU2BitfieldTest {
 
-    /** Largest range array a 1.5KB datagram can carry: (1500 - 5) / 2. */
+    /** <p>Largest range array a 1.5KB datagram can carry: (1500 - 5) / 2. */
     private static final int MAX_RANGES_IN_MTU = 767;
 
     /**
-     * A hostile ACK block: every range byte is 0xff, so the implied span is
+     * <p>A hostile ACK block: every range byte is 0xff, so the implied span is
      * ~391,000 bits. Must be rejected, not turned into a 48KB bitfield.
      */
     @Test
@@ -44,7 +44,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * Same hostile block, but with a negative thru - what a signed-int misread
+     * <p>Same hostile block, but with a negative thru - what a signed-int misread
      * of the wire produces. The span math must not wrap, or the size check would
      * be bypassed.
      */
@@ -66,7 +66,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * A block whose span is exactly the cap is still accepted; the next range up
+     * <p>A block whose span is exactly the cap is still accepted; the next range up
      * (spans are multiples of 256) is rejected. Guards the comparison itself.
      */
     @Test
@@ -93,7 +93,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * A range array of rangeCount pairs of (255 nacked, 1 acked).
+     * <p>A range array of rangeCount pairs of (255 nacked, 1 acked).
      *
      * @param thru the highest acked message number, unused - the array does not
      *             depend on it, the parameter only mirrors the call sites
@@ -116,7 +116,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * A legitimate multi-range ACK still decodes to exactly the acked bits.
+     * <p>A legitimate multi-range ACK still decodes to exactly the acked bits.
      * Ranges are built the way toAckBlock() builds them: from the highest
      * message number down, alternating gaps (nack count) and runs (ack count).
      */
@@ -141,7 +141,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * The no-ranges case (contiguous acks only) must be unaffected.
+     * <p>The no-ranges case (contiguous acks only) must be unaffected.
      */
     @Test
     public void testNoRanges() {
@@ -155,7 +155,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * A range claiming more acked bits than the span covers must not write
+     * <p>A range claiming more acked bits than the span covers must not write
      * below the bitfield offset (the ACK block is internally inconsistent).
      * The span covers thru-205 through thru, so the ack run stops at the offset
      * instead of running away to j--.
@@ -174,7 +174,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * toAckBlock() must render exactly the runs the bitfield holds, and a
+     * <p>toAckBlock() must render exactly the runs the bitfield holds, and a
      * decode of the block must restore them — including across word
      * boundaries and the 255-bit caps. This pins the word-walking rewrite
      * against the per-bit walk it replaced.
@@ -202,7 +202,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * A single top bit with a zero top run: acnt must be 0 and the ranges must
+     * <p>A single top bit with a zero top run: acnt must be 0 and the ranges must
      * start with the nack gap below thru.
      */
     @Test
@@ -219,7 +219,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * toAckBlock() hands AckBlock an array of exactly two bytes per range it
+     * <p>toAckBlock() hands AckBlock an array of exactly two bytes per range it
      * produced, not the maxRanges-sized worst case. Only rangeCount * 2 bytes
      * reach the wire, so the slack was invisible in the packet and visible
      * only as a retained allocation - up to 1024 bytes per ACK block.
@@ -243,7 +243,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * Seeded random patterns - long runs past the 255-bit caps, gaps past
+     * <p>Seeded random patterns - long runs past the 255-bit caps, gaps past
      * word boundaries, alternation - must round-trip through the ACK block.
      * This is the property the per-bit walk had, and the word walk must keep.
      */
@@ -281,7 +281,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * forEachAndNot must call back exactly the newly acked bits, in ascending
+     * <p>forEachAndNot must call back exactly the newly acked bits, in ascending
      * order, which value-to-callback the word-walking diff preserves.
      */
     @Test
@@ -301,7 +301,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * forEachAndNot over seeded, word-crossing patterns: the callback list is
+     * <p>forEachAndNot over seeded, word-crossing patterns: the callback list is
      * exactly the bits this bitfield holds and bf2 lacked, in ascending order,
      * and bf2 ends up holding the union. The expected set is computed bit by
      * bit, so it pins the word-walking diff to the per-bit version it
@@ -334,7 +334,7 @@ public class SSU2BitfieldTest {
     }
 
     /**
-     * Fill a bitfield with random runs and gaps inside [base, base + span),
+     * <p>Fill a bitfield with random runs and gaps inside [base, base + span),
      * so the patterns cross 64-bit word edges and the 255-bit range caps.
      *
      * @param rnd the source of run and gap lengths

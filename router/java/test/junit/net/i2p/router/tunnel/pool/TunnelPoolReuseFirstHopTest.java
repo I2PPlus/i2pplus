@@ -19,7 +19,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.TunnelInfo;
 
 /**
- * The reuse scan's first-hop exclusion. A new client tunnel gets its peers by
+ * <p>The reuse scan's first-hop exclusion. A new client tunnel gets its peers by
  * one of two paths: the peer selector, which is handed the first hops the
  * executor already has a build on, or the reuse of a recent tunnel, which 75%
  * of client builds take. The reuse path ignored that set, so it handed back the
@@ -39,7 +39,7 @@ public class TunnelPoolReuseFirstHopTest {
     private static final long NOW = 1_000_000L;
 
     /**
-     * A distinct peer hash, made unique among this class's hops by its first
+     * <p>A distinct peer hash, made unique among this class's hops by its first
      * byte.
      *
      * @param b the first byte of the hash
@@ -52,7 +52,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * A set of build-request hops to hold a reuse off of.
+     * <p>A set of build-request hops to hold a reuse off of.
      *
      * @param hops the excluded peers
      * @return a mutable set holding them
@@ -62,7 +62,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * An eligible reuse candidate of the given length, with hops numbered
+     * <p>An eligible reuse candidate of the given length, with hops numbered
      * gateway first as {@link TunnelInfo} numbers them: hop 0 is the gateway,
      * and for an outbound tunnel that is this router.
      *
@@ -84,7 +84,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * Nothing excluded means the reuse scan behaves exactly as it did before the
+     * <p>Nothing excluded means the reuse scan behaves exactly as it did before the
      * exclusion was threaded through it - a null set and an empty one are both
      * no-ops, so no caller has to guard.
      */
@@ -97,7 +97,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * An outbound build request goes to hop 1, one hop in from our gateway, so
+     * <p>An outbound build request goes to hop 1, one hop in from our gateway, so
      * that is the hop the exclusion holds the reuse off of - not hop 0, which is
      * this router.
      */
@@ -112,7 +112,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * An inbound build is dispatched from the far end, so its first hop is the
+     * <p>An inbound build is dispatched from the far end, so its first hop is the
      * gateway, hop 0 - the same rule
      * BuildRequestor.getBuildRequestPeer() applies to an inbound config. Getting
      * this backwards would exclude the wrong hop on every inbound pool.
@@ -129,7 +129,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * A busy middle or far hop does not disqualify the reuse. Only the peer the
+     * <p>A busy middle or far hop does not disqualify the reuse. Only the peer the
      * build is dispatched to is what the gate rejects, so a tunnel that shares a
      * downstream hop with an in-flight build is still worth reusing.
      */
@@ -145,7 +145,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * A zero-hop tunnel - this router and nothing else - has no hop for an
+     * <p>A zero-hop tunnel - this router and nothing else - has no hop for an
      * outbound build request to go to, so it is never held back, and a short
      * hop list must not read past its end.
      */
@@ -158,7 +158,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * The scan itself moves past a candidate on an excluded hop and reuses the
+     * <p>The scan itself moves past a candidate on an excluded hop and reuses the
      * next eligible tunnel, rather than falling all the way through to a fresh
      * three-hop selection.
      */
@@ -178,7 +178,7 @@ public class TunnelPoolReuseFirstHopTest {
     }
 
     /**
-     * How many of the candidates the first-hop rule rejects, in scan order.
+     * <p>How many of the candidates the first-hop rule rejects, in scan order.
      *
      * @param tunnels the candidates, in the order the scan walks them
      * @param inbound whether the pool builds inbound tunnels

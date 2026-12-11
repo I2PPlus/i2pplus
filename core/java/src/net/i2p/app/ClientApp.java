@@ -1,7 +1,7 @@
 package net.i2p.app;
 
 /**
- * If a class started via {@code clients.config} implements this interface,
+ * <p>If a class started via {@code clients.config} implements this interface,
  * it will be used to manage the client, instead of starting with main()
  * <p>
  * Clients implementing this interface MUST provide the following constructor:
@@ -22,7 +22,7 @@ package net.i2p.app;
 public interface ClientApp {
 
     /**
-     * Do not take a long time. Do not block. Start threads here if necessary.
+     * <p>Do not take a long time. Do not block. Start threads here if necessary.
      * Client must call {@link net.i2p.app.ClientAppManager#notify} at least once within this
      * method to change the state from INITIALIZED to something else.
      * Will not be called multiple times on the same object.
@@ -32,7 +32,7 @@ public interface ClientApp {
     public void startup() throws Throwable;
 
     /**
-     * Do not take a long time. Do not block. Use a thread if necessary.
+     * <p>Do not take a long time. Do not block. Use a thread if necessary.
      * If previously running, client must call {@link net.i2p.app.ClientAppManager#notify} at least once within this
      * method to change the state to STOPPING or STOPPED.
      * May be called multiple times on the same object, in any state.
@@ -43,14 +43,14 @@ public interface ClientApp {
     public void shutdown(String[] args) throws Throwable;
 
     /**
-     * The current state of the ClientApp.
+     * <p>The current state of the ClientApp.
      *
      * @return non-null
      */
     public ClientAppState getState();
 
     /**
-     * The generic name of the ClientApp, used for registration,
+     * <p>The generic name of the ClientApp, used for registration,
      * e.g. "console". Do not translate.
      *
      * @return non-null
@@ -58,7 +58,7 @@ public interface ClientApp {
     public String getName();
 
     /**
-     * The display name of the ClientApp, used in user interfaces.
+     * <p>The display name of the ClientApp, used in user interfaces.
      * The app must translate.
      *
      * @return non-null

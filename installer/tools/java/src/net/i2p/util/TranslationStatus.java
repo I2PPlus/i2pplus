@@ -22,7 +22,7 @@ import java.util.zip.ZipFile;
 import net.i2p.I2PAppContext;
 
 /**
- * Output translation stats by loading ResourceBundles from jars and wars,
+ * <p>Output translation stats by loading ResourceBundles from jars and wars,
  * in html or text format.
  *
  * Compiled Java property bundles are read from the jars and wars in the build
@@ -87,7 +87,7 @@ public class TranslationStatus {
                                               "apps/routerconsole/java/src/edu/internet2/ndt/locale" };
 
     /**
-     * Create a report generator.
+     * <p>Create a report generator.
      *
      * @param ctx context, used to locate the build output directory
      * @param html true to emit an HTML fragment for the router console,
@@ -105,7 +105,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Build the language list. Scans the source PO dirs and the ndt property
+     * <p>Build the language list. Scans the source PO dirs and the ndt property
      * directory for the set of locale codes actually present, then sorts them
      * alphabetically. Falls back to BASE_LANGS if the build tree is not found.
      *
@@ -137,7 +137,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Extract the locale code from a translation file name, or null if it is
+     * <p>Extract the locale code from a translation file name, or null if it is
      * not a translation file. Handles messages_xx.po, man_xx.po and
      * Tcpbw100_msgs_xx.properties (and the en template, which is skipped).
      *
@@ -158,7 +158,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Build the report.
+     * <p>Build the report.
      *
      * Each element of <code>files</code> is a jar or war in the build output
      * directory; its compiled bundles are read and the per-resource tables are
@@ -356,7 +356,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Number of resources a locale is still missing.
+     * <p>Number of resources a locale is still missing.
      *
      * The bundle count can exceed the resource total, because the gettext
      * resources store Indonesian and Hebrew under the gettext codes "id" and
@@ -569,7 +569,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Resolve the source tree root used to locate non-compiled translation
+     * <p>Resolve the source tree root used to locate non-compiled translation
      * files. Prefers the {@code i2p.src.dir} system property, which the ant
      * targets set because they run from the build output directory; falls back
      * to the parent of the working directory.
@@ -584,7 +584,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Parse a locale code string (e.g. "ar" or "zh_TW") into a Locale.
+     * <p>Parse a locale code string (e.g. "ar" or "zh_TW") into a Locale.
      *
      * <p>Used only for reporting. Do NOT pass the result to
      * {@link ResourceBundle#getBundle}: on JDK 1.8 {@code new Locale("he")}
@@ -606,7 +606,7 @@ public class TranslationStatus {
     }
 
     /**
-     * The bundle name to load for a suffix found in the archive, with any
+     * <p>The bundle name to load for a suffix found in the archive, with any
      * resource-bundle suffix already applied.
      *
      * <p>Passing the suffix in the bundle name sidesteps locale negotiation
@@ -621,7 +621,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Return the locales sorted alphabetically by language code (then country),
+     * <p>Return the locales sorted alphabetically by language code (then country),
      * rather than by descending count. Used for the summary table.
      *
      * @param locales locales to sort
@@ -645,7 +645,7 @@ public class TranslationStatus {
     }
 
     /**
-     * Write the report for the given jars and wars to stdout.
+     * <p>Write the report for the given jars and wars to stdout.
      *
      * Usage: TranslationStatus [-h] [jar-or-war ...]
      * <p>

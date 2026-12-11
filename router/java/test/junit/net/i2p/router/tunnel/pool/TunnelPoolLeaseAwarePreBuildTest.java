@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
+ * <p>
  * Contract tests for {@link TunnelPool#needsLeaseAwarePreBuild(boolean, long, long, long, long)},
  * the trigger that makes a server pool replace tunnels early enough to keep the
  * LeaseSet it publishes advertised for the lease cap rather than the lease floor.
@@ -29,24 +30,24 @@ import org.junit.Test;
  */
 public class TunnelPoolLeaseAwarePreBuildTest {
 
-    /** One minute in milliseconds. */
+    /** <p>One minute in milliseconds. */
     private static final long MINUTE = 60 * 1000L;
-    /** The lease floor, matching {@code LEASE_MIN_REMAINING_MS}. */
+    /** <p>The lease floor, matching {@code LEASE_MIN_REMAINING_MS}. */
     private static final long LEASE_FLOOR = 3 * MINUTE;
-    /** The ordinary proactive window, matching {@code PRE_BUILD_WINDOW_MS}. */
+    /** <p>The ordinary proactive window, matching {@code PRE_BUILD_WINDOW_MS}. */
     private static final long WINDOW = 3 * MINUTE;
-    /** A fixed clock so the arithmetic under test is readable. */
+    /** <p>A fixed clock so the arithmetic under test is readable. */
     private static final long NOW = 1_700_000_000_000L;
 
     /**
-     * JUnit creates one instance per test method; the predicate under test is
+     * <p>JUnit creates one instance per test method; the predicate under test is
      * static, so the instance carries no state.
      */
     public TunnelPoolLeaseAwarePreBuildTest() {
     }
 
     /**
-     * The regression: a published set down at the lease floor cannot be lifted by
+     * <p>The regression: a published set down at the lease floor cannot be lifted by
      * the tunnels the pool already holds, so the pool has to be replacing them
      * now.
      */
@@ -57,7 +58,7 @@ public class TunnelPoolLeaseAwarePreBuildTest {
     }
 
     /**
-     * A set already past its advertised end is worse than one at the floor, and
+     * <p>A set already past its advertised end is worse than one at the floor, and
      * the trigger has to stay engaged through it.
      */
     @Test
@@ -67,7 +68,7 @@ public class TunnelPoolLeaseAwarePreBuildTest {
     }
 
     /**
-     * Exactly at the widened bar still engages - that is the point at which a
+     * <p>Exactly at the widened bar still engages - that is the point at which a
      * replacement built now lands while the oldest tunnel can still carry a
      * full-length lease.
      */
@@ -78,7 +79,7 @@ public class TunnelPoolLeaseAwarePreBuildTest {
     }
 
     /**
-     * A millisecond past the bar disengages, which is what stops the extra build
+     * <p>A millisecond past the bar disengages, which is what stops the extra build
      * volume once the published life is back.
      */
     @Test
@@ -88,7 +89,7 @@ public class TunnelPoolLeaseAwarePreBuildTest {
     }
 
     /**
-     * A set advertised for the life the lease cap allows needs nothing extra:
+     * <p>A set advertised for the life the lease cap allows needs nothing extra:
      * the ordinary window already keeps it there.
      */
     @Test
@@ -98,7 +99,7 @@ public class TunnelPoolLeaseAwarePreBuildTest {
     }
 
     /**
-     * A pool that has published nothing yet is not in this state - there is no
+     * <p>A pool that has published nothing yet is not in this state - there is no
      * short advertised life to lift, and the mint path handles the empty case.
      */
     @Test
@@ -107,7 +108,7 @@ public class TunnelPoolLeaseAwarePreBuildTest {
     }
 
     /**
-     * Only a pool that publishes a LeaseSet has a lease supply to protect.  An
+     * <p>Only a pool that publishes a LeaseSet has a lease supply to protect.  An
      * outbound or exploratory pool spends the same build budget on bandwidth, and
      * widening its window would take builds from the direction the LeaseSet
      * problem does not involve.
@@ -121,7 +122,7 @@ public class TunnelPoolLeaseAwarePreBuildTest {
     }
 
     /**
-     * The bar tracks the window the pool is already using.  A pool whose builds
+     * <p>The bar tracks the window the pool is already using.  A pool whose builds
      * are timing out runs on a 6m window, so its widened bar is 9m and a set
      * advertised for 7m still engages - the pool that is slow to build is the one
      * that has to start earliest.

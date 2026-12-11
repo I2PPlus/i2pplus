@@ -7,7 +7,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Cryptographic algorithm availability checker and advisor.
+ * <p>Cryptographic algorithm availability checker and advisor.
  * <p>
  * This utility checks the availability of all required cryptographic
  * algorithms on the current platform and provides warnings and
@@ -39,16 +39,16 @@ import net.i2p.util.SystemVersion;
 public class CryptoChecker {
 
     /**
-     * Constructor. The scan reads the JVM's registered algorithms and writes
+     * <p>Constructor. The scan reads the JVM's registered algorithms and writes
      * straight to the logs, so an instance carries no state.
      */
     public CryptoChecker() {}
 
-    /** Download page offered when the router runs on Java 6 */
+    /** <p>Download page offered when the router runs on Java 6 */
     private static String JRE6 = "http://www.oracle.com/technetwork/java/javase/downloads/index.html";
 
     /**
-     * Check and warn about unavailable cryptographic algorithms.
+     * <p>Check and warn about unavailable cryptographic algorithms.
      * <p>
      * This method scans all available signature types and logs warnings for any
      * that are not available on the current platform. It also provides
@@ -113,7 +113,7 @@ public class CryptoChecker {
     }
 
     /**
-     * Main method for standalone crypto checking.
+     * <p>Main method for standalone crypto checking.
      * <p>
      * This allows the crypto checker to be run independently to test
      * cryptographic algorithm availability without starting the full router.

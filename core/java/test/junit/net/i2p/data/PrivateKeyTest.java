@@ -18,7 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 
 /**
- * Test harness for loading / storing PrivateKey objects.
+ * <p>Test harness for loading / storing PrivateKey objects.
  *
  */
 public class PrivateKeyTest extends StructureTest {

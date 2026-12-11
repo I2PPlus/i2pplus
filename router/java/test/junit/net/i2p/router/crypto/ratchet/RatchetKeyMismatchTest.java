@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The pacing of the next-session-key collision warning and the shape of its
+ * <p>The pacing of the next-session-key collision warning and the shape of its
  * key comparison. A peer retransmits an unadopted key on every message, so an
  * unthrottled warning fires at message rate, and the stored key and the
  * stored key with data are usually the same key, so printing both twice reads
@@ -15,14 +15,14 @@ import org.junit.Test;
  */
 public class RatchetKeyMismatchTest {
 
-    /** Deterministic key bytes, so the prefixes are knowable. */
+    /** <p>Deterministic key bytes, so the prefixes are knowable. */
     private static final byte[] DATA_A = keyData((byte) 0);
 
-    /** A second deterministic key. */
+    /** <p>A second deterministic key. */
     private static final byte[] DATA_B = keyData((byte) 1);
 
     /**
-     * A fresh test instance per method, as JUnit builds one per test; the
+     * <p>A fresh test instance per method, as JUnit builds one per test; the
      * class carries only the fixed key bytes.
      *
      * @since 0.9.72+
@@ -30,7 +30,7 @@ public class RatchetKeyMismatchTest {
     public RatchetKeyMismatchTest() {}
 
     /**
-     * Deterministic key bytes.
+     * <p>Deterministic key bytes.
      *
      * @param offset first byte value
      * @return 32 bytes
@@ -44,7 +44,7 @@ public class RatchetKeyMismatchTest {
     }
 
     /**
-     * The first mismatch warns.
+     * <p>The first mismatch warns.
      */
     @Test
     public void testFirstMismatchWarns() {
@@ -52,7 +52,7 @@ public class RatchetKeyMismatchTest {
     }
 
     /**
-     * A retransmit inside the silence window does not warn again.
+     * <p>A retransmit inside the silence window does not warn again.
      */
     @Test
     public void testRepeatInsideTheWindowStaysQuiet() {
@@ -62,7 +62,7 @@ public class RatchetKeyMismatchTest {
     }
 
     /**
-     * Past the window the warning fires again, so a persistent peer is not
+     * <p>Past the window the warning fires again, so a persistent peer is not
      * silenced forever.
      */
     @Test
@@ -72,7 +72,7 @@ public class RatchetKeyMismatchTest {
     }
 
     /**
-     * When the stored key and the stored key with data are the same key, the
+     * <p>When the stored key and the stored key with data are the same key, the
      * comparison says it once.
      */
     @Test
@@ -85,7 +85,7 @@ public class RatchetKeyMismatchTest {
     }
 
     /**
-     * When they differ, both segments appear.
+     * <p>When they differ, both segments appear.
      */
     @Test
     public void testComparisonShowsDistinctStoredKeys() {

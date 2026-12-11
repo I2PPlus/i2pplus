@@ -9,33 +9,33 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * We are the outbound gateway - we created this outbound tunnel.
+ * <p>We are the outbound gateway - we created this outbound tunnel.
  * Receive the outbound message after it has been preprocessed and encrypted,
  * then forward it on to the first hop in the tunnel.
  * <p>
  * Not used for zero-hop OBGWs.
  */
 class OutboundReceiver implements TunnelGateway.Receiver {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the outbound receiver. */
+    /** <p>Logger for the outbound receiver. */
     private final Log _log;
-    /** The tunnel the messages go through. */
+    /** <p>The tunnel the messages go through. */
     private final TunnelCreatorConfig _config;
-    /** The cached next hop router info. */
+    /** <p>The cached next hop router info. */
     private RouterInfo _nextHopCache;
-    /** Send priority of the tunnel messages. */
+    /** <p>Send priority of the tunnel messages. */
     private final int _priority;
-    /** The same job instance run after any failed send. */
+    /** <p>The same job instance run after any failed send. */
     private final JobImpl _sendFailJob;
 
-    /** Time allowed for the next hop lookup. */
+    /** <p>Time allowed for the next hop lookup. */
     private static final long MAX_LOOKUP_TIME = 15*1000L;
-    /** Send priority of our own tunnel messages. */
+    /** <p>Send priority of our own tunnel messages. */
     private static final int PRIORITY = OutNetMessage.PRIORITY_MY_DATA;
 
     /**
-     * Binds the context and tunnel config, caching the first hop router info.
+     * <p>Binds the context and tunnel config, caching the first hop router info.
      *
      * @param ctx router context, used for the log, the netdb lookup and the failure job
      * @param cfg tunnel configuration supplying the first hop, priority and send tunnel
@@ -51,7 +51,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * Forward the encrypted data to the first hop in the tunnel.
+     * <p>Forward the encrypted data to the first hop in the tunnel.
      */
     public long receiveEncrypted(byte[] encrypted) {
         TunnelDataMessage msg = new TunnelDataMessage(_context);
@@ -79,7 +79,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * The next hop.
+     * <p>The next hop.
      * @return non-null
      * @since 0.9.3
      */
@@ -88,7 +88,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * Queues the message for sending to the next hop.
+     * <p>Queues the message for sending to the next hop.
      *
      * @param msg the message to send
      * @param ri the next hop's router info
@@ -103,13 +103,13 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         _config.incrementProcessedMessages();
     }
 
-    /** Job sending one message to the next hop. */
+    /** <p>Job sending one message to the next hop. */
     private class SendJob extends JobImpl {
-        /** The message to send. */
+        /** <p>The message to send. */
         private final TunnelDataMessage _msg;
 
         /**
-         * Builds the send job for one tunnel data message.
+         * <p>Builds the send job for one tunnel data message.
          *
          * @param ctx the router context
          * @param msg the message to send once the first hop is found
@@ -120,7 +120,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name {@code Send to OBGW after Lookup}, which the job
          *         queue uses to key this job's statistics
@@ -128,7 +128,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         public String getName() { return "Send to OBGW after Lookup"; }
 
         /**
-         * Send the queued message once the first hop is found.
+         * <p>Send the queued message once the first hop is found.
          */
         public void runJob() {
             RouterInfo ri = _context.netDb().lookupRouterInfoLocally(_config.getPeer(1));
@@ -147,12 +147,12 @@ class OutboundReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * Immediately fail the tunnel if the lookup fails.
+     * <p>Immediately fail the tunnel if the lookup fails.
      * This should be very rare, we should always have the RI locally.
      */
     private class LookupFailedJob extends JobImpl {
         /**
-         * Binds the router context.
+         * <p>Binds the router context.
          *
          * @param ctx the router context
          */
@@ -161,7 +161,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name {@code Timeout OBGW Lookup}, which the job queue
          *         uses to key this job's statistics
@@ -169,7 +169,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         public String getName() { return "Timeout OBGW Lookup"; }
 
         /**
-         * Fail the tunnel since the first hop lookup timed out.
+         * <p>Fail the tunnel since the first hop lookup timed out.
          */
         public void runJob() {
             if (_log.shouldInfo())
@@ -180,13 +180,13 @@ class OutboundReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * Immediately fail the tunnel if the send fails.
+     * <p>Immediately fail the tunnel if the send fails.
      *
      * @since 0.9.53
      */
     private class SendFailedJob extends JobImpl {
         /**
-         * Binds the router context.
+         * <p>Binds the router context.
          *
          * @param ctx the router context
          */
@@ -195,7 +195,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name {@code OBGW Send Failure}, which the job queue
          *         uses to key this job's statistics
@@ -203,7 +203,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         public String getName() { return "OBGW Send Failure"; }
 
         /**
-         * Record a failed send to the first hop and fail the tunnel only once
+         * <p>Record a failed send to the first hop and fail the tunnel only once
          * the failure is not just a burst.
          * <p>
          * The job is shared by every message on this tunnel and is only

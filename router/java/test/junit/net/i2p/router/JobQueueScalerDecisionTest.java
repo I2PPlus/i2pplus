@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The scaler's scale-down decisions: how long a scale-up gets before a
+ * <p>The scaler's scale-down decisions: how long a scale-up gets before a
  * scale-down may undo it, and how many runners one scale-down may take.
  *
  * <p>Both used to be open-loop. The scale-down step was fixed at 2 against a
@@ -20,17 +20,17 @@ import org.junit.Test;
  */
 public class JobQueueScalerDecisionTest {
 
-    /** The scaler's own dwell for a 10 s cooldown. */
+    /** <p>The scaler's own dwell for a 10 s cooldown. */
     private static final long DWELL = 20_000L;
 
-    /** Nothing has scaled yet, so there is nothing to hold a scale-down for. */
+    /** <p>Nothing has scaled yet, so there is nothing to hold a scale-down for. */
     @Test
     public void noPreviousScaleEarnsNoDwell() {
         assertFalse(JobQueueScaler.dwellAfterScaleUp(0, true, 100_000L, DWELL));
         assertFalse(JobQueueScaler.dwellAfterScaleUp(0, false, 100_000L, DWELL));
     }
 
-    /** Only a scale-up earns the dwell; a scale-down has nothing to undo. */
+    /** <p>Only a scale-up earns the dwell; a scale-down has nothing to undo. */
     @Test
     public void onlyAScaleUpEarnsTheDwell() {
         long scaledAt = 100_000L;
@@ -38,7 +38,7 @@ public class JobQueueScalerDecisionTest {
         assertFalse(JobQueueScaler.dwellAfterScaleUp(scaledAt, false, scaledAt + 1, DWELL));
     }
 
-    /** The dwell is inclusive up to its length, then it is over. */
+    /** <p>The dwell is inclusive up to its length, then it is over. */
     @Test
     public void dwellEndsAtItsLength() {
         long scaledAt = 100_000L;
@@ -47,14 +47,14 @@ public class JobQueueScalerDecisionTest {
         assertFalse(JobQueueScaler.dwellAfterScaleUp(scaledAt, true, scaledAt + DWELL + 1, DWELL));
     }
 
-    /** Nothing above the floor, nothing to remove. */
+    /** <p>Nothing above the floor, nothing to remove. */
     @Test
     public void noExcessMeansNothingToRemove() {
         assertEquals(0, JobQueueScaler.scaleDownStep(8, 8, 0, 2));
         assertEquals(0, JobQueueScaler.scaleDownStep(5, 8, 4, 2));
     }
 
-    /** With no scale-up to bound by, half the excess goes, at least the step. */
+    /** <p>With no scale-up to bound by, half the excess goes, at least the step. */
     @Test
     public void stepOrHalfTheExcess() {
         // excess 1: the step is 2, so the excess caps it
@@ -66,7 +66,7 @@ public class JobQueueScalerDecisionTest {
     }
 
     /**
-     * A scale-down never takes more than the last scale-up added, so it cannot
+     * <p>A scale-down never takes more than the last scale-up added, so it cannot
      * drive the count below the level the scale-up judged necessary.
      */
     @Test
@@ -79,7 +79,7 @@ public class JobQueueScalerDecisionTest {
         assertEquals(2, JobQueueScaler.scaleDownStep(15, 8, 2, 2));
     }
 
-    /** The bound never asks for more than the excess available. */
+    /** <p>The bound never asks for more than the excess available. */
     @Test
     public void boundNeverExceedsExcess() {
         assertEquals(1, JobQueueScaler.scaleDownStep(9, 8, 8, 2));
@@ -87,7 +87,7 @@ public class JobQueueScalerDecisionTest {
     }
 
     /**
-     * The scale-down trigger: average lag under the threshold and a
+     * <p>The scale-down trigger: average lag under the threshold and a
      * job-to-runner ratio under 1. Both are required, and the ready-job depth
      * is not required to reach zero.
      */

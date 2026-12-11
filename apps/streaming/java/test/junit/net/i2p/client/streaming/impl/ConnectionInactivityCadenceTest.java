@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins when a fired inactivity timer re-arms itself and when it performs the
+ * <p>Pins when a fired inactivity timer re-arms itself and when it performs the
  * configured action.
  *
  * <p>The deadline is armed at {@code inactivityTimeout + _randomWait}, but the
@@ -30,7 +30,7 @@ import org.junit.Test;
 public class ConnectionInactivityCadenceTest {
 
     /**
-     * Time-left values read straight out of the live log's "Rescheduled, Nms
+     * <p>Time-left values read straight out of the live log's "Rescheduled, Nms
      * left" lines, including the smallest and largest seen.
      */
     private static final long[] MEASURED_LEFT_MS = {
@@ -39,13 +39,13 @@ public class ConnectionInactivityCadenceTest {
     };
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the decision under test is pure, so nothing is set up.
      */
     public ConnectionInactivityCadenceTest() {}
 
     /**
-     * Every measured value is inside the fuzz window the timer is maintained
+     * <p>Every measured value is inside the fuzz window the timer is maintained
      * at, so none of them is worth waiting for: the action has to run.
      */
     @Test
@@ -57,7 +57,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * The pre-fix behaviour, kept as an assertion so the two are not confused:
+     * <p>The pre-fix behaviour, kept as an assertion so the two are not confused:
      * every one of those values did re-arm, which is the second timer fire.
      */
     @Test
@@ -68,7 +68,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * The floor itself is not waited out, and one millisecond past it is: the
+     * <p>The floor itself is not waited out, and one millisecond past it is: the
      * boundary is the fuzz, not zero.
      */
     @Test
@@ -80,7 +80,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * A window genuinely extended by recent traffic still waits out its
+     * <p>A window genuinely extended by recent traffic still waits out its
      * remaining time - the branch exists for that case, and it must keep
      * working.
      */
@@ -91,7 +91,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * An elapsed window acts, as it always did.
+     * <p>An elapsed window acts, as it always did.
      */
     @Test
     public void testElapsedWindowActs() {
@@ -101,7 +101,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * The floor and the timer's fuzz are one number. The fuzz is what lets a
+     * <p>The floor and the timer's fuzz are one number. The fuzz is what lets a
      * fire find a remainder at all, so if they drift apart the decision stops
      * describing the timer it guards.
      */
@@ -111,7 +111,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * What the fix costs the flood: the measured run's 8,371 fires were 2,907
+     * <p>What the fix costs the flood: the measured run's 8,371 fires were 2,907
      * re-arms plus 5,464 actions, and the re-arms also each wrote a DEBUG line
      * while the actions each wrote an INFO line. Dropping the re-arm removes
      * the fires and the lines they carried.
@@ -136,11 +136,11 @@ public class ConnectionInactivityCadenceTest {
 
     // ---- the disconnect the application has earned ----
 
-    /** A stream label, in the form the inactivity rows write it. */
+    /** <p>A stream label, in the form the inactivity rows write it. */
     private static final String LABEL = "From: [by7luzwh] * To: [hswsavpm]";
 
     /**
-     * Data the application has not read yet is still on our side of the
+     * <p>Data the application has not read yet is still on our side of the
      * stream, so the remote's silence says nothing about the path and the
      * stream is held rather than closed.
      */
@@ -152,7 +152,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * A caught-up application has nothing queued, so the timeout is the
+     * <p>A caught-up application has nothing queued, so the timeout is the
      * configured action: an idle stream is closed, not held open forever.
      */
     @Test
@@ -162,7 +162,7 @@ public class ConnectionInactivityCadenceTest {
     }
 
     /**
-     * The hold row names what was held and how far behind the reader is, and
+     * <p>The hold row names what was held and how far behind the reader is, and
      * every line it renders stays inside the log's width.
      */
     @Test

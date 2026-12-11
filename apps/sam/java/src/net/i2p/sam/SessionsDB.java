@@ -12,7 +12,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * A database of SAM sessions, mapping nicknames to {@link SessionRecord}s.
+ * <p>A database of SAM sessions, mapping nicknames to {@link SessionRecord}s.
  * Provides synchronized access for concurrent SAM handlers.
  *
  * @since 0.9.25 moved from {@link SAMv3Handler}
@@ -20,45 +20,45 @@ import java.util.Map;
 class SessionsDB {
 
 	/**
-	 * Exception thrown when attempting to create a session with an existing ID.
+	 * <p>Exception thrown when attempting to create a session with an existing ID.
 	 * @since 0.9.25
 	 */
 	static class ExistingIdException extends Exception {
-		/** Pinned for serialized-form compatibility. */
+		/** <p>Pinned for serialized-form compatibility. */
 		private static final long serialVersionUID = 0x1;
 
 		/**
-		 * Carries no message; put() knows from its own argument which nickname collided.
+		 * <p>Carries no message; put() knows from its own argument which nickname collided.
 		 */
 		ExistingIdException() {}
 	}
 
 	/**
-	 * Exception thrown when attempting to create a session with an existing destination.
+	 * <p>Exception thrown when attempting to create a session with an existing destination.
 	 * @since 0.9.25
 	 */
 	static class ExistingDestException extends Exception {
-		/** Pinned for serialized-form compatibility. */
+		/** <p>Pinned for serialized-form compatibility. */
 		private static final long serialVersionUID = 0x1;
 
 		/**
-		 * Carries no message; put() knows from its own comparison which destination collided.
+		 * <p>Carries no message; put() knows from its own comparison which destination collided.
 		 */
 		ExistingDestException() {}
 	}
 
-	/** Session records by session name. */
+	/** <p>Session records by session name. */
 	private final HashMap<String, SessionRecord> map;
 
 	/**
-	 * Create a new empty sessions database.
+	 * <p>Create a new empty sessions database.
 	 */
 	public SessionsDB() {
 		map = new HashMap<>();
 	}
 
 	/**
-	 * Store a session record. Both the nick and destination must be unique.
+	 * <p>Store a session record. Both the nick and destination must be unique.
 	 *
 	 * @param nick the session nickname
 	 * @param session the SessionRecord to store under nick, whose destination must also be unique
@@ -80,7 +80,7 @@ class SessionsDB {
 	}
 
 	/**
-	 * Store a session record, allowing duplicate destinations.
+	 * <p>Store a session record, allowing duplicate destinations.
 	 * Only the nick must be unique.
 	 *
 	 * @param nick the session nickname
@@ -98,7 +98,7 @@ class SessionsDB {
 	}
 
 	/**
-	 * Remove a session record by nickname.
+	 * <p>Remove a session record by nickname.
 	 *
 	 * @param nick the session nickname
 	 * @return true if removed, false if not found
@@ -108,7 +108,7 @@ class SessionsDB {
 	}
 
 	/**
-	 * Get a session record by nickname.
+	 * <p>Get a session record by nickname.
 	 * Updates the last-accessed timestamp.
 	 *
 	 * @param nick the session nickname
@@ -122,7 +122,7 @@ class SessionsDB {
 	}
 
 	/**
-	 * Check if a session with the given nickname exists.
+	 * <p>Check if a session with the given nickname exists.
 	 *
 	 * @param nick the session nickname
 	 * @return true if a session with this nick exists
@@ -132,7 +132,7 @@ class SessionsDB {
 	}
 
 	/**
-	 * Get the number of registered sessions.
+	 * <p>Get the number of registered sessions.
 	 * @return the count of entries currently held in the session map
 	 * @since 0.9.70+
 	 */
@@ -141,7 +141,7 @@ class SessionsDB {
 	}
 
 	/**
-	 * Return a snapshot of all entries (nick -&gt; SessionRecord).
+	 * <p>Return a snapshot of all entries (nick -&gt; SessionRecord).
 	 * @return a new map holding a copy of every session, keyed by nick
 	 * @since 0.9.70+
 	 */
@@ -150,7 +150,7 @@ class SessionsDB {
 	}
 
 	/**
-	 * Remove sessions that have not been accessed for longer than maxAgeMs.
+	 * <p>Remove sessions that have not been accessed for longer than maxAgeMs.
 	 * This handles zombie sessions left by clients that disconnect without
 	 * sending SESSION DESTROY.
 	 *

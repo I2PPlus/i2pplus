@@ -9,7 +9,7 @@ import java.net.SocketTimeoutException;
 import org.junit.Test;
 
 /**
- * Tests how a filter teardown names its cause in one log segment: the
+ * <p>Tests how a filter teardown names its cause in one log segment: the
  * exception's own class is what separates our read timeout from a peer that
  * hung up, so a message-only rendering would lose the diagnosis, and a
  * stack trace is not wanted at WARN.
@@ -31,7 +31,7 @@ public class IrcFailureReasonTest {
     }
 
     /**
-     * A subclass is named, not the type it extends - SocketException and
+     * <p>A subclass is named, not the type it extends - SocketException and
      * SocketTimeoutException are different findings and both are IOExceptions.
      */
     @Test
@@ -49,7 +49,7 @@ public class IrcFailureReasonTest {
         assertEquals("SocketException", IRCFilter.failureReason(new SocketException("")));
     }
 
-    /** No stack trace, no leading space: the result goes after an arrow on one line. */
+    /** <p>No stack trace, no leading space: the result goes after an arrow on one line. */
     @Test
     public void reasonIsOneLine() {
         String reason = IRCFilter.failureReason(new IOException("Socket closed"));
@@ -58,7 +58,7 @@ public class IrcFailureReasonTest {
     }
 
     /**
-     * Streaming wraps what it knows: the socket's input stream throws "Input
+     * <p>Streaming wraps what it knows: the socket's input stream throws "Input
      * stream error" with the real reason attached as the cause. Dropping the
      * cause made every IRC teardown read as the same four words.
      */
@@ -70,7 +70,7 @@ public class IrcFailureReasonTest {
                      IRCFilter.failureReason(wrapper));
     }
 
-    /** A cause with no message still names its class. */
+    /** <p>A cause with no message still names its class. */
     @Test
     public void causeWithoutMessageStillNamed() {
         IOException wrapper = new IOException("Input stream error");
@@ -79,7 +79,7 @@ public class IrcFailureReasonTest {
                      IRCFilter.failureReason(wrapper));
     }
 
-    /** A cause's own newlines are flattened - the reason is one segment on one line. */
+    /** <p>A cause's own newlines are flattened - the reason is one segment on one line. */
     @Test
     public void causeStaysOnOneLine() {
         IOException wrapper = new IOException("Input stream error");
@@ -91,7 +91,7 @@ public class IrcFailureReasonTest {
     }
 
     /**
-     * A streaming-wrapped local close is still the echo of the other filter's
+     * <p>A streaming-wrapped local close is still the echo of the other filter's
      * teardown, so the cause is checked as well as the exception itself.
      */
     @Test
@@ -102,7 +102,7 @@ public class IrcFailureReasonTest {
         assertTrue("and unwrapped", IRCFilter.isLocalClose(new IOException("Socket closed")));
     }
 
-    /** Anything else is a real teardown and must be reported. */
+    /** <p>Anything else is a real teardown and must be reported. */
     @Test
     public void otherFailuresAreNotLocalCloses() {
         assertFalse(IRCFilter.isLocalClose(new IOException("Input stream error")));

@@ -14,7 +14,7 @@ import net.i2p.client.streaming.I2PSocketOptions;
 import net.i2p.data.Destination;
 
 /**
- * Bridge to I2PSocket.
+ * <p>Bridge to I2PSocket.
  * <p>
  * This extends Socket to make porting apps easier.
  * Methods throw IOExceptions like Sockets do, rather than returning
@@ -28,19 +28,19 @@ import net.i2p.data.Destination;
  * @since 0.8.4
  */
 public class StandardSocket extends Socket {
-    /** The streaming socket being wrapped. */
+    /** <p>The streaming socket being wrapped. */
     private final I2PSocket _socket;
-    /** False once the connection is lost. */
+    /** <p>False once the connection is lost. */
     private volatile boolean _connected = true;
-    /** True once reading has stopped. */
+    /** <p>True once reading has stopped. */
     private volatile boolean _inputShutdown;
-    /** True once writing has stopped. */
+    /** <p>True once writing has stopped. */
     private volatile boolean _outputShutdown;
-    /** True once the socket is closed. */
+    /** <p>True once the socket is closed. */
     private volatile boolean _closed;
 
     /**
-     * Wraps an I2PSocket in a java.net.Socket.
+     * <p>Wraps an I2PSocket in a java.net.Socket.
      *
      * @param socket the I2PSocket that all traffic is delegated to
      */
@@ -49,7 +49,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Binding is not supported.
+     * <p>Binding is not supported.
      * @throws UnsupportedOperationException always; the I2PSocket is supplied at
      *                                       construction, so there is nothing to bind
      */
@@ -59,7 +59,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Closes the socket and the underlying I2PSocket.
+     * <p>Closes the socket and the underlying I2PSocket.
      */
     @Override
     public void close() throws IOException {
@@ -73,7 +73,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Connecting is not supported.
+     * <p>Connecting is not supported.
      * @throws UnsupportedOperationException always; the I2PSocket is supplied at
      *                                       construction, so there is nothing to connect
      */
@@ -83,7 +83,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Connecting is not supported.
+     * <p>Connecting is not supported.
      * @throws UnsupportedOperationException always; the I2PSocket is supplied at
      *                                       construction, so there is nothing to connect
      */
@@ -93,7 +93,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Channel is not supported.
+     * <p>Channel is not supported.
      * @return null always, unimplemented
      */
     @Override
@@ -102,7 +102,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * No remote address.
+     * <p>No remote address.
      * @return null always
      */
     @Override
@@ -111,7 +111,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Input stream from the underlying I2PSocket.
+     * <p>Input stream from the underlying I2PSocket.
      * @return the input stream
      * @throws IOException if the socket has no input stream
      */
@@ -124,7 +124,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Keep-alive setting.
+     * <p>Keep-alive setting.
      * @return true if keep-alive is enabled (inactivity action is SEND)
      */
     @Override
@@ -136,7 +136,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * No local address.
+     * <p>No local address.
      * @return null always
      */
     @Override
@@ -145,7 +145,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Local port.
+     * <p>Local port.
      * @return the port or 0 if unknown
      */
     @Override
@@ -154,7 +154,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Local socket address.
+     * <p>Local socket address.
      * @return an I2PSocketAddress, never null
      */
     @Override
@@ -163,7 +163,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * OOB inline is not supported.
+     * <p>OOB inline is not supported.
      * @return false always
      */
     @Override
@@ -172,7 +172,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Output stream from the underlying I2PSocket.
+     * <p>Output stream from the underlying I2PSocket.
      * @return the output stream
      * @throws IOException if the socket has no output stream
      */
@@ -185,7 +185,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Remote port.
+     * <p>Remote port.
      * @return the port or 0 if unknown
      */
     @Override
@@ -194,7 +194,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Inbound buffer size.
+     * <p>Inbound buffer size.
      * @return the inbound buffer size, or 64KB if options are unavailable
      */
     @Override
@@ -206,7 +206,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Remote socket address.
+     * <p>Remote socket address.
      * @return an I2PSocketAddress, never null
      */
     @Override
@@ -215,7 +215,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Returns the peer destination of the underlying I2PSocket.
+     * <p>Returns the peer destination of the underlying I2PSocket.
      * @return the peer destination, non-null
      * @since 0.9.71+
      */
@@ -224,7 +224,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Reuse address is not supported.
+     * <p>Reuse address is not supported.
      * @return false always
      */
     @Override
@@ -233,7 +233,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Buffer size.
+     * <p>Buffer size.
      * @return the buffer size, or 64KB if options are unavailable
      */
     @Override
@@ -245,14 +245,14 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * SO_LINGER is not implemented.
+     * <p>SO_LINGER is not implemented.
      * @return -1 always (not implemented)
      */
     @Override
     public int getSoLinger() { return -1; }
 
     /**
-     * Socket timeout.
+     * <p>Socket timeout.
      * @return the socket timeout in milliseconds
      */
     @Override
@@ -272,7 +272,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * TCP_NODELAY is not supported.
+     * <p>TCP_NODELAY is not supported.
      * @return false always
      */
     @Override
@@ -282,7 +282,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Traffic class is not supported.
+     * <p>Traffic class is not supported.
      * @return 0 always
      */
     @Override
@@ -291,7 +291,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Always bound.
+     * <p>Always bound.
      * @return true always
      */
     @Override
@@ -300,7 +300,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Whether closed.
+     * <p>Whether closed.
      * @return true once {@link #close()} has run, false on a live wrapper
      */
     @Override
@@ -309,7 +309,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Whether connected.
+     * <p>Whether connected.
      * @return true until close() has run, since the I2PSocket arrives connected
      */
     @Override
@@ -318,7 +318,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Whether the input side has been shut down.
+     * <p>Whether the input side has been shut down.
      * @return true if shutdownInput has been called
      */
     @Override
@@ -327,7 +327,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Whether the output side has been shut down.
+     * <p>Whether the output side has been shut down.
      * @return true if shutdownOutput has been called
      */
     @Override
@@ -336,7 +336,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Urgent data is not supported.
+     * <p>Urgent data is not supported.
      * @throws UnsupportedOperationException always; the underlying I2PSocket has
      *                                       no urgent-data channel
      */
@@ -346,7 +346,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Keep-alive setting.
+     * <p>Keep-alive setting.
      * @param on true to enable keep-alive (inactivity action SEND), false for NOOP
      */
     @Override
@@ -361,7 +361,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * OOB inline setting.
+     * <p>OOB inline setting.
      * @param on true to throw UnsupportedOperationException, false does nothing
      * @throws UnsupportedOperationException if on is true
      */
@@ -372,38 +372,38 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     @SuppressWarnings("removal")
     public void setPerformancePreferences(int connectionTime, int latency, int bandwidth) { /* no-op */ }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setReceiveBufferSize(int size) { /* no-op */ }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setReuseAddress(boolean on) { /* no-op */ }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setSendBufferSize(int size) { /* no-op */ }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setSoLinger(boolean on, int linger) { /* no-op */ }
 
     /**
-     * Socket timeout.
+     * <p>Socket timeout.
      * @param timeout the timeout in milliseconds
      * @throws SocketException if the options are unavailable
      */
@@ -419,19 +419,19 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setTcpNoDelay(boolean on) { /* no-op */ }
 
     /**
-     * Ignored, streaming sockets manage their own tuning.
+     * <p>Ignored, streaming sockets manage their own tuning.
      */
     @Override
     public void setTrafficClass(int tc) { /* no-op */ }
 
     /**
-     * Shuts down the input side, closing the underlying I2PSocket.
+     * <p>Shuts down the input side, closing the underlying I2PSocket.
      */
     @Override
     public void shutdownInput() throws IOException {
@@ -439,7 +439,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * Shuts down the output side, closing the underlying I2PSocket.
+     * <p>Shuts down the output side, closing the underlying I2PSocket.
      */
     @Override
     public void shutdownOutput() throws IOException {
@@ -447,7 +447,7 @@ public class StandardSocket extends Socket {
     }
 
     /**
-     * String representation of the underlying I2PSocket.
+     * <p>String representation of the underlying I2PSocket.
      */
     @Override
     public String toString() {

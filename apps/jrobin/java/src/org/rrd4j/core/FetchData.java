@@ -10,7 +10,7 @@ import org.rrd4j.ConsolFun;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Class used to represent data fetched from the RRD. Object of this class is created when the
+ * <p>Class used to represent data fetched from the RRD. Object of this class is created when the
  * method {@link org.rrd4j.core.FetchRequest#fetchData fetchData()} is called on a {@link
  * org.rrd4j.core.FetchRequest FetchRequest} object.
  *
@@ -33,27 +33,27 @@ import org.rrd4j.data.DataProcessor;
  */
 @SuppressWarnings("deprecation")
 public class FetchData {
-    /** The RPN compiler source name, anything funny will do. */
+    /** <p>The RPN compiler source name, anything funny will do. */
     private static final String RPN_SOURCE_NAME = "WHERE THE SPEECHLES UNITE IN A SILENT ACCORD";
 
-    /** The request that produced this data. */
+    /** <p>The request that produced this data. */
     private final FetchRequest request;
-    /** The names of the data sources. */
+    /** <p>The names of the data sources. */
     private String[] dsNames;
-    /** The timestamps of the fetched rows. */
+    /** <p>The timestamps of the fetched rows. */
     private long[] timestamps;
-    /** The fetched values, by row and source. */
+    /** <p>The fetched values, by row and source. */
     private double[][] values;
 
-    /** The archive that matched the request. */
+    /** <p>The archive that matched the request. */
     private final Archive matchingArchive;
-    /** The step of the matching archive. */
+    /** <p>The step of the matching archive. */
     private final long arcStep;
-    /** The end time of the matching archive. */
+    /** <p>The end time of the matching archive. */
     private final long arcEndTime;
 
     /**
-     * Bind the request to the archive that will satisfy it.
+     * <p>Bind the request to the archive that will satisfy it.
      *
      * @param matchingArchive the archive selected for this request
      * @param request the fetch request, whose DS filter names the columns to read
@@ -71,7 +71,7 @@ public class FetchData {
     }
 
     /**
-     * Sets the timestamps for the fetched data.
+     * <p>Sets the timestamps for the fetched data.
      *
      * @param timestamps array of timestamps
      */
@@ -80,7 +80,7 @@ public class FetchData {
     }
 
     /**
-     * Sets the values for the fetched data.
+     * <p>Sets the values for the fetched data.
      *
      * @param values 2D array of values
      */
@@ -89,6 +89,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns the number of rows fetched from the corresponding RRD. Each row represents datasource
      * values for the specific timestamp.
      *
@@ -99,6 +100,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns the number of columns fetched from the corresponding RRD. This number is always equal
      * to the number of datasources defined in the RRD. Each column represents values of a single
      * datasource.
@@ -110,6 +112,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns an array of timestamps covering the whole range specified in the {@link FetchRequest
      * FetchReguest} object.
      *
@@ -120,7 +123,7 @@ public class FetchData {
     }
 
     /**
-     * Returns the step with which this data was fetched.
+     * <p>Returns the step with which this data was fetched.
      *
      * @return Step as long.
      */
@@ -129,6 +132,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns all archived values for a single datasource. Returned values correspond to timestamps
      * returned with {@link #getTimestamps getTimestamps()} method.
      *
@@ -140,7 +144,7 @@ public class FetchData {
     }
 
     /**
-     * Returns all archived values for all datasources. Returned values correspond to timestamps
+     * <p>Returns all archived values for all datasources. Returned values correspond to timestamps
      * returned with {@link #getTimestamps getTimestamps()} method.
      *
      * @return Two-dimensional aray of all datasource values.
@@ -150,6 +154,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns all archived values for a single datasource. Returned values correspond to timestamps
      * returned with {@link #getTimestamps getTimestamps()} method.
      *
@@ -166,6 +171,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns a set of values created by applying RPN expression to the fetched data. For example,
      * if you have two datasources named <code>x</code> and <code>y</code> in this FetchData and you
      * want to calculate values for <code>(x+y)/2</code> use something like:
@@ -182,7 +188,7 @@ public class FetchData {
     }
 
     /**
-     * Returns {@link FetchRequest FetchRequest} object used to create this FetchData object.
+     * <p>Returns {@link FetchRequest FetchRequest} object used to create this FetchData object.
      *
      * @return Fetch request object.
      */
@@ -191,7 +197,7 @@ public class FetchData {
     }
 
     /**
-     * Returns the first timestamp in this FetchData object.
+     * <p>Returns the first timestamp in this FetchData object.
      *
      * @return The smallest timestamp.
      */
@@ -200,7 +206,7 @@ public class FetchData {
     }
 
     /**
-     * Returns the last timestamp in this FecthData object.
+     * <p>Returns the last timestamp in this FecthData object.
      *
      * @return The biggest timestamp.
      */
@@ -209,6 +215,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns Archive object which is determined to be the best match for the timestamps specified
      * in the fetch request. All datasource values are obtained from round robin archives belonging
      * to this archive.
@@ -220,6 +227,7 @@ public class FetchData {
     }
 
     /**
+     * <p>
      * Returns array of datasource names found in the corresponding RRD. If the request was filtered
      * (data was fetched only for selected datasources), only datasources selected for fetching are
      * returned.
@@ -231,7 +239,7 @@ public class FetchData {
     }
 
     /**
-     * Retrieve the table index number of a datasource by name. Names are case sensitive.
+     * <p>Retrieve the table index number of a datasource by name. Names are case sensitive.
      *
      * @param dsName Name of the datasource for which to find the index.
      * @return Index number of the datasources in the value table.
@@ -248,7 +256,7 @@ public class FetchData {
     }
 
     /**
-     * Dumps the content of the whole FetchData object. Useful for debugging.
+     * <p>Dumps the content of the whole FetchData object. Useful for debugging.
      *
      * @return a {@link java.lang.String} containing the contents of this object, for debugging.
      */
@@ -267,7 +275,7 @@ public class FetchData {
     }
 
     /**
-     * Returns string representing fetched data in a RRDTool-like form.
+     * <p>Returns string representing fetched data in a RRDTool-like form.
      *
      * @return Fetched data as a string in a rrdfetch-like output form.
      */
@@ -293,7 +301,7 @@ public class FetchData {
     }
 
     /**
-     * Pads the text with blanks to the width.
+     * <p>Pads the text with blanks to the width.
      *
      * @param input the text to pad
      * @param width the target width
@@ -324,7 +332,7 @@ public class FetchData {
     }
 
     /**
-     * Write this fetch result as a fetch_data element tree.
+     * <p>Write this fetch result as a fetch_data element tree.
      *
      * @param writer the XML writer that receives the fetch_data element tree; it is
                             flushed but never closed, so the caller may append to it
@@ -363,7 +371,7 @@ public class FetchData {
     }
 
     /**
-     * Dumps fetch data to file in XML format.
+     * <p>Dumps fetch data to file in XML format.
      *
      * @param filepath Path to destination file
      * @throws java.io.IOException Thrown in case of I/O error
@@ -375,7 +383,7 @@ public class FetchData {
     }
 
     /**
-     * Dumps fetch data in XML format.
+     * <p>Dumps fetch data in XML format.
      *
      * @return String containing XML formatted fetch data
      */
@@ -387,7 +395,7 @@ public class FetchData {
     }
 
     /**
-     * Returns the step of the corresponding RRA archive
+     * <p>Returns the step of the corresponding RRA archive
      *
      * @return Archive step in seconds
      */
@@ -396,7 +404,7 @@ public class FetchData {
     }
 
     /**
-     * Returns the timestamp of the last populated slot in the corresponding RRA archive
+     * <p>Returns the timestamp of the last populated slot in the corresponding RRA archive
      *
      * @return Timestamp in seconds
      */
@@ -405,7 +413,7 @@ public class FetchData {
     }
 
     /**
-     * Builds the processor for an RPN expression.
+     * <p>Builds the processor for an RPN expression.
      *
      * @param rpnExpression the expression to compile
      * @return the processor for the expression

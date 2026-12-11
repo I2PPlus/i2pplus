@@ -9,7 +9,7 @@ import java.util.TimeZone;
 import net.i2p.util.SystemVersion;
 
 /**
- * RFC 3339 date parsing utility for Atom feed compatibility.
+ * <p>RFC 3339 date parsing utility for Atom feed compatibility.
  * <p>
  * Provides parsing and formatting of dates according to RFC 3339
  * (ISO 8601) and RFC 4287 Atom specifications. Supports multiple
@@ -30,15 +30,15 @@ import net.i2p.util.SystemVersion;
  */
 public abstract class RFC3339Date {
     /**
-     * Constructor for subclasses; the parser and formatter in this base class are static.
+     * <p>Constructor for subclasses; the parser and formatter in this base class are static.
      */
 
     public RFC3339Date() {}
 
 
-    /** First timezone format accepted when parsing. */
+    /** <p>First timezone format accepted when parsing. */
     private static final String TZF1;
-    /** Second timezone format accepted when parsing. */
+    /** <p>Second timezone format accepted when parsing. */
     private static final String TZF2;
     static {
         if (SystemVersion.isJava7() && !SystemVersion.isAndroid()) {
@@ -50,7 +50,7 @@ public abstract class RFC3339Date {
         }
     }
 
-    /** Formatter writing an RFC 3339 date. */
+    /** <p>Formatter writing an RFC 3339 date. */
     private static final ThreadLocal<DateFormat> OUTPUT_FORMAT = new ThreadLocal<DateFormat>() {
         @Override
         protected DateFormat initialValue() {
@@ -60,7 +60,7 @@ public abstract class RFC3339Date {
         }
     };
 
-    /** Formatters tried when parsing a date. */
+    /** <p>Formatters tried when parsing a date. */
     private static final ThreadLocal<DateFormat[]> DATE_FORMATS = new ThreadLocal<DateFormat[]>() {
         @Override
         protected DateFormat[] initialValue() {
@@ -81,7 +81,7 @@ public abstract class RFC3339Date {
     };
 
     /**
-     * Parse the date.
+     * <p>Parse the date.
      *
      * @param s non-null
      * @return -1 on failure
@@ -111,7 +111,7 @@ public abstract class RFC3339Date {
     }
 
     /**
-     * Format is "yyyy-MM-ddTHH:mm:ssZ".
+     * <p>Format is "yyyy-MM-ddTHH:mm:ssZ".
      * @param t milliseconds since the epoch to render, always formatted in GMT
      * @return the instant rendered as yyyy-MM-ddTHH:mm:ssZ with a literal Z
      */

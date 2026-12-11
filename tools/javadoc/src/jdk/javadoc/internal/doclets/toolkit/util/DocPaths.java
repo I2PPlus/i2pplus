@@ -30,7 +30,7 @@ import javax.lang.model.element.PackageElement;
 import javax.lang.model.element.TypeElement;
 
 /**
- * Standard DocPath objects.
+ * <p>Standard DocPath objects.
  */
 public class DocPaths {
     private final String moduleSeparator;
@@ -41,154 +41,154 @@ public class DocPaths {
         moduleSeparator = "/module-";
     }
 
-    /** The name of the file for all classes index. */
+    /** <p>The name of the file for all classes index. */
     public static final DocPath ALLCLASSES_INDEX = DocPath.create("allclasses-index.html");
 
-    /** The name of the file for all packages index. */
+    /** <p>The name of the file for all packages index. */
     public static final DocPath ALLPACKAGES_INDEX = DocPath.create("allpackages-index.html");
 
-    /** The name of the sub-directory for storing class usage info. */
+    /** <p>The name of the sub-directory for storing class usage info. */
     public static final DocPath CLASS_USE = DocPath.create("class-use");
 
-    /** The name of the file for constant values. */
+    /** <p>The name of the file for constant values. */
     public static final DocPath CONSTANT_VALUES = DocPath.create("constant-values.html");
 
-    /** The name of the subdirectory for user-provided additional documentation files. */
+    /** <p>The name of the subdirectory for user-provided additional documentation files. */
     public static final DocPath DOC_FILES = DocPath.create("doc-files");
 
-    /** The name of the file for the element list. */
+    /** <p>The name of the file for the element list. */
     public static final DocPath ELEMENT_LIST = DocPath.create("assets/element-list");
 
-    /** The name of the svg file showing a magnifying glass on the search box. */
+    /** <p>The name of the svg file showing a magnifying glass on the search box. */
     public static final DocPath GLASS_SVG = DocPath.create("search.svg");
 
-    /** The name of the main index file. */
+    /** <p>The name of the main index file. */
     public static final DocPath INDEX = DocPath.create("index.html");
 
-    /** The entry-point module a page loads; it imports every other module. */
+    /** <p>The entry-point module a page loads; it imports every other module. */
     public static final DocPath MAIN_JS = DocPath.create("main.js");
 
-    /** The top progress bar, loaded blocking in the head ahead of the entry module. */
+    /** <p>The top progress bar, loaded blocking in the head ahead of the entry module. */
     public static final DocPath PROGRESSX_JS = DocPath.create("progressx.js");
 
-    /** The safe-storage module. */
+    /** <p>The safe-storage module. */
     public static final DocPath STORAGE_JS = DocPath.create("storage.js");
 
-    /** The theme module. */
+    /** <p>The theme module. */
     public static final DocPath THEME_JS = DocPath.create("theme.js");
 
-    /** The summary-table tabs and categories module. */
+    /** <p>The summary-table tabs and categories module. */
     public static final DocPath TABLE_TABS_JS = DocPath.create("table-tabs.js");
 
-    /** The sidebar resize and view-switching module. */
+    /** <p>The sidebar resize and view-switching module. */
     public static final DocPath SIDEBAR_JS = DocPath.create("sidebar.js");
 
-    /** The lazy type-tree module. */
+    /** <p>The lazy type-tree module. */
     public static final DocPath TYPE_TREE_JS = DocPath.create("type-tree.js");
 
-    /** The search-index loading module. */
+    /** <p>The search-index loading module. */
     public static final DocPath SEARCH_INDEX_JS = DocPath.create("search-index.js");
 
-    /** The name of the downwards pointing angle icon. */
+    /** <p>The name of the downwards pointing angle icon. */
     public static final DocPath DOWN_SVG = DocPath.create("down.svg");
 
-    /** The name of the link icon file. */
+    /** <p>The name of the link icon file. */
     public static final DocPath LINK_SVG = DocPath.create("link.svg");
 
-    /** The name of the external link icon. */
+    /** <p>The name of the external link icon. */
     public static final DocPath EXTERNAL_LINK_SVG = DocPath.create("external-link.svg");
 
-    /** The name of the magnifying glass icon for the dark theme. */
+    /** <p>The name of the magnifying glass icon for the dark theme. */
     public static final DocPath GLASS_DARK_SVG = DocPath.create("search.svg");
 
-    /** The name of the closing cross icon for the dark theme. */
+    /** <p>The name of the closing cross icon for the dark theme. */
     public static final DocPath X_DARK_SVG = DocPath.create("x-dark.svg");
 
-    /** The name of the icon marking a package on tabs. */
+    /** <p>The name of the icon marking a package on tabs. */
     public static final DocPath PACKAGE_SVG = DocPath.create("package.svg");
 
-    /** The name of the right pointing angle icon. */
+    /** <p>The name of the right pointing angle icon. */
     public static final DocPath RIGHT_SVG = DocPath.create("right.svg");
 
-    /** The name of the moon icon for the dark theme. */
+    /** <p>The name of the moon icon for the dark theme. */
     public static final DocPath MOON_SVG = DocPath.create("moon.svg");
 
-    /** The name of the sun icon for the light theme. */
+    /** <p>The name of the sun icon for the light theme. */
     public static final DocPath SUN_SVG = DocPath.create("sun.svg");
 
-    /** The name of the member search index js file. */
+    /** <p>The name of the member search index js file. */
     public static final DocPath MEMBER_SEARCH_INDEX_JS = DocPath.create("assets/js/member-search-index.js");
 
-    /** The name of the module search index js file. */
+    /** <p>The name of the module search index js file. */
     public static final DocPath MODULE_SEARCH_INDEX_JS = DocPath.create("assets/js/module-search-index.js");
 
-    /** The name of the file for the overview summary. */
+    /** <p>The name of the file for the overview summary. */
     public static final DocPath OVERVIEW_SUMMARY = DocPath.create("overview-summary.html");
 
-    /** The name of the file for the overview tree. */
+    /** <p>The name of the file for the overview tree. */
     public static final DocPath OVERVIEW_TREE = DocPath.create("overview-tree.html");
 
-    /** The name of the file for the package list. This is to support the legacy mode. */
+    /** <p>The name of the file for the package list. This is to support the legacy mode. */
     public static final DocPath PACKAGE_LIST = DocPath.create("package-list");
 
-    /** The name of the package search index js file. */
+    /** <p>The name of the package search index js file. */
     public static final DocPath PACKAGE_SEARCH_INDEX_JS = DocPath.create("assets/js/package-search-index.js");
 
-    /** The name of the file for the package summary. */
+    /** <p>The name of the file for the package summary. */
     public static final DocPath PACKAGE_SUMMARY = DocPath.create("package-summary.html");
 
-    /** The name of the file for the package tree. */
+    /** <p>The name of the file for the package tree. */
     public static final DocPath PACKAGE_TREE = DocPath.create("package-tree.html");
 
-    /** The name of the file for the package usage info. */
+    /** <p>The name of the file for the package usage info. */
     public static final DocPath PACKAGE_USE = DocPath.create("package-use.html");
 
-    /** The name of the doc-file for restricted methods. */
+    /** <p>The name of the doc-file for restricted methods. */
     public static final DocPath RESTRICTED_DOC = DocPath.create("RestrictedMethods.html");
 
-    /** The name of the directory for the stylesheets. */
+    /** <p>The name of the directory for the stylesheets. */
     public static final DocPath ASSETS_CSS = DocPath.create("assets/css");
     // The icon artwork imported by the main stylesheet: masks must be data
     // URIs to survive file://, so they live apart from the hand-written CSS.
     public static final DocPath IMAGES_CSS = DocPath.create("images.css");
 
     /**
-     * The stylesheet the source views carry: the code pane, the line-number gutter,
+     * <p>The stylesheet the source views carry: the code pane, the line-number gutter,
      * the controls that open a snippet, and the syntax colours. Copied only when
      * {@code -linksource} is on, because no page asks for it otherwise.
      */
     public static final DocPath SOURCE_CSS = DocPath.create("source.css");
 
     /**
-     * The Java syntax highlighter and snippet opener the source views load. A
+     * <p>The Java syntax highlighter and snippet opener the source views load. A
      * classic script rather than part of the entry module: it is dead weight on the
      * pages of a build that embeds no source, and only the class pages carry source
      * to colour.
      */
     public static final DocPath SYNTAX_JS = DocPath.create("syntax.js");
 
-    /** The name of the favicon, declared from every page rather than probed at the root. */
+    /** <p>The name of the favicon, declared from every page rather than probed at the root. */
     public static final DocPath FAVICON = DocPath.create("assets/img/favicon.ico");
 
-    /** The dark-theme favicon, chosen by the browser's media query without script
+    /** <p>The dark-theme favicon, chosen by the browser's media query without script
      * and re-pointed by the theme script when the reader's choice differs from the OS. */
     public static final DocPath FAVICON_DARK = DocPath.create("assets/img/favicon-dark.png");
 
-    /** The name of the directory for the images referenced from a page or a stylesheet. */
+    /** <p>The name of the directory for the images referenced from a page or a stylesheet. */
     public static final DocPath ASSETS_IMG = DocPath.create("assets/img");
 
-    /** The name of the directory for the scripts and the search indexes they load. */
+    /** <p>The name of the directory for the scripts and the search indexes they load. */
     public static final DocPath ASSETS_JS = DocPath.create("assets/js");
 
-    /** The name of the file for search page. */
+    /** <p>The name of the file for search page. */
     public static final DocPath SEARCH_PAGE = DocPath.create("search.html");
 
-    /** The sidebar type tree index. */
+    /** <p>The sidebar type tree index. */
     public static final DocPath TREE_INDEX = DocPath.create("assets/js/tree.js");
     public static final DocPath TREE_NOSCRIPT = DocPath.create("tree-noscript.html");
 
     /**
-     * Returns the path for a type element.
+     * <p>Returns the path for a type element.
      * For example, if the type element is {@code java.lang.Object},
      * the path is {@code java/lang/Object.html}.
      *
@@ -202,7 +202,7 @@ public class DocPaths {
     }
 
     /**
-     * Returns the path for the simple name of a type element.
+     * <p>Returns the path for the simple name of a type element.
      * For example, if the type element is {@code java.lang.Object},
      * the path is {@code Object.html}.
      *
@@ -222,7 +222,7 @@ public class DocPaths {
     }
 
     /**
-     * Returns the path for the package of a type element.
+     * <p>Returns the path for the package of a type element.
      * For example, if the type element is {@code java.lang.Object},
      * the path is {@code java/lang}.
      *
@@ -236,7 +236,7 @@ public class DocPaths {
     }
 
     /**
-     * Returns the path for a package.
+     * <p>Returns the path for a package.
      * For example, if the package is {@code java.lang},
      * the path is {@code java/lang}.
      *
@@ -254,7 +254,7 @@ public class DocPaths {
     }
 
     /**
-     * Returns the inverse path for a package.
+     * <p>Returns the inverse path for a package.
      * For example, if the package is {@code java.lang},
      * the inverse path is {@code ../..}.
      *
@@ -269,7 +269,7 @@ public class DocPaths {
     }
 
     /**
-     * The path for the file for a module's summary page.
+     * <p>The path for the file for a module's summary page.
      * @param mdle the module
      * @return the path
      */
@@ -278,7 +278,7 @@ public class DocPaths {
     }
 
     /**
-     * The path for the file for a module's summary page.
+     * <p>The path for the file for a module's summary page.
      * @param mdleName the module
      * @return the path
      */
@@ -294,22 +294,22 @@ public class DocPaths {
         return DocPath.create(moduleName + moduleSeparator + path);
     }
 
-    /** The name of the sub-package from which resources are read. */
+    /** <p>The name of the sub-package from which resources are read. */
     public static final DocPath RESOURCES = DocPath.create("resources");
 
-    /** The name of the search javascript file. */
+    /** <p>The name of the search javascript file. */
     public static final DocPath SEARCH_JS = DocPath.create("search.js");
 
-    /** The name of the file for the serialized form info. */
+    /** <p>The name of the file for the serialized form info. */
     public static final DocPath SERIALIZED_FORM = DocPath.create("serialized-form.html");
 
-    /** The name of the tag search index js file. */
+    /** <p>The name of the tag search index js file. */
     public static final DocPath TAG_SEARCH_INDEX_JS = DocPath.create("assets/js/tag-search-index.js");
 
-    /** The name of the type search index js file. */
+    /** <p>The name of the type search index js file. */
     public static final DocPath TYPE_SEARCH_INDEX_JS = DocPath.create("assets/js/type-search-index.js");
 
-    /** The name of the svg file for undo button on the search box. */
+    /** <p>The name of the svg file for undo button on the search box. */
     public static final DocPath X_SVG = DocPath.create("x.svg");
 
 }

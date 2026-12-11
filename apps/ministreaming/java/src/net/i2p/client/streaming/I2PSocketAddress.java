@@ -6,24 +6,24 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 
 /**
- * A SocketAddress (Destination + port) so we can have SocketChannels.
+ * <p>A SocketAddress (Destination + port) so we can have SocketChannels.
  * Ports are not widely used in I2P, in most cases the port will be zero.
  * See InetSocketAddress for javadocs.
  *
  * @since 0.9.1
  */
 public class I2PSocketAddress extends SocketAddress {
-    /** Serial version unique identifier. */
+    /** <p>Serial version unique identifier. */
     private static final long serialVersionUID = 1L;
-    /** Port number, 0 if not specified. */
+    /** <p>Port number, 0 if not specified. */
     private final int _port;
-    /** The I2P destination. */
+    /** <p>The I2P destination. */
     private transient Destination _dest;
-    /** Hostname from the constructor. */
+    /** <p>Hostname from the constructor. */
     private final String _host;
 
     /**
-     * Convenience constructor that parses host:port.
+     * <p>Convenience constructor that parses host:port.
      *
      * Does a naming service lookup to resolve the dest.
      * May take several seconds for b32.
@@ -52,7 +52,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Does not do a reverse lookup. Host will be null.
+     * <p>Does not do a reverse lookup. Host will be null.
      * @param dest the destination to address, which must not be null
      * @param port the TCP port on that destination, from 0 to 65535
      * @throws IllegalArgumentException for port &lt; 0 or port &gt; 65535
@@ -68,7 +68,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Does a naming service lookup to resolve the dest.
+     * <p>Does a naming service lookup to resolve the dest.
      * May take several seconds for b32.
      * @param host the hostname to resolve, e.g. a b32 address or an .i2p name
      * @param port the TCP port on the resolved destination, from 0 to 65535
@@ -83,7 +83,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Creates an unresolved address for the given host and port.
+     * <p>Creates an unresolved address for the given host and port.
      * @param host the hostname to record now and resolve on the first getAddress() call
      * @param port the TCP port on the destination, from 0 to 65535
      * @return an address holding that host and port, with no destination yet
@@ -94,7 +94,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Creates an address without resolving anything.
+     * <p>Creates an address without resolving anything.
      *
      * @param port the TCP port, from 0 to 65535
      * @param host the hostname or address, may be null
@@ -108,7 +108,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * The port number of this address.
+     * <p>The port number of this address.
      * @return the port number, 0 if not specified
      */
     public int getPort() {
@@ -116,7 +116,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Does a naming service lookup to resolve the dest if this was created unresolved
+     * <p>Does a naming service lookup to resolve the dest if this was created unresolved
      * or if the resolution failed in the constructor.
      * If unresolved, this may take several seconds for b32.
      * @return the resolved destination, or null if the lookup failed
@@ -128,7 +128,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Host name of this address, as given in the constructor.
+     * <p>Host name of this address, as given in the constructor.
      * @return the host only if given in the constructor. Does not do a reverse lookup.
      */
     public String getHostName() {
@@ -136,7 +136,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Whether the destination has not been resolved.
+     * <p>Whether the destination has not been resolved.
      * @return true if this address was created unresolved or resolution failed
      */
     public boolean isUnresolved() {
@@ -144,7 +144,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * String representation of this address.
+     * <p>String representation of this address.
      */
     @Override
     @SuppressWarnings("PMD.AvoidUnnecessaryStringBuilderCreation")
@@ -160,7 +160,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Whether this address equals another, comparing port, destination, and host.
+     * <p>Whether this address equals another, comparing port, destination, and host.
      */
     @Override
     public boolean equals(Object obj) {
@@ -179,7 +179,7 @@ public class I2PSocketAddress extends SocketAddress {
     }
 
     /**
-     * Hash code of this address.
+     * <p>Hash code of this address.
      * @return whether h code is present
      */
     @Override

@@ -1,7 +1,7 @@
 package net.i2p.app;
 
 /**
- * Notify the router of events, and provide methods for
+ * <p>Notify the router of events, and provide methods for
  * client apps to find each other.
  *
  * @since 0.9.4
@@ -9,7 +9,7 @@ package net.i2p.app;
 public interface ClientAppManager {
 
     /**
-     * Must be called on all state transitions except
+     * <p>Must be called on all state transitions except
      * from UNINITIALIZED to INITIALIZED.
      *
      * @param app non-null
@@ -20,7 +20,7 @@ public interface ClientAppManager {
     public void notify(ClientApp app, ClientAppState state, String message, Exception e);
 
     /**
-     * Register with the manager under the given name,
+     * <p>Register with the manager under the given name,
      * so that other clients may find it.
      * Only required for apps used by other apps.
      *
@@ -30,7 +30,7 @@ public interface ClientAppManager {
     public boolean register(ClientApp app);
 
     /**
-     * Unregister with the manager. Name must be the same as that from {@link #register}.
+     * <p>Unregister with the manager. Name must be the same as that from {@link #register}.
      * Only required for apps used by other apps.
      *
      * @param app non-null
@@ -38,7 +38,7 @@ public interface ClientAppManager {
     public void unregister(ClientApp app);
 
     /**
-     * Get a registered app.
+     * <p>Get a registered app.
      * Only used for apps finding other apps.
      *
      * @param name non-null

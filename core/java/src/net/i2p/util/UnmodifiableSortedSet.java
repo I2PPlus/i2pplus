@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 /**
- * Efficient implementation of a SortedSet stored in a fixed-size array.
+ * <p>Efficient implementation of a SortedSet stored in a fixed-size array.
  * Much more space-efficient than TreeSet.
  * Doesn't do copying like CopyOnWriteArraySet.
  * Unmodifiable, thread-safe.
@@ -22,13 +22,13 @@ import java.util.SortedSet;
  */
 public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E> {
 
-    /** The order the set is kept in. */
+    /** <p>The order the set is kept in. */
     private final Comparator<? super E> comp;
-    /** True once the set being wrapped has been supplied */
+    /** <p>True once the set being wrapped has been supplied */
     private final boolean initialized;
 
     /**
-     * Copy of the given sorted set.
+     * <p>Copy of the given sorted set.
      *
      * @param c sorted set to copy, must already be sorted
      */
@@ -37,7 +37,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Copy of the given sorted set with the given comparator.
+     * <p>Copy of the given sorted set with the given comparator.
      *
      * @param c sorted set to copy, must already be sorted
      * @param comparator comparator for ordering
@@ -50,7 +50,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Copy of the given set, sorted.
+     * <p>Copy of the given set, sorted.
      *
      * @param c set to copy and sort
      */
@@ -59,7 +59,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Copy of the given set, sorted with the given comparator.
+     * <p>Copy of the given set, sorted with the given comparator.
      *
      * @param c set to copy and sort
      * @param comparator comparator for ordering
@@ -74,7 +74,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Warning: O(n**2).
+     * <p>Warning: O(n**2).
      *
      * @param c collection to copy and sort
      */
@@ -83,7 +83,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Warning: O(n**2).
+     * <p>Warning: O(n**2).
      *
      * @param c collection to copy and sort
      * @param comparator comparator for ordering
@@ -98,7 +98,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Comparator used for ordering, or null.
+     * <p>Comparator used for ordering, or null.
      */
     @Override
     public Comparator<? super E> comparator() {
@@ -106,7 +106,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * First (lowest) element.
+     * <p>First (lowest) element.
      */
     @Override
     @SuppressWarnings("unchecked")
@@ -116,7 +116,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Last (highest) element.
+     * <p>Last (highest) element.
      */
     @Override
     @SuppressWarnings("unchecked")
@@ -127,7 +127,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Throws, the set is unmodifiable.
+     * <p>Throws, the set is unmodifiable.
      *
      * @throws UnsupportedOperationException always, as view creation is not supported
      */
@@ -137,7 +137,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Throws, the set is unmodifiable.
+     * <p>Throws, the set is unmodifiable.
      *
      * @throws UnsupportedOperationException always, as view creation is not supported
      */
@@ -147,7 +147,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Throws, the set is unmodifiable.
+     * <p>Throws, the set is unmodifiable.
      *
      * @throws UnsupportedOperationException always, as view creation is not supported
      */
@@ -157,7 +157,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Throws, the set is unmodifiable.
+     * <p>Throws, the set is unmodifiable.
      *
      * @throws UnsupportedOperationException if the set has finished initializing;
      * before that the call is allowed so the Collection constructor can populate it
@@ -170,7 +170,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Throws, the set is unmodifiable.
+     * <p>Throws, the set is unmodifiable.
      *
      * @throws UnsupportedOperationException if the set has finished initializing;
      * before that the call is allowed so the Collection constructor can populate it
@@ -183,7 +183,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Throws, the set is unmodifiable.
+     * <p>Throws, the set is unmodifiable.
      *
      * @throws UnsupportedOperationException always, as the set cannot be emptied
      */
@@ -193,7 +193,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Throws, the set is unmodifiable.
+     * <p>Throws, the set is unmodifiable.
      *
      * @throws UnsupportedOperationException always, as no element can be removed
      */
@@ -203,7 +203,7 @@ public class UnmodifiableSortedSet<E> extends ArraySet<E> implements SortedSet<E
     }
 
     /**
-     * Overridden to do binary search.
+     * <p>Overridden to do binary search.
      */
     @Override
     @SuppressWarnings("unchecked")

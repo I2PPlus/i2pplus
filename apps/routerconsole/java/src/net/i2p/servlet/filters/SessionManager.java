@@ -12,34 +12,34 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Simple session manager for console authentication.
+ * <p>Simple session manager for console authentication.
  * Stores sessions in memory with expiration.
  */
 public class SessionManager {
-    /** Logger for the console sessions. */
+    /** <p>Logger for the console sessions. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(SessionManager.class);
-    /** Time an idle session stays valid. */
+    /** <p>Time an idle session stays valid. */
     private static final int SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
-    /** Interval between cleanup runs. */
+    /** <p>Interval between cleanup runs. */
     private static final int CLEANUP_INTERVAL_MS = 60 * 1000; // 1 minute
 
-    /** The single instance of the filter. */
+    /** <p>The single instance of the filter. */
     private static final SessionManager INSTANCE = new SessionManager();
-    /** Random source for the session tokens. */
+    /** <p>Random source for the session tokens. */
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** The active sessions, by token. */
+    /** <p>The active sessions, by token. */
     private final Map<String, Session> _sessions = new ConcurrentHashMap<>();
-    /** Failed logins, by user name. */
+    /** <p>Failed logins, by user name. */
     private final Map<String, FailedLogin> _failedLogins = new ConcurrentHashMap<>();
-    /** Scheduler for the cleanup jobs. */
+    /** <p>Scheduler for the cleanup jobs. */
     private final ScheduledExecutorService _cleanup;
-    /** Failed logins before a lockout. */
+    /** <p>Failed logins before a lockout. */
     private static final int MAX_FAILED_ATTEMPTS = 5;
-    /** Window the failed logins count in. */
+    /** <p>Window the failed logins count in. */
     private static final long FAILURE_WINDOW_MS = 5 * (long) 60 * 1000; // 5 minutes
     /**
-     * Name of the cookie carrying the session token to the console. A cookie-name
+     * <p>Name of the cookie carrying the session token to the console. A cookie-name
      * is an RFC 6265 token, and '+' is an HTTP separator, not a token character,
      * so a browser that enforces the cookie grammar drops a cookie called
      * I2P+AUTH: the console then hands out a fresh login session on every
@@ -50,12 +50,12 @@ public class SessionManager {
      */
     public static final String SESSION_COOKIE_NAME = "I2PAUTH";
     /**
-     * Session attribute under which the console stores the logged-in username.
+     * <p>Session attribute under which the console stores the logged-in username.
      */
     public static final String SESSION_ATTR_USER = "user";
 
     /**
-     * The session token the request carries, read out of the Cookie header
+     * <p>The session token the request carries, read out of the Cookie header
      * itself rather than through the container's cookie parser.
      * <p>
      * Jetty 9.3.30, the console's container, treats a <code>"</code> at the start
@@ -89,7 +89,7 @@ public class SessionManager {
     }
 
     /**
-     * The token in a Cookie header, one cookie per <code>;</code>, whatever the
+     * <p>The token in a Cookie header, one cookie per <code>;</code>, whatever the
      * values are quoted with. Split out from {@link #getSessionCookie} so it can
      * be tested without a request.
      *
@@ -113,7 +113,7 @@ public class SessionManager {
         return null;
     }
 
-    /** Builds the singleton and starts the cleanup. */
+    /** <p>Builds the singleton and starts the cleanup. */
     private SessionManager() {
         _cleanup = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SessCleanup");
@@ -131,7 +131,7 @@ public class SessionManager {
     }
 
     /**
-     * Returns the single session manager, creating it on first use.
+     * <p>Returns the single session manager, creating it on first use.
      * @return the singleton instance holding the live session table
      */
     public static SessionManager getInstance() {
@@ -139,7 +139,7 @@ public class SessionManager {
     }
 
     /**
-     * Create a new session for a user with default 30 min expiry.
+     * <p>Create a new session for a user with default 30 min expiry.
      * @param username the user the session is issued to, returned by {@link #validateSession}
      * @return the 64-character hex session token to hand to the client
      */
@@ -148,7 +148,7 @@ public class SessionManager {
     }
 
     /**
-     * Create a new session for a user with custom expiry.
+     * <p>Create a new session for a user with custom expiry.
      * @param username the user the session is issued to, returned by validateSession()
      * @param expiryMs expiry time in milliseconds, or -1 for no expiry (forever)
      * @return the 64-character hex session token to hand to the client
@@ -162,7 +162,7 @@ public class SessionManager {
     }
 
     /**
-     * Validate a session token.
+     * <p>Validate a session token.
      * @param token the token to look up; null is treated as invalid
      * @return username if valid, null if invalid/expired
      */
@@ -178,7 +178,7 @@ public class SessionManager {
     }
 
     /**
-     * Restore a persisted session with its original token.
+     * <p>Restore a persisted session with its original token.
      * Used on router restart to maintain login sessions.
      * @param token the original session token from persistence
      * @param username the user the restored session belongs to, returned by validateSession()
@@ -190,7 +190,7 @@ public class SessionManager {
     }
 
     /**
-     * Drops a session token, so validateSession() stops accepting it.
+     * <p>Drops a session token, so validateSession() stops accepting it.
      *
      * @param token the token to drop from the session table; null is ignored
      */
@@ -202,7 +202,7 @@ public class SessionManager {
     }
 
     /**
-     * Generates a random session token.
+     * <p>Generates a random session token.
      *
      * @return the token, base64
      */
@@ -216,7 +216,7 @@ public class SessionManager {
         return sb.toString();
     }
 
-    /** Removes the sessions past their expiry. */
+    /** <p>Removes the sessions past their expiry. */
     private void cleanupExpiredSessions() {
         long now = System.currentTimeMillis();
         int removed = 0;
@@ -233,14 +233,14 @@ public class SessionManager {
     }
 
     /**
-     * Stops the cleanup scheduler, ending periodic session expiry.
+     * <p>Stops the cleanup scheduler, ending periodic session expiry.
      */
     public void shutdown() {
         _cleanup.shutdownNow();
     }
 
     /**
-     * Record a failed login attempt from an IP address.
+     * <p>Record a failed login attempt from an IP address.
      *
      * @param ip the client address the attempt came from, used as the counter key
      */
@@ -258,7 +258,7 @@ public class SessionManager {
     }
 
     /**
-     * Check if IP is blocked due to too many failed attempts.
+     * <p>Check if IP is blocked due to too many failed attempts.
      * @param ip the client address to test against the recent-failure counters
      * @return true if blocked
      */
@@ -274,7 +274,7 @@ public class SessionManager {
     }
 
     /**
-     * Clear failed login attempts for an IP after successful login.
+     * <p>Clear failed login attempts for an IP after successful login.
      *
      * @param ip the client address whose failure counter is discarded
      */
@@ -282,7 +282,7 @@ public class SessionManager {
         _failedLogins.remove(ip);
     }
 
-    /** Drops the failed logins outside the window. */
+    /** <p>Drops the failed logins outside the window. */
     private void cleanupFailedLogins() {
         long now = System.currentTimeMillis();
         for (Map.Entry<String, FailedLogin> entry : _failedLogins.entrySet()) {
@@ -292,14 +292,14 @@ public class SessionManager {
         }
     }
 
-    /** One user's failed login count. */
+    /** <p>One user's failed login count. */
     private static class FailedLogin {
-        /** Failed logins counted. */
+        /** <p>Failed logins counted. */
         final int attempts;
-        /** When the first failure happened. */
+        /** <p>When the first failure happened. */
         final long firstAttempt;
         /**
-         * Records one user's failures.
+         * <p>Records one user's failures.
          *
          * @param attempts the failures counted
          * @param firstAttempt when the first failure happened
@@ -310,15 +310,15 @@ public class SessionManager {
         }
     }
 
-    /** One logged-in console session. */
+    /** <p>One logged-in console session. */
     private static class Session {
-        /** The user name of the session. */
+        /** <p>The user name of the session. */
         final String username;
-        /** When the session expires. */
+        /** <p>When the session expires. */
         long expiresAt;
 
         /**
-         * Builds one session record.
+         * <p>Builds one session record.
          *
          * @param username the user name of the session
          * @param expiresAt when the session expires

@@ -15,7 +15,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.junit.Test;
 
 /**
- * Pins that the XSS filter's names and values describe the same request.
+ * <p>Pins that the XSS filter's names and values describe the same request.
  *
  * <p>The wrapper drops a parameter value that fails its character whitelist and
  * returns null for it, which every caller already has to cope with. What it did not
@@ -28,14 +28,14 @@ import org.junit.Test;
 public class XSSRequestWrapperNamesTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public XSSRequestWrapperNamesTest() {}
 
     /**
-     * A request with three parameters: one clean, one whose value the whitelist
+     * <p>A request with three parameters: one clean, one whose value the whitelist
      * rejects, and one marked nofilter_ so its value passes through untouched.
      *
      * @return the request to wrap
@@ -56,7 +56,7 @@ public class XSSRequestWrapperNamesTest {
     }
 
     /**
-     * The defect: a rejected value left its name in the list, so enumerating the
+     * <p>The defect: a rejected value left its name in the list, so enumerating the
      * parameters and reading each one gave a null for a name that was just named.
      */
     @Test
@@ -69,7 +69,7 @@ public class XSSRequestWrapperNamesTest {
     }
 
     /**
-     * Every enumerated name has a value, which is the contract the scan relies on.
+     * <p>Every enumerated name has a value, which is the contract the scan relies on.
      */
     @Test
     public void testEveryEnumeratedNameHasAValue() {
@@ -83,7 +83,7 @@ public class XSSRequestWrapperNamesTest {
     }
 
     /**
-     * The parameter map is built from the same enumeration, so it agrees with it.
+     * <p>The parameter map is built from the same enumeration, so it agrees with it.
      */
     @Test
     public void testTheParameterMapAgreesWithTheNames() {
@@ -96,7 +96,7 @@ public class XSSRequestWrapperNamesTest {
     }
 
     /**
-     * A parameter that submitted two values and lost one to the whitelist keeps the
+     * <p>A parameter that submitted two values and lost one to the whitelist keeps the
      * other, and its name stays enumerated.
      */
     @Test

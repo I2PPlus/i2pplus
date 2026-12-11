@@ -41,7 +41,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * Manage blocking by IP address, in a manner similar to the Banlist,
+ * <p>Manage blocking by IP address, in a manner similar to the Banlist,
  * which blocks by router hash.
  * <p>
  * We also try to keep the two lists in sync: if a router at a given IP is
@@ -72,76 +72,76 @@ import net.i2p.util.SystemVersion;
  * In-memory supports both IPv4 and IPv6.
  */
 public class Blocklist {
-    /** Logger for blocklist operations. */
+    /** <p>Logger for blocklist operations. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
-    /** Blocked network ranges as packed longs. */
+    /** <p>Blocked network ranges as packed longs. */
     private long[] _blocklist;
-    /** Entries held in the blocklist. */
+    /** <p>Entries held in the blocklist. */
     private volatile int _blocklistSize;
-    /** Blocked country ranges as packed longs. */
+    /** <p>Blocked country ranges as packed longs. */
     private long[] _countryBlocklist;
-    /** Entries held in the country blocklist. */
+    /** <p>Entries held in the country blocklist. */
     private int _countryBlocklistSize;
-    /** Known Tor exit ranges as packed longs. */
+    /** <p>Known Tor exit ranges as packed longs. */
     private long[] _torBlocklist;
-    /** Entries held in the Tor blocklist. */
+    /** <p>Entries held in the Tor blocklist. */
     private volatile int _torBlocklistSize;
-    /** Lock guarding the blocklist arrays. */
+    /** <p>Lock guarding the blocklist arrays. */
     private final Object _lock = new Object();
-    /** Entry held open while writing a range across lines. */
+    /** <p>Entry held open while writing a range across lines. */
     private Entry _wrapSave;
-    /** Routers whose banlisting is already queued. */
+    /** <p>Routers whose banlisting is already queued. */
     private final Set<Hash> _inProcess = new HashSet<>(4);
-    /** File listing the blocklist feeds to fetch. */
+    /** <p>File listing the blocklist feeds to fetch. */
     private final File _blocklistFeedFile;
-    /** Whether any IPv6 ranges are blocked. */
+    /** <p>Whether any IPv6 ranges are blocked. */
     private volatile boolean _haveIPv6;
-    /** True once the blocklist has been read in. */
+    /** <p>True once the blocklist has been read in. */
     private volatile boolean _started;
-    /** When expired entries were last removed. */
+    /** <p>When expired entries were last removed. */
     private long _lastExpired = 0;
-    /** Temporarily banned routers by hash, with reasons. */
+    /** <p>Temporarily banned routers by hash, with reasons. */
     private final Map<Hash, String> _peerBlocklist = new HashMap<>(4);
-    /** Whether the blocklist is enabled. */
+    /** <p>Whether the blocklist is enabled. */
     private volatile boolean _blocklistEnabled;
-    /** Whether the Tor blocklist is enabled. */
+    /** <p>Whether the Tor blocklist is enabled. */
     private volatile boolean _blocklistTorEnabled;
-    /** Whether the country blocklist is enabled. */
+    /** <p>Whether the country blocklist is enabled. */
     private volatile boolean _blocklistCountryEnabled;
 
-    /** Config key turning the blocklist on or off. */
+    /** <p>Config key turning the blocklist on or off. */
     private static final String PROP_BLOCKLIST_ENABLED = "router.blocklist.enable";
-    /** Config key turning feed fetching on or off. */
+    /** <p>Config key turning feed fetching on or off. */
     private static final String PROP_BLOCKLIST_FEEDLIST_ENABLED = "router.blocklistFeed.enable";
-    /** Config key turning the Tor blocklist on or off. */
+    /** <p>Config key turning the Tor blocklist on or off. */
     private static final String PROP_BLOCKLIST_TOR_ENABLED = "router.blocklistTor.enable";
-    /** Config key turning the country blocklist on or off. */
+    /** <p>Config key turning the country blocklist on or off. */
     private static final String PROP_BLOCKLIST_COUNTRIES_ENABLED = "router.blocklistCountries.enable";
-    /** Config key for the detail level in ban messages. */
+    /** <p>Config key for the detail level in ban messages. */
     private static final String PROP_BLOCKLIST_DETAIL = "router.blocklist.detail";
-    /** Config key for the blocklist file name. */
+    /** <p>Config key for the blocklist file name. */
     private static final String PROP_BLOCKLIST_FILE = "router.blocklist.file";
-    /** Config key for how long bans stay in effect. */
+    /** <p>Config key for how long bans stay in effect. */
     private static final String PROP_BLOCKLIST_EXPIRE_INTERVAL = "router.blocklist.expireInterval";
     /**
-     * Default blocklist filename in the installation directory.
+     * <p>Default blocklist filename in the installation directory.
      */
     public static final String BLOCKLIST_FILE_DEFAULT = "blocklist.txt";
     /**
-     * Tor exit nodes blocklist filename.
+     * <p>Tor exit nodes blocklist filename.
      */
     public static final String BLOCKLIST_FILE_TOR_EXITS = "blocklist_tor.txt";
     /**
-     * Name of the blocklist the news feed carries, in the feed directory - the file
+     * <p>Name of the blocklist the news feed carries, in the feed directory - the file
      * {@code net.i2p.router.update.NewsFetcher} writes.
      */
     private static final String BLOCKLIST_FEED_FILE = "blocklist.txt";
     /**
-     * Entries read from the feed blocklist file. The writer of that file caps
+     * <p>Entries read from the feed blocklist file. The writer of that file caps
      * what a news signer may put in it at the same number, so more entries than
      * this means the file was edited or a line was injected into its header,
      * and the extras would grow the peer blocklist without end.
@@ -149,49 +149,49 @@ public class Blocklist {
      * @see "net.i2p.router.news.BlocklistEntries.MAX_ENTRIES"
      */
     static final int MAX_FEED_ENTRIES = 2000;
-    /** Country-based blocklist filename.
+    /** <p>Country-based blocklist filename.
      * @since 0.9.48
      */
     public static final String BLOCKLIST_COUNTRY_FILE = "blocklist-country.txt";
 
     /**
-     * Limits of transient (in-memory) blocklists.
+     * <p>Limits of transient (in-memory) blocklists.
      * Note that it's impossible to prevent clogging up
      * the tables by a determined attacker, esp. on IPv6.
      */
     private static final int MAX_IPV4_SINGLES = SystemVersion.isSlow() ? 2048 : 8192;
-    /** IPv6 addresses held in the singles blocklist. */
+    /** <p>IPv6 addresses held in the singles blocklist. */
     private static final int MAX_IPV6_SINGLES = SystemVersion.isSlow() ? 1024 : 4096;
 
-    /** Singly blocked IPv4 addresses. */
+    /** <p>Singly blocked IPv4 addresses. */
     private final Map<Integer, Object> _singleIPBlocklist = new LHMCache<>(MAX_IPV4_SINGLES);
-    /** Singly blocked IPv6 addresses. */
+    /** <p>Singly blocked IPv6 addresses. */
     private final Map<BigInteger, Object> _singleIPv6Blocklist;
 
-    /** Placeholder value in the singles maps. */
+    /** <p>Placeholder value in the singles maps. */
     private static final Object DUMMY = Integer.valueOf(0);
 
     /**
-     * For Update Manager.
+     * <p>For Update Manager.
      *
      * @since 0.9.48
      */
     public static final String ID_FEED = "feed";
-    /** System blocklist ID. */
+    /** <p>System blocklist ID. */
     private static final String ID_SYSTEM = "system";
-    /** User-configured blocklist ID. */
+    /** <p>User-configured blocklist ID. */
     private static final String ID_LOCAL = "local";
-    /** Country-based blocklist ID. */
+    /** <p>Country-based blocklist ID. */
     private static final String ID_COUNTRY = "country";
-    /** User-specified blocklist ID. */
+    /** <p>User-specified blocklist ID. */
     private static final String ID_USER = "user";
-    /** Sybil attack blocklist ID. */
+    /** <p>Sybil attack blocklist ID. */
     public static final String ID_SYBIL = "sybil";
-    /** Tor exit nodes blocklist ID. */
+    /** <p>Tor exit nodes blocklist ID. */
     public static final String ID_TOR = "tor";
 
     /**
-     * Constructor.
+     * <p>Constructor.
      * Router MUST call {@link #startup()}.
      *
      * @param context the router context
@@ -209,7 +209,7 @@ public class Blocklist {
     }
 
     /**
-     * Initialize configurable properties.
+     * <p>Initialize configurable properties.
      *
      * @since 0.9.70
      */
@@ -220,7 +220,7 @@ public class Blocklist {
     }
 
     /**
-     * Reload configuration from properties.
+     * <p>Reload configuration from properties.
      * Called when settings are changed in the console.
      *
      * @since 0.9.70
@@ -230,7 +230,7 @@ public class Blocklist {
     }
 
     /**
-     * Clear all blocked IPs and peers.
+     * <p>Clear all blocked IPs and peers.
      *
      * @since 0.9.70
      */
@@ -243,7 +243,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if blocklist is enabled.
+     * <p>Check if blocklist is enabled.
      *
      * @return true if blocklist is enabled
      * @since 0.9.70
@@ -251,7 +251,7 @@ public class Blocklist {
     public boolean isBlocklistEnabled() { return _blocklistEnabled; }
 
     /**
-     * Check if Tor blocklist is enabled.
+     * <p>Check if Tor blocklist is enabled.
      *
      * @return true if Tor blocklist is enabled
      * @since 0.9.70
@@ -259,14 +259,14 @@ public class Blocklist {
     public boolean isTorBlocklistEnabled() { return _blocklistTorEnabled; }
 
     /**
-     * Check if country blocklist is enabled.
+     * <p>Check if country blocklist is enabled.
      *
      * @return true if country blocklist is enabled
      * @since 0.9.70
      */
     public boolean isCountryBlocklistEnabled() { return _blocklistCountryEnabled; }
 
-    /** Only for testing with main(). */
+    /** <p>Only for testing with main(). */
     private Blocklist() {
         _context = null;
         _log = new Log(Blocklist.class);
@@ -278,7 +278,7 @@ public class Blocklist {
     }
 
     /**
-     * Get the blocklist expiration interval from configuration.
+     * <p>Get the blocklist expiration interval from configuration.
      *
      * @return the expiration interval in milliseconds, or 0 if disabled
      */
@@ -313,7 +313,7 @@ public class Blocklist {
     }
 
     /**
-     * Loads the following files in-order:
+     * <p>Loads the following files in-order:
      * $I2P/blocklist.txt
      * $I2P/blocklist_tor.txt
      * ~/.i2p/blocklist.txt
@@ -386,19 +386,19 @@ public class Blocklist {
     }
 
     /**
-     * A blocklist file and its parsed contents.
+     * <p>A blocklist file and its parsed contents.
      *
      * @since 0.9.48
      */
     private static class BLFile {
-        /** The blocklist file. */
+        /** <p>The blocklist file. */
         public final File file;
-        /** Identifier for the feed this file came from. */
+        /** <p>Identifier for the feed this file came from. */
         public final String id;
-        /** Version read from the file header. */
+        /** <p>Version read from the file header. */
         public long version;
         /**
-         * Names one blocklist file.
+         * <p>Names one blocklist file.
          *
          * @param f the blocklist file
          * @param s the feed identifier
@@ -407,16 +407,16 @@ public class Blocklist {
     }
 
     /**
-     * Delay telling update manager until it's there.
+     * <p>Delay telling update manager until it's there.
      *
      * @since 0.9.48
      */
     private class VersionNotifier extends SimpleTimer2.TimedEvent {
-        /** The blocklist files to check. */
+        /** <p>The blocklist files to check. */
         public final List<BLFile> blfs;
 
         /**
-         * Prepares to notify on blocklist version changes.
+         * <p>Prepares to notify on blocklist version changes.
          *
          * @param bf the blocklist files
          */
@@ -440,9 +440,9 @@ public class Blocklist {
         }
     }
 
-    /** Periodically removes expired blocklist entries. */
+    /** <p>Periodically removes expired blocklist entries. */
     private class CleanupJob extends JobImpl {
-        /** Schedules the cleanup pass. */
+        /** <p>Schedules the cleanup pass. */
         public CleanupJob() {super(_context);}
         public String getName() {
             if (expireInterval() > 0) {
@@ -460,7 +460,7 @@ public class Blocklist {
         }
     }
 
-    /** Empties all the blocklists and their caches. */
+    /** <p>Empties all the blocklists and their caches. */
     private void clear() {
         synchronized(_singleIPBlocklist) {_singleIPBlocklist.clear();}
         if (_singleIPv6Blocklist != null) {
@@ -468,13 +468,13 @@ public class Blocklist {
         }
     }
 
-    /** Reads the blocklist files into memory. */
+    /** <p>Reads the blocklist files into memory. */
     private class ReadinJob extends JobImpl {
-        /** The files to read in. */
+        /** <p>The files to read in. */
         private final List<BLFile> _files;
 
         /**
-         * Creates the job that reads blocklist files at startup.
+         * <p>Creates the job that reads blocklist files at startup.
          *
          * @param files not necessarily existing, but avoid dups
          */
@@ -498,7 +498,7 @@ public class Blocklist {
         }
 
         /**
-         * Reads the blocklist files and counts the entries.
+         * <p>Reads the blocklist files and counts the entries.
          *
          * @return the number of entries read
          */
@@ -544,7 +544,7 @@ public class Blocklist {
     }
 
     /**
-     * Queues a ban for a router by hash.
+     * <p>Queues a ban for a router by hash.
      *
      * @param peer the router hash
      * @param reason the ban category
@@ -555,7 +555,7 @@ public class Blocklist {
     }
 
     /**
-     * Queues a ban for a router with its info and address.
+     * <p>Queues a ban for a router with its info and address.
      *
      * @param peer the router hash
      * @param reason the ban category
@@ -585,7 +585,7 @@ public class Blocklist {
     }
 
     /**
-     * Queues a ban for a router given its info.
+     * <p>Queues a ban for a router given its info.
      *
      * @param peer the router hash
      * @param reason the ban category
@@ -603,7 +603,7 @@ public class Blocklist {
     }
 
     /**
-     * The blocklist-country.txt file was created or updated.
+     * <p>The blocklist-country.txt file was created or updated.
      * Read it in. Not required normally, as the country file
      * is read by startup().
      *
@@ -630,7 +630,7 @@ public class Blocklist {
     }
 
     /**
-     * Disable the blocklist and clear all entries.
+     * <p>Disable the blocklist and clear all entries.
      */
     public void disable() {
         // hmm better block out any checks in process
@@ -641,7 +641,7 @@ public class Blocklist {
     }
 
     /**
-     * Allocate an array for blocklist entries.
+     * <p>Allocate an array for blocklist entries.
      *
      * @param files the list of blocklist files to read
      * @return the allocated array, or null on out of memory error
@@ -658,7 +658,7 @@ public class Blocklist {
     }
 
    /**
-    * Read in and parse the blocklist.
+    * <p>Read in and parse the blocklist.
     * The blocklist need not be sorted, and may contain overlapping entries.
     * <p>
     * Acceptable formats (IPV4 only):
@@ -765,7 +765,7 @@ public class Blocklist {
     }
 
     /**
-     * Merge a new blocklist into the existing one, returning the new entry count.
+     * <p>Merge a new blocklist into the existing one, returning the new entry count.
      *
      * @param blocklist the entries read so far, sorted and de-overlapped in place
      * @param count valid entries in blocklist before merge
@@ -801,20 +801,20 @@ public class Blocklist {
     }
 
     /**
-     * The result of parsing one line.
+     * <p>The result of parsing one line.
      */
     private static class Entry {
-        /** The comment extracted from the line. */
+        /** <p>The comment extracted from the line. */
         final String comment;
-        /** The starting IP address. */
+        /** <p>The starting IP address. */
         final byte[] ip1;
-        /** The ending IP address. */
+        /** <p>The ending IP address. */
         final byte[] ip2;
-        /** The router hash, if this is a hash entry. */
+        /** <p>The router hash, if this is a hash entry. */
         final Hash peer;
 
         /**
-         * Creates an entry from its fields.
+         * <p>Creates an entry from its fields.
          *
          * @param c the free-text note carried over into the ban reason, may be null
          * @param h the router hash (may be null)
@@ -830,7 +830,7 @@ public class Blocklist {
     }
 
     /**
-     * Parse one line, returning a temp data structure with the result.
+     * <p>Parse one line, returning a temp data structure with the result.
      *
      * @param buf the line to parse, without the line terminator
      * @param shouldLog true to log a format-error warning for an unparseable line
@@ -913,7 +913,7 @@ public class Blocklist {
     }
 
     /**
-     * Count the number of entries in a blocklist file.
+     * <p>Count the number of entries in a blocklist file.
      *
      * @param blFile the blocklist file to count
      * @return the number of non-comment, non-blank lines
@@ -934,7 +934,7 @@ public class Blocklist {
     }
 
     /**
-     * Merge and remove overlapping entries from a sorted list.
+     * <p>Merge and remove overlapping entries from a sorted list.
      * Caller must re-sort if return code is &gt; 0.
      *
      * @param blist the sorted blocklist array
@@ -964,7 +964,7 @@ public class Blocklist {
     }
 
     /**
-     * Maintain a simple in-memory single-IP blocklist
+     * <p>Maintain a simple in-memory single-IP blocklist
      * This is used for new additions, NOT for the main list
      * of IP ranges read in from the file.
      *
@@ -978,7 +978,7 @@ public class Blocklist {
     }
 
     /**
-     * Maintain a simple in-memory single-IP blocklist
+     * <p>Maintain a simple in-memory single-IP blocklist
      * This is used for new additions, NOT for the main list
      * of IP ranges read in from the file.
      *
@@ -994,7 +994,7 @@ public class Blocklist {
     }
 
     /**
-     * Maintain a simple in-memory single-IP blocklist
+     * <p>Maintain a simple in-memory single-IP blocklist
      * This is used for new additions, NOT for the main list
      * of IP ranges read in from the file.
      *
@@ -1003,7 +1003,7 @@ public class Blocklist {
     public void add(byte[] ip) {add(ip, null);}
 
     /**
-     * Maintain a simple in-memory single-IP blocklist
+     * <p>Maintain a simple in-memory single-IP blocklist
      * This is used for new additions, NOT for the main list
      * of IP ranges read in from the file.
      *
@@ -1050,7 +1050,7 @@ public class Blocklist {
     }
 
     /**
-     * Remove from the in-memory single-IP blocklist.
+     * <p>Remove from the in-memory single-IP blocklist.
      * This is only works to undo add()s, NOT for the main list
      * of IP ranges read in from the file.
      *
@@ -1066,7 +1066,7 @@ public class Blocklist {
     }
 
     /**
-     * Add a single IPv4 address to the blocklist.
+     * <p>Add a single IPv4 address to the blocklist.
      *
      * @param ip the IPv4 address packed into an int, network byte order
      *           (negative for addresses above 127.255.255.255)
@@ -1080,7 +1080,7 @@ public class Blocklist {
     }
 
     /**
-     * Remove an IP from the in-memory blocklist.
+     * <p>Remove an IP from the in-memory blocklist.
      *
      * @param ip the IPv4 address packed into an int, network byte order
      * @since 0.9.28
@@ -1091,7 +1091,7 @@ public class Blocklist {
     }
 
     /**
-     * Checks whether an IPv4 address is singly blocked.
+     * <p>Checks whether an IPv4 address is singly blocked.
      *
      * @param ip the address as an int
      * @return true if the address is blocked
@@ -1102,7 +1102,7 @@ public class Blocklist {
     }
 
     /**
-     * Add an IPv6 address to the blocklist.
+     * <p>Add an IPv6 address to the blocklist.
      *
      * @param ip IPv6 non-negative
      * @return true if it was NOT previously on the list
@@ -1115,7 +1115,7 @@ public class Blocklist {
     }
 
     /**
-     * Remove an IPv6 address from the blocklist.
+     * <p>Remove an IPv6 address from the blocklist.
      *
      * @param ip IPv6 non-negative
      * @since 0.9.28
@@ -1127,7 +1127,7 @@ public class Blocklist {
     }
 
     /**
-     * Check whether an IPv6 address is on the single IP blocklist.
+     * <p>Check whether an IPv6 address is on the single IP blocklist.
      *
      * @param ip IPv6 non-negative
      * @return whether on single list
@@ -1140,7 +1140,7 @@ public class Blocklist {
     }
 
     /**
-     * Will not contain duplicates.
+     * <p>Will not contain duplicates.
      *
      * @param peer the router whose published addresses are wanted
      * @return the peer's IP addresses with duplicates removed, empty if the
@@ -1153,7 +1153,7 @@ public class Blocklist {
     }
 
     /**
-     * Will not contain duplicates.
+     * <p>Will not contain duplicates.
      *
      * @param pinfo the router info whose published addresses are collected
      * @return the addresses published in the RouterInfo, IPv6 ones only when
@@ -1177,7 +1177,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if a peer is blocklisted by IP address.
+     * <p>Check if a peer is blocklisted by IP address.
      * If so, and it isn't banlisted, banlist it forever or for the configured override period.
      *
      * @param peer the router hash to check
@@ -1197,7 +1197,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if a peer is blocklisted by IP address.
+     * <p>Check if a peer is blocklisted by IP address.
      * If so, and it isn't banlisted, banlist it forever or for the configured override period.
      *
      * @param pinfo the router info to check
@@ -1218,7 +1218,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if an IP address is blocklisted.
+     * <p>Check if an IP address is blocklisted.
      * Calling this externally won't banlist the peer, this is just an IP check.
      *
      * @param ip the IP address as a string (IPv4 or IPv6)
@@ -1232,7 +1232,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if an IP address is blocklisted.
+     * <p>Check if an IP address is blocklisted.
      * Calling this externally won't banlist the peer, this is just an IP check.
      *
      * @param ip the IP address as a byte array (IPv4 or IPv6)
@@ -1248,6 +1248,7 @@ public class Blocklist {
     }
 
     /**
+     * <p>
      * First check the single-IP list. Then do a binary search through the in-memory range list which
      * is a sorted array of longs. The array is sorted in signed order, but we don't care.
      * Each long is ((from &lt;&lt; 32) | to).
@@ -1263,7 +1264,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if an IP is permanently blocklisted using binary search.
+     * <p>Check if an IP is permanently blocklisted using binary search.
      * Public for console only, not a public API.
      *
      * @param ip the IPv4 address as an integer
@@ -1275,7 +1276,7 @@ public class Blocklist {
     }
 
     /**
-     * Do a binary search through the in-memory range list which is a sorted array of longs.
+     * <p>Do a binary search through the in-memory range list which is a sorted array of longs.
      * The array is sorted in signed order, but we don't care.
      * Each long is ((from &lt;&lt; 32) | to).
      *
@@ -1304,7 +1305,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if an IP is included in a compressed blocklist entry.
+     * <p>Check if an IP is included in a compressed blocklist entry.
      *
      * @param ip the IP to check
      * @param entry the compressed blocklist entry
@@ -1316,7 +1317,7 @@ public class Blocklist {
     }
 
     /**
-     * Check if an IP is higher than the entry's starting IP.
+     * <p>Check if an IP is higher than the entry's starting IP.
      *
      * @param ip the IP to check
      * @param entry the compressed blocklist entry
@@ -1326,7 +1327,7 @@ public class Blocklist {
 
 
     /**
-     * Extract the starting IP from a compressed blocklist entry.
+     * <p>Extract the starting IP from a compressed blocklist entry.
      * Public for console only, not a public API.
      *
      * @param entry the compressed blocklist entry
@@ -1335,7 +1336,7 @@ public class Blocklist {
     public static int getFrom(long entry) {return (int) ((entry >> 32) & 0xffffffff);}
 
     /**
-     * Extract the ending IP from a compressed blocklist entry.
+     * <p>Extract the ending IP from a compressed blocklist entry.
      * Public for console only, not a public API.
      *
      * @param entry the compressed blocklist entry
@@ -1344,7 +1345,7 @@ public class Blocklist {
     public static int getTo(long entry) {return (int) (entry & 0xffffffff);}
 
     /**
-     * The in-memory blocklist is an array of longs, with the format
+     * <p>The in-memory blocklist is an array of longs, with the format
      * ((from IP) &lt;&lt; 32) | (to IP).
      * The array is sorted with a signed sort, so the high addresses come first.
      * <p>
@@ -1363,7 +1364,7 @@ public class Blocklist {
     }
 
     /**
-     * Store an IPv4 range as a compressed entry in the blocklist array.
+     * <p>Store an IPv4 range as a compressed entry in the blocklist array.
      *
      * @param ip1 the starting IP as a byte array
      * @param ip2 the ending IP as a byte array
@@ -1375,7 +1376,7 @@ public class Blocklist {
     }
 
     /**
-     * Store an IPv4 range as a compressed entry in the blocklist array.
+     * <p>Store an IPv4 range as a compressed entry in the blocklist array.
      *
      * @param ip1 the starting IP as an integer
      * @param ip2 the ending IP as an integer
@@ -1389,7 +1390,7 @@ public class Blocklist {
     }
 
     /**
-     * Convert an IPv4 address from byte array to integer.
+     * <p>Convert an IPv4 address from byte array to integer.
      *
      * @param ip the IP address as a byte array
      * @return the IP address as an integer
@@ -1401,7 +1402,7 @@ public class Blocklist {
     }
 
     /**
-     * Convert a compressed blocklist entry to a string representation.
+     * <p>Convert a compressed blocklist entry to a string representation.
      *
      * @param entry the compressed blocklist entry
      * @return the string representation (e.g., "127.0.0.1-127.0.0.255")
@@ -1417,7 +1418,7 @@ public class Blocklist {
     }
 
     /**
-     * Convert an IPv4 address to a string representation.
+     * <p>Convert an IPv4 address to a string representation.
      * Public for console only, not a public API.
      *
      * @param ip the IPv4 address as an integer
@@ -1433,6 +1434,7 @@ public class Blocklist {
     }
 
     /**
+     * <p>
      * We don't keep the comment field in-memory, so we have to go back out to the file to find it.
      * <p>
      * Put this in a job because we're looking for the actual line in the blocklist file, this could take a while.
@@ -1445,7 +1447,7 @@ public class Blocklist {
     }
 
     /**
-     * Queues a ban for a peer matching a blocklist entry.
+     * <p>Queues a ban for a peer matching a blocklist entry.
      *
      * @param peer the router hash
      * @param ip the offending address
@@ -1491,14 +1493,14 @@ public class Blocklist {
         _context.jobQueue().addJob(job);
     }
 
-    /** Bans a peer for a set of its IP addresses. */
+    /** <p>Bans a peer for a set of its IP addresses. */
     private class BanlistJob extends JobImpl {
-        /** The router to ban. */
+        /** <p>The router to ban. */
         private final Hash _peer;
-        /** The offending addresses. */
+        /** <p>The offending addresses. */
         private final List<byte[]> _ips;
         /**
-         * Prepares to ban one router.
+         * <p>Prepares to ban one router.
          *
          * @param p the router hash
          * @param ips the offending addresses
@@ -1516,7 +1518,7 @@ public class Blocklist {
     }
 
     /**
-     * Look up the original record so we can record the reason in the banlist.
+     * <p>Look up the original record so we can record the reason in the banlist.
      * That's the only reason to do this.
      * Only synchronize to cut down on the I/O load.
      * Additional jobs can wait.
@@ -1540,7 +1542,7 @@ public class Blocklist {
     }
 
     /**
-     * Bans a router and its addresses for a duration.
+     * <p>Bans a router and its addresses for a duration.
      *
      * @param peer the router hash
      * @param ips the offending addresses
@@ -1595,7 +1597,7 @@ public class Blocklist {
     }
 
     /**
-     * Single IPs blocked until restart. Unsorted.
+     * <p>Single IPs blocked until restart. Unsorted.
      * <p>
      * Public for console only, not a public API
      * As of 0.9.57, will not contain IPs permanently banned,
@@ -1611,7 +1613,7 @@ public class Blocklist {
     }
 
     /**
-     * Single IPs blocked until restart. Unsorted.
+     * <p>Single IPs blocked until restart. Unsorted.
      * <p>
      * Public for console only, not a public API.
      *
@@ -1627,7 +1629,7 @@ public class Blocklist {
     }
 
     /**
-     * IP ranges blocked until restart. Sorted, but as signed longs, so 128-255 are first
+     * <p>IP ranges blocked until restart. Sorted, but as signed longs, so 128-255 are first
      * <p>
      * Public for console only, not a public API.
      *
@@ -1655,7 +1657,7 @@ public class Blocklist {
     }
 
     /**
-     * Get the size of the permanent blocklist.
+     * <p>Get the size of the permanent blocklist.
      * Public for console only, not a public API.
      *
      * @return the number of entries in the permanent blocklist
@@ -1664,7 +1666,7 @@ public class Blocklist {
     public synchronized int getBlocklistSize() {return _blocklistSize;}
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers. It does not translate!
      *
      * @param s the literal to record for translation

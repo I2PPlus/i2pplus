@@ -4,11 +4,11 @@ import java.awt.*;
 import java.util.Locale;
 
 /**
- * Represents logarithmic value axis (y-axis) in RRD graphs. Handles logarithmic scaling with
+ * <p>Represents logarithmic value axis (y-axis) in RRD graphs. Handles logarithmic scaling with
  * appropriate grid lines and labels for log-scale graphs.
  */
 class ValueAxisLogarithmic extends Axis {
-    /** The table of logarithmic axis labels. */
+    /** <p>The table of logarithmic axis labels. */
     private static final double[][] yloglab = {
         {1e9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
         {1e3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -18,11 +18,11 @@ class ValueAxisLogarithmic extends Axis {
         {1e1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0},
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     };
-    /** IntDoubleLabelConsumer class. */
+    /** <p>IntDoubleLabelConsumer class. */
     @FunctionalInterface
     private interface IntDoubleLabelConsumer {
         /**
-         * Draw a tick label at the given position using the supplied format.
+         * <p>Draw a tick label at the given position using the supplied format.
          *
          * @param a the tick index
          * @param b the tick value to label
@@ -30,7 +30,7 @@ class ValueAxisLogarithmic extends Axis {
          */
         void accept(int a, double b, String formatPattern);
         /**
-         * Accept a numeric label at the given position using default format.
+         * <p>Accept a numeric label at the given position using default format.
          *
          * @param a the tick index
          * @param b the tick value to label
@@ -39,11 +39,11 @@ class ValueAxisLogarithmic extends Axis {
             accept(a, b, "%.0e");
         }
     }
-    /** Consumer that draws a line at a position. */
+    /** <p>Consumer that draws a line at a position. */
     @FunctionalInterface
     private interface IntDoubleLineConsumer {
         /**
-         * Draw a gridline at the given position in the given colour.
+         * <p>Draw a gridline at the given position in the given colour.
          *
          * @param a the tick index
          * @param b the tick value the line marks
@@ -51,21 +51,21 @@ class ValueAxisLogarithmic extends Axis {
          */
         void accept(int a, double b, Paint color);
     }
-    /** The image parameters being built. */
+    /** <p>The image parameters being built. */
     private final ImageParameters im;
-    /** The worker drawing the image. */
+    /** <p>The worker drawing the image. */
     private final ImageWorker worker;
-    /** The definition of the graph. */
+    /** <p>The definition of the graph. */
     private final RrdGraphDef gdef;
-    /** Height of the font, in pixels. */
+    /** <p>Height of the font, in pixels. */
     private final int fontHeight;
-    /** The mapper between values and pixels. */
+    /** <p>The mapper between values and pixels. */
     private final Mapper mapper;
-    /** The locale for formatting the labels. */
+    /** <p>The locale for formatting the labels. */
     private final Locale locale;
 
     /**
-     * Create a logarithmic axis for a graph that has already been rendered.
+     * <p>Create a logarithmic axis for a graph that has already been rendered.
      *
      * @param rrdGraph the already-rendered graph supplying the image parameters and font to scale
      * @param worker the image worker that measures the axis font height and paints the axis
@@ -81,7 +81,7 @@ class ValueAxisLogarithmic extends Axis {
     }
 
     /**
-     * Create a logarithmic axis using the generator's mapper, before rendering begins.
+     * <p>Create a logarithmic axis using the generator's mapper, before rendering begins.
      *
      * @param rrdGraph the graph generator supplying the mapper and image parameters
      * @param worker the image worker that measures the axis font height and paints the axis
@@ -96,7 +96,7 @@ class ValueAxisLogarithmic extends Axis {
         this.locale = locale;
     }
     /**
-     * Finds the start value of the log scale.
+     * <p>Finds the start value of the log scale.
      *
      * @param positive the positive reference value
      * @param idx the index in the label table
@@ -109,7 +109,7 @@ class ValueAxisLogarithmic extends Axis {
                         - im.log.applyAsDouble(positive) % im.log.applyAsDouble(yloglab[idx][0]));
     }
     /**
-     * True if axis labels were drawn.
+     * <p>True if axis labels were drawn.
      * @return true if labels were drawn, false for a range under 1e-10
      */
     boolean draw() {

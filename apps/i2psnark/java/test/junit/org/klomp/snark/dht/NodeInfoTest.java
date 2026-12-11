@@ -8,7 +8,7 @@ import net.i2p.data.Base32;
 import net.i2p.data.Hash;
 
 /**
- * Pins how a DHT node renders in a log line: its short id and nothing else. The
+ * <p>Pins how a DHT node renders in a log line: its short id and nothing else. The
  * form the node used to print, {@code [xxxxxxxx]:23060 (unknown dest)}, was
  * inherited by every message that named a node, so a message with an aside of
  * its own read as two adjacent parentheticals, and the destination state was
@@ -21,13 +21,13 @@ import net.i2p.data.Hash;
 public class NodeInfoTest {
 
     /**
-     * Test instance; every test builds a node and reads its form back.
+     * <p>Test instance; every test builds a node and reads its form back.
      */
     public NodeInfoTest() {
     }
 
     /**
-     * A node whose id is the id the routing table would hold for that hash and port,
+     * <p>A node whose id is the id the routing table would hold for that hash and port,
      * built the way {@code KRPCFilterTest} builds one so {@code verify()} accepts it.
      *
      * @param port the port the node is reached on
@@ -47,7 +47,7 @@ public class NodeInfoTest {
         return new NodeInfo(new NID(nb), Hash.create(hb), port);
     }
 
-    /** A node is its base32 id, the form a destination grep finds. */
+    /** <p>A node is its base32 id, the form a destination grep finds. */
     @Test
     public void nodeIsItsShortId() {
         NodeInfo n = node(23060);
@@ -56,7 +56,7 @@ public class NodeInfoTest {
     }
 
     /**
-     * No destination aside, so a message that has a parenthetical of its own does not
+     * <p>No destination aside, so a message that has a parenthetical of its own does not
      * end up with two.
      */
     @Test
@@ -69,7 +69,7 @@ public class NodeInfoTest {
     }
 
     /**
-     * The id and nothing else - no brackets, because a node id is not a destination
+     * <p>The id and nothing else - no brackets, because a node id is not a destination
      * and the console log viewer resolves every bracketed eight-character base32
      * token as a lease set, and no port, because the id names the node whichever port
      * it is reached on.

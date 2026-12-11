@@ -9,15 +9,16 @@ import java.util.Calendar;
 import java.util.TimeZone;
 
 /**
+ * <p>
  * Utility class for handling HTTP date formatting and time operations. Provides methods to format
  * dates according to HTTP standards and create date instances for different time zones.
  */
 public class Date {
-    /** The moment this date stands for. */
+    /** <p>The moment this date stands for. */
     private Calendar cal;
 
     /**
-     * Creates a new Date instance with the specified Calendar.
+     * <p>Creates a new Date instance with the specified Calendar.
      *
      * @param cal the Calendar instance to use
      */
@@ -26,7 +27,7 @@ public class Date {
     }
 
     /**
-     * Gets the Calendar instance used by this Date.
+     * <p>Gets the Calendar instance used by this Date.
      *
      * @return the Calendar instance
      */
@@ -39,7 +40,7 @@ public class Date {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the hour of the day (24-hour format).
+     * <p>Gets the hour of the day (24-hour format).
      *
      * @return the hour (0-23)
      */
@@ -48,7 +49,7 @@ public class Date {
     }
 
     /**
-     * Gets the minute of the hour.
+     * <p>Gets the minute of the hour.
      *
      * @return minute (0-59)
      */
@@ -57,7 +58,7 @@ public class Date {
     }
 
     /**
-     * Gets the second of the minute.
+     * <p>Gets the second of the minute.
      *
      * @return second (0-59)
      */
@@ -70,7 +71,7 @@ public class Date {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a Date instance using the local time zone.
+     * <p>Creates a Date instance using the local time zone.
      *
      * @return Date instance with local time
      */
@@ -79,7 +80,7 @@ public class Date {
     }
 
     /**
-     * Creates a Date instance using GMT time zone.
+     * <p>Creates a Date instance using GMT time zone.
      *
      * @return Date instance with GMT time
      */
@@ -92,7 +93,7 @@ public class Date {
     ////////////////////////////////////////////////
 
     /**
-     * Converts an integer value to a zero-padded string.
+     * <p>Converts an integer value to a zero-padded string.
      *
      * @param value the integer value to convert
      * @return zero-padded string representation
@@ -102,13 +103,13 @@ public class Date {
         return Integer.toString(value);
     }
 
-    /** Month names, in calendar order. */
+    /** <p>Month names, in calendar order. */
     private static final String[] MONTH_STRING = {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     };
 
     /**
-     * Converts a month value to its three-letter string representation.
+     * <p>Converts a month value to its three-letter string representation.
      *
      * @param value the month value (Calendar.JANUARY to Calendar.DECEMBER)
      * @return three-letter month string or empty string if invalid
@@ -119,13 +120,13 @@ public class Date {
         return "";
     }
 
-    /** Weekday names, starting on Sunday. */
+    /** <p>Weekday names, starting on Sunday. */
     private static final String[] WEEK_STRING = {
         "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
     };
 
     /**
-     * Converts a day of week value to its three-letter string representation.
+     * <p>Converts a day of week value to its three-letter string representation.
      *
      * @param value the day of week value (Calendar.SUNDAY to Calendar.SATURDAY)
      * @return three-letter day string or empty string if invalid
@@ -137,7 +138,7 @@ public class Date {
     }
 
     /**
-     * Converts an integer value to a zero-padded time string.
+     * <p>Converts an integer value to a zero-padded time string.
      *
      * @param value the integer value to convert
      * @return zero-padded string representation
@@ -150,7 +151,7 @@ public class Date {
     }
 
     /**
-     * Gets the date string in RFC 1123 format (e.g., "Tue, 15 Nov 1994 08:12:31 GMT").
+     * <p>Gets the date string in RFC 1123 format (e.g., "Tue, 15 Nov 1994 08:12:31 GMT").
      *
      * @return formatted date string
      */
@@ -177,7 +178,7 @@ public class Date {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the time string in HH:MM format with a blinking colon effect. The colon blinks by
+     * <p>Gets the time string in HH:MM format with a blinking colon effect. The colon blinks by
      * alternating between ":" and " " based on the second.
      *
      * @return formatted time string with blinking colon

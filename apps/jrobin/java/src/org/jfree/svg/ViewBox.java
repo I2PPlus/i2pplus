@@ -1,26 +1,26 @@
 package org.jfree.svg;
 
 /**
- * Represents a view box in SVG.
+ * <p>Represents a view box in SVG.
  *
  * @since 3.2
  */
 public class ViewBox {
 
-    /** Left edge of the viewBox. */
+    /** <p>Left edge of the viewBox. */
     private final int minX;
 
-    /** Top edge of the viewBox. */
+    /** <p>Top edge of the viewBox. */
     private final int minY;
 
-    /** Width of the viewBox. */
+    /** <p>Width of the viewBox. */
     private final int width;
 
-    /** Height of the viewBox. */
+    /** <p>Height of the viewBox. */
     private final int height;
 
     /**
-     * Creates a new instance with the specified dimensions.
+     * <p>Creates a new instance with the specified dimensions.
      *
      * @param minX the x coordinate.
      * @param minY the y coordinate.
@@ -35,7 +35,7 @@ public class ViewBox {
     }
 
     /**
-     * Returns a string containing the view box coordinates and dimensions.
+     * <p>Returns a string containing the view box coordinates and dimensions.
      *
      * @return A string containing the view box coordinates and dimensions.
      */

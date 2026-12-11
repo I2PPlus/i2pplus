@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Whether a performance graph plots event counts or elapsed time.
+ * <p>Whether a performance graph plots event counts or elapsed time.
  *
  * <p>Time is the default, taken from {@code routerconsole.graphEvents} defaulting to false, and
  * events are a toggle. The toggle was not honoured in one direction: the enlarged-graph link
@@ -28,7 +28,7 @@ public class GraphHelperShowEventsTest {
     // ---- the regression ----
 
     /**
-     * The bug: with time in force, the link omits the parameter, and an omitted parameter must
+     * <p>The bug: with time in force, the link omits the parameter, and an omitted parameter must
      * not be read as a request for events.
      */
     @Test
@@ -59,7 +59,7 @@ public class GraphHelperShowEventsTest {
     }
 
     /**
-     * A value the parser does not recognise must not be allowed to flip the mode. The old
+     * <p>A value the parser does not recognise must not be allowed to flip the mode. The old
      * {@code !"false".equals(b)} treated anything unrecognised as a request for events.
      */
     @Test
@@ -73,7 +73,7 @@ public class GraphHelperShowEventsTest {
     }
 
     /**
-     * Round trip, which is what actually happens in the browser: render a link in each mode,
+     * <p>Round trip, which is what actually happens in the browser: render a link in each mode,
      * then feed whatever the link emitted back in.
      *
      * <p>The link emits {@code showEvents=1} only when events are on, so the time case must
@@ -93,7 +93,7 @@ public class GraphHelperShowEventsTest {
     }
 
     /**
-     * And the image src, which emits the parameter unconditionally on both sites. Both must
+     * <p>And the image src, which emits the parameter unconditionally on both sites. Both must
      * round trip too, since that is the path the main page actually uses.
      */
     @Test

@@ -19,7 +19,7 @@ import net.i2p.util.TryCache;
 import org.junit.Test;
 
 /**
- * Tests that the reader hands its pooled read buffer back whatever the handshake
+ * <p>Tests that the reader hands its pooled read buffer back whatever the handshake
  * did with it.
  *
  * <p>The read buffers come from a bounded pool, so one that is not returned is
@@ -40,14 +40,14 @@ import org.junit.Test;
 public class ReaderBufferReleaseTest {
 
     /**
-     * A fixture group for the reader's buffer handling; it holds no state.
+     * <p>A fixture group for the reader's buffer handling; it holds no state.
      *
      * @since 0.9.72+
      */
     public ReaderBufferReleaseTest() {}
 
     /**
-     * A handshake that throws - the shared failed state rejects any data with an
+     * <p>A handshake that throws - the shared failed state rejects any data with an
      * IllegalStateException - returns the buffer it was reading, exactly once,
      * cleared and ready for the next reader.
      *
@@ -59,7 +59,7 @@ public class ReaderBufferReleaseTest {
     }
 
     /**
-     * A handshake that throws a NullPointerException - the shape a half-built
+     * <p>A handshake that throws a NullPointerException - the shape a half-built
      * establish state shows - returns the buffer as well.
      *
      * @throws Exception if the harness cannot reach the code under test
@@ -73,7 +73,7 @@ public class ReaderBufferReleaseTest {
     }
 
     /**
-     * A handshake that completes normally returns the buffer once too - the
+     * <p>A handshake that completes normally returns the buffer once too - the
      * release moved into the finally must not join the one that was already
      * there, or two readers get the same buffer.
      *
@@ -88,7 +88,7 @@ public class ReaderBufferReleaseTest {
     }
 
     /**
-     * The data phase returns the buffer when the decrypt throws, which is the
+     * <p>The data phase returns the buffer when the decrypt throws, which is the
      * behaviour the handshake phase is being matched to.
      *
      * @throws Exception if the harness cannot reach the code under test
@@ -99,7 +99,7 @@ public class ReaderBufferReleaseTest {
     }
 
     /**
-     * Drives one read pass over one buffer and asserts the pool holds that same
+     * <p>Drives one read pass over one buffer and asserts the pool holds that same
      * buffer afterwards, and nothing else.
      *
      * @param est the establish state the connection is in
@@ -126,7 +126,7 @@ public class ReaderBufferReleaseTest {
     }
 
     /**
-     * The reader hands buffers back to this pool, so it is what the assertions
+     * <p>The reader hands buffers back to this pool, so it is what the assertions
      * measure.
      *
      * @return the shared read-buffer cache
@@ -140,7 +140,7 @@ public class ReaderBufferReleaseTest {
     }
 
     /**
-     * A connection with no socket attached, so only what is queued here is read.
+     * <p>A connection with no socket attached, so only what is queued here is read.
      *
      * @param ctx the context to build it with
      * @return an unestablished inbound connection
@@ -155,7 +155,7 @@ public class ReaderBufferReleaseTest {
     }
 
     /**
-     * Puts the connection into the establish state under test.
+     * <p>Puts the connection into the establish state under test.
      *
      * @param con the connection to change
      * @param est the state to put it in

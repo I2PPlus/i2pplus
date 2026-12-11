@@ -27,51 +27,51 @@ import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 
 /**
- * Caches email data for each folder with POP3 mailbox integration.
+ * <p>Caches email data for each folder with POP3 mailbox integration.
  * Only DIR_FOLDER has a non-null POP3MailBox.
  */
 class MailCache {
 
     /**
-     * Enumeration of email fetching strategies.
+     * <p>Enumeration of email fetching strategies.
      */
     public enum FetchMode {
-        /** Header only. */
+        /** <p>Header only. */
         HEADER,
-        /** All messages. */
+        /** <p>All messages. */
         ALL,
-        /** Cache only. */
+        /** <p>Cache only. */
         CACHE_ONLY,
-        /** Header and cache only. */
+        /** <p>Header and cache only. */
         HEADER_CACHE_ONLY
     }
 
-    /** The mailbox the messages come from. */
+    /** <p>The mailbox the messages come from. */
     private final POP3MailBox mailbox;
-    /** The cached messages, by id. */
+    /** <p>The cached messages, by id. */
     private final Map<String, Mail> mails;
-    /** The on disk copy of the cache. */
+    /** <p>The on disk copy of the cache. */
     private final PersistentMailCache disk;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The folder holding the messages. */
+    /** <p>The folder holding the messages. */
     private final Folder<String> folder;
-    /** The name of the folder. */
+    /** <p>The name of the folder. */
     private final String folderName;
     /**
-     * Serializes draft/sent full-mail writes. @since 0.9.71+.
+     * <p>Serializes draft/sent full-mail writes. @since 0.9.71+.
      */
     private final Object _writeLock = new Object();
-    /** Listener of the load currently running. */
+    /** <p>Listener of the load currently running. */
     private NewMailListener _loadInProgress;
-    /** True once the folder was loaded. */
+    /** <p>True once the folder was loaded. */
     private boolean _isLoaded;
-    /** True if this cache holds the drafts. */
+    /** <p>True if this cache holds the drafts. */
     private final boolean _isDrafts;
-    /** Logger for the mail cache. */
+    /** <p>Logger for the mail cache. */
     private final Log _log;
     /**
-     * What the last refresh told the user about stopping short of the server's list,
+     * <p>What the last refresh told the user about stopping short of the server's list,
      * or null when it fetched everything. Read by the page that lists the folder.
      *
      * @since 0.9.72+
@@ -79,14 +79,14 @@ class MailCache {
     private volatile String _fetchNote;
 
     /**
-     * Includes header, headers are generally 1KB to 1.5 KB,
+     * <p>Includes header, headers are generally 1KB to 1.5 KB,
      * and bodies will compress well.
      */
     private static final int FETCH_ALL_SIZE = 32*1024;
 
 
     /**
-     * Does NOT load the mails in. Caller MUST call {@link #loadFromDisk}.
+     * <p>Does NOT load the mails in. Caller MUST call {@link #loadFromDisk}.
      *
      * @param ctx the application context supplying the logger and the disk cache
      * @param mailbox non-null for DIR_FOLDER; null otherwise
@@ -122,7 +122,7 @@ class MailCache {
     }
 
     /**
-     * The folder key this cache was created under.
+     * <p>The folder key this cache was created under.
      *
      * @return as passed in
      * @since 0.9.35
@@ -132,7 +132,7 @@ class MailCache {
     }
 
     /**
-     * The folder name after message-bundle translation, "Inbox" for the inbox folder.
+     * <p>The folder name after message-bundle translation, "Inbox" for the inbox folder.
      *
      * @return translation of name passed in
      * @since 0.9.35
@@ -143,7 +143,7 @@ class MailCache {
     }
 
     /**
-     * The sortable view of the UIDLs held in this cache.
+     * <p>The sortable view of the UIDLs held in this cache.
      *
      * @return non-null
      * @since 0.9.35
@@ -153,7 +153,7 @@ class MailCache {
     }
 
     /**
-     * For writing a new full mail (NOT headers only)
+     * <p>For writing a new full mail (NOT headers only)
      * Caller must close.
      * Caller must hold the write lock (see {@link #getWriteLock()}) for the whole write.
      * @param uidl the UIDL identifying the mail being written
@@ -166,7 +166,7 @@ class MailCache {
     }
 
     /**
-     * The monitor callers must hold across a full-mail write.
+     * <p>The monitor callers must hold across a full-mail write.
      *
      * @return the write lock serializing draft and sent folder writes
      * @since 0.9.71+
@@ -174,7 +174,7 @@ class MailCache {
     public Object getWriteLock() {return _writeLock;}
 
     /**
-     * For writing a new full mail.
+     * <p>For writing a new full mail.
      * @param uidl the UIDL identifying the mail that was written
      * @param buffer as received from getFullBuffer
      * @param success whether the write finished without error; on false the mail is not added
@@ -197,7 +197,7 @@ class MailCache {
     }
 
     /**
-     * Where attachments for a newly composed draft are written.
+     * <p>Where attachments for a newly composed draft are written.
      *
      * @return non-null only for Drafts
      * @since 0.9.35
@@ -207,7 +207,7 @@ class MailCache {
     }
 
     /**
-     * Move a mail to another MailCache, neither may be DIR_DRAFTS.
+     * <p>Move a mail to another MailCache, neither may be DIR_DRAFTS.
      * @param uidl the UIDL of the mail to move
      * @param toMC the cache receiving the mail
      * @return true if the mail was moved, false if either cache holds drafts or the
@@ -245,7 +245,7 @@ class MailCache {
     }
 
     /**
-     * Moved a mail from another MailCache.
+     * <p>Moved a mail from another MailCache.
      *
      * @param mail the mail moved into this cache, its body is re-read from disk
      * @since 0.9.35
@@ -261,7 +261,7 @@ class MailCache {
     }
 
     /**
-     * Is loadFromDisk in progress?
+     * <p>Is loadFromDisk in progress?
      * @return true if loadFromDisk() is running
      * @since 0.9.35
      */
@@ -270,7 +270,7 @@ class MailCache {
     }
 
     /**
-     * Has loadFromDisk completed?
+     * <p>Has loadFromDisk completed?
      * @return true if loadFromDisk() has completed
      * @since 0.9.35
      */
@@ -279,7 +279,7 @@ class MailCache {
     }
 
     /**
-     * How many of this folder's cached messages the last load could not open, so the
+     * <p>How many of this folder's cached messages the last load could not open, so the
      * page listing the folder can say why it is short. A cache with nothing on disk to
      * open has none.
      *
@@ -291,7 +291,7 @@ class MailCache {
     }
 
     /**
-     * Threaded. Returns immediately.
+     * <p>Threaded. Returns immediately.
      * This will not access the mailbox. Mailbox need not be ready.
      *
      * @param nml notified when the background load completes; not called if a load is already in progress or already finished
@@ -313,16 +313,16 @@ class MailCache {
     }
 
     /**
-     * Loads new mail in a background thread.
+     * <p>Loads new mail in a background thread.
      *
      * @since 0.9.34
      */
     private class LoadMailRunner implements Runnable {
-        /** Listener notified of the new messages. */
+        /** <p>Listener notified of the new messages. */
         private final NewMailListener _nml;
 
         /**
-         * Creates the loader with its completion listener.
+         * <p>Creates the loader with its completion listener.
          *
          * @param nml listener to notify after load
          */
@@ -331,7 +331,7 @@ class MailCache {
         }
 
         /**
-         * Loads the folder from disk, then reports whether any mail was found.
+         * <p>Loads the folder from disk, then reports whether any mail was found.
          */
         @Override
         public void run() {
@@ -352,7 +352,7 @@ class MailCache {
     }
 
     /**
-     * Blocking. Only call once!
+     * <p>Blocking. Only call once!
      * This will not access the mailbox. Mailbox need not be ready.
      *
      * @since 0.9.13
@@ -369,7 +369,7 @@ class MailCache {
     }
 
     /**
-     * The ones known locally, which will include any known on the server, if connected.
+     * <p>The ones known locally, which will include any known on the server, if connected.
      * Will not include any marked for deletion.
      *
      * This will not access the mailbox. Mailbox need not be ready.
@@ -390,7 +390,7 @@ class MailCache {
     }
 
     /**
-     * Whether the server's copy of this message may be queued for deletion: we hold
+     * <p>Whether the server's copy of this message may be queued for deletion: we hold
      * a body we could parse in full, and the account is not set to leave mail where
      * it is. Deleting a message whose body never parsed loses the mail - the bytes
      * this tree wrote to its cache are ones its parser cannot read, and the server
@@ -409,7 +409,7 @@ class MailCache {
     }
 
     /**
-     * Whether a refresh should download this message's body, given the size the
+     * <p>Whether a refresh should download this message's body, given the size the
      * server listed for it. The reader refuses a body bigger than
      * {@link POP3MailBox#MAX_BODY_BYTES}, so fetching one costs the transfer, costs
      * the temporary file, leaves the message without a body, and costs the same
@@ -426,7 +426,7 @@ class MailCache {
     }
 
     /**
-     * Fetch any needed data from pop3 server, unless mode is CACHE_ONLY or HEADER_CACHE_ONLY,
+     * <p>Fetch any needed data from pop3 server, unless mode is CACHE_ONLY or HEADER_CACHE_ONLY,
      * or this isn't the Inbox.
      * Blocking for a long time unless mode is CACHE_ONLY or HEADER_CACHE_ONLY.
      *
@@ -524,7 +524,7 @@ class MailCache {
     }
 
     /**
-     * Fetch any needed data from pop3 server.
+     * <p>Fetch any needed data from pop3 server.
      * Mail objects are inserted into the requests.
      * After this, call {@link #getUIDLs()} to get all known mail UIDLs.
      * MUST already be connected, otherwise returns false.
@@ -752,7 +752,7 @@ class MailCache {
     }
 
     /**
-     * What the last refresh stopped short of, for the page that lists the folder.
+     * <p>What the last refresh stopped short of, for the page that lists the folder.
      *
      * @return the message to show, null if the last refresh fetched everything it was
      *         asked for
@@ -763,7 +763,7 @@ class MailCache {
     }
 
     /**
-     * What the folder page tells the user when a refresh did not fetch everything, so
+     * <p>What the folder page tells the user when a refresh did not fetch everything, so
      * a short list is not read as an empty mailbox.
      *
      * @param skipped messages left for a later refresh
@@ -784,7 +784,7 @@ class MailCache {
     }
 
     /**
-     * What a request was charged against the fetch budget, so the byte tally can be
+     * <p>What a request was charged against the fetch budget, so the byte tally can be
      * corrected to what actually arrived.
      *
      * @param pr the request that was queued
@@ -799,7 +799,7 @@ class MailCache {
     }
 
     /**
-     * Take back a message that was listed but will not be fetched, so a folder cut
+     * <p>Take back a message that was listed but will not be fetched, so a folder cut
      * short by the fetch budget does not show rows with nothing in them. The next
      * refresh lists it again.
      *
@@ -817,7 +817,7 @@ class MailCache {
     }
 
     /**
-     * Mark mail for deletion locally.
+     * <p>Mark mail for deletion locally.
      * Send delete requests to POP3 then quit and reconnect.
      * No success/failure indication is returned.
      * Does not delete from folder.
@@ -830,7 +830,7 @@ class MailCache {
     }
 
     /**
-     * Mark mail for deletion locally.
+     * <p>Mark mail for deletion locally.
      * Send delete requests to POP3 then quit and reconnect.
      * No success/failure indication is returned.
      * Does not delete from folder.
@@ -861,24 +861,24 @@ class MailCache {
     }
 
     /**
-     * Outgoing to POP3.
+     * <p>Outgoing to POP3.
      */
     private static class POP3Request implements FetchRequest {
         /**
-         * The message this request fetches.
+         * <p>The message this request fetches.
          */
         public final Mail mail;
-        /** True to fetch only the message headers. */
+        /** <p>True to fetch only the message headers. */
         private boolean headerOnly;
-        /** True if the load finished without errors. */
+        /** <p>True if the load finished without errors. */
         private boolean success;
         /**
-         * The buffer the fetched message is written into.
+         * <p>The buffer the fetched message is written into.
          */
         public final Buffer buf;
 
         /**
-         * Creates a request for the message's headers or full body.
+         * <p>Creates a request for the message's headers or full body.
          *
          * @param m the mail to fetch
          * @param hOnly if true, fetch headers only
@@ -891,7 +891,7 @@ class MailCache {
         }
 
         /**
-         * The message's unique ID listing id.
+         * <p>The message's unique ID listing id.
          *
          * @return the unique ID listing id of the mail in this request
          */
@@ -900,7 +900,7 @@ class MailCache {
         }
 
         /**
-         * Set whether only the headers have been fetched.
+         * <p>Set whether only the headers have been fetched.
          *
          * @since 0.9.34
          */
@@ -909,7 +909,7 @@ class MailCache {
         }
 
         /**
-         * Whether only the headers have been fetched.
+         * <p>Whether only the headers have been fetched.
          *
          * @return true if headers-only
          */
@@ -918,7 +918,7 @@ class MailCache {
         }
 
         /**
-         * Buffer holding the fetched data.
+         * <p>Buffer holding the fetched data.
          *
          * @since 0.9.34
          */
@@ -927,7 +927,7 @@ class MailCache {
         }
 
         /**
-         * Record whether the fetch succeeded.
+         * <p>Record whether the fetch succeeded.
          *
          * @since 0.9.34
          */
@@ -936,7 +936,7 @@ class MailCache {
         }
 
         /**
-         * Whether the fetch succeeded.
+         * <p>Whether the fetch succeeded.
          *
          * @return true if the fetch finished without errors
          * @since 0.9.34
@@ -947,7 +947,7 @@ class MailCache {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the message key
      * @return the localized string
@@ -957,7 +957,7 @@ class MailCache {
     }
 
     /**
-     * Looks up the localized plural form for n items.
+     * <p>Looks up the localized plural form for n items.
      *
      * @param s the message key of the singular form
      * @param p the message key of the plural form

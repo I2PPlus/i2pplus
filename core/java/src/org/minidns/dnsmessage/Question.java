@@ -21,37 +21,37 @@ import java.io.IOException;
 import java.util.Arrays;
 
 /**
- * A DNS question (request).
+ * <p>A DNS question (request).
  */
 public class Question {
 
     /**
-     * The question string (e.g. "measite.de").
+     * <p>The question string (e.g. "measite.de").
      */
     public final DnsName name;
 
     /**
-     * The question type (e.g. A).
+     * <p>The question type (e.g. A).
      */
     public final TYPE type;
 
     /**
-     * The question class (usually IN for Internet).
+     * <p>The question class (usually IN for Internet).
      */
     public final CLASS clazz;
 
     /**
-     * UnicastQueries have the highest bit of the CLASS field set to 1.
+     * <p>UnicastQueries have the highest bit of the CLASS field set to 1.
      */
     private final boolean unicastQuery;
 
     /**
-     * Cache for the serialized object.
+     * <p>Cache for the serialized object.
      */
     private byte[] byteArray;
 
     /**
-     * Create a dns question for the given name/type/class.
+     * <p>Create a dns question for the given name/type/class.
      * @param name The name e.g. "measite.de".
      * @param type The type, e.g. A.
      * @param clazz The class, usually IN (internet).
@@ -62,7 +62,7 @@ public class Question {
     }
 
     /**
-     * Create a question from its components.
+     * <p>Create a question from its components.
      *
      * @param name the DNS name
      * @param type the record type
@@ -80,7 +80,7 @@ public class Question {
     }
 
     /**
-     * Create a dns question for the given name/type/class.
+     * <p>Create a dns question for the given name/type/class.
      * @param name The name e.g. "measite.de".
      * @param type The type, e.g. A.
      * @param clazz The class, usually IN (internet).
@@ -90,7 +90,7 @@ public class Question {
     }
 
     /**
-     * Create a dns question for the given name/type/IN (internet class).
+     * <p>Create a dns question for the given name/type/IN (internet class).
      * @param name The name e.g. "measite.de".
      * @param type The type, e.g. A.
      */
@@ -99,7 +99,7 @@ public class Question {
     }
 
     /**
-     * Create a dns question for the given name/type/class.
+     * <p>Create a dns question for the given name/type/class.
      * @param name The name e.g. "measite.de".
      * @param type The type, e.g. A.
      * @param clazz The class, usually IN (internet).
@@ -109,7 +109,7 @@ public class Question {
     }
 
     /**
-     * Create a dns question for the given name/type/IN (internet class).
+     * <p>Create a dns question for the given name/type/IN (internet class).
      * @param name The name e.g. "measite.de".
      * @param type The type, e.g. A.
      */
@@ -118,7 +118,7 @@ public class Question {
     }
 
     /**
-     * Parse a byte array and rebuild the dns question from it.
+     * <p>Parse a byte array and rebuild the dns question from it.
      * @param dis The input stream.
      * @param data The plain data (for dns name references).
      * @throws IOException On errors (read outside of packet).
@@ -131,7 +131,7 @@ public class Question {
     }
 
     /**
-     * Generate a binary packet for this dns question.
+     * <p>Generate a binary packet for this dns question.
      * @return The dns question.
      */
     public byte[] toByteArray() {
@@ -177,7 +177,7 @@ public class Question {
     }
 
     /**
-     * Wrap this question in a DnsMessage builder.
+     * <p>Wrap this question in a DnsMessage builder.
      *
      * @return a new DnsMessage builder with this question set
      */
@@ -188,7 +188,7 @@ public class Question {
     }
 
     /**
-     * Build a standalone query message holding this question.
+     * <p>Build a standalone query message holding this question.
      *
      * @return a new DnsMessage with this question set
      */

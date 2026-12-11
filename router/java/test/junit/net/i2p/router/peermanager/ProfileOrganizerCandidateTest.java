@@ -8,7 +8,7 @@ import org.junit.Test;
 import net.i2p.router.tunnel.pool.TunnelPeerSelector;
 
 /**
- * Unit tests for the candidate-eligibility predicates extracted from
+ * <p>Unit tests for the candidate-eligibility predicates extracted from
  * ProfileOrganizer reorganize fallback paths.
  *
  * @since 0.9.71+
@@ -145,7 +145,7 @@ public class ProfileOrganizerCandidateTest {
     // ---- hasRecentTierActivity with a live session ----
 
     /**
-     * A session the transport is holding right now is the liveness the timestamp
+     * <p>A session the transport is holding right now is the liveness the timestamp
      * is standing in for. A peer we have not sent anything to in four hours, with
      * a live session, is alive; a fill pass that refuses it is refusing it for
      * having been chosen last cycle, which is not a fact about the peer.
@@ -162,7 +162,7 @@ public class ProfileOrganizerCandidateTest {
     }
 
     /**
-     * A live session with no contact timestamps at all. This is the shape of a
+     * <p>A live session with no contact timestamps at all. This is the shape of a
      * peer the router has a working transport session with and has never been
      * selected through - exactly the candidate a starved tier fill wants.
      */
@@ -171,7 +171,7 @@ public class ProfileOrganizerCandidateTest {
         assertTrue(ProfileOrganizer.hasRecentTierActivity(profile(), NOW - HOUR, true));
     }
 
-    /** The two-arg form keeps its strict behaviour: selection is unchanged. */
+    /** <p>The two-arg form keeps its strict behaviour: selection is unchanged. */
     @Test
     public void testTwoArgFormIsUnchanged() {
         PeerProfile p = profile();
@@ -182,7 +182,7 @@ public class ProfileOrganizerCandidateTest {
     // ---- tierFillActivityWindow ----
 
     /**
-     * A tier at its minimum keeps the strict selection window: the widening is a
+     * <p>A tier at its minimum keeps the strict selection window: the widening is a
      * starvation response, not a general loosening.
      */
     @Test
@@ -192,7 +192,7 @@ public class ProfileOrganizerCandidateTest {
     }
 
     /**
-     * The measured shape: a 227-peer fast tier against a 1,000-peer minimum, at
+     * <p>The measured shape: a 227-peer fast tier against a 1,000-peer minimum, at
      * the 1-hour base window. The fill was offered only peers heard from in the
      * last hour - a set that is itself a function of the tier being full - so it
      * reported itself done at 227 and the tier never recovered.
@@ -205,7 +205,7 @@ public class ProfileOrganizerCandidateTest {
         assertTrue("and stays bounded", w <= TunnelPeerSelector.MAX_WINDOW_MS);
     }
 
-    /** The widening is monotonic in the deficit: a deeper shortage looks further back. */
+    /** <p>The widening is monotonic in the deficit: a deeper shortage looks further back. */
     @Test
     public void testFillWindowIsMonotonicInDeficit() {
         long prev = HOUR;
@@ -219,7 +219,7 @@ public class ProfileOrganizerCandidateTest {
     }
 
     /**
-     * The widening is proportionate on a small router whose base window is
+     * <p>The widening is proportionate on a small router whose base window is
      * already long: a 4-hour base does not become a month.
      */
     @Test
@@ -229,7 +229,7 @@ public class ProfileOrganizerCandidateTest {
         assertTrue("never below the base", w >= 4 * HOUR);
     }
 
-    /** No target means no widening: the base window, so an unknown minimum is safe. */
+    /** <p>No target means no widening: the base window, so an unknown minimum is safe. */
     @Test
     public void testFillWindowWithNoMinimum() {
         assertEquals(HOUR, ProfileOrganizer.tierFillActivityWindow(HOUR, 10, 0));

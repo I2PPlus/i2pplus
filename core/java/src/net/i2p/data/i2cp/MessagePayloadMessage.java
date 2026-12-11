@@ -17,23 +17,23 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the payload message a router sends to the client.
+ * <p>Defines the payload message a router sends to the client.
  *
  */
 public class MessagePayloadMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type code for a payload message.
+     * <p>I2CP message type code for a payload message.
      */
     public static final int MESSAGE_TYPE = 31;
-    /** The session the payload is for. */
+    /** <p>The session the payload is for. */
     private int _sessionId;
-    /** The message the payload belongs to. */
+    /** <p>The message the payload belongs to. */
     private long _messageId;
-    /** The message contents. */
+    /** <p>The message contents. */
     private Payload _payload;
 
     /**
-     * For reading.
+     * <p>For reading.
      * Deprecated for writing, use 3-arg constructor.
      */
     public MessagePayloadMessage() {
@@ -42,7 +42,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
     }
 
     /**
-     * For writing.
+     * <p>For writing.
      *
      * @param sessID the session the message belongs to, stored truncated to 32 bits
      * @param msgID the message ID used to correlate the payload with its reply
@@ -58,7 +58,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Get the session this message was sent on.
+     * <p>Get the session this message was sent on.
      *
      * @return the session ID
      */
@@ -67,7 +67,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -77,7 +77,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Get the message ID, unique within the session.
+     * <p>Get the message ID, unique within the session.
      *
      * @return the message ID
      */
@@ -86,7 +86,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Get the payload carried by this message.
+     * <p>Get the payload carried by this message.
      *
      * @return the payload to deliver to the session, or null if not yet set
      */
@@ -94,7 +94,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
         return _payload;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     protected synchronized void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
         try {
@@ -108,7 +108,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      *
      * @throws UnsupportedOperationException always, as this message is read-only
               once constructed
@@ -119,7 +119,7 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write out the full message to the stream, including the 4 byte size and 1
+     * <p>Write out the full message to the stream, including the 4 byte size and 1
      * byte type header.
      *
      * @throws IOException if there's an error writing to the stream
@@ -143,14 +143,14 @@ public class MessagePayloadMessage extends I2CPMessageImpl {
         }
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
 
     /**
-     * A string representation of this message, as a log entry: the class on the
+     * <p>A string representation of this message, as a log entry: the class on the
      * first line, then one {@code " * "} bullet carrying the identifiers and the
      * payload size. The values are labelled, not wrapped in hash brackets - the
      * console linkifier parses {@code [xxxxxx]} as a router hash, so a bracketed

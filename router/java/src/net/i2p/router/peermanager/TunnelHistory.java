@@ -12,71 +12,71 @@ import net.i2p.stat.RateStat;
 import net.i2p.util.Log;
 
 /**
- * Tunnel related history information.
+ * <p>Tunnel related history information.
  */
 public class TunnelHistory {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the tunnel history. */
+    /** <p>Logger for the tunnel history. */
     private final Log _log;
-    /** Build requests we agreed to, lifetime. */
+    /** <p>Build requests we agreed to, lifetime. */
     private final AtomicLong _lifetimeAgreedTo = new AtomicLong();
-    /** Build requests we rejected, lifetime. */
+    /** <p>Build requests we rejected, lifetime. */
     private final AtomicLong _lifetimeRejected = new AtomicLong();
-    /** Builds that timed out, lifetime. */
+    /** <p>Builds that timed out, lifetime. */
     private final AtomicLong _lifetimeTimedOut = new AtomicLong();
     /**
-     * Builds we sent that included this peer and expired with no answer from
+     * <p>Builds we sent that included this peer and expired with no answer from
      * it, lifetime. Recorded for every hop of an expired build, unlike the
      * timeout counter, which only the peer we contacted earns.
      */
     private final AtomicLong _lifetimeAsked = new AtomicLong();
-    /** When we last agreed to a build request. */
+    /** <p>When we last agreed to a build request. */
     private volatile long _lastAgreedTo;
-    /** When we last rejected for a critical reason. */
+    /** <p>When we last rejected for a critical reason. */
     private volatile long _lastRejectedCritical;
-    /** When we last rejected for bandwidth. */
+    /** <p>When we last rejected for bandwidth. */
     private volatile long _lastRejectedBandwidth;
-    /** When we last rejected for a transient reason. */
+    /** <p>When we last rejected for a transient reason. */
     private volatile long _lastRejectedTransient;
-    /** When we last rejected probabilistically. */
+    /** <p>When we last rejected probabilistically. */
     private volatile long _lastRejectedProbabalistic;
-    /** When a build last timed out. */
+    /** <p>When a build last timed out. */
     private volatile long _lastTimedOut;
-    /** Tunnels that failed, lifetime. */
+    /** <p>Tunnels that failed, lifetime. */
     private final AtomicLong _lifetimeFailed = new AtomicLong();
-    /** When a tunnel last failed. */
+    /** <p>When a tunnel last failed. */
     private volatile long _lastFailed;
-    /** When a tunnel last passed a test. */
+    /** <p>When a tunnel last passed a test. */
     private volatile long _lastTestedSuccessfully;
-    /** Tunnel tests through this peer that passed, lifetime. */
+    /** <p>Tunnel tests through this peer that passed, lifetime. */
     private final AtomicLong _lifetimeTestSucceeded = new AtomicLong();
-    /** Tunnel tests through this peer that failed, lifetime. */
+    /** <p>Tunnel tests through this peer that failed, lifetime. */
     private final AtomicLong _lifetimeTestFailed = new AtomicLong();
-    /** When a tunnel test last failed. */
+    /** <p>When a tunnel test last failed. */
     private volatile long _lastTestFailed;
-    /** Rate stat for the rejections. */
+    /** <p>Rate stat for the rejections. */
     private final RateStat _rejectRate;
-    /** Rate stat for the failures. */
+    /** <p>Rate stat for the failures. */
     private final RateStat _failRate;
-    /** When the history was last written. */
+    /** <p>When the history was last written. */
     private volatile long _lastCoalesce = System.currentTimeMillis();
-    /** Rate periods for history tracking. */
+    /** <p>Rate periods for history tracking. */
     static final long[] RATES = new long[] {RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
-    /** Probabalistic tunnel rejection due to a flood of requests - infrequent. */
+    /** <p>Probabalistic tunnel rejection due to a flood of requests - infrequent. */
     public static final int TUNNEL_REJECT_PROBABALISTIC_REJECT = 10;
-    /** Tunnel rejection due to temporary cpu/job/tunnel overload - rare. */
+    /** <p>Tunnel rejection due to temporary cpu/job/tunnel overload - rare. */
     public static final int TUNNEL_REJECT_TRANSIENT_OVERLOAD = 20;
-    /** Tunnel rejection due to excess bandwidth usage - used for most rejections even if not really for bandwidth. */
+    /** <p>Tunnel rejection due to excess bandwidth usage - used for most rejections even if not really for bandwidth. */
     public static final int TUNNEL_REJECT_BANDWIDTH = 30;
-    /** Tunnel rejection due to system failure - not currently used. */
+    /** <p>Tunnel rejection due to system failure - not currently used. */
     public static final int TUNNEL_REJECT_CRIT = 50;
-    /** Streaming NACK - peer accepted tunnel but can't deliver data. */
+    /** <p>Streaming NACK - peer accepted tunnel but can't deliver data. */
     public static final int TUNNEL_REJECT_STREAMING_NACK = 100;
 
     /**
-     * Creates the per-peer reject and fail rate stats.
+     * <p>Creates the per-peer reject and fail rate stats.
      *
      * @param context the router context this history is attached to
      * @param statGroup the statistics group the rate stats are filed under
@@ -89,28 +89,28 @@ public class TunnelHistory {
     }
 
     /**
-     * Total tunnels the peer has agreed to participate in.
+     * <p>Total tunnels the peer has agreed to participate in.
      *
      * @return the count since the last decay, applied every 8 hours by
      * {@link #decayLifetimeCounters(long)}
      */
     public long getLifetimeAgreedTo() {return _lifetimeAgreedTo.get();}
     /**
-     * Total tunnels the peer has refused to participate in (does not include timeouts).
+     * <p>Total tunnels the peer has refused to participate in (does not include timeouts).
      *
      * @return the count since the last decay, applied every 8 hours by
      * {@link #decayLifetimeCounters(long)}
      */
     public long getLifetimeRejected() {return _lifetimeRejected.get();}
     /**
-     * Total tunnel builds to this peer that timed out without a response.
+     * <p>Total tunnel builds to this peer that timed out without a response.
      *
      * @return the count since the last decay, applied every 8 hours by
      * {@link #decayLifetimeCounters(long)}
      */
     public long getLifetimeTimedOut() {return _lifetimeTimedOut.get();}
     /**
-     * Total builds we sent that included this peer and expired with no answer
+     * <p>Total builds we sent that included this peer and expired with no answer
      * from it. This is a record of being asked, not a verdict: it carries no
      * blame, feeds no failure gate, and exists so a peer we have already tried
      * is not picked again as a fresh unknown forever.
@@ -121,6 +121,7 @@ public class TunnelHistory {
      */
     public long getLifetimeAsked() {return _lifetimeAsked.get();}
     /**
+     * <p>
      * Total tunnels the peer has agreed to participate in that were later marked as failed prematurely.
      *
      * @return the count since the last decay, applied every 8 hours by
@@ -128,47 +129,47 @@ public class TunnelHistory {
      */
     public long getLifetimeFailed() {return _lifetimeFailed.get();}
     /**
-     * When the peer last agreed to participate in a tunnel.
+     * <p>When the peer last agreed to participate in a tunnel.
      *
      * @return milliseconds since the epoch, or 0 if the peer has never agreed
      */
     public long getLastAgreedTo() {return _lastAgreedTo;}
     /**
-     * When the peer last refused to participate in a tunnel with level of critical.
+     * <p>When the peer last refused to participate in a tunnel with level of critical.
      *
      * @return milliseconds since the epoch, or 0 if the peer has never
      * rejected at this severity
      */
     public long getLastRejectedCritical() {return _lastRejectedCritical;}
     /**
-     * When the peer last refused to participate in a tunnel complaining of bandwidth overload.
+     * <p>When the peer last refused to participate in a tunnel complaining of bandwidth overload.
      *
      * @return milliseconds since the epoch, or 0 if the peer has never
      * rejected at this severity
      */
     public long getLastRejectedBandwidth() {return _lastRejectedBandwidth;}
     /**
-     * When the peer last refused to participate in a tunnel complaining of transient overload.
+     * <p>When the peer last refused to participate in a tunnel complaining of transient overload.
      *
      * @return milliseconds since the epoch, or 0 if the peer has never
      * rejected at this severity
      */
     public long getLastRejectedTransient() {return _lastRejectedTransient;}
     /**
-     * When the peer last refused to participate in a tunnel probabalistically.
+     * <p>When the peer last refused to participate in a tunnel probabalistically.
      *
      * @return milliseconds since the epoch, or 0 if the peer has never
      * rejected at this severity
      */
     public long getLastRejectedProbabalistic() {return _lastRejectedProbabalistic;}
     /**
-     * When the peer last timed out without responding to a tunnel request.
+     * <p>When the peer last timed out without responding to a tunnel request.
      *
      * @return milliseconds since the epoch, or 0 if the peer has never timed out
      */
     public long getLastTimedOut() {return _lastTimedOut;}
     /**
-     * When the last tunnel the peer participated in failed.
+     * <p>When the last tunnel the peer participated in failed.
      *
      * @return milliseconds since the epoch, or 0 if no participating tunnel
      * has failed
@@ -176,7 +177,7 @@ public class TunnelHistory {
     public long getLastFailed() {return _lastFailed;}
 
     /**
-     * When the peer last took part in a build decision for us: agreed, refused at
+     * <p>When the peer last took part in a build decision for us: agreed, refused at
      * any severity, timed out, or had a tunnel it joined fail.
      * <p>This is the freshness test for the lifetime accept/reject counts. Those
      * counts are decayed multiplicatively - {@link #decayLifetimeCounters(long)}
@@ -201,7 +202,7 @@ public class TunnelHistory {
     }
 
     /**
-     * When the peer last passed a tunnel test.
+     * <p>When the peer last passed a tunnel test.
      *
      * @return milliseconds since the epoch, or 0 if the peer has never passed
      * a tunnel test
@@ -209,7 +210,7 @@ public class TunnelHistory {
     public long getLastTestedSuccessfully() {return _lastTestedSuccessfully;}
 
     /**
-     * When the peer last failed a tunnel test.
+     * <p>When the peer last failed a tunnel test.
      *
      * @return milliseconds since the epoch, or 0 if no test through the peer
      *         has ever failed
@@ -218,7 +219,7 @@ public class TunnelHistory {
     public long getLastTestFailed() {return _lastTestFailed;}
 
     /**
-     * Tunnel tests through this peer that passed, decayed with the other
+     * <p>Tunnel tests through this peer that passed, decayed with the other
      * lifetime counters.
      *
      * @return the count, 0 if the peer has never been tested through
@@ -227,7 +228,7 @@ public class TunnelHistory {
     public long getLifetimeTestSucceeded() {return _lifetimeTestSucceeded.get();}
 
     /**
-     * Tunnel tests through this peer that failed, decayed with the other
+     * <p>Tunnel tests through this peer that failed, decayed with the other
      * lifetime counters.
      *
      * @return the count, 0 if no test through the peer has ever failed
@@ -236,7 +237,7 @@ public class TunnelHistory {
     public long getLifetimeTestFailed() {return _lifetimeTestFailed.get();}
 
     /**
-     * Record that a tunnel test through this peer succeeded.
+     * <p>Record that a tunnel test through this peer succeeded.
      * This indicates the peer is actively participating in working tunnels.
      */
     public void incrementTestSucceeded() {
@@ -245,7 +246,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Record that a tunnel test through this peer failed.
+     * <p>Record that a tunnel test through this peer failed.
      * <p>Until now the test cycle wrote nothing to a profile on a failed round,
      * so the only test evidence a peer ever carried was the rounds that came
      * back. That is a survivor-biased record: a peer that silently eats our
@@ -267,7 +268,7 @@ public class TunnelHistory {
     }
 
     /**
-     * The fraction of the build requests this peer was sent that it answered by
+     * <p>The fraction of the build requests this peer was sent that it answered by
      * agreeing to take part.
      * <p>The denominator counts every request the peer was given the chance to
      * answer: agreements, explicit rejections, and the builds where it was the hop
@@ -305,7 +306,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Build outcomes recorded against this peer: the agreements, rejections and
+     * <p>Build outcomes recorded against this peer: the agreements, rejections and
      * timeouts {@link #getAcceptanceRatio()} is computed from.
      * <p>The ratio is a fraction, so it says nothing about how much evidence
      * stands behind it: one agreement out of one and forty out of fifty-seven
@@ -323,7 +324,7 @@ public class TunnelHistory {
     }
 
     /**
-     * The peer's acceptance ratio discounted for how little we know: the lower
+     * <p>The peer's acceptance ratio discounted for how little we know: the lower
      * bound of a Wilson score interval at one-sided 90% confidence over the
      * recorded build outcomes.
      * <p>This is what a selection should rank on, where the raw ratio cannot be.
@@ -350,14 +351,14 @@ public class TunnelHistory {
     }
 
     /**
-     * Wilson score interval z-value for a one-sided 90% lower bound.
+     * <p>Wilson score interval z-value for a one-sided 90% lower bound.
      *
      * @since 0.9.72+
      */
     static final double WILSON_Z_90 = 1.645;
 
     /**
-     * Lower bound of a Wilson score interval over {@code successes} out of
+     * <p>Lower bound of a Wilson score interval over {@code successes} out of
      * {@code trials} - the fraction of outcomes we would expect this peer to
      * keep achieving, given how few outcomes we have seen.
      * <p>A plain ratio is a point estimate over a sample of one or two, and
@@ -389,7 +390,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Processed message counter; legacy method, no longer tracked.
+     * <p>Processed message counter; legacy method, no longer tracked.
      *
      * @param processedSuccessfully the number of successfully processed messages, ignored
      * @param failedProcessing the number of messages that failed to process, ignored
@@ -399,7 +400,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Count a tunnel participation agreement and record its time.
+     * <p>Count a tunnel participation agreement and record its time.
      */
     public void incrementAgreedTo() {
         _lifetimeAgreedTo.incrementAndGet();
@@ -407,7 +408,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Count a tunnel rejection at the given severity and record its time.
+     * <p>Count a tunnel rejection at the given severity and record its time.
      *
      * @param severity how much the peer doesnt want to participate in the
      *                 tunnel (large == more severe)
@@ -425,7 +426,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Count a tunnel build timeout (peer did not respond in time) and record when.
+     * <p>Count a tunnel build timeout (peer did not respond in time) and record when.
      * Tracked separately from rejections because a peer that is slow to answer is
      * not a peer that refused - the request may have died inside it, or the reply
      * on the way back.
@@ -439,7 +440,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Count a build that we sent through this peer and that expired unanswered.
+     * <p>Count a build that we sent through this peer and that expired unanswered.
      * <p>Every hop of an expired build earns this, while only the peer we
      * contacted earns {@link #incrementTimedOut()}: the request may never have
      * reached the others, so charging them a timeout would penalise them for a
@@ -457,7 +458,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Define this rate as the probability it really failed.
+     * <p>Define this rate as the probability it really failed.
      *
      * @param pct = probability * 100
      */
@@ -468,20 +469,20 @@ public class TunnelHistory {
     }
 
     /**
-     * Rejection rate statistics for this peer.
+     * <p>Rejection rate statistics for this peer.
      *
      * @return the rejection rate
      */
     public RateStat getRejectionRate() {return _rejectRate;}
     /**
-     * Failure rate statistics for this peer.
+     * <p>Failure rate statistics for this peer.
      *
      * @return the failed rate
      */
     public RateStat getFailedRate() {return _failRate;}
 
     /**
-     * How often the lifetime counters decay, as a whole interval.
+     * <p>How often the lifetime counters decay, as a whole interval.
      * <p>Eight hours, not fifteen minutes. At 3/4 per interval the shorter period
      * made a peer forget its own record faster than it could accumulate one: 50
      * accepted builds fell to 16 within an hour and under 1 within four, so a *good*
@@ -492,13 +493,13 @@ public class TunnelHistory {
      * @since 0.9.71+
      */
     static final long DECAY_INTERVAL_MS = 8 * 60 * 60 * 1000L;
-    /** Numerator of the rejection rate decay. */
+    /** <p>Numerator of the rejection rate decay. */
     private static final long DECAY_NUMERATOR = 3;
-    /** Denominator of the rejection rate decay. */
+    /** <p>Denominator of the rejection rate decay. */
     private static final long DECAY_DENOMINATOR = 4;
 
     /**
-     * Apply the lifetime-counter decay if its interval has elapsed.
+     * <p>Apply the lifetime-counter decay if its interval has elapsed.
      * <p>Deliberately does not coalesce the {@link RateStat}s. Those are folded by
      * {@link #coalesceStats} on the caller's own cadence, and folding them again
      * here would advance their windows twice as often as the statistic's consumers
@@ -524,7 +525,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Coalesce the rate statistics and periodically decay lifetime counters.
+     * <p>Coalesce the rate statistics and periodically decay lifetime counters.
      * <p>Lifetime counters {@link #_lifetimeAgreedTo}, {@link #_lifetimeRejected},
      * {@link #_lifetimeTimedOut}, {@link #_lifetimeAsked}, {@link #_lifetimeFailed},
      * {@link #_lifetimeTestSucceeded} and {@link #_lifetimeTestFailed} are decayed
@@ -542,7 +543,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Apply decay to a counter. 3/4 per 8 h = ~1% after 128 hours.
+     * <p>Apply decay to a counter. 3/4 per 8 h = ~1% after 128 hours.
      *
      * @param counter the lifetime counter to scale down, left alone when already zero
      * @param name the counter's name, for the debug log
@@ -560,13 +561,13 @@ public class TunnelHistory {
         }
     }
 
-    /** The platform line separator. */
+    /** <p>The platform line separator. */
     private static final String NL = System.getProperty("line.separator");
-    /** Comment rule line of the history file. */
+    /** <p>Comment rule line of the history file. */
     private static final String HR = "# ----------------------------------------------------------------------------------------";
 
     /**
-     * Write the tunnel history to the stream, including comments.
+     * <p>Write the tunnel history to the stream, including comments.
      *
      * @param out the stream to write the properties-formatted history to
      * @throws IOException if the stream rejects a write
@@ -576,7 +577,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Write the data from the profile to the stream.
+     * <p>Write the data from the profile to the stream.
      *
      * @param out the stream to write the properties-formatted history to
      * @param addComments add comment lines to the output
@@ -611,7 +612,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Appends the date line to the history file.
+     * <p>Appends the date line to the history file.
      *
      * @param buf where the line is appended
      * @param addComments true to write the line as a comment
@@ -628,7 +629,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Appends one statistic to the history file.
+     * <p>Appends one statistic to the history file.
      *
      * @param buf where the line is appended
      * @param addComments true to write the line as a comment
@@ -642,7 +643,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Restore the tunnel history fields from the given properties.
+     * <p>Restore the tunnel history fields from the given properties.
      *
      * @param props the persisted properties previously written by {@link #store(OutputStream, boolean)}
      */
@@ -675,7 +676,7 @@ public class TunnelHistory {
     }
 
     /**
-     * Reads a long property with a default of zero.
+     * <p>Reads a long property with a default of zero.
      *
      * @param props the properties read
      * @param key the property name

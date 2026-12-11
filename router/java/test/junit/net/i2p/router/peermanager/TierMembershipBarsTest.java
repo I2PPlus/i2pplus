@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The bars that decide whether a peer belongs in the fast or high-capacity tier,
+ * <p>The bars that decide whether a peer belongs in the fast or high-capacity tier,
  * as opposed to which peer gets picked from a tier that keeps its members.
  *
  * <p>Two failures are pinned here. The first is a tier that is full in the counter
@@ -30,7 +30,7 @@ public class TierMembershipBarsTest {
     // ---------------- how much loss a tier of a given depth tolerates ----------------
 
     /**
-     * At or below the loose end of the ramp the tolerated ratio is twice the
+     * <p>At or below the loose end of the ramp the tolerated ratio is twice the
      * configured threshold: 0.40 with the 0.20 default. A tier that thin has
      * nobody to promote into a vacated slot.
      */
@@ -43,7 +43,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * The ramp is linear across 300 to 600 members, so the bar tightens
+     * <p>The ramp is linear across 300 to 600 members, so the bar tightens
      * continuously as the reservoir behind the tier deepens.
      */
     @Test
@@ -57,7 +57,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * From 600 members up the configured threshold applies unchanged and holds for
+     * <p>From 600 members up the configured threshold applies unchanged and holds for
      * any deeper tier - 999 fast peers tolerate exactly what was configured.
      */
     @Test
@@ -69,7 +69,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * A Tuner override moves the whole ramp, it does not replace it: a threshold
+     * <p>A Tuner override moves the whole ramp, it does not replace it: a threshold
      * loosened to 0.40 tolerates 0.80 while the tier is thin and 0.40 once it is
      * deep. An operator changing the value expects the same proportionality, not a
      * ramp that snaps back to the default shape.
@@ -82,7 +82,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * The tolerated ratio never exceeds a loss ratio of 1.0, so a threshold tuned
+     * <p>The tolerated ratio never exceeds a loss ratio of 1.0, so a threshold tuned
      * above 0.5 still produces a usable bar instead of a gate nothing can reach.
      */
     @Test
@@ -91,7 +91,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * A non-positive threshold disables the bar rather than turning it into a
+     * <p>A non-positive threshold disables the bar rather than turning it into a
      * hair-trigger that expels every peer with any loss at all.
      */
     @Test
@@ -103,7 +103,7 @@ public class TierMembershipBarsTest {
     // ---------------- the reservoir must stay deeper than the tier it seeds ----------------
 
     /**
-     * The fast tier never fills to or past the reservoir's actual depth. That is
+     * <p>The fast tier never fills to or past the reservoir's actual depth. That is
      * the invariant whose absence produced 999 fast peers against 479 high-capacity
      * ones: the first demotion had nobody to promote, so the tier stayed short
      * until the next rebuild.
@@ -119,7 +119,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * An empty reservoir means an empty fast tier, not a tier of its configured
+     * <p>An empty reservoir means an empty fast tier, not a tier of its configured
      * maximum with nothing behind it.
      */
     @Test
@@ -129,7 +129,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * The reservoir aims at least one deeper than the tier it seeds, even past the
+     * <p>The reservoir aims at least one deeper than the tier it seeds, even past the
      * minimum it would otherwise fill to, so a refill always has a candidate.
      */
     @Test
@@ -142,7 +142,7 @@ public class TierMembershipBarsTest {
     // ---------------- the bars are hard reasons, not soft ones ----------------
 
     /**
-     * Latency and loss evict even from a tier below its soft-eviction floor. The
+     * <p>Latency and loss evict even from a tier below its soft-eviction floor. The
      * loss bar already scales with the tier's depth and the RTT ceiling already
      * tracks the pool, so a peer past either is a peer the tier has no use for at
      * any size - and a tier of 999 members no pool can select is worse off than a
@@ -159,7 +159,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * The categorical reasons still outrank both bars: a banned peer is reported as
+     * <p>The categorical reasons still outrank both bars: a banned peer is reported as
      * banned even when it is also slow, because that is the actionable fact an
      * operator greps for.
      */
@@ -177,7 +177,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * Latency outranks loss. Both are membership bars, and the latency ceiling is
+     * <p>Latency outranks loss. Both are membership bars, and the latency ceiling is
      * the number selection is already refusing on, so it is the one that explains
      * the starvation warning.
      */
@@ -189,7 +189,7 @@ public class TierMembershipBarsTest {
     }
 
     /**
-     * The seven-argument form is unchanged: with neither bar in play it answers
+     * <p>The seven-argument form is unchanged: with neither bar in play it answers
      * exactly as it did before the bars existed, so the eviction rules pinned by
      * the earlier tests still hold.
      */

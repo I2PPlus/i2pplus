@@ -40,7 +40,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 
 
 /**
- * Abstract class to print the class hierarchy page for all the Classes. This
+ * <p>Abstract class to print the class hierarchy page for all the Classes. This
  * is subclassed by {@link PackageTreeWriter} and {@link TreeWriter} to
  * generate the Package Tree and global Tree(for all the classes and packages)
  * pages.
@@ -48,11 +48,12 @@ import jdk.javadoc.internal.html.HtmlTree;
 public abstract class AbstractTreeWriter extends HtmlDocletWriter {
 
     /**
-     * The class and interface tree built by using {@link ClassTree}
+     * <p>The class and interface tree built by using {@link ClassTree}
      */
     protected final ClassTree classTree;
 
     /**
+     * <p>
      * Constructor. This constructor will be used while generating global tree file "overview-tree.html".
      *
      * @param configuration  The current configuration
@@ -66,7 +67,7 @@ public abstract class AbstractTreeWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add each level of the class tree. For each subclass or
+     * <p>Add each level of the class tree. For each subclass or
      * subinterface indents the next level information.
      * Recurses itself to add subclasses info.
      *
@@ -91,7 +92,7 @@ public abstract class AbstractTreeWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Adds a class or interface hierarchy with a given heading to given content.
+     * <p>Adds a class or interface hierarchy with a given heading to given content.
      *
      * @param hierarchy the hierarchy to add
      * @param heading   the heading
@@ -112,7 +113,7 @@ public abstract class AbstractTreeWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add information regarding the classes which this class extends or implements.
+     * <p>Add information regarding the classes which this class extends or implements.
      *
      * @param parent the parent class of the class being documented
      * @param typeElement the TypeElement under consideration
@@ -150,7 +151,7 @@ public abstract class AbstractTreeWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add information about the class kind, if it's a "class" or "interface".
+     * <p>Add information about the class kind, if it's a "class" or "interface".
      *
      * @param typeElement the class being documented
      * @param content the content to which the information will be added

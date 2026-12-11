@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins that a torrent which already holds every piece keeps looking for peers, and keeps
+ * <p>Pins that a torrent which already holds every piece keeps looking for peers, and keeps
  * telling its peers about the others it knows. A completed torrent used to fail the
  * "do we want bytes" test that gated every route to a new peer - PEX intake, the DHT
  * fetch, the backup trackers and the dial loop - and it never sent PEX to a peer that
@@ -17,7 +17,7 @@ import org.junit.Test;
 public class SeedPeerAcquisitionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one;
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one;
      * the decisions under test are static and carry no state.
      *
      * @since 0.9.72+
@@ -25,7 +25,7 @@ public class SeedPeerAcquisitionTest {
     public SeedPeerAcquisitionTest() {}
 
     /**
-     * A torrent below its connection margin wants another outbound connection whether or
+     * <p>A torrent below its connection margin wants another outbound connection whether or
      * not it still wants pieces - that is the whole fix.
      */
     @Test
@@ -35,7 +35,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * The two-connection margin still stops the dialling, so a seed cannot push the
+     * <p>The two-connection margin still stops the dialling, so a seed cannot push the
      * torrent past its cap chasing uploaders.
      */
     @Test
@@ -46,7 +46,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * A halted coordinator wants nothing, and a torrent whose storage is rechecking the
+     * <p>A halted coordinator wants nothing, and a torrent whose storage is rechecking the
      * whole file waits rather than adding peers mid-scan.
      */
     @Test
@@ -56,7 +56,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * A tiny torrent's cap is honoured: four connections means two outbound dials, not
+     * <p>A tiny torrent's cap is honoured: four connections means two outbound dials, not
      * the global maximum.
      */
     @Test
@@ -67,7 +67,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * A cap at or below the two-connection margin leaves no room for an outbound dial at
+     * <p>A cap at or below the two-connection margin leaves no room for an outbound dial at
      * all, rather than wrapping into a negative bound that admits everything.
      */
     @Test
@@ -77,7 +77,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * PEX goes out on the period boundary and to every peer, whatever that peer's own
+     * <p>PEX goes out on the period boundary and to every peer, whatever that peer's own
      * completion state is.
      */
     @Test
@@ -91,7 +91,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * The PEX cadence in seconds, pinned because the comment above the send used to
+     * <p>The PEX cadence in seconds, pinned because the comment above the send used to
      * claim twelve minutes while the period it computed was a little over one.
      */
     @Test
@@ -103,7 +103,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * A comment request is due once the interval has passed, and not before, so the
+     * <p>A comment request is due once the interval has passed, and not before, so the
      * failsafe that pushes the timestamp forward when a swarm does not support comments
      * actually buys the interval it is meant to buy.
      */
@@ -118,7 +118,7 @@ public class SeedPeerAcquisitionTest {
     }
 
     /**
-     * A timestamp set in the future, which the jitter at construction can produce for a
+     * <p>A timestamp set in the future, which the jitter at construction can produce for a
      * torrent whose first request is still an hour away, is not due.
      */
     @Test

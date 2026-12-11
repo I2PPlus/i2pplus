@@ -10,11 +10,11 @@ import net.i2p.data.i2cp.BandwidthLimitsMessage;
 import net.i2p.data.i2cp.I2CPMessage;
 
 /**
- * Handle I2CP BW replies from the router.
+ * <p>Handle I2CP BW replies from the router.
  */
 class BWLimitsMessageHandler extends HandlerImpl {
     /**
-     * Create a handler for I2CP bandwidth limit messages.
+     * <p>Create a handler for I2CP bandwidth limit messages.
      *
      * @param ctx the I2P application context
      */

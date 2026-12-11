@@ -14,24 +14,24 @@ import net.i2p.util.Log;
 import net.i2p.util.SyntheticREDQueue;
 
 /**
- * Participates in a tunnel at an intermediate hop (not gateway or endpoint).
+ * <p>Participates in a tunnel at an intermediate hop (not gateway or endpoint).
  * Handles message dispatching, bandwidth throttling, fragment reassembly,
  * and next-hop routing.
  * <p>
  * Optimized for hosting many tunnels efficiently.
  */
 class TunnelParticipant {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the tunnel participant. */
+    /** <p>Logger for the tunnel participant. */
     private final Log _log;
-    /** The hop configuration of our tunnel. */
+    /** <p>The hop configuration of our tunnel. */
     private final HopConfig _config;
-    /** Processes the messages for the next hop. */
+    /** <p>Processes the messages for the next hop. */
     private final HopProcessor _processor;
 
     /**
-     * Format a bandwidth value in B/s to a human-readable string, for the
+     * <p>Format a bandwidth value in B/s to a human-readable string, for the
      * allocation lines this class logs at init and on every re-allocation. The
      * decimal separator is ROOT's, not the JVM default locale's: a comma in a
      * log line breaks the {@code key: value} form the console and every log
@@ -53,32 +53,32 @@ class TunnelParticipant {
             return bps + "B/s";
         }
     }
-    /** Processes the messages when we are the endpoint. */
+    /** <p>Processes the messages when we are the endpoint. */
     private final InboundEndpointProcessor _inboundEndpointProcessor;
-    /** Distributes the messages we relay onward. */
+    /** <p>Distributes the messages we relay onward. */
     private final InboundMessageDistributor _inboundDistributor;
-    /** Reassembles the fragmented lease sets. */
+    /** <p>Reassembles the fragmented lease sets. */
     private final FragmentHandler _handler;
-    /** Queue estimating the outbound share used while relaying. */
+    /** <p>Queue estimating the outbound share used while relaying. */
     private final SyntheticREDQueue _partBWE;
 
-    /** The cached next hop router info. */
+    /** <p>The cached next hop router info. */
     private volatile RouterInfo _nextHopCache;
 
-    /** Time allowed for a next hop lookup. */
+    /** <p>Time allowed for a next hop lookup. */
     private static final long MAX_LOOKUP_TIME = 15 * 1000L;
-    /** Longer lookup time for the inbound gateway. */
+    /** <p>Longer lookup time for the inbound gateway. */
     private static final long LONG_MAX_LOOKUP_TIME = 25 * 1000L;
-    /** Send priority of the messages we relay. */
+    /** <p>Send priority of the messages we relay. */
     private static final int PRIORITY = OutNetMessage.PRIORITY_PARTICIPATING;
     /**
-     * Default bandwidth per tunnel estimate, about 340 Bps, sized for
+     * <p>Default bandwidth per tunnel estimate, about 340 Bps, sized for
      * high bandwidth contexts.
      */
     static final int DEFAULT_BW_PER_TUNNEL_ESTIMATE = RouterThrottleImpl.DEFAULT_MESSAGES_PER_TUNNEL_ESTIMATE * 2048 / (10 * 60);
 
     /**
-     * For intermediate tunnel participant (not endpoint).
+     * <p>For intermediate tunnel participant (not endpoint).
      *
      * @param ctx the router context supplying the log and the tunnel pools
      * @param config the hop configuration this participant is running, which
@@ -91,7 +91,7 @@ class TunnelParticipant {
     }
 
     /**
-     * For inbound tunnel endpoints.
+     * <p>For inbound tunnel endpoints.
      *
      * @param ctx the router context supplying the log and the tunnel pools
      * @param inEndProc the processor that reassembles and decrypts inbound tunnel
@@ -102,7 +102,7 @@ class TunnelParticipant {
     }
 
     /**
-     * Internal constructor shared by all variants.
+     * <p>Internal constructor shared by all variants.
      *
      * @param ctx the router context supplying the log and the tunnel pools
      * @param config the hop configuration, null for inbound endpoints
@@ -161,11 +161,11 @@ class TunnelParticipant {
     }
 
     /**
-     * Handle router info lookup completion.
+     * <p>Handle router info lookup completion.
      */
     private class Found extends JobImpl {
         /**
-         * Binds the router context.
+         * <p>Binds the router context.
          *
          * @param ctx the router context for the job
          */
@@ -174,7 +174,7 @@ class TunnelParticipant {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the name this job is listed under in the job queue
          */
@@ -183,7 +183,7 @@ class TunnelParticipant {
         }
 
         /**
-         * Cache the next hop router info if the lookup completed.
+         * <p>Cache the next hop router info if the lookup completed.
          */
         public void runJob() {
             if (_nextHopCache == null) {
@@ -194,7 +194,7 @@ class TunnelParticipant {
     }
 
     /**
-     * Process an incoming tunnel data message.
+     * <p>Process an incoming tunnel data message.
      *
      * @param msg the 1024 byte tunnel data message that arrived on this tunnel
      * @param recvFrom the hash of the gateway that delivered the message, used
@@ -254,7 +254,7 @@ class TunnelParticipant {
     }
 
     /**
-     * Log a failure to dispatch a tunnel data message.
+     * <p>Log a failure to dispatch a tunnel data message.
      *
      * @param msg the message that could not be dispatched
      */
@@ -268,7 +268,7 @@ class TunnelParticipant {
     }
 
     /**
-     * Distribute blame among tunnel peers when message processing fails.
+     * <p>Distribute blame among tunnel peers when message processing fails.
      *
      * @param cfg the config of the tunnel whose peers are blamed
      */
@@ -290,7 +290,7 @@ class TunnelParticipant {
     }
 
     /**
-     * The number of completed fragmented messages.
+     * <p>The number of completed fragmented messages.
      *
      * @return the complete count
      */
@@ -299,7 +299,7 @@ class TunnelParticipant {
     }
 
     /**
-     * The number of failed fragmented messages.
+     * <p>The number of failed fragmented messages.
      *
      * @return the failed count
      */
@@ -308,7 +308,7 @@ class TunnelParticipant {
     }
 
     /**
-     * When the tunnel expires, or -1 if unknown.
+     * <p>When the tunnel expires, or -1 if unknown.
      *
      * @return tunnel expiration time, or -1 if unknown
      */
@@ -323,16 +323,16 @@ class TunnelParticipant {
     }
 
     /**
-     * Callback for defragmented tunnel messages.
+     * <p>Callback for defragmented tunnel messages.
      */
     private class DefragmentedHandler implements FragmentHandler.DefragmentedReceiver {
         /**
-         * Receiver distributing defragmented messages to their targets.
+         * <p>Receiver distributing defragmented messages to their targets.
          */
         private DefragmentedHandler() {}
 
         /**
-         * Distribute the complete message to its target.
+         * <p>Distribute the complete message to its target.
          */
         public void receiveComplete(I2NPMessage msg, Hash toRouter, TunnelId toTunnel) {
             if (_log.shouldDebug()) {
@@ -343,7 +343,7 @@ class TunnelParticipant {
     }
 
     /**
-     * Forward a tunnel message to the next hop.
+     * <p>Forward a tunnel message to the next hop.
      * Resets the expiration to 20s from now, and drops the message instead of
      * forwarding it once it is more than 75s past its original expiration.
      *
@@ -396,14 +396,14 @@ class TunnelParticipant {
     }
 
     /**
-     * Job to send a message after router lookup completes.
+     * <p>Job to send a message after router lookup completes.
      */
     private class SendJob extends JobImpl {
-        /** The message being sent. */
+        /** <p>The message being sent. */
         private final TunnelDataMessage _msg;
 
         /**
-         * The tunnel data message to send after the lookup.
+         * <p>The tunnel data message to send after the lookup.
          *
          * @param ctx the router context for the job
          * @param msg the tunnel data message to send after the lookup
@@ -414,7 +414,7 @@ class TunnelParticipant {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the name this job is listed under in the job queue
          */
@@ -423,7 +423,7 @@ class TunnelParticipant {
         }
 
         /**
-         * Send the queued message once the next hop is found.
+         * <p>Send the queued message once the next hop is found.
          */
         public void runJob() {
             if (_nextHopCache != null) {
@@ -448,14 +448,14 @@ class TunnelParticipant {
     }
 
     /**
-     * Job to handle timeout for router lookup.
+     * <p>Job to handle timeout for router lookup.
      */
     private class TimeoutJob extends JobImpl {
-        /** The message that failed to send. */
+        /** <p>The message that failed to send. */
         private final TunnelDataMessage _msg;
 
         /**
-         * The tunnel data message dropped on lookup timeout.
+         * <p>The tunnel data message dropped on lookup timeout.
          *
          * @param ctx the router context for the job
          * @param msg the tunnel data message dropped on lookup timeout
@@ -466,7 +466,7 @@ class TunnelParticipant {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the name this job is listed under in the job queue
          */
@@ -475,7 +475,7 @@ class TunnelParticipant {
         }
 
         /**
-         * Drop the message if the next hop lookup timed out.
+         * <p>Drop the message if the next hop lookup timed out.
          */
         public void runJob() {
             if (_nextHopCache != null) return;
@@ -498,7 +498,7 @@ class TunnelParticipant {
     }
 
     /**
-     * Description of the participant role and its config.
+     * <p>Description of the participant role and its config.
      */
     @Override
     public String toString() {

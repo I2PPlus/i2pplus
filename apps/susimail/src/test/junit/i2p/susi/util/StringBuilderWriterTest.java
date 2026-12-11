@@ -6,7 +6,7 @@ import java.io.IOException;
 import org.junit.Test;
 
 /**
- *  Tests for StringBuilderWriter.
+ * <p>Tests for StringBuilderWriter.
  */
 public class StringBuilderWriterTest {
 

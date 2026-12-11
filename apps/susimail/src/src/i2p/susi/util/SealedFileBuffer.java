@@ -24,7 +24,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * File Buffer that stores its data compressed and encrypted, so a message left in the
+ * <p>File Buffer that stores its data compressed and encrypted, so a message left in the
  * disk cache is not readable just because the directory is.
  *
  * The file is the four magic bytes, a random 12-byte IV, then AES-256-GCM over the
@@ -41,36 +41,36 @@ import net.i2p.util.SecureFileOutputStream;
  */
 public class SealedFileBuffer extends FileBuffer {
 
-    /** The four bytes at the start of a sealed file, which is also its version tag. */
+    /** <p>The four bytes at the start of a sealed file, which is also its version tag. */
     private static final byte[] MAGIC = {'S', 'M', 'V', '1'};
-    /** Length of the per-file GCM nonce, in bytes. */
+    /** <p>Length of the per-file GCM nonce, in bytes. */
     private static final int IV_LENGTH = 12;
-    /** Length of the GCM authentication tag, in bits. */
+    /** <p>Length of the GCM authentication tag, in bits. */
     private static final int TAG_BITS = 128;
-    /** Length of the per-account salt handed to PBKDF2, in bytes. */
+    /** <p>Length of the per-account salt handed to PBKDF2, in bytes. */
     public static final int SALT_LENGTH = 16;
-    /** Length of the derived data key, in bits. */
+    /** <p>Length of the derived data key, in bits. */
     public static final int KEY_BITS = 256;
     /**
-     * PBKDF2 rounds for turning the mailbox password into the cache key. High enough
+     * <p>PBKDF2 rounds for turning the mailbox password into the cache key. High enough
      * to cost an attacker who has the cache a second per guess, low enough that
      * opening a mailbox is not slowed down.
      */
     public static final int PBKDF2_ROUNDS = 600_000;
 
-    /** Key the blob is sealed with. */
+    /** <p>Key the blob is sealed with. */
     private final SecretKey _key;
-    /** The name the blob is authenticated against, as ASCII. */
+    /** <p>The name the blob is authenticated against, as ASCII. */
     private final byte[] _binding;
-    /** Length of the plaintext, in bytes. */
+    /** <p>Length of the plaintext, in bytes. */
     private long _actualLength;
-    /** Stream counting the bytes read. */
+    /** <p>Stream counting the bytes read. */
     private CountingInputStream _cis;
-    /** Stream counting the bytes written. */
+    /** <p>Stream counting the bytes written. */
     private CountingOutputStream _cos;
 
     /**
-     * Create a buffer over a sealed file, bound to that file's own name.
+     * <p>Create a buffer over a sealed file, bound to that file's own name.
      *
      * @param file the file to read or write
      * @param key the AES key to seal with, non-null
@@ -80,7 +80,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * Create a buffer over a sealed file, bound to a name other than the file's own.
+     * <p>Create a buffer over a sealed file, bound to a name other than the file's own.
      *
      * A file being re-sealed is written under a temporary name and then renamed into
      * place, so the blob has to be authenticated against the name it will end up with,
@@ -99,7 +99,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * The bytes the blob is bound to, so a sealed message cannot be renamed, or
+     * <p>The bytes the blob is bound to, so a sealed message cannot be renamed, or
      * copied into another account's cache, and still be read.
      *
      * @return the bound name as ASCII
@@ -109,7 +109,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * The cipher for this file, in encrypt or decrypt mode, already bound to the
+     * <p>The cipher for this file, in encrypt or decrypt mode, already bound to the
      * file name.
      *
      * @param mode {@link Cipher#ENCRYPT_MODE} or {@link Cipher#DECRYPT_MODE}
@@ -129,7 +129,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * Read exactly buf.length bytes or fail, which a single read call does not do.
+     * <p>Read exactly buf.length bytes or fail, which a single read call does not do.
      *
      * @param in the stream to read
      * @param buf where to put the bytes
@@ -146,7 +146,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * Get a decrypting, decompressing InputStream, wrapped with a counter.
+     * <p>Get a decrypting, decompressing InputStream, wrapped with a counter.
      * Caller must call {@link #readComplete}.
      *
      * @return a stream over the plaintext
@@ -178,7 +178,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * Get an encrypting, compressing OutputStream, wrapped with a counter.
+     * <p>Get an encrypting, compressing OutputStream, wrapped with a counter.
      * Caller must call {@link #writeComplete}.
      *
      * @return a stream taking plaintext
@@ -207,7 +207,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * Close the input stream and record the plaintext length if successful.
+     * <p>Close the input stream and record the plaintext length if successful.
      *
      * @param success if true, records the bytes read
      */
@@ -222,7 +222,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * Close the output stream and record the plaintext length if successful.
+     * <p>Close the output stream and record the plaintext length if successful.
      *
      * @param success if true, records the bytes written
      */
@@ -237,7 +237,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * The plaintext size, known only after a completed read or write, and 0 before.
+     * <p>The plaintext size, known only after a completed read or write, and 0 before.
      *
      * @return the plaintext length in bytes
      */
@@ -247,7 +247,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * Is this file one of ours, rather than a plain gzip file left by an earlier
+     * <p>Is this file one of ours, rather than a plain gzip file left by an earlier
      * release? Reads the first four bytes only.
      *
      * @param file the file to test
@@ -266,7 +266,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * New random salt for an account, to be stored beside its cache.
+     * <p>New random salt for an account, to be stored beside its cache.
      *
      * @return {@link #SALT_LENGTH} bytes
      */
@@ -277,7 +277,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * The cache key for a mailbox password.
+     * <p>The cache key for a mailbox password.
      *
      * The password is what the user types at login and is not kept in the config
      * directory, so a backup or a forensic image of that directory holds the salt and
@@ -293,7 +293,7 @@ public class SealedFileBuffer extends FileBuffer {
     }
 
     /**
-     * The cache key for a mailbox password, derived at a chosen cost.
+     * <p>The cache key for a mailbox password, derived at a chosen cost.
      * <p>The rounds are a parameter so a test can exercise the derivation path
      * without paying the login-path price: {@link #PBKDF2_ROUNDS} is deliberately
      * about a second per call, and the tests that check a salt changes the key

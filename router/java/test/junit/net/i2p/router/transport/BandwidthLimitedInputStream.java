@@ -30,7 +30,7 @@ public class BandwidthLimitedInputStream extends FilterInputStream {
     }
 
     /**
-     * Limit the read bandwidth on the wrapped stream, delaying as needed for the given peer.
+     * <p>Limit the read bandwidth on the wrapped stream, delaying as needed for the given peer.
      *
      * @param context supplies the bandwidth limiter that grants the delays and the log
      *                manager for the warnings

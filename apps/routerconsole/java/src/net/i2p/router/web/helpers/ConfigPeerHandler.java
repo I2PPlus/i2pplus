@@ -7,20 +7,20 @@ import net.i2p.router.peermanager.PeerProfile;
 import net.i2p.router.web.FormHandler;
 
 /**
- * Handler for peer configuration.
+ * <p>Handler for peer configuration.
  */
 public class ConfigPeerHandler extends FormHandler {
 
     /**
-     * Constructs the handler.
+     * <p>Constructs the handler.
      */
     public ConfigPeerHandler() {}
 
-    /** Base64 of the peer being configured. */
+    /** <p>Base64 of the peer being configured. */
     private String _peer;
-    /** Speed limit asked for, in kB/s. */
+    /** <p>Speed limit asked for, in kB/s. */
     private String _speed;
-    /** Capacity limit asked for, in kB/s. */
+    /** <p>Capacity limit asked for, in kB/s. */
     private String _capacity;
 
     @Override
@@ -79,7 +79,7 @@ public class ConfigPeerHandler extends FormHandler {
     }
 
     /**
-     * Parses the peer's hash from the form.
+     * <p>Parses the peer's hash from the form.
      *
      * @return the peer's hash, null if it is not valid
      */
@@ -93,17 +93,17 @@ public class ConfigPeerHandler extends FormHandler {
     }
 
     /**
-     * Set the peer hash.
+     * <p>Set the peer hash.
      * @param peer the base64 router hash to filter on
      */
     public void setPeer(String peer) { _peer = peer; }
     /**
-     * Set the speed bonus.
+     * <p>Set the speed bonus.
      * @param bonus the speed bonus value
      */
     public void setSpeed(String bonus) { _speed = bonus; }
     /**
-     * Set the capacity bonus.
+     * <p>Set the capacity bonus.
      * @param bonus the capacity bonus value
      */
     public void setCapacity(String bonus) { _capacity = bonus; }

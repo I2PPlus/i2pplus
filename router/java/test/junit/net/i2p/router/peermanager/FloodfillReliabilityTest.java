@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Unit tests for FloodfillReliability enum values and ordinal ordering.
+ * <p>Unit tests for FloodfillReliability enum values and ordinal ordering.
  */
 public class FloodfillReliabilityTest {
 

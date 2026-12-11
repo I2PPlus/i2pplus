@@ -5,7 +5,7 @@ import java.io.UnsupportedEncodingException;
 import net.metanotion.io.Serializer;
 
 /**
- * String serializer using UTF-8 encoding.
+ * <p>String serializer using UTF-8 encoding.
  *
  * <p>Converts between String objects and UTF-8 byte arrays.
  * Supports full Unicode character set for internationalized text.</p>
@@ -20,7 +20,7 @@ import net.metanotion.io.Serializer;
  */
 public class UTF8StringBytes implements Serializer<String> {
     /**
-     * The codec holds no state - UTF-8 is named on every call - so a bare instance is
+     * <p>The codec holds no state - UTF-8 is named on every call - so a bare instance is
      * ready to serialise.
      */
     public UTF8StringBytes() {}

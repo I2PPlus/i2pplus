@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import org.junit.Test;
 
 /**
- * Differential test for the number formatting and expiry bar in {@link TunnelRenderer}.
+ * <p>Differential test for the number formatting and expiry bar in {@link TunnelRenderer}.
  *
  * <p>Both are user-visible, and both used to serialize on a single {@code static synchronized}
  * {@link java.text.DecimalFormat} that was taken twice per rendered row. The references below are
@@ -14,20 +14,20 @@ import org.junit.Test;
  */
 public class TunnelRendererFormatTest {
 
-    /** Values spanning the ranges a tunnel row shows: sub-unit, KB, MB and percentages. */
+    /** <p>Values spanning the ranges a tunnel row shows: sub-unit, KB, MB and percentages. */
     private static final double[] VALUES = {
         0, 0.0, 0.004, 0.005, 0.5, 0.995, 1, 1.5, 2, 2.5, 9.995, 10, 99.5, 100, 512,
         1023.994, 1024, 1025, 2047.5, 4096, 9999999, 1024.5 * 1024, 0.0000001
     };
 
-    /** Expiry values bracketing the 1m / 3m / 5m class boundaries and the 10 minute cap. */
+    /** <p>Expiry values bracketing the 1m / 3m / 5m class boundaries and the 10 minute cap. */
     private static final long[] EXPIRIES = {
         0, 1, 1000, 59_999, 60_000, 60_001, 179_999, 180_000, 299_999, 300_000, 599_999,
         600_000, 600_001, 900_000, 3_600_000, 86_400_000L
     };
 
     /**
-     * Calls the private static {@code fmt}/{@code fmt0}/{@code fmtTrim} helpers.
+     * <p>Calls the private static {@code fmt}/{@code fmt0}/{@code fmtTrim} helpers.
      *
      * @param helper name of the private formatter method to look up, such as {@code fmtTrim}
      * @param val the number to render, in the unit that helper assumes
@@ -43,7 +43,7 @@ public class TunnelRendererFormatTest {
     }
 
     /**
-     * The pre-optimization formatter, including its rounding mode.
+     * <p>The pre-optimization formatter, including its rounding mode.
      *
      * @param val the number to render with the {@code #0.00} pattern
      * @return the formatted text, always showing two decimal places
@@ -54,7 +54,7 @@ public class TunnelRendererFormatTest {
     }
 
     /**
-     * The pre-optimization zero-decimal formatter, including its rounding mode.
+     * <p>The pre-optimization zero-decimal formatter, including its rounding mode.
      *
      * @param val the number to render with the {@code #0} pattern
      * @return the formatted text, rounded half up to a whole number
@@ -66,7 +66,7 @@ public class TunnelRendererFormatTest {
     }
 
     /**
-     * Two-decimal formatting must be unchanged, and the monitor must no longer be involved.
+     * <p>Two-decimal formatting must be unchanged, and the monitor must no longer be involved.
      *
      * @throws ReflectiveOperationException if the private formatter method is not found
      *                                      or the reflective call fails
@@ -79,7 +79,7 @@ public class TunnelRendererFormatTest {
     }
 
     /**
-     * Zero-decimal formatting must be unchanged, rounding mode included.
+     * <p>Zero-decimal formatting must be unchanged, rounding mode included.
      *
      * @throws ReflectiveOperationException if the private formatter method is not found
      *                                      or the reflective call fails
@@ -92,7 +92,7 @@ public class TunnelRendererFormatTest {
     }
 
     /**
-     * The trimmed form must drop every ".00", exactly as the old {@code replace} chain did.
+     * <p>The trimmed form must drop every ".00", exactly as the old {@code replace} chain did.
      *
      * @throws ReflectiveOperationException if the private formatter method is not found
      *                                      or the reflective call fails
@@ -105,7 +105,7 @@ public class TunnelRendererFormatTest {
     }
 
     /**
-     * The expiry bar markup must be unchanged across every class boundary.
+     * <p>The expiry bar markup must be unchanged across every class boundary.
      *
      * @throws ReflectiveOperationException if the private bar renderer is not found
      *                                      or the reflective call fails
@@ -122,7 +122,7 @@ public class TunnelRendererFormatTest {
     }
 
     /**
-     * The pre-optimization expiry bar, verbatim.
+     * <p>The pre-optimization expiry bar, verbatim.
      *
      * @param timeLeft milliseconds until the tunnel expires; 0 or less is clamped to 0
      * @return the nested percent-bar spans, with a width of at most 100 percent

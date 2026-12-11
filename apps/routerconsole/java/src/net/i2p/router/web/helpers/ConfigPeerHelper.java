@@ -9,20 +9,20 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Addresses;
 
 /**
- * Helper for peer configuration page rendering and form processing.
+ * <p>Helper for peer configuration page rendering and form processing.
  * @since 0.9.33
  */
 public class ConfigPeerHelper extends HelperBase {
 
-    /** Most peers listed on the page, however many are configured. */
+    /** <p>Most peers listed on the page, however many are configured. */
     private static final int MAX_DISPLAY = 1000;
 
-    /** Constructs a new ConfigPeerHelper. */
+    /** <p>Constructs a new ConfigPeerHelper. */
     public ConfigPeerHelper() {}
 
 
     /**
-     * Get the blocklist summary HTML.
+     * <p>Get the blocklist summary HTML.
      * @return the blocklist summary HTML
      */
     public String getBlocklistSummary() {
@@ -115,7 +115,7 @@ public class ConfigPeerHelper extends HelperBase {
     }
 
     /**
-     * Determine whether the given peer hash is banned.
+     * <p>Determine whether the given peer hash is banned.
      *
      * @param h the peer hash to check
      * @return true if banned, false otherwise
@@ -124,7 +124,7 @@ public class ConfigPeerHelper extends HelperBase {
     public boolean isBanned(Hash h) {return _context.banlist().isBanlisted(h);}
 
     /**
-     * Convert a (non-negative) two's complement IP to exactly 16 bytes.
+     * <p>Convert a (non-negative) two's complement IP to exactly 16 bytes.
      *
      * @param bi the IP address as a non-negative integer
      * @return the address as exactly 16 big-endian bytes, zero-padded

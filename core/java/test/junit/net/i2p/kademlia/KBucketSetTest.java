@@ -18,7 +18,7 @@ import net.i2p.util.Log;
 import java.util.List;
 
 /**
- * Test KBucketSet.
+ * <p>Test KBucketSet.
  * Newer tests ported from KBSTest in {@code i2p.zzz.kademlia} branch.
  *
  * @since 0.9.10 moved from net.i2p.router.networkdb.kademlia
@@ -63,7 +63,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * Concurrent adds and removes from multiple threads.
+     * <p>Concurrent adds and removes from multiple threads.
      *
      * @since 0.9.10
      */
@@ -86,7 +86,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * Tester thread for the concurrent test.
+     * <p>Tester thread for the concurrent test.
      *
      * @since 0.9.10
      */
@@ -103,7 +103,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * Audit the bucket set after mutations.
+     * <p>Audit the bucket set after mutations.
      *
      * @since 0.9.10
      */
@@ -122,7 +122,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * Entries stay in XOR-distance order.
+     * <p>Entries stay in XOR-distance order.
      *
      * @since 0.9.10
      */
@@ -146,7 +146,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * Random entries land in the expected buckets.
+     * <p>Random entries land in the expected buckets.
      *
      * @since 0.9.10
      */
@@ -166,7 +166,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * Explore returns close and far entries.
+     * <p>Explore returns close and far entries.
      *
      * @since 0.9.10
      */
@@ -176,7 +176,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * The capped variant returns at most max keys, the first one always
+     * <p>The capped variant returns at most max keys, the first one always
      * targeting the closest bucket, and max &lt;= 0 yields nothing.
      *
      * @since 0.9.71+
@@ -200,7 +200,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * GetBucketEntries returns the key's bucket mates, and empty for us.
+     * <p>GetBucketEntries returns the key's bucket mates, and empty for us.
      *
      * @since 0.9.71+
      */
@@ -217,7 +217,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * Closest returns the nearest entries.
+     * <p>Closest returns the nearest entries.
      *
      * @since 0.9.10
      */
@@ -232,7 +232,7 @@ public class KBucketSetTest extends TestCase {
     }
 
     /**
-     * The documented preconditions are max &gt; 4 and 1 &lt;= b &lt;= 8;
+     * <p>The documented preconditions are max &gt; 4 and 1 &lt;= b &lt;= 8;
      * anything else throws IllegalArgumentException.
      *
      * @since 0.9.71+

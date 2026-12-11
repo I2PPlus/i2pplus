@@ -9,7 +9,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * The one-time notices a startup pass queues for an application's status display.
+ * <p>The one-time notices a startup pass queues for an application's status display.
  * The pass runs once per installation, so a notice must reach the page exactly
  * once - which is what draining, rather than reading, guarantees.
  *
@@ -18,12 +18,12 @@ import org.junit.Test;
 public class MigrationNoticesTest {
 
     /**
-     * Runs the notice-queue cases; it holds no state.
+     * <p>Runs the notice-queue cases; it holds no state.
      */
     public MigrationNoticesTest() {}
 
     /**
-     * A notice is shown once: draining returns it and empties the queue, so the
+     * <p>A notice is shown once: draining returns it and empties the queue, so the
      * next drain is empty.
      */
     @Test
@@ -37,7 +37,7 @@ public class MigrationNoticesTest {
     }
 
     /**
-     * Oldest first, so a page lists the moves in the order they happened.
+     * <p>Oldest first, so a page lists the moves in the order they happened.
      */
     @Test
     public void oldestFirst() {
@@ -49,7 +49,7 @@ public class MigrationNoticesTest {
     }
 
     /**
-     * Nothing and nothing.
+     * <p>Nothing and nothing.
      */
     @Test
     public void emptyAndNullAreNotQueued() {
@@ -60,7 +60,7 @@ public class MigrationNoticesTest {
     }
 
     /**
-     * A startup with far more files than the cap does not flood the page: the queue
+     * <p>A startup with far more files than the cap does not flood the page: the queue
      * stops at the cap.
      */
     @Test

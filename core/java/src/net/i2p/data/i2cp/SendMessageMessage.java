@@ -18,40 +18,40 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the message a client sends to a router to ask it to deliver
+ * <p>Defines the message a client sends to a router to ask it to deliver
  * a new message.
  *
  */
 public class SendMessageMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type ID written to the wire header.
+     * <p>I2CP message type ID written to the wire header.
      */
     public static final int MESSAGE_TYPE = 5;
     /**
-     * Session the payload is being sent over.
+     * <p>Session the payload is being sent over.
      */
     protected SessionId _sessionId;
     /**
-     * Destination the payload is addressed to.
+     * <p>Destination the payload is addressed to.
      */
     protected Destination _destination;
     /**
-     * Data to deliver to that destination.
+     * <p>Data to deliver to that destination.
      */
     protected Payload _payload;
     /**
-     * Client replay nonce, echoed back in the RejectMessage.
+     * <p>Client replay nonce, echoed back in the RejectMessage.
      */
     protected long _nonce;
 
     /**
-     * For reading.
+     * <p>For reading.
      * Deprecated for writing, use 4-arg constructor.
      */
     public SendMessageMessage() {}
 
     /**
-     * For writing.
+     * <p>For writing.
      *
      * @param sessID the session the message is to be sent over
      * @param dest the destination to address the payload to
@@ -69,7 +69,7 @@ public class SendMessageMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID the message is being sent to.
+     * <p>Session ID the message is being sent to.
      *
      * @return the session this message belongs to
      */
@@ -78,7 +78,7 @@ public class SendMessageMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -88,7 +88,7 @@ public class SendMessageMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Destination the message is being sent to.
+     * <p>Destination the message is being sent to.
      *
      * @return the peer the message is addressed to, or null if unset
      */
@@ -97,7 +97,7 @@ public class SendMessageMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Message payload being sent.
+     * <p>Message payload being sent.
      *
      * @return the data to deliver to the destination, or null if unset
      */
@@ -106,7 +106,7 @@ public class SendMessageMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Message nonce.
+     * <p>Message nonce.
      *
      * @return 0 to 0xffffffff
      */
@@ -114,14 +114,14 @@ public class SendMessageMessage extends I2CPMessageImpl {
         return _nonce;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
         throw new UnsupportedOperationException();
     }
 
     /**
-     * Read the body into the data structures.
+     * <p>Read the body into the data structures.
      *
      * @throws IOException if there's an error reading from the stream
      */
@@ -143,7 +143,7 @@ public class SendMessageMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Serialization is not supported for this message.
+     * <p>Serialization is not supported for this message.
      *
      * @throws UnsupportedOperationException always; use writeMessage instead
      */
@@ -153,7 +153,7 @@ public class SendMessageMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write out the full message to the stream, including the 4 byte size and 1
+     * <p>Write out the full message to the stream, including the 4 byte size and 1
      * byte type header.  Override the parent so we can be more mem efficient.
      *
      * @throws IOException if there's an error writing to the stream
@@ -178,13 +178,13 @@ public class SendMessageMessage extends I2CPMessageImpl {
         }
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

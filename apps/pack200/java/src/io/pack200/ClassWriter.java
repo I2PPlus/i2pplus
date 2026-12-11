@@ -43,7 +43,7 @@ import java.io.OutputStream;
 import java.util.List;
 
 /**
- * Writer for a class file that is incorporated into a package.
+ * <p>Writer for a class file that is incorporated into a package.
  */
 class ClassWriter {
     int verbose;
@@ -78,7 +78,7 @@ class ClassWriter {
     }
 
     /**
-     * Write a 2-byte int representing a CP entry, using the local cpIndex.
+     * <p>Write a 2-byte int representing a CP entry, using the local cpIndex.
      *
      * @param e the constant pool entry to reference, or null to write index 0
      * @throws IOException if the output stream fails while writing the index
@@ -88,7 +88,7 @@ class ClassWriter {
     }
 
     /**
-     * Write a 2-byte int representing a CP entry, using the given cpIndex.
+     * <p>Write a 2-byte int representing a CP entry, using the given cpIndex.
      *
      * @param e the constant pool entry to reference, or null to write index 0
      * @param cpIndex the index table giving the entry's number in that pool

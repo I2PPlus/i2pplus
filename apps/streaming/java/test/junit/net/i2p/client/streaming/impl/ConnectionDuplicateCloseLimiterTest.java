@@ -13,7 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Rate limiting of the duplicate-CLOSE report.
+ * <p>Rate limiting of the duplicate-CLOSE report.
  *
  * <p>The duplicate itself is already handled idempotently by the CAS in
  * {@code notifyCloseSent()}, so the report is a safety net rather than a fault. Measured at
@@ -61,7 +61,7 @@ public class ConnectionDuplicateCloseLimiterTest {
     }
 
     /**
-     * The first occurrence after an interval is always reported.
+     * <p>The first occurrence after an interval is always reported.
      *
      * @throws Exception if the reflective call to shouldLogDuplicateClose fails; the method is
      *                   resolved in setUp, so this means the reflection setup broke
@@ -72,7 +72,7 @@ public class ConnectionDuplicateCloseLimiterTest {
     }
 
     /**
-     * Everything inside the interval is suppressed, not logged.
+     * <p>Everything inside the interval is suppressed, not logged.
      *
      * @throws Exception if the reflective call to shouldLogDuplicateClose fails; the method is
      *                   resolved in setUp, so this means the reflection setup broke
@@ -86,7 +86,7 @@ public class ConnectionDuplicateCloseLimiterTest {
     }
 
     /**
-     * Suppressed occurrences are counted, so the report can say how many it stands for.
+     * <p>Suppressed occurrences are counted, so the report can say how many it stands for.
      *
      * @throws Exception if the reflective call to shouldLogDuplicateClose fails; the method is
      *                   resolved in setUp, so this means the reflection setup broke
@@ -100,7 +100,7 @@ public class ConnectionDuplicateCloseLimiterTest {
     }
 
     /**
-     * Once the interval passes, the next occurrence reports again.
+     * <p>Once the interval passes, the next occurrence reports again.
      *
      * @throws Exception if the reflective call to shouldLogDuplicateClose fails; the method is
      *                   resolved in setUp, so this means the reflection setup broke
@@ -113,7 +113,7 @@ public class ConnectionDuplicateCloseLimiterTest {
     }
 
     /**
-     * The steady-state case that motivated this: a busy connection notifies roughly once a
+     * <p>The steady-state case that motivated this: a busy connection notifies roughly once a
      * second. That must produce one log line, not sixty.
      *
      * @throws Exception if any of the sixty reflective calls to shouldLogDuplicateClose fails;
@@ -131,7 +131,7 @@ public class ConnectionDuplicateCloseLimiterTest {
     }
 
     /**
-     * Suppression must not swallow the count; a report that stands for 59 events says so.
+     * <p>Suppression must not swallow the count; a report that stands for 59 events says so.
      *
      * @throws Exception if any of the reflective calls to shouldLogDuplicateClose fails; the
      *                   method is resolved in setUp, so this means the reflection setup broke

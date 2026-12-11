@@ -12,22 +12,22 @@ import net.i2p.util.Log;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Static configuration manager.
+ * <p>Static configuration manager.
  * Warning: Not suitable for multiple applications or prefixes.
  */
 public class Config {
-    /** Creates an empty config. */
+    /** <p>Creates an empty config. */
     public Config() {}
 
-	/** Defaults shipped with the webmail. */
+	/** <p>Defaults shipped with the webmail. */
 	private static Properties properties;
-	/** Values the user has set. */
+	/** <p>Values the user has set. */
 	private static Properties config;
-	/** Prefix naming this component's properties. */
+	/** <p>Prefix naming this component's properties. */
 	private static String configPrefix;
 
 	/**
-	 * Get a property by name, checking system properties first,
+	 * <p>Get a property by name, checking system properties first,
 	 * then the config file, then the default properties.
 	 *
 	 * @param name the property name (prefix will be added if set)
@@ -60,7 +60,7 @@ public class Config {
 	}
 
 	/**
-	 * Don't bother showing a reload config button if this returns false.
+	 * <p>Don't bother showing a reload config button if this returns false.
 	 *
 	 * @return true if the config file exists
 	 * @since 0.9.13
@@ -71,7 +71,7 @@ public class Config {
 	}
 
 	/**
-	 * Reload the configuration from the properties resource and the
+	 * <p>Reload the configuration from the properties resource and the
 	 * susimail.config file in the config directory.
 	 */
 	public synchronized static void reloadConfiguration() {
@@ -100,7 +100,7 @@ public class Config {
 	}
 
 	/**
-	 * Returns the properties, sorted, WITHOUT the prefix.
+	 * <p>Returns the properties, sorted, WITHOUT the prefix.
 	 *
 	 * @return the sorted properties, with the config prefix stripped
 	 * @since 0.9.13
@@ -133,7 +133,7 @@ public class Config {
 	}
 
 	/**
-	 * Saves the properties. A property not in newProps will be removed but
+	 * <p>Saves the properties. A property not in newProps will be removed but
 	 * will not override the default in the resource.
 	 *
 	 * @param newProps non-null WITHOUT the prefix
@@ -154,7 +154,7 @@ public class Config {
 	}
 
 	/**
-	 * Get a property by name with a default value.
+	 * <p>Get a property by name with a default value.
 	 *
 	 * @param name the property name
 	 * @param defaultValue the value to return if the property is not found
@@ -166,7 +166,7 @@ public class Config {
 	}
 
 	/**
-	 * Get a property as an integer with a default value.
+	 * <p>Get a property as an integer with a default value.
 	 *
 	 * @param name the property name
 	 * @param defaultValue the value to return if the property is not found or not a valid integer
@@ -189,7 +189,7 @@ public class Config {
 	}
 
 	/**
-	 * Set the configuration key prefix. All property lookups will be
+	 * <p>Set the configuration key prefix. All property lookups will be
 	 * prefixed with this string followed by a dot (if not already present).
 	 * Static! Not for use by multiple applications!
 	 *

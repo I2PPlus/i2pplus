@@ -12,16 +12,16 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 import java.net.URL;
 
 /**
- * Minimal implementation of applet context for swing emulation.
+ * <p>Minimal implementation of applet context for swing emulation.
  */
 public class AppletContext {
     /**
-     * Construct the AppletContext.
+     * <p>Construct the AppletContext.
      */
     public AppletContext() {}
 
     /**
-     * Request that the browser show the document at the given URL.
+     * <p>Request that the browser show the document at the given URL.
      *
      * @param url the URL to show
      */

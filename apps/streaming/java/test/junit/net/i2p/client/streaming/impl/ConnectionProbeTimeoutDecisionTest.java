@@ -6,7 +6,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * When the tail loss probe fires. The target is two round trips, but the ceiling
+ * <p>When the tail loss probe fires. The target is two round trips, but the ceiling
  * used to be a flat 2000 ms, and this tree's retransmit timer is about 1.5 round
  * trips, so on any path slower than ~1s the probe went off inside one round trip,
  * before the acknowledgement it was waiting for could arrive. A 3s path probed at
@@ -16,13 +16,13 @@ import static org.junit.Assert.assertTrue;
  */
 public class ConnectionProbeTimeoutDecisionTest {
 
-    /** Runs the cases; it holds no state of its own. */
+    /** <p>Runs the cases; it holds no state of its own. */
     public ConnectionProbeTimeoutDecisionTest() {
         super();
     }
 
     /**
-     * A fast path keeps the cadence it has always had: the derived ceiling never
+     * <p>A fast path keeps the cadence it has always had: the derived ceiling never
      * falls below the 2000 ms it used to be capped at, so nothing that was not
      * broken moves.
      */
@@ -34,7 +34,7 @@ public class ConnectionProbeTimeoutDecisionTest {
     }
 
     /**
-     * A slow path probes outside one round trip. This is the defect: at a 3s RTT
+     * <p>A slow path probes outside one round trip. This is the defect: at a 3s RTT
      * the old cap fired at 2s, two thirds of the way to an acknowledgement that
      * could not have arrived yet.
      */
@@ -47,7 +47,7 @@ public class ConnectionProbeTimeoutDecisionTest {
     }
 
     /**
-     * The probe exists to pre-empt the retransmit timer, so once the ceiling is
+     * <p>The probe exists to pre-empt the retransmit timer, so once the ceiling is
      * derived from the path it stays ahead of that timer.
      */
     @Test
@@ -60,20 +60,20 @@ public class ConnectionProbeTimeoutDecisionTest {
         }
     }
 
-    /** A backoff that has grown the timer widens the probe with it, never past 2 RTT. */
+    /** <p>A backoff that has grown the timer widens the probe with it, never past 2 RTT. */
     @Test
     public void grownTimerNeverPushesTheProbePastTwoRoundTrips() {
         assertEquals(6000, Connection.computeProbeTimeoutMs(3000, 20000));
     }
 
-    /** The floor holds however fast the path is. */
+    /** <p>The floor holds however fast the path is. */
     @Test
     public void floorHoldsOnAFastPath() {
         assertEquals(Connection.PROBE_MIN_MS, Connection.computeProbeTimeoutMs(50, 100));
     }
 
     /**
-     * With no round trip measured yet the probe is half the retransmit timer,
+     * <p>With no round trip measured yet the probe is half the retransmit timer,
      * bounded, and a timer of nothing probes at nothing.
      */
     @Test

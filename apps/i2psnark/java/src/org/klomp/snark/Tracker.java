@@ -5,7 +5,7 @@
 package org.klomp.snark;
 
 /**
- * Represents a known BitTorrent tracker with its configuration and capabilities.
+ * <p>Represents a known BitTorrent tracker with its configuration and capabilities.
  *
  * <p>This immutable class stores tracker information including:
  *
@@ -22,17 +22,17 @@ package org.klomp.snark;
  */
 public class Tracker {
 
-    /** The tracker's host name, also used to infer whether it serves scrape details. */
+    /** <p>The tracker's host name, also used to infer whether it serves scrape details. */
     public final String name;
-    /** The URL a client posts its infohash to for peer discovery. */
+    /** <p>The URL a client posts its infohash to for peer discovery. */
     public final String announceURL;
-    /** The tracker's web site, shown as a link in the config page; null when it has none. */
+    /** <p>The tracker's web site, shown as a link in the config page; null when it has none. */
     public final String baseURL;
-    /** True for the hosts known to serve a per-torrent details page. */
+    /** <p>True for the hosts known to serve a per-torrent details page. */
     public final boolean supportsDetails;
 
     /**
-     * Create a tracker.
+     * <p>Create a tracker.
      *
      * @param name the tracker's host name, also used to infer whether it serves scrape details
      * @param announceURL the URL a client posts its infohash to for peer discovery

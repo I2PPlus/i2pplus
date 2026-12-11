@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Verifies the worker-pool/admission-gate coupling in
+ * <p>Verifies the worker-pool/admission-gate coupling in
  * {@link TunnelControllerGroup}{@code .setClientRunnerMax}: the shared client worker
  * pool must never be shrunk below the Tuner-managed admission gate, or bursts admitted
  * by the gate (up to the gate value) overflow the thread-per-connection executor and are
@@ -16,7 +16,7 @@ import org.junit.Test;
  */
 public class ClientRunnerFloorTest {
 
-    /** A low worker ceiling is clamped up to the admission gate, never below it. */
+    /** <p>A low worker ceiling is clamped up to the admission gate, never below it. */
     @Test
     public void testRunnerFloorTracksGate() {
         TunnelControllerGroup.setClientDefaultMaxConnections(256);
@@ -25,7 +25,7 @@ public class ClientRunnerFloorTest {
                      256, TunnelControllerGroup.getClientRunnerMax());
     }
 
-    /** A worker ceiling above the gate is honored (burst headroom is preserved). */
+    /** <p>A worker ceiling above the gate is honored (burst headroom is preserved). */
     @Test
     public void testRunnerAboveGateIsKept() {
         TunnelControllerGroup.setClientDefaultMaxConnections(256);
@@ -33,7 +33,7 @@ public class ClientRunnerFloorTest {
         assertEquals(1024, TunnelControllerGroup.getClientRunnerMax());
     }
 
-    /** If the gate later drops, the worker pool stays up (never forced down by decay). */
+    /** <p>If the gate later drops, the worker pool stays up (never forced down by decay). */
     @Test
     public void testRunnerDoesNotFollowGateDown() {
         TunnelControllerGroup.setClientDefaultMaxConnections(256);
@@ -43,7 +43,7 @@ public class ClientRunnerFloorTest {
                      512, TunnelControllerGroup.getClientRunnerMax());
     }
 
-    /** Worker ceiling is still bounded by the 16384 hardware cap. */
+    /** <p>Worker ceiling is still bounded by the 16384 hardware cap. */
     @Test
     public void testRunnerCappedAtMax() {
         TunnelControllerGroup.setClientDefaultMaxConnections(256);

@@ -20,21 +20,21 @@ import java.io.OutputStream;
 import java.util.Date;
 
 /**
- * Same as SendMessageMessage, but with an expiration to be passed to the router
+ * <p>Same as SendMessageMessage, but with an expiration to be passed to the router
  * <p>
  * As of 0.8.4, retrofitted to use {@link DateAndFlags}. Backwards compatible.
  *
  */
 public class SendMessageExpiresMessage extends SendMessageMessage {
     /**
-     * The I2CP message type number for an expiry-timed send request.
+     * <p>The I2CP message type number for an expiry-timed send request.
      */
     public static final int MESSAGE_TYPE = 36;
-    /** When the message expires, together with its flags. */
+    /** <p>When the message expires, together with its flags. */
     private final DateAndFlags _daf;
 
     /**
-     * For reading.
+     * <p>For reading.
      * Deprecated for writing, use 4-arg constructor.
      */
     public SendMessageExpiresMessage() {
@@ -43,7 +43,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * For writing.
+     * <p>For writing.
      *
      * @param options the date and flags to write in the message
      * @deprecated use 5-arg constructor
@@ -56,7 +56,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * For writing.
+     * <p>For writing.
      *
      * @param sessID the session the message is sent under
      * @param dest the destination the message is addressed to
@@ -70,7 +70,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * For writing.
+     * <p>For writing.
      *
      * @param sessID the session the message is sent under
      * @param dest the destination the message is addressed to
@@ -85,7 +85,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * The Date object is created here, it is not cached.
+     * <p>The Date object is created here, it is not cached.
      * Use {@link #getExpirationTime()} if you only need the long value.
      * @return the absolute date after which the message should be discarded,
      *         built fresh from the wire timestamp on every call and never null
@@ -95,7 +95,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Use this instead of {@link #getExpiration()}.getTime().
+     * <p>Use this instead of {@link #getExpiration()}.getTime().
      *
      * @return the expiration time
      * @since 0.8.4
@@ -105,7 +105,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Expiration time of the message.
+     * <p>Expiration time of the message.
      *
      * @param d the absolute expiration date, replacing any previously set one
      */
@@ -114,7 +114,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Message expiration time in ms.
+     * <p>Message expiration time in ms.
      *
      * @param d milliseconds since the epoch, replacing any previously set expiration
      * @since 0.8.4
@@ -124,7 +124,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Message flags.
+     * <p>Message flags.
      *
      * @return the application-specific flag bitmask from the trailing two wire
      *         bytes, in the range 0 to 65535
@@ -135,7 +135,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Message flags.
+     * <p>Message flags.
      *
      * @param f the flag bitmask to store, replacing any previously set flags
      * @since 0.8.4
@@ -145,7 +145,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Read the body into the data structures.
+     * <p>Read the body into the data structures.
      *
      * @throws IOException if there's an error reading from the stream
      */
@@ -161,7 +161,7 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Write out the full message to the stream, including the 4 byte size and 1
+     * <p>Write out the full message to the stream, including the 4 byte size and 1
      * byte type header.  Override the parent so we can be more mem efficient.
      *
      * @throws IOException if there's an error writing to the stream
@@ -188,14 +188,14 @@ public class SendMessageExpiresMessage extends SendMessageMessage {
     }
 
     /**
-     * Returns the I2CP message type number for this message.
+     * <p>Returns the I2CP message type number for this message.
      * @return the I2CP message type number 36 assigned to this message class
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

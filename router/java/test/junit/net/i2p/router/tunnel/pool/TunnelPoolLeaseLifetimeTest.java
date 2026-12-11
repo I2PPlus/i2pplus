@@ -6,7 +6,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the tunnel-lifetime / lease-end relationship.
+ * <p>Tests the tunnel-lifetime / lease-end relationship.
  *
  * The published lease end is
  * {@code min(tunnel expiry, now + leaseMaxDuration) - LEASE_SAFETY_MARGIN},
@@ -21,7 +21,7 @@ public class TunnelPoolLeaseLifetimeTest {
     private static final long ELEVEN_MIN = 11L * 60 * 1000;
     private static final long NOW = 1_700_000_000_000L;
 
-    /** The tunnel lifetime may never exceed 10m standard + 1m grace. */
+    /** <p>The tunnel lifetime may never exceed 10m standard + 1m grace. */
     @Test
     public void tunnelLifetimeIsCappedAtElevenMinutes() {
         assertEquals("tunnel lifetime cap is the standard 10m plus 1m grace",
@@ -29,7 +29,7 @@ public class TunnelPoolLeaseLifetimeTest {
     }
 
     /**
-     * With the shipped defaults the lease cap binds, not the tunnel, and peers
+     * <p>With the shipped defaults the lease cap binds, not the tunnel, and peers
      * are advertised exactly the standard 10m. The safety margin is subtracted
      * before the cap, so a binding cap overwrites it. The advertised value
      * lands on 10m, not 9m59s.
@@ -41,7 +41,7 @@ public class TunnelPoolLeaseLifetimeTest {
                      TEN_MIN, leaseEnd - NOW);
     }
 
-    /** The tunnel must outlive its lease by exactly the grace period. */
+    /** <p>The tunnel must outlive its lease by exactly the grace period. */
     @Test
     public void tunnelOutlivesItsLeaseByTheGracePeriod() {
         long tunnelExpiry = NOW + ELEVEN_MIN;
@@ -51,7 +51,7 @@ public class TunnelPoolLeaseLifetimeTest {
     }
 
     /**
-     * A tunnel living exactly the standard lifetime would advertise only 9m,
+     * <p>A tunnel living exactly the standard lifetime would advertise only 9m,
      * because the margin is subtracted from whichever bound is smaller. This
      * is the regression the cap exists to prevent.
      */
@@ -62,7 +62,7 @@ public class TunnelPoolLeaseLifetimeTest {
                      TEN_MIN - 60_000L, leaseEnd - NOW);
     }
 
-    /** A short tunnel must not drag the advertised lease below the standard. */
+    /** <p>A short tunnel must not drag the advertised lease below the standard. */
     @Test
     public void shortTunnelIsCappedNotExtended() {
         // 5m tunnel, 10m cap: the tunnel binds, lease = 5m - 60s.
@@ -71,7 +71,7 @@ public class TunnelPoolLeaseLifetimeTest {
     }
 
     /**
-     * The 60s floor: a nearly-dead tunnel still yields a usable lease. This is
+     * <p>The 60s floor: a nearly-dead tunnel still yields a usable lease. This is
      * the branch a thin pool hits, and the reason leases were seen living
      * ~89s — the pool had nothing fresher to offer.
      */
@@ -82,7 +82,7 @@ public class TunnelPoolLeaseLifetimeTest {
                      60_000L, leaseEnd - NOW);
     }
 
-    /** The floor holds even for an already-expired tunnel. */
+    /** <p>The floor holds even for an already-expired tunnel. */
     @Test
     public void expiredTunnelStillYieldsUsableLease() {
         long leaseEnd = TunnelPool.computeLeaseEndDate(NOW - 120_000, NOW, TEN_MIN);
@@ -90,7 +90,7 @@ public class TunnelPoolLeaseLifetimeTest {
         assertTrue("lease must never be in the past", leaseEnd > NOW);
     }
 
-    /** A tunnel with exactly the margin left lands on the floor boundary. */
+    /** <p>A tunnel with exactly the margin left lands on the floor boundary. */
     @Test
     public void marginBoundaryIsExact() {
         long leaseEnd = TunnelPool.computeLeaseEndDate(NOW + 60_000, NOW, TEN_MIN);
@@ -98,7 +98,7 @@ public class TunnelPoolLeaseLifetimeTest {
     }
 
     /**
-     * The invariant that matters: whatever the tunnel lifetime, the advertised
+     * <p>The invariant that matters: whatever the tunnel lifetime, the advertised
      * lease never exceeds the standard 10m.
      */
     @Test

@@ -13,7 +13,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
- * Scheduled event executor backed by {@link ScheduledThreadPoolExecutor}.
+ * <p>Scheduled event executor backed by {@link ScheduledThreadPoolExecutor}.
  * Replaces the legacy SimpleTimer (deleted; had lock contention issues).
  * Supports cancel and reschedule. Events must NOT block.
  * <p>
@@ -29,7 +29,7 @@ import net.i2p.data.DataHelper;
 public class SimpleTimer2 {
 
     /**
-     * If you have a context, use context.simpleTimer2() instead.
+     * <p>If you have a context, use context.simpleTimer2() instead.
      *
      * @return the global SimpleTimer2 instance
      */
@@ -38,7 +38,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Default worker count. Two was the original value and is enough only while
+     * <p>Default worker count. Two was the original value and is enough only while
      * the timer's total event volume stays below what two threads can service: the
      * pool never grows past this figure, so a persistent backlog shows up as
      * execution latency rather than as a rejected task or a warning anywhere else.
@@ -54,7 +54,7 @@ public class SimpleTimer2 {
     static final int DEFAULT_THREADS = 4;
 
     /**
-     * How many workers this timer runs. Configurable because the right value is a
+     * <p>How many workers this timer runs. Configurable because the right value is a
      * property of total event volume, which varies with the router's tunnels,
      * peers and services, and is not knowable where the class is written.
      *
@@ -63,7 +63,7 @@ public class SimpleTimer2 {
     private int _threads;
 
     /**
-     * Resolve the worker count for a context. Pure decision helper for unit tests.
+     * <p>Resolve the worker count for a context. Pure decision helper for unit tests.
      *
      * @param configured a requested worker count, non-positive meaning unset
      * @return the worker count, never below the original two
@@ -77,7 +77,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * How many workers to run for a given backlog. Pure decision helper for unit
+     * <p>How many workers to run for a given backlog. Pure decision helper for unit
      * tests.
      *
      * <p>The trigger and the release are deliberately far apart. A timer that grows
@@ -108,7 +108,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * The floor on worker count. Below two, one blocked event starves every periodic
+     * <p>The floor on worker count. Below two, one blocked event starves every periodic
      * event on this timer, which is a worse failure than any backlog.
      *
      * @since 0.9.71+
@@ -116,7 +116,7 @@ public class SimpleTimer2 {
     private static final int MIN_THREADS = 2;
 
     /**
-     * Ceiling on automatic worker growth. The timer is shared by everything, so an
+     * <p>Ceiling on automatic worker growth. The timer is shared by everything, so an
      * unbounded count would let one busy subsystem take the process with it. This
      * leaves ample headroom over the observed need without letting a runaway grow
      * without limit.
@@ -126,7 +126,7 @@ public class SimpleTimer2 {
     private static final int MAX_THREADS = 16;
 
     /**
-     * How often the saturation watchdog samples this pool. Long enough to be
+     * <p>How often the saturation watchdog samples this pool. Long enough to be
      * free (four counter reads), short enough that a wedge is reported within
      * a couple of minutes instead of never.
      *
@@ -134,7 +134,7 @@ public class SimpleTimer2 {
      */
     static final int WATCHDOG_INTERVAL_MS = 30 * 1000;
     /**
-     * Consecutive saturated samples tolerated before a WARN. The pool is
+     * <p>Consecutive saturated samples tolerated before a WARN. The pool is
      * briefly busy all the time; a pool that is still fully occupied with a
      * backlog after this many samples is wedged.
      *
@@ -142,7 +142,7 @@ public class SimpleTimer2 {
      */
     static final int WATCHDOG_SATURATION_SAMPLES = 3;
     /**
-     * Queue depth that turns full occupancy into a backlog rather than a
+     * <p>Queue depth that turns full occupancy into a backlog rather than a
      * coincidence. With {@link #DEFAULT_THREADS} workers, this means at least this
      * many events are waiting behind running ones. Not zero: the queue also
      * holds delayed events that are not due yet, so depth alone proves nothing.
@@ -151,7 +151,7 @@ public class SimpleTimer2 {
      */
     static final int WATCHDOG_MIN_QUEUE = 3;
     /**
-     * Consecutive samples with no completed task before a WARN. Longer than
+     * <p>Consecutive samples with no completed task before a WARN. Longer than
      * {@link #WATCHDOG_SATURATION_SAMPLES} so the broader, less specific signal
      * follows the narrow one rather than pre-empting it: a wedged pool reports
      * saturation first, and only reaches "nothing is running at all" if it stays
@@ -162,7 +162,7 @@ public class SimpleTimer2 {
     static final int WATCHDOG_STALL_SAMPLES = 6;
 
     /**
-     * Consecutive samples that must show progress before a quiet episode is called
+     * <p>Consecutive samples that must show progress before a quiet episode is called
      * over.
      * <p>Without it a single completing task ends the episode, so a timer that finishes
      * something every few minutes reports the same condition on every threshold window
@@ -172,11 +172,11 @@ public class SimpleTimer2 {
      */
     static final int WATCHDOG_RECOVERY_SAMPLES = 3;
 
-    /** The pool running the scheduled events. */
+    /** <p>The pool running the scheduled events. */
     private final ScheduledThreadPoolExecutor _executor;
 
     /**
-     * Recent execution delays, newest overwriting oldest. The control signal for
+     * <p>Recent execution delays, newest overwriting oldest. The control signal for
      * worker count is how far behind the timer is running, not how busy it is at an
      * instant: an executor whose events merely run back-to-back looks idle between
      * them while every event is late. That is the failure mode a fixed worker count
@@ -186,11 +186,11 @@ public class SimpleTimer2 {
      */
     private final long[] _recentDelayMs = new long[DELAY_SAMPLES];
 
-    /** Next slot in {@link #_recentDelayMs}. */
+    /** <p>Next slot in {@link #_recentDelayMs}. */
     private int _delayIdx;
 
     /**
-     * Record one execution delay for the backlog reading.
+     * <p>Record one execution delay for the backlog reading.
      *
      * @param delayMs how late the event ran in ms; non-positive is not recorded
      * @since 0.9.71+
@@ -201,7 +201,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * The worst recent execution delay. This is the control signal for the worker
+     * <p>The worst recent execution delay. This is the control signal for the worker
      * count: an executor whose events run back-to-back looks idle between them, so
      * occupancy and queue depth at an instant prove nothing, while the delay is what
      * the router actually experiences.
@@ -218,7 +218,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Move the worker count. Grows and shrinks: shrinking relies on the pool being
+     * <p>Move the worker count. Grows and shrinks: shrinking relies on the pool being
      * allowed to reap idle workers, which a scheduled executor does not do by
      * default.
      *
@@ -237,32 +237,32 @@ public class SimpleTimer2 {
         _executor.setKeepAliveTime(60, TimeUnit.SECONDS);
     }
 
-    /** The worker count now in effect.
+    /** <p>The worker count now in effect.
      * @return the current worker count */
     public int getThreadCount() {return _threads;}
 
 
     /**
-     * How many execution delays are kept for the backlog reading.
+     * <p>How many execution delays are kept for the backlog reading.
      *
      * @since 0.9.71+
      */
     private static final int DELAY_SAMPLES = 32;
-    /** Name prefix for the timer threads. */
+    /** <p>Name prefix for the timer threads. */
     private final String _name;
-    /** Counter numbering the timer threads. */
+    /** <p>Counter numbering the timer threads. */
     private final AtomicInteger _count = new AtomicInteger();
-    /** The app context, for the clock and stats. */
+    /** <p>The app context, for the clock and stats. */
     private final I2PAppContext _context;
-    /** Hook stopping the timer on JVM exit. */
+    /** <p>Hook stopping the timer on JVM exit. */
     private final Runnable _onShutdown = () -> stop(false);
-    /** Events completed since startup. */
+    /** <p>Events completed since startup. */
     private final AtomicLong _completed = new AtomicLong();
-    /** Watchdog watching for a saturated timer. */
+    /** <p>Watchdog watching for a saturated timer. */
     private final SaturationWatchdog _watchdog;
 
     /**
-     * Schedules requested with a zero or negative delay since the last watchdog
+     * <p>Schedules requested with a zero or negative delay since the last watchdog
      * report. Counted rather than logged per event: an immediate reschedule is
      * legitimate occasionally, but a connection whose head-of-line packet is
      * already older than one RTO asks for one on <em>every</em> ACK, and a
@@ -276,7 +276,7 @@ public class SimpleTimer2 {
     private final AtomicLong _immediateReschedules = new AtomicLong();
 
     /**
-     * To be instantiated by the context.
+     * <p>To be instantiated by the context.
      * Others should use context.simpleTimer2() instead.
      *
      * @param context the I2P application context
@@ -286,7 +286,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * To be instantiated by the context.
+     * <p>To be instantiated by the context.
      * Others should use context.simpleTimer2() instead, except for
      * dedicated timers that need a distinct thread name.
      *
@@ -299,7 +299,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * To be instantiated by the context.
+     * <p>To be instantiated by the context.
      * Others should use context.simpleTimer2() instead.
      *
      * @param context the I2P application context
@@ -323,7 +323,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Stops the timer.
+     * <p>Stops the timer.
      * Subsequent executions will not throw RejectedExecutionException.
      * Cannot be restarted.
      */
@@ -332,7 +332,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Stops the timer.
+     * <p>Stops the timer.
      * Subsequent executions will not throw RejectedExecutionException.
      * Cannot be restarted.
      *
@@ -348,10 +348,10 @@ public class SimpleTimer2 {
         _executor.shutdownNow();
     }
 
-    /** Executor that rejects work after shutdown. */
+    /** <p>Executor that rejects work after shutdown. */
     private static class CustomScheduledThreadPoolExecutor extends ScheduledThreadPoolExecutor {
         /**
-         * Builds the timer's executor.
+         * <p>Builds the timer's executor.
          *
          * @param threads the pool size
          * @param factory the thread factory
@@ -371,9 +371,9 @@ public class SimpleTimer2 {
         }
     }
 
-    /** Factory naming the timer threads. */
+    /** <p>Factory naming the timer threads. */
     private class CustomThreadFactory implements ThreadFactory {
-        /** Names the timer's event threads. */
+        /** <p>Names the timer's event threads. */
         private CustomThreadFactory() {}
         @Override
         public Thread newThread(Runnable r) {
@@ -386,23 +386,23 @@ public class SimpleTimer2 {
     }
 
     /**
-     * What a single saturation-watchdog sample means. Package-visible so that
+     * <p>What a single saturation-watchdog sample means. Package-visible so that
      * SimpleTimer2WatchdogDecisionTest can pin the throttle edge without
      * starting a thread or an executor.
      *
      * @since 0.9.71+
      */
     enum WatchdogDecision {
-        /** No signal in this sample, so any episode in progress is over. */
+        /** <p>No signal in this sample, so any episode in progress is over. */
         OK,
-        /** Signal present, but not yet actionable or already reported this episode. */
+        /** <p>Signal present, but not yet actionable or already reported this episode. */
         PENDING,
-        /** The single sample per episode that is allowed to log. */
+        /** <p>The single sample per episode that is allowed to log. */
         REPORT
     }
 
     /**
-     * Decide what one saturation sample means.
+     * <p>Decide what one saturation sample means.
      * <p>The pool counts as saturated only when both halves hold: every worker
      * is occupied ({@code activeCount >= poolSize}) <i>and</i> at least
      * {@link #WATCHDOG_MIN_QUEUE} events are waiting behind them. Either half
@@ -436,7 +436,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Decide what one "nothing finished" sample means.
+     * <p>Decide what one "nothing finished" sample means.
      * <p>This is the cheap form of "a periodic event stopped firing": the
      * executor's own completed-task counter not advancing across samples means
      * nothing this timer runs is finishing, regardless of what the pool size
@@ -474,7 +474,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Decide what one "nothing finished" sample means, given whether work was actually due.
+     * <p>Decide what one "nothing finished" sample means, given whether work was actually due.
      * <p>Added parameter {@code workDue}: when nothing is due there is nothing to be
      * late for, so the sample is {@link WatchdogDecision#OK} regardless of history. The
      * calibration below then only judges timers that genuinely had work and did not run
@@ -515,7 +515,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Lower bound on how long a run of {@code samples} consecutive watchdog
+     * <p>Lower bound on how long a run of {@code samples} consecutive watchdog
      * samples of the same thing spans: consecutive samples are at least one
      * interval apart, so N samples cover at least N-1 intervals. The bound is
      * deliberately low, since a sample can be late.
@@ -529,7 +529,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Thread factory for the saturation watchdog. Mirrors
+     * <p>Thread factory for the saturation watchdog. Mirrors
      * {@link CustomThreadFactory}'s daemon flag and priority: the watchdog is
      * scheduled just as reliably as the pool threads it watches, because its
      * entire job is to report a pool that cannot report itself. The name is
@@ -537,11 +537,11 @@ public class SimpleTimer2 {
      * apart from the pool threads it monitors.
      */
     private static class WatchdogThreadFactory implements ThreadFactory {
-        /** Name prefix for the watchdog threads. */
+        /** <p>Name prefix for the watchdog threads. */
         private final String _name;
 
         /**
-         * Builds the watchdog's thread factory.
+         * <p>Builds the watchdog's thread factory.
          *
          * @param name the name prefix for the threads
          */
@@ -560,7 +560,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Samples this timer on its own daemon thread and reports a pool that has
+     * <p>Samples this timer on its own daemon thread and reports a pool that has
      * stopped keeping up.
      * <p>It cannot run on the pool it watches: a wedged pool has no spare
      * worker to run the watchdog on, which is the whole failure. It also does
@@ -573,43 +573,43 @@ public class SimpleTimer2 {
      */
     private class SaturationWatchdog {
 
-        /** Samples seen with the queue saturated. */
+        /** <p>Samples seen with the queue saturated. */
         private int _saturatedSamples;
-        /** True once the saturation was logged. */
+        /** <p>True once the saturation was logged. */
         private boolean _saturationReported;
-        /** Completed count seen at the last saturated sample. */
+        /** <p>Completed count seen at the last saturated sample. */
         private long _saturatedCompleted;
-        /** Samples seen with no completions. */
+        /** <p>Samples seen with no completions. */
         private int _stalledSamples;
-        /** True once the stall was logged. */
+        /** <p>True once the stall was logged. */
         private boolean _stallReported;
-        /** Consecutive samples that completed a task; recovery needs this many. */
+        /** <p>Consecutive samples that completed a task; recovery needs this many. */
         private int _progressSamples;
-        /** Whether any task was due during the current quiet episode. */
+        /** <p>Whether any task was due during the current quiet episode. */
         private boolean _workDueThisEpisode;
-        /** Completion count when the current quiet episode began. */
+        /** <p>Completion count when the current quiet episode began. */
         private long _stallStartCompleted;
-        /** Completed count at the previous sample. */
+        /** <p>Completed count at the previous sample. */
         private long _lastCompleted;
-        /** Wall clock at which we last saw the completion count rise. */
+        /** <p>Wall clock at which we last saw the completion count rise. */
         private long _lastProgressAt;
         /**
-         * Longest quiet period this timer has previously come back from.
+         * <p>Longest quiet period this timer has previously come back from.
          * Grows only while the watchdog observes recovery, so it is a floor
          * learned from the timer's own behaviour rather than a guess.
          */
         private long _maxObservedGapMs;
-        /** Guarded by this. */
+        /** <p>Guarded by this. */
         private boolean _stopped;
 
-        /** Builds the saturation watchdog. */
+        /** <p>Builds the saturation watchdog. */
         SaturationWatchdog() {
             _lastProgressAt = System.currentTimeMillis();
             start();
         }
 
         /**
-         * Start the sampling thread, warning if the JVM will not run it - a
+         * <p>Start the sampling thread, warning if the JVM will not run it - a
          * watchdog that silently failed to start is the same invisible failure
          * this class exists to prevent. No reference to the thread is kept: it
          * runs until {@link #shutdown}, and being a daemon it cannot hold up
@@ -626,7 +626,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Stop sampling. Idempotent, cannot throw, and safe when
+         * <p>Stop sampling. Idempotent, cannot throw, and safe when
          * {@link #start} failed. The thread is a daemon, so it cannot hold up
          * JVM exit even if this is never called.
          */
@@ -638,7 +638,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Sample every {@link #WATCHDOG_INTERVAL_MS} until {@link #shutdown}.
+         * <p>Sample every {@link #WATCHDOG_INTERVAL_MS} until {@link #shutdown}.
          * <p>The stopped test and the wait share the monitor, so shutdown()
          * cannot land between them and leave this thread parked for the rest
          * of the interval - hence no interrupt is needed.
@@ -666,7 +666,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Take one sample and act on it. All the executor counters are safe to
+         * <p>Take one sample and act on it. All the executor counters are safe to
          * read after shutdown, so a sample racing {@link #stop()} degrades to reporting
          * nothing rather than throwing.
          */
@@ -684,7 +684,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Is a task actually due on this timer right now?
+         * <p>Is a task actually due on this timer right now?
          * <p>A pool that has completed nothing may be idle or wedged, and completion
          * counts cannot tell them apart - only this can. It is a property of the work
          * offered, not of the timer's history, so unlike a calibrated gap threshold it
@@ -708,7 +708,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Warn once per episode of a fully occupied pool with a backlog.
+         * <p>Warn once per episode of a fully occupied pool with a backlog.
          *
          * @param active the number of currently active threads
          * @param pool the configured pool size
@@ -743,7 +743,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Warn once per episode of a pool that completes nothing at all.
+         * <p>Warn once per episode of a pool that completes nothing at all.
          * <p>The bar is the timer's own longest observed gap, learned as the timer
          * comes and goes, rather than its mean interval. See {@link #evaluateStall}.
          *
@@ -814,7 +814,7 @@ public class SimpleTimer2 {
         }
 
 /**
- * The timer log, looked up per message rather than cached: the router
+ * <p>The timer log, looked up per message rather than cached: the router
  * replaces its LogManager after start-up, and a cached Log would go
  * quiet from then on. Only log paths pay for this, never a sample.
  *
@@ -826,7 +826,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Schedules one event on the executor.
+     * <p>Schedules one event on the executor.
      *
      * @param t the event to run
      * @param timeoutMs the delay before it runs
@@ -843,7 +843,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Queue up the given event to be fired no sooner than timeoutMs from now.
+     * <p>Queue up the given event to be fired no sooner than timeoutMs from now.
      * Pool is set automatically from this timer.
      *
      * @param event to be run once
@@ -858,7 +858,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Schedule a periodic event backed by SimpleTimer2.TimedEvent.
+     * <p>Schedule a periodic event backed by SimpleTimer2.TimedEvent.
      * The event self-reschedules via schedule() in timeReached(); this method
      * only sets the initial delay and the minimum-period check. The period the
      * event actually runs at is whatever its timeReached() passes to
@@ -876,7 +876,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Schedule a periodic event backed by SimpleTimer2.TimedEvent.
+     * <p>Schedule a periodic event backed by SimpleTimer2.TimedEvent.
      * The event self-reschedules via schedule() in timeReached(); the period
      * this method validates is not passed to the executor as a repetition rate.
      *
@@ -897,7 +897,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * State of a given TimedEvent.
+     * <p>State of a given TimedEvent.
      * <p>
      * valid transitions:
      * {IDLE,CANCELLED,RUNNING} -&gt; SCHEDULED [ -&gt; SCHEDULED ]* -&gt; RUNNING -&gt; {IDLE,CANCELLED,SCHEDULED}
@@ -906,19 +906,19 @@ public class SimpleTimer2 {
      * anything else is invalid.
      */
     private enum TimedEventState {
-        /** Not scheduled, waiting for schedule(). */
+        /** <p>Not scheduled, waiting for schedule(). */
         IDLE,
-        /** Queued on the executor, not started yet. */
+        /** <p>Queued on the executor, not started yet. */
         SCHEDULED,
-        /** Running doPass() right now. */
+        /** <p>Running doPass() right now. */
         RUNNING,
-        /** Cancelled before it could run. */
+        /** <p>Cancelled before it could run. */
         CANCELLED
     }
 
 
     /**
-     * Base class for timer events. Extend this and use schedule()/{@link #cancel()}
+     * <p>Base class for timer events. Extend this and use schedule()/{@link #cancel()}
      * directly instead of going through SimpleTimer2.
      * <p>
      * Synchronization is on this to avoid queue duplicates.
@@ -926,28 +926,28 @@ public class SimpleTimer2 {
      * reschedule() and {@link #forceReschedule} replace the existing timer.
      */
     public static abstract class TimedEvent implements Runnable {
-        /** Logger for problems running the event. */
+        /** <p>Logger for problems running the event. */
         private Log _log;
-        /** The timer this event is scheduled on. */
+        /** <p>The timer this event is scheduled on. */
         private SimpleTimer2 _pool;
-        /** Random jitter added to the delay, in ms. */
+        /** <p>Random jitter added to the delay, in ms. */
         private int _fuzz;
-        /** Default fuzz threshold in milliseconds. */
+        /** <p>Default fuzz threshold in milliseconds. */
         protected static final int DEFAULT_FUZZ = 100;
-        /** The pending schedule for this event, null if not scheduled. */
+        /** <p>The pending schedule for this event, null if not scheduled. */
         private ScheduledFuture<?> _future;
 
-        /** State of the current event. All access should be under lock. */
+        /** <p>State of the current event. All access should be under lock. */
         protected TimedEventState _state;
-        /** Absolute time this event should run next time. LOCKING: this. */
+        /** <p>Absolute time this event should run next time. LOCKING: this. */
         private long _nextRun;
-        /** Whether this was scheduled during RUNNING state. LOCKING: this. */
+        /** <p>Whether this was scheduled during RUNNING state. LOCKING: this. */
         private boolean _rescheduleAfterRun;
-        /** Whether this was cancelled during RUNNING state. LOCKING: this. */
+        /** <p>Whether this was cancelled during RUNNING state. LOCKING: this. */
         private boolean _cancelAfterRun;
 
         /**
-         * Shared init for all constructors.
+         * <p>Shared init for all constructors.
          */
         private void init() {
             _log = I2PAppContext.getGlobalContext().logManager().getLog(SimpleTimer2.class);
@@ -956,7 +956,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Create a new timed event without scheduling.
+         * <p>Create a new timed event without scheduling.
          * Pool is set later via {@link #setPool} or addEvent().
          *
          * @since 0.9.70+
@@ -966,7 +966,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Create a new timed event.
+         * <p>Create a new timed event.
          * Must call schedule() later.
          *
          * @param pool the timer pool
@@ -977,7 +977,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Create a new timed event and automatically schedules it.
+         * <p>Create a new timed event and automatically schedules it.
          *
          * @param pool the timer pool
          * @param timeoutMs timeout in milliseconds
@@ -988,7 +988,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Reschedule threshold in ms. Rescheduling is skipped if the
+         * <p>Reschedule threshold in ms. Rescheduling is skipped if the
          * existing and new timeouts differ by less than this value.
          * Default 100ms.
          *
@@ -999,7 +999,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Timer pool for this event. Must be called before schedule() for events created
+         * <p>Timer pool for this event. Must be called before schedule() for events created
          * via the no-arg constructor. Called automatically by {@link #addEvent}/addPeriodicEvent().
          * Not thread-safe to call concurrently with schedule() or cancel().
          *
@@ -1011,7 +1011,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Schedule this event. Does nothing if already scheduled.
+         * <p>Schedule this event. Does nothing if already scheduled.
          * For self-rescheduling periodic events, call from timeReached().
          *
          * @param timeoutMs delay in ms
@@ -1050,7 +1050,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Use the earliest of the new time and the old time
+         * <p>Use the earliest of the new time and the old time
          * May be called from within timeReached(), but schedule() is
          * better there.
          *
@@ -1061,7 +1061,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * May be called from within timeReached(), but schedule() is
+         * <p>May be called from within timeReached(), but schedule() is
          * better there.
          *
          * @param timeoutMs timeout in milliseconds
@@ -1103,7 +1103,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Always use the new time - ignores fuzz.
+         * <p>Always use the new time - ignores fuzz.
          *
          * @param timeoutMs timeout in milliseconds
          */
@@ -1115,7 +1115,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Cancel the timed event.
+         * <p>Cancel the timed event.
          * If the event is currently running, cancellation is deferred until timeReached()
          * completes (sets _cancelAfterRun flag).
          *
@@ -1151,7 +1151,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * {@inheritDoc}
+         * <p>{@inheritDoc}
          */
         @Override
         public void run() {
@@ -1167,7 +1167,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Runs the event's doPass() and reschedules it.
+         * <p>Runs the event's doPass() and reschedules it.
          */
         @SuppressWarnings("PMD.AvoidThrowingNewInstanceOfSameException")
         private void execute() {
@@ -1209,7 +1209,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Validate state before running. Returns true if execution should proceed,
+         * <p>Validate state before running. Returns true if execution should proceed,
          * false if the event was cancelled or needs to be rescheduled (already handled).
          * Must be called inside synchronized(this).
          *
@@ -1247,7 +1247,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Update state after timeReached() completes.
+         * <p>Update state after timeReached() completes.
          * Must be called inside synchronized(this).
          */
         private void updateStateAfterRun() {
@@ -1276,7 +1276,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Log execution duration and periodic stats.
+         * <p>Log execution duration and periodic stats.
          *
          * @param before the time the event started running, in ms since the epoch
          */
@@ -1294,7 +1294,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Timer summary for log messages.
+         * <p>Timer summary for log messages.
          *
          * @return the simple class name for log messages
          *
@@ -1306,7 +1306,7 @@ public class SimpleTimer2 {
         }
 
         /**
-         * The line for a timed event that has finished running and is being put
+         * <p>The line for a timed event that has finished running and is being put
          * back on the schedule: which event it is and how far off the next run
          * is.
          * <p>
@@ -1329,14 +1329,14 @@ public class SimpleTimer2 {
         }
 
         /**
-         * Called when this event's scheduled time arrives. Must NOT block.
+         * <p>Called when this event's scheduled time arrives. Must NOT block.
          * For periodic events, call schedule(period) at the end to self-reschedule.
          */
         public abstract void timeReached();
     }
 
     /**
-     * Timer name.
+     * <p>Timer name.
      *
      * @return the name prefix of this timer's threads
      */
@@ -1346,7 +1346,7 @@ public class SimpleTimer2 {
     }
 
     /**
-     * Warning - slow.
+     * <p>Warning - slow.
      *
      * @return a multi-line string with pool, queue and event state
      */

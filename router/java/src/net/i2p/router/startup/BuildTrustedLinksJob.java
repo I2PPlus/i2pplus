@@ -12,14 +12,14 @@ import net.i2p.router.JobImpl;
 import net.i2p.router.RouterContext;
 
 /**
- * For future restricted routes. Does nothing now.
+ * <p>For future restricted routes. Does nothing now.
  */
 class BuildTrustedLinksJob extends JobImpl {
-    /** The job to run once the trusted links are built. */
+    /** <p>The job to run once the trusted links are built. */
     private final Job _next;
 
     /**
-     * Create a new trusted links job.
+     * <p>Create a new trusted links job.
      *
      * @param context the router context
      * @param next the next job to run after this one

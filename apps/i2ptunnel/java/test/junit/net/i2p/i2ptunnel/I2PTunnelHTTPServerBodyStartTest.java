@@ -19,7 +19,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Server-side I/O transfer pool sizing and async body-handoff behaviour for
+ * <p>Server-side I/O transfer pool sizing and async body-handoff behaviour for
  * {@link I2PTunnelHTTPServer}.
  *
  * <p>Regression guards for the body-stall bug: CompressedRequestor used to block
@@ -49,7 +49,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
     }
 
     /**
-     * The per-tunnel reservation is one worker, and a pool is never built below
+     * <p>The per-tunnel reservation is one worker, and a pool is never built below
      * it. Concurrency does not come from the reservation — it is taken on demand
      * at submit by {@link I2PTunnelHTTPServer#growIOExecutorForDemand}, pinned
      * down in {@link IOPoolElasticTest}. The old contract here demanded a floor
@@ -68,7 +68,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
                    _pool.getCorePoolSize() == _pool.getMaximumPoolSize());
     }
 
-    /** Global budget clamp must not collapse to a 2-thread regime. */
+    /** <p>Global budget clamp must not collapse to a 2-thread regime. */
     @Test
     public void testSetIOTransferThreadsClamp() {
         I2PTunnelHTTPServer.setIOTransferThreads(1);
@@ -80,7 +80,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
     }
 
     /**
-     * Allocation with many tunnels must still honour the floor so a busy
+     * <p>Allocation with many tunnels must still honour the floor so a busy
      * router cannot starve an eepsite down to 2 body threads.
      */
     @Test
@@ -98,7 +98,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
     }
 
     /**
-     * Body phase must start the Sender on a worker and release the submitting
+     * <p>Body phase must start the Sender on a worker and release the submitting
      * thread without waiting for the transfer to finish.
      *
      * @throws Exception if the test thread is interrupted while awaiting the caller-released or
@@ -173,7 +173,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
     }
 
     /**
-     * When the I/O pool is saturated, handOffBody must abort the body rather
+     * <p>When the I/O pool is saturated, handOffBody must abort the body rather
      * than run it on the calling handler thread. Running it inline pins that
      * thread for the whole transfer, which is what drives the runner pool to
      * zero free threads and stalls every other request to the service.
@@ -234,7 +234,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
     }
 
     /**
-     * Sender flushes every chunk so partial bodies reach the browser promptly.
+     * <p>Sender flushes every chunk so partial bodies reach the browser promptly.
      *
      * @throws Exception not expected; the streams here never fail, and the transfer run records
      *                   an error on itself instead of throwing
@@ -273,7 +273,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
         assertNull(s.getFailure());
     }
 
-    /** Stall timeout getter/setter stays in a sane range for live tuning. */
+    /** <p>Stall timeout getter/setter stays in a sane range for live tuning. */
     @Test
     public void testStallTimeoutClamp() {
         long orig = I2PTunnelHTTPServer.getIOStallTimeoutMs();
@@ -287,7 +287,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
         }
     }
 
-    /** Global stall counter is monotonically increasing (Tuner signal). */
+    /** <p>Global stall counter is monotonically increasing (Tuner signal). */
     @Test
     public void testStallCounterMonotonic() {
         long a = I2PTunnelHTTPServer.getStallEventCount();
@@ -295,7 +295,7 @@ public class I2PTunnelHTTPServerBodyStartTest {
         assertTrue(I2PTunnelHTTPServer.getStallEventCount() >= a);
     }
 
-    /** Unused keeps AtomicLong import honest if asserts grow. */
+    /** <p>Unused keeps AtomicLong import honest if asserts grow. */
     @Test
     public void testActiveCountNonNegative() {
         assertTrue(I2PTunnelHTTPServer.getIOTransferActiveCount() >= 0);

@@ -11,7 +11,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * Tests that the two lifetime message counters the router's congestion tuner
+ * <p>Tests that the two lifetime message counters the router's congestion tuner
  * divides against each other are registered on the same clock.
  *
  * <p>{@code Tuner.getStreamingLossRate()} reads
@@ -35,7 +35,7 @@ public class LifetimeMessageStatTest {
     private static final String DUP_SENT = "stream.con.lifetimeDupMessagesSent";
 
     /**
-     * JUnit creates one instance per test method; each case builds its own
+     * <p>JUnit creates one instance per test method; each case builds its own
      * stat manager, so the instance holds no state.
      */
     public LifetimeMessageStatTest() {
@@ -48,7 +48,7 @@ public class LifetimeMessageStatTest {
     }
 
     /**
-     * Both sides of the tuner's loss ratio carry the five-minute period it
+     * <p>Both sides of the tuner's loss ratio carry the five-minute period it
      * samples, so neither half of the division is missing.
      */
     @Test
@@ -66,7 +66,7 @@ public class LifetimeMessageStatTest {
     }
 
     /**
-     * A sample published at stream close reaches the window the tuner reads,
+     * <p>A sample published at stream close reaches the window the tuner reads,
      * not just the window the counter was previously registered with.
      */
     @Test
@@ -85,7 +85,7 @@ public class LifetimeMessageStatTest {
     }
 
     /**
-     * Pins the failure mode: the same counter registered without the
+     * <p>Pins the failure mode: the same counter registered without the
      * five-minute period yields null where the tuner looks, while the minute
      * and hour periods still read as if the stat were healthy.
      */
@@ -101,7 +101,7 @@ public class LifetimeMessageStatTest {
     }
 
     /**
-     * A second registration against the same manager must not replace the stat
+     * <p>A second registration against the same manager must not replace the stat
      * or truncate its periods.
      */
     @Test

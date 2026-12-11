@@ -8,31 +8,31 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Close the POP3 connection after a certain idle time.
+ * <p>Close the POP3 connection after a certain idle time.
  *
  * @since 0.9.13
  */
 class IdleCloser {
-    /** The mailbox watched for idleness. */
+    /** <p>The mailbox watched for idleness. */
     private final POP3MailBox mailbox;
-    /** The timer running the idle checks. */
+    /** <p>The timer running the idle checks. */
     private final SimpleTimer2.TimedEvent timer;
-    /** The log for the closer. */
+    /** <p>The log for the closer. */
     private final Log _log;
-    /** True while the close thread runs. */
+    /** <p>True while the close thread runs. */
     private volatile boolean isClosing;
-    /** True once the closer is shut down. */
+    /** <p>True once the closer is shut down. */
     private volatile boolean isDead;
     /**
-     * Default idle time before closing, less than the five minute
+     * <p>Default idle time before closing, less than the five minute
      * timeout of the postman pop3 server.
      */
     private static final int DEFAULT_IDLE_SECONDS = 4*60;
-    /** Smallest configured idle time. */
+    /** <p>Smallest configured idle time. */
     private static final int MIN_IDLE_CONFIG = 60;
 
     /**
-     * Creates a new idle closer for the given mailbox.
+     * <p>Creates a new idle closer for the given mailbox.
      *
      * @param mailbox the POP3 mailbox to monitor
      */
@@ -43,7 +43,7 @@ class IdleCloser {
     }
 
     /**
-     * Cancels the idle closer.
+     * <p>Cancels the idle closer.
      */
     public void cancel() {
         isDead = true;
@@ -51,7 +51,7 @@ class IdleCloser {
     }
 
     /**
-     * The configured idle time.
+     * <p>The configured idle time.
      *
      * @return the idle time in milliseconds
      */
@@ -68,9 +68,9 @@ class IdleCloser {
         return seconds * 1000L;
     }
 
-    /** Checks the mailbox for idleness. */
+    /** <p>Checks the mailbox for idleness. */
     private class Checker extends SimpleTimer2.TimedEvent {
-        /** Schedule first idle-close check. */
+        /** <p>Schedule first idle-close check. */
         public Checker() {
             super(I2PAppContext.getGlobalContext().simpleTimer2(), getMaxIdle() + 5*1000);
         }
@@ -99,9 +99,9 @@ class IdleCloser {
         }
     }
 
-    /** Closes the idle mailbox connection. */
+    /** <p>Closes the idle mailbox connection. */
     private class Closer extends I2PAppThread {
-        /** Thread that closes the connection. */
+        /** <p>Thread that closes the connection. */
         public Closer() {super("MailCloser");}
 
         @Override

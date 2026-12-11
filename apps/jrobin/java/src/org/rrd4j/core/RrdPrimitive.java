@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * Abstract base class for all RRD primitive data types.
+ * <p>Abstract base class for all RRD primitive data types.
  *
  * <p>This class provides the foundation for storing different types of primitive data (int, long,
  * double, string) in RRD files. It handles the low-level operations of reading and writing bytes to
@@ -12,38 +12,39 @@ import java.io.IOException;
  * @param <U> The type of RrdUpdater this primitive belongs to
  */
 abstract class RrdPrimitive<U extends RrdUpdater<U>> {
-    /** Maximum length of string values stored in RRD primitives. */
+    /** <p>Maximum length of string values stored in RRD primitives. */
     static final int STRING_LENGTH = 20;
 
-    /** Type identifier for integer RRD primitives. */
+    /** <p>Type identifier for integer RRD primitives. */
     static final int RRD_INT = 0;
 
-    /** Type identifier for long RRD primitives. */
+    /** <p>Type identifier for long RRD primitives. */
     static final int RRD_LONG = 1;
 
-    /** Type identifier for double RRD primitives. */
+    /** <p>Type identifier for double RRD primitives. */
     static final int RRD_DOUBLE = 2;
 
-    /** Type identifier for string RRD primitives. */
+    /** <p>Type identifier for string RRD primitives. */
     static final int RRD_STRING = 3;
 
     /**
+     * <p>
      * Array containing the size in bytes for each RRD primitive type. Index corresponds to the type
      * constants (RRD_INT, RRD_LONG, RRD_DOUBLE, RRD_STRING).
      */
     static final int[] RRD_PRIM_SIZES = {4, 8, 8, 2 * STRING_LENGTH};
 
-    /** Where the value is read and written. */
+    /** <p>Where the value is read and written. */
     private final RrdBackend backend;
-    /** Size of the value on disk, in bytes. */
+    /** <p>Size of the value on disk, in bytes. */
     private final int byteCount;
-    /** Offset of the value within the backend. */
+    /** <p>Offset of the value within the backend. */
     private final long pointer;
-    /** False to read every value from the backend. */
+    /** <p>False to read every value from the backend. */
     private final boolean cachingAllowed;
 
     /**
-     * Allocate a single-slot primitive in the updater's backend storage.
+     * <p>Allocate a single-slot primitive in the updater's backend storage.
      *
      * @param updater the updater whose allocator and backend back this primitive
      * @param type one of the RRD_INT, RRD_LONG, RRD_DOUBLE or RRD_STRING constants, selecting the slot size
@@ -54,7 +55,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Allocate a primitive array of the given length in the updater's backend storage.
+     * <p>Allocate a primitive array of the given length in the updater's backend storage.
      *
      * @param updater the updater whose allocator and backend back this primitive
      * @param type one of the RRD_INT, RRD_LONG, RRD_DOUBLE or RRD_STRING constants, selecting the slot size
@@ -69,7 +70,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Raw byte array from backend storage.
+     * <p>Raw byte array from backend storage.
      * @return the byteCount bytes stored at this primitive's pointer
      * @throws IOException if the backend storage cannot be read
      */
@@ -80,7 +81,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Byte array to write to backend storage.
+     * <p>Byte array to write to backend storage.
      * @param b byte array to write to backend storage
      * @throws IOException if the backend storage cannot be written
      */
@@ -91,7 +92,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Reads the int value from backend storage.
+     * <p>Reads the int value from backend storage.
      * @return the value stored at this primitive's pointer
      * @throws IOException if the backend storage cannot be read
      */
@@ -100,7 +101,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Int value to write to backend storage.
+     * <p>Int value to write to backend storage.
      * @param value int value to write to backend storage
      * @throws IOException if the backend storage cannot be written
      */
@@ -109,7 +110,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Reads the long value from backend storage.
+     * <p>Reads the long value from backend storage.
      * @return the value stored at this primitive's pointer
      * @throws IOException if the backend storage cannot be read
      */
@@ -118,7 +119,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Long value to write to backend storage.
+     * <p>Long value to write to backend storage.
      * @param value long value to write to backend storage
      * @throws IOException if the backend storage cannot be written
      */
@@ -127,7 +128,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Reads the double value from backend storage.
+     * <p>Reads the double value from backend storage.
      * @return the value stored at this primitive's pointer
      * @throws IOException if the backend storage cannot be read
      */
@@ -155,7 +156,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Double value to write to backend storage.
+     * <p>Double value to write to backend storage.
      * @param value double value to write to backend storage
      * @throws IOException if the backend storage cannot be written
      */
@@ -192,7 +193,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Reads the string value from backend storage.
+     * <p>Reads the string value from backend storage.
      * @return the value stored at this primitive's pointer
      * @throws IOException if the backend storage cannot be read
      */
@@ -201,7 +202,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * String value to write to backend storage.
+     * <p>String value to write to backend storage.
      * @param value string value to write to backend storage
      * @throws IOException if the backend storage cannot be written
      */
@@ -210,7 +211,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Deserialize an enum value from backend storage.
+     * <p>Deserialize an enum value from backend storage.
      * @param <E> enum type
      * @param clazz enum class to deserialize
      * @return the enum value, or null if the stored value is empty
@@ -230,7 +231,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Serialize an enum value to backend storage.
+     * <p>Serialize an enum value to backend storage.
      *
      * @param <E> the enum type
      * @param value the value to store as its enum constant name
@@ -241,7 +242,7 @@ abstract class RrdPrimitive<U extends RrdUpdater<U>> {
     }
 
     /**
-     * Checks if caching is allowed for this primitive.
+     * <p>Checks if caching is allowed for this primitive.
      *
      * @return true if caching is allowed, false otherwise
      */

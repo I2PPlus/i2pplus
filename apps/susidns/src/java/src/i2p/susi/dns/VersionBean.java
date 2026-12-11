@@ -8,28 +8,28 @@
 package i2p.susi.dns;
 
 /**
- * Bean providing SusDNS application version and URL information.
+ * <p>Bean providing SusDNS application version and URL information.
  */
 public class VersionBean {
-    /** Version the JSON API reports when none is configured. */
+    /** <p>Version the JSON API reports when none is configured. */
     private static String version = "0.7";
-    /** Home page of the address book service. */
+    /** <p>Home page of the address book service. */
     private static String url = "http://susi.i2p/";
 
-    /** Constructor for bean instantiation. */
+    /** <p>Constructor for bean instantiation. */
     public VersionBean() {
         super();
     }
 
     /**
-     * The SusDNS application version, shown on the DNS server pages.
+     * <p>The SusDNS application version, shown on the DNS server pages.
      *
      * @return the SusDNS version string
      */
     public String getVersion() {return version;}
 
     /**
-     * The project's home page, shown on the DNS server pages.
+     * <p>The project's home page, shown on the DNS server pages.
      *
      * @return the SusDNS project URL
      */

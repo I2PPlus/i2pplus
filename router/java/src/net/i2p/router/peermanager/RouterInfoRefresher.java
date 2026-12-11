@@ -1,7 +1,7 @@
 package net.i2p.router.peermanager;
 
 /**
- * Per-cycle state for the promotion deferral on a stale RouterInfo, and the
+ * <p>Per-cycle state for the promotion deferral on a stale RouterInfo, and the
  * schedule for refreshing RouterInfos before they go stale.
  * <p>Promotion into the fast or high-capacity tier reads whatever RouterInfo the
  * network database currently holds. A RouterInfo older than an hour is likely
@@ -33,31 +33,31 @@ package net.i2p.router.peermanager;
 class RouterInfoRefresher {
 
     /**
-     * A fresh cycle record: no staleness threshold, no tier floors and no deferral
+     * <p>A fresh cycle record: no staleness threshold, no tier floors and no deferral
      * until {@link #beginCycle} supplies them.
      */
     RouterInfoRefresher() {}
 
-    /** Staleness threshold in force for the current cycle, in ms. */
+    /** <p>Staleness threshold in force for the current cycle, in ms. */
     private long _refreshAgeMs;
 
-    /** Tier size at or above which a fast-tier promotion may be held back. */
+    /** <p>Tier size at or above which a fast-tier promotion may be held back. */
     private int _fastFloor;
 
-    /** Tier size at or above which a high-capacity promotion may be held back. */
+    /** <p>Tier size at or above which a high-capacity promotion may be held back. */
     private int _highCapFloor;
 
-    /** Whether the current cycle defers at all.  False when the property is disabled. */
+    /** <p>Whether the current cycle defers at all.  False when the property is disabled. */
     private boolean _deferring;
 
-    /** Promotions held back this cycle, across both tiers. */
+    /** <p>Promotions held back this cycle, across both tiers. */
     private int _deferred;
 
-    /** Promotions let through on a stale RouterInfo this cycle, by the starvation guard. */
+    /** <p>Promotions let through on a stale RouterInfo this cycle, by the starvation guard. */
     private int _promotedStale;
 
     /**
-     * Open a cycle, resetting the per-cycle counters.
+     * <p>Open a cycle, resetting the per-cycle counters.
      * <p>There is nothing to stagger here. The earlier startup grace period, quota
      * and queue rotation only ever throttled how many lookups a cycle could issue;
      * with no lookup to issue, each cycle now judges every candidate, and a fresh
@@ -81,7 +81,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Record a promotion held back because of a stale RouterInfo.  One integer
+     * <p>Record a promotion held back because of a stale RouterInfo.  One integer
      * increment: this runs on the promotion path, once per held tier insert, and
      * has to stay cheap enough for the loop that calls it.
      *
@@ -93,7 +93,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Record a promotion the starvation guard let through on a RouterInfo that
+     * <p>Record a promotion the starvation guard let through on a RouterInfo that
      * is already known to be stale.  This is the population the
      * {@code peer.promotedStaleRouterInfo} stat reports.
      *
@@ -104,7 +104,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Get the staleness threshold applied this cycle.
+     * <p>Get the staleness threshold applied this cycle.
      *
      * @return the staleness threshold in force this cycle, in ms
      * @since 0.9.72+
@@ -112,7 +112,7 @@ class RouterInfoRefresher {
     long refreshAgeMs() { return _refreshAgeMs; }
 
     /**
-     * Test whether promotions are being held back this cycle.
+     * <p>Test whether promotions are being held back this cycle.
      *
      * @return whether promotions are being held back this cycle
      * @since 0.9.72+
@@ -120,7 +120,7 @@ class RouterInfoRefresher {
     boolean isDeferring() { return _deferring; }
 
     /**
-     * Get the fast-tier size at which promotion may be deferred.
+     * <p>Get the fast-tier size at which promotion may be deferred.
      *
      * @return fast-tier size at or above which a promotion may be held back
      * @since 0.9.72+
@@ -128,7 +128,7 @@ class RouterInfoRefresher {
     int fastFloor() { return _fastFloor; }
 
     /**
-     * Get the high-capacity size at which promotion may be deferred.
+     * <p>Get the high-capacity size at which promotion may be deferred.
      *
      * @return high-capacity size at or above which a promotion may be held back
      * @since 0.9.72+
@@ -136,7 +136,7 @@ class RouterInfoRefresher {
     int highCapFloor() { return _highCapFloor; }
 
     /**
-     * Get the number of promotions deferred this cycle.
+     * <p>Get the number of promotions deferred this cycle.
      *
      * @return promotions held back this cycle, counted across both tiers
      * @since 0.9.72+
@@ -144,7 +144,7 @@ class RouterInfoRefresher {
     int deferredCount() { return _deferred; }
 
     /**
-     * The promotions the starvation guard let through on a RouterInfo that was
+     * <p>The promotions the starvation guard let through on a RouterInfo that was
      * already known to be stale.
      *
      * @return stale promotions counted since the last beginCycle()
@@ -152,10 +152,10 @@ class RouterInfoRefresher {
      */
     int promotedStaleCount() { return _promotedStale; }
 
-    /** Most peers whose RouterInfo refresh may be requested in one drain. */
+    /** <p>Most peers whose RouterInfo refresh may be requested in one drain. */
     static final int MAX_ADDRESS_REFRESHES = 16;
     /**
-     * Peers looked up per drain when catching up on profiles loaded without a
+     * <p>Peers looked up per drain when catching up on profiles loaded without a
      * RouterInfo, giving roughly 64 lookups a minute.
      * <p>Faster than {@link #MAX_ADDRESS_REFRESHES} on purpose. That cap is sized for
      * held promotion candidates, a trickle of a few per reorganize; a router coming
@@ -168,7 +168,7 @@ class RouterInfoRefresher {
      */
     static final int MISSING_ROUTERINFO_BATCH = 32;
     /**
-     * Minimum gap between missing-RouterInfo drains, in ms.
+     * <p>Minimum gap between missing-RouterInfo drains, in ms.
      * <p>Sets the rate at {@link #MISSING_ROUTERINFO_BATCH} per interval, about 64 a
      * minute, so a couple of thousand profiles take roughly half an hour to recover.
      *
@@ -176,7 +176,7 @@ class RouterInfoRefresher {
      */
     static final long MISSING_ROUTERINFO_MIN_INTERVAL_MS = 30 * 1000L;
     /**
-     * Ceiling on remembered peers missing a RouterInfo.
+     * <p>Ceiling on remembered peers missing a RouterInfo.
      * <p>The set is a recovery list, not a backlog to be worked off exhaustively. Past
      * this size the extra peers are not worth the memory and the lookups: they are
      * peers the netdb has already stopped telling us about.
@@ -185,11 +185,11 @@ class RouterInfoRefresher {
      */
     static final int MAX_MISSING_ROUTERINFO = 4096;
 
-    /** Minimum gap between drains, so repeated reorgs cannot stack requests. */
+    /** <p>Minimum gap between drains, so repeated reorgs cannot stack requests. */
     static final long ADDRESS_REFRESH_MIN_INTERVAL_MS = 60 * 1000L;
 
     /**
-     * Peers whose promotion was held for want of a usable address, awaiting a lookup.
+     * <p>Peers whose promotion was held for want of a usable address, awaiting a lookup.
      * <p>Enqueued from the promotion scan, which runs under the reorganize write lock, and
      * drained after that lock is released, so adds and the poll can overlap across threads.
      * The methods below are therefore synchronized: the critical sections are a single add or
@@ -199,14 +199,14 @@ class RouterInfoRefresher {
     private final java.util.ArrayDeque<net.i2p.data.Hash> _addressRefreshQueue =
         new java.util.ArrayDeque<net.i2p.data.Hash>();
 
-    /** Lookups requested and dropped because the queue or the interval was full. */
+    /** <p>Lookups requested and dropped because the queue or the interval was full. */
     private int _addressRefreshDropped;
 
-    /** When the last drain ran. */
+    /** <p>When the last drain ran. */
     private long _lastAddressRefreshDrain;
 
     /**
-     * Ask for a RouterInfo lookup for a peer held out of the tiers for want of a usable
+     * <p>Ask for a RouterInfo lookup for a peer held out of the tiers for want of a usable
      * address.
      * <p>A held peer cannot be refreshed directly - that is precisely why it is held, since
      * it has no address to send to - so the only way to re-qualify it is an iterative lookup
@@ -230,7 +230,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Whether enough time has passed since the last drain to issue another batch.
+     * <p>Whether enough time has passed since the last drain to issue another batch.
      *
      * @param now current time in milliseconds
      * @return true if a drain may run
@@ -243,7 +243,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Hand over the queued peers, oldest first, clearing the queue.
+     * <p>Hand over the queued peers, oldest first, clearing the queue.
      *
      * @param now current time in milliseconds
      * @return the peers to look up, possibly empty
@@ -259,14 +259,14 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Peers dropped because the queue or the interval was full.
+     * <p>Peers dropped because the queue or the interval was full.
      *
      * @return the count of peers dropped because the queue or the interval was full
      */
     synchronized int getAddressRefreshDropped() { return _addressRefreshDropped; }
 
     /**
-     * Peers waiting for a lookup.
+     * <p>Peers waiting for a lookup.
      *
      * @return the count of peers waiting for a lookup
      */
@@ -274,15 +274,15 @@ class RouterInfoRefresher {
 
     // ---- profiles loaded with no RouterInfo ---------------------------------
 
-    /** Peers whose stored profile was loaded while the netdb held no RouterInfo for them. */
+    /** <p>Peers whose stored profile was loaded while the netdb held no RouterInfo for them. */
     private final java.util.Set<net.i2p.data.Hash> _missingRouterInfo = new java.util.HashSet<>(256);
-    /** Peers dropped because the missing-RouterInfo set was already at its cap. */
+    /** <p>Peers dropped because the missing-RouterInfo set was already at its cap. */
     private int _missingRouterInfoDropped;
-    /** When the set was last drained, to hold the batch to its interval. */
+    /** <p>When the set was last drained, to hold the batch to its interval. */
     private long _lastMissingDrain;
 
     /**
-     * Note that a stored profile was loaded for a peer the netdb cannot resolve.
+     * <p>Note that a stored profile was loaded for a peer the netdb cannot resolve.
      * <p>Until the RouterInfo comes back the profile is inert: peer selection needs an
      * address to send to, and {@link ProfileOrganizer#isExcludedFromProfiling(Hash)}
      * declines to profile a peer with no RouterInfo. The capacity, latency and
@@ -303,7 +303,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Whether enough time has passed to drain the missing-RouterInfo set.
+     * <p>Whether enough time has passed to drain the missing-RouterInfo set.
      *
      * @param now current time in milliseconds
      * @return true if the drain interval has elapsed
@@ -314,7 +314,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Hand over up to one batch of peers to look up, removing them from the set.
+     * <p>Hand over up to one batch of peers to look up, removing them from the set.
      *
      * @param now current time in milliseconds
      * @return the peers to look up, possibly empty
@@ -332,14 +332,14 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Peers dropped because the missing-RouterInfo set was already at its cap.
+     * <p>Peers dropped because the missing-RouterInfo set was already at its cap.
      *
      * @return the count of peers dropped because the missing-RouterInfo set was full
      */
     synchronized int getMissingRouterInfoDropped() { return _missingRouterInfoDropped; }
 
     /**
-     * Peers still waiting for their RouterInfo to be requested.
+     * <p>Peers still waiting for their RouterInfo to be requested.
      *
      * @return the count of peers still waiting for their RouterInfo to be requested
      */
@@ -348,7 +348,7 @@ class RouterInfoRefresher {
     // ---- proactive refresh of a RouterInfo that is about to go stale ----------
 
     /**
-     * How far ahead of the staleness bar a RouterInfo is refreshed, in ms.
+     * <p>How far ahead of the staleness bar a RouterInfo is refreshed, in ms.
      * <p>45 minutes, against the 60-minute bar promotion holds on. Routers
      * republish hourly, so a RouterInfo reaches the bar on a schedule, and a
      * refresh issued after it is reached is a lookup for a peer that has already
@@ -360,7 +360,7 @@ class RouterInfoRefresher {
     static final long DEFAULT_REFRESH_AHEAD_MS = 45 * 60 * 1000L;
 
     /**
-     * Per-peer cooldown between refreshes, in ms.
+     * <p>Per-peer cooldown between refreshes, in ms.
      * <p>Longer than the refresh-ahead window, shorter than the staleness bar
      * times two: a peer that never answers is asked again, but not every
      * reorganize, and a peer that does answer is refreshed before it goes stale.
@@ -370,7 +370,7 @@ class RouterInfoRefresher {
     static final long REFRESH_PEER_COOLDOWN_MS = 40 * 60 * 1000L;
 
     /**
-     * Peers refreshed per drain.
+     * <p>Peers refreshed per drain.
      *
      * @see #REFRESH_MIN_INTERVAL_MS
      * @since 0.9.72+
@@ -378,7 +378,7 @@ class RouterInfoRefresher {
     static final int REFRESH_BATCH = 32;
 
     /**
-     * Minimum gap between proactive-refresh drains, in ms.
+     * <p>Minimum gap between proactive-refresh drains, in ms.
      * <p>With {@link #REFRESH_BATCH} this is about 64 lookups a minute, the rate
      * the missing-RouterInfo recovery drain already uses, so a steady-state tier
      * of 1,000 peers at a 45-minute refresh interval (roughly 53 lookups a
@@ -389,7 +389,7 @@ class RouterInfoRefresher {
     static final long REFRESH_MIN_INTERVAL_MS = 30 * 1000L;
 
     /**
-     * Ceiling on queued proactive refreshes.
+     * <p>Ceiling on queued proactive refreshes.
      * <p>The queue is a schedule, not a backlog: a peer dropped here is refreshed
      * on a later cycle, and a peer whose RouterInfo is genuinely gone is answered
      * from the netdb's negative cache.
@@ -398,20 +398,20 @@ class RouterInfoRefresher {
      */
     static final int MAX_REFRESH_QUEUE = 2048;
 
-    /** Peers scheduled for a proactive refresh, oldest request first. */
+    /** <p>Peers scheduled for a proactive refresh, oldest request first. */
     private final java.util.Set<net.i2p.data.Hash> _refreshQueue = new java.util.LinkedHashSet<>();
 
-    /** When each peer was last issued a proactive refresh, in ms since the epoch. */
+    /** <p>When each peer was last issued a proactive refresh, in ms since the epoch. */
     private final java.util.Map<net.i2p.data.Hash, Long> _refreshIssued = new java.util.HashMap<>(256);
 
-    /** Peers dropped because the refresh queue was at its cap. */
+    /** <p>Peers dropped because the refresh queue was at its cap. */
     private int _refreshDropped;
 
-    /** When the refresh queue was last drained, to hold it to its interval. */
+    /** <p>When the refresh queue was last drained, to hold it to its interval. */
     private long _lastRefreshDrain;
 
     /**
-     * Whether a RouterInfo is old enough to be worth refreshing.
+     * <p>Whether a RouterInfo is old enough to be worth refreshing.
      * <p>Pure decision, no context access, safe for unit tests.
      *
      * @param published when the RouterInfo was published, in ms since the epoch,
@@ -430,7 +430,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Whether a peer may be scheduled again.
+     * <p>Whether a peer may be scheduled again.
      * <p>Pure decision, no context access, safe for unit tests.
      *
      * @param lastIssued when the peer was last issued a refresh, 0 if never
@@ -444,7 +444,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Whether a peer is already queued for a refresh, or inside the cooldown from
+     * <p>Whether a peer is already queued for a refresh, or inside the cooldown from
      * the refresh it was last given.
      * <p>Check this before doing any work to decide whether a refresh is wanted:
      * it is one map read, where the staleness test costs a network database
@@ -462,7 +462,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Schedule a proactive RouterInfo refresh for a peer.
+     * <p>Schedule a proactive RouterInfo refresh for a peer.
      * <p>Records the request only. The caller runs under the reorganize write
      * lock, and a lookup is network work, so {@link #takeRefreshBatch(long)}
      * issues it after that lock is released.
@@ -492,7 +492,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Whether enough time has passed to drain the refresh queue.
+     * <p>Whether enough time has passed to drain the refresh queue.
      *
      * @param now current time in ms
      * @return true if the drain interval has elapsed
@@ -505,7 +505,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Hand over up to one batch of peers to refresh, stamping each with the
+     * <p>Hand over up to one batch of peers to refresh, stamping each with the
      * issue time that starts its cooldown.
      *
      * @param now current time in ms
@@ -536,7 +536,7 @@ class RouterInfoRefresher {
     }
 
     /**
-     * Peers dropped because the refresh queue was at its cap.
+     * <p>Peers dropped because the refresh queue was at its cap.
      *
      * @return the count of peers dropped because the refresh queue was full
      * @since 0.9.72+
@@ -544,7 +544,7 @@ class RouterInfoRefresher {
     synchronized int getRefreshDropped() { return _refreshDropped; }
 
     /**
-     * Peers queued for a refresh that has not been issued yet.
+     * <p>Peers queued for a refresh that has not been issued yet.
      *
      * @return the count of peers queued for a refresh
      * @since 0.9.72+

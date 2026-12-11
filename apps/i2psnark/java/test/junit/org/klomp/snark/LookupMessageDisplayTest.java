@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins what the screen log shows when lookups are hidden from the torrent list. A zzzot
+ * <p>Pins what the screen log shows when lookups are hidden from the torrent list. A zzzot
  * metadata lookup is a probe, not a torrent the user added: it is deleted minutes after it
  * resolves, and with the list hiding it, its messages are the only place it appears - where
  * they push the traffic about real torrents off the visible log. Hidden list, hidden messages;
@@ -16,13 +16,13 @@ import org.junit.Test;
 public class LookupMessageDisplayTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decisions under test are static and carry no state.
      */
     public LookupMessageDisplayTest() {}
 
     /**
-     * The message shapes a lookup torrent actually produces are recognised: the name is
+     * <p>The message shapes a lookup torrent actually produces are recognised: the name is
      * "Lookup [hash8]" and its data directory is named "zzzot-lookup-*".
      */
     @Test
@@ -36,7 +36,7 @@ public class LookupMessageDisplayTest {
     }
 
     /**
-     * A user torrent, a user-added magnet and a null message are not lookups - the filter
+     * <p>A user torrent, a user-added magnet and a null message are not lookups - the filter
      * must not reach past the probes it was added for.
      */
     @Test
@@ -49,7 +49,7 @@ public class LookupMessageDisplayTest {
     }
 
     /**
-     * With lookups hidden from the list, a lookup's message is left out of the screen log
+     * <p>With lookups hidden from the list, a lookup's message is left out of the screen log
      * entirely; with the list showing lookups it is shown, as it is then the only trace of
      * the lookup the user can see.
      */
@@ -61,7 +61,7 @@ public class LookupMessageDisplayTest {
     }
 
     /**
-     * A message about anything else is shown whatever the list does.
+     * <p>A message about anything else is shown whatever the list does.
      */
     @Test
     public void testOtherMessagesAreAlwaysShown() {

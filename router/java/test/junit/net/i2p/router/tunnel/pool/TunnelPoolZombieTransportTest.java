@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the transport label attached to a zombie exclusion.
+ * <p>Tests the transport label attached to a zombie exclusion.
  *
  * <p>A zombie is a tunnel whose transport session died after the build
  * completed, so selection is not at fault and cannot be fixed by filtering
@@ -22,14 +22,14 @@ import org.junit.Test;
 public class TunnelPoolZombieTransportTest {
 
     /**
-     * Runs the checks on how a lost local-hop session is bucketed by transport and
+     * <p>Runs the checks on how a lost local-hop session is bucketed by transport and
      * attributed to a side, and on how long a missing session is tolerated before
      * the pool stops counting its tunnel.
      */
     public TunnelPoolZombieTransportTest() {
     }
 
-    /** The published spellings each fold to their own stat bucket. */
+    /** <p>The published spellings each fold to their own stat bucket. */
     @Test
     public void testKnownSpellings() {
         assertEquals("NTCP", TunnelPool.zombieTransportBucket("NTCP"));
@@ -39,7 +39,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * A style that is not one of the four published names gets the fallback bucket,
+     * <p>A style that is not one of the four published names gets the fallback bucket,
      * so a stat name always has a reader - the fold is exact, so a stray space or a
      * lower-case spelling counts as unrecognised rather than silently matching.
      */
@@ -51,7 +51,7 @@ public class TunnelPoolZombieTransportTest {
         assertEquals("unknown", TunnelPool.zombieTransportBucket("tor"));
     }
 
-    /** A peer with no readable address style still lands in a bucket. */
+    /** <p>A peer with no readable address style still lands in a bucket. */
     @Test
     public void testAbsentStyleFoldsToUnknown() {
         assertEquals("unknown", TunnelPool.zombieTransportBucket(null));
@@ -59,14 +59,14 @@ public class TunnelPoolZombieTransportTest {
 
     // ---- isPreEmergencyBurstLive ----
 
-    /** A pool that never burst is never exempt. */
+    /** <p>A pool that never burst is never exempt. */
     @Test
     public void testNeverBurstIsNotExempt() {
         assertFalse(TunnelPool.isPreEmergencyBurstLive(0L, 1_000_000L, 90_000L));
         assertFalse(TunnelPool.isPreEmergencyBurstLive(-1L, 1_000_000L, 90_000L));
     }
 
-    /** Inside the window the burst still governs the pool's in-flight builds. */
+    /** <p>Inside the window the burst still governs the pool's in-flight builds. */
     @Test
     public void testLiveBurstIsExempt() {
         long burst = 1_000_000L;
@@ -74,7 +74,7 @@ public class TunnelPoolZombieTransportTest {
         assertTrue(TunnelPool.isPreEmergencyBurstLive(burst, burst + 89_999L, 90_000L));
     }
 
-    /** Exactly at the window edge the exemption lapses. */
+    /** <p>Exactly at the window edge the exemption lapses. */
     @Test
     public void testBurstEdgeIsNotExempt() {
         long burst = 1_000_000L;
@@ -82,14 +82,14 @@ public class TunnelPoolZombieTransportTest {
         assertFalse(TunnelPool.isPreEmergencyBurstLive(burst, burst + 200_000L, 90_000L));
     }
 
-    /** A burst timestamp in the future is not live until it is reached. */
+    /** <p>A burst timestamp in the future is not live until it is reached. */
     @Test
     public void testFutureBurstIsNotExempt() {
         long burst = 1_000_000L;
         assertFalse(TunnelPool.isPreEmergencyBurstLive(burst, burst - 1L, 90_000L));
     }
 
-    /** A non-positive window disables the exemption rather than exempting everything. */
+    /** <p>A non-positive window disables the exemption rather than exempting everything. */
     @Test
     public void testNonPositiveWindowDisablesExemption() {
         long burst = 1_000_000L;
@@ -100,7 +100,7 @@ public class TunnelPoolZombieTransportTest {
     // ---- classifySessionLoss ----
 
     /**
-     * The case the attribution exists for: the session was there at build time, it
+     * <p>The case the attribution exists for: the session was there at build time, it
      * is gone now, and the peer would still answer - so this router closed it.
      */
     @Test
@@ -108,14 +108,14 @@ public class TunnelPoolZombieTransportTest {
         assertEquals(TunnelPool.SessionLoss.OURSIDE, TunnelPool.classifySessionLoss(true, false, true));
     }
 
-    /** Peer gone too: not our housekeeping to answer for. */
+    /** <p>Peer gone too: not our housekeeping to answer for. */
     @Test
     public void testPeerGoneAttributesToPeerDead() {
         assertEquals(TunnelPool.SessionLoss.PEER_DEAD, TunnelPool.classifySessionLoss(true, false, false));
     }
 
     /**
-     * A session back is a reconnect, not a loss. Attributing it either way would
+     * <p>A session back is a reconnect, not a loss. Attributing it either way would
      * inflate one side of the split with events that were never losses.
      */
     @Test
@@ -125,7 +125,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * A tunnel built without an observed session cannot be attributed: this is the
+     * <p>A tunnel built without an observed session cannot be attributed: this is the
      * same protection hadLocalHopSession() gives zombie detection itself, and
      * guessing here would send the wrong fix at the wrong layer.
      */
@@ -137,7 +137,7 @@ public class TunnelPoolZombieTransportTest {
 
     // ---- shouldDropForLostSession ----
 
-    /** No timestamp means no evidence of duration, so never drop on a guess. */
+    /** <p>No timestamp means no evidence of duration, so never drop on a guess. */
     @Test
     public void testNoTimestampMeansNoDrop() {
         assertFalse(TunnelPool.shouldDropForLostSession(0L, 1_000_000L, 120_000L));
@@ -145,7 +145,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * A non-positive hysteresis must not drop everything at once: the guard is
+     * <p>A non-positive hysteresis must not drop everything at once: the guard is
      * there so a misconfigured value cannot turn one blip into a pool flush.
      */
     @Test
@@ -156,7 +156,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * Below the hysteresis the tunnel is kept - the session may well come back on
+     * <p>Below the hysteresis the tunnel is kept - the session may well come back on
      * its own, and rebuilding is churn that costs a build to save a slot that was
      * carrying nothing anyway.
      */
@@ -167,14 +167,14 @@ public class TunnelPoolZombieTransportTest {
         assertFalse(TunnelPool.shouldDropForLostSession(missing, missing + 119_999L, 120_000L));
     }
 
-    /** Exactly at the hysteresis the tunnel is dropped. */
+    /** <p>Exactly at the hysteresis the tunnel is dropped. */
     @Test
     public void testHysteresisEdgeDrops() {
         long missing = 1_000_000L;
         assertTrue(TunnelPool.shouldDropForLostSession(missing, missing + 120_000L, 120_000L));
     }
 
-    /** Well past it, still dropped. */
+    /** <p>Well past it, still dropped. */
     @Test
     public void testPastHysteresisDrops() {
         long missing = 1_000_000L;
@@ -184,7 +184,7 @@ public class TunnelPoolZombieTransportTest {
     // ---- the two drop bars ----
 
     /**
-     * A tunnel the published LeaseSet names is dropped on a shorter bar than a
+     * <p>A tunnel the published LeaseSet names is dropped on a shorter bar than a
      * spare one. The advertised tunnel is a route the network is being told to
      * use, and the pool counts it against its target, so holding it does two
      * things at once: a dead route stays published, and no replacement builds.
@@ -200,7 +200,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * The advertised bar stays above the window the mint uses to call a published
+     * <p>The advertised bar stays above the window the mint uses to call a published
      * lease dead, so the two windows agree on when a lost session is real. A bar
      * below the grace would drop tunnels the mint still counts as live.
      */
@@ -213,7 +213,7 @@ public class TunnelPoolZombieTransportTest {
     // ---- stampLostSession ----
 
     /**
-     * The first pass to notice records now. A tunnel that was never observed
+     * <p>The first pass to notice records now. A tunnel that was never observed
      * missing has nothing to preserve.
      */
     @Test
@@ -223,7 +223,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * The rule the drop depends on: later passes must not reset the start of the
+     * <p>The rule the drop depends on: later passes must not reset the start of the
      * duration, or a session that never comes back would keep restarting the
      * hysteresis clock and never accumulate enough to be dropped.
      */
@@ -234,7 +234,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * Stamp and drop compose into the duration the drop is measured against, which
+     * <p>Stamp and drop compose into the duration the drop is measured against, which
      * is the whole point of not resetting it.
      */
     @Test
@@ -251,7 +251,7 @@ public class TunnelPoolZombieTransportTest {
     // ---- the denominator the zombie split is read against ----
 
     /**
-     * The reason the denominator exists, as arithmetic. A zombie split of 98% NTCP2
+     * <p>The reason the denominator exists, as arithmetic. A zombie split of 98% NTCP2
      * against a base rate of 98% NTCP2 is no evidence at all, and the same split
      * against 60% is a 1.6x over-representation. Without the second number the first
      * cannot be judged, which is how 98.1% NTCP2 was nearly read as proof.
@@ -272,7 +272,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * The bias both sides share cancels in the ratio. The transport style is read
+     * <p>The bias both sides share cancels in the ratio. The transport style is read
      * from the peer's first published address, which is arbitrary for a peer
      * advertising several transports. Applying the same arbitrary rule to numerator
      * and denominator is what keeps that from compounding.
@@ -291,7 +291,7 @@ public class TunnelPoolZombieTransportTest {
     private static final long T = 1_000_000L;
 
     /**
-     * The stamp is taken before the grace is asked about, so a first sighting
+     * <p>The stamp is taken before the grace is asked about, so a first sighting
      * arrives as "missing since now" and the tunnel still counts. Excluding on the
      * first pass that sees the gap is what made a pool start 92 replacement builds
      * in 67 minutes while its tunnels stayed GOOD.
@@ -301,7 +301,7 @@ public class TunnelPoolZombieTransportTest {
         assertTrue(TunnelPool.inLostSessionGrace(T, T, TunnelPool.LOST_SESSION_GRACE_MS));
     }
 
-    /** The grace is a half-open window: it holds up to the boundary and not at it. */
+    /** <p>The grace is a half-open window: it holds up to the boundary and not at it. */
     @Test
     public void testGraceHoldsUpToTheBoundary() {
         long grace = TunnelPool.LOST_SESSION_GRACE_MS;
@@ -310,7 +310,7 @@ public class TunnelPoolZombieTransportTest {
         assertFalse(TunnelPool.inLostSessionGrace(T, T + grace + 1, grace));
     }
 
-    /** A grace of zero turns the tolerance off and restores excluding at once. */
+    /** <p>A grace of zero turns the tolerance off and restores excluding at once. */
     @Test
     public void testZeroGraceExcludesImmediately() {
         assertFalse(TunnelPool.inLostSessionGrace(T, T, 0));
@@ -318,7 +318,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * An unstamped loss cannot be aged, so it is treated as just seen rather than
+     * <p>An unstamped loss cannot be aged, so it is treated as just seen rather than
      * guessed at - the same conservative reading stampLostSession() takes.
      */
     @Test
@@ -328,7 +328,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * The window has to outlast a transport reconnect. SSU2 establishment completes
+     * <p>The window has to outlast a transport reconnect. SSU2 establishment completes
      * in a couple of round trips and NTCP2 in one, both under 5s on a working path,
      * and the pool's own retry loop runs every few seconds - so a window shorter
      * than that would still exclude on the pass that follows the close.
@@ -342,7 +342,7 @@ public class TunnelPoolZombieTransportTest {
     }
 
     /**
-     * The grace is a tolerance on the health counts, not a decision to keep a dead
+     * <p>The grace is a tolerance on the health counts, not a decision to keep a dead
      * tunnel: the pool still retires the tunnel outright, much later. A grace close
      * to the retirement hysteresis would leave the pool counting a tunnel it is
      * about to drop.

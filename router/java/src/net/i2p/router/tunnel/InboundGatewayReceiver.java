@@ -8,24 +8,24 @@ import net.i2p.router.OutNetMessage;
 import net.i2p.router.RouterContext;
 
 /**
- * Handle messages at the IBGW.
+ * <p>Handle messages at the IBGW.
  * Not used for zero-hop IBGWs.
  */
 class InboundGatewayReceiver implements TunnelGateway.Receiver {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The hop config of this gateway. */
+    /** <p>The hop config of this gateway. */
     private final HopConfig _config;
-    /** The router info of the next hop. */
+    /** <p>The router info of the next hop. */
     private RouterInfo _target;
 
-    /** Most time spent looking up the target. */
+    /** <p>Most time spent looking up the target. */
     private static final long MAX_LOOKUP_TIME = 15*1000L;
-    /** The priority of the participating messages. */
+    /** <p>The priority of the participating messages. */
     private static final int PRIORITY = OutNetMessage.PRIORITY_PARTICIPATING;
 
     /**
-     * Binds the router context and hop configuration.
+     * <p>Binds the router context and hop configuration.
      *
      * @param ctx the router context
      * @param cfg the hop configuration
@@ -37,7 +37,7 @@ class InboundGatewayReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * Queue the encrypted data for delivery to the next hop.
+     * <p>Queue the encrypted data for delivery to the next hop.
      *
      * @param encrypted the I2P message received on the inbound tunnel
      * @return the message unique ID
@@ -47,7 +47,7 @@ class InboundGatewayReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * Queue the encrypted data for delivery, with the netDb lookup already done.
+     * <p>Queue the encrypted data for delivery, with the netDb lookup already done.
      *
      * @param encrypted the I2P message received on the inbound tunnel
      * @param alreadySearched true if the caller has already looked the next hop up in
@@ -86,7 +86,7 @@ class InboundGatewayReceiver implements TunnelGateway.Receiver {
     }
 
     /**
-     * The next hop.
+     * <p>The next hop.
      * @return non-null
      * @since 0.9.3
      */
@@ -95,13 +95,13 @@ class InboundGatewayReceiver implements TunnelGateway.Receiver {
         return _config.getSendTo();
     }
 
-    /** Job receiving one message for the next hop. */
+    /** <p>Job receiving one message for the next hop. */
     private class ReceiveJob extends JobImpl {
-        /** The encrypted message data. */
+        /** <p>The encrypted message data. */
         private final byte[] _encrypted;
 
         /**
-         * Holds the encrypted gateway message so it can be handed to the
+         * <p>Holds the encrypted gateway message so it can be handed to the
          * receiver once the job queue reaches it.
          *
          * @param ctx the router context
@@ -113,7 +113,7 @@ class InboundGatewayReceiver implements TunnelGateway.Receiver {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the name this job is listed under in the job queue and the logs,
          *         "Lookup IBGW First Hop"
@@ -121,7 +121,7 @@ class InboundGatewayReceiver implements TunnelGateway.Receiver {
         public String getName() { return "Lookup IBGW First Hop"; }
 
         /**
-         * Continue the router info lookup for the next hop.
+         * <p>Continue the router info lookup for the next hop.
          */
         public void runJob() {
             receiveEncrypted(_encrypted, true);

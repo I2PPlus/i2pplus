@@ -12,7 +12,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * CoDel (Controlled Delay) implementation of Active Queue Management.
+ * <p>CoDel (Controlled Delay) implementation of Active Queue Management.
  * <p>
  * Implements the CoDel algorithm from RFC 8289 for managing queue
  * congestion and controlling latency through packet dropping.
@@ -34,43 +34,43 @@ import net.i2p.util.SystemVersion;
  */
 public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<E> {
 
-    /** Fixed id, the format is never serialized across versions. */
+    /** <p>Fixed id, the format is never serialized across versions. */
     private static final long serialVersionUID = 1L;
-    /** Supplies the clock and the statistics. */
+    /** <p>Supplies the clock and the statistics. */
     private final transient I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final transient Log _log;
-    /** Queue name. */
+    /** <p>Queue name. */
     private final String _name;
-    /** Maximum queue capacity. */
+    /** <p>Maximum queue capacity. */
     private final int _capacity;
 
     /**
-     * Time when we'll declare we're above target (0 if below). One of four
+     * <p>Time when we'll declare we're above target (0 if below). One of four
      * CoDel state variables below, all locked by this.
      */
     private long _first_above_time;
-    /** Time to drop next packet. */
+    /** <p>Time to drop next packet. */
     private long _drop_next;
-    /** Packets dropped since going into drop state. */
+    /** <p>Packets dropped since going into drop state. */
     private int _count;
-    /** True if in drop state. */
+    /** <p>True if in drop state. */
     private boolean _dropping;
 
-    /** Per-request global for ease of use, locked by this. */
+    /** <p>Per-request global for ease of use, locked by this. */
     private long _now;
 
-    /** Unique ID generator for instances. */
+    /** <p>Unique ID generator for instances. */
     private static final AtomicLong __id = new AtomicLong();
-    /** Instance ID. */
+    /** <p>Instance ID. */
     private final long _id;
 
 
-    /** Active instances for dynamic tuning — weak refs prevent leak when tunnels expire. */
+    /** <p>Active instances for dynamic tuning — weak refs prevent leak when tunnels expire. */
     private static final CopyOnWriteArrayList<WeakReference<CoDelBlockingQueue>> INSTANCES = new CopyOnWriteArrayList<>();
 
     /**
-     * Remove this instance from the tuning list.
+     * <p>Remove this instance from the tuning list.
      * Called when the owning tunnel/queue is no longer active.
      *
      * @since 0.9.70+
@@ -80,7 +80,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Remove cleared (GC'd) weak references from the list.
+     * <p>Remove cleared (GC'd) weak references from the list.
      *
      * @since 0.9.70+
      */
@@ -89,7 +89,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Update target on all active CoDelBlockingQueue instances.
+     * <p>Update target on all active CoDelBlockingQueue instances.
      *
      * @param target the new target delay in ms
      * @since 0.9.70+
@@ -103,7 +103,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Update interval on all active CoDelBlockingQueue instances.
+     * <p>Update interval on all active CoDelBlockingQueue instances.
      *
      * @param interval the new interval in ms
      * @since 0.9.70+
@@ -117,41 +117,41 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Property overriding the CoDel target delay in ms.
+     * <p>Property overriding the CoDel target delay in ms.
      */
     public static final String PROP_CODEL_TARGET = "router.codelTarget";
     /**
-     * Property overriding the interval in ms between CoDel drop decisions.
+     * <p>Property overriding the interval in ms between CoDel drop decisions.
      */
     public static final String PROP_CODEL_INTERVAL = "router.codelInterval";
 
     /**
-     * Quote:
+     * <p>Quote:
      * Below a target of 5 ms, utilization suffers for some conditions and traffic loads;
      * above 5 ms there is very little or no improvement in utilization.
      * <p>
      * I2P: Lowered to 5ms for reduced latency in high-performance scenarios.
      */
     private static final int DEFAULT_CODEL_TARGET = 5;
-    /** CoDel target delay in ms. */
+    /** <p>CoDel target delay in ms. */
     private volatile long _target;
 
     /**
-     * Quote:
+     * <p>Quote:
      * A setting of 100 ms works well across a range of RTTs from 10 ms to 1 second
      * <p>
      * I2P: Lowered to 50ms for faster reaction to congestion.
      */
     private static final int DEFAULT_CODEL_INTERVAL = 50;
-    /** CoDel interval in ms. */
+    /** <p>CoDel interval in ms. */
     private volatile long _interval;
-    /** RateStat name for message delay. */
+    /** <p>RateStat name for message delay. */
     private final String STAT_DELAY;
-    /** How long an item may sit before the queue counts as backlogged, in ms. */
+    /** <p>How long an item may sit before the queue counts as backlogged, in ms. */
     private static final long BACKLOG_TIME = SystemVersion.isSlow() ? 1000 : 500;
 
     /**
-     * Queue with default CoDel target and interval from properties.
+     * <p>Queue with default CoDel target and interval from properties.
      *
      * @param ctx the I2P application context
      * @param name name for this queue instance
@@ -163,7 +163,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Queue with explicit CoDel target and interval.
+     * <p>Queue with explicit CoDel target and interval.
      *
      * @param ctx the I2P application context
      * @param name the label identifying this queue in log messages
@@ -187,7 +187,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * The CoDel target queuing delay, the delay considered acceptable before
+     * <p>The CoDel target queuing delay, the delay considered acceptable before
      * the queue is judged congested.
      *
      * @return the target delay in ms
@@ -196,7 +196,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     public long getTarget() { return _target; }
 
     /**
-     * Current CoDel target delay in ms.
+     * <p>Current CoDel target delay in ms.
      *
      * @param target the new target delay in ms
      * @since 0.9.70+
@@ -204,7 +204,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     public void setTarget(long target) { _target = target; }
 
     /**
-     * The CoDel measuring interval, the sliding window over which the minimum
+     * <p>The CoDel measuring interval, the sliding window over which the minimum
      * queuing delay is observed.
      *
      * @return the interval in ms
@@ -213,7 +213,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     public long getInterval() { return _interval; }
 
     /**
-     * Current CoDel interval in ms.
+     * <p>Current CoDel interval in ms.
      *
      * @param interval the new interval in ms
      * @since 0.9.70+
@@ -221,7 +221,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     public void setInterval(long interval) { _interval = interval; }
 
     /**
-     * Add an element, recording the enqueue time.
+     * <p>Add an element, recording the enqueue time.
      */
     @Override
     public boolean add(E o) {
@@ -230,7 +230,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Offer an element, recording the enqueue time.
+     * <p>Offer an element, recording the enqueue time.
      */
     @Override
     public boolean offer(E o) {
@@ -239,7 +239,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Offer an element, recording the enqueue time.
+     * <p>Offer an element, recording the enqueue time.
      */
     @Override
     public boolean offer(E o, long timeout, TimeUnit unit) throws InterruptedException {
@@ -248,7 +248,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Put an element, recording the enqueue time.
+     * <p>Put an element, recording the enqueue time.
      */
     @Override
     public void put(E o) throws InterruptedException {
@@ -257,7 +257,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Clear the queue and reset CoDel state.
+     * <p>Clear the queue and reset CoDel state.
      */
     @Override
     public void clear() {
@@ -271,7 +271,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Take the next element, applying CoDel drops as needed.
+     * <p>Take the next element, applying CoDel drops as needed.
      */
     @Override
     public E take() throws InterruptedException {
@@ -283,7 +283,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Poll the next element, applying CoDel drops as needed.
+     * <p>Poll the next element, applying CoDel drops as needed.
      */
     @Override
     public E poll() {
@@ -292,7 +292,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Updates stats and possibly drops while draining.
+     * <p>Updates stats and possibly drops while draining.
      * May exit early if a CoDel drop occurs ({@link #poll()} returns null for a dropped item).
      */
     @Override
@@ -307,7 +307,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Updates stats and possibly drops while draining.
+     * <p>Updates stats and possibly drops while draining.
      * May exit early if a CoDel drop occurs (poll() returns null for a dropped item).
      */
     @Override
@@ -322,7 +322,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Drains all, without updating stats or dropping.
+     * <p>Drains all, without updating stats or dropping.
      *
      * @param c the collection to drain into
      * @return the number of elements drained
@@ -332,7 +332,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Has the head of the queue been waiting too long,
+     * <p>Has the head of the queue been waiting too long,
      * or is the queue almost full?
      *
      * @return true if the queue is backlogged
@@ -347,7 +347,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Caller must synch on this.
+     * <p>Caller must synch on this.
      *
      * @param entry may be null
      * @return true if the sojourn time has been above target long enough to drop
@@ -381,7 +381,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Dequeue the next element, applying CoDel drops as needed.
+     * <p>Dequeue the next element, applying CoDel drops as needed.
      *
      * @return if null, call again
      * @throws InterruptedException if the calling thread is interrupted while waiting
@@ -391,11 +391,11 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
         return codel(rv);
     }
 
-    /** Most items dropped in one control-law call. */
+    /** <p>Most items dropped in one control-law call. */
     private static final int MAX_DROPS_PER_CALL = 8;
 
     /**
-     * Apply CoDel control to the given entry, dropping if needed.
+     * <p>Apply CoDel control to the given entry, dropping if needed.
      *
      * @param rv may be null
      * @return rv or a subequent entry or null if dropped
@@ -466,7 +466,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Discards a backlogged item and logs it.
+     * <p>Discards a backlogged item and logs it.
      *
      * @param entry the item to drop
      */
@@ -482,7 +482,7 @@ public class CoDelBlockingQueue<E extends CDQEntry> extends LinkedBlockingQueue<
     }
 
     /**
-     * Caller must synch on this.
+     * <p>Caller must synch on this.
      *
      * @param t the current time in ms, the base for the next drop time
      */

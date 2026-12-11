@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * How an SSU2 header renders when a record quotes it.
+ * <p>How an SSU2 header renders when a record quotes it.
  *
  * <p>The dump written before this one separated its fields with semicolons,
  * wrapped the packet number in square brackets - the one form the console log
@@ -21,13 +21,13 @@ import org.junit.Test;
 public class SSU2HeaderLineTest {
 
     /**
-     * Runs the cases. A header is a byte array with a length, so each case builds
+     * <p>Runs the cases. A header is a byte array with a length, so each case builds
      * one directly and needs no transport, peer or router.
      */
     public SSU2HeaderLineTest() {
     }
 
-    /** A long header with every field set to a recognisable value. */
+    /** <p>A long header with every field set to a recognisable value. */
     private static SSU2Header.Header longHeader(int type) {
         SSU2Header.Header h = new SSU2Header.Header(SSU2Util.LONG_HEADER_SIZE);
         writeLong(h.data, 0, 1234567890L);                       // destination conn id
@@ -38,7 +38,7 @@ public class SSU2HeaderLineTest {
         return h;
     }
 
-    /** A handshake header: a long header plus the 32-byte ephemeral key. */
+    /** <p>A handshake header: a long header plus the 32-byte ephemeral key. */
     private static SSU2Header.Header handshakeHeader(int type) {
         SSU2Header.Header h = new SSU2Header.Header(SSU2Util.SESSION_HEADER_SIZE);
         writeLong(h.data, 0, 1234567890L);
@@ -52,7 +52,7 @@ public class SSU2HeaderLineTest {
         return h;
     }
 
-    /** A short header with the flags field set. */
+    /** <p>A short header with the flags field set. */
     private static SSU2Header.Header shortHeader(int flags) {
         SSU2Header.Header h = new SSU2Header.Header(SSU2Util.SHORT_HEADER_SIZE);
         writeLong(h.data, 0, 55L);
@@ -61,7 +61,7 @@ public class SSU2HeaderLineTest {
         return h;
     }
 
-    /** Writes a long big-endian into the header bytes. */
+    /** <p>Writes a long big-endian into the header bytes. */
     private static void writeLong(byte[] data, int off, long value) {
         for (int i = 7; i >= 0; i--) {
             data[off + i] = (byte) (value & 0xff);
@@ -69,7 +69,7 @@ public class SSU2HeaderLineTest {
         }
     }
 
-    /** Writes a four-byte field big-endian, the packet number's width. */
+    /** <p>Writes a four-byte field big-endian, the packet number's width. */
     private static void writeInt(byte[] data, int off, long value) {
         for (int i = 3; i >= 0; i--) {
             data[off + i] = (byte) (value & 0xff);
@@ -78,7 +78,7 @@ public class SSU2HeaderLineTest {
     }
 
     /**
-     * The fields are separated by the house marker, not semicolons, and the
+     * <p>The fields are separated by the house marker, not semicolons, and the
      * packet number carries no brackets - the console log viewer parses any
      * bracketed value as a hash.
      */
@@ -93,7 +93,7 @@ public class SSU2HeaderLineTest {
     }
 
     /**
-     * The type is named in words with its number beside it for grepping - the old
+     * <p>The type is named in words with its number beside it for grepping - the old
      * dump printed "Type: 0" and left the reader to look up what 0 is.
      */
     @Test
@@ -105,7 +105,7 @@ public class SSU2HeaderLineTest {
     }
 
     /**
-     * A type byte that this router does not define says so - a header read out of
+     * <p>A type byte that this router does not define says so - a header read out of
      * a trial decryption is not authenticated, so the value may be keystream.
      */
     @Test
@@ -115,7 +115,7 @@ public class SSU2HeaderLineTest {
     }
 
     /**
-     * The ephemeral key is a fingerprint, not the whole 44-character key: eight
+     * <p>The ephemeral key is a fingerprint, not the whole 44-character key: eight
      * characters of its Base 64, unbracketed, the form every other key in a log
      * line uses.
      */
@@ -133,7 +133,7 @@ public class SSU2HeaderLineTest {
     }
 
     /**
-     * A short header has no type byte of its own - the field is the flags
+     * <p>A short header has no type byte of its own - the field is the flags
      * bitfield - so it is printed as a hex value, and the dump says which form it
      * is.
      */
@@ -146,7 +146,7 @@ public class SSU2HeaderLineTest {
     }
 
     /**
-     * The three header forms name themselves, so a reader can tell which fields
+     * <p>The three header forms name themselves, so a reader can tell which fields
      * were present in the packet.
      */
     @Test
@@ -157,7 +157,7 @@ public class SSU2HeaderLineTest {
     }
 
     /**
-     * Every emitted line fits the log budget, with the widest values the fields
+     * <p>Every emitted line fits the log budget, with the widest values the fields
      * carry, and the dump never ends a line on a dangling separator.
      */
     @Test

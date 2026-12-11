@@ -18,7 +18,7 @@ import net.i2p.data.Payload;
 import net.i2p.data.PayloadTest;
 
 /**
- * Test harness for loading / storing SendMessageExpiresMessage objects.
+ * <p>Test harness for loading / storing SendMessageExpiresMessage objects.
  *
  */
 public class SendMessageExpiresMessageTest extends I2CPTstBase {

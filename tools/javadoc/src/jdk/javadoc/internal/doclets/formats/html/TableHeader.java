@@ -37,7 +37,7 @@ import jdk.javadoc.internal.html.HtmlStyle;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * A row of header cells for an HTML table.
+ * <p>A row of header cells for an HTML table.
  *
  * The header contains a list of {@code <th>} cells, providing the column headers.
  * The attribute {@code scope="col"} is automatically added to each header cell.
@@ -46,17 +46,17 @@ import jdk.javadoc.internal.html.HtmlTree;
 public class TableHeader extends Content {
 
     /**
-     * The content to be put in each of the {@code <th>} cells in the header row.
+     * <p>The content to be put in each of the {@code <th>} cells in the header row.
      */
     private final List<Content> cellContents;
     /**
-     * The style class names for each of the {@code <th>} cells in the header row.
+     * <p>The style class names for each of the {@code <th>} cells in the header row.
      * If not set, default style names will be used.
      */
     private List<HtmlStyle> styles;
 
     /**
-     * Creates a header row, with localized content for each cell.
+     * <p>Creates a header row, with localized content for each cell.
      * Resources keys will be converted to content using {@link Contents#getContent(String)}.
      * @param contents a factory to get the content for each header cell.
      * @param colHeaderKeys the resource keys for the content in each cell.
@@ -68,7 +68,7 @@ public class TableHeader extends Content {
     }
 
     /**
-     * Creates a header row, with specified content for each cell.
+     * <p>Creates a header row, with specified content for each cell.
      * @param headerCellContents a content object for each header cell
      */
     public TableHeader(Content... headerCellContents) {
@@ -76,7 +76,7 @@ public class TableHeader extends Content {
     }
 
     /**
-     * Creates a header row, with specified content for each cell.
+     * <p>Creates a header row, with specified content for each cell.
      * @param headerCellContents a content object for each header cell
      */
     public TableHeader(List<Content> headerCellContents) {
@@ -84,7 +84,7 @@ public class TableHeader extends Content {
     }
 
     /**
-     * Set the style class names for each header cell.
+     * <p>Set the style class names for each header cell.
      * The number of names must match the number of cells given to the constructor.
      * @param styles the style class names
      * @return this object
@@ -98,7 +98,7 @@ public class TableHeader extends Content {
     }
 
     /**
-     * Set the style class names for each header cell.
+     * <p>Set the style class names for each header cell.
      * The number of names must match the number of cells given to the constructor.
      * @param styles the style class names
      * @return this object
@@ -112,7 +112,7 @@ public class TableHeader extends Content {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * @implSpec This implementation always returns {@code false}.
      *
@@ -129,7 +129,7 @@ public class TableHeader extends Content {
     }
 
     /**
-     * Converts this header to a {@link Content} object, for use in an {@link HtmlTree}.
+     * <p>Converts this header to a {@link Content} object, for use in an {@link HtmlTree}.
      * @return a Content object
      */
     private Content toContent() {

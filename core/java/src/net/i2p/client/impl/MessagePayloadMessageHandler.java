@@ -18,7 +18,7 @@ import net.i2p.data.i2cp.MessagePayloadMessage;
 import net.i2p.data.i2cp.ReceiveMessageEndMessage;
 
 /**
- * Handle I2CP MessagePayloadMessages from the router delivering the contents
+ * <p>Handle I2CP MessagePayloadMessages from the router delivering the contents
  * of a message by accepting it, decrypting the payload, adding it to the set of
  * received messages, and telling the router that it has been received correctly.
  * <p>
@@ -27,7 +27,7 @@ import net.i2p.data.i2cp.ReceiveMessageEndMessage;
  */
 class MessagePayloadMessageHandler extends HandlerImpl {
     /**
-     * Create the handler for I2CP message payload messages.
+     * <p>Create the handler for I2CP message payload messages.
      *
      * @param context the application context, whose log manager supplies the handler logger
      */
@@ -36,7 +36,7 @@ class MessagePayloadMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Handle an incoming I2CP message.
+     * <p>Handle an incoming I2CP message.
      *
      * @param message the incoming I2CP message, expected to be a MessagePayloadMessage
      * @param session the session the payload belongs to, which collects the message
@@ -83,7 +83,7 @@ class MessagePayloadMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Decrypt the payload
+     * <p>Decrypt the payload
      * <p>
      * We don't really decrypt (no more end-to-end crypto)
      * If we do, we need to use the correct key manager in the decrypt() call below.

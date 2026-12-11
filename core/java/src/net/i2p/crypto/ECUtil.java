@@ -8,7 +8,7 @@ import java.security.spec.ECPoint;
 import java.security.spec.EllipticCurve;
 
 /**
- * Elliptic curve utility functions for cryptographic operations.
+ * <p>Elliptic curve utility functions for cryptographic operations.
  * <p>
  * This class provides essential mathematical operations for elliptic curve cryptography
  * used throughout I2P, including scalar multiplication, point operations,
@@ -27,18 +27,18 @@ import java.security.spec.EllipticCurve;
 final class ECUtil {
 
     /**
-     * Constructor. Every operation below is a static function of its curve
+     * <p>Constructor. Every operation below is a static function of its curve
      * arguments, so an instance holds nothing.
      */
     ECUtil() {}
 
-    /** The constant 2. */
+    /** <p>The constant 2. */
     private static final BigInteger TWO = new BigInteger("2");
-    /** The constant 3. */
+    /** <p>The constant 3. */
     private static final BigInteger THREE = new BigInteger("3");
 
     /**
-     * Scalar multiplication on the curve.
+     * <p>Scalar multiplication on the curve.
      * <p>
      * Deprecated: this is a textbook affine double-and-add with a
      * variable-time modular inverse per bit, so it leaks a secret scalar
@@ -74,7 +74,7 @@ final class ECUtil {
     }
 
     /**
-     * Adds two points on a curve.
+     * <p>Adds two points on a curve.
      *
      * @param r the first point
      * @param s the second point
@@ -97,7 +97,7 @@ final class ECUtil {
     }
 
     /**
-     * Doubles a point on a curve.
+     * <p>Doubles a point on a curve.
      *
      * @param r the point to double
      * @param curve the curve it lies on
@@ -117,7 +117,7 @@ final class ECUtil {
     }
 
     /**
-     * P-192 test only.
+     * <p>P-192 test only.
      * See {@link net.i2p.crypto.KeyGenerator#main} for a test of all supported curves.
      */
 

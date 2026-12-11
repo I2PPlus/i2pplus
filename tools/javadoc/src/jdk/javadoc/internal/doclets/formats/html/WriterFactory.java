@@ -37,6 +37,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.DocPath;
 import jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable;
 
 /**
+ * <p>
  * The factory that returns HTML writers, to be used to generate pages in the overall API documentation.
  */
 public class WriterFactory {
@@ -48,83 +49,84 @@ public class WriterFactory {
     }
 
     /**
-     * {@return a new writer for the page for a package}
+     * <p>{@return a new writer for the page for a package}
      */
     public HtmlDocletWriter newPackageWriter(PackageElement packageElement) {
         return new PackageWriter(configuration, packageElement);
     }
 
     /**
-     * {@return a new writer for the "package index" page}
+     * <p>{@return a new writer for the "package index" page}
      */
     public HtmlDocletWriter newPackageIndexWriter() {
         return new PackageIndexWriter(configuration);
     }
 
     /**
-     * {@return a new writer for the "package use" page for a package}
+     * <p>{@return a new writer for the "package use" page for a package}
      */
     public HtmlDocletWriter newPackageUseWriter(PackageElement packageElement, ClassUseMapper mapper) {
         return new PackageUseWriter(configuration, mapper, packageElement);
     }
 
     /**
-     * {@return a new writer for the page for a class or other type element}
+     * <p>{@return a new writer for the page for a class or other type element}
      */
     public HtmlDocletWriter newClassWriter(TypeElement typeElement, ClassTree classTree) {
         return new ClassWriter(configuration, typeElement, classTree);
     }
 
     /**
-     * {@return a new writer for the "class use" page for a class or other type element}
+     * <p>{@return a new writer for the "class use" page for a class or other type element}
      */
     public HtmlDocletWriter newClassUseWriter(TypeElement typeElement, ClassUseMapper mapper) {
         return new ClassUseWriter(configuration, mapper, typeElement);
     }
 
     /**
-     * {@return a new writer for the list of "all classes"}
+     * <p>{@return a new writer for the list of "all classes"}
      */
     public HtmlDocletWriter newAllClassesIndexWriter() {
         return new AllClassesIndexWriter(configuration);
     }
 
     /**
-     * {@return a new writer for the list of "all packages"}
+     * <p>{@return a new writer for the list of "all packages"}
      */
     public HtmlDocletWriter newAllPackagesIndexWriter() {
         return new AllPackagesIndexWriter(configuration);
     }
 
     /**
-     * {@return a new writer for the "constants summary" page}
+     * <p>{@return a new writer for the "constants summary" page}
      */
     public HtmlDocletWriter newConstantsSummaryWriter() {
         return new ConstantsSummaryWriter(configuration);
     }
 
     /**
-     * {@return a new writer for a "doc-file" page}
+     * <p>{@return a new writer for a "doc-file" page}
      */
     public HtmlDocletWriter newDocFileWriter(DocPath path, DocFileElement dfElement) {
         return new DocFilesHandler.DocFileWriter(configuration, path, dfElement);
     }
 
     /**
-     * {@return a new writer for the "search" page}
+     * <p>{@return a new writer for the "search" page}
      */
     public HtmlDocletWriter newSearchWriter() {
         return new SearchWriter(configuration);
     }
 
     /**
-     * {@return a new writer for the sidebar type tree index}
+     * <p>{@return a new writer for the sidebar type tree index}
      */
     public TreeIndexWriter newTreeIndexWriter() {
         return new TreeIndexWriter(configuration);
     }
 
     /**
+     * <p>
      * {@return a new writer for the page giving the serialized forms of classes and other type elements}
      */
     public HtmlDocletWriter newSerializedFormWriter() {
@@ -132,6 +134,7 @@ public class WriterFactory {
     }
 
     /**
+     * <p>
      * {@return a new writer for the page showing the hierarchy of classes and their superclasses}
      */
     public HtmlDocletWriter newTreeWriter(ClassTree classTree) {
@@ -139,7 +142,7 @@ public class WriterFactory {
     }
 
     /**
-     * Returns a new member writer for the members of a given class and given kind.
+     * <p>Returns a new member writer for the members of a given class and given kind.
      *
      * @param classWriter the writer for the enclosing class
      * @param kind the kind
@@ -162,7 +165,7 @@ public class WriterFactory {
     }
 
     /**
-     * {@return a new {@link DocFilesHandler}}
+     * <p>{@return a new {@link DocFilesHandler}}
      */
     public DocFilesHandler newDocFilesHandler(Element element) {
         return new DocFilesHandler(configuration, element);

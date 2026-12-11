@@ -14,18 +14,18 @@ import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 
 /**
- * Simple wrapper for a SSLServerSocket.
+ * <p>Simple wrapper for a SSLServerSocket.
  * Cannot be used for asynch ops.
  *
  * @since 0.9.24
  */
 class SSLServerSocketChannel extends ServerSocketChannel {
 
-    /** The SSL server socket wrapped as a channel. */
+    /** <p>The SSL server socket wrapped as a channel. */
     private final SSLServerSocket _socket;
 
     /**
-     * Create a new SSLServerSocketChannel wrapping the given SSL server socket.
+     * <p>Create a new SSLServerSocketChannel wrapping the given SSL server socket.
      *
      * @param socket the SSL server socket to wrap
      */
@@ -37,7 +37,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     //// ServerSocketChannel abstract methods
 
     /**
-     * Accept a new SSL connection and wrap it in an SSLSocketChannel.
+     * <p>Accept a new SSL connection and wrap it in an SSLSocketChannel.
      *
      * @return a new SSLSocketChannel for the accepted connection
      * @throws IOException if an I/O error occurs
@@ -47,7 +47,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     }
 
     /**
-     * Return the underlying SSL server socket.
+     * <p>Return the underlying SSL server socket.
      *
      * @return the wrapped SSLServerSocket
      */
@@ -56,7 +56,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     }
 
     /**
-     * Bind is not supported by this wrapper.
+     * <p>Bind is not supported by this wrapper.
      *
      * @param local the socket address to bind to (ignored)
      * @param backlog the backlog length (ignored)
@@ -69,7 +69,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     }
 
     /**
-     * Set a socket option. This is a no-op for this wrapper.
+     * <p>Set a socket option. This is a no-op for this wrapper.
      *
      * @param name the socket option name (ignored)
      * @param value the socket option value (ignored)
@@ -83,7 +83,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     //// AbstractSelectableChannel abstract methods
 
     /**
-     * Close the underlying SSL server socket.
+     * <p>Close the underlying SSL server socket.
      *
      * @throws IOException if an I/O error occurs while closing
      */
@@ -92,7 +92,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     }
 
     /**
-     * Configure the blocking mode. Only blocking mode is supported.
+     * <p>Configure the blocking mode. Only blocking mode is supported.
      *
      * @param block true for blocking mode (accepted), false throws
      * @throws IOException if an I/O error occurs
@@ -106,7 +106,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     //// NetworkChannel interface methods
 
     /**
-     * Get the local socket address of the underlying server socket.
+     * <p>Get the local socket address of the underlying server socket.
      *
      * @return the local socket address, or null if not bound
      */
@@ -115,7 +115,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     }
 
     /**
-     * Get the value of a socket option. Not supported, always returns null.
+     * <p>Get the value of a socket option. Not supported, always returns null.
      *
      * @param name the socket option name (ignored)
      * @param <T> the type of the socket option value
@@ -126,7 +126,7 @@ class SSLServerSocketChannel extends ServerSocketChannel {
     }
 
     /**
-     * Get the set of supported socket options. Returns an empty set.
+     * <p>Get the set of supported socket options. Returns an empty set.
      *
      * @return an empty set of supported socket options
      */

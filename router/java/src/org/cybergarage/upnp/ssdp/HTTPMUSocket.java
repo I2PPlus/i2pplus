@@ -17,7 +17,7 @@ import org.cybergarage.upnp.UPnP;
 import org.cybergarage.util.Debug;
 
 /**
- * Multicast UDP socket implementation for SSDP communication.
+ * <p>Multicast UDP socket implementation for SSDP communication.
  *
  * <p>This class provides multicast socket functionality specifically designed for SSDP operations
  * in UPnP networks. It handles both sending and receiving multicast UDP packets for device
@@ -44,12 +44,12 @@ public class HTTPMUSocket {
     ////////////////////////////////////////////////
 
     private InetSocketAddress ssdpMultiGroup = null;
-    /** The multicast socket used for SSDP. */
+    /** <p>The multicast socket used for SSDP. */
     private MulticastSocket ssdpMultiSock = null;
-    /** Interface the multicast socket is bound to. */
+    /** <p>Interface the multicast socket is bound to. */
     private NetworkInterface ssdpMultiIf = null;
 
-    /** I2P */
+    /** <p>I2P */
     private InetAddress _bindAddress;
 
     ////////////////////////////////////////////////
@@ -59,7 +59,7 @@ public class HTTPMUSocket {
     public HTTPMUSocket() {}
 
     /**
-     * Create a new HTTPMU socket and open it.
+     * <p>Create a new HTTPMU socket and open it.
      *
      * @param addr the multicast address
      * @param port the multicast port
@@ -78,7 +78,7 @@ public class HTTPMUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Get the local address.
+     * <p>Get the local address.
      *
      * @return the local address string
      */
@@ -88,7 +88,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Get the destination port for multicast packet.
+     * <p>Get the destination port for multicast packet.
      *
      * @return the multicast port
      */
@@ -97,7 +97,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Get the source port for multicast packet.
+     * <p>Get the source port for multicast packet.
      *
      * @return the local port
      */
@@ -106,7 +106,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Get the opened multicast socket.
+     * <p>Get the opened multicast socket.
      *
      * @return the {@link MulticastSocket}
      */
@@ -119,7 +119,7 @@ public class HTTPMUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Get the multicast inet address.
+     * <p>Get the multicast inet address.
      *
      * @return the multicast address
      */
@@ -128,7 +128,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Get the multicast address string.
+     * <p>Get the multicast address string.
      *
      * @return the multicast address
      */
@@ -137,7 +137,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Open a multicast socket and join the given group.
+     * <p>Open a multicast socket and join the given group.
      *
      * @param addr {@link String} rappresenting the multicast hostname to join into.
      * @param port int rappresenting the port to be use poth as source and destination
@@ -165,7 +165,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Open a multicast socket with the given string address.
+     * <p>Open a multicast socket with the given string address.
      *
      * @param addr the multicast address
      * @param port the multicast port to join
@@ -182,7 +182,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Close the multicast socket and leave the group.
+     * <p>Close the multicast socket and leave the group.
      *
      * @return true if successful
      */
@@ -210,7 +210,7 @@ public class HTTPMUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Send a multicast message.
+     * <p>Send a multicast message.
      *
      * @param msg the message to send
      * @param bindAddr the bind address
@@ -242,7 +242,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Send a multicast message using default bind settings.
+     * <p>Send a multicast message using default bind settings.
      *
      * @param msg the message to send
      * @return true if successful
@@ -256,7 +256,7 @@ public class HTTPMUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Post an HTTP request as a multicast message.
+     * <p>Post an HTTP request as a multicast message.
      *
      * @param req the HTTP request
      * @param bindAddr the bind address
@@ -268,7 +268,7 @@ public class HTTPMUSocket {
     }
 
     /**
-     * Post an HTTP request using default bind settings.
+     * <p>Post an HTTP request using default bind settings.
      *
      * @param req the HTTP request
      * @return true if successful
@@ -282,7 +282,7 @@ public class HTTPMUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Receive a multicast packet.
+     * <p>Receive a multicast packet.
      *
      * @return the received packet
      * @throws IOException if an I/O error occurs
@@ -301,7 +301,7 @@ public class HTTPMUSocket {
         return recvPacket;
     }
 
-    /** I2P */
+    /** <p>I2P */
     @Override
     public String toString() {
         return getLocalAddress();

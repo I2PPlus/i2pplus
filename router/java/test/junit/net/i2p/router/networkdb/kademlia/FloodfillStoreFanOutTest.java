@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * How many floodfills one of our own LeaseSets is placed on, and whether
+ * <p>How many floodfills one of our own LeaseSets is placed on, and whether
  * participant selection actually delivers that many distinct peers.
  * <p>
  * A store lands on the floodfills nearest our destination key as we see them,
@@ -31,7 +31,7 @@ import org.junit.Test;
 public class FloodfillStoreFanOutTest {
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -48,7 +48,7 @@ public class FloodfillStoreFanOutTest {
     }
 
     /**
-     * Every LeaseSet form we host is placed on the full band. An encrypted or
+     * <p>Every LeaseSet form we host is placed on the full band. An encrypted or
      * meta LS2 is the same problem in a different wrapper: a floodfill holding
      * the old copy keeps serving it.
      */
@@ -62,7 +62,7 @@ public class FloodfillStoreFanOutTest {
     }
 
     /**
-     * Anything else keeps the pair. A store of somebody else's LeaseSet, found
+     * <p>Anything else keeps the pair. A store of somebody else's LeaseSet, found
      * on a search, is placed on behalf of a stranger and dominates the store
      * load - 9.1 LeaseSet stores a minute against 3.4 publishes a minute on a
      * live router - and our own RouterInfo is flooded rather than placed.
@@ -77,7 +77,7 @@ public class FloodfillStoreFanOutTest {
     }
 
     /**
-     * The wider count has to survive participant selection: a store that asks
+     * <p>The wider count has to survive participant selection: a store that asks
      * for eight and is handed two places two copies and changes nothing. The
      * population here is large enough to satisfy the request, and a thin one is
      * never asked for more copies than there are peers.
@@ -98,7 +98,7 @@ public class FloodfillStoreFanOutTest {
     }
 
     /**
-     * Peers queried in the last minute are used only once the fresh ones run
+     * <p>Peers queried in the last minute are used only once the fresh ones run
      * out, so eight stores spread over eight floodfills we have not just
      * written to rather than hammering the same pair.
      */

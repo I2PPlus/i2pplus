@@ -17,7 +17,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 
 /**
- * Test harness for the date structure.
+ * <p>Test harness for the date structure.
  *
  */
 public class UnsignedIntegerTest {

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for BloomSHA1 insert and membership semantics.
+ * <p>Tests for BloomSHA1 insert and membership semantics.
  *
  * Replaces the commented-out main() in BloomSHA1, which constructed a
  * (24,11) filter and inserted 100 values but asserted nothing. The (24,11)
@@ -26,14 +26,14 @@ public class BloomSHA1Test {
         return v;
     }
 
-    /** A freshly built filter reports no members. */
+    /** <p>A freshly built filter reports no members. */
     @Test
     public void testEmpty() {
         BloomSHA1 b = new BloomSHA1();
         assertFalse(b.member(value(1)));
     }
 
-    /** An inserted value is reported as a member. */
+    /** <p>An inserted value is reported as a member. */
     @Test
     public void testInsertThenMember() {
         BloomSHA1 b = new BloomSHA1();
@@ -41,7 +41,7 @@ public class BloomSHA1Test {
         assertTrue(b.member(value(42)));
     }
 
-    /** Every one of many inserted values is found (no false negatives). */
+    /** <p>Every one of many inserted values is found (no false negatives). */
     @Test
     public void testNoFalseNegatives() {
         BloomSHA1 b = new BloomSHA1();
@@ -52,7 +52,7 @@ public class BloomSHA1Test {
             assertTrue("value " + i + " must not be a false negative", b.member(value(i)));
     }
 
-    /** Inserting the same value repeatedly is harmless. */
+    /** <p>Inserting the same value repeatedly is harmless. */
     @Test
     public void testDuplicateInsert() {
         BloomSHA1 b = new BloomSHA1();
@@ -62,7 +62,7 @@ public class BloomSHA1Test {
         assertTrue(b.member(value(7)));
     }
 
-    /** insert() honours the offset and length arguments. */
+    /** <p>insert() honours the offset and length arguments. */
     @Test
     public void testInsertWithOffset() {
         BloomSHA1 b = new BloomSHA1();
@@ -72,7 +72,7 @@ public class BloomSHA1Test {
         assertTrue(b.member(value(9)));
     }
 
-    /** member() honours the offset and length arguments. */
+    /** <p>member() honours the offset and length arguments. */
     @Test
     public void testMemberWithOffset() {
         BloomSHA1 b = new BloomSHA1();
@@ -82,7 +82,7 @@ public class BloomSHA1Test {
         assertTrue(b.member(padded, 8, 32));
     }
 
-    /** size() and capacity() reflect insertions and reset on clear(). */
+    /** <p>size() and capacity() reflect insertions and reset on clear(). */
     @Test
     public void testSizeAndCapacity() {
         BloomSHA1 b = new BloomSHA1();
@@ -95,7 +95,7 @@ public class BloomSHA1Test {
         assertEquals(0, b.size());
     }
 
-    /** clear() removes all members. */
+    /** <p>clear() removes all members. */
     @Test
     public void testClear() {
         BloomSHA1 b = new BloomSHA1();
@@ -108,7 +108,7 @@ public class BloomSHA1Test {
     }
 
     /**
-     * The FilterKey round trip: a key computed from the same bytes must
+     * <p>The FilterKey round trip: a key computed from the same bytes must
      * report a member once inserted, and the key's buffers must be returned
      * to the pool via release().
      */
@@ -127,7 +127,7 @@ public class BloomSHA1Test {
         }
     }
 
-    /** locked_insert()/locked_member() byte[] overloads agree with member(). */
+    /** <p>locked_insert()/locked_member() byte[] overloads agree with member(). */
     @Test
     public void testLockedByteOverloads() {
         BloomSHA1 b = new BloomSHA1();
@@ -138,7 +138,7 @@ public class BloomSHA1Test {
     }
 
     /**
-     * A prepared reset must clear every member and the size, and must be
+     * <p>A prepared reset must clear every member and the size, and must be
      * reusable: a second reset prepared before the first is applied is still
      * valid, which is what lets a caller pay the allocation off the lock.
      */
@@ -160,7 +160,7 @@ public class BloomSHA1Test {
         assertFalse(b.member(value(3)));
     }
 
-    /** A reset token from a differently sized filter must be rejected. */
+    /** <p>A reset token from a differently sized filter must be rejected. */
     @Test
     public void testPreparedResetWrongSizeRejected() {
         BloomSHA1 small = new BloomSHA1(12, 6);
@@ -173,7 +173,7 @@ public class BloomSHA1Test {
         }
     }
 
-    /** A null reset must be rejected rather than corrupting the filter. */
+    /** <p>A null reset must be rejected rather than corrupting the filter. */
     @Test
     public void testNullResetRejected() {
         BloomSHA1 b = new BloomSHA1();

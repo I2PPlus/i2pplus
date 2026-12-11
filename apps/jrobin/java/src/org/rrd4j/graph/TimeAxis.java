@@ -9,12 +9,13 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * <p>
  * Represents the time axis (x-axis) in RRD graphs. Handles time-based grid lines, labels, and tick
  * marks with configurable formatting. Automatically selects appropriate time intervals based on
  * graph time range and pixel density.
  */
 class TimeAxis extends Axis {
-    /** Tick spacing and labels for each time span. */
+    /** <p>Tick spacing and labels for each time span. */
     private static final TimeAxisSetting[] tickSettings = {
         new TimeAxisSetting(0, TimeUnit.SECOND, 30, TimeUnit.MINUTE, 5, TimeUnit.MINUTE, 5, 0),
         new TimeAxisSetting(2, TimeUnit.MINUTE, 1, TimeUnit.MINUTE, 5, TimeUnit.MINUTE, 5, 0),
@@ -50,23 +51,23 @@ class TimeAxis extends Axis {
                 1,
                 365 * 24 * 3600),
     };
-    /** The image being drawn. */
+    /** <p>The image being drawn. */
     private final ImageParameters im;
-    /** Where the axis is drawn. */
+    /** <p>Where the axis is drawn. */
     private final ImageWorker worker;
-    /** The graph definition being drawn. */
+    /** <p>The graph definition being drawn. */
     private final RrdGraphDef gdef;
-    /** Maps between time and pixel positions. */
+    /** <p>Maps between time and pixel positions. */
     private final Mapper mapper;
-    /** Tick setting */
+    /** <p>Tick setting */
     private TimeAxisSetting tickSetting;
-    /** Seconds each horizontal pixel covers. */
+    /** <p>Seconds each horizontal pixel covers. */
     private final double secPerPix;
-    /** Calendar used to break times into fields. */
+    /** <p>Calendar used to break times into fields. */
     private final Calendar calendar;
 
     /**
-     * Used for tests
+     * <p>Used for tests
      *
      * @param rrdGraph the graph whose image and definition set up this axis
      * @param worker the image worker painting the graph
@@ -82,7 +83,7 @@ class TimeAxis extends Axis {
     }
 
     /**
-     * Sets up this axis from an in-progress generator, reusing the image parameters,
+     * <p>Sets up this axis from an in-progress generator, reusing the image parameters,
      * worker, graph definition and mapper the generator has already built.
      *
      * @param generator the graph generator that is painting the graph this axis belongs to
@@ -97,7 +98,7 @@ class TimeAxis extends Axis {
         this.calendar.setFirstDayOfWeek(gdef.firstDayOfWeek);
     }
     /**
-     * Paints ticks, grids and labels along the time axis, returning false if no
+     * <p>Paints ticks, grids and labels along the time axis, returning false if no
      * tick settings could be chosen.
      */
 
@@ -123,7 +124,7 @@ class TimeAxis extends Axis {
     }
 
     /**
-     * Walks the major unit positions and returns the x coordinates they land on.
+     * <p>Walks the major unit positions and returns the x coordinates they land on.
      *
      * <p>Collected before anything is drawn so the minor pass can leave them alone. Keyed on
      * the mapped x rather than on the timestamp because the major unit can be a month or a
@@ -145,7 +146,7 @@ class TimeAxis extends Axis {
         return xs;
     }
     /**
-     * Draw minor ticks
+     * <p>Draw minor ticks
      */
 
     private void drawMinorTicks() {
@@ -164,7 +165,7 @@ class TimeAxis extends Axis {
         }
     }
     /**
-     * Draw major ticks
+     * <p>Draw major ticks
      */
 
     private void drawMajorTicks() {
@@ -183,7 +184,7 @@ class TimeAxis extends Axis {
         }
     }
     /**
-     * Draw minor grids, skipping any position a major gridline already claimed.
+     * <p>Draw minor grids, skipping any position a major gridline already claimed.
      *
      * @param majorX x coordinates owned by the major grid, drawn by {@link #drawMajorGrids}
      */
@@ -205,7 +206,7 @@ class TimeAxis extends Axis {
         }
     }
     /**
-     * Draw major grids
+     * <p>Draw major grids
      */
 
     private void drawMajorGrids() {
@@ -222,7 +223,7 @@ class TimeAxis extends Axis {
         }
     }
     /**
-     * Draw labels
+     * <p>Draw labels
      */
 
     private void drawLabels() {
@@ -244,7 +245,7 @@ class TimeAxis extends Axis {
         }
     }
     /**
-     * Find next time
+     * <p>Find next time
      *
      * @param timeUnit the calendar unit to advance
      * @param timeUnitCount the number of units to advance
@@ -277,7 +278,7 @@ class TimeAxis extends Axis {
     }
 
     /**
-     * Chooses how far labels are shifted for readability.
+     * <p>Chooses how far labels are shifted for readability.
      *
      * @return the shift, in pixels
      */
@@ -286,7 +287,7 @@ class TimeAxis extends Axis {
         return (time < im.start) ? -1 : (time > im.end) ? +1 : 0;
     }
     /**
-     * Adjust starting time
+     * <p>Adjust starting time
      *
      * @param timeUnit the calendar unit to align to
      * @param timeUnitCount the tick spacing in those units
@@ -342,7 +343,7 @@ class TimeAxis extends Axis {
         }
     }
     /**
-     * Choose tick settings
+     * <p>Choose tick settings
      */
 
     private void chooseTickSettings() {

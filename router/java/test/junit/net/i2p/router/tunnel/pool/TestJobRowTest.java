@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins how {@link TestJob} lays out a row that names a tunnel as its subject.
+ * <p>Pins how {@link TestJob} lays out a row that names a tunnel as its subject.
  *
  * <p>The tunnel is the long part of the row: a pool named after a torrent title
  * runs the subject past the log width, and the old row put the tunnel at the end
@@ -16,16 +16,16 @@ import org.junit.Test;
  */
 public class TestJobRowTest {
 
-    /** A tunnel named the way a snark pool names one. */
+    /** <p>A tunnel named the way a snark pool names one. */
     private static final String TUNNEL = "Inbound Client tunnel I2PSnark - Pool 1 [mhfpuahj]";
 
-    /** The longest nickname the identity producers allow, 32 characters. */
+    /** <p>The longest nickname the identity producers allow, 32 characters. */
     private static final String LONG_TUNNEL = "Inbound Client tunnel " +
                                               "The-Complete-Humble-Bundle-Cyber" +
                                               " [mhfpuahj]";
 
     /**
-     * A row that fits is one line - the measurement does not earn a line of its
+     * <p>A row that fits is one line - the measurement does not earn a line of its
      * own.
      */
     @Test
@@ -38,7 +38,7 @@ public class TestJobRowTest {
     }
 
     /**
-     * A row that does not fit puts the measurement on a continuation line. The
+     * <p>A row that does not fit puts the measurement on a continuation line. The
      * subject line keeps the tunnel's own name, so at the 32-character nickname
      * cap it reaches 105 characters on its own - the name is the indivisible
      * value, and the row has no shorter form that still says which tunnel was
@@ -55,7 +55,7 @@ public class TestJobRowTest {
     }
 
     /**
-     * Exactly one arrow per row, and it never dangles at the end of a line.
+     * <p>Exactly one arrow per row, and it never dangles at the end of a line.
      */
     @Test
     public void oneArrowPerRow() {

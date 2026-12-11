@@ -24,7 +24,7 @@
  */
 
 /**
- * This package contains classes that create and write HTML markup tags.
+ * <p>This package contains classes that create and write HTML markup tags.
  *
  * <p>The primary low level classes are
  * {@link jdk.javadoc.internal.html.HtmlTree HtmlTree}

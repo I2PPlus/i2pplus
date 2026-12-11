@@ -11,7 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Pins the relationship between the Tuner's ceiling for
+ * <p>Pins the relationship between the Tuner's ceiling for
  * {@code tunnel.testJob.maxQueued} and the TestJob instance bound
  * ({@link TestJob#DEFAULT_HARD_LIMIT_FAST}, {@link TestJob#HARD_LIMIT_HEADROOM}).
  *
@@ -27,14 +27,14 @@ import org.junit.Test;
  */
 public class TestJobQueueCapCeilingTest {
 
-    /** Key of the parameter that caps queued test jobs. */
+    /** <p>Key of the parameter that caps queued test jobs. */
     private static final String QUEUE_CAP = "tunnel.testJob.maxQueued";
 
-    /** The tuner under test, built once against an isolated context. */
+    /** <p>The tuner under test, built once against an isolated context. */
     private static Tuner _tuner;
 
     /**
-     * Builds the tuner. It needs a context to read its parameters' runtime
+     * <p>Builds the tuner. It needs a context to read its parameters' runtime
      * values, so without one every case here is skipped rather than passed.
      */
     @BeforeClass
@@ -50,7 +50,7 @@ public class TestJobQueueCapCeilingTest {
     }
 
     /**
-     * Snapshot for one parameter key.
+     * <p>Snapshot for one parameter key.
      *
      * @param name the registered parameter key
      * @return the snapshot, null when that key is not registered
@@ -65,7 +65,7 @@ public class TestJobQueueCapCeilingTest {
     }
 
     /**
-     * The queue-cap parameter is registered and its ceiling can move the
+     * <p>The queue-cap parameter is registered and its ceiling can move the
      * instance bound that produced its own signal.
      */
     @Test
@@ -81,7 +81,7 @@ public class TestJobQueueCapCeilingTest {
     }
 
     /**
-     * The defaults the tuning page and the operator documentation quote.
+     * <p>The defaults the tuning page and the operator documentation quote.
      */
     @Test
     public void instanceBoundDefaultsAreTheDocumentedValues() {

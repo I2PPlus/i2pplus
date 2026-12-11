@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the axis marker width.
+ * <p>Tests the axis marker width.
  *
  * <p>The SVG post-processor recognises the axis container lines by a stroke width of 5 and
  * tags them {@code class="axis"}, where the theme's rule supplies the visible stroke. Drawn
@@ -25,7 +25,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * The marker is a lookup key, not the drawn width: the theme's {@code .axis} rule
+     * <p>The marker is a lookup key, not the drawn width: the theme's {@code .axis} rule
      * overrides it. If the two drift apart the axis is silently dropped again, so pin the
      * relationship rather than the literal.
      */
@@ -35,12 +35,12 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * The pattern matches the serialised value by prefix, so a fractional tail is fine:
+     * <p>The pattern matches the serialised value by prefix, so a fractional tail is fine:
      * {@code stroke-width:5.0} still matches {@code style="stroke-width:5}. What must not
      * happen is a width that starts with a different digit, which would silently miss.
      */
     /**
-     * The end-to-end contract, and the one that was missing: a line drawn at the marker
+     * <p>The end-to-end contract, and the one that was missing: a line drawn at the marker
      * width must come out tagged {@code class="axis"}, with no marker width left anywhere
      * in the document. The constant tests above all passed while the tagging matched
      * nothing, because the axis arrives as a bare {@code <line>} and the pattern was
@@ -59,7 +59,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * A line at some other width must NOT be tagged: it is a gridline or a rule.
+     * <p>A line at some other width must NOT be tagged: it is a gridline or a rule.
      *
      * @throws Exception if the SVG worker cannot render the 1px document, or the bytes
      *                   it wrote cannot be decoded as UTF-8
@@ -71,7 +71,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * The theme's rule is what makes the axis visible, so it has to be emitted with a sane
+     * <p>The theme's rule is what makes the axis visible, so it has to be emitted with a sane
      * width. A 5px axis was the visible symptom of the tagging failing.
      *
      * @throws Exception if the SVG worker cannot render the document, or the bytes it
@@ -91,7 +91,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * The axis lines are the graph's bounding box, so they must be solid. A translucent
+     * <p>The axis lines are the graph's bounding box, so they must be solid. A translucent
      * rule reads as a smudge rather than an edge, and the theme colours injected for
      * {@code .axis} carry no alpha.
      *
@@ -116,7 +116,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * Collapsing adjacent stroke groups must not cost a line.
+     * <p>Collapsing adjacent stroke groups must not cost a line.
      *
      * <p>This is the mechanism behind the axis disappearing at large sizes. The old
      * collapse kept the first group's children and discarded the second group's, so the
@@ -152,7 +152,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * The axis tag must not depend on the graph being small.
+     * <p>The axis tag must not depend on the graph being small.
      *
      * <p>On a live router the axis was present at 296x60 and at 1000x199, and gone at
      * 1000x200. {@code isLarge} is {@code width >= 600 && height >= 200}, so the tagging
@@ -173,7 +173,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * Draw two axis lines at the given size and width, and return the finished SVG.
+     * <p>Draw two axis lines at the given size and width, and return the finished SVG.
      *
      * @param w canvas width in pixels, passed straight to {@code resize()}
      * @param h canvas height in pixels; the horizontal axis is drawn at {@code h - 10}
@@ -197,7 +197,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * Count {@code <line>} elements in the output.
+     * <p>Count {@code <line>} elements in the output.
      *
      * @param svg the serialised SVG document to scan
      * @return how many {@code <line>} elements it contains; 0 when none survived
@@ -209,7 +209,7 @@ public class RrdGraphGeneratorAxisStrokeTest {
     }
 
     /**
-     * Draw one line at the given width and return the finished SVG.
+     * <p>Draw one line at the given width and return the finished SVG.
      *
      * @param width stroke width of the line, in pixels; 5 is the marker the
      *              post-processor tags as the axis

@@ -1,23 +1,23 @@
 package org.jfree.svg;
 
 /**
- * An enumeration of the values for the {@code meetOrSlice} attribute.
+ * <p>An enumeration of the values for the {@code meetOrSlice} attribute.
  *
  * @since 3.2
  */
 public enum MeetOrSlice {
 
-    /** Value 'meet'. */
+    /** <p>Value 'meet'. */
     MEET("meet"),
 
-    /** Value 'slice'. */
+    /** <p>Value 'slice'. */
     SLICE("slice");
 
-    /** The name used for this value in the SVG attribute. */
+    /** <p>The name used for this value in the SVG attribute. */
     private final String label;
 
     /**
-     * Creates a value with the name used in the attribute.
+     * <p>Creates a value with the name used in the attribute.
      *
      * @param label the attribute name
      */
@@ -26,7 +26,7 @@ public enum MeetOrSlice {
     }
 
     /**
-     * Returns the SVG meetOrSlice attribute value as a string.
+     * <p>Returns the SVG meetOrSlice attribute value as a string.
      *
      * @return The attribute value ("meet" or "slice").
      */

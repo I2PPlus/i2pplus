@@ -12,7 +12,7 @@ package net.i2p.data.i2cp;
 import net.i2p.data.DataFormatException;
 
 /**
- * Tests DestroySessionMessage serialization.
+ * <p>Tests DestroySessionMessage serialization.
  *
  */
 public class DestroySessionMessageTest extends I2CPTstBase {

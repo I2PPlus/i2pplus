@@ -7,7 +7,7 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
 
 /**
- * Provides a relative working directory for i2p based upon properties set by the parent process.
+ * <p>Provides a relative working directory for i2p based upon properties set by the parent process.
  * <p>
  * This is used together with the Browser Bundle.
  * <p>
@@ -47,18 +47,18 @@ import net.i2p.util.SystemVersion;
  */
 public class PortableWorkingDir {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private PortableWorkingDir() {}
 
-    /** Property naming the installation directory. */
+    /** <p>Property naming the installation directory. */
     private static final String PROP_BASE_DIR = "i2p.dir.base";
-    /** Property naming the working directory. */
+    /** <p>Property naming the working directory. */
     private static final String PROP_WORKING_DIR = "i2p.dir.config";
-    /** We do a couple of things differently if this is the username. */
+    /** <p>We do a couple of things differently if this is the username. */
     private static final String PROP_WRAPPER_LOG = "wrapper.logfile";
 
     /**
-     * Only call this once on router invocation.
+     * <p>Only call this once on router invocation.
      * Caller should store the return value for future reference.
      *
      * @param envProps launcher's environment, read for {@code i2p.dir.config} and
@@ -114,7 +114,7 @@ public class PortableWorkingDir {
     }
 
     /**
-     * Redirect stdout and stderr to a wrapper.log file if there is no wrapper,
+     * <p>Redirect stdout and stderr to a wrapper.log file if there is no wrapper,
      * unless system property I2P_DISABLE_OUTPUT_OVERRIDE is set.
      * <p>
      * If there is no -Dwrapper.log=/path/to/wrapper.log on the java command line

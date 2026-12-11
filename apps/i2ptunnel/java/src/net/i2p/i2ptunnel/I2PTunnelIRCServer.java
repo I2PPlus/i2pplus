@@ -21,7 +21,7 @@ import net.i2p.util.EventDispatcher;
 
 import java.nio.charset.StandardCharsets;
 /**
- * IRC server tunnel that filters registration to pass client destination hash as hostname.
+ * <p>IRC server tunnel that filters registration to pass client destination hash as hostname.
  * <p>
  * Enables IRC servers to track users across nick changes. Requires IRC daemon
  * to use client-provided hostname rather than IP. Many IRCds ignore
@@ -43,76 +43,76 @@ import java.nio.charset.StandardCharsets;
  * No outbound filtering.
  */
 public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
-    /** The key used to cloak the client addresses. */
+    /** <p>The key used to cloak the client addresses. */
     private final byte[] cloakKey; // 32 bytes of stuff to scramble the dest with
-    /** The hostname sent to the IRC server. */
+    /** <p>The hostname sent to the IRC server. */
     private final String hostname;
-    /** The webirc method name, if any. */
+    /** <p>The webirc method name, if any. */
     private final String method;
-    /** The webirc password, if any. */
+    /** <p>The webirc password, if any. */
     private final String webircPassword;
-    /** The IP the webirc handshake spoofs. */
+    /** <p>The IP the webirc handshake spoofs. */
     private final String webircSpoofIP;
 
-    /** IRC server config keys. */
-    /** Config key for the registration method, {@code user} (default) or {@code webirc}. */
+    /** <p>IRC server config keys. */
+    /** <p>Config key for the registration method, {@code user} (default) or {@code webirc}. */
     public static final String PROP_METHOD="ircserver.method";
-    /** Default for {@link #PROP_METHOD}, selecting the USER-based hostname mangling. */
+    /** <p>Default for {@link #PROP_METHOD}, selecting the USER-based hostname mangling. */
     public static final String PROP_METHOD_DEFAULT="user";
-    /** Config key for the cloak passphrase, where unset means random persistent cloaking. */
+    /** <p>Config key for the cloak passphrase, where unset means random persistent cloaking. */
     public static final String PROP_CLOAK="ircserver.cloakKey";
-    /** Config key for the password sent in the WEBIRC handshake, with no quotes or spaces. */
+    /** <p>Config key for the password sent in the WEBIRC handshake, with no quotes or spaces. */
     public static final String PROP_WEBIRC_PASSWORD="ircserver.webircPassword";
-    /** Config key for the IP address spoofed in the WEBIRC handshake. */
+    /** <p>Config key for the IP address spoofed in the WEBIRC handshake. */
     public static final String PROP_WEBIRC_SPOOF_IP="ircserver.webircSpoofIP";
-    /** Default for {@link #PROP_WEBIRC_SPOOF_IP}, the loopback address. */
+    /** <p>Default for {@link #PROP_WEBIRC_SPOOF_IP}, the loopback address. */
     public static final String PROP_WEBIRC_SPOOF_IP_DEFAULT="127.0.0.1";
-    /** Config key for the fake hostname template, where {@code %f} is the full B32 destination. */
+    /** <p>Config key for the fake hostname template, where {@code %f} is the full B32 destination. */
     public static final String PROP_HOSTNAME="ircserver.fakeHostname";
-    /** Default for {@link #PROP_HOSTNAME}, the full B32 destination as a hostname. */
+    /** <p>Default for {@link #PROP_HOSTNAME}, the full B32 destination as a hostname. */
     public static final String PROP_HOSTNAME_DEFAULT="%f.b32.i2p";
-    /** Time allowed for one line of the server greeting. */
+    /** <p>Time allowed for one line of the server greeting. */
     private static final long HEADER_TIMEOUT = (long) 30*1000;
-    /** Total time allowed for the server greeting. */
+    /** <p>Total time allowed for the server greeting. */
     private static final long TOTAL_HEADER_TIMEOUT = 2 * HEADER_TIMEOUT;
-    /** Longest IRC line accepted. */
+    /** <p>Longest IRC line accepted. */
     private static final int MAX_LINE_LENGTH = 1024;
-    /** Default idle time before the drop, the client should time out first. */
+    /** <p>Default idle time before the drop, the client should time out first. */
     private static final long DEFAULT_IRC_READ_TIMEOUT = 10 * (long) 60 * 1000;
 
-    /** Error line sent when the destination is unavailable. */
+    /** <p>Error line sent when the destination is unavailable. */
     private final static String ERR_UNAVAILABLE =
         ":ircserver.i2p 499 you :" +
          "This I2P IRC server is unavailable. It may be down or undergoing maintenance. " +
          "Please try again later." +
          "\r\n";
 
-    /** Error line sent when the registration fails. */
+    /** <p>Error line sent when the registration fails. */
     private final static String ERR_REGISTRATION =
         ":ircserver.i2p 499 you :" +
          "Bad registration." +
          "\r\n";
 
-    /** Error line sent when the connection times out. */
+    /** <p>Error line sent when the connection times out. */
     private final static String ERR_TIMEOUT =
         ":ircserver.i2p 499 you :" +
          "Timeout registering." +
          "\r\n";
 
-    /** Error line sent when the connection closes early. */
+    /** <p>Error line sent when the connection closes early. */
     private final static String ERR_EOF =
         ":ircserver.i2p 499 you :" +
          "EOF while registering." +
          "\r\n";
 
-    /** IRC protocol options stripped from the client's request. */
+    /** <p>IRC protocol options stripped from the client's request. */
     private static final String[] BAD_PROTOCOLS = {
         "GET ", "HEAD ", "POST ", "GNUTELLA CONNECT", "\023BitTorrent protocol"
     };
 
 
     /**
-     * Construct an IRC client tunnel server.
+     * <p>Construct an IRC client tunnel server.
      * <p>The cloak key is generated on first use from a random 32 bytes when no
      * passphrase is configured. The options supply the WEBIRC and cloaking
      * settings, and the configuration must be valid to contact the router.
@@ -164,7 +164,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
     }
 
     /**
-     * Register one incoming IRC client connection, blocking until it closes.
+     * <p>Register one incoming IRC client connection, blocking until it closes.
      *
      * @param socket the accepted connection from a local IRC client
      */
@@ -263,7 +263,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
     }
 
     /**
-     * (Optionally) append 32 bytes of crap to the destination then return
+     * <p>(Optionally) append 32 bytes of crap to the destination then return
      * the first few characters of the hash of the whole thing, + ".i2p".
      * Or do we want the full hash if the ircd is going to use this for
      * nickserv auto-login? Or even Base32 if it will be used in a
@@ -292,7 +292,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
     }
 
     /**
-     * Keep reading until we see USER or SERVER.
+     * <p>Keep reading until we see USER or SERVER.
      * This modifies the socket readTimeout, caller must save and restore.
      *
      * @param socket the client socket to read the registration lines from
@@ -356,7 +356,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
     }
 
     /**
-     * Read a line terminated by newline, with a total read timeout.
+     * <p>Read a line terminated by newline, with a total read timeout.
      * <p>
      * Warning - strips \n but not \r
      * Warning - 1KB line length limit (MAX_LINE_LENGTH) as of 0.7.13, @throws IOException if exceeded
@@ -404,13 +404,14 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
     }
 
     /**
+     * <p>
      * Thrown when a client's registration sequence is unacceptable and the connection is dropped.
      *
      * @since 0.9.19
      */
     private static class RegistrationException extends IOException {
         /**
-         * Builds the exception with a message.
+         * <p>Builds the exception with a message.
          *
          * @param s the message for the client
          */

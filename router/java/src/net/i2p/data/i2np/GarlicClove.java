@@ -17,7 +17,7 @@ import net.i2p.data.DataStructureImpl;
 import net.i2p.util.Log;
 
 /**
- * Contains one deliverable message encrypted to a router along with instructions
+ * <p>Contains one deliverable message encrypted to a router along with instructions
  * and a certificate 'paying for' the delivery.
  * <p>
  * Note that certificates are always the null certificate at this time, others are unimplemented.
@@ -25,23 +25,23 @@ import net.i2p.util.Log;
  */
 public class GarlicClove extends DataStructureImpl {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
-    /** Application context for logging and configuration. */
+    /** <p>Application context for logging and configuration. */
     private transient final I2PAppContext _context;
-    /** How and where to deliver this clove. */
+    /** <p>How and where to deliver this clove. */
     private DeliveryInstructions _instructions;
-    /** The message payload wrapped in this clove. */
+    /** <p>The message payload wrapped in this clove. */
     private I2NPMessage _msg;
-    /** Unique identifier for this clove. */
+    /** <p>Unique identifier for this clove. */
     private long _cloveId;
-    /** Time after which this clove expires. */
+    /** <p>Time after which this clove expires. */
     private long _expiration;
-    /** Certificate authorizing delivery (always null certificate currently). */
+    /** <p>Certificate authorizing delivery (always null certificate currently). */
     private Certificate _certificate;
 
     /**
-     * Creates an empty clove with no id until one is read or set.
+     * <p>Creates an empty clove with no id until one is read or set.
      *
      * @param context the app context used to read messages and to log
      */
@@ -51,58 +51,58 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * How and where to deliver this clove.
+     * <p>How and where to deliver this clove.
      * @return the delivery instructions, or null until set
      */
     public DeliveryInstructions getInstructions() { return _instructions; }
     /**
-     * Delivery instructions for this clove.
+     * <p>Delivery instructions for this clove.
      * @param instr the routing instructions this clove is to be delivered under
      */
     public void setInstructions(DeliveryInstructions instr) { _instructions = instr; }
     /**
-     * The message payload wrapped in this clove.
+     * <p>The message payload wrapped in this clove.
      * @return the wrapped I2NP message, or null until set
      */
     public I2NPMessage getData() { return _msg; }
     /**
-     * Message payload wrapped in this clove.
+     * <p>Message payload wrapped in this clove.
      * @param msg the I2NP message this clove carries
      */
     public void setData(I2NPMessage msg) { _msg = msg; }
     /**
-     * Unique identifier for this clove.
+     * <p>Unique identifier for this clove.
      * @return the clove id
      */
     public long getCloveId() { return _cloveId; }
     /**
-     * Unique identifier for this clove.
+     * <p>Unique identifier for this clove.
      * @param id the unique identifier to record for this clove
      */
     public void setCloveId(long id) { _cloveId = id; }
     /**
-     * Time after which this clove expires.
+     * <p>Time after which this clove expires.
      * @return the expiry time in ms since the epoch, 0 when unset
      */
     public long getExpiration() { return _expiration; }
     /**
-     * Time after which this clove expires.
+     * <p>Time after which this clove expires.
      * @param exp the time in milliseconds since the epoch after which this clove expires
      */
     public void setExpiration(long exp) { _expiration = exp; }
     /**
-     * Certificate authorizing delivery of this clove.
+     * <p>Certificate authorizing delivery of this clove.
      * @return the authorizing certificate, or null when none was set
      */
     public Certificate getCertificate() { return _certificate; }
     /**
-     * Certificate authorizing delivery of this clove.
+     * <p>Certificate authorizing delivery of this clove.
      * @param cert the certificate authorizing delivery of this clove
      */
     public void setCertificate(Certificate cert) { _certificate = cert; }
 
     /**
-     * Read the clove from a stream; not supported.
+     * <p>Read the clove from a stream; not supported.
      * @deprecated unused, use byte array method to avoid copying
      * @throws UnsupportedOperationException always; the byte array overload is
      *                                       used instead
@@ -113,7 +113,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Write the clove to a stream; not supported.
+     * <p>Write the clove to a stream; not supported.
      * @deprecated unused, use byte array method to avoid copying
      * @throws UnsupportedOperationException always; the byte array overload is
      *                                       used instead
@@ -124,7 +124,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Read the clove from a byte array.
+     * <p>Read the clove from a byte array.
      * @param source the array holding the serialized clove
      * @param offset the offset into source at which the clove starts
      * @return the bytes consumed, from offset through the end of the certificate
@@ -152,7 +152,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Short format for ECIES-Ratchet, saves 22 bytes.
+     * <p>Short format for ECIES-Ratchet, saves 22 bytes.
      * NTCP2-style header, no ID, no separate expiration, no cert.
      *
      * @param source the array holding the serialized ratchet-format clove
@@ -177,7 +177,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Serialized clove.
+     * <p>Serialized clove.
      *
      * @return the clove in standard (non-ratchet) format, sized by {@link #estimateSize()}
      */
@@ -199,7 +199,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Short format for ECIES-Ratchet, saves 22 bytes.
+     * <p>Short format for ECIES-Ratchet, saves 22 bytes.
      * NTCP2-style header, no ID, no separate expiration, no cert.
      *
      * @param tgt the array the clove is written into
@@ -214,7 +214,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Size of the ratchet-format clove.
+     * <p>Size of the ratchet-format clove.
      *
      * @return the ratchet-clove size
      * @since 0.9.44
@@ -224,7 +224,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Estimated serialized length of this clove.
+     * <p>Estimated serialized length of this clove.
      *
      * @return the number of bytes toByteArray will produce for this clove
      */
@@ -237,7 +237,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Compare all clove fields for equality.
+     * <p>Compare all clove fields for equality.
      */
     @Override
     public boolean equals(Object obj) {
@@ -252,7 +252,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * Hash code covering all clove fields.
+     * <p>Hash code covering all clove fields.
      * @return whether h code is present
      */
     @Override
@@ -265,7 +265,7 @@ public class GarlicClove extends DataStructureImpl {
     }
 
     /**
-     * String form for debugging, showing the instructions, expiration, and data.
+     * <p>String form for debugging, showing the instructions, expiration, and data.
      */
     @Override
     public String toString() {

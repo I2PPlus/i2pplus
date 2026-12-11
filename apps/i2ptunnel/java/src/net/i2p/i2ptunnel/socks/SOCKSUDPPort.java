@@ -9,7 +9,7 @@ import net.i2p.data.Destination;
 import net.i2p.i2ptunnel.udp.*;
 
 /**
- * Implements a UDP port and Socks encapsulation / decapsulation.
+ * <p>Implements a UDP port and Socks encapsulation / decapsulation.
  * This is for a single port. If there is demuxing for multiple
  * ports, it happens outside of here.
  * <p>
@@ -23,17 +23,17 @@ import net.i2p.i2ptunnel.udp.*;
  * MultiSink routes packets based on toPort.
  */
 public class SOCKSUDPPort implements Source, Sink {
-    /** Sends datagrams into the tunnel. */
+    /** <p>Sends datagrams into the tunnel. */
     private final UDPSink udpsink;
-    /** Delivers datagrams arriving from the tunnel. */
+    /** <p>Delivers datagrams arriving from the tunnel. */
     private final UDPSource udpsource;
-    /** Adds the SOCKS framing on the way out. */
+    /** <p>Adds the SOCKS framing on the way out. */
     private final SOCKSUDPWrapper wrapper;
-    /** Removes the SOCKS framing on the way in. */
+    /** <p>Removes the SOCKS framing on the way in. */
     private final SOCKSUDPUnwrapper unwrapper;
 
     /**
-     * Creates a SOCKS UDP port bound to a local address and port, wiring together
+     * <p>Creates a SOCKS UDP port bound to a local address and port, wiring together
      * the I2P and UDP halves of the encapsulation over a shared header cache.
      *
      * @param host the local address to bind the UDP socket to
@@ -58,7 +58,7 @@ public class SOCKSUDPPort implements Source, Sink {
     }
 
     /**
-     * Returns the UDP port number that this port is listening on.
+     * <p>Returns the UDP port number that this port is listening on.
      *
      * @return the local UDP port number
      * @since 0.9.53
@@ -68,7 +68,7 @@ public class SOCKSUDPPort implements Source, Sink {
     }
 
     /**
-     * Sets the sink for incoming UDP datagrams from I2P.
+     * <p>Sets the sink for incoming UDP datagrams from I2P.
      *
      * @param sink the sink to receive processed UDP datagrams
      * @since 0.9.53
@@ -78,7 +78,7 @@ public class SOCKSUDPPort implements Source, Sink {
     }
 
     /**
-     * Starts the UDP source to begin receiving datagrams.
+     * <p>Starts the UDP source to begin receiving datagrams.
      *
      * @since 0.9.53
      */
@@ -88,7 +88,7 @@ public class SOCKSUDPPort implements Source, Sink {
     }
 
     /**
-     * Stops the UDP source and sink, closing the underlying sockets.
+     * <p>Stops the UDP source and sink, closing the underlying sockets.
      *
      * @since 0.9.53
      */
@@ -98,7 +98,7 @@ public class SOCKSUDPPort implements Source, Sink {
     }
 
     /**
-     * May throw RuntimeException from underlying sink.
+     * <p>May throw RuntimeException from underlying sink.
 
      * @param from will be passed along
      * @param fromPort will be passed along

@@ -18,14 +18,14 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * Ordering the first-hop candidate batch by what the peer's build record says,
+ * <p>Ordering the first-hop candidate batch by what the peer's build record says,
  * and the budget that keeps probing peers with no record at all.
  *
  * @since 0.9.72+
  */
 public class ClientPeerSelectorFirstHopRankingTest {
 
-    /** A Hash must be exactly 32 bytes. */
+    /** <p>A Hash must be exactly 32 bytes. */
     private static final int HASH_BYTES = 32;
 
     private static final Hash UNKNOWN = hash("peer-unknown");
@@ -34,7 +34,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     private static final Hash POOR = hash("peer-poor");
 
     /**
-     * A distinct peer identity for the batch.
+     * <p>A distinct peer identity for the batch.
      *
      * @param name label, padded into the 32 bytes a Hash requires
      * @return a distinct peer identity carrying the label's bytes
@@ -47,7 +47,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     }
 
     /**
-     * A build record with the given score and sample size.
+     * <p>A build record with the given score and sample size.
      *
      * @param score confidence-adjusted share of build requests answered
      * @param samples build outcomes recorded for the peer, 0 for no record
@@ -61,7 +61,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     }
 
     /**
-     * The build records behind a candidate batch. A peer left out has no profile
+     * <p>The build records behind a candidate batch. A peer left out has no profile
      * at all, which must rank the same as a peer with no build record.
      *
      * @param pairs alternating peer and build record; a null record leaves the
@@ -78,7 +78,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     }
 
     /**
-     * The defect: the loop took the head of the batch, so a peer with a strong
+     * <p>The defect: the loop took the head of the batch, so a peer with a strong
      * record behind it lost to whatever the tier happened to return first.
      */
     @Test
@@ -90,7 +90,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
         assertEquals(PROVEN, pick);
     }
 
-    /** A peer we have never asked is not preferred on a normal pass - it is a guess. */
+    /** <p>A peer we have never asked is not preferred on a normal pass - it is a guess. */
     @Test
     public void testUnknownDoesNotBeatARecord() {
         Map<Hash, TunnelHistory> m = records(UNKNOWN, history(0.0, 0), PROVEN, history(0.42, 2));
@@ -100,7 +100,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     }
 
     /**
-     * Equal evidence, equal say: ties keep the batch's own order so the choice
+     * <p>Equal evidence, equal say: ties keep the batch's own order so the choice
      * still varies across passes instead of pinning to one peer.
      */
     @Test
@@ -112,7 +112,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
         assertEquals(POOR, other);
     }
 
-    /** A candidate with no profile at all ranks as unknown, not as an error. */
+    /** <p>A candidate with no profile at all ranks as unknown, not as an error. */
     @Test
     public void testMissingProfileRanksAsUnknown() {
         Map<Hash, TunnelHistory> m = records(PROVEN, history(0.42, 2));
@@ -120,7 +120,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
         assertEquals(PROVEN, pick);
     }
 
-    /** On a probe pass the peer with no record goes first - that ask buys information. */
+    /** <p>On a probe pass the peer with no record goes first - that ask buys information. */
     @Test
     public void testProbePicksAnUnknown() {
         Map<Hash, TunnelHistory> m = records(UNKNOWN, history(0.0, 0), PROVEN, history(0.53, 3),
@@ -130,7 +130,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
         assertEquals(UNKNOWN, pick);
     }
 
-    /** A record of zero outcomes is unknown even when a history object exists. */
+    /** <p>A record of zero outcomes is unknown even when a history object exists. */
     @Test
     public void testProbeTreatsEmptyRecordAsUnknown() {
         Map<Hash, TunnelHistory> m = records(UNKNOWN, history(0.0, 0), PROVEN, history(0.53, 3));
@@ -139,7 +139,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     }
 
     /**
-     * A probe is not a lottery: when every candidate already has a record, the
+     * <p>A probe is not a lottery: when every candidate already has a record, the
      * probe pass falls back to the best record rather than the worst.
      */
     @Test
@@ -150,7 +150,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
         assertEquals(PROVEN, pick);
     }
 
-    /** An empty batch yields no candidate rather than a null-pointer surprise. */
+    /** <p>An empty batch yields no candidate rather than a null-pointer surprise. */
     @Test
     public void testEmptyBatch() {
         assertNull(ClientPeerSelector.nextFirstHopCandidate(Arrays.<Hash>asList(),
@@ -159,7 +159,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
 
     // ---------- probe budget ----------
 
-    /** One selection in {@code FIRST_HOP_PROBE_EVERY} probes, and only when healthy. */
+    /** <p>One selection in {@code FIRST_HOP_PROBE_EVERY} probes, and only when healthy. */
     @Test
     public void testProbeCadence() {
         int every = ClientPeerSelector.FIRST_HOP_PROBE_EVERY;
@@ -169,7 +169,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
         assertFalse(ClientPeerSelector.shouldProbeFirstHop(every + 1, 0.7, 4));
     }
 
-    /** Under stress the marginal build is worth more to the pool than to the records. */
+    /** <p>Under stress the marginal build is worth more to the pool than to the records. */
     @Test
     public void testNoProbeUnderStress() {
         int every = ClientPeerSelector.FIRST_HOP_PROBE_EVERY;
@@ -180,7 +180,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
         assertFalse(ClientPeerSelector.shouldProbeFirstHop(every, Double.NaN, 4));
     }
 
-    /** With one candidate there is nothing to reorder. */
+    /** <p>With one candidate there is nothing to reorder. */
     @Test
     public void testNoProbeWithoutChoices() {
         int every = ClientPeerSelector.FIRST_HOP_PROBE_EVERY;
@@ -191,7 +191,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     // ---------- evidence stats ----------
 
     /**
-     * Both stats are registered. {@code addRateData} drops a sample whose name was
+     * <p>Both stats are registered. {@code addRateData} drops a sample whose name was
      * never created, so an unregistered stat records nothing and reads exactly
      * like a condition that never happened.
      */
@@ -211,7 +211,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     }
 
     /**
-     * What the selector writes: the chosen peer's score scaled to 0-100, a peer
+     * <p>What the selector writes: the chosen peer's score scaled to 0-100, a peer
      * with no record written as 0, and the probe counter only on a probe pass.
      * The stat is a mock so the assertion is on the name and value handed over -
      * whether an unregistered name is dropped is pinned by
@@ -231,7 +231,7 @@ public class ClientPeerSelectorFirstHopRankingTest {
     }
 
     /**
-     * The negative control: written before registration, the samples are dropped
+     * <p>The negative control: written before registration, the samples are dropped
      * and the stat reads empty forever.
      */
     @Test

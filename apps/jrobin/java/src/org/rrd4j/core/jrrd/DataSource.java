@@ -5,45 +5,46 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * Instances of this class model a data source in an RRD file.
+ * <p>Instances of this class model a data source in an RRD file.
  *
  * @version $Revision: 1.1 $
  */
 public class DataSource {
 
-    /** The jrrd parameter index of each data source field. */
+    /** <p>The jrrd parameter index of each data source field. */
     private enum ds_param_en {
-        /** The minimum heartbeat count parameter. */
+        /** <p>The minimum heartbeat count parameter. */
         DS_mrhb_cnt,
-        /** The minimum value parameter. */
+        /** <p>The minimum value parameter. */
         DS_min_val,
-        /** The maximum value parameter. */
+        /** <p>The maximum value parameter. */
         DS_max_val,
-        /** The encoding type code parameter. */
+        /** <p>The encoding type code parameter. */
         DS_cde
     }
 
-    /** Offset of this data source in the buffer. */
+    /** <p>Offset of this data source in the buffer. */
     private final long offset;
-    /** Size of this data source in the buffer. */
+    /** <p>Size of this data source in the buffer. */
     private final long size;
-    /** The name of the data source. */
+    /** <p>The name of the data source. */
     private final String name;
-    /** The type of the data source. */
+    /** <p>The type of the data source. */
     private final DataSourceType type;
-    /** Longest allowed interval between updates. */
+    /** <p>Longest allowed interval between updates. */
     private final int minimumHeartbeat;
-    /** Smallest valid value, NaN if there is none. */
+    /** <p>Smallest valid value, NaN if there is none. */
     private final double minimum;
-    /** Largest valid value, NaN if there is none. */
+    /** <p>Largest valid value, NaN if there is none. */
     private final double maximum;
     /**
-     * Status block of the current primary data point, initialized during
+     * <p>Status block of the current primary data point, initialized during
      * database construction.
      */
     private PDPStatusBlock pdpStatusBlock;
 
     /**
+     * <p>
      * Reads one datasource record from the RRD header: the fixed-width name, the type string, and
      * the ten-value parameter block carrying the minimum heartbeat and the value bounds. The
      * record's byte length is retained so the file pointer can be stepped over it afterwards.
@@ -67,7 +68,7 @@ public class DataSource {
     }
 
     /**
-     * Load PDP status block
+     * <p>Load PDP status block
      *
      * @param file the RRD file to read the primary data point status block from
      */
@@ -76,7 +77,7 @@ public class DataSource {
     }
 
     /**
-     * Returns the primary data point status block for this data source.
+     * <p>Returns the primary data point status block for this data source.
      *
      * @return the primary data point status block for this data source.
      */
@@ -85,7 +86,7 @@ public class DataSource {
     }
 
     /**
-     * Returns the minimum required heartbeat for this data source.
+     * <p>Returns the minimum required heartbeat for this data source.
      *
      * @return the minimum required heartbeat for this data source.
      */
@@ -94,7 +95,7 @@ public class DataSource {
     }
 
     /**
-     * Returns the minimum value input to this data source can have.
+     * <p>Returns the minimum value input to this data source can have.
      *
      * @return the minimum value input to this data source can have.
      */
@@ -103,7 +104,7 @@ public class DataSource {
     }
 
     /**
-     * Returns the type this data source is.
+     * <p>Returns the type this data source is.
      *
      * @return the type this data source is.
      * @see DataSourceType
@@ -113,7 +114,7 @@ public class DataSource {
     }
 
     /**
-     * Returns the maximum value input to this data source can have.
+     * <p>Returns the maximum value input to this data source can have.
      *
      * @return the maximum value input to this data source can have.
      */
@@ -122,7 +123,7 @@ public class DataSource {
     }
 
     /**
-     * Returns the name of this data source.
+     * <p>Returns the name of this data source.
      *
      * @return the name of this data source.
      */
@@ -131,7 +132,7 @@ public class DataSource {
     }
 
     /**
-     * Print info
+     * <p>Print info
      *
      * @param s the stream the ds[...] properties are written to
      * @param numberFormat the formatter used for the min and max values
@@ -169,7 +170,7 @@ public class DataSource {
     }
 
     /**
-     * Output XML
+     * <p>Output XML
      *
      * @param s the stream the XML form of this data source is written to
      */
@@ -207,7 +208,7 @@ public class DataSource {
     }
 
     /**
-     * Returns a summary the contents of this data source.
+     * <p>Returns a summary the contents of this data source.
      *
      * @return a summary of the information contained in this data source.
      */

@@ -8,7 +8,7 @@ package org.klomp.snark.web;
 import java.util.regex.Pattern;
 
 /**
- * Validation for the query strings the web UI carries through its
+ * <p>Validation for the query strings the web UI carries through its
  * post/redirect/get pattern.
  *
  * <p>A redirect query string is later handed to
@@ -22,14 +22,14 @@ import java.util.regex.Pattern;
 public final class RedirectQuery {
 
     /**
-     * Static class, no instances.
+     * <p>Static class, no instances.
      *
      * @since 0.9.71+
      */
     private RedirectQuery() {}
 
     /**
-     * Characters a free-text or base64 value may hold once the page has
+     * <p>Characters a free-text or base64 value may hold once the page has
      * written it: the unreserved URL set, the percent escapes, and the
      * {@code +} the encoder uses for a space. Everything that could open a
      * scheme, a host, a fragment or markup - {@code :}, {@code /},
@@ -42,7 +42,7 @@ public final class RedirectQuery {
             Pattern.compile("[A-Za-z0-9%_.~+-]{1,256}");
 
     /**
-     * A value that is nothing but digits. Only {@code p} is checked against
+     * <p>A value that is nothing but digits. Only {@code p} is checked against
      * it: a digit run is the one form that can be neither a page number nor a
      * base64 info hash, because a hash encodes 28 or 44 characters - far more
      * than a signed int holds.
@@ -52,7 +52,7 @@ public final class RedirectQuery {
     private static final Pattern DIGITS_ONLY = Pattern.compile("[0-9]+");
 
     /**
-     * A status-filter id: a short lowercase word. The page emits only ids
+     * <p>A status-filter id: a short lowercase word. The page emits only ids
      * from its own set; this is the looser check that keeps a crafted value
      * out of the redirect without duplicating that set here.
      *
@@ -61,7 +61,7 @@ public final class RedirectQuery {
     private static final Pattern FILTER_ID = Pattern.compile("[a-z]{1,16}");
 
     /**
-     * Validate a redirect query string. It must be null/empty, or start with
+     * <p>Validate a redirect query string. It must be null/empty, or start with
      * '?' and carry only the {@code p}, {@code sort}, {@code st}, {@code ps},
      * {@code filter} and {@code search} parameters, separated by '&amp;'.
      * <p>{@code sort}, {@code st} and {@code ps} must be integers. {@code p}
@@ -89,7 +89,7 @@ public final class RedirectQuery {
     }
 
     /**
-     * Whether a value is a form this parameter name is ever written in. An
+     * <p>Whether a value is a form this parameter name is ever written in. An
      * unknown name is rejected outright - it is not part of the torrent
      * list's view state, so the page could not have produced it.
      *
@@ -121,7 +121,7 @@ public final class RedirectQuery {
     }
 
     /**
-     * Test whether the given string is exactly a signed 32-bit integer,
+     * <p>Test whether the given string is exactly a signed 32-bit integer,
      * without throwing. Unlike a naive {@code matches()} + {@code parseInt()}
      * combination, an extremely long digit string cannot escape as an
      * uncaught {@link NumberFormatException}.

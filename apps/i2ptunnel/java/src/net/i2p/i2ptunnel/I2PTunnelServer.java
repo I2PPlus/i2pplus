@@ -53,7 +53,7 @@ import net.i2p.util.I2PSSLSocketFactory;
 import net.i2p.util.Log;
 
 /**
- * Base I2P tunnel server for handling incoming connections.
+ * <p>Base I2P tunnel server for handling incoming connections.
  * <p>
  * I2PTunnelServer is the foundation for all I2P server tunnels that accept
  * incoming I2P connections and forward them to local TCP services. It manages
@@ -90,41 +90,41 @@ import net.i2p.util.Log;
  */
 public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
 
-    /** Logger for this tunnel server. */
+    /** <p>Logger for this tunnel server. */
     protected final Log _log;
-    /** Builds the outbound sockets used to reach each configured destination. */
+    /** <p>Builds the outbound sockets used to reach each configured destination. */
     protected final I2PSocketManager sockMgr;
-    /** The listening server socket, null until the tunnel is started. */
+    /** <p>The listening server socket, null until the tunnel is started. */
     protected volatile I2PServerSocket i2pss;
 
-    /** Guards the server socket and the running flag across shutdown. */
+    /** <p>Guards the server socket and the running flag across shutdown. */
     private final Object lock = new Object();
-    /** Passed to each I2PTunnelRunner so connection teardown serializes on it. */
+    /** <p>Passed to each I2PTunnelRunner so connection teardown serializes on it. */
     protected final Object slock = new Object();
-    /** Guards lazy creation of _sslFactory. */
+    /** <p>Guards lazy creation of _sslFactory. */
     protected final Object sslLock = new Object();
 
-    /** Remote endpoint of the current connection, null for the listening server. */
+    /** <p>Remote endpoint of the current connection, null for the listening server. */
     protected volatile InetAddress remoteHost;
-    /** Remote port of the current connection, 0 for the listening server. */
+    /** <p>Remote port of the current connection, 0 for the listening server. */
     protected volatile int remotePort;
     /**
-     * Client-visible log channel: every lifecycle notice and warning reported to the
+     * <p>Client-visible log channel: every lifecycle notice and warning reported to the
      * I2P client (bad option values, unresolvable hosts, lingering connections).
      */
     protected final Logging l;
-    /** SSL factory for the client connections. */
+    /** <p>SSL factory for the client connections. */
     private I2PSSLSocketFactory _sslFactory;
-    /** Default read timeout, negative for no timeout. */
+    /** <p>Default read timeout, negative for no timeout. */
     private static final long DEFAULT_READ_TIMEOUT = -1;
-    /** Default timeout - override if desired. */
+    /** <p>Default timeout - override if desired. */
     protected volatile long readTimeout = DEFAULT_READ_TIMEOUT;
-    /** Config key to enable SSL. */
+    /** <p>Config key to enable SSL. */
     public static final String PROP_USE_SSL = "useSSL";
-    /** Config key to enable unique local address. */
+    /** <p>Config key to enable unique local address. */
     public static final String PROP_UNIQUE_LOCAL = "enableUniqueLocal";
     /**
-     * Config key naming an alternate private key file. When set and readable, an
+     * <p>Config key naming an alternate private key file. When set and readable, an
      * EdDSA_SHA512_Ed25519 subsession is added alongside a DSA_SHA1 primary
      * session; the primary is left alone if it is already not DSA_SHA1.
      *
@@ -133,7 +133,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     public static final String PROP_ALT_PKF = "altPrivKeyFile";
 
     /**
-     * Router context property to start a server tunnel with no filtering when the
+     * <p>Router context property to start a server tunnel with no filtering when the
      * access-filter file it was configured with cannot be read. Default false, so
      * a bad definition file does not quietly open a tunnel the operator meant to
      * restrict.
@@ -143,7 +143,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     static final String PROP_FILTER_ALLOW_ON_ERROR = "i2ptunnel.filter.allowOnError";
 
     /**
-     * Config key to cap concurrent inbound connections; 0 (default) = unlimited.
+     * <p>Config key to cap concurrent inbound connections; 0 (default) = unlimited.
      * When the cap is reached, new connections are rejected promptly (HTTP: 503) instead of
      * being queued behind a saturated pool. This is the last-resort governor under duress;
      * normal operation should not reach it. Key: {@code tunnel.N.option.i2ptunnel.server.maxConnections}.
@@ -152,7 +152,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     public static final String PROP_MAX_CONNECTIONS = "i2ptunnel.server.maxConnections";
 
     /**
-     * Config key to override the socket read timeout in ms; 0 (default) = shut down silent
+     * <p>Config key to override the socket read timeout in ms; 0 (default) = shut down silent
      * connections promptly (HTTP server falls back to SERVER_READ_TIMEOUT_GET).
      * Key: {@code tunnel.N.option.i2ptunnel.server.readTimeout}.
      * @since 0.9.71+
@@ -160,7 +160,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     public static final String PROP_READ_TIMEOUT = "i2ptunnel.server.readTimeout";
 
     /**
-     * Default write timeout for the outbound I2P stream (ms). Without a bounded value,
+     * <p>Default write timeout for the outbound I2P stream (ms). Without a bounded value,
      * a stalled peer (send window not advancing, e.g. under a SYN flood) holds a server
      * handler thread for the full streaming disconnect timeout (default 120s) inside
      * {@code MessageOutputStream#flush} or {@code close()}. A bounded write timeout
@@ -175,7 +175,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     private static final long DEFAULT_WRITE_TIMEOUT = 60 * 1000L;
 
     /**
-     * Config key to override the outbound write timeout in ms (0 = use the streaming
+     * <p>Config key to override the outbound write timeout in ms (0 = use the streaming
      * default, which can be the full 120s disconnect timeout with no ACK progress).
      * Key: {@code tunnel.N.option.i2ptunnel.server.writeTimeout}.
      * @since 0.9.71+
@@ -183,7 +183,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     public static final String PROP_WRITE_TIMEOUT = "i2ptunnel.server.writeTimeout";
 
     /**
-     * Config key to cap this tunnel's private server handler pool in threads.
+     * <p>Config key to cap this tunnel's private server handler pool in threads.
      * Each server tunnel owns a per-port pool summed under the global
      * {@code i2ptunnel.serverHandler.threads} budget; unset or &lt; 2 follows the
      * Tuner-managed default ({@code i2ptunnel.server.threads}).
@@ -191,70 +191,70 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
      * @since 0.9.71+
      */
     public static final String PROP_SERVER_THREADS = "i2ptunnel.server.threads";
-    /** Delay before recreating the server socket. */
+    /** <p>Delay before recreating the server socket. */
     private static final long RECONNECT_DELAY_2MIN = 120 * 1000L;
-    /** Delay before the short recovery attempt. */
+    /** <p>Delay before the short recovery attempt. */
     private static final long RECONNECT_DELAY_10S = 10 * 1000L;
     /**
-     * Pool running the per-connection client handlers, taken from the
+     * <p>Pool running the per-connection client handlers, taken from the
      * TunnelControllerGroup so server load stays inside its own thread budget.
      * Created in run(); null until then.
      */
     protected volatile ThreadPoolExecutor _clientExecutor;
     /**
-     * The controller group that owns this tunnel's runner pool, cached from
+     * <p>The controller group that owns this tunnel's runner pool, cached from
      * {@link TunnelControllerGroup#getInstance} once in {@link #run}. Cached
      * because the singleton accessor synchronizes on the class object, which a
      * per-request call would turn into contention across every tunnel thread.
      * @since 0.9.71+
      */
     protected volatile TunnelControllerGroup _tcg;
-    /** The open client connections, by hash. */
+    /** <p>The open client connections, by hash. */
     private final Map<Integer, InetSocketAddress> _socketMap = new ConcurrentHashMap<>(4);
-    /** Filter deciding which connections to accept. */
+    /** <p>Filter deciding which connections to accept. */
     private volatile StatefulConnectionFilter _filter;
 
     /**
-     * Concurrent inbound connection cap, 0 = unlimited. Read from PROP_MAX_CONNECTIONS.
+     * <p>Concurrent inbound connection cap, 0 = unlimited. Read from PROP_MAX_CONNECTIONS.
      * @since 0.9.71+
      */
     private volatile int _maxConnections;
 
     /**
-     * Active connection count used by the gate above.
+     * <p>Active connection count used by the gate above.
      * @since 0.9.71+
      */
     private final AtomicInteger _activeConnections = new AtomicInteger();
 
     /**
-     * Per-tunnel server handler pool cap, -1 = Tuner-managed default.
+     * <p>Per-tunnel server handler pool cap, -1 = Tuner-managed default.
      * Read from PROP_SERVER_THREADS; re-applied live in {@link #optionsUpdated(I2PTunnel)}.
      * @since 0.9.71+
      */
     private volatile int _serverThreadOverride = -1;
 
     /**
-     * HTTP bidirectional server task, null for standard tunnel server.
+     * <p>HTTP bidirectional server task, null for standard tunnel server.
      */
     protected I2PTunnelTask task;
     /**
-     * True for HTTP bidirectional server mode.
+     * <p>True for HTTP bidirectional server mode.
      */
     protected boolean bidir;
     /**
-     * Server ID for HTTP bidirectional proxies; not incremented, always 0.
+     * <p>Server ID for HTTP bidirectional proxies; not incremented, always 0.
      */
     protected static volatile long serverId = 0;
-    /** Default port of the client socket. */
+    /** <p>Default port of the client socket. */
     private static final int DEFAULT_LOCAL_PORT = 4488;
     /**
-     * Local port a HTTP bidir subclass hands to its proxy, replacing the
+     * <p>Local port a HTTP bidir subclass hands to its proxy, replacing the
      * {@link #DEFAULT_LOCAL_PORT} placeholder. Unused by a standard server.
      */
     protected int localPort = DEFAULT_LOCAL_PORT;
 
     /**
-     * Non-blocking: the key is decoded and a disconnected socket manager is built
+     * <p>Non-blocking: the key is decoded and a disconnected socket manager is built
      * here; the session is only connected, and the server socket only opened, by
      * {@link #startRunning()}.
      *
@@ -278,7 +278,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Non-blocking: the key file is read and a disconnected socket manager built
+     * <p>Non-blocking: the key file is read and a disconnected socket manager built
      * here; the session is only connected, and the server socket only opened, by
      * startRunning(). An unreadable file posts openServerResult "error" and throws.
      *
@@ -309,7 +309,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Non-blocking: a disconnected socket manager is built from the already-open
+     * <p>Non-blocking: a disconnected socket manager is built from the already-open
      * key stream here; the session is only connected, and the server socket only
      * opened, by startRunning(). The stream is not closed by this constructor.
      *
@@ -333,7 +333,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Non-blocking: wraps a socket manager the caller has already built and
+     * <p>Non-blocking: wraps a socket manager the caller has already built and
      * connected, and marks the server open, so the caller is responsible for
      * the session rather than this constructor.
      *
@@ -356,7 +356,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Opens the client socket and starts serving.
+     * <p>Opens the client socket and starts serving.
      *
      * @param host the host to bind to
      * @param port the port to bind to
@@ -368,13 +368,13 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
         buildSocketMap(tunnel.getClientOptions());
     }
 
-    /** Delay between the connection retries. */
+    /** <p>Delay between the connection retries. */
     private static final int RETRY_DELAY = 15*1000;
-    /** Connection attempts before giving up. */
+    /** <p>Connection attempts before giving up. */
     private static final int MAX_RETRIES = 20;
 
     /**
-     * Create the socket manager from the private key data.
+     * <p>Create the socket manager from the private key data.
      *
      * @param privData the stream to read the destination and private key from
      * @param keyName the key file as the tunnel config names it, or null if the
@@ -430,7 +430,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Build the access filter a server tunnel was configured with.
+     * <p>Build the access filter a server tunnel was configured with.
      * <p>
      * A filter the operator named but that cannot be read is a policy that failed
      * to load, not an absence of policy. Continuing with
@@ -476,7 +476,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Add an alternate EdDSA_SHA512_Ed25519 subsession alongside a DSA_SHA1
+     * <p>Add an alternate EdDSA_SHA512_Ed25519 subsession alongside a DSA_SHA1
      * primary session.
      * <p>
      * Runs only when {@link #PROP_ALT_PKF} names a resolvable key file and the
@@ -520,7 +520,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Connect the session and subsessions with retries.
+     * <p>Connect the session and subsessions with retries.
      *
      * @throws IllegalArgumentException if max retries reached
      */
@@ -581,7 +581,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Warning, blocks while connecting to router and building tunnels;
+     * <p>Warning, blocks while connecting to router and building tunnels;
      *
      * @throws IllegalArgumentException if the I2CP configuration is b0rked so
      *                                  badly that we can't create a socketManager
@@ -606,7 +606,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Start running the I2PTunnelServer.
+     * <p>Start running the I2PTunnelServer.
      * Warning, blocks while connecting to router and building tunnels;
      *
      * @throws IllegalArgumentException if the I2CP configuration is b0rked so
@@ -622,7 +622,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Check if the session's offline signature is about to expire.
+     * <p>Check if the session's offline signature is about to expire.
      * Throws if expiration is imminent, logs a warning if soon.
      *
      * @param session the I2P session to check
@@ -651,7 +651,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Set the read idle timeout for newly-created connections (in milliseconds).
+     * <p>Set the read idle timeout for newly-created connections (in milliseconds).
      * After this time expires without data being reached from the I2P network,
      * the connection itself will be closed.
      * <p>
@@ -667,7 +667,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     public void setReadTimeout(long ms) {readTimeout = ms;}
 
     /**
-     * Try to reserve a slot in the concurrent-connection gate.
+     * <p>Try to reserve a slot in the concurrent-connection gate.
      * Call right after accept(), before dispatching the handler. When this returns
      * false the connection must be rejected (rejectConnection) and never dispatched.
      * The reserved slot is released by {@link #releaseConnection()}, which runs in the handler's
@@ -681,7 +681,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Release a reservation taken by {@link #tryAcquireConnection()}. Idempotent-safe only when
+     * <p>Release a reservation taken by {@link #tryAcquireConnection()}. Idempotent-safe only when
      * paired with the acquire; must run exactly once per accepted connection.
      * @since 0.9.71+
      */
@@ -690,7 +690,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Decide whether a concurrent-connection slot is available and, if so, reserve it.
+     * <p>Decide whether a concurrent-connection slot is available and, if so, reserve it.
      * Pure decision, no router context: called by the accept loop right after accept(),
      * before a handler thread is consumed. Cap 0 = unlimited = always available and no
      * reservation is recorded. The caller MUST pair a successful reservation with
@@ -711,7 +711,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Release a slot reserved by {@link #acquireConnectionSlot}. Clamped at zero so a config
+     * <p>Release a slot reserved by {@link #acquireConnectionSlot}. Clamped at zero so a config
      * change mid-flight (cap turned on while unlimited connections are live) can never
      * push the counter negative and permanently disable the gate.
      *
@@ -727,7 +727,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Parse the per-tunnel server handler pool override.
+     * <p>Parse the per-tunnel server handler pool override.
      * Pure decision: null or non-numeric values yield -1 (use the Tuner-managed
      * default); values below the floor (&lt; 2) are also treated as "no override"
      * to match {@link TunnelControllerGroup#normalizeThreadOverride(int)}.
@@ -747,7 +747,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Decide whether a connection should be rejected because the handler
+     * <p>Decide whether a connection should be rejected because the handler
      * queue is already drowning. Pure decision, no router context: called
      * from the accept loop after accept() and before a handler thread is
      * consumed.
@@ -785,7 +785,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Back-compat overload when the caller has no handle-time sample yet.
+     * <p>Back-compat overload when the caller has no handle-time sample yet.
      * Uses {@link #DEFAULT_HANDLE_MS} for the drain estimate.
      *
      * @param queueDepth current queued task count
@@ -800,13 +800,13 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Fallback average handler time (ms) when no recent blockingHandleTime
+     * <p>Fallback average handler time (ms) when no recent blockingHandleTime
      * sample is available for the drain estimate.
      * @since 0.9.71+
      */
     static final long DEFAULT_HANDLE_MS = 2_000L;
     /**
-     * Reject only when a fully busy pool would need longer than this to drain
+     * <p>Reject only when a fully busy pool would need longer than this to drain
      * the queue. Generous enough that normal bursts queue and complete
      * (minimal drops) without pinning sockets indefinitely.
      * @since 0.9.71+
@@ -814,7 +814,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     static final long MAX_QUEUE_DRAIN_MS = 30_000L;
 
     /**
-     * Refuse an inbound connection when the gate cap is exceeded. Base implementation
+     * <p>Refuse an inbound connection when the gate cap is exceeded. Base implementation
      * closes the socket; I2PTunnelHTTPServer overrides to send a 503 first. Warnings are
      * rate-limited so a flood of rejections cannot spam the log.
      *
@@ -826,7 +826,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Refuse an inbound connection with an accurate reason. Queue-depth
+     * <p>Refuse an inbound connection with an accurate reason. Queue-depth
      * rejects are not connection-cap rejects. Conflating them made every
      * saturated-queue drop look like a maxConnections trip (and logged
      * maxConnections=0 when the cap was unlimited).
@@ -853,7 +853,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Rate-limited queue-full warning with the real pool metrics that drove
+     * <p>Rate-limited queue-full warning with the real pool metrics that drove
      * the gate (not the connection-slot counter, which is often 0 here).
      *
      * @param ex the saturated handler pool
@@ -876,7 +876,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * 60s average handler time in ms for the queue drain estimate, or 0 when
+     * <p>60s average handler time in ms for the queue drain estimate, or 0 when
      * no recent sample exists (caller falls back to the default).
      *
      * @return average blockingHandleTime, or 0 if unavailable
@@ -894,13 +894,13 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
         return (long) avg;
     }
 
-    /** Minimum interval between gate-rejection warnings. @since 0.9.71+. */
+    /** <p>Minimum interval between gate-rejection warnings. @since 0.9.71+. */
     private static final long REJECT_WARN_MS = 30 * 1000L;
-    /** Last gate-rejection warning timestamp for rate limiting. @since 0.9.71+. */
+    /** <p>Last gate-rejection warning timestamp for rate limiting. @since 0.9.71+. */
     private final AtomicLong _lastRejectWarn = new AtomicLong();
 
     /**
-     * Get the read idle timeout for newly-created connections (in milliseconds).
+     * <p>Get the read idle timeout for newly-created connections (in milliseconds).
      * <p>
      * Less than or equal to 0 means forever.
      * Default -1 (forever) as of 0.9.36 for standard tunnels, but extending classes may override.
@@ -911,7 +911,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     public long getReadTimeout() {return readTimeout;}
 
     /**
-     * Return the socket manager, or null if destroyed.
+     * <p>Return the socket manager, or null if destroyed.
      *
      * @return the socket manager, or null
      * @since 0.9.63
@@ -925,7 +925,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Note that the tunnel can be reopened after this by calling startRunning().
+     * <p>Note that the tunnel can be reopened after this by calling startRunning().
      * This does not release all resources. In particular, the I2PSocketManager remains
      * and it may have timer threads that continue running.
      * <p>
@@ -967,7 +967,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Note that the tunnel cannot be reopened after this by calling startRunning(),
+     * <p>Note that the tunnel cannot be reopened after this by calling startRunning(),
      * as it will destroy the underlying socket manager.
      * This releases all resources.
      *
@@ -983,7 +983,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Update the I2PSocketManager.
+     * <p>Update the I2PSocketManager.
      * And since 0.9.15, the target host and port.
      *
      * @since 0.9.1
@@ -1050,7 +1050,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Determine the write timeout to bind the outbound I2P stream to, in ms.
+     * <p>Determine the write timeout to bind the outbound I2P stream to, in ms.
      * <p>
      * A stalled peer (send window not advancing, e.g. under a SYN flood) otherwise holds a
      * server handler thread for the full streaming disconnect timeout (default 120s) inside
@@ -1079,7 +1079,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Update the ports map.
+     * <p>Update the ports map.
      *
      * @param props the tunnel options, targetForPort.N entries define the map
      * @since 0.9.9
@@ -1109,7 +1109,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Runs the I2PTunnelServer to accept and handle incoming connections asynchronously.
+     * <p>Runs the I2PTunnelServer to accept and handle incoming connections asynchronously.
      * <p>
      * Accepts connections in a loop, submitting each to the thread pool via
      * {@code execute()}. Handles expected exceptions with retries and logs errors.
@@ -1261,7 +1261,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Sleep for the given duration, ignoring interruption (but restoring the flag).
+     * <p>Sleep for the given duration, ignoring interruption (but restoring the flag).
      *
      * @param delayMs the time to sleep in milliseconds
      */
@@ -1274,7 +1274,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Sleep for 2 minutes and recreate the server socket.
+     * <p>Sleep for 2 minutes and recreate the server socket.
      */
     private void reconnectServerSocket() {
         sleepIgnoringInterrupt(RECONNECT_DELAY_2MIN);
@@ -1282,7 +1282,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Attempt to recover the server socket with a shorter delay.
+     * <p>Attempt to recover the server socket with a shorter delay.
      * On failure, destroy the tunnel.
      *
      * @return true if recovered, false if gave up
@@ -1309,7 +1309,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Close an I2P socket silently, ignoring any exceptions.
+     * <p>Close an I2P socket silently, ignoring any exceptions.
      *
      * @param s the socket to close, null is ignored
      */
@@ -1318,21 +1318,21 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Run the blockingHandler.
+     * <p>Run the blockingHandler.
      */
     private class Handler implements Runnable {
-        /** The I2P socket being served. */
+        /** <p>The I2P socket being served. */
         private final I2PSocket _i2ps;
 
         /**
-         * Builds the handler for one socket.
+         * <p>Builds the handler for one socket.
          *
          * @param socket the I2P socket to serve
          */
         public Handler(I2PSocket socket) {_i2ps = socket;}
 
         /**
-         * Handle the connection by delegating to blockingHandle().
+         * <p>Handle the connection by delegating to blockingHandle().
          */
         @Override
         public void run() {
@@ -1345,7 +1345,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * This is run in a thread from a limited-size thread pool via {@code Handler.run()},
+     * <p>This is run in a thread from a limited-size thread pool via {@code Handler.run()},
      * except for a standard server (this class, no extension, as determined in getUsePool()),
      * it is run directly in the acceptor thread (see run()).
      * <p>
@@ -1422,7 +1422,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Creates a TCP socket connection to the configured destination.
+     * <p>Creates a TCP socket connection to the configured destination.
      * <p>
      * This method resolves the target host and port for the incoming connection,
      * supporting port-based destination mapping via the client options. If a port
@@ -1467,7 +1467,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Gets a human-readable string representation of the target socket.
+     * <p>Gets a human-readable string representation of the target socket.
      * <p>
      * This method is used for logging and error messages when socket creation
      * fails. It returns the configured destination address, taking into account
@@ -1491,7 +1491,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Creates a TCP socket connection to the specified destination.
+     * <p>Creates a TCP socket connection to the specified destination.
      * <p>
      * This convenience method delegates to getSocket() with forceNonSSL=false,
      * allowing SSL configuration to be controlled by client options.
@@ -1510,7 +1510,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Get or lazily create the SSL socket factory.
+     * <p>Get or lazily create the SSL socket factory.
      *
      * @return the shared SSL socket factory, created on first use
      * @throws IOException if the factory cannot be initialized, wrapping the
@@ -1533,7 +1533,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Create a socket with a unique local address derived from the peer hash.
+     * <p>Create a socket with a unique local address derived from the peer hash.
      *
      * @param from the peer's destination hash, supplying the unique local
      *             address bytes
@@ -1562,7 +1562,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Create a plain (non-SSL) socket connection.
+     * <p>Create a plain (non-SSL) socket connection.
      *
      * @param host the address to connect to
      * @param port the port to connect to
@@ -1577,7 +1577,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * Get a regular or SSL socket depending on config.
+     * <p>Get a regular or SSL socket depending on config.
      * The SSL config applies to all hosts/ports, unless forced off.
      *
      * @param from hash of the peer's destination for local address binding

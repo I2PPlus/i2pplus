@@ -3,6 +3,7 @@ package net.i2p.router.crypto.ratchet;
 import net.i2p.data.SessionKey;
 
 /**
+ * <p>
  * Single-use tag set for handling inbound Existing Session messages in database replies with fixed
  * nonce of 0, designed for DSM/DSRM response processing.
  *
@@ -10,13 +11,13 @@ import net.i2p.data.SessionKey;
  */
 class SingleTagSet extends RatchetTagSet {
 
-    /** The one tag this set holds. */
+    /** <p>The one tag this set holds. */
     private final RatchetSessionTag _tag;
-    /** True once the tag has been used. */
+    /** <p>True once the tag has been used. */
     private boolean _isUsed;
 
     /**
-     * For outbound Existing Session.
+     * <p>For outbound Existing Session.
      *
      * @param lsnr the listener that hands the tag back to the owning tunnel
      * @param key the session key the tag's inbound messages will be decrypted with
@@ -49,7 +50,7 @@ class SingleTagSet extends RatchetTagSet {
     }
 
     /**
-     * The tag set as log fragments: the tag's fingerprint and the key's size,
+     * <p>The tag set as log fragments: the tag's fingerprint and the key's size,
      * never the key bytes. The tag is the symmetric key of one message, so all
      * twelve characters of it in a log line put a live key where anyone with
      * console access can read it.

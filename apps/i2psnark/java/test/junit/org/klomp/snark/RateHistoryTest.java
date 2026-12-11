@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for <code>PeerCoordinator.setRate</code> and <code>getRate</code>, the
+ * <p>Tests for <code>PeerCoordinator.setRate</code> and <code>getRate</code>, the
  * RATE_DEPTH-deep ring behind the upload/download rates shown in the UI and reported
  * through <code>Snark.getDownloadRate()</code>. The ring holds per-CHECK_PERIOD byte
  * totals, most recent first, terminated by a negative sentinel; <code>getRate</code>
@@ -21,12 +21,12 @@ import org.junit.Test;
 public class RateHistoryTest {
 
     /**
-     * Fixture group for the rate ring; it holds no state.
+     * <p>Fixture group for the rate ring; it holds no state.
      */
     public RateHistoryTest() {}
 
     /**
-     * A fresh ring holds no complete sample, so the rate is zero rather than a
+     * <p>A fresh ring holds no complete sample, so the rate is zero rather than a
      * division over the sentinel.
      */
     @Test
@@ -36,7 +36,7 @@ public class RateHistoryTest {
     }
 
     /**
-     * One sample of 1000 bytes in a 5 s period is 200 B/s.
+     * <p>One sample of 1000 bytes in a 5 s period is 200 B/s.
      */
     @Test
     public void testSingleSampleRate() {
@@ -47,7 +47,7 @@ public class RateHistoryTest {
     }
 
     /**
-     * Two samples shift the first down instead of duplicating the second: the ring is
+     * <p>Two samples shift the first down instead of duplicating the second: the ring is
      * {newest, previous, sentinel}. Under the misplaced-insert bug this held
      * {2000, 2000, -1} and the oldest slot was never filled.
      */
@@ -62,7 +62,7 @@ public class RateHistoryTest {
     }
 
     /**
-     * Three distinct pushes leave three distinct samples, newest first, oldest last.
+     * <p>Three distinct pushes leave three distinct samples, newest first, oldest last.
      * This is the regression pin for the insert-inside-the-shift-loop bug: the buggy
      * version left {3000, 3000, 2000}.
      */
@@ -76,7 +76,7 @@ public class RateHistoryTest {
     }
 
     /**
-     * A full ring is weighted 3:2:1 newest to oldest, over RATE_DEPTH * CHECK_PERIOD.
+     * <p>A full ring is weighted 3:2:1 newest to oldest, over RATE_DEPTH * CHECK_PERIOD.
      */
     @Test
     public void testWeightedAverageOverFullRing() {
@@ -89,7 +89,7 @@ public class RateHistoryTest {
     }
 
     /**
-     * A fourth push drops the oldest sample; the ring is fixed size and never grows.
+     * <p>A fourth push drops the oldest sample; the ring is fixed size and never grows.
      */
     @Test
     public void testOldestSampleFallsOff() {
@@ -103,7 +103,7 @@ public class RateHistoryTest {
     }
 
     /**
-     * A zero-byte period is a real reading (the peer went quiet), not the "no sample
+     * <p>A zero-byte period is a real reading (the peer went quiet), not the "no sample
      * yet" sentinel, so it stays in the weighted average and drags the rate down
      * instead of ending the walk.
      */
@@ -120,7 +120,7 @@ public class RateHistoryTest {
     }
 
     /**
-     * The ring length is RATE_DEPTH; a caller-supplied array of that size is filled
+     * <p>The ring length is RATE_DEPTH; a caller-supplied array of that size is filled
      * completely and no element outside it is touched.
      */
     @Test

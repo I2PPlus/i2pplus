@@ -17,7 +17,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the summary a storage check pass reports for files that lost their
+ * <p>Tests for the summary a storage check pass reports for files that lost their
  * data, {@link Storage#resetSummary} and {@link Storage#repairSummary}.
  *
  * <p>A check pass used to log one error per file. A torrent with hundreds of
@@ -33,15 +33,15 @@ import org.junit.Test;
  */
 public class StorageLengthSummaryTest {
 
-    /** Temp root the data directory lives under. */
+    /** <p>Temp root the data directory lives under. */
     private File _baseDir;
-    /** Where the torrent's files live. */
+    /** <p>Where the torrent's files live. */
     private File _dataDir;
-    /** Messages the storage check pass reported to its listener. */
+    /** <p>Messages the storage check pass reported to its listener. */
     private List<String> _messages;
 
     /**
-     * One instance per test method: JUnit builds a fresh test object and runs
+     * <p>One instance per test method: JUnit builds a fresh test object and runs
      * setUp() before each one, which is what keeps each test's temp tree and
      * message log separate from the others.
      *
@@ -50,7 +50,7 @@ public class StorageLengthSummaryTest {
     public StorageLengthSummaryTest() {}
 
     /**
-     * Create a fresh data directory and message log for one test.
+     * <p>Create a fresh data directory and message log for one test.
      *
      * @throws IOException if the temp directory cannot be created
      */
@@ -63,7 +63,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Remove the temp tree a test wrote into.
+     * <p>Remove the temp tree a test wrote into.
      */
     @After
     public void tearDown() {
@@ -71,7 +71,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * A wiped staging dir leaves the finished file in the data dir and the rest
+     * <p>A wiped staging dir leaves the finished file in the data dir and the rest
      * as zero-length placeholders. The pass reports that once, not per file.
      *
      * @throws Throwable on torrent creation, truncation, or verification failure
@@ -96,7 +96,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * A new download has every file empty, which is not a finding worth a line.
+     * <p>A new download has every file empty, which is not a finding worth a line.
      *
      * @throws Throwable on torrent creation, truncation, or verification failure
      */
@@ -113,7 +113,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * A vanished file is recreated empty and reported in the same single line,
+     * <p>A vanished file is recreated empty and reported in the same single line,
      * labelled so a reader can tell it from a file that was never written.
      *
      * @throws Throwable on torrent creation, deletion, or verification failure
@@ -131,7 +131,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * The line names the staging dir's state, so a reader can tell a temp dir a
+     * <p>The line names the staging dir's state, so a reader can tell a temp dir a
      * restart wiped from a plain partial download.
      *
      * @throws IOException if the staging dir or a marker file cannot be created
@@ -150,7 +150,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * A partial write is a real finding, reported once, with the bytes resized.
+     * <p>A partial write is a real finding, reported once, with the bytes resized.
      */
     @Test
     public void repairSummaryCountsTheResizedFiles() {
@@ -162,7 +162,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * A three-file torrent, fully downloaded and verified, checked through a
+     * <p>A three-file torrent, fully downloaded and verified, checked through a
      * listener that records the messages the check pass reports.
      *
      * @return a storage whose files are all at their declared lengths
@@ -181,7 +181,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Storage listener keeping only the status messages, which is what the
+     * <p>Storage listener keeping only the status messages, which is what the
      * check pass reports; the progress callbacks are of no interest here.
      */
     private class Recorder implements StorageListener {
@@ -193,7 +193,7 @@ public class StorageLengthSummaryTest {
         public void setWantedPieces(Storage storage) {}
 
         /**
-         * Record one status message for the test to assert on.
+         * <p>Record one status message for the test to assert on.
          *
          * @param message the message the check pass reported
          */
@@ -203,7 +203,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * The util every Storage constructor needs, on the global context, with
+     * <p>The util every Storage constructor needs, on the global context, with
      * padding off (so the file count is exactly what was written) and staging
      * left disabled.
      *
@@ -216,7 +216,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Build the metainfo for a directory by creating a torrent from it.
+     * <p>Build the metainfo for a directory by creating a torrent from it.
      *
      * @param util the util to build with
      * @param base the directory holding the torrent's files
@@ -231,7 +231,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Round-trip a metainfo through its bencoded form.
+     * <p>Round-trip a metainfo through its bencoded form.
      *
      * @param mi the metainfo to reparse
      * @return the equivalent metainfo read back from bytes
@@ -247,7 +247,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Write a file with the given content.
+     * <p>Write a file with the given content.
      *
      * @param f the file to create
      * @param content the bytes to write
@@ -260,7 +260,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Resize a file, as a staged file that never got its data, or a wiped
+     * <p>Resize a file, as a staged file that never got its data, or a wiped
      * staging dir leaving a zero-length placeholder, leaves it.
      *
      * @param f the file to resize
@@ -274,7 +274,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Deterministic file content.
+     * <p>Deterministic file content.
      *
      * @param size the number of bytes to produce
      * @return a byte array of that size
@@ -288,7 +288,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * A fresh temp directory, not a temp file.
+     * <p>A fresh temp directory, not a temp file.
      *
      * @param prefix the name prefix
      * @return the created directory
@@ -302,7 +302,7 @@ public class StorageLengthSummaryTest {
     }
 
     /**
-     * Delete a directory tree.
+     * <p>Delete a directory tree.
      *
      * @param f the root to delete, ignored when null
      */

@@ -39,14 +39,14 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * An inline taglet used to denote literal text, possibly in monospace font.
+ * <p>An inline taglet used to denote literal text, possibly in monospace font.
  *
  * For example, the text:
  * <blockquote>  {@code {@literal a<B>c}}  </blockquote>
  * displays as:
  * <blockquote>  {@literal a<B>c}  </blockquote>
  *
- * <p> The tag {@code {@code ...}} is equivalent to
+ * <p>The tag {@code {@code ...}} is equivalent to
  * {@code <code>{@literal ...}</code>}.
  *
  * For example, the text:

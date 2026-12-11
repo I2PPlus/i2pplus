@@ -8,14 +8,14 @@ import net.i2p.client.streaming.I2PSocket;
 import net.i2p.client.streaming.I2PSocketManager;
 
 /**
- * Bridge to allow accepting new connections.
+ * <p>Bridge to allow accepting new connections.
  */
 class I2PServerSocketFull implements I2PServerSocket {
-    /** The manager that opened this listening socket. */
+    /** <p>The manager that opened this listening socket. */
     private final I2PSocketManagerFull _socketManager;
 
     /**
-     * Bridge to accept connections from the given manager.
+     * <p>Bridge to accept connections from the given manager.
      * @param mgr the socket manager to accept connections from
      */
     public I2PServerSocketFull(I2PSocketManagerFull mgr) {
@@ -23,7 +23,7 @@ class I2PServerSocketFull implements I2PServerSocket {
     }
 
     /**
-     * Waits for the next socket connecting.  If a remote user tried to make a
+     * <p>Waits for the next socket connecting.  If a remote user tried to make a
      * connection and the local application wasn't .{@link #accept()}ing new connections,
      * they should get refused (if .accept() doesn't occur in some small period).
      * Unlike a regular ServerSocket, a connection left unaccepted is answered
@@ -44,7 +44,7 @@ class I2PServerSocketFull implements I2PServerSocket {
     }
 
     /**
-     * Current accept timeout.
+     * <p>Current accept timeout.
      * @return the current timeout in milliseconds
      */
     @Override
@@ -53,21 +53,21 @@ class I2PServerSocketFull implements I2PServerSocket {
     }
 
     /**
-     * Accept timeout in milliseconds.
+     * <p>Accept timeout in milliseconds.
      * @param x timeout in milliseconds
      */
     public void setSoTimeout(long x) {
         _socketManager.getConnectionManager().setSoTimeout(x);
     }
     /**
-     * Close the connection.
+     * <p>Close the connection.
      */
     public void close() {
         _socketManager.getConnectionManager().setAllowIncomingConnections(false);
     }
 
     /**
-     * Socket manager that owns this server socket.
+     * <p>Socket manager that owns this server socket.
      * @return the socket manager
      */
     public I2PSocketManager getManager() {

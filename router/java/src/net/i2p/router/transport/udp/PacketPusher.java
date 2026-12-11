@@ -7,7 +7,7 @@ import net.i2p.util.I2PThread;
 import net.i2p.util.Log;
 
 /**
- * Blocking thread to grab new packets off the outbound fragment
+ * <p>Blocking thread to grab new packets off the outbound fragment
  * pool and toss them onto the outbound packet queues.
  * <p>
  * This class runs a dedicated thread that continuously pulls batches of
@@ -22,7 +22,7 @@ import net.i2p.util.Log;
 class PacketPusher implements Runnable {
 
     /**
-     * Name of the single pusher thread. The Tuner attributes CPU time to
+     * <p>Name of the single pusher thread. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, so the
      * name here and the Tuner's stage table are one fact, not two that can
      * drift.
@@ -31,22 +31,22 @@ class PacketPusher implements Runnable {
      */
     static final String THREAD_NAME_PREFIX = "UDPPktPusher";
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Where outgoing messages are fragmented. */
+    /** <p>Where outgoing messages are fragmented. */
     private final OutboundMessageFragments _fragments;
     /**
-     * Endpoints to push to, in a thread-safe copy-on-write list, for safe
+     * <p>Endpoints to push to, in a thread-safe copy-on-write list, for safe
      * concurrent iterations with minimal locking.
      */
     private final List<UDPEndpoint> _endpoints;
-    /** False once the job has been cancelled. */
+    /** <p>False once the job has been cancelled. */
     private volatile boolean _alive;
-    /** The thread running the push loop. */
+    /** <p>The thread running the push loop. */
     private volatile Thread _thread;
 
     /**
-     * Creates the packet pusher.
+     * <p>Creates the packet pusher.
      *
      * @param ctx the router context used to get the logger
      * @param fragments the outbound message fragment pool to pull packets from
@@ -60,11 +60,11 @@ class PacketPusher implements Runnable {
         _endpoints = (endpoints instanceof CopyOnWriteArrayList) ? endpoints : new CopyOnWriteArrayList<>(endpoints);
     }
 
-    /** Idle backoff, used only if the fragment pool ever comes back empty while alive. */
+    /** <p>Idle backoff, used only if the fragment pool ever comes back empty while alive. */
     private static final long IDLE_BACKOFF_MS = 10;
 
     /**
-     * Starts the packet pusher thread.
+     * <p>Starts the packet pusher thread.
      * This method is synchronized to prevent concurrent startups/shutdowns.
      * <p>Left at {@link Thread#NORM_PRIORITY}, which is what {@link I2PThread} sets. This
      * was the only router thread at MAX_PRIORITY, so when the pool had nothing to send its
@@ -82,7 +82,7 @@ class PacketPusher implements Runnable {
     }
 
     /**
-     * Stops the packet pusher thread.
+     * <p>Stops the packet pusher thread.
      * This method is synchronized to prevent concurrent shutdown/startup races.
      */
     public synchronized void shutdown() {
@@ -94,7 +94,7 @@ class PacketPusher implements Runnable {
     }
 
     /**
-     * The main loop for the packet pusher thread.
+     * <p>The main loop for the packet pusher thread.
      * Continuously pulls packets from the fragment pool and sends them out via endpoints.
      * Includes a blocking wait if no packets are currently available.
      */
@@ -129,7 +129,7 @@ class PacketPusher implements Runnable {
     }
 
     /**
-     * Sends a single UDP packet directly out by selecting an appropriate UDPEndpoint.
+     * <p>Sends a single UDP packet directly out by selecting an appropriate UDPEndpoint.
      * This bypasses the outbound fragment pool's queue and only blocks if the endpoint queue is full.
      * <p>
      * Endpoint selection tries to match the packet's IP version to an endpoint's

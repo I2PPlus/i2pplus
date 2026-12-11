@@ -12,20 +12,20 @@ import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.web.FormHandler;
 
 /**
- * Handles form submissions from the advanced configuration page.
+ * <p>Handles form submissions from the advanced configuration page.
  * Processes and saves changes to router configuration including floodfill settings
  * and advanced router properties. Validates permissions and applies configuration changes.
  */
 public class ConfigAdvancedHandler extends FormHandler {
-    /** Creates a handler; the container calls it with no arguments before each submission. */
+    /** <p>Creates a handler; the container calls it with no arguments before each submission. */
     public ConfigAdvancedHandler() {}
-    /** True when the form asks for the settings to be written. */
+    /** <p>True when the form asks for the settings to be written. */
     private boolean _shouldSave;
-    /** Settings as they were before the form. */
+    /** <p>Settings as they were before the form. */
     private String _oldConfig;
-    /** Settings as the form submitted them. */
+    /** <p>Settings as the form submitted them. */
     private String _config;
-    /** Property filter the page is showing. */
+    /** <p>Property filter the page is showing. */
     private String _ff;
 
     @Override
@@ -38,13 +38,13 @@ public class ConfigAdvancedHandler extends FormHandler {
     }
 
     /**
-     * Set whether to save configuration.
+     * <p>Set whether to save configuration.
      * @param moo ignored; the value only marks saving as enabled
      */
     public void setShouldsave(String moo) { _shouldSave = true; }
 
     /**
-     * Set the floodfill status from form submission.
+     * <p>Set the floodfill status from form submission.
      *
      * @param ff the floodfill status
      * @since 0.9.20
@@ -52,13 +52,13 @@ public class ConfigAdvancedHandler extends FormHandler {
     public void setFf(String ff) {_ff = ff;}
 
     /**
-     * Set the config text.
+     * <p>Set the config text.
      * @param val the config text
      */
     public void setNofilter_config(String val) {_config = val;}
 
     /**
-     * Set the previous config text for diff comparison.
+     * <p>Set the previous config text for diff comparison.
      *
      * @param val the previous config text
      * @since 0.9.33
@@ -66,7 +66,7 @@ public class ConfigAdvancedHandler extends FormHandler {
     public void setNofilter_oldConfig(String val) {_oldConfig = val;}
 
     /**
-     * The user made changes to the config and wants to save them, so
+     * <p>The user made changes to the config and wants to save them, so
      * lets go ahead and do so.
      * <p>
      * We saved the previous config in the form, so we do a diff between the two.
@@ -123,7 +123,7 @@ public class ConfigAdvancedHandler extends FormHandler {
     }
 
     /**
-     * Save floodfill settings.
+     * <p>Save floodfill settings.
      *
      * @since 0.9.20
      */

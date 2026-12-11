@@ -25,7 +25,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Tests for what we remember about the BEP 15 (udp) support of the trackers we
+ * <p>Tests for what we remember about the BEP 15 (udp) support of the trackers we
  * announce to over http: reading and writing a stored verdict, its expiry, the
  * guardrails on which hosts get probed, and the choice of announce URL a
  * verdict leads to.
@@ -35,12 +35,12 @@ import net.i2p.I2PAppContext;
 public class TrackerProbeTest {
 
     /**
-     * JUnit builds one instance per test method, on which {@code setUp} hands
+     * <p>JUnit builds one instance per test method, on which {@code setUp} hands
      * a fresh SnarkManager over.
      */
     public TrackerProbeTest() {}
 
-    /** A time in the middle of the range, so the arithmetic below stays readable. */
+    /** <p>A time in the middle of the range, so the arithmetic below stays readable. */
     private static final long NOW = 1_700_000_000_000L;
 
     private SnarkManager mgr;
@@ -48,7 +48,7 @@ public class TrackerProbeTest {
     private File baseDir;
 
     /**
-     * A manager in a scratch directory, with the config it builds, and no
+     * <p>A manager in a scratch directory, with the config it builds, and no
      * I2CP session, so probing can never reach the network.
      */
     @Before
@@ -66,7 +66,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * Stop the manager and remove the scratch directory.
+     * <p>Stop the manager and remove the scratch directory.
      */
     @After
     public void tearDown() {
@@ -81,7 +81,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * Set, or with a null value clear, one config flag. A context falls back to
+     * <p>Set, or with a null value clear, one config flag. A context falls back to
      * the system properties for anything it was not constructed with, which is
      * how a test sets a flag without rebuilding the manager.
      *
@@ -99,7 +99,7 @@ public class TrackerProbeTest {
     // ---- the stored form ----
 
     /**
-     * A fresh "ok" is a verdict that the host answers udp.
+     * <p>A fresh "ok" is a verdict that the host answers udp.
      */
     @Test
     public void testParseFreshOk() {
@@ -108,7 +108,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A fresh "broken" is a verdict that it does not, and the shorter lifetime
+     * <p>A fresh "broken" is a verdict that it does not, and the shorter lifetime
      * of a "no" is pinned here: a tracker that starts answering udp is not
      * stuck behind a month of the old answer.
      */
@@ -122,7 +122,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A "yes" outlives a "no", and both expire on their own.
+     * <p>A "yes" outlives a "no", and both expire on their own.
      */
     @Test
     public void testParseExpiry() {
@@ -135,7 +135,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * Anything unreadable is no verdict at all, so a hand-edited config cannot
+     * <p>Anything unreadable is no verdict at all, so a hand-edited config cannot
      * make us announce over udp to a tracker that never said it answers there.
      */
     @Test
@@ -150,7 +150,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A verdict written out reads back as the same verdict, and a verdict
+     * <p>A verdict written out reads back as the same verdict, and a verdict
      * written in the future is not trusted.
      */
     @Test
@@ -169,7 +169,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The instant a stored verdict says it was learned, for the expiry and the
+     * <p>The instant a stored verdict says it was learned, for the expiry and the
      * trim; the current time for anything unreadable, so a malformed entry is
      * dropped first rather than kept forever.
      */
@@ -187,7 +187,7 @@ public class TrackerProbeTest {
     // ---- the guardrails on what gets probed ----
 
     /**
-     * Only an I2P name is probeable. A probe of a clearnet host would be an
+     * <p>Only an I2P name is probeable. A probe of a clearnet host would be an
      * outbound announce-shaped packet off the box, which is not what the config
      * asked for.
      */
@@ -215,7 +215,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The host of an announce URL, for grouping the two URLs a dual-transport
+     * <p>The host of an announce URL, for grouping the two URLs a dual-transport
      * tracker is listed as, and for keying a verdict.
      */
     @Test
@@ -235,7 +235,7 @@ public class TrackerProbeTest {
     // ---- the URL a verdict leads to ----
 
     /**
-     * With nothing known about the primary's host, the declared URL is used, so
+     * <p>With nothing known about the primary's host, the declared URL is used, so
      * the shipped behaviour is what a user gets before any probe has run.
      */
     @Test
@@ -247,7 +247,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A primary that is already udp is left alone, port and path and all.
+     * <p>A primary that is already udp is left alone, port and path and all.
      */
     @Test
     public void testPreferUDPAlreadyUDP() {
@@ -256,7 +256,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * When the torrent lists the primary's host over udp, that URL is used,
+     * <p>When the torrent lists the primary's host over udp, that URL is used,
      * with the port and path the torrent gives, because the torrent asserts it.
      */
     @Test
@@ -273,7 +273,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * When a probe says the host answers BEP 15 at the conventional port, and
+     * <p>When a probe says the host answers BEP 15 at the conventional port, and
      * the torrent never says so, the conventional URL is built.
      */
     @Test
@@ -288,7 +288,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A null primary stays null, and a primary with no host in it is left alone.
+     * <p>A null primary stays null, and a primary with no host in it is left alone.
      */
     @Test
     public void testPreferUDPNoHost() {
@@ -298,7 +298,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The hosts a set of announce URLs names for one transport, for knowing
+     * <p>The hosts a set of announce URLs names for one transport, for knowing
      * which hosts the torrent itself lists over udp.
      */
     @Test
@@ -316,7 +316,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The oldest verdicts are the ones dropped, and a request for more than
+     * <p>The oldest verdicts are the ones dropped, and a request for more than
      * there are returns what there is.
      */
     @Test
@@ -338,7 +338,7 @@ public class TrackerProbeTest {
     // ---- the cache, the config flags, and the config file ----
 
     /**
-     * Both switches are off unless the config says otherwise, so the shipped
+     * <p>Both switches are off unless the config says otherwise, so the shipped
      * behaviour is to announce exactly to what the torrent names.
      */
     @Test
@@ -349,7 +349,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * Probing implies the preference, since a verdict is only worth learning
+     * <p>Probing implies the preference, since a verdict is only worth learning
      * in order to use it.
      */
     @Test
@@ -367,7 +367,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A verdict is remembered for the host, in the global config, keyed by
+     * <p>A verdict is remembered for the host, in the global config, keyed by
      * host and not by torrent.
      */
     @Test
@@ -383,7 +383,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A "no" is remembered too, and is what makes us keep announcing over http.
+     * <p>A "no" is remembered too, and is what makes us keep announcing over http.
      */
     @Test
     public void testRecordBroken() {
@@ -395,7 +395,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A verdict with nothing to say is not remembered, so a probe that could
+     * <p>A verdict with nothing to say is not remembered, so a probe that could
      * not run is not written down as a fact about a tracker.
      */
     @Test
@@ -407,7 +407,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A verdict expires on its own: a tracker that stops answering udp, moves
+     * <p>A verdict expires on its own: a tracker that stops answering udp, moves
      * port, or gets filtered is asked again. The stored timestamp is what
      * carries the age, so this is read from a config, the way it is after a
      * restart.
@@ -431,7 +431,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * Nothing is probed while the config has not asked for it.
+     * <p>Nothing is probed while the config has not asked for it.
      */
     @Test
     public void testProbeOffAsksNothing() {
@@ -442,7 +442,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * With probing asked for, and no session to ask over, nothing is written
+     * <p>With probing asked for, and no session to ask over, nothing is written
      * down: the absence of an answer we never sent is not a verdict.
      *
      * @throws InterruptedException if the bounded wait for the probe thread is
@@ -464,7 +464,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A clearnet host is not probed even with probing asked for.
+     * <p>A clearnet host is not probed even with probing asked for.
      */
     @Test
     public void testProbeClearnetRejected() {
@@ -480,7 +480,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A rejected probe leaves no marker behind, so the host is asked again once the probe
+     * <p>A rejected probe leaves no marker behind, so the host is asked again once the probe
      * queue drains. The queue is bounded and the pool drops what does not fit, and the
      * marker is cleared by the probe's own finally block - which never runs for a task
      * that was never started. A host left marked reads as already being probed forever,
@@ -520,7 +520,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A probe that does run clears its marker too, so the host can be asked again after
+     * <p>A probe that does run clears its marker too, so the host can be asked again after
      * its verdict expires rather than being marked in flight forever.
      *
      * @throws Exception if the marker set cannot be read, or the probe thread does not
@@ -540,7 +540,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The set of hosts with a probe queued or running.
+     * <p>The set of hosts with a probe queued or running.
      *
      * @param probe the probe to read
      * @return the hosts marked in flight
@@ -552,7 +552,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * Read a private field of an object.
+     * <p>Read a private field of an object.
      *
      * @param obj the object to read
      * @param name the field name
@@ -566,7 +566,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A config reload replaces the cache with what the config holds, so
+     * <p>A config reload replaces the cache with what the config holds, so
      * deleting the keys reverts the behaviour exactly.
      */
     @Test
@@ -591,7 +591,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The verdict the config file holds for a host.
+     * <p>The verdict the config file holds for a host.
      *
      * @param host the tracker hostname
      * @return the stored value, never null
@@ -603,7 +603,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The verdict the config file holds for a host.
+     * <p>The verdict the config file holds for a host.
      *
      * @param host the tracker hostname
      * @return the stored value, null when the config does not hold one
@@ -626,7 +626,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * The util the manager built, for the session check.
+     * <p>The util the manager built, for the session check.
      *
      * @return the util, never null
      */
@@ -635,7 +635,7 @@ public class TrackerProbeTest {
     }
 
     /**
-     * A string of the requested length, for the host-length limits.
+     * <p>A string of the requested length, for the host-length limits.
      *
      * @param len the length wanted
      * @param c the character to fill with

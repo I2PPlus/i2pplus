@@ -7,7 +7,7 @@ import java.io.IOException;
 import org.junit.Test;
 
 /**
- *  Tests for LimitInputStream.
+ * <p>Tests for LimitInputStream.
  */
 public class LimitInputStreamTest {
 

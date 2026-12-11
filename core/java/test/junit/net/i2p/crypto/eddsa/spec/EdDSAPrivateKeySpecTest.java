@@ -1,5 +1,5 @@
 /**
- * EdDSA-Java by str4d.
+ * <p>EdDSA-Java by str4d.
  *
  * To the extent possible under law, the person who associated CC0 with
  * EdDSA-Java has waived all copyright and related or neighboring rights
@@ -71,7 +71,7 @@ public class EdDSAPrivateKeySpecTest {
     }
 
     /**
-     * The seed ctor must copy the seed; mutating the caller's array afterwards
+     * <p>The seed ctor must copy the seed; mutating the caller's array afterwards
      * must not change the derived key material.
      */
     @Test
@@ -87,7 +87,7 @@ public class EdDSAPrivateKeySpecTest {
     }
 
     /**
-     * The from-H ctor must never clamp the caller's array in place.
+     * <p>The from-H ctor must never clamp the caller's array in place.
      */
     @Test
     public void fromHDoesNotMutateCallerArray() {
@@ -98,7 +98,7 @@ public class EdDSAPrivateKeySpecTest {
     }
 
     /**
-     * An unclamped H must be clamped on the internal copy only, and the
+     * <p>An unclamped H must be clamped on the internal copy only, and the
      * derived key must match the clamped vector.
      */
     @Test
@@ -112,7 +112,7 @@ public class EdDSAPrivateKeySpecTest {
     }
 
     /**
-     * Getters hand out copies; scribbling on them must not corrupt the key.
+     * <p>Getters hand out copies; scribbling on them must not corrupt the key.
      */
     @Test
     public void gettersReturnCopies() {
@@ -127,7 +127,7 @@ public class EdDSAPrivateKeySpecTest {
     }
 
     /**
-     * The direct (a, aPoint, spec) ctor must copy a; mutating the argument
+     * <p>The direct (a, aPoint, spec) ctor must copy a; mutating the argument
      * afterwards must not change the derived public point.
      */
     @Test

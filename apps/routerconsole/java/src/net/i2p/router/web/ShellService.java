@@ -21,7 +21,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Alternative to ShellCommand for plugins based on ProcessBuilder, which
+ * <p>Alternative to ShellCommand for plugins based on ProcessBuilder, which
  * manages
  * a process and keeps track of it's state by maintaining a Process object.
  * <p>
@@ -50,42 +50,43 @@ import net.i2p.util.SystemVersion;
  * @since 1.6.0/0.9.52, moved from net.i2p.app in 0.9.53
  */
 public class ShellService implements ClientApp {
-    /** Option naming the service internally. */
+    /** <p>Option naming the service internally. */
     private static final String NAME_OPTION = "-shellservice.name";
-    /** Option naming the service for display. */
+    /** <p>Option naming the service for display. */
     private static final String DISPLAY_NAME_OPTION = "-shellservice.displayname";
-    /** Directory the command is looked up in. */
+    /** <p>Directory the command is looked up in. */
     private static final String PLUGIN_DIR = "plugins";
-    /** Splits a command line argument on the equals sign. */
+    /** <p>Splits a command line argument on the equals sign. */
     private static final Pattern EQUALS_SPLIT = Pattern.compile("=");
 
-    /** Logger for the shell service. */
+    /** <p>Logger for the shell service. */
     private final Log _log;
-    /** Builder launching the external command. */
+    /** <p>Builder launching the external command. */
     private final ProcessBuilder _pb;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The manager notified of the state changes. */
+    /** <p>The manager notified of the state changes. */
     private final ClientAppManager _cmgr;
-    /** The command line being run. */
+    /** <p>The command line being run. */
     private final String _commandPath;
-    /** File the command's errors are written to. */
+    /** <p>File the command's errors are written to. */
     private final File _errorLog;
-    /** File the command's output is written to. */
+    /** <p>File the command's output is written to. */
     private final File _outputLog;
 
-    /** Current state of the service. */
+    /** <p>Current state of the service. */
     private ClientAppState _state = ClientAppState.UNINITIALIZED;
 
-    /** Internal name of the service. */
+    /** <p>Internal name of the service. */
     private volatile String name = "unnamedClient";
-    /** Name of the service shown in the console. */
+    /** <p>Name of the service shown in the console. */
     private volatile String displayName = "unnamedClient";
 
-    /** The running process, while started. */
+    /** <p>The running process, while started. */
     private Process _p;
 
     /**
+     * <p>
      * Creates a ShellService from command-line args, validating the executable and setting up log files.
      *
      * @param context the application context supplying the log manager
@@ -160,7 +161,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Extract the app process arguments, filtering out -shellservice options.
+     * <p>Extract the app process arguments, filtering out -shellservice options.
      * @param args raw command-line arguments
      * @return filtered argument list
      */
@@ -196,7 +197,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Changes the app state and notifies listeners.
+     * <p>Changes the app state and notifies listeners.
      *
      * @param newState the new state
      * @param message the message for the listeners
@@ -210,7 +211,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Changes the app state and notifies listeners.
+     * <p>Changes the app state and notifies listeners.
      *
      * @param newState the new state
      * @param message the message for the listeners
@@ -220,7 +221,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Determine if a ShellService corresponding to the wrapped application
+     * <p>Determine if a ShellService corresponding to the wrapped application
      * has been started yet. If it hasn't, attempt to start the process and
      * notify the router that it has been started.
      */
@@ -271,7 +272,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Determine if the process running or not.
+     * <p>Determine if the process running or not.
      *
      * @return {@code true} if the Process is NOT running, {@code false} if the
      *         Process is
@@ -282,7 +283,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Determine if the process running or not.
+     * <p>Determine if the process running or not.
      *
      * @return {@code true} if the Process is running, {@code false} if the Process
      *         is
@@ -297,7 +298,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Shut down the process by calling {@code Process.destroy()}.
+     * <p>Shut down the process by calling {@code Process.destroy()}.
      *
      * @param args generally null but could be stopArgs from {@code clients.config}
      */
@@ -319,7 +320,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * Query the state of managed process and determine if it is running
+     * <p>Query the state of managed process and determine if it is running
      * or not. Convert to corresponding ClientAppState and return the correct
      * value.
      *
@@ -337,7 +338,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * The generic name of the ClientApp, used for registration,
+     * <p>The generic name of the ClientApp, used for registration,
      * e.g. "console". Do not translate. Has a special use in the context of
      * ShellService, must match the plugin name.
      *
@@ -349,7 +350,7 @@ public class ShellService implements ClientApp {
     }
 
     /**
-     * The display name of the ClientApp, used in user interfaces.
+     * <p>The display name of the ClientApp, used in user interfaces.
      * The app must translate.
      *
      * @return non-null

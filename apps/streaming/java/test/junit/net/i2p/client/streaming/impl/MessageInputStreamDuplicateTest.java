@@ -13,7 +13,7 @@ import net.i2p.data.ByteArray;
 import net.i2p.data.DataHelper;
 
 /**
- * Tests what a retransmitted block does to the receive buffer, and that
+ * <p>Tests what a retransmitted block does to the receive buffer, and that
  * {@link MessageInputStream#read(byte[], int, int)} validates its arguments
  * before it blocks. A retransmit of a block that is already held used to replace
  * the buffered payload and be counted as new traffic.
@@ -22,20 +22,20 @@ import net.i2p.data.DataHelper;
  */
 public class MessageInputStreamDuplicateTest {
 
-    /** Context for the stream's logging and clock. */
+    /** <p>Context for the stream's logging and clock. */
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
-    /** The stream under test, rebuilt for each case. */
+    /** <p>The stream under test, rebuilt for each case. */
     private MessageInputStream _in;
 
-    /** Build a stream with small blocks so the tests can hold a whole one. */
+    /** <p>Build a stream with small blocks so the tests can hold a whole one. */
     @Before
     public void setUp() {
         _in = new MessageInputStream(CTX, 1024, 64, 64 * 1024, 64);
     }
 
     /**
-     * A retransmit of an out-of-order block that is already buffered must be
+     * <p>A retransmit of an out-of-order block that is already buffered must be
      * reported as a duplicate and must not replace the payload on the map.
      *
      * @throws IOException if the buffered blocks cannot be read back
@@ -55,7 +55,7 @@ public class MessageInputStreamDuplicateTest {
     }
 
     /**
-     * The same on a stream closed locally, where the held block is replaced by a
+     * <p>The same on a stream closed locally, where the held block is replaced by a
      * placeholder: the retransmit is still only a duplicate.
      */
     @Test
@@ -67,7 +67,7 @@ public class MessageInputStreamDuplicateTest {
     }
 
     /**
-     * A block that has already been promoted to the ready list is a duplicate too,
+     * <p>A block that has already been promoted to the ready list is a duplicate too,
      * which is the case the buffer has always handled.
      */
     @Test
@@ -97,7 +97,7 @@ public class MessageInputStreamDuplicateTest {
     }
 
     /**
-     * The range check has to be written as offset &gt; length - count: adding the
+     * <p>The range check has to be written as offset &gt; length - count: adding the
      * two overflows for a huge count and the range then looks legal.
      *
      * @throws IOException not expected; the range is rejected before any read
@@ -108,7 +108,7 @@ public class MessageInputStreamDuplicateTest {
     }
 
     /**
-     * A zero-length read returns at once by contract, and must not wait for data
+     * <p>A zero-length read returns at once by contract, and must not wait for data
      * that may never come.
      *
      * @throws IOException not expected; the zero-length read returns at once
@@ -123,7 +123,7 @@ public class MessageInputStreamDuplicateTest {
     }
 
     /**
-     * A bad range fails immediately rather than after the read timeout, so the
+     * <p>A bad range fails immediately rather than after the read timeout, so the
      * checks run before anything waits.
      *
      * @throws IOException not expected; the range is rejected before any wait
@@ -143,7 +143,7 @@ public class MessageInputStreamDuplicateTest {
     }
 
     /**
-     * A payload block of the given ASCII text.
+     * <p>A payload block of the given ASCII text.
      *
      * @param text the bytes to carry
      * @return a payload block holding those bytes

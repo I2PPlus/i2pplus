@@ -11,7 +11,7 @@ import java.io.OutputStream;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Tests ByteLimitOutputStream byte-counting and completion logic.
+ * <p>Tests ByteLimitOutputStream byte-counting and completion logic.
  *
  * @since 0.9.70+
  */

@@ -20,7 +20,7 @@ import net.i2p.socks.SOCKS5Constants.Command;
 import net.i2p.socks.SOCKS5Constants.Reply;
 
 /**
- * Tests the SOCKS5 request validation helpers checkCommand() and
+ * <p>Tests the SOCKS5 request validation helpers checkCommand() and
  * parseAddressType().
  *
  * @since 0.9.70+
@@ -28,33 +28,33 @@ import net.i2p.socks.SOCKS5Constants.Reply;
 public class SOCKS5ServerTest {
 
     /**
-     * Test instance; each test drives one SOCKS5 request through the server's
+     * <p>Test instance; each test drives one SOCKS5 request through the server's
      * command check or address parser and reads back the fields it filled in and
      * the reply bytes it wrote.
      */
     public SOCKS5ServerTest() {
     }
 
-    /** The reply written when a command the server will not serve is rejected. */
+    /** <p>The reply written when a command the server will not serve is rejected. */
     private static final byte[] REJECT_REPLY = {
         0x05, 0x07, 0x00, 0x03, 0x07,
         '0', '.', '0', '.', '0', '.', '0',
         0x00, 0x00
     };
-    /** The reply written when the address type byte is not one we parse. */
+    /** <p>The reply written when the address type byte is not one we parse. */
     private static final byte[] BAD_ADDRTYPE_REPLY = {
         0x05, 0x08, 0x00, 0x03, 0x07,
         '0', '.', '0', '.', '0', '.', '0',
         0x00, 0x00
     };
 
-    /** A server with no username configured and no IP-to-domain mappings. */
+    /** <p>A server with no username configured and no IP-to-domain mappings. */
     private static SOCKS5Server newServer() {
         return new SOCKS5Server(I2PAppContext.getGlobalContext(), new Socket(), new Properties());
     }
 
     /**
-     * Calls one of the server's private parsers reflectively, unwrapping what it
+     * <p>Calls one of the server's private parsers reflectively, unwrapping what it
      * threw so the test can assert on the protocol exception itself.
      *
      * @param server the server to drive
@@ -75,7 +75,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * CONNECT is served, and accepting a command writes nothing to the client.
+     * <p>CONNECT is served, and accepting a command writes nothing to the client.
      *
      * @throws Throwable on reflection failure
      */
@@ -91,7 +91,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * TOR_RESOLVE is served as well - torsocks sends it before the CONNECT that
+     * <p>TOR_RESOLVE is served as well - torsocks sends it before the CONNECT that
      * carries the same host.
      *
      * @throws Throwable on reflection failure
@@ -108,7 +108,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * BIND is not served, and refusing it writes the reply the client is told
+     * <p>BIND is not served, and refusing it writes the reply the client is told
      * with - the parser leaves nothing half-read behind the refusal.
      *
      * @throws Throwable on reflection or protocol failure
@@ -129,7 +129,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * A command byte outside the set the protocol defines is refused with the
+     * <p>A command byte outside the set the protocol defines is refused with the
      * same reply, so a client that sends a malformed request is not left waiting.
      *
      * @throws Throwable on reflection or protocol failure
@@ -149,7 +149,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * An IPV4 request is read as four bytes and kept as the dotted-quad text the
+     * <p>An IPV4 request is read as four bytes and kept as the dotted-quad text the
      * rest of the code matches mappings against.
      *
      * @throws Throwable on reflection or protocol failure
@@ -168,7 +168,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * A DOMAINNAME request keeps the host text the client sent, byte for byte.
+     * <p>A DOMAINNAME request keeps the host text the client sent, byte for byte.
      *
      * @throws Throwable on reflection or protocol failure
      */
@@ -187,7 +187,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * A DOMAINNAME of zero length is not a host, and the request is refused
+     * <p>A DOMAINNAME of zero length is not a host, and the request is refused
      * rather than left to connect to an empty name.
      *
      * @throws Throwable on reflection or protocol failure
@@ -208,7 +208,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * An IPV6 request consumes all 16 address bytes and renders them, so the port
+     * <p>An IPV6 request consumes all 16 address bytes and renders them, so the port
      * that follows is read from the port and not from the address.
      *
      * @throws Throwable on reflection or protocol failure
@@ -228,7 +228,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * An address type the protocol does not define is refused with the
+     * <p>An address type the protocol does not define is refused with the
      * address-type reply, and the request bytes are not guessed at.
      *
      * @throws Throwable on reflection or protocol failure
@@ -249,7 +249,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * A DOMAINNAME is text from the client, so it may carry a CR or an LF that
+     * <p>A DOMAINNAME is text from the client, so it may carry a CR or an LF that
      * would forge a log line, and its length is bounded only by the 255-byte
      * field that carries it. The logged copy is capped and stripped; the value
      * used to connect is the one the client sent, so a long but legal host name
@@ -285,7 +285,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * A TOR_RESOLVE caches the host under a fake 255.x.x.x address built from it,
+     * <p>A TOR_RESOLVE caches the host under a fake 255.x.x.x address built from it,
      * answers the client with that address, and a later CONNECT naming the fake
      * address gets the original host back.
      *
@@ -330,7 +330,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * A CONNECT to a 255.x.x.x address no RESOLVE has cached is refused - the fake
+     * <p>A CONNECT to a 255.x.x.x address no RESOLVE has cached is refused - the fake
      * address means nothing on its own, and connecting to it literally would go
      * somewhere the client never asked for.
      *
@@ -354,7 +354,7 @@ public class SOCKS5ServerTest {
     }
 
     /**
-     * An `ipmapping.` property turns a client that sent a literal IPV4 address
+     * <p>An `ipmapping.` property turns a client that sent a literal IPV4 address
      * into the mapped domain, and switches the address type with it so the name is
      * looked up rather than connected as a number.
      *

@@ -14,6 +14,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SimpleTimer2;
 
 /**
+ * <p>
  * Periodically ramp the tunnel count with connected peers, and reduce it once nothing is running.
  * We can't use the I2CP idle detector because it's based on traffic, so DHT and announces would
  * keep it non-idle.
@@ -41,38 +42,38 @@ import net.i2p.util.SimpleTimer2;
  */
 class IdleChecker extends SimpleTimer2.TimedEvent {
 
-    /** The torrent being watched. */
+    /** <p>The torrent being watched. */
     private final I2PSnarkUtil _util;
-    /** The coordinators that get stopped when idle. */
+    /** <p>The coordinators that get stopped when idle. */
     private final PeerCoordinatorSet _pcs;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Consecutive checks in which no torrent was running; drives the shrink hysteresis. */
+    /** <p>Consecutive checks in which no torrent was running; drives the shrink hysteresis. */
     private int _noRunningConsec;
-    /** Quantity last pushed to the shared session, which is also its floor. */
+    /** <p>Quantity last pushed to the shared session, which is also its floor. */
     private int _sharedQuantity = MIN_TUNNEL_QTY;
-    /** Guards the idle state. */
+    /** <p>Guards the idle state. */
     private final Object _lock = new Object();
 
-    /** Quiet time that counts as idle - 63 seconds. */
+    /** <p>Quiet time that counts as idle - 63 seconds. */
     private static final long CHECK_TIME = (long) 63 * 1000;
     /**
-     * Consecutive checks with no running torrent required before reducing. Growth is immediate;
+     * <p>Consecutive checks with no running torrent required before reducing. Growth is immediate;
      * only the destructive direction waits.
      */
     private static final int SHRINK_HYSTERESIS = 3;
-    /** Connected peers per tunnel; two peers share one tunnel in each direction. */
+    /** <p>Connected peers per tunnel; two peers share one tunnel in each direction. */
     private static final int PEERS_PER_TUNNEL = 2;
     /**
-     * Tunnels held in each direction while any torrent is running. Matches the cap
+     * <p>Tunnels held in each direction while any torrent is running. Matches the cap
      * {@link I2PSnarkUtil} applies when the session is created, so the floor is never a surprise.
      */
     private static final int MIN_TUNNEL_QTY = 2;
-    /** {@link #decideQuantity} return value meaning the session should be left alone. */
+    /** <p>{@link #decideQuantity} return value meaning the session should be left alone. */
     static final int NO_CHANGE = -1;
 
     /**
-     * Caller must schedule.
+     * <p>Caller must schedule.
      *
      * @param mgr the SnarkManager providing the util and owning this timer
      * @param pcs the peer set whose connectivity state decides whether tunnels may be released
@@ -91,7 +92,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
         }
     }
 
-    /** Reacts to the idle timeout, with the lock held. */
+    /** <p>Reacts to the idle timeout, with the lock held. */
     private void locked_timeReached() {
         if (_util.connected()) {
             // A started-but-peerless torrent still needs its tunnels, so activity is keyed on the
@@ -149,7 +150,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The next idle-check delay: CHECK_TIME spread by up to 5 s either way. The average
+     * <p>The next idle-check delay: CHECK_TIME spread by up to 5 s either way. The average
      * stays at CHECK_TIME.
      *
      * @param r the random to spread with
@@ -161,7 +162,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Applies the decided quantity to the shared session, if it changed.
+     * <p>Applies the decided quantity to the shared session, if it changed.
      *
      * @param anyRunning whether any torrent is running
      * @param peerCount peers across all running torrents
@@ -186,7 +187,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Applies the decided quantity to one pool's own session, if it changed.
+     * <p>Applies the decided quantity to one pool's own session, if it changed.
      *
      * @param td the pool whose applied quantity is compared and, if it
      *           differs, the new one is written to
@@ -203,7 +204,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Connected peers belonging to torrents assigned to a pool, so each pool's tunnel count is
+     * <p>Connected peers belonging to torrents assigned to a pool, so each pool's tunnel count is
      * driven by its own members rather than by the whole client.
      *
      * @param td the pool whose assigned torrents are scanned
@@ -230,6 +231,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>
      * The tunnel count to hold in each direction given the connected peers, never below the floor.
      *
      * @param peerCount total connected peers across all running torrents
@@ -240,7 +242,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Decide whether to reconfigure the session's tunnel quantity.
+     * <p>Decide whether to reconfigure the session's tunnel quantity.
      *
      * <p>Pure decision logic, split out so it can be exercised without a router. The quantity
      * currently applied is taken as a parameter rather than read from the configured options:
@@ -276,6 +278,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>
      * Reduces the shared session to the floor of 2 in / 2 out once nothing is running, so tracker
      * and DHT traffic keep a usable path while idle. Never re-sends a value the session already
      * holds, because the reconfigure handler rebuilds the pool regardless of whether anything
@@ -301,6 +304,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>
      * Apply a quantity to the shared session, logging growth. The shared session also carries the
      * trackers, DHT and announces, so it is floored whenever any torrent is running.
      *
@@ -319,7 +323,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Apply a quantity to one pool's own session. Each pool is floored independently, so this
+     * <p>Apply a quantity to one pool's own session. Each pool is floored independently, so this
      * never writes to the shared session or to any sibling pool.
      *
      * @param td the pool whose own session receives the new quantity
@@ -338,7 +342,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Parse a configured backup quantity, defaulting to zero when absent or unparseable.
+     * <p>Parse a configured backup quantity, defaulting to zero when absent or unparseable.
      *
      * @param raw the configured value, may be null
      * @return the backup quantity, never negative
@@ -353,7 +357,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Note a tunnel increase for the console or the standalone log.
+     * <p>Note a tunnel increase for the console or the standalone log.
      *
      * @param target the new quantity in each direction
      */
@@ -369,7 +373,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Send one reconfiguration to a single session. Deliberately one session at a time: batching
+     * <p>Send one reconfiguration to a single session. Deliberately one session at a time: batching
      * every pool onto one ReconfigureSessionMessage is what made a busy sibling look like an
      * idle one.
      *
@@ -401,7 +405,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The inbound tunnel count currently applied to the shared session.
+     * <p>The inbound tunnel count currently applied to the shared session.
      *
      * @return the active inbound count, never below {@link #MIN_TUNNEL_QTY}
      * @since 0.9.66+
@@ -411,6 +415,7 @@ class IdleChecker extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>
      * The outbound tunnel count currently applied to the shared session. Inbound and outbound are
      * always pushed together, so this matches {@link #getActiveInboundCount}.
      *

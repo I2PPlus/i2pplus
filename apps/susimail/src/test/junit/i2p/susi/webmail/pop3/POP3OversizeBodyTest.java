@@ -23,7 +23,7 @@ import net.i2p.data.DataHelper;
 import org.junit.Test;
 
 /**
- * What one message too large to store costs the rest of the mailbox.
+ * <p>What one message too large to store costs the rest of the mailbox.
  *
  * <p>The defect: the body reader threw the moment its byte count passed the
  * ceiling, leaving the remainder of that body, and the server's reply to
@@ -44,24 +44,24 @@ import org.junit.Test;
 public class POP3OversizeBodyTest {
 
     /**
-     * A fixture group for the oversized-body path; it holds no state.
+     * <p>A fixture group for the oversized-body path; it holds no state.
      *
      * @since 0.9.72+
      */
     public POP3OversizeBodyTest() {}
 
-    /** One body line, long enough to reach the ceiling in a sane number of lines. */
+    /** <p>One body line, long enough to reach the ceiling in a sane number of lines. */
     private static final String BODY_LINE = repeat('x', 64) + "\r\n";
 
-    /** How many copies of the body line it takes to pass the ceiling. */
+    /** <p>How many copies of the body line it takes to pass the ceiling. */
     private static final int LINES_PAST_THE_LIMIT =
             (POP3MailBox.MAX_BODY_BYTES / BODY_LINE.length()) + 3;
 
-    /** The reply the next pipelined command is answered with. */
+    /** <p>The reply the next pipelined command is answered with. */
     private static final String NEXT_REPLY = "+OK the next message\r\n";
 
     /**
-     * An oversized body is read to its terminating dot rather than abandoned, so
+     * <p>An oversized body is read to its terminating dot rather than abandoned, so
      * the next reply is where the next reply should be.
      *
      * @throws Exception if the private reader cannot be reached
@@ -93,7 +93,7 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * A server that never ends the oversized body is not given an unbounded second
+     * <p>A server that never ends the oversized body is not given an unbounded second
      * read: the drain stops at the same ceiling and the failure says the end was
      * never found, which puts the caller back on the close-the-connection path it
      * already handles.
@@ -125,7 +125,7 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * The batch behind an oversized message still gets its answers. This is the
+     * <p>The batch behind an oversized message still gets its answers. This is the
      * whole point of reading the remainder off the wire: the connection is good,
      * so the messages pipelined after the one that was refused are fetched
      * instead of being reported as failed and left on the server.
@@ -152,7 +152,7 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * The body of a message, n lines long, each one the same length.
+     * <p>The body of a message, n lines long, each one the same length.
      *
      * @param lines how many lines
      * @return the bytes the server sends for that body
@@ -166,7 +166,7 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * A mailbox whose socket hands out one stream.
+     * <p>A mailbox whose socket hands out one stream.
      *
      * @param in what its socket will report as the connection's input
      * @return a mailbox that was never connected
@@ -207,7 +207,7 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * A RETR command reading its reply into a buffer.
+     * <p>A RETR command reading its reply into a buffer.
      *
      * @param buffer where the body is written
      * @return a SendRecv for the command runner
@@ -258,7 +258,7 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * Java 8 has no String.repeat().
+     * <p>Java 8 has no String.repeat().
      *
      * @param c the character to repeat
      * @param n how many times
@@ -273,22 +273,22 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * A stream that hands out one scripted reply, or one line forever, and counts
+     * <p>A stream that hands out one scripted reply, or one line forever, and counts
      * what was taken from it, so a runaway reader shows up as a number.
      */
     private static class CountingStream extends InputStream {
 
-        /** The scripted bytes, null for the endless shape. */
+        /** <p>The scripted bytes, null for the endless shape. */
         private final byte[] _bytes;
-        /** One line to repeat forever, for the endless shape. */
+        /** <p>One line to repeat forever, for the endless shape. */
         private final byte[] _line;
-        /** Where in the bytes or the repeated line this stream stands. */
+        /** <p>Where in the bytes or the repeated line this stream stands. */
         private int _at;
-        /** How many bytes have been handed out. */
+        /** <p>How many bytes have been handed out. */
         private long _read;
 
         /**
-         * Scripts one reply, or one line forever.
+         * <p>Scripts one reply, or one line forever.
          *
          * @param reply the bytes the server sends, null to repeat a line forever
          */
@@ -323,18 +323,18 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * A socket that was never connected and hands out one stream in each
+     * <p>A socket that was never connected and hands out one stream in each
      * direction.
      */
     private static class FixedSocket extends Socket {
 
-        /** What this socket reports as the connection's input. */
+        /** <p>What this socket reports as the connection's input. */
         private final InputStream _in;
-        /** Where this socket writes what the client sends. */
+        /** <p>Where this socket writes what the client sends. */
         private final OutputStream _out = new ByteArrayOutputStream();
 
         /**
-         * Hands out the streams the command runner sees.
+         * <p>Hands out the streams the command runner sees.
          *
          * @param in the bytes the server sends
          */
@@ -354,26 +354,26 @@ public class POP3OversizeBodyTest {
     }
 
     /**
-     * A buffer that counts what it is written, keeps the first bytes of it for the
+     * <p>A buffer that counts what it is written, keeps the first bytes of it for the
      * test to read back, and records how it was told the transfer ended.
      */
     private static class RecordingBuffer implements Buffer {
 
-        /** How many of the bytes written are kept for the test to read back. */
+        /** <p>How many of the bytes written are kept for the test to read back. */
         private final int _keep;
-        /** The bytes kept. */
+        /** <p>The bytes kept. */
         private final ByteArrayOutputStream _bytes = new ByteArrayOutputStream();
-        /** How many bytes were written, kept or not. */
+        /** <p>How many bytes were written, kept or not. */
         private int _written;
-        /** Whether the writer closed the stream. */
+        /** <p>Whether the writer closed the stream. */
         private boolean _closed;
-        /** How the buffer was told the transfer ended, null until it was. */
+        /** <p>How the buffer was told the transfer ended, null until it was. */
         private Boolean _completed;
-        /** True if the buffer heard the outcome before its stream was closed. */
+        /** <p>True if the buffer heard the outcome before its stream was closed. */
         private boolean _heardBeforeClose;
 
         /**
-         * Counts everything and keeps what the test asks for.
+         * <p>Counts everything and keeps what the test asks for.
          *
          * @param keep how many of the bytes to keep, 0 to keep none
          */

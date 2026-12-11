@@ -12,7 +12,7 @@ import net.i2p.util.I2PThread;
 import net.i2p.util.Log;
 
 /**
- * FIFO-based bandwidth limiter for managing inbound and outbound traffic.
+ * <p>FIFO-based bandwidth limiter for managing inbound and outbound traffic.
  * <p>
  * This class provides bandwidth management using First-In-First-Out
  * queues for both inbound and outbound traffic. It implements
@@ -46,64 +46,64 @@ import net.i2p.util.Log;
  * </ul>
  */
 public class FIFOBandwidthLimiter {
-    /** Logger for the bandwidth limiter. */
+    /** <p>Logger for the bandwidth limiter. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Inbound requests waiting for capacity. */
+    /** <p>Inbound requests waiting for capacity. */
     private final List<SimpleRequest> _pendingInboundRequests;
-    /** Outbound requests waiting for capacity. */
+    /** <p>Outbound requests waiting for capacity. */
     private final List<SimpleRequest> _pendingOutboundRequests;
-    /** How many bytes we can consume for inbound transmission immediately. */
+    /** <p>How many bytes we can consume for inbound transmission immediately. */
     private final AtomicInteger _availableInbound = new AtomicInteger();
-    /** How many bytes we can consume for outbound transmission immediately. */
+    /** <p>How many bytes we can consume for outbound transmission immediately. */
     private final AtomicInteger _availableOutbound = new AtomicInteger();
-    /** How many bytes we can queue up for bursting. */
+    /** <p>How many bytes we can queue up for bursting. */
     private final AtomicInteger _unavailableInboundBurst = new AtomicInteger();
-    /** How many bytes we can queue up for bursting. */
+    /** <p>How many bytes we can queue up for bursting. */
     private final AtomicInteger _unavailableOutboundBurst = new AtomicInteger();
-    /** How large _unavailableInbound can get. */
+    /** <p>How large _unavailableInbound can get. */
     private volatile int _maxInboundBurst;
-    /** How large _unavailableInbound can get. */
+    /** <p>How large _unavailableInbound can get. */
     private volatile int _maxOutboundBurst;
-    /** How large _availableInbound can get - aka our inbound rate during a burst. */
+    /** <p>How large _availableInbound can get - aka our inbound rate during a burst. */
     private volatile int _maxInbound;
-    /** How large _availableOutbound can get - aka our outbound rate during a burst. */
+    /** <p>How large _availableOutbound can get - aka our outbound rate during a burst. */
     private volatile int _maxOutbound;
-    /** Shortcut of whether our outbound rate is unlimited - UNUSED, always false for now. */
+    /** <p>Shortcut of whether our outbound rate is unlimited - UNUSED, always false for now. */
     private volatile boolean _outboundUnlimited;
-    /** Shortcut of whether our inbound rate is unlimited - UNUSED, always false for now. */
+    /** <p>Shortcut of whether our inbound rate is unlimited - UNUSED, always false for now. */
     private volatile boolean _inboundUnlimited;
-    /** Lifetime counter of bytes received. */
+    /** <p>Lifetime counter of bytes received. */
     private final AtomicLong _totalAllocatedInboundBytes = new AtomicLong();
-    /** Lifetime counter of bytes sent. */
+    /** <p>Lifetime counter of bytes sent. */
     private final AtomicLong _totalAllocatedOutboundBytes = new AtomicLong();
-    /** Counter handing out request ids. */
+    /** <p>Counter handing out request ids. */
     private static final AtomicLong __requestId = new AtomicLong();
 
 
-    /** Job that refills the capacity buckets. */
+    /** <p>Job that refills the capacity buckets. */
     private final FIFOBandwidthRefiller _refiller;
-    /** Thread running the refiller. */
+    /** <p>Thread running the refiller. */
     private final Thread _refillerThread;
 
-    /** Total sent when the stats were last updated. */
+    /** <p>Total sent when the stats were last updated. */
     private volatile long _lastTotalSent;
-    /** Total received when the stats were last updated. */
+    /** <p>Total received when the stats were last updated. */
     private volatile long _lastTotalReceived;
-    /** When the rate stats were last updated. */
+    /** <p>When the rate stats were last updated. */
     private volatile long _lastStatsUpdated;
-    /** Cached send rate, in bytes per second. */
+    /** <p>Cached send rate, in bytes per second. */
     private volatile float _sendBps;
-    /** Cached receive rate, in bytes per second. */
+    /** <p>Cached receive rate, in bytes per second. */
     private volatile float _recvBps;
-    /** Cached send rate over 15 seconds. */
+    /** <p>Cached send rate over 15 seconds. */
     private volatile float _sendBps15s;
-    /** Cached receive rate over 15 seconds. */
+    /** <p>Cached receive rate over 15 seconds. */
     private volatile float _recvBps15s;
 
     /**
-     * Current time in milliseconds from the System clock.
+     * <p>Current time in milliseconds from the System clock.
      * @return milliseconds since the epoch, from {@link java.lang.System#currentTimeMillis}
      */
     public /* static */ long now() {
@@ -112,7 +112,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Creates a limiter with empty queues and starts the background refiller.
+     * <p>Creates a limiter with empty queues and starts the background refiller.
      * @param context the router context, used for the clock, logging, statistics and the refiller
      */
     public FIFOBandwidthLimiter(RouterContext context) {
@@ -137,87 +137,87 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Total bytes allocated for inbound messages since start.
+     * <p>Total bytes allocated for inbound messages since start.
      * @return the total allocated inbound bytes
      */
     public long getTotalAllocatedInboundBytes() { return _totalAllocatedInboundBytes.get(); }
     /**
-     * Total bytes allocated for outbound messages since start.
+     * <p>Total bytes allocated for outbound messages since start.
      * @return the total allocated outbound bytes
      */
     public long getTotalAllocatedOutboundBytes() { return _totalAllocatedOutboundBytes.get(); }
     /**
-     * Smoothed one-second send rate.
+     * <p>Smoothed one-second send rate.
      *
      * @return smoothed one second rate
      */
     public float getSendBps() { return _sendBps; }
 
     /**
-     * Smoothed one-second receive rate.
+     * <p>Smoothed one-second receive rate.
      *
      * @return smoothed one second rate
      */
     public float getReceiveBps() { return _recvBps; }
 
     /**
-     * Smoothed 15-second send rate.
+     * <p>Smoothed 15-second send rate.
      *
      * @return smoothed 15 second rate
      */
     public float getSendBps15s() { return _sendBps15s; }
 
     /**
-     * Smoothed 15-second receive rate.
+     * <p>Smoothed 15-second receive rate.
      *
      * @return smoothed 15 second rate
      */
     public float getReceiveBps15s() { return _recvBps15s; }
 
     /**
-     * The configured maximum, not the current rate.
+     * <p>The configured maximum, not the current rate.
      * In binary K, i.e. rate / 1024.
      * @return the outbound k bytes per second
      */
     public int getOutboundKBytesPerSecond() { return _refiller.getOutboundKBytesPerSecond(); }
 
     /**
-     * The configured maximum, not the current rate.
+     * <p>The configured maximum, not the current rate.
      * In binary K, i.e. rate / 1024.
      * @return the inbound k bytes per second
      */
     public int getInboundKBytesPerSecond() { return _refiller.getInboundKBytesPerSecond(); }
 
     /**
-     * The configured maximum, not the current rate.
+     * <p>The configured maximum, not the current rate.
      * In binary K, i.e. rate / 1024.
      * @return the outbound burst k bytes per second
      */
     public int getOutboundBurstKBytesPerSecond() { return _refiller.getOutboundBurstKBytesPerSecond(); }
 
     /**
-     * The configured maximum, not the current rate.
+     * <p>The configured maximum, not the current rate.
      * In binary K, i.e. rate / 1024.
      * @return the inbound burst k bytes per second
      */
     public int getInboundBurstKBytesPerSecond() { return _refiller.getInboundBurstKBytesPerSecond(); }
 
     /**
-     * Clear and reinitialize the refiller and queues.
+     * <p>Clear and reinitialize the refiller and queues.
      */
     public synchronized void reinitialize() {
         clear();
         _refiller.reinitialize();
     }
 
-    /** Shut down the bandwidth limiter. */
+    /** <p>Shut down the bandwidth limiter. */
     public synchronized void shutdown() {
         _refiller.shutdown();
         _refillerThread.interrupt();
         clear();
     }
 
-    /** Clear all pending requests and reset counters. */
+    /** <p>Clear all pending requests and reset counters. */
     private void clear() {
         _pendingInboundRequests.clear();
         _pendingOutboundRequests.clear();
@@ -233,7 +233,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * We intend to send traffic for a participating tunnel
+     * <p>We intend to send traffic for a participating tunnel
      * with the given size and adjustment factor.
      * Returns true if the message can be sent within the current
      * share bandwidth limits, or false if it should be dropped.
@@ -248,7 +248,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Check if we should accept an inbound participating message.
+     * <p>Check if we should accept an inbound participating message.
      *
      * @param size the size of the participating message in bytes
      * @param factor multiplier of size for the drop calculation, 1 for no adjustment
@@ -259,7 +259,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Out bandwidth. Actual bandwidth, not smoothed, not bucketed.
+     * <p>Out bandwidth. Actual bandwidth, not smoothed, not bucketed.
      *
      * @return Bps in recent period (a few seconds)
      * @since 0.8.12
@@ -269,7 +269,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * In bandwidth. Actual bandwidth, not smoothed, not bucketed.
+     * <p>In bandwidth. Actual bandwidth, not smoothed, not bucketed.
      *
      * @return Bps in recent period (a few seconds)
      */
@@ -278,7 +278,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * In Bytes per second.
+     * <p>In Bytes per second.
      * @return the max share bandwidth
      * @since 0.9.68
      */
@@ -287,7 +287,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Request some bytes. Does not block.
+     * <p>Request some bytes. Does not block.
      * @param bytesIn the number of bytes requested
      * @param purpose the purpose of the request, for logging
      * @return the request to use; never null
@@ -302,7 +302,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Request some bytes, reusing the given request if possible.
+     * <p>Request some bytes, reusing the given request if possible.
      * Does not block.
      * <p>
      * If the candidate is a SimpleRequest that is complete
@@ -336,7 +336,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Reset a previously allocated SimpleRequest for reuse if it is complete
+     * <p>Reset a previously allocated SimpleRequest for reuse if it is complete
      * (fully allocated) and not aborted. The check and the reset are performed
      * together under the pending inbound queue lock, so the request cannot be
      * observed by an allocator, reset twice, or re-queued by two threads.
@@ -365,7 +365,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * The transports don't use this any more, so make it private
+     * <p>The transports don't use this any more, so make it private
      * and a SimpleRequest instead of a Request
      * So there's no more casting.
      *
@@ -386,7 +386,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Request some bytes. Does not block.
+     * <p>Request some bytes. Does not block.
      * @param bytesOut the number of bytes requested
      * @param priority 0 for now
      * @param purpose the purpose of the request, for logging
@@ -402,7 +402,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Request some bytes, reusing the given request if possible.
+     * <p>Request some bytes, reusing the given request if possible.
      * Does not block.
      * <p>
      * If the candidate is a SimpleRequest that is complete
@@ -434,7 +434,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Reset a previously allocated SimpleRequest for reuse if it is complete
+     * <p>Reset a previously allocated SimpleRequest for reuse if it is complete
      * (fully allocated) and not aborted. The check and the reset are performed
      * together under the pending outbound queue lock, so the request cannot be
      * observed by an allocator, reset twice, or re-queued by two threads.
@@ -463,7 +463,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Queues an outbound request for capacity.
+     * <p>Queues an outbound request for capacity.
      *
      * @param req the request to queue
      * @param bytesOut bytes of capacity wanted
@@ -482,42 +482,42 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Inbound burst rate in KBps.
+     * <p>Inbound burst rate in KBps.
      * @param kbytesPerSecond the new inbound burst rate in KBps, stored internally in bytes
      */
     void setInboundBurstKBps(int kbytesPerSecond) {
         _maxInbound = kbytesPerSecond * 1024;
     }
     /**
-     * Outbound burst rate in KBps.
+     * <p>Outbound burst rate in KBps.
      * @param kbytesPerSecond the new outbound burst rate in KBps, stored internally in bytes
      */
     void setOutboundBurstKBps(int kbytesPerSecond) {
         _maxOutbound = kbytesPerSecond * 1024;
     }
     /**
-     * The max inbound burst, in bytes.
+     * <p>The max inbound burst, in bytes.
      * @return the inbound burst bytes
      */
     public int getInboundBurstBytes() { return _maxInboundBurst; }
     /**
-     * The max outbound burst, in bytes.
+     * <p>The max outbound burst, in bytes.
      * @return the outbound burst bytes
      */
     public int getOutboundBurstBytes() { return _maxOutboundBurst; }
     /**
-     * Inbound burst maximum, in bytes.
+     * <p>Inbound burst maximum, in bytes.
      * @param bytes the new inbound burst maximum, in bytes per second
      */
     void setInboundBurstBytes(int bytes) { _maxInboundBurst = bytes; }
     /**
-     * Outbound burst maximum, in bytes.
+     * <p>Outbound burst maximum, in bytes.
      * @param bytes the new outbound burst maximum, in bytes per second
      */
     void setOutboundBurstBytes(int bytes) { _maxOutboundBurst = bytes; }
 
     /**
-     * Whether either direction's allowance is behind the rate it was configured
+     * <p>Whether either direction's allowance is behind the rate it was configured
      * with. An allocation is allowed to overdraw the allowance, so a negative
      * balance is what it looks like from the outside when senders are queued
      * against the limit and the refill has to earn the deficit back first.
@@ -530,7 +530,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * The current status string.
+     * <p>The current status string.
      * @return the available, max, burst and burst-max rates for both directions
      */
     StringBuilder getStatus() {
@@ -543,7 +543,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * The inbound bandwidth status.
+     * <p>The inbound bandwidth status.
      * @return the inbound status
      * @since 0.9.53
      */
@@ -557,7 +557,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * The outbound bandwidth status.
+     * <p>The outbound bandwidth status.
      * @return the outbound status
      * @since 0.9.53
      */
@@ -571,7 +571,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * More bytes are available - add them to the queue and satisfy any requests
+     * <p>More bytes are available - add them to the queue and satisfy any requests
      * we can.
      *
      * @param buf contains satisfied outbound requests, really just to avoid object thrash, not really used
@@ -640,7 +640,7 @@ public class FIFOBandwidthLimiter {
         updateStats();
     }
 
-    /** Recomputes the cached rate statistics. */
+    /** <p>Recomputes the cached rate statistics. */
     private void updateStats() {
         long now = now();
         long time = now - _lastStatsUpdated;
@@ -673,7 +673,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Go through the queue, satisfying as many requests as possible
+     * <p>Go through the queue, satisfying as many requests as possible
      * (notifying each one satisfied that the request has been granted).
      *
      * @param buffer Out parameter, returned with the satisfied outbound requests only
@@ -686,7 +686,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Satisfy the pending inbound requests with currently available bandwidth.
+     * <p>Satisfy the pending inbound requests with currently available bandwidth.
      * @param satisfied Out parameter, returned with the satisfied requests added
      */
     private final void satisfyInboundRequests(List<Request> satisfied) {
@@ -715,7 +715,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Called from debug logging only.
+     * <p>Called from debug logging only.
      *
      * @return how long the longest-waiting inbound request has waited in ms, 0 if none pending
      */
@@ -733,7 +733,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Called from debug logging only.
+     * <p>Called from debug logging only.
      *
      * @return how long the longest-waiting outbound request has waited in ms, 0 if none pending
      */
@@ -752,7 +752,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * There are no limits, so just give every inbound request whatever they want.
+     * <p>There are no limits, so just give every inbound request whatever they want.
      *
      * @param satisfied out param, list of requests that were completely satisfied
      */
@@ -774,7 +774,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * We have limits, so iterate through the requests, allocating as much
+     * <p>We have limits, so iterate through the requests, allocating as much
      * bandwidth as we can to those who have used what we have given them and are waiting
      * for more (giving priority to the first ones who requested it).
      *
@@ -832,7 +832,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Satisfy the pending outbound requests with currently available bandwidth.
+     * <p>Satisfy the pending outbound requests with currently available bandwidth.
      * @param satisfied Out parameter, returned with the satisfied requests added
      */
     private final void satisfyOutboundRequests(List<Request> satisfied) {
@@ -861,7 +861,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * There are no limits, so just give every outbound request whatever they want.
+     * <p>There are no limits, so just give every outbound request whatever they want.
      *
      * @param satisfied out param, list of requests that were completely satisfied
      */
@@ -884,7 +884,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * We have limits, so iterate through the requests, allocating as much
+     * <p>We have limits, so iterate through the requests, allocating as much
      * bandwidth as we can to those who have used what we have given them and are waiting
      * for more (giving priority to the first ones who requested it).
      *
@@ -942,7 +942,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Lockless total satisfaction,
+     * <p>Lockless total satisfaction,
      * at some minor risk of exceeding the limits
      * and driving the available counter below zero.
      *
@@ -962,7 +962,7 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Lockless total satisfaction,
+     * <p>Lockless total satisfaction,
      * at some minor risk of exceeding the limits
      * and driving the available counter below zero.
      *
@@ -981,33 +981,33 @@ public class FIFOBandwidthLimiter {
         return rv;
     }
 
-    /** One bandwidth capacity request. */
+    /** <p>One bandwidth capacity request. */
     private static class SimpleRequest implements Request {
-        /** Capacity granted so far. */
+        /** <p>Capacity granted so far. */
         private int _allocated;
-        /** Capacity requested in total. */
+        /** <p>Capacity requested in total. */
         private int _total;
-        /** Unique id of the request. */
+        /** <p>Unique id of the request. */
         private long _requestId;
-        /** When the request was made. */
+        /** <p>When the request was made. */
         private long _requestTime;
-        /** Grants made since the request last waited. */
+        /** <p>Grants made since the request last waited. */
         private int _allocationsSinceWait;
-        /** True if the requester gave up. */
+        /** <p>True if the requester gave up. */
         private volatile boolean _aborted;
-        /** True if the request has ever waited. */
+        /** <p>True if the request has ever waited. */
         private boolean _waited;
-        /** Requests satisfied in the same pass. */
+        /** <p>Requests satisfied in the same pass. */
         final List<Request> satisfiedBuffer;
-        /** Listener notified when the request completes. */
+        /** <p>Listener notified when the request completes. */
         private CompleteListener _lsnr;
-        /** Caller's object stored with the request. */
+        /** <p>Caller's object stored with the request. */
         private Object _attachment;
-        /** Priority of the request. */
+        /** <p>Priority of the request. */
         private int _priority;
 
         /**
-         * Allocation request for the given byte count.
+         * <p>Allocation request for the given byte count.
          *
          * @param bytes bytes of capacity wanted
          * @param priority 0 for now
@@ -1018,7 +1018,7 @@ public class FIFOBandwidthLimiter {
         }
 
         /**
-         * Reinitialize this request for a new allocation by the same consumer.
+         * <p>Reinitialize this request for a new allocation by the same consumer.
          * Only called when the request is complete (fully allocated) and no
          * longer in the pending queue; aborted requests are never reset.
          *
@@ -1040,25 +1040,25 @@ public class FIFOBandwidthLimiter {
             _attachment = null;
         }
 
-        /** Uses System clock, not context clock. */
+        /** <p>Uses System clock, not context clock. */
         public long getRequestTime() { return _requestTime; }
         /**
-         * The total number of bytes requested.
+         * <p>The total number of bytes requested.
          * @return the total requested
          */
         public int getTotalRequested() { return _total; }
         /**
-         * The number of requested bytes not yet allocated.
+         * <p>The number of requested bytes not yet allocated.
          * @return the outstanding allocation in bytes, 0 when fully allocated
          */
         public synchronized int getPendingRequested() { return _total - _allocated; }
         /**
-         * Whether this request has been aborted.
+         * <p>Whether this request has been aborted.
          * @return true if {@link #abort()} was called, so no more bytes will be allocated
          */
         public boolean getAborted() { return _aborted; }
         /**
-         * Abort the request; the connection no longer wants the data.
+         * <p>Abort the request; the connection no longer wants the data.
          */
         public synchronized void abort() {
             _aborted = true;
@@ -1067,13 +1067,13 @@ public class FIFOBandwidthLimiter {
             notifyAllocation();
         }
         /**
-         * The listener notified when the request completes.
+         * <p>The listener notified when the request completes.
          * @return the complete listener
          */
         public synchronized CompleteListener getCompleteListener() { return _lsnr; }
 
         /**
-         * Only used by NTCP.
+         * <p>Only used by NTCP.
          */
         public void setCompleteListener(CompleteListener lsnr) {
             boolean complete = false;
@@ -1089,14 +1089,14 @@ public class FIFOBandwidthLimiter {
         }
 
         /**
-         * Checks whether the request got all its capacity.
+         * <p>Checks whether the request got all its capacity.
          *
          * @return true if fully allocated
          */
         private synchronized boolean isComplete() { return _allocated >= _total; }
 
         /**
-         * Only used by SSU.
+         * <p>Only used by SSU.
          * May return without allocating.
          * Check {@link #getPendingRequested()} &gt; 0 in a loop.
          */
@@ -1119,7 +1119,7 @@ public class FIFOBandwidthLimiter {
         }
 
         /**
-         * Only returns nonzero if there's no listener and {@link #waitForNextAllocation()}
+         * <p>Only returns nonzero if there's no listener and {@link #waitForNextAllocation()}
          * has been called (i.e. SSU)
          * Now unused.
          *
@@ -1128,7 +1128,7 @@ public class FIFOBandwidthLimiter {
         synchronized int getAllocationsSinceWait() { return _waited ? _allocationsSinceWait : 0; }
 
         /**
-         * Increments allocationsSinceWait only if there is a listener.
+         * <p>Increments allocationsSinceWait only if there is a listener.
          * Does not notify; caller must call notifyAllocation().
          *
          * @param bytes bytes of capacity granted
@@ -1139,7 +1139,7 @@ public class FIFOBandwidthLimiter {
                 _allocationsSinceWait++;
         }
 
-        /** Counts one grant since the last wait. */
+        /** <p>Counts one grant since the last wait. */
         void notifyAllocation() {
             boolean complete = false;
             synchronized (this) {
@@ -1154,29 +1154,29 @@ public class FIFOBandwidthLimiter {
         }
 
         /**
-         * Attach an arbitrary object to this request.
+         * <p>Attach an arbitrary object to this request.
          */
         public void attach(Object obj) { _attachment = obj; }
         /**
-         * The attached object, or null.
+         * <p>The attached object, or null.
          */
         public Object attachment() { return _attachment; }
 
         /**
-         * The request priority, as required by the PQEntry interface.
+         * <p>The request priority, as required by the PQEntry interface.
          * @return the priority passed to the request constructor
          */
         public int getPriority() { return _priority; }
         /**
-         * Sequence number assigned to this request.
+         * <p>Sequence number assigned to this request.
          * Currently a no-op - the assignment is commented out, uncomment it when
          * switching to PBQ.
          */
-        public void setSeqNum(long num) { /** _requestId = num; */ }
+        public void setSeqNum(long num) { /** <p>_requestId = num; */ }
         public long getSeqNum() { return _requestId; }
 
         /**
-         * The string representation of the request.
+         * <p>The string representation of the request.
          */
         @Override
         public String toString() {
@@ -1186,149 +1186,149 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * A bandwidth request, either inbound or outbound.
+     * <p>A bandwidth request, either inbound or outbound.
      */
     public interface Request extends PQEntry {
         /**
-         * When the request was made.
+         * <p>When the request was made.
          * @return the creation time in milliseconds from the System clock
          */
         public long getRequestTime();
         /**
-         * How many bytes were requested.
+         * <p>How many bytes were requested.
          * @return the size of the request in bytes
          */
         public int getTotalRequested();
         /**
-         * How many bytes were requested and haven't yet been allocated.
+         * <p>How many bytes were requested and haven't yet been allocated.
          * @return the outstanding allocation in bytes, 0 when fully allocated
          */
         public int getPendingRequested();
         /**
-         * Block until we are allocated some more bytes.
+         * <p>Block until we are allocated some more bytes.
          * May return without allocating.
          * Check getPendingRequested() &gt; 0 in a loop.
          */
         public void waitForNextAllocation();
-        /** We no longer want the data requested (the connection closed). */
+        /** <p>We no longer want the data requested (the connection closed). */
         public void abort();
         /**
-         * Whether this request was aborted.
+         * <p>Whether this request was aborted.
          * @return true if abort() has been called, so no more bytes will be allocated
          */
         public boolean getAborted();
         /**
-         * The listener notified when the request is complete.
+         * <p>The listener notified when the request is complete.
          * @param lsnr notified once fully allocated; null clears any previously set listener
          */
         public void setCompleteListener(CompleteListener lsnr);
         /**
-         * Only supported if the request is not satisfied.
+         * <p>Only supported if the request is not satisfied.
          * @param obj the caller's own state, returned by {@link #attachment()}
          */
         public void attach(Object obj);
         /**
-         * The attached object, or null.
+         * <p>The attached object, or null.
          * @return the object passed to {@link #attach}, or null if none was attached
          */
         public Object attachment();
         /**
-         * The listener notified when the request completes.
+         * <p>The listener notified when the request completes.
          * @return the complete listener
          */
         public CompleteListener getCompleteListener();
     }
 
     /**
-     * Listener for bandwidth request completion events.
+     * <p>Listener for bandwidth request completion events.
      */
     public interface CompleteListener {
         /**
-         * Notify the listener that the request completed.
+         * <p>Notify the listener that the request completed.
          * @param req the request that has now been fully allocated
          */
         public void complete(Request req);
     }
 
-    /** The shared request that consumes no capacity. */
+    /** <p>The shared request that consumes no capacity. */
     private static final NoopRequest _noop = new NoopRequest();
 
-    /** A request that always succeeds without capacity. */
+    /** <p>A request that always succeeds without capacity. */
     private static class NoopRequest implements Request {
-        /** A bandwidth request that transfers nothing. */
+        /** <p>A bandwidth request that transfers nothing. */
         private NoopRequest() {}
 
         /**
-         * Abort the request; no-op.
+         * <p>Abort the request; no-op.
          */
         public void abort() {
             // No-op - intentionally empty
         }
         /**
-         * Whether this request was aborted; always false.
+         * <p>Whether this request was aborted; always false.
          * @return always false, a no-op request is never aborted
          */
         public boolean getAborted() { return false; }
         /**
-         * The pending requested bytes; always 0.
+         * <p>The pending requested bytes; always 0.
          * @return always 0, a no-op request never has anything outstanding
          */
         public int getPendingRequested() { return 0; }
         /**
-         * The string representation; "noop".
+         * <p>The string representation; "noop".
          */
         @Override
         public String toString() { return "noop"; }
         /**
-         * The request time; always 0.
+         * <p>The request time; always 0.
          * @return the request time
          */
         public long getRequestTime() { return 0; }
         /**
-         * The total requested bytes; always 0.
+         * <p>The total requested bytes; always 0.
          * @return the total requested
          */
         public int getTotalRequested() { return 0; }
         /**
-         * Wait for the next allocation; no-op.
+         * <p>Wait for the next allocation; no-op.
          */
         public void waitForNextAllocation() {
             // No-op - intentionally empty
         }
         /**
-         * The complete listener; always null.
+         * <p>The complete listener; always null.
          * @return the complete listener
          */
         public CompleteListener getCompleteListener() { return null; }
         /**
-         * Immediately notify the listener that the request completed.
+         * <p>Immediately notify the listener that the request completed.
          */
         public void setCompleteListener(CompleteListener lsnr) {
             lsnr.complete(NoopRequest.this);
         }
         /**
-         * Throw, since a satisfied request cannot be attached to.
+         * <p>Throw, since a satisfied request cannot be attached to.
          */
         public void attach(Object obj) {
             throw new UnsupportedOperationException("Don't attach to a satisfied request");
         }
         /**
-         * The attached object; always null.
+         * <p>The attached object; always null.
          */
         public Object attachment() { return null; }
         /**
-         * The request priority; always 0, as required by the PQEntry interface.
+         * <p>The request priority; always 0, as required by the PQEntry interface.
          * @return always 0, a no-op request carries no priority
          */
         public int getPriority() { return 0; }
         /**
-         * Sequence number assigned to this request; no-op.
+         * <p>Sequence number assigned to this request; no-op.
          */
         public void setSeqNum(long num) {
             // No-op - intentionally empty
         }
         /**
-         * The sequence number; always 0.
+         * <p>The sequence number; always 0.
          * @return always 0, a no-op request is never sequenced
          */
         public long getSeqNum() { return 0; }

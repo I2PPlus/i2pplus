@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests for the per-destination stream reservation protocol behind the
+ * <p>Tests for the per-destination stream reservation protocol behind the
  * incoming/outgoing stream budget gate: the atomic check-and-take, the
  * release clamps, the reservation token consumption, the connect waiter
  * release, and the shrink-only reconciliation sweep.
@@ -26,7 +26,7 @@ import org.junit.Test;
 public class StreamReservationTest {
 
     /**
-     * Deterministic distinct 32-byte dest hash.
+     * <p>Deterministic distinct 32-byte dest hash.
      *
      * @param seed destination index; its low byte becomes the hash's first byte and its
      *             next byte the hash's last
@@ -222,7 +222,7 @@ public class StreamReservationTest {
     }
 
     /**
-     * Bound reservation tokens floor the shrink (STR-08/ABA): a stale shrink
+     * <p>Bound reservation tokens floor the shrink (STR-08/ABA): a stale shrink
      * candidate from a previous sweep must never claw back slots that a
      * concurrent admission already owns a token for. Observed lags (the new
      * stream is bound but not yet in the table the sweeper iterates), so

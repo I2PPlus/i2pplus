@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Whether the https reseed proxy that was saved can carry proxy credentials.
+ * <p>Whether the https reseed proxy that was saved can carry proxy credentials.
  * <p>
  * The reseed page puts the proxy type and the "Proxy requires authorization"
  * checkbox beside each other, and nothing stopped the pair being saved as
@@ -20,11 +20,11 @@ import org.junit.Test;
  */
 public class ReseedProxyAuthDecisionTest {
 
-    /** Runs the decision; it holds no state. */
+    /** <p>Runs the decision; it holds no state. */
     public ReseedProxyAuthDecisionTest() {}
 
     /**
-     * SOCKS 4 has no credential exchange, so asking for authentication on it is
+     * <p>SOCKS 4 has no credential exchange, so asking for authentication on it is
      * the combination that stopped reseeding.
      */
     @Test
@@ -33,7 +33,7 @@ public class ReseedProxyAuthDecisionTest {
     }
 
     /**
-     * The value is compared the way it is read: the property is upper-cased at
+     * <p>The value is compared the way it is read: the property is upper-cased at
      * fetch time, and the form writes it as typed, so a saved "socks4" means the
      * same proxy.
      */
@@ -44,7 +44,7 @@ public class ReseedProxyAuthDecisionTest {
     }
 
     /**
-     * SOCKS 5 negotiates a username and password, so authentication is valid
+     * <p>SOCKS 5 negotiates a username and password, so authentication is valid
      * there and must be left as the user set it.
      */
     @Test
@@ -53,7 +53,7 @@ public class ReseedProxyAuthDecisionTest {
     }
 
     /**
-     * An HTTP proxy answers a 407 and takes Basic or Digest credentials, and the
+     * <p>An HTTP proxy answers a 407 and takes Basic or Digest credentials, and the
      * outproxy needs no proxy credentials at all.
      */
     @Test
@@ -64,7 +64,7 @@ public class ReseedProxyAuthDecisionTest {
     }
 
     /**
-     * No authentication requested is never a conflict, whatever the proxy type.
+     * <p>No authentication requested is never a conflict, whatever the proxy type.
      */
     @Test
     public void noAuthIsNeverUnsupported() {
@@ -74,7 +74,7 @@ public class ReseedProxyAuthDecisionTest {
     }
 
     /**
-     * A missing or empty proxy type means no https proxy at all, so there is no
+     * <p>A missing or empty proxy type means no https proxy at all, so there is no
      * proxy to fail - and a null value must not throw.
      */
     @Test

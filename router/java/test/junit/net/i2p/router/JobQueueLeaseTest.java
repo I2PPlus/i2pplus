@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * A subsystem's claim on job runners, and the floor built from those claims.
+ * <p>A subsystem's claim on job runners, and the floor built from those claims.
  *
  * <p>A claim used to be an unbounded counter: {@code requestRunners} added to
  * it and scheduled a fresh timer event per call, so the caller had to release
@@ -42,7 +42,7 @@ public class JobQueueLeaseTest {
         }
     }
 
-    /** Setting a claim puts it on the floor. */
+    /** <p>Setting a claim puts it on the floor. */
     @Test
     public void setPlacesTheFloor() {
         _scaler.setRunners("ls-lookup", 3, 60_000L);
@@ -50,7 +50,7 @@ public class JobQueueLeaseTest {
     }
 
     /**
-     * Setting a claim replaces it. The old request path added to it, so a
+     * <p>Setting a claim replaces it. The old request path added to it, so a
      * caller that asked on every pass without releasing pushed the floor up
      * without limit.
      */
@@ -63,7 +63,7 @@ public class JobQueueLeaseTest {
         assertEquals(2, _scaler.getExternalFloor());
     }
 
-    /** Setting a claim to zero withdraws it. */
+    /** <p>Setting a claim to zero withdraws it. */
     @Test
     public void setZeroWithdraws() {
         _scaler.setRunners("ls-lookup", 2, 60_000L);
@@ -71,7 +71,7 @@ public class JobQueueLeaseTest {
         assertEquals(0, _scaler.getExternalFloor());
     }
 
-    /** Distinct reasons add up. */
+    /** <p>Distinct reasons add up. */
     @Test
     public void reasonsSum() {
         _scaler.setRunners("ls-lookup", 2, 60_000L);
@@ -80,7 +80,7 @@ public class JobQueueLeaseTest {
     }
 
     /**
-     * A claim from a caller that stopped calling decays on its own. Nothing
+     * <p>A claim from a caller that stopped calling decays on its own. Nothing
      * releases it, and no timer event is involved: the floor is the sum of the
      * live leases.
      *
@@ -95,7 +95,7 @@ public class JobQueueLeaseTest {
     }
 
     /**
-     * A lease refreshed before it expires stays.
+     * <p>A lease refreshed before it expires stays.
      *
      * @throws Exception if one of the sleeps between refresh passes is interrupted
      */
@@ -110,7 +110,7 @@ public class JobQueueLeaseTest {
         }
     }
 
-    /** The documented request-accumulates path, kept for existing callers. */
+    /** <p>The documented request-accumulates path, kept for existing callers. */
     @Test
     public void requestAccumulates() {
         _scaler.requestRunners(2, "burst", 60_000L);
@@ -118,7 +118,7 @@ public class JobQueueLeaseTest {
         assertEquals(4, _scaler.getExternalFloor());
     }
 
-    /** Releasing more than was requested floors at zero, never negative. */
+    /** <p>Releasing more than was requested floors at zero, never negative. */
     @Test
     public void releaseClampsAtZero() {
         _scaler.requestRunners(2, "burst", 60_000L);
@@ -126,7 +126,7 @@ public class JobQueueLeaseTest {
         assertEquals(0, _scaler.getExternalFloor());
     }
 
-    /** Releasing one reason leaves the others standing. */
+    /** <p>Releasing one reason leaves the others standing. */
     @Test
     public void releaseIsPerReason() {
         _scaler.setRunners("ls-lookup", 2, 60_000L);
@@ -135,14 +135,14 @@ public class JobQueueLeaseTest {
         assertEquals(3, _scaler.getExternalFloor());
     }
 
-    /** A lease with no expiry never decays. */
+    /** <p>A lease with no expiry never decays. */
     @Test
     public void noExpiryMeansNoDecay() {
         _scaler.setRunners("standing", 2, 0L);
         assertEquals(2, _scaler.getExternalFloor());
     }
 
-    /** The expiry rule itself, at its boundary. */
+    /** <p>The expiry rule itself, at its boundary. */
     @Test
     public void leaseExpiryBoundary() {
         long now = 100_000L;

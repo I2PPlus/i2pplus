@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Size-scaled retry limits for body-resume: {@link I2PTunnelRunner#stallCycleLimit(long)}
+ * <p>Size-scaled retry limits for body-resume: {@link I2PTunnelRunner#stallCycleLimit(long)}
  * and {@link I2PTunnelRunner#totalCycleLimit(long)} add one cycle per 1MB of
  * verified Content-Length above the baseline, hard-capped at 29x baseline.
  *
@@ -18,7 +18,7 @@ public class BodyResumeScaleTest {
 
     private static final long MB = 1024L * 1024L;
 
-    /** Unknown, zero, and sub-1MB entities keep the exact baseline caps. */
+    /** <p>Unknown, zero, and sub-1MB entities keep the exact baseline caps. */
     @Test
     public void testBaselineBelowRampUnit() {
         assertEquals(4, I2PTunnelRunner.stallCycleLimit(-1));
@@ -29,7 +29,7 @@ public class BodyResumeScaleTest {
         assertEquals(32, I2PTunnelRunner.totalCycleLimit(MB - 1));
     }
 
-    /** One extra cycle per full 1MB unit, including the installer size. */
+    /** <p>One extra cycle per full 1MB unit, including the installer size. */
     @Test
     public void testRampAddsOnePerUnit() {
         assertEquals(5, I2PTunnelRunner.stallCycleLimit(MB));
@@ -41,7 +41,7 @@ public class BodyResumeScaleTest {
         assertEquals(75, I2PTunnelRunner.totalCycleLimit(45415943L));
     }
 
-    /** Ramp is monotonic across the unit boundary. */
+    /** <p>Ramp is monotonic across the unit boundary. */
     @Test
     public void testMonotonicAcrossUnitBoundary() {
         int prev = I2PTunnelRunner.stallCycleLimit(MB - 1);
@@ -52,7 +52,7 @@ public class BodyResumeScaleTest {
         }
     }
 
-    /** Very large and pathological sizes clamp at 29x baseline without overflow. */
+    /** <p>Very large and pathological sizes clamp at 29x baseline without overflow. */
     @Test
     public void testCapsBoundVeryLargeEntities() {
         assertEquals(116, I2PTunnelRunner.stallCycleLimit(4L * 1024 * MB));
@@ -62,7 +62,7 @@ public class BodyResumeScaleTest {
     }
 
     /**
-     * A Content-Length beyond {@link I2PTunnelRunner#RETRY_RAMP_MAX_BYTES} is
+     * <p>A Content-Length beyond {@link I2PTunnelRunner#RETRY_RAMP_MAX_BYTES} is
      * an upstream claim, not a long transfer. The ramp is the only thing that
      * converts that claim into extra retry attempts, so the input is clamped
      * before it is used. The cap is already saturated at 1GB, so this costs no
@@ -86,7 +86,7 @@ public class BodyResumeScaleTest {
         assertEquals(I2PTunnelRunner.MAX_SCALED_RESUME_CYCLES, total);
     }
 
-    /** A negative length is treated as unknown, never as a negative ramp. */
+    /** <p>A negative length is treated as unknown, never as a negative ramp. */
     @Test
     public void testNegativeLengthIsUnknownNotNegativeRamp() {
         for (long bad : new long[] {-1, -2, Long.MIN_VALUE}) {

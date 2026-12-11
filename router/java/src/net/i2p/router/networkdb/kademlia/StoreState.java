@@ -13,7 +13,7 @@ import net.i2p.router.RouterContext;
 
 
 /**
- * Manages state for network database store operations.
+ * <p>Manages state for network database store operations.
  * <p>
  * Tracks peer interaction status, timing information, and operation progress
  * for store operations. Maintains separate sets for pending, attempted,
@@ -27,33 +27,33 @@ import net.i2p.router.RouterContext;
  * with validation, timeout handling, and operation completion tracking.
  */
 class StoreState {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The key being stored. */
+    /** <p>The key being stored. */
     private final Hash _key;
-    /** The entry being stored. */
+    /** <p>The entry being stored. */
     private final DatabaseEntry _data;
-    /** The peers not yet replied. */
+    /** <p>The peers not yet replied. */
     private final HashSet<Hash> _pendingPeers;
-    /** When each pending peer was contacted. */
+    /** <p>When each pending peer was contacted. */
     private final Map<Hash, Long> _pendingPeerTimes;
-    /** The sent messages awaiting a reply. */
+    /** <p>The sent messages awaiting a reply. */
     private final Map<Hash, MessageWrapper.WrappedMessage> _pendingMessages;
-    /** The peers that stored the entry. */
+    /** <p>The peers that stored the entry. */
     private final Set<Hash> _successfulPeers;
-    /** The peers contacted so far. */
+    /** <p>The peers contacted so far. */
     private final Set<Hash> _attemptedPeers;
-    /** Replies received so far. */
+    /** <p>Replies received so far. */
     private int _completeCount;
-    /** Peers contacted so far. */
+    /** <p>Peers contacted so far. */
     private int _attempted;
-    /** When the store finished, zero while running. */
+    /** <p>When the store finished, zero while running. */
     private volatile long _completed;
-    /** When the store started. */
+    /** <p>When the store started. */
     private volatile long _started;
 
     /**
-     * Starts a store tracking no skipped peers.
+     * <p>Starts a store tracking no skipped peers.
      *
      * @param ctx the router context supplying the clock used to time the store
      * @param key the DatabaseEntry hash being stored
@@ -64,7 +64,7 @@ class StoreState {
     }
 
     /**
-     * New store state tracking pending, attempted, and successful peers.
+     * <p>New store state tracking pending, attempted, and successful peers.
      *
      * @param ctx the router context supplying the clock used to time the store
      * @param key the DatabaseEntry hash
@@ -89,20 +89,20 @@ class StoreState {
     }
 
     /**
-     * The DatabaseEntry hash target.
+     * <p>The DatabaseEntry hash target.
      *
      * @return the DatabaseEntry hash being stored
      */
     public Hash getTarget() { return _key; }
     /**
-     * The data being stored.
+     * <p>The data being stored.
      *
      * @return the DatabaseEntry to be sent to each peer that stores the target
      */
     public DatabaseEntry getData() { return _data; }
 
     /**
-     * Number of pending peers.
+     * <p>Number of pending peers.
      *
      * @return the pending count
      */
@@ -113,7 +113,7 @@ class StoreState {
     }
 
     /**
-     * The peers attempted OR skipped.
+     * <p>The peers attempted OR skipped.
      * DOES include skipped peers.
      * Use getAttemptedCount for the number of attempts.
      * @return a copy of the peers attempted so far, including skipped peers
@@ -125,7 +125,7 @@ class StoreState {
     }
 
     /**
-     * The number of peers attempted.
+     * <p>The number of peers attempted.
      * Does not include skipped peers.
      * Do not use {@link #getAttempted()}.size() as that does include skipped peers.
      *
@@ -139,7 +139,7 @@ class StoreState {
     }
 
     /**
-     * Return a successful peer (a random one if more than one was successful)
+     * <p>Return a successful peer (a random one if more than one was successful)
      * or null.
      *
      * @return one of the peers that stored the entry, chosen at random when
@@ -159,13 +159,13 @@ class StoreState {
     }
 
     /**
-     * Whether the store has completed.
+     * <p>Whether the store has completed.
      *
      * @return true once complete(true) has recorded a completion time
      */
     public boolean completed() { return _completed != -1; }
     /**
-     * Mark the store as completed at the current time, if not already.
+     * <p>Mark the store as completed at the current time, if not already.
      *
      * @param completed whether to mark the store as completed
      */
@@ -174,27 +174,27 @@ class StoreState {
             _completed = _context.clock().now();
     }
     /**
-     * Number of peers that confirmed the store.
+     * <p>Number of peers that confirmed the store.
      *
      * @return the complete count
      */
     public int getCompleteCount() { return _completeCount; }
 
     /**
-     * Time the store started.
+     * <p>Time the store started.
      *
      * @return the when started
      */
     public long getWhenStarted() { return _started; }
     /**
-     * Time the store completed, or -1 if not yet completed.
+     * <p>Time the store completed, or -1 if not yet completed.
      *
      * @return the when completed
      */
     public long getWhenCompleted() { return _completed; }
 
     /**
-     * Adds a pending message for tracking.
+     * <p>Adds a pending message for tracking.
      *
      * @param peer the peer the message is queued to, which is also counted as
      *             attempted
@@ -207,7 +207,7 @@ class StoreState {
     }
 
     /**
-     * Returns the pending message for the specified peer.
+     * <p>Returns the pending message for the specified peer.
      *
      * @param peer the peer whose pending message should be taken
      * @return the message or null; will only return the message once, so
@@ -219,7 +219,7 @@ class StoreState {
     }
 
     /**
-     * Increments attempted count.
+     * <p>Increments attempted count.
      *
      * @param peer the peer now pending a store reply, and counted as attempted
      */
@@ -236,7 +236,7 @@ class StoreState {
     }
 
     /**
-     * We aren't even going to try to contact this peer.
+     * <p>We aren't even going to try to contact this peer.
      *
      * @param peer the peer to count as attempted without being contacted
      */
@@ -247,7 +247,7 @@ class StoreState {
     }
 
     /**
-     * Mark the peer as confirmed and return the response time.
+     * <p>Mark the peer as confirmed and return the response time.
      *
      * @param peer the peer that confirmed
      * @return the response time in ms, or -1 if unknown
@@ -270,7 +270,7 @@ class StoreState {
     }
 
     /**
-     * Remove the peer from pending on timeout.
+     * <p>Remove the peer from pending on timeout.
      *
      * @param peer the peer that timed out
      */
@@ -281,7 +281,7 @@ class StoreState {
     }
 
     /**
-     * Debug string for this store state.
+     * <p>Debug string for this store state.
      */
     @Override
     public String toString() {

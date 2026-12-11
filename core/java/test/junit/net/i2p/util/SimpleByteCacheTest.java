@@ -62,7 +62,7 @@ public class SimpleByteCacheTest {
     }
 
     /**
-     * getInstance(cacheSize, size) documents that cacheSize is applied to the
+     * <p>getInstance(cacheSize, size) documents that cacheSize is applied to the
      * shared cache, so a later smaller value must shrink it. Uses an array
      * size no other component asks for, so the shared cache is untouched.
      */

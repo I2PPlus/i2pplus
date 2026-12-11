@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests whether a parameter's moves are answered by the stat it reads.
+ * <p>Tests whether a parameter's moves are answered by the stat it reads.
  * <p>A hill-climb inside a band cannot tell a lever that works from a lever that
  * does nothing: both walk to an end of the band and stay there, and the pinned
  * tally reads the same either way. Measured on a live router, 90 of 131
@@ -21,14 +21,14 @@ import org.junit.Test;
 public class TunerDeadLeverTest {
 
     /**
-     * JUnit creates one instance per test method; every value under test is
+     * <p>JUnit creates one instance per test method; every value under test is
      * passed in, so the instance holds no state.
      */
     public TunerDeadLeverTest() {
     }
 
     /**
-     * A reading inside the deadband has not moved: the band is relative because
+     * <p>A reading inside the deadband has not moved: the band is relative because
      * readings span from a build rate near 50 to a timeout near 5,000ms, and a
      * 1% shift of a timeout is 50ms while a 1% shift of a rate is nothing.
      */
@@ -39,7 +39,7 @@ public class TunerDeadLeverTest {
         assertFalse(Tuner.statMoved(0, 0));
     }
 
-    /** Past the deadband it has, in either direction. */
+    /** <p>Past the deadband it has, in either direction. */
     @Test
     public void testPastTheDeadbandHasMoved() {
         assertTrue(Tuner.statMoved(5000, 5200));
@@ -48,7 +48,7 @@ public class TunerDeadLeverTest {
     }
 
     /**
-     * A missing reading counts as moved. Absence of data says nothing about
+     * <p>A missing reading counts as moved. Absence of data says nothing about
      * whether the lever works, so it must not be tallied as an unanswered move.
      */
     @Test
@@ -58,7 +58,7 @@ public class TunerDeadLeverTest {
         assertTrue(Tuner.statMoved(Double.NaN, Double.NaN));
     }
 
-    /** No history, or a single cycle, has no move to judge. */
+    /** <p>No history, or a single cycle, has no move to judge. */
     @Test
     public void testTooFewCyclesIsNoMoves() {
         assertEquals(0, Tuner.deadLeverMoves(null, null, 0));
@@ -66,7 +66,7 @@ public class TunerDeadLeverTest {
         assertEquals(0, Tuner.deadLeverMoves(new int[] { 5 }, new double[] { 1 }, 1));
     }
 
-    /** Every move answered by its own cycle is a working lever. */
+    /** <p>Every move answered by its own cycle is a working lever. */
     @Test
     public void testAnsweredMovesAreNotCounted() {
         int[] values = { 10, 11, 12 };
@@ -74,7 +74,7 @@ public class TunerDeadLeverTest {
         assertEquals(0, Tuner.deadLeverMoves(values, stats, 3));
     }
 
-    /** A value that walks while the stat sits still is counted, newest first. */
+    /** <p>A value that walks while the stat sits still is counted, newest first. */
     @Test
     public void testUnansweredMovesAreCounted() {
         int[] values = { 10, 11, 12, 13 };
@@ -83,7 +83,7 @@ public class TunerDeadLeverTest {
     }
 
     /**
-     * The run is a trailing one: an answered move further back is not part of the
+     * <p>The run is a trailing one: an answered move further back is not part of the
      * current walk, so a lever that only recently stopped answering is counted
      * from where it stopped.
      */
@@ -94,7 +94,7 @@ public class TunerDeadLeverTest {
         assertEquals(3, Tuner.deadLeverMoves(values, stats, 5));
     }
 
-    /** Cycles that held the value are skipped, not counted and not a break. */
+    /** <p>Cycles that held the value are skipped, not counted and not a break. */
     @Test
     public void testHoldingStillIsNeitherCountedNorABreak() {
         int[] values = { 10, 10, 11, 11, 12 };
@@ -102,7 +102,7 @@ public class TunerDeadLeverTest {
         assertEquals(2, Tuner.deadLeverMoves(values, stats, 5));
     }
 
-    /** A missing reading in the middle answers the move beside it. */
+    /** <p>A missing reading in the middle answers the move beside it. */
     @Test
     public void testAMissingReadingBreaksTheRun() {
         int[] values = { 10, 11, 12 };
@@ -111,7 +111,7 @@ public class TunerDeadLeverTest {
     }
 
     /**
-     * The history arrays are a fixed ring, so entries past the count are stale
+     * <p>The history arrays are a fixed ring, so entries past the count are stale
      * and must not be read, and a count larger than the arrays must not run off
      * the end.
      */
@@ -125,7 +125,7 @@ public class TunerDeadLeverTest {
         assertEquals(2, Tuner.deadLeverMoves(walked, flat, 9));
     }
 
-    /** The threshold the tally uses is a counted finding, not a single cycle. */
+    /** <p>The threshold the tally uses is a counted finding, not a single cycle. */
     @Test
     public void testThresholdIsThreeMoves() {
         assertEquals(3, Tuner.DEAD_LEVER_MOVES);

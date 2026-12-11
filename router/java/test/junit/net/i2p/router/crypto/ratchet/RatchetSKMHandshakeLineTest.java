@@ -10,7 +10,7 @@ import net.i2p.crypto.EncType;
 import net.i2p.data.PublicKey;
 
 /**
- * What the ratchet says about the handshakes it runs.
+ * <p>What the ratchet says about the handshakes it runs.
  *
  * <p>The handshake lines put the handshake state's identity hash in square
  * brackets - the one form the console log viewer reads as a truncated hash - and
@@ -25,17 +25,17 @@ import net.i2p.data.PublicKey;
 public class RatchetSKMHandshakeLineTest {
 
     /**
-     * Runs the cases. The helpers under test are static and take the key, the
+     * <p>Runs the cases. The helpers under test are static and take the key, the
      * handshake id and the tag directly, so no session or context is needed.
      */
     public RatchetSKMHandshakeLineTest() {
     }
 
-    /** A key whose bytes are a pattern, so its Base 64 prefix is predictable. */
+    /** <p>A key whose bytes are a pattern, so its Base 64 prefix is predictable. */
     private static final PublicKey KEY = makeKey();
 
     /**
-     * Builds an ElGamal 2048 key, the length that type requires.
+     * <p>Builds an ElGamal 2048 key, the length that type requires.
      *
      * @return the key, non-null
      */
@@ -46,7 +46,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * The peer label is eight characters of the key's Base 64 with no brackets
+     * <p>The peer label is eight characters of the key's Base 64 with no brackets
      * and no ellipsis: a bracketed short string is what the console linkifier
      * turns into a router or lease-set link, and a ratchet key is neither, while
      * the prefix never changes length. Eight is the length every other key in a
@@ -64,7 +64,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * A missing key is named in words, not as the reference "null" the old
+     * <p>A missing key is named in words, not as the reference "null" the old
      * helper returned.
      */
     @Test
@@ -73,7 +73,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * The line for a NewSession we accepted names the peer and the handshake,
+     * <p>The line for a NewSession we accepted names the peer and the handshake,
      * and the arrow points at what the router did, not at the peer.
      */
     @Test
@@ -86,7 +86,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * The refused duplicate says it was refused - the old line named the
+     * <p>The refused duplicate says it was refused - the old line named the
      * situation ("Duplicate outbound session") without saying what the router
      * did about it.
      */
@@ -98,7 +98,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * The line for a second NewSession we sent counts the sessions already
+     * <p>The line for a second NewSession we sent counts the sessions already
      * waiting for that peer, under a key a reader can parse.
      */
     @Test
@@ -110,7 +110,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * A completed handshake spells out the NextSessionReply - "NSR" is not
+     * <p>A completed handshake spells out the NextSessionReply - "NSR" is not
      * expandable by a reader with no source open.
      */
     @Test
@@ -121,7 +121,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * As Alice the handshake state is cloned, so the line names both the state
+     * <p>As Alice the handshake state is cloned, so the line names both the state
      * it grew out of and the one it became.
      */
     @Test
@@ -133,7 +133,7 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * Every handshake line carries exactly one arrow, pointing at words, with
+     * <p>Every handshake line carries exactly one arrow, pointing at words, with
      * the values after it as segments.
      */
     @Test

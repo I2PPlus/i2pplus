@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Test;
 
 /**
- * Tests for the per-torrent piece write queue in
+ * <p>Tests for the per-torrent piece write queue in
  * <code>PeerCoordinator.queuePieceWrite</code> and <code>drainWriteQueue</code>.
  * Verifying a piece is a full SHA-1 over it, and storing it is another pass over the
  * data plus the write to the torrent file; both used to run on the connection thread of
@@ -30,46 +30,46 @@ import org.junit.Test;
  */
 public class PieceWriteQueueTest {
 
-    /** Torrent id and infohash for the fixture coordinators. */
+    /** <p>Torrent id and infohash for the fixture coordinators. */
     private static final byte[] ID = new byte[20];
     private static final byte[] IH = new byte[32];
 
-    /** Piece length used for the queued pieces; small enough to stay in memory. */
+    /** <p>Piece length used for the queued pieces; small enough to stay in memory. */
     private static final int LEN = 16 * 1024;
 
-    /** How long a fixture waits for a write to land before calling it lost. */
+    /** <p>How long a fixture waits for a write to land before calling it lost. */
     private static final long WAIT_MS = 5000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PieceWriteQueueTest() {}
 
     /**
-     * Coordinator that records the pieces handed to it instead of writing them, and
+     * <p>Coordinator that records the pieces handed to it instead of writing them, and
      * can hold the writer thread inside a write.
      */
     private static class Recorder extends PeerCoordinator {
 
-        /** Piece numbers written, in the order they were written. */
+        /** <p>Piece numbers written, in the order they were written. */
         final List<Integer> _pieces = new CopyOnWriteArrayList<>();
 
-        /** Name of the thread each write ran on, same order as _pieces. */
+        /** <p>Name of the thread each write ran on, same order as _pieces. */
         final List<String> _threads = new CopyOnWriteArrayList<>();
 
-        /** Set once a write has started, before waiting on the fixtures below. */
+        /** <p>Set once a write has started, before waiting on the fixtures below. */
         volatile boolean _parked;
 
-        /** Tripped when this many writers are inside a write at once, or null. */
+        /** <p>Tripped when this many writers are inside a write at once, or null. */
         final CyclicBarrier _barrier;
 
-        /** Writers wait here until the test counts it down, or null. */
+        /** <p>Writers wait here until the test counts it down, or null. */
         final CountDownLatch _gate;
 
         /**
-         * Magnet-mode coordinator with no storage.
+         * <p>Magnet-mode coordinator with no storage.
          *
          * @param util the snark util
          * @param barrier barrier writers wait on until it trips, or null
@@ -96,7 +96,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * A fresh magnet-mode util for each fixture; magnet mode needs no session.
+     * <p>A fresh magnet-mode util for each fixture; magnet mode needs no session.
      *
      * @return a util with the global context
      */
@@ -105,7 +105,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * A completed in-memory partial piece for the given number.
+     * <p>A completed in-memory partial piece for the given number.
      *
      * @param piece the piece number the fake data stands for
      * @return the piece, with one sub-block marked so it holds data
@@ -117,7 +117,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * Waits for a write to have started on this coordinator.
+     * <p>Waits for a write to have started on this coordinator.
      *
      * @param rec the coordinator to watch for a write starting
      * @return true if a write started within 5 seconds
@@ -131,7 +131,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * Waits for the coordinator to have written n pieces.
+     * <p>Waits for the coordinator to have written n pieces.
      *
      * @param rec the coordinator whose writes are counted
      * @param n how many writes to wait for
@@ -146,7 +146,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * Sleep, ignoring the interrupt.
+     * <p>Sleep, ignoring the interrupt.
      *
      * @param ms how long
      */
@@ -157,7 +157,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * Queued pieces are written in the order they were completed, and off the calling
+     * <p>Queued pieces are written in the order they were completed, and off the calling
      * thread, on one of the pool's SnarkWr threads.
      */
     @Test
@@ -181,7 +181,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * A torrent may not queue more than MAX_QUEUED_WRITES pieces behind the one being
+     * <p>A torrent may not queue more than MAX_QUEUED_WRITES pieces behind the one being
      * written; past that the caller is told to write the piece itself, which is the
      * backpressure that keeps the queued piece data bounded.
      */
@@ -205,7 +205,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * Halting the torrent drops the pieces that were still waiting for the writer
+     * <p>Halting the torrent drops the pieces that were still waiting for the writer
      * thread; they are never written after the torrent is gone.
      */
     @Test
@@ -232,7 +232,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * Waits for this coordinator's write queue to empty.
+     * <p>Waits for this coordinator's write queue to empty.
      *
      * @param rec the coordinator whose queue is watched
      * @return true if it emptied within 5 seconds
@@ -246,7 +246,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * Two torrents write at the same time, so one torrent's disk I/O cannot hold up
+     * <p>Two torrents write at the same time, so one torrent's disk I/O cannot hold up
      * another's. That is what more than one writer thread buys: with a single writer thread the
      * barrier below never trips, both writes time out, and the two pieces land on the same
      * thread instead of two.
@@ -271,7 +271,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * A piece queued once the pool has neither a free thread nor a free waiting slot is still
+     * <p>A piece queued once the pool has neither a free thread nor a free waiting slot is still
      * written, on the thread that queued it, rather than being dropped. Everything before that is
      * absorbed: one thread per torrent while they last, then the pool's own queue.
      */
@@ -316,6 +316,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
+     * <p>
      * The writer thread ceiling follows the machine: never below two, so one torrent's write does
      * not wait behind another torrent's recheck, and never so high that the SHA-1 verify passes
      * compete with the router's own threads.
@@ -332,7 +333,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * As many torrents as there are writer threads write at the same instant, which is what
+     * <p>As many torrents as there are writer threads write at the same instant, which is what
      * sizing the pool from the machine buys: with the old fixed two, a third torrent's piece was
      * verified and written on its own peer's connection thread, stalling that peer's download.
      */
@@ -364,7 +365,7 @@ public class PieceWriteQueueTest {
     }
 
     /**
-     * A piece queued after the torrent is halted is dropped, not written: the draining
+     * <p>A piece queued after the torrent is halted is dropped, not written: the draining
      * task checks halted() before every write.
      */
     @Test

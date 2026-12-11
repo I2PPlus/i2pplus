@@ -66,7 +66,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.Utils;
 import jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable;
 
 /**
- * A utility class for handling documentation comments.
+ * <p>A utility class for handling documentation comments.
  */
 public class CommentUtils {
 
@@ -85,7 +85,7 @@ public class CommentUtils {
     final Elements elementUtils;
 
     /**
-     * A map for storing automatically generated comments for various
+     * <p>A map for storing automatically generated comments for various
      * elements, such as mandated elements (Enum.values, Enum.valueOf, etc)
      * and JavaFX properties.
      *
@@ -133,7 +133,7 @@ public class CommentUtils {
 
 
     /**
-     * Parses a string, looking for simple embedded HTML.
+     * <p>Parses a string, looking for simple embedded HTML.
      * @param s the string
      * @return the list of parsed {@code DocTree} nodes
      */
@@ -211,7 +211,7 @@ public class CommentUtils {
     }
 
     /**
-     * Generates the description for the canonical constructor for a record.
+     * <p>Generates the description for the canonical constructor for a record.
      * @param ee the constructor
      */
     public void setRecordConstructorTree(ExecutableElement ee) {
@@ -233,7 +233,7 @@ public class CommentUtils {
     }
 
     /**
-     * Generates the description for the standard {@code equals} method for a record.
+     * <p>Generates the description for the standard {@code equals} method for a record.
      * @param ee the {@code equals} method
      */
     public void setRecordEqualsTree(ExecutableElement ee) {
@@ -289,7 +289,7 @@ public class CommentUtils {
     }
 
     /**
-     * Generates the description for the standard {@code hashCode} method for a record.
+     * <p>Generates the description for the standard {@code hashCode} method for a record.
      * @param ee the {@code hashCode} method
      */
     public void setRecordHashCodeTree(ExecutableElement ee) {
@@ -303,7 +303,7 @@ public class CommentUtils {
     }
 
     /**
-     * Generates the description for the standard {@code toString} method for a record.
+     * <p>Generates the description for the standard {@code toString} method for a record.
      * @param ee the {@code toString} method
      */
     public void setRecordToStringTree(ExecutableElement ee) {
@@ -318,7 +318,7 @@ public class CommentUtils {
     }
 
     /**
-     * Generates the description for the accessor method for a state component of a record.
+     * <p>Generates the description for the accessor method for a state component of a record.
      * @param ee the accessor method
      */
     public void setRecordAccessorTree(ExecutableElement ee) {
@@ -335,7 +335,7 @@ public class CommentUtils {
     }
 
     /**
-     * Generates the description for the field for a state component of a record.
+     * <p>Generates the description for the field for a state component of a record.
      * @param ve the field
      */
     public void setRecordFieldTree(VariableElement ve) {
@@ -350,7 +350,7 @@ public class CommentUtils {
 
 
     /**
-     * Update the property method, property setter and/or property getter
+     * <p>Update the property method, property setter and/or property getter
      * comment text so that it contains the documentation from
      * the preferred property description (field or property method).
      * The method adds the leading sentence, copied documentation including
@@ -454,7 +454,7 @@ public class CommentUtils {
     }
 
     /**
-     * Creates a description that contains a reference to a state component of a record.
+     * <p>Creates a description that contains a reference to a state component of a record.
      * The description is looked up as a resource, and should contain {@code {0}} where the
      * reference to the component is to be inserted. The reference will be a link if the
      * doc comment for the record has a {@code @param} tag for the component.
@@ -490,7 +490,7 @@ public class CommentUtils {
     }
 
     /**
-     * Returns whether or not the doc comment for a record contains an {@code @param}}
+     * <p>Returns whether or not the doc comment for a record contains an {@code @param}}
      * for a state component of the record.
      * @param elem the record element
      * @param component the name of the component
@@ -512,7 +512,7 @@ public class CommentUtils {
     }
 
     /**
-     * Creates a description that contains the simple name of a program element
+     * <p>Creates a description that contains the simple name of a program element
      * The description is looked up as a resource, and should contain {@code {0}} where the
      * name is to be inserted.
      * @param key the resource key for the description
@@ -537,7 +537,7 @@ public class CommentUtils {
     }
 
     /**
-     * {@return a list containing the string for a given key in the doclet's
+     * <p>{@return a list containing the string for a given key in the doclet's
      * resources, formatted with given arguments}
      *
      * @param key the key for the desired string
@@ -548,7 +548,7 @@ public class CommentUtils {
     }
 
     /**
-     * {@return a list containing the string for a given key in the doclet's
+     * <p>{@return a list containing the string for a given key in the doclet's
      * resources, formatted with given arguments}
      *
      * @param key the key for the desired strings
@@ -653,7 +653,7 @@ public class CommentUtils {
     }
 
     /**
-     * Info about a doc comment:
+     * <p>Info about a doc comment:
      *   the position in the enclosing AST, and
      *   the parsed doc comment itself.
      *
@@ -662,13 +662,13 @@ public class CommentUtils {
      */
     public static class DocCommentInfo {
         /**
-         * The position of the comment in the enclosing AST, or {@code null}
+         * <p>The position of the comment in the enclosing AST, or {@code null}
          * for automatically generated comments.
          */
         public final TreePath treePath;
 
         /**
-         * The doc comment tree that is the root node of a parsed doc comment,
+         * <p>The doc comment tree that is the root node of a parsed doc comment,
          * or {@code null} if there is no comment.
          */
         public final DocCommentTree dcTree;

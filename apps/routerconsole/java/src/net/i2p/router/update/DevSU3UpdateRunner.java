@@ -12,7 +12,7 @@ import net.i2p.util.EepGet;
 import net.i2p.util.PortMapper;
 
 /**
- * Eepget the .su3 file to the temp dir, then notify.
+ * <p>Eepget the .su3 file to the temp dir, then notify.
  * ConsoleUpdateManager will do the rest.
  *
  * @since 0.9.20
@@ -20,7 +20,7 @@ import net.i2p.util.PortMapper;
 class DevSU3UpdateRunner extends UpdateRunner {
 
     /**
-     * DevSU3UpdateRunner.
+     * <p>DevSU3UpdateRunner.
      *
      * @param ctx router context supplying the clock, config and logging
      * @param mgr console update manager notified of progress and completion
@@ -32,7 +32,7 @@ class DevSU3UpdateRunner extends UpdateRunner {
             _currentURI = uris.get(0);
     }
 
-    /** Get the file. */
+    /** <p>Get the file. */
     @Override
     protected void update() {
         // always proxy for now
@@ -63,7 +63,7 @@ class DevSU3UpdateRunner extends UpdateRunner {
             _mgr.notifyTaskFailed(this, "", null);
     }
 
-    /** Eepget listener callback Overrides. */
+    /** <p>Eepget listener callback Overrides. */
     @Override
     public void transferComplete(long alreadyTransferred, long bytesTransferred, long bytesRemaining,
                                  String url, String outputFile, boolean notModified) {

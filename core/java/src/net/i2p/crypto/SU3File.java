@@ -36,7 +36,7 @@ import net.i2p.util.SecureFileOutputStream;
 
 import java.nio.charset.StandardCharsets;
 /**
- * I2P update file format handler for .su3 files.
+ * <p>I2P update file format handler for .su3 files.
  * Supports reading, writing, and verification of signed update packages.
  *
  * @since 0.9.8
@@ -44,156 +44,156 @@ import java.nio.charset.StandardCharsets;
 @SuppressWarnings("PMD.CloseResource")
 public class SU3File {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
 
-    /** The SU3 file being read. */
+    /** <p>The SU3 file being read. */
     private final File _file;
-    /** The file's version string. */
+    /** <p>The file's version string. */
     private String _version;
-    /** Length of the version field, in bytes. */
+    /** <p>Length of the version field, in bytes. */
     private int _versionLength;
-    /** The signer name from the header. */
+    /** <p>The signer name from the header. */
     private String _signer;
-    /** Length of the signature, in bytes. */
+    /** <p>Length of the signature, in bytes. */
     private int _signatureLength;
-    /** Length of the signer field, in bytes. */
+    /** <p>Length of the signer field, in bytes. */
     private int _signerLength;
-    /** The content type code, -1 until read. */
+    /** <p>The content type code, -1 until read. */
     private int _fileType = -1;
-    /** The content type of the file. */
+    /** <p>The content type of the file. */
     private ContentType _contentType;
-    /** Length of the content, in bytes. */
+    /** <p>Length of the content, in bytes. */
     private long _contentLength;
-    /** The signer's public key. */
+    /** <p>The signer's public key. */
     private PublicKey _signerPubkey;
-    /** True once the header has been verified. */
+    /** <p>True once the header has been verified. */
     private boolean _headerVerified;
-    /** The signature type of the file. */
+    /** <p>The signature type of the file. */
     private SigType _sigType;
-    /** Whether to verify the signature. */
+    /** <p>Whether to verify the signature. */
     private boolean _verifySignature = true;
-    /** Certificate file used for verification. */
+    /** <p>Certificate file used for verification. */
     private File _certFile;
 
     /**
-     * The magic string every SU3 file starts with.
+     * <p>The magic string every SU3 file starts with.
      */
     public static final String MAGIC = "I2Psu3";
-    /** Magic bytes at the start of the file. */
+    /** <p>Magic bytes at the start of the file. */
     private static final byte[] MAGIC_BYTES = DataHelper.getASCII(MAGIC);
-    /** The SU3 file version we write. */
+    /** <p>The SU3 file version we write. */
     private static final int FILE_VERSION = 0;
-    /** Shortest version string accepted. */
+    /** <p>Shortest version string accepted. */
     private static final int MIN_VERSION_BYTES = 16;
-    /** Offset where the version string starts. */
+    /** <p>Offset where the version string starts. */
     private static final int VERSION_OFFSET = 40; // Signature.SIGNATURE_BYTES; avoid early ctx init
 
     /**
-     * The file type is advisory and is application-dependent.
+     * <p>The file type is advisory and is application-dependent.
      * The following values are defined but any value 0-255 is allowed.
      */
     public static final int TYPE_ZIP = 0;
 
     /**
-     * A file whose contents are XML.
+     * <p>A file whose contents are XML.
      *
      * @since 0.9.15
      */
     public static final int TYPE_XML = 1;
 
     /**
-     * A file whose contents are HTML.
+     * <p>A file whose contents are HTML.
      *
      * @since 0.9.15
      */
     public static final int TYPE_HTML = 2;
 
     /**
-     * A gzipped XML file.
+     * <p>A gzipped XML file.
      *
      * @since 0.9.17
      */
     public static final int TYPE_XML_GZ = 3;
 
     /**
-     * A gzipped plain text file.
+     * <p>A gzipped plain text file.
      *
      * @since 0.9.28
      */
     public static final int TYPE_TXT_GZ = 4;
 
     /**
-     * A macOS disk image.
+     * <p>A macOS disk image.
      *
      * @since 0.9.51
      */
     public static final int TYPE_DMG = 5;
 
     /**
-     * A Windows executable.
+     * <p>A Windows executable.
      *
      * @since 0.9.51
      */
     public static final int TYPE_EXE = 6;
 
     /**
-     * The content type has not been determined.
+     * <p>The content type has not been determined.
      */
     public static final int CONTENT_UNKNOWN = 0;
     /**
-     * The archive holds a router.
+     * <p>The archive holds a router.
      */
     public static final int CONTENT_ROUTER = 1;
     /**
-     * The archive holds a plugin.
+     * <p>The archive holds a plugin.
      */
     public static final int CONTENT_PLUGIN = 2;
     /**
-     * The archive holds reseed data.
+     * <p>The archive holds reseed data.
      */
     public static final int CONTENT_RESEED = 3;
 
     /**
-     * The archive holds a news feed.
+     * <p>The archive holds a news feed.
      *
      * @since 0.9.15
      */
     public static final int CONTENT_NEWS = 4;
 
     /**
-     * The archive holds a blocklist.
+     * <p>The archive holds a blocklist.
      *
      * @since 0.9.28
      */
     public static final int CONTENT_BLOCKLIST = 5;
 
     /**
-     * The ContentType is the trust domain for the content.
+     * <p>The ContentType is the trust domain for the content.
      * The signer and signature will be checked with the
      * trusted certificates for that type.
      */
     private enum ContentType {
-        /** Content of an unknown type. */
+        /** <p>Content of an unknown type. */
         UNKNOWN(CONTENT_UNKNOWN, "unknown"),
-        /** A router update file. */
+        /** <p>A router update file. */
         ROUTER(CONTENT_ROUTER, "router"),
-        /** A plugin or tarball file. */
+        /** <p>A plugin or tarball file. */
         PLUGIN(CONTENT_PLUGIN, "plugin"),
-        /** A reseed file. */
+        /** <p>A reseed file. */
         RESEED(CONTENT_RESEED, "reseed"),
-        /** A news feed file. */
+        /** <p>A news feed file. */
         NEWS(CONTENT_NEWS, "news"),
-        /** A blocklist file. */
+        /** <p>A blocklist file. */
         BLOCKLIST(CONTENT_BLOCKLIST, "blocklist");
 
-        /** The content type code. */
+        /** <p>The content type code. */
         private final int code;
-        /** The content type name. */
+        /** <p>The content type name. */
         private final String name;
 
         /**
-         * Names one content type.
+         * <p>Names one content type.
          *
          * @param code the type code
          * @param name the type name
@@ -204,7 +204,7 @@ public class SU3File {
         }
 
         /**
-         * The numeric code carried by this content type.
+         * <p>The numeric code carried by this content type.
          * @return the numeric code
          */
         public int getCode() {
@@ -212,7 +212,7 @@ public class SU3File {
         }
 
         /**
-         * The wire name of this content type.
+         * <p>The wire name of this content type.
          * @return the wire name
          */
         public String getName() {
@@ -220,7 +220,7 @@ public class SU3File {
         }
 
         /**
-         * Lookup content type by numeric code.
+         * <p>Lookup content type by numeric code.
          *
          * @param code the numeric content type code
          * @return null if not supported
@@ -230,7 +230,7 @@ public class SU3File {
         }
     }
 
-    /** Content types indexed by code. */
+    /** <p>Content types indexed by code. */
     private static final Map<Integer, ContentType> BY_CODE = new HashMap<>();
 
     static {
@@ -239,13 +239,13 @@ public class SU3File {
         }
     }
 
-    /** Type assumed when the code is unknown. */
+    /** <p>Type assumed when the code is unknown. */
     private static final ContentType DEFAULT_CONTENT_TYPE = ContentType.UNKNOWN;
-    /** Signature type assumed when none is set. */
+    /** <p>Signature type assumed when none is set. */
     private static final int DEFAULT_SIG_CODE = 6;
 
     /**
-     * SU3 file from the given path.
+     * <p>SU3 file from the given path.
      *
      * @param file the path to the su3 file
      */
@@ -254,7 +254,7 @@ public class SU3File {
     }
 
     /**
-     * SU3 file from the given file.
+     * <p>SU3 file from the given file.
      *
      * @param file the su3 file
      */
@@ -263,7 +263,7 @@ public class SU3File {
     }
 
     /**
-     * SU3 file from the given file, using the given context.
+     * <p>SU3 file from the given file, using the given context.
      *
      * @param context the application context
      * @param file the su3 file
@@ -274,7 +274,7 @@ public class SU3File {
     }
 
     /**
-     * Choose whether the signature is verified.
+     * <p>Choose whether the signature is verified.
      *
      * @param shouldVerify true to verify the signature, the default
      * @since 0.9.15
@@ -284,6 +284,7 @@ public class SU3File {
     }
 
     /**
+     * <p>
      * Use this X.509 cert file for verification instead of $I2P/certificates/content_type/foo_at_mail.i2p.
      *
      * @param certFile the X.509 certificate file to verify the signature against
@@ -294,7 +295,7 @@ public class SU3File {
     }
 
     /**
-     * This does not check the signature, but it will fail if the signer is unknown,
+     * <p>This does not check the signature, but it will fail if the signer is unknown,
      * unless setVerifySignature(false) has been called.
      *
      * @return the version string
@@ -306,7 +307,7 @@ public class SU3File {
     }
 
     /**
-     * This does not check the signature, but it will fail if the signer is unknown,
+     * <p>This does not check the signature, but it will fail if the signer is unknown,
      * unless setVerifySignature(false) has been called.
      *
      * @return the signer string
@@ -318,7 +319,7 @@ public class SU3File {
     }
 
     /**
-     * This does not check the signature, but it will fail if the signer is unknown,
+     * <p>This does not check the signature, but it will fail if the signer is unknown,
      * unless setVerifySignature(false) has been called.
      *
      * @return null if unknown
@@ -331,7 +332,7 @@ public class SU3File {
     }
 
     /**
-     * The ContentType is the trust domain for the content.
+     * <p>The ContentType is the trust domain for the content.
      * The signer and signature will be checked with the
      * trusted certificates for that type.
      * <p>
@@ -348,7 +349,7 @@ public class SU3File {
     }
 
     /**
-     * The file type is advisory and is application-dependent.
+     * <p>The file type is advisory and is application-dependent.
      * The following values are defined but any value 0-255 is allowed.
      * <p>
      * This does not check the signature, but it will fail if the signer is unknown,
@@ -364,7 +365,7 @@ public class SU3File {
     }
 
     /**
-     * This does not check the signature, but it will fail if the signer is unknown,
+     * <p>This does not check the signature, but it will fail if the signer is unknown,
      * unless setVerifySignature(false) has been called.
      *
      * @throws IOException if the header cannot be read or the signer is unknown
@@ -381,7 +382,7 @@ public class SU3File {
     }
 
     /**
-     * Throws if verify fails.
+     * <p>Throws if verify fails.
      *
      * @param in the stream positioned at the start of the su3 file
      * @throws IOException if the magic bytes, file version, or a length field is
@@ -471,7 +472,7 @@ public class SU3File {
     }
 
     /**
-     * Skip the given number of bytes.
+     * <p>Skip the given number of bytes.
      *
      * @param in the stream to read from
      * @param cnt the number of bytes to skip
@@ -484,7 +485,7 @@ public class SU3File {
     }
 
     /**
-     * Returns the offset where the content starts.
+     * <p>Returns the offset where the content starts.
      *
      * @return the content offset
      * @throws IOException if the header is invalid
@@ -495,7 +496,7 @@ public class SU3File {
     }
 
     /**
-     * One-pass verify.
+     * <p>One-pass verify.
      *
      * @return true if signature is good
      * @throws IOException on any format error
@@ -506,7 +507,7 @@ public class SU3File {
     }
 
     /**
-     * One-pass verify and extract the content.
+     * <p>One-pass verify and extract the content.
      * Recommend extracting to a temp location as the sig is not checked until
      * after extraction. This will delete the file if the sig does not verify.
      *
@@ -585,7 +586,7 @@ public class SU3File {
     }
 
     /**
-     * One-pass wrap and sign the content.
+     * <p>One-pass wrap and sign the content.
      * Writes to the file specified in the constructor.
      *
      * @param content the input file, probably in zip format
@@ -666,7 +667,7 @@ public class SU3File {
     }
 
     /**
-     * Parses command line arguments when this class is used from the command
+     * <p>Parses command line arguments when this class is used from the command
      * line.
      * Exits 1 on failure so this can be used in scripts.
      *
@@ -771,7 +772,7 @@ public class SU3File {
         if (!ok) System.exit(1);
     }
 
-    /** Prints the command line usage. */
+    /** <p>Prints the command line usage. */
     private static final void showUsageCLI() {
         System.err.println(
                 "Usage: SU3File keygen       [-t type|code] [-p keystorepw] [-r crlFile.crl] publicKeyFile.crt"
@@ -791,7 +792,7 @@ public class SU3File {
     }
 
     /**
-     * String listing available signature types.
+     * <p>String listing available signature types.
      * @return the list of type names for the -t option
      * @since 0.9.9
      */
@@ -829,7 +830,7 @@ public class SU3File {
     }
 
     /**
-     * Resolve a content type from its number or its name.
+     * <p>Resolve a content type from its number or its name.
      * @param ctype number or name
      * @return null if not found
      * @since 0.9.9
@@ -848,7 +849,7 @@ public class SU3File {
     }
 
     /**
-     * Display version from a signed SU3 file via CLI.
+     * <p>Display version from a signed SU3 file via CLI.
      * @param signedFile path of the signed SU3 file to display
      * @return true if version was displayed successfully
      */
@@ -889,7 +890,7 @@ public class SU3File {
     }
 
     /**
-     * Zip, xml, and xml.gz only.
+     * <p>Zip, xml, and xml.gz only.
      *
      * @param stype signature type name or code, null for the default
      * @param ctype content type name or code, null for unknown
@@ -965,7 +966,7 @@ public class SU3File {
     }
 
     /**
-     * Whether the operation succeeded.
+     * <p>Whether the operation succeeded.
      * @param stype signature type name or code, null for the default
      * @param ctype content type name or code, null for unknown
      * @param ftype file type name (ZIP, XML, HTML, XML_GZ, DMG, EXE) or code
@@ -1033,7 +1034,7 @@ public class SU3File {
     }
 
     /**
-     * Whether the operation succeeded.
+     * <p>Whether the operation succeeded.
      * @param type signature type, overridden by the actual type of the private key
      * @param ctype content type recorded in the su3 header
      * @param ftype numeric file type, 0-255
@@ -1097,7 +1098,7 @@ public class SU3File {
     }
 
     /**
-     * Verify signature on a signed file via CLI.
+     * <p>Verify signature on a signed file via CLI.
      * @param signedFile path of the signed SU3 file to verify
      * @param pkFile X.509 cert file to verify against, null to use the key rings
      * @return true if the signature verified successfully
@@ -1122,7 +1123,7 @@ public class SU3File {
     }
 
     /**
-     * If null, will use a name derived from signedFile.
+     * <p>If null, will use a name derived from signedFile.
      * @param signedFile path of the signed SU3 file to extract
      * @param outFile if null, will use a name derived from signedFile
      * @param verifySig true to verify the signature before extracting
@@ -1189,7 +1190,7 @@ public class SU3File {
     }
 
     /**
-     * May be null; non-null to save.
+     * <p>May be null; non-null to save.
      * @param stype signature type name or code, null for the default
      * @param publicKeyFile path of the X.509 certificate file to write, must
      *                      not already exist
@@ -1212,7 +1213,7 @@ public class SU3File {
     }
 
     /**
-     * Writes Java-encoded keys (X.509 for public and PKCS#8 for private).
+     * <p>Writes Java-encoded keys (X.509 for public and PKCS#8 for private).
      *
      * @param type signature type for the new key pair
      * @param publicKeyFile path of the X.509 certificate file to write, must
@@ -1282,7 +1283,7 @@ public class SU3File {
     }
 
     /**
-     * For the -k CLI option.
+     * <p>For the -k CLI option.
      *
      * @param kd the X.509 certificate file to load the public key from
      * @return non-null, throws IOE on all errors

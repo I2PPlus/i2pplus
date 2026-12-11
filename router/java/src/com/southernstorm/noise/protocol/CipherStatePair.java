@@ -1,19 +1,19 @@
 package com.southernstorm.noise.protocol;
 
 /**
- * Class that contains a pair of CipherState objects.
+ * <p>Class that contains a pair of CipherState objects.
  *
  * CipherState pairs typically arise when HandshakeState.split() is called.
  */
 public final class CipherStatePair implements Destroyable {
 
-    /** Cipher protecting outgoing messages. */
+    /** <p>Cipher protecting outgoing messages. */
     private CipherState send;
-    /** Cipher protecting incoming messages. */
+    /** <p>Cipher protecting incoming messages. */
     private CipherState recv;
 
     /**
-     * Constructs a pair of CipherState objects.
+     * <p>Constructs a pair of CipherState objects.
      *
      * @param sender The CipherState to use to send packets to the remote party.
      * @param receiver The CipherState to use to receive packets from the remote party.
@@ -25,7 +25,7 @@ public final class CipherStatePair implements Destroyable {
     }
 
     /**
-     * Gets the CipherState to use to send packets to the remote party.
+     * <p>Gets the CipherState to use to send packets to the remote party.
      *
      * @return The sending CipherState.
      */
@@ -34,7 +34,7 @@ public final class CipherStatePair implements Destroyable {
     }
 
     /**
-     * Gets the CipherState to use to receive packets from the remote party.
+     * <p>Gets the CipherState to use to receive packets from the remote party.
      *
      * @return The receiving CipherState.
      */
@@ -43,7 +43,7 @@ public final class CipherStatePair implements Destroyable {
     }
 
     /**
-     * Destroys the receiving CipherState and retains only the sending CipherState.
+     * <p>Destroys the receiving CipherState and retains only the sending CipherState.
      *
      * This function is intended for use with one-way handshake patterns.
      */
@@ -53,7 +53,7 @@ public final class CipherStatePair implements Destroyable {
     }
 
     /**
-     * Destroys the sending CipherState and retains only the receiving CipherState.
+     * <p>Destroys the sending CipherState and retains only the receiving CipherState.
      *
      * This function is intended for use with one-way handshake patterns.
      */
@@ -63,7 +63,7 @@ public final class CipherStatePair implements Destroyable {
     }
 
     /**
-     * Swaps the sender and receiver.
+     * <p>Swaps the sender and receiver.
      */
     public void swap()
     {

@@ -33,17 +33,17 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 
 /**
- * Login servlet for console authentication.
+ * <p>Login servlet for console authentication.
  */
 public class LoginServlet extends HttpServlet {
 
     /**
-     * Constructor, used by the servlet container. The container calls {@link #init()}
+     * <p>Constructor, used by the servlet container. The container calls {@link #init()}
      * afterwards, which is where the persisted sessions are loaded.
      */
     public LoginServlet() {}
 
-    /** Logger for the login servlet. */
+    /** <p>Logger for the login servlet. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(LoginServlet.class);
 
     @Override
@@ -52,39 +52,39 @@ public class LoginServlet extends HttpServlet {
         loadPersistedSessions();
     }
 
-    /** Form parameter carrying the user name. */
+    /** <p>Form parameter carrying the user name. */
     private static final String PARAM_USERNAME = "nofilter_username";
-    /** Form parameter carrying the password. */
+    /** <p>Form parameter carrying the password. */
     private static final String PARAM_PASSWORD = "nofilter_password";
-    /** The authentication realm name. */
+    /** <p>The authentication realm name. */
     private static final String REALM = "i2prouter";
-    /** Default login page theme. */
+    /** <p>Default login page theme. */
     private static final String DEFAULT_THEME = "dark";
-    /** Config key for the persisted session count. */
+    /** <p>Config key for the persisted session count. */
     private static final String PROP_PERSISTED_SESSIONS = "routerconsole.persistedSessions";
     /**
-     * Serializes the read-modify-write of the persisted-session list. Two
+     * <p>Serializes the read-modify-write of the persisted-session list. Two
      * concurrent logins otherwise read the same list and the later saveConfig()
      * overwrites the earlier one's entry, so a session that was already issued
      * silently stops working.
      */
     private static final Object _SESSION_LIST_LOCK = new Object();
     /**
-     * How many "remember me" sessions router.config holds. Every login used to
+     * <p>How many "remember me" sessions router.config holds. Every login used to
      * append one, with no expiry pruning, so the value grew without bound.
      */
     static final int MAX_PERSISTED_SESSIONS = 20;
     /**
-     * Set to true only when the console really does sit behind a reverse proxy
+     * <p>Set to true only when the console really does sit behind a reverse proxy
      * that rewrites the forwarding headers. Left false, the login blocklist keys
      * on the peer address of the connection, which a client cannot forge.
      */
     private static final String PROP_TRUST_FORWARDED_FOR = "routerconsole.trustForwardedFor";
-    /** Splits a stored session record on colons. */
+    /** <p>Splits a stored session record on colons. */
     private static final Pattern COLON_SPLIT = Pattern.compile(":");
-    /** Splits the list of stored session records. */
+    /** <p>Splits the list of stored session records. */
     private static final Pattern PIPE_SPLIT = Pattern.compile("\\|");
-    /** Random source for the CSRF tokens. */
+    /** <p>Random source for the CSRF tokens. */
     private static final SecureRandom CSRF_RANDOM = new SecureRandom();
 
     @Override
@@ -140,7 +140,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Checks whether any console password is configured.
+     * <p>Checks whether any console password is configured.
      *
      * @return true if a password exists
      */
@@ -151,7 +151,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Checks the password files for any usable password.
+     * <p>Checks the password files for any usable password.
      *
      * @param ctx the router context
      * @return true if a password exists
@@ -176,7 +176,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Returns the configured login page theme.
+     * <p>Returns the configured login page theme.
      *
      * @return the theme name
      */
@@ -191,12 +191,12 @@ public class LoginServlet extends HttpServlet {
         return DEFAULT_THEME;
     }
 
-    /** Themes the login page accepts. */
+    /** <p>Themes the login page accepts. */
     private static final Set<String> ALLOWED_THEMES =
             Collections.unmodifiableSet(
                 new HashSet<>(Arrays.asList("dark", "classic", "light", "midnight")));
     /**
-     * Languages offered by the login page flag bar (login.jsp langToCountry).
+     * <p>Languages offered by the login page flag bar (login.jsp langToCountry).
      * Any addition there MUST be mirrored here, or the selection is silently
      * discarded and falls back to "en".
      */
@@ -210,7 +210,7 @@ public class LoginServlet extends HttpServlet {
                     "ur", "vi", "zh", "zh_TW")));
 
     /**
-     * Keeps only the known theme names.
+     * <p>Keeps only the known theme names.
      *
      * @param theme the theme from the request, may be null
      * @return a safe theme name
@@ -221,7 +221,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Keeps only a well formed language tag.
+     * <p>Keeps only a well formed language tag.
      *
      * @param lang the language from the request, may be null
      * @return a safe language tag
@@ -424,7 +424,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Parses a session duration like 7d.
+     * <p>Parses a session duration like 7d.
      *
      * @param duration the text from the form
      * @return the duration, in ms
@@ -445,7 +445,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Returns the client address of the request.
+     * <p>Returns the client address of the request.
      *
      * @param req the request to read the client address from
      * @return the address text
@@ -463,7 +463,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Choose the address the login blocklist keys on.
+     * <p>Choose the address the login blocklist keys on.
      * <p>
      * The peer address of the connection is the default. The forwarding headers
      * are attacker-controlled on a directly-reachable console, and honouring them
@@ -504,7 +504,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * The client address from a forwarding header: the leftmost entry of an
+     * <p>The client address from a forwarding header: the leftmost entry of an
      * X-Forwarded-For chain, since later entries are appended by proxies further
      * along and the first is the one the nearest proxy saw.
      *
@@ -524,7 +524,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Checks the submitted password against the stored hashes.
+     * <p>Checks the submitted password against the stored hashes.
      *
      * @param username the user name from the form
      * @param password the password from the form
@@ -599,7 +599,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Saves a session to survive a restart.
+     * <p>Saves a session to survive a restart.
      *
      * @param token the session token
      * @param username the user name
@@ -622,7 +622,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Rebuild the persisted-session list with one session added.
+     * <p>Rebuild the persisted-session list with one session added.
      * <p>
      * The list used to be append-only: every login wrote a new entry, nothing
      * ever removed one, and the whole value was rewritten each time - so a
@@ -676,7 +676,7 @@ public class LoginServlet extends HttpServlet {
         return String.join("|", kept);
     }
 
-    /** Loads the saved sessions from the config. */
+    /** <p>Loads the saved sessions from the config. */
     private void loadPersistedSessions() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         if (!(ctx instanceof RouterContext)) return;
@@ -708,7 +708,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Generates a random CSRF token.
+     * <p>Generates a random CSRF token.
      *
      * @return the token, hex
      */
@@ -719,7 +719,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     /**
-     * Writes one console preference to the config.
+     * <p>Writes one console preference to the config.
      *
      * @param key the preference name
      * @param value the preference value

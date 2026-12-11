@@ -1,6 +1,6 @@
 package net.i2p.sam;
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -33,12 +33,12 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * SAMv2 STREAM session class.
+ * <p>SAMv2 STREAM session class.
  *
  */
 class SAMv2StreamSession extends SAMStreamSession {
     /**
-     * Create a new SAM STREAM session.
+     * <p>Create a new SAM STREAM session.
      * <p>
      * Caller MUST call start().
      *
@@ -57,7 +57,7 @@ class SAMv2StreamSession extends SAMStreamSession {
     }
 
     /**
-     * Create a new SAM STREAM session.
+     * <p>Create a new SAM STREAM session.
      * <p>
      * Caller MUST call start().
      *
@@ -76,7 +76,7 @@ class SAMv2StreamSession extends SAMStreamSession {
     }
 
     /**
-     * Connect the SAM STREAM session to the specified Destination.
+     * <p>Connect the SAM STREAM session to the specified Destination.
      *
      * @param id Unique id for the connection
      * @param dest Base64-encoded Destination to connect to
@@ -113,19 +113,19 @@ class SAMv2StreamSession extends SAMStreamSession {
     }
 
     /**
-     * SAM STREAM socket connecter, running in its own thread.
+     * <p>SAM STREAM socket connecter, running in its own thread.
      *
      */
     private class StreamConnector implements Runnable {
-        /** The id of this session. */
+        /** <p>The id of this session. */
         private final int id;
-        /** The destination the session connects to. */
+        /** <p>The destination the session connects to. */
         private final Destination dest;
-        /** The socket options of the session. */
+        /** <p>The socket options of the session. */
         private final I2PSocketOptions opts;
 
         /**
-         * Create a new SAM STREAM session socket reader.
+         * <p>Create a new SAM STREAM session socket reader.
          *
          * @param id   Unique id assigned to the handler
          * @param dest Destination to reach
@@ -140,7 +140,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         }
 
         /**
-         * Connects the socket to the destination, then writes to it until closed.
+         * <p>Connects the socket to the destination, then writes to it until closed.
          */
         public void run() {
             if (_log.shouldDebug()) _log.debug("run() called for socket connector " + id);
@@ -177,7 +177,7 @@ class SAMv2StreamSession extends SAMStreamSession {
     }
 
     /**
-     * Lets us push data through the stream without blocking, (even after exceeding
+     * <p>Lets us push data through the stream without blocking, (even after exceeding
      * the I2PSocket's buffer).
      *
      * @param s I2PSocket
@@ -191,32 +191,32 @@ class SAMv2StreamSession extends SAMStreamSession {
     }
 
     /**
-     * Creates the version 2 socket reader for this session.
+     * <p>Creates the version 2 socket reader for this session.
      */
     @Override
     protected SAMStreamSessionSocketReader newSAMStreamSessionSocketReader(I2PSocket s, int id) throws IOException {
         return new SAMv2StreamSessionSocketReader(s, id);
     }
 
-    /** Thread sending the v2 stream data. */
+    /** <p>Thread sending the v2 stream data. */
     private class V2StreamSender extends StreamSender {
-        /** The data chunks waiting to be sent. */
+        /** <p>The data chunks waiting to be sent. */
         private final List<ByteArray> _data;
-        /** Total bytes queued in the chunks. */
+        /** <p>Total bytes queued in the chunks. */
         private int _dataSize;
-        /** Cache supplying the chunk buffers. */
+        /** <p>Cache supplying the chunk buffers. */
         private final ByteCache _cache;
-        /** Stream the data is written to. */
+        /** <p>Stream the data is written to. */
         private final OutputStream _out;
-        /** True while the sender thread runs. */
+        /** <p>True while the sender thread runs. */
         private volatile boolean _stillRunning;
-        /** True to drain the queue before closing. */
+        /** <p>True to drain the queue before closing. */
         private volatile boolean _shuttingDownGracefully;
-        /** Lock for the sender thread state. */
+        /** <p>Lock for the sender thread state. */
         private final Object runningLock = new Object();
 
         /**
-         * Builds the sender for one stream session.
+         * <p>Builds the sender for one stream session.
          *
          * @param s the socket the data is written to
          * @param id the id of the session
@@ -231,7 +231,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         }
 
         /**
-         * Send bytes through the SAM STREAM session socket sender.
+         * <p>Send bytes through the SAM STREAM session socket sender.
          *
          * @param in Data stream of data to send
          * @param size Count of bytes to send
@@ -269,7 +269,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         }
 
         /**
-         * Stop a SAM STREAM session socket sender thread immediately.
+         * <p>Stop a SAM STREAM session socket sender thread immediately.
          *
          */
         @Override
@@ -295,7 +295,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         }
 
         /**
-         * Stop a SAM STREAM session socket sender gracefully: stop the
+         * <p>Stop a SAM STREAM session socket sender gracefully: stop the
          * sender thread once all pending data has been sent.
          */
         @Override
@@ -305,7 +305,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         }
 
         /**
-         * Pumps pending outgoing data to the peer until the stream shuts down.
+         * <p>Pumps pending outgoing data to the peer until the stream shuts down.
          */
         @Override
         public void run() {
@@ -368,7 +368,7 @@ class SAMv2StreamSession extends SAMStreamSession {
     }
 
     /**
-     * Set a receive limit on a stream.
+     * <p>Set a receive limit on a stream.
      *
      * @param id the SAM stream id whose reader gets the limit
      * @param limit the receive limit in bytes
@@ -391,26 +391,26 @@ class SAMv2StreamSession extends SAMStreamSession {
     }
 
     /**
-     * SAM STREAM socket reader, running in its own thread.  It forwards
+     * <p>SAM STREAM socket reader, running in its own thread.  It forwards
      * forward data to/from an I2P socket.
      *
      */
     public class SAMv2StreamSessionSocketReader extends SAMv1StreamSessionSocketReader {
         /**
-         * True when the receive byte cap is not enforced.
+         * <p>True when the receive byte cap is not enforced.
          */
         protected boolean nolimit;
         /**
-         * Maximum bytes the reader may take before it blocks.
+         * <p>Maximum bytes the reader may take before it blocks.
          */
         protected long limit;
         /**
-         * Bytes received from the peer so far on this stream.
+         * <p>Bytes received from the peer so far on this stream.
          */
         protected long totalReceived;
 
         /**
-         * Create a new SAM STREAM session socket reader.
+         * <p>Create a new SAM STREAM session socket reader.
          *
          * @param s Socket to be handled
          * @param id Unique id assigned to the handler
@@ -421,7 +421,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         }
 
         /**
-         * Applies a new receive byte cap and wakes a blocked reader.
+         * <p>Applies a new receive byte cap and wakes a blocked reader.
          * @param limit the number of bytes the reader may take before it blocks
          * @param nolimit true to drop the byte cap entirely, false to enforce the limit
          */
@@ -436,7 +436,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         }
 
         /**
-         * Reads from the socket and forwards the data to the client connection.
+         * <p>Reads from the socket and forwards the data to the client connection.
          */
         @Override
         public void run() {

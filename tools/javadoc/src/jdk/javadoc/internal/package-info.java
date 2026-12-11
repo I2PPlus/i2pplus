@@ -24,7 +24,7 @@
  */
 
 /**
- * The implementation of the <em>javadoc</em> tool and associated doclets.
+ * <p>The implementation of the <em>javadoc</em> tool and associated doclets.
  *
  * <p>Internally, <em>javadoc</em> is composed of two primary parts:
  * the {@link jdk.javadoc.internal.tool tool}, and a series of
@@ -145,10 +145,10 @@
  * </dl>
  *
  *
- *  <p><b>This is NOT part of any supported API.
- *  If you write code that depends on this, you do so at your own risk.
- *  This code and its internal interfaces are subject to change or
- *  deletion without notice.</b>
+ * <p><b>This is NOT part of any supported API.
+ * If you write code that depends on this, you do so at your own risk.
+ * This code and its internal interfaces are subject to change or
+ * deletion without notice.</b>
  *
  * @see <a href="https://openjdk.org/groups/compiler/javadoc-architecture.html">JavaDoc Architecture</a>
  * @see <a href="https://openjdk.org/groups/compiler/using-new-doclet.html">Using the new Doclet API</a>

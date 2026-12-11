@@ -13,7 +13,7 @@ import org.junit.AfterClass;
 import org.junit.Test;
 
 /**
- * The bad-packet and port-hop offense trackers count offenses against a bare
+ * <p>The bad-packet and port-hop offense trackers count offenses against a bare
  * source address, hold a bounded number of sources, and drop counts that can no
  * longer reach the threshold. A UDP source address proves nothing and a socket
  * address carries a port, so a tracker keyed on "ip:port" costs one entry per
@@ -28,19 +28,19 @@ import org.junit.Test;
  */
 public class OffenseTrackerTest {
 
-    /** The context every case runs on. */
+    /** <p>The context every case runs on. */
     private static RouterContext _context;
-    /** The blocklist a ban writes to. */
+    /** <p>The blocklist a ban writes to. */
     private static Blocklist _blocklist;
-    /** The trackers, rebuilt per case so the ceiling case cannot poison the others. */
+    /** <p>The trackers, rebuilt per case so the ceiling case cannot poison the others. */
     private Banlist _banlist;
-    /** The switches the trackers are gated on, and what they were set to before. */
+    /** <p>The switches the trackers are gated on, and what they were set to before. */
     private static final String[] PROPS = {"router.banlist.enableBadPacketBan", "router.banlist.enablePortHoppingBan"};
-    /** What those switches were set to before this class ran, null where unset. */
+    /** <p>What those switches were set to before this class ran, null where unset. */
     private static String[] _saved;
 
     /**
-     * Turns both offense bans on and builds the shared context, skipping the
+     * <p>Turns both offense bans on and builds the shared context, skipping the
      * class when no context can be created.
      */
     @BeforeClass
@@ -55,7 +55,7 @@ public class OffenseTrackerTest {
         _blocklist = _context.blocklist();
     }
 
-    /** Puts the two offense bans back as the rest of the suite left them. */
+    /** <p>Puts the two offense bans back as the rest of the suite left them. */
     @AfterClass
     public static void tearDownClass() {
         for (int i = 0; i < PROPS.length; i++) {
@@ -64,18 +64,18 @@ public class OffenseTrackerTest {
         }
     }
 
-    /** A tracker with empty counters, so the ceiling case is not shared. */
+    /** <p>A tracker with empty counters, so the ceiling case is not shared. */
     @Before
     public void setUp() {
         Assume.assumeTrue("No RouterContext available", _context != null);
         _banlist = new Banlist(_context);
     }
 
-    /** Holds no state of its own beyond the tracker rebuilt for each case. */
+    /** <p>Holds no state of its own beyond the tracker rebuilt for each case. */
     public OffenseTrackerTest() {}
 
     /**
-     * A source address is tracked as the bare address, whatever port it arrived
+     * <p>A source address is tracked as the bare address, whatever port it arrived
      * on, and an address that does not parse is not tracked at all.
      */
     @Test
@@ -86,7 +86,7 @@ public class OffenseTrackerTest {
     }
 
     /**
-     * Three bad packets from three ports of one address reach the threshold
+     * <p>Three bad packets from three ports of one address reach the threshold
      * together and blocklist the address, which a per-port key never did.
      */
     @Test
@@ -100,7 +100,7 @@ public class OffenseTrackerTest {
     }
 
     /**
-     * A count older than the offense window is dropped by the sweep, so the
+     * <p>A count older than the offense window is dropped by the sweep, so the
      * strikes after it start over instead of tipping the source over the
      * threshold.
      */
@@ -117,7 +117,7 @@ public class OffenseTrackerTest {
     }
 
     /**
-     * Past the ceiling the tracker stops taking on new sources, and a source it
+     * <p>Past the ceiling the tracker stops taking on new sources, and a source it
      * is already counting still gets banned - the ceiling drops the flood, it
      * does not evict what is already being counted.
      */
@@ -143,7 +143,7 @@ public class OffenseTrackerTest {
     }
 
     /**
-     * Three port hops from three ports of one address reach the threshold
+     * <p>Three port hops from three ports of one address reach the threshold
      * together, and the ban names the bare address the blocklist accepts.
      */
     @Test
@@ -157,7 +157,7 @@ public class OffenseTrackerTest {
     }
 
     /**
-     * A protocol fault is charged whether the optional bad-packet ban is on or
+     * <p>A protocol fault is charged whether the optional bad-packet ban is on or
      * off. A bad packet is ambiguous - a version mismatch or a middlebox artifact
      * looks the same - which is why that strike sits behind a switch that is off by
      * default. A payload block whose address is all zeros, or whose options are
@@ -194,7 +194,7 @@ public class OffenseTrackerTest {
     }
 
     /**
-     * A fault with no peer hash, or no observed address, charges nobody: the
+     * <p>A fault with no peer hash, or no observed address, charges nobody: the
      * address the packet arrived on is what the count is kept against.
      */
     @Test
@@ -209,7 +209,7 @@ public class OffenseTrackerTest {
     }
 
     /**
-     * A router hash the netdb does not hold, so the strike is charged on the
+     * <p>A router hash the netdb does not hold, so the strike is charged on the
      * observed address alone.
      *
      * @param tag distinct bytes per caller, padded to the hash length

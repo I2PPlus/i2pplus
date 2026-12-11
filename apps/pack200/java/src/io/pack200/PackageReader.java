@@ -53,7 +53,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Reader for a package file.
+ * <p>Reader for a package file.
  *
  * @see PackageWriter
  */
@@ -68,7 +68,7 @@ class PackageReader extends BandStructure {
         this.in = new LimitedBuffer(in);
     }
 
-    /** A buffered input stream which is careful not to
+    /** <p>A buffered input stream which is careful not to
      * read its underlying stream ahead of a given mark,
      * called the 'readLimit'.  This property declares
      * the maximum number of characters that future reads
@@ -689,14 +689,14 @@ class PackageReader extends BandStructure {
     }
 
     /**
-     * Longest string the cp_Utf8 bands may name.  JVMS 4.4.7 caps a UTF8
+     * <p>Longest string the cp_Utf8 bands may name.  JVMS 4.4.7 caps a UTF8
      * constant pool entry at 65535 bytes, and every character costs at least
      * one of them.
      */
     static final int MAX_UTF8_CHARS = 0xFFFF;
 
     /**
-     * Most characters all the cp_Utf8 bands of one class may produce together.
+     * <p>Most characters all the cp_Utf8 bands of one class may produce together.
      * The characters of a constant pool are bounded by the size of the class
      * file that carries them, and the largest class file in the I2P jars is
      * about 1 MB, so this is a wide margin over anything a real pack carries.
@@ -704,7 +704,7 @@ class PackageReader extends BandStructure {
     static final int MAX_TOTAL_CHARS = 1 << 23;
 
     /**
-     * Check one cp_Utf8 entry against the invariants the rebuild relies on.
+     * <p>Check one cp_Utf8 entry against the invariants the rebuild relies on.
      * A prefix is the run of characters shared with the previous string, so it
      * cannot be longer than that string, and a UTF8 constant is capped by the
      * class file format.  Neither check is a formality: the last loop copies

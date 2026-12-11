@@ -33,24 +33,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Parses the list from <a href="https://publicsuffix.org/">publicsuffix.org</a>
+ * <p>Parses the list from <a href="https://publicsuffix.org/">publicsuffix.org</a>
  * and configures a PublicSuffixFilter.
  *
  * @since 4.4
  */
 public final class PublicSuffixListParser {
 
-    /** Longest line the parser accepts. */
+    /** <p>Longest line the parser accepts. */
     private static final int MAX_LINE_LEN = 256;
 
     /**
-     * Creates a parser for the public suffix list file format.
+     * <p>Creates a parser for the public suffix list file format.
      */
     public PublicSuffixListParser() {
     }
 
     /**
-     * Parses the public suffix list format. When creating the reader from the file, make sure to
+     * <p>Parses the public suffix list format. When creating the reader from the file, make sure to
      * use the correct encoding (the original list is in UTF-8).
      *
      * @param reader the data reader. The caller is responsible for closing the reader.
@@ -91,7 +91,7 @@ public final class PublicSuffixListParser {
     }
 
     /**
-     * Reads one line, stopping at the first whitespace.
+     * <p>Reads one line, stopping at the first whitespace.
      *
      * @param r where to read
      * @param sb receives the line, cleared first

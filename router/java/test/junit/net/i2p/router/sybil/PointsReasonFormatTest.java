@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Test;
 
 /**
- * The reason strings a Points object accumulates, and the amount written into
+ * <p>The reason strings a Points object accumulates, and the amount written into
  * each one.
  *
  * <p>Every reason names its amount with two decimals, and the amount is written
@@ -32,17 +32,17 @@ import org.junit.Test;
  */
 public class PointsReasonFormatTest {
 
-    /** Two decimals, signed, then the reason text. */
+    /** <p>Two decimals, signed, then the reason text. */
     private static final String REASON_SHAPE = "^-?\\d+[.,]\\d\\d: reason \\d+$";
 
-    /** Amounts each thread of the concurrency test adds. */
+    /** <p>Amounts each thread of the concurrency test adds. */
     private static final int PER_THREAD = 2000;
 
-    /** The reason strings one Points object accumulates. */
+    /** <p>The reason strings one Points object accumulates. */
     public PointsReasonFormatTest() {}
 
     /**
-     * A fresh formatter of the same pattern, used to work out what the reason
+     * <p>A fresh formatter of the same pattern, used to work out what the reason
      * should have said. Not shared, so it cannot be the thing under test.
      *
      * @param d the amount to format
@@ -53,7 +53,7 @@ public class PointsReasonFormatTest {
     }
 
     /**
-     * A reason names its amount, a colon, and the text it was given, and the
+     * <p>A reason names its amount, a colon, and the text it was given, and the
      * total is the amount added.
      */
     @Test
@@ -67,7 +67,7 @@ public class PointsReasonFormatTest {
     }
 
     /**
-     * A credit keeps its sign, so a reader can tell a penalty from a credit in
+     * <p>A credit keeps its sign, so a reader can tell a penalty from a credit in
      * the list, and an amount that needs no rounding still gets two decimals.
      */
     @Test
@@ -78,7 +78,7 @@ public class PointsReasonFormatTest {
     }
 
     /**
-     * Adding to an existing total appends a reason rather than replacing the
+     * <p>Adding to an existing total appends a reason rather than replacing the
      * list, and the total is the sum - the operator sees every step of the score.
      */
     @Test
@@ -93,7 +93,7 @@ public class PointsReasonFormatTest {
     }
 
     /**
-     * The trap the guard exists for: instances formatted at the same time share
+     * <p>The trap the guard exists for: instances formatted at the same time share
      * one formatter, and an unguarded shared formatter lets one format see
      * another's digits. Every reason has to name the amount it was given. This
      * is a stress guard, not a reproduction - JDK 8's fast path for this pattern
@@ -123,7 +123,7 @@ public class PointsReasonFormatTest {
     }
 
     /**
-     * The amounts the threads format, chosen to differ in digit count so a
+     * <p>The amounts the threads format, chosen to differ in digit count so a
      * format that picks up another thread's digits shows up as a wrong amount
      * rather than a lucky coincidence.
      */
@@ -132,7 +132,7 @@ public class PointsReasonFormatTest {
     };
 
     /**
-     * The amount a thread adds at position i.
+     * <p>The amount a thread adds at position i.
      *
      * @param i the position in the thread's list
      * @return the amount to add there
@@ -142,7 +142,7 @@ public class PointsReasonFormatTest {
     }
 
     /**
-     * Adds a spread of amounts to a Points of its own and returns the reasons.
+     * <p>Adds a spread of amounts to a Points of its own and returns the reasons.
      * All threads wait at the barrier so their formats really do overlap.
      *
      * @param count how many amounts to add
@@ -163,7 +163,7 @@ public class PointsReasonFormatTest {
     }
 
     /**
-     * Every reason has to be the amount it was given, then its text - a shape
+     * <p>Every reason has to be the amount it was given, then its text - a shape
      * check alone is not enough, since a torn format keeps the shape and changes
      * the digits.
      *

@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.router.tunnel.pool.TunnelPeerSelector;
 
 /**
- * Tests the peer-selection activity-window policy, which is keyed on peer
+ * <p>Tests the peer-selection activity-window policy, which is keyed on peer
  * supply rather than on build outcomes.
  *
  * <p>The regression this replaces: the window used to widen as build success

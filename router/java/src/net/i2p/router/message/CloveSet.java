@@ -12,7 +12,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.i2np.GarlicClove;
 
 /**
- * The unwrapped result of decrypting a GarlicMessage: an array of GarlicCloves
+ * <p>The unwrapped result of decrypting a GarlicMessage: an array of GarlicCloves
  * plus the outer certificate, message ID, and expiration.
  * <p>
  * For ElGamal-encrypted messages the certificate/ID/expiration are serialized
@@ -20,17 +20,17 @@ import net.i2p.data.i2np.GarlicClove;
  * Certificate.NULL_CERT at construction time.
  */
 public class CloveSet {
-    /** The cloves carried in the set. */
+    /** <p>The cloves carried in the set. */
     private final GarlicClove[] _cloves;
-    /** Certificate accompanying the cloves, if any. */
+    /** <p>Certificate accompanying the cloves, if any. */
     private final Certificate _cert;
-    /** Message id of the set. */
+    /** <p>Message id of the set. */
     private final long _msgId;
-    /** When the set stops being valid, in ms. */
+    /** <p>When the set stops being valid, in ms. */
     private final long _expiration;
 
     /**
-     * Create a new CloveSet.
+     * <p>Create a new CloveSet.
      *
      * @param cloves non-null, all entries non-null
      * @param cert non-null
@@ -45,13 +45,13 @@ public class CloveSet {
     }
 
     /**
-     * Get the number of cloves.
+     * <p>Get the number of cloves.
      * @return the clove count
      */
     public int getCloveCount() { return _cloves.length; }
 
     /**
-     * Get the clove at the specified index.
+     * <p>Get the clove at the specified index.
      *
      * @param index the zero-based position within the garlic message
      * @return the clove at the given index
@@ -60,19 +60,19 @@ public class CloveSet {
     public GarlicClove getClove(int index) { return _cloves[index]; }
 
     /**
-     * Get the certificate.
+     * <p>Get the certificate.
      * @return the certificate that signed this garlic message
      */
     public Certificate getCertificate() { return _cert; }
 
     /**
-     * Get the message ID.
+     * <p>Get the message ID.
      * @return the 64-bit clove message ID
      */
     public long getMessageId() { return _msgId; }
 
     /**
-     * Get the expiration.
+     * <p>Get the expiration.
      * @return the expiration time
      */
     public long getExpiration() { return _expiration; }

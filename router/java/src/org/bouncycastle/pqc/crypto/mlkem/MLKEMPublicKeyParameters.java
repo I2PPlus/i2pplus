@@ -4,14 +4,14 @@ import java.util.Arrays;
 import org.bouncycastle.util.Util;
 
 /**
- * Public key parameters for ML-KEM (Module-Lattice Key Encapsulation Mechanism).
+ * <p>Public key parameters for ML-KEM (Module-Lattice Key Encapsulation Mechanism).
  * Contains public key components including polynomial coefficients for cryptographic operations.
  */
 public class MLKEMPublicKeyParameters
     extends MLKEMKeyParameters
 {
     /**
-     * Concatenate t and rho into a single encoding.
+     * <p>Concatenate t and rho into a single encoding.
      *
      * @param t the polynomial coefficients
      * @param rho the random seed
@@ -22,13 +22,13 @@ public class MLKEMPublicKeyParameters
         return Util.concatenate(t, rho);
     }
 
-    /** Polynomial coefficients */
+    /** <p>Polynomial coefficients */
     final byte[] t;
-    /** Random seed */
+    /** <p>Random seed */
     final byte[] rho;
 
     /**
-     * Create public key parameters from individual components.
+     * <p>Create public key parameters from individual components.
      *
      * @param params the ML-KEM parameters
      * @param t the polynomial coefficients
@@ -42,7 +42,7 @@ public class MLKEMPublicKeyParameters
     }
 
     /**
-     * Create public key parameters from an encoded byte array.
+     * <p>Create public key parameters from an encoded byte array.
      *
      * @param params the ML-KEM parameters
      * @param encoding the encoded public key
@@ -55,7 +55,7 @@ public class MLKEMPublicKeyParameters
     }
 
     /**
-     * Get the encoded public key.
+     * <p>Get the encoded public key.
      *
      * @return the encoded public key
      */
@@ -65,7 +65,7 @@ public class MLKEMPublicKeyParameters
     }
 
     /**
-     * Get the random seed.
+     * <p>Get the random seed.
      *
      * @return the random seed
      */
@@ -75,7 +75,7 @@ public class MLKEMPublicKeyParameters
     }
 
     /**
-     * Get the polynomial coefficients.
+     * <p>Get the polynomial coefficients.
      *
      * @return the polynomial coefficients
      */

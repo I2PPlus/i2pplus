@@ -6,6 +6,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.update.*;
 
 /**
+ * <p>
  * Handles the request to update the router by firing up a magnet. {@link net.i2p.util.EepGet} calls
  * to download the latest signed update file and displaying the status to anyone who asks.
  *
@@ -17,15 +18,15 @@ import net.i2p.update.*;
  * @since 0.9.4
  */
 class UpdateHandler implements Updater {
-    /** The context the update manager runs in. */
+    /** <p>The context the update manager runs in. */
     private final I2PAppContext _context;
-    /** The manager that checks and installs updates. */
+    /** <p>The manager that checks and installs updates. */
     private final UpdateManager _umgr;
-    /** The torrents paused while an update is installed. */
+    /** <p>The torrents paused while an update is installed. */
     private final SnarkManager _smgr;
 
     /**
-     * Wire an updater to the router's update manager and the torrent client.
+     * <p>Wire an updater to the router's update manager and the torrent client.
      *
      * @param ctx the application context used by the download and the torrent client
      * @param umgr the update manager that tracks and cancels running update tasks
@@ -38,7 +39,7 @@ class UpdateHandler implements Updater {
     }
 
     /**
-     * Start a download and return a handle to the download task. Should not block.
+     * <p>Start a download and return a handle to the download task. Should not block.
      *
      * @param id plugin name or ignored
      * @param maxTime how long you have

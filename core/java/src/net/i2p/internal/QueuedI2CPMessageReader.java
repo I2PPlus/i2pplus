@@ -14,18 +14,18 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * Fetches messages off an In-JVM queue, zero-copy.
+ * <p>Fetches messages off an In-JVM queue, zero-copy.
  * Uses a shared dispatcher pool instead of one thread per instance.
  *
  * @since 0.8.3
  */
 public class QueuedI2CPMessageReader extends I2CPMessageReader {
-    /** The queue messages are read from. */
+    /** <p>The queue messages are read from. */
     private final I2CPMessageQueue in;
-    /** True while the reader is registered with the dispatcher. */
+    /** <p>True while the reader is registered with the dispatcher. */
     private volatile boolean registered;
     /**
-     * Set while a worker is serving this reader.
+     * <p>Set while a worker is serving this reader.
      * <p>I2CP messages for one session are order-dependent, so exactly one worker may
      * touch a reader at a time. Correctness would otherwise rest on the ready queue never
      * holding two entries for the same reader. Claiming it before serving turns that into
@@ -34,20 +34,21 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     private final AtomicBoolean _claimed = new AtomicBoolean();
 
     /**
-     * True while this reader sits in the dispatcher's ready queue.
+     * <p>True while this reader sits in the dispatcher's ready queue.
      * <p>A wake-up arrives on the writer's thread, once per message, so without this the ready
      * queue would fill with duplicates of one reader. The worker that takes a reader out of the
      * queue clears the flag, so a wake-up landing during a pass simply queues the reader again.
      */
     private final AtomicBoolean _queued = new AtomicBoolean();
 
-    /** The shared dispatcher feeding all the readers. */
+    /** <p>The shared dispatcher feeding all the readers. */
     private static final InternalI2CPDispatcher DISPATCHER = new InternalI2CPDispatcher();
 
-    /** Messages one worker takes from a reader before requeueing it. */
+    /** <p>Messages one worker takes from a reader before requeueing it. */
     static final int MAX_DRAIN_PER_PASS = 32;
 
     /**
+     * <p>
      * Creates a new instance of this QueuedMessageReader and registers with the shared dispatcher.
      * Call {@link #startReading()} to begin.
      *
@@ -60,7 +61,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Register with the shared dispatcher. Idempotent: a second call must not put a
+     * <p>Register with the shared dispatcher. Idempotent: a second call must not put a
      * duplicate entry in the ready queue, which would let two workers serve this
      * reader concurrently and deliver its messages out of order.
      */
@@ -77,7 +78,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Unregister from the shared dispatcher.
+     * <p>Unregister from the shared dispatcher.
      */
     @Override
     public void stopReading() {
@@ -89,7 +90,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Put this reader in front of a worker because a message has just been queued for it.
+     * <p>Put this reader in front of a worker because a message has just been queued for it.
      * <p>This runs on the writer's thread - a transport or job-queue thread - so it only
      * offers a queue entry. Repeats are collapsed to one by the dispatcher, so a flood of
      * messages for one reader costs a single wake-up, and the worker that serves it drains up
@@ -102,7 +103,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Non-blocking poll + dispatch. Called by a dispatcher worker.
+     * <p>Non-blocking poll + dispatch. Called by a dispatcher worker.
      * @return true if a message was processed
      */
     boolean processOnce() {
@@ -127,7 +128,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Drain at most maxMessages, then return even if the queue is not empty.
+     * <p>Drain at most maxMessages, then return even if the queue is not empty.
      * <p>The bound is what stops one backed-up client from starving every other in-JVM
      * client. Workers are pooled, so a reader that only returns once its queue is empty
      * lets a payload flood hold a worker indefinitely while unrelated clients' queues
@@ -147,7 +148,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Take exclusive ownership of this reader for the calling worker.
+     * <p>Take exclusive ownership of this reader for the calling worker.
      *
      * @return false when another worker already owns it, or it stopped reading
      * @since 0.9.71+
@@ -155,7 +156,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     private boolean claim() {return _claimed.compareAndSet(false, true);}
 
     /**
-     * Give up ownership after a pass.
+     * <p>Give up ownership after a pass.
      * <p>Reports only that the reader is still registered, which is not the same as having
      * more to send: the dispatcher decides what to reoffer from the pass result and
      * {@link #needsService}.
@@ -169,7 +170,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Whether this reader is still reading and has messages waiting for a worker.
+     * <p>Whether this reader is still reading and has messages waiting for a worker.
      * <p>This is the question the dispatcher's idle tick asks. It is deliberately not the
      * same as {@link #release}: release reports only that the reader is still registered,
      * which says nothing about whether its queue holds anything.
@@ -180,7 +181,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     boolean needsService() {return registered && in.pending() > 0;}
 
     /**
-     * Name for diagnostics; identifies the session without depending on its internals.
+     * <p>Name for diagnostics; identifies the session without depending on its internals.
      *
      * @return the listener class name (or "none") and this reader's identity hash
      */
@@ -190,7 +191,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     }
 
     /**
-     * Shared dispatcher pool that multiplexes all internal I2CP message readers.
+     * <p>Shared dispatcher pool that multiplexes all internal I2CP message readers.
      * <p>The ready queue holds readers that have work. A reader arrives at registration, again
      * after a pass that filled its budget, and again the moment the writer at the other end of
      * its queue queues a message for it - see {@link QueuedI2CPMessageReader#wake()}, which is
@@ -212,37 +213,37 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
      * its departure.
      */
     private static class InternalI2CPDispatcher implements Runnable {
-        /** Dispatches the messages read from the client. */
+        /** <p>Dispatches the messages read from the client. */
         private InternalI2CPDispatcher() {}
-        /** The readers currently registered. */
+        /** <p>The readers currently registered. */
         private final Set<QueuedI2CPMessageReader> readers =
             Collections.newSetFromMap(new ConcurrentHashMap<QueuedI2CPMessageReader, Boolean>());
-        /** Readers waiting to be served. Requeued readers go to the back, so no client monopolises it. */
+        /** <p>Readers waiting to be served. Requeued readers go to the back, so no client monopolises it. */
         private final LinkedBlockingQueue<QueuedI2CPMessageReader> ready = new LinkedBlockingQueue<>();
-        /** Live workers, plus workers that have decided to exit but not yet decremented. */
+        /** <p>Live workers, plus workers that have decided to exit but not yet decremented. */
         private int liveThreads;
-        /** When the last retirement happened, to shed one worker per idle tick. */
+        /** <p>When the last retirement happened, to shed one worker per idle tick. */
         private long lastRetireMs;
-        /** The worker thread numbers, harvested back when a worker retires. */
+        /** <p>The worker thread numbers, harvested back when a worker retires. */
         private final ThreadNames.Pool _workerNames = new ThreadNames.Pool();
 
         /**
-         * Idle poll interval, which is also the latency floor for a queued message, and the
+         * <p>Idle poll interval, which is also the latency floor for a queued message, and the
          * spacing between retirement of surplus workers.
          */
         static final long IDLE_POLL_MS = 5;
         /**
-         * Ceiling on concurrent workers, started on demand rather than up front.
+         * <p>Ceiling on concurrent workers, started on demand rather than up front.
          * <p>Only reached while several clients are backed up at once. At that point one
          * worker per client would be unbounded, and 8 concurrent workers is already far
          * more than the queue drain rate needs.
          */
         static final int MAX_WORKERS = 8;
-        /** A pass slower than this means a client's message handler is blocking the pool. */
+        /** <p>A pass slower than this means a client's message handler is blocking the pool. */
         static final long SLOW_PASS_WARN_MS = 2000;
 
         /**
-         * Add a reader and make sure something will serve it.
+         * <p>Add a reader and make sure something will serve it.
          *
          * @param reader the reader to serve
          */
@@ -253,7 +254,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Offer a reader that has work, unless a worker is already waiting for it.
+         * <p>Offer a reader that has work, unless a worker is already waiting for it.
          * <p>This is called from the writer's thread, once per message queued, so the duplicate
          * check is what keeps a flood for one client from filling the ready queue with the same
          * reader over and over.
@@ -265,7 +266,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Stop serving a reader. No monitor: {@link #readers} is concurrent, and a
+         * <p>Stop serving a reader. No monitor: {@link #readers} is concurrent, and a
          * worker re-checks membership before requeueing, so an entry left in the ready
          * queue is skipped rather than served.
          *
@@ -276,13 +277,13 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Add a worker when the ready backlog is deeper than the pool can serve serially.
+         * <p>Add a worker when the ready backlog is deeper than the pool can serve serially.
          */
         synchronized void grow() {
             if (liveThreads < MAX_WORKERS && ready.size() > liveThreads) {startWorker();}
         }
 
-        /** Start one worker. Caller must hold the monitor. */
+        /** <p>Start one worker. Caller must hold the monitor. */
         private void startWorker() {
             liveThreads++;
             // A worker that retires on idle hands its number back, so a pool that
@@ -291,7 +292,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Whether any reader is registered, and so whether the pool must stay up.
+         * <p>Whether any reader is registered, and so whether the pool must stay up.
          *
          * @return true if a reader is registered
          */
@@ -300,7 +301,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Whether this worker can retire, keeping at least one for the registered readers.
+         * <p>Whether this worker can retire, keeping at least one for the registered readers.
          *
          * @return true if more workers are live than the readers need
          */
@@ -309,7 +310,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Reserve a retirement slot for the calling worker, shedding at most one worker
+         * <p>Reserve a retirement slot for the calling worker, shedding at most one worker
          * per idle tick.
          * <p>Every parked worker notices the same idle moment, so a plain surplus check would
          * let all of them decide to leave before any of them is counted, collapsing the pool
@@ -329,7 +330,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Offer every registered reader that has messages waiting.
+         * <p>Offer every registered reader that has messages waiting.
          * <p>A reader whose queue was drained is not requeued by the worker that served it,
          * so this is how a message arriving afterwards is still noticed. Called once per
          * idle tick, which bounds the cost to one pass over the registered readers per
@@ -342,7 +343,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
     /**
-     * Account for a worker leaving, whatever the reason, and uphold the invariant
+     * <p>Account for a worker leaving, whatever the reason, and uphold the invariant
      * that a registered reader always has a worker. The check and the restart happen
      * in one critical section so a concurrent registration cannot be missed.
      *
@@ -412,7 +413,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
         }
 
         /**
-         * Warn when one pass over a reader took long enough to look like a blocked
+         * <p>Warn when one pass over a reader took long enough to look like a blocked
          * handler. The stall that matters here is invisible from the router side: the
          * client simply stops draining its queue until the queue is full.
          *

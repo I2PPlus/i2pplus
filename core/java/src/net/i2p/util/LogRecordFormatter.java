@@ -20,28 +20,28 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Render a log record according to the log manager's settings.
+ * <p>Render a log record according to the log manager's settings.
  */
 class LogRecordFormatter {
 
     /**
-     * Constructor. Every method here is static and reads only its arguments,
+     * <p>Constructor. Every method here is static and reads only its arguments,
      * so an instance carries no state of its own.
      */
     LogRecordFormatter() {}
 
-    /** Line separator. */
+    /** <p>Line separator. */
     static final String NL = System.getProperty("line.separator");
-    /** Max length for the source class name column. */
+    /** <p>Max length for the source class name column. */
     private static final int MAX_WHERE_LENGTH = 16;
-    /** Max length for the thread name column — 12 fits SAM-PoolWkr.9 with 1-digit suffix. */
+    /** <p>Max length for the thread name column — 12 fits SAM-PoolWkr.9 with 1-digit suffix. */
     private static final int MAX_THREAD_LENGTH = 12;
-    /** Max length for the priority label column. */
+    /** <p>Max length for the priority label column. */
     private static final int MAX_PRIORITY_LENGTH = 5;
-    /** Joins the fields of a log line. */
+    /** <p>Joins the fields of a log line. */
     private static final String SEPARATOR = "| ";
     /**
-     * Marks text shortened to fit the column. Kept to plain ASCII on purpose: this
+     * <p>Marks text shortened to fit the column. Kept to plain ASCII on purpose: this
      * marker is part of the fixed-width framing of every log line, so a viewer
      * that decodes the file as something other than UTF-8 - a terminal with
      * LANG=C or POSIX, or an editor defaulting to CP1252 - renders it as three
@@ -54,13 +54,13 @@ class LogRecordFormatter {
      * marker's own length, so the output width is unchanged.
      */
     private static final String ELLIPSIS = "..";
-    /** Anchor open tag stripped from messages in the LogManager.MESSAGE format. */
+    /** <p>Anchor open tag stripped from messages in the LogManager.MESSAGE format. */
     private static final Pattern LINK_OPEN = Pattern.compile("<a[^>]*>");
-    /** Anchor close tag stripped from messages in the LogManager.MESSAGE format. */
+    /** <p>Anchor close tag stripped from messages in the LogManager.MESSAGE format. */
     private static final Pattern LINK_CLOSE = Pattern.compile("</a>");
 
     /**
-     * The padded priority labels, by language, so a log line does not do a
+     * <p>The padded priority labels, by language, so a log line does not do a
      * bundle lookup per record. Published as one immutable map, so a reader
      * never sees a half-filled set, and two contexts that disagree on the
      * language cannot make each other rebuild it on every record.
@@ -68,7 +68,7 @@ class LogRecordFormatter {
     private static volatile Map<String, Priorities> _priorities = Collections.emptyMap();
 
     /**
-     * Format a log record per manager settings.
+     * <p>Format a log record per manager settings.
      *
      * @param manager the log manager with format configuration
      * @param rec the log record to format
@@ -79,7 +79,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Render one log record, optionally omitting the date.
+     * <p>Render one log record, optionally omitting the date.
      *
      * @param manager the log manager whose format configuration drives the layout
      * @param rec the log record to render, whose throwable is appended as a stack trace
@@ -131,7 +131,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Format thread name to exactly MAX_THREAD_LENGTH chars, padded or truncated.
+     * <p>Format thread name to exactly MAX_THREAD_LENGTH chars, padded or truncated.
      *
      * @param logRecord the record whose thread name is rendered
      * @return the thread name, padded with spaces or truncated to fit the column
@@ -141,7 +141,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Format the record timestamp.
+     * <p>Format the record timestamp.
      *
      * @param manager the log manager supplying the date format, shared and
      *                therefore not thread-safe
@@ -157,7 +157,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Name of the bundle for the level names, deliberately not translated
+     * <p>Name of the bundle for the level names, deliberately not translated
      * outside that bundle.
      */
     private static final String BUNDLE_NAME = "net.i2p.util.messages";
@@ -168,7 +168,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Return the localized priority label.
+     * <p>Return the localized priority label.
      *
      * @param rec the record whose priority level is labeled
      * @param ctx the context used to select the translation language
@@ -184,7 +184,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Resolve the five priority labels for one language, once per language.
+     * <p>Resolve the five priority labels for one language, once per language.
      * Only the language can change, and only on a config change, so the bundle
      * lookups and the padding are done there rather than on every record.
      * Package-visible for the test of the cache against the direct lookup.
@@ -209,7 +209,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Index of the label for a log level in the five-entry array, mapped the
+     * <p>Index of the label for a log level in the five-entry array, mapped the
      * same way as {@link Log#toLevelString}, including how that method treats a
      * level between the defined ones: it is not rounded, it is the low end.
      *
@@ -229,7 +229,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * The labels cached for one language, or null if none are cached for it.
+     * <p>The labels cached for one language, or null if none are cached for it.
      * Package-visible so a test can show that resolving a second language does
      * not evict the first, which is what keeps two contexts from rebuilding on
      * every record.
@@ -242,13 +242,13 @@ class LogRecordFormatter {
         return _priorities.get(lang);
     }
 
-    /** The padded priority labels of one language, immutable once published. */
+    /** <p>The padded priority labels of one language, immutable once published. */
     static class Priorities {
-        /** Padded labels, indexed by {@link LogRecordFormatter#labelIndex}. */
+        /** <p>Padded labels, indexed by {@link LogRecordFormatter#labelIndex}. */
         final String[] _labels;
 
         /**
-         * Hold one language's labels.
+         * <p>Hold one language's labels.
          *
          * @param labels the padded labels, indexed by
          *               {@link LogRecordFormatter#labelIndex}
@@ -259,7 +259,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Format the source class name, padded or truncated to MAX_WHERE_LENGTH.
+     * <p>Format the source class name, padded or truncated to MAX_WHERE_LENGTH.
      *
      * @param rec the record whose source class is rendered
      * @return the source class name, or "&lt;none&gt;" when the record has no source
@@ -271,7 +271,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Truncate or pad to exactly {@code size} chars; if truncated, keeps the
+     * <p>Truncate or pad to exactly {@code size} chars; if truncated, keeps the
      * suffix and prefixes it with the {@link #ELLIPSIS} marker, whose own length
      * is subtracted from what is kept, so column width stays constant with no
      * padding compensation.
@@ -304,7 +304,7 @@ class LogRecordFormatter {
     }
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      *

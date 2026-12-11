@@ -7,21 +7,21 @@ import java.net.Socket;
 import java.net.SocketTimeoutException;
 
 /**
- * Modified from I2PTunnelHTTPServer
+ * <p>Modified from I2PTunnelHTTPServer
  * Handles UTF-8. Does not buffer past the end of line.
  *
  * @since 0.9.24
  */
 class ReadLine {
 
-    /** Creates a new ReadLine instance (utility class). */
+    /** <p>Creates a new ReadLine instance (utility class). */
     private ReadLine() {}
 
-    /** Longest line accepted from the client: 8 KB. */
+    /** <p>Longest line accepted from the client: 8 KB. */
     static final int MAX_LINE_LENGTH = 8*1024;
 
     /**
-     * Read a line terminated by newline, with a total read timeout.
+     * <p>Read a line terminated by newline, with a total read timeout.
      * <p>
      * Warning - strips \n but not \r
      * Warning - 8KB line length limit as of 0.7.13, @throws IOException if exceeded.
@@ -73,13 +73,13 @@ class ReadLine {
     }
 
     /**
-     * Thrown when a client line exceeds {@link #MAX_LINE_LENGTH}. Also used by
+     * <p>Thrown when a client line exceeds {@link #MAX_LINE_LENGTH}. Also used by
      * {@link SAMHandlerPool}, which reads the pooled v3 command lines without
      * going through {@link #readLine}.
      */
     static class LineTooLongException extends IOException {
         /**
-         * Names what was too long.
+         * <p>Names what was too long.
          *
          * @param s what was too long
          */

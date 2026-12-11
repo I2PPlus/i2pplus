@@ -5,19 +5,19 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for TrackerClient.scrapeURL, the BEP 48 scrape URL builder, and
+ * <p>Tests for TrackerClient.scrapeURL, the BEP 48 scrape URL builder, and
  * needBackupTrackers, the backup-tracker consultation policy for
  * trackerless torrents.
  */
 public class TrackerClientTest {
 
-    /** The last path segment is replaced. */
+    /** <p>The last path segment is replaced. */
     @Test
     public void testScrapeURL() {
         assertEquals("http://host/scrape", TrackerClient.scrapeURL("http://host/announce"));
     }
 
-    /** Query strings are dropped before replacing the last segment. */
+    /** <p>Query strings are dropped before replacing the last segment. */
     @Test
     public void testScrapeURLQuery() {
         assertEquals(
@@ -25,13 +25,13 @@ public class TrackerClientTest {
                 TrackerClient.scrapeURL("http://host/announce?info_hash=abc&port=123"));
     }
 
-    /** A trailing slash is ignored, so the last non-empty segment is replaced. */
+    /** <p>A trailing slash is ignored, so the last non-empty segment is replaced. */
     @Test
     public void testScrapeURLTrailingSlash() {
         assertEquals("http://host/scrape", TrackerClient.scrapeURL("http://host/announce/"));
     }
 
-    /** Only the last segment is replaced. */
+    /** <p>Only the last segment is replaced. */
     @Test
     public void testScrapeURLNested() {
         assertEquals(
@@ -39,35 +39,35 @@ public class TrackerClientTest {
                 TrackerClient.scrapeURL("http://host/tracker/announce"));
     }
 
-    /** A bare host gains a scrape segment. */
+    /** <p>A bare host gains a scrape segment. */
     @Test
     public void testScrapeURLBareHost() {
         assertEquals("http://host/scrape", TrackerClient.scrapeURL("http://host"));
         assertEquals("http://host/scrape", TrackerClient.scrapeURL("http://host/"));
     }
 
-    /** A downloading trackerless torrent consults backup trackers regardless of DHT size. */
+    /** <p>A downloading trackerless torrent consults backup trackers regardless of DHT size. */
     @Test
     public void testNeedBackupDownloadWithDHT() {
         assertTrue(
                 TrackerClient.needBackupTrackers(false, true, true, 100, true));
     }
 
-    /** A downloading trackerless torrent consults backup trackers even with a tiny DHT. */
+    /** <p>A downloading trackerless torrent consults backup trackers even with a tiny DHT. */
     @Test
     public void testNeedBackupDownloadTinyDHT() {
         assertTrue(
                 TrackerClient.needBackupTrackers(false, true, true, 2, true));
     }
 
-    /** A downloading trackerless torrent consults backup trackers even with DHT disabled. */
+    /** <p>A downloading trackerless torrent consults backup trackers even with DHT disabled. */
     @Test
     public void testNeedBackupDownloadNoDHT() {
         assertTrue(
                 TrackerClient.needBackupTrackers(false, true, false, 0, true));
     }
 
-    /** A seeding trackerless torrent is skipped once the DHT has enough nodes. */
+    /** <p>A seeding trackerless torrent is skipped once the DHT has enough nodes. */
     @Test
     public void testNeedBackupSeedHealthyDHT() {
         assertFalse(
@@ -76,7 +76,7 @@ public class TrackerClientTest {
                 TrackerClient.needBackupTrackers(false, true, true, 16, false));
     }
 
-    /** A seeding trackerless torrent still uses backup trackers while the DHT bootstraps. */
+    /** <p>A seeding trackerless torrent still uses backup trackers while the DHT bootstraps. */
     @Test
     public void testNeedBackupSeedTinyDHT() {
         assertTrue(
@@ -85,14 +85,14 @@ public class TrackerClientTest {
                 TrackerClient.needBackupTrackers(false, true, true, 0, false));
     }
 
-    /** A seeding trackerless torrent with no DHT has nothing to bootstrap. */
+    /** <p>A seeding trackerless torrent with no DHT has nothing to bootstrap. */
     @Test
     public void testNeedBackupSeedNoDHT() {
         assertFalse(
                 TrackerClient.needBackupTrackers(false, true, false, 0, false));
     }
 
-    /** Torrents with their own primary trackers never consult backup trackers. */
+    /** <p>Torrents with their own primary trackers never consult backup trackers. */
     @Test
     public void testNeedBackupHasPrimary() {
         assertFalse(
@@ -103,7 +103,7 @@ public class TrackerClientTest {
                 TrackerClient.needBackupTrackers(true, false, true, 100, false));
     }
 
-    /** No backup trackers configured means nothing to consult. */
+    /** <p>No backup trackers configured means nothing to consult. */
     @Test
     public void testNeedBackupNoneConfigured() {
         assertFalse(
@@ -114,27 +114,27 @@ public class TrackerClientTest {
 
     // ---------- longSleepWithJitter (LONG_SLEEP = 120000, jitter cap = 30000) ----------
 
-    /** A below-floor interval is raised to the LONG_SLEEP floor. */
+    /** <p>A below-floor interval is raised to the LONG_SLEEP floor. */
     @Test
     public void testLongSleepFloorsSmallInterval() {
         assertEquals(120_000L, TrackerClient.longSleepWithJitter(5_000L, 0L));
     }
 
-    /** Random jitter spreads the floor up to the cap. */
+    /** <p>Random jitter spreads the floor up to the cap. */
     @Test
     public void testLongSleepAddsJitter() {
         assertEquals(135_000L, TrackerClient.longSleepWithJitter(5_000L, 15_000L));
         assertEquals(150_000L, TrackerClient.longSleepWithJitter(5_000L, 30_000L));
     }
 
-    /** Out-of-range jitter is clamped to [0, cap]. */
+    /** <p>Out-of-range jitter is clamped to [0, cap]. */
     @Test
     public void testLongSleepClampsJitter() {
         assertEquals(150_000L, TrackerClient.longSleepWithJitter(0L, 999_999L));
         assertEquals(120_000L, TrackerClient.longSleepWithJitter(0L, -5L));
     }
 
-    /** Intervals already at or above the floor are left untouched. */
+    /** <p>Intervals already at or above the floor are left untouched. */
     @Test
     public void testLongSleepKeepsLargerInterval() {
         assertEquals(120_000L, TrackerClient.longSleepWithJitter(120_000L, 15_000L));
@@ -142,7 +142,7 @@ public class TrackerClientTest {
     }
 
     /**
-     * The unannounce dispatch wait is live-pool-derived, so pin its bounds
+     * <p>The unannounce dispatch wait is live-pool-derived, so pin its bounds
      * contract: never below the minimum window, never above the cap, so a
      * stop never waits unbounded for the unannounce queue to drain.
      */

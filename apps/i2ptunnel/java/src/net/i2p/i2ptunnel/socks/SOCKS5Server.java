@@ -36,7 +36,7 @@ import net.i2p.util.PasswordManager;
 import net.i2p.util.SipHash;
 
 /**
- * SOCKS5 server implementation with comprehensive protocol support and authentication.
+ * <p>SOCKS5 server implementation with comprehensive protocol support and authentication.
  * <p>This class handles SOCKS version 5 protocol including authentication
  * (username/password and no-auth), multiple address types (IPv4, IPv6, domain),
  * and extended commands including Tor RESOLVE for hostname resolution.
@@ -51,12 +51,12 @@ import net.i2p.util.SipHash;
  */
 class SOCKS5Server extends SOCKSServer {
 
-    /** True once the SOCKS handshake has finished. */
+    /** <p>True once the SOCKS handshake has finished. */
     private boolean setupCompleted;
-    /** Whether a username and password were configured. */
+    /** <p>Whether a username and password were configured. */
     private final boolean authRequired;
     /**
-     * Torsocks support
+     * <p>Torsocks support
      * Cache of fake IPv4 255.x.x.x (as returned from RESOLVE) to hostname
      * torsocks 2.3.0 does NOT support IPv6, even though Tor does now
      * The fake IP is a partial SipHash of the hostname, so collisions aren't predictable.
@@ -64,11 +64,11 @@ class SOCKS5Server extends SOCKSServer {
      */
     private static final Map<String, String> _torCache = new LHMCache<>(256);
 
-    /** Sticky proxy cache: host -&gt; selected proxy, for consistent routing. */
+    /** <p>Sticky proxy cache: host -&gt; selected proxy, for consistent routing. */
     private final ConcurrentHashMap<String, String> _proxyCache = new ConcurrentHashMap<>();
 
     /**
-     * Create a SOCKS5 server that communicates with the client using
+     * <p>Create a SOCKS5 server that communicates with the client using
      * the specified socket.  This method should not be invoked
      * directly: new SOCKS5Server objects should be created by using
      * {@link net.i2p.i2ptunnel.socks.SOCKSServerFactory#createSOCKSServer(net.i2p.I2PAppContext, java.net.Socket, java.util.Properties)}.
@@ -113,7 +113,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * SOCKS5 connection initialization.  This method assumes that
+     * <p>SOCKS5 connection initialization.  This method assumes that
      * SOCKS "VER" field has been stripped from the input stream.
      *
      * @param in the client input stream, positioned after the VER byte,
@@ -157,7 +157,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Wait for the username/password message and verify or throw SOCKSException on failure.
+     * <p>Wait for the username/password message and verify or throw SOCKSException on failure.
      *
      * @param in the client input stream, positioned at the start of the
      *           username/password subnegotiation
@@ -214,7 +214,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * SOCKS5 request management.  This method assumes that all the
+     * <p>SOCKS5 request management.  This method assumes that all the
      * stuff preceding or enveloping the actual request (e.g. protocol
      * initialization, integrity/confidentiality encapsulations, etc)
      * has been stripped out of the input/output streams.
@@ -251,7 +251,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Validate the SOCKS5 command byte, replying and throwing for
+     * <p>Validate the SOCKS5 command byte, replying and throwing for
      * unsupported or unknown commands.
      *
      * @param command the command byte
@@ -297,7 +297,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Parse and validate the address type and host bytes of a SOCKS5
+     * <p>Parse and validate the address type and host bytes of a SOCKS5
      * request, filling in connHostName and addressType.  TOR_RESOLVE
      * requests cache the hostname under a fake 255.x.x.x address.
      *
@@ -410,7 +410,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Send the specified reply during SOCKS5 initialization.
+     * <p>Send the specified reply during SOCKS5 initialization.
      *
      * @param replyCode the selected Method constant to send back
      * @param out the client output stream
@@ -426,7 +426,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Send the specified reply during SOCKS5 authorization.
+     * <p>Send the specified reply during SOCKS5 authorization.
      *
      * @param replyCode the result to send back, AUTH_SUCCESS or AUTH_FAILURE
      * @param out the client output stream
@@ -443,7 +443,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Send the specified reply to a request of the client.  Either
+     * <p>Send the specified reply to a request of the client.  Either
      * one of inetAddr or domainName can be null, depending on
      * addressType.
      *
@@ -501,7 +501,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Send a failure reply and swallow any IOException.
+     * <p>Send a failure reply and swallow any IOException.
      * Only for use in the connectTo() failure paths.
      *
      * @param reply the reply code
@@ -514,7 +514,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Get an I2PSocket for sending/receiving 8-bit clean data
+     * <p>Get an I2PSocket for sending/receiving 8-bit clean data
      * to/from the destination of the SOCKS connection.
      *
      * @return an I2PSocket connected with the destination
@@ -569,7 +569,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Close a destination I2P socket left open when the SOCKS handshake fails
+     * <p>Close a destination I2P socket left open when the SOCKS handshake fails
      * after connecting, so a dead local client cannot accumulate idle streams.
      *
      * @param destSock the socket to close, null is ignored
@@ -582,7 +582,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Connect to the requested destination via I2P, an outproxy plugin,
+     * <p>Connect to the requested destination via I2P, an outproxy plugin,
      * or a configured outproxy.
      *
      * @param t the owning tunnel
@@ -660,7 +660,7 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * Select a proxy, preferring a cached one for the same host.
+     * <p>Select a proxy, preferring a cached one for the same host.
      *
      * @param proxies the configured proxy destinations, non-empty
      * @param host the destination host whose earlier choice is reused if
@@ -678,17 +678,17 @@ class SOCKS5Server extends SOCKSServer {
     }
 
     /**
-     * The shared UDP tunnel, started on first use. This isn't really the
+     * <p>The shared UDP tunnel, started on first use. This isn't really the
      * right place for it, since we can't stop the tunnel once it starts.
      */
     private static SOCKSUDPTunnel tunnel;
-    /** Guards starting the shared UDP tunnel. */
+    /** <p>Guards starting the shared UDP tunnel. */
     private static final Object _startLock = new Object();
-    /** Zero address sent when the client's real address is hidden. */
+    /** <p>Zero address sent when the client's real address is hidden. */
     private static final byte[] dummyIP = new byte[4];
 
     /**
-     * We got a UDP associate command.
+     * <p>We got a UDP associate command.
      * Loop here looking for more, never return normally,
      * or else I2PSocksTunnel will create a streaming lib connection.
      * <p>

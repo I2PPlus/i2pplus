@@ -10,18 +10,18 @@ package net.i2p.data.i2np;
 
 
 /**
- * Base interface for all I2NP messages
+ * <p>Base interface for all I2NP messages
  * <p>
  * Note: No longer extends DataStructure as of 0.9.48.
  *
  */
 public interface I2NPMessage {
 
-    /** 4 bytes unsigned. */
+    /** <p>4 bytes unsigned. */
     public static final long MAX_ID_VALUE = (1L << 32) - 1L;
 
     /**
-     * Nominal limit, actual max is much less.
+     * <p>Nominal limit, actual max is much less.
      * See website docs for further restrictions due to
      * various overhead and limitations in encryption,
      * fragmentation, and the transports.
@@ -29,7 +29,7 @@ public interface I2NPMessage {
     public static final int MAX_SIZE = 64*1024;
 
     /**
-     * Read the body into the data structures, after the initial type byte, using
+     * <p>Read the body into the data structures, after the initial type byte, using
      * the current class's format as defined by the I2NP specification.
      *
      * @param data the full serialized message, header included
@@ -43,7 +43,7 @@ public interface I2NPMessage {
     public int readBytes(byte[] data, int type, int offset) throws I2NPMessageException;
 
     /**
-     * Read the body into the data structures, after the initial type byte, using
+     * <p>Read the body into the data structures, after the initial type byte, using
      * the current class's format as defined by the I2NP specification.
      *
      * @param data the data, may or may not include the type
@@ -60,7 +60,7 @@ public interface I2NPMessage {
     public int readBytes(byte[] data, int type, int offset, int maxLen) throws I2NPMessageException;
 
     /**
-     * Read the body into the data structures, after the initial type byte and
+     * <p>Read the body into the data structures, after the initial type byte and
      * the uniqueId / expiration, using the current class's format as defined by
      * the I2NP specification.
      * <p>
@@ -76,7 +76,7 @@ public interface I2NPMessage {
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException;
     /**
-     * Read the message fields from the byte array, dispatching them to the
+     * <p>Read the message fields from the byte array, dispatching them to the
      * given handler. The base implementation ignores the handler and behaves as
      * {@link #readMessage(byte[], int, int, int)}; subclasses that deliver the
      * message asynchronously override this.
@@ -92,14 +92,14 @@ public interface I2NPMessage {
     public void readMessage(byte[] data, int offset, int dataSize, int type, I2NPMessageHandler handler) throws I2NPMessageException;
 
     /**
-     * Return the unique identifier for this type of I2NP message, as defined in
+     * <p>Return the unique identifier for this type of I2NP message, as defined in
      * the I2NP spec.
      * @return the message type number, as defined in the I2NP spec
      */
     public int getType();
 
     /**
-     * The message type as the name of what it carries, for a reader who does
+     * <p>The message type as the name of what it carries, for a reader who does
      * not have the spec or the source open. A bare type number in a log line
      * says nothing; the number is still worth printing beside this, as it is
      * what the wire and the stat names use.
@@ -131,7 +131,7 @@ public interface I2NPMessage {
     }
 
     /**
-     * Replay resistant message ID
+     * <p>Replay resistant message ID
      * optionally, the caller may pass a msgIDBloomXor value, and the
      * return value will be Xor'ed with that value. Passing a msgIDBloomXor
      * value of 0 will result in the original ID being returned, instead of
@@ -141,25 +141,25 @@ public interface I2NPMessage {
      */
     public long getUniqueId(long msgIDBloomXor);
     /**
-     * Unique message id, optionally XORed with the given value.
+     * <p>Unique message id, optionally XORed with the given value.
      * @return the unique id
      */
     public long getUniqueId();
     /**
-     * Unique id for this message, assigned when written.
+     * <p>Unique id for this message, assigned when written.
      *
      * @param id the unique id to attach to this message
      */
     public void setUniqueId(long id);
 
     /**
-     * Date after which the message should be dropped (and the associated uniqueId forgotten).
+     * <p>Date after which the message should be dropped (and the associated uniqueId forgotten).
      *
      * @return the message expiration
      */
     public long getMessageExpiration();
     /**
-     * Expiration for this message, assigned when written.
+     * <p>Expiration for this message, assigned when written.
      *
      * @param exp the expiration as milliseconds since the epoch, which is also
      *            when the peer should stop forwarding the message
@@ -168,21 +168,21 @@ public interface I2NPMessage {
 
 
     /**
-     * How large the message is, including any checksums, i.e. full 16 byte header.
+     * <p>How large the message is, including any checksums, i.e. full 16 byte header.
      *
      * @return the size in bytes of the message with the full NTCP 1 header
      */
     public int getMessageSize();
 
     /**
-     * How large the raw message is with the short 5 byte header.
+     * <p>How large the raw message is with the short 5 byte header.
      *
      * @return the size in bytes of the message with the short SSU header
      */
     public int getRawMessageSize();
 
     /**
-     * Serialize the message, header included, into a new array.
+     * <p>Serialize the message, header included, into a new array.
      *
      * @return a new array holding the whole message, full 16 byte header included
      * @since 0.9.48 from DataStructure
@@ -190,7 +190,7 @@ public interface I2NPMessage {
     public byte[] toByteArray();
 
     /**
-     * Write the message to the buffer, returning the new offset (NOT the length).
+     * <p>Write the message to the buffer, returning the new offset (NOT the length).
      * the data is formatted so as to be self contained, with the type, size,
      * expiration, unique id, as well as a checksum bundled along.
      * Full 16 byte header for NTCP 1.
@@ -202,7 +202,7 @@ public interface I2NPMessage {
     public int toByteArray(byte[] buffer);
 
     /**
-     * Write the message to the buffer, returning the new offset (NOT the length).
+     * <p>Write the message to the buffer, returning the new offset (NOT the length).
      * the data is formatted so as to be self contained, with the type, size,
      * expiration, unique id, as well as a checksum bundled along.
      * Full 16 byte header for NTCP 1.
@@ -216,7 +216,7 @@ public interface I2NPMessage {
     public int toByteArray(byte[] buffer, int off);
 
     /**
-     * Write the message to the buffer, returning the new offset (NOT the length).
+     * <p>Write the message to the buffer, returning the new offset (NOT the length).
      * the data is is not self contained - it does not include the size,
      * unique id, or any checksum, but does include the type and expiration.
      * Short 5 byte header for SSU.
@@ -228,7 +228,7 @@ public interface I2NPMessage {
     public int toRawByteArray(byte[] buffer);
 
     /**
-     * Write the message to the buffer, returning the new offset (NOT the length).
+     * <p>Write the message to the buffer, returning the new offset (NOT the length).
      * the data is is not self contained - it does not include the size,
      * unique id, or any checksum, but does include the type and expiration.
      * Short 9 byte header for NTCP 2.

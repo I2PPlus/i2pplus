@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The plot geometry and series behind a rendered graph, in a form a script can
+ * <p>The plot geometry and series behind a rendered graph, in a form a script can
  * invert: given a cursor position in image pixels it yields the time and the
  * value at that point.
  *
@@ -30,36 +30,36 @@ import java.util.Map;
  */
 public final class RrdGraphMeta {
 
-    /** The x origin of the graph. */
+    /** <p>The x origin of the graph. */
     private int xOrigin;
-    /** The y origin of the graph. */
+    /** <p>The y origin of the graph. */
     private int yOrigin;
-    /** The width of the graph. */
+    /** <p>The width of the graph. */
     private int xSize;
-    /** The height of the graph. */
+    /** <p>The height of the graph. */
     private int ySize;
-    /** The start time of the graph. */
+    /** <p>The start time of the graph. */
     private long start;
-    /** The end time of the graph. */
+    /** <p>The end time of the graph. */
     private long end;
-    /** The lowest value of the y axis. */
+    /** <p>The lowest value of the y axis. */
     private double yMin;
-    /** The highest value of the y axis. */
+    /** <p>The highest value of the y axis. */
     private double yMax;
-    /** The data series of the graph. */
+    /** <p>The data series of the graph. */
     private List<double[]> series = Collections.emptyList();
 
     /**
-     * The CSS colour per series, parallel to {@link #series}, or null where the plot element
+     * <p>The CSS colour per series, parallel to {@link #series}, or null where the plot element
      * was painted with something that has no single colour.
      */
     private List<String> colors = Collections.emptyList();
 
-    /** Package-private: instances are created by the renderer. */
+    /** <p>Package-private: instances are created by the renderer. */
     RrdGraphMeta() {}
 
     /**
-     * Populates this metadata from a finished render.
+     * <p>Populates this metadata from a finished render.
      *
      * @param im the render's image parameters, holding the plot rect and axis bounds
      * @param plotElements the definition's plot elements, holding the series values
@@ -108,7 +108,7 @@ public final class RrdGraphMeta {
     }
 
     /**
-     * The CSS colour of a plot element, for a readout swatch to match the graph's own legend.
+     * <p>The CSS colour of a plot element, for a readout swatch to match the graph's own legend.
      *
      * <p>Taken from the element that drew the line, so the swatch cannot drift from the legend
      * when a theme changes. A fill may be a gradient or a texture rather than a flat colour, and
@@ -127,7 +127,7 @@ public final class RrdGraphMeta {
     }
 
     /**
-     * Whether there is enough here to invert a cursor position: a plot area, a
+     * <p>Whether there is enough here to invert a cursor position: a plot area, a
      * non-degenerate time span, a non-degenerate value range and at least one
      * series. A flat or empty graph produces a zero-height range, and dividing
      * by it would yield infinities.
@@ -139,7 +139,7 @@ public final class RrdGraphMeta {
     }
 
     /**
-     * Renders the metadata as compact JSON for a client-side overlay.
+     * <p>Renders the metadata as compact JSON for a client-side overlay.
      *
      * <p>Values are rounded to a fixed number of decimals: the client only ever
      * displays them, and full double precision would triple the payload for no
@@ -178,7 +178,7 @@ public final class RrdGraphMeta {
     }
 
     /**
-     * Rounds for transport: three decimals is finer than any axis label.
+     * <p>Rounds for transport: three decimals is finer than any axis label.
      *
      * @param v the value to round
      * @return v rounded to three decimals, as a string

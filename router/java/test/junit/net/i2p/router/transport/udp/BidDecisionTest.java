@@ -7,6 +7,7 @@ import net.i2p.crypto.SigType;
 import org.junit.Test;
 
 /**
+ * <p>
  * Pins bid-decision logic extracted from {@link net.i2p.router.transport.udp.UDPTransport#bid}. All helpers are
  * pure static functions in UDPTransport; no router context is required.
  *

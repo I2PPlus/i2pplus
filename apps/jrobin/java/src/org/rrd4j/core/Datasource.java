@@ -4,7 +4,7 @@ import java.io.IOException;
 import org.rrd4j.DsType;
 
 /**
- * Class to represent single datasource within RRD. Each datasource object holds the following
+ * <p>Class to represent single datasource within RRD. Each datasource object holds the following
  * information: datasource definition (once set, never changed) and datasource state variables
  * (changed whenever RRD gets updated).
  *
@@ -13,36 +13,36 @@ import org.rrd4j.DsType;
  *
  */
 public class Datasource implements RrdUpdater<Datasource> {
-    /** Largest value representable in 32 bits. */
+    /** <p>Largest value representable in 32 bits. */
     private static final double MAX_32_BIT = Math.pow(2, 32);
-    /** Largest value representable in 64 bits. */
+    /** <p>Largest value representable in 64 bits. */
     private static final double MAX_64_BIT = Math.pow(2, 64);
-    /** Error text for an out of range min or max. */
+    /** <p>Error text for an out of range min or max. */
     private static final String INVALID_MIN_MAX_VALUES = "Invalid min/max values: ";
-    /** Interpolated value at the last update. */
+    /** <p>Interpolated value at the last update. */
     private double accumLastValue;
 
-    /** The database holding this data source. */
+    /** <p>The database holding this data source. */
     private final RrdDb parentDb;
 
-    /** The name of the data source. */
+    /** <p>The name of the data source. */
     private final RrdString<Datasource> dsName;
-    /** The type of the data source. */
+    /** <p>The type of the data source. */
     private final RrdEnum<Datasource, DsType> dsType;
-    /** The heartbeat, in seconds. */
+    /** <p>The heartbeat, in seconds. */
     private final RrdLong<Datasource> heartbeat;
-    /** The minimum and maximum accepted values. */
+    /** <p>The minimum and maximum accepted values. */
     private final RrdDouble<Datasource> minValue, maxValue;
 
-    /** The value at the last update. */
+    /** <p>The value at the last update. */
     private final RrdDouble<Datasource> lastValue;
-    /** Seconds of unknown data accumulated. */
+    /** <p>Seconds of unknown data accumulated. */
     private final RrdLong<Datasource> nanSeconds;
-    /** Value accumulated since the last step. */
+    /** <p>Value accumulated since the last step. */
     private final RrdDouble<Datasource> accumValue;
 
     /**
-     * Binds this datasource's storage slots in the RRD and, when a definition is supplied, fills
+     * <p>Binds this datasource's storage slots in the RRD and, when a definition is supplied, fills
      * them with it. Passing a null definition leaves every slot holding the zero value, which is how
      * a datasource is opened for reading from an existing file; the other constructor then copies
      * the stored values in.
@@ -77,6 +77,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
+     * <p>
      * Loads an existing datasource from another RRD, copying the definition and the state variables
      * (last value, accumulated value and NaN seconds) from the indexed datasource of the importer.
      *
@@ -98,7 +99,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns a string representation of datasource information.
+     * <p>Returns a string representation of datasource information.
      *
      * @return a string containing datasource information
      * @throws java.io.IOException if an I/O error occurs
@@ -125,7 +126,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns datasource name.
+     * <p>Returns datasource name.
      *
      * @return Datasource name
      * @throws java.io.IOException Thrown in case of I/O error
@@ -135,7 +136,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns datasource type (GAUGE, COUNTER, DERIVE, ABSOLUTE).
+     * <p>Returns datasource type (GAUGE, COUNTER, DERIVE, ABSOLUTE).
      *
      * @return Datasource type, one of GAUGE, COUNTER, DERIVE or ABSOLUTE.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -145,7 +146,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns datasource heartbeat
+     * <p>Returns datasource heartbeat
      *
      * @return Datasource heartbeat, in seconds
      * @throws java.io.IOException Thrown in case of I/O error
@@ -155,7 +156,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns minimal allowed value for this datasource.
+     * <p>Returns minimal allowed value for this datasource.
      *
      * @return Minimal value allowed.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -165,7 +166,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns maximal allowed value for this datasource.
+     * <p>Returns maximal allowed value for this datasource.
      *
      * @return Maximal value allowed.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -175,7 +176,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns last known value of the datasource.
+     * <p>Returns last known value of the datasource.
      *
      * @return Last datasource value.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -185,7 +186,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns value this datasource accumulated so far.
+     * <p>Returns value this datasource accumulated so far.
      *
      * @return Accumulated datasource value.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -195,7 +196,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns the number of accumulated NaN seconds.
+     * <p>Returns the number of accumulated NaN seconds.
      *
      * @return Accumulated NaN seconds.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -205,6 +206,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
+     * <p>
      * Feeds one sample into the current primary data point, accumulating the rate over the interval
      * since the last sample. Once the sample crosses a step boundary the interval is closed out and
      * written to this datasource's archive, after which accumulation restarts at the boundary.
@@ -247,7 +249,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Interpolates the value to store for an update.
+     * <p>Interpolates the value to store for an update.
      *
      * @param oldTime the time of the previous update
      * @param oldValue the value at the previous update
@@ -306,7 +308,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Adds an update to the accumulated value.
+     * <p>Adds an update to the accumulated value.
      *
      * @param oldTime the start of the accumulation
      * @param newTime the time of the update
@@ -323,7 +325,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Integrates the consolidated values over a range.
+     * <p>Integrates the consolidated values over a range.
      *
      * @param startTime the start of the range
      * @param boundaryTime the end of the range
@@ -346,7 +348,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Integrates up to the last known value.
+     * <p>Integrates up to the last known value.
      *
      * @param startTime the start of the range
      * @param boundaryTime the end of the range
@@ -367,7 +369,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Writes the datasource as a <code>&lt;ds&gt;</code> element of the XML dump, including the
+     * <p>Writes the datasource as a <code>&lt;ds&gt;</code> element of the XML dump, including the
      * definition fields and the PDP status fields holding the last, accumulated and unknown-second
      * counts. An unknown last value is written as <code>UNKN</code>.
      *
@@ -404,7 +406,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Returns index of this Datasource object in the RRD.
+     * <p>Returns index of this Datasource object in the RRD.
      *
      * @return Datasource index in the RRD.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -418,7 +420,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Sets datasource heartbeat to a new value.
+     * <p>Sets datasource heartbeat to a new value.
      *
      * @param heartbeat New heartbeat value
      * @throws java.io.IOException Thrown in case of I/O error
@@ -433,7 +435,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Sets datasource name to a new value
+     * <p>Sets datasource name to a new value
      *
      * @param newDsName New datasource name
      * @throws java.io.IOException Thrown in case of I/O error
@@ -448,7 +450,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Setter for the field <code>dsType</code>.
+     * <p>Setter for the field <code>dsType</code>.
      *
      * @param newDsType a {@link org.rrd4j.DsType} object.
      * @throws java.io.IOException if the RRD file cannot be written.
@@ -468,6 +470,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
+     * <p>
      * Sets minimum allowed value for this datasource. If <code>filterArchivedValues</code> argument
      * is set to true, all archived values less then <code>minValue</code> will be fixed to NaN.
      *
@@ -496,6 +499,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
+     * <p>
      * Sets maximum allowed value for this datasource. If <code>filterArchivedValues</code> argument
      * is set to true, all archived values greater then <code>maxValue</code> will be fixed to NaN.
      *
@@ -524,7 +528,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Sets min/max values allowed for this datasource. If <code>filterArchivedValues</code>
+     * <p>Sets min/max values allowed for this datasource. If <code>filterArchivedValues</code>
      * argument is set to true, all archived values less then <code>minValue</code> or greater then
      * <code>maxValue</code> will be fixed to NaN.
      *
@@ -554,6 +558,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
+     * <p>
      * Returns the underlying storage (backend) object which actually performs all I/O operations.
      *
      * @return I/O backend object
@@ -563,7 +568,7 @@ public class Datasource implements RrdUpdater<Datasource> {
     }
 
     /**
-     * Required to implement RrdUpdater interface. You should never call this method directly.
+     * <p>Required to implement RrdUpdater interface. You should never call this method directly.
      *
      * @return Allocator object
      */

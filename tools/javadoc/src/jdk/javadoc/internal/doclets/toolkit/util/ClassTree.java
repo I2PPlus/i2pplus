@@ -45,12 +45,12 @@ import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 import jdk.javadoc.internal.doclets.toolkit.Messages;
 
 /**
- * Class and interface hierarchies.
+ * <p>Class and interface hierarchies.
  */
 public class ClassTree {
 
     /**
-     * The kind of hierarchy.
+     * <p>The kind of hierarchy.
      * Currently, the kinds correspond to the kinds of declared types,
      * although other partitions could be possible.
      */
@@ -59,7 +59,7 @@ public class ClassTree {
     }
 
     /**
-     * A "hierarchy" provides the subtypes of all the supertypes of a set of leaf elements,
+     * <p>A "hierarchy" provides the subtypes of all the supertypes of a set of leaf elements,
      * together with the root supertype(s).
      */
     public static class Hierarchy {
@@ -74,7 +74,7 @@ public class ClassTree {
         }
 
         /**
-         * {@return the roots of the hierarchy}
+         * <p>{@return the roots of the hierarchy}
          * Each root is a class or interface with no superclass or superinterfaces.
          * If the hierarchy just contains classes, the root will be {@code java.lang.Object}.
          */
@@ -83,6 +83,7 @@ public class ClassTree {
         }
 
         /**
+         * <p>
          * {@return the immediate subtypes of the given type element, or an empty set if there are none}
          * @param typeElement the type element
          */
@@ -91,6 +92,7 @@ public class ClassTree {
         }
 
         /**
+         * <p>
          * {@return the set of all subtypes of the given type element, or an empty set if there are none}
          *
          * The set of all subtypes is the transitive closure of the {@linkplain #subtypes(TypeElement) immediate subtypes}
@@ -117,7 +119,7 @@ public class ClassTree {
     }
 
     /**
-     * A map giving the subtypes for each of a collection of type elements.
+     * <p>A map giving the subtypes for each of a collection of type elements.
      * The subtypes may be subclasses or subinterfaces, depending on the context.
      *
      * The subtypes are recorded by calling {@link SubtypeMap#addSubtype(TypeElement, TypeElement) addSubtype}.
@@ -127,7 +129,7 @@ public class ClassTree {
         private final Comparator<Element> comparator;
 
         /**
-         * Creates a map to provide the subtypes of a type element,
+         * <p>Creates a map to provide the subtypes of a type element,
          * sorted according to a given comparator.
          *
          * An alternate implementation would be to store the subtypes unsorted,
@@ -140,7 +142,7 @@ public class ClassTree {
         }
 
         /**
-         * {@return the subtypes for a type element, or an empty set if there are none}
+         * <p>{@return the subtypes for a type element, or an empty set if there are none}
          *
          * @param typeElement the type element
          */
@@ -149,7 +151,7 @@ public class ClassTree {
         }
 
         /**
-         * Adds a subtype into the set of subtypes for a type element
+         * <p>Adds a subtype into the set of subtypes for a type element
          *
          * @param typeElement the type element
          * @param subtype the subtype
@@ -161,12 +163,12 @@ public class ClassTree {
     }
 
     /**
-     * The collection of hierarchies, indexed by kind.
+     * <p>The collection of hierarchies, indexed by kind.
      */
     private final Map<HierarchyKind, Hierarchy> hierarchies;
 
    /**
-    * Mapping for each interface with classes that implement it.
+    * <p>Mapping for each interface with classes that implement it.
     */
     private final SubtypeMap implementingClasses;
 
@@ -174,7 +176,7 @@ public class ClassTree {
     private final Utils utils;
 
     /**
-     * Constructor. Build the tree for all the included type elements.
+     * <p>Constructor. Build the tree for all the included type elements.
      *
      * @param configuration the configuration of the doclet
      */
@@ -197,7 +199,7 @@ public class ClassTree {
     }
 
     /**
-     * Constructor. Build the tree for the given collection of classes.
+     * <p>Constructor. Build the tree for the given collection of classes.
      *
      * @param classesSet a set of classes
      * @param configuration The current configuration of the doclet.
@@ -218,7 +220,7 @@ public class ClassTree {
     }
 
     /**
-     * Generate the hierarchies for the given type elements.
+     * <p>Generate the hierarchies for the given type elements.
      *
      * @param typeElements the type elements
      */
@@ -252,7 +254,7 @@ public class ClassTree {
     }
 
     /**
-     * Adds details for a type element into a given hierarchy.
+     * <p>Adds details for a type element into a given hierarchy.
      *
      * The subtypes are updated for the transitive closure of all supertypes of this type element.
      * If this type element has no superclass or superinterfaces, it is marked as a root.
@@ -279,7 +281,7 @@ public class ClassTree {
     }
 
     /**
-     * For the interface passed get the interfaces which it extends, and then
+     * <p>For the interface passed get the interfaces which it extends, and then
      * put this interface in the subinterface set of those interfaces. Do it
      * recursively. If an interface doesn't have superinterface just attach
      * that interface in the set of all the baseInterfaces.
@@ -305,7 +307,7 @@ public class ClassTree {
     }
 
     /**
-     * Return the subclass set for the class passed.
+     * <p>Return the subclass set for the class passed.
      *
      * @param typeElement class whose subclass set is required.
      */
@@ -314,7 +316,7 @@ public class ClassTree {
     }
 
     /**
-     * Return the subinterface set for the interface passed.
+     * <p>Return the subinterface set for the interface passed.
      *
      * @param typeElement interface whose subinterface set is required.
      */
@@ -323,7 +325,7 @@ public class ClassTree {
     }
 
     /**
-     * Return the set of classes which implement the interface passed.
+     * <p>Return the set of classes which implement the interface passed.
      *
      * @param typeElement interface whose implementing-classes set is required.
      */
@@ -352,35 +354,35 @@ public class ClassTree {
     }
 
     /**
-     * {@return the hierarchy for which the leaf nodes are plain classes}
+     * <p>{@return the hierarchy for which the leaf nodes are plain classes}
      */
     public Hierarchy classes() {
         return hierarchies.get(HierarchyKind.CLASSES);
     }
 
     /**
-     * {@return the hierarchy for which the leaf nodes are enum classes}
+     * <p>{@return the hierarchy for which the leaf nodes are enum classes}
      */
     public Hierarchy enumClasses() {
         return hierarchies.get(HierarchyKind.ENUM_CLASSES);
     }
 
     /**
-     * {@return the hierarchy for which the leaf nodes are record classes}
+     * <p>{@return the hierarchy for which the leaf nodes are record classes}
      */
     public Hierarchy recordClasses() {
         return hierarchies.get(HierarchyKind.RECORD_CLASSES);
     }
 
     /**
-     * {@return the hierarchy for which the leaf nodes are plain interfaces}
+     * <p>{@return the hierarchy for which the leaf nodes are plain interfaces}
      */
     public Hierarchy interfaces() {
         return hierarchies.get(HierarchyKind.INTERFACES);
     }
 
     /**
-     * {@return the hierarchy for which the leaf nodes are annotation interfaces}
+     * <p>{@return the hierarchy for which the leaf nodes are annotation interfaces}
      */
     public Hierarchy annotationInterfaces() {
         return hierarchies.get(HierarchyKind.ANNOTATION_INTERFACES);

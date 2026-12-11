@@ -79,28 +79,28 @@ import net.i2p.data.DataHelper;
  * However, we couldn't load the native library, so this doesn't test much</pre>
  */
 public class NativeBigInteger extends BigInteger {
-    /** Did we load the native lib correctly? */
+    /** <p>Did we load the native lib correctly? */
     private static boolean _nativeOk;
 
-    /** Is native lib loaded and at least version 3? */
+    /** <p>Is native lib loaded and at least version 3? */
     private static boolean _nativeOk3;
 
-    /** Is native lib loaded and at least version 3, and GMP at least version 5? */
+    /** <p>Is native lib loaded and at least version 3, and GMP at least version 5? */
     private static boolean _nativeCTOk;
 
-    /** Version of the loaded jbigi library. */
+    /** <p>Version of the loaded jbigi library. */
     private static int _jbigiVersion;
-    /** Version of the GMP library in use. */
+    /** <p>Version of the GMP library in use. */
     private static String _libGMPVersion = "unknown";
-    /** How the native library load went. */
+    /** <p>How the native library load went. */
     private static String _loadStatus = "uninitialized";
-    /** CPU model the jbigi was chosen for. */
+    /** <p>CPU model the jbigi was chosen for. */
     private static String _cpuModel = "uninitialized";
-    /** Resource the jbigi library was extracted from. */
+    /** <p>Resource the jbigi library was extracted from. */
     private static String _extractedResource;
 
     /**
-     * Do we want to dump some basic success/failure info to stderr during
+     * <p>Do we want to dump some basic success/failure info to stderr during
      * initialization?  this would otherwise use the Log component, but this makes
      * it easier for other systems to reuse this class
      * <p>
@@ -114,7 +114,7 @@ public class NativeBigInteger extends BigInteger {
             && I2PAppContext.getCurrentContext().isRouterContext();
 
     /**
-     * The following libraries are be available in jbigi.jar in all I2P versions
+     * <p>The following libraries are be available in jbigi.jar in all I2P versions
      * originally installed as release 0.6.1.10 or later (released 2006-01-16),
      * for linux, freebsd, osx, and windows, EXCEPT:
      * - athlon64 not available for freebsd
@@ -122,93 +122,93 @@ public class NativeBigInteger extends BigInteger {
      */
     private static final String JBIGI_OPTIMIZATION_ATHLON64 = "athlon64";
 
-    /** jbigi build optimized for the Pentium 4. */
+    /** <p>jbigi build optimized for the Pentium 4. */
     private static final String JBIGI_OPTIMIZATION_PENTIUM4 = "pentium4";
 
     /**
-     * The 7 optimizations below here are since 0.8.7.
+     * <p>The 7 optimizations below here are since 0.8.7.
      *
      * @since 0.8.7
      */
     private static final String JBIGI_OPTIMIZATION_ATOM = "atom";
 
-    /** jbigi build optimized for Core 2. */
+    /** <p>jbigi build optimized for Core 2. */
     private static final String JBIGI_OPTIMIZATION_CORE2 = "core2";
-    /** jbigi build optimized for Core i. */
+    /** <p>jbigi build optimized for Core i. */
     private static final String JBIGI_OPTIMIZATION_COREI = "corei";
-    /** jbigi build optimized for Intel Atom Nano. */
+    /** <p>jbigi build optimized for Intel Atom Nano. */
     private static final String JBIGI_OPTIMIZATION_NANO = "nano";
 
     /**
-     * The optimization levels defined here are since 0.9.26.
+     * <p>The optimization levels defined here are since 0.9.26.
      *
      * @since 0.9.26
      */
     private static final String JBIGI_OPTIMIZATION_COREI_SBR = "coreisbr";
 
-    /** jbigi build for Core i with Haswell instructions. */
+    /** <p>jbigi build for Core i with Haswell instructions. */
     private static final String JBIGI_OPTIMIZATION_COREI_HWL = "coreihwl";
-    /** jbigi build for Core i with Broadwell instructions. */
+    /** <p>jbigi build for Core i with Broadwell instructions. */
     private static final String JBIGI_OPTIMIZATION_COREI_BWL = "coreibwl";
-    /** jbigi build optimized for AMD K10. */
+    /** <p>jbigi build optimized for AMD K10. */
     private static final String JBIGI_OPTIMIZATION_K10 = "k10";
-    /** jbigi build optimized for AMD Bulldozer. */
+    /** <p>jbigi build optimized for AMD Bulldozer. */
     private static final String JBIGI_OPTIMIZATION_BULLDOZER = "bulldozer";
-    /** jbigi build optimized for AMD Piledriver. */
+    /** <p>jbigi build optimized for AMD Piledriver. */
     private static final String JBIGI_OPTIMIZATION_PILEDRIVER = "piledriver";
-    /** jbigi build optimized for AMD Steamroller. */
+    /** <p>jbigi build optimized for AMD Steamroller. */
     private static final String JBIGI_OPTIMIZATION_STEAMROLLER = "steamroller";
-    /** jbigi build optimized for AMD Excavator. */
+    /** <p>jbigi build optimized for AMD Excavator. */
     private static final String JBIGI_OPTIMIZATION_EXCAVATOR = "excavator";
-    /** jbigi build optimized for AMD Bobcat. */
+    /** <p>jbigi build optimized for AMD Bobcat. */
     private static final String JBIGI_OPTIMIZATION_BOBCAT = "bobcat";
-    /** jbigi build optimized for AMD Jaguar. */
+    /** <p>jbigi build optimized for AMD Jaguar. */
     private static final String JBIGI_OPTIMIZATION_JAGUAR = "jaguar";
 
     /**
-     * Jbigi optimization name for Skylake CPUs.
+     * <p>Jbigi optimization name for Skylake CPUs.
      *
      * @since 0.9.41
      */
     private static final String JBIGI_OPTIMIZATION_SKYLAKE = "skylake";
 
     /**
-     * Jbigi optimization name for Zen CPUs.
+     * <p>Jbigi optimization name for Zen CPUs.
      *
      * @since 0.9.48
      */
     private static final String JBIGI_OPTIMIZATION_ZEN = "zen";
 
     /**
-     * Jbigi optimization name for Zen 2 CPUs.
+     * <p>Jbigi optimization name for Zen 2 CPUs.
      *
      * @since 0.9.48
      */
     private static final String JBIGI_OPTIMIZATION_ZEN2 = "zen2";
 
     /**
-     * Jbigi optimization name for Zen 3 CPUs.
+     * <p>Jbigi optimization name for Zen 3 CPUs.
      *
      * @since 0.9.69+
      */
     private static final String JBIGI_OPTIMIZATION_ZEN3 = "zen3";
 
     /**
-     * ARM, 64-bit only.
+     * <p>ARM, 64-bit only.
      *
      * @since 0.9.26
      */
     private static final String JBIGI_OPTIMIZATION_ARM_ARMV8 = "armv8";
 
     /**
-     * None, no optimizations. The default fallback for x86.
+     * <p>None, no optimizations. The default fallback for x86.
      *
      * @since 0.9.26
      */
     private static final String JBIGI_OPTIMIZATION_X86 = "none";
 
     /**
-     * CPU architecture compatibility lists, in order of preference.
+     * <p>CPU architecture compatibility lists, in order of preference.
      * <p>
      * The list is organized by the chronological evolution of architectures.
      * Totally unrelated architectures have separate lists. Sequences of
@@ -222,40 +222,40 @@ public class NativeBigInteger extends BigInteger {
     // none -> {"none"), since 0.9.30
     private static final String[] JBIGI_COMPAT_LIST_NONE = {JBIGI_OPTIMIZATION_X86};
 
-    /** Compatible builds for ARM ARMv8. */
+    /** <p>Compatible builds for ARM ARMv8. */
     private static final String[] JBIGI_COMPAT_LIST_ARM_ARMV8 = {JBIGI_OPTIMIZATION_ARM_ARMV8};
-    /** Compatible builds for VIA processors. */
+    /** <p>Compatible builds for VIA processors. */
     private static final String[] JBIGI_COMPAT_LIST_VIA = {
         JBIGI_OPTIMIZATION_NANO,
         JBIGI_OPTIMIZATION_X86
     };
-    /** Compatible builds for AMD Athlon and Opteron. */
+    /** <p>Compatible builds for AMD Athlon and Opteron. */
     private static final String[] JBIGI_COMPAT_LIST_AMD_ATHLON = {
         JBIGI_OPTIMIZATION_K10,
         JBIGI_OPTIMIZATION_ATHLON64,
         JBIGI_OPTIMIZATION_X86
     };
-    /** Compatible builds for AMD APUs. */
+    /** <p>Compatible builds for AMD APUs. */
     private static final String[] JBIGI_COMPAT_LIST_AMD_APU = {
         JBIGI_OPTIMIZATION_JAGUAR, JBIGI_OPTIMIZATION_BOBCAT, JBIGI_OPTIMIZATION_ATHLON64
     };
 
-    /** The main AMD product line. */
+    /** <p>The main AMD product line. */
     private static final String[] JBIGI_COMPAT_LIST_AMD_MAIN = {
         JBIGI_OPTIMIZATION_ZEN3, JBIGI_OPTIMIZATION_ZEN2, JBIGI_OPTIMIZATION_ZEN,
         JBIGI_OPTIMIZATION_EXCAVATOR, JBIGI_OPTIMIZATION_STEAMROLLER, JBIGI_OPTIMIZATION_PILEDRIVER,
         JBIGI_OPTIMIZATION_BULLDOZER, JBIGI_OPTIMIZATION_ATHLON64, JBIGI_OPTIMIZATION_X86
     };
 
-    /** Compatible builds for Intel Atom. */
+    /** <p>Compatible builds for Intel Atom. */
     private static final String[] JBIGI_COMPAT_LIST_INTEL_ATOM = {
         JBIGI_OPTIMIZATION_ATOM, JBIGI_OPTIMIZATION_X86, JBIGI_OPTIMIZATION_PENTIUM4
     };
-    /** Compatible builds for Intel Pentium. */
+    /** <p>Compatible builds for Intel Pentium. */
     private static final String[] JBIGI_COMPAT_LIST_INTEL_PENTIUM = {
         JBIGI_OPTIMIZATION_PENTIUM4, JBIGI_OPTIMIZATION_X86
     };
-    /** Compatible builds for Intel Core. */
+    /** <p>Compatible builds for Intel Core. */
     private static final String[] JBIGI_COMPAT_LIST_INTEL_CORE = {
         JBIGI_OPTIMIZATION_SKYLAKE,
         JBIGI_OPTIMIZATION_COREI_BWL,
@@ -267,7 +267,7 @@ public class NativeBigInteger extends BigInteger {
     };
 
     /**
-     * The mapping between CPU architecture and its compatibility list.
+     * <p>The mapping between CPU architecture and its compatibility list.
      */
     private static final HashMap<String, String[]> JBIGI_COMPAT_MAP;
 
@@ -305,61 +305,61 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Operating systems.
+     * <p>Operating systems.
      * True when running on Windows.
      */
     private static final boolean _isWin = SystemVersion.isWindows();
 
-    /** Whether we are running on OS/2. */
+    /** <p>Whether we are running on OS/2. */
     private static final boolean _isOS2 = System.getProperty("os.name").startsWith("OS/2");
-    /** Whether we are running on macOS. */
+    /** <p>Whether we are running on macOS. */
     private static final boolean _isMac = SystemVersion.isMac();
-    /** True on the KFreeBSD kernel. */
+    /** <p>True on the KFreeBSD kernel. */
     private static final boolean _isKFreebsd =
             System.getProperty("os.name").toLowerCase(Locale.US).contains("kfreebsd");
-    /** True on the FreeBSD kernel. */
+    /** <p>True on the FreeBSD kernel. */
     private static final boolean _isFreebsd = (!_isKFreebsd)
             && System.getProperty("os.name").toLowerCase(Locale.US).contains("freebsd");
-    /** True on the NetBSD kernel. */
+    /** <p>True on the NetBSD kernel. */
     private static final boolean _isNetbsd =
             System.getProperty("os.name").toLowerCase(Locale.US).contains("netbsd");
-    /** True on the OpenBSD kernel. */
+    /** <p>True on the OpenBSD kernel. */
     private static final boolean _isOpenbsd =
             System.getProperty("os.name").toLowerCase(Locale.US).contains("openbsd");
-    /** True on the SunOS kernel. */
+    /** <p>True on the SunOS kernel. */
     private static final boolean _isSunos =
             System.getProperty("os.name").toLowerCase(Locale.US).contains("sunos");
-    /** Whether we are running on Android. */
+    /** <p>Whether we are running on Android. */
     private static final boolean _isAndroid = SystemVersion.isAndroid();
 
     /**
-     * Whether the JVM is 64-bit.
+     * <p>Whether the JVM is 64-bit.
      * See also: <a href="http://stackoverflow.com/questions/807263/how-do-i-detect-which-kind-of-jre-is-installed-32bit-vs-64bit">detecting the JRE bitness</a>
      */
     private static final boolean _is64 = SystemVersion.is64Bit();
 
-    /** Whether the CPU is x86. */
+    /** <p>Whether the CPU is x86. */
     private static final boolean _isX86 = SystemVersion.isX86();
 
-    /** Whether the CPU is ARM. */
+    /** <p>Whether the CPU is ARM. */
     private static final boolean _isArm = SystemVersion.isARM();
 
     /**
-     * _isOS2 ? "" : "lib");
+     * <p>_isOS2 ? "" : "lib");
      * File name prefix for the native library.
      */
     private static final String _libPrefix = (_isWin || _isOS2 ? "" : "lib");
     /**
-     * _isOS2 ? ".dll" : _isMac ? ".jnilib" : ".so");
+     * <p>_isOS2 ? ".dll" : _isMac ? ".jnilib" : ".so");
      * File name suffix for the native library.
      */
     private static final String _libSuffix = (_isWin || _isOS2 ? ".dll" : _isMac ? ".jnilib" : ".so");
 
-    /** The CPU type the jbigi was chosen for. */
+    /** <p>The CPU type the jbigi was chosen for. */
     private static final String sCPUType; // The CPU Type to optimize for (one of the above strings)
 
     /**
-     * Microarchitecture name for display, or null if unknown. Kept separate from
+     * <p>Microarchitecture name for display, or null if unknown. Kept separate from
      * {@link #sCPUType} because that names the jbigi build to load, which stops
      * at zen3 and so cannot name a Zen 4 or Zen 5 part.
      */
@@ -371,7 +371,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Tries to resolve the best type of CPU that we have an optimized jbigi-dll/so for.
+     * <p>Tries to resolve the best type of CPU that we have an optimized jbigi-dll/so for.
      *
      * @return A string containing the CPU-type or null if CPU type is unknown
      */
@@ -428,7 +428,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Calculate (base ^ exponent) % modulus.
+     * <p>Calculate (base ^ exponent) % modulus.
      *
      * @param base
      *             big endian twos complement representation of the base (but it must be positive)
@@ -445,7 +445,7 @@ public class NativeBigInteger extends BigInteger {
     private static native byte[] nativeModPow(byte[] base, byte[] exponent, byte[] modulus);
 
     /**
-     * Calculate (base ^ exponent) % modulus.
+     * <p>Calculate (base ^ exponent) % modulus.
      * Constant Time.
      *
      * @param base
@@ -464,7 +464,7 @@ public class NativeBigInteger extends BigInteger {
     private static native byte[] nativeModPowCT(byte[] base, byte[] exponent, byte[] modulus);
 
     /**
-     * Compute the modular inverse of base modulo d.
+     * <p>Compute the modular inverse of base modulo d.
      *
      * @param base big endian twos complement representation of the number to invert
      * @param d big endian twos complement representation of the modulus
@@ -475,7 +475,7 @@ public class NativeBigInteger extends BigInteger {
     private static native byte[] nativeModInverse(byte[] base, byte[] d);
 
     /**
-     * The jbigi version, only available since jbigi version 3.
+     * <p>The jbigi version, only available since jbigi version 3.
      *
      * @return the version number reported by the loaded native library
      * @since 0.9.26
@@ -483,7 +483,7 @@ public class NativeBigInteger extends BigInteger {
     private static native int nativeJbigiVersion();
 
     /**
-     * The libmp major version, only available since jbigi version 3.
+     * <p>The libmp major version, only available since jbigi version 3.
      *
      * @return the major version number of the libmp the native library links against
      * @since 0.9.26
@@ -491,7 +491,7 @@ public class NativeBigInteger extends BigInteger {
     private static native int nativeGMPMajorVersion();
 
     /**
-     * The libmp minor version, only available since jbigi version 3.
+     * <p>The libmp minor version, only available since jbigi version 3.
      *
      * @return the minor version number of the libmp the native library links against
      * @since 0.9.26
@@ -499,7 +499,7 @@ public class NativeBigInteger extends BigInteger {
     private static native int nativeGMPMinorVersion();
 
     /**
-     * The libmp patch version, only available since jbigi version 3.
+     * <p>The libmp patch version, only available since jbigi version 3.
      *
      * @return the patch version number of the libmp the native library links against
      * @since 0.9.26
@@ -507,7 +507,7 @@ public class NativeBigInteger extends BigInteger {
     private static native int nativeGMPPatchVersion();
 
     /**
-     * The jbigi version, fetched from the native library.
+     * <p>The jbigi version, fetched from the native library.
      *
      * @return 0 if no jbigi available, 2 if version not supported
      * @since 0.9.26
@@ -522,7 +522,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Store the jbigi and libgmp versions. Call after loading.
+     * <p>Store the jbigi and libgmp versions. Call after loading.
      * Sets _jbigiVersion, _nativeOk3, and _libGMPVersion.
      *
      * @since 0.9.26
@@ -551,7 +551,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * The jbigi version, fetched from the native library.
+     * <p>The jbigi version, fetched from the native library.
      *
      * @return 0 if no jbigi available, 2 if version info not supported
      * @since 0.9.26
@@ -561,7 +561,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * The libgmp version string.
+     * <p>The libgmp version string.
      *
      * @return "unknown" if no jbigi available or if version not supported
      * @since 0.9.26
@@ -570,11 +570,11 @@ public class NativeBigInteger extends BigInteger {
         return _libGMPVersion;
     }
 
-    /** Cached ba. */
+    /** <p>Cached ba. */
     private volatile byte[] cachedBa;
 
     /**
-     * BigInteger from the given big-endian representation.
+     * <p>BigInteger from the given big-endian representation.
      *
      * @param val big-endian two's-complement representation
      */
@@ -583,7 +583,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * BigInteger from the given signum and magnitude.
+     * <p>BigInteger from the given signum and magnitude.
      *
      * @param signum signum of the representation
      * @param magnitude big-endian binary representation
@@ -593,7 +593,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Probable prime of given bit length.
+     * <p>Probable prime of given bit length.
      *
      * @param bitlen the bit length of the candidate prime to generate
      * @param certainty the Miller-Rabin rounds to run, so the probability of
@@ -605,7 +605,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Random non-negative BigInteger.
+     * <p>Random non-negative BigInteger.
      *
      * @param numbits the minimum bit length of the value to generate
      * @param rnd the source of the random bits
@@ -615,7 +615,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Decimal string representation.
+     * <p>Decimal string representation.
      *
      * @param val the decimal digits, optionally signed, to parse
      */
@@ -624,7 +624,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * String representation in the specified radix.
+     * <p>String representation in the specified radix.
      *
      * @param val the digits to parse, optionally signed
      * @param radix the base the digits are written in, from 2 to 36
@@ -634,7 +634,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Copy constructor from a BigInteger. Warning, not very efficient.
+     * <p>Copy constructor from a BigInteger. Warning, not very efficient.
      *
      * @param val the value to copy, whose magnitude is read as a big-endian
      *            two's complement byte array
@@ -646,7 +646,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Compute base^exponent mod m using the native library.
+     * <p>Compute base^exponent mod m using the native library.
      *
      * @param exponent must be positive
      * @param m must be positive
@@ -663,7 +663,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Compute base^exponent mod m in constant time using the native library.
+     * <p>Compute base^exponent mod m in constant time using the native library.
      *
      * @param exponent must be positive
      * @param m must be positive and odd
@@ -679,7 +679,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Compute the modular inverse of this value modulo m using the native library.
+     * <p>Compute the modular inverse of this value modulo m using the native library.
      *
      * @throws ArithmeticException if not coprime with m, or m &lt;= 0
      * @since 0.9.26 and libjbigi version 3
@@ -705,7 +705,7 @@ public class NativeBigInteger extends BigInteger {
         }
     }
 
-    /** Cached byte array representation, filled in on first call. */
+    /** <p>Cached byte array representation, filled in on first call. */
     @Override
     public byte[] toByteArray() {
         // Since we are immutable, safe to never update cached ba after initial generation
@@ -716,7 +716,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Whether native methods will be used by this class.
+     * <p>Whether native methods will be used by this class.
      *
      * @return True iff native methods will be used by this class
      */
@@ -725,7 +725,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Human-readable status of the native library load.
+     * <p>Human-readable status of the native library load.
      *
      * @return A string suitable for display to the user
      */
@@ -734,7 +734,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * The name of the library loaded, if known.
+     * <p>The name of the library loaded, if known.
      * Null if unknown or not loaded.
      * Currently non-null only if extracted from jbigi.jar.
      *
@@ -746,7 +746,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Detected CPU type for jbigi optimization.
+     * <p>Detected CPU type for jbigi optimization.
      *
      * @return the detected architecture, or "unrecognized" if it could not be probed
      */
@@ -756,7 +756,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Processor family for the console info page, named the way a reader would
+     * <p>Processor family for the console info page, named the way a reader would
      * expect rather than the way the jbigi library is named. The optimization
      * name is imprecise at the top of the AMD range on purpose - zen3 is the
      * newest tuned build, so a Zen 4 or Zen 5 part resolves to it - and "none"
@@ -771,7 +771,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Microarchitecture name for an AMD CPU, reported at the newest generation
+     * <p>Microarchitecture name for an AMD CPU, reported at the newest generation
      * its compatibility flags support. The jbigi build stops at zen3, so the
      * library name cannot tell a Zen 3 part from a Zen 4 or Zen 5 one - naming
      * the library here would hide which chip the machine actually has.
@@ -791,7 +791,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Display name for a jbigi optimization name, or null when the name carries
+     * <p>Display name for a jbigi optimization name, or null when the name carries
      * no information about the processor - "none" only says that no tuned build
      * matched. AMD is named from the CPU flags instead, by {@link #amdFamily}.
      * Package visible for testing.
@@ -808,7 +808,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * CPU model string from {@link CPUID}.
+     * <p>CPU model string from {@link CPUID}.
      *
      * @return the model name reported by the CPU, or null if it could not be read
      */
@@ -868,7 +868,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Log a native math debug message.
+     * <p>Log a native math debug message.
      *
      * @param s the message to log
      * @since 0.8.7
@@ -881,7 +881,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Logs an informational message about the library load.
+     * <p>Logs an informational message about the library load.
      *
      * @param s the message to log
      */
@@ -895,7 +895,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Logs a warning about the library load.
+     * <p>Logs a warning about the library load.
      *
      * @param s the message to log
      */
@@ -904,7 +904,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Log a native math warning.
+     * <p>Log a native math warning.
      *
      * @param s the message to log
      * @param t the cause to print and record, or null
@@ -924,7 +924,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Log a native math error.
+     * <p>Log a native math error.
      *
      * @param s the message to log
      * @since 0.9.26
@@ -934,7 +934,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Log a native math error with its cause.
+     * <p>Log a native math error with its cause.
      *
      * @param s the message to log
      * @param t the cause to print and record, or null
@@ -1031,7 +1031,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * Generate a list of resources to search for, in-order.
+     * <p>Generate a list of resources to search for, in-order.
      * See {@link #loadNative()} comments for more info.
      *
      * @return non-null
@@ -1072,7 +1072,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * The middle part of the native library name, based on the CPU type.
+     * <p>The middle part of the native library name, based on the CPU type.
      *
      * @param optimized true to use the detected CPU type, false for the generic "none" library
      * @return may be null if optimized is true
@@ -1089,7 +1089,7 @@ public class NativeBigInteger extends BigInteger {
     }
 
     /**
-     * The middle part of the native library name, for a non-optimized library.
+     * <p>The middle part of the native library name, for a non-optimized library.
      *
      * @return may be null if optimized is true; returns jbigi-xxx-none if optimize is false
      */

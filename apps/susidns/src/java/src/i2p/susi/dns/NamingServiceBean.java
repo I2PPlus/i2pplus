@@ -38,59 +38,59 @@ import net.i2p.servlet.RequestWrapper;
 import net.i2p.util.Log;
 
 /**
- * Talk to the NamingService API instead of modifying the hosts.txt files directly,
+ * <p>Talk to the NamingService API instead of modifying the hosts.txt files directly,
  * except for the 'published' addressbook.
  *
  * @since 0.8.7
  */
 public class NamingServiceBean extends AddressbookBean {
     /**
-     * A fresh bean: the display range is initialised by {@link AddressbookBean} and the
+     * <p>A fresh bean: the display range is initialised by {@link AddressbookBean} and the
      * cached load and book-size entries below are empty, so the first query repopulates them.
      */
     public NamingServiceBean() {}
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(NamingServiceBean.class);
-    /** Naming service used when none is configured. */
+    /** <p>Naming service used when none is configured. */
     private static final String DEFAULT_NS = "BlockfileNamingService";
-    /** Detail line shown for the service on the page. */
+    /** <p>Detail line shown for the service on the page. */
     private String detail;
-    /** Notes shown for the service on the page. */
+    /** <p>Notes shown for the service on the page. */
     private String notes;
-    /** True if the lookup through this service failed. */
+    /** <p>True if the lookup through this service failed. */
     private boolean fail = false;
-    /** How many found entries the blacklist removed. */
+    /** <p>How many found entries the blacklist removed. */
     private int filteredCount;
-    /** The entries that survived filtering. */
+    /** <p>The entries that survived filtering. */
     private AddressBean[] fullFilteredEntries;
 
-    /** True when the last load applied skip/limit server-side; total is then {@link #totalSize()}. */
+    /** <p>True when the last load applied skip/limit server-side; total is then {@link #totalSize()}. */
     private boolean _serverPaginated;
-    /** How long a cached addressbook load or book size is reused before the naming service is re-queried. */
+    /** <p>How long a cached addressbook load or book size is reused before the naming service is re-queried. */
     private static final long CACHE_TTL = 60*1000;
-    /** Key of the currently cached load (filter, search, category, pagination, book). */
+    /** <p>Key of the currently cached load (filter, search, category, pagination, book). */
     private String _loadKey;
-    /** When the cached load was performed. */
+    /** <p>When the cached load was performed. */
     private long _loadTime;
-    /** Message from the cached load, null until the first successful load. */
+    /** <p>Message from the cached load, null until the first successful load. */
     private String _cachedLoadMessage;
-    /** Key of the currently cached book size. */
+    /** <p>Key of the currently cached book size. */
     private String _sizeKey;
-    /** When the cached book size was computed. */
+    /** <p>When the cached book size was computed. */
     private long _sizeTime;
-    /** Cached book size, -1 until computed. */
+    /** <p>Cached book size, -1 until computed. */
     private int _cachedSize = -1;
 
     /**
-     * Check if the published addressbook is in use (direct file access).
+     * <p>Check if the published addressbook is in use (direct file access).
      *
      * @return true if the book is "published"
      */
     private boolean isDirect() {return getBook().equals("published");}
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * @return true when the entries came back already filtered by the naming
      *         service, so callers must not filter or paginate them again
      */
@@ -105,7 +105,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     protected int resultSize() {
@@ -114,7 +114,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Gets the total count of filtered results for pagination display.
+     * <p>Gets the total count of filtered results for pagination display.
      * Returns the count BEFORE manual pagination is applied.
      *
      * @return the total count of filtered results
@@ -129,7 +129,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     protected int totalSize() {
@@ -154,7 +154,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * @return whether not empty
      */
     @Override
@@ -164,7 +164,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * @return the file name
      */
     @Override
@@ -177,7 +177,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * @return the display name
      */
     @Override
@@ -188,7 +188,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Perform a depth-first search for a naming service by name.
+     * <p>Perform a depth-first search for a naming service by name.
      *
      * @param ns the root naming service to search from
      * @param srch the name to search for
@@ -208,7 +208,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Get the basename of a file path.
+     * <p>Get the basename of a file path.
      *
      * @param filename the full file path
      * @return the basename (part after the last '/')
@@ -220,7 +220,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Get the NamingService for the current file name, or the root NamingService.
+     * <p>Get the NamingService for the current file name, or the root NamingService.
      *
      * @return the book matching the current file name, falling back to the root
      *         naming service when no book in the tree matches
@@ -232,7 +232,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Key for the load cache; changes whenever an input that affects the
+     * <p>Key for the load cache; changes whenever an input that affects the
      * displayed entries changes.
      *
      * @return the cache key
@@ -245,7 +245,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Drop cached load results and book size so the next access re-queries
+     * <p>Drop cached load results and book size so the next access re-queries
      * the naming service. Called after actions that mutate the addressbook.
      */
     private void clearCaches() {
@@ -261,7 +261,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Load addressbook and apply filter, returning messages about this.
+     * <p>Load addressbook and apply filter, returning messages about this.
      * To control memory, don't load the whole addressbook if we can help it...
      * only load what is searched for.
      * Results are cached for {@link #CACHE_TTL} and reused while the inputs
@@ -475,7 +475,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * Returns the entries with blacklist filtering and the current filter,
      * search, and pagination applied, loading or reusing the cached load.
      * @return the filtered, searched, and paginated entries, or null if no load
@@ -488,7 +488,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Perform actions, returning messages about this.
+     * <p>Perform actions, returning messages about this.
      * @return messages about the performed actions
      */
     @Override
@@ -662,7 +662,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Save notes for a destination.
+     * <p>Save notes for a destination.
      * @since 0.9.35
      */
     public void saveNotes() {
@@ -710,20 +710,20 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Sets the hostname for lookup.
+     * <p>Sets the hostname for lookup.
      * @param h the hostname to set
      */
     public void setH(String h) {this.detail = DataHelper.stripHTML(h);}
 
     /**
-     * Sets the notes for the destination.
+     * <p>Sets the notes for the destination.
      * @param n the notes to set
      * @since 0.9.35
      */
     public void setNofilter_notes(String n) {notes = n;}
 
     /**
-     * Lookup a single destination by hostname.
+     * <p>Lookup a single destination by hostname.
      * @return the AddressBean for the destination, or null if not found
      */
     public AddressBean getLookup() {
@@ -750,7 +750,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Lookup all destinations for a hostname.
+     * <p>Lookup all destinations for a hostname.
      * @return list of AddressBeans for all destinations, or null if not found
      * @since 0.9.26
      */
@@ -790,7 +790,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Export address book entries to a writer.
+     * <p>Export address book entries to a writer.
      * @param out the writer to export to
      * @throws IOException if an I/O error occurs
      * @since 0.9.20
@@ -895,7 +895,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Import entries from a file upload.
+     * <p>Import entries from a file upload.
      * @param wrequest the request wrapper containing the file
      * @return messages about the import operation
      * @throws IOException if an I/O error occurs
@@ -986,7 +986,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Style a message for display in the UI.
+     * <p>Style a message for display in the UI.
      *
      * @param message the text for the messages paragraph, inserted verbatim and not escaped
      * @param fail true if the message indicates a failure
@@ -998,7 +998,7 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
-     * Check if the imagegen service is available.
+     * <p>Check if the imagegen service is available.
      * @return true if imagegen is registered
      * @since 0.9.34
      */

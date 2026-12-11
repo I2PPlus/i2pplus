@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that the console theme survives the resize the renderer always performs.
+ * <p>Tests that the console theme survives the resize the renderer always performs.
  *
  * <p>The renderer builds the image worker at 0x0 and resizes it to the real dimensions
  * before drawing. That resize rebuilds the underlying graphics object, so a theme set
@@ -25,7 +25,7 @@ public class SVGImageWorkerThemeResizeTest {
     private static final String MIDNIGHT_TEXT = "#c9ceff";
 
     /**
-     * Build at 0x0 with a theme, resize like the renderer does, and emit.
+     * <p>Build at 0x0 with a theme, resize like the renderer does, and emit.
      *
      * @param w the worker as the renderer constructs it, at 0x0 with the theme under test
      * @return the emitted document, decoded from the worker's output stream as UTF-8
@@ -40,7 +40,7 @@ public class SVGImageWorkerThemeResizeTest {
     }
 
     /**
-     * The regression, in the exact shape the renderer triggers.
+     * <p>The regression, in the exact shape the renderer triggers.
      *
      * @throws Exception if the worker cannot be resized or its SVG cannot be emitted
      */
@@ -54,7 +54,7 @@ public class SVGImageWorkerThemeResizeTest {
     }
 
     /**
-     * Control for the resize itself: a worker built at the real size never has its graphics
+     * <p>Control for the resize itself: a worker built at the real size never has its graphics
      * object rebuilt, so the theme must apply without one.
      *
      * @throws Exception if the drawing, or emitting or decoding the image, fails
@@ -70,7 +70,7 @@ public class SVGImageWorkerThemeResizeTest {
     }
 
     /**
-     * Midnight has its own font colour rather than the dark beige, so what matters is
+     * <p>Midnight has its own font colour rather than the dark beige, so what matters is
      * that it is not the classic one: a line-only graph that kept its theme cannot have
      * fallen through to the classic branch.
      *
@@ -87,7 +87,7 @@ public class SVGImageWorkerThemeResizeTest {
     }
 
     /**
-     * No theme means infer from the drawing, which is the pre-existing behaviour.
+     * <p>No theme means infer from the drawing, which is the pre-existing behaviour.
      *
      * @throws Exception if the worker cannot be resized or its SVG cannot be emitted
      */
@@ -100,7 +100,7 @@ public class SVGImageWorkerThemeResizeTest {
     }
 
     /**
-     * Resizing repeatedly must not lose it either.
+     * <p>Resizing repeatedly must not lose it either.
      *
      * @throws Exception if a resize fails, or emitting or decoding the image fails
      */
@@ -116,7 +116,7 @@ public class SVGImageWorkerThemeResizeTest {
     }
 
     /**
-     * Trims the rendered document so a failure message stays readable.
+     * <p>Trims the rendered document so a failure message stays readable.
      *
      * @param s the emitted SVG document
      * @return the first 300 characters, or the whole document when it is shorter

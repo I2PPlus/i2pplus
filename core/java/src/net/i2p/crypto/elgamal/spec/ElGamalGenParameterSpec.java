@@ -3,7 +3,7 @@ package net.i2p.crypto.elgamal.spec;
 import java.security.spec.AlgorithmParameterSpec;
 
 /**
- * Parameter specification for ElGamal key generation.
+ * <p>Parameter specification for ElGamal key generation.
  * <p>
  * This class specifies the parameters used when generating ElGamal key pairs,
  * particularly the size of the prime modulus in bits. The prime size determines
@@ -11,11 +11,11 @@ import java.security.spec.AlgorithmParameterSpec;
  * cryptographic security at the cost of computational performance.
  */
 public class ElGamalGenParameterSpec implements AlgorithmParameterSpec {
-    /** Bit size of the prime to generate. */
+    /** <p>Bit size of the prime to generate. */
     private final int primeSize;
 
     /**
-     * Parameter set for ElGamal key generation.
+     * <p>Parameter set for ElGamal key generation.
      *
      * @param primeSize The size (in bits) of the prime modulus.
      */
@@ -24,7 +24,7 @@ public class ElGamalGenParameterSpec implements AlgorithmParameterSpec {
     }
 
     /**
-     * Returns the size in bits of the prime modulus.
+     * <p>Returns the size in bits of the prime modulus.
      *
      * @return the size in bits of the prime modulus
      */

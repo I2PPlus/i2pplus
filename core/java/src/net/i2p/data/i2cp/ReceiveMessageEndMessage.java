@@ -15,24 +15,24 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Defines the message a client sends to a router when asking the
+ * <p>Defines the message a client sends to a router when asking the
  * router to start sending a message to it.
  *
  */
 public class ReceiveMessageEndMessage extends I2CPMessageImpl {
     /**
-     * Message type.
+     * <p>Message type.
      */
     public static final int MESSAGE_TYPE = 7;
-    /** The session whose message transfer has just ended. */
+    /** <p>The session whose message transfer has just ended. */
     private int _sessionId;
     /**
-     * _message id.
+     * <p>_message id.
      */
     private long _messageId;
 
     /**
-     * New instance with unset session and message IDs.
+     * <p>New instance with unset session and message IDs.
      */
     public ReceiveMessageEndMessage() {
         _sessionId = -1;
@@ -40,7 +40,7 @@ public class ReceiveMessageEndMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session identifier.
+     * <p>Session identifier.
      * @return the session id
      */
     public long getSessionId() {
@@ -48,7 +48,7 @@ public class ReceiveMessageEndMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -58,7 +58,7 @@ public class ReceiveMessageEndMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID for this message.
+     * <p>Session ID for this message.
      *
      * @param id 0-65535
      */
@@ -67,7 +67,7 @@ public class ReceiveMessageEndMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Message identifier.
+     * <p>Message identifier.
      * @return the message id
      */
     public long getMessageId() {
@@ -75,7 +75,7 @@ public class ReceiveMessageEndMessage extends I2CPMessageImpl {
     }
 
     /**
-     * New message identifier.
+     * <p>New message identifier.
      *
      * @param id identifier tying this end message to its Begin message
      */

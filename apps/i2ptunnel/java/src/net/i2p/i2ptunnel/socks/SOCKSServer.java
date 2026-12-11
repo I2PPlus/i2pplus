@@ -2,7 +2,7 @@
 package net.i2p.i2ptunnel.socks;
 
 /**
- * Abstract base class for SOCKS protocol servers.
+ * <p>Abstract base class for SOCKS protocol servers.
  * <p>
  * This class provides common functionality for SOCKS4a and SOCKS5 server
  * implementations, including connection details storage, IP-to-domain mapping
@@ -36,15 +36,15 @@ import net.i2p.socks.SOCKSException;
 import net.i2p.util.Log;
 
 /**
- * Abstract base class used by all SOCKS servers.
+ * <p>Abstract base class used by all SOCKS servers.
  */
 abstract class SOCKSServer {
 
-    /** Property prefix for a host-to-destination mapping */
+    /** <p>Property prefix for a host-to-destination mapping */
     private static final String PROP_MAPPING_PREFIX = "ipmapping.";
 
     /**
-     * The most of a client-supplied host or user name to put in a log line. Both
+     * <p>The most of a client-supplied host or user name to put in a log line. Both
      * arrive as fields of the request, so their length is bounded only by the
      * client - 255 bytes for a SOCKS5 DOMAINNAME, 1024 for a SOCKS4a one - and a
      * CR or LF in them writes a line the router never logged. Only the logged
@@ -53,7 +53,7 @@ abstract class SOCKSServer {
     private static final int MAX_LOG_FIELD = 64;
 
     /**
-     * A host or user name from the client, made safe for a log line.
+     * <p>A host or user name from the client, made safe for a log line.
      *
      * @param value the client-supplied text, may be null
      * @return the value with no control characters and at most
@@ -65,31 +65,31 @@ abstract class SOCKSServer {
     }
 
     /**
-     * Hostname requested by the SOCKS client.
+     * <p>Hostname requested by the SOCKS client.
      */
     protected String connHostName;
     /**
-     * Port requested by the SOCKS client.
+     * <p>Port requested by the SOCKS client.
      */
     protected int connPort;
     /**
-     * SOCKS address type (e.g. DOMAINNAME, IPv4, IPv6).
+     * <p>SOCKS address type (e.g. DOMAINNAME, IPv4, IPv6).
      */
     protected int addressType;
 
     /**
-     * The application context, used for the log manager and property lookups.
+     * <p>The application context, used for the log manager and property lookups.
      */
     protected final I2PAppContext _context;
-    /** The connected socket back to the local SOCKS client. */
+    /** <p>The connected socket back to the local SOCKS client. */
     protected final Socket clientSock;
-    /** The tunnel configuration, holding the IP to domain mappings. */
+    /** <p>The tunnel configuration, holding the IP to domain mappings. */
     protected final Properties props;
-    /** The logger for this class. */
+    /** <p>The logger for this class. */
     protected final Log _log;
 
     /**
-     * Create a handler for one accepted SOCKS connection.
+     * <p>Create a handler for one accepted SOCKS connection.
      *
      * @param ctx the application context, used for the log manager and property lookups
      * @param clientSock the connected socket back to the local SOCKS client
@@ -104,7 +104,7 @@ abstract class SOCKSServer {
     }
 
     /**
-     * IP to domain name mapping support. This matches the given IP string
+     * <p>IP to domain name mapping support. This matches the given IP string
      * against a user-set list of mappings. This enables applications which do
      * not properly support the SOCKS5 DOMAINNAME feature to be used with I2P.
      * @param ip The IP address to check.
@@ -118,7 +118,7 @@ abstract class SOCKSServer {
     }
 
     /**
-     * Perform server initialization (expecially regarding protected
+     * <p>Perform server initialization (expecially regarding protected
      * variables).
      *
      * @throws SOCKSException if the client's request cannot be read off the socket
@@ -126,7 +126,7 @@ abstract class SOCKSServer {
     protected abstract void setupServer() throws SOCKSException;
 
     /**
-     * Get a socket for sending/receiving 8-bit clean data
+     * <p>Get a socket for sending/receiving 8-bit clean data
      * to/from the client.
      *
      * @return a Socket connected with the client
@@ -135,14 +135,14 @@ abstract class SOCKSServer {
     public abstract Socket getClientSocket() throws SOCKSException;
 
     /**
-     * Confirm to the client that the connection has succeeded.
+     * <p>Confirm to the client that the connection has succeeded.
      *
      * @throws SOCKSException if the success reply cannot be written back to the client
      */
     protected abstract void confirmConnection() throws SOCKSException;
 
     /**
-     * Get an I2PSocket for sending/receiving 8-bit clean data
+     * <p>Get an I2PSocket for sending/receiving 8-bit clean data
      * to/from the destination of the SOCKS connection.
      *
      * @param t the streaming tunnel to build the destination socket over
@@ -152,7 +152,7 @@ abstract class SOCKSServer {
     public abstract I2PSocket getDestinationI2PSocket(I2PSOCKSTunnel t) throws SOCKSException;
 
     /**
-     * Checks whether the i2ptunnel is configured to route through an outproxy plugin.
+     * <p>Checks whether the i2ptunnel is configured to route through an outproxy plugin.
      *
      * @return true if an outproxy plugin should handle the connection, false to route
      *         it directly; defaults to true when the property is unset
@@ -163,7 +163,7 @@ abstract class SOCKSServer {
     }
 
     /**
-     * Looks up the registered outproxy plugin to route through, if any.
+     * <p>Looks up the registered outproxy plugin to route through, if any.
      *
      * @return null if disabled or not installed
      * @since 0.9.27
@@ -180,11 +180,11 @@ abstract class SOCKSServer {
         return null;
     }
 
-    /** Headers removed from every forwarded request */
+    /** <p>Headers removed from every forwarded request */
     private static final String[] _skipHeaders = new String[0];
 
     /**
-     * Act as a SOCKS 5 client to connect to an outproxy
+     * <p>Act as a SOCKS 5 client to connect to an outproxy
      * Caller must send success or error to local socks client.
      *
      * @param tun the streaming tunnel to build the outproxy socket over
@@ -249,7 +249,7 @@ abstract class SOCKSServer {
     }
 
     /**
-     * Act as a https client to connect to a CONNECT outproxy.
+     * <p>Act as a https client to connect to a CONNECT outproxy.
      * <p>
      * Caller must send success or error to local socks client.
      * Caller must close destSock and pout.

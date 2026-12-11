@@ -38,7 +38,7 @@ import net.i2p.util.HexDump;
 import net.i2p.util.RandomSource;
 
 /**
- * Generate keys and a selfsigned certificate, suitable for
+ * <p>Generate keys and a selfsigned certificate, suitable for
  * storing in a Keystore with {@link net.i2p.crypto.KeyStoreUtil#storePrivateKey}.
  * All done programatically, no keytool, no BC libs, no sun classes.
  * Ref: RFC 2459, RFC 5280
@@ -53,59 +53,59 @@ import net.i2p.util.RandomSource;
 public final class SelfSignedGenerator {
 
     /**
-     * The key and certificate generators below are static, and the only state is a
+     * <p>The key and certificate generators below are static, and the only state is a
      * thread-local date format, so an instance carries nothing.
      */
     public SelfSignedGenerator() {}
 
-    /** Developer switch for extra logging. */
+    /** <p>Developer switch for extra logging. */
     private static final boolean DEBUG = false;
 
-    /** Per-thread formatter for the certificate dates. */
+    /** <p>Per-thread formatter for the certificate dates. */
     private static final ThreadLocal<SimpleDateFormat> _DATE_FMT = ThreadLocal.withInitial(() -> {
         SimpleDateFormat fmt = new SimpleDateFormat("yyMMddHHmmss", Locale.US);
         fmt.setTimeZone(TimeZone.getTimeZone("GMT"));
         return fmt;
     });
 
-    /** OID of the CPS URI policy qualifier. */
+    /** <p>OID of the CPS URI policy qualifier. */
     private static final String OID_QT_CPSURI = "1.3.6.1.5.5.7.2.1";
-    /** OID of the user notice policy qualifier. */
+    /** <p>OID of the user notice policy qualifier. */
     private static final String OID_QT_UNOTICE = "1.3.6.1.5.5.7.2.2";
-    /** OID of the common name attribute. */
+    /** <p>OID of the common name attribute. */
     private static final String OID_CN = "2.5.4.3";
-    /** OID of the country attribute. */
+    /** <p>OID of the country attribute. */
     private static final String OID_C = "2.5.4.6";
-    /** OID of the locality attribute. */
+    /** <p>OID of the locality attribute. */
     private static final String OID_L = "2.5.4.7";
-    /** OID of the state or province attribute. */
+    /** <p>OID of the state or province attribute. */
     private static final String OID_ST = "2.5.4.8";
-    /** OID of the organization attribute. */
+    /** <p>OID of the organization attribute. */
     private static final String OID_O = "2.5.4.10";
-    /** OID of the organizational unit attribute. */
+    /** <p>OID of the organizational unit attribute. */
     private static final String OID_OU = "2.5.4.11";
-    /** OID of the subject key identifier. */
+    /** <p>OID of the subject key identifier. */
     private static final String OID_SKI = "2.5.29.14";
-    /** OID of the key usage extension. */
+    /** <p>OID of the key usage extension. */
     private static final String OID_USAGE = "2.5.29.15";
-    /** OID of the subject alternative name. */
+    /** <p>OID of the subject alternative name. */
     private static final String OID_SAN = "2.5.29.17";
-    /** OID of the basic constraints extension. */
+    /** <p>OID of the basic constraints extension. */
     private static final String OID_BASIC = "2.5.29.19";
-    /** OID of the CRL number extension. */
+    /** <p>OID of the CRL number extension. */
     private static final String OID_CRLNUM = "2.5.29.20";
-    /** OID of the certificate policy extension. */
+    /** <p>OID of the certificate policy extension. */
     private static final String OID_POLICY = "2.5.29.32";
-    /** OID of the any certificate policy. */
+    /** <p>OID of the any certificate policy. */
     private static final String OID_POLICY_ANY = "2.5.29.32.0";
-    /** OID of the authority key identifier. */
+    /** <p>OID of the authority key identifier. */
     private static final String OID_AKI = "2.5.29.35";
-    /** OID of the extended key usage extension. */
+    /** <p>OID of the extended key usage extension. */
     private static final String OID_EKU = "2.5.29.37";
-    /** OID of the TLS server authentication purpose. */
+    /** <p>OID of the TLS server authentication purpose. */
     private static final String OID_ID_KP_SERVERAUTH = "1.3.6.1.5.5.7.3.1";
 
-    /** The OID strings, by name. */
+    /** <p>The OID strings, by name. */
     private static final Map<String, String> OIDS;
 
     static {
@@ -120,7 +120,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Create a self-signed certificate with a new keypair.
+     * <p>Create a self-signed certificate with a new keypair.
      *
      * @param cname the common name, non-null. Must be a hostname or email address. IP addresses will not be correctly encoded.
      * @param ou The OU (organizational unit) in the distinguished name, non-null before 0.9.28, may be null as of 0.9.28
@@ -147,7 +147,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Create a self-signed certificate with a new keypair.
+     * <p>Create a self-signed certificate with a new keypair.
      *
      * @param cname the common name, non-null. Must be a hostname or email address. IP addresses will not be correctly encoded.
      * @param altNames the Subject Alternative Names. May be null. May contain hostnames and/or IP addresses.
@@ -195,7 +195,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Create a self-signed certificate for the existing private key.
+     * <p>Create a self-signed certificate for the existing private key.
      *
      * @param priv the key to sign the new certificate with
      * @param cname the common name, non-null. Must be a hostname or email address. IP addresses will not be correctly encoded.
@@ -215,7 +215,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Create a self-signed certificate with the given keypair.
+     * <p>Create a self-signed certificate with the given keypair.
      *
      * @param jpub the public key to be embedded in the certificate, as a Java key
      * @param jpriv the private key as a Java key, currently unused
@@ -350,7 +350,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Create a renewed certificate from the given cert and keypair.
+     * <p>Create a renewed certificate from the given cert and keypair.
      *
      * @param cert the old cert to be replaced
      * @param jpriv the private key
@@ -384,7 +384,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Generate a CRL for the given cert, signed with the given private key.
+     * <p>Generate a CRL for the given cert, signed with the given private key.
      *
      * @param cert the certificate whose issuer signs the CRL and which is listed as revoked
      * @param validDays the CRL validity period, in days from now
@@ -442,7 +442,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Generate the TBS portion of the certificate.
+     * <p>Generate the TBS portion of the certificate.
      *
      * @param cname the common name, non-null
      * @param altNames the Subject Alternative Names. May be null. May contain hostnames and/or IP addresses.
@@ -551,7 +551,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Generate the TBS portion of the CRL.
+     * <p>Generate the TBS portion of the CRL.
      *
      * @param cert the certificate whose issuer is the CRL issuer and whose serial number is revoked
      * @param validDays the CRL validity period, in days from now
@@ -641,7 +641,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Total bytes needed to hold a value of the given length in ASN.1.
+     * <p>Total bytes needed to hold a value of the given length in ASN.1.
      *
      * @param val the length of the value, 65535 max
      * @return the length of the TLV
@@ -655,7 +655,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Sequence of two UTCDates.
+     * <p>Sequence of two UTCDates.
      *
      * @param validDays the not-valid-after date is this many days past the backdated
      *                  not-valid-before date
@@ -676,7 +676,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * A single UTCDate.
+     * <p>A single UTCDate.
      *
      * @param now the instant to encode, in milliseconds since the epoch
      * @return 15 bytes ASN.1 encoded object
@@ -694,7 +694,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Index into a DER-encoded SubjectPublicKeyInfo where the SKI/AKI hash input
+     * <p>Index into a DER-encoded SubjectPublicKeyInfo where the SKI/AKI hash input
      * begins, i.e. just past the outer SEQUENCE's tag and length.
      * <p>
      * A DER length is short-form when the first length octet has bit 8 clear, and
@@ -718,7 +718,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Add the following extensions:
+     * <p>Add the following extensions:
      * 1) Subject Key Identifier
      * 2) Key Usage
      * 3) Basic Constraints
@@ -975,7 +975,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * Generate the extensions section of the CRL.
+     * <p>Generate the extensions section of the CRL.
      *
      * @param crlNum 0-255 because lazy
      * @return 16 bytes ASN.1 encoded object
@@ -1007,7 +1007,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * 0x30 len 0x06 len encodedbytes... 0x05 0.
+     * <p>0x30 len 0x06 len encodedbytes... 0x05 0.
      *
      * @param oid the dotted object identifier, e.g. 1.2.840.113549.1.1.1
      * @return ASN.1 encoded object
@@ -1029,7 +1029,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
-     * 0x06 len encodedbytes...
+     * <p>0x06 len encodedbytes...
      *
      * @param oid the dotted object identifier, e.g. 1.2.840.113549.1.1.1
      * @return ASN.1 encoded object
@@ -1058,6 +1058,7 @@ public final class SelfSignedGenerator {
     }
 
     /**
+     * <p>
      * Note: For CLI testing, use java -jar {@code i2p.jar} su3file keygen pubkey.crt keystore.ks commonName.
      *
      * @param args the command line, starting with the subcommand
@@ -1112,7 +1113,7 @@ public final class SelfSignedGenerator {
         }
     }
 
-    /** Prints the command line usage text. */
+    /** <p>Prints the command line usage text. */
     private static void usage() {
         System.err.println(
                 "Usage: selfsignedgenerator keygen [-t type|code] [-p keystorepw] [-r crlFile.crl] publicKeyFile.crt"

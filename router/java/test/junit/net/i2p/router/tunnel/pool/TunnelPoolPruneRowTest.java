@@ -14,7 +14,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Checks the row one pool's prune pass writes.
+ * <p>Checks the row one pool's prune pass writes.
  *
  * <p>The pass marks tunnels for early expiry through {@code ExpireJob}; it does not
  * remove them, and it is not only a budget rule — the same pass expires a failed
@@ -34,21 +34,21 @@ import net.i2p.router.TunnelPoolSettings;
  */
 public class TunnelPoolPruneRowTest {
 
-    /** One minute in milliseconds, for the tunnel lifetimes below. */
+    /** <p>One minute in milliseconds, for the tunnel lifetimes below. */
     private static final long MINUTE = 60 * 1000L;
 
-    /** Shared router context for the pools and tunnels this test builds. */
+    /** <p>Shared router context for the pools and tunnels this test builds. */
     private static RouterContext _ctx;
 
     /**
-     * JUnit fixture object; every test builds its own row, so the instance carries
+     * <p>JUnit fixture object; every test builds its own row, so the instance carries
      * no state.
      */
     public TunnelPoolPruneRowTest() {
     }
 
     /**
-     * The tally carries the reason for each tunnel taken out, so a prune of a
+     * <p>The tally carries the reason for each tunnel taken out, so a prune of a
      * starving pool reads as what it was.
      */
     @Test
@@ -60,7 +60,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * Nothing has been removed at this point — {@code ExpireJob} takes the tunnels
+     * <p>Nothing has been removed at this point — {@code ExpireJob} takes the tunnels
      * out after the early-expiry window — so the row says what the code did.
      */
     @Test
@@ -72,7 +72,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * Only the over-budget rule makes a LeaseSet "excess", so the word cannot stand
+     * <p>Only the over-budget rule makes a LeaseSet "excess", so the word cannot stand
      * in for the whole pass.
      */
     @Test
@@ -82,7 +82,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * The reason tally is a list of values, so it goes on its own continuation line
+     * <p>The reason tally is a list of values, so it goes on its own continuation line
      * and the finding stays on one readable line.
      */
     @Test
@@ -101,7 +101,7 @@ public class TunnelPoolPruneRowTest {
     // ---- the breakdown the row is built from ----
 
     /**
-     * A pool that prunes nothing reports no reasons.
+     * <p>A pool that prunes nothing reports no reasons.
      */
     @Test
     public void aPoolUnderTargetReportsNoReasons() {
@@ -114,7 +114,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * Every tunnel a prune takes out is accounted for under exactly one reason, so
+     * <p>Every tunnel a prune takes out is accounted for under exactly one reason, so
      * the tally the row prints cannot understate or double-count the pass.
      */
     @Test
@@ -132,7 +132,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * A pool over its budget that also holds a failed tunnel still accounts for
+     * <p>A pool over its budget that also holds a failed tunnel still accounts for
      * every tunnel it takes out.
      *
      * <p>The budget rule runs first and ranks a FAILED tunnel ahead of the rest, so
@@ -159,7 +159,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * A started client inbound pool wanting the given number of tunnels.
+     * <p>A started client inbound pool wanting the given number of tunnels.
      *
      * @param quantity tunnels the pool is configured to hold
      * @return a pool over the shared context, never null
@@ -174,7 +174,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * A tested-GOOD three-hop inbound tunnel with the given identity and remaining
+     * <p>A tested-GOOD three-hop inbound tunnel with the given identity and remaining
      * life.
      *
      * @param owner the pool that will hold it
@@ -202,7 +202,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each fixture tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each fixture tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -217,7 +217,7 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * The router context these fixtures build pools over, created once per run.
+     * <p>The router context these fixtures build pools over, created once per run.
      *
      * @return the shared context, or null if none could be built
      */

@@ -8,7 +8,7 @@ import org.junit.Test;
 import net.i2p.router.TunnelInfo;
 
 /**
- * Tests for the untested-first predicate: a tunnel that has never been
+ * <p>Tests for the untested-first predicate: a tunnel that has never been
  * measured is recognised as a first-test candidate no matter what status it
  * carries, so it is queued ahead of retests of already-measured tunnels.
  *

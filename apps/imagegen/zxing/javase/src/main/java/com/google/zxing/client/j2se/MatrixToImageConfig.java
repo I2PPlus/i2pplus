@@ -19,21 +19,22 @@ package com.google.zxing.client.j2se;
 import java.awt.image.BufferedImage;
 
 /**
- * Encapsulates custom configuration used in methods of {@link MatrixToImageWriter}.
+ * <p>Encapsulates custom configuration used in methods of {@link MatrixToImageWriter}.
  */
 public final class MatrixToImageConfig {
 
-  /** Default black on color. */
+  /** <p>Default black on color. */
   public static final int BLACK = 0xFF000000;
-  /** Default white off color. */
+  /** <p>Default white off color. */
   public static final int WHITE = 0xFFFFFFFF;
 
-  /** ARGB of a set module. */
+  /** <p>ARGB of a set module. */
   private final int onColor;
-  /** ARGB of an unset module. */
+  /** <p>ARGB of an unset module. */
   private final int offColor;
 
   /**
+   * <p>
    * Creates a default config with on color {@link #BLACK} and off color {@link #WHITE}, generating normal
    * black-on-white barcodes.
    */
@@ -42,7 +43,7 @@ public final class MatrixToImageConfig {
   }
 
   /**
-   * Creates a config with the given colors.
+   * <p>Creates a config with the given colors.
    *
    * @param onColor pixel on color, specified as an ARGB value as an int
    * @param offColor pixel off color, specified as an ARGB value as an int
@@ -53,7 +54,7 @@ public final class MatrixToImageConfig {
   }
 
   /**
-   * Get the color that a dark module is drawn in.
+   * <p>Get the color that a dark module is drawn in.
    *
    * @return the on color, as an ARGB value
    */
@@ -62,7 +63,7 @@ public final class MatrixToImageConfig {
   }
 
   /**
-   * Get the color that a light module is drawn in.
+   * <p>Get the color that a light module is drawn in.
    *
    * @return the off color, as an ARGB value
    */
@@ -71,7 +72,7 @@ public final class MatrixToImageConfig {
   }
 
   /**
-   * Get the buffered image color model.
+   * <p>Get the buffered image color model.
    *
    * @return the color model type
    */
@@ -89,7 +90,7 @@ public final class MatrixToImageConfig {
   }
 
   /**
-   * True when a colour is not fully opaque.
+   * <p>True when a colour is not fully opaque.
    *
    * @param argb the colour to test
    * @return true if its alpha channel is set

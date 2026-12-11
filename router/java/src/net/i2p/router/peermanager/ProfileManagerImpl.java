@@ -12,15 +12,15 @@ import net.i2p.router.ProfileManager;
 import net.i2p.router.RouterContext;
 
 /**
- * Methods to update profiles.
+ * <p>Methods to update profiles.
  * Unless otherwise noted, methods are blocking on the reorganize lock.
  */
 public class ProfileManagerImpl implements ProfileManager {
-    /** The router context the profiles belong to. */
+    /** <p>The router context the profiles belong to. */
     private final RouterContext _context;
 
     /**
-     * Creates the manager from the given context.
+     * <p>Creates the manager from the given context.
      *
      * @param context the router context whose profiles are managed
      */
@@ -29,6 +29,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
+     * <p>
      * Note that it took msToSend to send a message of size bytesSent to the peer over the transport.
      * This should only be called if the transport considered the send successful.
      * Non-blocking. Will not update the profile if we can't get the lock.
@@ -50,7 +51,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Record the packet-loss (retransmit) ratio measured by the transport for a peer.
+     * <p>Record the packet-loss (retransmit) ratio measured by the transport for a peer.
      * Non-blocking. Will not update the profile if we can't get the lock.
      * <p>Note on the write lock below: {@link ProfileOrganizer#demoteIfLossy} does
      * attempt the reorganize write lock, but it uses {@code tryWriteLock()}, which
@@ -76,7 +77,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the router failed to send a message to the peer over the transport specified.
+     * <p>Note that the router failed to send a message to the peer over the transport specified.
      * Non-blocking. Will not update the profile if we can't get the lock.
      */
     @Override
@@ -88,7 +89,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the router failed to send a message to the peer over any transport.
+     * <p>Note that the router failed to send a message to the peer over any transport.
      * Non-blocking. Will not update the profile if we can't get the lock.
      */
     @Override
@@ -100,7 +101,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the router agreed to participate in a tunnel.
+     * <p>Note that the router agreed to participate in a tunnel.
      */
     @Override
     public void tunnelJoined(Hash peer, long responseTimeMs) {
@@ -114,7 +115,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that a router explicitly rejected joining a tunnel.
+     * <p>Note that a router explicitly rejected joining a tunnel.
      *
      * @param responseTimeMs response time in ms
      * @param severity how much the peer doesnt want to participate in the
@@ -136,7 +137,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that a router did not respond to a tunnel join.
+     * <p>Note that a router did not respond to a tunnel join.
      * <p>
      * Since TunnelHistory doesn't have a timeout stat, pretend we were
      * rejected for bandwidth reasons.
@@ -151,7 +152,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that a build we sent included this peer and expired unanswered.
+     * <p>Note that a build we sent included this peer and expired unanswered.
      * <p>Records that we asked, not that the peer failed: no rate stat, no
      * demotion, no cooldown. It exists because {@link #tunnelTimedOut(Hash)}
      * deliberately indicts only the hop we contacted, which left the other hops
@@ -166,7 +167,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that a tunnel that the router is participating in
+     * <p>Note that a tunnel that the router is participating in
      * was successfully tested with the given round trip latency
      * <p>
      * Non-blocking. Will not update the profile if we can't get the lock.
@@ -182,7 +183,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that a tunnel test through this peer failed.
+     * <p>Note that a tunnel test through this peer failed.
      * <p>
      * Non-blocking. Will not update the profile if we can't get the lock.
      * Records the failure only: no demotion, no penalty, because the hop we
@@ -196,7 +197,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Non-blocking. Will not update the profile if we can't get the lock.
+     * <p>Non-blocking. Will not update the profile if we can't get the lock.
      */
     @Override
     public void tunnelDataPushed(Hash peer, long rtt, long size) {
@@ -208,7 +209,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Non-blocking. Will not update the profile if we can't get the lock.
+     * <p>Non-blocking. Will not update the profile if we can't get the lock.
      */
     @Override
     public void tunnelDataPushed1m(Hash peer, long size) {
@@ -220,7 +221,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Non-blocking. Will not update the profile if we can't get the lock.
+     * <p>Non-blocking. Will not update the profile if we can't get the lock.
      */
     @Override
     public void tunnelLifetimePushed(Hash peer, long lifetime, long size) {
@@ -232,7 +233,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the peer participated in a tunnel that failed.  Its failure may not have
+     * <p>Note that the peer participated in a tunnel that failed.  Its failure may not have
      * been the peer's fault however.
      * Blame the peer with a probability of pct/100.
      */
@@ -244,7 +245,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the peer was able to return the valid data for a db lookup
+     * <p>Note that the peer was able to return the valid data for a db lookup
      * <p>
      * This will force creation of DB stats
      * Non-blocking. Will not update the profile if we can't get the lock.
@@ -263,7 +264,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the peer was unable to reply to a db lookup - either with data or with
+     * <p>Note that the peer was unable to reply to a db lookup - either with data or with
      * a lookupReply redirecting the user elsewhere
      * <p>
      * This will force creation of DB stats
@@ -282,7 +283,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * The peer replied to a db lookup with a redirect to other routers.
+     * <p>The peer replied to a db lookup with a redirect to other routers.
      * The redirect list included newPeers routers we did not previously know
      * about, oldPeers routers we already had profiles for, the given invalid
      * routers that were unusable, and a count of duplicates we had explicitly
@@ -312,7 +313,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the local router received a db lookup from the given peer
+     * <p>Note that the local router received a db lookup from the given peer
      * <p>
      * Non-blocking. Will not update the profile if we can't get the lock.
      */
@@ -324,7 +325,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the local router received an unprompted db store from the given peer
+     * <p>Note that the local router received an unprompted db store from the given peer
      * <p>
      * Non-blocking. Will not update the profile if we can't get the lock.
      */
@@ -340,7 +341,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that we've confirmed a successful send of db data to the peer (though we haven't
+     * <p>Note that we've confirmed a successful send of db data to the peer (though we haven't
      * necessarily requested it again from them, so they /might/ be lying)
      * <p>
      * As of 0.9.53 we update the DbResponseTime.
@@ -363,7 +364,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that we've verified a successful send of db data to the floodfill peer
+     * <p>Note that we've verified a successful send of db data to the floodfill peer
      * by querying another floodfill.
      * <p>
      * This will force creation of DB stats.
@@ -383,7 +384,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Compute floodfill reliability from {@link DBHistory}.
+     * <p>Compute floodfill reliability from {@link DBHistory}.
      * Updates the peer's reliability classification based on
      * successful/failed lookup and store counts.
      * <p>
@@ -419,7 +420,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that we were unable to confirm a successful send of db data to
+     * <p>Note that we were unable to confirm a successful send of db data to
      * the peer, at least not within our timeout period
      * <p>
      * This will force creation of DB stats.
@@ -436,7 +437,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the peer handed us NetDb data that failed validation.
+     * <p>Note that the peer handed us NetDb data that failed validation.
      * <p>Counted like a bad lookup reply, so a peer that keeps serving us
      * LeaseSets that do not belong under their key crosses the bad-reply
      * threshold and stops being used for db queries. Expands the profile the way
@@ -458,7 +459,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the local router received a reference to the given peer, either
+     * <p>Note that the local router received a reference to the given peer, either
      * through an explicit dbStore or in a dbLookupReply
      * Non-blocking. Will not update the profile if we can't get the lock.
      */
@@ -469,7 +470,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the local router received a reference to the given peer
+     * <p>Note that the local router received a reference to the given peer
      * at a certain time. Only update the time if newer.
      * Non-blocking. Will not update the profile if we can't get the lock.
      */
@@ -480,7 +481,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Note that the router received a message from the given peer on the specified
+     * <p>Note that the router received a message from the given peer on the specified
      * transport.  Messages received without any "from" information aren't recorded
      * through this metric.  If msToReceive is negative, there was no timing information
      * available.
@@ -496,7 +497,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Blocking.
+     * <p>Blocking.
      * Creates a new profile if it didn't exist.
      *
      * @param peer the router hash whose profile is wanted
@@ -513,7 +514,7 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
-     * Non-blocking.
+     * <p>Non-blocking.
      * Creates a new profile if it didn't exist.
      *
      * @param peer the router hash whose profile is wanted

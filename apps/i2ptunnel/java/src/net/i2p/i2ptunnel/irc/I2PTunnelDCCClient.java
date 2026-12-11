@@ -17,7 +17,7 @@ import net.i2p.i2ptunnel.Logging;
 import net.i2p.util.EventDispatcher;
 
 /**
- * A standard client, using an existing socket manager.
+ * <p>A standard client, using an existing socket manager.
  * Targets a single destination and port.
  * Naming resolution is delayed until connect time.
  *
@@ -25,24 +25,24 @@ import net.i2p.util.EventDispatcher;
  */
 public class I2PTunnelDCCClient extends I2PTunnelClientBase {
 
-    /** Destination of the DCC peer, resolved only at connect time. */
+    /** <p>Destination of the DCC peer, resolved only at connect time. */
     private final String _dest;
-    /** Port the DCC peer listens on. */
+    /** <p>Port the DCC peer listens on. */
     private final int _remotePort;
-    /** When this client's tunnel stops being kept alive, in ms. Volatile: the runner writes it on stop, the filter and expiry sweep read it. */
+    /** <p>When this client's tunnel stops being kept alive, in ms. Volatile: the runner writes it on stop, the filter and expiry sweep read it. */
     private volatile long _expires;
 
-    /** How long an inbound DCC tunnel is kept - 30 minutes. */
+    /** <p>How long an inbound DCC tunnel is kept - 30 minutes. */
     private static final long INBOUND_EXPIRE = 30*(long) 60*1000;
-    /** How long after the last use an inbound DCC tunnel is stopped - 30 minutes. */
+    /** <p>How long after the last use an inbound DCC tunnel is stopped - 30 minutes. */
     private static final long INBOUND_STOP_EXPIRE = 30*(long) 60*1000;
-    /** Event fired when DCC connection starts. */
+    /** <p>Event fired when DCC connection starts. */
     public static final String CONNECT_START_EVENT = "connectionStarted";
-    /** Event fired when DCC connection stops. */
+    /** <p>Event fired when DCC connection stops. */
     public static final String CONNECT_STOP_EVENT = "connectionStopped";
 
     /**
-     * Create an IRC DCC client tunnel, offering one outbound file transfer
+     * <p>Create an IRC DCC client tunnel, offering one outbound file transfer
      * connection to dest:remotePort.
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call startRunning() for that.
@@ -70,7 +70,7 @@ public class I2PTunnelDCCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Accept one connection only.
+     * <p>Accept one connection only.
      */
     protected void clientConnectionRun(Socket s) {
         I2PSocket i2ps = null;
@@ -109,7 +109,7 @@ public class I2PTunnelDCCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Returns the expiration time for this DCC connection.
+     * <p>Returns the expiration time for this DCC connection.
      *
      * @return the expiration time in milliseconds since epoch
      * @since 0.8.9
@@ -119,7 +119,7 @@ public class I2PTunnelDCCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Returns the destination base32 address for this DCC connection.
+     * <p>Returns the destination base32 address for this DCC connection.
      *
      * @return the destination Base32 address
      * @since 0.8.9
@@ -129,7 +129,7 @@ public class I2PTunnelDCCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Returns the remote port for this DCC connection.
+     * <p>Returns the remote port for this DCC connection.
      *
      * @return the remote port number
      * @since 0.8.9
@@ -139,7 +139,7 @@ public class I2PTunnelDCCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Stop listening for new sockets.
+     * <p>Stop listening for new sockets.
      * We can't call super.close() as it kills all sockets in the sockMgr.
      */
     public void stop() {
@@ -150,14 +150,14 @@ public class I2PTunnelDCCClient extends I2PTunnelClientBase {
     }
 
     /**
-     * Just so we can do the callbacks.
+     * <p>Just so we can do the callbacks.
      *
      * @since 0.8.9
      */
     private class Runner extends I2PTunnelRunner {
 
         /**
-         * Does NOT start itself. Caller must call run() directly.
+         * <p>Does NOT start itself. Caller must call run() directly.
          *
          * @param s the local socket
          * @param i2ps the I2P socket
@@ -168,7 +168,7 @@ public class I2PTunnelDCCClient extends I2PTunnelClientBase {
         }
 
         /**
-         * Brackets the superclass transfer with connect start/stop events and
+         * <p>Brackets the superclass transfer with connect start/stop events and
          * extends the inbound expiry on either side.
          */
         @Override

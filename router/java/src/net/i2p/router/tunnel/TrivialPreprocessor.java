@@ -11,7 +11,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleByteCache;
 
 /**
- * Do the simplest thing possible for preprocessing - for each message available,
+ * <p>Do the simplest thing possible for preprocessing - for each message available,
  * turn it into the minimum number of fragmented preprocessed blocks, sending
  * each of those out.  This does not coalesce message fragments or delay for more
  * optimal throughput.
@@ -21,18 +21,18 @@ import net.i2p.util.SimpleByteCache;
  * Not instantiated directly except in unit tests; see {@link BatchedPreprocessor}.
  */
 class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
-    /** The logger. */
+    /** <p>The logger. */
     protected final Log _log;
 
-    /** Size of preprocessed data blocks. */
+    /** <p>Size of preprocessed data blocks. */
     public static final int PREPROCESSED_SIZE = 1024;
-    /** Length of the IV. */
+    /** <p>Length of the IV. */
     protected static final int IV_SIZE = HopProcessor.IV_LENGTH;
 
     /**
-     * Here in tunnels, we take from the cache but never add to it.
+     * <p>Here in tunnels, we take from the cache but never add to it.
      * In other words, we take advantage of other places in the router also using 1024-byte ByteCaches
      * (since ByteCache only maintains once instance for each size)
      * Used in BatchedPreprocessor; see add'l comments there.
@@ -40,7 +40,7 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     protected static final ByteCache _dataCache = ByteCache.getInstance(512, PREPROCESSED_SIZE);
 
     /**
-     * Binds the router context and initializes the log.
+     * <p>Binds the router context and initializes the log.
      *
      * @param ctx the router context
      */
@@ -49,11 +49,11 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
         _log = ctx.logManager().getLog(getClass());
     }
 
-    /** How long to wait before flushing. */
+    /** <p>How long to wait before flushing. */
     public long getDelayAmount() { return 0; }
 
     /**
-     * Return true if there were messages remaining, and we should queue up
+     * <p>Return true if there were messages remaining, and we should queue up
      * a delayed flush to clear them
      * <p>
      * NOTE: Unused here, see BatchedPreprocessor override, super is not called.
@@ -63,7 +63,7 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     }
 
     /**
-     * Note preprocessing statistics.
+     * <p>Note preprocessing statistics.
      * No-op - intentionally empty.
      *
      * @param messageId the message this fragment carries data for
@@ -77,7 +77,7 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     }
 
     /**
-     * Wrap the preprocessed fragments with the necessary padding / checksums
+     * <p>Wrap the preprocessed fragments with the necessary padding / checksums
      * to act as a tunnel message.
      *
      * @param fragments the fragment data
@@ -127,7 +127,7 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     }
 
     /**
-     * Efficiently fill with nonzero random data
+     * <p>Efficiently fill with nonzero random data
      * Don't waste too much entropy or call random() too often.
      *
      * @param b the buffer to fill
@@ -163,25 +163,25 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     }
 
     /**
-     * The single buffer size used for the padding pool above: the largest
+     * <p>The single buffer size used for the padding pool above: the largest
      * overestimate fillRandomNonZero() asks for, given a full-size fragment.
      *
      * @since 0.9.72+
      */
     private static final int PAD_POOL_SIZE = (PREPROCESSED_SIZE - IV_SIZE - 5) + ((PREPROCESSED_SIZE - IV_SIZE - 5) / 128) + 3;
 
-    /** Is this a follow-up byte? */
+    /** <p>Is this a follow-up byte? */
     private static final byte MASK_IS_SUBSEQUENT = FragmentHandler.MASK_IS_SUBSEQUENT;
-    /** Is this the first fragment of a fragmented message? */
+    /** <p>Is this the first fragment of a fragmented message? */
     private static final byte MASK_FRAGMENTED = FragmentHandler.MASK_FRAGMENTED;
 
-    /** Type bits of a tunnel fragment */
+    /** <p>Type bits of a tunnel fragment */
     private static final byte MASK_TUNNEL = (byte)(FragmentHandler.TYPE_TUNNEL << 5);
-    /** Type bits of a router fragment */
+    /** <p>Type bits of a router fragment */
     private static final byte MASK_ROUTER = (byte)(FragmentHandler.TYPE_ROUTER << 5);
 
     /**
-     * Write the first fragment of a tunnel message.
+     * <p>Write the first fragment of a tunnel message.
      *
      * @param msg the pending gateway message
      * @param target the buffer to write the control byte and fragment body into
@@ -252,7 +252,7 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     }
 
     /**
-     * Write a subsequent fragment of a tunnel message.
+     * <p>Write a subsequent fragment of a tunnel message.
      *
      * @param msg the pending gateway message
      * @param target the buffer to write the control byte and fragment body into
@@ -302,7 +302,7 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     }
 
     /**
-     * Calculate the size of the instructions for a pending message.
+     * <p>Calculate the size of the instructions for a pending message.
      * Does NOT include 4 for the message ID if the message will be fragmented;
      * call {@link #getInstructionAugmentationSize} for that.
      *
@@ -327,7 +327,7 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
     }
 
     /**
-     * Get the augmentation size for instructions if fragmentation is needed.
+     * <p>Get the augmentation size for instructions if fragmentation is needed.
      *
      * @param msg the pending gateway message
      * @param offset the current offset

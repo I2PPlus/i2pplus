@@ -42,7 +42,7 @@ import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 /**
- * Abstract base class for network database store operations.
+ * <p>Abstract base class for network database store operations.
  * <p>
  * Handles the process of storing database entries (RouterInfo or LeaseSet) to floodfill peers
  * with configurable parallelization, redundancy, and timeout handling. Supports both direct
@@ -52,35 +52,35 @@ import net.i2p.util.VersionComparator;
  * Unused directly - see {@link FloodfillStoreJob} for the concrete implementation.
  */
 abstract class StoreJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     protected final Log _log;
-    /** Reference to the network database facade. */
+    /** <p>Reference to the network database facade. */
     private final KademliaNetworkDatabaseFacade _facade;
-    /** Current state of the store operation. */
+    /** <p>Current state of the store operation. */
     protected final StoreState _state;
-    /** Job to run on successful store. */
+    /** <p>Job to run on successful store. */
     private final Job _onSuccess;
-    /** Job to run on failed store. */
+    /** <p>Job to run on failed store. */
     private final Job _onFailure;
-    /** Timeout in milliseconds for the store operation. */
+    /** <p>Timeout in milliseconds for the store operation. */
     private final long _timeoutMs;
-    /** Expiration time for the store operation. */
+    /** <p>Expiration time for the store operation. */
     private final long _expiration;
-    /** Peer selector for choosing floodfill participants. */
+    /** <p>Peer selector for choosing floodfill participants. */
     private final PeerSelector _peerSelector;
-    /** Checks if we can connect to a peer directly. */
+    /** <p>Checks if we can connect to a peer directly. */
     private final ConnectChecker _connectChecker;
-    /** Bitmask for connection types we can use (IPv4, IPv6, etc.). */
+    /** <p>Bitmask for connection types we can use (IPv4, IPv6, etc.). */
     private final int _connectMask;
-    /** Lookups sent at a time. */
+    /** <p>Lookups sent at a time. */
     private static final int PARALLELIZATION = 8;
-    /** Peers the data should end up stored on. */
+    /** <p>Peers the data should end up stored on. */
     private static final int REDUNDANCY = 8;
-    /** Priority of this router's own netdb store. */
+    /** <p>Priority of this router's own netdb store. */
     private static final int STORE_PRIORITY = OutNetMessage.PRIORITY_MY_NETDB_STORE;
 
     /**
-     * Send a data structure to the floodfills.
+     * <p>Send a data structure to the floodfills.
      *
      * @param context the router context
      * @param facade the network database facade
@@ -96,7 +96,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Send a data structure to the floodfills, skipping certain peers.
+     * <p>Send a data structure to the floodfills, skipping certain peers.
      *
      * @param context the router context
      * @param facade the network database facade
@@ -134,28 +134,28 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Name of this job for logging and debugging.
+     * <p>Name of this job for logging and debugging.
      *
      * @return job name
      */
     public String getName() {return "Process Kademlia NetDb Store";}
     /**
-     * Execute the job to start sending to the next batch of peers.
+     * <p>Execute the job to start sending to the next batch of peers.
      */
     public void runJob() {sendNext();}
     /**
-     * Check if the store operation has expired.
+     * <p>Check if the store operation has expired.
      *
      * @return true if the operation has timed out
      */
     private boolean isExpired() {return getContext().clock().now() >= _expiration;}
-    /** Most peers one store job sends to in total. */
+    /** <p>Most peers one store job sends to in total. */
     private static final int MAX_PEERS_SENT = 8;
-    /** Pause before the next batch of sends: 1 second. */
+    /** <p>Pause before the next batch of sends: 1 second. */
     private static final int RESEND_DELAY = 1000; // upstream is 3s
 
     /**
-     * Send the key to the next batch of peers.
+     * <p>Send the key to the next batch of peers.
      * <p>
      * Synchronized to enforce parallelization limits and prevent dups.
      */
@@ -179,7 +179,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Maximum number of parallel store operations.
+     * <p>Maximum number of parallel store operations.
      * Note: Overridden in Floodfill Search Job.
      *
      * @return number of messages to send simultaneously
@@ -187,7 +187,7 @@ abstract class StoreJob extends JobImpl {
     protected int getParallelization() {return PARALLELIZATION;}
 
     /**
-     * Required redundancy level for successful store.
+     * <p>Required redundancy level for successful store.
      * Note: Overridden in Floodfill Search Job.
      *
      * @return number of peers that must receive the data
@@ -195,7 +195,7 @@ abstract class StoreJob extends JobImpl {
     protected int getRedundancy() {return REDUNDANCY;}
 
     /**
-     * Send a series of searches to the next available peers as selected by
+     * <p>Send a series of searches to the next available peers as selected by
      * the routing table, but making sure no more than PARALLELIZATION are outstanding
      * at any time
      * <p>
@@ -283,7 +283,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Find the closest floodfill routers to a given key.
+     * <p>Find the closest floodfill routers to a given key.
      *
      * @param key the target hash to find routers near
      * @param numClosest how many routers to return
@@ -297,11 +297,11 @@ abstract class StoreJob extends JobImpl {
         return ((FloodfillPeerSelector)_peerSelector).selectFloodfillParticipants(rkey, numClosest, alreadyChecked, ks);
     }
 
-    /** Limit expiration for direct sends. */
+    /** <p>Limit expiration for direct sends. */
     private static final int MAX_DIRECT_EXPIRATION = 20*1000;
 
     /**
-     * Send a store message directly to a peer.
+     * <p>Send a store message directly to a peer.
      *
      * @param router the floodfill to send the store message to
      * @param responseTime timeout for the response in milliseconds
@@ -334,7 +334,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Which tunnels carry a store message for a LeaseSet entry.
+     * <p>Which tunnels carry a store message for a LeaseSet entry.
      * <p>Extracted from the branch order in {@link #sendStore} so the
      * anonymity-critical choice can be exercised without a facade, a peer or a
      * running store job.
@@ -342,16 +342,16 @@ abstract class StoreJob extends JobImpl {
      * @since 0.9.72+
      */
     enum StoreRoute {
-        /** Through the client tunnels of the destination the store is for. */
+        /** <p>Through the client tunnels of the destination the store is for. */
         CLIENT,
-        /** Through this router's exploratory tunnels, for one of its own destinations. */
+        /** <p>Through this router's exploratory tunnels, for one of its own destinations. */
         EXPLORATORY,
-        /** Through exploratory tunnels, with the store wrapped before it is sent. */
+        /** <p>Through exploratory tunnels, with the store wrapped before it is sent. */
         WRAPPED_EXPLORATORY
     }
 
     /**
-     * Pure decision: which tunnels carry a LeaseSet store.
+     * <p>Pure decision: which tunnels carry a LeaseSet store.
      * <p>A LeaseSet for a destination we host must leave through that
      * destination's own client tunnels, garlic-wrapped as that client, so the
      * floodfill sees the identity the destination always uses. Sent out an
@@ -374,7 +374,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Send a store message to a peer via the appropriate delivery method.
+     * <p>Send a store message to a peer via the appropriate delivery method.
      *
      * @param msg the database store message to send
      * @param peer the router to send to
@@ -423,7 +423,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Send a store message directly to a peer with direct reply.
+     * <p>Send a store message directly to a peer with direct reply.
      *
      * @param msg the database store message to send
      * @param peer the router to send to
@@ -459,7 +459,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Send it out through an exploratory tunnel,
+     * <p>Send it out through an exploratory tunnel,
      * with the reply to come back through an exploratory tunnel.
      * There is no garlic encryption added.
      *
@@ -510,7 +510,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Send a leaseset store message out the client tunnel,
+     * <p>Send a leaseset store message out the client tunnel,
      * with the reply to come back through a client tunnel.
      * Stores are garlic encrypted to hide the identity from the OBEP.
      * <p>
@@ -627,7 +627,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Report a DbStore that no tunnel could carry, naming the pool that came back
+     * <p>Report a DbStore that no tunnel could carry, naming the pool that came back
      * empty and what that pool held.
      * <p>
      * A deferred store is retried a second later, so a row that names nothing
@@ -664,7 +664,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * The words for why no tunnel was there: the pool that was asked and came back
+     * <p>The words for why no tunnel was there: the pool that was asked and came back
      * empty, or the pool that does not exist at all.
      * <p>
      * An exploratory pool names the direction in its own name, so it is not
@@ -695,7 +695,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Assemble the entry: what was being stored, what became of it, why, and then
+     * <p>Assemble the entry: what was being stored, what became of it, why, and then
      * the peer and the state of the pool that should have carried it on one
      * continuation line.
      * <p>
@@ -729,7 +729,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Pick a reply tunnel from a LeaseSet for the store response.
+     * <p>Pick a reply tunnel from a LeaseSet for the store response.
      *
      * @param ls the LeaseSet containing available tunnels
      * @param attempts number of previous attempts made
@@ -749,23 +749,23 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Compare leases by XOR distance to a target hash.
+     * <p>Compare leases by XOR distance to a target hash.
      *
      * @since 0.9.53 adapted from TunnelPool.TunnelInfoComparator
      */
     private static class LeaseComparator implements Comparator<Lease>, Serializable {
-        /** The target hash for distance comparison. */
+        /** <p>The target hash for distance comparison. */
         private final byte[] _base;
 
         /**
-         * Create a comparator for a target hash.
+         * <p>Create a comparator for a target hash.
          *
          * @param target key to compare distances with
          */
         public LeaseComparator(Hash target) {_base = target.getData();}
 
         /**
-         * Compare two leases by XOR distance to the target.
+         * <p>Compare two leases by XOR distance to the target.
          *
          * @param lhs first lease to compare
          * @param rhs second lease to compare
@@ -786,7 +786,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Send a leaseset store message out an exploratory tunnel,
+     * <p>Send a leaseset store message out an exploratory tunnel,
      * with the reply to come back through a exploratory tunnel.
      * Stores are garlic encrypted to hide the identity from the OBEP.
      * <p>
@@ -866,23 +866,23 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * A job that waits briefly before continuing to send store messages.
+     * <p>A job that waits briefly before continuing to send store messages.
      *
      * @since 0.7.10
      */
     private class WaitJob extends JobImpl {
         /**
-         * Creates the wait job for this router.
+         * <p>Creates the wait job for this router.
          *
          * @param enclosingContext the router context the job runs on
          */
         public WaitJob(RouterContext enclosingContext) {super(enclosingContext);}
         /**
-         * Execute the wait and then continue sending.
+         * <p>Execute the wait and then continue sending.
          */
         public void runJob() {sendNext();}
         /**
-         * Name of this wait job.
+         * <p>Name of this wait job.
          *
          * @return job name
          */
@@ -890,13 +890,13 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Short ECIES tunnel build messages (1.5.0).
+     * <p>Short ECIES tunnel build messages (1.5.0).
      * @since 0.9.28
      */
     public static final String MIN_STORE_VERSION = "0.9.62";
 
     /**
-     * Is it new enough?
+     * <p>Is it new enough?
      *
      * @param ri the router info to check
      * @return true if the router is new enough
@@ -913,7 +913,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Why {@link #shouldStoreTo} rejects a router, in the words a log line needs.
+     * <p>Why {@link #shouldStoreTo} rejects a router, in the words a log line needs.
      * The predicate returns a bare boolean, which is enough to skip a peer but
      * leaves a reader looking at "old router" with no way to tell a peer that has
      * merely not upgraded from one still on DSA keys - different conditions with
@@ -950,13 +950,13 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Minimum version for LS2 stores.
+     * <p>Minimum version for LS2 stores.
      * @since 0.9.38
      */
     public static final String MIN_STORE_LS2_VERSION = "0.9.62";
 
     /**
-     * Is it new enough?
+     * <p>Is it new enough?
      *
      * @param ri the router info to check
      * @return true if the router supports LS2
@@ -968,13 +968,13 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Was supported in 38, but they're now sigtype 11 which wasn't added until 39.
+     * <p>Was supported in 38, but they're now sigtype 11 which wasn't added until 39.
      * @since 0.9.39
      */
     public static final String MIN_STORE_ENCLS2_VERSION = "0.9.62";
 
     /**
-     * Is it new enough?
+     * <p>Is it new enough?
      *
      * @param ri the router info to check
      * @return true if the router supports encrypted LS2
@@ -986,21 +986,21 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Job to verify successful store delivery and trigger next steps.
+     * <p>Job to verify successful store delivery and trigger next steps.
      * <p>
      * Called after sending a dbStore to a peer successfully,
      * marking the store as successful.
      */
     private class SendSuccessJob extends JobImpl implements ReplyJob {
-        /** The peer we sent to. */
+        /** <p>The peer we sent to. */
         private final RouterInfo _peer;
-        /** The tunnel used for sending (null for direct). */
+        /** <p>The tunnel used for sending (null for direct). */
         private final TunnelInfo _sendThrough;
-        /** Message size in bytes (rounded to 1KB). */
+        /** <p>Message size in bytes (rounded to 1KB). */
         private final int _msgSize;
 
         /**
-         * Create a success job for direct delivery.
+         * <p>Create a success job for direct delivery.
          *
          * @param enclosingContext the router context
          * @param peer the peer the store message was sent to
@@ -1010,7 +1010,7 @@ abstract class StoreJob extends JobImpl {
         }
 
         /**
-         * Create a success job for tunnel delivery.
+         * <p>Create a success job for tunnel delivery.
          *
          * @param enclosingContext the router context
          * @param peer the peer the store message was sent to
@@ -1026,14 +1026,14 @@ abstract class StoreJob extends JobImpl {
         }
 
         /**
-         * Name of this job.
+         * <p>Name of this job.
          *
          * @return job name
          */
         public String getName() { return "Verify Kademlia Store Send"; }
 
         /**
-         * Handle the successful delivery acknowledgment.
+         * <p>Handle the successful delivery acknowledgment.
          */
         public void runJob() {
             Hash hash = _peer.getIdentity().getHash();
@@ -1067,7 +1067,7 @@ abstract class StoreJob extends JobImpl {
         }
 
         /**
-         * Received message (unused, selector already verified match).
+         * <p>Received message (unused, selector already verified match).
          *
          * @param message the received message (ignored)
          */
@@ -1077,21 +1077,21 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Job to handle failed store attempts.
+     * <p>Job to handle failed store attempts.
      * <p>
      * Called when a particular peer failed to respond before the timeout was
      * reached, or if the peer could not be contacted at all.
      */
     private class FailedJob extends JobImpl {
-        /** The peer that failed to respond. */
+        /** <p>The peer that failed to respond. */
         private final RouterInfo _peer;
-        /** When the message was sent. */
+        /** <p>When the message was sent. */
         private final long _sendOn;
-        /** Track if job has already run to prevent duplicate handling. */
+        /** <p>Track if job has already run to prevent duplicate handling. */
         private final AtomicBoolean _wasRun = new AtomicBoolean();
 
         /**
-         * Create a failed job for a peer.
+         * <p>Create a failed job for a peer.
          *
          * @param enclosingContext the router context
          * @param peer the peer the store message was sent to
@@ -1103,7 +1103,7 @@ abstract class StoreJob extends JobImpl {
             _sendOn = sendOn;
         }
         /**
-         * Handle the failed store attempt.
+         * <p>Handle the failed store attempt.
          */
         public void runJob() {
             if (!_wasRun.compareAndSet(false, true)) {return;}
@@ -1123,7 +1123,7 @@ abstract class StoreJob extends JobImpl {
             sendNext();
         }
         /**
-         * Name of this failed job.
+         * <p>Name of this failed job.
          *
          * @return job name
          */
@@ -1131,7 +1131,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Handle successful completion of the store operation.
+     * <p>Handle successful completion of the store operation.
      * <p>
      * Called when the required redundancy level is reached.
      */
@@ -1143,7 +1143,7 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
-     * Handle failed completion of the store operation.
+     * <p>Handle failed completion of the store operation.
      * <p>
      * Called when the store operation has exhausted all options.
      */

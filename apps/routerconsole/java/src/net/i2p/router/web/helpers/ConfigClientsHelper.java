@@ -26,30 +26,30 @@ import net.i2p.util.Addresses;
 import net.i2p.util.SystemVersion;
 
 /**
- * Helper for clients configuration page rendering and form processing.
+ * <p>Helper for clients configuration page rendering and form processing.
  * @since 0.9.33
  */
 public class ConfigClientsHelper extends HelperBase {
-    /** Name of the app selected for editing, if any. */
+    /** <p>Name of the app selected for editing, if any. */
     private String _edit;
 
-    /** From ClientListenerRunner. */
+    /** <p>From ClientListenerRunner. */
     public static final String BIND_ALL_INTERFACES = "i2cp.tcp.bindAllInterfaces";
-    /** From ClientManager. */
+    /** <p>From ClientManager. */
     public static final String PROP_DISABLE_EXTERNAL = "i2cp.disableInterface";
-    /** From ClientManager. */
+    /** <p>From ClientManager. */
     public static final String PROP_ENABLE_SSL = "i2cp.SSL";
-    /** From ClientMessageEventListener. */
+    /** <p>From ClientMessageEventListener. */
     public static final String PROP_AUTH = "i2cp.auth";
-    /** From ClientManager. */
+    /** <p>From ClientManager. */
     public static final String PROP_DISABLE_LOOPBACK = "i2cp.disableLoopback";
-    /** Enable/disable client configuration changes in the web UI. */
+    /** <p>Enable/disable client configuration changes in the web UI. */
     public static final String PROP_ENABLE_CLIENT_CHANGE = "routerconsole.enableClientChange";
-    /** Enable/disable plugin installation in the web UI. */
+    /** <p>Enable/disable plugin installation in the web UI. */
     public static final String PROP_ENABLE_PLUGIN_INSTALL = "routerconsole.enablePluginInstall";
 
     /**
-     * Simple regex from
+     * <p>Simple regex from
      * https://stackoverflow.com/questions/8204680/java-regex-email
      * not the massive RFC 822 compliant one
      * modified so .i2p will work.
@@ -57,12 +57,12 @@ public class ConfigClientsHelper extends HelperBase {
     private static final Pattern VALID_EMAIL_ADDRESS_REGEX =
         Pattern.compile("[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z2]{2,6}", Pattern.CASE_INSENSITIVE);
 
-    /** Creates a helper; the container calls it with no arguments before rendering the page. */
+    /** <p>Creates a helper; the container calls it with no arguments before rendering the page. */
     public ConfigClientsHelper() {
         // TODO
     }
     /**
-     * Whether client configuration changes are allowed.
+     * <p>Whether client configuration changes are allowed.
      * @return true if enabled, false otherwise
      * @since 0.9.14.1
      */
@@ -71,7 +71,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Whether plugin installation is enabled.
+     * <p>Whether plugin installation is enabled.
      * @return true if enabled, false otherwise
      * @since 0.9.14.1
      */
@@ -81,7 +81,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Whether any plugins have updates available.
+     * <p>Whether any plugins have updates available.
      * @return true if updates available, false otherwise
      * @since 0.9.15
      */
@@ -90,7 +90,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Get the configured I2CP port.
+     * <p>Get the configured I2CP port.
      * @return the port number string
      * @since 0.8.3
      */
@@ -100,7 +100,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for I2CP mode radio buttons.
+     * <p>Get checked attribute for I2CP mode radio buttons.
      * @param mode the mode number (0=disabled, 1=clear, 2=SSL)
      * @return CHECKED if this mode is selected, otherwise ""
      * @since 0.8.3
@@ -116,7 +116,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Whether I2CP authentication is enabled.
+     * <p>Whether I2CP authentication is enabled.
      * @return CHECKED if enabled, otherwise ""
      * @since 0.8.3
      */
@@ -128,7 +128,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Whether local-local loopback delivery is disabled.
+     * <p>Whether local-local loopback delivery is disabled.
      * @return CHECKED if disabled, otherwise ""
      * @since 0.9.71+
      */
@@ -140,7 +140,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Get available network interface addresses.
+     * <p>Get available network interface addresses.
      * @return array of address strings
      * @since 0.8.3
      */
@@ -151,7 +151,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Whether the given address is the selected I2CP interface.
+     * <p>Whether the given address is the selected I2CP interface.
      * @param addr the address to check
      * @return true if selected, false otherwise
      * @since 0.8.3
@@ -166,7 +166,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Set the edit mode for a specific client or for adding a new client.
+     * <p>Set the edit mode for a specific client or for adding a new client.
      *
      * @param edit the edit command string
      */
@@ -181,7 +181,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Generate the clients configuration table HTML.
+     * <p>Generate the clients configuration table HTML.
      * @return the HTML string
      */
     public String getForm1() {
@@ -253,19 +253,19 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * A client app config entry with display index.
+     * <p>A client app config entry with display index.
      * @since 0.9.20
      */
     private static class CAC {
-        /** Position of the app in the config file. */
+        /** <p>Position of the app in the config file. */
         public final int index;
-        /** The app's configuration. */
+        /** <p>The app's configuration. */
         public final ClientAppConfig config;
-        /** Name used to address the app in the form. */
+        /** <p>Name used to address the app in the form. */
         public final String xname;
 
         /**
-         * Bundles one app for display on the page.
+         * <p>Bundles one app for display on the page.
          *
          * @param idx position in the config file
          * @param cfg the app's configuration
@@ -277,16 +277,16 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Comparator for sorting client app configs by name.
+     * <p>Comparator for sorting client app configs by name.
      * @since 0.9.20
      */
     private class CACComparator implements Comparator<CAC> {
-         /** Fixed id, the comparator is never serialized across versions. */
+         /** <p>Fixed id, the comparator is never serialized across versions. */
          private static final long serialVersionUID = 1L;
-         /** Orders app names by locale collation. */
+         /** <p>Orders app names by locale collation. */
          private final Collator coll;
 
-         /** Creates the comparator with the default locale. */
+         /** <p>Creates the comparator with the default locale. */
          public CACComparator() {
              super();
              coll = Collator.getInstance(new Locale(Messages.getLanguage(_context)));
@@ -299,7 +299,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Generate the webapps configuration table HTML.
+     * <p>Generate the webapps configuration table HTML.
      * @return the HTML string
      */
     public String getForm2() {
@@ -345,7 +345,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Whether plugins are enabled.
+     * <p>Whether plugins are enabled.
      * @return true if plugins are enabled for this router
      */
     public boolean showPlugins() {
@@ -353,7 +353,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Generate the plugins configuration table HTML.
+     * <p>Generate the plugins configuration table HTML.
      * @return the HTML string
      */
     public String getForm3() {
@@ -443,7 +443,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Misnamed, renders a single line in a table for a single client/webapp/plugin.
+     * <p>Misnamed, renders a single line in a table for a single client/webapp/plugin.
      *
      * @param buf the builder the table row is appended to
      * @param index the client's config index, used to name its form fields
@@ -521,7 +521,7 @@ public class ConfigClientsHelper extends HelperBase {
     }
 
     /**
-     * Like in {@link DataHelper} but doesn't convert null to ""
+     * <p>Like in {@link DataHelper} but doesn't convert null to ""
      * There's a lot worse things a plugin could do but...
      *
      * @param props the properties to retrieve from

@@ -9,7 +9,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Tests for the Escapes utility. The differential tests keep verbatim copies
+ * <p>Tests for the Escapes utility. The differential tests keep verbatim copies
  * of the pre-consolidation implementations (DataHelper.escapeHTML,
  * QRServlet.escapeXml, I2PSnarkServlet.escapeJSString) and require the new
  * primitives to produce byte-identical output over an adversarial corpus and
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class EscapesTest {
 
     /**
-     * Reference copy of the old DataHelper.escapeHTML: five sequential
+     * <p>Reference copy of the old DataHelper.escapeHTML: five sequential
      * String.replace calls, ampersand first, no backtick.
      *
      * @param unescaped the unescaped string, may be null
@@ -39,7 +39,7 @@ public class EscapesTest {
     }
 
     /**
-     * Reference copy of the old QRServlet.escapeXml: single-pass switch over
+     * <p>Reference copy of the old QRServlet.escapeXml: single-pass switch over
      * the five XML metacharacters.
      *
      * @param s the text to escape
@@ -66,7 +66,7 @@ public class EscapesTest {
     }
 
     /**
-     * Reference copy of the old I2PSnarkServlet.escapeJSString: sequential
+     * <p>Reference copy of the old I2PSnarkServlet.escapeJSString: sequential
      * replaces, backslash first, no null check, C0 controls and U+2028/29
      * passed through raw.
      *
@@ -85,7 +85,7 @@ public class EscapesTest {
     }
 
     /**
-     * Corpus of adversarial and ordinary inputs: markup payloads, already
+     * <p>Corpus of adversarial and ordinary inputs: markup payloads, already
      * escaped entities, backslashes and escape-sequence lookalikes, line
      * terminators, controls, non-ASCII text, and clean strings.
      *
@@ -124,7 +124,7 @@ public class EscapesTest {
     }
 
     /**
-     * Seeded pseudo-random strings over an alphabet dense in escapable
+     * <p>Seeded pseudo-random strings over an alphabet dense in escapable
      * characters, plus a sparse pass mixing in ordinary text.
      *
      * @return randomly generated strings for the differential tests
@@ -145,7 +145,7 @@ public class EscapesTest {
     }
 
     /**
-     * Every corpus and random string, plus null.
+     * <p>Every corpus and random string, plus null.
      *
      * @return the full input set for the differential loops
      */
@@ -157,7 +157,7 @@ public class EscapesTest {
     }
 
     /**
-     * html() must equal the old sequential chain on every corpus or random
+     * <p>html() must equal the old sequential chain on every corpus or random
      * input, except where the input contains a backtick (pinned separately).
      */
     @Test
@@ -172,7 +172,7 @@ public class EscapesTest {
     }
 
     /**
-     * xml() must equal the old single-pass escaper on every non-null input;
+     * <p>xml() must equal the old single-pass escaper on every non-null input;
      * the old one was not null-safe, null is covered by testNull.
      */
     @Test
@@ -187,7 +187,7 @@ public class EscapesTest {
     }
 
     /**
-     * jsString() must equal the old chain except for the documented additions:
+     * <p>jsString() must equal the old chain except for the documented additions:
      * U+2028/29, vertical tab, form feed and the remaining C0 controls, which
      * the old code passed through raw. The old one was not null-safe, null is
      * covered by testNull.
@@ -204,7 +204,7 @@ public class EscapesTest {
     }
 
     /**
-     * True when a string contains a character that jsString() escapes but the
+     * <p>True when a string contains a character that jsString() escapes but the
      * old implementation did not, i.e. the differential test must skip it.
      *
      * @param s the string to classify
@@ -222,7 +222,7 @@ public class EscapesTest {
     }
 
     /**
-     * All three primitives return null for null input.
+     * <p>All three primitives return null for null input.
      */
     @Test
     public void testNull() {
@@ -232,7 +232,7 @@ public class EscapesTest {
     }
 
     /**
-     * A string with nothing to escape must come back as the same instance,
+     * <p>A string with nothing to escape must come back as the same instance,
      * including the empty string.
      */
     @Test
@@ -248,7 +248,7 @@ public class EscapesTest {
     }
 
     /**
-     * html() encodes the five metacharacters with the historical entities, and
+     * <p>html() encodes the five metacharacters with the historical entities, and
      * encodes an ampersand first so existing entities are encoded rather than
      * re-expanded.
      */
@@ -260,7 +260,7 @@ public class EscapesTest {
     }
 
     /**
-     * html() encodes the backtick, the documented change from the old chain,
+     * <p>html() encodes the backtick, the documented change from the old chain,
      * which left it bare.
      */
     @Test
@@ -271,7 +271,7 @@ public class EscapesTest {
     }
 
     /**
-     * xml() encodes the five XML metacharacters and leaves the backtick bare.
+     * <p>xml() encodes the five XML metacharacters and leaves the backtick bare.
      */
     @Test
     public void testXmlEntities() {
@@ -280,7 +280,7 @@ public class EscapesTest {
     }
 
     /**
-     * jsString() emits the historical short and hex escapes, never re-escapes
+     * <p>jsString() emits the historical short and hex escapes, never re-escapes
      * the sequences it inserts, and passes non-ASCII text through unchanged.
      */
     @Test
@@ -294,7 +294,7 @@ public class EscapesTest {
     }
 
     /**
-     * Bug fix: U+2028, U+2029, vertical tab and form feed terminate a JS
+     * <p>Bug fix: U+2028, U+2029, vertical tab and form feed terminate a JS
      * string literal line and are now escaped instead of emitted raw.
      */
     @Test
@@ -304,7 +304,7 @@ public class EscapesTest {
     }
 
     /**
-     * Bug fix: the remaining C0 controls are hex-escaped; a NUL before a
+     * <p>Bug fix: the remaining C0 controls are hex-escaped; a NUL before a
      * digit must not read as a different escape sequence.
      */
     @Test
@@ -315,7 +315,7 @@ public class EscapesTest {
     }
 
     /**
-     * Decode an Escapes.jsString() result the way a JavaScript string literal
+     * <p>Decode an Escapes.jsString() result the way a JavaScript string literal
      * would be parsed: short escapes, two-digit hex escapes and four-digit
      * unicode escapes back to characters. A malformed or truncated escape
      * fails the test rather than decoding to something wrong.
@@ -362,7 +362,7 @@ public class EscapesTest {
     }
 
     /**
-     * Security properties of the output: no markup metacharacter survives
+     * <p>Security properties of the output: no markup metacharacter survives
      * bare in html/xml, no string terminator or metacharacter survives bare
      * in jsString, and every escaped output decodes back to its input.
      */

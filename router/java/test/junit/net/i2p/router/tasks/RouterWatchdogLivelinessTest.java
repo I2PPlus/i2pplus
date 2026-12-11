@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * The watchdog's "a job has been running too long" decision.
+ * <p>The watchdog's "a job has been running too long" decision.
  *
  * <p>This reading is not cosmetic: a false hit writes a CRIT line, dumps every
  * thread in the router, and after enough consecutive hits with the wrapper
@@ -18,10 +18,10 @@ import org.junit.Test;
  */
 public class RouterWatchdogLivelinessTest {
 
-    /** The watchdog's own limit. */
+    /** <p>The watchdog's own limit. */
     private static final long LIMIT = 60 * 1000L;
 
-    /** Nothing in flight is never a hang, whatever the clock says. */
+    /** <p>Nothing in flight is never a hang, whatever the clock says. */
     @Test
     public void idleQueueIsNeverAHang() {
         assertEquals(-1, RouterWatchdog.runningTooLong(-1, 1_000_000L, LIMIT));
@@ -31,7 +31,7 @@ public class RouterWatchdogLivelinessTest {
         assertEquals(-1, RouterWatchdog.runningTooLong(-5, 1_000_000L, LIMIT));
     }
 
-    /** A job inside the budget is healthy, at the boundary and below it. */
+    /** <p>A job inside the budget is healthy, at the boundary and below it. */
     @Test
     public void jobWithinBudgetIsHealthy() {
         long now = 1_000_000L;
@@ -40,7 +40,7 @@ public class RouterWatchdogLivelinessTest {
         assertEquals(-1, RouterWatchdog.runningTooLong(now - LIMIT, now, LIMIT));
     }
 
-    /** Past the budget, the figure reported is how long the job has been running. */
+    /** <p>Past the budget, the figure reported is how long the job has been running. */
     @Test
     public void jobPastBudgetReportsItsRuntime() {
         long now = 1_000_000L;

@@ -15,7 +15,7 @@ import net.i2p.util.InternalServerSocket;
 import net.i2p.util.PortMapper;
 
 /**
- * Renders the port mapper debug tab as a single consolidated table: the services
+ * <p>Renders the port mapper debug tab as a single consolidated table: the services
  * registered with the port mapper plus the in-JVM internal server sockets,
  * with a column flagging which ports are internal. Replaces the two separate
  * tables the page used to render, whose port-only socket list mapped numbers
@@ -26,21 +26,21 @@ import net.i2p.util.PortMapper;
 public class ListeningSocketsHelper {
 
     /**
-     * Static helpers only, no instances.
+     * <p>Static helpers only, no instances.
      */
     private ListeningSocketsHelper() {}
 
-    /** Label for a stream running inside this JVM */
+    /** <p>Label for a stream running inside this JVM */
     private static final String IN_JVM = "in-JVM";
-    /** Label for a stream that gives no name */
+    /** <p>Label for a stream that gives no name */
     private static final String UNLABELLED = "internal";
 
-    /** Row order for the table: port (column 2) ascending, then service label (column 0). */
+    /** <p>Row order for the table: port (column 2) ascending, then service label (column 0). */
     private static final Comparator<String[]> ROW_ORDER =
         Comparator.comparingInt((String[] r) -> Integer.parseInt(r[2])).thenComparing(r -> r[0]);
 
     /**
-     * Build the table rows, sorted by port ascending, then service. Services
+     * <p>Build the table rows, sorted by port ascending, then service. Services
      * whose port is also a claimed internal socket are flagged. Internal
      * sockets not covered by any service get their own row, labelled from the
      * socket or falling back to "internal".
@@ -73,7 +73,7 @@ public class ListeningSocketsHelper {
     }
 
     /**
-     * Render the consolidated table, followed by the registered eepsites as a
+     * <p>Render the consolidated table, followed by the registered eepsites as a
      * separator block as the port mapper always showed them.
      *
      * @param pm the router's port mapper, may be a dummy but not null

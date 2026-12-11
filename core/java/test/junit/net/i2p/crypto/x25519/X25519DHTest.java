@@ -35,7 +35,7 @@ public class X25519DHTest {
     }
 
     /**
-     * RFC 7748 Section 6.1, Alice-Bob test vector 1.
+     * <p>RFC 7748 Section 6.1, Alice-Bob test vector 1.
      */
     @Test
     public void testRFC7748Vector1() {
@@ -47,7 +47,7 @@ public class X25519DHTest {
     }
 
     /**
-     * RFC 7748 Section 6.1, Alice-Bob test vector 2.
+     * <p>RFC 7748 Section 6.1, Alice-Bob test vector 2.
      * Public key has high bit set; must be masked.
      */
     @Test
@@ -61,7 +61,7 @@ public class X25519DHTest {
     }
 
     /**
-     * RFC 7748 Section 6.1, single iteration base point test.
+     * <p>RFC 7748 Section 6.1, single iteration base point test.
      */
     @Test
     public void testRFC7748SingleIteration() {
@@ -79,7 +79,7 @@ public class X25519DHTest {
     }
 
     /**
-     * RFC 7748 Section 6.1, 1000 iteration test.
+     * <p>RFC 7748 Section 6.1, 1000 iteration test.
      */
     @Test
     public void testRFC7748ThousandIterations() {
@@ -207,7 +207,7 @@ public class X25519DHTest {
     }
 
     /**
-     * A low-order public key is rejected even with bit 255 clear, which is the
+     * <p>A low-order public key is rejected even with bit 255 clear, which is the
      * form a peer can send it in: the transports check only that bit before the
      * Diffie-Hellman runs, so the rejection has to come out of the DH itself.
      * Zero, one and p-1 all give an all-zero shared secret.

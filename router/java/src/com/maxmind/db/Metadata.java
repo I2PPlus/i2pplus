@@ -5,45 +5,45 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Metadata for MaxMind database files.
+ * <p>Metadata for MaxMind database files.
  * Contains information about database format, version, build epoch, type, languages,
  * and various structural information about the database.
  */
 public final class Metadata {
-    /** Major version of the database's binary format. */
+    /** <p>Major version of the database's binary format. */
     private final int binaryFormatMajorVersion;
-    /** Minor version of the database's binary format. */
+    /** <p>Minor version of the database's binary format. */
     private final int binaryFormatMinorVersion;
 
-    /** When the database was built, seconds since 1970. */
+    /** <p>When the database was built, seconds since 1970. */
     private final long buildEpoch;
 
-    /** The type name of the database. */
+    /** <p>The type name of the database. */
     private final String databaseType;
 
-    /** The database descriptions, by language. */
+    /** <p>The database descriptions, by language. */
     private final Map<String, String> description;
 
-    /** The IP version the database holds, 4 or 6. */
+    /** <p>The IP version the database holds, 4 or 6. */
     private final int ipVersion;
 
-    /** The languages the descriptions are in. */
+    /** <p>The languages the descriptions are in. */
     private final List<String> languages;
 
-    /** Bytes stored in one search tree node. */
+    /** <p>Bytes stored in one search tree node. */
     private final int nodeByteSize;
 
-    /** Nodes in the search tree. */
+    /** <p>Nodes in the search tree. */
     private final int nodeCount;
 
-    /** Bits in one search tree record. */
+    /** <p>Bits in one search tree record. */
     private final int recordSize;
 
-    /** Bytes of the search tree in the file. */
+    /** <p>Bytes of the search tree in the file. */
     private final int searchTreeSize;
 
     /**
-     * Create Metadata from decoded map
+     * <p>Create Metadata from decoded map
      * @param metadata the decoded metadata map keyed by field name, for example "build_epoch"
      */
     @SuppressWarnings("unchecked")
@@ -64,7 +64,7 @@ public final class Metadata {
     }
 
     /**
-     * Reads an integer field of the metadata map.
+     * <p>Reads an integer field of the metadata map.
      *
      * @param m the metadata map
      * @param key the field name
@@ -79,7 +79,7 @@ public final class Metadata {
     }
 
     /**
-     * Reads a long field of the metadata map.
+     * <p>Reads a long field of the metadata map.
      *
      * @param m the metadata map
      * @param key the field name
@@ -94,7 +94,7 @@ public final class Metadata {
     }
 
     /**
-     * Reads a string field of the metadata map.
+     * <p>Reads a string field of the metadata map.
      *
      * @param m the metadata map
      * @param key the field name
@@ -106,7 +106,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the major version of the database's binary format.
+     * <p>Gets the major version of the database's binary format.
      *
      * @return the major version number for the database's binary format.
      */
@@ -115,7 +115,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the minor version of the database's binary format.
+     * <p>Gets the minor version of the database's binary format.
      *
      * @return the minor version number for the database's binary format.
      */
@@ -124,7 +124,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the date the database was built.
+     * <p>Gets the date the database was built.
      *
      * @return the date of the database build.
      */
@@ -133,7 +133,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the structure of the data records associated with an IP address.
+     * <p>Gets the structure of the data records associated with an IP address.
      * The actual definition of these structures is left up to the database creator.
      *
      * @return a string that indicates the structure of each data record
@@ -143,7 +143,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the database description in each supported language.
+     * <p>Gets the database description in each supported language.
      *
      * @return map from language code to description in that language.
      */
@@ -152,7 +152,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the IP version the database holds address data for.
+     * <p>Gets the IP version the database holds address data for.
      *
      * @return whether the database contains IPv4 or IPv6 address data. The only
      *         possible values are 4 and 6.
@@ -162,7 +162,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the languages the database carries localized names in.
+     * <p>Gets the languages the database carries localized names in.
      *
      * @return list of languages supported by the database.
      */
@@ -171,7 +171,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the size in bytes of one search tree node.
+     * <p>Gets the size in bytes of one search tree node.
      *
      * @return the size in bytes of a single search tree node
      */
@@ -180,7 +180,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the number of nodes in the search tree.
+     * <p>Gets the number of nodes in the search tree.
      *
      * @return the number of nodes in the search tree.
      */
@@ -189,7 +189,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the number of bits in one search tree record.
+     * <p>Gets the number of bits in one search tree record.
      * Note that each node consists of two records.
      *
      * @return the number of bits in a record in the search tree. Note that each
@@ -200,7 +200,7 @@ public final class Metadata {
     }
 
     /**
-     * Gets the total size in bytes of the search tree.
+     * <p>Gets the total size in bytes of the search tree.
      *
      * @return the size in bytes of the whole search tree
      */
@@ -209,7 +209,7 @@ public final class Metadata {
     }
 
     /**
-     * Return a description of the database metadata, for diagnostics.
+     * <p>Return a description of the database metadata, for diagnostics.
      */
     @Override
     public String toString() {

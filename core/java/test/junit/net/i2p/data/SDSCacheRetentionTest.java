@@ -11,7 +11,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * The SDS cache table is bounded by the size the cache was built for, not by the
+ * <p>The SDS cache table is bounded by the size the cache was built for, not by the
  * number of distinct keys the router has parsed. Every Hash, PublicKey and
  * SigningPublicKey read off the wire is looked up here, so a table that only
  * ever grows turns a stream of new keys into heap that is never given back.
@@ -20,11 +20,11 @@ import org.junit.Test;
  */
 public class SDSCacheRetentionTest {
 
-    /** Holds no state; each case builds its own cache. */
+    /** <p>Holds no state; each case builds its own cache. */
     public SDSCacheRetentionTest() {}
 
     /**
-     * A stream of distinct keys whose values are held nowhere else stops at the
+     * <p>A stream of distinct keys whose values are held nowhere else stops at the
      * ceiling instead of doubling the table for every key that arrives.
      */
     @Test
@@ -40,7 +40,7 @@ public class SDSCacheRetentionTest {
     }
 
     /**
-     * With every value held strongly, the table stops at twice the size the
+     * <p>With every value held strongly, the table stops at twice the size the
      * cache was built for and never exceeds half occupancy, which is what keeps
      * the probes short.
      */
@@ -59,7 +59,7 @@ public class SDSCacheRetentionTest {
     }
 
     /**
-     * A second put for a key that is already in the table replaces the value in
+     * <p>A second put for a key that is already in the table replaces the value in
      * place rather than taking another slot.
      */
     @Test

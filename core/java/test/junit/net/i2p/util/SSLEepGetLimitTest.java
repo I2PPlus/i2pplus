@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Tests that the SSLEepGet constructors carry the response-size ceiling down to
+ * <p>Tests that the SSLEepGet constructors carry the response-size ceiling down to
  * the fetch. The plain-HTTP path has enforced that ceiling for years; the HTTPS
  * path had no way to ask for one, so an oversized or gzip-bombed reseed response
  * was buffered in full before its signature was ever checked.
@@ -18,11 +18,11 @@ import net.i2p.I2PAppContext;
  */
 public class SSLEepGetLimitTest {
 
-    /** A fetch that can report the ceiling it was built with. */
+    /** <p>A fetch that can report the ceiling it was built with. */
     private static final class Probe extends SSLEepGet {
 
         /**
-         * Build a direct fetch.
+         * <p>Build a direct fetch.
          *
          * @param ctx context for the fetch, source of its clock and stat registry
          * @param outputFile the file to write the body to
@@ -34,7 +34,7 @@ public class SSLEepGetLimitTest {
         }
 
         /**
-         * Build a proxied fetch.
+         * <p>Build a proxied fetch.
          *
          * @param ctx context for the fetch, source of its clock and stat registry
          * @param type the proxy scheme, NONE for a direct connection
@@ -50,7 +50,7 @@ public class SSLEepGetLimitTest {
         }
 
         /**
-         * Build a fetch with the older constructor, which asks for no ceiling.
+         * <p>Build a fetch with the older constructor, which asks for no ceiling.
          *
          * @param ctx context for the fetch, source of its clock and stat registry
          * @param outputFile the file to write the body to
@@ -61,7 +61,7 @@ public class SSLEepGetLimitTest {
         }
 
         /**
-         * The ceiling the read loop enforces.
+         * <p>The ceiling the read loop enforces.
          *
          * @return the limit in bytes, -1 for unlimited
          */
@@ -70,10 +70,10 @@ public class SSLEepGetLimitTest {
         }
     }
 
-    /** Context with no configuration; the fetch is never run. */
+    /** <p>Context with no configuration; the fetch is never run. */
     private static final I2PAppContext CTX = new I2PAppContext();
 
-    /** A URL that is never contacted, only parsed. */
+    /** <p>A URL that is never contacted, only parsed. */
     private static final String URL = "https://reseed.example.invalid/reseed.su3";
 
     @Test
@@ -88,7 +88,7 @@ public class SSLEepGetLimitTest {
     }
 
     /**
-     * The pre-existing constructors keep asking for no ceiling, so nothing that
+     * <p>The pre-existing constructors keep asking for no ceiling, so nothing that
      * relied on an unbounded download changes behaviour.
      */
     @Test
@@ -97,7 +97,7 @@ public class SSLEepGetLimitTest {
     }
 
     /**
-     * The ceiling is enforced chunk by chunk as the body arrives, not only when the
+     * <p>The ceiling is enforced chunk by chunk as the body arrives, not only when the
      * fetch ends, so a gzip bomb is stopped before it is written out. A chunk that
      * lands exactly on the ceiling is accepted, one byte past it is not, and the
      * message names both numbers.
@@ -117,7 +117,7 @@ public class SSLEepGetLimitTest {
     }
 
     /**
-     * No ceiling means no limit, so nothing is refused however large the total.
+     * <p>No ceiling means no limit, so nothing is refused however large the total.
      *
      * @throws Exception not expected; an unlimited fetch refuses nothing
      */
@@ -127,7 +127,7 @@ public class SSLEepGetLimitTest {
     }
 
     /**
-     * A total past 2 GB must stay a long comparison - an int sum would overflow and
+     * <p>A total past 2 GB must stay a long comparison - an int sum would overflow and
      * read as under the ceiling.
      */
     @Test

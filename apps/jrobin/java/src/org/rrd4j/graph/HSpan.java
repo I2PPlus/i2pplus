@@ -3,17 +3,18 @@ package org.rrd4j.graph;
 import java.awt.Paint;
 
 /**
+ * <p>
  * Represents a horizontal span in RRD graphs. Draws a colored rectangular region spanning a range
  * of values on the y-axis.
  */
 class HSpan extends Span {
-    /** Value at which the span begins. */
+    /** <p>Value at which the span begins. */
     final double start;
-    /** Value at which the span ends. */
+    /** <p>Value at which the span ends. */
     final double end;
 
     /**
-     * Create a span covering the given value range.
+     * <p>Create a span covering the given value range.
      *
      * @param start value at which the span begins
      * @param end value at which the span ends, which must be greater than start
@@ -27,7 +28,7 @@ class HSpan extends Span {
         assert (start < end);
     }
     /**
-     * Returns true when the value lies between the bounds, inclusive.
+     * <p>Returns true when the value lies between the bounds, inclusive.
      *
      * @param v the value to test
      * @param min the lower bound
@@ -39,7 +40,7 @@ class HSpan extends Span {
     }
 
     /**
-     * Control legend visibility based on current axis range.
+     * <p>Control legend visibility based on current axis range.
      *
      * @param min the lower bound of the visible y-axis range
      * @param max the upper bound of the visible y-axis range

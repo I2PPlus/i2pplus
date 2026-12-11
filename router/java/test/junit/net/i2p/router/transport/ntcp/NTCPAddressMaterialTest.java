@@ -11,7 +11,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * Pins what an NTCP address has to carry before it is chosen.
+ * <p>Pins what an NTCP address has to carry before it is chosen.
  *
  * <p>Address selection accepted any NTCP2 address that merely had an s and an i
  * option, and the handshake material was not decoded until the connection object was
@@ -26,24 +26,24 @@ import org.junit.Test;
 public class NTCPAddressMaterialTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public NTCPAddressMaterialTest() {}
 
     /**
-     * A static key of the right length, with no bit set that the handshake reserves.
+     * <p>A static key of the right length, with no bit set that the handshake reserves.
      */
     private static final byte[] GOOD_KEY = key((byte) 0x11, false);
 
     /**
-     * A static IV of the right length and not zero.
+     * <p>A static IV of the right length and not zero.
      */
     private static final byte[] GOOD_IV = iv((byte) 0x22);
 
     /**
-     * A key of the right length.
+     * <p>A key of the right length.
      *
      * @param fill the byte to fill it with
      * @param pqMarker whether to set the high bit of the last byte, which is the PQ
@@ -60,7 +60,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * An IV of the right length.
+     * <p>An IV of the right length.
      *
      * @param fill the byte to fill it with
      * @return a 16-byte IV that is not all zeros
@@ -72,7 +72,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * An NTCP2 address with the given handshake options.
+     * <p>An NTCP2 address with the given handshake options.
      *
      * @param v the version option, null to leave it out
      * @param i the static IV option, null to leave it out
@@ -90,7 +90,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * The version selection would choose for one address.
+     * <p>The version selection would choose for one address.
      *
      * @param v the version option
      * @param i the static IV option
@@ -102,7 +102,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * An address with usable handshake material is NTCP2.
+     * <p>An address with usable handshake material is NTCP2.
      */
     @Test
     public void testAValidAddressIsAccepted() {
@@ -110,7 +110,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * The defect: an IV that cannot be used was still an address, and the connection
+     * <p>The defect: an IV that cannot be used was still an address, and the connection
      * built from it failed.
      */
     @Test
@@ -123,7 +123,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * The same for the static key: wrong length, all zeros, or the PQ marker bit set
+     * <p>The same for the static key: wrong length, all zeros, or the PQ marker bit set
      * in a published key.
      */
     @Test
@@ -138,7 +138,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * The point of checking during selection: the peer's second address is tried
+     * <p>The point of checking during selection: the peer's second address is tried
      * instead of the corrupt first one. This is the loop getTargetAddress() runs -
      * the first address with a usable version is the one it returns.
      */
@@ -158,7 +158,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * A post-quantum version needs usable material as well - the version option is
+     * <p>A post-quantum version needs usable material as well - the version option is
      * not a promise that the key is there.
      */
     @Test
@@ -185,7 +185,7 @@ public class NTCPAddressMaterialTest {
     }
 
     /**
-     * The two predicates, checked directly: they are the same tests the handshake
+     * <p>The two predicates, checked directly: they are the same tests the handshake
      * applies when it builds the connection.
      */
     @Test

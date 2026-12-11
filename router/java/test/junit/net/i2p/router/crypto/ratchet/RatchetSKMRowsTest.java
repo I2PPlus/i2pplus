@@ -19,7 +19,7 @@ import net.i2p.crypto.EncType;
 import net.i2p.data.PublicKey;
 
 /**
- * Tests the pure row builders and labels of
+ * <p>Tests the pure row builders and labels of
  * {@link RatchetSKM#buildInboundRows},
  * {@link RatchetSKM#buildOutboundRows} and
  * {@link RatchetSKM#buildOutboundSetRows}: peer labels are the base64 key

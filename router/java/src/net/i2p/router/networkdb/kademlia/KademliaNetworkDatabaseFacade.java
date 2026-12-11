@@ -70,46 +70,46 @@ import net.i2p.util.Translate;
 import net.i2p.util.VersionComparator;
 
 /**
- * Kademlia based version of network database.
+ * <p>Kademlia based version of network database.
  * <p>
  * Provides core network database functionality using Kademlia DHT for peer discovery,
  * routing table management, and data storage/lookup operations.
  * Never instantiated directly; see {@link FloodfillNetworkDatabaseFacade}.
  */
 public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacade {
-    /** Pattern.compile. */
+    /** <p>Pattern.compile. */
     private static final Pattern COMMA_SPLIT = Pattern.compile("\\s*,\\s*");
-    /** Class logger. */
+    /** <p>Class logger. */
     protected final Log _log;
-    /** Ban logger. */
+    /** <p>Ban logger. */
     private BanLogger _banLogger;
-    /** Kbucket set. */
+    /** <p>Kbucket set. */
     private KBucketSet<Hash> _kb; // peer hashes sorted into kbuckets, but within kbuckets, unsorted
-    /** Data store. */
+    /** <p>Data store. */
     private DataStore _ds; // hash to DataStructure mapping, persisted when necessary
-    /** Where the data store is pushing the data. */
+    /** <p>Where the data store is pushing the data. */
     private String _dbDir;
-    /** Hash objects that we should search on (to fill up a bucket, not to get data). */
+    /** <p>Hash objects that we should search on (to fill up a bucket, not to get data). */
     private final Set<Hash> _exploreKeys;
-    /** Max peers held awaiting direct-contact verification. @since 0.9.71+. */
+    /** <p>Max peers held awaiting direct-contact verification. @since 0.9.71+. */
     static final int UNVERIFIED_MAX = 1024;
     /**
-     * Drop a pending peer from the verification queue after this long; it is
+     * <p>Drop a pending peer from the verification queue after this long; it is
      * still in the netdb, it just stops being a bucket candidate until it
      * proves itself. @since 0.9.71+.
      */
     static final long UNVERIFIED_MAX_AGE = 2 * 60 * 60 * 1000L;
     /**
-     * Max bucket entries sharing one IP group — eclipse/Sybil resistance,
+     * <p>Max bucket entries sharing one IP group — eclipse/Sybil resistance,
      * mirrors kubo's table.go limits. @since 0.9.71+.
      */
     static final int IP_GROUP_BUCKET_LIMIT = 2;
     /**
-     * Max entries across all buckets sharing one IP group. @since 0.9.71+.
+     * <p>Max entries across all buckets sharing one IP group. @since 0.9.71+.
      */
     static final int IP_GROUP_GLOBAL_LIMIT = 3;
     /**
-     * Peers stored in the netdb but not yet in the routing buckets, awaiting
+     * <p>Peers stored in the netdb but not yet in the routing buckets, awaiting
      * direct-contact evidence before insertion (verify-before-add). Filled by
      * {@link #addContact}, drained by {@link #promoteUnverifiedPeers} and
      * the probe cycle. Capped at {@link #UNVERIFIED_MAX}, entries older than
@@ -118,130 +118,130 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * @since 0.9.71+
      */
     private final Map<Hash, Long> _unverifiedPeers = new ConcurrentHashMap<>(64);
-    /** Initialized flag. */
+    /** <p>Initialized flag. */
     private boolean _initialized;
-    /** Clock independent time of when we started up. */
+    /** <p>Clock independent time of when we started up. */
     private StartExplorersJob _exploreJob;
-    /** When was the last time an exploration found something new? */
+    /** <p>When was the last time an exploration found something new? */
     private long _lastExploreNew;
-    /** _peerSelector. */
+    /** <p>_peerSelector. */
     protected final PeerSelector _peerSelector;
-    /** _context. */
+    /** <p>_context. */
     protected final RouterContext _context;
-    /** Reseed checker. */
+    /** <p>Reseed checker. */
     private final ReseedChecker _reseedChecker;
-    /** Last RI publish time. */
+    /** <p>Last RI publish time. */
     private volatile long _lastRIPublishTime;
-    /** Negative cache. */
+    /** <p>Negative cache. */
     private NegativeLookupCache _negativeCache;
-    /** Network identifier. */
+    /** <p>Network identifier. */
     protected final int _networkID;
-    /** Blind cache. */
+    /** <p>Blind cache. */
     private final BlindCache _blindCache;
-    /** DB ID. */
+    /** <p>DB ID. */
     private final Hash _dbid;
-    /** Expire leases job. */
+    /** <p>Expire leases job. */
     private final Job _elj;
-    /** Expire routers job. */
+    /** <p>Expire routers job. */
     private final Job _erj;
-    /** Property: minimum router version for exploration. */
+    /** <p>Property: minimum router version for exploration. */
     static final String PROP_MIN_ROUTER_VERSION = "router.minVersionAllowed";
-    /** Config property for blocking own-country peers. */
+    /** <p>Config property for blocking own-country peers. */
     public static final String PROP_BLOCK_MY_COUNTRY = "i2np.blockMyCountry";
-    /** Config property for IP country override. */
+    /** <p>Config property for IP country override. */
     public static final String PROP_IP_COUNTRY = "i2np.lastCountry";
-    /** Config property to block countries by IP. */
+    /** <p>Config property to block countries by IP. */
     private static final String PROP_BLOCK_COUNTRIES = "router.blockCountries";
-    /** Default comma-separated list of blocked countries. */
+    /** <p>Default comma-separated list of blocked countries. */
     private static final String DEFAULT_BLOCK_COUNTRIES = "";
-    /** Lowest peer version that may be selected for a KBucket probe. */
+    /** <p>Lowest peer version that may be selected for a KBucket probe. */
     public static final String MIN_ROUTER_VERSION = "0.9.20";
-    /** Lowest peer version whose LeaseSets we will store and serve. */
+    /** <p>Lowest peer version whose LeaseSets we will store and serve. */
     public static final String MIN_VERSION = "0.9.66";
     /**
-     * Introducer slots per transport address. Mirrors UDPAddress.MAX_INTRODUCERS,
+     * <p>Introducer slots per transport address. Mirrors UDPAddress.MAX_INTRODUCERS,
      * which is package-private in the transport package - the same deliberate
      * duplication IntroducerLookupJob already carries.
      */
     static final int MAX_INTRO_SLOTS = 5;
-    /** Introducer relay tag option prefix ("itag0".."itag4"); required in every slot. */
+    /** <p>Introducer relay tag option prefix ("itag0".."itag4"); required in every slot. */
     private static final String PROP_INTRO_TAG_PREFIX = "itag";
-    /** Current minor version identifier for net DB format. */
+    /** <p>Current minor version identifier for net DB format. */
     public static String CURRENT_VERSION = "0.9.67";
-    /** Lock object for netdb access. */
+    /** <p>Lock object for netdb access. */
     private final Object kbInitLock = new Object();
-    /** Counter for lookups. */
+    /** <p>Counter for lookups. */
     private final AtomicInteger knownLeaseSetsCount = new AtomicInteger(0);
 
     /**
-     * Map of Hash to RepublishLeaseSetJob for leases we're already managing.
+     * <p>Map of Hash to RepublishLeaseSetJob for leases we're already managing.
      * Multiple jobs may be queued per destination; new jobs replace old ones.
      */
     private final ConcurrentMap<Hash, Set<RepublishLeaseSetJob>> _publishingLeaseSets =
         new ConcurrentHashMap<>(8);
 
     /**
-     * Queue for batching LeaseSet republishes within a 15-second window.
+     * <p>Queue for batching LeaseSet republishes within a 15-second window.
      * This reduces job queue pressure by consolidating multiple republish jobs into one.
      */
     private final ConcurrentLinkedQueue<Hash> _batchRepublishQueue = new ConcurrentLinkedQueue<>();
 
     /**
-     * Pending set for batch deduplication — a hash is in this set iff it is in the
+     * <p>Pending set for batch deduplication — a hash is in this set iff it is in the
      * batch queue or being processed. Prevents duplicate entries under rapid
      * {@link #publish(LeaseSet)} calls.
      */
     private final Set<Hash> _batchRepublishPending = ConcurrentHashMap.newKeySet(16);
 
-    /** Track last batch processing time to ensure 15-second window. */
+    /** <p>Track last batch processing time to ensure 15-second window. */
     private volatile long _lastBatchProcessTime = 0;
 
-    /** Batched LeaseSet republishing constants. */
+    /** <p>Batched LeaseSet republishing constants. */
     private static final long BATCH_WINDOW_MS = 15 * 1000L;
-    /** Delay in ms between processing batches of netdb entries. */
+    /** <p>Delay in ms between processing batches of netdb entries. */
     private static final long BATCH_PROCESS_DELAY = 5 * 1000L;
-    /** Maximum number of entries per batch. */
+    /** <p>Maximum number of entries per batch. */
     private static final int MAX_BATCH_SIZE = 1024;
 
-    /** Interval between local leaseset refreshes. */
+    /** <p>Interval between local leaseset refreshes. */
     private static final long LOCAL_LEASESET_REFRESH_INTERVAL = 150*1000L;  // 2.5 minutes
 
-    /** Singleton job to refresh client LeaseSets - only one instance exists. */
+    /** <p>Singleton job to refresh client LeaseSets - only one instance exists. */
     private volatile RefreshClientLeaseSetsJob _refreshClientLeaseSetsJob; // NOSONAR S1450: created and queued in startup()
 
     /**
-     * Map of remote destination Hash to last access time for LeaseSets we're using as a client.
+     * <p>Map of remote destination Hash to last access time for LeaseSets we're using as a client.
      * Used to refresh remote LeaseSets we're actively accessing and remove after 150s inactivity.
      */
     private final ConcurrentHashMap<Hash, Long> _clientLeaseSetAccessTime = new ConcurrentHashMap<>(32);
 
     /**
-     * Count of active outbound iterative-search queries per floodfill peer;
+     * <p>Count of active outbound iterative-search queries per floodfill peer;
      * incremented when a query is dispatched, decremented when it completes or fails.
      */
     private final ConcurrentHashMap<Hash, AtomicInteger> _activeFloodfillQueries = new ConcurrentHashMap<>(1024);
 
     /**
-     * Tracks recently-queried floodfill peers across all concurrent searches to
+     * <p>Tracks recently-queried floodfill peers across all concurrent searches to
      * avoid hammering the same floodfill. Entries expire after 60s.
      */
     private final ConcurrentHashMap<Hash, Long> _recentlyQueriedFloodfills = new ConcurrentHashMap<>(1024);
 
     /**
-     * Ceiling on how long a floodfill stays rotated out, in ms. The cooldown in
+     * <p>Ceiling on how long a floodfill stays rotated out, in ms. The cooldown in
      * use is the smaller of this and the search window - see
      * {@link #queryCooldownMs(long)}.
      */
     private static final long RECENTLY_QUERIED_MAX_COOLDOWN = 60*1000L;
 
     /**
-     * Floor on the rotation, in ms, so a Tuner that drives the search window to
+     * <p>Floor on the rotation, in ms, so a Tuner that drives the search window to
      * its minimum cannot switch the load-spreading off entirely.
      */
     private static final long RECENTLY_QUERIED_MIN_COOLDOWN = 1000L;
 
     /**
-     * Pure decision: how long a floodfill stays rotated out after a search asks
+     * <p>Pure decision: how long a floodfill stays rotated out after a search asks
      * it. Bounded by the search window, because the rotation only pays for
      * itself while a search could still be asking that peer - a peer held out
      * for longer than any search can run is held out past the point where the
@@ -267,7 +267,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Keys whose LeaseSet was just rejected by store validation, mapped to when
+     * <p>Keys whose LeaseSet was just rejected by store validation, mapped to when
      * the rejection lapses, in ms since the epoch.
      * <p>A rejected store leaves the NetDb empty, so the next send to that
      * destination re-probes and usually gets the same bad entry back: one live
@@ -280,17 +280,17 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      */
     private final ConcurrentHashMap<Hash, Long> _storeRejectedUntil = new ConcurrentHashMap<>(64);
 
-    /** How long a key stays rejected after a failed store validation, in ms. */
+    /** <p>How long a key stays rejected after a failed store validation, in ms. */
     static final long STORE_REJECT_MS = 30 * 60 * 1000L;
 
-    /** Cap on {@link #_storeRejectedUntil}; the map is swept when it is reached. */
+    /** <p>Cap on {@link #_storeRejectedUntil}; the map is swept when it is reached. */
     private static final int STORE_REJECT_MAX = 512;
 
-    /** Cached set of blocked countries - lazily initialized. */
+    /** <p>Cached set of blocked countries - lazily initialized. */
     private volatile Set<String> _blockedCountries;
 
     /**
-     * The search for the given key is no longer active.
+     * <p>The search for the given key is no longer active.
      * @param key the key whose search is complete
      */
     void searchComplete(Hash key) {
@@ -298,25 +298,25 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * For 15 minutes after startup, don't fail db entries so that if we were
+     * <p>For 15 minutes after startup, don't fail db entries so that if we were
      * offline for a while, we'll have a chance of finding some live peers with the
      * previous references.
      */
     public static long DONT_FAIL_PERIOD = 15*60*1000L;
 
-    /** Don't probe or broadcast data, just respond and search when explicitly needed. */
+    /** <p>Don't probe or broadcast data, just respond and search when explicitly needed. */
     private static final boolean QUIET = false;
 
-    /** Config property for database directory. */
+    /** <p>Config property for database directory. */
     public static final String PROP_DB_DIR = "router.networkDatabase.dbDir";
-    /** Default database directory name. */
+    /** <p>Default database directory name. */
     public static final String DEFAULT_DB_DIR = "netDb";
 
-    /** Reseed if below this. */
+    /** <p>Reseed if below this. */
     static final int MIN_RESEED = ReseedChecker.MINIMUM;
 
     /**
-     * If we have less than this many routers left, don't drop any more,
+     * <p>If we have less than this many routers left, don't drop any more,
      * even if they're failing or doing bad stuff.
      * As of 0.9.4, this equals the min for reseeding, so dropping stops
      * at the point where a reseed is forced.
@@ -324,34 +324,34 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     protected static final int MIN_REMAINING_ROUTERS = MIN_RESEED;
 
     /**
-     * Limits for accepting a dbStore of a router, unless we don't know anyone
+     * <p>Limits for accepting a dbStore of a router, unless we don't know anyone
      * or just started up -- see {@link #validate(RouterInfo)} below.
      */
     private static final long ROUTER_INFO_EXPIRATION = 36*60*60*1000L;
-    /** Minimum RouterInfo expiration time in ms. */
+    /** <p>Minimum RouterInfo expiration time in ms. */
     private static final long ROUTER_INFO_EXPIRATION_MIN = 8*60*60*1000L;
-    /** Short RouterInfo expiration time in ms for non-floodfill. */
+    /** <p>Short RouterInfo expiration time in ms for non-floodfill. */
     private static final long ROUTER_INFO_EXPIRATION_SHORT = 15*60*1000L;
-    /** RouterInfo expiration time in ms for floodfill peers. */
+    /** <p>RouterInfo expiration time in ms for floodfill peers. */
     private static final long ROUTER_INFO_EXPIRATION_FLOODFILL = 16*60*60*1000L;
 
-    /** The context of the cached settings. */
+    /** <p>The context of the cached settings. */
     private static volatile RouterContext _cfgCtx;
-    /** When the cached settings were refreshed. */
+    /** <p>When the cached settings were refreshed. */
     private static volatile long _cfgRefreshed;
-    /** The cached republish threshold. */
+    /** <p>The cached republish threshold. */
     private static volatile long _cachedProactiveRepublishThreshold;
-    /** The cached block-my-country flag. */
+    /** <p>The cached block-my-country flag. */
     private static volatile boolean _cachedBlockMyCountry;
-    /** The cached own country. */
+    /** <p>The cached own country. */
     private static volatile String _cachedMyCountry;
-    /** The cached minimum allowed version. */
+    /** <p>The cached minimum allowed version. */
     private static volatile String _cachedMinVersionAllowed;
-    /** Interval for refreshing the cached settings. */
+    /** <p>Interval for refreshing the cached settings. */
     private static final long CONFIG_REFRESH_MS = 30 * 1000L;
 
     /**
-     * Refresh the cached configuration from properties at most once per
+     * <p>Refresh the cached configuration from properties at most once per
      * CONFIG_REFRESH_MS, or immediately when the context changes.
      * Benign race: duplicate refreshes are idempotent writes.
      *
@@ -368,22 +368,22 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         _cfgCtx = ctx;
         _cfgRefreshed = now;
     }
-    /** RouterInfo expiration time in ms for introduced peers. */
+    /** <p>RouterInfo expiration time in ms for introduced peers. */
     private static final long ROUTER_INFO_EXPIRATION_INTRODUCED = 54*60*1000L;
-    /** Property: adjusted RouterInfo expiration time in ms. */
+    /** <p>Property: adjusted RouterInfo expiration time in ms. */
     static final String PROP_ROUTER_INFO_EXPIRATION_ADJUSTED = "router.expireRouterInfo";
-    /** Property: delay before validating routers in ms. */
+    /** <p>Property: delay before validating routers in ms. */
     static final String PROP_VALIDATE_ROUTERS_AFTER = "router.validateRoutersAfter";
-    /** Delay in ms before starting explore jobs. */
+    /** <p>Delay in ms before starting explore jobs. */
     private static final long EXPLORE_JOB_DELAY = 5*60*1000L;
 
-    /** Don't let leaseSets go too far into the future. */
+    /** <p>Don't let leaseSets go too far into the future. */
     private static final long MAX_LEASE_FUTURE = 15*60*1000L;
-    /** Maximum future time in ms for meta leases. */
+    /** <p>Maximum future time in ms for meta leases. */
     private static final long MAX_META_LEASE_FUTURE = 65535*1000L;
 
     /**
-     * Long enough to give us time to start up, but less than 20m, when we
+     * <p>Long enough to give us time to start up, but less than 20m, when we
      * start accepting tunnels and could be an IBGW. Actually, we need this
      * soon if we are a new router or other routers have forgotten about us,
      * else we can't build IB exploratory tunnels.
@@ -391,22 +391,22 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      */
     protected static final long PUBLISH_JOB_DELAY = 15*1000L;
 
-    /** Maximum number of peers to place in the queue to explore. */
+    /** <p>Maximum number of peers to place in the queue to explore. */
     static final int MAX_EXPLORE_QUEUE = 64;
 
     /**
-     * Kad K — routers kept per distance class. With 256 single-bit leaf
+     * <p>Kad K — routers kept per distance class. With 256 single-bit leaf
      * buckets this caps routing knowledge at 256 x 64 = 16,384 routers.
      * Was 500 in the old implementation, but that was with B ~= -8.
      */
     private static final int BUCKET_SIZE_DEFAULT = 64;
-    /** Property: Kademlia bucket size (K), read once at startup. */
+    /** <p>Property: Kademlia bucket size (K), read once at startup. */
     static final String PROP_BUCKET_SIZE = "router.exploreBucketSize";
-    /** Kademlia top-level split factor (B). */
+    /** <p>Kademlia top-level split factor (B). */
     private static final int KAD_B = 4;
 
     /**
-     * Bucket size (K) from the property, clamped to what KBucketSet accepts.
+     * <p>Bucket size (K) from the property, clamped to what KBucketSet accepts.
      *
      * @param context the router context to read the property from
      * @return the bucket size, at least 5
@@ -415,11 +415,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         return (int) Math.max(5, context.getProperty(PROP_BUCKET_SIZE, (long) BUCKET_SIZE_DEFAULT));
     }
 
-    /** Rate limits for netdb operations. */
+    /** <p>Rate limits for netdb operations. */
     private static final long[] RATES = {RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
     /**
-     * Name of the counter for LeaseSets dropped when their leases expired or a
+     * <p>Name of the counter for LeaseSets dropped when their leases expired or a
      * lookup failed. The LeaseSet half of {@code netDb.dropAfterLookupFailed},
      * which counts the same event for RouterInfos.
      *
@@ -428,7 +428,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     static final String STAT_LEASESET_DROPPED = "netDb.leaseSetDropped";
 
     /**
-     * Initializes the Kademlia-based network database facade.
+     * <p>Initializes the Kademlia-based network database facade.
      *
      * @param context the router context
      * @param dbid the unique identifier for this network database
@@ -515,7 +515,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Checks whether the network database has been fully initialized.
+     * <p>Checks whether the network database has been fully initialized.
      *
      * @return true if the database is initialized and ready for use, false otherwise
      */
@@ -523,7 +523,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     public boolean isInitialized() {return _initialized && _ds != null && _ds.isInitialized();}
 
     /**
-     * Creates a peer selector for the network database. Only applicable for the main database.
+     * <p>Creates a peer selector for the network database. Only applicable for the main database.
      *
      * @return a new PeerSelector instance
      * @throws IllegalStateException if called on a client database
@@ -534,14 +534,14 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Returns the main database's peer selector.
+     * <p>Returns the main database's peer selector.
      *
      * @return the PeerSelector instance, or null if this is a client database
      */
     public PeerSelector getPeerSelector() {return _peerSelector;}
 
     /**
-     * Reseed checker, or null for a client DB.
+     * <p>Reseed checker, or null for a client DB.
      *
      * @return the reseed checker
      */
@@ -552,7 +552,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Returns the blind data cache used by this database.
+     * <p>Returns the blind data cache used by this database.
      * <p>
      * We still always use a single blind cache in the main Db(for now),
      * see issue #421 on i2pgit.org/i2p-hackers/i2p.i2p for details.
@@ -567,32 +567,32 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * KBucketSet for the main DB.
+     * <p>KBucketSet for the main DB.
      * @return the main DB's KBucketSet. Client DBs do not have their own.
      */
     KBucketSet<Hash> getKBuckets() {return _kb;}
     /**
-     * The data store.
+     * <p>The data store.
      *
      * @return the backing store used to look up and store kademlia data
      */
     DataStore getDataStore() {return _ds;}
 
     /**
-     * Time of the last explore run.
+     * <p>Time of the last explore run.
      *
      * @return the last explore new date
      */
     long getLastExploreNewDate() {return _lastExploreNew;}
     /**
-     * Time of the last explore run.
+     * <p>Time of the last explore run.
      *
      * @param when the new date
      */
     void setLastExploreNewDate(long when) {_lastExploreNew = when;}
 
     /**
-     * Keys to explore.
+     * <p>Keys to explore.
      *
      * @return an unmodifiable set, empty until the database is initialized
      */
@@ -602,7 +602,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Remove keys from the exploration set.
+     * <p>Remove keys from the exploration set.
      *
      * @param toRemove keys to remove
      */
@@ -613,7 +613,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Queue keys for exploration.
+     * <p>Queue keys for exploration.
      *
      * @param keys keys to queue
      */
@@ -629,7 +629,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         _context.statManager().addRateData("netDb.exploreKeySet", _exploreKeys.size());
     }
 
-    /** Shut down the NetDB and all its jobs. */
+    /** <p>Shut down the NetDB and all its jobs. */
     @Override
     public synchronized void shutdown() {
         _initialized = false;
@@ -652,7 +652,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Unsupported, do not use.
+     * <p>Unsupported, do not use.
      *
      * @deprecated Not supported, use the standard restart mechanism instead.
      */
@@ -660,7 +660,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     @Override
     public synchronized void restart() {throw new UnsupportedOperationException();}
 
-    /** Rescan the netdb directory for new RouterInfo files. */
+    /** <p>Rescan the netdb directory for new RouterInfo files. */
     @Override
     public synchronized void rescan() {
         if (isInitialized()) {
@@ -673,7 +673,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * For the main DB only.
+     * <p>For the main DB only.
      * Sub DBs are not persisted and must not access this directory.
      *
      * @return null before {@link #startup()} is called; non-null thereafter, even for subdbs.
@@ -681,7 +681,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     String getDbDir() {return _dbDir;}
 
     /**
-     * Check if the database is a client DB.
+     * <p>Check if the database is a client DB.
      *
      * @return true if the database is a client DB, false otherwise
      */
@@ -692,7 +692,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Open the backing store, build the KBuckets, and prime the negative cache
+     * <p>Open the backing store, build the KBuckets, and prime the negative cache
      * and the recurring expiry, refresh, and exploration jobs. Called once by
      * the router at startup.
      *
@@ -748,7 +748,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
 
         if (!QUIET && !isClientDb()) {
             /**
-             * Fill the search queue with random keys in buckets that are too small
+             * <p>Fill the search queue with random keys in buckets that are too small
              * Disabled since {@link net.i2p.kademlia.KBucketImpl#generateRandomKey} is b0rked,
              * and anyway, we want to search for a completely random key,
              * not a random key for a particular kbucket.
@@ -756,7 +756,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             if (_exploreJob == null) {_exploreJob = new StartExplorersJob(_context, this);}
 
             /**
-             * Fire off a group of searches from the explore pool.
+             * <p>Fire off a group of searches from the explore pool.
              * Don't start it right away, so we don't send searches for random keys out our 0-hop exploratory
              * tunnels (generating direct connections to one or more floodfill peers within seconds of startup).
              * We're trying to minimize the ff connections to lessen the load on the floodfills, and in any case,
@@ -771,11 +771,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         // PublishLocalRouterInfoJob is now started from Router.setNetDbReady()
     }
 
-    /** Unused, see override. */
+    /** <p>Unused, see override. */
     protected void createHandlers() {}
 
     /**
-     * The routers closest to that key in response to a remote lookup.
+     * <p>The routers closest to that key in response to a remote lookup.
      * Only used by ../HDLMJ
      * Set MAY INCLUDE our own router - add to peersToIgnore if you don't want.
      *
@@ -789,7 +789,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Check if a floodfill peer is still rotated out of a selection because a
+     * <p>Check if a floodfill peer is still rotated out of a selection because a
      * search asked it recently.
      *
      * @param peer the floodfill peer
@@ -807,7 +807,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * When a peer stops being "recently queried", so that a caller can rank
+     * <p>When a peer stops being "recently queried", so that a caller can rank
      * rotated-out peers by how long ago it last asked them instead of treating
      * every one of them as equally off-limits.
      *
@@ -822,7 +822,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Mark a floodfill peer as recently queried. Other searches will avoid
+     * <p>Mark a floodfill peer as recently queried. Other searches will avoid
      * this peer for the cooldown period.
      *
      * @param peer the floodfill peer
@@ -833,13 +833,13 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Max concurrent outbound IterativeSearch queries per floodfill peer.
+     * <p>Max concurrent outbound IterativeSearch queries per floodfill peer.
      * Above this we'll pick a different floodfill to distribute load.
      */
     private static final int MAX_CONCURRENT_PER_FLOODFILL = 5;
 
     /**
-     * Increment the active outbound query count for a floodfill peer.
+     * <p>Increment the active outbound query count for a floodfill peer.
      * Call when sendQuery() dispatches a DatabaseLookupMessage to this peer.
      *
      * @param floodfill the floodfill peer
@@ -856,7 +856,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Decrement the active outbound query count for a floodfill peer.
+     * <p>Decrement the active outbound query count for a floodfill peer.
      * Call when the search for this peer completes, fails, or times out.
      *
      * @param floodfill the floodfill peer
@@ -869,7 +869,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Check if a floodfill peer already has too many active outbound queries
+     * <p>Check if a floodfill peer already has too many active outbound queries
      * from this router. Spreads the load across available floodfills so no
      * single peer is saturated.
      *
@@ -881,7 +881,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         return count != null && count.get() >= MAX_CONCURRENT_PER_FLOODFILL;
     }
 
-    /** Hashes for all known routers. */
+    /** <p>Hashes for all known routers. */
     @Override
     public Set<Hash> getAllRouters() {
         if (isClientDb() || !_initialized) {return Collections.emptySet();}
@@ -893,7 +893,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * This used to return the number of routers that were in both the kbuckets
+     * <p>This used to return the number of routers that were in both the kbuckets
      * AND the data store, which was fine when the kbuckets held everything.
      * But now that is probably not what you want.
      * Just return the count in the data store.
@@ -911,7 +911,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * This is only used by StatisticsManager to publish the count if we are floodfill.
+     * <p>This is only used by StatisticsManager to publish the count if we are floodfill.
      * So to hide a clue that a popular eepsite is hosted on a floodfill router,
      * only count leasesets that are "received as published", as of 0.7.14.
      * @return the known lease sets
@@ -922,7 +922,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Size of the KBucketSet. The KBucketSet contains RIs only.
+     * <p>Size of the KBucketSet. The KBucketSet contains RIs only.
      *
      * @return the number of RIs in the KBucketSet, or 0 before it is built
      */
@@ -931,7 +931,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * BlindData for the given key.
+     * <p>BlindData for the given key.
      *
      * @param spk unblinded key
      * @return BlindData or null
@@ -942,7 +942,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * BlindData to put in the cache.
+     * <p>BlindData to put in the cache.
      *
      * @param bd new BlindData to put in the cache
      */
@@ -953,7 +953,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * All cached BlindData.
+     * <p>All cached BlindData.
      *
      * @return every BlindData held in the blind cache
      */
@@ -963,7 +963,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * For console ConfigKeyringHelper.
+     * <p>For console ConfigKeyringHelper.
      * @param spk the unblinded public key
      * @return true if removed
      */
@@ -972,7 +972,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         return blindCache().removeBlindData(spk);
     }
 
-    /** Notify the netDB that the routing key changed at midnight UTC. */
+    /** <p>Notify the netDB that the routing key changed at midnight UTC. */
     @Override
     public void routingKeyChanged() {
         blindCache().rollover();
@@ -980,7 +980,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Validated entry stored locally.
+     * <p>Validated entry stored locally.
      *
      * @return RouterInfo, LeaseSet, or null, validated
      */
@@ -1007,7 +1007,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Not for use without validation.
+     * <p>Not for use without validation.
      *
      * @return RouterInfo, LeaseSet, or null, NOT validated
      */
@@ -1018,7 +1018,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Look up a LeaseSet, locally first.
+     * <p>Look up a LeaseSet, locally first.
      * <p>Searches remotely if the LeaseSet is not held locally, is not
      * negative-cached, and is not a local destination this router hosts.
      *
@@ -1033,7 +1033,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Lookup using the client's tunnels
+     * <p>Lookup using the client's tunnels
      * Use {@link #lookupDestination} if you don't need the LS or don't need it validated.
      * <p>A negative-cached key is not searched again: the failure job is run
      * instead. A client sub-NetDb local miss for a destination this router
@@ -1081,7 +1081,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Why a LeaseSet lookup for this key would end without searching the
+     * <p>Why a LeaseSet lookup for this key would end without searching the
      * network, as one of the {@code LOOKUP_*} codes in
      * {@link net.i2p.router.NetworkDatabaseFacade}, or
      * {@code LOOKUP_SEARCH_STARTED} when a search would run.
@@ -1116,7 +1116,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * The fast-fail decision, with the gates already read, so
+     * <p>The fast-fail decision, with the gates already read, so
      * {@link #lookupLeaseSet(Hash, Job, Job, long, Hash)} and
      * {@link #leaseSetLookupFastFail(Hash)} cannot drift apart.
      *
@@ -1136,7 +1136,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether a client sub-NetDb local miss for a destination this router
+     * <p>Whether a client sub-NetDb local miss for a destination this router
      * hosts must fail immediately instead of starting a network search.
      * Locally-published LeaseSets live in the main NetDb (mirrored on publish);
      * querying floodfills for our own key is always wasted work and the client
@@ -1152,7 +1152,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether a client sub-NetDb local miss should be re-checked in the
+     * <p>Whether a client sub-NetDb local miss should be re-checked in the
      * main NetDb. Only for destinations we host; remote keys must stay
      * isolated in the caller's sub-NetDb.
      *
@@ -1167,7 +1167,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether the key is one of our own destinations.
+     * <p>Whether the key is one of our own destinations.
      * <p>Also used by the floodfill facade to decide how widely to store an
      * entry: only a LeaseSet we are authoritative for is worth placing on
      * several floodfills at once.
@@ -1180,7 +1180,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Main (router) NetDb facade, or null if unavailable.
+     * <p>Main (router) NetDb facade, or null if unavailable.
      *
      * @return the main facade, or null
      */
@@ -1191,7 +1191,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Unconditionally lookup using the client's tunnels, with no jobs.
+     * <p>Unconditionally lookup using the client's tunnels, with no jobs.
      * No local lookup and no LeaseSet validation. Use this to refresh a
      * LeaseSet before expiration.
      * <p>The one check that does apply is the negative cache: a
@@ -1211,7 +1211,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Unconditionally lookup using the client's tunnels.
+     * <p>Unconditionally lookup using the client's tunnels.
      * <p>Same negative-cache suppression as the two-argument overload: a
      * negative-cached key is not searched again and the failure job is run
      * instead. Nothing is searched if the router is uninitialized.
@@ -1239,7 +1239,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * LeaseSet stored locally.
+     * <p>LeaseSet stored locally.
      *
      * @return the LeaseSet or null
      */
@@ -1271,7 +1271,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Read a current LeaseSet from this facade's store only.
+     * <p>Read a current LeaseSet from this facade's store only.
      * Returns null if missing, not a LeaseSet, or not current.
      *
      * @param key destination or blinded key
@@ -1287,7 +1287,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Record access to a LeaseSet for refresh tracking.
+     * <p>Record access to a LeaseSet for refresh tracking.
      * Call this when actively using a LeaseSet (tunnel build, outbound message).
      * Tracks all remote destinations, hostname or not, tunnel pool or not -
      * b32/hash-only services (SAM, BOB, anonymous browsing) need refreshing too,
@@ -1316,7 +1316,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Nudge the inbound pool to re-publish our own LeaseSet when a client
+     * <p>Nudge the inbound pool to re-publish our own LeaseSet when a client
      * is actively using it and the earliest lease is inside the proactive
      * window.  No-op without a stored LeaseSet or when the earliest lease
      * still has ample remaining life.
@@ -1342,7 +1342,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         }
     }
 
-    /** Remove a LeaseSet from refresh tracking. Call this after HostChecker completes to avoid unnecessary refreshes. */
+    /** <p>Remove a LeaseSet from refresh tracking. Call this after HostChecker completes to avoid unnecessary refreshes. */
     @Override
     public void removeLeaseSetFromTracking(Hash key) {
         if (key == null) return;
@@ -1350,7 +1350,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Lookup using the client's tunnels
+     * <p>Lookup using the client's tunnels
      * Succeeds even if LS validation and store fails due to unsupported sig type, expired, etc.
      * <p>
      * Note that there are not separate success and fail jobs. Caller must call
@@ -1383,7 +1383,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Destination stored locally, or null.
+     * <p>Destination stored locally, or null.
      *
      * @return the Destination or null
      */
@@ -1401,7 +1401,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether the router advertises the given capability.
+     * <p>Whether the router advertises the given capability.
      *
      * @param ri router whose capability string is examined
      * @param capability one of the Router.CAPABILITY_* characters, e.g. 'G'
@@ -1413,7 +1413,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Look up a RouterInfo, resolving over the network when not cached locally.
+     * <p>Look up a RouterInfo, resolving over the network when not cached locally.
      * <p>
      * Screening (country/capability bans, blocklists) applies only to an
      * entry we actually hold; a screened-out entry fails the callback
@@ -1464,7 +1464,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Look up a RouterInfo by hash, performing a network search if not locally cached.
+     * <p>Look up a RouterInfo by hash, performing a network search if not locally cached.
      * Unlike {@link #lookupRouterInfo} which calls onFailedLookupJob immediately for unknown
      * routers, this method schedules an IterativeSearchJob when the RI is absent from
      * the local netdb. The caller should provide a timeoutMs shorter than the acceptable
@@ -1498,7 +1498,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Start a network search for a RouterInfo we already hold.
+     * <p>Start a network search for a RouterInfo we already hold.
      * <p>Both lookup entry points short-circuit on a local hit —
      * {@link #lookupRouterInfo} returns the entry after running the ban checks,
      * {@link #lookupRouterInfoRemote} returns it immediately — so a router that
@@ -1522,7 +1522,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Should we banlist this router based on country restrictions?
+     * <p>Should we banlist this router based on country restrictions?
      * Checks if:
      * - we are in strict country mode and router is in same country
      * - blockMyCountry is enabled
@@ -1539,7 +1539,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Determine whether the given router should be banlisted due to being an XG router
+     * <p>Determine whether the given router should be banlisted due to being an XG router
      * that is neither reachable nor unreachable and the XG banlist option is enabled.
      *
      * @param ri the router info to evaluate
@@ -1556,7 +1556,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Determine whether the given router should be banlisted for being an
+     * <p>Determine whether the given router should be banlisted for being an
      * unreachable low-tier peer - the LU condition, see
      * {@link Banlist#isLowTierUnreachable(String)} - while the LU ban is
      * enabled.
@@ -1574,7 +1574,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether any single transport address advertises more introducers than the
+     * <p>Whether any single transport address advertises more introducers than the
      * SSU2 spec allows. Every introducer slot carries a relay tag, so a tag at
      * or beyond the cap means the peer wrote more slots than it may. Checked
      * per address, not in total: a dual-stack router may legitimately carry the
@@ -1594,7 +1594,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Determine whether the given router should be banlisted for advertising
+     * <p>Determine whether the given router should be banlisted for advertising
      * more introducers on one transport address than the SSU2 spec allows.
      * Out-of-spec introducer counts are used by scanners to inflate netdb
      * storage and by modified clients to hide behind relay churn.
@@ -1610,7 +1610,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * The ban reason if this RouterInfo fails one of the RouterInfo validation
+     * <p>The ban reason if this RouterInfo fails one of the RouterInfo validation
      * rules - a version above every released version, an impossible publication
      * date, or both the reachable and the unreachable flag at once - or null if
      * it passes. Each rule has its own toggle on /configban. The reason strings
@@ -1629,7 +1629,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * The validation rule a RouterInfo breaks, given which of the three rules
+     * <p>The validation rule a RouterInfo breaks, given which of the three rules
      * are switched on. The self-router check and the toggle reads stay with the
      * caller; this is the pure part, so the rule ordering and the reason
      * strings can be tested without a router context.
@@ -1656,7 +1656,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Determine whether the given router should be banlisted based on
+     * <p>Determine whether the given router should be banlisted based on
      * custom capability patterns configured by the user.
      *
      * @param ri the router info to evaluate
@@ -1669,7 +1669,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether policy bans (country/XG/LU/capability) may be applied to this
+     * <p>Whether policy bans (country/XG/LU/capability) may be applied to this
      * router during resolution. Controlled by {@code router.banlist.banNextHop}:
      * when false, peers we are not directly connected to - transit next-hop
      * candidates and client tunnel endpoints heard from the network - are
@@ -1686,7 +1686,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Handle banning a router that matches custom capability ban patterns,
+     * <p>Handle banning a router that matches custom capability ban patterns,
      * for four hours.
      *
      * @param ri router info to ban, source of the IP:port in the ban log
@@ -1712,7 +1712,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Handle banning a router that advertises more introducers on one address
+     * <p>Handle banning a router that advertises more introducers on one address
      * than the SSU2 spec allows. Same four-hour term the SSU2 handshake ban
      * uses, so a peer is penalised identically however we learn of it.
      *
@@ -1738,7 +1738,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Handle banning a RouterInfo that breaks one of the RouterInfo validation
+     * <p>Handle banning a RouterInfo that breaks one of the RouterInfo validation
      * rules - fabricated version, impossible publication date, or contradictory
      * reachability flags. Same 24-hour term the transport handshakes use for the
      * same rule, so a peer is penalised identically however we learn of it.
@@ -1765,7 +1765,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Remove a RouterInfo from the local netdb.
+     * <p>Remove a RouterInfo from the local netdb.
      * No-op if the key is not present or is not a RouterInfo.
      * Safe to call on any hash — non-RouterInfo entries are left untouched.
      *
@@ -1785,7 +1785,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Remove a router from the NetDb without banning it. Used internally by
+     * <p>Remove a router from the NetDb without banning it. Used internally by
      * the purge sweep and handleBanlistAndRemove.
      *
      * @param key router hash to drop, null is a no-op
@@ -1802,7 +1802,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Trigger a retroactive purge sweep of the NetDb.
+     * <p>Trigger a retroactive purge sweep of the NetDb.
      * Bans and removes all routers matching enabled LU/XG/custom-cap bans.
      * Only call this on config change, not on startup or disable.
      */
@@ -1811,16 +1811,16 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         _context.jobQueue().addJob(new PurgeMatchingRoutersJob());
     }
 
-    /** Job to asynchronously purge all routers from NetDb matching enabled ban rules. */
+    /** <p>Job to asynchronously purge all routers from NetDb matching enabled ban rules. */
     private class PurgeMatchingRoutersJob extends JobImpl {
-        /** To check set. */
+        /** <p>To check set. */
         private final Set<Hash> _toCheck;
-        /** Iterator over peer hashes during search. */
+        /** <p>Iterator over peer hashes during search. */
         private final Iterator<Hash> _iter;
-        /** Purged count. */
+        /** <p>Purged count. */
         private int _purged;
 
-        /** Job to remove stale router entries. */
+        /** <p>Job to remove stale router entries. */
         public PurgeMatchingRoutersJob() {
             super(KademliaNetworkDatabaseFacade.this._context);
             _toCheck = getAllRouters();
@@ -1829,7 +1829,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         }
 
         /**
-         * Job name.
+         * <p>Job name.
          *
          * @return the name shown for this job in the job queue and in logs
          */
@@ -1837,7 +1837,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         public String getName() { return "NetDb capability purge"; }
 
         /**
-         * Purge every RouterInfo whose capabilities no longer qualify.
+         * <p>Purge every RouterInfo whose capabilities no longer qualify.
          */
         @Override
         public void runJob() {
@@ -1875,7 +1875,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether the router is on the permanent blocklist.
+     * <p>Whether the router is on the permanent blocklist.
      *
      * @param key router hash to look for in the Banlist
      * @return true if the Banlist holds the key with no expiry
@@ -1885,7 +1885,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether the router is on the hostile blocklist.
+     * <p>Whether the router is on the hostile blocklist.
      *
      * @param key router hash to look for in the Banlist
      * @return true if the Banlist holds the key as hostile
@@ -1895,7 +1895,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Banlist a router for one hour for one of the policy rules - a peer in our own
+     * <p>Banlist a router for one hour for one of the policy rules - a peer in our own
      * country, the unlimited-bandwidth / no-transit pair, or the low-tier
      * unreachable condition - then drop it from the data store, the routing buckets
      * and the unverified queue.
@@ -1938,7 +1938,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Drop the RouterInfo of a router already on the permanent blocklist;
+     * <p>Drop the RouterInfo of a router already on the permanent blocklist;
      * no new ban entry is written, the existing one stands.
      *
      * @param _ri router info being dropped, not consulted
@@ -1959,7 +1959,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Drop the RouterInfo of a router tagged hostile on the Banlist, without
+     * <p>Drop the RouterInfo of a router tagged hostile on the Banlist, without
      * extending or adding a ban.
      *
      * @param _ri router info being dropped, not consulted
@@ -1981,7 +1981,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * This will return immediately with the result or null.
+     * <p>This will return immediately with the result or null.
      * However, this may still fire off a lookup if the RI is present but expired (and will return null).
      * This may result in deadlocks.
      * For true local only, use {@link #lookupLocallyWithoutValidation}.
@@ -2001,11 +2001,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         return ri;
     }
 
-    /** Delay in ms before publishing. */
+    /** <p>Delay in ms before publishing. */
     private static final long PUBLISH_DELAY = 1000;
 
     /**
-     * Proactive republish threshold from config or default (3 minutes).
+     * <p>Proactive republish threshold from config or default (3 minutes).
      * If a lease is expiring within this threshold, it gets republished immediately.
      * Tunable via {@code i2p.netdb.proactiveRepublishThreshold} (default: 180000).
      * @return the proactive republish threshold
@@ -2016,7 +2016,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Publishes a local LeaseSet to the network: stores it in this facade and,
+     * <p>Publishes a local LeaseSet to the network: stores it in this facade and,
      * for a client facade, also in the main (floodfill) facade, then schedules
      * republishing.  The mirror to the main facade happens whether or not the
      * destination is published to the network - see
@@ -2071,7 +2071,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether a LeaseSet we just published is also stored in the router's main
+     * <p>Whether a LeaseSet we just published is also stored in the router's main
      * NetDb. Only a client sub-NetDb needs the copy - the main facade is already
      * the store - and it is needed whether or not the destination is published to
      * the network: hiding a destination from floodfills does not hide it from the
@@ -2089,7 +2089,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Store the local copy, forcing overwrite; propagate IAE to the caller.
+     * <p>Store the local copy, forcing overwrite; propagate IAE to the caller.
      *
      * @param localLeaseSet the LeaseSet a local client just published
      * @throws IllegalArgumentException if storing it fails validation
@@ -2104,7 +2104,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * A local client whose LS is not published to the network
+     * <p>A local client whose LS is not published to the network
      * ({@code i2cp.dontPublishLeaseSet}, e.g. HTTP proxy) still needs the local
      * copy re-minted while it is active.  Client leases last ~6 min but
      * tunnels rotate on a ~10-min cycle, so without a republish schedule
@@ -2120,7 +2120,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Whether the router is shutting down gracefully.
+     * <p>Whether the router is shutting down gracefully.
      *
      * @return true if a graceful shutdown with defined exit codes is in progress
      */
@@ -2131,7 +2131,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * A locally-published LeaseSet legitimately occupies both the client
+     * <p>A locally-published LeaseSet legitimately occupies both the client
      * facade, where the client pushed it, and the floodfill facade, where the
      * router console and the network look it up.  Storing the copy
      * into the floodfill facade here makes hosted services retrievable
@@ -2164,13 +2164,13 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Grace period, in ms, a locally-published LeaseSet's lease dates may
+     * <p>Grace period, in ms, a locally-published LeaseSet's lease dates may
      * already be past before validateLeaseSetExpiry() rejects it.
      */
     private static final long EXPIRY_GRACE_PERIOD = 90*1000L;
 
     /**
-     * Reject a LeaseSet whose leases are already in the past, allowing
+     * <p>Reject a LeaseSet whose leases are already in the past, allowing
      * {@link #EXPIRY_GRACE_PERIOD} of slack for clock skew.
      *
      * @param leaseSet the locally-published LeaseSet about to be stored
@@ -2190,7 +2190,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Queues the LeaseSet for future republishing. First publications are queued
+     * <p>Queues the LeaseSet for future republishing. First publications are queued
      * immediately; subsequent republishes are batched within a 15-second window
      * to reduce job queue pressure.
      * <p>Proactively starts republishing 3 minutes before lease expiration to ensure
@@ -2242,7 +2242,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Cancel any queued RepublishLeaseSetJob for the given hash.
+     * <p>Cancel any queued RepublishLeaseSetJob for the given hash.
      * This ensures that the next fresh run picks up the latest LeaseSet
      * rather than using one that was stale when the job was queued.
      *
@@ -2268,12 +2268,12 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Job to process batched LeaseSet republishes.
+     * <p>Job to process batched LeaseSet republishes.
      * Drains the batch queue and creates individual republish jobs for each LeaseSet.
      */
     private class BatchRepublishJob extends JobImpl {
         /**
-         * Republishes client lease sets in batches.
+         * <p>Republishes client lease sets in batches.
          *
          * @param ctx the router context
          */
@@ -2282,7 +2282,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         }
 
         /**
-         * Job name.
+         * <p>Job name.
          *
          * @return the name shown for this job in the job queue and in logs
          */
@@ -2290,7 +2290,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         public String getName() { return "Republish LeaseSets (batch)"; }
 
         /**
-         * Drain the batch queue, creating one republish job per LeaseSet.
+         * <p>Drain the batch queue, creating one republish job per LeaseSet.
          */
         @Override
         public void runJob() {
@@ -2331,7 +2331,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Remove a specific job from the tracking set.
+     * <p>Remove a specific job from the tracking set.
      * @param hash the destination hash
      * @param job the job to remove
      */
@@ -2348,7 +2348,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Check if an active republish job exists for the given destination.
+     * <p>Check if an active republish job exists for the given destination.
      *
      * @param hash the destination hash
      * @return true if active
@@ -2359,7 +2359,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Register a new job for tracking. Skips registration if a job is already active.
+     * <p>Register a new job for tracking. Skips registration if a job is already active.
      *
      * @param job the job to register
      * @return true if job was registered, false if one was already active
@@ -2382,7 +2382,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Stops publishing the given LeaseSet.
+     * <p>Stops publishing the given LeaseSet.
      *
      * @param target hash to stop publishing
      */
@@ -2398,7 +2398,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Stores to local db only.
+     * <p>Stores to local db only.
      * Overridden in FNDF to actually send to the floodfills.
      * @throws IllegalArgumentException if the local router info is invalid
      *                                  or if this is a client DB
@@ -2412,11 +2412,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         store(h, localRouterInfo);
     }
 
-    /** Record the current time as the last successful RI publication. */
+    /** <p>Record the current time as the last successful RI publication. */
     void routerInfoPublishSuccessful() {_lastRIPublishTime = _context.clock().now();}
 
     /**
-     * Time of the last successful RI publication.
+     * <p>Time of the last successful RI publication.
      *
      * @return ms since the epoch of the last successful publication, 0 if never
      */
@@ -2424,6 +2424,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     public long getLastRouterInfoPublishTime() {return _lastRIPublishTime;}
 
     /**
+     * <p>
      * Validates whether the given LeaseSet is acceptable as valid and current based on current known parameters.
      * <p>This method performs several checks including:</p>
      * <ul>
@@ -2484,7 +2485,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Check that the key matches the LeaseSet hash.
+     * <p>Check that the key matches the LeaseSet hash.
      * <p>
      * The validators return the reason and log nothing: the caller of
      * {@link #validate(Hash, LeaseSet)} is the one site that has the key, the
@@ -2521,7 +2522,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * The eight-character base32 form of a hash's bytes as they are right now.
+     * <p>The eight-character base32 form of a hash's bytes as they are right now.
      * <p>{@link Hash} caches its base32 form on first request and hands out its
      * backing array, so a hash whose array went back to
      * {@link net.i2p.util.SimpleByteCache} keeps describing bytes it no longer
@@ -2541,7 +2542,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Verify the LeaseSet's cryptographic signature validity.
+     * <p>Verify the LeaseSet's cryptographic signature validity.
      *
      * @param key the expected key (destination hash) for this LeaseSet
      * @param leaseSet the LeaseSet instance to validate
@@ -2557,7 +2558,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Reject a LeaseSet whose timestamps are outdated (stale).
+     * <p>Reject a LeaseSet whose timestamps are outdated (stale).
      *
      * @param key the expected key (destination hash) for this LeaseSet
      * @param leaseSet the LeaseSet instance to validate
@@ -2588,7 +2589,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Reject a LeaseSet that expires too far into the future, to handle
+     * <p>Reject a LeaseSet that expires too far into the future, to handle
      * clock skew issues.
      *
      * @param type the LeaseSet type, to pick the window a meta LeaseSet gets
@@ -2613,7 +2614,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Store the LeaseSet without persisting it to disk.
+     * <p>Store the LeaseSet without persisting it to disk.
      *
      * @param key the LeaseSet key
      * @param leaseSet the LeaseSet to store
@@ -2626,7 +2627,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Store the leaseSet.
+     * <p>Store the leaseSet.
      * <p>
      * If the store fails due to unsupported crypto, it will negative cache
      * the hash until restart.
@@ -2722,7 +2723,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Copy the received-by / received-as-reply / received-as-published
+     * <p>Copy the received-by / received-as-reply / received-as-published
      * metadata flags from the incoming LeaseSet onto the stored copy,
      * without re-storing the entry.
      *
@@ -2737,7 +2738,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Reject a store whose LeaseSet hash collides with an existing
+     * <p>Reject a store whose LeaseSet hash collides with an existing
      * LeaseSet for a different destination.
      *
      * @param rv the stored copy, or null
@@ -2756,7 +2757,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Resolve blind data for an encrypted LeaseSet so validate() can
+     * <p>Resolve blind data for an encrypted LeaseSet so validate() can
      * verify the signature, setting the secret before the destination.
      *
      * @param encls the encrypted LeaseSet
@@ -2787,7 +2788,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * After storing, handle the blind data bookkeeping: an encrypted
+     * <p>After storing, handle the blind data bookkeeping: an encrypted
      * LeaseSet we have now decrypted is stored under its own key, and a
      * blinded-when-published LeaseSet marks its destination as blinded.
      *
@@ -2818,7 +2819,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Utility to determine if a is newer than b.
+     * <p>Utility to determine if a is newer than b.
      * Uses publish date if a and b are both LS2, else earliest lease date.
      *
      * @param a non-null
@@ -2839,7 +2840,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Determine whether an incoming LeaseSet may replace the currently stored copy.
+     * <p>Determine whether an incoming LeaseSet may replace the currently stored copy.
      * <p>
      * The anti-clobber rule: a strictly-newer incoming copy always replaces the
      * stored copy; an equal- or older-dated incoming copy is rejected so a late
@@ -2867,7 +2868,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
 
 
     /**
-     * Determine whether this routerInfo will be accepted as valid and
+     * <p>Determine whether this routerInfo will be accepted as valid and
      * current given what we know now. Call this only on first store, to
      * check the key and signature once.
      * <p>
@@ -2941,7 +2942,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Determine whether this routerInfo will be accepted as valid and current
+     * <p>Determine whether this routerInfo will be accepted as valid and current
      * given what we know now.
      * <p>
      * Call this before each use, to check expiration.
@@ -2997,6 +2998,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
+     * <p>
      * Determines whether validation should be skipped based on initialization status or dummy communication system.
      *
      * @return true if validation should be skipped, false otherwise
@@ -3006,7 +3008,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Generates a short identifier for a router based on its hash.
+     * <p>Generates a short identifier for a router based on its hash.
      *
      * @param routerInfo the RouterInfo to extract the ID from
      * @return the first 6 characters of the base64-encoded router hash
@@ -3016,7 +3018,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * The capabilities of a router as the NetDb checks read them: exactly as the
+     * <p>The capabilities of a router as the NetDb checks read them: exactly as the
      * peer wrote them.
      * <p>
      * A capability letter is case-significant - the floodfill flag is the
@@ -3036,7 +3038,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Does this capability string declare a floodfill? The flag is lower-case,
+     * <p>Does this capability string declare a floodfill? The flag is lower-case,
      * so the string has to be the peer's own - see {@link #capsAsWritten}.
      *
      * @param caps the capability string as the peer wrote it, null is not a floodfill
@@ -3048,6 +3050,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
+     * <p>
      * Checks for invalid NTCP2 addresses in the given RouterInfo and bans the router if any are found.
      *
      * @param routerInfo the RouterInfo to validate
@@ -3074,7 +3077,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Checks if the router's uptime is long enough to begin validating other routers.
+     * <p>Checks if the router's uptime is long enough to begin validating other routers.
      * <p>
      * The minimum uptime is determined by the property "{@code router.validateRoutersAfter}" (in minutes),
      * or defaults to 20 minutes.
@@ -3094,7 +3097,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Computes the expiration time for a RouterInfo based on current network conditions.
+     * <p>Computes the expiration time for a RouterInfo based on current network conditions.
      * <p>
      * The expiration time can be customized via the "{@code router.expireRouterInfo}" property (in hours),
      * or defaults based on the number of existing routers or whether this is a floodfill.
@@ -3122,7 +3125,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Checks if the given router should be blocked due to country restrictions.
+     * <p>Checks if the given router should be blocked due to country restrictions.
      * <p>
      * This includes:
      * - Strict country mode
@@ -3185,7 +3188,7 @@ return false;
     }
 
     /**
-     * Whether the router should be XG-banned: an X-tier (unlimited bandwidth)
+     * <p>Whether the router should be XG-banned: an X-tier (unlimited bandwidth)
      * router advertising the G (no tunnels) capability. The ban is one hour.
      *
      * @param routerInfo router under validation, source of the IP:port logged
@@ -3216,7 +3219,7 @@ return false;
     }
 
     /**
-     * Ban LU (low bandwidth) routers unconditionally for 1 hour.
+     * <p>Ban LU (low bandwidth) routers unconditionally for 1 hour.
      * These routers flood the network with no meaningful bandwidth contribution.
      *
      * @param routerInfo router under validation, source of the IP:port logged
@@ -3248,7 +3251,7 @@ return false;
     }
 
      /**
-      * Determines whether the given router qualifies as an XG router that should be blocked.
+      * <p>Determines whether the given router qualifies as an XG router that should be blocked.
       * <p>
       * An XG router is defined as:
       * - Has the G capability (no tunnels)
@@ -3266,7 +3269,7 @@ return false;
     }
 
     /**
-     * A lease-set key type named in words, for a log line. The type is one of
+     * <p>A lease-set key type named in words, for a log line. The type is one of
      * the {@link DatabaseEntry} KEY_TYPE_ constants, and a bare number makes the
      * reader look it up.
      *
@@ -3285,7 +3288,7 @@ return false;
     }
 
     /**
-     * A lease-set date relative to now, for a log line. The log line's own
+     * <p>A lease-set date relative to now, for a log line. The log line's own
      * timestamp is the reference, so an absolute epoch-millisecond value makes
      * the reader do arithmetic on a 13-digit number; the offset is the fact.
      *
@@ -3301,7 +3304,7 @@ return false;
     }
 
     /**
-     * Checks if the given router info was published in the future and bans it if so.
+     * <p>Checks if the given router info was published in the future and bans it if so.
      *
      * @param routerInfo the RouterInfo to evaluate
      * @param now current timestamp in milliseconds
@@ -3330,7 +3333,7 @@ return false;
     }
 
     /**
-     * Checks if the given router is running a version older than the minimum allowed.
+     * <p>Checks if the given router is running a version older than the minimum allowed.
      * <p>
      * If so, it bans the router until restart.
      *
@@ -3364,6 +3367,7 @@ return false;
     }
 
     /**
+     * <p>
      * Checks if the given router should be dropped due to being a slow tier (K, L, or M) and outdated.
      *
      * @param routerInfo the RouterInfo to evaluate
@@ -3398,7 +3402,7 @@ return false;
     }
 
     /**
-     * Look up a peer's RouterInfo without running the full
+     * <p>Look up a peer's RouterInfo without running the full
      * {@link #validate(RouterInfo)} ban cascade.
      * <p>{@link #lookupLocallyWithoutValidation(Hash)} returns any database
      * entry, so the entry type is checked here; {@link #lookupRouterInfoLocally(Hash)}
@@ -3418,6 +3422,7 @@ return false;
     }
 
     /**
+     * <p>
      * Checks if the router has no valid addresses or introducers and has been published too long ago.
      * <p>Only applies once the router is past the 54 minute "introduced" window
      * and while still inside the startup grace period ({@code dontFail}) is
@@ -3459,7 +3464,7 @@ return false;
     }
 
     /**
-     * Checks if the router has expired based on configured expiration time.
+     * <p>Checks if the router has expired based on configured expiration time.
      *
      * @param routerInfo the RouterInfo to evaluate
      * @param upLongEnough true if the local router has been up long enough
@@ -3491,7 +3496,7 @@ return false;
     }
 
     /**
-     * Why the router's short expiration is disqualifying, or null. Once a
+     * <p>Why the router's short expiration is disqualifying, or null. Once a
      * RouterInfo is older than {@link #ROUTER_INFO_EXPIRATION_SHORT}, an
      * SSU-only peer with no introducers, or one unreachable on every
      * transport, is dropped.
@@ -3506,7 +3511,7 @@ return false;
         if (routerInfo == null) {return null;}
         if (!routerInfo.isCurrent(ROUTER_INFO_EXPIRATION_SHORT)) {
             for (RouterAddress ra : routerInfo.getAddresses()) {
-                if (routerInfo.getTargetAddresses("NTCP", "NTCP2").isEmpty() && ra.getOption("ihost0") == null && !isUs) {
+                if (routerInfo.getTargetAddresses("NTCP", "NTCP2").isEmpty() && ra.getOption("itag0") == null && !isUs) {
                     return caps + " Router [" + routerId + "]\n* SSU only without Introducers and published over 15m ago";
                 } else {
                     boolean isUnreachable = routerInfo.getCapabilities().indexOf(Router.CAPABILITY_REACHABLE) < 0;
@@ -3520,7 +3525,7 @@ return false;
     }
 
     /**
-     * Whether an otherwise-acceptable RouterInfo has aged past
+     * <p>Whether an otherwise-acceptable RouterInfo has aged past
      * {@link #computeAdjustedExpiration(int)} and should now be dropped.
      * <p>This is the last-resort stale-entry policy, applied after the address,
      * introducer, expiration-property, and short-expiration checks. It only
@@ -3556,7 +3561,7 @@ return false;
     }
 
     /**
-     * Store the routerInfo.
+     * <p>Store the routerInfo.
      * <p>
      * If the store fails due to unsupported crypto, it will banlist
      * the router hash until restart and then throw UnsupportedCrytpoException.
@@ -3573,7 +3578,7 @@ return false;
     }
 
     /**
-     * Store the routerInfo.
+     * <p>Store the routerInfo.
      * <p>
      * If the store fails due to unsupported crypto, it will banlist
      * the router hash until restart and then throw UnsupportedCrytpoException.
@@ -3637,7 +3642,7 @@ return false;
     }
 
     /**
-     * Does this rejection reason describe a defect in the RouterInfo itself,
+     * <p>Does this rejection reason describe a defect in the RouterInfo itself,
      * rather than a decision this router's policy made about an entry that
      * verified cleanly?
      * <p>
@@ -3669,7 +3674,7 @@ return false;
     }
 
     /**
-     * Strip the "Invalid NetDbStore attempt" wrapper from a store rejection
+     * <p>Strip the "Invalid NetDbStore attempt" wrapper from a store rejection
      * message, keeping the capability flags and the Router [id] the console
      * renders as a link.
      *
@@ -3690,7 +3695,7 @@ return false;
     }
 
     /**
-     * Insert a newly-stored peer into the routing buckets, gated on two
+     * <p>Insert a newly-stored peer into the routing buckets, gated on two
      * local-only checks (no wire-format change):
      * <ol>
      * <li>verify-before-add — a peer merely named in someone else's
@@ -3724,7 +3729,7 @@ return false;
     }
 
     /**
-     * Policy entry point for peers learned from search replies, where no
+     * <p>Policy entry point for peers learned from search replies, where no
      * RouterInfo is in hand yet: direct-contact gate only. The diversity
      * check runs when the RI lands via {@link #store}. Rejected peers are queued
      * and probed/promoted by the ProbeStalePeerJob cycle.
@@ -3743,7 +3748,7 @@ return false;
     }
 
     /**
-     * Queue a peer for later bucket promotion once it proves itself,
+     * <p>Queue a peer for later bucket promotion once it proves itself,
      * sweeping expired entries when the queue is full.
      *
      * @param key peer hash to hold pending direct-contact evidence
@@ -3758,7 +3763,7 @@ return false;
     }
 
     /**
-     * Have we ever heard from this peer directly, as opposed to merely being
+     * <p>Have we ever heard from this peer directly, as opposed to merely being
      * told about it? An established session or a profile with a received
      * message or successful send counts.
      *
@@ -3772,7 +3777,7 @@ return false;
     }
 
     /**
-     * Direct-contact test on profile evidence only: heard-from or
+     * <p>Direct-contact test on profile evidence only: heard-from or
      * successful-send, never merely heard-about, which only means someone
      * mentioned them. Null-safe.
      *
@@ -3785,7 +3790,7 @@ return false;
     }
 
     /**
-     * Move pending peers that have earned direct-contact evidence into the
+     * <p>Move pending peers that have earned direct-contact evidence into the
      * routing buckets, and drop those that waited too long. Called by
      * {@link ProbeStalePeerJob} each cycle, which also probes the pending
      * peers so live ones earn evidence quickly.
@@ -3818,7 +3823,7 @@ return false;
     }
 
     /**
-     * The pending-verification queue size, for tests and the debug console.
+     * <p>The pending-verification queue size, for tests and the debug console.
      *
      * @return zero or more
      * @since 0.9.71+
@@ -3826,7 +3831,7 @@ return false;
     int getUnverifiedPeerCount() {return _unverifiedPeers.size();}
 
     /**
-     * Snapshot of the pending-verification queue, for the probe cycle to
+     * <p>Snapshot of the pending-verification queue, for the probe cycle to
      * target. The queue itself stays internal.
      *
      * @return non-null copy of the pending peer hashes
@@ -3837,7 +3842,7 @@ return false;
     }
 
     /**
-     * Would adding this peer to its bucket exceed the per-bucket or global
+     * <p>Would adding this peer to its bucket exceed the per-bucket or global
      * IP-group caps? Peers with no literal-IP address are unconstrained.
      *
      * @param key the peer hash
@@ -3866,7 +3871,7 @@ return false;
     }
 
     /**
-     * Does this bucket entry share an IP group with any of the given groups?
+     * <p>Does this bucket entry share an IP group with any of the given groups?
      *
      * @param groups IP group keys to test against
      * @param peer bucket entry whose RouterInfo supplies the groups
@@ -3882,7 +3887,7 @@ return false;
     }
 
     /**
-     * The distinct IP groups of a router's literal-IP addresses.
+     * <p>The distinct IP groups of a router's literal-IP addresses.
      * Package private for testing.
      *
      * @param ri router whose literal-IP addresses are grouped
@@ -3898,7 +3903,7 @@ return false;
     }
 
     /**
-     * IP group key: /16 for IPv4, /48 for IPv6, packed into a long with a
+     * <p>IP group key: /16 for IPv4, /48 for IPv6, packed into a long with a
      * family marker bit so the two families never collide. Hostnames
      * (getIP() null) have no group.
      *
@@ -3920,7 +3925,7 @@ return false;
     }
 
     /**
-     * If the validate fails, call this
+     * <p>If the validate fails, call this
      * to determine if it was because of unsupported crypto.
      * <p>
      * If so, this will banlist-forever the router hash or permanently negative cache the dest hash,
@@ -3945,7 +3950,7 @@ return false;
     }
 
     /**
-     * Reject LeaseSets with unsupported signature types; negative-cache the
+     * <p>Reject LeaseSets with unsupported signature types; negative-cache the
      * destination permanently.
      *
      * @param h destination hash the store was attempted under, log-only
@@ -3975,7 +3980,7 @@ return false;
     }
 
     /**
-     * Reject RouterInfos with unsupported signature types; ban until restart.
+     * <p>Reject RouterInfos with unsupported signature types; ban until restart.
      *
      * @param h router hash the permanent ban is written against
      * @param ri RouterInfo that failed signature validation
@@ -4004,7 +4009,7 @@ return false;
     }
 
     /**
-     * Human-readable signature type for log messages.
+     * <p>Human-readable signature type for log messages.
      *
      * @param kc key certificate whose sig type code is the fallback text
      * @param type resolved signature type, null when it is not recognized
@@ -4014,7 +4019,7 @@ return false;
         return (type != null) ? type.toString() : Integer.toString(kc.getSigTypeCode());
     }
 
-    /** Final remove for a leaseset.  For a router info, will look up in the network before dropping. */
+    /** <p>Final remove for a leaseset.  For a router info, will look up in the network before dropping. */
     @Override
     public void fail(Hash dbEntry) {
         if (!_initialized) {return;}
@@ -4066,7 +4071,7 @@ return false;
     }
 
     /**
-     * Don't use directly - see F.N.D.F. override.
+     * <p>Don't use directly - see F.N.D.F. override.
      *
      * @param peer the router hash to drop after the lookup failure
      * @param info the router info
@@ -4074,7 +4079,7 @@ return false;
     protected void lookupBeforeDropping(Hash peer, RouterInfo info) {dropAfterLookupFailed(peer);} // bah, humbug.
 
     /**
-     * Final remove for a router info.  Do NOT use for leasesets.
+     * <p>Final remove for a router info.  Do NOT use for leasesets.
      * <p>
      * Returns nothing.  Two callers used to re-run the whole removal when the
      * old boolean return said the drop had not been logged, so at the default
@@ -4121,7 +4126,7 @@ return false;
     }
 
     /**
-     * Begin a kademlia-style iterative search for the key, which can take up
+     * <p>Begin a kademlia-style iterative search for the key, which can take up
      * to timeoutMs and will fire the appropriate jobs on success or timeout
      * (or if the search completes without any match).
      * <p>
@@ -4141,7 +4146,7 @@ return false;
     abstract SearchJob search(Hash key, Job onFindJob, Job onFailedLookupJob, long timeoutMs, boolean isLease);
 
     /**
-     * Search using the client's tunnels; see
+     * <p>Search using the client's tunnels; see
      * {@link #search(Hash, Job, Job, long, boolean)}.
      *
      * @param key the hash to search for
@@ -4166,7 +4171,7 @@ return false;
     }
 
     /**
-     * LeaseSets published by this router's clients.
+     * <p>LeaseSets published by this router's clients.
      *
      * @return the local LeaseSets, or null before the database is initialized
      * @since 0.9.64+
@@ -4185,7 +4190,7 @@ return false;
     }
 
     /**
-     * LeaseSets published to the network.
+     * <p>LeaseSets published to the network.
      *
      * @return the local LeaseSets that shouldPublishLeaseSet approves, or null
      *         before the database is initialized
@@ -4207,7 +4212,7 @@ return false;
     }
 
     /**
-     * LeaseSets not published to the network.
+     * <p>LeaseSets not published to the network.
      *
      * @return the local LeaseSets that shouldPublishLeaseSet rejects, or null
      *         before the database is initialized
@@ -4229,7 +4234,7 @@ return false;
     }
 
     /**
-     * LeaseSets stored in the floodfill database.
+     * <p>LeaseSets stored in the floodfill database.
      *
      * @return the stored LeaseSets, or null before the database is initialized
      */
@@ -4244,7 +4249,7 @@ return false;
     }
 
     /**
-     * RouterInfos stored in the database.
+     * <p>RouterInfos stored in the database.
      *
      * @return the stored RouterInfos, empty in client mode, or null before
      *         the database is initialized
@@ -4260,19 +4265,19 @@ return false;
         return routers;
     }
 
-    /** Smallest allowed period. */
+    /** <p>Smallest allowed period. */
     private static final int MIN_PER_PEER_TIMEOUT = 2500;
     /**
-     * We want FNDF.PUBLISH_TIMEOUT and RepublishLeaseSetJob.REPUBLISH_LEASESET_TIMEOUT
+     * <p>We want FNDF.PUBLISH_TIMEOUT and RepublishLeaseSetJob.REPUBLISH_LEASESET_TIMEOUT
      * to be greater than MAX_PER_PEER_TIMEOUT * TIMEOUT_MULTIPLIER by a factor of at least
      * 3 or 4, to allow at least that many peers to be attempted for a store.
      */
     private static final int MAX_PER_PEER_TIMEOUT = 15*1000;
-    /** Multiplier for Kademlia RPC timeout calculation. */
+    /** <p>Multiplier for Kademlia RPC timeout calculation. */
     private static final int TIMEOUT_MULTIPLIER = 3;
 
     /**
-     * How long to wait for one peer's reply, scaled from its profile.
+     * <p>How long to wait for one peer's reply, scaled from its profile.
      *
      * @param peer the router hash whose profile sets the timeout; must not be null
      * @return the timeout in ms, 7500-45000; 45000 when there is no profile data
@@ -4294,7 +4299,7 @@ return false;
     }
 
     /**
-     * See implementation in FNDF.
+     * <p>See implementation in FNDF.
      *
      * @param key the DatabaseEntry hash
      * @param ds the database entry
@@ -4307,14 +4312,14 @@ return false;
     abstract void sendStore(Hash key, DatabaseEntry ds, Job onSuccess, Job onFailure, long sendTimeout, Set<Hash> toIgnore);
 
     /**
-     * Increment in the negative lookup cache.
+     * <p>Increment in the negative lookup cache.
      *
      * @param key for Destinations or RouterIdentities
      */
     void lookupFailed(Hash key) {_negativeCache.lookupFailed(key);}
 
     /**
-     * Pure-timeout search failure (no peer replied).
+     * <p>Pure-timeout search failure (no peer replied).
      * Higher negative-cache threshold than {@link #lookupFailed(Hash)}.
      *
      * @param key the key that timed out
@@ -4323,7 +4328,7 @@ return false;
     void lookupTimeout(Hash key) {_negativeCache.lookupTimeout(key);}
 
     /**
-     * Is the key in the negative lookup cache?
+     * <p>Is the key in the negative lookup cache?
      *
      * @param key for Destinations or RouterIdentities
      * @return true if cached
@@ -4335,7 +4340,7 @@ return false;
     }
 
     /**
-     * Negative-cache check without recording an abort stat. Used by callers
+     * <p>Negative-cache check without recording an abort stat. Used by callers
      * that need to branch on cache state before deciding cooldown/stats, so
      * a single send path does not double-count {@code netDb.negativeCache}.
      *
@@ -4348,7 +4353,7 @@ return false;
     }
 
     /**
-     * Hold a key as rejected because its LeaseSet failed store validation, and
+     * <p>Hold a key as rejected because its LeaseSet failed store validation, and
      * count one definitive lookup failure against it.
      * <p>The failed store leaves the NetDb empty, so the next send re-probes and
      * the same bad entry usually comes back. The window is what breaks that
@@ -4367,7 +4372,7 @@ return false;
     }
 
     /**
-     * Is this key still held rejected from a LeaseSet that failed store
+     * <p>Is this key still held rejected from a LeaseSet that failed store
      * validation? A caller that is about to re-probe such a key should not: the
      * entry it fetches is the one that was just refused.
      *
@@ -4385,7 +4390,7 @@ return false;
     }
 
     /**
-     * Pure decision: is the rejection window for a key still open?
+     * <p>Pure decision: is the rejection window for a key still open?
      *
      * @param until when the window lapses, in ms since the epoch, or null if the
      *              key was never rejected
@@ -4398,7 +4403,7 @@ return false;
     }
 
     /**
-     * The suppressor key for one destination's store rejections: the rejection
+     * <p>The suppressor key for one destination's store rejections: the rejection
      * belongs to the destination, so one destination's bad LeaseSet never hides
      * behind another's counter.
      *
@@ -4411,7 +4416,7 @@ return false;
     }
 
     /**
-     * What a refused store adds when the key check is what failed - and nothing
+     * <p>What a refused store adds when the key check is what failed - and nothing
      * otherwise.
      * <p>A line reading "failed [i5dnly7y] -&gt; Key does not match the LeaseSet
      * destination [i5dnly7y]" contradicts itself to anyone who cannot see the
@@ -4466,7 +4471,7 @@ return false;
     }
 
     /**
-     * The base32 form the hash's bytes give right now, but only when that is
+     * <p>The base32 form the hash's bytes give right now, but only when that is
      * not the form the hash prints.
      * <p>{@link Hash} caches its base32 form the first time it is asked for, and
      * its backing array is handed out by {@link Hash#toByteArray()}, so an array
@@ -4487,7 +4492,7 @@ return false;
     }
 
     /**
-     * Clear any transient (non-permanent) negative-cache entry for the given
+     * <p>Clear any transient (non-permanent) negative-cache entry for the given
      * key so the next {@link #lookupLeaseSet} performs a real search instead of
      * aborting instantly. Permanent negatives ({@link #failPermanently}) are
      * left intact. Used by the outbound client message path to re-probe a
@@ -4502,14 +4507,14 @@ return false;
     }
 
     /**
-     * Negative cache until restart.
+     * <p>Negative cache until restart.
      *
      * @param dest the Destination to remember as unreachable until restart
      */
     void failPermanently(Destination dest) {_negativeCache.failPermanently(dest);}
 
     /**
-     * Is it permanently negative cached?
+     * <p>Is it permanently negative cached?
      *
      * @param key only for Destinations; for RouterIdentities, see Banlist
      * @return whether negative cached forever
@@ -4518,7 +4523,7 @@ return false;
     public boolean isNegativeCachedForever(Hash key) {return key != null && _negativeCache.getBadDest(key) != null;}
 
     /**
-     * Render the KBucket summary and a per-bucket table.
+     * <p>Render the KBucket summary and a per-bucket table.
      * Writes nothing before startup(). The individual keys are not listed;
      * they carry no diagnostic value and made the page unreadable.
      *
@@ -4545,7 +4550,7 @@ return false;
     }
 
     /**
-     * Turns a base64 hash into the standard router-info reference, with the
+     * <p>Turns a base64 hash into the standard router-info reference, with the
      * flag, netdb link and bandwidth, for the bucket entry lists.
      *
      * @return a function mapping a base64 hash to html
@@ -4559,7 +4564,7 @@ return false;
     }
 
     /**
-     * Console translation for the debug page strings.
+     * <p>Console translation for the debug page strings.
      *
      * @param s English string to look up
      * @return the localized text, or s itself when no translation exists
@@ -4569,7 +4574,7 @@ return false;
     }
 
     /**
-     * Build the bucket table from the rows of
+     * <p>Build the bucket table from the rows of
      * {@link KBucketSet#getDebugBucketRows}: bucket index, XOR-distance bit
      * range, entry count as a details/summary disclosure whose expanded
      * content is the entry hashes rendered by the given function, and fill as
@@ -4614,7 +4619,7 @@ return false;
     }
 
     /**
-     * Entry hashes rendered through the given function, sorted for stable
+     * <p>Entry hashes rendered through the given function, sorted for stable
      * display.
      *
      * @param keys comma-separated base64 hashes, may be empty
@@ -4634,7 +4639,7 @@ return false;
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * Reads the live bucket set under its read lock.
      */
@@ -4646,7 +4651,7 @@ return false;
     }
 
     /**
-     * Name this netdb for use in log messages.
+     * <p>Name this netdb for use in log messages.
      *
      * @return "MainNetDb" for the main netdb, or "ClientNetDb [xxxxxxxx]" with
      *         the first 8 base32 characters of the netdb id for a client netdb
@@ -4658,7 +4663,7 @@ return false;
     }
 
     /**
-     * Blocked countries, parsed once from the property and cached.
+     * <p>Blocked countries, parsed once from the property and cached.
      *
      * @return lower-case country codes from router.blockCountries, empty if
      *         none are configured
@@ -4672,7 +4677,7 @@ return false;
     }
 
     /**
-     * The country codes of router.blockCountries, in the form the blocking check
+     * <p>The country codes of router.blockCountries, in the form the blocking check
      * looks them up in: split on the separators, folded to lower case ASCII, and
      * the empty fields dropped.
      * <p>
@@ -4696,7 +4701,7 @@ return false;
     }
 
     /**
-     * Number of RouterInfo files stored on disk, if using {@link PersistentDataStore}.
+     * <p>Number of RouterInfo files stored on disk, if using {@link PersistentDataStore}.
      *
      * @return number of RIs on disk, or 0 if not using persistent storage
      */
@@ -4709,7 +4714,7 @@ return false;
     }
 
     /**
-     * Time to lease expiry, in ms, below which a tracked client LeaseSet is
+     * <p>Time to lease expiry, in ms, below which a tracked client LeaseSet is
      * refreshed proactively instead of waiting for the next access. Only
      * applies to the client NetDB, not the main NetDB. Each refresh cycle
      * removes LeaseSets not accessed in 150s, re-fetches every tracked
@@ -4717,7 +4722,7 @@ return false;
      */
     private static final long PROACTIVE_REFRESH_THRESHOLD = 90 * 1000L;  // Refresh if < 90s to expiry
 
-    /** Refresh client lease sets. */
+    /** <p>Refresh client lease sets. */
     private void refreshClientLeaseSets() {
         long now = _context.clock().now();
         long inactiveThreshold = now - LOCAL_LEASESET_REFRESH_INTERVAL;          // 150s
@@ -4793,7 +4798,7 @@ return false;
         }
     }
 
-    /** Evict oldest tracked entries to cap map size. */
+    /** <p>Evict oldest tracked entries to cap map size. */
     private void pruneLeaseSetTracking() {
         final int MAX_ENTRIES = 1024;
         if (_clientLeaseSetAccessTime.size() > MAX_ENTRIES) {
@@ -4814,7 +4819,7 @@ return false;
     }
 
     /**
-     * Refresh a tracked LeaseSet early when it is about to expire.  Always
+     * <p>Refresh a tracked LeaseSet early when it is about to expire.  Always
      * uses client tunnels for client subDb refresh.
      *
      * @param key destination hash of the tracked LeaseSet
@@ -4845,7 +4850,7 @@ return false;
     }
 
     /**
-     * Best-effort display name for a tracked LeaseSet in logs: the registered
+     * <p>Best-effort display name for a tracked LeaseSet in logs: the registered
      * hostname when available, otherwise a truncated base32. Never gates
      * refresh.
      *
@@ -4862,13 +4867,13 @@ return false;
         return "[" + key.toShortBase32() + "]";
     }
 
-    /** Job to refresh client LeaseSets periodically. Only for client NetDB - refreshes LeaseSets we're actively using. */
+    /** <p>Job to refresh client LeaseSets periodically. Only for client NetDB - refreshes LeaseSets we're actively using. */
     private static class RefreshClientLeaseSetsJob extends JobImpl {
-        /** Reference to the Kademlia facade. */
+        /** <p>Reference to the Kademlia facade. */
         private final KademliaNetworkDatabaseFacade _facade;
 
         /**
-         * Refreshes the client lease sets periodically.
+         * <p>Refreshes the client lease sets periodically.
          *
          * @param ctx the router context
          * @param facade the facade whose lease sets to refresh
@@ -4879,7 +4884,7 @@ return false;
         }
 
         /**
-         * Job name.
+         * <p>Job name.
          *
          * @return the fixed label "Refresh client LeaseSets", used to identify
          *         this job in logs and job statistics
@@ -4888,7 +4893,7 @@ return false;
         public String getName() { return "Refresh client LeaseSets"; }
 
         /**
-         * Refresh the client LeaseSets we are tracking, then reschedule.
+         * <p>Refresh the client LeaseSets we are tracking, then reschedule.
          */
         @Override
         public void runJob() {

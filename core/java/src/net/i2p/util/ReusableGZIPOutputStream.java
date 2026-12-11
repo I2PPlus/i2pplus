@@ -7,7 +7,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.zip.Deflater;
 
 /**
- * Provide a cache of reusable GZIP streams, each handling up to 40 KB output without
+ * <p>Provide a cache of reusable GZIP streams, each handling up to 40 KB output without
  * expansion.
  * <p>
  * This compresses to memory only. Retrieve the compressed data with {@link #getData()}.
@@ -18,13 +18,13 @@ import java.util.zip.Deflater;
  */
 public class ReusableGZIPOutputStream extends ResettableGZIPOutputStream {
         /**
-     * On Apache Harmony 5.0M13 the Deflater does not work after reset(), and
+     * <p>On Apache Harmony 5.0M13 the Deflater does not work after reset(), and
      * neither does Android's - on those platforms every instance is destroyed
      * on release rather than reset and pooled, so caching is disabled there.
      */
     private static final boolean ENABLE_CACHING = !(SystemVersion.isApache() ||
                                                    SystemVersion.isAndroid());
-    /** Streams ready for reuse. */
+    /** <p>Streams ready for reuse. */
     private static final LinkedBlockingQueue<ReusableGZIPOutputStream> _available;
 
     static {
@@ -33,7 +33,7 @@ public class ReusableGZIPOutputStream extends ResettableGZIPOutputStream {
     }
 
     /**
-     * Pull a cached instance.
+     * <p>Pull a cached instance.
      * @return a stream from the pool, or a newly allocated one when the pool is empty or caching is disabled
      */
     public static ReusableGZIPOutputStream acquire() {
@@ -46,7 +46,7 @@ public class ReusableGZIPOutputStream extends ResettableGZIPOutputStream {
     }
 
     /**
-     * Release an instance back into the cache (this will discard any
+     * <p>Release an instance back into the cache (this will discard any
      * state).
      * @param out the stream to return to the pool; it is destroyed instead if the pool is disabled or full
      */
@@ -65,16 +65,16 @@ public class ReusableGZIPOutputStream extends ResettableGZIPOutputStream {
         }
     }
 
-    /** Compressed bytes waiting to be written out. */
+    /** <p>Compressed bytes waiting to be written out. */
     private final ByteArrayOutputStream _buffer;
 
-    /** Makes a stream with an empty buffer. */
+    /** <p>Makes a stream with an empty buffer. */
     private ReusableGZIPOutputStream() {
         super(new ByteArrayOutputStream(DataHelper.MAX_UNCOMPRESSED));
         _buffer = (ByteArrayOutputStream) out;
     }
 
-    /** Clear the data so we can start again afresh. */
+    /** <p>Clear the data so we can start again afresh. */
     @Override
     public void reset() {
         super.reset();
@@ -83,7 +83,7 @@ public class ReusableGZIPOutputStream extends ResettableGZIPOutputStream {
     }
 
     /**
-     * Configure the compression level.
+     * <p>Configure the compression level.
      * @param level a {@link Deflater} constant from NO_COMPRESSION to BEST_COMPRESSION
      */
     public void setLevel(int level) {
@@ -91,7 +91,7 @@ public class ReusableGZIPOutputStream extends ResettableGZIPOutputStream {
     }
 
     /**
-     * Pull the contents of the stream written.
+     * <p>Pull the contents of the stream written.
      * @return the compressed bytes accumulated since the last {@link #reset()}
      */
     public byte[] getData() {
@@ -99,7 +99,7 @@ public class ReusableGZIPOutputStream extends ResettableGZIPOutputStream {
     }
 
     /**
-     * Clear the cache.
+     * <p>Clear the cache.
      *
      * @since 0.9.21
      */

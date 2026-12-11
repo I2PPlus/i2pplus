@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the log form of an echoed IRC protocol line: that a wire line too wide
+ * <p>Tests the log form of an echoed IRC protocol line: that a wire line too wide
  * for the log is cut with its real length beside it rather than wrapped, and
  * that the lines the filter only forwards - WHOIS, the MOTD block, the
  * keepalive pair - are classified out of the echo while an error numeric and
@@ -17,11 +17,11 @@ import org.junit.Test;
  */
 public class IrcEchoTest {
 
-    /** Width the cut has to keep the emitted row inside. */
+    /** <p>Width the cut has to keep the emitted row inside. */
     private static final int WIDTH = 100;
 
     /**
-     * A line that already fits is echoed unchanged - the cut is not applied
+     * <p>A line that already fits is echoed unchanged - the cut is not applied
      * early and nothing is added to it.
      */
     @Test
@@ -31,7 +31,7 @@ public class IrcEchoTest {
     }
 
     /**
-     * A wire line is one indivisible value, so an over-wide one is cut and its
+     * <p>A wire line is one indivisible value, so an over-wide one is cut and its
      * true length reported beside the cut, and the result still stays inside
      * the log's width.
      */
@@ -48,7 +48,7 @@ public class IrcEchoTest {
     }
 
     /**
-     * The command word is the numeric or the verb, with the server prefix and
+     * <p>The command word is the numeric or the verb, with the server prefix and
      * everything after the command left out.
      */
     @Test
@@ -62,7 +62,7 @@ public class IrcEchoTest {
     }
 
     /**
-     * WHOIS listings, the MOTD block, the keepalive pair and the bridge's AWAY
+     * <p>WHOIS listings, the MOTD block, the keepalive pair and the bridge's AWAY
      * lines are the 70% of echo rows the filter never acts on.
      */
     @Test
@@ -81,7 +81,7 @@ public class IrcEchoTest {
     }
 
     /**
-     * A numeric reply that carries an error is a finding, not chatter - the
+     * <p>A numeric reply that carries an error is a finding, not chatter - the
      * reader needs the server's reason for a nickname or a username being
      * refused.
      */
@@ -97,7 +97,7 @@ public class IrcEchoTest {
     }
 
     /**
-     * The traffic the tunnel is carrying is not chatter either: a channel line,
+     * <p>The traffic the tunnel is carrying is not chatter either: a channel line,
      * a join or a mode change is what a reader of the echo is looking for.
      */
     @Test
@@ -115,7 +115,7 @@ public class IrcEchoTest {
     }
 
     /**
-     * The MOTD block is recognised across its three numerics and reported at
+     * <p>The MOTD block is recognised across its three numerics and reported at
      * its end, so the block becomes one row instead of one per line.
      */
     @Test
@@ -129,7 +129,7 @@ public class IrcEchoTest {
     }
 
     /**
-     * A line with no command word carries nothing to report, so it is chatter.
+     * <p>A line with no command word carries nothing to report, so it is chatter.
      */
     @Test
     public void lineWithoutACommandIsChatter() {

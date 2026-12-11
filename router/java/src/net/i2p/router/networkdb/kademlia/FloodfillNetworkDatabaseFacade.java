@@ -36,61 +36,61 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * The Kademlia network database, using floodfill participants as the only storage tier.
+ * <p>The Kademlia network database, using floodfill participants as the only storage tier.
  */
 public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacade {
-    /** Floodfill capability flag. */
+    /** <p>Floodfill capability flag. */
     public static final char CAPABILITY_FLOODFILL = 'f';
-    /** Unreachable capability flag. */
+    /** <p>Unreachable capability flag. */
     public static final char CAPABILITY_UNREACHABLE = 'U';
-    /** Bandwidth 12 Kbps capability flag. */
+    /** <p>Bandwidth 12 Kbps capability flag. */
     public static final char CAPABILITY_BW12 = 'K';
-    /** Bandwidth 32 Kbps capability flag. */
+    /** <p>Bandwidth 32 Kbps capability flag. */
     public static final char CAPABILITY_BW32 = 'L';
-    /** Bandwidth 64 Kbps capability flag. */
+    /** <p>Bandwidth 64 Kbps capability flag. */
     public static final char CAPABILITY_BW64 = 'M';
-    /** Bandwidth 128 Kbps capability flag. */
+    /** <p>Bandwidth 128 Kbps capability flag. */
     public static final char CAPABILITY_BW128 = 'N';
-    /** Bandwidth 256 Kbps capability flag. */
+    /** <p>Bandwidth 256 Kbps capability flag. */
     public static final char CAPABILITY_BW256 = 'O';
-    /** Bandwidth 512 Kbps capability flag. */
+    /** <p>Bandwidth 512 Kbps capability flag. */
     public static final char CAPABILITY_BW512 = 'P';
-    /** Unlimited bandwidth capability flag. */
+    /** <p>Unlimited bandwidth capability flag. */
     public static final char CAPABILITY_BW_UNLIMITED = 'X';
-    /** Moderate congestion capability flag. */
+    /** <p>Moderate congestion capability flag. */
     public static final char CAPABILITY_CONGESTION_MODERATE = 'D';
-    /** Severe congestion capability flag. */
+    /** <p>Severe congestion capability flag. */
     public static final char CAPABILITY_CONGESTION_SEVERE = 'E';
-    /** No tunnels capability flag. */
+    /** <p>No tunnels capability flag. */
     public static final char CAPABILITY_NO_TUNNELS = 'G';
-    /** Active flood queries keyed by search hash. */
+    /** <p>Active flood queries keyed by search hash. */
     private final ConcurrentHashMap<Hash, FloodSearchJob> _activeFloodQueries;
-    /** Whether this router is currently floodfill-enabled. */
+    /** <p>Whether this router is currently floodfill-enabled. */
     private volatile boolean _floodfillEnabled;
-    /** Hashes whose verification is in progress. */
+    /** <p>Hashes whose verification is in progress. */
     private final Set<Hash> _verifiesInProgress;
 
-    /** Throttles excessive flood operations. */
+    /** <p>Throttles excessive flood operations. */
     private FloodThrottler _floodThrottler;
-    /** Throttles excessive lookup operations. */
+    /** <p>Throttles excessive lookup operations. */
     private LookupThrottler _lookupThrottler;
-    /** Ban hammer for abusive lookup peers. */
+    /** <p>Ban hammer for abusive lookup peers. */
     private LookupBanHammer _lookupBanner;
-    /** Floodfill monitor job for capability management. */
+    /** <p>Floodfill monitor job for capability management. */
     private final Job _ffMonitor;
-    /** Job to probe stale floodfill peers. */
+    /** <p>Job to probe stale floodfill peers. */
     private final ProbeStalePeerJob _probeStalePeerJob;
-    /** Job to refresh RouterInfo on contact. */
+    /** <p>Job to refresh RouterInfo on contact. */
     private final ContactDrivenRefreshJob _contactRefreshJob;
-    /** Job to prefetch introducer RIs of unreachable peers. */
+    /** <p>Job to prefetch introducer RIs of unreachable peers. */
     private final IntroducerLookupJob _introducerLookupJob;
-    /** Batched search timeout entries keyed by bucket. */
+    /** <p>Batched search timeout entries keyed by bucket. */
     private final ConcurrentHashMap<Long, List<TimeoutEntry>> _searchTimeouts;
-    /** Periodic processor for elapsed search timeouts. */
+    /** <p>Periodic processor for elapsed search timeouts. */
     private final BatchedSearchTimeoutProcessor _timeoutProcessor;
 
     /**
-     * This is the flood redundancy. Entries are
+     * <p>This is the flood redundancy. Entries are
      * sent to this many other floodfills.
      * Was 7 through release 0.9; 5 for 0.9.1.
      * 4 as of 0.9.2; 3 as of 0.9.9
@@ -99,43 +99,43 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
      * Bandwidth cost is negligible (~2KB per store × 10 FFs).
      */
     public static final int MAX_TO_FLOOD = 10;
-    /** Priority for flood outbound messages. */
+    /** <p>Priority for flood outbound messages. */
     private static final int FLOOD_PRIORITY = OutNetMessage.PRIORITY_NETDB_FLOOD;
 
     /**
-     * Max age (ms) for a RouterInfo stored in our NetDB before we consider
+     * <p>Max age (ms) for a RouterInfo stored in our NetDB before we consider
      * refreshing it.  RIs published within this window are treated as fresh.
      */
     static final long MAX_RI_AGE_BEFORE_REFRESH_MS = 60L * 60 * 1000;
-    /** Timeout for individual flood messages. */
+    /** <p>Timeout for individual flood messages. */
     private static final int FLOOD_TIMEOUT = 10*1000;
-    /** Advance time before midnight to flood to next routing key for RouterInfo. */
+    /** <p>Advance time before midnight to flood to next routing key for RouterInfo. */
     static final long NEXT_RKEY_RI_ADVANCE_TIME = 45*60*1000L;
-    /** Advance time before midnight to flood to next routing key for LeaseSet. */
+    /** <p>Advance time before midnight to flood to next routing key for LeaseSet. */
     private static final long NEXT_RKEY_LS_ADVANCE_TIME = 10*60*1000L;
-    /** Number of additional peers to flood near routing key rollover. */
+    /** <p>Number of additional peers to flood near routing key rollover. */
     private static final int NEXT_FLOOD_QTY = 2;
-    /** Max job queue lag before skipping exploratory searches. */
+    /** <p>Max job queue lag before skipping exploratory searches. */
     private static final int MAX_LAG_BEFORE_SKIP_SEARCH = SystemVersion.isSlow() ? 1000 : 500;
-    /** Delay before publishing RouterInfo at startup. */
+    /** <p>Delay before publishing RouterInfo at startup. */
     private static final int PUBLISH_JOB_DELAY = 15*1000;
-    /** Rate-limit Client subDb exploratory drop WARN (10s). @since 0.9.71+. */
+    /** <p>Rate-limit Client subDb exploratory drop WARN (10s). @since 0.9.71+. */
     private static volatile long _lastClientSubDbWarn;
-    /** Interval between the client subDB warnings. */
+    /** <p>Interval between the client subDB warnings. */
     private static final long CLIENT_SUBDB_WARN_INTERVAL = 10*1000L;
     /**
-     * Config property for floodfill participation.
+     * <p>Config property for floodfill participation.
      * @since 0.9.66 moved from {@link FloodfillMonitorJob}
      */
     public static final String PROP_FLOODFILL_PARTICIPANT = "router.floodfillParticipant";
     /**
-     * Config property recording floodfill status at previous restart.
+     * <p>Config property recording floodfill status at previous restart.
      * @since 0.9.66
      */
     public static final String PROP_FLOODFILL_AT_RESTART = "router.wasFloodfill";
 
     /**
-     * Main DB.
+     * <p>Main DB.
      * @param context the router context
      */
     public FloodfillNetworkDatabaseFacade(RouterContext context) {
@@ -143,7 +143,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Sub DBs.
+     * <p>Sub DBs.
      *
      * @param context the router context
      * @param dbid null for main DB
@@ -197,7 +197,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
     }
 
-    /** Start monitor jobs, throttle, and optional router refresh. */
+    /** <p>Start monitor jobs, throttle, and optional router refresh. */
     @Override
     public synchronized void startup() {
         boolean isFF;
@@ -225,7 +225,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
     }
 
-    /** Register message handlers for DatabaseLookup and DatabaseStore. */
+    /** <p>Register message handlers for DatabaseLookup and DatabaseStore. */
     @Override
     protected void createHandlers() {
         // Only initialize the handlers for the flooodfill netDb.
@@ -237,7 +237,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Register a search timeout to be processed in batches.
+     * <p>Register a search timeout to be processed in batches.
      * Instead of creating individual IterativeTimeoutJob for each peer,
      * we register here and a single BatchedSearchTimeoutJob processes all at once.
      *
@@ -253,7 +253,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Process all elapsed search timeouts.
+     * <p>Process all elapsed search timeouts.
      * Called by BatchedSearchTimeoutJob.
      */
     public void processElapsedTimeouts() {
@@ -276,7 +276,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Start the batched timeout processor.
+     * <p>Start the batched timeout processor.
      * Called from {@link #startup()}.
      */
     public void startTimeoutProcessor() {
@@ -284,16 +284,16 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Lightweight entry for batched timeout processing.
+     * <p>Lightweight entry for batched timeout processing.
      */
     private static class TimeoutEntry {
-        /** The peer being searched for. */
+        /** <p>The peer being searched for. */
         final Hash peer;
-        /** The search job being timed out. */
+        /** <p>The search job being timed out. */
         final IterativeSearchJob search;
 
         /**
-         * Entry for a peer that failed to respond.
+         * <p>Entry for a peer that failed to respond.
          *
          * @param peer the peer that didn't respond
          * @param search the search job to notify on timeout
@@ -305,27 +305,27 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Batched job that processes all search timeouts periodically.
+     * <p>Batched job that processes all search timeouts periodically.
      * Instead of having thousands of individual IterativeTimeoutJob in the queue,
      * we have a single job that processes all elapsed timeouts.
      * Runs via {@link SimpleTimer2} instead of JobQueue to avoid duplicate execution issues.
      */
     private class BatchedSearchTimeoutProcessor extends SimpleTimer2.TimedEvent {
         /**
-         * Schedule the processor with a 2-second initial delay.
+         * <p>Schedule the processor with a 2-second initial delay.
          */
         public BatchedSearchTimeoutProcessor() {
             super(SimpleTimer2.getInstance(), 2000);
         }
 
-        /** Process all elapsed search timeouts and reschedule. */
+        /** <p>Process all elapsed search timeouts and reschedule. */
         public void timeReached() {
             processElapsedTimeouts();
             reschedule(2000);
         }
 
         /**
-         * Job name for the job queue display.
+         * <p>Job name for the job queue display.
          *
          * @return the name of the job
          */
@@ -333,7 +333,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * If we are floodfill, turn it off and tell everybody.
+     * <p>If we are floodfill, turn it off and tell everybody.
      * @since 0.8.9
      */
     @Override
@@ -356,7 +356,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
                 flood(local);
                 // let the messages get out...
                 new SimpleTimer2.TimedEvent(_context.simpleTimer2()) {
-                    /** Allow time for flood messages to be dispatched. */
+                    /** <p>Allow time for flood messages to be dispatched. */
                     @Override
                     public void timeReached() {
                         // Messages should have been sent by now
@@ -373,13 +373,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * This maybe could be shorter than RepublishLeaseSetJob.REPUBLISH_LEASESET_TIMEOUT,
+     * <p>This maybe could be shorter than RepublishLeaseSetJob.REPUBLISH_LEASESET_TIMEOUT,
      * because we are sending direct, but unresponsive floodfills may take a while due to timeouts.
      */
     static final long PUBLISH_TIMEOUT = 45*1000L;
 
     /**
-     * Send our RI to the closest floodfill.
+     * <p>Send our RI to the closest floodfill.
      * @throws IllegalArgumentException if the local router info is invalid
      */
     @Override
@@ -408,14 +408,14 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Don't actually publish unless the RI didn't change during the delay.
+     * <p>Don't actually publish unless the RI didn't change during the delay.
      * @since 0.9.65
      */
     private class DelayedPublish extends SimpleTimer2.TimedEvent {
-        /** Our own router info. */
+        /** <p>Our own router info. */
         private final RouterInfo localRouterInfo;
         /**
-         * Publish this RouterInfo once the delay has elapsed.
+         * <p>Publish this RouterInfo once the delay has elapsed.
          *
          * @param local the RouterInfo to publish after delay
          */
@@ -423,7 +423,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             super(_context.simpleTimer2());
             localRouterInfo = local;
         }
-        /** Publish the RouterInfo if it hasn't changed during the delay. */
+        /** <p>Publish the RouterInfo if it hasn't changed during the delay. */
         public void timeReached() {
             RouterInfo latest = _context.router().getRouterInfo();
             boolean shouldLog = _log.shouldWarn() || _log.shouldInfo();
@@ -442,11 +442,11 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
     }
 
-    /** Initial number of concurrent floodfill peers for store operations. */
+    /** <p>Initial number of concurrent floodfill peers for store operations. */
     private static final int INITIAL_CONCURRENT = 2;
 
     /**
-     * How many floodfills one of our own LeaseSets is stored on.
+     * <p>How many floodfills one of our own LeaseSets is stored on.
      * <p>A store lands on the floodfills nearest our destination key as we
      * currently see them, so a floodfill holding an older copy that has since
      * fallen out of that set never receives the update, and it keeps answering
@@ -474,7 +474,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     static final int LEASESET_STORE_FAN_OUT = 10;
 
     /**
-     * How many floodfill peers a store for this entry should target.
+     * <p>How many floodfill peers a store for this entry should target.
      * <p>Package-visible and pure so the placement rule can be exercised
      * without a facade or a running store job.
      *
@@ -490,7 +490,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Whether sendStore should wide-flood the entry via {@link #flood} when this
+     * <p>Whether sendStore should wide-flood the entry via {@link #flood} when this
      * router participates in floodfill.
      * <p>
      * Only our own RouterInfo, which is the entry this router is authoritative
@@ -511,7 +511,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * How many FloodfillStoreJob instances sendStore should schedule
+     * <p>How many FloodfillStoreJob instances sendStore should schedule
      * alongside (or instead of) a wide flood.
      * <p>
      * Floodfill + RouterInfo: 0 — the wide flood is the whole delivery, and a
@@ -533,7 +533,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Send out a store.
+     * <p>Send out a store.
      *
      * @param key the DatabaseEntry hash
      * @param onSuccess may be null; called on reply-based store success (not used for wide-flood-only RI path)
@@ -577,7 +577,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             // was incorrect for LeaseSet publication.
             final int delay = (int) Math.min(idx * 1000L, 10_000);
             new SimpleTimer2.TimedEvent(_context.simpleTimer2()) {
-                /** Submit the store job after delay to spread flood load. */
+                /** <p>Submit the store job after delay to spread flood load. */
                 @Override
                 public void timeReached() {
                     _context.jobQueue().addJob(new FloodfillStoreJob(
@@ -604,7 +604,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * How the store for this entry leaves us, in words.
+     * <p>How the store for this entry leaves us, in words.
      * <p>Derived from {@link StoreJob#leaseSetStoreRoute}, the same decision the
      * store job makes, so the row cannot claim a path the code did not take. A
      * LeaseSet for a destination we host leaves through that destination's own
@@ -630,7 +630,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * The one row a store fan-out writes: what is stored, how it leaves, and
+     * <p>The one row a store fan-out writes: what is stored, how it leaves, and
      * every floodfill it aims at.
      * <p>One row per fan-out, not one per floodfill: a publish to ten floodfills
      * wrote ten rows that repeated the entry's name nine times and differed only
@@ -665,7 +665,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * The skip set the store jobs for one entry share. A caller that passes its
+     * <p>The skip set the store jobs for one entry share. A caller that passes its
      * own set keeps it - every peer attempted is added to it, as documented on
      * {@link #sendStore} - and a caller that passes none gets a set shared by
      * every job this call starts, which is what stops the jobs from all storing
@@ -683,7 +683,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Selects a set of floodfill participant peers to which data should be sent:
+     * <p>Selects a set of floodfill participant peers to which data should be sent:
      * random selection among the filtered floodfill participants, preferring peers
      * not queried in the last 60s to spread load, with a fallback top-up so store
      * operations never starve.
@@ -706,7 +706,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Select up to {@code concurrent} store participants, preferring peers not
+     * <p>Select up to {@code concurrent} store participants, preferring peers not
      * queried in the last 60s to spread load, with a fallback top-up so store
      * operations never starve.
      *
@@ -736,7 +736,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Increments and tests.
+     * <p>Increments and tests.
      *
      * @param key the key being flooded, tested against the per-key flood allowance
      * @return true if the flood should be throttled for this key
@@ -751,7 +751,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Check if lookup from a peer should be banned.
+     * <p>Check if lookup from a peer should be banned.
      *
      * @param from the peer hash
      * @param id the tunnel ID
@@ -764,7 +764,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Increments and tests.
+     * <p>Increments and tests.
      *
      * @param from the peer hash that sent the lookup
      * @param id the tunnel ID the lookup arrived on
@@ -777,7 +777,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * The lookup throttler, or null before startup. Its getters report the caps
+     * <p>The lookup throttler, or null before startup. Its getters report the caps
      * a lookup was actually measured against, so a log line can name those
      * numbers instead of a hand-written copy of them.
      *
@@ -787,7 +787,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     LookupThrottler lookupThrottler() { return _lookupThrottler; }
 
     /**
-     * If we are floodfill AND the key is not throttled,
+     * <p>If we are floodfill AND the key is not throttled,
      * flood it, otherwise don't.
      *
      * @param ds the entry to flood, which must be a LeaseSet for the store to accept it
@@ -809,7 +809,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Send to a subset of all floodfill peers.
+     * <p>Send to a subset of all floodfill peers.
      * We do this to implement Kademlia within the floodfills, i.e.
      * we flood to those closest to the key.
      *
@@ -910,7 +910,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Determines if we should flood the database store to a peer.
+     * <p>Determines if we should flood the database store to a peer.
      *
      * @param key the database entry hash
      * @param type database store type
@@ -934,13 +934,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         return StoreJob.shouldStoreTo(target);
     }
 
-    /** Record the store failure in the peer profile. */
+    /** <p>Record the store failure in the peer profile. */
     private static class FloodFailedJob extends JobImpl {
-        /** The peer whose reply is awaited. */
+        /** <p>The peer whose reply is awaited. */
         private final Hash _peer;
 
         /**
-         * Record a failed store for the given peer.
+         * <p>Record a failed store for the given peer.
          *
          * @param ctx router context whose profile manager records the failure
          * @param peer the floodfill peer whose flood failed, whose profile is penalized
@@ -951,20 +951,20 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
 
         public String getName() {return "Flood failed";}
-        /** Record the store failure in the peer profile. */
+        /** <p>Record the store failure in the peer profile. */
         public void runJob() {getContext().profileManager().dbStoreFailed(_peer);}
     }
 
     /**
-     * Note in the profile that the store succeeded.
+     * <p>Note in the profile that the store succeeded.
      * @since 0.9.19
      */
     private static class FloodSuccessJob extends JobImpl {
-        /** The peer being processed. */
+        /** <p>The peer being processed. */
         private final Hash _peer;
 
         /**
-         * Record a successful store for the given peer.
+         * <p>Record a successful store for the given peer.
          *
          * @param ctx router context whose profile manager records the success
          * @param peer the floodfill peer
@@ -975,12 +975,12 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
 
         public String getName() {return "Flood succeeded";}
-        /** Record the store success in the peer profile. */
+        /** <p>Record the store success in the peer profile. */
         public void runJob() {getContext().profileManager().dbStoreSuccessful(_peer);}
     }
 
     /**
-     * Public, called from console. This wakes up the floodfill monitor,
+     * <p>Public, called from console. This wakes up the floodfill monitor,
      * which will rebuild the RI and log in the event log,
      * and call setFloodfillEnabledFromMonitor which really sets it.
      * @param yes true to become floodfill, false to stop
@@ -994,6 +994,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
+     * <p>
      * Package private, called from FloodfillMonitorJob. This does not wake up the floodfill monitor.
      * @param yes true to become floodfill, false to stop; true also creates the throttler and HFDSMJ stats
      * @since 0.9.34
@@ -1011,7 +1012,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Whether this router is currently acting as a floodfill.
+     * <p>Whether this router is currently acting as a floodfill.
      *
      * @return true if enabled, as set from the config or the floodfill monitor
      */
@@ -1021,7 +1022,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Checks if a RouterInfo has floodfill capability.
+     * <p>Checks if a RouterInfo has floodfill capability.
      *
      * @param peer may be null, returns false if null
      * @return true if the RouterInfo advertises the 'f' floodfill capability
@@ -1033,7 +1034,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Return all RouterInfo entries from the local data store.
+     * <p>Return all RouterInfo entries from the local data store.
      *
      * @return list of known RouterInfo objects, never null
      */
@@ -1049,7 +1050,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Lookup using exploratory tunnels.
+     * <p>Lookup using exploratory tunnels.
      * <p>
      * Caller should check negative cache and/or banlist before calling.
      * <p>
@@ -1065,7 +1066,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Lookup using the client's tunnels.
+     * <p>Lookup using the client's tunnels.
      * <p>
      * Caller should check negative cache and/or banlist before calling.
      * Every path either schedules a search or queues onFailedLookupJob —
@@ -1150,7 +1151,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Main (router) NetDb facade, or null if not yet available.
+     * <p>Main (router) NetDb facade, or null if not yet available.
      * Client sub-DBs delegate exploratory searches here so callbacks always fire.
      *
      * @return the main FloodfillNetworkDatabaseFacade, or null
@@ -1163,7 +1164,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Queue failure callbacks so a search that cannot start never leaves
+     * <p>Queue failure callbacks so a search that cannot start never leaves
      * the caller waiting for a timeout that will never be scheduled.
      * Success and failure jobs may both be non-null (lookupDestination);
      * on failure both roles collapse to the finished/failed job.
@@ -1178,7 +1179,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Must be called by the search job queued by search() on success or failure.
+     * <p>Must be called by the search job queued by search() on success or failure.
      * @param key the key whose pending search is being retired
      */
     void complete(Hash key) {
@@ -1186,7 +1187,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Notify that we heard from or about a peer, e.g. we received a
+     * <p>Notify that we heard from or about a peer, e.g. we received a
      * DatabaseStoreMessage from them.  The ContactDrivenRefreshJob will
      * consider refreshing their RouterInfo if it is stale.
      *
@@ -1200,7 +1201,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Fire a DirectLookupJob for a stale peer, deduplicated via _activeFloodQueries.
+     * <p>Fire a DirectLookupJob for a stale peer, deduplicated via _activeFloodQueries.
      * Caller should already have verified the peer is stale and not recently probed.
      *
      * @param peer the stale peer's router hash, which keys the deduplication map
@@ -1221,7 +1222,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * List of the hashes of currently known floodfill peers.
+     * <p>List of the hashes of currently known floodfill peers.
      *
      * @return list of floodfill peer hashes, not including our own hash;
      *         not sorted and not shuffled
@@ -1232,7 +1233,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Checks if verification is in progress for the specified hash.
+     * <p>Checks if verification is in progress for the specified hash.
      *
      * @param h the key whose verifying floodfill is being tested
      * @return true if a FloodfillVerifyStoreJob for this key is still running
@@ -1241,7 +1242,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     boolean isVerifyInProgress(Hash h) {return _verifiesInProgress.contains(h);}
 
     /**
-     * Marks verification as started for the specified hash.
+     * <p>Marks verification as started for the specified hash.
      *
      * @param h the key being verified by a FloodfillVerifyStoreJob
      * @since 0.7.10
@@ -1249,7 +1250,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     void verifyStarted(Hash h) {_verifiesInProgress.add(h);}
 
     /**
-     * Marks verification as finished for the specified hash.
+     * <p>Marks verification as finished for the specified hash.
      *
      * @param h the key whose verifying floodfill has just completed
      * @since 0.7.10
@@ -1257,14 +1258,14 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     void verifyFinished(Hash h) {_verifiesInProgress.remove(h);}
 
     /**
-     * Minimum number of active peers before dropping router info lookups.
+     * <p>Minimum number of active peers before dropping router info lookups.
      * NTCP connections drop quickly but SSU takes a while, so this is
      * kept a little higher than 1 or 2.
      */
     protected static final int MIN_ACTIVE_PEERS = SystemVersion.isSlow() ? 16 : 32;
 
     /**
-     * Search for a newer router info, drop it from the db if the search fails,
+     * <p>Search for a newer router info, drop it from the db if the search fails,
      * unless just started up or have bigger problems.
      */
     @Override
@@ -1350,6 +1351,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
              _context.jobQueue().getMaxLag() > MAX_LAG_BEFORE_SKIP_SEARCH ||
              _context.banlist().isBanlisted(peer) || uninteresting) {
             /**
+             * <p>
              * Don't try to overload ourselves (e.g. failing 3000 router refs at once, and then firing off 3000 netDb lookup tasks)
              * Also don't queue a search if we have plenty of routerinfos, as
              * KBucketSetSize() includes leasesets but avoids locking.
@@ -1445,13 +1447,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         search(peer, new DropLookupFoundJob(_context, peer, info), new DropLookupFailedJob(_context, peer, info), 8*1000L, false);
     }
 
-    /** Remove a failing peer after a lookup timeout. */
+    /** <p>Remove a failing peer after a lookup timeout. */
     private class DropLookupFailedJob extends JobImpl {
-        /** The peer being searched for. */
+        /** <p>The peer being searched for. */
         private final Hash _peer;
 
         /**
-         * Job to drop the peer after a lookup timeout.
+         * <p>Job to drop the peer after a lookup timeout.
          *
          * @param ctx router context the job runs against
          * @param peer the floodfill peer that timed out responding to a lookup
@@ -1463,7 +1465,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
 
         public String getName() { return "Timeout NetDb Lookup for Failing Peer"; }
-        /** Remove the peer from the database after lookup failure. */
+        /** <p>Remove the peer from the database after lookup failure. */
         public void runJob() {
             // A banned peer is dropped the same way as any other - the ban list
             // is what keeps it out, not this call.
@@ -1471,15 +1473,15 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
     }
 
-    /** Verify a failing peer after a successful lookup. */
+    /** <p>Verify a failing peer after a successful lookup. */
     private class DropLookupFoundJob extends JobImpl {
-        /** The peer the reply goes to. */
+        /** <p>The peer the reply goes to. */
         private final Hash _peer;
-        /** The router info being stored. */
+        /** <p>The router info being stored. */
         private final RouterInfo _info;
 
         /**
-         * Job to verify a failing peer after a successful lookup.
+         * <p>Job to verify a failing peer after a successful lookup.
          *
          * @param ctx router context the job runs against
          * @param peer the floodfill peer that returned the same RouterInfo we already had
@@ -1492,7 +1494,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
 
         public String getName() { return "Verify NetDb Lookup for Failing Peer"; }
-        /** Compare updated RouterInfo and drop peer if unchanged. */
+        /** <p>Compare updated RouterInfo and drop peer if unchanged. */
         public void runJob() {
             // Skip verification for banned peers
             if (_context.banlist().isBanlisted(_peer)) {
@@ -1508,7 +1510,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * Look up the tunnel pool nickname for a destination.
+     * <p>Look up the tunnel pool nickname for a destination.
      * @param d the destination whose inbound, else outbound, pool nickname is wanted
      * @return the configured nickname, or the empty string if neither pool has one
      */

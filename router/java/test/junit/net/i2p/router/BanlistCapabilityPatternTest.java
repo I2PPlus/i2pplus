@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the pure capability ban pattern matcher in
+ * <p>Tests for the pure capability ban pattern matcher in
  * {@link net.i2p.router.Banlist#matchCapabilityPattern}.
  *
  * Pattern syntax: comma/space separated list of patterns; each pattern is a

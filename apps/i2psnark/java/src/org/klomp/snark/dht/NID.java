@@ -10,7 +10,7 @@ import net.i2p.crypto.SHA1Hash;
 import net.i2p.util.Clock;
 
 /**
- * Node Identifier (NID) for Kademlia DHT operations.
+ * <p>Node Identifier (NID) for Kademlia DHT operations.
  *
  * <p>A NID is a 20-byte SHA1 hash that uniquely identifies a node in the DHT keyspace. It serves as
  * the primary key for routing table entries and is used extensively throughout the DHT system for
@@ -36,13 +36,13 @@ import net.i2p.util.Clock;
 public class NID extends SHA1Hash {
 
     /**
-     * Timestamp when this node was last successfully contacted.
+     * <p>Timestamp when this node was last successfully contacted.
      * Volatile - updated from listener, lookup and cleaner threads.
      */
     private volatile long lastSeen;
 
     /**
-     * Number of consecutive timeouts or failures, counted atomically because
+     * <p>Number of consecutive timeouts or failures, counted atomically because
      * {@link #timeout()} decides the eviction bar from the value it increments
      * to. Written from the walk threads (a query that went unanswered) and from
      * the receiver thread (an error reply), and reset from the receiver and the
@@ -53,7 +53,7 @@ public class NID extends SHA1Hash {
     private final AtomicInteger fails = new AtomicInteger();
 
     /**
-     * Consecutive unanswered queries before a node is taken out of the routing table.
+     * <p>Consecutive unanswered queries before a node is taken out of the routing table.
      * Package-visible so a test can pin that the eviction bar stays well above the one
      * blacklist mark: a node is marked deaf for the walks on its first unanswered query,
      * and only a run of this many more removes the routing table entry.
@@ -61,7 +61,7 @@ public class NID extends SHA1Hash {
     static final int MAX_FAILS = 5;
 
     /**
-     * Creates a new empty NID.
+     * <p>Creates a new empty NID.
      *
      * <p>Creates an NID with null data, typically used as a placeholder or for initialization
      * purposes where the actual NID value will be set later.
@@ -71,7 +71,7 @@ public class NID extends SHA1Hash {
     }
 
     /**
-     * Creates a new NID with the specified data.
+     * <p>Creates a new NID with the specified data.
      *
      * @param data the 20-byte SHA1 hash data for this node identifier, or null for an empty NID
      */
@@ -80,7 +80,7 @@ public class NID extends SHA1Hash {
     }
 
     /**
-     * Returns the timestamp when this node was last successfully seen.
+     * <p>Returns the timestamp when this node was last successfully seen.
      *
      * @return the timestamp in milliseconds since epoch, or 0 if never seen
      */
@@ -89,7 +89,7 @@ public class NID extends SHA1Hash {
     }
 
     /**
-     * Updates the last seen timestamp and resets failure count.
+     * <p>Updates the last seen timestamp and resets failure count.
      *
      * <p>This method should be called whenever successful communication with the node occurs. It
      * updates the freshness metric and resets the failure counter, indicating the node is currently
@@ -101,7 +101,7 @@ public class NID extends SHA1Hash {
     }
 
     /**
-     * Returns the number of consecutive timeouts or failures recorded.
+     * <p>Returns the number of consecutive timeouts or failures recorded.
      *
      * @return the current failure count
      */
@@ -110,7 +110,7 @@ public class NID extends SHA1Hash {
     }
 
     /**
-     * Records one unanswered query and says whether the run is now long enough to take the
+     * <p>Records one unanswered query and says whether the run is now long enough to take the
      * node out of the routing table.
      *
      * <p>The count is consecutive - {@link #setLastSeen()} zeroes it, so one answer starts a

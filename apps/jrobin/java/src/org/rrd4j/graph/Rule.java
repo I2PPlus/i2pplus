@@ -4,18 +4,19 @@ import java.awt.BasicStroke;
 import java.awt.Paint;
 
 /**
+ * <p>
  * Abstract base class for rule elements in RRD graphs. Represents horizontal or vertical rules with
  * optional legends and styling.
  */
 class Rule extends PlotElement {
-    /** Legend text for this rule */
+    /** <p>Legend text for this rule */
     final LegendText legend;
 
-    /** Stroke style for drawing the rule line */
+    /** <p>Stroke style for drawing the rule line */
     final BasicStroke stroke;
 
     /**
-     * Creates a new rule with specified color, legend, and stroke.
+     * <p>Creates a new rule with specified color, legend, and stroke.
      *
      * @param color color for the rule line
      * @param legend optional legend text

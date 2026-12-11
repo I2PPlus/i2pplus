@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The mark a connect leaves behind when its SYN is never acknowledged, and the
+ * <p>The mark a connect leaves behind when its SYN is never acknowledged, and the
  * cooldown the router honours on it.
  * <p>The router rotates a destination's outbound tunnel only while a mark is in
  * effect, and the only other writer of that mark is the retransmit-stall
@@ -22,20 +22,20 @@ import org.junit.Test;
 public class ConnectionEgressMarkTest {
 
     /**
-     * How long the router keeps a mark in effect
+     * <p>How long the router keeps a mark in effect
      * ({@code OutboundClientMessageOneShotJob.STALL_ROTATION_COOLDOWN_MS}). The
      * writer has to outlast the router's own patience, so the value is restated
      * here and pinned against it.
      */
     private static final long ROTATION_COOLDOWN_MS = 3 * 60 * 1000L;
 
-    /** The measured connect window: {@code Elapsed: 22s} to SYN give-up. */
+    /** <p>The measured connect window: {@code Elapsed: 22s} to SYN give-up. */
     private static final long MEASURED_SYN_WINDOW_MS = 22 * 1000L;
 
     private static final Hash DEST = hashOf(1);
 
     /**
-     * A distinct destination hash, built the way the other tests in this tree do
+     * <p>A distinct destination hash, built the way the other tests in this tree do
      * it - {@code Hash} has no random factory.
      *
      * @param seed written into the first byte so two calls differ
@@ -52,7 +52,7 @@ public class ConnectionEgressMarkTest {
         StallRegistry.clear();
     }
 
-    /** A SYN give-up leaves a mark the router will act on. */
+    /** <p>A SYN give-up leaves a mark the router will act on. */
     @Test
     public void testAGiveUpMarksTheDestination() {
         long now = 1_764_000_000_000L;
@@ -62,7 +62,7 @@ public class ConnectionEgressMarkTest {
     }
 
     /**
-     * The mark has to survive the router's whole cooldown: a mark that expired
+     * <p>The mark has to survive the router's whole cooldown: a mark that expired
      * before the next attempt would leave that attempt on the failed path, which
      * is the defect this writer exists to remove.
      */
@@ -79,7 +79,7 @@ public class ConnectionEgressMarkTest {
     }
 
     /**
-     * A connect torn down before its peer was known marks nothing - a null hash
+     * <p>A connect torn down before its peer was known marks nothing - a null hash
      * would otherwise add a meaningless entry to a bounded registry.
      */
     @Test
@@ -90,7 +90,7 @@ public class ConnectionEgressMarkTest {
         assertFalse(StallRegistry.recentlyStalled(null, now, ROTATION_COOLDOWN_MS));
     }
 
-    /** The newest failure wins, so a retry that stalls again refreshes the mark. */
+    /** <p>The newest failure wins, so a retry that stalls again refreshes the mark. */
     @Test
     public void testTheNewestMarkWins() {
         long now = 1_764_000_000_000L;
@@ -104,7 +104,7 @@ public class ConnectionEgressMarkTest {
     }
 
     /**
-     * Why the SYN phase needs its own writer at all: the watchdog's grace period
+     * <p>Why the SYN phase needs its own writer at all: the watchdog's grace period
      * is longer than the whole connect window, so a connect can never reach the
      * point where the watchdog would have marked it.
      */
@@ -114,7 +114,7 @@ public class ConnectionEgressMarkTest {
                    Connection.STALL_GRACE_MS > MEASURED_SYN_WINDOW_MS);
     }
 
-    /** Marks are per destination, so one bad path does not set others aside. */
+    /** <p>Marks are per destination, so one bad path does not set others aside. */
     @Test
     public void testAnotherDestinationIsNotMarked() {
         long now = 1_764_000_000_000L;

@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.router.transport.Transport;
 
 /**
- * The NTCP2 handshake round trip time has exactly one source.
+ * <p>The NTCP2 handshake round trip time has exactly one source.
  *
  * <p>{@code EstablishBase.changeState()} is the single funnel through which both
  * establishment directions reach VERIFIED, and it is the only caller of
@@ -63,7 +63,7 @@ public class NTCPConnectionEstablishmentRttTest {
     }
 
     /**
-     * A recorded handshake RTT must carry the time it was taken, not the time a
+     * <p>A recorded handshake RTT must carry the time it was taken, not the time a
      * reader asks for it.
      *
      * <p>NTCP2 never refreshes this value, so it is the only link measurement the

@@ -20,7 +20,7 @@ import java.util.Base64;
 import org.junit.Test;
 
 /**
- * Tests the base64 an AUTH LOGIN sends, and that a command is refused before a
+ * <p>Tests the base64 an AUTH LOGIN sends, and that a command is refused before a
  * byte of it reaches the server.
  *
  * <p>The defect: the AUTH arguments were encoded with this package's MIME
@@ -38,18 +38,18 @@ import org.junit.Test;
  */
 public class SMTPClientAuthTest {
 
-    /** A password as long as a password manager generates. */
+    /** <p>A password as long as a password manager generates. */
     private static final String LONG_PASSWORD = repeat('q', 100);
 
     /**
-     * A fixture group for the AUTH LOGIN encoding; it holds no state.
+     * <p>A fixture group for the AUTH LOGIN encoding; it holds no state.
      *
      * @since 0.9.72+
      */
     public SMTPClientAuthTest() {}
 
     /**
-     * The regression: a long credential stays on one line and decodes back to
+     * <p>The regression: a long credential stays on one line and decodes back to
      * exactly what the form gave.
      */
     @Test
@@ -61,7 +61,7 @@ public class SMTPClientAuthTest {
     }
 
     /**
-     * A credential that is not ASCII is sent as its UTF-8 bytes, which is what the
+     * <p>A credential that is not ASCII is sent as its UTF-8 bytes, which is what the
      * server hashes against the account, and it still comes back as one line.
      */
     @Test
@@ -74,7 +74,7 @@ public class SMTPClientAuthTest {
     }
 
     /**
-     * The counter-example, pinned so nobody reaches for this encoder again: the
+     * <p>The counter-example, pinned so nobody reaches for this encoder again: the
      * MIME content-transfer encoder in this package breaks a long credential,
      * which is exactly what an AUTH LOGIN argument must not be.
      *
@@ -91,7 +91,7 @@ public class SMTPClientAuthTest {
     }
 
     /**
-     * A command carrying a line break is refused before anything is written, or
+     * <p>A command carrying a line break is refused before anything is written, or
      * the server has already taken the first half as the whole command and the
      * rest of it as another one.
      *
@@ -112,7 +112,7 @@ public class SMTPClientAuthTest {
     }
 
     /**
-     * A command that passes the check goes out with its terminator, so the
+     * <p>A command that passes the check goes out with its terminator, so the
      * refusal above is not simply every write failing.
      *
      * @throws Exception if the private writer or the socket field cannot be
@@ -126,7 +126,7 @@ public class SMTPClientAuthTest {
     }
 
     /**
-     * Drive the private writer over a socket that only counts what it is given.
+     * <p>Drive the private writer over a socket that only counts what it is given.
      *
      * @param cmd the command to write
      * @param written where the socket collects what was written
@@ -145,16 +145,16 @@ public class SMTPClientAuthTest {
     }
 
     /**
-     * A socket that is never connected and hands out one byte sink, so a write can
+     * <p>A socket that is never connected and hands out one byte sink, so a write can
      * be seen without a server.
      */
     private static class CountingSocket extends Socket {
 
-        /** Where this socket collects what the writer sends. */
+        /** <p>Where this socket collects what the writer sends. */
         private final ByteArrayOutputStream _written;
 
         /**
-         * Hands out the sink the test inspects.
+         * <p>Hands out the sink the test inspects.
          *
          * @param written where writes are collected
          */

@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tests for RatchetPayload block serialization and deserialization.
+ * <p>Tests for RatchetPayload block serialization and deserialization.
  */
 public class RatchetPayloadBlockTest {
 
@@ -199,7 +199,7 @@ public class RatchetPayloadBlockTest {
     }
 
     /**
-     * Test that released blocks are reused by the pool, no new instances.
+     * <p>Test that released blocks are reused by the pool, no new instances.
      *
      * @throws Exception not expected; the body only acquires and releases pooled blocks
      */
@@ -239,7 +239,7 @@ public class RatchetPayloadBlockTest {
     }
 
     /**
-     * Test that reused blocks carry the new state after the setters.
+     * <p>Test that reused blocks carry the new state after the setters.
      *
      * @throws Exception if re-parsing the re-written block fails, i.e. the bytes
      *                   {@code processPayload} was handed are rejected as malformed
@@ -293,7 +293,7 @@ public class RatchetPayloadBlockTest {
     }
 
     /**
-     * A clove with an instructions and data of the given payload size.
+     * <p>A clove with an instructions and data of the given payload size.
      *
      * @param size payload size in bytes of the data message the clove carries
      * @return a clove with delivery instructions and a data message of {@code size} zero bytes
@@ -309,7 +309,7 @@ public class RatchetPayloadBlockTest {
     }
 
     /**
-     * Simple callback implementation for testing block parsing.
+     * <p>Simple callback implementation for testing block parsing.
      */
     private static class TestCallback implements RatchetPayload.PayloadCallback {
         long dateTime;

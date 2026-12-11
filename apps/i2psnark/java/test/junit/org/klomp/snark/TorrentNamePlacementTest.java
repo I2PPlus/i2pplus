@@ -10,7 +10,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that a torrent's own name cannot move its data outside the download
+ * <p>Tests that a torrent's own name cannot move its data outside the download
  * directory. The name is written by whoever made the torrent, and the "preserve
  * original file names" option uses it as given, so ".." is a direction rather
  * than a name and lands the download in the parent of the download directory -
@@ -20,7 +20,7 @@ import static org.junit.Assert.*;
  */
 public class TorrentNamePlacementTest {
 
-    /** A real directory to resolve against, so the canonical checks mean something. */
+    /** <p>A real directory to resolve against, so the canonical checks mean something. */
     private File _dataDir;
 
     @Before
@@ -77,7 +77,7 @@ public class TorrentNamePlacementTest {
     }
 
     /**
-     * Make a fresh temporary directory.
+     * <p>Make a fresh temporary directory.
      *
      * @param prefix the name prefix
      * @return the new directory
@@ -91,7 +91,7 @@ public class TorrentNamePlacementTest {
     }
 
     /**
-     * Remove a directory and everything under it.
+     * <p>Remove a directory and everything under it.
      *
      * @param f the file or directory to remove, may be null
      */

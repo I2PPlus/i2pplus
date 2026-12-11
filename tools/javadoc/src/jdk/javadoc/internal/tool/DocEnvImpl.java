@@ -40,7 +40,7 @@ import com.sun.tools.javac.code.Source;
 import jdk.javadoc.doclet.DocletEnvironment;
 
 /**
- * This class holds the information from one run of javadoc.
+ * <p>This class holds the information from one run of javadoc.
  * Particularly the packages, classes and options specified
  * by the user.
  */
@@ -51,7 +51,7 @@ public class DocEnvImpl implements DocletEnvironment {
     public final ToolEnvironment toolEnv;
 
     /**
-     * Construct a doclet environment.
+     * <p>Construct a doclet environment.
      *
      * @param toolEnv the tool environment
      * @param etable the includes table, providing all the information

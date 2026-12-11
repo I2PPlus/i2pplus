@@ -13,7 +13,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Pins the input buffering {@link Peer#buffered(InputStream)} applies to a
+ * <p>Pins the input buffering {@link Peer#buffered(InputStream)} applies to a
  * connection we dial, which the accepted-connection path has had for years and the
  * dialed path has not. The framing reads in {@code PeerConnectionIn} go through a
  * {@code DataInputStream}, which asks the stream beneath it once per primitive, so
@@ -24,11 +24,11 @@ import org.junit.Test;
  */
 public class PeerInputBufferTest {
 
-    /** A PIECE header: length, message type, piece index, block offset. */
+    /** <p>A PIECE header: length, message type, piece index, block offset. */
     private static final int PIECE_HEADER_BYTES = 4 + 1 + 4 + 4;
 
     /**
-     * The floor on what a PIECE header costs against an unbuffered stream: one
+     * <p>The floor on what a PIECE header costs against an unbuffered stream: one
      * read per primitive - length, type, piece index, block offset. It is a floor
      * and not an exact count because {@code DataInputStream.readInt()} is free to
      * fill its own scratch buffer in one call, as it does from JDK 21, or to read
@@ -39,7 +39,7 @@ public class PeerInputBufferTest {
     private static final int PIECE_HEADER_PRIMITIVES = 4;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one;
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one;
      * the buffering helper is static and carries no state.
      *
      * @since 0.9.72+
@@ -47,16 +47,16 @@ public class PeerInputBufferTest {
     public PeerInputBufferTest() {}
 
     /**
-     * Input stream over a fixed byte array that counts every time it is asked for
+     * <p>Input stream over a fixed byte array that counts every time it is asked for
      * bytes, one byte at a time or in a block. That total is the cost that matters:
      * each call against the streaming socket takes a lock and copies what it asks for.
      */
     private static final class CountingInputStream extends InputStream {
 
-        /** The bytes handed out, in order. */
+        /** <p>The bytes handed out, in order. */
         private final ByteArrayInputStream _delegate;
 
-        /** How many times the delegate has been asked for bytes. */
+        /** <p>How many times the delegate has been asked for bytes. */
         private int _calls;
 
         /**
@@ -92,7 +92,7 @@ public class PeerInputBufferTest {
     }
 
     /**
-     * A PIECE header as it arrives on the wire: total message length, the PIECE
+     * <p>A PIECE header as it arrives on the wire: total message length, the PIECE
      * message type, a piece index and a zero block offset.
      *
      * @return 13 bytes holding one PIECE header
@@ -107,7 +107,7 @@ public class PeerInputBufferTest {
     }
 
     /**
-     * Framing one PIECE header through an unbuffered {@code DataInputStream} costs
+     * <p>Framing one PIECE header through an unbuffered {@code DataInputStream} costs
      * at least one call against the socket stream per primitive, and always more
      * than one call in total - which is what the buffer exists to remove.
      *
@@ -126,7 +126,7 @@ public class PeerInputBufferTest {
     }
 
     /**
-     * The same header through {@link Peer#buffered(InputStream)} reaches the socket
+     * <p>The same header through {@link Peer#buffered(InputStream)} reaches the socket
      * stream exactly once, in the buffer's own fill, so the framing costs no per-field
      * calls.
      *
@@ -144,7 +144,7 @@ public class PeerInputBufferTest {
     }
 
     /**
-     * A raw stream is wrapped, so a connection we dial is buffered the way an
+     * <p>A raw stream is wrapped, so a connection we dial is buffered the way an
      * accepted one is.
      */
     @Test
@@ -154,7 +154,7 @@ public class PeerInputBufferTest {
     }
 
     /**
-     * A stream that is already buffered is returned as it is, so the accepted
+     * <p>A stream that is already buffered is returned as it is, so the accepted
      * connection is not wrapped twice and its readahead position is kept.
      */
     @Test
@@ -164,7 +164,7 @@ public class PeerInputBufferTest {
     }
 
     /**
-     * A block body larger than the buffer still arrives intact and byte for byte, and
+     * <p>A block body larger than the buffer still arrives intact and byte for byte, and
      * it is not copied through the buffer on the way, so buffering a connection does
      * not disturb the payload framing or add a copy per block.
      *

@@ -10,7 +10,7 @@ package org.klomp.snark;
 import net.i2p.data.Hash;
 
 /**
- * Callback interface for monitoring PeerCoordinator state changes.
+ * <p>Callback interface for monitoring PeerCoordinator state changes.
  *
  * <p>This interface is used to notify listeners of:
  *
@@ -26,7 +26,7 @@ import net.i2p.data.Hash;
  */
 interface CoordinatorListener {
     /**
-     * Called when the PeerCoordinator notices a change in the state of a peer.
+     * <p>Called when the PeerCoordinator notices a change in the state of a peer.
      *
      * @param coordinator the PeerCoordinator reporting the change
      * @param peer the peer whose state changed
@@ -34,7 +34,7 @@ interface CoordinatorListener {
     void peerChange(PeerCoordinator coordinator, Peer peer);
 
     /**
-     * Called when the PeerCoordinator got the MetaInfo via magnet.
+     * <p>Called when the PeerCoordinator got the MetaInfo via magnet.
      *
      * @param coordinator the PeerCoordinator that retrieved the metadata
      * @param metainfo the torrent metadata parsed out of the magnet URI
@@ -43,7 +43,7 @@ interface CoordinatorListener {
     void gotMetaInfo(PeerCoordinator coordinator, MetaInfo metainfo);
 
     /**
-     * Checks if the given number of uploaders exceeds the per-torrent upload limit.
+     * <p>Checks if the given number of uploaders exceeds the per-torrent upload limit.
      *
      * @param uploaders the current number of uploaders
      * @return true if over the limit, false otherwise
@@ -51,14 +51,14 @@ interface CoordinatorListener {
     public boolean overUploadLimit(int uploaders);
 
     /**
-     * Adds a status message for display to the user.
+     * <p>Adds a status message for display to the user.
      *
      * @param message the status text to display to the user
      */
     public void addMessage(String message);
 
     /**
-     * Is the given hash banned?
+     * <p>Is the given hash banned?
      *
      * @param h the torrent's info hash, checked against the ban list
      * @return true if banned
@@ -67,7 +67,7 @@ interface CoordinatorListener {
     public boolean isBanned(Hash h);
 
     /**
-     * Ban the given hash.
+     * <p>Ban the given hash.
      *
      * @param h the torrent's info hash to add to the ban list
      * @since 0.9.71

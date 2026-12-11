@@ -5,20 +5,20 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Log;
 
 /**
- * Helper for peer profiles page rendering and form processing.
+ * <p>Helper for peer profiles page rendering and form processing.
  * @since 0.9.33
  */
 public class ProfilesHelper extends HelperBase {
     /**
-     * Starts on tab 0, which lists every profile; {@link #setFull} or setShow() moves the
+     * <p>Starts on tab 0, which lists every profile; {@link #setFull} or setShow() moves the
      * helper to a single tier before anything is rendered.
      */
     public ProfilesHelper() {}
 
-    /** Which version of the page is shown. */
+    /** <p>Which version of the page is shown. */
     private int _full;
 
-    /** Heading for each profile row. */
+    /** <p>Heading for each profile row. */
     private static final String[] titles = {
                                             _x("All"),             // 0
                                             _x("Fast"),            // 1
@@ -27,7 +27,7 @@ public class ProfilesHelper extends HelperBase {
                                             _x("Banned")           // 4
                                            };
 
-    /** Help link for each profile row. */
+    /** <p>Help link for each profile row. */
     private static final String[] links =  {
                                             "",                    // 0
                                             "?show=fast",          // 1
@@ -37,7 +37,7 @@ public class ProfilesHelper extends HelperBase {
                                            };
 
     /**
-     * Parses the requested tier number, ignoring anything unparsable or out of range.
+     * <p>Parses the requested tier number, ignoring anything unparsable or out of range.
      *
      * @param f the profile tier to show, 0 for all, clamped to 0-4 when it parses
      */
@@ -51,7 +51,7 @@ public class ProfilesHelper extends HelperBase {
     }
 
     /**
-     * Set by show=fast|highcap|floodfill|banned param (alternative to f=N).
+     * <p>Set by show=fast|highcap|floodfill|banned param (alternative to f=N).
      * Overrides _full if present.
      * @param show the tier name to map to the numeric tier, or null to leave _full alone
      * @since 0.9.70+
@@ -66,7 +66,7 @@ public class ProfilesHelper extends HelperBase {
     }
 
     /**
-     * Render and return the profile summary page.
+     * <p>Render and return the profile summary page.
      *
      * @return empty string, writes directly to _out
      * @since 0.9.1
@@ -80,7 +80,7 @@ public class ProfilesHelper extends HelperBase {
     }
 
     /**
-     * Renders the profile summary fragment: the per-peer status list in either the
+     * <p>Renders the profile summary fragment: the per-peer status list in either the
      * full or the compact form, per {@link #_full}.
      *
      * @return empty string, writes directly to _out
@@ -94,7 +94,7 @@ public class ProfilesHelper extends HelperBase {
     }
 
     /**
-     * Renders the compact banlist fragment: every blocked router and the reason,
+     * <p>Renders the compact banlist fragment: every blocked router and the reason,
      * in the condensed one-line-per-entry layout.
      *
      * @return empty string, writes directly to _out
@@ -108,7 +108,7 @@ public class ProfilesHelper extends HelperBase {
     }
 
     /**
-     * Render only the named element for the contentonly fragment mode.
+     * <p>Render only the named element for the contentonly fragment mode.
      * Renders nothing for ids the current tab does not own; unknown ids
      * produce an empty response.
      *
@@ -131,7 +131,7 @@ public class ProfilesHelper extends HelperBase {
     }
 
     /**
-     * Return the currently selected profiles tab index.
+     * <p>Return the currently selected profiles tab index.
      *
      * @return 0 for the short view, 1 for the full view
      * @since 0.9.1
@@ -141,7 +141,7 @@ public class ProfilesHelper extends HelperBase {
     }
 
     /**
-     * Render the profiles navigation bar.
+     * <p>Render the profiles navigation bar.
      *
      * @throws IOException if writing the rendered bar to the response output fails
      * @since 0.9.1

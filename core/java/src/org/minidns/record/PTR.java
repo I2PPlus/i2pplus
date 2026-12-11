@@ -17,14 +17,14 @@ import java.io.DataInputStream;
 import java.io.IOException;
 
 /**
- * DNS PTR (Pointer) record payload.<br>
+ * <p>DNS PTR (Pointer) record payload.<br>
  * Used for reverse DNS lookups, mapping IP addresses to domain names.
  * Functionally similar to CNAME but used for reverse resolution.
  */
 public class PTR extends RRWithTarget {
 
     /**
-     * Parse a PTR record from a data stream.
+     * <p>Parse a PTR record from a data stream.
      *
      * @param dis the data input stream
      * @param data the raw DNS message data
@@ -37,7 +37,7 @@ public class PTR extends RRWithTarget {
     }
 
     /**
-     * Create a PTR record pointing at a domain name given in text form.
+     * <p>Create a PTR record pointing at a domain name given in text form.
      *
      * @param name the domain name
      */
@@ -46,7 +46,7 @@ public class PTR extends RRWithTarget {
     }
 
     /**
-     * Create a PTR record pointing at an already parsed domain name.
+     * <p>Create a PTR record pointing at an already parsed domain name.
      *
      * @param name the domain name
      */

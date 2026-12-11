@@ -14,7 +14,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * The failsafe pass reports its idle closes in two tiers, not one.
+ * <p>The failsafe pass reports its idle closes in two tiers, not one.
  *
  * <p>{@code ntcp.failsafeCloses} counted every idle connection the pumper closed
  * identically, so a pass that closed 40 connections read the same whether those closes
@@ -29,12 +29,12 @@ import org.junit.Test;
 public class EventPumperFailsafeTierTest {
 
     /**
-     * Builds nothing; every case here calls a static.
+     * <p>Builds nothing; every case here calls a static.
      */
     public EventPumperFailsafeTierTest() {
     }
 
-    /** The tier split is recorded beside the total, not instead of it. */
+    /** <p>The tier split is recorded beside the total, not instead of it. */
     @Test
     public void bothTiersAreRecorded() {
         StatManager stats = mock(StatManager.class);
@@ -44,7 +44,7 @@ public class EventPumperFailsafeTierTest {
     }
 
     /**
-     * Closes that hit no hop of ours still record the total and nothing else: the
+     * <p>Closes that hit no hop of ours still record the total and nothing else: the
      * hop counter staying absent means "none", and writing a zero every pass would
      * make a real zero indistinguishable from a pass that closed nothing.
      */
@@ -56,7 +56,7 @@ public class EventPumperFailsafeTierTest {
         verify(stats, never()).addRateData(eq(EventPumper.STAT_FAILSAFE_CLOSES_OUR_HOP), anyLong());
     }
 
-    /** A pass that closed nothing records neither counter. */
+    /** <p>A pass that closed nothing records neither counter. */
     @Test
     public void aPassThatClosedNothingRecordsNothing() {
         StatManager stats = mock(StatManager.class);
@@ -64,7 +64,7 @@ public class EventPumperFailsafeTierTest {
         verify(stats, never()).addRateData(anyString(), anyLong());
     }
 
-    /** Every close being one of ours is the state that starves the pools. */
+    /** <p>Every close being one of ours is the state that starves the pools. */
     @Test
     public void everyCloseHittingOurHopsIsStillOneSamplePerCounter() {
         StatManager stats = mock(StatManager.class);
@@ -74,7 +74,7 @@ public class EventPumperFailsafeTierTest {
     }
 
     /**
-     * The names are what the tuning pages and the log rows quote, and both must be
+     * <p>The names are what the tuning pages and the log rows quote, and both must be
      * created: {@code StatManager.addRateData()} drops an unknown name with only a
      * DEBUG line, so a counter that is written and never registered reports nothing
      * while looking like a working one.
@@ -85,7 +85,7 @@ public class EventPumperFailsafeTierTest {
         assertEquals("ntcp.failsafeClosesOurHop", EventPumper.STAT_FAILSAFE_CLOSES_OUR_HOP);
     }
 
-    /** Both counters are registered, the total as a required stat. */
+    /** <p>Both counters are registered, the total as a required stat. */
     @Test
     public void bothTierCountersAreRegistered() {
         StatManager stats = mock(StatManager.class);

@@ -8,19 +8,19 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 
 /**
- * Encrypt/decrypt headers.
+ * <p>Encrypt/decrypt headers.
  *
  * @since 0.9.54
  */
 final class SSU2Header {
 
-    /** 8 bytes of zeros. */
+    /** <p>8 bytes of zeros. */
     public static final byte[] HEADER_PROT_DATA = new byte[HEADER_PROT_DATA_LEN];
-    /** 12 bytes of zeros. */
+    /** <p>12 bytes of zeros. */
     public static final byte[] CHACHA_IV_0 = new byte[CHACHA_IV_LEN];
 
     /**
-     * Thread-scoped scratch for the trial decrypts, which run 3-6 times per
+     * <p>Thread-scoped scratch for the trial decrypts, which run 3-6 times per
      * inbound datagram on the UDP handle threads.
      * <p>
      * Safe because a trial-decrypted Header never escapes the calling method:
@@ -34,34 +34,34 @@ final class SSU2Header {
      */
     private static final class Scratch {
         /**
-         * Per-thread scratch headers and xor buffer for header protection.
+         * <p>Per-thread scratch headers and xor buffer for header protection.
          */
         private Scratch() {}
 
-        /** Reusable buffer for a session request header. */
+        /** <p>Reusable buffer for a session request header. */
         final Header session = new Header(SESSION_HEADER_SIZE);
-        /** Reusable buffer for a long header. */
+        /** <p>Reusable buffer for a long header. */
         final Header longHdr = new Header(LONG_HEADER_SIZE);
-        /** Reusable buffer for a short header. */
+        /** <p>Reusable buffer for a short header. */
         final Header shortHdr = new Header(SHORT_HEADER_SIZE);
         /**
-         * Reused by {@link #decryptDestConnID(DatagramPacket, byte[])},
+         * <p>Reused by {@link #decryptDestConnID(DatagramPacket, byte[])},
          * decryptShortHeader(), encryptShortHeader().
          */
         final byte[] xor = new byte[HEADER_PROT_DATA_LEN];
     }
 
-    /** Per-thread buffers for building headers. */
+    /** <p>Per-thread buffers for building headers. */
     private static final ThreadLocal<Scratch> SCRATCH = new ThreadLocal<Scratch>() {
         @Override
         protected Scratch initialValue() {return new Scratch();}
     };
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private SSU2Header() { /* no-op */ }
 
     /**
-     * Session Request and Session Created only. 64 bytes.
+     * <p>Session Request and Session Created only. 64 bytes.
      * Packet is unmodified.
      * <p>
      * The returned Header is scratch, valid only until the next trial decrypt
@@ -83,7 +83,7 @@ final class SSU2Header {
     }
 
     /**
-     * Retry, Token Request, Peer Test only. 32 bytes.
+     * <p>Retry, Token Request, Peer Test only. 32 bytes.
      * Packet is unmodified.
      * <p>
      * The returned Header is scratch, valid only until the next trial decrypt
@@ -105,7 +105,7 @@ final class SSU2Header {
     }
 
     /**
-     * Session Confirmed and data phase. 16 bytes.
+     * <p>Session Confirmed and data phase. 16 bytes.
      * Packet is unmodified.
      * <p>
      * The returned Header is scratch, valid only until the next trial decrypt
@@ -127,7 +127,7 @@ final class SSU2Header {
     }
 
     /**
-     * Decrypt bytes 0-7 in header.
+     * <p>Decrypt bytes 0-7 in header.
      * Packet is unmodified.
      *
      * @param pkt must be 8 bytes min
@@ -149,7 +149,7 @@ final class SSU2Header {
     }
 
     /**
-     * Copy the header back to the packet. Cannot be undone.
+     * <p>Copy the header back to the packet. Cannot be undone.
      *
      * @param packet the packet the trial-decrypted header came from
      * @param header the scratch Header to copy back over the packet's header
@@ -163,7 +163,7 @@ final class SSU2Header {
 
 
     /**
-     * Decrypt bytes 0-63 from pkt to header
+     * <p>Decrypt bytes 0-63 from pkt to header
      * First 64 bytes
      * Packet is unmodified.
      *
@@ -181,7 +181,7 @@ final class SSU2Header {
     }
 
     /**
-     * Decrypt bytes 0-31 from pkt to header.
+     * <p>Decrypt bytes 0-31 from pkt to header.
      * First 32 bytes
      * Packet is unmodified.
      *
@@ -199,7 +199,7 @@ final class SSU2Header {
     }
 
     /**
-     * Decrypt bytes 0-15 to header.
+     * <p>Decrypt bytes 0-15 to header.
      * Packet is unmodified.
      * <p>
      * First 8 bytes uses key1 and the next-to-last 12 bytes as the IV.
@@ -229,82 +229,82 @@ final class SSU2Header {
     }
 
     /**
-     * A temporary structure returned from trial decrypt,
+     * <p>A temporary structure returned from trial decrypt,
      * with methods to access the fields.
      */
     public static class Header {
         /**
-         * The raw header bytes.
+         * <p>The raw header bytes.
          */
         public final byte[] data;
 
         /**
-         * Create a Header with the given size.
+         * <p>Create a Header with the given size.
          *
          * @param len the number of raw header bytes to allocate, one of the SHORT_HEADER_SIZE, LONG_HEADER_SIZE or SESSION_HEADER_SIZE values
          */
         public Header(int len) { data = new byte[len]; }
 
         /**
-         * Available in all header types.
+         * <p>Available in all header types.
          *
          * @return the destination connection ID, 0 if the header is all zeros
          */
         public long getDestConnID() { return DataHelper.fromLong8(data, 0); }
         /**
-         * Available in all header types.
+         * <p>Available in all header types.
          *
          * @return the packet number, for an I2P header sent before data phase it
          *         may be 0
          */
         public long getPacketNumber() { return DataHelper.fromLong(data, PKT_NUM_OFFSET, PKT_NUM_LEN); }
         /**
-         * Available in all header types.
+         * <p>Available in all header types.
          *
          * @return the message type byte
          */
         public int getType() { return data[TYPE_OFFSET] & 0xff; }
 
         /**
-         * Short header flags byte, present only in short headers.
+         * <p>Short header flags byte, present only in short headers.
          *
          * @return the short header flags byte
          */
         public int getShortHeaderFlags() { return (int) DataHelper.fromLong(data, SHORT_HEADER_FLAGS_OFFSET, SHORT_HEADER_FLAGS_LEN); }
 
         /**
-         * SSU2 protocol version, present only in long headers.
+         * <p>SSU2 protocol version, present only in long headers.
          *
          * @return the protocol version byte
          */
         public int getVersion() { return data[VERSION_OFFSET] & 0xff; }
         /**
-         * Network ID, present only in long headers.
+         * <p>Network ID, present only in long headers.
          *
          * @return the network ID byte
          */
         public int getNetID() { return data[NETID_OFFSET] & 0xff; }
         /**
-         * Long header flags byte, present only in long headers.
+         * <p>Long header flags byte, present only in long headers.
          *
          * @return the long header flags byte
          */
         public int getHandshakeHeaderFlags() { return data[LONG_HEADER_FLAGS_OFFSET] & 0xff; }
         /**
-         * Source connection ID, present only in long headers.
+         * <p>Source connection ID, present only in long headers.
          *
          * @return the source connection ID, 0 if absent
          */
         public long getSrcConnID() { return DataHelper.fromLong8(data, SRC_CONN_ID_OFFSET); }
         /**
-         * Token, present only in long headers.
+         * <p>Token, present only in long headers.
          *
          * @return the 8-byte token as a long, 0 if absent
          */
         public long getToken() { return DataHelper.fromLong8(data, TOKEN_OFFSET); }
 
         /**
-         * X25519 ephemeral public key, present only in handshake headers.
+         * <p>X25519 ephemeral public key, present only in handshake headers.
          *
          * @return a newly allocated copy of the 32-byte ephemeral public key
          */
@@ -315,7 +315,7 @@ final class SSU2Header {
         }
 
         /**
-         * Eight characters of the ephemeral key's Base 64, unbracketed - the form
+         * <p>Eight characters of the ephemeral key's Base 64, unbracketed - the form
          * every key and tag in a log line uses. The full 44-character dump it
          * replaces was noise: a reader comparing two packets of a handshake needs
          * enough to tell the keys apart, not the key.
@@ -329,7 +329,7 @@ final class SSU2Header {
         }
 
         /**
-         * The header as a log fragment: the fields that tell one packet from
+         * <p>The header as a log fragment: the fields that tell one packet from
          * another, on two lines, with the type named in words and the ephemeral
          * key as a fingerprint.
          * <p>
@@ -360,7 +360,7 @@ final class SSU2Header {
     }
 
     /**
-     * Encryption - first 64 bytes.
+     * <p>Encryption - first 64 bytes.
      *
      * @param packet the outbound packet whose header bytes are encrypted in place
      * @param key1 the 32-byte ChaCha20 key protecting header bytes 0-7
@@ -375,7 +375,7 @@ final class SSU2Header {
     }
 
     /**
-     * First 32 bytes.
+     * <p>First 32 bytes.
      *
      * @param packet the outbound packet whose header bytes are encrypted in place
      * @param key1 the 32-byte ChaCha20 key protecting header bytes 0-7
@@ -390,7 +390,7 @@ final class SSU2Header {
     }
 
     /**
-     * First 16 bytes.
+     * <p>First 16 bytes.
      * <p>
      * First 8 bytes uses key1 and the next-to-last 12 bytes as the IV.
      * Next 8 bytes uses key2 and the last 12 bytes as the IV.

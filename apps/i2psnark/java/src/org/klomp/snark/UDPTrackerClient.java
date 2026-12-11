@@ -21,7 +21,7 @@ import net.i2p.util.SimpleTimer2;
 import org.klomp.snark.dht.DatagramSender;
 
 /**
- * One of these for all trackers and info hashes. Ref: BEP 15, proposal 160.
+ * <p>One of these for all trackers and info hashes. Ref: BEP 15, proposal 160.
  *
  * <p>The main difference from BEP 15 is that the announce response contains a 32-byte hash instead
  * of a 4-byte IP and a 2-byte port.
@@ -46,68 +46,68 @@ import org.klomp.snark.dht.DatagramSender;
  * @since 0.9.53, unused until protocol finalized in 0.9.67
  */
 class UDPTrackerClient implements I2PSessionMuxedListener {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for UDP tracker traffic. */
+    /** <p>Logger for UDP tracker traffic. */
     private final Log _log;
 
-    /** Hook to inject and receive datagrams. */
+    /** <p>Hook to inject and receive datagrams. */
     private final I2PSession _session;
 
-    /** The webapp's configuration helper. */
+    /** <p>The webapp's configuration helper. */
     private final I2PSnarkUtil _util;
-    /** Hash of this client's destination. */
+    /** <p>Hash of this client's destination. */
     private final Hash _myHash;
 
-    /** Unsigned datagrams. */
+    /** <p>Unsigned datagrams. */
     private final int _rPort;
 
-    /** Dest and port to tracker data. */
+    /** <p>Dest and port to tracker data. */
     private final ConcurrentHashMap<HostPort, Tracker> _trackers;
 
-    /** Our TID to tracker. */
+    /** <p>Our TID to tracker. */
     private final Map<Integer, ReplyWaiter> _sentQueries;
 
-    /** True while the client thread is running. */
+    /** <p>True while the client thread is running. */
     private boolean _isRunning;
 
-    /** Initial connection id sent in the connect request. */
+    /** <p>Initial connection id sent in the connect request. */
     private static final long INIT_CONN_ID = 0x41727101980L;
 
     /**
-     * No event (periodic announce).
+     * <p>No event (periodic announce).
      */
     public static final int EVENT_NONE = 0;
     /**
-     * Torrent download completed.
+     * <p>Torrent download completed.
      */
     public static final int EVENT_COMPLETED = 1;
     /**
-     * Torrent download started.
+     * <p>Torrent download started.
      */
     public static final int EVENT_STARTED = 2;
     /**
-     * Torrent stopped.
+     * <p>Torrent stopped.
      */
     public static final int EVENT_STOPPED = 3;
     /**
-     * Partial seed (BEP 21), HTTP only; not defined in the UDP protocol.
+     * <p>Partial seed (BEP 21), HTTP only; not defined in the UDP protocol.
      *
      * @since 0.9.71+
      */
     public static final int EVENT_PAUSED = 5;
 
-    /** Action value for a connection request. */
+    /** <p>Action value for a connection request. */
     private static final int ACTION_CONNECT = 0;
-    /** Action value for an announce request. */
+    /** <p>Action value for an announce request. */
     private static final int ACTION_ANNOUNCE = 1;
-    /** Action value for a scrape request. */
+    /** <p>Action value for a scrape request. */
     private static final int ACTION_SCRAPE = 2;
-    /** Action value marking an error reply. */
+    /** <p>Action value marking an error reply. */
     private static final int ACTION_ERROR = 3;
 
     /**
-     * The words for a BEP 15 action number, so a log line never prints a bare code.
+     * <p>The words for a BEP 15 action number, so a log line never prints a bare code.
      * The word is the greppable term - {@code "Sent announce"} finds every announce
      * - so the number is not repeated beside it.
      *
@@ -127,7 +127,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * A tracker as a log value: its local name when the name table knows it, the
+     * <p>A tracker as a log value: its local name when the name table knows it, the
      * bracketed eight-character form when the host is a raw base32 address. The fetch
      * path already names trackers this way, so the same tracker reads the same in
      * every snark log line.
@@ -141,7 +141,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * The words for a BEP 15 announce event number, so a log line never prints a
+     * <p>The words for a BEP 15 announce event number, so a log line never prints a
      * bare code. As for {@link #actionName(int)}, the word is what a reader greps.
      *
      * @param event one of the {@code EVENT_*} values above
@@ -161,35 +161,35 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
 
-    /** How long a connection ID stays valid, in milliseconds (BEP 15 connection lifetime). */
+    /** <p>How long a connection ID stays valid, in milliseconds (BEP 15 connection lifetime). */
     private static final long CONN_EXPIRATION = 3 * (long) 60 * 1000;
 
-    /** Query timeout before any backoff, in milliseconds. */
+    /** <p>Query timeout before any backoff, in milliseconds. */
     private static final long DEFAULT_TIMEOUT = (long) 90 * 1000;
 
     /**
-     * Time that must be left of the caller's budget for another attempt to be worth
+     * <p>Time that must be left of the caller's budget for another attempt to be worth
      * starting, in ms. Below this a resent datagram would not have time to be answered.
      */
     private static final long RETRANSMIT_FLOOR_MS = 1000;
 
     /**
-     * How many attempts the caller's overall wait is divided between, so the reply timer
+     * <p>How many attempts the caller's overall wait is divided between, so the reply timer
      * fires with time left to resend.
      */
     private static final int ATTEMPTS_PER_BUDGET = 2;
 
-    /** Announce interval used until a tracker reports one, in seconds. */
+    /** <p>Announce interval used until a tracker reports one, in seconds. */
     private static final int DEFAULT_INTERVAL = 60 * 60;
 
-    /** Shortest announce interval accepted from a tracker, in seconds. */
+    /** <p>Shortest announce interval accepted from a tracker, in seconds. */
     private static final int MIN_INTERVAL = 15 * 60;
 
-    /** Longest announce interval accepted from a tracker, in seconds. */
+    /** <p>Longest announce interval accepted from a tracker, in seconds. */
     private static final int MAX_INTERVAL = 8 * 60 * 60;
 
     /**
-     * Create a client bound to one torrent's session, listening on the port just below
+     * <p>Create a client bound to one torrent's session, listening on the port just below
      * {@link TrackerClient#PORT} so it never collides with the HTTP tracker client.
      *
      * @param ctx the application context supplying the log and timer services
@@ -207,7 +207,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         _sentQueries = new ConcurrentHashMap<>(32);
     }
 
-    /** Can't be restarted after stopping? */
+    /** <p>Can't be restarted after stopping? */
     public synchronized void start() {
         if (_isRunning) {
             return;
@@ -216,7 +216,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         _isRunning = true;
     }
 
-    /** Stop everything. */
+    /** <p>Stop everything. */
     public synchronized void stop() {
         if (!_isRunning) {
             return;
@@ -231,7 +231,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Announce and get peers for a torrent. Blocking! Caller should run in a thread.
+     * <p>Announce and get peers for a torrent. Blocking! Caller should run in a thread.
      *
      * @param ih the Info Hash (torrent)
      * @param peerID the peer ID this client announces itself under
@@ -339,7 +339,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
 
 
     /**
-     * Scrape for swarm composition for a torrent. Blocking! Caller should run in a thread.
+     * <p>Scrape for swarm composition for a torrent. Blocking! Caller should run in a thread.
      *
      * <p>BEP 15 scrape request, single info hash.
      *
@@ -411,7 +411,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Ask a tracker whether it answers BEP 15 at all, by running the connect
+     * <p>Ask a tracker whether it answers BEP 15 at all, by running the connect
      * handshake and nothing else. The connect carries a protocol id, an action
      * and a transaction id, and no info hash, so the question names no torrent
      * and asks for nothing but a connection id. Blocking, and the destination
@@ -453,7 +453,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Establish a connection to the tracker.
+     * <p>Establish a connection to the tracker.
      *
      * @param tr the tracker to connect to
      * @param untilTime the deadline time in milliseconds
@@ -505,7 +505,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Create or find a tracker entry.
+     * <p>Create or find a tracker entry.
      *
      * @param host the tracker hostname
      * @param port the tracker port
@@ -522,7 +522,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
 
 
     /**
-     * Send one time with a new tid.
+     * <p>Send one time with a new tid.
      *
      * @param tr the tracker to send the connect request to
      * @param toWait how long to wait for the reply, in ms, greater than zero
@@ -549,7 +549,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Send one time with given tid.
+     * <p>Send one time with given tid.
      *
      * @param tr the tracker to send the connect request to
      * @param tid the transaction ID to send, and to match the reply against
@@ -566,7 +566,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Send one time with a new tid.
+     * <p>Send one time with a new tid.
      *
      * @param tr the tracker to announce to
      * @param connID the connection ID from the connect response
@@ -616,7 +616,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Send one time with given tid.
+     * <p>Send one time with given tid.
      *
      * @param tr the tracker to announce to
      * @param tid the transaction ID to send, and to match the reply against
@@ -658,7 +658,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Send one time with a new tid.
+     * <p>Send one time with a new tid.
      *
      * @param tr the tracker to scrape from
      * @param connID the connection ID from the connect response
@@ -690,7 +690,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Send one time with given tid.
+     * <p>Send one time with given tid.
      *
      * @param tr the tracker to scrape from
      * @param tid the transaction ID to send, and to match the reply against
@@ -710,7 +710,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Wait after initial send, resend if necessary.
+     * <p>Wait after initial send, resend if necessary.
      *
      * @param w the outstanding query to wait for a reply on, locked throughout
      * @param untilTime deadline in ms since epoch to keep retransmitting until
@@ -768,7 +768,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * How long one attempt at a query waits before it is resent: the tracker's own query
+     * <p>How long one attempt at a query waits before it is resent: the tracker's own query
      * timeout, capped so that at least {@link #ATTEMPTS_PER_BUDGET} attempts fit inside the
      * caller's overall budget. The tracker timeout is longer than every budget the announce
      * code passes - 90 s against a 60 s announce and a 5 s fast one - so capping by the
@@ -787,7 +787,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Resend the stored payload.
+     * <p>Resend the stored payload.
      *
      * @param w the outstanding query whose stored payload is sent again
      * @param toWait the retransmit timeout in ms, used only for logging
@@ -808,7 +808,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Lowest-level send message call.
+     * <p>Lowest-level send message call.
      *
      * @param dest may be null, returns false
      * @param toPort the tracker's UDP port to send the datagram to
@@ -879,7 +879,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
 
 
     /**
-     * Receive a message.
+     * <p>Receive a message.
      *
      * @param from dest or null if it didn't come in on signed port
      * @param fromPort the local port the datagram arrived on, unused
@@ -950,7 +950,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Receive a connection reply.
+     * <p>Receive a connection reply.
      *
      * @param waiter the outstanding request this reply answers
      * @param payload the connect response: 8-byte action and tid header, an
@@ -985,7 +985,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Parses an announce reply and hands it to the waiter.
+     * <p>Parses an announce reply and hands it to the waiter.
      *
      * @param waiter the request the reply answers
      * @param payload the reply body
@@ -1023,7 +1023,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Parse a BEP 15 scrape response, single info hash: seeders, completed, leechers.
+     * <p>Parse a BEP 15 scrape response, single info hash: seeders, completed, leechers.
      *
      * @param waiter the waiter for the scrape request
      * @param payload the raw response
@@ -1046,7 +1046,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Parses an error reply and fails the waiter.
+     * <p>Parses an error reply and fails the waiter.
      *
      * @param waiter the request the reply answers
      * @param payload the reply body
@@ -1068,7 +1068,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Instruct the client that the given session has received a message.
+     * <p>Instruct the client that the given session has received a message.
      *
      * <p>Will be called only if you register via addMuxedSessionListener(). Will be called only for
      * the proto(s) and toPort(s) you register for.
@@ -1101,12 +1101,12 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
     }
 
-    /** For non-muxed. */
+    /** <p>For non-muxed. */
     @Override
     public void messageAvailable(I2PSession session, int msgId, long size) { /* no-op */ }
 
     /**
-     * Handle a reportAbuse message from the session.
+     * <p>Handle a reportAbuse message from the session.
      *
      * @param session the session that reported the abuse
      * @param severity the abuse severity
@@ -1115,7 +1115,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     public void reportAbuse(I2PSession session, int severity) { /* no-op */ }
 
     /**
-     * Handle a session disconnect.
+     * <p>Handle a session disconnect.
      *
      * @param session the session that dropped
      */
@@ -1135,7 +1135,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Handle a session error.
+     * <p>Handle a session error.
      *
      * @param session the session that reported the error
      * @param message the error message
@@ -1147,26 +1147,26 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /**
-     * Represents a response from a UDP tracker.<br>
+     * <p>Represents a response from a UDP tracker.<br>
      * This class encapsulates the tracker's response including peer lists, interval information,
      * and any error messages.
      * @since 0.9.20
      */
     public static class TrackerResponse {
 
-        /** Seconds until the next announce, set by the tracker. */
+        /** <p>Seconds until the next announce, set by the tracker. */
         private final int interval;
-        /** Peers with the torrent complete. */
+        /** <p>Peers with the torrent complete. */
         private final int complete;
-        /** Peers still downloading. */
+        /** <p>Peers still downloading. */
         private final int incomplete;
-        /** Error message from the tracker, or null. */
+        /** <p>Error message from the tracker, or null. */
         private final String error;
-        /** Peers returned by the reply. */
+        /** <p>Peers returned by the reply. */
         private final Set<Hash> peers;
 
         /**
-         * Builds a successful response from the tracker's swarm statistics.
+         * <p>Builds a successful response from the tracker's swarm statistics.
          *
          * @param interval seconds the tracker asks us to wait before the next announce
          * @param seeds number of complete peers the tracker reports in the swarm
@@ -1182,7 +1182,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Builds a response holding only the tracker's error, with no peers.
+         * <p>Builds a response holding only the tracker's error, with no peers.
          *
          * @param errorMsg the tracker supplied reason the announce did not succeed
          */
@@ -1195,7 +1195,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The peers.
+         * <p>The peers.
          *
          * @return the peer hashes, as parsed from the tracker reply
          */
@@ -1204,7 +1204,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Peer count from the tracker response.
+         * <p>Peer count from the tracker response.
          * @return the peer count, derived from peers seen plus seed/leech counts
          */
         public int getPeerCount() {
@@ -1212,7 +1212,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The seed count.
+         * <p>The seed count.
          *
          * @return number of seeds from the tracker reply
          */
@@ -1221,7 +1221,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The leech count.
+         * <p>The leech count.
          *
          * @return number of leeches from the tracker reply
          */
@@ -1230,7 +1230,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The failure reason.
+         * <p>The failure reason.
          *
          * @return error message from the tracker, or null on success
          */
@@ -1239,7 +1239,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * In seconds.
+         * <p>In seconds.
          *
          * @return seconds to wait before the next announce
          */
@@ -1248,16 +1248,16 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
     }
 
-    /** A tracker host and port. */
+    /** <p>A tracker host and port. */
     private static class HostPort {
 
-        /** The tracker host name. */
+        /** <p>The tracker host name. */
         protected final String host;
-        /** The tracker port. */
+        /** <p>The tracker port. */
         protected final int port;
 
         /**
-         * Create a host/port pair.
+         * <p>Create a host/port pair.
          *
          * @param host the tracker host
          * @param port the announce port
@@ -1268,7 +1268,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The announce port.
+         * <p>The announce port.
          *
          * @return the port advertised in the announce
          */
@@ -1277,7 +1277,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Whether hash code is present.
+         * <p>Whether hash code is present.
          *
          * @return whether h code is present
          */
@@ -1287,7 +1287,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Whether this equals the other.
+         * <p>Whether this equals the other.
          */
         @Override
         public boolean equals(Object o) {
@@ -1299,7 +1299,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * String form of the host/port pair.
+         * <p>String form of the host/port pair.
          */
         @Override
         public String toString() {
@@ -1307,34 +1307,34 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
     }
 
-    /** State of the connection id for one tracker. */
+    /** <p>State of the connection id for one tracker. */
     private enum ConnState {
-        /** No valid id held, a connect is needed. */
+        /** <p>No valid id held, a connect is needed. */
         INVALID,
-        /** A connect request is outstanding. */
+        /** <p>A connect request is outstanding. */
         IN_PROGRESS,
-        /** A valid id is held. */
+        /** <p>A valid id is held. */
         VALID
     }
 
-    /** One UDP tracker and its connection state. */
+    /** <p>One UDP tracker and its connection state. */
     private class Tracker extends HostPort {
 
-        /** Lock guarding the tracker destination. */
+        /** <p>Lock guarding the tracker destination. */
         private final Object destLock = new Object();
-        /** Destination used for the connection to this tracker. */
+        /** <p>Destination used for the connection to this tracker. */
         private Destination dest;
-        /** Connection id from the tracker, null when none is held. */
+        /** <p>Connection id from the tracker, null when none is held. */
         private Long cid;
-        /** When the connection id expires. */
+        /** <p>When the connection id expires. */
         private long expires;
-        /** Consecutive failed requests to this tracker. */
+        /** <p>Consecutive failed requests to this tracker. */
         private int consecFails;
-        /** Current state of the connection id. */
+        /** <p>Current state of the connection id. */
         private ConnState state = ConnState.INVALID;
 
         /**
-         * Prepares to talk to one UDP tracker.
+         * <p>Prepares to talk to one UDP tracker.
          *
          * @param host the tracker host
          * @param port the tracker port
@@ -1344,7 +1344,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The destination, or null.
+         * <p>The destination, or null.
          *
          * @param fast if true, do not lookup
          * @return dest or null
@@ -1359,7 +1359,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Store whether a connection to the tracker is in progress.
+         * <p>Store whether a connection to the tracker is in progress.
          *
          * @param yes true while a connection is in progress
          */
@@ -1373,7 +1373,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Whether a connection is in progress.
+         * <p>Whether a connection is in progress.
          *
          * @return whether conn in progress
          */
@@ -1382,7 +1382,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Whether the connection is valid.
+         * <p>Whether the connection is valid.
          *
          * @return whether conn valid
          */
@@ -1391,7 +1391,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Called when tracker connection attempt fails.
+         * <p>Called when tracker connection attempt fails.
          */
         public synchronized void connFailed() {
             replyTimeout();
@@ -1400,13 +1400,13 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
             notifyAll();
         }
 
-        /** Does not change state. */
+        /** <p>Does not change state. */
         public synchronized void replyTimeout() {
             consecFails++;
         }
 
         /**
-         * Store the connection ID and expiration.
+         * <p>Store the connection ID and expiration.
          *
          * @param cid the connection ID to store
          * @param lifetime milliseconds from now until the ID expires
@@ -1421,7 +1421,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The connection ID, or null if invalid.
+         * <p>The connection ID, or null if invalid.
          *
          * @return null if invalid
          */
@@ -1432,7 +1432,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
             return null;
         }
 
-        /** Mark an error and notify waiters. */
+        /** <p>Mark an error and notify waiters. */
         public synchronized void gotError() {
             consecFails++;
             state = ConnState.INVALID;
@@ -1441,7 +1441,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The query timeout for this connection: the default, doubled for each consecutive
+         * <p>The query timeout for this connection: the default, doubled for each consecutive
          * failure up to eight times the default.
          *
          * @return the timeout in milliseconds
@@ -1451,7 +1451,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * String form of the waiter.
+         * <p>String form of the waiter.
          */
         @Override
         public String toString() {
@@ -1470,34 +1470,35 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
     }
 
-    /** State of one outstanding tracker request. */
+    /** <p>State of one outstanding tracker request. */
     private enum WaitState {
-        /** Waiting for the reply. */
+        /** <p>Waiting for the reply. */
         INIT,
-        /** The reply arrived. */
+        /** <p>The reply arrived. */
         SUCCESS,
-        /** The reply timed out. */
+        /** <p>The reply timed out. */
         TIMEOUT,
-        /** The request failed. */
+        /** <p>The request failed. */
         FAIL
     }
 
-    /** Callback for replies. */
+    /** <p>Callback for replies. */
     private class ReplyWaiter extends SimpleTimer2.TimedEvent {
-        /** Transaction id matching the reply. */
+        /** <p>Transaction id matching the reply. */
         private final int tid;
-        /** The tracker the request was sent to. */
+        /** <p>The tracker the request was sent to. */
         private final Tracker sentTo;
-        /** The action the request carried. */
+        /** <p>The action the request carried. */
         private final int action;
-        /** The request payload that was sent. */
+        /** <p>The request payload that was sent. */
         private final byte[] data;
-        /** The parsed reply, until it arrives. */
+        /** <p>The parsed reply, until it arrives. */
         private TrackerResponse replyObject;
-        /** Current state of this request. */
+        /** <p>Current state of this request. */
         private WaitState state = WaitState.INIT;
 
         /**
+         * <p>
          * Either wait on this object with a timeout, or use non-null Runnables. Any sent data to be
          * remembered may be stored by setSentObject(). Reply object may be in {@link #getReplyObject()}.
          *
@@ -1516,7 +1517,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The ID.
+         * <p>The ID.
          *
          * @return the i d
          */
@@ -1525,7 +1526,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The sent-to tracker.
+         * <p>The sent-to tracker.
          *
          * @return the sent to
          */
@@ -1534,7 +1535,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The expected action.
+         * <p>The expected action.
          *
          * @return the BEP 15 action type the reply must carry
          */
@@ -1543,7 +1544,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The payload.
+         * <p>The payload.
          *
          * @return the already-built datagram, as sent or as to be resent
          */
@@ -1552,7 +1553,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The reply object, may be null depending on what happened. Cast to the expected type.
+         * <p>The reply object, may be null depending on what happened. Cast to the expected type.
          *
          * @return may be null depending on what happened. Cast to expected type.
          */
@@ -1561,7 +1562,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The current state of this request.
+         * <p>The current state of this request.
          *
          * @return the wait state
          */
@@ -1570,7 +1571,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Will notify this. Also removes from _sentQueries and calls heardFrom(). Sets state to
+         * <p>Will notify this. Also removes from _sentQueries and calls heardFrom(). Sets state to
          * SUCCESS or FAIL.
          *
          * @param success true if the tracker replied without an error
@@ -1582,6 +1583,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
+         * <p>
          * Will notify this and run onReply. Also removes from _sentQueries and calls heardFrom().
          *
          * @param state the new state of this request
@@ -1592,7 +1594,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * Will notify this. Also removes from _sentQueries and calls heardFrom(). Sets state to
+         * <p>Will notify this. Also removes from _sentQueries and calls heardFrom(). Sets state to
          * SUCCESS.
          *
          * @param resp the response received
@@ -1602,14 +1604,14 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
             gotReply(resp.error == null);
         }
 
-        /** Reset to the INIT state. */
+        /** <p>Reset to the INIT state. */
         @Override
         public synchronized void schedule(long toWait) {
             state = WaitState.INIT;
             super.schedule(toWait);
         }
 
-        /** Timer callback on timeout. */
+        /** <p>Timer callback on timeout. */
         public synchronized void timeReached() {
             // don't trump success or failure
             if (state != WaitState.INIT) {
@@ -1629,7 +1631,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         }
 
         /**
-         * The request this waiter is for, named by action, transaction id,
+         * <p>The request this waiter is for, named by action, transaction id,
          * tracker and current wait state.
          */
         @Override

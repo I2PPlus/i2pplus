@@ -7,17 +7,17 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Log;
 
 /**
- * Helper for tunnel peer count page rendering and form processing.
+ * <p>Helper for tunnel peer count page rendering and form processing.
  * @since 0.9.33
  */
 public class TunnelPeerCountHelper extends HelperBase {
     /**
-     * Creates a helper for the tunnel peer count page.
+     * <p>Creates a helper for the tunnel peer count page.
      */
     public TunnelPeerCountHelper() { /* nop */ }
 
     /**
-     * Renders the "All Tunnels by Peer" table, or returns it as a string when the
+     * <p>Renders the "All Tunnels by Peer" table, or returns it as a string when the
      * helper has no page output stream to write to.
      *
      * @return the tunnel peer count
@@ -40,7 +40,7 @@ public class TunnelPeerCountHelper extends HelperBase {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode of the
+     * <p>Render a single named element for the contentonly fragment mode of the
      * tunnel peer count page.
      *
      * @param id the element id

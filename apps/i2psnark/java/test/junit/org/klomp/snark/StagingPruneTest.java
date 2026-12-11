@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the staging-tree cleanup: <code>Storage.pruneEmptyDirs</code> removes
+ * <p>Tests for the staging-tree cleanup: <code>Storage.pruneEmptyDirs</code> removes
  * the folders a completed file leaves behind in the staging directory, and
  * <code>Storage.deleteIfEmpty</code> removes the torrent's own staging folder once
  * nothing is staged in it.
@@ -24,15 +24,15 @@ import org.junit.Test;
 public class StagingPruneTest {
 
     /**
-     * A fixture group for the staging-tree cleanup; it holds no state.
+     * <p>A fixture group for the staging-tree cleanup; it holds no state.
      */
     public StagingPruneTest() {}
 
-    /** The staging root built for each test, removed again afterwards. */
+    /** <p>The staging root built for each test, removed again afterwards. */
     private File _root;
 
     /**
-     * Create a staging root outside the repo, so the test never writes into the
+     * <p>Create a staging root outside the repo, so the test never writes into the
      * workspace.
      */
     @Before
@@ -45,7 +45,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * Remove whatever is left of the staging root, so a test that failed halfway
+     * <p>Remove whatever is left of the staging root, so a test that failed halfway
      * does not leave a tree behind in the temp dir.
      */
     @After
@@ -54,7 +54,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * The folders a moved file leaves behind go away, and the staging root itself
+     * <p>The folders a moved file leaves behind go away, and the staging root itself
      * is left for the caller to remove once it is empty.
      * @throws IOException if a fixture file cannot be created
      */
@@ -70,7 +70,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * A folder still holding an unfinished file is left alone, and so is its
+     * <p>A folder still holding an unfinished file is left alone, and so is its
      * parent: pruning stops at the first folder that is not empty.
      * @throws IOException if a fixture file cannot be created
      */
@@ -87,7 +87,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * The staging root is never removed by the walk up from a file, so a torrent
+     * <p>The staging root is never removed by the walk up from a file, so a torrent
      * that still has files to stage keeps its folder.
      * @throws IOException if a fixture file cannot be created
      */
@@ -101,7 +101,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * A folder outside this torrent's staging tree is not touched, so a path mixup
+     * <p>A folder outside this torrent's staging tree is not touched, so a path mixup
      * cannot delete the configured temp dir or a sibling torrent's folder.
      * @throws IOException if a fixture file cannot be created
      */
@@ -123,7 +123,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * The staging root goes once it holds nothing, which is the last thing a
+     * <p>The staging root goes once it holds nothing, which is the last thing a
      * fully-moved torrent leaves behind.
      * @throws IOException if a fixture file cannot be created
      */
@@ -137,7 +137,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * The whole staging tree of a torrent is gone after the last file is copied out
+     * <p>The whole staging tree of a torrent is gone after the last file is copied out
      * of it - the state the staging folder is left in today is a folder per folder
      * of the torrent, empty, for the life of the router.
      *
@@ -156,7 +156,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * A folder that is not empty, or does not exist, is not deleted and the call
+     * <p>A folder that is not empty, or does not exist, is not deleted and the call
      * says so - several copy threads may ask about the same folder at once.
      * @throws IOException if a fixture file cannot be created
      */
@@ -170,7 +170,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * Create a folder tree under the staging root.
+     * <p>Create a folder tree under the staging root.
      *
      * @param path folders to create, separated by slashes
      * @return the deepest folder created
@@ -184,7 +184,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * Create an empty file.
+     * <p>Create an empty file.
      *
      * @param dir the folder to create it in
      * @param name the file's name
@@ -200,7 +200,7 @@ public class StagingPruneTest {
     }
 
     /**
-     * Remove a folder and everything under it, deepest first.
+     * <p>Remove a folder and everything under it, deepest first.
      *
      * @param dir the folder to remove, ignored when null
      */

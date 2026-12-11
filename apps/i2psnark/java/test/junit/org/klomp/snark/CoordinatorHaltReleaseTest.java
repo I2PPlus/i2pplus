@@ -11,7 +11,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins what {@link PeerCoordinator#halt()} releases and what {@link
+ * <p>Pins what {@link PeerCoordinator#halt()} releases and what {@link
  * PeerCoordinator#restart()} rebuilds. A stopped torrent used to keep its whole
  * wanted-piece graph: one Piece object per piece still wanted, each with its own set
  * of peers, plus the PEX peer set and the swarm tally. At Storage.MAX_PIECES that is
@@ -22,21 +22,21 @@ import net.i2p.I2PAppContext;
  */
 public class CoordinatorHaltReleaseTest {
 
-    /** Pieces in the fixture torrent, all of them wanted. */
+    /** <p>Pieces in the fixture torrent, all of them wanted. */
     private static final int PIECES = 64;
 
-    /** Piece length in bytes. */
+    /** <p>Piece length in bytes. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public CoordinatorHaltReleaseTest() {}
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -63,7 +63,7 @@ public class CoordinatorHaltReleaseTest {
     }
 
     /**
-     * A bandwidth listener that reports nothing, so the coordinator's rate decisions
+     * <p>A bandwidth listener that reports nothing, so the coordinator's rate decisions
      * stay neutral.
      */
     private static class NullBWL implements BandwidthListener {
@@ -116,7 +116,7 @@ public class CoordinatorHaltReleaseTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk, so every piece is wanted.
+     * <p>A coordinator over a torrent with nothing on disk, so every piece is wanted.
      * The caller must halt it to stop the checker timer.
      *
      * @return a coordinator whose every piece of the fixture torrent is wanted
@@ -131,7 +131,7 @@ public class CoordinatorHaltReleaseTest {
     }
 
     /**
-     * Stopping the torrent drops the wanted-piece graph, which is what a paused
+     * <p>Stopping the torrent drops the wanted-piece graph, which is what a paused
      * large torrent was holding on to.
      *
      * @throws Throwable on coordinator construction failure
@@ -145,7 +145,7 @@ public class CoordinatorHaltReleaseTest {
     }
 
     /**
-     * Restarting rebuilds the wanted set from storage, so clearing it on halt does
+     * <p>Restarting rebuilds the wanted set from storage, so clearing it on halt does
      * not leave a resumed torrent wanting nothing.
      *
      * @throws Throwable on coordinator construction failure
@@ -162,7 +162,7 @@ public class CoordinatorHaltReleaseTest {
     }
 
     /**
-     * The byte count the console shows for a paused torrent survives the halt, so
+     * <p>The byte count the console shows for a paused torrent survives the halt, so
      * stopping a download does not make its remaining size read as zero.
      *
      * @throws Throwable on coordinator construction failure

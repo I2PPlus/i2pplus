@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Test harness for loading / storing Payload objects.
+ * <p>Test harness for loading / storing Payload objects.
  *
  */
 public class PayloadTest extends StructureTest {

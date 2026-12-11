@@ -7,7 +7,7 @@ import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 import org.junit.Test;
 
 /**
- * Contract tests for {@link BuildExecutor#buildOutcomeEvent(Result)} and
+ * <p>Contract tests for {@link BuildExecutor#buildOutcomeEvent(Result)} and
  * {@link BuildExecutor#buildDirectionStat(boolean, String)}.
  *
  * <p>The per-direction build stats exist to make inbound and outbound build
@@ -32,7 +32,7 @@ public class BuildExecutorDirectionStatTest {
                    "TimedOut", BuildExecutor.buildOutcomeEvent(Result.TIMEOUT));
     }
 
-    /** The catch-all: anything unrecognised still counts as a failure. */
+    /** <p>The catch-all: anything unrecognised still counts as a failure. */
     @Test
     public void everyOtherResultIsAFailure() {
         Result[] notSuccessOrTimeout = {

@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.SpinnerNumberModel for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.SpinnerNumberModel for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a spinner number model
  * to allow the NDT tool to run in headless environments. The model maintains
@@ -24,17 +24,17 @@ public class
 SpinnerNumberModel
 {
 	/**
-	 * The emulated spinner starts at 0; {@link #setValue} is the only thing that moves it.
+	 * <p>The emulated spinner starts at 0; {@link #setValue} is the only thing that moves it.
 	 */
 	public SpinnerNumberModel()
 	{
 	}
 
-	/** Current value, kept inside the model's range. */
+	/** <p>Current value, kept inside the model's range. */
 	private int		value;
 
 	/**
-	 * The value.
+	 * <p>The value.
 	 * @param i the number to store, which getValue returns and an emulated spinner would display
 	 */
 	public void
@@ -45,7 +45,7 @@ SpinnerNumberModel
 	}
 
 	/**
-	 * Get the number most recently passed to setValue.
+	 * <p>Get the number most recently passed to setValue.
 	 * @return the number most recently passed to setValue
 	 */
 	public int
@@ -55,7 +55,7 @@ SpinnerNumberModel
 	}
 
 	/**
-	 * The minimum (no-op).
+	 * <p>The minimum (no-op).
 	 * @param i the lower bound an emulated spinner would refuse to go below, which this stub ignores
 	 */
 	public void

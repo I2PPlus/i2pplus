@@ -4,7 +4,7 @@ import java.util.NavigableSet;
 import java.util.TreeSet;
 
 /**
- * Names for threads, so they read the same in the log, in htop and on the
+ * <p>Names for threads, so they read the same in the log, in htop and on the
  * console thread page.
  *
  * <p>The log renders the thread column at a fixed 12 characters
@@ -25,19 +25,19 @@ import java.util.TreeSet;
 public class ThreadNames {
 
     /**
-     * Constructor. Every method here is a static function of the number
+     * <p>Constructor. Every method here is a static function of the number
      * passed to it, so an instance carries no state.
      */
     public ThreadNames() {}
 
     /**
-     * The suffix is two digits, so a name with a sequence suffix has 9
+     * <p>The suffix is two digits, so a name with a sequence suffix has 9
      * characters of stem: 9 + 1 separator + 2 digits = the 12-character column.
      */
     private static final int SEQ_MODULUS = 100;
 
     /**
-     * The width of a padded sequence suffix, including the separator, for
+     * <p>The width of a padded sequence suffix, including the separator, for
      * anyone budgeting a stem length.
      *
      * @return 3, for {@code .NN}
@@ -48,7 +48,7 @@ public class ThreadNames {
     }
 
     /**
-     * A two-digit, zero-padded sequence number for a thread name, wrapped at
+     * <p>A two-digit, zero-padded sequence number for a thread name, wrapped at
      * 100. The wrap is deliberate: the counters behind these names are
      * monotonic over the router's life (one per I2CP client, per host check,
      * per SAM session), and a name that grows to {@code .1234} pushes the
@@ -64,7 +64,7 @@ public class ThreadNames {
     }
 
     /**
-     * A sequence number that is already bounded below 100 by the pool that
+     * <p>A sequence number that is already bounded below 100 by the pool that
      * allocates it, e.g. a shard index. Padded, not wrapped, so a pool that
      * outgrows its budget shows the real number instead of wrapping.
      *
@@ -77,7 +77,7 @@ public class ThreadNames {
     }
 
     /**
-     * Numbers for one family of threads that start and stop, handed out lowest
+     * <p>Numbers for one family of threads that start and stop, handed out lowest
      * first and harvested back when a thread finishes.
      *
      * <p>A monotonic counter answers a question nobody is asking - which number
@@ -103,19 +103,19 @@ public class ThreadNames {
      */
     public static class Pool {
 
-        /** The numbers handed back, waiting to be reused. */
+        /** <p>The numbers handed back, waiting to be reused. */
         private final NavigableSet<Integer> _free = new TreeSet<>();
 
-        /** The next number to hand out when {@link #_free} is empty. */
+        /** <p>The next number to hand out when {@link #_free} is empty. */
         private int _next = 1;
 
         /**
-         * A pool with no threads in it yet, so the first thread is {@code .01}.
+         * <p>A pool with no threads in it yet, so the first thread is {@code .01}.
          */
         public Pool() {}
 
         /**
-         * The lowest number no thread in this family is using.
+         * <p>The lowest number no thread in this family is using.
          *
          * @return a number to name a thread with, from 1
          */
@@ -126,7 +126,7 @@ public class ThreadNames {
         }
 
         /**
-         * Harvest a number back. The highest number in use is dropped rather
+         * <p>Harvest a number back. The highest number in use is dropped rather
          * than pooled, so a family that shrinks back to its starting size
          * returns to handing out {@code .01} upward instead of recycling a
          * tail of freed numbers.
@@ -140,7 +140,7 @@ public class ThreadNames {
         }
 
         /**
-         * The name suffix for a number from this pool, the same padded form as
+         * <p>The name suffix for a number from this pool, the same padded form as
          * {@link ThreadNames#idx(long)}. Padded and not wrapped: a pool hands
          * out numbers in use, which is a count of live threads, and a family
          * with more than 99 alive at one time should show the real number.
@@ -153,7 +153,7 @@ public class ThreadNames {
         }
 
         /**
-         * A thread named with a number from this pool, which releases the
+         * <p>A thread named with a number from this pool, which releases the
          * number when its {@code run()} returns - the point at which the thread
          * has finished, including on an exception. A thread that never returns
          * never releases, which is correct: its number is in use.
@@ -180,7 +180,7 @@ public class ThreadNames {
         }
 
         /**
-         * An {@link I2PThread}, daemon, named with a number from this pool, and
+         * <p>An {@link I2PThread}, daemon, named with a number from this pool, and
          * releasing the number when its {@code run()} returns. The {@link
          * I2PThread} form, because most of the router's threads use it for its
          * out-of-memory reporting.

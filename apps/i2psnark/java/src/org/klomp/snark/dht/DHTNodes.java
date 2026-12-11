@@ -17,7 +17,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * All the nodes we know about, stored as a mapping from node ID to a Destination and Port.
+ * <p>All the nodes we know about, stored as a mapping from node ID to a Destination and Port.
  *
  * <p>And a real Kademlia routing table, which stores node IDs only.
  *
@@ -25,40 +25,40 @@ import net.i2p.util.SimpleTimer2;
  */
 class DHTNodes {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Age after which a cached node expires. */
+    /** <p>Age after which a cached node expires. */
     private long _expireTime;
-    /** Logger for the DHT node cache. */
+    /** <p>Logger for the DHT node cache. */
     private final Log _log;
-    /** The known nodes, by node id. */
+    /** <p>The known nodes, by node id. */
     private final ConcurrentHashMap<NID, NodeInfo> _nodeMap;
-    /** The Kademlia buckets of the known nodes. */
+    /** <p>The Kademlia buckets of the known nodes. */
     private final KBucketSet<NID> _kad;
-    /** True while the node cache runs. */
+    /** <p>True while the node cache runs. */
     private volatile boolean _isRunning;
 
-    /** Stagger with other cleaners. */
+    /** <p>Stagger with other cleaners. */
     private static final long CLEAN_TIME = (long) 117 * 1000;
 
-    /** How long since last heard before deletion; BEP 5 says 15 minutes. */
+    /** <p>How long since last heard before deletion; BEP 5 says 15 minutes. */
     private static final long MAX_EXPIRE_TIME = 60 * (long) 60 * 1000;
-    /** Shortest time before a node expires. */
+    /** <p>Shortest time before a node expires. */
     private static final long MIN_EXPIRE_TIME = 30 * (long) 60 * 1000;
-    /** Step adjusting the expire time by node count. */
+    /** <p>Step adjusting the expire time by node count. */
     private static final long DELTA_EXPIRE_TIME = 6 * (long) 60 * 1000;
-    /** Most nodes stored at once. */
+    /** <p>Most nodes stored at once. */
     private static final int MAX_PEERS = 1000;
 
-    /** Buckets older than this are refreshed - BEP 5 says 15 minutes. */
+    /** <p>Buckets older than this are refreshed - BEP 5 says 15 minutes. */
     private static final long MAX_BUCKET_AGE = 15 * (long) 60 * 1000;
-    /** Nodes per Kademlia bucket. */
+    /** <p>Nodes per Kademlia bucket. */
     private static final int KAD_K = 20;
-    /** Extra Kademlia buckets beyond the bucket size. */
+    /** <p>Extra Kademlia buckets beyond the bucket size. */
     private static final int KAD_B = 1;
 
     /**
-     * Create a new DHTNodes instance.
+     * <p>Create a new DHTNodes instance.
      *
      * @param ctx the I2P application context
      * @param me our own node ID
@@ -71,13 +71,13 @@ class DHTNodes {
         _kad = new KBucketSet<>(ctx, me, KAD_K, KAD_B, new KBTrimmer(ctx, KAD_K));
     }
 
-    /** Start the DHT node manager. */
+    /** <p>Start the DHT node manager. */
     public void start() {
         _isRunning = true;
         new Cleaner();
     }
 
-    /** Stop the DHT node manager. */
+    /** <p>Stop the DHT node manager. */
     public void stop() {
         clear();
         _isRunning = false;
@@ -85,7 +85,7 @@ class DHTNodes {
 
 
     /**
-     * Number of known nodes, not total net size.
+     * <p>Number of known nodes, not total net size.
      *
      * @return the size of the known-node map, not the Kademlia table
      */
@@ -94,7 +94,7 @@ class DHTNodes {
     }
 
     /**
-     * Clear all known nodes and the routing table.
+     * <p>Clear all known nodes and the routing table.
      */
     public void clear() {
         _kad.clear();
@@ -102,7 +102,7 @@ class DHTNodes {
     }
 
     /**
-     * The node with the given ID.
+     * <p>The node with the given ID.
      *
      * @param nid the node ID to look up
      * @return the node info, or null if not found
@@ -112,7 +112,7 @@ class DHTNodes {
     }
 
     /**
-     * Insert a node if absent.
+     * <p>Insert a node if absent.
      *
      * @param nInfo the node info to insert
      * @return the old value if present, else null
@@ -126,7 +126,7 @@ class DHTNodes {
     }
 
     /**
-     * Remove a node by its ID.
+     * <p>Remove a node by its ID.
      *
      * @param nid the node ID to remove
      * @return the removed node info, or null if not found
@@ -137,7 +137,7 @@ class DHTNodes {
     }
 
     /**
-     * All known nodes.
+     * <p>All known nodes.
      *
      * @return collection of all known node infos
      */
@@ -147,7 +147,7 @@ class DHTNodes {
 
 
     /**
-     * Find the closest nodes to a given hash or node ID.
+     * <p>Find the closest nodes to a given hash or node ID.
      *
      * @param h either an InfoHash or a NID
      * @param numWant the maximum number of nodes to return
@@ -167,7 +167,7 @@ class DHTNodes {
     }
 
     /**
-     * Random keys to explore for DHT maintenance.
+     * <p>Random keys to explore for DHT maintenance.
      *
      * @return list of node IDs representing buckets that need refreshing
      */
@@ -176,7 +176,7 @@ class DHTNodes {
     }
 
     /**
-     * Debug info, HTML formatted.
+     * <p>Debug info, HTML formatted.
      *
      * @param buf the buffer to append HTML to
      */
@@ -184,10 +184,10 @@ class DHTNodes {
         buf.append(_kad.toString().replace("\n", "<br>\n"));
     }
 
-    /** Timer event expiring the cached nodes. */
+    /** <p>Timer event expiring the cached nodes. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
 
-        /** Builds the cleaner timer event. */
+        /** <p>Builds the cleaner timer event. */
         public Cleaner() {
             super(SimpleTimer2.getInstance(), 5 * CLEAN_TIME);
         }

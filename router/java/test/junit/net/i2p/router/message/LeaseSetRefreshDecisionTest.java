@@ -8,7 +8,7 @@ import net.i2p.data.LeaseSet;
 import net.i2p.data.LeaseSet2;
 
 /**
- * Tests the decisions behind refreshing an expiring LeaseSet: when the local copy
+ * <p>Tests the decisions behind refreshing an expiring LeaseSet: when the local copy
  * is old enough to be worth re-searching, and when a refresh is already marked so
  * a further send must not start another search.
  *
@@ -23,11 +23,11 @@ import net.i2p.data.LeaseSet2;
  */
 public class LeaseSetRefreshDecisionTest {
 
-    /** A typical lookup timeout: the Tuner search cap plus the job's grace. */
+    /** <p>A typical lookup timeout: the Tuner search cap plus the job's grace. */
     private static final long LEAD = 12 * 1000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; both decisions are pure, so there is nothing to set up.
      *
      * @since 0.9.72+
@@ -36,7 +36,7 @@ public class LeaseSetRefreshDecisionTest {
 
     // ---- leaseSetRefreshNeeded ----
 
-    /** A lease that expires inside the search time is refreshed now. */
+    /** <p>A lease that expires inside the search time is refreshed now. */
     @Test
     public void testExpiresInsideLead() {
         long now = 1_000_000L;
@@ -44,7 +44,7 @@ public class LeaseSetRefreshDecisionTest {
         assertTrue(OutboundClientMessageOneShotJob.leaseSetRefreshNeeded(now + 1000L, now, LEAD));
     }
 
-    /** A lease with more than the search time left is left alone. */
+    /** <p>A lease with more than the search time left is left alone. */
     @Test
     public void testFreshLeaseNotRefreshed() {
         long now = 1_000_000L;
@@ -52,7 +52,7 @@ public class LeaseSetRefreshDecisionTest {
         assertFalse(OutboundClientMessageOneShotJob.leaseSetRefreshNeeded(now + 10 * 60 * 1000L, now, LEAD));
     }
 
-    /** An already-expired lease is refreshed - the measured 7-29s-past case. */
+    /** <p>An already-expired lease is refreshed - the measured 7-29s-past case. */
     @Test
     public void testExpiredLeaseRefreshed() {
         long now = 1_000_000L;
@@ -61,7 +61,7 @@ public class LeaseSetRefreshDecisionTest {
     }
 
     /**
-     * The measured live distribution: every stale send was 7-29s past expiry, so
+     * <p>The measured live distribution: every stale send was 7-29s past expiry, so
      * all of them must take the refresh path, while a lease refreshed a minute
      * early must not.
      */
@@ -73,7 +73,7 @@ public class LeaseSetRefreshDecisionTest {
                        OutboundClientMessageOneShotJob.leaseSetRefreshNeeded(now - age * 1000L, now, LEAD));
     }
 
-    /** A zero lead only refreshes what is already expired. */
+    /** <p>A zero lead only refreshes what is already expired. */
     @Test
     public void testZeroLeadRefreshesOnlyExpired() {
         long now = 1_000_000L;
@@ -83,19 +83,19 @@ public class LeaseSetRefreshDecisionTest {
 
     // ---- leaseSetRefreshInFlight ----
 
-    /** No marker means the next send may start the search. */
+    /** <p>No marker means the next send may start the search. */
     @Test
     public void testNoMarkerAllowsRefresh() {
         assertFalse(OutboundCache.leaseSetRefreshInFlight(null, 1_000_000L));
     }
 
-    /** A marker in force suppresses a second search for the same destination. */
+    /** <p>A marker in force suppresses a second search for the same destination. */
     @Test
     public void testMarkerInForceSuppresses() {
         assertTrue(OutboundCache.leaseSetRefreshInFlight(Long.valueOf(1_012_000L), 1_000_000L));
     }
 
-    /** The marker lapses with the search window, so a failed refresh is retried. */
+    /** <p>The marker lapses with the search window, so a failed refresh is retried. */
     @Test
     public void testMarkerExpiresWithTheWindow() {
         assertFalse(OutboundCache.leaseSetRefreshInFlight(Long.valueOf(1_000_000L), 1_000_000L));
@@ -104,14 +104,14 @@ public class LeaseSetRefreshDecisionTest {
 
     // ---- fetchableLeaseSet ----
 
-    /** A v1 LeaseSet always has a public copy to search for. */
+    /** <p>A v1 LeaseSet always has a public copy to search for. */
     @Test
     public void testV1AlwaysFetchable() {
         assertTrue(OutboundClientMessageOneShotJob.fetchableLeaseSet(new LeaseSet()));
     }
 
     /**
-     * A published v2 LeaseSet is fetchable; one that is unpublished and not
+     * <p>A published v2 LeaseSet is fetchable; one that is unpublished and not
      * blinded-when-published has no public copy in the network, so searching for
      * it only pays for the round trip.
      */

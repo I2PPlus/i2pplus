@@ -1,19 +1,19 @@
 package net.i2p.stat;
 
 /**
- * Storage space for computations of various averages.
+ * <p>Storage space for computations of various averages.
  *
  * @since 0.9.4
  */
 public class RateAverages {
 
-    /** Create a new RateAverages. */
+    /** <p>Create a new RateAverages. */
     public RateAverages() {}
 
-    /** Thread-local temp instance. */
+    /** <p>Thread-local temp instance. */
     private static final ThreadLocal<RateAverages> TEMP = new ThreadLocal<RateAverages>() {
         /**
-         * Per-thread initial value.
+         * <p>Per-thread initial value.
          */
         @Override
         public RateAverages initialValue() {
@@ -22,7 +22,7 @@ public class RateAverages {
     };
 
     /**
-     * Thread-local temp instance.
+     * <p>Thread-local temp instance.
      *
      * @return thread-local temp instance.
      * @since 0.9.4
@@ -32,24 +32,24 @@ public class RateAverages {
     }
 
     /**
-     * Remove the thread-local temp instance.
+     * <p>Remove the thread-local temp instance.
      */
     public static void release() {
         TEMP.remove();
     }
 
-    /** Weighted average value. */
+    /** <p>Weighted average value. */
     private double average;
-    /** Current period average value. */
+    /** <p>Current period average value. */
     private double current;
-    /** Last period average value. */
+    /** <p>Last period average value. */
     private double last;
-    /** Sum of current and last total values. */
+    /** <p>Sum of current and last total values. */
     private double totalValues;
-    /** Sum of current and last event counts. */
+    /** <p>Sum of current and last event counts. */
     private long totalEventCount;
 
-    /** Reset all fields to zero. */
+    /** <p>Reset all fields to zero. */
     void reset() {
         average = 0;
         current = 0;
@@ -59,7 +59,7 @@ public class RateAverages {
     }
 
     /**
-     * The weighted average.
+     * <p>The weighted average.
      *
      * @return one of several things:
      *         if there are any events (current or last) =&gt; weighted average
@@ -73,7 +73,7 @@ public class RateAverages {
     }
 
     /**
-     * Stores the weighted average.
+     * <p>Stores the weighted average.
      *
      * @param average the combined period average, or the lifetime average if no events were recorded
      */
@@ -82,7 +82,7 @@ public class RateAverages {
     }
 
     /**
-     * The current average.
+     * <p>The current average.
      *
      * @return the current average == current value / current event count
      * @since 0.9.4
@@ -92,7 +92,7 @@ public class RateAverages {
     }
 
     /**
-     * Stores the current period average.
+     * <p>Stores the current period average.
      *
      * @param current the current period's value total divided by its event count
      */
@@ -101,7 +101,7 @@ public class RateAverages {
     }
 
     /**
-     * The last average.
+     * <p>The last average.
      *
      * @return the last average == last value / last event count
      * @since 0.9.4
@@ -111,7 +111,7 @@ public class RateAverages {
     }
 
     /**
-     * Stores the last period average.
+     * <p>Stores the last period average.
      *
      * @param last the previous period's value total divided by its event count
      */
@@ -120,7 +120,7 @@ public class RateAverages {
     }
 
     /**
-     * The total event count.
+     * <p>The total event count.
      *
      * @return the total event count == current + last event counts
      * @since 0.9.4
@@ -130,7 +130,7 @@ public class RateAverages {
     }
 
     /**
-     * Stores the total event count.
+     * <p>Stores the total event count.
      *
      * @param totalEventCount the current and previous periods' event counts added together
      */
@@ -139,7 +139,7 @@ public class RateAverages {
     }
 
     /**
-     * The total values.
+     * <p>The total values.
      *
      * @return the total values == current + last values
      * @since 0.9.4
@@ -149,7 +149,7 @@ public class RateAverages {
     }
 
     /**
-     * Stores the total values sum.
+     * <p>Stores the total values sum.
      *
      * @param totalValues the current and previous periods' value totals added together
      */

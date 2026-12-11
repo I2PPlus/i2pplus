@@ -9,7 +9,7 @@ import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
 
 /**
- * Receive data from the MessageOutputStream, build a packet,
+ * <p>Receive data from the MessageOutputStream, build a packet,
  * and send it through a connection.  The write calls on this
  * do NOT block, but they also do not necessarily imply immediate
  * delivery, or even the generation of a new packet.  This class
@@ -22,24 +22,24 @@ import net.i2p.util.Log;
  * the Connection is closed.
  */
 class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
-    /** Application context. */
+    /** <p>Application context. */
     private final I2PAppContext _context;
-    /** Class logger. */
+    /** <p>Class logger. */
     private final Log _log;
-    /** Streaming connection. */
+    /** <p>Streaming connection. */
     private final Connection _connection;
-    /** Dummy status. */
+    /** <p>Dummy status. */
     private static final MessageOutputStream.WriteStatus _dummyStatus = new DummyStatus();
-    /** Payload cache. */
+    /** <p>Payload cache. */
     private static final ByteCache _payloadCache = ByteCache.getInstance(128, Packet.MAX_PAYLOAD_SIZE);
     /**
-     * Reusable empty payload -- avoids per-packet ByteArray allocation for ACK-only packets.
+     * <p>Reusable empty payload -- avoids per-packet ByteArray allocation for ACK-only packets.
      * Shared across all instances via _dataLock in {@link MessageOutputStream}.
      */
     private static final ByteArray EMPTY_PAYLOAD = new ByteArray(new byte[0]);
 
     /**
-     * Create a data receiver for the given connection.
+     * <p>Create a data receiver for the given connection.
      * @param ctx application context, used to look up this class's logger
      * @param con non-null
      */
@@ -50,7 +50,7 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
     }
 
     /**
-     * This tells the flusher in MessageOutputStream whether to flush.
+     * <p>This tells the flusher in MessageOutputStream whether to flush.
      * It won't flush if this returns true.
      * <p>
      * It was: return con.getUnackedPacketsSent() &gt; 0 (i.e. Nagle)
@@ -70,7 +70,7 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
     }
 
     /**
-     * Send some data through the connection, or if there is no new data, this
+     * <p>Send some data through the connection, or if there is no new data, this
      * may generate a packet with a plain ACK/NACK or CLOSE, or nothing whatsoever
      * if there's nothing new to send.
      * <p>
@@ -135,13 +135,13 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
         }
     }
 
-    /** Failed write status. */
+    /** <p>Failed write status. */
     private static class FailedWriteStatus implements MessageOutputStream.WriteStatus {
-        /** The I/O error that caused the failure. */
+        /** <p>The I/O error that caused the failure. */
         private final IOException _error;
 
         /**
-         * Holds the I/O error to rethrow from the wait methods.
+         * <p>Holds the I/O error to rethrow from the wait methods.
          *
          * @param error the io error to rethrow
          */
@@ -150,31 +150,31 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
         }
 
         /**
-         * Wait for the write to complete.
+         * <p>Wait for the write to complete.
          */
         public void waitForCompletion(int maxWaitMs) throws IOException {
             throw _error;
         }
 
         /**
-         * Wait for the write to be accepted.
+         * <p>Wait for the write to be accepted.
          */
         public void waitForAccept(int maxWaitMs) throws IOException {
             throw _error;
         }
 
         /**
-         * Whether the write was accepted.
+         * <p>Whether the write was accepted.
          */
         public boolean writeAccepted() { return false; }
         /**
-         * Whether the write failed.
+         * <p>Whether the write failed.
          */
         public boolean writeFailed() { return true; }
     }
 
     /**
-     * Send some data through the connection, attaching any appropriate flags
+     * <p>Send some data through the connection, attaching any appropriate flags
      * onto the packet.
      * <p>
      * Called externally from Connection with args (null, 0, 0) to send an ack.
@@ -189,6 +189,7 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
     }
 
     /**
+     * <p>
      * Called externally from Connection with args (null, 0, 0, true) to send an empty data packet.
      *
      * @param buf data to be sent - may be null
@@ -205,7 +206,7 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
     }
 
     /**
-     * Whether the packet carries no data and only serves to elicit an ACK.
+     * <p>Whether the packet carries no data and only serves to elicit an ACK.
      *
      * @param size the payload size in bytes, 0 or less meaning no data
      * @return true if there is no data, this is not a SYN, and it is not the
@@ -219,7 +220,7 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
     }
 
     /**
-     * Compose a packet.
+     * <p>Compose a packet.
      * Most flags are set here; however, some are set in {@link net.i2p.client.streaming.impl.Connection#sendPacket}
      * and {@link net.i2p.client.streaming.impl.Connection.ResendPacketEvent#retransmit()}.
      * Take care not to set the same options both here and in Connection.
@@ -292,30 +293,30 @@ class ConnectionDataReceiver implements MessageOutputStream.DataReceiver {
     }
 
     /**
-     * Used if no new packet was sent.
+     * <p>Used if no new packet was sent.
      */
     private static final class DummyStatus implements MessageOutputStream.WriteStatus {
-        /** A write status that records nothing. */
+        /** <p>A write status that records nothing. */
         private DummyStatus() {}
 
         /**
-         * Wait for the write to be accepted.
+         * <p>Wait for the write to be accepted.
          */
         public final void waitForAccept(int maxWaitMs) { /* no-op */ }
         /**
-         * Wait for the write to complete.
+         * <p>Wait for the write to complete.
          */
         public final void waitForCompletion(int maxWaitMs) { /* no-op */ }
         /**
-         * Whether the write was accepted.
+         * <p>Whether the write was accepted.
          */
         public final boolean writeAccepted() { return true; }
         /**
-         * Whether the write failed.
+         * <p>Whether the write failed.
          */
         public final boolean writeFailed() { return false; }
     }
 
-    /** Release resources held by this receiver. */
+    /** <p>Release resources held by this receiver. */
     void destroy() { /* no-op */ }
 }

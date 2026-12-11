@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.event.WindowAdapter for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.event.WindowAdapter for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a window event adapter
  * to allow the NDT tool to run in headless environments. The adapter provides
@@ -24,7 +24,7 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 public class WindowAdapter {
 
     /**
-     * Headless stand-in for an AWT window listener; the stub carries no event data, so
+     * <p>Headless stand-in for an AWT window listener; the stub carries no event data, so
      * an instance needs nothing beyond construction.
      */
     public WindowAdapter() {}

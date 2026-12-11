@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * A latency judgement may revoke a latency-based promotion and nothing else.
+ * <p>A latency judgement may revoke a latency-based promotion and nothing else.
  *
  * <p>{@code demoteIfNotLowLatency} used to evict from the fast tier and the
  * high-capacity tier alike. High-capacity membership is earned from advertised

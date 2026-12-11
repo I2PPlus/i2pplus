@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Unit tests for the SAM connection ownership and AUTH authorization
+ * <p>Unit tests for the SAM connection ownership and AUTH authorization
  * decisions: which connections may manage AUTH, and which connections may
  * operate on a session they did not create.
  *

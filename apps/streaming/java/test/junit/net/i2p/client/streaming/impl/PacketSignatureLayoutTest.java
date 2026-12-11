@@ -11,7 +11,7 @@ import net.i2p.util.Log;
 import org.junit.Test;
 
 /**
- * Tests for how a received packet sizes the signature region when it is rebuilt
+ * <p>Tests for how a received packet sizes the signature region when it is rebuilt
  * for verification.
  *
  * <p>Background: a CLOSE or RESET packet may carry a signature with no FROM
@@ -40,13 +40,13 @@ import org.junit.Test;
  */
 public class PacketSignatureLayoutTest {
 
-    /** Sig type of the key that signed the packet, as the receiver knows it. */
+    /** <p>Sig type of the key that signed the packet, as the receiver knows it. */
     private static final SigType KEY_TYPE = SigType.EdDSA_SHA512_Ed25519;
-    /** Option bytes the sender actually used for the signature. */
+    /** <p>Option bytes the sender actually used for the signature. */
     private static final int SIG_OPTION_BYTES = KEY_TYPE.getSigLen();
 
     /**
-     * Build the wire bytes of a signed packet with no FROM option, padding the
+     * <p>Build the wire bytes of a signed packet with no FROM option, padding the
      * signature region to {@code optionBytes}.
      *
      * <p>Padding inside the option block is what a sender that does not need the
@@ -83,7 +83,7 @@ public class PacketSignatureLayoutTest {
     }
 
     /**
-     * The whole point of the fix: a padded signature region must not make the
+     * <p>The whole point of the fix: a padded signature region must not make the
      * rebuilt packet a different length than the one verifySignature() counted.
      * Before the fix this was 192 bytes short for the layout below (a 256 byte
      * region read as RSA_SHA256_2048 against a 64 byte EdDSA key).
@@ -103,7 +103,7 @@ public class PacketSignatureLayoutTest {
     }
 
     /**
-     * The type guessed from the option length is not the key's type here, and
+     * <p>The type guessed from the option length is not the key's type here, and
      * that must not stop verification: the signature is the leading bytes of
      * the region.
      */
@@ -124,7 +124,7 @@ public class PacketSignatureLayoutTest {
     }
 
     /**
-     * Signature bytes shorter than the key's signature cannot be verified:
+     * <p>Signature bytes shorter than the key's signature cannot be verified:
      * truncating or padding them would either invent signature bytes or hash a
      * different packet, so the packet has to be refused instead.
      */
@@ -144,7 +144,7 @@ public class PacketSignatureLayoutTest {
     }
 
     /**
-     * A packet with no signature reserves nothing, whatever the key type is.
+     * <p>A packet with no signature reserves nothing, whatever the key type is.
      */
     @Test
     public void testUnsignedPacketReservesNothing() {
@@ -158,7 +158,7 @@ public class PacketSignatureLayoutTest {
     }
 
     /**
-     * The bug that made the console useless: every WARN and ERROR in this class
+     * <p>The bug that made the console useless: every WARN and ERROR in this class
      * appends {@code toString()}, and that returned an empty string unless INFO
      * logging was on for this class.
      */

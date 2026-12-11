@@ -55,12 +55,12 @@ import java.util.jar.JarOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-/** Command line interface for Pack200.
+/** <p>Command line interface for Pack200.
  */
 
 class Driver {
     /**
-     * Creates a command line driver.
+     * <p>Creates a command line driver.
      */
     Driver() {}
     private static final ResourceBundle RESOURCE =

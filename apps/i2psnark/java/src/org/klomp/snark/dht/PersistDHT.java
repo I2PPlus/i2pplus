@@ -14,7 +14,7 @@ import net.i2p.data.DataFormatException;
 import net.i2p.util.Log;
 import net.i2p.util.SecureFileOutputStream;
 /**
- * Retrieve / Store the local DHT in a file.
+ * <p>Retrieve / Store the local DHT in a file.
  *
  * <p>Provides static methods to load and save the DHT routing table to persistent storage.
  * The DHT node list is stored in a simple text format with one node per line.
@@ -23,20 +23,20 @@ import net.i2p.util.SecureFileOutputStream;
  */
 abstract class PersistDHT {
      /**
-      * Constructor for subclasses; the load and save helpers in this base class are static.
+      * <p>Constructor for subclasses; the load and save helpers in this base class are static.
       */
 
      PersistDHT() {}
 
 
     /**
-     * On a routine save, entries older than this (one hour in ms)
+     * <p>On a routine save, entries older than this (one hour in ms)
      * are dropped; a full save keeps everything.
      */
     private static final long MAX_AGE = 60 * (long) 60 * 1000;
 
     /**
-     * Load the DHT from file, trying the backup if the primary doesn't exist.
+     * <p>Load the DHT from file, trying the backup if the primary doesn't exist.
      *
      * @param krpc the KRPC instance to load nodes into
      * @param file the primary DHT file
@@ -49,7 +49,7 @@ abstract class PersistDHT {
     }
 
     /**
-     * Load the DHT from a single file.
+     * <p>Load the DHT from a single file.
      *
      * @param krpc the KRPC instance to load nodes into
      * @param file the DHT file to load
@@ -78,7 +78,7 @@ abstract class PersistDHT {
     }
 
     /**
-     * Save the DHT to a file.
+     * <p>Save the DHT to a file.
      *
      * @param nodes the DHT nodes to save
      * @param saveAll if true, don't check last seen time

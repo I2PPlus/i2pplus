@@ -5,7 +5,7 @@ import net.i2p.I2PAppContext;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A simple ClientAppManager that supports register/unregister only,
+ * <p>A simple ClientAppManager that supports register/unregister only,
  * so that client apps may find each other in AppContext.
  * See RouterAppManager for the real thing in RouterContext.
  *
@@ -13,11 +13,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ClientAppManagerImpl implements ClientAppManager {
 
-    /** Registered name to client. */
+    /** <p>Registered name to client. */
     protected final ConcurrentHashMap<String, ClientApp> _registered;
 
     /**
-     * Creates a new ClientAppManagerImpl.
+     * <p>Creates a new ClientAppManagerImpl.
      * @param ctx the I2P app context
      */
     public ClientAppManagerImpl(I2PAppContext ctx) {
@@ -25,7 +25,7 @@ public class ClientAppManagerImpl implements ClientAppManager {
     }
 
     /**
-     * Does nothing.
+     * <p>Does nothing.
      *
      * @param app non-null
      * @param state non-null
@@ -37,7 +37,7 @@ public class ClientAppManagerImpl implements ClientAppManager {
     // TODO
     }
     /**
-     * Register with the manager under the given name,
+     * <p>Register with the manager under the given name,
      * so that other clients may find it.
      * Only required for apps used by other apps.
      *
@@ -50,7 +50,7 @@ public class ClientAppManagerImpl implements ClientAppManager {
     }
 
     /**
-     * Unregister with the manager. Name must be the same as that from {@link #register}.
+     * <p>Unregister with the manager. Name must be the same as that from {@link #register}.
      * Only required for apps used by other apps.
      *
      * @param app non-null
@@ -61,7 +61,7 @@ public class ClientAppManagerImpl implements ClientAppManager {
     }
 
     /**
-     * Get a registered app.
+     * <p>Get a registered app.
      * Only used for apps finding other apps.
      * Do not hold a static reference.
      * If you only need to find a port, use the PortMapper instead.

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for DummyValidator.
+ * <p>Tests for DummyValidator.
  * No I2P context needed.
  */
 public class DummyValidatorTest {

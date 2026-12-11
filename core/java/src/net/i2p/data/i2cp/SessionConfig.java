@@ -33,42 +33,42 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Defines the information a client must provide to create a session.
+ * <p>Defines the information a client must provide to create a session.
  *
  */
 public class SessionConfig extends DataStructureImpl {
-    /** The destination for this session. */
+    /** <p>The destination for this session. */
     private Destination _destination;
-    /** Signature authorizing this session. */
+    /** <p>Signature authorizing this session. */
     private Signature _signature;
-    /** When this session config was created. */
+    /** <p>When this session config was created. */
     private Date _creationDate;
-    /** Session configuration options. */
+    /** <p>Session configuration options. */
     private Properties _options;
 
     /**
-     * Seconds since epoch, NOT ms.
+     * <p>Seconds since epoch, NOT ms.
      *
      * @since 0.9.38
      */
     public static final String PROP_OFFLINE_EXPIRATION = "i2cp.leaseSetOfflineExpiration";
 
     /**
-     * Base 64, optionally preceded by sig type and ':', default DSA-SHA1.
+     * <p>Base 64, optionally preceded by sig type and ':', default DSA-SHA1.
      *
      * @since 0.9.38
      */
     public static final String PROP_TRANSIENT_KEY = "i2cp.leaseSetTransientPublicKey";
 
     /**
-     * Base 64, optionally preceded by sig type and ':', default DSA-SHA1.
+     * <p>Base 64, optionally preceded by sig type and ':', default DSA-SHA1.
      *
      * @since 0.9.38
      */
     public static final String PROP_OFFLINE_SIGNATURE = "i2cp.leaseSetOfflineSignature";
 
     /**
-     * If the client authorized this session more than the specified period ago,
+     * <p>If the client authorized this session more than the specified period ago,
      * refuse it, since it may be a replay attack.
      * <p>
      * Really? See also ClientManager.REQUEST_LEASESET_TIMEOUT.
@@ -79,14 +79,14 @@ public class SessionConfig extends DataStructureImpl {
     private static final long OFFSET_VALIDITY = 3 * (long) 60 * 1000;
 
     /**
-     * Create a session configuration with no destination chosen yet.
+     * <p>Create a session configuration with no destination chosen yet.
      */
     public SessionConfig() {
         this(null);
     }
 
     /**
-     * Create a session configuration stamped with the current creation time.
+     * <p>Create a session configuration stamped with the current creation time.
      *
      * @param dest the destination this session connects to, or null if not chosen yet
      */
@@ -96,7 +96,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Retrieve the destination for which this session is supposed to connect.
+     * <p>Retrieve the destination for which this session is supposed to connect.
      *
      * @return Destination for this session
      */
@@ -105,7 +105,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Determine when this session was authorized by the destination (so we can
+     * <p>Determine when this session was authorized by the destination (so we can
      * prevent replay attacks).
      *
      * @return the time the destination authorized this session, or null if never set
@@ -115,7 +115,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Creation date for this session.
+     * <p>Creation date for this session.
      *
      * @param date the time this session was authorized, used to reject replays
      */
@@ -124,7 +124,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Retrieve any configuration options for the session.
+     * <p>Retrieve any configuration options for the session.
      *
      * @return Properties of this session
      */
@@ -133,7 +133,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Configure the session with the given options;
+     * <p>Configure the session with the given options;
      * keys and values 255 bytes (not chars) max each
      * <p>
      * Defaults in SessionConfig options are, in general, NOT honored.
@@ -149,7 +149,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Return the signature authenticating this session authorization, or null.
+     * <p>Return the signature authenticating this session authorization, or null.
      * @return the signature over the session authorization, or null if none was set
      */
     public Signature getSignature() {
@@ -157,7 +157,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Signature for this session authorization.
+     * <p>Signature for this session authorization.
      *
      * @param sig the signature authenticating this session authorization
      */
@@ -166,7 +166,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Set the offline signing data.
+     * <p>Set the offline signing data.
      * Does NOT validate the signature.
      * Must be called AFTER {@link #setOptions}. Will throw ISE otherwise.
      * Side effect - modifies options.
@@ -187,7 +187,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Get the offline expiration.
+     * <p>Get the offline expiration.
      *
      * @return Java time (ms) or 0 if not initialized or does not have offline keys
      * @since 0.9.38
@@ -208,7 +208,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Gets the transient signing public key for offline signing.
+     * <p>Gets the transient signing public key for offline signing.
      *
      * @return null on error or if not initialized or does not have offline keys
      * @since 0.9.38
@@ -243,7 +243,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * The offline signature parsed from the "offlineSignature" session
+     * <p>The offline signature parsed from the "offlineSignature" session
      * option.
      *
      * @return null on error or if not initialized or does not have offline keys
@@ -267,7 +267,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Sign the structure using the supplied private key.
+     * <p>Sign the structure using the supplied private key.
      *
      * @param signingKey SigningPrivateKey to sign with.
      * If offline data is set, must be with the transient key.
@@ -287,7 +287,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Verify that the signature matches the destination's signing public key.
+     * <p>Verify that the signature matches the destination's signing public key.
      * <p>
      * Note that this also returns false if the creation date is too far in the
      * past or future. See {@link #tooOld()} and getCreationDate().
@@ -342,7 +342,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Misnamed, could be too old or too far in the future.
+     * <p>Misnamed, could be too old or too far in the future.
      *
      * @return true if the creation date is out of range
      */
@@ -357,7 +357,7 @@ public class SessionConfig extends DataStructureImpl {
     }
 
     /**
-     * Serialized session config, or empty array on failure.
+     * <p>Serialized session config, or empty array on failure.
      * @return the serialized session config, or empty array on failure
      */
     private byte[] getBytes() {
@@ -382,7 +382,7 @@ public class SessionConfig extends DataStructureImpl {
         return out.toByteArray();
     }
 
-    /** Reads the session config from a stream. */
+    /** <p>Reads the session config from a stream. */
     @Override
     public void readBytes(InputStream rawConfig) throws DataFormatException, IOException {
         _destination = Destination.create(rawConfig);
@@ -396,7 +396,7 @@ public class SessionConfig extends DataStructureImpl {
         _signature.readBytes(rawConfig);
     }
 
-    /** Writes the session config to a stream. */
+    /** <p>Writes the session config to a stream. */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if ((_destination == null) || (_options == null) || (_signature == null) || (_creationDate == null)) {
@@ -408,7 +408,7 @@ public class SessionConfig extends DataStructureImpl {
         _signature.writeBytes(out);
     }
 
-    /** Compares this session config with another object for equality. */
+    /** <p>Compares this session config with another object for equality. */
     @Override
     public boolean equals(Object object) {
         if ((object != null) && (object instanceof SessionConfig)) {
@@ -418,13 +418,13 @@ public class SessionConfig extends DataStructureImpl {
         return false;
     }
 
-    /** Hash code derived from the session signature. */
+    /** <p>Hash code derived from the session signature. */
     @Override
     public int hashCode() {
         return _signature != null ? _signature.hashCode() : 0;
     }
 
-    /** Returns a string representation of this session config. */
+    /** <p>Returns a string representation of this session config. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder("SessionConfig: ");

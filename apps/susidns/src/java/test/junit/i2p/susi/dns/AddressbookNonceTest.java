@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Every action that writes to the address book is gated on the nonce the page
+ * <p>Every action that writes to the address book is gated on the nonce the page
  * holding its form was given, so a form posted by another site - arriving with a
  * session it created itself, and no nonce - cannot write. The file import is
  * dispatched by the JSP rather than by {@code getMessages()}, and
@@ -20,20 +20,20 @@ import org.junit.Test;
  */
 public class AddressbookNonceTest {
 
-    /** The nonce a page would have been given. */
+    /** <p>The nonce a page would have been given. */
     private static final String ISSUED = "-1234567890123456789";
 
-    /** Holds no state; the gate is a static and the bean is built per case. */
+    /** <p>Holds no state; the gate is a static and the bean is built per case. */
     public AddressbookNonceTest() {}
 
-    /** A POST carrying the nonce the page was given runs. */
+    /** <p>A POST carrying the nonce the page was given runs. */
     @Test
     public void postWithTheIssuedNonceRuns() {
         assertTrue(BaseBean.isAuthorizedAction(ISSUED, ISSUED, "POST"));
     }
 
     /**
-     * The attack: a form on another site posts with no session and so no nonce,
+     * <p>The attack: a form on another site posts with no session and so no nonce,
      * and the request that creates the session gets to choose the book the
      * import writes into.
      */
@@ -44,7 +44,7 @@ public class AddressbookNonceTest {
     }
 
     /**
-     * A session that has not rendered a page has no nonce to match against, so
+     * <p>A session that has not rendered a page has no nonce to match against, so
      * nothing it posts runs - not even a request that guesses a nonce.
      */
     @Test
@@ -53,7 +53,7 @@ public class AddressbookNonceTest {
         assertFalse(BaseBean.isAuthorizedAction(ISSUED, "", "POST"));
     }
 
-    /** A nonce from an earlier page, or a guessed one, is refused. */
+    /** <p>A nonce from an earlier page, or a guessed one, is refused. */
     @Test
     public void staleOrGuessedNonceIsRefused() {
         assertFalse(BaseBean.isAuthorizedAction("0", ISSUED, "POST"));
@@ -62,7 +62,7 @@ public class AddressbookNonceTest {
     }
 
     /**
-     * An action that writes has to arrive by POST. A GET cannot carry a file and
+     * <p>An action that writes has to arrive by POST. A GET cannot carry a file and
      * needs no preflight from a browser, so a URL an img tag or a link can
      * reach is not enough on its own, nonce or not.
      */
@@ -74,7 +74,7 @@ public class AddressbookNonceTest {
     }
 
     /**
-     * The ordering the JSP has to get right: the nonce a page was given is still
+     * <p>The ordering the JSP has to get right: the nonce a page was given is still
      * the one its forms carry until {@code getSerial()} replaces it, and the
      * replacement is what the next page's forms carry.
      */

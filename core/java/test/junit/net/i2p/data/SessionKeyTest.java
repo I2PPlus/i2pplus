@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Test harness for loading / storing SessionKey objects.
+ * <p>Test harness for loading / storing SessionKey objects.
  *
  */
 public class SessionKeyTest extends StructureTest {

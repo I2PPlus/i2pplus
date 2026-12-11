@@ -33,15 +33,16 @@ import java.awt.image.RenderedImage;
 import java.awt.image.WritableRaster;
 import java.util.Hashtable;
 
-/** A collection of static utility methods for shapes and images. */
+/** <p>A collection of static utility methods for shapes and images. */
 public final class GraphicsUtils {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private GraphicsUtils() {
         // no need to instantiate this
     }
 
     /**
+     * <p>
      * Returns a shape that is (more or less) equivalent to the supplied shape. For some known shape
      * implementations ({@code Line2D}, {@code Rectangle2D}, {@code RoundRectangle2D}, {@code
      * Arc2D}, {@code Ellipse2D}, and {@code Polygon}) the copy will be an instance of that class.
@@ -93,7 +94,7 @@ public final class GraphicsUtils {
     }
 
     /**
-     * Creates a polygon from the specified {@code x} and {@code y} coordinate arrays.
+     * <p>Creates a polygon from the specified {@code x} and {@code y} coordinate arrays.
      *
      * @param xPoints the x-coordinates, read up to index {@code nPoints - 1}
      * @param yPoints the y-coordinates, read up to index {@code nPoints - 1}
@@ -115,7 +116,7 @@ public final class GraphicsUtils {
     }
 
     /**
-     * Converts a rendered image to a {@code BufferedImage}. This utility method has come from a
+     * <p>Converts a rendered image to a {@code BufferedImage}. This utility method has come from a
      * forum post by Jim Moore (jguru EID 114602).
      *
      * @param img the rendered image ({@code null} not permitted).

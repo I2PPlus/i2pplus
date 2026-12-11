@@ -8,7 +8,7 @@ import net.i2p.util.FileUtil;
 import org.junit.Test;
 
 /**
- * Tests for the threshold below which a partial piece is kept in memory rather than a temp
+ * <p>Tests for the threshold below which a partial piece is kept in memory rather than a temp
  * file. It is meant to fall when a piece allocation runs the process out of memory, so the
  * pieces after it go to disk instead of trying the allocation that just failed - the constructor
  * used to compare the piece length against the default threshold rather than the reduced one, so
@@ -19,14 +19,14 @@ import org.junit.Test;
 public class PartialPieceMemoryTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PartialPieceMemoryTest() {}
 
     /**
-     * Reads the live threshold.
+     * <p>Reads the live threshold.
      *
      * @return the piece length up to which pieces are kept in memory, in bytes
      * @throws Exception if the private field cannot be read
@@ -38,7 +38,7 @@ public class PartialPieceMemoryTest {
     }
 
     /**
-     * Writes the live threshold.
+     * <p>Writes the live threshold.
      *
      * @param len the piece length up to which pieces are kept in memory, in bytes
      * @throws Exception if the private field cannot be written
@@ -50,7 +50,7 @@ public class PartialPieceMemoryTest {
     }
 
     /**
-     * The in-memory storage a piece holds, null when it uses a temp file.
+     * <p>The in-memory storage a piece holds, null when it uses a temp file.
      *
      * @param pp the piece to look inside
      * @return the array holding the piece, or null
@@ -63,7 +63,7 @@ public class PartialPieceMemoryTest {
     }
 
     /**
-     * A piece over the reduced threshold is not allocated in memory.
+     * <p>A piece over the reduced threshold is not allocated in memory.
      *
      * @throws Exception if the threshold cannot be read or written
      */
@@ -84,7 +84,7 @@ public class PartialPieceMemoryTest {
     }
 
     /**
-     * A piece under it still is, so the reduction degrades rather than disables memory use.
+     * <p>A piece under it still is, so the reduction degrades rather than disables memory use.
      *
      * @throws Exception if the threshold cannot be read or written
      */

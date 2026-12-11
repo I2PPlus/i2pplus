@@ -13,41 +13,41 @@ import net.i2p.util.Log;
 import net.i2p.crypto.KeyStoreUtil;
 
 /**
- * Provider for managing I2PControl keystore operations.
+ * <p>Provider for managing I2PControl keystore operations.
  * Handles loading and accessing SSL certificates for secure connections.
  */
 public class KeyStoreProvider {
     /**
-     * Key algorithm used for a generated I2PControl certificate.
+     * <p>Key algorithm used for a generated I2PControl certificate.
      */
     public static final String DEFAULT_CERTIFICATE_ALGORITHM_STRING = "RSA";
     /**
-     * Key length in bits for a generated certificate key.
+     * <p>Key length in bits for a generated certificate key.
      */
     public static final int DEFAULT_CERTIFICATE_KEY_LENGTH = 4096;
     /**
-     * Lifetime in days of a generated certificate, ten years.
+     * <p>Lifetime in days of a generated certificate, ten years.
      */
     public static final int DEFAULT_CERTIFICATE_VALIDITY = 365 * 10;
     /**
-     * Subject domain a generated certificate is issued for.
+     * <p>Subject domain a generated certificate is issued for.
      */
     public final static String DEFAULT_CERTIFICATE_DOMAIN = "localhost";
     /**
-     * Alias the generated certificate is stored under in the key store.
+     * <p>Alias the generated certificate is stored under in the key store.
      */
     public final static String DEFAULT_CERTIFICATE_ALIAS = "I2PControl CA";
     /**
-     * File name of the key store holding the I2PControl certificate.
+     * <p>File name of the key store holding the I2PControl certificate.
      */
     public static final String DEFAULT_KEYSTORE_NAME = "i2pcontrol.ks";
     /**
-     * Password protecting the I2PControl key store.
+     * <p>Password protecting the I2PControl key store.
      */
     public static final String DEFAULT_KEYSTORE_PASSWORD = KeyStoreUtil.DEFAULT_KEYSTORE_PASSWORD;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(KeyStoreProvider.class);
-    /** Password used for generated certificates, set once at startup. */
+    /** <p>Password used for generated certificates, set once at startup. */
     private static String DEFAULT_CERTIFICATE_PASSWORD;
 
     static {
@@ -61,20 +61,20 @@ public class KeyStoreProvider {
     }
 
     /**
-     * Get the dynamically generated certificate password.
+     * <p>Get the dynamically generated certificate password.
      * @return the certificate password
      * @since 0.9.70
      */
     public static String getCertificatePassword() {
         return DEFAULT_CERTIFICATE_PASSWORD;
     }
-    /** Directory plugins are installed in. */
+    /** <p>Directory plugins are installed in. */
     private final String _pluginDir;
-    /** The keystore, opened on first use. */
+    /** <p>The keystore, opened on first use. */
     private KeyStore _keystore;
 
     /**
-     * Bind this provider to the plugin directory that holds the shared
+     * <p>Bind this provider to the plugin directory that holds the shared
      * keystore, without reading or creating anything yet.
      *
      * @param pluginDir path to the plugin directory for keystore storage
@@ -83,7 +83,7 @@ public class KeyStoreProvider {
         _pluginDir = pluginDir;
     }
 
-    /** Create keystore if it does not exist */
+    /** <p>Create keystore if it does not exist */
     public void initialize() {
         KeyStoreUtil.createKeys(new File(getKeyStoreLocation()),
                                 DEFAULT_KEYSTORE_PASSWORD,
@@ -97,7 +97,7 @@ public class KeyStoreProvider {
     }
 
     /**
-     * Fetch the named certificate and verify it against its own public key,
+     * <p>Fetch the named certificate and verify it against its own public key,
      * rejecting a certificate that does not check out.
      *
      * @param ks the keystore to read the certificate from
@@ -125,7 +125,7 @@ public class KeyStoreProvider {
     }
 
     /**
-     * Load the keystore, creating it first if it does not exist yet.
+     * <p>Load the keystore, creating it first if it does not exist yet.
      *
      * A keystore file that exists but cannot be read - wrong password,
      * truncated or corrupt contents - is never replaced, since that would
@@ -156,7 +156,7 @@ public class KeyStoreProvider {
     }
 
     /**
-     * Load the keystore file into the given empty keystore.
+     * <p>Load the keystore file into the given empty keystore.
      *
      * @param ks the empty keystore to load into
      * @param keyStoreFile the file to read, which must exist
@@ -173,7 +173,7 @@ public class KeyStoreProvider {
     }
 
     /**
-     * Resolve the absolute path of the keystore file this provider reads and
+     * <p>Resolve the absolute path of the keystore file this provider reads and
      * writes, named after DEFAULT_KEYSTORE_NAME inside the plugin directory.
      *
      * @return full path to the keystore file

@@ -22,7 +22,7 @@ import net.i2p.router.peermanager.ProfileOrganizer;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests for {@link TunnelPool#reportSendFailure(TunnelInfo, int)} and the
+ * <p>Tests for {@link TunnelPool#reportSendFailure(TunnelInfo, int)} and the
  * pure threshold helpers {@link TunnelPool#exceedsRemovalThreshold(int)} /
  * {@link TunnelPool#exceedsRemovalThreshold(int, boolean)}.
  * Hard statuses share the cumulative counter with TestJob and remove only
@@ -95,7 +95,7 @@ public class TunnelPoolReportSendFailureTest {
     // ---------- reportSendFailure behavior ----------
 
     /**
-     * A single hard dispatch failure must increment the shared counter
+     * <p>A single hard dispatch failure must increment the shared counter
      * but must NOT remove the tunnel.
      */
     @Test
@@ -115,7 +115,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * The fourth cumulative failure (count exceeds MAX=3) takes the removal path.
+     * <p>The fourth cumulative failure (count exceeds MAX=3) takes the removal path.
      * Use length 1 so tellProfileFailed returns early without touching profiles.
      */
     @Test
@@ -133,7 +133,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * An already-failed tunnel is left alone.
+     * <p>An already-failed tunnel is left alone.
      */
     @Test
     public void alreadyFailedTunnelIsSkipped() {
@@ -151,7 +151,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * A null tunnel must be a no-op (defensive — callers check _outTunnel).
+     * <p>A null tunnel must be a no-op (defensive — callers check _outTunnel).
      */
     @Test
     public void nullTunnelIsNoOp() {
@@ -161,7 +161,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * Soft status-3 failures increment ONLY the soft counter and do not
+     * <p>Soft status-3 failures increment ONLY the soft counter and do not
      * remove at the hard bar (4) — only above SOFT_REMOVAL_THRESHOLD.
      * This is the fix: soft must not trip getTunnelFailed()/passesScanGates.
      */
@@ -185,7 +185,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * Soft status-3 failures remove once the soft counter exceeds
+     * <p>Soft status-3 failures remove once the soft counter exceeds
      * SOFT_REMOVAL_THRESHOLD. failWithCount uses the soft count so removal
      * works even when the hard counter is still 0.
      */
@@ -208,7 +208,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * A condemnation that came from sends asks for a prompt test. The sends
+     * <p>A condemnation that came from sends asks for a prompt test. The sends
      * proved nothing about the tunnel itself, and a passing round is the only
      * thing that puts it back in service - the tunnel is out of selection from
      * the moment it is marked.
@@ -231,7 +231,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * Soft failures from a clean tunnel must not trip the scan gate
+     * <p>Soft failures from a clean tunnel must not trip the scan gate
      * (consecutiveFailures &gt; MAX) after four soft timeouts.
      */
     @Test
@@ -264,7 +264,7 @@ public class TunnelPoolReportSendFailureTest {
     // ---------- destination attribution ----------
 
     /**
-     * A distinct unreachable peer per index — the attribution tally is keyed by
+     * <p>A distinct unreachable peer per index — the attribution tally is keyed by
      * Hash, so the instances must not be equal.
      *
      * @param i the index, written into the first two bytes of the hash
@@ -278,7 +278,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * The spiral fix: once one destination has spent its allowance of soft
+     * <p>The spiral fix: once one destination has spent its allowance of soft
      * timeouts, further timeouts to it must not keep charging the tunnel, or a
      * peer that never ACKs retires every egress tunnel that ever tried it while
      * replacement builds succeed only two thirds of the time.
@@ -307,7 +307,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * A tunnel that times out against many different peers is still condemned:
+     * <p>A tunnel that times out against many different peers is still condemned:
      * the allowance is per destination, so spreading the failures across peers
      * spends the soft bar exactly as before.
      */
@@ -328,7 +328,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * A hard dispatch failure is never attributed to the destination — the
+     * <p>A hard dispatch failure is never attributed to the destination — the
      * message never left us, so the tunnel is the only actor that can be at
      * fault.
      */
@@ -349,7 +349,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * A tunnel that is already condemned charges nobody again. Its hops were
+     * <p>A tunnel that is already condemned charges nobody again. Its hops were
      * blamed when it was condemned and it is already out of selection, so every
      * later message that dies on it is a consequence of that decision, not fresh
      * evidence. The live log showed the same pair of WARNs and the same hop
@@ -378,7 +378,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * The escalation case is unreachable from this entry point - a tunnel whose
+     * <p>The escalation case is unreachable from this entry point - a tunnel whose
      * hard counter is tripped is refused at the top of the method - so the only
      * charge that reaches the bar comes from a tunnel still in service.
      */
@@ -438,7 +438,7 @@ public class TunnelPoolReportSendFailureTest {
     // ---------- build-stress gate ----------
 
     /**
-     * A pool whose recent tunnel builds succeed at the given ratio.
+     * <p>A pool whose recent tunnel builds succeed at the given ratio.
      *
      * @param buildSuccess the ratio ProfileOrganizer reports for this pool's
      *                     context, [0.0, 1.0]
@@ -455,7 +455,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * Unknown build success, a healthy ratio, and the neutral 1.0 are not
+     * <p>Unknown build success, a healthy ratio, and the neutral 1.0 are not
      * stress; the measured 64-70% of a drained router is.
      */
     @Test
@@ -470,7 +470,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * The stressed bar is double the normal one, still above the pre-emptive
+     * <p>The stressed bar is double the normal one, still above the pre-emptive
      * build window's floor and still below the point where the soft count
      * saturates and stops being a measurement.
      */
@@ -484,7 +484,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * One past the normal soft bar marks a tunnel when builds succeed and does
+     * <p>One past the normal soft bar marks a tunnel when builds succeed and does
      * not when they are failing. Hard failures are never held back: the message
      * never left us, so a replacement is wanted whatever the build rate is.
      */
@@ -500,7 +500,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * The wiring: a tunnel past the normal soft bar is left selectable while
+     * <p>The wiring: a tunnel past the normal soft bar is left selectable while
      * the pool cannot replace it.
      */
     @Test
@@ -519,7 +519,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * The same report at a healthy build rate does mark the tunnel, so the gate
+     * <p>The same report at a healthy build rate does mark the tunnel, so the gate
      * only applies when removal would leave the pool shorter.
      */
     @Test
@@ -543,7 +543,7 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
-     * Mock tunnel whose hard and soft counters and failed-flag behave like
+     * <p>Mock tunnel whose hard and soft counters and failed-flag behave like
      * TunnelCreatorConfig. Length 1 keeps tellProfileFailed on its early-return path.
      * getTunnelFailed is driven only by the explicit failed flag — soft
      * status-3 reports must not touch the hard counter at all.

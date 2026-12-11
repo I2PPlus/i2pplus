@@ -8,34 +8,34 @@ import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.router.util.CDQEntry;
 
 /**
- * Stores all the state for an unsent or partially-sent message.
+ * <p>Stores all the state for an unsent or partially-sent message.
  *
  * @since 0.9.3 refactored from {@link TunnelGateway}.Pending
  */
 class PendingGatewayMessage implements CDQEntry {
-    /** The destination router. */
+    /** <p>The destination router. */
     protected final Hash _toRouter;
-    /** The destination tunnel. */
+    /** <p>The destination tunnel. */
     protected final TunnelId _toTunnel;
-    /** The message ID. */
+    /** <p>The message ID. */
     protected final long _messageId;
-    /** The message expiration. */
+    /** <p>The message expiration. */
     protected final long _expiration;
-    /** Raw unfragmented message data. */
+    /** <p>Raw unfragmented message data. */
     protected final byte[] _remaining;
-    /** Index into the data to be sent. */
+    /** <p>Index into the data to be sent. */
     protected volatile int _offset;
-    /** Which fragment we are working on. */
+    /** <p>Which fragment we are working on. */
     protected int _fragmentNumber;
-    /** When this message was created. */
+    /** <p>When this message was created. */
     protected final long _created;
-    /** IDs of TunnelDataMessages this message was fragmented into. */
+    /** <p>IDs of TunnelDataMessages this message was fragmented into. */
     private List<Long> _messageIds;
-    /** Time enqueued in CDQ. */
+    /** <p>Time enqueued in CDQ. */
     private long _enqueueTime;
 
     /**
-     * Stores the message data, destination, and expiration for a pending send.
+     * <p>Stores the message data, destination, and expiration for a pending send.
      *
      * @param message the I2NP message to deliver, serialized and tracked until sent
      * @param toRouter the hash of the next-hop router the message is addressed to
@@ -51,67 +51,67 @@ class PendingGatewayMessage implements CDQEntry {
     }
 
     /**
-     * The destination router.
+     * <p>The destination router.
      * @return may be null
      */
     public Hash getToRouter() { return _toRouter; }
 
     /**
-     * The destination tunnel.
+     * <p>The destination tunnel.
      * @return may be null
      */
     public TunnelId getToTunnel() { return _toTunnel; }
 
     /**
-     * Message ID.
+     * <p>Message ID.
      *
      * @return the message ID
      */
     public long getMessageId() { return _messageId; }
 
     /**
-     * Message expiration time.
+     * <p>Message expiration time.
      *
      * @return the message expiration
      */
     public long getExpiration() { return _expiration; }
 
     /**
-     * The raw unfragmented message to send.
+     * <p>The raw unfragmented message to send.
      * @return the message data
      */
     public byte[] getData() { return _remaining; }
 
     /**
-     * The index into the data to be sent.
+     * <p>The index into the data to be sent.
      * @return the index of the next byte to send, 0 when the whole message is unsent
      */
     public int getOffset() { return _offset; }
 
     /**
-     * Move the offset.
+     * <p>Move the offset.
      * @param offset the new offset value
      */
     public void setOffset(int offset) { _offset = offset; }
 
     /**
-     * Lifetime in milliseconds.
+     * <p>Lifetime in milliseconds.
      *
      * @return the lifetime in milliseconds
      */
     public long getLifetime() { return System.currentTimeMillis()-_created; }
 
     /**
-     * Which fragment are we working on (0 for the first fragment).
+     * <p>Which fragment are we working on (0 for the first fragment).
      * @return the fragment number
      */
     public int getFragmentNumber() { return _fragmentNumber; }
 
-    /** Fragment sent, so move on to the next one. */
+    /** <p>Fragment sent, so move on to the next one. */
     public void incrementFragmentNumber() { _fragmentNumber++; }
 
     /**
-     * Add an ID to the list of the TunnelDataMssages this message was fragmented into.
+     * <p>Add an ID to the list of the TunnelDataMssages this message was fragmented into.
      * Unused except in notePreprocessing() calls for debugging.
      * @param id the message ID to add
      */
@@ -124,7 +124,7 @@ class PendingGatewayMessage implements CDQEntry {
     }
 
     /**
-     * The IDs of the TunnelDataMssages this message was fragmented into.
+     * <p>The IDs of the TunnelDataMssages this message was fragmented into.
      * Unused except in notePreprocessing() calls for debugging.
      * @return non-null list of message IDs
      */
@@ -138,7 +138,7 @@ class PendingGatewayMessage implements CDQEntry {
     }
 
     /**
-     * For CDQ.
+     * <p>For CDQ.
      * @since 0.9.3
      */
     public void setEnqueueTime(long now) {
@@ -146,7 +146,7 @@ class PendingGatewayMessage implements CDQEntry {
     }
 
     /**
-     * For CDQ.
+     * <p>For CDQ.
      * @return the enqueue time
      * @since 0.9.3
      */
@@ -155,7 +155,7 @@ class PendingGatewayMessage implements CDQEntry {
     }
 
     /**
-     * For CDQ.
+     * <p>For CDQ.
      * @since 0.9.3
      */
     public void drop() {
@@ -163,7 +163,7 @@ class PendingGatewayMessage implements CDQEntry {
     }
 
     /**
-     * Debug description of this pending message and its progress.
+     * <p>Debug description of this pending message and its progress.
      */
     @Override
     public String toString() {

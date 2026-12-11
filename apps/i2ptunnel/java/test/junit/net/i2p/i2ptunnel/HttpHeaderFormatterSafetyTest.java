@@ -14,7 +14,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Unit tests for HttpHeaderFormatter line-break stripping, which keeps a
+ * <p>Unit tests for HttpHeaderFormatter line-break stripping, which keeps a
  * hostile header name, value, or request line from splitting a formatted
  * message into extra lines (HTTP response splitting / log forging).
  *
@@ -72,7 +72,7 @@ public class HttpHeaderFormatterSafetyTest {
     }
 
     /**
-     * The log dump keeps a hostile value on one line, so a header cannot forge
+     * <p>The log dump keeps a hostile value on one line, so a header cannot forge
      * extra lines in the log the way it forges them in the wire form.
      */
     @Test
@@ -101,7 +101,7 @@ public class HttpHeaderFormatterSafetyTest {
     }
 
     /**
-     * A tracker query with a lone peer_id and no '&amp;' is cut at the question
+     * <p>A tracker query with a lone peer_id and no '&amp;' is cut at the question
      * mark - the old compact formatter threw substring(0, -1) on exactly that
      * shape.
      */

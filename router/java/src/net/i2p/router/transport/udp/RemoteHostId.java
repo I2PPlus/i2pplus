@@ -5,23 +5,23 @@ import net.i2p.data.Hash;
 import net.i2p.util.Addresses;
 
 /**
- * Unique ID for a peer - its IP + port, all bundled into a tidy obj.
+ * <p>Unique ID for a peer - its IP + port, all bundled into a tidy obj.
  * If the remote peer is not reachable through an IP+port, this contains
  * the hash of their identity.
  *
  */
 final class RemoteHostId {
-    /** The peer's address bytes. */
+    /** <p>The peer's address bytes. */
     private final byte[] _ip;
-    /** The peer's SSU port. */
+    /** <p>The peer's SSU port. */
     private final int _port;
-    /** The peer's hash, if known. */
+    /** <p>The peer's hash, if known. */
     private final Hash _peerHash;
-    /** Precomputed hash of the id. */
+    /** <p>Precomputed hash of the id. */
     private final int _hashCode;
 
     /**
-     * Direct (IP + port).
+     * <p>Direct (IP + port).
      * @param ip the peer's address bytes, 4 or 16 long
      * @param port the UDP port the peer is reachable on
      */
@@ -30,7 +30,7 @@ final class RemoteHostId {
     }
 
     /**
-     * Indirect (hash only).
+     * <p>Indirect (hash only).
      * @param peerHash the hash of the peer's RouterIdentity
      */
     public RemoteHostId(Hash peerHash) {
@@ -38,7 +38,7 @@ final class RemoteHostId {
     }
 
     /**
-     * Combines an address, port and hash into one key.
+     * <p>Combines an address, port and hash into one key.
      *
      * @param ip the address bytes
      * @param port the SSU port
@@ -52,19 +52,19 @@ final class RemoteHostId {
     }
 
     /**
-     * The IP address, or null if indirect.
+     * <p>The IP address, or null if indirect.
      * @return the raw address bytes, or null for a hash-only id
      */
     public byte[] getIP() { return _ip; }
 
     /**
-     * The port, or 0 if indirect.
+     * <p>The port, or 0 if indirect.
      * @return the peer's UDP port, or 0 for a hash-only id
      */
     public int getPort() { return _port; }
 
     /**
-     * The peer hash, or null if direct.
+     * <p>The peer hash, or null if direct.
      * @return the hash of the peer's RouterIdentity, or null for a direct id
      */
     public Hash getPeerHash() { return _peerHash; }

@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the per-torrent destination support in I2PSnarkUtil that need no router:
+ * <p>Tests for the per-torrent destination support in I2PSnarkUtil that need no router:
  * the tunnel nickname generation.
  *
  * @since 0.9.71+

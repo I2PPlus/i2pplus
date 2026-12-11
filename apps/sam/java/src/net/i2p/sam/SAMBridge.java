@@ -38,39 +38,39 @@ import net.i2p.util.SimpleTimer2;
 import java.io.Writer;
 
 /**
- * SAM bridge — listens on TCP, dispatches each client to a {@link SAMHandlerFactory}
+ * <p>SAM bridge — listens on TCP, dispatches each client to a {@link SAMHandlerFactory}
  * handler via {@link SAMHandlerPool}, and tracks sessions in {@link SessionsDB}.
  * Entry point for all SAM v1/v2/v3 STREAM/DATAGRAM/RAW/MASTER sessions.
  */
 public class SAMBridge implements Runnable, ClientApp {
-    /** Logger usable before the context exists. */
+    /** <p>Logger usable before the context exists. */
     private static final Log _logStatic = new Log(SAMBridge.class);
-    /** Logger for the SAM bridge. */
+    /** <p>Logger for the SAM bridge. */
     private final Log _log;
 
-    /** When this bridge was instantiated, for the session-error grace window. */
+    /** <p>When this bridge was instantiated, for the session-error grace window. */
     private final long _started = System.currentTimeMillis();
 
-    /** The listening channel for client connections. */
+    /** <p>The listening channel for client connections. */
     private volatile ServerSocketChannel serverSocket; // NOSONAR volatile is correct: single-assignment visibility flag read by the accept loop
-    /** Host the bridge listens on. */
+    /** <p>Host the bridge listens on. */
     private final String _listenHost;
-    /** Port the bridge listens on. */
+    /** <p>Port the bridge listens on. */
     private final int _listenPort;
-    /** I2CP properties passed to the sessions. */
+    /** <p>I2CP properties passed to the sessions. */
     private final Properties i2cpProps;
-    /** True if the bridge connections use SSL. */
+    /** <p>True if the bridge connections use SSL. */
     private final boolean _useSSL;
-    /** Config file holding the SAM keys. */
+    /** <p>Config file holding the SAM keys. */
     private final File _configFile;
-    /** The thread running the accept loop. */
+    /** <p>The thread running the accept loop. */
     private volatile Thread _runner; // NOSONAR volatile is correct: single-assignment visibility flag
-    /** Lock for the v3 datagram server state. */
+    /** <p>Lock for the v3 datagram server state. */
     private final Object _v3DGServerLock = new Object();
-    /** The v3 datagram server, while running. */
+    /** <p>The v3 datagram server, while running. */
     private SAMv3DatagramServer _v3DGServer;
     /**
-     * Pluggable "Secure Session Manager" for interactive, GUI-based session
+     * <p>Pluggable "Secure Session Manager" for interactive, GUI-based session
      * confirmation. This will block the SAM Handler Factory at the HELLO phase.
      * during the createSAMHandler call. If it's null, then no interactive session
      * will be used and SAM will work without it.
@@ -78,64 +78,64 @@ public class SAMBridge implements Runnable, ClientApp {
     private final SAMSecureSessionInterface _secureSession;
 
     /**
-     * Filename in which the name to private key mapping should
+     * <p>Filename in which the name to private key mapping should
      * be stored (and loaded from).
      */
     private final String persistFilename;
     /**
-     * App designated destination name to the base64 of the I2P formatted
+     * <p>App designated destination name to the base64 of the I2P formatted
      * destination keys (Destination+PrivateKey+SigningPrivateKey).
      */
     private final Map<String, String> nameToPrivKeys;
-    /** The handlers serving open connections. */
+    /** <p>The handlers serving open connections. */
     private final Set<Handler> _handlers;
-    /** The shared handler pool, while in use. */
+    /** <p>The shared handler pool, while in use. */
     private volatile SAMHandlerPool _handlerPool; // NOSONAR volatile is correct: single-assignment visibility flag read by shutdown
 
-    /** True while the bridge accepts new connections. */
+    /** <p>True while the bridge accepts new connections. */
     private volatile boolean acceptConnections = true;
 
-    /** The app manager that started the bridge. */
+    /** <p>The app manager that started the bridge. */
     private final ClientAppManager _mgr;
-    /** Current state of the bridge app. */
+    /** <p>Current state of the bridge app. */
     private volatile ClientAppState _state = UNINITIALIZED;
 
-    /** Default filename for persistent SAM private key storage. */
+    /** <p>Default filename for persistent SAM private key storage. */
     public static final String DEFAULT_SAM_KEYFILE = "sam.keys";
-    /** Default filename for the SAM configuration file. */
+    /** <p>Default filename for the SAM configuration file. */
     static final String DEFAULT_SAM_CONFIGFILE = "sam.config";
-    /** Config key naming the SAM key file. */
+    /** <p>Config key naming the SAM key file. */
     private static final String PROP_SAM_KEYFILE = "sam.keyfile";
-    /** Config key enabling SSL for the bridge. */
+    /** <p>Config key enabling SSL for the bridge. */
     private static final String PROP_SAM_SSL = "sam.useSSL";
-    /** Property for the SAM TCP listen address. */
+    /** <p>Property for the SAM TCP listen address. */
     public static final String PROP_TCP_HOST = "sam.tcp.host";
-    /** Property for the SAM TCP listen port. */
+    /** <p>Property for the SAM TCP listen port. */
     public static final String PROP_TCP_PORT = "sam.tcp.port";
-    /** Property to enable SAM bridge authentication. */
+    /** <p>Property to enable SAM bridge authentication. */
     public static final String PROP_AUTH = "sam.auth";
-    /** Property prefix for SAM password hash entries. */
+    /** <p>Property prefix for SAM password hash entries. */
     public static final String PROP_PW_PREFIX = "sam.auth.";
-    /** Property suffix for SAM password hash entries. */
+    /** <p>Property suffix for SAM password hash entries. */
     public static final String PROP_PW_SUFFIX = ".shash";
-    /** Default listen address for the SAM TCP socket. */
+    /** <p>Default listen address for the SAM TCP socket. */
     protected static final String DEFAULT_TCP_HOST = "127.0.0.1";
-    /** Default port for the SAM TCP socket. */
+    /** <p>Default port for the SAM TCP socket. */
     protected static final String DEFAULT_TCP_PORT = "7656";
 
-    /** Property for the SAM datagram listen address. */
+    /** <p>Property for the SAM datagram listen address. */
     public static final String PROP_DATAGRAM_HOST = "sam.udp.host";
-    /** Property for the SAM datagram listen port. */
+    /** <p>Property for the SAM datagram listen port. */
     public static final String PROP_DATAGRAM_PORT = "sam.udp.port";
-    /** Default listen address for the SAM datagram socket. */
+    /** <p>Default listen address for the SAM datagram socket. */
     protected static final String DEFAULT_DATAGRAM_HOST = "127.0.0.1";
-    /** Default port for the SAM datagram socket. */
+    /** <p>Default port for the SAM datagram socket. */
     protected static final int DEFAULT_DATAGRAM_PORT_INT = 7655;
-    /** Default port string for the SAM datagram socket. */
+    /** <p>Default port string for the SAM datagram socket. */
     protected static final String DEFAULT_DATAGRAM_PORT = Integer.toString(DEFAULT_DATAGRAM_PORT_INT);
 
     /**
-     * For ClientApp interface.
+     * <p>For ClientApp interface.
      * Recommended constructor for external use.
      * Does NOT open the listener socket or start threads; caller must call
      * {@link #startup()}.
@@ -163,7 +163,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Build a new SAM bridge.
+     * <p>Build a new SAM bridge.
      * NOT recommended for external use.
      * <p>
      * Opens the listener socket but does NOT start the thread, and there's no
@@ -188,7 +188,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Build a new SAM bridge.
+     * <p>Build a new SAM bridge.
      * NOT recommended for external use.
      * <p>
      * Opens the listener socket but does NOT start the thread, and there's no
@@ -238,7 +238,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Open and bind the server socket (TCP or SSL).
+     * <p>Open and bind the server socket (TCP or SSL).
      *
      * @throws IOException if the socket cannot be bound to the host and port
      * @since 0.9.6
@@ -280,7 +280,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Retrieve the I2P private keystream for the given name, formatted
+     * <p>Retrieve the I2P private keystream for the given name, formatted
      * as a base64 string (Destination+PrivateKey+SessionPrivateKey, as I2CP
      * stores it).
      *
@@ -297,7 +297,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Specify that the given keystream should be used for the given name.
+     * <p>Specify that the given keystream should be used for the given name.
      *
      * @param name   Name of the destination
      * @param stream Base64-encoded private key stream (Destination+PrivateKey+SigningPrivateKey)
@@ -310,7 +310,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Load up the keys from the persistFilename.
+     * <p>Load up the keys from the persistFilename.
      */
     @SuppressWarnings("unchecked")
     private void loadKeys() {
@@ -340,7 +340,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Store the current keys to disk in the location specified on creation.
+     * <p>Store the current keys to disk in the location specified on creation.
      */
     private void storeKeys() {
         synchronized (nameToPrivKeys) {
@@ -361,7 +361,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Handlers must call on startup.
+     * <p>Handlers must call on startup.
      *
      * @param handler the connection handler to add to the set stopped and
      * started with this bridge
@@ -376,7 +376,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Handlers must call on stop.
+     * <p>Handlers must call on stop.
      *
      * @param handler the connection handler to drop from the set of handlers
      * started and stopped with this bridge
@@ -391,7 +391,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Access the shared handler pool for v3 connections.
+     * <p>Access the shared handler pool for v3 connections.
      *
      * @return the handler pool, or null if not started
      * @since 0.9.62
@@ -401,7 +401,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Count the named v3 sessions held in the SessionsDB, for the console
+     * <p>Count the named v3 sessions held in the SessionsDB, for the console
      * status page.
      *
      * @return number of registered streams from {@link SessionsDB}
@@ -412,7 +412,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Count the handlers currently serving a SAM connection, for the console
+     * <p>Count the handlers currently serving a SAM connection, for the console
      * status page.
      *
      * @return number of connected handlers
@@ -423,7 +423,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Count the handler-pool threads running a command, for the console
+     * <p>Count the handler-pool threads running a command, for the console
      * status page. Zero until the pool has been started.
      *
      * @return active pool worker threads, or 0 if pool not started
@@ -435,7 +435,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Count every thread in the handler pool, busy or not, for the console
+     * <p>Count every thread in the handler pool, busy or not, for the console
      * status page. Zero until the pool has been started.
      *
      * @return total pool worker threads, or 0 if pool not started
@@ -447,7 +447,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Count the commands waiting for a free pool thread, for the console
+     * <p>Count the commands waiting for a free pool thread, for the console
      * status page. Zero until the pool has been started.
      *
      * @return commands queued in the pool, or 0 if pool not started
@@ -459,7 +459,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Count the handlers registered with the pool, whether or not they are
+     * <p>Count the handlers registered with the pool, whether or not they are
      * currently running. Zero until the pool has been started.
      *
      * @return handlers registered in the pool, or 0 if pool not started
@@ -471,7 +471,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Count handlers whose socket has been stolen for data streaming.
+     * <p>Count handlers whose socket has been stolen for data streaming.
      * @return the stolen socket count
      * @since 0.9.70+
      */
@@ -487,7 +487,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Remove a v3 handler from the shared handler pool.
+     * <p>Remove a v3 handler from the shared handler pool.
      * Called by {@link net.i2p.sam.SAMv3Handler#stopHandling}.
      *
      * @param handler non-null
@@ -500,7 +500,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Stop all the handlers.
+     * <p>Stop all the handlers.
      *
      * @since 0.9.20
      */
@@ -522,7 +522,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Was a static singleton, now a singleton for this bridge.
+     * <p>Was a static singleton, now a singleton for this bridge.
      * Instantiate and start server if it doesn't exist.
      * We only listen on one host and port, as specified in the
      * {@code sam.udp.host} and {@code sam.udp.port} properties.
@@ -555,7 +555,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Milliseconds since this bridge was instantiated, minimum 1000 while
+     * <p>Milliseconds since this bridge was instantiated, minimum 1000 while
      * racing on startup, mirroring Router.getUptime(). The bridge is
      * started by the router app manager during router startup, so this is
      * a close proxy for router uptime.
@@ -568,7 +568,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Start the bridge.
+     * <p>Start the bridge.
      * @since 0.9.6
      */
     public synchronized void startup() throws IOException {
@@ -595,7 +595,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Stop the bridge, shutting down the handler pool and the handlers and
+     * <p>Stop the bridge, shutting down the handler pool and the handlers and
      * sessions running on it.
      *
      * @since 0.9.6
@@ -615,7 +615,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Report the bridge's position in the ClientApp lifecycle.
+     * <p>Report the bridge's position in the ClientApp lifecycle.
      *
      * @return the current ClientAppState
      * @since 0.9.6
@@ -625,7 +625,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Report the constant service name, without the listen address.
+     * <p>Report the constant service name, without the listen address.
      *
      * @return "SAM", the registration key for this bridge, never null and not
      *         translated
@@ -636,7 +636,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Return the display name.
+     * <p>Return the display name.
      * @return the display name
      * @since 0.9.6
      */
@@ -645,7 +645,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Record a state change with no associated error.
+     * <p>Record a state change with no associated error.
      *
      * @param state the new state of this client app
      * @since 0.9.6
@@ -655,7 +655,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Record the new state and tell the ClientAppManager about it, if there
+     * <p>Record the new state and tell the ClientAppManager about it, if there
      * is one.
      *
      * @param state the new state of this client app
@@ -671,14 +671,14 @@ public class SAMBridge implements Runnable, ClientApp {
     ////// end ClientApp helpers
 
     private static class HelpRequestedException extends Exception {
-        /** Signals that the client asked for help. */
+        /** <p>Signals that the client asked for help. */
         private HelpRequestedException() {}
-        /** Serial version of the saved state. */
+        /** <p>Serial version of the saved state. */
         static final long serialVersionUID = 0x1;
     }
 
     /**
-     * Usage:
+     * <p>Usage:
      * <pre>
      * SAMBridge [ keyfile [listenHost ] listenPort [ name=val ]* ]
      * </pre>
@@ -712,7 +712,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Start the listener thread and schedule periodic stale-session sweeps.
+     * <p>Start the listener thread and schedule periodic stale-session sweeps.
      *
      * @since 0.9.6
      */
@@ -721,7 +721,7 @@ public class SAMBridge implements Runnable, ClientApp {
         if (Boolean.parseBoolean(System.getProperty("sam.shutdownOnOOM"))) {
             t.addOOMEventThreadListener(new I2PAppThread.OOMEventListener() {
                 /**
-                 * Log the error and terminate on OutOfMemoryError.
+                 * <p>Log the error and terminate on OutOfMemoryError.
                  */
                 public void outOfMemory(OutOfMemoryError err) {
                     _log.error("Out of memory in SAM Bridge listener, exiting", err);
@@ -736,7 +736,7 @@ public class SAMBridge implements Runnable, ClientApp {
         I2PAppContext.getGlobalContext().simpleTimer2().addEvent(
             new SimpleTimer2.TimedEvent(I2PAppContext.getGlobalContext().simpleTimer2()) {
                 /**
-                 * Remove stale SAM sessions and reschedule the sweep.
+                 * <p>Remove stale SAM sessions and reschedule the sweep.
                  */
                 @Override
                 public void timeReached() {
@@ -750,26 +750,26 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Parsed command-line options for the SAM bridge.
+     * <p>Parsed command-line options for the SAM bridge.
      *
      * @since 0.9.6
      */
     private static class Options {
-        /** Host the bridge listens on. */
+        /** <p>Host the bridge listens on. */
         private final String host;
-        /** Key file holding the SAM keys. */
+        /** <p>Key file holding the SAM keys. */
         private final String keyFile;
-        /** Port the bridge listens on. */
+        /** <p>Port the bridge listens on. */
         private final int port;
-        /** I2CP options for the sessions. */
+        /** <p>I2CP options for the sessions. */
         private final Properties opts;
-        /** True if the builder wants SSL. */
+        /** <p>True if the builder wants SSL. */
         private final boolean isSSL;
-        /** Config file for the SAM keys. */
+        /** <p>Config file for the SAM keys. */
         private final File configFile;
 
         /**
-         * Configure with parsed command-line values.
+         * <p>Configure with parsed command-line values.
          *
          * @param host hostname to listen on
          * @param port TCP port to listen on
@@ -789,7 +789,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Usage:
+     * <p>Usage:
      * <pre>
      * SAMBridge [ keyfile [listenHost ] listenPort [ name=val ]* ]
      * </pre>
@@ -915,7 +915,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Parse key=value options starting at startArgs.
+     * <p>Parse key=value options starting at startArgs.
      *
      * @param args the command line arguments to parse
      * @param startArgs index of the first option to parse
@@ -940,7 +940,7 @@ public class SAMBridge implements Runnable, ClientApp {
         }
     }
 
-    /** Prints the command line usage text. */
+    /** <p>Prints the command line usage text. */
     private static void usage() {
         System.err.println("Usage: SAMBridge [-s] [-c sam.config] [keyfile [listenHost] listenPortNum[ name=val]*]\n" +
                            "or:\n" +
@@ -968,7 +968,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Accept incoming SAM connections and dispatch to handlers.
+     * <p>Accept incoming SAM connections and dispatch to handlers.
      */
     public void run() {
         if (serverSocket == null)
@@ -987,11 +987,11 @@ public class SAMBridge implements Runnable, ClientApp {
                                + s.socket().getInetAddress().getHostAddress() + ":"
                                + s.socket().getPort());
 
-                /** Handles initial SAM hello messages. */
+                /** <p>Handles initial SAM hello messages. */
                 class HelloHandler implements Runnable, Handler {
-                    /** Incoming SAM socket channel. */
+                    /** <p>Incoming SAM socket channel. */
                     private final SocketChannel s;
-                    /** SAMBridge instance for this handler. */
+                    /** <p>SAMBridge instance for this handler. */
                     private final SAMBridge parent;
 
                     HelloHandler(SocketChannel s, SAMBridge parent) {
@@ -1000,7 +1000,7 @@ public class SAMBridge implements Runnable, ClientApp {
                     }
 
                     /**
-                     * Process a single SAM handshake and dispatch to the appropriate handler.
+                     * <p>Process a single SAM handshake and dispatch to the appropriate handler.
                      */
                     public void run() {
                         parent.register(this);
@@ -1043,14 +1043,14 @@ public class SAMBridge implements Runnable, ClientApp {
                     }
 
                     /**
-                     * Close the handler socket.
+                     * <p>Close the handler socket.
                      * @since 0.9.20
                      */
                     public void stopHandling() {
                         try { s.close(); } catch (IOException ioe) { /* ignored */ }
                     }
                 }
-                /** I2P app thread. */
+                /** <p>I2P app thread. */
                 new I2PAppThread(new HelloHandler(s,this), "SAMHelloHdl").start();
             }
             changeState(STOPPING);
@@ -1074,7 +1074,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Save the current configuration to disk.
+     * <p>Save the current configuration to disk.
      *
      * @throws IOException if the config file cannot be written
      * @since 0.9.24
@@ -1084,7 +1084,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Render the session table and handler summary as HTML.
+     * <p>Render the session table and handler summary as HTML.
      * Called by the router console debug page.
      *
      * @param out non-null
@@ -1140,7 +1140,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Build the session table from rows of
+     * <p>Build the session table from rows of
      * {nickname, style, destination, handler IP, state, last accessed}.
      * The state cell carries a colored dot so the table reads at a glance.
      * Package-visible for testing.
@@ -1169,7 +1169,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Dot color for a session state: control is a live session, forwarding
+     * <p>Dot color for a session state: control is a live session, forwarding
      * and stolen are data paths, idle has no session yet, orphan lost its
      * handler.
      *
@@ -1184,7 +1184,7 @@ public class SAMBridge implements Runnable, ClientApp {
     }
 
     /**
-     * Returns the interactive Secure Session manager which requires SAM
+     * <p>Returns the interactive Secure Session manager which requires SAM
      * applications to seek "approval" for their initial connections from the user
      * before they can start the session.
      *

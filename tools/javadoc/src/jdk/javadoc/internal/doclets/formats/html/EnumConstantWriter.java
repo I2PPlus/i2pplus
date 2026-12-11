@@ -38,12 +38,12 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Writes enum constant documentation in HTML format.
+ * <p>Writes enum constant documentation in HTML format.
  */
 public class EnumConstantWriter extends AbstractMemberWriter {
 
     /**
-     * The current enum constant that is being documented.
+     * <p>The current enum constant that is being documented.
      */
     private VariableElement currentElement;
 
@@ -61,7 +61,7 @@ public class EnumConstantWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the enum constant documentation.
+     * <p>Build the enum constant documentation.
      *
      * @param target the content to which the documentation will be added
      */
@@ -105,7 +105,7 @@ public class EnumConstantWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the comments for the enum constant.  Do nothing if
+     * <p>Build the comments for the enum constant.  Do nothing if
      * {@link BaseOptions#noComment()} is set to true.
      *
      * @param target the content to which the documentation will be added
@@ -117,7 +117,7 @@ public class EnumConstantWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the tag information.
+     * <p>Build the tag information.
      *
      * @param target the content to which the documentation will be added
      */

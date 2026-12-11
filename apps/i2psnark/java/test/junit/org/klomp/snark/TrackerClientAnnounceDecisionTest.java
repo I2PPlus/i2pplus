@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for TrackerClient's shared announce pool decisions: keeping transient
+ * <p>Tests for TrackerClient's shared announce pool decisions: keeping transient
  * zzzot metadata lookups off the trackers (name and size come from BEP 9
  * metadata via DHT-discovered peers, so a lookup announcement only leaks
  * interest, burns a shared permit and adds scrape traffic) and off the swarm
@@ -19,13 +19,13 @@ import org.junit.Test;
 public class TrackerClientAnnounceDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decisions under test are static and carry no state.
      */
     public TrackerClientAnnounceDecisionTest() {}
 
     /**
-     * A lookup with the DHT running does not touch the trackers at all.
+     * <p>A lookup with the DHT running does not touch the trackers at all.
      */
     @Test
     public void testLookupWithDHTSkipsTrackers() {
@@ -33,7 +33,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * A lookup with no DHT still announces, as the tracker round is then its only
+     * <p>A lookup with no DHT still announces, as the tracker round is then its only
      * way to find a peer.
      */
     @Test
@@ -43,7 +43,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * A user torrent announces whether or not a DHT is running.
+     * <p>A user torrent announces whether or not a DHT is running.
      */
     @Test
     public void testUserTorrentAlwaysAnnounces() {
@@ -52,7 +52,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * A metadata lookup does the DHT get_peers without announcing itself into the
+     * <p>A metadata lookup does the DHT get_peers without announcing itself into the
      * swarm it is only asking about - it holds no data for it and is deleted
      * minutes later. A user torrent still announces.
      */
@@ -63,7 +63,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * A round is submitted only when the client holds no slot and has not halted;
+     * <p>A round is submitted only when the client holds no slot and has not halted;
      * a claimed slot that is not submitted must be released by the caller.
      */
     @Test
@@ -77,7 +77,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * The pool's own bounds are ordered: core threads below the ceiling, a queue
+     * <p>The pool's own bounds are ordered: core threads below the ceiling, a queue
      * that is not empty, and a retry delay that is a real wait. The shared
      * timer counts milliseconds, so a retry delay written in seconds would
      * retry a thousand times too soon and turn the retry into a loop.
@@ -91,7 +91,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * Below the thread ceiling the pool grows; at the ceiling only queue space
+     * <p>Below the thread ceiling the pool grows; at the ceiling only queue space
      * accepts, and with the queue full too the task is rejected rather than thrown.
      */
     @Test
@@ -106,7 +106,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * The first round's delay stays inside its budget: a torrent within the 90 s
+     * <p>The first round's delay stays inside its budget: a torrent within the 90 s
      * spread, a magnet or lookup inside its much shorter one. The value goes to
      * the shared timer as milliseconds, the same unit the retry delay uses.
      */
@@ -132,7 +132,7 @@ public class TrackerClientAnnounceDecisionTest {
     }
 
     /**
-     * DHT fetchers run on their own pool now, so the only relation to the
+     * <p>DHT fetchers run on their own pool now, so the only relation to the
      * announce pool that matters is that they cannot take every announce
      * worker: the fetches that do run are bounded by their own slot ceiling.
      */

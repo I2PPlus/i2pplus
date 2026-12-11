@@ -12,7 +12,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Unit tests for {@link ActionTokens}: minimal-unique-prefix minting and
+ * <p>Unit tests for {@link ActionTokens}: minimal-unique-prefix minting and
  * exactly-one-match resolution, including the shared-prefix families that make
  * naive truncation ambiguous.
  *

@@ -20,7 +20,7 @@ import net.i2p.util.Log;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Implementation of LeaseSet2 as specified in
+ * <p>Implementation of LeaseSet2 as specified in
  * <a href="https://i2p.net/en/proposals/123-new-netdb-entries/">Proposal 123: New NetDb Entries</a>.
  * <p>LeaseSet2 provides several enhancements over the original LeaseSet format:</p>
  * <ul>
@@ -41,47 +41,47 @@ import net.i2p.util.OrderedProperties;
  * @since 0.9.38
  */
 public class LeaseSet2 extends LeaseSet {
-    /** Flags for options, offline, unpublished, blinded. */
+    /** <p>Flags for options, offline, unpublished, blinded. */
     protected int _flags;
-    /** Published timestamp in ms (1-second resolution). */
+    /** <p>Published timestamp in ms (1-second resolution). */
     protected long _published;
-    /** Expiration timestamp in ms (1-second resolution). */
+    /** <p>Expiration timestamp in ms (1-second resolution). */
     protected long _expires;
-    /** Transient key expiration in ms. */
+    /** <p>Transient key expiration in ms. */
     protected long _transientExpires;
-    /** Transient signing public key for offline signing. */
+    /** <p>Transient signing public key for offline signing. */
     protected SigningPublicKey _transientSigningPublicKey;
-    /** Offline signature. */
+    /** <p>Offline signature. */
     protected Signature _offlineSignature;
-    /** Options and statistics properties, may be null. */
+    /** <p>Options and statistics properties, may be null. */
     protected Properties _options;
-    /** Only used if more than one key, otherwise null. */
+    /** <p>Only used if more than one key, otherwise null. */
     private List<PublicKey> _encryptionKeys;
-    /** If this leaseset was formerly blinded, the blinded hash, so we can find it again. */
+    /** <p>If this leaseset was formerly blinded, the blinded hash, so we can find it again. */
     private Hash _blindedHash;
-    /** Flag bit for offline keys. */
+    /** <p>Flag bit for offline keys. */
     private static final int FLAG_OFFLINE_KEYS = 0x01;
-    /** Flag bit for unpublished lease set. */
+    /** <p>Flag bit for unpublished lease set. */
     private static final int FLAG_UNPUBLISHED = 0x02;
     /**
-     * Flag bit set if the unencrypted LS, when published, will be blinded/encrypted.
+     * <p>Flag bit set if the unencrypted LS, when published, will be blinded/encrypted.
      *
      * @since 0.9.42
      */
     private static final int FLAG_BLINDED = 0x04;
-    /** Maximum number of encryption keys. */
+    /** <p>Maximum number of encryption keys. */
     private static final int MAX_KEYS = 8;
-    /** Logger instance. */
+    /** <p>Logger instance. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(LeaseSet2.class);
 
-    /** Creates a new LeaseSet2 with default values. */
+    /** <p>Creates a new LeaseSet2 with default values. */
     public LeaseSet2() {
         super();
         _checked = true; // prevents decryption in super
     }
 
     /**
-     * Published timestamp, as received.
+     * <p>Published timestamp, as received.
      * Different than getDate() or getEarliestLeaseDate(), which are the earliest lease expiration.
      * <p>
      * Use this for LS2 version comparison, NOT getEarliestLeaseDate(), because
@@ -93,7 +93,7 @@ public class LeaseSet2 extends LeaseSet {
     public long getPublished() {return _published;}
 
     /**
-     * Published timestamp.
+     * <p>Published timestamp.
      * Will be rounded to nearest second.
      * If not called, will be set on write.
      *
@@ -106,7 +106,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Published expiration, as received.
+     * <p>Published expiration, as received.
      * May be different than getLatestLeaseDate(), which is the latest lease expiration.
      *
      * @return in ms, with 1 second resolution
@@ -115,13 +115,13 @@ public class LeaseSet2 extends LeaseSet {
     public long getExpires() {return _expires;}
 
     /**
-     * True if unpublished.
+     * <p>True if unpublished.
      * @return true if unpublished
      */
     public boolean isUnpublished() {return (_flags & FLAG_UNPUBLISHED) != 0;}
 
     /**
-     * Marks this leaseset as unpublished.
+     * <p>Marks this leaseset as unpublished.
      *
      * @throws IllegalStateException if already signed
      */
@@ -133,7 +133,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Whether the unencrypted LS, when published, will be blinded/encrypted.
+     * <p>Whether the unencrypted LS, when published, will be blinded/encrypted.
      *
      * @return whether blinded when published
      * @since 0.9.42
@@ -141,7 +141,7 @@ public class LeaseSet2 extends LeaseSet {
     public boolean isBlindedWhenPublished() {return (_flags & FLAG_BLINDED) != 0;}
 
     /**
-     * Mark the unencrypted LS to be blinded/encrypted when published.
+     * <p>Mark the unencrypted LS to be blinded/encrypted when published.
      *
      * @throws IllegalStateException if already signed
      * @since 0.9.42
@@ -154,7 +154,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * If true, we received this LeaseSet by a remote peer publishing it to
+     * <p>If true, we received this LeaseSet by a remote peer publishing it to
      * us, AND the unpublished flag is not set.
      * Default false.
      *
@@ -167,7 +167,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Option value for the given key.
+     * <p>Option value for the given key.
      *
      * @param opt the option key
      * @return the option value, or null if not found
@@ -178,7 +178,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Leaseset options.
+     * <p>Leaseset options.
      *
      * @return not a copy, do not modify, or null
      * @since 0.9.63
@@ -186,7 +186,7 @@ public class LeaseSet2 extends LeaseSet {
     public Properties getOptions() {return _options;}
 
     /**
-     * If more than one key, return the first supported one.
+     * <p>If more than one key, return the first supported one.
      * If none supported, return the first one.
      *
      * @return the encryption key
@@ -204,7 +204,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * If more than one key, return the first supported one.
+     * <p>If more than one key, return the first supported one.
      * If none supported, return null.
      *
      * @return first supported key or null
@@ -221,7 +221,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Add an encryption key.
+     * <p>Add an encryption key.
      * <p>
      * Encryption keys should be added in order of server preference, most-preferred first.
      *
@@ -242,7 +242,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * This returns all the keys. getEncryptionKey() returns the first one.
+     * <p>This returns all the keys. getEncryptionKey() returns the first one.
      * <p>
      * Encryption keys should be in order of server preference, most-preferred first.
      * Client behavior should be to select the first key with a supported encryption type.
@@ -257,7 +257,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Configure a set of options or statistics that the router can expose.
+     * <p>Configure a set of options or statistics that the router can expose.
      * Makes a copy, and replaces any options set previously.
      *
      * @param options if null, clears current options
@@ -277,20 +277,20 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Checks if this leaseset uses offline keys.
+     * <p>Checks if this leaseset uses offline keys.
      * @return true if the leaseset is signed with transient offline keys
      */
     public boolean isOffline() {return (_flags & FLAG_OFFLINE_KEYS) != 0;}
 
     /**
-     * Transient public key for offline signing.
+     * <p>Transient public key for offline signing.
      *
      * @return transient public key or null if not offline signed
      */
     public SigningPublicKey getTransientSigningKey() {return _transientSigningPublicKey;}
 
     /**
-     * Absolute time, not time from now.
+     * <p>Absolute time, not time from now.
      *
      * @return transient expiration time or 0 if not offline signed
      * @since 0.9.48
@@ -298,7 +298,7 @@ public class LeaseSet2 extends LeaseSet {
     public long getTransientExpiration() {return _transientExpires;}
 
     /**
-     * Destination must be previously set.
+     * <p>Destination must be previously set.
      *
      * @param expires when the offline signature stops being valid, in milliseconds
      *                since the epoch
@@ -317,7 +317,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Generate a Signature to pass to {@link #setOfflineSignature}.
+     * <p>Generate a Signature to pass to {@link #setOfflineSignature}.
      *
      * @param expires when the offline signature stops being valid, in milliseconds
      * since the epoch; the signature covers whole seconds only
@@ -338,7 +338,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Verify the offline signature.
+     * <p>Verify the offline signature.
      *
      * @return true if valid
      */
@@ -347,7 +347,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Verify the offline signature with the given key.
+     * <p>Verify the offline signature with the given key.
      *
      * @param spk the key to verify against
      * @return true if valid
@@ -368,7 +368,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Blinded hash, if known at creation.
+     * <p>Blinded hash, if known at creation.
      *
      * @param bh the blinded hash of this leaseset's destination, as computed at
      *           creation time for an encrypted LeaseSet2
@@ -376,7 +376,7 @@ public class LeaseSet2 extends LeaseSet {
     public void setBlindedHash(Hash bh) {_blindedHash = bh;}
 
     /**
-     * The original blinded hash, where this came from.
+     * <p>The original blinded hash, where this came from.
      *
      * @return null if unknown or not previously blinded
      */
@@ -385,12 +385,12 @@ public class LeaseSet2 extends LeaseSet {
 
     ///// overrides below here
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public int getType() {return KEY_TYPE_LS2;}
 
     /**
-     * The revocation key. Overridden to do nothing,
+     * <p>The revocation key. Overridden to do nothing,
      * as we're using the _signingKey field for the blinded key in Enc LS2.
      *
      * @since 0.9.39
@@ -404,7 +404,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Determine whether the leaseset is currently valid, at least within a given
+     * <p>Determine whether the leaseset is currently valid, at least within a given
      * fudge factor.
      * Overridden to use the expiration time instead of the last expiration.
      *
@@ -418,7 +418,7 @@ public class LeaseSet2 extends LeaseSet {
         return _expires > now - fudge;
     }
 
-    /** Without the signature! */
+    /** <p>Without the signature! */
     @Override
     protected byte[] getBytes() {
         if (_byteified != null) return _byteified;
@@ -441,7 +441,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * This does NOT validate the signature.
+     * <p>This does NOT validate the signature.
      *
      * @throws IllegalStateException if called more than once or Destination already set
      */
@@ -489,7 +489,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Including sig. This does NOT validate the signature.
+     * <p>Including sig. This does NOT validate the signature.
      */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
@@ -499,7 +499,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Without sig. This does NOT validate the signature.
+     * <p>Without sig. This does NOT validate the signature.
      *
      * @param out the stream to write the header and body to
      * @throws DataFormatException if the destination or encryption key is unset
@@ -514,7 +514,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Without sig. This does NOT validate the signature.
+     * <p>Without sig. This does NOT validate the signature.
      *
      * @param out the stream to write the properties, encryption keys and leases to
      * @throws DataFormatException if the leases or a key cannot be serialized
@@ -538,7 +538,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Read the LeaseSet2 header from a stream.
+     * <p>Read the LeaseSet2 header from a stream.
      *
      * @param in the input stream
      * @throws DataFormatException if the data is invalid
@@ -553,7 +553,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Write the LeaseSet2 header to a stream.
+     * <p>Write the LeaseSet2 header to a stream.
      *
      * @param out the output stream
      * @throws DataFormatException if the data is invalid
@@ -574,7 +574,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Read the offline signing section from a stream.
+     * <p>Read the offline signing section from a stream.
      *
      * @param in the input stream
      * @throws DataFormatException if the data is invalid
@@ -593,7 +593,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Write the offline signing section to a stream.
+     * <p>Write the offline signing section to a stream.
      *
      * @param out the output stream
      * @throws DataFormatException if the data is invalid
@@ -610,7 +610,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Number of bytes, NOT including signature.
+     * <p>Number of bytes, NOT including signature.
      */
     @Override
     public int size() {
@@ -630,7 +630,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Must be a Lease2.
+     * <p>Must be a Lease2.
      * @param lease must be a Lease2
      * @throws IllegalArgumentException if not a Lease2
      */
@@ -644,7 +644,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Sign the structure using the supplied signing key.
+     * <p>Sign the structure using the supplied signing key.
      * Overridden because LS2 sigs cover the type byte.
      *
      * @throws IllegalStateException if already signed
@@ -667,7 +667,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * Verify with the SPK in the dest for online sigs.
+     * <p>Verify with the SPK in the dest for online sigs.
      * Verify with the SPK in the offline sig section for offline sigs.
      *
      * @return true if a non-RSA signature is present and verifies against the
@@ -704,7 +704,7 @@ public class LeaseSet2 extends LeaseSet {
         return out.verifySignature(_signature, spk);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public boolean equals(Object object) {
         if (object == this) return true;
@@ -716,7 +716,7 @@ public class LeaseSet2 extends LeaseSet {
                && DataHelper.eq(_destination, ls.getDestination());
     }
 
-    /** The destination has enough randomness in it to use it by itself for speed. */
+    /** <p>The destination has enough randomness in it to use it by itself for speed. */
     @Override
     public int hashCode() {
         if (_destination == null) {return 0;}
@@ -724,7 +724,7 @@ public class LeaseSet2 extends LeaseSet {
     }
 
     /**
-     * A string representation of this LeaseSet2, as a log entry: the class name
+     * <p>A string representation of this LeaseSet2, as a log entry: the class name
      * first, then one {@code " * "} bullet per field. No leading space - a caller
      * that writes {@code "Created and signed " + leaseSet} gets one sentence, not
      * two spaces in the middle of it.
@@ -764,7 +764,7 @@ public class LeaseSet2 extends LeaseSet {
         return buf.toString();
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public void encrypt(SessionKey key) {throw new UnsupportedOperationException();}
 

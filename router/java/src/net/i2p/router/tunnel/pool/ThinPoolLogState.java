@@ -1,7 +1,7 @@
 package net.i2p.router.tunnel.pool;
 
 /**
- * Decides when a thin-pool warning is worth repeating.
+ * <p>Decides when a thin-pool warning is worth repeating.
  * <p>Pure so the repetition policy is unit-testable without a router, and so the
  * policy is stated once rather than implied by wherever a log call happens to sit.
  * <p>The executor calls into this path on every tick, several times a second,
@@ -15,14 +15,14 @@ package net.i2p.router.tunnel.pool;
  */
 public class ThinPoolLogState {
 
-    /** Sentinel for "no thin-pool warning emitted yet". */
+    /** <p>Sentinel for "no thin-pool warning emitted yet". */
     public static final int NEVER_WARNED = -1;
 
-    /** Per-pool state for rate-limiting the thin-pool warnings. */
+    /** <p>Per-pool state for rate-limiting the thin-pool warnings. */
     private ThinPoolLogState() {}
 
     /**
-     * Whether a thin-pool warning should be emitted for the observed healthy count.
+     * <p>Whether a thin-pool warning should be emitted for the observed healthy count.
      * <p>Logs the first observation, then only when the count differs from the last
      * one logged. Returning true for a repeated value would reintroduce the flood;
      * suppressing a genuine return to a previously seen value would hide a
@@ -39,7 +39,7 @@ public class ThinPoolLogState {
     }
 
     /**
-     * Format the thin-pool warning body.
+     * <p>Format the thin-pool warning body.
      * <p>Pure, so the wording is unit-testable and cannot drift from the counts the
      * policy decides on. The counts lead, because the pool's own report is a
      * multi-line dump and nothing is appended after it.

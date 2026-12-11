@@ -1,7 +1,7 @@
 package net.i2p.util;
 
 /**
- * The single source of truth for output escaping, one method per output
+ * <p>The single source of truth for output escaping, one method per output
  * context. Escaping is context-dependent: what is safe as HTML text or inside
  * a quoted attribute is not safe inside a script block or an unquoted
  * attribute, so pick the method for the context the value is written into,
@@ -21,59 +21,59 @@ package net.i2p.util;
  */
 public class Escapes {
 
-    /** Entity for an ampersand, emitted first so entities are never double-encoded. */
+    /** <p>Entity for an ampersand, emitted first so entities are never double-encoded. */
     private static final String AMP = "&amp;";
 
-    /** Entity for a double quote. */
+    /** <p>Entity for a double quote. */
     private static final String QUOT = "&quot;";
 
-    /** Entity for a less-than sign. */
+    /** <p>Entity for a less-than sign. */
     private static final String LT = "&lt;";
 
-    /** Entity for a greater-than sign. */
+    /** <p>Entity for a greater-than sign. */
     private static final String GT = "&gt;";
 
-    /** Entity for an apostrophe. */
+    /** <p>Entity for an apostrophe. */
     private static final String APOS = "&apos;";
 
-    /** Entity for a backtick, only significant in HTML (it opens an unquoted attribute). */
+    /** <p>Entity for a backtick, only significant in HTML (it opens an unquoted attribute). */
     private static final String BACKTICK = "&#96;";
 
     /**
-     * JS hex escape prefix for the C0 controls, indexed by the character
+     * <p>JS hex escape prefix for the C0 controls, indexed by the character
      * itself; only entries 0x00 through 0x1f are ever read, the rest are
      * placeholders for characters emitted as short escapes or entities instead.
      */
     private static final String[] JS_HEX = new String[0x20];
 
-    /** JS escape for a backslash, emitted as the two-character sequence. */
+    /** <p>JS escape for a backslash, emitted as the two-character sequence. */
     private static final String JS_BSLASH = "\\\\";
 
-    /** JS short escape for a line feed. */
+    /** <p>JS short escape for a line feed. */
     private static final String JS_NL = "\\n";
 
-    /** JS short escape for a carriage return. */
+    /** <p>JS short escape for a carriage return. */
     private static final String JS_CR = "\\r";
 
-    /** JS unicode escape for the line separator U+2028, a line terminator in JS string literals. */
+    /** <p>JS unicode escape for the line separator U+2028, a line terminator in JS string literals. */
     private static final String JS_LS = "\\u2028";
 
-    /** JS unicode escape for the paragraph separator U+2029, a line terminator in JS string literals. */
+    /** <p>JS unicode escape for the paragraph separator U+2029, a line terminator in JS string literals. */
     private static final String JS_PS = "\\u2029";
 
-    /** JS hex escape for a less-than sign. */
+    /** <p>JS hex escape for a less-than sign. */
     private static final String JS_LT = "\\x3c";
 
-    /** JS hex escape for a greater-than sign. */
+    /** <p>JS hex escape for a greater-than sign. */
     private static final String JS_GT = "\\x3e";
 
-    /** JS hex escape for a double quote. */
+    /** <p>JS hex escape for a double quote. */
     private static final String JS_QUOT = "\\x22";
 
-    /** JS hex escape for an apostrophe. */
+    /** <p>JS hex escape for an apostrophe. */
     private static final String JS_APOS = "\\x27";
 
-    /** JS hex escape for an ampersand. */
+    /** <p>JS hex escape for an ampersand. */
     private static final String JS_AMP = "\\x26";
 
     static {
@@ -83,12 +83,12 @@ public class Escapes {
     }
 
     /**
-     * No instances, this is a static utility.
+     * <p>No instances, this is a static utility.
      */
     private Escapes() {}
 
     /**
-     * Escape a string for HTML text content or for a quoted attribute value.
+     * <p>Escape a string for HTML text content or for a quoted attribute value.
      * Encodes the five markup metacharacters plus the backtick, so the result
      * is also safe where an attribute might be written unquoted (a backtick
      * opens an unquoted attribute in HTML5). The backtick renders identically
@@ -109,7 +109,7 @@ public class Escapes {
     }
 
     /**
-     * Escape a string for XML (including SVG) character data and quoted
+     * <p>Escape a string for XML (including SVG) character data and quoted
      * attribute values. Encodes the five XML metacharacters; the backtick is
      * not special in XML, so it is left alone, unlike html().
      *
@@ -123,7 +123,7 @@ public class Escapes {
     }
 
     /**
-     * Escape a string for embedding in a JavaScript string literal, e.g. a
+     * <p>Escape a string for embedding in a JavaScript string literal, e.g. a
      * value written into a script block or into an attribute that page
      * scripts read back. A backslash is escaped first so the sequences
      * inserted here are never re-escaped; quotes, angle brackets and the
@@ -207,7 +207,7 @@ public class Escapes {
     }
 
     /**
-     * Shared single-pass implementation of html() and xml(). Scans for the
+     * <p>Shared single-pass implementation of html() and xml(). Scans for the
      * first escapable character so clean input is returned untouched; from
      * there one pass copies runs and substitutes entities. The ampersand case
      * comes first in the switch so an entity inserted here is never re-encoded
@@ -266,7 +266,7 @@ public class Escapes {
     }
 
     /**
-     * True when a character must be encoded by html() or xml().
+     * <p>True when a character must be encoded by html() or xml().
      *
      * @param c the character to test
      * @param html true to include the backtick in the set
@@ -288,7 +288,7 @@ public class Escapes {
     }
 
     /**
-     * True when a character must be encoded by jsString(): the C0 controls,
+     * <p>True when a character must be encoded by jsString(): the C0 controls,
      * the backslash, the quote characters, the markup characters and the two
      * Unicode line terminators.
      *

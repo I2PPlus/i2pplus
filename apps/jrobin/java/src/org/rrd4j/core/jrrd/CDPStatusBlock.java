@@ -3,54 +3,54 @@ package org.rrd4j.core.jrrd;
 import java.io.PrintStream;
 
 /**
- * Instances of this class model the consolidation data point status from an RRD file.
+ * <p>Instances of this class model the consolidation data point status from an RRD file.
  *
  * @version $Revision: 1.1 $
  */
 public class CDPStatusBlock {
 
-    /** The jrrd parameter index of each consolidated data point field. */
+    /** <p>The jrrd parameter index of each consolidated data point field. */
     private enum cdp_par_en {
-        /** The current consolidated value. */
+        /** <p>The current consolidated value. */
         CDP_val,
-        /** The count of unknown primary data points. */
+        /** <p>The count of unknown primary data points. */
         CDP_unkn_pdp_cnt,
-        /** The current heart beat wire intercept. */
+        /** <p>The current heart beat wire intercept. */
         CDP_hw_intercept,
-        /** The previous heart beat wire intercept. */
+        /** <p>The previous heart beat wire intercept. */
         CDP_hw_last_intercept,
-        /** The current heart beat wire slope. */
+        /** <p>The current heart beat wire slope. */
         CDP_hw_slope,
-        /** The previous heart beat wire slope. */
+        /** <p>The previous heart beat wire slope. */
         CDP_hw_last_slope,
-        /** The count of unknown values. */
+        /** <p>The count of unknown values. */
         CDP_null_count,
-        /** The previous count of unknown values. */
+        /** <p>The previous count of unknown values. */
         CDP_last_null_count,
-        /** The primary consolidated value. */
+        /** <p>The primary consolidated value. */
         CDP_primary_val,
-        /** The secondary consolidated value. */
+        /** <p>The secondary consolidated value. */
         CDP_secondary_val
     }
 
-    /** Byte offset within file */
+    /** <p>Byte offset within file */
     final long offset;
 
-    /** Size of block in bytes */
+    /** <p>Size of block in bytes */
     final long size;
 
-    /** Number of unknown datapoints */
+    /** <p>Number of unknown datapoints */
     final int unknownDatapoints;
-    /** Value of this consolidated data point */
+    /** <p>Value of this consolidated data point */
     final double value;
 
-    /** Secondary value */
+    /** <p>Secondary value */
     final double secondary_value;
-    /** Primary value */
+    /** <p>Primary value */
     final double primary_value;
 
     /**
-     * Constructs a CDP status block by reading from an RRD file.
+     * <p>Constructs a CDP status block by reading from an RRD file.
      *
      * @param file the RRD file to read from
      */
@@ -68,7 +68,7 @@ public class CDPStatusBlock {
     }
 
     /**
-     * Returns the number of unknown primary data points that were integrated.
+     * <p>Returns the number of unknown primary data points that were integrated.
      *
      * @return the number of unknown primary data points that were integrated.
      */
@@ -77,7 +77,7 @@ public class CDPStatusBlock {
     }
 
     /**
-     * Returns the value of this consolidated data point.
+     * <p>Returns the value of this consolidated data point.
      *
      * @return the value of this consolidated data point.
      */
@@ -86,7 +86,7 @@ public class CDPStatusBlock {
     }
 
     /**
-     * Writes the CDP status block as XML to the given print stream.
+     * <p>Writes the CDP status block as XML to the given print stream.
      *
      * @param s the print stream to write to
      */
@@ -99,7 +99,7 @@ public class CDPStatusBlock {
     }
 
     /**
-     * Returns a summary the contents of this CDP status block.
+     * <p>Returns a summary the contents of this CDP status block.
      *
      * @return a summary of the information contained in the CDP status block.
      */

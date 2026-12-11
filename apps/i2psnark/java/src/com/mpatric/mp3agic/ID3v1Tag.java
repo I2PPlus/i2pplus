@@ -3,69 +3,69 @@ package com.mpatric.mp3agic;
 import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 
-/** An ID3v1 tag of an MP3 file. */
+/** <p>An ID3v1 tag of an MP3 file. */
 public class ID3v1Tag implements ID3v1 {
 
-    /** Length of a packed ID3v1 tag, in bytes. */
+    /** <p>Length of a packed ID3v1 tag, in bytes. */
     public static final int TAG_LENGTH = 128;
 
-    /** Version string of a v1.0 tag. */
+    /** <p>Version string of a v1.0 tag. */
     private static final String VERSION_0 = "0";
-    /** Version string of a v1.1 tag. */
+    /** <p>Version string of a v1.1 tag. */
     private static final String VERSION_1 = "1";
-    /** Magic string at the start of the tag. */
+    /** <p>Magic string at the start of the tag. */
     private static final String TAG = "TAG";
-    /** Offset of the title field. */
+    /** <p>Offset of the title field. */
     private static final int TITLE_OFFSET = 3;
-    /** Length of the title field, in bytes. */
+    /** <p>Length of the title field, in bytes. */
     private static final int TITLE_LENGTH = 30;
-    /** Offset of the artist field. */
+    /** <p>Offset of the artist field. */
     private static final int ARTIST_OFFSET = 33;
-    /** Length of the artist field, in bytes. */
+    /** <p>Length of the artist field, in bytes. */
     private static final int ARTIST_LENGTH = 30;
-    /** Offset of the album field. */
+    /** <p>Offset of the album field. */
     private static final int ALBUM_OFFSET = 63;
-    /** Length of the album field, in bytes. */
+    /** <p>Length of the album field, in bytes. */
     private static final int ALBUM_LENGTH = 30;
-    /** Offset of the year field. */
+    /** <p>Offset of the year field. */
     private static final int YEAR_OFFSET = 93;
-    /** Length of the year field, in bytes. */
+    /** <p>Length of the year field, in bytes. */
     private static final int YEAR_LENGTH = 4;
-    /** Offset of the comment field. */
+    /** <p>Offset of the comment field. */
     private static final int COMMENT_OFFSET = 97;
-    /** Length of the v1.0 comment field, in bytes. */
+    /** <p>Length of the v1.0 comment field, in bytes. */
     private static final int COMMENT_LENGTH_V1_0 = 30;
-    /** Length of the v1.1 comment field, in bytes. */
+    /** <p>Length of the v1.1 comment field, in bytes. */
     private static final int COMMENT_LENGTH_V1_1 = 28;
-    /** Offset of the v1.1 track marker byte. */
+    /** <p>Offset of the v1.1 track marker byte. */
     private static final int TRACK_MARKER_OFFSET = 125;
-    /** Offset of the v1.1 track number byte. */
+    /** <p>Offset of the v1.1 track number byte. */
     private static final int TRACK_OFFSET = 126;
-    /** Offset of the genre byte. */
+    /** <p>Offset of the genre byte. */
     private static final int GENRE_OFFSET = 127;
 
-    /** The track number, as text. */
+    /** <p>The track number, as text. */
     private String track = null;
-    /** The artist name. */
+    /** <p>The artist name. */
     private String artist = null;
-    /** The track title. */
+    /** <p>The track title. */
     private String title = null;
-    /** The album name. */
+    /** <p>The album name. */
     private String album = null;
-    /** The release year. */
+    /** <p>The release year. */
     private String year = null;
-    /** The genre id, -1 if unset. */
+    /** <p>The genre id, -1 if unset. */
     private int genre = -1;
-    /** The comment text. */
+    /** <p>The comment text. */
     private String comment = null;
 
     /**
-     * Constructs a new empty ID3v1Tag.
+     * <p>Constructs a new empty ID3v1Tag.
      */
     public ID3v1Tag() {}
 
     /**
-     * Constructs an ID3v1Tag from the specified byte array.
+     * <p>Constructs an ID3v1Tag from the specified byte array.
      *
      * @param bytes the byte array containing the ID3v1 tag data
      * @throws NoSuchTagException if no valid ID3v1 tag is found in the data
@@ -75,7 +75,7 @@ public class ID3v1Tag implements ID3v1 {
     }
 
     /**
-     * Reads the tag fields from the packed bytes.
+     * <p>Reads the tag fields from the packed bytes.
      *
      * @param bytes the 128 packed tag bytes
      * @throws NoSuchTagException if the bytes are not a tag
@@ -123,7 +123,7 @@ public class ID3v1Tag implements ID3v1 {
     }
 
     /**
-     * Checks the packed bytes are an ID3v1 tag.
+     * <p>Checks the packed bytes are an ID3v1 tag.
      *
      * @param bytes the packed tag bytes
      * @throws NoSuchTagException if the magic string is missing
@@ -146,7 +146,7 @@ public class ID3v1Tag implements ID3v1 {
     }
 
     /**
-     * Packs the ID3v1 tag data into the specified byte array.
+     * <p>Packs the ID3v1 tag data into the specified byte array.
      * The byte array must be at least 128 bytes long.
      *
      * @param bytes the byte array to pack the tag data into
@@ -156,7 +156,7 @@ public class ID3v1Tag implements ID3v1 {
     }
 
     /**
-     * Writes the tag fields into the packed bytes.
+     * <p>Writes the tag fields into the packed bytes.
      *
      * @param bytes the 128-byte buffer to fill
      */
@@ -191,7 +191,7 @@ public class ID3v1Tag implements ID3v1 {
     }
 
     /**
-     * Writes one field into the packed bytes.
+     * <p>Writes one field into the packed bytes.
      *
      * @param bytes the buffer to fill
      * @param value the field value, may be null
@@ -208,7 +208,7 @@ public class ID3v1Tag implements ID3v1 {
     }
 
     /**
-     * Keeps only the digits of a string.
+     * <p>Keeps only the digits of a string.
      *
      * @param s the text to filter, may be null
      * @return the digits only

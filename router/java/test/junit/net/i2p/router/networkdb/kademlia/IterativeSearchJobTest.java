@@ -44,7 +44,7 @@ public class IterativeSearchJobTest {
     }
 
     /**
-     * Beta-confirmation widening: the closest peers by XOR from the routing
+     * <p>Beta-confirmation widening: the closest peers by XOR from the routing
      * key are added, us and the target are excluded, and the cap holds.
      *
      * @since 0.9.71+

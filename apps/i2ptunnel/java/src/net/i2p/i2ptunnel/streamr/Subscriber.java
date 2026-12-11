@@ -10,30 +10,30 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Server-mode subscriber that manages multiple data sources and handles incoming connections.
+ * <p>Server-mode subscriber that manages multiple data sources and handles incoming connections.
  */
 public class Subscriber implements Sink {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext ctx = I2PAppContext.getGlobalContext();
-    /** The log for the subscriber. */
+    /** <p>The log for the subscriber. */
     private final Log log = ctx.logManager().getLog(getClass());
-    /** The subscribers, with their expiration times. */
+    /** <p>The subscribers, with their expiration times. */
     private final Map<MultiSource.MSink, Long> subscriptions;
-    /** The multi source being subscribed to. */
+    /** <p>The multi source being subscribed to. */
     private final MultiSource multi;
-    /** The timer expiring the subscribers. */
+    /** <p>The timer expiring the subscribers. */
     private final SimpleTimer2.TimedEvent timer;
-    /** True while the timer runs. */
+    /** <p>True while the timer runs. */
     private volatile boolean timerRunning;
 
-    /** Most subscribers allowed. */
+    /** <p>Most subscribers allowed. */
     private static final int MAX_SUBSCRIPTIONS = 10;
-    /** Time before a subscriber expires. */
+    /** <p>Time before a subscriber expires. */
     private static final long EXPIRATION = (long) 60*1000;
 
     /**
-     * Creates a new subscriber for managing data source connections.
+     * <p>Creates a new subscriber for managing data source connections.
      * @param multi the multi-source to register subscriptions with
      * @since 0.9.53
      */
@@ -45,7 +45,7 @@ public class Subscriber implements Sink {
     }
 
     /**
-     * Handles subscription or unsubscription requests. Does not really "send"
+     * <p>Handles subscription or unsubscription requests. Does not really "send"
      * anywhere; instead interprets the data byte as a control command.
      *
      * @param dest the source destination to subscribe or unsubscribe
@@ -101,13 +101,13 @@ public class Subscriber implements Sink {
     }
 
     /**
-     * Timer event that expires stale subscriptions.
+     * <p>Timer event that expires stale subscriptions.
      *
      * @since 0.9.46
      */
     private class Expire extends SimpleTimer2.TimedEvent {
 
-        /** Starts the expiration timer. */
+        /** <p>Starts the expiration timer. */
         public Expire() {
             super(ctx.simpleTimer2());
         }

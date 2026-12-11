@@ -10,7 +10,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * The <code>readme.txt</code> that says what the identity directory holds and what
+ * <p>The <code>readme.txt</code> that says what the identity directory holds and what
  * copying or removing it does. The two files in it are the whole of the router's
  * identity, and an operator is meant to handle that directory as one thing, so the
  * directory says so.
@@ -23,13 +23,13 @@ import net.i2p.util.SecureFileOutputStream;
 public class IdentityDirReadme {
 
     /**
-     * Name of the file describing the identity directory, written in the directory
+     * <p>Name of the file describing the identity directory, written in the directory
      * itself so it travels with a copy of the identity.
      */
     static final String README = "readme.txt";
 
     /**
-     * The lines of the readme, each short enough to read in a terminal. Package
+     * <p>The lines of the readme, each short enough to read in a terminal. Package
      * visible so a test can pin the width and the names it documents.
      */
     static final String[] TEXT = {
@@ -77,7 +77,7 @@ public class IdentityDirReadme {
     };
 
     /**
-     * Writes the identity directory's readme if it is not there yet. Called on every
+     * <p>Writes the identity directory's readme if it is not there yet. Called on every
      * start, so an installation that predates the directory gets it too.
      *
      * @param ctx the context whose identity directory is described
@@ -89,7 +89,7 @@ public class IdentityDirReadme {
     }
 
     /**
-     * Writes the readme into one directory, leaving an existing file alone.
+     * <p>Writes the readme into one directory, leaving an existing file alone.
      *
      * @param dir the directory to describe
      * @return true if the readme was written
@@ -111,7 +111,7 @@ public class IdentityDirReadme {
     }
 
     /**
-     * Nothing to construct - this is the readme's text and the one call that writes it.
+     * <p>Nothing to construct - this is the readme's text and the one call that writes it.
      */
     private IdentityDirReadme() {}
 }

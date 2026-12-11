@@ -6,18 +6,18 @@ import net.i2p.data.i2np.*;
 import net.i2p.router.util.CDPQEntry;
 
 /**
- * Stores all the state for an unsent or partially-sent message.
+ * <p>Stores all the state for an unsent or partially-sent message.
  *
  * @since 0.9.3
  */
 class OutboundGatewayMessage extends PendingGatewayMessage implements CDPQEntry {
-    /** Sequence number in the tunnel's CDP window. */
+    /** <p>Sequence number in the tunnel's CDP window. */
     private long _seqNum;
-    /** Priority level the message was sent at. */
+    /** <p>Priority level the message was sent at. */
     private final int _priority;
 
     /**
-     * Caches the message priority, which the fragmenter queue orders by.
+     * <p>Caches the message priority, which the fragmenter queue orders by.
      *
      * @param message the I2NP message to be delivered, whose priority is cached here
      * @param toRouter the router the message is addressed to
@@ -29,7 +29,7 @@ class OutboundGatewayMessage extends PendingGatewayMessage implements CDPQEntry 
     }
 
     /**
-     * For CDPQ.
+     * <p>For CDPQ.
      */
     @Override
     public void setSeqNum(long num) {
@@ -37,7 +37,7 @@ class OutboundGatewayMessage extends PendingGatewayMessage implements CDPQEntry 
     }
 
     /**
-     * For CDPQ.
+     * <p>For CDPQ.
      * @return the seq num
      */
     public long getSeqNum() {
@@ -45,7 +45,7 @@ class OutboundGatewayMessage extends PendingGatewayMessage implements CDPQEntry 
     }
 
     /**
-     * For CDPQ.
+     * <p>For CDPQ.
      * @return the CDPQ priority assigned at construction
      */
     public int getPriority() {
@@ -53,7 +53,7 @@ class OutboundGatewayMessage extends PendingGatewayMessage implements CDPQEntry 
     }
 
     /**
-     * This is just for priority in the queue waiting for the fragmenter.
+     * <p>This is just for priority in the queue waiting for the fragmenter.
      * After the fragmenter, they will be OutNetMessages with priority 400.
      * We use the same 100-500 priority as OutNetMessage so the stats
      * in CoDelPriorityBlockingQueue work.

@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests for the pure decision logic behind the streaming autoban:
+ * <p>Tests for the pure decision logic behind the streaming autoban:
  * the refusal-threshold trigger, the SYN-burst gate, and ban-expiry rules.
  * These mirror the hot-path decisions in ConnectionManager so the
  * flood-loop behavior can be pinned without a running router.
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class TempBanDecisionTest {
 
     /**
-     * Strikes-to-ban used throughout these tests: the production default, so a
+     * <p>Strikes-to-ban used throughout these tests: the production default, so a
      * change to it has to be made deliberately here too. Must be at least 2 —
      * a single burst window must never ban on its own.
      */
@@ -147,7 +147,7 @@ public class TempBanDecisionTest {
     }
 
     /**
-     * Only the required number of distinct windows bans, so a merely busy peer
+     * <p>Only the required number of distinct windows bans, so a merely busy peer
      * cannot lose connectivity. The Nth window is the ban; the ones before it
      * each record a strike.
      */
@@ -173,7 +173,7 @@ public class TempBanDecisionTest {
     }
 
     /**
-     * The ban boundary is inclusive of the strike window: a window starting
+     * <p>The ban boundary is inclusive of the strike window: a window starting
      * just inside it still counts toward the required total.
      */
     @Test
@@ -186,7 +186,7 @@ public class TempBanDecisionTest {
                              now - (w - 1) + 500, now, w, NEEDED));
     }
 
-    /** A configured count below 2 is raised, so one window can never ban. */
+    /** <p>A configured count below 2 is raised, so one window can never ban. */
     @Test
     public void testRequiredStrikesClampedToTwo() {
         long now = 1000000;
@@ -229,7 +229,7 @@ public class TempBanDecisionTest {
     }
 
     /**
-     * Forgiveness ages from the strike TIME, not the burst window that caused
+     * <p>Forgiveness ages from the strike TIME, not the burst window that caused
      * it: a window is only milliseconds long, so keying age to the window start
      * (the pre-0.9.71+ value) forgave a strike almost immediately and the
      * multi-strike autoban never fired.
@@ -255,7 +255,7 @@ public class TempBanDecisionTest {
     }
 
     /**
-     * Policy pin for the first abusive window: it trips the gate (so the burst
+     * <p>Policy pin for the first abusive window: it trips the gate (so the burst
      * is counted) but NEVER bans — only {@link #NEEDED} distinct windows inside
      * the strike window do. The grace holds however far over threshold the first
      * window goes.
@@ -322,7 +322,7 @@ public class TempBanDecisionTest {
     }
 
     /**
-     * Forgiving a stale strike must also reset the count, so a dest cannot
+     * <p>Forgiving a stale strike must also reset the count, so a dest cannot
      * accumulate one strike per window forever and ban on a total that spans
      * hours of unrelated traffic.
      */

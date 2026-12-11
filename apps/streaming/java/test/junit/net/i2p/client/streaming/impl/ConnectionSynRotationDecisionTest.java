@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the SYN-phase decision to rotate a connect onto a fresh outbound tunnel,
+ * <p>Pins the SYN-phase decision to rotate a connect onto a fresh outbound tunnel,
  * and the send count that feeds it.
  *
  * <p>A connect picks one outbound tunnel, and the SYN-ACK can go missing because
@@ -35,17 +35,17 @@ import org.junit.Test;
  */
 public class ConnectionSynRotationDecisionTest {
 
-    /** The production threshold, used by the cases that pin the constant. */
+    /** <p>The production threshold, used by the cases that pin the constant. */
     private static final int ROTATE_AFTER = Connection.SYN_RESEND_ROTATION_SENDS;
 
-    /** The production time floor, used by the cases that pin the constant. */
+    /** <p>The production time floor, used by the cases that pin the constant. */
     private static final int PERIODS = Connection.SYN_ROTATION_MIN_PERIODS;
 
-    /** The periods a rotation must be able to pay for, used by those cases too. */
+    /** <p>The periods a rotation must be able to pay for, used by those cases too. */
     private static final int AFFORD = Connection.SYN_ROTATION_AFFORD_PERIODS;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the measured send counts the
      * pure decision is called with.
      *
@@ -55,7 +55,7 @@ public class ConnectionSynRotationDecisionTest {
 
     // ---------- what counts as an unanswered SYN ----------
 
-    /** One SYN send, no probe, no soft failure: one hard send. */
+    /** <p>One SYN send, no probe, no soft failure: one hard send. */
     @Test
     public void testPlainSendCounts() {
         assertEquals(1, Connection.synHardSends(1, 0, 0));
@@ -63,7 +63,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * A tail loss probe is a PTO loss hypothesis, not a retransmit of loss, and
+     * <p>A tail loss probe is a PTO loss hypothesis, not a retransmit of loss, and
      * it fires routinely on a healthy connect: 17,700 probes landed on the SYN
      * packet in one log rotation. Counting them made every healthy connect look
      * stalled, so the probe must come back out of the count.
@@ -77,14 +77,14 @@ public class ConnectionSynRotationDecisionTest {
                                                          ROTATE_AFTER));
     }
 
-    /** Soft-failure resends never reached the fabric, so they are not loss. */
+    /** <p>Soft-failure resends never reached the fabric, so they are not loss. */
     @Test
     public void testSoftResendsAreExcluded() {
         assertEquals(2, Connection.synHardSends(5, 3, 0));
         assertEquals(0, Connection.synHardSends(9, 9, 0));
     }
 
-    /** Both exclusions together, and the clamp at zero. */
+    /** <p>Both exclusions together, and the clamp at zero. */
     @Test
     public void testExclusionsAndClamp() {
         assertEquals(2, Connection.synHardSends(6, 3, 1));
@@ -94,20 +94,20 @@ public class ConnectionSynRotationDecisionTest {
 
     // ---------- only the SYN phase rotates ----------
 
-    /** A data packet of a live connection is never rotated by this rule. */
+    /** <p>A data packet of a live connection is never rotated by this rule. */
     @Test
     public void testNonSynPacketNeverRotates() {
         assertFalse(Connection.synResendNeedsFreshTunnel(false, true, 10, ROTATE_AFTER));
         assertFalse(Connection.synResendNeedsFreshTunnel(false, false, 10, ROTATE_AFTER));
     }
 
-    /** Once the connection is established, the retransmit-stall path owns rotation. */
+    /** <p>Once the connection is established, the retransmit-stall path owns rotation. */
     @Test
     public void testEstablishedConnectionNeverRotatesHere() {
         assertFalse(Connection.synResendNeedsFreshTunnel(true, false, 10, ROTATE_AFTER));
     }
 
-    /** Both conditions are needed: a SYN on an established connection is a late duplicate. */
+    /** <p>Both conditions are needed: a SYN on an established connection is a late duplicate. */
     @Test
     public void testRequiresBothSynAndUnacked() {
         assertFalse(Connection.synResendNeedsFreshTunnel(true, false, 100, ROTATE_AFTER));
@@ -116,21 +116,21 @@ public class ConnectionSynRotationDecisionTest {
 
     // ---------- the original tunnel gets its attempts first ----------
 
-    /** The initial send is one hard send: the first resend stays on the same tunnel. */
+    /** <p>The initial send is one hard send: the first resend stays on the same tunnel. */
     @Test
     public void testFirstResendKeepsTheOriginalTunnel() {
         assertFalse(Connection.synResendNeedsFreshTunnel(true, true, 0, ROTATE_AFTER));
         assertFalse(Connection.synResendNeedsFreshTunnel(true, true, 1, ROTATE_AFTER));
     }
 
-    /** The boundary is inclusive: two hard sends unacked, so the third rotates. */
+    /** <p>The boundary is inclusive: two hard sends unacked, so the third rotates. */
     @Test
     public void testRotatesAtTheThreshold() {
         assertTrue(Connection.synResendNeedsFreshTunnel(true, true, 2, ROTATE_AFTER));
         assertTrue(Connection.synResendNeedsFreshTunnel(true, true, 3, ROTATE_AFTER));
     }
 
-    /** The measured stall rotates from its third send onward, not at its tenth. */
+    /** <p>The measured stall rotates from its third send onward, not at its tenth. */
     @Test
     public void testMeasuredStallRotatesEarly() {
         assertTrue(Connection.synResendNeedsFreshTunnel(true, true, 2, ROTATE_AFTER));
@@ -138,7 +138,7 @@ public class ConnectionSynRotationDecisionTest {
         assertEquals(2, Connection.SYN_RESEND_ROTATION_SENDS);
     }
 
-    /** A negative hard count is treated as none, so nothing rotates. */
+    /** <p>A negative hard count is treated as none, so nothing rotates. */
     @Test
     public void testNegativeCountStaysPut() {
         assertFalse(Connection.synResendNeedsFreshTunnel(true, true, -1, ROTATE_AFTER));
@@ -146,13 +146,13 @@ public class ConnectionSynRotationDecisionTest {
                                                          ROTATE_AFTER));
     }
 
-    /** A threshold of 0 rotates every SYN-phase send, which is what it says. */
+    /** <p>A threshold of 0 rotates every SYN-phase send, which is what it says. */
     @Test
     public void testZeroThresholdRotatesImmediately() {
         assertTrue(Connection.synResendNeedsFreshTunnel(true, true, 0, 0));
     }
 
-    /** A threshold above the send count never rotates. */
+    /** <p>A threshold above the send count never rotates. */
     @Test
     public void testHighThresholdNeverRotates() {
         assertFalse(Connection.synResendNeedsFreshTunnel(true, true, 10, 11));
@@ -162,7 +162,7 @@ public class ConnectionSynRotationDecisionTest {
     // ---------- the send count is not a measure of time ----------
 
     /**
-     * The measured false positive: every rotation in a 15-minute window on
+     * <p>The measured false positive: every rotation in a 15-minute window on
      * 2026-11-25 fired with 18s left of a 20s phase, so about 2s in, against
      * RTTs of 600-2,000ms on those same paths — one round trip, plus the retransmit
      * already in flight. The resend interval is floored at
@@ -177,7 +177,7 @@ public class ConnectionSynRotationDecisionTest {
                                                       Connection.SYN_RTO_MIN));
     }
 
-    /** The boundary is inclusive at three periods, on any interval. */
+    /** <p>The boundary is inclusive at three periods, on any interval. */
     @Test
     public void testRotatesAtThreePeriods() {
         for (int interval : new int[] {Connection.SYN_RTO_MIN, 1_000, 2_000, 12_000}) {
@@ -188,7 +188,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * A slow path paced at a 12s interval has to be waited out in proportion:
+     * <p>A slow path paced at a 12s interval has to be waited out in proportion:
      * three probes is 36s, and a handshake that has only run 10s has said nothing
      * about its tunnel.
      */
@@ -198,14 +198,14 @@ public class ConnectionSynRotationDecisionTest {
         assertTrue(Connection.synRotationWaitedEnough(36_000, 12_000));
     }
 
-    /** No interval to pace by means no clock to wait on — the send count decides. */
+    /** <p>No interval to pace by means no clock to wait on — the send count decides. */
     @Test
     public void testNoIntervalMeansNoWait() {
         assertTrue(Connection.synRotationWaitedEnough(0, 0));
         assertTrue(Connection.synRotationWaitedEnough(0, -1));
     }
 
-    /** A clock that stepped backwards has run no time, so it has not waited. */
+    /** <p>A clock that stepped backwards has run no time, so it has not waited. */
     @Test
     public void testNegativeAgeHasNotWaited() {
         assertFalse(Connection.synRotationWaitedEnough(-1, 750));
@@ -213,7 +213,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * The wait floor stays at three periods. The measured false positive fired
+     * <p>The wait floor stays at three periods. The measured false positive fired
      * every rotation in one window about 2s into a 20s phase, on paths whose RTT
      * was 600-2,000 ms, and three periods at the
      * {@link Connection#SYN_RTO_MIN} interval floor is the shortest wait that
@@ -226,7 +226,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * What a rotation has to be able to pay for is the trigger's own probe count,
+     * <p>What a rotation has to be able to pay for is the trigger's own probe count,
      * and that is cheaper than the wait floor. One number serving both rules made
      * the allowance unaffordable on exactly the paths that fail, see
      * {@link Connection#SYN_ROTATION_AFFORD_PERIODS}.
@@ -240,11 +240,11 @@ public class ConnectionSynRotationDecisionTest {
 
     // ---------- how many tunnels one handshake may try ----------
 
-    /** The production ceiling, used by the cases that pin the constant. */
+    /** <p>The production ceiling, used by the cases that pin the constant. */
     private static final int MAX_ROTATIONS = Connection.SYN_ROTATION_MAX;
 
     /**
-     * The production allowance at the ceiling, spelled short so the cases below
+     * <p>The production allowance at the ceiling, spelled short so the cases below
      * stay inside this file's width.
      *
      * @param budgetMs the handshake's wall-clock budget, 0 or less for no bound
@@ -257,7 +257,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * The measured shape: the failed connects of a 27-minute live window on
+     * <p>The measured shape: the failed connects of a 27-minute live window on
      * 2026-12-04 gave up after 8 unanswered SYN sends in a 48s phase — a SYN
      * every ~6s — and every one of them tried exactly one outbound tunnel, while
      * the rotations that did fire opened their handshake 5.9s later. That budget
@@ -269,7 +269,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * The case the two-period price is for: a connect with no RTT evidence paces
+     * <p>The case the two-period price is for: a connect with no RTT evidence paces
      * at the no-evidence interval cap, and the phase budget's floor is what binds.
      * At three periods per rotation that budget bought exactly one tunnel - no
      * rotation at all - and the connect died on the tunnel it started with.
@@ -283,7 +283,7 @@ public class ConnectionSynRotationDecisionTest {
                                               Connection.SYN_RTO_NO_EVIDENCE_MAX));
     }
 
-    /** One allowance unit is {@code AFFORD} retransmit periods of new tunnel, exactly. */
+    /** <p>One allowance unit is {@code AFFORD} retransmit periods of new tunnel, exactly. */
     @Test
     public void testAllowanceIsPeriodsPerRotation() {
         int interval = 2_000;
@@ -294,14 +294,14 @@ public class ConnectionSynRotationDecisionTest {
         }
     }
 
-    /** A budget shorter than one rotation's patience still gets the first one. */
+    /** <p>A budget shorter than one rotation's patience still gets the first one. */
     @Test
     public void testFirstRotationIsAlwaysPaidFor() {
         assertEquals(1, allowance(1, 12_000));
         assertEquals(1, allowance((long) AFFORD * 12_000 - 1, 12_000));
     }
 
-    /** No wall-clock bound, or no cadence to divide by, means the ceiling applies. */
+    /** <p>No wall-clock bound, or no cadence to divide by, means the ceiling applies. */
     @Test
     public void testNoBoundUsesTheCeiling() {
         assertEquals(MAX_ROTATIONS, allowance(0, 6_000));
@@ -310,7 +310,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * A long budget is capped: past a few tunnels a connect is only parking a
+     * <p>A long budget is capped: past a few tunnels a connect is only parking a
      * caller thread, and a ceiling of 1 is the pre-existing one-rotation rule.
      */
     @Test
@@ -321,7 +321,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * A rotation with less than one SYN interval of budget left cannot even put a
+     * <p>A rotation with less than one SYN interval of budget left cannot even put a
      * SYN on the new tunnel. The live rotations recorded 16.5s of room and
      * opened 5.9s later, so the gate that refuses these never refused those.
      */
@@ -334,7 +334,7 @@ public class ConnectionSynRotationDecisionTest {
         assertTrue(Connection.synRotationRoomEnough(48_000, 31_500, interval));
     }
 
-    /** No budget bound, or no cadence to measure room in, and the gate cannot refuse. */
+    /** <p>No budget bound, or no cadence to measure room in, and the gate cannot refuse. */
     @Test
     public void testRoomGateSkippedWithoutABudget() {
         assertTrue(Connection.synRotationRoomEnough(0, 600_000, 8_000));
@@ -342,7 +342,7 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * The second rotation waits from the first, not from the SYN: the age gate
+     * <p>The second rotation waits from the first, not from the SYN: the age gate
      * that cleared for the first rotation clears again on the very next resend,
      * and rotating twice over one lost packet is the pattern that measured as
      * one SYN per ~9s when the latch came off.
@@ -357,13 +357,13 @@ public class ConnectionSynRotationDecisionTest {
                         Connection.synRotationWaitMs(42_000, 24_000, 42_000), 6_000));
     }
 
-    /** A clock that stepped backwards past the rotation has waited no time. */
+    /** <p>A clock that stepped backwards past the rotation has waited no time. */
     @Test
     public void testClockStepBackwardsHasWaited() {
         assertEquals(0, Connection.synRotationWaitMs(10_000, 24_000, 30_000));
     }
 
-    /** The ceiling is three tunnels, and it is a ceiling, not an allowance. */
+    /** <p>The ceiling is three tunnels, and it is a ceiling, not an allowance. */
     @Test
     public void testCeilingIsThreeTunnels() {
         assertEquals(3, MAX_ROTATIONS);

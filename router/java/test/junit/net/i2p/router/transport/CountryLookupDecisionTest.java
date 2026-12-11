@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the pure decision and memory-independent helpers extracted
+ * <p>Unit tests for the pure decision and memory-independent helpers extracted
  * from the former country/GeoIP cluster of {@link CommSystemFacadeImpl} into
  * {@link CountryLookup}: multi-part-TLD domain extraction, IP selection
  * predicates, the per-peer cache eviction decision, and over-capacity

@@ -9,7 +9,7 @@ import net.i2p.client.streaming.I2PSocketOptions;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the shared request connect deadline - the budget, its expiry,
+ * <p>Unit tests for the shared request connect deadline - the budget, its expiry,
  * clamping each step to the remaining budget, the per-leg connect timeouts, and
  * the pool-building grace - plus the single pool-snapshot outer-retry decision
  * it gates.
@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 public class ConnectDeadlineTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The class holds no per-test state; every case calls a static decision
      * with its own clock readings.
      *
@@ -28,7 +28,7 @@ public class ConnectDeadlineTest {
     // ---------- budget and expiry ----------
 
     /**
-     * The request budget is the documented 120s, and a deadline derived from a
+     * <p>The request budget is the documented 120s, and a deadline derived from a
      * start time is that budget added to it.
      */
     @Test
@@ -39,7 +39,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * A deadline is spent at the moment it reads equal to the clock, not one
+     * <p>A deadline is spent at the moment it reads equal to the clock, not one
      * millisecond later, so the boundary is inclusive.
      */
     @Test
@@ -51,7 +51,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * The sentinel for "no shared budget" never expires, whatever the clock
+     * <p>The sentinel for "no shared budget" never expires, whatever the clock
      * reads, so a caller that has not adopted the budget keeps the old
      * unbounded behaviour.
      */
@@ -66,7 +66,7 @@ public class ConnectDeadlineTest {
     // ---------- clamping ----------
 
     /**
-     * Well inside the budget, a step is given the timeout it asked for - the
+     * <p>Well inside the budget, a step is given the timeout it asked for - the
      * clamp must not shrink a step that fits.
      */
     @Test
@@ -75,7 +75,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * Near the end of the budget, the step takes only what is left, so a step
+     * <p>Near the end of the budget, the step takes only what is left, so a step
      * cannot outlive the request that started it.
      */
     @Test
@@ -84,7 +84,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * At or past the deadline the clamp returns zero, the value callers read as
+     * <p>At or past the deadline the clamp returns zero, the value callers read as
      * "skip this step" rather than a timeout of their own.
      */
     @Test
@@ -94,7 +94,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * With no shared deadline the requested timeout passes through untouched,
+     * <p>With no shared deadline the requested timeout passes through untouched,
      * which is the legacy behaviour for a caller outside the budget.
      */
     @Test
@@ -104,7 +104,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * Every step a request can spend - naming, the retry sleep, and a leg's
+     * <p>Every step a request can spend - naming, the retry sleep, and a leg's
      * connect timeout - is clamped to what the request has left, and both naming
      * budgets are small enough to fit inside the request budget at its start.
      * This is the invariant that stops naming from consuming the whole connect
@@ -137,7 +137,7 @@ public class ConnectDeadlineTest {
     // ---------- per-leg connect timeout ----------
 
     /**
-     * With no shared deadline the leg keeps the timeout it was given, and a
+     * <p>With no shared deadline the leg keeps the timeout it was given, and a
      * caller that asked for none keeps zero, meaning unlimited - the legacy
      * pairing of "no budget" and "no timeout".
      */
@@ -152,7 +152,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * A leg options object can carry a zero connect timeout when streaming has
+     * <p>A leg options object can carry a zero connect timeout when streaming has
      * not established an effective window yet. Against a real deadline that must
      * not read as "wait forever", so the default window is substituted.
      */
@@ -167,7 +167,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * A leg takes the remaining budget when that is shorter than it asked for,
+     * <p>A leg takes the remaining budget when that is shorter than it asked for,
      * keeps its own value when the budget is larger, and still runs when what is
      * left is exactly the floor streaming enforces.
      */
@@ -183,7 +183,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * A leg takes its share of what is left, not all of it. The attempt window is
+     * <p>A leg takes its share of what is left, not all of it. The attempt window is
      * sized to hold {@link I2PTunnelClientBase#MIN_FAILOVER_LEGS_PER_ATTEMPT} legs
      * at the floor; a leg that claims the whole window leaves less than the floor
      * for the next one, and the walk reaches only the outbound tunnel it started
@@ -211,7 +211,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * Below the floor the leg is doomed - streaming would cut it short
+     * <p>Below the floor the leg is doomed - streaming would cut it short
      * anyway - so the decision returns -1 and the walk skips the leg instead of
      * starting an attempt that cannot finish.
      */
@@ -228,7 +228,7 @@ public class ConnectDeadlineTest {
     // ---------- per-leg cap and per-attempt budget ----------
 
     /**
-     * The leg budget only becomes the real connect window if it is also the
+     * <p>The leg budget only becomes the real connect window if it is also the
      * cap: streaming scales the timeout by the Tuner's multiplier (up to 200%)
      * and applies the cap afterwards. Measured on a live router, the 30s this
      * class asks for ran as a 57,950ms wait.
@@ -246,7 +246,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * One failover walk may not spend the whole request budget, or the retry
+     * <p>One failover walk may not spend the whole request budget, or the retry
      * loop that follows it has nothing to spend and the request dies on a single
      * long handshake.
      */
@@ -263,7 +263,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * The empty-reconnect loop runs under its own wall-clock deadline, and every
+     * <p>The empty-reconnect loop runs under its own wall-clock deadline, and every
      * attempt inside it gets the same walk the first connect gets. Passing the
      * loop deadline through unmetered left streaming sizing each leg from its own
      * 30s default, so one request asked the same destination for 15,000ms and
@@ -281,7 +281,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * The attempt budget has to leave more than one startable leg. Streaming
+     * <p>The attempt budget has to leave more than one startable leg. Streaming
      * floors a connect window at 16s and the walk skips a leg with less than
      * that left, so a window that fits exactly one leg is a failover in name
      * only: measured live on 2026-11-24 a 15s window walked 1 leg of the 4 a
@@ -302,7 +302,7 @@ public class ConnectDeadlineTest {
     // ---------- pool-building grace ----------
 
     /**
-     * A deadline that has just expired while the client pool has builds in
+     * <p>A deadline that has just expired while the client pool has builds in
      * flight is extended by the grace window, because those builds may still
      * land and deliver the connection the request is waiting for.
      */
@@ -315,7 +315,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * While the deadline is still alive there is nothing to extend - the grace
+     * <p>While the deadline is still alive there is nothing to extend - the grace
      * answers an expiry, not a slow start.
      */
     @Test
@@ -324,7 +324,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * The grace is for a pool that is rebuilding. A pool holding tunnels, one
+     * <p>The grace is for a pool that is rebuilding. A pool holding tunnels, one
      * that is dead, and one whose state cannot be read all keep the original
      * deadline, so the extension cannot become a general timeout extension.
      */
@@ -336,7 +336,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * The grace is granted once per request. A second expiry with the pool still
+     * <p>The grace is granted once per request. A second expiry with the pool still
      * building does not re-extend, which keeps the worst case at budget plus one
      * grace instead of an unbounded sequence of extensions.
      */
@@ -348,7 +348,7 @@ public class ConnectDeadlineTest {
     // ---------- outer retry ----------
 
     /**
-     * An expired deadline ends the request at once, even with timeout budget
+     * <p>An expired deadline ends the request at once, even with timeout budget
      * left and the pool building - the budget is what bounds the browser's wait,
      * and the grace above is the only exception to it.
      */
@@ -359,7 +359,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * One {@code poolState()} reading must decide exactly what the older pair of
+     * <p>One {@code poolState()} reading must decide exactly what the older pair of
      * queries decided, so collapsing the two calls into one snapshot cannot
      * change behaviour. Exhaustive over every pool state, attempt count,
      * timeout count and timeout flag the caller can present.
@@ -384,7 +384,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * A pool that is dead, or whose state cannot be read, stops the outer retry
+     * <p>A pool that is dead, or whose state cannot be read, stops the outer retry
      * from the snapshot alone - no further attempt can reach the destination.
      */
     @Test
@@ -394,7 +394,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * How the timeout budget is spent depends on the pool. A healthy pool that
+     * <p>How the timeout budget is spent depends on the pool. A healthy pool that
      * just timed out once is not re-entered, because every leg already failed
      * fast as a timeout; a rebuilding pool is given one more attempt, since its
      * in-flight builds may still land, and stops at the second timeout; a
@@ -414,7 +414,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * The attempt cap is absolute: reaching it ends the retry loop even with
+     * <p>The attempt cap is absolute: reaching it ends the retry loop even with
      * deadline left and a healthy pool, so a destination that keeps refusing
      * cannot consume the whole request budget.
      */
@@ -427,7 +427,7 @@ public class ConnectDeadlineTest {
     }
 
     /**
-     * The per-leg timeout is carried on the caller's options object, so the
+     * <p>The per-leg timeout is carried on the caller's options object, so the
      * failover walk must hand the caller's own value back on every exit path.
      * A shrunken value left behind would silently shorten any later connect
      * that reuses those options. A failure that no pure function test can see.

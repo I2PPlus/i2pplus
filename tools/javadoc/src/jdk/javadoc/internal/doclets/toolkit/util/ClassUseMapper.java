@@ -51,7 +51,7 @@ import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 import static jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable.Kind.*;
 
 /**
- * Map all class uses for a given class.
+ * <p>Map all class uses for a given class.
  *
  * <p>
  * <b>This is NOT part of any supported API. If you write code that depends on this, you do so at
@@ -63,141 +63,148 @@ public class ClassUseMapper {
     private final ClassTree classTree;
 
     /**
-     * Mapping of TypeElements to set of PackageElements used by that class.
+     * <p>Mapping of TypeElements to set of PackageElements used by that class.
      */
     public final Map<TypeElement, Set<PackageElement>> classToPackage;
 
     /**
+     * <p>
      * Mapping of TypeElements representing annotations to a set of PackageElements that use the annotation.
      */
     public final Map<TypeElement, List<PackageElement>> classToPackageAnnotations = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to a set of TypeElements used by that class.
+     * <p>Mapping of TypeElements to a set of TypeElements used by that class.
      */
     public final Map<TypeElement, Set<TypeElement>> classToClass = new HashMap<>();
 
     /**
+     * <p>
      * Mapping of TypeElements to a list of TypeElements which are direct or indirect subClasses of
      * that class.
      */
     public final Map<TypeElement, List<TypeElement>> classToSubclass = new HashMap<>();
 
     /**
+     * <p>
      * Mapping of TypeElements to list of TypeElements which are direct or indirect subInterfaces of
      * that interface.
      */
     public final Map<TypeElement, List<TypeElement>> classToSubinterface = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to list of TypeElements which implement this interface.
+     * <p>Mapping of TypeElements to list of TypeElements which implement this interface.
      */
     public final Map<TypeElement, List<TypeElement>> classToImplementingClass = new HashMap<>();
 
     /**
+     * <p>
      * Mapping of TypeElements to list of TypeElements which use them in superclass type parameters.
      */
     public final Map<TypeElement, List<TypeElement>> classToSubclassTypeParam = new HashMap<>();
 
     /**
+     * <p>
      * Mapping of TypeElements to list of TypeElements which use them in superinterface type parameters.
      */
     public final Map<TypeElement, List<TypeElement>> classToSubinterfaceTypeParam = new HashMap<>();
 
     /**
+     * <p>
      * Mapping of TypeElements to list of TypeElements which use them in implemented interface type parameters.
      */
     public final Map<TypeElement, List<TypeElement>> classToImplementsTypeParam = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to list of VariableElements declared as that class.
+     * <p>Mapping of TypeElements to list of VariableElements declared as that class.
      */
     public final Map<TypeElement, List<VariableElement>> classToField = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to list of ExecutableElements returning that class.
+     * <p>Mapping of TypeElements to list of ExecutableElements returning that class.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodReturn = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to list of ExecutableElements having that class as an arg.
+     * <p>Mapping of TypeElements to list of ExecutableElements having that class as an arg.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodArgs = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to list of ExecutableElements which throws that class.
+     * <p>Mapping of TypeElements to list of ExecutableElements which throws that class.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodThrows = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to list of ExecutableElements (constructors) having that
+     * <p>Mapping of TypeElements to list of ExecutableElements (constructors) having that
      * class as an arg.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToConstructorArgs = new HashMap<>();
 
     /**
-     * Mapping of TypeElements to list of constructors which throws that class.
+     * <p>Mapping of TypeElements to list of constructors which throws that class.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToConstructorThrows = new HashMap<>();
 
     /**
-     * The mapping of TypeElements representing annotations to constructors that use them.
+     * <p>The mapping of TypeElements representing annotations to constructors that use them.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToConstructorAnnotations = new HashMap<>();
 
     /**
+     * <p>
      * The mapping of TypeElement representing annotations to constructor parameters that use them.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToConstructorParamAnnotation = new HashMap<>();
 
     /**
-     * The mapping of TypeElements to constructor arguments that use them as type parameters.
+     * <p>The mapping of TypeElements to constructor arguments that use them as type parameters.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToConstructorArgTypeParam = new HashMap<>();
 
     /**
-     * The mapping of TypeElement to TypeElement that use them as type parameters.
+     * <p>The mapping of TypeElement to TypeElement that use them as type parameters.
      */
     public final Map<TypeElement, List<TypeElement>> classToClassTypeParam = new HashMap<>();
 
     /**
-     * The mapping of TypeElement representing annotation to TypeElements that use them.
+     * <p>The mapping of TypeElement representing annotation to TypeElements that use them.
      */
     public final Map<TypeElement, List<TypeElement>> classToClassAnnotations = new HashMap<>();
 
     /**
-     * The mapping of TypeElement to methods that use them as type parameters.
+     * <p>The mapping of TypeElement to methods that use them as type parameters.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodTypeParam = new HashMap<>();
 
     /**
-     * The mapping of TypeElement to method arguments that use them as type parameters.
+     * <p>The mapping of TypeElement to method arguments that use them as type parameters.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodArgTypeParam = new HashMap<>();
 
     /**
-     * The mapping of TypeElement representing annotation to methods that use them.
+     * <p>The mapping of TypeElement representing annotation to methods that use them.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodAnnotations = new HashMap<>();
 
     /**
-     * The mapping of TypeElements to methods that have return type with type parameters
+     * <p>The mapping of TypeElements to methods that have return type with type parameters
      * of that class.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodReturnTypeParam = new HashMap<>();
 
     /**
-     * The mapping of TypeElements representing annotations to method parameters that use them.
+     * <p>The mapping of TypeElements representing annotations to method parameters that use them.
      */
     public final Map<TypeElement, List<ExecutableElement>> classToMethodParamAnnotation = new HashMap<>();
 
     /**
-     * The mapping of TypeElements to fields that use them as type parameters.
+     * <p>The mapping of TypeElements to fields that use them as type parameters.
      */
     public final Map<TypeElement, List<VariableElement>> classToFieldTypeParam = new HashMap<>();
 
     /**
-     * The mapping of TypeElements representing annotation to fields that use them.
+     * <p>The mapping of TypeElements representing annotation to fields that use them.
      */
     public final Map<TypeElement, List<VariableElement>> annotationToField = new HashMap<>();
 
@@ -307,7 +314,7 @@ public class ClassUseMapper {
     }
 
     /**
-     * Return all subClasses of a class AND fill-in classToSubclass map.
+     * <p>Return all subClasses of a class AND fill-in classToSubclass map.
      */
     private Collection<TypeElement> subclasses(TypeElement te) {
         Collection<TypeElement> ret = classToSubclass.get(te);
@@ -326,7 +333,7 @@ public class ClassUseMapper {
     }
 
     /**
-     * Return all subInterfaces of an interface AND fill-in classToSubinterface map.
+     * <p>Return all subInterfaces of an interface AND fill-in classToSubinterface map.
      */
     private Collection<TypeElement> subinterfaces(TypeElement te) {
         Collection<TypeElement> ret = classToSubinterface.get(te);
@@ -345,7 +352,7 @@ public class ClassUseMapper {
     }
 
     /**
-     * Return all implementing classes of an interface (including all subClasses of implementing
+     * <p>Return all implementing classes of an interface (including all subClasses of implementing
      * classes and all classes implementing subInterfaces) AND fill-in both classToImplementingClass
      * and classToSubinterface maps.
      */
@@ -369,7 +376,7 @@ public class ClassUseMapper {
     }
 
     /**
-     * Determine classes used by a method or constructor, so they can be inverse mapped.
+     * <p>Determine classes used by a method or constructor, so they can be inverse mapped.
      */
     private void mapExecutable(ExecutableElement ee) {
         final boolean isConstructor = utils.isConstructor(ee);
@@ -497,7 +504,7 @@ public class ClassUseMapper {
     }
 
     /**
-     * Map the TypeElements to the members that use them as type parameters.
+     * <p>Map the TypeElements to the members that use them as type parameters.
      *
      * @param map the map the insert the information into.
      * @param element the te whose type parameters are being checked.
@@ -576,7 +583,7 @@ public class ClassUseMapper {
     }
 
     /**
-     * Map the AnnotationType to the members that use them as type parameters.
+     * <p>Map the AnnotationType to the members that use them as type parameters.
      *
      * @param map the map the insert the information into.
      * @param e whose type parameters are being checked.

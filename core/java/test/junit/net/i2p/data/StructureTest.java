@@ -17,13 +17,13 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 
 /**
- * Utility class for wrapping data structure tests.
+ * <p>Utility class for wrapping data structure tests.
  *
  */
 public abstract class StructureTest {
 
     /**
-     * Create a populated structure for writing.
+     * <p>Create a populated structure for writing.
      *
      * @return a fully populated structure of the type under test
      * @throws DataFormatException if the populated fixture cannot be built
@@ -31,7 +31,7 @@ public abstract class StructureTest {
     public abstract DataStructure createDataStructure() throws DataFormatException;
 
     /**
-     * Create an unpopulated structure for reading.
+     * <p>Create an unpopulated structure for reading.
      *
      * @return an empty structure of the type under test, ready to be read into
      */

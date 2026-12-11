@@ -16,14 +16,14 @@ import net.i2p.data.i2cp.MessageStatusMessage;
 import net.i2p.data.i2cp.ReceiveMessageBeginMessage;
 
 /**
- * Handle I2CP MessageStatusMessages from the router.  This currently only takes
+ * <p>Handle I2CP MessageStatusMessages from the router.  This currently only takes
  * into account status of available, automatically prefetching them as soon as
  * possible.
  *
  */
 class MessageStatusMessageHandler extends HandlerImpl {
     /**
-     * Create the handler for I2CP message status messages.
+     * <p>Create the handler for I2CP message status messages.
      *
      * @param context the client context this handler runs in, passed to the superclass for logging
      */
@@ -32,7 +32,7 @@ class MessageStatusMessageHandler extends HandlerImpl {
     }
 
     /**
-     * Handle an incoming I2CP message.
+     * <p>Handle an incoming I2CP message.
      *
      * @param message the inbound MessageStatusMessage to act on, already checked by the
      *                superclass to be of the type this handler registered for

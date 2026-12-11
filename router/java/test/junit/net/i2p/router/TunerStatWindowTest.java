@@ -9,7 +9,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.stat.RateConstants;
 
 /**
- * Tests which stat window a slow signal is read from.
+ * <p>Tests which stat window a slow signal is read from.
  * <p>A slow signal is read over a long window so a one-minute dip cannot move a
  * parameter, and a window that has not closed holds no events. Stats do not
  * cross a restart, so for the first hour of every session the hourly window is
@@ -23,13 +23,13 @@ import net.i2p.stat.RateConstants;
 public class TunerStatWindowTest {
 
     /**
-     * JUnit creates one instance per test method; every value under test is
+     * <p>JUnit creates one instance per test method; every value under test is
      * passed in, so the instance holds no state.
      */
     public TunerStatWindowTest() {
     }
 
-    /** The hour is the answer whenever it has closed. */
+    /** <p>The hour is the answer whenever it has closed. */
     @Test
     public void testLongestClosedWindowWins() {
         double got = Tuner.firstClosedWindowAverage(new long[] {120, 40, 8},
@@ -37,7 +37,7 @@ public class TunerStatWindowTest {
         assertEquals(72, got, 0.001);
     }
 
-    /** An hour that has not closed is skipped, not read as zero. */
+    /** <p>An hour that has not closed is skipped, not read as zero. */
     @Test
     public void testEmptyHourFallsToTheNextWindow() {
         double got = Tuner.firstClosedWindowAverage(new long[] {0, 40, 8},
@@ -48,7 +48,7 @@ public class TunerStatWindowTest {
         assertEquals(12, got, 0.001);
     }
 
-    /** No closed window with events is no evidence at all. */
+    /** <p>No closed window with events is no evidence at all. */
     @Test
     public void testNoClosedWindowIsNaN() {
         double got = Tuner.firstClosedWindowAverage(new long[] {0, 0, 0},
@@ -58,7 +58,7 @@ public class TunerStatWindowTest {
         assertTrue(Double.isNaN(Tuner.firstClosedWindowAverage(new long[0], new double[0])));
     }
 
-    /** A short array on either side is judged over the shorter of the two. */
+    /** <p>A short array on either side is judged over the shorter of the two. */
     @Test
     public void testMismatchedArraysUseTheShorter() {
         double got = Tuner.firstClosedWindowAverage(new long[] {0, 5},
@@ -70,7 +70,7 @@ public class TunerStatWindowTest {
     }
 
     /**
-     * A window with events whose average cannot be read stays the answer: the
+     * <p>A window with events whose average cannot be read stays the answer: the
      * events happened, and a NaN average is a fact about the reading, not an
      * empty window.
      */
@@ -81,7 +81,7 @@ public class TunerStatWindowTest {
         assertTrue(Double.isNaN(got));
     }
 
-    /** The windows are the three the Tuner knows, longest first. */
+    /** <p>The windows are the three the Tuner knows, longest first. */
     @Test
     public void testWindowOrderIsLongestFirst() {
         assertEquals(3, Tuner.STAT_WINDOWS.length);
@@ -92,7 +92,7 @@ public class TunerStatWindowTest {
         assertTrue(Tuner.STAT_WINDOWS[1] > Tuner.STAT_WINDOWS[2]);
     }
 
-    /** The windows are durations the house formatter names. */
+    /** <p>The windows are durations the house formatter names. */
     @Test
     public void testWindowsAreDurations() {
         assertEquals("60m", DataHelper.formatDuration(Tuner.STAT_WINDOWS[0]));
@@ -101,7 +101,7 @@ public class TunerStatWindowTest {
     }
 
     /**
-     * A trend is confirmed over the hour or five minutes, never over a minute -
+     * <p>A trend is confirmed over the hour or five minutes, never over a minute -
      * the one-minute average is the spike a trend read exists to look past.
      */
     @Test

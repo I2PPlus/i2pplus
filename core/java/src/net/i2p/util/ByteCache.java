@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Cache the objects frequently used to reduce memory churn. The ByteArray
+ * <p>Cache the objects frequently used to reduce memory churn. The ByteArray
  * should be held onto as long as the data referenced in it is needed.
  * <p>
  * For small arrays where the management of valid bytes in {@link ByteArray}
@@ -44,33 +44,33 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ByteCache extends TryCache<ByteArray> {
 
-    /** The log for the byte cache. */
+    /** <p>The log for the byte cache. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(ByteCache.class);
-    /** The caches, by entry size. */
+    /** <p>The caches, by entry size. */
     private static final Map<Integer, ByteCache> _caches = new ConcurrentHashMap<>(16);
 
     /**
-     * Max size in bytes of each cache
+     * <p>Max size in bytes of each cache
      * Set to max memory / 128, with a min of 256KB and a max of 8MB.
      *
      * @since 0.7.14
      */
     private static final int MIN_CACHE = 256 * 1024; // 256KB
 
-    /** Largest entry size that may be cached. */
+    /** <p>Largest entry size that may be cached. */
     private static final int MAX_CACHE_LIMIT = 8 * 1024 * 1024; // 8MB
-    /** Largest entry size actually allowed. */
+    /** <p>Largest entry size actually allowed. */
     private static final int MAX_CACHE;
-    /** Fewest objects a cache holds. */
+    /** <p>Fewest objects a cache holds. */
     private static final int MIN_CACHE_OBJECTS = 16;
 
-    /** How often do we cleanup all caches. */
+    /** <p>How often do we cleanup all caches. */
     private static final int CLEANUP_FREQUENCY = 33 * 1000;
 
-    /** If the cache size hasn't been exceeded in 90 seconds, cut the cache in half. */
+    /** <p>If the cache size hasn't been exceeded in 90 seconds, cut the cache in half. */
     private static final long EXPIRE_PERIOD = (long) 90 * 1000;
 
-    /** Global cleanup task - single timer for all caches. */
+    /** <p>Global cleanup task - single timer for all caches. */
     private static final List<ByteCache> _allCaches = new ArrayList<>();
 
     static {
@@ -81,14 +81,14 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Global cleanup task that iterates over all caches.
+     * <p>Global cleanup task that iterates over all caches.
      */
     private static class GlobalCleanup extends SimpleTimer2.TimedEvent {
-        /** Drops cached buffers when memory is low. */
+        /** <p>Drops cached buffers when memory is low. */
         private GlobalCleanup() {}
 
         /**
-         * Clean all caches of entries past their expiration, then reschedule.
+         * <p>Clean all caches of entries past their expiration, then reschedule.
          */
         @Override
         public void timeReached() {
@@ -101,7 +101,7 @@ public final class ByteCache extends TryCache<ByteArray> {
         }
 
         /**
-         * String identifying this cleanup task.
+         * <p>String identifying this cleanup task.
          */
         @Override
         public String toString() {
@@ -110,7 +110,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Cleanup this specific cache - shrink if underutilized.
+     * <p>Cleanup this specific cache - shrink if underutilized.
      */
     private void cleanup() {
         int origsz = size();
@@ -121,7 +121,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Shared cache for the given entry size and capacity.
+     * <p>Shared cache for the given entry size and capacity.
      * <p>
      * There is one cache per entry size for the life of the JVM, and several
      * components ask for the same size with different capacities: the streaming
@@ -175,7 +175,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Clear everything (memory pressure).
+     * <p>Clear everything (memory pressure).
      *
      * @since 0.7.14
      */
@@ -188,20 +188,20 @@ public final class ByteCache extends TryCache<ByteArray> {
         }
     }
 
-    /** The size of the entries in this cache. */
+    /** <p>The size of the entries in this cache. */
     private final int _entrySize;
 
     /**
-     * Factory for cached byte arrays.
+     * <p>Factory for cached byte arrays.
      *
      * @since 0.9.36
      */
     private static class ByteArrayFactory implements TryCache.ObjectFactory<ByteArray> {
-        /** The size of the arrays made. */
+        /** <p>The size of the arrays made. */
         private final int sz;
 
         /**
-         * Makes arrays of one size.
+         * <p>Makes arrays of one size.
          *
          * @param entrySize the size of the arrays
          */
@@ -210,7 +210,7 @@ public final class ByteCache extends TryCache<ByteArray> {
         }
 
         /**
-         * Create a new byte array of the configured size, marked empty.
+         * <p>Create a new byte array of the configured size, marked empty.
          */
         @Override
         public ByteArray newInstance() {
@@ -222,7 +222,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Caches byte arrays of one size.
+     * <p>Caches byte arrays of one size.
      *
      * @param maxCachedEntries the most arrays to cache
      * @param entrySize the size of the arrays
@@ -237,7 +237,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Resize the cache to a new capacity.
+     * <p>Resize the cache to a new capacity.
      *
      * @param maxCachedEntries the new maximum number of entries to cache
      */
@@ -246,7 +246,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Put this structure back onto the available cache for reuse.
+     * <p>Put this structure back onto the available cache for reuse.
      */
     @Override
     public final void release(ByteArray entry) {
@@ -254,7 +254,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * The byte length of every entry this cache holds. A caller that keeps a cache
+     * <p>The byte length of every entry this cache holds. A caller that keeps a cache
      * reference across a size change can check it still matches what it is about to
      * hand back, rather than have the entry dropped and the reason logged.
      *
@@ -266,7 +266,7 @@ public final class ByteCache extends TryCache<ByteArray> {
     }
 
     /**
-     * Release the entry back to the cache, optionally zeroing its contents first.
+     * <p>Release the entry back to the cache, optionally zeroing its contents first.
      * @param entry the structure being handed back, ignored if null or the wrong size
      * @param shouldZero true to overwrite the entry's bytes with zeroes before pooling it
      */

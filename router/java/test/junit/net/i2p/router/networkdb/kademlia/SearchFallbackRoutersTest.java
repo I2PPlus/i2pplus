@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests {@link IterativeSearchJob#fallbackRouters(Set, Set)}, the peers a
+ * <p>Tests {@link IterativeSearchJob#fallbackRouters(Set, Set)}, the peers a
  * search asks when it has no floodfill it is able to ask.
  *
  * <p>A client LeaseSet lookup runs on a client sub-DB facade, and
@@ -29,14 +29,14 @@ import org.junit.Test;
 public class SearchFallbackRoutersTest {
 
     /**
-     * The fallback-source cases. Every case calls the static decision, so the
+     * <p>The fallback-source cases. Every case calls the static decision, so the
      * instance holds no state and needs no router or facade.
      */
     public SearchFallbackRoutersTest() {
     }
 
     /**
-     * The defect. A client sub-DB names no routers, and the main NetDb's
+     * <p>The defect. A client sub-DB names no routers, and the main NetDb's
      * routers have to be used instead - they are the only ones the router has.
      */
     @Test
@@ -49,7 +49,7 @@ public class SearchFallbackRoutersTest {
     }
 
     /**
-     * A search running on the main facade keeps asking the main NetDb it was
+     * <p>A search running on the main facade keeps asking the main NetDb it was
      * already reading - the fallback is not a second database.
      */
     @Test
@@ -61,7 +61,7 @@ public class SearchFallbackRoutersTest {
     }
 
     /**
-     * The one case the "reseed required" line is true for: the router knows no
+     * <p>The one case the "reseed required" line is true for: the router knows no
      * routers anywhere, so there is nobody to ask and the search fails.
      */
     @Test
@@ -71,7 +71,7 @@ public class SearchFallbackRoutersTest {
     }
 
     /**
-     * A sub-DB that does hold entries is not widened to the whole NetDb: the
+     * <p>A sub-DB that does hold entries is not widened to the whole NetDb: the
      * fallback exists for an empty candidate set, not to change which database
      * a search that already has one reads.
      */

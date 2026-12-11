@@ -18,7 +18,7 @@ import net.i2p.data.SigningPrivateKey;
 import net.i2p.data.SigningPrivateKeyTest;
 
 /**
- * Test harness for loading / storing CreateLeaseSetMessage objects.
+ * <p>Test harness for loading / storing CreateLeaseSetMessage objects.
  *
  */
 public class CreateLeaseSetMessageTest extends I2CPTstBase {

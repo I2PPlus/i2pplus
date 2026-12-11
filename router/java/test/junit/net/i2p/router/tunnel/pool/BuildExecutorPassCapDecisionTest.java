@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * How many builds one dispatch pass is allowed to start.
+ * <p>How many builds one dispatch pass is allowed to start.
  *
  * <p>Pins {@link BuildExecutor#calculatePerIterationCap(double, int, int, double)}
  * and {@link BuildExecutor#countUrgentWanted(List)}. The congestion ladder alone
@@ -33,23 +33,23 @@ import org.junit.Test;
  */
 public class BuildExecutorPassCapDecisionTest {
 
-    /** A timeout rate in the middle of the ladder's 3-build band. */
+    /** <p>A timeout rate in the middle of the ladder's 3-build band. */
     private static final double CONGESTED = 0.25;
 
-    /** A timeout rate below the restore threshold - the network is answering. */
+    /** <p>A timeout rate below the restore threshold - the network is answering. */
     private static final double HEALTHY = 0.10;
 
-    /** The measured queue behind the cap: 272 wanted builds from 20 pools. */
+    /** <p>The measured queue behind the cap: 272 wanted builds from 20 pools. */
     private static final int MEASURED_QUEUE = 272;
 
     /**
-     * Builds nothing; the rules under test are static and this class holds no
+     * <p>Builds nothing; the rules under test are static and this class holds no
      * state.
      */
     public BuildExecutorPassCapDecisionTest() {}
 
     /**
-     * Congested and nothing time-critical: the ladder stands, and demand on its
+     * <p>Congested and nothing time-critical: the ladder stands, and demand on its
      * own does not raise it.
      */
     @Test
@@ -58,7 +58,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * A collapsed pool's builds are served in this pass: six wanted builds from a
+     * <p>A collapsed pool's builds are served in this pass: six wanted builds from a
      * pool that cannot wait outrank the ladder's three.
      */
     @Test
@@ -67,7 +67,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * Urgency is a floor, not a blank cheque: a pass cannot spend more than one
+     * <p>Urgency is a floor, not a blank cheque: a pass cannot spend more than one
      * pool's own target on it, however many pools are collapsed.
      */
     @Test
@@ -77,7 +77,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * A healthy network drains its queue instead of rationing it: 272 queued
+     * <p>A healthy network drains its queue instead of rationing it: 272 queued
      * builds over four passes is 68, and the pass ceiling holds it at 16.
      */
     @Test
@@ -87,7 +87,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * A small queue under a healthy network gets its own size, not the ceiling -
+     * <p>A small queue under a healthy network gets its own size, not the ceiling -
      * six wanted builds are six, not sixteen.
      */
     @Test
@@ -95,7 +95,7 @@ public class BuildExecutorPassCapDecisionTest {
         assertEquals(4, BuildExecutor.calculatePerIterationCap(HEALTHY, 12, 0));
     }
 
-    /** The pass ceiling holds however large the demand. */
+    /** <p>The pass ceiling holds however large the demand. */
     @Test
     public void passCeilingHoldsAgainstAnyDemand() {
         assertEquals(BuildExecutor.MAX_PER_ITERATION_CAP,
@@ -103,7 +103,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * The scaling fires strictly below the restore threshold, so a rate sitting
+     * <p>The scaling fires strictly below the restore threshold, so a rate sitting
      * exactly on it keeps the ladder's four - the same boundary the concurrency
      * throttle uses, pinned so the two cannot drift apart.
      */
@@ -115,7 +115,7 @@ public class BuildExecutorPassCapDecisionTest {
                      BuildExecutor.calculatePerIterationCap(threshold - 0.01, MEASURED_QUEUE, 0));
     }
 
-    /** No demand and no urgency leaves the ladder exactly as it was. */
+    /** <p>No demand and no urgency leaves the ladder exactly as it was. */
     @Test
     public void noDemandLeavesTheLadderAlone() {
         assertEquals(3, BuildExecutor.calculatePerIterationCap(CONGESTED, 0, 0));
@@ -126,7 +126,7 @@ public class BuildExecutorPassCapDecisionTest {
     // ---- the spread of the unanswered builds ----
 
     /**
-     * The measured state: a 31-41% timeout rate, 260 queued builds, and 200 credits
+     * <p>The measured state: a 31-41% timeout rate, 260 queued builds, and 200 credits
      * of "open session, no answer" spread over 118-180 peers. Rationing starved
      * every pool and relieved nobody, so the queue drains and the concurrency
      * ceiling is left to do the congestion control.
@@ -140,7 +140,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * Concentrated timeouts are the case the ladder exists for: a few first hops
+     * <p>Concentrated timeouts are the case the ladder exists for: a few first hops
      * being hammered answer slower the more is sent to them, so the cap stays down.
      */
     @Test
@@ -153,7 +153,7 @@ public class BuildExecutorPassCapDecisionTest {
                                                                justOver));
     }
 
-    /** The boundary is inclusive - at the limit the timeouts still count as spread. */
+    /** <p>The boundary is inclusive - at the limit the timeouts still count as spread. */
     @Test
     public void theSpreadBoundaryIsInclusive() {
         assertTrue(BuildExecutor.timeoutsAreSpread(BuildExecutor.SILENT_HOP_SPREAD_MAX));
@@ -161,7 +161,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * No credits yet is not evidence that the fabric is answering. A pass that has
+     * <p>No credits yet is not evidence that the fabric is answering. A pass that has
      * seen nothing keeps the ladder rather than concluding there is nothing to
      * relieve.
      */
@@ -172,7 +172,7 @@ public class BuildExecutorPassCapDecisionTest {
         assertFalse(BuildExecutor.timeoutsAreSpread(Double.NaN));
     }
 
-    /** A spread fabric does not lift the pass ceiling. */
+    /** <p>A spread fabric does not lift the pass ceiling. */
     @Test
     public void spreadDoesNotLiftThePassCeiling() {
         assertEquals(BuildExecutor.MAX_PER_ITERATION_CAP,
@@ -180,7 +180,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * A spread queue below the ceiling takes its drain share, not the ceiling: 20
+     * <p>A spread queue below the ceiling takes its drain share, not the ceiling: 20
      * queued builds over four passes is 5, and the ladder's 3 is only the floor.
      */
     @Test
@@ -188,7 +188,7 @@ public class BuildExecutorPassCapDecisionTest {
         assertEquals(5, BuildExecutor.calculatePerIterationCap(CONGESTED, 20, 0, 1.2));
     }
 
-    /** Negative inputs raise nothing and never produce a budget below one. */
+    /** <p>Negative inputs raise nothing and never produce a budget below one. */
     @Test
     public void negativeInputsCannotShrinkTheBudget() {
         assertEquals(3, BuildExecutor.calculatePerIterationCap(CONGESTED, -5, -3));
@@ -196,7 +196,7 @@ public class BuildExecutorPassCapDecisionTest {
     }
 
     /**
-     * A pool with leases inside the pre-build window is urgent; a pool below
+     * <p>A pool with leases inside the pre-build window is urgent; a pool below
      * target with hours on its leases is not - that one is served a pool per
      * pass in score order.
      */
@@ -213,7 +213,7 @@ public class BuildExecutorPassCapDecisionTest {
                      BuildExecutor.countUrgentWanted(wanted));
     }
 
-    /** A pool with no usable tunnel is urgent whatever its leases say. */
+    /** <p>A pool with no usable tunnel is urgent whatever its leases say. */
     @Test
     public void collapsedPoolIsUrgent() {
         TunnelPool collapsed = mock(TunnelPool.class);
@@ -222,7 +222,7 @@ public class BuildExecutorPassCapDecisionTest {
         assertEquals(1, BuildExecutor.countUrgentWanted(Arrays.asList(collapsed)));
     }
 
-    /** An empty wanted list is zero urgent builds, not an unknown. */
+    /** <p>An empty wanted list is zero urgent builds, not an unknown. */
     @Test
     public void emptyListIsZero() {
         assertEquals(0, BuildExecutor.countUrgentWanted(Arrays.<TunnelPool>asList()));

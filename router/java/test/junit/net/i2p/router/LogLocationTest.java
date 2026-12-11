@@ -12,7 +12,7 @@ import org.junit.rules.TemporaryFolder;
 import net.i2p.I2PAppContext;
 
 /**
- * Where the router's own log files land. The event log and the ban log used to be
+ * <p>Where the router's own log files land. The event log and the ban log used to be
  * written under the router's data directory, beside the netDb and the peer
  * profiles; both belong with the logs, and the console's ban page has to read the
  * same path the logger writes rather than a second copy of the recipe.
@@ -25,18 +25,18 @@ import net.i2p.I2PAppContext;
 public class LogLocationTest {
 
     /**
-     * Runs the location cases; it holds no state.
+     * <p>Runs the location cases; it holds no state.
      */
     public LogLocationTest() {}
 
     /**
-     * Stands in for the data directory.
+     * <p>Stands in for the data directory.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * A context whose config dir, and therefore whose log dir, is the scratch
+     * <p>A context whose config dir, and therefore whose log dir, is the scratch
      * folder.
      *
      * @return a context with its directories under the scratch folder
@@ -50,7 +50,7 @@ public class LogLocationTest {
     }
 
     /**
-     * The event log is in the log directory, not the data directory.
+     * <p>The event log is in the log directory, not the data directory.
      */
     @Test
     public void eventLogIsInTheLogDir() {
@@ -59,7 +59,7 @@ public class LogLocationTest {
     }
 
     /**
-     * The ban log is in the log directory, and its directory name and file name
+     * <p>The ban log is in the log directory, and its directory name and file name
      * are the ones the ban page expects.
      */
     @Test

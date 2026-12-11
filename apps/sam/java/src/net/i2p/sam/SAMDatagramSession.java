@@ -1,6 +1,6 @@
 package net.i2p.sam;
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -23,40 +23,40 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * SAM DATAGRAM session class, for datagram version 1 (DG1 only), or, for a v3
+ * <p>SAM DATAGRAM session class, for datagram version 1 (DG1 only), or, for a v3
  * handler, for DG1, DG2 or DG3.
  *
  */
 class SAMDatagramSession extends SAMMessageSession {
 
     /**
-     * Largest datagram payload accepted in either direction, in bytes.
+     * <p>Largest datagram payload accepted in either direction, in bytes.
      */
     public static final int DGRAM_SIZE_MAX = 31*1024;
 
     // FIXME make final after fixing SAMv3DatagramSession override
     /**
-     * Receiver this session hands assembled incoming datagrams to.
+     * <p>Receiver this session hands assembled incoming datagrams to.
      */
     protected SAMDatagramReceiver recv;
     /**
-     * Makes the DG1 datagrams this session sends, null for DG2 or DG3, which
+     * <p>Makes the DG1 datagrams this session sends, null for DG2 or DG3, which
      * are made by {@link Datagram2} / {@link Datagram3} instead.
      */
     private final I2PDatagramMaker dgramMaker;
     /**
-     * Dissects the DG1 datagrams this session receives, null for DG2 or DG3.
+     * <p>Dissects the DG1 datagrams this session receives, null for DG2 or DG3.
      */
     private final I2PDatagramDissector dgramDissector;
     /**
-     * Datagram version this session sends and accepts: 1, 2 or 3. Anything
+     * <p>Datagram version this session sends and accepts: 1, 2 or 3. Anything
      * arriving on another protocol is dropped, so a DG2 session can never be
      * fed a DG1 datagram.
      */
     private final int version;
 
     /**
-     * Create a new SAM DATAGRAM session.
+     * <p>Create a new SAM DATAGRAM session.
      * A v1 or v2 handler sends DG1 only; a v3 handler may ask for DG1, DG2 or DG3.
      * Listens on ALL ports and protocols.
      *
@@ -87,7 +87,7 @@ class SAMDatagramSession extends SAMMessageSession {
     }
 
     /**
-     * Create a new SAM DATAGRAM session on an existing I2P session.
+     * <p>Create a new SAM DATAGRAM session on an existing I2P session.
      * v3 only, DG 1/2/3.
      *
      * @param sess the already-established I2P session to run over, which this session does not own
@@ -118,7 +118,7 @@ class SAMDatagramSession extends SAMMessageSession {
     }
 
     /**
-     * Send bytes through a SAM DATAGRAM session.
+     * <p>Send bytes through a SAM DATAGRAM session.
      *
      * @param dest the .b32.i2p address to send to
      * @param data Bytes to be sent
@@ -138,7 +138,7 @@ class SAMDatagramSession extends SAMMessageSession {
     }
 
     /**
-     * Send bytes through a SAM DATAGRAM session.
+     * <p>Send bytes through a SAM DATAGRAM session.
      *
      * @param proto ignored, will always use PROTO_DATAGRAM (17), PROTO_DATAGRAM2 (19),
      *              or PROTO_DATAGRAM3 (20)
@@ -157,7 +157,7 @@ class SAMDatagramSession extends SAMMessageSession {
     }
 
     /**
-     * Wraps the payload in the datagram format this session's version was
+     * <p>Wraps the payload in the datagram format this session's version was
      * created with: a repliable DG1 datagram, a repliable DG2 datagram, or a
      * non-repliable DG3 datagram.
      *
@@ -183,7 +183,7 @@ class SAMDatagramSession extends SAMMessageSession {
     }
 
     /**
-     * The I2CP protocol matching this session's datagram version, which is the
+     * <p>The I2CP protocol matching this session's datagram version, which is the
      * protocol its listener was registered for.
      *
      * @return PROTO_DATAGRAM (17), PROTO_DATAGRAM2 (19) or PROTO_DATAGRAM3 (20)
@@ -200,7 +200,7 @@ class SAMDatagramSession extends SAMMessageSession {
     }
 
     /**
-     * Handle a received datagram message from I2P, unwrapping it with the
+     * <p>Handle a received datagram message from I2P, unwrapping it with the
      * format this session's version was created with, and dropping anything
      * that arrived on another protocol.
      *
@@ -266,7 +266,7 @@ class SAMDatagramSession extends SAMMessageSession {
     }
 
     /**
-     * Shut down the datagram session.
+     * <p>Shut down the datagram session.
      */
     protected void shutDown() {
         recv.stopDatagramReceiving();

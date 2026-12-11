@@ -24,7 +24,7 @@ import java.util.Collections;
 import java.util.Properties;
 
 /**
- * Stress test the MessageInputStream.
+ * <p>Stress test the MessageInputStream.
  */
 public class MessageInputStreamTest {
 
@@ -37,7 +37,7 @@ public class MessageInputStreamTest {
 
     @Mock private PacketLocal packetLocal;
 
-    /** Saved JVM-global statics, restored in tearDown so we leak no state. */
+    /** <p>Saved JVM-global statics, restored in tearDown so we leak no state. */
     private int _savedGlobalWindow;
     private int _savedMaxInboundBuffer;
 

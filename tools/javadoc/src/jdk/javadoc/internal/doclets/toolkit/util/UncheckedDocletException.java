@@ -28,7 +28,7 @@ package jdk.javadoc.internal.doclets.toolkit.util;
 import jdk.javadoc.internal.doclets.toolkit.DocletException;
 
 /**
- * An unchecked exception that wraps a DocletException.
+ * <p>An unchecked exception that wraps a DocletException.
  * It can be used in places where a checked exception
  * is not permitted, such as in lambda expressions.
  */

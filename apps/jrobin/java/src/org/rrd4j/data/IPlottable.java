@@ -1,7 +1,7 @@
 package org.rrd4j.data;
 
 /**
- * Interface for custom data sources used in RRD graphs.<br>
+ * <p>Interface for custom data sources used in RRD graphs.<br>
  * Implement this interface to create custom datasources that can be passed to RrdGraphDef for
  * graphing operations.
  *
@@ -13,7 +13,7 @@ package org.rrd4j.data;
 @FunctionalInterface
 public interface IPlottable {
     /**
-     * Retrieves datapoint value based on a given timestamp. Use this method if you only have one
+     * <p>Retrieves datapoint value based on a given timestamp. Use this method if you only have one
      * series of data in this class.
      *
      * @param timestamp Timestamp in seconds for the datapoint.

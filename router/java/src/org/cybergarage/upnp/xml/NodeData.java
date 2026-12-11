@@ -8,7 +8,7 @@ package org.cybergarage.upnp.xml;
 import org.cybergarage.xml.*;
 
 /**
- * Base data container for UPnP XML node information.
+ * <p>Base data container for UPnP XML node information.
  *
  * <p>This class provides a foundation for UPnP data structures that are associated with XML nodes.
  * It maintains a reference to the underlying XML node and provides basic data management
@@ -32,7 +32,7 @@ import org.cybergarage.xml.*;
  */
 public class NodeData {
     /**
-     * Creates the container with no XML node attached.
+     * <p>Creates the container with no XML node attached.
      */
     public NodeData() {
         setNode(null);
@@ -45,7 +45,7 @@ public class NodeData {
     private Node node;
 
     /**
-     * Set the XML node.
+     * <p>Set the XML node.
      *
      * @param node the XML node to set
      */
@@ -54,7 +54,7 @@ public class NodeData {
     }
 
     /**
-     * Get the XML node.
+     * <p>Get the XML node.
      *
      * @return the XML node
      */

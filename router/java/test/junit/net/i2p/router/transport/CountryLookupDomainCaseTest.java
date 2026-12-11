@@ -7,7 +7,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * The registrable domain taken out of a reverse-DNS hostname, and the case the
+ * <p>The registrable domain taken out of a reverse-DNS hostname, and the case the
  * hostname is read in.
  *
  * <p>The name is folded to lower case and then matched against a table of
@@ -23,11 +23,11 @@ import org.junit.Test;
  */
 public class CountryLookupDomainCaseTest {
 
-    /** The extraction is a static one over the name; no GeoIP database needed. */
+    /** <p>The extraction is a static one over the name; no GeoIP database needed. */
     public CountryLookupDomainCaseTest() {}
 
     /**
-     * A plain three-label name yields its registrable domain, whatever case the
+     * <p>A plain three-label name yields its registrable domain, whatever case the
      * resolver wrote it in.
      */
     @Test
@@ -38,7 +38,7 @@ public class CountryLookupDomainCaseTest {
     }
 
     /**
-     * A multi-part TLD is recognised, so the label that owns it stays in the
+     * <p>A multi-part TLD is recognised, so the label that owns it stays in the
      * domain instead of being cut off with it.
      */
     @Test
@@ -49,7 +49,7 @@ public class CountryLookupDomainCaseTest {
     }
 
     /**
-     * The names that need nothing taken off them come back folded and trimmed,
+     * <p>The names that need nothing taken off them come back folded and trimmed,
      * and an absent name is the empty string rather than null.
      */
     @Test
@@ -62,7 +62,7 @@ public class CountryLookupDomainCaseTest {
     }
 
     /**
-     * Under a Turkish default locale the table has to match an upper-case name:
+     * <p>Under a Turkish default locale the table has to match an upper-case name:
      * "CO.IL" folds to a dotless ı otherwise, the entry is missed, and the
      * domain is cut one label too short.
      */
@@ -81,7 +81,7 @@ public class CountryLookupDomainCaseTest {
     }
 
     /**
-     * A name already in lower case is unaffected by the locale - the fold is
+     * <p>A name already in lower case is unaffected by the locale - the fold is
      * only what happens to the upper-case letters, and the table is lower case
      * either way.
      */

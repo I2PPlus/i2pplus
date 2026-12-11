@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
 import org.junit.Test;
 
 /**
- * The limits on what the scaler may do to the runner count: the gates in front
+ * <p>The limits on what the scaler may do to the runner count: the gates in front
  * of a scale-up, which conditions are urgent enough to skip the pacing they
  * impose, and the floor under every removal — the configured minimum plus
  * whatever subsystems are holding under lease.
@@ -31,14 +31,14 @@ import org.junit.Test;
 public class JobQueueScalerGateTest {
 
     /**
-     * The scale-up gate's cases. Every case calls the static decision, so the
+     * <p>The scale-up gate's cases. Every case calls the static decision, so the
      * instance holds no state and needs no router or job queue.
      */
     public JobQueueScalerGateTest() {
     }
 
     /**
-     * Out of cooldown, under the ceiling, breaker closed: the check may act.
+     * <p>Out of cooldown, under the ceiling, breaker closed: the check may act.
      */
     @Test
     public void aQuietCheckUnderTheCeilingMayAct() {
@@ -46,7 +46,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * The cooldown paces the scale events so each one gets a chance to show an
+     * <p>The cooldown paces the scale events so each one gets a chance to show an
      * effect before the next is taken.
      */
     @Test
@@ -55,7 +55,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * The ceiling is a ceiling: at it and above it there is nothing to add.
+     * <p>The ceiling is a ceiling: at it and above it there is nothing to add.
      */
     @Test
     public void theCeilingStandsRegardlessOfTheOtherGates() {
@@ -66,7 +66,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * An open breaker stops scale-ups, which is what it is for.
+     * <p>An open breaker stops scale-ups, which is what it is for.
      */
     @Test
     public void anOpenBreakerStopsScaleUps() {
@@ -75,7 +75,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * Jobs being dropped outrank an open breaker and the cooldown it implies —
+     * <p>Jobs being dropped outrank an open breaker and the cooldown it implies —
      * the case the bypass was written for and did not deliver.
      */
     @Test
@@ -85,7 +85,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * With the breaker closed, dropped jobs still outrank the cooldown. A queue
+     * <p>With the breaker closed, dropped jobs still outrank the cooldown. A queue
      * that has begun shedding work cannot wait out a pacing interval chosen for
      * ordinary events; the feedback check, not the cooldown, is what keeps a
      * drop storm from adding runners every check.
@@ -97,7 +97,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * A rollback takes back no more than the failed scale-up added, and no more
+     * <p>A rollback takes back no more than the failed scale-up added, and no more
      * than the pool can spare above the floor.
      */
     @Test
@@ -107,7 +107,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * At or below the floor there is nothing to take back, and the answer is
+     * <p>At or below the floor there is nothing to take back, and the answer is
      * never a negative number of runners.
      */
     @Test
@@ -117,7 +117,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * The floor counts the runners subsystems hold under lease, so a rollback
+     * <p>The floor counts the runners subsystems hold under lease, so a rollback
      * cannot undo a runner another subsystem is still counting on — the pair of
      * thread creations that took it away and gave it back again.
      */
@@ -129,7 +129,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * A queue that is behind because the machine is out of CPU, or because the
+     * <p>A queue that is behind because the machine is out of CPU, or because the
      * bandwidth limiter is holding its jobs, is not answered by another thread.
      */
     @Test
@@ -145,7 +145,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * With the machine's own resources free, each of the four signals is
+     * <p>With the machine's own resources free, each of the four signals is
      * actionable on the first check that sees it.
      */
     @Test
@@ -161,7 +161,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * A quiet check reports no emergency at all, whatever the machine is doing.
+     * <p>A quiet check reports no emergency at all, whatever the machine is doing.
      */
     @Test
     public void aQuietCheckIsNeverAnEmergency() {
@@ -172,7 +172,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * A low tunnel build success rate is congestion, and congestion is what the
+     * <p>A low tunnel build success rate is congestion, and congestion is what the
      * queue's own exploratory and LeaseSet jobs relieve, so it is not counted
      * with the machine's own saturation.
      */
@@ -185,7 +185,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * Congestion and a queued bandwidth limiter bound a routine scale-up's step
+     * <p>Congestion and a queued bandwidth limiter bound a routine scale-up's step
      * and refuse nothing. The exploratory, profile and LeaseSet jobs that find
      * better paths and rebuild the tunnels are the queue's own work, so a
      * refused scale-up withheld the runners that would have run them; the ceiling
@@ -205,7 +205,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * A build queue that is refusing tunnel requests lifts the congestion half
+     * <p>A build queue that is refusing tunnel requests lifts the congestion half
      * of the ceiling and nothing else. The refused requests are decrypted and
      * answered by job runners, so bounding the step there withholds the runners
      * that would have drained it, and the low build success rate on top of it is
@@ -223,7 +223,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * The limiter's pending depth, not its delay, is what queues work: the depth
+     * <p>The limiter's pending depth, not its delay, is what queues work: the depth
      * moves first, because a parked request has not been held long enough to
      * reach the delay stat yet. One parked request is jitter between two checks;
      * the threshold is what keeps it from reading as a queue.
@@ -241,7 +241,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * Either bandwidth direction on its own saturates. The limiter keeps a
+     * <p>Either bandwidth direction on its own saturates. The limiter keeps a
      * pending list per direction and stamps each wait the same way, so reading
      * only the outbound one let a router throttled on inbound clear the gate and
      * be scaled up into runners with nothing to run.
@@ -258,7 +258,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * The GC gate has to sit above the router's ordinary collector activity, or
+     * <p>The GC gate has to sit above the router's ordinary collector activity, or
      * it vetoes scaling on a healthy JVM. Measured on a running router with a 4GB
      * G1 heap and 1.2GB committed: 283 checks over 9.3 minutes sat at 78-151
      * ms/min and not one of them was a storm, while the gate refused a routine
@@ -283,7 +283,7 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * The decision is handed both waits. A signature that drops back to one
+     * <p>The decision is handed both waits. A signature that drops back to one
      * direction is the regression this pins, and it is invisible in a log line
      * that prints only the outbound value.
      */

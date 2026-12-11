@@ -13,7 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.junit.Test;
 
 /**
- * The console session token as it is read out of the Cookie header.
+ * <p>The console session token as it is read out of the Cookie header.
  *
  * <p>Jetty 9.3.30, the console's container, starts a quoted string at a
  * <code>"</code> at the head of a cookie value and lets it run across the
@@ -28,10 +28,10 @@ import org.junit.Test;
  */
 public class SessionCookieDecisionTest {
 
-    /** Runs the decisions; it holds no state. */
+    /** <p>Runs the decisions; it holds no state. */
     public SessionCookieDecisionTest() {}
 
-    /** The token alone, and the token among other cookies. */
+    /** <p>The token alone, and the token among other cookies. */
     @Test
     public void findsTheToken() {
         assertEquals("secret", SessionManager.sessionCookieFrom("I2PAUTH=secret"));
@@ -41,7 +41,7 @@ public class SessionCookieDecisionTest {
     }
 
     /**
-     * The advisory's shape: two cookies from a page on another loopback port,
+     * <p>The advisory's shape: two cookies from a page on another loopback port,
      * whose quotes run across the separators in Jetty 9.3.30 and take the token
      * with them. Here the separators separate, and the token is still the
      * console's.
@@ -52,7 +52,7 @@ public class SessionCookieDecisionTest {
     }
 
     /**
-     * An unterminated quote costs that one cookie, not the rest of the header:
+     * <p>An unterminated quote costs that one cookie, not the rest of the header:
      * 9.3.30 drops everything after it, which is a forced logout from one
      * malformed cookie.
      */
@@ -62,39 +62,39 @@ public class SessionCookieDecisionTest {
         assertEquals("secret", SessionManager.sessionCookieFrom("I2PAUTH=secret; a=\"b"));
     }
 
-    /** A quote in the middle of a value is an ordinary character. */
+    /** <p>A quote in the middle of a value is an ordinary character. */
     @Test
     public void aQuoteInsideAValueIsOrdinary() {
         assertEquals("a\"b\"c", SessionManager.sessionCookieFrom("I2PAUTH=a\"b\"c"));
     }
 
-    /** Optional whitespace around the name and the value is not part of either. */
+    /** <p>Optional whitespace around the name and the value is not part of either. */
     @Test
     public void whitespaceIsTrimmed() {
         assertEquals("secret", SessionManager.sessionCookieFrom("  I2PAUTH=secret  ; a=1"));
         assertEquals("secret", SessionManager.sessionCookieFrom("a=1; I2PAUTH= secret"));
     }
 
-    /** A comma is not a separator - one cookie, and not the session's. */
+    /** <p>A comma is not a separator - one cookie, and not the session's. */
     @Test
     public void aCommaIsNotASeparator() {
         assertNull(SessionManager.sessionCookieFrom("a=1, I2PAUTH=secret"));
     }
 
-    /** An empty value is an empty token, not a missing one. */
+    /** <p>An empty value is an empty token, not a missing one. */
     @Test
     public void anEmptyValueIsAnEmptyToken() {
         assertEquals("", SessionManager.sessionCookieFrom("I2PAUTH="));
         assertEquals("", SessionManager.sessionCookieFrom("a=1; I2PAUTH=; b=2"));
     }
 
-    /** A value may contain <code>=</code>; only the first one splits it. */
+    /** <p>A value may contain <code>=</code>; only the first one splits it. */
     @Test
     public void theFirstEqualsSplits() {
         assertEquals("a=b", SessionManager.sessionCookieFrom("I2PAUTH=a=b"));
     }
 
-    /** A cookie whose name merely contains the session name is not the session. */
+    /** <p>A cookie whose name merely contains the session name is not the session. */
     @Test
     public void onlyTheExactNameMatches() {
         assertNull(SessionManager.sessionCookieFrom("XI2PAUTH=nope"));
@@ -104,7 +104,7 @@ public class SessionCookieDecisionTest {
         assertEquals("yes", SessionManager.sessionCookieFrom("XI2PAUTH=nope; I2PAUTH=yes"));
     }
 
-    /** No header, no cookie of that name, and an empty header, all mean absent. */
+    /** <p>No header, no cookie of that name, and an empty header, all mean absent. */
     @Test
     public void absentMeansNull() {
         assertNull(SessionManager.sessionCookieFrom(null));
@@ -113,7 +113,7 @@ public class SessionCookieDecisionTest {
         assertNull(SessionManager.sessionCookieFrom("a=1; b=2"));
     }
 
-    /** A trailing separator, and a run of them, do not end the scan early. */
+    /** <p>A trailing separator, and a run of them, do not end the scan early. */
     @Test
     public void emptyCookiesAreSkipped() {
         assertEquals("secret", SessionManager.sessionCookieFrom("I2PAUTH=secret;"));
@@ -121,7 +121,7 @@ public class SessionCookieDecisionTest {
     }
 
     /**
-     * The request-facing entry point reads the <code>Cookie</code> header, not a
+     * <p>The request-facing entry point reads the <code>Cookie</code> header, not a
      * container-parsed cookie list, so the container's parser cannot be in the
      * path at all.
      */
@@ -134,7 +134,7 @@ public class SessionCookieDecisionTest {
     }
 
     /**
-     * A client may send its cookies over more than one <code>Cookie</code>
+     * <p>A client may send its cookies over more than one <code>Cookie</code>
      * header line, and the container's own <code>getCookies()</code> has always
      * joined them. Reading only the first header loses the token for a client
      * that splits them - <code>curl</code> with two <code>-H 'Cookie: …'</code>
@@ -155,7 +155,7 @@ public class SessionCookieDecisionTest {
     }
 
     /**
-     * A request that answers the one header lookup.
+     * <p>A request that answers the one header lookup.
      *
      * @param name the header the request has
      * @param value its value
@@ -166,7 +166,7 @@ public class SessionCookieDecisionTest {
     }
 
     /**
-     * A request that answers {@code getHeader} with the first value and
+     * <p>A request that answers {@code getHeader} with the first value and
      * {@code getHeaders} with all of them, as the servlet contract says.
      *
      * @param name the header the request has

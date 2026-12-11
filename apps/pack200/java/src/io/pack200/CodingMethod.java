@@ -30,7 +30,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Interface for encoding and decoding int arrays using bytewise codes.
+ * <p>Interface for encoding and decoding int arrays using bytewise codes.
  */
 interface CodingMethod {
     // Read and write an array of ints from/to a stream.

@@ -9,7 +9,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Tests the sliding-window threshold breach detection in AccessCounter, and the
+ * <p>Tests the sliding-window threshold breach detection in AccessCounter, and the
  * bounded retention that replaced the unbounded list.
  *
  * @since 0.9.70+
@@ -17,7 +17,7 @@ import org.junit.Test;
 public class AccessCounterTest {
 
     /**
-     * The retention the counter falls back to for a small rule.
+     * <p>The retention the counter falls back to for a small rule.
      */
     private static final int MIN_RETAINED = 64;
 
@@ -128,7 +128,7 @@ public class AccessCounterTest {
     }
 
     /**
-     * A counter for a small rule keeps the minimum retention, and one for a rule
+     * <p>A counter for a small rule keeps the minimum retention, and one for a rule
      * with an enormous count (ALLOW) keeps a bounded retention rather than
      * allocating for the count.
      */
@@ -143,7 +143,7 @@ public class AccessCounterTest {
     }
 
     /**
-     * A deny rule only needs to know whether anything was recorded, so a flooded
+     * <p>A deny rule only needs to know whether anything was recorded, so a flooded
      * destination under a deny rule keeps one timestamp, not a window of them.
      */
     @Test
@@ -159,7 +159,7 @@ public class AccessCounterTest {
     }
 
     /**
-     * A flooded destination must not grow the history without limit: the retention
+     * <p>A flooded destination must not grow the history without limit: the retention
      * stays at the counter's capacity and the breach is still reported.
      */
     @Test
@@ -175,7 +175,7 @@ public class AccessCounterTest {
     }
 
     /**
-     * Dropping the oldest attempts when the retention is full cannot hide a
+     * <p>Dropping the oldest attempts when the retention is full cannot hide a
      * breach, because the breach test only looks at the newest attempts.
      */
     @Test
@@ -189,7 +189,7 @@ public class AccessCounterTest {
     }
 
     /**
-     * Attempts that have aged out of the window do not count, even when they were
+     * <p>Attempts that have aged out of the window do not count, even when they were
      * close together - the window ends at {@code now}.
      */
     @Test
@@ -202,7 +202,7 @@ public class AccessCounterTest {
     }
 
     /**
-     * The bounded counter must answer exactly what the old unbounded scan
+     * <p>The bounded counter must answer exactly what the old unbounded scan
      * answered, for every rule the retention can hold.
      */
     @Test
@@ -225,7 +225,7 @@ public class AccessCounterTest {
     }
 
     /**
-     * The pre-2026 implementation: keep every timestamp and scan every window.
+     * <p>The pre-2026 implementation: keep every timestamp and scan every window.
      *
      * @param history attempt timestamps, oldest first
      * @param threshold rule to test

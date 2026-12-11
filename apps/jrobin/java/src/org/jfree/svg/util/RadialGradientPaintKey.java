@@ -22,18 +22,18 @@ import java.awt.RadialGradientPaint;
 import java.util.Arrays;
 
 /**
- * A wrapper for a {@code RadialGradientPaint} that can be used as the key for a {@code Map}
+ * <p>A wrapper for a {@code RadialGradientPaint} that can be used as the key for a {@code Map}
  * (including a {@code HashMap}). This class is used internally by {@code SVGGraphics2D} to track
  * and re-use gradient definitions. {@code GradientPaint} itself does not implement the {@code
  * equals()} and {@code hashCode()} methods, so it doesn't make a good key for a {@code Map}.
  */
 public class RadialGradientPaintKey {
 
-    /** The paint this instance is a cache key for. */
+    /** <p>The paint this instance is a cache key for. */
     private final RadialGradientPaint paint;
 
     /**
-     * Creates a new instance.
+     * <p>Creates a new instance.
      *
      * @param rgp the radial gradient paint ({@code null} not permitted).
      */
@@ -43,7 +43,7 @@ public class RadialGradientPaintKey {
     }
 
     /**
-     * Returns the {@code RadialGradientPaint} that was supplied to the constructor.
+     * <p>Returns the {@code RadialGradientPaint} that was supplied to the constructor.
      *
      * @return The {@code RadialGradientPaint} (never {@code null}).
      */
@@ -52,7 +52,7 @@ public class RadialGradientPaintKey {
     }
 
     /**
-     * Tests this instance for equality with an arbitrary object.
+     * <p>Tests this instance for equality with an arbitrary object.
      *
      * @param obj the object to test ({@code null} permitted).
      * @return {@code true} if {@code obj} is this instance or another
@@ -85,7 +85,7 @@ public class RadialGradientPaintKey {
     }
 
     /**
-     * Returns a hash code for this instance.
+     * <p>Returns a hash code for this instance.
      *
      * @return A hash code.
      */

@@ -11,7 +11,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests for MetaInfo parsing of torrent names and file paths that real releases
+ * <p>Tests for MetaInfo parsing of torrent names and file paths that real releases
  * carry: spaces, underscores, colons, dots, UTF-8, and very long names. Also
  * covers the BEP 47 padding-file attribute list, which must stay index-aligned
  * with the files list for every mix of padding and regular files.
@@ -24,7 +24,7 @@ public class MetaInfoFilenameTest {
     private static final long TOTAL_LENGTH = 30000L;
 
     /**
-     * Assemble a bencoded single-file torrent.
+     * <p>Assemble a bencoded single-file torrent.
      *
      * @param name the torrent name to embed in the info dict, any UTF-8 text
      * @return the complete torrent file as ISO-8859-1 encoded bencode
@@ -45,7 +45,7 @@ public class MetaInfoFilenameTest {
     }
 
     /**
-     * Assemble a bencoded multi-file torrent.
+     * <p>Assemble a bencoded multi-file torrent.
      *
      * @param name the torrent directory name to embed in the info dict
      * @param paths one ordered list of path components per file, index-aligned
@@ -86,7 +86,7 @@ public class MetaInfoFilenameTest {
     }
 
     /**
-     * Concatenate the torrent around the raw name bytes:
+     * <p>Concatenate the torrent around the raw name bytes:
      * head + name + mid + 40 zero piece hashes + outer/info closers.
      *
      * @param head the bencode written before the name, ending at the name's
@@ -186,7 +186,7 @@ public class MetaInfoFilenameTest {
     }
 
     /**
-     * Regression: a torrent with padding files (BEP 47 "attr") on more than one
+     * <p>Regression: a torrent with padding files (BEP 47 "attr") on more than one
      * file. The parser used to drop every attr-bearing file after the first,
      * leaving the attribute list shorter than the files list, so
      * isPaddingFile() on a later file threw "Index 4 out of bounds for length 4"

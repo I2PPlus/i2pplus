@@ -23,7 +23,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.SystemVersion;
 
 /**
- * Represents an exploratory search job for a particular key in the Kademlia network database.
+ * <p>Represents an exploratory search job for a particular key in the Kademlia network database.
  * &lt;p&gt;
  * This job performs an exploratory search until it gets a Database Search Reply Message (DSRM).
  * It selects peers to send queries to based on floodfill capabilities and excludes peers already
@@ -34,41 +34,41 @@ import net.i2p.util.SystemVersion;
  */
 public class ExploreJob extends SearchJob {
 
-    /** Chooses the floodfills to explore through. */
+    /** <p>Chooses the floodfills to explore through. */
     private final FloodfillPeerSelector _peerSelector;
-    /** False for a search that only keeps the router active. */
+    /** <p>False for a search that only keeps the router active. */
     private final boolean _isRealExplore;
-    /** The peer that answered the last explore. */
+    /** <p>The peer that answered the last explore. */
     private volatile Hash _lastReplyFrom;
 
     /**
-     * Maximum duration for each exploration in milliseconds.
+     * <p>Maximum duration for each exploration in milliseconds.
      * Explorations run relatively long since they seek multiple peers without expecting a quick success.
      */
     private static final long MAX_EXPLORE_TIME = 40 * 1000L;
 
-    /** Configuration property key for controlling the maximum concurrent exploratory searches. */
+    /** <p>Configuration property key for controlling the maximum concurrent exploratory searches. */
     public static final String PROP_EXPLORE_BREDTH = "router.exploreBredth";
 
-    /** Default number of concurrent exploratory searches, adjusted for slower systems. */
+    /** <p>Default number of concurrent exploratory searches, adjusted for slower systems. */
     public static final int EXPLORE_BREDTH = SystemVersion.isSlow() ? 1 : 2;
 
     /**
-     * Tuned exploratory breadth, or -1 when no tuned value has been applied.
+     * <p>Tuned exploratory breadth, or -1 when no tuned value has been applied.
      * Set via {@link #setExploreBredth(int)} by the Tuner; takes priority over
      * the {@code router.exploreBredth} config read in {@link #calculateBredth}.
      */
     private static volatile int _tunedExploreBredth = -1;
 
     /**
-     * Set the exploratory search breadth (called by Tuner).
+     * <p>Set the exploratory search breadth (called by Tuner).
      * @param bredth the concurrent search count
      * @since 0.9.71+
      */
     public static void setExploreBredth(int bredth) { _tunedExploreBredth = bredth; }
 
     /**
-     * The tuned exploratory breadth, or -1 when no tuned value has been applied.
+     * <p>The tuned exploratory breadth, or -1 when no tuned value has been applied.
      * @param ctx the router context (unused, kept for symmetry with other Tuner bridges)
      * @return the tuned concurrent search count, or -1 if none
      * @since 0.9.71+
@@ -80,19 +80,19 @@ public class ExploreJob extends SearchJob {
     }
 
     /**
-     * Maximum number of closest peers to exclude in queries.
+     * <p>Maximum number of closest peers to exclude in queries.
      * This is intentionally larger to include floodfill and previously queried peers.
      */
     static final int MAX_CLOSEST = 20; // Note: hides a field in superclass, intended override
 
-    /** Timeout per floodfill peer in milliseconds; shorter to avoid delays with unresponsive peers. */
+    /** <p>Timeout per floodfill peer in milliseconds; shorter to avoid delays with unresponsive peers. */
     static final int PER_FLOODFILL_PEER_TIMEOUT = 5 * 1000; // Note: hides a field in superclass, intended override
 
-    /** Cached concurrency level (bredth) for this exploratory search instance. */
+    /** <p>Cached concurrency level (bredth) for this exploratory search instance. */
     private final int _bredth;
 
     /**
-     * New exploratory search with the given parameters and calculated concurrency level.
+     * <p>New exploratory search with the given parameters and calculated concurrency level.
      *
      * @param context       Router context providing environment and config access
      * @param facade        Facade handling the Kademlia network database operations
@@ -110,7 +110,7 @@ public class ExploreJob extends SearchJob {
     }
 
     /**
-     * Builds the database lookup message to send to a peer.
+     * <p>Builds the database lookup message to send to a peer.
      * &lt;p&gt;
      * Unlike normal searches, this method explicitly excludes certain peers: those previously queried,
      * and those close to the target key in routing space, to avoid repeatedly querying the same nodes.
@@ -224,7 +224,7 @@ public class ExploreJob extends SearchJob {
     }
 
     /**
-     * Returns the maximum number of concurrent exploratory searches to run.
+     * <p>Returns the maximum number of concurrent exploratory searches to run.
      * &lt;p&gt;
      * This value is computed once at construction based on configuration and network state.
      *
@@ -234,7 +234,7 @@ public class ExploreJob extends SearchJob {
     protected int getBredth() {return _bredth;}
 
     /**
-     * Computes the concurrency level (bredth) for exploratory searches based on
+     * <p>Computes the concurrency level (bredth) for exploratory searches based on
      * configured property, network size, and system speed.
      * &lt;p&gt;
      * If the "{@code router.exploreBredth}" property is defined and parseable, it is used.
@@ -279,7 +279,7 @@ public class ExploreJob extends SearchJob {
     }
 
     /**
-     * Called when the search has returned new peers that were previously unknown.
+     * <p>Called when the search has returned new peers that were previously unknown.
      * &lt;p&gt;
      * Logs the number of newly discovered peers and updates the last explore timestamp.
      *
@@ -296,7 +296,7 @@ public class ExploreJob extends SearchJob {
     }
 
     /**
-     * Process a reply listing routers that hold the key.
+     * <p>Process a reply listing routers that hold the key.
      *
      * @since 0.9.67
      */
@@ -306,7 +306,7 @@ public class ExploreJob extends SearchJob {
         super.replyFound(message, peer); // This starts a SearchReplyJob
     }
     /**
-     * This is called from {@link SearchReplyJob}.
+     * <p>This is called from {@link SearchReplyJob}.
      * @return true if peer was new
      * @since 0.9.67
      */

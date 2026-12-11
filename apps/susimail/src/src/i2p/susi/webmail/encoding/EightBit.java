@@ -8,12 +8,12 @@ import java.io.InputStream;
 import net.i2p.data.DataHelper;
 
 /**
- * Decode only. See {@link #encode}.
+ * <p>Decode only. See {@link #encode}.
  */
 public class EightBit extends Encoding {
 
 	/**
-	 * Constructor. Decoding reads the whole stream and needs no configuration,
+	 * <p>Constructor. Decoding reads the whole stream and needs no configuration,
 	 * so a bare instance is ready to use.
 	 */
 	public EightBit() {}
@@ -24,7 +24,7 @@ public class EightBit extends Encoding {
 	}
 
 	/**
-	 * Not supported, always throws.
+	 * <p>Not supported, always throws.
 	 *
 	 * @throws EncodingException always; 8bit encoding is not supported
 	 */
@@ -46,7 +46,7 @@ public class EightBit extends Encoding {
 	}
 
 	/**
-	 * Pass the bytes through unchanged.
+	 * <p>Pass the bytes through unchanged.
 	 *
 	 * @return the same buffer, unchanged
 	 */
@@ -56,7 +56,7 @@ public class EightBit extends Encoding {
 	}
 
 	/**
-	 * Copy in to out, unchanged.
+	 * <p>Copy in to out, unchanged.
 	 * @since 0.9.34
 	 */
 	public void decode(InputStream in, Buffer out) throws IOException {

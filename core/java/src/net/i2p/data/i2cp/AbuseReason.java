@@ -18,21 +18,21 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the structure for why abuse was reported either by the client to
+ * <p>Defines the structure for why abuse was reported either by the client to
  * the router or by the router to the client.
  *
  */
 public class AbuseReason extends DataStructureImpl {
-    /** Text description of the abuse reason. */
+    /** <p>Text description of the abuse reason. */
     private String _reason;
 
     /**
-     * Create a new abuse reason.
+     * <p>Create a new abuse reason.
      */
     public AbuseReason() { /* required for I2CP deserialization */ }
 
     /**
-     * Abuse reason text.
+     * <p>Abuse reason text.
      *
      * @return the abuse reason
      */
@@ -41,7 +41,7 @@ public class AbuseReason extends DataStructureImpl {
     }
 
     /**
-     * New abuse reason text.
+     * <p>New abuse reason text.
      *
      * @param reason the abuse reason
      */
@@ -49,33 +49,33 @@ public class AbuseReason extends DataStructureImpl {
         _reason = reason;
     }
 
-    /** Reads the abuse reason from a stream. */
+    /** <p>Reads the abuse reason from a stream. */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
         _reason = DataHelper.readString(in);
     }
 
-    /** Writes the abuse reason to a stream. */
+    /** <p>Writes the abuse reason to a stream. */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if (_reason == null) throw new DataFormatException("Invalid abuse reason");
         DataHelper.writeString(out, _reason);
     }
 
-    /** Compares this abuse reason with another object for equality. */
+    /** <p>Compares this abuse reason with another object for equality. */
     @Override
     public boolean equals(Object object) {
         if ((object == null) || !(object instanceof AbuseReason)) return false;
         return DataHelper.eq(_reason, ((AbuseReason) object).getReason());
     }
 
-    /** Hash code derived from the reason string. */
+    /** <p>Hash code derived from the reason string. */
     @Override
     public int hashCode() {
         return DataHelper.hashCode(_reason);
     }
 
-    /** Returns a string representation of this abuse reason. */
+    /** <p>Returns a string representation of this abuse reason. */
     @Override
     public String toString() {
         return "[AbuseReason: " + _reason + "]";

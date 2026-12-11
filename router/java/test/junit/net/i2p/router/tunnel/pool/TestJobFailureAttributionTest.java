@@ -9,7 +9,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * Pins how a failed test round reports its own duration.
+ * <p>Pins how a failed test round reports its own duration.
  * <p>A round that never answered used to report the wall clock at the moment the
  * timeout job happened to run, so the number carried the job queue's delay as
  * well as the window the round ran under — and that number is the input the
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class TestJobFailureAttributionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the pure helpers the
      * assertions call.
      *
@@ -32,14 +32,14 @@ public class TestJobFailureAttributionTest {
      */
     public TestJobFailureAttributionTest() {}
 
-    /** A round dispatched at 10,000ms with a 3s window missed a 3s window. */
+    /** <p>A round dispatched at 10,000ms with a 3s window missed a 3s window. */
     @Test
     public void deadlineIsTheWindowNotTheDetection() {
         assertEquals(3000, TestJob.testRoundDeadlineMs(13_000, 10_000));
     }
 
     /**
-     * A round noticed 1.7s late reports the 3s window it missed, not the 4.7s
+     * <p>A round noticed 1.7s late reports the 3s window it missed, not the 4.7s
      * that elapsed: the old reading was the elapsed gap, which is what let the
      * job queue's delay widen the window.
      */
@@ -53,28 +53,28 @@ public class TestJobFailureAttributionTest {
         assertEquals(1700, TestJob.testDetectionLagMs(now, expiration));
     }
 
-    /** A clock that stepped backwards past the deadline counts as no window. */
+    /** <p>A clock that stepped backwards past the deadline counts as no window. */
     @Test
     public void deadlineClampsClockSkew() {
         assertEquals(0, TestJob.testRoundDeadlineMs(10_000, 10_000));
         assertEquals(0, TestJob.testRoundDeadlineMs(9_000, 10_000));
     }
 
-    /** A timeout job that runs at or before the deadline carries no lag. */
+    /** <p>A timeout job that runs at or before the deadline carries no lag. */
     @Test
     public void lagIsZeroWhenTheJobRunsOnTime() {
         assertEquals(0, TestJob.testDetectionLagMs(13_000, 13_000));
         assertEquals(0, TestJob.testDetectionLagMs(12_999, 13_000));
     }
 
-    /** The lag is the gap between the deadline and the job actually running. */
+    /** <p>The lag is the gap between the deadline and the job actually running. */
     @Test
     public void lagCountsTheLateRun() {
         assertEquals(1700, TestJob.testDetectionLagMs(14_700, 13_000));
     }
 
     /**
-     * The split loses nothing: window plus lag is exactly what elapsed between
+     * <p>The split loses nothing: window plus lag is exactly what elapsed between
      * dispatch and detection, so moving the lag out of the failure duration
      * removes it from that sample rather than dropping it.
      */
@@ -88,7 +88,7 @@ public class TestJobFailureAttributionTest {
     }
 
     /**
-     * {@link net.i2p.stat.StatManager#addRateData} drops names it has never seen, so the two
+     * <p>{@link net.i2p.stat.StatManager#addRateData} drops names it has never seen, so the two
      * names the failure paths write must be exactly the ones the registrar
      * declares.
      */
@@ -102,7 +102,7 @@ public class TestJobFailureAttributionTest {
                       stats.getRate("tunnel.testTimeoutDetectionLag"));
     }
 
-    /** A second registration, as after a context restart, must not fail or duplicate. */
+    /** <p>A second registration, as after a context restart, must not fail or duplicate. */
     @Test
     public void registrationIsIdempotent() {
         StatManager stats = new StatManager(I2PAppContext.getGlobalContext());
@@ -113,7 +113,7 @@ public class TestJobFailureAttributionTest {
     }
 
     /**
-     * The two new names must not shadow a stat the window sizing or the Tuner
+     * <p>The two new names must not shadow a stat the window sizing or the Tuner
      * already reads, each of which means something else.
      */
     @Test

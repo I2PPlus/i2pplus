@@ -7,57 +7,57 @@ package net.i2p.crypto;
 import java.security.InvalidKeyException;
 
 /**
- * Rijndael AES algorithm implementation.
+ * <p>Rijndael AES algorithm implementation.
  * Supports 128, 192, and 256-bit keys with 128-bit block size.
  */
 public final class CryptixRijndael_Algorithm {
 
     /**
-     * Utility class of static methods; not instantiable.
+     * <p>Utility class of static methods; not instantiable.
      */
     private CryptixRijndael_Algorithm() {}
 
 
-    /** Block size of the cipher, in bytes. */
+    /** <p>Block size of the cipher, in bytes. */
     private static final int _BLOCK_SIZE = 16; // default block size in bytes
 
-    /** Table mapping an exponent to a field element. */
+    /** <p>Table mapping an exponent to a field element. */
     private static final int[] _alog = new int[256];
-    /** Table mapping a field element to its exponent. */
+    /** <p>Table mapping a field element to its exponent. */
     private static final int[] _log = new int[256];
 
-    /** The forward S-box. */
+    /** <p>The forward S-box. */
     private static final byte[] _S = new byte[256];
-    /** The inverse S-box. */
+    /** <p>The inverse S-box. */
     private static final byte[] _Si = new byte[256];
-    /** Forward round table 1. */
+    /** <p>Forward round table 1. */
     private static final int[] _T1 = new int[256];
-    /** Forward round table 2. */
+    /** <p>Forward round table 2. */
     private static final int[] _T2 = new int[256];
-    /** Forward round table 3. */
+    /** <p>Forward round table 3. */
     private static final int[] _T3 = new int[256];
-    /** Forward round table 4. */
+    /** <p>Forward round table 4. */
     private static final int[] _T4 = new int[256];
-    /** Forward round table 5. */
+    /** <p>Forward round table 5. */
     private static final int[] _T5 = new int[256];
-    /** Forward round table 6. */
+    /** <p>Forward round table 6. */
     private static final int[] _T6 = new int[256];
-    /** Forward round table 7. */
+    /** <p>Forward round table 7. */
     private static final int[] _T7 = new int[256];
-    /** Forward round table 8. */
+    /** <p>Forward round table 8. */
     private static final int[] _T8 = new int[256];
-    /** Inverse round table 1. */
+    /** <p>Inverse round table 1. */
     private static final int[] _U1 = new int[256];
-    /** Inverse round table 2. */
+    /** <p>Inverse round table 2. */
     private static final int[] _U2 = new int[256];
-    /** Inverse round table 3. */
+    /** <p>Inverse round table 3. */
     private static final int[] _U3 = new int[256];
-    /** Inverse round table 4. */
+    /** <p>Inverse round table 4. */
     private static final int[] _U4 = new int[256];
-    /** The round constants. */
+    /** <p>The round constants. */
     private static final byte[] _rcon = new byte[30];
 
-    /** The row shift offsets, by key length. */
+    /** <p>The row shift offsets, by key length. */
     private static final int[][][] _shifts = new int[][][] { { { 0, 0}, { 1, 3}, { 2, 2}, { 3, 1}},
                                                              { { 0, 0}, { 1, 5}, { 2, 4}, { 3, 3}},
                                                              { { 0, 0}, { 1, 7}, { 3, 5}, { 4, 4}}};
@@ -199,7 +199,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Multiplies two elements in GF(2^8).
+     * <p>Multiplies two elements in GF(2^8).
      *
      * @param a the first element
      * @param b the second element
@@ -210,7 +210,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Multiplies an element by a four byte value.
+     * <p>Multiplies an element by a four byte value.
      *
      * @param a the element to multiply by
      * @param b the four bytes to multiply
@@ -228,7 +228,7 @@ public final class CryptixRijndael_Algorithm {
 
 
     /**
-     * Convenience method to expand a user-supplied key material into a
+     * <p>Convenience method to expand a user-supplied key material into a
      * session key, assuming Rijndael's default block size (128-bit).
      *
      * @param k The 128/192/256-bit user-key to use.
@@ -240,7 +240,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Convenience method to encrypt exactly one block of plaintext, assuming
+     * <p>Convenience method to encrypt exactly one block of plaintext, assuming
      * Rijndael's default block size (128-bit).
      *
      * @param  in         The plaintext; must hold at least 16 bytes past inOffset.
@@ -307,7 +307,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Convenience method to decrypt exactly one block of plaintext, assuming
+     * <p>Convenience method to decrypt exactly one block of plaintext, assuming
      * Rijndael's default block size (128-bit).
      *
      * @param  in         The ciphertext; must hold at least 16 bytes past inOffset.
@@ -377,7 +377,7 @@ public final class CryptixRijndael_Algorithm {
 
 
     /**
-     * Default input block length for Rijndael.
+     * <p>Default input block length for Rijndael.
      * @return The default length in bytes of the Algorithm input block.
      */
     public static final int blockSize() {
@@ -385,7 +385,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Expand a user-supplied key material into a session key.
+     * <p>Expand a user-supplied key material into a session key.
      *
      * @param k          The 128/192/256-bit user-key to use.
      * @param blockSize  The block size in bytes of this Rijndael, must be 16, 24, or 32.
@@ -398,7 +398,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Expand a user-supplied key material into a session key.
+     * <p>Expand a user-supplied key material into a session key.
      * Not for external use, not a public API.
      *
      * @param k          The 128/192/256-bit user-key to use.
@@ -482,7 +482,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Encrypt exactly one block of plaintext.
+     * <p>Encrypt exactly one block of plaintext.
      *
      * @param  in         The plaintext; must hold at least 16 bytes past inOffset.
      * @param  result     The resulting ciphertext.
@@ -536,7 +536,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Decrypt exactly one block of ciphertext.
+     * <p>Decrypt exactly one block of ciphertext.
      *
      * @param  in         The ciphertext; must hold at least 16 bytes past inOffset.
      * @param  result     The resulting ciphertext.
@@ -591,7 +591,7 @@ public final class CryptixRijndael_Algorithm {
     }
 
     /**
-     * Return The number of rounds for a given Rijndael's key and block sizes.
+     * <p>Return The number of rounds for a given Rijndael's key and block sizes.
      *
      * @param keySize    The size of the user key material in bytes.
      * @param blockSize  The desired block size in bytes.

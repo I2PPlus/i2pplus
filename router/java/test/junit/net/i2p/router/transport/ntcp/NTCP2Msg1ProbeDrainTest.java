@@ -25,7 +25,7 @@ import net.i2p.util.RandomSource;
 import org.junit.Test;
 
 /**
- * Every NTCP2 message 1 rejection waits for the same random budget of further
+ * <p>Every NTCP2 message 1 rejection waits for the same random budget of further
  * bytes before it tears the connection down.
  *
  * <p>A prober that sends one bad prefix and watches the connection learns more
@@ -45,20 +45,20 @@ import org.junit.Test;
 public class NTCP2Msg1ProbeDrainTest {
 
     /**
-     * A fixture group for the message 1 drain; it holds no state of its own.
+     * <p>A fixture group for the message 1 drain; it holds no state of its own.
      *
      * @since 0.9.72+
      */
     public NTCP2Msg1ProbeDrainTest() {}
 
-    /** The drain budget the fixed random source always asks for (100 bytes). */
+    /** <p>The drain budget the fixed random source always asks for (100 bytes). */
     private static final int BUDGET = 100;
 
-    /** The static IV the state decrypts X with, stubbed onto the transport. */
+    /** <p>The static IV the state decrypts X with, stubbed onto the transport. */
     private static final byte[] IV = filled((byte) 0x33, OutboundNTCP2State.IV_SIZE);
 
     /**
-     * A replayed X - one the transport's replay filter has seen - is rejected, but
+     * <p>A replayed X - one the transport's replay filter has seen - is rejected, but
      * the connection stays open in the drain state instead of going straight to
      * CORRUPT. At HEAD this path called fail() directly.
      *
@@ -75,7 +75,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * An X that decrypts to all zeros is rejected the same way. At HEAD this path
+     * <p>An X that decrypts to all zeros is rejected the same way. At HEAD this path
      * called fail() directly as well.
      *
      * @throws Exception if the harness cannot reach the private constructor
@@ -91,7 +91,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * A prefix that passes both cheap checks and then fails the Noise read is the
+     * <p>A prefix that passes both cheap checks and then fails the Noise read is the
      * path that already drained; it is pinned here so the comparison the other two
      * are measured against cannot move.
      *
@@ -111,7 +111,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * The drain holds the connection until the budget arrives, however it is
+     * <p>The drain holds the connection until the budget arrives, however it is
      * fragmented, and fails on the byte that completes it.
      *
      * @throws Exception if the harness cannot reach the private constructor
@@ -135,7 +135,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * Bytes already sitting in the buffer count toward the budget, so a prober that
+     * <p>Bytes already sitting in the buffer count toward the budget, so a prober that
      * coalesces its prefix with a flood of junk is not owed another full budget on
      * top of what it just sent.
      *
@@ -154,7 +154,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * A context whose random source always answers with the drain budget, so the
+     * <p>A context whose random source always answers with the drain budget, so the
      * tests can say exactly how many bytes the drain must wait for.
      *
      * @return an isolated router context with a fixed random source
@@ -167,7 +167,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * A random source that always asks for the same drain budget, so the tests can
+     * <p>A random source that always asks for the same drain budget, so the tests can
      * say exactly how many bytes the drain must wait for. Everything else, the key
      * generation included, comes from the real SecureRandom behind it.
      *
@@ -193,7 +193,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * A transport that reports the static keys and IV the handshake needs, and
+     * <p>A transport that reports the static keys and IV the handshake needs, and
      * whose replay filter either accepts or rejects the prefix under test.
      *
      * @param ctx the context to build the key factory with
@@ -213,7 +213,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * A connection with no socket and no address, and the inbound establish state
+     * <p>A connection with no socket and no address, and the inbound establish state
      * under test attached to it.
      *
      * @param ctx the context to build it with
@@ -230,7 +230,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * A plaintext X that is not all zeros and does not ask for a PQ handshake, so
+     * <p>A plaintext X that is not all zeros and does not ask for a PQ handshake, so
      * the version detection leaves the version at 2.
      *
      * @return 32 bytes of X plaintext that pass the cheap checks
@@ -242,7 +242,7 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
-     * The 32 bytes to send as X so that the state decrypts it back to plain.
+     * <p>The 32 bytes to send as X so that the state decrypts it back to plain.
      *
      * @param ctx the context whose router hash is the X key
      * @param transport the transport whose static IV is the X IV

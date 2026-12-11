@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * Tests the bounds on one SMTP server reply, and that a reply which never finished
+ * <p>Tests the bounds on one SMTP server reply, and that a reply which never finished
  * is not taken for a reply.
  *
  * <p>The defect: the reader kept reading continuation lines for as long as the
@@ -31,18 +31,18 @@ import org.junit.Test;
  */
 public class SMTPReplyLimitsTest {
 
-    /** A reply line longer than RFC 5321 allows. */
+    /** <p>A reply line longer than RFC 5321 allows. */
     private static final int OVERLONG_LINE = SMTPClient.MAX_REPLY_LINE_CHARS + 88;
 
     /**
-     * A fixture group for the SMTP reply reader; it holds no state.
+     * <p>A fixture group for the SMTP reply reader; it holds no state.
      *
      * @since 0.9.72+
      */
     public SMTPReplyLimitsTest() {}
 
     /**
-     * The ordinary case the bounds must not disturb: one line, code and text.
+     * <p>The ordinary case the bounds must not disturb: one line, code and text.
      *
      * @throws Exception if the private reader cannot be reached
      */
@@ -55,7 +55,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * A multi-line reply, the shape of an EHLO capability list, ends at the line
+     * <p>A multi-line reply, the shape of an EHLO capability list, ends at the line
      * whose fourth character is a space, and its lines are kept in order with the
      * code and hyphen removed.
      *
@@ -71,7 +71,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * The defect: a connection that ends in the middle of a multi-line reply leaves
+     * <p>The defect: a connection that ends in the middle of a multi-line reply leaves
      * a code with no last line, and that is a command the server never finished
      * answering, not one it accepted.
      *
@@ -85,7 +85,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * A server that never sends the line that closes the reply is stopped by the
+     * <p>A server that never sends the line that closes the reply is stopped by the
      * line count. The timeout is part of the test: a reader with no line count never
      * stops at all.
      *
@@ -100,7 +100,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * A line past RFC 5321's 512 characters is not a reply this client can show the
+     * <p>A line past RFC 5321's 512 characters is not a reply this client can show the
      * user, so it is refused rather than kept.
      *
      * @throws Exception if the private reader cannot be reached
@@ -113,7 +113,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * A line at the length the RFC allows is kept, so the bound is the RFC's and not
+     * <p>A line at the length the RFC allows is kept, so the bound is the RFC's and not
      * a guess at what a server sends.
      *
      * @throws Exception if the private reader cannot be reached
@@ -128,7 +128,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * A client whose socket hands out one fixed reply.
+     * <p>A client whose socket hands out one fixed reply.
      *
      * @param reply the bytes the server sends, null for a caller that sets its own
      *              stream
@@ -166,7 +166,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * The Result class is private, so its fields are read by name.
+     * <p>The Result class is private, so its fields are read by name.
      *
      * @param reply the Result to read
      * @param name the field to read
@@ -192,7 +192,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * Java 8 has no String.repeat().
+     * <p>Java 8 has no String.repeat().
      *
      * @param c the character to repeat
      * @param n how many times
@@ -207,7 +207,7 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * A stream that replays one line forever, standing for a server that never
+     * <p>A stream that replays one line forever, standing for a server that never
      * stops sending continuation lines.
      *
      * @param line the line to repeat, including its terminator
@@ -217,7 +217,7 @@ public class SMTPReplyLimitsTest {
         final byte[] bytes = line.getBytes(StandardCharsets.UTF_8);
         return new InputStream() {
 
-            /** Where in the repeated line this stream stands. */
+            /** <p>Where in the repeated line this stream stands. */
             private int at;
 
             @Override
@@ -230,15 +230,15 @@ public class SMTPReplyLimitsTest {
     }
 
     /**
-     * A socket that was never connected and hands out one stream.
+     * <p>A socket that was never connected and hands out one stream.
      */
     private static class FixedSocket extends Socket {
 
-        /** What this socket reports as the connection's input. */
+        /** <p>What this socket reports as the connection's input. */
         private final InputStream _in;
 
         /**
-         * Hands out the stream the reader sees.
+         * <p>Hands out the stream the reader sees.
          *
          * @param in the bytes the server sends
          */

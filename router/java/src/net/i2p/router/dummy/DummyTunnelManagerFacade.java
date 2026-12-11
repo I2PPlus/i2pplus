@@ -22,15 +22,15 @@ import net.i2p.router.tunnel.pool.GhostPeerManager;
 import net.i2p.router.tunnel.pool.TunnelPool;
 
 /**
- * Build and maintain tunnels throughout the network.
+ * <p>Build and maintain tunnels throughout the network.
  */
 public class DummyTunnelManagerFacade implements TunnelManagerFacade {
 
-    /** Creates a new DummyTunnelManagerFacade. */
+    /** <p>Creates a new DummyTunnelManagerFacade. */
     public DummyTunnelManagerFacade() {}
 
     /**
-     * Select an inbound tunnel for a destination.
+     * <p>Select an inbound tunnel for a destination.
      *
      * @deprecated unused
      */

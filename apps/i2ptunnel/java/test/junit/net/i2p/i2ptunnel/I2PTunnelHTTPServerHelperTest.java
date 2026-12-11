@@ -28,7 +28,7 @@ import org.mockito.Mockito;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the package-private helper methods extracted from
+ * <p>Unit tests for the package-private helper methods extracted from
  * {@link net.i2p.i2ptunnel.I2PTunnelHTTPServer#blockingHandle} for inproxy/referer/UA/post-throttle rejection.
  */
 public class I2PTunnelHTTPServerHelperTest {
@@ -37,7 +37,7 @@ public class I2PTunnelHTTPServerHelperTest {
 
     private I2PTunnelHTTPServer _server;
 
-    /** I2PSocket stub: configurable input, capture output, counts close(). */
+    /** <p>I2PSocket stub: configurable input, capture output, counts close(). */
     private static class FakeSocket implements I2PSocket {
         private InputStream _in;
         private final ByteArrayOutputStream _out = new ByteArrayOutputStream();
@@ -277,7 +277,7 @@ public class I2PTunnelHTTPServerHelperTest {
     }
 
     /**
-     * A header the client did not send is named as absent, never printed as
+     * <p>A header the client did not send is named as absent, never printed as
      * "null" where a value should have been.
      */
     @Test

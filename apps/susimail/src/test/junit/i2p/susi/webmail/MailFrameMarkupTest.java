@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * The markup and the response header that decide what an HTML message may do to the
+ * <p>The markup and the response header that decide what an HTML message may do to the
  * mail session.
  *
  * <p>The defect: the message body is served from the webmail's own origin and shown
@@ -25,20 +25,20 @@ import org.junit.Test;
  */
 public class MailFrameMarkupTest {
 
-    /** The servlet URL the frame is asked to load. */
+    /** <p>The servlet URL the frame is asked to load. */
     private static final String MYSELF = "http://127.0.0.1:7657/susimail/";
-    /** The host and port as a request named them. */
+    /** <p>The host and port as a request named them. */
     private static final String ME = "127.0.0.1:7657";
 
     /**
-     * A fixture group for the message frame's markup; it holds no state.
+     * <p>A fixture group for the message frame's markup; it holds no state.
      *
      * @since 0.9.72+
      */
     public MailFrameMarkupTest() {}
 
     /**
-     * The frame is sandboxed, and only to the one permission the page needs in order
+     * <p>The frame is sandboxed, and only to the one permission the page needs in order
      * to read the frame's document.
      */
     @Test
@@ -50,7 +50,7 @@ public class MailFrameMarkupTest {
     }
 
     /**
-     * Nothing in the frame markup loads a script: the helpers the frame used to
+     * <p>Nothing in the frame markup loads a script: the helpers the frame used to
      * inject are gone, and the only src is the message part itself.
      */
     @Test
@@ -61,7 +61,7 @@ public class MailFrameMarkupTest {
     }
 
     /**
-     * The frame still addresses the message's own part, by the raw-attachment
+     * <p>The frame still addresses the message's own part, by the raw-attachment
      * parameter and the id, with the uidl alongside it.
      */
     @Test
@@ -73,7 +73,7 @@ public class MailFrameMarkupTest {
     }
 
     /**
-     * The two display options are still carried on the frame's class, so the page's
+     * <p>The two display options are still carried on the frame's class, so the page's
      * CSS and the parent-side helper can both see them.
      */
     @Test
@@ -88,7 +88,7 @@ public class MailFrameMarkupTest {
     }
 
     /**
-     * The defect: the response that carries the message's HTML allowed three named
+     * <p>The defect: the response that carries the message's HTML allowed three named
      * scripts and a nonce. It now allows no script at all, and says the document is
      * sandboxed.
      */
@@ -102,7 +102,7 @@ public class MailFrameMarkupTest {
     }
 
     /**
-     * The header says what the frame is allowed to be, and closes the one hole the
+     * <p>The header says what the frame is allowed to be, and closes the one hole the
      * old header left open: a mail-authored &lt;base&gt; could otherwise redirect
      * relative URLs anywhere.
      */
@@ -114,7 +114,7 @@ public class MailFrameMarkupTest {
     }
 
     /**
-     * The restrictions that were already doing real work are not lost while the
+     * <p>The restrictions that were already doing real work are not lost while the
      * script allowlist is removed.
      */
     @Test
@@ -130,7 +130,7 @@ public class MailFrameMarkupTest {
     }
 
     /**
-     * A message part is addressed by a number the parser assigned, and the frame has
+     * <p>A message part is addressed by a number the parser assigned, and the frame has
      * to carry that number, not a name the message could have chosen.
      */
     @Test

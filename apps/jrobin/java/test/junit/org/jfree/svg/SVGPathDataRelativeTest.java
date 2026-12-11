@@ -8,7 +8,7 @@ import java.awt.geom.GeneralPath;
 import org.junit.Test;
 
 /**
- * Pins the relative coordinate encoding of emitted SVG path data.
+ * <p>Pins the relative coordinate encoding of emitted SVG path data.
  *
  * <p>SVG 1.1 section 8.3.1: for the relative form of a command, <em>every</em>
  * coordinate value is relative to the current point at the start of that command.
@@ -27,7 +27,7 @@ import org.junit.Test;
 public class SVGPathDataRelativeTest {
 
     /**
-     * Emit the path data for one shape and return the {@code d="..."} attribute.
+     * <p>Emit the path data for one shape and return the {@code d="..."} attribute.
      *
      * @param path the shape to serialise
      * @return the path data attribute value, without the surrounding quotes
@@ -43,7 +43,7 @@ public class SVGPathDataRelativeTest {
     }
 
     /**
-     * The first command is absolute, so a cubic after an initial move must encode
+     * <p>The first command is absolute, so a cubic after an initial move must encode
      * each of its three pairs relative to that move's point - not relative to the
      * control point that precedes it.
      */
@@ -57,7 +57,7 @@ public class SVGPathDataRelativeTest {
     }
 
     /**
-     * A second cubic in the same path is relative to the endpoint the writer
+     * <p>A second cubic in the same path is relative to the endpoint the writer
      * actually emitted. Deriving the pairs from the previous pair instead makes
      * the running point drift, so this is the case that compounds down a trace.
      */
@@ -72,7 +72,7 @@ public class SVGPathDataRelativeTest {
     }
 
     /**
-     * The encoding must stay correct when the deltas are negative, which is the
+     * <p>The encoding must stay correct when the deltas are negative, which is the
      * normal case for a curve descending across a graph.
      */
     @Test
@@ -84,7 +84,7 @@ public class SVGPathDataRelativeTest {
     }
 
     /**
-     * A quad's control point carries the same rule as a cubic's.
+     * <p>A quad's control point carries the same rule as a cubic's.
      */
     @Test
     public void testQuadControlPointIsRelativeToTheCurrentPoint() {
@@ -95,7 +95,7 @@ public class SVGPathDataRelativeTest {
     }
 
     /**
-     * Line and move segments are single-pair relative commands and were never
+     * <p>Line and move segments are single-pair relative commands and were never
      * affected; they are pinned here so the fix cannot regress them.
      */
     @Test
@@ -108,7 +108,7 @@ public class SVGPathDataRelativeTest {
     }
 
     /**
-     * A cubic following a line is relative to the line's endpoint.
+     * <p>A cubic following a line is relative to the line's endpoint.
      */
     @Test
     public void testCubicAfterLineIsRelativeToTheLineEndpoint() {

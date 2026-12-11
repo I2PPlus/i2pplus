@@ -13,7 +13,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.streaming.IncomingConnectionFilter;
 
 /**
- * Tests that a server tunnel refuses to start when the access filter it was
+ * <p>Tests that a server tunnel refuses to start when the access filter it was
  * configured with cannot be read, instead of coming up with every connection
  * allowed.
  *
@@ -21,10 +21,10 @@ import net.i2p.client.streaming.IncomingConnectionFilter;
  */
 public class AccessFilterStartupTest {
 
-    /** Context with no properties set, so the escape hatch is off. */
+    /** <p>Context with no properties set, so the escape hatch is off. */
     private static final I2PAppContext CTX = new I2PAppContext();
 
-    /** Context with the escape hatch on. */
+    /** <p>Context with the escape hatch on. */
     private static final I2PAppContext ALLOW_CTX;
     static {
         Properties props = new Properties();
@@ -32,7 +32,7 @@ public class AccessFilterStartupTest {
         ALLOW_CTX = new I2PAppContext(props);
     }
 
-    /** Console sink that keeps nothing. */
+    /** <p>Console sink that keeps nothing. */
     private static final Logging SINK = s -> {};
 
     @Test
@@ -69,7 +69,7 @@ public class AccessFilterStartupTest {
     }
 
     /**
-     * The escape hatch is what an operator uses when they want the tunnel up even
+     * <p>The escape hatch is what an operator uses when they want the tunnel up even
      * though the policy did not load; it has to be asked for by name.
      *
      * @throws Exception if the scratch directory cannot be created
@@ -94,7 +94,7 @@ public class AccessFilterStartupTest {
     }
 
     /**
-     * A scratch directory for the definition files this test writes.
+     * <p>A scratch directory for the definition files this test writes.
      *
      * @return a directory that is removed when the JVM exits
      */

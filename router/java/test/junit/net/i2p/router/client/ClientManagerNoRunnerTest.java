@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * What the client manager says when a destination has no runner.
+ * <p>What the client manager says when a destination has no runner.
  *
  * <p>"ClientManager received a NULL runner for [xxxxx]" ran at info - 2,647
  * records in an 18-minute ring - for a routine consequence of a client tunnel
@@ -22,13 +22,13 @@ import net.i2p.data.Hash;
 public class ClientManagerNoRunnerTest {
 
     /**
-     * Runs the cases. The helper under test is static and holds nothing, so no
+     * <p>Runs the cases. The helper under test is static and holds nothing, so no
      * runner or client manager is needed.
      */
     public ClientManagerNoRunnerTest() {
     }
 
-    /** A destination hash with predictable bytes. */
+    /** <p>A destination hash with predictable bytes. */
     private static Hash dest() {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) 3;}
@@ -36,7 +36,7 @@ public class ClientManagerNoRunnerTest {
     }
 
     /**
-     * The condition is named in words, not as the sentinel the code holds.
+     * <p>The condition is named in words, not as the sentinel the code holds.
      */
     @Test
     public void theConditionIsNamedInWordsNotAsASentinel() {
@@ -47,7 +47,7 @@ public class ClientManagerNoRunnerTest {
     }
 
     /**
-     * The line says what the router does about it - the lookup goes to the main
+     * <p>The line says what the router does about it - the lookup goes to the main
      * netDb - so a reader can tell a handled case from a failure.
      */
     @Test
@@ -57,7 +57,7 @@ public class ClientManagerNoRunnerTest {
     }
 
     /**
-     * The destination is the bracketed eight-character base32 form the console
+     * <p>The destination is the bracketed eight-character base32 form the console
      * linkifier turns into a lease set link.
      */
     @Test
@@ -69,7 +69,7 @@ public class ClientManagerNoRunnerTest {
     }
 
     /**
-     * Two destinations produce two different lines - the hash is what tells a
+     * <p>Two destinations produce two different lines - the hash is what tells a
      * reader which client lost its runner.
      */
     @Test

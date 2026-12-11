@@ -4,7 +4,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the pure decision helpers extracted from
+ * <p>Unit tests for the pure decision helpers extracted from
  * {@link PeerState#finishAndAllocate}: per-message outcome classification and
  * the retransmit-timer firing policy.
  *

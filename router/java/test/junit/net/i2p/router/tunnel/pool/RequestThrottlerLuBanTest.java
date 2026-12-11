@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the load-scaled LU prev-hop enforcement probability: zero when idle,
+ * <p>Tests the load-scaled LU prev-hop enforcement probability: zero when idle,
  * linear to full enforcement at 50% load, clamped to 0.0-1.0.
  *
  * @since 0.9.71+

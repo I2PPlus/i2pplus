@@ -14,6 +14,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 
 /**
+ * <p>
  * Java Security Provider KeyFactory implementation for EdDSA (Edwards-curve Digital Signature Algorithm).
  * <p>
  * This class provides the bridge between EdDSA-specific key specifications and the standard
@@ -63,13 +64,13 @@ import java.security.spec.X509EncodedKeySpec;
 public final class KeyFactory extends KeyFactorySpi {
 
     /**
-     * Constructor. Key specifications are converted on each call and nothing is
+     * <p>Constructor. Key specifications are converted on each call and nothing is
      * retained between calls, so a bare instance is a complete factory.
      */
     public KeyFactory() {}
 
     /**
-     * Generates an EdDSA private key from the provided key specification.
+     * <p>Generates an EdDSA private key from the provided key specification.
      * <p>
      * This method converts various key specification formats into EdDSA private keys,
      * supporting both EdDSA-specific specifications and, since 0.9.25, standard
@@ -92,7 +93,7 @@ public final class KeyFactory extends KeyFactorySpi {
     }
 
     /**
-     * Generates an EdDSA public key from the provided key specification.
+     * <p>Generates an EdDSA public key from the provided key specification.
      * <p>
      * This method converts various key specification formats into EdDSA public keys,
      * supporting both EdDSA-specific specifications and, since 0.9.25, standard
@@ -115,7 +116,7 @@ public final class KeyFactory extends KeyFactorySpi {
     }
 
     /**
-     * Returns a specification (key material) of the given key object.
+     * <p>Returns a specification (key material) of the given key object.
      * <p>
      * This method extracts the underlying key parameters from EdDSA keys and
      * converts them into the requested specification format.
@@ -147,7 +148,7 @@ public final class KeyFactory extends KeyFactorySpi {
     }
 
     /**
-     * Translates a key object from one provider to another.
+     * <p>Translates a key object from one provider to another.
      * <p>
      * This method would allow conversion between EdDSA keys from different
      * security providers, but currently no other EdDSA providers are known

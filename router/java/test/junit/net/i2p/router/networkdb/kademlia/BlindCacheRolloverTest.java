@@ -16,7 +16,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * The midnight pass over the blind cache keeps every entry it can re-key and
+ * <p>The midnight pass over the blind cache keeps every entry it can re-key and
  * drops the ones it cannot, instead of stopping at the first bad one.
  * <p>
  * A blinded key is re-derived from the routing key modifier, and the derivation
@@ -31,7 +31,7 @@ import org.junit.Test;
 public class BlindCacheRolloverTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the key length the fixtures
      * are sized against.
      *
@@ -39,14 +39,14 @@ public class BlindCacheRolloverTest {
      */
     public BlindCacheRolloverTest() {}
 
-    /** Bytes in an Ed25519 signing key, the only type the reverse cache serves. */
+    /** <p>Bytes in an Ed25519 signing key, the only type the reverse cache serves. */
     private static final int KEY_LEN = 32;
 
-    /** The context the fixtures' blind data is built in, for its clock. */
+    /** <p>The context the fixtures' blind data is built in, for its clock. */
     private static final I2PAppContext APP = I2PAppContext.getGlobalContext();
 
     /**
-     * A context the blind cache can build its counter on. The cache registers
+     * <p>A context the blind cache can build its counter on. The cache registers
      * the counter it writes through the context's stat manager, so a bare mock,
      * whose statManager() answers null, cannot construct one.
      *
@@ -59,7 +59,7 @@ public class BlindCacheRolloverTest {
     }
 
     /**
-     * Blind data whose blinded key can be armed to fail, so one entry in the
+     * <p>Blind data whose blinded key can be armed to fail, so one entry in the
      * cache can be made to throw on the midnight pass while its neighbours stay
      * good.
      *
@@ -67,9 +67,9 @@ public class BlindCacheRolloverTest {
      */
     private static final class FlakyBlindData extends BlindData {
 
-        /** The blinded key returned until the entry is armed to fail. */
+        /** <p>The blinded key returned until the entry is armed to fail. */
         private final SigningPublicKey _blind;
-        /** True once the midnight pass should fail on this entry. */
+        /** <p>True once the midnight pass should fail on this entry. */
         private boolean _fail;
 
         /**
@@ -83,7 +83,7 @@ public class BlindCacheRolloverTest {
         }
 
         /**
-         * The blinded key, or the failure a malformed blinded key produces.
+         * <p>The blinded key, or the failure a malformed blinded key produces.
          *
          * @return the blinded key, unless this entry is armed to fail
          * @throws IllegalArgumentException when armed, as a blinded key that
@@ -99,7 +99,7 @@ public class BlindCacheRolloverTest {
     }
 
     /**
-     * One cache entry and the two keys it is reachable by. The keys are opaque
+     * <p>One cache entry and the two keys it is reachable by. The keys are opaque
      * bytes - the midnight pass uses them only as map keys, and the blinded one
      * is what the entry hands back, armed or not.
      *
@@ -107,11 +107,11 @@ public class BlindCacheRolloverTest {
      */
     private static final class Fixture {
 
-        /** The entry put in the cache. */
+        /** <p>The entry put in the cache. */
         final FlakyBlindData _bd;
-        /** The unblinded key the forward cache is keyed by. */
+        /** <p>The unblinded key the forward cache is keyed by. */
         final SigningPublicKey _clear;
-        /** The blinded key the reverse cache is keyed by. */
+        /** <p>The blinded key the reverse cache is keyed by. */
         final SigningPublicKey _blind;
 
         /**
@@ -124,7 +124,7 @@ public class BlindCacheRolloverTest {
         }
 
         /**
-         * A signing key of the type the blind cache serves.
+         * <p>A signing key of the type the blind cache serves.
          *
          * @param fill the byte every element of the key data is set to
          * @return a 32-byte Ed25519 signing key
@@ -137,7 +137,7 @@ public class BlindCacheRolloverTest {
     }
 
     /**
-     * An entry whose blinded key cannot be re-derived is dropped, and the pass
+     * <p>An entry whose blinded key cannot be re-derived is dropped, and the pass
      * goes on to re-key everything after it. At HEAD the exception ended the
      * pass, leaving the reverse cache holding only the entries it had reached.
      */
@@ -164,7 +164,7 @@ public class BlindCacheRolloverTest {
     }
 
     /**
-     * When every entry re-keys, the pass leaves the cache intact - the iterator
+     * <p>When every entry re-keys, the pass leaves the cache intact - the iterator
      * rewrite must not drop anything on the normal path.
      */
     @Test
@@ -185,7 +185,7 @@ public class BlindCacheRolloverTest {
     }
 
     /**
-     * A rollover with nothing cached is a no-op, and in particular it does not
+     * <p>A rollover with nothing cached is a no-op, and in particular it does not
      * fail on an empty iterator.
      */
     @Test

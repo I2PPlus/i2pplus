@@ -11,7 +11,7 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.xml.*;
 
 /**
- * Represents a UPnP action control response. Extends ControlResponse to provide action-specific
+ * <p>Represents a UPnP action control response. Extends ControlResponse to provide action-specific
  * functionality.
  */
 public class ActionResponse extends ControlResponse {
@@ -24,7 +24,7 @@ public class ActionResponse extends ControlResponse {
     }
 
     /**
-     * Constructs an ActionResponse from a SOAP response.
+     * <p>Constructs an ActionResponse from a SOAP response.
      *
      * @param soapRes the SOAP response to wrap
      */
@@ -38,7 +38,7 @@ public class ActionResponse extends ControlResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the response for the specified action.
+     * <p>Sets the response for the specified action.
      *
      * @param action the action to set response for
      */
@@ -54,7 +54,7 @@ public class ActionResponse extends ControlResponse {
     }
 
     /**
-     * Creates the response node for one action.
+     * <p>Creates the response node for one action.
      *
      * @param action the action to create response node for
      * @return the created response node
@@ -87,7 +87,7 @@ public class ActionResponse extends ControlResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the completed action response node.
+     * <p>Gets the completed action response node.
      *
      * @return the action response node
      */
@@ -98,7 +98,7 @@ public class ActionResponse extends ControlResponse {
     }
 
     /**
-     * Gets the argument list from the response.
+     * <p>Gets the argument list from the response.
      *
      * @return the argument list from the response
      */

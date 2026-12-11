@@ -20,7 +20,7 @@ import net.i2p.router.TunnelTestStatus;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests the lease surge: the temporary raising of a pool's target from
+ * <p>Tests the lease surge: the temporary raising of a pool's target from
  * "enough tunnels" to "enough tunnels that can still be advertised", which is
  * active only while a LeaseSet mint is imminent.
  *
@@ -52,7 +52,7 @@ public class TunnelPoolLeaseSurgeTest {
     }
 
     /**
-     * A pooled config with the given remaining life and test status. Idle by
+     * <p>A pooled config with the given remaining life and test status. Idle by
      * default: a freshly constructed config reports itself recently active,
      * which would mask every prune decision, so the last-activity stamp is
      * aged out unless the test asks otherwise.
@@ -67,7 +67,7 @@ public class TunnelPoolLeaseSurgeTest {
     }
 
     /**
-     * As {@link #config(long, TunnelTestStatus)}, controlling recency.
+     * <p>As {@link #config(long, TunnelTestStatus)}, controlling recency.
      *
      * @param remaining life left before the tunnel expires, in ms
      * @param status test status the tunnel reports
@@ -110,7 +110,7 @@ public class TunnelPoolLeaseSurgeTest {
     // ---- the prune gate, not a build target ----
 
     /**
-     * The surge is deliberately NOT a build target. The required count is capped
+     * <p>The surge is deliberately NOT a build target. The required count is capped
      * at 2 by the caller and the active target is at least 2, so folding the
      * requirement into getEffectiveTarget() as a floor could never move it.
      * This pins that: the surge must leave the build target alone, and supply
@@ -131,7 +131,7 @@ public class TunnelPoolLeaseSurgeTest {
                      2, pool.getEffectiveTarget());
     }
 
-    /** An in-force surge reports the count pruning must satisfy. */
+    /** <p>An in-force surge reports the count pruning must satisfy. */
     @Test
     public void surgeRecordsWhatPruningNeeds() {
         TunnelPool pool = createPool(2);
@@ -139,13 +139,13 @@ public class TunnelPoolLeaseSurgeTest {
         assertEquals(2, pool.getLeaseSurgeNeed());
     }
 
-    /** No surge means pruning has nothing to satisfy. */
+    /** <p>No surge means pruning has nothing to satisfy. */
     @Test
     public void noSurgeMeansNoPruneRequirement() {
         assertEquals(0, createPool(2).getLeaseSurgeNeed());
     }
 
-    /** Releasing the requirement returns the pool to plain upkeep. */
+    /** <p>Releasing the requirement returns the pool to plain upkeep. */
     @Test
     public void clearingSurgeClearsTheRequirement() {
         TunnelPool pool = createPool(2);
@@ -155,7 +155,7 @@ public class TunnelPoolLeaseSurgeTest {
     }
 
     /**
-     * The requirement is monotonic. A later request for less must not relax
+     * <p>The requirement is monotonic. A later request for less must not relax
      * pruning that an earlier, larger mint still needs.
      */
     @Test
@@ -166,7 +166,7 @@ public class TunnelPoolLeaseSurgeTest {
         assertEquals(2, pool.getLeaseSurgeNeed());
     }
 
-    /** A non-positive request is meaningless and must not arm the prune gate. */
+    /** <p>A non-positive request is meaningless and must not arm the prune gate. */
     @Test
     public void nonPositiveSurgeIgnored() {
         TunnelPool pool = createPool(3);
@@ -175,7 +175,7 @@ public class TunnelPoolLeaseSurgeTest {
         assertEquals(0, pool.getLeaseSurgeNeed());
     }
 
-    /** With no surge the pool keeps its ordinary active-count target. */
+    /** <p>With no surge the pool keeps its ordinary active-count target. */
     @Test
     public void noSurgeLeavesTargetUnchanged() {
         assertEquals(3, createPool(3).getEffectiveTarget());
@@ -192,7 +192,7 @@ public class TunnelPoolLeaseSurgeTest {
     }
 
     /**
-     * The safety-critical decision. Only tunnels that could never be advertised
+     * <p>The safety-critical decision. Only tunnels that could never be advertised
      * are candidates: a tunnel well inside the lease admission floor is doing
      * useful work, and giving up an advertiseable tunnel to chase a fresher one
      * would trade LeaseSet lifetime for capacity.
@@ -206,7 +206,7 @@ public class TunnelPoolLeaseSurgeTest {
                                                    _ctx.clock().now()).isEmpty());
     }
 
-    /** A GOOD tunnel past the floor is prunable: it can no longer be leased. */
+    /** <p>A GOOD tunnel past the floor is prunable: it can no longer be leased. */
     @Test
     public void unviableIdleGoodTunnelIsPrunable() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -220,7 +220,7 @@ public class TunnelPoolLeaseSurgeTest {
     }
 
     /**
-     * The pool keeps unviable and advertiseable tunnels together; only the
+     * <p>The pool keeps unviable and advertiseable tunnels together; only the
      * unviable ones are offered up. This is the case the surge exists for.
      */
     @Test
@@ -234,7 +234,7 @@ public class TunnelPoolLeaseSurgeTest {
         assertEquals(dying, prunable.get(0));
     }
 
-    /** Untested tunnels are not ours to prune; the pool may still promote them. */
+    /** <p>Untested tunnels are not ours to prune; the pool may still promote them. */
     @Test
     public void untestedTunnelsAreNeverPruned() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -244,7 +244,7 @@ public class TunnelPoolLeaseSurgeTest {
                                                    _ctx.clock().now()).isEmpty());
     }
 
-    /** A tunnel already scheduled for pruning is not offered twice. */
+    /** <p>A tunnel already scheduled for pruning is not offered twice. */
     @Test
     public void alreadyPrunedTunnelsAreSkipped() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -256,7 +256,7 @@ public class TunnelPoolLeaseSurgeTest {
     }
 
     /**
-     * A tunnel carrying traffic is never sacrificed for a fresher one. This is
+     * <p>A tunnel carrying traffic is never sacrificed for a fresher one. This is
      * the counterpart to {@link #unviableIdleGoodTunnelIsPrunable}: same
      * expiration, same status, but bytes of its own within the hold window, so
      * it stays. The selection stamp the surge used to read says nothing here -
@@ -275,7 +275,7 @@ public class TunnelPoolLeaseSurgeTest {
 
     // ---- the advertiseable count the surge measures against ----
 
-    /** Count uses the same bar as the lease admission gate. */
+    /** <p>Count uses the same bar as the lease admission gate. */
     @Test
     public void viableCountUsesTheLeaseAdmissionBar() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -288,7 +288,7 @@ public class TunnelPoolLeaseSurgeTest {
         assertEquals(2, TunnelPool.countLeaseViableTunnels(tunnels, new ArrayList<>(), now));
     }
 
-    /** An empty or null pool reports nothing viable, which is what triggers a surge. */
+    /** <p>An empty or null pool reports nothing viable, which is what triggers a surge. */
     @Test
     public void emptyPoolHasNoViableTunnels() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -298,7 +298,7 @@ public class TunnelPoolLeaseSurgeTest {
             null, new ArrayList<>(), _ctx.clock().now()));
     }
 
-    /** Already-pruned tunnels do not count toward supply either. */
+    /** <p>Already-pruned tunnels do not count toward supply either. */
     @Test
     public void prunedTunnelsDoNotCountAsSupply() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);

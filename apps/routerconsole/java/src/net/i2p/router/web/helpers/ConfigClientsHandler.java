@@ -39,13 +39,13 @@ import net.i2p.util.SecureFileOutputStream;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
 
 /**
- * Handles configuration changes for I2P client applications and web apps.
+ * <p>Handles configuration changes for I2P client applications and web apps.
  * Saves changes to {@code clients.config} and {@code webapps.config} files, manages client
  * installation, updates, and startup configuration.
  */
 public class ConfigClientsHandler extends FormHandler {
     /**
-     * Construct a new ConfigClientsHandler.
+     * <p>Construct a new ConfigClientsHandler.
      */
     public ConfigClientsHandler() {}
 
@@ -227,7 +227,7 @@ public class ConfigClientsHandler extends FormHandler {
 
     }
 
-    /** Saves the client changes from the form. */
+    /** <p>Saves the client changes from the form. */
     private void saveClientChanges() {
         try {
             synchronized(ClientAppConfig.class) {
@@ -241,7 +241,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Writes the client changes to the config.
+     * <p>Writes the client changes to the config.
      *
      * @throws IOException if the writing fails
      */
@@ -317,7 +317,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Stop a running client by index.
+     * <p>Stop a running client by index.
      *
      * @param i index into the client app list of the client to stop
      */
@@ -351,7 +351,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Starts the client at the index.
+     * <p>Starts the client at the index.
      *
      * @param i the index of the client
      */
@@ -374,7 +374,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Deletes the client at the index.
+     * <p>Deletes the client at the index.
      *
      * @param i the index of the client
      */
@@ -394,7 +394,7 @@ public class ConfigClientsHandler extends FormHandler {
         }
     }
 
-    /** Saves the webapp changes from the form. */
+    /** <p>Saves the webapp changes from the form. */
     private void saveWebAppChanges() {
         Properties props = RouterConsoleRunner.webAppProperties(_context);
         Set<String> keys = props.stringPropertyNames();
@@ -410,7 +410,7 @@ public class ConfigClientsHandler extends FormHandler {
         addFormNotice(_t("WebApp configuration saved."), true);
     }
 
-    /** Saves the plugin changes from the form. */
+    /** <p>Saves the plugin changes from the form. */
     private void savePluginChanges() {
         Properties props = PluginStarter.pluginProperties();
         Set<String> keys = props.stringPropertyNames();
@@ -426,7 +426,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Big hack for the moment, not using properties for directory and port
+     * <p>Big hack for the moment, not using properties for directory and port
      * Go through all the Jetty servers, find the one serving port 7657,
      * requested and add the .war to that one.
      *
@@ -449,7 +449,7 @@ public class ConfigClientsHandler extends FormHandler {
         addFormError(_t("Failed to find server."), true);
     }
 
-    /** Installs the plugin from the form. */
+    /** <p>Installs the plugin from the form. */
     private void installPlugin() {
         String url = getJettyString("pluginURL");
         if (url == null || url.length() <= 0) {
@@ -460,7 +460,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Install a plugin from a local file upload.
+     * <p>Install a plugin from a local file upload.
      * @since 0.9.19
      */
     private void installPluginFromFile() {
@@ -527,7 +527,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Updates the plugin from the update site.
+     * <p>Updates the plugin from the update site.
      *
      * @param app the name of the plugin
      */
@@ -544,7 +544,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Update all installed plugins.
+     * <p>Update all installed plugins.
      * @since 0.8.13
      */
     private void updateAllPlugins() {
@@ -566,7 +566,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Install a plugin from a URL.
+     * <p>Install a plugin from a URL.
      *
      * @param app null for a new install
      * @param url http: or file:
@@ -625,7 +625,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Checks the plugin for an update.
+     * <p>Checks the plugin for an update.
      *
      * @param app the name of the plugin
      */
@@ -649,7 +649,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Plugin checks, updates, and installs are always proxied.
+     * <p>Plugin checks, updates, and installs are always proxied.
      * See if the proxy tunnel is available, unless we're configured
      * to use something else (probably not).
      * Outputs form error if returning false.
@@ -670,7 +670,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Starts the plugin.
+     * <p>Starts the plugin.
      *
      * @param app the name of the plugin
      */
@@ -702,7 +702,7 @@ public class ConfigClientsHandler extends FormHandler {
     }
 
     /**
-     * Handle interface form.
+     * <p>Handle interface form.
      * @since 0.8.3
      */
     private void saveInterfaceChanges() {

@@ -43,7 +43,7 @@ import net.i2p.util.SystemVersion;
 import org.klomp.snark.URIUtil;
 
 /**
- * Based on DefaultServlet from Jetty 6.1.26, heavily simplified and modified to remove all
+ * <p>Based on DefaultServlet from Jetty 6.1.26, heavily simplified and modified to remove all
  * dependencies on Jetty libs.
  *
  * <p>Supports HEAD and GET only, for resources from the .war and local files. Supports files and
@@ -69,36 +69,36 @@ import org.klomp.snark.URIUtil;
  * </pre>
  */
 class BasicServlet extends HttpServlet {
-    /** The serialization version of the servlet. */
+    /** <p>The serialization version of the servlet. */
     private static final long serialVersionUID = 1L;
-    /** The global application context, transient so the servlet stays serializable. */
+    /** <p>The global application context, transient so the servlet stays serializable. */
     protected final transient I2PAppContext _context;
-    /** Log for this servlet's class, transient so the servlet stays serializable. */
+    /** <p>Log for this servlet's class, transient so the servlet stays serializable. */
     protected final transient Log _log;
     /**
-     * Base directory for serving static files. Effectively immutable after startup; volatile so
+     * <p>Base directory for serving static files. Effectively immutable after startup; volatile so
      * request threads never lock to read it.
      */
     protected volatile File _resourceBase;
-    /** Filesystem path of the unpacked war content. */
+    /** <p>Filesystem path of the unpacked war content. */
     private String _warBase;
 
-    /** Resolver of the served files' mime types. */
+    /** <p>Resolver of the served files' mime types. */
     private final transient MimeTypes _mimeTypes;
 
-    /** Same as PeerState.PARTSIZE. */
+    /** <p>Same as PeerState.PARTSIZE. */
     private static final int BUFSIZE = 16 * 1024;
 
-    /** Cache supplying the file transfer buffers. */
+    /** <p>Cache supplying the file transfer buffers. */
     private transient ByteCache _cache = ByteCache.getInstance(16, BUFSIZE);
 
-    /** Browser cache time of war resources, in seconds. */
+    /** <p>Browser cache time of war resources, in seconds. */
     private static final int WAR_CACHE_CONTROL_SECS = 7 * 24 * 60 * 60;
-    /** Browser cache time of the torrent files, in seconds. */
+    /** <p>Browser cache time of the torrent files, in seconds. */
     private static final int FILE_CACHE_CONTROL_SECS = 30 * 24 * 60 * 60;
 
     /**
-     * The policy a file from a torrent is served under. The torrent's author chose
+     * <p>The policy a file from a torrent is served under. The torrent's author chose
      * the file, and it is served from the console's own origin, so a document in
      * the torrent is a page of the console: it can read every other same-origin
      * response on the router and submit forms to it. This takes that away - no
@@ -110,12 +110,12 @@ class BasicServlet extends HttpServlet {
         "frame-ancestors 'self'";
 
     /**
-     * The type an active document is served as instead of its own, so it cannot
+     * <p>The type an active document is served as instead of its own, so it cannot
      * run even by a browser that ignored the policy above.
      */
     private static final String INERT_TYPE = "application/octet-stream";
 
-    /** Bind to the global context and build a fresh MIME table. */
+    /** <p>Bind to the global context and build a fresh MIME table. */
     public BasicServlet() {
         super();
         _context = I2PAppContext.getGlobalContext();
@@ -124,7 +124,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Initializes the servlet with resource and war base directories.
+     * <p>Initializes the servlet with resource and war base directories.
      *
      * @param cfg the servlet configuration
      * @throws ServletException if initialization fails
@@ -143,7 +143,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Files are served from here.
+     * <p>Files are served from here.
      *
      * @param base the directory to serve files from
      * @throws UnavailableException if the base directory doesn't exist
@@ -159,7 +159,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Only paths starting with this in the path are served.
+     * <p>Only paths starting with this in the path are served.
      *
      * @param base the base path that must be matched
      */
@@ -177,7 +177,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Resource to serve, mapping a path to a resource. The default implementation calls
+     * <p>Resource to serve, mapping a path to a resource. The default implementation calls
      * HttpContext.getResource but derived servlets may provide their own mapping.
      *
      * @param pathInContext The path to find a resource for.
@@ -201,7 +201,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Resource to serve, mapping a path to a resource. The default implementation calls
+     * <p>Resource to serve, mapping a path to a resource. The default implementation calls
      * HttpContext.getResource but derived servlets may provide their own mapping.
      *
      * @param pathInContext The path to find a resource for.
@@ -272,7 +272,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Handles HTTP POST requests. Returns 405 Method Not Allowed.
+     * <p>Handles HTTP POST requests. Returns 405 Method Not Allowed.
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -285,7 +285,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Handles HTTP TRACE requests. Returns 405 Method Not Allowed.
+     * <p>Handles HTTP TRACE requests. Returns 405 Method Not Allowed.
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -298,7 +298,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Handles HTTP OPTIONS requests. Returns 405 Method Not Allowed.
+     * <p>Handles HTTP OPTIONS requests. Returns 405 Method Not Allowed.
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -311,7 +311,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Handles HTTP DELETE requests. Returns 405 Method Not Allowed.
+     * <p>Handles HTTP DELETE requests. Returns 405 Method Not Allowed.
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -324,7 +324,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Check modification date headers.
+     * <p>Check modification date headers.
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -368,7 +368,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Sends the content to the client, handling range requests.
+     * <p>Sends the content to the client, handling range requests.
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -458,7 +458,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * The type a downloaded file is served as: an inert one for every type a
+     * <p>The type a downloaded file is served as: an inert one for every type a
      * browser would run as a document or a script, and the type it has for
      * everything it would only display. An HTML, SVG or XML file inside a torrent
      * is markup the torrent's author wrote, and it arrives on the console's own
@@ -487,7 +487,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Isolates a file from a torrent from the rest of the console. Only the file
+     * <p>Isolates a file from a torrent from the rest of the console. Only the file
      * content is touched: the webapp's own resources come from the war and are
      * trusted, and they keep their caching and their scripts.
      * <p>
@@ -512,7 +512,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Write response headers for the content.
+     * <p>Write response headers for the content.
      *
      * @param response the HTTP response
      * @param content the body being served, consulted for type and cache lifetime
@@ -581,38 +581,38 @@ class BasicServlet extends HttpServlet {
     }
 
 
-    /** From Jetty HttpContent.java. */
+    /** <p>From Jetty HttpContent.java. */
     public interface HttpContent {
         /**
-         * Content type.
+         * <p>Content type.
          *
          * @return the MIME type of the content, as sent in the Content-Type header
          */
         String getContentType();
 
         /**
-         * Last modified.
+         * <p>Last modified.
          *
          * @return the last modification time in milliseconds since the epoch
          */
         long getLastModified();
 
         /**
-         * In seconds.
+         * <p>In seconds.
          *
          * @return how long the content may be cached, in seconds
          */
         int getCacheTime();
 
         /**
-         * Content length.
+         * <p>Content length.
          *
          * @return the size of the content in bytes
          */
         long getContentLength();
 
         /**
-         * Input stream.
+         * <p>Input stream.
          *
          * @return a fresh stream over the content, which the caller must close
          * @throws IOException if the content cannot be opened for reading
@@ -620,13 +620,13 @@ class BasicServlet extends HttpServlet {
         InputStream getInputStream() throws IOException;
     }
 
-    /** HTTP content backed by a file on disk. */
+    /** <p>HTTP content backed by a file on disk. */
     private class FileContent implements HttpContent {
-        /** The file to serve. */
+        /** <p>The file to serve. */
         private final File _file;
 
         /**
-         * Builds the content for one file.
+         * <p>Builds the content for one file.
          *
          * @param file the file to serve
          */
@@ -635,7 +635,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The content type.
+         * <p>The content type.
          *
          * @return the MIME type for the response header
          */
@@ -644,7 +644,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The last modified time.
+         * <p>The last modified time.
          *
          * @return the last modified
          */
@@ -653,7 +653,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The cache time.
+         * <p>The cache time.
          *
          * @return max-age in seconds for the Cache-Control header
          */
@@ -662,7 +662,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The content length.
+         * <p>The content length.
          *
          * @return the byte length for the Content-Length header
          */
@@ -671,7 +671,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The input stream.
+         * <p>The input stream.
          *
          * @return a stream over the response body
          */
@@ -683,7 +683,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * String form of the content.
+         * <p>String form of the content.
          */
         @Override
         public String toString() {
@@ -691,13 +691,13 @@ class BasicServlet extends HttpServlet {
         }
     }
 
-    /** File content with byte limit. */
+    /** <p>File content with byte limit. */
     private class LimitFileContent extends FileContent {
-        /** Most bytes to read, negative for all of them. */
+        /** <p>Most bytes to read, negative for all of them. */
         private final long _limit;
 
         /**
-         * Create a content provider for the file, limited to the given byte count.
+         * <p>Create a content provider for the file, limited to the given byte count.
          *
          * @param file the file to serve, read only from its start
          * @param limit max bytes to serve
@@ -708,7 +708,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The content length.
+         * <p>The content length.
          *
          * @return the byte length for the Content-Length header
          */
@@ -718,13 +718,13 @@ class BasicServlet extends HttpServlet {
         }
     }
 
-    /** HTTP content backed by an entry in the war file. */
+    /** <p>HTTP content backed by an entry in the war file. */
     private class JarContent implements HttpContent {
-        /** Path of the entry inside the war file. */
+        /** <p>Path of the entry inside the war file. */
         private final String _path;
 
         /**
-         * Builds the content for one war entry.
+         * <p>Builds the content for one war entry.
          *
          * @param path the path of the entry inside the war file
          */
@@ -733,7 +733,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The content type.
+         * <p>The content type.
          *
          * @return the MIME type for the response header
          */
@@ -742,7 +742,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The last modified time.
+         * <p>The last modified time.
          *
          * @return the last modified
          */
@@ -757,7 +757,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The cache time.
+         * <p>The cache time.
          *
          * @return max-age in seconds for the Cache-Control header
          */
@@ -766,7 +766,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The content length.
+         * <p>The content length.
          *
          * @return the byte length for the Content-Length header
          */
@@ -775,7 +775,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * The input stream.
+         * <p>The input stream.
          *
          * @return a stream over the response body
          */
@@ -788,7 +788,7 @@ class BasicServlet extends HttpServlet {
         }
 
         /**
-         * String form of the servlet.
+         * <p>String form of the servlet.
          */
         @Override
         public String toString() {
@@ -797,7 +797,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Load MIME type mappings from a resource file.
+     * <p>Load MIME type mappings from a resource file.
      *
      * @param resourcePath the resource path in the classpath, without ".properties" extension
      */
@@ -806,7 +806,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * The MIME type by filename extension.
+     * <p>The MIME type by filename extension.
      *
      * @param filename A file name
      * @return MIME type matching the longest dot extension of the file name.
@@ -820,7 +820,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Add a MIME type mapping for an extension.
+     * <p>Add a MIME type mapping for an extension.
      *
      * @param extension the file extension (without the dot)
      * @param type the MIME type to associate with the extension
@@ -830,7 +830,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Simple version of {@code URIUtil.addPaths()}.
+     * <p>Simple version of {@code URIUtil.addPaths()}.
      *
      * @param base the base path
      * @param path the path to add (may be null)
@@ -854,7 +854,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Simple version of {@code URIUtil.decodePath()}.
+     * <p>Simple version of {@code URIUtil.decodePath()}.
      * @param path the path to decode
      * @return the decoded path
      * @throws MalformedURLException if the path contains invalid escape sequences
@@ -873,7 +873,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Simple version of {@link org.klomp.snark.URIUtil#encodePath}.
+     * <p>Simple version of {@link org.klomp.snark.URIUtil#encodePath}.
      * @param path the path to encode
      * @return the encoded path
      */
@@ -882,7 +882,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Write from in to out.
+     * <p>Write from in to out.
      *
      * @param in the input stream to read from
      * @param out the output stream to write to
@@ -893,7 +893,7 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
-     * Copy bytes from input stream to output stream.
+     * <p>Copy bytes from input stream to output stream.
      *
      * @param in the input stream to read from
      * @param skip the number of bytes to skip before copying

@@ -8,7 +8,7 @@ import net.i2p.util.RandomSource;
 import org.junit.Test;
 
 /**
- * Tests for the timer jitter added to the per-torrent peer checker and the global
+ * <p>Tests for the timer jitter added to the per-torrent peer checker and the global
  * idle checker. Both used to re-arm on an exact period, so torrents started together
  * stayed in lockstep for their whole life: their checks, their file cleanups and their
  * local DHT announces all landed on the same instant, bunching the work on the shared
@@ -23,16 +23,16 @@ import org.junit.Test;
  */
 public class CheckerJitterTest {
 
-    /** Idle checker period, mirrored from the private IdleChecker.CHECK_TIME. */
+    /** <p>Idle checker period, mirrored from the private IdleChecker.CHECK_TIME. */
     private static final long IDLE_PERIOD = 63 * 1000L;
 
     /**
-     * Fixture group for the two period helpers; it holds no state.
+     * <p>Fixture group for the two period helpers; it holds no state.
      */
     public CheckerJitterTest() {}
 
     /**
-     * The peer checker period stays within a second of CHECK_PERIOD, varies between
+     * <p>The peer checker period stays within a second of CHECK_PERIOD, varies between
      * draws, and averages out to the period it replaced.
      */
     @Test
@@ -56,7 +56,7 @@ public class CheckerJitterTest {
     }
 
     /**
-     * The idle checker period stays within five seconds of 63 s, varies, and averages
+     * <p>The idle checker period stays within five seconds of 63 s, varies, and averages
      * out to the period it replaced.
      */
     @Test
@@ -79,7 +79,7 @@ public class CheckerJitterTest {
     }
 
     /**
-     * Two draws from different sources are not forced apart, but the spread makes a
+     * <p>Two draws from different sources are not forced apart, but the spread makes a
      * collision on the same millisecond unlikely, which is the point: two torrents
      * started together drift apart instead of staying aligned.
      */
@@ -99,7 +99,7 @@ public class CheckerJitterTest {
     }
 
     /**
-     * A metadata lookup's checker period is the download period times the lookup
+     * <p>A metadata lookup's checker period is the download period times the lookup
      * multiplier, and it is still spread by a proportion of that period rather than
      * running in lockstep with the other lookups.
      */
@@ -126,7 +126,7 @@ public class CheckerJitterTest {
     }
 
     /**
-     * The coarser period still watches the two timeouts a lookup's pass depends on: an
+     * <p>The coarser period still watches the two timeouts a lookup's pass depends on: an
      * idle peer is cut at MAX_INACTIVE and streaming closes the socket at four minutes,
      * so a stalled metadata source is noticed long before either, and a lookup is not
      * left waiting past the minute its caller waits for a name.
@@ -144,7 +144,7 @@ public class CheckerJitterTest {
     }
 
     /**
-     * A byte sample taken at the coarser cadence reports the same rate as one taken at
+     * <p>A byte sample taken at the coarser cadence reports the same rate as one taken at
      * the download cadence: 100 bytes per period is 20 B/s whether the pass ran every
      * period or every multiplier-th one, as the sample is divided by the periods it
      * covers before it is pushed.

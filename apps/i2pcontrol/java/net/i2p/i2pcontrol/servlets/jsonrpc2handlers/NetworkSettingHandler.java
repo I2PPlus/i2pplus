@@ -35,21 +35,21 @@ import net.i2p.router.transport.udp.UDPTransport;
  */
 
 /**
- * JSON-RPC2 handler for the NetworkSetting method.
+ * <p>JSON-RPC2 handler for the NetworkSetting method.
  * Manages router network configuration including transport ports, hostnames, bandwidth settings, and UPnP.
  */
 public class NetworkSettingHandler implements RequestHandler {
-    /** Percent of the limit the burst allowance gives. */
+    /** <p>Percent of the limit the burst allowance gives. */
     private static final int BW_BURST_PCT = 110;
-    /** Burst allowance window, in seconds. */
+    /** <p>Burst allowance window, in seconds. */
     private static final int BW_BURST_TIME = 20;
-    /** Reads the request's arguments. */
+    /** <p>Reads the request's arguments. */
     private final JSONRPC2Helper _helper;
-    /** The router being configured. */
+    /** <p>The router being configured. */
     private final RouterContext _context;
 
     /**
-     * Retains the router context and helper used to manage the settings.
+     * <p>Retains the router context and helper used to manage the settings.
      *
      * @param ctx the router context supplying the network configuration to manage
      * @param helper the shared helper used to build JSONRPC2 responses and access settings
@@ -60,7 +60,7 @@ public class NetworkSettingHandler implements RequestHandler {
     }
 
     /**
-     * Method names this handler services.
+     * <p>Method names this handler services.
      *
      * @return method names handled by this handler
      */
@@ -69,7 +69,7 @@ public class NetworkSettingHandler implements RequestHandler {
         return new String[] {"NetworkSetting"};
     }
 
-    /** Process a NetworkSetting request */
+    /** <p>Process a NetworkSetting request */
     @Override
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
         if (req.getMethod().equals("NetworkSetting")) {
@@ -82,7 +82,7 @@ public class NetworkSettingHandler implements RequestHandler {
 
 
     /**
-     * Applies or reports the network settings.
+     * <p>Applies or reports the network settings.
      *
      * @param req the request to answer
      * @return the reply to send
@@ -366,7 +366,7 @@ public class NetworkSettingHandler implements RequestHandler {
     }
 
     /**
-     * The form an auto-IP parameter is compared and saved in: trimmed and
+     * <p>The form an auto-IP parameter is compared and saved in: trimmed and
      * folded to lower case with ROOT rather than the JVM's default locale. The
      * result is compared with {@code equals()} against ASCII literals here and
      * then written to {@code router.config}, where the transport compares it

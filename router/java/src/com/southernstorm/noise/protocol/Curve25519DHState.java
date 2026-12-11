@@ -7,23 +7,23 @@ import net.i2p.crypto.KeyPair;
 import net.i2p.router.crypto.ratchet.Elg2KeyPair;
 
 /**
- * Implementation of the Curve25519 algorithm for the Noise protocol.
+ * <p>Implementation of the Curve25519 algorithm for the Noise protocol.
  */
 class Curve25519DHState implements DHState, Cloneable {
 
-    /** The raw 32-byte public key. */
+    /** <p>The raw 32-byte public key. */
     private final byte[] publicKey;
-    /** The raw 32-byte private key. */
+    /** <p>The raw 32-byte private key. */
     private final byte[] privateKey;
-    /** Which of the two keys are set. */
+    /** <p>Which of the two keys are set. */
     private int mode;
-    /** Factory encoding the keys for display. */
+    /** <p>Factory encoding the keys for display. */
     private final KeyFactory _xdh;
-    /** Cache of the public key in encoded form. */
+    /** <p>Cache of the public key in encoded form. */
     private byte[] encodedPublicKey;
 
     /**
-     * Constructs a new Diffie-Hellman object for Curve25519.
+     * <p>Constructs a new Diffie-Hellman object for Curve25519.
      *
      * @param xdh the key factory that supplies the Curve25519 key pair
      */
@@ -91,7 +91,7 @@ class Curve25519DHState implements DHState, Cloneable {
     }
 
     /**
-     * Sets the private and public keys for this object.
+     * <p>Sets the private and public keys for this object.
      * I2P for efficiency, since setPrivateKey() calculates the public key
      * and overwrites it.
      * Does NOT check that the two keys match.
@@ -152,7 +152,7 @@ class Curve25519DHState implements DHState, Cloneable {
     }
 
     /**
-     * I2P
+     * <p>I2P
      * @since 0.9.44
      */
     @Override
@@ -161,7 +161,7 @@ class Curve25519DHState implements DHState, Cloneable {
     }
 
     /**
-     * I2P
+     * <p>I2P
      * @since 0.9.44
      */
     @Override
@@ -191,7 +191,7 @@ class Curve25519DHState implements DHState, Cloneable {
     }
 
     /**
-     * I2P
+     * <p>I2P
      * @since 0.9.44
      */
     @Override

@@ -10,7 +10,7 @@ import net.i2p.router.ReplyJob;
 import net.i2p.router.RouterContext;
 
 /**
- * Flood-only search implementation for network database lookups.
+ * <p>Flood-only search implementation for network database lookups.
  * <p>
  * Sends search queries to floodfill peers with no fallback to Kademlia search.
  * Fails completely if no successful match is received from initial peers.
@@ -20,22 +20,22 @@ import net.i2p.router.RouterContext;
  * @since 0.8.9
  */
 abstract class FloodOnlySearchJob extends FloodSearchJob {
-    /** Whether a search reply should be processed. */
+    /** <p>Whether a search reply should be processed. */
     private boolean _shouldProcessDSRM;
-    /** Peers that did not answer this search. */
+    /** <p>Peers that did not answer this search. */
     private final HashSet<Hash> _unheardFrom;
 
-    /** This is a marker to register with the MessageRegistry, it is never sent. */
+    /** <p>This is a marker to register with the MessageRegistry, it is never sent. */
     private OutNetMessage _out;
-    /** Reply message selector. */
+    /** <p>Reply message selector. */
     protected final MessageSelector _replySelector;
-    /** Job to run on reply. */
+    /** <p>Job to run on reply. */
     protected final ReplyJob _onReply;
-    /** Job to run on timeout. */
+    /** <p>Job to run on timeout. */
     protected final Job _onTimeout;
 
     /**
-     * Flood-only search for the given key against the floodfill network database.
+     * <p>Flood-only search for the given key against the floodfill network database.
      *
      * @param ctx the router context
      * @param facade the floodfill network database facade
@@ -57,7 +57,7 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
     }
 
     /**
-     * For DirectLookupJob extension, RI only, different match job.
+     * <p>For DirectLookupJob extension, RI only, different match job.
      *
      * @param ctx the router context
      * @param facade the floodfill network database facade
@@ -78,7 +78,7 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
     }
 
     /**
-     * Whether a DSRM reply should be processed.
+     * <p>Whether a DSRM reply should be processed.
      *
      * @return true if DSRM should be processed
      */
@@ -93,7 +93,7 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
     public String getName() { return "Start NetDb Search for Floodfill"; }
 
     /**
-     * Note that we heard from the peer.
+     * <p>Note that we heard from the peer.
      *
      * @param peer the peer hash
      * @return number remaining after decrementing
@@ -134,7 +134,7 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
     }
 
     /**
-     * The detail behind a failed flood search: who did not answer, how long the
+     * <p>The detail behind a failed flood search: who did not answer, how long the
      * search ran, and how much of its deadline was left when it gave up. The
      * outcome itself is written at info by {@link FloodOnlyLookupMatchJob} or
      * {@link FloodOnlyLookupTimeoutJob}, so this is below it.
@@ -168,7 +168,7 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
         if (_log.shouldDebug())
             _log.debug(searchSucceededLine(keyTag(), System.currentTimeMillis() - _created, _onFind.size()));
         /**
-         * Sadly, we don't know which of the two replied, unless the first one sent a DSRM
+         * <p>Sadly, we don't know which of the two replied, unless the first one sent a DSRM
          * before the second one sent the answer, which isn't that likely.
          * Would be really nice to fix this, but it isn't clear how unless CONCURRENT_SEARCHES == 1.
          * Maybe don't unregister the msg from the Registry for a while and see if we get a 2nd reply?
@@ -193,7 +193,7 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
     }
 
     /**
-     * The detail behind a successful flood search: how long it ran and how many
+     * <p>The detail behind a successful flood search: how long it ran and how many
      * callbacks it releases. The outcome itself is written at info by
      * {@link FloodOnlyLookupMatchJob}, so this sits below it.
      *

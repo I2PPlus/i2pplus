@@ -13,12 +13,12 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.util.Debug;
 
 /**
- * This class identifies a SSDP socket only for <b>notifying packet</b>.
+ * <p>This class identifies a SSDP socket only for <b>notifying packet</b>.
  *
  * @version 1.8
  */
 public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
-    /** True when this socket binds an IPv6 address. */
+    /** <p>True when this socket binds an IPv6 address. */
     private boolean useIPv6Address;
 
     ////////////////////////////////////////////////
@@ -26,7 +26,7 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     ////////////////////////////////////////////////
 
     /**
-     * Opens a notification socket bound to one local address.
+     * <p>Opens a notification socket bound to one local address.
      *
      * @param bindAddr the local address the socket is bound to, which also decides
      *                 whether an IPv4 or IPv6 multicast group is joined
@@ -54,7 +54,7 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     private ControlPoint controlPoint = null;
 
     /**
-     * Attaches the control point that receives notifications from this socket.
+     * <p>Attaches the control point that receives notifications from this socket.
      *
      * @param ctrlp the control point that should receive the notifications sent
      *              through this socket, or null to detach the current one
@@ -64,7 +64,7 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Gets the attached control point.
+     * <p>Gets the attached control point.
      *
      * @return the control point set by setControlPoint, or null if none is set
      */
@@ -73,7 +73,7 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * This method send a {@link SSDPNotifyRequest} over {@link SSDPNotifySocket}
+     * <p>This method send a {@link SSDPNotifyRequest} over {@link SSDPNotifySocket}
      *
      * @param req the {@link SSDPNotifyRequest} to send
      * @return true if and only if the transmission succeeded<br>
@@ -95,7 +95,7 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     private Thread deviceNotifyThread = null;
 
     /**
-     * Receives multicast notifications and forwards them to the control point.
+     * <p>Receives multicast notifications and forwards them to the control point.
      */
     public void run() {
         Thread thisThread = Thread.currentThread();
@@ -124,7 +124,7 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Starts the thread that receives notifications on this socket.
+     * <p>Starts the thread that receives notifications on this socket.
      */
     public void start() {
         StringBuffer name = new StringBuffer("Cyber.SSDPNotifySocket/");
@@ -141,7 +141,7 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Stops the receiving thread and closes the socket.
+     * <p>Stops the receiving thread and closes the socket.
      */
     public void stop() {
         close();

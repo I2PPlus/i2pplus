@@ -6,7 +6,7 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Tests for PartialPiece.getDownloaded, the byte count used for progress
+ * <p>Tests for PartialPiece.getDownloaded, the byte count used for progress
  * display and partial-piece replacement decisions. The short tail sub-block
  * must be credited by its real length only when the LAST sub-block is
  * present; the pre-fix code tested the bit at the set-bit COUNT instead of
@@ -19,7 +19,7 @@ public class PartialPieceDownloadedTest {
     private static final int SUB = 4 * 1024; // PeerState.PARTSIZE / 4
 
     /**
-     * A memory-resident partial piece with the given sub-blocks marked.
+     * <p>A memory-resident partial piece with the given sub-blocks marked.
      *
      * @param len piece length in bytes
      * @param subs sub-block indices to mark as received

@@ -11,7 +11,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * A wrapper for addressbook to allow it to be started as a web application.
+ * <p>A wrapper for addressbook to allow it to be started as a web application.
  *
  * This was a GenericServlet, we make it an HttpServlet solely to provide a
  * simple page to display status.
@@ -22,18 +22,18 @@ import net.i2p.util.Log;
 public class Servlet extends HttpServlet {
 
     /**
-     * A servlet with no addressbook thread yet; init() starts the daemon, so construction
+     * <p>A servlet with no addressbook thread yet; init() starts the daemon, so construction
      * alone leaves nothing running.
      */
     public Servlet() {}
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
-    /** The worker thread, left out of the serialized form */
+    /** <p>The worker thread, left out of the serialized form */
     private transient Thread thread;
 
     /**
-     * Handle service requests. Outputs a simple status page.
+     * <p>Handle service requests. Outputs a simple status page.
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -46,7 +46,7 @@ public class Servlet extends HttpServlet {
     }
 
     /**
-     * Initialize the servlet and start the addressbook daemon thread.
+     * <p>Initialize the servlet and start the addressbook daemon thread.
      *
      * @param config the servlet configuration
      */
@@ -114,7 +114,7 @@ public class Servlet extends HttpServlet {
     }
 
     /**
-     * Destroy the servlet and halt the addressbook daemon thread.
+     * <p>Destroy the servlet and halt the addressbook daemon thread.
      */
     @SuppressWarnings("unchecked")
     @Override

@@ -13,25 +13,25 @@ import net.i2p.router.web.NavHelper;
 import net.i2p.util.FileUtil;
 
 /**
- * Serve plugin icons, at /Plugins/pluginicon?plugin=foo.
+ * <p>Serve plugin icons, at /Plugins/pluginicon?plugin=foo.
  *
  * @since 0.9.25
  */
 public class CodedIconRendererServlet extends HttpServlet {
 
     /**
-     * Constructor. The container instantiates the servlet reflectively with no
+     * <p>Constructor. The container instantiates the servlet reflectively with no
      * arguments, so the object must stay usable with no configured state.
      */
     public CodedIconRendererServlet() {}
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 16851750L;
-    /** The router's data directory. */
+    /** <p>The router's data directory. */
     private static final String base = I2PAppContext.getGlobalContext().getBaseDir().getAbsolutePath();
-    /** Path separator of this system. */
+    /** <p>Path separator of this system. */
     private static final String slash = String.valueOf(File.separatorChar);
-    /** Where the console theme icons are kept. */
+    /** <p>Where the console theme icons are kept. */
     private static final String file = "docs" + slash + "themes" + slash + "console" + slash + "images" + slash + "plugin.png";
 
      @Override

@@ -18,6 +18,7 @@ import net.i2p.router.transport.udp.SSU2Payload.Block;
 import org.junit.Test;
 
 /**
+ * <p>
  * Pins packet-building decision logic extracted from {@link net.i2p.router.transport.udp.PacketBuilder2#buildPacket}.
  * All helpers are pure static functions; only the non-empty otherBlocks-size sum
  * needs mocked Block lengths. No router context is required.
@@ -119,7 +120,7 @@ public class PacketBuilder2DecisionTest {
     }
 
     /**
-     * The short header's 3-byte flags field (offsets 13-15) must be zero when
+     * <p>The short header's 3-byte flags field (offsets 13-15) must be zero when
      * the packet carries no flags byte, even in a recycled buffer. An
      * ack-only data packet writes no flags byte at all, so stale bytes there
      * would be transmitted as flags.
@@ -138,7 +139,7 @@ public class PacketBuilder2DecisionTest {
     }
 
     /**
-     * Bytes past the short header are left untouched: every payload producer
+     * <p>Bytes past the short header are left untouched: every payload producer
      * writes its own range and the {@code DatagramPacket} length limits its
      * transmission, so clearing the range is pure cost. This pins that the
      * helper does not spend a buffer-wide fill in the packet-builder hot
@@ -156,7 +157,7 @@ public class PacketBuilder2DecisionTest {
     }
 
     /**
-     * A long header built on a short header must be byte-identical whether the
+     * <p>A long header built on a short header must be byte-identical whether the
      * buffer was zeroed first or recycled with stale bytes. The four
      * {@code writeLongHeader} writes cover offsets 13-14 and 16-31 exactly,
      * and offset 15 is the zeroed flags byte, which the handshake mixes into
@@ -187,7 +188,7 @@ public class PacketBuilder2DecisionTest {
     }
 
     /**
-     * Transit traffic keeps its own class. Stamping it at MEDIUM put it in the
+     * <p>Transit traffic keeps its own class. Stamping it at MEDIUM put it in the
      * same send-queue bucket as our own router traffic, which is what made the
      * PARTICIPATING priority a dead letter on SSU2 while NTCP honoured it.
      */
@@ -204,7 +205,7 @@ public class PacketBuilder2DecisionTest {
     }
 
     /**
-     * Our own traffic outranks what we relay, and a mixed packet carries the
+     * <p>Our own traffic outranks what we relay, and a mixed packet carries the
      * highest thing in it - the packet cannot be split once it is built.
      */
     @Test
@@ -220,7 +221,7 @@ public class PacketBuilder2DecisionTest {
     }
 
     /**
-     * A packet carrying no fragments carries nothing to rank, and keeps the
+     * <p>A packet carrying no fragments carries nothing to rank, and keeps the
      * medium priority an ack packet is built with. A priority of 0 is not a
      * message priority - the ladder starts at 100 - so it falls back as well
      * rather than landing in the bottom bucket.
@@ -232,7 +233,7 @@ public class PacketBuilder2DecisionTest {
     }
 
     /**
-     * The whole ladder is passed through untouched, so the send queue's buckets
+     * <p>The whole ladder is passed through untouched, so the send queue's buckets
      * (100, 200, 300, 400, 500) and the never-dropped class (1000) all stay
      * reachable - the point of removing the floor.
      */

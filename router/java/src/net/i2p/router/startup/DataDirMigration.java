@@ -34,7 +34,7 @@ import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * The one-time pass that puts the data directory's files into directories of
+ * <p>The one-time pass that puts the data directory's files into directories of
  * their own: the private key files under <code>PrivateKeys/</code>, the log files
  * under <code>logs/</code>, the address books and the naming-service database under
  * <code>addressbook/</code>, the regenerable caches under <code>cache/</code>, the
@@ -61,13 +61,13 @@ import net.i2p.util.SecureFileOutputStream;
 public class DataDirMigration {
 
     /**
-     * Config key recording the data-directory layout this router last wrote. The
+     * <p>Config key recording the data-directory layout this router last wrote. The
      * pass runs only when the stored value is below {@link #LAYOUT_VERSION}.
      */
     public static final String PROP_LAYOUT = "router.dataDirLayout";
 
     /**
-     * The layout this build uses: keys under <code>PrivateKeys/</code>, logs under
+     * <p>The layout this build uses: keys under <code>PrivateKeys/</code>, logs under
      * <code>logs/</code>, address books under <code>addressbook/</code>, caches under
      * <code>cache/</code>, feed files under <code>feed/</code>, the HTTP blocklists
      * under <code>httpblock/</code>, the process files under <code>run/</code> and the
@@ -76,40 +76,40 @@ public class DataDirMigration {
     public static final int LAYOUT_VERSION = 2;
 
     /**
-     * Config keys whose value names a private key file. A value that is a bare
+     * <p>Config keys whose value names a private key file. A value that is a bare
      * name needs no rewrite - the key directory supplies the directory - but an
      * absolute value that pointed into the data directory does.
      */
     static final String[] KEY_FILE_PROPS = {"privKeyFile", "option.altPrivKeyFile"};
 
     /**
-     * The directory the deleted-destination key backups used, and what it is called
+     * <p>The directory the deleted-destination key backups used, and what it is called
      * under the key directory.
      */
     static final String KEY_BACKUP_OLD_DIR = "i2ptunnel-keyBackup";
 
     /**
-     * The directory the router's own key mirror used: four files that are
+     * <p>The directory the router's own key mirror used: four files that are
      * byte-for-byte inside {@link CreateRouterInfoJob#KEYS2_FILENAME}. Nothing reads
      * it any more, so the pass removes it.
      */
     static final String KEY_MIRROR_DIR = "keyBackup";
 
-    /** The files of that mirror, by the names the router wrote them under. */
+    /** <p>The files of that mirror, by the names the router wrote them under. */
     static final String[] KEY_MIRROR_FILES = {
         "privateEncryption.key", "publicEncryption.key",
         "privateSigning.key", "publicSigning.key",
     };
 
     /**
-     * The name the service wrapper writes its own log under, and the prefix of its
+     * <p>The name the service wrapper writes its own log under, and the prefix of its
      * rotations. The wrapper holds this file open for the whole run, so it is the one
      * log file the pass must never move out from under a running wrapper.
      */
     static final String WRAPPER_LOG_PREFIX = "wrapper.log";
 
     /**
-     * Log files that used to sit in the data directory, and what they are called
+     * <p>Log files that used to sit in the data directory, and what they are called
      * in the log directory. The wrapper's own rotations go with the log they are
      * rotations of - the wrapper writes its rotations beside the file it rotates,
      * and that file is now in the log directory.
@@ -123,43 +123,43 @@ public class DataDirMigration {
     };
 
     /**
-     * The ban log's directory, moved whole under the log directory.
+     * <p>The ban log's directory, moved whole under the log directory.
      */
     static final String BAN_DIR = "sessionbans";
 
     /**
-     * The directory the tunnel access filters' recorder and list files used, moved
+     * <p>The directory the tunnel access filters' recorder and list files used, moved
      * whole under the log directory beside the filters themselves.
      */
     static final String ACCESS_LOG_DIR = "accesslogs";
 
     /**
-     * The tunnel filter's sybil analysis output, moved whole under the log
+     * <p>The tunnel filter's sybil analysis output, moved whole under the log
      * directory beside the logs it is derived from.
      */
     static final String SYBIL_DIR = "sybil-analysis";
 
     /**
-     * Directories that used to sit in the data directory and move whole under the
+     * <p>Directories that used to sit in the data directory and move whole under the
      * log directory: the session ban log, the tunnel access filters and the
      * destination lists those filters record.
      */
     static final String[] LOG_DIRS = {BAN_DIR, I2PAppContext.FILTER_DIR_NAME, ACCESS_LOG_DIR, SYBIL_DIR};
 
     /**
-     * The addressbook's log: the file used to sit in the addressbook directory and
+     * <p>The addressbook's log: the file used to sit in the addressbook directory and
      * the config key that named it.
      */
     static final String ADDRESSBOOK_DIR = I2PAppContext.ADDRESSBOOK_DIR_NAME;
-    /** Config key in the addressbook config naming its log file. */
+    /** <p>Config key in the addressbook config naming its log file. */
     static final String ADDRESSBOOK_LOG_PROP = "log";
-    /** The addressbook log's old name, in the addressbook directory. */
+    /** <p>The addressbook log's old name, in the addressbook directory. */
     static final String ADDRESSBOOK_OLD_LOG = "log.txt";
-    /** The addressbook log's name in the log directory. */
+    /** <p>The addressbook log's name in the log directory. */
     static final String ADDRESSBOOK_NEW_LOG = "addressbook.log";
 
     /**
-     * The addressbook's own files that used to sit loose in the data directory: the
+     * <p>The addressbook's own files that used to sit loose in the data directory: the
      * database the naming service writes, and the three address books the config
      * reached with a <code>../</code>.
      */
@@ -168,7 +168,7 @@ public class DataDirMigration {
     };
 
     /**
-     * The addressbook config keys that named those books, with the name each one
+     * <p>The addressbook config keys that named those books, with the name each one
      * uses now that the books sit in the addressbook directory itself.
      */
     static final String[][] ADDRESSBOOK_BOOK_PROPS = {
@@ -178,7 +178,7 @@ public class DataDirMigration {
     };
 
     /**
-     * The router's own regenerable caches that used to sit loose in the data
+     * <p>The router's own regenerable caches that used to sit loose in the data
      * directory: the reverse DNS cache and the blinded build cache. Named here as the
      * writers name them - the writers live in modules this one does not link against.
      */
@@ -187,13 +187,13 @@ public class DataDirMigration {
     };
 
     /**
-     * The graphs' round-robin database directory, moved whole under the cache
+     * <p>The graphs' round-robin database directory, moved whole under the cache
      * directory.
      */
     static final String RRD_DIR = "rrd";
 
     /**
-     * The console's news feed, and the router blocklist the same signed feed carries,
+     * <p>The console's news feed, and the router blocklist the same signed feed carries,
      * moved out of the data directory's <code>docs/</code> - which held nothing but
      * fetched feed files - into the feed directory by the names the fetcher and
      * {@code net.i2p.router.Blocklist} now use.
@@ -203,20 +203,20 @@ public class DataDirMigration {
         {"docs/feed/blocklist/blocklist.txt", "blocklist.txt"},
     };
 
-    /** The fetched news archive's old directory, and its name under the cache directory. */
+    /** <p>The fetched news archive's old directory, and its name under the cache directory. */
     static final String NEWS_ARCHIVE_OLD_DIR = "docs/feed/news";
-    /** The fetched news archive's name under the cache directory. */
+    /** <p>The fetched news archive's name under the cache directory. */
     static final String NEWS_ARCHIVE_NEW_DIR = "news";
 
     /**
-     * The directories the feed moves leave behind, deepest first. Only an empty one
+     * <p>The directories the feed moves leave behind, deepest first. Only an empty one
      * is removed, so an operator's own file under <code>docs/</code> keeps the
      * directory it sits in.
      */
     static final String[] DOCS_DIRS = {"docs/feed/blocklist", "docs/feed", "docs"};
 
     /**
-     * The process files that used to sit loose in the data directory: the launcher's
+     * <p>The process files that used to sit loose in the data directory: the launcher's
      * pid, status, anchor and command files, the JVM pid file an install may ask the
      * wrapper for, and the router's own ping file. They describe a running process
      * rather than the installation, so they go in the run directory, which the
@@ -228,7 +228,7 @@ public class DataDirMigration {
     };
 
     /**
-     * The process file the wrapper writes first and the launcher script reads to find
+     * <p>The process file the wrapper writes first and the launcher script reads to find
      * the running service. Its contents are the wrapper's pid, which the wrapper also
      * hands the JVM as <code>wrapper.pid</code>, so the pass can tell a live pid file
      * from a leftover - see {@link #wrapperWritesInDataDir()}.
@@ -236,14 +236,14 @@ public class DataDirMigration {
     static final String PID_FILE = "i2p.pid";
 
     /**
-     * The process file the router writes itself, in the pid directory. It is never
+     * <p>The process file the router writes itself, in the pid directory. It is never
      * swept as a stale copy, because the running router owns it whatever the launcher
      * script says.
      */
     static final String PING_FILE = "router.ping";
 
     /**
-     * The HTTP server tunnels' blocklists, moved into the blocklist directory by the
+     * <p>The HTTP server tunnels' blocklists, moved into the blocklist directory by the
      * names the tunnels now resolve: the URL patterns the operator writes, and the
      * client destinations the tunnels have blocked for themselves. The second is
      * written by the tunnels, so an installation that has already run the cache round
@@ -256,7 +256,7 @@ public class DataDirMigration {
     };
 
     /**
-     * The router's own identity files, moved into the identity directory under the
+     * <p>The router's own identity files, moved into the identity directory under the
      * names they already have: the published router info, the key file holding its
      * private keys, and the old-format key file an installation that old may still
      * hold. They are the whole identity, so they move as a set - a router with the
@@ -270,67 +270,67 @@ public class DataDirMigration {
         CreateRouterInfoJob.KEYS_FILENAME,
     };
 
-    /** The context the directories and the layout version are read from. */
+    /** <p>The context the directories and the layout version are read from. */
     private final I2PAppContext _ctx;
-    /** Logs what moved, what was left, and what could not be written. */
+    /** <p>Logs what moved, what was left, and what could not be written. */
     private final Log _log;
-    /** The data directory the loose files sit in. */
+    /** <p>The data directory the loose files sit in. */
     private final File _dataDir;
-    /** Where the router keeps its egress files, including its own key file. */
+    /** <p>Where the router keeps its egress files, including its own key file. */
     private final File _routerDir;
-    /** Where the key files go. */
+    /** <p>Where the key files go. */
     private final File _keyDir;
-    /** Where the key file of each running destination goes. */
+    /** <p>Where the key file of each running destination goes. */
     private final File _destDir;
-    /** Where the log files go. */
+    /** <p>Where the log files go. */
     private final File _logDir;
-    /** Where the regenerable cache files go. */
+    /** <p>Where the regenerable cache files go. */
     private final File _cacheDir;
-    /** Where the fetched feed files go. */
+    /** <p>Where the fetched feed files go. */
     private final File _feedDir;
-    /** Where the process files go. */
+    /** <p>Where the process files go. */
     private final File _runDir;
-    /** Where the HTTP blocklists go. */
+    /** <p>Where the HTTP blocklists go. */
     private final File _httpblockDir;
-    /** Where the router's own identity goes. */
+    /** <p>Where the router's own identity goes. */
     private final File _identityDir;
-    /** Names of the key files moved, in the order they were moved. */
+    /** <p>Names of the key files moved, in the order they were moved. */
     private final List<String> _movedKeys = new ArrayList<>(16);
-    /** Names of the log files moved. */
+    /** <p>Names of the log files moved. */
     private final List<String> _movedLogs = new ArrayList<>(8);
-    /** Number of log files left where a running wrapper holds them open. */
+    /** <p>Number of log files left where a running wrapper holds them open. */
     private int _leftLogs;
-    /** Number of addressbook files moved into the addressbook directory. */
+    /** <p>Number of addressbook files moved into the addressbook directory. */
     private int _movedBooks;
-    /** Number of cache files moved into the cache directory. */
+    /** <p>Number of cache files moved into the cache directory. */
     private int _movedCache;
-    /** Number of feed files moved into the feed directory. */
+    /** <p>Number of feed files moved into the feed directory. */
     private int _movedFeed;
-    /** Number of process files moved into the run directory. */
+    /** <p>Number of process files moved into the run directory. */
     private int _movedRun;
-    /** Number of process files left where a launcher script is still writing them. */
+    /** <p>Number of process files left where a launcher script is still writing them. */
     private int _leftRun;
-    /** Number of stale process files removed - a leftover copy of one that is live. */
+    /** <p>Number of stale process files removed - a leftover copy of one that is live. */
     private int _removedRun;
-    /** Number of HTTP blocklist files moved into the blocklist directory. */
+    /** <p>Number of HTTP blocklist files moved into the blocklist directory. */
     private int _movedHttpBlock;
-    /** Number of identity files moved into the identity directory. */
+    /** <p>Number of identity files moved into the identity directory. */
     private int _movedIdentity;
-    /** Number of launcher script lines rewritten. */
+    /** <p>Number of launcher script lines rewritten. */
     private int _launcherLines;
-    /** Number of directories moved whole. */
+    /** <p>Number of directories moved whole. */
     private int _movedDirs;
-    /** Number of directories removed as redundant. */
+    /** <p>Number of directories removed as redundant. */
     private int _removedDirs;
-    /** Number of stale log files removed. */
+    /** <p>Number of stale log files removed. */
     private int _removedLogs;
-    /** Number of config files whose key-file value was rewritten. */
+    /** <p>Number of config files whose key-file value was rewritten. */
     private int _rewritten;
-    /** Number of files whose absolute path references were rewritten. */
+    /** <p>Number of files whose absolute path references were rewritten. */
     private int _rewrittenPaths;
 
     /**
-     * Works against the directories of one context.
+     * <p>Works against the directories of one context.
      *
      * @param ctx the context whose directories are reorganized
      */
@@ -350,7 +350,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Run the pass unless this installation already has the current layout.
+     * <p>Run the pass unless this installation already has the current layout.
      *
      * @param ctx the context whose directories are reorganized
      * @return true if the pass ran, so the caller must record the layout version
@@ -362,7 +362,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Reconcile this start with the launcher script that started it: point an older
+     * <p>Reconcile this start with the launcher script that started it: point an older
      * script at the run and logs directories for the start after this one, and put the
      * process files where the script that is running actually writes them. Unlike the
      * rest of the pass this runs on every start - an installation keeps using the
@@ -382,7 +382,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Say what the process-file reconciliation did. An INFO row, not a warning: the
+     * <p>Say what the process-file reconciliation did. An INFO row, not a warning: the
      * router is running exactly as its launcher script says, and the run directory is
      * where the files go from the start after the script is updated.
      */
@@ -397,7 +397,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Point an older launcher script at the run and logs directories, so an upgraded
+     * <p>Point an older launcher script at the run and logs directories, so an upgraded
      * installation converges on the layout on its own - the update job and this pass
      * both run at startup, and the script is fixed on the first start after either.
      * Takes effect on the start after that one, since the wrapper read the script
@@ -433,7 +433,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Rewrite the launcher's process-file and log-file directory lines in place, and
+     * <p>Rewrite the launcher's process-file and log-file directory lines in place, and
      * name the account the service runs as.
      *
      * <p>The commented <code>RUN_AS_USER</code> line is how every release ships it, and
@@ -468,7 +468,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Write the script back with its mode intact - a launcher that loses its execute bit
+     * <p>Write the script back with its mode intact - a launcher that loses its execute bit
      * does not start the service at all, and a script the operator gave a mode of their
      * own keeps that mode. The new text goes into a file beside the script and is moved
      * in over it, so a start interrupted mid-write leaves the old script readable.
@@ -512,7 +512,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Whether the pass still has to run for an installation that recorded the given
+     * <p>Whether the pass still has to run for an installation that recorded the given
      * layout version. A version of zero means the installation has never recorded
      * one, which is every installation predating the split directories.
      *
@@ -524,7 +524,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move everything, then report what moved.
+     * <p>Move everything, then report what moved.
      */
     private void run() {
         moveIdentityFiles();
@@ -547,7 +547,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the router's identity into the identity directory: the published router
+     * <p>Move the router's identity into the identity directory: the published router
      * info and the key file it is built from, plus the old-format key file of an
      * installation old enough to still have one. A build between the key directory's
      * introduction and this one put the key file under the key directory, so that
@@ -566,7 +566,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move every private key file loose in the data directory into the destination
+     * <p>Move every private key file loose in the data directory into the destination
      * key directory. A file is a key file only if it parses as one, which keeps a
      * <code>.dat</code> file in some other format - the transient session keys, for
      * example - where it is. A file the destination directory already holds is left
@@ -589,7 +589,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Rewrite the config values that named a moved key file by absolute path, so a
+     * <p>Rewrite the config values that named a moved key file by absolute path, so a
      * value that used to be <code>/home/user/.i2p/harry.dat</code> becomes the name
      * the key directory resolves. Values that were already a bare name need
      * nothing - they resolve in the key directory now.
@@ -603,7 +603,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Remove the router's key mirror: four files that are byte-for-byte inside
+     * <p>Remove the router's key mirror: four files that are byte-for-byte inside
      * {@link CreateRouterInfoJob#KEYS2_FILENAME}, written by a router that no longer
      * writes them. Only a directory holding exactly those files is removed, so a
      * directory of that name holding anything else is left for the operator to look
@@ -630,7 +630,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Whether a file is one the router's key mirror held.
+     * <p>Whether a file is one the router's key mirror held.
      *
      * @param name the file's name
      * @return true if the mirror wrote a file of that name
@@ -643,7 +643,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the deleted-destination key backups under the key directory, keeping
+     * <p>Move the deleted-destination key backups under the key directory, keeping
      * their contents, and away from the keys of the destinations still running.
      */
     private void moveKeyBackupDir() {
@@ -653,7 +653,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the Java keystores under the key directory. They hold private keys like
+     * <p>Move the Java keystores under the key directory. They hold private keys like
      * the destination key files do, and every reader resolves a bare keystore name
      * through {@link I2PAppContext#keystoreFile(String)}.
      */
@@ -664,7 +664,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the log files that used to sit in the data directory into the log
+     * <p>Move the log files that used to sit in the data directory into the log
      * directory. The router's own rotating logs are not listed: their filename
      * pattern already puts them there.
      */
@@ -687,7 +687,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the router's regenerable caches into the cache directory: the reverse DNS
+     * <p>Move the router's regenerable caches into the cache directory: the reverse DNS
      * cache, the blinded build cache, the client list the HTTP blocklist accumulates,
      * and the round-robin databases the graphs are drawn from. None of it is
      * configuration - a cache directory loses nothing but work if it goes - so it
@@ -705,7 +705,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the HTTP server tunnels' blocklists into the blocklist directory - the URL
+     * <p>Move the HTTP server tunnels' blocklists into the blocklist directory - the URL
      * patterns the operator edits and the client list the tunnels accumulate. They
      * belong together: one feature reads and writes both, and the readme that
      * explains the format sits beside them. Every reader resolves the names through
@@ -720,7 +720,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the fetched feed files out of the data directory's <code>docs/</code>: the
+     * <p>Move the fetched feed files out of the data directory's <code>docs/</code>: the
      * news feed the console renders and the blocklist the same signed feed carries go
      * into the feed directory, and the archive of fetched entries goes under the
      * cache directory. The directory they came out of is not documentation at all -
@@ -746,7 +746,7 @@ public class DataDirMigration {
     }
 
     /**
-     * The unix launcher script, at the install root. It names the directories the
+     * <p>The unix launcher script, at the install root. It names the directories the
      * service wrapper writes its pid, status and log files into, and passes them on the
      * wrapper's command line, where they override anything in <code>wrapper.config</code>
      * - so an install that keeps an older copy of the script keeps writing those files
@@ -754,17 +754,17 @@ public class DataDirMigration {
      */
     static final String LAUNCHER_SCRIPT = "i2prouter";
 
-    /** The launcher's process-file directory line, as the release before the run directory wrote it. */
+    /** <p>The launcher's process-file directory line, as the release before the run directory wrote it. */
     static final String LAUNCHER_PIDDIR = "PIDDIR=\"$I2P_CONFIG_DIR\"";
 
-    /** The launcher's log-file directory line, as the release before the logs directory wrote it. */
+    /** <p>The launcher's log-file directory line, as the release before the logs directory wrote it. */
     static final String LAUNCHER_LOGDIR = "LOGDIR=\"$I2P_CONFIG_DIR\"";
 
-    /** The launcher's service-account line, as every release ships it - commented out. */
+    /** <p>The launcher's service-account line, as every release ships it - commented out. */
     static final String LAUNCHER_RUN_AS = "#RUN_AS_USER=";
 
     /**
-     * Move the process files into the run directory - unless the launcher script that
+     * <p>Move the process files into the run directory - unless the launcher script that
      * started this router is still writing them in the data directory, in which case
      * they stay where they are and the run directory's copies are the stale ones. The
      * launcher script and the service unit name the run directory, so a router started
@@ -802,7 +802,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Whether the launcher script that started this router still names the data
+     * <p>Whether the launcher script that started this router still names the data
      * directory for the process files. The pid file loose there holds the pid of the
      * wrapper, and the wrapper hands that same pid to the JVM as
      * <code>wrapper.pid</code>, so the two are compared rather than guessed at. A
@@ -818,7 +818,7 @@ public class DataDirMigration {
     }
 
     /**
-     * The pid a launcher wrote, which the wrapper writes as one line and nothing else.
+     * <p>The pid a launcher wrote, which the wrapper writes as one line and nothing else.
      *
      * @param file the pid file to read
      * @return the pid it names, or null if the file cannot be read
@@ -835,7 +835,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Rewrite the absolute paths that named a file under one of the moved
+     * <p>Rewrite the absolute paths that named a file under one of the moved
      * directories, so a tunnel config that pointed at
      * <code>/data/filter/webserver.txt</code> points at the new place, a definition
      * line recording to <code>/data/accesslogs/visitors.txt</code> keeps recording
@@ -896,7 +896,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the addressbook's log into the log directory and rewrite the config
+     * <p>Move the addressbook's log into the log directory and rewrite the config
      * value that named it, so the page that reads the log and the daemon that
      * writes it both find it in the one place.
      * <p>
@@ -919,7 +919,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the addressbook's database and its three address books into the
+     * <p>Move the addressbook's database and its three address books into the
      * addressbook directory, and rewrite the config values that reached them from
      * the data directory with a <code>../</code>. Every reader resolves a bare book
      * name through {@link I2PAppContext#addressbookFile(String)}, so the books and
@@ -941,7 +941,7 @@ public class DataDirMigration {
     }
 
     /**
-     * One warning naming what happened, and one status line per moved key file for
+     * <p>One warning naming what happened, and one status line per moved key file for
      * the tunnel manager's status display, which is where an operator notices a
      * key file has a new home.
      */
@@ -990,7 +990,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Move one file or directory, leaving it in place when the destination already
+     * <p>Move one file or directory, leaving it in place when the destination already
      * exists - the destination existing means an earlier run of this pass, or an
      * installation that already has the file where it belongs.
      *
@@ -1016,7 +1016,7 @@ public class DataDirMigration {
     }
 
     /**
-     * The config files the router's applications read: the <code>*.config</code>
+     * <p>The config files the router's applications read: the <code>*.config</code>
      * files in the data directory and in each <code>*.config.d</code> directory
      * beside them.
      *
@@ -1043,7 +1043,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Rewrite the values of the named keys in one config file, replacing a value
+     * <p>Rewrite the values of the named keys in one config file, replacing a value
      * that resolves to a moved file with that file's bare name. The file is
      * rewritten in place, line by line, so its comments, its key order and its
      * other values survive untouched.
@@ -1069,7 +1069,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Replace one key's value in one config file, in place, leaving every other
+     * <p>Replace one key's value in one config file, in place, leaving every other
      * line - comments, key order and all - exactly as it was.
      *
      * @param file the config file, rewritten only if the value is present
@@ -1083,12 +1083,12 @@ public class DataDirMigration {
     }
 
     /**
-     * Decides the replacement for one config line's value.
+     * <p>Decides the replacement for one config line's value.
      */
     interface ValueRewriter {
 
         /**
-         * Decide the replacement for one line, if any.
+         * <p>Decide the replacement for one line, if any.
          *
          * @param key the config key of the line, already trimmed
          * @param value the line's value, already trimmed
@@ -1098,7 +1098,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Read one config file, apply the rewriter to each <code>key=value</code> line,
+     * <p>Read one config file, apply the rewriter to each <code>key=value</code> line,
      * and write the file back only if something changed.
      *
      * @param file the config file
@@ -1124,7 +1124,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Replace every reference to a moved directory in one file, leaving every line
+     * <p>Replace every reference to a moved directory in one file, leaving every line
      * that names no such path exactly as it was. A tunnel config names its filter
      * definition by absolute path, and a definition line names its list or recorder
      * file the same way, so both have to follow the directory they pointed into.
@@ -1154,7 +1154,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Read a text file's lines.
+     * <p>Read a text file's lines.
      *
      * @param file the file to read
      * @return its lines, without terminators, or null if it is not a readable file
@@ -1173,7 +1173,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Write a text file's lines back over it, each terminated.
+     * <p>Write a text file's lines back over it, each terminated.
      *
      * @param file the file to write
      * @param lines the lines to write
@@ -1193,7 +1193,7 @@ public class DataDirMigration {
     }
 
     /**
-     * Whether a file holds a private key file - a destination, an encryption
+     * <p>Whether a file holds a private key file - a destination, an encryption
      * private key and a signing private key, the format {@link PrivateKeyFile}
      * reads. Parsing alone is not enough: the format is fixed-size, so any file of
      * the right size parses. The file must also be exactly the three structures,

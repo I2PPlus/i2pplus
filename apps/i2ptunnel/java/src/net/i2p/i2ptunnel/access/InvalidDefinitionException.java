@@ -1,11 +1,11 @@
 package net.i2p.i2ptunnel.access;
 
 /**
- * Exception thrown when filter definition file cannot be parsed.
+ * <p>Exception thrown when filter definition file cannot be parsed.
  */
 public class InvalidDefinitionException extends Exception {
     /**
-     * Constructs a new InvalidDefinitionException with the specified detail message.
+     * <p>Constructs a new InvalidDefinitionException with the specified detail message.
      *
      * @param reason the detail message
      */
@@ -14,7 +14,7 @@ public class InvalidDefinitionException extends Exception {
     }
 
     /**
-     * Constructs a new InvalidDefinitionException with the specified detail message and cause.
+     * <p>Constructs a new InvalidDefinitionException with the specified detail message and cause.
      *
      * @param reason the detail message
      * @param cause the underlying failure that made the definition invalid

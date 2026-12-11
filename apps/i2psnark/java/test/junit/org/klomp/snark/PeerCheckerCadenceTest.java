@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the cadence of the work the peer checker does on a timer rather than on an event.
+ * <p>Pins the cadence of the work the peer checker does on a timer rather than on an event.
  * Announcing a connected peer to the local DHT ran every fifth pass - every 25 s, per peer -
  * which was the third most frequent snark event in the measured window at 42,020 lines. The
  * effect, keeping one peer discoverable in the DHT, is the same at ten minutes as at 25
@@ -16,11 +16,11 @@ import org.junit.Test;
  */
 public class PeerCheckerCadenceTest {
 
-    /** The cadence the work used to run at, in checker passes. */
+    /** <p>The cadence the work used to run at, in checker passes. */
     private static final int OLD_DHT_ANNOUNCE_PERIOD = 5;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decisions under test are static and carry no state.
      *
      * @since 0.9.72+
@@ -28,7 +28,7 @@ public class PeerCheckerCadenceTest {
     public PeerCheckerCadenceTest() {}
 
     /**
-     * The DHT announce fires on the period boundary and not between it.
+     * <p>The DHT announce fires on the period boundary and not between it.
      */
     @Test
     public void testDHTAnnounceFollowsThePeriod() {
@@ -41,7 +41,7 @@ public class PeerCheckerCadenceTest {
     }
 
     /**
-     * The cadence in seconds: ten minutes, comfortably inside the half hour a DHT peer entry
+     * <p>The cadence in seconds: ten minutes, comfortably inside the half hour a DHT peer entry
      * is worth keeping alive for, and far past the point where more announces buy more
      * discoverability.
      */
@@ -54,7 +54,7 @@ public class PeerCheckerCadenceTest {
     }
 
     /**
-     * The interval is an order of magnitude longer than the one it replaces, which is the
+     * <p>The interval is an order of magnitude longer than the one it replaces, which is the
      * reduction the finding asked for, and it is still a multiple of the old one so a torrent
      * that was already announcing keeps its phase.
      */
@@ -66,7 +66,7 @@ public class PeerCheckerCadenceTest {
     }
 
     /**
-     * The comment offer rotates every pass-count boundary, and the interval it implies is
+     * <p>The comment offer rotates every pass-count boundary, and the interval it implies is
      * the few minutes the code comment says, not the half hour it once claimed. The real
      * interval between requests is enforced in the coordinator.
      */
@@ -82,7 +82,7 @@ public class PeerCheckerCadenceTest {
     }
 
     /**
-     * The PEX cadence is pinned alongside the others so the three periodic work items of the
+     * <p>The PEX cadence is pinned alongside the others so the three periodic work items of the
      * checker stay comparable: PEX is the most frequent, the comment offer next, the DHT
      * announce least.
      */
@@ -93,7 +93,7 @@ public class PeerCheckerCadenceTest {
     }
 
     /**
-     * A metadata lookup does none of the three: it holds no data for the swarm it is asking
+     * <p>A metadata lookup does none of the three: it holds no data for the swarm it is asking
      * about, is deleted minutes after it resolves, and its announces are refused by nodes
      * that never handed it a token. A user torrent does all of them.
      */

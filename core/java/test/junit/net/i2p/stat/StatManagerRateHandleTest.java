@@ -20,7 +20,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests for the cached-handle API, {@link StatManager#getOrCreateRateStat} and
+ * <p>Tests for the cached-handle API, {@link StatManager#getOrCreateRateStat} and
  * {@link StatManager#getOrCreateFrequencyStat}.
  *
  * <p>The reason the handle exists: {@link StatManager#addRateData(String, long)} costs
@@ -85,7 +85,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * The handle must be the very instance the string path resolves to, or a
+     * <p>The handle must be the very instance the string path resolves to, or a
      * caller that cached it would be writing into an orphaned object.
      */
     @Test
@@ -101,7 +101,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * Interchangeability in both directions: data arriving through the string path
+     * <p>Interchangeability in both directions: data arriving through the string path
      * shows up in the handle, and data arriving through the handle shows up in a
      * later string-path read.
      */
@@ -122,7 +122,7 @@ public class StatManagerRateHandleTest {
         assertEquals(11L, one.getLifetimeTotalEventTime());
     }
 
-    /** Same interchangeability for the frequency side of the API. */
+    /** <p>Same interchangeability for the frequency side of the API. */
     @Test
     public void frequencyHandleAndStringPathShareTheSameCounters() {
         FrequencyStat handle = _sm.getOrCreateFrequencyStat(FREQ, DESC, GROUP, PERIODS);
@@ -135,7 +135,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * A concurrent first use must produce one stat, not one per thread. Every
+     * <p>A concurrent first use must produce one stat, not one per thread. Every
      * thread's data has to end up in the same place or counts vanish at startup.
      *
      * @throws Exception if the await for the worker threads is interrupted; a worker
@@ -179,7 +179,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * The handle must not create a stat the {@code stat.full} setting says to skip:
+     * <p>The handle must not create a stat the {@code stat.full} setting says to skip:
      * doing so would let a hot caller resurrect stats that are meant not to exist,
      * and would silently undo the memory saving the setting buys.
      */
@@ -203,7 +203,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * A required stat is created even while this manager is skipping the optional
+     * <p>A required stat is created even while this manager is skipping the optional
      * ones, and the handle resolved for it is never null.
      *
      * <p>Pinned because a caller that caches the handle and dereferences it without
@@ -234,7 +234,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * A removed stat takes its handle out of the table, so a cached handle must be
+     * <p>A removed stat takes its handle out of the table, so a cached handle must be
      * treated as invalid afterwards rather than silently writing to a detached stat.
      */
     @Test
@@ -255,7 +255,7 @@ public class StatManagerRateHandleTest {
                      fresh.getLifetimeEventCount());
     }
 
-    /** Same detach semantics for the frequency side. */
+    /** <p>Same detach semantics for the frequency side. */
     @Test
     public void removeFrequencyStatDetachesTheHandle() {
         FrequencyStat handle = _sm.getOrCreateFrequencyStat(FREQ, DESC, GROUP, PERIODS);
@@ -266,7 +266,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * {@code createRequiredRateStat} was two map operations and one wasted stat
+     * <p>{@code createRequiredRateStat} was two map operations and one wasted stat
      * allocation when a concurrent caller won the race; it must still be idempotent
      * under that race and must not replace a stat that already exists.
      */
@@ -281,7 +281,7 @@ public class StatManagerRateHandleTest {
         assertEquals(1, countRates(NAME));
     }
 
-    /** And the frequency equivalent. */
+    /** <p>And the frequency equivalent. */
     @Test
     public void createRequiredFrequencyStatIsIdempotent() {
         _sm.createRequiredFrequencyStat(FREQ, DESC, GROUP, PERIODS);
@@ -291,7 +291,7 @@ public class StatManagerRateHandleTest {
         assertEquals(DESC, first.getDescription());
     }
 
-    /** A stat with no periods is still rejected, and creation stays atomic. */
+    /** <p>A stat with no periods is still rejected, and creation stays atomic. */
     @Test
     public void emptyPeriodsStillRejectedAndNothingIsLeftBehind() {
         try {
@@ -304,7 +304,7 @@ public class StatManagerRateHandleTest {
     }
 
     /**
-     * Counts how many rate stats the table holds under one name.
+     * <p>Counts how many rate stats the table holds under one name.
      *
      * @param name the stat name to look for among the manager's registered rate names
      * @return how many rate stats are registered under that exact name, 0 if none

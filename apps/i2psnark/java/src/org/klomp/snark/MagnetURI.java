@@ -8,32 +8,32 @@ import java.util.List;
 import java.util.Locale;
 import net.i2p.data.Base32;
 /**
- * Magnet URI parser and handler for BitTorrent magnet links.
+ * <p>Magnet URI parser and handler for BitTorrent magnet links.
  *
  * @since 0.9.4 moved from I2PSnarkServlet
  */
 public class MagnetURI {
 
-    /** Trackers named in the link. */
+    /** <p>Trackers named in the link. */
     private final List<String> _trackers;
-    /** Torrent name, null if the link gives none. */
+    /** <p>Torrent name, null if the link gives none. */
     private final String _name;
-    /** The info hash, if the link gives one. */
+    /** <p>The info hash, if the link gives one. */
     private final byte[] _ih;
-    /** Total length, -1 if the link gives none. */
+    /** <p>Total length, -1 if the link gives none. */
     private final long _length;
 
-    /** BEP 9 magnet prefix. */
+    /** <p>BEP 9 magnet prefix. */
     public static final String MAGNET = "magnet:";
 
-    /** Full magnet URI prefix with info hash parameter. */
+    /** <p>Full magnet URI prefix with info hash parameter. */
     public static final String MAGNET_FULL = MAGNET + "?xt=urn:btih:";
 
-    /** Maggot protocol prefix. */
+    /** <p>Maggot protocol prefix. */
     public static final String MAGGOT = "maggot://";
 
     /**
-     * Link will contain two xt params.
+     * <p>Link will contain two xt params.
      * Duplicate xt params are not parsed yet, needed for dual v1/v2
      * links.
      * See also: <a href="https://blog.libtorrent.org/2020/09/bittorrent-v2/">BitTorrent v2</a>
@@ -43,7 +43,7 @@ public class MagnetURI {
     public static final String MAGNET_FULL_V2 = MAGNET + "?xt=urn:btmh:";
 
     /**
-     * Parse a magnet or maggot URI.
+     * <p>Parse a magnet or maggot URI.
      *
      * @param util supplies the localized "Magnet" prefix used to name the torrent
      * @param url non-null
@@ -113,7 +113,7 @@ public class MagnetURI {
     }
 
     /**
-     * Returns the 20-byte info hash of the torrent.
+     * <p>Returns the 20-byte info hash of the torrent.
      *
      * @return 20 bytes or null
      */
@@ -122,7 +122,7 @@ public class MagnetURI {
     }
 
     /**
-     * Returns the length from the xl parameter of the magnet link.
+     * <p>Returns the length from the xl parameter of the magnet link.
      *
      * @return the length or 0 if not specified.
      * @since 0.9.71
@@ -132,7 +132,7 @@ public class MagnetURI {
     }
 
     /**
-     * Returns the display name for this magnet link.
+     * <p>Returns the display name for this magnet link.
      *
      * @return pretty name or null, NOT HTML escaped
      */
@@ -141,7 +141,7 @@ public class MagnetURI {
     }
 
     /**
-     * Returns the first valid I2P tracker URL from the magnet link.
+     * <p>Returns the first valid I2P tracker URL from the magnet link.
      *
      * @return first valid tracker url or null
      */
@@ -150,7 +150,7 @@ public class MagnetURI {
     }
 
     /**
-     * Returns all valid I2P tracker URLs from the magnet link.
+     * <p>Returns all valid I2P tracker URLs from the magnet link.
      *
      * @return all valid tracker urls or null if none
      */
@@ -159,7 +159,7 @@ public class MagnetURI {
     }
 
     /**
-     * The first decoded parameter, or null.
+     * <p>The first decoded parameter, or null.
      *
      * @param key the parameter name to look for
      * @param uri the magnet URI to search
@@ -189,7 +189,7 @@ public class MagnetURI {
     }
 
     /**
-     * All decoded parameters, or null.
+     * <p>All decoded parameters, or null.
      *
      * @param key the parameter name to look for
      * @param uri the magnet URI to search
@@ -230,7 +230,7 @@ public class MagnetURI {
     }
 
     /**
-     * All valid I2P trackers, or null if none.
+     * <p>All valid I2P trackers, or null if none.
      *
      * @param uri the magnet URI whose tr parameters are filtered
      * @return all valid I2P trackers or null if none
@@ -263,7 +263,7 @@ public class MagnetURI {
     }
 
     /**
-     * Decode %xx encoding, convert to UTF-8 if necessary. Copied from i2ptunnel LocalHTTPServer.
+     * <p>Decode %xx encoding, convert to UTF-8 if necessary. Copied from i2ptunnel LocalHTTPServer.
      * Also converts '+' to ' ' so the dn parameter comes out right These are coming in via a
      * application/x-www-form-urlencoded form so the pluses are in there... hopefully any real + is
      * encoded as %2B.

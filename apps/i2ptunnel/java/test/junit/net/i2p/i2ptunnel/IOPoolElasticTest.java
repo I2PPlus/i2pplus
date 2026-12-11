@@ -15,7 +15,7 @@ import org.junit.After;
 import org.junit.Test;
 
 /**
- * Contract tests for the elastic per-tunnel I/O transfer pool: the one-worker
+ * <p>Contract tests for the elastic per-tunnel I/O transfer pool: the one-worker
  * reservation, growth at submit time, and the bounds that keep one tunnel from
  * committing every worker the router is willing to spend.
  *
@@ -33,17 +33,17 @@ import org.junit.Test;
  */
 public class IOPoolElasticTest {
 
-    /** Saved so a budget change in one test cannot leak into the next. */
+    /** <p>Saved so a budget change in one test cannot leak into the next. */
     private final int _savedBudget = I2PTunnelHTTPServer.getIOTransferThreads();
 
-    /** Restore the process-wide I/O budget after each test. */
+    /** <p>Restore the process-wide I/O budget after each test. */
     @After
     public void restoreBudget() {
         I2PTunnelHTTPServer.setIOTransferThreads(_savedBudget);
     }
 
     /**
-     * Park every worker of a pool so the pool is observably full, which is the
+     * <p>Park every worker of a pool so the pool is observably full, which is the
      * state a submit sees when a tunnel has run out of reserved workers.
      *
      * @param pool the pool to fill
@@ -66,7 +66,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * The reservation is one worker per tunnel, not a share of the budget. A
+     * <p>The reservation is one worker per tunnel, not a share of the budget. A
      * share of the budget is a function of the budget, so at the tuner's floor
      * it collapses to a number too small to serve a tunnel and its downloads;
      * one worker per tunnel is affordable at any tunnel count and is all a
@@ -88,7 +88,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * A submit that can be served by an idle worker must not touch the pool's
+     * <p>A submit that can be served by an idle worker must not touch the pool's
      * size — the quiet path is a lock-free queue read and an active-count read,
      * and a busy tracker exercises it hundreds of times a second.
      */
@@ -105,7 +105,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * Every worker busy is the instant a tunnel needs more than its reservation,
+     * <p>Every worker busy is the instant a tunnel needs more than its reservation,
      * and the grow must happen before the submit — a body submitted to a full
      * pool queues behind a transfer that will not free until a whole body
      * finishes, which is exactly how the download stalled.
@@ -131,7 +131,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * A queued transfer is the other honest signal that the pool is short, even
+     * <p>A queued transfer is the other honest signal that the pool is short, even
      * before the extra workers report themselves as active.
      *
      * @throws InterruptedException not expected from the wait loop
@@ -156,7 +156,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * Growth is bounded by the global budget: one tunnel may not commit more
+     * <p>Growth is bounded by the global budget: one tunnel may not commit more
      * body-transfer workers than the router is willing to spend in total.
      *
      * @throws InterruptedException not expected from the wait loop
@@ -181,7 +181,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * A pool already at or above the budget is left alone rather than shrunk:
+     * <p>A pool already at or above the budget is left alone rather than shrunk:
      * the budget caps what the pools may commit to, it is not a pin, and
      * shrinking between two transfers of one burst makes the pool pay the grow
      * path again on every submit.
@@ -204,7 +204,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * The grow must happen on the submit path itself, not only in the helper:
+     * <p>The grow must happen on the submit path itself, not only in the helper:
      * a body handed to a pool whose only worker is parked must find a second
      * worker, not queue behind a transfer that will not free until a whole body
      * finishes. This is the exact shape of the stalled download — the tracker's
@@ -245,7 +245,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * The committed total is what demand is compared against, so it must ignore
+     * <p>The committed total is what demand is compared against, so it must ignore
      * a shut-down pool — a stopped tunnel's workers are gone, and counting them
      * would deny the live tunnels headroom that is actually free.
      */
@@ -261,7 +261,7 @@ public class IOPoolElasticTest {
     }
 
     /**
-     * A null or shut-down pool is not an error — the headless unit path and a
+     * <p>A null or shut-down pool is not an error — the headless unit path and a
      * tunnel stopped mid-transfer both hand one in — and it must not be grown.
      */
     @Test

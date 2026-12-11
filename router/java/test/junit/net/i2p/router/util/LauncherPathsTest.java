@@ -18,7 +18,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Filling the install directory into the shipped launchers.
+ * <p>Filling the install directory into the shipped launchers.
  *
  * <p>Pins {@link LauncherPaths#rewrite(String, String)} against the lines as the
  * update payload ships them, and {@link LauncherPaths#write(File, byte[])}
@@ -30,20 +30,20 @@ import org.junit.rules.TemporaryFolder;
  */
 public class LauncherPathsTest {
 
-    /** The directory to fill in, a documentation value, not this install's. */
+    /** <p>The directory to fill in, a documentation value, not this install's. */
     private static final String PATH = "/opt/i2p";
 
     @Rule
     public final TemporaryFolder _dir = new TemporaryFolder();
 
     /**
-     * Builds nothing - the decisions under test are static, the rule makes the
+     * <p>Builds nothing - the decisions under test are static, the rule makes the
      * temp folder for the file test.
      */
     public LauncherPathsTest() {
     }
 
-    /** The eepget line as shipped, trailing comment and all. */
+    /** <p>The eepget line as shipped, trailing comment and all. */
     @Test
     public void testTheShippedLineIsFilledAndItsCommentKept() {
         String shipped = "#!/bin/sh\n" +
@@ -58,7 +58,7 @@ public class LauncherPathsTest {
         assertEquals("one line changed, nothing else", shipped.length() + PATH.length(), out.length());
     }
 
-    /** The hostping form: the placeholder on its own line, then the guard. */
+    /** <p>The hostping form: the placeholder on its own line, then the guard. */
     @Test
     public void testAPlaceholderOnItsOwnLineIsFilled() {
         String shipped = "#!/bin/sh\nI2P=\"\"\n\nif [ -z \"$I2P\" ]; then\n";
@@ -67,7 +67,7 @@ public class LauncherPathsTest {
         assertEquals("#!/bin/sh\nI2P=\"" + PATH + "\"\n\nif [ -z \"$I2P\" ]; then\n", out);
     }
 
-    /** Indentation is not a reason to skip the assignment. */
+    /** <p>Indentation is not a reason to skip the assignment. */
     @Test
     public void testAnIndentedPlaceholderIsFilled() {
         String out = LauncherPaths.rewrite("    I2P=\"\"\n", PATH);
@@ -78,7 +78,7 @@ public class LauncherPathsTest {
     }
 
     /**
-     * A variable that already holds a value is left alone - the operator's edit,
+     * <p>A variable that already holds a value is left alone - the operator's edit,
      * the distribution package's path, and the second pass over a file this
      * router already filled.
      */
@@ -92,7 +92,7 @@ public class LauncherPathsTest {
         assertNull("and the pass is idempotent", LauncherPaths.rewrite(once, PATH));
     }
 
-    /** A commented-out or quoted mention of the placeholder is not the assignment. */
+    /** <p>A commented-out or quoted mention of the placeholder is not the assignment. */
     @Test
     public void testACommentOrQuotedMentionIsNotFilled() {
         assertNull(LauncherPaths.rewrite("#I2P=\"\"\n", PATH));
@@ -100,13 +100,13 @@ public class LauncherPathsTest {
         assertNull(LauncherPaths.rewrite("    echo 'I2P=\"\" means unset'\n", PATH));
     }
 
-    /** A script with no such variable at all is not edited. */
+    /** <p>A script with no such variable at all is not edited. */
     @Test
     public void testAScriptWithoutTheVariableIsNotTouched() {
         assertNull(LauncherPaths.rewrite("#!/bin/sh\njava -jar lib/i2p.jar\n", PATH));
     }
 
-    /** Only the assignment line changes - a later mention keeps its text. */
+    /** <p>Only the assignment line changes - a later mention keeps its text. */
     @Test
     public void testOnlyTheFirstAssignmentLineChanges() {
         String out = LauncherPaths.rewrite("I2P=\"\"\nexample: I2P=\"\"\n", PATH);
@@ -114,7 +114,7 @@ public class LauncherPathsTest {
         assertEquals("I2P=\"" + PATH + "\"\nexample: I2P=\"\"\n", out);
     }
 
-    /** CRLF line endings survive the rewrite. */
+    /** <p>CRLF line endings survive the rewrite. */
     @Test
     public void testWindowsLineEndingsSurvive() {
         String out = LauncherPaths.rewrite("#!/bin/sh\r\nI2P=\"\"\r\nexit 0\r\n", PATH);
@@ -122,7 +122,7 @@ public class LauncherPathsTest {
         assertEquals("#!/bin/sh\r\nI2P=\"" + PATH + "\"\r\nexit 0\r\n", out);
     }
 
-    /** A path the shell would expand or end early on is refused, not written. */
+    /** <p>A path the shell would expand or end early on is refused, not written. */
     @Test
     public void testAnUnquotablePathIsRefused() {
         String shipped = "I2P=\"\"\n";
@@ -137,7 +137,7 @@ public class LauncherPathsTest {
     }
 
     /**
-     * The replacement keeps the file executable: a launcher written back with the
+     * <p>The replacement keeps the file executable: a launcher written back with the
      * default mode is a script no one can run until the next update.
      */
     @Test
@@ -159,7 +159,7 @@ public class LauncherPathsTest {
     }
 
     /**
-     * A {@code .bat} launcher re-staged by an update carries izpack's placeholder,
+     * <p>A {@code .bat} launcher re-staged by an update carries izpack's placeholder,
      * because it is izpack that expands it and an update payload copies the file
      * straight into the install directory.
      */
@@ -170,14 +170,14 @@ public class LauncherPathsTest {
         assertEquals("set _I2PHOME=C:\\I2P\r\nrest\r\n", out);
     }
 
-    /** A launcher that already points somewhere is not rewritten again. */
+    /** <p>A launcher that already points somewhere is not rewritten again. */
     @Test
     public void testAFilledWindowsLauncherIsLeftAlone() {
         assertNull(LauncherPaths.rewriteWindows("set _I2PHOME=C:\\I2P\r\n", "C:\\Other"));
     }
 
     /**
-     * Only the assignment is the placeholder. A script that echoes the variable, or
+     * <p>Only the assignment is the placeholder. A script that echoes the variable, or
      * mentions it after other text on the line, is not a launcher pointing
      * nowhere, and rewriting it would corrupt the script.
      */
@@ -188,7 +188,7 @@ public class LauncherPathsTest {
         assertNull(LauncherPaths.rewriteWindows("REM %INSTALL_PATH%\r\n", "C:\\I2P"));
     }
 
-    /** A launcher with no placeholder at all needs no change. */
+    /** <p>A launcher with no placeholder at all needs no change. */
     @Test
     public void testAWindowsLauncherWithoutAPlaceholderIsUntouched() {
         assertNull(LauncherPaths.rewriteWindows("@echo off\r\nset _I2PHOME=Q:\\i2p\r\n", "C:\\I2P"));
@@ -196,7 +196,7 @@ public class LauncherPathsTest {
         assertNull(LauncherPaths.rewriteWindows("set _I2PHOME=%INSTALL_PATH%", null));
     }
 
-    /** The three Windows launchers an update re-stages are the ones filled in. */
+    /** <p>The three Windows launchers an update re-stages are the ones filled in. */
     @Test
     public void testTheWindowsLauncherList() {
         assertEquals(3, LauncherPaths.WIN_LAUNCHERS.length);

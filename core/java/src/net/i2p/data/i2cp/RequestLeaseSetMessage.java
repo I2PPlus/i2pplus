@@ -22,34 +22,34 @@ import java.util.ArrayList;
 import java.util.Date;
 
 /**
- * Defines the message a router sends to a client to request that
+ * <p>Defines the message a router sends to a client to request that
  * a leaseset be created and signed. The reply is a CreateLeaseSetMessage.
  *
  */
 public class RequestLeaseSetMessage extends I2CPMessageImpl {
 
-    /** The serialization version of the message. */
+    /** <p>The serialization version of the message. */
     private static final long serialVersionUID = 1L;
     /**
-     * I2CP message type of a lease set request.
+     * <p>I2CP message type of a lease set request.
      */
     public static final int MESSAGE_TYPE = 21;
-    /** The session asking for the lease set. */
+    /** <p>The session asking for the lease set. */
     private SessionId _sessionId;
-    /** The requested tunnel endpoints, an array list because list is not serializable. */
+    /** <p>The requested tunnel endpoints, an array list because list is not serializable. */
     private final ArrayList<TunnelEndpoint> _endpoints;
-    /** When the lease set expires. */
+    /** <p>When the lease set expires. */
     private Date _end;
 
     /**
-     * Creates a request with an empty endpoint list.
+     * <p>Creates a request with an empty endpoint list.
      */
     public RequestLeaseSetMessage() {
         _endpoints = new ArrayList<>(6);
     }
 
     /**
-     * Session requesting the lease set.
+     * <p>Session requesting the lease set.
      * @return the session id, null until set or read
      */
     public SessionId getSessionId() {
@@ -57,7 +57,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -67,7 +67,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID for this message.
+     * <p>Session ID for this message.
      *
      * @param id the session identifier to attach to this message
      */
@@ -76,7 +76,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the number of tunnels in the request.
+     * <p>Returns the number of tunnels in the request.
      * @return the count of router/tunnel pairs requested
      */
     public int getEndpoints() {
@@ -84,7 +84,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the router identity of one of the requested tunnels.
+     * <p>Returns the router identity of one of the requested tunnels.
      * @param endpoint index into the endpoint list; out of range returns null
      * @return the identity hash of the tunnel's gateway, or null if the index
      *         is out of range
@@ -97,7 +97,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Tunnel of one of the requested endpoints.
+     * <p>Tunnel of one of the requested endpoints.
      * @param endpoint index into the endpoint list; out of range returns null
      * @return the endpoint's tunnel id, or null if the index is out of range
      */
@@ -109,7 +109,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Add a router and tunnel endpoint.
+     * <p>Add a router and tunnel endpoint.
      *
      * @param router the router hash to add, must not be null
      * @param tunnel the tunnel used to reach that router, must not be null
@@ -125,7 +125,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * When the lease set should expire.
+     * <p>When the lease set should expire.
      * @return the end date, null until set or read
      */
     public Date getEndDate() {
@@ -133,7 +133,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * End date of the lease set.
+     * <p>End date of the lease set.
      *
      * @param end the expiry date requested for the lease set
      */
@@ -142,7 +142,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -165,7 +165,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -191,14 +191,14 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the I2CP message type of this message.
+     * <p>Returns the I2CP message type of this message.
      * @return {@link #MESSAGE_TYPE}, 21
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder();
@@ -210,17 +210,17 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
         return buf.toString();
     }
 
-    /** One tunnel endpoint of the lease set. */
+    /** <p>One tunnel endpoint of the lease set. */
     private static class TunnelEndpoint implements Serializable {
-        /** The serialization version of the endpoint. */
+        /** <p>The serialization version of the endpoint. */
         private static final long serialVersionUID = 1L;
-        /** The gateway router's hash. */
+        /** <p>The gateway router's hash. */
         private final transient Hash _router;
-        /** The gateway's tunnel id. */
+        /** <p>The gateway's tunnel id. */
         private final transient TunnelId _tunnelId;
 
         /**
-         * One requested tunnel, pairing a router with one of its tunnel ids.
+         * <p>One requested tunnel, pairing a router with one of its tunnel ids.
          *
          * @param router the gateway router's hash
          * @param id the gateway's tunnel id
@@ -231,7 +231,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
         }
 
         /**
-         * Returns the router identity of this tunnel.
+         * <p>Returns the router identity of this tunnel.
          * @return the identity hash of this tunnel's gateway
          */
         public Hash getRouter() {
@@ -239,7 +239,7 @@ public class RequestLeaseSetMessage extends I2CPMessageImpl {
         }
 
         /**
-         * Tunnel this endpoint reaches the router over.
+         * <p>Tunnel this endpoint reaches the router over.
          * @return the tunnel id, never null
          */
         public TunnelId getTunnelId() {

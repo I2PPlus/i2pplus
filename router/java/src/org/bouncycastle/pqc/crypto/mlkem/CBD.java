@@ -1,16 +1,16 @@
 package org.bouncycastle.pqc.crypto.mlkem;
 
 /**
- * Central Binomial Distribution (CBD) sampling for ML-KEM operations.
+ * <p>Central Binomial Distribution (CBD) sampling for ML-KEM operations.
  * Provides polynomial coefficient sampling from binomial distribution for noise generation.
  */
 final class CBD
 {
-    /** unused */
+    /** <p>unused */
     private CBD() {}
 
     /**
-     * Perform ML-KEM CBD sampling.
+     * <p>Perform ML-KEM CBD sampling.
      *
      * @param r the output polynomial
      * @param bytes the input byte array
@@ -57,7 +57,7 @@ final class CBD
     }
 
     /**
-     * Converts an Array of Bytes to a 32-bit Unsigned Integer
+     * <p>Converts an Array of Bytes to a 32-bit Unsigned Integer
      * Returns a 32-bit unsigned integer as a long
      *
      * @param x the byte array to convert
@@ -79,7 +79,7 @@ final class CBD
     }
 
     /**
-     * Converts an Array of Bytes to a 24-bit Unsigned Integer
+     * <p>Converts an Array of Bytes to a 24-bit Unsigned Integer
      * Returns a 24-bit unsigned integer as a long from byte x
      *
      * @param x the byte array to convert

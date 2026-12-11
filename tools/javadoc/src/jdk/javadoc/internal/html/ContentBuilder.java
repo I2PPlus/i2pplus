@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A sequence of Content nodes.
+ * <p>A sequence of Content nodes.
  */
 public class ContentBuilder extends Content {
     protected List<Content> contents = List.of();
@@ -74,7 +74,7 @@ public class ContentBuilder extends Content {
     }
 
     /**
-     * {@return the contents of this builder}
+     * <p>{@return the contents of this builder}
      */
     public List<Content> getContents() {
         return contents;

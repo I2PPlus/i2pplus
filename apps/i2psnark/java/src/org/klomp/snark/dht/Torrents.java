@@ -7,7 +7,7 @@ package org.klomp.snark.dht;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Thread-safe collection of all torrents tracked by the DHT.
+ * <p>Thread-safe collection of all torrents tracked by the DHT.
  *
  * <p>This class extends ConcurrentHashMap to provide a thread-safe mapping from torrent info hash
  * to the collection of peers participating in each torrent. It represents the complete set of
@@ -26,11 +26,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 class Torrents extends ConcurrentHashMap<InfoHash, Peers> {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Creates a new torrent collection with default initial capacity.
+     * <p>Creates a new torrent collection with default initial capacity.
      *
      * <p>Uses the default ConcurrentHashMap constructor which provides good performance
      * characteristics for most DHT tracking scenarios. The map will automatically resize as needed

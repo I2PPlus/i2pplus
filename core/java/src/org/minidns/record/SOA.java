@@ -18,51 +18,54 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 
 /**
- * DNS SOA (Start of Authority) record payload.<br>
+ * <p>DNS SOA (Start of Authority) record payload.<br>
  * Contains authoritative information about a DNS zone including
  * primary nameserver, admin email, and timing parameters.
  */
 public class SOA extends Data {
 
     /**
+     * <p>
      * The domain name of the name server that was the original or primary source of data for this zone.
      */
     public final DnsName mname;
 
     /**
-     * A domain name which specifies the mailbox of the person responsible for this zone.
+     * <p>A domain name which specifies the mailbox of the person responsible for this zone.
      */
     public final DnsName rname;
 
     /**
+     * <p>
      * The unsigned 32 bit version number of the original copy of the zone.  Zone transfers preserve this value.  This
      * value wraps and should be compared using sequence space arithmetic.
      */
     public final long /* unsigned int */ serial;
 
     /**
-     * A 32 bit time interval before the zone should be refreshed.
+     * <p>A 32 bit time interval before the zone should be refreshed.
      */
     public final int refresh;
 
     /**
-     * A 32 bit time interval that should elapse before a failed refresh should be retried.
+     * <p>A 32 bit time interval that should elapse before a failed refresh should be retried.
      */
     public final int retry;
 
     /**
+     * <p>
      * A 32 bit time value that specifies the upper limit on the time interval that can elapse before the zone is no
      * longer authoritative.
      */
     public final int expire;
 
     /**
-     * The unsigned 32 bit minimum TTL field that should be exported with any RR from this zone.
+     * <p>The unsigned 32 bit minimum TTL field that should be exported with any RR from this zone.
      */
     public final long /* unsigned int */ minimum;
 
     /**
-     * Parse an SOA record payload from a DNS message.
+     * <p>Parse an SOA record payload from a DNS message.
      * @param dis the stream positioned at the start of the SOA record payload
      * @param data the raw DNS message data, needed to resolve compressed names
      * @return the parsed SOA record
@@ -80,7 +83,7 @@ public class SOA extends Data {
     }
 
     /**
-     * Create an SOA record from names in presentation form.
+     * <p>Create an SOA record from names in presentation form.
      * @param mname the primary nameserver for the zone, in presentation form
      * @param rname the mailbox of the zone administrator, in presentation form
      * @param serial the unsigned 32 bit version number of the zone copy
@@ -94,7 +97,7 @@ public class SOA extends Data {
     }
 
     /**
-     * Create an SOA record from already parsed names.
+     * <p>Create an SOA record from already parsed names.
      * @param mname the primary nameserver for the zone
      * @param rname the mailbox of the zone administrator
      * @param serial the unsigned 32 bit version number of the zone copy
@@ -114,7 +117,7 @@ public class SOA extends Data {
     }
 
     /**
-     * Return the record type of this payload.
+     * <p>Return the record type of this payload.
      */
     @Override
     public TYPE getType() {
@@ -122,7 +125,7 @@ public class SOA extends Data {
     }
 
     /**
-     * Write the seven authority fields to a DNS output stream.
+     * <p>Write the seven authority fields to a DNS output stream.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -136,7 +139,7 @@ public class SOA extends Data {
     }
 
     /**
-     * Return the zone's authority data in presentation format.
+     * <p>Return the zone's authority data in presentation format.
      */
     @Override
     public String toString() {

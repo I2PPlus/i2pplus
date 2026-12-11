@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.data.ByteArray;
 
 /**
- * Pins the wire bytes of every message id, and how many stream writes each one costs. The
+ * <p>Pins the wire bytes of every message id, and how many stream writes each one costs. The
  * header used to go out as five separate calls on an unbuffered DataOutputStream, and each
  * writeInt() on that stream is four single-byte writes, so a REQUEST - the most common
  * message by a wide margin, and nothing but a header - cost seventeen writes down the
@@ -24,11 +24,11 @@ import net.i2p.data.ByteArray;
  */
 public class MessageWireTest {
 
-    /** Piece offset used by the fixture messages, one part in. */
+    /** <p>Piece offset used by the fixture messages, one part in. */
     private static final int OFFSET = 16 * 1024;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
@@ -47,17 +47,17 @@ public class MessageWireTest {
     }
 
     /**
-     * The stream underneath the DataOutputStream, counting what reaches it. A DataOutputStream
+     * <p>The stream underneath the DataOutputStream, counting what reaches it. A DataOutputStream
      * has no buffer of its own: a writeInt() is four single-byte writes straight through to
      * whatever sits below it, and on a real connection that is the streaming layer, where each
      * call is a lock acquisition and a copy. So this count is the cost.
      */
     private static class CountingStream extends OutputStream {
 
-        /** Bytes written, so the wire bytes can be read back. */
+        /** <p>Bytes written, so the wire bytes can be read back. */
         private final ByteArrayOutputStream _buf = new ByteArrayOutputStream();
 
-        /** Write calls that reached this stream. */
+        /** <p>Write calls that reached this stream. */
         private int _writes;
 
         @Override
@@ -95,7 +95,7 @@ public class MessageWireTest {
     }
 
     /**
-     * Sends one message the way a connection does, through a DataOutputStream, and reports what
+     * <p>Sends one message the way a connection does, through a DataOutputStream, and reports what
      * reached the stream underneath it.
      *
      * @param msg the message to send
@@ -127,7 +127,7 @@ public class MessageWireTest {
     }
 
     /**
-     * A 4-byte piece number, offset or length field, checked against the spec rather than
+     * <p>A 4-byte piece number, offset or length field, checked against the spec rather than
      * against what the code produced.
      *
      * @param id the message id
@@ -141,7 +141,7 @@ public class MessageWireTest {
     }
 
     /**
-     * A keep-alive is the four zero bytes and nothing else.
+     * <p>A keep-alive is the four zero bytes and nothing else.
      *
      * @throws IOException on stream failure
      */
@@ -153,7 +153,7 @@ public class MessageWireTest {
     }
 
     /**
-     * The messages with no fields at all are a length of one and the id.
+     * <p>The messages with no fields at all are a length of one and the id.
      *
      * @throws IOException on stream failure
      */
@@ -174,7 +174,7 @@ public class MessageWireTest {
     }
 
     /**
-     * The messages that carry only a piece number are a length of five, the id, and the piece.
+     * <p>The messages that carry only a piece number are a length of five, the id, and the piece.
      *
      * @throws IOException on stream failure
      */
@@ -190,7 +190,7 @@ public class MessageWireTest {
     }
 
     /**
-     * A REQUEST is the length, the id and three 4-byte fields, and it is one write - the
+     * <p>A REQUEST is the length, the id and three 4-byte fields, and it is one write - the
      * seventeen it used to cost is the whole point of this change.
      *
      * @throws IOException on stream failure
@@ -207,7 +207,7 @@ public class MessageWireTest {
     }
 
     /**
-     * A PIECE carries the piece number and the offset in its header and the data after it, so
+     * <p>A PIECE carries the piece number and the offset in its header and the data after it, so
      * it is two writes: the header and the payload, with no copy of the payload into a third
      * buffer.
      *
@@ -225,7 +225,7 @@ public class MessageWireTest {
     }
 
     /**
-     * A BITFIELD is the id and then the bitmap, with the bitmap counted into the length.
+     * <p>A BITFIELD is the id and then the bitmap, with the bitmap counted into the length.
      *
      * @throws IOException on stream failure
      */
@@ -240,7 +240,7 @@ public class MessageWireTest {
     }
 
     /**
-     * A BEP 5 PORT message carries the port in the low two bytes of the piece field and writes
+     * <p>A BEP 5 PORT message carries the port in the low two bytes of the piece field and writes
      * it as two bytes, not four.
      *
      * @throws IOException on stream failure
@@ -255,7 +255,7 @@ public class MessageWireTest {
     }
 
     /**
-     * A BEP 10 EXTENSION message carries the extended message id in one byte, not the whole
+     * <p>A BEP 10 EXTENSION message carries the extended message id in one byte, not the whole
      * piece field, and the payload after it.
      *
      * @throws IOException on stream failure
@@ -271,7 +271,7 @@ public class MessageWireTest {
     }
 
     /**
-     * An id the writer does not know, such as a BEP 52 hash request, is still just its id, and
+     * <p>An id the writer does not know, such as a BEP 52 hash request, is still just its id, and
      * the length prefix still says one, so a reader cannot desync on it.
      *
      * @throws IOException on stream failure
@@ -287,7 +287,7 @@ public class MessageWireTest {
     }
 
     /**
-     * The field predicates agree with each other, so the length prefix and the header cannot
+     * <p>The field predicates agree with each other, so the length prefix and the header cannot
      * disagree about how many bytes a message id is followed by.
      */
     @Test
@@ -313,7 +313,7 @@ public class MessageWireTest {
     }
 
     /**
-     * The length prefix is the fixed bytes plus the payload, for every message that has one,
+     * <p>The length prefix is the fixed bytes plus the payload, for every message that has one,
      * which is what lets a reader know how much to take before it knows what the message is.
      *
      * @throws IOException on stream failure
@@ -338,7 +338,7 @@ public class MessageWireTest {
     }
 
     /**
-     * The reader takes the fields back in the order and at the offsets the writer laid them
+     * <p>The reader takes the fields back in the order and at the offsets the writer laid them
      * down, for every id that carries any, and consumes exactly the header: no less, or a field
      * is missed, and no more, or the payload is eaten. This is the agreement the read loop now
      * relies on, since it takes all the fixed fields in one read and parses them locally.

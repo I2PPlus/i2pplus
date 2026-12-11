@@ -17,7 +17,7 @@ import net.i2p.router.transport.Transport;
 import net.i2p.stat.StatManager;
 
 /**
- * Tests which fragments {@link PeerHelper#renderFragment} owns. The ring grid
+ * <p>Tests which fragments {@link PeerHelper#renderFragment} owns. The ring grid
  * is the one fragment of the summary view, the view with no transport tab
  * selected, so it renders without a transport lookup; every other id, and every
  * id on a transport view, still renders nothing.
@@ -27,7 +27,7 @@ import net.i2p.stat.StatManager;
 public class PeerHelperFragmentRingsTest {
 
     /**
-     * {@code HelperBase._context} is protected and set from the JSP's context id,
+     * <p>{@code HelperBase._context} is protected and set from the JSP's context id,
      * so a test reaches it the way a subclass does.
      */
     private static class TestHelper extends PeerHelper {
@@ -35,7 +35,7 @@ public class PeerHelperFragmentRingsTest {
     }
 
     /**
-     * A helper wired to a mocked context, rendering into a fresh writer.
+     * <p>A helper wired to a mocked context, rendering into a fresh writer.
      *
      * @param dummy whether the mocked comm system is the dummy one, which
      *              renders no fragment at all
@@ -60,7 +60,7 @@ public class PeerHelperFragmentRingsTest {
     }
 
     /**
-     * The summary view's ring grid comes back as one complete element, which is
+     * <p>The summary view's ring grid comes back as one complete element, which is
      * what the page's ring refresh loop replaces.
      *
      * @throws Exception if the fragment cannot be written to the page
@@ -76,7 +76,7 @@ public class PeerHelperFragmentRingsTest {
     }
 
     /**
-     * A ring refresh asks for one element, not the transport summary beside it.
+     * <p>A ring refresh asks for one element, not the transport summary beside it.
      *
      * @throws Exception if the fragment cannot be written to the page
      */
@@ -88,7 +88,7 @@ public class PeerHelperFragmentRingsTest {
     }
 
     /**
-     * The transport views have no ring grid to refresh, so a ring request there
+     * <p>The transport views have no ring grid to refresh, so a ring request there
      * is answered with nothing rather than a second copy of the summary rings.
      *
      * @throws Exception if the fragment cannot be written to the page
@@ -101,7 +101,7 @@ public class PeerHelperFragmentRingsTest {
     }
 
     /**
-     * A dummy comm system has no peers to ring about.
+     * <p>A dummy comm system has no peers to ring about.
      *
      * @throws Exception if the fragment cannot be written to the page
      */

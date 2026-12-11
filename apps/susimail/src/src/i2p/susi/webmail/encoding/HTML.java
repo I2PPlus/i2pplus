@@ -10,21 +10,21 @@ import i2p.susi.util.Buffer;
 import java.io.InputStream;
 
 /**
- * HTML encoding for safe text display in SusiMail web pages.
+ * <p>HTML encoding for safe text display in SusiMail web pages.
  * Escapes special characters and converts newlines to HTML line breaks.
  * Used for preventing XSS attacks in I2P webmail interface.
  *
  */
 public class HTML extends Encoding {
 
-  /** Constructor. Escaping is stateless over the string it is given. */
+  /** <p>Constructor. Escaping is stateless over the string it is given. */
   public HTML() {}
 
   @Override
   public String getName() {return "HTML";}
 
   /**
-   * Encode the bytes as HTML entities.
+   * <p>Encode the bytes as HTML entities.
    *
    * @return HTML-escaped string
    */
@@ -52,7 +52,7 @@ public class HTML extends Encoding {
     return buf.toString();
   }
 
-  /** Decode HTML entities from the stream. */
+  /** <p>Decode HTML entities from the stream. */
   public void decode(InputStream in, Buffer out) throws DecodingException {
     throw new DecodingException("unsupported");
   }

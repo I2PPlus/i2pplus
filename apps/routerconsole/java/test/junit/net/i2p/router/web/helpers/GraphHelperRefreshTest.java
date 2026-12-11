@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests for {@link GraphHelper#effectiveRefresh(int, boolean)}.
+ * <p>Tests for {@link GraphHelper#effectiveRefresh(int, boolean)}.
  *
  * <p>The graphs page used to persist a suppressed refresh delay into the config whenever graph
  * generation was found unavailable. That survived restarts, so the page froze on its first paint
@@ -14,27 +14,27 @@ import org.junit.Test;
  */
 public class GraphHelperRefreshTest {
 
-    /** A normal configured delay passes through untouched. */
+    /** <p>A normal configured delay passes through untouched. */
     @Test
     public void testNormalDelayPassesThrough() {
         assertEquals(60, GraphHelper.effectiveRefresh(60, false));
     }
 
-    /** Any delay, including an unusual one, is preserved while graphing works. */
+    /** <p>Any delay, including an unusual one, is preserved while graphing works. */
     @Test
     public void testAnyDelayPreservedWhenEnabled() {
         assertEquals(5, GraphHelper.effectiveRefresh(5, false));
         assertEquals(3600, GraphHelper.effectiveRefresh(3600, false));
     }
 
-    /** Refreshing is suppressed for the render while graphing is unavailable. */
+    /** <p>Refreshing is suppressed for the render while graphing is unavailable. */
     @Test
     public void testDisabledSuppressesRefresh() {
         assertEquals(-1, GraphHelper.effectiveRefresh(60, true));
     }
 
     /**
-     * The regression: a suppressed render must not become the saved value, otherwise the next
+     * <p>The regression: a suppressed render must not become the saved value, otherwise the next
      * render inherits -1 and the graphs never refresh again even after graphing recovers.
      */
     @Test
@@ -47,7 +47,7 @@ public class GraphHelperRefreshTest {
         assertEquals(saved, GraphHelper.effectiveRefresh(saved, false));
     }
 
-    /** An already-negative saved value stays negative rather than being reinterpreted. */
+    /** <p>An already-negative saved value stays negative rather than being reinterpreted. */
     @Test
     public void testNegativeSavedValueStaysNegative() {
         assertEquals(-1, GraphHelper.effectiveRefresh(-1, false));

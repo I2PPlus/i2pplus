@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import java.util.Vector;
 
 /**
- * A collection of UPnP devices.
+ * <p>A collection of UPnP devices.
  *
  * <p>This class extends Vector to manage multiple Device objects that represent UPnP devices
  * discovered on the network. It provides type-safe collection management for device enumeration and
@@ -47,7 +47,7 @@ public class DeviceList extends Vector<Device> {
     ////////////////////////////////////////////////
 
     /**
-     * Returns the device stored at the specified position.
+     * <p>Returns the device stored at the specified position.
      *
      * @param n the zero-based index of the wanted device
      * @return the device at that index, or null if the index is out of range

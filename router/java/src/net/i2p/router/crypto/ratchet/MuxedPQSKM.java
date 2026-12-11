@@ -14,36 +14,36 @@ import net.i2p.data.SessionTag;
 import net.i2p.util.Log;
 
 /**
- * Post-quantum hybrid session key manager combining ECIES and ML-KEM operations.
+ * <p>Post-quantum hybrid session key manager combining ECIES and ML-KEM operations.
  *
  * @since 0.9.67
  */
 public class MuxedPQSKM extends SessionKeyManager {
 
-    /** The ratcheted ECIES session keys. */
+    /** <p>The ratcheted ECIES session keys. */
     private final RatchetSKM _ec;
-    /** The ratcheted post-quantum session keys. */
+    /** <p>The ratcheted post-quantum session keys. */
     private final RatchetSKM _pq;
-    /** Counts the ECIES keys handed out. */
+    /** <p>Counts the ECIES keys handed out. */
     private final AtomicInteger _ecCounter = new AtomicInteger();
-    /** Counts the post-quantum keys handed out. */
+    /** <p>Counts the post-quantum keys handed out. */
     private final AtomicInteger _pqCounter = new AtomicInteger();
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log = new Log(MuxedPQSKM.class);
     /**
-     * How much slower the PQ slow decrypt is than the ratchet one, so its
+     * <p>How much slower the PQ slow decrypt is than the ratchet one, so its
      * success count is divided by this much before the two are compared.
      */
     static final int PQ_SLOW_FACTOR = 2;
 
     /**
-     * Size of the sampling window. Once both counters are individually
+     * <p>Size of the sampling window. Once both counters are individually
      * meaningful and their sum passes this, the window rolls over so the
      * ordering tracks recent traffic instead of the whole session.
      */
     static final int RESTART_COUNTERS = 500;
     /**
-     * Combines ECIES and PQ SKMs with adaptive decrypt ordering.
+     * <p>Combines ECIES and PQ SKMs with adaptive decrypt ordering.
      * @param ec the ECIES ratchet key manager
      * @param pq the post-quantum ratchet key manager
      */
@@ -53,20 +53,20 @@ public class MuxedPQSKM extends SessionKeyManager {
         _pq = pq;
     }
     /**
-     * The ECIES ratchet key manager combined into this hybrid.
+     * <p>The ECIES ratchet key manager combined into this hybrid.
      * @return the ECIES ratchet key manager
      */
 
     public RatchetSKM getECSKM() { return _ec; }
     /**
-     * The post-quantum ratchet key manager combined into this hybrid.
+     * <p>The post-quantum ratchet key manager combined into this hybrid.
      * @return the post-quantum ratchet key manager
      */
 
     public RatchetSKM getPQSKM() { return _pq; }
 
     /**
-     * Should we try the Ratchet slow decrypt before PQ slow decrypt?
+     * <p>Should we try the Ratchet slow decrypt before PQ slow decrypt?
      * Adaptive test based on previous mix of traffic for this SKM,
      * as reported by reportDecryptResult().
      *
@@ -84,7 +84,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * The ordering the current window favours, without rolling the sampling
+     * <p>The ordering the current window favours, without rolling the sampling
      * window over. Reporting has to use this rather than preferRatchet(): a
      * log line that resets the counters changes which decrypt the next message
      * tries first, and the value it prints is not the one that decision used.
@@ -97,7 +97,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * Whether the sampling window is full and both counters should start over,
+     * <p>Whether the sampling window is full and both counters should start over,
      * so the ordering tracks recent traffic rather than the whole session.
      *
      * @param ec successful ratchet decrypts in the current window
@@ -112,7 +112,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * The ordering the current window favours, with the PQ count discounted
+     * <p>The ordering the current window favours, with the PQ count discounted
      * because the ratchet slow decrypt is the cheaper of the two to try first.
      *
      * @param ec successful ratchet decrypts in the current window
@@ -125,7 +125,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * Reset one counter to start a fresh window, only if nothing was recorded
+     * <p>Reset one counter to start a fresh window, only if nothing was recorded
      * since the value the decision was taken on. A plain set(0) would discard
      * any success logged between that read and the reset, which is how the
      * counters used to lose counts under concurrent decrypts.
@@ -140,7 +140,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * Report the result of a slow decrypt attempt.
+     * <p>Report the result of a slow decrypt attempt.
      *
      * @param isRatchet true for EC, false for PQ
      * @param success true for successful decrypt
@@ -188,7 +188,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return the current key
      */
     @Override
@@ -197,7 +197,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return the current or new key
      */
     @Override
@@ -206,7 +206,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void createSession(PublicKey target, SessionKey key) {
@@ -214,7 +214,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public SessionKey createSession(PublicKey target) {
@@ -222,7 +222,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public SessionTag consumeNextAvailableTag(PublicKey target, SessionKey key) {
@@ -230,7 +230,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * EC/PQ.
+     * <p>EC/PQ.
      *
      * @param target the target peer's ephemeral key; its type picks the SKM
      * @return the next available tag, or null
@@ -244,7 +244,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * Not used; tag management is handled by the ratchet protocol.
+     * <p>Not used; tag management is handled by the ratchet protocol.
      *
      * @return 0, tag management is handled by ratchet protocol
      */
@@ -252,7 +252,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     public int getTagsToSend() { return 0; }
 
     /**
-     * Not used; thresholds are not used for ratchet sessions.
+     * <p>Not used; thresholds are not used for ratchet sessions.
      *
      * @return 0, threshold not used for ratchet sessions
      */
@@ -260,7 +260,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     public int getLowThreshold() { return 0; }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return whether send tags
      */
     @Override
@@ -269,7 +269,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return whether send tags
      */
     @Override
@@ -277,7 +277,7 @@ public class MuxedPQSKM extends SessionKeyManager {
         return false;
     }
 
-    /** Delegates to the appropriate key manager by encryption type. */
+    /** <p>Delegates to the appropriate key manager by encryption type. */
     @Override
     public int getAvailableTags(PublicKey target, SessionKey key) {
         EncType type = target.getType();
@@ -287,7 +287,7 @@ public class MuxedPQSKM extends SessionKeyManager {
             return _pq.getAvailableTags(target, key);
     }
 
-    /** Delegates to the appropriate key manager by encryption type. */
+    /** <p>Delegates to the appropriate key manager by encryption type. */
     @Override
     public long getAvailableTimeLeft(PublicKey target, SessionKey key) {
         EncType type = target.getType();
@@ -298,7 +298,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public TagSetHandle tagsDelivered(PublicKey target, SessionKey key, Set<SessionTag> sessionTags) {
@@ -306,7 +306,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void tagsReceived(SessionKey key, Set<SessionTag> sessionTags) {
@@ -314,7 +314,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void tagsReceived(SessionKey key, Set<SessionTag> sessionTags, long expire) {
@@ -322,7 +322,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * EC only.
+     * <p>EC only.
      * One time session
      * We do not support PQ one-time sessions on MuxedPQSKM.
      *
@@ -334,7 +334,7 @@ public class MuxedPQSKM extends SessionKeyManager {
         _ec.tagsReceived(key, tag, expire);
     }
 
-    /** Tries ECIES tag lookup first, falls back to PQ lookup. */
+    /** <p>Tries ECIES tag lookup first, falls back to PQ lookup. */
     @Override
     public SessionKey consumeTag(SessionTag tag) {
         RatchetSessionTag rstag = new RatchetSessionTag(tag.getData());
@@ -345,21 +345,21 @@ public class MuxedPQSKM extends SessionKeyManager {
         return rv;
     }
 
-    /** Shuts down both ECIES and PQ key managers. */
+    /** <p>Shuts down both ECIES and PQ key managers. */
     @Override
     public void shutdown() {
         _ec.shutdown();
         _pq.shutdown();
     }
 
-    /** Renders debug status for both key managers. */
+    /** <p>Renders debug status for both key managers. */
     @Override
     public void renderStatusHTML(Writer out) throws IOException {
         _ec.renderStatusHTML(out);
         _pq.renderStatusHTML(out);
     }
 
-    /** Sums the debug stats of both key managers, null if neither tracks them. */
+    /** <p>Sums the debug stats of both key managers, null if neither tracks them. */
     @Override
     public long[] getDebugStats() {
         long[] a = _ec.getDebugStats();
@@ -372,7 +372,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void failTags(PublicKey target, SessionKey key, TagSetHandle ts) {
@@ -380,7 +380,7 @@ public class MuxedPQSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void tagsAcked(PublicKey target, SessionKey key, TagSetHandle ts) {

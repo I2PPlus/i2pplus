@@ -14,7 +14,7 @@ import net.metanotion.util.skiplist.SkipList;
 import net.metanotion.util.skiplist.SkipSpan;
 
 /**
- * SkipList level management for multi-level indexing.
+ * <p>SkipList level management for multi-level indexing.
  *
  * <p>Manages hierarchical structure of SkipList levels
  * to provide efficient search paths through data structure.</p>
@@ -35,27 +35,27 @@ import net.metanotion.util.skiplist.SkipSpan;
  */
 public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<K, V> {
     /**
-     * Written first in a persisted level, so a wrong file is
+     * <p>Written first in a persisted level, so a wrong file is
      * recognised
      */
     private static final long MAGIC = 0x42534c6576656c73L;  // "BSLevels"
-    /** Fixed header length in bytes */
+    /** <p>Fixed header length in bytes */
     static final int HEADER_LEN = 16;
-    /** Page number of this level */
+    /** <p>Page number of this level */
     public final int levelPage;
-    /** Page number of the associated span */
+    /** <p>Page number of the associated span */
     public final int spanPage;
-    /** Reference to the BlockFile */
+    /** <p>Reference to the BlockFile */
     public final BlockFile bf;
-    /** Reference to the BSkipList */
+    /** <p>Reference to the BSkipList */
     private final BSkipList<K, V> bsl;
-    /** Whether this level has been killed */
+    /** <p>Whether this level has been killed */
     private boolean isKilled;
-    /** The level pages, passed from the constructor to {@link #initializeLevels()} */
+    /** <p>The level pages, passed from the constructor to {@link #initializeLevels()} */
     private final int[] lps;
 
     /**
-     * Create a BSkipLevels and load it from disk.
+     * <p>Create a BSkipLevels and load it from disk.
      * Non-recursive initializer initializeLevels() MUST be called on the first
      * BSkipLevel in the skiplist after the constructor, unless it's a new empty
      * level and {@link #init} was previously called.
@@ -103,7 +103,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Non-recursive initializer.
+     * <p>Non-recursive initializer.
      * MUST be called on the first BSkipLevel in the skiplist
      * after the constructor, unless it's a new empty
      * level and init() was previously called.
@@ -127,7 +127,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Non-recursive initializer.
+     * <p>Non-recursive initializer.
      * MUST be called after constructor.
      *
      * @param nextInit out parameter, next levels to initialize
@@ -184,7 +184,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Initialize a new BSkipLevels page on disk.
+     * <p>Initialize a new BSkipLevels page on disk.
      *
      * @param bf the BlockFile that the page is allocated from
      * @param page the page number
@@ -201,7 +201,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Flush this level to disk.
+     * <p>Flush this level to disk.
      */
     @Override
     public void flush() {
@@ -227,7 +227,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Mark this level as killed and free its resources.
+     * <p>Mark this level as killed and free its resources.
      */
     @Override
     public void killInstance() {
@@ -243,7 +243,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Create a new instance of this level type.
+     * <p>Create a new instance of this level type.
      *
      * @param levels the number of levels
      * @param ss the SkipSpan whose page this level is built above
@@ -265,7 +265,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Run an integrity check on this level.
+     * <p>Run an integrity check on this level.
      *
      * @param fix if true, attempt to fix corruption
      * @return true if the levels were modified
@@ -278,7 +278,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Fix the levels.
+     * <p>Fix the levels.
      * Only call from the first level.
      * Primarily to fix nulls in levels caused by previous SkipLevels bug.
      * This should handle dups and loops and out-of-order levels too,
@@ -340,7 +340,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Breadth-first, sortof
+     * <p>Breadth-first, sortof
      * We assume everything is findable from the root level
      * @param l non-null
      * @param lvlSet out parameter, the result
@@ -369,18 +369,18 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Comparator for sorting levels in {@link #blvlfix()}.
+     * <p>Comparator for sorting levels in {@link #blvlfix()}.
      * Sorts in REVERSE order.
      *
      * @param <K> the key type
      * @param <V> the value type
      */
     private static class LevelComparator<K extends Comparable<? super K>, V> implements Comparator<SkipLevels<K, V>>, Serializable {
-        /** Orders the levels by their span counts. */
+        /** <p>Orders the levels by their span counts. */
         private LevelComparator() {}
 
         /**
-         * Compare two SkipLevels.
+         * <p>Compare two SkipLevels.
          *
          * @param l the first level
          * @param r the second level
@@ -401,7 +401,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Run an integrity check on this level with additional parameters.
+     * <p>Run an integrity check on this level with additional parameters.
      *
      * @param fix if true, attempt to fix corruption
      * @param width the current width
@@ -459,7 +459,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     }
 
     /**
-     * Get a string representation of this level.
+     * <p>Get a string representation of this level.
      *
      * @return a string representation
      */

@@ -24,7 +24,7 @@ import org.rrd4j.core.RrdDbPool;
 import org.rrd4j.core.Util;
 
 /**
- * Class which should be used for all calculations based on the data fetched from RRD files. This
+ * <p>Class which should be used for all calculations based on the data fetched from RRD files. This
  * class supports ordinary DEF datasources (defined in RRD files), CDEF datasources (RPN expressions
  * evaluation), SDEF (static datasources - extension of Rrd4j) and PDEF (plottables, see {@link
  * org.rrd4j.data.Plottable Plottable} for more information.
@@ -49,38 +49,38 @@ import org.rrd4j.core.Util;
  */
 public class DataProcessor implements DataHolder {
 
-    /** Pixel count */
+    /** <p>Pixel count */
 
     private int pixelCount = 0;
-    /** Whether the shared database pool is used. */
+    /** <p>Whether the shared database pool is used. */
     private boolean poolUsed = DEFAULT_POOL_USAGE_POLICY;
-    /** The pool databases are opened through. */
+    /** <p>The pool databases are opened through. */
     private RrdDbPool pool = null;
-    /** First time of the data being processed. */
+    /** <p>First time of the data being processed. */
     private long tStart;
-    /** Last time of the data being processed. */
+    /** <p>Last time of the data being processed. */
     private long tEnd;
-    /** Array of timestamps for the data series */
+    /** <p>Array of timestamps for the data series */
     private long[] timestamps;
-    /** Last rrd archive update time */
+    /** <p>Last rrd archive update time */
     private long lastRrdArchiveUpdateTime = 0;
     /**
-     * Time step in seconds between data points; adjusted during processing
+     * <p>Time step in seconds between data points; adjusted during processing
      * to match the archives actually read.
      */
     private long step = 0;
-    /** Resolution of the fetch from each RRD file, in seconds. */
+    /** <p>Resolution of the fetch from each RRD file, in seconds. */
     private long fetchRequestResolution = 1;
-    /** Timezone dates are interpreted in. */
+    /** <p>Timezone dates are interpreted in. */
     private TimeZone tz = TimeZone.getDefault();
 
-    /** Sources by name, in insertion order - a plain HashMap would lose that order. */
+    /** <p>Sources by name, in insertion order - a plain HashMap would lose that order. */
     private final Map<String, Source> sources = new LinkedHashMap<>();
-    /** Sources defined by a DEF graph definition rather than read from a file. */
+    /** <p>Sources defined by a DEF graph definition rather than read from a file. */
     private Def[] defSources;
 
     /**
-     * Creates new DataProcessor object for the given time span. Ending timestamp may be set to
+     * <p>Creates new DataProcessor object for the given time span. Ending timestamp may be set to
      * zero. In that case, the class will try to find the optimal ending timestamp based on the last
      * update time of RRD files processed with the {@link #processData} method.
      *
@@ -97,6 +97,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Creates new DataProcessor object for the given time span. Ending date may be set to null. In
      * that case, the class will try to find optimal ending date based on the last update time of
      * RRD files processed with the {@link #processData} method.
@@ -110,6 +111,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Creates new DataProcessor object for the given time span. Ending date may be set to null. In
      * that case, the class will try to find optimal ending date based on the last update time of
      * RRD files processed with the {@link #processData} method.
@@ -125,7 +127,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Creates new DataProcessor object for the given time duration. The given duration will be
+     * <p>Creates new DataProcessor object for the given time duration. The given duration will be
      * subtracted from current time.
      *
      * @param d duration to subtract.
@@ -137,6 +139,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Returns boolean value representing {@link org.rrd4j.core.RrdDbPool RrdDbPool} usage policy.
      *
      * @return true, if the pool will be used internally to fetch data from RRD files, false
@@ -148,7 +151,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Sets the {@link org.rrd4j.core.RrdDbPool RrdDbPool} usage policy.
+     * <p>Sets the {@link org.rrd4j.core.RrdDbPool RrdDbPool} usage policy.
      *
      * @param poolUsed true, if the pool should be used to fetch data from RRD files, false
      *                 otherwise.
@@ -159,7 +162,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Return the RRD database pool, null when none is configured.
+     * <p>Return the RRD database pool, null when none is configured.
      */
     @Override
     public RrdDbPool getPool() {
@@ -167,7 +170,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Defines the {@link org.rrd4j.core.RrdDbPool RrdDbPool} to use. If not defined, but {{@link
+     * <p>Defines the {@link org.rrd4j.core.RrdDbPool RrdDbPool} to use. If not defined, but {{@link
      * #setPoolUsed(boolean)} set to true, the default {@link RrdDbPool#getInstance} will be used.
      *
      * @param pool an optional pool to use.
@@ -178,6 +181,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Sets the number of pixels (target graph width). This number is used only to calculate pixel
      * coordinates for Rrd4j graphs (methods {@link #getValuesPerPixel(String)} and {@link
      * #getTimestampsPerPixel()}), but has influence neither on datasource values calculated with
@@ -193,6 +197,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Returns the number of pixels (target graph width). See {@link #setPixelCount(int)} for more
      * information.
      *
@@ -203,6 +208,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Once data are fetched, the step value will be used to generate values. If not defined, or set
      * to 0, a optimal step will be calculated.
      *
@@ -214,7 +220,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Returns the time step used for data processing. Initially, this method returns zero. Once
+     * <p>Returns the time step used for data processing. Initially, this method returns zero. Once
      * {@link #processData} is finished, the method will return the time stamp interval.
      *
      * @return Step used for data processing.
@@ -225,6 +231,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Returns desired RRD archive step (resolution) in seconds to be used while fetching data from
      * RRD files. In other words, this value will used as the last parameter of {@link
      * org.rrd4j.core.RrdDb#createFetchRequest(ConsolFun, long, long, long)
@@ -238,6 +245,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Sets desired RRD archive step in seconds to be used internally while fetching data from RRD
      * files. In other words, this value will used as the last parameter of {@link
      * org.rrd4j.core.RrdDb#createFetchRequest(ConsolFun, long, long, long)
@@ -252,7 +260,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Return the time zone timestamps are interpreted in.
+     * <p>Return the time zone timestamps are interpreted in.
      */
     @Override
     public TimeZone getTimeZone() {
@@ -260,7 +268,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Set the time zone timestamps are interpreted in.
+     * <p>Set the time zone timestamps are interpreted in.
      */
     @Override
     public void setTimeZone(TimeZone tz) {
@@ -282,6 +290,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Returns calculated values for a single datasource. Corresponding timestamps can be obtained
      * from the {@link #getTimestamps} method.
      *
@@ -302,7 +311,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Returns all (MIN, MAX, LAST, FIRST, AVERAGE and TOTAL) aggregated values for a single
+     * <p>Returns all (MIN, MAX, LAST, FIRST, AVERAGE and TOTAL) aggregated values for a single
      * datasource.
      *
      * @param sourceName Datasource name
@@ -319,7 +328,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Extract the variable value from an already define Variable datasource (a VDEF)
+     * <p>Extract the variable value from an already define Variable datasource (a VDEF)
      *
      * @param sourceName Datasource name
      * @return A combined time and value extracted calculated from the datasource
@@ -335,7 +344,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Returns single aggregated value for a single datasource.
+     * <p>Returns single aggregated value for a single datasource.
      *
      * @param sourceName Datasource name
      * @param var variable that will generate value
@@ -348,7 +357,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Returns array of datasource names defined in this DataProcessor.
+     * <p>Returns array of datasource names defined in this DataProcessor.
      *
      * @return array of datasource names
      */
@@ -357,7 +366,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Returns an array of all datasource values for all datasources. Each row in this
+     * <p>Returns an array of all datasource values for all datasources. Each row in this
      * two-dimensional array represents an array of calculated values for a single datasource. The
      * order of rows is the same as the order in which datasources were added to this DataProcessor
      * object.
@@ -380,7 +389,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Datasource name @return the matching Source.
+     * <p>Datasource name @return the matching Source.
      * @param sourceName datasource name @return the matching Source
      * @return the datasource registered under that name
      */
@@ -397,7 +406,7 @@ public class DataProcessor implements DataHolder {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * Adds a custom, {@link org.rrd4j.data.Plottable plottable} datasource (<b>PDEF</b>). The
+     * <p>Adds a custom, {@link org.rrd4j.data.Plottable plottable} datasource (<b>PDEF</b>). The
      * datapoints should be made available by a class extending {@link org.rrd4j.data.Plottable
      * Plottable} class.
      *
@@ -411,7 +420,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds a custom, {@link org.rrd4j.data.Plottable plottable} datasource (<b>PDEF</b>). The
+     * <p>Adds a custom, {@link org.rrd4j.data.Plottable plottable} datasource (<b>PDEF</b>). The
      * datapoints should be made available by a class extending {@link org.rrd4j.data.Plottable
      * Plottable} class.
      *
@@ -426,6 +435,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Adds complex source (<b>CDEF</b>). Complex sources are evaluated using the supplied <code>RPN
      * </code> expression. Complex source <code>name</code> can be used:
      *
@@ -454,6 +464,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Adds complex source (<b>CDEF</b>). Complex sources are evaluated using the supplied <code>RPN
      * </code> expression. Complex source <code>name</code> can be used:
      *
@@ -483,6 +494,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Adds static source (<b>SDEF</b>). Static sources are the result of a consolidation function
      * applied to <em>any</em> other source that has been defined previously.
      *
@@ -498,6 +510,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Creates a datasource that performs a percentile calculation on an another named datasource to
      * yield a single value.
      *
@@ -516,6 +529,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Creates a datasource that performs a variable calculation on an another named datasource to
      * yield a single combined timestamp/value.
      *
@@ -534,6 +548,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Creates a datasource that performs a variable calculation on an another named datasource to
      * yield a single combined timestamp/value.
      *
@@ -553,7 +568,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds simple datasource (<b>DEF</b>). Simple source <code>name</code> can be used:
+     * <p>Adds simple datasource (<b>DEF</b>). Simple source <code>name</code> can be used:
      *
      * <ul>
      *   <li>To specify sources for line, area and stack plots.
@@ -572,7 +587,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds simple datasource (<b>DEF</b>). Simple source <code>name</code> can be used:
+     * <p>Adds simple datasource (<b>DEF</b>). Simple source <code>name</code> can be used:
      *
      * <ul>
      *   <li>To specify sources for line, area and stack plots.
@@ -593,7 +608,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds simple datasource (<b>DEF</b>). Simple source <code>name</code> can be used:
+     * <p>Adds simple datasource (<b>DEF</b>). Simple source <code>name</code> can be used:
      *
      * <ul>
      *   <li>To specify sources for line, area and stack plots.
@@ -613,7 +628,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
+     * <p>Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
      *
      * <ul>
      *   <li>To specify sources for line, area and stack plots.
@@ -639,7 +654,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
+     * <p>Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
      *
      * <ul>
      *   <li>To specify sources for line, area and stack plots.
@@ -667,7 +682,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
+     * <p>Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
      *
      * <ul>
      *   <li>To specify sources for line, area and stack plots.
@@ -695,7 +710,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
+     * <p>Adds simple source (<b>DEF</b>). Source <code>name</code> can be used:
      *
      * <ul>
      *   <li>To specify sources for line, area and stack plots.
@@ -719,7 +734,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds DEF datasource with datasource values already available in the FetchData object. This
+     * <p>Adds DEF datasource with datasource values already available in the FetchData object. This
      * method is used internally by Rrd4j and probably has no purpose outside of it.
      *
      * @param name Source name.
@@ -732,7 +747,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds DEF datasource with datasource values already available in the FetchData object. This
+     * <p>Adds DEF datasource with datasource values already available in the FetchData object. This
      * method is used internally by Rrd4j and probably has no purpose outside of it.
      *
      * @param name Source name.
@@ -746,7 +761,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds DEF datasource with datasource values already available in the FetchData object. This
+     * <p>Adds DEF datasource with datasource values already available in the FetchData object. This
      * method is used internally by Rrd4j and probably has no purpose outside of it. The values will
      * be extracted from dsName in fetchData.
      *
@@ -762,7 +777,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Adds DEF datasource with datasource values already available in the FetchData object. This
+     * <p>Adds DEF datasource with datasource values already available in the FetchData object. This
      * method is used internally by Rrd4j and probably has no purpose outside of it. The values will
      * be extracted from dsName in fetchData.
      *
@@ -782,6 +797,7 @@ public class DataProcessor implements DataHolder {
     /////////////////////////////////////////////////////////////////
 
     /**
+     * <p>
      * Method that should be called once all datasources are defined. Data will be fetched from RRD
      * files, RPN expressions will be calculated, etc.
      *
@@ -799,7 +815,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Method used to calculate datasource values which should be presented on the graph based on
+     * <p>Method used to calculate datasource values which should be presented on the graph based on
      * the desired graph width. Each value returned represents a single pixel on the graph.
      * Corresponding timestamp can be found in the array returned from {@link
      * #getTimestampsPerPixel()} method.
@@ -816,7 +832,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Method used to calculate datasource values which should be presented on the graph based on
+     * <p>Method used to calculate datasource values which should be presented on the graph based on
      * the graph width set with a {@link #setPixelCount(int)} method call. Each value returned
      * represents a single pixel on the graph. Corresponding timestamp can be found in the array
      * returned from {@link #getTimestampsPerPixel} method.
@@ -852,7 +868,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Calculates timestamps which correspond to individual pixels on the graph. It also set the
+     * <p>Calculates timestamps which correspond to individual pixels on the graph. It also set the
      * timestampsPerPixel value.
      *
      * @param pixelCount graph width in pixels, retained for later calls
@@ -864,6 +880,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Calculates timestamps which correspond to individual pixels on the graph based on the graph
      * width set with a {@link #setPixelCount(int)} method call.
      *
@@ -879,6 +896,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
+     * <p>
      * Dumps timestamps and values of all datasources in a tabular form. Very useful for debugging.
      *
      * @return Dumped object content.
@@ -903,7 +921,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Returns time when last RRD archive was updated (all RRD files are considered).
+     * <p>Returns time when last RRD archive was updated (all RRD files are considered).
      *
      * @return Last archive update time for all RRD files in this DataProcessor
      */
@@ -912,13 +930,13 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Reads each DEF source's values from the RRD file it names.
+     * <p>Reads each DEF source's values from the RRD file it names.
      */
     private void extractDefs() {
         defSources = sources.values().stream().filter(Def.class::isInstance).toArray(Def[]::new);
     }
     /**
-     * Fetch rrd data
+     * <p>Fetch rrd data
      *
      * @throws IOException if an RRD file cannot be read while fetching its datapoints
      */
@@ -1009,7 +1027,7 @@ public class DataProcessor implements DataHolder {
         }
     }
     /**
-     * Fix zero ending timestamp
+     * <p>Fix zero ending timestamp
      */
 
     private void fixZeroEndingTimestamp() {
@@ -1029,7 +1047,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Choose optimal step.
+     * <p>Choose optimal step.
      * Tricky and ugly. Should be redesigned some time in the future.
      */
     private void chooseOptimalStep() {
@@ -1055,7 +1073,7 @@ public class DataProcessor implements DataHolder {
         }
     }
     /**
-     * Create timestamps
+     * <p>Create timestamps
      */
 
     private void createTimestamps() {
@@ -1072,7 +1090,7 @@ public class DataProcessor implements DataHolder {
         }
     }
     /**
-     * Assign timestamps to sources
+     * <p>Assign timestamps to sources
      */
 
     private void assignTimestampsToSources() {
@@ -1081,7 +1099,7 @@ public class DataProcessor implements DataHolder {
         }
     }
     /**
-     * Normalize rrd values
+     * <p>Normalize rrd values
      */
 
     private void normalizeRrdValues() {
@@ -1093,7 +1111,7 @@ public class DataProcessor implements DataHolder {
         }
     }
     /**
-     * Calculate non rrd sources
+     * <p>Calculate non rrd sources
      */
 
     private void calculateNonRrdSources() {
@@ -1104,7 +1122,7 @@ public class DataProcessor implements DataHolder {
         }
     }
     /**
-     * Right-pad a string with spaces to the requested length.
+     * <p>Right-pad a string with spaces to the requested length.
      *
      * @param s the string to pad
      * @param length the minimum width of the result
@@ -1120,7 +1138,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Ending timestamp.
+     * <p>Ending timestamp.
      * @param time end of the range, in seconds since the epoch
      */
     @Override
@@ -1129,7 +1147,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Ending timestamp.
+     * <p>Ending timestamp.
      * @return end of the range, in seconds since the epoch
      */
     @Override
@@ -1138,7 +1156,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Starting timestamp.
+     * <p>Starting timestamp.
      * @param time start of the range, in seconds since the epoch
      */
     @Override
@@ -1147,7 +1165,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Start of the data time range.
+     * <p>Start of the data time range.
      *
      * @since 3.7
      */
@@ -1157,7 +1175,7 @@ public class DataProcessor implements DataHolder {
     }
 
     /**
-     * Set the time range to process.
+     * <p>Set the time range to process.
      *
      * @since 3.7
      */

@@ -36,14 +36,14 @@ import jdk.javadoc.internal.html.DocType;
 import jdk.javadoc.internal.html.HtmlTag;
 
 /**
- * Class for generating an HTML document for javadoc output.
+ * <p>Class for generating an HTML document for javadoc output.
  */
 public class HtmlDocument {
     private final DocType docType = DocType.HTML5;
     private final Content docContent;
 
     /**
-     * Constructs an HTML document.
+     * <p>Constructs an HTML document.
      *
      * @param html the {@link HtmlTag#HTML HTML} element of the document
      */
@@ -52,7 +52,7 @@ public class HtmlDocument {
     }
 
     /**
-     * Writes the content of this document to the specified file.
+     * <p>Writes the content of this document to the specified file.
      * Newlines are written using the platform line separator.
      *
      * @param docFile the file

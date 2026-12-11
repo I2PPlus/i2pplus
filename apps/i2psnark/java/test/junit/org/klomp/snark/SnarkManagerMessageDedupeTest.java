@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Unit tests for SnarkManager.shouldQueueMessage, the duplicate-suppression
+ * <p>Unit tests for SnarkManager.shouldQueueMessage, the duplicate-suppression
  * decision behind addMessage/addMessageNoEscape. The check and the state
  * update must be atomic and second-scoped: the same text twice in one second
  * is suppressed, the same text in a later second is queued again, and a

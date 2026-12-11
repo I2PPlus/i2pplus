@@ -15,7 +15,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Tests for the startup notice about a wrapper release an update staged but
+ * <p>Tests for the startup notice about a wrapper release an update staged but
  * could not install. Pins the version comparison, the cases where nothing is
  * reported, and reading the staged release out of the staged version.txt.
  *
@@ -24,19 +24,19 @@ import org.junit.rules.TemporaryFolder;
 public class InstallUpdateWrapperNoticeTest {
 
     /**
-     * This test class holds only static checks against the staged wrapper
+     * <p>This test class holds only static checks against the staged wrapper
      * release, so it carries no state of its own.
      */
     public InstallUpdateWrapperNoticeTest() {}
 
     /**
-     * Holds the fake install directories the staged-version tests read from.
+     * <p>Holds the fake install directories the staged-version tests read from.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * Write a staged version.txt the way the updater writes it.
+     * <p>Write a staged version.txt the way the updater writes it.
      *
      * @param name the file name to create under the temporary folder
      * @param contents the exact contents to write
@@ -52,7 +52,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * The same release compares equal in both directions, and a higher field
+     * <p>The same release compares equal in both directions, and a higher field
      * wins from the leftmost difference.
      */
     @Test
@@ -64,7 +64,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * Fields are compared as numbers, not as text, so 3.10 is newer than 3.9 and
+     * <p>Fields are compared as numbers, not as text, so 3.10 is newer than 3.9 and
      * not merely longer.
      */
     @Test
@@ -74,7 +74,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * A field missing on one side is zero, so a two field release equals its
+     * <p>A field missing on one side is zero, so a two field release equals its
      * three field spelling.
      */
     @Test
@@ -85,7 +85,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * A field that is not a plain number compares as zero, which is what makes a
+     * <p>A field that is not a plain number compares as zero, which is what makes a
      * suffixed version such as a dated build read as older than the release it
      * names rather than throwing.
      */
@@ -96,7 +96,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * A staged release equal to, or older than, the running wrapper is not an
+     * <p>A staged release equal to, or older than, the running wrapper is not an
      * update waiting to be installed.
      */
     @Test
@@ -106,7 +106,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * Nothing to report when there is no staged release, and nothing when the
+     * <p>Nothing to report when there is no staged release, and nothing when the
      * router is not running under a wrapper at all, as under runplain.sh.
      */
     @Test
@@ -117,7 +117,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * The notice names the script for this platform and both versions, so the
+     * <p>The notice names the script for this platform and both versions, so the
      * reader sees what is installed and what to run without opening a shell.
      */
     @Test
@@ -130,7 +130,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * An update extracts its files without the exec bit, so the unix notice has
+     * <p>An update extracts its files without the exec bit, so the unix notice has
      * to name an interpreter rather than a path the reader cannot run.
      */
     @Test
@@ -144,7 +144,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * The staged version.txt is read as the properties file the updater writes.
+     * <p>The staged version.txt is read as the properties file the updater writes.
      * @throws Exception on a temporary folder or a failed write
      */
     @Test
@@ -154,7 +154,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * Surrounding blanks in the file do not become part of the version, since
+     * <p>Surrounding blanks in the file do not become part of the version, since
      * the comparison parses the field.
      * @throws Exception on a temporary folder or a failed write
      */
@@ -165,7 +165,7 @@ public class InstallUpdateWrapperNoticeTest {
     }
 
     /**
-     * No staged directory, and a staged file that names no wrapper release, both
+     * <p>No staged directory, and a staged file that names no wrapper release, both
      * report nothing rather than an empty version.
      * @throws Exception on a temporary folder or a failed write
      */

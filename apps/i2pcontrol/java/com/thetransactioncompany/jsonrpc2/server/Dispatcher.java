@@ -7,7 +7,7 @@ import com.thetransactioncompany.jsonrpc2.JSONRPC2Response;
 import java.util.Hashtable;
 
 /**
- * Dispatcher for JSON-RPC 2.0 requests and notifications. This class is
+ * <p>Dispatcher for JSON-RPC 2.0 requests and notifications. This class is
  * tread-safe.
  *
  * <p>Use the {@code register()} methods to add a request or notification
@@ -38,23 +38,23 @@ import java.util.Hashtable;
 public class Dispatcher implements RequestHandler, NotificationHandler {
 
     /**
-     * Hashtable of request name / handler pairs.
+     * <p>Hashtable of request name / handler pairs.
      */
     private final Hashtable<String,RequestHandler> requestHandlers;
 
     /**
-     * Hashtable of notification name / handler pairs.
+     * <p>Hashtable of notification name / handler pairs.
      */
     private final Hashtable<String,NotificationHandler> notificationHandlers;
 
     /**
-     * Controls reporting of request processing time by appending a
+     * <p>Controls reporting of request processing time by appending a
      * non-standard "xProcTime" attribute to the JSON-RPC 2.0 response.
      */
     private boolean reportProcTime = false;
 
     /**
-     * Creates a new dispatcher with no registered handlers.
+     * <p>Creates a new dispatcher with no registered handlers.
      */
     public Dispatcher() {
         requestHandlers = new Hashtable<>();
@@ -62,7 +62,7 @@ public class Dispatcher implements RequestHandler, NotificationHandler {
     }
 
     /**
-     * Registers a new JSON-RPC 2.0 request handler.
+     * <p>Registers a new JSON-RPC 2.0 request handler.
      *
      * @param handler The request handler to register. Must not be {@code null}.
      *
@@ -79,7 +79,7 @@ public class Dispatcher implements RequestHandler, NotificationHandler {
     }
 
     /**
-     * Registers a new JSON-RPC 2.0 notification handler.
+     * <p>Registers a new JSON-RPC 2.0 notification handler.
      *
      * @param handler The notification handler to register. Must not be {@code null}.
      *
@@ -108,7 +108,7 @@ public class Dispatcher implements RequestHandler, NotificationHandler {
     }
 
     /**
-     * Gets the handler for the specified JSON-RPC 2.0 request name.
+     * <p>Gets the handler for the specified JSON-RPC 2.0 request name.
      *
      * @param requestName The request name to lookup.
      *
@@ -119,7 +119,7 @@ public class Dispatcher implements RequestHandler, NotificationHandler {
     }
 
     /**
-     * Gets the handler for the specified JSON-RPC 2.0 notification name.
+     * <p>Gets the handler for the specified JSON-RPC 2.0 notification name.
      *
      * @param notificationName The notification name to lookup.
      *
@@ -173,7 +173,7 @@ public class Dispatcher implements RequestHandler, NotificationHandler {
     }
 
     /**
-     * Controls reporting of request processing time by appending a
+     * <p>Controls reporting of request processing time by appending a
      * non-standard "xProcTime" attribute to the JSON-RPC 2.0 response.
      * Reporting is disabled by default.
      *
@@ -183,7 +183,7 @@ public class Dispatcher implements RequestHandler, NotificationHandler {
     public void reportProcTime(final boolean enable) {reportProcTime = enable;}
 
     /**
-     * Returns {@code true} if reporting of request processing time is
+     * <p>Returns {@code true} if reporting of request processing time is
      * enabled. See the {@link #reportProcTime} description for more
      * information.
      *

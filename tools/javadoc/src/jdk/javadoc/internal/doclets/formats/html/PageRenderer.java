@@ -32,7 +32,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.DocFileIOException;
 import jdk.javadoc.internal.doclets.toolkit.util.DocPath;
 
 /**
- * Writes finished pages to disk, on several threads when the machine has cores to
+ * <p>Writes finished pages to disk, on several threads when the machine has cores to
  * spare for them.
  *
  * <p>Only the writing is handed over, never the building. Building a page is what
@@ -60,14 +60,14 @@ import jdk.javadoc.internal.doclets.toolkit.util.DocPath;
 class PageRenderer {
 
     /**
-     * Sets how many pages are written at once. {@code 0} and {@code 1} both keep
+     * <p>Sets how many pages are written at once. {@code 0} and {@code 1} both keep
      * every write on the thread that built the page, which is how the single-threaded
      * shape of the doclet is reproduced for comparison.
      */
     private static final String THREADS_PROPERTY = "jdk.javadoc.doclet.renderThreads";
 
     /**
-     * The default number of writing threads. It is deliberately below the core
+     * <p>The default number of writing threads. It is deliberately below the core
      * count: page building stays on one thread and needs cores of its own. Measured
      * on the I2P+ documentation set (private members and embedded source, so the
      * heaviest shape), eight threads recover most of the available time, sixteen is
@@ -76,35 +76,35 @@ class PageRenderer {
     private static final int DEFAULT_THREADS = 16;
 
     /**
-     * How many pages may wait for a writing thread before the thread that built one
+     * <p>How many pages may wait for a writing thread before the thread that built one
      * writes it. Each waiting page holds its complete content tree in memory.
      */
     private static final int QUEUE_CAPACITY = 64;
 
-    /** The configuration whose output directory the pages are written under. */
+    /** <p>The configuration whose output directory the pages are written under. */
     private final HtmlConfiguration configuration;
 
     /**
-     * The threads doing the writing, or null when pages are written by the thread
+     * <p>The threads doing the writing, or null when pages are written by the thread
      * that built them.
      */
     private final ThreadPoolExecutor pool;
 
     /**
-     * Every page handed to the pool, in the order it was handed. Touched only by the
+     * <p>Every page handed to the pool, in the order it was handed. Touched only by the
      * thread that submits, which is also the thread that waits, so it needs no lock;
      * a task that runs inline because the queue was full still completes its future.
      */
     private final List<Future<?>> pending = new ArrayList<>();
 
     /**
-     * The first write that failed. A worker has no caller to throw at, so failures
+     * <p>The first write that failed. A worker has no caller to throw at, so failures
      * are collected and reported by {@link #drain()} once the run is otherwise done.
      */
     private DocFileIOException failure;
 
     /**
-     * Creates the renderer for one documentation run.
+     * <p>Creates the renderer for one documentation run.
      *
      * @param configuration the configuration holding the output directory
      */
@@ -119,7 +119,7 @@ class PageRenderer {
     }
 
     /**
-     * Hands a finished page to be written, or writes it here when there is no pool.
+     * <p>Hands a finished page to be written, or writes it here when there is no pool.
      *
      * @param path the file to write, relative to the output directory
      * @param document the page, ready to render
@@ -140,7 +140,7 @@ class PageRenderer {
     }
 
     /**
-     * Writes one page and records the first failure rather than throwing it.
+     * <p>Writes one page and records the first failure rather than throwing it.
      *
      * @param file the file to write
      * @param document the page, ready to render
@@ -158,7 +158,7 @@ class PageRenderer {
     }
 
     /**
-     * Waits for every page handed over and then reports the first write that failed.
+     * <p>Waits for every page handed over and then reports the first write that failed.
      * Call this once the doclet has handed over its last page: nothing after it may
      * read the output directory.
      *

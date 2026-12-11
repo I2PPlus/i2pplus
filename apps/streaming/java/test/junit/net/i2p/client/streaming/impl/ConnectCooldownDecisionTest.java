@@ -6,7 +6,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests the per-destination connect cooldown decisions: how long a destination
+ * <p>Tests the per-destination connect cooldown decisions: how long a destination
  * is held out of connect once it has failed, how the strike count that drives
  * that window grows, and when a failure record is old enough to forget.
  *
@@ -32,15 +32,15 @@ import org.junit.Test;
  */
 public class ConnectCooldownDecisionTest {
 
-    /** Tuner-default base cooldown, the window a first failure arms. */
+    /** <p>Tuner-default base cooldown, the window a first failure arms. */
     private static final long BASE = 5 * 1000L;
-    /** Tuner-default ceiling for the escalating window. */
+    /** <p>Tuner-default ceiling for the escalating window. */
     private static final long MAX = 5 * 60 * 1000L;
-    /** Tuner-default cooldown length past which a connect is refused, not waited. */
+    /** <p>Tuner-default cooldown length past which a connect is refused, not waited. */
     private static final long REFUSE_AFTER = 30 * 1000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the configured base and
      * ceiling the pure decisions are called with.
      *
@@ -50,13 +50,13 @@ public class ConnectCooldownDecisionTest {
 
     // ---- destCooldownMs ----
 
-    /** The first failure keeps the base window - one lost connect is not a dead peer. */
+    /** <p>The first failure keeps the base window - one lost connect is not a dead peer. */
     @Test
     public void testFirstFailureUsesBase() {
         assertEquals(BASE, ConnectionManager.destCooldownMs(1, BASE, MAX));
     }
 
-    /** Each further failure doubles the window, up to the ceiling. */
+    /** <p>Each further failure doubles the window, up to the ceiling. */
     @Test
     public void testWindowDoublesPerFailure() {
         assertEquals(10 * 1000L, ConnectionManager.destCooldownMs(2, BASE, MAX));
@@ -66,7 +66,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(160 * 1000L, ConnectionManager.destCooldownMs(6, BASE, MAX));
     }
 
-    /** The escalation stops at the ceiling and never overshoots or wraps past it. */
+    /** <p>The escalation stops at the ceiling and never overshoots or wraps past it. */
     @Test
     public void testCeilingCapsTheEscalation() {
         assertEquals(MAX, ConnectionManager.destCooldownMs(7, BASE, MAX));
@@ -75,7 +75,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(MAX, ConnectionManager.destCooldownMs(Integer.MAX_VALUE, BASE, MAX));
     }
 
-    /** A ceiling below the base is not a way to shrink the window - the base wins. */
+    /** <p>A ceiling below the base is not a way to shrink the window - the base wins. */
     @Test
     public void testCeilingBelowBaseUsesBase() {
         assertEquals(BASE, ConnectionManager.destCooldownMs(1, BASE, 1000L));
@@ -83,7 +83,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(BASE, ConnectionManager.destCooldownMs(9, BASE, 0L));
     }
 
-    /** A non-positive base disables the cooldown at any strike count. */
+    /** <p>A non-positive base disables the cooldown at any strike count. */
     @Test
     public void testNonPositiveBaseDisables() {
         assertEquals(0, ConnectionManager.destCooldownMs(1, 0, MAX));
@@ -91,7 +91,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(0, ConnectionManager.destCooldownMs(12, -1, MAX));
     }
 
-    /** No failures recorded is the base window, and a bogus count cannot crash or go negative. */
+    /** <p>No failures recorded is the base window, and a bogus count cannot crash or go negative. */
     @Test
     public void testZeroAndNegativeStrikes() {
         assertEquals(BASE, ConnectionManager.destCooldownMs(0, BASE, MAX));
@@ -99,7 +99,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * Doubling a long window cannot overflow into a negative cooldown, which would
+     * <p>Doubling a long window cannot overflow into a negative cooldown, which would
      * make the caller skip the wait for a peer that has failed 60+ times.
      */
     @Test
@@ -113,10 +113,10 @@ public class ConnectCooldownDecisionTest {
 
     // ---- recordFailure ----
 
-    /** Spacing disabled: every failure counts as its own event. */
+    /** <p>Spacing disabled: every failure counts as its own event. */
     private static final long ANY_SPACING = 0;
 
-    /** The first failure against a destination is one strike. */
+    /** <p>The first failure against a destination is one strike. */
     @Test
     public void testFirstFailureIsOneStrike() {
         long[] rec = ConnectionManager.recordFailure(null, 1000L, false, ANY_SPACING);
@@ -125,7 +125,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(0, rec[2]);
     }
 
-    /** A second failure keeps the new timestamp and grows the strike count. */
+    /** <p>A second failure keeps the new timestamp and grows the strike count. */
     @Test
     public void testStrikesGrow() {
         long[] first = ConnectionManager.recordFailure(null, 1000L, false, ANY_SPACING);
@@ -137,7 +137,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The prior record is never written in place: a reader that grabbed it before
+     * <p>The prior record is never written in place: a reader that grabbed it before
      * the update must still see a consistent record.
      */
     @Test
@@ -149,7 +149,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(0, first[2]);
     }
 
-    /** A corrupt or hand-seeded record with no strikes still escalates from one. */
+    /** <p>A corrupt or hand-seeded record with no strikes still escalates from one. */
     @Test
     public void testNonPositivePriorStrikesCountsAsOne() {
         assertEquals(2, ConnectionManager.recordFailure(new long[] {1000L, 0, 0}, 2000L, false,
@@ -158,7 +158,7 @@ public class ConnectCooldownDecisionTest {
                                                         ANY_SPACING)[1]);
     }
 
-    /** A path death is marked as one, so a later connect success cannot erase it. */
+    /** <p>A path death is marked as one, so a later connect success cannot erase it. */
     @Test
     public void testPathDeathIsMarked() {
         assertEquals(1, ConnectionManager.recordFailure(null, 1000L, true, ANY_SPACING)[2]);
@@ -169,7 +169,7 @@ public class ConnectCooldownDecisionTest {
     // ---- one burst is one failure ----
 
     /**
-     * Failures closer together than the spacing are one event, not several
+     * <p>Failures closer together than the spacing are one event, not several
      * strikes, so the doubling escalation cannot be driven by a single local
      * stall.
      *
@@ -195,7 +195,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The timestamp still follows every failure, coalesced or not, so the
+     * <p>The timestamp still follows every failure, coalesced or not, so the
      * cooldown window is always measured from the most recent one and a
      * destination that keeps failing cannot be released early.
      */
@@ -208,7 +208,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * Once the spacing passes, the next failure is a separate event and
+     * <p>Once the spacing passes, the next failure is a separate event and
      * escalates as before, so a destination that genuinely fails over and over
      * is still pushed back further each time.
      */
@@ -223,7 +223,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A failure exactly at the spacing boundary is a separate event; one
+     * <p>A failure exactly at the spacing boundary is a separate event; one
      * millisecond short of it is part of the same burst; and a disabled spacing
      * counts every failure on its own.
      */
@@ -235,7 +235,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(2, ConnectionManager.recordFailure(rec, 1L, false, ANY_SPACING)[1]);
     }
 
-    /** The mark follows the newest failure, not the oldest. */
+    /** <p>The mark follows the newest failure, not the oldest. */
     @Test
     public void testMarkFollowsNewestFailure() {
         long[] path = ConnectionManager.recordFailure(null, 1000L, true, ANY_SPACING);
@@ -244,20 +244,20 @@ public class ConnectCooldownDecisionTest {
 
     // ---- forgetsOnConnectSuccess ----
 
-    /** No record at all has nothing to forget. */
+    /** <p>No record at all has nothing to forget. */
     @Test
     public void testNoRecordIsNotForgettable() {
         assertFalse(ConnectionManager.forgetsOnConnectSuccess(null));
     }
 
-    /** A connect that failed is forgotten once a connect succeeds. */
+    /** <p>A connect that failed is forgotten once a connect succeeds. */
     @Test
     public void testConnectFailureIsForgottenOnSuccess() {
         assertTrue(ConnectionManager.forgetsOnConnectSuccess(new long[] {1000L, 3, 0}));
     }
 
     /**
-     * A stream that died after establishing is not forgotten: the connect before
+     * <p>A stream that died after establishing is not forgotten: the connect before
      * the death succeeded too, so clearing on the next success puts the
      * destination back at the base window forever and the escalation never lands.
      */
@@ -267,7 +267,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The measured cycle: establish, stall 90s, die, reconnect ~16s later, six
+     * <p>The measured cycle: establish, stall 90s, die, reconnect ~16s later, six
      * times in thirteen minutes. A success cannot forget a path death, so the
      * window escalates across the whole cycle instead of resetting to the base
      * on every reconnect.
@@ -290,7 +290,7 @@ public class ConnectCooldownDecisionTest {
     // ---- failureRecordExpired ----
 
     /**
-     * A record is kept for the whole ceiling, not the base window: pruning on the
+     * <p>A record is kept for the whole ceiling, not the base window: pruning on the
      * base would drop a destination whose escalated cooldown has outgrown it while
      * that cooldown is still in force, letting the peer the escalation was for
      * connect immediately.
@@ -301,14 +301,14 @@ public class ConnectCooldownDecisionTest {
         assertTrue(ConnectionManager.failureRecordExpired(1000L, 1001L + MAX, MAX));
     }
 
-    /** A fresh record is never expired, and a clock that went backwards keeps it. */
+    /** <p>A fresh record is never expired, and a clock that went backwards keeps it. */
     @Test
     public void testFreshRecordKept() {
         assertFalse(ConnectionManager.failureRecordExpired(1000L, 1000L, MAX));
         assertFalse(ConnectionManager.failureRecordExpired(5000L, 1000L, MAX));
     }
 
-    /** A zero ceiling prunes anything but a record from this instant. */
+    /** <p>A zero ceiling prunes anything but a record from this instant. */
     @Test
     public void testZeroCeilingPrunesAtOnce() {
         assertFalse(ConnectionManager.failureRecordExpired(1000L, 1000L, 0L));
@@ -318,7 +318,7 @@ public class ConnectCooldownDecisionTest {
     // ---- forgetsOnCooldownLapse ----
 
     /**
-     * A window that has run out is not a record that has outlived its use: the
+     * <p>A window that has run out is not a record that has outlived its use: the
      * record is 40s old, its window was 30s, and the ceiling it can still escalate
      * to is 5 minutes, so the next failure has to find the strikes already on it.
      */
@@ -329,7 +329,7 @@ public class ConnectCooldownDecisionTest {
         assertFalse(ConnectionManager.forgetsOnCooldownLapse(record, now, MAX));
     }
 
-    /** Older than any window it could arm, the record is spent and goes. */
+    /** <p>Older than any window it could arm, the record is spent and goes. */
     @Test
     public void testARecordPastTheCeilingIsForgotten() {
         long now = 1_700_000_000_000L;
@@ -337,14 +337,14 @@ public class ConnectCooldownDecisionTest {
                                                             now, MAX));
     }
 
-    /** No record, nothing to forget - the predicate never invents a removal. */
+    /** <p>No record, nothing to forget - the predicate never invents a removal. */
     @Test
     public void testNoRecordIsNothingToForget() {
         assertFalse(ConnectionManager.forgetsOnCooldownLapse(null, 1_700_000_000_000L, MAX));
     }
 
     /**
-     * The measured dead-peer cadence, and the defect the reset caused: one
+     * <p>The measured dead-peer cadence, and the defect the reset caused: one
      * destination dialed by three threads, 42 connects in 63 minutes, each
      * handshake 48s, each dial starting about a minute after the previous failure
      * - always past the 5s-to-30s window. Every arrival found the record, retired
@@ -374,7 +374,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * What the surviving record buys: the concurrent dialers. Measured, 75 of 255
+     * <p>What the surviving record buys: the concurrent dialers. Measured, 75 of 255
      * failed connects landed within 20s of the previous failure to the same
      * destination - threads parked by the window, all sending the moment it lapsed,
      * each paying a fresh handshake, SYNs and an outbound tunnel. With the record
@@ -396,7 +396,7 @@ public class ConnectCooldownDecisionTest {
     // ---- refuseCooldown ----
 
     /**
-     * A short cooldown is still sat out: the application expects connect() to
+     * <p>A short cooldown is still sat out: the application expects connect() to
      * block, and a peer that lost one connect should be retried as soon as its
      * own window ends.
      */
@@ -408,7 +408,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The threshold itself is waited: exactly thirty seconds left is the last
+     * <p>The threshold itself is waited: exactly thirty seconds left is the last
      * window a caller still sits through, and one ms past it is refused.
      */
     @Test
@@ -419,7 +419,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A non-positive threshold turns the refusal off entirely and restores the
+     * <p>A non-positive threshold turns the refusal off entirely and restores the
      * old behaviour of waiting out even a full ceiling-length window - the kill
      * switch for an operator who wants every connect to block.
      */
@@ -431,7 +431,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The two decisions composed, which is what the change actually turns on:
+     * <p>The two decisions composed, which is what the change actually turns on:
      * with the Tuner defaults, the first three failures are still waited out and
      * the fourth - a 40s window - is refused. That is where the measured burst
      * of concurrent dialers stops costing SYNs and outbound tunnels.
@@ -451,7 +451,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The measured shape: one destination at its fourth consecutive failure, a
+     * <p>The measured shape: one destination at its fourth consecutive failure, a
      * 40s window, with threads dialing it throughout. Pre-change every one of
      * them waited the window out and then sent - three SYNs and a fresh outbound
      * tunnel each, which is how 371 of 539 failures landed within a minute of
@@ -476,7 +476,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The attempt that arrives when the window has lapsed runs: one real probe
+     * <p>The attempt that arrives when the window has lapsed runs: one real probe
      * goes out per window, which is the whole point of refusing the ones inside it.
      */
     @Test
@@ -488,7 +488,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A clock that moved backwards leaves a negative elapsed: the record counts
+     * <p>A clock that moved backwards leaves a negative elapsed: the record counts
      * as spent rather than armed, so an adjustment cannot hold a reachable peer
      * out of connect for a full window.
      */
@@ -501,7 +501,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A refused connect is not a peer failure: the attempt never reached the
+     * <p>A refused connect is not a peer failure: the attempt never reached the
      * network, so it must not be counted as another strike. The error string it
      * carries is how the caller tells the two apart, and it must not collide
      * with anything a peer caused.
@@ -517,7 +517,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The refusal wording is a contract, not prose: I2PTunnelClientBase matches
+     * <p>The refusal wording is a contract, not prose: I2PTunnelClientBase matches
      * this exact string to tell a refusal from a path failure, because
      * ConnectionManager is package-private and cannot be referenced from there.
      * Pinned here so a reword has to be changed on both sides in the same commit.
@@ -530,7 +530,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A refusal has to say how long it lasts. Measured on a live router on
+     * <p>A refusal has to say how long it lasts. Measured on a live router on
      * 2026-11-24, a proxy connect slept its fixed 1s, 2s, 4s, 8s, 16s and 32s
      * ladder — 63s — against a 39s window, and reached its deadline without ever
      * attempting again after the window lapsed.
@@ -546,7 +546,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The window survives the round trip, including the values a duration
+     * <p>The window survives the round trip, including the values a duration
      * formatter would have rendered as minutes.
      */
     @Test
@@ -560,7 +560,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * Only our own refusal reports a window. A refusal written before this
+     * <p>Only our own refusal reports a window. A refusal written before this
      * carried one, and anything that merely resembles the wording, reads as no
      * window at all rather than as a wait the caller should take.
      */
@@ -582,7 +582,7 @@ public class ConnectCooldownDecisionTest {
     // ---- cooldownGate ----
 
     /**
-     * Consults the gate with the class's configured base, ceiling and refuse
+     * <p>Consults the gate with the class's configured base, ceiling and refuse
      * threshold, so each case below reads as the record and the moment the
      * attempt arrives, not as five arguments.
      *
@@ -595,7 +595,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A destination with no failure record, and a cooldown switched off, runs the
+     * <p>A destination with no failure record, and a cooldown switched off, runs the
      * connect at once: nothing refused, nothing held, nothing left to report.
      */
     @Test
@@ -616,7 +616,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The first failure holds the caller for the rest of the base window and does
+     * <p>The first failure holds the caller for the rest of the base window and does
      * not refuse it - one lost connect is a retry, not a dead destination.
      */
     @Test
@@ -630,7 +630,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The refusals a live router actually wrote, reproduced from the record that
+     * <p>The refusals a live router actually wrote, reproduced from the record that
      * armed them: "Cooldown left: 39s * Consecutive failures: 4" and
      * "Cooldown left: 148s * Consecutive failures: 6". Both must come back as a
      * refusal carrying the same window and the same strike count, because those
@@ -654,7 +654,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The escalation a connect-phase failure buys stops one doubling past the
+     * <p>The escalation a connect-phase failure buys stops one doubling past the
      * point where the gate stops waiting and refuses. Capping it at the threshold
      * itself made the refusal unreachable: the window could never hold more than
      * the threshold, and a refusal needs strictly more than it, so a connect
@@ -693,7 +693,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * Capping the escalation does not disarm the gate for a caller that stated no
+     * <p>Capping the escalation does not disarm the gate for a caller that stated no
      * window: a 60s cooldown left is refused outright, which is what makes the
      * escalation cost anything instead of just parking every thread dialing the
      * peer until the window lapses. A caller that did state a window is held, not
@@ -712,7 +712,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(20 * 1000L - 1000, held.waitMs);
     }
 
-    /** The ceiling is a cap, never a floor, and switching refusal off leaves it alone. */
+    /** <p>The ceiling is a cap, never a floor, and switching refusal off leaves it alone. */
     @Test
     public void testCeilingFollowsTheRecordAndTheRefuseThreshold() {
         long now = 1_700_000_000_000L;
@@ -735,7 +735,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * Once the window has run out the connect goes through - the gate must not
+     * <p>Once the window has run out the connect goes through - the gate must not
      * hold a destination past the window its failures bought, and it must not
      * refuse an attempt that is already allowed to run.
      */
@@ -751,7 +751,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A clock that stepped backwards leaves a negative elapsed: the record counts
+     * <p>A clock that stepped backwards leaves a negative elapsed: the record counts
      * as spent, so the connect runs instead of sitting out a window the clock
      * invented.
      */
@@ -765,7 +765,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * Switching the refuse threshold off restores the old behaviour in full: even
+     * <p>Switching the refuse threshold off restores the old behaviour in full: even
      * a window escalated to the ceiling is waited out rather than refused.
      */
     @Test
@@ -782,7 +782,7 @@ public class ConnectCooldownDecisionTest {
     // ---- cooldownGate, caller budget ----
 
     /**
-     * Consults the gate with a caller window, so the budget cases read as the
+     * <p>Consults the gate with a caller window, so the budget cases read as the
      * record, the moment and the time the caller has left.
      *
      * @param record the destination's failure record, or null when it has never failed
@@ -797,7 +797,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A cooldown longer than the time the caller has left is held down to half that
+     * <p>A cooldown longer than the time the caller has left is held down to half that
      * window, not refused and not waited out in full. The wait is not part of the
      * connect timeout the caller asked for, so parking there spends time that was
      * never offered - a live router reported failed connects averaging 49,894ms
@@ -820,7 +820,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A caller whose window is already spent is refused: there is no time in which
+     * <p>A caller whose window is already spent is refused: there is no time in which
      * a handshake could run, so queueing the SYN would buy the 49,894ms leg again
      * while serving nothing. One millisecond left is not spent time, and the
      * attempt still runs - with no hold, since half a millisecond buys nothing.
@@ -839,7 +839,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A caller with twice the cooldown left or more keeps the old behaviour: it
+     * <p>A caller with twice the cooldown left or more keeps the old behaviour: it
      * waits the window out and connects, because for it the wait is affordable.
      * A negative budget means the caller set no window and stays unbounded.
      */
@@ -857,7 +857,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The regression this replaces: a browser leg with 8.4s of connect window
+     * <p>The regression this replaces: a browser leg with 8.4s of connect window
      * against a destination whose connect-phase record had reached 7 strikes -
      * 60s armed, 59s left. The old gate refused it in 0 ms ("Cooldown left: 60s"),
      * the page's retry ladder burned 35 attempts in seconds, and a 4MB transfer
@@ -878,7 +878,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The whole cycle end to end: failures arriving a few seconds apart, each one
+     * <p>The whole cycle end to end: failures arriving a few seconds apart, each one
      * recorded through recordFailure() and each later attempt consulted through
      * the gate. This is the sequence the counting defect hid - the refusals were
      * happening and the stat that reports them stayed empty.
@@ -920,7 +920,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The refusal line names the destination, how much of its window is left,
+     * <p>The refusal line names the destination, how much of its window is left,
      * and how many failures put it there - and the duration comes from the house
      * formatter, so a 40s window reads as 40s and not as 40000ms.
      */
@@ -940,7 +940,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A ceiling-length window renders in minutes, the same way every other
+     * <p>A ceiling-length window renders in minutes, the same way every other
      * duration in the log does.
      */
     @Test
@@ -951,7 +951,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The refusal line is one line an operator can read at a glance, so it stays
+     * <p>The refusal line is one line an operator can read at a glance, so it stays
      * inside the house length limit for an emitted log line.
      */
     @Test
@@ -961,7 +961,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A pooled connect, or one the caller has marked as a leg of a
+     * <p>A pooled connect, or one the caller has marked as a leg of a
      * tunnel-failover walk, never reaches the cooldown gate.
      * <p>The walk reaches one destination over several of our outbound tunnels,
      * and the strike that would refuse its second leg was earned by its first leg
@@ -978,7 +978,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The ordinary caller still gets the gate. Exempting the walk must not switch
+     * <p>The ordinary caller still gets the gate. Exempting the walk must not switch
      * the cooldown off for everyone: 371 of 539 failed connects in one measured
      * window landed within a minute of the previous failure to the same
      * destination, and the gate is what stops those from dialling at once.
@@ -989,7 +989,7 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The 32-byte hash whose first byte is given, the rest zero, for the
+     * <p>The 32-byte hash whose first byte is given, the rest zero, for the
      * destination form the refusal line prints.
      *
      * @param first the first byte of the hash

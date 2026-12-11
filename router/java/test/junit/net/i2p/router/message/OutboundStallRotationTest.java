@@ -16,7 +16,7 @@ import net.i2p.router.TunnelInfo;
 import org.junit.Test;
 
 /**
- * Outbound tunnel rotation for a source-destination pair whose cached tunnel
+ * <p>Outbound tunnel rotation for a source-destination pair whose cached tunnel
  * was set aside because the stream to that destination stalled.
  * <p>
  * Pins the contract of
@@ -32,13 +32,13 @@ import org.junit.Test;
 public class OutboundStallRotationTest {
 
     /**
-     * Builds the tunnels and the drawer per case; the class itself holds no state.
+     * <p>Builds the tunnels and the drawer per case; the class itself holds no state.
      */
     public OutboundStallRotationTest() {
     }
 
     /**
-     * A pool that offers nothing but the stalled tunnel keeps it. Rotating onto
+     * <p>A pool that offers nothing but the stalled tunnel keeps it. Rotating onto
      * nothing would drop the send, and a stalled tunnel is a slow path, not a
      * veto.
      */
@@ -51,7 +51,7 @@ public class OutboundStallRotationTest {
     }
 
     /**
-     * With one alternative in the pool, the stalled tunnel is never returned -
+     * <p>With one alternative in the pool, the stalled tunnel is never returned -
      * not for any of the seeds tried. A single draw would return it one time in
      * two for a two-tunnel pool, which is the failure this guards.
      */
@@ -68,7 +68,7 @@ public class OutboundStallRotationTest {
     }
 
     /**
-     * A pool with no tunnels at all returns the stalled tunnel, and the drawing
+     * <p>A pool with no tunnels at all returns the stalled tunnel, and the drawing
      * stops at the first null rather than spinning on an empty pool.
      */
     @Test
@@ -81,7 +81,7 @@ public class OutboundStallRotationTest {
     }
 
     /**
-     * The number of draws is bounded whatever the pool hands back, so a stalled
+     * <p>The number of draws is bounded whatever the pool hands back, so a stalled
      * pair on a hot send path cannot pay an unbounded selection cost.
      */
     @Test
@@ -93,23 +93,23 @@ public class OutboundStallRotationTest {
     }
 
     /**
-     * Hands out a fixed sequence of pool tunnels, counting every draw so the
+     * <p>Hands out a fixed sequence of pool tunnels, counting every draw so the
      * bounded-draw and stop-at-null rules are measurable. A cycling drawer never
      * runs dry, which is what shows the draw loop is bounded by its own count
      * rather than by the pool giving up.
      */
     private static class Drawer implements Supplier<TunnelInfo> {
 
-        /** The tunnels this fake pool returns, in order. */
+        /** <p>The tunnels this fake pool returns, in order. */
         private final List<TunnelInfo> _tunnels;
 
-        /** Whether the sequence repeats forever instead of running dry. */
+        /** <p>Whether the sequence repeats forever instead of running dry. */
         private final boolean _forever;
 
-        /** How far into {@link #_tunnels} this drawer has got. */
+        /** <p>How far into {@link #_tunnels} this drawer has got. */
         private int _index;
 
-        /** Draws taken, including the ones that returned null. */
+        /** <p>Draws taken, including the ones that returned null. */
         private int _calls;
 
         /**

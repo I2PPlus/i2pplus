@@ -12,7 +12,7 @@ package net.i2p.data.i2cp;
 import net.i2p.data.DataFormatException;
 
 /**
- * Test harness for loading / storing MessageStatusMessage objects.
+ * <p>Test harness for loading / storing MessageStatusMessage objects.
  *
  */
 public class MessageStatusMessageTest extends I2CPTstBase {

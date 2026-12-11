@@ -17,66 +17,66 @@ import net.i2p.data.PrivateKey;
 import net.i2p.data.SigningPrivateKey;
 
 /**
- * Wrap up the keys given to the router when a destination connects to it.
+ * <p>Wrap up the keys given to the router when a destination connects to it.
  * Used by {@link KeyManager}, ClientMessageEventListener, GarlicMessageReceiver.
  */
 public class LeaseSetKeys {
-    /** Key that revokes the lease set. */
+    /** <p>Key that revokes the lease set. */
     private final SigningPrivateKey _revocationKey;
-    /** The ElGamal decryption key. */
+    /** <p>The ElGamal decryption key. */
     private final PrivateKey _decryptionKey;
-    /** The ECIES decryption key. */
+    /** <p>The ECIES decryption key. */
     private final PrivateKey _decryptionKeyEC;
-    /** The post-quantum decryption key. */
+    /** <p>The post-quantum decryption key. */
     private final PrivateKey _decryptionKeyPQ;
 
     /**
-     * Unmodifiable, ElGamal only.
+     * <p>Unmodifiable, ElGamal only.
      *
      * @since 0.9.44
      */
     public static final Set<EncType> SET_ELG = Collections.unmodifiableSet(EnumSet.of(EncType.ELGAMAL_2048));
     /**
-     * Unmodifiable, ECIES-X25519 only.
+     * <p>Unmodifiable, ECIES-X25519 only.
      */
     public static final Set<EncType> SET_EC = Collections.unmodifiableSet(EnumSet.of(EncType.ECIES_X25519));
     /**
-     * Unmodifiable, ElGamal and ECIES-X25519.
+     * <p>Unmodifiable, ElGamal and ECIES-X25519.
      */
     public static final Set<EncType> SET_BOTH = Collections.unmodifiableSet(EnumSet.of(EncType.ELGAMAL_2048, EncType.ECIES_X25519));
-    /** The empty set, for a lease set that accepts nothing. */
+    /** <p>The empty set, for a lease set that accepts nothing. */
     private static final Set<EncType> SET_NONE = Collections.emptySet();
     /**
-     * Unmodifiable, PQ only.
+     * <p>Unmodifiable, PQ only.
      */
     public static final Set<EncType> SET_PQ1 = Collections.unmodifiableSet(EnumSet.of(EncType.MLKEM512_X25519));
     /**
-     * Unmodifiable, PQ only.
+     * <p>Unmodifiable, PQ only.
      */
     public static final Set<EncType> SET_PQ2 = Collections.unmodifiableSet(EnumSet.of(EncType.MLKEM768_X25519));
     /**
-     * Unmodifiable, PQ only.
+     * <p>Unmodifiable, PQ only.
      */
     public static final Set<EncType> SET_PQ3 = Collections.unmodifiableSet(EnumSet.of(EncType.MLKEM1024_X25519));
     /**
-     * Unmodifiable, ECIES-X25519 and PQ only.
+     * <p>Unmodifiable, ECIES-X25519 and PQ only.
      */
     public static final Set<EncType> SET_EC_PQ1 = Collections.unmodifiableSet(EnumSet.of(EncType.ECIES_X25519, EncType.MLKEM512_X25519));
     /**
-     * Unmodifiable, ECIES-X25519 and PQ only.
+     * <p>Unmodifiable, ECIES-X25519 and PQ only.
      */
     public static final Set<EncType> SET_EC_PQ2 = Collections.unmodifiableSet(EnumSet.of(EncType.ECIES_X25519, EncType.MLKEM768_X25519));
     /**
-     * Unmodifiable, ECIES-X25519 and PQ only.
+     * <p>Unmodifiable, ECIES-X25519 and PQ only.
      */
     public static final Set<EncType> SET_EC_PQ3 = Collections.unmodifiableSet(EnumSet.of(EncType.ECIES_X25519, EncType.MLKEM1024_X25519));
     /**
-     * Unmodifiable, ECIES-X25519 and PQ only.
+     * <p>Unmodifiable, ECIES-X25519 and PQ only.
      */
     public static final Set<EncType> SET_EC_PQ_ALL = Collections.unmodifiableSet(EnumSet.of(EncType.ECIES_X25519, EncType.MLKEM512_X25519, EncType.MLKEM768_X25519, EncType.MLKEM1024_X25519));
 
     /**
-     * Client with a single key.
+     * <p>Client with a single key.
      *
      * @param dest not read; the LeaseSetKeys constructor shares its
      * signature with the server-side variant
@@ -104,7 +104,7 @@ public class LeaseSetKeys {
     }
 
     /**
-     * Client with multiple keys
+     * <p>Client with multiple keys
      * <p>
      * The ONLY valid combinations are X25519 + ElG or X25519 + (MLKEM512 OR MLKEM768 OR MLKEM1024).
      * Other combinations will throw IllegalArgumentException.
@@ -152,7 +152,7 @@ public class LeaseSetKeys {
     }
 
     /**
-     * Key with which a LeaseSet can be revoked (by republishing it with no Leases)
+     * <p>Key with which a LeaseSet can be revoked (by republishing it with no Leases)
      * <p>
      * Deprecated, unused.
      * @return the revocation key
@@ -160,7 +160,7 @@ public class LeaseSetKeys {
     public SigningPrivateKey getRevocationKey() { return _revocationKey; }
 
     /**
-     * Decryption key which can open up garlic messages encrypted to the
+     * <p>Decryption key which can open up garlic messages encrypted to the
      * LeaseSet's public key.  This is used because the general public does not
      * know on what router the destination is connected and as such can't encrypt
      * to that router's normal public key.
@@ -170,7 +170,7 @@ public class LeaseSetKeys {
     public PrivateKey getDecryptionKey() { return _decryptionKey; }
 
     /**
-     * Decryption key which can open up garlic messages encrypted to the
+     * <p>Decryption key which can open up garlic messages encrypted to the
      * LeaseSet's public key.  This is used because the general public does not
      * know on what router the destination is connected and as such can't encrypt
      * to that router's normal public key.
@@ -190,7 +190,7 @@ public class LeaseSetKeys {
     }
 
     /**
-     * The PQ decryption key of any type, or null if the LS does not support PQ.
+     * <p>The PQ decryption key of any type, or null if the LS does not support PQ.
      *
      * @return PQ key (any type) or null if the LS does not support PQ
      * @since 0.9.67
@@ -198,7 +198,7 @@ public class LeaseSetKeys {
     public PrivateKey getPQDecryptionKey() { return _decryptionKeyPQ; }
 
     /**
-     * Do we support this type of encryption?
+     * <p>Do we support this type of encryption?
      *
      * @param type the encryption type to test; true comes back when a key of that type is present
      * @return true if a key of that type is held; false for an unrecognized type
@@ -215,7 +215,7 @@ public class LeaseSetKeys {
     }
 
     /**
-     * The types of encryption supported by this LeaseSet.
+     * <p>The types of encryption supported by this LeaseSet.
      *
      * @return the supported encryption
      * @since 0.9.44

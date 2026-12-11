@@ -27,7 +27,7 @@ import net.i2p.socks.SOCKSException;
 import net.i2p.util.HexDump;
 
 /**
- * SOCKS4a server implementation for handling SOCKS version 4/4a connections.
+ * <p>SOCKS4a server implementation for handling SOCKS version 4/4a connections.
  * <p>
  * This class processes SOCKS4a protocol requests, supporting both IPv4 addresses
  * and domain name resolution (the "4a" extension). It validates requests,
@@ -40,17 +40,17 @@ import net.i2p.util.HexDump;
  */
 class SOCKS4aServer extends SOCKSServer {
 
-    /** Longest hostname a request may carry. */
+    /** <p>Longest hostname a request may carry. */
     private static final int MAX_STRING_LEN = 1024;
 
-    /** True once the tunnel setup has finished. */
+    /** <p>True once the tunnel setup has finished. */
     private boolean setupCompleted;
 
-    /** Sticky proxy cache: host -&gt; selected proxy. */
+    /** <p>Sticky proxy cache: host -&gt; selected proxy. */
     private final ConcurrentHashMap<String, String> _proxyCache = new ConcurrentHashMap<>();
 
     /**
-     * Create a SOCKS4a server that communicates with the client using
+     * <p>Create a SOCKS4a server that communicates with the client using
      * the specified socket.  This method should not be invoked
      * directly: new SOCKS4aServer objects should be created by using
      * {@link net.i2p.i2ptunnel.socks.SOCKSServerFactory#createSOCKSServer(net.i2p.I2PAppContext, java.net.Socket, java.util.Properties)}.
@@ -90,7 +90,7 @@ class SOCKS4aServer extends SOCKSServer {
     }
 
     /**
-     * SOCKS4a request management.  This method assumes that all the
+     * <p>SOCKS4a request management.  This method assumes that all the
      * stuff preceding or enveloping the actual request
      * has been stripped out of the input/output streams.
      *
@@ -166,7 +166,7 @@ class SOCKS4aServer extends SOCKSServer {
     }
 
     /**
-     * Reads a NUL-terminated string from the request.
+     * <p>Reads a NUL-terminated string from the request.
      *
      * @param in the stream to read
      * @return the string read, without the terminator
@@ -196,7 +196,7 @@ class SOCKS4aServer extends SOCKSServer {
     }
 
     /**
-     * Send the specified reply to a request of the client.  The reply
+     * <p>Send the specified reply to a request of the client.  The reply
      * carries the given IPv4 address and port.
      *
      * @param replyCode the Reply constant to send
@@ -226,7 +226,7 @@ class SOCKS4aServer extends SOCKSServer {
     }
 
     /**
-     * Get an I2PSocket for sending/receiving 8-bit clean data
+     * <p>Get an I2PSocket for sending/receiving 8-bit clean data
      * to/from the destination of the SOCKS connection.
      *
      * @return an I2PSocket connected with the destination
@@ -342,7 +342,7 @@ class SOCKS4aServer extends SOCKSServer {
     }
 
     /**
-     * Close a destination I2P socket left open when the SOCKS handshake fails
+     * <p>Close a destination I2P socket left open when the SOCKS handshake fails
      * after connecting, so a dead local client cannot accumulate idle streams.
      *
      * @param destSock the socket to close, null is ignored
@@ -355,7 +355,7 @@ class SOCKS4aServer extends SOCKSServer {
     }
 
     /**
-     * Select a proxy, preferring a cached one for the same host.
+     * <p>Select a proxy, preferring a cached one for the same host.
      *
      * @param proxies the configured proxy destinations, non-empty
      * @param host the destination host whose earlier choice is reused if

@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests for {@link SafeCharSequence#subSequence(int, int)}, the one method of
+ * <p>Tests for {@link SafeCharSequence#subSequence(int, int)}, the one method of
  * the base class that is not a plain delegation to the safe string form.
  *
  * <p>The slice used to be taken as {@code subSequence(end, end)} - the
@@ -23,11 +23,11 @@ import org.junit.Test;
  */
 public class SafeCharSequenceSubSequenceTest {
 
-    /** The text every case slices. */
+    /** <p>The text every case slices. */
     private static final String TEXT = "abcdef";
 
     /**
-     * A sequence whose safe form is {@link #TEXT}.
+     * <p>A sequence whose safe form is {@link #TEXT}.
      *
      * @return a sequence over a known string
      */
@@ -41,7 +41,7 @@ public class SafeCharSequenceSubSequenceTest {
     }
 
     /**
-     * A sequence whose {@code toString()} is not safe to expose, so only
+     * <p>A sequence whose {@code toString()} is not safe to expose, so only
      * {@code toSafeString()} may reach the output.
      *
      * @return a sequence whose two forms differ
@@ -61,7 +61,7 @@ public class SafeCharSequenceSubSequenceTest {
     }
 
     /**
-     * The slice is the characters from start up to end, not the empty string the
+     * <p>The slice is the characters from start up to end, not the empty string the
      * discarded argument left behind.
      */
     @Test
@@ -72,7 +72,7 @@ public class SafeCharSequenceSubSequenceTest {
     }
 
     /**
-     * The whole sequence is its own slice, so a caller that copies a sequence
+     * <p>The whole sequence is its own slice, so a caller that copies a sequence
      * end to end gets the text back.
      */
     @Test
@@ -82,7 +82,7 @@ public class SafeCharSequenceSubSequenceTest {
     }
 
     /**
-     * The slice agrees with the two methods that describe the same sequence, so
+     * <p>The slice agrees with the two methods that describe the same sequence, so
      * {@code length()} and {@code charAt()} cannot report a text that
      * {@code subSequence()} then withholds.
      */
@@ -103,7 +103,7 @@ public class SafeCharSequenceSubSequenceTest {
     }
 
     /**
-     * The slice comes from the safe form. A subclass that overrides
+     * <p>The slice comes from the safe form. A subclass that overrides
      * {@code toSafeString()} because its {@code toString()} is unsafe would
      * otherwise leak the unsafe text through a slice.
      */

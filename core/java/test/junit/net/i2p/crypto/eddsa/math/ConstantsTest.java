@@ -1,5 +1,5 @@
 /**
- * EdDSA-Java by str4d.
+ * <p>EdDSA-Java by str4d.
  *
  * To the extent possible under law, the person who associated CC0 with
  * EdDSA-Java has waived all copyright and related or neighboring rights
@@ -26,7 +26,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * Based on the tests in checkparams.py from the Python Ed25519 implementation.
+ * <p>Based on the tests in checkparams.py from the Python Ed25519 implementation.
  *
  */
 public class ConstantsTest {

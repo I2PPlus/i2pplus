@@ -9,42 +9,42 @@ import java.util.TimeZone;
 import org.rrd4j.core.Util;
 
 /**
- * Reverse Polish Notation (RPN) expression calculator.<br>
+ * <p>Reverse Polish Notation (RPN) expression calculator.<br>
  * Evaluates mathematical expressions on RRD data sources using RPN notation for efficient
  * computation.
  */
 class RpnCalculator {
-    /** Token_Symbol class. */
+    /** <p>Token_Symbol class. */
     private enum Token_Symbol {
-        /** Token referencing a data source variable. */
+        /** <p>Token referencing a data source variable. */
         TKN_VAR("") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(s.token.values[s.slot]);
                 s.token_rpi = s.rpi;
             }
         },
-        /** Token holding a literal number. */
+        /** <p>Token holding a literal number. */
         TKN_NUM("") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(s.token.number);
             }
         },
 
-        /** Token adding two values. */
+        /** <p>Token adding two values. */
         TKN_PLUS("+") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.pop() + c.pop());
             }
         },
-        /** Token adding two values, treating unknown as zero. */
+        /** <p>Token adding two values, treating unknown as zero. */
         TKN_ADDNAN("ADDNAN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x1 = c.pop();
@@ -52,9 +52,9 @@ class RpnCalculator {
                 c.push(Double.isNaN(x1) ? x2 : (Double.isNaN(x2) ? x1 : x1 + x2));
             }
         },
-        /** Token subtracting two values. */
+        /** <p>Token subtracting two values. */
         TKN_MINUS("-") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -62,17 +62,17 @@ class RpnCalculator {
                 c.push(x1 - x2);
             }
         },
-        /** Token multiplying two values. */
+        /** <p>Token multiplying two values. */
         TKN_MULT("*") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.pop() * c.pop());
             }
         },
-        /** Token dividing two values. */
+        /** <p>Token dividing two values. */
         TKN_DIV("/") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -80,9 +80,9 @@ class RpnCalculator {
                 c.push(x1 / x2);
             }
         },
-        /** Token taking the remainder of a division. */
+        /** <p>Token taking the remainder of a division. */
         TKN_MOD("%") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -91,57 +91,57 @@ class RpnCalculator {
             }
         },
 
-        /** Token taking the sine of an angle in radians. */
+        /** <p>Token taking the sine of an angle in radians. */
         TKN_SIN("SIN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.sin(c.pop()));
             }
         },
-        /** Token taking the cosine of an angle in radians. */
+        /** <p>Token taking the cosine of an angle in radians. */
         TKN_COS("COS") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.cos(c.pop()));
             }
         },
-        /** Token taking the base-10 logarithm. */
+        /** <p>Token taking the base-10 logarithm. */
         TKN_LOG("LOG") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.log(c.pop()));
             }
         },
-        /** Token raising e to a power. */
+        /** <p>Token raising e to a power. */
         TKN_EXP("EXP") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.exp(c.pop()));
             }
         },
-        /** Token taking the square root. */
+        /** <p>Token taking the square root. */
         TKN_SQRT("SQRT") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.sqrt(c.pop()));
             }
         },
-        /** Token taking the arctangent, in radians. */
+        /** <p>Token taking the arctangent, in radians. */
         TKN_ATAN("ATAN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.atan(c.pop()));
             }
         },
-        /** Token taking the two-argument arctangent, in radians. */
+        /** <p>Token taking the two-argument arctangent, in radians. */
         TKN_ATAN2("ATAN2") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -150,50 +150,50 @@ class RpnCalculator {
             }
         },
 
-        /** Token rounding down to an integer. */
+        /** <p>Token rounding down to an integer. */
         TKN_FLOOR("FLOOR") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.floor(c.pop()));
             }
         },
-        /** Token rounding up to an integer. */
+        /** <p>Token rounding up to an integer. */
         TKN_CEIL("CEIL") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.ceil(c.pop()));
             }
         },
 
-        /** Token converting degrees to radians. */
+        /** <p>Token converting degrees to radians. */
         TKN_DEG2RAD("DEG2RAD") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.toRadians(c.pop()));
             }
         },
-        /** Token converting radians to degrees. */
+        /** <p>Token converting radians to degrees. */
         TKN_RAD2DEG("RAD2DEG") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.toDegrees(c.pop()));
             }
         },
-        /** Token rounding to the nearest integer. */
+        /** <p>Token rounding to the nearest integer. */
         TKN_ROUND("ROUND") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.round(c.pop()));
             }
         },
-        /** Token raising one value to the power of another. */
+        /** <p>Token raising one value to the power of another. */
         TKN_POW("POW") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -201,50 +201,50 @@ class RpnCalculator {
                 c.push(Math.pow(x1, x2));
             }
         },
-        /** Token taking the absolute value. */
+        /** <p>Token taking the absolute value. */
         TKN_ABS("ABS") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.abs(c.pop()));
             }
         },
-        /** Token pushing a pseudo-random value. */
+        /** <p>Token pushing a pseudo-random value. */
         TKN_RANDOM("RANDOM") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.random());
             }
         },
-        /** Token rounding to the nearest integer, alias of ROUND. */
+        /** <p>Token rounding to the nearest integer, alias of ROUND. */
         TKN_RND("RND") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.floor(c.pop() * Math.random()));
             }
         },
 
-        /** Token testing whether a value is unknown. */
+        /** <p>Token testing whether a value is unknown. */
         TKN_UN("UN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Double.isNaN(c.pop()) ? 1 : 0);
             }
         },
-        /** Token testing whether a value is infinite. */
+        /** <p>Token testing whether a value is infinite. */
         TKN_ISINF("ISINF") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Double.isInfinite(c.pop()) ? 1 : 0);
             }
         },
-        /** Token testing less-than. */
+        /** <p>Token testing less-than. */
         TKN_LT("LT") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -252,9 +252,9 @@ class RpnCalculator {
                 c.push(x1 < x2 ? 1 : 0);
             }
         },
-        /** Token testing less-or-equal. */
+        /** <p>Token testing less-or-equal. */
         TKN_LE("LE") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -262,9 +262,9 @@ class RpnCalculator {
                 c.push(x1 <= x2 ? 1 : 0);
             }
         },
-        /** Token testing greater-than. */
+        /** <p>Token testing greater-than. */
         TKN_GT("GT") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -272,9 +272,9 @@ class RpnCalculator {
                 c.push(x1 > x2 ? 1 : 0);
             }
         },
-        /** Token testing greater-or-equal. */
+        /** <p>Token testing greater-or-equal. */
         TKN_GE("GE") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -282,9 +282,9 @@ class RpnCalculator {
                 c.push(x1 >= x2 ? 1 : 0);
             }
         },
-        /** Token testing equality. */
+        /** <p>Token testing equality. */
         TKN_EQ("EQ") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -292,9 +292,9 @@ class RpnCalculator {
                 c.push(x1 == x2 ? 1 : 0);
             }
         },
-        /** Token testing inequality. */
+        /** <p>Token testing inequality. */
         TKN_NE("NE") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -302,9 +302,9 @@ class RpnCalculator {
                 c.push(x1 != x2 ? 1 : 0);
             }
         },
-        /** Token choosing one of two values by a condition. */
+        /** <p>Token choosing one of two values by a condition. */
         TKN_IF("IF") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x3 = c.pop();
@@ -314,25 +314,25 @@ class RpnCalculator {
             }
         },
 
-        /** Token keeping the smaller of two values. */
+        /** <p>Token keeping the smaller of two values. */
         TKN_MIN("MIN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.min(c.pop(), c.pop()));
             }
         },
-        /** Token keeping the larger of two values. */
+        /** <p>Token keeping the larger of two values. */
         TKN_MAX("MAX") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.max(c.pop(), c.pop()));
             }
         },
-        /** Token keeping the smaller value, unknowns ignored. */
+        /** <p>Token keeping the smaller value, unknowns ignored. */
         TKN_MINNAN("MINNAN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x1 = c.pop();
@@ -340,9 +340,9 @@ class RpnCalculator {
                 c.push(Double.isNaN(x1) ? x2 : (Double.isNaN(x2) ? x1 : Math.min(x1, x2)));
             }
         },
-        /** Token keeping the larger value, unknowns ignored. */
+        /** <p>Token keeping the larger value, unknowns ignored. */
         TKN_MAXNAN("MAXNAN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x1 = c.pop();
@@ -350,9 +350,9 @@ class RpnCalculator {
                 c.push(Double.isNaN(x1) ? x2 : (Double.isNaN(x2) ? x1 : Math.max(x1, x2)));
             }
         },
-        /** Token limiting a value to a range. */
+        /** <p>Token limiting a value to a range. */
         TKN_LIMIT("LIMIT") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x3 = c.pop();
@@ -362,17 +362,17 @@ class RpnCalculator {
             }
         },
 
-        /** Token duplicating the top of the stack. */
+        /** <p>Token duplicating the top of the stack. */
         TKN_DUP("DUP") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.peek());
             }
         },
-        /** Token exchanging the top two stack entries. */
+        /** <p>Token exchanging the top two stack entries. */
         TKN_EXC("EXC") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -381,59 +381,59 @@ class RpnCalculator {
                 c.push(x1);
             }
         },
-        /** Token discarding the top of the stack. */
+        /** <p>Token discarding the top of the stack. */
         TKN_POP("POP") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.pop();
             }
         },
 
-        /** Token pushing an unknown value. */
+        /** <p>Token pushing an unknown value. */
         TKN_UNKN("UNKN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Double.NaN);
             }
         },
-        /** Token pushing pi. */
+        /** <p>Token pushing pi. */
         TKN_PI("PI") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.PI);
             }
         },
-        /** Token pushing e. */
+        /** <p>Token pushing e. */
         TKN_E("E") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Math.E);
             }
         },
-        /** Token pushing positive infinity. */
+        /** <p>Token pushing positive infinity. */
         TKN_INF("INF") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Double.POSITIVE_INFINITY);
             }
         },
-        /** Token pushing negative infinity. */
+        /** <p>Token pushing negative infinity. */
         TKN_NEGINF("NEGINF") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Double.NEGATIVE_INFINITY);
             }
         },
 
-        /** Token taking the logical and of two values. */
+        /** <p>Token taking the logical and of two values. */
         TKN_AND("AND") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -441,9 +441,9 @@ class RpnCalculator {
                 c.push((x1 != 0 && x2 != 0) ? 1 : 0);
             }
         },
-        /** Token taking the logical or of two values. */
+        /** <p>Token taking the logical or of two values. */
         TKN_OR("OR") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -451,9 +451,9 @@ class RpnCalculator {
                 c.push((x1 != 0 || x2 != 0) ? 1 : 0);
             }
         },
-        /** Token taking the logical exclusive or of two values. */
+        /** <p>Token taking the logical exclusive or of two values. */
         TKN_XOR("XOR") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x2 = c.pop();
@@ -462,116 +462,116 @@ class RpnCalculator {
             }
         },
 
-        /** Token pushing the previous step's value. */
+        /** <p>Token pushing the previous step's value. */
         TKN_PREV("PREV") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push((s.slot == 0) ? Double.NaN : s.token.values[s.slot - 1]);
             }
         },
 
-        /** Token pushing the consolidation step, in seconds. */
+        /** <p>Token pushing the consolidation step, in seconds. */
         TKN_STEP("STEP") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.timeStep);
             }
         },
-        /** Token pushing the current time. */
+        /** <p>Token pushing the current time. */
         TKN_NOW("NOW") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(Util.getTime());
             }
         },
-        /** Token pushing the current time slot. */
+        /** <p>Token pushing the current time slot. */
         TKN_TIME("TIME") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.timestamps[s.slot]);
             }
         },
-        /** Token pushing the current local time. */
+        /** <p>Token pushing the current local time. */
         TKN_LTIME("LTIME") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 TimeZone tz = s.getTimeZone();
                 c.push(c.timestamps[s.slot] + ((long) tz.getOffset(c.timestamps[s.slot]) / 1000D));
             }
         },
-        /** Token pushing the year of the current time. */
+        /** <p>Token pushing the year of the current time. */
         TKN_YEAR("YEAR") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.getCalendarField(c.pop(), Calendar.YEAR));
             }
         },
-        /** Token pushing the month of the current time. */
+        /** <p>Token pushing the month of the current time. */
         TKN_MONTH("MONTH") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.getCalendarField(c.pop(), Calendar.MONTH) + 1);
             }
         },
-        /** Token pushing the day of the month. */
+        /** <p>Token pushing the day of the month. */
         TKN_DATE("DATE") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.getCalendarField(c.pop(), Calendar.DAY_OF_MONTH));
             }
         },
-        /** Token pushing the hour of the day. */
+        /** <p>Token pushing the hour of the day. */
         TKN_HOUR("HOUR") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.getCalendarField(c.pop(), Calendar.HOUR_OF_DAY));
             }
         },
-        /** Token pushing the minute of the hour. */
+        /** <p>Token pushing the minute of the hour. */
         TKN_MINUTE("MINUTE") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.getCalendarField(c.pop(), Calendar.MINUTE));
             }
         },
-        /** Token pushing the second of the minute. */
+        /** <p>Token pushing the second of the minute. */
         TKN_SECOND("SECOND") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.getCalendarField(c.pop(), Calendar.SECOND));
             }
         },
-        /** Token pushing the day of the week. */
+        /** <p>Token pushing the day of the week. */
         TKN_WEEK("WEEK") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(c.getCalendarField(c.pop(), Calendar.WEEK_OF_YEAR));
             }
         },
-        /** Token pushing the sign of a value. */
+        /** <p>Token pushing the sign of a value. */
         TKN_SIGN("SIGN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 double x1 = c.pop();
                 c.push(Double.isNaN(x1) ? Double.NaN : x1 > 0 ? +1 : x1 < 0 ? -1 : 0);
             }
         },
-        /** Token sorting a variable's values. */
+        /** <p>Token sorting a variable's values. */
         TKN_SORT("SORT") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 int n = (int) c.pop();
@@ -585,9 +585,9 @@ class RpnCalculator {
                 }
             }
         },
-        /** Token reversing a variable's values. */
+        /** <p>Token reversing a variable's values. */
         TKN_REV("REV") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 int n = (int) c.pop();
@@ -600,9 +600,9 @@ class RpnCalculator {
                 }
             }
         },
-        /** Token averaging a variable's values. */
+        /** <p>Token averaging a variable's values. */
         TKN_AVG("AVG") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 int count = 0;
@@ -625,17 +625,17 @@ class RpnCalculator {
                 }
             }
         },
-        /** Token counting a variable's known values. */
+        /** <p>Token counting a variable's known values. */
         TKN_COUNT("COUNT") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.push(s.slot + 1.0);
             }
         },
-        /** Token computing a moving-average trend. */
+        /** <p>Token computing a moving-average trend. */
         TKN_TREND("TREND") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 int dur = (int) c.pop();
@@ -671,17 +671,17 @@ class RpnCalculator {
                 }
             }
         },
-        /** Token computing a moving-average trend, unknowns kept. */
+        /** <p>Token computing a moving-average trend, unknowns kept. */
         TKN_TRENDNAN("TRENDNAN") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 TKN_TREND.do_method(c, s);
             }
         },
-        /** Token predicting a value from a trend. */
+        /** <p>Token predicting a value from a trend. */
         TKN_PREDICT("PREDICT") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 c.pop(); // Clear the value of our variable
@@ -767,20 +767,20 @@ class RpnCalculator {
                 c.push(val);
             }
         },
-        /** Token giving the sigma of a trend prediction. */
+        /** <p>Token giving the sigma of a trend prediction. */
         TKN_PREDICTSIGMA("PREDICTSIGMA") {
-            /** Do method */
+            /** <p>Do method */
             @Override
             void do_method(RpnCalculator c, State s) {
                 TKN_PREDICT.do_method(c, s);
             }
         };
 
-        /** token_string. */
+        /** <p>token_string. */
         public final String token_string;
 
         /**
-         * Binds a token to its source text.
+         * <p>Binds a token to its source text.
          *
          * @param token_string the text that names this token
          */
@@ -788,16 +788,16 @@ class RpnCalculator {
             this.token_string = token_string;
         }
         /**
-         * Do method
+         * <p>Do method
          *
          * @param c the calculator evaluating this token
          * @param s the mutable evaluation state for the current slot
          */
         abstract void do_method(RpnCalculator c, State s);
     }
-    /** Every token, for name lookup. */
+    /** <p>Every token, for name lookup. */
     private static final Token_Symbol[] symbols;
-    /** Perfect hash mapping token text to its symbol. */
+    /** <p>Perfect hash mapping token text to its symbol. */
     private static final PerfectStringHash perfect;
 
     static {
@@ -818,27 +818,27 @@ class RpnCalculator {
             }
         }
     }
-    /** Rpn expression */
+    /** <p>Rpn expression */
     private final String rpnExpression;
-    /** Source name */
+    /** <p>Source name */
     private final String sourceName;
-    /** Data processor */
+    /** <p>Data processor */
     private final DataProcessor dataProcessor;
-    /** The parsed RPN expression. */
+    /** <p>The parsed RPN expression. */
     private final Token[] tokens;
-    /** The stack the expression evaluates on. */
+    /** <p>The stack the expression evaluates on. */
     private final RpnStack stack = new RpnStack();
-    /** Calculated values */
+    /** <p>Calculated values */
     private final double[] calculatedValues;
-    /** Array of timestamps for the data series */
+    /** <p>Array of timestamps for the data series */
     private final long[] timestamps;
-    /** Time step */
+    /** <p>Time step */
     private final double timeStep;
-    /** Sources names */
+    /** <p>Sources names */
     private final List<String> sourcesNames;
 
     /**
-     * Rpn calculator
+     * <p>Rpn calculator
      * @param rpnExpression the RPN expression, its tokens separated by commas
      * @param sourceName the data series an unqualified PREV token refers to
      * @param dataProcessor supplies the timestamps and the per-source value arrays
@@ -858,7 +858,7 @@ class RpnCalculator {
         }
     }
     /**
-     * Create token
+     * <p>Create token
      *
      * @param parsedText one RPN token string: a symbol, PREV, PREV(variable), a number or a source name
      * @return the token built from the text
@@ -885,7 +885,7 @@ class RpnCalculator {
         return token;
     }
     /**
-     * Calculate values
+     * <p>Calculate values
      * @return one value per timestamp, the expression evaluated at each step
      */
     double[] calculateValues() {
@@ -914,7 +914,7 @@ class RpnCalculator {
     }
 
     /**
-     * Calendar field value from timestamp.
+     * <p>Calendar field value from timestamp.
      *
      * @param timestamp the unix time in seconds
      * @param field the java.util.Calendar field constant to read
@@ -925,7 +925,7 @@ class RpnCalculator {
         return calendar.get(field);
     }
     /**
-     * Push a value onto the RPN stack
+     * <p>Push a value onto the RPN stack
      *
      * @param x the value to push
      */
@@ -934,7 +934,7 @@ class RpnCalculator {
         stack.push(x);
     }
     /**
-     * Pop a value from the RPN stack
+     * <p>Pop a value from the RPN stack
      *
      * @return the top value, removed from the stack
      */
@@ -943,7 +943,7 @@ class RpnCalculator {
         return stack.pop();
     }
     /**
-     * Examine the top value on the stack without removing it
+     * <p>Examine the top value on the stack without removing it
      *
      * @return the top value, left on the stack
      */
@@ -951,32 +951,32 @@ class RpnCalculator {
     private double peek() {
         return stack.peek();
     }
-    /** Clear all values from the RPN calculation stack */
+    /** <p>Clear all values from the RPN calculation stack */
 
     private void resetStack() {
         stack.reset();
     }
 
     /**
-     * Whether the stack holds no values.
+     * <p>Whether the stack holds no values.
      * @return true if the stack is empty
      */
     private boolean isStackEmpty() {
         return stack.isEmpty();
     }
-    /** RpnStack class. */
+    /** <p>RpnStack class. */
 
     private static final class RpnStack {
-        /** The stack an RPN expression is evaluated on. */
+        /** <p>The stack an RPN expression is evaluated on. */
         private RpnStack() {}
-        /** Maximum RPN stack depth */
+        /** <p>Maximum RPN stack depth */
         private static final int MAX_STACK_SIZE = 1000;
-        /** RPN stack storage */
+        /** <p>RPN stack storage */
         private final double[] stack = new double[MAX_STACK_SIZE];
-        /** Current stack position */
+        /** <p>Current stack position */
         private int pos = 0;
         /**
-         * Push a value onto the RPN stack
+         * <p>Push a value onto the RPN stack
          *
          * @param x the value to push
          */
@@ -988,7 +988,7 @@ class RpnCalculator {
             stack[pos++] = x;
         }
         /**
-         * Pop a value from the RPN stack
+         * <p>Pop a value from the RPN stack
          *
          * @return the top value, removed from the stack
          */
@@ -999,7 +999,7 @@ class RpnCalculator {
             return stack[--pos];
         }
         /**
-         * Examine the top value on the stack without removing it
+         * <p>Examine the top value on the stack without removing it
          *
          * @return the top value, left on the stack
          */
@@ -1009,35 +1009,35 @@ class RpnCalculator {
             }
             return stack[pos - 1];
         }
-        /** Reset the allocator state */
+        /** <p>Reset the allocator state */
         void reset() {
             pos = 0;
         }
 
         /**
-         * Whether the stack holds no values.
+         * <p>Whether the stack holds no values.
          * @return true if the stack is empty
          */
         boolean isEmpty() {
             return pos <= 0;
         }
     }
-    /** State class. */
+    /** <p>State class. */
 
     private final class State {
-        /** Holds the calculator's position in the data. */
+        /** <p>Holds the calculator's position in the data. */
         private State() {}
-        /** Index of the token being evaluated. */
+        /** <p>Index of the token being evaluated. */
         private int token_rpi;
-        /** Index of the RRA row being evaluated. */
+        /** <p>Index of the RRA row being evaluated. */
         private int rpi;
-        /** The token being evaluated. */
+        /** <p>The token being evaluated. */
         Token token;
-        /** Stack slot being written. */
+        /** <p>Stack slot being written. */
         int slot;
 
         /**
-         * Gives the zone the date tokens use.
+         * <p>Gives the zone the date tokens use.
          *
          * @return the time zone
          */
@@ -1045,20 +1045,20 @@ class RpnCalculator {
             return RpnCalculator.this.dataProcessor.getTimeZone();
         }
     }
-    /** Token class. */
+    /** <p>Token class. */
 
     private static final class Token {
-        /** The token this represents. */
+        /** <p>The token this represents. */
         final Token_Symbol id;
-        /** The literal number, if this is one. */
+        /** <p>The literal number, if this is one. */
         final double number;
-        /** The variable's name, if this is one. */
+        /** <p>The variable's name, if this is one. */
         final String variable;
-        /** The variable's values, if this is one. */
+        /** <p>The variable's values, if this is one. */
         final double[] values;
 
         /**
-         * Creates an operator or constant token.
+         * <p>Creates an operator or constant token.
          *
          * @param id the token to create
          */
@@ -1070,7 +1070,7 @@ class RpnCalculator {
         }
 
         /**
-         * Creates a variable token.
+         * <p>Creates a variable token.
          *
          * @param id the token to create
          * @param variable the variable's name
@@ -1084,7 +1084,7 @@ class RpnCalculator {
         }
 
         /**
-         * Creates a literal-number token.
+         * <p>Creates a literal-number token.
          *
          * @param id the token to create
          * @param number the literal value

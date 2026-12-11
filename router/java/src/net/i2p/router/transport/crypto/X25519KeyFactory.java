@@ -14,7 +14,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Try to keep DH pairs at the ready.
+ * <p>Try to keep DH pairs at the ready.
  * It's important to do this in a separate thread, because if we run out,
  * the pairs are generated in the NTCP Pumper thread,
  * and it can fall behind.
@@ -26,45 +26,45 @@ import net.i2p.util.SystemVersion;
  */
 public class X25519KeyFactory extends I2PThread implements KeyFactory {
 
-    /** The most recently created factory, reused on reconfigure. */
+    /** <p>The most recently created factory, reused on reconfigure. */
     private static volatile X25519KeyFactory lastInstance;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the key factory. */
+    /** <p>Logger for the key factory. */
     private final Log _log;
-    /** Smallest key queue allowed. */
+    /** <p>Smallest key queue allowed. */
     private volatile int _minSize;
-    /** Largest key queue allowed. */
+    /** <p>Largest key queue allowed. */
     private volatile int _maxSize;
-    /** Delay between the key calculations, in ms. */
+    /** <p>Delay between the key calculations, in ms. */
     private volatile int _calcDelay;
-    /** Keys we want in the queue at least. */
+    /** <p>Keys we want in the queue at least. */
     private volatile int _targetMin;
-    /** Keys we stop calculating above. */
+    /** <p>Keys we stop calculating above. */
     private volatile int _targetMax;
-    /** The precalculated key pairs. */
+    /** <p>The precalculated key pairs. */
     private final LinkedBlockingQueue<KeyPair> _keys;
-    /** True while the factory thread runs. */
+    /** <p>True while the factory thread runs. */
     private volatile boolean _isRunning;
-    /** Interval of the settings recheck. */
+    /** <p>Interval of the settings recheck. */
     private long _checkDelay = 10 * 1000L;
-    /** Empties observed since last refresh — drives pool growth. */
+    /** <p>Empties observed since last refresh — drives pool growth. */
     private final AtomicInteger _emptyCount = new AtomicInteger();
-    /** Key consumption count since last refresh — drives fill ceiling. */
+    /** <p>Key consumption count since last refresh — drives fill ceiling. */
     private final AtomicInteger _usedCount = new AtomicInteger();
-    /** Config key for the key calculation delay. */
+    /** <p>Config key for the key calculation delay. */
     private static final String PROP_DH_PRECALC_DELAY = "crypto.xdh.precalc.delay";
-    /** Default key calculation delay, in ms. */
+    /** <p>Default key calculation delay, in ms. */
     private static final int DEFAULT_DH_PRECALC_DELAY = 25;
-    /** Absolute floor — never go below this even under memory pressure. */
+    /** <p>Absolute floor — never go below this even under memory pressure. */
     private static final int HARD_MIN = 128;
-    /** Absolute ceiling — never exceed this regardless of headroom. */
+    /** <p>Absolute ceiling — never exceed this regardless of headroom. */
     private static final int HARD_MAX = 65536;
-    /** Each keypair is ~64 bytes; this is the memory budget per key in bytes. */
+    /** <p>Each keypair is ~64 bytes; this is the memory budget per key in bytes. */
     private static final int KEY_SIZE_BYTES = 64;
 
     /**
-     * X25519KeyFactory.
+     * <p>X25519KeyFactory.
      *
      * @param ctx the context supplying the log, stat manager and RNG for key generation
      */
@@ -90,7 +90,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Dynamically compute target pool sizes based on real-time system signals.
+     * <p>Dynamically compute target pool sizes based on real-time system signals.
      * <p>Signals used:
      * <ul>
      * <li>Free memory headroom — more free memory = larger pool budget</li>
@@ -173,7 +173,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Clamp a value to within a factor of the previous value.
+     * <p>Clamp a value to within a factor of the previous value.
      * Prevents wild swings between refresh cycles.
      *
      * @param prev the previous cycle's value, center of the allowed range
@@ -188,7 +188,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Called by the Tuner every 15 seconds. Manages fill ceiling (_maxSize)
+     * <p>Called by the Tuner every 15 seconds. Manages fill ceiling (_maxSize)
      * based on demand and memory pressure. Does NOT override the Tuner-set
      * _minSize — the Tuner owns that value via {@link #setMinSize}.
      *
@@ -213,7 +213,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Record an empty-queue event for demand tracking.
+     * <p>Record an empty-queue event for demand tracking.
      * Called by {@link #getKeys} when the pool is depleted.
      *
      * @since 0.9.70+
@@ -221,21 +221,21 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     public void recordEmpty() { _emptyCount.incrementAndGet(); }
 
     /**
-     * The most recently constructed factory.
+     * <p>The most recently constructed factory.
      * @return the most recently constructed factory, or null if none has been created yet
      * @since 0.9.70+
      */
     public static X25519KeyFactory getInstance() { return lastInstance; }
 
     /**
-     * Lower bound on the precalculated key queue size.
+     * <p>Lower bound on the precalculated key queue size.
      * @return the min size
      * @since 0.9.70+
      */
     public int getMinSize() { return _minSize; }
 
     /**
-     * The minimum precalc queue size.
+     * <p>The minimum precalc queue size.
      *
      * @param min the requested floor on queued keys, raised to HARD_MIN if lower
      * @since 0.9.70+
@@ -243,14 +243,14 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     public void setMinSize(int min) { _minSize = Math.max(HARD_MIN, min); }
 
     /**
-     * Upper bound on the precalculated key queue size.
+     * <p>Upper bound on the precalculated key queue size.
      * @return the max size
      * @since 0.9.70+
      */
     public int getMaxSize() { return _maxSize; }
 
     /**
-     * The maximum precalc queue size.
+     * <p>The maximum precalc queue size.
      *
      * @param max the requested ceiling on queued keys, raised to the current minimum
      * @since 0.9.70+
@@ -258,7 +258,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     public void setMaxSize(int max) { _maxSize = Math.max(_minSize, max); }
 
     /**
-     * Returns the current number of precalc keys queued.
+     * <p>Returns the current number of precalc keys queued.
      * @return how many prebuilt keypairs are waiting to be handed out, which counts keypairs
      *         rather than bytes and may be zero
      * @since 0.9.70+
@@ -266,7 +266,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     public int getSize() { return _keys.size(); }
 
     /**
-     * Note that this stops the singleton precalc thread.
+     * <p>Note that this stops the singleton precalc thread.
      * You don't want to do this if there are multiple routers in the JVM.
      * Fix this if you care. See {@link net.i2p.router.Router#shutdown}.
      */
@@ -277,7 +277,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Precalculate keys until shutdown.
+     * <p>Precalculate keys until shutdown.
      */
     public void run() {
         try {run2();}
@@ -288,7 +288,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
         }
     }
 
-    /** Fills the key queue in the background. */
+    /** <p>Fills the key queue in the background. */
     private void run2() {
         _isRunning = true;
         while (_isRunning) {
@@ -330,7 +330,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Pulls a prebuilt keypair from the queue,
+     * <p>Pulls a prebuilt keypair from the queue,
      * or if not available, construct a new one.
      * @return an X25519 keypair for local ephemeral Diffie-Hellman use, either taken from
      *         the precalculation queue or newly generated
@@ -350,7 +350,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Calculates one key pair.
+     * <p>Calculates one key pair.
      *
      * @return the new key pair
      */
@@ -365,7 +365,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Return an unused DH key builder
+     * <p>Return an unused DH key builder
      * to be put back onto the queue for reuse.
      *
      * @param kp the key pair taken from the pool but never consumed on the wire
@@ -375,7 +375,7 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Adds a precomputed key pair to the pool.
+     * <p>Adds a precomputed key pair to the pool.
      *
      * @param kp the key pair to offer to the queue
      * @return true if successful, false if at or above max size

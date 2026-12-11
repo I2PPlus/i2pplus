@@ -10,30 +10,30 @@ import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Thread to do inbound filtering.
+ * <p>Thread to do inbound filtering.
  * Moved from I2PTunnelIRCClient.java.
  *
  * @since 0.8.9
  */
 public class IrcInboundFilter implements Runnable {
 
-    /** The local IRC client's socket. */
+    /** <p>The local IRC client's socket. */
     private final Socket local;
-    /** The I2P socket to the IRC server. */
+    /** <p>The I2P socket to the IRC server. */
     private final I2PSocket remote;
-    /** Holds the PONG token expected back from the IRC server, staged by the outbound filter's PING rewrite. */
+    /** <p>Holds the PONG token expected back from the IRC server, staged by the outbound filter's PING rewrite. */
     private final StringBuffer expectedPong;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Rewrites DCC lines for I2P addresses. */
+    /** <p>Rewrites DCC lines for I2P addresses. */
     private final DCCHelper _dccHelper;
-    /** Shared teardown bookkeeping for the session this filter shares with the other one. */
+    /** <p>Shared teardown bookkeeping for the session this filter shares with the other one. */
     private final IrcSession _session;
-    /** MOTD lines counted since the last summary row, reset at numeric 376. */
+    /** <p>MOTD lines counted since the last summary row, reset at numeric 376. */
     private int _motdLines;
 
     /**
-     * Create an inbound filter without DCC support.
+     * <p>Create an inbound filter without DCC support.
      *
      * @param lcl the local socket
      * @param rem the remote I2P socket
@@ -45,7 +45,7 @@ public class IrcInboundFilter implements Runnable {
     }
 
     /**
-     * Create an inbound filter with optional DCC support.
+     * <p>Create an inbound filter with optional DCC support.
      *
      * @param lcl the local socket allowed messages are written to
      * @param rem the remote I2P socket lines are read from
@@ -59,7 +59,7 @@ public class IrcInboundFilter implements Runnable {
     }
 
     /**
-     * Create an inbound filter sharing one session record with the outbound
+     * <p>Create an inbound filter sharing one session record with the outbound
      * filter, so the session is reported once however it ends.
      *
      * @param lcl the local socket allowed messages are written to
@@ -81,7 +81,7 @@ public class IrcInboundFilter implements Runnable {
     }
 
     /**
-     * Run the inbound filter loop. Reads lines from the remote I2P socket,
+     * <p>Run the inbound filter loop. Reads lines from the remote I2P socket,
      * applies inbound filtering, and writes allowed messages to the local socket.
      */
     @Override
@@ -175,7 +175,7 @@ public class IrcInboundFilter implements Runnable {
     }
 
     /**
-     * Echo one inbound line the filter passed through unchanged.
+     * <p>Echo one inbound line the filter passed through unchanged.
      * <p>The MOTD block is counted and reported once, at its numeric 376, and
      * lines the filter only forwards are not echoed at all: 480 of the 849 echo
      * rows in a 75-minute window were the 372 lines of one server's message of

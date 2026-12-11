@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests the session id as it appears in the webmail log. A Jetty session id is
+ * <p>Tests the session id as it appears in the webmail log. A Jetty session id is
  * a 32-character hex blob, and it is written on every session event, so the
  * full form buries the event the reader is looking for.
  *

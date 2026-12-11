@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests the housekeeping pass over the first-hop failure history.
+ * <p>Tests the housekeeping pass over the first-hop failure history.
  * <p>
  * The map is written whenever a build fails at its first hop, and its only
  * removal was the lookup that consults it. A peer that fails once and then
@@ -30,7 +30,7 @@ public class FirstHopFailurePruneTest {
     private static final int CAP = 8;
 
     /**
-     * Deterministic 32-byte hash with every byte set to the given value.
+     * <p>Deterministic 32-byte hash with every byte set to the given value.
      *
      * @param val the byte value to fill with
      * @return a hash usable as a map key
@@ -44,7 +44,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * A history holding n entries, each with 3 failures last seen at when.
+     * <p>A history holding n entries, each with 3 failures last seen at when.
      *
      * @param n number of entries
      * @param when last-failure timestamp to store
@@ -59,7 +59,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * Inside the cap the map is cheap to carry, so the sweep must not run at
+     * <p>Inside the cap the map is cheap to carry, so the sweep must not run at
      * all - a sweep on every build pass is the anti-pattern this avoids.
      */
     @Test
@@ -71,7 +71,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * Past the cap, the peers that can no longer affect a selection go and the
+     * <p>Past the cap, the peers that can no longer affect a selection go and the
      * ones still inside the cooldown window stay.
      */
     @Test
@@ -87,7 +87,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * The cap is a cap, not a target: at the cap nothing runs, one past it the
+     * <p>The cap is a cap, not a target: at the cap nothing runs, one past it the
      * sweep runs.
      */
     @Test
@@ -102,7 +102,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * An entry exactly one cooldown old is still usable and stays; one
+     * <p>An entry exactly one cooldown old is still usable and stays; one
      * millisecond past is not. The lookup uses the same comparison, so a prune
      * that disagreed with it would drop penalties the selector still honours.
      */
@@ -118,7 +118,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * An entry created by the lookup but never written carries no timestamp, so
+     * <p>An entry created by the lookup but never written carries no timestamp, so
      * it reads as long expired and goes with the rest.
      */
     @Test
@@ -131,7 +131,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * A surviving entry keeps the penalty it had earned - the sweep must not
+     * <p>A surviving entry keeps the penalty it had earned - the sweep must not
      * reset counts while it is clearing the map.
      */
     @Test
@@ -146,7 +146,7 @@ public class FirstHopFailurePruneTest {
     }
 
     /**
-     * A burst of distinct first-hop failures inside one cooldown window is live
+     * <p>A burst of distinct first-hop failures inside one cooldown window is live
      * data, so the sweep leaves it alone even past the cap. The map overshoots
      * for the length of one window and comes back down after it.
      */

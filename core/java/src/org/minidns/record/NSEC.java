@@ -25,30 +25,30 @@ import java.util.List;
 import java.util.logging.Logger;
 
 /**
- * DNS NSEC (Next Secure) record payload for DNSSEC.<br>
+ * <p>DNS NSEC (Next Secure) record payload for DNSSEC.<br>
  * Provides authenticated denial of existence for DNS records
  * and links to the next valid name in the zone.
  */
 public class NSEC extends Data {
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Logger LOGGER = Logger.getLogger(NSEC.class.getName());
 
     /**
-     * The next owner name that contains a authoritative data or a delegation point.
+     * <p>The next owner name that contains a authoritative data or a delegation point.
      */
     public final DnsName next;
 
-    /** the type bitmap */
+    /** <p>the type bitmap */
     private final byte[] typeBitmap;
 
     /**
-     * The RR types existing at the owner name.
+     * <p>The RR types existing at the owner name.
      */
     public final List<TYPE> types;
 
     /**
-     * Reads a record from the wire, deriving the type bitmap length from the payload.
+     * <p>Reads a record from the wire, deriving the type bitmap length from the payload.
      *
      * @param dis the stream positioned at the start of the record payload
      * @param data the buffer backing the whole record, used to parse the next owner name
@@ -69,7 +69,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Builds a record from a textual next owner name and its type list.
+     * <p>Builds a record from a textual next owner name and its type list.
      *
      * @param next the next owner name, as a textual DNS name
      * @param types the RR types present at the owner name
@@ -79,7 +79,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Builds a record from a textual next owner name and its types.
+     * <p>Builds a record from a textual next owner name and its types.
      *
      * @param next the next owner name, as a textual DNS name
      * @param types the RR types present at the owner name
@@ -89,7 +89,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Builds a record from a next owner name and its type list.
+     * <p>Builds a record from a next owner name and its type list.
      *
      * @param next the next owner name
      * @param types the RR types present at the owner name
@@ -101,7 +101,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Reports the NSEC record type.
+     * <p>Reports the NSEC record type.
      */
     @Override
     public TYPE getType() {
@@ -109,7 +109,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Writes the next owner name and type bitmap to the stream.
+     * <p>Writes the next owner name and type bitmap to the stream.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -118,7 +118,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Renders the next owner name followed by its type list.
+     * <p>Renders the next owner name followed by its type list.
      */
     @Override
     public String toString() {
@@ -130,7 +130,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Create type bitmap
+     * <p>Create type bitmap
      *
      * @param types the RR types to encode, sorted into window blocks internally
      * @return the bitmap in RFC 4034 window block form
@@ -170,7 +170,7 @@ public class NSEC extends Data {
     }
 
     /**
-     * Writes the block, stopping after its last non-zero byte.
+     * <p>Writes the block, stopping after its last non-zero byte.
      *
      * @param values the block's bytes
      * @param dos where to write
@@ -189,7 +189,7 @@ public class NSEC extends Data {
 
     // TODO: This method should probably just return List<Integer> so that unknown types can be act on later.
     /**
-     * Read type bitmap
+     * <p>Read type bitmap
      *
      * @param typeBitmap the bitmap in RFC 4034 window block form
      * @return the RR types it sets, with unknown types logged and skipped

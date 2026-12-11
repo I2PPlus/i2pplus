@@ -22,33 +22,33 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
-/** JsonObject is a common non-thread safe data format for string to data mappings. The contents of a JsonObject are
+/** <p>JsonObject is a common non-thread safe data format for string to data mappings. The contents of a JsonObject are
  * only validated as JSON values on serialization. Meaning all values added to a JsonObject must be recognized by the
  * Jsoner for it to be a true 'JsonObject', so it is really a JsonableHashMap that will serialize to a JsonObject if all of
  * its contents are valid JSON.
  * @see Jsoner
  * @since 2.0.0 */
 public class JsonObject extends HashMap<String, Object> implements Jsonable {
-    /** The serialization version this class is compatible
+    /** <p>The serialization version this class is compatible
      * with. This value doesn't need to be incremented if and only if the only changes to occur were updating comments,
      * updating javadocs, adding new
      * fields to the class, changing the fields from static to non-static, or changing the fields from transient to non
      * transient. All other changes require this number be incremented. */
     private static final long serialVersionUID = 2L;
 
-    /** Instantiates an empty JsonObject. */
+    /** <p>Instantiates an empty JsonObject. */
     public JsonObject() {
         super();
     }
 
-    /** Instantiate a new JsonObject by accepting a map's entries, which could lead to de/serialization issues of the
+    /** <p>Instantiate a new JsonObject by accepting a map's entries, which could lead to de/serialization issues of the
      * resulting JsonObject since the entry values aren't validated as JSON values.
      * @param map represents the mappings to produce the JsonObject with. */
     public JsonObject(final Map<String, ?> map) {
         super(map);
     }
 
-    /** Ensures the given keys are present.
+    /** <p>Ensures the given keys are present.
      * @param keys represents the keys that must be present.
      * @throws NoSuchElementException if any of the given keys are missing.
      * @since 2.3.0 to ensure critical keys are in the JsonObject. */
@@ -72,7 +72,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         }
     }
 
-    /** A convenience method that assumes there is a BigDecimal, Number, or String at the given key. If a Number is
+    /** <p>A convenience method that assumes there is a BigDecimal, Number, or String at the given key. If a Number is
      * there its Number#toString() is used to construct a new BigDecimal(String). If a String is there it is used to
      * construct a new BigDecimal(String).
      * @param key representing where the value ought to be paired with.
@@ -98,7 +98,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (BigDecimal) returnable;
     }
 
-    /** A convenience method that assumes there is a BigDecimal, Number, or String at the given key. If a Number is
+    /** <p>A convenience method that assumes there is a BigDecimal, Number, or String at the given key. If a Number is
      * there its Number#toString() is used to construct a new BigDecimal(String). If a String is there it is used to
      * construct a new BigDecimal(String).
      * @param key representing where the value ought to be paired with.
@@ -129,7 +129,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (BigDecimal) returnable;
     }
 
-    /** A convenience method that assumes there is a BigDecimal, Number, or String at the given key. If a Number is
+    /** <p>A convenience method that assumes there is a BigDecimal, Number, or String at the given key. If a Number is
     /** A convenience method that assumes there is a Boolean or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Boolean representing the value paired with the key.
@@ -144,7 +144,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (Boolean) returnable;
     }
 
-    /** A convenience method that assumes there is a Boolean or String value at the given key.
+    /** <p>A convenience method that assumes there is a Boolean or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Boolean representing the value paired with the key or JsonKey#getValue() if the key isn't present.
      * @throws ClassCastException if the value didn't match the assumed return type.
@@ -163,7 +163,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (Boolean) returnable;
     }
 
-    /** A convenience method that assumes there is a Boolean or String value at the given key.
+    /** <p>A convenience method that assumes there is a Boolean or String value at the given key.
     /** A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Byte representing the value paired with the key (which may involve rounding or truncation).
@@ -185,7 +185,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).byteValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Byte representing the value paired with the key or JsonKey#getValue() if the key isn't present (which
      *         may involve rounding or truncation).
@@ -212,7 +212,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).byteValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
     /** A convenience method that assumes there is a Collection at the given key.
      * @param <T> the kind of collection to expect at the key. Note unless manually added, collection values will be a
      *            JsonArray.
@@ -228,7 +228,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (T) this.get(key.getKey());
     }
 
-    /** A convenience method that assumes there is a Collection at the given key.
+    /** <p>A convenience method that assumes there is a Collection at the given key.
      * @param <T> the kind of collection to expect at the key. Note unless manually added, collection values will be a
      *            JsonArray.
      * @param key representing where the value ought to be paired with.
@@ -249,7 +249,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (T) returnable;
     }
 
-    /** A convenience method that assumes there is a Collection at the given key.
+    /** <p>A convenience method that assumes there is a Collection at the given key.
     /** A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Double representing the value paired with the key (which may involve rounding or truncation).
@@ -271,7 +271,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).doubleValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Double representing the value paired with the key or JsonKey#getValue() if the key isn't present (which
      *         may involve rounding or truncation).
@@ -298,7 +298,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).doubleValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Float representing the value paired with the key (which may involve rounding or truncation).
      * @throws ClassCastException if the value didn't match the assumed return type.
@@ -319,7 +319,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).floatValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Float representing the value paired with the key or JsonKey#getValue() if the key isn't present (which
      *         may involve rounding or truncation).
@@ -346,7 +346,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).floatValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
     /** A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return an Integer representing the value paired with the key (which may involve rounding or truncation).
@@ -368,7 +368,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).intValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return an Integer representing the value paired with the key or JsonKey#getValue() if the key isn't present
      *         (which may involve rounding or truncation).
@@ -395,7 +395,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).intValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
     /** A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Long representing the value paired with the key (which may involve rounding or truncation).
@@ -417,7 +417,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).longValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Long representing the value paired with the key or JsonKey#getValue() if the key isn't present (which
      *         may involve rounding or truncation).
@@ -444,7 +444,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).longValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
     /** A convenience method that assumes there is a Map at the given key.
      * @param <T> the kind of map to expect at the key. Note unless manually added, Map values will be a JsonObject.
      * @param key representing where the value ought to be paired with.
@@ -459,7 +459,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (T) this.get(key.getKey());
     }
 
-    /** A convenience method that assumes there is a Map at the given key.
+    /** <p>A convenience method that assumes there is a Map at the given key.
      * @param <T> the kind of map to expect at the key. Note unless manually added, Map values will be a JsonObject.
      * @param key representing where the value ought to be paired with.
      * @return a Map representing the value paired with the key or JsonKey#getValue() if the key isn't present.
@@ -479,7 +479,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (T) returnable;
     }
 
-    /** A convenience method that assumes there is a Map at the given key.
+    /** <p>A convenience method that assumes there is a Map at the given key.
     /** A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Short representing the value paired with the key (which may involve rounding or truncation).
@@ -501,7 +501,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).shortValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a Short representing the value paired with the key or JsonKey#getValue() if the key isn't present (which
      *         may involve rounding or truncation).
@@ -528,7 +528,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return ((Number) returnable).shortValue();
     }
 
-    /** A convenience method that assumes there is a Number or String value at the given key.
+    /** <p>A convenience method that assumes there is a Number or String value at the given key.
     /** A convenience method that assumes there is a Boolean, Number, or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a String representing the value paired with the key.
@@ -545,7 +545,7 @@ public class JsonObject extends HashMap<String, Object> implements Jsonable {
         return (String) returnable;
     }
 
-    /** A convenience method that assumes there is a Boolean, Number, or String value at the given key.
+    /** <p>A convenience method that assumes there is a Boolean, Number, or String value at the given key.
      * @param key representing where the value ought to be paired with.
      * @return a String representing the value paired with the key or JsonKey#getValue() if the key isn't present.
      * @throws ClassCastException if the value didn't match the assumed return type.

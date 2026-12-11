@@ -18,28 +18,28 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * A Dummy naming service that can only handle base64 and b32 destinations.
+ * <p>A Dummy naming service that can only handle base64 and b32 destinations.
  */
 public class DummyNamingService extends NamingService {
 
-    /** Length of a base32 hash string. */
+    /** <p>Length of a base32 hash string. */
     protected static final int BASE32_HASH_LENGTH = 52; // 1 + Hash.HASH_LENGTH * 8 / 5
-    /** Property to enable b32 lookup. */
+    /** <p>Property to enable b32 lookup. */
     public static final String PROP_B32 = "i2p.naming.hostsTxt.useB32";
-    /** Maximum cache size. */
+    /** <p>Maximum cache size. */
     protected static final int CACHE_MAX_SIZE = SystemVersion.isAndroid() ? 32 : 128;
-    /** Standard base64 destination length (no certificate). */
+    /** <p>Standard base64 destination length (no certificate). */
     public static final int DEST_SIZE = 516; // Std. Base64 length (no certificate)
 
     /**
-     * The LRU cache, with no expiration time.
+     * <p>The LRU cache, with no expiration time.
      * Classes should take care to call {@link #removeCache(String)} for any entries that
      * are invalidated.
      */
     private static final Map<String, Destination> _cache = new LHMCache<>(CACHE_MAX_SIZE);
 
     /**
-     * The naming service should only be constructed and accessed through the
+     * <p>The naming service should only be constructed and accessed through the
      * application context.  This constructor should only be used by the
      * appropriate application context itself.
      *
@@ -50,7 +50,7 @@ public class DummyNamingService extends NamingService {
     }
 
     /**
-     * Throws, this service knows no destinations.
+     * <p>Throws, this service knows no destinations.
      *
      * @param hostname mixed case as it could be a key
      * @param lookupOptions input parameter, NamingService-specific, can be null
@@ -98,7 +98,7 @@ public class DummyNamingService extends NamingService {
     }
 
     /**
-     * Provide basic static caching for all services.
+     * <p>Provide basic static caching for all services.
      *
      * @param s case-sensitive, could be a hostname or a full b64 string
      * @param d the destination to cache
@@ -111,7 +111,7 @@ public class DummyNamingService extends NamingService {
     }
 
     /**
-     * Look up a cached destination.
+     * <p>Look up a cached destination.
      *
      * @param s case-sensitive, could be a hostname or a full b64 string
      * @return cached dest or null
@@ -123,7 +123,7 @@ public class DummyNamingService extends NamingService {
     }
 
     /**
-     * Remove a cached destination.
+     * <p>Remove a cached destination.
      *
      * @param s case-sensitive, could be a hostname or a full b64 string
      * @since 0.8.7
@@ -134,7 +134,7 @@ public class DummyNamingService extends NamingService {
         }
     }
 
-    /** Clear all cached destinations. @since 0.8.1. */
+    /** <p>Clear all cached destinations. @since 0.8.1. */
     protected static void clearCache() {
         synchronized (_cache) {
             _cache.clear();

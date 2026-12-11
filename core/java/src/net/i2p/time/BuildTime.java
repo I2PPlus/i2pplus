@@ -17,7 +17,7 @@ import java.util.jar.Attributes;
 import java.util.jar.Manifest;
 
 /**
- * The build date as set in {@code i2p.jar},
+ * <p>The build date as set in {@code i2p.jar},
  * and reasonable min and max values for the current time,
  * to be used as sanity checks.
  * <p>
@@ -30,22 +30,22 @@ import java.util.jar.Manifest;
  */
 public class BuildTime {
 
-    /** When this build was made. */
+    /** <p>When this build was made. */
     private static final long _buildTime;
-    /** Oldest time a build could plausibly have happened. */
+    /** <p>Oldest time a build could plausibly have happened. */
     private static final long _earliestTime;
-    /** Newest time a build could plausibly have happened. */
+    /** <p>Newest time a build could plausibly have happened. */
     private static final long _latestTime;
-    /** Twenty-five years, in ms. */
+    /** <p>Twenty-five years, in ms. */
     private static final long YEARS_25 = 25L * 365 * 24 * 60 * 60 * 1000;
 
     /**
-     * Update this periodically, and keep EARLIEST_LONG in sync with it.
+     * <p>Update this periodically, and keep EARLIEST_LONG in sync with it.
      * A build older than this is reported as a strange build time.
      */
     private static final String EARLIEST = "2025-01-01 12:00:00 UTC";
 
-    /** Lower bound for a sane build date, 2025-01-02 00:00 UTC. */
+    /** <p>Lower bound for a sane build date, 2025-01-02 00:00 UTC. */
     private static final long EARLIEST_LONG = 1735776000 * 1000L;
 
     static {
@@ -86,7 +86,7 @@ public class BuildTime {
     }
 
     /**
-     * The build date for {@code i2p.jar}.
+     * <p>The build date for {@code i2p.jar}.
      *
      * @return the earliest possible time if actual build date is unknown
      */
@@ -95,7 +95,7 @@ public class BuildTime {
     }
 
     /**
-     * The earliest it could possibly be right now.
+     * <p>The earliest it could possibly be right now.
      * Latest of the build time minus a day, or a hardcoded time.
      *
      * @return the earliest build time in milliseconds since the epoch that
@@ -106,7 +106,7 @@ public class BuildTime {
     }
 
     /**
-     * The latest it could possibly be right now.
+     * <p>The latest it could possibly be right now.
      * Hardcoded.
      *
      * @return the latest build time in milliseconds since the epoch that
@@ -116,11 +116,11 @@ public class BuildTime {
         return _latestTime;
     }
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private BuildTime() {}
 
     /**
-     * Won't be available on Android or on any builds not using our build.xml.
+     * <p>Won't be available on Android or on any builds not using our build.xml.
      *
      * @param fmt the format of the jar's Build-Date manifest attribute
      * @param jar the jar to read, relative to the lib directory, e.g. router.jar
@@ -150,7 +150,7 @@ public class BuildTime {
     }
 
     /**
-     * Reads a file's timestamps.
+     * <p>Reads a file's timestamps.
      *
      * @param f the file to stat
      * @return its attributes, null if it cannot be read
@@ -173,7 +173,7 @@ public class BuildTime {
     }
 
     /**
-     * Run the BuildTime command-line utility.
+     * <p>Run the BuildTime command-line utility.
      * @param args ignored; this utility takes no command-line arguments
      */
     public static void main(String[] args) {

@@ -28,7 +28,7 @@ package jdk.javadoc.internal.doclets.formats.html.markup;
 import jdk.javadoc.internal.html.HtmlStyle;
 
 /**
- * Enum representing HTML styles, with associated entries in the stylesheet files.
+ * <p>Enum representing HTML styles, with associated entries in the stylesheet files.
  *
  * @apiNote
  * Despite the name, the members of this enum provide values for the HTML {@code class} attribute,
@@ -57,91 +57,94 @@ public enum HtmlStyles implements HtmlStyle {
     // the table of contents on some pages.
 
     /**
+     * <p>
      * The class for the link representing the current element in breadcrumb navigation and table of contents.
      */
     currentSel,
 
     /**
+     * <p>
      * The class for the overall {@code div} element containing the {@code header} element for the page.
      */
     topNav,
 
     /**
-     * The class for the {@code div} element holding the page title within the top
+     * <p>The class for the {@code div} element holding the page title within the top
      * navigation bar, as the built-in I2P javadoc presented it.
      */
     pageTitle,
 
-    /** The class for the draggable divider between the sidebar and the text. */
+    /** <p>The class for the draggable divider between the sidebar and the text. */
     navResize,
 
-    /** The class for the container the type tree is rendered into. */
+    /** <p>The class for the container the type tree is rendered into. */
     typeTree,
 
-    /** The class for the list of type tree nodes. */
+    /** <p>The class for the list of type tree nodes. */
     treeList,
 
     /**
+     * <p>
      * The class for the element containing the information (such as the product name and version)
      * provided by the {@code -header} or {@code -footer} command line option.
      */
     aboutLanguage,
 
     /**
-     * The class for the {@code div} element containing the sidebar and main content.
+     * <p>The class for the {@code div} element containing the sidebar and main content.
      */
     mainGrid,
 
     /**
-     * The class for the highlighted item in the list of navigation links, indicating
+     * <p>The class for the highlighted item in the list of navigation links, indicating
      * the current page.
      */
     // The etymology of the name is a mystery.
     selected,
 
     /**
-     * The class for the navigation bar toggle button for smaller displays.
+     * <p>The class for the navigation bar toggle button for smaller displays.
      */
     nbIcon,
 
     /**
-     * The class for the {@code div} element containing navigation elements.
+     * <p>The class for the {@code div} element containing navigation elements.
      */
     navContent,
 
     /**
-     * The class for the {@code div} element containing the button to show or hide the menu.
+     * <p>The class for the {@code div} element containing the button to show or hide the menu.
      */
     navMenuButton,
 
     /**
-     * The class for the primary list of navigation links.
+     * <p>The class for the primary list of navigation links.
      */
     navList,
 
     /**
-     * The class for the {@code div} element containing the "Search" control.
+     * <p>The class for the {@code div} element containing the "Search" control.
      */
     navListSearch,
 
     /**
-     * The class for the list item holding the theme toggle button, so it can be
+     * <p>The class for the list item holding the theme toggle button, so it can be
      * styled apart from the navigation links it sits beside.
      */
     themeSwitch,
 
     /**
-     * The class for a {@code div} element containing a list of subsidiary navigation links.
+     * <p>The class for a {@code div} element containing a list of subsidiary navigation links.
      */
     subNav,
 
     /**
-     * The class for the list of subsidiary navigation links.
+     * <p>The class for the list of subsidiary navigation links.
      */
     subNavList,
 
     /**
-     * The class for a {@code nav} element containing a table of contents.
+     * <p>The class for a {@code nav} element containing a table of contents.
      */
     toc,
 
@@ -154,7 +157,7 @@ public enum HtmlStyles implements HtmlStyle {
     // {@code header} element that contains the top navigation bar.
 
     /**
-     * The class for the element containing the label and name for
+     * <p>The class for the element containing the label and name for
      * the main title on a page for the declaration of a package or type.
      */
     title,
@@ -178,63 +181,63 @@ public enum HtmlStyles implements HtmlStyle {
     // @provides and @uses tags, and not just the first sentence.
 
     /**
-     * The class for the overall {@code section} element containing all the
+     * <p>The class for the overall {@code section} element containing all the
      * different kinds of summary for the parts of the program element
      * declared on this page.
      */
     summary,
 
     /**
-     * The class for the {@code list} element of all the different kinds of
+     * <p>The class for the {@code list} element of all the different kinds of
      * summary for the parts of the program element declared on this page.
      */
     summaryList,
 
     /**
-     * The class for the {@code section} element containing a summary of
+     * <p>The class for the {@code section} element containing a summary of
      * the constructors for a type.
      */
     constructorSummary,
 
     /**
-     * The class for a {@code section} element containing a summary of
+     * <p>The class for a {@code section} element containing a summary of
      * the fields of a type.
      */
     fieldSummary,
 
     /**
-     * The class for a {@code section} element containing the members
+     * <p>The class for a {@code section} element containing the members
      * of a given kind for a type.
      */
     memberSummary,
 
     /**
-     * The class for the {@code section} element containing a summary of
+     * <p>The class for the {@code section} element containing a summary of
      * the methods of a type.
      */
     methodSummary,
 
     /**
-     * The class for the {@code section} element containing a summary of
+     * <p>The class for the {@code section} element containing a summary of
      * the nested classes of a type.
      */
     nestedClassSummary,
 
     /**
-     * The class for the {@code section} element containing a summary of
+     * <p>The class for the {@code section} element containing a summary of
      * the properties for a type.
      */
     propertySummary,
 
     /**
-     * The class for a {@code section} element on the "Constants Field Values" page,
+     * <p>The class for a {@code section} element on the "Constants Field Values" page,
      * <i>and</i>
      * the class for the {@code section} element for the enum constants of an enum class.
      */
     constantsSummary,
 
     /**
-     * The class for a {@code ul} element in various summary pages containing links to the
+     * <p>The class for a {@code ul} element in various summary pages containing links to the
      * contents of the page.
      */
     contentsList,
@@ -248,67 +251,67 @@ public enum HtmlStyles implements HtmlStyle {
     // package or type declaration.
 
     /**
-     * The class for the overall {@code section} element for all the details
+     * <p>The class for the overall {@code section} element for all the details
      * about enclosed program elements.
      */
     details,
 
     /**
-     * The class for the list of sublists containing the details for
+     * <p>The class for the list of sublists containing the details for
      * the different kinds of program elements.
      */
     detailsList,
 
     /**
-     * The class for the {@code section} element containing the details
+     * <p>The class for the {@code section} element containing the details
      * for a single enclosed element.
      */
     detail,
 
     /**
-     * The class for the list containing the details for the members
+     * <p>The class for the list containing the details for the members
      * of a given element kind.
      */
     memberList,
 
     /**
-     * The class for the {@code section} containing the list of details for
+     * <p>The class for the {@code section} containing the list of details for
      * all the constructors declared in a type element.
      */
     constructorDetails,
 
     /**
-     * The class for the {@code section} containing the list of details for
+     * <p>The class for the {@code section} containing the list of details for
      * all the enum constants declared in a enum element.
      */
     constantDetails,
 
     /**
-     * The class for the {@code section} containing the list of details for
+     * <p>The class for the {@code section} containing the list of details for
      * all the fields declared in a type element.
      */
     fieldDetails,
 
     /**
-     * The class for the {@code section} containing the list of details for
+     * <p>The class for the {@code section} containing the list of details for
      * all the members declared in a annotation type element.
      */
     memberDetails,
 
     /**
-     * The class for the {@code section} containing the list of details for
+     * <p>The class for the {@code section} containing the list of details for
      * all the methods declared in a type element.
      */
     methodDetails,
 
     /**
-     * The class for the {@code section} containing the list of details for
+     * <p>The class for the {@code section} containing the list of details for
      * all the properties declared in a JavaFX type element.
      */
     propertyDetails,
 
     /**
-     * The class for a {@code section} element containing details of the
+     * <p>The class for a {@code section} element containing details of the
      * serialized form of an element, on the "Serialized Form" page.
      */
     serializedClassDetails,
@@ -321,71 +324,71 @@ public enum HtmlStyles implements HtmlStyle {
     // for a declaration, such as whether it is deprecated or is a "preview" feature.
 
     /**
-     * The class for the "Deprecated" label in a block describing the "deprecated" status
+     * <p>The class for the "Deprecated" label in a block describing the "deprecated" status
      * of a declaration.
      */
     deprecatedLabel,
 
     /**
-     * The class for a block describing the "deprecated" status of a declaration.
+     * <p>The class for a block describing the "deprecated" status of a declaration.
      */
     deprecationBlock,
 
     /**
-     * The class for the details in a block describing the "deprecated" status of a declaration.
+     * <p>The class for the details in a block describing the "deprecated" status of a declaration.
      */
     deprecationComment,
 
     /**
-     * The class for a label indicating the element from which a description has been copied.
+     * <p>The class for a label indicating the element from which a description has been copied.
      */
     fromType,
 
     /**
-     * The class for a note providing information about the permitted subtypes of a
+     * <p>The class for a note providing information about the permitted subtypes of a
      * sealed class.
      */
     permitsNote,
 
     /**
-     * The class for a block describing the "preview" status of a declaration.
+     * <p>The class for a block describing the "preview" status of a declaration.
      */
     previewBlock,
 
     /**
-     * The class for the details in a block describing the "preview" status of a declaration.
+     * <p>The class for the details in a block describing the "preview" status of a declaration.
      */
     previewComment,
 
     /**
-     * The class for the "Preview" label in a block describing the "preview" status
+     * <p>The class for the "Preview" label in a block describing the "preview" status
      * of a declaration.
      */
     previewLabel,
 
     /**
-     * The class for a block describing the "restricted" status of a declaration.
+     * <p>The class for a block describing the "restricted" status of a declaration.
      */
     restrictedBlock,
 
     /**
-     * The class for the details in a block describing the "restricted" status of a declaration.
+     * <p>The class for the details in a block describing the "restricted" status of a declaration.
      */
     restrictedComment,
 
     /**
-     * The class for the "Restricted" label in a block describing the "restricted" status
+     * <p>The class for the "Restricted" label in a block describing the "restricted" status
      * of a declaration.
      */
     restrictedLabel,
 
     /**
-     * The class for a list containing the tags of an element.
+     * <p>The class for a list containing the tags of an element.
      */
     tagList,
 
     /**
-     * The class for a list containing the tags of an element
+     * <p>The class for a list containing the tags of an element
      * when some tags have longer labels or contain commas.
      */
     tagListLong,
@@ -399,100 +402,100 @@ public enum HtmlStyles implements HtmlStyle {
     // A module page has details tables containing the details of the directives.
 
     /**
-     * The class of a {@code div} element whose content should be rendered as a table
+     * <p>The class of a {@code div} element whose content should be rendered as a table
      * with two columns.
      */
     sum2,
 
     /**
-     * The class of a {@code div} element whose content should be rendered as a table
+     * <p>The class of a {@code div} element whose content should be rendered as a table
      * with three columns.
      */
     sum3,
 
     /**
-     * The class of a {@code div} element whose content should be rendered as a table
+     * <p>The class of a {@code div} element whose content should be rendered as a table
      * with four columns.
      */
     sum4,
 
     /**
-     * The class of a {@code div} element used to present a summary of the enclosed
+     * <p>The class of a {@code div} element used to present a summary of the enclosed
      * elements of a program element.  A {@code sumTable} typically references
      * items in a corresponding {@link #detailsList}.
      */
     sumTable,
 
     /**
-     * The class of the "tab" that indicates the currently displayed contents of a table.
+     * <p>The class of the "tab" that indicates the currently displayed contents of a table.
      * This is used when the table provides filtered views.
      */
     activeTableTab,
 
     /**
-     * The class for the caption of a table. The caption is displayed as a single
+     * <p>The class for the caption of a table. The caption is displayed as a single
      * inactive tab above the table.
      */
     caption,
 
     /**
-     * The class for the tab-shaped {@code span} inside a table caption. It is
+     * <p>The class for the tab-shaped {@code span} inside a table caption. It is
      * coloured to match the thick border drawn around the table.
      */
     captionTab,
 
     /**
-     * The class of an element that is part of a table header.
+     * <p>The class of an element that is part of a table header.
      */
     tableHeader("th"),
 
     /**
-     * The class of a "tab" that indicates an alternate view of the contents of a table.
+     * <p>The class of a "tab" that indicates an alternate view of the contents of a table.
      * This is used when the table provides filtered views.
      */
     tableTab,
 
     /**
-     * The class of the {@code div} element that contains the tabs used to select
+     * <p>The class of the {@code div} element that contains the tabs used to select
      * the contents of the associated table to be displayed.
      */
     tableTabs,
 
     /**
-     * The class of the cells in a table column used to display the name
+     * <p>The class of the cells in a table column used to display the name
      * of a constructor.
      */
     colConstructorName,
 
     /**
-     * The class of the first column of cells in a table.
+     * <p>The class of the first column of cells in a table.
      * This is typically the "type and modifiers" column, where the type is
      * the type of a field or the return type of a method.
      */
     colFirst,
 
     /**
-     * The class of the last column of cells in a table.
+     * <p>The class of the last column of cells in a table.
      * This is typically the "description" column, where the description is
      * the first sentence of the elements documentation comment.
      */
     colLast,
 
     /**
-     * The class of the cells in a table column used to display additional
+     * <p>The class of the cells in a table column used to display additional
      * information without any particular style.
      */
     colPlain,
 
     /**
-     * The class of the second column of cells in a table.
+     * <p>The class of the second column of cells in a table.
      * This is typically the column that defines the name of a field or the
      * name and parameters of a method.
      */
     colSecond,
 
     /**
-     * A class used to provide the background for the rows of a table,
+     * <p>A class used to provide the background for the rows of a table,
      * to provide a "striped" effect. This class and {@link #oddRowColor}
      * are used on alternating rows.
      * The classes are applied dynamically when table "tabs" are used
@@ -501,7 +504,7 @@ public enum HtmlStyles implements HtmlStyle {
     rowEven,
 
     /**
-     * A class used to provide the background for the rows of a table,
+     * <p>A class used to provide the background for the rows of a table,
      * to provide a "striped" effect. This class and {@link #evenRowColor}
      * are used on alternating rows.
      * The classes are applied dynamically when table "tabs" are used
@@ -516,19 +519,19 @@ public enum HtmlStyles implements HtmlStyle {
     // generated from documentation comments.
 
     /**
-     * The class of the element used to present the documentation comment for a type element.
+     * <p>The class of the element used to present the documentation comment for a type element.
      * The content of the block tags will be in a nested element with class {@link #notes}.
      */
     classDescription,
 
     /**
-     * The class of the element used to present the documentation comment for package element.
+     * <p>The class of the element used to present the documentation comment for package element.
      * The content of the block tags will be in a nested element with class {@link #notes}.
      */
     packageDescription,
 
     /**
-     * The class of the {@code dl} element used to present the block tags in the documentation
+     * <p>The class of the {@code dl} element used to present the block tags in the documentation
      * comment for a package, type or member element.
      * Additional (derived) information, such as implementation or inheritance details, may
      * also appear in this element.
@@ -541,23 +544,23 @@ public enum HtmlStyles implements HtmlStyle {
     // The following constants are used for the components of a signature of an element
 
     /**
-     * The class of an element containing a package signature.
+     * <p>The class of an element containing a package signature.
      */
     packageSignature,
 
     /**
-     * The class of a {@code span} element containing the type name in a
+     * <p>The class of a {@code span} element containing the type name in a
      * type signature.
      */
     typeNameLabel,
 
     /**
-     * The class of an element containing a type signature.
+     * <p>The class of an element containing a type signature.
      */
     typeSignature,
 
     /**
-     * The class of an element containing a member signature.
+     * <p>The class of an element containing a member signature.
      * The signature will contain a member name and, depending on the kind of element,
      * any of the following:
      * annotations, type parameters, modifiers, return type, parameters, and exceptions.
@@ -565,58 +568,64 @@ public enum HtmlStyles implements HtmlStyle {
     memSig,
 
     /**
+     * <p>
      * The class of a {@code span} element containing any annotations in the signature of an element.
      */
     annotations,
 
     /**
+     * <p>
      * The class of a {@code span} element containing any exceptions in a signature of an executable element.
      */
     exceptions,
 
     /**
+     * <p>
      * The class of a {@code span} element containing the {@code extends} or {@code implements} section
      * in a signature of a type element.
      */
     extendsImplements,
 
     /**
-     * The class of a {@code span} containing the element name in the element's signature.
+     * <p>The class of a {@code span} containing the element name in the element's signature.
      */
     elementName,
 
     /**
-     * The class of a {@code span} containing any modifiers in the signature of an element.
+     * <p>The class of a {@code span} containing any modifiers in the signature of an element.
      */
     modifiers,
 
     /**
+     * <p>
      * The class of a {@code span} containing any parameters in the signature of an executable element.
      */
     parameters,
 
     /**
+     * <p>
      * The class of a {@code span} containing the {@code permits} section of a sealed class element.
      */
     permits,
 
     /**
-     * The class used for a {@code sup} element marking an element as preview feature.
+     * <p>The class used for a {@code sup} element marking an element as preview feature.
      */
     previewMark,
 
     /**
-     * The class used for a {@code sup} element marking a method as restricted.
+     * <p>The class used for a {@code sup} element marking a method as restricted.
      */
     restrictedMark,
 
     /**
+     * <p>
      * The class of a {@code span} containing the return type in the signature of a method element.
      */
     returnType,
 
     /**
-     * The class of a {@code span} containing type parameters in the signature of an element,
+     * <p>The class of a {@code span} containing type parameters in the signature of an element,
      * used when the type parameters should reasonably be displayed inline.
      */
     typeParameters,
@@ -628,12 +637,13 @@ public enum HtmlStyles implements HtmlStyle {
     // The following constants are used for items in the static and interactive search indexes.
 
     /**
+     * <p>
      * The class for a {@code div} element in the search widget containing the search form inputs.
      */
     searchForm,
 
     /**
-     * The class for an element that only works with script. A {@code <noscript>}
+     * <p>The class for an element that only works with script. A {@code <noscript>}
      * style in the page head hides every element carrying it when script is
      * disabled, so a control that cannot function is removed rather than left
      * greyed and unusable.
@@ -641,12 +651,12 @@ public enum HtmlStyles implements HtmlStyle {
     script,
 
     /**
-     * The class for a {@code div} element in the search widget containing search-related links.
+     * <p>The class for a {@code div} element in the search widget containing search-related links.
      */
     searchLinks,
 
     /**
-     * The class for a custom searchable item,
+     * <p>The class for a custom searchable item,
      * such as defined with an {@code @index} tag.
      */
     searchTagResult,
@@ -658,144 +668,144 @@ public enum HtmlStyles implements HtmlStyle {
     // The following constants are used in various places across a variety of pages.
 
     /**
-     * The class of a {@code div} element containing part of a documentation comment.
+     * <p>The class of a {@code div} element containing part of a documentation comment.
      */
     block,
 
     /**
-     * The class of a {@code ul} element containing parts of documentation comments.
+     * <p>The class of a {@code ul} element containing parts of documentation comments.
      */
     blockList,
 
     /**
-     * The class of a {@code ul} element in the hierarchical tree view.
+     * <p>The class of a {@code ul} element in the hierarchical tree view.
      */
     circle,
 
     /**
-     * The class of a {@code ul} element listing classes in the uses page.
+     * <p>The class of a {@code ul} element listing classes in the uses page.
      */
     classUses,
 
     /**
-     * The class of an {@code a} element for a link with an external target.
+     * <p>The class of an {@code a} element for a link with an external target.
      */
     extLink,
 
     /**
-     * The class of a {@code section} element containing a hierarchical
+     * <p>The class of a {@code section} element containing a hierarchical
      * tree view.
      */
     hierarchy,
 
     /**
-     * The class of a {@code ul} element with horizontal (inline) display style.
+     * <p>The class of a {@code ul} element with horizontal (inline) display style.
      */
     horizontal,
 
     /**
-     * The class of a {@code div} element that allows its horizontal overflow to be scrolled.
+     * <p>The class of a {@code div} element that allows its horizontal overflow to be scrolled.
      */
     scrollX,
 
     /**
-     * The class of a {@code div} element containing the inheritance tree of
+     * <p>The class of a {@code div} element containing the inheritance tree of
      * a class page.
      */
     inheritance,
 
     /**
-     * The class of a {@code div} element containing a summary of inherited
+     * <p>The class of a {@code div} element containing a summary of inherited
      * members in the class page.
      */
     inheritedList,
 
     /**
-     * The class of an element that acts as a notification for an invalid tag
+     * <p>The class of an element that acts as a notification for an invalid tag
      * or other invalid items.
      */
     invalidTag,
 
     /**
-     * The class of a {@code p} element containing legal copy in the page footer.
+     * <p>The class of a {@code p} element containing legal copy in the page footer.
      */
     legalCopy,
 
     /**
-     * The class of an {@code a} element for a link in member summary lists.
+     * <p>The class of an {@code a} element for a link in member summary lists.
      */
     memLink,
 
     /**
-     * The class of a {@code dl} element containing serial UID information in
+     * <p>The class of a {@code dl} element containing serial UID information in
      * the serialized form page.
      */
     nameValue,
 
     /**
-     * The class of a heading that names a package, so it can be styled apart
+     * <p>The class of a heading that names a package, so it can be styled apart
      * from other headings, for example with a package icon.
      */
     packageHeading("package"),
 
     /**
-     * The class of a {@code span} element containing the package hierarchy
+     * <p>The class of a {@code span} element containing the package hierarchy
      * label in the tree page.
      */
     packageHierarchyLabel,
 
     /**
-     * The class of a {@code li} element containing a content section of
+     * <p>The class of a {@code li} element containing a content section of
      * the package uses page.
      */
     packageUses,
 
     /**
-     * The class of a {@code section} element for a package in the serialized
+     * <p>The class of a {@code section} element for a package in the serialized
      * form page.
      */
     serializedPackageContainer,
 
     /**
-     * The class of a {@code div} element containing source code in the
+     * <p>The class of a {@code div} element containing source code in the
      * source page.
      */
     sourceContainer,
 
     /**
-     * The class of a {@code details} element holding a class page's own source,
+     * <p>The class of a {@code details} element holding a class page's own source,
      * collapsed until the reader opens it. Emitted only when the build embeds
      * source.
      */
     sourceDetails,
 
     /**
-     * The braces badge on a breadcrumb crumb, linking to the source of that class
+     * <p>The braces badge on a breadcrumb crumb, linking to the source of that class
      * at the line it is declared on. Emitted only when the build embeds source, so
      * a build without it has no element for the rule to match.
      */
     sourceLink,
 
     /**
-     * The class of a {@code span} element containing a line number in the
+     * <p>The class of a {@code span} element containing a line number in the
      * source page.
      */
     sourceLineNo,
 
     /**
-     * The control on a member's signature that reveals that member's source in
+     * <p>The control on a member's signature that reveals that member's source in
      * place. Emitted only when the build embeds source.
      */
     sourceToggle,
 
     /**
-     * The class of a {@code section} element holding a class page's own source.
+     * <p>The class of a {@code section} element holding a class page's own source.
      * Emitted only when the build embeds source.
      */
     sourceView,
 
     /**
-     * The class of an {@code a} element for a link to a class or interface.
+     * <p>The class of an {@code a} element for a link to a class or interface.
      */
     typeNameLink;
 
@@ -812,7 +822,7 @@ HtmlStyles() {
     }
 
     /**
-     * Returns the CSS class name associated with this style.
+     * <p>Returns the CSS class name associated with this style.
      * @return the CSS class name
      */
     public String cssName() {

@@ -8,7 +8,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests the per-client rate limiting of "Request error" warnings in
+ * <p>Tests the per-client rate limiting of "Request error" warnings in
  * {@link I2PTunnelHTTPServer}.
  *
  * A single torrent client that reconnects without sending a request produced
@@ -27,13 +27,13 @@ public class RequestErrorLimiterTest {
         I2PTunnelHTTPServer.resetRequestErrorLimiter();
     }
 
-    /** The first request error for a client is always reported. */
+    /** <p>The first request error for a client is always reported. */
     @Test
     public void firstOccurrenceLogs() {
         assertTrue(I2PTunnelHTTPServer.shouldLogRequestError(PEER_A, T0));
     }
 
-    /** A repeat inside the interval is suppressed. */
+    /** <p>A repeat inside the interval is suppressed. */
     @Test
     public void repeatWithinIntervalSuppressed() {
         assertTrue(I2PTunnelHTTPServer.shouldLogRequestError(PEER_A, T0));
@@ -41,7 +41,7 @@ public class RequestErrorLimiterTest {
         assertFalse(I2PTunnelHTTPServer.shouldLogRequestError(PEER_A, T0 + 1000));
     }
 
-    /** Suppression ends exactly at the interval boundary, not before it. */
+    /** <p>Suppression ends exactly at the interval boundary, not before it. */
     @Test
     public void logsAgainAtIntervalBoundary() {
         assertTrue(I2PTunnelHTTPServer.shouldLogRequestError(PEER_A, T0));
@@ -50,7 +50,7 @@ public class RequestErrorLimiterTest {
         assertTrue(I2PTunnelHTTPServer.shouldLogRequestError(PEER_A, T0 + interval));
     }
 
-    /** Suppression is per client: one noisy peer must not silence another. */
+    /** <p>Suppression is per client: one noisy peer must not silence another. */
     @Test
     public void distinctClientsAreIndependent() {
         assertTrue(I2PTunnelHTTPServer.shouldLogRequestError(PEER_A, T0));
@@ -61,7 +61,7 @@ public class RequestErrorLimiterTest {
     }
 
     /**
-     * A burst of distinct peers must not grow the tracking map without bound.
+     * <p>A burst of distinct peers must not grow the tracking map without bound.
      * Stale entries are evicted once the cap is reached.
      */
     @Test
@@ -81,7 +81,7 @@ public class RequestErrorLimiterTest {
     }
 
     /**
-     * A burst of distinct peers arriving inside a single interval leaves
+     * <p>A burst of distinct peers arriving inside a single interval leaves
      * nothing stale to prune, so pruning alone would not bound the map.
      * This was a real defect found by {@link #mapStaysBoundedUnderDistinctPeerBurst}.
      */
@@ -97,7 +97,7 @@ public class RequestErrorLimiterTest {
     }
 
     /**
-     * An unknown client (null base32) is always logged. Suppressing it would
+     * <p>An unknown client (null base32) is always logged. Suppressing it would
      * hide errors we cannot attribute, and there is nothing to rate limit.
      */
     @Test
@@ -107,7 +107,7 @@ public class RequestErrorLimiterTest {
         assertEquals(0, I2PTunnelHTTPServer.trackedErrorClients());
     }
 
-    /** Suppression must not consume tracking slots. */
+    /** <p>Suppression must not consume tracking slots. */
     @Test
     public void suppressedRepeatsDoNotAddEntries() {
         assertTrue(I2PTunnelHTTPServer.shouldLogRequestError(PEER_A, T0));

@@ -8,12 +8,12 @@ import java.io.InputStream;
 import net.i2p.data.DataHelper;
 
 /**
- * Decode only.
+ * <p>Decode only.
  */
 public class SevenBit extends Encoding {
 
 	/**
-	 * A bare instance is ready to decode; the only inherited state is the logger that
+	 * <p>A bare instance is ready to decode; the only inherited state is the logger that
 	 * Encoding's constructor sets up from the global context. {@link #encode} always rejects.
 	 */
 	public SevenBit() {}
@@ -24,7 +24,7 @@ public class SevenBit extends Encoding {
 	}
 
 	/**
-	 * Verify the bytes are 7-bit clean and return them as text.
+	 * <p>Verify the bytes are 7-bit clean and return them as text.
 	 *
 	 * @throws EncodingException always; 7bit decodes but has no encoder
 	 */
@@ -33,7 +33,7 @@ public class SevenBit extends Encoding {
 	}
 
 	/**
-	 * Pass the bytes through after checking they are 7-bit.
+	 * <p>Pass the bytes through after checking they are 7-bit.
 	 *
 	 * @throws DecodingException on illegal characters
 	 */
@@ -56,7 +56,7 @@ public class SevenBit extends Encoding {
 	}
 
 	/**
-	 * We don't do any 8-bit checks like we do for decode(byte[]).
+	 * <p>We don't do any 8-bit checks like we do for decode(byte[]).
 	 * @return the buffer unchanged, without the 8-bit check decode(byte[]) makes
 	 */
 	@Override
@@ -65,7 +65,7 @@ public class SevenBit extends Encoding {
 	}
 
 	/**
-	 * Copy in to out, unchanged
+	 * <p>Copy in to out, unchanged
 	 * We don't do any 8-bit checks like we do for decode(byte[]).
 	 * @since 0.9.34
 	 */

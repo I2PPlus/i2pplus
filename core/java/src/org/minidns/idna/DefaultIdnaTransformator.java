@@ -15,18 +15,18 @@ import org.minidns.dnsname.DnsName;
 import java.net.IDN;
 
 /**
- * IDNA transformator backed by {@link java.net.IDN}, with a root-label workaround.
+ * <p>IDNA transformator backed by {@link java.net.IDN}, with a root-label workaround.
  */
 public class DefaultIdnaTransformator implements IdnaTransformator {
 
     /**
-     * Constructor. Each transform is a stateless delegation to {@link java.net.IDN},
+     * <p>Constructor. Each transform is a stateless delegation to {@link java.net.IDN},
      * so a bare instance is usable wherever an IdnaTransformator is required.
      */
     public DefaultIdnaTransformator() {}
 
     /**
-     * Converts a domain name to its ASCII (punycode) form, passing a bare dot through
+     * <p>Converts a domain name to its ASCII (punycode) form, passing a bare dot through
      * unchanged because some IDN implementations reject it.
      */
     @Override
@@ -42,7 +42,7 @@ public class DefaultIdnaTransformator implements IdnaTransformator {
     }
 
     /**
-     * Converts an ASCII (punycode) domain name back to its Unicode form.
+     * <p>Converts an ASCII (punycode) domain name back to its Unicode form.
      */
     @Override
     public String toUnicode(String input) {

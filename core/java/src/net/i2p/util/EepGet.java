@@ -40,7 +40,7 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 
 /**
- * EepGet [-p 127.0.0.1:4444]
+ * <p>EepGet [-p 127.0.0.1:4444]
  * [-n #retries]
  * [-o outputFile]
  * [-m markSize lineLen]
@@ -48,72 +48,72 @@ import net.i2p.data.DataHelper;
  */
 @SuppressWarnings("PMD.CloseResource")
 public class EepGet {
-    /** I2P application context for configuration, logging, and random number generation. */
+    /** <p>I2P application context for configuration, logging, and random number generation. */
     protected final I2PAppContext _context;
-    /** Logger for this instance. */
+    /** <p>Logger for this instance. */
     protected final Log _log;
-    /** Fixed retry delay in ms, -1 selects the jittered default @since 0.9.71+. */
+    /** <p>Fixed retry delay in ms, -1 selects the jittered default @since 0.9.71+. */
     protected final long _retryDelayMs;
-    /** Whether to route requests through an HTTP proxy. */
+    /** <p>Whether to route requests through an HTTP proxy. */
     protected final boolean _shouldProxy;
-    /** Proxy hostname or IP address. */
+    /** <p>Proxy hostname or IP address. */
     protected final String _proxyHost;
-    /** Proxy port number. */
+    /** <p>Proxy port number. */
     protected final int _proxyPort;
-    /** Maximum number of retry attempts per fetch. */
+    /** <p>Maximum number of retry attempts per fetch. */
     protected final int _numRetries;
     /**
-     * Minimum acceptable response size in bytes, -1 signifies unlimited,
+     * <p>Minimum acceptable response size in bytes, -1 signifies unlimited,
      * applied both against whole responses and chunks.
      */
     private final long _minSize;
     /**
-     * Maximum acceptable response size in bytes, -1 signifies unlimited,
+     * <p>Maximum acceptable response size in bytes, -1 signifies unlimited,
      * applied both against whole responses and chunks.
      */
     private final long _maxSize;
-    /** Path to the output file for saving the fetched content. */
+    /** <p>Path to the output file for saving the fetched content. */
     protected final String _outputFile;
-    /** Output stream destination, overrides outputFile when non-null. */
+    /** <p>Output stream destination, overrides outputFile when non-null. */
     protected final OutputStream _outputStream;
-    /** The URL we were asked to fetch. */
+    /** <p>The URL we were asked to fetch. */
     protected final String _url;
-    /** The URL we actually fetch from (may differ from _url in case of redirect). */
+    /** <p>The URL we actually fetch from (may differ from _url in case of redirect). */
     protected String _actualURL;
-    /** POST data as a string body (for application/x-www-form-urlencoded). */
+    /** <p>POST data as a string body (for application/x-www-form-urlencoded). */
     private String _postData;
-    /** POST data as raw binary bytes. */
+    /** <p>POST data as raw binary bytes. */
     private byte[] _postBinaryData;
-    /** POST data read from a file. */
+    /** <p>POST data read from a file. */
     private File _postDataFile;
-    /** Whether to allow caching of the fetched response. */
+    /** <p>Whether to allow caching of the fetched response. */
     private boolean _allowCaching;
-    /** Registered status listeners for progress callbacks. */
+    /** <p>Registered status listeners for progress callbacks. */
     protected final List<StatusListener> _listeners;
-    /** Additional HTTP headers to include in the request. */
+    /** <p>Additional HTTP headers to include in the request. */
     protected List<String> _extraHeaders;
 
-    /** Whether to continue fetching; set false to abort. */
+    /** <p>Whether to continue fetching; set false to abort. */
     protected volatile boolean _keepFetching;
     /**
-     * The socket connection to the proxy or the target server (if not proxied).
+     * <p>The socket connection to the proxy or the target server (if not proxied).
      * Warning - null when extended by I2PSocketEepGet.
      */
     protected Socket _proxy;
-    /** Output stream to the proxy/server socket. */
+    /** <p>Output stream to the proxy/server socket. */
     protected OutputStream _proxyOut;
-    /** Input stream from the proxy/server socket. */
+    /** <p>Input stream from the proxy/server socket. */
     protected InputStream _proxyIn;
-    /** Output stream for writing fetched data (file or pipe). */
+    /** <p>Output stream for writing fetched data (file or pipe). */
     protected OutputStream _out;
-    /** Total bytes transferred across all attempts, including resumed content. */
+    /** <p>Total bytes transferred across all attempts, including resumed content. */
     protected long _alreadyTransferred;
-    /** Body bytes transferred in the current {@link #fetch()}, summed across attempts. */
+    /** <p>Body bytes transferred in the current {@link #fetch()}, summed across attempts. */
     protected long _bytesTransferred;
-    /** Remaining bytes on the current attempt, -1 if unknown (chunked or no Content-Length). */
+    /** <p>Remaining bytes on the current attempt, -1 if unknown (chunked or no Content-Length). */
     protected long _bytesRemaining;
     /**
-     * Zero-based attempt counter for the current fetch; read by the watchdog
+     * <p>Zero-based attempt counter for the current fetch; read by the watchdog
      * command.
      * <p>One writer: {@code fetch()} resets and increments it on the fetching
      * thread, one fetch at a time per instance, so the increment cannot race
@@ -122,7 +122,7 @@ public class EepGet {
      */
     protected volatile int _currentAttempt;
     /**
-     * Attempts since the last one that moved body bytes - the retry budget the
+     * <p>Attempts since the last one that moved body bytes - the retry budget the
      * fetch loop actually checks.
      * <p>{@link #_currentAttempt} counts every attempt, so an outage longer than
      * {@code numRetries} abandons a fetch that is still resuming: measured on a
@@ -133,42 +133,42 @@ public class EepGet {
      * fetch has stopped making progress.
      */
     private int _unproductiveAttempts;
-    /** HTTP response status code, -1 if no response received. */
+    /** <p>HTTP response status code, -1 if no response received. */
     protected volatile int _responseCode = -1;
-    /** HTTP response status text (e.g. "OK", "Not Found"). */
+    /** <p>HTTP response status text (e.g. "OK", "Not Found"). */
     protected String _responseText;
-    /** Whether to write error response bodies to the output. */
+    /** <p>Whether to write error response bodies to the output. */
     protected volatile boolean _shouldWriteErrorToOutput;
-    /** ETag received from the server (for conditional requests). */
+    /** <p>ETag received from the server (for conditional requests). */
     protected String _etag;
-    /** Last-Modified header received from the server. */
+    /** <p>Last-Modified header received from the server. */
     protected String _lastModified;
-    /** Original ETag passed in constructor, preserved across redirects. */
+    /** <p>Original ETag passed in constructor, preserved across redirects. */
     protected final String _etagOrig;
-    /** Original Last-Modified passed in constructor, preserved across redirects. */
+    /** <p>Original Last-Modified passed in constructor, preserved across redirects. */
     protected final String _lastModifiedOrig;
-    /** Whether the response is using chunked transfer encoding. */
+    /** <p>Whether the response is using chunked transfer encoding. */
     protected volatile boolean _encodingChunked;
-    /** Whether the server returned 304 Not Modified. */
+    /** <p>Whether the server returned 304 Not Modified. */
     protected volatile boolean _notModified;
-    /** Content-Type header value from the response. */
+    /** <p>Content-Type header value from the response. */
     protected String _contentType;
-    /** Server header value from the response. */
+    /** <p>Server header value from the response. */
     protected String _server;
-    /** Status header value from the response. */
+    /** <p>Status header value from the response. */
     protected String _status;
-    /** Transfer-Encoding header value from the response. */
+    /** <p>Transfer-Encoding header value from the response. */
     protected String _transferEncoding;
-    /** Content-Encoding header value from the response. */
+    /** <p>Content-Encoding header value from the response. */
     protected String _contentEncoding;
-    /** Content-Language header value from the response. */
+    /** <p>Content-Language header value from the response. */
     protected String _contentLanguage;
-    /** Cache-Control header value from the response. */
+    /** <p>Cache-Control header value from the response. */
     protected String _cacheControl;
-    /** Accept-Ranges header value from the response. */
+    /** <p>Accept-Ranges header value from the response. */
     protected String _acceptRanges;
     /**
-     * Bytes to ask for per request when fetching in chunks, 0 to ask for the
+     * <p>Bytes to ask for per request when fetching in chunks, 0 to ask for the
      * whole remainder. Set from -R on the command line.
      *
      * @since 0.9.72+
@@ -176,45 +176,45 @@ public class EepGet {
     protected long _chunkBytes;
 
     /**
-     * The whole length of the file being fetched, as the last response stated it -
+     * <p>The whole length of the file being fetched, as the last response stated it -
      * from Content-Range on a 206 or Content-Length on a 200. Negative until a
      * response gives one, which is also the case for a chunked body with no total.
      *
      * @since 0.9.72+
      */
     protected long _totalBytesKnown = -1;
-    /** Vary header value from the response. */
+    /** <p>Vary header value from the response. */
     protected String _vary;
-    /** Expires header value from the response. */
+    /** <p>Expires header value from the response. */
     protected String _expiryDate;
-    /** Set-Cookie header value from the response. */
+    /** <p>Set-Cookie header value from the response. */
     protected String _cookie;
-    /** Referrer-Policy header value from the response. */
+    /** <p>Referrer-Policy header value from the response. */
     protected String _referrerPolicy;
-    /** X-Frame-Options header value from the response. */
+    /** <p>X-Frame-Options header value from the response. */
     protected String _xframeOptions;
-    /** Content-Security-Policy header value from the response. */
+    /** <p>Content-Security-Policy header value from the response. */
     protected String _csp;
-    /** X-XSS-Protection header value from the response. */
+    /** <p>X-XSS-Protection header value from the response. */
     protected String _xssProtection;
-    /** X-Content-Type-Options header value from the response. */
+    /** <p>X-Content-Type-Options header value from the response. */
     protected String _xContentTypeOptions;
-    /** X-Powered-By header value from the response. */
+    /** <p>X-Powered-By header value from the response. */
     protected String _xPoweredBy;
-    /** Content-Range header value from the response, for validating 206/416 resumes. */
+    /** <p>Content-Range header value from the response, for validating 206/416 resumes. */
     protected String _contentRange;
-    /** Whether the current transfer attempt failed (non-2xx response code). */
+    /** <p>Whether the current transfer attempt failed (non-2xx response code). */
     protected volatile boolean _transferFailed;
-    /** Whether the fetch was aborted due to timeout or user request. */
+    /** <p>Whether the fetch was aborted due to timeout or user request. */
     protected volatile boolean _aborted;
-    /** Timeout in ms for receiving the HTTP response headers. */
+    /** <p>Timeout in ms for receiving the HTTP response headers. */
     protected volatile int _fetchHeaderTimeout;
-    /** Total timeout in ms for the entire fetch operation. */
+    /** <p>Total timeout in ms for the entire fetch operation. */
     protected volatile int _fetchTotalTimeout;
-    /** Inactivity timeout in ms between data packets. */
+    /** <p>Inactivity timeout in ms between data packets. */
     protected volatile int _fetchInactivityTimeout;
     /**
-     * Generation of the current fetch() call, incremented at each entry so a
+     * <p>Generation of the current fetch() call, incremented at each entry so a
      * watchdog command from a previous fetch can never abort a reused instance.
      * <p>One writer: {@code fetch()} runs on the caller's thread and one call is
      * in flight per instance, so the increment needs no atomic type. The
@@ -225,53 +225,53 @@ public class EepGet {
      */
     private volatile int _fetchGeneration;
     /**
-     * Absolute deadline ({@link java.lang.System#currentTimeMillis}) for the whole fetch
+     * <p>Absolute deadline ({@link java.lang.System#currentTimeMillis}) for the whole fetch
      * operation, or 0 for none. Set once at fetch() entry.
      * @since 0.9.71+
      */
     private volatile long _fetchDeadlineMs;
-    /** Maximum number of complete (zero-byte) failures before giving up. */
+    /** <p>Maximum number of complete (zero-byte) failures before giving up. */
     protected volatile int _maxCompleteFails;
-    /** Counter tracking the number of HTTP redirects followed. */
+    /** <p>Counter tracking the number of HTTP redirects followed. */
     protected AtomicInteger _redirects;
-    /** Location header value from redirect or 407 proxy auth response. */
+    /** <p>Location header value from redirect or 407 proxy auth response. */
     protected String _redirectLocation;
-    /** Whether the response body is gzip-compressed. */
+    /** <p>Whether the response body is gzip-compressed. */
     protected boolean _isGzippedResponse;
-    /** IOException from the background decompressor thread, if any. */
+    /** <p>IOException from the background decompressor thread, if any. */
     protected IOException _decompressException;
 
-    /** Authentication state for proxy digest/basic auth; created via {@link #addAuthorization}. */
+    /** <p>Authentication state for proxy digest/basic auth; created via {@link #addAuthorization}. */
     protected AuthState _authState;
 
     /**
-     * Default User-Agent header value.
+     * <p>Default User-Agent header value.
      * This will be replaced by the HTTP Proxy if we are using it.
      */
     protected static final String USER_AGENT = "Wget/1.11.4";
-    /** Property name for connect timeout configuration. */
+    /** <p>Property name for connect timeout configuration. */
     static final String PROP_CONNECT_TIMEOUT = "eepget.connectTimeout";
-    /** Property name for inactivity timeout configuration. */
+    /** <p>Property name for inactivity timeout configuration. */
     static final String PROP_INACTIVITY_TIMEOUT = "eepget.inactivityTimeout";
-    /** Property name for max complete fails configuration. */
+    /** <p>Property name for max complete fails configuration. */
     static final String PROP_MAX_COMPLETE_FAILS = "eepget.maxCompleteFails";
-    /** Property name for default retries configuration. */
+    /** <p>Property name for default retries configuration. */
     static final String PROP_DEFAULT_RETRIES = "eepget.defaultRetries";
     /**
-     * Property name for the fixed retry delay in milliseconds.
+     * <p>Property name for the fixed retry delay in milliseconds.
      * A value of -1 (the default) selects the jittered delay; 0 retries immediately
      * (test suites) and any positive value sets an exact delay.
      * @since 0.9.71+
      */
     static final String PROP_RETRY_DELAY = "eepget.retryDelayMs";
-    /** Default connect timeout in milliseconds (90 seconds). */
+    /** <p>Default connect timeout in milliseconds (90 seconds). */
     protected static final int DEFAULT_CONNECT_TIMEOUT = 90*1000;
-    /** Default inactivity timeout in milliseconds (5 minutes). */
+    /** <p>Default inactivity timeout in milliseconds (5 minutes). */
     protected static final int DEFAULT_INACTIVITY_TIMEOUT = 5*60*1000;
-    /** Maximum times to try without getting any data at all, even if numRetries is higher @since 0.7.14. */
+    /** <p>Maximum times to try without getting any data at all, even if numRetries is higher @since 0.7.14. */
     protected static final int DEFAULT_MAX_COMPLETE_FAILS = 20;
     /**
-     * How many full retry budgets a fetch may spend, now that an attempt which
+     * <p>How many full retry budgets a fetch may spend, now that an attempt which
      * moved body bytes stops counting against the budget, see
      * {@link #unproductiveAttempts(int, boolean)}.
      * <p>The budget alone would not bound the loop - a download that resumes on
@@ -283,14 +283,14 @@ public class EepGet {
      * @since 0.9.72+
      */
     static final int MAX_PRODUCTIVE_ROUNDS = 4;
-    /** Default number of retry attempts. */
+    /** <p>Default number of retry attempts. */
     protected static final int DEFAULT_NUM_RETRIES = 10;
-    /** Base retry delay in milliseconds when the jittered default is used @since 0.9.71+. */
+    /** <p>Base retry delay in milliseconds when the jittered default is used @since 0.9.71+. */
     protected static final int DEFAULT_RETRY_DELAY = 5*1000;
-    /** Maximum additional jitter in milliseconds added to the base retry delay @since 0.9.71+. */
+    /** <p>Maximum additional jitter in milliseconds added to the base retry delay @since 0.9.71+. */
     protected static final int DEFAULT_RETRY_JITTER = 10*1000;
     /**
-     * Largest base retry delay, in milliseconds - the backoff doubles from
+     * <p>Largest base retry delay, in milliseconds - the backoff doubles from
      * {@link #DEFAULT_RETRY_DELAY} to here and stays.
      * <p>A flat delay spends the retry budget inside the outage instead of riding
      * it out: measured on a 185 MB fetch, 12 attempts waited a flat 5-15 s each,
@@ -302,10 +302,10 @@ public class EepGet {
      * @since 0.9.72+
      */
     protected static final int DEFAULT_RETRY_BACKOFF_CAP = 30*1000;
-    /** Data-phase stall abort message, thrown when the SocketTimeout watchdog fires mid-body @since 0.9.71+. */
+    /** <p>Data-phase stall abort message, thrown when the SocketTimeout watchdog fires mid-body @since 0.9.71+. */
     private static final String MSG_DATA_TIMEOUT = "Timed out reading the HTTP data";
     /**
-     * Suffix of the sidecar marker file recording that the output file holds
+     * <p>Suffix of the sidecar marker file recording that the output file holds
      * transparently-decompressed (gunzipped) bytes rather than raw response
      * bytes, so its length must not be used as a Range resume offset.
      * @since 0.9.71+
@@ -313,7 +313,7 @@ public class EepGet {
     static final String GZIP_PARTIAL_MARKER_SUFFIX = ".i2pgz";
 
     /**
-     * Response and request headers whose value is a credential
+     * <p>Response and request headers whose value is a credential
      * (a session cookie, a bearer token, a proxy challenge), so the debug log
      * reports the length of the value, never the value. Lower-case, as the log
      * decision is made on the lower-cased header name.
@@ -331,7 +331,7 @@ public class EepGet {
     }
 
     /**
-     * A header value longer than this is reported by length only, to keep an
+     * <p>A header value longer than this is reported by length only, to keep an
      * emitted debug line inside the house width.
      *
      * @since 0.9.72+
@@ -339,7 +339,7 @@ public class EepGet {
     private static final int MAX_LOG_HEADER_VALUE = 64;
 
     /**
-     * A failure reason longer than this is cut. The reason is the payload of a
+     * <p>A failure reason longer than this is cut. The reason is the payload of a
      * fetch-failed line, and a runaway redirect chain puts its whole URL chain
      * in the exception message, which would make one log line 300 characters of
      * URLs nobody followed.
@@ -349,7 +349,7 @@ public class EepGet {
     private static final int MAX_REASON_LEN = 120;
 
     /**
-     * How many inflated bytes the decompressor moves at a time. The same size the
+     * <p>How many inflated bytes the decompressor moves at a time. The same size the
      * plain copy helper uses, so bounding the stream costs no more memory than the
      * copy it replaces.
      *
@@ -358,7 +358,7 @@ public class EepGet {
     private static final int GUNZIP_BUFFER_SIZE = 8192;
 
     /**
-     * Most bytes a chunk-size line may be. RFC 9112 gives the size at most 19
+     * <p>Most bytes a chunk-size line may be. RFC 9112 gives the size at most 19
      * hex digits plus a chunk extension, so anything past a few dozen bytes is a
      * misframed stream, and the server decides how long the line is: read one
      * byte at a time into a buffer that grows until two line endings show up, an
@@ -370,7 +370,7 @@ public class EepGet {
     static final int MAX_CHUNK_LINE = 4096;
 
     /**
-     * Creates a new EepGet instance with proxy support, defaulting to allow caching.
+     * <p>Creates a new EepGet instance with proxy support, defaulting to allow caching.
      *
      * @param ctx I2P app context
      * @param proxyHost hostname of the HTTP proxy, reached over an
@@ -386,7 +386,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance with proxy support and configurable caching.
+     * <p>Creates a new EepGet instance with proxy support and configurable caching.
      *
      * @param ctx I2P app context
      * @param proxyHost hostname of the HTTP proxy, reached over an
@@ -403,7 +403,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance without a proxy, defaulting to allow caching.
+     * <p>Creates a new EepGet instance without a proxy, defaulting to allow caching.
      *
      * @param ctx I2P app context
      * @param numRetries number of retries
@@ -415,7 +415,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance without a proxy, with configurable caching.
+     * <p>Creates a new EepGet instance without a proxy, with configurable caching.
      *
      * @param ctx I2P app context
      * @param numRetries number of retries
@@ -428,7 +428,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance with explicit proxy control, defaulting to allow caching.
+     * <p>Creates a new EepGet instance with explicit proxy control, defaulting to allow caching.
      *
      * @param ctx I2P app context
      * @param shouldProxy whether to use a proxy
@@ -446,7 +446,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance with POST data support.
+     * <p>Creates a new EepGet instance with POST data support.
      *
      * @param ctx I2P app context
      * @param shouldProxy whether to use a proxy
@@ -465,7 +465,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance with conditional fetch via ETag.
+     * <p>Creates a new EepGet instance with conditional fetch via ETag.
      *
      * @param ctx I2P app context
      * @param shouldProxy whether to use a proxy
@@ -485,7 +485,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance with conditional fetch via ETag and Last-Modified.
+     * <p>Creates a new EepGet instance with conditional fetch via ETag and Last-Modified.
      *
      * @param ctx I2P app context
      * @param shouldProxy whether to use a proxy
@@ -506,7 +506,7 @@ public class EepGet {
     }
 
     /**
-     * Creates a new EepGet instance with size limits, output stream, and POST data.
+     * <p>Creates a new EepGet instance with size limits, output stream, and POST data.
      *
      * @param ctx I2P app context
      * @param shouldProxy whether to use a proxy
@@ -531,7 +531,7 @@ public class EepGet {
     }
 
     /**
-     * Full constructor for EepGet with all parameters.
+     * <p>Full constructor for EepGet with all parameters.
      *
      * @param ctx I2P app context
      * @param shouldProxy whether to use a proxy
@@ -580,7 +580,7 @@ public class EepGet {
     }
 
     /**
-     * Command-line entry point for EepGet.
+     * <p>Command-line entry point for EepGet.
      * <p>
      * Usage: eepget [-p 127.0.0.1:4444 | -c] [-n #retries] [-e etag] [-o outputFile]
      * [-t inactivityTimeout] [-u username] [-x password]
@@ -760,7 +760,7 @@ public class EepGet {
     }
 
     /**
-     * Parse URL for a viable filename.
+     * <p>Parse URL for a viable filename.
      *
      * @param   url  a URL giving the location of an online resource
      * @return       a filename to save the resource as on local filesystem
@@ -809,9 +809,9 @@ public class EepGet {
         return name;
     }
 
-    /** Pattern matching paths consisting only of slashes. */
+    /** <p>Pattern matching paths consisting only of slashes. */
     private static final Pattern MULTI_SLASHES = Pattern.compile("/+");
-    /** Characters forbidden in filenames, including control characters (borrowed from snark). */
+    /** <p>Characters forbidden in filenames, including control characters (borrowed from snark). */
     private static final char[] ILLEGAL = new char[] {
         '<', '>', ':', '"', '/', '\\', '|', '?', '*',
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
@@ -819,7 +819,7 @@ public class EepGet {
         0x7f };
 
     /**
-     * Removes characters unsafe for filenames, replacing them with underscores.
+     * <p>Removes characters unsafe for filenames, replacing them with underscores.
      * References: http://msdn.microsoft.com/en-us/library/aa365247%28VS.85%29.aspx
      *
      * @param name the raw name to sanitize
@@ -841,7 +841,7 @@ public class EepGet {
     }
 
     /**
-     * The command-line help text, listing every option accepted by {@link #main}.
+     * <p>The command-line help text, listing every option accepted by {@link #main}.
      * The defaults shown must match the constants and properties read in
      * main().
      *
@@ -870,17 +870,18 @@ public class EepGet {
     }
 
     /**
-     * Print the command-line help to stdout.
+     * <p>Print the command-line help to stdout.
      *
      * @see #usageText()
      */
     private static void usage() { System.out.println(usageText()); }
 
     /**
-     * Callback interface for monitoring EepGet transfer progress.
+     * <p>Callback interface for monitoring EepGet transfer progress.
      */
     public static interface StatusListener {
         /**
+         * <p>
          * Total length should be == alreadyTransferred + currentWrite + bytesRemaining for all calls.
          *
          * @param alreadyTransferred total of all attempts, not including currentWrite
@@ -902,7 +903,7 @@ public class EepGet {
          */
         public void bytesTransferred(long alreadyTransferred, int currentWrite, long bytesTransferred, long bytesRemaining, String url);
         /**
-         * Transfer complete notification.
+         * <p>Transfer complete notification.
          *
          * @see #bytesTransferred
          * @param alreadyTransferred total bytes transferred
@@ -915,7 +916,7 @@ public class EepGet {
          */
         public void transferComplete(long alreadyTransferred, long bytesTransferred, long bytesRemaining, String url, String outputFile, boolean notModified);
         /**
-         * Attempt failed notification.
+         * <p>Attempt failed notification.
          *
          * @see #bytesTransferred
          * @param url the address whose fetch attempt failed
@@ -928,7 +929,7 @@ public class EepGet {
          */
         public void attemptFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt, int numRetries, Exception cause);
         /**
-         * Transfer failed notification.
+         * <p>Transfer failed notification.
          *
          * @see #bytesTransferred
          * @param url the address whose transfer failed
@@ -940,6 +941,7 @@ public class EepGet {
         public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt);
 
         /**
+         * <p>
          * Note: Headers are not processed, and this is not called, for most error response codes,
          * unless {@link #setWriteErrorToOutput()} is called before fetch().
          * To be changed?
@@ -952,14 +954,14 @@ public class EepGet {
         public void headerReceived(String url, int currentAttempt, String key, String val);
 
         /**
-         * Called when a new attempt to fetch the URL is starting.
+         * <p>Called when a new attempt to fetch the URL is starting.
          * @param url the URL being attempted
          */
         public void attempting(String url);
     }
 
     /**
-     * Pure decision: how long to wait before the {@code round} retry without
+     * <p>Pure decision: how long to wait before the {@code round} retry without
      * progress, with the base delay doubling up to a cap.
      * <p>The outage this is meant to survive is longer than the wait: a proxy-side
      * 504 or an unestablished tunnel clears in tens of seconds to minutes, so a
@@ -989,7 +991,7 @@ public class EepGet {
     }
 
     /**
-     * The shortest wait after an attempt the proxy gave up on reaching the
+     * <p>The shortest wait after an attempt the proxy gave up on reaching the
      * destination for. Streaming's connect cooldown plus one handshake window is
      * what the proxy spends before it answers 504, so a shorter wait walks
      * straight back into the same refusal.
@@ -999,7 +1001,7 @@ public class EepGet {
     static final long GATEWAY_TIMEOUT_COOLDOWN_MS = 30 * 1000L;
 
     /**
-     * Pure decision: the wait before retrying an attempt the proxy refused.
+     * <p>Pure decision: the wait before retrying an attempt the proxy refused.
      * <p>A 504 says the proxy stopped trying to reach the destination, not that a
      * live transfer stalled: the destination is sitting in streaming's connect
      * cooldown, and a retry that starts inside that cooldown pays the refusal
@@ -1024,7 +1026,7 @@ public class EepGet {
     }
 
     /**
-     * Pure decision: the retry budget counter after one attempt.
+     * <p>Pure decision: the retry budget counter after one attempt.
      * <p>An attempt that moved body bytes resets the count, because the fetch is
      * still resuming and the outage is not evidence that the transfer is dead; an
      * attempt that moved nothing is one step toward giving up. Counting every
@@ -1041,7 +1043,7 @@ public class EepGet {
     }
 
     /**
-     * Pure decision: whether the retry loop has run out of reasons to try again.
+     * <p>Pure decision: whether the retry loop has run out of reasons to try again.
      * <p>Three separate limits, because they answer three different questions.
      * {@code unproductiveAttempts} answers "is this transfer still recovering" -
      * an attempt that moved bytes resets it, so a download that keeps resuming is
@@ -1067,7 +1069,7 @@ public class EepGet {
     }
 
     /**
-     * Bytes to show on a progress line: what this attempt has written plus what
+     * <p>Bytes to show on a progress line: what this attempt has written plus what
      * a resume started with.
      * <p>A resumed fetch has to report where the file is, not where the attempt
      * began - otherwise a 350 MB file already a twelfth down shows 0K and 0.0%
@@ -1084,7 +1086,7 @@ public class EepGet {
     }
 
     /**
-     * The tail of the row for one failed attempt: why it failed, what that attempt
+     * <p>The tail of the row for one failed attempt: why it failed, what that attempt
      * wrote, and how much of the file is durable on disk.
      * <p>The cumulative byte counter is the wrong figure to print per attempt - a
      * run of attempts that each died before the body started repeats the same
@@ -1115,7 +1117,7 @@ public class EepGet {
     }
 
     /**
-     * The tail of the row for a transfer that gave up: the file's durable size and,
+     * <p>The tail of the row for a transfer that gave up: the file's durable size and,
      * when the server stated a total, what is still missing from it.
      *
      * @param onDisk bytes on disk, so a partial file is reported as the progress it is
@@ -1131,7 +1133,7 @@ public class EepGet {
     }
 
     /**
-     * The terminal control sequence that rewrites the row the progress bar last
+     * <p>The terminal control sequence that rewrites the row the progress bar last
      * occupied, so a line printed after the bar takes the bar's place instead of
      * scrolling under it.
      * <p>The bar is drawn once per mark by climbing to its row, clearing it and
@@ -1159,7 +1161,7 @@ public class EepGet {
     }
 
     /**
-     * The Range header value for one fetch: from the bytes already on disk, and
+     * <p>The Range header value for one fetch: from the bytes already on disk, and
      * at most one chunk long when chunking is on.
      * <p>A large transfer over I2P fails in the middle, not at the start - the
      * measured case lost a 185 MB file at 30 MB in, then again at 130 MB. Asking
@@ -1185,7 +1187,7 @@ public class EepGet {
     }
 
     /**
-     * The last byte of a chunk, capped at {@link Long#MAX_VALUE} so a chunk size
+     * <p>The last byte of a chunk, capped at {@link Long#MAX_VALUE} so a chunk size
      * near the ceiling cannot wrap the end below the start.
      *
      * @param offset bytes already on disk
@@ -1199,7 +1201,7 @@ public class EepGet {
     }
 
     /**
-     * Whether a finished body is only one chunk of the file, so the fetch should
+     * <p>Whether a finished body is only one chunk of the file, so the fetch should
      * ask for the next one instead of declaring the transfer done.
      * <p>A chunk boundary is not a failed attempt: it must not consume the retry
      * budget or arm the backoff, or a 185 MB file fetched in 16 MB pieces would
@@ -1221,7 +1223,7 @@ public class EepGet {
     }
 
     /**
-     * Parse a chunk size from the command line: a byte count, optionally suffixed
+     * <p>Parse a chunk size from the command line: a byte count, optionally suffixed
      * with k or m (1024 / 1024*1024).
      *
      * @param text the option argument, e.g. {@code 16m} or {@code 4194304}
@@ -1249,45 +1251,45 @@ public class EepGet {
         }
     }
 
-    /** Marker glyph that leads the progress line. */
+    /** <p>Marker glyph that leads the progress line. */
     private static final String PROGRESS_MARKER = "◼ ";
-    /** The marker for a console that cannot render the block glyph. */
+    /** <p>The marker for a console that cannot render the block glyph. */
     private static final String ASCII_MARKER = "* ";
     /**
-     * Cells in the progress bar's track. The bar is drawn at 1/8-cell resolution
+     * <p>Cells in the progress bar's track. The bar is drawn at 1/8-cell resolution
      * so it advances smoothly; the cell count only fixes the column width.
      */
     static final int PROGRESS_BAR_CELLS = 18;
     /**
-     * Width of the whole progress line, marker included: 2 marker + 18 bar + 1 +
+     * <p>Width of the whole progress line, marker included: 2 marker + 18 bar + 1 +
      * 7 percent + 2 + 9 size + 3 separator + 9 total + 2 + 11 rate + 6 eta label
      * + 8 eta. Short enough that an 80-column terminal never wraps it, and fixed,
      * so no field slides when another one's digits change.
      */
     static final int PROGRESS_LINE_WIDTH = 78;
-    /** Cell drawn completely filled. */
+    /** <p>Cell drawn completely filled. */
     private static final char PROGRESS_FILL = '█';
-    /** Cell drawn empty, the rest of the track. */
+    /** <p>Cell drawn empty, the rest of the track. */
     private static final char PROGRESS_TRACK = '░';
-    /** Partial cell at each of seven eighths, so the bar advances smoothly. */
+    /** <p>Partial cell at each of seven eighths, so the bar advances smoothly. */
     private static final char[] PROGRESS_HEAD = {'▏', '▎', '▍', '▌', '▋', '▊', '▉'};
-    /** Stand-ins for a console that cannot render the block glyphs. */
+    /** <p>Stand-ins for a console that cannot render the block glyphs. */
     private static final char ASCII_FILL = '#';
-    /** Empty track for a console that cannot render the block glyphs. */
+    /** <p>Empty track for a console that cannot render the block glyphs. */
     private static final char ASCII_TRACK = '-';
-    /** Partial-cell stand-in, one glyph rather than seven eighths. */
+    /** <p>Partial-cell stand-in, one glyph rather than seven eighths. */
     private static final char ASCII_HEAD = '>';
-    /** Placeholder for a figure the fetch cannot know - a chunked body, no rate yet. */
+    /** <p>Placeholder for a figure the fetch cannot know - a chunked body, no rate yet. */
     private static final String PROGRESS_UNKNOWN = "----";
     /**
-     * How much of the transfer the displayed rate is measured over. Long enough to
+     * <p>How much of the transfer the displayed rate is measured over. Long enough to
      * average a streaming window's burst and the wait that follows it, short enough
      * that a real change of speed shows up in a few seconds.
      */
     private static final long PROGRESS_RATE_WINDOW_MS = 15_000;
 
     /**
-     * Whether the console can render the block glyphs the bar is drawn with.
+     * <p>Whether the console can render the block glyphs the bar is drawn with.
      * <p>Decided once per fetch, not per line: a legacy Windows codepage console
      * or a {@code LANG=C} shell gets the ASCII track instead, in the same column
      * widths, so the line stays fixed either way.
@@ -1305,7 +1307,7 @@ public class EepGet {
     }
 
     /**
-     * Pure decision: the transfer rate of one progress line, in bytes per second.
+     * <p>Pure decision: the transfer rate of one progress line, in bytes per second.
      * <p>The elapsed time is measured in ms, so the conversion is part of the
      * figure - dividing bytes by ms and calling the result bytes per second reads
      * a 2.6 MB/s transfer as 2.6 KB/s and inflates the eta a thousand-fold.
@@ -1320,7 +1322,7 @@ public class EepGet {
     }
 
     /**
-     * The rate shown on a progress line: the bytes delivered in a trailing window of
+     * <p>The rate shown on a progress line: the bytes delivered in a trailing window of
      * time, sampled on the clock rather than once per line.
      * <p>Averaging each line's rate is the wrong estimator for a transfer that
      * arrives in bursts. The lines are a fixed number of bytes apart, so the true rate
@@ -1337,35 +1339,35 @@ public class EepGet {
      */
     static final class RateWindow {
 
-        /** Samples kept. At one per {@link #SAMPLE_INTERVAL_MS} that is 32 s of span. */
+        /** <p>Samples kept. At one per {@link #SAMPLE_INTERVAL_MS} that is 32 s of span. */
         private static final int MAX_SAMPLES = 128;
 
         /**
-         * Minimum ms between two samples. Progress lines are a fixed number of bytes
+         * <p>Minimum ms between two samples. Progress lines are a fixed number of bytes
          * apart, so a fast path prints hundreds of them a second and a window of time
          * would need thousands of samples to cover it; the byte deltas between samples
          * carry the same information, so the window is sampled on the clock instead.
          */
         private static final long SAMPLE_INTERVAL_MS = 250;
 
-        /** When each sample was taken, in ms since epoch, oldest first. */
+        /** <p>When each sample was taken, in ms since epoch, oldest first. */
         private final long[] _at = new long[MAX_SAMPLES];
-        /** Cumulative bytes delivered as of each sample. */
+        /** <p>Cumulative bytes delivered as of each sample. */
         private final long[] _delivered = new long[MAX_SAMPLES];
-        /** Samples held, up to {@link #MAX_SAMPLES}. */
+        /** <p>Samples held, up to {@link #MAX_SAMPLES}. */
         private int _count;
-        /** Where the next sample goes, wrapping at the ring's end. */
+        /** <p>Where the next sample goes, wrapping at the ring's end. */
         private int _next;
 
         /**
-         * A window holding no samples yet. The first progress line adds the first,
+         * <p>A window holding no samples yet. The first progress line adds the first,
          * and until there are two there is nothing to measure a rate across.
          */
         RateWindow() {
         }
 
         /**
-         * Records one progress line's worth of transfer.
+         * <p>Records one progress line's worth of transfer.
          *
          * @param now when the line was drawn, in ms since epoch
          * @param delivered cumulative bytes delivered, a resume's head start included
@@ -1392,7 +1394,7 @@ public class EepGet {
         }
 
         /**
-         * The rate over the trailing window.
+         * <p>The rate over the trailing window.
          * <p>The window is a target, not a cap: it is shortened by the samples there
          * are - at the start of a fetch it is the whole transfer so far, and after an
          * interval longer than the window it is that one interval, so a 21s stall
@@ -1425,7 +1427,7 @@ public class EepGet {
         }
 
         /**
-         * Index one before the given one, wrapping at the ring's end.
+         * <p>Index one before the given one, wrapping at the ring's end.
          *
          * @param i the index to step back from
          * @return the previous index
@@ -1435,7 +1437,7 @@ public class EepGet {
         }
 
         /**
-         * Folds an index into the ring, in either direction.
+         * <p>Folds an index into the ring, in either direction.
          *
          * @param i the index to fold
          * @return the equivalent index inside the ring
@@ -1447,7 +1449,7 @@ public class EepGet {
     }
 
     /**
-     * Pure decision: the moment the first progress interval of an attempt starts.
+     * <p>Pure decision: the moment the first progress interval of an attempt starts.
      * <p>The status listener is built before the socket connects, so anchoring the
      * first interval at its construction charges the connect - and on a retry, the
      * whole failover walk before it - to the first rate sample. One line's bytes
@@ -1465,7 +1467,7 @@ public class EepGet {
     }
 
     /**
-     * Pure decision: how long the remaining bytes will take at the smoothed rate.
+     * <p>Pure decision: how long the remaining bytes will take at the smoothed rate.
      *
      * @param remainingBytes bytes left to transfer, -1 when unknown
      * @param rateBps the smoothed rate, 0 or less before the first sample
@@ -1481,7 +1483,7 @@ public class EepGet {
     }
 
     /**
-     * The whole progress line, in fixed columns: marker, bar, percent, size,
+     * <p>The whole progress line, in fixed columns: marker, bar, percent, size,
      * rate, eta. Always {@link #PROGRESS_LINE_WIDTH} wide.
      * <p>Each figure is right-aligned in its own column and its unit lives in a
      * column of its own, so switching KB to MB moves the unit, not the line.
@@ -1514,7 +1516,7 @@ public class EepGet {
     }
 
     /**
-     * The bar: filled cells, one fractional head cell, then the unfilled track.
+     * <p>The bar: filled cells, one fractional head cell, then the unfilled track.
      * Always {@link #PROGRESS_BAR_CELLS} wide.
      *
      * @param fraction of the body transferred, clamped to 0-1
@@ -1550,7 +1552,7 @@ public class EepGet {
     }
 
     /**
-     * A percentage in a fixed 7-column field, right-aligned, or dashes when the
+     * <p>A percentage in a fixed 7-column field, right-aligned, or dashes when the
      * total is unknown.
      *
      * @param pct percent transferred, negative when unknown
@@ -1565,12 +1567,12 @@ public class EepGet {
     }
 
     /**
-     * Unit suffixes for {@link #formatSize(long)}, one per 1,024-byte step.
+     * <p>Unit suffixes for {@link #formatSize(long)}, one per 1,024-byte step.
      */
     private static final String[] SIZE_UNITS = {"B", "KB", "MB", "GB", "TB", "PB", "EB"};
 
     /**
-     * Decimal places per unit for {@link #formatSize(long)}: none for a bare
+     * <p>Decimal places per unit for {@link #formatSize(long)}: none for a bare
      * byte count, one for KB and MB, two for GB, three for TB and above. Each
      * step up trades a unit for a digit, so the figure keeps roughly the same
      * precision however large it gets.
@@ -1578,7 +1580,7 @@ public class EepGet {
     private static final int[] SIZE_PLACES = {0, 1, 1, 2, 3, 3, 3};
 
     /**
-     * A byte count in the largest unit that shows at least one of it, with the
+     * <p>A byte count in the largest unit that shows at least one of it, with the
      * unit written tight against the number and no space between them: 512B,
      * 50KB, 47.9MB, 1.23GB, 1.234TB.
      * <p>Not {@link DataHelper#formatSize2(long)}: that writes the binary units
@@ -1615,7 +1617,7 @@ public class EepGet {
     }
 
     /**
-     * The number part of {@link #formatSize(long)} at one unit's precision, in a
+     * <p>The number part of {@link #formatSize(long)} at one unit's precision, in a
      * locale-independent form so the console and the tests see the same text.
      *
      * @param val the value already scaled to its unit
@@ -1627,7 +1629,7 @@ public class EepGet {
     }
 
     /**
-     * A byte figure right-aligned in a fixed 9-column field, the unit tight
+     * <p>A byte figure right-aligned in a fixed 9-column field, the unit tight
      * against the number, so the unit's right edge and the line width both hold
      * across the KB to MB to GB ladder.
      *
@@ -1640,7 +1642,7 @@ public class EepGet {
     }
 
     /**
-     * The total byte figure left-aligned in the same fixed 9-column field.
+     * <p>The total byte figure left-aligned in the same fixed 9-column field.
      * <p>The transferred figure is right-aligned because it changes on every line
      * and its unit edge must not slide. The total changes never during a transfer,
      * and right-aligning it bought nothing and cost the slash its adjacency -
@@ -1657,7 +1659,7 @@ public class EepGet {
     }
 
     /**
-     * A transfer rate right-aligned in a fixed 11-column field, the unit tight
+     * <p>A transfer rate right-aligned in a fixed 11-column field, the unit tight
      * against the number, so a KB/s to MB/s switch cannot shift the eta.
      *
      * @param bps bytes per second, negative for unknown
@@ -1672,7 +1674,7 @@ public class EepGet {
     }
 
     /**
-     * Time remaining in a fixed 8-column {@code H:MM:SS} field - not
+     * <p>Time remaining in a fixed 8-column {@code H:MM:SS} field - not
      * {@code DataHelper.formatDuration}, which renders {@code 500ms}, {@code 2h}
      * and {@code 1d 2h} at different widths and would move the line.
      *
@@ -1696,46 +1698,46 @@ public class EepGet {
     }
 
     /**
-     * Reports fetch progress to the command line, one mark per markSize bytes
+     * <p>Reports fetch progress to the command line, one mark per markSize bytes
      * and a summary line every lineSize marks.
      */
     protected class CLIStatusListener implements StatusListener {
-        /** Size of the mark buffer, in bytes. */
+        /** <p>Size of the mark buffer, in bytes. */
         private final int _markSize;
-        /** Size of the line buffer, in bytes. */
+        /** <p>Size of the line buffer, in bytes. */
         private final int _lineSize;
-        /** When the read started. */
+        /** <p>When the read started. */
         private final long _startedOn;
-        /** Bytes written to the output so far. */
+        /** <p>Bytes written to the output so far. */
         private long _written;
-        /** Bytes written at the last progress check. */
+        /** <p>Bytes written at the last progress check. */
         private long _previousWritten;
-        /** Bytes discarded from the output. */
+        /** <p>Bytes discarded from the output. */
         private long _discarded;
-        /** When the last complete line was read. */
+        /** <p>When the last complete line was read. */
         private long _lastComplete;
-        /** True until the first line is read. */
+        /** <p>True until the first line is read. */
         private boolean _firstTime;
         /**
-         * Whether the row above the cursor still holds the progress bar. The bar
+         * <p>Whether the row above the cursor still holds the progress bar. The bar
          * rewrites that row, so anything else printed has to claim it first or it
          * lands underneath and leaves a stale bar on screen.
          */
         private boolean _barOnScreen;
         /**
-         * Default constructor, 1024-byte marks and 40 marks per line.
+         * <p>Default constructor, 1024-byte marks and 40 marks per line.
          */
         public CLIStatusListener() {this(1024, 40);}
-        /** The rate shown on the line, measured over a trailing window of time. */
+        /** <p>The rate shown on the line, measured over a trailing window of time. */
         private final RateWindow _rateWindow = new RateWindow();
         /**
-         * Whether to draw the progress bar with block glyphs, decided once from
+         * <p>Whether to draw the progress bar with block glyphs, decided once from
          * the console's charset rather than per line.
          */
         private final boolean _unicodeBar;
 
         /**
-         * Constructor with custom mark and line size.
+         * <p>Constructor with custom mark and line size.
          * @param markSize bytes between progress marks
          * @param lineSize marks per summary line
          */
@@ -1750,7 +1752,7 @@ public class EepGet {
         }
 
         /**
-         * Called on each chunk of received data.
+         * <p>Called on each chunk of received data.
          */
         @Override
         public void bytesTransferred(long alreadyTransferred, int currentWrite, long bytesTransferred, long bytesRemaining, String url) {
@@ -1784,7 +1786,7 @@ public class EepGet {
         }
 
         /**
-         * Prints one progress line - bar, percent, size, rate and eta - throttled
+         * <p>Prints one progress line - bar, percent, size, rate and eta - throttled
          * to one line per mark x line size bytes, overwriting the previous line
          * with terminal control sequences.
          * <p>Every field sits in a column of its own and the line is always
@@ -1824,7 +1826,7 @@ public class EepGet {
         }
 
         /**
-         * Called when the transfer finishes successfully.
+         * <p>Called when the transfer finishes successfully.
          */
         @Override
         public void transferComplete(long alreadyTransferred, long bytesTransferred, long bytesRemaining, String url, String outputFile, boolean notModified) {
@@ -1875,7 +1877,7 @@ public class EepGet {
         }
 
         /**
-         * Called when a single attempt fails.
+         * <p>Called when a single attempt fails.
          */
         @Override
         public void attemptFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt, int numRetries, Exception cause) {
@@ -1896,7 +1898,7 @@ public class EepGet {
         }
 
         /**
-         * Called when all attempts have been exhausted.
+         * <p>Called when all attempts have been exhausted.
          * <p>Counts attempts, not retries: {@code currentAttempt} is already the
          * number of attempts made, so the old "retries" figure was one too high
          * and named the wrong thing.
@@ -1925,14 +1927,14 @@ public class EepGet {
         }
 
         /**
-         * Called when a new attempt begins.
+         * <p>Called when a new attempt begins.
          */
         @Override
         public void attempting(String url) {
             // TODO
         }
         /**
-         * Called when a response header has been parsed.
+         * <p>Called when a response header has been parsed.
          */
         @Override
         public void headerReceived(String url, int currentAttempt, String key, String val) {
@@ -1941,7 +1943,7 @@ public class EepGet {
     }
 
     /**
-     * Add a status listener.
+     * <p>Add a status listener.
      * @param lsnr the listener to add
      */
     public void addStatusListener(StatusListener lsnr) {
@@ -1949,12 +1951,12 @@ public class EepGet {
     }
 
     /**
-     * Stop the fetch in progress.
+     * <p>Stop the fetch in progress.
      */
     public void stopFetching() { _keepFetching = false; }
 
     /**
-     * Blocking fetch, returning true if the URL was retrieved, false if all retries failed.
+     * <p>Blocking fetch, returning true if the URL was retrieved, false if all retries failed.
      * <p>
      * Uses the timeouts configured when this instance was created: the header
      * timeout defaults to {@link #DEFAULT_CONNECT_TIMEOUT} (90 seconds), the total
@@ -1966,7 +1968,7 @@ public class EepGet {
     public boolean fetch() { return fetch(_fetchHeaderTimeout); }
 
     /**
-     * Blocking fetch, timing out individual attempts if the HTTP response headers
+     * <p>Blocking fetch, timing out individual attempts if the HTTP response headers
      * don't come back in the time given.  If the timeout is zero or less, this will
      * wait indefinitely.
      * <p>
@@ -1981,7 +1983,7 @@ public class EepGet {
     }
 
     /**
-     * Blocking fetch.
+     * <p>Blocking fetch.
      * <p>
      * The three timeouts are independent: the header timeout covers the wait for
      * the response status line and headers of each attempt, the total timeout
@@ -2042,7 +2044,7 @@ public class EepGet {
                 final int attempt = _currentAttempt;
                 timeout.setTimeoutCommand(new Runnable() {
                     /**
-                     * Timeout reached, abort the transfer and interrupt the fetching thread.
+                     * <p>Timeout reached, abort the transfer and interrupt the fetching thread.
                      */
                     @Override
                     public void run() {
@@ -2199,7 +2201,7 @@ public class EepGet {
     }
 
     /**
-     * The inactivity timeout in force for a fetch, the default when none was
+     * <p>The inactivity timeout in force for a fetch, the default when none was
      * configured. Matches what doFetch() installs as the socket soTimeout.
      *
      * @return the inactivity budget in milliseconds
@@ -2209,7 +2211,7 @@ public class EepGet {
     }
 
     /**
-     * The failure reason for a transfer-failed log line. Socket exceptions
+     * <p>The failure reason for a transfer-failed log line. Socket exceptions
      * frequently carry no message at all, and "-&gt; null" tells the reader
      * nothing. A bare read timeout is named together with the inactivity
      * budget that expired, so the line says how long the peer stayed quiet;
@@ -2238,7 +2240,7 @@ public class EepGet {
     }
 
     /**
-     * Drop the streaming detail from a connect failure. The streaming layer
+     * <p>Drop the streaming detail from a connect failure. The streaming layer
      * reports which leg of its handshake died - "Connection timed out: SYN not
      * acknowledged" - and a fetch acts the same way whichever leg it was: the
      * peer did not answer. The full message stays on the exception for the
@@ -2254,7 +2256,7 @@ public class EepGet {
     }
 
     /**
-     * Cut a reason to {@link #MAX_REASON_LEN}. A runaway redirect chain puts its
+     * <p>Cut a reason to {@link #MAX_REASON_LEN}. A runaway redirect chain puts its
      * whole URL chain in the exception message, and one log line should not be
      * 300 characters of it.
      *
@@ -2266,7 +2268,7 @@ public class EepGet {
     }
 
     /**
-     * Render a millisecond duration in seconds for log output, keeping
+     * <p>Render a millisecond duration in seconds for log output, keeping
      * milliseconds only for sub-second or non-whole-second values.
      *
      * @param ms the duration in milliseconds
@@ -2278,7 +2280,7 @@ public class EepGet {
     }
 
     /**
-     * The request URL for log output. Magnet-style URLs carrying an info_hash
+     * <p>The request URL for log output. Magnet-style URLs carrying an info_hash
      * are cut before the hash, or at an earlier first parameter when one
      * precedes it, and the http:// prefix is dropped, so the hash never
      * reaches the logs; other URLs pass through unchanged.
@@ -2296,7 +2298,7 @@ public class EepGet {
     }
 
     /**
-     * The request URL as a log-line label: {@link #redactedUrl}, bracketed,
+     * <p>The request URL as a log-line label: {@link #redactedUrl}, bracketed,
      * without the scheme, and with the middle of a base32 host's hash left out.
      * EepGet is HTTP-only, so the scheme is on every entry and identifies
      * nothing.
@@ -2313,7 +2315,7 @@ public class EepGet {
     }
 
     /**
-     * Shorten a base32 host in a URL that has already lost its scheme. Fifty-two
+     * <p>Shorten a base32 host in a URL that has already lost its scheme. Fifty-two
      * characters of hash are most of a long label and none of it readable, and a
      * fetch that failed is then a line of noise around a destination nobody can
      * check. The end of the hash is what matches a destination in the console and
@@ -2332,15 +2334,15 @@ public class EepGet {
         return s.substring(0, HASH_HEAD) + "..." + s.substring(b32 - HASH_TAIL);
     }
 
-    /** What a base32 destination's name ends with. */
+    /** <p>What a base32 destination's name ends with. */
     private static final String B32_SUFFIX = ".b32.i2p";
-    /** How much of a base32 hash a label keeps at the front. */
+    /** <p>How much of a base32 hash a label keeps at the front. */
     private static final int HASH_HEAD = 8;
-    /** How much of a base32 hash a label keeps at the back. */
+    /** <p>How much of a base32 hash a label keeps at the back. */
     private static final int HASH_TAIL = 12;
 
     /**
-     * Whether a failed attempt was a data-phase stall on an otherwise working
+     * <p>Whether a failed attempt was a data-phase stall on an otherwise working
      * path: the read timed out, or our SocketTimeout watchdog aborted the
      * transfer. The watchdog closes the socket first, surfacing as a raw
      * SocketException, so the explicit {@code aborted} signal, the flag, or a
@@ -2370,7 +2372,7 @@ public class EepGet {
     }
 
     /**
-     * Whether an attempt has already consumed its total-timeout budget.
+     * <p>Whether an attempt has already consumed its total-timeout budget.
      * The budget is operation-wide: SocketTimeout's total period and
      * fetch()'s deadline both start at fetch() entry, so a failure at or
      * past that deadline is the caller's overall timeout, not a transient
@@ -2388,7 +2390,7 @@ public class EepGet {
     }
 
     /**
-     * Whether the exception (or any cause within a bounded depth) is a read
+     * <p>Whether the exception (or any cause within a bounded depth) is a read
      * timeout: SocketTimeoutException, or the canonical watchdog abort
      * message.  A bare InterruptedIOException is not classified; modern
      * socket reads do not throw it on interrupt, so it cannot be attributed
@@ -2409,7 +2411,7 @@ public class EepGet {
     }
 
     /**
-     * Read response body for a single fetch. Call after {@link #sendRequest}.
+     * <p>Read response body for a single fetch. Call after {@link #sendRequest}.
      *
      * @param timeout may be null
      * @throws IOException on IO error
@@ -2635,7 +2637,7 @@ public class EepGet {
     }
 
     /**
-     * Read and parse HTTP response headers.
+     * <p>Read and parse HTTP response headers.
      *
      * @throws IOException on IO error
      */
@@ -2884,7 +2886,7 @@ public class EepGet {
     }
 
     /**
-     * Whether to read the response body.
+     * <p>Whether to read the response body.
      *
      * @return true always, overridden in {@link EepHead}
      * @since 0.9.50
@@ -2892,7 +2894,7 @@ public class EepGet {
     protected boolean shouldReadBody() { return true; }
 
     /**
-     * Parse a chunk length from the HTTP response stream.
+     * <p>Parse a chunk length from the HTTP response stream.
      * The chunk-size line is read whole, so any chunk extensions
      * (RFC 9112 sec. 7.1.1, "chunk-ext") come along with it and are
      * discarded rather than rejected. A trailer section after the
@@ -2934,7 +2936,7 @@ public class EepGet {
     }
 
     /**
-     * Extract the chunk size from a chunk-size line, dropping any
+     * <p>Extract the chunk size from a chunk-size line, dropping any
      * chunk extensions. Only the hex digits before the first ';' are
      * significant, per RFC 9112 sec. 7.1, so a negative size, which is
      * outside that grammar, is rejected rather than silently ending the
@@ -2961,7 +2963,7 @@ public class EepGet {
     }
 
     /**
-     * Decide whether a watchdog abort observed after the body loop must
+     * <p>Decide whether a watchdog abort observed after the body loop must
      * fail the attempt.  A transfer whose declared body completed — fixed
      * length reached, chunked terminator read, or EOF on an
      * unknown-length body — carries all its bytes, so an abort landing
@@ -2982,7 +2984,7 @@ public class EepGet {
     }
 
     /**
-     * Validate a resume-sensitive response once all headers are parsed.
+     * <p>Validate a resume-sensitive response once all headers are parsed.
      * A 206 must carry a Content-Range whose start matches the start we
      * requested — our resume offset or a caller-supplied Range — and
      * whose span matches the declared Content-Length, or appending its
@@ -3029,7 +3031,7 @@ public class EepGet {
     }
 
     /**
-     * Determine the start offset this fetch requested, so a 206's
+     * <p>Determine the start offset this fetch requested, so a 206's
      * Content-Range can be validated against what was actually asked for.
      * A resume Range generated by this class (alreadyTransferred &gt; 0) is
      * written before any caller-supplied headers and wins; otherwise a
@@ -3057,7 +3059,7 @@ public class EepGet {
     }
 
     /**
-     * Parse the start of a Range header value.  Only a simple single range
+     * <p>Parse the start of a Range header value.  Only a simple single range
      * ("bytes=start-end" or "bytes=start-") is usable here; multi-ranges
      * and suffix ranges yield -1.
      *
@@ -3078,20 +3080,20 @@ public class EepGet {
     }
 
     /**
-     * Parsed Content-Range header value.
+     * <p>Parsed Content-Range header value.
      *
      * @since 0.9.71+
      */
     static final class ContentRange {
-        /** First byte of the range, or -1 for the unsatisfied form sent with 416. */
+        /** <p>First byte of the range, or -1 for the unsatisfied form sent with 416. */
         final long start;
-        /** Last byte of the range (inclusive), or -1 for the unsatisfied form sent with 416. */
+        /** <p>Last byte of the range (inclusive), or -1 for the unsatisfied form sent with 416. */
         final long end;
-        /** Total length of the representation, or -1 when the server sent a star. */
+        /** <p>Total length of the representation, or -1 when the server sent a star. */
         final long total;
 
         /**
-         * Build a range from the three numbers parsed out of a Content-Range header.
+         * <p>Build a range from the three numbers parsed out of a Content-Range header.
          *
          * @param start first byte, or -1 if unknown
          * @param end last byte, or -1 if unknown
@@ -3105,7 +3107,7 @@ public class EepGet {
     }
 
     /**
-     * Parse a Content-Range header value.  Accepts the satisfiable form
+     * <p>Parse a Content-Range header value.  Accepts the satisfiable form
      * ("bytes start-end/total") and the unsatisfied form sent with 416
      * ("bytes star&#47;total"), with the total optionally a star.
      *
@@ -3148,7 +3150,7 @@ public class EepGet {
     }
 
     /**
-     * Parse an unsigned decimal byte count.
+     * <p>Parse an unsigned decimal byte count.
      *
      * @param s digits, non-null
      * @return the value, or -1 if empty, non-digit, or too large
@@ -3168,7 +3170,7 @@ public class EepGet {
     }
 
     /**
-     * Parse the first status line and extract the response code.
+     * <p>Parse the first status line and extract the response code.
      * Side effect: stores status text in _responseText.
      *
      * @param line the first line of the HTTP response
@@ -3199,7 +3201,7 @@ public class EepGet {
     }
 
     /**
-     * Handles one header from the response.
+     * <p>Handles one header from the response.
      *
      * @param key the header name
      * @param val the header value
@@ -3282,7 +3284,7 @@ public class EepGet {
     }
 
     /**
-     * Adds one to the counter in the lookahead buffer.
+     * <p>Adds one to the counter in the lookahead buffer.
      *
      * @param lookahead the buffer holding the counter
      * @param cur the position of the counter
@@ -3294,7 +3296,7 @@ public class EepGet {
     }
 
     /**
-     * Checks whether the headers have ended.
+     * <p>Checks whether the headers have ended.
      *
      * @param lookahead the buffer to check
      * @return true if the blank line was seen
@@ -3304,11 +3306,11 @@ public class EepGet {
                (lookahead[0] == NL || lookahead[1] == NL);    // \n\n or \n\r\n
     }
 
-    /** The line terminator byte. */
+    /** <p>The line terminator byte. */
     private static final byte NL = '\n';
 
     /**
-     * Handles a redirect or proxy-auth response, either transferring control to a new
+     * <p>Handles a redirect or proxy-auth response, either transferring control to a new
      * (possibly https) fetch or fixing up the URL and retrying.
      * <p>
      * Also reached after a 407 proxy-auth response, to retry through the proxy.
@@ -3471,7 +3473,7 @@ public class EepGet {
     }
 
     /**
-     * Opens the connection to the proxy or the destination host.
+     * <p>Opens the connection to the proxy or the destination host.
      *
      * @throws IOException on connect failure
      */
@@ -3528,7 +3530,7 @@ public class EepGet {
     }
 
     /**
-     * The sidecar marker file recording gunzipped state for outFile.
+     * <p>The sidecar marker file recording gunzipped state for outFile.
      *
      * @param outFile output file, non-null
      * @return the marker file
@@ -3539,7 +3541,7 @@ public class EepGet {
     }
 
     /**
-     * Whether this fetch's output file was written by the transparent
+     * <p>Whether this fetch's output file was written by the transparent
      * gunzipper, so its length is a decompressed size that must not be used
      * as a Range resume offset.
      *
@@ -3553,7 +3555,7 @@ public class EepGet {
     }
 
     /**
-     * Record that the output file now holds decompressed bytes.  Called
+     * <p>Record that the output file now holds decompressed bytes.  Called
      * before the first decompressed byte is written, so an interrupted
      * fetch cannot leave decompressed content without its marker.
      *
@@ -3570,7 +3572,7 @@ public class EepGet {
     }
 
     /**
-     * Drop the gunzip marker; called when the output file is rewritten
+     * <p>Drop the gunzip marker; called when the output file is rewritten
      * from scratch.
      *
      * @param outFile output file, non-null
@@ -3581,7 +3583,7 @@ public class EepGet {
     }
 
     /**
-     * Byte offset to resume from for a file-based fetch, accounting for the
+     * <p>Byte offset to resume from for a file-based fetch, accounting for the
      * persisted gunzip state: a marker means the file holds decompressed
      * bytes, whose length is not a valid offset into the compressed
      * representation, so the fetch restarts instead of resuming.
@@ -3603,7 +3605,7 @@ public class EepGet {
     }
 
     /**
-     * Open connection and send HTTP request.
+     * <p>Open connection and send HTTP request.
      *
      * @param timeout may be null
      * @throws IOException on IO error
@@ -3644,7 +3646,7 @@ public class EepGet {
     }
 
     /**
-     * Build the HTTP request string for the current URL and state.
+     * <p>Build the HTTP request string for the current URL and state.
      *
      * @return the HTTP request string
      * @throws IOException on bad URL
@@ -3823,7 +3825,7 @@ public class EepGet {
     }
 
     /**
-     * After fetch, the received value from the server, or null if none.
+     * <p>After fetch, the received value from the server, or null if none.
      * Before fetch, and after some errors, may be the value passed in the constructor.
      *
      * @return the ETag from the server's response, or null if none was sent
@@ -3833,7 +3835,7 @@ public class EepGet {
     }
 
     /**
-     * After fetch, the received value from the server, or null if none.
+     * <p>After fetch, the received value from the server, or null if none.
      * Before fetch, and after some errors, may be the value passed in the constructor.
      *
      * @return the last modified date
@@ -3843,7 +3845,7 @@ public class EepGet {
     }
 
     /**
-     * Whether the server returned 304.
+     * <p>Whether the server returned 304.
      * @return true if the server returned 304
      */
     public boolean getNotModified() {
@@ -3851,7 +3853,7 @@ public class EepGet {
     }
 
     /**
-     * After fetch, the received value from the server, or null if none.
+     * <p>After fetch, the received value from the server, or null if none.
      *
      * @return the content type
      */
@@ -3860,7 +3862,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Server field.
+     * <p>Show the Server field.
      *
      * @return the Server header from the response, or null if none was sent
      * @since 0.9.47
@@ -3870,7 +3872,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Content-Language field.
+     * <p>Show the Content-Language field.
      *
      * @return the content language
      * @since 0.9.47
@@ -3883,7 +3885,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Transfer-Encoding field.
+     * <p>Show the Transfer-Encoding field.
      *
      * @return the transfer encoding
      * @since 0.9.47
@@ -3893,7 +3895,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Content-Encoding field.
+     * <p>Show the Content-Encoding field.
      *
      * @return the content encoding
      * @since 0.9.47
@@ -3903,7 +3905,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Cache-Control field.
+     * <p>Show the Cache-Control field.
      *
      * @return the cache control
      * @since 0.9.47
@@ -3913,7 +3915,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Accept-Ranges field.
+     * <p>Show the Accept-Ranges field.
      *
      * @return the accept ranges
      * @since 0.9.47
@@ -3923,7 +3925,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Expires field.
+     * <p>Show the Expires field.
      *
      * @return the expiry date
      * @since 0.9.47
@@ -3933,7 +3935,7 @@ public class EepGet {
     }
 
     /**
-     * Show the Set-Cookie field.
+     * <p>Show the Set-Cookie field.
      *
      * @return the Set-Cookie header from the response, or null if none was sent
      * @since 0.9.47
@@ -3943,7 +3945,7 @@ public class EepGet {
     }
 
     /**
-     * Referrer-Policy header.
+     * <p>Referrer-Policy header.
      * @return the referrer policy, or null
      */
     public String getReferrerPolicy() {
@@ -3951,7 +3953,7 @@ public class EepGet {
     }
 
     /**
-     * Vary header.
+     * <p>Vary header.
      * @return the vary value, or null
      */
     public String getVary() {
@@ -3959,7 +3961,7 @@ public class EepGet {
     }
 
     /**
-     * X-Frame-Options header.
+     * <p>X-Frame-Options header.
      * @return the frame options, or null
      */
     public String getXframeOptions() {
@@ -3967,7 +3969,7 @@ public class EepGet {
     }
 
     /**
-     * Content-Security-Policy header.
+     * <p>Content-Security-Policy header.
      * @return the CSP value, or null
      */
     public String getCSP() {
@@ -3975,7 +3977,7 @@ public class EepGet {
     }
 
     /**
-     * X-XSS-Protection header.
+     * <p>X-XSS-Protection header.
      * @return the XSS protection value, or null
      */
     public String getXSSProtection() {
@@ -3983,7 +3985,7 @@ public class EepGet {
     }
 
     /**
-     * X-Content-Type-Options header.
+     * <p>X-Content-Type-Options header.
      * @return the content type options, or null
      */
     public String getXContentTypeOptions() {
@@ -3991,7 +3993,7 @@ public class EepGet {
     }
 
     /**
-     * X-Powered-By header.
+     * <p>X-Powered-By header.
      * @return the powered-by value, or null
      */
     public String getXPoweredBy() {
@@ -3999,7 +4001,7 @@ public class EepGet {
     }
 
     /**
-     * The response size limit this fetch was created with. Subclasses that run
+     * <p>The response size limit this fetch was created with. Subclasses that run
      * their own read loop have to enforce it themselves.
      *
      * @return the limit in bytes, -1 for unlimited
@@ -4010,7 +4012,7 @@ public class EepGet {
     }
 
     /**
-     * Checks one freshly-read chunk of the response against the size ceiling this
+     * <p>Checks one freshly-read chunk of the response against the size ceiling this
      * fetch was created with. Enforced as the body arrives, so an oversized or
      * gzip-bombed response is stopped before it is written out or fills the disk.
      * The count handed in is whatever this fetch is bounding, the bytes off the
@@ -4030,7 +4032,7 @@ public class EepGet {
     }
 
     /**
-     * Copy a stream as far as the response size ceiling allows. Used for the
+     * <p>Copy a stream as far as the response size ceiling allows. Used for the
      * inflated side of a gzipped response, where the bytes that arrived say nothing
      * about the bytes that come out, so the ceiling has to be counted here too.
      *
@@ -4055,7 +4057,7 @@ public class EepGet {
     }
 
     /**
-     * The server response (200, etc).
+     * <p>The server response (200, etc).
      *
      * @return -1 if invalid, or if the proxy never responded,
      *         or if no proxy was used and the server never responded.
@@ -4071,7 +4073,7 @@ public class EepGet {
     }
 
     /**
-     * The server text ("OK", "Not Found",  etc).
+     * <p>The server text ("OK", "Not Found",  etc).
      * Note that the text may contain % encoding.
      *
      * @return null if invalid, or if the proxy never responded,
@@ -4088,7 +4090,7 @@ public class EepGet {
     }
 
     /**
-     * Combined server status message e.g. "200 OK".
+     * <p>Combined server status message e.g. "200 OK".
      * @return the status string
      */
     public String getStatus() {
@@ -4102,7 +4104,7 @@ public class EepGet {
     }
 
     /**
-     * If called (before calling fetch()),
+     * <p>If called (before calling fetch()),
      * data from the server or proxy will be written to the
      * output file or stream even on an error response code (4xx, 5xx, etc).
      * The error data will only be written if no previous data was written
@@ -4117,7 +4119,7 @@ public class EepGet {
     }
 
     /**
-     * Add an extra header to the request.
+     * <p>Add an extra header to the request.
      * Must be called before fetch().
      * Not supported by EepHead.
      * As of 0.9.10, If name is User-Agent, this will replace the default User-Agent header.
@@ -4137,7 +4139,7 @@ public class EepGet {
     }
 
     /**
-     * Add basic authorization header for the proxy.
+     * <p>Add basic authorization header for the proxy.
      * Only added if the request is going through a proxy.
      * Must be called before fetch().
      *
@@ -4157,7 +4159,7 @@ public class EepGet {
     }
 
     /**
-     * Set post data (string body).
+     * <p>Set post data (string body).
      * Must be called before fetch().
      *
      * @param contentType Content-Type header value
@@ -4172,7 +4174,7 @@ public class EepGet {
     }
 
     /**
-     * Set post data (file body).
+     * <p>Set post data (file body).
      * Must be called before fetch().
      *
      * @param contentType Content-Type header value
@@ -4187,7 +4189,7 @@ public class EepGet {
     }
 
     /**
-     * Set post data (binary body).
+     * <p>Set post data (binary body).
      * Must be called before fetch().
      *
      * @param contentType Content-Type header value
@@ -4202,7 +4204,7 @@ public class EepGet {
     }
 
     /**
-     * Parse the args in an authentication header.
+     * <p>Parse the args in an authentication header.
      * <p>
      * Modified from LoadClientAppsJob.
      * All keys are mapped to lower case.
@@ -4272,21 +4274,21 @@ public class EepGet {
     }
 
     /**
-     * Authentication mode enumeration.
+     * <p>Authentication mode enumeration.
      */
     protected enum AUTH_MODE {
-        /** No authentication. */
+        /** <p>No authentication. */
         NONE,
-        /** Basic authentication. */
+        /** <p>Basic authentication. */
         BASIC,
-        /** Digest authentication. */
+        /** <p>Digest authentication. */
         DIGEST,
-        /** Unknown authentication scheme. */
+        /** <p>Unknown authentication scheme. */
         UNKNOWN
     }
 
     /**
-     * Manage the authentication parameters
+     * <p>Manage the authentication parameters
      * Ref: RFC 2617
      * Supports both Basic and Digest, however i2ptunnel HTTP proxy
      * has migrated all previous Basic support to Digest.
@@ -4294,32 +4296,32 @@ public class EepGet {
      * @since 0.9.12
      */
     protected class AuthState {
-        /** The proxy user name. */
+        /** <p>The proxy user name. */
         private final String username;
-        /** The proxy password. */
+        /** <p>The proxy password. */
         private final String password;
         /**
-         * Auth mode as received in the 407 response.
+         * <p>Auth mode as received in the 407 response.
          */
         public AUTH_MODE authMode = AUTH_MODE.NONE;
         /**
-         * The authentication challenge received in the 407 response,
+         * <p>The authentication challenge received in the 407 response,
          * after the mode string.
          */
         private String authChallenge;
         /**
-         * Whether the auth header has been sent.
+         * <p>Whether the auth header has been sent.
          */
         public boolean authSent;
-        /** Nonce count sent in the digest response. */
+        /** <p>Nonce count sent in the digest response. */
         private int nonceCount;
-        /** Client nonce sent in the digest response. */
+        /** <p>Client nonce sent in the digest response. */
         private String cnonce;
-        /** Parameters parsed from the auth challenge. */
+        /** <p>Parameters parsed from the auth challenge. */
         private Map<String, String> args;
 
         /**
-         * Create the auth state with the given credentials.
+         * <p>Create the auth state with the given credentials.
          *
          * @param user the username from the proxy's 407 challenge
          * @param pw the matching password from that challenge
@@ -4330,7 +4332,7 @@ public class EepGet {
         }
 
         /**
-         * May be called multiple times, save the best one.
+         * <p>May be called multiple times, save the best one.
          * @param auth challenge string from 407 response
          */
         public void setAuthChallenge(String auth) {
@@ -4376,7 +4378,7 @@ public class EepGet {
         }
 
         /**
-         * Build the Authorization header for the given request.
+         * <p>Build the Authorization header for the given request.
          *
          * @param method the HTTP method of the request being authorized
          * @param uri the request target, needed for the digest A2 hash
@@ -4412,7 +4414,7 @@ public class EepGet {
         }
 
         /**
-         * Generate the digest authentication parameters
+         * <p>Generate the digest authentication parameters
          * Ref: RFC 2617.
          *
          * @param method the HTTP method of the request being authorized
@@ -4476,7 +4478,7 @@ public class EepGet {
         }
 
         /**
-         * Get the username these credentials were built with, as supplied to
+         * <p>Get the username these credentials were built with, as supplied to
          * {@link #AuthState(String, String)} or the -u command line option.
          *
          * @return the username the proxy credentials were parsed from
@@ -4485,7 +4487,7 @@ public class EepGet {
         public String getUsername() { return username; }
 
         /**
-         * Get the password these credentials were built with. It is retained in
+         * <p>Get the password these credentials were built with. It is retained in
          * clear here because the digest response has to be recomputed on every
          * 407 challenge, and is never written to the log.
          *
@@ -4496,7 +4498,7 @@ public class EepGet {
     }
 
     /**
-     * Low 8 hex digits of the nonce.
+     * <p>Low 8 hex digits of the nonce.
      *
      * @param nc the nonce value to format
      * @return 8 hex chars, lower case, e.g. 00000001
@@ -4515,19 +4517,19 @@ public class EepGet {
     }
 
     /**
-     * Decompressor thread.
+     * <p>Decompressor thread.
      * Copied / modified from i2ptunnel HTTPResponseOutputStream (GPL).
      *
      * @since 0.8.10
      */
     protected class Gunzipper implements Runnable {
-        /** Stream the raw data is read from. */
+        /** <p>Stream the raw data is read from. */
         private final InputStream _inRaw;
-        /** Stream the data is written to. */
+        /** <p>Stream the data is written to. */
         private final OutputStream _out;
 
         /**
-         * Wrap the raw compressed input and the decompressed output.
+         * <p>Wrap the raw compressed input and the decompressed output.
          *
          * @param in raw (compressed) input
          * @param out where the inflated bytes are written
@@ -4538,7 +4540,7 @@ public class EepGet {
         }
 
         /**
-         * Decompress the raw input stream to the output stream, stopping at the
+         * <p>Decompress the raw input stream to the output stream, stopping at the
          * response size ceiling. That ceiling has to be applied here as well as to
          * the bytes off the socket: a gzip member inside a small compressed body
          * expands to whatever its author chose, so the transport count says nothing

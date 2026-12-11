@@ -21,7 +21,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests what happens to a thread parked in {@link ConnectionHandler#accept} when
+ * <p>Tests what happens to a thread parked in {@link ConnectionHandler#accept} when
  * the handler stops. Nothing is ever offered to the result queue on shutdown -
  * the only producer is an accept worker finishing a connection - so an untimed
  * accept() has to notice the handler went inactive on its own, and it has to
@@ -32,60 +32,60 @@ import org.junit.Test;
 public class AcceptorWakeupTest {
 
     /**
-     * The tests build their own manager and handler, so nothing is held between
+     * <p>The tests build their own manager and handler, so nothing is held between
      * instances.
      */
     public AcceptorWakeupTest() {}
 
-    /** How long to wait for a parked accept() to come back. */
+    /** <p>How long to wait for a parked accept() to come back. */
     private static final int WAKEUP_LIMIT = 5000;
 
     /**
-     * How long an accept thread is given to reach its park. It is a ceiling on a
+     * <p>How long an accept thread is given to reach its park. It is a ceiling on a
      * thread start, not a wait for a timer, so it is generous and normally costs
      * a few milliseconds.
      */
     private static final int PARK_LIMIT_MS = 2000;
 
-    /** How long one unaccepted connection's close takes in the slow-close case. */
+    /** <p>How long one unaccepted connection's close takes in the slow-close case. */
     private static final int SLOW_CLOSE_MS = 150;
 
-    /** How many of those slow closes that case queues. */
+    /** <p>How many of those slow closes that case queues. */
     private static final int SLOW_CLOSE_COUNT = 3;
 
     /**
-     * Property naming the accept worker threads. Pinned to none for this class:
+     * <p>Property naming the accept worker threads. Pinned to none for this class:
      * a worker would race the tests that put a SYN on the queue by hand.
      */
     private static final String PROP_WORKERS = "i2p.streaming.acceptWorkerThreads";
 
     /**
-     * Property naming how long a blocked {@code accept()} re-checks the handler.
+     * <p>Property naming how long a blocked {@code accept()} re-checks the handler.
      * Shortened for this class: at the production 1,000ms most of the class's
      * wall-clock is the interval expiring, not the behaviour under test.
      */
     private static final String PROP_POLL = "i2p.streaming.acceptPollInterval";
 
-    /** The re-check interval this class runs at, ms. */
+    /** <p>The re-check interval this class runs at, ms. */
     private static final String POLL_MS = "20";
 
-    /** How long to wait for several poll intervals to pass, ms. */
+    /** <p>How long to wait for several poll intervals to pass, ms. */
     private static final int SEVERAL_POLLS_MS = 200;
 
-    /** Owns the handler under test. */
+    /** <p>Owns the handler under test. */
     private ConnectionManager _manager;
 
-    /** The accept side of that manager. */
+    /** <p>The accept side of that manager. */
     private ConnectionHandler _handler;
 
-    /** What the worker-count property said before this test changed it. */
+    /** <p>What the worker-count property said before this test changed it. */
     private String _savedWorkers;
 
-    /** What the accept re-check interval said before this test changed it. */
+    /** <p>What the accept re-check interval said before this test changed it. */
     private String _savedPoll;
 
     /**
-     * Builds a manager and its accept side over a mocked session, with no accept
+     * <p>Builds a manager and its accept side over a mocked session, with no accept
      * workers started: a worker would take the SYNs and connections these tests put
      * on the queues by hand, and the assertions would race it.
      */
@@ -106,7 +106,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * Stops the handler, shuts the manager down, and puts the accept-worker-count
+     * <p>Stops the handler, shuts the manager down, and puts the accept-worker-count
      * property back as it was, so a later test class sees the tree's own setting.
      */
     @After
@@ -126,7 +126,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The whole point: an untimed accept() blocked with nothing to do must come
+     * <p>The whole point: an untimed accept() blocked with nothing to do must come
      * back with a ConnectException when the handler is deactivated, not stay
      * parked until a connection that will never arrive.
      *
@@ -145,7 +145,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * Same, for a router restart: the waiter must come back with the restart
+     * <p>Same, for a router restart: the waiter must come back with the restart
      * exception so the hosted server can tell the difference.
      *
      * @throws Exception if the accept thread cannot be started or joined
@@ -163,7 +163,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The bounded poll must not turn into a premature exit: with the handler
+     * <p>The bounded poll must not turn into a premature exit: with the handler
      * active and nothing queued, accept(0) keeps waiting, and it still returns
      * the connection when a worker finally produces one.
      *
@@ -191,7 +191,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * A connection a worker produced before the shutdown is still handed over by
+     * <p>A connection a worker produced before the shutdown is still handed over by
      * an accept() that finds the handler inactive.
      *
      * @throws Exception not expected; the queued connection is handed back
@@ -204,7 +204,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The SYNs left on the accept queue when the handler goes inactive are reset
+     * <p>The SYNs left on the accept queue when the handler goes inactive are reset
      * and their payloads released. Dropping them without releasing leaks a
      * pooled payload buffer per queued SYN.
      *
@@ -226,7 +226,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The reason a listening period ended has to outlive that period. A hosted
+     * <p>The reason a listening period ended has to outlive that period. A hosted
      * server that starts listening again before the parked acceptor's next poll
      * must still be told the router restarted; otherwise the acceptor quietly
      * joins a listener it never asked to reopen and the application never
@@ -250,7 +250,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The same for a plain close and reopen, with no restart involved: the
+     * <p>The same for a plain close and reopen, with no restart involved: the
      * acceptor parked through the close comes back with the socket-closed
      * exception rather than waiting out the new period.
      *
@@ -271,7 +271,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * An acceptor that entered <em>after</em> the reopen is unaffected by the
+     * <p>An acceptor that entered <em>after</em> the reopen is unaffected by the
      * period it did not enter: it is handed the connection waiting on the queue.
      *
      * @throws Exception if the queued connection cannot be inspected
@@ -287,7 +287,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The SYNs queued after a reopen belong to the new listener. A stale acceptor
+     * <p>The SYNs queued after a reopen belong to the new listener. A stale acceptor
      * waking into that reopened handler used to drain the queue as if the handler
      * were stopping: every SYN that arrived within one poll interval of the reopen
      * was reset and released against a healthy listener whose accept workers were
@@ -318,7 +318,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * A SYN still on the accept queue when the handler stops is reset and
+     * <p>A SYN still on the accept queue when the handler stops is reset and
      * released by the stop itself. setActive(false) used to clear the queue
      * before anything could drain it, so the RESET that handlerInactive()
      * promises never happened for a client whose SYN was queued at shutdown, and
@@ -339,7 +339,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * A connection a worker produced but nobody accepted is closed on the way
+     * <p>A connection a worker produced but nobody accepted is closed on the way
      * out, not dropped: dropped, the peer holds a half-open connection until its
      * own timeout and this side keeps the streams' buffers.
      *
@@ -358,7 +358,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The stop must not wait for the closes it starts. One close waits for the CLOSE
+     * <p>The stop must not wait for the closes it starts. One close waits for the CLOSE
      * to be acknowledged, up to the two-minute disconnect timeout, and a backlog of
      * them to peers that never answer used to run inside the handler's monitor - the
      * monitor setRestartPending(), a reopen and the accept workers' scale-up all
@@ -391,7 +391,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * Starts a thread parked in accept().
+     * <p>Starts a thread parked in accept().
      *
      * @param timeoutMs the timeout to pass to accept()
      * @param result where to store a connection, if one is returned, may be null
@@ -419,7 +419,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * Waits until the accept thread has actually reached its park, instead of
+     * <p>Waits until the accept thread has actually reached its park, instead of
      * guessing how long that takes.
      * <p>A fixed sleep here is a race: the class timed out in CI with a 200ms
      * sleep, because on a loaded machine the sleep expired before the thread had
@@ -442,7 +442,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The private queue of connections waiting for a caller.
+     * <p>The private queue of connections waiting for a caller.
      *
      * @return the handler's result queue
      * @throws NoSuchFieldException if the field was renamed
@@ -457,7 +457,7 @@ public class AcceptorWakeupTest {
     }
 
     /**
-     * The private queue of SYNs waiting for an accept worker.
+     * <p>The private queue of SYNs waiting for an accept worker.
      *
      * @return the handler's SYN queue
      * @throws NoSuchFieldException if the field was renamed

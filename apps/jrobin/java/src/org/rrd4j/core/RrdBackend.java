@@ -8,7 +8,7 @@ import java.nio.ByteOrder;
 import java.nio.CharBuffer;
 
 /**
- * Base implementation class for all backend classes. Each Round Robin Database object ({@link
+ * <p>Base implementation class for all backend classes. Each Round Robin Database object ({@link
  * org.rrd4j.core.RrdDb} object) is backed with a single RrdBackend object which performs actual I/O
  * operations on the underlying storage. Rrd4j supports multiple backends out of the box. E.g.:
  *
@@ -46,36 +46,36 @@ import java.nio.CharBuffer;
  */
 public abstract class RrdBackend {
 
-    /** All {@link java.nio.ByteBuffer} usage should use this standard order. */
+    /** <p>All {@link java.nio.ByteBuffer} usage should use this standard order. */
     protected static final ByteOrder BYTEORDER = ByteOrder.BIG_ENDIAN;
 
-    /** First character of the unicode private area. */
+    /** <p>First character of the unicode private area. */
     private static final char STARTPRIVATEAREA = '\ue000';
-    /** Last character of the unicode private area. */
+    /** <p>Last character of the unicode private area. */
     private static final char ENDPRIVATEAREA = '\uf8ff';
-    /** Code point of the first private character. */
+    /** <p>Code point of the first private character. */
     private static final int STARTPRIVATEAREACODEPOINT =
             Character.codePointAt(new char[] {STARTPRIVATEAREA}, 0);
-    /** Code point of the last private character. */
+    /** <p>Code point of the last private character. */
     private static final int ENDPRIVATEAREACODEPOINT =
             Character.codePointAt(new char[] {ENDPRIVATEAREA}, 0);
-    /** Number of characters in the private area. */
+    /** <p>Number of characters in the private area. */
     private static final int PRIVATEAREASIZE =
             ENDPRIVATEAREACODEPOINT - STARTPRIVATEAREACODEPOINT + 1;
-    /** Largest value held in an unsigned short. */
+    /** <p>Largest value held in an unsigned short. */
     private static final int MAXUNSIGNEDSHORT = Short.MAX_VALUE - Short.MIN_VALUE;
 
-    /** The path of the backend's storage. */
+    /** <p>The path of the backend's storage. */
     private final String path;
-    /** The factory that created the backend. */
+    /** <p>The factory that created the backend. */
     private RrdBackendFactory factory;
-    /** Where the next big string is written. */
+    /** <p>Where the next big string is written. */
     private long nextBigStringOffset = -1;
-    /** Reference to the database using the backend. */
+    /** <p>Reference to the database using the backend. */
     private PhantomReference<RrdDb> ref;
 
     /**
-     * Creates backend for a RRD storage with the given path.
+     * <p>Creates backend for a RRD storage with the given path.
      *
      * @param path String identifying RRD storage. For files on the disk, this argument should
      *             represent file path. Other storage types might interpret this argument differently.
@@ -85,7 +85,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Set the factory and reference for this backend.
+     * <p>Set the factory and reference for this backend.
      *
      * @param factory the factory to set
      * @param ref the phantom reference
@@ -96,7 +96,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Get the factory for this backend.
+     * <p>Get the factory for this backend.
      *
      * @return the factory that supplies this backend's URI and caching policy
      */
@@ -105,7 +105,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Returns path to the storage.
+     * <p>Returns path to the storage.
      *
      * @return the storage path this backend was opened with
      */
@@ -114,7 +114,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Return the URI associated to this backend, using the factory to generate it from the path.
+     * <p>Return the URI associated to this backend, using the factory to generate it from the path.
      *
      * @return URI to this backend's rrd.
      */
@@ -123,7 +123,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes an array of bytes to the underlying storage starting from the given storage offset.
+     * <p>Writes an array of bytes to the underlying storage starting from the given storage offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param b Array of bytes that should be copied to the underlying storage
@@ -132,6 +132,7 @@ public abstract class RrdBackend {
     protected abstract void write(long offset, byte[] b) throws IOException;
 
     /**
+     * <p>
      * Reads an array of bytes from the underlying storage starting from the given storage offset.
      *
      * @param offset Byte offset into the RRD storage.
@@ -141,7 +142,7 @@ public abstract class RrdBackend {
     protected abstract void read(long offset, byte[] b) throws IOException;
 
     /**
-     * Returns the number of RRD bytes in the underlying storage.
+     * <p>Returns the number of RRD bytes in the underlying storage.
      *
      * @return Number of RRD bytes in the storage.
      * @throws java.io.IOException Thrown in case of I/O error.
@@ -149,7 +150,7 @@ public abstract class RrdBackend {
     public abstract long getLength() throws IOException;
 
     /**
-     * Sets the number of bytes in the underlying RRD storage. This method is called only once,
+     * <p>Sets the number of bytes in the underlying RRD storage. This method is called only once,
      * immediately after a new RRD storage gets created.
      *
      * @param length Length of the underlying RRD storage in bytes.
@@ -158,13 +159,14 @@ public abstract class RrdBackend {
     protected abstract void setLength(long length) throws IOException;
 
     /**
-     * Closes the underlying backend. Used internally, should not be called from external code.
+     * <p>Closes the underlying backend. Used internally, should not be called from external code.
      *
      * @throws java.io.IOException Thrown in case of I/O error
      */
     protected abstract void close() throws IOException;
 
     /**
+     * <p>
      * Closes the underlying backend. Call by {@code RrdDb#close()} when it's closed. All subclass
      * must keep calling it.
      *
@@ -181,6 +183,7 @@ public abstract class RrdBackend {
     }
 
     /**
+     * <p>
      * This method suggests the caching policy to the Rrd4j frontend (high-level) classes. If <code>
      * true</code> is returned, frontend classes will cache frequently used parts of a RRD file in
      * memory to improve performance. If <code>false</code> is returned, high level classes will
@@ -194,7 +197,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Reads all RRD bytes from the underlying storage.
+     * <p>Reads all RRD bytes from the underlying storage.
      *
      * @return every RRD byte, read from offset 0 into a buffer sized by {@link #getLength()}
      * @throws java.io.IOException Thrown in case of I/O error
@@ -206,7 +209,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes a short value to the underlying storage at the given offset.
+     * <p>Writes a short value to the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param value Short value to write.
@@ -220,7 +223,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes an integer value to the underlying storage at the given offset.
+     * <p>Writes an integer value to the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param value Integer value to write.
@@ -231,7 +234,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes a long value to the underlying storage at the given offset.
+     * <p>Writes a long value to the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param value Long value to write.
@@ -242,7 +245,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes a double value to the underlying storage at the given offset.
+     * <p>Writes a double value to the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param value Double value to write.
@@ -253,7 +256,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes multiple copies of a double value to the underlying storage at the given offset.
+     * <p>Writes multiple copies of a double value to the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param value Double value to write.
@@ -278,7 +281,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes an array of double values to the underlying storage at the given offset.
+     * <p>Writes an array of double values to the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param values Array of double values to write.
@@ -303,7 +306,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes a string to the underlying storage at the given offset.
+     * <p>Writes a string to the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param value String value to write.
@@ -345,7 +348,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Writes a string to the underlying storage at the given offset with a fixed length.
+     * <p>Writes a string to the underlying storage at the given offset with a fixed length.
      *
      * @param offset Byte offset into the RRD storage.
      * @param value String value to write.
@@ -366,7 +369,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Reads a short value from the underlying storage at the given offset.
+     * <p>Reads a short value from the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @return The short value read from storage.
@@ -379,7 +382,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Reads an integer value from the underlying storage at the given offset.
+     * <p>Reads an integer value from the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @return The integer value read from storage.
@@ -392,7 +395,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Reads a long value from the underlying storage at the given offset.
+     * <p>Reads a long value from the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @return The long value read from storage.
@@ -405,7 +408,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Reads a double value from the underlying storage at the given offset.
+     * <p>Reads a double value from the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @return The double value read from storage.
@@ -418,7 +421,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Reads an array of double values from the underlying storage at the given offset.
+     * <p>Reads an array of double values from the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @param count Number of double values to read.
@@ -443,7 +446,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Extract a CharBuffer from the backend, used by readString
+     * <p>Extract a CharBuffer from the backend, used by readString
      *
      * @param offset the offset in the rrd
      * @param size the size of the buffer, in character
@@ -460,7 +463,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Reads a string from the underlying storage at the given offset.
+     * <p>Reads a string from the underlying storage at the given offset.
      *
      * @param offset Byte offset into the RRD storage.
      * @return The string value read from storage.
@@ -494,7 +497,7 @@ public abstract class RrdBackend {
 
 
     /**
-     * Encodes an int in big endian bytes.
+     * <p>Encodes an int in big endian bytes.
      *
      * @param value the value to encode
      * @return the four bytes
@@ -509,7 +512,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Encodes a long in big endian bytes.
+     * <p>Encodes a long in big endian bytes.
      *
      * @param value the value to encode
      * @return the eight bytes
@@ -528,7 +531,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Encodes a double in big endian bytes.
+     * <p>Encodes a double in big endian bytes.
      *
      * @param value the value to encode
      * @return the eight bytes
@@ -538,7 +541,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Decodes an int from big endian bytes.
+     * <p>Decodes an int from big endian bytes.
      *
      * @param b the four bytes to read
      * @return the integer decoded
@@ -552,7 +555,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Decodes a long from big endian bytes.
+     * <p>Decodes a long from big endian bytes.
      *
      * @param b the eight bytes to read
      * @return the long decoded
@@ -565,7 +568,7 @@ public abstract class RrdBackend {
     }
 
     /**
-     * Decodes a double from big endian bytes.
+     * <p>Decodes a double from big endian bytes.
      *
      * @param b the eight bytes to read
      * @return the double decoded

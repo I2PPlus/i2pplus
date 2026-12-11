@@ -16,7 +16,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * How a batched flush takes the fragments it has just sent out of the gateway's
+ * <p>How a batched flush takes the fragments it has just sent out of the gateway's
  * pending list. That list is the gateway's own ArrayList, and the preprocessor
  * used to call {@code remove(0)} once per fragment in the batch - each call
  * moves every entry behind it, so a flush of i fragments cost O(i&sup2;) array
@@ -28,42 +28,42 @@ import org.junit.Test;
  */
 public class BatchedFlushRemovalTest {
 
-    /** Messages queued before the preprocessor is asked to flush. */
+    /** <p>Messages queued before the preprocessor is asked to flush. */
     private static final int MESSAGES = 30;
-    /** Payload size of each queued message, small enough that a batch holds many. */
+    /** <p>Payload size of each queued message, small enough that a batch holds many. */
     private static final int SIZE = 100;
-    /** Ceiling on per-element removals one run may make, however many flushes it takes. */
+    /** <p>Ceiling on per-element removals one run may make, however many flushes it takes. */
     private static final int MAX_REMOVALS = 1;
-    /** Wall-clock bound on draining the queue, in ms. */
+    /** <p>Wall-clock bound on draining the queue, in ms. */
     private static final long DRAIN_MS = 5000;
 
-    /** Context the preprocessor, handler and message ids come from. */
+    /** <p>Context the preprocessor, handler and message ids come from. */
     private static RouterContext _ctx;
 
-    /** Builds the bare context a preprocessor needs. */
+    /** <p>Builds the bare context a preprocessor needs. */
     @BeforeClass
     public static void globalSetUp() {
         _ctx = new RouterContext(null);
     }
 
-    /** Flush without delay, so the queue drains in a bounded number of passes. */
+    /** <p>Flush without delay, so the queue drains in a bounded number of passes. */
     @Before
     public void noDelay() {
         BatchedPreprocessor.DEFAULT_DELAY = 0;
     }
 
-    /** Runs the cases; each builds its own preprocessor. */
+    /** <p>Runs the cases; each builds its own preprocessor. */
     public BatchedFlushRemovalTest() {}
 
     /**
-     * An ArrayList that counts removals made one element at a time. A bulk
+     * <p>An ArrayList that counts removals made one element at a time. A bulk
      * removal through {@code subList().clear()} goes straight to the backing
      * array, so it is not counted - which is exactly the difference here.
      */
     private static class CountingList extends ArrayList<PendingGatewayMessage> {
 
         private static final long serialVersionUID = 1L;
-        /** Per-element removals made through this list's own API. */
+        /** <p>Per-element removals made through this list's own API. */
         private int _removals;
 
         @Override
@@ -79,7 +79,7 @@ public class BatchedFlushRemovalTest {
         }
 
         /**
-         * How many times an element has been removed one at a time.
+         * <p>How many times an element has been removed one at a time.
          *
          * @return the per-element removals so far
          */
@@ -88,7 +88,7 @@ public class BatchedFlushRemovalTest {
         }
     }
 
-    /** Hands each preprocessed tunnel message straight to the defragmenter. */
+    /** <p>Hands each preprocessed tunnel message straight to the defragmenter. */
     private static class LoopbackSender implements TunnelGateway.Sender {
 
         public long sendPreprocessed(byte[] preprocessed, TunnelGateway.Receiver receiver) {
@@ -96,14 +96,14 @@ public class BatchedFlushRemovalTest {
         }
     }
 
-    /** Feeds the tunnel messages to a fragment handler without pausing. */
+    /** <p>Feeds the tunnel messages to a fragment handler without pausing. */
     private static class LoopbackReceiver implements TunnelGateway.Receiver {
 
-        /** The handler reassembling what it is given. */
+        /** <p>The handler reassembling what it is given. */
         private final FragmentHandler _handler;
 
         /**
-         * Wraps the defragmenter's handler.
+         * <p>Wraps the defragmenter's handler.
          *
          * @param handler the handler to hand each tunnel message to
          */
@@ -117,7 +117,7 @@ public class BatchedFlushRemovalTest {
         }
 
         /**
-         * Intentional no-op: this receiver only ever consumes, it never sends,
+         * <p>Intentional no-op: this receiver only ever consumes, it never sends,
          * so there is no next hop to report.
          *
          * @return null, always
@@ -128,10 +128,10 @@ public class BatchedFlushRemovalTest {
         }
     }
 
-    /** Counts every message that comes back out of the defragmenter. */
+    /** <p>Counts every message that comes back out of the defragmenter. */
     private static class CountingReceiver implements FragmentHandler.DefragmentedReceiver {
 
-        /** Messages reassembled and handed on so far. */
+        /** <p>Messages reassembled and handed on so far. */
         private int _received;
 
         public void receiveComplete(I2NPMessage msg, Hash toRouter, TunnelId toTunnel) {
@@ -139,7 +139,7 @@ public class BatchedFlushRemovalTest {
         }
 
         /**
-         * How many messages have been reassembled.
+         * <p>How many messages have been reassembled.
          *
          * @return the count of messages handed to the receiver
          */
@@ -149,7 +149,7 @@ public class BatchedFlushRemovalTest {
     }
 
     /**
-     * A queued message of the given payload size, addressed locally.
+     * <p>A queued message of the given payload size, addressed locally.
      *
      * @param size payload bytes the queued message carries
      * @return a pending message ready to be batched
@@ -165,7 +165,7 @@ public class BatchedFlushRemovalTest {
     }
 
     /**
-     * A flush that sends many fragments removes them in one step, and every
+     * <p>A flush that sends many fragments removes them in one step, and every
      * queued message still arrives. The old code removed them one at a time
      * from the head, so sending MESSAGES small messages across a handful of
      * tunnel messages made one removal per fragment.
@@ -207,7 +207,7 @@ public class BatchedFlushRemovalTest {
     }
 
     /**
-     * Nothing queued: the preprocessor neither removes nor sends anything.
+     * <p>Nothing queued: the preprocessor neither removes nor sends anything.
      */
     @Test
     public void testEmptyQueueRemovesNothing() {

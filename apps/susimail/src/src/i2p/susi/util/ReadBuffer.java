@@ -7,27 +7,27 @@ import java.io.OutputStream;
 import net.i2p.data.DataHelper;
 
 /**
- * Read-only Buffer for constant data initialized from a byte array.
+ * <p>Read-only Buffer for constant data initialized from a byte array.
  * See MemoryBuffer for read/write support.
  *
  */
 public class ReadBuffer implements Buffer {
 
     /**
-     * The backing byte array the window is read from.
+     * <p>The backing byte array the window is read from.
      */
     public final byte[] content;
     /**
-     * The number of readable bytes in the window.
+     * <p>The number of readable bytes in the window.
      */
     public final int length;
     /**
-     * The index within the backing array where the window starts.
+     * <p>The index within the backing array where the window starts.
      */
     public final int offset;
 
     /**
-     * Create a ReadBuffer for a portion of a byte array.
+     * <p>Create a ReadBuffer for a portion of a byte array.
      *
      * @param content the byte array containing the data
      * @param offset the start offset within the array
@@ -40,7 +40,7 @@ public class ReadBuffer implements Buffer {
     }
 
     /**
-     * Stream for reading the buffered data.
+     * <p>Stream for reading the buffered data.
      *
      * @return new ByteArrayInputStream over the content
      * @since 0.9.34
@@ -51,7 +51,7 @@ public class ReadBuffer implements Buffer {
     }
 
     /**
-     * Stream for writing data to be buffered.
+     * <p>Stream for writing data to be buffered.
      *
      * @return the output stream
      * @throws IllegalStateException always; this buffer is read-only and wraps a
@@ -64,20 +64,20 @@ public class ReadBuffer implements Buffer {
     }
 
     /**
-     * Does nothing.
+     * <p>Does nothing.
      * @since 0.9.34
      */
     @Override
     public void readComplete(boolean success) { /* no-op */ }
 
     /**
-     * Does nothing.
+     * <p>Does nothing.
      * @since 0.9.34
      */
     public void writeComplete(boolean success) { /* no-op */ }
 
     /**
-     * Always valid.
+     * <p>Always valid.
      * @return the number of bytes in the window, as given to the constructor
      */
     public int getLength() {
@@ -85,7 +85,7 @@ public class ReadBuffer implements Buffer {
     }
 
     /**
-     * Always valid.
+     * <p>Always valid.
      * @return the index in the backing array where the window starts, as given
      * to the constructor
      */
@@ -94,7 +94,7 @@ public class ReadBuffer implements Buffer {
     }
 
     /**
-     * Decodes the window as UTF-8, or returns an empty string when there is no backing array.
+     * <p>Decodes the window as UTF-8, or returns an empty string when there is no backing array.
      */
     @Override
     public String toString()

@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The fixed columns of the eepget progress line.
+ * <p>The fixed columns of the eepget progress line.
  *
  * <p>Pins {@link EepGet#formatProgressColumns(long, long, double, long, boolean)}
  * and its field formatters: every figure is right-aligned in a column of its own
@@ -24,7 +24,7 @@ public class EepGetProgressColumnsTest {
     private static final long FILE = 364_222_106L;
 
     /**
-     * Builds nothing; the layout under test is static and this class holds no
+     * <p>Builds nothing; the layout under test is static and this class holds no
      * state.
      */
     public EepGetProgressColumnsTest() {
@@ -32,7 +32,7 @@ public class EepGetProgressColumnsTest {
 
     // ---- whole line ----
 
-    /** The line is the same width at the start, the middle and the end. */
+    /** <p>The line is the same width at the start, the middle and the end. */
     @Test
     public void testLineWidthIsConstant() {
         String[] lines = {
@@ -46,7 +46,7 @@ public class EepGetProgressColumnsTest {
         }
     }
 
-    /** A chunked body with no total keeps the same width, dashes in the slots. */
+    /** <p>A chunked body with no total keeps the same width, dashes in the slots. */
     @Test
     public void testUnknownTotalKeepsTheWidth() {
         String line = EepGet.formatProgressColumns(12_404_418, -1, 2_757_632, -1, true);
@@ -54,7 +54,7 @@ public class EepGetProgressColumnsTest {
         assertTrue("the unknown total shows as dashes: " + line, line.contains("----"));
     }
 
-    /** The ASCII fallback is the same width as the block-glyph line. */
+    /** <p>The ASCII fallback is the same width as the block-glyph line. */
     @Test
     public void testAsciiFallbackSameWidth() {
         String uni = EepGet.formatProgressColumns(182_111_053L, FILE, 2_757_632, 66_000_000, true);
@@ -73,7 +73,7 @@ public class EepGetProgressColumnsTest {
     }
 
     /**
-     * The columns do not move between two consecutive marks of the same fetch:
+     * <p>The columns do not move between two consecutive marks of the same fetch:
      * everything after the bar starts at the same offset.
      */
     @Test
@@ -86,7 +86,7 @@ public class EepGetProgressColumnsTest {
     }
 
     /**
-     * The total sits against the slash - one space, then its first digit. It is
+     * <p>The total sits against the slash - one space, then its first digit. It is
      * left-aligned in its field because it never changes during a transfer, and
      * right-aligning it left a two or three space gap where the separator belongs.
      * The measured line read {@code 27.4MB /   185.0MB}.
@@ -101,7 +101,7 @@ public class EepGetProgressColumnsTest {
                      EepGet.PROGRESS_LINE_WIDTH, line.length());
     }
 
-    /** A small total keeps the adjacency and the width, and so does no total at all. */
+    /** <p>A small total keeps the adjacency and the width, and so does no total at all. */
     @Test
     public void testASmallOrUnknownTotalKeepsTheAdjacency() {
         String small = EepGet.formatProgressColumns(40_960, 51_200, 0, -1, true);
@@ -114,7 +114,7 @@ public class EepGetProgressColumnsTest {
 
     // ---- bar ----
 
-    /** The bar is always the same number of cells, empty or full. */
+    /** <p>The bar is always the same number of cells, empty or full. */
     @Test
     public void testBarWidthAtTheExtremes() {
         assertEquals(EepGet.PROGRESS_BAR_CELLS, EepGet.formatProgressBar(0, true).length());
@@ -124,14 +124,14 @@ public class EepGetProgressColumnsTest {
         assertEquals(EepGet.PROGRESS_BAR_CELLS, EepGet.formatProgressBar(-0.2, true).length());
     }
 
-    /** A fraction between cells draws one fractional head, never two. */
+    /** <p>A fraction between cells draws one fractional head, never two. */
     @Test
     public void testBarHasOneHeadCell() {
         String bar = EepGet.formatProgressBar(0.034, true);
         assertEquals(1, countHeadCells(bar));
     }
 
-    /** The bar fills monotonically - more bytes, never fewer filled cells. */
+    /** <p>The bar fills monotonically - more bytes, never fewer filled cells. */
     @Test
     public void testBarFillsMonotonically() {
         int previous = -1;
@@ -153,7 +153,7 @@ public class EepGetProgressColumnsTest {
     }
 
     /**
-     * Counts the fractional head cells in a bar - the block-left glyphs U+2589
+     * <p>Counts the fractional head cells in a bar - the block-left glyphs U+2589
      * through U+258F, drawn in descending order, so the range test cannot be
      * written as increasing code points.
      *
@@ -172,7 +172,7 @@ public class EepGetProgressColumnsTest {
 
     // ---- percent ----
 
-    /** The percent field is 7 columns from the first mark through 100.0%. */
+    /** <p>The percent field is 7 columns from the first mark through 100.0%. */
     @Test
     public void testPercentFieldWidth() {
         assertEquals(7, EepGet.formatProgressPercent(0.1).length());
@@ -182,7 +182,7 @@ public class EepGetProgressColumnsTest {
         assertEquals(7, EepGet.formatProgressPercent(-1).length());
     }
 
-    /** The percent is clamped: a resumed fetch cannot read past the file. */
+    /** <p>The percent is clamped: a resumed fetch cannot read past the file. */
     @Test
     public void testPercentClampedAtOneHundred() {
         assertTrue(EepGet.formatProgressPercent(104.5).contains("100.0"));
@@ -190,7 +190,7 @@ public class EepGetProgressColumnsTest {
 
     // ---- size and rate ----
 
-    /** The size field is 9 columns across the KB to MB to GB ladder. */
+    /** <p>The size field is 9 columns across the KB to MB to GB ladder. */
     @Test
     public void testSizeFieldWidthAcrossUnits() {
         assertEquals(9, EepGet.formatProgressSize(1_024).length());
@@ -202,7 +202,7 @@ public class EepGetProgressColumnsTest {
     }
 
     /**
-     * The unit is written tight against the number, with no space between them,
+     * <p>The unit is written tight against the number, with no space between them,
      * and the whole figure is right-aligned in the field - the unit's right edge
      * is what holds across the KB to MB switch, not a space column.
      */
@@ -221,7 +221,7 @@ public class EepGetProgressColumnsTest {
         assertTrue(mb, Character.isDigit(mb.charAt(mb.length() - 3)));
     }
 
-    /** The rate field is 11 columns across the KB/s to MB/s ladder. */
+    /** <p>The rate field is 11 columns across the KB/s to MB/s ladder. */
     @Test
     public void testRateFieldWidth() {
         assertEquals(11, EepGet.formatProgressRate(1).length());
@@ -233,7 +233,7 @@ public class EepGetProgressColumnsTest {
 
     // ---- eta ----
 
-    /** The eta is always 8 columns, including the unknown and the cap. */
+    /** <p>The eta is always 8 columns, including the unknown and the cap. */
     @Test
     public void testEtaFieldWidth() {
         assertEquals(8, EepGet.formatProgressEta(-1).length());
@@ -246,7 +246,7 @@ public class EepGetProgressColumnsTest {
         assertEquals("99:59:59", EepGet.formatProgressEta(400L * 3_600_000L));
     }
 
-    /** The eta is not formatDuration: it never renders 500ms or 2h. */
+    /** <p>The eta is not formatDuration: it never renders 500ms or 2h. */
     @Test
     public void testEtaIsClockFormNotDuration() {
         assertEquals("00:00:01", EepGet.formatProgressEta(1_500));
@@ -257,7 +257,7 @@ public class EepGetProgressColumnsTest {
     // ---- rate sample units ----
 
     /**
-     * A line's bytes over its elapsed ms is a bytes-per-second rate. Dividing by
+     * <p>A line's bytes over its elapsed ms is a bytes-per-second rate. Dividing by
      * the ms and calling the result bytes per second reads a 2.6 MB/s transfer as
      * 2.6 KB/s and inflates the eta a thousand-fold.
      */
@@ -276,7 +276,7 @@ public class EepGetProgressColumnsTest {
         assertEquals(0d, EepGet.rateBytesPerSecond(40_960, 0), 0d);
     }
 
-    /** The eta is the remaining bytes over the converted rate, in seconds. */
+    /** <p>The eta is the remaining bytes over the converted rate, in seconds. */
     @Test
     public void testEtaIsTheConvertedRateNotBytesPerMs() {
         long remaining = 185L * 1024 * 1024;
@@ -288,7 +288,7 @@ public class EepGetProgressColumnsTest {
 
     // ---- rate and eta estimate ----
 
-    /** The eta is the remaining bytes over the measured rate. */
+    /** <p>The eta is the remaining bytes over the measured rate. */
     @Test
     public void testEtaFromRemainingAndRate() {
         assertEquals(132, EepGet.estimateEtaMs(FILE, 2_757_632) / 1_000);
@@ -297,7 +297,7 @@ public class EepGetProgressColumnsTest {
     }
 
     /**
-     * The first interval starts at the first byte of the attempt, so a retry's
+     * <p>The first interval starts at the first byte of the attempt, so a retry's
      * connect - and the failover walk before it - is not charged to the rate; a
      * clock that moves backwards cannot pull the anchor before the construction.
      */
@@ -314,7 +314,7 @@ public class EepGetProgressColumnsTest {
 
     // ---- charset decision ----
 
-    /** A UTF-8 console gets the block glyphs; a legacy one gets ASCII. */
+    /** <p>A UTF-8 console gets the block glyphs; a legacy one gets ASCII. */
     @Test
     public void testGlyphSetFollowsConsoleCharset() {
         assertTrue(EepGet.unicodeBarWanted("UTF-8"));
@@ -328,7 +328,7 @@ public class EepGetProgressColumnsTest {
     }
 
     /**
-     * Asserts the console cannot render the block glyphs.
+     * <p>Asserts the console cannot render the block glyphs.
      *
      * @param encoding the charset name under test
      */

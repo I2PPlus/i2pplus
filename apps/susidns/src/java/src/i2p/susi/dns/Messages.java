@@ -4,25 +4,25 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Translate;
 
 /**
- * Translate strings for this package.
+ * <p>Translate strings for this package.
  *
  * @since 0.7.9
  */
 public class Messages {
-    /** The bundle name. */
+    /** <p>The bundle name. */
     static final String BUNDLE_NAME = "i2p.susi.dns.messages";
-    /** Supplies the locale the translated strings are looked up in. */
+    /** <p>Supplies the locale the translated strings are looked up in. */
     private final I2PAppContext _context;
 
     /**
-     * Create a new Messages instance.
+     * <p>Create a new Messages instance.
      */
     public Messages() {
         _context = I2PAppContext.getGlobalContext();
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param key the message key
      * @return the translated string
@@ -32,7 +32,7 @@ public class Messages {
     }
 
     /**
-     * Translate a string with one parameter.
+     * <p>Translate a string with one parameter.
      *
      * @param key the message key
      * @param o the value substituted into the translated message
@@ -44,7 +44,7 @@ public class Messages {
     }
 
     /**
-     * Translate a string (static).
+     * <p>Translate a string (static).
      *
      * @param s the message key
      * @return the translated string
@@ -54,7 +54,7 @@ public class Messages {
     }
 
     /**
-     * Translate a string with one parameter (static).
+     * <p>Translate a string with one parameter (static).
      *
      * @param s the message key
      * @param o the value substituted into the translated message
@@ -65,7 +65,7 @@ public class Messages {
     }
 
     /**
-     * Translate a string with two parameters (static).
+     * <p>Translate a string with two parameters (static).
      *
      * @param s the message key
      * @param o the first parameter
@@ -77,7 +77,7 @@ public class Messages {
     }
 
     /**
-     * Translate a string with plural form (ngettext).
+     * <p>Translate a string with plural form (ngettext).
      *
      * @param n the count that selects the singular or the plural form
      * @param s the singular form

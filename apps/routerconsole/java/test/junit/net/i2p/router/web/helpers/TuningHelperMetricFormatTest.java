@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Format tests for the tuner subsystem ring tooltips.
+ * <p>Format tests for the tuner subsystem ring tooltips.
  *
  * <p>The tooltips used to list raw stat identifiers with no values; they now
  * render "statName: value" lines, and a metric with no data must render

@@ -12,7 +12,7 @@ import net.i2p.data.SessionKey;
 import org.junit.Test;
 
 /**
- * The debug toString()s of the ratchet key holders report the key's size,
+ * <p>The debug toString()s of the ratchet key holders report the key's size,
  * never its bytes. {@link RatchetTagSet#toString()} is appended to an INFO
  * line when a tag misses its set - a path any peer can trigger - and it used
  * to print the ratchet root key and every consumed session key in full
@@ -24,14 +24,14 @@ import org.junit.Test;
  */
 public class RatchetKeySizeToStringTest {
 
-    /** Deterministic root key bytes, so the leaked string is knowable. */
+    /** <p>Deterministic root key bytes, so the leaked string is knowable. */
     private static final byte[] ROOT = keyData((byte) 0);
 
-    /** Deterministic session key bytes. */
+    /** <p>Deterministic session key bytes. */
     private static final byte[] DATA = keyData((byte) 1);
 
     /**
-     * A fresh test instance per method, as JUnit builds one per test; the
+     * <p>A fresh test instance per method, as JUnit builds one per test; the
      * class carries only the fixed key bytes.
      *
      * @since 0.9.72+
@@ -39,7 +39,7 @@ public class RatchetKeySizeToStringTest {
     public RatchetKeySizeToStringTest() {}
 
     /**
-     * Deterministic key bytes.
+     * <p>Deterministic key bytes.
      *
      * @param offset first byte value
      * @return 32 bytes
@@ -53,7 +53,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * A session key and nonce built for an outbound Existing Session.
+     * <p>A session key and nonce built for an outbound Existing Session.
      *
      * @return the key
      */
@@ -62,7 +62,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The session key and nonce reports its kind, its size and its nonce, not
+     * <p>The session key and nonce reports its kind, its size and its nonce, not
      * the key, and carries no brackets of its own.
      */
     @Test
@@ -78,7 +78,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * A New Session Reply holds no AEAD key and no nonce, so the fragments say
+     * <p>A New Session Reply holds no AEAD key and no nonce, so the fragments say
      * what is missing instead of printing a zero the branch makes inevitable.
      */
     @Test
@@ -92,7 +92,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The tag set dump - logged at INFO on a peer-triggered tag miss - carries
+     * <p>The tag set dump - logged at INFO on a peer-triggered tag miss - carries
      * no root key and no session key bytes.
      */
     @Test
@@ -109,7 +109,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The single-use tag set names its tag by the eight-character fingerprint
+     * <p>The single-use tag set names its tag by the eight-character fingerprint
      * and labels the key size, with no brackets and no live tag.
      */
     @Test
@@ -136,7 +136,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The entry dump rides on the session key and nonce's own size form, leads
+     * <p>The entry dump rides on the session key and nonce's own size form, leads
      * with the tag's fingerprint, and carries no brackets.
      */
     @Test
@@ -152,7 +152,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The tag set dump says which kind of session it belongs to in words - the
+     * <p>The tag set dump says which kind of session it belongs to in words - the
      * bare NSR and ES abbreviations named nothing to a reader with no source
      * open.
      */
@@ -169,7 +169,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The labelled form puts the caller's label on the key's own line, and
+     * <p>The labelled form puts the caller's label on the key's own line, and
      * the default form keeps the class name. The key is a prefix, so a
      * comparison of three keys costs three short lines, not three lines of
      * 44-character base64.
@@ -189,7 +189,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * A request or ack carries no key data, and its line says so rather than
+     * <p>A request or ack carries no key data, and its line says so rather than
      * printing an empty field.
      */
     @Test
@@ -201,7 +201,7 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The three-key comparison is one continuation line of prefixes, so the
+     * <p>The three-key comparison is one continuation line of prefixes, so the
      * warning that needs it costs two emitted lines, not four, and it names the
      * ID once.
      */

@@ -16,7 +16,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests where in a reorganize cycle the on-disk profile purge runs.
+ * <p>Tests where in a reorganize cycle the on-disk profile purge runs.
  *
  * The purge gunzips and property-parses every stored profile file, up to
  * {@link ProfileOrganizer#MAX_STORED_PROFILE_FILES} of them, and does a netdb
@@ -39,7 +39,7 @@ public class ProfileOrganizerPurgeLockTest {
     }
 
     /**
-     * Persistence helper that reports a stored-file count above the retention
+     * <p>Persistence helper that reports a stored-file count above the retention
      * floor and records the lock state at the moment the purge is asked to run,
      * instead of walking the profile directory.
      */
@@ -80,7 +80,7 @@ public class ProfileOrganizerPurgeLockTest {
     }
 
     /**
-     * Install the recording helper and hand back the organizer's reorganize lock.
+     * <p>Install the recording helper and hand back the organizer's reorganize lock.
      *
      * @param stored the stored-file count the helper should report
      * @return a two-element array: the organizer and its reorganize lock
@@ -103,7 +103,7 @@ public class ProfileOrganizerPurgeLockTest {
     }
 
     /**
-     * The purge must still run on a reorganize cycle - dropping it would let the
+     * <p>The purge must still run on a reorganize cycle - dropping it would let the
      * profile directory grow forever - and it must run after the write lock has
      * been released, not inside the locked region.
      *
@@ -126,7 +126,7 @@ public class ProfileOrganizerPurgeLockTest {
     }
 
     /**
-     * Below the retention margin there is nothing to purge, and the walk - which
+     * <p>Below the retention margin there is nothing to purge, and the walk - which
      * materializes every tracked hash and stats every file - must be skipped
      * outright rather than run on every reorganize.
      *
@@ -147,7 +147,7 @@ public class ProfileOrganizerPurgeLockTest {
     }
 
     /**
-     * The purge is reachable on its own (the console and the store job both have
+     * <p>The purge is reachable on its own (the console and the store job both have
      * reasons to ask for it), and called that way it must not take the write lock
      * either - it only needs the read lock that selectAllPeers() already takes.
      *

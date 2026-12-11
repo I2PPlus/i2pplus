@@ -11,34 +11,34 @@ import java.util.Properties;
 import java.util.concurrent.atomic.AtomicLong;
 
 import java.nio.charset.StandardCharsets;
-/** Coordinates a moving rate over various periods. */
+/** <p>Coordinates a moving rate over various periods. */
 public class RateStat {
-    /** Unique name of the statistic. */
+    /** <p>Unique name of the statistic. */
     private final String _statName;
 
-    /** Grouping under which the stat is kept. */
+    /** <p>Grouping under which the stat is kept. */
     private final String _groupName;
 
-    /** Describes the stat. */
+    /** <p>Describes the stat. */
     private final String _description;
 
-    /** Actual rate objects for this statistic. */
+    /** <p>Actual rate objects for this statistic. */
     protected final Rate[] _rates;
     /**
-     * How many per-rate {@link Rate#coalesce} calls have thrown. A rate that
+     * <p>How many per-rate {@link Rate#coalesce} calls have thrown. A rate that
      * throws is skipped, never propagated: see {@link #coalesceStats}.
      */
     private final AtomicLong _coalesceFailures = new AtomicLong();
     /**
-     * Identity of the first rate that failed to coalesce, and its cause, so the
+     * <p>Identity of the first rate that failed to coalesce, and its cause, so the
      * log names which period of which stat is broken instead of only counting.
      */
     private volatile String _firstFailurePeriod;
-    /** What first failed to write the stats file. */
+    /** <p>What first failed to write the stats file. */
     private volatile Throwable _firstFailureCause;
 
     /**
-     * Unique name of the statistic.
+     * <p>Unique name of the statistic.
      * @param name unique name of the statistic
      * @param description simple description of the statistic
      * @param group used to group statistics together
@@ -64,7 +64,7 @@ public class RateStat {
     }
 
     /**
-     * Constructor taking pre-built rates, for tests that need a rate which throws.
+     * <p>Constructor taking pre-built rates, for tests that need a rate which throws.
      * <p>The public constructor cannot express this because it always builds working
      * rates, and a {@code Rate} cannot be made to fail without a fault injected into
      * it. The isolation in {@link #coalesceStats} is only worth anything if it can
@@ -86,7 +86,7 @@ public class RateStat {
     }
 
     /**
-     * Route coalesced samples for every rate in this stat through {@code delivery}
+     * <p>Route coalesced samples for every rate in this stat through {@code delivery}
      * instead of calling the summary listener inline.
      * <p>Set by {@link StatManager} immediately after construction. A setter rather
      * than a constructor argument so the public constructor signature — and its
@@ -100,7 +100,7 @@ public class RateStat {
     }
 
     /**
-     * Sum of the per-rate coalesce skip counts; see {@link Rate#getCoalesceSkips}.
+     * <p>Sum of the per-rate coalesce skip counts; see {@link Rate#getCoalesceSkips}.
      *
      * @return total coalesce skips across this stat's rates
      * @since 0.9.71+
@@ -112,7 +112,7 @@ public class RateStat {
     }
 
     /**
-     * Sum of the per-rate successful coalesce counts; see {@link Rate#getCoalesceCount}.
+     * <p>Sum of the per-rate successful coalesce counts; see {@link Rate#getCoalesceCount}.
      *
      * @return total coalesces across this stat's rates
      * @since 0.9.71+
@@ -124,7 +124,7 @@ public class RateStat {
     }
 
     /**
-     * Sum of the per-rate backlog collapse counts; see
+     * <p>Sum of the per-rate backlog collapse counts; see
      * {@link Rate#getCoalesceBacklogCollapses}.
      *
      * @return total backlog collapses across this stat's rates
@@ -137,7 +137,7 @@ public class RateStat {
     }
 
     /**
-     * Retained coalesced samples for backfill, oldest first.
+     * <p>Retained coalesced samples for backfill, oldest first.
      * <p>Read from the shortest-period rate ({@code _rates[0]}, periods being held
      * in ascending order) because that is the rate whose steps its RRD stores, and
      * therefore the one a listener writing history has to replay.
@@ -152,7 +152,7 @@ public class RateStat {
     }
 
 /**
- * Update all of the rates for the various periods with the given value.
+ * <p>Update all of the rates for the various periods with the given value.
  *
  * @param value the sample value added to every period's rate
  * @param eventDuration the event duration
@@ -162,7 +162,7 @@ public void addData(long value, long eventDuration) {
     }
 
     /**
-     * Update all of the rates for the various periods with the given value.
+     * <p>Update all of the rates for the various periods with the given value.
      * Zero duration.
      *
      * @param value the sample value added to every period's rate
@@ -173,7 +173,7 @@ public void addData(long value) {
     }
 
     /**
-     * Coalesce every period's rate, isolating each one.
+     * <p>Coalesce every period's rate, isolating each one.
      * <p>A rate that throws must not stop its siblings. {@link StatManager} walks
      * every stat in one pass on the coalesce timer, so an exception escaping here
      * would abandon every stat later in that pass: their rates would silently stop
@@ -198,7 +198,7 @@ public void addData(long value) {
     }
 
     /**
-     * Number of per-rate coalesce calls that have thrown since construction.
+     * <p>Number of per-rate coalesce calls that have thrown since construction.
      *
      * @return the running failure count
      * @since 0.9.71+
@@ -208,7 +208,7 @@ public void addData(long value) {
     }
 
     /**
-     * The period of the first rate that failed to coalesce, or null if none has.
+     * <p>The period of the first rate that failed to coalesce, or null if none has.
      *
      * @return the failing rate's period in ms, or null
      * @since 0.9.71+
@@ -218,7 +218,7 @@ public void addData(long value) {
     }
 
     /**
-     * The cause of the first coalesce failure, for the log line.
+     * <p>The cause of the first coalesce failure, for the log line.
      *
      * @return the first failure's throwable, or null
      * @since 0.9.71+
@@ -228,7 +228,7 @@ public void addData(long value) {
     }
 
     /**
-     * Unique name for this rate stat.
+     * <p>Unique name for this rate stat.
      * @return the unique name of this statistic
      */
     public String getName() {
@@ -236,7 +236,7 @@ public void addData(long value) {
     }
 
     /**
-     * Grouping name for this rate stat.
+     * <p>Grouping name for this rate stat.
      * @return the grouping name under which this statistic is kept
      */
     public String getGroupName() {
@@ -244,7 +244,7 @@ public void addData(long value) {
     }
 
     /**
-     * Description of what this rate stat measures.
+     * <p>Description of what this rate stat measures.
      * @return a simple description of this statistic
      */
     public String getDescription() {
@@ -252,7 +252,7 @@ public void addData(long value) {
     }
 
     /**
-     * Tracked periods for this rate.
+     * <p>Tracked periods for this rate.
      * @return the periods this rate is tracked over, in milliseconds
      */
     public long[] getPeriods() {
@@ -262,7 +262,7 @@ public void addData(long value) {
     }
 
     /**
-     * Lifetime average from the shortest period.
+     * <p>Lifetime average from the shortest period.
      * @return the lifetime average value from the shortest period's rate
      */
     public double getLifetimeAverageValue() {
@@ -270,7 +270,7 @@ public void addData(long value) {
     }
 
     /**
-     * Lifetime event count from the shortest period.
+     * <p>Lifetime event count from the shortest period.
      * @return the lifetime event count from the shortest period's rate
      */
     public long getLifetimeEventCount() {
@@ -278,7 +278,7 @@ public void addData(long value) {
     }
 
     /**
-     * Returns rate with requested period if it exists,
+     * <p>Returns rate with requested period if it exists,
      * otherwise null.
      *
      * @param period the rate period, in milliseconds
@@ -293,7 +293,7 @@ public void addData(long value) {
     }
 
     /**
-     * Tests if a rate with the provided period exists within this RateStat.
+     * <p>Tests if a rate with the provided period exists within this RateStat.
      *
      * @param period the rate period, in milliseconds
      * @return true if exists
@@ -308,9 +308,9 @@ public void addData(long value) {
         return _statName.hashCode();
     }
 
-    /** Line separator of the report file. */
+    /** <p>Line separator of the report file. */
     private static final String NL = System.getProperty("line.separator");
-    /** Rule drawn between report sections */
+    /** <p>Rule drawn between report sections */
     private static final String HR = "#----------------------------------------------------------------------------------------";
 
     @Override
@@ -329,7 +329,7 @@ public void addData(long value) {
     }
 
     /**
-     * Object to compare.
+     * <p>Object to compare.
      * @param obj the object to compare
      * @return true if equal by name, group, description, and rates
      */
@@ -344,7 +344,7 @@ public void addData(long value) {
     }
 
     /**
-     * Whether the other stat shares name, group, and description.
+     * <p>Whether the other stat shares name, group, and description.
      * @param rs the other RateStat
      * @return true if both stats carry the same group name, description and stat name
      */
@@ -353,7 +353,7 @@ public void addData(long value) {
     }
 
     /**
-     * Includes comment lines.
+     * <p>Includes comment lines.
      *
      * @param out the output stream
      * @param prefix the property prefix
@@ -364,7 +364,7 @@ public void addData(long value) {
     }
 
     /**
-     * Stores the rate statistics to an output stream.
+     * <p>Stores the rate statistics to an output stream.
      *
      * @param out the output stream
      * @param prefix the property prefix
@@ -396,7 +396,7 @@ public void addData(long value) {
     }
 
     /**
-     * Load this rate stat from the properties, populating all of the rates contained
+     * <p>Load this rate stat from the properties, populating all of the rates contained
      * underneath it.  The comes from the given prefix (e.g. if we are given the prefix
      * "profile.dbIntroduction", a series of rates may be found underneath
      * "profile.dbIntroduction.60s", "profile.dbIntroduction.60m", and "profile.dbIntroduction.24h").

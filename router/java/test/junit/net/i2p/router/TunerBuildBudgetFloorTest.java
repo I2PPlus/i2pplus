@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.router.tunnel.pool.BuildExecutor;
 
 /**
- * The build reply budget may not be walked below the time a build that did
+ * <p>The build reply budget may not be walked below the time a build that did
  * succeed demonstrably took.
  *
  * <p>Measured on a live router over 98 minutes: the tuned budget sat at its 5000 ms
@@ -42,22 +42,22 @@ import net.i2p.router.tunnel.pool.BuildExecutor;
 public class TunerBuildBudgetFloorTest {
 
     /**
-     * Builds nothing - every rule under test is a static of {@link Tuner}, and the
+     * <p>Builds nothing - every rule under test is a static of {@link Tuner}, and the
      * measurements they read are passed in as arguments.
      */
     public TunerBuildBudgetFloorTest() {}
 
-    /** The measured successful-build average, in ms. */
+    /** <p>The measured successful-build average, in ms. */
     private static final double MEASURED = 5571;
 
-    /** The shipped step of the build request timeout param. */
+    /** <p>The shipped step of the build request timeout param. */
     private static final int STEP = 1000;
 
-    /** The live budget at measurement, pinned at the param's floor. */
+    /** <p>The live budget at measurement, pinned at the param's floor. */
     private static final int AT_FLOOR = 5000;
 
     /**
-     * The live state is a defect, not a setting: the floor is below what a
+     * <p>The live state is a defect, not a setting: the floor is below what a
      * successful build took.
      */
     @Test
@@ -67,7 +67,7 @@ public class TunerBuildBudgetFloorTest {
                     Tuner.mayLowerBuildBudget(AT_FLOOR, STEP, MEASURED));
     }
 
-    /** A step that stays at or above the measured time is allowed. */
+    /** <p>A step that stays at or above the measured time is allowed. */
     @Test
     public void testAStepThatStaysAboveTheMeasurementIsAllowed() {
         assertTrue(Tuner.mayLowerBuildBudget(7000, STEP, MEASURED));
@@ -77,7 +77,7 @@ public class TunerBuildBudgetFloorTest {
                     Tuner.mayLowerBuildBudget((int) MEASURED + STEP - 1, STEP, MEASURED));
     }
 
-    /** A double step is held to the same bar, not to half of it. */
+    /** <p>A double step is held to the same bar, not to half of it. */
     @Test
     public void testADoubleStepIsHeldToTheSameBar() {
         assertFalse(Tuner.mayLowerBuildBudget(7000, STEP * 2, MEASURED));
@@ -85,7 +85,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * No data allows the step. An idle router has nothing to be conservative
+     * <p>No data allows the step. An idle router has nothing to be conservative
      * about, and a param that refused to move on empty stats would sit wherever
      * startup left it.
      */
@@ -97,7 +97,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * The raise predicate and the decrease gate cannot both hold, so the value
+     * <p>The raise predicate and the decrease gate cannot both hold, so the value
      * settles in a band instead of oscillating: it is raised while under the
      * measurement and may only be lowered while at least one step clear of it.
      */
@@ -110,7 +110,7 @@ public class TunerBuildBudgetFloorTest {
         }
     }
 
-    /** Walking down from a high budget stops at the measurement, not at the floor. */
+    /** <p>Walking down from a high budget stops at the measurement, not at the floor. */
     @Test
     public void testWalkingDownStopsAtTheMeasurement() {
         int current = 30_000;
@@ -124,7 +124,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * The measured router: successful client builds averaged 4560 ms while the
+     * <p>The measured router: successful client builds averaged 4560 ms while the
      * budget sat pinned at its 5000 ms hard floor, so the floor was the p50 of the
      * builds it was meant to cover and 187 outbound and 105 inbound builds expired
      * at it in the same 30 minutes. The floor the measurements support is above
@@ -137,7 +137,7 @@ public class TunerBuildBudgetFloorTest {
         assertTrue("and above the average successful build", floor > 4560);
     }
 
-    /** An average is not a bound: the floor clears it by the multiplier. */
+    /** <p>An average is not a bound: the floor clears it by the multiplier. */
     @Test
     public void testTheFloorClearsTheAverageByTheMultiplier() {
         int floor = Tuner.buildBudgetFloorMs(4000, Double.NaN, Double.NaN, Double.NaN, 5000, 30_000);
@@ -145,7 +145,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * Builds that were slow and still succeeded are the network's own answer to how
+     * <p>Builds that were slow and still succeeded are the network's own answer to how
      * long waiting is worth, so they cap what the multiplier asks for.
      */
     @Test
@@ -157,7 +157,7 @@ public class TunerBuildBudgetFloorTest {
                                             5000, 30_000) <= 12_300);
     }
 
-    /** No measurements leave the parameter's own floor alone. */
+    /** <p>No measurements leave the parameter's own floor alone. */
     @Test
     public void testNoDataUsesTheHardFloor() {
         assertEquals(5000,
@@ -167,7 +167,7 @@ public class TunerBuildBudgetFloorTest {
         assertEquals(5000, Tuner.buildBudgetFloorMs(-1, -1, Double.NaN, Double.NaN, 5000, 30_000));
     }
 
-    /** The floor is always inside the parameter's bounds, whatever the stats say. */
+    /** <p>The floor is always inside the parameter's bounds, whatever the stats say. */
     @Test
     public void testTheFloorStaysInsideTheBounds() {
         assertEquals("a long-build network cannot ask for more than the ceiling", 30_000,
@@ -177,7 +177,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * The floor and the decrease gate cannot both hold at the hard floor, so the
+     * <p>The floor and the decrease gate cannot both hold at the hard floor, so the
      * value cannot park there while the measurements say builds take longer.
      */
     @Test
@@ -194,18 +194,18 @@ public class TunerBuildBudgetFloorTest {
         }
     }
 
-    /** The live late-answer average - 19 builds answered after their own deadline. */
+    /** <p>The live late-answer average - 19 builds answered after their own deadline. */
     private static final double LATE_ANSWER_MS = 30_346;
 
     /**
-     * A share of expired builds coming back answered at which the tail is worth
+     * <p>A share of expired builds coming back answered at which the tail is worth
      * holding slots for - above the parameter's threshold, used by the tests that
      * are about the tail's <i>duration</i> rather than about whether it counts.
      */
     private static final double SHARE_JUSTIFIES = 0.2d;
 
     /**
-     * The live router: successful builds averaged 4,560 ms and the slow ones that
+     * <p>The live router: successful builds averaged 4,560 ms and the slow ones that
      * still succeeded 12,300 ms, so the success-derived floor was 9,120 ms - while
      * the network answered 19 builds at 30,346 ms after their deadline, 9.5% of the
      * builds it expired. The late tail is the higher measurement and the floor
@@ -226,7 +226,7 @@ public class TunerBuildBudgetFloorTest {
     // ---- how much of the expired population the tail accounts for ----
 
     /**
-     * The 8h45m measurement: 15,818 client builds expired and 117 of them were
+     * <p>The 8h45m measurement: 15,818 client builds expired and 117 of them were
      * answered afterwards. The tail was real and it was almost the whole population
      * of nothing - 0.74% - and its 23-29s average was the binding half of this
      * floor, holding the budget 2-6s above twice the successful-build average to
@@ -239,7 +239,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * A late answer is also an expired build, so the denominator is the expirations
+     * <p>A late answer is also an expired build, so the denominator is the expirations
      * alone. Adding the two together would report the same tail at half its size and
      * hide it under the threshold.
      */
@@ -250,7 +250,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * The state that made this parameter a throughput tax: the late answers are the
+     * <p>The state that made this parameter a throughput tax: the late answers are the
      * only measurement available, their average is high, and they are 0.74% of the
      * builds that expired. Holding every expired build's slot for longer to catch
      * them costs the build capacity the pools are already short of, so the term
@@ -269,7 +269,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * No share data is not a small share. A window that recorded no expirations
+     * <p>No share data is not a small share. A window that recorded no expirations
      * keeps the term the earlier release shipped, rather than concluding the tail is
      * worthless from having measured nothing.
      */
@@ -280,7 +280,7 @@ public class TunerBuildBudgetFloorTest {
                                               5000, 30_000));
     }
 
-    /** The threshold is inclusive, and the share below it is the one that stands down. */
+    /** <p>The threshold is inclusive, and the share below it is the one that stands down. */
     @Test
     public void theShareThresholdIsInclusive() {
         double at = Tuner.LATE_ANSWER_SHARE_MIN;
@@ -292,7 +292,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * A late answer the headroom alone covers asks for nothing: the deadline is the
+     * <p>A late answer the headroom alone covers asks for nothing: the deadline is the
      * base plus the headroom, so a build answered inside that span was never cut
      * off by the base at all.
      */
@@ -312,7 +312,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * The slow-success average caps what the multiplier asks for, and must not cap
+     * <p>The slow-success average caps what the multiplier asks for, and must not cap
      * the late-answer floor with it: the two measure different builds, and letting
      * a 12,300 ms slow average pull a 15,000 ms late-answer floor down re-cuts the
      * tail that produced the sample.
@@ -326,7 +326,7 @@ public class TunerBuildBudgetFloorTest {
     }
 
     /**
-     * Late answers set the floor even when no build succeeded in the window. A
+     * <p>Late answers set the floor even when no build succeeded in the window. A
      * router whose builds all miss their deadline has no success average to size
      * from, and the answers that came late are the only measurement there is.
      */
@@ -337,7 +337,7 @@ public class TunerBuildBudgetFloorTest {
                                                5000, 30_000));
     }
 
-    /** No late answers in the window leave the floor exactly as the other two made it. */
+    /** <p>No late answers in the window leave the floor exactly as the other two made it. */
     @Test
     public void noLateAnswersLeaveTheFloorAlone() {
         int without = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, Double.NaN, 5000, 30_000);
@@ -347,7 +347,7 @@ public class TunerBuildBudgetFloorTest {
                                                         5000, 30_000));
     }
 
-    /** The parameter's own ceiling bounds the late-answer floor like any other term. */
+    /** <p>The parameter's own ceiling bounds the late-answer floor like any other term. */
     @Test
     public void lateAnswersCannotPushTheFloorPastTheCeiling() {
         assertEquals(30_000, Tuner.buildBudgetFloorMs(4000, Double.NaN, 90_000, SHARE_JUSTIFIES,

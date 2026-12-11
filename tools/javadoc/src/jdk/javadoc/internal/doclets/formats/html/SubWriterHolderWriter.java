@@ -44,7 +44,7 @@ import jdk.javadoc.internal.html.HtmlStyle;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * This abstract class exists to provide functionality needed in the
+ * <p>This abstract class exists to provide functionality needed in the
  * the formatting of member information.  Since AbstractMemberWriter and its
  * subclasses control this, they would be the logical place to put this.
  * However, because each member type has its own subclass, subclassing
@@ -57,7 +57,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
 
     /**
-     * The HTML builder for the body contents.
+     * <p>The HTML builder for the body contents.
      */
     protected BodyContents bodyContents = new BodyContents();
 
@@ -74,7 +74,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the summary header.
+     * <p>Add the summary header.
      *
      * @param mw the writer for the member being documented
      * @param memberContent the content to which the summary header will be added
@@ -84,7 +84,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the inherited summary header.
+     * <p>Add the inherited summary header.
      *
      * @param mw the writer for the member being documented
      * @param typeElement the te to be documented
@@ -96,7 +96,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the index comment.
+     * <p>Add the index comment.
      *
      * @param member the member being documented
      * @param content the content to which the comment will be added
@@ -107,7 +107,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the index comment.
+     * <p>Add the index comment.
      *
      * @param member the member being documented
      * @param firstSentenceTags the first sentence tags for the member to be documented
@@ -139,7 +139,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the summary link for the member.
+     * <p>Add the summary link for the member.
      *
      * @param member the member to be documented
      * @param content the content to which the link will be added
@@ -150,7 +150,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the summary link comment.
+     * <p>Add the summary link comment.
      *
      * @param member the member being documented
      * @param firstSentenceTags the first sentence tags for the member to be documented
@@ -161,7 +161,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add the inherited member summary.
+     * <p>Add the inherited member summary.
      *
      * @param mw the writer for the member being documented
      * @param typeElement the class being documented
@@ -181,14 +181,14 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return the document content header}
+     * <p>{@return the document content header}
      */
     public Content getContentHeader() {
         return new ContentBuilder();
     }
 
     /**
-     * Add the class content.
+     * <p>Add the class content.
      *
      * @param classContent class content which will be added to the documentation
      */
@@ -198,7 +198,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Returns a list to be used for the list of summaries for members of a given kind.
+     * <p>Returns a list to be used for the list of summaries for members of a given kind.
      *
      * @return a list to be used for the list of summaries for members of a given kind
      */
@@ -207,7 +207,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Returns an item for the list of summaries for members of a given kind.
+     * <p>Returns an item for the list of summaries for members of a given kind.
      *
      * @param content content for the item
      * @return an item for the list of summaries for members of a given kind
@@ -217,7 +217,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Returns a list to be used for the list of details for members of a given kind.
+     * <p>Returns a list to be used for the list of details for members of a given kind.
      *
      * @return a list to be used for the list of details for members of a given kind
      */
@@ -226,7 +226,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Returns an item for the list of details for members of a given kind.
+     * <p>Returns an item for the list of details for members of a given kind.
      *
      * @param content content for the item
      * @return an item for the list of details for members of a given kind
@@ -236,14 +236,14 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return a list to add member items to}
+     * <p>{@return a list to add member items to}
      */
     public Content getMemberList() {
         return HtmlTree.UL(HtmlStyles.memberList);
     }
 
     /**
-     * {@return a member item}
+     * <p>{@return a member item}
      *
      * @param member the member to represent as an item
      */
@@ -256,7 +256,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Adds a section for a summary with the given CSS {@code class} and {@code id} attribute.
+     * <p>Adds a section for a summary with the given CSS {@code class} and {@code id} attribute.
      *
      * @param style  the CSS class for the section
      * @param htmlId the id for the section
@@ -270,7 +270,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return the member content}
+     * <p>{@return the member content}
      *
      * @param content the content used to generate the complete member
      */
@@ -279,7 +279,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * {@return the member summary content}
+     * <p>{@return the member summary content}
      *
      * @param memberContent the content used to generate the member summary
      */
@@ -288,7 +288,7 @@ public abstract class SubWriterHolderWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Get the member content
+     * <p>Get the member content
      *
      * @param id the id to be used for the content
      * @param style the style class to be added to the content

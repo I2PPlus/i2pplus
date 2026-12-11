@@ -18,7 +18,7 @@ import net.i2p.util.ByteCache;
 import org.junit.Test;
 
 /**
- * Tests for the buffer pool behind the three classes that handle one chunk of a piece: the
+ * <p>Tests for the buffer pool behind the three classes that handle one chunk of a piece: the
  * piece writer, the assembler and the reader. ByteCache keys its caches by entry size, so all
  * three get the same object, and the capacity of that object is whatever the last class to
  * ask for it needed - two of them used to ask for a quarter of what the third needed.
@@ -35,23 +35,23 @@ import org.junit.Test;
 public class BlockCacheSizingTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public BlockCacheSizingTest() {}
 
-    /** A chunk size no other component asks for, so the pool counters below stay readable. */
+    /** <p>A chunk size no other component asks for, so the pool counters below stay readable. */
     private static final int RESIZED = 40 * 1024;
 
-    /** A piece long enough to be file-backed rather than kept in the in-memory buffer. */
+    /** <p>A piece long enough to be file-backed rather than kept in the in-memory buffer. */
     private static final int ASSEMBLY_PIECE = 1024 * 1024 + PartialPiece.SUB_PARTSIZE;
 
-    /** A torrent piece long enough to hold two whole chunks, for the reader case. */
+    /** <p>A torrent piece long enough to hold two whole chunks, for the reader case. */
     private static final int SERVED_PIECE = RESIZED * 2;
 
     /**
-     * Every pool ByteCache currently holds, by entry size.
+     * <p>Every pool ByteCache currently holds, by entry size.
      *
      * @return the live caches
      * @throws Exception if the private field cannot be read
@@ -64,7 +64,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * The pipeline bounds, chunk size and per-request cap as they were before a case moved
+     * <p>The pipeline bounds, chunk size and per-request cap as they were before a case moved
      * them, in the order {@link PeerState#setPipelineParams} takes them.
      *
      * @return the four current values
@@ -82,7 +82,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * One entry size has one pool for the life of the JVM, and a different size is a different
+     * <p>One entry size has one pool for the life of the JVM, and a different size is a different
      * pool - which is why a pool bound at class load to a size we no longer ask for is never
      * used again.
      */
@@ -93,7 +93,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * The pool keeps the capacity all three classes ask for, not the capacity of whichever one
+     * <p>The pool keeps the capacity all three classes ask for, not the capacity of whichever one
      * asked last.
      */
     @Test
@@ -103,7 +103,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * Changing the chunk size pools for the new size straight away, so the first block after
+     * <p>Changing the chunk size pools for the new size straight away, so the first block after
      * the change is not allocated fresh.
      *
      * @throws Exception if the live cache map cannot be read
@@ -121,7 +121,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * The assembler takes its chunk buffer from the pool for the chunk size in use, not the
+     * <p>The assembler takes its chunk buffer from the pool for the chunk size in use, not the
      * one that happened to be set when its class loaded.
      *
      * @throws Exception on piece or pool failure
@@ -148,7 +148,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * The reader that serves a block to a peer takes its buffer from the same pool and puts
+     * <p>The reader that serves a block to a peer takes its buffer from the same pool and puts
      * it back there.
      *
      * @throws Throwable on storage or pool failure
@@ -182,7 +182,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * A scratch directory outside the workspace, created before anything is
+     * <p>A scratch directory outside the workspace, created before anything is
      * written to it. Resolved from {@code java.io.tmpdir} rather than a literal
      * path so the test runs wherever the suite runs; {@code Storage.check()}
      * creates its data file with no {@code mkdirs()} of its own, so a missing
@@ -198,7 +198,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * A storage over a two-piece single-file torrent, with its files created.
+     * <p>A storage over a two-piece single-file torrent, with its files created.
      *
      * @param dataFile the path the single file's bytes go to - {@code Storage}
      *                 takes the data file itself, not a directory to put it in
@@ -214,7 +214,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * The BEncoded bytes of a single-file torrent.
+     * <p>The BEncoded bytes of a single-file torrent.
      *
      * @param pieces how many pieces the torrent declares
      * @param pieceLength the piece length in bytes
@@ -246,7 +246,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * The SHA-1 the metainfo must carry for a piece of all zeros, so the fixture's pieces
+     * <p>The SHA-1 the metainfo must carry for a piece of all zeros, so the fixture's pieces
      * pass {@link MetaInfo#checkPiece}.
      *
      * @param length the piece length in bytes
@@ -261,7 +261,7 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * The buffer of a piece that kept its data in RAM, read through the field so a case can
+     * <p>The buffer of a piece that kept its data in RAM, read through the field so a case can
      * tell which of the two paths it is exercising.
      *
      * @param pp the piece to look at
@@ -275,11 +275,11 @@ public class BlockCacheSizingTest {
     }
 
     /**
-     * A listener that counts nothing and never throttles, for reads with no torrent behind
+     * <p>A listener that counts nothing and never throttles, for reads with no torrent behind
      * them.
      */
     private static final class NullBWL implements BandwidthListener {
-        /** Nothing to count. */
+        /** <p>Nothing to count. */
         NullBWL() {}
 
         /**

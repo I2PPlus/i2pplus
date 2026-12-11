@@ -52,7 +52,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * The central resource coordinating updates.
+ * <p>The central resource coordinating updates.
  * This must be registered with the context.
  * <p>
  * The UpdateManager starts and stops all updates,
@@ -66,76 +66,76 @@ import net.i2p.util.VersionComparator;
  */
 public class ConsoleUpdateManager implements UpdateManager, RouterApp {
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the console updates. */
+    /** <p>Logger for the console updates. */
     private final Log _log;
-    /** The registered updaters that perform the downloads. */
+    /** <p>The registered updaters that perform the downloads. */
     private final Collection<RegisteredUpdater> _registeredUpdaters;
-    /** The registered checkers that look for new updates. */
+    /** <p>The registered checkers that look for new updates. */
     private final Collection<RegisteredChecker> _registeredCheckers;
-    /** Post-processors, by update type. */
+    /** <p>Post-processors, by update type. */
     private final Map<Integer, UpdatePostProcessor> _registeredPostProcessors;
-    /** Active checking tasks. */
+    /** <p>Active checking tasks. */
     private final Collection<UpdateTask> _activeCheckers;
-    /** Active updating tasks, pointing to the next ones to try. */
+    /** <p>Active updating tasks, pointing to the next ones to try. */
     private final Map<UpdateTask, List<RegisteredUpdater>> _downloaders;
-    /** As reported by checkers. */
+    /** <p>As reported by checkers. */
     private final ConcurrentHashMap<UpdateItem, VersionAvailable> _available;
-    /** Downloaded but NOT installed. */
+    /** <p>Downloaded but NOT installed. */
     private final Map<UpdateItem, Version> _downloaded;
-    /** Downloaded AND installed. */
+    /** <p>Downloaded AND installed. */
     private final Map<UpdateItem, Version> _installed;
-    /** True if torrent updates are allowed. */
+    /** <p>True if torrent updates are allowed. */
     private final boolean _allowTorrent;
-    /** Formatter for the percentage display. */
+    /** <p>Formatter for the percentage display. */
     private static final DecimalFormat _pct = new DecimalFormat("0.0%");
-    /** The app manager used for restarts. */
+    /** <p>The app manager used for restarts. */
     private final ClientAppManager _cmgr;
-    /** Current state of the update manager app. */
+    /** <p>Current state of the update manager app. */
     private volatile ClientAppState _state = UNINITIALIZED;
 
-    /** Status message shown in the console, null if none. */
+    /** <p>Status message shown in the console, null if none. */
     private volatile String _status;
     /**
-     * When {@link #_status} was last set, in ms. The sidebar shows a finished
+     * <p>When {@link #_status} was last set, in ms. The sidebar shows a finished
      * update message for a bounded time only, so this is the age it measures
      * from; snapshotting it at set time keeps a later status change from
      * extending or shortening what is already on screen.
      */
     private volatile long _statusTime;
-    /** True while an external restart is pending. */
+    /** <p>True while an external restart is pending. */
     private volatile boolean _externalRestartPending;
 
-    /** Default maximum time for one update attempt. */
+    /** <p>Default maximum time for one update attempt. */
     private static final long DEFAULT_MAX_TIME = 3*60*60*1000L;
-    /** Default delay before the first update check. */
+    /** <p>Default delay before the first update check. */
     private static final long DEFAULT_CHECK_TIME = (long) 90*1000;
-    /** Time an update status message stays shown. */
+    /** <p>Time an update status message stays shown. */
     private static final long STATUS_CLEAN_TIME = 5 * (long) 60 * 1000; // 5 minutes sidebar notification persistence ?
-    /** Interval between stale task cleanups. */
+    /** <p>Interval between stale task cleanups. */
     private static final long TASK_CLEANER_TIME = 15 * (long) 60 * 1000;
-    /** Config key enabling unsigned updates. */
+    /** <p>Config key enabling unsigned updates. */
     private static final String PROP_UNSIGNED_AVAILABLE = "router.updateUnsignedAvailable";
     /**
-     * Config key holding the date of the last unsigned update accepted for
+     * <p>Config key holding the date of the last unsigned update accepted for
      * install. Kept apart from {@link NewsHelper#PROP_LAST_UPDATE_TIME}, which
      * the update checker overwrites with its own check time on every pass, so
      * that one cannot also be the baseline a new update is compared against.
      */
     private static final String PROP_UNSIGNED_ACCEPTED = "router.updateUnsignedAccepted";
-    /** Config key enabling dev SU3 updates. */
+    /** <p>Config key enabling dev SU3 updates. */
     private static final String PROP_DEV_SU3_AVAILABLE = "router.updateDevSU3Available";
 
-    /** Config key enabling torrent updates. */
+    /** <p>Config key enabling torrent updates. */
     private static final String PROP_ENABLE_TORRENT_UPDATES = "router.enableTorrentUpdates";
-    /** Matches the detail of a verification failure message. */
+    /** <p>Matches the detail of a verification failure message. */
     private static final Pattern FOR_CONTENT_PATTERN = Pattern.compile("for content.*");
-    /** Default setting for torrent updates. */
+    /** <p>Default setting for torrent updates. */
     private static final boolean DEFAULT_ENABLE_TORRENT_UPDATES = false;
 
     /**
-     * Creates the manager; the update handlers for the router, plugins, news
+     * <p>Creates the manager; the update handlers for the router, plugins, news
      * and the desktop GUI are registered and checks scheduled in {@link #startup()}.
      * @param ctx router context supplying the update policy, timers and logging
      * @param listener client app manager to register this with and to notify of state changes
@@ -159,7 +159,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Finds the registered console update manager app.
+     * <p>Finds the registered console update manager app.
      *
      * @return the running instance, null if the app is not registered
      */
@@ -170,13 +170,13 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * UpdateManager interface.
+     * <p>UpdateManager interface.
      */
     @Override
     public void start() {startup();}
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @since 0.9.12
      */
     @Override
@@ -256,13 +256,13 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * UpdateManager interface.
+     * <p>UpdateManager interface.
      */
     @Override
     public void shutdown() {shutdown(null);}
 
     /**
-     * ClientApp interface.
+     * <p>ClientApp interface.
      * @param args command line arguments, unused
      * @since 0.9.12
      */
@@ -281,7 +281,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Current state of the updater.
+     * <p>Current state of the updater.
      * @return the state the updater is in
      * @since 0.9.12
      */
@@ -289,7 +289,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public ClientAppState getState() {return _state;}
 
     /**
-     * Application name.
+     * <p>Application name.
      * @return the name the console shows for this plugin
      * @since 0.9.12
      */
@@ -297,7 +297,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String getName() {return APP_NAME;}
 
     /**
-     * Name shown in the console plugin list.
+     * <p>Name shown in the console plugin list.
      * @return the human-readable plugin name
      * @since 0.9.12
      */
@@ -305,7 +305,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String getDisplayName() {return "Console Update Manager";}
 
     /**
-     * Record the app state and notify the client app manager of the change.
+     * <p>Record the app state and notify the client app manager of the change.
      *
      * @param state the new state of this client app
      */
@@ -315,14 +315,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * The status on any update current or last finished.
+     * <p>The status on any update current or last finished.
      * @return status or ""
      */
     @Override
     public String getStatus() {return _status;}
 
     /**
-     * When the status message was last set.
+     * <p>When the status message was last set.
      *
      * @return the time in ms, 0 when no status has been set since startup
      * @since 0.9.72+
@@ -330,7 +330,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public long getStatusTime() {return _statusTime;}
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Blocking.
      * An available update may still have a constraint or lack sources.
      * @param type the UpdateType of this request
@@ -341,7 +341,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String checkAvailable(UpdateType type) {return checkAvailable(type, "", DEFAULT_CHECK_TIME);}
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Blocking.
      * An available update may still have a constraint or lack sources.
      * @param type the UpdateType of this request
@@ -352,7 +352,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String checkAvailable(UpdateType type, long maxWait) {return checkAvailable(type, "", maxWait);}
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Blocking.
      * An available update may still have a constraint or lack sources.
      * @param type the UpdateType of this request
@@ -393,14 +393,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Fire off a checker task
+     * <p>Fire off a checker task
      * Non-blocking.
      * @param type the UpdateType of this request
      */
     public void check(UpdateType type) {check(type, "");}
 
     /**
-     * Fire off a checker task
+     * <p>Fire off a checker task
      * Non-blocking.
      * @param type the UpdateType of this request
      * @param id id of this request
@@ -427,7 +427,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Non-blocking, returns result of last check or notification from an Updater.
      * An available update may still have a constraint or lack sources.
      * @param type the UpdateType of this request
@@ -436,7 +436,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String getUpdateAvailable(UpdateType type) {return getUpdateAvailable(type, "");}
 
     /**
-     * Is an update available?
+     * <p>Is an update available?
      * Non-blocking, returns result of last check or notification from an Updater.
      * An available update may still have a constraint or lack sources.
      * @param type the UpdateType of this request
@@ -450,7 +450,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Is an update downloaded?
+     * <p>Is an update downloaded?
      * Non-blocking, returns result of last download.
      * @param type the UpdateType of this request
      * @return new version or null if nothing was downloaded
@@ -458,7 +458,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String getUpdateDownloaded(UpdateType type) {return getUpdateDownloaded(type, "");}
 
     /**
-     * Is an update downloaded?
+     * <p>Is an update downloaded?
      * Non-blocking, returns result of last download.
      * @param type the UpdateType of this request
      * @param id id of this request
@@ -471,7 +471,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * The highest of the installed or downloaded version.
+     * <p>The highest of the installed or downloaded version.
      *
      * @param type the UpdateType to look up
      * @param id id of the request to look up
@@ -489,7 +489,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Is any download in progress?
+     * <p>Is any download in progress?
      * Does not include checks.
      * @return whether update in progress
      */
@@ -497,14 +497,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public boolean isUpdateInProgress() {return !_downloaders.isEmpty();}
 
     /**
-     * Is a download in progress?
+     * <p>Is a download in progress?
      * @return whether update in progress
      */
     @Override
     public boolean isUpdateInProgress(UpdateType type) {return isUpdateInProgress(type, "");}
 
     /**
-     * Is a download in progress?
+     * <p>Is a download in progress?
      * @return whether update in progress
      */
     @Override
@@ -516,7 +516,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Stop all downloads in progress.
+     * <p>Stop all downloads in progress.
      */
     public void stopUpdates() {
         for (UpdateTask t : _downloaders.keySet()) {t.shutdown();}
@@ -524,13 +524,13 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Stop this download.
+     * <p>Stop this download.
      * @param type the UpdateType of this download
      */
     public void stopUpdate(UpdateType type) {stopUpdate(type, "");}
 
     /**
-     * Stop this download.
+     * <p>Stop this download.
      * @param type the UpdateType of this download
      * @param id id of this download
      */
@@ -545,21 +545,21 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Is any check in progress?
+     * <p>Is any check in progress?
      * Does not include updates.
      * @return whether check in progress
      */
     public boolean isCheckInProgress() {return !_activeCheckers.isEmpty();}
 
     /**
-     * Is a check in progress?
+     * <p>Is a check in progress?
      * @param type the UpdateType of this request
      * @return whether check in progress
      */
     public boolean isCheckInProgress(UpdateType type) {return isCheckInProgress(type, "");}
 
     /**
-     * Is a check in progress?
+     * <p>Is a check in progress?
      * @param type the UpdateType of this request
      * @param id id of this request
      * @return whether check in progress
@@ -572,7 +572,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Stop all checks in progress.
+     * <p>Stop all checks in progress.
      */
     public void stopChecks() {
         synchronized(_activeCheckers) {
@@ -582,13 +582,13 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Stop this check.
+     * <p>Stop this check.
      * @param type the UpdateType of this check
      */
     public void stopCheck(UpdateType type) {stopCheck(type, "");}
 
     /**
-     * Stop this check.
+     * <p>Stop this check.
      * @param type the UpdateType of this check
      * @param id id of this check
      */
@@ -603,7 +603,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * A router update had been downloaded and handled by an UpdatePostProcessor.
+     * <p>A router update had been downloaded and handled by an UpdatePostProcessor.
      * It will provide wrapper-like function to install the update and restart after shutdown.
      *
      * @return whether external restart pending
@@ -612,7 +612,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public boolean isExternalRestartPending() {return _externalRestartPending;}
 
     /**
-     * Install a plugin. Non-blocking.
+     * <p>Install a plugin. Non-blocking.
      * If returns true, then call {@link #isUpdateInProgress()} in a loop.
      * @param name if null, a new install
      * @param uri where to fetch the plugin, a file: URI installs without a network fetch
@@ -637,7 +637,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * If returns true, then call isUpdateInProgress() in a loop
      * Max time 3 hours by default but not honored by all Updaters.
      * @return true if task started
@@ -646,7 +646,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public boolean update(UpdateType type) {return update(type, "", DEFAULT_MAX_TIME);}
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * Max time 3 hours by default but not honored by all Updaters
      * If returns true, then call isUpdateInProgress() in a loop.
      * @return true if task started
@@ -655,7 +655,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public boolean update(UpdateType type, String id) {return update(type, id, DEFAULT_MAX_TIME);}
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * If returns true, then call isUpdateInProgress() in a loop.
      * @param maxTime not honored by all Updaters
      * @return true if task started
@@ -664,7 +664,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public boolean update(UpdateType type, long maxTime) {return update(type, "", maxTime);}
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * Fails if check or update already in progress.
      * If returns true, then call isUpdateInProgress() in a loop.
      * @param maxTime not honored by all Updaters
@@ -680,7 +680,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Non-blocking. Does not check.
+     * <p>Non-blocking. Does not check.
      * Fails update already in progress. Use this to call from within a checker task.
      * If returns true, then call isUpdateInProgress() in a loop.
      *
@@ -709,7 +709,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Schedules a retry of a failed update.
+     * <p>Schedules a retry of a failed update.
      *
      * @param ui the update item to retry
      * @param sourceMap the source URIs, by method
@@ -752,7 +752,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Add the Updater to the set consulted for each update type and method.
+     * <p>Add the Updater to the set consulted for each update type and method.
      */
     @Override
     public void register(Updater updater, UpdateType type, UpdateMethod method, int priority) {
@@ -781,7 +781,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Remove the Updater previously registered for the type and method.
+     * <p>Remove the Updater previously registered for the type and method.
      */
     @Override
     public void unregister(Updater updater, UpdateType type, UpdateMethod method) {
@@ -791,7 +791,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Add the Checker to the set consulted for each update type and method.
+     * <p>Add the Checker to the set consulted for each update type and method.
      */
     @Override
     public void register(Checker updater, UpdateType type, UpdateMethod method, int priority) {
@@ -801,7 +801,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Remove the Checker previously registered for the type and method.
+     * <p>Remove the Checker previously registered for the type and method.
      */
     @Override
     public void unregister(Checker updater, UpdateType type, UpdateMethod method) {
@@ -811,7 +811,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Register a post-processor for this UpdateType and SU3File file type.
+     * <p>Register a post-processor for this UpdateType and SU3File file type.
      *
      * @param type only ROUTER_SIGNED_SU3 and ROUTER_DEV_SU3 are currently supported
      * @param fileType a SU3File TYPE_xxx constant, 1-255, TYPE_ZIP not supported.
@@ -825,7 +825,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Called by the Updater, either after {@link #check} was called, or it found out on its own.
+     * <p>Called by the Updater, either after {@link #check} was called, or it found out on its own.
      * Use this if there is only one UpdateMethod; otherwise use the Map method below.
      *
      * @param newsSource who told us
@@ -846,7 +846,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Called by the Checker, either after check() was called, or it found out on its own.
+     * <p>Called by the Checker, either after check() was called, or it found out on its own.
      * Checkers must use this method if there are multiple UpdateMethods discovered simultaneously.
      *
      * @param newsSource who told us
@@ -987,7 +987,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * A new version is available but cannot be downloaded or installed due to some constraint.
+     * <p>A new version is available but cannot be downloaded or installed due to some constraint.
      * The manager should notify the user.
      * Called by the Checker, either after check() was called, or it found out on its own.
      *
@@ -1028,6 +1028,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
+     * <p>
      * Called by the Updater after check() was called and all {@link #notifyVersionAvailable} callbacks are finished.
      */
     @Override
@@ -1070,7 +1071,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Publish the download status text and progress bar to the console.
+     * <p>Publish the download status text and progress bar to the console.
      */
     @Override
     public void notifyProgress(UpdateTask task, String status, long downloaded, long totalSize) {
@@ -1086,21 +1087,21 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * May be null.
+     * <p>May be null.
      * @param task may be null
      */
     @Override
     public void notifyProgress(UpdateTask task, String status) {updateStatus(status);}
 
     /**
-     * An expiring status.
+     * <p>An expiring status.
      * @param task may be null
      * @param status the message to show, cleared when it expires
      */
     public void notifyComplete(UpdateTask task, String status) {finishStatus(status);}
 
     /**
-     * Not necessarily the end if there are more URIs to try.
+     * <p>Not necessarily the end if there are more URIs to try.
      * @param task checker or updater
      * @param t may be null
      */
@@ -1112,7 +1113,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * The task has finished and failed.
+     * <p>The task has finished and failed.
      * @param task checker or updater
      * @param t may be null
      */
@@ -1157,7 +1158,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * An update has been downloaded but not verified.
+     * <p>An update has been downloaded but not verified.
      * The manager will verify it.
      * Caller should delete the file upon return, unless it will share it with others,
      * e.g. on a torrent.
@@ -1218,7 +1219,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Adds to installed, removes from downloaded and available.
+     * <p>Adds to installed, removes from downloaded and available.
      * @param id subtype for plugins, or ""
      * @param version null to remove from installed
      * @since 0.9.45
@@ -1241,7 +1242,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Adds to downloaded, removes from available.
+     * <p>Adds to downloaded, removes from available.
      *
      * @param type the UpdateType that was downloaded
      * @param id id of the downloaded item
@@ -1287,7 +1288,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * From NewsFetcher.
+     * <p>From NewsFetcher.
      * @return false if the update policy is notify-only or news has suppressed
      * installs, or a downloaded router update zip is still pending
      */
@@ -1299,7 +1300,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Where to find various resources.
+     * <p>Where to find various resources.
      * @param type the UpdateType of this request
      * @param id id of this request
      * @param method the transport to list sources for
@@ -1367,7 +1368,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Is there a reason we can't download the update?
+     * <p>Is there a reason we can't download the update?
      * @param type the UpdateType of this request
      * @param id id of this request
      * @return translated constraint or null
@@ -1380,7 +1381,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Process sud, su2, or su3.
+     * <p>Process sud, su2, or su3.
      * Only for router updates.
      *
      * @param uri the download source, recorded in the update status
@@ -1463,7 +1464,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Whether an unsigned update is new enough to stage. The zip carries no
+     * <p>Whether an unsigned update is new enough to stage. The zip carries no
      * version and no signature, so the server's Last-Modified header is the
      * only statement of what the file is, and it is whatever the server says
      * it is. Accepting a date at or before the last update accepted lets the
@@ -1484,7 +1485,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Only for router updates.
+     * <p>Only for router updates.
      *
      * @param uri download URI, used only for the status text and to tell an
      * I2P+ (skank) build from a stock one
@@ -1547,7 +1548,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         return copied;
     }
 
-    /** Restarts the router console. */
+    /** <p>Restarts the router console. */
     private void restart() {
         if (_context.hasWrapper()) {
             ConfigServiceHandler.registerWrapperNotifier(_context, Router.EXIT_GRACEFUL_RESTART, false);
@@ -1556,7 +1557,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Convert a URL to an HTML clickable link.
+     * <p>Convert a URL to an HTML clickable link.
      * @param url the URL, truncated in the label if longer than 28 characters
      * @return an anchor tag opening in a new window
      */
@@ -1569,14 +1570,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      * @param s the message key to look up
      * @return the translated text, or the key itself if there is no translation
      */
     public String _t(String s) {return Messages.getString(s, _context);}
 
     /**
-     * Translate a string with a parameter.
+     * <p>Translate a string with a parameter.
      * @param s the message key to look up
      * @param o substituted for {0} in the message
      * @return the translated text, or the key itself if there is no translation
@@ -1584,7 +1585,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String _t(String s, Object o) {return Messages.getString(s, o, _context);}
 
     /**
-     * Translate a string with parameters.
+     * <p>Translate a string with parameters.
      * @param s the message key to look up
      * @param o substituted for {0} in the message
      * @param o2 substituted for {1} in the message
@@ -1594,7 +1595,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String _t(String s, Object o, Object o2) {return Messages.getString(s, o, o2, _context);}
 
     /**
-     * Sets the status message shown in the console, and stamps the time so the
+     * <p>Sets the status message shown in the console, and stamps the time so the
      * sidebar can bound how long a finished message stays on screen.
      *
      * @param s the message to show
@@ -1605,7 +1606,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Shows the final status message and schedules its cleanup.
+     * <p>Shows the final status message and schedules its cleanup.
      *
      * @param msg the message to show
      */
@@ -1614,18 +1615,18 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         new StatusCleaner(msg).schedule(STATUS_CLEAN_TIME);
     }
 
-    /** Timer clearing an old update status message. */
+    /** <p>Timer clearing an old update status message. */
     private class StatusCleaner extends SimpleTimer2.TimedEvent {
-        /** The status message this cleaner may clear. */
+        /** <p>The status message this cleaner may clear. */
         private final String _msg;
         /**
-         * Clears the status message once it has been displayed long enough.
+         * <p>Clears the status message once it has been displayed long enough.
          *
          * @param msg the status message to clear when the timer fires
          */
         public StatusCleaner(String msg) {_msg = msg;}
         /**
-         * Clears the message if no newer update has replaced it.
+         * <p>Clears the message if no newer update has replaced it.
          */
         public void timeReached() {
             if (_msg.equals(getStatus())) {updateStatus("");}
@@ -1633,14 +1634,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Periodically drops checkers and downloaders whose tasks stopped running.
+     * <p>Periodically drops checkers and downloaders whose tasks stopped running.
      */
     private class TaskCleaner extends SimpleTimer2.TimedEvent {
-        /** Discards finished update tasks. */
+        /** <p>Discards finished update tasks. */
         private TaskCleaner() {}
 
         /**
-         * Reschedules itself, then evicts the checkers and downloaders
+         * <p>Reschedules itself, then evicts the checkers and downloaders
          * whose task is no longer running.
          */
         public void timeReached() {
@@ -1669,28 +1670,28 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Equals on updater, type and method only.
+     * <p>Equals on updater, type and method only.
      */
     static class RegisteredUpdater implements Comparable<RegisteredUpdater> {
         /**
-         * The Updater this registration invokes.
+         * <p>The Updater this registration invokes.
          */
         public final Updater updater;
         /**
-         * The update type this registration serves.
+         * <p>The update type this registration serves.
          */
         public final UpdateType type;
         /**
-         * The update method this registration was made for.
+         * <p>The update method this registration was made for.
          */
         public final UpdateMethod method;
         /**
-         * Higher priorities are consulted first.
+         * <p>Higher priorities are consulted first.
          */
         public final int priority;
 
         /**
-         * Record an Updater for the given type, method and priority.
+         * <p>Record an Updater for the given type, method and priority.
          *
          * @param u the updater to run
          * @param t the update type it handles
@@ -1702,7 +1703,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Orders by descending priority, breaking ties on hash code for a stable order.
+         * <p>Orders by descending priority, breaking ties on hash code for a stable order.
          * <p>
          * Both steps compare rather than subtract: the tie-break reads
          * {@link #hashCode()}, which spans the whole {@code int} range, and a difference
@@ -1720,14 +1721,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Hash code consistent with {@link #equals}.
+         * <p>Hash code consistent with {@link #equals}.
          * @return a hash code consistent with equals()
          */
         @Override
         public int hashCode() {return updater.hashCode() ^ type.hashCode() ^ method.hashCode();}
 
         /**
-         * Compares the updater, type and method only.
+         * <p>Compares the updater, type and method only.
          */
         @Override
         public boolean equals(Object o) {
@@ -1737,7 +1738,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Identifies the updater class, type, method and priority for logging.
+         * <p>Identifies the updater class, type, method and priority for logging.
          */
         @Override
         public String toString() {
@@ -1746,28 +1747,28 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Equals on checker, type and method only.
+     * <p>Equals on checker, type and method only.
      */
     static class RegisteredChecker implements Comparable<RegisteredChecker> {
         /**
-         * The Checker this registration invokes.
+         * <p>The Checker this registration invokes.
          */
         public final Checker checker;
         /**
-         * The update type this registration serves.
+         * <p>The update type this registration serves.
          */
         public final UpdateType type;
         /**
-         * The update method this registration was made for.
+         * <p>The update method this registration was made for.
          */
         public final UpdateMethod method;
         /**
-         * Higher priorities are consulted first.
+         * <p>Higher priorities are consulted first.
          */
         public final int priority;
 
         /**
-         * Record a Checker for the given type, method and priority.
+         * <p>Record a Checker for the given type, method and priority.
          *
          * @param u the checker to consult
          * @param t the update type it checks
@@ -1779,7 +1780,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Orders by descending priority, breaking ties on hash code for a
+         * <p>Orders by descending priority, breaking ties on hash code for a
          * stable order.
          * <p>
          * Both steps compare rather than subtract: the tie-break reads
@@ -1800,7 +1801,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Hashes the fields compared by equals().
+         * <p>Hashes the fields compared by equals().
          *
          * @return the combined hash of those fields
          */
@@ -1808,7 +1809,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         public int hashCode() {return checker.hashCode() ^ type.hashCode() ^ method.hashCode();}
 
         /**
-         * Compares the checker, type and method only.
+         * <p>Compares the checker, type and method only.
          */
         @Override
         public boolean equals(Object o) {
@@ -1818,7 +1819,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Identifies the checker class, type, method and priority for logging.
+         * <p>Identifies the checker class, type, method and priority for logging.
          */
         @Override
         public String toString() {
@@ -1827,20 +1828,20 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Equals on type and ID only.
+     * <p>Equals on type and ID only.
      */
     static class UpdateItem {
         /**
-         * The update type this item identifies.
+         * <p>The update type this item identifies.
          */
         public final UpdateType type;
         /**
-         * The plugin name, or an empty string for non-plugin updates.
+         * <p>The plugin name, or an empty string for non-plugin updates.
          */
         public final String id;
 
         /**
-         * Identify an installed update by type and plugin name.
+         * <p>Identify an installed update by type and plugin name.
          *
          * @param t the update type
          * @param id the plugin name, or empty for the type itself
@@ -1851,7 +1852,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Hashes the fields compared by equals().
+         * <p>Hashes the fields compared by equals().
          *
          * @return the combined hash of those fields
          */
@@ -1859,7 +1860,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         public int hashCode() {return type.hashCode() ^ id.hashCode();}
 
         /**
-         * Compares the type and id only.
+         * <p>Compares the type and id only.
          */
         @Override
         public boolean equals(Object o) {
@@ -1869,7 +1870,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Returns the type, with the plugin name appended when there is one.
+         * <p>Returns the type, with the plugin name appended when there is one.
          */
         @Override
         public String toString() {
@@ -1879,29 +1880,29 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * The version string of an installed or downloaded update, ordered
+     * <p>The version string of an installed or downloaded update, ordered
      * numerically or by date against other versions.
      */
     static class Version implements Comparable<Version> {
         /**
-         * The version string, either a number or an ISO date.
+         * <p>The version string, either a number or an ISO date.
          */
         public final String versionStr;
 
         /**
-         * Wrap the version string for comparison and display.
+         * <p>Wrap the version string for comparison and display.
          *
          * @param version the version string, either a number or an ISO date
          */
         public Version(String version) {this.versionStr = version;}
 
         /**
-         * Orders versions oldest to newest.
+         * <p>Orders versions oldest to newest.
          */
         public int compareTo(Version r) {return VersionComparator.comp(versionStr, r.versionStr);}
 
         /**
-         * Hashes the fields compared by equals().
+         * <p>Hashes the fields compared by equals().
          *
          * @return the combined hash of those fields
          */
@@ -1909,13 +1910,13 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         public int hashCode() {return versionStr.hashCode();}
 
         /**
-         * Compares the version strings.
+         * <p>Compares the version strings.
          */
         @Override
         public boolean equals(Object o) {return (o instanceof Version) && versionStr.equals(((Version)o).versionStr);}
 
         /**
-         * Renders the version, formatting a 13-character string as a date.
+         * <p>Renders the version, formatting a 13-character string as a date.
          */
         @Override
         public String toString() {
@@ -1928,25 +1929,25 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * An update that exists upstream, with its download sources per method
+     * <p>An update that exists upstream, with its download sources per method
      * and an optional reason it cannot currently be fetched.
      */
     static class VersionAvailable extends Version {
         /**
-         * The oldest installed version that can update to this one.
+         * <p>The oldest installed version that can update to this one.
          */
         public final String minVersion;
         /**
-         * Where the update can be fetched from, keyed by update method.
+         * <p>Where the update can be fetched from, keyed by update method.
          */
         public final ConcurrentHashMap<UpdateMethod, List<URI>> sourceMap;
         /**
-         * Why the update cannot be downloaded, or null when it can.
+         * <p>Why the update cannot be downloaded, or null when it can.
          */
         public volatile String constraint;
 
         /**
-         * Puts the method and sources in the map. The map may be added to later.
+         * <p>Puts the method and sources in the map. The map may be added to later.
          *
          * @param version the available version string
          * @param min the minimum compatible version, or empty for none
@@ -1961,7 +1962,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Available but can't be downloaded due to constraint.
+         * <p>Available but can't be downloaded due to constraint.
          *
          * @param version the available version string
          * @param constraint why it cannot be downloaded, shown to the user
@@ -1974,13 +1975,13 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         }
 
         /**
-         * Also requires the argument to be a VersionAvailable.
+         * <p>Also requires the argument to be a VersionAvailable.
          */
         @Override
         public boolean equals(Object o) {return super.equals(o) && (o instanceof VersionAvailable);}
 
         /**
-         * Hashes the fields compared by equals().
+         * <p>Hashes the fields compared by equals().
          *
          * @return the combined hash of those fields
          */
@@ -1988,7 +1989,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         public int hashCode() {return super.hashCode();} // findbugs
 
         /**
-         * Renders the version with its sources and any download constraint.
+         * <p>Renders the version with its sources and any download constraint.
          */
         @Override
         public String toString() {
@@ -2011,7 +2012,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Debug overview counts as {installed, downloaded, available}, where
+     * <p>Debug overview counts as {installed, downloaded, available}, where
      * available counts items with an update available from any source,
      * including the internal placeholder.
      *
@@ -2023,7 +2024,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Render update manager status HTML for the debug page as one table
+     * <p>Render update manager status HTML for the debug page as one table
      * with two sections - update items, then registered checkers,
      * updaters and post-processors - sharing a column grid so the content
      * aligns. Name, type and method lead, then role, and status is a
@@ -2047,7 +2048,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Build the two-section table from the rows of buildItemRows
+     * <p>Build the two-section table from the rows of buildItemRows
      * {status, type, name, installed, available, methods} and buildWorkerRows
      * {active, role, class, type, method, version}. Item-only and worker-only
      * columns carry an em-dash in the other section.
@@ -2092,7 +2093,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Merge the installed, downloaded and available maps into one row set of
+     * <p>Merge the installed, downloaded and available maps into one row set of
      * {status, type, name, installed, available, methods}, sorted by name.
      * Methods lists the update methods registered as checkers for the
      * item's type.
@@ -2144,7 +2145,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Display name for an update item. Plugin items are named by their
+     * <p>Display name for an update item. Plugin items are named by their
      * plugin id; blocklist items combine their id with the type
      * ("Sybil Blocklist"); geoip ids are already readable; the remaining
      * unnamed per-type items get a readable name from their type instead
@@ -2173,7 +2174,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * The installed version string registered for a worker's type, or a
+     * <p>The installed version string registered for a worker's type, or a
      * dash when that type has no installed version.
      *
      * @param typeVersions installed version strings by type, may be null
@@ -2186,7 +2187,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Upper-case the first character, leaving the rest as-is.
+     * <p>Upper-case the first character, leaving the rest as-is.
      *
      * @param s the string to capitalize, not null
      * @return the capitalized string
@@ -2196,7 +2197,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Merge the registered checkers, updaters and post-processors into one
+     * <p>Merge the registered checkers, updaters and post-processors into one
      * row set of {active, role, class, type, method, version}, sorted by
      * role then class. A checker is active when a running task matches its
      * type and method; an updater when it is in a running task's remaining
@@ -2251,7 +2252,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Format a 13-digit version string as a date, otherwise as-is.
+     * <p>Format a 13-digit version string as a date, otherwise as-is.
      *
      * @param versionStr the raw version string
      * @return a display string, never null
@@ -2266,7 +2267,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     }
 
     /**
-     * Map an item or worker status to its status dot colour: green for
+     * <p>Map an item or worker status to its status dot colour: green for
      * installed or active, yellow for an available update, blue for a
      * downloaded update awaiting install, grey otherwise.
      *

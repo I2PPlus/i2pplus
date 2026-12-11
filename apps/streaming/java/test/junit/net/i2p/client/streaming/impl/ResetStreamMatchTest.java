@@ -7,7 +7,7 @@ import net.i2p.data.DataHelper;
 import org.junit.Test;
 
 /**
- * Pins which RST packet a connection may act on, and what the ignored one
+ * <p>Pins which RST packet a connection may act on, and what the ignored one
  * reports.
  *
  * <p>A peer resets the stream it knows about, so the packet carries our
@@ -25,13 +25,13 @@ import org.junit.Test;
 public class ResetStreamMatchTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; both helpers are pure, so nothing is set up.
      */
     public ResetStreamMatchTest() {}
 
     /**
-     * A reset carrying our own receive stream ID is for this connection and
+     * <p>A reset carrying our own receive stream ID is for this connection and
      * has to be acted on - that is the whole point of the check.
      */
     @Test
@@ -41,7 +41,7 @@ public class ResetStreamMatchTest {
     }
 
     /**
-     * A reset for any other stream ID is not ours. The values are a live
+     * <p>A reset for any other stream ID is not ours. The values are a live
      * connection's receive ID and the ID of a connect attempt the peer NACKed
      * and reset a moment later.
      */
@@ -54,7 +54,7 @@ public class ResetStreamMatchTest {
     }
 
     /**
-     * A connection still being built has no receive stream ID yet, and neither
+     * <p>A connection still being built has no receive stream ID yet, and neither
      * does a reset sent before the handshake completed, so the two zeros match
      * and the reset is acted on, as it always was.
      */
@@ -70,7 +70,7 @@ public class ResetStreamMatchTest {
     }
 
     /**
-     * The ignored reset names both stream IDs in the same base64 form the
+     * <p>The ignored reset names both stream IDs in the same base64 form the
      * packet dump lines use, so the dropped reset can be matched to the SYN or
      * data line it belongs to. The tokens are decoded back to the numbers they
      * came from, which pins the form without restating the encoder.
@@ -88,7 +88,7 @@ public class ResetStreamMatchTest {
     }
 
     /**
-     * A stream ID of zero renders as the six A's a reader sees in the packet
+     * <p>A stream ID of zero renders as the six A's a reader sees in the packet
      * dumps, not as the digit 0, so the two line styles line up by eye.
      */
     @Test
@@ -99,7 +99,7 @@ public class ResetStreamMatchTest {
     }
 
     /**
-     * The IDs go on one continuation line as house {@code key: value} segments
+     * <p>The IDs go on one continuation line as house {@code key: value} segments
      * joined by {@code " * "}, and never in brackets: the console linkifier
      * parses a bracketed token as a hash, so a bracketed stream ID is a broken
      * link.
@@ -117,7 +117,7 @@ public class ResetStreamMatchTest {
     }
 
     /**
-     * Pull one labelled token out of the clause.
+     * <p>Pull one labelled token out of the clause.
      *
      * @param clause the clause to read
      * @param label the segment's label, up to and including its colon
@@ -132,7 +132,7 @@ public class ResetStreamMatchTest {
     }
 
     /**
-     * Decode a rendered stream ID back to the number it was built from.
+     * <p>Decode a rendered stream ID back to the number it was built from.
      *
      * @param token the base64 token as rendered, without its padding
      * @return the stream ID

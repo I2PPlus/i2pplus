@@ -4,7 +4,7 @@ import java.io.File;
 import java.util.Locale;
 
 /**
- * Loads a native library out of a file the router wrote itself, tolerating the
+ * <p>Loads a native library out of a file the router wrote itself, tolerating the
  * file lock Windows antivirus puts on it.
  *
  * Both {@link NativeBigInteger} and freenet's CPUID pull their JNI library out
@@ -20,18 +20,18 @@ import java.util.Locale;
 public class NativeLoader {
 
     /**
-     * Milliseconds to wait before the 1st, 2nd and 3rd retry of a load that hit
+     * <p>Milliseconds to wait before the 1st, 2nd and 3rd retry of a load that hit
      * a file lock. A Defender scan of a 100 KB dll is far under a second, so
      * this only waits long enough for a slow scan, and never longer than 1.7s
      * total on a router that is starting up anyway.
      */
     private static final long[] LOCK_BACKOFF_MS = {200, 500, 1000};
 
-    /** Not instantiable - the loader holds no state, every entry point is static. */
+    /** <p>Not instantiable - the loader holds no state, every entry point is static. */
     private NativeLoader() {}
 
     /**
-     * Load the given native library, retrying while the failure is only that
+     * <p>Load the given native library, retrying while the failure is only that
      * another process still has the file open.
      *
      * @param libFile the library to load, need not exist - a missing file is
@@ -64,7 +64,7 @@ public class NativeLoader {
     }
 
     /**
-     * Is this the Windows sharing-violation text that a retry can get past?
+     * <p>Is this the Windows sharing-violation text that a retry can get past?
      *
      * Only the English wording is matched, so a localized Windows keeps the
      * behaviour it has today - fail on the first attempt - rather than gaining

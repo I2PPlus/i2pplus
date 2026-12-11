@@ -28,7 +28,7 @@ import org.minidns.record.Record.TYPE;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Simple implementation of DNS over HTTPS.
+ * <p>Simple implementation of DNS over HTTPS.
  * Also sets the local clock from the received date header.
  * <p>
  * Warning - not thread-safe. Create new instances as necessary.
@@ -45,42 +45,42 @@ import java.nio.charset.StandardCharsets;
  */
 @SuppressWarnings("PMD.CloseResource")
 public class DNSOverHTTPS implements EepGet.StatusListener {
-    /** The app context, for the clock and stats. */
+    /** <p>The app context, for the clock and stats. */
     private final I2PAppContext ctx;
-    /** Logger for the DoH lookups. */
+    /** <p>Logger for the DoH lookups. */
     private final Log _log;
-    /** Buffer accumulating the DNS response. */
+    /** <p>Buffer accumulating the DNS response. */
     private final ByteArrayOutputStream baos;
-    /** SSL result of the last fetch. */
+    /** <p>SSL result of the last fetch. */
     private SSLEepGet.SSLState state;
-    /** When the current fetch started. */
+    /** <p>When the current fetch started. */
     private long fetchStart;
-    /** Nonzero once a date source was seen. */
+    /** <p>Nonzero once a date source was seen. */
     private int gotDate;
 
-    /** Cached IPv4 lookup results, by host. */
+    /** <p>Cached IPv4 lookup results, by host. */
     private static final Map<String, Result> v4Cache = new LHMCache<>(32);
-    /** Cached IPv6 lookup results, by host. */
+    /** <p>Cached IPv6 lookup results, by host. */
     private static final Map<String, Result> v6Cache = new LHMCache<>(32);
-    /** DoH URLs to query for IPv4 results. */
+    /** <p>DoH URLs to query for IPv4 results. */
     private static final List<String> v4urls = new ArrayList<>(8);
-    /** DoH URLs to query for IPv6 results. */
+    /** <p>DoH URLs to query for IPv6 results. */
     private static final List<String> v6urls = new ArrayList<>(8);
-    /** Consecutive failures counted per URL. */
+    /** <p>Consecutive failures counted per URL. */
     private static final ObjectCounter<String> fails = new ObjectCounter<>();
 
     /**
-     * ESR version of Firefox, same as Tor Browser.
+     * <p>ESR version of Firefox, same as Tor Browser.
      */
     public static final String UA_CLEARNET = "Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0";
 
-    /** Largest DNS response accepted, in bytes. */
+    /** <p>Largest DNS response accepted, in bytes. */
     private static final int MAX_RESPONSE_SIZE = 2048;
-    /** Developer switch for extra logging. */
+    /** <p>Developer switch for extra logging. */
     private static final boolean DEBUG = false;
 
     /**
-     * The local domains and top level domains never looked up.
+     * <p>The local domains and top level domains never looked up.
      * See also: <a href="https://datatracker.ietf.org/doc/html/rfc2606">RFC 2606 (reserved top level domains)</a>
      * See also: <a href="https://datatracker.ietf.org/doc/html/rfc3166">RFC 3166 (reverse DNS labels)</a>
      * See also: <a href="https://datatracker.ietf.org/doc/html/rfc6303">RFC 6303 (domain namespace reservations)</a>
@@ -217,23 +217,23 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
         loadURLs();
     }
 
-    /** Timeout for one DoH fetch, in ms. */
+    /** <p>Timeout for one DoH fetch, in ms. */
     private static final long TIMEOUT = (long) 3 * 1000;
-    /** Total timeout for the v4 and v6 fetches, in ms. */
+    /** <p>Total timeout for the v4 and v6 fetches, in ms. */
     private static final long OVERALL_TIMEOUT = (long) 10 * 1000;
-    /** Longest TTL accepted for a result, in seconds. */
+    /** <p>Longest TTL accepted for a result, in seconds. */
     private static final int MAX_TTL = 24 * 60 * 60;
-    /** Consecutive failures after which a URL is skipped. */
+    /** <p>Consecutive failures after which a URL is skipped. */
     private static final int MAX_FAILS = 3;
-    /** DoH requests attempted per family. */
+    /** <p>DoH requests attempted per family. */
     private static final int MAX_REQUESTS = 4;
-    /** Date sources consulted per lookup. */
+    /** <p>Date sources consulted per lookup. */
     private static final int MAX_DATE_SETS = 2;
-    /** Default clock stratum when no date source answered. */
+    /** <p>Default clock stratum when no date source answered. */
     private static final int DEFAULT_STRATUM = 8;
 
     /**
-     * Create a DNSOverHTTPS instance.
+     * <p>Create a DNSOverHTTPS instance.
      *
      * @param context the I2P app context
      */
@@ -242,7 +242,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Create a DNSOverHTTPS instance.
+     * <p>Create a DNSOverHTTPS instance.
      *
      * @param context the I2P app context
      * @param sslState the SSL state, or null
@@ -255,30 +255,30 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * DNS query type for IPv4/IPv6 preference.
+     * <p>DNS query type for IPv4/IPv6 preference.
      *
      * @since 0.9.35
      */
     public enum Type {
-        /** IPv4 only. */
+        /** <p>IPv4 only. */
         V4_ONLY,
-        /** IPv6 only. */
+        /** <p>IPv6 only. */
         V6_ONLY,
-        /** IPv4 preferred. */
+        /** <p>IPv4 preferred. */
         V4_PREFERRED,
-        /** IPv6 preferred. */
+        /** <p>IPv6 preferred. */
         V6_PREFERRED
     }
 
-    /** One resolved IP with its expiry time. */
+    /** <p>One resolved IP with its expiry time. */
     private static class Result {
-        /** The resolved IP address text. */
+        /** <p>The resolved IP address text. */
         public final String ip;
-        /** When the result expires, in ms since epoch. */
+        /** <p>When the result expires, in ms since epoch. */
         public final long expires;
 
         /**
-         * Builds one result.
+         * <p>Builds one result.
          *
          * @param i the IP address text
          * @param e the expiry time, in ms since epoch
@@ -290,7 +290,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * V4_ONLY unless we have only IPv6 address, then V6_ONLY.
+     * <p>V4_ONLY unless we have only IPv6 address, then V6_ONLY.
      *
      * @param host the hostname to resolve
      * @return null if not found
@@ -303,7 +303,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Lookup in cache, then query servers.
+     * <p>Lookup in cache, then query servers.
      *
      * @param host the hostname to resolve
      * @param type the query type
@@ -314,7 +314,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Lookup in cache, then query servers.
+     * <p>Lookup in cache, then query servers.
      *
      * @param host the host name to resolve
      * @param type the record type to return, A or AAAA
@@ -353,7 +353,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
         return query(host, type, url);
     }
 
-    /** Clear DNS caches and fail counts. */
+    /** <p>Clear DNS caches and fail counts. */
     public static void clearCaches() {
         synchronized (v4Cache) {
             v4Cache.clear();
@@ -365,7 +365,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Lookup in cache.
+     * <p>Lookup in cache.
      *
      * @param host the host name to look up
      * @param cache the cache to search, keyed by host name
@@ -383,7 +383,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Query servers.
+     * <p>Query servers.
      *
      * @param host the host name to resolve
      * @param type the record type to return, A or AAAA
@@ -418,7 +418,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Query one host over DNS-over-HTTPS.
+     * <p>Query one host over DNS-over-HTTPS.
      *
      * @param host the host name to resolve
      * @param isv6 true to query AAAA for an IPv6 answer, false for A
@@ -477,7 +477,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Fetch one DNS answer over HTTPS.
+     * <p>Fetch one DNS answer over HTTPS.
      *
      * @param eepget the fetcher, already set up for the DoH server URL
      * @param host the host name being resolved, used for the CNAME fallback
@@ -597,7 +597,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Use the Date header as a backup time source.
+     * <p>Use the Date header as a backup time source.
      * Code from Reseeder.
      * We set the stratum to a lower (better) value than in Reseeder,
      * as Cloudflare and Google probably have a better idea than our reseeds.
@@ -632,7 +632,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
 
 
     /**
-     * Logs a message when debug logging is on.
+     * <p>Logs a message when debug logging is on.
      *
      * @param msg the message to log
      */
@@ -641,7 +641,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Logs a message with an exception when debug logging is on.
+     * <p>Logs a message with an exception when debug logging is on.
      *
      * @param msg the message to log
      * @param t the exception to log
@@ -652,7 +652,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Load the DoH server URLs.
+     * <p>Load the DoH server URLs.
      *
      * @since 0.9.49
      */
@@ -685,7 +685,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Main entry point for command line usage.
+     * <p>Main entry point for command line usage.
      *
      * @param args command line arguments
      */
@@ -795,7 +795,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
         }
     }
 
-    /** Prints the command line usage text. */
+    /** <p>Prints the command line usage text. */
     private static void usage() {
         System.err.println("DNSOverHTTPS [-fstu46] hostname\n" + "             [-f] (IPv4 preferred)\n"
                 + "             [-s] (IPv6 preferred)\n" + "             [-t] (test all servers)\n"
@@ -806,7 +806,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Decode sdns:// stamps
+     * <p>Decode sdns:// stamps
      * e.g. sdns://AgMAAAAAAAAADjE2My40Ny4xMTcuMTc2oMwQYNOcgym2K2-8fQ1t-TCYabmB5-Y5LVzY-kCPTYDmIEROvWe7g_iAezkh6TiskXi4gr1QqtsRIx8ETPXwjffOEGFkbC5hZGZpbHRlci5uZXQKL2Rucy1xdWVyeQ
      * Ref: https://dnscrypt.info/stamps-specifications/
      *
@@ -883,7 +883,7 @@ public class DNSOverHTTPS implements EepGet.StatusListener {
     }
 
     /**
-     * Decode sdns:// stamps found in file.
+     * <p>Decode sdns:// stamps found in file.
      * Stamps that are not DoH (type 2), or fail to decode, are skipped.
      *
      * @param file the file to scan line by line for sdns:// stamps

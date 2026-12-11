@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Math tests for the pure helpers behind the health rings.
+ * <p>Math tests for the pure helpers behind the health rings.
  *
  * <p>The bandwidth ring must read a saturated single direction as saturation,
  * not as half of the summed-both-directions figure it used to show; the cache

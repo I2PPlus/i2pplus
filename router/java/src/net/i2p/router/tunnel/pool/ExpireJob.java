@@ -15,7 +15,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Handles tunnel expiration in two phases for graceful shutdown.
+ * <p>Handles tunnel expiration in two phases for graceful shutdown.
  * Uses batch processing to reduce job queue overhead.
  * First run removes tunnel from LeaseSet and triggers refresh.
  * Second run stops accepting data for the tunnel entirely.
@@ -24,40 +24,40 @@ import net.i2p.util.Log;
  * @since 0.9.68+ Batch expiry
  */
 class ExpireJob extends JobImpl {
-    /** The tunnels being expired, by tunnel key. */
+    /** <p>The tunnels being expired, by tunnel key. */
     private static final ConcurrentHashMap<Long, TunnelExpiration> _expirations = new ConcurrentHashMap<>();
-    /** True while the job is scheduled. */
+    /** <p>True while the job is scheduled. */
     private static volatile boolean _isScheduled = false;
 
-    /** Expiration window handled per run. */
+    /** <p>Expiration window handled per run. */
     private static final long BATCH_WINDOW = 5 * 1000L;
-    /** How early outbound tunnels are replaced. */
+    /** <p>How early outbound tunnels are replaced. */
     private static final long OB_EARLY_EXPIRE = 30*1000L;
-    /** How early inbound tunnels are replaced. */
+    /** <p>How early inbound tunnels are replaced. */
     private static final long IB_EARLY_EXPIRE = OB_EARLY_EXPIRE + 7500;
     /**
-     * Keep tunnels alive for 10 minutes after LeaseSet refresh so clients
+     * <p>Keep tunnels alive for 10 minutes after LeaseSet refresh so clients
      * with cached (stale) LeaseSets can still connect using old tunnel IDs.
      */
     private static final long LEASESET_GRACE_PERIOD = 10 * 60 * 1000L;
     /**
-     * Longest an entry may stay in the map. With early expiration the
+     * <p>Longest an entry may stay in the map. With early expiration the
      * entries live about 21 minutes; the extra time covers clock skew
      * and slow job execution.
      */
     private static final long MAX_ENTRY_LIFETIME = 25 * 60 * 1000L;
-    /** Entries examined per normal run. */
+    /** <p>Entries examined per normal run. */
     private static final int MAX_ITERATE_PER_RUN = 2000;
-    /** Entries examined when pools are short. */
+    /** <p>Entries examined when pools are short. */
     private static final int MAX_ITERATE_BACKED_UP = 5000;
-    /** Build failures counting as backed up. */
+    /** <p>Build failures counting as backed up. */
     private static final int BACKED_UP_THRESHOLD = 100;
 
     @Override
     public String getName() {return "Expire Local Tunnels";}
 
     /**
-     * Schedule a tunnel for batched expiration.
+     * <p>Schedule a tunnel for batched expiration.
      * Applies randomized early expiration to reduce the chance of
      * LeaseSet/tunnel mismatch during the transition period.
      * If the tunnel is already scheduled with a later expiration (e.g. by
@@ -133,7 +133,7 @@ class ExpireJob extends JobImpl {
     }
 
     /**
-     * The entry recording when a tunnel expires and when it is dropped for
+     * <p>The entry recording when a tunnel expires and when it is dropped for
      * good, as durations from now rather than raw epoch milliseconds.
      *
      * @param key the tunnel's id, as used in the expiration map
@@ -150,7 +150,7 @@ class ExpireJob extends JobImpl {
     }
 
     /**
-     * Remove a tunnel from the expiration queue.
+     * <p>Remove a tunnel from the expiration queue.
      * Called during pool shutdown to prevent memory leaks.
      * @param cfg config to remove
      * @since 0.9.69+
@@ -162,7 +162,7 @@ class ExpireJob extends JobImpl {
     }
 
     /**
-     * Get the unique key for this tunnel config.
+     * <p>Get the unique key for this tunnel config.
      * Uses tunnel IDs when available; falls back to identity hash for
      * partially cleaned-up or zero-ID configs.
      * @param cfg the tunnel config whose expiration key is wanted; may be null
@@ -190,7 +190,7 @@ class ExpireJob extends JobImpl {
     }
 
     /**
-     * Constructor for the batch job, with no tunnel config.
+     * <p>Constructor for the batch job, with no tunnel config.
      *
      * @param ctx the router context
      */
@@ -230,7 +230,7 @@ class ExpireJob extends JobImpl {
     }
 
     /**
-     * Runs one expiration phase.
+     * <p>Runs one expiration phase.
      *
      * @param log the logger for the phase
      * @param now the current time
@@ -385,36 +385,36 @@ class ExpireJob extends JobImpl {
     }
 
     /**
-     * Maximum number of times an UNTESTED tunnel's expiry can be extended
+     * <p>Maximum number of times an UNTESTED tunnel's expiry can be extended
      * to give tests time to complete.  Each extension is {@link #UNTESTED_EXTENSION_MS}.
      */
     static final int MAX_UNTESTED_EXTENSIONS = 6;
 
     /**
-     * How long to extend an UNTESTED tunnel's expiry each time.
+     * <p>How long to extend an UNTESTED tunnel's expiry each time.
      * 30s gives the test pipeline enough time for one full test cycle.
      */
     static final long UNTESTED_EXTENSION_MS = 30 * 1000L;
 
-    /** One tunnel tracked for expiration. */
+    /** <p>One tunnel tracked for expiration. */
     private static class TunnelExpiration {
-        /** The tunnel's config. */
+        /** <p>The tunnel's config. */
         final PooledTunnelCreatorConfig config;
-        /** The tunnel's key in the map. */
+        /** <p>The tunnel's key in the map. */
         final Long tunnelKey;
-        /** When the tunnel expires. */
+        /** <p>When the tunnel expires. */
         volatile long expirationTime;
-        /** When the tunnel was added to the map. */
+        /** <p>When the tunnel was added to the map. */
         final long dropTime;
-        /** When the tunnel was created. */
+        /** <p>When the tunnel was created. */
         final long createdAt;
-        /** True once the first phase was done. */
+        /** <p>True once the first phase was done. */
         volatile boolean phase1Complete = false;
-        /** Extensions granted while untested. */
+        /** <p>Extensions granted while untested. */
         int untestedExtensions = 0;
 
         /**
-         * Tracks one tunnel for expiration.
+         * <p>Tracks one tunnel for expiration.
          *
          * @param cfg the tunnel's config
          * @param key the tunnel's key in the map

@@ -19,7 +19,7 @@ import net.i2p.util.Log;
 
 
 /**
- * Probes peers to verify they are still alive, using {@link DirectLookupJob} to ask
+ * <p>Probes peers to verify they are still alive, using {@link DirectLookupJob} to ask
  * for their RouterInfo.  If they respond, lastHeardFrom/lastHeardAbout are
  * updated, making them pass the proof-of-life check in
  * {@link net.i2p.router.peermanager.ProfileOrganizer#isSelectable}.
@@ -36,39 +36,39 @@ import net.i2p.util.Log;
  * @since 0.9.70
  */
 class ProbeStalePeerJob extends JobImpl {
-    /** The log for the probe job. */
+    /** <p>The log for the probe job. */
     private final Log _log;
-    /** The floodfill facade being probed. */
+    /** <p>The floodfill facade being probed. */
     private final FloodfillNetworkDatabaseFacade _facade;
-    /** When each peer was last probed. */
+    /** <p>When each peer was last probed. */
     private final Map<Hash, Long> _lastProbed;
     /**
-     * Probe scores for the current cycle's candidates, keyed by hash. Filled as
+     * <p>Probe scores for the current cycle's candidates, keyed by hash. Filled as
      * candidates are collected and cleared each cycle, so the sort comparator
      * is a pure map read instead of a netDb lookup. Bounded by
      * {@code STARTUP_MAX_PROBES_PER_CYCLE * 2}.
      */
     private final Map<Hash, Integer> _scores = new ConcurrentHashMap<>();
-    /** Times the job has run. */
+    /** <p>Times the job has run. */
     private int _runCount;
 
-    /** Interval between the probe cycles. */
+    /** <p>Interval between the probe cycles. */
     private static final long CYCLE_INTERVAL = 60L * 1000;
-    /** Most probes in one cycle. */
+    /** <p>Most probes in one cycle. */
     private static final int MAX_PROBES_PER_CYCLE = 50;
-    /** More aggressive during startup to establish transport connections faster. */
+    /** <p>More aggressive during startup to establish transport connections faster. */
     private static final int STARTUP_MAX_PROBES_PER_CYCLE = 100;
-    /** Time before probing a peer again. */
+    /** <p>Time before probing a peer again. */
     private static final long PROBE_COOLDOWN = 10L * 60 * 1000;
-    /** Time a peer counts as recently alive. */
+    /** <p>Time a peer counts as recently alive. */
     private static final long PROOF_OF_LIFE_WINDOW_MS = 60L * 60 * 1000;
-    /** Interval of the startup burst cycles. */
+    /** <p>Interval of the startup burst cycles. */
     private static final long STARTUP_BURST_PERIOD = 5L * 60 * 1000;
-    /** Number of startup burst cycles. */
+    /** <p>Number of startup burst cycles. */
     private static final int STARTUP_BURST_CYCLES = 3;
 
     /**
-     * Stores the facade and logger, and empties the per-peer probe cooldown map.
+     * <p>Stores the facade and logger, and empties the per-peer probe cooldown map.
      * @param ctx the router context
      * @param facade the floodfill network database facade
      */
@@ -226,7 +226,7 @@ class ProbeStalePeerJob extends JobImpl {
     }
 
     /**
-     * Score a peer for startup probing priority.
+     * <p>Score a peer for startup probing priority.
      * Higher score = probe sooner.
      * <p>Pure function of the RouterInfo: no context access, so it is directly
      * unit-testable and can be computed once per candidate instead of once per

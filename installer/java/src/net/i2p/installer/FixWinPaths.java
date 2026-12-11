@@ -29,13 +29,13 @@ import java.io.OutputStreamWriter;
  */
 public class FixWinPaths{
     /**
-     * Constructor. The rewrite is driven entirely by main() and the platform
+     * <p>Constructor. The rewrite is driven entirely by main() and the platform
      * property, so an instance carries no state.
      */
     public FixWinPaths() {}
 
     /**
-     * Rewrite the forward slashes in the given wrapper.config to backslashes.
+     * <p>Rewrite the forward slashes in the given wrapper.config to backslashes.
      * Does nothing unless os.name starts with "Win".
      * @param args exactly one element, the path of the wrapper.config to fix
      */
@@ -51,7 +51,7 @@ public class FixWinPaths{
 
     }
     /**
-     * Rewrite wrapper.config in place, via a sibling .tmp file. Exits 1 if the
+     * <p>Rewrite wrapper.config in place, via a sibling .tmp file. Exits 1 if the
      * rewritten file cannot be put in place, and returns silently if the name
      * is not a wrapper.config.
      *
@@ -122,7 +122,7 @@ public class FixWinPaths{
     }
 
     /**
-     * Put a fully written temp file in place of the original.
+     * <p>Put a fully written temp file in place of the original.
      *
      * <p>Refuses to remove the original unless the temp file is present and
      * non-empty, so a truncated or missing temp file cannot leave the install

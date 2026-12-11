@@ -4,7 +4,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.RouterContext;
 
 /**
- * Performs targeted followup lookups during iterative search operations.
+ * <p>Performs targeted followup lookups during iterative search operations.
  * <p>
  * Extends SingleSearchJob to query specific peers for RouterInfo
  * during iterative searches. Unlike SingleSearchJob, this class
@@ -19,11 +19,11 @@ import net.i2p.router.RouterContext;
  * @since 0.8.9
  */
 class IterativeFollowupJob extends SingleSearchJob {
-    /** The iterative search this job follows up on. */
+    /** <p>The iterative search this job follows up on. */
     private final IterativeSearchJob _search;
 
     /**
-     * Queries one peer for a single key on behalf of an iterative search.
+     * <p>Queries one peer for a single key on behalf of an iterative search.
      * @param ctx the router context the lookup runs against
      * @param key the hash being looked up, passed to the SingleSearchJob superclass
      * @param to the peer to query directly for that key, passed to the SingleSearchJob superclass
@@ -35,7 +35,7 @@ class IterativeFollowupJob extends SingleSearchJob {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue
      */

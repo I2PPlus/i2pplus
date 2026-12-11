@@ -14,33 +14,33 @@ import net.i2p.data.i2cp.MessageId;
 import net.i2p.data.i2cp.SessionConfig;
 
 /**
- * Wrap a message either destined for a local client or received from one.
+ * <p>Wrap a message either destined for a local client or received from one.
  * Note that an outbound message may get routed as an inbound message
  * for local-local communication.
  *
  */
 public class ClientMessage {
-    /** The I2CP message carried. */
+    /** <p>The I2CP message carried. */
     private final Payload _payload;
-    /** The client this message is for. */
+    /** <p>The client this message is for. */
     private final Destination _destination;
-    /** The client it came from, for received messages. */
+    /** <p>The client it came from, for received messages. */
     private final Destination _fromDestination;
-    /** Config of the session that sent it. */
+    /** <p>Config of the session that sent it. */
     private final SessionConfig _senderConfig;
-    /** Hash of the destination. */
+    /** <p>Hash of the destination. */
     private final Hash _destinationHash;
-    /** Id for matching replies. */
+    /** <p>Id for matching replies. */
     private final MessageId _messageId;
-    /** Nonce for deduplication. */
+    /** <p>Nonce for deduplication. */
     private final long _messageNonce;
-    /** Time past which the message is dropped. */
+    /** <p>Time past which the message is dropped. */
     private final long _expiration;
-    /** Flags only used for outbound messages. */
+    /** <p>Flags only used for outbound messages. */
     private final int _flags;
 
     /**
-     * For outbound (locally originated).
+     * <p>For outbound (locally originated).
      *
      * @param toDest the destination to send to
      * @param payload the message payload
@@ -66,7 +66,7 @@ public class ClientMessage {
     }
 
     /**
-     * For inbound (from remote dest).
+     * <p>For inbound (from remote dest).
      *
      * @param toDestHash the destination hash
      * @param payload the message payload
@@ -85,7 +85,7 @@ public class ClientMessage {
     }
 
     /**
-     * Retrieve the payload of the message.  All ClientMessage objects should have
+     * <p>Retrieve the payload of the message.  All ClientMessage objects should have
      * a payload.
      *
      * @return the payload carried by this message, never null
@@ -93,7 +93,7 @@ public class ClientMessage {
     public Payload getPayload() { return _payload; }
 
     /**
-     * Retrieve the destination to which this message is directed.
+     * <p>Retrieve the destination to which this message is directed.
      * Valid for outbound; null for inbound.
      * If null, use {@link #getDestinationHash()}.
      *
@@ -102,14 +102,14 @@ public class ClientMessage {
     public Destination getDestination() { return _destination; }
 
     /**
-     * Valid for outbound; null for inbound.
+     * <p>Valid for outbound; null for inbound.
      *
      * @return the from destination
      */
     public Destination getFromDestination() { return _fromDestination; }
 
     /**
-     * Retrieve the destination to which this message is directed.
+     * <p>Retrieve the destination to which this message is directed.
      * Valid for inbound; null for outbound.
      * If null, use {@link #getDestination()}.
      *
@@ -118,14 +118,14 @@ public class ClientMessage {
     public Hash getDestinationHash() { return _destinationHash; }
 
     /**
-     * Valid for outbound; null for inbound.
+     * <p>Valid for outbound; null for inbound.
      *
      * @return the message ID
      */
     public MessageId getMessageId() { return _messageId; }
 
     /**
-     * Valid for outbound; 0 for inbound.
+     * <p>Valid for outbound; 0 for inbound.
      *
      * @return the message nonce
      * @since 0.9.14
@@ -133,6 +133,7 @@ public class ClientMessage {
     public long getMessageNonce() { return _messageNonce; }
 
     /**
+     * <p>
      * Retrieve the session config of the client that sent the message.  This will only be available
      * if the client was local.
      *
@@ -141,7 +142,7 @@ public class ClientMessage {
     public SessionConfig getSenderConfig() { return _senderConfig; }
 
     /**
-     * Expiration requested by the client that sent the message.  This will only be available
+     * <p>Expiration requested by the client that sent the message.  This will only be available
      * for locally originated messages.
      *
      * @return expiry as milliseconds since the epoch, or 0 for none
@@ -149,7 +150,7 @@ public class ClientMessage {
     public long getExpiration() { return _expiration; }
 
     /**
-     * Flags requested by the client that sent the message.  This will only be available
+     * <p>Flags requested by the client that sent the message.  This will only be available
      * for locally originated messages.
      *
      * @return the client's bitmask of delivery options, 0 if none set

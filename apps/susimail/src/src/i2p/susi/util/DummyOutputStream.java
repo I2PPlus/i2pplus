@@ -3,26 +3,26 @@ package i2p.susi.util;
 import java.io.OutputStream;
 
 /**
- * OutputStream that discards all written data.
+ * <p>OutputStream that discards all written data.
  *
  * @since 0.9.34
  */
 public class DummyOutputStream extends OutputStream {
 
-    /** Create a stream that discards all output. */
+    /** <p>Create a stream that discards all output. */
     public DummyOutputStream() {
         super();
     }
 
     /**
-     * Discard a single byte.
+     * <p>Discard a single byte.
      *
      * @param val the byte value (ignored)
      */
     public void write(int val) { /* no-op */ }
 
     /**
-     * Discard all bytes in the array.
+     * <p>Discard all bytes in the array.
      *
      * @param src the byte array (ignored)
      */
@@ -30,7 +30,7 @@ public class DummyOutputStream extends OutputStream {
     public void write(byte[] src) { /* no-op */ }
 
     /**
-     * Discard bytes from the array.
+     * <p>Discard bytes from the array.
      *
      * @param src the byte array (ignored)
      * @param off the start offset (ignored)

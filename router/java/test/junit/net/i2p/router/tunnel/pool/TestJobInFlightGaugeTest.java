@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests for the exactness of the in-flight counters.  A round registers itself
+ * <p>Tests for the exactness of the in-flight counters.  A round registers itself
  * while it holds its permits, a release from before a batch reset cannot charge
  * a round that is still on the wire, and the reconcile pass repairs a gauge that
  * has drifted from the armed rounds — in both directions — without reacting to
@@ -17,14 +17,14 @@ import org.junit.Test;
  */
 public class TestJobInFlightGaugeTest {
 
-    /** Pool identity used by every token and gauge in these tests. */
+    /** <p>Pool identity used by every token and gauge in these tests. */
     private static final String POOL = "client-dest-inbound";
 
-    /** Reply deadline carried by every token, irrelevant to the counters. */
+    /** <p>Reply deadline carried by every token, irrelevant to the counters. */
     private static final long EXPIRATION = 2_000_000L;
 
     /**
-     * A round of this pool, ready to reserve or release.
+     * <p>A round of this pool, ready to reserve or release.
      *
      * @param generation round generation, for identity only
      * @return the token, never null

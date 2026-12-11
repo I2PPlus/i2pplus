@@ -1,16 +1,16 @@
 package org.rrd4j.data;
 
 /**
- * RRD CDEF (Computed Data Source Definition) implementation.<br>
+ * <p>RRD CDEF (Computed Data Source Definition) implementation.<br>
  * Creates computed data sources using Reverse Polish Notation (RPN) expressions on existing data
  * sources.
  */
 class CDef extends Source implements NonRrdSource {
-    /** The RPN expression that computes this source's values. */
+    /** <p>The RPN expression that computes this source's values. */
     private final String rpnExpression;
 
     /**
-     * Create a CDef.
+     * <p>Create a CDef.
      *
      * @param name the source name
      * @param rpnExpression the RPN expression
@@ -21,7 +21,7 @@ class CDef extends Source implements NonRrdSource {
     }
 
     /**
-     * Return the RPN expression for this CDef.
+     * <p>Return the RPN expression for this CDef.
      *
      * @return the RPN expression
      */
@@ -29,7 +29,7 @@ class CDef extends Source implements NonRrdSource {
         return rpnExpression;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void calculate(long tStart, long tEnd, DataProcessor dataProcessor) {
         RpnCalculator calc = new RpnCalculator(rpnExpression, getName(), dataProcessor);
         setValues(calc.calculateValues());

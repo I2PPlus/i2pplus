@@ -15,7 +15,7 @@ import java.util.TreeSet;
 import org.junit.Test;
 
 /**
- * Tests for <code>PeerCoordinator.resortWanted</code> and
+ * <p>Tests for <code>PeerCoordinator.resortWanted</code> and
  * <code>PeerCoordinator.reshuffleWanted</code>, the two orderings of the
  * wanted-piece set. The set is a LinkedHashSet rather than an ArrayList so that
  * completing a piece removes it by hash in O(1) instead of an O(n) scan and
@@ -27,12 +27,12 @@ import org.junit.Test;
 public class WantedPiecesOrderTest {
 
     /**
-     * A fixture group for the wanted-piece orderings; it holds no state.
+     * <p>A fixture group for the wanted-piece orderings; it holds no state.
      */
     public WantedPiecesOrderTest() {}
 
     /**
-     * Credit a piece with n peers, for the rarity term of <code>Piece.compareTo</code>.
+     * <p>Credit a piece with n peers, for the rarity term of <code>Piece.compareTo</code>.
      * The peer set is private and only reachable through <code>addPeer(Peer)</code>,
      * which needs a live peer, so the set is filled directly.
      *
@@ -55,7 +55,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Build a wanted set from piece ids, in the order given.
+     * <p>Build a wanted set from piece ids, in the order given.
      *
      * @param ids the piece ids to add, in insertion order
      * @return a set holding one piece per id, in the order given
@@ -69,7 +69,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * The piece ids of a set, in iteration order.
+     * <p>The piece ids of a set, in iteration order.
      *
      * @param set the set to read out
      * @return the ids, in the order the set iterates
@@ -83,7 +83,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Sorting puts the higher priority first, as the request path relies on: it
+     * <p>Sorting puts the higher priority first, as the request path relies on: it
      * stops at the first disabled piece because everything after it is lower.
      */
     @Test
@@ -97,7 +97,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Within one priority, the rarer piece comes first: fewer peers having it is
+     * <p>Within one priority, the rarer piece comes first: fewer peers having it is
      * the whole point of rarest-first.
      *
      * @throws Exception if the private peer set is not readable, so the fixture
@@ -120,7 +120,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Priority outranks rarity: a common high-priority piece still precedes a
+     * <p>Priority outranks rarity: a common high-priority piece still precedes a
      * rare low-priority one.
      *
      * @throws Exception if the private peer set is not readable, so the fixture
@@ -142,7 +142,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * A rebuild never loses or invents a piece - it only reorders.
+     * <p>A rebuild never loses or invents a piece - it only reorders.
      */
     @Test
     public void testResortPreservesContents() {
@@ -156,7 +156,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Sorting an already sorted set is a no-op, so the request path can rebuild
+     * <p>Sorting an already sorted set is a no-op, so the request path can rebuild
      * every time the set is dirty without churning the order.
      *
      * @throws Exception if the private peer set is not readable, so the fixture
@@ -176,7 +176,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * The empty set and a single piece survive both rebuilds, the cases hit when
+     * <p>The empty set and a single piece survive both rebuilds, the cases hit when
      * a torrent is complete or has one piece left.
      */
     @Test
@@ -193,7 +193,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Shuffling keeps every piece - it reorders, it does not filter.
+     * <p>Shuffling keeps every piece - it reorders, it does not filter.
      */
     @Test
     public void testReshufflePreservesElements() {
@@ -204,7 +204,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Pieces added in id order come out shuffled, which is why the init path and
+     * <p>Pieces added in id order come out shuffled, which is why the init path and
      * the priority-update path shuffle: unshuffled, every peer in the swarm would
      * start from the same piece.
      */
@@ -225,7 +225,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * The same seed gives the same order, so the shuffle is a plain seeded
+     * <p>The same seed gives the same order, so the shuffle is a plain seeded
      * shuffle of the set's contents and nothing else.
      */
     @Test
@@ -238,7 +238,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * The property the LinkedHashSet swap depends on: removing a piece from the
+     * <p>The property the LinkedHashSet swap depends on: removing a piece from the
      * middle of the set leaves the order of the survivors alone, so a completed
      * piece no longer costs a scan and shift under the request path's monitor.
      */
@@ -253,7 +253,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Removing from a set whose equals is the piece id means a stale Piece object
+     * <p>Removing from a set whose equals is the piece id means a stale Piece object
      * for the same id removes the live one, and adding an id twice cannot
      * duplicate it - both match the ArrayList behavior the callers assume.
      */
@@ -268,7 +268,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * The piece ids of a list, in list order.
+     * <p>The piece ids of a list, in list order.
      *
      * @param list the list to read out
      * @return the ids, in order
@@ -282,7 +282,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * The counting sort produces exactly the order a comparison sort of the same pieces
+     * <p>The counting sort produces exactly the order a comparison sort of the same pieces
      * produces, ties included, so replacing the sort cannot change one thing the
      * request path asks for.
      *
@@ -308,7 +308,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * Pieces the two sort keys cannot separate keep the order they were in, which is
+     * <p>Pieces the two sort keys cannot separate keep the order they were in, which is
      * what keeps the init-path shuffle from being undone by the next resort: a
      * comparison sort is stable, and so is the counting sort that replaced it.
      *
@@ -330,7 +330,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * A group of one or none is returned as it stands, the case for a torrent with one
+     * <p>A group of one or none is returned as it stands, the case for a torrent with one
      * wanted piece or none.
      */
     @Test
@@ -343,7 +343,7 @@ public class WantedPiecesOrderTest {
     }
 
     /**
-     * End to end for the request path: a shuffled set rebuilt by the resort comes
+     * <p>End to end for the request path: a shuffled set rebuilt by the resort comes
      * out rarest-first, so the lazy sort on the dirty flag restores the order the
      * path walks after any shuffle or removal.
      *

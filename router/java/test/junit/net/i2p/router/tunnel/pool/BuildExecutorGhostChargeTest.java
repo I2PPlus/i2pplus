@@ -13,7 +13,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * A timed-out build may only charge the contacted hop a ghost mark when that
+ * <p>A timed-out build may only charge the contacted hop a ghost mark when that
  * hop's state actually indicts it.
  *
  * <p>The contacted hop being <em>established but silent</em> is explicitly not
@@ -63,7 +63,7 @@ public class BuildExecutorGhostChargeTest {
     }
 
     /**
-     * Drives the contacted hop into a known classification, then asserts the
+     * <p>Drives the contacted hop into a known classification, then asserts the
      * ghost-charge decision.  The transport facade is stubbed on the shared
      * context, so each test restores it to avoid leaking into the next.
      *

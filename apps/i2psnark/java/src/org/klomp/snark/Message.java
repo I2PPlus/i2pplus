@@ -11,7 +11,7 @@ import java.io.IOException;
 import net.i2p.data.ByteArray;
 
 /**
- * Represents a BitTorrent protocol message for peer communication.
+ * <p>Represents a BitTorrent protocol message for peer communication.
  *
  * <p>This class encapsulates all BitTorrent protocol message types including:
  *
@@ -41,115 +41,115 @@ import net.i2p.data.ByteArray;
  * @since 0.1.0
  */
 class Message {
-    /** No-op message sent periodically to keep the connection alive. */
+    /** <p>No-op message sent periodically to keep the connection alive. */
     static final byte KEEP_ALIVE = -1;
-    /** Stop sending piece data to the peer. */
+    /** <p>Stop sending piece data to the peer. */
     static final byte CHOKE = 0;
-    /** Resume sending piece data to the peer. */
+    /** <p>Resume sending piece data to the peer. */
     static final byte UNCHOKE = 1;
-    /** Signal that the peer has pieces we want. */
+    /** <p>Signal that the peer has pieces we want. */
     static final byte INTERESTED = 2;
-    /** Signal that we no longer want pieces from the peer. */
+    /** <p>Signal that we no longer want pieces from the peer. */
     static final byte UNINTERESTED = 3;
-    /** Announce possession of a single piece. */
+    /** <p>Announce possession of a single piece. */
     static final byte HAVE = 4;
-    /** Bitfield of pieces the peer has. */
+    /** <p>Bitfield of pieces the peer has. */
     static final byte BITFIELD = 5;
-    /** Request a chunk of a piece. */
+    /** <p>Request a chunk of a piece. */
     static final byte REQUEST = 6;
-    /** Chunk of a piece in response to a request. */
+    /** <p>Chunk of a piece in response to a request. */
     static final byte PIECE = 7;
-    /** Cancel a previously sent request. */
+    /** <p>Cancel a previously sent request. */
     static final byte CANCEL = 8;
-    /** Announce the DHT listening port (BEP 5). */
+    /** <p>Announce the DHT listening port (BEP 5). */
     static final byte PORT = 9;
-    /** Suggest a piece the peer may want (BEP 6). */
+    /** <p>Suggest a piece the peer may want (BEP 6). */
     static final byte SUGGEST = 13;
-    /** Announce possession of every piece (BEP 6). */
+    /** <p>Announce possession of every piece (BEP 6). */
     static final byte HAVE_ALL = 14;
-    /** Announce possession of no pieces (BEP 6). */
+    /** <p>Announce possession of no pieces (BEP 6). */
     static final byte HAVE_NONE = 15;
-    /** Reject a previously accepted request (BEP 6). */
+    /** <p>Reject a previously accepted request (BEP 6). */
     static final byte REJECT = 16;
-    /** Allow request of a piece without an unchoke (BEP 6). */
+    /** <p>Allow request of a piece without an unchoke (BEP 6). */
     static final byte ALLOWED_FAST = 17;
-    /** BEP 10 extended message, sub-type in the low byte. */
+    /** <p>BEP 10 extended message, sub-type in the low byte. */
     static final byte EXTENSION = 20;
-    /** Request merkle hash tree data (BEP 52). */
+    /** <p>Request merkle hash tree data (BEP 52). */
     static final byte HASH_REQUEST = 21;
-    /** Merkle hash tree data (BEP 52). */
+    /** <p>Merkle hash tree data (BEP 52). */
     static final byte HASHES = 22;
-    /** Reject a hash request (BEP 52). */
+    /** <p>Reject a hash request (BEP 52). */
     static final byte HASH_REJECT = 23;
 
     /**
-     * The message type. Not all fields are used for every message; KEEP_ALIVE has no real
+     * <p>The message type. Not all fields are used for every message; KEEP_ALIVE has no real
      * wire representation.
      */
     final byte type;
 
     /**
-     * The piece index. Used for HAVE, REQUEST, PIECE and CANCEL messages, and also for
+     * <p>The piece index. Used for HAVE, REQUEST, PIECE and CANCEL messages, and also for
      * SUGGEST, REJECT and ALLOWED_FAST; the low byte for EXTENSION messages and the low
      * two bytes for PORT messages.
      */
     final int piece;
 
     /**
-     * The offset within the piece. Used for REQUEST, PIECE, CANCEL and REJECT messages.
+     * <p>The offset within the piece. Used for REQUEST, PIECE, CANCEL and REJECT messages.
      */
     final int begin;
     /**
-     * The transfer length the message declares, in bytes: what a peer asked for, rejected
+     * <p>The transfer length the message declares, in bytes: what a peer asked for, rejected
      * or cancelled, or, for a PIECE whose data has not been loaded yet, what its loader
      * must supply. A wire value, unlike {@link #len}.
      */
     final int length;
 
-    /** The data payload. Used for PIECE, BITFIELD and EXTENSION messages. */
+    /** <p>The data payload. Used for PIECE, BITFIELD and EXTENSION messages. */
     byte[] data;
     /**
-     * Index in {@link #data} where this message's payload starts. Every constructor passes
+     * <p>Index in {@link #data} where this message's payload starts. Every constructor passes
      * zero; the field is there so a payload carved out of a larger buffer needs no copy.
      */
     final int off;
     /**
-     * How many bytes of {@link #data} belong to this message, counting from {@link #off} -
+     * <p>How many bytes of {@link #data} belong to this message, counting from {@link #off} -
      * the payload actually written, and what the wire length prefix is recomputed from.
      * Zero while the data has not been loaded yet, unlike {@link #length}.
      */
     final int len;
 
-    /** The loader for a deferred fetch of the message data. */
+    /** <p>The loader for a deferred fetch of the message data. */
     private final DataLoader dataLoader;
 
     /**
-     * Cache-backed buffer owned by this message, non-null between
+     * <p>Cache-backed buffer owned by this message, non-null between
      * successful load and release. It may be loaded off the sender
      * thread by the prefetch executor, so the state transitions below
      * are guarded by this, keeping the sender, the executor and the
      * purge paths in agreement.
      */
     private ByteArray _ba;
-    /** Set exactly once by the winner of the race to execute the loader. */
+    /** <p>Set exactly once by the winner of the race to execute the loader. */
     private boolean _loadClaimed;
-    /** True while the loader is executing somewhere; cleared by completeLoad(). */
+    /** <p>True while the loader is executing somewhere; cleared by completeLoad(). */
     private boolean _pendingLoad;
-    /** Loader completed and returned no data. */
+    /** <p>Loader completed and returned no data. */
     private boolean _failed;
-    /** Message dropped unsent; the buffer must be released and not stored late. */
+    /** <p>Message dropped unsent; the buffer must be released and not stored late. */
     private boolean _discarded;
-    /** Max time the sender thread will wait for an in-flight prefetch before falling back to a drop. */
+    /** <p>Max time the sender thread will wait for an in-flight prefetch before falling back to a drop. */
     private static final int AWAIT_PREFETCH_TIMEOUT = 30 * 1000;
 
     /**
-     * The whole of a keep-alive on the wire: a length prefix of zero, which is the message,
+     * <p>The whole of a keep-alive on the wire: a length prefix of zero, which is the message,
      * and no id. Shared because it never changes and is only ever read.
      */
     private static final byte[] KEEP_ALIVE_BYTES = {0, 0, 0, 0};
 
     /**
-     * For types KEEP_ALIVE, CHOKE, UNCHOKE, INTERESTED, UNINTERESTED, HAVE_ALL, HAVE_NONE.
+     * <p>For types KEEP_ALIVE, CHOKE, UNCHOKE, INTERESTED, UNINTERESTED, HAVE_ALL, HAVE_NONE.
      *
      * @param type the message type
      * @since 0.9.32
@@ -159,7 +159,7 @@ class Message {
     }
 
     /**
-     * For types HAVE, PORT, SUGGEST, ALLOWED_FAST.
+     * <p>For types HAVE, PORT, SUGGEST, ALLOWED_FAST.
      *
      * @param type the message type
      * @param piece the zero-based index of the piece the message refers to
@@ -170,7 +170,7 @@ class Message {
     }
 
     /**
-     * For types REQUEST, REJECT, CANCEL.
+     * <p>For types REQUEST, REJECT, CANCEL.
      *
      * @param type the message type
      * @param piece the zero-based index of the piece requested, rejected or cancelled
@@ -183,7 +183,7 @@ class Message {
     }
 
     /**
-     * For type BITFIELD.
+     * <p>For type BITFIELD.
      *
      * @param data the encoded bitfield, sent as the message payload
      * @since 0.9.32
@@ -193,7 +193,7 @@ class Message {
     }
 
     /**
-     * For type EXTENSION.
+     * <p>For type EXTENSION.
      *
      * @param id the extended message id carried in the extension header
      * @param data the extension payload
@@ -204,7 +204,7 @@ class Message {
     }
 
     /**
-     * For type PIECE with deferred data.
+     * <p>For type PIECE with deferred data.
      *
      * @param piece the zero-based index of the piece being sent
      * @param begin the offset within the piece where the data starts, in bytes
@@ -217,7 +217,7 @@ class Message {
     }
 
     /**
-     * Creates a peer protocol message from its fields.
+     * <p>Creates a peer protocol message from its fields.
      *
      * @param type the protocol message type
      * @param piece the piece number
@@ -249,7 +249,7 @@ class Message {
     }
 
     /**
-     * Whether this message id is followed by a 4-byte piece number on the wire.
+     * <p>Whether this message id is followed by a 4-byte piece number on the wire.
      *
      * @param type the message id
      * @return true if a piece number follows this id
@@ -265,7 +265,7 @@ class Message {
     }
 
     /**
-     * Whether this message id is followed by a 4-byte offset within the piece.
+     * <p>Whether this message id is followed by a 4-byte offset within the piece.
      *
      * @param type the message id
      * @return true if a byte offset follows this id
@@ -275,7 +275,7 @@ class Message {
     }
 
     /**
-     * Whether this message id is followed by a 4-byte transfer length.
+     * <p>Whether this message id is followed by a 4-byte transfer length.
      *
      * @param type the message id
      * @return true if a transfer length follows this id
@@ -285,7 +285,7 @@ class Message {
     }
 
     /**
-     * Whether this message id is followed by the 1-byte BEP 10 sub-type.
+     * <p>Whether this message id is followed by the 1-byte BEP 10 sub-type.
      *
      * @param type the message id
      * @return true if an extended message id follows this id
@@ -295,7 +295,7 @@ class Message {
     }
 
     /**
-     * Whether this message id is followed by the 2-byte BEP 5 port.
+     * <p>Whether this message id is followed by the 2-byte BEP 5 port.
      *
      * @param type the message id
      * @return true if a listening port follows this id
@@ -305,7 +305,7 @@ class Message {
     }
 
     /**
-     * Whether a byte-array payload follows this message's fixed header.
+     * <p>Whether a byte-array payload follows this message's fixed header.
      *
      * @param type the message id
      * @return true if this id carries payload bytes after its header
@@ -315,7 +315,7 @@ class Message {
     }
 
     /**
-     * How many bytes a message of this id holds before its payload: the id itself plus
+     * <p>How many bytes a message of this id holds before its payload: the id itself plus
      * whichever of the piece number, offset, transfer length, sub-type or port fields that
      * id uses. These are the only fields any message id uses, so this is also the number of
      * bytes a reader must take before it knows what the message is.
@@ -335,7 +335,7 @@ class Message {
     }
 
     /**
-     * Writes a big-endian int into a byte array.
+     * <p>Writes a big-endian int into a byte array.
      *
      * @param buf the array to write into
      * @param off where in the array to write
@@ -351,7 +351,7 @@ class Message {
     }
 
     /**
-     * Reads back what {@link #putInt} wrote, so the reader and the writer cannot disagree
+     * <p>Reads back what {@link #putInt} wrote, so the reader and the writer cannot disagree
      * about the byte order of a protocol field.
      *
      * @param buf the bytes to read from
@@ -365,7 +365,7 @@ class Message {
     }
 
     /**
-     * Reads a 2-byte big-endian field, the BEP 5 port.
+     * <p>Reads a 2-byte big-endian field, the BEP 5 port.
      *
      * @param buf the bytes to read from
      * @param off where in the array to start
@@ -377,7 +377,7 @@ class Message {
     }
 
     /**
-     * Reads a 1-byte field, the BEP 10 extended message id.
+     * <p>Reads a 1-byte field, the BEP 10 extended message id.
      *
      * @param buf the bytes to read from
      * @param off where in the array to start
@@ -389,13 +389,13 @@ class Message {
     }
 
     /**
-     * The widest fixed header any message id has: the id itself plus the piece number, offset
+     * <p>The widest fixed header any message id has: the id itself plus the piece number, offset
      * and transfer length a REQUEST carries. A reader sizes its header buffer from this.
      */
     static final int MAX_FIXED_BYTES = 1 + 4 + 4 + 4;
 
     /**
-     * Assembles this message's fixed header - the length prefix, the id, and the numeric
+     * <p>Assembles this message's fixed header - the length prefix, the id, and the numeric
      * fields that id uses - into one array.
      *
      * @return the header bytes, ready to hand to the socket in a single write
@@ -416,7 +416,7 @@ class Message {
     }
 
     /**
-     * Sends this message through the given DataOutputStream. The fixed header goes out as one
+     * <p>Sends this message through the given DataOutputStream. The fixed header goes out as one
      * array write and the payload, when there is one, as a second, so a REQUEST - the most
      * common message by a wide margin, and nothing but fixed bytes - is a single write. It
      * used to be five: each write on the streaming MessageOutputStream underneath is its own
@@ -454,7 +454,7 @@ class Message {
     }
 
     /**
-     * Ensure the deferred PIECE data is available before sending.
+     * <p>Ensure the deferred PIECE data is available before sending.
      *
      * <p>Exactly one execution site runs the loader, decided by {@link #claimLoad}: either this
      * sender thread (inline fallback, the pre-prefetch behavior) or PeerConnectionOut's prefetch
@@ -477,7 +477,7 @@ class Message {
     }
 
     /**
-     * Invoke the deferred loader. Must be called only after winning {@link #claimLoad};
+     * <p>Invoke the deferred loader. Must be called only after winning {@link #claimLoad};
      * executes with no locks held so slow reads never block purge paths.
      *
      * @return the loaded buffer, or null on error (a REJECT has already been queued upstream)
@@ -488,7 +488,7 @@ class Message {
     }
 
     /**
-     * Claim exclusive right to execute the loader for this message.
+     * <p>Claim exclusive right to execute the loader for this message.
      *
      * @return true if the caller must run the loader and later call {@link #completeLoad(ByteArray)};
      *         false if already claimed, completed, failed, discarded, or not loader-backed
@@ -504,7 +504,7 @@ class Message {
     }
 
     /**
-     * Abort a claimed-but-not-yet-started prefetch because the message was purged unsent,
+     * <p>Abort a claimed-but-not-yet-started prefetch because the message was purged unsent,
      * saving the disk read entirely.
      *
      * @return true if the caller should skip loading; pending state is cleared either way
@@ -520,7 +520,7 @@ class Message {
     }
 
     /**
-     * Deliver the result of a loader run started after {@link #claimLoad} returned true.
+     * <p>Deliver the result of a loader run started after {@link #claimLoad} returned true.
      * Stores the buffer unless the message was discarded meanwhile, in which case the buffer
      * is released immediately; failure is recorded so the sender drops the message.
      *
@@ -542,7 +542,7 @@ class Message {
     }
 
     /**
-     * Wait for an in-flight prefetch to finish. Bounded so a wedged executor degrades to a
+     * <p>Wait for an in-flight prefetch to finish. Bounded so a wedged executor degrades to a
      * dropped block instead of stalling the sender thread indefinitely.
      *
      * @since 0.9.71+
@@ -563,7 +563,7 @@ class Message {
     }
 
     /**
-     * Mark this message as dropped without sending and release any loaded buffer exactly once.
+     * <p>Mark this message as dropped without sending and release any loaded buffer exactly once.
      * Called from all purge paths (choke, cancel, disconnect, queue overflow); safe to call
      * repeatedly and concurrently with an in-flight prefetch.
      *
@@ -578,7 +578,7 @@ class Message {
     }
 
     /**
-     * Release this message's buffer after a successful send. Exactly once; a no-op for
+     * <p>Release this message's buffer after a successful send. Exactly once; a no-op for
      * messages without loader-loaded data.
      *
      * @since 0.9.71+
@@ -587,7 +587,7 @@ class Message {
         releaseOwnedInLock();
     }
 
-    /** Caller must hold the monitor. */
+    /** <p>Caller must hold the monitor. */
     private void releaseOwnedInLock() {
         ByteArray ba = _ba;
         if (ba != null) {
@@ -598,6 +598,7 @@ class Message {
     }
 
     /**
+     * <p>
      * Return a cache-acquired buffer to the pool, mirroring {@link org.klomp.snark.Storage#getPiece}'s acquire
      * condition; non-cache-backed partial-read buffers are simply dropped for GC.
      * The buffer's own length is what decides, so a chunk size changed between the
@@ -612,7 +613,7 @@ class Message {
     }
 
     /**
-     * Whether the deferred data has been loaded and not yet released.
+     * <p>Whether the deferred data has been loaded and not yet released.
      *
      * @return true if ready to send without further loading
      * @since 0.9.71+
@@ -622,7 +623,7 @@ class Message {
     }
 
     /**
-     * Whether this message was dropped without sending.
+     * <p>Whether this message was dropped without sending.
      *
      * @return true if discarded
      * @since 0.9.71+
@@ -632,7 +633,7 @@ class Message {
     }
 
     /**
-     * A string representation of the message.
+     * <p>A string representation of the message.
      *
      * @return the type name, with fields in parentheses for data messages
      */
@@ -659,7 +660,7 @@ class Message {
     }
 
     /**
-     * The protocol name of the message type, on its own, so a log line can put the
+     * <p>The protocol name of the message type, on its own, so a log line can put the
      * fields somewhere other than immediately after the name.
      *
      * @return the upper-case protocol name, e.g. {@code REQUEST}
@@ -715,7 +716,7 @@ class Message {
     }
 
     /**
-     * What the message carried, in the {@code key: value} form the logging guide
+     * <p>What the message carried, in the {@code key: value} form the logging guide
      * asks for, led by the arrow that separates the event from its details. A comma
      * tuple such as {@code REQUEST(27,0,16384)} names nothing a reader can act on,
      * and the brackets of the {@code toString()} form are the form the console log

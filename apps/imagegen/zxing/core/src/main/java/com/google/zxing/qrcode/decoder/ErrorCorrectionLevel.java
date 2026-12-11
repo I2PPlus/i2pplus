@@ -23,23 +23,23 @@ package com.google.zxing.qrcode.decoder;
  */
 public enum ErrorCorrectionLevel {
 
-  /** L = ~7% correction */
+  /** <p>L = ~7% correction */
   L(0x01),
-  /** M = ~15% correction */
+  /** <p>M = ~15% correction */
   M(0x00),
-  /** Q = ~25% correction */
+  /** <p>Q = ~25% correction */
   Q(0x03),
-  /** H = ~30% correction */
+  /** <p>H = ~30% correction */
   H(0x02);
 
-  /** Levels in the order the format bits select them. */
+  /** <p>Levels in the order the format bits select them. */
   private static final ErrorCorrectionLevel[] FOR_BITS = {M, L, H, Q};
 
-  /** The two bits stored in the format information. */
+  /** <p>The two bits stored in the format information. */
   private final int bits;
 
   /**
-   * Creates a level with its format bits.
+   * <p>Creates a level with its format bits.
    *
    * @param bits the two bits naming this level
    */
@@ -48,7 +48,7 @@ public enum ErrorCorrectionLevel {
   }
 
   /**
-   * Get the two-bit value that encodes this level in a QR Code format field.
+   * <p>Get the two-bit value that encodes this level in a QR Code format field.
    *
    * @return the two error correction bits for this level
    */
@@ -57,7 +57,7 @@ public enum ErrorCorrectionLevel {
   }
 
   /**
-   * Get the ErrorCorrectionLevel for the given bits.
+   * <p>Get the ErrorCorrectionLevel for the given bits.
    *
    * @param bits int containing the two bits encoding a QR Code's error correction level
    * @return ErrorCorrectionLevel representing the encoded error correction level

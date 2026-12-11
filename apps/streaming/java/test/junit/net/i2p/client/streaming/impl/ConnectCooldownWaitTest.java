@@ -11,7 +11,7 @@ import net.i2p.util.Clock;
 import org.junit.Test;
 
 /**
- * Tests how a connect cooldown sits out its remaining time.
+ * <p>Tests how a connect cooldown sits out its remaining time.
  * <p>
  * The wait was a single wait(delay) on a monitor that shutdown notifies. Any
  * notify - shutdown's, or the JVM's spurious ones - returned early and let the
@@ -31,7 +31,7 @@ public class ConnectCooldownWaitTest {
     private static final long STEP = 10;
 
     /**
-     * A clock that moves forward step milliseconds per read.
+     * <p>A clock that moves forward step milliseconds per read.
      *
      * @param step how far each read advances the clock, in ms
      * @return a mock clock with deterministic stepping
@@ -44,7 +44,7 @@ public class ConnectCooldownWaitTest {
     }
 
     /**
-     * Notifies the lock as fast as it can, standing in for shutdown's notify and
+     * <p>Notifies the lock as fast as it can, standing in for shutdown's notify and
      * for spurious wakeups.
      *
      * @param lock the monitor to keep waking
@@ -65,7 +65,7 @@ public class ConnectCooldownWaitTest {
     }
 
     /**
-     * A notify storm must not cut the cooldown short. This is the bug: one
+     * <p>A notify storm must not cut the cooldown short. This is the bug: one
      * stray wakeup returned the caller from the wait and the connect went out to
      * a peer that had just refused us.
      */
@@ -86,7 +86,7 @@ public class ConnectCooldownWaitTest {
     }
 
     /**
-     * With nothing waking it, the wait still runs the full delay - the loop must
+     * <p>With nothing waking it, the wait still runs the full delay - the loop must
      * not depend on wakeups to make progress.
      * <p>
      * The wall-clock bound is what separates re-arming with what is left from
@@ -113,7 +113,7 @@ public class ConnectCooldownWaitTest {
     }
 
     /**
-     * An interrupt is a deliberate cancellation, so it does end the wait - and
+     * <p>An interrupt is a deliberate cancellation, so it does end the wait - and
      * the flag is left set for the caller to see.
      *
      * @throws Exception if the main thread's sleep or join is interrupted before the
@@ -139,7 +139,7 @@ public class ConnectCooldownWaitTest {
     }
 
     /**
-     * No cooldown left means no wait at all, and no clock reads either - the
+     * <p>No cooldown left means no wait at all, and no clock reads either - the
      * short-circuit is what keeps a zero delay from ever reaching wait(), and
      * wait(0) means wait forever.
      */

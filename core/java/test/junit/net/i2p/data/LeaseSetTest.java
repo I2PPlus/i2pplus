@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Test harness for loading / storing Lease objects.
+ * <p>Test harness for loading / storing Lease objects.
  *
  */
 public class LeaseSetTest extends StructureTest {

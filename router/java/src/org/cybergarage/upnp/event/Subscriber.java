@@ -8,7 +8,7 @@ package org.cybergarage.upnp.event;
 import java.net.*;
 
 /**
- * Represents a UPnP event subscriber.
+ * <p>Represents a UPnP event subscriber.
  *
  * <p>This class encapsulates information about a control point that has subscribed to receive event
  * notifications from a UPnP service. It manages the subscription lifecycle including timeout,
@@ -36,7 +36,7 @@ public class Subscriber {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a subscription that is renewed as of now.
+     * <p>Creates a subscription that is renewed as of now.
      */
     public Subscriber() {
         renew();
@@ -49,7 +49,7 @@ public class Subscriber {
     private String SID = null;
 
     /**
-     * Returns the subscription ID.
+     * <p>Returns the subscription ID.
      *
      * @return the subscription ID assigned by the service, null until one is set
      */
@@ -58,7 +58,7 @@ public class Subscriber {
     }
 
     /**
-     * Records the subscription ID.
+     * <p>Records the subscription ID.
      *
      * @param sid the subscription ID the service issued
      */
@@ -73,7 +73,7 @@ public class Subscriber {
     private String ifAddr = "";
 
     /**
-     * Records the local interface address notifications go out from.
+     * <p>Records the local interface address notifications go out from.
      *
      * @param addr the local interface address notifications are sent from
      */
@@ -82,7 +82,7 @@ public class Subscriber {
     }
 
     /**
-     * Returns the local interface address.
+     * <p>Returns the local interface address.
      *
      * @return the local interface address, empty until one is set
      */
@@ -97,7 +97,7 @@ public class Subscriber {
     private String deliveryURL = "";
 
     /**
-     * Returns the callback URL notifications are POSTed to.
+     * <p>Returns the callback URL notifications are POSTed to.
      *
      * @return the callback URL notifications are POSTed to, empty until one is set
      */
@@ -106,7 +106,7 @@ public class Subscriber {
     }
 
     /**
-     * Records the callback URL and caches its host, path and port.
+     * <p>Records the callback URL and caches its host, path and port.
      *
      * @param deliveryURL the callback URL to POST to, also split into the cached host, path and
               port; an unparsable URL leaves those at their defaults
@@ -123,15 +123,15 @@ public class Subscriber {
         }
     }
 
-    /** Host notifications are sent to. */
+    /** <p>Host notifications are sent to. */
     private String deliveryHost = "";
-    /** Path notifications are sent to. */
+    /** <p>Path notifications are sent to. */
     private String deliveryPath = "";
-    /** Port notifications are sent to. */
+    /** <p>Port notifications are sent to. */
     private int deliveryPort = 0;
 
     /**
-     * Returns the host parsed from the delivery URL.
+     * <p>Returns the host parsed from the delivery URL.
      *
      * @return the host parsed out of the delivery URL, empty until one is set
      */
@@ -140,7 +140,7 @@ public class Subscriber {
     }
 
     /**
-     * Returns the path parsed from the delivery URL.
+     * <p>Returns the path parsed from the delivery URL.
      *
      * @return the path parsed out of the delivery URL, empty until one is set
      */
@@ -149,7 +149,7 @@ public class Subscriber {
     }
 
     /**
-     * Returns the port parsed from the delivery URL.
+     * <p>Returns the port parsed from the delivery URL.
      *
      * @return the port parsed out of the delivery URL, 0 until one is set
      */
@@ -164,7 +164,7 @@ public class Subscriber {
     private long timeOut = 0;
 
     /**
-     * Returns the subscription duration.
+     * <p>Returns the subscription duration.
      *
      * @return the subscription duration in seconds, or {@link Subscription#INFINITE_VALUE} for none
      */
@@ -173,7 +173,7 @@ public class Subscriber {
     }
 
     /**
-     * Records how long the subscription lasts.
+     * <p>Records how long the subscription lasts.
      *
      * @param value the duration in seconds from now, or INFINITE_VALUE for no expiry
      */
@@ -182,7 +182,7 @@ public class Subscriber {
     }
 
     /**
-     * Returns whether the subscription duration has run out.
+     * <p>Returns whether the subscription duration has run out.
      *
      * @return true once the timeout has elapsed, false if it is infinite or still unexpired
      */
@@ -204,7 +204,7 @@ public class Subscriber {
     private long subscriptionTime = 0;
 
     /**
-     * Returns when the subscription was last renewed.
+     * <p>Returns when the subscription was last renewed.
      *
      * @return when the subscription was last renewed, in milliseconds since the epoch
      */
@@ -213,7 +213,7 @@ public class Subscriber {
     }
 
     /**
-     * Records when the subscription started.
+     * <p>Records when the subscription started.
      *
      * @param time when the subscription starts, in milliseconds since the epoch
      */
@@ -228,7 +228,7 @@ public class Subscriber {
     private long notifyCount = 0;
 
     /**
-     * Returns the notification count since the last renewal.
+     * <p>Returns the notification count since the last renewal.
      *
      * @return the notification count since the last renewal, which wraps to 1 rather than overflow
      */
@@ -237,7 +237,7 @@ public class Subscriber {
     }
 
     /**
-     * Records the notification count.
+     * <p>Records the notification count.
      *
      * @param cnt the notification count to record, as zeroed again by {@link #renew()}
      */
@@ -246,7 +246,7 @@ public class Subscriber {
     }
 
     /**
-     * Increments the notification count, wrapping back to 1 at the maximum.
+     * <p>Increments the notification count, wrapping back to 1 at the maximum.
      */
     public void incrementNotifyCount() {
         if (notifyCount == Long.MAX_VALUE) {
@@ -261,7 +261,7 @@ public class Subscriber {
     ////////////////////////////////////////////////
 
     /**
-     * Restarts the subscription clock and zeroes the notification count.
+     * <p>Restarts the subscription clock and zeroes the notification count.
      */
     public void renew() {
         setSubscriptionTime(System.currentTimeMillis());

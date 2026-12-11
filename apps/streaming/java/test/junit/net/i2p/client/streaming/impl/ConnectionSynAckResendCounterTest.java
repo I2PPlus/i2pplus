@@ -19,7 +19,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 /**
- * Concurrency pin for the SYN-ACK re-send counter held on a hosted connection.
+ * <p>Concurrency pin for the SYN-ACK re-send counter held on a hosted connection.
  *
  * <p>That count is the cap, not a statistic: {@link Connection#shouldResendSynAck(long)}
  * and {@link Connection#handshakeAbandoned(long)} compare it against
@@ -38,39 +38,39 @@ public class ConnectionSynAckResendCounterTest {
     private static final int BUMPS = 2000;
     private static final long TIMEOUT_MS = 30000;
 
-    /** Injects the mocks the connection constructor takes. */
+    /** <p>Injects the mocks the connection constructor takes. */
     @Rule public MockitoRule rule = MockitoJUnit.rule();
 
-    /** Stands in for the manager that owns the connection. */
+    /** <p>Stands in for the manager that owns the connection. */
     @Mock private ConnectionManager manager;
-    /** Stands in for the session the connection belongs to. */
+    /** <p>Stands in for the session the connection belongs to. */
     @Mock private I2PSession session;
-    /** Stands in for the peer chooser, unused by these cases. */
+    /** <p>Stands in for the peer chooser, unused by these cases. */
     @Mock private SchedulerChooser chooser;
-    /** Stands in for the timer, so no case arms a real one. */
+    /** <p>Stands in for the timer, so no case arms a real one. */
     @Mock private SimpleTimer2 timer;
-    /** Stands in for the outbound packet queue. */
+    /** <p>Stands in for the outbound packet queue. */
     @Mock private PacketQueue queue;
-    /** Stands in for the packet handler, unused by these cases. */
+    /** <p>Stands in for the packet handler, unused by these cases. */
     @Mock private ConnectionPacketHandler handler;
-    /** Supplies the window and message sizes the streams are built with. */
+    /** <p>Supplies the window and message sizes the streams are built with. */
     @Mock private ConnectionOptions opts;
 
-    /** The hosted connection whose re-send budget the cases hammer. */
+    /** <p>The hosted connection whose re-send budget the cases hammer. */
     private Connection con;
 
-    /** Builds one connection per case. */
+    /** <p>Builds one connection per case. */
     @Before
     public void setUp() {
         con = new Connection(I2PAppContext.getGlobalContext(), manager, session, chooser,
                              timer, queue, handler, opts, true);
     }
 
-    /** Runs the contention cases; the connection they hammer is built per case. */
+    /** <p>Runs the contention cases; the connection they hammer is built per case. */
     public ConnectionSynAckResendCounterTest() {}
 
     /**
-     * Every concurrent re-send is counted, so the cap the reaper enforces is the
+     * <p>Every concurrent re-send is counted, so the cap the reaper enforces is the
      * number of SYN-ACKs actually sent.
      *
      * @throws Exception if a worker never finishes
@@ -101,7 +101,7 @@ public class ConnectionSynAckResendCounterTest {
     }
 
     /**
-     * One thread's re-sends are all visible to the decision that reads the cap.
+     * <p>One thread's re-sends are all visible to the decision that reads the cap.
      */
     @Test
     public void testResendsAreCountedOnOneThread() {

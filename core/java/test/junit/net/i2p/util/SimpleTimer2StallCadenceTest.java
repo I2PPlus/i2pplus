@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the timer watchdog's self-calibrating stall threshold.
+ * <p>Tests for the timer watchdog's self-calibrating stall threshold.
  *
  * <p>Two defects are covered here.
  *
@@ -54,7 +54,7 @@ public class SimpleTimer2StallCadenceTest {
                      decide(50L, 50L, THRESHOLD - 1, false, 10L));
     }
 
-    /** A timer with a dense history: three minutes of quiet is far past anything it has done. */
+    /** <p>A timer with a dense history: three minutes of quiet is far past anything it has done. */
     @Test
     public void denseTimerIsReportedAfterTheFlatThreshold() {
         assertEquals(SimpleTimer2.WatchdogDecision.REPORT,
@@ -62,7 +62,7 @@ public class SimpleTimer2StallCadenceTest {
     }
 
     /**
-     * The false positive that motivated the first fix: a low-frequency timer that has
+     * <p>The false positive that motivated the first fix: a low-frequency timer that has
      * simply not run yet is not wedged.
      */
     @Test
@@ -84,7 +84,7 @@ public class SimpleTimer2StallCadenceTest {
     }
 
     /**
-     * The false positive that the mean-interval fix could not solve: a bursty timer
+     * <p>The false positive that the mean-interval fix could not solve: a bursty timer
      * whose mean is far shorter than the real gaps between its bursts. Reporting it
      * would be exactly the noise this threshold exists to remove.
      */
@@ -104,7 +104,7 @@ public class SimpleTimer2StallCadenceTest {
     }
 
     /**
-     * A timer that is quiet for longer than twice anything it has recovered from is
+     * <p>A timer that is quiet for longer than twice anything it has recovered from is
      * genuinely wedged, even though its completion count is large and healthy-looking.
      */
     @Test
@@ -120,7 +120,7 @@ public class SimpleTimer2StallCadenceTest {
     }
 
     /**
-     * With no learned history there is nothing to compare against, and a quiet timer
+     * <p>With no learned history there is nothing to compare against, and a quiet timer
      * cannot be told apart from an idle one. Reporting here is what produced the
      * original noise, so silence is the only safe answer.
      */
@@ -137,7 +137,7 @@ public class SimpleTimer2StallCadenceTest {
     }
 
     /**
-     * Jitter either side of exactly twice the longest gap must not flip the decision,
+     * <p>Jitter either side of exactly twice the longest gap must not flip the decision,
      * or a busy timer would report and clear repeatedly on the same lull.
      */
     @Test

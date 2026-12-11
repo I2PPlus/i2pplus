@@ -17,7 +17,7 @@ import net.i2p.util.I2PAppThread;
 import net.i2p.util.ThreadNames;
 
 /**
- * SOCKS tunnel specialized for IRC traffic with I2P filtering and security.
+ * <p>SOCKS tunnel specialized for IRC traffic with I2P filtering and security.
  * <p>
  * This class extends I2PSOCKSTunnel to provide IRC-specific filtering
  * through I2PTunnelIRCClient filters, combining the flexibility of SOCKS
@@ -33,11 +33,11 @@ import net.i2p.util.ThreadNames;
  */
 public class I2PSOCKSIRCTunnel extends I2PSOCKSTunnel {
 
-    /** Hands out the client number for each new connection. */
+    /** <p>Hands out the client number for each new connection. */
     private static final AtomicInteger __clientId = new AtomicInteger();
 
     /**
-     * Construct a SOCKS IRC tunnel.
+     * <p>Construct a SOCKS IRC tunnel.
      *
      * @param localPort the local port to listen on
      * @param l the logging instance
@@ -52,7 +52,7 @@ public class I2PSOCKSIRCTunnel extends I2PSOCKSTunnel {
     }
 
     /**
-     * Same as in {@link I2PSOCKSTunnel}, but run the filters from I2PTunnelIRCClient
+     * <p>Same as in {@link I2PSOCKSTunnel}, but run the filters from I2PTunnelIRCClient
      * instead of I2PTunnelRunner.
      */
     @Override

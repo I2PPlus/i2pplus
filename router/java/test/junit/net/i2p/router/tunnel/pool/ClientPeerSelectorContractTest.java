@@ -21,7 +21,7 @@ import net.i2p.router.TunnelManagerFacade;
 import net.i2p.util.LogManager;
 
 /**
- * Contract tests for ClientPeerSelector list-returning helpers.
+ * <p>Contract tests for ClientPeerSelector list-returning helpers.
  * selectPeers() and its helper chain never return null: an empty list
  * is used instead, so callers may rely on a non-null List.
  */

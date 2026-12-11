@@ -6,15 +6,15 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.networkdb.kademlia.SegmentedNetworkDatabaseFacade;
 
 /**
- * Dummy network database segmentor for testing.
+ * <p>Dummy network database segmentor for testing.
  * @since 0.9.61
  */
 public class DummyNetworkDatabaseSegmentor extends SegmentedNetworkDatabaseFacade {
-    /** The full network database this one stands in for. */
+    /** <p>The full network database this one stands in for. */
     private final NetworkDatabaseFacade _fndb;
 
     /**
-     * Create a segmentor backed by a dummy network database facade.
+     * <p>Create a segmentor backed by a dummy network database facade.
      *
      * @param ctx router context handed to the dummy facade it wraps
      */

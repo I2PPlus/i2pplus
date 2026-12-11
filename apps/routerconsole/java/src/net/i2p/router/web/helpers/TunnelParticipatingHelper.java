@@ -7,17 +7,17 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Log;
 
 /**
- * Helper for participating tunnels page rendering and form processing.
+ * <p>Helper for participating tunnels page rendering and form processing.
  * @since 0.9.33
  */
 public class TunnelParticipatingHelper extends HelperBase {
     /**
-     * Does nothing itself; the superclass constructor sets the helper up.
+     * <p>Does nothing itself; the superclass constructor sets the helper up.
      */
     public TunnelParticipatingHelper() { /* nop */ }
 
     /**
-     * Render the list of tunnels this router is participating in.
+     * <p>Render the list of tunnels this router is participating in.
      *
      * @return the tunnels participating
      */
@@ -39,7 +39,7 @@ public class TunnelParticipatingHelper extends HelperBase {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode of the
+     * <p>Render a single named element for the contentonly fragment mode of the
      * most-recent participating tunnels page.
      *
      * @param id the element id

@@ -14,7 +14,7 @@ import org.cybergarage.upnp.device.*;
 import org.cybergarage.util.*;
 
 /**
- * Socket for sending SSDP search requests and receiving responses.
+ * <p>Socket for sending SSDP search requests and receiving responses.
  *
  * <p>This class extends HTTPMUSocket and implements Runnable to provide asynchronous handling of
  * SSDP search operations. It manages both sending M-SEARCH requests and receiving device responses.
@@ -36,11 +36,11 @@ import org.cybergarage.util.*;
  * @since 1.0
  */
 public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
-    /** True when this socket binds an IPv6 address. */
+    /** <p>True when this socket binds an IPv6 address. */
     private boolean useIPv6Address;
 
     /**
-     * Binds the search socket for SSDP multicast traffic.
+     * <p>Binds the search socket for SSDP multicast traffic.
      *
      * @param bindAddr The address to bind the service
      * @param port The port used for accepting message
@@ -54,7 +54,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Binds the search socket to an IPv4 or IPv6 local address.
+     * <p>Binds the search socket to an IPv4 or IPv6 local address.
      *
      * @param bindAddr the binding address for sending multicast packet
      * @throws IOException if the socket cannot be bound to bindAddr
@@ -71,7 +71,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Opens the socket joined to the IPv4 SSDP multicast group.
+     * <p>Opens the socket joined to the IPv4 SSDP multicast group.
      *
      * @param bindAddr the IPv4 local address to send multicast packets from
      * @return true if and only if it open the socket
@@ -82,7 +82,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Opens the socket joined to the IPv6 SSDP multicast group.
+     * <p>Opens the socket joined to the IPv6 SSDP multicast group.
      *
      * @param bindAddr the IPv6 local address to send multicast packets from
      * @return true if and only if it open the socket
@@ -93,7 +93,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Opens the socket on the given local address and multicast group.
+     * <p>Opens the socket on the given local address and multicast group.
      *
      * @param bind the local address or hostname to send multicast packets from
      * @param multicast the destination multicast address, which must be of the same IP version as bind
@@ -112,7 +112,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Opens the socket, picking the IP version from the bind hostname.
+     * <p>Opens the socket, picking the IP version from the bind hostname.
      *
      * @param bindAddr the hostname of the interface to use for sending multicast packet
      * @return true if and only if it open the socket
@@ -128,11 +128,11 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
         return open(addr, SSDP.PORT, bindAddr);
     }
 
-    /** Listeners notified of each device search. */
+    /** <p>Listeners notified of each device search. */
     private ListenerList deviceSearchListenerList = new ListenerList();
 
     /**
-     * Registers a listener for incoming device searches.
+     * <p>Registers a listener for incoming device searches.
      *
      * @param listener the listener notified for every received search request
      */
@@ -141,7 +141,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Unregisters a previously added search listener.
+     * <p>Unregisters a previously added search listener.
      *
      * @param listener the listener to stop notifying
      */
@@ -150,7 +150,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Hands a received search request to every registered listener.
+     * <p>Hands a received search request to every registered listener.
      *
      * @param ssdpPacket the received search request to hand to every registered listener
      */
@@ -162,11 +162,11 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
         }
     }
 
-    /** The thread listening for searches. */
+    /** <p>The thread listening for searches. */
     private Thread deviceSearchThread = null;
 
     /**
-     * Receives and dispatches search packets until the thread is replaced.
+     * <p>Receives and dispatches search packets until the thread is replaced.
      */
     public void run() {
         Thread thisThread = Thread.currentThread();
@@ -189,7 +189,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Launches the receive thread under a name naming the multicast group.
+     * <p>Launches the receive thread under a name naming the multicast group.
      */
     public void start() {
         StringBuffer name = new StringBuffer("Cyber.SSDPSearchSocket/");
@@ -208,7 +208,7 @@ public class SSDPSearchSocket extends HTTPMUSocket implements Runnable {
     }
 
     /**
-     * Closes the socket and unhooks the receive thread.
+     * <p>Closes the socket and unhooks the receive thread.
      */
     public void stop() {
         close();

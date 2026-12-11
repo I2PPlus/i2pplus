@@ -16,7 +16,7 @@ import java.util.zip.ZipOutputStream;
 import org.junit.Test;
 
 /**
- * Tests the name written inside a downloaded attachment's ZIP archive.
+ * <p>Tests the name written inside a downloaded attachment's ZIP archive.
  *
  * <p>The defect: the HTTP header was given the sanitized attachment name while the
  * entry inside the archive was given the raw one straight out of the message's
@@ -29,14 +29,14 @@ import org.junit.Test;
 public class WebMailZipEntryNameTest {
 
     /**
-     * A fixture group for the archive entry name; it holds no state.
+     * <p>A fixture group for the archive entry name; it holds no state.
      *
      * @since 0.9.72+
      */
     public WebMailZipEntryNameTest() {}
 
     /**
-     * The regression: a header filename that names a path is written as one path
+     * <p>The regression: a header filename that names a path is written as one path
      * segment, whatever shape the path takes.
      */
     @Test
@@ -52,7 +52,7 @@ public class WebMailZipEntryNameTest {
     }
 
     /**
-     * The degenerate names a message can carry - an empty filename, or one that is
+     * <p>The degenerate names a message can carry - an empty filename, or one that is
      * only dots - become a placeholder, because an entry named nothing or named
      * ".." is something an extractor cannot write.
      */
@@ -65,7 +65,7 @@ public class WebMailZipEntryNameTest {
     }
 
     /**
-     * An ordinary name is kept as the sanitizer keeps it - a space joins the
+     * <p>An ordinary name is kept as the sanitizer keeps it - a space joins the
      * characters a filesystem or a header cannot hold - and a non-ASCII one
      * flattens exactly as the header name beside it does, so the two agree.
      */
@@ -77,7 +77,7 @@ public class WebMailZipEntryNameTest {
     }
 
     /**
-     * The name goes into a real archive and comes back out of it unchanged, with
+     * <p>The name goes into a real archive and comes back out of it unchanged, with
      * the payload intact, so the guard is not simply making the archive unwritable.
      *
      * @throws IOException if the archive cannot be written or read back

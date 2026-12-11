@@ -46,6 +46,7 @@ import net.i2p.router.message.CloveSet;
 import net.i2p.util.Log;
 
 /**
+ * <p>
  * ECIES+AEAD encryption engine providing New Session, New Session Reply, and Existing Session message handling
  * <p>
  * No, this does not extend ElGamalAESEngine or AEADEngine or CryptixAEADEngine.
@@ -53,93 +54,93 @@ import net.i2p.util.Log;
  * @since 0.9.44
  */
 public final class ECIESAEADEngine {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for ratchet decryption. */
+    /** <p>Logger for ratchet decryption. */
     private final Log _log;
-    /** Engine for the legacy muxed encryption types. */
+    /** <p>Engine for the legacy muxed encryption types. */
     private final MuxedEngine _muxedEngine;
-    /** Engine for the post-quantum muxed types. */
+    /** <p>Engine for the post-quantum muxed types. */
     private final MuxedPQEngine _muxedPQEngine;
-    /** Key derivation function for the ratchet. */
+    /** <p>Key derivation function for the ratchet. */
     private final HKDF _hkdf;
-    /** Key factory for the X25519 ratchet. */
+    /** <p>Key factory for the X25519 ratchet. */
     private final Elg2KeyFactory _edhThread;
-    /** Key factory for ML-KEM 768, started on demand. */
+    /** <p>Key factory for ML-KEM 768, started on demand. */
     private MLKEMKeyFactory _mlkem768Thread;
-    /** True while the engine is running. */
+    /** <p>True while the engine is running. */
     private volatile boolean _isRunning;
 
-    /** Shared empty array for zero-length values. */
+    /** <p>Shared empty array for zero-length values. */
     private static final byte[] ZEROLEN = new byte[0];
-    /** Length of a short ratchet tag, in bytes. */
+    /** <p>Length of a short ratchet tag, in bytes. */
     private static final int TAGLEN = 8;
-    /** Length of a truncated MAC, in bytes. */
+    /** <p>Length of a truncated MAC, in bytes. */
     private static final int MACLEN = 16;
-    /** Length of an X25519 key, in bytes. */
+    /** <p>Length of an X25519 key, in bytes. */
     private static final int KEYLEN = 32;
-    /** Length of a block header, in bytes. */
+    /** <p>Length of a block header, in bytes. */
     private static final int BHLEN = RatchetPayload.BLOCK_HEADER_SIZE;  // 3
-    /** Size of a datetime block, in bytes. */
+    /** <p>Size of a datetime block, in bytes. */
     private static final int DATETIME_SIZE = BHLEN + 4; // 7
-    /** Overhead of a NS-encrypted payload, in bytes. */
+    /** <p>Overhead of a NS-encrypted payload, in bytes. */
     private static final int NS_OVERHEAD = KEYLEN + KEYLEN + MACLEN + MACLEN; // 96
-    /** Overhead of an NS-N encrypted payload, in bytes. */
+    /** <p>Overhead of an NS-N encrypted payload, in bytes. */
     private static final int NS_N_OVERHEAD = KEYLEN + MACLEN; // 48
-    /** Overhead of an NSR-encrypted payload, in bytes. */
+    /** <p>Overhead of an NSR-encrypted payload, in bytes. */
     private static final int NSR_OVERHEAD = TAGLEN + KEYLEN + MACLEN + MACLEN; // 72
-    /** Overhead of an ES-encrypted payload, in bytes. */
+    /** <p>Overhead of an ES-encrypted payload, in bytes. */
     private static final int ES_OVERHEAD = TAGLEN + MACLEN; // 24
-    /** Minimum new-session message size in bytes (103). */
+    /** <p>Minimum new-session message size in bytes (103). */
     static final int MIN_NS_SIZE = NS_OVERHEAD + DATETIME_SIZE; // 103
-    /** Smallest valid NS-N encrypted payload, in bytes. */
+    /** <p>Smallest valid NS-N encrypted payload, in bytes. */
     private static final int MIN_NS_N_SIZE = NS_N_OVERHEAD + DATETIME_SIZE; // 55
-    /** Smallest valid NSR-encrypted payload, in bytes. */
+    /** <p>Smallest valid NSR-encrypted payload, in bytes. */
     private static final int MIN_NSR_SIZE = NSR_OVERHEAD; // 72
-    /** Smallest valid ES-encrypted payload, in bytes. */
+    /** <p>Smallest valid ES-encrypted payload, in bytes. */
     private static final int MIN_ES_SIZE = ES_OVERHEAD; // 24
-    /** Smallest payload any encryption type accepts. */
+    /** <p>Smallest payload any encryption type accepts. */
     private static final int MIN_ENCRYPTED_SIZE = MIN_ES_SIZE;
-    /** All-zero public key for comparisons. */
+    /** <p>All-zero public key for comparisons. */
     private static final byte[] NULLPK = new byte[KEYLEN];
-    /** Maximum padding added to an encrypted payload. */
+    /** <p>Maximum padding added to an encrypted payload. */
     private static final int MAXPAD = 16;
-    /** Maximum age of a New Session request in ms. */
+    /** <p>Maximum age of a New Session request in ms. */
     static final long MAX_NS_AGE = 5*60*1000L;
-    /** An NS datetime may be up to 2 minutes in the future. */
+    /** <p>An NS datetime may be up to 2 minutes in the future. */
     private static final long MAX_NS_FUTURE = 2*60*1000L;
-    /** Debug flag to send an ACKREQ in every ES. */
+    /** <p>Debug flag to send an ACKREQ in every ES. */
     private static final boolean ACKREQ_IN_ES = false;
-    /** Empty clove array for failed ElGamal decryptions. */
+    /** <p>Empty clove array for failed ElGamal decryptions. */
     private static final GarlicClove[] NO_GARLIC = new GarlicClove[] {};
-    /** Empty clove set returned on failure. */
+    /** <p>Empty clove set returned on failure. */
     private static final CloveSet NO_CLOVES = new CloveSet(NO_GARLIC, Certificate.NULL_CERT, 0, 0);
 
-    /** HKDF info string for the attach payload key. */
+    /** <p>HKDF info string for the attach payload key. */
     private static final String INFO_6 = "AttachPayloadKDF";
 
-    /** Rate stat period for the decryption statistics. */
+    /** <p>Rate stat period for the decryption statistics. */
     private static final long[] RATES = new long[] { 60*1000L };
 
-    /** Next session overhead for the ML-KEM types: 112 bytes. */
+    /** <p>Next session overhead for the ML-KEM types: 112 bytes. */
     private static final int NS_MLKEM_OVERHEAD = NS_OVERHEAD + MACLEN;
-    /** Minimum ML-KEM-512 new-session message size, 800 + 112 + 7 = 919 bytes. */
+    /** <p>Minimum ML-KEM-512 new-session message size, 800 + 112 + 7 = 919 bytes. */
     static final int MIN_NS_MLKEM512_SIZE =
         EncType.MLKEM512_X25519_INT.getPubkeyLen() + NS_MLKEM_OVERHEAD + DATETIME_SIZE;
-    /** Minimum ML-KEM-768 new-session message size, 1184 + 112 + 7 = 1303 bytes. */
+    /** <p>Minimum ML-KEM-768 new-session message size, 1184 + 112 + 7 = 1303 bytes. */
     static final int MIN_NS_MLKEM768_SIZE =
         EncType.MLKEM768_X25519_INT.getPubkeyLen() + NS_MLKEM_OVERHEAD + DATETIME_SIZE;
-    /** Minimum ML-KEM-1024 new-session message size, 1568 + 112 + 7 = 1687 bytes. */
+    /** <p>Minimum ML-KEM-1024 new-session message size, 1568 + 112 + 7 = 1687 bytes. */
     static final int MIN_NS_MLKEM1024_SIZE =
         EncType.MLKEM1024_X25519_INT.getPubkeyLen() + NS_MLKEM_OVERHEAD + DATETIME_SIZE;
-    /** Smallest next session request with ML-KEM-512: 856 bytes. */
+    /** <p>Smallest next session request with ML-KEM-512: 856 bytes. */
     private static final int MIN_NSR_MLKEM512_SIZE = EncType.MLKEM512_X25519_CT.getPubkeyLen() + MIN_NSR_SIZE + MACLEN;
-    /** Smallest next session request with ML-KEM-768: 1176 bytes. */
+    /** <p>Smallest next session request with ML-KEM-768: 1176 bytes. */
     private static final int MIN_NSR_MLKEM768_SIZE = EncType.MLKEM768_X25519_CT.getPubkeyLen() + MIN_NSR_SIZE + MACLEN;
-    /** Smallest next session request with ML-KEM-1024: 1656 bytes. */
+    /** <p>Smallest next session request with ML-KEM-1024: 1656 bytes. */
     private static final int MIN_NSR_MLKEM1024_SIZE = EncType.MLKEM1024_X25519_CT.getPubkeyLen() + MIN_NSR_SIZE + MACLEN;
     /**
-     * Caller MUST call {@link #startup()} to get threaded generation.
+     * <p>Caller MUST call {@link #startup()} to get threaded generation.
      * Will still work without, will just generate inline.
      * <p>
      * startup() is called from {@link RatchetSKM} constructor so it's deferred until we need it.
@@ -158,7 +159,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * May be called multiple times.
+     * <p>May be called multiple times.
      */
     public synchronized void startup() {
         if (!_isRunning) {
@@ -168,7 +169,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Cannot be restarted.
+     * <p>Cannot be restarted.
      */
     public synchronized void shutdown() {
         _isRunning = false;
@@ -181,7 +182,7 @@ public final class ECIESAEADEngine {
 
 
     /**
-     * Try to decrypt the message with one or both of the given private keys.
+     * <p>Try to decrypt the message with one or both of the given private keys.
      *
      * @param data the encrypted CloveSet to decrypt
      * @param elgKey must be ElG, non-null
@@ -196,7 +197,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Try to decrypt the message with one or both of the given private keys.
+     * <p>Try to decrypt the message with one or both of the given private keys.
      *
      * @param data the encrypted CloveSet to decrypt
      * @param ecKey must be EC, non-null
@@ -211,7 +212,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Decrypt the message using the given private key
+     * <p>Decrypt the message using the given private key
      * and using tags from the specified key manager.
      * This works according to the
      * ECIES+AEAD algorithm in the data structure spec.
@@ -253,7 +254,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Decrypts a received message into cloves.
+     * <p>Decrypts a received message into cloves.
      *
      * @param data the message bytes
      * @param targetPrivateKey the key to decrypt with
@@ -292,7 +293,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * NSR/ES only. For MuxedEngine use only.
+     * <p>NSR/ES only. For MuxedEngine use only.
      *
      * @param data the encrypted CloveSet to decrypt
      * @param targetPrivateKey private key matching the encryption type of the data
@@ -322,7 +323,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * NSR/ES only.
+     * <p>NSR/ES only.
      *
      * @param data the encrypted NewSessionReply or ExistingSession message
      * @param targetPrivateKey our private key matching the message's encryption type
@@ -353,7 +354,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * NSR/ES only.
+     * <p>NSR/ES only.
      *
      * @param tag the 8-byte session tag copied out of the start of data
      * @param st the session tag object built from those 8 bytes
@@ -407,7 +408,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Name the peer a NewSessionReply decryption was for. An undecrypted reply
+     * <p>Name the peer a NewSessionReply decryption was for. An undecrypted reply
      * proves nothing about its sender, so this is the static key of the session we
      * started, carried in from the tag set - the only identity available before the
      * payload opens. It is not a router hash, so it is deliberately not bracketed.
@@ -421,7 +422,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The one line for a NewSessionReply that will not decrypt, so a failed
+     * <p>The one line for a NewSessionReply that will not decrypt, so a failed
      * handshake is a single event: the reason, then the tag we issued and the peer
      * we asked. The caller used to add a second line claiming a MAC failure for
      * every null return, including the ones whose reason was something else.
@@ -437,7 +438,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The line for a NewSessionReply too short to attempt - a different finding
+     * <p>The line for a NewSessionReply too short to attempt - a different finding
      * from one that failed to decrypt, and the handshake state is still there to
      * be used, which the old wording got backwards by blaming a state that was gone.
      *
@@ -454,7 +455,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Minimum gap between NewSessionReply failure warnings for one peer and one
+     * <p>Minimum gap between NewSessionReply failure warnings for one peer and one
      * reason.
      * <p>
      * A peer that cannot finish a handshake answers every attempt with a reply
@@ -471,17 +472,17 @@ public final class ECIESAEADEngine {
     static final long NSR_WARN_INTERVAL_MS = 60 * 1000L;
 
     /**
-     * How long a peer's failure record is kept after its last row. A peer that
+     * <p>How long a peer's failure record is kept after its last row. A peer that
      * stops failing stops holding a record, so the map tracks current offenders
      * rather than every peer ever handshake-failed with.
      */
     static final long NSR_WARN_TTL_MS = 10 * 60 * 1000L;
 
-    /** Records held before the stale ones are pruned. @since 0.9.72+ */
+    /** <p>Records held before the stale ones are pruned. @since 0.9.72+ */
     static final int NSR_WARN_MAX_RECORDS = 64;
 
     /**
-     * Peer-and-reason key to {when the row was last written, rows counted since
+     * <p>Peer-and-reason key to {when the row was last written, rows counted since
      * then}. Its own monitor, not the engine's: the failure rate is tens a
      * minute, so the lock costs nothing and it keeps the read-modify-write of the
      * counter atomic, which an unguarded map would race on.
@@ -489,7 +490,7 @@ public final class ECIESAEADEngine {
     private static final Map<String, long[]> _nsrWarns = new HashMap<>(16);
 
     /**
-     * Whether a NewSessionReply failure of this reason for this peer is written
+     * <p>Whether a NewSessionReply failure of this reason for this peer is written
      * now, and what has been counted away since the last time it was.
      *
      * @param peerKey the peer's static-key fingerprint, as the row prints it,
@@ -522,7 +523,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Drops records that have not written a row for {@link #NSR_WARN_TTL_MS}, and
+     * <p>Drops records that have not written a row for {@link #NSR_WARN_TTL_MS}, and
      * clears the rest if the map is still over the cap, so a router that
      * handshakes with thousands of peers cannot grow it without bound. Call with
      * the map's monitor held.
@@ -536,7 +537,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * How many peer failure records the limiter is holding.
+     * <p>How many peer failure records the limiter is holding.
      *
      * @return the number of records, for the tests that pin the cap and the pruning
      * @since 0.9.72+
@@ -546,7 +547,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The suppression suffix for one NewSessionReply failure row, keyed on the
+     * <p>The suppression suffix for one NewSessionReply failure row, keyed on the
      * peer the reply came from and the reason it failed.
      *
      * @param reason the failure, as it appears after the arrow
@@ -559,7 +560,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * NS only. For MuxedEngine use only.
+     * <p>NS only. For MuxedEngine use only.
      *
      * @param data the encrypted CloveSet to decrypt
      * @param targetPrivateKey private key matching the encryption type of the data
@@ -588,7 +589,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * NS only.
+     * <p>NS only.
      *
      * @param data the encrypted NewSession or NewSession/LeaseSet message
      * @param targetPrivateKey our private key matching the message's encryption type
@@ -625,7 +626,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The line for a payload big enough to be a NewSession that still would not
+     * <p>The line for a payload big enough to be a NewSession that still would not
      * decrypt.
      * <p>
      * It ran at info - 1,397 records in ten minutes on a router with a muxed
@@ -652,7 +653,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The line for a payload too short to be a NewSession at all - the message is
+     * <p>The line for a payload too short to be a NewSession at all - the message is
      * not one we can even attempt to decrypt.
      *
      * @param type the encryption type of our private key
@@ -668,7 +669,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Verify the encryption type is supported by this engine.
+     * <p>Verify the encryption type is supported by this engine.
      *
      * @param type the encryption type this engine must be able to handle
      * @throws IllegalArgumentException if type is not one this engine handles
@@ -687,7 +688,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The Noise handshake pattern for the given encryption type.
+     * <p>The Noise handshake pattern for the given encryption type.
      *
      * @param type the encryption type to select a handshake pattern for
      * @return IK for X25519, or IKHFS_n for the matching ML-KEM hybrid type
@@ -710,7 +711,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The hybrid key factory for the given encryption type, or null if not a hybrid type.
+     * <p>The hybrid key factory for the given encryption type, or null if not a hybrid type.
      *
      * @param type the hybrid encryption type to get a key factory for
      * @return the hybrid key factory
@@ -739,7 +740,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The minimum New Session message size for the given encryption type.
+     * <p>The minimum New Session message size for the given encryption type.
      *
      * @param type the encryption type whose New Session minimum is wanted
      * @return the minimum new-session message size in bytes for this type
@@ -762,7 +763,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The minimum New Session Reply message size for the given encryption type.
+     * <p>The minimum New Session Reply message size for the given encryption type.
      *
      * @param type the encryption type whose reply minimum is wanted
      * @return the minimum new-session-reply message size in bytes for this type
@@ -785,7 +786,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * The lease set key types that go with the given encryption type.
+     * <p>The lease set key types that go with the given encryption type.
      *
      * @param type the encryption type to map to a lease set key set
      * @return the {@link LeaseSetKeys} set for that type, one of SET_EC, SET_PQ1,
@@ -809,7 +810,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 1: New Session Message
+     * <p>Scenario 1: New Session Message
      * <p>
      * Begin with 80 bytes, ECIES encrypted, containing:
      * <pre>
@@ -995,7 +996,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 1A: New Session Message Anonymous.
+     * <p>Scenario 1A: New Session Message Anonymous.
      * <pre>
      * - 32 byte ephemeral key (NOT Elligator2)
      * - payload (7 bytes minimum for DateTime block)
@@ -1112,7 +1113,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 2: New Session Reply Message
+     * <p>Scenario 2: New Session Reply Message
      * <p>
      * Begin with 56 bytes, containing:
      * <pre>
@@ -1296,7 +1297,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 3: Existing Session Message.
+     * <p>Scenario 3: Existing Session Message.
      * <pre>
      * - 8 byte SessionTag
      * - payload
@@ -1369,11 +1370,11 @@ public final class ECIESAEADEngine {
         return new CloveSet(pc.cloveSet.toArray(arr), Certificate.NULL_CERT, 0, pc.datetime);
     }
 
-    /** Per-thread ChaCha-Poly cipher state, reused to avoid per-decrypt allocation. */
+    /** <p>Per-thread ChaCha-Poly cipher state, reused to avoid per-decrypt allocation. */
     private static final ThreadLocal<ChaChaPolyCipherState> _chachaLocal = ThreadLocal.withInitial(ChaChaPolyCipherState::new);
 
     /**
-     * With optional AD. Decrypts IN PLACE. Decrypted data will be at
+     * <p>With optional AD. Decrypts IN PLACE. Decrypted data will be at
      * encrypted[offset:offset + len - 16].
      *
      * @param ad optional associated data, may be null
@@ -1418,7 +1419,7 @@ public final class ECIESAEADEngine {
 
 
     /**
-     * Encrypt the data to the target using the given key and deliver the specified tags
+     * <p>Encrypt the data to the target using the given key and deliver the specified tags
      * No new session key
      * This is the one called from GarlicMessageBuilder and is the primary entry point.
      *
@@ -1446,7 +1447,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Encrypt the cloves to the target, selecting New Session, New Session Reply, or Existing
+     * <p>Encrypt the cloves to the target, selecting New Session, New Session Reply, or Existing
      * Session encryption as appropriate.
      *
      * @param cloves the cloves to encrypt and send
@@ -1515,7 +1516,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 1: New Session Message
+     * <p>Scenario 1: New Session Message
      * <p>
      * Begin with 80 bytes, ECIES encrypted, containing:
      * <pre>
@@ -1602,7 +1603,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 1A: New Session Message from an anonymous source.
+     * <p>Scenario 1A: New Session Message from an anonymous source.
      * <pre>
      * - 32 byte ephemeral key (NOT Elligator2)
      * - payload
@@ -1645,7 +1646,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 2: New Session Reply Message
+     * <p>Scenario 2: New Session Reply Message
      * <p>
      * Begin with 56 bytes, containing:
      * <pre>
@@ -1736,7 +1737,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Scenario 3: Existing Session Message.
+     * <p>Scenario 3: Existing Session Message.
      * <pre>
      * - 8 byte SessionTag
      * - payload
@@ -1769,7 +1770,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Create an Existing Session Message to an anonymous target
+     * <p>Create an Existing Session Message to an anonymous target
      * using the given session key and tag, for netdb DSM/DSRM replies.
      * Called from MessageWrapper.
      * <p>
@@ -1800,7 +1801,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Encrypt the data to the target using the given key from an anonymous source,
+     * <p>Encrypt the data to the target using the given key from an anonymous source,
      * for netdb lookups.
      * Called from MessageWrapper.
      *
@@ -1814,7 +1815,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Encrypt the data with the given key and nonce.
+     * <p>Encrypt the data with the given key and nonce.
      *
      * @param ad may be null
      * @param data the payload to encrypt
@@ -1842,7 +1843,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Compute the Curve25519 Diffie-Hellman shared secret for the given key pair.
+     * <p>Compute the Curve25519 Diffie-Hellman shared secret for the given key pair.
      *
      * @param privkey local ECIES_X25519 private key
      * @param pubkey remote ECIES_X25519 public key
@@ -1859,28 +1860,28 @@ public final class ECIESAEADEngine {
     /////////////////////////////////////////////////////////
 
     private class PLCallback implements RatchetPayload.PayloadCallback {
-        /** Non-null, may be empty. */
+        /** <p>Non-null, may be empty. */
         public final List<GarlicClove> cloveSet = new ArrayList<>(3);
-        /** The session key manager for the sender. */
+        /** <p>The session key manager for the sender. */
         private final RatchetSKM skm;
-        /** The sender's ratchet public key. */
+        /** <p>The sender's ratchet public key. */
         private final PublicKey remote;
-        /** The datetime value. */
+        /** <p>The datetime value. */
         public long datetime;
-        /** Null or non-empty. */
+        /** <p>Null or non-empty. */
         public List<NextSessionKey> nextKeys;
-        /** Whether an ack was requested. */
+        /** <p>Whether an ack was requested. */
         public boolean ackRequested;
 
         /**
-         * NS/NSR.
+         * <p>NS/NSR.
          */
         public PLCallback() {
             this(null, null);
         }
 
         /**
-         * Callback for an ES payload, which unlike NS/NSR may carry an ACK to hand
+         * <p>Callback for an ES payload, which unlike NS/NSR may carry an ACK to hand
          * back to the ratchet session key manager.
          *
          * @param keyManager only for ES, otherwise null
@@ -1891,7 +1892,7 @@ public final class ECIESAEADEngine {
             skm = keyManager;
             remote = remoteKey;
         }
-        /** Process a datetime field from the payload. */
+        /** <p>Process a datetime field from the payload. */
 
         public void gotDateTime(long time) throws DataFormatException {
             if (_log.shouldDebug())
@@ -1906,7 +1907,7 @@ public final class ECIESAEADEngine {
             }
         }
         /**
-         * Process an options field from the payload.
+         * <p>Process an options field from the payload.
          * <p>Intentionally a log-only no-op. This router never emits an OPTIONS
          * block (no option bytes are negotiated in {@code createPayload()}) and no
          * local state transition, tag, session key, or acknowledgement behavior is
@@ -1921,14 +1922,14 @@ public final class ECIESAEADEngine {
             if (_log.shouldDebug())
                 _log.debug("Received OPTIONS block (" + options.length + " bytes)");
         }
-        /** Process a garlic clove field from the payload. */
+        /** <p>Process a garlic clove field from the payload. */
 
         public void gotGarlic(GarlicClove clove) {
             if (_log.shouldDebug())
                 _log.debug("Received GARLIC block: " + clove);
             cloveSet.add(clove);
         }
-        /** Process a next key field from the payload. */
+        /** <p>Process a next key field from the payload. */
 
         public void gotNextKey(NextSessionKey next) {
             if (_log.shouldDebug())
@@ -1939,7 +1940,7 @@ public final class ECIESAEADEngine {
                 nextKeys = new ArrayList<>(2);
             nextKeys.add(next);
         }
-        /** Process an ack field from the payload. */
+        /** <p>Process an ack field from the payload. */
 
         public void gotAck(int id, int n) {
             if (_log.shouldDebug())
@@ -1949,7 +1950,7 @@ public final class ECIESAEADEngine {
             else if (_log.shouldWarn())
                 _log.warn("ACK received during NewSession or NewSessionReply -> Ignored");
         }
-        /** Process an ack request field from the payload. */
+        /** <p>Process an ack request field from the payload. */
 
         public void gotAckRequest() {
             if (_log.shouldDebug())
@@ -1957,7 +1958,7 @@ public final class ECIESAEADEngine {
             ackRequested = true;
         }
         /**
-         * Process a termination field from the payload.
+         * <p>Process a termination field from the payload.
          * <p>Intentionally a log-only no-op. Ratchet sessions here end by
          * ratchet key rotation or by the session expiring in
          * {@code RatchetSKM.aggressiveExpire()}, never by a peer-sent
@@ -1972,7 +1973,7 @@ public final class ECIESAEADEngine {
                 _log.debug("Received TERMINATION block, reason: " + reason);
         }
         /**
-         * Process a PN field from the payload.
+         * <p>Process a PN field from the payload.
          * <p>Intentionally a log-only no-op. The message number block is an
          * optional advisory hint for out-of-order reassembly; ratchet
          * decryption here is authenticated per message and does not dedupe by
@@ -1985,13 +1986,13 @@ public final class ECIESAEADEngine {
             if (_log.shouldDebug())
                 _log.debug("Received PN block, pn: " + pn);
         }
-        /** Process an unknown field from the payload. */
+        /** <p>Process an unknown field from the payload. */
 
         public void gotUnknown(int type, int len) {
             if (_log.shouldDebug())
                 _log.debug("Received UNKNOWN block, type: " + type + " len: " + len);
         }
-        /** Process a padding field from the payload. */
+        /** <p>Process a padding field from the payload. */
 
         public void gotPadding(int paddingLength, int frameLength) {
             if (_log.shouldDebug())
@@ -2000,7 +2001,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Create the payload, adding a DateTime block if expiration is greater than zero.
+     * <p>Create the payload, adding a DateTime block if expiration is greater than zero.
      *
      * @param cloves the garlic cloves to include as payload blocks
      * @param expiration if greater than zero, add a DateTime block
@@ -2012,15 +2013,15 @@ public final class ECIESAEADEngine {
         return createPayload(cloves, expiration, false, null, null, null, overhead);
     }
 
-    /** First size bucket for the padding distribution. */
+    /** <p>First size bucket for the padding distribution. */
     private static final int B1 = 944;
-    /** Second size bucket for the padding distribution. */
+    /** <p>Second size bucket for the padding distribution. */
     private static final int B2 = 1936;
-    /** Third size bucket for the padding distribution. */
+    /** <p>Third size bucket for the padding distribution. */
     private static final int B3 = 2932;
 
     /**
-     * Create the payload from the given cloves and optional blocks.
+     * <p>Create the payload from the given cloves and optional blocks.
      *
      * @param cloves the garlic cloves to include as payload blocks
      * @param expiration if greater than zero, add a DateTime block
@@ -2134,7 +2135,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Schedules the delayed reply to an NS message.
+     * <p>Schedules the delayed reply to an NS message.
      *
      * @param from the sender's ratchet key
      * @param cloveSet the decrypted cloves to reply with
@@ -2179,7 +2180,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Schedules the delayed reply to an NSR message.
+     * <p>Schedules the delayed reply to an NSR message.
      *
      * @param from the sender's ratchet key
      * @param cloveSet the decrypted cloves to reply with
@@ -2205,7 +2206,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * Per-thread pool of payload block objects and the block list,
+     * <p>Per-thread pool of payload block objects and the block list,
      * to avoid allocation per outbound payload.
      *
      * @since 0.9.71+
@@ -2213,30 +2214,30 @@ public final class ECIESAEADEngine {
     static class BlockPool {
 
         /**
-         * Constructs an empty pool. Every list is initialised inline, so a bare
+         * <p>Constructs an empty pool. Every list is initialised inline, so a bare
          * instance is immediately usable by the acquire methods.
          *
          * @since 0.9.71+
          */
         BlockPool() {}
 
-        /** Blocks taken from the pool, returned on release. */
+        /** <p>Blocks taken from the pool, returned on release. */
         private final List<Block> blocks = new ArrayList<>(8);
-        /** Pooled garlic blocks. */
+        /** <p>Pooled garlic blocks. */
         private final List<GarlicBlock> cloveBlocks = new ArrayList<>(4);
-        /** Pooled padding blocks. */
+        /** <p>Pooled padding blocks. */
         private final List<PaddingBlock> paddingBlocks = new ArrayList<>(2);
-        /** Pooled datetime blocks. */
+        /** <p>Pooled datetime blocks. */
         private final List<DateTimeBlock> datetimeBlocks = new ArrayList<>(1);
-        /** Pooled next-key blocks. */
+        /** <p>Pooled next-key blocks. */
         private final List<NextKeyBlock> nextKeyBlocks = new ArrayList<>(1);
-        /** Pooled ack blocks. */
+        /** <p>Pooled ack blocks. */
         private final List<AckBlock> ackBlocks = new ArrayList<>(1);
-        /** Pooled ack-request blocks. */
+        /** <p>Pooled ack-request blocks. */
         private final List<AckRequestBlock> ackReqBlocks = new ArrayList<>(1);
 
         /**
-         * The reusable block list, already cleared.
+         * <p>The reusable block list, already cleared.
          *
          * @return the empty mutable list the caller fills with this payload's blocks
          */
@@ -2246,7 +2247,7 @@ public final class ECIESAEADEngine {
         }
 
         /**
-         * Take a pooled GarlicBlock for this clove, or allocate one.
+         * <p>Take a pooled GarlicBlock for this clove, or allocate one.
          *
          * @param clove the clove to wrap, borrowed for the payload's lifetime
          * @return a GarlicBlock holding clove, ready to be serialized
@@ -2260,7 +2261,7 @@ public final class ECIESAEADEngine {
         }
 
         /**
-         * Take a pooled PaddingBlock of this size, or allocate one.
+         * <p>Take a pooled PaddingBlock of this size, or allocate one.
          *
          * @param size the padding length in bytes, 0 or more
          * @return a PaddingBlock writing that many zero bytes
@@ -2274,7 +2275,7 @@ public final class ECIESAEADEngine {
         }
 
         /**
-         * Take a pooled DateTimeBlock for this expiry, or allocate one.
+         * <p>Take a pooled DateTimeBlock for this expiry, or allocate one.
          *
          * @param time the expiry in ms since the epoch (4-byte seconds on the wire)
          * @return a DateTimeBlock carrying time
@@ -2288,7 +2289,7 @@ public final class ECIESAEADEngine {
         }
 
         /**
-         * Take a pooled NextKeyBlock for this key, or allocate one.
+         * <p>Take a pooled NextKeyBlock for this key, or allocate one.
          *
          * @param nextKey the next ratchet key to hand to the recipient
          * @return a NextKeyBlock carrying nextKey
@@ -2302,7 +2303,7 @@ public final class ECIESAEADEngine {
         }
 
         /**
-         * Take a pooled AckBlock for these acknowledgements, or allocate one.
+         * <p>Take a pooled AckBlock for these acknowledgements, or allocate one.
          *
          * @param acks the packed acks, each id &lt;&lt; 16 | n, for the messages being acknowledged
          * @return an AckBlock listing acks, in the order given
@@ -2316,7 +2317,7 @@ public final class ECIESAEADEngine {
         }
 
         /**
-         * Take a pooled AckRequestBlock, or allocate one.
+         * <p>Take a pooled AckRequestBlock, or allocate one.
          *
          * @return an empty AckRequestBlock, asking the recipient to acknowledge
          */
@@ -2327,7 +2328,7 @@ public final class ECIESAEADEngine {
         }
 
         /**
-         * Return all blocks to their pools and clear the list.
+         * <p>Return all blocks to their pools and clear the list.
          * <p>
          * A pooled block is handed back with whatever it last carried still
          * reachable from it, so the reference-holding types are cleared on the
@@ -2363,7 +2364,7 @@ public final class ECIESAEADEngine {
         }
     }
 
-    /** Per-thread pool of ratchet payload blocks. */
+    /** <p>Per-thread pool of ratchet payload blocks. */
     private static final ThreadLocal<BlockPool> _blockPool = new ThreadLocal<BlockPool>() {
         @Override
         protected BlockPool initialValue() {

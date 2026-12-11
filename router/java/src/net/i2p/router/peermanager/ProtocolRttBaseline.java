@@ -1,7 +1,7 @@
 package net.i2p.router.peermanager;
 
 /**
- * A latency baseline for one transport, built from the round trip times that
+ * <p>A latency baseline for one transport, built from the round trip times that
  * transport has actually measured.
  * <p>Purpose: an absolute millisecond threshold cannot judge two transports at
  * once. A threshold tuned for NTCP2 is either unreachable for SSU2, so every
@@ -33,7 +33,7 @@ package net.i2p.router.peermanager;
 public class ProtocolRttBaseline {
 
     /**
-     * Samples required before a baseline is published at all. Below this the
+     * <p>Samples required before a baseline is published at all. Below this the
      * estimator reports unknown and callers fall back to their absolute rules,
      * so a cold or thinly-populated transport behaves exactly as it did before
      * calibration existed.
@@ -41,7 +41,7 @@ public class ProtocolRttBaseline {
     public static final int SAMPLES_FOR_BASELINE = 50;
 
     /**
-     * Upper bound on retained samples. Only the recent past is wanted, so the
+     * <p>Upper bound on retained samples. Only the recent past is wanted, so the
      * buffer is a ring rather than a growing list: a long-lived router would
      * otherwise accumulate every sample it has ever seen and the floor would
      * stop moving.
@@ -49,29 +49,29 @@ public class ProtocolRttBaseline {
     public static final int MAX_SAMPLES = 256;
 
     /**
-     * How many of the fastest retained samples the baseline averages. Equal to
+     * <p>How many of the fastest retained samples the baseline averages. Equal to
      * {@link #SAMPLES_FOR_BASELINE}, which is what makes the estimator defined:
      * a baseline is the mean of a fixed count, so it does not drift as samples
      * accumulate.
      */
     public static final int SAMPLES_AVERAGED = 50;
 
-    /** Round-trip times kept, in ms. */
+    /** <p>Round-trip times kept, in ms. */
     private final int[] _samples;
-    /** How many samples are stored. */
+    /** <p>How many samples are stored. */
     private int _count;
-    /** Where the next sample is written. */
+    /** <p>Where the next sample is written. */
     private int _next;
 
     /**
-     * Create an empty baseline.
+     * <p>Create an empty baseline.
      */
     public ProtocolRttBaseline() {
         this(MAX_SAMPLES);
     }
 
     /**
-     * Create an empty baseline with a specific ring size.
+     * <p>Create an empty baseline with a specific ring size.
      *
      * @param capacity how many samples to retain; must be at least
      *                 {@link #SAMPLES_AVERAGED} for a baseline to be possible
@@ -85,7 +85,7 @@ public class ProtocolRttBaseline {
     }
 
     /**
-     * Add a measured round trip time. Non-positive and overflow values are
+     * <p>Add a measured round trip time. Non-positive and overflow values are
      * ignored, so a caller cannot poison the population with a measurement that
      * means "unknown" or one that cannot be an int.
      *
@@ -99,21 +99,21 @@ public class ProtocolRttBaseline {
     }
 
     /**
-     * Number of retained samples.
+     * <p>Number of retained samples.
      *
      * @return the sample count, between 0 and the ring capacity
      */
     public int getSampleCount() {return _count;}
 
     /**
-     * Whether enough samples exist for a baseline to mean anything.
+     * <p>Whether enough samples exist for a baseline to mean anything.
      *
      * @return true if at least {@link #SAMPLES_FOR_BASELINE} samples are held
      */
     public boolean isKnown() {return _count >= SAMPLES_FOR_BASELINE;}
 
     /**
-     * The calibrated floor for this transport, or -1 when unknown.
+     * <p>The calibrated floor for this transport, or -1 when unknown.
      * <p>Returns -1 rather than a guess below {@link #SAMPLES_FOR_BASELINE}
      * samples. Callers must treat that as "no calibrated opinion available" and
      * fall back to their absolute rules - never as "this peer is fine".
@@ -126,7 +126,7 @@ public class ProtocolRttBaseline {
     }
 
     /**
-     * The calibrated floor, clamped so it can never fall below
+     * <p>The calibrated floor, clamped so it can never fall below
      * {@code floorMs / multiple}.
      * <p>The clamp is the guard against a freakishly low population tightening
      * the bar below what an absolute rule would have used. A single 1 ms sample
@@ -149,7 +149,7 @@ public class ProtocolRttBaseline {
     }
 
     /**
-     * Mean of the fastest samples. Pure over an array plus a count, so the
+     * <p>Mean of the fastest samples. Pure over an array plus a count, so the
      * selection rule is testable without constructing a baseline.
      *
      * @param samples the retained samples
@@ -171,7 +171,7 @@ public class ProtocolRttBaseline {
     }
 
     /**
-     * Whether a measurement qualifies against a calibrated baseline.
+     * <p>Whether a measurement qualifies against a calibrated baseline.
      * <p>Never true when the baseline is unknown, so a caller cannot treat a
      * missing baseline as permission.
      *

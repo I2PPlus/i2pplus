@@ -57,7 +57,7 @@ import jdk.javadoc.doclet.DocletEnvironment;
 import static jdk.javadoc.internal.tool.Main.Result.*;
 
 /**
- * This class could be the main entry point for Javadoc when Javadoc is used as a
+ * <p>This class could be the main entry point for Javadoc when Javadoc is used as a
  * component in a larger software system. It provides operations to
  * construct a new javadoc processor, and to run it on a set of source
  * files.
@@ -72,7 +72,7 @@ public class JavadocTool extends com.sun.tools.javac.main.JavaCompiler {
     final Set<JavaFileObject> uniquefiles;
 
     /**
-     * Construct a new JavaCompiler processor, using appropriately
+     * <p>Construct a new JavaCompiler processor, using appropriately
      * extended phases of the underlying compiler.
      */
     protected JavadocTool(Context context) {
@@ -85,7 +85,7 @@ public class JavadocTool extends com.sun.tools.javac.main.JavaCompiler {
     }
 
     /**
-     * For javadoc, the parser needs to keep comments. Overrides method from JavaCompiler.
+     * <p>For javadoc, the parser needs to keep comments. Overrides method from JavaCompiler.
      */
     @Override
     protected boolean keepComments() {
@@ -93,7 +93,7 @@ public class JavadocTool extends com.sun.tools.javac.main.JavaCompiler {
     }
 
     /**
-     * Construct a new javadoc tool.
+     * <p>Construct a new javadoc tool.
      */
     public static JavadocTool make0(Context context) {
         JavadocLog log = null;
@@ -252,7 +252,7 @@ public class JavadocTool extends com.sun.tools.javac.main.JavaCompiler {
         }
     }
 
-    /** Is the given string a valid package name? */
+    /** <p>Is the given string a valid package name? */
     boolean isValidPackageName(String s) {
         if (s.contains("/")) {
             String[] a = s.split("/");
@@ -285,7 +285,7 @@ public class JavadocTool extends com.sun.tools.javac.main.JavaCompiler {
         }
     }
 
-    /** Are surrogates supported? */
+    /** <p>Are surrogates supported? */
     static final boolean surrogatesSupported = surrogatesSupported();
     private static boolean surrogatesSupported() {
         try {
@@ -297,7 +297,7 @@ public class JavadocTool extends com.sun.tools.javac.main.JavaCompiler {
     }
 
     /**
-     * Return true if given file name is a valid class name
+     * <p>Return true if given file name is a valid class name
      * (including "package-info").
      * @param s the name of the class to check.
      * @return true if given class name is a valid class name
@@ -326,7 +326,7 @@ public class JavadocTool extends com.sun.tools.javac.main.JavaCompiler {
     }
 
     /**
-     * From a list of top level trees, return the list of contained class definitions
+     * <p>From a list of top level trees, return the list of contained class definitions
      */
     List<JCClassDecl> listClasses(List<JCCompilationUnit> trees) {
         List<JCClassDecl> result = new ArrayList<>();

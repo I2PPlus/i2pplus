@@ -3,6 +3,7 @@ package org.rrd4j.core;
 import org.rrd4j.ConsolFun;
 
 /**
+ * <p>
  * Class to represent single archive definition within the RRD. Archive definition consists of the
  * following four elements:
  *
@@ -18,17 +19,17 @@ import org.rrd4j.ConsolFun;
  *
  */
 public class ArcDef {
-    /** How raw values are consolidated into this archive. */
+    /** <p>How raw values are consolidated into this archive. */
     private final ConsolFun consolFun;
-    /** Fraction of unknown values still allowed, 0 to 1. */
+    /** <p>Fraction of unknown values still allowed, 0 to 1. */
     private final double xff;
-    /** Raw steps combined into one consolidated value. */
+    /** <p>Raw steps combined into one consolidated value. */
     private final int steps;
-    /** Consolidated values the archive holds. */
+    /** <p>Consolidated values the archive holds. */
     private int rows;
 
     /**
-     * Creates new archive definition object. This object should be passed as argument to {@link
+     * <p>Creates new archive definition object. This object should be passed as argument to {@link
      * org.rrd4j.core.RrdDef#addArchive(ArcDef) addArchive()} method of {@link RrdDb RrdDb} object.
      *
      * <p>For the complete explanation of all archive definition parameters, see the <a
@@ -64,7 +65,7 @@ public class ArcDef {
     }
 
     /**
-     * Returns consolidation function.
+     * <p>Returns consolidation function.
      *
      * @return the consolidation function for this archive.
      */
@@ -73,7 +74,7 @@ public class ArcDef {
     }
 
     /**
-     * Returns the X-files factor.
+     * <p>Returns the X-files factor.
      *
      * @return X-files factor value.
      */
@@ -82,7 +83,7 @@ public class ArcDef {
     }
 
     /**
-     * Returns the number of primary RRD steps which complete a single archive step.
+     * <p>Returns the number of primary RRD steps which complete a single archive step.
      *
      * @return Number of steps.
      */
@@ -91,7 +92,7 @@ public class ArcDef {
     }
 
     /**
-     * Returns the number of rows (aggregated values) stored in the archive.
+     * <p>Returns the number of rows (aggregated values) stored in the archive.
      *
      * @return Number of rows.
      */
@@ -100,7 +101,7 @@ public class ArcDef {
     }
 
     /**
-     * Returns string representing archive definition (RRDTool format).
+     * <p>Returns string representing archive definition (RRDTool format).
      *
      * @return String containing all archive definition parameters.
      */
@@ -109,7 +110,7 @@ public class ArcDef {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Checks if two archive definitions are equal. Archive definitions are considered equal if
      * they have the same number of steps and the same consolidation function. It is not possible to
@@ -129,7 +130,7 @@ public class ArcDef {
     }
 
     /**
-     * Set the number of rows.
+     * <p>Set the number of rows.
      * @param rows the number of rows
      */
     void setRows(int rows) {
@@ -137,7 +138,7 @@ public class ArcDef {
     }
 
     /**
-     * Check if two archive definitions are exactly equal.
+     * <p>Check if two archive definitions are exactly equal.
      * @param def the definition to compare
      * @return true if equal
      */

@@ -9,12 +9,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 
 /**
- *  Concurrency tests for the HopConfig pumped-message counters.
- *  Pure data class - no I2P context needed.
+ * <p>Concurrency tests for the HopConfig pumped-message counters.
+ * Pure data class - no I2P context needed.
  *
- *  The processed-message counter is incremented once per message pumped through
- *  every participating tunnel, so losing an increment silently understates router
- *  stats. These tests fail if the counter is not a true atomic accumulator.
+ * The processed-message counter is incremented once per message pumped through
+ * every participating tunnel, so losing an increment silently understates router
+ * stats. These tests fail if the counter is not a true atomic accumulator.
  */
 public class HopConfigConcurrencyTest {
 
@@ -23,10 +23,10 @@ public class HopConfigConcurrencyTest {
     private static final long TIMEOUT_MS = 30000;
 
     /**
-     *  Every increment from every thread must be counted exactly once.
-     *  A read-modify-write race (i.e. a plain int) drops increments here.
+     * <p>Every increment from every thread must be counted exactly once.
+     * A read-modify-write race (i.e. a plain int) drops increments here.
      *
-     *  @throws Exception if a worker thread is interrupted
+     * @throws Exception if a worker thread is interrupted
      */
     @Test
     public void testConcurrentIncrementsAreAllCounted() throws Exception {
@@ -66,10 +66,10 @@ public class HopConfigConcurrencyTest {
     }
 
     /**
-     *  The reset window must start where the previous one ended: the delta plus the
-     *  totals must always add up, with no increment lost or double counted.
+     * <p>The reset window must start where the previous one ended: the delta plus the
+     * totals must always add up, with no increment lost or double counted.
      *
-     *  @throws Exception if a worker thread is interrupted
+     * @throws Exception if a worker thread is interrupted
      */
     @Test
     public void testResetWindowAccountingUnderContention() throws Exception {
@@ -117,8 +117,8 @@ public class HopConfigConcurrencyTest {
     }
 
     /**
-     *  A reset returns the messages processed since the last reset, and an
-     *  immediate second call returns nothing because the baseline was advanced.
+     * <p>A reset returns the messages processed since the last reset, and an
+     * immediate second call returns nothing because the baseline was advanced.
      */
     @Test
     public void testGetAndResetRecentMessagesCountDelta() {
@@ -135,7 +135,7 @@ public class HopConfigConcurrencyTest {
     }
 
     /**
-     *  The read-only recent count must track the total while no reset has happened.
+     * <p>The read-only recent count must track the total while no reset has happened.
      */
     @Test
     public void testRecentCountFollowsTotalWithoutReset() {

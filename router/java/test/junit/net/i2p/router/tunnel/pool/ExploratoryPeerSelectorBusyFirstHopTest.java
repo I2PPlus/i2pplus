@@ -36,7 +36,7 @@ import net.i2p.util.LogManager;
 import net.i2p.util.OrderedProperties;
 
 /**
- * The first hops the build executor is already using, as the exploratory
+ * <p>The first hops the build executor is already using, as the exploratory
  * selector sees them.
  * <p>
  * The executor hands each pool the first hops of the builds it has already
@@ -54,7 +54,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     private static final long NOW = 1_000_000_000L;
 
     /**
-     * Runs the checks on the busy first-hop exclusion in exploratory
+     * <p>Runs the checks on the busy first-hop exclusion in exploratory
      * selection; it holds no state.
      */
     public ExploratoryPeerSelectorBusyFirstHopTest() {
@@ -66,13 +66,13 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     private File _tmpDir;
 
     /**
-     * The exclusion set each select call was given, snapshotted at the call, in
+     * <p>The exclusion set each select call was given, snapshotted at the call, in
      * call order.
      */
     private final List<Set<Hash>> _excludeSeen = new ArrayList<>();
 
     /**
-     * A context with a router that publishes a dialable address, a comm system
+     * <p>A context with a router that publishes a dialable address, a comm system
      * with spare capacity in both directions, and a profile organizer that
      * hands out two not-failing peers and records the exclusion set it was
      * given.
@@ -162,7 +162,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
         _selector = new ExploratoryPeerSelector(_ctx);
     }
 
-    /** Leaves no cooldown behind for the next test, and no log files on disk. */
+    /** <p>Leaves no cooldown behind for the next test, and no log files on disk. */
     @After
     public void tearDown() {
         TunnelPeerSelector._peerCooldowns.clear();
@@ -186,7 +186,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * A two-hop exploratory pool.
+     * <p>A two-hop exploratory pool.
      *
      * @param isInbound true for the inbound pool
      * @return the settings for that pool
@@ -198,7 +198,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * The exclusion sets the selection handed to the profile organizer, one per
+     * <p>The exclusion sets the selection handed to the profile organizer, one per
      * select call it made.
      *
      * @return the snapshots, in call order; empty if no select ran
@@ -209,7 +209,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * An outbound exploratory build request lands on the hop next to us, so a
+     * <p>An outbound exploratory build request lands on the hop next to us, so a
      * peer already carrying a build in this batch must not be selected again.
      */
     @Test
@@ -222,7 +222,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * The inbound request lands on the inbound gateway, which is chosen from
+     * <p>The inbound request lands on the inbound gateway, which is chosen from
      * the same selection, so the exclusion applies there too.
      */
     @Test
@@ -235,7 +235,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * With nothing busy, the peer is selectable: the exclusion is the batch's,
+     * <p>With nothing busy, the peer is selectable: the exclusion is the batch's,
      * not a standing penalty.
      */
     @Test
@@ -248,7 +248,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * A null busy set is the same answer as an empty one, and neither throws.
+     * <p>A null busy set is the same answer as an empty one, and neither throws.
      */
     @Test
     public void nullBusySetIsAccepted() {

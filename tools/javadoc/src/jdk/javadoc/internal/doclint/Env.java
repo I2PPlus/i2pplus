@@ -61,12 +61,12 @@ import com.sun.tools.javac.util.MatchingUtils;
 import jdk.javadoc.internal.tool.AccessLevel;
 
 /**
- * Utility container for current execution environment,
+ * <p>Utility container for current execution environment,
  * providing the current declaration and its doc comment.
  */
 public class Env {
 
-    /** Message handler. */
+    /** <p>Message handler. */
     final Messages messages;
 
     Set<String> customTags;
@@ -75,7 +75,7 @@ public class Env {
     Set<Pattern> excludePackages;
 
     /**
-     * How to handle bad references.
+     * <p>How to handle bad references.
      *
      * If {@code false}, a reference into a module that is not
      * in the module graph will just be reported as a warning.
@@ -100,23 +100,23 @@ public class Env {
     TypeMirror java_lang_Throwable;
     TypeMirror java_lang_Void;
 
-    /** The path for the declaration containing the comment currently being analyzed. */
+    /** <p>The path for the declaration containing the comment currently being analyzed. */
     TreePath currPath;
-    /** The element for the declaration containing the comment currently being analyzed. */
+    /** <p>The element for the declaration containing the comment currently being analyzed. */
     Element currElement;
-    /** The comment current being analyzed. */
+    /** <p>The comment current being analyzed. */
     DocCommentTree currDocComment;
     /**
-     * The access level of the declaration containing the comment currently being analyzed.
+     * <p>The access level of the declaration containing the comment currently being analyzed.
      * This is the most limiting access level of the declaration itself
      * and that of its containers. For example, a public method in a private class is
      * noted as private.
      */
     AccessLevel currAccess;
-    /** The set of methods, if any, that the current declaration overrides. */
+    /** <p>The set of methods, if any, that the current declaration overrides. */
     Set<? extends ExecutableElement> currOverriddenMethods;
 
-    /** A map containing the info derived from {@code @SuppressWarnings} for an element. */
+    /** <p>A map containing the info derived from {@code @SuppressWarnings} for an element. */
     Map<Element, Set<Messages.Group>> suppressWarnings = new HashMap<>();
 
     Env() {
@@ -184,7 +184,7 @@ public class Env {
         return true;
     }
 
-    /** Set the current declaration and its doc comment. */
+    /** <p>Set the current declaration and its doc comment. */
     void setCurrent(TreePath path, DocCommentTree comment) {
         currPath = path;
         currDocComment = comment;
@@ -244,7 +244,7 @@ public class Env {
     }
 
     /**
-     * {@return whether or not warnings in a group are suppressed for the current element}
+     * <p>{@return whether or not warnings in a group are suppressed for the current element}
      * @param g the group
      */
     boolean suppressWarnings(Messages.Group g) {
@@ -252,7 +252,7 @@ public class Env {
     }
 
     /**
-     * {@return whether or not warnings in a group are suppressed for a given element}
+     * <p>{@return whether or not warnings in a group are suppressed for a given element}
      * @param e the element
      * @param g the group
      */
@@ -270,7 +270,7 @@ public class Env {
     }
 
     /**
-     * Returns the set of groups for an element for which messages should be suppressed.
+     * <p>Returns the set of groups for an element for which messages should be suppressed.
      * The set is determined by examining the arguments for any {@code @SuppressWarnings}
      * annotation that may be present on the element.
      * The supported strings are: "doclint" and "doclint:GROUP,..." for each GROUP
@@ -300,6 +300,7 @@ public class Env {
     }
 
     /**
+     * <p>
      * Returns the list of values given to an instance of {@code @SuppressWarnings} for an element,
      * or an empty list if there is no annotation.
      *

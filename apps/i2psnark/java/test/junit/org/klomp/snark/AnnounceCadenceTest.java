@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins how long the announce loop waits before its next round and how that wait is
+ * <p>Pins how long the announce loop waits before its next round and how that wait is
  * named in the log. The wait is what the whole torrent's peer discovery runs on: a
  * downloading torrent that is failing its trackers wakes every 90 seconds, one that is
  * healthy every five, and a seeding one every fifteen. The requeue line used to print
@@ -18,12 +18,12 @@ import org.junit.Test;
 public class AnnounceCadenceTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public AnnounceCadenceTest() {}
 
     /**
-     * A seeding torrent waits three times the steady interval plus its jitter.
+     * <p>A seeding torrent waits three times the steady interval plus its jitter.
      */
     @Test
     public void testASeedingTorrentWaitsThreeTimesAsLong() {
@@ -32,7 +32,7 @@ public class AnnounceCadenceTest {
     }
 
     /**
-     * A torrent whose trackers are failing wakes at the retry interval, and keeps doing
+     * <p>A torrent whose trackers are failing wakes at the retry interval, and keeps doing
      * so until the failure run reaches its cap - at which point the problems stop
      * buying fast wake-ups and the torrent settles to the steady interval. The cap is
      * what the loop's own counter increment has to preserve.
@@ -51,7 +51,7 @@ public class AnnounceCadenceTest {
     }
 
     /**
-     * A torrent that has never announced successfully, and one with no metadata yet,
+     * <p>A torrent that has never announced successfully, and one with no metadata yet,
      * both wake at the retry interval rather than sitting out the steady one.
      */
     @Test
@@ -63,7 +63,7 @@ public class AnnounceCadenceTest {
     }
 
     /**
-     * A healthy downloading torrent waits the steady interval plus its jitter, and the
+     * <p>A healthy downloading torrent waits the steady interval plus its jitter, and the
      * jitter never pushes it into the seeding range.
      */
     @Test
@@ -77,7 +77,7 @@ public class AnnounceCadenceTest {
     }
 
     /**
-     * Each cadence names itself, and the retry interval - the only one carried without
+     * <p>Each cadence names itself, and the retry interval - the only one carried without
      * jitter - is recognised exactly.
      */
     @Test
@@ -89,7 +89,7 @@ public class AnnounceCadenceTest {
     }
 
     /**
-     * Every delay the loop can produce is classified, and no delay falls into two
+     * <p>Every delay the loop can produce is classified, and no delay falls into two
      * cadences: the retry value carries no jitter, the steady one tops out under three
      * times the base interval, and the seeding one starts there.
      */

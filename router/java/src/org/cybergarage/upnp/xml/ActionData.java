@@ -8,11 +8,11 @@ package org.cybergarage.upnp.xml;
 import org.cybergarage.upnp.control.*;
 
 /**
- * Data container for UPnP action information. Extends NodeData to provide action-specific
+ * <p>Data container for UPnP action information. Extends NodeData to provide action-specific
  * functionality.
  */
 public class ActionData extends NodeData {
-    /** Creates an empty action data holder. */
+    /** <p>Creates an empty action data holder. */
     public ActionData() {}
 
     ////////////////////////////////////////////////
@@ -22,7 +22,7 @@ public class ActionData extends NodeData {
     private ActionListener actionListener = null;
 
     /**
-     * Gets the action listener for this action data.
+     * <p>Gets the action listener for this action data.
      *
      * @return the action listener
      */
@@ -31,7 +31,7 @@ public class ActionData extends NodeData {
     }
 
     /**
-     * Sets the action listener for this action data.
+     * <p>Sets the action listener for this action data.
      *
      * @param actionListener the action listener to set
      */
@@ -46,7 +46,7 @@ public class ActionData extends NodeData {
     private ControlResponse ctrlRes = null;
 
     /**
-     * Gets the control response for this action data.
+     * <p>Gets the control response for this action data.
      *
      * @return the control response
      */
@@ -55,7 +55,7 @@ public class ActionData extends NodeData {
     }
 
     /**
-     * Sets the control response for this action data.
+     * <p>Sets the control response for this action data.
      *
      * @param res the control response to set
      */

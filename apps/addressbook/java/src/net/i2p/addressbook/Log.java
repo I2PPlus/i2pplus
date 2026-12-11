@@ -14,21 +14,21 @@ import java.util.regex.Pattern;
 
 import java.nio.charset.StandardCharsets;
 /**
- * A simple log with automatic time stamping.
+ * <p>A simple log with automatic time stamping.
  *
  */
 class Log {
 
-    /** Lines kept before the oldest are dropped. */
+    /** <p>Lines kept before the oldest are dropped. */
     private static final int MAX_LINES = 600;
-    /** Matches the date at the start of a log line. */
+    /** <p>Matches the date at the start of a log line. */
     private static final Pattern DATE_PATTERN = Pattern.compile("\\d{4}-\\d{2}-\\d{2}T.*Z--.*");
 
-    /** The log file being written. */
+    /** <p>The log file being written. */
     private final File file;
 
     /**
-     * Construct a Log instance that writes to the File file.
+     * <p>Construct a Log instance that writes to the File file.
      *
      * @param file
      *             A File for the log to write to.
@@ -38,7 +38,7 @@ class Log {
     }
 
     /**
-     * Write entry to a new line in the log, with appropriate time stamp.
+     * <p>Write entry to a new line in the log, with appropriate time stamp.
      *
      * @param entry
      *              A String containing a message to append to the log.
@@ -54,7 +54,7 @@ class Log {
         } catch (IOException exp) { /* ignored */ }
     }
 
-    /** Drops the oldest lines once the log grows too long. */
+    /** <p>Drops the oldest lines once the log grows too long. */
     private void trimLog() {
         try {
             Path path = file.toPath();
@@ -71,7 +71,7 @@ class Log {
     }
 
     /**
-     * Turns one raw line into a displayable entry.
+     * <p>Turns one raw line into a displayable entry.
      *
      * @param line the line as stored
      * @return the line to show

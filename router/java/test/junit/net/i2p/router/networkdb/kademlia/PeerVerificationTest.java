@@ -17,7 +17,7 @@ import net.i2p.router.peermanager.PeerProfile;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Tests the pure functions behind routing-table verify-before-add and IP
+ * <p>Tests the pure functions behind routing-table verify-before-add and IP
  * diversity: {@link KademliaNetworkDatabaseFacade#hasDirectContact(PeerProfile)},
  * {@link KademliaNetworkDatabaseFacade#ipGroup(byte[])} and
  * {@link KademliaNetworkDatabaseFacade#ipGroups(RouterInfo)}.

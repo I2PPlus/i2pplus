@@ -3,15 +3,16 @@ package org.rrd4j;
 import org.rrd4j.data.Variable;
 
 /**
+ * <p>
  * Enumeration of available consolidation functions. Note that data aggregation inevitably leads to
  * loss of precision and information. The trick is to pick the aggregate function such that the
  * interesting properties of your data are kept across the aggregation process.
  */
 public enum ConsolFun {
-    /** The average of the data points is stored. */
+    /** <p>The average of the data points is stored. */
     AVERAGE {
         /**
-         * Creates the variable that averages the data points.
+         * <p>Creates the variable that averages the data points.
          */
         @Override
         public Variable getVariable() {
@@ -19,10 +20,10 @@ public enum ConsolFun {
         }
     },
 
-    /** The smallest of the data points is stored. */
+    /** <p>The smallest of the data points is stored. */
     MIN {
         /**
-         * Creates the variable that keeps the smallest data point.
+         * <p>Creates the variable that keeps the smallest data point.
          */
         @Override
         public Variable getVariable() {
@@ -30,10 +31,10 @@ public enum ConsolFun {
         }
     },
 
-    /** The largest of the data points is stored. */
+    /** <p>The largest of the data points is stored. */
     MAX {
         /**
-         * Creates the variable that keeps the largest data point.
+         * <p>Creates the variable that keeps the largest data point.
          */
         @Override
         public Variable getVariable() {
@@ -41,10 +42,10 @@ public enum ConsolFun {
         }
     },
 
-    /** The last data point is used. */
+    /** <p>The last data point is used. */
     LAST {
         /**
-         * Creates the variable that keeps the last data point.
+         * <p>Creates the variable that keeps the last data point.
          */
         @Override
         public Variable getVariable() {
@@ -52,10 +53,10 @@ public enum ConsolFun {
         }
     },
 
-    /** The fist data point is used. */
+    /** <p>The fist data point is used. */
     FIRST {
         /**
-         * Creates the variable that keeps the first data point.
+         * <p>Creates the variable that keeps the first data point.
          */
         @Override
         public Variable getVariable() {
@@ -63,10 +64,10 @@ public enum ConsolFun {
         }
     },
 
-    /** The total of the data points is stored. */
+    /** <p>The total of the data points is stored. */
     TOTAL {
         /**
-         * Creates the variable that sums the data points.
+         * <p>Creates the variable that sums the data points.
          */
         @Override
         public Variable getVariable() {
@@ -75,7 +76,7 @@ public enum ConsolFun {
     };
 
     /**
-     * Creates the variable that applies this consolidation function.
+     * <p>Creates the variable that applies this consolidation function.
      * @return the Variable implementation that applies this consolidation function
      */
     public abstract Variable getVariable();

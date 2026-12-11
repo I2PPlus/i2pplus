@@ -11,7 +11,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Tests the pure row builder of {@link ListeningSocketsHelper}: internal
+ * <p>Tests the pure row builder of {@link ListeningSocketsHelper}: internal
  * flag propagation, uncovered-socket rows, label fallback and sort order.
  *
  * @since 0.9.71

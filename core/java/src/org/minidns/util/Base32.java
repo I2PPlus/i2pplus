@@ -11,22 +11,22 @@
 package org.minidns.util;
 
 /**
- * Minimal Base32 encoder utility class.
+ * <p>Minimal Base32 encoder utility class.
  * Provides basic Base32 encoding functionality using Base32 alphabet with padding.
  */
 public final class Base32 {
-    /** The 32 characters used as digits */
+    /** <p>The 32 characters used as digits */
     private static final String ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
-    /** Padding appended to reach a whole quantum. */
+    /** <p>Padding appended to reach a whole quantum. */
     private static final String PADDING = "======";
 
     /**
-     * Do not allow to instantiate Base32
+     * <p>Do not allow to instantiate Base32
      */
     private Base32() {}
 
     /**
-     * Encodes the given byte array to a Base32 string.
+     * <p>Encodes the given byte array to a Base32 string.
      *
      * @param bytes the byte array to encode
      * @return the Base32 encoded string

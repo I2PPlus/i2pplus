@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Unit tests for the per-key in-flight lookup accounting extracted from
+ * <p>Unit tests for the per-key in-flight lookup accounting extracted from
  * BuildHandler: {@link BuildHandler#attachLookupKey} and
  * {@link BuildHandler#releaseLookupKey}.
  *
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class BuildHandlerLookupKeyTest {
 
     /**
-     * Deterministic 32-byte hash with every byte set to the given value.
+     * <p>Deterministic 32-byte hash with every byte set to the given value.
      *
      * @param val byte value copied into all 32 bytes, so different arguments
      *            give different lookup keys

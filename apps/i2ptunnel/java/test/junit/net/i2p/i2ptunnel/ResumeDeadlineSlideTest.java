@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.util.Clock;
 
 /**
- * Wall-clock shape of {@link I2PTunnelRunner.ResumeBudget}: the production
+ * <p>Wall-clock shape of {@link I2PTunnelRunner.ResumeBudget}: the production
  * deadline is a <i>no-progress</i> window that slides forward on every
  * attempt that delivers new body bytes, capped by an absolute backstop.
  *
@@ -21,9 +21,9 @@ import net.i2p.util.Clock;
  */
 public class ResumeDeadlineSlideTest {
 
-    /** Settable clock so the budget's deadline math is deterministic. */
+    /** <p>Settable clock so the budget's deadline math is deterministic. */
     private static final class FakeClock extends Clock {
-        /** Current fake epoch-ms. */
+        /** <p>Current fake epoch-ms. */
         private long _now;
 
         /**
@@ -49,7 +49,7 @@ public class ResumeDeadlineSlideTest {
         }
     }
 
-    /** No progress: the window expires exactly at its end. */
+    /** <p>No progress: the window expires exactly at its end. */
     @Test
     public void testNoProgressExpiresWindow() {
         FakeClock clock = new FakeClock(1_000_000L);
@@ -62,7 +62,7 @@ public class ResumeDeadlineSlideTest {
         assertFalse(b.tryConsume(0, -1L));
     }
 
-    /** Progress inside the window slides it; progress after expiry does not revive. */
+    /** <p>Progress inside the window slides it; progress after expiry does not revive. */
     @Test
     public void testProgressSlidesWindow() {
         FakeClock clock = new FakeClock(1_000_000L);
@@ -77,7 +77,7 @@ public class ResumeDeadlineSlideTest {
         assertFalse(b.tryConsume(300, -1L)); // expiry is checked before the slide
     }
 
-    /** Slides stop at the absolute backstop even with continuous progress. */
+    /** <p>Slides stop at the absolute backstop even with continuous progress. */
     @Test
     public void testBackstopCapsSlides() {
         FakeClock clock = new FakeClock(1_000_000L);
@@ -92,7 +92,7 @@ public class ResumeDeadlineSlideTest {
         assertFalse(b.tryConsume(300, -1L)); // progress cannot outlast the backstop
     }
 
-    /** The two-arg constructor stays absolute: progress never slides it. */
+    /** <p>The two-arg constructor stays absolute: progress never slides it. */
     @Test
     public void testAbsoluteDeadlineDoesNotSlide() {
         FakeClock clock = new FakeClock(1_000_000L);
@@ -106,7 +106,7 @@ public class ResumeDeadlineSlideTest {
     }
 
     /**
-     * The production budget arms the sliding window and the backstop from
+     * <p>The production budget arms the sliding window and the backstop from
      * the clock: steady progress every window keeps a resume alive well past
      * one window, but the backstop still terminates the trickle.
      */
@@ -135,7 +135,7 @@ public class ResumeDeadlineSlideTest {
                    steps >= I2PTunnelRunner.RESUME_BACKSTOP_MS / step);
     }
 
-    /** The backstop must be strictly larger than one no-progress window. */
+    /** <p>The backstop must be strictly larger than one no-progress window. */
     @Test
     public void testBackstopExceedsWindow() {
         assertTrue(I2PTunnelRunner.RESUME_BACKSTOP_MS > I2PTunnelRunner.RESUME_DEADLINE_MS);

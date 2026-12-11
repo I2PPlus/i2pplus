@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Test harness for the simple data structure.
+ * <p>Test harness for the simple data structure.
  *
  */
 public class SimpleDataStructureTest {

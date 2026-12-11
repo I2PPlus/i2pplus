@@ -4,7 +4,7 @@ package net.metanotion.io.data;
 import net.metanotion.io.Serializer;
 
 /**
- * Pass-through serializer for byte arrays.
+ * <p>Pass-through serializer for byte arrays.
  *
  * <p>Returns byte arrays unchanged during serialization/deserialization.
  * Useful for storing raw binary data without modification.</p>
@@ -15,13 +15,13 @@ import net.metanotion.io.Serializer;
 public class IdentityBytes implements Serializer<byte[]> {
 
     /**
-     * Constructor. The pass-through holds no state: both methods hand back the
+     * <p>Constructor. The pass-through holds no state: both methods hand back the
      * very array they are given.
      */
     public IdentityBytes() {}
 
     /**
-     * Return the bytes unchanged.
+     * <p>Return the bytes unchanged.
      *
      * @param o the array to serialize, handed back as-is
      * @return the same array object that was passed in, not a copy
@@ -29,7 +29,7 @@ public class IdentityBytes implements Serializer<byte[]> {
     public byte[] getBytes(byte[] o) { return o; }
 
     /**
-     * Return the bytes unchanged.
+     * <p>Return the bytes unchanged.
      *
      * @param b the array to deserialize, handed back as-is
      * @return the same array object that was passed in, not a copy

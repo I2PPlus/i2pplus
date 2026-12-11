@@ -20,21 +20,21 @@ import net.i2p.util.SystemVersion;
 import java.nio.charset.StandardCharsets;
 // TODO: switch to the DataHelper loadProps/storeProps methods?
 /**
- * Utility class providing methods to parse and write files in config file
+ * <p>Utility class providing methods to parse and write files in config file
  * format, and subscription file format.
 */
 class ConfigParser {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ConfigParser() {
         // Utility class - prevent instantiation
     }
 
-    /** True on Windows, where the path separators differ. */
+    /** <p>True on Windows, where the path separators differ. */
     private static final boolean isWindows = SystemVersion.isWindows();
 
     /**
-     * Strip the comments from a String. Lines that begin with '#' and ';' are
+     * <p>Strip the comments from a String. Lines that begin with '#' and ';' are
      * considered comments, as well as any part of a line after a '#'.
      *
      * @param inputLine
@@ -49,7 +49,7 @@ class ConfigParser {
     }
 
     /**
-     * Split one line into its key and its value, at the first unescaped '='.
+     * <p>Split one line into its key and its value, at the first unescaped '='.
      * Both halves come back trimmed, and the key has its escapes undone, so a
      * key that contains a '=' survives the round trip. That is not hypothetical:
      * the subscription metadata files are keyed by URL, and a cgi URL carries
@@ -82,7 +82,7 @@ class ConfigParser {
     }
 
     /**
-     * Write a key out so splitKeyValue can read it back: a '=' or a backslash in
+     * <p>Write a key out so splitKeyValue can read it back: a '=' or a backslash in
      * the key is escaped with a backslash. Values are written as they are, since
      * the split stops at the first unescaped '=' and nothing here writes a value
      * that needs escaping.
@@ -104,7 +104,7 @@ class ConfigParser {
     }
 
     /**
-     * Undo escapeKey's escapes in a key read back from a file. A backslash with
+     * <p>Undo escapeKey's escapes in a key read back from a file. A backslash with
      * nothing after it is left alone.
      *
      * @param key
@@ -127,7 +127,7 @@ class ConfigParser {
     }
 
     /**
-     * Return a Map using the contents of BufferedReader input. input must have
+     * <p>Return a Map using the contents of BufferedReader input. input must have
      * a single key, value pair on each line, in the format: key=value. Lines
      * starting with '#' or ';' are considered comments, and ignored. Lines that
      * are obviously not in the format key=value are also ignored.
@@ -168,7 +168,7 @@ class ConfigParser {
     }
 
     /**
-     * Return a Map using the contents of the File file. See parseBufferedReader
+     * <p>Return a Map using the contents of the File file. See parseBufferedReader
      * for details of the input format. Keys are folded to lower case, as this is
      * the reader for the settings file.
      *
@@ -185,7 +185,7 @@ class ConfigParser {
     }
 
     /**
-     * Return a Map using the contents of the File file, in the key=value format
+     * <p>Return a Map using the contents of the File file, in the key=value format
      * described for parseBufferedReader, but with the keys left exactly as they
      * were written. This is the reader for the subscription metadata files
      * (etags, last-modified, last-fetched), whose keys are subscription URLs.
@@ -208,7 +208,7 @@ class ConfigParser {
     }
 
     /**
-     * Return a Map using the contents of the File file. If file cannot be read,
+     * <p>Return a Map using the contents of the File file. If file cannot be read,
      * use map instead, and write the result to where file should have been.
      *
      * @param file
@@ -249,7 +249,7 @@ class ConfigParser {
 
 
     /**
-     * Return a List where each element is a line from the BufferedReader input.
+     * <p>Return a List where each element is a line from the BufferedReader input.
      *
      * @param input
      *            A BufferedReader to parse.
@@ -275,7 +275,7 @@ class ConfigParser {
     }
 
     /**
-     * Return a List where each element is a line from the File file.
+     * <p>Return a List where each element is a line from the File file.
      *
      * @param file
      *            A File to parse.
@@ -290,7 +290,7 @@ class ConfigParser {
     }
 
     /**
-     * Return a List using the contents of the File file. If file cannot be
+     * <p>Return a List using the contents of the File file. If file cannot be
      * read, use list instead, and write the result to where file should have
      * been.
      *
@@ -326,7 +326,7 @@ class ConfigParser {
     }
 
     /**
-     * Write contents of Map map to BufferedWriter output. Output is written
+     * <p>Write contents of Map map to BufferedWriter output. Output is written
      * with one key, value pair on each line, in the format: key=value. A '=' or
      * a backslash in the key is escaped, so a key that contains one - a cgi
      * subscription URL - is read back whole.
@@ -353,7 +353,7 @@ class ConfigParser {
     }
 
     /**
-     * Write contents of Map map to the File file. Output is written
+     * <p>Write contents of Map map to the File file. Output is written
      * with one key, value pair on each line, in the format: key=value.
      * Write to a temp file in the same directory and then rename, to not corrupt
      * simultaneous accesses by the router. Except on Windows where renameTo()
@@ -381,7 +381,7 @@ class ConfigParser {
     }
 
     /**
-     * Write contents of List list to BufferedWriter output. Output is written
+     * <p>Write contents of List list to BufferedWriter output. Output is written
      * with each element of list on a new line.
      *
      * @param list
@@ -406,7 +406,7 @@ class ConfigParser {
     }
 
     /**
-     * Write contents of List list to File file. Output is written with each
+     * <p>Write contents of List list to File file. Output is written with each
      * element of list on a new line.
      *
      * @param list

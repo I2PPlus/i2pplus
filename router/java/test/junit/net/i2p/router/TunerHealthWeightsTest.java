@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the health-composite weight table {@link Tuner.SystemHealth#HEALTH_WEIGHTS}
+ * <p>Tests the health-composite weight table {@link Tuner.SystemHealth#HEALTH_WEIGHTS}
  * that {@code Tuner.SystemHealth.compute()} feeds to
  * {@link Tuner.SystemHealth#compositeScore}.
  *
@@ -20,7 +20,7 @@ import org.junit.Test;
  */
 public class TunerHealthWeightsTest {
 
-    /** The factor order compute() uses, mirrored here to keep the table honest. */
+    /** <p>The factor order compute() uses, mirrored here to keep the table honest. */
     private static final int FACTORS = 7;
 
     @Test
@@ -39,7 +39,7 @@ public class TunerHealthWeightsTest {
     }
 
     /**
-     * All factors healthy is a healthy router.
+     * <p>All factors healthy is a healthy router.
      */
     @Test
     public void allFactorsHealthyScoreOne() {
@@ -49,7 +49,7 @@ public class TunerHealthWeightsTest {
     }
 
     /**
-     * A collapsed streaming subsystem drags the composite down even with every
+     * <p>A collapsed streaming subsystem drags the composite down even with every
      * other factor perfect — the point of adding the factor.
      */
     @Test
@@ -61,7 +61,7 @@ public class TunerHealthWeightsTest {
     }
 
     /**
-     * A factor with no data is skipped, not scored as a failure.
+     * <p>A factor with no data is skipped, not scored as a failure.
      */
     @Test
     public void unavailableStreamingIsSkipped() {

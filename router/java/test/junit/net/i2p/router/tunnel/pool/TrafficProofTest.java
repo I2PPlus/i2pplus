@@ -18,7 +18,7 @@ import net.i2p.router.TunnelTestStatus;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests that a tunnel provably carrying real traffic is not held down by
+ * <p>Tests that a tunnel provably carrying real traffic is not held down by
  * stale test bookkeeping: the pool clears FAILING and FAILED on either
  * direction once the real-traffic marker is fresh. Inbound stamps only
  * after verified decrypt, outbound only after the remote reply — and
@@ -37,7 +37,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * Real pool over a real context; manager and peer selector are mocks.
+     * <p>Real pool over a real context; manager and peer selector are mocks.
      *
      * @param isInbound true to build a client inbound pool, false for an
      *                  outbound one
@@ -51,7 +51,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * Inject a tunnel into the pool's private list, bypassing build side effects.
+     * <p>Inject a tunnel into the pool's private list, bypassing build side effects.
      *
      * @param pool the pool from {@link #createPool(boolean)} to seed
      * @param cfg the config appended to the pool's tunnel list as if it had
@@ -68,7 +68,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * A pooled config in the given state, with or without a fresh traffic marker.
+     * <p>A pooled config in the given state, with or without a fresh traffic marker.
      *
      * @param failures number of test failures to record before the test runs;
      *                 0 leaves the config untested, 1-2 mark it FAILING, 3 or
@@ -99,7 +99,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * The marker starts at zero and advances when real traffic is recorded.
+     * <p>The marker starts at zero and advances when real traffic is recorded.
      *
      * @throws Exception not expected; the body only builds the config and asserts
      */
@@ -114,7 +114,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * Real traffic restores the recent-traffic test exemption budget.  It
+     * <p>Real traffic restores the recent-traffic test exemption budget.  It
      * used to be refilled only by a passing test, so a tunnel that carried
      * data but whose reply path could never answer a test got exactly one
      * free pass for its whole lifetime and was then condemned by failures
@@ -136,7 +136,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * recordRealTraffic() owns the budget and the marker; promotion back to
+     * <p>recordRealTraffic() owns the budget and the marker; promotion back to
      * GOOD stays the sweep's job, so a traffic-carrying tunnel that is still
      * marked keeps its status until clearFailingOnTraffic() runs.
      *
@@ -157,7 +157,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * Promotion back to GOOD also restores the budget: a revived tunnel must
+     * <p>Promotion back to GOOD also restores the budget: a revived tunnel must
      * not inherit the spend that produced the mark.
      *
      * @throws Exception not expected; the body only builds the config and asserts
@@ -177,7 +177,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * An inbound FAILING tunnel with fresh real traffic is cleared to GOOD.
+     * <p>An inbound FAILING tunnel with fresh real traffic is cleared to GOOD.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
      */
@@ -196,7 +196,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * A tunnel promoted on traffic proof still owes a real test. The promotion
+     * <p>A tunnel promoted on traffic proof still owes a real test. The promotion
      * is an inference from data that arrived, and once the tunnel reads GOOD the
      * cadence treats it as healthy - so without the request the inference stays
      * unconfirmed for the rest of the tunnel's life.
@@ -219,7 +219,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * An inbound FAILING tunnel without recent traffic stays FAILING.
+     * <p>An inbound FAILING tunnel without recent traffic stays FAILING.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
      */
@@ -238,7 +238,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * A FAILED tunnel is NOT cleared by a single traffic proof — FAILED
+     * <p>A FAILED tunnel is NOT cleared by a single traffic proof — FAILED
      * means 3+ consecutive test failures, which is conclusively dead.  A
      * single packet may be a fluke (partial delivery, stale path).  Only
      * FAILING (1-2 failures) clears on one proof.
@@ -259,7 +259,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * A FAILED tunnel whose traffic marker has aged out stays FAILED —
+     * <p>A FAILED tunnel whose traffic marker has aged out stays FAILED —
      * stale proof must not keep a dead tunnel selectable.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
@@ -279,7 +279,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * Outbound tunnels are cleared on fresh traffic too: the marker is
+     * <p>Outbound tunnels are cleared on fresh traffic too: the marker is
      * stamped by SendSuccessJob on the remote reply, not on dispatch.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
@@ -299,7 +299,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * An outbound FAILING tunnel with no traffic at all stays FAILING.
+     * <p>An outbound FAILING tunnel with no traffic at all stays FAILING.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
      */
@@ -318,7 +318,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * GOOD tunnels are untouched by the sweep.
+     * <p>GOOD tunnels are untouched by the sweep.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
      */
@@ -338,7 +338,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * An inbound UNTESTED tunnel with verified inbound bytes + fresh traffic is
+     * <p>An inbound UNTESTED tunnel with verified inbound bytes + fresh traffic is
      * promoted to GOOD so LeaseSet building can publish it without waiting on a
      * TestJob that may never be scheduled.
      *
@@ -359,7 +359,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * An inbound UNTESTED tunnel with fresh traffic but no verified bytes is NOT
+     * <p>An inbound UNTESTED tunnel with fresh traffic but no verified bytes is NOT
      * promoted — without proof of arrival it must wait for a real test.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
@@ -379,7 +379,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * A traffic-proven UNTESTED inbound tunnel is a LeaseSet top-up candidate.
+     * <p>A traffic-proven UNTESTED inbound tunnel is a LeaseSet top-up candidate.
      *
      * @throws Exception not expected; the body only builds the config and asserts
      */
@@ -396,7 +396,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * No verified bytes → not a lease candidate even with recent traffic.
+     * <p>No verified bytes → not a lease candidate even with recent traffic.
      *
      * @throws Exception not expected; the body only builds the config and asserts
      */
@@ -412,7 +412,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * A GOOD tunnel is not an UNTESTED top-up candidate (already counted separately).
+     * <p>A GOOD tunnel is not an UNTESTED top-up candidate (already counted separately).
      *
      * @throws Exception not expected; the body only builds the config and asserts
      */
@@ -430,7 +430,7 @@ public class TrafficProofTest {
     }
 
     /**
-     * Expiring within the propagation window is not eligible.
+     * <p>Expiring within the propagation window is not eligible.
      *
      * @throws Exception not expected; the body only builds the config and asserts
      */

@@ -68,7 +68,7 @@ import static jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable.Kind.
 import static jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable.Kind.PROPERTIES;
 
 /**
- * The base class for member writers.
+ * <p>The base class for member writers.
  *
  * Two primary methods are defined: {@link #buildSummary(Content)} and {@link #buildDetails(Content)}.
  */
@@ -89,7 +89,7 @@ public abstract class AbstractMemberWriter {
     protected final Comparator<Element> summariesComparator;
 
     /**
-     * The list of {@linkplain VisibleMemberTable.Kind kinds} of summary table
+     * <p>The list of {@linkplain VisibleMemberTable.Kind kinds} of summary table
      * that appear in the page for any {@linkplain TypeElement type element}.
      *
      * Note: this is not the default ordering of {@link VisibleMemberTable.Kind}.
@@ -108,7 +108,7 @@ public abstract class AbstractMemberWriter {
     );
 
     /**
-     * The list of {@linkplain VisibleMemberTable.Kind kinds} of detail lists
+     * <p>The list of {@linkplain VisibleMemberTable.Kind kinds} of detail lists
      * that appear in the page for any {@linkplain TypeElement type element}.
      *
      * Note: this is not the default ordering of {@link VisibleMemberTable.Kind}.
@@ -127,7 +127,7 @@ public abstract class AbstractMemberWriter {
     );
 
     /**
-     * Creates a member writer for a given enclosing writer and kind of member.
+     * <p>Creates a member writer for a given enclosing writer and kind of member.
      *
      * @param writer the enclosing "page" writer.
      * @param kind the kind
@@ -137,7 +137,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Creates a member writer for a given enclosing writer.
+     * <p>Creates a member writer for a given enclosing writer.
      * No type element or kind is provided, limiting the set of methods that can be used.
      *
      * @param writer the writer
@@ -147,6 +147,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
+     * <p>
      * Creates a member writer for a given enclosing writer, and optional type element and member kind.
      * If no specific type element or kind is provided, methods that require such information
      * may throw {@link NullPointerException}.
@@ -173,35 +174,35 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Builds the list of "details" for all members of this kind.
+     * <p>Builds the list of "details" for all members of this kind.
      *
      * @param target the content to which the list will be added
      */
     public abstract void buildDetails(Content target);
 
     /**
-     * Builds the signature.
+     * <p>Builds the signature.
      *
      * @param target the content to which the documentation will be added
      */
     protected abstract void buildSignature(Content target);
 
     /**
-     * Builds the deprecation info.
+     * <p>Builds the deprecation info.
      *
      * @param target the content to which the documentation will be added
      */
     protected abstract void buildDeprecationInfo(Content target);
 
     /**
-     * Builds the preview info.
+     * <p>Builds the preview info.
      *
      * @param target the content to which the documentation will be added
      */
     protected abstract void buildPreviewInfo(Content target);
 
     /**
-     * Builds the "summary" for all members of this kind.
+     * <p>Builds the "summary" for all members of this kind.
      *
      * @param target the content to which the list will be added
      */
@@ -227,7 +228,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Builds the main summary table for the members of this kind.
+     * <p>Builds the main summary table for the members of this kind.
      *
      * @param summaryTreeList the list of contents to which the documentation will be added
      * @return the number of documented members
@@ -253,7 +254,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the summary table row for a member.
+     * <p>Adds the summary table row for a member.
      * @param enclosingType the enclosing type of the member
      * @param member the member
      * @param table the summary table
@@ -282,7 +283,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Builds the inherited member summary for the members of this kind.
+     * <p>Builds the inherited member summary for the members of this kind.
      *
      * @param targets the list of contents to which the documentation will be added
      */
@@ -345,7 +346,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Returns the member summary header for the given class.
+     * <p>Returns the member summary header for the given class.
      *
      * @param content     the content to which the member summary will be added
      *
@@ -354,7 +355,7 @@ public abstract class AbstractMemberWriter {
     public abstract Content getMemberSummaryHeader(Content content);
 
     /**
-     * Adds the given summary to the list of summaries.
+     * <p>Adds the given summary to the list of summaries.
      *
      * @param summariesList the list of summaries
      * @param content       the summary
@@ -362,7 +363,7 @@ public abstract class AbstractMemberWriter {
     public abstract void buildSummary(Content summariesList, Content content);
 
     /**
-     * Returns a list of visible elements of the specified kind in this
+     * <p>Returns a list of visible elements of the specified kind in this
      * type element.
      * @param kind of members
      * @return a list of members
@@ -372,7 +373,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds one member's documentation to a details list, tagged with the tab
+     * <p>Adds one member's documentation to a details list, tagged with the tab
      * membership of its summary row.
      *
      * <p>The tab strip above a summary table filters the details section along
@@ -402,7 +403,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * The braces control that opens this member's source inside its own detail
+     * <p>The braces control that opens this member's source inside its own detail
      * section. The pane it opens is built by the script on the first click and
      * filled by cutting the member's lines out of the class page's source block.
      *
@@ -451,14 +452,14 @@ public abstract class AbstractMemberWriter {
     /* ----- abstracts ----- */
 
     /**
-     * Adds the summary label for the member.
+     * <p>Adds the summary label for the member.
      *
      * @param content the content to which the label will be added
      */
     public abstract void addSummaryLabel(Content content);
 
     /**
-     * Returns the summary table header for the member.
+     * <p>Returns the summary table header for the member.
      *
      * @param member the member to be documented
      *
@@ -476,7 +477,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Creates the summary table for this element.
+     * <p>Creates the summary table for this element.
      * The table should be created and initialized if needed, and configured
      * so that it is ready to add content with {@link Table#addRow(Content[])}
      * and similar methods.
@@ -486,7 +487,7 @@ public abstract class AbstractMemberWriter {
     protected abstract Table<Element> createSummaryTable();
 
     /**
-     * Creates a summary table for members of the kind supported by this writer inherited
+     * <p>Creates a summary table for members of the kind supported by this writer inherited
      * from {@code typeElement}.
      *
      * @param typeElement the superclass or interface
@@ -497,7 +498,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Creates an id for a summary table for members of the kind supported by this writer
+     * <p>Creates an id for a summary table for members of the kind supported by this writer
      * inherited from {@code typeElement}.
      *
      * @param typeElement the superclass or interface
@@ -508,7 +509,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds inherited summary label for the member.
+     * <p>Adds inherited summary label for the member.
      *
      * @param typeElement the type element to which to link to
      * @param content     the content to which the inherited summary label will be added
@@ -518,7 +519,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the summary type for the member.
+     * <p>Adds the summary type for the member.
      *
      * @param member  the member to be documented
      * @param content the content to which the type will be added
@@ -526,7 +527,7 @@ public abstract class AbstractMemberWriter {
     protected abstract void addSummaryType(Element member, Content content);
 
     /**
-     * Adds the summary link for the member.
+     * <p>Adds the summary link for the member.
      *
      * @param typeElement the type element to be documented
      * @param member      the member to be documented
@@ -537,7 +538,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the summary link for the member.
+     * <p>Adds the summary link for the member.
      *
      * @param context     the id of the context where the link will be printed
      * @param typeElement the type element to be documented
@@ -548,7 +549,7 @@ public abstract class AbstractMemberWriter {
                                            TypeElement typeElement, Element member, Content content);
 
     /**
-     * Adds the inherited summary link for the member.
+     * <p>Adds the inherited summary link for the member.
      *
      * @param typeElement the type element to be documented
      * @param member      the member to be documented
@@ -559,7 +560,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Returns a link for summary (deprecated, preview) pages.
+     * <p>Returns a link for summary (deprecated, preview) pages.
      *
      * @param member the member being linked to
      *
@@ -568,7 +569,7 @@ public abstract class AbstractMemberWriter {
     protected abstract Content getSummaryLink(Element member);
 
     /**
-     * Adds the modifiers and type for the member in the member summary.
+     * <p>Adds the modifiers and type for the member in the member summary.
      *
      * @param member the member to add the modifiers and type for
      * @param type   the type to add
@@ -604,7 +605,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the modifiers for the member.
+     * <p>Adds the modifiers for the member.
      *
      * @param member the member to add the modifiers for
      * @param target the content to which the modifiers will be added
@@ -635,7 +636,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the deprecated information for the given member.
+     * <p>Adds the deprecated information for the given member.
      *
      * @param member the member being documented.
      * @param target the content to which the deprecated information will be added.
@@ -649,7 +650,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the comment for the given member.
+     * <p>Adds the comment for the given member.
      *
      * @param member  the member being documented.
      * @param content the content to which the comment will be added.
@@ -661,7 +662,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Add the preview information for the given member.
+     * <p>Add the preview information for the given member.
      *
      * @param member the member being documented.
      * @param content the content to which the preview information will be added.
@@ -671,7 +672,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Add the restricted information for the given method.
+     * <p>Add the restricted information for the given method.
      *
      * @param method the method being documented.
      * @param content the content to which the preview information will be added.
@@ -685,7 +686,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds use information to the documentation.
+     * <p>Adds use information to the documentation.
      *
      * @param members list of program elements for which the use information will be added
      * @param heading the section heading
@@ -736,7 +737,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the member summary for the given class and member.
+     * <p>Adds the member summary for the given class and member.
      *
      * @param tElement           the class the summary belongs to
      * @param member             the member that is documented
@@ -763,7 +764,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Adds the inherited member summary for the given class and member.
+     * <p>Adds the inherited member summary for the given class and member.
      *
      * @param tElement the class the inherited member belongs to
      * @param member the inherited member that is being documented
@@ -777,7 +778,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Returns the inherited member summary header for the given class.
+     * <p>Returns the inherited member summary header for the given class.
      *
      * @param tElement the class the summary belongs to
      *
@@ -790,7 +791,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Returns the inherited summary links.
+     * <p>Returns the inherited summary links.
      *
      * @return the inherited summary links
      */
@@ -799,7 +800,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Returns the summary table for the given class.
+     * <p>Returns the summary table for the given class.
      *
      * @param tElement the class the summary table belongs to
      *
@@ -813,7 +814,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * Returns the member content.
+     * <p>Returns the member content.
      *
      * @param memberContent the content representing the member
      *
@@ -824,7 +825,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * {@return a list to add member items to}
+     * <p>{@return a list to add member items to}
      *
      * @see #getMemberListItem(Content)
      */
@@ -833,7 +834,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
-     * {@return a member item}
+     * <p>{@return a member item}
      *
      * @param memberContent the member to represent as an item
      * @see #getMemberList()
@@ -843,6 +844,7 @@ public abstract class AbstractMemberWriter {
     }
 
     /**
+     * <p>
      * {@return a link to the member summary section of class or interface {@code element} indicated
      * by {@code summaryKind} with the simple type name as link label, or the fully qualified type name
      * if the class or interface is not linkable}

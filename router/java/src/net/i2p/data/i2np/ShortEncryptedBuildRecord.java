@@ -1,7 +1,7 @@
 package net.i2p.data.i2np;
 
 /**
- * Small records.
+ * <p>Small records.
  * 218 bytes.
  * Preliminary, see proposal 157.
  * <p>
@@ -12,11 +12,11 @@ package net.i2p.data.i2np;
  */
 public class ShortEncryptedBuildRecord extends EncryptedBuildRecord {
 
-    /** Record data size in bytes. */
+    /** <p>Record data size in bytes. */
     public final static int LENGTH = ShortTunnelBuildMessage.SHORT_RECORD_SIZE;
 
     /**
-     * Encrypted record with the given data.
+     * <p>Encrypted record with the given data.
      *
      * @param data the layer-encrypted record bytes, LENGTH long or null
      * @throws IllegalArgumentException if data is not correct length (null is ok)
@@ -25,7 +25,7 @@ public class ShortEncryptedBuildRecord extends EncryptedBuildRecord {
         super(data);
     }
 
-    /** Record size in bytes. */
+    /** <p>Record size in bytes. */
     @Override
     public int length() {
         return LENGTH;

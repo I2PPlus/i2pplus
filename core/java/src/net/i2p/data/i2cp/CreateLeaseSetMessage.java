@@ -24,26 +24,26 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Defines the message a client sends to a router when authorizing
+ * <p>Defines the message a client sends to a router when authorizing
  * the LeaseSet.
  *
  */
 public class CreateLeaseSetMessage extends I2CPMessageImpl {
     /**
-     * The I2CP message type number for a CreateLeaseSet request.
+     * <p>The I2CP message type number for a CreateLeaseSet request.
      */
     public static final int MESSAGE_TYPE = 4;
-    /** The session ID. */
+    /** <p>The session ID. */
     protected SessionId _sessionId;
-    /** The lease set. */
+    /** <p>The lease set. */
     protected LeaseSet _leaseSet;
-    /** The signing private key. */
+    /** <p>The signing private key. */
     private SigningPrivateKey _signingPrivateKey;
-    /** The private key. */
+    /** <p>The private key. */
     protected PrivateKey _privateKey;
 
     /**
-     * No-arg constructor for I2CP deserialization; the session ID and lease set
+     * <p>No-arg constructor for I2CP deserialization; the session ID and lease set
      * are filled in from the wire format by readData().
      *
      * @since 0.9.38
@@ -51,7 +51,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     public CreateLeaseSetMessage() { /* required for I2CP deserialization */ }
 
     /**
-     * Session identifier for this message.
+     * <p>Session identifier for this message.
      * @return the session ID
      */
     public SessionId getSessionId() {
@@ -59,7 +59,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -69,7 +69,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session identifier for this message.
+     * <p>Session identifier for this message.
      * @param id the session ID
      */
     public void setSessionId(SessionId id) {
@@ -77,7 +77,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Signing private key for the lease set.
+     * <p>Signing private key for the lease set.
      * @return the signing private key
      */
     public SigningPrivateKey getSigningPrivateKey() {
@@ -85,7 +85,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Signing private key for the lease set.
+     * <p>Signing private key for the lease set.
      * @param key the signing private key
      */
     public void setSigningPrivateKey(SigningPrivateKey key) {
@@ -93,7 +93,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * ElGamal encryption key.
+     * <p>ElGamal encryption key.
      * @return the private key
      */
     public PrivateKey getPrivateKey() {
@@ -101,7 +101,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * ElGamal encryption key.
+     * <p>ElGamal encryption key.
      * @param privateKey the private key
      */
     public void setPrivateKey(PrivateKey privateKey) {
@@ -109,7 +109,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Lease set being created.
+     * <p>Lease set being created.
      * @return the lease set
      */
     public LeaseSet getLeaseSet() {
@@ -117,7 +117,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Lease set being created.
+     * <p>Lease set being created.
      * @param leaseSet the lease set
      */
     public void setLeaseSet(LeaseSet leaseSet) {
@@ -125,7 +125,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      * <p>
      * The signing and encryption private keys precede the LeaseSet but carry no
      * type or length prefix, so their sizes cannot be known up front. The
@@ -219,7 +219,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Map a known signing private key length to its most likely type.
+     * <p>Map a known signing private key length to its most likely type.
      *
      * @param len key length in bytes
      * @return DSA_SHA1 for 20, EdDSA_SHA512_Ed25519 for 64, else ECDSA_SHA256_P256
@@ -232,7 +232,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Map a known encryption private key length to its most likely type.
+     * <p>Map a known encryption private key length to its most likely type.
      *
      * @param len key length in bytes
      * @return ELGAMAL_2048 for 256, else ECIES_X25519
@@ -244,7 +244,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -266,7 +266,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the I2CP message type number for this message.
+     * <p>Returns the I2CP message type number for this message.
      * @return {@link #MESSAGE_TYPE}, identifying this as a CreateLeaseSet
      *         message to the peer
      */
@@ -274,7 +274,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

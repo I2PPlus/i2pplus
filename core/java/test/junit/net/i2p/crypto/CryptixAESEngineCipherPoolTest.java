@@ -15,7 +15,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.SessionKey;
 
 /**
- * The pooled Cipher must go back to the cache on every exit from the system-AES
+ * <p>The pooled Cipher must go back to the cache on every exit from the system-AES
  * branch. decrypt() has no mod-16 guard, so doFinal() throws
  * IllegalBlockSizeException for a non-aligned length on every such call, and a
  * Cipher dropped there is re-created by the next acquire() - provider lookup and
@@ -27,7 +27,7 @@ import net.i2p.data.SessionKey;
 public class CryptixAESEngineCipherPoolTest {
 
     /**
-     * The engine's Cipher cache, reached reflectively so the leak is observable.
+     * <p>The engine's Cipher cache, reached reflectively so the leak is observable.
      *
      * @param aes the engine whose private _ciphers field is read
      * @return the engine's live Cipher cache queue
@@ -41,7 +41,7 @@ public class CryptixAESEngineCipherPoolTest {
     }
 
     /**
-     * Whether the engine itself takes the system-AES branch on this JVM. Read
+     * <p>Whether the engine itself takes the system-AES branch on this JVM. Read
      * from the engine's own constant instead of re-deriving it from AES-NI
      * alone: a JVM with AES-NI but a restricted JCE policy has the branch off,
      * and must skip these tests rather than drive a path the engine never takes.
@@ -60,7 +60,7 @@ public class CryptixAESEngineCipherPoolTest {
     }
 
     /**
-     * A decrypt whose length is not a multiple of 16 makes doFinal() throw. The
+     * <p>A decrypt whose length is not a multiple of 16 makes doFinal() throw. The
      * Cipher taken for that attempt must still be back in the cache afterwards.
      *
      * @throws Exception if a seeded Cipher instance cannot be created
@@ -95,7 +95,7 @@ public class CryptixAESEngineCipherPoolTest {
     }
 
     /**
-     * Same invariant on the encrypt side, whose length guard makes the throw rare.
+     * <p>Same invariant on the encrypt side, whose length guard makes the throw rare.
      *
      * @throws Exception if the seeded Cipher instance cannot be created
      */
@@ -121,7 +121,7 @@ public class CryptixAESEngineCipherPoolTest {
     }
 
     /**
-     * Repeated non-aligned decrypts must not drain the cache: each one borrows a
+     * <p>Repeated non-aligned decrypts must not drain the cache: each one borrows a
      * Cipher and puts it back, so the cache size stays flat instead of churning.
      *
      * @throws Exception if a seeded Cipher instance cannot be created
@@ -151,7 +151,7 @@ public class CryptixAESEngineCipherPoolTest {
     }
 
     /**
-     * The cache is bounded; seeding past the cap must not grow it unboundedly.
+     * <p>The cache is bounded; seeding past the cap must not grow it unboundedly.
      *
      * @throws Exception if the private cache field is inaccessible by reflection
      */

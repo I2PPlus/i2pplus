@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 
 /**
- * Counting outcomes in the build-result sliding window. Entries pack the inbound
+ * <p>Counting outcomes in the build-result sliding window. Entries pack the inbound
  * flag into the top bit, so comparing the raw byte against a Result ordinal
  * matches nothing for an inbound build: inbound builds were counted in the
  * denominator of the adaptive timeout and the concurrency throttle but never in
@@ -20,7 +20,7 @@ public class BuildExecutorWindowCountTest {
     private static byte out(Result r) {return BuildExecutor.windowEntry(r, false, false);}
     private static byte in(Result r) {return BuildExecutor.windowEntry(r, true, false);}
 
-    /** A window of outbound results only. */
+    /** <p>A window of outbound results only. */
     @Test
     public void testOutboundOnly() {
         byte[] w = {out(Result.SUCCESS), out(Result.SUCCESS), out(Result.TIMEOUT), out(Result.REJECT)};
@@ -31,7 +31,7 @@ public class BuildExecutorWindowCountTest {
     }
 
     /**
-     * The regression: inbound results carry the 0x80 flag, and the old raw-byte
+     * <p>The regression: inbound results carry the 0x80 flag, and the old raw-byte
      * comparison counted none of them.
      */
     @Test
@@ -43,7 +43,7 @@ public class BuildExecutorWindowCountTest {
                      BuildExecutor.windowResultCount(w, w.length, Result.TIMEOUT));
     }
 
-    /** A mixed window counts both halves. */
+    /** <p>A mixed window counts both halves. */
     @Test
     public void testMixedWindow() {
         byte[] w = {out(Result.SUCCESS), in(Result.SUCCESS), out(Result.TIMEOUT), in(Result.TIMEOUT),
@@ -57,7 +57,7 @@ public class BuildExecutorWindowCountTest {
     }
 
     /**
-     * A success-rate computed the way calculateAdaptiveTimeoutFromSuccess() does:
+     * <p>A success-rate computed the way calculateAdaptiveTimeoutFromSuccess() does:
      * a window that is half inbound must not read as a 50% success rate.
      */
     @Test
@@ -71,7 +71,7 @@ public class BuildExecutorWindowCountTest {
         assertEquals("all ten builds succeeded", 1.0d, rate, 0.0001d);
     }
 
-    /** Only the leading {@code count} entries are examined. */
+    /** <p>Only the leading {@code count} entries are examined. */
     @Test
     public void testHonoursCountPrefix() {
         byte[] w = {out(Result.SUCCESS), in(Result.TIMEOUT), in(Result.SUCCESS)};
@@ -81,7 +81,7 @@ public class BuildExecutorWindowCountTest {
         assertEquals(2, BuildExecutor.windowResultCount(w, 3, Result.SUCCESS));
     }
 
-    /** A count past the array end is tolerated, not an out-of-bounds read. */
+    /** <p>A count past the array end is tolerated, not an out-of-bounds read. */
     @Test
     public void testCountBeyondArrayEndIsSafe() {
         byte[] w = {in(Result.SUCCESS)};
@@ -89,14 +89,14 @@ public class BuildExecutorWindowCountTest {
         assertEquals(0, BuildExecutor.windowResultCount(new byte[0], 10, Result.SUCCESS));
     }
 
-    /** Zero count reads as nothing at all. */
+    /** <p>Zero count reads as nothing at all. */
     @Test
     public void testZeroCount() {
         byte[] w = {in(Result.SUCCESS), out(Result.SUCCESS)};
         assertEquals(0, BuildExecutor.windowResultCount(w, 0, Result.SUCCESS));
     }
 
-    /** Every outcome survives the inbound packing round-trip. */
+    /** <p>Every outcome survives the inbound packing round-trip. */
     @Test
     public void testAllOutcomesRoundTripBothWays() {
         for (Result r : Result.values()) {

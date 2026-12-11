@@ -11,7 +11,7 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.xml.*;
 
 /**
- * Represents a UPnP action control request. Extends ControlRequest to provide action-specific
+ * <p>Represents a UPnP action control request. Extends ControlRequest to provide action-specific
  * functionality.
  */
 public class ActionRequest extends ControlRequest {
@@ -22,7 +22,7 @@ public class ActionRequest extends ControlRequest {
     public ActionRequest() {}
 
     /**
-     * Constructs an ActionRequest from an HTTP request.
+     * <p>Constructs an ActionRequest from an HTTP request.
      *
      * @param httpReq the HTTP request to wrap
      */
@@ -35,7 +35,7 @@ public class ActionRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the action node from the request.
+     * <p>Gets the action node from the request.
      *
      * @return the action node
      */
@@ -47,7 +47,7 @@ public class ActionRequest extends ControlRequest {
     }
 
     /**
-     * Gets the action name from the request.
+     * <p>Gets the action name from the request.
      *
      * @return the action name
      */
@@ -62,7 +62,7 @@ public class ActionRequest extends ControlRequest {
     }
 
     /**
-     * Gets the argument list from the request.
+     * <p>Gets the argument list from the request.
      *
      * @return the argument list
      */
@@ -85,7 +85,7 @@ public class ActionRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the request with the specified action and argument list.
+     * <p>Sets the request with the specified action and argument list.
      *
      * @param action the action to set
      * @param argList the argument list
@@ -113,7 +113,7 @@ public class ActionRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Creates the response content node for one action.
+     * <p>Creates the response content node for one action.
      *
      * @param service the service the action belongs to, supplying the service type
      * @param action the action to describe, supplying the action name
@@ -145,7 +145,7 @@ public class ActionRequest extends ControlRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Posts the action request and gets the response.
+     * <p>Posts the action request and gets the response.
      *
      * @return the action response
      */

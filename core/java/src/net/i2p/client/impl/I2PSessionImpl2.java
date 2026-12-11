@@ -36,45 +36,45 @@ import net.i2p.data.i2cp.MessageStatusMessage;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Thread safe implementation of an I2P session running over TCP.
+ * <p>Thread safe implementation of an I2P session running over TCP.
  * <p>
  * Unused directly, see {@link I2PSessionMuxedImpl} extension.
  *
  */
 class I2PSessionImpl2 extends I2PSessionImpl {
 
-    /** One MessageState object per message in the process of being sent. */
+    /** <p>One MessageState object per message in the process of being sent. */
     protected final Map<Long, MessageState> _sendingStates;
     /**
-     * Source of the per-message replay nonces sent to the router.
+     * <p>Source of the per-message replay nonces sent to the router.
      */
     protected final AtomicLong _sendMessageNonce;
-    /** Max # seconds to wait for confirmation of the message send. */
+    /** <p>Max # seconds to wait for confirmation of the message send. */
     private final static long SEND_TIMEOUT = (long) 60 * 1000; // 60 seconds to send
-    /** Should we gzip each payload prior to sending it? */
+    /** <p>Should we gzip each payload prior to sending it? */
     private final static boolean SHOULD_COMPRESS = true;
     /**
-     * i2cp.gzip resolved from the session options, on first use. The options do
+     * <p>i2cp.gzip resolved from the session options, on first use. The options do
      * not change after construction, and this is read per outbound message.
      *
      * @since 0.9.72+
      */
     private volatile Boolean _gzip;
-    /** Whether the router may send compressed lease sets. */
+    /** <p>Whether the router may send compressed lease sets. */
     private final static boolean SHOULD_DECOMPRESS = true;
     /**
-     * Don't expect any MSMs from the router for outbound traffic.
+     * <p>Don't expect any MSMs from the router for outbound traffic.
      *
      * @since 0.8.1
      */
     protected boolean _noEffort;
-    /** How often expired leases are dropped - every 63 seconds. */
+    /** <p>How often expired leases are dropped - every 63 seconds. */
     private static final long REMOVE_EXPIRED_TIME = (long) 63*1000;
-    /** Reflected accessor for the tunnel manager. */
+    /** <p>Reflected accessor for the tunnel manager. */
     private static Method _tunnelManagerMethod;
 
     /**
-     * For extension by SimpleSession (no dest).
+     * <p>For extension by SimpleSession (no dest).
      *
      * @param context the app context whose router client the session sends through
      * @param options router connection options, or null to use the System properties
@@ -88,7 +88,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * For extension by I2PSessionMuxedImpl
+     * <p>For extension by I2PSessionMuxedImpl
      * <p>
      * Create a new session, reading the Destination, PrivateKey, and SigningPrivateKey
      * from the destKeyStream, and using the specified options to connect to the router.
@@ -107,7 +107,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * For extension by {@link SubSession} via I2PSessionMuxedImpl
+     * <p>For extension by {@link SubSession} via I2PSessionMuxedImpl
      * <p>
      * Create a new session, reading the Destination, PrivateKey, and SigningPrivateKey
      * from the destKeyStream, and using the specified options to connect to the router.
@@ -126,7 +126,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Fire up a periodic task to check for unclaimed messages.
+     * <p>Fire up a periodic task to check for unclaimed messages.
      *
      * @since 0.9.14
      */
@@ -137,7 +137,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Check for expired message states, without wastefully setting a timer for each
+     * <p>Check for expired message states, without wastefully setting a timer for each
      * message.
      *
      * @since 0.9.14
@@ -145,12 +145,12 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     private class RemoveExpired extends SimpleTimer2.TimedEvent {
 
         /**
-         * Register the expiry sweep on the shared timer.
+         * <p>Register the expiry sweep on the shared timer.
          */
         public RemoveExpired() {super(_context.simpleTimer2(), REMOVE_EXPIRED_TIME);}
 
         /**
-         * Remove expired message states and reschedule.
+         * <p>Remove expired message states and reschedule.
          */
         @Override
         public void timeReached() {
@@ -167,13 +167,13 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Wait this long for the router to accept a sent message, in ms.
+     * <p>Wait this long for the router to accept a sent message, in ms.
      * @return milliseconds to wait for the router to accept the message
      */
     protected long getTimeout() {return SEND_TIMEOUT;}
 
     /**
-     * Destroy the I2P session, after clearing the message send states.
+     * <p>Destroy the I2P session, after clearing the message send states.
      *
      * @param sendDisconnect if true, send a disconnect message to the router
      */
@@ -184,7 +184,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Don't bother if really small. Three 66-byte messages will fit in one tunnel message.
+     * <p>Don't bother if really small. Three 66-byte messages will fit in one tunnel message.
      * Four messages don't fit no matter how small. So below 66 it isn't worth it.
      * See ConnectionOptions.java in the streaming lib for similar calculations.
      * <p>
@@ -198,7 +198,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     private static final int DONT_COMPRESS_SIZE = 66; // Todo: don't compress if destination is local?
 
     /**
-     * Return whether compression should be used.
+     * <p>Return whether compression should be used.
      *
      * @param size the uncompressed message size in bytes, compared to 66
      * @return true if the message should be compressed before sending
@@ -217,7 +217,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Register a session listener.
+     * <p>Register a session listener.
      * Not supported by this implementation - use I2PSessionMuxedImpl,
      * which demultiplexes by protocol and port.
      *
@@ -231,7 +231,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Register a muxed session listener.
+     * <p>Register a muxed session listener.
      * Not supported by this implementation - use I2PSessionMuxedImpl.
      *
      * @param l the listener
@@ -244,7 +244,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Remove a registered listener.
+     * <p>Remove a registered listener.
      * Not supported by this implementation - nothing is ever registered here.
      *
      * @param proto ignored - nothing is ever registered here
@@ -256,7 +256,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Send an I2CP message.
+     * <p>Send an I2CP message.
      * Not supported by this implementation - use I2PSessionMuxedImpl.
      *
      * @return false always
@@ -267,7 +267,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Send an I2CP message.
+     * <p>Send an I2CP message.
      * Not supported by this implementation - use I2PSessionMuxedImpl.
      *
      * @return false always
@@ -279,7 +279,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Send an I2CP message.
+     * <p>Send an I2CP message.
      * Not supported by this implementation - use I2PSessionMuxedImpl.
      *
      * @return false always
@@ -291,7 +291,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Send an I2CP message.
+     * <p>Send an I2CP message.
      * Not supported by this implementation - use I2PSessionMuxedImpl.
      *
      * @return false always
@@ -303,7 +303,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Send an I2CP message.
+     * <p>Send an I2CP message.
      * Not supported by this implementation - use I2PSessionMuxedImpl.
      *
      * @return false always
@@ -315,7 +315,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
     /**
-     * Send an I2CP message.
+     * <p>Send an I2CP message.
      * Not supported by this implementation - use I2PSessionMuxedImpl.
      *
      * @return -1 always
@@ -328,14 +328,14 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         throw new UnsupportedOperationException("Use MuxedImpl");
     }
 
-    /** Unused, see MuxedImpl override. */
+    /** <p>Unused, see MuxedImpl override. */
     @Override
     public boolean sendMessage(Destination dest, byte[] payload) throws I2PSessionException {
         return sendMessage(dest, payload, 0, payload.length);
     }
 
     /**
-     * Send an I2CP message. No end-to-end crypto is done, so any key or tags
+     * <p>Send an I2CP message. No end-to-end crypto is done, so any key or tags
      * are ignored; this delegates to the no-effort/best-effort send below.
      *
      * @return whether the router accepted the message for delivery
@@ -347,7 +347,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Send a message with session key and tags.
+     * <p>Send a message with session key and tags.
      *
      * @param keyUsed unused - no end-to-end crypto
      * @param tagsSent unused - no end-to-end crypto
@@ -359,7 +359,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Send a message with session key and tags.
+     * <p>Send a message with session key and tags.
      *
      * @param keyUsed unused - no end-to-end crypto
      * @param tagsSent unused - no end-to-end crypto
@@ -372,7 +372,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Unused? See the MuxedImpl override.
+     * <p>Unused? See the MuxedImpl override.
      *
      * @param keyUsed unused - no end-to-end crypto
      * @param tagsSent unused - no end-to-end crypto
@@ -411,7 +411,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Receive a message from the router, decompressing it unless it was sent
+     * <p>Receive a message from the router, decompressing it unless it was sent
      * uncompressed.
      *
      * @param msgId the message ID
@@ -437,7 +437,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Send a message with best effort delivery.
+     * <p>Send a message with best effort delivery.
      *
      * @param dest the remote destination to send to
      * @param payload the message bytes to deliver
@@ -452,7 +452,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Send a best-effort message with the given flags.
+     * <p>Send a best-effort message with the given flags.
      *
      * @param dest the remote destination to send to
      * @param payload the message bytes to deliver
@@ -470,7 +470,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
         MessageState state = new MessageState(_context, nonce, getPrefix());
 
         /**
-         * This is 'best effort', so all we wait for is a status update saying
+         * <p>This is 'best effort', so all we wait for is a status update saying
          * that the router received it - in theory, that should come back immediately,
          * but in practice can take up to a second (though usually much quicker).
          * Setting this to false will short-circuit that delay.
@@ -502,6 +502,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
+     * <p>
      * Same as {@link #sendBestEffort}, except we do not expect any MessageStatusMessage responses -
      * not for accepted, or success, or failure.
      * So we don't create a MessageState and save it on the _sendingStates HashSet.
@@ -520,7 +521,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Only call this with nonzero status, i.e. for outbound messages
+     * <p>Only call this with nonzero status, i.e. for outbound messages
      * whose MessageState may be queued on _sendingStates.
      * <p>
      * Even when using sendBestEffort(), this is a waste, because the
@@ -575,7 +576,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Reconnect the I2CP session. Called by the superclass whenever it wants
+     * <p>Reconnect the I2CP session. Called by the superclass whenever it wants
      * to reconnect; overridden to also clear out the message state.
      *
      * @return whether the session was reconnected
@@ -589,7 +590,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Clear all pending message states.
+     * <p>Clear all pending message states.
      */
     private void clearStates() {
         if (_sendingStates == null) {return;} // only null if overridden by I2PSimpleSession
@@ -603,7 +604,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Cached reflection access to {@link net.i2p.router.RouterContext#tunnelManager}.
+     * <p>Cached reflection access to {@link net.i2p.router.RouterContext#tunnelManager}.
      * Method is looked up once and reused to avoid repeated getMethod() overhead.
      * @return the tunnel manager
      */
@@ -625,7 +626,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Register a tunnel status listener. In a router context the listener is
+     * <p>Register a tunnel status listener. In a router context the listener is
      * also registered with the TunnelPoolManager, if there is one.
      *
      * @param lsnr the listener
@@ -647,7 +648,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Remove a tunnel status listener.
+     * <p>Remove a tunnel status listener.
      *
      * @param lsnr the listener
      */
@@ -668,7 +669,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Switch to the new tunnel set.
+     * <p>Switch to the new tunnel set.
      * Not supported by this implementation.
      *
      * @return false always
@@ -679,18 +680,18 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Current tunnel pair in use.
+     * <p>Current tunnel pair in use.
      */
     @Override
     public void setCurrentTunnelPair(TunnelPair pair) {
         _currentTunnelPair = pair;
     }
 
-    /** The tunnels carrying this session now. */
+    /** <p>The tunnels carrying this session now. */
     private volatile TunnelPair _currentTunnelPair;
 
     /**
-     * Return the current tunnel pair.
+     * <p>Return the current tunnel pair.
      *
      * @return the current tunnel pair, or null if none
      */
@@ -723,7 +724,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Rebuild the tunnel set.
+     * <p>Rebuild the tunnel set.
      */
     @Override
     public void rebuildTunnels() {
@@ -741,7 +742,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Notify all tunnel status listeners of a tunnel failure.
+     * <p>Notify all tunnel status listeners of a tunnel failure.
      *
      * @param poolName the pool the failed tunnel belonged to
      * @param isInbound true if the tunnel was an inbound one
@@ -759,7 +760,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Notify all tunnel status listeners of a tunnel removal.
+     * <p>Notify all tunnel status listeners of a tunnel removal.
      *
      * @param event identifies the removed tunnel, its pool, direction and the reason
      * @since 0.9.69+
@@ -776,7 +777,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
     }
 
     /**
-     * Notify all tunnel status listeners of pool shutdown.
+     * <p>Notify all tunnel status listeners of pool shutdown.
      *
      * @param poolName the pool being shut down
      * @param isInbound true if the pool builds inbound tunnels

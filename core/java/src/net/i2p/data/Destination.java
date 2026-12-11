@@ -16,7 +16,7 @@ import java.io.InputStream;
 import java.util.Map;
 
 /**
- * Defines an endpoint in the I2P network that can receive messages.
+ * <p>Defines an endpoint in the I2P network that can receive messages.
  * <p>Destination represents the fundamental addressing and identity concept in I2P:</p>
  * <ul>
  * <li><strong>Network Endpoint:</strong> Messages sent to a Destination will find it regardless of location</li>
@@ -83,14 +83,14 @@ import java.util.Map;
  */
 public class Destination extends KeysAndCert {
 
-    /** Cached b64. */
+    /** <p>Cached b64. */
     private String _cachedB64;
 
-    /** Number of destinations cached, sized from free memory. */
+    /** <p>Number of destinations cached, sized from free memory. */
     private static final int CACHE_SIZE;
-    /** Smallest destination cache allowed. */
+    /** <p>Smallest destination cache allowed. */
     private static final int MIN_CACHE_SIZE = 32;
-    /** Largest destination cache allowed. */
+    /** <p>Largest destination cache allowed. */
     private static final int MAX_CACHE_SIZE = 512;
 
     static {
@@ -98,11 +98,11 @@ public class Destination extends KeysAndCert {
         CACHE_SIZE = (int) Math.min(MAX_CACHE_SIZE, Math.max(MIN_CACHE_SIZE, maxMemory / 512 * 1024));
     }
 
-    /** Destinations by signing key. */
+    /** <p>Destinations by signing key. */
     private static final Map<SigningPublicKey, Destination> _cache = new LHMCache<>(CACHE_SIZE);
 
     /**
-     * Pull from cache or return new.
+     * <p>Pull from cache or return new.
      *
      * @param in the input stream
      * @return the destination read from the stream, shared with any instance already cached under the same signing key
@@ -140,11 +140,11 @@ public class Destination extends KeysAndCert {
         return rv;
     }
 
-    /** Empty destination with no data set. */
+    /** <p>Empty destination with no data set. */
     public Destination() {}
 
     /**
-     * Alternative constructor which takes a base64 string representation.
+     * <p>Alternative constructor which takes a base64 string representation.
      *
      * @param s a Base64 representation of the destination, as (eg) is used in hosts.txt
      * @throws DataFormatException if the string is invalid
@@ -154,7 +154,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * Creates a destination from its components.
+     * <p>Creates a destination from its components.
      *
      * @param pk the encryption public key
      * @param sk the signing public key
@@ -174,7 +174,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * Deprecated, used only by Packet.java in streaming.
+     * <p>Deprecated, used only by Packet.java in streaming.
      * Minimal variant of writeBytes(OutputStream) that writes a typed
      * (XDH/PQ) destination too; the KEYSIZE_BYTES hardcode broke 32-byte
      * key destinations with ArrayIndexOutOfBoundsException.
@@ -197,7 +197,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * Serialized size of this destination.
+     * <p>Serialized size of this destination.
      * Must match {@link #writeBytes}; the KEYSIZE_BYTES hardcode broke
      * 32-byte key destinations. For typed keys the wire layout is
      * [pk data][pad1][pad2][spk data][cert], so the base is the actual
@@ -222,7 +222,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * Cache it.
+     * <p>Cache it.
      * Useful in I2PTunnelHTTPServer where it is added to the headers.
      *
      * @since 0.9.9
@@ -234,7 +234,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * For convenience.
+     * <p>For convenience.
      *
      * @return "{52 chars}.b32.i2p" or null if fields not set.
      * @since 0.9.14
@@ -248,7 +248,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * Clear the cache.
+     * <p>Clear the cache.
      *
      * @since 0.9.9
      */
@@ -259,7 +259,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * Compares this Destination for equality with another object.
+     * <p>Compares this Destination for equality with another object.
      */
     @Override
     public boolean equals(Object o) {
@@ -267,7 +267,7 @@ public class Destination extends KeysAndCert {
     }
 
     /**
-     * Hash code of this destination.
+     * <p>Hash code of this destination.
      * @return the signing key's hash code, or 0 if there is none
      */
     @Override

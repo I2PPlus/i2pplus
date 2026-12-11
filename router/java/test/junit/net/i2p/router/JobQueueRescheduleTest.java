@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests that re-adding a job the queue already holds in its future-scheduled
+ * <p>Tests that re-adding a job the queue already holds in its future-scheduled
  * set leaves that job scheduled.
  *
  * addJob() treats a job already in {@code _timedJobs} as a duplicate and takes
@@ -55,7 +55,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * Read a private field of the job queue.
+     * <p>Read a private field of the job queue.
      *
      * @param name the private field name on JobQueue
      * @return the field's value
@@ -69,7 +69,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * The future-scheduled skip list.
+     * <p>The future-scheduled skip list.
      *
      * @return the live set of not-yet-ready jobs
      * @throws Exception if the {@code _timedJobs} field is missing or
@@ -81,7 +81,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * The named ready queue.
+     * <p>The named ready queue.
      *
      * @param name the private queue field name
      * @return that queue's contents
@@ -93,7 +93,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * How many copies of this exact instance the future-scheduled set holds.
+     * <p>How many copies of this exact instance the future-scheduled set holds.
      * Counted by identity, and scoped to the instance under test, because the
      * test context schedules its own jobs on the same queue.
      *
@@ -110,7 +110,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * How many copies of this exact instance the ready queues hold.
+     * <p>How many copies of this exact instance the ready queues hold.
      *
      * @param job the instance to count
      * @return copies in the three ready queues
@@ -127,7 +127,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * How many copies of the job sit in any queue, ready or scheduled.
+     * <p>How many copies of the job sit in any queue, ready or scheduled.
      *
      * @param job the instance to count
      * @return copies held by the queue, so 0 means the job was dropped
@@ -138,7 +138,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * Schedule a job well in the future so the pumper leaves it alone.
+     * <p>Schedule a job well in the future so the pumper leaves it alone.
      *
      * @param name a job class name fragment
      * @return a job already queued in {@code _timedJobs}
@@ -156,7 +156,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * The core regression: adding a job that is already scheduled must leave it
+     * <p>The core regression: adding a job that is already scheduled must leave it
      * scheduled. Removing it from {@code _timedJobs} without putting it back
      * silently cancels the job for the rest of the router's life.
      *
@@ -177,7 +177,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * Re-adding repeatedly must be idempotent, not additive: a periodic job
+     * <p>Re-adding repeatedly must be idempotent, not additive: a periodic job
      * re-added on every pass would otherwise grow {@code _timedJobs} without
      * bound and run its body once per copy.
      *
@@ -195,7 +195,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * The fix must not make removeJob() unable to cancel a scheduled job -
+     * <p>The fix must not make removeJob() unable to cancel a scheduled job -
      * otherwise a job removed by a shutdown path would be resurrected by the
      * next re-add and run against a context that has moved on.
      *
@@ -215,7 +215,7 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * A job that was never scheduled takes the normal path unchanged, so the
+     * <p>A job that was never scheduled takes the normal path unchanged, so the
      * reschedule branch did not become the only working one.
      *
      * @throws Exception if reading {@code _timedJobs} or a ready queue reflectively fails
@@ -231,13 +231,13 @@ public class JobQueueRescheduleTest {
     }
 
     /**
-     * Minimal job whose only job is to have a distinguishable name.
+     * <p>Minimal job whose only job is to have a distinguishable name.
      */
     private static class NamedJob extends JobImpl {
         private final String _name;
 
         /**
-         * A job with a fixed name.
+         * <p>A job with a fixed name.
          *
          * @param ctx the router context
          * @param name the job name reported by getName()

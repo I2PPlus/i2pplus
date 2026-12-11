@@ -1,23 +1,23 @@
 package com.mpatric.mp3agic;
 
 /**
- * Exception thrown when invalid MP3 data is encountered.
+ * <p>Exception thrown when invalid MP3 data is encountered.
  * This includes corrupted frame headers, inconsistent data, or other data format issues.
  */
 public class InvalidDataException extends BaseException {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Constructs an InvalidDataException with no detail message.
+     * <p>Constructs an InvalidDataException with no detail message.
      */
     public InvalidDataException() {
         super();
     }
 
     /**
-     * Constructs an InvalidDataException with the specified detail message.
+     * <p>Constructs an InvalidDataException with the specified detail message.
      *
      * @param message the detail message
      */
@@ -26,7 +26,7 @@ public class InvalidDataException extends BaseException {
     }
 
     /**
-     * Constructs an InvalidDataException with the specified detail message and cause.
+     * <p>Constructs an InvalidDataException with the specified detail message and cause.
      *
      * @param message the detail message
      * @param cause the cause of this exception

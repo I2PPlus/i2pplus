@@ -7,18 +7,18 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Log;
 
 /**
- * Helper for transit tunnel summary page rendering and form processing.
+ * <p>Helper for transit tunnel summary page rendering and form processing.
  * The context is supplied by the base class, so there is nothing to do here.
  * @since 0.9.33
  */
 public class TransitSummaryHelper extends HelperBase {
     /**
-     * Nothing to initialize; the router context arrives with the base class.
+     * <p>Nothing to initialize; the router context arrives with the base class.
      */
     public TransitSummaryHelper() { /* nop */ }
 
     /**
-     * Render the transit summary page body. The markup goes straight to the
+     * <p>Render the transit summary page body. The markup goes straight to the
      * response writer when the helper has one, otherwise it is returned for
      * the caller to place. A rendering failure is logged, not thrown, and
      * yields an empty string.
@@ -43,7 +43,7 @@ public class TransitSummaryHelper extends HelperBase {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode of the
+     * <p>Render a single named element for the contentonly fragment mode of the
      * transit-summary page.
      *
      * @param id the element id

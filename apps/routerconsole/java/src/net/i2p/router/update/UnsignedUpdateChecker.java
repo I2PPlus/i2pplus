@@ -13,7 +13,7 @@ import net.i2p.util.RFC822Date;
 import net.i2p.util.SystemVersion;
 
 /**
- * Does a simple EepHead to get the last-modified header.
+ * <p>Does a simple EepHead to get the last-modified header.
  * Moved from {@link NewsFetcher} and turned into an UpdateTask.
  * <p>
  * Overrides UpdateRunner for convenience, does not use super's Eepget StatusListener.
@@ -21,13 +21,13 @@ import net.i2p.util.SystemVersion;
  * @since 0.9.4
  */
 class UnsignedUpdateChecker extends UpdateRunner {
-    /** Milliseconds between checks. */
+    /** <p>Milliseconds between checks. */
     private final long _ms;
-    /** True once an update with no valid signature is found */
+    /** <p>True once an update with no valid signature is found */
     private boolean _unsignedUpdateAvailable;
 
     /**
-     * Records the installed version time used to decide if an update is newer.
+     * <p>Records the installed version time used to decide if an update is newer.
      *
      * @param ctx the router context, passed to the superclass for fetching
      * @param mgr the update manager to notify of the check's progress and result
@@ -41,7 +41,7 @@ class UnsignedUpdateChecker extends UpdateRunner {
     }
 
     /**
-     * Checks for a newer unsigned update and reports the outcome to the manager.
+     * <p>Checks for a newer unsigned update and reports the outcome to the manager.
      */
     @Override
     public void run() {
@@ -56,7 +56,7 @@ class UnsignedUpdateChecker extends UpdateRunner {
     }
 
     /**
-     * HEAD the update url, and if the last-mod time is newer than the last update we
+     * <p>HEAD the update url, and if the last-mod time is newer than the last update we
      * downloaded, as stored in the properties, then we download it using eepget.
      *
      * @return true if the HEAD request succeeded, false if there is no URL or the request failed

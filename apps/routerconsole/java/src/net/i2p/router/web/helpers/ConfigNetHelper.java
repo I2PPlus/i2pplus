@@ -12,30 +12,30 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.util.Addresses;
 
 /**
- * Helper for network configuration page rendering and form processing.
+ * <p>Helper for network configuration page rendering and form processing.
  * Used for both /config and /confignet pages.
  * @since 0.9.33
  */
 public class ConfigNetHelper extends HelperBase {
 
     /**
-     * Creates a new instance of the network configuration helper.
+     * <p>Creates a new instance of the network configuration helper.
      */
     public ConfigNetHelper() {
         super();
     }
 
-    /** Copied from various private components. */
+    /** <p>Copied from various private components. */
     final static String PROP_I2NP_NTCP_HOSTNAME = "i2np.ntcp.hostname";
-    /** NTCP port property. */
+    /** <p>NTCP port property. */
     final static String PROP_I2NP_NTCP_PORT = "i2np.ntcp.port";
-    /** NTCP auto port property. */
+    /** <p>NTCP auto port property. */
     final static String PROP_I2NP_NTCP_AUTO_PORT = "i2np.ntcp.autoport";
-    /** NTCP auto IP property. */
+    /** <p>NTCP auto IP property. */
     final static String PROP_I2NP_NTCP_AUTO_IP = "i2np.ntcp.autoip";
 
     /**
-     * Get the external UDP hostname.
+     * <p>Get the external UDP hostname.
      * @return the configured external host, which may list several entries
      *         separated by commas, semicolons or whitespace; empty if unset
      */
@@ -44,7 +44,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the NTCP hostname.
+     * <p>Get the NTCP hostname.
      * @return the configured NTCP host; empty if unset
      */
     public String getNtcphostname() {
@@ -52,7 +52,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the NTCP port.
+     * <p>Get the NTCP port.
      * @return the configured NTCP port, unparsed; empty if unset
      */
     public String getNtcpport() {
@@ -60,7 +60,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the UDP IP address.
+     * <p>Get the UDP IP address.
      * @return host or "unknown"
      */
     public String getUdpIP() {
@@ -92,7 +92,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * To reduce confusion caused by NATs, this is the current internal SSU port,
+     * <p>To reduce confusion caused by NATs, this is the current internal SSU port,
      * not the external port.
      * @return the internal SSU port
      */
@@ -104,7 +104,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * This should always be the actual internal SSU port, as UDPTransport updates
+     * <p>This should always be the actual internal SSU port, as UDPTransport updates
      * the config when it changes.
      * @return the configured SSU port
      */
@@ -113,7 +113,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for dynamic keys.
+     * <p>Get checked attribute for dynamic keys.
      * @return the checked attribute
      */
     public String getDynamicKeysChecked() {
@@ -121,7 +121,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for laptop mode.
+     * <p>Get checked attribute for laptop mode.
      * @return the checked attribute
      */
     public String getLaptopChecked() {
@@ -129,7 +129,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for IPv4 firewalled setting.
+     * <p>Get checked attribute for IPv4 firewalled setting.
      * @return the checked attribute
      * @since 0.9.20
      */
@@ -138,7 +138,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for IPv6 firewalled setting.
+     * <p>Get checked attribute for IPv6 firewalled setting.
      * @return the checked attribute
      * @since 0.9.28
      */
@@ -147,7 +147,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for TCP auto port.
+     * <p>Get checked attribute for TCP auto port.
      * @param mode the mode to check
      * @return the checked attribute
      */
@@ -161,7 +161,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for TCP auto IP.
+     * <p>Get checked attribute for TCP auto IP.
      * @param mode the mode to check
      * @return the checked attribute
      */
@@ -180,7 +180,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get checked attribute for UDP auto IP.
+     * <p>Get checked attribute for UDP auto IP.
      * @param mode the mode to check
      * @return the checked attribute
      */
@@ -200,7 +200,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Whether UPnP is enabled.
+     * <p>Whether UPnP is enabled.
      * @return the checked attribute if UPnP is enabled
      */
     public String getUpnpChecked() {
@@ -210,7 +210,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Default false, inverse of default true property.
+     * <p>Default false, inverse of default true property.
      * @return the checked attribute if UDP is disabled
      * @since 0.8.13
      */
@@ -221,7 +221,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Default true.
+     * <p>Default true.
      * @return the checked attribute if UDP is enabled
      * @since 0.9.35
      */
@@ -232,7 +232,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Combined SSU/NTCP
+     * <p>Combined SSU/NTCP
      * Use SSU setting, then NTCP setting, then default.
      * @param mode the IPv6 configuration mode
      * @return the checked attribute for the matching mode
@@ -250,7 +250,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the set of addresses.
+     * <p>Get the set of addresses.
      * @return every address the router publishes, including IPv6 but
      *         excluding local and IPv6 temporary addresses
      */
@@ -260,7 +260,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the HTML for an address selector input.
+     * <p>Get the HTML for an address selector input.
      * @return the HTML for the address selector
      */
     public String getAddressSelector() {
@@ -292,7 +292,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the inbound rate as a decimal.
+     * <p>Get the inbound rate as a decimal.
      * @return the inbound rate in kB/s, where kB is 1000 bytes, rounded to a whole number
      */
     public String getInboundRate() {
@@ -300,7 +300,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the outbound rate as a decimal.
+     * <p>Get the outbound rate as a decimal.
      * @return the outbound rate in kB/s, where kB is 1000 bytes, rounded to a whole number
      */
     public String getOutboundRate() {
@@ -308,7 +308,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the inbound burst rate in bits as a decimal.
+     * <p>Get the inbound burst rate in bits as a decimal.
      * @return an HTML fragment showing the inbound burst rate in bps alongside
      *         the monthly data transfer it would allow
      */
@@ -317,7 +317,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the outbound burst rate in bits as a decimal.
+     * <p>Get the outbound burst rate in bits as a decimal.
      * @return an HTML fragment showing the outbound burst rate in bps alongside
      *         the monthly data transfer it would allow
      */
@@ -326,7 +326,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the share rate in bits as a decimal.
+     * <p>Get the share rate in bits as a decimal.
      * @return an HTML fragment showing the share rate in bps alongside the
      *         monthly data transfer it would allow
      */
@@ -335,7 +335,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the share rate in megabits as a decimal.
+     * <p>Get the share rate in megabits as a decimal.
      * @return the share bandwidth in megabits per second, to two decimal places
      */
     public String getShareRateMegabits() {
@@ -343,7 +343,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Formats a share rate for the console, carrying the fraction only when the
+     * <p>Formats a share rate for the console, carrying the fraction only when the
      * rate has one.
      *
      * <p>The fraction used to be removed by matching the text {@code ".00"} in
@@ -363,7 +363,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Convert KB/s to a bit-rate string.
+     * <p>Convert KB/s to a bit-rate string.
      *
      * @param kbytes the rate in binary kilobytes per second
      * @return the formatted rate and monthly data HTML span
@@ -377,7 +377,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the inbound burst rate as a decimal.
+     * <p>Get the inbound burst rate as a decimal.
      * @return the inbound burst rate in kB/s, where kB is 1000 bytes, rounded to a whole number
      */
     public String getInboundBurstRate() {
@@ -385,7 +385,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the outbound burst rate as a decimal.
+     * <p>Get the outbound burst rate as a decimal.
      * @return the outbound burst rate in kB/s, where kB is 1000 bytes, rounded to a whole number
      */
     public String getOutboundBurstRate() {
@@ -393,7 +393,7 @@ public class ConfigNetHelper extends HelperBase {
     }
 
     /**
-     * Get the share percentage selection box HTML.
+     * <p>Get the share percentage selection box HTML.
      * @return the select element for the share percentage, with the current
      *         percentage marked as the selected option
      */
@@ -420,11 +420,11 @@ public class ConfigNetHelper extends HelperBase {
         buf.append("</select>\n");
         return buf.toString();
     }
-    /** Default share bandwidth in KBps. */
+    /** <p>Default share bandwidth in KBps. */
     public static final int DEFAULT_SHARE_KBPS = 48;
 
     /**
-     * Get the share bandwidth.
+     * <p>Get the share bandwidth.
      * @return in binary KBytes per second
      */
     public int getShareBandwidth() {

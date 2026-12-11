@@ -1,2 +1,2 @@
-/** core RRD4J implementation. */
+/** <p>core RRD4J implementation. */
 package org.rrd4j.core;

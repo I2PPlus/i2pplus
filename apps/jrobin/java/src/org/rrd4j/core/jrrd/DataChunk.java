@@ -5,40 +5,40 @@ import org.rrd4j.data.IPlottable;
 import org.rrd4j.data.LinearInterpolator;
 
 /**
- * Models a chunk of result data from an RRDatabase.
+ * <p>Models a chunk of result data from an RRDatabase.
  *
  * @version $Revision: 1.1 $
  */
 public class DataChunk {
 
-    /** Line separator of the text form */
+    /** <p>Line separator of the text form */
     private static final String NEWLINE = System.getProperty("line.separator");
 
-    /** Start time in seconds since epoch */
+    /** <p>Start time in seconds since epoch */
     private final long startTime;
 
-    /** Row number offset relative to current row. Can be negative */
+    /** <p>Row number offset relative to current row. Can be negative */
     final int startOffset;
 
-    /** Row number offset relative to current row */
+    /** <p>Row number offset relative to current row */
     final int endOffset;
 
-    /** Step in seconds */
+    /** <p>Step in seconds */
     private final long step;
 
-    /** Number of datasources must be equal to number of datasources in file */
+    /** <p>Number of datasources must be equal to number of datasources in file */
     final int dsCount;
 
-    /** The data values */
+    /** <p>The data values */
     final double[][] data;
-    /** Number of rows in the chunk. */
+    /** <p>Number of rows in the chunk. */
     private final int rows;
 
-    /** Map datasource name to datasource index */
+    /** <p>Map datasource name to datasource index */
     private final Map<String, Integer> nameindex;
 
     /**
-     * Creates an empty chunk of fetched data, allocating the value grid that
+     * <p>Creates an empty chunk of fetched data, allocating the value grid that
      * {@link Archive#loadData} then fills in with one row per archived time
      * step and one column per datasource.
      *
@@ -75,7 +75,7 @@ public class DataChunk {
     }
 
     /**
-     * Returns a summary of the contents of this data chunk. The first column is the time (RRD
+     * <p>Returns a summary of the contents of this data chunk. The first column is the time (RRD
      * format) and the following columns are the data source values.
      *
      * @return a summary of the contents of this data chunk.
@@ -101,7 +101,7 @@ public class DataChunk {
     }
 
     /**
-     * Returns the row offset of this chunk's first row.
+     * <p>Returns the row offset of this chunk's first row.
      *
      * @return the row number offset of this chunk's first row, relative to the current row
      */
@@ -110,7 +110,7 @@ public class DataChunk {
     }
 
     /**
-     * Returns the row offset just past this chunk's last row.
+     * <p>Returns the row offset just past this chunk's last row.
      *
      * @return the row number offset just past this chunk's last row, relative to the current row
      */
@@ -119,7 +119,7 @@ public class DataChunk {
     }
 
     /**
-     * Returns the seconds between consecutive rows in this chunk.
+     * <p>Returns the seconds between consecutive rows in this chunk.
      *
      * @return the number of seconds between consecutive rows in this chunk
      */
@@ -128,7 +128,7 @@ public class DataChunk {
     }
 
     /**
-     * Returns the number of datasources held per row.
+     * <p>Returns the number of datasources held per row.
      *
      * @return the number of datasources held per row in this chunk
      */
@@ -137,7 +137,7 @@ public class DataChunk {
     }
 
     /**
-     * Getter for the field <code>data</code>.
+     * <p>Getter for the field <code>data</code>.
      *
      * @return the stored values, one row per timestamp
      */
@@ -146,7 +146,7 @@ public class DataChunk {
     }
 
     /**
-     * Getter for the time stamps values.
+     * <p>Getter for the time stamps values.
      *
      * @return array of time stamps in seconds
      */
@@ -160,7 +160,7 @@ public class DataChunk {
     }
 
     /**
-     * Extract a datasource from the datachunck given is name as a Plottable
+     * <p>Extract a datasource from the datachunck given is name as a Plottable
      *
      * @param name the datasource name
      * @return a plottable for the datasource

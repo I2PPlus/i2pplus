@@ -12,18 +12,18 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Handle messages from router to router.  This class is NOT threadsafe.
+ * <p>Handle messages from router to router.  This class is NOT threadsafe.
  */
 public class I2NPMessageHandler {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The context the messages are read for. */
+    /** <p>The context the messages are read for. */
     private final I2PAppContext _context;
-    /** The message read last, reused between reads. */
+    /** <p>The message read last, reused between reads. */
     private I2NPMessage _lastRead;
 
     /**
-     * Message handler for reading and writing I2NP messages.
+     * <p>Message handler for reading and writing I2NP messages.
      * @param context router context supplying the app context and this handler's Log
      */
     public I2NPMessageHandler(I2PAppContext context) {
@@ -32,7 +32,7 @@ public class I2NPMessageHandler {
     }
 
     /**
-     * Clear the last message read from a byte array with an offset.
+     * <p>Clear the last message read from a byte array with an offset.
      * @return the last I2NP message read, or null if none is pending; the call clears it
      */
     public I2NPMessage lastRead() {
@@ -42,7 +42,7 @@ public class I2NPMessageHandler {
     }
 
     /**
-     * Read an I2NPMessage from the byte array and return the fully populated object.
+     * <p>Read an I2NPMessage from the byte array and return the fully populated object.
      *
      * @param data the buffer holding the serialized message
      * @return the fully populated message
@@ -55,7 +55,7 @@ public class I2NPMessageHandler {
     }
 
     /**
-     * Result is retrieved with {@link #lastRead()}.
+     * <p>Result is retrieved with {@link #lastRead()}.
      *
      * @param data the buffer holding the serialized message
      * @param offset the index in data at which the message starts
@@ -67,7 +67,7 @@ public class I2NPMessageHandler {
     }
 
     /**
-     * Limit the max to read from the data buffer, so that
+     * <p>Limit the max to read from the data buffer, so that
      * we can use a large buffer but prevent the reader from reading off the end.
      * <p>
      * Result is retrieved with lastRead().

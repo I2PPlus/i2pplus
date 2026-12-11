@@ -27,7 +27,7 @@ import net.i2p.data.SigningPublicKeyTest;
 import net.i2p.data.TunnelId;
 
 /**
- * Verifies how CreateLeaseSetMessage round-trips when the client's private key
+ * <p>Verifies how CreateLeaseSetMessage round-trips when the client's private key
  * is NOT the default ElGamal size.
  *
  * The router-side reader (doReadMessage) assumes a DSA 20-byte signing private
@@ -73,7 +73,7 @@ public class CreateLeaseSetMessageOffsetTest {
     }
 
     /**
-     * Serializes the message exactly as the client-side producer would and
+     * <p>Serializes the message exactly as the client-side producer would and
      * parses it back exactly as the router-side listener would.
      *
      * @param pk the encryption private key to put on the wire

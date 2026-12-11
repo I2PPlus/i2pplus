@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Encapsulates metadata about the GeoIP database. The database has a date, is a
+ * <p>Encapsulates metadata about the GeoIP database. The database has a date, is a
  * premium or standard version, and is one of the following types:
  *
  * <ul>
@@ -26,49 +26,49 @@ import java.util.Locale;
  */
 public class DatabaseInfo {
 
-    /** Country edition */
+    /** <p>Country edition */
     public static final int COUNTRY_EDITION = 1;
-    /** Region edition revision 0 */
+    /** <p>Region edition revision 0 */
     public static final int REGION_EDITION_REV0 = 7;
-    /** Region edition revision 1 */
+    /** <p>Region edition revision 1 */
     public static final int REGION_EDITION_REV1 = 3;
-    /** City edition revision 0 */
+    /** <p>City edition revision 0 */
     public static final int CITY_EDITION_REV0 = 6;
-    /** City edition revision 1 */
+    /** <p>City edition revision 1 */
     public static final int CITY_EDITION_REV1 = 2;
-    /** Organization edition */
+    /** <p>Organization edition */
     public static final int ORG_EDITION = 5;
-    /** ISP edition */
+    /** <p>ISP edition */
     public static final int ISP_EDITION = 4;
-    /** Proxy edition */
+    /** <p>Proxy edition */
     public static final int PROXY_EDITION = 8;
-    /** AS number edition */
+    /** <p>AS number edition */
     public static final int ASNUM_EDITION = 9;
-    /** Net speed edition */
+    /** <p>Net speed edition */
     public static final int NETSPEED_EDITION = 10;
-    /** Domain edition */
+    /** <p>Domain edition */
     public static final int DOMAIN_EDITION = 11;
-    /** Country edition IPv6 */
+    /** <p>Country edition IPv6 */
     public static final int COUNTRY_EDITION_V6 = 12;
-    /** AS number edition IPv6 */
+    /** <p>AS number edition IPv6 */
     public static final int ASNUM_EDITION_V6 = 21;
-    /** ISP edition IPv6 */
+    /** <p>ISP edition IPv6 */
     public static final int ISP_EDITION_V6 = 22;
-    /** Organization edition IPv6 */
+    /** <p>Organization edition IPv6 */
     public static final int ORG_EDITION_V6 = 23;
-    /** Domain edition IPv6 */
+    /** <p>Domain edition IPv6 */
     public static final int DOMAIN_EDITION_V6 = 24;
-    /** City edition revision 1 IPv6 */
+    /** <p>City edition revision 1 IPv6 */
     public static final int CITY_EDITION_REV1_V6 = 30;
-    /** City edition revision 0 IPv6 */
+    /** <p>City edition revision 0 IPv6 */
     public static final int CITY_EDITION_REV0_V6 = 31;
-    /** Net speed edition revision 1 */
+    /** <p>Net speed edition revision 1 */
     public static final int NETSPEED_EDITION_REV1 = 32;
-    /** Net speed edition revision 1 IPv6 */
+    /** <p>Net speed edition revision 1 IPv6 */
     public static final int NETSPEED_EDITION_REV1_V6 = 33;
 
     /**
-     * Parses the database build date.
+     * <p>Parses the database build date.
      * <p>
      * ROOT: the eight digits are read back as a Gregorian date, and a default of another
      * calendar (Thai Buddhist, Hijra) turns the same digits into a different year.
@@ -76,11 +76,11 @@ public class DatabaseInfo {
     private static final SimpleDateFormat formatter =
             new SimpleDateFormat("yyyyMMdd", Locale.ROOT);
 
-    /** The info string stored in the database. */
+    /** <p>The info string stored in the database. */
     private String info;
 
     /**
-     * Creates a new DatabaseInfo object given the database info String.
+     * <p>Creates a new DatabaseInfo object given the database info String.
      *
      * @param info raw database info string, holding the type code, build date and FREE marker
      */
@@ -89,7 +89,7 @@ public class DatabaseInfo {
     }
 
     /**
-     * Returns the edition code for the loaded database, one of the
+     * <p>Returns the edition code for the loaded database, one of the
      * COUNTRY_EDITION, REGION_EDITION_* or CITY_EDITION_* constants declared
      * in this class. An empty or missing info string reads as COUNTRY_EDITION.
      *
@@ -107,7 +107,7 @@ public class DatabaseInfo {
     }
 
     /**
-     * Returns true if the database is the premium version.
+     * <p>Returns true if the database is the premium version.
      *
      * @return true if the premium version of the database.
      */
@@ -116,7 +116,7 @@ public class DatabaseInfo {
     }
 
     /**
-     * Returns the date of the database.
+     * <p>Returns the date of the database.
      *
      * @return the date of the database.
      */

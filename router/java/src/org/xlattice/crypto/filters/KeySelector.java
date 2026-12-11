@@ -1,6 +1,7 @@
 package org.xlattice.crypto.filters;
 
 /**
+ * <p>
  * Utility class for extracting word and bit offsets from cryptographic keys for Bloom filter operations.
  *
  * <p>KeySelector provides the core functionality needed to map cryptographic keys
@@ -45,17 +46,17 @@ package org.xlattice.crypto.filters;
  */
 public class KeySelector {
 
-    /** Bits in the full key block. */
+    /** <p>Bits in the full key block. */
     private final int m;
-    /** Bits selected from the block. */
+    /** <p>Bits selected from the block. */
     private final int k;
-    /** Which individual bits are selected. */
+    /** <p>Which individual bits are selected. */
     private final BitSelector  bitSel;
-    /** Which words are selected. */
+    /** <p>Which words are selected. */
     private final WordSelector wordSel;
 
     /**
-     * Interface for extracting bit offsets from cryptographic keys for Bloom filter operations.
+     * <p>Interface for extracting bit offsets from cryptographic keys for Bloom filter operations.
      *
      * <p>Bit selectors are used to determine which bits in a key should be examined
      * or set when performing Bloom filter operations. Each bit offset represents
@@ -74,7 +75,7 @@ public class KeySelector {
      */
     public interface BitSelector {
         /**
-         * Extracts k bit offsets from a key for Bloom filter operations.
+         * <p>Extracts k bit offsets from a key for Bloom filter operations.
          *
          * <p>This method populates the provided bitOffset array with k integer
          * values, each representing a bit position within the key that should
@@ -95,7 +96,7 @@ public class KeySelector {
     }
 
     /**
-     * Interface for extracting word offsets from cryptographic keys for Bloom filter operations.
+     * <p>Interface for extracting word offsets from cryptographic keys for Bloom filter operations.
      *
      * <p>Word selectors are used to determine which words (multi-bit groups)
      * in a key should be examined or set when performing Bloom filter operations.
@@ -120,7 +121,7 @@ public class KeySelector {
      */
     public interface WordSelector {
         /**
-         * Extracts k word offsets from a key for Bloom filter operations.
+         * <p>Extracts k word offsets from a key for Bloom filter operations.
          *
          * <p>This method populates the provided wordOffset array with k integer
          * values, each representing a word position within the key that should
@@ -141,16 +142,16 @@ public class KeySelector {
         public void getWordSelectors(byte[] b, int offset, int length, int[] wordOffset);
     }
 
-    /** AND with byte to expose index-many bits */
+    /** <p>AND with byte to expose index-many bits */
     private final static int[] UNMASK = {
  // 0  1  2  3   4   5   6    7    8   9     10   11     12    13     14     15
     0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023, 2047, 4095, 8191, 16383, 32767};
-    /** AND with byte to zero out index-many bits */
+    /** <p>AND with byte to zero out index-many bits */
     private final static int[] MASK   = {
     ~0,~1,~3,~7,~15,~31,~63,~127,~255,~511,~1023,~2047,~4095,~8191,~16383,~32767};
 
     /**
-     * Creates a key selector for a Bloom filter with specified parameters.
+     * <p>Creates a key selector for a Bloom filter with specified parameters.
      *
      * <p>This constructor initializes both bit and word selectors with the
      * appropriate algorithms for the given m and k values. The selectors
@@ -189,7 +190,7 @@ public class KeySelector {
     }
 
     /**
-     * Generic implementation of BitSelector for extracting bit offsets from cryptographic keys.
+     * <p>Generic implementation of BitSelector for extracting bit offsets from cryptographic keys.
      *
      * <p>This implementation uses a 5-bit stride algorithm to extract k bit
      * positions from key data. It's suitable for general values of m (filter size)
@@ -210,10 +211,10 @@ public class KeySelector {
      *
      */
      public class GenericBitSelector implements BitSelector {
-         /** Selects bits from any key data. */
+         /** <p>Selects bits from any key data. */
          public GenericBitSelector() {}
          /**
-          * Extracts k bit offsets from key data using 5-bit stride algorithm.
+          * <p>Extracts k bit offsets from key data using 5-bit stride algorithm.
           *
           * <p>This method processes the key data byte by byte, extracting
           * bit positions at 5-bit intervals. For each bit position, it
@@ -254,6 +255,7 @@ public class KeySelector {
         }
     }
     /**
+     * <p>
      * Generic implementation of WordSelector for extracting word offsets from cryptographic keys.
      *
      * <p>This implementation uses a variable stride algorithm to extract k word
@@ -280,10 +282,10 @@ public class KeySelector {
      *
      */
      public class GenericWordSelector implements WordSelector {
-         /** Selects words from any key data. */
+         /** <p>Selects words from any key data. */
          public GenericWordSelector() {}
         /**
-         * Extracts k word offsets from key data using variable stride algorithm.
+         * <p>Extracts k word offsets from key data using variable stride algorithm.
          *
          * <p>This method processes the key data to calculate word positions
          * for Bloom filter operations. Each word offset represents the starting
@@ -350,7 +352,7 @@ public class KeySelector {
     }
 
     /**
-     * Given a key, populate the word and bit offset arrays, each
+     * <p>Given a key, populate the word and bit offset arrays, each
      * of which has k elements.
      *
      * @param key cryptographic key used in populating the arrays
@@ -363,7 +365,7 @@ public class KeySelector {
     }
 
     /**
-     * Given a key, populate the word and bit offset arrays, each
+     * <p>Given a key, populate the word and bit offset arrays, each
      * of which has k elements.
      *
      * @param key cryptographic key used in populating the arrays

@@ -39,12 +39,12 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * Generates the search landing page for the generated API documentation.
+ * <p>Generates the search landing page for the generated API documentation.
  */
 public class SearchWriter extends HtmlDocletWriter {
 
     /**
-     * Constructor to construct SearchWriter object.
+     * <p>Constructor to construct SearchWriter object.
      * @param configuration the configuration
      */
     public SearchWriter(HtmlConfiguration configuration) {
@@ -66,7 +66,7 @@ public class SearchWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Adds the search file contents to the content tree.
+     * <p>Adds the search file contents to the content tree.
      */
     protected void addSearchFileContents(Content contentTree) {
 

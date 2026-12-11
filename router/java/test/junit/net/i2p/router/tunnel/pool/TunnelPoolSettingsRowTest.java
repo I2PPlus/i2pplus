@@ -8,7 +8,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * The settings-change row. A client re-sending its tunnel config is routine, and
+ * <p>The settings-change row. A client re-sending its tunnel config is routine, and
  * the row used to append the whole {@link TunnelPoolSettings} dump - a dozen
  * lines of I2CP options including the destination's aliases, which for a torrent
  * are its file names. These tests pin the two-line summary and the rule that a
@@ -25,7 +25,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * The summary names the four values that decide what gets built, as one
+     * <p>The summary names the four values that decide what gets built, as one
      * continuation bullet, and carries none of the I2CP property dump.
      */
     @Test
@@ -43,7 +43,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * A pool configured to zero hops says so in words that say what is enabled,
+     * <p>A pool configured to zero hops says so in words that say what is enabled,
      * not a tick or an int.
      */
     @Test
@@ -55,7 +55,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * A re-send that moves nothing a build reads produces no INFO row at all.
+     * <p>A re-send that moves nothing a build reads produces no INFO row at all.
      * This is the volume fix: the same config arrives again on every torrent a
      * client starts.
      */
@@ -71,7 +71,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * A changed value is reported as old -> new, the house form for an outcome,
+     * <p>A changed value is reported as old -> new, the house form for an outcome,
      * so the row says what the client asked for rather than what its config
      * happens to contain.
      */
@@ -82,7 +82,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * Length and its variance are one setting - a pool's length is only ever
+     * <p>Length and its variance are one setting - a pool's length is only ever
      * known as a range - so they change on one segment, not two.
      */
     @Test
@@ -94,7 +94,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * Going zero-hop is the change most likely to matter to a pool's anonymity,
+     * <p>Going zero-hop is the change most likely to matter to a pool's anonymity,
      * and it is reported in the same words the summary uses.
      */
     @Test
@@ -108,7 +108,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * A pool that changes direction is a different pool, and the row says so.
+     * <p>A pool that changes direction is a different pool, and the row says so.
      */
     @Test
     public void testDirectionFlipIsReported() {
@@ -122,7 +122,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * Several changes ride one row, separated the house way, and the row stays
+     * <p>Several changes ride one row, separated the house way, and the row stays
      * inside the log's width even when every build-deciding setting moved at
      * once.
      */
@@ -148,7 +148,7 @@ public class TunnelPoolSettingsRowTest {
     }
 
     /**
-     * An exploratory pool carries a different message priority from a client
+     * <p>An exploratory pool carries a different message priority from a client
      * pool, so a flip in kind shows up as a priority change rather than going
      * unreported.
      */

@@ -6,18 +6,18 @@
 package org.cybergarage.util;
 
 /**
- * A simple mutex implementation for thread synchronization. This class provides basic locking
+ * <p>A simple mutex implementation for thread synchronization. This class provides basic locking
  * mechanisms using synchronized methods and wait/notify for inter-thread communication.
  */
 public class Mutex {
-    /** True while a thread holds the lock. */
+    /** <p>True while a thread holds the lock. */
     private boolean syncLock;
 
     ////////////////////////////////////////////////
     //	Constructor
     ////////////////////////////////////////////////
 
-    /** Creates a new Mutex instance in the unlocked state. */
+    /** <p>Creates a new Mutex instance in the unlocked state. */
     public Mutex() {
         syncLock = false;
     }
@@ -27,6 +27,7 @@ public class Mutex {
     ////////////////////////////////////////////////
 
     /**
+     * <p>
      * Acquires the lock, blocking if necessary until the lock is available. If the lock is already
      * held, the calling thread will wait until it's released.
      */
@@ -43,6 +44,7 @@ public class Mutex {
     }
 
     /**
+     * <p>
      * Releases the lock and notifies all waiting threads. This method should only be called by the
      * thread that currently holds the lock.
      */

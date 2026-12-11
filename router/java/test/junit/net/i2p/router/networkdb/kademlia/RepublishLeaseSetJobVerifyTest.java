@@ -13,7 +13,7 @@ import net.i2p.data.TunnelId;
 import org.junit.Test;
 
 /**
- * Tests whether a floodfill's answer counts as proof that our LeaseSet publish
+ * <p>Tests whether a floodfill's answer counts as proof that our LeaseSet publish
  * landed.
  * <p>The verification used the floodfill's anti-clobber rule in reverse and asked
  * for a copy strictly newer than the one we published. A successful store leaves
@@ -33,7 +33,7 @@ import org.junit.Test;
  */
 public class RepublishLeaseSetJobVerifyTest {
 
-    /** A fixed second-aligned stamp, as {@link LeaseSet2#setPublished} rounds it. */
+    /** <p>A fixed second-aligned stamp, as {@link LeaseSet2#setPublished} rounds it. */
     private static final long PUB = 1_700_000_000_000L;
 
     private static LeaseSet2 ls2(long published, long leaseEnd) {
@@ -58,7 +58,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * The common case: the store landed, so the floodfill returns the same
+     * <p>The common case: the store landed, so the floodfill returns the same
      * generation we sent. This is what used to read as a failure.
      */
     @Test
@@ -68,28 +68,28 @@ public class RepublishLeaseSetJobVerifyTest {
         assertTrue(RepublishLeaseSetJob.publishConfirmed(theirs, ours));
     }
 
-    /** A newer generation on the floodfill also proves the publish landed. */
+    /** <p>A newer generation on the floodfill also proves the publish landed. */
     @Test
     public void aNewerCopyIsConfirmation() {
         assertTrue(RepublishLeaseSetJob.publishConfirmed(ls2(PUB + 1000L, PUB + 601_000L),
                                                          ls2(PUB, PUB + 600_000L)));
     }
 
-    /** An older copy means our store was dropped or has not arrived yet. */
+    /** <p>An older copy means our store was dropped or has not arrived yet. */
     @Test
     public void anOlderCopyIsNotConfirmation() {
         assertFalse(RepublishLeaseSetJob.publishConfirmed(ls2(PUB - 1000L, PUB + 599_000L),
                                                          ls2(PUB, PUB + 600_000L)));
     }
 
-    /** No copy at all is the genuine miss the check was written for. */
+    /** <p>No copy at all is the genuine miss the check was written for. */
     @Test
     public void aMissingCopyIsNotConfirmation() {
         assertFalse(RepublishLeaseSetJob.publishConfirmed(null, ls2(PUB, PUB + 600_000L)));
     }
 
     /**
-     * Two LeaseSets of the same generation differ only in their leases, so the
+     * <p>Two LeaseSets of the same generation differ only in their leases, so the
      * published stamp decides, and an equal stamp is the same generation - the
      * mint keeps it strictly increasing, so nothing newer can share it.
      */
@@ -100,7 +100,7 @@ public class RepublishLeaseSetJobVerifyTest {
         assertTrue(RepublishLeaseSetJob.publishConfirmed(theirs, ours));
     }
 
-    /** Legacy type 1 has no stamp, so its lease dates decide. */
+    /** <p>Legacy type 1 has no stamp, so its lease dates decide. */
     @Test
     public void legacyLeaseSetsCompareOnLeaseDates() {
         LeaseSet ours = ls1(PUB + 600_000L);
@@ -108,14 +108,14 @@ public class RepublishLeaseSetJobVerifyTest {
         assertFalse(RepublishLeaseSetJob.publishConfirmed(ls1(PUB + 500_000L), ours));
     }
 
-    /** A legacy copy on the floodfill is not the LeaseSet2 we published. */
+    /** <p>A legacy copy on the floodfill is not the LeaseSet2 we published. */
     @Test
     public void aDifferentTypeIsNotConfirmation() {
         LeaseSet2 ours = ls2(PUB, PUB + 600_000L);
         assertFalse(RepublishLeaseSetJob.publishConfirmed(ls1(PUB + 300_000L), ours));
     }
 
-    /** The row says how fresh each side is, in the units the rest of the job uses. */
+    /** <p>The row says how fresh each side is, in the units the rest of the job uses. */
     @Test
     public void theRowNamesTheRemainingLifetime() {
         long now = PUB + 100_000L;
@@ -126,7 +126,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * A store ack that the floodfill confirms needs no second publish. This is
+     * <p>A store ack that the floodfill confirms needs no second publish. This is
      * the answer every publication now gets, so it is the common case and must
      * not re-flood.
      */
@@ -136,7 +136,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * A store ack the floodfill contradicts: it answered, and the copy it holds
+     * <p>A store ack the floodfill contradicts: it answered, and the copy it holds
      * is not ours. This is the case the check exists for - a destination whose
      * publication was "confirmed" on schedule for the whole measurement window
      * while 679 lookups in 20 minutes could not find the LeaseSet at all.
@@ -147,7 +147,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * A check that never ran disproves nothing. Republishing on it would re-flood
+     * <p>A check that never ran disproves nothing. Republishing on it would re-flood
      * the same LeaseSet every interval for as long as the lookup keeps failing,
      * and the ack we already hold is better evidence than a lookup that timed
      * out. Both answers are pinned: the check's failure is the reason, not its
@@ -160,7 +160,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * The failure path is different: the publish already failed, so the check is
+     * <p>The failure path is different: the publish already failed, so the check is
      * only a diagnostic and that path republishes whatever it answered. All four
      * combinations are pinned so the asymmetry cannot be flattened by accident.
      */
@@ -173,7 +173,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * The check waits out propagation and its own 10s lookup, and still lands
+     * <p>The check waits out propagation and its own 10s lookup, and still lands
      * inside the 5-minute republish interval, so a publication that did not take
      * is caught in the interval that made it rather than one lifetime later.
      */
@@ -188,7 +188,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * The confirmation row is the only sign, at the default log level, that a
+     * <p>The confirmation row is the only sign, at the default log level, that a
      * publication was checked at all, so it is due the first time and then once
      * per window - never twice inside one.
      */
@@ -205,7 +205,7 @@ public class RepublishLeaseSetJobVerifyTest {
     }
 
     /**
-     * The window is sized to the publish interval, not to the check: a scheduled
+     * <p>The window is sized to the publish interval, not to the check: a scheduled
      * publish still gets its row, while a destination that re-mints and re-floods
      * every couple of minutes does not print one line per publish.
      */

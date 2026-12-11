@@ -8,7 +8,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * The downloads the file list offers to the browser as text, and the case the
+ * <p>The downloads the file list offers to the browser as text, and the case the
  * name is read in.
  *
  * <p>Most of the decision is the MIME type the console detects, and the rest is
@@ -23,11 +23,11 @@ import org.junit.Test;
  */
 public class TextFileExtensionTest {
 
-    /** The decision is a static one over the name and its type. */
+    /** <p>The decision is a static one over the name and its type. */
     public TextFileExtensionTest() {}
 
     /**
-     * A type the console detects as text is text whatever the name is, and an
+     * <p>A type the console detects as text is text whatever the name is, and an
      * empty type - nothing detected - is decided by the extension alone, so a
      * name that only looks like a type is not text.
      */
@@ -42,7 +42,7 @@ public class TextFileExtensionTest {
     }
 
     /**
-     * The extensions the detector does not know are still text, in whatever case
+     * <p>The extensions the detector does not know are still text, in whatever case
      * the torrent's author wrote them in.
      */
     @Test
@@ -56,7 +56,7 @@ public class TextFileExtensionTest {
     }
 
     /**
-     * A name that is only similar to one of the extensions is not text - the
+     * <p>A name that is only similar to one of the extensions is not text - the
      * match is the end of the name, not a part of it, so a directory called
      * reports.ini/ stays a directory listing.
      */
@@ -69,7 +69,7 @@ public class TextFileExtensionTest {
     }
 
     /**
-     * Under a Turkish default locale the table still has to match: ".INI" folds
+     * <p>Under a Turkish default locale the table still has to match: ".INI" folds
      * to a dotless ı otherwise, and the file is offered as a download.
      */
     @Test

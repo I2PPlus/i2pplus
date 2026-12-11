@@ -12,23 +12,23 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * SAM v3 datagram session implementation.
+ * <p>SAM v3 datagram session implementation.
  *
  * @since 0.9.25
  */
 class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDatagramReceiver {
 
-    /** The handler that created this session. */
+    /** <p>The handler that created this session. */
     private final SAMv3Handler handler;
-    /** The UDP server the session is registered with. */
+    /** <p>The UDP server the session is registered with. */
     private final SAMv3DatagramServer server;
-    /** Name the client gave this session. */
+    /** <p>Name the client gave this session. */
     private final String nick;
-    /** Where the client's datagrams come from. */
+    /** <p>Where the client's datagrams come from. */
     private final SocketAddress clientAddress;
 
     /**
-     * Get the session nickname.
+     * <p>Get the session nickname.
      *
      * @return the nickname this session is registered under with the SAM v3 handler
      */
@@ -37,7 +37,7 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     }
 
     /**
-     * Build a DatagramSession according to informations registered
+     * <p>Build a DatagramSession according to informations registered
      * with the given nickname
      * <p>
      * Caller MUST call start().
@@ -71,7 +71,7 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     }
 
     /**
-     * Look up the registered session record for the given nickname,
+     * <p>Look up the registered session record for the given nickname,
      * throwing if it has already disappeared.
      *
      * @param nick the nickname the session was registered under
@@ -87,7 +87,7 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     }
 
     /**
-     * Build a Datagram Session on an existing i2p session
+     * <p>Build a Datagram Session on an existing i2p session
      * registered with the given nickname
      * <p>
      * Caller MUST call start().
@@ -125,7 +125,7 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     }
 
     /**
-     * Receive a datagram from I2P and forward to the SAM client.
+     * <p>Receive a datagram from I2P and forward to the SAM client.
      *
      * @param sender the destination that sent the datagram
      * @param data the datagram payload
@@ -144,7 +144,7 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     }
 
     /**
-     * Receive a datagram from I2P and forward to the SAM client, for DG3, where
+     * <p>Receive a datagram from I2P and forward to the SAM client, for DG3, where
      * the sender is only known by hash.
      *
      * @param sender hash of the destination that sent the datagram
@@ -165,7 +165,7 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     }
 
     /**
-     * Writes one DATAGRAM REPLY to the UDP client: the sender, as base64 for
+     * <p>Writes one DATAGRAM REPLY to the UDP client: the sender, as base64 for
      * DG1/DG2 or base32 for DG3, then the ports, then the payload.
      *
      * @param sender the sender, already encoded for the wire
@@ -193,7 +193,7 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     }
 
     /**
-     * Stop receiving datagrams.
+     * <p>Stop receiving datagrams.
      */
     public void stopDatagramReceiving() { /* no-op */ }
 }

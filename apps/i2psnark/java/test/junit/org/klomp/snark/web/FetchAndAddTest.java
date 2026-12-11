@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the pure state-derivation helpers in {@link FetchAndAdd} that need no router:
+ * <p>Tests for the pure state-derivation helpers in {@link FetchAndAdd} that need no router:
  * the downloaded-bytes sentinel guard and the sanitized failure-message concatenation.
  *
  * @since 0.9.71+
@@ -13,7 +13,7 @@ import org.junit.Test;
 public class FetchAndAddTest {
 
     /**
-     * Before the first byte the total is -1; the reported downloaded count must be 0, not a
+     * <p>Before the first byte the total is -1; the reported downloaded count must be 0, not a
      * bogus value derived from the -1 sentinel.
      */
     @Test

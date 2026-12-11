@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins when the periodic throughput-floor check starts running for a
+ * <p>Pins when the periodic throughput-floor check starts running for a
  * connection. The hard-stall rule needs no baseline and no goodput windows
  * (see ConnectionThroughputFloorTest), so arming the check only after three
  * windows means a transfer that goes quiet inside its first 30 seconds is
@@ -18,12 +18,12 @@ import org.junit.Test;
 public class ConnectionFloorArmingTest {
 
     /**
-     * Holds nothing: each case hands the predicate its own progress timestamp.
+     * <p>Holds nothing: each case hands the predicate its own progress timestamp.
      */
     public ConnectionFloorArmingTest() {
     }
 
-    /** A connection that has never been acknowledged belongs to the retransmit path. */
+    /** <p>A connection that has never been acknowledged belongs to the retransmit path. */
     @Test
     public void testNoProgressNeverArms() {
         assertFalse(Connection.shouldArmFloorCheck(0));
@@ -31,7 +31,7 @@ public class ConnectionFloorArmingTest {
     }
 
     /**
-     * The first acknowledged progress arms it: from that moment there is a next
+     * <p>The first acknowledged progress arms it: from that moment there is a next
      * byte the connection expects, and a gap in it is measurable.
      */
     @Test
@@ -41,7 +41,7 @@ public class ConnectionFloorArmingTest {
     }
 
     /**
-     * Long-stale progress still arms. Whether the gap is a stall is the check's
+     * <p>Long-stale progress still arms. Whether the gap is a stall is the check's
      * decision, so arming cannot depend on how recent the progress was - that
      * is the guard that made the detector inert for a stalled transfer.
      */

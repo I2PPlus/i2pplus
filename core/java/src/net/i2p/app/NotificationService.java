@@ -1,7 +1,7 @@
 package net.i2p.app;
 
 /**
- * A service to send messages to users.
+ * <p>A service to send messages to users.
  * This service is currently provided by desktopgui (when supported and enabled).
  * Other applications may support this interface in the future.
  * <p>
@@ -20,7 +20,7 @@ package net.i2p.app;
 public interface NotificationService {
 
     /**
-     * Send a (possibly delayed) notification to the user.
+     * <p>Send a (possibly delayed) notification to the user.
      *
      * @param source e.g. "i2psnark"
      * @param category may be null, probably unused
@@ -33,7 +33,7 @@ public interface NotificationService {
     public int notify(String source, String category, int priority, String title, String message, String path);
 
     /**
-     * Cancel a notification if possible.
+     * <p>Cancel a notification if possible.
      *
      * @param id as received from {@link #notify}
      * @return true if the notification was cancelled
@@ -41,7 +41,7 @@ public interface NotificationService {
     public boolean cancel(int id);
 
     /**
-     * Update the text of a notification if possible.
+     * <p>Update the text of a notification if possible.
      *
      * @param id as received from notify()
      * @param title for the popup, translated

@@ -5,15 +5,15 @@ import net.i2p.crypto.eddsa.math.GroupElement;
 import net.i2p.crypto.eddsa.math.ScalarOps;
 
 /**
- * EdDSA Curve specification that can also be referred to by name.
+ * <p>EdDSA Curve specification that can also be referred to by name.
  *
  */
 public class EdDSANamedCurveSpec extends EdDSAParameterSpec {
-    /** The curve name. */
+    /** <p>The curve name. */
     private final String name;
 
     /**
-     * Create a named curve specification.
+     * <p>Create a named curve specification.
      *
      * @param name the curve name
      * @param curve the twisted Edwards curve, supplying the finite field and parameter d
@@ -27,7 +27,7 @@ public class EdDSANamedCurveSpec extends EdDSAParameterSpec {
     }
 
     /**
-     * Return the curve name.
+     * <p>Return the curve name.
      *
      * @return the curve name
      */

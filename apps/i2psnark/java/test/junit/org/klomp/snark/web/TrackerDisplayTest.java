@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests for the tracker display helpers of the torrent details page: the label
+ * <p>Tests for the tracker display helpers of the torrent details page: the label
  * a tracker pill shows, the link it carries, the fragment that composes them,
  * and the split of an announce list into the I2P trackers that are shown and
  * the non-I2P ones that are only counted.
@@ -19,20 +19,20 @@ import org.junit.Test;
  */
 public class TrackerDisplayTest {
 
-    /** A real b32 address of a known tracker, used to pin the "leave it alone" rule. */
+    /** <p>A real b32 address of a known tracker, used to pin the "leave it alone" rule. */
     private static final String B32 = "nfrjvknwcw47itotkzmk6mdlxmxfxsxhbhlr5ozhlsuavcogv4hq";
 
-    /** A base-64 destination long enough (516 chars) to need a b32 conversion. */
+    /** <p>A base-64 destination long enough (516 chars) to need a b32 conversion. */
     private static final String B64 = longString(516, 'A');
 
     /**
-     * Runs the checks on the tracker display helpers.
+     * <p>Runs the checks on the tracker display helpers.
      */
     public TrackerDisplayTest() {
     }
 
     /**
-     * A string of the requested length, for host-length thresholds.
+     * <p>A string of the requested length, for host-length thresholds.
      *
      * @param len the length wanted
      * @param c the character to fill with
@@ -45,7 +45,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * Count non-overlapping occurrences of a tag.
+     * <p>Count non-overlapping occurrences of a tag.
      *
      * @param s the html to count in
      * @param tag the exact text to count, e.g. "&lt;/a&gt;"
@@ -59,7 +59,7 @@ public class TrackerDisplayTest {
 
     // ---- labels ----
 
-    /** An I2P host loses its scheme, path, port and boilerplate prefix. */
+    /** <p>An I2P host loses its scheme, path, port and boilerplate prefix. */
     @Test
     public void testShortensI2PPrefixes() {
         assertEquals("postman", I2PSnarkServlet.shortTrackerLabel("http://tracker2.postman.i2p/announce.php"));
@@ -71,7 +71,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * The prefix strip has to run before the "UDP " label is added, and the
+     * <p>The prefix strip has to run before the "UDP " label is added, and the
      * port has to go: the shipped order left "UDP opentracker.dg2" where the
      * http trackers showed "dg2".
      */
@@ -84,7 +84,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * A clearnet tracker keeps its full host, so it is visibly not one of the
+     * <p>A clearnet tracker keeps its full host, so it is visibly not one of the
      * I2P pills, and no prefix of it is trimmed away.
      */
     @Test
@@ -96,13 +96,13 @@ public class TrackerDisplayTest {
                      I2PSnarkServlet.shortTrackerLabel("https://tracker.opentrackr.org:1337/announce"));
     }
 
-    /** A b32 address is already unique, so it is shown whole, not stripped to a suffix. */
+    /** <p>A b32 address is already unique, so it is shown whole, not stripped to a suffix. */
     @Test
     public void testB32HostLeftAlone() {
         assertEquals(B32 + ".b32.i2p", I2PSnarkServlet.shortTrackerLabel("http://" + B32 + ".b32.i2p/announce.php"));
     }
 
-    /** A host over 67 characters is cut to 40, an ellipsis, then the last 8. */
+    /** <p>A host over 67 characters is cut to 40, an ellipsis, then the last 8. */
     @Test
     public void testLongLabelTruncated() {
         String label = I2PSnarkServlet.shortTrackerLabel("http://" + longString(70, 'a') + ".i2p/announce");
@@ -113,14 +113,14 @@ public class TrackerDisplayTest {
         assertTrue(label, label.endsWith(longString(8, 'a')));
     }
 
-    /** A null or empty announce URL gives an empty label, not a crash. */
+    /** <p>A null or empty announce URL gives an empty label, not a crash. */
     @Test
     public void testEmptyLabel() {
         assertEquals("", I2PSnarkServlet.shortTrackerLabel(null));
         assertEquals("", I2PSnarkServlet.shortTrackerLabel(""));
     }
 
-    /** The label is html, so a hostile announce URL has to arrive escaped. */
+    /** <p>The label is html, so a hostile announce URL has to arrive escaped. */
     @Test
     public void testLabelEscaped() {
         assertEquals("x&lt;i&gt;", I2PSnarkServlet.shortTrackerLabel("http://x<i>.i2p/announce"));
@@ -128,7 +128,7 @@ public class TrackerDisplayTest {
         assertFalse(label, label.contains("<"));
     }
 
-    /** A scheme-less announce still loses its port and path. */
+    /** <p>A scheme-less announce still loses its port and path. */
     @Test
     public void testNoScheme() {
         assertEquals("tracker.example.com", I2PSnarkServlet.shortTrackerLabel("tracker.example.com:80/announce"));
@@ -136,7 +136,7 @@ public class TrackerDisplayTest {
 
     // ---- links ----
 
-    /** An I2P tracker links to its home page: path dropped, port kept. */
+    /** <p>An I2P tracker links to its home page: path dropped, port kept. */
     @Test
     public void testI2PHomes() {
         assertEquals("http://tracker2.postman.i2p/", I2PSnarkServlet.trackerHomeHref("http://tracker2.postman.i2p/announce.php"));
@@ -145,7 +145,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * The console must not hand the browser a clearnet url for a torrent that
+     * <p>The console must not hand the browser a clearnet url for a torrent that
      * is only announced to over I2P, so a non-I2P host gets no anchor at all.
      */
     @Test
@@ -156,7 +156,7 @@ public class TrackerDisplayTest {
         assertNull(I2PSnarkServlet.trackerHomeHref(null));
     }
 
-    /** A full base-64 destination is the caller's b32 conversion, not a link. */
+    /** <p>A full base-64 destination is the caller's b32 conversion, not a link. */
     @Test
     public void testB64DestDefersToB32() {
         assertNull(I2PSnarkServlet.trackerHomeHref("udp://" + B64 + ":6969/announce"));
@@ -165,7 +165,7 @@ public class TrackerDisplayTest {
     // ---- fragments ----
 
     /**
-     * The shipped code opened an anchor for a udp tracker and closed it only
+     * <p>The shipped code opened an anchor for a udp tracker and closed it only
      * when a details-page link existed, so the anchor swallowed every tracker
      * pill that followed it in the row.
      */
@@ -176,14 +176,14 @@ public class TrackerDisplayTest {
         assertEquals("<a href=\"http://opentracker.dg2.i2p:6969/\" target=_blank>UDP dg2</a>", f);
     }
 
-    /** With nothing to link to, the label stands alone, with no tags at all. */
+    /** <p>With nothing to link to, the label stands alone, with no tags at all. */
     @Test
     public void testUnlinkedFragmentHasNoTags() {
         assertEquals("tracker.example.com",
                      I2PSnarkServlet.trackerFragment("http://tracker.example.com/announce", null, null));
     }
 
-    /** A details-page opening tag wins over the home page, and is closed once. */
+    /** <p>A details-page opening tag wins over the home page, and is closed once. */
     @Test
     public void testDetailsTagWins() {
         String f = I2PSnarkServlet.trackerFragment("http://tracker2.postman.i2p/announce.php",
@@ -191,7 +191,7 @@ public class TrackerDisplayTest {
         assertEquals("<a class=tLink href=\"x\">postman</a>", f);
     }
 
-    /** Every announce, linked or not, has to leave the tags balanced. */
+    /** <p>Every announce, linked or not, has to leave the tags balanced. */
     @Test
     public void testFragmentsAlwaysBalance() {
         List<String> announces = Arrays.asList("http://tracker2.postman.i2p/announce.php",
@@ -210,7 +210,7 @@ public class TrackerDisplayTest {
 
     // ---- announce list split ----
 
-    /** Tiers repeat trackers, so the row shows each one once, in first-seen order. */
+    /** <p>Tiers repeat trackers, so the row shows each one once, in first-seen order. */
     @Test
     public void testSplitsAndDedupes() {
         List<List<String>> alist = Arrays.asList(
@@ -221,7 +221,7 @@ public class TrackerDisplayTest {
         assertEquals(1, I2PSnarkServlet.nonI2PTrackerCount(alist, false));
     }
 
-    /** A udp tracker is only usable, and so only shown, when the config allows it. */
+    /** <p>A udp tracker is only usable, and so only shown, when the config allows it. */
     @Test
     public void testUdpGatedByConfig() {
         List<List<String>> alist = Arrays.asList(Arrays.asList("udp://opentracker.dg2.i2p:6969/announce"));
@@ -231,7 +231,7 @@ public class TrackerDisplayTest {
         assertEquals(0, I2PSnarkServlet.nonI2PTrackerCount(alist, true));
     }
 
-    /** A null announce list, and a null tier inside one, are not crashes. */
+    /** <p>A null announce list, and a null tier inside one, are not crashes. */
     @Test
     public void testNullListAndTiers() {
         assertEquals(Collections.emptyList(), I2PSnarkServlet.i2pTrackers(null, true));
@@ -244,7 +244,7 @@ public class TrackerDisplayTest {
         assertEquals(0, I2PSnarkServlet.nonI2PTrackerCount(alist, true));
     }
 
-    /** The two halves of the split have to account for every distinct announce. */
+    /** <p>The two halves of the split have to account for every distinct announce. */
     @Test
     public void testPartitionCoversEveryEntry() {
         List<List<String>> alist = Arrays.asList(
@@ -258,7 +258,7 @@ public class TrackerDisplayTest {
         }
     }
 
-    /** A torrent with no announce list at all is not a crash, and shows nothing. */
+    /** <p>A torrent with no announce list at all is not a crash, and shows nothing. */
     @Test
     public void testEmptyTiers() {
         List<List<String>> alist = Collections.emptyList();
@@ -269,7 +269,7 @@ public class TrackerDisplayTest {
     // ---- grouping the pills by host, and saying which transport is in use ----
 
     /**
-     * The two URLs a tracker that answers on both transports is listed as share
+     * <p>The two URLs a tracker that answers on both transports is listed as share
      * one host, so they group into one pill.
      */
     @Test
@@ -284,7 +284,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * A URL with no scheme is keyed as given, lower-cased, since there is no
+     * <p>A URL with no scheme is keyed as given, lower-cased, since there is no
      * host to take out of it without guessing.
      */
     @Test
@@ -294,7 +294,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * The pill for a host links the URL of the transport we are announcing over,
+     * <p>The pill for a host links the URL of the transport we are announcing over,
      * so the link and the badge agree, and falls back to the first of the group
      * when the host is listed only over the other one.
      */
@@ -316,7 +316,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * A pill that carries its own transport badge asks the label not to repeat
+     * <p>A pill that carries its own transport badge asks the label not to repeat
      * it, so the pill reads "dg2 UDP" and not "UDP dg2 UDP".
      */
     @Test
@@ -333,7 +333,7 @@ public class TrackerDisplayTest {
     }
 
     /**
-     * The fragment keeps its tags balanced with the transport left out of the
+     * <p>The fragment keeps its tags balanced with the transport left out of the
      * label, which is what the grouped pills ask for.
      */
     @Test

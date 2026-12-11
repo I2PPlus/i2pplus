@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * A new RouterInfo that declares itself fast is admitted past the fill-level
+ * <p>A new RouterInfo that declares itself fast is admitted past the fill-level
  * drop probability only up to a ceiling. The bandwidth tier and the version
  * that qualify it are written by the entry's own signer, so minted identities
  * all claim them, and an unbounded exemption stores them on every router that
@@ -16,11 +16,11 @@ import org.junit.Test;
  */
 public class StoreAdmissionTest {
 
-    /** Holds no state; each case calls the decision directly. */
+    /** <p>Holds no state; each case calls the decision directly. */
     public StoreAdmissionTest() {}
 
     /**
-     * Below the soft limit a fast entry is admitted, and it stays admitted up to
+     * <p>Below the soft limit a fast entry is admitted, and it stays admitted up to
      * the ceiling, which is what the exemption exists for: keeping reachable
      * fast routers in the netDb while it fills.
      */
@@ -34,7 +34,7 @@ public class StoreAdmissionTest {
     }
 
     /**
-     * One entry past the ceiling the exemption stops, and the entry faces the
+     * <p>One entry past the ceiling the exemption stops, and the entry faces the
      * same drop probability as every other new one - the bound that keeps a
      * stream of minted identities from filling the heap.
      */
@@ -47,7 +47,7 @@ public class StoreAdmissionTest {
     }
 
     /**
-     * The exemption needs both claims: a slow tier, or a version below the
+     * <p>The exemption needs both claims: a slow tier, or a version below the
      * minimum, gets no exemption at any fill level.
      */
     @Test

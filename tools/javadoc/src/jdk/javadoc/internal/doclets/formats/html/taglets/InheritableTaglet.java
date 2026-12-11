@@ -33,7 +33,7 @@ import javax.lang.model.element.Element;
 import com.sun.source.doctree.DocTree;
 
 /**
- * A taglet should implement this interface if it supports an {@code {@inheritDoc}}
+ * <p>A taglet should implement this interface if it supports an {@code {@inheritDoc}}
  * tag or is automatically inherited if it is missing.
  */
 public interface InheritableTaglet {

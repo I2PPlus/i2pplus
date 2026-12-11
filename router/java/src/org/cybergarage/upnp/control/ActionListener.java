@@ -7,10 +7,10 @@ package org.cybergarage.upnp.control;
 
 import org.cybergarage.upnp.*;
 
-/** Interface for handling UPnP action control events. */
+/** <p>Interface for handling UPnP action control events. */
 public interface ActionListener {
     /**
-     * Called when an action control is received.
+     * <p>Called when an action control is received.
      *
      * @param action the action received
      * @return true if the action was handled, false otherwise

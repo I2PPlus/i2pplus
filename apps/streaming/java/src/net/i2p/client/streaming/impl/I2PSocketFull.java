@@ -12,22 +12,22 @@ import net.i2p.data.Destination;
 import net.i2p.util.Log;
 
 /**
- * Bridge between the full streaming lib and the I2PSocket API.
+ * <p>Bridge between the full streaming lib and the I2PSocket API.
  */
 class I2PSocketFull implements I2PSocket {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log;
-    /** The connection the socket is full on, if any. */
+    /** <p>The connection the socket is full on, if any. */
     private volatile Connection _connection;
-    /** The remote end of the connection. */
+    /** <p>The remote end of the connection. */
     private final Destination _remotePeer;
-    /** The local end of the connection. */
+    /** <p>The local end of the connection. */
     private final Destination _localPeer;
-    /** True once the event has been consumed. */
+    /** <p>True once the event has been consumed. */
     private final AtomicBoolean _closed = new AtomicBoolean();
 
     /**
-     * Bridge between a connection and the I2PSocket API.
+     * <p>Bridge between a connection and the I2PSocket API.
      * @param con the underlying connection, may be null
      * @param context the I2P application context
      */
@@ -42,7 +42,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Closes this socket.
+     * <p>Closes this socket.
      * <p>
      * Nonblocking:
      * Any thread currently blocked in an I/O operation upon this socket will throw an IOException.
@@ -78,7 +78,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Resets and closes this socket. Sends a RESET indication to the far-end.
+     * <p>Resets and closes this socket. Sends a RESET indication to the far-end.
      * This is the equivalent of setSoLinger(true, 0) followed by {@link #close()} on a Java Socket.
      * <p>
      * Nonblocking.
@@ -111,13 +111,13 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Underlying connection.
+     * <p>Underlying connection.
      * @return the Connection carrying this socket's packets
      */
     Connection getConnection() { return _connection; }
 
     /**
-     * The line for the application closing this socket: what the router does
+     * <p>The line for the application closing this socket: what the router does
      * about the connection it holds, and which connection that was.
      * <p>
      * "Close called while connected" named the method that ran, not the event,
@@ -139,7 +139,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * The line for the application resetting this socket, which tells the peer
+     * <p>The line for the application resetting this socket, which tells the peer
      * the connection is over rather than letting it drain.
      *
      * @param c the connection this socket carried
@@ -155,7 +155,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Stream for data received on this connection.
+     * <p>Stream for data received on this connection.
      *
      * @return non-null input stream
      * @throws IOException if the socket is closed
@@ -168,7 +168,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Socket options for this socket.
+     * <p>Socket options for this socket.
      * @return the socket options, or null if the socket is closed
      */
     public I2PSocketOptions getOptions() {
@@ -180,7 +180,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Output stream for sending data over this connection.
+     * <p>Output stream for sending data over this connection.
      *
      * @return non-null output stream
      * @throws IOException if the socket is closed
@@ -193,13 +193,13 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Gets the remote peer's destination.
+     * <p>Gets the remote peer's destination.
      * @return the destination at the other end of the connection
      */
     public Destination getPeerDestination() { return _remotePeer; }
 
     /**
-     * Read timeout for this socket.
+     * <p>Read timeout for this socket.
      * @return the read timeout in milliseconds, or -1 if no options are set
      */
     public long getReadTimeout() {
@@ -211,13 +211,13 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Gets this side's destination.
+     * <p>Gets this side's destination.
      * @return the destination of the local session
      */
     public Destination getThisDestination() { return _localPeer; }
 
     /**
-     * New socket options.
+     * <p>New socket options.
      * @param options the new socket options
      */
     public void setOptions(I2PSocketOptions options) {
@@ -231,7 +231,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Read timeout in milliseconds.
+     * <p>Read timeout in milliseconds.
      * @param ms the read timeout in milliseconds
      */
     public void setReadTimeout(long ms) {
@@ -245,7 +245,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Whether the socket is closed or not connected.
+     * <p>Whether the socket is closed or not connected.
      * @return true if the socket is closed or not connected
      */
     public boolean isClosed() {
@@ -256,13 +256,13 @@ class I2PSocketFull implements I2PSocket {
                 (c.getResetSent()));
     }
 
-    /** Release the connection reference. */
+    /** <p>Release the connection reference. */
     void destroy() {
         _connection = null;
     }
 
     /**
-     * Call from {@link net.i2p.client.streaming.impl.Connection#disconnectComplete}.
+     * <p>Call from {@link net.i2p.client.streaming.impl.Connection#disconnectComplete}.
      * @since 0.8.13
      */
     void destroy2() {
@@ -270,7 +270,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * The remote port.
+     * <p>The remote port.
      * @return the port or 0 if unknown
      * @since 0.8.9
      */
@@ -280,7 +280,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * The local port.
+     * <p>The local port.
      * @return the port or 0 if unknown
      * @since 0.8.9
      */
@@ -290,7 +290,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Total bytes sent over the socket's lifetime.
+     * <p>Total bytes sent over the socket's lifetime.
      * @return total bytes sent over this socket's lifetime, or 0 if not connected
      */
     @Override
@@ -300,7 +300,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Total bytes received over the socket's lifetime.
+     * <p>Total bytes received over the socket's lifetime.
      * @return total bytes received over this socket's lifetime, or 0 if not connected
      */
     @Override
@@ -310,7 +310,7 @@ class I2PSocketFull implements I2PSocket {
     }
 
     /**
-     * Description of this socket.
+     * <p>Description of this socket.
      */
     @Override
     public String toString() {

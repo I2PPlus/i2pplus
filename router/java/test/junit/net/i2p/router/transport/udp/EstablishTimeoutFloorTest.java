@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The establishment-timeout floor.
+ * <p>The establishment-timeout floor.
  *
  * <p>Measured on a live router: at a 2250ms budget the outbound path abandoned roughly
  * 117 session establishments per minute, every one expiring on the deadline rather than
@@ -19,14 +19,14 @@ import org.junit.Test;
  */
 public class EstablishTimeoutFloorTest {
 
-    /** The validated floor: above the proven-harmful 2250, below the costly 5000. */
+    /** <p>The validated floor: above the proven-harmful 2250, below the costly 5000. */
     private static final long SAFE = net.i2p.router.Tuner.ESTABLISH_TIMEOUT_MIN;
     private static final long CEILING = 10000L;
 
     private static long clampOb(long ms) { return Math.max(SAFE, Math.min(CEILING, ms)); }
     private static long clampIb(long ms) { return Math.max(SAFE, Math.min(CEILING, ms)); }
 
-    /** The value that caused the failure can no longer be set, in either direction. */
+    /** <p>The value that caused the failure can no longer be set, in either direction. */
     @Test
     public void theHarmfulValueCanNoLongerBeSet() {
         long[] harmful = {0, 1500, 2000, 2250, 2500, 3000, 3999};
@@ -52,7 +52,7 @@ public class EstablishTimeoutFloorTest {
     }
 
     /**
-     * The floor must equal the upstream default, so the param's default is the lowest
+     * <p>The floor must equal the upstream default, so the param's default is the lowest
      * legal value and "restore defaults" cannot lower it below the safe point.
      */
     @Test
@@ -63,7 +63,7 @@ public class EstablishTimeoutFloorTest {
                    SAFE > 2250);
     }
 
-    /** The ceiling exists so autotune, which targets ~4x observed, is not clamped back down. */
+    /** <p>The ceiling exists so autotune, which targets ~4x observed, is not clamped back down. */
     @Test
     public void ceilingLeavesAutotuneHeadroom() {
         assertTrue("ceiling must exceed the floor or the param cannot be tuned at all",

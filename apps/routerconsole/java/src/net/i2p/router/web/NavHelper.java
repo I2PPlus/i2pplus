@@ -13,23 +13,23 @@ import net.i2p.app.ClientAppState;
 import net.i2p.app.NavService;
 
 /**
- * Helper for navigation and client application management in router console.
+ * <p>Helper for navigation and client application management in router console.
  * @since 0.9.35
  */
 public class NavHelper implements NavService, ClientApp {
-    /** The console apps, by untranslated name */
+    /** <p>The console apps, by untranslated name */
     private final Map<String, App> _apps = new ConcurrentHashMap<>(4);
-    /** Binary icon data for an app, by untranslated name */
+    /** <p>Binary icon data for an app, by untranslated name */
     private final Map<String, byte[]> _binary = new ConcurrentHashMap<>(4);
 
     /**
-     * Creates a helper with no registered applications; entries appear only after
+     * <p>Creates a helper with no registered applications; entries appear only after
      * {@link #registerApp(String, String, String, String, String)} is called.
      */
     public NavHelper() {}
 
     /**
-     * To register a new client application so that it shows up on the router
+     * <p>To register a new client application so that it shows up on the router
      * console's nav bar, it should be registered with this singleton.
      *
      * @param appName standard name for the app (plugin)
@@ -49,7 +49,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * Remove an app from the nav bar.
+     * <p>Remove an app from the nav bar.
      *
      * @param name standard name for the app
      */
@@ -59,7 +59,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * Retrieve binary icon for a plugin.
+     * <p>Retrieve binary icon for a plugin.
      * @param name plugin name
      * @return null if not found
      * @since 0.9.25
@@ -72,7 +72,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * Store binary icon for a plugin.
+     * <p>Store binary icon for a plugin.
      * @param name plugin name
      * @param arr the icon bytes served for that plugin
      * @since 0.9.25
@@ -83,7 +83,7 @@ public class NavHelper implements NavService, ClientApp {
 
 
     /**
-     * Translated string is loaded by {@link PluginStarter}.
+     * <p>Translated string is loaded by {@link PluginStarter}.
      * @return map of translated name to HTML string, or null if none
      */
     public Map<String, String> getClientAppLinks() {
@@ -112,7 +112,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * Get 16x16 icon img and append to buf.
+     * <p>Get 16x16 icon img and append to buf.
      *
      * @param buf the page output to append the img tag to
      * @param name standard app name
@@ -129,7 +129,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * For HomeHelper. 32x32 icon paths.
+     * <p>For HomeHelper. 32x32 icon paths.
      * @param ctx unused; the app list is built in the constructor, not from this
      *            context
      * @return non-null, possibly empty, unsorted
@@ -161,7 +161,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * Console navigation-bar helper, registered as a client app.
+     * <p>Console navigation-bar helper, registered as a client app.
      *
      * @return the NavHelper registered with the global context, or null if none is
      * @since 0.9.56
@@ -171,7 +171,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * Console navigation-bar helper, registered as a client app.
+     * <p>Console navigation-bar helper, registered as a client app.
      *
      * @param ctx the app context whose client app manager holds the registration
      * @return the NavHelper registered with that context, or null if none is
@@ -187,7 +187,7 @@ public class NavHelper implements NavService, ClientApp {
     /////// ClientApp methods
 
     /**
-     * No-op, nothing to start.
+     * <p>No-op, nothing to start.
      *
      * @since 0.9.56
      */
@@ -196,7 +196,7 @@ public class NavHelper implements NavService, ClientApp {
         // TODO
     }
     /**
-     * Clear the registered app lists.
+     * <p>Clear the registered app lists.
      *
      * @since 0.9.56
      */
@@ -207,7 +207,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * Always RUNNING.
+     * <p>Always RUNNING.
      *
      * @since 0.9.56
      */
@@ -217,7 +217,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * The app's internal name.
+     * <p>The app's internal name.
      *
      * @since 0.9.56
      */
@@ -227,7 +227,7 @@ public class NavHelper implements NavService, ClientApp {
     }
 
     /**
-     * The app's display name.
+     * <p>The app's display name.
      *
      * @since 0.9.56
      */

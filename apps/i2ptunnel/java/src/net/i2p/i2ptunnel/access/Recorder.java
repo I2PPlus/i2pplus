@@ -3,7 +3,7 @@ package net.i2p.i2ptunnel.access;
 import java.io.File;
 
 /**
- * Recorder definition for threshold breach logging.
+ * <p>Recorder definition for threshold breach logging.
  * <p>
  * Records destination hashes to specified file when threshold breach occurs.
  *
@@ -11,13 +11,13 @@ import java.io.File;
  */
 class Recorder {
 
-    /** File the access log is written to. */
+    /** <p>File the access log is written to. */
     private final File file;
-    /** Limit that must be exceeded before an entry is written. */
+    /** <p>Limit that must be exceeded before an entry is written. */
     private final Threshold threshold;
 
     /**
-     * Create a recorder writing to the given file.
+     * <p>Create a recorder writing to the given file.
      *
      * @param file to record hashes of destinations that breach the threshold
      * @param threshold the threshold that needs to be breached to trigger recording
@@ -28,7 +28,7 @@ class Recorder {
     }
 
     /**
-     * Read the file that breaching destinations are recorded to.
+     * <p>Read the file that breaching destinations are recorded to.
      *
      * @return the file whose contents are re-read on each filter cycle
      */
@@ -37,7 +37,7 @@ class Recorder {
     }
 
     /**
-     * Read the threshold that triggers a recording.
+     * <p>Read the threshold that triggers a recording.
      *
      * @return the threshold, whose seconds bound how far back the filter looks
      */

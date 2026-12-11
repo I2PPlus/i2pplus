@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Boundary tests for the getSystemLoad() sample cache.
+ * <p>Boundary tests for the getSystemLoad() sample cache.
  *
  * getSystemLoad() calls {@code OperatingSystemMXBean.getSystemLoadAverage()}, a native
  * /proc read that sits on the per-build-request path of both tunnel throttlers.
@@ -44,7 +44,7 @@ public class SystemVersionSystemLoadCacheTest {
     }
 
     /**
-     * A wall-clock step backwards (NTP correction, manual clock change) must
+     * <p>A wall-clock step backwards (NTP correction, manual clock change) must
      * not pin a stale sample forever: the negative age reads as stale and
      * forces a refresh.
      */
@@ -54,7 +54,7 @@ public class SystemVersionSystemLoadCacheTest {
     }
 
     /**
-     * The load average is a 1/5/15 minute metric, so the refresh interval must
+     * <p>The load average is a 1/5/15 minute metric, so the refresh interval must
      * stay well below its own resolution or the cache would be the limiting
      * factor. Guard against someone "optimizing" it up to 30s+.
      */
@@ -65,7 +65,7 @@ public class SystemVersionSystemLoadCacheTest {
     }
 
     /**
-     * getSystemLoad() must be callable without a stat manager and must not throw.
+     * <p>getSystemLoad() must be callable without a stat manager and must not throw.
      */
     @Test
     public void testGetSystemLoadIsNonNegative() {
@@ -73,7 +73,7 @@ public class SystemVersionSystemLoadCacheTest {
     }
 
     /**
-     * The cached handle must not change the observable result: repeated calls
+     * <p>The cached handle must not change the observable result: repeated calls
      * stay in range, and the second call is served from cache.
      */
     @Test
@@ -86,7 +86,7 @@ public class SystemVersionSystemLoadCacheTest {
     }
 
     /**
-     * getCPULoadAvg() previously performed two string-keyed statManager()
+     * <p>getCPULoadAvg() previously performed two string-keyed statManager()
      * lookups per call; it now resolves the handle once. Either way an
      * unregistered "{@code router.cpuLoad}" stat must yield 0 rather than throwing.
      */
@@ -97,7 +97,7 @@ public class SystemVersionSystemLoadCacheTest {
     }
 
     /**
-     * The core-count helper feeding getSystemLoad() is itself cached and must
+     * <p>The core-count helper feeding getSystemLoad() is itself cached and must
      * never report zero, which would make the load average divide by zero.
      */
     @Test

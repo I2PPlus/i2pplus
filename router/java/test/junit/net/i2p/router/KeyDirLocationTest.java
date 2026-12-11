@@ -19,7 +19,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.router.startup.CreateRouterInfoJob;
 
 /**
- * Where the router keeps its own key material. The router's key file stays in the
+ * <p>Where the router keeps its own key material. The router's key file stays in the
  * router directory, since the router reads it before anything else is open; the
  * keystores and the backups of replaced and deleted destinations are under the key
  * directory. Rebuilding the router identity has to remove the key file from both
@@ -34,18 +34,18 @@ import net.i2p.router.startup.CreateRouterInfoJob;
 public class KeyDirLocationTest {
 
     /**
-     * Runs the key-location cases; it holds no state.
+     * <p>Runs the key-location cases; it holds no state.
      */
     public KeyDirLocationTest() {}
 
     /**
-     * Stands in for the data directory.
+     * <p>Stands in for the data directory.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * A context whose config, router and key directories are under the temporary
+     * <p>A context whose config, router and key directories are under the temporary
      * folder.
      *
      * @return a context with its directories under the scratch folder
@@ -59,7 +59,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * The keystores are a directory under the key directory, and a bare keystore
+     * <p>The keystores are a directory under the key directory, and a bare keystore
      * name resolves there while an absolute path is used exactly as given.
      */
     @Test
@@ -72,7 +72,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * A keystore still sitting in the data directory's keystore directory, from
+     * <p>A keystore still sitting in the data directory's keystore directory, from
      * before the key directory existed, is found there, so an install whose
      * migration has not run yet keeps its HTTPS console working.
      *
@@ -88,7 +88,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * The router's own identity files are read from the identity directory, and a
+     * <p>The router's own identity files are read from the identity directory, and a
      * rebuild removes them there - and any loose copy, so a half-finished pass cannot
      * leave half an identity behind.
      */
@@ -108,7 +108,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * An install whose identity files are still loose in the data directory, because
+     * <p>An install whose identity files are still loose in the data directory, because
      * its pass has not run, has those files read and removed, so a rebuild does not
      * leave the old identity behind where the loader would find it again.
      *
@@ -125,7 +125,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * A rebuild keeps one copy of the identity it replaces, in the backup directory
+     * <p>A rebuild keeps one copy of the identity it replaces, in the backup directory
      * under the key directory, and a second rebuild replaces that copy rather than
      * accumulating identities.
      *
@@ -164,7 +164,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * Nothing is backed up when there is no identity to back up.
+     * <p>Nothing is backed up when there is no identity to back up.
      */
     @Test
     public void rebuildWithNoIdentityBacksUpNothing() {
@@ -178,7 +178,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * Writes a fixture file.
+     * <p>Writes a fixture file.
      *
      * @param f the file to write
      * @param bytes the bytes to write
@@ -191,7 +191,7 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * Reads a fixture file.
+     * <p>Reads a fixture file.
      *
      * @param f the file to read
      * @return the bytes it holds, or a short array if the file changed while reading

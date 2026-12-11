@@ -1,7 +1,7 @@
 package net.i2p.crypto;
 
 /**
- * Allow various components with some entropy to feed that entropy back
+ * <p>Allow various components with some entropy to feed that entropy back
  * into some PRNG.  The quality of the entropy provided varies, so anything
  * harvesting should discriminate based on the offered "source" of the
  * entropy, silently discarding insufficient entropy sources.
@@ -9,7 +9,7 @@ package net.i2p.crypto;
  */
 public interface EntropyHarvester {
     /**
-     * Feed the entropy pools with data[offset:offset+len].
+     * <p>Feed the entropy pools with data[offset:offset+len].
      *
      * @param source origin of the entropy, allowing the harvester to
      * determine how much to value the data
@@ -22,7 +22,7 @@ public interface EntropyHarvester {
     void feedEntropy(String source, byte[] data, int offset, int len);
 
     /**
-     * Feed the entropy pools with the bits in the data.
+     * <p>Feed the entropy pools with the bits in the data.
      *
      * @param source origin of the entropy, allowing the harvester to
      * determine how much to value the data

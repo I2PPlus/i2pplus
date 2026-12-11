@@ -23,80 +23,80 @@ import java.util.TreeSet;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Methods to find out what system we are running on.
+ * <p>Methods to find out what system we are running on.
  *
  * @since 0.9.3 consolidated from various places
  */
 public abstract class SystemVersion {
 
     /**
-     * The host environment the router runs on, as reported by the OS and JVM
+     * <p>The host environment the router runs on, as reported by the OS and JVM
      * properties probed below. No state is held per instance; the probes are
      * static and cache their own results.
      */
     protected SystemVersion() {}
 
     /**
-     * The account name a packaged Linux service runs the router under.
+     * <p>The account name a packaged Linux service runs the router under.
      *
      * @since 0.9.28
      */
     public static final String DAEMON_USER = "i2psvc";
 
     /**
-     * The account name the Gentoo package runs the router service under, which
+     * <p>The account name the Gentoo package runs the router service under, which
      * differs from the one the other distributions use.
      *
      * @since 0.9.29
      */
     public static final String GENTOO_USER = "i2p";
 
-    /** True if running on Windows. */
+    /** <p>True if running on Windows. */
     private static final boolean _isWin = System.getProperty("os.name").startsWith("Win");
-    /** True if running on macOS. */
+    /** <p>True if running on macOS. */
     private static final boolean _isMac = System.getProperty("os.name").startsWith("Mac");
     /**
-     * System.getProperty("os.arch").startsWith("aarch");
+     * <p>System.getProperty("os.arch").startsWith("aarch");
      * True if the CPU is ARM.
      */
     private static final boolean _isArm = System.getProperty("os.arch").startsWith("arm") || System.getProperty("os.arch").startsWith("aarch");
     /**
-     * System.getProperty("os.arch").equals("amd64");
+     * <p>System.getProperty("os.arch").equals("amd64");
      * True if the CPU is x86.
      */
     private static final boolean _isX86 = System.getProperty("os.arch").contains("86") || System.getProperty("os.arch").equals("amd64");
     /**
-     * System.getProperty("os.version").contains("hardened"); // Funtoo
+     * <p>System.getProperty("os.version").contains("hardened"); // Funtoo
      * True if the kernel is a Gentoo build.
      */
     private static final boolean _isGentoo = System.getProperty("os.version").contains("gentoo") || System.getProperty("os.version").contains("hardened"); // Funtoo
-    /** True if the JVM uses the Zero interpreter. */
+    /** <p>True if the JVM uses the Zero interpreter. */
     private static final boolean _isZero = System.getProperty("java.vm.name").contains("Zero");
-    /** True if running on Android. */
+    /** <p>True if running on Android. */
     private static final boolean _isAndroid;
-    /** True if running on the Apache Harmony JVM. */
+    /** <p>True if running on the Apache Harmony JVM. */
     private static final boolean _isApache;
-    /** True if running on the GNU Java runtime. */
+    /** <p>True if running on the GNU Java runtime. */
     private static final boolean _isGNU;
-    /** True if running on OpenJDK. */
+    /** <p>True if running on OpenJDK. */
     private static final boolean _isOpenJDK;
-    /** True if the JVM is 64-bit. */
+    /** <p>True if the JVM is 64-bit. */
     private static final boolean _is64;
-    /** True if the Tanuki wrapper runs us. */
+    /** <p>True if the Tanuki wrapper runs us. */
     private static final boolean _hasWrapper = System.getProperty("wrapper.version") != null;
-    /** True if running as a Linux service. */
+    /** <p>True if running as a Linux service. */
     private static final boolean _isLinuxService;
-    /** True if running as a Windows service. */
+    /** <p>True if running as a Windows service. */
     private static final boolean _isWindowsService = _isWin && _hasWrapper && Boolean.parseBoolean(System.getProperty("wrapper.service"));
-    /** True if running as a service of any kind. */
+    /** <p>True if running as a service of any kind. */
     private static final boolean _isService;
-    /** True on devices where features should be limited. */
+    /** <p>True on devices where features should be limited. */
     private static final boolean _isSlow;
-    /** Cached CPU core count, computed lazily on first {@link #getCores()} call. */
+    /** <p>Cached CPU core count, computed lazily on first {@link #getCores()} call. */
     private static volatile int _cores;
 
     /**
-     * Minimum interval between two OS queries for the process CPU load.
+     * <p>Minimum interval between two OS queries for the process CPU load.
      * Each query is expensive (on JDK 19+ the MXBean reads /proc via
      * Files.lines), and the value is only used for coarse throttling/backoff,
      * so a 1-second cache is plenty.
@@ -105,14 +105,14 @@ public abstract class SystemVersion {
      */
     static final long CPU_LOAD_CACHE_MS = 1000;
 
-    /** Last wall-clock ms a {@link #getCPULoad()} OS query ran, or 0 if never. */
+    /** <p>Last wall-clock ms a {@link #getCPULoad()} OS query ran, or 0 if never. */
     private static volatile long _cpuLoadQueried;
 
-    /** Cached getCPULoad() result, 0..100. */
+    /** <p>Cached getCPULoad() result, 0..100. */
     private static volatile int _cpuLoad;
 
     /**
-     * Minimum interval between two OS queries for the system load average.
+     * <p>Minimum interval between two OS queries for the system load average.
      * getSystemLoadAverage() is a native call (JDK reads /proc/loadavg), far
      * more expensive than a map lookup, and it sits on the per-build-request
      * path of both tunnel throttlers. The load average is itself a 1/5/15
@@ -122,14 +122,14 @@ public abstract class SystemVersion {
      */
     static final long SYSTEM_LOAD_CACHE_MS = 1000;
 
-    /** Last wall-clock ms a {@link #getSystemLoad()} OS query ran, or 0 if never. */
+    /** <p>Last wall-clock ms a {@link #getSystemLoad()} OS query ran, or 0 if never. */
     private static volatile long _sysLoadQueried;
 
-    /** Cached getSystemLoad() result, 0..100. */
+    /** <p>Cached getSystemLoad() result, 0..100. */
     private static volatile int _sysLoad;
 
     /**
-     * Cached "{@code router.cpuLoad}" RateStat handle, or null if unresolved.
+     * <p>Cached "{@code router.cpuLoad}" RateStat handle, or null if unresolved.
      * {@link #getCPULoadAvg()} previously did two string-keyed statManager() lookups per
      * call across a dozen call sites (JobQueue pumper, both throttlers, peer
      * tests). The stat is created once at startup and never replaced, so the
@@ -139,52 +139,52 @@ public abstract class SystemVersion {
      */
     private static volatile RateStat _cpuLoadStat;
 
-    /** Context that {@link #_cpuLoadStat} was resolved against. */
+    /** <p>Context that {@link #_cpuLoadStat} was resolved against. */
     private static volatile StatManager _cpuLoadStatCtx;
 
-    /** True if the JVM is Java 1.6. */
+    /** <p>True if the JVM is Java 1.6. */
     private static final boolean _oneDotSix;
-    /** True if the JVM is Java 1.7. */
+    /** <p>True if the JVM is Java 1.7. */
     private static final boolean _oneDotSeven;
-    /** True if the JVM is Java 1.8. */
+    /** <p>True if the JVM is Java 1.8. */
     private static final boolean _oneDotEight;
-    /** True if the JVM is Java 9. */
+    /** <p>True if the JVM is Java 9. */
     private static final boolean _oneDotNine;
-    /** True if the JVM is Java 10. */
+    /** <p>True if the JVM is Java 10. */
     private static final boolean _oneDotTen;
-    /** True if the JVM is Java 11. */
+    /** <p>True if the JVM is Java 11. */
     private static final boolean _oneDotEleven;
-    /** True if the JVM is Java 12. */
+    /** <p>True if the JVM is Java 12. */
     private static final boolean _twelve;
-    /** True if the JVM is Java 13. */
+    /** <p>True if the JVM is Java 13. */
     private static final boolean _thirteen;
-    /** True if the JVM is Java 14. */
+    /** <p>True if the JVM is Java 14. */
     private static final boolean _fourteen;
-    /** True if the JVM is Java 15. */
+    /** <p>True if the JVM is Java 15. */
     private static final boolean _fifteen;
-    /** True if the JVM is Java 16. */
+    /** <p>True if the JVM is Java 16. */
     private static final boolean _sixteen;
-    /** True if the JVM is Java 17. */
+    /** <p>True if the JVM is Java 17. */
     private static final boolean _seventeen;
-    /** True if the JVM is Java 18. */
+    /** <p>True if the JVM is Java 18. */
     private static final boolean _eighteen;
-    /** True if the JVM is Java 19. */
+    /** <p>True if the JVM is Java 19. */
     private static final boolean _nineteen;
-    /** True if the JVM is Java 20. */
+    /** <p>True if the JVM is Java 20. */
     private static final boolean _twenty;
-    /** True if the JVM is Java 21. */
+    /** <p>True if the JVM is Java 21. */
     private static final boolean _twentyOne;
-    /** True if the JVM is Java 22. */
+    /** <p>True if the JVM is Java 22. */
     private static final boolean _twentyTwo;
-    /** True if the JVM is Java 23. */
+    /** <p>True if the JVM is Java 23. */
     private static final boolean _twentyThree;
-    /** True if the JVM is Java 24. */
+    /** <p>True if the JVM is Java 24. */
     private static final boolean _twentyFour; // NOSONAR S1068
-    /** Android SDK level we run on, zero if not Android. */
+    /** <p>Android SDK level we run on, zero if not Android. */
     private static final int _androidSDK;
 
     /**
-     * Set to true to drop the single-core, low-memory term from {@link #isSlow},
+     * <p>Set to true to drop the single-core, low-memory term from {@link #isSlow},
      * so a small router can still be treated as fast. It gates only that term: the
      * Android, ARM, GNU and Zero tests, the non-native BigInteger test, and the
      * under-4-cores 32-bit test still apply.
@@ -194,12 +194,12 @@ public abstract class SystemVersion {
     public static final String PROP_OVERRIDE_IS_SLOW = "router.overrideIsSlow";
 
     /**
-     * With no override configured, slow platforms are still detected automatically.
+     * <p>With no override configured, slow platforms are still detected automatically.
      */
     public static final boolean DEFAULT_OVERRIDE_IS_SLOW = false;
-    /** Splits a comma-separated list. */
+    /** <p>Splits a comma-separated list. */
     private static final Pattern COMMA_SPLIT = Pattern.compile(",");
-    /** The global app context, for the config. */
+    /** <p>The global app context, for the config. */
     private static final I2PAppContext _ctx = I2PAppContext.getGlobalContext();
 
     static {
@@ -288,7 +288,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Returns the OS of the system running I2P as a lower-case string
+     * <p>Returns the OS of the system running I2P as a lower-case string
      * for reference in {@code clients.config} and plugin.config files.
      * <p>
      * matches the conventions of the Go cross compiler.
@@ -313,14 +313,14 @@ public abstract class SystemVersion {
             return "Android";
         }
         /**
-         * Everybody else knows if they're on a Windows machine or a
+         * <p>Everybody else knows if they're on a Windows machine or a
          * Mac, so for now, assume linux here.
          */
         return "Linux";
     }
 
     /**
-     * Returns the architecture of the system running I2P as a string
+     * <p>Returns the architecture of the system running I2P as a string
      * for reference in {@code clients.config} and plugin.config files.
      * <p>
      * matches the conventions of the Go cross compiler.
@@ -347,7 +347,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Whether the OS is Windows.
+     * <p>Whether the OS is Windows.
      *
      * @return true when os.name starts with "Win", resolved once at class load
      */
@@ -356,7 +356,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Whether the OS is Mac.
+     * <p>Whether the OS is Mac.
      *
      * @return true when os.name starts with "Mac", resolved once at class load
      */
@@ -365,7 +365,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Whether the OS is Android.
+     * <p>Whether the OS is Android.
      *
      * @return true when java.vendor contains "Android"
      */
@@ -374,7 +374,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Apache Harmony JVM, or Android.
+     * <p>Apache Harmony JVM, or Android.
      * @return true when java.vendor starts with "Apache", or on Android
      */
     public static boolean isApache() {
@@ -382,7 +382,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Gij or JamVM with GNU Classpath.
+     * <p>Gij or JamVM with GNU Classpath.
      * @return true if running on the GNU Java runtime
      */
     public static boolean isGNU() {
@@ -390,7 +390,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if Gentoo.
+     * <p>True if Gentoo.
      *
      * @return true when os.version names gentoo or a hardened kernel
      * @since 0.9.23
@@ -400,7 +400,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if OpenJDK.
+     * <p>True if OpenJDK.
      *
      * @return whether open j d k
      * @since 0.9.26
@@ -410,7 +410,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Speed: do not cripple down for powerful ARM.
+     * <p>Speed: do not cripple down for powerful ARM.
      *
      * @return whether a r m
      * @since 0.9.8
@@ -420,7 +420,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if x86.
+     * <p>True if x86.
      *
      * @return whether x86
      * @since 0.9.14
@@ -430,7 +430,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Is this a very slow interpreted mode VM?
+     * <p>Is this a very slow interpreted mode VM?
      *
      * @return whether zero v m
      * @since 0.9.38
@@ -440,7 +440,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Our best guess on whether this is a slow architecture / OS / JVM,
+     * <p>Our best guess on whether this is a slow architecture / OS / JVM,
      * using some simple heuristics.
      *
      * @return the cached verdict, OR-ed with a live core count, native big
@@ -455,6 +455,7 @@ public abstract class SystemVersion {
     }
 
     /**
+     * <p>
      * Better than (new VersionComparator()).compare({@link java.lang.System#getProperty}"java.version"),
      * "1.6") &gt;= 0
      * as it handles Android also, where java.version = "0".
@@ -466,6 +467,7 @@ public abstract class SystemVersion {
     }
 
     /**
+     * <p>
      * Better than (new VersionComparator()).compare({@link java.lang.System#getProperty}"java.version"),
      * "1.7") &gt;= 0
      * as it handles Android also, where java.version = "0".
@@ -478,7 +480,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 8 or higher, false for Android.
+     * <p>True if the JVM is Java 8 or higher, false for Android.
      *
      * @return true if Java 1.8 or higher, false for Android.
      * @since 0.9.15
@@ -488,7 +490,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 9 or higher, false for Android.
+     * <p>True if the JVM is Java 9 or higher, false for Android.
      *
      * @return true if Java 9 or higher, false for Android.
      * @since 0.9.23
@@ -498,7 +500,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 10 or higher, false for Android.
+     * <p>True if the JVM is Java 10 or higher, false for Android.
      *
      * @return true if Java 10 or higher, false for Android.
      * @since 0.9.33
@@ -508,7 +510,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 11 or higher, false for Android.
+     * <p>True if the JVM is Java 11 or higher, false for Android.
      *
      * @return true if Java 11 or higher, false for Android.
      * @since 0.9.35
@@ -518,7 +520,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 12 or higher, false for Android.
+     * <p>True if the JVM is Java 12 or higher, false for Android.
      *
      * @return true if Java 12 or higher, false for Android.
      * @since 0.9.59+
@@ -528,7 +530,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 13 or higher, false for Android.
+     * <p>True if the JVM is Java 13 or higher, false for Android.
      *
      * @return true if Java 13 or higher, false for Android.
      * @since 0.9.59+
@@ -538,7 +540,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 14 or higher, false for Android.
+     * <p>True if the JVM is Java 14 or higher, false for Android.
      *
      * @return true if Java 14 or higher, false for Android.
      * @since 0.9.59+
@@ -548,7 +550,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 15 or higher, false for Android.
+     * <p>True if the JVM is Java 15 or higher, false for Android.
      *
      * @return true if Java 15 or higher, false for Android.
      * @since 0.9.59+
@@ -558,7 +560,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 16 or higher, false for Android.
+     * <p>True if the JVM is Java 16 or higher, false for Android.
      *
      * @return true if Java 16 or higher, false for Android.
      * @since 0.9.59+
@@ -568,7 +570,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 17 or higher, false for Android.
+     * <p>True if the JVM is Java 17 or higher, false for Android.
      *
      * @return true if Java 17 or higher, false for Android.
      * @since 0.9.59+
@@ -578,7 +580,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 18 or higher, false for Android.
+     * <p>True if the JVM is Java 18 or higher, false for Android.
      *
      * @return true if Java 18 or higher, false for Android.
      * @since 0.9.59+
@@ -588,7 +590,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 19 or higher, false for Android.
+     * <p>True if the JVM is Java 19 or higher, false for Android.
      *
      * @return true if Java 19 or higher, false for Android.
      * @since 0.9.59+
@@ -598,7 +600,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 20 or higher, false for Android.
+     * <p>True if the JVM is Java 20 or higher, false for Android.
      *
      * @return true if Java 20 or higher, false for Android.
      * @since 0.9.59+
@@ -608,7 +610,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 21 or higher, false for Android.
+     * <p>True if the JVM is Java 21 or higher, false for Android.
      *
      * @return true if Java 21 or higher, false for Android.
      * @since 0.9.59+
@@ -618,7 +620,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * True if the JVM is Java 22 or higher, false for Android.
+     * <p>True if the JVM is Java 22 or higher, false for Android.
      *
      * @return true if Java 21 or higher, false for Android.
      * @since 0.9.59+
@@ -628,7 +630,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Handles Android also.
+     * <p>Handles Android also.
      *
      * @param minVersion e.g. 11
      * @return true if greater than or equal to minVersion
@@ -639,7 +641,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Handles Android, and minVersions in both forms (e.g. 11 or 1.11).
+     * <p>Handles Android, and minVersions in both forms (e.g. 11 or 1.11).
      *
      * @param minVersion either 1.x or x form works
      * @return true if greater than or equal to minVersion
@@ -681,7 +683,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * This isn't always correct.
+     * <p>This isn't always correct.
      * http://stackoverflow.com/questions/807263/how-do-i-detect-which-kind-of-jre-is-installed-32bit-vs-64bit
      * <a href="https://web.archive.org/web/2020/http://mark.koli.ch/2009/10/javas-osarch-system-property-is-the-bitness-of-the-jre-not-the-operating-system.html">os.arch is the bitness of the JRE</a>
      * <a href="https://web.archive.org/web/20121221174620/http://mark.koli.ch/2009/10/reliably-checking-os-bitness-32-or-64-bit-on-windows-with-a-tiny-c-app.html">checking OS bitness on Windows</a>
@@ -696,7 +698,7 @@ public abstract class SystemVersion {
     }
 
 /**
- * Whether running as a Linux service.
+ * <p>Whether running as a Linux service.
  *
  * @return whether linux service
  * @since 0.9.28
@@ -706,7 +708,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Whether running as a Windows service.
+     * <p>Whether running as a Windows service.
      *
      * @return whether windows service
      * @since 0.9.46
@@ -716,7 +718,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Whether running as a service under either platform.
+     * <p>Whether running as a service under either platform.
      *
      * @return true for a Linux daemon user or a Tanuki wrapper on Windows
      * @since 0.9.46
@@ -726,7 +728,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Identical to {@code android.os.Build.VERSION.SDK}_INT.
+     * <p>Identical to {@code android.os.Build.VERSION.SDK}_INT.
      * For use outside of Android code.
      *
      * @return The SDK (API) version, e.g. 8 for Froyo, 0 if unknown
@@ -736,7 +738,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Is the wrapper present?
+     * <p>Is the wrapper present?
      * Same as {@link net.i2p.I2PAppContext#hasWrapper}.
      * @return whether wrapper is present
      */
@@ -745,7 +747,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * {@code Runtime.getRuntime().maxMemory()} but check for bogus values.
+     * <p>{@code Runtime.getRuntime().maxMemory()} but check for bogus values.
      *
      * @return the max memory
      * @since 0.9.8
@@ -759,7 +761,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Total CPUs including parked/offline cores.
+     * <p>Total CPUs including parked/offline cores.
      * On Linux, reads /sys/devices/system/cpu/present to get the full
      * CPU topology regardless of cpufreq governor parking.
      * Falls back to {@code Runtime.getRuntime().availableProcessors()}.
@@ -804,13 +806,13 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Calculate how many (virtual) cores should be actually used by a thread pool.
+     * <p>Calculate how many (virtual) cores should be actually used by a thread pool.
      *
      * @return 1 on Windows and macOS, or 3/4 of the logical cores on x86
      */
     public static int usableCores() {
         /**
-         * On these OSes we want our threads to occupy the CPU as long as possible
+         * <p>On these OSes we want our threads to occupy the CPU as long as possible
          * instead of being put to sleep by the power saving features.
          */
         if (_isWin || _isMac) {
@@ -821,7 +823,7 @@ public abstract class SystemVersion {
         int divisor = 1;
 
         /**
-         * Reflect CPU unavailable through hyperthreading.
+         * <p>Reflect CPU unavailable through hyperthreading.
          * 4 virtual cores = 3 threads
          * 8 virtual cores = 6 threads
          * 12 virtual cores = 9 threads.
@@ -835,7 +837,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * The system's time zone, which is probably different from the
+     * <p>The system's time zone, which is probably different from the
      * JVM time zone, because Router changes the JVM default to GMT.
      * It saves the old default in the context properties where we can get it.
      * Use this to format a time in local time zone with {@code DateFormat.setTimeZone()}.
@@ -848,7 +850,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * The system's time zone, which is probably different from the
+     * <p>The system's time zone, which is probably different from the
      * JVM time zone, because Router changes the JVM default to GMT.
      * It saves the old default in the context properties where we can get it.
      * Use this to format a time in local time zone with {@code DateFormat.setTimeZone()}.
@@ -867,7 +869,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Print the Java version and VM this router is running under, for diagnosing a
+     * <p>Print the Java version and VM this router is running under, for diagnosing a
      * user-reported problem from the console output.
      *
      * @param args ignored, no arguments are parsed
@@ -908,7 +910,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Retrieve CPU Load of the JVM.
+     * <p>Retrieve CPU Load of the JVM.
      * <p>
      * The MXBean query is expensive — on JDK 19+ each call reads /proc via
      * Files.lines. So results are cached for {@link #CPU_LOAD_CACHE_MS}.
@@ -938,7 +940,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Whether the cached CPU load sample is old enough to refresh.
+     * <p>Whether the cached CPU load sample is old enough to refresh.
      * Never-queried (lastQueried == 0) counts as stale so the first call
      * always queries the MXBean instead of returning the 0 initializer.
      *
@@ -952,7 +954,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Whether the cached system load sample is old enough to refresh.
+     * <p>Whether the cached system load sample is old enough to refresh.
      * Never-queried (lastQueried == 0) counts as stale so the first call
      * always queries the MXBean instead of returning the 0 initializer.
      * A wall-clock step backwards (NTP correction, manual change) also counts
@@ -970,7 +972,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Resolve and cache the "{@code router.cpuLoad}" RateStat handle.
+     * <p>Resolve and cache the "{@code router.cpuLoad}" RateStat handle.
      * The stat is registered once during startup and never replaced, so the
      * handle stays valid for the life of the context. Re-resolves if the
      * context or its StatManager is swapped (as in unit tests).
@@ -997,7 +999,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Retrieve CPU Load Average of the JVM.
+     * <p>Retrieve CPU Load Average of the JVM.
      *
      * @return the CPU load avg
      * @since 0.9.57+
@@ -1025,7 +1027,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * 60s-smoothed process CPU load expressed in cores, e.g. 2.3 on a 4-core
+     * <p>60s-smoothed process CPU load expressed in cores, e.g. 2.3 on a 4-core
      * machine means the JVM recently consumed 2.3 cores on average.
      *
      * @return the cores used, from 0.0 to getCores()
@@ -1036,7 +1038,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Retrieve the system load as a percentage, where 100% equals full system load.
+     * <p>Retrieve the system load as a percentage, where 100% equals full system load.
      *
      * <p>
      * The MXBean query is a native /proc read and is cached for
@@ -1069,7 +1071,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Returns the current number of active (live) threads in the JVM.
+     * <p>Returns the current number of active (live) threads in the JVM.
      * This includes both daemon and non-daemon threads.
      *
      * @return the estimated number of active threads, or 0 if context or stat manager is unavailable
@@ -1084,7 +1086,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Returns one stat's rate for a period.
+     * <p>Returns one stat's rate for a period.
      *
      * @param sm the stat manager
      * @param name the stat name
@@ -1097,7 +1099,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Retrieve Tunnel build success as a percentage.
+     * <p>Retrieve Tunnel build success as a percentage.
      *
      * @return the tunnel build success
      * @since 0.9.58+
@@ -1109,7 +1111,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * The canonical tunnel build success ratio: successes over all settled builds,
+     * <p>The canonical tunnel build success ratio: successes over all settled builds,
      * 0.0 to 1.0, for a stated window.
      * <p>This is the single source of truth. Three implementations existed and none of them
      * agreed: {@code ProfileOrganizer} read {@code getCurrentEventCount()} - the
@@ -1155,7 +1157,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Successes over all settled builds. Pure arithmetic, so it is testable without stats.
+     * <p>Successes over all settled builds. Pure arithmetic, so it is testable without stats.
      *
      * @param success mean successes per period
      * @param reject mean rejections per period
@@ -1172,7 +1174,7 @@ public abstract class SystemVersion {
     }
 
     /**
-     * Default window for {@link #getTunnelBuildSuccessRatio}. Ten minutes: long enough that a
+     * <p>Default window for {@link #getTunnelBuildSuccessRatio}. Ten minutes: long enough that a
      * single bad minute is not mistaken for sustained failure, short enough to react within
      * one LeaseSet refresh cycle.
      *

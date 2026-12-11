@@ -11,7 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the hold-off applied to an info hash whose metadata lookup timed out. Every
+ * <p>Tests for the hold-off applied to an info hash whose metadata lookup timed out. Every
  * lookup attempt is a full magnet torrent - destination, announce loop, DHT get_peers rounds,
  * peer dials, and a rewrite of the metadata file when it is purged - and the console asks
  * again on every refresh, so a hash nobody in the swarm can serve used to be re-spawned on a
@@ -21,24 +21,24 @@ import org.junit.Test;
  */
 public class LookupBackoffTest {
 
-    /** Two hours, the ceiling, in millis. */
+    /** <p>Two hours, the ceiling, in millis. */
     private static final long TWO_HOURS_MS = 2 * 60 * 60 * 1000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public LookupBackoffTest() {}
 
-    /** The manager the hold-off state is exercised on. */
+    /** <p>The manager the hold-off state is exercised on. */
     private SnarkManager mgr;
 
-    /** The scratch I2P directory tree the manager is built in. */
+    /** <p>The scratch I2P directory tree the manager is built in. */
     private File baseDir;
 
     /**
-     * Builds a manager that is not started, in a scratch directory tree, so the hold-off state
+     * <p>Builds a manager that is not started, in a scratch directory tree, so the hold-off state
      * can be exercised without a router or a DHT.
      */
     @Before
@@ -53,7 +53,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * Stops the manager and removes the scratch tree it wrote.
+     * <p>Stops the manager and removes the scratch tree it wrote.
      */
     @After
     public void tearDown() {
@@ -68,7 +68,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * A 20-byte info hash, distinct for each fill byte, so two torrents with
+     * <p>A 20-byte info hash, distinct for each fill byte, so two torrents with
      * different fills never share a cache entry.
      *
      * @param fill the byte to fill the hash with, in the first position only
@@ -81,7 +81,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * A hash nobody served is held off after a timeout, and the hold-off is the doubling window
+     * <p>A hash nobody served is held off after a timeout, and the hold-off is the doubling window
      * measured from the attempt that failed.
      */
     @Test
@@ -96,7 +96,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * The hold-off expires: a hash that gains peers willing to serve its metadata is asked about
+     * <p>The hold-off expires: a hash that gains peers willing to serve its metadata is asked about
      * again once the window has passed, and the expired entry does not hold the key.
      */
     @Test
@@ -109,7 +109,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * Each further timeout pushes the next attempt further out, so a hash that keeps failing is
+     * <p>Each further timeout pushes the next attempt further out, so a hash that keeps failing is
      * asked about less and less often, never more.
      */
     @Test
@@ -128,7 +128,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * A lookup that resolves clears the hold-off, so a hash that becomes servable is not left
+     * <p>A lookup that resolves clears the hold-off, so a hash that becomes servable is not left
      * held off by its earlier failures.
      */
     @Test
@@ -143,7 +143,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * The first timeout holds a hash off for five minutes, and each one after that doubles.
+     * <p>The first timeout holds a hash off for five minutes, and each one after that doubles.
      */
     @Test
     public void testBackoffDoublesFromFiveMinutes() {
@@ -154,7 +154,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * The doubling stops at two hours, and the sequence never goes backwards, so a key is
+     * <p>The doubling stops at two hours, and the sequence never goes backwards, so a key is
      * never asked about more often than it was the time before.
      */
     @Test
@@ -170,7 +170,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * A key that has been failing for months - hundreds of timeouts - still gets a sane
+     * <p>A key that has been failing for months - hundreds of timeouts - still gets a sane
      * number: the shift that reaches the ceiling must not overflow the long first.
      */
     @Test
@@ -181,7 +181,7 @@ public class LookupBackoffTest {
     }
 
     /**
-     * The next attempt is never sooner than the floor between attempts, and for a first
+     * <p>The next attempt is never sooner than the floor between attempts, and for a first
      * timeout that is the five-minute window rather than the floor.
      */
     @Test

@@ -14,42 +14,42 @@ import net.i2p.app.NotificationService;
 import java.util.Queue;
 
 /**
- * Log writer thread that pulls log records from the LogManager and writes them to
+ * <p>Log writer thread that pulls log records from the LogManager and writes them to
  * the log.  This also periodically instructs the LogManager to reread its config
  * file.
  *
  * @since 0.9.19 pulled from {@link FileLogWriter} so Android may extend; renamed from LogWriterBase in 0.9.26
  */
 abstract class LogWriter implements Runnable {
-    /** Every 10 seconds? Why? Just have the gui force a reread after a change?? */
+    /** <p>Every 10 seconds? Why? Just have the gui force a reread after a change?? */
     private static final long CONFIG_READ_INTERVAL = (long) 50 * 1000;
 
-    /** Ajax refresh interval. */
+    /** <p>Ajax refresh interval. */
     static final long FLUSH_INTERVAL = (long) 15 * 1000;
-    /** Shortest interval between the flushes. */
+    /** <p>Shortest interval between the flushes. */
     private static final long MIN_FLUSH_INTERVAL = (long) 2 * 1000;
-    /** Longest interval between the flushes. */
+    /** <p>Longest interval between the flushes. */
     private static final long MAX_FLUSH_INTERVAL = 5 * (long) 60 * 1000;
-    /** Whether the displayed buffer shows newest first, false for oldest first. */
+    /** <p>Whether the displayed buffer shows newest first, false for oldest first. */
     private static final boolean BUFFER_DISPLAYED_REVERSE = true;
-    /** Timestamp of last config reread. */
+    /** <p>Timestamp of last config reread. */
     private volatile long _lastReadConfig;
     /**
-     * The log manager owning this writer and its context.
+     * <p>The log manager owning this writer and its context.
      */
     protected final LogManager _manager;
 
-    /** Whether the writer should continue writing. */
+    /** <p>Whether the writer should continue writing. */
     protected volatile boolean _write;
-    /** The last record displayed. */
+    /** <p>The last record displayed. */
     private LogRecord _last;
-    /** Timestamp of the first record displayed. */
+    /** <p>Timestamp of the first record displayed. */
     private long _firstTimestamp;
-    /** The current interval between the flushes, in milliseconds. */
+    /** <p>The current interval between the flushes, in milliseconds. */
     private volatile long _flushInterval = FLUSH_INTERVAL;
 
     /**
-     * Creates a new LogWriter.
+     * <p>Creates a new LogWriter.
      *
      * @param manager the log manager
      */
@@ -59,14 +59,14 @@ abstract class LogWriter implements Runnable {
     }
 
     /**
-     * File may not exist or have old logs in it if not opened yet.
+     * <p>File may not exist or have old logs in it if not opened yet.
      *
      * @return non-null
      */
     public abstract String currentFile();
 
     /**
-     * Write the provided LogRecord to the writer.
+     * <p>Write the provided LogRecord to the writer.
      *
      * @param rec the LogRecord to write.
      * @param formatted a String pre-formatted from rec, may be ignored.
@@ -74,26 +74,26 @@ abstract class LogWriter implements Runnable {
     protected abstract void writeRecord(LogRecord rec, String formatted);
 
     /**
-     * Write a single String verbatim to the writer.
+     * <p>Write a single String verbatim to the writer.
      *
      * @param priority the level to log the line at.
      * @param line the String to write.
      */
     protected abstract void writeRecord(int priority, String line);
 
-    /** Flush the writer output. */
+    /** <p>Flush the writer output. */
     protected abstract void flushWriter();
 
-    /** Close the writer. */
+    /** <p>Close the writer. */
     protected abstract void closeWriter();
 
-    /** Stop the log writer thread. */
+    /** <p>Stop the log writer thread. */
     public void stopWriting() {
         _write = false;
     }
 
     /**
-     * Flush interval for the log writer, clamped to the supported range.
+     * <p>Flush interval for the log writer, clamped to the supported range.
      *
      * @param interval the interval in milliseconds
      * @since 0.9.18
@@ -103,7 +103,7 @@ abstract class LogWriter implements Runnable {
     }
 
     /**
-     * Wake up the writer to immediately re-read config and flush pending records.
+     * <p>Wake up the writer to immediately re-read config and flush pending records.
      *
      * @since 0.9.70+
      */
@@ -115,7 +115,7 @@ abstract class LogWriter implements Runnable {
     }
 
     /**
-     * Write loop, flushing records and rereading config until stopped.
+     * <p>Write loop, flushing records and rereading config until stopped.
      */
     @Override
     public void run() {
@@ -135,14 +135,14 @@ abstract class LogWriter implements Runnable {
     }
 
     /**
-     * Flush pending log records.
+     * <p>Flush pending log records.
      */
     public void flushRecords() {
         flushRecords(true);
     }
 
     /**
-     * Flush pending log records, optionally waiting for new ones.
+     * <p>Flush pending log records, optionally waiting for new ones.
      *
      * @param shouldWait whether to wait for new records
      */
@@ -188,7 +188,7 @@ abstract class LogWriter implements Runnable {
     }
 
     /**
-     * Write a msg with the date stamp of the last duplicate.
+     * <p>Write a msg with the date stamp of the last duplicate.
      *
      * @param dupCount how many identical messages were omitted
      * @param lastRecord the last of the omitted duplicates, supplying priority and date
@@ -204,7 +204,7 @@ abstract class LogWriter implements Runnable {
     }
 
     /**
-     * Return a msg with the date stamp of the last duplicate.
+     * <p>Return a msg with the date stamp of the last duplicate.
      *
      * @param dupCount how many identical messages were omitted
      * @param lastRecord the last of the omitted duplicates, supplying the date stamp
@@ -219,13 +219,13 @@ abstract class LogWriter implements Runnable {
         return LogRecordFormatter.getWhen(_manager, lastRecord) + " | " + arrows + ' ' + ngettext("{0} similar message omitted", "{0} similar messages omitted", dupCount) + LogRecordFormatter.NL;
     }
 
-    /** Bundle of the common translated strings. */
+    /** <p>Bundle of the common translated strings. */
     private static final String BUNDLE_NAME = "net.i2p.util.messages";
-    /** Bundle of the router translated strings. */
+    /** <p>Bundle of the router translated strings. */
     private static final String ROUTER_BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Choose the singular or plural form for a translated count.
+     * <p>Choose the singular or plural form for a translated count.
      *
      * @param b the singular form
      * @param c the plural form
@@ -237,7 +237,7 @@ abstract class LogWriter implements Runnable {
         return Translate.getString(a, b, c, _manager.getContext(), BUNDLE_NAME);
     }
 
-    /** Re-reads the display settings from the config. */
+    /** <p>Re-reads the display settings from the config. */
     private void rereadConfig() {
         long now = Clock.getInstance().now();
         if (now - _lastReadConfig > CONFIG_READ_INTERVAL) {
@@ -247,7 +247,7 @@ abstract class LogWriter implements Runnable {
     }
 
     /**
-     * Writes one record to the log file.
+     * <p>Writes one record to the log file.
      *
      * @param rec the record to write
      */

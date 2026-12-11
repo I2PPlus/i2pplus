@@ -19,23 +19,23 @@ import java.time.Instant;
 import java.util.Date;
 
 /**
- * Tell the other side what time it is.
+ * <p>Tell the other side what time it is.
  * Only supported from router to client.
  * <p>
  * Since 0.8.7, optionally include a version string.
  */
 public class SetDateMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type code for a peer clock synchronization request.
+     * <p>I2CP message type code for a peer clock synchronization request.
      */
     public static final int MESSAGE_TYPE = 33;
-    /** The date the client asks the router to set. */
+    /** <p>The date the client asks the router to set. */
     private Date _date;
-    /** Version string of the client asking. */
+    /** <p>Version string of the client asking. */
     private String _version;
 
     /**
-     * Creates a request stamped with the current time and the configured version string.
+     * <p>Creates a request stamped with the current time and the configured version string.
      */
     public SetDateMessage() {
         super();
@@ -43,7 +43,7 @@ public class SetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Router's version String to be sent to the client; may be null.
+     * <p>Router's version String to be sent to the client; may be null.
      * @param version the router's version String to be sent to the client; may be null
      * @since 0.8.7
      */
@@ -53,7 +53,7 @@ public class SetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the sender's clock reading carried by this message.
+     * <p>Returns the sender's clock reading carried by this message.
      * @return the sender's clock reading, never null
      */
     public Date getDate() {
@@ -61,7 +61,7 @@ public class SetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Current router date.
+     * <p>Current router date.
      *
      * @param date the router's current date, carried in milliseconds since the epoch
      */
@@ -70,7 +70,7 @@ public class SetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Gets the protocol version.
+     * <p>Gets the protocol version.
      *
      * @return may be null
      * @since 0.8.7
@@ -80,7 +80,7 @@ public class SetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -95,7 +95,7 @@ public class SetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -115,14 +115,14 @@ public class SetDateMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the I2CP message type code for this message.
+     * <p>Returns the I2CP message type code for this message.
      * @return {@link #MESSAGE_TYPE}, 33
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

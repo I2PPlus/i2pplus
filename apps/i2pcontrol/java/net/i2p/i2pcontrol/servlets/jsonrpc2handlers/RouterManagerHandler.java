@@ -34,23 +34,23 @@ import org.tanukisoftware.wrapper.WrapperManager;
  */
 
 /**
- * JSON-RPC2 handler for the RouterManager method.
+ * <p>JSON-RPC2 handler for the RouterManager method.
  * Controls router operations including shutdown, restart, graceful shutdown, graceful restart, reseeding, and update management.
  */
 public class RouterManagerHandler implements RequestHandler {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(RouterManagerHandler.class);
-    /** Reads the request's arguments. */
+    /** <p>Reads the request's arguments. */
     private final JSONRPC2Helper _helper;
-    /** The router being managed. */
+    /** <p>The router being managed. */
     private final RouterContext _context;
 
-    /** How long the shutdown may drain, in ms. */
+    /** <p>How long the shutdown may drain, in ms. */
     private final static int SHUTDOWN_WAIT = 1500;
 
 
     /**
-     * Retains the router context and response helper used to serve the requests.
+     * <p>Retains the router context and response helper used to serve the requests.
      *
      * @param ctx the router context whose services the managed operations act on
      * @param helper the JSON-RPC2 helper used to build responses and check authentication
@@ -61,7 +61,7 @@ public class RouterManagerHandler implements RequestHandler {
     }
 
     /**
-     * Method names this handler services.
+     * <p>Method names this handler services.
      *
      * @return method names handled by this handler
      */
@@ -70,7 +70,7 @@ public class RouterManagerHandler implements RequestHandler {
         return new String[] { "RouterManager" };
     }
 
-    /** Process a RouterManager request */
+    /** <p>Process a RouterManager request */
     @Override
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
         if (req.getMethod().equals("RouterManager")) {
@@ -83,7 +83,7 @@ public class RouterManagerHandler implements RequestHandler {
     }
 
     /**
-     * Runs the requested router management action.
+     * <p>Runs the requested router management action.
      *
      * @param req the request to answer
      * @return the reply to send
@@ -248,12 +248,12 @@ public class RouterManagerHandler implements RequestHandler {
         return new JSONRPC2Response(outParams, req.getID());
     }
 
-    /** Task to update the wrapper manager with a specific exit code */
+    /** <p>Task to update the wrapper manager with a specific exit code */
     public static class UpdateWrapperManagerTask implements Runnable {
-        /** Exit code to use when the router stops. */
+        /** <p>Exit code to use when the router stops. */
         private int _exitCode;
         /**
-         * Holds the exit code to report to the wrapper manager when run.
+         * <p>Holds the exit code to report to the wrapper manager when run.
          *
          * @param exitCode the status the wrapper manager should see on the next restart
          */
@@ -261,7 +261,7 @@ public class RouterManagerHandler implements RequestHandler {
             _exitCode = exitCode;
         }
         /**
-         * Tell the wrapper the router has stopped, so it restarts it.
+         * <p>Tell the wrapper the router has stopped, so it restarts it.
          */
         public void run() {
             try {

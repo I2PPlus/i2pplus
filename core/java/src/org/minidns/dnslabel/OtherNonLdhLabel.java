@@ -11,13 +11,14 @@
 package org.minidns.dnslabel;
 
 /**
+ * <p>
  * A Non-LDH label which does <em>not</em> begin with an underscore ('_'), hyphen ('-') or ends with an hyphen.
  *
  */
 public final class OtherNonLdhLabel extends NonLdhLabel {
 
     /**
-     * Constructs a new OtherNonLdhLabel.
+     * <p>Constructs a new OtherNonLdhLabel.
      *
      * @param label the label string
      */

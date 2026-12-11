@@ -24,7 +24,7 @@
  */
 
 /**
- * This package provides methods to read files from a JAR file and to
+ * <p>This package provides methods to read files from a JAR file and to
  * transform them to a more compact transfer format called Pack200.
  * It also provides methods to receive the transmitted data and expand
  * it into a JAR file equivalent to the original JAR file.

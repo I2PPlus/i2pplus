@@ -18,36 +18,36 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Define the current options for the con (and allow custom tweaking midstream).
+ * <p>Define the current options for the con (and allow custom tweaking midstream).
  * <p>Static fields with {@code volatile} and class-level setters (e.g.,
  * {@link #setInitialRTO(int)}, {@link #setMaxWindowSize(int)}) are
  * globally shared and adjusted by the Tuner.  Per-connection fields are
  * copied from these globals when a new {@code Connection} is created.
  */
 class ConnectionOptions extends I2PSocketOptionsImpl {
-    /** Connect delay. */
+    /** <p>Connect delay. */
     private int _connectDelay;
-    /** Fully signed. */
+    /** <p>Fully signed. */
     private boolean _fullySigned;
-    /** Answer pings. */
+    /** <p>Answer pings. */
     private boolean _answerPings;
-    /** Window size. */
+    /** <p>Window size. */
     private volatile int _windowSize;
-    /** Connection traffic profile (only bulk supported). */
+    /** <p>Connection traffic profile (only bulk supported). */
     private int _profile;
-    /** Smoothed rtt. Volatile: read from the throttle/retransmit hot path
+    /** <p>Smoothed rtt. Volatile: read from the throttle/retransmit hot path
      * (writer thread, timer thread, reader thread) without the monitor the
      * compound methods still use. */
     private volatile int _smoothedRtt;
-    /** Min rtt. Unknown until the first sample: seeding the floor with a
+    /** <p>Min rtt. Unknown until the first sample: seeding the floor with a
      * guess (e.g. the initial RTT) would fabricate a minimum on any path whose
      * real floor is higher, and _minRtt feeds the bandwidth-derived ssthresh
      * floor. Like mainline: Integer.MAX_VALUE until {@link #updateRTT(int)} narrows it. */
     private volatile int _minRtt = Integer.MAX_VALUE;
-    /** Rtt deviation. */
+    /** <p>Rtt deviation. */
     private volatile int _rttDeviation;
     /**
-     * Time for this connection to put one full congestion window on the fabric at
+     * <p>Time for this connection to put one full congestion window on the fabric at
      * its current pacing rate, in ms; 0 when there is no pacing evidence.
      * Published by {@code Connection.updatePacingRate()} whenever the window or
      * the RTT moves, and read by {@link #pathRttCeilingMs()} - see
@@ -56,117 +56,117 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      */
     private volatile long _pacingEmissionMs;
     /**
-     * Retransmit timeout. Seeded from the path estimate through
+     * <p>Retransmit timeout. Seeded from the path estimate through
      * {@link #initialRtoMs(int)}, not from the standalone initial-RTO constant -
      * see that method for why the two disagree.
      */
     private volatile int _retransmitTimeout = initialRtoMs(DEFAULT_INITIAL_RTT);
-    /** Retransmit delay. */
+    /** <p>Retransmit delay. */
     private int _retransmitDelay;
-    /** Ack delay. */
+    /** <p>Ack delay. */
     private int _ackDelay;
-    /** Max message size. */
+    /** <p>Max message size. */
     private int _maxMessageSize;
-    /** Max initial message size. */
+    /** <p>Max initial message size. */
     private int _maxInitialMessageSize;
-    /** Max resends. */
+    /** <p>Max resends. */
     private int _maxResends;
     /**
-     * Per-packet resend budget for a stream that has already made forward
+     * <p>Per-packet resend budget for a stream that has already made forward
      * progress; 0 derives it as four times {@link #_maxResends}. See
      * PROP_ESTABLISHED_MAX_RESENDS.
      */
     private int _establishedMaxResends;
-    /** Wall-clock ms an established connection may hold an unacked packet; see PROP_STALL_GIVEUP_MS. */
+    /** <p>Wall-clock ms an established connection may hold an unacked packet; see PROP_STALL_GIVEUP_MS. */
     private long _stallGiveupMs = DEFAULT_STALL_GIVEUP_MS;
-    /** Inactivity timeout. */
+    /** <p>Inactivity timeout. */
     private int _inactivityTimeout;
-    /** Inactivity action. */
+    /** <p>Inactivity action. */
     private int _inactivityAction;
-    /** Inbound buffer size. */
+    /** <p>Inbound buffer size. */
     private volatile int _inboundBufferSize;
-    /** Max window size. */
+    /** <p>Max window size. */
     private volatile int _maxWindowSize;
-    /** Congestion avoidance growth rate factor. */
+    /** <p>Congestion avoidance growth rate factor. */
     private volatile int _congestionAvoidanceGrowthRateFactor;
-    /** Slow start growth rate factor. */
+    /** <p>Slow start growth rate factor. */
     private volatile int _slowStartGrowthRateFactor;
-    /** Access list enabled. */
+    /** <p>Access list enabled. */
     private volatile boolean _accessListEnabled;
-    /** Black list enabled. */
+    /** <p>Black list enabled. */
     private volatile boolean _blackListEnabled;
-    /** Access list. */
+    /** <p>Access list. */
     private Set<Hash> _accessList;
-    /** Black list. */
+    /** <p>Black list. */
     private Set<Hash> _blackList;
-    /** Max conns per minute. */
+    /** <p>Max conns per minute. */
     private volatile int _maxConnsPerMinute;
-    /** Max conns per hour. */
+    /** <p>Max conns per hour. */
     private volatile int _maxConnsPerHour;
-    /** Max conns per day. */
+    /** <p>Max conns per day. */
     private volatile int _maxConnsPerDay;
-    /** Max total conns per minute. */
+    /** <p>Max total conns per minute. */
     private volatile int _maxTotalConnsPerMinute;
-    /** Max total conns per hour. */
+    /** <p>Max total conns per hour. */
     private volatile int _maxTotalConnsPerHour;
-    /** Max total conns per day. */
+    /** <p>Max total conns per day. */
     private volatile int _maxTotalConnsPerDay;
-    /** Per-connection passive flush delay; &lt;= 0 means use Tuner-managed global default. */
+    /** <p>Per-connection passive flush delay; &lt;= 0 means use Tuner-managed global default. */
     private volatile int _passiveFlushDelay;
-    /** Max conns. */
+    /** <p>Max conns. */
     private volatile int _maxConns;
-    /** Disable reject log. */
+    /** <p>Disable reject log. */
     private volatile boolean _disableRejectLog;
-    /** Limit action. */
+    /** <p>Limit action. */
     private volatile String _limitAction;
-    /** Tags to send. */
+    /** <p>Tags to send. */
     private volatile int _tagsToSend;
-    /** Tag threshold. */
+    /** <p>Tag threshold. */
     private volatile int _tagThreshold;
 
-    /** Prevents RTO overshoot from rapid RetransmitEvent + ResendPacketEvent double-fires. */
+    /** <p>Prevents RTO overshoot from rapid RetransmitEvent + ResendPacketEvent double-fires. */
     private long _lastRtoDoubleTime;
 
     /**
-     * Nanosecond time source for the RTO-doubling gap.
+     * <p>Nanosecond time source for the RTO-doubling gap.
      * <p>Package-visible and replaceable so the gap can be tested without burning
      * real time: the guard is {@link #MIN_RTO_DOUBLE_GAP_MS} at minimum, so a
      * test that exercises it honestly has to wait a second per iteration.
      */
     java.util.function.LongSupplier _nanoTime = System::nanoTime;
 
-    /** Hybrid byte+packet buffer limit; default 1024 for optimal performance. */
+    /** <p>Hybrid byte+packet buffer limit; default 1024 for optimal performance. */
     private volatile int _maxPacketCount = 1024;
 
-    /** RTT initialization state machine. */
+    /** <p>RTT initialization state machine. */
     private enum RttState {
-        /** No sample yet; {@link #computeRTO} has nothing to derive a timer from. */
+        /** <p>No sample yet; {@link #computeRTO} has nothing to derive a timer from. */
         INIT,
-        /** One sample seeded the smoother directly, with deviation guessed as half of it. */
+        /** <p>One sample seeded the smoother directly, with deviation guessed as half of it. */
         FIRST,
-        /** RFC 6298 smoothing, entered on the second sample or by {@link #loadFromCache}. */
+        /** <p>RFC 6298 smoothing, entered on the second sample or by {@link #loadFromCache}. */
         STEADY
     }
 
-    /** Synchronizes access to the RTT state. */
+    /** <p>Synchronizes access to the RTT state. */
     private RttState _rttState = RttState.INIT;
 
-    /** No action taken when inactivity timeout fires. */
+    /** <p>No action taken when inactivity timeout fires. */
     public static final int INACTIVITY_ACTION_NOOP = 0;
-    /** Disconnect the connection when inactivity timeout fires. */
+    /** <p>Disconnect the connection when inactivity timeout fires. */
     public static final int INACTIVITY_ACTION_DISCONNECT = 1;
-    /** Send a keepalive when inactivity timeout fires. */
+    /** <p>Send a keepalive when inactivity timeout fires. */
     public static final int INACTIVITY_ACTION_SEND = 2;
 
-    /** RFC 6298 RTT smoothing constants. */
+    /** <p>RFC 6298 RTT smoothing constants. */
     private static final float RTT_ALPHA = 1.0f/8;
-    /** Rtt beta. */
+    /** <p>Rtt beta. */
     private static final float RTT_BETA = 1.0f/4;
-    /** Rtt kappa. */
+    /** <p>Rtt kappa. */
     private static final float RTT_KAPPA = 4;
 
     /**
-     * Minimum gap enforced between RTO doublings. Floors the once-per-RTT
+     * <p>Minimum gap enforced between RTO doublings. Floors the once-per-RTT
      * guard in {@link #doubleRTO} so a degenerately small smoothed RTT
      * cannot make the guard a no-op.
      * @since 0.9.71+
@@ -174,14 +174,14 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static final long MIN_RTO_DOUBLE_GAP_MS = 1000;
 
     /**
-     * Per-socket override for the initial RTO. I2PSnark and the IRC client use it
+     * <p>Per-socket override for the initial RTO. I2PSnark and the IRC client use it
      * to ask for a longer first timeout than the router-wide value, and a value
      * here wins outright over the seed {@link #initialRtoMs(int)} derives.
      */
     static final String PROP_INITIAL_RTO = "i2p.streaming.initialRTO";
 
     /**
-     * How long an established connection may keep a packet in flight with no forward
+     * <p>How long an established connection may keep a packet in flight with no forward
      * progress before it is force-closed, in ms.
      * <p>Deliberately its own setting rather than a product of {@code maxResends} and
      * {@code maxRTO}. {@code maxResends} is the per-<em>packet</em> budget and governs
@@ -195,7 +195,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static final String PROP_STALL_GIVEUP_MS = "i2p.streaming.stallGiveupMs";
 
     /**
-     * Default initial RTO (ms) before any RTT measurement, and the ceiling on the
+     * <p>Default initial RTO (ms) before any RTT measurement, and the ceiling on the
      * seed a connection starts with - see {@link #initialRtoMs(int)}, which caps
      * this by what the initial RTT estimate justifies and puts the result through
      * the resend-delay bounds. 9000 accommodates typical I2P RTT up to ~6s without
@@ -208,18 +208,18 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     private static volatile int defaultInitialRTO = 9000;
 
     /**
-     * Retransmit timeout in ms armed before any RTT measurement exists.
+     * <p>Retransmit timeout in ms armed before any RTT measurement exists.
      * @return the initial RTO in ms
      */
     static int getInitialRTO() { return defaultInitialRTO; }
     /**
-     * Retransmit timeout in ms used before any RTT measurement, clamped to [500, 30000].
+     * <p>Retransmit timeout in ms used before any RTT measurement, clamped to [500, 30000].
      * @param val the initial RTO in ms
      */
     static void setInitialRTO(int val) { defaultInitialRTO = Math.max(500, Math.min(30000, val)); }
 
     /**
-     * Default 8000 accommodates RTT up to ~4s with standard TCP deviation.
+     * <p>Default 8000 accommodates RTT up to ~4s with standard TCP deviation.
      * Shorter than the historical 30000 so a stalled path costs less: a lost
      * packet blocks the stream head-of-line until its RTO backoff expires, and
      * the Tuner only tightens this on paths that keep confirming sends. On a
@@ -233,7 +233,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     private static volatile int maxRTO = 8000;
 
     /**
-     * Highest any RTO ceiling may reach, in ms — the ceiling the setters apply and
+     * <p>Highest any RTO ceiling may reach, in ms — the ceiling the setters apply and
      * the bound {@link #rtoCeilingFor(int, int)} holds a path's own RTT evidence
      * inside, so one pathological sample cannot make a timer unbounded.
      *
@@ -242,13 +242,13 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static final int MAX_RTO_CEILING_MS = 60000;
 
     /**
-     * Ceiling the RTO backoff in {@link #doubleRTO} may reach.
+     * <p>Ceiling the RTO backoff in {@link #doubleRTO} may reach.
      * @return the max RTO in ms
      * @since 0.9.70+
      */
     public static int getMaxRTOStatic() { return maxRTO; }
     /**
-     * Ceiling on the backed-off RTO in ms, clamped to [1000, 60000].
+     * <p>Ceiling on the backed-off RTO in ms, clamped to [1000, 60000].
      * <p>This stores the setting. The ceiling a connection actually backs off to is
      * {@link #effectiveMaxRTO()}, which is bounded by the resend-delay ceiling
      * {@link #computeRTO} applies. Bounding it here instead rewrote the value the
@@ -266,7 +266,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * The RTO backoff ceiling a connection actually gets: this parameter, bounded
+     * <p>The RTO backoff ceiling a connection actually gets: this parameter, bounded
      * by the resend-delay ceiling {@link #computeRTO} applies to an RTT-derived
      * RTO, so a backoff cannot outgrow the timer it is a backoff of.
      * <p>The two are one ladder, not two independent controls, and both are
@@ -281,40 +281,40 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         return Math.min(maxRTO, maxResendDelay);
     }
 
-    /** RTO multiplier as percentage (e.g. 120 = 1.2x), clamped to [100, 500]. */
+    /** <p>RTO multiplier as percentage (e.g. 120 = 1.2x), clamped to [100, 500]. */
     static final String PROP_RTO_MULTIPLIER = "i2p.streaming.rtoMultiplier";
 
     /**
-     * Growth factor {@link #doubleRTO} applies to the RTO on congestion, as a
+     * <p>Growth factor {@link #doubleRTO} applies to the RTO on congestion, as a
      * percentage; 100 means no growth, so the floor is 1.0x.
      * @since 0.9.70+ mutable for adaptive tuning
      */
     private static volatile int rtoMultiplier = 120;
 
     /**
-     * Factor {@link #doubleRTO} scales the RTO by on congestion.
+     * <p>Factor {@link #doubleRTO} scales the RTO by on congestion.
      * @return the multiplier percentage (120 = 1.2x)
      * @since 0.9.70+
      */
     static int getRTOMultiplier() { return rtoMultiplier; }
     /**
-     * RTO backoff factor as a percentage, clamped to [100, 500].
+     * <p>RTO backoff factor as a percentage, clamped to [100, 500].
      * @param val the multiplier percentage (100 = no growth)
      * @since 0.9.70+
      */
     static void setRTOMultiplier(int val) { rtoMultiplier = Math.max(100, Math.min(500, val)); }
 
-    /** Min resend delay. */
+    /** <p>Min resend delay. */
     private static volatile int minResendDelay = 100;
 
     /**
-     * Floor {@link #computeRTO} clamps the computed RTO to.
+     * <p>Floor {@link #computeRTO} clamps the computed RTO to.
      * @return the min resend delay in ms
      * @since 0.9.70+
      */
     public static int getMinResendDelayStatic() { return minResendDelay; }
     /**
-     * Floor on the computed RTO in ms, clamped to [100, 5000].
+     * <p>Floor on the computed RTO in ms, clamped to [100, 5000].
      * Must not exceed the max resend delay, so this also raises the max
      * resend delay if the new minimum would exceed it — the pair can never be
      * inverted no matter what order the Tuner applies the values in.
@@ -328,19 +328,20 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
+     * <p>
      * Max resend delay (ms). Raised to 20000 to accommodate high-RTT paths without premature retransmit
      * while still providing faster recovery than the 30000 default.
      */
     private static volatile int maxResendDelay = 20000;
 
     /**
-     * Ceiling {@link #computeRTO} clamps the computed RTO to.
+     * <p>Ceiling {@link #computeRTO} clamps the computed RTO to.
      * @return the max resend delay in ms
      * @since 0.9.70+
      */
     public static int getMaxResendDelayStatic() { return maxResendDelay; }
     /**
-     * Ceiling on the computed RTO in ms, clamped to [1000, 60000].
+     * <p>Ceiling on the computed RTO in ms, clamped to [1000, 60000].
      * Never drops below the min resend delay — the min is lowered to match,
      * keeping the [minResendDelay, maxResendDelay] clamp in {@link #computeRTO}
      * well-ordered regardless of the order the values are applied in.
@@ -354,27 +355,27 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Instance-scoped view of the global minimum resend delay.
+     * <p>Instance-scoped view of the global minimum resend delay.
      * @return the min resend delay in ms
      */
     private int getMinResendDelay() { return minResendDelay; }
     /**
-     * Instance-scoped view of the global maximum resend delay.
+     * <p>Instance-scoped view of the global maximum resend delay.
      * @return the max resend delay in ms
      */
     private int getMaxResendDelay() { return maxResendDelay; }
 
-    /** Delay before starting connection setup, in ms. */
+    /** <p>Delay before starting connection setup, in ms. */
     public static final String PROP_CONNECT_DELAY = "i2p.streaming.connectDelay";
-    /** See {@link I2PSocketOptions#PROP_MAX_CONNECT_TIMEOUT}. */
+    /** <p>See {@link I2PSocketOptions#PROP_MAX_CONNECT_TIMEOUT}. */
     public static final String PROP_MAX_CONNECT_TIMEOUT = I2PSocketOptions.PROP_MAX_CONNECT_TIMEOUT;
-    /** Maximum size of a streaming message, in bytes. */
+    /** <p>Maximum size of a streaming message, in bytes. */
     public static final String PROP_MAX_MESSAGE_SIZE = "i2p.streaming.maxMessageSize";
-    /** Maximum number of times a message is resent. */
+    /** <p>Maximum number of times a message is resent. */
     public static final String PROP_MAX_RESENDS = "i2p.streaming.maxResends";
 
     /**
-     * Per-packet resend budget for a stream that has already acknowledged data.
+     * <p>Per-packet resend budget for a stream that has already acknowledged data.
      * 0 (the default) derives it as four times {@link #PROP_MAX_RESENDS}. The
      * connect-phase budget is what gives up on a dead path; an established
      * stream may carry a temporary path hole, but not indefinitely - without a
@@ -384,45 +385,45 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      * @since 0.9.72+
      */
     public static final String PROP_ESTABLISHED_MAX_RESENDS = "i2p.streaming.establishedMaxResends";
-    /** Initial delay before retransmitting, in ms. */
+    /** <p>Initial delay before retransmitting, in ms. */
     public static final String PROP_INITIAL_RESEND_DELAY = "i2p.streaming.initialResendDelay";
-    /** Initial delay before sending an ACK, in ms. */
+    /** <p>Initial delay before sending an ACK, in ms. */
     public static final String PROP_INITIAL_ACK_DELAY = "i2p.streaming.initialAckDelay";
-    /** Initial congestion window size (messages in flight). */
+    /** <p>Initial congestion window size (messages in flight). */
     public static final String PROP_INITIAL_WINDOW_SIZE = "i2p.streaming.initialWindowSize";
-    /** Idle time before inactivity action fires, in ms. */
+    /** <p>Idle time before inactivity action fires, in ms. */
     public static final String PROP_INACTIVITY_TIMEOUT = "i2p.streaming.inactivityTimeout";
-    /** Action to take on inactivity timeout. */
+    /** <p>Action to take on inactivity timeout. */
     public static final String PROP_INACTIVITY_ACTION = "i2p.streaming.inactivityAction";
-    /** Maximum congestion window size. */
+    /** <p>Maximum congestion window size. */
     public static final String PROP_MAX_WINDOW_SIZE = "i2p.streaming.maxWindowSize";
-    /** Congestion avoidance window growth rate factor. */
+    /** <p>Congestion avoidance window growth rate factor. */
     public static final String PROP_CONGESTION_AVOIDANCE_GROWTH_RATE_FACTOR = "i2p.streaming.congestionAvoidanceGrowthRateFactor";
-    /** Slow start window growth rate factor. */
+    /** <p>Slow start window growth rate factor. */
     public static final String PROP_SLOW_START_GROWTH_RATE_FACTOR = "i2p.streaming.slowStartGrowthRateFactor";
-    /** Whether to respond to ping messages. */
+    /** <p>Whether to respond to ping messages. */
     public static final String PROP_ANSWER_PINGS = "i2p.streaming.answerPings";
-    /** Enable destination access list filtering. */
+    /** <p>Enable destination access list filtering. */
     public static final String PROP_ENABLE_ACCESS_LIST = "i2cp.enableAccessList";
-    /** Enable destination blacklist filtering. */
+    /** <p>Enable destination blacklist filtering. */
     public static final String PROP_ENABLE_BLACKLIST = "i2cp.enableBlackList";
-    /** Comma-separated list of allowed or blocked destination hashes. */
+    /** <p>Comma-separated list of allowed or blocked destination hashes. */
     public static final String PROP_ACCESS_LIST = "i2cp.accessList";
-    /** Max connections per minute from a single peer. */
+    /** <p>Max connections per minute from a single peer. */
     public static final String PROP_MAX_CONNS_MIN = "i2p.streaming.maxConnsPerMinute";
-    /** Max connections per hour from a single peer. */
+    /** <p>Max connections per hour from a single peer. */
     public static final String PROP_MAX_CONNS_HOUR = "i2p.streaming.maxConnsPerHour";
-    /** Max connections per day from a single peer. */
+    /** <p>Max connections per day from a single peer. */
     public static final String PROP_MAX_CONNS_DAY = "i2p.streaming.maxConnsPerDay";
-    /** Max total connections per minute across all peers. */
+    /** <p>Max total connections per minute across all peers. */
     public static final String PROP_MAX_TOTAL_CONNS_MIN = "i2p.streaming.maxTotalConnsPerMinute";
-    /** Max total connections per hour across all peers. */
+    /** <p>Max total connections per hour across all peers. */
     public static final String PROP_MAX_TOTAL_CONNS_HOUR = "i2p.streaming.maxTotalConnsPerHour";
-    /** Max total connections per day across all peers. */
+    /** <p>Max total connections per day across all peers. */
     public static final String PROP_MAX_TOTAL_CONNS_DAY = "i2p.streaming.maxTotalConnsPerDay";
 
     /**
-     * Per-tunnel cap on concurrent streams; a manager's effective cap is
+     * <p>Per-tunnel cap on concurrent streams; a manager's effective cap is
      * the min of this and the Tuner override.
      *
      * @since 0.9.3 moved from {@link I2PSocketManagerFull}.
@@ -430,7 +431,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public static final String PROP_MAX_STREAMS = "i2p.streaming.maxConcurrentStreams";
 
     /**
-     * Per-destination cap on concurrent streams, applied to the per-destination
+     * <p>Per-destination cap on concurrent streams, applied to the per-destination
      * ledger in {@code ConnectionManager} as a second, independent gate: the
      * effective per-dest ceiling is the lower of this and the manager-wide
      * {@link #PROP_MAX_STREAMS}, and 0 (the default) leaves the per-dest gate
@@ -444,7 +445,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public static final String PROP_MAX_STREAMS_PER_DEST = "i2p.streaming.maxConcurrentStreamsPerDest";
 
     /**
-     * Operator-tunable ceiling for the Tuner's {@code maxConcurrentStreamsOverride}.
+     * <p>Operator-tunable ceiling for the Tuner's {@code maxConcurrentStreamsOverride}.
      * The effective cap taken by a manager is the min of its configured value
      * ({@link #PROP_MAX_STREAMS}) and the override, so this only bounds the Tuner;
      * it can never raise a manager above its own per-tunnel ceiling.
@@ -452,23 +453,23 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      */
     public static final String PROP_MAX_MAX_STREAMS = "i2p.streaming.maxMaxConcurrentStreams";
 
-    /** Default ceiling; operator may raise via PROP_MAX_MAX_STREAMS. @since 0.9.71+. */
+    /** <p>Default ceiling; operator may raise via PROP_MAX_MAX_STREAMS. @since 0.9.71+. */
     static volatile int maxMaxConcurrentStreams = 1024;
 
-    /** Suppress connection rejection logging @since 0.9.4 default false. */
+    /** <p>Suppress connection rejection logging @since 0.9.4 default false. */
     public static final String PROP_DISABLE_REJ_LOG = "i2p.streaming.disableRejectLogging";
 
-    /** Reset, drop, http, or custom string; default reset @since 0.9.34. */
+    /** <p>Reset, drop, http, or custom string; default reset @since 0.9.34. */
     public static final String PROP_LIMIT_ACTION = "i2p.streaming.limitAction";
 
-    /** Number of ElGamal tags a session sends up front; default 40 @since 0.9.34. */
+    /** <p>Number of ElGamal tags a session sends up front; default 40 @since 0.9.34. */
     public static final String PROP_TAGS_TO_SEND = "crypto.tagsToSend";
 
-    /** Tag count below which the session treats itself as tag-short @since 0.9.34. */
+    /** <p>Tag count below which the session treats itself as tag-short @since 0.9.34. */
     public static final String PROP_TAG_THRESHOLD = "crypto.lowTagThreshold";
 
     /**
-     * Passive flush delay in ms for MessageOutputStream. When set to 0 (default),
+     * <p>Passive flush delay in ms for MessageOutputStream. When set to 0 (default),
      * uses the Tuner-managed global default. When profile is INTERACTIVE and no
      * explicit value is set, defaults to half the Tuner global (min 10).
      * @since 0.9.70+
@@ -476,7 +477,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public static final String PROP_PASSIVE_FLUSH_DELAY = "i2p.streaming.passiveFlushDelay";
 
     /**
-     * Messages in flight when a stream starts.
+     * <p>Messages in flight when a stream starts.
      * <p>16 is the measured bandwidth-delay product of a live router's paths plus
      * headroom: 89 KB/s at a 1.5s streaming RTT is 8 packets of 16 KB, and the
      * slow-start rule here doubles the window every RTT, so a clean path reaches
@@ -491,23 +492,23 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      */
     static volatile int initialWindowSize = 16;
 
-    /** Default maximum number of times a single message will be retransmitted. */
+    /** <p>Default maximum number of times a single message will be retransmitted. */
     static final int DEFAULT_MAX_SENDS = 30;
 
     /**
-     * Default wall-clock budget for giving up on forward progress. See
+     * <p>Default wall-clock budget for giving up on forward progress. See
      * {@link #PROP_STALL_GIVEUP_MS}.
      */
     static final long DEFAULT_STALL_GIVEUP_MS = 90000;
 
     /**
-     * Initial window size.
+     * <p>Initial window size.
      * @return messages in flight at connection setup
      */
     static int getInitialWindowSize() { return initialWindowSize; }
 
     /**
-     * Initial window size, clamped to [4, 1024] to match the Tuner's
+     * <p>Initial window size, clamped to [4, 1024] to match the Tuner's
      * InitialWindowSizeParam bounds; the previous 512 cap silently
      * truncated the param's 513-1024 range.
      * @param val messages in flight to start with
@@ -515,7 +516,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static void setInitialWindowSize(int val) { initialWindowSize = Math.max(4, Math.min(1024, val)); }
 
     /**
-     * Reactive cap on concurrent streams (both per-manager inbound budget and the
+     * <p>Reactive cap on concurrent streams (both per-manager inbound budget and the
      * outbound wait queue), written by the router's Tuner under saturation. Applies
      * to every ConnectionManager. 0 (the default) means "no override": each manager
      * uses its own configured {@code i2p.streaming.maxConcurrentStreams} captured at
@@ -525,12 +526,13 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static volatile int maxConcurrentStreamsOverride = 0;
 
     /**
-     * The Tuner's stream-cap override; 0 = none. @since 0.9.71+.
+     * <p>The Tuner's stream-cap override; 0 = none. @since 0.9.71+.
      * @return the reactive stream-cap override
      */
     static int getMaxConcurrentStreamsOverride() { return maxConcurrentStreamsOverride; }
 
     /**
+     * <p>
      * The Tuner's stream-cap override; clamped to a sane [0, maxMaxConcurrentStreams]. @since 0.9.71+.
      * @param val the reactive stream-cap override; 0 means no override
      */
@@ -539,7 +541,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Tuner-managed default for inbound packet receive workers, read when a
+     * <p>Tuner-managed default for inbound packet receive workers, read when a
      * {@code PacketDispatcher} is created. 0 (the default) means "no override":
      * each manager uses its configured {@code i2p.streaming.receiveWorkerThreads}
      * or the platform core count. When positive, new dispatchers start with this
@@ -551,19 +553,20 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static volatile int receiveWorkerThreads = 0;
 
     /**
-     * The Tuner's receive-worker default; 0 = none. @since 0.9.71+.
+     * <p>The Tuner's receive-worker default; 0 = none. @since 0.9.71+.
      * @return the reactive receive-worker default
      */
     static int getReceiveWorkerThreads() { return receiveWorkerThreads; }
 
     /**
+     * <p>
      * The Tuner's receive-worker default; clamped to a sane [0, PacketHandler.MAX_RECEIVE_WORKERS]. @since 0.9.71+.
      * @param val the reactive receive-worker default; 0 means no override
      */
     static void setReceiveWorkerThreads(int val) { receiveWorkerThreads = Math.max(0, Math.min(PacketHandler.MAX_RECEIVE_WORKERS, val)); }
 
     /**
-     * Accept worker threads, as an override set through
+     * <p>Accept worker threads, as an override set through
      * {@link I2PSocketManagerFull#setAcceptWorkerThreads(int)}; 0 = no override.
      * The Tuner has no parameter for it, so a running router falls through to the
      * {@code i2p.streaming.acceptWorkerThreads} config property.
@@ -572,20 +575,20 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static volatile int acceptWorkerThreads = 0;
 
     /**
-     * The accept-worker override; 0 = no override, so the configured
+     * <p>The accept-worker override; 0 = no override, so the configured
      * {@code i2p.streaming.acceptWorkerThreads} applies. @since 0.9.71+.
      * @return the accept-worker override, or 0 if none
      */
     static int getAcceptWorkerThreads() { return acceptWorkerThreads; }
 
     /**
-     * The accept-worker override; clamped to [0, 16]. Not Tuner-driven. @since 0.9.71+.
+     * <p>The accept-worker override; clamped to [0, 16]. Not Tuner-driven. @since 0.9.71+.
      * @param val the accept-worker override; 0 removes it
      */
     static void setAcceptWorkerThreads(int val) { acceptWorkerThreads = Math.max(0, Math.min(16, val)); }
 
     /**
-     * Operator-tunable ceiling for the Tuner's stream-cap override.
+     * <p>Operator-tunable ceiling for the Tuner's stream-cap override.
      * Reads from {@code router.config} via {@code i2p.streaming.maxMaxConcurrentStreams},
      * falling back to the compiled default.
      * @return the current ceiling
@@ -596,42 +599,42 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Operator-tunable ceiling for the Tuner's stream-cap override; clamped to [64, 8192].
+     * <p>Operator-tunable ceiling for the Tuner's stream-cap override; clamped to [64, 8192].
      * @param val the ceiling on the stream-cap override
      * @since 0.9.71+
      */
     static void setMaxMaxConcurrentStreams(int val) { maxMaxConcurrentStreams = Math.max(64, Math.min(8192, val)); }
 
     /**
-     * Initial RTT estimate before first measurement.
+     * <p>Initial RTT estimate before first measurement.
      * I2P typically has 2-10s RTT, so 2s provides a conservative starting
      * point without a long initial recovery window.
      */
     public static final int DEFAULT_INITIAL_RTT = 2*1000;
 
-    /** Max RTT to prevent pathological RTO cases. Tunable via {@code i2p.streaming.maxRtt} (default 10000). */
+    /** <p>Max RTT to prevent pathological RTO cases. Tunable via {@code i2p.streaming.maxRtt} (default 10000). */
     private static volatile int maxRTT = 10*1000;
 
     /**
-     * Per-connection view of the global RTT sample ceiling.
+     * <p>Per-connection view of the global RTT sample ceiling.
      * @return the max RTT in ms
      */
     private int getMaxRtt() { return maxRTT; }
 
     /**
-     * Max RTT, clamped to [1000, 60000] ms.
+     * <p>Max RTT, clamped to [1000, 60000] ms.
      * @param val the per-connection RTT sample ceiling in ms
      */
     public static void setMaxRtt(int val) { maxRTT = Math.max(1000, Math.min(60000, val)); }
 
     /**
-     * Max RTT.
+     * <p>Max RTT.
      * @return the max rtt static
      */
     public static int getMaxRttStatic() { return maxRTT; }
 
     /**
-     * 500ms provides a reasonable delayed-ACK window for I2P's high-latency,
+     * <p>500ms provides a reasonable delayed-ACK window for I2P's high-latency,
      * allowing data piggybacking and reducing ACK-only packet floods.
      * Ref: RFC 5681 sec. 4.3, RFC 1122 sec. 4.2.3.3, ticket #2706.
      * @since 0.9.70+ mutable for adaptive tuning
@@ -639,86 +642,86 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     private static volatile int defaultInitialAckDelay = 500;
 
     /**
-     * Default initial ACK delay.
+     * <p>Default initial ACK delay.
      * @return the default initial ack delay
      */
     public static int getDefaultInitialAckDelay() { return defaultInitialAckDelay; }
 
     /**
-     * Default initial ACK delay, clamped to [10, 500] ms.
+     * <p>Default initial ACK delay, clamped to [10, 500] ms.
      * @param val the initial ACK delay in ms
      */
     public static void setDefaultInitialAckDelay(int val) { defaultInitialAckDelay = Math.max(10, Math.min(500, val)); }
 
     /**
-     * Default inactivity timeout.
+     * <p>Default inactivity timeout.
      * @return the default inactivity timeout
      */
     public static int getDefaultInactivityTimeout() { return defaultInactivityTimeout; }
 
     /**
-     * Default inactivity timeout, clamped to [60000, 600000] ms.
+     * <p>Default inactivity timeout, clamped to [60000, 600000] ms.
      * @param val the idle time before the inactivity action fires, in ms
      */
     public static void setDefaultInactivityTimeout(int val) { defaultInactivityTimeout = Math.max(60000, Math.min(600000, val)); }
 
-    /** Minimum congestion window size (one message in flight). */
+    /** <p>Minimum congestion window size (one message in flight). */
     static final int MIN_WINDOW_SIZE = 1;
 
-    /** Default answer pings. */
+    /** <p>Default answer pings. */
     private static final boolean DEFAULT_ANSWER_PINGS = true;
 
-    /** Idle time before the inactivity action fires; default 300s @since 0.9.70+ mutable for adaptive tuning. */
+    /** <p>Idle time before the inactivity action fires; default 300s @since 0.9.70+ mutable for adaptive tuning. */
     static volatile int defaultInactivityTimeout = 300000;
 
-    /** Default inactivity action. */
+    /** <p>Default inactivity action. */
     private static final int DEFAULT_INACTIVITY_ACTION = INACTIVITY_ACTION_SEND;
 
-    /** Window at which slow start hands over to congestion avoidance @since 0.9.70+ mutable for adaptive tuning. */
+    /** <p>Window at which slow start hands over to congestion avoidance @since 0.9.70+ mutable for adaptive tuning. */
     static volatile int maxSlowStartWindow = SystemVersion.isSlow() ? 1024 : 2048;
 
     /**
-     * Max slow start window static.
+     * <p>Max slow start window static.
      * @return the slow-start/CA handover threshold in messages
      */
     static int getMaxSlowStartWindowStatic() { return maxSlowStartWindow; }
 
     /**
-     * Max slow start window, clamped to [8, Connection.ABSOLUTE_MAX_WINDOW].
+     * <p>Max slow start window, clamped to [8, Connection.ABSOLUTE_MAX_WINDOW].
      * @param val the slow-start/CA handover threshold in messages
      */
     static void setMaxSlowStartWindow(int val) { maxSlowStartWindow = Math.max(8, Math.min(Connection.ABSOLUTE_MAX_WINDOW, val)); }
 
-    /** Immediate ack delay. */
+    /** <p>Immediate ack delay. */
     private static volatile int immediateAckDelay = SystemVersion.isSlow() ? 100 : 40;
 
     /**
-     * Immediate ack delay static.
+     * <p>Immediate ack delay static.
      * @return the cap in ms on how soon an immediate ACK may be scheduled
      */
     static int getImmediateAckDelayStatic() { return immediateAckDelay; }
 
     /**
-     * Immediate ack delay, clamped to [1, 1000] ms.
+     * <p>Immediate ack delay, clamped to [1, 1000] ms.
      * @param val the cap in ms on how soon an immediate ACK may be scheduled
      */
     static void setImmediateAckDelay(int val) { immediateAckDelay = Math.max(1, Math.min(1000, val)); }
 
     /**
-     * Delay before the first retransmit of a packet, in ms; the fallback for
+     * <p>Delay before the first retransmit of a packet, in ms; the fallback for
      * {@link #PROP_INITIAL_RESEND_DELAY} when that property is absent.
      * @since 0.9.70+ mutable for adaptive tuning
      */
     private static volatile int defaultRetransmitDelay = 1000;
 
     /**
-     * Default resend delay.
+     * <p>Default resend delay.
      * @return the default resend delay static
      */
     public static int getDefaultResendDelayStatic() { return defaultRetransmitDelay; }
 
     /**
-     * Default resend delay, clamped to [100, 3000] ms and capped at the max
+     * <p>Default resend delay, clamped to [100, 3000] ms and capped at the max
      * resend delay so the initial timer never exceeds its own ceiling.
      * @param val the default resend delay in ms
      */
@@ -729,20 +732,20 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Divisor the linear congestion-avoidance growth uses, so the window gains
+     * <p>Divisor the linear congestion-avoidance growth uses, so the window gains
      * roughly 1/N messages per RTT; 1 is the slowest (1 per RTT).
      * @since 0.9.70+ mutable for adaptive tuning
      */
     private static volatile int defaultCongestionAvoidanceGrowthRateFactor = 1;
 
     /**
-     * Default congestion avoidance growth rate factor.
+     * <p>Default congestion avoidance growth rate factor.
      * @return the default congestion avoidance growth rate factor static
      */
     public static int getDefaultCongestionAvoidanceGrowthRateFactorStatic() { return defaultCongestionAvoidanceGrowthRateFactor; }
 
     /**
-     * Default congestion avoidance growth rate factor, clamped to [1, 4].
+     * <p>Default congestion avoidance growth rate factor, clamped to [1, 4].
      * @param val the congestion avoidance growth rate factor
      */
     public static void setDefaultCongestionAvoidanceGrowthRateFactor(int val) {
@@ -750,20 +753,20 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Divisor the slow-start growth uses, so the window gains roughly acked/N
+     * <p>Divisor the slow-start growth uses, so the window gains roughly acked/N
      * messages per ACK; 1 is the fastest (a full acked per ACK).
      * @since 0.9.70+ mutable for adaptive tuning
      */
     private static volatile int defaultSlowStartGrowthRateFactor = 2;
 
     /**
-     * Default slow start growth rate factor.
+     * <p>Default slow start growth rate factor.
      * @return the default slow start growth rate factor static
      */
     public static int getDefaultSlowStartGrowthRateFactorStatic() { return defaultSlowStartGrowthRateFactor; }
 
     /**
-     * Default slow start growth rate factor, clamped to [1, 4].
+     * <p>Default slow start growth rate factor, clamped to [1, 4].
      * @param val the slow start growth rate factor
      */
     public static void setDefaultSlowStartGrowthRateFactor(int val) {
@@ -771,43 +774,43 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Minimum pacing rate. Below this, pacing is disabled to avoid excessive delays.
+     * <p>Minimum pacing rate. Below this, pacing is disabled to avoid excessive delays.
      * Default 16 KB/s, tunable via Tuner.
      */
     private static volatile long minPacingRate = 16 * 1024;
 
     /**
-     * Min pacing rate.
+     * <p>Min pacing rate.
      * @return the min pacing rate
      */
     public static long getMinPacingRate() { return minPacingRate; }
 
     /**
-     * Min pacing rate.
+     * <p>Min pacing rate.
      * @param val the floor on pacing throughput in bytes/sec
      */
     public static void setMinPacingRate(long val) { minPacingRate = Math.max(1024, Math.min(256 * 1024, val)); }
 
     /**
-     * KB/s view of {@link #getMinPacingRate}.
+     * <p>KB/s view of {@link #getMinPacingRate}.
      * @return the floor on pacing throughput in KB/s, rounded down
      * @since 0.9.70+
      */
     public static int getMinPacingRateKBps() { return (int) (minPacingRate / 1024); }
 
     /**
-     * KB/s wrapper for Tuner int reflection.
+     * <p>KB/s wrapper for Tuner int reflection.
      * @param val the floor on pacing throughput in KB/s, clamped to [1, 256]
      */
     public static void setMinPacingRateKBps(int val) { minPacingRate = Math.max(1024, Math.min(256 * 1024, (long) val * 1024)); }
 
-    /** Action taken when connections exceed a limit; one of "reset", "drop", "http" @since 0.9.34. */
+    /** <p>Action taken when connections exceed a limit; one of "reset", "drop", "http" @since 0.9.34. */
     private static final String DEFAULT_LIMIT_ACTION = "reset";
 
-    /** ElGamal tags sent up front before blocking on tag generation; default 40 @since 0.9.34. */
+    /** <p>ElGamal tags sent up front before blocking on tag generation; default 40 @since 0.9.34. */
     public static final int DEFAULT_TAGS_TO_SEND = 40;
 
-    /** Tag count below which the session is considered tag-short; default 30 @since 0.9.34. */
+    /** <p>Tag count below which the session is considered tag-short; default 30 @since 0.9.34. */
     public static final int DEFAULT_TAG_THRESHOLD = 30;
 
     /*
@@ -828,17 +831,17 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      * due to leaseSet bundling overhead.
      */
 
-    /** Default maximum streaming message payload size, derived from 2 tunnel messages. */
+    /** <p>Default maximum streaming message payload size, derived from 2 tunnel messages. */
     public static final int DEFAULT_MAX_MESSAGE_SIZE = 1730;
 
-    /** Minimum allowed message size. */
+    /** <p>Minimum allowed message size. */
     public static final int MIN_MESSAGE_SIZE = 512;
 
-    /** Override max message size for ratcheted connections per proposal 144 @since 0.9.47. */
+    /** <p>Override max message size for ratcheted connections per proposal 144 @since 0.9.47. */
     public static final int DEFAULT_MAX_MESSAGE_SIZE_RATCHET = 1812;
 
     /**
-     * Create options with default values from system properties.
+     * <p>Create options with default values from system properties.
      */
     public ConnectionOptions() {
         super();
@@ -847,7 +850,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Create options initialized from the given properties.
+     * <p>Create options initialized from the given properties.
      *
      * @param opts properties to initialize from, may be null
      */
@@ -858,7 +861,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Create options as a copy of the given I2PSocketOptions,
+     * <p>Create options as a copy of the given I2PSocketOptions,
      * then apply system property defaults for streaming-specific fields.
      *
      * @param opts options to copy, may be null
@@ -870,7 +873,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Create options as a deep copy of the given ConnectionOptions,
+     * <p>Create options as a deep copy of the given ConnectionOptions,
      * applying system property defaults then overlaying all local fields.
      *
      * @param opts options to copy, may be null
@@ -883,7 +886,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Copy all parent-class options then overlay ours from opts.
+     * <p>Copy all parent-class options then overlay ours from opts.
      *
      * @param opts source options to copy from, may be null
      */
@@ -900,7 +903,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Copy all local (streaming-specific) options from opts.
+     * <p>Copy all local (streaming-specific) options from opts.
      * Note: {@link #getMaxWindowSize()} returns the effective value (clamped by the
      * Tuner global), so copying that would pin the destination's window down-
      * only if the global ever decreased. Copy the raw configured value instead
@@ -945,7 +948,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Initialize from Properties with defaults (called from constructors).
+     * <p>Initialize from Properties with defaults (called from constructors).
      * Applies configured values or defaults for all properties.
      *
      * @param opts properties to initialize from, may be null
@@ -958,7 +961,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Update from properties — only applies explicitly set values.
+     * <p>Update from properties — only applies explicitly set values.
      * Also handles PROP_CONNECT_TIMEOUT not covered by applyProperties
      * (it's in the parent class's constructor path).
      *
@@ -974,7 +977,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Apply properties from opts. When onlyIfSet is true, only properties
+     * <p>Apply properties from opts. When onlyIfSet is true, only properties
      * explicitly present in opts are applied (used by {@link #setProperties(Properties)}).
      * When false, defaults are applied for missing properties (used by constructors).
      *
@@ -1044,7 +1047,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Apply an integer property: if onlyIfSet, skip when property key is absent.
+     * <p>Apply an integer property: if onlyIfSet, skip when property key is absent.
      * Otherwise apply value (or default).
      *
      * @param opts properties to read from, may be null
@@ -1059,7 +1062,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Long-valued sibling of {@link #applyInt}, for budgets expressed in ms.
+     * <p>Long-valued sibling of {@link #applyInt}, for budgets expressed in ms.
      *
      * @param opts properties to read from, ignored when null
      * @param key property key to look up
@@ -1084,18 +1087,18 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Delay before starting the connection.
+     * <p>Delay before starting the connection.
      * @return delay before starting connection, in ms
      */
     public int getConnectDelay() {return _connectDelay;}
     /**
-     * Delay before starting the connection.
+     * <p>Delay before starting the connection.
      * @param delayMs delay before starting connection, in ms
      */
     public void setConnectDelay(int delayMs) {_connectDelay = delayMs;}
 
     /**
-     * Whether every packet on this connection must be signed, or only
+     * <p>Whether every packet on this connection must be signed, or only
      * SYN/FIN-class packets.
      * <p>Defaults to false, and no property or GUI setting exposes it: it is
      * only ever set in-process via {@link #setRequireFullySigned(boolean)} and
@@ -1110,7 +1113,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public boolean getRequireFullySigned() {return _fullySigned;}
 
     /**
-     * Whether all packets on this connection require signing.  See
+     * <p>Whether all packets on this connection require signing.  See
      * {@link #getRequireFullySigned} for the effect; there is no property to
      * configure this with.
      *
@@ -1119,39 +1122,39 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public void setRequireFullySigned(boolean sign) {_fullySigned = sign;}
 
     /**
-     * Whether ping messages are answered.
+     * <p>Whether ping messages are answered.
      * @return true if ping messages are answered
      */
     public boolean getAnswerPings() {return _answerPings;}
 
     /**
-     * Whether ping messages are answered.
+     * <p>Whether ping messages are answered.
      * @param yes true to respond to pings
      */
     public void setAnswerPings(boolean yes) {_answerPings = yes;}
 
     /**
-     * Whether connection reject logging is suppressed.
+     * <p>Whether connection reject logging is suppressed.
      * @return true if connection reject logging is suppressed
      * @since 0.9.4
      */
     public boolean getDisableRejectLogging() {return _disableRejectLog;}
 
     /**
-     * Whether connection reject logging is suppressed.
+     * <p>Whether connection reject logging is suppressed.
      * @param yes true to suppress reject log messages
      */
     public void setDisableRejectLogging(boolean yes) {_disableRejectLog = yes;}
 
     /**
-     * Messages in flight before waiting for ACK.
+     * <p>Messages in flight before waiting for ACK.
      *
      * @return current congestion window size in messages
      */
     public int getWindowSize() {return _windowSize;}
 
     /**
-     * Congestion window size in messages.
+     * <p>Congestion window size in messages.
      * @param numMsgs clamped to [MIN_WINDOW_SIZE, maxWindowSize]
      */
     public void setWindowSize(int numMsgs) {
@@ -1163,14 +1166,14 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Smoothed round-trip time estimate in ms.
+     * <p>Smoothed round-trip time estimate in ms.
      *
      * @return current SRTT value in ms
      */
     public int getRTT() {return _smoothedRtt;}
 
     /**
-     * Whether a real RTT sample has ever been recorded for this connection.
+     * <p>Whether a real RTT sample has ever been recorded for this connection.
      * <p>Until the first sample arrives, {@link #getRTT} and
      * {@link #getWindowSize} hold the class defaults rather than a
      * measurement. A connection torn down before that — a hard kill during
@@ -1186,7 +1189,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Minimum RTT observed, greater than zero.
+     * <p>Minimum RTT observed, greater than zero.
      *
      * @return minimum RTT in ms
      * @since 0.9.46
@@ -1194,7 +1197,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public int getMinRTT() {return _minRtt;}
 
     /**
-     * Smoothed RTT. Not public, use updateRTT().
+     * <p>Smoothed RTT. Not public, use updateRTT().
      * <p>The value is NOT clamped to maxRtt here: clamping the smoothed value
      * lets a stale outlier pin steady-state RTT at the ceiling, which in turn
      * pins RTO at its max and locks the recovery cadence. Single samples are
@@ -1209,7 +1212,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Pure clamp for a raw RTT sample before it enters the smoother.
+     * <p>Pure clamp for a raw RTT sample before it enters the smoother.
      * <p>A clearly pathological single sample (e.g. tens of seconds from a
      * stale reference after a long idle) must not inject a step into the
      * smoothed RTT / RTO; the sample is reined to the per-connection ceiling
@@ -1228,14 +1231,14 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Retransmit timeout, clamped to [minResendDelay, maxResendDelay].
+     * <p>Retransmit timeout, clamped to [minResendDelay, maxResendDelay].
      *
      * @return current RTO in ms
      */
     public int getRTO() {return _retransmitTimeout;}
 
     /**
-     * RTT deviation for RTO calculation.
+     * <p>RTT deviation for RTO calculation.
      *
      * @return RTT variance in ms
      * @since 0.9.8
@@ -1243,13 +1246,13 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     int getRTTDev() {return _rttDeviation;}
 
     /**
-     * RTT deviation for RTO calculation.
+     * <p>RTT deviation for RTO calculation.
      * @param rttDev RTT deviation in ms
      */
     private void setRTTDev(int rttDev) {_rttDeviation = rttDev;}
 
     /**
-     * Publish how long this connection takes to emit one congestion window at its
+     * <p>Publish how long this connection takes to emit one congestion window at its
      * current pacing rate, so its retransmit ceiling can outlast that. Called
      * wherever the pacing rate is refreshed - the window and RTT changes in
      * {@code Connection.updatePacingRate()}.
@@ -1263,7 +1266,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * How long this connection takes to put one congestion window on the fabric at
+     * <p>How long this connection takes to put one congestion window on the fabric at
      * its current pacing rate.
      *
      * @return the emission time in ms, 0 when there is no pacing evidence
@@ -1272,7 +1275,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     long getPacingEmissionMs() {return _pacingEmissionMs;}
 
     /**
-     * Load cached RTT/deviation/window from TCB and transition directly to STEADY state.
+     * <p>Load cached RTT/deviation/window from TCB and transition directly to STEADY state.
      *
      * @param rtt cached RTT value in ms
      * @param rttDev cached RTT deviation in ms
@@ -1287,7 +1290,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Clamp a retransmit timeout into the [minResendDelay, maxResendDelay] pair,
+     * <p>Clamp a retransmit timeout into the [minResendDelay, maxResendDelay] pair,
      * tolerating an inverted pair.
      * <p>The setters keep the pair ordered, but a clamp written as
      * {@code max(min, min(v, max))} still resolves an inverted pair to its
@@ -1308,7 +1311,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * The retransmit timeout a connection starts with, before it has measured
+     * <p>The retransmit timeout a connection starts with, before it has measured
      * anything about its path.
      * <p>The seed used to be the initial-RTO constant on its own, and that value
      * was never put through the bounds {@link #computeRTO()} applies to every
@@ -1335,7 +1338,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         return clampRto(Math.min(fromRtt, defaultInitialRTO), minResendDelay, maxResendDelay);
     }
 
-    /** Recalculate RTO from current smoothed RTT and deviation per RFC 6298. */
+    /** <p>Recalculate RTO from current smoothed RTT and deviation per RFC 6298. */
     private synchronized void computeRTO() {
         switch(_rttState) {
         case INIT :
@@ -1353,7 +1356,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * The round trip this connection's own evidence says it has, with headroom:
+     * <p>The round trip this connection's own evidence says it has, with headroom:
      * one and a half smoothed RTTs, the same factor the first-sample RTO uses, or
      * the round trip plus the time it takes this connection to put one full
      * window on the fabric, whichever is longer.
@@ -1380,7 +1383,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Pure decision behind {@link #pathRttCeilingMs()}: what one path's own
+     * <p>Pure decision behind {@link #pathRttCeilingMs()}: what one path's own
      * evidence says its retransmit ceiling should be, before the router-wide
      * ceiling and the absolute bound are applied.
      *
@@ -1401,7 +1404,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Ceiling for a connection's retransmit timers: the global one, raised to what
+     * <p>Ceiling for a connection's retransmit timers: the global one, raised to what
      * this connection's own RTT asks for if the global ceiling is below that.
      * <p>A ceiling under one round trip retransmits a healthy stream: measured on a
      * live router, the ceiling sat at 2147ms on a path whose RTT was 2191ms, so
@@ -1427,7 +1430,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Double RTO after congestion per RFC 6298 sec. 5 item 5.5.
+     * <p>Double RTO after congestion per RFC 6298 sec. 5 item 5.5.
      * Guards against rapid double-fires from RetransmitEvent + ResendPacketEvent
      * by limiting to once per RTT, floored at {@link #MIN_RTO_DOUBLE_GAP_MS}
      * so a degenerate smoothed RTT cannot turn the guard into a no-op.
@@ -1457,7 +1460,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Update the smoothed RTT with a new measurement.
+     * <p>Update the smoothed RTT with a new measurement.
      * <p>The dropout sample is clamped before entering the smoother
      * ({@link #clampRttSample}) so a single pathological reading can never pin
      * the smoothed RTT (and thus the RTO recovery cadence) at the ceiling. The
@@ -1488,19 +1491,19 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Has at least one ACK been received?
+     * <p>Has at least one ACK been received?
      * @return true once an ACK has advanced the RTT state machine past INIT
      */
     public synchronized boolean receivedAck() {return _rttState != RttState.INIT;}
 
     /**
-     * Delay before retransmitting a packet in ms.
+     * <p>Delay before retransmitting a packet in ms.
      * @return the retransmit timer delay in ms
      */
     public int getResendDelay() {return _retransmitDelay;}
 
     /**
-     * Resend delay, clamped to [minResendDelay, maxResendDelay].
+     * <p>Resend delay, clamped to [minResendDelay, maxResendDelay].
      * @param ms the retransmit timer delay in ms
      */
     public void setResendDelay(int ms) {
@@ -1508,27 +1511,27 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Delay before sending a forced ACK when no data packets arrive.
+     * <p>Delay before sending a forced ACK when no data packets arrive.
      * Ref: RFC 5681 sec. 4.3, RFC 1122 sec. 4.2.3.3, ticket #2706.
      * @return the send ack delay
      */
     public int getSendAckDelay() {return _ackDelay;}
 
     /**
-     * Changing the default is not recommended.
+     * <p>Changing the default is not recommended.
      * Ref: RFC 5681 sec. 4.3, RFC 1122 sec. 4.2.3.3, ticket #2706.
      * @param delayMs delay before a forced ACK, clamped to [10, 500] ms
      */
     public void setSendAckDelay(int delayMs) {_ackDelay = Math.max(10, Math.min(delayMs, 500));}
 
     /**
-     * Maximum message size (MTU/MRU).
+     * <p>Maximum message size (MTU/MRU).
      * @return the message size cap in bytes
      */
     public int getMaxMessageSize() {return _maxMessageSize;}
 
     /**
-     * Maximum message size, floored at MIN_MESSAGE_SIZE.
+     * <p>Maximum message size, floored at MIN_MESSAGE_SIZE.
      * @param bytes the message size cap in bytes
      */
     public void setMaxMessageSize(int bytes) {
@@ -1537,14 +1540,14 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Largest message to send in SYN; taken as the min of the current maximum
+     * <p>Largest message to send in SYN; taken as the min of the current maximum
      * message size and {@code DEFAULT_MAX_MESSAGE_SIZE}. @since 0.9.47.
      * @return the SYN message size in bytes
      */
     public int getMaxInitialMessageSize() {return _maxInitialMessageSize;}
 
     /**
-     * Largest message to send in SYN; stored unclamped.
+     * <p>Largest message to send in SYN; stored unclamped.
      * @param bytes the SYN message size in bytes
      * @since 0.9.47
      */
@@ -1553,18 +1556,18 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Connection profile. Only bulk is supported. @since 0.9.64.
+     * <p>Connection profile. Only bulk is supported. @since 0.9.64.
      * @return the traffic profile
      */
     public int getProfile() {return _profile;}
     /**
-     * Connection profile.
+     * <p>Connection profile.
      * @param profile the traffic profile; only bulk is supported
      */
     public void setProfile(int profile) {_profile = profile;}
 
     /**
-     * Effective passive flush delay in ms.
+     * <p>Effective passive flush delay in ms.
      * @return effective passive flush delay in ms: explicit value if set,
      *         otherwise the Tuner-managed global default
      */
@@ -1573,19 +1576,19 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Passive flush delay for the output stream.
+     * <p>Passive flush delay for the output stream.
      * @param delayMs 0 to use Tuner-managed global default, positive for explicit delay
      */
     public void setPassiveFlushDelay(int delayMs) { _passiveFlushDelay = delayMs; }
 
     /**
-     * Maximum retries per message.
+     * <p>Maximum retries per message.
      * @return the per-packet resend budget
      */
     public int getMaxResends() {return _maxResends;}
 
     /**
-     * Wall-clock ms an established connection may hold a packet in flight with no
+     * <p>Wall-clock ms an established connection may hold a packet in flight with no
      * forward progress before being force-closed.
      *
      * @return the stall give-up budget in ms
@@ -1594,7 +1597,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public long getStallGiveupMs() {return _stallGiveupMs;}
 
     /**
-     * Wall-clock budget for giving up on forward progress. See
+     * <p>Wall-clock budget for giving up on forward progress. See
      * {@link #PROP_STALL_GIVEUP_MS}.
      *
      * @param ms wall-clock budget in ms; negative or zero disables the backstop
@@ -1603,14 +1606,14 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public void setStallGiveupMs(long ms) {_stallGiveupMs = Math.max(ms, 0);}
 
     /**
-     * Maximum retries per message.
+     * <p>Maximum retries per message.
      * @param numSends the per-packet resend budget; negative values clamp to 0,
      *                 which disables the retransmit give-up
      */
     public void setMaxResends(int numSends) {_maxResends = Math.max(numSends, 0);}
 
     /**
-     * Per-packet resend budget for a stream that has already acknowledged data.
+     * <p>Per-packet resend budget for a stream that has already acknowledged data.
      *
      * @return the configured budget, or 0 if it is to be derived from
      *         {@link #getMaxResends()}
@@ -1619,7 +1622,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public int getEstablishedMaxResends() {return _establishedMaxResends;}
 
     /**
-     * Per-packet resend budget for a stream that has already acknowledged data.
+     * <p>Per-packet resend budget for a stream that has already acknowledged data.
      * See {@link #PROP_ESTABLISHED_MAX_RESENDS}.
      *
      * @param numSends the budget; 0 derives four times {@link #getMaxResends()},
@@ -1629,32 +1632,32 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public void setEstablishedMaxResends(int numSends) {_establishedMaxResends = Math.max(numSends, 0);}
 
     /**
-     * Inactivity timeout before action in ms.
+     * <p>Inactivity timeout before action in ms.
      * @return the idle time before the inactivity action fires, in ms
      */
     public int getInactivityTimeout() {return _inactivityTimeout;}
 
     /**
-     * Inactivity timeout before action.
+     * <p>Inactivity timeout before action.
      * @param timeout the idle time before the inactivity action fires, in ms;
      *                stored unclamped
      */
     public void setInactivityTimeout(int timeout) {_inactivityTimeout = timeout;}
 
     /**
-     * Action taken when the inactivity timeout fires.
+     * <p>Action taken when the inactivity timeout fires.
      * @return the inactivity action
      */
     public int getInactivityAction() {return _inactivityAction;}
 
     /**
-     * Action taken when the inactivity timeout fires.
+     * <p>Action taken when the inactivity timeout fires.
      * @param action one of INACTIVITY_ACTION_NOOP, _DISCONNECT or _SEND
      */
     public void setInactivityAction(int action) {_inactivityAction = action;}
 
     /**
-     * Maximum window size cap.
+     * <p>Maximum window size cap.
      * @return per-connection cap if set, otherwise the Tuner-managed global ceiling
      */
     public int getMaxWindowSize() {
@@ -1664,7 +1667,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * A value of 0 or less resets to the Tuner-managed global default.
+     * <p>A value of 0 or less resets to the Tuner-managed global default.
      * Clamped to [2, ABSOLUTE_MAX_WINDOW].
      * @param msgs messages in flight; &lt;= 0 clears the per-connection override
      */
@@ -1681,25 +1684,25 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Inbound buffer size.
+     * <p>Inbound buffer size.
      * @return the inbound buffer size
      */
     public int getInboundBufferSize() {return _inboundBufferSize;}
 
     /**
-     * Inbound buffer size in bytes.
+     * <p>Inbound buffer size in bytes.
      * @param bytes the receive buffer size in bytes, stored unclamped
      */
     public void setInboundBufferSize(int bytes) {_inboundBufferSize = bytes;}
 
     /**
-     * Maximum packets to buffer regardless of byte size (hybrid byte+packet limit).
+     * <p>Maximum packets to buffer regardless of byte size (hybrid byte+packet limit).
      * @return the inbound packet-count cap
      */
     public int getMaxPacketCount() {return _maxPacketCount;}
 
     /**
-     * In congestion avoidance, window grows at 1/(windowSize*factor).
+     * <p>In congestion avoidance, window grows at 1/(windowSize*factor).
      * I2P uses messages vs TCP's bytes, so factor=maxMessageSize mimics TCP;
      * smaller factor grows faster.
      * @return the congestion avoidance growth rate factor
@@ -1707,113 +1710,114 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public int getCongestionAvoidanceGrowthRateFactor() {return _congestionAvoidanceGrowthRateFactor;}
 
     /**
-     * Congestion avoidance growth rate factor.
+     * <p>Congestion avoidance growth rate factor.
      * @param factor window growth divisor in congestion avoidance
      */
     public void setCongestionAvoidanceGrowthRateFactor(int factor) {_congestionAvoidanceGrowthRateFactor = factor;}
 
     /**
-     * In slow start, window grows at 1/factor.
+     * <p>In slow start, window grows at 1/factor.
      * factor=maxMessageSize mimics TCP; smaller factor grows faster.
      * @return the slow start growth rate factor
      */
     public int getSlowStartGrowthRateFactor() {return _slowStartGrowthRateFactor;}
     /**
-     * Slow start growth rate factor.
+     * <p>Slow start growth rate factor.
      * @param factor window growth divisor during slow start
      */
     public void setSlowStartGrowthRateFactor(int factor) {_slowStartGrowthRateFactor = factor;}
 
     /**
-     * Max connections per minute from a single peer.
+     * <p>Max connections per minute from a single peer.
      * @return the max conns per minute
      * @since 0.7.14 no public setters
      */
     public int getMaxConnsPerMinute() {return _maxConnsPerMinute;}
 
     /**
-     * Max connections per hour.
+     * <p>Max connections per hour.
      * @return the max conns per hour
      */
     public int getMaxConnsPerHour() {return _maxConnsPerHour;}
 
     /**
-     * Max connections per day.
+     * <p>Max connections per day.
      * @return the max conns per day
      */
     public int getMaxConnsPerDay() {return _maxConnsPerDay;}
 
     /**
-     * Max total connections per minute.
+     * <p>Max total connections per minute.
      * @return the max total conns per minute
      */
     public int getMaxTotalConnsPerMinute() {return _maxTotalConnsPerMinute;}
 
     /**
-     * Max total connections per hour.
+     * <p>Max total connections per hour.
      * @return the max total conns per hour
      */
     public int getMaxTotalConnsPerHour() {return _maxTotalConnsPerHour;}
 
     /**
-     * Max total connections per day.
+     * <p>Max total connections per day.
      * @return the max total conns per day
      */
     public int getMaxTotalConnsPerDay() {return _maxTotalConnsPerDay;}
 
     /**
-     * Concurrent stream ceiling a manager enforces; see PROP_MAX_STREAMS.
+     * <p>Concurrent stream ceiling a manager enforces; see PROP_MAX_STREAMS.
      * @return the max concurrent streams
      * @since 0.9.3 no public setter
      */
     public int getMaxConns() {return _maxConns;}
 
     /**
-     * Whether the access list is enabled.
+     * <p>Whether the access list is enabled.
      * @return whether access list enabled
      */
     public boolean isAccessListEnabled() {return _accessListEnabled;}
 
     /**
-     * Whether the blacklist is enabled.
+     * <p>Whether the blacklist is enabled.
      * @return whether blacklist enabled
      */
     public boolean isBlacklistEnabled() {return _blackListEnabled;}
 
     /**
-     * Access list.
+     * <p>Access list.
      * @return the access list
      */
     public Set<Hash> getAccessList() {return _accessList;}
 
     /**
-     * Destinations refused outright, consulted when blacklisting is enabled.
+     * <p>Destinations refused outright, consulted when blacklisting is enabled.
      * @return the set as held, without copying; null unless
      * {@link #isBlacklistEnabled} is true
      */
     public Set<Hash> getBlacklist() {return _blackList;}
 
     /**
-     * "reset", "drop", "http", or custom string; default "reset" @since 0.9.34.
+     * <p>"reset", "drop", "http", or custom string; default "reset" @since 0.9.34.
      * @return the action taken when a connection limit is exceeded
      */
     public String getLimitAction() {return _limitAction;}
 
     /**
+     * <p>
      * Mostly handled on router side; PacketQueue needs to know for override limits @since 0.9.34.
      * @return the number of ElGamal tags to send
      */
     public int getTagsToSend() {return _tagsToSend;}
 
     /**
-     * Tag count below which the session is considered tag-short.
+     * <p>Tag count below which the session is considered tag-short.
      * @return the tag count below which the session is considered tag-short
      * @since 0.9.34
      */
     public int getTagThreshold() {return _tagThreshold;}
 
     /**
-     * Copy the access/blacklist sets and their enable flags from another instance.
+     * <p>Copy the access/blacklist sets and their enable flags from another instance.
      * @param opts source of the lists to share
      */
     private void initLists(ConnectionOptions opts) {
@@ -1824,7 +1828,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Build the access/blacklist sets from a comma, semicolon or space separated
+     * <p>Build the access/blacklist sets from a comma, semicolon or space separated
      * {@link #PROP_ACCESS_LIST}, logging and skipping unparseable entries.
      * @param opts properties to read the enable flags and hash list from
      */
@@ -1861,7 +1865,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Log an error message against the ConnectionOptions log.
+     * <p>Log an error message against the ConnectionOptions log.
      * @param s message describing the problem
      */
     private static void error(String s) {
@@ -1871,7 +1875,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Human-readable summary of the options, as {@code * key: value} continuation
+     * <p>Human-readable summary of the options, as {@code * key: value} continuation
      * lines with a unit on every measured value.
      */
     @Override
@@ -1883,22 +1887,22 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * One option for the log formatters: the label a reader sees, the configured
+     * <p>One option for the log formatters: the label a reader sees, the configured
      * value used to decide whether it changed, and the string to print. The
      * configured value is kept beside the display form because the display is
      * lossy - a scaled size renders 1730 and 1740 identically - so comparing
      * displays would drop a real change.
      */
     private static final class Option {
-        /** Prose label a reader sees. */
+        /** <p>Prose label a reader sees. */
         private final String _label;
-        /** Configured value, in a form that compares exactly. */
+        /** <p>Configured value, in a form that compares exactly. */
         private final Object _raw;
-        /** Value with its unit, or the prose for a sentinel. */
+        /** <p>Value with its unit, or the prose for a sentinel. */
         private final String _display;
 
         /**
-         * Binds the three forms of one setting together for the life of the entry,
+         * <p>Binds the three forms of one setting together for the life of the entry,
          * so the full dump and the change diff read the same row.
          *
          * @param label the prose label a reader sees
@@ -1913,7 +1917,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Every option this object holds, in a fixed order, with a unit on every
+     * <p>Every option this object holds, in a fixed order, with a unit on every
      * measured value and prose in place of the numeric sentinels (-1, 0) a reader
      * would otherwise have to look up. Shared by {@link #toString()} and
      * {@link #describeChanges} so the full dump and the diff cannot disagree about
@@ -1956,7 +1960,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Describes only the options that differ from this object's, so a log line
+     * <p>Describes only the options that differ from this object's, so a log line
      * about a change does not repeat the whole set. The configured values are
      * compared, not the display forms, so a change too small to show up once
      * rounded is still reported.
@@ -1982,7 +1986,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Joins {@code key: value} pairs onto {@code \n* } continuation lines,
+     * <p>Joins {@code key: value} pairs onto {@code \n* } continuation lines,
      * breaking before a line would run past {@link #LOG_LINE_BUDGET} characters
      * or carry more than {@link #LOG_SEGS_PER_LINE} pairs, so a wide option set
      * cannot overflow the log's line-length budget.
@@ -2011,7 +2015,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Formats a byte count with its unit. Exact rather than scaled: a diff reading
+     * <p>Formats a byte count with its unit. Exact rather than scaled: a diff reading
      * "1.7KiB -&gt; 1.7KiB" would hide a real change, and every size here is small
      * enough to read as a byte count.
      *
@@ -2023,7 +2027,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Formats a duration in ms. {@link net.i2p.data.DataHelper#formatDuration}
+     * <p>Formats a duration in ms. {@link net.i2p.data.DataHelper#formatDuration}
      * rounds to the largest whole unit, so it would hide a change like 2000ms
      * becoming 2001ms, and it states 90s as "1m". These values are all set in
      * milliseconds, so they are printed the way they are set.
@@ -2036,7 +2040,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Formats a socket timeout, naming the two sentinel values instead of
+     * <p>Formats a socket timeout, naming the two sentinel values instead of
      * printing them as numbers: -1 never gives up, 0 never blocks.
      *
      * @param ms the timeout in milliseconds
@@ -2049,7 +2053,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * The three connection-rate limits as one comparable value, so a change to any
+     * <p>The three connection-rate limits as one comparable value, so a change to any
      * period shows up in the diff even when the display form names only the capped
      * ones.
      *
@@ -2063,7 +2067,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Formats one of the connection-rate limits, naming only the periods that
+     * <p>Formats one of the connection-rate limits, naming only the periods that
      * are actually capped.
      *
      * @param perMin connections allowed per minute, 0 for no limit
@@ -2086,31 +2090,31 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Maximum key: value pairs on one log continuation line, however short they are.
+     * <p>Maximum key: value pairs on one log continuation line, however short they are.
      */
     private static final int LOG_SEGS_PER_LINE = 8;
 
     /**
-     * Maximum characters of key: value pairs on one log continuation line,
+     * <p>Maximum characters of key: value pairs on one log continuation line,
      * leaving room for the leading "* " and the message that introduced them.
      */
     private static final int LOG_LINE_BUDGET = 88;
 
     /**
-     * Maximum inbound buffer cap, tunable via Tuner.
+     * <p>Maximum inbound buffer cap, tunable via Tuner.
      * Default 8MB accommodates high-BDP paths without excess memory use.
      * @since 0.9.70+ mutable for adaptive tuning
      */
     private static volatile int maxInboundBuffer = 8 * 1024 * 1024;
 
     /**
-     * Maximum inbound buffer cap, tunable via Tuner.
+     * <p>Maximum inbound buffer cap, tunable via Tuner.
      * @return the inbound buffer cap in bytes
      * @since 0.9.70+
      */
     public static int getMaxInboundBufferStatic() { return maxInboundBuffer; }
     /**
-     * Maximum inbound buffer cap, clamped to [512KB, a share of the heap].
+     * <p>Maximum inbound buffer cap, clamped to [512KB, a share of the heap].
      * @param val the inbound buffer cap in bytes
      * @since 0.9.70+
      */
@@ -2119,7 +2123,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Smallest inbound buffer cap any router may be given, in bytes. Below this
+     * <p>Smallest inbound buffer cap any router may be given, in bytes. Below this
      * a stream cannot hold a window's worth of the smallest messages, so a
      * reader that pauses briefly stalls the sender.
      *
@@ -2128,7 +2132,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static final int MIN_INBOUND_BUFFER = 512 * 1024;
 
     /**
-     * Largest inbound buffer cap any router may be given, in bytes, whatever the
+     * <p>Largest inbound buffer cap any router may be given, in bytes, whatever the
      * heap. This is the bound the parameter has always had; the heap share below
      * can only bring it lower, never raise it.
      *
@@ -2137,7 +2141,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static final int MAX_INBOUND_BUFFER = 64 * 1024 * 1024;
 
     /**
-     * How many inbound streams' full buffers may together equal the heap. The
+     * <p>How many inbound streams' full buffers may together equal the heap. The
      * buffer is per stream, so this is the concurrency the heap is sized for: a
      * 4 GiB heap allows 64 MiB a stream, a 128 MiB heap allows 8 MiB.
      *
@@ -2146,7 +2150,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static final int INBOUND_BUFFER_HEAP_SHARES = 64;
 
     /**
-     * The bound to apply to a requested inbound buffer cap. Pure decision - no
+     * <p>The bound to apply to a requested inbound buffer cap. Pure decision - no
      * context or runtime access, safe for unit tests.
      * <p>The ceiling used to be a constant: 64 MiB per inbound stream on every
      * router, while the formula that sizes the buffer,
@@ -2176,7 +2180,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         return Math.max(MIN_INBOUND_BUFFER, (int) Math.min(ceiling, Math.max(0, requested)));
     }
 
-    /** Initialize inbound buffer size and packet count cap. */
+    /** <p>Initialize inbound buffer size and packet count cap. */
     private void initializeInboundBufferSize() {
         int minRequiredBufferSize = getMaxMessageSize() * ((6 * getMaxWindowSize()) / 2 + 2);
         setInboundBufferSize(Math.min(minRequiredBufferSize, maxInboundBuffer));
@@ -2184,7 +2188,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Parse a boolean property from opts.
+     * <p>Parse a boolean property from opts.
      *
      * @param opts properties to read from, may be null
      * @param name property key to look up

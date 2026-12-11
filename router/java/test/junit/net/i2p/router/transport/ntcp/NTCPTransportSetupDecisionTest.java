@@ -11,7 +11,7 @@ import net.i2p.data.i2np.I2NPMessage;
 import org.junit.Test;
 
 /**
- * Unit tests for the connection-setup decisions extracted from
+ * <p>Unit tests for the connection-setup decisions extracted from
  * {@link NTCPTransport#prepareConnectionForSending} and
  * {@link NTCPTransport#logConnectionSetupError}.
  *

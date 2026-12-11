@@ -13,22 +13,22 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Handles incoming BitTorrent protocol messages from a peer.<br>
+ * <p>Handles incoming BitTorrent protocol messages from a peer.<br>
  * This class runs in a separate thread to continuously read and parse incoming messages, delegating
  * them to the appropriate PeerState handlers.
  * @since 0.1
  */
 class PeerConnectionIn implements Runnable {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log =
             I2PAppContext.getGlobalContext().logManager().getLog(PeerConnectionIn.class);
-    /** The peer being read from. */
+    /** <p>The peer being read from. */
     private final Peer peer;
-    /** The stream read from the peer. */
+    /** <p>The stream read from the peer. */
     private final DataInputStream din;
 
     /**
-     * Largest complete message body accepted, in bytes: the piece message is
+     * <p>Largest complete message body accepted, in bytes: the piece message is
      * the block we asked for, at most {@link PeerState#PARTSIZE}, plus the type
      * byte and the piece and begin fields; the extension message carries a
      * magnet chunk plus its dictionary. A bitfield message exceeds the piece
@@ -48,7 +48,7 @@ class PeerConnectionIn implements Runnable {
     }
 
     /**
-     * Flood guard: bytes of message data accepted from one peer per window. The bound used to
+     * <p>Flood guard: bytes of message data accepted from one peer per window. The bound used to
      * be a message count alone, which only implies a volume at one block size: a peer that
      * splits its replies into smaller pieces than we asked for - every client caps its own
      * piece size, and the chunk size is configurable down to 1 KiB - sends proportionally more
@@ -62,7 +62,7 @@ class PeerConnectionIn implements Runnable {
     static final long MAX_BYTES_PER_WINDOW = 2000L * (16 * 1024 + 5);
 
     /**
-     * Flood guard: messages accepted from one peer per window whatever they carry. Well above
+     * <p>Flood guard: messages accepted from one peer per window whatever they carry. Well above
      * the count the byte bound allows at the default chunk size, so a peer sending normal-sized
      * blocks is bounded by bytes; this is the guard for a peer that sends only messages with no
      * payload, which never moves the byte counter.
@@ -72,7 +72,7 @@ class PeerConnectionIn implements Runnable {
     static final int MAX_MESSAGES_PER_WINDOW = 20000;
 
     /**
-     * Whether one window's worth of inbound bytes is a flood.
+     * <p>Whether one window's worth of inbound bytes is a flood.
      *
      * @param bytes bytes counted for the window, including length prefixes
      * @return true if the peer has sent more than the window allows
@@ -83,7 +83,7 @@ class PeerConnectionIn implements Runnable {
     }
 
     /**
-     * Whether one window's worth of inbound messages is a flood.
+     * <p>Whether one window's worth of inbound messages is a flood.
      *
      * @param count messages counted for the window, keep-alives included
      * @return true if the peer has sent more than the window allows
@@ -93,17 +93,17 @@ class PeerConnectionIn implements Runnable {
         return count > MAX_MESSAGES_PER_WINDOW;
     }
 
-    /** Chunk size used to consume a message body we did not ask for, in bytes. */
+    /** <p>Chunk size used to consume a message body we did not ask for, in bytes. */
     private static final int DRAIN_CHUNK = 16 * 1024;
 
     /**
-     * Scratch space for consuming a message body we did not ask for, allocated once per
+     * <p>Scratch space for consuming a message body we did not ask for, allocated once per
      * connection and reused for every discarded block on it.
      */
     private byte[] _drainBuf;
 
     /**
-     * Consumes the body of a message we did not ask for so the stream stays aligned on the
+     * <p>Consumes the body of a message we did not ask for so the stream stays aligned on the
      * next one.
      *
      * @param len the number of bytes to consume
@@ -119,7 +119,7 @@ class PeerConnectionIn implements Runnable {
     }
 
     /**
-     * The same, with the stream and the scratch space supplied, so the alignment it protects
+     * <p>The same, with the stream and the scratch space supplied, so the alignment it protects
      * can be pinned against a stream that cannot skip.
      *
      * @param in the stream positioned at the body
@@ -138,21 +138,21 @@ class PeerConnectionIn implements Runnable {
         }
     }
 
-    /** Flood guard: length of the counting window. */
+    /** <p>Flood guard: length of the counting window. */
     private static final long FLOOD_WINDOW_MS = 10 * 1000;
 
-    /** The thread reading messages, null once stopped. */
+    /** <p>The thread reading messages, null once stopped. */
     private volatile Thread thread;
-    /** Set to end the read loop. */
+    /** <p>Set to end the read loop. */
     private volatile boolean quit;
-    /** True when running outside the router. */
+    /** <p>True when running outside the router. */
     private final boolean isStandalone = !I2PAppContext.getGlobalContext().isRouterContext();
 
-    /** Time of the last message received. Volatile - read by the peer checker task. */
+    /** <p>Time of the last message received. Volatile - read by the peer checker task. */
     volatile long lastRcvd;
 
     /**
-     * Create a handler for incoming messages from a peer.
+     * <p>Create a handler for incoming messages from a peer.
      * @param peer the remote peer this connection belongs to
      * @param din the stream positioned at the start of the peer's message stream
      */
@@ -162,7 +162,7 @@ class PeerConnectionIn implements Runnable {
         lastRcvd = System.currentTimeMillis();
     }
 
-    /** Disconnect from the peer and release resources. */
+    /** <p>Disconnect from the peer and release resources. */
     void disconnect() {
         if (quit) {
             return;
@@ -180,7 +180,7 @@ class PeerConnectionIn implements Runnable {
     }
 
     /**
-     * Read and dispatch incoming BitTorrent messages until disconnect.
+     * <p>Read and dispatch incoming BitTorrent messages until disconnect.
      */
     @Override
     public void run() {

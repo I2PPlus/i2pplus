@@ -8,32 +8,32 @@ import net.i2p.internal.PoisonI2CPMessage;
 import net.i2p.router.RouterContext;
 
 /**
- * Writes I2CP messages to a client asynchronously, so a hung client app
+ * <p>Writes I2CP messages to a client asynchronously, so a hung client app
  * cannot take down the whole router. Without this, the JobQueue would block
  * until the client reads from their i2cp socket.
  * <p>
  * For external I2CP connections only.
  */
 class ClientWriterRunner implements Runnable {
-    /** Messages waiting to go out to the client. */
+    /** <p>Messages waiting to go out to the client. */
     private final BlockingQueue<I2CPMessage> _messagesToWrite;
-    /** The connection these messages belong to. */
+    /** <p>The connection these messages belong to. */
     private final ClientConnectionRunner _runner;
-    /** The router context the writer runs in. */
+    /** <p>The router context the writer runs in. */
     private final RouterContext _context;
-    /** Smallest queue the tuner may set, in messages - the floor a value is clamped up to. */
+    /** <p>Smallest queue the tuner may set, in messages - the floor a value is clamped up to. */
     static final int MIN_QUEUE_SIZE = 32;
     /**
-     * Largest queue the tuner may set, in messages. Every queue is also built
+     * <p>Largest queue the tuner may set, in messages. Every queue is also built
      * with this as its hard capacity, so the memory one client can hold stays
      * bounded however far the cap is raised.
      */
     static final int MAX_QUEUE_SIZE = 2048;
-    /** Queue size in messages in force until the tuner changes it. */
+    /** <p>Queue size in messages in force until the tuner changes it. */
     static final int DEFAULT_QUEUE_SIZE = 256;
 
     /**
-     * Max messages queued per client before an offer is refused. Read on every
+     * <p>Max messages queued per client before an offer is refused. Read on every
      * offer, not only when the queue is built, so a change reaches a connection
      * that is already running - see {@link #addMessage}.
      *
@@ -42,7 +42,7 @@ class ClientWriterRunner implements Runnable {
     private static volatile int queueSize = DEFAULT_QUEUE_SIZE;
 
     /**
-     * The current queue size in messages - the cap an offer is checked against,
+     * <p>The current queue size in messages - the cap an offer is checked against,
      * not the capacity of any one queue.
      *
      * @return the queue size
@@ -51,7 +51,7 @@ class ClientWriterRunner implements Runnable {
     public static int getQueueSize() { return queueSize; }
 
     /**
-     * Update the message queue size, clamped to the supported range. Applies to
+     * <p>Update the message queue size, clamped to the supported range. Applies to
      * connections already established as well as new ones: the cap is compared
      * against the queue's depth when a message is offered, so a long-running
      * client is not stuck with the limit that was in force when it connected.
@@ -64,7 +64,7 @@ class ClientWriterRunner implements Runnable {
     }
 
     /**
-     * Creates a new client writer runner. The queue is sized to the largest
+     * <p>Creates a new client writer runner. The queue is sized to the largest
      * supported queue, and {@link #addMessage} holds it to the current cap, so
      * raising the cap does not need the queue rebuilt.
      *
@@ -81,7 +81,7 @@ class ClientWriterRunner implements Runnable {
     }
 
     /**
-     * Add this message to the writer's queue
+     * <p>Add this message to the writer's queue
      * <p>
      * Nonblocking. Refused once the queue holds the current cap's worth of
      * messages, or once it reaches the hard capacity behind it.
@@ -101,7 +101,7 @@ class ClientWriterRunner implements Runnable {
     }
 
     /**
-     * No more messages - don't even try to send what we have.
+     * <p>No more messages - don't even try to send what we have.
      *
      */
     public void stopWriting() {

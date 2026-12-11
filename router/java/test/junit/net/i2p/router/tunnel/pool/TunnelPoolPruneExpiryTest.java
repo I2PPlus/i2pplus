@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.router.RouterContext;
 
 /**
- * Precedence tests for the consolidated prune early-expiry property:
+ * <p>Precedence tests for the consolidated prune early-expiry property:
  * canonical {@code router.pruneEarlyExpiryDelay} first, legacy
  * {@code router.tunnel.pruneEarlyExpiryDelay} as fallback, else the 120s default.
  * Both names are honored so pre-0.9.71 configs keep working.
@@ -23,7 +23,7 @@ public class TunnelPoolPruneExpiryTest {
     private static final String LEGACY = "router.tunnel.pruneEarlyExpiryDelay";
 
     /**
-     * Context answering the two prune properties; unmentioned properties
+     * <p>Context answering the two prune properties; unmentioned properties
      * fall through to the supplied default (RouterContext contract).
      *
      * @param canonical value for {@code router.pruneEarlyExpiryDelay} in ms, or

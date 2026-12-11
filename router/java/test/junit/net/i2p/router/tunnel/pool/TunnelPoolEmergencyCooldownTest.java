@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the emergency-cooldown decision
+ * <p>Tests the emergency-cooldown decision
  * ({@link TunnelPool#isEmergencyCooldownActive(long, long, long)}).
  *
  * <p>The standard cooldown (30s) applies when the pool still has usable
@@ -22,7 +22,7 @@ public class TunnelPoolEmergencyCooldownTest {
     private static final long CRASH = 5_000L;
 
     /**
-     * Fresh emergency build: cooldown active under both normal and
+     * <p>Fresh emergency build: cooldown active under both normal and
      * collapsed-pool conditions.
      */
     @Test
@@ -33,7 +33,7 @@ public class TunnelPoolEmergencyCooldownTest {
     }
 
     /**
-     * Boundary: at exactly the cooldown value the window is over.
+     * <p>Boundary: at exactly the cooldown value the window is over.
      */
     @Test
     public void testBoundaryExactCooldownExpired() {
@@ -42,7 +42,7 @@ public class TunnelPoolEmergencyCooldownTest {
     }
 
     /**
-     * Standard pool (usable tunnels present): the full 30s cooldown applies
+     * <p>Standard pool (usable tunnels present): the full 30s cooldown applies
      * even when the in-progress count is zero — a non-collapsed pool can
      * afford the wait.
      */
@@ -57,7 +57,7 @@ public class TunnelPoolEmergencyCooldownTest {
     }
 
     /**
-     * Total collapse (usable=0, inProgress=0): the short 5s cooldown is
+     * <p>Total collapse (usable=0, inProgress=0): the short 5s cooldown is
      * believed-and-bounded — recovery is not stranded, but repeated attempts
      * are still spaced out enough to prevent build-storming.
      */
@@ -73,7 +73,7 @@ public class TunnelPoolEmergencyCooldownTest {
     }
 
     /**
-     * The short cooldown must NOT apply when only one condition holds —
+     * <p>The short cooldown must NOT apply when only one condition holds —
      * usable==0 but inProgress&gt;0 uses the standard 30s window so a build
      * already underway isn't interrupted.
      */

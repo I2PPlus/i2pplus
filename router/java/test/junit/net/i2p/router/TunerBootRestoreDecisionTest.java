@@ -11,7 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * What a value left in autotune.config does to the first tuning pass after a
+ * <p>What a value left in autotune.config does to the first tuning pass after a
  * restart.
  *
  * <p>{@link Tuner.BaseParam#update()} applies the persisted value before it looks
@@ -33,29 +33,29 @@ import org.junit.Test;
  */
 public class TunerBootRestoreDecisionTest {
 
-    /** Runs the cases; it holds no state of its own. */
+    /** <p>Runs the cases; it holds no state of its own. */
     public TunerBootRestoreDecisionTest() {}
 
-    /** Context for the autotune.config the params read. */
+    /** <p>Context for the autotune.config the params read. */
     private static RouterContext _ctx;
 
-    /** The value left in autotune.config by the previous session. */
+    /** <p>The value left in autotune.config by the previous session. */
     private static final int PERSISTED = 937;
-    /** The value the runtime starts at, from config or code. */
+    /** <p>The value the runtime starts at, from config or code. */
     private static final int CONFIGURED = 100;
 
     /**
-     * A pin the operator set through the console, as opposed to a value the
+     * <p>A pin the operator set through the console, as opposed to a value the
      * tuner settled on by itself.
      */
     private static final int PINNED = 800;
 
-    /** Unique per test case, so one case's persisted value cannot leak into another. */
+    /** <p>Unique per test case, so one case's persisted value cannot leak into another. */
     private String _param;
     private Tuner.AutotuneConfig _autotune;
 
     /**
-     * One context for the autotune.config the params read. The tests are skipped
+     * <p>One context for the autotune.config the params read. The tests are skipped
      * if no context can be built at all.
      */
     @BeforeClass
@@ -64,7 +64,7 @@ public class TunerBootRestoreDecisionTest {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
     }
 
-    /** A param name no other case has used, so no other case's persisted value leaks in. */
+    /** <p>A param name no other case has used, so no other case's persisted value leaks in. */
     @Before
     public void setUp() {
         _param = "i2p.tunnel.bootRestoreProbe." + System.nanoTime();
@@ -77,7 +77,7 @@ public class TunerBootRestoreDecisionTest {
         _autotune.setProperty(_param + ".value", String.valueOf(PERSISTED));
     }
 
-    /** The standing behaviour: the persisted value is applied on the first pass. */
+    /** <p>The standing behaviour: the persisted value is applied on the first pass. */
     @Test
     public void persistedValueIsRestoredOnTheFirstPass() {
         ProbeParam param = new ProbeParam(_param, true, _ctx, _autotune);
@@ -85,7 +85,7 @@ public class TunerBootRestoreDecisionTest {
         assertEquals(PERSISTED, param.getRuntimeValue());
     }
 
-    /** A param whose measurement peers drive keeps the value it starts with. */
+    /** <p>A param whose measurement peers drive keeps the value it starts with. */
     @Test
     public void peerDrivenParamStartsFromTheConfiguredValue() {
         ProbeParam param = new ProbeParam(_param, false, _ctx, _autotune);
@@ -94,7 +94,7 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * Opting out of the restore is not opting out of tuning: the next pass tunes
+     * <p>Opting out of the restore is not opting out of tuning: the next pass tunes
      * from where the param actually is.
      */
     @Test
@@ -107,7 +107,7 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * The persisted value is still in autotune.config after a pass that declined
+     * <p>The persisted value is still in autotune.config after a pass that declined
      * to apply it, so the file is not rewritten behind the operator's back before
      * the param has anything new to report.
      */
@@ -119,7 +119,7 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * A value the operator pinned is restored even by a param that refuses to
+     * <p>A value the operator pinned is restored even by a param that refuses to
      * restore what auto-tuning left behind. The two are different things in
      * autotune.config: the refusal is about a limit remote peers drove during a
      * flood that is not there at boot, not about a value this router was told to
@@ -135,7 +135,7 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * A pin also takes the param off the auto-tuning path, so the next pass does
+     * <p>A pin also takes the param off the auto-tuning path, so the next pass does
      * not move what the operator set. Pre-fix nothing was read back, so
      * auto-tuning stayed on and the pin was tuned away.
      */
@@ -150,7 +150,7 @@ public class TunerBootRestoreDecisionTest {
         assertEquals(PINNED, param.getRuntimeValue());
     }
 
-    /** No pin key means no pin: the param reads as auto-tuning and tunes. */
+    /** <p>No pin key means no pin: the param reads as auto-tuning and tunes. */
     @Test
     public void noPinKeyLeavesAutoTuningOn() {
         ProbeParam param = new ProbeParam(_param, false, _ctx, _autotune);
@@ -160,7 +160,7 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * Setting an override writes its own key, and clearing it drops that key -
+     * <p>Setting an override writes its own key, and clearing it drops that key -
      * otherwise the next restart re-pins a value nobody asked for any more.
      */
     @Test
@@ -175,7 +175,7 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * A pin outside the range the param has now - the range scales with the
+     * <p>A pin outside the range the param has now - the range scales with the
      * hardware - is clamped into it, and the clamped value is what the next
      * restart reads back rather than the stale one.
      */
@@ -189,7 +189,7 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * A code-level bound raised above the value the previous session left in
+     * <p>A code-level bound raised above the value the previous session left in
      * autotune.config. The restore runs before any measurement is read, so a
      * value applied verbatim here is in force for the whole session, ahead of
      * every measurement that would have rejected it.
@@ -203,7 +203,7 @@ public class TunerBootRestoreDecisionTest {
         assertEquals(String.valueOf(raised), _autotune.getProperty(_param + ".value"));
     }
 
-    /** The clamp itself, including a value already inside the range. */
+    /** <p>The clamp itself, including a value already inside the range. */
     @Test
     public void restoredValueClampsToTheBounds() {
         assertEquals(950, Tuner.clampRestoredValue(937, 950, 1000));
@@ -212,17 +212,17 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
-     * A param that only exists to be tuned: the observed stat is a constant, so
+     * <p>A param that only exists to be tuned: the observed stat is a constant, so
      * the pass reaches {@code computeTarget} instead of stopping at a missing
      * stat, and the target is a fixed move from wherever the value stands.
      */
     private class ProbeParam extends Tuner.BaseParam {
 
-        /** Whether the first pass applies the persisted value. */
+        /** <p>Whether the first pass applies the persisted value. */
         private final boolean _restore;
-        /** The value this param holds, standing in for a runtime getter. */
+        /** <p>The value this param holds, standing in for a runtime getter. */
         private int _value = CONFIGURED;
-        /** Whether a later pass should move the value at all. */
+        /** <p>Whether a later pass should move the value at all. */
         private boolean _tune;
 
         ProbeParam(String name, boolean restore, RouterContext ctx, Tuner.AutotuneConfig autotune) {
@@ -230,7 +230,7 @@ public class TunerBootRestoreDecisionTest {
         }
 
         /**
-         * The same param with a lower bound of its own, to stand in for a
+         * <p>The same param with a lower bound of its own, to stand in for a
          * code-level bound raised above what a previous session persisted.
          */
         ProbeParam(String name, boolean restore, RouterContext ctx, Tuner.AutotuneConfig autotune,
@@ -253,7 +253,7 @@ public class TunerBootRestoreDecisionTest {
         protected boolean restorePersistedValue() { return _restore; }
     }
 
-    /** Sanity check on the fixture: the persisted key really is what the param reads. */
+    /** <p>Sanity check on the fixture: the persisted key really is what the param reads. */
     @Test
     public void theFixtureSeesThePersistedValue() {
         ProbeParam param = new ProbeParam(_param, true, _ctx, _autotune);

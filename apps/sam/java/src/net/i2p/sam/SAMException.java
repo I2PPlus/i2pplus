@@ -9,23 +9,23 @@ package net.i2p.sam;
  */
 
 /**
- * Exception thrown by SAM methods.
+ * <p>Exception thrown by SAM methods.
  *
  */
 public class SAMException extends Exception {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1;
 
     /**
-     * Creates an exception with no detail message.
+     * <p>Creates an exception with no detail message.
      */
     public SAMException() {
         super();
     }
 
     /**
-     * Creates an exception carrying the message shown to the SAM client.
+     * <p>Creates an exception carrying the message shown to the SAM client.
      * @param s the detail message naming the SAM call that failed, shown to the SAM client
      */
     public SAMException(String s) {
@@ -33,7 +33,7 @@ public class SAMException extends Exception {
     }
 
     /**
-     * Wrap a protocol or bridge failure that aborts the SAM call.
+     * <p>Wrap a protocol or bridge failure that aborts the SAM call.
      *
      * @param s the detail message naming the SAM call that failed, shown to the SAM client
      * @param cause the underlying failure that triggered the rejection, kept as the exception cause

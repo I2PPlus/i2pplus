@@ -15,7 +15,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.router.transport.GeoIP;
 
 /**
- * Country to continent mapping for NTP.
+ * <p>Country to continent mapping for NTP.
  * Logging is unavailable here: Zones is built from the RouterClock
  * constructor and logging would recurse.
  *
@@ -24,18 +24,18 @@ import net.i2p.router.transport.GeoIP;
 @SuppressWarnings("PMD.AvoidFieldNameMatchingTypeName")
 class Zones {
 
-    /** The context reading the zone files. */
+    /** <p>The context reading the zone files. */
     private final I2PAppContext _context;
-    /** NTP region by lower case country code. */
+    /** <p>NTP region by lower case country code. */
     private final Map<String, String> _countryToZone;
-    /** NTP region by upper case continent code. */
+    /** <p>NTP region by upper case continent code. */
     private final Map<String, String> _continentToZone;
 
-    /** Bundled file mapping continents to NTP regions. */
+    /** <p>Bundled file mapping continents to NTP regions. */
     private static final String CONTINENT_FILE_DEFAULT = "continents.txt";
 
     /**
-     * Ref: <a href="https://www.pool.ntp.org/zone/@">NTP zone list</a>
+     * <p>Ref: <a href="https://www.pool.ntp.org/zone/@">NTP zone list</a>
      */
     private static final String[] ZONES = {
         // not an NTP zone
@@ -51,7 +51,7 @@ class Zones {
     };
 
     /**
-     * Reads in the file in the constructor,
+     * <p>Reads in the file in the constructor,
      * so hold onto this.
      *
      * @param ctx the app context used to locate the country-to-continent data file
@@ -67,7 +67,7 @@ class Zones {
     }
 
     /**
-     * NTP zone for a country.
+     * <p>NTP zone for a country.
      *
      * @param country non-null, two letter code, case-independent
      * @return lower-case NTP zone, e.g. "africa", or null
@@ -77,7 +77,7 @@ class Zones {
     }
 
     /**
-     * Read in and parse the continent file.
+     * <p>Read in and parse the continent file.
      * The file need not be sorted.
      * <p>
      * Format:

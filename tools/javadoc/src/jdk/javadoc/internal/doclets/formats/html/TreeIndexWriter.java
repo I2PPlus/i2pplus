@@ -32,7 +32,7 @@ import java.util.Map;
 import jdk.javadoc.internal.html.Content;
 
 /**
- * Writes the type tree that the sidebar browser loads.
+ * <p>Writes the type tree that the sidebar browser loads.
  *
  * <p>The whole tree is emitted as a single {@code assets/js/tree.js}: every
  * documented package, and under each package its types and their nested types.
@@ -59,13 +59,13 @@ import jdk.javadoc.internal.html.Content;
  */
 public class TreeIndexWriter {
 
-    /** The global the emitted script assigns the index to. */
+    /** <p>The global the emitted script assigns the index to. */
     private static final String GLOBAL = "window.javadocTypeTree";
 
     private final HtmlConfiguration configuration;
 
     /**
-     * Creates a tree index writer.
+     * <p>Creates a tree index writer.
      *
      * @param configuration the configuration
      */
@@ -74,7 +74,7 @@ public class TreeIndexWriter {
     }
 
     /**
-     * Writes the tree index.
+     * <p>Writes the tree index.
      *
      * @throws DocFileIOException if the file cannot be created or written
      */
@@ -89,7 +89,7 @@ public class TreeIndexWriter {
     }
 
     /**
-     * Writes the shared script-off tree page. The sidebar's {@code <noscript>}
+     * <p>Writes the shared script-off tree page. The sidebar's {@code <noscript>}
      * holds only an {@code <iframe>} pointing here, so the tree markup lives in
      * one file instead of being repeated on every page. The page is written at
      * the documentation root, so its links and stylesheet are relative to the
@@ -129,7 +129,7 @@ public class TreeIndexWriter {
     }
 
     /**
-     * Renders the model as the JSON the interactive tree reads: the groups with
+     * <p>Renders the model as the JSON the interactive tree reads: the groups with
      * their package names, the labels of the packages that cannot be shown by
      * simple name alone, and a map from package to that package's types.
      *
@@ -181,7 +181,7 @@ public class TreeIndexWriter {
     }
 
     /**
-     * Renders a package's types as JSON objects, recursing into nested types.
+     * <p>Renders a package's types as JSON objects, recursing into nested types.
      *
      * @param types the types
      * @return the comma-separated JSON
@@ -203,7 +203,7 @@ public class TreeIndexWriter {
     }
 
     /**
-     * Wraps the rendered index as a script that assigns it to a global.
+     * <p>Wraps the rendered index as a script that assigns it to a global.
      *
      * <p>Assigning is what lets the browser read the data without fetching it;
      * see the class documentation for why that matters under {@code file:}.
@@ -216,7 +216,7 @@ public class TreeIndexWriter {
     }
 
     /**
-     * Quotes a string as a JSON string literal.
+     * <p>Quotes a string as a JSON string literal.
      *
      * <p>Package and type names cannot contain a quote or a control character,
      * but this output is hand-built rather than handed to a library, so the

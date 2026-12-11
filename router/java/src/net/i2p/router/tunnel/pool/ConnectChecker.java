@@ -11,41 +11,41 @@ import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.util.Log;
 
     /**
-     * Tools to check transport compatibility.
+     * <p>Tools to check transport compatibility.
      *
      * @since 0.9.34
      */
     public class ConnectChecker {
 
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext ctx;
-    /** The logger. */
+    /** <p>The logger. */
     protected final Log log;
 
-    /** Bit for an NTCP connection to an IPv4 address. */
+    /** <p>Bit for an NTCP connection to an IPv4 address. */
     static final int NTCP_V4 = 0x01;
-    /** Bit for an NTCP connection to an IPv6 address. */
+    /** <p>Bit for an NTCP connection to an IPv6 address. */
     static final int NTCP_V6 = 0x04;
-    /** Bit for an SSU connection to an IPv4 address. */
+    /** <p>Bit for an SSU connection to an IPv4 address. */
     static final int SSU_V4 = 0x02;
-    /** Bit for an SSU connection to an IPv6 address. */
+    /** <p>Bit for an SSU connection to an IPv6 address. */
     static final int SSU_V6 = 0x08;
-    /** Bit for an SSU2 connection to an IPv4 address. */
+    /** <p>Bit for an SSU2 connection to an IPv4 address. */
     static final int SSU2_V4 = 0x10;
-    /** Bit for an SSU2 connection to an IPv6 address. */
+    /** <p>Bit for an SSU2 connection to an IPv6 address. */
     static final int SSU2_V6 = 0x20;
-    /** Any IPv4 transport. */
+    /** <p>Any IPv4 transport. */
     public static final int ANY_V4 = NTCP_V4 | SSU_V4 | SSU2_V4;
 
     /**
-     * Inbound capacity, as a percentage of each transport's inbound connection
+     * <p>Inbound capacity, as a percentage of each transport's inbound connection
      * limit, that we require before letting a peer we have no session with be
      * the closest hop of one of our inbound tunnels.
      */
     private static final int INBOUND_CAPACITY_PCT = 95;
 
     /**
-     * Create a new ConnectChecker.
+     * <p>Create a new ConnectChecker.
      * @param context the router context
      */
     public ConnectChecker(RouterContext context) {
@@ -54,7 +54,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Is NTCP disabled?
+     * <p>Is NTCP disabled?
      *
      * @return true if NTCP is disabled
      * @since 0.9.34
@@ -62,7 +62,7 @@ import net.i2p.util.Log;
     protected boolean isNTCPDisabled() {return !TransportManager.isNTCPEnabled(ctx);}
 
     /**
-     * Is SSU disabled?
+     * <p>Is SSU disabled?
      *
      * @return true if SSU is disabled
      * @since 0.9.34
@@ -70,14 +70,14 @@ import net.i2p.util.Log;
     protected boolean isSSUDisabled() {return !ctx.getBooleanPropertyDefaultTrue(TransportManager.PROP_ENABLE_UDP);}
 
     /**
-     * Is SSU2 enabled?
+     * <p>Is SSU2 enabled?
      * @return whether s s u2 enabled
      * @since 0.9.56
      */
     private boolean isSSU2Enabled() {return true;}
 
     /**
-     * Can "from" connect to "to" based on published addresses?
+     * <p>Can "from" connect to "to" based on published addresses?
      * <p>
      * This is intended for tunnel candidates, where we already have
      * the RI. Will not force RI lookups.
@@ -172,7 +172,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Can we connect to "to" based on published addresses?
+     * <p>Can we connect to "to" based on published addresses?
      * <p>
      * This is intended for tunnel candidates, where we already have
      * the RI. Will not force RI lookups.
@@ -194,7 +194,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Can "from" connect to us based on published addresses?
+     * <p>Can "from" connect to us based on published addresses?
      * <p>
      * This is intended for tunnel candidates, where we already have
      * the RI. Will not force RI lookups.
@@ -217,7 +217,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Our inbound mask: the routes we published that someone outside can
+     * <p>Our inbound mask: the routes we published that someone outside can
      * actually dial.
      *
      * @param us our router info
@@ -236,7 +236,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Must the hop adjacent to us be a peer we already have a session with?
+     * <p>Must the hop adjacent to us be a peer we already have a session with?
      * <p>
      * True when nothing we published can be dialed at all, and when a symmetric
      * NAT leaves only IPv4 UDP routes: under one, the mapping a peer sees is
@@ -261,7 +261,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Must the hop adjacent to us be a peer we already have a session with?
+     * <p>Must the hop adjacent to us be a peer we already have a session with?
      * <p>
      * The full decision the peer selectors fold into their {@code hidden} flag:
      * a hidden router, one that publishes no addresses at all, one whose
@@ -282,7 +282,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Our outbound mask.
+     * <p>Our outbound mask.
      * For most cases, we use our comm system status.
      *
      * @param us our router info
@@ -350,11 +350,8 @@ import net.i2p.util.Log;
         return cf;
     }
 
-    /** Prevent object churn. */
-    private static final String IHOST[] = {"ihost0", "ihost1", "ihost2"};
-
     /**
-     * The bitmask of supported transports for the given addresses, counting only
+     * <p>The bitmask of supported transports for the given addresses, counting only
      * what could be dialed from outside when {@code inbound} is set.
      * <p>
      * An address with no host, or with no port published at all, cannot be
@@ -407,27 +404,14 @@ import net.i2p.util.Log;
                     if (inbound && !hasIntroducer(ra))
                         continue;
                     String caps = ra.getOption("caps");
-                    boolean v4 = false;
-                    boolean v6 = false;
                     if (caps != null) {
                         if (caps.contains("4")) {
-                            v4 = true;
                             rv |= SSU_V4;
                             if (v2) {rv |= SSU2_V4;}
                         }
                         if (caps.contains("6")) {
-                            v6 = true;
                             rv |= SSU_V6;
                             if (v2) {rv |= SSU2_V6;}
-                        }
-                    }
-                    if (!v4 && !v6) {
-                        // ihost only for v1
-                        for (int i = 0; i < 2; i++) {
-                            String ihost = ra.getOption(IHOST[i]);
-                            if (ihost == null) {break;}
-                            if (ihost.contains(":")) {rv |= SSU_V6;}
-                            else {rv |= SSU_V4;}
                         }
                     }
                 } else if (host.contains(":")) {
@@ -465,7 +449,7 @@ import net.i2p.util.Log;
     }
 
     /**
-     * The bitmask of supported transports for the given addresses, counting what
+     * <p>The bitmask of supported transports for the given addresses, counting what
      * the peer could reach, dialable or not.
      *
      * @param addrs non-empty, set your own default if empty
@@ -477,22 +461,15 @@ import net.i2p.util.Log;
     }
 
     /**
-     * Can an introducer reach this address on someone else's behalf? An SSU
-     * introducer tag, or for v1 an introducer host, stands in for the host and
-     * port the address does not carry.
+     * <p>Can an introducer reach this address on someone else's behalf? The SSU
+     * introducer tag stands in for the host and port the address does not carry.
      *
      * @param ra the published address
      * @return true if there is an introducer route to it
      * @since 0.9.72+
      */
     private static boolean hasIntroducer(RouterAddress ra) {
-        if (ra.getOption("itag0") != null)
-            return true;
-        for (String ihost : IHOST) {
-            if (ra.getOption(ihost) != null)
-                return true;
-        }
-        return false;
+        return ra.getOption("itag0") != null;
     }
 
 }

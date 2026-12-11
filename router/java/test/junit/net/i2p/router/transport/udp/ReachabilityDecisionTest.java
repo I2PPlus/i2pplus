@@ -9,7 +9,7 @@ import net.i2p.router.CommSystemFacade.Status;
 import org.junit.Test;
 
 /**
- * Pins reachability status-decision logic extracted from
+ * <p>Pins reachability status-decision logic extracted from
  * UDPTransport.locked_setReachabilityStatus(). All helpers are pure static
  * functions in UDPTransport; no router context is required.
  *

@@ -49,7 +49,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SystemVersion;
 
 /**
- * Comprehensive key generation facility for I2P cryptographic operations.
+ * <p>Comprehensive key generation facility for I2P cryptographic operations.
  * <p>
  * This class provides methods to generate various types of cryptographic keys
  * used throughout the I2P network, including:
@@ -65,7 +65,7 @@ import net.i2p.util.SystemVersion;
  * @since 0.8.0
  */
 public final class KeyGenerator {
-    /** Supplies the random used to generate keys. */
+    /** <p>Supplies the random used to generate keys. */
     private final I2PAppContext _context;
 
     static {
@@ -73,7 +73,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Create a new KeyGenerator.
+     * <p>Create a new KeyGenerator.
      * @param context the I2P app context
      */
     public KeyGenerator(I2PAppContext context) {
@@ -81,7 +81,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * The global KeyGenerator instance.
+     * <p>The global KeyGenerator instance.
      *
      * @return The global instance.
      */
@@ -90,7 +90,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Generate a private 256 bit session key.
+     * <p>Generate a private 256 bit session key.
      *
      * @return session key
      */
@@ -103,13 +103,13 @@ public final class KeyGenerator {
         return key;
     }
 
-    /** New rounds (1M) - OWASP compliant. */
+    /** <p>New rounds (1M) - OWASP compliant. */
     private static final int PBE_ROUNDS = 1000000;
-    /** Legacy rounds (1K) - for migration. */
+    /** <p>Legacy rounds (1K) - for migration. */
     private static final int PBE_ROUNDS_LEGACY = 1000;
 
     /**
-     * PBE the passphrase with the salt.
+     * <p>PBE the passphrase with the salt.
      * Warning - SLOW.
      *
      * @param salt the random salt; only the first 16 bytes are mixed in
@@ -122,7 +122,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * PBE the passphrase with the salt using specified rounds.
+     * <p>PBE the passphrase with the salt using specified rounds.
      * Warning - SLOW.
      *
      * @param salt 16 bytes
@@ -140,24 +140,24 @@ public final class KeyGenerator {
     }
 
     /**
-     * Get current rounds for new encryptions.
+     * <p>Get current rounds for new encryptions.
      *
      * @return 1000000
      */
     public int getPBERT() { return PBE_ROUNDS; }
 
     /**
-     * Get legacy rounds for migration.
+     * <p>Get legacy rounds for migration.
      *
      * @return 1000
      */
     public int getPBERTLegacy() { return PBE_ROUNDS_LEGACY; }
 
-    /** Standard exponent size. */
+    /** <p>Standard exponent size. */
     private static final int PUBKEY_EXPONENT_SIZE_FULL = 2048;
 
     /**
-     * Short exponent size, considered safe for use with Oakley primes.
+     * <p>Short exponent size, considered safe for use with Oakley primes.
      * Per "On Diffie-Hellman Key Agreement with Short Exponents" - van Oorschot, Weiner
      * at EuroCrypt 96, and crypto++'s <a href="https://web.archive.org/web/20080513022259/http://www.eskimo.com/~weidai/benchmarks.html">benchmarks</a>
      * Also, "Koshiba &amp; Kurosawa: Short Exponent Diffie-Hellman Problems" (PKC 2004, LNCS 2947, pp. 173-186)
@@ -167,17 +167,17 @@ public final class KeyGenerator {
     private static final int PUBKEY_EXPONENT_SIZE_SHORT = 226;
 
     /**
-     * Use long ElGamal exponents unless the CPU is slow.
+     * <p>Use long ElGamal exponents unless the CPU is slow.
      *
      * @since 0.9.8
      */
     private static final boolean DEFAULT_USE_LONG_EXPONENT = !SystemVersion.isSlow();
 
-    /** Property asking for a 2048-bit ElGamal key. */
+    /** <p>Property asking for a 2048-bit ElGamal key. */
     private static final String PROP_LONG_EXPONENT = "crypto.elGamal.useLongKey";
 
     /**
-     * Whether to use a long (2048-bit) ElGamal exponent.
+     * <p>Whether to use a long (2048-bit) ElGamal exponent.
      *
      * @return true if using long exponent
      * @since 0.9.8
@@ -187,7 +187,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Size of the ElGamal exponent in bits.
+     * <p>Size of the ElGamal exponent in bits.
      *
      * @return the size in bits
      * @since 0.9.8
@@ -197,7 +197,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * ElGamal only.
+     * <p>ElGamal only.
      * Generate a pair of keys, where index 0 is a PublicKey, and
      * index 1 is a PrivateKey.
      *
@@ -208,7 +208,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * ElGamal only.
+     * <p>ElGamal only.
      * Same as {@link #generatePKIKeypair()} but different return type.
      *
      * @return pair of keys
@@ -235,7 +235,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Supports EncTypes.
+     * <p>Supports EncTypes.
      *
      * @param type the encryption type
      * @return the key pair
@@ -274,7 +274,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Convert a PrivateKey to its corresponding PublicKey.
+     * <p>Convert a PrivateKey to its corresponding PublicKey.
      * As of 0.9.38, supports EncTypes.
      *
      * @param priv PrivateKey object
@@ -311,7 +311,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Generate a pair of DSA keys, where index 0 is a SigningPublicKey, and
+     * <p>Generate a pair of DSA keys, where index 0 is a SigningPublicKey, and
      * index 1 is a SigningPrivateKey.
      * DSA-SHA1 only.
      *
@@ -322,7 +322,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * DSA-SHA1 only.
+     * <p>DSA-SHA1 only.
      * <p>
      * Same as above but different return type.
      *
@@ -351,7 +351,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Generic signature type, supports DSA, RSA, ECDSA, EdDSA.
+     * <p>Generic signature type, supports DSA, RSA, ECDSA, EdDSA.
      *
      * @param type the signature type
      * @return the key pair
@@ -412,7 +412,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Convert a SigningPrivateKey to a SigningPublicKey.
+     * <p>Convert a SigningPrivateKey to a SigningPublicKey.
      * As of 0.9.16, supports all key types.
      *
      * @param priv a SigningPrivateKey object
@@ -470,7 +470,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Usage: KeyGenerator [sigtype...].
+     * <p>Usage: KeyGenerator [sigtype...].
      * @param args command line arguments
      */
     public static void main(String[] args) {
@@ -482,7 +482,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Usage: KeyGenerator [sigtype...].
+     * <p>Usage: KeyGenerator [sigtype...].
      *
      * @param args signature type names to generate keys for, or none for the default set
      */
@@ -528,7 +528,7 @@ public final class KeyGenerator {
     }
 
     /**
-     * Times signing and verifying with one type.
+     * <p>Times signing and verifying with one type.
      *
      * @param type the signature type to test
      * @param runs how many signatures to make

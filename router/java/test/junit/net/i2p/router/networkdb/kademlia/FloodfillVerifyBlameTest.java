@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Which floodfill a failed flood check is allowed to blame.
+ * <p>Which floodfill a failed flood check is allowed to blame.
  * <p>
  * A lease set is published to two floodfills and the flood check deliberately asks
  * a different one of the floodfills nearest the routing key, so on a live router
@@ -30,7 +30,7 @@ import org.junit.Test;
 public class FloodfillVerifyBlameTest {
 
     /**
-     * A distinct hash per role, so a test cannot pass by comparing two peers that
+     * <p>A distinct hash per role, so a test cannot pass by comparing two peers that
      * are secretly the same object.
      *
      * @param b the byte every part of the hash is filled with
@@ -47,7 +47,7 @@ public class FloodfillVerifyBlameTest {
     private static final Hash OUTSIDER = hash((byte) 3);
 
     /**
-     * A peer we did offer the entry to, and which says it has nothing, has an
+     * <p>A peer we did offer the entry to, and which says it has nothing, has an
      * answer worth recording.
      */
     @Test
@@ -59,7 +59,7 @@ public class FloodfillVerifyBlameTest {
     }
 
     /**
-     * A peer that was never offered the entry is reporting exactly what it should,
+     * <p>A peer that was never offered the entry is reporting exactly what it should,
      * and is not charged - the case that fired 453 times an hour.
      */
     @Test
@@ -70,7 +70,7 @@ public class FloodfillVerifyBlameTest {
     }
 
     /**
-     * The peer the store succeeded on is charged through dbStoreFailed() for the
+     * <p>The peer the store succeeded on is charged through dbStoreFailed() for the
      * publish itself; charging it the lookup as well counts one failure twice.
      */
     @Test
@@ -81,7 +81,7 @@ public class FloodfillVerifyBlameTest {
     }
 
     /**
-     * An empty offer list blames nobody - a store that reached no peer cannot
+     * <p>An empty offer list blames nobody - a store that reached no peer cannot
      * conclude anything about a floodfill that has never heard of the key.
      */
     @Test
@@ -91,7 +91,7 @@ public class FloodfillVerifyBlameTest {
     }
 
     /**
-     * A missing offer list blames nobody rather than blaming everyone.
+     * <p>A missing offer list blames nobody rather than blaming everyone.
      */
     @Test
     public void nullOfferListBlamesNobody() {
@@ -99,7 +99,7 @@ public class FloodfillVerifyBlameTest {
     }
 
     /**
-     * No target means nothing answered, so there is nothing to charge.
+     * <p>No target means nothing answered, so there is nothing to charge.
      */
     @Test
     public void noTargetBlamesNobody() {
@@ -109,7 +109,7 @@ public class FloodfillVerifyBlameTest {
     }
 
     /**
-     * A job with no store peer at all can still charge a peer it did offer the
+     * <p>A job with no store peer at all can still charge a peer it did offer the
      * entry to - the absence of a store peer does not excuse a bad answer.
      */
     @Test

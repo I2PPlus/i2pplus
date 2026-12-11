@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the hard retransmit budget decision for resend give-up.
+ * <p>Tests the hard retransmit budget decision for resend give-up.
  *
  * <p>{@link Connection#hardResendBudgetExceeded(int, int, int)} decides whether
  * a packet has been sent enough times to give up. Resends tagged as
@@ -21,7 +21,7 @@ public class ConnectionHardResendBudgetTest {
 
     // ---- hardResendBudgetExceeded ----
 
-    /** Exactly the budget of hard sends is not exceeded (strict inequality). */
+    /** <p>Exactly the budget of hard sends is not exceeded (strict inequality). */
     @Test
     public void testAtBudgetBoundaryNotExceeded() {
         assertFalse(Connection.hardResendBudgetExceeded(30, 0, 30));
@@ -29,14 +29,14 @@ public class ConnectionHardResendBudgetTest {
         assertFalse(Connection.hardResendBudgetExceeded(0, 0, 30));
     }
 
-    /** One past the budget is exceeded. */
+    /** <p>One past the budget is exceeded. */
     @Test
     public void testBeyondBudgetExceeded() {
         assertTrue(Connection.hardResendBudgetExceeded(31, 0, 30));
         assertTrue(Connection.hardResendBudgetExceeded(6, 0, 5));
     }
 
-    /** Soft-failure resends do not consume the hard budget. */
+    /** <p>Soft-failure resends do not consume the hard budget. */
     @Test
     public void testSoftResendsOffsetBudget() {
         // a pure soft storm never gives up regardless of total sends
@@ -46,21 +46,21 @@ public class ConnectionHardResendBudgetTest {
         assertFalse(Connection.hardResendBudgetExceeded(60, 30, 30));
     }
 
-    /** Hard sends past the budget still give up even with many soft resends. */
+    /** <p>Hard sends past the budget still give up even with many soft resends. */
     @Test
     public void testHardSendsBeyondBudgetExceeded() {
         // 31 hard sends among 61 total (30 soft) exceeds the budget
         assertTrue(Connection.hardResendBudgetExceeded(61, 30, 30));
     }
 
-    /** Soft accounting clamped at zero: soft &gt; total cannot undercount below 0. */
+    /** <p>Soft accounting clamped at zero: soft &gt; total cannot undercount below 0. */
     @Test
     public void testSoftOvercountClampedToZero() {
         assertFalse(Connection.hardResendBudgetExceeded(5, 6, 30));
         assertFalse(Connection.hardResendBudgetExceeded(5, 500, 30));
     }
 
-    /** Degenerate budgets: any positive hard send exceeds a zero/negative budget. */
+    /** <p>Degenerate budgets: any positive hard send exceeds a zero/negative budget. */
     @Test
     public void testDegenerateBudget() {
         assertTrue(Connection.hardResendBudgetExceeded(1, 0, 0));
@@ -69,7 +69,7 @@ public class ConnectionHardResendBudgetTest {
         assertFalse(Connection.hardResendBudgetExceeded(0, 1, 0));
     }
 
-    /** First send is not soft: hard count equals total when nothing soft occurred. */
+    /** <p>First send is not soft: hard count equals total when nothing soft occurred. */
     @Test
     public void testNoSoftSendsHardEqualsTotal() {
         for (int n = 0; n <= 3; n++) {

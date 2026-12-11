@@ -9,7 +9,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Priority blocking queue with bounded capacity and FIFO ordering within priority levels.
+ * <p>Priority blocking queue with bounded capacity and FIFO ordering within priority levels.
  * <p>
  * Extends PriorityBlockingQueue to provide bounded capacity with
  * FIFO ordering for elements sharing the same priority. Entries
@@ -29,46 +29,46 @@ import net.i2p.util.SystemVersion;
  */
 public class PriBlockingQueue<E extends PQEntry> extends PriorityBlockingQueue<E> {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
-    /** The I2P application context. */
+    /** <p>The I2P application context. */
     protected final transient I2PAppContext _context;
-    /** The log instance. */
+    /** <p>The log instance. */
     protected final transient Log _log;
-    /** The queue name. */
+    /** <p>The queue name. */
     protected final String _name;
 
     /**
-     * Atomic sequence number for entries to ensure insertion order among equals
+     * <p>Atomic sequence number for entries to ensure insertion order among equals
      * in priority.
      */
     private final AtomicLong _seqNum = new AtomicLong();
 
     /**
-     * Cached maximum queue size limit to avoid repeated config property lookups.
+     * <p>Cached maximum queue size limit to avoid repeated config property lookups.
      */
     private final int _maxSize;
 
     /**
-     * Default backlog size threshold, depends on system speed.
+     * <p>Default backlog size threshold, depends on system speed.
      */
     protected static final int DEFAULT_BACKLOG_SIZE = SystemVersion.isSlow() ? 256 : 384;
-    /** Default maximum queue size. */
+    /** <p>Default maximum queue size. */
     protected static final int DEFAULT_MAX_SIZE = SystemVersion.isSlow() ? 512 : 1024;
 
-    /** Property key for maximum queue size. */
+    /** <p>Property key for maximum queue size. */
     public static final String PROP_MAX_SIZE = "router.codelMaxQueue";
-    /** Property key for backlog threshold. */
+    /** <p>Property key for backlog threshold. */
     public static final String PROP_BACKLOG_SIZE = "router.codelBacklog";
 
     /**
-     * Singleton comparator instance to avoid repeated creation.
+     * <p>Singleton comparator instance to avoid repeated creation.
      */
     private static final PriorityComparator<?> PRIORITY_COMPARATOR = new PriorityComparator<>();
 
     /**
-     * Priority blocking queue with the given initial capacity.
+     * <p>Priority blocking queue with the given initial capacity.
      * The queue is bounded by a configurable max size read once at construction.
      *
      * @param ctx             the I2P application context
@@ -87,7 +87,7 @@ public class PriBlockingQueue<E extends PQEntry> extends PriorityBlockingQueue<E
     }
 
     /**
-     * Inserts the specified element into this queue if it is not full,
+     * <p>Inserts the specified element into this queue if it is not full,
      * applying sequence timestamp to ensure FIFO ordering within priority.
      * Returns false if the queue has reached its maximum size.
      * <p>
@@ -109,7 +109,7 @@ public class PriBlockingQueue<E extends PQEntry> extends PriorityBlockingQueue<E
     }
 
     /**
-     * Checks if the queue size is above the backlog threshold, indicating
+     * <p>Checks if the queue size is above the backlog threshold, indicating
      * potential congestion or overload.
      *
      * @return true if queue size is above backlog size threshold, false otherwise
@@ -119,7 +119,7 @@ public class PriBlockingQueue<E extends PQEntry> extends PriorityBlockingQueue<E
     }
 
     /**
-     * Assigns a unique sequence number to the element to maintain FIFO ordering
+     * <p>Assigns a unique sequence number to the element to maintain FIFO ordering
      * among elements of the same priority.
      *
      * @param o the element to timestamp
@@ -129,15 +129,15 @@ public class PriBlockingQueue<E extends PQEntry> extends PriorityBlockingQueue<E
     }
 
     /**
-     * Comparator used to order queue elements by descending priority, then
+     * <p>Comparator used to order queue elements by descending priority, then
      * ascending sequence number to preserve FIFO inside priority.
      *
      * @param <E> type of elements extending PQEntry
      */
     private static class PriorityComparator<E extends PQEntry> implements Comparator<E>, Serializable {
-        /** Orders queue entries by priority. */
+        /** <p>Orders queue entries by priority. */
         private PriorityComparator() {}
-        /** Pinned for serialized-form compatibility. */
+        /** <p>Pinned for serialized-form compatibility. */
         private static final long serialVersionUID = 1L;
 
         @Override

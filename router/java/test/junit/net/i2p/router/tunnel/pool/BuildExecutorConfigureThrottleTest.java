@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The reconfigure throttle that decides whether a dispatch pass may reconfigure
+ * <p>The reconfigure throttle that decides whether a dispatch pass may reconfigure
  * a pool, and whether a pass is allowed to charge itself for a pool it was never
  * going to reconfigure.
  * <p>The throttle is a rule about a pool, but the wanted list is a list of
@@ -22,17 +22,17 @@ import org.junit.Test;
  */
 public class BuildExecutorConfigureThrottleTest {
 
-    /** The window a pool is held off for, as the executor applies it. */
+    /** <p>The window a pool is held off for, as the executor applies it. */
     private static final long WINDOW = BuildExecutor.CONFIGURE_THROTTLE_MS;
 
-    /** The instant the throttle is asked about. */
+    /** <p>The instant the throttle is asked about. */
     private static final long NOW = 10_000_000L;
 
-    /** Runs the predicate; it holds no state. */
+    /** <p>Runs the predicate; it holds no state. */
     public BuildExecutorConfigureThrottleTest() {}
 
     /**
-     * Asks the predicate about a pool configured <code>agoMs</code> before
+     * <p>Asks the predicate about a pool configured <code>agoMs</code> before
      * {@link #NOW}.
      *
      * @param agoMs how long ago the pool was last configured
@@ -43,14 +43,14 @@ public class BuildExecutorConfigureThrottleTest {
         return BuildExecutor.configureThrottled(Long.valueOf(NOW - agoMs), NOW, WINDOW, inProgress);
     }
 
-    /** A pool the executor has never configured is never throttled. */
+    /** <p>A pool the executor has never configured is never throttled. */
     @Test
     public void aPoolNeverConfiguredIsNotThrottled() {
         assertFalse(BuildExecutor.configureThrottled(null, NOW, WINDOW, 9));
     }
 
     /**
-     * A pool configured inside the window with builds already in flight is
+     * <p>A pool configured inside the window with builds already in flight is
      * throttled. This is the case the throttle exists for: the hot path is
      * {@link net.i2p.router.tunnel.pool.ClientPeerSelector#selectPeers}, and a
      * pool with work outstanding does not need another selection.
@@ -61,7 +61,7 @@ public class BuildExecutorConfigureThrottleTest {
     }
 
     /**
-     * The window is exclusive at its own length: a configure exactly one window
+     * <p>The window is exclusive at its own length: a configure exactly one window
      * ago is old enough, or a pool would be held off forever by a clock that
      * only ever lands on the boundary.
      */
@@ -72,7 +72,7 @@ public class BuildExecutorConfigureThrottleTest {
     }
 
     /**
-     * One build in flight does not hold the pool off. A pool whose LeaseSet is
+     * <p>One build in flight does not hold the pool off. A pool whose LeaseSet is
      * incomplete must be able to ask again; the throttle only applies once it
      * already has two builds outstanding.
      */
@@ -82,14 +82,14 @@ public class BuildExecutorConfigureThrottleTest {
         assertFalse(throttledAgo(1, 0));
     }
 
-    /** Two builds in flight is where the throttle starts. */
+    /** <p>Two builds in flight is where the throttle starts. */
     @Test
     public void twoBuildsInFlightStartsTheThrottle() {
         assertTrue(throttledAgo(1, 2));
     }
 
     /**
-     * The window spans several dispatch passes, which is what makes the queued
+     * <p>The window spans several dispatch passes, which is what makes the queued
      * entries of a throttled pool dead weight rather than a second chance: a
      * pool held off at 10s is held off for five passes at the 2s cadence, and
      * each pass re-queues the same entries.
@@ -102,7 +102,7 @@ public class BuildExecutorConfigureThrottleTest {
     }
 
     /**
-     * A clock that runs backwards (an NTP correction) must not hold a pool off
+     * <p>A clock that runs backwards (an NTP correction) must not hold a pool off
      * for the whole window plus the skew: a negative age is older than the
      * window, not younger.
      */

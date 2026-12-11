@@ -10,7 +10,7 @@ import java.util.Arrays;
 import org.junit.Test;
 
 /**
- * Pins what a reused lookahead stream holds after an initialization that fails.
+ * <p>Pins what a reused lookahead stream holds after an initialization that fails.
  *
  * <p>initialize() fills the footer buffer with a blocking read that throws once the
  * source runs out, and that read writes into the buffer as it goes. With no cleanup on
@@ -25,19 +25,19 @@ import org.junit.Test;
 public class LookaheadInputStreamReuseTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public LookaheadInputStreamReuseTest() {}
 
     /**
-     * How many bytes these cases hide from the reader.
+     * <p>How many bytes these cases hide from the reader.
      */
     private static final int FOOTER = 8;
 
     /**
-     * The defect: a source too short to fill the footer leaves the buffer half new
+     * <p>The defect: a source too short to fill the footer leaves the buffer half new
      * bytes and half another stream's bytes, and the stream claims it is still open.
      *
      * @throws IOException if a source that should work reports a failure
@@ -68,7 +68,7 @@ public class LookaheadInputStreamReuseTest {
     }
 
     /**
-     * The same failure over a footer that holds distinct bytes, so a mix of old and
+     * <p>The same failure over a footer that holds distinct bytes, so a mix of old and
      * new would show up as a mix rather than as a run of one value.
      *
      * @throws IOException if a source that should work reports a failure
@@ -95,7 +95,7 @@ public class LookaheadInputStreamReuseTest {
     }
 
     /**
-     * A re-initialization that succeeds still replaces the whole footer, so the
+     * <p>A re-initialization that succeeds still replaces the whole footer, so the
      * zeroing on the failure path is not the only thing keeping the buffer honest.
      *
      * @throws IOException if a source that should work reports a failure
@@ -122,7 +122,7 @@ public class LookaheadInputStreamReuseTest {
     }
 
     /**
-     * A source that is empty from the start fails the same way, without leaving the
+     * <p>A source that is empty from the start fails the same way, without leaving the
      * stream half-initialized.
      *
      * @throws IOException if a source that should work reports a failure

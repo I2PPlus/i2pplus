@@ -18,7 +18,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Tests the cached short hash forms used to name a router or a destination in
+ * <p>Tests the cached short hash forms used to name a router or a destination in
  * a log line: that they agree with the truncation they replace, that they are
  * cached, and that the data is write-once, so a cached form cannot go stale.
  *

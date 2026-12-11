@@ -74,7 +74,7 @@ import static com.sun.source.doctree.DocTree.Kind.SEE;
 import static com.sun.source.doctree.DocTree.Kind.SERIAL_FIELD;
 
 /**
- * A utility class.
+ * <p>A utility class.
  */
 public class CommentHelper {
     private final BaseConfiguration configuration;
@@ -83,7 +83,7 @@ public class CommentHelper {
     public final Element element;
 
     /**
-     * Creates a utility class to encapsulate the contextual information for a doc comment tree.
+     * <p>Creates a utility class to encapsulate the contextual information for a doc comment tree.
      *
      * @param configuration the configuration
      * @param element       the element for which this is a doc comment
@@ -248,7 +248,7 @@ public class CommentHelper {
     }
 
     /**
-     * {@return the normalized signature from a {@code ReferenceTree}}
+     * <p>{@return the normalized signature from a {@code ReferenceTree}}
      */
     public String getReferencedSignature(DocTree dtree) {
         return new ReferenceDocTreeVisitor<String>() {
@@ -534,7 +534,7 @@ public class CommentHelper {
     }
 
     /**
-     * For debugging purposes only. Do not rely on this for other things.
+     * <p>For debugging purposes only. Do not rely on this for other things.
      * @return a string representation.
      */
     @Override

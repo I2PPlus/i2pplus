@@ -7,20 +7,20 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Version helpers for the I2PSnark Bridge extension: reads the version from the
+ * <p>Version helpers for the I2PSnark Bridge extension: reads the version from the
  * manifest.json inside the bundled XPI, and compares dotted extension versions
  * numerically so the router can tell whether the installed extension is current.
  */
 public final class BridgeVersion {
 
-    /** The HTTP header the extension adds to router requests to self-report. */
+    /** <p>The HTTP header the extension adds to router requests to self-report. */
     public static final String HEADER = "X-I2PSnark-Bridge";
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private BridgeVersion() {}
 
     /**
-     * Reads the "version" field from the manifest.json inside a zipped XPI.
+     * <p>Reads the "version" field from the manifest.json inside a zipped XPI.
      *
      * @param xpi the open XPI stream; closed by this method. May be null.
      * @return the version string, or null if it cannot be determined
@@ -45,7 +45,7 @@ public final class BridgeVersion {
     }
 
     /**
-     * Extracts the "version" string from extension manifest JSON without a JSON
+     * <p>Extracts the "version" string from extension manifest JSON without a JSON
      * parser, by locating the version key and reading the quoted value after it.
      *
      * @param json the manifest content
@@ -64,7 +64,7 @@ public final class BridgeVersion {
     }
 
     /**
-     * Compares two dotted version strings numerically by segment; missing or
+     * <p>Compares two dotted version strings numerically by segment; missing or
      * non-numeric segments count as 0. "0.1.1" &gt; "0.1.0", "0.1.10" &gt;
      * "0.1.9", "1.0" &gt; "0.9.99".
      *
@@ -85,7 +85,7 @@ public final class BridgeVersion {
     }
 
     /**
-     * Whether an update to the bundled version is available for the installed one.
+     * <p>Whether an update to the bundled version is available for the installed one.
      *
      * @param installed the version reported by the extension, may be null
      * @param bundled the version bundled in this war, may be null
@@ -96,7 +96,7 @@ public final class BridgeVersion {
     }
 
     /**
-     * Splits a version string on dots, empty if it is null.
+     * <p>Splits a version string on dots, empty if it is null.
      *
      * @param v the version string
      * @return the parts between the dots
@@ -107,7 +107,7 @@ public final class BridgeVersion {
     }
 
     /**
-     * The leading digits of one part, 0 if there are none.
+     * <p>The leading digits of one part, 0 if there are none.
      *
      * @param parts the version parts
      * @param i which part to read

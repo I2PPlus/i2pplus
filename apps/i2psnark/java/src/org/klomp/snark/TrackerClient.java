@@ -47,7 +47,7 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
 import org.klomp.snark.dht.DHT;
 
 /**
- * Handles communication with BitTorrent trackers and DHT to discover new peers.
+ * <p>Handles communication with BitTorrent trackers and DHT to discover new peers.
  *
  * <p>This class manages tracker announcements and peer discovery by:
  *
@@ -70,32 +70,32 @@ import org.klomp.snark.dht.DHT;
  * @since 0.1.0
  */
 public class TrackerClient implements Runnable {
-    /** Logger for this torrent's tracker traffic. */
+    /** <p>Logger for this torrent's tracker traffic. */
     private final Log _log;
-    /** Event value when no event is being reported. */
+    /** <p>Event value when no event is being reported. */
     private static final String NO_EVENT = "";
-    /** Event sent when the torrent starts downloading. */
+    /** <p>Event sent when the torrent starts downloading. */
     private static final String STARTED_EVENT = "started";
-    /** Event sent when the download finishes. */
+    /** <p>Event sent when the download finishes. */
     private static final String COMPLETED_EVENT = "completed";
-    /** Event sent when the torrent stops. */
+    /** <p>Event sent when the torrent stops. */
     private static final String STOPPED_EVENT = "stopped";
-    /** Event sent when the torrent is paused. */
+    /** <p>Event sent when the torrent is paused. */
     private static final String PAUSED_EVENT = "paused";
-    /** Tracker error for an unregistered torrent, from ByteMonsoon. */
+    /** <p>Tracker error for an unregistered torrent, from ByteMonsoon. */
     private static final String NOT_REGISTERED = "torrent not registered"; // bytemonsoon
-    /** Tracker error for an unregistered torrent, from DifTracker. */
+    /** <p>Tracker error for an unregistered torrent, from DifTracker. */
     private static final String NOT_REGISTERED_2 = "torrent not found"; // diftracker
-    /** Tracker error for an unregistered torrent, from Vuze. */
+    /** <p>Tracker error for an unregistered torrent, from Vuze. */
     private static final String NOT_REGISTERED_3 = "torrent unauthorised"; // vuze
-    /** Error when the tracker returns an HTML page instead of data. */
+    /** <p>Error when the tracker returns an HTML page instead of data. */
     private static final String ERROR_GOT_HTML = "received html (invalid response)"; // fake return
 
-    /** BEP 48 scrape path segment. */
+    /** <p>BEP 48 scrape path segment. */
     private static final String SCRAPE = "scrape";
 
     /**
-     * Milliseconds an announce round may take before it is worth a line. A round
+     * <p>Milliseconds an announce round may take before it is worth a line. A round
      * that contacts a tracker over I2P normally finishes in tens of milliseconds,
      * and the per-tracker announce lines already report what it did, so only a
      * round that blocked long enough to be a problem is logged.
@@ -103,7 +103,7 @@ public class TrackerClient implements Runnable {
     private static final long SLOW_ROUND_MS = 30 * 1000L;
 
     /**
-     * Wall-clock budget one announce round spends starting tracker exchanges. An
+     * <p>Wall-clock budget one announce round spends starting tracker exchanges. An
      * announce is a blocking fetch that EepGet retries, and a BEP 15/48 scrape is a
      * second one behind it, so a tracker that is not answering costs minutes rather
      * than seconds: measured rounds ran 5 to 17 minutes on a tracker list of half a
@@ -120,30 +120,30 @@ public class TrackerClient implements Runnable {
     static final long ROUND_BUDGET_MS = 90 * 1000L;
 
     /**
-     * Minutes between tracker status checks. Package-visible so the cadence contract in
+     * <p>Minutes between tracker status checks. Package-visible so the cadence contract in
      * {@link #roundCadence(int)} can be pinned by test.
      */
     static final int SLEEP = 5; // 5 minutes.
-    /** Threads draining the unannounce queue. */
+    /** <p>Threads draining the unannounce queue. */
     private static final int UNANNOUNCE_THREADS = 32;
-    /** Unannounce requests held before they are dropped. */
+    /** <p>Unannounce requests held before they are dropped. */
     private static final int UNANNOUNCE_QUEUE = 16384;
-    /** An unannounce thread exits after 1 minute idle. */
+    /** <p>An unannounce thread exits after 1 minute idle. */
     private static final long UNANNOUNCE_KEEPALIVE = 60 * 1000;
-    /** One wave of unannounces, latency-bound, through an established tunnel. */
+    /** <p>One wave of unannounces, latency-bound, through an established tunnel. */
     private static final long UNANNOUNCE_WAVE = 3 * 1000;
-    /** When the queue is this many waves deep, only the primary tracker per torrent gets a slot. */
+    /** <p>When the queue is this many waves deep, only the primary tracker per torrent gets a slot. */
     private static final int UNANNOUNCE_PRIMARY_THRESHOLD = UNANNOUNCE_THREADS * 2;
     /**
-     * Dispatch window is scaled to the batch, clamped between these.
+     * <p>Dispatch window is scaled to the batch, clamped between these.
      * Package-visible so the bounds contract can be pinned by test.
      */
     static final long UNANNOUNCE_MIN_WAIT = UNANNOUNCE_WAVE;
-    /** An unannounce waits at most 10 seconds for a session. */
+    /** <p>An unannounce waits at most 10 seconds for a session. */
     static final long UNANNOUNCE_MAX_WAIT = 10 * 1000;
 
     /**
-     * Unannounces are sent from a shared, bounded pool instead of one thread
+     * <p>Unannounces are sent from a shared, bounded pool instead of one thread
      * per tracker, so stopping thousands of torrents cannot exhaust threads.
      * Threads exist only while unannounces are pending and die back after
      * UNANNOUNCE_KEEPALIVE of idle time; the pool is capped at
@@ -177,14 +177,14 @@ public class TrackerClient implements Runnable {
         _unannouncers.allowCoreThreadTimeOut(true);
     }
 
-    /** Core workers of the shared announce pool (announce rounds and DHT fetches). */
+    /** <p>Core workers of the shared announce pool (announce rounds and DHT fetches). */
     static final int ANNOUNCE_THREADS = 8;
-    /** Ceiling the announce pool grows to when the burst queue is full. */
+    /** <p>Ceiling the announce pool grows to when the burst queue is full. */
     static final int MAX_ANNOUNCE_THREADS = 32;
-    /** Burst queue in front of the announce pool before extra workers spawn. */
+    /** <p>Burst queue in front of the announce pool before extra workers spawn. */
     static final int ANNOUNCE_QUEUE = 32;
     /**
-     * Retry delay when a client's previous round still holds its slot, in
+     * <p>Retry delay when a client's previous round still holds its slot, in
      * milliseconds - the unit {@link #queueLoop(long)} and the shared timer use.
      * A seconds value here waits a thousand times too short, which turns the
      * retry into a loop against the timer.
@@ -192,7 +192,7 @@ public class TrackerClient implements Runnable {
     static final int ROUND_RETRY_MS = 30 * 1000;
 
     /**
-     * The shared announce pool. Each announce round and each DHT fetch runs
+     * <p>The shared announce pool. Each announce round and each DHT fetch runs
      * on this pool instead of a dedicated per-torrent thread: with one thread
      * per torrent per round the router carried hundreds of mostly-parked
      * threads (every thread is a GC root and pins its streaming connection),
@@ -210,11 +210,11 @@ public class TrackerClient implements Runnable {
                     TimeUnit.MILLISECONDS,
                     new ArrayBlockingQueue<Runnable>(ANNOUNCE_QUEUE),
                     new ThreadFactory() {
-                        /** Sequence number for the pool thread names. */
+                        /** <p>Sequence number for the pool thread names. */
                         private final AtomicInteger _n = new AtomicInteger();
 
                         /**
-                         * Make the pool worker: named for the console's thread
+                         * <p>Make the pool worker: named for the console's thread
                          * list, daemon so it never keeps the JVM up.
                          *
                          * @param r the task to run
@@ -232,7 +232,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Most DHT peer fetches started per minute across all torrents, when every torrent wants
+     * <p>Most DHT peer fetches started per minute across all torrents, when every torrent wants
      * one. A torrent asks no sooner than {@link #MIN_DHT_ANNOUNCE_INTERVAL} plus jitter after
      * its last fetch, about every 17 minutes, so 2000 torrents want roughly 110 fetches a
      * minute and the ceiling, not the cadence, is what bounds the load. Forty a minute gives a
@@ -246,7 +246,7 @@ public class TrackerClient implements Runnable {
     static final int DHT_FETCH_RATE_MAX = 40;
 
     /**
-     * Fewest fetches allowed to run at once, however little is wanted and however busy things
+     * <p>Fewest fetches allowed to run at once, however little is wanted and however busy things
      * are. A torrent that wants peers must be able to start its walk, and a DHT that is still
      * bootstrapping is served by one walk at a time but not by none.
      *
@@ -255,7 +255,7 @@ public class TrackerClient implements Runnable {
     static final int DHT_FETCH_MIN_SLOTS = 2;
 
     /**
-     * Most fetches allowed to run at once. This is the thread ceiling, and it is what protects
+     * <p>Most fetches allowed to run at once. This is the thread ceiling, and it is what protects
      * the router when the DHT is deaf: a fetch blocks in getPeersAndAnnounce for up to eight
      * minutes, so 32 running fetches is the most network-database work any number of torrents
      * can have in flight, and it holds the {@link #DHT_FETCH_RATE_MAX} start rate for any fetch
@@ -266,39 +266,39 @@ public class TrackerClient implements Runnable {
     static final int DHT_FETCH_MAX_SLOTS = 32;
 
     /**
-     * Clients with a DHT fetch queued or running - the demand the start rate is scaled by, so
+     * <p>Clients with a DHT fetch queued or running - the demand the start rate is scaled by, so
      * two torrents do not get forty slots a minute and 2000 do not get four.
      */
     private static final AtomicInteger _dhtFetchDemand = new AtomicInteger();
 
-    /** Fetches running right now, compared against the slots from {@link #dhtFetchSlots}. */
+    /** <p>Fetches running right now, compared against the slots from {@link #dhtFetchSlots}. */
     private static final AtomicInteger _dhtFetchRunning = new AtomicInteger();
 
     /**
-     * Exponentially weighted mean of how long a fetch takes, in millis, 0 until the first one
+     * <p>Exponentially weighted mean of how long a fetch takes, in millis, 0 until the first one
      * finishes. This is the wait time that turns the start rate into the number of slots.
      */
     private static final AtomicLong _dhtFetchAvgMs = new AtomicLong();
 
     /**
-     * Earliest time the next fetch may start, in millis - the token bucket that spreads the
+     * <p>Earliest time the next fetch may start, in millis - the token bucket that spreads the
      * start rate over the minute instead of letting a round of torrents fire together.
      */
     private static final AtomicLong _dhtFetchNext = new AtomicLong();
 
     /**
-     * Torrents waiting for a fetch slot, in the order they asked. One line for every torrent,
+     * <p>Torrents waiting for a fetch slot, in the order they asked. One line for every torrent,
      * and a passed-over fetch goes back at its end, so the torrents take turns and their peers
      * arrive in parallel rather than the same few torrents going first every round.
      */
     private static final ConcurrentLinkedQueue<TrackerClient> _dhtFetchQueue =
             new ConcurrentLinkedQueue<>();
 
-    /** Set while a drain task is handing out slots, so only one hands out at a time. */
+    /** <p>Set while a drain task is handing out slots, so only one hands out at a time. */
     private static final AtomicBoolean _dhtDraining = new AtomicBoolean();
 
     /**
-     * Pool the DHT fetches run on, deliberately not {@link #_announcers}. A fetch blocks for
+     * <p>Pool the DHT fetches run on, deliberately not {@link #_announcers}. A fetch blocks for
      * minutes, so on the announce pool it both holds a worker away from the torrent announces
      * that share it and gets skipped when that pool is full. A bounded cached pool: a fetch
      * with no idle worker gets a new thread until DHT_FETCH_MAX_SLOTS exist, and past that it
@@ -314,11 +314,11 @@ public class TrackerClient implements Runnable {
                     TimeUnit.MILLISECONDS,
                     new SynchronousQueue<Runnable>(),
                     new ThreadFactory() {
-                        /** Sequence number for the pool thread names. */
+                        /** <p>Sequence number for the pool thread names. */
                         private final AtomicInteger _n = new AtomicInteger();
 
                         /**
-                         * Make the pool worker: named for the console's thread
+                         * <p>Make the pool worker: named for the console's thread
                          * list, daemon so it never keeps the JVM up.
                          *
                          * @param r the task to run
@@ -336,11 +336,11 @@ public class TrackerClient implements Runnable {
         _dhtFetchers.allowCoreThreadTimeOut(true);
     }
 
-    /** Released when this client's last unannounce dispatch finishes; awaited by halt() callers. */
+    /** <p>Released when this client's last unannounce dispatch finishes; awaited by halt() callers. */
     private volatile CountDownLatch _unannounceLatch;
 
     /**
-     * How long a stop should keep its sessions open for unannounces to
+     * <p>How long a stop should keep its sessions open for unannounces to
      * dispatch: one wave per 32-tracker batch, so small swarms wait ~3s and
      * bigger swarms scale up to UNANNOUNCE_MAX_WAIT.
      *
@@ -352,33 +352,33 @@ public class TrackerClient implements Runnable {
         long window = ((pending / UNANNOUNCE_THREADS) + 1) * UNANNOUNCE_WAVE;
         return Math.max(UNANNOUNCE_MIN_WAIT, Math.min(UNANNOUNCE_MAX_WAIT, window));
     }
-    /** Tracker requests are spaced at least 2 seconds apart. */
+    /** <p>Tracker requests are spaced at least 2 seconds apart. */
     private static final int DELAY_MIN = 2000; // 2 secs.
-    /** Random delay added to the minimum, up to 6 seconds. */
+    /** <p>Random delay added to the minimum, up to 6 seconds. */
     private static final int DELAY_RAND = 6 * 1000;
-    /** Failed registrations before giving up on a tracker. */
+    /** <p>Failed registrations before giving up on a tracker. */
     private static final int MAX_REGISTER_FAILS = 15; // * INITIAL_SLEEP = 15m to register
     /**
-     * A failed registration is retried after 90 seconds. Package-visible, and it carries
+     * <p>A failed registration is retried after 90 seconds. Package-visible, and it carries
      * no jitter, so the cadence contract in {@link #roundCadence(int)} can be pinned by
      * test against this exact value.
      */
     static final int INITIAL_SLEEP = 90 * 1000;
 
     /**
-     * First-announce delay for a torrent with no metainfo, a magnet
+     * <p>First-announce delay for a torrent with no metainfo, a magnet
      * including every zzzot name lookup. Short enough that a lookup budget
      * is not spent asleep, long enough that a batch of magnets added at
      * once still does not announce in lockstep.
      */
     static final int MAGNET_INITIAL_SLEEP = 3 * 1000;
     /**
-     * Tracker requests slow down after this many consecutive failures. Package-visible so
+     * <p>Tracker requests slow down after this many consecutive failures. Package-visible so
      * the cadence contract in {@link #nextRoundDelay} can be pinned by test.
      */
     static final int MAX_CONSEC_FAILS = 10; // slow down after this
     /**
-     * Global cap on tracker HTTP requests in flight across ALL torrents, so
+     * <p>Global cap on tracker HTTP requests in flight across ALL torrents, so
      * simultaneous announce/scrape rounds cannot stampede a tracker, or our
      * own netdb lookup path, when many TrackerClient threads wake together.
      * Requests beyond the cap queue on the permit; the fetch timeout clock
@@ -390,7 +390,7 @@ public class TrackerClient implements Runnable {
     private static final Semaphore ANNOUNCE_PERMITS = new Semaphore(10);
 
     /**
-     * Per-tracker throttle: max requests per tracker host per window.
+     * <p>Per-tracker throttle: max requests per tracker host per window.
      * Shared across all torrents to cap load on popular trackers, e.g.
      * postman and torrfreedom, even when many torrents use the same tracker.
      * Package-visible so the cap can be pinned by test.
@@ -399,12 +399,12 @@ public class TrackerClient implements Runnable {
      */
     static final int MAX_PER_TRACKER_PER_MINUTE = 20;
     /**
-     * Requests to one tracker host are spaced across this window. Package-visible
+     * <p>Requests to one tracker host are spaced across this window. Package-visible
      * so the window rule can be pinned by test.
      */
     static final long TRACKER_THROTTLE_WINDOW_MS = 60_000L;
     /**
-     * How long one announce waits for the per-host throttle before the tracker
+     * <p>How long one announce waits for the per-host throttle before the tracker
      * is skipped for this round. At the 20/min cap a slot frees every three
      * seconds, so this covers a queue one or two deep while bounding what a
      * pool worker can be parked for to a fraction of the window.
@@ -412,13 +412,13 @@ public class TrackerClient implements Runnable {
      * @since 0.9.72+
      */
     static final long TRACKER_THROTTLE_WAIT_MS = 5 * 1000L;
-    /** Recent request times per tracker, for spacing requests. */
+    /** <p>Recent request times per tracker, for spacing requests. */
     private static final Map<String, java.util.Deque<Long>> _trackerRequestTimes = new java.util.concurrent.ConcurrentHashMap<>();
-    /** When the stale entries of _trackerRequestTimes were last pruned. */
+    /** <p>When the stale entries of _trackerRequestTimes were last pruned. */
     private static volatile long _lastThrottlePrune;
 
     /**
-     * Remove per-host queues that have been idle for more than a throttle
+     * <p>Remove per-host queues that have been idle for more than a throttle
      * window, so the static map does not keep an entry for every tracker
      * host ever contacted.
      *
@@ -437,7 +437,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Drop the request times that have aged out of the throttle window and
+     * <p>Drop the request times that have aged out of the throttle window and
      * report whether the host has room for one more request. Package-visible
      * and takes the queue so the window rule can be pinned by test.
      *
@@ -454,7 +454,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The instant an announce stops waiting for the per-host throttle. Pure so
+     * <p>The instant an announce stops waiting for the per-host throttle. Pure so
      * the bound can be pinned by test - it is what keeps a pool worker from
      * being parked for the whole throttle window.
      *
@@ -467,7 +467,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Take a slot under the 20/min per-host throttle, waiting at most
+     * <p>Take a slot under the 20/min per-host throttle, waiting at most
      * {@link #TRACKER_THROTTLE_WAIT_MS} for one to free up.
      * Must be called before acquiring ANNOUNCE_PERMITS so queued threads
      * don't hold global permits while waiting for per-tracker quota.
@@ -517,12 +517,12 @@ public class TrackerClient implements Runnable {
         }
     }
     /**
-     * Sleep after lots of fails — shortened from 10m so post-recovery
+     * <p>Sleep after lots of fails — shortened from 10m so post-recovery
      * tracker retries fire within ~2m instead of waiting a full cycle.
      */
     private static final int LONG_SLEEP = 2 * 60 * 1000;
     /**
-     * Max random spread added to the LONG_SLEEP failure floor so torrents
+     * <p>Max random spread added to the LONG_SLEEP failure floor so torrents
      * that failed together don't re-announce in lockstep.
      *
      * @since 0.9.72+
@@ -530,7 +530,7 @@ public class TrackerClient implements Runnable {
     private static final int LONG_SLEEP_JITTER = 30 * 1000;
 
     /**
-     * Failure backoff for a tracker that just hit MAX_CONSEC_FAILS: floor the
+     * <p>Failure backoff for a tracker that just hit MAX_CONSEC_FAILS: floor the
      * announce interval at LONG_SLEEP and add up to LONG_SLEEP_JITTER of
      * randomness so many torrents failing together don't re-announce in
      * lockstep every 2 minutes.  Intervals already at or above the floor and
@@ -548,95 +548,96 @@ public class TrackerClient implements Runnable {
         long jitter = Math.min(Math.max(randomJitter, 0), LONG_SLEEP_JITTER);
         return LONG_SLEEP + jitter;
     }
-    /** Shortest interval between HTTP tracker announces, in milliseconds. */
+    /** <p>Shortest interval between HTTP tracker announces, in milliseconds. */
     private static final long MIN_TRACKER_ANNOUNCE_INTERVAL = 10 * (long) 60 * 1000;
 
-    /** Shortest interval between DHT tracker announces, in milliseconds. */
+    /** <p>Shortest interval between DHT tracker announces, in milliseconds. */
     private static final long MIN_DHT_ANNOUNCE_INTERVAL = 15 * (long) 60 * 1000;
 
     /**
-     * Random jitter added to {@link #MIN_DHT_ANNOUNCE_INTERVAL} so DHT
+     * <p>Random jitter added to {@link #MIN_DHT_ANNOUNCE_INTERVAL} so DHT
      * announces from many torrents do not fire in lockstep; the effective
      * threshold is 15m..19m.
      */
     private static final int DHT_ANNOUNCE_JITTER = 4 * 60 * 1000;
 
     /**
-     * Periodic scrape interval: refresh the swarm size (seeds + leeches) between
+     * <p>Periodic scrape interval: refresh the swarm size (seeds + leeches) between
      * announces (BEP 15/48). The announce loop wakes every 5m, so this fires on
      * every other wake per active torrent.
      */
     private static final long SCRAPE_INTERVAL = 10 * (long) 60 * 1000;
 
-    /** After a scrape with a non-zero swarm size, defer the next scrape this long. */
+    /** <p>After a scrape with a non-zero swarm size, defer the next scrape this long. */
     private static final long SCRAPE_GOOD_DEFER = 20 * (long) 60 * 1000;
 
     /**
-     * Random jitter added to each scheduled scrape so scrapes from many
+     * <p>Random jitter added to each scheduled scrape so scrapes from many
      * torrents to a shared tracker spread out instead of firing in lockstep.
      */
     private static final int SCRAPE_JITTER = 5 * 60 * 1000;
 
-    /** No guidance in BEP 5; standard practice is K (=8). */
+    /** <p>No guidance in BEP 5; standard practice is K (=8). */
     private static final int DHT_ANNOUNCE_PEERS = 8;
 
-    /** How long one DHT get_peers round may take. */
+    /** <p>How long one DHT get_peers round may take. */
     private static final long DHT_LOOKUP_WAIT = 5 * (long) 60 * 1000;
 
-    /** How long the announces that follow a successful get_peers may take in total. */
+    /** <p>How long the announces that follow a successful get_peers may take in total. */
     private static final long DHT_ANNOUNCE_WAIT = 3 * (long) 60 * 1000;
 
     /**
-     * A DHT with fewer than this many known nodes is still bootstrapping and
+     * <p>A DHT with fewer than this many known nodes is still bootstrapping and
      * unreliable, so a seeding trackerless torrent falls back to its backup
      * trackers to find peers.
      */
     private static final int DHT_BOOTSTRAP_NODES = 16;
 
     /**
-     * Default BitTorrent tracker port.
+     * <p>Default BitTorrent tracker port.
      */
     public static final int PORT = 6881;
-    /** UDP tracker port used when none is given. */
+    /** <p>UDP tracker port used when none is given. */
     static final int DEFAULT_UDP_TRACKER_PORT = 6969;
-    /** Trackers used per torrent at most. */
+    /** <p>Trackers used per torrent at most. */
     private static final int MAX_TRACKERS = 32;
-    /** Util providing the session and proxy settings. */
+    /** <p>Util providing the session and proxy settings. */
     private final I2PSnarkUtil _util;
     /**
-     * The torrent's metadata, reassigned by reinitialize() and by gotMetaInfo()
+     * <p>The torrent's metadata, reassigned by reinitialize() and by gotMetaInfo()
      * when a magnet resolves it. Volatile: written on a peer thread, read on the
      * announce thread and on the DHT fetch pool.
      */
     private volatile MetaInfo meta;
-    /** Hex info hash identifying the torrent. */
+    /** <p>Hex info hash identifying the torrent. */
     private final String infoHash;
     /**
+     * <p>
      * First eight hex characters of the info hash, the same form every other snark log uses. The full hash
      * names the torrent, so it stays out of the log file.
      *
      * @since 0.9.72+
      */
     private final String shortInfoHash;
-    /** Random peer id sent to the trackers. */
+    /** <p>Random peer id sent to the trackers. */
     private final String peerID;
-    /** Extra tracker from the user's config, may be null. */
+    /** <p>Extra tracker from the user's config, may be null. */
     private final String additionalTrackerURL;
-    /** Coordinator sharing peers with other torrents. */
+    /** <p>Coordinator sharing peers with other torrents. */
     private final PeerCoordinator coordinator;
-    /** The snark downloading this torrent. */
+    /** <p>The snark downloading this torrent. */
     private final Snark snark;
-    /** Listen port advertised to the trackers. */
+    /** <p>Listen port advertised to the trackers. */
     private final int port;
 
-    /** Set to stop the tracker loop. */
+    /** <p>Set to stop the tracker loop. */
     private volatile boolean stop = true;
-    /** Set once the started event has been sent. */
+    /** <p>Set once the started event has been sent. */
     private volatile boolean started;
-    /** Set once the trackers are registered. */
+    /** <p>Set once the trackers are registered. */
     private volatile boolean _initialized;
     /**
-     * Announce rounds actually dispatched so far, the run the failure backoff
+     * <p>Announce rounds actually dispatched so far, the run the failure backoff
      * counts against {@link #MAX_CONSEC_FAILS}. Atomic because three threads
      * touch it: the bump happens on the shared SimpleTimer2 thread when a round
      * is handed to the announce pool, while the two resets run on a
@@ -647,26 +648,26 @@ public class TrackerClient implements Runnable {
      * cadence - or swallow a failure and park one for an hour.
      */
     private final AtomicInteger _runCount = new AtomicInteger();
-    /** The running tracker thread, kept for interrupts. */
+    /** <p>The running tracker thread, kept for interrupts. */
     private volatile Thread _thread;
-    /** True from the moment a round is queued until it finishes; keeps at
+    /** <p>True from the moment a round is queued until it finishes; keeps at
      *  most one announce round per client queued on the shared pool. */
     private final AtomicBoolean _roundQueued = new AtomicBoolean();
-    /** The running DHT fetch thread, kept for interrupts. */
+    /** <p>The running DHT fetch thread, kept for interrupts. */
     private volatile Thread _dhtThread;
-    /** True from the moment a DHT fetch is queued until it finishes; keeps at
+    /** <p>True from the moment a DHT fetch is queued until it finishes; keeps at
      *  most one fetch per client in the shared line. */
     private final AtomicBoolean _dhtQueued = new AtomicBoolean();
-    /** The DHT this client is waiting on in {@link #_dhtFetchQueue}, null once it is served. */
+    /** <p>The DHT this client is waiting on in {@link #_dhtFetchQueue}, null once it is served. */
     private volatile DHT _pendingDHT;
-    /** Peers seen in the last DHT fetch, updated by that thread. */
+    /** <p>Peers seen in the last DHT fetch, updated by that thread. */
     private volatile int _dhtPeersSeen;
-    /** The queued timer event, kept for cancellation. */
+    /** <p>The queued timer event, kept for cancellation. */
     private volatile SimpleTimer2.TimedEvent _event;
-    /** Set while the loop body is running. */
+    /** <p>Set while the loop body is running. */
     private volatile boolean runStarted;
     /**
-     * Consecutive failed announce rounds for this client.
+     * <p>Consecutive failed announce rounds for this client.
      * <p>One writer at a time: {@code loop()} and the tracker walk it calls are
      * the only sites that increment it, and they run on the announce round's own
      * thread, while {@code start()} zeroes it only on the {@code stop} path, when
@@ -675,28 +676,28 @@ public class TrackerClient implements Runnable {
      */
     private volatile int consecutiveFails;
     /**
-     * The cadence the last requeue line named - retry, steady or seeding. Null until the
+     * <p>The cadence the last requeue line named - retry, steady or seeding. Null until the
      * first round is requeued; the line is printed only when the cadence moves, because
      * the wait itself is jittered and every round would otherwise print one.
      */
     private volatile String _lastRoundCadence;
-    /** Whether the last response carried fresh metadata. */
+    /** <p>Whether the last response carried fresh metadata. */
     private volatile boolean lastHadMeta;
-    /** Whether the torrent is complete, not necessarily seeding, as files may be skipped. */
+    /** <p>Whether the torrent is complete, not necessarily seeding, as files may be skipped. */
     private boolean completed;
-    /** Set to unannounce from the trackers early. */
+    /** <p>Set to unannounce from the trackers early. */
     private volatile boolean _fastUnannounce;
-    /** When the last DHT announce ran, written by the fetch thread. */
+    /** <p>When the last DHT announce ran, written by the fetch thread. */
     private volatile long lastDHTAnnounce;
-    /** The active trackers for this torrent. */
+    /** <p>The active trackers for this torrent. */
     private final List<TCTracker> trackers;
-    /** Backup trackers used when the others fail. */
+    /** <p>Backup trackers used when the others fail. */
     private final List<TCTracker> backupTrackers;
-    /** When this client was started. */
+    /** <p>When this client was started. */
     private long _startedOn;
 
     /**
-     * Call start() to start it.
+     * <p>Call start() to start it.
      *
      * @param util the I2PSnarkUtil instance shared with the rest of the client
      * @param meta null if in magnet mode
@@ -730,7 +731,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Counts one announce round that was actually handed to the pool, and returns
+     * <p>Counts one announce round that was actually handed to the pool, and returns
      * the run length including this one. Atomic because the bump runs on the
      * SimpleTimer2 thread while the resets run on announce and DHT pool workers.
      *
@@ -744,7 +745,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * How many rounds have been dispatched since the last success, without
+     * <p>How many rounds have been dispatched since the last success, without
      * changing the count.
      *
      * @return the current run length
@@ -755,7 +756,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Start this tracker client, scheduling the first announce round on the
+     * <p>Start this tracker client, scheduling the first announce round on the
      * shared timer and pool.
      */
     public synchronized void start() {
@@ -782,7 +783,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Check if this tracker client has been halted.
+     * <p>Check if this tracker client has been halted.
      *
      * @return true if halted
      */
@@ -791,7 +792,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Check if this tracker client has been started.
+     * <p>Check if this tracker client has been started.
      *
      * @return true if started
      */
@@ -800,7 +801,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Interrupts this Thread to stop it.
+     * <p>Interrupts this Thread to stop it.
      *
      * @param fast if true, limit the life of the unannounce threads
      */
@@ -851,7 +852,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Wait, capped at ms, for the unannounces submitted by the last halt() to
+     * <p>Wait, capped at ms, for the unannounces submitted by the last halt() to
      * complete. Returns immediately when nothing was submitted or they are done.
      *
      * @param ms the longest to wait, in milliseconds, for the last halt()'s
@@ -870,7 +871,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Queues the next announce round on the shared timer.
+     * <p>Queues the next announce round on the shared timer.
      *
      * @param delayMs how long the timer holds the round, in milliseconds - the
      *                unit {@link SimpleTimer2.TimedEvent} takes, so a value in
@@ -880,10 +881,10 @@ public class TrackerClient implements Runnable {
         _event = new Runner(delayMs);
     }
 
-    /** Queues the next announce on the shared timer. */
+    /** <p>Queues the next announce on the shared timer. */
     private class Runner extends SimpleTimer2.TimedEvent {
         /**
-         * Schedules a run after the delay.
+         * <p>Schedules a run after the delay.
          *
          * @param delayMs the milliseconds to wait
          */
@@ -933,7 +934,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Checks that the session is usable for a request.
+     * <p>Checks that the session is usable for a request.
      *
      * @return true if the session is connected
      */
@@ -950,7 +951,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Run the tracker client thread.
+     * <p>Run the tracker client thread.
      */
     @Override
     public void run() {
@@ -993,7 +994,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Rebuild the tracker lists after the torrent has been edited. Only a
+     * <p>Rebuild the tracker lists after the torrent has been edited. Only a
      * stopped client re-runs setup(), so a running torrent keeps the lists it
      * built when it started.
      *
@@ -1010,7 +1011,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Hand this client the metadata a magnet link resolved. setup() runs once,
+     * <p>Hand this client the metadata a magnet link resolved. setup() runs once,
      * and a torrent added by magnet reaches it with no metadata at all, so
      * without this the private flag stays unknown for the life of the torrent:
      * reinitialize() will not re-run setup() on a running client. An unknown
@@ -1043,7 +1044,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Take this torrent's DHT fetch out of the line shared by every torrent. A
+     * <p>Take this torrent's DHT fetch out of the line shared by every torrent. A
      * fetch that is already running is left alone - it re-checks the private
      * flag before it starts the lookup, and halt() interrupts it - so its queue
      * entry, its queued flag and its demand stay owned by the fetch thread that
@@ -1070,7 +1071,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether this torrent's metadata forbids public peer discovery. BEP 3 keeps
+     * <p>Whether this torrent's metadata forbids public peer discovery. BEP 3 keeps
      * a private torrent out of the DHT and BEP 11 out of PEX, and BEP 12 keeps
      * its announce list to the trackers the torrent itself names. A magnet
      * torrent with no metadata yet is not private - that is what lets it look
@@ -1085,7 +1086,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether the metadata this client holds right now forbids public peer
+     * <p>Whether the metadata this client holds right now forbids public peer
      * discovery - see {@link #isPrivateTorrent(MetaInfo)}.
      *
      * @return true if the torrent is private
@@ -1096,7 +1097,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Snapshot the primary tracker list under the instance lock.
+     * <p>Snapshot the primary tracker list under the instance lock.
      * {@link #reinitialize()} clears and refills it, so a round still
      * running from before a halt must iterate a stable copy, not the live
      * ArrayList.
@@ -1109,7 +1110,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Snapshot the backup tracker list under the instance lock, see
+     * <p>Snapshot the backup tracker list under the instance lock, see
      * {@link #primaryTrackers()}.
      *
      * @return the backup trackers as of this moment, never null
@@ -1120,7 +1121,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Do this one time only (not every time it is started). Unless torrent was edited.
+     * <p>Do this one time only (not every time it is started). Unless torrent was edited.
      *
      * @since 0.9.1
      */
@@ -1246,7 +1247,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The announce URL to use for the primary tracker's host. Over BEP 15 when
+     * <p>The announce URL to use for the primary tracker's host. Over BEP 15 when
      * the torrent lists that host over udp, using the URL and port the torrent
      * gives; over BEP 15 at the conventional port when a probe has learned that
      * the host answers it there; the declared URL otherwise. A primary that is
@@ -1284,7 +1285,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Ask the trackers of this announce set that we reach over http whether
+     * <p>Ask the trackers of this announce set that we reach over http whether
      * they answer BEP 15 on the conventional port, so a later start can
      * announce to them over udp. Best effort: the cache drops the request when
      * probing is off, the host is not an I2P name, a verdict is already known,
@@ -1305,7 +1306,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The hosts of this torrent's announce set that we announce to over BEP 15
+     * <p>The hosts of this torrent's announce set that we announce to over BEP 15
      * (udp) rather than over http, so a page can say which transport a tracker
      * pill is using.
      *
@@ -1325,7 +1326,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether the announce URL already exists in the list. A duplicate host says
+     * <p>Whether the announce URL already exists in the list. A duplicate host says
      * nothing an operator can act on, so it is counted by {@link #setup()}'s
      * summary rather than logged here.
      *
@@ -1356,6 +1357,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
+     * <p>
      * Announce to all the trackers, get peers from PEX and DHT, then queue up a SimpleTimer2 event.
      * This will take several seconds to several minutes.
      *
@@ -1494,7 +1496,7 @@ public class TrackerClient implements Runnable {
 
 
     /**
-     * Lower-cases a tracker problem message for prefix matching.
+     * <p>Lower-cases a tracker problem message for prefix matching.
      *
      * <p>Never null: several {@link IOException} subtypes return a null
      * {@code getMessage()}, and the announce loop calls this on the result directly.
@@ -1510,7 +1512,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The tracker host for a log line: {@link I2PSnarkUtil#trackerB32ToHostname}
+     * <p>The tracker host for a log line: {@link I2PSnarkUtil#trackerB32ToHostname}
      * with the scheme and the announce path cut. The path is the same on every
      * HTTP announce, and the thread name already says this is an announce, so it
      * is boilerplate; a UDP endpoint keeps its port, which is the part that
@@ -1531,7 +1533,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The tracker host exactly as its announce URL spells it - no name table, no
+     * <p>The tracker host exactly as its announce URL spells it - no name table, no
      * shortening. A failure message written by the UDP client carries this form,
      * so it is what has to be matched when the reason is trimmed; the log line
      * itself shows the translated name from {@link #trackerHost(String)}.
@@ -1550,7 +1552,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The failure reason for a tracker line, with the tracker's own name cut
+     * <p>The failure reason for a tracker line, with the tracker's own name cut
      * from the end. Both the HTTP and the UDP client end their messages with the
      * host they failed on - "No response from sigmatracker.i2p" - and the line
      * has already named that host, so printing it twice reads as two trackers.
@@ -1593,7 +1595,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether a tracker problem means this tracker will never accept the torrent,
+     * <p>Whether a tracker problem means this tracker will never accept the torrent,
      * as opposed to a transient failure worth retrying.
      *
      * @param trackerProblem message already passed through
@@ -1609,7 +1611,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Delay before a torrent's first announce.
+     * <p>Delay before a torrent's first announce.
      *
      * <p>Pure decision, separated so the magnet case can be pinned by test: the spread
      * exists to protect the trackers from a thundering herd, and that concern does not
@@ -1626,7 +1628,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Should the fallback trackers be tried after a round that produced no peers?
+     * <p>Should the fallback trackers be tried after a round that produced no peers?
      *
      * <p>{@link #needBackupTrackers} deliberately refuses to consult backups while a
      * primary tracker is configured, which is right for a download that is already
@@ -1646,7 +1648,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether this torrent's peer round should contact HTTP trackers at all.
+     * <p>Whether this torrent's peer round should contact HTTP trackers at all.
      * A transient zzzot metadata lookup resolves only the torrent name and size,
      * via BEP 9 metadata exchange with DHT-discovered peers; announcing it would
      * leak interest in the hash to every open tracker, consume a shared announce
@@ -1664,7 +1666,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether a DHT round announces us into the swarm it just looked up. A transient zzzot
+     * <p>Whether a DHT round announces us into the swarm it just looked up. A transient zzzot
      * metadata lookup holds no data for the torrent and is deleted minutes after it
      * resolves, so the announce half of the round is one announce_peer query per node -
      * refused by any node that never handed us a token for it - spent on a torrent no peer
@@ -1679,7 +1681,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether a round (announce or DHT fetch) may be submitted to the shared
+     * <p>Whether a round (announce or DHT fetch) may be submitted to the shared
      * pool now. The caller claims the client's single slot with compareAndSet;
      * a claimed slot that is not submitted (client halted) must be released by
      * the caller, and an unclaimed slot means the previous round is still
@@ -1695,7 +1697,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether the shared announce pool can take one more task without
+     * <p>Whether the shared announce pool can take one more task without
      * rejecting it: it grows to MAX_ANNOUNCE_THREADS while the burst queue
      * is full, then accepts only into queue space. Checking first keeps a
      * saturated pool (a 1000-torrent batch start) from driving control flow
@@ -1713,7 +1715,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether the configured backup trackers should be consulted for a
+     * <p>Whether the configured backup trackers should be consulted for a
      * trackerless torrent on this announce cycle.
      *
      * <p>Backup trackers are only populated when the torrent has no announce
@@ -1748,7 +1750,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The instant one announce round stops starting new tracker exchanges. Pure so the
+     * <p>The instant one announce round stops starting new tracker exchanges. Pure so the
      * budget can be pinned by test.
      *
      * @param roundStart the time the round began, in millis
@@ -1760,7 +1762,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether this tracker is due for an announce on this round. A tracker is due once
+     * <p>Whether this tracker is due for an announce on this round. A tracker is due once
      * its own interval has passed since its last reply, unless the torrent is complete
      * or still needs outbound peers or the tracker has never been registered; and an
      * announce that just completed the download or just brought the metadata is always
@@ -1791,7 +1793,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Fetch peers from a list of trackers.
+     * <p>Fetch peers from a list of trackers.
      *
      * @param trckrs the list of trackers to query
      * @param roundDeadline the instant this round stops starting new tracker exchanges,
@@ -2043,7 +2045,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Update the torrent-level tracker problem state. Problems are only reported
+     * <p>Update the torrent-level tracker problem state. Problems are only reported
      * when announces to every active tracker have failed; a single working
      * tracker clears the error state.
      */
@@ -2070,7 +2072,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Handle a successful scrape response: refresh the swarm composition and
+     * <p>Handle a successful scrape response: refresh the swarm composition and
      * clear the tracker's error indicator — the response proves the tracker
      * is reachable, so a "No response from..." announce failure no longer
      * applies.
@@ -2093,7 +2095,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Schedule the next scrape for a tracker: the standard interval, or the
+     * <p>Schedule the next scrape for a tracker: the standard interval, or the
      * longer deferral after a good response, plus random jitter so scrapes
      * from many torrents to a shared tracker do not fire in lockstep.
      *
@@ -2107,7 +2109,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Fetch peers from Peer Exchange (PEX).
+     * <p>Fetch peers from Peer Exchange (PEX).
      *
      * @return max peers seen
      */
@@ -2136,7 +2138,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Start a DHT peer fetch in a separate thread, if one is not already running.
+     * <p>Start a DHT peer fetch in a separate thread, if one is not already running.
      * The lookup and announce can take minutes, so it must not block the announce loop.
      *
      * @since 0.9.71+
@@ -2172,7 +2174,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Hand the free fetch slots to the torrents at the head of the line, if no drain is already
+     * <p>Hand the free fetch slots to the torrents at the head of the line, if no drain is already
      * doing it. Called when a torrent asks and again when a fetch finishes and frees a slot, so
      * a slot is never idle while a torrent waits.
      *
@@ -2192,7 +2194,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * How many fetches to start per minute: what the torrents actually want, up to
+     * <p>How many fetches to start per minute: what the torrents actually want, up to
      * {@link #DHT_FETCH_RATE_MAX}, and one at a time while the DHT is still bootstrapping,
      * because more walks over the same handful of nodes find nothing new. Package private so
      * the scaling can be pinned by test.
@@ -2213,7 +2215,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * How many fetches may run at once to hold that start rate - Little's Law, the rate times
+     * <p>How many fetches may run at once to hold that start rate - Little's Law, the rate times
      * how long one fetch takes. A healthy DHT answers a get_peers round in seconds, so a few
      * slots hold forty starts a minute; a deaf one takes minutes, and then the slots, not the
      * rate, are what limits the load, which is exactly what keeps the router's network database
@@ -2237,7 +2239,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The gap between fetch starts, jittered by up to half again either way, so a round of
+     * <p>The gap between fetch starts, jittered by up to half again either way, so a round of
      * torrents does not line up on the same second and the floodfills its walks reach see a
      * trickle rather than a burst.
      *
@@ -2253,7 +2255,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Fold one fetch duration into the running average: a quarter of the weight on the newest
+     * <p>Fold one fetch duration into the running average: a quarter of the weight on the newest
      * sample, so the slots follow the DHT's current health within a few rounds instead of
      * remembering one bad hour for the life of the router.
      *
@@ -2273,7 +2275,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Gives the free fetch slots to the torrents at the head of {@link #_dhtFetchQueue}, one
+     * <p>Gives the free fetch slots to the torrents at the head of {@link #_dhtFetchQueue}, one
      * task each, so the fetches that do run are in parallel. It stops when the slots are full;
      * the fetch that finishes re-runs it, so a freed slot goes to the next torrent at once.
      *
@@ -2288,7 +2290,7 @@ public class TrackerClient implements Runnable {
     private static class DHTDrain implements Runnable {
 
         /**
-         * A drain pass over the fetch queue, queued by the client that wants a slot.
+         * <p>A drain pass over the fetch queue, queued by the client that wants a slot.
          */
         DHTDrain() {
         }
@@ -2342,20 +2344,20 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * DHT peer lookup and announce, run off the announce loop thread so a slow or
+     * <p>DHT peer lookup and announce, run off the announce loop thread so a slow or
      * unreachable DHT cannot delay HTTP tracker announces or PEX.
      *
      * @since 0.9.71+
      */
     private class DHTFetcher implements Runnable {
-        /** The DHT to fetch peers from. */
+        /** <p>The DHT to fetch peers from. */
         private final DHT dht;
 
-        /** The fetches-per-minute rate the drain scaled from the demand when it handed this fetch its slot. */
+        /** <p>The fetches-per-minute rate the drain scaled from the demand when it handed this fetch its slot. */
         private final int rate;
 
         /**
-         * Stores the DHT to fetch from and the start rate in force for this fetch.
+         * <p>Stores the DHT to fetch from and the start rate in force for this fetch.
          *
          * @param dht the DHT to query
          * @param rate fetches per minute, from {@link #dhtFetchRate}
@@ -2422,7 +2424,7 @@ public class TrackerClient implements Runnable {
         }
 
         /**
-         * Take one of the running-fetch slots, then the next start token. The slots bound how
+         * <p>Take one of the running-fetch slots, then the next start token. The slots bound how
          * much DHT work the router's network database is asked about at once; the token is what
          * spreads the starts over the minute, so the walks do not reach the same floodfills in
          * one burst. Waits for the token, never longer than one spacing.
@@ -2464,7 +2466,7 @@ public class TrackerClient implements Runnable {
         }
 
         /**
-         * The DHT query and peer add, run while the client's pool slot and
+         * <p>The DHT query and peer add, run while the client's pool slot and
          * _dhtThread reference are held.
          */
         private void fetchAndAddPeers() {
@@ -2537,7 +2539,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Valid web peers from the metainfo.
+     * <p>Valid web peers from the metainfo.
      *
      * @return valid web peers from metainfo
      * @since 0.9.49
@@ -2588,7 +2590,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The delay each dial of a paced batch waits, in ms. The first dial is immediate
+     * <p>The delay each dial of a paced batch waits, in ms. The first dial is immediate
      * and each later one waits a random 2-8 s more, the same spread the old in-loop
      * sleep produced.
      *
@@ -2610,7 +2612,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * How long to wait before the next announce round, split out of the loop so the
+     * <p>How long to wait before the next announce round, split out of the loop so the
      * cadence can be pinned by test. This is the wake-up interval of the whole loop,
      * not a per-tracker interval - on each wake only the trackers whose own interval
      * has passed are contacted.
@@ -2642,7 +2644,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Which cadence produced a round delay, in words. The delay itself is jittered, so
+     * <p>Which cadence produced a round delay, in words. The delay itself is jittered, so
      * two rounds of the same cadence rarely print the same number - the cadence is the
      * part that only changes when something worth reporting has happened. The three
      * ranges do not overlap: the retry cadence carries no jitter, the steady one tops
@@ -2660,7 +2662,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * How many of the candidates to dial at all. A tracker reply can name hundreds of
+     * <p>How many of the candidates to dial at all. A tracker reply can name hundreds of
      * peers; dialing them all would start hundreds of threads that each find the
      * torrent full.
      *
@@ -2674,7 +2676,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * How many peers one discovery round asks a tracker or the DHT for. A torrent that
+     * <p>How many peers one discovery round asks a tracker or the DHT for. A torrent that
      * cannot use another peer asks for a single spare, and the DHT fetch reads that one
      * back as "non-seeds only", so the small value has to stay small rather than
      * becoming the torrent's cap. When peers are wanted the cap is the torrent's own,
@@ -2692,7 +2694,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Try to connect to the given peers, spreading the connection attempts over time.
+     * <p>Try to connect to the given peers, spreading the connection attempts over time.
      * The peers are shuffled first so no single peer is always first; the passed
      * collection is not modified.
      *
@@ -2724,7 +2726,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Creates a thread for each tracker in parallel if tunnel is still open.
+     * <p>Creates a thread for each tracker in parallel if tunnel is still open.
      *
      * @since 0.9.1
      */
@@ -2766,18 +2768,18 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Send "stopped" to a single tracker.
+     * <p>Send "stopped" to a single tracker.
      *
      * @since 0.9.1
      */
     private class Unannouncer implements Runnable {
-        /** The tracker being unannounced. */
+        /** <p>The tracker being unannounced. */
         private final TCTracker tr;
-        /** Counted down when the unannounce finishes. */
+        /** <p>Counted down when the unannounce finishes. */
         private final CountDownLatch latch;
 
         /**
-         * Prepares to unannounce from one tracker.
+         * <p>Prepares to unannounce from one tracker.
          *
          * @param tr the tracker to unannounce from
          * @param latch counted down when done
@@ -2819,7 +2821,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Announce - blocking, dispatches to HTTP or UDP by tracker type.
+     * <p>Announce - blocking, dispatches to HTTP or UDP by tracker type.
      *
      * <p>Note: IOException message text gets displayed in the UI
      *
@@ -2843,7 +2845,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Scrape for swarm composition from a tracker, BEP 15 (UDP) or BEP 48 (HTTP).
+     * <p>Scrape for swarm composition from a tracker, BEP 15 (UDP) or BEP 48 (HTTP).
      *
      * @param tr the tracker record, whose isUDP flag selects the BEP 15 or BEP 48 path
      * @return the scrape result, or null on failure
@@ -2876,7 +2878,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Scrape for swarm composition from an HTTP tracker, BEP 48: the last path segment of the
+     * <p>Scrape for swarm composition from an HTTP tracker, BEP 48: the last path segment of the
      * announce URL is replaced with "scrape" and any query string is dropped.
      *
      * @param tr the tracker record, supplying the announce URL and the host name
@@ -2963,7 +2965,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Build the BEP 48 scrape URL from the announce URL: drop any query string and replace the
+     * <p>Build the BEP 48 scrape URL from the announce URL: drop any query string and replace the
      * last path segment with "scrape". A trailing slash is stripped first, so the last non-empty
      * segment is replaced.
      *
@@ -2988,7 +2990,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether the key was already in the dictionary.
+     * <p>Whether the key was already in the dictionary.
      *
      * @param key a bencoded dictionary key
      * @param ih the torrent's info hash
@@ -3008,7 +3010,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * HTTP - blocking.
+     * <p>HTTP - blocking.
      *
      * <p>Note: IOException message text gets displayed in the UI
      *
@@ -3124,7 +3126,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * UDP - blocking.
+     * <p>UDP - blocking.
      *
      * @param tr the tracker to announce to over BEP 15
      * @param uploaded bytes uploaded by this client
@@ -3201,6 +3203,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
+     * <p>
      * The announce needs few peers, either the download is complete, we are stopping, or we do not
      * need outbound peers.
      *
@@ -3213,7 +3216,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Clamp the tracker interval to the minimum and record it.
+     * <p>Clamp the tracker interval to the minimum and record it.
      *
      * @param tr the tracker record whose interval is clamped and recorded
      * @param info the announce response
@@ -3223,7 +3226,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * The HTTP announce event name for a UDP-style event code.
+     * <p>The HTTP announce event name for a UDP-style event code.
      *
      * @param event the UDP event code
      * @return the event name
@@ -3244,6 +3247,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
+     * <p>
      * Very lazy byte[] to URL encoder. Just encodes almost everything, even some "normal" chars. By
      * not encoding about 1/4 of the chars, we make random data like hashes about 16% smaller.
      *
@@ -3270,7 +3274,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Whether the announce URL is an I2P host.
+     * <p>Whether the announce URL is an I2P host.
      *
      * @param ann an announce URL, may be null, returns false if null
      * @return true for i2p hosts only
@@ -3299,7 +3303,7 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * This also validates the URL.
+     * <p>This also validates the URL.
      *
      * @param ann an announce URL non-null
      * @return a Hash for i2p hosts only, null otherwise
@@ -3352,12 +3356,12 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * UDP before HTTP.
+     * <p>UDP before HTTP.
      *
      * @since 0.9.67
      */
     private static class URLComparator implements Comparator<String> {
-        /** Orders tracker URLs by name. */
+        /** <p>Orders tracker URLs by name. */
         private URLComparator() {}
         public int compare(String l, String r) {
             boolean ul = l.startsWith("udp://");
@@ -3372,41 +3376,41 @@ public class TrackerClient implements Runnable {
         }
     }
 
-    /** One tracker's URL and per-tracker state. */
+    /** <p>One tracker's URL and per-tracker state. */
     private static class TCTracker {
-        /** The announce URL for this tracker. */
+        /** <p>The announce URL for this tracker. */
         final String announce;
-        /** The tracker's host name. */
+        /** <p>The tracker's host name. */
         final String host;
-        /** True for the torrent's own announce list. */
+        /** <p>True for the torrent's own announce list. */
         final boolean isPrimary;
-        /** True for a UDP tracker. */
+        /** <p>True for a UDP tracker. */
         final boolean isUDP;
-        /** The UDP tracker's port. */
+        /** <p>The UDP tracker's port. */
         final int port;
-        /** Seconds between announces, set by the tracker. */
+        /** <p>Seconds between announces, set by the tracker. */
         volatile long interval;
-         /** When the last request was sent. */
+         /** <p>When the last request was sent. */
          volatile long lastRequestTime;
-         /** When the last response arrived. */
+         /** <p>When the last response arrived. */
          volatile long lastResponseTime;
-         /** When the next scrape is due. */
+         /** <p>When the next scrape is due. */
          volatile long nextScrapeTime;
-        /** The last error message from this tracker. */
+        /** <p>The last error message from this tracker. */
         volatile String trackerProblems;
-        /** Set to stop announcing to this tracker. */
+        /** <p>Set to stop announcing to this tracker. */
         volatile boolean stop;
-        /** Set once an announce has been sent. */
+        /** <p>Set once an announce has been sent. */
         volatile boolean started;
-        /** Failed registrations with this tracker. */
+        /** <p>Failed registrations with this tracker. */
         volatile int registerFails;
-        /** Consecutive failed requests to this tracker. */
+        /** <p>Consecutive failed requests to this tracker. */
         volatile int consecutiveFails;
-        /** Peers returned by the last response. */
+        /** <p>Peers returned by the last response. */
         volatile int seenPeers;
 
         /**
-         * Create a tracker entry for the announce URL.
+         * <p>Create a tracker entry for the announce URL.
          *
          * @param a must be a valid http URL with a path, or a udp URL (path is ignored)
          * @param p true if primary
@@ -3432,7 +3436,7 @@ public class TrackerClient implements Runnable {
          }
 
         /**
-         * Call before restarting.
+         * <p>Call before restarting.
          *
          * @since 0.9.1
          */

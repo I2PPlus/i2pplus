@@ -17,7 +17,7 @@ import java.util.Arrays;
 import javax.security.auth.Destroyable;
 
 /**
- * Private (secret) key for the asymmetric encryption of an I2P destination.
+ * <p>Private (secret) key for the asymmetric encryption of an I2P destination.
  * <p>Type and length:</p>
  * <ul>
  * <li>The {@link EncType} is fixed at construction and never changes, and
@@ -54,18 +54,18 @@ import javax.security.auth.Destroyable;
  *
  */
 public class PrivateKey extends SimpleDataStructure implements Destroyable {
-    /** Type assumed when a key names none. */
+    /** <p>Type assumed when a key names none. */
     private static final EncType DEF_TYPE = EncType.ELGAMAL_2048;
-    /** Default key size in bytes (256 for ElGamal). */
+    /** <p>Default key size in bytes (256 for ElGamal). */
     public static final int KEYSIZE_BYTES = DEF_TYPE.getPrivkeyLen();
 
-    /** The encryption type of this key. */
+    /** <p>The encryption type of this key. */
     private final EncType _type;
-    /** Cache of the matching public key, derived on first use. */
+    /** <p>Cache of the matching public key, derived on first use. */
     private PublicKey _pubKey;
 
     /**
-     * Constructor for an empty key of the default type, for reading from a
+     * <p>Constructor for an empty key of the default type, for reading from a
      * stream. Call readBytes() or fromBase64() to fill it in.
      */
     public PrivateKey() {
@@ -73,7 +73,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Constructor with type.
+     * <p>Constructor with type.
      *
      * @param type non-null
      * @since 0.9.38
@@ -84,7 +84,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Private key from raw key data, of the default type.
+     * <p>Private key from raw key data, of the default type.
      *
      * @param data key data, non-null, 256 bytes
      * @throws IllegalArgumentException if data is null or the wrong length
@@ -94,7 +94,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Constructor with type and data.
+     * <p>Constructor with type and data.
      *
      * @param type non-null
      * @param data must be non-null, and of the type's key length
@@ -109,7 +109,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Constructor with type, data, and cached public key.
+     * <p>Constructor with type, data, and cached public key.
      *
      * @param type non-null
      * @param data must be non-null, and of the type's key length
@@ -125,7 +125,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Private key of the default type from a string of base64 data.
+     * <p>Private key of the default type from a string of base64 data.
      *
      * @param base64Data a string of base64 data (the output of .toBase64() called
      *                   on a prior instance of PrivateKey)
@@ -136,14 +136,14 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
         fromBase64(base64Data);
     }
 
-    /** Key length in bytes, determined by the encryption type. */
+    /** <p>Key length in bytes, determined by the encryption type. */
     @Override
     public int length() {
         return _type.getPrivkeyLen();
     }
 
     /**
-     * Encryption type of this private key.
+     * <p>Encryption type of this private key.
      *
      * @return non-null
      * @since 0.9.38
@@ -153,7 +153,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Derives the PublicKey corresponding to the secret contents of this
+     * <p>Derives the PublicKey corresponding to the secret contents of this
      * PrivateKey. As of 0.9.44 the result is cached, so every call after the
      * first returns the same instance.
      *
@@ -166,7 +166,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Destroy this key and clear its data, per the javax.security.auth.Destroyable
+     * <p>Destroy this key and clear its data, per the javax.security.auth.Destroyable
      * interface. The data is zeroed and returned to the byte cache, the cached
      * public key is dropped, and the key reports {@link #isDestroyed()} afterwards.
      * Calling this more than once is harmless.
@@ -185,7 +185,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Whether this key has been destroyed.
+     * <p>Whether this key has been destroyed.
      *
      * @return true if {@link #destroy} has run and the key data has been
      * zeroed, false while the key is still usable
@@ -197,7 +197,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * The type and the size, never the data, so the secret is not printed.
+     * <p>The type and the size, never the data, so the secret is not printed.
      * Prints "null" for the data of a destroyed key.
      *
      * @return a string representation
@@ -217,7 +217,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * We assume the data has enough randomness in it, so use the last 4 bytes
+     * <p>We assume the data has enough randomness in it, so use the last 4 bytes
      * for speed. Overridden since we use short exponents, so the first 227
      * bytes are all zero. Non-default types hash the whole array instead.
      *
@@ -233,7 +233,7 @@ public class PrivateKey extends SimpleDataStructure implements Destroyable {
     }
 
     /**
-     * Two private keys are equal when their types and data are equal. A key
+     * <p>Two private keys are equal when their types and data are equal. A key
      * and a destroyed copy of it are not equal, since the data differs.
      *
      * @param obj the object to compare

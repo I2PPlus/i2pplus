@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * The capability string NetDb validation reads, and the floodfill flag inside it.
+ * <p>The capability string NetDb validation reads, and the floodfill flag inside it.
  *
  * <p>A capability letter is case-significant: the floodfill flag is the
  * lower-case 'f', and every other capability the router reads is written upper
@@ -27,11 +27,11 @@ import net.i2p.data.router.RouterInfo;
  */
 public class FloodfillCapsLabelTest {
 
-    /** Builds a RouterInfo carrying one capability option. */
+    /** <p>Builds a RouterInfo carrying one capability option. */
     public FloodfillCapsLabelTest() {}
 
     /**
-     * A RouterInfo carrying only a capabilities option.
+     * <p>A RouterInfo carrying only a capabilities option.
      *
      * @param caps the capabilities option value, a string of single-letter caps
      * @return a key-less RouterInfo for the checks to read
@@ -45,7 +45,7 @@ public class FloodfillCapsLabelTest {
     }
 
     /**
-     * The string the checks are given is the peer's own, letter for letter - the
+     * <p>The string the checks are given is the peer's own, letter for letter - the
      * floodfill flag only survives if it is.
      */
     @Test
@@ -56,7 +56,7 @@ public class FloodfillCapsLabelTest {
     }
 
     /**
-     * A peer that declared no capabilities is the empty string, never null - the
+     * <p>A peer that declared no capabilities is the empty string, never null - the
      * callers print the string in the ban log as well as test it.
      */
     @Test
@@ -66,7 +66,7 @@ public class FloodfillCapsLabelTest {
     }
 
     /**
-     * The floodfill flag is the lower-case 'f' anywhere in the string, and an
+     * <p>The floodfill flag is the lower-case 'f' anywhere in the string, and an
      * upper-case 'F' names no capability the router reads, so it must not read
      * as a floodfill.
      */
@@ -81,7 +81,7 @@ public class FloodfillCapsLabelTest {
     }
 
     /**
-     * The trap that made the flag invisible: an upper-case fold turns the
+     * <p>The trap that made the flag invisible: an upper-case fold turns the
      * floodfill's 'f' into an 'F' that names nothing, leaving a floodfill
      * indistinguishable from a router that declared no floodfill at all, which
      * is why the checks are handed the string as written.

@@ -9,7 +9,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests the pure tile builder of
+ * <p>Tests the pure tile builder of
  * {@link DebugOverviewHelper#buildTiles}: one linked cell per data-bearing
  * debug tab, DHT splits into fill and fullest cells when stats exist, and
  * null stat arrays degrade to placeholder cells instead of throwing.
@@ -119,7 +119,7 @@ public class DebugOverviewTilesTest {
     }
 
     /**
-     * A backfilled stat can be a per-tunnel rate named after the user's nickname, and
+     * <p>A backfilled stat can be a per-tunnel rate named after the user's nickname, and
      * that name is user input: an unescaped &amp; held the query where it sat, and a quote
      * ended the alt attribute. The urls carry the escaped name, the caption and alt
      * carry it as text.

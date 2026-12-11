@@ -14,7 +14,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Pins that a subscription finds the metadata stored under its own URL.
+ * <p>Pins that a subscription finds the metadata stored under its own URL.
  *
  * <p>The etags, last-modified and last-fetched files are keyed by subscription URL,
  * and they were read through the same reader as the settings file, which folds every
@@ -29,26 +29,26 @@ import org.junit.Test;
 public class SubscriptionMetadataTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public SubscriptionMetadataTest() {}
 
-    /** A URL with upper case in both the host and the path. */
+    /** <p>A URL with upper case in both the host and the path. */
     private static final String URL = "http://Example.i2p/Hosts.txt";
 
-    /** The ETag stored for that URL. */
+    /** <p>The ETag stored for that URL. */
     private static final String ETAG = "\"aBc-123\"";
 
-    /** The last-modified date stored for that URL. */
+    /** <p>The last-modified date stored for that URL. */
     private static final String LAST_MODIFIED = "Wed, 18 Nov 2026 09:00:00 GMT";
 
-    /** The last-fetched time stored for that URL. */
+    /** <p>The last-fetched time stored for that URL. */
     private static final long LAST_FETCHED = 1763_000_000_000L;
 
     /**
-     * A directory for one case's files, removed when the case ends.
+     * <p>A directory for one case's files, removed when the case ends.
      *
      * @param name what to call it
      * @return a new empty directory in the system temp directory
@@ -59,7 +59,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * Writes a locations file holding the given URLs.
+     * <p>Writes a locations file holding the given URLs.
      *
      * @param dir the directory to write it in
      * @param urls one URL per line
@@ -73,7 +73,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * Writes one metadata file the way the address book does it.
+     * <p>Writes one metadata file the way the address book does it.
      *
      * @param dir the directory to write it in
      * @param name the file name
@@ -90,7 +90,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * Writes one metadata file keyed by the mixed-case URL.
+     * <p>Writes one metadata file keyed by the mixed-case URL.
      *
      * @param dir the directory to write it in
      * @param name the file name
@@ -103,7 +103,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * Loads a subscription list over the given files.
+     * <p>Loads a subscription list over the given files.
      *
      * @param dir the directory holding them
      * @return the list, with one subscription
@@ -116,7 +116,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * The defect: a mixed-case URL's stored metadata was read under a folded key and
+     * <p>The defect: a mixed-case URL's stored metadata was read under a folded key and
      * never found, so the subscription came back with nothing.
      *
      * @throws IOException if a file cannot be written or read
@@ -135,7 +135,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * What the defect looked like instead: the metadata files were correct on disk,
+     * <p>What the defect looked like instead: the metadata files were correct on disk,
      * written with the URL as the operator typed it, and only the read lost it.
      *
      * @throws IOException if a file cannot be written or read
@@ -150,7 +150,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * A write() round trip keeps the metadata findable, which is what the fetch cycle
+     * <p>A write() round trip keeps the metadata findable, which is what the fetch cycle
      * does every time it runs.
      *
      * @throws IOException if a file cannot be written or read
@@ -171,7 +171,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * A lower-case URL, the shape of the built-in defaults, was never affected and
+     * <p>A lower-case URL, the shape of the built-in defaults, was never affected and
      * still works.
      *
      * @throws IOException if a file cannot be written or read
@@ -187,7 +187,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * The settings reader still folds its keys - the settings file's names are
+     * <p>The settings reader still folds its keys - the settings file's names are
      * compared in lower case throughout the daemon, and the local_addressbook to
      * master_addressbook migration depends on it.
      *
@@ -205,7 +205,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * The metadata reader keeps the key exactly as written, which is the whole fix,
+     * <p>The metadata reader keeps the key exactly as written, which is the whole fix,
      * and still trims the surrounding spaces.
      *
      * @throws IOException if a file cannot be written or read
@@ -221,7 +221,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * A cgi subscription URL, which carries an '=' in its query: the writer escapes
+     * <p>A cgi subscription URL, which carries an '=' in its query: the writer escapes
      * it in the key and the reader stops at the first unescaped one, so the entry is
      * stored and found under the whole URL. It used to be cut in half at the first
      * '=', which is the defect the BUG note above write() described.
@@ -241,7 +241,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * What the escaping looks like on disk, and that a key with a backslash in it
+     * <p>What the escaping looks like on disk, and that a key with a backslash in it
      * survives as well.
      *
      * @throws IOException if a file cannot be written or read
@@ -257,7 +257,7 @@ public class SubscriptionMetadataTest {
     }
 
     /**
-     * A line with no unescaped '=' at all is not a key, value pair and is skipped -
+     * <p>A line with no unescaped '=' at all is not a key, value pair and is skipped -
      * the behaviour the split had before, kept.
      *
      * @throws IOException if a file cannot be written or read

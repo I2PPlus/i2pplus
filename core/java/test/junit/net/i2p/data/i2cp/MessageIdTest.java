@@ -15,7 +15,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.StructureTest;
 
 /**
- * Tests MessageId data structure serialization.
+ * <p>Tests MessageId data structure serialization.
  *
  */
 public class MessageIdTest extends StructureTest {
@@ -32,7 +32,7 @@ public class MessageIdTest extends StructureTest {
     }
 
     /**
-     * So we can test it as a structure.
+     * <p>So we can test it as a structure.
      * @since 0.9.48 no longer extends DataStructureImpl
      */
     private static class MessageIdStructure extends MessageId implements DataStructure {

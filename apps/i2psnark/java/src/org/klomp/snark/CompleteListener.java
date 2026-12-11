@@ -10,27 +10,27 @@ package org.klomp.snark;
 import org.klomp.snark.comments.CommentSet;
 
 /**
- * Callback for Snark events.
+ * <p>Callback for Snark events.
  *
  * @since 0.9.4 moved from Snark.java
  */
 public interface CompleteListener {
     /**
-     * Called when all pieces of the torrent have been downloaded and verified.
+     * <p>Called when all pieces of the torrent have been downloaded and verified.
      *
      * @param snark the Snark instance that completed
      */
     public void torrentComplete(Snark snark);
 
     /**
-     * Called when the torrent status should be updated (e.g., peer count changed).
+     * <p>Called when the torrent status should be updated (e.g., peer count changed).
      *
      * @param snark the Snark instance to update status for
      */
     public void updateStatus(Snark snark);
 
     /**
-     * We transitioned from magnet mode, we have now initialized our metainfo and storage. The
+     * <p>We transitioned from magnet mode, we have now initialized our metainfo and storage. The
      * listener should now call getMetaInfo() and save the data to disk.
      *
      * @param snark the Snark instance that just initialized its metainfo and storage
@@ -40,7 +40,7 @@ public interface CompleteListener {
     public String gotMetaInfo(Snark snark);
 
     /**
-     * Called when the torrent hits an unrecoverable error and has stopped.
+     * <p>Called when the torrent hits an unrecoverable error and has stopped.
      *
      * @param snark the Snark instance that stopped
      * @param error the description of the failure, already localized for display
@@ -49,7 +49,7 @@ public interface CompleteListener {
     public void fatal(Snark snark, String error);
 
     /**
-     * Called to display a status or error message in the torrent's UI.
+     * <p>Called to display a status or error message in the torrent's UI.
      *
      * @param snark the Snark instance raising the message
      * @param message the text to show in the torrent UI, already localized
@@ -58,7 +58,7 @@ public interface CompleteListener {
     public void addMessage(Snark snark, String message);
 
     /**
-     * Called each time a single piece is downloaded and verified.
+     * <p>Called each time a single piece is downloaded and verified.
      *
      * @param snark the Snark instance that downloaded the piece
      * @since 0.9.4
@@ -66,7 +66,7 @@ public interface CompleteListener {
     public void gotPiece(Snark snark);
 
     /**
-     * Returns the saved time for the torrent's last modification.
+     * <p>Returns the saved time for the torrent's last modification.
      *
      * @param snark the Snark instance holding the stored timestamp
      * @return the saved torrent time in milliseconds
@@ -74,7 +74,7 @@ public interface CompleteListener {
     public long getSavedTorrentTime(Snark snark);
 
     /**
-     * Returns the saved bitfield for the torrent.
+     * <p>Returns the saved bitfield for the torrent.
      *
      * @param snark the Snark instance holding the stored bitfield
      * @return the saved bitfield, or null if none
@@ -82,7 +82,7 @@ public interface CompleteListener {
     public BitField getSavedTorrentBitField(Snark snark);
 
     /**
-     * The saved uploaded bytes.
+     * <p>The saved uploaded bytes.
      *
      * @param snark the Snark instance to read the uploaded byte count from
      * @return the saved uploaded
@@ -91,7 +91,7 @@ public interface CompleteListener {
     public long getSavedUploaded(Snark snark);
 
     /**
-     * The saved comments.
+     * <p>The saved comments.
      *
      * @param snark the Snark instance to read the comment set from
      * @return the comment text as saved, or null
@@ -100,7 +100,7 @@ public interface CompleteListener {
     public CommentSet getSavedComments(Snark snark);
 
     /**
-     * Persist a comment set under the torrent's own lock, so a comment fetched
+     * <p>Persist a comment set under the torrent's own lock, so a comment fetched
      * from a tracker is not written concurrently with the torrenting thread.
      *
      * @param snark the Snark instance whose torrent lock is held
@@ -110,7 +110,7 @@ public interface CompleteListener {
     public void locked_saveComments(Snark snark, CommentSet comments);
 
     /**
-     * Whether the torrent should auto-start.
+     * <p>Whether the torrent should auto-start.
      *
      * @return whether auto start
      * @since 0.9.42
@@ -118,7 +118,7 @@ public interface CompleteListener {
     public boolean shouldAutoStart();
 
     /**
-     * The bandwidth listener for the torrent.
+     * <p>The bandwidth listener for the torrent.
      *
      * @return the bandwidth listener
      * @since 0.9.62

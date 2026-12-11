@@ -1,7 +1,7 @@
 package net.i2p.router.util;
 
 /**
- * Interface for CoDel priority queue entries with extended tracking.
+ * <p>Interface for CoDel priority queue entries with extended tracking.
  * <p>
  * Extends CDQEntry to add priority-specific functionality
  * for priority-based CoDel queue implementations.

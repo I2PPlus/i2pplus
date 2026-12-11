@@ -6,7 +6,7 @@ import java.io.PipedInputStream;
 import java.net.SocketTimeoutException;
 
 /**
- * Adds {@link #setReadTimeout}.
+ * <p>Adds {@link #setReadTimeout}.
  * Must be used with a TimeoutPipedOutputStream.
  * <p>
  * To support {@link net.i2p.util.InternalSocket#setSoTimeout}.
@@ -16,15 +16,15 @@ import java.net.SocketTimeoutException;
  */
 class TimeoutPipedInputStream extends PipedInputStream {
 
-    /** Milliseconds a read waits for data. */
+    /** <p>Milliseconds a read waits for data. */
     private int timeout;
-    /** True once the writing end has closed. */
+    /** <p>True once the writing end has closed. */
     private boolean _closedByWriter;
-    /** True once the reading end has closed. */
+    /** <p>True once the reading end has closed. */
     private volatile boolean _closedByReader;
 
     /**
-     * Creates the pipe with the requested buffer size.
+     * <p>Creates the pipe with the requested buffer size.
      *
      * @param pipeSize the pipe buffer size in bytes, as passed to the superclass
      */
@@ -33,7 +33,7 @@ class TimeoutPipedInputStream extends PipedInputStream {
     }
 
     /**
-     * Read the next byte, blocking until available or the timeout is reached.
+     * <p>Read the next byte, blocking until available or the timeout is reached.
      *
      * @throws SocketTimeoutException if timeout is reached
      */
@@ -65,7 +65,7 @@ class TimeoutPipedInputStream extends PipedInputStream {
     }
 
     /**
-     * Must be called before blocking read call.
+     * <p>Must be called before blocking read call.
      *
      * @param ms less than or equal to zero means forever
      */
@@ -74,7 +74,7 @@ class TimeoutPipedInputStream extends PipedInputStream {
     }
 
     /**
-     * To save state.
+     * <p>To save state.
      * We have to do this because can't get to closedByWriter in super.
      */
     synchronized void x_receivedLast() {
@@ -83,7 +83,7 @@ class TimeoutPipedInputStream extends PipedInputStream {
     }
 
     /**
-     * Overridden to save state.
+     * <p>Overridden to save state.
      * We have to do this because can't get to closedByReader in super.
      */
     @Override

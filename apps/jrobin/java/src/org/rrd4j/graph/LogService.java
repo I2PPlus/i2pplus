@@ -3,12 +3,12 @@ package org.rrd4j.graph;
 import java.util.function.DoubleUnaryOperator;
 
 /**
- * Utility service for logarithmic scaling operations in RRD graphs. Provides appropriate
+ * <p>Utility service for logarithmic scaling operations in RRD graphs. Provides appropriate
  * logarithmic functions based on data ranges and characteristics.
  */
 class LogService {
     /**
-     * Resolve the appropriate logarithmic function for the data range
+     * <p>Resolve the appropriate logarithmic function for the data range
      *
      * @param im the image parameters whose minimum and maximum define the data range
      * @return the operator mapping a value to its log-scaled y-axis position
@@ -33,11 +33,11 @@ class LogService {
         }
     }
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private LogService() {}
 
     /**
-     * Compute logarithm for the purposes of y-axis.
+     * <p>Compute logarithm for the purposes of y-axis.
      *
      * @param v the data value to scale
      * @param correction multiplicative factor bringing the value into log range
@@ -58,7 +58,7 @@ class LogService {
         }
     }
     /**
-     * Compute base-10 logarithm with zero-crossing protection
+     * <p>Compute base-10 logarithm with zero-crossing protection
      *
      * @param v the data value to scale
      * @return the log-scaled value carrying the sign of v, never negative

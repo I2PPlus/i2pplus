@@ -4,14 +4,14 @@ import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Backend to be used to store all RRD bytes in memory. */
+/** <p>Backend to be used to store all RRD bytes in memory. */
 public class RrdMemoryBackend extends ByteBufferBackend {
 
-    /** The buffer, replaced atomically when the file grows. */
+    /** <p>The buffer, replaced atomically when the file grows. */
     private final AtomicReference<ByteBuffer> refbb;
 
     /**
-     * Path to the RRD file.
+     * <p>Path to the RRD file.
      * @param path path to the RRD file
      * @param refbb atomic reference holding the byte buffer
      */
@@ -36,7 +36,7 @@ public class RrdMemoryBackend extends ByteBufferBackend {
     }
 
     /**
-     * This method is required by the base class definition, but it does not releases any memory
+     * <p>This method is required by the base class definition, but it does not releases any memory
      * resources at all.
      */
     @Override

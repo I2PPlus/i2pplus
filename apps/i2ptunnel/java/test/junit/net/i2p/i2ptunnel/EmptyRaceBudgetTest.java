@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.client.streaming.I2PSocket;
 
 /**
- * Pure decision helpers for the paced dual-race empty-response retry:
+ * <p>Pure decision helpers for the paced dual-race empty-response retry:
  * inter-cycle delay, per-dest race token refill, budget consumption, and
  * whether a cycle may race at all.
  *
@@ -176,7 +176,7 @@ public class EmptyRaceBudgetTest {
 
     /* emptyRaceAllowed */
 
-    /** One cycle may race; every cycle after it opens a single socket. */
+    /** <p>One cycle may race; every cycle after it opens a single socket. */
     @Test
     public void testRaceAllowedOnlyOnTheFirstCycle() {
         assertTrue(I2PTunnelRunner.emptyRaceAllowed(false, 1));
@@ -185,7 +185,7 @@ public class EmptyRaceBudgetTest {
     }
 
     /**
-     * The early race is a dual race too: it has already opened a pair against
+     * <p>The early race is a dual race too: it has already opened a pair against
      * the silent primary, so the empty-response loop that follows must not open
      * a second pair on the same bet.
      */
@@ -195,7 +195,7 @@ public class EmptyRaceBudgetTest {
         assertFalse(I2PTunnelRunner.emptyRaceAllowed(true, 2));
     }
 
-    /** A cycle the loop never numbers is not a cycle that may race. */
+    /** <p>A cycle the loop never numbers is not a cycle that may race. */
     @Test
     public void testRaceRefusedForAnUnnumberedCycle() {
         assertFalse(I2PTunnelRunner.emptyRaceAllowed(false, 0));
@@ -203,7 +203,7 @@ public class EmptyRaceBudgetTest {
     }
 
     /**
-     * The two-argument callback default: a declined race falls back to the
+     * <p>The two-argument callback default: a declined race falls back to the
      * single reconnect, an allowed one to the callback's own pair.
      */
     @Test

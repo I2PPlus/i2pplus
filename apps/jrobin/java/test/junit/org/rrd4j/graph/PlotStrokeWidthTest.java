@@ -19,7 +19,7 @@ import org.rrd4j.core.RrdDef;
 import org.rrd4j.core.Sample;
 
 /**
- * Tests that a plot's stroke width reaches the rendered SVG.
+ * <p>Tests that a plot's stroke width reaches the rendered SVG.
  *
  * <p>A theme states how heavy its plots are, and that only matters if the number survives into
  * the markup. It does not when the plot is an {@code Area} alone: an area carries no stroke of
@@ -64,7 +64,7 @@ public class PlotStrokeWidthTest {
     }
 
     /**
-     * A base definition bound to the in-memory series, without any plot elements.
+     * <p>A base definition bound to the in-memory series, without any plot elements.
      *
      * @return a fresh 400 by 200 pixel definition with the legend, signature and
      *         anti-aliasing switched off, reading the one in-memory datasource
@@ -83,7 +83,7 @@ public class PlotStrokeWidthTest {
     }
 
     /**
-     * Renders a definition and returns the SVG.
+     * <p>Renders a definition and returns the SVG.
      *
      * @param def the definition holding the datasource and the plot elements to draw
      * @return the rendered document as UTF-8 text
@@ -95,7 +95,7 @@ public class PlotStrokeWidthTest {
     }
 
     /**
-     * A declared line carries the width the definition asked for.
+     * <p>A declared line carries the width the definition asked for.
      *
      * @throws IOException if the renderer fails to read the in-memory series back
      */
@@ -109,7 +109,7 @@ public class PlotStrokeWidthTest {
     }
 
     /**
-     * An area on its own states no width, which is why a themed width needs a line beside it.
+     * <p>An area on its own states no width, which is why a themed width needs a line beside it.
      *
      * <p>Pins the reason a theme's width was ignored: nothing in the definition carries one, so
      * the series falls back to the SVG default. Not a defect in itself - an area is not a line -
@@ -136,7 +136,7 @@ public class PlotStrokeWidthTest {
     }
 
     /**
-     * With a line added beside the area, the themed width is emitted.
+     * <p>With a line added beside the area, the themed width is emitted.
      *
      * @throws IOException if the renderer fails to read the in-memory series back
      */
@@ -152,7 +152,7 @@ public class PlotStrokeWidthTest {
     }
 
     /**
-     * The width is the one asked for, not a rounded or rewritten form of it.
+     * <p>The width is the one asked for, not a rounded or rewritten form of it.
      *
      * @throws IOException if the renderer fails to read the in-memory series back
      */
@@ -168,7 +168,7 @@ public class PlotStrokeWidthTest {
     }
 
     /**
-     * Whether the document declares this width as a whole declaration.
+     * <p>Whether the document declares this width as a whole declaration.
      *
      * <p>A whole-number width is written {@code stroke-width:2.0;}, so both that and
      * {@code stroke-width:2;} count. Matching has to be anchored on the semicolon the writer

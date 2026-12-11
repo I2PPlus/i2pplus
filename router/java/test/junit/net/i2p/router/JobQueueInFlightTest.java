@@ -15,7 +15,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The in-flight record a runner publishes: the job and the instant its run
+ * <p>The in-flight record a runner publishes: the job and the instant its run
  * began, as one value.
  *
  * <p>The runner used to publish the job and the start time in two separate
@@ -46,7 +46,7 @@ public class JobQueueInFlightTest {
     }
 
     /**
-     * A job that parks inside runJob() until released, so it can be observed
+     * <p>A job that parks inside runJob() until released, so it can be observed
      * while it is genuinely in flight.
      */
     private static class ParkedJob extends JobImpl {
@@ -71,7 +71,7 @@ public class JobQueueInFlightTest {
     }
 
     /**
-     * A job that stays in runJob() long enough to be sampled while it is in
+     * <p>A job that stays in runJob() long enough to be sampled while it is in
      * flight, and returns on its own.
      */
     private static class BusyJob extends JobImpl {
@@ -96,7 +96,7 @@ public class JobQueueInFlightTest {
         }
     }
 
-    /** A job that returns at once, to be picked up repeatedly. */
+    /** <p>A job that returns at once, to be picked up repeatedly. */
     private static class ShortJob extends JobImpl {
         private final CountDownLatch _done;
 
@@ -114,7 +114,7 @@ public class JobQueueInFlightTest {
         }
     }
 
-    /** An idle queue reports nothing in flight. */
+    /** <p>An idle queue reports nothing in flight. */
     @Test
     public void idleQueueReportsNothingInFlight() {
         assertNull(_ctx.jobQueue().getLongestRunningJob());
@@ -123,7 +123,7 @@ public class JobQueueInFlightTest {
     }
 
     /**
-     * A job parked in runJob() is in flight: it is named, and timed from the
+     * <p>A job parked in runJob() is in flight: it is named, and timed from the
      * instant its own run began.
      *
      * @throws Exception if the sleep polling for the in-flight record is interrupted
@@ -149,7 +149,7 @@ public class JobQueueInFlightTest {
     }
 
     /**
-     * Once a job is done its record is retired. Left in place it read as a job
+     * <p>Once a job is done its record is retired. Left in place it read as a job
      * that had been running ever since it started, which is the false positive
      * that made the watchdog bark at an idle router.
      *
@@ -169,7 +169,7 @@ public class JobQueueInFlightTest {
     }
 
     /**
-     * A reader must never see a job paired with the start time of a different
+     * <p>A reader must never see a job paired with the start time of a different
      * run. Each job records its own start when the runner takes it, so every
      * snapshot taken while it runs has to agree with that record.
      *

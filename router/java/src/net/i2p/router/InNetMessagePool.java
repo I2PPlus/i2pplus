@@ -20,7 +20,7 @@ import net.i2p.util.I2PThread;
 import net.i2p.util.Log;
 
 /**
- * Receives and dispatches inbound network messages with configurable processing modes.
+ * <p>Receives and dispatches inbound network messages with configurable processing modes.
  * Handles message routing, job queuing, and concurrent processing for efficient inbound traffic management.
  * <p>Dispatching can operate in different modes configured by transport layer:
  * - Direct dispatch on caller thread (low latency),
@@ -31,16 +31,16 @@ import net.i2p.util.Log;
 public class InNetMessagePool implements Service {
 
     /**
-     * Wrapper class to pair tunnel data messages with their sender hash.
+     * <p>Wrapper class to pair tunnel data messages with their sender hash.
      * Ensures message and sender are always processed together to prevent mismatches.
      */
     private static class QueuedMessage {
-        /** The message waiting to be handled. */
+        /** <p>The message waiting to be handled. */
         final I2NPMessage message;
-        /** The peer the message came from. */
+        /** <p>The peer the message came from. */
         final Hash from;
         /**
-         * Records one queued message.
+         * <p>Records one queued message.
          *
          * @param m the message to handle
          * @param f the peer it came from
@@ -48,54 +48,54 @@ public class InNetMessagePool implements Service {
         QueuedMessage(I2NPMessage m, Hash f) { message = m; from = f; }
     }
 
-    /** Logger for the message pool. */
+    /** <p>Logger for the message pool. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Job builders, indexed by message type. */
+    /** <p>Job builders, indexed by message type. */
     private final HandlerJobBuilder[] _handlerJobBuilders;
 
     /**
-     * Concurrent queue for pending tunnel data messages with their sender hashes.
+     * <p>Concurrent queue for pending tunnel data messages with their sender hashes.
      * Used only when dispatching is not direct.
      * Uses QueuedMessage wrapper to ensure message/sender pairing is preserved.
      */
     private final LinkedBlockingQueue<QueuedMessage> _pendingDataMessages;
-    /** Messages waiting for a gateway job. */
+    /** <p>Messages waiting for a gateway job. */
     private final LinkedBlockingQueue<I2NPMessage> _pendingGatewayMessages;
 
-    /** Job handling messages on the caller's thread. */
+    /** <p>Job handling messages on the caller's thread. */
     private SharedShortCircuitDataJob _shortCircuitDataJob;
-    /** Gateway job handling messages directly. */
+    /** <p>Gateway job handling messages directly. */
     private SharedShortCircuitGatewayJob _shortCircuitGatewayJob;
 
-    /** True while the pool is running. */
+    /** <p>True while the pool is running. */
     private final AtomicBoolean _alive = new AtomicBoolean(false);
-    /** True to handle messages on job threads. */
+    /** <p>True to handle messages on job threads. */
     private final boolean _dispatchThreaded;
 
-    /** Config flags for dispatch mode. */
+    /** <p>Config flags for dispatch mode. */
     private static final String PROP_DISPATCH_THREADED = "router.dispatchThreaded";
-    /** Default for threaded dispatch. */
+    /** <p>Default for threaded dispatch. */
     private static final boolean DEFAULT_DISPATCH_THREADED = false;
 
-    /** Config key for direct dispatch. */
+    /** <p>Config key for direct dispatch. */
     private static final String PROP_DISPATCH_DIRECT = "router.dispatchDirect";
-    /** Default for direct dispatch. */
+    /** <p>Default for direct dispatch. */
     private static final boolean DEFAULT_DISPATCH_DIRECT = true;
 
-    /** True to handle some messages without a job. */
+    /** <p>True to handle some messages without a job. */
     private final boolean DISPATCH_DIRECT;
 
-    /** Maximum valid I2NP message type. */
+    /** <p>Maximum valid I2NP message type. */
     private static final int MAX_I2NP_MESSAGE_TYPE = 31;
-    /** Clock latitude allowed for delivery times. */
+    /** <p>Clock latitude allowed for delivery times. */
     private static final int MAX_DELIVERY_SKEW = 5000; // 5s latitude
-    /** Rate stat periods for the pool statistics. */
+    /** <p>Rate stat periods for the pool statistics. */
     private static final long[] RATES = RateConstants.BASIC_RATES;
 
     /**
-     * Message pool for processing inbound I2NP messages.
+     * <p>Message pool for processing inbound I2NP messages.
      * Initializes message queues according to configuration properties.
      *
      * @param context router context for environment access
@@ -128,7 +128,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Registers or replaces a HandlerJobBuilder for a given message type.
+     * <p>Registers or replaces a HandlerJobBuilder for a given message type.
      *
      * @param i2npMessageType I2NP message type (0 to MAX_I2NP_MESSAGE_TYPE)
      * @param builder handler job builder for this type
@@ -142,7 +142,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Adds a new inbound message to be processed.
+     * <p>Adds a new inbound message to be processed.
      * <p>The message is either dispatched directly or queued for processing,
      * depending on configuration. It supports detection of duplicates, expired
      * messages, and dispatches messages to appropriate handlers or jobs.</p>
@@ -157,7 +157,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Adds a new inbound message with optional bloom filter XOR id.
+     * <p>Adds a new inbound message with optional bloom filter XOR id.
      *
      * @param messageBody message to add (non-null)
      * @param fromRouter source router identity (may be null)
@@ -240,7 +240,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * The message's expiry as a duration from now, for a log segment.
+     * <p>The message's expiry as a duration from now, for a log segment.
      * <p>A wall-clock date asks the reader to subtract the log line's own
      * timestamp by hand, and it reads as the cause of the drop even when the
      * reason is a duplicate: 160 of these lines in one live router's 133-minute
@@ -259,7 +259,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * The drop as a phrase with its cause after the arrow: the validator's reason
+     * <p>The drop as a phrase with its cause after the arrow: the validator's reason
      * folded into what is being dropped rather than repeated verbatim. "Dropping
      * duplicate DatabaseLookupMessage -&gt; Already seen" says the same thing as
      * "Dropping DatabaseLookupMessage -&gt; Duplicate message" in fewer words, and
@@ -291,7 +291,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Handles invalid or duplicate messages by logging, statistics updates,
+     * <p>Handles invalid or duplicate messages by logging, statistics updates,
      * and history recording.
      *
      * @param messageBody the message being dropped
@@ -350,7 +350,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Processes DatabaseStoreMessage types by running or queueing corresponding jobs.
+     * <p>Processes DatabaseStoreMessage types by running or queueing corresponding jobs.
      *
      * @param messageBody the DatabaseStoreMessage to process
      * @param fromRouter the sender's identity, or null if unknown
@@ -399,7 +399,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * The record for scheduling the job that handles the reply to a message we
+     * <p>The record for scheduling the job that handles the reply to a message we
      * sent: which job, which message we were waiting for, and the reply that
      * arrived.
      * <p>
@@ -425,7 +425,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Handles dropping messages that are not matched or handled.
+     * <p>Handles dropping messages that are not matched or handled.
      *
      * @param messageBody the unmatched message being dropped
      * @param fromRouter the sender's identity, or null if unknown
@@ -469,7 +469,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Handles replies for outbound messages that correspond to this inbound message.
+     * <p>Handles replies for outbound messages that correspond to this inbound message.
      *
      * @param messageBody inbound message for which replies are handled
      * @return count of original messages replied to
@@ -491,7 +491,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Shortcut dispatch tunnel gateway message either directly or queued.
+     * <p>Shortcut dispatch tunnel gateway message either directly or queued.
      *
      * @param messageBody the tunnel gateway message
      */
@@ -507,7 +507,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Actual direct dispatch of a tunnel gateway message.
+     * <p>Actual direct dispatch of a tunnel gateway message.
      *
      * @param messageBody the tunnel gateway message
      */
@@ -516,7 +516,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Shortcut dispatch tunnel data message either directly or queued.
+     * <p>Shortcut dispatch tunnel data message either directly or queued.
      *
      * @param messageBody  the tunnel data message
      * @param from         source router hash
@@ -533,7 +533,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Actual direct dispatch of a tunnel data message.
+     * <p>Actual direct dispatch of a tunnel data message.
      *
      * @param messageBody  the tunnel data message
      * @param from         source router hash
@@ -543,7 +543,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Render the status of this message pool as HTML.
+     * <p>Render the status of this message pool as HTML.
      * Package-private for use by the router console.
      *
      * @param out the Writer to output HTML to
@@ -554,7 +554,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Restart the message pool by shutting down and then starting up again.
+     * <p>Restart the message pool by shutting down and then starting up again.
      * Clears all queued messages and reinitializes the dispatcher.
      */
     @Override
@@ -573,7 +573,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Shutdown the message pool, stopping all dispatchers and clearing queued messages.
+     * <p>Shutdown the message pool, stopping all dispatchers and clearing queued messages.
      */
     @Override
     public synchronized void shutdown() {
@@ -585,7 +585,7 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Startup the message pool and, if configured, start dispatcher threads.
+     * <p>Startup the message pool and, if configured, start dispatcher threads.
      */
     @Override
     public synchronized void startup() {
@@ -605,12 +605,12 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Job to sequentially dispatch all queued tunnel data messages.
+     * <p>Job to sequentially dispatch all queued tunnel data messages.
      * Only used when dispatch not direct and not threaded.
      */
     private class SharedShortCircuitDataJob extends JobImpl {
         /**
-         * Builds the shared data handling job.
+         * <p>Builds the shared data handling job.
          *
          * @param ctx the router context
          */
@@ -630,12 +630,12 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Job to sequentially dispatch all queued tunnel gateway messages.
+     * <p>Job to sequentially dispatch all queued tunnel gateway messages.
      * Only used when dispatch not direct and not threaded.
      */
     private class SharedShortCircuitGatewayJob extends JobImpl {
         /**
-         * Builds the shared gateway handling job.
+         * <p>Builds the shared gateway handling job.
          *
          * @param ctx the router context
          */
@@ -655,11 +655,11 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Dispatcher thread that consumes queued tunnel gateway messages.
+     * <p>Dispatcher thread that consumes queued tunnel gateway messages.
      * Only used when dispatchThreaded == true.
      */
     private class TunnelGatewayDispatcher implements Runnable {
-        /** Dispatches messages arriving at a tunnel gateway. */
+        /** <p>Dispatches messages arriving at a tunnel gateway. */
         private TunnelGatewayDispatcher() {}
         @Override
         public void run() {
@@ -683,11 +683,11 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * Dispatcher thread that consumes queued tunnel data messages.
+     * <p>Dispatcher thread that consumes queued tunnel data messages.
      * Only used when dispatchThreaded == true.
      */
     private class TunnelDataDispatcher implements Runnable {
-        /** Dispatches messages arriving for a tunnel client. */
+        /** <p>Dispatches messages arriving for a tunnel client. */
         private TunnelDataDispatcher() {}
         @Override
         public void run() {

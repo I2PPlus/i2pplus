@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the pure predicate {@link Tuner#rttPinnedToClamp}, used by the
+ * <p>Tests the pure predicate {@link Tuner#rttPinnedToClamp}, used by the
  * {@code i2p.streaming.maxRtt}, {@code maxRTO}, {@code maxResendDelay},
  * {@code maxRetransmissions} and slow-start growth parameters in place of a
  * fixed "RTT above 7000 ms" or "above 8000 ms" test.
@@ -29,33 +29,33 @@ import org.junit.Test;
 public class TunerRttClampPressureTest {
 
     /**
-     * The clamp-pressure cases. Every case calls the static predicate, so the
+     * <p>The clamp-pressure cases. Every case calls the static predicate, so the
      * instance holds no state and needs no router or streaming connection.
      */
     public TunerRttClampPressureTest() {
     }
 
-    /** The floor of {@code i2p.streaming.maxRtt}, as declared in Tuner. */
+    /** <p>The floor of {@code i2p.streaming.maxRtt}, as declared in Tuner. */
     private static final int CLAMP_FLOOR = 5000;
 
-    /** The threshold the two parameters used before this predicate. */
+    /** <p>The threshold the two parameters used before this predicate. */
     private static final int OLD_THRESHOLD = 7000;
 
-    /** The parameters whose observed stat is the clamped streaming RTT. */
+    /** <p>The parameters whose observed stat is the clamped streaming RTT. */
     private static final String[] CEILING_PARAMS = {
         "MaxRTOParam", "MaxResendDelayParam", "MaxRetransmissionsParam",
     };
 
-    /** The call that replaces a fixed threshold with the live clamp. */
+    /** <p>The call that replaces a fixed threshold with the live clamp. */
     private static final String CLAMP_CALL =
         "rttPinnedToClamp(observed, rttClampMs())";
 
-    /** A fixed millisecond threshold applied to the observed stat. */
+    /** <p>A fixed millisecond threshold applied to the observed stat. */
     private static final java.util.regex.Pattern FIXED_THRESHOLD =
         java.util.regex.Pattern.compile("observed\\s*>\\s*([0-9]+)");
 
     /**
-     * Where a parameter class body begins in Tuner.java. A parameter may hang
+     * <p>Where a parameter class body begins in Tuner.java. A parameter may hang
      * off either base: {@code BaseParam} for one whose value describes this
      * machine, {@code ConditionDrivenParam} for one describing the network.
      */
@@ -65,7 +65,7 @@ public class TunerRttClampPressureTest {
             "(?:BaseParam|ConditionDrivenParam)");
 
     /**
-     * The clamp as streaming applies it: a positive clamp caps the sample.
+     * <p>The clamp as streaming applies it: a positive clamp caps the sample.
      *
      * @param sample the measured RTT in ms
      * @param clamp the live {@code i2p.streaming.maxRtt} in ms
@@ -76,7 +76,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * The defect. With the clamp on its 5000 ms floor, no measurement of any
+     * <p>The defect. With the clamp on its 5000 ms floor, no measurement of any
      * size reaches the old 7000 ms threshold, so the branch that exists to
      * raise the cap for a slow path is dead - and the cap is already at the
      * floor it cannot climb off.
@@ -93,7 +93,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * A sample at the clamp counts as pinned at every clamp value, which is
+     * <p>A sample at the clamp counts as pinned at every clamp value, which is
      * what lets the cap climb back off its floor: each raise lifts the clamp,
      * the sample follows it while the path really is that slow, and the climb
      * stops when the sample stops pressing.
@@ -107,7 +107,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * The boundary is the pressure fraction of the clamp, derived from the
+     * <p>The boundary is the pressure fraction of the clamp, derived from the
      * Tuner's own constant so the case cannot drift from it.
      */
     @Test
@@ -119,7 +119,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * The fast path is unchanged. This router's live {@code stream.rtt} average
+     * <p>The fast path is unchanged. This router's live {@code stream.rtt} average
      * is 1,586 ms against a 10,000 ms clamp, and neither the old threshold nor
      * the new predicate calls that pinned, so the fix does not retune a healthy
      * router.
@@ -132,7 +132,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * Nothing measured is never pinned, and a clamp of zero or less disables
+     * <p>Nothing measured is never pinned, and a clamp of zero or less disables
      * clamping in streaming, where a sample is free to be any size and cannot
      * report the clamp being too low.
      */
@@ -145,7 +145,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * A sample well above a small clamp still counts, because the smoother
+     * <p>A sample well above a small clamp still counts, because the smoother
      * settles below the clamp rather than on it - the fraction exists to catch
      * exactly that approach.
      */
@@ -159,7 +159,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * Every Tuner parameter whose observed stat is {@code stream.rtt} must test
+     * <p>Every Tuner parameter whose observed stat is {@code stream.rtt} must test
      * RTT pressure against the live clamp, never against a fixed number of
      * milliseconds.
      * <p>{@code stream.rtt} is the smoothed value {@code clampRttSample()}
@@ -192,7 +192,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * The ceiling parameters a pinned RTT is meant to raise all call the
+     * <p>The ceiling parameters a pinned RTT is meant to raise all call the
      * clamp-pressure predicate. A parameter that stops calling it has gone back
      * to a threshold its own stat cannot reach.
      */
@@ -209,7 +209,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * A parameter reading the clamped stat may compare it only to a threshold
+     * <p>A parameter reading the clamped stat may compare it only to a threshold
      * the stat can actually reach.
      *
      * @param block one parameter class body, as read from Tuner.java
@@ -239,7 +239,7 @@ public class TunerRttClampPressureTest {
     }
 
     /**
-     * Split the Tuner source into one block per parameter class.
+     * <p>Split the Tuner source into one block per parameter class.
      *
      * @param src the whole Tuner source
      * @return the parameter class bodies, in file order

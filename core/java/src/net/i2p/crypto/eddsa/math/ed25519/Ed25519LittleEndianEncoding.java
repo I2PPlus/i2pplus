@@ -3,17 +3,17 @@ package net.i2p.crypto.eddsa.math.ed25519;
 import net.i2p.crypto.eddsa.math.*;
 
 /**
- * Helper class for encoding/decoding from/to the 32 byte representation.
+ * <p>Helper class for encoding/decoding from/to the 32 byte representation.
  */
 public class Ed25519LittleEndianEncoding extends Encoding {
     /**
-     * Constructor. The field this encoding belongs to is attached afterwards
+     * <p>Constructor. The field this encoding belongs to is attached afterwards
      * by setField(), so a bare instance is the expected starting state.
      */
     public Ed25519LittleEndianEncoding() {}
 
     /**
-     * Encodes a given field element in its 32 byte representation. This is done in two steps:
+     * <p>Encodes a given field element in its 32 byte representation. This is done in two steps:
      * <ol>
      * <li>Reduce the value of the field element modulo $p$.
      * <li>Convert the field element to the 32 byte representation.
@@ -179,7 +179,7 @@ public class Ed25519LittleEndianEncoding extends Encoding {
     }
 
     /**
-     * Load 3 bytes from input.
+     * <p>Load 3 bytes from input.
      * @param in The byte array holding the little-endian value.
      * @param offset The index of the first of the three bytes to read.
      * @return The three bytes as a zero-extended 24-bit value.
@@ -192,7 +192,7 @@ public class Ed25519LittleEndianEncoding extends Encoding {
     }
 
     /**
-     * Load 4 bytes from input.
+     * <p>Load 4 bytes from input.
      * @param in The byte array holding the little-endian value.
      * @param offset The index of the first of the four bytes to read.
      * @return The four bytes as an unsigned 32-bit value in the low bits.
@@ -206,7 +206,7 @@ public class Ed25519LittleEndianEncoding extends Encoding {
     }
 
     /**
-     * Decodes a given field element in its 10 byte $2^{25.5}$ representation.
+     * <p>Decodes a given field element in its 10 byte $2^{25.5}$ representation.
      *
      * @param in The 32 byte representation.
      * @return The field element in its $2^{25.5}$ bit representation.
@@ -282,7 +282,7 @@ public class Ed25519LittleEndianEncoding extends Encoding {
     }
 
     /**
-     * Is the FieldElement negative in this encoding?
+     * <p>Is the FieldElement negative in this encoding?
      * <p>
      * Return true if $x$ is in $\{1,3,5,\dots,q-2\}$<br>
      * Return false if $x$ is in $\{0,2,4,\dots,q-1\}$

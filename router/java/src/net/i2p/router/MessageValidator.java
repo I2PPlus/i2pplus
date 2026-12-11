@@ -6,7 +6,7 @@ import net.i2p.router.util.DecayingHashSet;
 import net.i2p.util.Log;
 
 /**
- * Singleton to manage the logic (and historical data) to determine whether a message
+ * <p>Singleton to manage the logic (and historical data) to determine whether a message
  * is valid or not (meaning it isn't expired and hasn't already been received).  We'll
  * need a revamp once we start dealing with long message expirations (since it might
  * involve keeping a significant number of entries in memory), but that probably won't
@@ -14,16 +14,16 @@ import net.i2p.util.Log;
  *
  */
 public class MessageValidator {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The router validating messages. */
+    /** <p>The router validating messages. */
     private final RouterContext _context;
-    /** Recent message ids, to catch replays. */
+    /** <p>Recent message ids, to catch replays. */
     private DecayingBloomFilter _filter;
 
 
     /**
-     * Registers the duplicate and expiry rate stats the validator reports into.
+     * <p>Registers the duplicate and expiry rate stats the validator reports into.
      *
      * @param context the router context supplying the log, clock and stats used
      *                to validate messages
@@ -40,7 +40,7 @@ public class MessageValidator {
 
 
     /**
-     * Determine if this message should be accepted as valid (not expired, not a duplicate).
+     * <p>Determine if this message should be accepted as valid (not expired, not a duplicate).
      *
      * @param messageId the message ID to remember as received, so a second copy
      * with the same ID is rejected as a duplicate
@@ -66,7 +66,7 @@ public class MessageValidator {
     }
 
     /**
-     * Only check the expiration for the message.
+     * <p>Only check the expiration for the message.
      *
      * @param expiration the message expiry date in milliseconds since the epoch,
      * compared against the current time with the clock fudge factor
@@ -98,11 +98,11 @@ public class MessageValidator {
         return null;
     }
 
-    /** Bits of the timestamp that form the filter's time window. */
+    /** <p>Bits of the timestamp that form the filter's time window. */
     private static final long TIME_MASK = 0xFFFFFC00;
 
     /**
-     * Mark the message as having been received to detect duplicates.
+     * <p>Mark the message as having been received to detect duplicates.
      * Uses a decaying bloom filter to track recently received messages.
      *
      * @param messageId the unique message identifier
@@ -118,7 +118,7 @@ public class MessageValidator {
     }
 
     /**
-     * How many duplicates this filter has reported since startup, for the caller
+     * <p>How many duplicates this filter has reported since startup, for the caller
      * that reports the drop. A duplicate is only a finding while the filter is
      * nearly empty - a full one calls a message a duplicate without having seen
      * it - so the count travels with the drop rather than being its own entry.
@@ -131,7 +131,7 @@ public class MessageValidator {
     }
 
     /**
-     * The filter's collision probability, which qualifies every duplicate claim
+     * <p>The filter's collision probability, which qualifies every duplicate claim
      * this class makes.
      *
      * @return the false-positive rate, 0 before startup or for a filter too small
@@ -143,14 +143,14 @@ public class MessageValidator {
     }
 
     /**
-     * Start the message validator, initializing the duplicate detection filter.
+     * <p>Start the message validator, initializing the duplicate detection filter.
      */
     public synchronized void startup() {
         _filter = new DecayingHashSet(_context, (int)Router.CLOCK_FUDGE_FACTOR * 2, 8, "RouterMV");
     }
 
     /**
-     * Stop the message validator and clean up resources.
+     * <p>Stop the message validator and clean up resources.
      */
     synchronized void shutdown() {
         _filter.stopDecaying();

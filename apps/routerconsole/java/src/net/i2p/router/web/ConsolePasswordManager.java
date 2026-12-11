@@ -17,30 +17,30 @@ import net.i2p.router.util.RouterPasswordManager;
 import net.i2p.data.DataHelper;
 
 /**
- * Manage both plaintext and salted/hashed password storage in
+ * <p>Manage both plaintext and salted/hashed password storage in
  * {@code router.config}.
  *
  * @since 0.9.4
  */
 public class ConsolePasswordManager extends RouterPasswordManager {
 
-    /** Property marking the password migration as done. */
+    /** <p>Property marking the password migration as done. */
     private static final String PROP_MIGRATED = "routerconsole.passwordManager.migrated";
-    /** Old plaintext console password property, migrated to a hash. */
+    /** <p>Old plaintext console password property, migrated to a hash. */
     private static final String PROP_CONSOLE_OLD = "consolePassword";
-    /** User name the console password is stored under. */
+    /** <p>User name the console password is stored under. */
     private static final String CONSOLE_USER = "admin";
-    /** Suffix of the hashed password property. */
+    /** <p>Suffix of the hashed password property. */
     private static final String PROP_PBKDF2 = ".pbkdf2";
-    /** PBKDF2 rounds used when hashing a password. */
+    /** <p>PBKDF2 rounds used when hashing a password. */
     private static final int PBKDF2_ITERATIONS = 1000000;
-    /** Splits a stored hash into its parts. */
+    /** <p>Splits a stored hash into its parts. */
     private static final Pattern COLON_SPLIT = Pattern.compile(":");
-    /** Generates password salts. */
+    /** <p>Generates password salts. */
     private static final SecureRandom _random = new SecureRandom();
 
     /**
-     * Create a manager over the router's config store, migrating any legacy
+     * <p>Create a manager over the router's config store, migrating any legacy
      * plaintext "consolePassword" entry to the salted/hash form on the way in.
      *
      * @param ctx the router context whose config store holds the passwords
@@ -51,7 +51,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
 /**
- * Straight MD5. Compatible with Jetty.
+ * <p>Straight MD5. Compatible with Jetty.
  *
  * @param realm e.g. i2cp, routerconsole, etc.
  * @param subrealm the HTTP digest subrealm, hashed between the user and the password
@@ -74,7 +74,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * PBKDF2 hash for password storage.
+     * <p>PBKDF2 hash for password storage.
      * Backward compatible - checks PBKDF2 first, falls back to MD5.
      *
      * @param realm e.g. i2cp, routerconsole, etc.
@@ -107,7 +107,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * Decode a fixed-width hex string into exactly hex.length()/2 bytes.
+     * <p>Decode a fixed-width hex string into exactly hex.length()/2 bytes.
      * <p>
      * DELIBERATE DEVIATION from the DataHelper canonical-source rule:
      * {@link net.i2p.data.DataHelper#fromHexString} decodes via BigInteger and returns the
@@ -140,7 +140,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * Get all MD5 usernames and passwords. Compatible with Jetty.
+     * <p>Get all MD5 usernames and passwords. Compatible with Jetty.
      * Any "null" user is NOT included..
      *
      * @param realm e.g. i2cp, routerconsole, etc.
@@ -162,7 +162,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * Get all users with PBKDF2 passwords.
+     * <p>Get all users with PBKDF2 passwords.
      *
      * @param realm e.g. {@code routerconsole.auth.i2prouter}
      * @return Map of usernames to PBKDF2 hashes
@@ -183,7 +183,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * Migrate from plaintext to MD5 hash
+     * <p>Migrate from plaintext to MD5 hash
      * Ref: RFC 2617.
      *
      * @return success or nothing to migrate
@@ -210,7 +210,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * Straight MD5, no salt
+     * <p>Straight MD5, no salt
      * Compatible with Jetty and RFC 2617.
      * <p>
      * Upgrades to PBKDF2 on save (subrealm is unused for PBKDF2).
@@ -228,7 +228,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * Save password as PBKDF2 hash.
+     * <p>Save password as PBKDF2 hash.
      * Backward compatible - saves new PBKDF2, keeps old MD5 for migration.
      *
      * @param realm The full realm
@@ -263,7 +263,7 @@ public class ConsolePasswordManager extends RouterPasswordManager {
     }
 
     /**
-     * Encode a byte array to a lowercase hex string.
+     * <p>Encode a byte array to a lowercase hex string.
      * Two hex characters per byte with leading zeros.
      *
      * @param data the byte array to encode

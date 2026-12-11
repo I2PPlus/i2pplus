@@ -9,7 +9,7 @@ import javax.crypto.Mac;
 import javax.crypto.SecretKey;
 
 /**
- * HMAC-based Key Derivation Function (HKDF) implementation using HMAC-SHA256.
+ * <p>HMAC-based Key Derivation Function (HKDF) implementation using HMAC-SHA256.
  * <p>
  * This class implements the HKDF algorithm as specified in RFC 5869 for
  * deriving cryptographic keys from input key material. It provides secure key
@@ -29,13 +29,13 @@ import javax.crypto.SecretKey;
  */
 public final class HKDF {
 
-    /** Supplies the PRNG the derivation runs on. */
+    /** <p>Supplies the PRNG the derivation runs on. */
     private final I2PAppContext _context;
-    /** The byte 1, first value the expand step hashes. */
+    /** <p>The byte 1, first value the expand step hashes. */
     private static final byte[] ONE = new byte[] {1};
 
     /**
-     * Create an instance bound to an application context.
+     * <p>Create an instance bound to an application context.
      *
      * @param context the app context
      */
@@ -44,7 +44,7 @@ public final class HKDF {
     }
 
     /**
-     * One output, no info.
+     * <p>One output, no info.
      *
      * @param key first 32 bytes used as the key
      * @param data the input data
@@ -61,7 +61,7 @@ public final class HKDF {
     }
 
     /**
-     * One output with info.
+     * <p>One output with info.
      *
      * @param key first 32 bytes used as the key
      * @param data the input data
@@ -85,7 +85,7 @@ public final class HKDF {
     }
 
     /**
-     * Two outputs, no info.
+     * <p>Two outputs, no info.
      *
      * @param key first 32 bytes used as the key
      * @param data the input data the output keys are derived from
@@ -98,7 +98,7 @@ public final class HKDF {
     }
 
     /**
-     * Two outputs with info.
+     * <p>Two outputs with info.
      *
      * @param key first 32 bytes used as the key
      * @param data the input data the output keys are derived from

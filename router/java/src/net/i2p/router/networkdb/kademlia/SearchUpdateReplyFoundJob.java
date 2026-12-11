@@ -15,34 +15,34 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.util.Log;
 
 /**
- * Called after a match to a db search is found
+ * <p>Called after a match to a db search is found
  * <p>
  * Used only by {@link SearchJob} which is only {@link ExploreJob}ploreJob.
  */
 class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
-    /** The log for the search update. */
+    /** <p>The log for the search update. */
     private final Log _log;
-    /** The reply message that was found. */
+    /** <p>The reply message that was found. */
     private I2NPMessage _message;
-    /** The hash of the searched peer. */
+    /** <p>The hash of the searched peer. */
     private final Hash _peer;
-    /** The state of the search. */
+    /** <p>The state of the search. */
     private final SearchState _state;
-    /** The network database facade. */
+    /** <p>The network database facade. */
     private final KademliaNetworkDatabaseFacade _facade;
-    /** The search job being updated. */
+    /** <p>The search job being updated. */
     private final SearchJob _job;
-    /** The tunnel the request was sent through. */
+    /** <p>The tunnel the request was sent through. */
     private final TunnelInfo _outTunnel;
-    /** The tunnel the reply came back through. */
+    /** <p>The tunnel the reply came back through. */
     private final TunnelInfo _replyTunnel;
-    /** True if the peer is a floodfill. */
+    /** <p>True if the peer is a floodfill. */
     private final boolean _isFloodfillPeer;
-    /** When the request was sent. */
+    /** <p>When the request was sent. */
     private final long _sentOn;
 
     /**
-     * Create job with no tunnel info.
+     * <p>Create job with no tunnel info.
      *
      * @param context the router context supplying the log and the network
      * database facade
@@ -58,7 +58,7 @@ class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
     }
 
     /**
-     * Create job with tunnel info for reply routing.
+     * <p>Create job with tunnel info for reply routing.
      *
      * @param context the router context supplying the log and the network
      * database facade
@@ -87,7 +87,7 @@ class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the fixed label "Update Kademlia Search Reply Found " (note the
      *         trailing space), used to identify this job in logs and statistics
@@ -96,7 +96,7 @@ class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
     public String getName() { return "Update Kademlia Search Reply Found "; }
 
     /**
-     * Process the store message and continue the search.
+     * <p>Process the store message and continue the search.
      */
     public void runJob() {
         if (_isFloodfillPeer)
@@ -181,7 +181,7 @@ class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
     }
 
     /**
-     * Store the matched message, then continue the search.
+     * <p>Store the matched message, then continue the search.
      */
     @Override
     public void setMessage(I2NPMessage message) { _message = message; }

@@ -14,7 +14,7 @@ import net.i2p.router.transport.TransportImpl;
 import net.i2p.router.transport.udp.PeerState;
 
 /**
- * A tuner param may only propose values its own setter accepts, and it must verify
+ * <p>A tuner param may only propose values its own setter accepts, and it must verify
  * against the place its apply actually wrote.
  *
  * <p>Several setters clamp to a band of their own - a platform default, a core
@@ -30,14 +30,14 @@ import net.i2p.router.transport.udp.PeerState;
 public class TunerCalleeBoundsTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
      */
     public TunerCalleeBoundsTest() {}
 
-    /** The I2CP queue bounds the tuner uses are the ones setInternalQueueSize honours. */
+    /** <p>The I2CP queue bounds the tuner uses are the ones setInternalQueueSize honours. */
     @Test
     public void internalQueueBoundsRoundTrip() {
         int min = Tuner.internalQueueSizeMin();
@@ -54,7 +54,7 @@ public class TunerCalleeBoundsTest {
         }
     }
 
-    /** The NTCP send pool bounds the tuner uses are the ones setSendPoolCapacity honours. */
+    /** <p>The NTCP send pool bounds the tuner uses are the ones setSendPoolCapacity honours. */
     @Test
     public void sendPoolBoundsRoundTrip() {
         int min = TransportImpl.sendPoolCapacityMin();
@@ -72,7 +72,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * PeerState's own ceiling for initial concurrent messages, and the tuner bound
+     * <p>PeerState's own ceiling for initial concurrent messages, and the tuner bound
      * that must stay inside it. The 257 probe pins the ceiling itself: if the setter
      * ever moves it, the tuner bound has to move with it.
      */
@@ -92,7 +92,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * The ML-KEM pool is capped by its byte budget rather than its hard cap, and the
+     * <p>The ML-KEM pool is capped by its byte budget rather than its hard cap, and the
      * tuner ceiling stays inside it. The setter is exercised as well as the bound:
      * the tuner's own ceiling has to survive {@code setMinSize} untouched, and a
      * value above the budget has to come back capped, which is what made the param
@@ -118,7 +118,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * The throttle applies only its own validity window on the read path, so a
+     * <p>The throttle applies only its own validity window on the read path, so a
      * target outside it is never observable. The -1 restore puts the value back on
      * the config property, which is the untuned state.
      */
@@ -143,7 +143,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * The client runner pool is floored by the i2ptunnel admission gate, and the
+     * <p>The client runner pool is floored by the i2ptunnel admission gate, and the
      * router cannot compile against that constant, so the tuner's floor is read
      * back reflectively. Skipped when i2ptunnel is not on the classpath.
      */
@@ -163,7 +163,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * {@code setMaxRouterInfoLookupTime()} floors its argument at 5s while the
+     * <p>{@code setMaxRouterInfoLookupTime()} floors its argument at 5s while the
      * parameter declared 3s as its minimum, so every target in 3000-4999 was
      * rewritten up on the way in and the parameter could never reach its own
      * bottom. The 4999 probe pins the setter's floor itself: if it moves, the
@@ -186,7 +186,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * {@code setMaxLeaseSetLookupTime()} clamps to the total search-time cap, which
+     * <p>{@code setMaxLeaseSetLookupTime()} clamps to the total search-time cap, which
      * the operator controls through {@code netdb.maxSearchTime}. With the parameter's
      * ceiling fixed at 15s, an operator who set that cap to 10s left a 5s band of the
      * range unreachable — every target in it read back as "did not take effect".
@@ -209,7 +209,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * {@code Connection.setMaxSynResends()} floors at 3 while the parameter declared
+     * <p>{@code Connection.setMaxSynResends()} floors at 3 while the parameter declared
      * 2, so its own minimum was unreachable and a target of 2 read back as 3 forever.
      * Streaming is not on the router's compile classpath, so the setter is reached
      * reflectively; skipped when it is absent.
@@ -236,7 +236,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * Reads or writes one streaming static reflectively, for the bounds the router
+     * <p>Reads or writes one streaming static reflectively, for the bounds the router
      * cannot compile against.
      *
      * @param cls the streaming class holding the static
@@ -255,7 +255,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * The decision the params with no callee getter share: an applied value wins,
+     * <p>The decision the params with no callee getter share: an applied value wins,
      * and until one is applied the config-or-default reading is used. Zero is a
      * real value, not the "nothing applied" sentinel.
      */
@@ -267,7 +267,7 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * Apply and verify share one field for the params whose consumer reads a Tuner
+     * <p>Apply and verify share one field for the params whose consumer reads a Tuner
      * static. Both of these verified against a config property the tuning path never
      * writes, so every cycle reported a value that could not move; the setters below
      * are the only way in, and the getters the consumers use are the only way out.

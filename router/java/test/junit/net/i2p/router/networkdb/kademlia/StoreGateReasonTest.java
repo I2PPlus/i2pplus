@@ -17,7 +17,7 @@ import net.i2p.data.router.RouterInfo;
 import org.junit.Test;
 
 /**
- * The reason behind a {@link StoreJob#shouldStoreTo} rejection. The predicate
+ * <p>The reason behind a {@link StoreJob#shouldStoreTo} rejection. The predicate
  * answers with a bare boolean, so the NetDb lines that pass a peer over could
  * only say "old router" - and a peer that has not upgraded, a peer still on DSA
  * keys and a peer whose encryption type the router cannot name are three
@@ -31,14 +31,14 @@ import org.junit.Test;
 public class StoreGateReasonTest {
 
     /**
-     * An encryption type code this build has no {@link EncType} for - a legacy
+     * <p>An encryption type code this build has no {@link EncType} for - a legacy
      * ElGamal/1024 peer parses to this, and its {@link PublicKey#getType()} is
      * null rather than a named type.
      */
     private static final int UNKNOWN_ENC_CODE = 1;
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -47,7 +47,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * Builds a RouterInfo carrying only what the store gate reads.
+     * <p>Builds a RouterInfo carrying only what the store gate reads.
      *
      * @param version the value for the <code>router.version</code> option
      * @param sig the signing key type, non-null
@@ -68,7 +68,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * A router that passes the gate has nothing to explain, and the null says
+     * <p>A router that passes the gate has nothing to explain, and the null says
      * so - a caller that printed a reason for an accepted peer would be
      * inventing one.
      *
@@ -82,7 +82,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * A version below the gate is named with both numbers, so the reader can
+     * <p>A version below the gate is named with both numbers, so the reader can
      * tell a peer that merely has not upgraded from one that is broken.
      *
      * @since 0.9.72+
@@ -96,7 +96,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * A DSA-signed peer is named by the key type, the term a reader greps for.
+     * <p>A DSA-signed peer is named by the key type, the term a reader greps for.
      *
      * @since 0.9.72+
      */
@@ -108,7 +108,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * An encryption type this router cannot name - a legacy ElGamal/1024 peer
+     * <p>An encryption type this router cannot name - a legacy ElGamal/1024 peer
      * parses to a null EncType - is reported in prose, never as the literal
      * word "null".
      *
@@ -124,7 +124,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * A peer that fails every gate is reported as failing every gate: a line
+     * <p>A peer that fails every gate is reported as failing every gate: a line
      * that stops at the first one sends the reader to the wrong fix, and the
      * tally cannot tell the two apart.
      *
@@ -141,7 +141,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * The reason exists to ride one log line, so it must never open a
+     * <p>The reason exists to ride one log line, so it must never open a
      * continuation line of its own.
      *
      * @since 0.9.72+
@@ -154,7 +154,7 @@ public class StoreGateReasonTest {
     }
 
     /**
-     * The reason and the gate cannot disagree: a non-null reason appears for
+     * <p>The reason and the gate cannot disagree: a non-null reason appears for
      * exactly the routers the gate rejects.
      *
      * @since 0.9.72+

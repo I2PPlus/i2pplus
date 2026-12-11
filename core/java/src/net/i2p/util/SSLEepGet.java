@@ -33,7 +33,7 @@ import net.i2p.socks.SOCKS4Client;
 import net.i2p.socks.SOCKS5Client;
 
 /**
- * HTTPS only, no retries, no min and max size options, no timeout option
+ * <p>HTTPS only, no retries, no min and max size options, no timeout option
  * As of 0.9.45, supports redirect to https (redirect to http will still fail).
  * Fails on bad certs (must have a valid cert chain)
  * Self-signed certs or CAs not in the JVM key store must be loaded to be trusted.
@@ -46,57 +46,57 @@ import net.i2p.socks.SOCKS5Client;
  */
 @SuppressWarnings("PMD.CloseResource")
 public class SSLEepGet extends EepGet {
-    /** If true, save cert chain on cert error. */
+    /** <p>If true, save cert chain on cert error. */
     private int _saveCerts;
 
-    /** If true, don't do hostname verification. */
+    /** <p>If true, don't do hostname verification. */
     private boolean _bypassVerification;
 
-    /** True if called from main(), used for logging. */
+    /** <p>True if called from main(), used for logging. */
     private boolean _commandLine;
 
-    /** May be null if init failed. */
+    /** <p>May be null if init failed. */
     private final SSLContext _sslContext;
 
-    /** May be null if init failed. */
+    /** <p>May be null if init failed. */
     private SavingTrustManager _stm;
 
-    /** The type of proxy used for the connection. */
+    /** <p>The type of proxy used for the connection. */
     private final ProxyType _proxyType;
-    /** Zero to ask the config, one off, two on, three on with IPv6. */
+    /** <p>Zero to ask the config, one off, two on, three on with IPv6. */
     private int _forceDoH;
 
-    /** Directory holding the saved SSL certificates. */
+    /** <p>Directory holding the saved SSL certificates. */
     private static final String CERT_DIR = "certificates/ssl";
-    /** Config key for DNS over HTTPS lookups. */
+    /** <p>Config key for DNS over HTTPS lookups. */
     private static final String PROP_USE_DNS_OVER_HTTPS = "eepget.useDNSOverHTTPS";
-    /** Whether DNS over HTTPS is used unless configured. */
+    /** <p>Whether DNS over HTTPS is used unless configured. */
     private static final boolean DEFAULT_USE_DNS_OVER_HTTPS = true;
 
     /**
-     * Not all may be supported.
+     * <p>Not all may be supported.
      *
      * @since 0.9.33
      */
     public enum ProxyType {
-        /** No proxy. */
+        /** <p>No proxy. */
         NONE,
-        /** HTTP CONNECT proxy. */
+        /** <p>HTTP CONNECT proxy. */
         HTTP,
-        /** HTTPS proxy. */
+        /** <p>HTTPS proxy. */
         HTTPS,
-        /** Internal I2P HTTP proxy. */
+        /** <p>Internal I2P HTTP proxy. */
         INTERNAL,
-        /** SOCKS4 proxy. */
+        /** <p>SOCKS4 proxy. */
         SOCKS4,
-        /** SOCKS5 proxy. */
+        /** <p>SOCKS5 proxy. */
         SOCKS5,
-        /** Transparent proxy. */
+        /** <p>Transparent proxy. */
         TRANSPARENT
     }
 
     /**
-     * A new SSLEepGet with a new SSLState.
+     * <p>A new SSLEepGet with a new SSLState.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param outputStream stream to write the response body to; takes precedence over outputFile
@@ -107,7 +107,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Create an SSLEepGet that writes to a stream, using an existing SSL state.
+     * <p>Create an SSLEepGet that writes to a stream, using an existing SSL state.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param outputStream stream to write the response body to; takes precedence over outputFile
@@ -123,7 +123,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Create an SSLEepGet that writes to a stream, using an existing SSL state,
+     * <p>Create an SSLEepGet that writes to a stream, using an existing SSL state,
      * limited to a maximum response size.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
@@ -141,7 +141,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * A new SSLEepGet with a new SSLState.
+     * <p>A new SSLEepGet with a new SSLState.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param outputFile path of the file to write the response body to; takes precedence over outputStream
@@ -153,7 +153,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Create an SSLEepGet that writes to a file, using an existing SSL state.
+     * <p>Create an SSLEepGet that writes to a file, using an existing SSL state.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param outputFile path of the file to write the response body to; takes precedence over outputStream
@@ -169,7 +169,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Create an SSLEepGet that writes to a file, limited to a maximum response
+     * <p>Create an SSLEepGet that writes to a file, limited to a maximum response
      * size. The limit is checked as the body arrives, so an oversized or
      * gzip-bombed response is stopped before it is buffered - a reseed SU3 is
      * signature-verified only after the download.
@@ -188,7 +188,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Use a proxy.
+     * <p>Use a proxy.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param type proxy scheme used to reach the origin, or NONE for a direct connection
@@ -208,7 +208,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Use a proxy.
+     * <p>Use a proxy.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param type proxy scheme used to reach the origin, or NONE for a direct connection
@@ -247,7 +247,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Use a proxy.
+     * <p>Use a proxy.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param type proxy scheme used to reach the origin, or NONE for a direct connection
@@ -267,7 +267,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Use a proxy.
+     * <p>Use a proxy.
      *
      * @param ctx the router context supplying config, logging, and the cert directories
      * @param type proxy scheme used to reach the origin, or NONE for a direct connection
@@ -297,7 +297,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Use a proxy, limited to a maximum response size. The limit is checked as the
+     * <p>Use a proxy, limited to a maximum response size. The limit is checked as the
      * body arrives, so an oversized or gzip-bombed response is stopped before it
      * is buffered.
      *
@@ -339,7 +339,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Output file and output stream: one null, one non-null.
+     * <p>Output file and output stream: one null, one non-null.
      *
      * @param ctx the application context, may be null
      * @param outputFile the file to write the content to, or null to use the stream
@@ -366,7 +366,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Loads certs from location of javax.net.ssl.keyStore property,
+     * <p>Loads certs from location of javax.net.ssl.keyStore property,
      * else from $JAVA_HOME/lib/security/jssacacerts,
      * else from $JAVA_HOME/lib/security/cacerts.
      * <p>
@@ -431,19 +431,19 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * From http://blogs.sun.com/andreas/resource/InstallCert.java
+     * <p>From http://blogs.sun.com/andreas/resource/InstallCert.java
      * This just saves the certificate chain for later inspection.
      *
      * @since 0.8.2
      */
     private static class SavingTrustManager implements X509TrustManager {
-        /** The trust manager this one delegates to. */
+        /** <p>The trust manager this one delegates to. */
         private final X509TrustManager tm;
-        /** The certificate chain received from the peer. */
+        /** <p>The certificate chain received from the peer. */
         private X509Certificate[] chain;
 
         /**
-         * Wraps the trust manager to save the chain.
+         * <p>Wraps the trust manager to save the chain.
          *
          * @param tm the trust manager to delegate to
          */
@@ -452,7 +452,7 @@ public class SSLEepGet extends EepGet {
         }
 
         /**
-         * Issuers accepted by the wrapped trust manager.
+         * <p>Issuers accepted by the wrapped trust manager.
          *
          * @return the accepted issuers
          */
@@ -462,7 +462,7 @@ public class SSLEepGet extends EepGet {
         }
 
         /**
-         * Reject all client certificates.
+         * <p>Reject all client certificates.
          */
         @Override
         public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
@@ -470,7 +470,7 @@ public class SSLEepGet extends EepGet {
         }
 
         /**
-         * Save the presented chain, delegating to the wrapped trust manager.
+         * <p>Save the presented chain, delegating to the wrapped trust manager.
          */
         @Override
         public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
@@ -480,7 +480,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Modified from http://blogs.sun.com/andreas/resource/InstallCert.java
+     * <p>Modified from http://blogs.sun.com/andreas/resource/InstallCert.java
      *
      * @param host the server host name, used to name the saved .crt files
      * @param stm the trust manager holding the captured server certificate chain
@@ -512,16 +512,16 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * An opaque class for the caller to pass to repeated instantiations of SSLEepGet.
+     * <p>An opaque class for the caller to pass to repeated instantiations of SSLEepGet.
      *
      * @since 0.8.2
      */
     public static class SSLState {
-        /** The SSL context being cached. */
+        /** <p>The SSL context being cached. */
         private final SSLContext context;
 
         /**
-         * Caches one SSL context.
+         * <p>Caches one SSL context.
          *
          * @param ctx the SSL context to cache
          */
@@ -531,7 +531,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Pass this back to the next SSLEepGet constructor for faster fetches.
+     * <p>Pass this back to the next SSLEepGet constructor for faster fetches.
      * This may be called either after the constructor or after the fetch.
      *
      * @return the SSL state
@@ -542,7 +542,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Override the config setting, force DNSoverHTTPS on or off
+     * <p>Override the config setting, force DNSoverHTTPS on or off
      * Call before the fetch.
      *
      * @param on true to force DoH on, false to force it off, overriding eepget.useDNSOverHTTPS
@@ -553,7 +553,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Override the config setting, force DNSoverHTTPS on or off
+     * <p>Override the config setting, force DNSoverHTTPS on or off
      * Call before the fetch.
      *
      * @param on true to force DoH on, false to force it off, overriding eepget.useDNSOverHTTPS
@@ -567,7 +567,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Fetch the resource over SSL.
+     * <p>Fetch the resource over SSL.
      */
     @Override
     protected void doFetch(SocketTimeout timeout) throws IOException {
@@ -760,7 +760,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Send the HTTP request over SSL.
+     * <p>Send the HTTP request over SSL.
      */
     @Override
     protected void sendRequest(SocketTimeout timeout) throws IOException {
@@ -928,7 +928,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Connect to a HTTP proxy.
+     * <p>Connect to a HTTP proxy.
      * Proxy address must be in _proxyHost and _proxyPort.
      * Side effects: Sets _proxy, _proxyIn, _proxyOut,
      * and other globals via readHeaders().
@@ -952,7 +952,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Connect to a HTTP proxy.
+     * <p>Connect to a HTTP proxy.
      * Proxy address must be in _proxyHost and _proxyPort.
      * Side effects: Sets _proxy, _proxyIn, _proxyOut,
      * and other globals via readHeaders().
@@ -969,7 +969,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Connect to a HTTP proxy.
+     * <p>Connect to a HTTP proxy.
      * Proxy address must be in _proxyHost and _proxyPort.
      * Side effects: Sets _proxyIn, _proxyOut,
      * and other globals via readHeaders().
@@ -1022,7 +1022,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Whether a connect must use SOCKS 5 even though the configured proxy type is
+     * <p>Whether a connect must use SOCKS 5 even though the configured proxy type is
      * SOCKS 4.
      * <p>
      * SOCKS 4 has no way to name an IPv6 destination: {@link
@@ -1043,7 +1043,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Says out loud that a SOCKS 4 proxy was upgraded to SOCKS 5 for one connect.
+     * <p>Says out loud that a SOCKS 4 proxy was upgraded to SOCKS 5 for one connect.
      * Throttled because a proxy that cannot do SOCKS 4 over IPv6 is asked on every
      * fetch, not once.
      *
@@ -1059,7 +1059,7 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Connects to a SOCKS proxy and asks it to reach the URL's host and port.
+     * <p>Connects to a SOCKS proxy and asks it to reach the URL's host and port.
      * <p>
      * Side effects: opens the TCP connection to <code>_proxyHost</code>:
      * <code>_proxyPort</code>, runs the SOCKS handshake over it, then stores the

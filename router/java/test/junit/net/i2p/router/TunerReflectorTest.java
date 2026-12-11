@@ -8,7 +8,7 @@ import org.junit.Assume;
 import org.junit.Test;
 
 /**
- * Regression tests for the reflective calls the auto-tuner makes into modules it
+ * <p>Regression tests for the reflective calls the auto-tuner makes into modules it
  * cannot compile against.
  *
  * <p>The trap is the combination the streaming module happens to use: a
@@ -25,20 +25,20 @@ import org.junit.Test;
  */
 public class TunerReflectorTest {
 
-    /** Package-private class with public and package-private statics. */
+    /** <p>Package-private class with public and package-private statics. */
     private static final String HIDDEN = "net.i2p.router.reflector.HiddenTarget";
 
-    /** Subclass inheriting a package-private static it never redeclares. */
+    /** <p>Subclass inheriting a package-private static it never redeclares. */
     private static final String DERIVED = "net.i2p.router.reflector.DerivedTarget";
 
-    /** Public class with a package-private static - the other half of the trap. */
+    /** <p>Public class with a package-private static - the other half of the trap. */
     public static class VisibleClass {
         private static int _value = 11;
         static int getValue() {return _value;}
         static void setValue(int v) {_value = v;}
     }
 
-    /** Non-public class with long and double statics, for the wider getter types. */
+    /** <p>Non-public class with long and double statics, for the wider getter types. */
     static class WideTarget {
         private static long _long = 5L;
         private static double _double = 2.5d;
@@ -49,7 +49,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * A public static on a non-public class across a package boundary must still be
+     * <p>A public static on a non-public class across a package boundary must still be
      * reachable - the exact shape of streaming's ConnectionOptions, and the case
      * that silently tuned nothing before findStaticMethod().
      *
@@ -70,7 +70,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * A package-private member is invisible to getMethod, so it needs getDeclaredMethod.
+     * <p>A package-private member is invisible to getMethod, so it needs getDeclaredMethod.
      *
      * @throws Exception if the {@code HiddenTarget} fixture class is not on the test
      *                   classpath
@@ -88,7 +88,7 @@ public class TunerReflectorTest {
         }
     }
 
-    /** A non-public static on a public class must be reachable too. */
+    /** <p>A non-public static on a public class must be reachable too. */
     @Test
     public void reachesPackagePrivateStaticOnPublicClass() {
         int before = Tuner.callStaticInt(VisibleClass.class, "getValue", -1);
@@ -101,7 +101,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * The lookup walks superclasses, since not every target declares its member -
+     * <p>The lookup walks superclasses, since not every target declares its member -
      * and an inherited package-private member is one getMethod never finds.
      *
      * @throws Exception if the {@code DerivedTarget} fixture class is not on the test
@@ -116,7 +116,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * A genuinely missing method yields the fallback and never throws.
+     * <p>A genuinely missing method yields the fallback and never throws.
      *
      * @throws Exception if the {@code HiddenTarget} fixture class is not on the test
      *                   classpath
@@ -131,7 +131,7 @@ public class TunerReflectorTest {
                      before, Tuner.callStaticInt(c, "getValue", -1));
     }
 
-    /** A class that is not loaded yet yields the fallback, for the retry-next-cycle path. */
+    /** <p>A class that is not loaded yet yields the fallback, for the retry-next-cycle path. */
     @Test
     public void nullClassYieldsFallback() {
         assertEquals(-1, Tuner.callStaticInt(null, "getValue", -1));
@@ -142,7 +142,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * A null class handed to the lookup directly is a programming error, and it has
+     * <p>A null class handed to the lookup directly is a programming error, and it has
      * to read as one: NoSuchMethodException, not the NullPointerException the
      * failure message would otherwise produce by dereferencing the argument.
      */
@@ -157,7 +157,7 @@ public class TunerReflectorTest {
         }
     }
 
-    /** Long and double getters reach the same non-public shapes as the int ones. */
+    /** <p>Long and double getters reach the same non-public shapes as the int ones. */
     @Test
     public void reachesLongAndDoubleMembers() {
         Tuner.callStaticSetLong(WideTarget.class, "setLong", 17L);
@@ -166,7 +166,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * A wrong parameter type is a missing method, not a call: the streaming module
+     * <p>A wrong parameter type is a missing method, not a call: the streaming module
      * has setters differing only by signature (setMinPacingRate takes a long,
      * setMinPacingRateKBps an int), so resolving must refuse the near-miss rather
      * than invoke something adjacent. Asserted on the lookup, so the failure
@@ -183,7 +183,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * A reflective failure is reported once per class and method, and never again.
+     * <p>A reflective failure is reported once per class and method, and never again.
      * The dedup is the behaviour that keeps a permanent failure visible without
      * emitting it every cycle, so it is pinned here: it must fire on the first
      * failure, stay quiet on repeats, and keep separate keys for separate methods,
@@ -207,7 +207,7 @@ public class TunerReflectorTest {
                     Tuner.shouldReportReflectorFailure(null, "unloadedClassMethod"));
     }
 
-    /** The dedup key names the class and method, so the log line stays greppable. */
+    /** <p>The dedup key names the class and method, so the log line stays greppable. */
     @Test
     public void failureKeyNamesClassAndMethod() {
         assertEquals(VisibleClass.class.getName() + "#getValue",
@@ -217,7 +217,7 @@ public class TunerReflectorTest {
     }
 
     /**
-     * The real target that started this: ConnectionOptions is a package-private
+     * <p>The real target that started this: ConnectionOptions is a package-private
      * class in a module the router cannot compile against, and every streaming
      * param backed by it reported a fallback instead of a live reading.
      *

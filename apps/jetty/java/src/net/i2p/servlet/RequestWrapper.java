@@ -15,7 +15,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * Wraps an HttpServletRequest and adds multipart-aware access to the
+ * <p>Wraps an HttpServletRequest and adds multipart-aware access to the
  * parameters and files of a <code>multipart/form-data</code> request,
  * using the Servlet 3.0 <code>Part</code> API.
  *
@@ -32,19 +32,19 @@ import net.i2p.util.Log;
  */
 public class RequestWrapper {
 
-    /** The request being wrapped. */
+    /** <p>The request being wrapped. */
     private final HttpServletRequest httpRequest;
-    /** True when the body is a multipart form. */
+    /** <p>True when the body is a multipart form. */
     private final boolean isMultiPartRequest;
-    /** Parameter values decoded from the body. */
+    /** <p>Parameter values decoded from the body. */
     private final Hashtable<String, String> cache;
-    /** Parameter names already enumerated. */
+    /** <p>Parameter names already enumerated. */
     private Hashtable<String, Integer> cachedParameterNames;
-    /** Largest parameter value read, in bytes. */
+    /** <p>Largest parameter value read, in bytes. */
     private static final int MAX_STRING_SIZE = 64*1024;
 
     /**
-     * Wrap a servlet request, noting whether it carries multipart parts.
+     * <p>Wrap a servlet request, noting whether it carries multipart parts.
      *
      * @param httpRequest the request to wrap
      */
@@ -56,7 +56,7 @@ public class RequestWrapper {
     }
 
     /**
-     * The session bound to this request.
+     * <p>The session bound to this request.
      *
      * @param b true to create a session when the request has none
      * @return the bound session, or a new one when b is true
@@ -64,7 +64,7 @@ public class RequestWrapper {
     public HttpSession getSession(boolean b) {return httpRequest.getSession(b);}
 
     /**
-     * Look up a request parameter, falling back to the multipart part of the
+     * <p>Look up a request parameter, falling back to the multipart part of the
      * same name.
      *
      * @param name Specific parameter key
@@ -74,14 +74,14 @@ public class RequestWrapper {
     public String getParameter(String name) {return getParameter(name, null);}
 
     /**
-     * The session bound to this request, created if it has none.
+     * <p>The session bound to this request, created if it has none.
      *
      * @return the bound session, created if the request has none
      */
     public HttpSession getSession() {return httpRequest.getSession();}
 
     /**
-     * The names this request carries, multipart part names included.
+     * <p>The names this request carries, multipart part names included.
      *
      * @return List of request parameter names
      * @throws IllegalStateException if the request is too large
@@ -102,21 +102,21 @@ public class RequestWrapper {
     }
 
     /**
-     * The declared length of the request body.
+     * <p>The declared length of the request body.
      *
      * @return The total length of the content.
      */
     public int getContentLength() {return httpRequest.getContentLength();}
 
     /**
-     * The request's content type header.
+     * <p>The request's content type header.
      *
      * @return The content type of the request.
      */
     public String getContentType() {return httpRequest.getContentType();}
 
     /**
-     * The content type declared by a single multipart part.
+     * <p>The content type declared by a single multipart part.
      *
      * @param partName the multipart part to read the content type from
      * @return the content type
@@ -136,7 +136,7 @@ public class RequestWrapper {
     }
 
     /**
-     * Look up a request attribute; multipart parts are not consulted.
+     * <p>Look up a request attribute; multipart parts are not consulted.
      *
      * @param string the name of the request attribute to look up
      * @return the attribute, or null when the request carries none of that name
@@ -144,7 +144,7 @@ public class RequestWrapper {
     public Object getAttribute(String string) {return httpRequest.getAttribute(string);}
 
     /**
-     * Look up a request parameter or multipart part, falling back to a default.
+     * <p>Look up a request parameter or multipart part, falling back to a default.
      *
      * @param name the request parameter or multipart part name to look up
      * @param defaultValue returned when the request carries no value for name; for a
@@ -190,7 +190,7 @@ public class RequestWrapper {
     }
 
     /**
-     * The filename the client submitted with a multipart part.
+     * <p>The filename the client submitted with a multipart part.
      *
      * @param partName the multipart part to read the submitted filename from
      * @return the submitted filename, or null when the part is absent
@@ -210,7 +210,7 @@ public class RequestWrapper {
     }
 
     /**
-     * Open a multipart part's body for reading.
+     * <p>Open a multipart part's body for reading.
      *
      * @param partName the multipart part to open the body of
      * @return the input stream
@@ -230,7 +230,7 @@ public class RequestWrapper {
     }
 
     /**
-     * Log a request error.
+     * <p>Log a request error.
      *
      * @param e the exception to log
      * @since 0.9.33

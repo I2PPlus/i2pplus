@@ -50,20 +50,20 @@ import javax.security.auth.x500.X500Principal;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Java X.509 certificate utilities, consolidated from various places.
+ * <p>Java X.509 certificate utilities, consolidated from various places.
  *
  * @since 0.9.9
  */
 public final class CertUtil {
 
-    /** Utility class. */
+    /** <p>Utility class. */
     private CertUtil() {}
 
-    /** Directory the certificates are kept in. */
+    /** <p>Directory the certificates are kept in. */
     private static final String CERT_DIR = "certificates";
-    /** Directory the revocations are kept in. */
+    /** <p>Directory the revocations are kept in. */
     private static final String REVOCATION_DIR = "revocations";
-    /** Line length used when writing a certificate. */
+    /** <p>Line length used when writing a certificate. */
     private static final int LINE_LENGTH = 64;
 
     static {
@@ -71,7 +71,7 @@ public final class CertUtil {
     }
 
     /**
-     * Write a certificate to a file in base64 format.
+     * <p>Write a certificate to a file in base64 format.
      *
      * @param cert the certificate to save
      * @param file the file to write to
@@ -92,7 +92,7 @@ public final class CertUtil {
     }
 
     /**
-     * Writes the private key and all certs in base64 format.
+     * <p>Writes the private key and all certs in base64 format.
      * Does NOT close the stream. Throws on all errors.
      *
      * @param pk non-null
@@ -115,7 +115,7 @@ public final class CertUtil {
     }
 
     /**
-     * Modified from:
+     * <p>Modified from:
      * http://www.exampledepot.com/egs/java.security.cert/ExportCert.html
      * <p>
      * Writes a certificate in base64 format.
@@ -134,7 +134,7 @@ public final class CertUtil {
     }
 
     /**
-     * Modified from:
+     * <p>Modified from:
      * http://www.exampledepot.com/egs/java.security.cert/ExportCert.html
      * <p>
      * Writes a private key in base64 format.
@@ -156,7 +156,7 @@ public final class CertUtil {
     }
 
     /**
-     * Modified from:
+     * <p>Modified from:
      * http://www.exampledepot.com/egs/java.security.cert/ExportCert.html
      * <p>
      * Writes data in base64 format.
@@ -183,7 +183,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get the set of Subject Alternative Names, including
+     * <p>Get the set of Subject Alternative Names, including
      * DNSNames, RFC822Names, IPv4 and v6 addresses as strings.
      * <p>
      * see {@link java.security.cert.X509Certificate#getSubjectAlternativeNames}.
@@ -208,7 +208,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get a value out of the subject distinguished name.
+     * <p>Get a value out of the subject distinguished name.
      * <p>
      * Warning - unsupported in Android (no javax.naming), returns null.
      *
@@ -222,7 +222,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get a value out of the issuer distinguished name.
+     * <p>Get a value out of the issuer distinguished name.
      * <p>
      * Warning - unsupported in Android (no javax.naming), returns null.
      *
@@ -237,7 +237,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get a value out of a X500Principal.
+     * <p>Get a value out of a X500Principal.
      * <p>
      * Warning - unsupported in Android (no javax.naming), returns null.
      *
@@ -275,7 +275,7 @@ public final class CertUtil {
     }
 
     /**
-     * Records a certificate error for display.
+     * <p>Records a certificate error for display.
      *
      * @param msg what went wrong
      * @param t the exception, may be null
@@ -285,7 +285,7 @@ public final class CertUtil {
     }
 
     /**
-     * Logs a certificate message at a given level.
+     * <p>Logs a certificate message at a given level.
      *
      * @param ctx the context to log through
      * @param level the log level
@@ -298,7 +298,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get the Java public key from a X.509 certificate file.
+     * <p>Get the Java public key from a X.509 certificate file.
      * Throws if the certificate is invalid (e.g. expired).
      * <p>
      * This DOES check for revocation.
@@ -318,7 +318,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get the certificate from a X.509 certificate file.
+     * <p>Get the certificate from a X.509 certificate file.
      * Throws if the certificate is invalid (e.g. expired).
      * <p>
      * This does NOT check for revocation.
@@ -360,7 +360,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get a single Private Key from an input stream.
+     * <p>Get a single Private Key from an input stream.
      * Does NOT close the stream.
      *
      * @param in the input stream to read from
@@ -420,7 +420,7 @@ public final class CertUtil {
     }
 
     /**
-     * Get one or more certificates from an input stream.
+     * <p>Get one or more certificates from an input stream.
      * Throws if any certificate is invalid (e.g. expired).
      * Does NOT close the stream.
      * <p>
@@ -458,7 +458,7 @@ public final class CertUtil {
     }
 
     /**
-     * Write a CRL to a file in base64 format.
+     * <p>Write a CRL to a file in base64 format.
      *
      * @param crl the CRL to save
      * @param file the file to write to
@@ -485,7 +485,7 @@ public final class CertUtil {
     }
 
     /**
-     * Writes a CRL in base64 format.
+     * <p>Writes a CRL in base64 format.
      * Does NOT close the stream. Throws on all errors.
      *
      * @param crl the CRL to export
@@ -500,7 +500,7 @@ public final class CertUtil {
     }
 
     /**
-     * Is the certificate revoked?
+     * <p>Is the certificate revoked?
      * This loads the CRLs from disk.
      * For efficiency, call {@link #loadCRLs()} and then pass to isRevoked().
      *
@@ -513,7 +513,7 @@ public final class CertUtil {
     }
 
     /**
-     * Is the certificate revoked?
+     * <p>Is the certificate revoked?
      * This loads the CRLs from disk.
      * For efficiency, call loadCRLs() and then pass to {@link #isRevoked}.
      *
@@ -528,7 +528,7 @@ public final class CertUtil {
     }
 
     /**
-     * Is the certificate revoked?
+     * <p>Is the certificate revoked?
      *
      * @param store the cert store containing CRLs
      * @param cert the certificate to check
@@ -547,7 +547,7 @@ public final class CertUtil {
     }
 
     /**
-     * Load CRLs from standard locations.
+     * <p>Load CRLs from standard locations.
      *
      * @return non-null, possibly empty
      * @since 0.9.25
@@ -557,7 +557,7 @@ public final class CertUtil {
     }
 
     /**
-     * Load CRLs from standard locations.
+     * <p>Load CRLs from standard locations.
      *
      * @param ctx the application context
      * @return non-null, possibly empty
@@ -587,7 +587,7 @@ public final class CertUtil {
     }
 
     /**
-     * Load CRLs from the directory into the set.
+     * <p>Load CRLs from the directory into the set.
      *
      * @param crls the set to add CRLs to
      * @param dir the directory to load from
@@ -613,7 +613,7 @@ public final class CertUtil {
     }
 
     /**
-     * Load a CRL.
+     * <p>Load a CRL.
      *
      * @param file the CRL file to read
      * @return non-null, possibly empty
@@ -628,7 +628,7 @@ public final class CertUtil {
     }
 
     /**
-     * Load a CRL. Does NOT Close the stream.
+     * <p>Load a CRL. Does NOT Close the stream.
      *
      * @param in the input stream to read from
      * @return non-null
@@ -641,7 +641,7 @@ public final class CertUtil {
     }
 
     /**
-     * For testing purposes.
+     * <p>For testing purposes.
      * @param args a command verb followed by a file path; args[0] selects
      *             the operation and args[1] is the file it is applied to
      */
@@ -688,13 +688,13 @@ public final class CertUtil {
     }
 
     /**
-     * CertUtil.main() warns about a certificate that expires within this
+     * <p>CertUtil.main() warns about a certificate that expires within this
      * much time from now - six months.
      */
     private static final long CHECK = 180 * 24 * 60 * 60 * 1000L;
 
     /**
-     * For use in the build process.
+     * <p>For use in the build process.
      *
      * @param dir the data directory holding the certificates and the
      *            revocation subdirectory

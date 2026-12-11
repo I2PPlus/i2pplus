@@ -1,24 +1,24 @@
 package com.southernstorm.noise.crypto.chacha20;
 
 /**
- * Implementation of the ChaCha20 core hash transformation.
+ * <p>Implementation of the ChaCha20 core hash transformation.
  */
 public final class ChaChaCore {
 
-    /** First state word, part of the ChaCha sigma constant. */
+    /** <p>First state word, part of the ChaCha sigma constant. */
     private static final int INIT0 = char4('e', 'x', 'p', 'a');
-    /** Second state word, part of the ChaCha sigma constant. */
+    /** <p>Second state word, part of the ChaCha sigma constant. */
     private static final int INIT1 = char4('n', 'd', ' ', '3');
-    /** Third state word, part of the ChaCha sigma constant. */
+    /** <p>Third state word, part of the ChaCha sigma constant. */
     private static final int INIT2 = char4('2', '-', 'b', 'y');
-    /** Fourth state word, part of the ChaCha sigma constant. */
+    /** <p>Fourth state word, part of the ChaCha sigma constant. */
     private static final int INIT3 = char4('t', 'e', ' ', 'k');
 
-    /** Not called, the core class is never instantiated. */
+    /** <p>Not called, the core class is never instantiated. */
     private ChaChaCore() {}
 
     /**
-     * Hashes an input block with ChaCha20.
+     * <p>Hashes an input block with ChaCha20.
      *
      * @param output The output block, which must contain at least 16
      *               elements and must not overlap with the input.
@@ -53,7 +53,7 @@ public final class ChaChaCore {
     }
 
     /**
-     * Packs four characters into one state word.
+     * <p>Packs four characters into one state word.
      *
      * @param c1 the first character
      * @param c2 the second character
@@ -66,7 +66,7 @@ public final class ChaChaCore {
     }
 
     /**
-     * Reads four bytes as a little endian word.
+     * <p>Reads four bytes as a little endian word.
      *
      * @param key the bytes to read
      * @param offset where to read from
@@ -77,7 +77,7 @@ public final class ChaChaCore {
     }
 
     /**
-     * Initializes a ChaCha20 block with a 256-bit key.
+     * <p>Initializes a ChaCha20 block with a 256-bit key.
      *
      * @param output The output block, which must consist of at
      *               least 16 words.
@@ -104,7 +104,7 @@ public final class ChaChaCore {
     }
 
     /**
-     * Initializes the 64-bit initialization vector in a ChaCha20 block.
+     * <p>Initializes the 64-bit initialization vector in a ChaCha20 block.
      *
      * @param output The output block, which must consist of at
      *               least 16 words and must have been initialized by {@link #initKey256}
@@ -121,28 +121,28 @@ public final class ChaChaCore {
     }
 
     /**
-     * Rotates the word left by 16 bits.
+     * <p>Rotates the word left by 16 bits.
      *
      * @param v the word to rotate
      * @return the rotated word
      */
     private static int leftRotate16(int v) {return v << 16 | (v >>> 16);}
     /**
-     * Rotates the word left by 12 bits.
+     * <p>Rotates the word left by 12 bits.
      *
      * @param v the word to rotate
      * @return the rotated word
      */
     private static int leftRotate12(int v) {return v << 12 | (v >>> 20);}
     /**
-     * Rotates the word left by 8 bits.
+     * <p>Rotates the word left by 8 bits.
      *
      * @param v the word to rotate
      * @return the rotated word
      */
     private static int leftRotate8(int v) {return v << 8 | (v >>> 24);}
     /**
-     * Rotates the word left by 7 bits.
+     * <p>Rotates the word left by 7 bits.
      *
      * @param v the word to rotate
      * @return the rotated word
@@ -150,7 +150,7 @@ public final class ChaChaCore {
     private static int leftRotate7(int v) {return v << 7 | (v >>> 25);}
 
     /**
-     * Applies the ChaCha quarter round to four state words.
+     * <p>Applies the ChaCha quarter round to four state words.
      *
      * @param v the state words
      * @param a index of the first word
@@ -170,7 +170,7 @@ public final class ChaChaCore {
     }
 
     /**
-     * XOR's the output of ChaCha20 with a byte buffer.
+     * <p>XOR's the output of ChaCha20 with a byte buffer.
      *
      * @param input The input byte buffer.
      * @param inputOffset The offset of the first input byte.

@@ -15,7 +15,7 @@ import net.i2p.data.TunnelId;
 import net.i2p.router.TunnelInfo;
 
 /**
- * Lease rotation for floodfill propagation must not cut the lease a live
+ * <p>Lease rotation for floodfill propagation must not cut the lease a live
  * connection is sitting on, and the bound that stops a busy router from
  * postponing propagation forever.
  *
@@ -24,7 +24,7 @@ import net.i2p.router.TunnelInfo;
 public class TunnelPoolRotationTrafficTest {
 
     private static final long MINUTE = 60 * 1000L;
-    /** Arbitrary positive "now" - the helpers use absolute timestamps, 0 means never. */
+    /** <p>Arbitrary positive "now" - the helpers use absolute timestamps, 0 means never. */
     private static final long NOW = 1_000_000_000L;
     private static final long WINDOW = TunnelPool.LEASE_TRAFFIC_WINDOW_MS;
 
@@ -35,7 +35,7 @@ public class TunnelPoolRotationTrafficTest {
     }
 
     /**
-     * A tunnel whose only relevant facts are its identity and its last real
+     * <p>A tunnel whose only relevant facts are its identity and its last real
      * traffic.
      *
      * @param gw this tunnel's gateway
@@ -51,7 +51,7 @@ public class TunnelPoolRotationTrafficTest {
         return ti;
     }
 
-    /** A lease naming a gateway and a receive tunnel id; -1 leaves the id unset. */
+    /** <p>A lease naming a gateway and a receive tunnel id; -1 leaves the id unset. */
     private static Lease lease(Hash gw, long id) {
         Lease rv = new Lease();
         rv.setGateway(gw);
@@ -62,28 +62,28 @@ public class TunnelPoolRotationTrafficTest {
 
     // ---------- the withhold decision ----------
 
-    /** A tunnel carrying traffic inside the window is a live connection - leave it alone. */
+    /** <p>A tunnel carrying traffic inside the window is a live connection - leave it alone. */
     @Test
     public void testLiveTrafficWithholdsRotation() {
         TunnelInfo ti = tunnel(hash((byte) 1), 11, NOW - MINUTE);
         assertTrue(TunnelPool.shouldWithholdRotation(ti, NOW, WINDOW, 0));
     }
 
-    /** A tunnel that has never carried traffic is idle, and rotation is free. */
+    /** <p>A tunnel that has never carried traffic is idle, and rotation is free. */
     @Test
     public void testNoTrafficEverAllowsRotation() {
         TunnelInfo ti = tunnel(hash((byte) 2), 12, 0);
         assertFalse(TunnelPool.shouldWithholdRotation(ti, NOW, WINDOW, 0));
     }
 
-    /** Traffic older than the window is a connection that has already gone quiet. */
+    /** <p>Traffic older than the window is a connection that has already gone quiet. */
     @Test
     public void testStaleTrafficAllowsRotation() {
         TunnelInfo ti = tunnel(hash((byte) 3), 13, NOW - WINDOW - MINUTE);
         assertFalse(TunnelPool.shouldWithholdRotation(ti, NOW, WINDOW, 0));
     }
 
-    /** The window is exclusive: traffic exactly one window old no longer protects the lease. */
+    /** <p>The window is exclusive: traffic exactly one window old no longer protects the lease. */
     @Test
     public void testWindowBoundary() {
         TunnelInfo justInside = tunnel(hash((byte) 4), 14, NOW - WINDOW + 1);
@@ -93,7 +93,7 @@ public class TunnelPoolRotationTrafficTest {
     }
 
     /**
-     * The bound: a busy router still re-floods its LeaseSet. Propagation is what
+     * <p>The bound: a busy router still re-floods its LeaseSet. Propagation is what
      * rotation exists for, so after the cap the traffic loses.
      */
     @Test
@@ -105,7 +105,7 @@ public class TunnelPoolRotationTrafficTest {
         assertFalse(TunnelPool.shouldWithholdRotation(ti, NOW, WINDOW, cap + 5));
     }
 
-    /** A lease with no tunnel behind it cannot be carrying anything. */
+    /** <p>A lease with no tunnel behind it cannot be carrying anything. */
     @Test
     public void testNoTunnelAllowsRotation() {
         assertFalse(TunnelPool.shouldWithholdRotation(null, NOW, WINDOW, 0));
@@ -113,7 +113,7 @@ public class TunnelPoolRotationTrafficTest {
 
     // ---------- lease to tunnel matching ----------
 
-    /** The identity of a lease is the (gateway, receive tunnel id) pair. */
+    /** <p>The identity of a lease is the (gateway, receive tunnel id) pair. */
     @Test
     public void testMatchesGatewayAndTunnelId() {
         Hash gw = hash((byte) 7);
@@ -121,7 +121,7 @@ public class TunnelPoolRotationTrafficTest {
         assertSame(tunnels.get(1), TunnelPool.tunnelForLease(tunnels, lease(gw, 22)));
     }
 
-    /** The same gateway with a different tunnel id is a different tunnel. */
+    /** <p>The same gateway with a different tunnel id is a different tunnel. */
     @Test
     public void testDifferentTunnelIdDoesNotMatch() {
         Hash gw = hash((byte) 9);
@@ -129,14 +129,14 @@ public class TunnelPoolRotationTrafficTest {
         assertNull(TunnelPool.tunnelForLease(tunnels, lease(gw, 24)));
     }
 
-    /** A lease the pool does not hold has no tunnel, and nothing is protected. */
+    /** <p>A lease the pool does not hold has no tunnel, and nothing is protected. */
     @Test
     public void testUnknownGatewayDoesNotMatch() {
         List<TunnelInfo> tunnels = Collections.singletonList(tunnel(hash((byte) 10), 25, 0));
         assertNull(TunnelPool.tunnelForLease(tunnels, lease(hash((byte) 11), 25)));
     }
 
-    /** Degenerate inputs match nothing rather than throwing. */
+    /** <p>Degenerate inputs match nothing rather than throwing. */
     @Test
     public void testDegenerateMatching() {
         List<TunnelInfo> tunnels = Collections.singletonList(tunnel(hash((byte) 12), 26, 0));
@@ -146,7 +146,7 @@ public class TunnelPoolRotationTrafficTest {
         assertNull(TunnelPool.tunnelForLease(tunnels, lease(hash((byte) 12), -1)));
     }
 
-    /** The boolean view of the same match stays consistent with the lookup. */
+    /** <p>The boolean view of the same match stays consistent with the lookup. */
     @Test
     public void testHoldsTunnelForAgreesWithLookup() {
         Hash gw = hash((byte) 13);

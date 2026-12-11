@@ -23,7 +23,7 @@ import net.i2p.router.networkdb.kademlia.MessageWrapper.OneTimeSession;
 import net.i2p.util.Log;
 
 /**
- * A tunnel build request record, in one of three formats.
+ * <p>A tunnel build request record, in one of three formats.
  * The original 222-byte ElGamal format, the new 464-byte ECIES format,
  * and the newest 154-byte ECIES format.
  * See proposal 152 and 157 for details on the new formats.
@@ -126,139 +126,139 @@ import net.i2p.util.Log;
  *
  */
 public class BuildRequestRecord {
-    /** The raw record data. */
+    /** <p>The raw record data. */
     private final byte[] _data;
-    /** True if ECIES format, false if ElGamal. */
+    /** <p>True if ECIES format, false if ElGamal. */
     private final boolean _isEC;
-    /** ChaCha reply key for ECIES. */
+    /** <p>ChaCha reply key for ECIES. */
     private SessionKey _chachaReplyKey;
-    /** ChaCha reply AD for ECIES. */
+    /** <p>ChaCha reply AD for ECIES. */
     private byte[] _chachaReplyAD;
-    /** Derived layer key for short records. */
+    /** <p>Derived layer key for short records. */
     private SessionKey _derivedLayerKey;
-    /** Derived IV key for short records. */
+    /** <p>Derived IV key for short records. */
     private SessionKey _derivedIVKey;
-    /** Derived garlic keys for short OBEP records. */
+    /** <p>Derived garlic keys for short OBEP records. */
     private OneTimeSession _derivedGarlicKeys;
 
     /**
-     * If set in the flag byte, any peer may send a message into this tunnel, but if
+     * <p>If set in the flag byte, any peer may send a message into this tunnel, but if
      * not set, only the current predecessor may send messages in.  This is only set on
      * an inbound tunnel gateway.
      */
     private static final int FLAG_UNRESTRICTED_PREV = (1 << 7);
     /**
-     * If set in the flag byte, this is an outbound tunnel endpoint, which means that
+     * <p>If set in the flag byte, this is an outbound tunnel endpoint, which means that
      * there is no 'next hop' and that the next hop fields contain the tunnel to which the
      * reply message should be sent.
      */
     private static final int FLAG_OUTBOUND_ENDPOINT = (1 << 6);
 
-    /** IV size in bytes. */
+    /** <p>IV size in bytes. */
     public static final int IV_SIZE = 16;
-    /** We show 16 bytes of the peer hash outside the elGamal block. */
+    /** <p>We show 16 bytes of the peer hash outside the elGamal block. */
     public static final int PEER_SIZE = 16;
-    /** Default life of the record - 10 minutes, stored in seconds. */
+    /** <p>Default life of the record - 10 minutes, stored in seconds. */
     private static final int DEFAULT_EXPIRATION_SECONDS = 10*60;
-    /** Length of an X25519 public key, in bytes. */
+    /** <p>Length of an X25519 public key, in bytes. */
     private static final int EC_LEN = EncType.ECIES_X25519.getPubkeyLen();
-    /** An all-zero key, for records that carry none. */
+    /** <p>An all-zero key, for records that carry none. */
     private static final byte[] NULL_KEY = new byte[EC_LEN];
 
     /**
-     * Returns the raw record data.
+     * <p>Returns the raw record data.
      * @return 222 (ElG) or 464 (ECIES) bytes, non-null
      */
     public byte[] getData() { return _data; }
 
-    /** Offset for receive tunnel in ElGamal format. */
+    /** <p>Offset for receive tunnel in ElGamal format. */
     private static final int OFF_RECV_TUNNEL = 0;
-    /** Offset for local identity hash in ElGamal format. */
+    /** <p>Offset for local identity hash in ElGamal format. */
     private static final int OFF_OUR_IDENT = OFF_RECV_TUNNEL + 4;
-    /** Offset for send tunnel in ElGamal format. */
+    /** <p>Offset for send tunnel in ElGamal format. */
     private static final int OFF_SEND_TUNNEL = OFF_OUR_IDENT + Hash.HASH_LENGTH;
-    /** Offset for send identity hash in ElGamal format. */
+    /** <p>Offset for send identity hash in ElGamal format. */
     private static final int OFF_SEND_IDENT = OFF_SEND_TUNNEL + 4;
-    /** Offset for layer key in ElGamal format. */
+    /** <p>Offset for layer key in ElGamal format. */
     private static final int OFF_LAYER_KEY = OFF_SEND_IDENT + Hash.HASH_LENGTH;
-    /** Offset for IV key in ElGamal format. */
+    /** <p>Offset for IV key in ElGamal format. */
     private static final int OFF_IV_KEY = OFF_LAYER_KEY + SessionKey.KEYSIZE_BYTES;
-    /** Offset for reply key in ElGamal format. */
+    /** <p>Offset for reply key in ElGamal format. */
     public static final int OFF_REPLY_KEY = OFF_IV_KEY + SessionKey.KEYSIZE_BYTES;
-    /** Offset for reply IV in ElGamal format. */
+    /** <p>Offset for reply IV in ElGamal format. */
     private static final int OFF_REPLY_IV = OFF_REPLY_KEY + SessionKey.KEYSIZE_BYTES;
-    /** Offset for flags in ElGamal format. */
+    /** <p>Offset for flags in ElGamal format. */
     private static final int OFF_FLAG = OFF_REPLY_IV + IV_SIZE;
-    /** Offset for request time in ElGamal format. */
+    /** <p>Offset for request time in ElGamal format. */
     private static final int OFF_REQ_TIME = OFF_FLAG + 1;
-    /** Offset for send message ID in ElGamal format. */
+    /** <p>Offset for send message ID in ElGamal format. */
     private static final int OFF_SEND_MSG_ID = OFF_REQ_TIME + 4;
-    /** Padding size for ElGamal format. */
+    /** <p>Padding size for ElGamal format. */
     private static final int PADDING_SIZE = 29;
-    /** Record length for ElGamal format (222 bytes). */
+    /** <p>Record length for ElGamal format (222 bytes). */
     private static final int LENGTH = OFF_SEND_MSG_ID + 4 + PADDING_SIZE;
 
-    /** Offset for send tunnel in ECIES long format. */
+    /** <p>Offset for send tunnel in ECIES long format. */
     private static final int OFF_SEND_TUNNEL_EC = OFF_OUR_IDENT;
-    /** Offset for send identity hash in ECIES long format. */
+    /** <p>Offset for send identity hash in ECIES long format. */
     private static final int OFF_SEND_IDENT_EC = OFF_SEND_TUNNEL_EC + 4;
-    /** Offset for layer key in ECIES long format. */
+    /** <p>Offset for layer key in ECIES long format. */
     private static final int OFF_LAYER_KEY_EC = OFF_SEND_IDENT_EC + Hash.HASH_LENGTH;
-    /** Offset for IV key in ECIES long format. */
+    /** <p>Offset for IV key in ECIES long format. */
     private static final int OFF_IV_KEY_EC = OFF_LAYER_KEY_EC + SessionKey.KEYSIZE_BYTES;
-    /** Offset for reply key in ECIES long format. */
+    /** <p>Offset for reply key in ECIES long format. */
     public static final int OFF_REPLY_KEY_EC = OFF_IV_KEY_EC + SessionKey.KEYSIZE_BYTES;
-    /** Offset for reply IV in ECIES long format. */
+    /** <p>Offset for reply IV in ECIES long format. */
     private static final int OFF_REPLY_IV_EC = OFF_REPLY_KEY_EC + SessionKey.KEYSIZE_BYTES;
-    /** Offset for flags in ECIES long format. */
+    /** <p>Offset for flags in ECIES long format. */
     private static final int OFF_FLAG_EC = OFF_REPLY_IV_EC + IV_SIZE;
-    /** Offset for request time in ECIES long format. */
+    /** <p>Offset for request time in ECIES long format. */
     private static final int OFF_REQ_TIME_EC = OFF_FLAG_EC + 4;
-    /** Offset for expiration in ECIES long format. */
+    /** <p>Offset for expiration in ECIES long format. */
     private static final int OFF_EXPIRATION = OFF_REQ_TIME_EC + 4;
-    /** Offset for send message ID in ECIES long format. */
+    /** <p>Offset for send message ID in ECIES long format. */
     private static final int OFF_SEND_MSG_ID_EC = OFF_EXPIRATION + 4;
-    /** Offset for options in ECIES long format. */
+    /** <p>Offset for options in ECIES long format. */
     private static final int OFF_OPTIONS = OFF_SEND_MSG_ID_EC + 4;
-    /** Record length for ECIES long format (464 bytes). */
+    /** <p>Record length for ECIES long format (464 bytes). */
     private static final int LENGTH_EC = 464;
-    /** Maximum options length for ECIES long format. */
+    /** <p>Maximum options length for ECIES long format. */
     private static final int MAX_OPTIONS_LENGTH = LENGTH_EC - OFF_OPTIONS;
 
-    /** Offset for flags in ECIES short format. */
+    /** <p>Offset for flags in ECIES short format. */
     private static final int OFF_FLAG_EC_SHORT = OFF_SEND_IDENT_EC + Hash.HASH_LENGTH;
-    /** Offset for layer encryption type in ECIES short format. */
+    /** <p>Offset for layer encryption type in ECIES short format. */
     private static final int OFF_LAYER_ENC_TYPE = OFF_FLAG_EC_SHORT + 3;
-    /** Offset for request time in ECIES short format. */
+    /** <p>Offset for request time in ECIES short format. */
     private static final int OFF_REQ_TIME_EC_SHORT = OFF_LAYER_ENC_TYPE + 1;
-    /** Offset for expiration in ECIES short format. */
+    /** <p>Offset for expiration in ECIES short format. */
     private static final int OFF_EXPIRATION_SHORT = OFF_REQ_TIME_EC_SHORT + 4;
-    /** Offset for send message ID in ECIES short format. */
+    /** <p>Offset for send message ID in ECIES short format. */
     private static final int OFF_SEND_MSG_ID_EC_SHORT = OFF_EXPIRATION_SHORT + 4;
-    /** Offset for options in ECIES short format. */
+    /** <p>Offset for options in ECIES short format. */
     private static final int OFF_OPTIONS_SHORT = OFF_SEND_MSG_ID_EC_SHORT + 4;
-    /** Record length for ECIES short format (154 bytes). */
+    /** <p>Record length for ECIES short format (154 bytes). */
     private static final int LENGTH_EC_SHORT = ShortTunnelBuildMessage.SHORT_RECORD_SIZE - (16 + 32 + 16);
-    /** Maximum options length for ECIES short format. */
+    /** <p>Maximum options length for ECIES short format. */
     private static final int MAX_OPTIONS_LENGTH_SHORT = LENGTH_EC_SHORT - OFF_OPTIONS_SHORT;
-    /** Empty byte array for short record HKDF. */
+    /** <p>Empty byte array for short record HKDF. */
     private static final byte[] ZEROLEN = new byte[0];
-    /** HKDF info string for reply key derivation. */
+    /** <p>HKDF info string for reply key derivation. */
     private static final String INFO_1 = "SMTunnelReplyKey";
-    /** HKDF info string for layer key derivation. */
+    /** <p>HKDF info string for layer key derivation. */
     private static final String INFO_2 = "SMTunnelLayerKey";
-    /** HKDF info string for IV key derivation. */
+    /** <p>HKDF info string for IV key derivation. */
     private static final String INFO_3 = "TunnelLayerIVKey";
-    /** HKDF info string for garlic key and tag derivation. */
+    /** <p>HKDF info string for garlic key and tag derivation. */
     private static final String INFO_4 = "RGarlicKeyAndTag";
 
-    /** Test mode flag. */
+    /** <p>Test mode flag. */
     private static final boolean TEST = false;
-    /** Test key factory. */
+    /** <p>Test key factory. */
     private static KeyFactory TESTKF;
 
     /**
-     * Reads the tunnel ID this hop should receive messages on.
+     * <p>Reads the tunnel ID this hop should receive messages on.
      * @return the tunnel ID
      */
     public long readReceiveTunnelId() {
@@ -266,7 +266,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the next hop's tunnel ID.
+     * <p>Reads the next hop's tunnel ID.
      * What tunnel ID the next hop receives messages on.  If this is the outbound tunnel endpoint,
      * this specifies the tunnel ID to which the reply should be sent.
      * @return the next tunnel ID
@@ -277,7 +277,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the next hop's identity hash.
+     * <p>Reads the next hop's identity hash.
      * Read the next hop from the record.  If this is the outbound tunnel endpoint, this specifies
      * the gateway to which the reply should be sent.
      * @return the next hop's identity hash, non-null
@@ -288,7 +288,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the tunnel layer encryption key.
+     * <p>Reads the tunnel layer encryption key.
      * Tunnel layer encryption key that the current hop should use.
      * @return the session key for layer encryption
      */
@@ -302,7 +302,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the tunnel IV encryption key.
+     * <p>Reads the tunnel IV encryption key.
      * Tunnel IV encryption key that the current hop should use.
      * @return the session key for IV encryption
      */
@@ -316,7 +316,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the reply encryption key.
+     * <p>Reads the reply encryption key.
      * AES Session key that should be used to encrypt the reply.
      * Not to be used for short ECIES records; use the ChaChaReplyKey instead.
      * @return the session key for reply encryption
@@ -332,7 +332,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the reply IV.
+     * <p>Reads the reply IV.
      * AES IV that should be used to encrypt the reply.
      * Not to be used for short ECIES records.
      * @return 16 bytes IV data
@@ -348,7 +348,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads whether this hop is an inbound gateway.
+     * <p>Reads whether this hop is an inbound gateway.
      * The current hop is the inbound gateway.  If this is true, it means anyone can send messages to
      * this tunnel, but if it is false, only the current predecessor can.
      * @return true if inbound gateway, false otherwise
@@ -360,7 +360,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads whether this hop is an outbound endpoint.
+     * <p>Reads whether this hop is an outbound endpoint.
      * The current hop is the outbound endpoint.  If this is true, the next identity and next tunnel
      * fields refer to where the reply should be sent.
      * @return true if outbound endpoint, false otherwise
@@ -372,7 +372,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the request time.
+     * <p>Reads the request time.
      * For ElGamal, time that the request was sent (ms), truncated to the nearest hour.
      * For ECIES, time that the request was sent (ms), truncated to the nearest minute.
      * This ignores leap seconds.
@@ -387,7 +387,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the reply message ID.
+     * <p>Reads the reply message ID.
      * What message ID should we send the request to the next hop with.  If this is the outbound tunnel endpoint,
      * this specifies the message ID with which the reply should be sent.
      * @return the reply message ID
@@ -399,7 +399,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the expiration time.
+     * <p>Reads the expiration time.
      * The expiration in milliseconds from now.
      * @return the expiration in milliseconds
      * @since 0.9.48
@@ -412,7 +412,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the tunnel build options.
+     * <p>Reads the tunnel build options.
      * ECIES only.
      * @return the properties, or null for ElGamal or on error
      * @since 0.9.48
@@ -435,7 +435,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the layer encryption type.
+     * <p>Reads the layer encryption type.
      * ECIES short record only.
      * @return the encryption type (0-255), or 0 for ElGamal or ECIES long record
      * @since 0.9.51
@@ -447,7 +447,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Reads the garlic keys for OBEP.
+     * <p>Reads the garlic keys for OBEP.
      * ECIES short OBEP record only.
      * @return the garlic keys, or null for ElGamal or ECIES long record or non-OBEP
      * @since 0.9.51
@@ -457,7 +457,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Encrypts the record using ElGamal.
+     * <p>Encrypts the record using ElGamal.
      * Encrypt the record to the specified peer.  The result is formatted as: <pre>
      * bytes 0-15: truncated SHA-256 of the current hop's identity (the toPeer parameter)
      * bytes 15-527: ElGamal-2048 encrypted block
@@ -484,7 +484,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Encrypts the record using ECIES.
+     * <p>Encrypts the record using ECIES.
      * Encrypt the record to the specified peer. ECIES only.
      * The ChaCha reply key and IV will be available via the getters
      * after this call.
@@ -556,7 +556,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Returns the ChaCha reply key.
+     * <p>Returns the ChaCha reply key.
      * Valid after calling {@link #encryptECIESRecord} or after the decrypting constructor
      * with an ECIES private key.
      * See proposal 152.
@@ -566,7 +566,7 @@ public class BuildRequestRecord {
     public SessionKey getChaChaReplyKey() { return _chachaReplyKey; }
 
     /**
-     * Returns the ChaCha reply AD (Associated Data).
+     * <p>Returns the ChaCha reply AD (Associated Data).
      * Valid after calling encryptECIESRecord() or after the decrypting constructor
      * with an ECIES private key.
      * See proposal 152.
@@ -576,7 +576,7 @@ public class BuildRequestRecord {
     public byte[] getChaChaReplyAD() { return _chachaReplyAD; }
 
     /**
-     * Decrypts an encrypted build request record.
+     * <p>Decrypts an encrypted build request record.
      * Decrypt the data from the specified record, writing the decrypted record into this instance's
      * data buffer
      * <p>
@@ -684,7 +684,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Creates a new ElGamal build request record.
+     * <p>Creates a new ElGamal build request record.
      * Populate this instance with data.  A new buffer is created to contain the data, with the
      * necessary randomized padding.
      * <p>
@@ -747,7 +747,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Creates a new ECIES long build request record.
+     * <p>Creates a new ECIES long build request record.
      * Populate this instance with data.  A new buffer is created to contain the data, with the
      * necessary randomized padding.
      * <p>
@@ -805,7 +805,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Creates a new ECIES short build request record.
+     * <p>Creates a new ECIES short build request record.
      * Populate this instance with data.  A new buffer is created to contain the data, with the
      * necessary randomized padding.
      * <p>
@@ -856,7 +856,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Concise summary for log output: crypto type, hop role and tunnel IDs.
+     * <p>Concise summary for log output: crypto type, hop role and tunnel IDs.
      * No key material; no expiration (callers log elapsed or age deltas
      * separately when relevant); no next-identity (callers print the peer hash
      * in the message header).
@@ -884,7 +884,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * The hop's role in the tunnel, in the plain words the logs use instead of
+     * <p>The hop's role in the tunnel, in the plain words the logs use instead of
      * the IBGW / OBEP shorthands.
      *
      * @param inboundGateway true if this hop receives the tunnel from the client
@@ -898,7 +898,7 @@ public class BuildRequestRecord {
     }
 
     /**
-     * Key material for DEBUG-level build interop debugging only.
+     * <p>Key material for DEBUG-level build interop debugging only.
      * Never log this at INFO or above.
      * Starts with a newline and an asterisk for multi-line log entries.
      *

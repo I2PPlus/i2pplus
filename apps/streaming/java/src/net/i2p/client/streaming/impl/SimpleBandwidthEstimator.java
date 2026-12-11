@@ -6,7 +6,7 @@ import net.i2p.util.BandwidthEstimator;
 import net.i2p.util.Log;
 
 /**
- * A Westwood+ bandwidth estimator with
+ * <p>A Westwood+ bandwidth estimator with
  * a first stage anti-aliasing low pass filter based on RTT,
  * and the time-varying Westwood filter based on inter-arrival time.
  * <p>
@@ -24,34 +24,34 @@ import net.i2p.util.Log;
  */
 class SimpleBandwidthEstimator implements BandwidthEstimator {
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the bandwidth estimator. */
+    /** <p>Logger for the bandwidth estimator. */
     private final Log _log;
-    /** The connection options being estimated. */
+    /** <p>The connection options being estimated. */
     private final ConnectionOptions _opts;
 
-    /** When the last ack arrived. */
+    /** <p>When the last ack arrived. */
     private long _tAck;
-    /** Filtered bandwidth estimate from the acks, the kernel's bw_est. */
+    /** <p>Filtered bandwidth estimate from the acks, the kernel's bw_est. */
     private float _bKFiltered;
-    /** Estimate excluding zero-hop connections, the kernel's bw_ns_est. */
+    /** <p>Estimate excluding zero-hop connections, the kernel's bw_ns_est. */
     private float _bK_ns_est;
-    /** Messages acked so far, the kernel's bk counter. */
+    /** <p>Messages acked so far, the kernel's bk counter. */
     private int _acked;
 
     /**
-     * Default decay factor of the estimate, as in the kernel Westwood
+     * <p>Default decay factor of the estimate, as in the kernel Westwood
      * code, matching the TCP alpha.
      */
     private static final int DEFAULT_DECAY_FACTOR = 8;
-    /** Current decay factor from the config. */
+    /** <p>Current decay factor from the config. */
     private static volatile int decayFactor = DEFAULT_DECAY_FACTOR;
-    /** Smallest RTT used in the estimate, in ms. */
+    /** <p>Smallest RTT used in the estimate, in ms. */
     private static final int WESTWOOD_RTT_MIN = 500;
 
     /**
-     * Returns the current EWMA decay factor.
+     * <p>Returns the current EWMA decay factor.
      *
      * @return the current decay factor
      * @since 0.9.70+
@@ -59,7 +59,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     public static int getDecayFactor() { return decayFactor; }
 
     /**
-     * EWMA decay factor for new estimators.
+     * <p>EWMA decay factor for new estimators.
      * Higher = more smoothing, lower = faster adaptation.
      * Runtime changes apply to all estimators via the static field.
      *
@@ -72,7 +72,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * New estimator bound to the given options.
+     * <p>New estimator bound to the given options.
      *
      * @param ctx application context, used for the log and the initial timestamp
      * @param opts connection options supplying the RTT floor and maximum message size
@@ -87,7 +87,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Records an arriving ack.
+     * <p>Records an arriving ack.
      * @param acked how many packets were acked with this ack
      */
     @Override
@@ -116,7 +116,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Current bandwidth estimate.
+     * <p>Current bandwidth estimate.
      * @return the current bandwidth estimate in packets/ms.
      */
     @Override
@@ -131,7 +131,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Computes the current bandwidth estimate.
+     * <p>Computes the current bandwidth estimate.
      *
      * @param now the current time
      * @return the estimate in bytes per second
@@ -145,7 +145,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Optimized version of updateBK with packets == 0.
+     * <p>Optimized version of updateBK with packets == 0.
      */
     private void decay() {
         _bK_ns_est *= (decayFactor - 1) / (float) decayFactor;
@@ -153,7 +153,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Here we insert virtual null samples if necessary as in Westwood,
+     * <p>Here we insert virtual null samples if necessary as in Westwood,
      * And use a very simple EWMA (exponential weighted moving average)
      * time-varying filter, as in kernel tcp_westwood.c.
      *
@@ -192,7 +192,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * As in kernel tcp_westwood.c.
+     * <p>As in kernel tcp_westwood.c.
      *
      * @param a the previous filtered estimate in packets per millisecond
      * @param b the new sample in packets per millisecond
@@ -204,7 +204,7 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
-     * Debug representation of the estimate state.
+     * <p>Debug representation of the estimate state.
      */
     @Override
     public synchronized String toString() {

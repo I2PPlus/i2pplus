@@ -14,7 +14,7 @@ import net.i2p.data.SimpleDataStructure;
 import net.i2p.util.SystemVersion;
 
 /**
- * Defines the properties for various signature types
+ * <p>Defines the properties for various signature types
  * that I2P supports or may someday support.
  * <p>
  * All Signatures, SigningPublicKeys, and SigningPrivateKeys have a type.
@@ -25,7 +25,7 @@ import net.i2p.util.SystemVersion;
  */
 public enum SigType {
     /**
-     * DSA_SHA1 is the default.
+     * <p>DSA_SHA1 is the default.
      * Pubkey 128 bytes; privkey 20 bytes; hash 20 bytes; sig 40 bytes.
      *
      * @since 0.9.8
@@ -42,7 +42,7 @@ public enum SigType {
             CryptoConstants.DSA_SHA1_SPEC,
             "1.2.840.10040.4.3",
             "0"),
-    /**  Pubkey 64 bytes; privkey 32 bytes; hash 32 bytes; sig 64 bytes. */
+    /**  <p>Pubkey 64 bytes; privkey 32 bytes; hash 32 bytes; sig 64 bytes. */
     ECDSA_SHA256_P256(
             1,
             64,
@@ -55,7 +55,7 @@ public enum SigType {
             ECConstants.P256_SPEC,
             "1.2.840.10045.4.3.2",
             "0.9.12"),
-    /**  Pubkey 96 bytes; privkey 48 bytes; hash 48 bytes; sig 96 bytes. */
+    /**  <p>Pubkey 96 bytes; privkey 48 bytes; hash 48 bytes; sig 96 bytes. */
     ECDSA_SHA384_P384(
             2,
             96,
@@ -68,7 +68,7 @@ public enum SigType {
             ECConstants.P384_SPEC,
             "1.2.840.10045.4.3.3",
             "0.9.12"),
-    /**  Pubkey 132 bytes; privkey 66 bytes; hash 64 bytes; sig 132 bytes. */
+    /**  <p>Pubkey 132 bytes; privkey 66 bytes; hash 64 bytes; sig 132 bytes. */
     ECDSA_SHA512_P521(
             3,
             132,
@@ -82,7 +82,7 @@ public enum SigType {
             "1.2.840.10045.4.3.4",
             "0.9.12"),
 
-    /**  Pubkey 256 bytes; privkey 512 bytes; hash 32 bytes; sig 256 bytes. */
+    /**  <p>Pubkey 256 bytes; privkey 512 bytes; hash 32 bytes; sig 256 bytes. */
     RSA_SHA256_2048(
             4,
             256,
@@ -95,7 +95,7 @@ public enum SigType {
             RSAConstants.F4_2048_SPEC,
             "1.2.840.113549.1.1.11",
             "0.9.12"),
-    /**  Pubkey 384 bytes; privkey 768 bytes; hash 48 bytes; sig 384 bytes. */
+    /**  <p>Pubkey 384 bytes; privkey 768 bytes; hash 48 bytes; sig 384 bytes. */
     RSA_SHA384_3072(
             5,
             384,
@@ -108,7 +108,7 @@ public enum SigType {
             RSAConstants.F4_3072_SPEC,
             "1.2.840.113549.1.1.12",
             "0.9.12"),
-    /**  Pubkey 512 bytes; privkey 1024 bytes; hash 64 bytes; sig 512 bytes. */
+    /**  <p>Pubkey 512 bytes; privkey 1024 bytes; hash 64 bytes; sig 512 bytes. */
     RSA_SHA512_4096(
             6,
             512,
@@ -123,7 +123,7 @@ public enum SigType {
             "0.9.12"),
 
     /**
-     * Pubkey 32 bytes; privkey 32 bytes; hash 64 bytes; sig 64 bytes
+     * <p>Pubkey 32 bytes; privkey 32 bytes; hash 64 bytes; sig 64 bytes
      * <p>
      * Due to bugs in previous versions, minimum version is 0.9.17.
      *
@@ -143,7 +143,7 @@ public enum SigType {
             "0.9.17"),
 
     /**
-     * Prehash version (double hashing, for offline use such as su3, not for use on the network)
+     * <p>Prehash version (double hashing, for offline use such as su3, not for use on the network)
      * Pubkey 32 bytes; privkey 32 bytes; hash 64 bytes; sig 64 bytes.
      *
      * @since 0.9.25
@@ -163,7 +163,7 @@ public enum SigType {
 
 
     /**
-     * Blinded version of EdDSA, use for encrypted LS2
+     * <p>Blinded version of EdDSA, use for encrypted LS2
      * Pubkey 32 bytes; privkey 32 bytes; hash 64 bytes; sig 64 bytes.
      *
      * @since 0.9.39
@@ -187,34 +187,34 @@ public enum SigType {
 
 
 
-    /** The two byte signature type code. */
+    /** <p>The two byte signature type code. */
     private final int code;
-    /** Length of the public key, in bytes. */
+    /** <p>Length of the public key, in bytes. */
     private final int pubkeyLen;
-    /** Length of the private key, in bytes. */
+    /** <p>Length of the private key, in bytes. */
     private final int privkeyLen;
-    /** Length of the hash signed, in bytes. */
+    /** <p>Length of the hash signed, in bytes. */
     private final int hashLen;
-    /** Length of the signature, in bytes. */
+    /** <p>Length of the signature, in bytes. */
     private final int sigLen;
 
-    /** The underlying algorithm family. */
+    /** <p>The underlying algorithm family. */
     private final SigAlgo base;
-    /** Name of the digest algorithm used. */
+    /** <p>Name of the digest algorithm used. */
     private final String digestName;
-    /** Name of the signature algorithm for display. */
+    /** <p>Name of the signature algorithm for display. */
     private final String algoName;
-    /** The object identifier of the algorithm, if any. */
+    /** <p>The object identifier of the algorithm, if any. */
     private final String oid;
-    /** Version that introduced this type. */
+    /** <p>Version that introduced this type. */
     private final String since;
-    /** Parameters of the algorithm, if any. */
+    /** <p>Parameters of the algorithm, if any. */
     private final AlgorithmParameterSpec params;
-    /** True if the implementation is available. */
+    /** <p>True if the implementation is available. */
     private final boolean isAvail;
 
     /**
-     * Pristine digest for {@link #digestName}, created once and cloned per call.
+     * <p>Pristine digest for {@link #digestName}, created once and cloned per call.
      * Never handed out and never fed data, so any clone of it is a fully
      * independent digest in its initial state. Lazily created by
      * {@link #getDigestPrototype} so that an unavailable algorithm still
@@ -223,7 +223,7 @@ public enum SigType {
     private volatile MessageDigest digestProto;
 
     /**
-     * Creates a signature type with its parameters.
+     * <p>Creates a signature type with its parameters.
      *
      * @param cod the two byte signature type code
      * @param pubLen length of the public key, in bytes
@@ -264,7 +264,7 @@ public enum SigType {
     }
 
     /**
-     * The unique identifier for this type.
+     * <p>The unique identifier for this type.
      * @return the code carried in the RouterIdentity
      */
     public int getCode() {
@@ -272,7 +272,7 @@ public enum SigType {
     }
 
     /**
-     * The length of the public key, in bytes.
+     * <p>The length of the public key, in bytes.
      * @return the public key size
      */
     public int getPubkeyLen() {
@@ -280,7 +280,7 @@ public enum SigType {
     }
 
     /**
-     * The length of the private key, in bytes.
+     * <p>The length of the private key, in bytes.
      * @return the private key size
      */
     public int getPrivkeyLen() {
@@ -288,7 +288,7 @@ public enum SigType {
     }
 
     /**
-     * The length of the hash, in bytes.
+     * <p>The length of the hash, in bytes.
      * @return the digest size
      */
     public int getHashLen() {
@@ -296,7 +296,7 @@ public enum SigType {
     }
 
     /**
-     * The length of the signature, in bytes.
+     * <p>The length of the signature, in bytes.
      * @return the signature size
      */
     public int getSigLen() {
@@ -304,7 +304,7 @@ public enum SigType {
     }
 
     /**
-     * The standard base algorithm name used for the Java crypto factories.
+     * <p>The standard base algorithm name used for the Java crypto factories.
      * @return the key family, one of DSA, EC, RSA or EdDSA
      */
     public SigAlgo getBaseAlgorithm() {
@@ -312,7 +312,7 @@ public enum SigType {
     }
 
     /**
-     * The standard name used for the Java crypto factories.
+     * <p>The standard name used for the Java crypto factories.
      * @return the JCA signature algorithm name, e.g. SHA256withECDSA
      */
     public String getAlgorithmName() {
@@ -320,7 +320,7 @@ public enum SigType {
     }
 
     /**
-     * The elliptic curve ECParameterSpec for ECDSA; DSAParameterSpec for DSA.
+     * <p>The elliptic curve ECParameterSpec for ECDSA; DSAParameterSpec for DSA.
      *
      * @return the domain parameters this signature type was created with, an
      * ECParameterSpec for ECDSA or a DSAParameterSpec for DSA
@@ -332,7 +332,7 @@ public enum SigType {
     }
 
     /**
-     * A private, unshared MessageDigest instance for this signature type,
+     * <p>A private, unshared MessageDigest instance for this signature type,
      * in its initial state.
      * <p>
      * A MessageDigest is stateful and not thread safe, so the prototype is
@@ -359,7 +359,7 @@ public enum SigType {
     }
 
     /**
-     * The pristine digest prototype for this type, created on first use.
+     * <p>The pristine digest prototype for this type, created on first use.
      *
      * @return the prototype, which callers must not use or modify
      * @throws UnsupportedOperationException if not supported
@@ -374,7 +374,7 @@ public enum SigType {
     }
 
     /**
-     * Provider lookup for a digest by name. Called at most once per SigType.
+     * <p>Provider lookup for a digest by name. Called at most once per SigType.
      *
      * @param name the JCA digest name
      * @return a new digest instance
@@ -391,7 +391,7 @@ public enum SigType {
     }
 
     /**
-     * Create a Hash instance for this signature type.
+     * <p>Create a Hash instance for this signature type.
      *
      * @return the hash instance
      * @throws UnsupportedOperationException if not supported
@@ -413,7 +413,7 @@ public enum SigType {
     }
 
     /**
-     * The router version in which this type was first supported.
+     * <p>The router version in which this type was first supported.
      *
      * @return the supported since
      * @since 0.9.15
@@ -423,7 +423,7 @@ public enum SigType {
     }
 
     /**
-     * The object identifier assigned to the signature algorithm.
+     * <p>The object identifier assigned to the signature algorithm.
      *
      * @return the dotted decimal OID, null if none is assigned
      * @since 0.9.25
@@ -433,7 +433,7 @@ public enum SigType {
     }
 
     /**
-     * Checks if this signature type is available in the JVM.
+     * <p>Checks if this signature type is available in the JVM.
      *
      * @return true if supported in this JVM
      * @since 0.9.12
@@ -443,7 +443,7 @@ public enum SigType {
     }
 
     /**
-     * Checks whether the implementation loads.
+     * <p>Checks whether the implementation loads.
      *
      * @return true if the signatures can be verified
      */
@@ -480,7 +480,7 @@ public enum SigType {
     }
 
     /**
-     * Checks if the signature type with the given code is available.
+     * <p>Checks if the signature type with the given code is available.
      *
      * @param code the signature type code to look up
      * @return true if supported in this JVM
@@ -493,7 +493,7 @@ public enum SigType {
     }
 
     /**
-     * Checks if the signature type with the given name or number is available.
+     * <p>Checks if the signature type with the given name or number is available.
      *
      * @param stype number or name
      * @return true if supported in this JVM
@@ -505,7 +505,7 @@ public enum SigType {
         return type.isAvailable();
     }
 
-    /** The types indexed by their code. */
+    /** <p>The types indexed by their code. */
     private static final SigType[] BY_CODE;
 
     static {
@@ -520,7 +520,7 @@ public enum SigType {
     }
 
     /**
-     * Signature type by code.
+     * <p>Signature type by code.
      *
      * @param code the signature type code to look up
      * @return Null if not supported.
@@ -531,7 +531,7 @@ public enum SigType {
     }
 
     /**
-     * Convenience for user apps.
+     * <p>Convenience for user apps.
      *
      * @param stype number or name
      * @return null if not found

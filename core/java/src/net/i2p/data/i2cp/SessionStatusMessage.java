@@ -16,60 +16,60 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Defines the message a router sends to a client indicating the
+ * <p>Defines the message a router sends to a client indicating the
  * status of the session.
  *
  */
 public class SessionStatusMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type of a session status report.
+     * <p>I2CP message type of a session status report.
      */
     public static final int MESSAGE_TYPE = 20;
-    /** The session the status is about. */
+    /** <p>The session the status is about. */
     private SessionId _sessionId;
-    /** The status code being reported. */
+    /** <p>The status code being reported. */
     private int _status;
 
     /**
-     * Status code reporting that the session was destroyed.
+     * <p>Status code reporting that the session was destroyed.
      */
     public static final int STATUS_DESTROYED = 0;
     /**
-     * Status code reporting that the session was created.
+     * <p>Status code reporting that the session was created.
      */
     public static final int STATUS_CREATED = 1;
     /**
-     * Status code reporting that the session was updated.
+     * <p>Status code reporting that the session was updated.
      */
     public static final int STATUS_UPDATED = 2;
     /**
-     * Status code reporting that the session is invalid.
+     * <p>Status code reporting that the session is invalid.
      */
     public static final int STATUS_INVALID = 3;
 
     /**
-     * Session refused status.
+     * <p>Session refused status.
      *
      * @since 0.9.12
      */
     public static final int STATUS_REFUSED = 4;
 
     /**
-     * Used internally, not in spec, will be remapped to STATUS_INVALID before being sent.
+     * <p>Used internally, not in spec, will be remapped to STATUS_INVALID before being sent.
      *
      * @since 0.9.44
      */
     public static final int STATUS_DUP_DEST = 5;
 
     /**
-     * Creates a message reporting the invalid status.
+     * <p>Creates a message reporting the invalid status.
      */
     public SessionStatusMessage() {
         setStatus(STATUS_INVALID);
     }
 
     /**
-     * Session the status applies to.
+     * <p>Session the status applies to.
      * @return the session id, null until set or read
      */
     public SessionId getSessionId() {
@@ -77,7 +77,7 @@ public class SessionStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -87,7 +87,7 @@ public class SessionStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID for this message.
+     * <p>Session ID for this message.
      * @param id the session whose status this message reports
      */
     public void setSessionId(SessionId id) {
@@ -95,7 +95,7 @@ public class SessionStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the reported session status.
+     * <p>Returns the reported session status.
      * @return one of the STATUS_* constants describing the session's state
      */
     public int getStatus() {
@@ -103,7 +103,7 @@ public class SessionStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Status of the session.
+     * <p>Status of the session.
      * @param status one of the STATUS_* constants describing the session's current state
      */
     public final void setStatus(int status) {
@@ -111,7 +111,7 @@ public class SessionStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -128,7 +128,7 @@ public class SessionStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -146,14 +146,14 @@ public class SessionStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns the I2CP message type of this message.
+     * <p>Returns the I2CP message type of this message.
      * @return SessionStatusMessage's I2CP type number, for dispatch
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

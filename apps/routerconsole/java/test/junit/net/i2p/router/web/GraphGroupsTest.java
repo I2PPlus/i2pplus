@@ -19,7 +19,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for the graph grouping decisions.
+ * <p>Tests for the graph grouping decisions.
  *
  * <p>Grouping exists to draw several related stats on one axis, which is only honest when
  * they measure the same thing. These tests therefore pin the two properties that make that
@@ -95,7 +95,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * Every enabled member of a combined group disappears, so the graphs page shows one
+     * <p>Every enabled member of a combined group disappears, so the graphs page shows one
      * graph per group rather than one group graph plus its members.
      */
     @Test
@@ -150,7 +150,7 @@ public class GraphGroupsTest {
     /////////////// unit discipline
 
     /**
-     * No frame may combine more than {@link GraphGroups#MAX_SERIES} values.
+     * <p>No frame may combine more than {@link GraphGroups#MAX_SERIES} values.
      *
      * <p>This is the contract that lets the plot palette shrink to two hues and a single
      * dash pattern. Without it a third line silently reuses the first line's colour, so
@@ -165,7 +165,7 @@ public class GraphGroupsTest {
         }
     }
 
-    /** A stat may only be claimed by one group, or it would be plotted twice. */
+    /** <p>A stat may only be claimed by one group, or it would be plotted twice. */
     @Test
     public void noStatAppearsInTwoGroups() {
         Map<String, String> owner = new LinkedHashMap<>();
@@ -178,7 +178,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * A group with no title or subsystem renders as an unprefixed, unlabelled frame and
+     * <p>A group with no title or subsystem renders as an unprefixed, unlabelled frame and
      * sorts nowhere in the graph list.
      */
     @Test
@@ -196,7 +196,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * Tuner CPU is deliberately not grouped: each pool is idle most of the time, so a
+     * <p>Tuner CPU is deliberately not grouped: each pool is idle most of the time, so a
      * ten-line frame would be nine flat lines and one spike.
      */
     @Test
@@ -235,7 +235,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * Asserts every member of a group is listed under the same unit bucket.
+     * <p>Asserts every member of a group is listed under the same unit bucket.
      *
      * @param groupId the group to check; it must have at least one member
      * @param unit the unit its members are expected to share, e.g. {@code ms} or
@@ -414,7 +414,7 @@ public class GraphGroupsTest {
         assertEquals("[Jobs] ", GraphGroups.displayPrefixOf("jobQueueDepth"));
     }
 
-    /** An unknown id must not produce a stray "[null]" on screen. */
+    /** <p>An unknown id must not produce a stray "[null]" on screen. */
     @Test
     public void anUnknownGroupHasNoPrefix() {
         assertEquals("", GraphGroups.displayPrefixOf("noSuchGroup"));
@@ -424,7 +424,7 @@ public class GraphGroupsTest {
 
 
     /**
-     * A title must not repeat the subsystem the prefix already carries: "[NTCP] NTCP
+     * <p>A title must not repeat the subsystem the prefix already carries: "[NTCP] NTCP
      * Pumper loops" says NTCP twice, and "[Tunnel] Tunnel build rejections" likewise.
      */
     @Test
@@ -438,7 +438,7 @@ public class GraphGroupsTest {
         }
     }
 
-    /** Titles are Title Case, so a combined graph reads as a label rather than a sentence. */
+    /** <p>Titles are Title Case, so a combined graph reads as a label rather than a sentence. */
     @Test
     public void titlesAreTitleCase() {
         for (String id : GraphGroups.groupIds()) {
@@ -457,7 +457,7 @@ public class GraphGroupsTest {
         }
     }
 
-    /** The examples that prompted the rename. */
+    /** <p>The examples that prompted the rename. */
     @Test
     public void theKnownTitlesReadAsLabels() {
         assertEquals("Pumper Loops", GraphGroups.titleOf("ntcpPumper"));
@@ -467,7 +467,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * The prefix is never translated, so the bracket and the space survive intact.
+     * <p>The prefix is never translated, so the bracket and the space survive intact.
      * That is what keeps the sort order stable in every locale.
      */
     @Test
@@ -481,7 +481,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * The title itself must stay a translation key, so no prefix may be folded into it.
+     * <p>The title itself must stay a translation key, so no prefix may be folded into it.
      */
     @Test
     public void titlesCarryNoPrefix() {
@@ -530,7 +530,7 @@ public class GraphGroupsTest {
 
     /////////////// generated In/Out pairs
 
-    /** Both halves of a pool's rates are one question: how much it is carrying. */
+    /** <p>Both halves of a pool's rates are one question: how much it is carrying. */
     @Test
     public void bothHalvesOfAPoolFormAPair() {
         Set<String> enabled = on("[skank.i2p] InBps", "[skank.i2p] OutBps");
@@ -543,7 +543,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * A nickname holding URL-significant characters is still one pool. The encoder
+     * <p>A nickname holding URL-significant characters is still one pool. The encoder
      * runs only where a name is written into a link, so pairing keeps seeing the
      * registered name with its brackets, space and ampersand intact.
      */
@@ -557,7 +557,7 @@ public class GraphGroupsTest {
                      GraphGroups.enabledMembers("pair:[a&b]", enabled));
     }
 
-    /** One direction switched on is one graph, never a half-empty frame. */
+    /** <p>One direction switched on is one graph, never a half-empty frame. */
     @Test
     public void halfAPoolIsNotAPair() {
         Set<String> half = on("[skank.i2p] InBps");
@@ -567,7 +567,7 @@ public class GraphGroupsTest {
         assertTrue(GraphGroups.suppressedStats(half, true, false).isEmpty());
     }
 
-    /** A pair id spells out its own two rates, in the legend order every group uses. */
+    /** <p>A pair id spells out its own two rates, in the legend order every group uses. */
     @Test
     public void aPairIdDescribesItself() {
         assertEquals(Arrays.asList("[skank.i2p] InBps", "[skank.i2p] OutBps"),
@@ -578,7 +578,7 @@ public class GraphGroupsTest {
         assertEquals(Collections.emptyList(), GraphGroups.members("noSuchGroup"));
     }
 
-    /** The enabled set decides which halves are drawn, in legend order regardless. */
+    /** <p>The enabled set decides which halves are drawn, in legend order regardless. */
     @Test
     public void aPairHonoursTheEnabledSet() {
         Set<String> both = on("[skank.i2p] OutBps", "[skank.i2p] InBps");
@@ -588,7 +588,7 @@ public class GraphGroupsTest {
                     .equals(Collections.singletonList("[skank.i2p] InBps")));
     }
 
-    /** Pairs sort and title with the service graphs, named after the pool itself. */
+    /** <p>Pairs sort and title with the service graphs, named after the pool itself. */
     @Test
     public void aPairSortsWithTheServiceGraphs() {
         assertEquals("Service", GraphGroups.subsystemOf("pair:[skank.i2p]"));
@@ -598,7 +598,7 @@ public class GraphGroupsTest {
         assertEquals("update.skank", GraphGroups.titleOf("pair:[update.skank]"));
     }
 
-    /** Generated ids live beside the registry, never inside it. */
+    /** <p>Generated ids live beside the registry, never inside it. */
     @Test
     public void noRegistryGroupIsAPair() {
         for (String id : GraphGroups.groupIds()) {
@@ -611,7 +611,7 @@ public class GraphGroupsTest {
         assertEquals(GraphGroups.groupIds().size(), GraphGroups.allGroupIds(null).size());
     }
 
-    /** The pair obeys the same opt-in, minimum-size and event-mode gates as any group. */
+    /** <p>The pair obeys the same opt-in, minimum-size and event-mode gates as any group. */
     @Test
     public void aPairCombinesOnlyWhenBothHalvesAreEnabled() {
         Set<String> both = on("[skank.i2p] InBps", "[skank.i2p] OutBps");
@@ -623,7 +623,7 @@ public class GraphGroupsTest {
     }
 
     /**
-     * The participating rates are a declared group, so they pair with each other rather
+     * <p>The participating rates are a declared group, so they pair with each other rather
      * than generating an id of their own.
      */
     @Test

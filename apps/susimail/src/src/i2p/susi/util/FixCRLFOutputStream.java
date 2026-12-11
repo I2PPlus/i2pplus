@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
- * OutputStream that converts LF to CRLF during streaming.
+ * <p>OutputStream that converts LF to CRLF during streaming.
  * Used when importing .eml files.
  *
  * @since 0.9.34
@@ -13,13 +13,13 @@ import java.io.OutputStream;
 public class FixCRLFOutputStream extends FilterOutputStream {
 
     /**
-     * The byte before this one, to recognise a CRLF pair; -1 when
+     * <p>The byte before this one, to recognise a CRLF pair; -1 when
      * there was none
      */
     private int previous = -1;
 
     /**
-     * Create a FixCRLFOutputStream wrapping the given output stream.
+     * <p>Create a FixCRLFOutputStream wrapping the given output stream.
      *
      * @param out the underlying output stream
      */
@@ -28,7 +28,7 @@ public class FixCRLFOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Write a single byte, converting LF to CRLF if needed.
+     * <p>Write a single byte, converting LF to CRLF if needed.
      *
      * @param val the byte value
      * @throws IOException on I/O error

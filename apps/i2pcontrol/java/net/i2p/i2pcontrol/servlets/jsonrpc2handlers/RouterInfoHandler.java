@@ -17,17 +17,17 @@ import net.i2p.router.transport.ntcp.NTCPTransport;
 
 
 /**
- * JSON-RPC2 handler for the RouterInfo method.
+ * <p>JSON-RPC2 handler for the RouterInfo method.
  * Provides read-only access to router status information including version, uptime, network status, bandwidth usage, and peer statistics.
  */
 public class RouterInfoHandler implements RequestHandler {
-    /** The JSON-RPC helper for this request. */
+    /** <p>The JSON-RPC helper for this request. */
     private final JSONRPC2Helper _helper;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
 
     /**
-     * Retains the router context and helper used to build the reply.
+     * <p>Retains the router context and helper used to build the reply.
      * @param ctx router context the handler reads version, uptime and transport state from
      * @param helper resolves the localized strings and version data used in the reply
      */
@@ -37,7 +37,7 @@ public class RouterInfoHandler implements RequestHandler {
     }
 
     /**
-     * Method names this handler services.
+     * <p>Method names this handler services.
      *
      * @return method names handled by this handler
      */
@@ -46,7 +46,7 @@ public class RouterInfoHandler implements RequestHandler {
         return new String[] { "RouterInfo" };
     }
 
-    /** Process a RouterInfo request */
+    /** <p>Process a RouterInfo request */
     @Override
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
         if (req.getMethod().equals("RouterInfo")) {
@@ -59,7 +59,7 @@ public class RouterInfoHandler implements RequestHandler {
     }
 
     /**
-     * Handles one router info request.
+     * <p>Handles one router info request.
      *
      * @param req the request to handle
      * @return the response to send
@@ -150,43 +150,43 @@ public class RouterInfoHandler implements RequestHandler {
     }
 
     /**
-     * Router network status, as reported by the console sidebar.
+     * <p>Router network status, as reported by the console sidebar.
      */
     private static enum NETWORK_STATUS {
-        /** Network works and the TCP address is publicly routable. */
+        /** <p>Network works and the TCP address is publicly routable. */
         OK,
-        /** Network status still unknown, under test. */
+        /** <p>Network status still unknown, under test. */
         TESTING,
-        /** Firewalled, no inbound connections. */
+        /** <p>Firewalled, no inbound connections. */
         FIREWALLED,
-        /** Hidden mode, no public address published. */
+        /** <p>Hidden mode, no public address published. */
         HIDDEN,
-        /** Firewalled while claiming a fast bandwidth flag. */
+        /** <p>Firewalled while claiming a fast bandwidth flag. */
         WARN_FIREWALLED_AND_FAST,
-        /** Firewalled while floodfill is enabled. */
+        /** <p>Firewalled while floodfill is enabled. */
         WARN_FIREWALLED_AND_FLOODFILL,
-        /** Firewalled but a public NTCP2 address is published. */
+        /** <p>Firewalled but a public NTCP2 address is published. */
         WARN_FIREWALLED_WITH_INBOUND_TCP,
-        /** Firewalled with UDP disabled. */
+        /** <p>Firewalled with UDP disabled. */
         WARN_FIREWALLED_WITH_UDP_DISABLED,
-        /** No client sessions alive after startup. */
+        /** <p>No client sessions alive after startup. */
         ERROR_I2CP,
-        /** Peer clock skew over a minute. */
+        /** <p>Peer clock skew over a minute. */
         ERROR_CLOCK_SKEW,
-        /** Network works but the NTCP2 address is not public. */
+        /** <p>Network works but the NTCP2 address is not public. */
         ERROR_PRIVATE_TCP_ADDRESS,
-        /** Symmetric NAT detected. */
+        /** <p>Symmetric NAT detected. */
         ERROR_SYMMETRIC_NAT,
-        /** The UDP port is in use by another process. */
+        /** <p>The UDP port is in use by another process. */
         ERROR_UDP_PORT_IN_USE,
-        /** No active peers at all. */
+        /** <p>No active peers at all. */
         ERROR_NO_ACTIVE_PEERS_CHECK_CONNECTION_AND_FIREWALL,
-        /** UDP disabled and the TCP address is unset. */
+        /** <p>UDP disabled and the TCP address is unset. */
         ERROR_UDP_DISABLED_AND_TCP_UNSET,
     }
 
     /**
-     * Returns the router's network status.
+     * <p>Returns the router's network status.
      *
      * @return the status name
      */

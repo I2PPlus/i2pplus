@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 import org.junit.Test;
 
 /**
- * The pooled v3 reader holds a partial command line in a per-connection buffer
+ * <p>The pooled v3 reader holds a partial command line in a per-connection buffer
  * until the newline arrives, so that buffer has to be capped: a client that
  * never sends one grows it at wire speed. 32 MB of loopback traffic put 32 MB on
  * the router's heap and kept the connection open, and the newline that followed
@@ -24,10 +24,10 @@ import org.junit.Test;
  */
 public class SAMLineLimitTest {
 
-    /** Holds no state; each case feeds one read to the splitter. */
+    /** <p>Holds no state; each case feeds one read to the splitter. */
     public SAMLineLimitTest() {}
 
-    /** A complete line is handed over, and nothing is left buffered. */
+    /** <p>A complete line is handed over, and nothing is left buffered. */
     @Test
     public void aCompleteLineIsDelivered() {
         List<String> lines = lines("SESSION CREATE STYLE=TUNNEL\n");
@@ -35,7 +35,7 @@ public class SAMLineLimitTest {
         assertEquals("SESSION CREATE STYLE=TUNNEL", lines.get(0));
     }
 
-    /** Carriage returns are dropped, so CRLF and bare LF both work. */
+    /** <p>Carriage returns are dropped, so CRLF and bare LF both work. */
     @Test
     public void carriageReturnsAreDropped() {
         List<String> lines = lines("PING\r\nPONG\r\n");
@@ -45,7 +45,7 @@ public class SAMLineLimitTest {
     }
 
     /**
-     * A line that arrives in pieces is buffered between reads and delivered once
+     * <p>A line that arrives in pieces is buffered between reads and delivered once
      * the newline lands.
      */
     @Test
@@ -62,7 +62,7 @@ public class SAMLineLimitTest {
     }
 
     /**
-     * A line exactly at the limit is a line the unpooled path accepts, so the
+     * <p>A line exactly at the limit is a line the unpooled path accepts, so the
      * pooled one has to accept it too.
      */
     @Test
@@ -73,7 +73,7 @@ public class SAMLineLimitTest {
     }
 
     /**
-     * One character past the limit ends the connection instead of growing the
+     * <p>One character past the limit ends the connection instead of growing the
      * buffer, and the partial line is left in it rather than thrown away.
      */
     @Test
@@ -90,7 +90,7 @@ public class SAMLineLimitTest {
     }
 
     /**
-     * The limit is measured against the buffered line, not against one read, so
+     * <p>The limit is measured against the buffered line, not against one read, so
      * a client that dribbles out 2 KB at a time is refused at the same length as
      * one that sends the whole line at once.
      */
@@ -113,7 +113,7 @@ public class SAMLineLimitTest {
     }
 
     /**
-     * The reader stops at the character that passed the limit rather than
+     * <p>The reader stops at the character that passed the limit rather than
      * running the loop to the end of the read; that character is consumed and
      * the rest is left in the read, which is dropped when the connection closes.
      */

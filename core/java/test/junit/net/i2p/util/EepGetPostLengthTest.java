@@ -9,7 +9,7 @@ import net.i2p.data.DataHelper;
 import org.junit.Test;
 
 /**
- * Pins that a POST body's Content-length counts the bytes on the wire.
+ * <p>Pins that a POST body's Content-length counts the bytes on the wire.
  *
  * <p>EepGet builds the whole request - headers and body together - as a String and
  * writes it to the socket as UTF-8. The header used to carry the String's character
@@ -22,18 +22,18 @@ import org.junit.Test;
  */
 public class EepGetPostLengthTest {
 
-    /** A URL with a host, enough for the request line. */
+    /** <p>A URL with a host, enough for the request line. */
     private static final String URL = "http://example.test/post";
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public EepGetPostLengthTest() {}
 
     /**
-     * The request EepGet would write for a body.
+     * <p>The request EepGet would write for a body.
      *
      * @param body the POST body, as the caller wrote it
      * @return the request text, headers and body together
@@ -45,7 +45,7 @@ public class EepGetPostLengthTest {
     }
 
     /**
-     * The length the request advertises for its body.
+     * <p>The length the request advertises for its body.
      *
      * @param request the request text
      * @return the Content-length value
@@ -59,7 +59,7 @@ public class EepGetPostLengthTest {
     }
 
     /**
-     * The body the request actually carries, after the header terminator.
+     * <p>The body the request actually carries, after the header terminator.
      *
      * @param request the request text
      * @return the body as the socket would see it
@@ -71,7 +71,7 @@ public class EepGetPostLengthTest {
     }
 
     /**
-     * The defect: an accented body is one byte per accent longer on the wire than
+     * <p>The defect: an accented body is one byte per accent longer on the wire than
      * the String is in Java.
      *
      * @throws IOException on a bad URL in the fixture
@@ -92,7 +92,7 @@ public class EepGetPostLengthTest {
     }
 
     /**
-     * An ASCII body is unchanged by this: one character is one byte, and the common
+     * <p>An ASCII body is unchanged by this: one character is one byte, and the common
      * POST must keep the length it always declared.
      *
      * @throws IOException on a bad URL in the fixture
@@ -106,7 +106,7 @@ public class EepGetPostLengthTest {
     }
 
     /**
-     * A lone surrogate is not a character, and the encoder turns it into the
+     * <p>A lone surrogate is not a character, and the encoder turns it into the
      * replacement character. The header has to count what the encoder emits, which
      * is what the same call does here, so the pin is that the two agree.
      *
@@ -120,7 +120,7 @@ public class EepGetPostLengthTest {
     }
 
     /**
-     * An empty body is not a POST at all, so no Content-length is written and the
+     * <p>An empty body is not a POST at all, so no Content-length is written and the
      * fix must not invent one.
      *
      * @throws IOException on a bad URL in the fixture

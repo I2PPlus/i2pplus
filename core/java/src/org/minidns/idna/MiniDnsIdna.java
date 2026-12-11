@@ -11,23 +11,23 @@
 package org.minidns.idna;
 
 /**
- * Utility class for Internationalized Domain Names in Applications (IDNA) processing.<br>
+ * <p>Utility class for Internationalized Domain Names in Applications (IDNA) processing.<br>
  * Provides methods to convert between Unicode and ASCII representations of domain names
  * according to IDNA specifications.
  */
 public class MiniDnsIdna {
 
     /**
-     * The transformator is a single static instance shared by every caller, so an
+     * <p>The transformator is a single static instance shared by every caller, so an
      * object here carries no per-instance state.
      */
     public MiniDnsIdna() {}
 
-    /** The active IDNA transformator implementation */
+    /** <p>The active IDNA transformator implementation */
     private static IdnaTransformator idnaTransformator = new DefaultIdnaTransformator();
 
     /**
-     * Converts a Unicode string to its ASCII representation using IDNA.
+     * <p>Converts a Unicode string to its ASCII representation using IDNA.
      *
      * @param string the Unicode string to convert
      * @return the ASCII representation
@@ -37,7 +37,7 @@ public class MiniDnsIdna {
     }
 
     /**
-     * Converts an ASCII string back to its Unicode representation using IDNA.
+     * <p>Converts an ASCII string back to its Unicode representation using IDNA.
      *
      * @param string the ASCII string to convert
      * @return the Unicode representation
@@ -47,7 +47,7 @@ public class MiniDnsIdna {
     }
 
     /**
-     * Sets the active IDNA transformator implementation.
+     * <p>Sets the active IDNA transformator implementation.
      *
      * @param idnaTransformator the transformator to use, must not be null
      * @throws IllegalArgumentException if idnaTransformator is null

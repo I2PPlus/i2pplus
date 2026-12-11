@@ -14,7 +14,7 @@ import net.i2p.data.router.RouterInfo;
 import org.junit.Test;
 
 /**
- * Whether a floodfill candidate can be asked anything at all,
+ * <p>Whether a floodfill candidate can be asked anything at all,
  * {@link FloodfillPeerSelector#canAnswerLookup(RouterInfo)}.
  * <p>
  * The selector ranked floodfills by health, proximity and subnet and never by
@@ -34,14 +34,14 @@ import org.junit.Test;
 public class FloodfillAnswerCapabilityTest {
 
     /**
-     * An encryption type code this build has no {@link EncType} for - a legacy
+     * <p>An encryption type code this build has no {@link EncType} for - a legacy
      * ElGamal/1024 peer parses to this, and its {@link PublicKey#getType()} is
      * null rather than a named type.
      */
     private static final int UNKNOWN_ENC_CODE = 1;
 
     /**
-     * Test case carrying the floodfill capability cases. Every case builds a
+     * <p>Test case carrying the floodfill capability cases. Every case builds a
      * RouterInfo and calls a static helper, so the instance holds no state and
      * needs no router.
      */
@@ -49,7 +49,7 @@ public class FloodfillAnswerCapabilityTest {
     }
 
     /**
-     * Builds a RouterInfo carrying only what the capability gate reads.
+     * <p>Builds a RouterInfo carrying only what the capability gate reads.
      *
      * @param version the value for the <code>router.version</code> option
      * @param sig the signing key type, non-null
@@ -70,7 +70,7 @@ public class FloodfillAnswerCapabilityTest {
     }
 
     /**
-     * Builds a RouterInfo on the oldest version the NetDb will store to at all,
+     * <p>Builds a RouterInfo on the oldest version the NetDb will store to at all,
      * so only the capability under test varies between cases.
      *
      * @param sig the signing key type, non-null
@@ -81,7 +81,7 @@ public class FloodfillAnswerCapabilityTest {
         return router(StoreJob.MIN_STORE_VERSION, sig, enc);
     }
 
-    /** A current floodfill is kept, on either encryption type this build uses. */
+    /** <p>A current floodfill is kept, on either encryption type this build uses. */
     @Test
     public void testCurrentFloodfillIsKept() {
         assertTrue(FloodfillPeerSelector.canAnswerLookup(
@@ -90,21 +90,21 @@ public class FloodfillAnswerCapabilityTest {
                        current(SigType.EdDSA_SHA512_Ed25519, EncType.ECIES_X25519)));
     }
 
-    /** A DSA-signed floodfill cannot hold a modern LeaseSet, so it is dropped. */
+    /** <p>A DSA-signed floodfill cannot hold a modern LeaseSet, so it is dropped. */
     @Test
     public void testDsaFloodfillIsDropped() {
         assertFalse(FloodfillPeerSelector.canAnswerLookup(
                         current(SigType.DSA_SHA1, EncType.ECIES_X25519)));
     }
 
-    /** A floodfill on a legacy cipher has no encryption type this router can wrap to. */
+    /** <p>A floodfill on a legacy cipher has no encryption type this router can wrap to. */
     @Test
     public void testLegacyCipherFloodfillIsDropped() {
         assertFalse(FloodfillPeerSelector.canAnswerLookup(
                         current(SigType.ECDSA_SHA256_P256, null)));
     }
 
-    /** A floodfill below the minimum store version predates the key types entirely. */
+    /** <p>A floodfill below the minimum store version predates the key types entirely. */
     @Test
     public void testOldVersionFloodfillIsDropped() {
         assertFalse(FloodfillPeerSelector.canAnswerLookup(
@@ -112,7 +112,7 @@ public class FloodfillAnswerCapabilityTest {
     }
 
     /**
-     * With no RouterInfo for the candidate the capability cannot be checked, and
+     * <p>With no RouterInfo for the candidate the capability cannot be checked, and
      * the candidate is kept - the lookup path keeps it too, which is the point of
      * the invariant below.
      */
@@ -122,7 +122,7 @@ public class FloodfillAnswerCapabilityTest {
     }
 
     /**
-     * The invariant: selection rejects exactly the peers the lookup path rejects,
+     * <p>The invariant: selection rejects exactly the peers the lookup path rejects,
      * so a candidate is never both ranked and then passed over. Each one passed
      * over cost the search a slot of its candidate allowance without a packet
      * leaving, which is how a search starved while candidates remained to rank.

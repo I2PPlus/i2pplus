@@ -10,7 +10,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.router.tunnel.pool.BuildExecutor;
 
 /**
- * The bounds the Tuner may move the pool-backoff pair inside.
+ * <p>The bounds the Tuner may move the pool-backoff pair inside.
  *
  * <p>Each Tuner parameter hill-climbs against its own stat inside its own
  * {@code [min, max]} range, so nothing notices when a value reaches a bound and
@@ -31,17 +31,17 @@ import net.i2p.router.tunnel.pool.BuildExecutor;
 public class TunerTunnelStabilityBoundsTest {
 
     /**
-     * JUnit creates one instance per test method; every value under test is a
+     * <p>JUnit creates one instance per test method; every value under test is a
      * static bound, so the instance carries no state.
      */
     public TunerTunnelStabilityBoundsTest() {
     }
 
-    /** The build reply budget the shipped config gives a build, in ms. */
+    /** <p>The build reply budget the shipped config gives a build, in ms. */
     private static final int BUILD_ROUND_MS = 15_000;
 
     /**
-     * The least tolerance the Tuner may give a pool is the tolerance the code
+     * <p>The least tolerance the Tuner may give a pool is the tolerance the code
      * ships with. The ladder walks the threshold down on weak builds, and a pool
      * that cannot build is the one that needs the tolerance - walking it below
      * the shipped default makes a build storm park pools sooner than the code
@@ -54,7 +54,7 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
-     * A pool may be cooled for at most one build round. Cooling longer than it
+     * <p>A pool may be cooled for at most one build round. Cooling longer than it
      * takes to dispatch a build, reach the first hop and collect a reply skips a
      * round the pool could have tried, so the cooldown stops being cooling and
      * becomes an absence.
@@ -68,7 +68,7 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
-     * Both bounds have to survive the setter that applies them. A Tuner bound
+     * <p>Both bounds have to survive the setter that applies them. A Tuner bound
      * outside {@link BuildExecutor}'s own clamp is a bound on paper: the setter
      * silently moves the value back inside its range and the Tuner keeps
      * reporting the value it asked for.
@@ -94,7 +94,7 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
-     * The build queue may never be narrowed below the point where a burst of
+     * <p>The build queue may never be narrowed below the point where a burst of
      * replacement builds queues behind other pools. A build reply arrives in
      * milliseconds on a healthy path, so the cap costs latency rather than
      * protecting capacity, and the ladder walked it to the old floor of 16 on a
@@ -109,7 +109,7 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
-     * A Tuner bound outside {@link BuildExecutor}'s own clamp is a bound on
+     * <p>A Tuner bound outside {@link BuildExecutor}'s own clamp is a bound on
      * paper: the setter moves the value back inside its range while the Tuner
      * keeps reporting the value it asked for.
      */
@@ -125,7 +125,7 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
-     * The floor the Tuner holds a retransmit ceiling at is the higher of the
+     * <p>The floor the Tuner holds a retransmit ceiling at is the higher of the
      * router-average RTT with headroom and the slowest peer's own estimate, so
      * the slow tail wins on a router whose average is fast, and the average still
      * governs when no peer is slow.
@@ -138,7 +138,7 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
-     * A stat with no events reads as NaN and a peer set with no RTT samples
+     * <p>A stat with no events reads as NaN and a peer set with no RTT samples
      * reports 0. Neither is evidence that the ceiling may sit at zero, so an
      * unusable input contributes nothing instead of pulling the floor down.
      */
@@ -151,7 +151,7 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
-     * A band whose floor is above its ceiling is reset to the code defaults by
+     * <p>A band whose floor is above its ceiling is reset to the code defaults by
      * {@code refreshRanges()}, which throws away whatever the Tuner had settled
      * on, so every band here has to be a band.
      */

@@ -14,7 +14,7 @@ import net.i2p.util.EepGet;
 import net.i2p.util.SecureFile;
 
 /**
- * An address book for storing human readable names mapped to base64 i2p
+ * <p>An address book for storing human readable names mapped to base64 i2p
  * destinations. AddressBooks can be created from local and remote files, merged
  * together, and written out to local files.
  * <p>
@@ -22,38 +22,38 @@ import net.i2p.util.SecureFile;
  */
 class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
 
-    /** Path of the hosts.txt file, for the logs. */
+    /** <p>Path of the hosts.txt file, for the logs. */
     private final String location;
-    /** Either addresses or subFile will be non-null, but not both. */
+    /** <p>Either addresses or subFile will be non-null, but not both. */
     private final Map<String, HostTxtEntry> addresses;
-    /** The subscription file whose contents are shown, null if the addresses are cached. */
+    /** <p>The subscription file whose contents are shown, null if the addresses are cached. */
     private final File subFile;
-    /** True when entries changed since the last save. */
+    /** <p>True when entries changed since the last save. */
     private boolean modified;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final net.i2p.util.Log _log = new net.i2p.util.Log(AddressBook.class);
 
-    /** Shortest a full destination can be in the text, in characters. */
+    /** <p>Shortest a full destination can be in the text, in characters. */
     private static final int MIN_DEST_LENGTH = 516;
-    /** Longest a full destination can be, allowing for any known cert type. */
+    /** <p>Longest a full destination can be, allowing for any known cert type. */
     private static final int MAX_DEST_LENGTH = MIN_DEST_LENGTH + 100;  // longer than any known cert type for now
 
     /**
-     * 5-67 chars lower/upper case.
+     * <p>5-67 chars lower/upper case.
      */
     private static final Pattern HOST_PATTERN = Pattern.compile("^[0-9a-zA-Z\\.-]{5,67}$");
 
     /**
-     * 52 chars lower/upper case
+     * <p>52 chars lower/upper case
      * Always ends in 'a' or 'q'.
      */
     private static final Pattern B32_PATTERN = Pattern.compile("^[2-7a-zA-Z]{51}[aAqQ]$");
 
-    /** Not a complete qualification, just a quick check. */
+    /** <p>Not a complete qualification, just a quick check. */
     private static final Pattern B64_PATTERN = Pattern.compile("^[0-9a-zA-Z~-]{" + MIN_DEST_LENGTH + ',' + MAX_DEST_LENGTH + "}={0,2}$");
 
     /**
-     * Construct an AddressBook from the contents of the Map addresses.
+     * <p>Construct an AddressBook from the contents of the Map addresses.
      *
      * @param addresses A Map containing human readable addresses as keys, mapped to base64 i2p destinations.
      */
@@ -63,11 +63,11 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
         this.location = null;
     }
 
-    /** Maximum permitted size of a hosts subscription file - 5MB or around 8000 hosts. */
+    /** <p>Maximum permitted size of a hosts subscription file - 5MB or around 8000 hosts. */
     static final long MAX_SUB_SIZE = 5 * 1024 * 1024L;
 
     /**
-     * Construct an AddressBook from the Subscription subscription. If the
+     * <p>Construct an AddressBook from the Subscription subscription. If the
      * address book at subscription has not changed since the last time it was
      * read or cannot be read, return an empty AddressBook.
      * Set a maximum size of the remote book to make it a little harder for a malicious book-sender.
@@ -121,7 +121,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Construct an AddressBook from the contents of the file at file.
+     * <p>Construct an AddressBook from the contents of the file at file.
      * If the file cannot be read, construct an empty AddressBook.
      * This reads the entire file into memory.
      * The resulting map is modifiable and may be a merge target.
@@ -140,7 +140,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Test only.
+     * <p>Test only.
      *
      * @param testsubfile path to a file containing the simulated fetch of a subscription
      * @since 0.9.26
@@ -152,7 +152,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Return an iterator over the addresses in the AddressBook.
+     * <p>Return an iterator over the addresses in the AddressBook.
      * @since 0.8.7
      */
     public Iterator<Map.Entry<String, HostTxtEntry>> iterator() {
@@ -164,7 +164,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Delete the temp file or clear the map.
+     * <p>Delete the temp file or clear the map.
      * @since 0.8.7
      */
     public void delete() {
@@ -180,7 +180,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Return the location of the file this AddressBook was constructed from.
+     * <p>Return the location of the file this AddressBook was constructed from.
      *
      * @return A String representing either an abstract path, or a url,
      *         depending on how the instance was constructed.
@@ -189,7 +189,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     public String getLocation() {return this.location;}
 
     /**
-     * Return a string representation of the origin of the AddressBook.
+     * <p>Return a string representation of the origin of the AddressBook.
      *
      * @return A String representing the origin of the AddressBook.
      */
@@ -202,7 +202,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Basic validation of the hostname.
+     * <p>Basic validation of the hostname.
      * Already converted to lower case by {@link net.i2p.addressbook.HostTxtParser#parse}.
      * @param host the hostname to validate
      * @return true if the hostname is valid, false otherwise
@@ -258,7 +258,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Do basic validation of the b64 dest, without bothering to instantiate it.
+     * <p>Do basic validation of the b64 dest, without bothering to instantiate it.
      * @param dest the destination to validate
      * @return true if the destination is valid, false otherwise
      */
@@ -292,7 +292,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Merge this AddressBook with AddressBook other, writing messages about new addresses
+     * <p>Merge this AddressBook with AddressBook other, writing messages about new addresses
      * or conflicts to log. Addresses in AddressBook other that are not in this AddressBook
      * are added to this AddressBook.
      * <p>
@@ -318,7 +318,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Merges entries from another book into this one.
+     * <p>Merges entries from another book into this one.
      *
      * @param other the book being merged from
      * @param iter the entries to consider
@@ -349,7 +349,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Write the contents of this AddressBook out to the File file. If the file
+     * <p>Write the contents of this AddressBook out to the File file. If the file
      * cannot be written to, this method will silently fail.
      *
      * @param file The file to write the contents of this AddressBook too.
@@ -369,7 +369,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
     }
 
     /**
-     * Write this AddressBook out to the file it was read from. Requires that
+     * <p>Write this AddressBook out to the file it was read from. Requires that
      * AddressBook was constructed from a file on the local filesystem. If the
      * file cannot be written to, this method will silently fail.
      *

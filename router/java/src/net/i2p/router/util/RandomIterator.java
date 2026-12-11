@@ -15,7 +15,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SystemVersion;
 
 /**
- * Random iterator for efficient early-termination iteration over collections.
+ * <p>Random iterator for efficient early-termination iteration over collections.
  * <p>
  * Provides random iteration over a list with the ability to stop
  * iteration early when a condition is met. This can provide
@@ -41,7 +41,7 @@ import net.i2p.util.SystemVersion;
  */
 public class RandomIterator<E> implements Iterator<E> {
     /**
-     * Mapping indicating which items were served (by index).
+     * <p>Mapping indicating which items were served (by index).
      * if served[i] then the item with index i in the list
      * has already been served.
      * <p>
@@ -51,15 +51,15 @@ public class RandomIterator<E> implements Iterator<E> {
      */
     private final BitSet served;
 
-    /** The amount of items served so far. */
+    /** <p>The amount of items served so far. */
     private int servedCount;
-    /** The list being traversed in random order. */
+    /** <p>The list being traversed in random order. */
     private final List<E> list;
-    /** Size of that list. */
+    /** <p>Size of that list. */
     private final int LIST_SIZE;
 
     /**
-     * The random number generator has a great influence
+     * <p>The random number generator has a great influence
      * on the running time of this iterator.
      * <p>
      * See, for instance,
@@ -70,12 +70,12 @@ public class RandomIterator<E> implements Iterator<E> {
      */
     private final Random rand = RandomSource.getInstance();
 
-    /** Used to narrow the range to take random indexes from. */
+    /** <p>Used to narrow the range to take random indexes from. */
     private int lower;
-    /** How many of the remaining elements may still be picked. */
+    /** <p>How many of the remaining elements may still be picked. */
     private int upper;
 
-    /** True on the Android versions whose bit operations are broken. */
+    /** <p>True on the Android versions whose bit operations are broken. */
     private static final boolean HAS_ANDROID_BUG;
     static {
         if (SystemVersion.isAndroid()) {
@@ -90,7 +90,7 @@ public class RandomIterator<E> implements Iterator<E> {
     }
 
     /**
-     * Fixes the index range from the list size and marks nothing as served yet.
+     * <p>Fixes the index range from the list size and marks nothing as served yet.
      * @param list the list to iterate over, whose size fixes the index range; it is not copied, so later changes to its size are not seen
      */
     public RandomIterator(List<E> list){
@@ -101,7 +101,7 @@ public class RandomIterator<E> implements Iterator<E> {
     }
 
     /**
-     * Whether the next random element is present.
+     * <p>Whether the next random element is present.
      *
      * @return whether next is present
      */
@@ -110,7 +110,7 @@ public class RandomIterator<E> implements Iterator<E> {
     }
 
     /**
-     * Return the next random element.
+     * <p>Return the next random element.
      */
     public E next() {
         if (!hasNext())
@@ -143,7 +143,7 @@ public class RandomIterator<E> implements Iterator<E> {
     }
 
     /**
-     * Finds the last unset bit at or below a position.
+     * <p>Finds the last unset bit at or below a position.
      *
      * @param n the position to search down from
      * @return the highest unset bit at or below n
@@ -153,7 +153,7 @@ public class RandomIterator<E> implements Iterator<E> {
     }
 
     /**
-     * Workaround for bug in Android (ICS only?)
+     * <p>Workaround for bug in Android (ICS only?)
      * http://code.google.com/p/android/issues/detail?id=31036
      *
      * @param n the index to start searching from
@@ -170,7 +170,7 @@ public class RandomIterator<E> implements Iterator<E> {
     }
 
     /**
-     * Removal is not supported.
+     * <p>Removal is not supported.
      *
      * @throws UnsupportedOperationException always, as this iterator is not mutable
      */
@@ -179,7 +179,7 @@ public class RandomIterator<E> implements Iterator<E> {
     }
 
     /**
-     * Test case from android ticket above.
+     * <p>Test case from android ticket above.
      *
      * @since 0.9.2
      */

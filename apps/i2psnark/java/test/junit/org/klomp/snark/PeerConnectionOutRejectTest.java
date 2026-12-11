@@ -14,7 +14,7 @@ import net.i2p.data.ByteArray;
 import org.junit.Test;
 
 /**
- * Tests for the REJECTs PeerConnectionOut writes when it drops queued pieces, and for where
+ * <p>Tests for the REJECTs PeerConnectionOut writes when it drops queued pieces, and for where
  * those writes happen. A control message that finds the send queue full displaces the pieces
  * queued ahead of it, and a peer that announced the BEP 6 fast option must be told each one was
  * dropped. The displaced pieces are the only case in which a thread other than the sender
@@ -31,29 +31,29 @@ import org.junit.Test;
 public class PeerConnectionOutRejectTest {
 
     /**
-     * Wire length of a REJECT: the four-byte length prefix, the message id, and the piece,
+     * <p>Wire length of a REJECT: the four-byte length prefix, the message id, and the piece,
      * offset and length fields.
      */
     private static final int REJECT_BYTES = 17;
 
-    /** The BEP 6 fast option bit, from Peer's private OPTION_FAST. */
+    /** <p>The BEP 6 fast option bit, from Peer's private OPTION_FAST. */
     private static final long OPTION_FAST = 0x4L;
 
-    /** Block length of each queued piece, small so a full queue costs nothing. */
+    /** <p>Block length of each queued piece, small so a full queue costs nothing. */
     private static final int BLOCK_LEN = 16;
 
-    /** How long a fixture waits for a thread to make progress before calling it stuck. */
+    /** <p>How long a fixture waits for a thread to make progress before calling it stuck. */
     private static final long WAIT_MS = 3000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PeerConnectionOutRejectTest() {}
 
     /**
-     * A socketless peer on the shared two-piece test torrent, either having announced the fast
+     * <p>A socketless peer on the shared two-piece test torrent, either having announced the fast
      * option or not, which decides whether dropped pieces are rejected.
      *
      * @param fast whether this peer announced the BEP 6 fast option
@@ -76,7 +76,7 @@ public class PeerConnectionOutRejectTest {
     }
 
     /**
-     * Fills the send queue with piece messages, each for a distinct offset of one piece, so a
+     * <p>Fills the send queue with piece messages, each for a distinct offset of one piece, so a
      * purge has a known set of blocks to reject.
      *
      * @param out the connection whose queue is to be filled
@@ -89,7 +89,7 @@ public class PeerConnectionOutRejectTest {
     }
 
     /**
-     * Reads the REJECTs that reached a stream as piece/offset/length triples, checking each
+     * <p>Reads the REJECTs that reached a stream as piece/offset/length triples, checking each
      * record's own framing on the way.
      *
      * @param bytes the bytes written to the stream
@@ -110,7 +110,7 @@ public class PeerConnectionOutRejectTest {
     }
 
     /**
-     * A big-endian int out of a byte array.
+     * <p>A big-endian int out of a byte array.
      *
      * @param bytes the array to read
      * @param at the offset of the int
@@ -122,25 +122,25 @@ public class PeerConnectionOutRejectTest {
     }
 
     /**
-     * An output stream that can park in the middle of a write, standing in for a peer whose
+     * <p>An output stream that can park in the middle of a write, standing in for a peer whose
      * receive window is shut.
      */
     private static class ParkingStream extends OutputStream {
 
-        /** Counted down from inside the parked write, once, when the park begins. */
+        /** <p>Counted down from inside the parked write, once, when the park begins. */
         final CountDownLatch entered = new CountDownLatch(1);
 
-        /** The parked write waits here until the test lets it finish. */
+        /** <p>The parked write waits here until the test lets it finish. */
         final CountDownLatch release = new CountDownLatch(1);
 
-        /** True to park in the next write. */
+        /** <p>True to park in the next write. */
         volatile boolean park;
 
-        /** Everything written, parked writes included, in order. */
+        /** <p>Everything written, parked writes included, in order. */
         final ByteArrayOutputStream sink = new ByteArrayOutputStream();
 
         /**
-         * Parks if asked to, then records the byte.
+         * <p>Parks if asked to, then records the byte.
          *
          * @param b the byte to write
          * @throws IOException if the wait for the test is interrupted
@@ -152,7 +152,7 @@ public class PeerConnectionOutRejectTest {
         }
 
         /**
-         * Parks if asked to, then records the bytes.
+         * <p>Parks if asked to, then records the bytes.
          *
          * @param buf the bytes to write
          * @param off where in buf they start
@@ -166,7 +166,7 @@ public class PeerConnectionOutRejectTest {
         }
 
         /**
-         * Blocks the calling thread in a write until the test releases it.
+         * <p>Blocks the calling thread in a write until the test releases it.
          *
          * @throws IOException if the wait is interrupted, which the test does not do
          */
@@ -184,7 +184,7 @@ public class PeerConnectionOutRejectTest {
     }
 
     /**
-     * The displaced pieces are rejected one per block, with the piece, offset and length the
+     * <p>The displaced pieces are rejected one per block, with the piece, offset and length the
      * peer had asked for, so it can ask someone else rather than wait for a timeout.
      *
      * @throws Throwable if the test torrent or the peer fixture cannot be built
@@ -211,7 +211,7 @@ public class PeerConnectionOutRejectTest {
     }
 
     /**
-     * A peer that never announced the fast option is not sent a REJECT, the house behaviour for
+     * <p>A peer that never announced the fast option is not sent a REJECT, the house behaviour for
      * a peer that has no REJECT in its protocol vocabulary, so the stream stays empty.
      *
      * @throws Throwable if the test torrent or the peer fixture cannot be built
@@ -231,7 +231,7 @@ public class PeerConnectionOutRejectTest {
     }
 
     /**
-     * The reject write does not hold the send-queue monitor. With the write parked mid-message,
+     * <p>The reject write does not hold the send-queue monitor. With the write parked mid-message,
      * another thread must still be able to queue a message; if the write happens under the
      * monitor, that thread waits for the peer's window to reopen instead, and the window only
      * reopens when the sender thread - which needs the same monitor - runs.

@@ -12,7 +12,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Connection rate limiter providing basic DoS protection.
+ * <p>Connection rate limiter providing basic DoS protection.
  * <p>
  * Counts events per peer and across all peers. Ban time differs from check time,
  * with separate map of throttled peers and individual timestamps.
@@ -23,33 +23,33 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.9
  */
 class ConnThrottler {
-    /** Connections allowed per peer in the period. */
+    /** <p>Connections allowed per peer in the period. */
     private int _max;
-    /** Connections allowed in total in the period. */
+    /** <p>Connections allowed in total in the period. */
     private int _totalMax;
-    /** Window the connection counts cover. */
+    /** <p>Window the connection counts cover. */
     private long _checkPeriod;
-    /** Time a peer over its limit is throttled. */
+    /** <p>Time a peer over its limit is throttled. */
     private long _throttlePeriod;
-    /** Time all peers are throttled when over the total. */
+    /** <p>Time all peers are throttled when over the total. */
     private long _totalThrottlePeriod;
-    /** Connections accepted in the current period. */
+    /** <p>Connections accepted in the current period. */
     private int _currentTotal;
-    /** Connection records, by peer hash. */
+    /** <p>Connection records, by peer hash. */
     private final Map<Hash, Record> _peers;
-    /** When the total throttle expires. */
+    /** <p>When the total throttle expires. */
     private long _totalThrottleUntil;
-    /** Config prefix of the throttler settings. */
+    /** <p>Config prefix of the throttler settings. */
     private final String _action;
-    /** Logger for the connection throttling. */
+    /** <p>Logger for the connection throttling. */
     private final Log _log;
-    /** Timer clearing the old records. */
+    /** <p>Timer clearing the old records. */
     private final SimpleTimer2.TimedEvent _cleaner;
-    /** True while the throttler is running. */
+    /** <p>True while the throttler is running. */
     private boolean _isRunning;
 
     /**
-     * Applies the limits and starts the cleaner that expires throttled peers.
+     * <p>Applies the limits and starts the cleaner that expires throttled peers.
      * @param max per-peer max, 0 for unlimited
      * @param totalMax for all peers, 0 for unlimited
      * @param period check window (ms)
@@ -68,7 +68,7 @@ class ConnThrottler {
     }
 
     /**
-     * Starts the throttler by scheduling the cleanup timer.
+     * <p>Starts the throttler by scheduling the cleanup timer.
      * <p>
      * This method must be called to begin rate limiting. The cleanup timer
      * will run periodically to check for expired throttles and clean up
@@ -88,7 +88,7 @@ class ConnThrottler {
     }
 
     /**
-     * Stops the throttler and resets all state.
+     * <p>Stops the throttler and resets all state.
      * <p>
      * This method cancels the cleanup timer, clears all peer records,
      * and resets the total connection counter. The throttler may be
@@ -104,7 +104,7 @@ class ConnThrottler {
     }
 
     /**
-     * Updates the rate limiting configuration.
+     * <p>Updates the rate limiting configuration.
      * <p>
      * All period values are enforced with a minimum of 10 seconds.
      * </p>
@@ -125,7 +125,7 @@ class ConnThrottler {
     }
 
     /**
-     * Checks if a peer or the total connection rate exceeds configured limits.
+     * <p>Checks if a peer or the total connection rate exceeds configured limits.
      * <p>
      * This method increments the connection counter for the given peer and
      * checks if either the per-peer limit or the total connection limit has
@@ -186,7 +186,7 @@ class ConnThrottler {
     }
 
     /**
-     * Resets all throttling state.
+     * <p>Resets all throttling state.
      * <p>
      * This method clears all peer records, resets the total connection counter,
      * and clears the total throttle timer. After calling this method, all
@@ -200,23 +200,23 @@ class ConnThrottler {
     }
 
     /**
-     * Keep a list of seen times, and a ban-until time.
+     * <p>Keep a list of seen times, and a ban-until time.
      * Caller must sync all methods.
      */
     private static class Record {
-        /** When this peer's connections arrived. */
+        /** <p>When this peer's connections arrived. */
         private final List<Long> times;
-        /** When this peer's throttle expires. */
+        /** <p>When this peer's throttle expires. */
         private long until;
 
-        /** Builds an empty record for one peer. */
+        /** <p>Builds an empty record for one peer. */
         public Record() {
             times = new ArrayList<>(8);
             increment();
         }
 
         /**
-         * Counts this peer's connections since the given time, dropping
+         * <p>Counts this peer's connections since the given time, dropping
          * the older ones. Caller must synch.
          *
          * @param time drop the connections before this time
@@ -232,13 +232,13 @@ class ConnThrottler {
             return times.size();
         }
 
-        /** Caller must synch. */
+        /** <p>Caller must synch. */
         public void increment() {
             times.add(Long.valueOf(Clock.getInstance().now()));
         }
 
         /**
-         * Throttles this peer until the given time. Caller must synch.
+         * <p>Throttles this peer until the given time. Caller must synch.
          *
          * @param untilTime when the throttle expires
          */
@@ -249,7 +249,7 @@ class ConnThrottler {
         }
 
         /**
-         * When this peer's throttle expires. Caller must synch.
+         * <p>When this peer's throttle expires. Caller must synch.
          *
          * @return the expiry time, 0 if not throttled
          */
@@ -260,15 +260,15 @@ class ConnThrottler {
         }
     }
 
-    /** Timer clearing the old peer records. */
+    /** <p>Timer clearing the old peer records. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
-        /** Must call schedule() later. */
+        /** <p>Must call schedule() later. */
         public Cleaner() {
             super(SimpleTimer2.getInstance());
         }
 
         /**
-         * Called by the timer to clean up expired throttles.
+         * <p>Called by the timer to clean up expired throttles.
          */
         @Override
         public void timeReached() {

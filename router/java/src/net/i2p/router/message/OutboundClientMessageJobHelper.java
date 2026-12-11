@@ -31,7 +31,7 @@ import net.i2p.router.networkdb.kademlia.MessageWrapper;
 import net.i2p.util.Log;
 
 /**
- * Static methods to create a Garlic Message with one or more cloves.
+ * <p>Static methods to create a Garlic Message with one or more cloves.
  * <pre>
  *
  * GarlicMessage
@@ -53,13 +53,14 @@ import net.i2p.util.Log;
  */
 class OutboundClientMessageJobHelper {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private OutboundClientMessageJobHelper() {}
 
-    /** Extra ms an ack lives beyond its payload's expiry */
+    /** <p>Extra ms an ack lives beyond its payload's expiry */
     private static final long ACK_EXTRA_EXPIRATION = 60*1000L;
 
     /**
+     * <p>
      * Build a garlic message that will be delivered to the router on which the target is located.
      * Inside the message are two cloves: one containing the payload with instructions for
      * delivery to the (now local) destination, and the other containing a DeliveryStatusMessage with
@@ -131,7 +132,7 @@ class OutboundClientMessageJobHelper {
     }
 
     /**
-     * Make the top-level config, with a data clove, an optional ack clove, and
+     * <p>Make the top-level config, with a data clove, an optional ack clove, and
      * an optional leaseset clove.
      * <p>
      * The returned GarlicConfig will have the recipientPublicKey set.
@@ -191,7 +192,7 @@ class OutboundClientMessageJobHelper {
     }
 
     /**
-     * The line naming the garlic config that was just built: the encryption
+     * <p>The line naming the garlic config that was just built: the encryption
      * type the message is sealed to, the destination it is addressed to, and
      * how many cloves it holds.
      * <p>
@@ -216,7 +217,7 @@ class OutboundClientMessageJobHelper {
     }
 
     /**
-     * Build a clove that sends a DeliveryStatusMessage to us.
+     * <p>Build a clove that sends a DeliveryStatusMessage to us.
      * As of 0.9.12, the DSM is wrapped in a GarlicMessage.
      *
      * @param ctx the router context, source of the log, our keys and the random clove set IDs
@@ -254,7 +255,7 @@ class OutboundClientMessageJobHelper {
         ackInstructions.setTunnelId(replyToTunnelId);
 
         /**
-         * Defaults:
+         * <p>Defaults:
          * ackInstructions.setDelayRequested(false);
          * ackInstructions.setDelaySeconds(0);
          * ackInstructions.setEncrypted(false);
@@ -282,7 +283,7 @@ class OutboundClientMessageJobHelper {
     }
 
     /**
-     * Make a basic DSM.
+     * <p>Make a basic DSM.
      *
      * @param ctx the context the message is created for
      * @param replyToken the message id the receiver matches the ack against
@@ -297,7 +298,7 @@ class OutboundClientMessageJobHelper {
     }
 
     /**
-     * Wrap a DSM in a GarlicMessage, add the fake session to the SKM.
+     * <p>Wrap a DSM in a GarlicMessage, add the fake session to the SKM.
      * Since 0.9.12 it is encrypted, to hide it from the target and the return
      * path OBEP and IBGW.
      *
@@ -321,7 +322,7 @@ class OutboundClientMessageJobHelper {
     }
 
     /**
-     * Build a clove that stores the leaseSet locally.
+     * <p>Build a clove that stores the leaseSet locally.
      *
      * @param ctx the router context, source of the random clove set ID
      * @param expiration the clove's expiration time in milliseconds

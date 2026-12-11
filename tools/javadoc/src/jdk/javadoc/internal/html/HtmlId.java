@@ -26,14 +26,14 @@
 package jdk.javadoc.internal.html;
 
 /**
- * A type-safe wrapper around a {@code String}, for use as an "id"
+ * <p>A type-safe wrapper around a {@code String}, for use as an "id"
  * in {@code HtmlTree} objects.
  *
  * @see HtmlTree#setId(HtmlId)
  */
 public interface HtmlId {
     /**
-     * Creates an id with the given name.
+     * <p>Creates an id with the given name.
      *
      * @param name the name
      * @return the id
@@ -44,7 +44,7 @@ public interface HtmlId {
     }
 
     /**
-     * {@return the name of the id}
+     * <p>{@return the name of the id}
      */
     String name();
 }

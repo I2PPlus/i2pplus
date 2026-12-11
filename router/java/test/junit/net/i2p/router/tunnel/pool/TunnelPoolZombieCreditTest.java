@@ -10,7 +10,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * A lost local transport session is attributed once per peer per cooldown, not once
+ * <p>A lost local transport session is attributed once per peer per cooldown, not once
  * per health walk.
  *
  * <p>Measured on a live router: 376,323 unusable-zombie credits and 33,073 our-side
@@ -27,25 +27,25 @@ import org.junit.Test;
  */
 public class TunnelPoolZombieCreditTest {
 
-    /** The shipped cooldown, so the pins move only if the policy does. */
+    /** <p>The shipped cooldown, so the pins move only if the policy does. */
     private static final long COOLDOWN = TunnelPool.LOSS_CREDIT_COOLDOWN_MS;
 
-    /** A wall-clock base for the arithmetic. */
+    /** <p>A wall-clock base for the arithmetic. */
     private static final long T0 = 1_764_000_000_000L;
 
     /**
-     * Builds nothing - the decisions under test are static.
+     * <p>Builds nothing - the decisions under test are static.
      */
     public TunnelPoolZombieCreditTest() {
     }
 
-    /** A peer with no credit on record is credited. */
+    /** <p>A peer with no credit on record is credited. */
     @Test
     public void testAFirstLossIsCredited() {
         assertTrue(TunnelPool.shouldCreditLoss(null, T0, COOLDOWN));
     }
 
-    /** The same outage, seen again on the next walk, is not credited twice. */
+    /** <p>The same outage, seen again on the next walk, is not credited twice. */
     @Test
     public void testTheSameOutageIsNotCreditedAgain() {
         assertFalse(TunnelPool.shouldCreditLoss(T0, T0, COOLDOWN));
@@ -54,7 +54,7 @@ public class TunnelPoolZombieCreditTest {
                     TunnelPool.shouldCreditLoss(T0, T0 + COOLDOWN - 1, COOLDOWN));
     }
 
-    /** Past the cooldown the same peer is creditable again - a new outage. */
+    /** <p>Past the cooldown the same peer is creditable again - a new outage. */
     @Test
     public void testALossAfterTheCooldownIsCreditedAgain() {
         assertTrue(TunnelPool.shouldCreditLoss(T0, T0 + COOLDOWN, COOLDOWN));
@@ -62,7 +62,7 @@ public class TunnelPoolZombieCreditTest {
     }
 
     /**
-     * The measured shape: one zombie session, walked on every ensure pass, each pass
+     * <p>The measured shape: one zombie session, walked on every ensure pass, each pass
      * attributing it under both the healthy and the usable figure. 1,200 attributions
      * for one lost session.
      */
@@ -84,7 +84,7 @@ public class TunnelPoolZombieCreditTest {
     }
 
     /**
-     * Several tunnels carried by the one session that died are one session loss,
+     * <p>Several tunnels carried by the one session that died are one session loss,
      * which is what the stat counts.
      */
     @Test
@@ -100,7 +100,7 @@ public class TunnelPoolZombieCreditTest {
         assertEquals(1, credits);
     }
 
-    /** Two peers that both lost their sessions are two losses. */
+    /** <p>Two peers that both lost their sessions are two losses. */
     @Test
     public void testTwoPeersCreditTwice() {
         Map<String, Long> ledger = new HashMap<>();
@@ -115,7 +115,7 @@ public class TunnelPoolZombieCreditTest {
     }
 
     /**
-     * A session lost, re-established and lost again inside one cooldown is the same
+     * <p>A session lost, re-established and lost again inside one cooldown is the same
      * outage; a loss a cooldown later is a new one. The cooldown is the tunnel
      * lifetime, so the second case is the only one that can outlive a tunnel.
      */

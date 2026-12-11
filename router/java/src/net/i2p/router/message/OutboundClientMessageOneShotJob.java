@@ -55,7 +55,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.StallRegistry;
 
 /**
- * Send a client message out an outbound tunnel and into an inbound
+ * <p>Send a client message out an outbound tunnel and into an inbound
  * tunnel on the target leaseSet.  This also (sometimes) bundles the sender's leaseSet and
  * a DeliveryStatusMessage (for ACKing any sessionTags used in the garlic).
  * <p>
@@ -109,90 +109,90 @@ import net.i2p.util.StallRegistry;
  * The per-session and per-message overrides are set via I2CP.
  */
 public class OutboundClientMessageOneShotJob extends JobImpl {
-    /** Logger for this send attempt. */
+    /** <p>Logger for this send attempt. */
     private final Log _log;
-    /** Cache consulted for the target's lease set. */
+    /** <p>Cache consulted for the target's lease set. */
     private final OutboundCache _cache;
-    /** When this send attempt gives up entirely. */
+    /** <p>When this send attempt gives up entirely. */
     private final long _overallExpiration;
-    /** The message being sent. */
+    /** <p>The message being sent. */
     private final ClientMessage _clientMessage;
-    /** Id of the message being sent. */
+    /** <p>Id of the message being sent. */
     private final MessageId _clientMessageId;
-    /** Size of the message in bytes. */
+    /** <p>Size of the message in bytes. */
     private final int _clientMessageSize;
-    /** The sending client's destination. */
+    /** <p>The sending client's destination. */
     private final Destination _from;
-    /** The target destination. */
+    /** <p>The target destination. */
     private final Destination _to;
-    /** Base32 prefix of the target, for the logs. */
+    /** <p>Base32 prefix of the target, for the logs. */
     private final String _toString;
-    /** The target's lease set, if known. */
+    /** <p>The target's lease set, if known. */
     private LeaseSet _leaseSet;
-    /** The actual lease the message is being routed through. */
+    /** <p>The actual lease the message is being routed through. */
     private Lease _lease;
-    /** Actual target encryption key from the LS being used. */
+    /** <p>Actual target encryption key from the LS being used. */
     private PublicKey _encryptionKey;
-    /** When the job started. */
+    /** <p>When the job started. */
     private final long _start;
     /**
-     * Outcome of one send attempt.
+     * <p>Outcome of one send attempt.
      * We can succeed after failure, but not vice versa.
      */
     private enum Result {
-        /** Nothing has happened yet. */
+        /** <p>Nothing has happened yet. */
         NONE,
-        /** The send or the reply failed. */
+        /** <p>The send or the reply failed. */
         FAIL,
-        /** The reply arrived. */
+        /** <p>The reply arrived. */
         SUCCESS
     }
-    /** The result reported when the job finishes. */
+    /** <p>The result reported when the job finishes. */
     private Result _finished = Result.NONE;
-    /** When the lease set lookup started. */
+    /** <p>When the lease set lookup started. */
     private long _leaseSetLookupBegin;
     /**
-     * How many times this send has waited for the reason it could not search for
+     * <p>How many times this send has waited for the reason it could not search for
      * the target's LeaseSet to lapse, capped at {@code LS_HOLD_LIMIT}.
      */
     private int _lsHolds;
     /**
-     * Which gate ended the LeaseSet lookup, one of the {@code LOOKUP_*} codes,
+     * <p>Which gate ended the LeaseSet lookup, one of the {@code LOOKUP_*} codes,
      * captured before the lookup is started: the negative cache that explains a
      * fast failure is itself filled by a search that fails, so reading the gates
      * back after the failure callback would blame the cache for every timeout.
      */
     private int _leaseSetFastFail = KademliaNetworkDatabaseFacade.LOOKUP_SEARCH_STARTED;
     /**
-     * How many times this send has waited for a locally hosted destination's own
+     * <p>How many times this send has waited for a locally hosted destination's own
      * LeaseSet to be republished. Bounded by {@link #MINT_GAP_RETRIES} and by the
      * message's own expiry.
      */
     private int _mintGapRetries;
-    /** The outbound tunnel the message was sent on. */
+    /** <p>The outbound tunnel the message was sent on. */
     private TunnelInfo _outTunnel;
-    /** The inbound tunnel the reply arrived on. */
+    /** <p>The inbound tunnel the reply arrived on. */
     private TunnelInfo _inTunnel;
-    /** Whether the client asked for an ack. */
+    /** <p>Whether the client asked for an ack. */
     private boolean _wantACK;
 
-    /** Key used to cache things with, based on source + dest. */
+    /** <p>Key used to cache things with, based on source + dest. */
     private final OutboundCache.HashPair _hashPair;
 
     /**
-     * Final timeout (in milliseconds) that the outbound message will fail in.
+     * <p>Final timeout (in milliseconds) that the outbound message will fail in.
      * This can be overridden in the {@code router.config} or the client's session config
      * (the client's session config takes precedence).
      */
     public static final String OVERALL_TIMEOUT_MS_PARAM = "clientMessageTimeout";
-    /** Default overall send timeout, one minute. */
+    /** <p>Default overall send timeout, one minute. */
     private static final long OVERALL_TIMEOUT_MS_DEFAULT = 60*1000L;
-    /** Shortest overall send timeout allowed. */
+    /** <p>Shortest overall send timeout allowed. */
     private static final long OVERALL_TIMEOUT_MS_MIN = 8*1000L;
-    /** Longest overall send timeout allowed. */
+    /** <p>Longest overall send timeout allowed. */
     private static final long OVERALL_TIMEOUT_MS_MAX = 90*1000L;
     /**
-     * Grace added to the search's own deadline before this job gives up on it,
+     * <p>Grace added to the search's own deadline before this job gives up on it,
      * in ms. Deliberately the same slack {@link OutboundCache#LOOKUP_WINDOW_SLACK_MS}
      * uses to decide whether a failed search ran its window, so the two ends of one
      * lookup agree on what that window was.
@@ -202,7 +202,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_LOOKUP_GRACE_MS = OutboundCache.LOOKUP_WINDOW_SLACK_MS;
 
     /**
-     * Floor for {@link #leaseSetLookupTimeoutMs(int)}, in ms, so a Tuner value at
+     * <p>Floor for {@link #leaseSetLookupTimeoutMs(int)}, in ms, so a Tuner value at
      * its minimum still leaves the lookup long enough to be worth running.
      *
      * @since 0.9.72+
@@ -210,7 +210,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_LOOKUP_TIMEOUT_MIN_MS = 5*1000L;
 
     /**
-     * Longest a send waits before re-checking for a LeaseSet a search is already
+     * <p>Longest a send waits before re-checking for a LeaseSet a search is already
      * fetching, in ms. Short enough that a search finishing early is noticed on
      * the next pass, long enough that the wait costs no extra network work.
      *
@@ -219,7 +219,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_HOLD_POLL_MS = 1500;
 
     /**
-     * Longest single wait when the instant a window lapses is already known - the
+     * <p>Longest single wait when the instant a window lapses is already known - the
      * LeaseSet fail cooldown - in ms. Long enough that one wait usually reaches the
      * lapse and the re-probe runs, short enough that a send whose caller has a
      * tighter deadline is failed on that deadline rather than parked here.
@@ -229,7 +229,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_HOLD_MAX_WAIT_MS = 10*1000L;
 
     /**
-     * Shortest wait, in ms, so a window lapsing in this same millisecond cannot
+     * <p>Shortest wait, in ms, so a window lapsing in this same millisecond cannot
      * spin the job queue.
      *
      * @since 0.9.72+
@@ -237,7 +237,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_HOLD_MIN_MS = 250;
 
     /**
-     * How many times one send may wait before it fails the way it used to. This is
+     * <p>How many times one send may wait before it fails the way it used to. This is
      * the budget for covering the window being waited out: at the Tuner's 15s cap a
      * search is given about 16s, so polls of {@code LS_HOLD_POLL_MS} watch it
      * closely enough to send the moment the LeaseSet lands, and waits of
@@ -250,7 +250,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final int LS_HOLD_LIMIT = 8;
 
     /**
-     * Time that must still be left for the send itself, in ms, once a wait ends - a
+     * <p>Time that must still be left for the send itself, in ms, once a wait ends - a
      * message with no room left to be sent is not worth holding.
      *
      * @since 0.9.72+
@@ -258,7 +258,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_HOLD_SEND_MARGIN_MS = 1000;
 
     /**
-     * Timeout for the lease set lookup, in ms, for a search capped at
+     * <p>Timeout for the lease set lookup, in ms, for a search capped at
      * {@code searchCapMs}.
      * <p>Tracks the deadline the search actually runs under instead of a fixed
      * number. The old 25s constant was never reachable: the Tuner's
@@ -281,7 +281,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Pure decision: how long should a send wait before it may try again for the
+     * <p>Pure decision: how long should a send wait before it may try again for the
      * destination's LeaseSet, or should it fail now instead?
      * <p>The gates that ask this used to throw the send away: a search already
      * running deduplicated the send, the message died with NO_LEASESET, and the
@@ -308,7 +308,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Pure decision: is the LeaseSet we hold about to expire, so it is worth
+     * <p>Pure decision: is the LeaseSet we hold about to expire, so it is worth
      * starting a background search for a fresh copy now?
      * <p>A remote LeaseSet search takes seconds, so asking after the leases die is
      * too late: measured on a live router, every one of the 422 stale-LeaseSet
@@ -331,7 +331,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether a remote search can bring back anything usable for this LeaseSet.
+     * <p>Whether a remote search can bring back anything usable for this LeaseSet.
      * <p>A v2 LeaseSet that is unpublished and not blinded-when-published has no
      * public copy in the network to find, so a search for it only pays for the
      * round trip.
@@ -349,7 +349,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Timeout for the lease set lookup, read live from the Tuner's search cap.
+     * <p>Timeout for the lease set lookup, read live from the Tuner's search cap.
      *
      * @return the lookup timeout in ms
      * @since 0.9.72+
@@ -359,7 +359,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Minimum overall send timeout when the LeaseSet has to be looked up first,
+     * <p>Minimum overall send timeout when the LeaseSet has to be looked up first,
      * in ms: the shortest send plus the lookup's own deadline.
      *
      * @return the minimum overall timeout in ms
@@ -370,7 +370,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Wait for the reason this send cannot search for the target's LeaseSet to
+     * <p>Wait for the reason this send cannot search for the target's LeaseSet to
      * lapse, then re-run the send, instead of failing the message now.
      * <p>Two reasons ask for this: a search already running, which the send was
      * being deduplicated away into, and a search that failed recently, whose
@@ -411,16 +411,16 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         return true;
     }
 
-    /** Minimum time left for the reply after sending. */
+    /** <p>Minimum time left for the reply after sending. */
     private static final long REPLY_TIMEOUT_MS_MIN = OVERALL_TIMEOUT_MS_DEFAULT - 5*1000L;
     /**
-     * Least time left for the ratchet reply callback, longer than
+     * <p>Least time left for the ratchet reply callback, longer than
      * the send timeout so a success after a failure still counts.
      */
     private static final long RATCHET_REPLY_TIMEOUT_MS_MIN = 30*1000L;
 
     /**
-     * NOTE: Changed as of 0.9.2.
+     * <p>NOTE: Changed as of 0.9.2.
      * <p>
      * Defaults to true.
      * <p>
@@ -453,11 +453,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      */
     public static final String BUNDLE_REPLY_LEASESET = "shouldBundleReplyInfo";
 
-    /** Interval between cached reply requests. */
+    /** <p>Interval between cached reply requests. */
     private static final int REPLY_REQUEST_INTERVAL = 60*1000;
 
     /**
-     * Minimum interval, in ms, between two bundles of our own LeaseSet to the
+     * <p>Minimum interval, in ms, between two bundles of our own LeaseSet to the
      * same destination, while the copy it already holds can still carry a reply.
      * <p>The ACK path is what normally records that a destination holds our
      * LeaseSet, so a destination that never ACKs looks like it holds nothing and
@@ -471,7 +471,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final int REPLY_LEASESET_RESEND_MS = 60*1000;
 
     /**
-     * How many times a send to a destination this router hosts waits for its own
+     * <p>How many times a send to a destination this router hosts waits for its own
      * LeaseSet to appear in the NetDb before the send is failed.
      * <p>publish() mirrors a locally hosted LeaseSet into the main NetDb, so a
      * send that lands between the old copy expiring and the republished one being
@@ -498,7 +498,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final int MINT_GAP_RETRIES = 30;
 
     /**
-     * How often one send asks our own client to re-sign a missing LeaseSet, per
+     * <p>How often one send asks our own client to re-sign a missing LeaseSet, per
      * destination. The republish job asks on its own cycle; this nudge is for the
      * case where that cycle has not run yet, and it only has to be sent once per
      * gap to do its job.
@@ -508,7 +508,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final long MINT_GAP_NUDGE_MS = 10L * 1000;
 
     /**
-     * When each destination was last asked to re-sign a LeaseSet a send found
+     * <p>When each destination was last asked to re-sign a LeaseSet a send found
      * missing, so a burst of sends to one destination asks once per gap. Keyed
      * only by destinations this router hosts, of which there are a handful.
      *
@@ -517,7 +517,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final ConcurrentHashMap<Hash, Long> _mintGapNudges = new ConcurrentHashMap<>();
 
     /**
-     * How long each of those waits lasts, in ms. Two seconds is one streaming
+     * <p>How long each of those waits lasts, in ms. Two seconds is one streaming
      * retransmit, so a retry that finds the LeaseSet published delivers the
      * message no later than the retransmit the failure would have caused.
      *
@@ -526,14 +526,14 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final int MINT_GAP_RETRY_MS = 2000;
 
     /**
-     * Minimum time in ms to keep using the same outbound tunnel for a given
+     * <p>Minimum time in ms to keep using the same outbound tunnel for a given
      * source-destination pair, to prevent rapid tunnel switching that causes
      * out-of-order delivery and unnecessary NACKs in the streaming layer.
      */
     private static final long MIN_TUNNEL_USAGE = 5*1000L;
 
     /**
-     * How many pool picks to sample when gathering rotation candidates for a
+     * <p>How many pool picks to sample when gathering rotation candidates for a
      * fresh connection.  With the default client pool of two tunnels a single
      * extra pick almost always yields the alternative. A small bound keeps the
      * hot path cheap.
@@ -541,7 +541,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final int MAX_ROTATION_CANDIDATES = 6;
 
     /**
-     * How often one source-destination pair may warn about a saturated tunnel
+     * <p>How often one source-destination pair may warn about a saturated tunnel
      * rotation. Evicting the cached tunnel is the response, and it stands until
      * the pool rebuilds, so a client reconnecting in a loop warns on every fresh
      * connection - eight in one millisecond was measured.
@@ -551,7 +551,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long ROTATION_WARN_MS = 10 * 60 * 1000L;
 
     /**
-     * Rate stat periods for the send statistics. The one-hour period is not
+     * <p>Rate stat periods for the send statistics. The one-hour period is not
      * cosmetic: {@code Tuner.getAdditionalStatHourly()} reads
      * {@code client.leaseSetFailedRemoteTime} at {@link RateConstants#ONE_HOUR}
      * to keep a send timeout raised after the failing lookup has left the
@@ -564,7 +564,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long[] RATES = new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR };
 
     /**
-     * Send it.
+     * <p>Send it.
      *
      * @param ctx router context supplying the clock, log, and client netdb
      * @param cache outbound cache holding the LeaseSet cooldown and last-valid state
@@ -649,7 +649,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Stat counting a reply LeaseSet re-sent because the peer never acknowledged
+     * <p>Stat counting a reply LeaseSet re-sent because the peer never acknowledged
      * the copy already sent - the retry working, and the only count of how often
      * it has to work. Named here so the write site and {@link #init(RouterContext)}
      * cannot drift apart: a write to a name nobody created is dropped without a
@@ -661,7 +661,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final String STAT_REPLY_LEASESET_RESEND = "client.replyLeaseSetResend";
 
     /**
-     * Called once at router startup.
+     * <p>Called once at router startup.
      *
      * @param ctx router context whose stat manager receives the statistics
      */
@@ -671,7 +671,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Register the send-path rate statistics. Separated from
+     * <p>Register the send-path rate statistics. Separated from
      * {@link #init(RouterContext)} so a test can register against a fresh stat
      * manager without a router context.
      *
@@ -947,7 +947,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Resolve a human-readable nickname for a destination, if available.
+     * <p>Resolve a human-readable nickname for a destination, if available.
      *
      * @param dest the destination hash to look up
      * @return nickname or null
@@ -962,7 +962,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether our own LeaseSet still has to travel with a message to this peer.
+     * <p>Whether our own LeaseSet still has to travel with a message to this peer.
      * <p>
      * Every outbound client message offers our LeaseSet to the peer as a reply, and the
      * offer is declined whenever we have already delivered a copy at least as new as the
@@ -983,7 +983,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The suppressor key for one of this job's recurring per-message lines:
+     * <p>The suppressor key for one of this job's recurring per-message lines:
      * one key per destination per condition, so a destination that sends a thousand
      * messages reports the condition once a burst instead of once a message, and a
      * second destination is never hidden behind the first one's counter.
@@ -1004,7 +1004,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The tunnel this job is routing a message through, named by its role and the
+     * <p>The tunnel this job is routing a message through, named by its role and the
      * nickname of the session it belongs to, with no destination and no brackets.
      * <p>No destination: a reply that goes back out the tunnel the message arrived
      * on belongs to us, so the tunnel's destination is our own, and our own hash
@@ -1036,7 +1036,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The line for taking back a tunnel this job had set aside because the peer
+     * <p>The line for taking back a tunnel this job had set aside because the peer
      * was backlogging it, now that the backlog is gone.
      * <p>Throttled per destination by the caller: one router logged 56 of these in
      * 68 seconds while a pool flapped. The line used to interpolate the tunnel's
@@ -1056,7 +1056,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The line for moving one destination's sends off the outbound tunnel they
+     * <p>The line for moving one destination's sends off the outbound tunnel they
      * were riding, naming the reason that moved them.
      * <p>Throttled per destination and reason by the caller: 787 rows in one
      * 10-minute window on a router whose one client pool kept stalling, all of
@@ -1080,7 +1080,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Reply lease set, checking the cache first.
+     * <p>Reply lease set, checking the cache first.
      *
      * @param force to force including a reply lease set
      * @return lease set or null if we should not send the lease set
@@ -1136,7 +1136,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether this message may go without a bundle of our own LeaseSet, because
+     * <p>Whether this message may go without a bundle of our own LeaseSet, because
      * one went out recently and the destination can still reply on what it holds.
      * <p>Both halves are needed. The interval alone would hold off a destination
      * whose acknowledged copy has just lost its last live lease; the lease test
@@ -1159,7 +1159,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether we bundled our own LeaseSet to this destination recently enough to
+     * <p>Whether we bundled our own LeaseSet to this destination recently enough to
      * hold off a second copy.
      * <p>A first contact must get the LeaseSet, so the entry is written when the
      * first copy goes out, not when it is acknowledged, and the next
@@ -1180,7 +1180,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether the destination can still answer us on a LeaseSet we have already
+     * <p>Whether the destination can still answer us on a LeaseSet we have already
      * given it, so a second copy may wait for the resend interval.
      * <p>The hold-off used to be gated on the acknowledged cache being empty, so
      * a destination that had acknowledged an older copy of ours - every pair,
@@ -1203,7 +1203,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether a failed LeaseSet lookup should be waited out instead of failed:
+     * <p>Whether a failed LeaseSet lookup should be waited out instead of failed:
      * the key is a destination this router hosts, its LeaseSet is in neither
      * NetDb yet, retries remain, and the message still has a future to be sent
      * into - a retry that lands after the expiry is only a delay.
@@ -1224,7 +1224,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether this send should also ask our own client to re-sign the LeaseSet it
+     * <p>Whether this send should also ask our own client to re-sign the LeaseSet it
      * is waiting for.
      * <p>The republish job nudges on its own cycle, but a destination that has
      * just been resumed has no reason to run that cycle early, and its pool holds
@@ -1245,7 +1245,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Names what a send was waiting for, for the line reporting that its reply
+     * <p>Names what a send was waiting for, for the line reporting that its reply
      * timeout fired.
      * <p>This job's send timeout only exists when a reply was asked for - it is
      * constructed under {@code wantACK} for the two encryption types, and nowhere
@@ -1269,13 +1269,13 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Send a message to a lease.
+     * <p>Send a message to a lease.
      * Note: This is generally run inline by {@link #runJob()} above.
      * It is only run on the job queue after a LS lookup.
      */
     private class SendJob extends JobImpl {
         /**
-         * Schedules the actual send pass.
+         * <p>Schedules the actual send pass.
          *
          * @param enclosingContext the router context
          */
@@ -1328,7 +1328,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The encryption types our own destination can decrypt, i.e. the set a peer's
+     * <p>The encryption types our own destination can decrypt, i.e. the set a peer's
      * lease set must carry a key of for a send to it be possible at all.
      * <p>Falls back to ElGamal only when the session's keys are not in the local
      * key manager. A client session whose destination was created before X25519
@@ -1345,7 +1345,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Our own destination, as the short bracketed tag the console log linkifier
+     * <p>Our own destination, as the short bracketed tag the console log linkifier
      * parses.
      * <p>An encryption mismatch has two sides, and only one of them is the peer
      * named on the first line: a session whose destination publishes no ElGamal key
@@ -1362,7 +1362,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * A destination hash as the short bracketed tag the console log linkifier parses.
+     * <p>A destination hash as the short bracketed tag the console log linkifier parses.
      *
      * @param h the destination hash, null tolerated
      * @return the tag, {@code [xxxxxxxx]}, or {@code [unknown]} when there is no hash
@@ -1374,7 +1374,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * How many outbound tunnels this session's pool can dispatch through right now.
+     * <p>How many outbound tunnels this session's pool can dispatch through right now.
      * <p>Both tunnel failures reported the failure without the pool state, so the
      * reader could not tell an empty pool from a pool whose tunnels were all too
      * lagged to select — the first is a build problem and the second a quality
@@ -1389,7 +1389,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The encryption types a lease set offers, as a short readable list.
+     * <p>The encryption types a lease set offers, as a short readable list.
      * <p>Printed beside the "unsupported encryption" failure so a reader can tell
      * which side of the mismatch is the legacy one — the two cases need opposite
      * fixes, and the failure code alone names neither type.
@@ -1414,7 +1414,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The encryption types in a set, as a short readable list, for the same log
+     * <p>The encryption types in a set, as a short readable list, for the same log
      * line as {@link #encryptionTypes(LeaseSet)}.
      *
      * @param types the types to name, non-null
@@ -1432,7 +1432,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The words for a {@link #getNextLease()} failure code.
+     * <p>The words for a {@link #getNextLease()} failure code.
      * <p>A bare status integer is not a finding: the reader has no source open at
      * 3am, and the words for these codes are already in the tree.
      *
@@ -1460,7 +1460,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Pure decision: which send-failure code a LeaseSet we already hold deserves
+     * <p>Pure decision: which send-failure code a LeaseSet we already hold deserves
      * when it cannot carry the message.
      * <p>The two conditions used to share one code. A LeaseSet that arrived and
      * parsed but whose leases are all past their end date is an <b>expired</b>
@@ -1485,7 +1485,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Choose a lease from his leaseset to send the message to.
+     * <p>Choose a lease from his leaseset to send the message to.
      * <p>
      * Side effects:
      * Sets _lease.
@@ -1646,7 +1646,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Clock-skew allowance for a lease's end date, a quarter of
+     * <p>Clock-skew allowance for a lease's end date, a quarter of
      * {@link Router#LEASE_FUDGE_FACTOR}.
      * <p>Small on purpose. The allowance exists because our clock and the
      * destination's clock disagree by some seconds; it is not a licence to use a
@@ -1657,7 +1657,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final long LEASE_LIVE_FUDGE_MS = Router.LEASE_FUDGE_FACTOR / 4;
 
     /**
-     * The leases of a LeaseSet that can still carry a message - those whose end
+     * <p>The leases of a LeaseSet that can still carry a message - those whose end
      * date, plus the clock-skew allowance, has not passed.
      * <p>
      * Pure decision: the clock is a parameter, so the boundary is unit-testable.
@@ -1679,7 +1679,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * How long ago the newest lease in a LeaseSet ended, 0 if it is still live.
+     * <p>How long ago the newest lease in a LeaseSet ended, 0 if it is still live.
      * This is how stale the LeaseSet is: the only lease that could still be
      * usable is the last one to end.
      *
@@ -1693,11 +1693,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * We couldn't even find the leaseSet, so die.
+     * <p>We couldn't even find the leaseSet, so die.
      */
     private class LookupLeaseSetFailedJob extends JobImpl {
         /**
-         * Schedules handling of a failed lease set lookup.
+         * <p>Schedules handling of a failed lease set lookup.
          *
          * @param enclosingContext the router context
          */
@@ -1789,7 +1789,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         }
 
         /**
-         * Words for the gate that ended this send's LeaseSet lookup, captured
+         * <p>Words for the gate that ended this send's LeaseSet lookup, captured
          * when the lookup was started. A reader skimming the log has no source
          * open, so the numeric code is never printed on its own.
          *
@@ -1802,7 +1802,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Send the message to the specified tunnel by creating a new garlic message containing
+     * <p>Send the message to the specified tunnel by creating a new garlic message containing
      * the (already created) payload clove as well as a new delivery status message.  This garlic
      * message is sent out one of our tunnels, destined for the lease (tunnel+router) specified, and the delivery
      * status message is targeting one of our free inbound tunnels as well.  We use a new
@@ -1974,20 +1974,20 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Note: This is run inline by {@link #send()}, not on the job queue.
+     * <p>Note: This is run inline by {@link #send()}, not on the job queue.
     */
     private class DispatchJob extends JobImpl {
-        /** The message being sent. */
+        /** <p>The message being sent. */
         private final GarlicMessage _msg;
-        /** Selector matching the reply. */
+        /** <p>Selector matching the reply. */
         private final ReplySelector _selector;
-        /** Job run when the reply arrives. */
+        /** <p>Job run when the reply arrives. */
         private final SendSuccessJob _replyFound;
-        /** Job run when the reply times out. */
+        /** <p>Job run when the reply times out. */
         private final SendTimeoutJob _replyTimeout;
 
         /**
-         * Create a dispatch job.
+         * <p>Create a dispatch job.
          *
          * @param msg the garlic message to dispatch to the reply selector
          * @param sel may be null
@@ -2085,7 +2085,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Called on failure to give us a better chance of success next time.
+     * <p>Called on failure to give us a better chance of success next time.
      * Of course this is probably 60s too late.
      * And we could pick the bad ones at random again.
      * Or remove entries that were sent and succeeded after this was sent but before this failed.
@@ -2094,7 +2094,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private void clearCaches() {_cache.clearCaches(_hashPair, _lease, _inTunnel, _outTunnel);}
 
     /**
-     * Choose our outbound tunnel to send the message through.
+     * <p>Choose our outbound tunnel to send the message through.
      * Sets _wantACK if it's new or changed.
      *
      * @param _to the destination we are sending to
@@ -2104,7 +2104,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         TunnelInfo tunnel;
         synchronized (_cache.tunnelCache) {
             /**
-             * First message of a new connection: prefer a different outbound
+             * <p>First message of a new connection: prefer a different outbound
              * tunnel than the one the previous connection used, when an
              * alternative exists, so a retry does not ride the same - possibly
              * sick - tunnel that stalled the prior connection.  Best-effort:
@@ -2117,7 +2117,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     return rotated;
             }
             /**
-             * If old tunnel is valid and no longer backlogged, use it.
+             * <p>If old tunnel is valid and no longer backlogged, use it.
              * This prevents an active anonymity attack, where a peer could tell
              * if you were the originator by backlogging the tunnel, then removing the
              * backlog and seeing if traffic came back or not.
@@ -2190,7 +2190,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Pick an arbitrary outbound tunnel to send the message through, or null if
+     * <p>Pick an arbitrary outbound tunnel to send the message through, or null if
      * there aren't any around
      * <p>
      * Rather than pick one at random, pick the "closest" to the lease,
@@ -2207,7 +2207,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Draw candidate outbound tunnels and return one that is not the tunnel
+     * <p>Draw candidate outbound tunnels and return one that is not the tunnel
      * this pair was last using.
      * <p>Drawing more than one and choosing among the distinct ones matters: a
      * single draw from a pool of N returns the tunnel being replaced with
@@ -2232,7 +2232,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Choose the outbound tunnel for a pair whose cached tunnel was set aside
+     * <p>Choose the outbound tunnel for a pair whose cached tunnel was set aside
      * because the stream to this destination stalled.
      * <p>The set-aside tunnel is skipped whenever the pool offers another. It is
      * used when the pool offers none: the send still has to go out, and a
@@ -2259,7 +2259,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Minimum outbound tunnels a client pool must hold for an outbound-tunnel
+     * <p>Minimum outbound tunnels a client pool must hold for an outbound-tunnel
      * rotation to be worth attempting.
      *
      * @since 0.9.72+
@@ -2267,7 +2267,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final int ROTATION_MIN_POOL_TUNNELS = 2;
 
     /**
-     * Pure decision: is this client's outbound pool too small for a rotation to
+     * <p>Pure decision: is this client's outbound pool too small for a rotation to
      * have anywhere to go?
      * <p>Rotation exists so a retry does not ride the tunnel that stalled the
      * previous connection. With one tunnel in the pool the draw can only return
@@ -2287,7 +2287,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * How many outbound tunnels this client's dedicated pool currently holds.
+     * <p>How many outbound tunnels this client's dedicated pool currently holds.
      *
      * @return the tunnel count, or -1 when the client has no dedicated pool and
      *         selects from the exploratory outbound pool, which always holds
@@ -2299,7 +2299,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Try to pick a different outbound tunnel than the one the previous
+     * <p>Try to pick a different outbound tunnel than the one the previous
      * connection to this destination used.  Only called for the first message
      * of a new connection (fresh streaming SYN), so nothing is in flight on
      * that connection yet and the swap is transparent.  The chosen tunnel is
@@ -2382,7 +2382,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Pick an arbitrary inbound tunnel for any deliveryStatusMessage to come back in.
+     * <p>Pick an arbitrary inbound tunnel for any deliveryStatusMessage to come back in.
      *
      * @return an inbound tunnel, or null if none are available
      */
@@ -2392,7 +2392,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Give up the ghost, this message just aint going through. tell the client.
+     * <p>Give up the ghost, this message just aint going through. tell the client.
      * This is safe to call multiple times (only tells the client once). We may still succeed later.
      *
      * @param status the MessageStatusMessage.STATUS_SEND_FAILURE_* code to report to the client
@@ -2514,7 +2514,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether the I2CP failure status indicates the outbound tunnel itself
+     * <p>Whether the I2CP failure status indicates the outbound tunnel itself
      * rejected the message during dispatch, as opposed to a timeout,
      * destination problem, or reply-path issue.
      * <p>
@@ -2539,7 +2539,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether the failure status means the destination's pools were empty or
+     * <p>Whether the failure status means the destination's pools were empty or
      * starved when the send needed them: 14, expired while queued with nothing
      * carrying it before the deadline, and 16, no tunnels available.  These do
      * not blame the outbound tunnel, see {@link #isTunnelRelatedFailure}, and
@@ -2555,7 +2555,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Default cooldown a stall mark stays in effect: how long the router
+     * <p>Default cooldown a stall mark stays in effect: how long the router
      * prefers another outbound tunnel for a destination that stopped
      * delivering. Long enough to ride out a bad path, short enough that a
      * briefly-bad tunnel is not withheld from a small pool for long.
@@ -2565,7 +2565,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long STALL_ROTATION_COOLDOWN_MS = 3 * 60 * 1000L;
 
     /**
-     * Whether the current (source, destination) pair is inside a stall
+     * <p>Whether the current (source, destination) pair is inside a stall
      * cooldown, and rotation is enabled.
      * <p>Always a hint. When true the caller prefers another tunnel but must
      * still return one. A destination whose every tunnel is inside a
@@ -2583,7 +2583,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether the stall mark blames the outbound tunnel this pair is riding now,
+     * <p>Whether the stall mark blames the outbound tunnel this pair is riding now,
      * rather than one it was moved off earlier in the same cooldown.
      * <p>The registry records that a <b>destination</b> stalled, and the mark
      * stays in effect for the whole cooldown. Applied to whatever tunnel is
@@ -2615,7 +2615,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Pure decision: does the stall verdict postdate the switch onto the tunnel
+     * <p>Pure decision: does the stall verdict postdate the switch onto the tunnel
      * in use?
      *
      * @param markAgeMs ms since the destination was marked stalled, less than the
@@ -2630,7 +2630,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Which hash a pool-starvation nudge must be addressed to.  The tunnel
+     * <p>Which hash a pool-starvation nudge must be addressed to.  The tunnel
      * pool maps are keyed by the <b>local client (source)</b> destination
      * hash — {@link net.i2p.router.tunnel.pool.TunnelPoolManager} registers
      * pools under {@code client.calculateHash()} for local destinations —
@@ -2649,7 +2649,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether the status is a best-effort send timeout (3) after a
+     * <p>Whether the status is a best-effort send timeout (3) after a
      * successful dispatch.  Reported to the pool at a higher removal bar
      * so a congested destination or slow reply path cannot cascade-kill
      * healthy tunnels, while a tunnel that times out repeatedly still
@@ -2664,7 +2664,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether a failed send should be charged to the outbound tunnel.
+     * <p>Whether a failed send should be charged to the outbound tunnel.
      * <p>Pure, so the blame rule is testable without a router.
      * <p>A destination this router hosts produces its own reply, so a missing
      * one is our own fault — a saturated handler pool, an aborted body, a slow
@@ -2684,7 +2684,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether a LeaseSet missing from the local store earns a network re-probe.
+     * <p>Whether a LeaseSet missing from the local store earns a network re-probe.
      * <p>A destination this router hosts is resolved out of the router's own
      * store: {@code publish()} mirrors its LeaseSet into the main NetDb, and a
      * remote search would query floodfills for a key the router already holds.
@@ -2704,7 +2704,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether any NetDb on this router still holds this key rejected from a
+     * <p>Whether any NetDb on this router still holds this key rejected from a
      * LeaseSet that failed store validation.
      * <p>The rejection is a fact about the key, but the window is recorded on
      * whichever facade ran the store: a LeaseSet that arrives from a search lands
@@ -2730,7 +2730,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether this router hosts the given destination.
+     * <p>Whether this router hosts the given destination.
      * <p>The registry lookup is not pure, so it is kept out of
      * {@link #shouldBlameOutboundTunnel(int, boolean)} and pinned by tests at
      * the decision level instead.
@@ -2747,7 +2747,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Build the payload clove that will be used for all of the messages,
+     * <p>Build the payload clove that will be used for all of the messages,
      * placing the clove in the status structure.
      *
      * @return null on failure
@@ -2779,17 +2779,17 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Keep an eye out for any of the delivery status message tokens that have been
+     * <p>Keep an eye out for any of the delivery status message tokens that have been
      * sent down the various tunnels to deliver this message.
      */
     private static class ReplySelector implements MessageSelector {
-        /** Token the reply must carry. */
+        /** <p>Token the reply must carry. */
         private final long _pendingToken;
-        /** When the selector stops matching. */
+        /** <p>When the selector stops matching. */
         private final long _expiration;
 
         /**
-         * Matches the reply for one pending send.
+         * <p>Matches the reply for one pending send.
          *
          * @param token the token the reply must carry
          * @param expiration when the selector stops matching
@@ -2816,21 +2816,21 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Called after we get a confirmation that the message was delivered safely.
+     * <p>Called after we get a confirmation that the message was delivered safely.
      * This may be run after failure.
      */
     private class SendSuccessJob extends JobImpl implements ReplyJob {
-        /** Key for decrypting the reply. */
+        /** <p>Key for decrypting the reply. */
         private final SessionKey _key;
-        /** Tags the reply was encrypted with. */
+        /** <p>Tags the reply was encrypted with. */
         private final TagSetHandle _tags;
-        /** Lease set the message was delivered to. */
+        /** <p>Lease set the message was delivered to. */
         private final LeaseSet _deliveredLS;
-        /** Job to cancel when the reply arrives. */
+        /** <p>Job to cancel when the reply arrives. */
         private final SendTimeoutJob _replyTimeout;
 
         /**
-         * Create a new success job that will be fired when the message encrypted with
+         * <p>Create a new success job that will be fired when the message encrypted with
          * the given session key and bearing the specified tags are confirmed delivered.
          * This is only instantiated if we are expecting a reply.
          *
@@ -2851,7 +2851,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         public String getName() {return "Verify OB Client Message Send";}
 
         /**
-         * May be run after SendTimeoutJob, will re-add the tags.
+         * <p>May be run after SendTimeoutJob, will re-add the tags.
          */
         public void runJob() {
             if (_deliveredLS != null) {
@@ -2946,13 +2946,13 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * For ECIES only.
+     * <p>For ECIES only.
      *
      * @since 0.9.46
      */
     private class ECIESReplyCallback extends SendSuccessJob implements ReplyCallback {
         /**
-         * Handles an ECIES reply with no ratchet keys.
+         * <p>Handles an ECIES reply with no ratchet keys.
          *
          * @param ls the lease set to receive the reply through
          * @param timeout the send timeout job to cancel on a reply
@@ -2968,17 +2968,17 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Fired after the basic timeout for sending through the given tunnel has been reached.
+     * <p>Fired after the basic timeout for sending through the given tunnel has been reached.
      * We'll accept successes later, but won't expect them.
      */
     private class SendTimeoutJob extends JobImpl {
-        /** Key for decrypting the reply. */
+        /** <p>Key for decrypting the reply. */
         private final SessionKey _key;
-        /** Tags the reply was encrypted with. */
+        /** <p>Tags the reply was encrypted with. */
         private final TagSetHandle _tags;
 
         /**
-         * Create a new timeout job that will be fired when the reply is not received.
+         * <p>Create a new timeout job that will be fired when the reply is not received.
          * This is only instantiated if we are expecting a reply.
          *
          * @param key may be null
@@ -2993,7 +2993,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         public String getName() {return "Timeout OB Client Message Send";}
 
         /**
-         * May be run after SendSuccessJob, will have no effect.
+         * <p>May be run after SendSuccessJob, will have no effect.
          */
         public void runJob() {
             Result old;
@@ -3032,7 +3032,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Re-queues this send once the LeaseSet search it was waiting for has had its
+     * <p>Re-queues this send once the LeaseSet search it was waiting for has had its
      * turn, picking up a LeaseSet that search may have stored in the meantime.
      * A search still running lands the send back on the same gates that decided to
      * hold it, so a search that fails ends the send exactly as it did before the
@@ -3042,14 +3042,14 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      */
     private class LeaseSetRetryHoldEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Waits on this router's shared timer, then re-queues the send it holds.
+         * <p>Waits on this router's shared timer, then re-queues the send it holds.
          */
         LeaseSetRetryHoldEvent() {
             super(getContext().simpleTimer2());
         }
 
         /**
-         * Re-read the target's LeaseSet, so a search that landed while we waited is
+         * <p>Re-read the target's LeaseSet, so a search that landed while we waited is
          * used by the send being re-queued, and clear the gates that kept this send
          * from seeing it.
          */

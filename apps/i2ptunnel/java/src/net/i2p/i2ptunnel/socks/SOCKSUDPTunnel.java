@@ -1,7 +1,7 @@
 package net.i2p.i2ptunnel.socks;
 
 /**
- * UDP tunnel implementation for SOCKS protocol with multiple port support.
+ * <p>UDP tunnel implementation for SOCKS protocol with multiple port support.
  * <p>
  * This class extends I2PTunnelUDPClientBase to provide UDP tunneling
  * capabilities through SOCKS protocol, supporting multiple bidirectional
@@ -22,7 +22,7 @@ import net.i2p.i2ptunnel.I2PTunnel;
 import net.i2p.i2ptunnel.udpTunnel.I2PTunnelUDPClientBase;
 
 /**
- * A Datagram Tunnel that can have multiple bidirectional ports on the UDP side.
+ * <p>A Datagram Tunnel that can have multiple bidirectional ports on the UDP side.
  * <p>
  * TX:
  * (multiple SOCKSUDPPorts -&gt; ) I2PSink
@@ -39,13 +39,13 @@ import net.i2p.i2ptunnel.udpTunnel.I2PTunnelUDPClientBase;
  * Preliminary, untested, possibly incomplete.
  */
 public class SOCKSUDPTunnel extends I2PTunnelUDPClientBase {
-    /** Open UDP ports, by SOCKS port number. */
+    /** <p>Open UDP ports, by SOCKS port number. */
     private final Map<Integer, SOCKSUDPPort> ports;
-    /** Hands each received datagram to its port. */
+    /** <p>Hands each received datagram to its port. */
     private final MultiSink<SOCKSUDPPort> demuxer;
 
     /**
-     * Set up a tunnel with no UDP side yet.
+     * <p>Set up a tunnel with no UDP side yet.
      * Use add() for each port.
      *
      * @param tunnel the parent tunnel supplying the logging facility, event
@@ -61,7 +61,7 @@ public class SOCKSUDPTunnel extends I2PTunnelUDPClientBase {
 
 
     /**
-     * Adds a new UDP port to the tunnel for bidirectional SOCKS UDP communication.
+     * <p>Adds a new UDP port to the tunnel for bidirectional SOCKS UDP communication.
      *
      * @param host the local address to bind to
      * @param port the local port to bind to, or 0 for any available port
@@ -77,7 +77,7 @@ public class SOCKSUDPTunnel extends I2PTunnelUDPClientBase {
     }
 
     /**
-     * Removes a UDP port from the tunnel and stops its associated resources.
+     * <p>Removes a UDP port from the tunnel and stops its associated resources.
      *
      * @param port the UDP port number to remove
      * @since 0.9.53
@@ -89,7 +89,7 @@ public class SOCKSUDPTunnel extends I2PTunnelUDPClientBase {
     }
 
     /**
-     * Starts the tunnel and begins processing datagrams.
+     * <p>Starts the tunnel and begins processing datagrams.
      * Ports must be added after this call.
      *
      * @since 0.9.53
@@ -102,7 +102,7 @@ public class SOCKSUDPTunnel extends I2PTunnelUDPClientBase {
     }
 
     /**
-     * Closes the tunnel and all associated ports.
+     * <p>Closes the tunnel and all associated ports.
      *
      * @param forced if true, force immediate close without graceful shutdown
      * @return true if closed successfully
@@ -114,10 +114,10 @@ public class SOCKSUDPTunnel extends I2PTunnelUDPClientBase {
         return super.close(forced);
     }
 
-    /** You should really add() after {@link #startRunning()}. */
+    /** <p>You should really add() after {@link #startRunning()}. */
     private void startall() { /* no-op */ }
 
-    /** Closes every open UDP port. */
+    /** <p>Closes every open UDP port. */
     private void stopall() {
          for (SOCKSUDPPort sup : this.ports.values()) {
               sup.stop();

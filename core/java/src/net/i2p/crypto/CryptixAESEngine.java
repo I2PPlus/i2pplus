@@ -28,26 +28,26 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * AES encryption engine using Cryptix's Rijndael implementation with CBC mode.
+ * <p>AES encryption engine using Cryptix's Rijndael implementation with CBC mode.
  * Supports 128-bit block size with 16-byte IV. No padding is provided.
  *
  */
 public final class CryptixAESEngine extends AESEngine {
-    /** Initialized ciphers ready for reuse. */
+    /** <p>Initialized ciphers ready for reuse. */
     private final LinkedBlockingQueue<Cipher> _ciphers;
 
-    /** Smallest message where the system AES is worth using, in bytes. */
+    /** <p>Smallest message where the system AES is worth using, in bytes. */
     private static final int MIN_SYSTEM_AES_LENGTH = 640;
-    /** True to use the JVM's AES when it is genuinely faster. */
+    /** <p>True to use the JVM's AES when it is genuinely faster. */
     private static final boolean USE_SYSTEM_AES = hasAESNI() && CryptoCheck.isUnlimited();
 
-    /** Whether initialized ciphers are pooled. */
+    /** <p>Whether initialized ciphers are pooled. */
     private static final boolean CACHE = true;
-    /** Ciphers held for reuse. */
+    /** <p>Ciphers held for reuse. */
     private static final int CACHE_SIZE = 8;
 
     /**
-     * Upper bound on the per-session {@link SecretKeySpec} memo cache. Plenty
+     * <p>Upper bound on the per-session {@link SecretKeySpec} memo cache. Plenty
      * for the handful of concurrent transport and session keys the router
      * works with at any moment. Package-visible for the unit tests.
      *
@@ -56,7 +56,7 @@ public final class CryptixAESEngine extends AESEngine {
     static final int KEY_SPEC_CACHE_SIZE = 64;
 
     /**
-     * Memoized {@link SecretKeySpec} per {@link SessionKey} for the system-AES
+     * <p>Memoized {@link SecretKeySpec} per {@link SessionKey} for the system-AES
      * path.
      * <p>
      * Why memoize at all: building the spec clones the key material, but
@@ -83,7 +83,7 @@ public final class CryptixAESEngine extends AESEngine {
     private final Map<SessionKey, SecretKeySpec> _keySpecs = new LinkedHashMap<>(16, 0.75f, false);
 
     /**
-     * Lock-free read side of the {@link #_keySpecs} memo. Written only inside
+     * <p>Lock-free read side of the {@link #_keySpecs} memo. Written only inside
      * the {@code synchronized(_keySpecs)} miss path, so it is always a mirror
      * of {@link #_keySpecs} (plus, transiently, the entry being evicted).
      * Bounded by the same {@link #KEY_SPEC_CACHE_SIZE}.
@@ -93,7 +93,7 @@ public final class CryptixAESEngine extends AESEngine {
     private final ConcurrentMap<SessionKey, SecretKeySpec> _keySpecReads = new ConcurrentHashMap<>(KEY_SPEC_CACHE_SIZE);
 
     /**
-     * Check for AES support in processor and JVM.
+     * <p>Check for AES support in processor and JVM.
      * <p>
      * On x86-64 this consults CPUID when libjcpuid is available; a missing
      * helper library must not silently disable the JDK path, so the JDK's own
@@ -122,7 +122,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Create the engine, allocating the cipher cache only when the system AES-NI
+     * <p>Create the engine, allocating the cipher cache only when the system AES-NI
      * provider is in use.
      *
      * @param context the app context supplying the provider and the RNG
@@ -133,7 +133,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Encrypt the payload with the session key.
+     * <p>Encrypt the payload with the session key.
      *
      * @param iv must be 16 bytes
      * @param length must be a multiple of 16
@@ -144,7 +144,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Encrypt the payload with the session key.
+     * <p>Encrypt the payload with the session key.
      *
      * @param iv must be 16 bytes
      * @param length must be a multiple of 16
@@ -192,7 +192,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Decrypt the payload with the session key.
+     * <p>Decrypt the payload with the session key.
      *
      * @param iv 16 bytes
      * @param length must be a multiple of 16 (will overrun to next mod 16 if not)
@@ -203,7 +203,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Decrypt the payload with the session key.
+     * <p>Decrypt the payload with the session key.
      *
      * @param iv 16 bytes starting at ivOffset
      * @param length must be a multiple of 16 (will overrun to next mod 16 if not)
@@ -265,7 +265,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Encrypt exactly 16 bytes using the session key.
+     * <p>Encrypt exactly 16 bytes using the session key.
      *
      * @param payload plaintext data, 16 bytes starting at inIndex
      * @param sessionKey private session key
@@ -288,7 +288,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Decrypt exactly 16 bytes of data with the session key provided.
+     * <p>Decrypt exactly 16 bytes of data with the session key provided.
      *
      * @param payload encrypted data, 16 bytes starting at inIndex
      * @param sessionKey private session key
@@ -312,7 +312,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Get (or build and remember) the {@link SecretKeySpec} for a session
+     * <p>Get (or build and remember) the {@link SecretKeySpec} for a session
      * key. Package-visible so the unit tests can verify reuse, longevity
      * across sessions and the size bound.
      * <p>
@@ -347,7 +347,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Obtain a Cipher from the cache, or create a new one if empty.
+     * <p>Obtain a Cipher from the cache, or create a new one if empty.
      *
      * @return cached or new
      * @since 0.9.49
@@ -365,7 +365,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Return the Cipher to the cache without scrubbing it first.
+     * <p>Return the Cipher to the cache without scrubbing it first.
      * <p>
      * The pooled Cipher keeps the round keys of the operation that just
      * finished. Re-initializing it with a zero key was dropped because
@@ -385,7 +385,7 @@ public final class CryptixAESEngine extends AESEngine {
     }
 
     /**
-     * Test results 10K timing runs.
+     * <p>Test results 10K timing runs.
      * July 2011 eeepc.
      * Not worth enabling System version.
      * And we can't get rid of Cryptix because AES-256 is unavailable

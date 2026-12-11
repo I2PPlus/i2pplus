@@ -16,7 +16,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.networkdb.HandleDatabaseLookupMessageJob;
 
 /**
- * The counters that carry the lookup reply rate once the per-reply record moves
+ * <p>The counters that carry the lookup reply rate once the per-reply record moves
  * to debug.
  *
  * <p>The router logged 728 AEAD and 31 AES reply records at info in the four ring
@@ -35,16 +35,16 @@ import net.i2p.router.networkdb.HandleDatabaseLookupMessageJob;
 public class LookupReplyCounterTest {
 
     /**
-     * Runs the cases. The registration helper is static and takes the stat
+     * <p>Runs the cases. The registration helper is static and takes the stat
      * manager directly, so no lookup, tunnel or job is needed.
      */
     public LookupReplyCounterTest() {
     }
 
-    /** Router context with {@code stat.full} unset, the default-install state. */
+    /** <p>Router context with {@code stat.full} unset, the default-install state. */
     private RouterContext _ctx;
 
-    /** Builds an isolated context. */
+    /** <p>Builds an isolated context. */
     @Before
     public void setUp() {
         _ctx = RouterTestHelper.newContext();
@@ -52,7 +52,7 @@ public class LookupReplyCounterTest {
         FloodfillDatabaseLookupMessageHandler.registerLookupStats(_ctx.statManager());
     }
 
-    /** The premise of the rest of the class: optional stats are skipped here. */
+    /** <p>The premise of the rest of the class: optional stats are skipped here. */
     @Test
     public void contextSkipsOptionalStats() {
         assertTrue("a plain registration would be skipped in this context",
@@ -60,7 +60,7 @@ public class LookupReplyCounterTest {
     }
 
     /**
-     * The counter the lookup job writes is registered as a required one, so it is
+     * <p>The counter the lookup job writes is registered as a required one, so it is
      * in the table on a default install and the rate survives the record moving to
      * debug.
      */
@@ -71,7 +71,7 @@ public class LookupReplyCounterTest {
     }
 
     /**
-     * A write to the registered counter is counted, so the number on the stats
+     * <p>A write to the registered counter is counted, so the number on the stats
      * page is the number of replies we encrypted.
      */
     @Test
@@ -83,7 +83,7 @@ public class LookupReplyCounterTest {
     }
 
     /**
-     * The counter says what it counts, because the stats page shows the
+     * <p>The counter says what it counts, because the stats page shows the
      * description and a reader has no source open.
      */
     @Test
@@ -96,7 +96,7 @@ public class LookupReplyCounterTest {
     }
 
     /**
-     * The counters the health page and the graphs read are all required, so none
+     * <p>The counters the health page and the graphs read are all required, so none
      * of them disappears on a default install.
      */
     @Test
@@ -108,7 +108,7 @@ public class LookupReplyCounterTest {
     }
 
     /**
-     * The counters that are not required stay out of the table here, so the
+     * <p>The counters that are not required stay out of the table here, so the
      * required set stays small enough to be worth reading on the stats page.
      */
     @Test
@@ -121,7 +121,7 @@ public class LookupReplyCounterTest {
     }
 
     /**
-     * The counter is grouped with the other lookup counters, which is what puts it
+     * <p>The counter is grouped with the other lookup counters, which is what puts it
      * on the NetworkDatabase section of the stats page rather than in an ungrouped
      * tail.
      */

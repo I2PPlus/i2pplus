@@ -4,7 +4,7 @@ package net.metanotion.io.data;
 import net.metanotion.io.Serializer;
 
 /**
- * Integer serializer using 4-byte big-endian representation.
+ * <p>Integer serializer using 4-byte big-endian representation.
  *
  * <p>Converts between Integer objects and 4-byte big-endian arrays.
  * Provides consistent byte ordering for cross-platform compatibility.</p>
@@ -19,7 +19,7 @@ import net.metanotion.io.Serializer;
  */
 public class IntBytes implements Serializer<Integer> {
     /**
-     * Constructor. The conversion is a pure function of the value or the four
+     * <p>Constructor. The conversion is a pure function of the value or the four
      * bytes handed to it, so an instance carries no state.
      */
     public IntBytes() {}

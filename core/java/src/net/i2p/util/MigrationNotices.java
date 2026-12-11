@@ -6,7 +6,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * One-time notices produced during startup for the console to show.
+ * <p>One-time notices produced during startup for the console to show.
  *
  * <p>The startup passes that reorganize the data directory run in the router,
  * before the client applications are loaded, and an application cannot see a
@@ -24,21 +24,21 @@ import java.util.List;
 public class MigrationNotices {
 
     /**
-     * Cap on what one startup may queue. A data directory with far more files
+     * <p>Cap on what one startup may queue. A data directory with far more files
      * than this gets a summary line instead of the rest.
      */
     public static final int MAX_NOTICES = 40;
 
-    /** Queued notices, oldest first. */
+    /** <p>Queued notices, oldest first. */
     private static final LinkedList<String> _notices = new LinkedList<>();
 
     /**
-     * Not a service - all state is static.
+     * <p>Not a service - all state is static.
      */
     private MigrationNotices() {}
 
     /**
-     * Queue one notice, unless the queue is already full.
+     * <p>Queue one notice, unless the queue is already full.
      *
      * @param msg the line to show, a non-empty string
      */
@@ -50,7 +50,7 @@ public class MigrationNotices {
     }
 
     /**
-     * Take every queued notice, emptying the queue so the same line is not shown
+     * <p>Take every queued notice, emptying the queue so the same line is not shown
      * twice.
      *
      * @return the notices, oldest first, empty if none; never null

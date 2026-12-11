@@ -12,25 +12,25 @@ import net.i2p.stat.RateConstants;
 import net.i2p.util.Log;
 
 /**
- * Receive raw information from the I2PSession and turn it into
+ * <p>Receive raw information from the I2PSession and turn it into
  * Packets, if we can.
  * <p>
  * I2PSession -&gt; MessageHandler -&gt; PacketHandler -&gt; ConnectionPacketHandler -&gt; MessageInputStream.
  */
 class MessageHandler implements I2PSessionMuxedListener {
-    /** The manager whose messages are handled. */
+    /** <p>The manager whose messages are handled. */
     private final ConnectionManager _manager;
-    /** The context the handler runs in. */
+    /** <p>The context the handler runs in. */
     private final I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Notified when a destination disconnects. */
+    /** <p>Notified when a destination disconnects. */
     private final Set<I2PSocketManager.DisconnectListener> _listeners;
-    /** True while a session restart is queued. */
+    /** <p>True while a session restart is queued. */
     private final AtomicBoolean _restartPending = new AtomicBoolean();
 
     /**
-     * Creates a new MessageHandler.
+     * <p>Creates a new MessageHandler.
      *
      * @param ctx the I2P app context
      * @param mgr the connection manager
@@ -45,7 +45,7 @@ class MessageHandler implements I2PSessionMuxedListener {
                                               "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
     }
 
-    /** Instruct the client that the given session has received a message with
+    /** <p>Instruct the client that the given session has received a message with
      * size # of bytes.
      * This shouldn't be called anymore since we are registering as a muxed listener.
      * @param session session to notify
@@ -58,7 +58,7 @@ class MessageHandler implements I2PSessionMuxedListener {
                          I2PSession.PORT_UNSPECIFIED, I2PSession.PORT_UNSPECIFIED);
     }
 
-    /** Instruct the client that the given session has received a message with
+    /** <p>Instruct the client that the given session has received a message with
      * size # of bytes.
      * @param session session to notify
      * @param msgId message number available
@@ -106,7 +106,7 @@ class MessageHandler implements I2PSessionMuxedListener {
         }
     }
 
-    /** Instruct the client that the session specified seems to be under attack
+    /** <p>Instruct the client that the session specified seems to be under attack
      * and that the client may wish to move its destination to another router.
      * @param session session to report abuse to
      * @param severity how bad the abuse is
@@ -120,7 +120,7 @@ class MessageHandler implements I2PSessionMuxedListener {
     }
 
     /**
-     * Notify the client that the session has been terminated.
+     * <p>Notify the client that the session has been terminated.
      * <p>
      * The listeners are not cleared here, so they are notified again after a
      * subsequent connection and disconnection.
@@ -148,7 +148,7 @@ class MessageHandler implements I2PSessionMuxedListener {
     }
 
     /**
-     * Notify the client that some error occurred.
+     * <p>Notify the client that some error occurred.
      *
      * @param session of the client
      * @param message to send to the client about the error
@@ -160,7 +160,7 @@ class MessageHandler implements I2PSessionMuxedListener {
     }
 
     /**
-     * Add a disconnect listener.
+     * <p>Add a disconnect listener.
      *
      * @param lsnr the listener to add
      */
@@ -169,7 +169,7 @@ class MessageHandler implements I2PSessionMuxedListener {
     }
 
     /**
-     * Remove a disconnect listener.
+     * <p>Remove a disconnect listener.
      *
      * @param lsnr the listener to remove
      */

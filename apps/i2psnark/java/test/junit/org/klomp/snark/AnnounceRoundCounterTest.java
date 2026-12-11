@@ -14,7 +14,7 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- * Concurrency pin for the announce-round counter that drives a torrent's
+ * <p>Concurrency pin for the announce-round counter that drives a torrent's
  * tracker backoff.
  *
  * <p>The count decides the cadence: {@code loop()} compares it against
@@ -35,11 +35,11 @@ public class AnnounceRoundCounterTest {
     private static final int BUMPS = 2000;
     private static final long TIMEOUT_MS = 30000;
 
-    /** Runs the contention cases; each builds its own tracker client. */
+    /** <p>Runs the contention cases; each builds its own tracker client. */
     public AnnounceRoundCounterTest() {}
 
     /**
-     * Every concurrent round is counted, so the backoff budget the cadence
+     * <p>Every concurrent round is counted, so the backoff budget the cadence
      * decision reads is the number of rounds actually dispatched.
      *
      * @throws Exception if a worker never finishes
@@ -71,7 +71,7 @@ public class AnnounceRoundCounterTest {
     }
 
     /**
-     * One thread's rounds each advance the run the backoff counts.
+     * <p>One thread's rounds each advance the run the backoff counts.
      */
     @Test
     public void testRoundsAreCountedOnOneThread() {
@@ -83,7 +83,7 @@ public class AnnounceRoundCounterTest {
     }
 
     /**
-     * A tracker client over mocked plumbing - the counter needs no announce to
+     * <p>A tracker client over mocked plumbing - the counter needs no announce to
      * run, only the object that holds it.
      *
      * @return a client that has never been started

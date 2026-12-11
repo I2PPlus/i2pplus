@@ -8,7 +8,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Unit tests for the per-gate batch-denial counters
+ * <p>Unit tests for the per-gate batch-denial counters
  * ({@link TestJob#denialStatName}).  {@code tunnel.testBatchDenied} counts
  * every denial alike and the reason reaches the log only once per three
  * minutes, so the binding cap was unidentifiable on a live router. These
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class TestJobDenialReasonStatTest {
 
     /**
-     * Each gate, tripped in turn through the pure overload, yields its own
+     * <p>Each gate, tripped in turn through the pure overload, yields its own
      * counter name. The values are the live router's: 512 instances against a
      * 512 cap, a pool at 2/2, and an in-flight cap of 64.
      */
@@ -36,7 +36,7 @@ public class TestJobDenialReasonStatTest {
     }
 
     /**
-     * An admitted candidate has no reason and therefore no counter.
+     * <p>An admitted candidate has no reason and therefore no counter.
      */
     @Test
     public void testAdmittedCandidateCountsNothing() {
@@ -45,7 +45,7 @@ public class TestJobDenialReasonStatTest {
     }
 
     /**
-     * A reason this class does not know maps to no counter rather than to a
+     * <p>A reason this class does not know maps to no counter rather than to a
      * guessed one, so an unmapped gate shows up as a gap between the total and
      * the sum of the parts instead of landing in the wrong bucket.
      */
@@ -56,7 +56,7 @@ public class TestJobDenialReasonStatTest {
     }
 
     /**
-     * The reason strings the gate can produce all map, and each maps to a
+     * <p>The reason strings the gate can produce all map, and each maps to a
      * different counter. Enumerated from the gate itself, so a new gate here
      * without a counter here fails this test.
      */

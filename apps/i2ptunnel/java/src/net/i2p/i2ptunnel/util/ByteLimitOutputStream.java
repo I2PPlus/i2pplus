@@ -5,20 +5,20 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
- * An OutputStream that limits how many bytes are written, throwing
+ * <p>An OutputStream that limits how many bytes are written, throwing
  * {@link EOFException} when the limit is exceeded.
  *
  * @since 0.9.62
  */
 public class ByteLimitOutputStream extends LimitOutputStream {
 
-    /** Most bytes the stream will accept. */
+    /** <p>Most bytes the stream will accept. */
     private final long _limit;
-    /** Bytes written so far. */
+    /** <p>Bytes written so far. */
     private long _count;
 
     /**
-     * Creates a new byte-limited output stream.
+     * <p>Creates a new byte-limited output stream.
      *
      * @param out the underlying output stream
      * @param done callback invoked when the limit is reached

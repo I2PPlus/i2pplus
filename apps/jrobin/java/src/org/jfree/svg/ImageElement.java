@@ -4,6 +4,7 @@ import java.awt.Image;
 import org.jfree.svg.util.Args;
 
 /**
+ * <p>
  * A {@code (String, Image)} pair that links together a reference ID and the source image. This is
  * used internally by {@link SVGGraphics2D} to track images as they are rendered. This is important
  * when images are not embedded in the SVG output, in which case you may need to generate
@@ -11,14 +12,14 @@ import org.jfree.svg.util.Args;
  */
 public final class ImageElement {
 
-    /** The filename specified in the href. */
+    /** <p>The filename specified in the href. */
     private final String href;
 
-    /** The image. */
+    /** <p>The image. */
     private final Image image;
 
     /**
-     * Creates a new instance.
+     * <p>Creates a new instance.
      *
      * @param href the href ({@code null} not permitted).
      * @param image the image ({@code null} not permitted).
@@ -31,7 +32,7 @@ public final class ImageElement {
     }
 
     /**
-     * Returns the reference ID that was specified in the constructor.
+     * <p>Returns the reference ID that was specified in the constructor.
      *
      * @return The href (never {@code null}).
      */
@@ -40,7 +41,7 @@ public final class ImageElement {
     }
 
     /**
-     * Returns the image that was specified in the constructor.
+     * <p>Returns the image that was specified in the constructor.
      *
      * @return The image (never {@code null}).
      */
@@ -49,7 +50,7 @@ public final class ImageElement {
     }
 
     /**
-     * Returns a string representation of this object, primarily for debugging purposes.
+     * <p>Returns a string representation of this object, primarily for debugging purposes.
      *
      * @return A string describing this element's href and image, for debugging purposes.
      */

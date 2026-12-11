@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the soft-failure reschedule rate limit and the SYN give-up budget
+ * <p>Tests the soft-failure reschedule rate limit and the SYN give-up budget
  * exemption.
  *
  * <p>{@link Connection#shouldRateLimitSoftRetransmit(long, long, long)} gates
@@ -27,21 +27,21 @@ public class ConnectionSoftFailureRescheduleTest {
 
     // ---- shouldRateLimitSoftRetransmit ----
 
-    /** No prior immediate retransmit: never rate-limited. */
+    /** <p>No prior immediate retransmit: never rate-limited. */
     @Test
     public void testNoPriorRetransmitAllowed() {
         assertFalse(Connection.shouldRateLimitSoftRetransmit(1000, 0, 5000));
         assertFalse(Connection.shouldRateLimitSoftRetransmit(1000, -1, 5000));
     }
 
-    /** A report exactly at the spacing boundary is allowed (strict &lt; gate). */
+    /** <p>A report exactly at the spacing boundary is allowed (strict &lt; gate). */
     @Test
     public void testAtBoundaryAllowed() {
         assertFalse(Connection.shouldRateLimitSoftRetransmit(6000, 1000, 5000));
         assertFalse(Connection.shouldRateLimitSoftRetransmit(1750, 1000, 750));
     }
 
-    /** A report inside the spacing window defers to the timer. */
+    /** <p>A report inside the spacing window defers to the timer. */
     @Test
     public void testInsideWindowRateLimited() {
         assertTrue(Connection.shouldRateLimitSoftRetransmit(5999, 1000, 5000));
@@ -49,7 +49,7 @@ public class ConnectionSoftFailureRescheduleTest {
         assertTrue(Connection.shouldRateLimitSoftRetransmit(750, 1000, 5000));
     }
 
-    /** Long gaps pass regardless of magnitude. */
+    /** <p>Long gaps pass regardless of magnitude. */
     @Test
     public void testLongGapAllowed() {
         assertFalse(Connection.shouldRateLimitSoftRetransmit(100000, 1000, 5000));
@@ -57,7 +57,7 @@ public class ConnectionSoftFailureRescheduleTest {
     }
 
     /**
-     * Simulated 20-send / ~200ms soft-fail storm (the live-router failure):
+     * <p>Simulated 20-send / ~200ms soft-fail storm (the live-router failure):
      * with a 5000ms SYN interval at most one immediate retransmit fires in the
      * whole burst; the rest defer to the timer.
      */
@@ -77,21 +77,21 @@ public class ConnectionSoftFailureRescheduleTest {
 
     // ---- synGiveUpBudgetExceeded ----
 
-    /** Give-up is strict &gt;= (SYN give-up after the budget is covered). */
+    /** <p>Give-up is strict &gt;= (SYN give-up after the budget is covered). */
     @Test
     public void testAtBudgetBoundaryNotExceeded() {
         assertFalse(Connection.synGiveUpBudgetExceeded(11, 0, 12));
         assertFalse(Connection.synGiveUpBudgetExceeded(0, 0, 12));
     }
 
-    /** At exactly the budget sends equal the budget: give up. */
+    /** <p>At exactly the budget sends equal the budget: give up. */
     @Test
     public void testAtBudgetExceeded() {
         assertTrue(Connection.synGiveUpBudgetExceeded(12, 0, 12));
         assertTrue(Connection.synGiveUpBudgetExceeded(1, 0, 1));
     }
 
-    /** Soft-failure resends do not consume the SYN give-up budget. */
+    /** <p>Soft-failure resends do not consume the SYN give-up budget. */
     @Test
     public void testSoftResendsOffsetBudget() {
         // a pure soft storm (zero hard sends) never gives up regardless of total sends
@@ -101,21 +101,21 @@ public class ConnectionSoftFailureRescheduleTest {
         assertTrue(Connection.synGiveUpBudgetExceeded(20, 8, 12));
     }
 
-    /** Hard sends past the budget still give up even with many soft resends. */
+    /** <p>Hard sends past the budget still give up even with many soft resends. */
     @Test
     public void testHardSendsBeyondBudgetExceeded() {
         assertTrue(Connection.synGiveUpBudgetExceeded(21, 8, 12));
         assertTrue(Connection.synGiveUpBudgetExceeded(20, 7, 12));
     }
 
-    /** Soft accounting clamped at zero: soft &gt; total cannot undercount below 0. */
+    /** <p>Soft accounting clamped at zero: soft &gt; total cannot undercount below 0. */
     @Test
     public void testSoftOvercountClampedToZero() {
         assertFalse(Connection.synGiveUpBudgetExceeded(5, 6, 12));
         assertFalse(Connection.synGiveUpBudgetExceeded(5, 500, 12));
     }
 
-    /** Degenerate budgets: a budget of zero gives up on any send (&gt;= semantics
+    /** <p>Degenerate budgets: a budget of zero gives up on any send (&gt;= semantics
      * mirror the original {@code numSends >= maxSynSends}). */
     @Test
     public void testDegenerateBudget() {
@@ -126,7 +126,7 @@ public class ConnectionSoftFailureRescheduleTest {
     }
 
     /**
-     * The live-router reproduction: 20 sends in ~208ms, all soft-failure
+     * <p>The live-router reproduction: 20 sends in ~208ms, all soft-failure
      * resends while the LeaseSet fetch was in flight.  With a budget of 12,
      * the old counting (total sends) triggered give-up; the soft-exempt count
      * (20 hard, 20 soft) does not, so the connect survives the burst.

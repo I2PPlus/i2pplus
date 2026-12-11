@@ -11,7 +11,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * How much of a mailbox one refresh is allowed to fetch.
+ * <p>How much of a mailbox one refresh is allowed to fetch.
  *
  * <p>The defect: a refresh turned every UIDL the server listed into a message object, a
  * request, and a temporary file, with no ceiling on the count, the bytes, or the free
@@ -23,17 +23,17 @@ import org.junit.rules.TemporaryFolder;
  */
 public class FetchBudgetTest {
 
-    /** Free space treated as plenty, for the cases that are not about the disk. */
+    /** <p>Free space treated as plenty, for the cases that are not about the disk. */
     private static final long SPARE = 1024L * 1024 * 1024;
-    /** A message size used where the size is what is being tested. */
+    /** <p>A message size used where the size is what is being tested. */
     private static final int MESSAGE = 4096;
 
-    /** Scratch directory for the free-space checks. */
+    /** <p>Scratch directory for the free-space checks. */
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
 
     /**
-     * A fixture group for the fetch budget; it holds no state.
+     * <p>A fixture group for the fetch budget; it holds no state.
      *
      * @since 0.9.72+
      */
@@ -52,7 +52,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The count ceiling holds at the boundary: the last allowed message is fetched, the
+     * <p>The count ceiling holds at the boundary: the last allowed message is fetched, the
      * one after it is not, and the reason names the count.
      */
     @Test
@@ -65,7 +65,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The byte ceiling counts the message about to be fetched, not only the ones
+     * <p>The byte ceiling counts the message about to be fetched, not only the ones
      * already fetched, so a refresh cannot end up over its allowance by one message.
      */
     @Test
@@ -79,7 +79,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The temp directory has to still have its floor of free space after the fetch, so
+     * <p>The temp directory has to still have its floor of free space after the fetch, so
      * a disk that is nearly full stops the fetch before it fills the disk rather than
      * after.
      */
@@ -98,7 +98,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * A budget counts what it hands out, and refuses once it has handed out the
+     * <p>A budget counts what it hands out, and refuses once it has handed out the
      * ceiling, which is what stops the loop rather than the loop stopping itself.
      */
     @Test
@@ -114,7 +114,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * Asking whether a fetch fits charges nothing, so a message found on disk after the
+     * <p>Asking whether a fetch fits charges nothing, so a message found on disk after the
      * question does not use up the budget.
      */
     @Test
@@ -127,7 +127,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The tally is corrected to what actually arrived, so a server that lists the wrong
+     * <p>The tally is corrected to what actually arrived, so a server that lists the wrong
      * size cannot fetch past the byte ceiling, and it never runs backwards below zero.
      */
     @Test
@@ -143,7 +143,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * A negative charge is charged as nothing, so a size the server did not list cannot
+     * <p>A negative charge is charged as nothing, so a size the server did not list cannot
      * buy extra allowance.
      */
     @Test
@@ -155,7 +155,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * A real directory with space in it allows a fetch, and one that does not exist
+     * <p>A real directory with space in it allows a fetch, and one that does not exist
      * does not stop every fetch, which would leave the inbox empty forever.
      */
     @Test
@@ -167,7 +167,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The loop that sends the queued fetches asks only whether the temp directory can
+     * <p>The loop that sends the queued fetches asks only whether the temp directory can
      * still hold what is coming. Every fetch in it was already allowed and charged, so
      * re-asking the message ceiling would refuse the very messages the queueing loop
      * admitted: at exactly the ceiling a refresh would queue 500, send none of them, and
@@ -188,7 +188,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The disk half on its own, at its boundary: a directory exactly at the floor may
+     * <p>The disk half on its own, at its boundary: a directory exactly at the floor may
      * send another batch, one byte below it may not, and neither answer depends on how
      * many messages have already been fetched.
      */
@@ -204,7 +204,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The constants have to be usable together: a refresh is several batches, and the
+     * <p>The constants have to be usable together: a refresh is several batches, and the
      * disk floor has to leave room for a message inside the byte allowance.
      */
     @Test
@@ -218,7 +218,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The reason is said in words, in the log and on the page, rather than as an enum
+     * <p>The reason is said in words, in the log and on the page, rather than as an enum
      * name a reader has to look up.
      */
     @Test
@@ -229,7 +229,7 @@ public class FetchBudgetTest {
     }
 
     /**
-     * The defect end to end for the user: a short list says how many messages are
+     * <p>The defect end to end for the user: a short list says how many messages are
      * missing, in the right number, and tells the reader to refresh again.
      */
     @Test

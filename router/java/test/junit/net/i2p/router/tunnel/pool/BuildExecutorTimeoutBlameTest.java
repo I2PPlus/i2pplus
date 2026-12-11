@@ -15,7 +15,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.peermanager.ProfileOrganizer;
 
 /**
- * A timed-out build may only penalize the hop the build request was
+ * <p>A timed-out build may only penalize the hop the build request was
  * dispatched to: the profile penalty and ghost mark go to peer 0 for
  * inbound / peer 1 for outbound builds, never to middle or end hops
  * that may not even have received the request.
@@ -25,17 +25,17 @@ import net.i2p.router.peermanager.ProfileOrganizer;
 public class BuildExecutorTimeoutBlameTest {
 
     /**
-     * Runs the cases. The context is a class-level fixture, so the instance holds
+     * <p>Runs the cases. The context is a class-level fixture, so the instance holds
      * nothing.
      */
     public BuildExecutorTimeoutBlameTest() {
     }
 
-    /** The shared router context, built once for the class. */
+    /** <p>The shared router context, built once for the class. */
     private static RouterContext _ctx;
 
     /**
-     * Builds the one router context every case shares.
+     * <p>Builds the one router context every case shares.
      */
     @BeforeClass
     public static void setUp() {
@@ -43,7 +43,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * A hash the netdb does not hold, padded to length so no context is needed.
+     * <p>A hash the netdb does not hold, padded to length so no context is needed.
      *
      * @param b the byte to vary per caller
      * @return a hash whose first two bytes are b and 5-b
@@ -56,7 +56,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * An executor wired to the shared context and the ghost manager under test.
+     * <p>An executor wired to the shared context and the ghost manager under test.
      *
      * @param ghost the ghost manager to observe, or null for none
      * @return an executor with no pool manager work behind it
@@ -66,7 +66,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * A build config of the given direction whose hops are the given peers, in
+     * <p>A build config of the given direction whose hops are the given peers, in
      * order.
      *
      * @param inbound whether this is an inbound tunnel
@@ -84,7 +84,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * An inbound build that expired is charged to the inbound gateway only - the
+     * <p>An inbound build that expired is charged to the inbound gateway only - the
      * hop the request was addressed to.
      */
     @Test
@@ -103,7 +103,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * An outbound build that expired is charged to the next hop only - the peer
+     * <p>An outbound build that expired is charged to the next hop only - the peer
      * that received the request from us.
      */
     @Test
@@ -122,7 +122,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * Our own gateway is never penalized, whichever hop it sits at.
+     * <p>Our own gateway is never penalized, whichever hop it sits at.
      */
     @Test
     public void testSelfGatewayNeverPenalized() {
@@ -140,7 +140,7 @@ public class BuildExecutorTimeoutBlameTest {
     // --- the ghost charge and the strike path, not an immediate eviction ---
 
     /**
-     * What one {@code penalizeTimeout} did to the contacted hop: whether it was
+     * <p>What one {@code penalizeTimeout} did to the contacted hop: whether it was
      * charged a ghost mark, and whether the strike-accounted tier demotion was
      * run. There is no third verdict: the immediate eviction that used to sit
      * here fired on a single build timeout, and on a router whose build success
@@ -150,15 +150,15 @@ public class BuildExecutorTimeoutBlameTest {
      * {@code DEMOTE_STRIKE_DECAY_MS}, which is what {@code strikeRun} reports.
      */
     private static final class Verdict {
-        /** Whether the contacted hop was charged a ghost mark. */
+        /** <p>Whether the contacted hop was charged a ghost mark. */
         final boolean charged;
-        /** Whether the contacted hop was counted as an ambiguous no-reply instead. */
+        /** <p>Whether the contacted hop was counted as an ambiguous no-reply instead. */
         final boolean ambiguous;
-        /** Whether the strike-accounted tier demotion path ran for the contacted hop. */
+        /** <p>Whether the strike-accounted tier demotion path ran for the contacted hop. */
         final boolean strikeRun;
 
         /**
-         * Records what one {@code penalizeTimeout} did to the contacted hop.
+         * <p>Records what one {@code penalizeTimeout} did to the contacted hop.
          *
          * @param charged whether the hop was charged a ghost mark
          * @param ambiguous whether the hop was counted as an ambiguous no-reply
@@ -172,7 +172,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * Replaces one of the context's fields, so a case can install a stubbed
+     * <p>Replaces one of the context's fields, so a case can install a stubbed
      * transport or profile organizer.
      *
      * @param name the {@code RouterContext} field to replace
@@ -190,7 +190,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * Runs a Mockito verification and reports whether it held, so a test can
+     * <p>Runs a Mockito verification and reports whether it held, so a test can
      * compare two independent verifications rather than asserting one at a time.
      *
      * @param verification the {@code verify(...)} call to attempt
@@ -206,7 +206,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * Runs one {@code penalizeTimeout} with every peer in the same transport
+     * <p>Runs one {@code penalizeTimeout} with every peer in the same transport
      * state and reports what happened to the contacted hop.
      *
      * @param unreachable whether the transport reports the peer unreachable
@@ -240,7 +240,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * No transport state evicts on one timeout. That is the change: every state
+     * <p>No transport state evicts on one timeout. That is the change: every state
      * now goes through the strike accounting, so a peer leaves the tiers on
      * repeated non-replies, not on the first one.
      */
@@ -263,7 +263,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * A verified-unreachable hop is still ghost-charged: the mark is the
+     * <p>A verified-unreachable hop is still ghost-charged: the mark is the
      * short, self-limiting penalty, and it is what keeps the peer out of the
      * next build while the strikes accumulate.
      */
@@ -275,7 +275,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * The regression the earlier test pinned, kept: established-but-silent was
+     * <p>The regression the earlier test pinned, kept: established-but-silent was
      * exempt from the ghost charge, yet the heavier tier eviction was applied to
      * exactly that bucket, and that bucket was the common one (~27.7/min against
      * ~4.3/min unreachable). With the eviction moved behind the strikes the two
@@ -291,7 +291,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * Skipping the immediate eviction must not exempt the peer: the strike path
+     * <p>Skipping the immediate eviction must not exempt the peer: the strike path
      * runs for every state, so a peer that keeps failing is evicted on its third
      * first-hop non-reply inside the decay window.
      */
@@ -303,7 +303,7 @@ public class BuildExecutorTimeoutBlameTest {
     }
 
     /**
-     * A hop the ghost charge clears is not dropped: it is counted at the higher,
+     * <p>A hop the ghost charge clears is not dropped: it is counted at the higher,
      * ambiguous tier, so a peer that never answers is eventually excluded while a
      * single silent packet costs it nothing. The two tiers must not both fire on
      * one event, or the higher bar is decoration.

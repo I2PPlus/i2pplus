@@ -26,202 +26,202 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A generic DNS record.
+ * <p>A generic DNS record.
  *
  * @param <D> type of data stored in this record
  */
 public final class Record<D extends Data> {
 
     /**
-     * The resource record type.
+     * <p>The resource record type.
      *
      * @see <a href=
      *      "https://www.iana.org/assignments/dns-parameters/dns-parameters.xhtml#dns-parameters-4">
      *      IANA DNS Parameters - Resource Record (RR) TYPEs</a>
      */
     public enum TYPE {
-        /** Unknown type. */
+        /** <p>Unknown type. */
         UNKNOWN(-1),
-        /** A (1) - IPv4 address record. */
+        /** <p>A (1) - IPv4 address record. */
         A(1, A.class),
-        /** NS (2) - Nameserver record. */
+        /** <p>NS (2) - Nameserver record. */
         NS(2, NS.class),
-        /** MD (3) - Mail destination. */
+        /** <p>MD (3) - Mail destination. */
         MD(3),
-        /** MF (4) - Mail forwarder. */
+        /** <p>MF (4) - Mail forwarder. */
         MF(4),
-        /** CNAME (5) - Canonical name record. */
+        /** <p>CNAME (5) - Canonical name record. */
         CNAME(5, CNAME.class),
-        /** SOA (6) - Start of authority record. */
+        /** <p>SOA (6) - Start of authority record. */
         SOA(6, SOA.class),
-        /** MB (7) - Mailbox record. */
+        /** <p>MB (7) - Mailbox record. */
         MB(7),
-        /** MG (8) - Mail group member record. */
+        /** <p>MG (8) - Mail group member record. */
         MG(8),
-        /** MR (9) - Mail rename record. */
+        /** <p>MR (9) - Mail rename record. */
         MR(9),
-        /** NULL (10) - Null record. */
+        /** <p>NULL (10) - Null record. */
         NULL(10),
-        /** WKS (11) - Well-known service record. */
+        /** <p>WKS (11) - Well-known service record. */
         WKS(11),
-        /** PTR (12) - Pointer record. */
+        /** <p>PTR (12) - Pointer record. */
         PTR(12, PTR.class),
-        /** HINFO (13) - Host information record. */
+        /** <p>HINFO (13) - Host information record. */
         HINFO(13),
-        /** MINFO (14) - Mail information record. */
+        /** <p>MINFO (14) - Mail information record. */
         MINFO(14),
-        /** MX (15) - Mail exchange record. */
+        /** <p>MX (15) - Mail exchange record. */
         MX(15, MX.class),
-        /** TXT (16) - Text record. */
+        /** <p>TXT (16) - Text record. */
         TXT(16, TXT.class),
-        /** RP (17) - Responsible person record. */
+        /** <p>RP (17) - Responsible person record. */
         RP(17),
-        /** AFSDB (18) - AFS database record. */
+        /** <p>AFSDB (18) - AFS database record. */
         AFSDB(18),
-        /** X25 (19) - X.25 address record. */
+        /** <p>X25 (19) - X.25 address record. */
         X25(19),
-        /** ISDN (20) - ISDN address record. */
+        /** <p>ISDN (20) - ISDN address record. */
         ISDN(20),
-        /** RT (21) - Route through record. */
+        /** <p>RT (21) - Route through record. */
         RT(21),
-        /** NSAP (22) - NSAP address record. */
+        /** <p>NSAP (22) - NSAP address record. */
         NSAP(22),
-        /** NSAP_PTR (23) - NSAP pointer record. */
+        /** <p>NSAP_PTR (23) - NSAP pointer record. */
         NSAP_PTR(23),
-        /** SIG (24) - Security signature record. */
+        /** <p>SIG (24) - Security signature record. */
         SIG(24),
-        /** KEY (25) - Security key record. */
+        /** <p>KEY (25) - Security key record. */
         KEY(25),
-        /** PX (26) - X.400 pointer record. */
+        /** <p>PX (26) - X.400 pointer record. */
         PX(26),
-        /** GPOS (27) - Geographic position record. */
+        /** <p>GPOS (27) - Geographic position record. */
         GPOS(27),
-        /** AAAA (28) - IPv6 address record. */
+        /** <p>AAAA (28) - IPv6 address record. */
         AAAA(28, AAAA.class),
-        /** LOC (29) - Location record. */
+        /** <p>LOC (29) - Location record. */
         LOC(29),
-        /** NXT (30) - Next record. */
+        /** <p>NXT (30) - Next record. */
         NXT(30),
-        /** EID (31) - Endpoint identifier record. */
+        /** <p>EID (31) - Endpoint identifier record. */
         EID(31),
-        /** NIMLOC (32) - Nimrod locator record. */
+        /** <p>NIMLOC (32) - Nimrod locator record. */
         NIMLOC(32),
-        /** SRV (33) - Service locator record. */
+        /** <p>SRV (33) - Service locator record. */
         SRV(33, SRV.class),
-        /** ATMA (34) - ATM address record. */
+        /** <p>ATMA (34) - ATM address record. */
         ATMA(34),
-        /** NAPTR (35) - Naming authority pointer record. */
+        /** <p>NAPTR (35) - Naming authority pointer record. */
         NAPTR(35),
-        /** KX (36) - Key exchange record. */
+        /** <p>KX (36) - Key exchange record. */
         KX(36),
-        /** CERT (37) - Certificate record. */
+        /** <p>CERT (37) - Certificate record. */
         CERT(37),
-        /** A6 (38) - A6 address record. */
+        /** <p>A6 (38) - A6 address record. */
         A6(38),
-        /** DNAME (39) - Delegation name record. */
+        /** <p>DNAME (39) - Delegation name record. */
         DNAME(39, DNAME.class),
-        /** SINK (40) - Sink record. */
+        /** <p>SINK (40) - Sink record. */
         SINK(40),
-        /** OPT (41) - Options record (EDNS). */
+        /** <p>OPT (41) - Options record (EDNS). */
         OPT(41, OPT.class),
-        /** APL (42) - Address prefix list record. */
+        /** <p>APL (42) - Address prefix list record. */
         APL(42),
-        /** DS (43) - Delegation signer record. */
+        /** <p>DS (43) - Delegation signer record. */
         DS(43, DS.class),
-        /** SSHFP (44) - SSH key fingerprint record. */
+        /** <p>SSHFP (44) - SSH key fingerprint record. */
         SSHFP(44),
-        /** IPSECKEY (45) - IPsec key record. */
+        /** <p>IPSECKEY (45) - IPsec key record. */
         IPSECKEY(45),
-        /** RRSIG (46) - Resource record signature. */
+        /** <p>RRSIG (46) - Resource record signature. */
         RRSIG(46, RRSIG.class),
-        /** NSEC (47) - Next secure record. */
+        /** <p>NSEC (47) - Next secure record. */
         NSEC(47, NSEC.class),
-        /** DNSKEY (48) - DNS key record. */
+        /** <p>DNSKEY (48) - DNS key record. */
         DNSKEY(48, DNSKEY.class),
-        /** DHCID (49) - DHCP identifier record. */
+        /** <p>DHCID (49) - DHCP identifier record. */
         DHCID(49),
-        /** NSEC3 (50) - NSEC3 record. */
+        /** <p>NSEC3 (50) - NSEC3 record. */
         NSEC3(50, NSEC3.class),
-        /** NSEC3PARAM (51) - NSEC3 parameters record. */
+        /** <p>NSEC3PARAM (51) - NSEC3 parameters record. */
         NSEC3PARAM(51, NSEC3PARAM.class),
-        /** TLSA (52) - TLS certificate association record. */
+        /** <p>TLSA (52) - TLS certificate association record. */
         TLSA(52, TLSA.class),
-        /** HIP (55) - Host identity protocol record. */
+        /** <p>HIP (55) - Host identity protocol record. */
         HIP(55),
-        /** NINFO (56) - NINFO record. */
+        /** <p>NINFO (56) - NINFO record. */
         NINFO(56),
-        /** RKEY (57) - RKEY record. */
+        /** <p>RKEY (57) - RKEY record. */
         RKEY(57),
-        /** TALINK (58) - Trust anchor link record. */
+        /** <p>TALINK (58) - Trust anchor link record. */
         TALINK(58),
-        /** CDS (59) - Child DS record. */
+        /** <p>CDS (59) - Child DS record. */
         CDS(59),
-        /** CDNSKEY (60) - Child DNSKEY record. */
+        /** <p>CDNSKEY (60) - Child DNSKEY record. */
         CDNSKEY(60),
-        /** OPENPGPKEY (61) - OpenPGP key record. */
+        /** <p>OPENPGPKEY (61) - OpenPGP key record. */
         OPENPGPKEY(61, OPENPGPKEY.class),
-        /** CSYNC (62) - Child-to-parent sync record. */
+        /** <p>CSYNC (62) - Child-to-parent sync record. */
         CSYNC(62),
-        /** SPF (99) - Sender policy framework record. */
+        /** <p>SPF (99) - Sender policy framework record. */
         SPF(99),
-        /** UINFO (100) - User information record. */
+        /** <p>UINFO (100) - User information record. */
         UINFO(100),
-        /** UID (101) - User identifier record. */
+        /** <p>UID (101) - User identifier record. */
         UID(101),
-        /** GID (102) - Group identifier record. */
+        /** <p>GID (102) - Group identifier record. */
         GID(102),
-        /** UNSPEC (103) - Unspecified record. */
+        /** <p>UNSPEC (103) - Unspecified record. */
         UNSPEC(103),
-        /** NID (104) - Node identifier record. */
+        /** <p>NID (104) - Node identifier record. */
         NID(104),
-        /** L32 (105) - 32-bit locator record. */
+        /** <p>L32 (105) - 32-bit locator record. */
         L32(105),
-        /** L64 (106) - 64-bit locator record. */
+        /** <p>L64 (106) - 64-bit locator record. */
         L64(106),
-        /** LP (107) - Locator pointer record. */
+        /** <p>LP (107) - Locator pointer record. */
         LP(107),
-        /** EUI48 (108) - EUI-48 address record. */
+        /** <p>EUI48 (108) - EUI-48 address record. */
         EUI48(108),
-        /** EUI64 (109) - EUI-64 address record. */
+        /** <p>EUI64 (109) - EUI-64 address record. */
         EUI64(109),
-        /** TKEY (249) - Transaction key record. */
+        /** <p>TKEY (249) - Transaction key record. */
         TKEY(249),
-        /** TSIG (250) - Transaction signature record. */
+        /** <p>TSIG (250) - Transaction signature record. */
         TSIG(250),
-        /** IXFR (251) - Incremental zone transfer record. */
+        /** <p>IXFR (251) - Incremental zone transfer record. */
         IXFR(251),
-        /** AXFR (252) - Full zone transfer record. */
+        /** <p>AXFR (252) - Full zone transfer record. */
         AXFR(252),
-        /** MAILB (253) - Mailbox related record. */
+        /** <p>MAILB (253) - Mailbox related record. */
         MAILB(253),
-        /** MAILA (254) - Mail agent related record. */
+        /** <p>MAILA (254) - Mail agent related record. */
         MAILA(254),
-        /** ANY (255) - Any type (wildcard). */
+        /** <p>ANY (255) - Any type (wildcard). */
         ANY(255),
-        /** URI (256) - URI record. */
+        /** <p>URI (256) - URI record. */
         URI(256),
-        /** CAA (257) - Certification authority authorization record. */
+        /** <p>CAA (257) - Certification authority authorization record. */
         CAA(257),
-        /** TA (32768) - Trust authority record. */
+        /** <p>TA (32768) - Trust authority record. */
         TA(32768),
-        /** DLV (32769) - DNSSEC lookaside validation record. */
+        /** <p>DLV (32769) - DNSSEC lookaside validation record. */
         DLV(32769, DLV.class),
        ;
 
         /**
-         * The value of this DNS record type.
+         * <p>The value of this DNS record type.
          */
         private final int value;
 
-        /** The Data subclass associated with this type, or null. */
+        /** <p>The Data subclass associated with this type, or null. */
         private final Class<?> dataClass;
 
         /**
-         * Internal lookup table to map values to types.
+         * <p>Internal lookup table to map values to types.
          */
         private static final Map<Integer, TYPE> INVERSE_LUT = new HashMap<>();
 
-        /** Record data class to the type it belongs to. */
+        /** <p>Record data class to the type it belongs to. */
         private static final Map<Class<?>, TYPE> DATA_LUT = new HashMap<>();
 
         static {
@@ -235,7 +235,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Create a new record type.
+         * <p>Create a new record type.
          *
          * @param value The binary value of this type.
          */
@@ -244,7 +244,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Create a new record type.
+         * <p>Create a new record type.
          *
          * @param <D> The class for this type.
          * @param value The binary value of this type.
@@ -256,7 +256,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Retrieve the binary value of this type.
+         * <p>Retrieve the binary value of this type.
          * @return The binary value.
          */
         public int getValue() {
@@ -264,7 +264,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Get the {@link Data} class for this type.
+         * <p>Get the {@link Data} class for this type.
          *
          * @param <D> The class for this type.
          * @return the {@link Data} class for this type.
@@ -275,7 +275,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Retrieve the symbolic type of the binary value.
+         * <p>Retrieve the symbolic type of the binary value.
          * @param value The binary type value.
          * @return The symbolic tpye.
          */
@@ -286,7 +286,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Retrieve the type for a given {@link Data} class.
+         * <p>Retrieve the type for a given {@link Data} class.
          *
          * @param <D> The class for this type.
          * @param dataClass the class to lookup the type for.
@@ -298,33 +298,33 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * The symbolic class of a DNS record (usually {@link CLASS#IN} for Internet).
+     * <p>The symbolic class of a DNS record (usually {@link CLASS#IN} for Internet).
      *
      * @see <a href="https://www.iana.org/assignments/dns-parameters/dns-parameters.xhtml#dns-parameters-2">IANA Domain Name System (DNS) Parameters - DNS CLASSes</a>
      */
     public enum CLASS {
 
         /**
-         * The Internet class. This is the most common class used by today's DNS systems.
+         * <p>The Internet class. This is the most common class used by today's DNS systems.
          */
         IN(1),
 
         /**
-         * The Chaos class.
+         * <p>The Chaos class.
          */
         CH(3),
 
         /**
-         * The Hesiod class.
+         * <p>The Hesiod class.
          */
         HS(4),
-        /** None class. */
+        /** <p>None class. */
         NONE(254),
-        /** Any class (wildcard). */
+        /** <p>Any class (wildcard). */
         ANY(255);
 
         /**
-         * Internal reverse lookup table to map binary class values to symbolic
+         * <p>Internal reverse lookup table to map binary class values to symbolic
          * names.
          */
         private static final HashMap<Integer, CLASS> INVERSE_LUT = new HashMap<>();
@@ -337,12 +337,12 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * The binary value of this dns class.
+         * <p>The binary value of this dns class.
          */
         private final int value;
 
         /**
-         * Create a new DNS class based on a binary value.
+         * <p>Create a new DNS class based on a binary value.
          * @param value The binary value of this DNS class.
          */
         CLASS(int value) {
@@ -350,7 +350,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Retrieve the binary value of this DNS class.
+         * <p>Retrieve the binary value of this DNS class.
          * @return The binary value of this DNS class.
          */
         public int getValue() {
@@ -358,7 +358,7 @@ public final class Record<D extends Data> {
         }
 
         /**
-         * Retrieve the symbolic DNS class for a binary class value.
+         * <p>Retrieve the symbolic DNS class for a binary class value.
          * @param value The binary DNS class value.
          * @return The symbolic class instance.
          */
@@ -368,22 +368,22 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * The generic name of this record.
+     * <p>The generic name of this record.
      */
     public final DnsName name;
 
     /**
-     * The type (and payload type) of this record.
+     * <p>The type (and payload type) of this record.
      */
     public final TYPE type;
 
     /**
-     * The record class (usually CLASS.IN).
+     * <p>The record class (usually CLASS.IN).
      */
     public final CLASS clazz;
 
     /**
-     * The value of the class field of a RR.
+     * <p>The value of the class field of a RR.
      *
      * According to RFC 2671 (OPT RR) this is not necessarily representable
      * using clazz field and unicastQuery bit
@@ -391,22 +391,22 @@ public final class Record<D extends Data> {
     public final int clazzValue;
 
     /**
-     * The ttl of this record.
+     * <p>The ttl of this record.
      */
     public final long ttl;
 
     /**
-     * The payload object of this record.
+     * <p>The payload object of this record.
      */
     public final D payloadData;
 
     /**
-     * MDNS defines the highest bit of the class as the unicast query bit.
+     * <p>MDNS defines the highest bit of the class as the unicast query bit.
      */
     public final boolean unicastQuery;
 
     /**
-     * Parse a given record based on the full message data and the current
+     * <p>Parse a given record based on the full message data and the current
      * stream position.
      *
      * @param dis The DataInputStream positioned at the first record byte.
@@ -477,7 +477,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Create a new record.
+     * <p>Create a new record.
      *
      * @param name the record name
      * @param type the record type
@@ -491,7 +491,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Create a new record.
+     * <p>Create a new record.
      *
      * @param name the record name
      * @param type the record type
@@ -505,7 +505,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Create a new record with a raw class value.
+     * <p>Create a new record with a raw class value.
      *
      * @param name the record name
      * @param type the record type
@@ -518,7 +518,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Create a new record with a raw class value.
+     * <p>Create a new record with a raw class value.
      *
      * @param name the record name
      * @param type the record type
@@ -531,7 +531,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Builds a record from its fields.
+     * <p>Builds a record from its fields.
      *
      * @param name the record name
      * @param type the record type
@@ -552,7 +552,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Write this record to the given output stream.
+     * <p>Write this record to the given output stream.
      *
      * @param outputStream the output stream to write to
      * @throws IOException if an I/O error occurs
@@ -573,11 +573,11 @@ public final class Record<D extends Data> {
         payloadData.toOutputStream(dos);
     }
 
-    /** Cached serialized bytes. */
+    /** <p>Cached serialized bytes. */
     private transient byte[] bytes;
 
     /**
-     * Serialize this record to a byte array.
+     * <p>Serialize this record to a byte array.
      *
      * @return the serialized record bytes
      */
@@ -599,7 +599,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Retrieve a textual representation of this resource record.
+     * <p>Retrieve a textual representation of this resource record.
      * @return String
      */
     @Override
@@ -608,7 +608,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Check if this record answers a given query.
+     * <p>Check if this record answers a given query.
      * @param q The query; its type and class match when equal to that value
      *          or to ANY
      * @return True if this record is a valid answer.
@@ -620,7 +620,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * See if this query/response was a unicast query (highest class bit set).
+     * <p>See if this query/response was a unicast query (highest class bit set).
      * @return True if it is a unicast query/response record.
      */
     public boolean isUnicastQuery() {
@@ -628,7 +628,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * The payload data, usually a subclass of data (A, AAAA, CNAME, ...).
+     * <p>The payload data, usually a subclass of data (A, AAAA, CNAME, ...).
      * @return The payload data.
      */
     public D getPayload() {
@@ -636,7 +636,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Retrieve the record ttl.
+     * <p>Retrieve the record ttl.
      * @return The record ttl.
      */
     public long getTtl() {
@@ -644,6 +644,7 @@ public final class Record<D extends Data> {
     }
 
     /**
+     * <p>
      * Get the question asking for this resource record. This will return <code>null</code> if the record is not retrievable, i.e.
      * {@link TYPE#OPT}.
      *
@@ -661,7 +662,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Get a message builder for the question that this record answers.
+     * <p>Get a message builder for the question that this record answers.
      *
      * @return the message builder, or null if the record type is not retrievable
      */
@@ -673,7 +674,7 @@ public final class Record<D extends Data> {
         return question.asMessageBuilder();
     }
 
-    /** Cached hash code. */
+    /** <p>Cached hash code. */
     private transient Integer hashCodeCache;
 
     @Override
@@ -709,6 +710,7 @@ public final class Record<D extends Data> {
     }
 
     /**
+     * <p>
      * Return the record if possible as record with the given {@link Data} class. If the record does not hold payload of
      * the given data class type, then {@code null} will be returned.
      *
@@ -726,6 +728,7 @@ public final class Record<D extends Data> {
     }
 
     /**
+     * <p>
      * Return the record as record with the given {@link Data} class. If the record does not hold payload of
      * the given data class type, then a {@link IllegalArgumentException} will be thrown.
      *
@@ -743,7 +746,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Filter a collection of records by data class, adding matching records to the result.
+     * <p>Filter a collection of records by data class, adding matching records to the result.
      *
      * @param <E> the target data type
      * @param result the collection to add filtered records to
@@ -760,7 +763,7 @@ public final class Record<D extends Data> {
     }
 
     /**
-     * Filter a collection of records by data class, returning a new list.
+     * <p>Filter a collection of records by data class, returning a new list.
      *
      * @param <E> the target data type
      * @param dataClass the class to filter by

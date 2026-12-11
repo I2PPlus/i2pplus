@@ -20,7 +20,7 @@ import net.i2p.data.PublicKey;
 import net.i2p.data.SessionKey;
 
 /**
- * What a NewSessionReply says when it will not decrypt. One failed handshake was
+ * <p>What a NewSessionReply says when it will not decrypt. One failed handshake was
  * two WARN lines, and the second - "The MAC check failed on a known tag" - was
  * printed for every null return, so a handshake state that would not clone and an
  * ephemeral key that would not decode each reported a MAC failure that had not
@@ -36,17 +36,17 @@ import net.i2p.data.SessionKey;
 public class NSRFailureLineTest {
 
     /**
-     * Runs the cases. The helpers under test are static, and the tag set is built
+     * <p>Runs the cases. The helpers under test are static, and the tag set is built
      * with a mocked handshake state, so no router is needed.
      */
     public NSRFailureLineTest() {
     }
 
-    /** The session tag from the start of the message. */
+    /** <p>The session tag from the start of the message. */
     private static final RatchetSessionTag TAG = new RatchetSessionTag(new byte[] {0x11, 0x22, 0x33, 0x44,
                                                                                    0x55, 0x66, 0x77, 0x7f});
 
-    /** The peer whose static key the tag set holds, with distinct bytes so its fingerprint is not all one letter. */
+    /** <p>The peer whose static key the tag set holds, with distinct bytes so its fingerprint is not all one letter. */
     private static final PublicKey REMOTE = remoteKey();
 
     /**
@@ -61,7 +61,7 @@ public class NSRFailureLineTest {
     }
 
     /**
-     * The handshake key for a New Session Reply carries the peer we asked, so the
+     * <p>The handshake key for a New Session Reply carries the peer we asked, so the
      * failure line can name it. The single-argument form keeps its old behaviour of
      * carrying nothing, which is what left the line anonymous.
      */
@@ -75,7 +75,7 @@ public class NSRFailureLineTest {
     }
 
     /**
-     * The line names the tag we issued and the peer we asked, and the peer is not
+     * <p>The line names the tag we issued and the peer we asked, and the peer is not
      * bracketed because a key fingerprint is not a router hash.
      */
     @Test
@@ -88,7 +88,7 @@ public class NSRFailureLineTest {
     }
 
     /**
-     * A key that carries no peer says so, instead of naming the wrong one - the
+     * <p>A key that carries no peer says so, instead of naming the wrong one - the
      * state every caller was in before the tag set carried the key through.
      */
     @Test
@@ -99,7 +99,7 @@ public class NSRFailureLineTest {
     }
 
     /**
-     * One event, one line: a single arrow pointing at the reason, and nothing
+     * <p>One event, one line: a single arrow pointing at the reason, and nothing
      * wrapped, so the pair the log showed twice is now a single record.
      */
     @Test
@@ -111,7 +111,7 @@ public class NSRFailureLineTest {
     }
 
     /**
-     * A reply too short to attempt is a different finding, and the state is still
+     * <p>A reply too short to attempt is a different finding, and the state is still
      * there - the old line blamed a handshake state that was gone.
      */
     @Test
@@ -124,7 +124,7 @@ public class NSRFailureLineTest {
     }
 
     /**
-     * The tag set for a session we started hands the peer's static key to the
+     * <p>The tag set for a session we started hands the peer's static key to the
      * handshake key it gives out - the only reason the failure line can name
      * anyone. Without it the key arrives empty and the line reads "unknown".
      *
@@ -153,7 +153,7 @@ public class NSRFailureLineTest {
     }
 
     /**
-     * No emitted line runs past the log budget, with the longest reason and the
+     * <p>No emitted line runs past the log budget, with the longest reason and the
      * widest sizes the callers can hand over.
      */
     @Test

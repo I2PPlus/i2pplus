@@ -26,7 +26,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Tests for the checkTunnel-failure path in ClientPeerSelector.finalizeSelection:
+ * <p>Tests for the checkTunnel-failure path in ClientPeerSelector.finalizeSelection:
  * the selection must fail as an empty list (never null), and only the peer
  * adjacent to us (IBGW for inbound, OBEP for outbound) may be cooled down.
  * The peers of the failing edge are blamed via profileManager().tunnelTimedOut(),
@@ -43,14 +43,14 @@ public class ClientPeerSelectorCooldownTest {
     private Hash _self;
 
     /**
-     * JUnit creates one instance per test method; the fixture is rebuilt in
+     * <p>JUnit creates one instance per test method; the fixture is rebuilt in
      * {@link #setUp()} so nothing is carried between tests.
      */
     public ClientPeerSelectorCooldownTest() {
     }
 
     /**
-     * Builds a context with a fixed clock, a throwaway config dir and empty
+     * <p>Builds a context with a fixed clock, a throwaway config dir and empty
      * shared cooldowns, so each test starts from a known selection state.
      */
     @Before
@@ -92,7 +92,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * Drops the shared cooldown map the selector writes into a static field, and
+     * <p>Drops the shared cooldown map the selector writes into a static field, and
      * removes the throwaway config dir.
      */
     @After
@@ -106,7 +106,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * A distinct peer hash for test fixtures, differing in the first two bytes.
+     * <p>A distinct peer hash for test fixtures, differing in the first two bytes.
      *
      * @param b the first byte of the hash
      * @return a hash no other fixture in the same test shares
@@ -119,7 +119,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * An inbound build that cannot connect cools the IBGW only - the middle hop
+     * <p>An inbound build that cannot connect cools the IBGW only - the middle hop
      * is innocent and the selection fails as an empty list.
      */
     @Test
@@ -134,7 +134,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * An outbound build that cannot connect cools the OBEP only, the mirror of
+     * <p>An outbound build that cannot connect cools the OBEP only, the mirror of
      * the inbound case.
      */
     @Test
@@ -151,7 +151,7 @@ public class ClientPeerSelectorCooldownTest {
     // ---------- shouldRelaxCooldownToFirstHop ----------
 
     /**
-     * A pool with one usable tunnel or none relaxes on a multi-hop build.
+     * <p>A pool with one usable tunnel or none relaxes on a multi-hop build.
      */
     @Test
     public void testRelaxWhenNearCollapsedMultiHop() {
@@ -160,7 +160,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * A pool below half its target relaxes as well. Measured on a live router:
+     * <p>A pool below half its target relaxes as well. Measured on a live router:
      * a client pool held 2 usable tunnels of a target of 8 while 183 shared
      * cooldowns and 29 first-hop failures left one selectable peer for a 2-hop
      * build, 320 times in four minutes.
@@ -172,7 +172,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * A pool at or above half its target keeps cooldowns on every hop.
+     * <p>A pool at or above half its target keeps cooldowns on every hop.
      */
     @Test
     public void testNoRelaxWithUsableCapacity() {
@@ -183,7 +183,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * A single-hop tunnel has no middle or last hop to relax onto, so it never
+     * <p>A single-hop tunnel has no middle or last hop to relax onto, so it never
      * relaxes however thin the pool is.
      */
     @Test
@@ -194,7 +194,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * A pool the selector could not resolve reports -1 usable tunnels, and an
+     * <p>A pool the selector could not resolve reports -1 usable tunnels, and an
      * unknown pool never relaxes.
      */
     @Test
@@ -203,7 +203,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * An unknown target leaves only the near-collapse test in force, so a
+     * <p>An unknown target leaves only the near-collapse test in force, so a
      * partially-known pool cannot relax on a target that was never read.
      */
     @Test
@@ -216,7 +216,7 @@ public class ClientPeerSelectorCooldownTest {
     // ---------- exclusionConsumesTier ----------
 
     /**
-     * A cooldown set below half the fast tier is a normal result of tunnel tests
+     * <p>A cooldown set below half the fast tier is a normal result of tunnel tests
      * failing across several pools, and the ladder still has half a tier to
      * choose from.
      */
@@ -228,7 +228,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * Half the tier is the budget the cross-pool diversity guard already
+     * <p>Half the tier is the budget the cross-pool diversity guard already
      * enforces, and the boundary is inclusive: at half, the exclusions are what
      * is left of the tier, and a first hop drawn from the remainder is where
      * selection starts failing outright.
@@ -241,7 +241,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * A tier the profile organizer has not populated yet cannot be consumed, and
+     * <p>A tier the profile organizer has not populated yet cannot be consumed, and
      * the rule must not divide by it - an empty tier is not a reason to drop the
      * exclusions.
      */
@@ -252,7 +252,7 @@ public class ClientPeerSelectorCooldownTest {
     }
 
     /**
-     * A one-peer tier is consumed by that peer - the budget is a fraction of the
+     * <p>A one-peer tier is consumed by that peer - the budget is a fraction of the
      * tier, and rounding must not let the only candidate survive an exclusion
      * that names it.
      */

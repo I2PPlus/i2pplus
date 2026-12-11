@@ -7,7 +7,7 @@ import org.bouncycastle.util.Memoable;
 import org.bouncycastle.util.Pack;
 
 /**
- * FIPS 180-2 implementation of SHA-512.
+ * <p>FIPS 180-2 implementation of SHA-512.
  *
  * <pre>
  *         block  word  digest
@@ -20,11 +20,11 @@ import org.bouncycastle.util.Pack;
 public class SHA512Digest
     extends LongDigest
 {
-    /** Digest size in bytes. */
+    /** <p>Digest size in bytes. */
     private static final int    DIGEST_LENGTH = 64;
 
     /**
-     * Standard constructor
+     * <p>Standard constructor
      */
     public SHA512Digest()
     {
@@ -32,7 +32,7 @@ public class SHA512Digest
     }
 
     /**
-     * Standard constructor, with purpose
+     * <p>Standard constructor, with purpose
      *
      * @param purpose the CryptoServicePurpose to register this digest under.
      */
@@ -46,7 +46,7 @@ public class SHA512Digest
     }
 
     /**
-     * Copy constructor.  This will copy the state of the provided
+     * <p>Copy constructor.  This will copy the state of the provided
      * message digest.
      *
      * @param t the digest to copy the purpose and buffered state from.
@@ -59,7 +59,7 @@ public class SHA512Digest
     }
 
     /**
-     * State constructor - create a digest initialised with the state of a previous one.
+     * <p>State constructor - create a digest initialised with the state of a previous one.
      *
      * @param encodedState the encoded state from the originating digest.
      */
@@ -103,7 +103,7 @@ public class SHA512Digest
     }
 
     /**
-     * Reset the chaining variables
+     * <p>Reset the chaining variables
      */
     public void reset()
     {

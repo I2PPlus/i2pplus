@@ -5,7 +5,7 @@ import java.util.Date;
 import org.rrd4j.core.Util;
 
 /**
- * Interpolates datasource values from timestamp-value collections.<br>
+ * <p>Interpolates datasource values from timestamp-value collections.<br>
  * Suitable for linear interpolation of time-series data points.
  *
  * <p>Interpolation algorithm behavior depends on the method set via {@link
@@ -20,64 +20,64 @@ import org.rrd4j.core.Util;
 public class LinearInterpolator extends Plottable {
 
     /**
-     * Constant used to specify LEFT interpolation. See {@link #setInterpolationMethod(Method)
+     * <p>Constant used to specify LEFT interpolation. See {@link #setInterpolationMethod(Method)
      * setInterpolationMethod()} for explanation.
      */
     public static final int INTERPOLATE_LEFT = 0;
 
     /**
-     * Constant used to specify RIGHT interpolation. See {@link #setInterpolationMethod(Method)
+     * <p>Constant used to specify RIGHT interpolation. See {@link #setInterpolationMethod(Method)
      * setInterpolationMethod()} for explanation.
      */
     public static final int INTERPOLATE_RIGHT = 1;
 
     /**
-     * Constant used to specify LINEAR interpolation (default interpolation method). See {@link
+     * <p>Constant used to specify LINEAR interpolation (default interpolation method). See {@link
      * #setInterpolationMethod(Method) setInterpolationMethod()} for explanation.
      */
     public static final int INTERPOLATE_LINEAR = 2;
 
     /**
-     * Constant used to specify LINEAR REGRESSION as interpolation method. See {@link
+     * <p>Constant used to specify LINEAR REGRESSION as interpolation method. See {@link
      * #setInterpolationMethod(Method) setInterpolationMethod()} for explanation.
      */
     public static final int INTERPOLATE_REGRESSION = 3;
 
     /**
-     * A enumeration of interpolation methods
+     * <p>A enumeration of interpolation methods
      *
      */
     public enum Method {
-        /** Use the previous value for interpolation */
+        /** <p>Use the previous value for interpolation */
         LEFT,
-        /** Use the next value for interpolation */
+        /** <p>Use the next value for interpolation */
         RIGHT,
-        /** Standard linear interpolation between adjacent points */
+        /** <p>Standard linear interpolation between adjacent points */
         LINEAR,
-        /** Linear regression over all data points */
+        /** <p>Linear regression over all data points */
         REGRESSION
     }
-    /** Last index used */
+    /** <p>Last index used */
 
     private int lastIndexUsed = 0;
-    /** Interpolation method */
+    /** <p>Interpolation method */
     private Method interpolationMethod = Method.LINEAR;
-    /** Array of timestamps for the data series */
+    /** <p>Array of timestamps for the data series */
 
     private final long[] timestamps;
-    /** Y coordinates of the points being interpolated. */
+    /** <p>Y coordinates of the points being interpolated. */
     private final double[] values;
 
     /**
-     * Intercept of the best-fit line, or NaN when regression has not been
+     * <p>Intercept of the best-fit line, or NaN when regression has not been
      * computed. Used only if INTERPOLATE_BESTFIT is specified.
      */
     double b0 = Double.NaN;
-    /** Slope of the best-fit line, or NaN when regression has not been computed. */
+    /** <p>Slope of the best-fit line, or NaN when regression has not been computed. */
     double b1 = Double.NaN;
 
     /**
-     * Creates LinearInterpolator from arrays of timestamps and corresponding datasource values.
+     * <p>Creates LinearInterpolator from arrays of timestamps and corresponding datasource values.
      *
      * @param timestamps timestamps in seconds
      * @param values corresponding datasource values
@@ -91,7 +91,7 @@ public class LinearInterpolator extends Plottable {
     }
 
     /**
-     * Creates LinearInterpolator from arrays of timestamps and corresponding datasource values.
+     * <p>Creates LinearInterpolator from arrays of timestamps and corresponding datasource values.
      *
      * @param dates Array of Date objects
      * @param values corresponding datasource values
@@ -108,7 +108,7 @@ public class LinearInterpolator extends Plottable {
     }
 
     /**
-     * Creates LinearInterpolator from arrays of timestamps and corresponding datasource values.
+     * <p>Creates LinearInterpolator from arrays of timestamps and corresponding datasource values.
      *
      * @param dates array of GregorianCalendar objects
      * @param values corresponding datasource values
@@ -124,7 +124,7 @@ public class LinearInterpolator extends Plottable {
         validate();
     }
     /**
-     * Validate the current processing state
+     * <p>Validate the current processing state
      */
 
     private void validate() {
@@ -174,7 +174,7 @@ public class LinearInterpolator extends Plottable {
         this.interpolationMethod = interpolationMethod;
     }
     /**
-     * Calculate best fit line
+     * <p>Calculate best fit line
      */
 
     private void calculateBestFitLine() {
@@ -213,7 +213,7 @@ public class LinearInterpolator extends Plottable {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Method overridden from the base class. This method will be called by the framework. Call
      * this method only if you need interpolated values in your code.

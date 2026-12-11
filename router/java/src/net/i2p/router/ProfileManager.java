@@ -11,12 +11,13 @@ package net.i2p.router;
 import net.i2p.data.Hash;
 
 /**
- * Manages peer profiles and performance metrics for router peers.
+ * <p>Manages peer profiles and performance metrics for router peers.
  * Tracks communication statistics, tunnel participation, and database interactions
  * to maintain performance profiles for network peers.
  */
 public interface ProfileManager {
     /**
+     * <p>
      * Note that it took msToSend to send a message of size bytesSent to the peer over the transport.
      * This should only be called if the transport considered the send successful.
      *
@@ -28,7 +29,7 @@ public interface ProfileManager {
     void messageSent(Hash peer, String transport, long msToSend, long bytesSent);
 
     /**
-     * Record the packet-loss (retransmit) ratio measured by the transport for a peer.
+     * <p>Record the packet-loss (retransmit) ratio measured by the transport for a peer.
      *
      * @param peer hash of the peer the packet loss was measured on
      * @param ratio retransmitted / transmitted packets, 0.0 = healthy
@@ -37,7 +38,7 @@ public interface ProfileManager {
     void peerLossEvent(Hash peer, float ratio);
 
     /**
-     * Note that the router failed to send a message to the peer over the transport specified.
+     * <p>Note that the router failed to send a message to the peer over the transport specified.
      *
      * @param peer hash of the peer the send to failed
      * @param transport style of the transport the send failed on
@@ -45,14 +46,14 @@ public interface ProfileManager {
     void messageFailed(Hash peer, String transport);
 
     /**
-     * Note that the router failed to send a message to the peer over any transport.
+     * <p>Note that the router failed to send a message to the peer over any transport.
      *
      * @param peer hash of the peer the send to failed
      */
     void messageFailed(Hash peer);
 
     /**
-     * Note that the router agreed to participate in a tunnel.
+     * <p>Note that the router agreed to participate in a tunnel.
      *
      * @param peer hash of the peer that agreed to join
      * @param responseTimeMs milliseconds the peer took to accept the request
@@ -60,7 +61,7 @@ public interface ProfileManager {
     void tunnelJoined(Hash peer, long responseTimeMs);
 
     /**
-     * Note that a router explicitly rejected joining a tunnel.
+     * <p>Note that a router explicitly rejected joining a tunnel.
      *
      * @param peer who rejected us
      * @param responseTimeMs how long it took to get the rejection
@@ -70,14 +71,14 @@ public interface ProfileManager {
     void tunnelRejected(Hash peer, long responseTimeMs, int severity);
 
     /**
-     * Note that a router timed out joining a tunnel.
+     * <p>Note that a router timed out joining a tunnel.
      *
      * @param peer who rejected us
      */
     void tunnelTimedOut(Hash peer);
 
     /**
-     * Note that a build we sent included this router and expired unanswered.
+     * <p>Note that a build we sent included this router and expired unanswered.
      * <p>This is not a verdict on the router - it says only that we have already
      * probed it, so selection must not keep treating it as a peer never asked
      * to build. Every hop of an expired build is noted here, while
@@ -90,7 +91,7 @@ public interface ProfileManager {
     void tunnelAsked(Hash peer);
 
     /**
-     * Note that a tunnel that the router is participating in
+     * <p>Note that a tunnel that the router is participating in
      * was successfully tested with the given round trip latency.
      *
      * @param peer hash of the peer on the far end of the tunnel
@@ -99,7 +100,7 @@ public interface ProfileManager {
     void tunnelTestSucceeded(Hash peer, long responseTimeMs);
 
     /**
-     * Note that a tunnel test through the router failed.
+     * <p>Note that a tunnel test through the router failed.
      * <p>Charged to the hop the round was sent through, the only hop a failed
      * round can name. Without it a peer's test record is only the rounds that
      * came back, and a peer that silently drops them accrues nothing.
@@ -110,7 +111,7 @@ public interface ProfileManager {
     void tunnelTestFailed(Hash peer);
 
     /**
-     * Note that we were able to push some data through a tunnel that the peer
+     * <p>Note that we were able to push some data through a tunnel that the peer
      * is participating in (detected after rtt).
      *
      * @param peer hash of the peer participating in the tunnel
@@ -121,7 +122,7 @@ public interface ProfileManager {
     void tunnelDataPushed(Hash peer, long rtt, long size);
 
     /**
-     * Note that the peer is participating in a tunnel that pushed the given amount of data
+     * <p>Note that the peer is participating in a tunnel that pushed the given amount of data
      * over the last minute.
      *
      * @param peer hash of the peer participating in the tunnel
@@ -130,7 +131,7 @@ public interface ProfileManager {
     void tunnelDataPushed1m(Hash peer, long size);
 
     /**
-     * Note that we were able to push the given amount of data through a tunnel
+     * <p>Note that we were able to push the given amount of data through a tunnel
      * that the peer is participating in.
      *
      * @param peer hash of the peer participating in the tunnel
@@ -140,7 +141,7 @@ public interface ProfileManager {
     void tunnelLifetimePushed(Hash peer, long lifetime, long size);
 
     /**
-     * Note that the peer participated in a tunnel that failed.  Its failure may not have
+     * <p>Note that the peer participated in a tunnel that failed.  Its failure may not have
      * been the peer's fault however.
      *
      * @param peer hash of the peer that participated in the tunnel
@@ -149,7 +150,7 @@ public interface ProfileManager {
     void tunnelFailed(Hash peer, int pct);
 
     /**
-     * Note that the peer was able to return the valid data for a db lookup.
+     * <p>Note that the peer was able to return the valid data for a db lookup.
      *
      * @param peer hash of the peer that answered
      * @param responseTimeMs milliseconds the peer took to answer
@@ -157,7 +158,7 @@ public interface ProfileManager {
     void dbLookupSuccessful(Hash peer, long responseTimeMs);
 
     /**
-     * Note that the peer was unable to reply to a db lookup - either with data or with
+     * <p>Note that the peer was unable to reply to a db lookup - either with data or with
      * a lookupReply redirecting the user elsewhere.
      *
      * @param peer hash of the peer that did not answer
@@ -165,7 +166,7 @@ public interface ProfileManager {
     void dbLookupFailed(Hash peer);
 
     /**
-     * The peer replied to a db lookup with a redirect to other routers.
+     * <p>The peer replied to a db lookup with a redirect to other routers.
      * The redirect list included newPeers routers we did not previously know about,
      * oldPeers routers we already had profiles for, the given invalid routers that
      * were unusable, and a count of duplicates we had explicitly asked them not
@@ -181,14 +182,14 @@ public interface ProfileManager {
     void dbLookupReply(Hash peer, int newPeers, int oldPeers, int invalid, int duplicate, long responseTimeMs);
 
     /**
-     * Note that the local router received a db lookup from the given peer.
+     * <p>Note that the local router received a db lookup from the given peer.
      *
      * @param peer hash of the peer that sent the lookup to us
      */
     void dbLookupReceived(Hash peer);
 
     /**
-     * Note that the local router received an unprompted db store from the given peer.
+     * <p>Note that the local router received an unprompted db store from the given peer.
      *
      * @param peer hash of the peer that sent the store
      * @param wasNewKey true if the stored key was not already in our database
@@ -196,7 +197,7 @@ public interface ProfileManager {
     void dbStoreReceived(Hash peer, boolean wasNewKey);
 
     /**
-     * Note that we've confirmed a successful send of db data to the peer (though we haven't
+     * <p>Note that we've confirmed a successful send of db data to the peer (though we haven't
      * necessarily requested it again from them, so they /might/ be lying).
      *
      * @param peer hash of the peer we sent the data to
@@ -205,7 +206,7 @@ public interface ProfileManager {
     void dbStoreSent(Hash peer, long responseTimeMs);
 
     /**
-     * Note that we confirmed a successful send of db data to
+     * <p>Note that we confirmed a successful send of db data to
      * the peer.
      *
      * @param peer hash of the peer that verified the stored data
@@ -213,7 +214,7 @@ public interface ProfileManager {
     void dbStoreSuccessful(Hash peer);
 
     /**
-     * Note that we were unable to confirm a successful send of db data to
+     * <p>Note that we were unable to confirm a successful send of db data to
      * the peer, at least not within our timeout period.
      *
      * @param peer hash of the peer that did not verify the stored data
@@ -221,7 +222,7 @@ public interface ProfileManager {
     void dbStoreFailed(Hash peer);
 
     /**
-     * Note that the peer handed us NetDb data that failed validation - a
+     * <p>Note that the peer handed us NetDb data that failed validation - a
      * LeaseSet or RouterInfo that does not belong under the key it was stored
      * for, or that does not verify. Counted against the peer's bad-reply rate,
      * the same one a lookup reply is counted against.
@@ -232,7 +233,7 @@ public interface ProfileManager {
     void dbStoreInvalid(Hash peer);
 
     /**
-     * Note that the local router received a reference to the given peer, either
+     * <p>Note that the local router received a reference to the given peer, either
      * through an explicit dbStore or in a dbLookupReply.
      *
      * @param peer the hash of the peer we learned about
@@ -240,7 +241,7 @@ public interface ProfileManager {
     void heardAbout(Hash peer);
 
     /**
-     * Note that the local router received a reference to the given peer at a specific time.
+     * <p>Note that the local router received a reference to the given peer at a specific time.
      *
      * @param peer the hash of the peer we learned about
      * @param when the timestamp when we learned about the peer
@@ -248,7 +249,7 @@ public interface ProfileManager {
     void heardAbout(Hash peer, long when);
 
     /**
-     * Note that the router received a message from the given peer on the specified
+     * <p>Note that the router received a message from the given peer on the specified
      * transport.  Messages received without any "from" information aren't recorded
      * through this metric.  If msToReceive is negative, there was no timing information
      * available.

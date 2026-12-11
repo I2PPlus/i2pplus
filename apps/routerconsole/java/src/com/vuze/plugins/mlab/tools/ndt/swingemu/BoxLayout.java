@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.BoxLayout for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.BoxLayout for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a box layout manager
  * to allow the NDT tool to run in headless environments. The layout provides
@@ -21,12 +21,12 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
  *
  */
 public class BoxLayout {
-    /** Horizontal axis constant */
+    /** <p>Horizontal axis constant */
     public static final int X_AXIS = 1;
-    /** Vertical axis constant */
+    /** <p>Vertical axis constant */
     public static final int Y_AXIS = 2;
     /**
-     * Create a new BoxLayout.
+     * <p>Create a new BoxLayout.
      *
      * @param c the component to lay out, ignored by this stub
      * @param i the axis, one of X_AXIS or Y_AXIS, also ignored

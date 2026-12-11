@@ -21,7 +21,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests that {@link JobQueue}'s ready-queue membership index stays in step with
+ * <p>Tests that {@link JobQueue}'s ready-queue membership index stays in step with
  * the queues it mirrors.
  *
  * Duplicate detection in addJob() reads this index instead of scanning the
@@ -59,7 +59,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * Read a private field of the job queue.
+     * <p>Read a private field of the job queue.
      *
      * @param name the private field name on JobQueue
      * @return the field's value
@@ -73,7 +73,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * The queue's index set.
+     * <p>The queue's index set.
      *
      * @return the live membership index
      * @throws Exception on reflection failure reading the private index field
@@ -84,7 +84,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * The named internal queue.
+     * <p>The named internal queue.
      *
      * @param name the private queue field name
      * @return that queue's contents
@@ -96,7 +96,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * Every job present in a ready queue must be in the index, and every index
+     * <p>Every job present in a ready queue must be in the index, and every index
      * member must be present in at least one ready queue. A duplicate copy of
      * the same job within a queue satisfies both directions - the index is a
      * set, so it answers membership, not multiplicity.
@@ -127,7 +127,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * How many copies of the job are queued.
+     * <p>How many copies of the job are queued.
      *
      * @param job the instance to count occurrences of across the ready queues
      * @return how many copies of job the three ready queues hold
@@ -144,7 +144,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * Create a named test job.
+     * <p>Create a named test job.
      *
      * @param name a job class name fragment
      * @return a fresh job whose name contains name
@@ -154,7 +154,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * A re-adding the same instance repeatedly must leave exactly one copy
+     * <p>A re-adding the same instance repeatedly must leave exactly one copy
      * queued. This is the whole point of the index: a second copy means the
      * job body runs twice.
      *
@@ -172,7 +172,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * removeJob() must release the index entry, otherwise the job could never
+     * <p>removeJob() must release the index entry, otherwise the job could never
      * be queued again and would silently stop running for the rest of the
      * router's life.
      *
@@ -194,7 +194,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * addJobToTop() moves a queued job between queues. Both the dequeue and the
+     * <p>addJobToTop() moves a queued job between queues. Both the dequeue and the
      * enqueue have to adjust the index, or the job ends up in the index and in
      * the high-priority queue while never having been released - which would
      * block every later add of that instance.
@@ -214,7 +214,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * addJobToTop() of an instance that is not queued must claim the index,
+     * <p>addJobToTop() of an instance that is not queued must claim the index,
      * and must still do so when the instance is already sitting in the
      * future-scheduled skip list.
      *
@@ -235,6 +235,7 @@ public class JobQueueIndexTest {
     }
 
     /**
+     * <p>
      * Dispatch releases the index entry, not job completion. {@link net.i2p.router.JobImpl#requeue}
      * is called from runJob() - i.e. while the job is still running - and if
      * the entry survived until updateStats() the requeue would be swallowed and
@@ -260,7 +261,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * A job still sitting in the future-scheduled skip list is deduplicated by
+     * <p>A job still sitting in the future-scheduled skip list is deduplicated by
      * removing and re-adding it, not by the ready-queue index. The re-add must
      * not leave a stale entry behind for a job that is only scheduled.
      *
@@ -281,7 +282,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * The index must survive a concurrent storm of adds and promotions without
+     * <p>The index must survive a concurrent storm of adds and promotions without
      * drifting from the queues. Distinct instances per thread make this an
      * exact count check. Duplicates admitted inside the check-then-add window
      * are tolerated by design, so only membership is asserted.
@@ -348,7 +349,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * getTestJobCount() is maintained by the same helpers as the index, so the
+     * <p>getTestJobCount() is maintained by the same helpers as the index, so the
      * pumper samples it for nothing. A real TestJob cannot be built in a unit
      * test, since it claims a tunnel instance slot, so this pins the other half
      * of the contract: the tally must stay at zero for ordinary jobs across
@@ -373,7 +374,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * The TestJob tally is per instance, not per queue operation: one instance
+     * <p>The TestJob tally is per instance, not per queue operation: one instance
      * reaching a queue helper twice counts once, and a removal that runs twice
      * cannot go negative.
      * <p>
@@ -407,7 +408,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * Through the public path: re-adding a queued TestJob instance re-arms it
+     * <p>Through the public path: re-adding a queued TestJob instance re-arms it
      * in place rather than queueing a second copy, so the count stays at one.
      *
      * @throws Exception not expected; the body only drives the queue and asserts
@@ -433,7 +434,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * The parked tally reads the start time the timed set holds right now, so a
+     * <p>The parked tally reads the start time the timed set holds right now, so a
      * job re-armed into the past stops counting even though its entry never left
      * {@code _timedJobs}. That is the same in-place {@code setStartAfter()}
      * mutation that made the queued counter drift, and it is why this tally
@@ -456,7 +457,7 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * Shutdown must clear the index and the counter, otherwise a queue that is
+     * <p>Shutdown must clear the index and the counter, otherwise a queue that is
      * restarted (or a router that restarts the queue) would reject every job.
      *
      * @throws Exception on reflection failure reading the private index or queue fields
@@ -473,13 +474,13 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * Minimal job whose only job is to have a distinguishable name.
+     * <p>Minimal job whose only job is to have a distinguishable name.
      */
     private static class NamedJob extends JobImpl {
         private final String _name;
 
         /**
-         * A job with a fixed name.
+         * <p>A job with a fixed name.
          *
          * @param ctx the router context
          * @param name the job name reported by getName()

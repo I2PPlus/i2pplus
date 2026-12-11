@@ -10,7 +10,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * Contract tests for the per-direction test outcome stats:
+ * <p>Contract tests for the per-direction test outcome stats:
  * {@link TestJob#directionStat(boolean, boolean)},
  * {@link TestJob#registerDirectionStats(StatManager, long[])} and
  * {@link TestJob#recordDirectionStat(StatManager, boolean, boolean)}.
@@ -49,7 +49,7 @@ public class TestJobDirectionStatTest {
     }
 
     /**
-     * All four combinations must be distinct, otherwise an inbound result would
+     * <p>All four combinations must be distinct, otherwise an inbound result would
      * be indistinguishable from an outbound one — the exact confusion these
      * stats were added to remove.
      */
@@ -65,7 +65,7 @@ public class TestJobDirectionStatTest {
     }
 
     /**
-     * Flipping either axis must change the name, so no combination can collide
+     * <p>Flipping either axis must change the name, so no combination can collide
      * with its neighbour.
      */
     @Test
@@ -77,7 +77,7 @@ public class TestJobDirectionStatTest {
     }
 
     /**
-     * {@link net.i2p.stat.StatManager#addRateData} drops names it has never seen, so the emitted
+     * <p>{@link net.i2p.stat.StatManager#addRateData} drops names it has never seen, so the emitted
      * names must be exactly the declared ones.
      */
     @Test
@@ -94,7 +94,7 @@ public class TestJobDirectionStatTest {
     }
 
     /**
-     * Declaration is expected to happen once at startup, but a second call
+     * <p>Declaration is expected to happen once at startup, but a second call
      * (e.g. after a context restart) must not fail or duplicate.
      */
     @Test
@@ -107,7 +107,7 @@ public class TestJobDirectionStatTest {
     }
 
     /**
-     * Nothing else in the Tunnels group may squat on these names.
+     * <p>Nothing else in the Tunnels group may squat on these names.
      */
     @Test
     public void namesDoNotCollideWithPreexistingTestStats() {
@@ -129,7 +129,7 @@ public class TestJobDirectionStatTest {
     }
 
     /**
-     * Every one of these stats is declared "(count)", so the emitter must write
+     * <p>Every one of these stats is declared "(count)", so the emitter must write
      * a unit event. Writing the round-trip time instead would make Average a
      * sum of milliseconds — the console then reports thousands where the event
      * count is in the hundreds, and the pass/fail rate becomes unreadable.

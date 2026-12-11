@@ -8,7 +8,7 @@ import java.util.Deque;
 import org.junit.Test;
 
 /**
- * Tests the per-tracker-host request throttle: {@link
+ * <p>Tests the per-tracker-host request throttle: {@link
  * TrackerClient#hasThrottleCapacity(Deque, long)} and {@link
  * TrackerClient#throttleGiveUpAt(long)}.
  *
@@ -23,11 +23,11 @@ import org.junit.Test;
  */
 public class TrackerThrottleTest {
 
-    /** Runs the cases; every rule under test is a static function. */
+    /** <p>Runs the cases; every rule under test is a static function. */
     public TrackerThrottleTest() {}
 
     /**
-     * A host's queue holding {@code count} requests all made at {@code at}.
+     * <p>A host's queue holding {@code count} requests all made at {@code at}.
      *
      * @param at the request time, in millis
      * @param count how many requests to record
@@ -42,7 +42,7 @@ public class TrackerThrottleTest {
     }
 
     /**
-     * A host is good for exactly the cap's worth of requests in a window, and
+     * <p>A host is good for exactly the cap's worth of requests in a window, and
      * the request after that has to wait.
      */
     @Test
@@ -57,7 +57,7 @@ public class TrackerThrottleTest {
     }
 
     /**
-     * A request exactly one window old has aged out and is dropped from the
+     * <p>A request exactly one window old has aged out and is dropped from the
      * queue, so the boundary is inclusive and the queue does not keep growing.
      */
     @Test
@@ -69,7 +69,7 @@ public class TrackerThrottleTest {
     }
 
     /**
-     * One millisecond inside the window is still inside it: the cap still
+     * <p>One millisecond inside the window is still inside it: the cap still
      * bites, and nothing is discarded early.
      */
     @Test
@@ -81,7 +81,7 @@ public class TrackerThrottleTest {
     }
 
     /**
-     * Only the aged requests are dropped - the ones still inside the window
+     * <p>Only the aged requests are dropped - the ones still inside the window
      * keep occupying the host, so a partially-aged queue is still throttled.
      */
     @Test
@@ -102,7 +102,7 @@ public class TrackerThrottleTest {
     }
 
     /**
-     * An empty host always has capacity - the queue is created before the
+     * <p>An empty host always has capacity - the queue is created before the
      * first request, so the very first announce must not be throttled.
      */
     @Test
@@ -111,7 +111,7 @@ public class TrackerThrottleTest {
     }
 
     /**
-     * The wait for a slot is a bounded fraction of the window, not the window
+     * <p>The wait for a slot is a bounded fraction of the window, not the window
      * itself. This is the whole point of skipping instead of sleeping: a pool
      * worker can be parked for the wait, and the pool is shared by every
      * torrent, so waiting out the window would stall unrelated torrents too.
@@ -126,7 +126,7 @@ public class TrackerThrottleTest {
     }
 
     /**
-     * The give-up instant is the start plus the wait budget, in millis - the
+     * <p>The give-up instant is the start plus the wait budget, in millis - the
      * same unit the request times use.
      */
     @Test

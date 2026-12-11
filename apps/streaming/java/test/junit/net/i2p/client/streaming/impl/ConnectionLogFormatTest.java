@@ -7,32 +7,32 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The entries a blocking connect writes as it goes. The old ones led with the
+ * <p>The entries a blocking connect writes as it goes. The old ones led with the
  * method name waitForConnect() and interpolated the whole Destination, several
  * hundred characters of base64, onto one line.
  */
 public class ConnectionLogFormatTest {
 
-    /** Runs the cases; it holds no state of its own. */
+    /** <p>Runs the cases; it holds no state of its own. */
     public ConnectionLogFormatTest() {
         super();
     }
 
-    /** The wait entry states the budget, in prose, with a truncated peer. */
+    /** <p>The wait entry states the budget, in prose, with a truncated peer. */
     @Test
     public void waitEntryStatesTheBudgetInProse() {
         assertEquals("Waiting for the connection to open [abcdefgh] -> Timeout: 10s",
                      Connection.connectWaitLine("[abcdefgh]", 10000L));
     }
 
-    /** A 0 budget means the wait is unbounded, and the line has to say so. */
+    /** <p>A 0 budget means the wait is unbounded, and the line has to say so. */
     @Test
     public void waitEntryNamesAnUnboundedWait() {
         assertEquals("Waiting for the connection to open [abcdefgh] -> No timeout",
                      Connection.connectWaitLine("[abcdefgh]", 0L));
     }
 
-    /** How the wait ended is the part worth reading, so it goes after "-&gt; ". */
+    /** <p>How the wait ended is the part worth reading, so it goes after "-&gt; ". */
     @Test
     public void doneEntrySeparatesConnectedFromGaveUp() {
         assertEquals("Connection opened while waiting [abcdefgh] -> Took: 1234ms",
@@ -42,7 +42,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The give-up entry carries the SYN send count - the number that says
+     * <p>The give-up entry carries the SYN send count - the number that says
      * whether the connect ran out of sends or out of wall-clock budget.
      */
     @Test
@@ -53,7 +53,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * A connection the peer opened never sends a SYN, so its give-up cannot
+     * <p>A connection the peer opened never sends a SYN, so its give-up cannot
      * report one as unanswered: the sequence-0 packet is the SYN-ACK, and
      * "SYN not acknowledged" reads as a failed outbound connect on what is a
      * server connection.
@@ -66,7 +66,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The rotation entry's number is the budget left, because that is what says
+     * <p>The rotation entry's number is the budget left, because that is what says
      * whether a fresh tunnel could be used at all - a spare is instant, a build
      * is not.
      */
@@ -78,7 +78,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * On a connection the peer opened, the packet the fresh outbound tunnel
+     * <p>On a connection the peer opened, the packet the fresh outbound tunnel
      * exists to carry is our SYN-ACK, and saying "SYN" here describes the other
      * direction of connection.
      */
@@ -90,7 +90,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The manager's result line names the outcome, then the reason, then how
+     * <p>The manager's result line names the outcome, then the reason, then how
      * long the attempt ran - never the method that wrote it.
      */
     @Test
@@ -104,7 +104,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The inactivity entry names the configured action instead of printing the
+     * <p>The inactivity entry names the configured action instead of printing the
      * bare option number, so the reader sees what the router is about to do.
      */
     @Test
@@ -121,7 +121,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * A stalled established stream says what it measured and what it does about
+     * <p>A stalled established stream says what it measured and what it does about
      * it: the run length and firing count say whether one packet was lost or the
      * tunnel is carrying nothing, and the fresh tunnel is the answer to the
      * second case.
@@ -134,7 +134,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The rotation rows are throttled tallies, so the repeat count rides the row
+     * <p>The rotation rows are throttled tallies, so the repeat count rides the row
      * as well - with a real connection label and a "(1/1000 shown)" tail, every
      * emitted line still has to stay inside the guide's width.
      */
@@ -150,7 +150,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The run length comes from the unit formatter, not from dividing by 1000:
+     * <p>The run length comes from the unit formatter, not from dividing by 1000:
      * a stall of minutes has to read as minutes, where the arithmetic form
      * printed 185s.
      */
@@ -162,7 +162,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The per-stream stall entry, the one line the throttle collapses. It is
+     * <p>The per-stream stall entry, the one line the throttle collapses. It is
      * 350 lines during one pool collapse because every parallel stream to one
      * peer reports its own edge, so the entry itself has to stay exactly as
      * informative as it was - the collapse is in the count, not the text.
@@ -175,7 +175,7 @@ public class ConnectionLogFormatTest {
     }
 
     /**
-     * The throttle key is one per remote destination, and it must not vary per
+     * <p>The throttle key is one per remote destination, and it must not vary per
      * occurrence - a key that moved would let every stream through and collapse
      * nothing.
      */

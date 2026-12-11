@@ -24,7 +24,7 @@ import net.i2p.I2PAppContext;
 class SchedulerDead extends SchedulerImpl {
 
     /**
-     * Sets up the scheduler for connections that are finished and awaiting cleanup.
+     * <p>Sets up the scheduler for connections that are finished and awaiting cleanup.
      *
      * @param ctx the application context passed to the superclass
      */
@@ -33,7 +33,7 @@ class SchedulerDead extends SchedulerImpl {
     }
 
     /**
-     * Accept connections where the final timeout has passed or a RESET
+     * <p>Accept connections where the final timeout has passed or a RESET
      * was received.
      *
      * @param con the connection to check
@@ -52,7 +52,7 @@ class SchedulerDead extends SchedulerImpl {
     }
 
     /**
-     * Handle an event on a dead connection. Completes the disconnect.
+     * <p>Handle an event on a dead connection. Completes the disconnect.
      *
      * @param con the connection that had an event
      */

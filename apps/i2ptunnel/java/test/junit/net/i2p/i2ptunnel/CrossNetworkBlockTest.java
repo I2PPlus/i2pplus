@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the cross-network (I2P &lt;-&gt; clearnet) sub-resource block, which
+ * <p>Unit tests for the cross-network (I2P &lt;-&gt; clearnet) sub-resource block, which
  * defends against a page on one network reporting the visit to the other by embedding
  * an image, icon, favicon, script, stylesheet or font hosted there.
  *
@@ -19,19 +19,19 @@ import static org.junit.Assert.*;
 public class CrossNetworkBlockTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public CrossNetworkBlockTest() {}
 
-    /** The request is routed to an outproxy. */
+    /** <p>The request is routed to an outproxy. */
     private static final boolean CLEARNET = true;
-    /** The request is routed to an I2P destination. */
+    /** <p>The request is routed to an I2P destination. */
     private static final boolean I2P = false;
 
     // ---------- the core leak: an I2P page pulling a clearnet sub-resource ----------
 
     /**
-     * A favicon on an eepsite pointing at a clearnet host is refused: the fetch would
+     * <p>A favicon on an eepsite pointing at a clearnet host is refused: the fetch would
      * hand that host a visit log entry for the eepsite.
      */
     @Test
@@ -42,7 +42,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * An inline image is refused by the same rule that refuses the favicon.
+     * <p>An inline image is refused by the same rule that refuses the favicon.
      */
     @Test
     public void testI2PPageLoadingClearnetImageIsBlocked() {
@@ -51,7 +51,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A script tag is refused - it is fetched automatically, with no user action and
+     * <p>A script tag is refused - it is fetched automatically, with no user action and
      * with cookies attached.
      */
     @Test
@@ -61,7 +61,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A web font is refused too, the fourth way a page can report a visit without
+     * <p>A web font is refused too, the fourth way a page can report a visit without
      * asking.
      */
     @Test
@@ -71,7 +71,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A numeric <code>.b32.i2p</code> referer is read as I2P, the same as a vanity
+     * <p>A numeric <code>.b32.i2p</code> referer is read as I2P, the same as a vanity
      * name, so the block does not depend on the destination being named.
      */
     @Test
@@ -84,7 +84,7 @@ public class CrossNetworkBlockTest {
     // ---------- the reverse direction: a clearnet page probing an I2P resource ----------
 
     /**
-     * A clearnet page embedding an <code>.i2p</code> resource is refused as well: that
+     * <p>A clearnet page embedding an <code>.i2p</code> resource is refused as well: that
      * fetch is how an I2P host tests whether the visitor browses I2P at all.
      */
     @Test
@@ -96,7 +96,7 @@ public class CrossNetworkBlockTest {
     // ---------- a navigation the user asked for is always allowed ----------
 
     /**
-     * Following a clearnet link off an eepsite is user intent and is never refused.
+     * <p>Following a clearnet link off an eepsite is user intent and is never refused.
      */
     @Test
     public void testTopLevelNavigationToClearnetFromI2PAllowed() {
@@ -105,7 +105,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * The mode says navigation, so it is navigation even when the destination field
+     * <p>The mode says navigation, so it is navigation even when the destination field
      * looks resource-like - the mode is the more specific of the two.
      */
     @Test
@@ -115,7 +115,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * An iframe the user opened is a nested navigation, allowed like a top-level one.
+     * <p>An iframe the user opened is a nested navigation, allowed like a top-level one.
      */
     @Test
     public void testNestedNavigateAllowed() {
@@ -124,7 +124,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A browser that sends only Sec-Fetch-Dest still gets its document load allowed.
+     * <p>A browser that sends only Sec-Fetch-Dest still gets its document load allowed.
      */
     @Test
     public void testDocumentDestWithoutModeAllowed() {
@@ -135,7 +135,7 @@ public class CrossNetworkBlockTest {
     // ---------- same-network loads are always allowed ----------
 
     /**
-     * A site's own favicon, same network, is the common case and must stay working.
+     * <p>A site's own favicon, same network, is the common case and must stay working.
      */
     @Test
     public void testI2PPageLoadingI2PFaviconAllowed() {
@@ -144,7 +144,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A different eepsite's asset stays inside I2P, so nothing reaches the clearnet
+     * <p>A different eepsite's asset stays inside I2P, so nothing reaches the clearnet
      * even though the two sites can see each other.
      */
     @Test
@@ -154,7 +154,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * Ordinary outproxy browsing of a clearnet site with a clearnet CDN is unaffected.
+     * <p>Ordinary outproxy browsing of a clearnet site with a clearnet CDN is unaffected.
      */
     @Test
     public void testClearnetPageLoadingClearnetResourceAllowed() {
@@ -165,7 +165,7 @@ public class CrossNetworkBlockTest {
     // ---------- requests that do not reveal a cross-network origin are allowed ----------
 
     /**
-     * With no Referer there is no origin to compare against, so the request is
+     * <p>With no Referer there is no origin to compare against, so the request is
      * allowed - a typed address and a bookmark arrive this way.
      */
     @Test
@@ -175,7 +175,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * The proxy's own error pages set <code>Referrer-Policy: no-referrer</code>, so
+     * <p>The proxy's own error pages set <code>Referrer-Policy: no-referrer</code>, so
      * their stylesheet and favicon arrive with no Referer and must not be refused -
      * that is what would leave the block's own 403 page unstyled.
      */
@@ -186,7 +186,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A Referer with no host is the same page again, which cannot cross a network.
+     * <p>A Referer with no host is the same page again, which cannot cross a network.
      */
     @Test
     public void testRelativeRefererAllowed() {
@@ -195,7 +195,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A Referer the parser cannot read is allowed: the block refuses only what it can
+     * <p>A Referer the parser cannot read is allowed: the block refuses only what it can
      * prove, so a malformed header never breaks a load.
      */
     @Test
@@ -207,7 +207,7 @@ public class CrossNetworkBlockTest {
     // ---------- Referer-only fallback (browsers that send no Fetch Metadata) ----------
 
     /**
-     * The defect: a browser that sends no Fetch Metadata - Safari before 16, or any
+     * <p>The defect: a browser that sends no Fetch Metadata - Safari before 16, or any
      * client or extension that strips the headers - had a link click treated as a
      * sub-resource load, so the user got a 403 with no way past it. With nothing to
      * tell the two apart, the request is allowed.
@@ -220,7 +220,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * A client that sends no Accept header either is unknown, and unknown is allowed:
+     * <p>A client that sends no Accept header either is unknown, and unknown is allowed:
      * a false 403 costs the user a site, a missed block costs nothing.
      */
     @Test
@@ -230,7 +230,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * What is provably a sub-resource is still blocked without Fetch Metadata, so the
+     * <p>What is provably a sub-resource is still blocked without Fetch Metadata, so the
      * protection is not lost on the older browsers - an image load says so in its own
      * Accept header.
      */
@@ -245,7 +245,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * And the same browser keeps its same-network loads.
+     * <p>And the same browser keeps its same-network loads.
      */
     @Test
     public void testSameNetworkAllowedWithoutSecFetch() {
@@ -254,7 +254,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * Fetch Metadata outranks the Accept header: a request the browser calls a
+     * <p>Fetch Metadata outranks the Accept header: a request the browser calls a
      * sub-resource is refused even when its Accept names HTML, and a navigation is
      * allowed even when its Accept looks like an image load.
      */
@@ -269,7 +269,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * The Accept test itself: HTML in any form is a page, everything else is something
+     * <p>The Accept test itself: HTML in any form is a page, everything else is something
      * the page loaded by itself, and an empty header is treated as a page.
      */
     @Test
@@ -288,7 +288,7 @@ public class CrossNetworkBlockTest {
     // ---------- the network named in the log line ----------
 
     /**
-     * The log names the network a Referer belongs to, never the Referer itself, whose
+     * <p>The log names the network a Referer belongs to, never the Referer itself, whose
      * path and query would keep the user's browsing in the router log.
      *
      * @throws Exception if the private helper cannot be reached
@@ -304,7 +304,7 @@ public class CrossNetworkBlockTest {
     }
 
     /**
-     * The network name the block logs for a Referer. The helper is private, so it is
+     * <p>The network name the block logs for a Referer. The helper is private, so it is
      * reached by reflection rather than widened to package scope on a request-path
      * method.
      *

@@ -10,7 +10,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests the autotune.config property keys a param precomputes at construction.
+ * <p>Tests the autotune.config property keys a param precomputes at construction.
  *
  * <p>{@code BaseParam.refreshRanges()} and {@code refreshDefault()} run on every
  * tuning cycle — including the 5s fast cycle for transport worker params — so
@@ -29,21 +29,21 @@ import org.junit.Test;
 public class TunerAutotuneKeyTest {
 
     /**
-     * Runs the key checks against a shared context and a fresh autotune config
+     * <p>Runs the key checks against a shared context and a fresh autotune config
      * per test; the test object itself holds no state.
      */
     public TunerAutotuneKeyTest() {
     }
 
-    /** Context shared by the cases; it only supplies a router directory. */
+    /** <p>Context shared by the cases; it only supplies a router directory. */
     private static RouterContext _ctx;
 
-    /** Unique per test case, so a stale autotune.config cannot leak in. */
+    /** <p>Unique per test case, so a stale autotune.config cannot leak in. */
     private String _param;
-    /** The config the param under test reads and writes its keys through. */
+    /** <p>The config the param under test reads and writes its keys through. */
     private Tuner.AutotuneConfig _autotune;
 
-    /** Minimal param: the keys are what is under test, not the tuning logic. */
+    /** <p>Minimal param: the keys are what is under test, not the tuning logic. */
     private static class ProbeParam extends Tuner.BaseParam {
         /**
          * @param name the param name, also the prefix of every key it reads
@@ -54,22 +54,22 @@ public class TunerAutotuneKeyTest {
             super(name, "Test key probe", "test", 1, 100, 5, name + ".stat", ctx, autotune, 50);
         }
 
-        /** Nothing to drive - the value is only ever read back from the keys. */
+        /** <p>Nothing to drive - the value is only ever read back from the keys. */
         @Override
         protected void applyValue(int value) { }
-        /** Fixed, so a persisted value can be recognised as unchanged. */
+        /** <p>Fixed, so a persisted value can be recognised as unchanged. */
         @Override
         protected int getRuntimeValue() { return 50; }
-        /** No stat - the tuning cycle is not what is under test. */
+        /** <p>No stat - the tuning cycle is not what is under test. */
         @Override
         protected double getObservedStat(RouterContext ctx) { return 0; }
-        /** Fixed target, never applied. */
+        /** <p>Fixed target, never applied. */
         @Override
         protected int computeTarget(double observed) { return 50; }
     }
 
     /**
-     * One context for the whole class, and a skip rather than a failure when the
+     * <p>One context for the whole class, and a skip rather than a failure when the
      * test environment cannot build one.
      */
     @BeforeClass
@@ -79,7 +79,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * A param name no earlier case used, and a config reloaded from the file so
+     * <p>A param name no earlier case used, and a config reloaded from the file so
      * a key written by one case cannot be mistaken for this case's own.
      */
     @Before
@@ -89,7 +89,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * The autotune file must resolve under the context's router directory.
+     * <p>The autotune file must resolve under the context's router directory.
      * A context that answers {@code getRouterDir()} with null - a mock left
      * half-stubbed, say - turns {@code new File(null, name)} into a relative
      * path, and the file is then created in the current working directory,
@@ -107,7 +107,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * A stored min, max and step are what the param tunes inside - the keys have
+     * <p>A stored min, max and step are what the param tunes inside - the keys have
      * to be the ones the param reads, not the ones the old inline concatenation
      * produced.
      */
@@ -124,7 +124,7 @@ public class TunerAutotuneKeyTest {
         assertEquals(7, param.getStep());
     }
 
-    /** With no keys stored at all, the constructor's range is the range. */
+    /** <p>With no keys stored at all, the constructor's range is the range. */
     @Test
     public void refreshRangesFallsBackToConstructorDefaults() {
         ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
@@ -136,7 +136,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * A persisted value outside the current range is clamped and the clamp is
+     * <p>A persisted value outside the current range is clamped and the clamp is
      * written back, so the next cycle and the console both read the clamped one.
      */
     @Test
@@ -156,7 +156,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * The factory default is persisted under its own key at construction, so a
+     * <p>The factory default is persisted under its own key at construction, so a
      * param converges on it instead of rewriting it every time it is built.
      */
     @Test
@@ -171,7 +171,7 @@ public class TunerAutotuneKeyTest {
         assertEquals(50, param.getDefaultValue());
     }
 
-    /** Only the key is precomputed, never the value behind it. */
+    /** <p>Only the key is precomputed, never the value behind it. */
     @Test
     public void rangesAreReReadOnEveryRefreshNotCached() {
         _autotune.setProperty(_param + ".min", "5");
@@ -188,7 +188,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * A stored range with no stamp beside it is kept as it is: an upgrade must
+     * <p>A stored range with no stamp beside it is kept as it is: an upgrade must
      * not destroy a range an operator narrowed by hand. The param is stamped with
      * what the code asks for, so the next code change is seen.
      */
@@ -207,7 +207,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * An operator's narrowing survives every cycle that does not change the code
+     * <p>An operator's narrowing survives every cycle that does not change the code
      * range: the stamp still matches, so the stored range stays authoritative.
      */
     @Test
@@ -223,7 +223,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * The defect this exists for: a range change in code is otherwise invisible,
+     * <p>The defect this exists for: a range change in code is otherwise invisible,
      * because refreshRanges() clamps a stored range toward the code range but
      * never widens it. netdb.searchLimit went from 8-24 to 16-40 and routers
      * holding the old keys kept tuning inside 16-24, the stored ceiling binding
@@ -247,7 +247,7 @@ public class TunerAutotuneKeyTest {
     }
 
     /**
-     * The reset happens once: after it the stamp matches, so the next cycle has
+     * <p>The reset happens once: after it the stamp matches, so the next cycle has
      * nothing to rewrite and a param is not re-ranged every 15s.
      */
     @Test
@@ -264,7 +264,7 @@ public class TunerAutotuneKeyTest {
         assertEquals(30, param.getMin());
     }
 
-    /** The stamp is the code range, min to max to step. */
+    /** <p>The stamp is the code range, min to max to step. */
     @Test
     public void theStampRecordsTheCodeRange() {
         assertEquals("1-100-5", Tuner.BaseParam.rangeStamp(1, 100, 5));

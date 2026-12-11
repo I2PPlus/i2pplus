@@ -14,29 +14,29 @@ import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.server.handler.AbstractHandler;
 
 /**
- * Block certain Host headers to prevent DNS rebinding attacks.
+ * <p>Block certain Host headers to prevent DNS rebinding attacks.
  *
  * <p>Unlike in the console, this is an AbstractHandler, not a HandlerWrapper.
  *
  * @since 0.9.34 adapted from router console
  */
 public class HostCheckHandler extends AbstractHandler {
-    /** Supplies the configuration and the log. */
+    /** <p>Supplies the configuration and the log. */
     private final I2PAppContext _context;
-    /** Host names the service will answer for. */
+    /** <p>Host names the service will answer for. */
     private final Set<String> _listenHosts;
-    /** Property listing the hosts that may use the service. */
+    /** <p>Property listing the hosts that may use the service. */
     private static final String PROP_ALLOWED_HOSTS = "i2psnark.allowedHosts";
 
     /**
-     * Creates a new HostCheckHandler using the global I2P application context.
+     * <p>Creates a new HostCheckHandler using the global I2P application context.
      */
     public HostCheckHandler() {
         this(I2PAppContext.getGlobalContext());
     }
 
     /**
-     * Creates a new HostCheckHandler with the specified application context.
+     * <p>Creates a new HostCheckHandler with the specified application context.
      *
      * @param ctx the I2P application context
      */
@@ -57,7 +57,7 @@ public class HostCheckHandler extends AbstractHandler {
     }
 
     /**
-     * Unused, we can't get here from {@link RunStandalone}.
+     * <p>Unused, we can't get here from {@link RunStandalone}.
      *
      * @param hosts contains hostnames or IPs. But we allow all IPs anyway.
      */
@@ -66,7 +66,7 @@ public class HostCheckHandler extends AbstractHandler {
         _listenHosts.addAll(hosts);
     }
 
-    /** Block by Host header, redirect HTTP to HTTPS, pass everything else to the delegate. */
+    /** <p>Block by Host header, redirect HTTP to HTTPS, pass everything else to the delegate. */
     public void handle(
             String pathInContext,
             Request baseRequest,
@@ -97,7 +97,7 @@ public class HostCheckHandler extends AbstractHandler {
     }
 
     /**
-     * Should we allow a request with this Host header?
+     * <p>Should we allow a request with this Host header?
      *
      * <p>ref: https://en.wikipedia.org/wiki/DNS_rebinding
      *
@@ -120,7 +120,7 @@ public class HostCheckHandler extends AbstractHandler {
     }
 
     /**
-     * Strip [] and port from a host header.
+     * <p>Strip [] and port from a host header.
      *
      * @param host the HTTP Host header non-null
      * @return the host with IPv6 brackets and any port removed

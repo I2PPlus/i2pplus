@@ -25,7 +25,7 @@ import net.i2p.router.TunnelManagerFacade;
 import net.i2p.util.Clock;
 
 /**
- * Tests the snapshot behind TunnelPeerSelector.getPeersInAllPools(). The walk
+ * <p>Tests the snapshot behind TunnelPeerSelector.getPeersInAllPools(). The walk
  * it caches visits every pool, every tunnel and every hop of this router, and
  * every pool running a build pass asks the same question, so the answer is
  * reused inside a window rather than rebuilt per selection attempt.
@@ -41,7 +41,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     private static final long T0 = 5_000_000L;
 
     /**
-     * JUnit creates one instance per test method; the stub context and pools
+     * <p>JUnit creates one instance per test method; the stub context and pools
      * are rebuilt in the setup for each test, so this instance carries no
      * state between them.
      */
@@ -60,7 +60,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * Stub the context, its clock, and a single pool holding whatever tunnel
+     * <p>Stub the context, its clock, and a single pool holding whatever tunnel
      * the test publishes.
      */
     @Before
@@ -81,7 +81,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * Publish one tunnel whose hops are {@code peers}.
+     * <p>Publish one tunnel whose hops are {@code peers}.
      *
      * @param peers the hop peers, in order
      */
@@ -95,7 +95,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * Two asks from the same context inside the window walk the pools once -
+     * <p>Two asks from the same context inside the window walk the pools once -
      * that single walk is the whole point of the snapshot.
      */
     @Test
@@ -108,7 +108,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * Once the window has passed the pools are walked again, so the peers of a
+     * <p>Once the window has passed the pools are walked again, so the peers of a
      * tunnel built since the last answer do start being excluded.
      */
     @Test
@@ -122,7 +122,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * Callers get their own set. The first ask warms the snapshot, the second
+     * <p>Callers get their own set. The first ask warms the snapshot, the second
      * is served from it and clears what it was handed, and the third must
      * still see both peers - and none of them may be the same object.
      */
@@ -142,7 +142,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * A second router context - or a second test mock - is never served the
+     * <p>A second router context - or a second test mock - is never served the
      * first one's tunnels: the context is part of the key, and each context
      * filters out its own router hash.
      */
@@ -166,7 +166,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * The snapshot bundle itself: fresh by time only for the context it was
+     * <p>The snapshot bundle itself: fresh by time only for the context it was
      * built from, and stale from its expiry onward.
      */
     @Test
@@ -180,7 +180,7 @@ public class TunnelPeerSelectorAllPoolsCacheTest {
     }
 
     /**
-     * The window must cover a build pass, which is the duplication removed,
+     * <p>The window must cover a build pass, which is the duplication removed,
      * and stay short enough that a peer a freshly built tunnel just joined is
      * excluded on the next pass.
      */

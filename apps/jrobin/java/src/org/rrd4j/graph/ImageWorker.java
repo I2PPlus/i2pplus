@@ -13,47 +13,47 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * Abstract base class for image workers in RRD graphs. Provides drawing operations for creating
+ * <p>Abstract base class for image workers in RRD graphs. Provides drawing operations for creating
  * graph images with various output formats. Tracks last paint/stroke/font to avoid redundant
  * state changes that produce duplicate inline styles in SVG output.
  */
 public abstract class ImageWorker {
 
     /**
-     * Create a worker with no graphics context attached; a subclass calls
+     * <p>Create a worker with no graphics context attached; a subclass calls
      * {@link #setG2d} with the context it draws into before use.
      */
     public ImageWorker() {}
 
     /**
-     * Placeholder text used to measure text extents before the
+     * <p>Placeholder text used to measure text extents before the
      * real text is known
      */
     private static final String DUMMY_TEXT = "Dummy";
-    /** Largest image the buffer holds, in bytes */
+    /** <p>Largest image the buffer holds, in bytes */
     private static final int IMG_BUFFER_CAPACITY = 40 * 1024; // bytes
 
-    /** Default pixels of width given to a transition narrower than one pixel. */
+    /** <p>Default pixels of width given to a transition narrower than one pixel. */
     static final int DEFAULT_TRANSITION_WIDTH = 3;
 
-    /** Graphics context for drawing operations */
+    /** <p>Graphics context for drawing operations */
     private Graphics2D g2d;
-    /** Last paint set on the graphics context (for deduplication) */
+    /** <p>Last paint set on the graphics context (for deduplication) */
     private Paint lastPaint;
-    /** Last stroke set on the graphics context (for deduplication) */
+    /** <p>Last stroke set on the graphics context (for deduplication) */
     private Stroke lastStroke;
-    /** Last font set on the graphics context (for deduplication) */
+    /** <p>Last font set on the graphics context (for deduplication) */
     private Font lastFont;
-    /** Whether plot lines and areas are drawn as bezier curves instead of steps */
+    /** <p>Whether plot lines and areas are drawn as bezier curves instead of steps */
     private boolean smoothing;
     /**
-     * Most width, in pixels, given to a transition that would otherwise be a vertical line.
+     * <p>Most width, in pixels, given to a transition that would otherwise be a vertical line.
      * See {@link MonotoneSpline#widenTransitions}.
      */
     private int transitionWidth = DEFAULT_TRANSITION_WIDTH;
 
     /**
-     * Sets the graphics context for drawing operations. Disposes of previous context if exists.
+     * <p>Sets the graphics context for drawing operations. Disposes of previous context if exists.
      *
      * @param g2d new graphics context
      */
@@ -66,7 +66,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Resets cached state tracking. Called when the graphics context changes or when an SVG
+     * <p>Resets cached state tracking. Called when the graphics context changes or when an SVG
      * group boundary is opened/closed that may affect inherited state.
      */
     protected void resetState() {
@@ -76,7 +76,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Resize the image to the given dimensions.
+     * <p>Resize the image to the given dimensions.
      *
      * @param width the width of the rectangle, in image pixels
      * @param height the height of the rectangle, in image pixels
@@ -84,7 +84,7 @@ public abstract class ImageWorker {
     abstract void resize(int width, int height);
 
     /**
-     * Set the clipping region for drawing operations.
+     * <p>Set the clipping region for drawing operations.
      *
      * @param x the x coordinate of the region's left edge
      * @param y the y coordinate of the region's top edge
@@ -96,7 +96,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Apply a translation and rotation transform.
+     * <p>Apply a translation and rotation transform.
      *
      * @param x the x translation
      * @param y the y translation
@@ -107,20 +107,20 @@ public abstract class ImageWorker {
         g2d.rotate(angle);
     }
 
-    /** Reset the graphics state. */
+    /** <p>Reset the graphics state. */
     void reset() {
         reset(g2d);
     }
 
     /**
-     * Reset the graphics state using the given context.
+     * <p>Reset the graphics state using the given context.
      *
      * @param g2d the graphics context
      */
     protected abstract void reset(Graphics2D g2d);
 
     /**
-     * Fill a rectangle with the given paint.
+     * <p>Fill a rectangle with the given paint.
      *
      * @param x the x coordinate
      * @param y the y coordinate
@@ -134,7 +134,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Fill a polygon with a flat bottom.
+     * <p>Fill a polygon with a flat bottom.
      *
      * @param x the x coordinates
      * @param yBottom the bottom y coordinate
@@ -154,7 +154,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Builds the closed outline of an area whose lower boundary is the graph baseline.
+     * <p>Builds the closed outline of an area whose lower boundary is the graph baseline.
      *
      * <p>Extracted from {@link #fillPolygon(double[], double, double[], Paint)} so the outline can
      * be checked without a graphics context.
@@ -180,7 +180,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Fill a polygon with variable bottom points.
+     * <p>Fill a polygon with variable bottom points.
      *
      * @param x the x coordinates
      * @param yBottom the bottom y coordinates
@@ -201,7 +201,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Builds the closed outline of an area whose lower boundary is itself a plotted series, as
+     * <p>Builds the closed outline of an area whose lower boundary is itself a plotted series, as
      * used by stacked plots.
      *
      * <p>Extracted from {@link #fillPolygon(double[], double[], double[], Paint)} so the outline
@@ -226,7 +226,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Append the step-collapsed vertices of {@code y} over {@code [start, end)} into
+     * <p>Append the step-collapsed vertices of {@code y} over {@code [start, end)} into
      * {@code xDev}/{@code yDev}, continuing from index {@code c}.
      *
      * <p>A run of samples sharing a value is emitted as a single segment rather than as one
@@ -274,7 +274,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Leftmost column a run of samples may be drawn at, matching where the step renderer anchors
+     * <p>Leftmost column a run of samples may be drawn at, matching where the step renderer anchors
      * the same run.
      *
      * <p>The step renderer feeds {@link #reduceVertices} a doubled x array, in which every sample's
@@ -303,7 +303,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Draw a line with the given paint and stroke.
+     * <p>Draw a line with the given paint and stroke.
      *
      * @param x1 the starting x coordinate
      * @param y1 the starting y coordinate
@@ -325,7 +325,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Draw a polyline with the given paint and stroke.
+     * <p>Draw a polyline with the given paint and stroke.
      *
      * @param x the x coordinates
      * @param y the y coordinates, one per vertex
@@ -345,7 +345,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Selects whether plots are drawn as bezier curves or as steps.
+     * <p>Selects whether plots are drawn as bezier curves or as steps.
      *
      * <p>Off by default, which keeps the staircase rendering. When on, line plots and areas with
      * a flat lower boundary are drawn through {@link MonotoneSpline}, which smooths only the
@@ -359,7 +359,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Reports whether plots are drawn as bezier curves rather than as steps.
+     * <p>Reports whether plots are drawn as bezier curves rather than as steps.
      *
      * @return true if plots are drawn as bezier curves
      * @since 0.9.71
@@ -369,7 +369,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Sets how much width a sub-pixel transition may borrow from the flat runs beside it.
+     * <p>Sets how much width a sub-pixel transition may borrow from the flat runs beside it.
      *
      * @param pixels total width for one transition, at least 2
      * @since 0.9.71
@@ -379,7 +379,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Draw a polyline as a smoothed curve.
+     * <p>Draw a polyline as a smoothed curve.
      *
      * <p>Each gap-free run of samples becomes one path; a run of NaN samples is a gap in the data
      * and is never bridged.
@@ -405,7 +405,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Builds the smoothed curve through one gap-free run of samples: the run is reduced to
+     * <p>Builds the smoothed curve through one gap-free run of samples: the run is reduced to
      * step-collapsed vertices, anchored and widened, and then interpolated.
      *
      * <p>Extracted from {@link #drawPolylineSmooth} and {@link #fillPolygonSmooth}, which were
@@ -453,7 +453,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Fill an area with a flat lower boundary, drawn as a smoothed curve.
+     * <p>Fill an area with a flat lower boundary, drawn as a smoothed curve.
      *
      * <p>The outline is emitted as a single closed subpath: the smoothed upper boundary forward,
      * then down to the baseline and back along it. One subpath is required rather than two open
@@ -498,7 +498,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Widens integral coordinates for the spline, which works in double precision.
+     * <p>Widens integral coordinates for the spline, which works in double precision.
      *
      * @param iv source coordinates, one per spline point
      * @return the values widened to double
@@ -512,7 +512,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Draw a string at the given position with the specified font and paint.
+     * <p>Draw a string at the given position with the specified font and paint.
      *
      * @param text the text to draw
      * @param x the x coordinate
@@ -533,7 +533,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Get the ascent of the given font.
+     * <p>Get the ascent of the given font.
      *
      * @param font the font whose metrics are measured
      * @return the font ascent
@@ -544,7 +544,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Get the total height of the given font.
+     * <p>Get the total height of the given font.
      *
      * @param font the font whose metrics are measured
      * @return the font height (ascent + descent)
@@ -555,7 +555,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Get the width of the given text in the specified font.
+     * <p>Get the width of the given text in the specified font.
      *
      * @param text the string to measure
      * @param font the font to measure it in
@@ -568,7 +568,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Enable or disable anti-aliasing.
+     * <p>Enable or disable anti-aliasing.
      *
      * @param enable true to enable, false to disable
      */
@@ -579,7 +579,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Enable or disable text anti-aliasing.
+     * <p>Enable or disable text anti-aliasing.
      *
      * @param enable true to enable, false to disable
      */
@@ -592,7 +592,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Load and draw an image from the given source.
+     * <p>Load and draw an image from the given source.
      *
      * @param imageSource the image source
      * @param x the x coordinate
@@ -607,7 +607,7 @@ public abstract class ImageWorker {
         g2d.drawImage(wpImage, new AffineTransform(1f, 0f, 0f, 1f, x, y), null);
     }
 
-    /** Dispose of the graphics context. */
+    /** <p>Dispose of the graphics context. */
     void dispose() {
         if (g2d != null) {
             g2d.dispose();
@@ -615,7 +615,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Write the image to the given path.
+     * <p>Write the image to the given path.
      *
      * @param path the output path
      * @throws IOException if an I/O error occurs
@@ -627,7 +627,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Write the image to the given output stream.
+     * <p>Write the image to the given output stream.
      *
      * @param os the output stream
      * @throws IOException if an I/O error occurs
@@ -635,7 +635,7 @@ public abstract class ImageWorker {
     abstract void makeImage(OutputStream os) throws IOException;
 
     /**
-     * Save the image to the given file path.
+     * <p>Save the image to the given file path.
      *
      * @param path the file path
      * @throws IOException if an I/O error occurs
@@ -645,7 +645,7 @@ public abstract class ImageWorker {
     }
 
     /**
-     * Get the image as a byte array.
+     * <p>Get the image as a byte array.
      *
      * @return the image bytes
      * @throws IOException if an I/O error occurs

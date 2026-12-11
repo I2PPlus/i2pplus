@@ -29,60 +29,60 @@ import net.i2p.util.Translate;
 import net.i2p.util.UIMessages;
 
 /**
- * Helper for the logs page.
+ * <p>Helper for the logs page.
  * @since 0.9.33
  */
 public class LogsHelper extends HelperBase {
 
-    /** The log for the logs page's own controls. */
+    /** <p>The log for the logs page's own controls. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(LogsHelper.class);
 
     /**
-     * Constructor, used by the console when it builds this bean. The rewrite
+     * <p>Constructor, used by the console when it builds this bean. The rewrite
      * tables below are static, so a bare instance needs no initialization.
      */
     public LogsHelper() {}
 
-    /** Matches the log level of a console line. */
+    /** <p>Matches the log level of a console line. */
     private static final Pattern LOG_LEVEL_PATTERN = Pattern.compile("\\|\\s*(DEBUG|INFO|WARN|ERROR|CRIT)\\s");
-    /** Matches the doubled brackets around a status icon. */
+    /** <p>Matches the doubled brackets around a status icon. */
     private static final Pattern BRACKET_CLEANUP_PATTERN = Pattern.compile("\\[\\[(&#10004;|&#10008;)\\]\\]");
-    /** Matches a wrapped log line continuation. */
+    /** <p>Matches a wrapped log line continuation. */
     private static final Pattern NEWLINE_STAR_PATTERN = Pattern.compile("\n(\\t)?\\* ");
-    /** Splits a log entry into its lines. */
+    /** <p>Splits a log entry into its lines. */
     private static final Pattern NEWLINE_SPLIT = Pattern.compile("\n");
-    /** Splits a log entry on spaces. */
+    /** <p>Splits a log entry on spaces. */
     private static final Pattern SPACE_SPLIT = Pattern.compile(" ");
-    /** Matches an update manager log line. */
+    /** <p>Matches an update manager log line. */
     private static final Pattern LOG_HUTD = Pattern.compile("\\|.*\\[.*hutd.*\\].*?:");
-    /** Matches the date field of a log line. */
+    /** <p>Matches the date field of a log line. */
     private static final Pattern LOG_DATE = Pattern.compile("\\|.*\\[.*date.*\\].*?:");
-    /** Matches a connection log line. */
+    /** <p>Matches a connection log line. */
     private static final Pattern LOG_CONNECTION = Pattern.compile("\\|.*\\[.*-Connection].*?:");
-    /** Matches a restart log line. */
+    /** <p>Matches a restart log line. */
     private static final Pattern LOG_RESTART = Pattern.compile("\\|.*\\[.*Restart].*?:");
-    /** Matches a read error log line. */
+    /** <p>Matches a read error log line. */
     private static final Pattern LOG_READ = Pattern.compile("\\|.*\\[.*Read.*\\].*?:");
-    /** Matches a directory monitor log line. */
+    /** <p>Matches a directory monitor log line. */
     private static final Pattern LOG_DIRMON = Pattern.compile("\\|.*\\[.*DirMon.*\\].*?:");
-    /** Matches a job queue log line. */
+    /** <p>Matches a job queue log line. */
     private static final Pattern LOG_QUEUE = Pattern.compile("\\|.*\\[.*Queue.*\\].*?:");
-    /** Anchor-stripping runs on every rendered line, so its patterns are hoisted. */
+    /** <p>Anchor-stripping runs on every rendered line, so its patterns are hoisted. */
     private static final Pattern ANCHOR_ESCAPED = Pattern.compile("&lt;a[^&]*&gt;");
-    /** Matches an escaped closing anchor tag. */
+    /** <p>Matches an escaped closing anchor tag. */
     private static final Pattern ANCHOR_CLOSE_ESCAPED = Pattern.compile("&lt;/a&gt;");
-    /** Matches an opening anchor tag. */
+    /** <p>Matches an opening anchor tag. */
     private static final Pattern ANCHOR = Pattern.compile("<a[^>]*>");
-    /** Matches a closing anchor tag. */
+    /** <p>Matches a closing anchor tag. */
     private static final Pattern ANCHOR_CLOSE = Pattern.compile("</a>");
     /**
-     * Matches one line of a hex dump: the 8-hex-digit offset, the padded hex
+     * <p>Matches one line of a hex dump: the 8-hex-digit offset, the padded hex
      * columns, then the ASCII column between pipes.
      */
     private static final Pattern HEX_DUMP = Pattern.compile("(?m)^[0-9a-f]{8} +[0-9a-f ]+\\|.*\\|$");
 
 /**
- * Ordered literal rewrites applied to an escaped log message, up to the
+ * <p>Ordered literal rewrites applied to an escaped log message, up to the
  * double-bracket cleanup. Order is load-bearing and not mergeable: this table
  * turns "&amp;hellip;" into "...", which MSG_REWRITES_C turns into
  * "&hellip;", and it ticks "false" before a later rewrite can restore
@@ -118,7 +118,7 @@ public class LogsHelper extends HelperBase {
     };
 
 /**
- * The middle of the rewrite chain, run after the double-bracket cleanup and
+ * <p>The middle of the rewrite chain, run after the double-bracket cleanup and
  * before the newline-bullet rewrite. The un-ticking has to see the "&amp;#10004;"
  * and "&amp;#10008;" that the first table produces. The last entry converts the
  * inline {@code " * "} value separator that source log messages write for the
@@ -140,7 +140,7 @@ public class LogsHelper extends HelperBase {
     };
 
 /**
- * The tail of the rewrite chain, run after the bullet rewrite. "..." has to be
+ * <p>The tail of the rewrite chain, run after the bullet rewrite. "..." has to be
  * rewritten here, not in the first table, because it is what that table's
  * "&amp;hellip;" rewrite produces.
  *
@@ -158,7 +158,7 @@ public class LogsHelper extends HelperBase {
     };
 
     /**
-     * Ordered literal rewrites applied to a raw wrapper log buffer. Order is
+     * <p>Ordered literal rewrites applied to a raw wrapper log buffer. Order is
      * load-bearing: "INFO   | ERROR" is rewritten into "| ERROR  |" first, and
      * the later "| ERROR  |" → "| ERR  |" then has to see that result.
      *
@@ -187,22 +187,22 @@ public class LogsHelper extends HelperBase {
     };
 
     /**
-     * Sets the router context whose log manager this helper reads from.
+     * <p>Sets the router context whose log manager this helper reads from.
      *
      * @param context the context injected by the servlet container before any log call
      */
     public void setContext(RouterContext context) {this._context = context;}
-    /** Version of the JSTL library in use. */
+    /** <p>Version of the JSTL library in use. */
     private static final String _jstlVersion = jstlVersion();
-    /** Log lines shown on the wrapper log page. */
+    /** <p>Log lines shown on the wrapper log page. */
     private static final int MAX_WRAPPER_LINES = 320;
-    /** Config key of the last wrapper entry shown. */
+    /** <p>Config key of the last wrapper entry shown. */
     private static final String PROP_LAST_WRAPPER = "routerconsole.lastWrapperLogEntry";
-    /** Buffer accumulating a log message. */
+    /** <p>Buffer accumulating a log message. */
     private final StringBuilder _msgBuf = new StringBuilder(12*1024);
 
     /**
-     * Return the Jetty version the console is running under.
+     * <p>Return the Jetty version the console is running under.
      *
      * @return the Jetty version string, or "n/a" if it cannot be determined
      * @since 0.8.12
@@ -210,7 +210,7 @@ public class LogsHelper extends HelperBase {
     public String getJettyVersion() {return RouterConsoleRunner.jettyVersion();}
 
     /**
-     * Return the Tomcat release the Jasper jars on the classpath came from,
+     * <p>Return the Tomcat release the Jasper jars on the classpath came from,
      * for the "Jasper/Tomcat" entry beside the Jetty version.
      *
      * @return the Tomcat version string, never null
@@ -219,7 +219,7 @@ public class LogsHelper extends HelperBase {
     public String getJasperVersion() {return RouterConsoleRunner.TOMCAT_VERSION;}
 
     /**
-     * Return a table row for each signature type this router cannot use.
+     * <p>Return a table row for each signature type this router cannot use.
      *
      * @return the table rows listing each unavailable signature type, empty if
      *         every type is available
@@ -236,7 +236,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Return the JSTL taglib version string.
+     * <p>Return the JSTL taglib version string.
      *
      * @return non-null, "n/a" on failure
      * @since 0.9.26
@@ -244,7 +244,7 @@ public class LogsHelper extends HelperBase {
     public String getJstlVersion() {return _jstlVersion;}
 
     /**
-     * Look up the JSTL version via reflection.
+     * <p>Look up the JSTL version via reflection.
      *
      * @return non-null, "n/a" on failure
      * @since 0.9.26
@@ -262,7 +262,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Return HTML rendering of the most recent log messages.
+     * <p>Return HTML rendering of the most recent log messages.
      * Does not call logManager.flush(); call {@link #getCriticalLogs()} first to flush.
      * @return the formatted log messages, wrapped in a link to the log file
      */
@@ -275,7 +275,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Return HTML rendering of the most recent critical log messages.
+     * <p>Return HTML rendering of the most recent critical log messages.
      * @return the critical logs
      */
     public String getCriticalLogs() {
@@ -283,7 +283,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Returns the number of critical/error log messages currently displayed.
+     * <p>Returns the number of critical/error log messages currently displayed.
      *
      * @return the count of critical/error messages
      * @since 0.9.68+
@@ -295,7 +295,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Returns the ID of the most recent log message, for {@link #clearThrough}.
+     * <p>Returns the ID of the most recent log message, for {@link #clearThrough}.
      * Call before {@link #getLogs()}.
      *
      * @return -1 if none
@@ -308,7 +308,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Call before getLogs(), getCriticalLogs(), or {@link #getLastMessageNumber()}
+     * <p>Call before getLogs(), getCriticalLogs(), or {@link #getLastMessageNumber()}
      * Side effect - calls logManager.flush().
      *
      * @return -1 if none
@@ -322,7 +322,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Clear log messages up through the specified message IDs.
+     * <p>Clear log messages up through the specified message IDs.
      *
      * @param n -1 for none
      * @param crit -1 for none
@@ -368,7 +368,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Return HTML rendering of the tail of the wrapper (service) log, with the
+     * <p>Return HTML rendering of the tail of the wrapper (service) log, with the
      * modification time, last line number and filename of the log file.
      * @param obuf out parameter receiving the HTML location and content block
      * @return Long timestamp, Long last line number, String filename (escaped)
@@ -489,7 +489,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Return the Built-By attribute from the {@code i2p.jar} manifest.
+     * <p>Return the Built-By attribute from the {@code i2p.jar} manifest.
      *
      * @return the built by
      * @since 0.9.35
@@ -506,7 +506,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Return the build revision and date from the {@code routerconsole.war} manifest.
+     * <p>Return the build revision and date from the {@code routerconsole.war} manifest.
      *
      * @return the Base-Revision attribute, linked to the commit when built by z3d,
      * or an empty string when the manifest carries no usable attributes
@@ -528,11 +528,11 @@ public class LogsHelper extends HelperBase {
         return "";
     }
 
-    /** The platform line separator. */
+    /** <p>The platform line separator. */
     private final static String NL = System.getProperty("line.separator");
 
 /**
- * Apply an ordered table of literal rewrites.
+ * <p>Apply an ordered table of literal rewrites.
  * <p>Equivalent to chaining {@link String#replace(CharSequence, CharSequence)}
  * down the table in order, so a rewrite routinely matches text an earlier one
  * produced. A rewrite whose needle is absent costs one indexOf and allocates
@@ -551,7 +551,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Keep the thread column the width the log formatter gave it.
+     * <p>Keep the thread column the width the log formatter gave it.
      * <p>
      * The formatter writes the column at a fixed 12 characters, right-padded
      * with spaces, and shortens a name that does not fit to the one-character
@@ -577,7 +577,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * The two column widths the formatter pads to. They are private to
+     * <p>The two column widths the formatter pads to. They are private to
      * {@code net.i2p.util.LogRecordFormatter}; the page renders that formatter's
      * ".." truncation marker as an ellipsis in refreshLogs.js, which has to know
      * the widths to tell a framed column from a ".." a message happened to
@@ -585,11 +585,11 @@ public class LogsHelper extends HelperBase {
      * MAX_WHERE_LENGTH.
      */
     static final int MAX_THREAD_LENGTH = 12;
-    /** The other width, the source class name column the same formatter pads. */
+    /** <p>The other width, the source class name column the same formatter pads. */
     static final int MAX_WHERE_LENGTH = 16;
 
     /**
-     * Keep a hex dump's columns aligned on the page.
+     * <p>Keep a hex dump's columns aligned on the page.
      * <p>
      * {@link net.i2p.util.HexDump} writes every line at a fixed width, padding
      * the hex and ASCII columns with spaces, and HTML collapses a run of spaces,
@@ -620,7 +620,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Formats in forward order.
+     * <p>Formats in forward order.
      *
      * @param msgs the captured log messages, rendered newest first
      * @return the HTML table-cell fragment, or a "no log messages" notice when the list is empty
@@ -696,7 +696,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Read in the last few lines of a (newline delimited) textfile, or null if
+     * <p>Read in the last few lines of a (newline delimited) textfile, or null if
      * the file doesn't exist.
      * <p>
      * Same as FileUtil.readTextFile but uses platform encoding,
@@ -750,11 +750,11 @@ public class LogsHelper extends HelperBase {
         }
     }
 
-    /** Bundle holding the core translated strings. */
+    /** <p>Bundle holding the core translated strings. */
     private static final String CORE_BUNDLE_NAME = "net.i2p.util.messages";
 
     /**
-     * Translate a string from the core bundle.
+     * <p>Translate a string from the core bundle.
      *
      * @param s the string to translate
      * @return the translated string
@@ -765,7 +765,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Reports whether advanced mode is enabled for this console.
+     * <p>Reports whether advanced mode is enabled for this console.
      * @return true if the advanced-mode property is set, false otherwise
      */
     public boolean isAdvanced() {
@@ -773,7 +773,7 @@ public class LogsHelper extends HelperBase {
     }
 
     /**
-     * Compare two log lines by timestamp (first space-delimited token) then content.
+     * <p>Compare two log lines by timestamp (first space-delimited token) then content.
      *
      * @param a the first log line to compare
      * @param b the second log line to compare

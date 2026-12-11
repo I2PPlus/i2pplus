@@ -11,7 +11,7 @@ import net.i2p.client.streaming.I2PSocket;
 import org.junit.Test;
 
 /**
- * Unit tests for the no-data failure decision behind the "empty response"
+ * <p>Unit tests for the no-data failure decision behind the "empty response"
  * bug class: a transfer that completes without any upstream bytes must signal
  * its failure callback so the HTTP client proxy can write a 5xx to the browser
  * instead of closing the socket with nothing (which the browser surfaces as
@@ -51,7 +51,7 @@ public class I2PTunnelRunnerNoDataTest {
     }
 
     /**
-     * "GET / HTTP/1.1\r\nHost: x\r\n\r\n".
+     * <p>"GET / HTTP/1.1\r\nHost: x\r\n\r\n".
      *
      * @return the request as bytes, in the platform's default charset
      */
@@ -60,7 +60,7 @@ public class I2PTunnelRunnerNoDataTest {
     }
 
     /**
-     * "HEAD /path HTTP/1.1\r\n\r\n".
+     * <p>"HEAD /path HTTP/1.1\r\n\r\n".
      *
      * @return the request as bytes, in the platform's default charset
      */
@@ -69,7 +69,7 @@ public class I2PTunnelRunnerNoDataTest {
     }
 
     /**
-     * "POST /submit HTTP/1.1\r\nContent-Length: 3\r\n\r\nabc".
+     * <p>"POST /submit HTTP/1.1\r\nContent-Length: 3\r\n\r\nabc".
      *
      * @return the request and its 3-byte body as bytes, in the platform's default
      *         charset
@@ -79,7 +79,7 @@ public class I2PTunnelRunnerNoDataTest {
     }
 
     /**
-     * "PUT /r HTTP/1.1\r\nContent-Length: 0\r\n\r\n".
+     * <p>"PUT /r HTTP/1.1\r\nContent-Length: 0\r\n\r\n".
      *
      * @return the request, with an empty body, as bytes in the platform's default
      *         charset
@@ -129,13 +129,13 @@ public class I2PTunnelRunnerNoDataTest {
         assertFalse(I2PTunnelRunner.isRetryableRequest("G".getBytes()));
     }
 
-    /** Reconnect when a truly empty, retryable, callback-wired transfer completes. */
+    /** <p>Reconnect when a truly empty, retryable, callback-wired transfer completes. */
     @Test
     public void testReconnectEmptyResponse() {
         assertTrue(I2PTunnelRunner.shouldReconnectEmptyResponse(0L, true, true));
     }
 
-    /** A real upstream response (a received 502 that failed to flush to the browser) must NOT retry. */
+    /** <p>A real upstream response (a received 502 that failed to flush to the browser) must NOT retry. */
     @Test
     public void testNoReconnectWhenResponseReceivedEvenIfWriteFailed() {
         // totalReceived is incremented before the browser write, so a response
@@ -311,7 +311,7 @@ public class I2PTunnelRunnerNoDataTest {
 
     // ---------- initial-response deadline ----------
 
-    /** Anchor value used by the deadline tests; arbitrary epoch-ms. */
+    /** <p>Anchor value used by the deadline tests; arbitrary epoch-ms. */
     private static final long T0 = 1_000_000L;
 
     @Test
@@ -413,7 +413,7 @@ public class I2PTunnelRunnerNoDataTest {
     }
 
     /**
-     * Construct a never-started base runner around a mock I2PSocket whose
+     * <p>Construct a never-started base runner around a mock I2PSocket whose
      * close() flips the supplied flag.
      *
      * @param closed the flag the mock socket's close() sets to true, so the
@@ -427,7 +427,7 @@ public class I2PTunnelRunnerNoDataTest {
     }
 
     /**
-     * A dynamic-proxy I2PSocket that records close() and answers every other
+     * <p>A dynamic-proxy I2PSocket that records close() and answers every other
      * call with a type-appropriate default.
      *
      * @param closed the flag set to true when the proxy's close() is invoked

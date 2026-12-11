@@ -12,7 +12,7 @@ package net.i2p.util;
 import java.util.Set;
 
 /**
- * Event dispatching interface.  It allows objects to receive and
+ * <p>Event dispatching interface.  It allows objects to receive and
  * notify data events (basically String-&gt;Object associations) and
  * create notification chains.  To ease the usage of this interface,
  * you could define an EventDispatcherImpl attribute called
@@ -37,7 +37,7 @@ import java.util.Set;
 public interface EventDispatcher {
 
     /**
-     * Object to be used to deliver events (usually
+     * <p>Object to be used to deliver events (usually
      * <code>this</code>, but YMMV).
      *
      * @return the event dispatcher
@@ -45,7 +45,7 @@ public interface EventDispatcher {
     public EventDispatcher getEventDispatcher();
 
     /**
-     * Attach an EventDispatcher object to the events dispatching chain.  Note
+     * <p>Attach an EventDispatcher object to the events dispatching chain.  Note
      * that notification is not bidirectional (i.e. events notified to
      * <code>ev</code> won't reach the object calling this method).
      * Good luck, and beware of notification loops! :-).
@@ -55,14 +55,14 @@ public interface EventDispatcher {
     public void attachEventDispatcher(EventDispatcher iev);
 
     /**
-     * Detach the specified EventDispatcher object from the events dispatching chain.
+     * <p>Detach the specified EventDispatcher object from the events dispatching chain.
      *
      * @param iev Event object to be detached
      */
     public void detachEventDispatcher(EventDispatcher iev);
 
     /**
-     * Deliver an event.
+     * <p>Deliver an event.
      *
      * @param event name of the event
      * @param args data being stored for that event
@@ -70,7 +70,7 @@ public interface EventDispatcher {
     public void notifyEvent(String event, Object args);
 
     /**
-     * Retrieve the value currently associated with the specified
+     * <p>Retrieve the value currently associated with the specified
      * event value.
      *
      * @param name name of the event to query for
@@ -79,26 +79,26 @@ public interface EventDispatcher {
     public Object getEventValue(String name);
 
     /**
-     * Retrieve the names of all the events that have been received.
+     * <p>Retrieve the names of all the events that have been received.
      *
      * @return A set of event names
      */
     public Set<String> getEvents();
 
     /**
-     * Ignore further event notifications.
+     * <p>Ignore further event notifications.
      *
      */
     public void ignoreEvents();
 
     /**
-     * Almost like the method above :-).
+     * <p>Almost like the method above :-).
      *
      */
     public void unIgnoreEvents();
 
     /**
-     * Wait until the given event has received a value.
+     * <p>Wait until the given event has received a value.
      *
      * @param name name of the event to wait for
      * @return value specified for that event

@@ -4,31 +4,31 @@ import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A simplistic cache using a {@link ConcurrentHashMap}. There's no eviction
+ * <p>A simplistic cache using a {@link ConcurrentHashMap}. There's no eviction
  * policy, it just fills up until reaching the specified capacity <small>(or
  * close enough at least, bounds check is not atomic :)</small>
  */
 public class CHMCache implements NodeCache {
 
-    /** Entries held when no capacity is given. */
+    /** <p>Entries held when no capacity is given. */
     private static final int DEFAULT_CAPACITY = 4096;
 
-    /** Most entries the cache holds. */
+    /** <p>Most entries the cache holds. */
     private final int capacity;
-    /** The cached values, by key. */
+    /** <p>The cached values, by key. */
     private final ConcurrentHashMap<Integer, Object> cache;
-    /** True once the capacity has been reached. */
+    /** <p>True once the capacity has been reached. */
     private boolean cacheFull = false;
 
     /**
-     * Create a cache with default capacity.
+     * <p>Create a cache with default capacity.
      */
     public CHMCache() {
         this(DEFAULT_CAPACITY);
     }
 
     /**
-     * Create a cache with the given capacity.
+     * <p>Create a cache with the given capacity.
      * @param capacity the maximum number of entries
      */
     public CHMCache(int capacity) {

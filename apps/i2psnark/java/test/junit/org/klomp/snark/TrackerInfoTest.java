@@ -12,7 +12,7 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- * Tests for the TrackerInfo peer set contract: getPeers() never returns null and never
+ * <p>Tests for the TrackerInfo peer set contract: getPeers() never returns null and never
  * returns a set a caller can modify.
  *
  * <p>A failure response carries no peer list at all, and a successful one is built from a
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class TrackerInfoTest {
 
     /**
-     * Test instance; every test parses one tracker response and reads back the
+     * <p>Test instance; every test parses one tracker response and reads back the
      * peer set and the log form it produces.
      */
     public TrackerInfoTest() {
@@ -32,7 +32,7 @@ public class TrackerInfoTest {
 
     private static final byte[] MY_ID = new byte[20];
     private static final byte[] INFOHASH = new byte[20];
-    /** The eight-character hash form {@link SnarkLogFormatter#infoHash(byte[])} emits. */
+    /** <p>The eight-character hash form {@link SnarkLogFormatter#infoHash(byte[])} emits. */
     private static final String HASH8 = I2PSnarkUtil.toHex(INFOHASH).substring(0, 8);
 
     private static TrackerInfo parse(String bencoded) throws Throwable {
@@ -42,7 +42,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * A 32-byte compact peer entry, as a tracker sends it.
+     * <p>A 32-byte compact peer entry, as a tracker sends it.
      *
      * @param fill the byte value repeated for all 32 bytes of the entry
      * @return the 32 fill characters as ISO-8859-1 text, one peer entry
@@ -56,7 +56,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * A failure response has no peers, and must still hand back an empty set.
+     * <p>A failure response has no peers, and must still hand back an empty set.
      *
      * @throws Throwable on tracker response parse failure
      */
@@ -70,7 +70,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * A success response with no peers key hands back an empty set.
+     * <p>A success response with no peers key hands back an empty set.
      *
      * @throws Throwable on tracker response parse failure
      */
@@ -84,7 +84,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * A compact peer list is decoded and handed back unmodifiable.
+     * <p>A compact peer list is decoded and handed back unmodifiable.
      *
      * @throws Throwable on tracker response parse failure
      */
@@ -104,7 +104,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * Two compact peer entries are both decoded.
+     * <p>Two compact peer entries are both decoded.
      *
      * @throws Throwable on tracker response parse failure
      */
@@ -116,7 +116,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * The peer count still reflects the scrape numbers when they exceed the peer list size.
+     * <p>The peer count still reflects the scrape numbers when they exceed the peer list size.
      * The sum has one subtracted because it counts us as well.
      *
      * @throws Throwable on tracker response parse failure
@@ -131,7 +131,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * A response with no interval is rejected, as before.
+     * <p>A response with no interval is rejected, as before.
      *
      * @throws Throwable on tracker response parse failure
      */
@@ -141,7 +141,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * A failure reply quotes the tracker's own words after the arrow, beside the
+     * <p>A failure reply quotes the tracker's own words after the arrow, beside the
      * torrent it refused. The reply reached us, so the caller's lead says the
      * announce was refused, not that the request failed, and the reason carries
      * no shouty label and no nested key.
@@ -155,7 +155,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * The re-announce interval is a duration from the house formatter, so a short
+     * <p>The re-announce interval is a duration from the house formatter, so a short
      * tracker interval is printed as 30s, not as the 0 that whole-minute
      * arithmetic gives.
      *
@@ -168,7 +168,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * The swarm counts are labelled as counts of objects and joined with the
+     * <p>The swarm counts are labelled as counts of objects and joined with the
      * house separator, and an empty peer list adds no segment of its own.
      *
      * @throws Throwable on tracker response parse failure
@@ -182,7 +182,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * A peer list is counted, not listed, and the whole reply is one line. The
+     * <p>A peer list is counted, not listed, and the whole reply is one line. The
      * destinations a tracker hands back are not what an announce line is read for
      * - the size of the swarm is - and the list of them ran the line past the
      * width limit. One count, no addresses, no continuation line.
@@ -201,7 +201,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * Every reply names its torrent, so no announce line can be written without
+     * <p>Every reply names its torrent, so no announce line can be written without
      * it - the reply is built from the info hash the announce asked about.
      *
      * @throws Throwable on tracker response parse failure
@@ -214,7 +214,7 @@ public class TrackerInfoTest {
     }
 
     /**
-     * The tracker's own words are text from the network, so a newline in them
+     * <p>The tracker's own words are text from the network, so a newline in them
      * writes a log line the router never logged, and their length is bounded only
      * by the tracker. Both are handled where the reason is stored, so the log
      * form, the getter and the IOException a failed announce throws all carry the

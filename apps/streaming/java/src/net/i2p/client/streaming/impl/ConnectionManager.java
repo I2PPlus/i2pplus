@@ -32,69 +32,69 @@ import net.i2p.util.ObjectCounter;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Coordinate all of the connections for a single local destination.
+ * <p>Coordinate all of the connections for a single local destination.
  */
 class ConnectionManager {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the streaming session. */
+    /** <p>Logger for the streaming session. */
     private final Log _log;
-    /** The session carrying the packets. */
+    /** <p>The session carrying the packets. */
     private final I2PSession _session;
-    /** Handles the session's messages. */
+    /** <p>Handles the session's messages. */
     private final MessageHandler _messageHandler;
-    /** Processes inbound packets. */
+    /** <p>Processes inbound packets. */
     private final PacketHandler _packetHandler;
-    /** Runs the connection state machines. */
+    /** <p>Runs the connection state machines. */
     private final ConnectionHandler _connectionHandler;
-    /** Queue of outbound packets. */
+    /** <p>Queue of outbound packets. */
     private final PacketQueue _outboundQueue;
-    /** Chooses the outbound packet scheduler. */
+    /** <p>Chooses the outbound packet scheduler. */
     private final SchedulerChooser _schedulerChooser;
-    /** Handles packets for one connection. */
+    /** <p>Handles packets for one connection. */
     private final ConnectionPacketHandler _conPacketHandler;
-    /** Shares the congestion window between connections. */
+    /** <p>Shares the congestion window between connections. */
     private final TCBShare _tcbShare;
-    /** Decides whether to accept inbound connections. */
+    /** <p>Decides whether to accept inbound connections. */
     private final IncomingConnectionFilter _connectionFilter;
-    /** Inbound stream ID (Long) to Connection map. */
+    /** <p>Inbound stream ID (Long) to Connection map. */
     private final ConcurrentHashMap<Long, Connection> _connectionByInboundId;
-    /** Outbound stream ID (Long) to Connection map — reverse index for O(1) lookup. */
+    /** <p>Outbound stream ID (Long) to Connection map — reverse index for O(1) lookup. */
     private final ConcurrentHashMap<Long, Connection> _connectionByOutboundId;
-    /** Ping ID (Long) to PingRequest. */
+    /** <p>Ping ID (Long) to PingRequest. */
     private final ConcurrentHashMap<Long, PingRequest> _pendingPings;
-    /** Whether the throttlers have been created. */
+    /** <p>Whether the throttlers have been created. */
     private volatile boolean _throttlersInitialized;
-    /** Options used for new connections. */
+    /** <p>Options used for new connections. */
     private final ConnectionOptions _defaultOptions;
-    /** Threads waiting for an inbound connection slot. */
+    /** <p>Threads waiting for an inbound connection slot. */
     private final AtomicInteger _numWaiting = new AtomicInteger();
-    /** Socket read timeout in ms. */
+    /** <p>Socket read timeout in ms. */
     private long _soTimeout;
-    /** Limits inbound connections per minute. */
+    /** <p>Limits inbound connections per minute. */
     private volatile ConnThrottler _minuteThrottler;
-    /** Limits inbound connections per hour. */
+    /** <p>Limits inbound connections per hour. */
     private volatile ConnThrottler _hourThrottler;
-    /** Limits inbound connections per day. */
+    /** <p>Limits inbound connections per day. */
     private volatile ConnThrottler _dayThrottler;
-    /** The retransmission timer for this manager. */
+    /** <p>The retransmission timer for this manager. */
     private final RetransmissionTimer _timer;
-    /** Recently closed connections, to reject quick reopens. */
+    /** <p>Recently closed connections, to reject quick reopens. */
     private final Map<Long, Object> _recentlyClosed;
-    /** Pooled buffers for packet payloads. */
+    /** <p>Pooled buffers for packet payloads. */
     private final ByteCache _cache = ByteCache.getInstance(32, 4*1024);
-    /** Placeholder value in the recently-closed map. */
+    /** <p>Placeholder value in the recently-closed map. */
     private static final Object DUMMY = new Object();
 
     /**
-     * Lock for interruptible cooldown wait in
+     * <p>Lock for interruptible cooldown wait in
      * {@link #connect(Destination, ConnectionOptions, I2PSession)} — notified on
      * shutdown.
      */
     private final Object _cooldownLock = new Object();
 
     /**
-     * Per-destination cooldown to avoid hammering unreachable peers.
+     * <p>Per-destination cooldown to avoid hammering unreachable peers.
      * Key is destination Hash, value is {ms of the last failure, consecutive
      * failures, whether that failure was a stream that died after it
      * established} - the strike count is what grows the cooldown, so a peer that
@@ -108,7 +108,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, long[]> _destFailures = new ConcurrentHashMap<>(4);
 
     /**
-     * When we last logged the "Delaying connect" cooldown line per destination
+     * <p>When we last logged the "Delaying connect" cooldown line per destination
      * (DEBUG). Complements {@link #_destFailures}: a dest that keeps failing
      * re-enters cooldown (and thus arms the line) on every attempt, so without
      * this the message would fire once per connect() against an unreachable
@@ -119,7 +119,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, Long> _cooldownWarned = new ConcurrentHashMap<>(4);
 
     /**
-     * Whether to log another cooldown-delay line for a destination.
+     * <p>Whether to log another cooldown-delay line for a destination.
      * Rate-limits to one per cooldown window per destination so a peer
      * that keeps failing to connect cannot turn every retry into a log line.
      * A value of 0 (never logged, or pruned) always logs.
@@ -135,7 +135,7 @@ class ConnectionManager {
     }
 
     /**
-     * Wait out the remainder of a destination's connect cooldown.
+     * <p>Wait out the remainder of a destination's connect cooldown.
      * Re-arms after every wakeup until the deadline passes, so a notify - the
      * one shutdown sends, or a spurious one - cannot cut the cooldown short and
      * let a connect through to a peer we just failed to reach. The deadline is
@@ -170,7 +170,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: how long a destination stays in connect cooldown after a
+     * <p>Pure decision: how long a destination stays in connect cooldown after a
      * failure.
      * <p>A flat window is the wrong size at both ends. Measured on a live
      * router: one stream to a peer established, then died on the 90s liveness
@@ -197,7 +197,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: the record to store for a failure against a destination.
+     * <p>Pure decision: the record to store for a failure against a destination.
      * The strike count only grows on failures spaced far enough apart to be
      * separate events, so a record read concurrently with a second failure
      * cannot lose the escalation.
@@ -231,7 +231,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: may a connect that succeeded forget this destination's
+     * <p>Pure decision: may a connect that succeeded forget this destination's
      * failure record?
      * <p>A connect that failed and a connect that then worked says the path was
      * briefly broken, so the record has done its job. A stream that died after it
@@ -250,7 +250,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: is a failure record still worth keeping? Pruning on the
+     * <p>Pure decision: is a failure record still worth keeping? Pruning on the
      * base window would drop a destination whose escalating cooldown has outgrown
      * it while that cooldown is still in force, letting the very peer the
      * escalation was for connect immediately.
@@ -266,7 +266,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: may a connect that arrived after the destination's cooldown
+     * <p>Pure decision: may a connect that arrived after the destination's cooldown
      * lapsed retire the failure record it found?
      * <p>Retiring it there resets the strike count for every attempt that happens
      * to arrive past the window - which is what a caller whose retry cadence is
@@ -293,7 +293,7 @@ class ConnectionManager {
     }
 
     /**
-     * The error a connect carries when the destination's own connect cooldown
+     * <p>The error a connect carries when the destination's own connect cooldown
      * has grown too long to sit out: the attempt was refused before a SYN went
      * out, not rejected by the peer.
      * <p>Measured on a live router: 539 failed connects to 24 destinations in
@@ -309,7 +309,7 @@ class ConnectionManager {
     static final String ERR_CONNECT_BACKOFF = "Connect deferred: destination in connect cooldown";
 
     /**
-     * What {@link #backoffError(long)} appends to {@link #ERR_CONNECT_BACKOFF} to
+     * <p>What {@link #backoffError(long)} appends to {@link #ERR_CONNECT_BACKOFF} to
      * carry how much of the window is still to run.
      *
      * @since 0.9.72+
@@ -317,7 +317,7 @@ class ConnectionManager {
     static final String BACKOFF_LEFT = " * Cooldown left: ";
 
     /**
-     * The error a refused connect carries: the refusal, plus the window a caller
+     * <p>The error a refused connect carries: the refusal, plus the window a caller
      * with a longer budget than the refused leg has to wait out.
      * <p>The refusal alone made the wait unactionable. Measured on a live router
      * on 2026-11-24, one HTTP connect walked 8 attempts: the first sent SYNs and
@@ -343,7 +343,7 @@ class ConnectionManager {
     }
 
     /**
-     * How much of a destination's connect cooldown a refused connect was told to
+     * <p>How much of a destination's connect cooldown a refused connect was told to
      * wait out, read back out of the error {@link #backoffError(long)} produced.
      * <p>An exact match on {@link #ERR_CONNECT_BACKOFF} is not enough: the
      * message now carries the window, so the classification is a prefix test and
@@ -376,7 +376,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: should this connect refuse the destination's remaining
+     * <p>Pure decision: should this connect refuse the destination's remaining
      * cooldown rather than sit it out?
      * <p>Waiting is right while the window is short: the application expects
      * connect() to block, and a peer that lost one connect should be retried
@@ -395,7 +395,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: is a destination's cooldown still running when an attempt
+     * <p>Pure decision: is a destination's cooldown still running when an attempt
      * arrives this long after the failure that armed it?
      * <p>A negative elapsed means the clock moved backwards under us; the record
      * is then treated as spent rather than armed, so a clock adjustment cannot
@@ -411,7 +411,7 @@ class ConnectionManager {
     }
 
     /**
-     * What to do with a connect aimed at a destination that has failed before:
+     * <p>What to do with a connect aimed at a destination that has failed before:
      * refuse it outright, hold it for the rest of its window, or let it through
      * and retire the record.
      *
@@ -419,17 +419,17 @@ class ConnectionManager {
      * @since 0.9.72+
      */
     static final class CooldownGate {
-        /** True to fail the connect now, with no SYN sent and no tunnel used. */
+        /** <p>True to fail the connect now, with no SYN sent and no tunnel used. */
         final boolean refused;
-        /** How long to park the caller before attempting, in ms; 0 to go now. */
+        /** <p>How long to park the caller before attempting, in ms; 0 to go now. */
         final long waitMs;
-        /** Consecutive failures recorded against the destination, at least 1. */
+        /** <p>Consecutive failures recorded against the destination, at least 1. */
         final int strikes;
-        /** Cooldown left on the destination, in ms; 0 once the window has run. */
+        /** <p>Cooldown left on the destination, in ms; 0 once the window has run. */
         final long remainingMs;
 
         /**
-         * Build one gate outcome.
+         * <p>Build one gate outcome.
          *
          * @param refused true to fail the connect without reaching the peer
          * @param waitMs how long to hold the caller before attempting, in ms
@@ -445,7 +445,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: consult the escalating per-destination connect cooldown for
+     * <p>Pure decision: consult the escalating per-destination connect cooldown for
      * this connect at all?
      * <p>Two callers are exempt. A pooled connection was established long ago and
      * is only being reused, so it is not evidence about reaching the destination.
@@ -467,7 +467,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: consult one destination's cooldown for a connect about to
+     * <p>Pure decision: consult one destination's cooldown for a connect about to
      * run, with no caller window to respect.
      *
      * @see #cooldownGate(long[], long, long, long, long, long)
@@ -486,7 +486,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: the ceiling this particular record may escalate to.
+     * <p>Pure decision: the ceiling this particular record may escalate to.
      * <p>A connect that never established escalates to one doubling past the point
      * where the gate stops waiting and refuses outright, and no further. Past that
      * the window stops pacing the caller and starts locking the destination out, and
@@ -536,7 +536,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: consult one destination's cooldown for a connect about to
+     * <p>Pure decision: consult one destination's cooldown for a connect about to
      * run, with the caller's own connect window taken into account.
      * <p>The three outcomes live in one function because they were measured apart.
      * A live router refused 71 connects in 55 minutes, the window escalated to
@@ -611,7 +611,7 @@ class ConnectionManager {
     }
 
     /**
-     * Is this connection error our own refusal to connect, rather than a
+     * <p>Is this connection error our own refusal to connect, rather than a
      * failure the peer caused? A refusal must not be recorded as a strike: the
      * attempt never ran, so counting refusals would escalate the window on
      * refusals alone, without the peer ever being reached.
@@ -625,7 +625,7 @@ class ConnectionManager {
     }
 
     /**
-     * The log line for a refused connect: which destination, how much of its
+     * <p>The log line for a refused connect: which destination, how much of its
      * cooldown is left, and how many failures put it there.
      *
      * @param dest the destination whose cooldown refused the connect
@@ -642,7 +642,7 @@ class ConnectionManager {
     }
 
     /**
-     * The log line for a connect attempt that ran to its end, opened or not.
+     * <p>The log line for a connect attempt that ran to its end, opened or not.
      * <p>It used to lead with the method name and concatenate the elapsed time
      * as raw milliseconds, so a 45s attempt read as "45000ms" beside every other
      * line's formatted duration, and the reason the attempt failed sat after a
@@ -661,7 +661,7 @@ class ConnectionManager {
     }
 
     /**
-     * Stream connection pool — reuses established streams to the same destination.
+     * <p>Stream connection pool — reuses established streams to the same destination.
      * Key: destination Hash, Value: deque of pooled connections.
      * @since 0.9.71+
      */
@@ -669,7 +669,7 @@ class ConnectionManager {
         new ConcurrentHashMap<>(32);
 
     /**
-     * Max idle time before a pooled stream is closed and evicted.
+     * <p>Max idle time before a pooled stream is closed and evicted.
      * Default 20s — balances reuse vs staleness.
      * Tunable via {@code i2p.streaming.poolMaxIdleMs}.
      * @return the pool max idle ms
@@ -679,7 +679,7 @@ class ConnectionManager {
     }
 
     /**
-     * Max pooled streams per destination.
+     * <p>Max pooled streams per destination.
      * Default 8 — limits memory per peer.
      * Tunable via {@code i2p.streaming.poolMaxPerDestination}.
      * @return the pool max per destination
@@ -689,7 +689,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether stream pooling is enabled.
+     * <p>Whether stream pooling is enabled.
      * Disabled by default — pooled connections retain stale remote state
      * that causes zero-data-flow after reuse. Enable only with proper
      * connection state reset.
@@ -701,7 +701,7 @@ class ConnectionManager {
     }
 
     /**
-     * Base cooldown between connection attempts to the same failed destination.
+     * <p>Base cooldown between connection attempts to the same failed destination.
      * A destination's actual window escalates from this up to
      * {@link #getDestCooldownMaxMs()} - see {@link #destCooldownMs(int, long, long)}.
      * Tunable via {@code i2p.streaming.destinationCooldownMs} (default: 5000).
@@ -714,7 +714,7 @@ class ConnectionManager {
     }
 
     /**
-     * Ceiling for the escalating cooldown of a destination that keeps failing.
+     * <p>Ceiling for the escalating cooldown of a destination that keeps failing.
      * Tunable via {@code i2p.streaming.destinationCooldownMaxMs} (default: 300000).
      * It is also the age past which a failure record is pruned, so a record
      * cannot be dropped while the window it arms is still running.
@@ -727,7 +727,7 @@ class ConnectionManager {
     }
 
     /**
-     * How long a connect will sit out a destination's cooldown before it
+     * <p>How long a connect will sit out a destination's cooldown before it
      * refuses instead. Below this the caller waits, as it always has; above it
      * the connect fails at once, with no SYN sent and no outbound tunnel used.
      * Tunable via {@code i2p.streaming.destinationCooldownRefuseMs}
@@ -742,7 +742,7 @@ class ConnectionManager {
     }
 
     /**
-     * Remove expired entries from {@link #_destFailures} and {@link #_cooldownWarned}.
+     * <p>Remove expired entries from {@link #_destFailures} and {@link #_cooldownWarned}.
      * Called on every failure to prevent unbounded growth, and pruned on the
      * cooldown ceiling rather than the base window - see
      * {@link #failureRecordExpired(long, long, long)}.
@@ -763,11 +763,11 @@ class ConnectionManager {
         }
     }
 
-    /** Rate stat periods for the throttler stats. */
+    /** <p>Rate stat periods for the throttler stats. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Sample periods for the stream-close retransmission ratios. The five
+     * <p>Sample periods for the stream-close retransmission ratios. The five
      * minute period is mandatory, not cosmetic: {@code Tuner.getAdditionalStat5Min()}
      * reads exactly FIVE_MINUTES from both stats to measure routing
      * congestion, and a RateStat without that period makes addRateData()
@@ -778,7 +778,7 @@ class ConnectionManager {
                                              RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
     /**
-     * Sample periods for the send-event counters whose ratio the streaming
+     * <p>Sample periods for the send-event counters whose ratio the streaming
      * ceiling reads. The five-minute period is required so the event-count
      * ratio can be compared against {@link #RTX_RATIO_RATES} on the same
      * window — without it the two signals live on different clocks and every
@@ -790,7 +790,7 @@ class ConnectionManager {
                                         RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
     /**
-     * Register the stream-close retransmission ratio stats, including the
+     * <p>Register the stream-close retransmission ratio stats, including the
      * five-minute period the router's congestion tuner samples. Separated
      * from the constructor so tests can register against a fresh StatManager
      * without building a whole manager.
@@ -808,7 +808,7 @@ class ConnectionManager {
     }
 
     /**
-     * Register the two stats that count a connect the router could not route
+     * <p>Register the two stats that count a connect the router could not route
      * because it has no LeaseSet for the destination: how many sends it refused,
      * and how many connects it ended for that reason.
      * <p>Registration is not decoration — {@link StatManager#addRateData(String, long)}
@@ -829,7 +829,7 @@ class ConnectionManager {
     }
 
     /**
-     * Register the per-stream lifetime counters published when a stream closes.
+     * <p>Register the per-stream lifetime counters published when a stream closes.
      * Separated from the constructor, like
      * {@link #registerRtxRatioStats(StatManager)}, so a test can register
      * against a fresh stat manager without building a whole connection manager.
@@ -852,13 +852,13 @@ class ConnectionManager {
         sm.createRateStat("stream.con.lifetimeDupMessagesReceived", "Number of duplicate messages we receive on a stream", "Stream", RATES);
     }
 
-    /** Cache of the property to detect changes. */
+    /** <p>Cache of the property to detect changes. */
     private static volatile String currentBlacklist = "";
-    /** Destinations blacklisted across all managers. */
+    /** <p>Destinations blacklisted across all managers. */
     private static final Set<Hash> _globalBlacklist = new ConcurrentHashSet<>();
 
     /**
-     * Temporary bans keyed by destination hash -&gt; bannedUntil epoch ms.
+     * <p>Temporary bans keyed by destination hash -&gt; bannedUntil epoch ms.
      * Autoban hammering dests for 24h (or {@code i2p.streaming.tempBanMinutes}).
      * Enforced in {@link #shouldRejectConnection(Packet)} before the
      * port/budget counters so a banned dest no longer consumes its per-dest
@@ -869,7 +869,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, Long> _tempBanUntil = new ConcurrentHashMap<>();
 
     /**
-     * Trigger reason for an active temp-ban, kept alongside _tempBanUntil so the
+     * <p>Trigger reason for an active temp-ban, kept alongside _tempBanUntil so the
      * enforcement path can tell a client *why* it was banned (e.g. the per-minute
      * limit it tripped). Written on ban, removed on expiry by BanExpiry.
      * @since 0.9.71+
@@ -877,7 +877,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, String> _tempBanReason = new ConcurrentHashMap<>();
 
     /**
-     * Temp bans this destination has already been given inside
+     * <p>Temp bans this destination has already been given inside
      * {@link #BAN_ESCALATION_WINDOW_MS}, with when the last of them was issued.
      * The pair is {@code {count, lastBanAt}}; it outlives the ban itself, so a
      * peer whose 5-minute hold expired and then flooded again is escalated
@@ -888,7 +888,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, long[]> _banHistory = new ConcurrentHashMap<>();
 
     /**
-     * Rolling refusals per destination, incremented each time the
+     * <p>Rolling refusals per destination, incremented each time the
      * MAXIMUM streams gate refuses a SYN from that dest. Empties when a
      * dest is banned or when BanExpiry clears the window.
      * @since 0.9.71+
@@ -896,7 +896,7 @@ class ConnectionManager {
     private final ObjectCounter<Hash> _refusalCounter = new ObjectCounter<>();
 
     /**
-     * Live concurrent-stream count keyed by remote destination. Each remote dest
+     * <p>Live concurrent-stream count keyed by remote destination. Each remote dest
      * gets its own stream budget (captured from the same effective max as the old
      * global gate), so a flood from one dest can no longer starve legitimate
      * clients sharing the listener. Slots are only ever taken by
@@ -909,7 +909,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, AtomicInteger> _streamsByDest = new ConcurrentHashMap<>();
 
     /**
-     * Reservation tokens: receive stream ID &rarr; the dest whose budget the
+     * <p>Reservation tokens: receive stream ID &rarr; the dest whose budget the
      * stream was admitted under. Bound inside
      * {@link #assignReceiveStreamId(Connection, Hash)} in the same critical
      * section that publishes the ID, and consumed exactly once by
@@ -922,7 +922,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Long, Hash> _streamReservations = new ConcurrentHashMap<>(32);
 
     /**
-     * Reconciliation memory: what {@link BanExpiry} last observed for a dest
+     * <p>Reconciliation memory: what {@link BanExpiry} last observed for a dest
      * whose ledger count exceeded the live connection table. The excess is
      * only rebased downward when it repeats on a consecutive sweep, which
      * rules out an in-flight reservation (accepted, ID not yet published).
@@ -931,7 +931,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, Integer> _streamShrinkCandidates = new ConcurrentHashMap<>(16);
 
     /**
-     * Admission barrier: readers hold it across a whole reserve-to-bind span
+     * <p>Admission barrier: readers hold it across a whole reserve-to-bind span
      * (tryReserveStream through assignReceiveStreamId) so a reservation can
      * never straddle {@link #disconnectAllHard()}'s ledger clear. Without the barrier
      * a SYN admitted mid-clear would bind a token against an erased count and
@@ -943,7 +943,7 @@ class ConnectionManager {
     private final ReentrantReadWriteLock _admissionLock = new ReentrantReadWriteLock();
 
     /**
-     * The sweeper owned by this manager. Held so {@link #shutdown} can stop
+     * <p>The sweeper owned by this manager. Held so {@link #shutdown} can stop
      * it: a fired-and-cancelled TimedEvent would otherwise re-arm itself from
      * inside {@link BanExpiry#timeReached}, outliving the manager it reads.
      *
@@ -952,7 +952,7 @@ class ConnectionManager {
     private volatile BanExpiry _banExpiry;
 
     /**
-     * Per-destination burst state for the sub-second SYN gate: value is a two-element
+     * <p>Per-destination burst state for the sub-second SYN gate: value is a two-element
      * array {burstStartMs, count}, updated at most once per validated SYN via
      * compare-and-swap (replace). A dest that quiesces naturally falls out of the
      * next window. No per-dest entries accumulate beyond one array, so this is bounded
@@ -961,7 +961,7 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, long[]> _recentSyns = new ConcurrentHashMap<>();
 
     /**
-     * Each dest's most recent SYN-burst strikes: the start of the burst window
+     * <p>Each dest's most recent SYN-burst strikes: the start of the burst window
      * that crossed the threshold, the time that strike was recorded, and how
      * many distinct windows have tripped inside the current strike window.
      * Forgiveness ages from the strike time — window start can precede the
@@ -977,15 +977,15 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, SynStrike> _synBurstStrikes = new ConcurrentHashMap<>();
 
     /**
-     * Cached sub-second burst config, refreshed by the BanExpiry sweeper rather than
+     * <p>Cached sub-second burst config, refreshed by the BanExpiry sweeper rather than
      * re-read from the property store on every validated SYN (hot path).
      * @since 0.9.71+
      */
     private volatile long _synRateMs = DEFAULT_TEMP_BAN_RATE_MS;
-    /** SYNs in a burst that trigger a temp ban. */
+    /** <p>SYNs in a burst that trigger a temp ban. */
     private volatile int _synBurst = DEFAULT_TEMP_BAN_SYN_BURST;
     /**
-     * Cached strikes-to-ban count, refreshed by the BanExpiry sweeper. 0 or 1
+     * <p>Cached strikes-to-ban count, refreshed by the BanExpiry sweeper. 0 or 1
      * is raised to 2 at the decision point, so no setting can let a single
      * burst window ban on its own.
      * @since 0.9.71+
@@ -993,27 +993,27 @@ class ConnectionManager {
     private volatile int _tempBanStrikes = DEFAULT_TEMP_BAN_STRIKES;
 
     /**
-     * Cached autoban duration (ms) and refusal threshold, refreshed by the
+     * <p>Cached autoban duration (ms) and refusal threshold, refreshed by the
      * BanExpiry sweeper so the hot path (isTempBanned / refusal latch) avoids
      * per-SYN property-store reads. Snapshot-at-mark-time still holds: a ban uses
      * the duration current when it was placed.
      * @since 0.9.71+
      */
     private volatile long _tempBanMs = DEFAULT_TEMP_BAN_MINUTES * 60L * 1000L;
-    /** Ceiling a repeat ban doubles up to, see {@link #PROP_TEMP_BAN_ESCALATE_MAX_MINUTES}. */
+    /** <p>Ceiling a repeat ban doubles up to, see {@link #PROP_TEMP_BAN_ESCALATE_MAX_MINUTES}. */
     private volatile long _tempBanMaxMs = DEFAULT_TEMP_BAN_ESCALATE_MAX_MINUTES * 60L * 1000L;
-    /** Refusals that trigger a temp ban. */
+    /** <p>Refusals that trigger a temp ban. */
     private volatile long _tempBanRefusals = DEFAULT_TEMP_BAN_REFUSALS;
 
     /**
-     * Handshakes refused to one destination inside
+     * <p>Handshakes refused to one destination inside
      * {@link #SYN_ACK_REFUSAL_WINDOW_MS} before it is banned outright, see
      * {@link #PROP_SYN_ACK_REFUSAL_BAN}.
      */
     private volatile int _synAckRefusalBan = DEFAULT_SYN_ACK_REFUSAL_BAN;
 
     /**
-     * Cached autoban switch ({@link #PROP_AUTOBAN}), refreshed by the BanExpiry
+     * <p>Cached autoban switch ({@link #PROP_AUTOBAN}), refreshed by the BanExpiry
      * sweeper like the other hot-path config. When false, banPeer() is a no-op,
      * the SYN burst gates do not count or strike, and no SYN is dropped for a
      * would-ban trip. Bans placed while it was enabled still expire naturally.
@@ -1022,13 +1022,13 @@ class ConnectionManager {
     private volatile boolean _autobanEnabled = DEFAULT_AUTOBAN != 0;
 
     /**
-     * Blacklist property for streaming.
+     * <p>Blacklist property for streaming.
      * @since 0.9.3
      */
     public static final String PROP_BLACKLIST = "i2p.streaming.blacklist";
 
     /**
-     * Autoban property: a dest is temporarily banned until this many minutes after
+     * <p>Autoban property: a dest is temporarily banned until this many minutes after
      * it first trips a flood threshold. Default 5 minutes. Short enough that
      * a legitimate client's retry window (30s connect timeout) overlaps with
      * the ban expiry, so retries succeed on the next attempt.  The previous
@@ -1037,11 +1037,11 @@ class ConnectionManager {
      * Tunable via {@code i2p.streaming.tempBanMinutes}. 0 disables autoban. @since 0.9.71+.
      */
     public static final String PROP_TEMP_BAN_MINUTES = "i2p.streaming.tempBanMinutes";
-    /** The default temp ban lasts 5 minutes. */
+    /** <p>The default temp ban lasts 5 minutes. */
     private static final long DEFAULT_TEMP_BAN_MINUTES = 5;
 
     /**
-     * Autoban property: the ceiling a repeat temp ban grows to inside
+     * <p>Autoban property: the ceiling a repeat temp ban grows to inside
      * {@link #BAN_ESCALATION_WINDOW_MS}, doubling from {@link #PROP_TEMP_BAN_MINUTES}
      * with each further trip. Default 30 minutes; a value at or below the base
      * turns escalation off.
@@ -1058,11 +1058,11 @@ class ConnectionManager {
      * @since 0.9.72+
      */
     public static final String PROP_TEMP_BAN_ESCALATE_MAX_MINUTES = "i2p.streaming.tempBanEscalateMaxMinutes";
-    /** Repeat bans double up to half an hour. */
+    /** <p>Repeat bans double up to half an hour. */
     private static final int DEFAULT_TEMP_BAN_ESCALATE_MAX_MINUTES = 30;
 
     /**
-     * How far back a previous temp ban still counts as a repeat for the same
+     * <p>How far back a previous temp ban still counts as a repeat for the same
      * destination.
      * <p>Six hours: the two repeat flooders measured on 2026-12-07 banned every
      * 15 minutes for most of a day, so a window of hours is what lets the hold
@@ -1074,27 +1074,27 @@ class ConnectionManager {
     static final long BAN_ESCALATION_WINDOW_MS = 6 * 60 * 60 * 1000L;
 
     /**
-     * Autoban property: whether autoban enforcement is enabled.
+     * <p>Autoban property: whether autoban enforcement is enabled.
      * 0 disables (no new bans are recorded and the SYN flood gates do not
      * strike or drop); nonzero enables. Default on. The BanExpiry sweeper runs
      * regardless, so per-dest gate state stays bounded and the cached autoban
      * config keeps refreshing while enforcement is off. @since 0.9.71+.
      */
     public static final String PROP_AUTOBAN = "i2p.streaming.autoban";
-    /** Negative means no permanent autoban. */
+    /** <p>Negative means no permanent autoban. */
     private static final int DEFAULT_AUTOBAN = -1;
 
     /**
-     * Autoban property: refusals from a single dest within a one-minute window
+     * <p>Autoban property: refusals from a single dest within a one-minute window
      * (as counted by _refusalCounter) at which the dest is auto-banned.
      * Tunable via {@code i2p.streaming.tempBanRefusals}. @since 0.9.71+.
      */
     public static final String PROP_TEMP_BAN_REFUSALS = "i2p.streaming.tempBanRefusals";
-    /** Default refused connections that trigger a temp ban. */
+    /** <p>Default refused connections that trigger a temp ban. */
     private static final long DEFAULT_TEMP_BAN_REFUSALS = 100;
 
     /**
-     * Autoban property: handshakes refused to one destination, because its last
+     * <p>Autoban property: handshakes refused to one destination, because its last
      * SYN-ACK went unanswered, at which the peer is held out outright instead of
      * refused per SYN. {@code 0} turns the gate off.
      * <p>The cooldown gate refuses a peer's SYNs at the door while its cooldown
@@ -1108,7 +1108,7 @@ class ConnectionManager {
      */
     public static final String PROP_SYN_ACK_REFUSAL_BAN = "i2p.streaming.synAckRefusalBan";
     /**
-     * Refusals inside {@link #SYN_ACK_REFUSAL_WINDOW_MS} that trigger the ban.
+     * <p>Refusals inside {@link #SYN_ACK_REFUSAL_WINDOW_MS} that trigger the ban.
      * <p>Two hundred, read off the measured refusal pace. A peer whose return path
      * to us is down retries at roughly one SYN a second, and the cooldown re-arms
      * each time one of its accepted handshakes gives up, so it is refused almost
@@ -1123,7 +1123,7 @@ class ConnectionManager {
     static final int DEFAULT_SYN_ACK_REFUSAL_BAN = 200;
 
     /**
-     * Autoban property: a dest sending more than tempBanSynBurst SYNs within a
+     * <p>Autoban property: a dest sending more than tempBanSynBurst SYNs within a
      * tempBanSynRate-ms rolling window is auto-banned. This is the sub-second
      * rate gate: a legit client (e.g. a BitTorrent announce on a timer) never bursts
      * tens of SYNs within a few hundred ms, but the observed tracker flood does
@@ -1131,11 +1131,11 @@ class ConnectionManager {
      * @since 0.9.71+
      */
     public static final String PROP_TEMP_BAN_RATE_MS = "i2p.streaming.tempBanSynRate";
-    /** The default SYN rate window is 1 second. */
+    /** <p>The default SYN rate window is 1 second. */
     private static final long DEFAULT_TEMP_BAN_RATE_MS = 1000;
 
     /**
-     * Autoban property: sub-second burst threshold (SYNs within rate window).
+     * <p>Autoban property: sub-second burst threshold (SYNs within rate window).
      * Default 40 SYNs per 1s = 40 req/s instantaneous.
      * A browser page load can fire 15-20 parallel connections, each with SYN
      * retransmits; empty-response retry dual-race adds up to 4 SYNs/s per
@@ -1145,11 +1145,11 @@ class ConnectionManager {
      * @since 0.9.71+
      */
     public static final String PROP_TEMP_BAN_SYN_BURST = "i2p.streaming.tempBanSynBurst";
-    /** Default SYNs in a burst that trigger a temp ban. */
+    /** <p>Default SYNs in a burst that trigger a temp ban. */
     private static final int DEFAULT_TEMP_BAN_SYN_BURST = 40;
 
     /**
-     * Autoban property: how many DISTINCT burst windows inside
+     * <p>Autoban property: how many DISTINCT burst windows inside
      * {@link #STRIKE_WINDOW_MS} a dest must trip before the SYN-burst gate
      * autobans it. Default 3.
      * <p>A single burst window is not abuse: a browser page load, a client with
@@ -1164,11 +1164,11 @@ class ConnectionManager {
      * @since 0.9.71+
      */
     public static final String PROP_TEMP_BAN_STRIKES = "i2p.streaming.tempBanStrikes";
-    /** Temp bans before a permanent ban. */
+    /** <p>Temp bans before a permanent ban. */
     private static final int DEFAULT_TEMP_BAN_STRIKES = 3;
 
     /**
-     * Strike window for the multi-strike SYN-burst gate: strikes more than
+     * <p>Strike window for the multi-strike SYN-burst gate: strikes more than
      * this many ms apart are forgiven, so the required count has to be met
      * inside one rolling window. A dest that trips once and then quiesces for
      * the window is forgiven (single unlucky page-load burst).
@@ -1177,7 +1177,7 @@ class ConnectionManager {
     static final long STRIKE_WINDOW_MS = 60 * 1000;
 
     /**
-     * Ban a dest for the configured duration. Idempotent; an existing longer ban
+     * <p>Ban a dest for the configured duration. Idempotent; an existing longer ban
      * is left in place so repeated abuse can't shrink it. No-op when autoban is
      * disabled ({@link #PROP_AUTOBAN} 0) or the duration is 0.
      *
@@ -1200,7 +1200,7 @@ class ConnectionManager {
     }
 
     /**
-     * As {@link #banPeer(Hash, String, long, boolean)}, with the first-offense hold
+     * <p>As {@link #banPeer(Hash, String, long, boolean)}, with the first-offense hold
      * named by the trigger rather than taken from the configured temp-ban minutes.
      * <p>A gate that only fires on behaviour already judged abusive wants a hold of
      * its own size: the SYN-ACK refusal gate holds an hour, where the shared
@@ -1280,13 +1280,13 @@ class ConnectionManager {
     }
 
     /**
-     * Sentinel for "no hold is in force", used where a hold's expiry would
+     * <p>Sentinel for "no hold is in force", used where a hold's expiry would
      * otherwise be confused with a real epoch time.
      */
     private static final long NO_HOLD = -1;
 
     /**
-     * The expiry to record for a destination being banned now: a hold still in
+     * <p>The expiry to record for a destination being banned now: a hold still in
      * force keeps its own expiry, and anything else - no entry at all, or one
      * whose time has already passed - takes the new one.
      * <p>The lapsed case is the whole point. Entries are pruned on a one-minute
@@ -1304,7 +1304,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure admission decision for the per-dest stream budget: one more stream
+     * <p>Pure admission decision for the per-dest stream budget: one more stream
      * fits while the dest's live count is strictly below the ceiling.
      * A non-positive ceiling disables the gate entirely (no cap enforced).
      * @param held streams currently reserved by the dest
@@ -1317,7 +1317,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision for the per-destination stream budget: a dest is over budget
+     * <p>Pure decision for the per-destination stream budget: a dest is over budget
      * once its live concurrent-stream count reaches the per-dest ceiling.
      * A non-positive ceiling disables the gate entirely.
      * @param streamCount live streams currently held by the dest
@@ -1330,7 +1330,7 @@ class ConnectionManager {
     }
 
     /**
-     * Atomically take one stream slot from a dest's budget: the ceiling check
+     * <p>Atomically take one stream slot from a dest's budget: the ceiling check
      * and the increment happen inside a single per-key {@code compute()}, so
      * two SYNs racing the gate can no longer both observe "room left" and
      * admit past the ceiling (the check-then-add this replaced).
@@ -1364,7 +1364,7 @@ class ConnectionManager {
     }
 
     /**
-     * Return one stream slot to a dest's budget. The count is clamped at zero
+     * <p>Return one stream slot to a dest's budget. The count is clamped at zero
      * and the entry is dropped once drained, so a mismatched teardown can
      * never drive a budget negative (which would hand out free slots) and an
      * idle dest leaves no entry behind.
@@ -1383,7 +1383,7 @@ class ConnectionManager {
     }
 
     /**
-     * Read the stream count a dest is actually holding in the ledger, or 0 if
+     * <p>Read the stream count a dest is actually holding in the ledger, or 0 if
      * it holds none.
      * @param ledger the per-dest stream ledger, non-null
      * @param h remote dest hash, non-null
@@ -1398,7 +1398,7 @@ class ConnectionManager {
     }
 
     /**
-     * Consume the reservation token bound to a receive stream ID, releasing
+     * <p>Consume the reservation token bound to a receive stream ID, releasing
      * the dest budget slot it owns. A token is removed first and released
      * after, so concurrent teardowns of the same ID cannot both return the
      * slot; a missing token is a no-op rather than a guess about which dest
@@ -1420,7 +1420,7 @@ class ConnectionManager {
     }
 
     /**
-     * Decrement a connect-attempt waiter count without ever going negative.
+     * <p>Decrement a connect-attempt waiter count without ever going negative.
      * <p>Waiters are released from a {@code finally} around the wait loop, so
      * an abandoned or failed attempt always drains its own increment exactly
      * once and a double release can only stop at zero.
@@ -1441,7 +1441,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure reconciliation step for one dest: how much of a ledger count that
+     * <p>Pure reconciliation step for one dest: how much of a ledger count that
      * exceeds the live connection table should survive this sweep.
      * <p>The excess is only dropped when the SAME excess was recorded by the
      * previous sweep (the candidate), which means it persisted across a whole
@@ -1475,7 +1475,7 @@ class ConnectionManager {
     }
 
     /**
-     * Reconcile the per-dest stream ledger against the live connection table.
+     * <p>Reconcile the per-dest stream ledger against the live connection table.
      * See {@link #reconcileStreamCount(int, int, Integer, int)} for the policy;
      * this walks the ledger, records or clears per-dest candidates, and prunes
      * candidates for dests that have left the ledger.
@@ -1526,7 +1526,7 @@ class ConnectionManager {
     }
 
     /**
-     * Take a stream slot from this dest's budget. See
+     * <p>Take a stream slot from this dest's budget. See
      * {@link #reserveStreamSlot(ConcurrentHashMap, Hash, int)}.
      * @param h remote dest hash, non-null on every real path
      * @param max the per-dest concurrent stream ceiling
@@ -1538,7 +1538,7 @@ class ConnectionManager {
     }
 
     /**
-     * Return a stream slot taken outside the token protocol (a SYN rejected
+     * <p>Return a stream slot taken outside the token protocol (a SYN rejected
      * after admission, or a connection built before a token was bound).
      * @param h remote dest hash, null-safe
      * @since 0.9.71+
@@ -1548,7 +1548,7 @@ class ConnectionManager {
     }
 
     /**
-     * Consume the reservation bound to a receive stream ID, releasing its slot.
+     * <p>Consume the reservation bound to a receive stream ID, releasing its slot.
      * @param receiveStreamId the connection's receive stream ID
      * @return the dest hash released, or null if no token was bound
      * @since 0.9.71+
@@ -1558,7 +1558,7 @@ class ConnectionManager {
     }
 
     /**
-     * Release whatever this connection still holds against a dest budget:
+     * <p>Release whatever this connection still holds against a dest budget:
      * first its reservation token, and only if no token was bound, its remote
      * peer (a connection built outside the reservation protocol, so the slot
      * must still be drained or the budget leaks forever).
@@ -1587,7 +1587,7 @@ class ConnectionManager {
     }
 
     /**
-     * The stored trigger description for an active temp-ban, if any.
+     * <p>The stored trigger description for an active temp-ban, if any.
      * @param h destination hash to look up
      * @return the recorded reason, or null if none stored
      * @since 0.9.71+
@@ -1597,7 +1597,7 @@ class ConnectionManager {
     }
 
     /**
-     * Repeat bans one destination is tracked for. Doubling from 5 minutes reaches
+     * <p>Repeat bans one destination is tracked for. Doubling from 5 minutes reaches
      * the 30-minute ceiling on the fourth trip, so counting further changes
      * nothing and only risks the counter running away.
      *
@@ -1606,7 +1606,7 @@ class ConnectionManager {
     static final int MAX_BAN_REPEATS = 8;
 
     /**
-     * Pure decision: which temp ban this destination is on, counting the one
+     * <p>Pure decision: which temp ban this destination is on, counting the one
      * being placed now.
      * <p>A ban a day ago is a one-off, not a pattern, so the count restarts once
      * {@code windowMs} has passed since the last one. Measured live on
@@ -1628,7 +1628,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: the history entry for the ban being placed now - which ban
+     * <p>Pure decision: the history entry for the ban being placed now - which ban
      * of the window it is, and when it was placed.
      * <p>One step, so the map update that stores it can be a single
      * {@code compute()}. The SYN-burst gate runs on an accept worker and the
@@ -1648,7 +1648,7 @@ class ConnectionManager {
     }
 
     /**
-     * Record the ban being placed now and report which ban of the window it is.
+     * <p>Record the ban being placed now and report which ban of the window it is.
      * <p>The read and the write are one {@code compute()} on the map, which is
      * the point: the SYN-burst gate runs on an accept worker and the refusal gate
      * on a packet handler, and both can ban the same destination in the same
@@ -1668,7 +1668,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: how long to hold a destination out, given which ban of the
+     * <p>Pure decision: how long to hold a destination out, given which ban of the
      * window it is.
      * <p>Doubling, capped: the first hold stays the short one that lets a
      * legitimate client's own retry succeed on the next attempt, while a peer
@@ -1696,7 +1696,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether the dest is currently temp-banned.
+     * <p>Whether the dest is currently temp-banned.
      * @param h dest hash to check
      * @param now current clock time
      * @return true if temp-banned and not yet expired
@@ -1709,7 +1709,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether a bannedUntil time is still in the future.
+     * <p>Whether a bannedUntil time is still in the future.
      * @param bannedUntil epoch ms; null treated as not banned
      * @param now current clock time
      * @return true if bannedUntil is non-null and greater than now
@@ -1720,7 +1720,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether a dest has tripped the autoban refusal threshold.
+     * <p>Whether a dest has tripped the autoban refusal threshold.
      * @param refusals count of refusals seen for the dest in the current window
      * @param threshold configured refusals-to-ban threshold
      * @return true when refusals exceed threshold
@@ -1731,7 +1731,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision for the sub-second SYN-burst gate: whether a dest has sent
+     * <p>Pure decision for the sub-second SYN-burst gate: whether a dest has sent
      * more than {@code burst} SYNs within the last {@code windowMs} ms.
      * @param burstStartMs epoch ms of the first SYN in the current burst window
      *                     (the ''oldest'' still counted), null if none
@@ -1753,7 +1753,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether a SYN from a dest tripped the sub-second burst gate. Side effects:
+     * <p>Whether a SYN from a dest tripped the sub-second burst gate. Side effects:
      * records the SYN in the per-dest rolling window. Allocation-free on the hot
      * path: an existing window is bumped in place rather than replaced, and the
      * window/burst limits are read from cached volatile fields refreshed by the
@@ -1809,21 +1809,21 @@ class ConnectionManager {
     }
 
     /**
-     * Outcome of evaluating one SYN burst-gate trip against the dest's recorded
+     * <p>Outcome of evaluating one SYN burst-gate trip against the dest's recorded
      * strike.
      * @since 0.9.71+
      */
     enum SynBurstAction {
-        /** Repeat trip inside the window that already struck, or the gate is disabled. */
+        /** <p>Repeat trip inside the window that already struck, or the gate is disabled. */
         IGNORE,
-        /** First trip, or a prior strike that aged out: record a strike, do not ban. */
+        /** <p>First trip, or a prior strike that aged out: record a strike, do not ban. */
         RECORD,
-        /** Nth distinct burst window inside the strike window: autoban. */
+        /** <p>Nth distinct burst window inside the strike window: autoban. */
         BAN
     }
 
     /**
-     * A recorded SYN-burst strike, and how many distinct burst windows this dest
+     * <p>A recorded SYN-burst strike, and how many distinct burst windows this dest
      * has tripped inside the current strike window. Forgiveness ages from the
      * strike TIME, not from the burst window that caused it: a burst window is
      * only milliseconds long, so keying forgiveness to the window start (the
@@ -1837,15 +1837,15 @@ class ConnectionManager {
      * @since 0.9.71+
      */
     static final class SynStrike {
-        /** Window start of the most recent burst (identity for same-window IGNORE). */
+        /** <p>Window start of the most recent burst (identity for same-window IGNORE). */
         final long windowStart;
-        /** Clock time of the most recent strike (forgiveness ages from here). */
+        /** <p>Clock time of the most recent strike (forgiveness ages from here). */
         final long strikeTime;
-        /** Distinct burst windows recorded in this run, including this one. */
+        /** <p>Distinct burst windows recorded in this run, including this one. */
         final int count;
 
         /**
-         * A single strike, i.e. the first trip from this dest.
+         * <p>A single strike, i.e. the first trip from this dest.
          *
          * @param windowStart window start of the burst that recorded the strike
          * @param strikeTime clock time at which the strike was recorded
@@ -1855,7 +1855,7 @@ class ConnectionManager {
         }
 
         /**
-         * Records a strike with the running count of distinct burst windows seen for this dest.
+         * <p>Records a strike with the running count of distinct burst windows seen for this dest.
          * @param windowStart window start of the burst that recorded the strike
          * @param strikeTime clock time at which the strike was recorded
          * @param count distinct burst windows recorded so far, at least 1
@@ -1868,7 +1868,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether {@code last} has aged out of the forgiveness window (or was
+     * <p>Whether {@code last} has aged out of the forgiveness window (or was
      * stamped in the future by a clock adjustment, which is treated the same
      * way so a skewed clock can never ban).
      * <p>Single source of truth: the decision function uses it to choose BAN
@@ -1890,7 +1890,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision for the multi-strike SYN-burst gate. Strikes mean DISTINCT
+     * <p>Pure decision for the multi-strike SYN-burst gate. Strikes mean DISTINCT
      * burst windows: repeat trips inside the window that recorded the most
      * recent strike are IGNOREd, so a single unlucky page-load burst can never
      * cost a 5-minute outage however far over threshold it goes. Only when a
@@ -1927,7 +1927,7 @@ class ConnectionManager {
     }
 
     /**
-     * Atomically evaluate and apply a burst-gate trip against {@code h}'s
+     * <p>Atomically evaluate and apply a burst-gate trip against {@code h}'s
      * recorded strike. The read-modify-write runs under
      * {@link ConcurrentHashMap#compute} so concurrent trips from one dest can
      * neither both miss a just-recorded first strike (double-counting a single
@@ -1962,7 +1962,7 @@ class ConnectionManager {
     }
 
     /**
-     * Record a SYN-burst strike for {@code h} and decide whether this trip
+     * <p>Record a SYN-burst strike for {@code h} and decide whether this trip
      * autobans (see {@link #synBurstStrikeAction}). First trip in a window (or
      * a trip after the strike window): store the strike, return false.
      * Repeat trips in an already-struck window: no-op, return false. Second
@@ -2001,7 +2001,7 @@ class ConnectionManager {
     }
 
     /**
-     * Package-visible flood gate for the retransmit-SYN path in
+     * <p>Package-visible flood gate for the retransmit-SYN path in
      * {@link ConnectionHandler#receiveNewSyn(Packet)}. A retransmitted SYN carries the
      * stream IDs of a connection that already exists in the manager, so it never
      * reaches {@link #receiveConnection(Packet)} (and thus never passes the
@@ -2039,7 +2039,7 @@ class ConnectionManager {
     }
 
     /**
-     * Returns the temp ban length from the config.
+     * <p>Returns the temp ban length from the config.
      *
      * @return the ban length in minutes
      */
@@ -2048,7 +2048,7 @@ class ConnectionManager {
     }
 
     /**
-     * The concurrent-stream cap to enforce right now. Normally this is the value
+     * <p>The concurrent-stream cap to enforce right now. Normally this is the value
      * captured into {@link #_defaultOptions} at init (the user-configured
      * {@code i2p.streaming.maxConcurrentStreams}); if the router's Tuner has armed an
      * override via {@link I2PSocketManagerFull#setMaxStreamsOverride}, the effective
@@ -2066,7 +2066,7 @@ class ConnectionManager {
     }
 
     /**
-     * The per-destination stream cap to enforce right now. The manager-wide cap
+     * <p>The per-destination stream cap to enforce right now. The manager-wide cap
      * from {@link #getEffectiveMaxStreams} already limits one destination, but it
      * limits <em>all</em> of them together, so a single host can spend the whole
      * budget — a router with the default unlimited manager cap has held thousands
@@ -2083,7 +2083,7 @@ class ConnectionManager {
     }
 
     /**
-     * The configured per-destination stream cap, read from {@code router.config}
+     * <p>The configured per-destination stream cap, read from {@code router.config}
      * on each admission check rather than captured into the connection options at
      * startup. The router rereads its config file every minute, so an edit there
      * binds on the next admission without a restart; the read is one map lookup on
@@ -2097,7 +2097,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pure decision: the per-destination ceiling to enforce given the two caps.
+     * <p>Pure decision: the per-destination ceiling to enforce given the two caps.
      * Either cap being unlimited (&le; 0) is simply left out of the min, so an
      * unlimited manager cap no longer lets one destination spend the whole
      * admission budget when a per-destination cap is configured.
@@ -2116,7 +2116,7 @@ class ConnectionManager {
     }
 
     /**
-     * How many streams this destination currently holds in the admission ledger,
+     * <p>How many streams this destination currently holds in the admission ledger,
      * including slots reserved by SYNs that have not become connections yet. The
      * refusal copy uses it so the reader sees the count that actually hit the cap
      * rather than having to infer it.
@@ -2133,7 +2133,7 @@ class ConnectionManager {
     }
 
     /**
-     * The cap to <em>report</em> in refusal log messages: the Tuner's current
+     * <p>The cap to <em>report</em> in refusal log messages: the Tuner's current
      * override when it has armed one, otherwise the user-configured ceiling.
      * <p>This deliberately differs from {@link #getEffectiveMaxStreams}, which
      * min's the override against the user ceiling and is the real enforcement
@@ -2155,7 +2155,7 @@ class ConnectionManager {
     }
 
     /**
-     * The clause a stream-cap refusal reports: which of the two caps bound, and
+     * <p>The clause a stream-cap refusal reports: which of the two caps bound, and
      * for the per-destination one, how many streams the dest actually holds. A
      * refusal that only ever names the manager-wide cap reads as a lie when the
      * manager cap is unlimited and the per-dest gate is what said no.
@@ -2174,7 +2174,7 @@ class ConnectionManager {
     }
 
     /**
-     * The refusal clause for an inbound SYN, naming the dest's live count from
+     * <p>The refusal clause for an inbound SYN, naming the dest's live count from
      * the ledger. See {@link #streamCapRefusal(int, int, int)}.
      *
      * @param h remote dest hash, null-safe
@@ -2187,18 +2187,18 @@ class ConnectionManager {
     }
 
     /**
-     * Maximum ping timeout. Tunable via {@code i2p.streaming.maxPingTimeout} (default: 300000).
+     * <p>Maximum ping timeout. Tunable via {@code i2p.streaming.maxPingTimeout} (default: 300000).
      * @return the max ping timeout
      */
     private long getMaxPingTimeout() {
         return _context.getProperty("i2p.streaming.maxPingTimeout", 5*60*1000);
     }
 
-    /** Largest pong payload accepted, in bytes. */
+    /** <p>Largest pong payload accepted, in bytes. */
     private static final int MAX_PONG_PAYLOAD = 32;
 
     /**
-     * Once over throttle limits, respond this many times before just dropping.
+     * <p>Once over throttle limits, respond this many times before just dropping.
      * Tunable via {@code i2p.streaming.dropOverLimit} (default: 3).
      * @return the drop over limit
      */
@@ -2207,20 +2207,20 @@ class ConnectionManager {
     }
 
     /**
-     * Config key enabling the PONG response delay.
+     * <p>Config key enabling the PONG response delay.
      *
      * @since 0.9.54+
      */
     private static final String PROP_ENABLE_PONG_DELAY = "i2p.streaming.enablePongDelay";
-    /** Pong delay is off by default. */
+    /** <p>Pong delay is off by default. */
     private static final boolean DEFAULT_ENABLE_PONG_DELAY = false;
-    /** Longest artificial pong delay, in ms. */
+    /** <p>Longest artificial pong delay, in ms. */
     private static final int MAX_PONG_DELAY = 50;
-    /** Property: maximum pong delay in ms. */
+    /** <p>Property: maximum pong delay in ms. */
     static final String PROP_MAX_PONG_DELAY = "i2p.streaming.maxPongDelay";
 
     /**
-     * The http 429 response sent when over the limit.
+     * <p>The http 429 response sent when over the limit.
      * See also: <a href="https://datatracker.ietf.org/doc/html/rfc6585">RFC 6585 (additional HTTP status codes)</a>
      * See also: <a href="https://stackoverflow.com/questions/16022624/examples-of-http-api-rate-limiting-http-response-headers">rate limit responses</a>
      */
@@ -2239,7 +2239,7 @@ class ConnectionManager {
          "</body>\n" +
          "</html>";
     /**
-     * Manage all conns for this session.
+     * <p>Manage all conns for this session.
      *
      * @param context the I2P app context
      * @param session the primary session, packets may come in on subsessions also
@@ -2407,7 +2407,7 @@ class ConnectionManager {
     }
 
     /**
-     * Look up a connection by its inbound stream ID.
+     * <p>Look up a connection by its inbound stream ID.
      *
      * @param id the inbound stream ID
      * @return the connection, or null if not found
@@ -2417,7 +2417,7 @@ class ConnectionManager {
     }
 
     /**
-     * Look up a connection by its outbound stream ID.
+     * <p>Look up a connection by its outbound stream ID.
      * Not guaranteed to be unique, but in case we receive more than one packet
      * on an inbound connection that we haven't ack'ed yet...
      *
@@ -2429,7 +2429,7 @@ class ConnectionManager {
     }
 
     /**
-     * How many connections are open through this manager right now, inbound and
+     * <p>How many connections are open through this manager right now, inbound and
      * outbound alike. Every connection has a receive stream ID, so the inbound
      * map holds all of them.
      *
@@ -2441,7 +2441,7 @@ class ConnectionManager {
     }
 
     /**
-     * Was this conn recently closed?
+     * <p>Was this conn recently closed?
      * @param inboundID the inbound stream ID to look up in the recently-closed LRU
      * @return true if the connection was closed recently and is still being tracked
      * @since 0.9.12
@@ -2455,7 +2455,7 @@ class ConnectionManager {
     }
 
     /**
-     * Socket accept() timeout.
+     * <p>Socket accept() timeout.
      * @param x accept timeout in milliseconds, passed through to the listener's accept()
      */
     public void setSoTimeout(long x) {
@@ -2463,7 +2463,7 @@ class ConnectionManager {
     }
 
     /**
-     * Socket accept() timeout.
+     * <p>Socket accept() timeout.
      * @return accept timeout in ms.
      */
     public long getSoTimeout() {
@@ -2471,7 +2471,7 @@ class ConnectionManager {
     }
 
     /**
-     * Enable or disable acceptance of incoming connections.
+     * <p>Enable or disable acceptance of incoming connections.
      * When first enabled, initializes throttlers if needed.
      *
      * @param allow true to accept incoming connections
@@ -2489,7 +2489,7 @@ class ConnectionManager {
     }
 
     /**
-     * Update the throttler options.
+     * <p>Update the throttler options.
      *
      * @since 0.9.3
      */
@@ -2521,7 +2521,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether incoming connections are accepted.
+     * <p>Whether incoming connections are accepted.
      * @return if we should accept connections
      */
     public boolean getAllowIncomingConnections() {
@@ -2529,7 +2529,7 @@ class ConnectionManager {
     }
 
     /**
-     * Create a new connection based on the SYN packet we received.
+     * <p>Create a new connection based on the SYN packet we received.
      * <p>
      * Ownership of the packet's pooled payload is decided here:
      * {@link #acceptSyn(Packet)} never touches it, so every exit from that stage
@@ -2579,7 +2579,7 @@ class ConnectionManager {
     }
 
     /**
-     * Everything about a new inbound connection up to the point where its
+     * <p>Everything about a new inbound connection up to the point where its
      * payload is handed over: the SYN burst gates, the admission reservation,
      * the options and MTU negotiation, and the connection's construction.
      * Leaves the packet's payload alone - the caller owns it and returns it on
@@ -2827,7 +2827,7 @@ class ConnectionManager {
     }
 
     /**
-     * Send the configured response for a rejected SYN (RESET, HTTP-style
+     * <p>Send the configured response for a rejected SYN (RESET, HTTP-style
      * Retry-After payload, or custom payload), subject to the peer's throttler
      * status. Only called when the SYN was already judged rejectable;
      * extracted from {@link #receiveConnection(Packet)} to bound its
@@ -2886,7 +2886,7 @@ class ConnectionManager {
     }
 
     /**
-     * The payload to send in a limit-response SYN/CLOSE, or null for a RESET.
+     * <p>The payload to send in a limit-response SYN/CLOSE, or null for a RESET.
      * <p>Pure decision helper (extracted from {@code receiveConnection}):
      * the "reset" limit action, an empty action, and port 443 (the synth
      * HTTPS over I2P port, which must not be tricked into a text payload)
@@ -2917,7 +2917,7 @@ class ConnectionManager {
     }
 
     /**
-     * Whether a SYN's 8 NACK words match the local destination hash.
+     * <p>Whether a SYN's 8 NACK words match the local destination hash.
      * A NACK that does not match the local hash means the sender is wrong
      * about who we are; extracted so the word-split comparison is unit-testable.
      *
@@ -2938,7 +2938,7 @@ class ConnectionManager {
     }
 
     /**
-     * Process a ping by checking for throttling, etc., then sending a pong.
+     * <p>Process a ping by checking for throttling, etc., then sending a pong.
      *
      * @param con null if unknown
      * @param ping Ping packet to process, must have From and Sig fields,
@@ -2999,7 +2999,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pick a new random stream ID for the con and assign it,
+     * <p>Pick a new random stream ID for the con and assign it,
      * taking care to avoid duplicates, and put it in the connection table.
      * <p>Binds this stream's budget reservation here, inside the same critical
      * section that publishes the ID, so the token becomes the source of truth
@@ -3043,7 +3043,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pick a new random stream ID for a ping and assign it,
+     * <p>Pick a new random stream ID for a ping and assign it,
      * taking care to avoid duplicates, and return it.
      *
      * @param req the ping request to register under the new ID
@@ -3065,7 +3065,7 @@ class ConnectionManager {
     }
 
     /**
-     * Pick a new random stream ID that we are rejecting,
+     * <p>Pick a new random stream ID that we are rejecting,
      * taking care to avoid duplicates, and return it.
      *
      * @return the fresh stream ID recorded in the recently-closed set
@@ -3086,7 +3086,7 @@ class ConnectionManager {
     }
 
     /**
-     * Default stream delay maximum when no connect timeout is set.
+     * <p>Default stream delay maximum when no connect timeout is set.
      * Tunable via {@code i2p.streaming.defaultStreamDelayMax} (default: 10000).
      * @return the default stream delay max
      */
@@ -3095,7 +3095,7 @@ class ConnectionManager {
     }
 
     /**
-     * Build a new connection to the given peer.  This blocks if there is no
+     * <p>Build a new connection to the given peer.  This blocks if there is no
      * connection delay, otherwise it returns immediately.
      *
      * @param peer Destination to contact, non-null
@@ -3252,7 +3252,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
       }
 
       /**
-       * Common post-creation setup for both pooled and new connections.
+       * <p>Common post-creation setup for both pooled and new connections.
        * Handles cooldown, waitForConnect, stats recording. A destination whose
        * cooldown has outgrown the refusal threshold is refused here, before any
        * SYN is queued - see {@link #refuseCooldown(long, long)}.
@@ -3390,7 +3390,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Record that a path to a destination died after the stream had established
+     * <p>Record that a path to a destination died after the stream had established
      * - the retransmit limit, or a liveness backstop firing on a stalled stream.
      * <p>{@link #finalizeConnection} records only what {@code waitForConnect()}
      * reports, so a stream that connects cleanly and then stalls for its full
@@ -3415,7 +3415,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Handshakes we answered and the peer never completed, per peer, in the same
+     * <p>Handshakes we answered and the peer never completed, per peer, in the same
      * shape as {@link #_destFailures}: {time of the last one, consecutive strikes,
      * 1 if a stream died after it established else 0}.
      * <p>Separate from {@link #_destFailures} on purpose: that map delays connects
@@ -3429,7 +3429,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     private final ConcurrentHashMap<Hash, long[]> _synAckFailures = new ConcurrentHashMap<>(4);
 
     /**
-     * Handshake refusals per destination, {@code {count, window start}}, counted
+     * <p>Handshake refusals per destination, {@code {count, window start}}, counted
      * while the SYN-ACK cooldown is refusing that peer's SYNs. The cooldown is a
      * per-packet decision with no memory across packets, so a peer that retries at
      * a SYN a second is refused forever and never held out; this tally is what ends
@@ -3440,7 +3440,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     private final ConcurrentHashMap<Hash, long[]> _synAckRefusals = new ConcurrentHashMap<>(4);
 
     /**
-     * The destination hashes of the local destinations this JVM runs a streaming
+     * <p>The destination hashes of the local destinations this JVM runs a streaming
      * manager for - our own client and server tunnel destinations.
      * <p>Static because the question is asked by the manager serving one of our
      * tunnels about a handshake started by another of them. A client tunnel that
@@ -3460,7 +3460,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     private static final ConcurrentHashSet<Hash> _localDests = new ConcurrentHashSet<>(8);
 
     /**
-     * This manager's own local destination hash, kept so {@link #shutdown()} can
+     * <p>This manager's own local destination hash, kept so {@link #shutdown()} can
      * take it out of {@link #_localDests}.
      *
      * @since 0.9.72+
@@ -3468,7 +3468,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     private final Hash _myDestHash;
 
     /**
-     * Whether this destination is one of ours - a local tunnel destination this
+     * <p>Whether this destination is one of ours - a local tunnel destination this
      * JVM runs a streaming manager for.
      * <p>A handshake between two of our own tunnels has no third party to blame
      * for a failed leg, and refusing it takes away a tunnel from a local client
@@ -3484,7 +3484,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Base handshake cooldown: how long a peer is refused after the first
+     * <p>Base handshake cooldown: how long a peer is refused after the first
      * unanswered SYN-ACK, doubling per consecutive failure up to
      * {@link #getSynAckCooldownMaxMs()}.
      * <p>Longer than the connect cooldown (5s) because the failure it prices is
@@ -3499,7 +3499,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ceiling on the handshake cooldown, separate from the connect cooldown's
+     * <p>Ceiling on the handshake cooldown, separate from the connect cooldown's
      * {@link #getDestCooldownMaxMs()}.
      * <p>The connect cooldown prices a destination <em>we</em> keep failing to
      * reach, and ten minutes of that costs us nothing. This one prices a
@@ -3519,7 +3519,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Forget a peer's handshake record because it completed a handshake with us.
+     * <p>Forget a peer's handshake record because it completed a handshake with us.
      * <p>Proof of life, the same rule {@link #forgetsOnConnectSuccess(long[])}
      * applies to the connect cooldown: a peer that ACKed our SYN-ACK has shown
      * the return path works, so the record that said it did not has done its job.
@@ -3536,7 +3536,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Note that a peer never acknowledged our SYN-ACK, so that if it fails again
+     * <p>Note that a peer never acknowledged our SYN-ACK, so that if it fails again
      * its next SYN is refused at the door rather than answered another full
      * handshake window.
      * <p>The first give-up is recorded but refuses nothing on its own - see
@@ -3560,7 +3560,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Whether a new SYN from this peer should be refused because its last
+     * <p>Whether a new SYN from this peer should be refused because its last
      * handshake was never completed. A destination of our own is never refused -
      * see {@link #_localDests}.
      *
@@ -3580,7 +3580,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Count one handshake refused to a peer whose last SYN-ACK went unanswered, and
+     * <p>Count one handshake refused to a peer whose last SYN-ACK went unanswered, and
      * hold the peer out outright once it is past the limit.
      * <p>The cooldown gate is not a punishment and never ends by itself: it refuses
      * each SYN as it arrives, and the peer's own retry cadence sets the pace. Over
@@ -3611,7 +3611,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Give-ups a peer must accumulate before the handshake cooldown starts
+     * <p>Give-ups a peer must accumulate before the handshake cooldown starts
      * refusing its SYNs.
      * <p>One unanswered SYN-ACK is a path problem, not a peer problem, and
      * refusing for it makes an outage we caused: 31 give-ups in a 54-minute
@@ -3627,7 +3627,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     static final int SYN_ACK_ARM_STRIKES = 2;
 
     /**
-     * How long the refusals that arm the outright handshake ban are counted over.
+     * <p>How long the refusals that arm the outright handshake ban are counted over.
      * An hour, not the cooldown window: the cooldown is what makes refusing the
      * peer's SYNs cheap, and a peer still inside it an hour later has shown the
      * same behaviour for an hour.
@@ -3637,7 +3637,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     static final long SYN_ACK_REFUSAL_WINDOW_MS = 60 * 60 * 1000L;
 
     /**
-     * How long a peer past {@link #PROP_SYN_ACK_REFUSAL_BAN} is held out.
+     * <p>How long a peer past {@link #PROP_SYN_ACK_REFUSAL_BAN} is held out.
      * An hour: such a peer retries at about one SYN a second, so a five-minute
      * hold ends long before anything about its behaviour changes, and the ban
      * exists to end the loop rather than to pace it.
@@ -3647,7 +3647,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     static final long SYN_ACK_ABUSE_BAN_MS = 60 * 60 * 1000L;
 
     /**
-     * Pure decision: does this peer's record still hold it out of the handshake
+     * <p>Pure decision: does this peer's record still hold it out of the handshake
      * business?
      * <p>Pure so the boundary can be pinned without a running connection manager:
      * the cooldown must cover the whole window the failure cost (16s measured) and
@@ -3666,7 +3666,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Pure decision: the refusal tally for a destination after one more handshake
+     * <p>Pure decision: the refusal tally for a destination after one more handshake
      * is refused to it.
      * <p>The window restarts on the first refusal after it lapses, so a peer that
      * floods for an hour and then stops does not still carry yesterday's
@@ -3685,7 +3685,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Pure decision: has this peer been refused often enough to be held out
+     * <p>Pure decision: has this peer been refused often enough to be held out
      * outright rather than refused packet by packet?
      *
      * @param refusals refusals counted against it in the current window
@@ -3698,7 +3698,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Drop handshake records older than any cooldown they could still arm.
+     * <p>Drop handshake records older than any cooldown they could still arm.
      *
      * @param now current time in ms
      * @since 0.9.72+
@@ -3720,7 +3720,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * How long a destination the tunnel filter blocks is told to wait before it
+     * <p>How long a destination the tunnel filter blocks is told to wait before it
      * may retry. The filter is configuration, so a change takes effect well
      * before this expires; and it is far short of {@link #MAX_TIME}, which means
      * "do not come back" and is what the blacklist refusals use.
@@ -3730,7 +3730,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     static final int FILTER_RETRY_AFTER_S = 3600;
 
     /**
-     * The refusal handed to a destination the tunnel filter blocks. Kept as a
+     * <p>The refusal handed to a destination the tunnel filter blocks. Kept as a
      * helper so the retry-after and the wording are stated once and can be
      * pinned without a SYN and a running connection manager.
      *
@@ -3744,21 +3744,21 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Encapsulates a connection rejection reason with an optional
+     * <p>Encapsulates a connection rejection reason with an optional
      * Retry-After duration in seconds.
      *
      * @since 0.9.49
      */
     static class Reason {
-        /** The refusal message to log. */
+        /** <p>The refusal message to log. */
         private final String txt;
-        /** How long the peer is told to wait before retrying, in seconds. */
+        /** <p>How long the peer is told to wait before retrying, in seconds. */
         private final int seconds;
-        /** True to keep the refusal out of the logs. */
+        /** <p>True to keep the refusal out of the logs. */
         private final boolean silent;
 
         /**
-         * Record a rejection reason that logs at WARN on every occurrence.
+         * <p>Record a rejection reason that logs at WARN on every occurrence.
          *
          * @param text text recorded as the reason and returned by {@link #toString()}
          * @param secs seconds for the Retry-After header
@@ -3768,7 +3768,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Record a rejection reason, optionally suppressing its WARN log.
+         * <p>Record a rejection reason, optionally suppressing its WARN log.
          *
          * @param text text recorded as the reason and returned by toString()
          * @param secs seconds for the Retry-After header
@@ -3781,30 +3781,30 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Text description of the reason.
+         * <p>Text description of the reason.
          */
         @Override
         public String toString() { return txt; }
 
         /**
-         * Seconds for the Retry-After header.
+         * <p>Seconds for the Retry-After header.
          * @return the Retry-After delay in seconds, 0 for none
          */
         public int getSeconds() { return seconds; }
 
         /**
-         * Whether per-rejection logging should be suppressed.
+         * <p>Whether per-rejection logging should be suppressed.
          * @return true to skip the WARN log for this rejection
          */
         public boolean isSilent() { return silent; }
     }
 
-    /** Largest ban length accepted, effectively forever. */
+    /** <p>Largest ban length accepted, effectively forever. */
     private static final int MAX_TIME = 9999999;
 
 
     /**
-     * Check if a connection should be rejected based on blacklists,
+     * <p>Check if a connection should be rejected based on blacklists,
      * access lists, throttling, and the connection filter.
      *
      * @param syn the incoming SYN packet
@@ -3931,52 +3931,52 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
 
 
     /**
-     * Message handler for this manager.
+     * <p>Message handler for this manager.
      * @return the message handler
      */
     public MessageHandler getMessageHandler() { return _messageHandler; }
     /**
-     * Packet handler for this manager.
+     * <p>Packet handler for this manager.
      * @return the packet handler
      */
     public PacketHandler getPacketHandler() { return _packetHandler; }
 
     /**
-     * This is the primary session only.
+     * <p>This is the primary session only.
      *
      * @return the primary session passed to the constructor, not a subsession
      */
     public I2PSession getSession() { return _session; }
 
     /**
-     * Update opts from share.
+     * <p>Update opts from share.
      * @param con the connection whose options are being refreshed
      */
     public void updateOptsFromShare(Connection con) { _tcbShare.updateOptsFromShare(con); }
     /**
-     * Update share opts.
+     * <p>Update share opts.
      * @param con the connection whose options are being refreshed
      */
     public void updateShareOpts(Connection con) { _tcbShare.updateShareOpts(con); }
     /**
-     * Connection handler for this manager.
+     * <p>Connection handler for this manager.
      * @return the handler running the connection state machines
      */
     public ConnectionHandler getConnectionHandler() { return _connectionHandler; }
     /**
-     * Outbound packet queue.
+     * <p>Outbound packet queue.
      * @return the queue of packets waiting to be sent
      */
     public PacketQueue getPacketQueue() { return _outboundQueue; }
     /**
-     * Do we respond to pings that aren't on an existing connection?
+     * <p>Do we respond to pings that aren't on an existing connection?
      *
      * @return true if we answer pings
      */
     public boolean answerPings() { return _defaultOptions.getAnswerPings(); }
 
     /**
-     * Drop every connection, sending a RESET instead of a CLOSE handshake.
+     * <p>Drop every connection, sending a RESET instead of a CLOSE handshake.
      * This will not close the ServerSocket.
      * This will not kill the timer threads.
      * <p>
@@ -4034,7 +4034,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Kill all connections and the timers.
+     * <p>Kill all connections and the timers.
      * Don't bother sending close packets.
      * As of 0.9.17, this will close the ServerSocket, killing one thread in accept().
      * <p>
@@ -4064,19 +4064,19 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Wrapper for a pooled connection with metadata.
+     * <p>Wrapper for a pooled connection with metadata.
      * @since 0.9.71+
      */
     private static class PooledConnection {
-        /** The pooled connection. */
+        /** <p>The pooled connection. */
         final Connection connection;
-        /** When the connection entered the pool. */
+        /** <p>When the connection entered the pool. */
         final long pooledAt;
-        /** When the connection was last used. */
+        /** <p>When the connection was last used. */
         final AtomicLong lastUsed;
 
         /**
-         * Puts one connection in the pool.
+         * <p>Puts one connection in the pool.
          *
          * @param con the connection to pool
          * @param now the current time
@@ -4088,7 +4088,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Whether the pooled connection has exceeded max idle time.
+         * <p>Whether the pooled connection has exceeded max idle time.
          *
          * @param maxIdleMs the most time a connection may sit idle, in milliseconds
          * @param now the current time
@@ -4099,7 +4099,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Update the last-used timestamp.
+         * <p>Update the last-used timestamp.
          *
          * @param now the time to record
          */
@@ -4109,7 +4109,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Try to acquire a pooled connection for the given destination.
+     * <p>Try to acquire a pooled connection for the given destination.
      * Returns a valid connection or null if none available.
      *
      * @param peer the destination whose pool bucket is polled, non-null
@@ -4154,7 +4154,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Return a connection to the pool if healthy.
+     * <p>Return a connection to the pool if healthy.
      * Called from {@link #removeConnection(Connection)}.
      *
      * @param con the connection being retired; skipped unless it is
@@ -4201,7 +4201,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Periodic pool cleanup — evicts stale connections, then drops the buckets
+     * <p>Periodic pool cleanup — evicts stale connections, then drops the buckets
      * they leave behind. Without the second step the {@link #_streamPools} key
      * set grows with every destination the manager has ever pooled a stream to:
      * an emptied deque is still a map entry, and a destination that is never
@@ -4223,7 +4223,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Remove destination buckets whose connection deque has gone empty, so a
+     * <p>Remove destination buckets whose connection deque has gone empty, so a
      * destination that is no longer contacted does not keep a (now-empty) pool
      * entry alive forever. {@link #returnToPool} recreates a bucket on demand via
      * {@code computeIfAbsent}, so dropping an empty one is safe. Weakly-consistent
@@ -4241,7 +4241,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         return before - pools.size();
     }
     /**
-     * Register outbound id.
+     * <p>Register outbound id.
      *
      * @param con the connection whose send stream ID is bound to it, ignored when &lt;= 0
      */
@@ -4252,7 +4252,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Remove a connection from the manager.
+     * <p>Remove a connection from the manager.
      *
      * @param con Connection to drop.
      */
@@ -4301,7 +4301,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Publish a closing connection's lifetime counters. Called once per stream
+     * <p>Publish a closing connection's lifetime counters. Called once per stream
      * from {@link net.i2p.client.streaming.impl.Connection#disconnectComplete}, which is the single funnel every
      * teardown goes through — deliberately not gated on whether the dispatch
      * table still held the connection. A hard-killed or already-unlinked stream
@@ -4366,7 +4366,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Connections currently managed.
+     * <p>Connections currently managed.
      * @return set of Connection objects
      */
     public Set<Connection> listConnections() {
@@ -4374,7 +4374,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination and wait for a pong.
+     * <p>Ping the destination and wait for a pong.
      *
      * @param peer the resolved destination to ping
      * @param timeoutMs greater than zero
@@ -4385,7 +4385,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination and wait for a pong.
+     * <p>Ping the destination and wait for a pong.
      *
      * @param peer the resolved destination to ping
      * @param fromPort the source port
@@ -4399,7 +4399,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination, optionally waiting for a pong.
+     * <p>Ping the destination, optionally waiting for a pong.
      *
      * @param peer the resolved destination to ping
      * @param fromPort the source port
@@ -4414,7 +4414,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination, optionally waiting for a pong.
+     * <p>Ping the destination, optionally waiting for a pong.
      *
      * @param peer the resolved destination to ping
      * @param fromPort the source port
@@ -4462,7 +4462,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination with a payload and wait for the pong.
+     * <p>Ping the destination with a payload and wait for the pong.
      *
      * @param peer the resolved destination to ping
      * @param fromPort the source port
@@ -4515,7 +4515,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination through a specific subsession, waiting for the pong.
+     * <p>Ping the destination through a specific subsession, waiting for the pong.
      *
      * @param peer the resolved destination to ping
      * @param session the subsession to use (must not be null)
@@ -4530,7 +4530,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination through a specific subsession, optionally blocking.
+     * <p>Ping the destination through a specific subsession, optionally blocking.
      *
      * @param peer the resolved destination to ping
      * @param session the subsession to use (must not be null)
@@ -4577,7 +4577,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Ping the destination with a payload through a specific subsession.
+     * <p>Ping the destination with a payload through a specific subsession.
      *
      * @param peer the resolved destination to ping
      * @param session the subsession to use (must not be null)
@@ -4629,29 +4629,29 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * The callback interface for a pong.
+     * <p>The callback interface for a pong.
      * Unused? Not part of the public streaming API.
      */
     public interface PingNotifier {
         /**
-         * Notify the caller that the ping completed.
+         * <p>Notify the caller that the ping completed.
          * @param ok true if pong received; false if timed out
          */
         public void pingComplete(boolean ok);
     }
 
     /**
-     * Timer event that removes a pending ping from the map
+     * <p>Timer event that removes a pending ping from the map
      * and notifies the caller on timeout.
      */
     private class PingFailed extends SimpleTimer2.TimedEvent {
-        /** The ping id that timed out. */
+        /** <p>The ping id that timed out. */
         private final Long _id;
-        /** Notified that the ping failed. */
+        /** <p>Notified that the ping failed. */
         private final PingNotifier _notifier;
 
         /**
-         * Create the timeout event for one outstanding ping.
+         * <p>Create the timeout event for one outstanding ping.
          *
          * @param id the id of the outstanding ping
          * @param notifier the notifier to call on timeout
@@ -4663,7 +4663,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Remove the pending ping and notify the caller on timeout.
+         * <p>Remove the pending ping and notify the caller on timeout.
          */
         public void timeReached() {
             PingRequest pr = _pendingPings.remove(_id);
@@ -4677,7 +4677,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Live connection count per dest, preferring the reservation token (the
+     * <p>Live connection count per dest, preferring the reservation token (the
      * dest that was actually charged at admission) and falling back to the
      * connection's remote peer for anything bound outside the protocol.
      * Built per sweep. A dest with no live connection is simply absent.
@@ -4700,7 +4700,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Bound reservation tokens per dest: the ABA floor for
+     * <p>Bound reservation tokens per dest: the ABA floor for
      * {@link #reconcileStreamCount(int, int, Integer, int)}. A token exists
      * for exactly the admissions that own a slot (it is bound after the
      * connection is published and released together with the count), so a
@@ -4721,7 +4721,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Periodically drops temp-bans whose time has elapsed and resets the
+     * <p>Periodically drops temp-bans whose time has elapsed and resets the
      * per-dest refusal window, so a ban always expires (24h default) and the
      * refusal counter doesn't grow unbounded. Mirrors ConnThrottler.Cleaner.
      * Also reconciles the per-dest stream budgets against the live
@@ -4729,11 +4729,11 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * @since 0.9.71+
      */
     private class BanExpiry extends SimpleTimer2.TimedEvent {
-        /** Ban expiry passes run every 1 minute. */
+        /** <p>Ban expiry passes run every 1 minute. */
         private static final long PERIOD = 60 * 1000;
 
         /**
-         * Set by stop(); blocks both further sweeps and, critically, the
+         * <p>Set by stop(); blocks both further sweeps and, critically, the
          * self re-arm at the end of timeReached(). {@code TimedEvent.schedule()}
          * unconditionally clears _cancelAfterRun, so a bare cancel() racing
          * a sweep that had already started would be undone by that
@@ -4742,14 +4742,14 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
          */
         private volatile boolean _stopped;
 
-        /** Prepares the periodic ban expiry pass. */
+        /** <p>Prepares the periodic ban expiry pass. */
         BanExpiry() {
             super(_context.simpleTimer2());
             schedule(PERIOD + (PERIOD / 2));
         }
 
         /**
-         * Shut this sweeper down permanently: cancel the pending run and
+         * <p>Shut this sweeper down permanently: cancel the pending run and
          * prevent timeReached() from re-arming itself. Called from
          * {@link net.i2p.client.streaming.impl.ConnectionManager#shutdown}, which owns this instance.
          * @since 0.9.71+
@@ -4760,7 +4760,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Whether {@link #stop} has been called.
+         * <p>Whether {@link #stop} has been called.
          * @return true once stopped
          * @since 0.9.71+
          */
@@ -4875,19 +4875,19 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Holds the state for a pending ping request, including
+     * <p>Holds the state for a pending ping request, including
      * optional payload and notification callback.
      */
     private static class PingRequest {
-        /** Whether the pong has arrived. */
+        /** <p>Whether the pong has arrived. */
         private boolean _ponged;
-        /** The payload echoed back by the pong. */
+        /** <p>The payload echoed back by the pong. */
         private ByteArray _payload;
-        /** Notified when the pong arrives. */
+        /** <p>Notified when the pong arrives. */
         private final PingNotifier _notifier;
 
         /**
-         * Ping request.
+         * <p>Ping request.
          * @param notifier may be null
          */
         public PingRequest(PingNotifier notifier) {
@@ -4895,7 +4895,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Record the pong and notify the caller.
+         * <p>Record the pong and notify the caller.
          * @param payload may be null
          */
         public void pong(ByteArray payload) {
@@ -4910,14 +4910,14 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         }
 
         /**
-         * Whether a pong has been received.
+         * <p>Whether a pong has been received.
          *
          * @return true when the pong arrived
          */
         public synchronized boolean pongReceived() { return _ponged; }
 
         /**
-         * Payload received in the pong.
+         * <p>Payload received in the pong.
          * @return null if no payload or no pong received
          * @since 0.9.18
          */
@@ -4925,7 +4925,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Process a received pong response.
+     * <p>Process a received pong response.
      *
      * @param pingId the ping stream ID to match
      * @param payload the pong payload, may be null
@@ -4937,7 +4937,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Connection summary for log messages.
+     * <p>Connection summary for log messages.
      *
      * @since 0.9.21
      */

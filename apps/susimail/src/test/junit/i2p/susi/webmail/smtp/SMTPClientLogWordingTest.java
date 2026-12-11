@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the SMTP capability line. The server's EHLO answer used to be logged as
+ * <p>Tests the SMTP capability line. The server's EHLO answer used to be logged as
  * up to three separate fragments, so a reader could not tell which capabilities
  * were absent, and the size limit was a bare byte count.
  *
@@ -21,7 +21,7 @@ public class SMTPClientLogWordingTest {
     }
 
     /**
-     * The limit is a size, not a count, so it is written with its unit.
+     * <p>The limit is a size, not a count, so it is written with its unit.
      */
     @Test
     public void testSizeLimitCarriesAUnit() {

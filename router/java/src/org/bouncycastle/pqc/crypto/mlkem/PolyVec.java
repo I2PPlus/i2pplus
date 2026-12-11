@@ -3,24 +3,24 @@ package org.bouncycastle.pqc.crypto.mlkem;
 import java.util.Arrays;
 
 /**
- * Vector of polynomials for ML-KEM operations.
+ * <p>Vector of polynomials for ML-KEM operations.
  * Provides operations on collections of polynomials used in lattice cryptography.
  */
 class PolyVec
 {
     /**
-     * The polynomials held by this vector, in order, always kyberK long.
+     * <p>The polynomials held by this vector, in order, always kyberK long.
      */
     Poly[] vec;
-    /** The engine whose arithmetic this vector uses. */
+    /** <p>The engine whose arithmetic this vector uses. */
     private MLKEMEngine engine;
-    /** How many polynomials the vector holds. */
+    /** <p>How many polynomials the vector holds. */
     private int kyberK;
-    /** Length of the encoded vector, in bytes. */
+    /** <p>Length of the encoded vector, in bytes. */
     private int polyVecBytes;
 
     /**
-     * Create a vector sized from the engine's Kyber parameter set.
+     * <p>Create a vector sized from the engine's Kyber parameter set.
      *
      * @param engine the engine supplying the KyberK and vector byte-length parameters
      */
@@ -38,7 +38,7 @@ class PolyVec
     }
 
     /**
-     * Create a vector that refuses to be sized.
+     * <p>Create a vector that refuses to be sized.
      *
      * @throws Exception always, because an engine is required to size the vector
      */
@@ -49,7 +49,7 @@ class PolyVec
     }
 
     /**
-     * Get the polynomial stored at a position in this vector.
+     * <p>Get the polynomial stored at a position in this vector.
      *
      * @param i the position in the vector, 0 to KyberK-1
      * @return the polynomial stored at that position
@@ -60,7 +60,7 @@ class PolyVec
     }
 
     /**
-     * Forward number theoretic transform every polynomial in this vector, in place.
+     * <p>Forward number theoretic transform every polynomial in this vector, in place.
      */
     public void polyVecNtt()
     {
@@ -72,7 +72,7 @@ class PolyVec
     }
 
     /**
-     * Inverse number theoretic transform every polynomial in this vector, in place.
+     * <p>Inverse number theoretic transform every polynomial in this vector, in place.
      */
     public void polyVecInverseNttToMont()
     {
@@ -83,7 +83,7 @@ class PolyVec
     }
 
     /**
-     * Reduce every coefficient modulo q and pack the vector for transmission.
+     * <p>Reduce every coefficient modulo q and pack the vector for transmission.
      *
      * @return the packed vector, 320 or 352 bytes per polynomial depending on
      *         the engine's PolyVecCompressedBytes setting
@@ -180,7 +180,7 @@ class PolyVec
     }
 
     /**
-     * Expand a packed vector back into this vector's coefficients, in place.
+     * <p>Expand a packed vector back into this vector's coefficients, in place.
      *
      * @param compressedPolyVecCipherText the packed vector to expand back into the coefficients, in the 320 or 352 bytes per polynomial layout
      */
@@ -239,7 +239,7 @@ class PolyVec
     }
 
     /**
-     * Multiply two vectors pointwise and sum the products into a polynomial.
+     * <p>Multiply two vectors pointwise and sum the products into a polynomial.
      *
      * @param out the polynomial accumulating the pointwise products
      * @param inp1 the first multiplicand vector
@@ -261,7 +261,7 @@ class PolyVec
     }
 
     /**
-     * Reduce every polynomial in this vector, in place.
+     * <p>Reduce every polynomial in this vector, in place.
      */
     public void reducePoly()
     {
@@ -273,7 +273,7 @@ class PolyVec
     }
 
     /**
-     * Add another vector's coefficients into this one, in place.
+     * <p>Add another vector's coefficients into this one, in place.
      *
      * @param b the vector whose coefficients are added into this one
      */
@@ -287,7 +287,7 @@ class PolyVec
     }
 
     /**
-     * Pack every polynomial in this vector into a single buffer.
+     * <p>Pack every polynomial in this vector into a single buffer.
      *
      * @return every polynomial packed back to back at KyberPolyBytes each,
      *         giving a buffer of polyVecBytes bytes
@@ -304,7 +304,7 @@ class PolyVec
     }
 
     /**
-     * Split a packed vector into this vector's polynomials, in place.
+     * <p>Split a packed vector into this vector's polynomials, in place.
      *
      * @param inputBytes the packed buffer, polyVecBytes long, holding each polynomial as KyberPolyBytes bytes back to back
      */
@@ -317,7 +317,7 @@ class PolyVec
     }
 
     /**
-     * Conditionally subtract q from every coefficient, in place.
+     * <p>Conditionally subtract q from every coefficient, in place.
      */
     public void conditionalSubQ()
     {
@@ -328,7 +328,7 @@ class PolyVec
     }
 
     /**
-     * Render the vector as its polynomials' coefficient listings.
+     * <p>Render the vector as its polynomials' coefficient listings.
      */
     public String toString()
     {

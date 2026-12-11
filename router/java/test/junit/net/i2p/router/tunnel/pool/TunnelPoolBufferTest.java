@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the stress-adaptive replacement buffer decision in
+ * <p>Tests the stress-adaptive replacement buffer decision in
  * {@link TunnelPool#getReplacementTunnelBuffer(double)}.
  *
  * <p>The buffer is the number of usable tunnels above {@code target} the pool
@@ -18,7 +18,7 @@ import org.junit.Test;
  */
 public class TunnelPoolBufferTest {
 
-    /** Healthy success rates keep the 2-tunnel buffer. */
+    /** <p>Healthy success rates keep the 2-tunnel buffer. */
     @Test
     public void testHealthyKeepsBuffer() {
         assertEquals(2, TunnelPool.getReplacementTunnelBuffer(1.0));
@@ -26,7 +26,7 @@ public class TunnelPoolBufferTest {
         assertEquals(2, TunnelPool.getReplacementTunnelBuffer(0.4));
     }
 
-    /** Stressed success rates tighten to the 1-tunnel buffer. */
+    /** <p>Stressed success rates tighten to the 1-tunnel buffer. */
     @Test
     public void testStressTightensBuffer() {
         assertEquals(1, TunnelPool.getReplacementTunnelBuffer(0.39));
@@ -34,13 +34,13 @@ public class TunnelPoolBufferTest {
         assertEquals(1, TunnelPool.getReplacementTunnelBuffer(0.0));
     }
 
-    /** Missing stats (NaN) never count as stress. */
+    /** <p>Missing stats (NaN) never count as stress. */
     @Test
     public void testNoDataKeepsBuffer() {
         assertEquals(2, TunnelPool.getReplacementTunnelBuffer(Double.NaN));
     }
 
-    /** The attack threshold is the boundary: below is stressed, at is not. */
+    /** <p>The attack threshold is the boundary: below is stressed, at is not. */
     @Test
     public void testThresholdBoundary() {
         assertEquals(2, TunnelPool.getReplacementTunnelBuffer(0.40));

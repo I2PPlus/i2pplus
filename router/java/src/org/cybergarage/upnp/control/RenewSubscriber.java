@@ -9,11 +9,11 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.util.*;
 
 /**
- * Thread for automatically renewing UPnP event subscriptions. Runs periodically to refresh
+ * <p>Thread for automatically renewing UPnP event subscriptions. Runs periodically to refresh
  * subscriptions before they expire.
  */
 public class RenewSubscriber extends ThreadCore {
-    /** Default renewal interval in seconds (120 seconds = 2 minutes) */
+    /** <p>Default renewal interval in seconds (120 seconds = 2 minutes) */
     public static final long INTERVAL = 120;
 
     ////////////////////////////////////////////////
@@ -21,7 +21,7 @@ public class RenewSubscriber extends ThreadCore {
     ////////////////////////////////////////////////
 
     /**
-     * Constructs a RenewSubscriber for the specified control point.
+     * <p>Constructs a RenewSubscriber for the specified control point.
      *
      * @param ctrlp the control point whose subscriptions should be renewed
      */
@@ -36,7 +36,7 @@ public class RenewSubscriber extends ThreadCore {
     private ControlPoint ctrlPoint;
 
     /**
-     * Sets the control point for this subscriber.
+     * <p>Sets the control point for this subscriber.
      *
      * @param ctrlp the control point to set
      */
@@ -45,7 +45,7 @@ public class RenewSubscriber extends ThreadCore {
     }
 
     /**
-     * Gets the control point for this subscriber.
+     * <p>Gets the control point for this subscriber.
      *
      * @return the control point
      */
@@ -58,6 +58,7 @@ public class RenewSubscriber extends ThreadCore {
     ////////////////////////////////////////////////
 
     /**
+     * <p>
      * Main thread loop that periodically renews subscriptions. Sleeps for the configured interval,
      * then calls the control point to renew all active subscriptions.
      */

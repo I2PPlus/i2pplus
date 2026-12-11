@@ -19,105 +19,105 @@ import net.i2p.router.util.CDPQEntry;
 import net.i2p.util.Log;
 
 /**
- * Wrap up an outbound I2NP message, along with the information associated with its
+ * <p>Wrap up an outbound I2NP message, along with the information associated with its
  * delivery and jobs to be fired off if particular events occur.
  */
 public class OutNetMessage implements CDPQEntry {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The peer the message goes to. */
+    /** <p>The peer the message goes to. */
     private final RouterInfo _target;
-    /** The message to send. */
+    /** <p>The message to send. */
     private final I2NPMessage _message;
-    /** Type id of the message. */
+    /** <p>Type id of the message. */
     private final int _messageTypeId;
-    /** Cached message ID, for use after we discard the message. */
+    /** <p>Cached message ID, for use after we discard the message. */
     private final long _messageId;
-    /** Size of the message, in bytes. */
+    /** <p>Size of the message, in bytes. */
     private final int _messageSize;
-    /** Send priority of the message. */
+    /** <p>Send priority of the message. */
     private final int _priority;
-    /** When the message is too old to send. */
+    /** <p>When the message is too old to send. */
     private final long _expiration;
-    /** Job run after a successful send. */
+    /** <p>Job run after a successful send. */
     private Job _onSend;
-    /** Job run after a failed send. */
+    /** <p>Job run after a failed send. */
     private Job _onFailedSend;
-    /** Job run when the reply arrives. */
+    /** <p>Job run when the reply arrives. */
     private ReplyJob _onReply;
-    /** Job run when the reply fails. */
+    /** <p>Job run when the reply fails. */
     private Job _onFailedReply;
-    /** Selector matching the expected reply. */
+    /** <p>Selector matching the expected reply. */
     private MessageSelector _replySelector;
     /**
-     * The transports that failed to deliver this message. Copy-on-write, since
+     * <p>The transports that failed to deliver this message. Copy-on-write, since
      * the list is read - and formatted into log messages - on the send path of
      * every transport while another transport may be recording a failure of its
      * own at the same time.
      */
     private List<String> _failedTransports;
-    /** When the send started, 0 until sent. */
+    /** <p>When the send started, 0 until sent. */
     private long _sendBegin;
-    /** When the message was created. */
+    /** <p>When the message was created. */
     private long _created;
-    /** When the message entered the send pool. */
+    /** <p>When the message entered the send pool. */
     private long _enqueueTime;
-    /** When the transport took the message. */
+    /** <p>When the transport took the message. */
     private long _transportQueued;
-    /** Sequence id used to match the reply. */
+    /** <p>Sequence id used to match the reply. */
     private long _seqNum;
-    /** True to record the send timing. */
+    /** <p>True to record the send timing. */
     private final boolean _shouldTimestamp;
-    /** For debugging, maps each event name to a timestamp (e.g. "begin sending", "handleOutbound", etc). */
+    /** <p>For debugging, maps each event name to a timestamp (e.g. "begin sending", "handleOutbound", etc). */
     private HashMap<String, Long> _timestamps;
     /**
-     * Contains a list of timestamp event names in the order they were fired
+     * <p>Contains a list of timestamp event names in the order they were fired
      * (some JVMs have less than 10ms resolution, so the Long above doesn't guarantee order).
      */
     private List<String> _timestampOrder;
 
     /**
-     * Priorities, higher is higher priority.
+     * <p>Priorities, higher is higher priority.
      * Lowest priority.
      *
      * @since 0.9.3
      */
     public static final int PRIORITY_LOWEST = 100;
-    /** Medium priority. */
+    /** <p>Medium priority. */
     public static final int PRIORITY_MEDIUM = 400;
-    /** Highest priority. */
+    /** <p>Highest priority. */
     public static final int PRIORITY_HIGHEST = 1000;
-    /** Build reply priority. */
+    /** <p>Build reply priority. */
     public static final int PRIORITY_BUILD_REPLY = 300;
-    /** Exploratory priority. */
+    /** <p>Exploratory priority. */
     public static final int PRIORITY_EXPLORATORY = 455;
-    /** Participating priority. */
+    /** <p>Participating priority. */
     public static final int PRIORITY_PARTICIPATING = 200;
-    /** My build request priority. */
+    /** <p>My build request priority. */
     public static final int PRIORITY_MY_BUILD_REQUEST = 500;
-    /** My data priority. */
+    /** <p>My data priority. */
     public static final int PRIORITY_MY_DATA = PRIORITY_HIGHEST;
-    /** My netdb lookup priority. */
+    /** <p>My netdb lookup priority. */
     public static final int PRIORITY_MY_NETDB_LOOKUP = PRIORITY_HIGHEST;
-    /** My netdb store low priority. */
+    /** <p>My netdb store low priority. */
     public static final int PRIORITY_MY_NETDB_STORE_LOW = 250;
-    /** My netdb store priority. */
+    /** <p>My netdb store priority. */
     public static final int PRIORITY_MY_NETDB_STORE = PRIORITY_HIGHEST;
-    /** Netdb explore priority. */
+    /** <p>Netdb explore priority. */
     public static final int PRIORITY_NETDB_EXPLORE = PRIORITY_LOWEST;
-    /** Netdb flood priority. */
+    /** <p>Netdb flood priority. */
     public static final int PRIORITY_NETDB_FLOOD = PRIORITY_HIGHEST;
-    /** Netdb harvest priority. */
+    /** <p>Netdb harvest priority. */
     public static final int PRIORITY_NETDB_HARVEST = PRIORITY_LOWEST;
-    /** Netdb reply priority. */
+    /** <p>Netdb reply priority. */
     public static final int PRIORITY_NETDB_REPLY = 300;
-    /** His build request priority. */
+    /** <p>His build request priority. */
     public static final int PRIORITY_HIS_BUILD_REQUEST = 300;
-    /** His netdb store priority. */
+    /** <p>His netdb store priority. */
     public static final int PRIORITY_HIS_NETDB_STORE = 200;
 
     /**
-     * Null msg and target, zero expiration (used in OutboundMessageRegistry only).
+     * <p>Null msg and target, zero expiration (used in OutboundMessageRegistry only).
      *
      * @param context the router context
      * @since 0.9.9
@@ -125,7 +125,7 @@ public class OutNetMessage implements CDPQEntry {
     public OutNetMessage(RouterContext context) {this(context, null, 0, -1, null);}
 
     /**
-     * Standard constructor.
+     * <p>Standard constructor.
      *
      * @param context the router context
      * @param msg generally non-null
@@ -158,7 +158,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * Stamp the message's progress.
+     * <p>Stamp the message's progress.
      * Only useful if log level is INFO or DEBUG.
      *
      * @param eventName the label this stamp is filed under; reusing a name overwrites its
@@ -176,7 +176,7 @@ public class OutNetMessage implements CDPQEntry {
         }
     }
 
-    /** Stamps the message's timing fields. */
+    /** <p>Stamps the message's timing fields. */
     private void locked_initTimestamps() {
         if (_timestamps == null) {
             _timestamps = new HashMap<>(8);
@@ -185,7 +185,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * Specifies the router to which the message should be delivered.
+     * <p>Specifies the router to which the message should be delivered.
      * Generally non-null but may be null in special cases.
      *
      * @return the target router
@@ -193,7 +193,7 @@ public class OutNetMessage implements CDPQEntry {
     public RouterInfo getTarget() {return _target;}
 
     /**
-     * Specifies the message to be sent.
+     * <p>Specifies the message to be sent.
      * Generally non-null but may be null in special cases.
      *
      * @return the I2NP message to be sent, or null for the registry-only placeholder, in which
@@ -202,7 +202,7 @@ public class OutNetMessage implements CDPQEntry {
     public I2NPMessage getMessage() {return _message;}
 
     /**
-     * For debugging only.
+     * <p>For debugging only.
      *
      * @return the simple class name
      */
@@ -211,20 +211,20 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * Message type ID.
+     * <p>Message type ID.
      *
      * @return the type id, 0 to 31
      */
     public int getMessageTypeId() {return _messageTypeId;}
     /**
-     * Message ID.
+     * <p>Message ID.
      *
      * @return the id to match the reply with
      */
     public long getMessageId() {return _messageId;}
 
     /**
-     * How large the message is, including the full 16 byte header.
+     * <p>How large the message is, including the full 16 byte header.
      * Transports with different header sizes should adjust.
      *
      * @return the message size
@@ -234,7 +234,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * Copies the message data to outbuffer.
+     * <p>Copies the message data to outbuffer.
      * Used only by VM Comm System.
      *
      * @param outBuffer the buffer to copy to
@@ -249,7 +249,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * Specify the priority of the message, where higher numbers are higher
+     * <p>Specify the priority of the message, where higher numbers are higher
      * priority.  Higher priority messages should be delivered before lower
      * priority ones, though some algorithm may be used to avoid starvation.
      *
@@ -259,7 +259,7 @@ public class OutNetMessage implements CDPQEntry {
     public int getPriority() {return _priority;}
 
     /**
-     * Specify the # ms since the epoch after which if the message has not been
+     * <p>Specify the # ms since the epoch after which if the message has not been
      * sent the OnFailedSend job should be fired and the message should be
      * removed from the pool.  If the message has already been sent, this
      * expiration is ignored and the expiration from the ReplySelector is used.
@@ -269,75 +269,75 @@ public class OutNetMessage implements CDPQEntry {
     public long getExpiration() {return _expiration;}
 
     /**
-     * After the message is successfully passed to the router specified, the
+     * <p>After the message is successfully passed to the router specified, the
      * given job is enqueued.
      *
      * @return the onSend job
      */
     public Job getOnSendJob() {return _onSend;}
     /**
-     * The job enqueued when the message is sent.
+     * <p>The job enqueued when the message is sent.
      *
      * @param job the onSend job
      */
     public void setOnSendJob(Job job) {_onSend = job;}
 
     /**
-     * If the router could not be reached or the expiration passed, this job
+     * <p>If the router could not be reached or the expiration passed, this job
      * is enqueued.
      *
      * @return the onFailedSend job
      */
     public Job getOnFailedSendJob() {return _onFailedSend;}
     /**
-     * The job enqueued when the message cannot be sent.
+     * <p>The job enqueued when the message cannot be sent.
      *
      * @param job the onFailedSend job
      */
     public void setOnFailedSendJob(Job job) {_onFailedSend = job;}
 
     /**
-     * If the MessageSelector detects a reply, this job is enqueued.
+     * <p>If the MessageSelector detects a reply, this job is enqueued.
      *
      * @return the onReply job
      */
     public ReplyJob getOnReplyJob() {return _onReply;}
     /**
-     * The job enqueued when a reply is detected.
+     * <p>The job enqueued when a reply is detected.
      *
      * @param job the onReply job
      */
     public void setOnReplyJob(ReplyJob job) {_onReply = job;}
 
     /**
-     * If the Message selector is specified but it doesn't find a reply before
+     * <p>If the Message selector is specified but it doesn't find a reply before
      * its expiration passes, this job is enqueued.
      *
      * @return the onFailedReply job
      */
     public Job getOnFailedReplyJob() {return _onFailedReply;}
     /**
-     * The job enqueued when no reply arrives before expiration.
+     * <p>The job enqueued when no reply arrives before expiration.
      *
      * @param job the onFailedReply job
      */
     public void setOnFailedReplyJob(Job job) {_onFailedReply = job;}
 
     /**
-     * Defines a MessageSelector to find a reply to this message.
+     * <p>Defines a MessageSelector to find a reply to this message.
      *
      * @return the reply selector
      */
     public MessageSelector getReplySelector() {return _replySelector;}
     /**
-     * The selector used to find a reply to this message.
+     * <p>The selector used to find a reply to this message.
      *
      * @param selector the reply selector
      */
     public void setReplySelector(MessageSelector selector) {_replySelector = selector;}
 
     /**
-     * Record a transport that failed to deliver this message, and return how many
+     * <p>Record a transport that failed to deliver this message, and return how many
      * transports had already failed.
      *
      * @param transportStyle the transport that failed
@@ -354,7 +354,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * Number of transports that have failed to deliver this message.
+     * <p>Number of transports that have failed to deliver this message.
      *
      * @return the number of failed transports
      * @since 0.9.55
@@ -364,7 +364,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * The transports that have failed to deliver this message.
+     * <p>The transports that have failed to deliver this message.
      * <p>
      * As of 0.9.55, changed from a Set to a List. The list is safe to iterate,
      * format or query while another thread records another failure; what an
@@ -377,41 +377,41 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * When the sending process began.
+     * <p>When the sending process began.
      *
      * @return the time, in epoch ms
      */
     public long getSendBegin() {return _sendBegin;}
 
-    /** Record the time the send process began. */
+    /** <p>Record the time the send process began. */
     public void beginSend() {_sendBegin = _context.clock().now();}
 
     /**
-     * Creation time.
+     * <p>Creation time.
      *
      * @return the time, in epoch ms
      */
     public long getCreated() {return _created;}
 
-    /** Reset creation time for dispatch age tracking on requeue. */
+    /** <p>Reset creation time for dispatch age tracking on requeue. */
     public void resetCreatedTime() {_created = _context.clock().now();}
 
     /**
-     * How long the message has existed.
+     * <p>How long the message has existed.
      *
      * @return the age, in ms
      */
     public long getLifetime() {return _context.clock().now() - _created;}
 
     /**
-     * How long the send has been under way.
+     * <p>How long the send has been under way.
      *
      * @return the elapsed time, in ms
      */
     public long getSendTime() {return _context.clock().now() - _sendBegin;}
 
     /**
-     * The enqueue time, used by the CDQ.
+     * <p>The enqueue time, used by the CDQ.
      *
      * @param now the enqueue time
      * @since 0.9.3
@@ -419,7 +419,7 @@ public class OutNetMessage implements CDPQEntry {
     public void setEnqueueTime(long now) {_enqueueTime = now;}
 
     /**
-     * The enqueue time, used by the CDQ.
+     * <p>The enqueue time, used by the CDQ.
      *
      * @return the enqueue time
      * @since 0.9.3
@@ -427,20 +427,20 @@ public class OutNetMessage implements CDPQEntry {
     public long getEnqueueTime() {return _enqueueTime;}
 
     /**
-     * When the message entered the transport queue (set by transport send()).
+     * <p>When the message entered the transport queue (set by transport send()).
      * @param now the queue time
      */
     public void setTransportQueued(long now) {_transportQueued = now;}
 
     /**
-     * When the transport took the message.
+     * <p>When the transport took the message.
      *
      * @return the time, in epoch ms
      */
     public long getTransportQueued() {return _transportQueued;}
 
     /**
-     * For CDQ.
+     * <p>For CDQ.
      *
      * @since 0.9.3
      */
@@ -457,7 +457,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * The sequence number, used by the CDPQ.
+     * <p>The sequence number, used by the CDPQ.
      *
      * @param num the sequence number
      * @since 0.9.3
@@ -465,7 +465,7 @@ public class OutNetMessage implements CDPQEntry {
     public void setSeqNum(long num) {_seqNum = num;}
 
     /**
-     * The sequence number, used by the CDPQ.
+     * <p>The sequence number, used by the CDPQ.
      *
      * @return the seq num
      * @since 0.9.3
@@ -473,13 +473,13 @@ public class OutNetMessage implements CDPQEntry {
     public long getSeqNum() {return _seqNum;}
 
     /**
-     * We've done what we need to do with the data from this message, though
+     * <p>We've done what we need to do with the data from this message, though
      * we may keep the object around for a while to use its ID, jobs, etc.
      */
     public void discardData() { /* No-op - data is not held separately in this implementation */ }
 
     /**
-     * String representation of this message for debugging.
+     * <p>String representation of this message for debugging.
      */
     @Override
     public String toString() {
@@ -505,7 +505,7 @@ public class OutNetMessage implements CDPQEntry {
     }
 
     /**
-     * Only useful if log level is INFO or DEBUG;
+     * <p>Only useful if log level is INFO or DEBUG;
      * {@link #locked_initTimestamps()} must have been called previously.
      *
      * @param buf the builder the timestamp lines are appended to

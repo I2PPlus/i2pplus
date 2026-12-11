@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure slow-start-window growth/shrink decision
+ * <p>Tests the pure slow-start-window growth/shrink decision
  * {@link Tuner#maxSlowStartWindow}, extracted from
  * {@code MaxSlowStartWindowParam#computeTarget}.
  *
@@ -33,7 +33,7 @@ public class TunerMaxSlowStartWindowTest {
     private static final int BASE = 256;
 
     /**
-     * Neat defaults: everything healthy, no signal.
+     * <p>Neat defaults: everything healthy, no signal.
      *
      * @param current  the slow-start cap being re-evaluated, in messages, within
      *                 {@code MIN} and {@code MAX}
@@ -47,7 +47,7 @@ public class TunerMaxSlowStartWindowTest {
     }
 
     /**
-     * With congestion signal.
+     * <p>With congestion signal.
      *
      * @param current      the slow-start cap being re-evaluated, in messages
      * @param observed     the outbound RTT sample in ms; above 7000 the cap is pulled back
@@ -62,7 +62,7 @@ public class TunerMaxSlowStartWindowTest {
     }
 
     /**
-     * With the retransmission-loss signal (rate 0.0-1.0, NaN when absent).
+     * <p>With the retransmission-loss signal (rate 0.0-1.0, NaN when absent).
      *
      * @param current  the slow-start cap being re-evaluated, in messages
      * @param observed the outbound RTT sample in ms; above 7000 the cap is pulled back
@@ -208,7 +208,7 @@ public class TunerMaxSlowStartWindowTest {
 
     // ----- exponential climb convergence -----
 
-    /** From the factory default a clean path reaches MAX in ~7 cycles instead
+    /** <p>From the factory default a clean path reaches MAX in ~7 cycles instead
      * of 48 linear ones — four cycles are already far past four linear steps. */
     @Test
     public void cleanClimbReachesMaxInSevenCycles() {
@@ -225,7 +225,7 @@ public class TunerMaxSlowStartWindowTest {
         assertEquals(MAX, v);
     }
 
-    /** Near MIN the exponential term degenerates to the plain step. */
+    /** <p>Near MIN the exponential term degenerates to the plain step. */
     @Test
     public void nearMinClimbIsLinearStep() {
         // current/4 (50) < step (128) → the climb is exactly one step

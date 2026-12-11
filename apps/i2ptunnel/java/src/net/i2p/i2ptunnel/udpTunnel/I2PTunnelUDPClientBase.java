@@ -21,7 +21,7 @@ import net.i2p.i2ptunnel.udp.*;
 import net.i2p.util.EventDispatcher;
 
 /**
- * Base client class that sets up an I2P Datagram client destination.
+ * <p>Base client class that sets up an I2P Datagram client destination.
  * The UDP side is not implemented here, as there are at least
  * two possibilities:
  * <p>
@@ -42,30 +42,30 @@ import net.i2p.util.EventDispatcher;
  */
  public abstract class I2PTunnelUDPClientBase extends I2PTunnelTask implements Source, Sink {
 
-    /** The I2P app context. */
+    /** <p>The I2P app context. */
     protected I2PAppContext _context;
-    /** Logging instance. */
+    /** <p>Logging instance. */
     protected Logging l;
 
-    /** Default connect timeout. */
+    /** <p>Default connect timeout. */
     static final long DEFAULT_CONNECT_TIMEOUT = (long) 60 * 1000;
 
-    /** Counts the client ids handed out. */
+    /** <p>Counts the client ids handed out. */
     private static final AtomicLong __clientId = new AtomicLong();
-    /** Unique client identifier. */
+    /** <p>Unique client identifier. */
     protected long _clientId;
 
-    /** Guards starting the destination's sockets. */
+    /** <p>Guards starting the destination's sockets. */
     private final Object startLock = new Object();
-    /** The session carrying the datagrams. */
+    /** <p>The session carrying the datagrams. */
     private final I2PSession _session;
-    /** Reads datagrams arriving from I2P. */
+    /** <p>Reads datagrams arriving from I2P. */
     private final Source _i2pSource;
-    /** Sends datagrams out over I2P. */
+    /** <p>Sends datagrams out over I2P. */
     private final Sink _i2pSink;
 
     /**
-     * Set up the I2P client, destination keypair, and I2CP session for
+     * <p>Set up the I2P client, destination keypair, and I2CP session for
      * this tunnel.
      *
      * @param destination I2P destination to send to; null for send-to-anyone
@@ -132,7 +132,7 @@ import net.i2p.util.EventDispatcher;
     }
 
     /**
-     * Starts the tunnel and begins processing datagrams.
+     * <p>Starts the tunnel and begins processing datagrams.
      * Classes should override to start UDP side as well.
      *
      * @since 0.9.53
@@ -151,7 +151,7 @@ import net.i2p.util.EventDispatcher;
     }
 
     /**
-     * Closes the tunnel and destroys the session.
+     * <p>Closes the tunnel and destroys the session.
      *
      * @param forced if true, force immediate close without graceful shutdown
      * @return true if closed successfully
@@ -175,7 +175,7 @@ import net.i2p.util.EventDispatcher;
     }
 
     /**
-     * Sets the receiver of the UDP datagrams from I2P.
+     * <p>Sets the receiver of the UDP datagrams from I2P.
      * Subclass must call this after constructor and before {@link #start()}.
      *
      * @param s the sink to receive incoming datagrams
@@ -187,7 +187,7 @@ import net.i2p.util.EventDispatcher;
     }
 
     /**
-     * Starts the I2P source to begin receiving datagrams.
+     * <p>Starts the I2P source to begin receiving datagrams.
      *
      * @since 0.9.53
      */
@@ -197,7 +197,7 @@ import net.i2p.util.EventDispatcher;
     }
 
     /**
-     * Sends data through the I2P sink to the configured destination.
+     * <p>Sends data through the I2P sink to the configured destination.
      *
      * @param to the destination to send to, ignored if configured for a single destination
      * @param fromPort I2CP source port, 0-65535

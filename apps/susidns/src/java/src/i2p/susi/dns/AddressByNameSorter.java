@@ -5,16 +5,16 @@ import java.io.Serializable;
 import java.util.Comparator;
 
 /**
- * Comparator for sorting AddressBean by name alphabetically.
+ * <p>Comparator for sorting AddressBean by name alphabetically.
  */
 public class AddressByNameSorter implements Comparator<AddressBean>, Serializable {
-    /** Creates a name-order comparator. */
+    /** <p>Creates a name-order comparator. */
     public AddressByNameSorter() {
         super();
     }
 
     /**
-     * Compare two AddressBeans alphabetically by display name.
+     * <p>Compare two AddressBeans alphabetically by display name.
      *
      * @param a the first AddressBean
      * @param b the second AddressBean

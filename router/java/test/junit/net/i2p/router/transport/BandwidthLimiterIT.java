@@ -25,7 +25,7 @@ import java.util.Properties;
 import java.util.Random;
 
 /**
- * Stress out the bandwidth limiter by running a series of push and pull tests
+ * <p>Stress out the bandwidth limiter by running a series of push and pull tests
  * through bandwidth limited streams.  This includes pushing data through
  * unthrottled streams, through streams throttled at 4KBps, 32KBps, and 256KBps,
  * pulling data through those same rates, as well as doing so with 10 concurrent
@@ -59,7 +59,7 @@ public class BandwidthLimiterIT {
     }
 
     /**
-     * Using the configured limiter, determine how long it takes to shove
+     * <p>Using the configured limiter, determine how long it takes to shove
      * numBytes through a BandwidthLimitedOutputStream (broken up into numBytesPerWrite)
      * chunks.
      *
@@ -87,7 +87,7 @@ public class BandwidthLimiterIT {
     }
 
     /**
-     * Using the configured limiter, determine how long it takes to read
+     * <p>Using the configured limiter, determine how long it takes to read
      * numBytes through a BandwidthLimitedInputStream (broken up into numBytesPerRead)
      * chunks.
      *
@@ -112,7 +112,7 @@ public class BandwidthLimiterIT {
     }
 
     /**
-     * Run a series of tests on outbound throttling (shoving lots of data through pipes
+     * <p>Run a series of tests on outbound throttling (shoving lots of data through pipes
      * with various limits) and log the times.
      *
      */
@@ -140,7 +140,7 @@ public class BandwidthLimiterIT {
     }
 
     /**
-     * Run a series of tests on inbound throttling (pulling lots of data through pipes
+     * <p>Run a series of tests on inbound throttling (pulling lots of data through pipes
      * with various limits) and log the times.
      *
      */

@@ -3,7 +3,7 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * RRD primitive type for handling arrays of double values.
+ * <p>RRD primitive type for handling arrays of double values.
  *
  * <p>This class provides methods to store and retrieve arrays of double values in RRD files. It
  * extends RrdPrimitive to handle the low-level storage operations while providing array-specific
@@ -12,11 +12,11 @@ import java.io.IOException;
  * @param <U> The type of RrdUpdater this primitive belongs to
  */
 class RrdDoubleArray<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
-    /** Number of doubles the primitive occupies. */
+    /** <p>Number of doubles the primitive occupies. */
     private final int length;
 
     /**
-     * Create a varying array-valued primitive.
+     * <p>Create a varying array-valued primitive.
      *
      * @param updater the source of values
      * @param length the number of slots in the array
@@ -27,7 +27,7 @@ class RrdDoubleArray<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Sets a double value at the specified index.
+     * <p>Sets a double value at the specified index.
      *
      * @param index the index in the array
      * @param value the double value to set
@@ -38,7 +38,7 @@ class RrdDoubleArray<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Store one or more values starting at the given index.
+     * <p>Store one or more values starting at the given index.
      *
      * @param index the slot to write at
      * @param value the value to write
@@ -58,7 +58,7 @@ class RrdDoubleArray<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Gets a double value at the specified index.
+     * <p>Gets a double value at the specified index.
      *
      * @param index the index in the array
      * @return the double value at the index
@@ -70,7 +70,7 @@ class RrdDoubleArray<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Array of count double values starting at index.
+     * <p>Array of count double values starting at index.
      * @param index the index of the first value to read
      * @param count how many consecutive values to read, bounded by the array length
      * @return a new array with the values copied out

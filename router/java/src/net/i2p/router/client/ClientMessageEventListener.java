@@ -58,28 +58,28 @@ import net.i2p.util.Log;
 import net.i2p.util.PasswordManager;
 
 /**
- * Receive events from the client and handle them accordingly (updating the runner when
+ * <p>Receive events from the client and handle them accordingly (updating the runner when
  * necessary).
  */
 class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventListener {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
-    /** The client connection runner. */
+    /** <p>The client connection runner. */
     protected final ClientConnectionRunner _runner;
-    /** True when the client must present credentials. */
+    /** <p>True when the client must present credentials. */
     private final boolean  _enforceAuth;
-    /** True once the client has authenticated. */
+    /** <p>True once the client has authenticated. */
     private volatile boolean _authorized;
 
-    /** Property naming the client's credentials. */
+    /** <p>Property naming the client's credentials. */
     private static final String PROP_AUTH = "i2cp.auth";
-    /** If true, user/pw must be in {@link GetDateMessage}. */
+    /** <p>If true, user/pw must be in {@link GetDateMessage}. */
     private static final String PROP_AUTH_STRICT = "i2cp.strictAuth";
 
     /**
-     * Create a new event listener for the given client connection.
+     * <p>Create a new event listener for the given client connection.
      *
      * @param context the router context
      * @param runner the client connection runner
@@ -94,7 +94,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle an incoming message and dispatch it to the appropriate handler.
+     * <p>Handle an incoming message and dispatch it to the appropriate handler.
      */
     @Override
     public void messageReceived(I2CPMessageReader reader, I2CPMessage message) {
@@ -167,7 +167,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle notification that there was an error.
+     * <p>Handle notification that there was an error.
      */
     @Override
     public void readError(I2CPMessageReader reader, Exception error) {
@@ -185,7 +185,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Defaults in GetDateMessage options are NOT honored.
+     * <p>Defaults in GetDateMessage options are NOT honored.
      * Defaults are not serialized out-of-JVM, and the router does not recognize defaults in-JVM.
      * Client side must promote defaults to the primary map.
      *
@@ -206,7 +206,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Do not allow a client to set the router's clock.
+     * <p>Do not allow a client to set the router's clock.
      * As of 0.8.7 this handler deliberately does nothing.
      *
      * @param message the client's date request, ignored
@@ -216,7 +216,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle a CreateSessionMessage.
+     * <p>Handle a CreateSessionMessage.
      * On errors, we could perhaps send a SessionStatusMessage with STATUS_INVALID before
      * sending the DisconnectMessage... but right now the client will send _us_ a
      * DisconnectMessage in return, and not wait around for our DisconnectMessage.
@@ -378,7 +378,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Side effect - sets _authorized.
+     * <p>Side effect - sets _authorized.
      * Side effect - disconnects session if not authorized.
      *
      * @param props contains {@code i2cp.username} and {@code i2cp.password}, may be null
@@ -417,7 +417,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Override for testing.
+     * <p>Override for testing.
      *
      * @param config the session config
      * @since 0.9.8
@@ -427,7 +427,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle a SendMessageMessage: give it a message Id, have the ClientManager distribute
+     * <p>Handle a SendMessageMessage: give it a message Id, have the ClientManager distribute
      * it, and send the client an ACCEPTED message.
      *
      * @param message the outbound message with its session id and payload
@@ -489,22 +489,22 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Outcome of validating a client-supplied receive request against the state
+     * <p>Outcome of validating a client-supplied receive request against the state
      * the router holds for this connection.
      *
      * @since 0.9.72+
      */
     enum ReceiveRequest {
-        /** The session is live and a payload is retained; serve or release it. */
+        /** <p>The session is live and a payload is retained; serve or release it. */
         ALLOWED,
-        /** The message names no live session on this connection. */
+        /** <p>The message names no live session on this connection. */
         UNKNOWN_SESSION,
-        /** The session is live but no payload is retained for the message id. */
+        /** <p>The session is live but no payload is retained for the message id. */
         NO_PAYLOAD
     }
 
     /**
-     * Validate a ReceiveMessageBeginMessage before any retained payload is read.
+     * <p>Validate a ReceiveMessageBeginMessage before any retained payload is read.
      * <p>The router keeps a single payload map per connection, not per session, so
      * a message that names a message id alone is not enough to authorize access.
      * The message must also name a live session on this connection. Session-level
@@ -524,7 +524,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Validate a ReceiveMessageEndMessage before the retained payload is released.
+     * <p>Validate a ReceiveMessageEndMessage before the retained payload is released.
      * <p>Uses the same rule as {@link #classifyReceiveBegin}: the message must name
      * a live session on this connection, and the payload must actually be retained.
      * A message id that is not retained needs no action, so it is reported
@@ -540,7 +540,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * The client asked for a message, so we send it to them.
+     * <p>The client asked for a message, so we send it to them.
      * <p>
      * This is only when not in fast receive mode.
      * In the default fast receive mode, data is sent in {@link MessageReceivedJob}.
@@ -578,7 +578,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * The client told us that the message has been received completely, so the
+     * <p>The client told us that the message has been received completely, so the
      * retained payload is released.
      * <p>
      * The message must name a live session on this connection. The payload map
@@ -602,7 +602,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Tears down the session the client asked to destroy.
+     * <p>Tears down the session the client asked to destroy.
      *
      * @param message the request to act on
      */
@@ -621,7 +621,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle a CreateLeaseSet message. Override for testing.
+     * <p>Handle a CreateLeaseSet message. Override for testing.
      *
      * @param message the client request supplying the LeaseSet, its signing
      *                keys, and the session it applies to
@@ -826,7 +826,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle a DestLookup message. Override for testing.
+     * <p>Handle a DestLookup message. Override for testing.
      *
      * @param message the request naming the RouterInfo hash to resolve
      */
@@ -837,7 +837,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle a HostLookup message. Override for testing.
+     * <p>Handle a HostLookup message. Override for testing.
      *
      * @param message the lookup request supplying the session and request ID
      * @since 0.9.11
@@ -857,7 +857,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Message's Session ID ignored. This doesn't support removing previously set options.
+     * <p>Message's Session ID ignored. This doesn't support removing previously set options.
      * Nor do we bother with message.getSessionConfig().verifySignature() ... should we?
      * Nor is the Date checked.
      * <p>
@@ -903,7 +903,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Sends a status report to the client.
+     * <p>Sends a status report to the client.
      *
      * @param id the session the status is about
      * @param status the status code to send
@@ -919,7 +919,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Divide router limit by 1.5 for overhead.
+     * <p>Divide router limit by 1.5 for overhead.
      * This could someday give a different answer to each client.
      * But it's not enforced anywhere.
      * <p>
@@ -941,7 +941,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     }
 
     /**
-     * Handle blinded-lookup info from a peer.
+     * <p>Handle blinded-lookup info from a peer.
      *
      * @param message the blinding data sent by the client
      * @since 0.9.43

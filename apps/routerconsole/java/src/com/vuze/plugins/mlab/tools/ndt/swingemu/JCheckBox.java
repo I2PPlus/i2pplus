@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JCheckBox for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JCheckBox for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a checkbox component
  * to allow the NDT tool to run in headless environments. The checkbox maintains
@@ -26,11 +26,11 @@ public class
 JCheckBox
     extends Component
 {
-    /** True when the checkbox is checked; no visual component renders this state */
+    /** <p>True when the checkbox is checked; no visual component renders this state */
     boolean selected;
 
     /**
-     * Checkbox label.
+     * <p>Checkbox label.
      * @param str the text shown beside the box
      */
     public
@@ -41,7 +41,7 @@ JCheckBox
     }
 
     /**
-     * Selection state.
+     * <p>Selection state.
      * @param b true to mark the box as checked
      */
     public void
@@ -52,7 +52,7 @@ JCheckBox
     }
 
     /**
-     * Selection state.
+     * <p>Selection state.
      * @return true if the box is currently checked
      */
     public boolean
@@ -62,7 +62,7 @@ JCheckBox
     }
 
     /**
-     * Action listener.
+     * <p>Action listener.
      * @param l action listener
      */
     public void

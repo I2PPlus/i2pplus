@@ -8,7 +8,7 @@ import net.i2p.data.i2cp.MessageStatusMessage;
 import net.i2p.util.Log;
 
 /**
- * Contains the state of a payload message being sent to a peer.
+ * <p>Contains the state of a payload message being sent to a peer.
  * <p>
  * Originally was a general-purpose waiter.
  * Then we got rid of guaranteed delivery.
@@ -16,47 +16,47 @@ import net.i2p.util.Log;
  * Brought back to life for asynchronous status delivery to the client.
  */
 class MessageState {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the message status. */
+    /** <p>Logger for the message status. */
     private final Log _log;
-    /** The nonce of the message being tracked. */
+    /** <p>The nonce of the message being tracked. */
     private final long _nonce;
-    /** Log prefix naming the session and the nonce, ending with a space and
+    /** <p>Log prefix naming the session and the nonce, ending with a space and
      *  carrying no arrow - each message supplies its own. */
     private final String _prefix;
-    /** The id assigned by the connection, once sent. */
+    /** <p>The id assigned by the connection, once sent. */
     private MessageId _id;
-    /** When the message was queued. */
+    /** <p>When the message was queued. */
     private final long _created;
-    /** When the message expires. */
+    /** <p>When the message expires. */
     private final long _expires;
-    /** Listener notified of the message status. */
+    /** <p>Listener notified of the message status. */
     private final SendMessageStatusListener _listener;
-    /** The session the message was sent on. */
+    /** <p>The session the message was sent on. */
     private final I2PSession _session;
 
     /**
-     * Status of the message being tracked.
+     * <p>Status of the message being tracked.
      */
     private enum State {
-        /** The message was queued, not sent yet. */
+        /** <p>The message was queued, not sent yet. */
         INIT,
-        /** The connection accepted the message. */
+        /** <p>The connection accepted the message. */
         ACCEPTED,
-        /** The message will probably fail. */
+        /** <p>The message will probably fail. */
         PROBABLE_FAIL,
-        /** The message failed. */
+        /** <p>The message failed. */
         FAIL,
-        /** The message was sent. */
+        /** <p>The message was sent. */
         SUCCESS
     }
 
-    /** Current status of the message. */
+    /** <p>Current status of the message. */
     private State _state = State.INIT;
 
     /**
-     * For synchronous waiting for accept with {@link #waitForAccept}.
+     * <p>For synchronous waiting for accept with {@link #waitForAccept}.
      * UNUSED.
      *
      * @param ctx the context supplying the clock and log used for the
@@ -77,7 +77,7 @@ class MessageState {
     }
 
     /**
-     * Track a sent message's delivery state for asynchronous notification.
+     * <p>Track a sent message's delivery state for asynchronous notification.
      *
      * @param ctx the context supplying the clock and log used to time the
      * wait and to report warnings
@@ -104,7 +104,7 @@ class MessageState {
     }
 
     /**
-     * Process a message status from the router and notify the listener.
+     * <p>Process a message status from the router and notify the listener.
      *
      * @param status one of the MessageStatusMessage status codes the
      *               router reported for this message
@@ -124,7 +124,7 @@ class MessageState {
     }
 
     /**
-     * Message ID assigned to this message.
+     * <p>Message ID assigned to this message.
      *
      * @param id the message ID the router assigned to the sent message
      */
@@ -133,7 +133,7 @@ class MessageState {
     }
 
     /**
-     * Return the message ID.
+     * <p>Return the message ID.
      * @return the message id
      */
     public MessageId getMessageId() {
@@ -141,7 +141,7 @@ class MessageState {
     }
 
     /**
-     * Return the elapsed time.
+     * <p>Return the elapsed time.
      * @return milliseconds elapsed on the router clock since the message was created
      */
     public long getElapsed() {
@@ -149,7 +149,7 @@ class MessageState {
     }
 
     /**
-     * Return the expiration time.
+     * <p>Return the expiration time.
      * @return the absolute router clock time at which the wait expires
      */
     public long getExpires() {
@@ -157,7 +157,7 @@ class MessageState {
     }
 
     /**
-     * For guaranteed/best effort only. Not really used.
+     * <p>For guaranteed/best effort only. Not really used.
      *
      * @param expiration absolute time in milliseconds at which the wait is
      *                   abandoned, not an interval
@@ -184,7 +184,7 @@ class MessageState {
     }
 
     /**
-     * Record a status update, advancing the state only when it moves forward.
+     * <p>Record a status update, advancing the state only when it moves forward.
      *
      * @param status the MessageStatusMessage status code just received
      * @since 0.9.14
@@ -236,7 +236,7 @@ class MessageState {
     }
 
     /**
-     * Report whether the message was accepted for delivery.
+     * <p>Report whether the message was accepted for delivery.
      *
      * @return true if accepted (fixme and not failed)
      * @since 0.9.14
@@ -248,7 +248,7 @@ class MessageState {
     }
 
     /**
-     * Report whether the message was delivered successfully.
+     * <p>Report whether the message was delivered successfully.
      *
      * @return true if successful
      * @since 0.9.14
@@ -260,7 +260,7 @@ class MessageState {
     }
 
     /**
-     * Cancel the message by injecting a canceled status.
+     * <p>Cancel the message by injecting a canceled status.
      */
     public void cancel() {
         // Inject a fake status

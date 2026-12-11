@@ -73,7 +73,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * Session whose attribute access throws IllegalStateException,
+     * <p>Session whose attribute access throws IllegalStateException,
      * mimicking a Jetty session invalidated before/while the JSP rendered.
      * @since 0.9.71
      */
@@ -99,7 +99,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * Minimal valid session backed by a HashMap for queue storage/retrieval.
+     * <p>Minimal valid session backed by a HashMap for queue storage/retrieval.
      * @since 0.9.71
      */
     private static class MapSession implements HttpSession {
@@ -125,7 +125,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * AN INVALID session is not null; Jetty hands it out and getAttribute
+     * <p>AN INVALID session is not null; Jetty hands it out and getAttribute
      * throws ISE. getNonce must degrade to the static nonce, not throw.
      * @since 0.9.71
      */
@@ -138,7 +138,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * Null session returns the FAIL marker (unchanged contract).
+     * <p>Null session returns the FAIL marker (unchanged contract).
      * @since 0.9.71
      */
     @Test
@@ -147,7 +147,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * Valid session stores the nonce in the session-bound queue, not static.
+     * <p>Valid session stores the nonce in the session-bound queue, not static.
      * @since 0.9.71
      */
     @Test
@@ -162,7 +162,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * Validation against an invalid session fails closed (false) so
+     * <p>Validation against an invalid session fails closed (false) so
      * FormHandler falls back to the static nonce path.
      * @since 0.9.71
      */
@@ -172,23 +172,23 @@ public class CSSHelperTest {
         assertFalse(CSSHelper.validateNonce(new InvalidSession(), "CN123", true));
     }
 
-    /** The JVM's default locale, put back after any case that changes it. */
+    /** <p>The JVM's default locale, put back after any case that changes it. */
     private Locale _saved;
 
-    /** Remembers the default locale before a case changes it. */
+    /** <p>Remembers the default locale before a case changes it. */
     @Before
     public void saveLocale() {
         _saved = Locale.getDefault();
     }
 
-    /** Restores the default locale. */
+    /** <p>Restores the default locale. */
     @After
     public void restoreLocale() {
         Locale.setDefault(_saved);
     }
 
     /**
-     * The capitalised word is ASCII whatever the JVM's default locale is. The
+     * <p>The capitalised word is ASCII whatever the JVM's default locale is. The
      * fold used the default locale, so under tr and az a lower-case ASCII
      * {@code i} folds to a dotted capital {@code İ} (U+0130) and a graph title
      * built from a stat name renders as "Configure İ2p" - a character no stat
@@ -208,7 +208,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * Azerbaijani folds the same way as Turkish, and an upper-case word must not
+     * <p>Azerbaijani folds the same way as Turkish, and an upper-case word must not
      * gain a dot over its own first letter either.
      *
      * @since 0.9.72+
@@ -221,7 +221,7 @@ public class CSSHelperTest {
     }
 
     /**
-     * A word that is already capitalised is unchanged, in either locale - the
+     * <p>A word that is already capitalised is unchanged, in either locale - the
      * fold only ever sets the first letter, it does not touch the rest.
      *
      * @since 0.9.72+

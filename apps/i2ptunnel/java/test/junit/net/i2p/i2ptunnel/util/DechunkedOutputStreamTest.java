@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests the RFC2616 chunked-transfer parser: valid framing at every write
+ * <p>Tests the RFC2616 chunked-transfer parser: valid framing at every write
  * boundary, and the malformed framing that used to be skipped silently and left
  * the parser out of step with the body.
  *
@@ -22,26 +22,26 @@ import org.junit.Test;
 public class DechunkedOutputStreamTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public DechunkedOutputStreamTest() {}
 
-    /** A complete chunked body with two chunks and one trailer header. */
+    /** <p>A complete chunked body with two chunks and one trailer header. */
     private static final String VALID = "5\r\nhello\r\n6;ext=1\r\n world\r\n0\r\nx-trailer: 1\r\n\r\n";
 
-    /** The body {@link #VALID} decodes to. */
+    /** <p>The body {@link #VALID} decodes to. */
     private static final String VALID_BODY = "hello world";
 
-    /** The parser's ceiling on one chunk header, size digits and extension together. */
+    /** <p>The parser's ceiling on one chunk header, size digits and extension together. */
     private static final int MAX_CHUNK_HEADER = 64 * 1024;
 
-    /** The parser's ceiling on the whole trailer section. */
+    /** <p>The parser's ceiling on the whole trailer section. */
     private static final int MAX_TRAILER = 64 * 1024;
 
     /**
-     * With strip set, the framing is dropped and only the chunk data reaches the
+     * <p>With strip set, the framing is dropped and only the chunk data reaches the
      * target.
      *
      * @throws IOException not expected; the framing is valid
@@ -52,7 +52,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * With strip unset, the framing reaches the target unchanged, for a client that
+     * <p>With strip unset, the framing reaches the target unchanged, for a client that
      * wants the chunked body as the server sent it.
      *
      * @throws IOException not expected; the framing is valid
@@ -63,7 +63,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * The parser is a state machine fed arbitrary writes, so a message must
+     * <p>The parser is a state machine fed arbitrary writes, so a message must
      * decode the same way however it is split up.
      *
      * @throws IOException not expected; the target is a byte array and the
@@ -78,7 +78,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * Same again with random split points, including empty writes.
+     * <p>Same again with random split points, including empty writes.
      *
      * @throws IOException not expected; the target is a byte array and the
      *                     framing is valid
@@ -102,7 +102,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * The done callback fires exactly once, when the terminating blank line of the
+     * <p>The done callback fires exactly once, when the terminating blank line of the
      * last chunk is read.
      *
      * @throws IOException not expected; the framing is valid
@@ -117,7 +117,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A chunk-size line with no hex digits used to read as the terminating
+     * <p>A chunk-size line with no hex digits used to read as the terminating
      * zero-length chunk, ending the body early.
      *
      * @throws IOException not expected; the bad framing is caught by the helper
@@ -129,7 +129,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A byte where the chunk footer's CRLF belongs used to be ignored, leaving the
+     * <p>A byte where the chunk footer's CRLF belongs used to be ignored, leaving the
      * parser one byte out of step for the rest of the body.
      *
      * @throws IOException not expected; the bad framing is caught by the helper
@@ -141,7 +141,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A bare LF in place of CRLF stays tolerated - servers do emit it.
+     * <p>A bare LF in place of CRLF stays tolerated - servers do emit it.
      *
      * @throws IOException not expected; bare line feeds are accepted framing
      */
@@ -151,7 +151,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A chunk extension after the ';' is part of the framing and is dropped with it,
+     * <p>A chunk extension after the ';' is part of the framing and is dropped with it,
      * whatever it holds.
      *
      * @throws IOException not expected; the framing is valid
@@ -162,7 +162,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * An oversized chunk length is rejected, and so is a digit run long enough to
+     * <p>An oversized chunk length is rejected, and so is a digit run long enough to
      * overflow the accumulator into a small number.
      *
      * @throws IOException not expected; the oversized sizes are caught by the
@@ -178,7 +178,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * Trailer headers are bounded in count and in line length, so a body that
+     * <p>Trailer headers are bounded in count and in line length, so a body that
      * never ends cannot grow the parser's counters without limit.
      *
      * @throws IOException not expected; the unbounded trailers are caught by the
@@ -207,7 +207,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A body written after the chunking is done means the parser is out of step with
+     * <p>A body written after the chunking is done means the parser is out of step with
      * the sender, so the extra bytes are reported rather than swallowed.
      *
      * @throws IOException not expected; the framing up to the terminator is valid
@@ -221,7 +221,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A zero-length chunk followed by the blank line is a complete body with nothing
+     * <p>A zero-length chunk followed by the blank line is a complete body with nothing
      * in it.
      *
      * @throws IOException not expected; the framing is valid
@@ -232,7 +232,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A chunk extension runs as long as the sender likes, but not forever: the
+     * <p>A chunk extension runs as long as the sender likes, but not forever: the
      * parser sits in the extension state until a line ending arrives, and a body
      * that never gets one never finishes.
      *
@@ -251,7 +251,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A run of bare CR bytes in the trailer section is accepted framing - a line
+     * <p>A run of bare CR bytes in the trailer section is accepted framing - a line
      * ending may be preceded by more than one CR - so it has to be bounded as a
      * section, not as a line.
      *
@@ -265,7 +265,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A run of one character, for building the oversized metadata lines.
+     * <p>A run of one character, for building the oversized metadata lines.
      *
      * @param c the character to repeat
      * @param count how many times
@@ -279,7 +279,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * Feeds the input through a dechunking stream.
+     * <p>Feeds the input through a dechunking stream.
      *
      * @param input the chunked bytes as written by the server
      * @param strip true to drop the framing, false to pass it through
@@ -298,7 +298,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * A dechunking stream over a throwaway target.
+     * <p>A dechunking stream over a throwaway target.
      *
      * @param out the target stream
      * @param strip true to drop the framing
@@ -309,7 +309,7 @@ public class DechunkedOutputStreamTest {
     }
 
     /**
-     * Feeds the input one byte at a time and requires an IOException.
+     * <p>Feeds the input one byte at a time and requires an IOException.
      *
      * @param input the chunked bytes as written by the server
      * @throws IOException if the framing is accepted

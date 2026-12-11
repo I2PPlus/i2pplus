@@ -45,18 +45,18 @@ import jdk.javadoc.internal.html.ContentBuilder;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * Generate the file with list of all the classes in this run.
+ * <p>Generate the file with list of all the classes in this run.
  */
 public class AllClassesIndexWriter extends HtmlDocletWriter {
 
     /**
-     * The page title, built by {@link #addContents(Content)} so that it can be
+     * <p>The page title, built by {@link #addContents(Content)} so that it can be
      * displayed in the navigation bar rather than at the head of the content.
      */
     private Content pageTitle;
 
     /**
-     * Construct AllClassesIndexWriter object. Also initializes the indexBuilder variable in this
+     * <p>Construct AllClassesIndexWriter object. Also initializes the indexBuilder variable in this
      * class.
      *
      * @param configuration The current configuration
@@ -83,7 +83,7 @@ public class AllClassesIndexWriter extends HtmlDocletWriter {
     }
 
     /**
-     * Add all types to the content.
+     * <p>Add all types to the content.
      *
      * @param target the content to which the links will be added
      */
@@ -131,7 +131,7 @@ Content titleContent = contents.allClassesAndInterfacesLabel;
     }
 
     /**
-     * Add table row.
+     * <p>Add table row.
      *
      * @param table the table to which the row will be added
      * @param klass the type to be added to the table

@@ -20,41 +20,41 @@ import java.math.BigInteger;
 import java.util.Locale;
 
 /**
- * DNS NSEC3PARAM record payload for DNSSEC.<br>
+ * <p>DNS NSEC3PARAM record payload for DNSSEC.<br>
  * Contains parameters used for NSEC3 hash calculations
  * including algorithm, iterations, salt, and flags.
  */
 public class NSEC3PARAM extends Data {
 
     /**
-     * The cryptographic hash algorithm used.
+     * <p>The cryptographic hash algorithm used.
      *
      */
     public final HashAlgorithm hashAlgorithm;
 
     /**
-     * The cryptographic hash algorithm used.
+     * <p>The cryptographic hash algorithm used.
      *
      */
     public final byte hashAlgorithmByte;
 
     /**
-     * Reserved flags byte; RFC 5155 requires every bit here to be zero.
+     * <p>Reserved flags byte; RFC 5155 requires every bit here to be zero.
      */
     public final byte flags;
 
     /**
-     * The number of iterations the hash algorithm is applied.
+     * <p>The number of iterations the hash algorithm is applied.
      */
     public final int /* unsigned short */ iterations;
 
     /**
-     * The salt appended to the next owner name before hashing.
+     * <p>The salt appended to the next owner name before hashing.
      */
     private final byte[] salt;
 
     /**
-     * Reads an NSEC3PARAM record from a stream positioned at the start of its body.
+     * <p>Reads an NSEC3PARAM record from a stream positioned at the start of its body.
      *
      * @param dis the stream positioned at the start of the NSEC3PARAM record body
      * @return the NSEC3PARAM record read from the stream
@@ -72,7 +72,7 @@ public class NSEC3PARAM extends Data {
     }
 
     /**
-     * Creates a record from its parts.
+     * <p>Creates a record from its parts.
      *
      * @param hashAlgorithm the algorithm of the hash
      * @param hashAlgorithmByte the wire value of the algorithm
@@ -91,7 +91,7 @@ public class NSEC3PARAM extends Data {
     }
 
     /**
-     * Create NSEC3PARAM
+     * <p>Create NSEC3PARAM
      *
      * @param hashAlgorithm the raw hash algorithm byte, mapped to a HashAlgorithm on the way in
      * @param flags the raw flags byte, whose reserved bits must be zero per RFC 5155
@@ -103,7 +103,7 @@ public class NSEC3PARAM extends Data {
     }
 
     /**
-     * Returns the record type this payload belongs to.
+     * <p>Returns the record type this payload belongs to.
      */
     @Override
     public TYPE getType() {
@@ -111,7 +111,7 @@ public class NSEC3PARAM extends Data {
     }
 
     /**
-     * Writes algorithm, flags, iterations and salt to the stream in wire order.
+     * <p>Writes algorithm, flags, iterations and salt to the stream in wire order.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -123,7 +123,7 @@ public class NSEC3PARAM extends Data {
     }
 
     /**
-     * Renders the four parameters as one space-separated line, with a dash for an empty salt.
+     * <p>Renders the four parameters as one space-separated line, with a dash for an empty salt.
      */
     @Override
     public String toString() {
@@ -136,7 +136,7 @@ public class NSEC3PARAM extends Data {
     }
 
     /**
-     * Returns the length of the salt in bytes.
+     * <p>Returns the length of the salt in bytes.
      *
      * @return the salt length in bytes, 0 meaning no salt
      */

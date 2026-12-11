@@ -18,7 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Loopback over a real datagram socket: a packet handed to one endpoint's
+ * <p>Loopback over a real datagram socket: a packet handed to one endpoint's
  * sender arrives intact at the other endpoint's {@link UDPEndpoint#receive()},
  * the direct-from-socket path reserved for testing. Replaces the old
  * UDPEndpointTestStandalone, whose writer never worked past SSU1.
@@ -30,7 +30,7 @@ public class UDPEndpointTest {
     private UDPEndpoint _to;
     private UDPPacket _sent;
     private volatile UDPPacket _received;
-    /** The payload copied out of the received datagram by the reader thread. */
+    /** <p>The payload copied out of the received datagram by the reader thread. */
     private volatile byte[] _result;
 
     @Before

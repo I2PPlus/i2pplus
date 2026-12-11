@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.Test;
 
 /**
- * {@link TunnelControllerGroup#createRunnerExecutor(int, AtomicLong)} overflow
+ * <p>{@link TunnelControllerGroup#createRunnerExecutor(int, AtomicLong)} overflow
  * semantics for per-tunnel runner pools.
  *
  * <p>Regression guard for cross-dest starvation: each tunnel must own a
@@ -26,7 +26,7 @@ import org.junit.Test;
 public class RunnerExecutorOverflowTest {
 
     /**
-     * After workers and the burst queue are full, reject — not run inline.
+     * <p>After workers and the burst queue are full, reject — not run inline.
      *
      * @throws InterruptedException if the await for the worker to start is interrupted
      */
@@ -61,7 +61,7 @@ public class RunnerExecutorOverflowTest {
     }
 
     /**
-     * A micro-burst larger than the worker count but within the burst queue
+     * <p>A micro-burst larger than the worker count but within the burst queue
      * must be accepted (no RejectedExecutionException) and later run — this is
      * the browser parallel-open case that previously shed as "server is busy".
      *
@@ -102,7 +102,7 @@ public class RunnerExecutorOverflowTest {
         }
     }
 
-    /** An under-loaded pool accepts and runs the task. */
+    /** <p>An under-loaded pool accepts and runs the task. */
     @Test
     public void testUnderLoadedPoolRunsTask() {
         ThreadPoolExecutor exec = TunnelControllerGroup.createRunnerExecutor(4, new AtomicLong());
@@ -119,7 +119,7 @@ public class RunnerExecutorOverflowTest {
     }
 
     /**
-     * Worker threads are daemon and named TunClEx.*.
+     * <p>Worker threads are daemon and named TunClEx.*.
      *
      * @throws InterruptedException if the await for the worker thread is interrupted
      */
@@ -140,7 +140,7 @@ public class RunnerExecutorOverflowTest {
         }
     }
 
-    /** Idle threads are reclaimable (allowCoreThreadTimeOut with core == max). */
+    /** <p>Idle threads are reclaimable (allowCoreThreadTimeOut with core == max). */
     @Test
     public void testIdleThreadsAreReclaimable() {
         ThreadPoolExecutor exec = TunnelControllerGroup.createRunnerExecutor(8, new AtomicLong());
@@ -154,7 +154,7 @@ public class RunnerExecutorOverflowTest {
         }
     }
 
-    /** Floor: a zero/negative max is clamped to at least 1 so the pool can run. */
+    /** <p>Floor: a zero/negative max is clamped to at least 1 so the pool can run. */
     @Test
     public void testMaxClampedToAtLeastOne() {
         ThreadPoolExecutor exec = TunnelControllerGroup.createRunnerExecutor(0, new AtomicLong());
@@ -166,7 +166,7 @@ public class RunnerExecutorOverflowTest {
         }
     }
 
-    /** Burst queue capacity is the documented constant (not unbounded). */
+    /** <p>Burst queue capacity is the documented constant (not unbounded). */
     @Test
     public void testBurstQueueCapacityIsBounded() {
         ThreadPoolExecutor exec = TunnelControllerGroup.createRunnerExecutor(4, new AtomicLong());

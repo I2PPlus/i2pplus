@@ -9,7 +9,7 @@ package net.i2p.router.peermanager;
  */
 
 /**
- * Defines the criteria for selecting a set of peers for use when searching the
+ * <p>Defines the criteria for selecting a set of peers for use when searching the
  * PeerManager.
  * <p>
  * Only used by {@link PeerTestJob} (PURPOSE_TEST).
@@ -17,55 +17,55 @@ package net.i2p.router.peermanager;
  * @since moved from router to peermanager in 0.9.40
  */
 class PeerSelectionCriteria {
-    /** The peers will be used for a test message. */
+    /** <p>The peers will be used for a test message. */
     public static final int PURPOSE_TEST = 1;
 
     /**
-     * Leaves the minimum, the maximum and the purpose at 0, which matches no peer set;
+     * <p>Leaves the minimum, the maximum and the purpose at 0, which matches no peer set;
      * the setters below must fill them in before the criteria are used.
      */
     PeerSelectionCriteria() {}
 
-    /** Fewest peers the caller can accept. */
+    /** <p>Fewest peers the caller can accept. */
     private int _minReq;
-    /** Most peers the caller will take. */
+    /** <p>Most peers the caller will take. */
     private int _maxReq;
-    /** What the peers are for, from the constants above. */
+    /** <p>What the peers are for, from the constants above. */
     private int _purpose;
 
     /**
-     * Minimum number of peers required.
+     * <p>Minimum number of peers required.
      *
      * @return the minimum number of peers
      */
     public int getMinimumRequired() { return _minReq; }
     /**
-     * The minimum number of peers required.
+     * <p>The minimum number of peers required.
      *
      * @param min the minimum number of peers
      */
     public void setMinimumRequired(int min) { _minReq = min; }
     /**
-     * Maximum number of peers required.
+     * <p>Maximum number of peers required.
      *
      * @return the maximum number of peers
      */
     public int getMaximumRequired() { return _maxReq; }
     /**
-     * The maximum number of peers required.
+     * <p>The maximum number of peers required.
      *
      * @param max the maximum number of peers
      */
     public void setMaximumRequired(int max) { _maxReq = max; }
     /**
-     * Purpose for which the peers will be used.
+     * <p>Purpose for which the peers will be used.
      *
      * @return a {@link #PURPOSE_TEST} constant naming why the selected peers
      * will be used, or 0 if no purpose has been set
      */
     public int getPurpose() { return _purpose; }
     /**
-     * The purpose for which the peers will be used.
+     * <p>The purpose for which the peers will be used.
      *
      * @param purpose a PURPOSE_ constant, naming why the peers will be used
      */

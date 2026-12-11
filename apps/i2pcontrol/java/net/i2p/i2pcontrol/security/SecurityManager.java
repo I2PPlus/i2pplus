@@ -29,26 +29,26 @@ import net.i2p.util.SimpleTimer2;
 import org.mindrot.jbcrypt.BCrypt;
 
 /**
- * Manage the password storing for I2PControl.
+ * <p>Manage the password storing for I2PControl.
  */
 public class SecurityManager {
     /**
-     * Seed password stored when no auth.password has been configured yet.
+     * <p>Seed password stored when no auth.password has been configured yet.
      */
     public final static String DEFAULT_AUTH_PASSWORD = "itoopie";
-    /** Live tokens, by token string. */
+    /** <p>Live tokens, by token string. */
     private final HashMap<String, AuthToken> authTokens;
-    /** Expires the tokens as they age out. */
+    /** <p>Expires the tokens as they age out. */
     private final SimpleTimer2.TimedEvent timer;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Supplies the configured passwords. */
+    /** <p>Supplies the configured passwords. */
     private final ConfigurationManager _conf;
-    /** The context the manager runs in. */
+    /** <p>The context the manager runs in. */
     private final I2PAppContext _context;
 
     /**
-     * Create the security manager and start the sweeper that expires auth
+     * <p>Create the security manager and start the sweeper that expires auth
      * tokens; no token store is loaded here.
      *
      * @param ctx the application context supplying the logger, random source and SHA-256 generator
@@ -64,7 +64,7 @@ public class SecurityManager {
         timer = new Sweeper();
     }
 
-    /** Stop the periodic auth token cleanup timer and clear all tokens */
+    /** <p>Stop the periodic auth token cleanup timer and clear all tokens */
     public void stopTimedEvents() {
         timer.cancel();
         synchronized (authTokens) {
@@ -73,7 +73,7 @@ public class SecurityManager {
     }
 
     /**
-     * Hash pwd with using BCrypt with the default salt.
+     * <p>Hash pwd with using BCrypt with the default salt.
      * @param pwd the plaintext password to hash; it is combined with the
                persisted BCrypt salt, never stored in the clear
      * @return BCrypt hash of salt and input string
@@ -92,7 +92,7 @@ public class SecurityManager {
     }
 
     /**
-     * Get saved password hash. Stores if not previously set.
+     * <p>Get saved password hash. Stores if not previously set.
      * @return BCrypt hash of salt and password
      */
     private String getSavedPasswdHash() {
@@ -109,7 +109,7 @@ public class SecurityManager {
     }
 
     /**
-     * Hash input one time with SHA-256, return Base64 encoded string.
+     * <p>Hash input one time with SHA-256, return Base64 encoded string.
      * @param string the value to hash, read as UTF-8 bytes before hashing
      * @return Base64 encoded string
      */
@@ -121,7 +121,7 @@ public class SecurityManager {
     }
 
     /**
-     * Is this password correct?
+     * <p>Is this password correct?
      * @param pwd the plaintext password to compare against the stored BCrypt hash
      * @return true if password is valid.
      */
@@ -133,7 +133,7 @@ public class SecurityManager {
     }
 
     /**
-     * Is this password correct?
+     * <p>Is this password correct?
      * @return true if password is valid.
      */
     public boolean isDefaultPasswordValid() {
@@ -141,7 +141,7 @@ public class SecurityManager {
     }
 
     /**
-     * Add a Authentication Token if the provided password is valid.
+     * <p>Add a Authentication Token if the provided password is valid.
      * The token will be valid for one day.
      * @param pwd the plaintext password to check; if it matches, a one-day token is issued
      * @return AuthToken if password is valid. If password is invalid null will be returned.
@@ -163,6 +163,7 @@ public class SecurityManager {
     }
 
     /**
+     * <p>
      * Set new password. Old tokens will NOT remain valid, to encourage the new password being tested.
      * @param newPasswd the replacement plaintext password, hashed and stored
                     through the same BCrypt path as the existing one
@@ -184,6 +185,7 @@ public class SecurityManager {
     }
 
     /**
+     * <p>
      * Checks whether the AuthToken with the given ID exists and if it does whether is has expired.
      * @param tokenID - The token to validate
      * @throws InvalidAuthTokenException if no token with that ID is known
@@ -204,11 +206,11 @@ public class SecurityManager {
     }
 
     /**
-     * Clean up old authorization tokens to keep the token store slim and fit.
+     * <p>Clean up old authorization tokens to keep the token store slim and fit.
      */
     private class Sweeper extends SimpleTimer2.TimedEvent {
         /**
-         * Schedule the cleanup pass, starting one day after startup and
+         * <p>Schedule the cleanup pass, starting one day after startup and
          * repeating every 30 minutes.
          */
         public Sweeper() {
@@ -216,7 +218,7 @@ public class SecurityManager {
         }
 
         /**
-         * Drops every expired token from the store, then schedules the next pass.
+         * <p>Drops every expired token from the store, then schedules the next pass.
          */
         public void timeReached() {
             _log.debug("Starting cleanup job..");

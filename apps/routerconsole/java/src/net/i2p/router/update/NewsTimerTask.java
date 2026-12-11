@@ -11,7 +11,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Task to periodically look for updates to the news.xml, and to keep
+ * <p>Task to periodically look for updates to the news.xml, and to keep
  * track of whether that has an announcement for a new version.
  * Also looks for unsigned updates.
  * <p>
@@ -20,24 +20,24 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.9.4 moved from {@link NewsFetcher}
  */
 class NewsTimerTask extends SimpleTimer2.TimedEvent {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The log for the news task. */
+    /** <p>The log for the news task. */
     private final Log _log;
-    /** The update manager fetching the news. */
+    /** <p>The update manager fetching the news. */
     private final ConsoleUpdateManager _mgr;
-    /** True for the first run after startup. */
+    /** <p>True for the first run after startup. */
     private volatile boolean _firstRun = true;
 
-    /** Delay before the first run. */
+    /** <p>Delay before the first run. */
     private static final long INITIAL_DELAY = 5 * (long) 60 * 1000;
-    /** Delay before the first run on a new install. */
+    /** <p>Delay before the first run on a new install. */
     private static final long NEW_INSTALL_DELAY = 25 * (long) 60 * 1000;
-    /** Delay between the runs. */
+    /** <p>Delay between the runs. */
     private static final long RUN_DELAY = 10 * (long) 60 * 1000;
 
     /**
-     * Schedules the recurring news check and runs the first one now.
+     * <p>Schedules the recurring news check and runs the first one now.
      * @param ctx the router context, whose simple timer and random source schedule the recurring check
      * @param mgr the update manager consulted to decide whether a fetch or an install is warranted
      */
@@ -57,7 +57,7 @@ class NewsTimerTask extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Re-arms the check, fetching news or resuming an install when warranted.
+     * <p>Re-arms the check, fetching news or resuming an install when warranted.
      */
     public void timeReached() {
         schedule(RUN_DELAY);
@@ -76,7 +76,7 @@ class NewsTimerTask extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether to fetch the news now.
+     * <p>Whether to fetch the news now.
      *
      * @return true when it is time to fetch
      */
@@ -107,13 +107,13 @@ class NewsTimerTask extends SimpleTimer2.TimedEvent {
         }
     }
 
-    /** Fetch news updates from the configured feed. */
+    /** <p>Fetch news updates from the configured feed. */
     private void fetchNews() {
         _mgr.checkAvailable(NEWS, (long) 60*1000);
     }
 
     /**
-     * Whether to fetch unsigned news.
+     * <p>Whether to fetch unsigned news.
      *
      * @return true when unsigned news is allowed
      */
@@ -125,7 +125,7 @@ class NewsTimerTask extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether dev SU3 fetching is enabled.
+     * <p>Whether dev SU3 fetching is enabled.
      *
      * @return true if a dev SU3 URL is set, the dev SU3 update property is
      *         enabled, and news installation is not disabled
@@ -139,13 +139,13 @@ class NewsTimerTask extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Don't clog the scheduler when fetching the news.
+     * <p>Don't clog the scheduler when fetching the news.
      *
      * @since 0.9.9
      */
     private class Fetcher extends I2PAppThread {
         /**
-         * Creates a daemon thread named NewsFetcher.
+         * <p>Creates a daemon thread named NewsFetcher.
          */
         public Fetcher() {
             super("NewsFetcher");
@@ -153,7 +153,7 @@ class NewsTimerTask extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetches the news, then kicks off a devSU3 check if one is due.
+         * <p>Fetches the news, then kicks off a devSU3 check if one is due.
          */
         public void run() {
             // blocking

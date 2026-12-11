@@ -16,26 +16,26 @@ import org.minidns.util.Hex;
 import java.nio.charset.StandardCharsets;
 
 /**
- * EDNS NSID (Name Server Identifier) option.
+ * <p>EDNS NSID (Name Server Identifier) option.
  *
  * @see <a href="https://tools.ietf.org/html/rfc5001">RFC 5001 - DNS Name Server Identifier (NSID) Option</a>
  */
 public class Nsid extends EdnsOption {
 
     /**
-     * NSID request instance with empty payload.
+     * <p>NSID request instance with empty payload.
      */
     public static final Nsid REQUEST = new Nsid();
 
     /**
-     * Private constructor for the REQUEST instance.
+     * <p>Private constructor for the REQUEST instance.
      */
     private Nsid() {
         this(new byte[0]);
     }
 
     /**
-     * Creates a new NSID option with the specified payload.
+     * <p>Creates a new NSID option with the specified payload.
      *
      * @param payload the NSID payload data
      */

@@ -8,17 +8,17 @@ import javax.imageio.ImageWriter;
 import javax.swing.ImageIcon;
 import org.rrd4j.data.DataProcessor;
 
-/** Class which actually creates Rrd4j graphs (does the hard work). */
+/** <p>Class which actually creates Rrd4j graphs (does the hard work). */
 public class RrdGraph implements RrdGraphConstants {
-/** The definition describing what this graph plots. */
+/** <p>The definition describing what this graph plots. */
     final RrdGraphDef gdef;
-    /** The dimensions and text layout of the rendered image. */
+    /** <p>The dimensions and text layout of the rendered image. */
     final ImageParameters im;
-    /** Metadata about the graph, such as its value range and time bounds. */
+    /** <p>Metadata about the graph, such as its value range and time bounds. */
     private final RrdGraphInfo info;
 
     /**
-     * Creates graph from the corresponding {@link org.rrd4j.graph.RrdGraphDef} object.
+     * <p>Creates graph from the corresponding {@link org.rrd4j.graph.RrdGraphDef} object.
      *
      * @param gdef the graph definition to render
      * @throws java.io.IOException Thrown in case of I/O error
@@ -28,7 +28,7 @@ public class RrdGraph implements RrdGraphConstants {
     }
 
     /**
-     * Create graph from a custom image worker
+     * <p>Create graph from a custom image worker
      *
      * @param gdef the graph definition to render
      * @param worker the image worker painting the graph, replacing the default one
@@ -39,7 +39,7 @@ public class RrdGraph implements RrdGraphConstants {
     }
 
     /**
-     * Creates graph from the corresponding {@link org.rrd4j.graph.RrdGraphDef} object.
+     * <p>Creates graph from the corresponding {@link org.rrd4j.graph.RrdGraphDef} object.
      *
      * <p>The graph will be created using customs {@link javax.imageio.ImageWriter} and {@link
      * javax.imageio.ImageWriteParam} given.
@@ -59,7 +59,7 @@ public class RrdGraph implements RrdGraphConstants {
     }
 
     /**
-     * Builds the image for a graph definition.
+     * <p>Builds the image for a graph definition.
      *
      * @param gdef the graph definition
      * @param worker supplies the image worker
@@ -85,7 +85,7 @@ public class RrdGraph implements RrdGraphConstants {
     }
 
     /**
-     * Creates the worker that renders the graph.
+     * <p>Creates the worker that renders the graph.
      *
      * @param gdef the graph definition
      * @param writer the image writer to render with
@@ -101,7 +101,7 @@ public class RrdGraph implements RrdGraphConstants {
                 .build();
     }
     /**
-     * Generate image worker
+     * <p>Generate image worker
      *
      * @param gdef the graph definition the worker renders
      * @return the image worker for the definition
@@ -111,7 +111,7 @@ public class RrdGraph implements RrdGraphConstants {
     }
 
     /**
-     * Returns complete graph information in a single object.
+     * <p>Returns complete graph information in a single object.
      *
      * @return Graph information (width, height, filename, image bytes, etc...)
      */
@@ -120,7 +120,7 @@ public class RrdGraph implements RrdGraphConstants {
     }
 
     /**
-     * Renders this graph onto graphing device
+     * <p>Renders this graph onto graphing device
      *
      * @param g Graphics to paint the already-rendered image onto
      */

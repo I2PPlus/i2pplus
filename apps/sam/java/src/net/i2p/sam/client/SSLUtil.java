@@ -16,42 +16,42 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
 
 /**
- * Utilities for SAM SSL server sockets.
+ * <p>Utilities for SAM SSL server sockets.
  *
  * @since 0.9.24 copied from net.i2p.sam for testing SSL stream forwarding
  */
 class SSLUtil {
 
     /**
-     * The keystore helpers and socket factories below are static, and the only fields are
+     * <p>The keystore helpers and socket factories below are static, and the only fields are
      * property-name constants, so an instance carries nothing.
      */
     SSLUtil() {}
 
     /**
-     * Name of the config file in the I2P config dir holding the samclient
+     * <p>Name of the config file in the I2P config dir holding the samclient
      * certificate and key settings.
      */
     public static final String DEFAULT_SAMCLIENT_CONFIGFILE = "samclient.config";
-    /** Property of the keystore password. */
+    /** <p>Property of the keystore password. */
     private static final String PROP_KEYSTORE_PASSWORD = "samclient.keystorePassword";
-    /** Property of the key password. */
+    /** <p>Property of the key password. */
     private static final String PROP_KEY_PASSWORD = "samclient.keyPassword";
-    /** Property of the key alias. */
+    /** <p>Property of the key alias. */
     private static final String PROP_KEY_ALIAS = "samclient.keyAlias";
-    /** Suffix of the exported ASCII certificate. */
+    /** <p>Suffix of the exported ASCII certificate. */
     private static final String ASCII_KEYFILE_SUFFIX = ".local.crt";
-    /** Property of the keystore file name. */
+    /** <p>Property of the keystore file name. */
     private static final String PROP_KS_NAME = "samclient.keystoreFile";
-    /** Prefix of the client keystore names. */
+    /** <p>Prefix of the client keystore names. */
     private static final String PREFIX = "samclient-";
-    /** Suffix of the keystore file names. */
+    /** <p>Suffix of the keystore file names. */
     private static final String KS_SUFFIX = ".ks";
-    /** Directory holding the exported certificates. */
+    /** <p>Directory holding the exported certificates. */
     private static final String CERT_DIR = "certificates/samclient";
 
     /**
-     * Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
+     * <p>Create a new selfsigned cert and keystore and pubkey cert if they don't exist.
      * May take a while.
      *
      * @param opts in/out, updated if rv is true
@@ -91,7 +91,7 @@ class SSLUtil {
 
 
     /**
-     * Call out to keytool to create a new keystore with a keypair in it.
+     * <p>Call out to keytool to create a new keystore with a keypair in it.
      *
      * @param ks the keystore file to create
      * @param opts in/out, updated if rv is true, must contain PROP_KEY_ALIAS
@@ -124,7 +124,7 @@ class SSLUtil {
     }
 
     /**
-     * Pull the cert back OUT of the keystore and save it as ascii
+     * <p>Pull the cert back OUT of the keystore and save it as ascii
      * so the clients can get to it.
      *
      * @param ks the keystore holding the certificate to export
@@ -146,7 +146,7 @@ class SSLUtil {
     }
 
     /**
-     * Sets up the SSLContext and sets the socket factory.
+     * <p>Sets up the SSLContext and sets the socket factory.
      * No option prefix allowed.
      *
      * @param opts client configuration properties, read without an option prefix
@@ -188,7 +188,7 @@ class SSLUtil {
     }
 
     /**
-     * Logs an error message.
+     * <p>Logs an error message.
      *
      * @param s the error message
      */
@@ -197,7 +197,7 @@ class SSLUtil {
     }
 
     /**
-     * Logs a message the client always shows.
+     * <p>Logs a message the client always shows.
      *
      * @param s the message to show
      */

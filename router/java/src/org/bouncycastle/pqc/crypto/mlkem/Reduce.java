@@ -1,14 +1,14 @@
 package org.bouncycastle.pqc.crypto.mlkem;
 
 /**
- * Polynomial reduction operations for ML-KEM cryptography.
+ * <p>Polynomial reduction operations for ML-KEM cryptography.
  * Provides Montgomery reduction and Barrett reduction for polynomial arithmetic.
  */
 class Reduce
 {
 
     /**
-     * Both reductions are static and the class holds no fields, so an instance
+     * <p>Both reductions are static and the class holds no fields, so an instance
      * carries nothing; it exists only to give the helper class a documented entry point.
      */
     Reduce()
@@ -16,7 +16,7 @@ class Reduce
     }
 
     /**
-     * Scales a wide value down into the Montgomery representation.
+     * <p>Scales a wide value down into the Montgomery representation.
      *
      * @param a the value to reduce, wide enough to hold the intermediate product
      * @return a scaled down into the Montgomery representation, as a short
@@ -34,7 +34,7 @@ class Reduce
     }
 
     /**
-     * Barrett-reduces a coefficient into the range -q/2 to q/2.
+     * <p>Barrett-reduces a coefficient into the range -q/2 to q/2.
      *
      * @param a the coefficient to centre into the range -q/2 to q/2
      * @return the reduced coefficient, as a short
@@ -50,7 +50,7 @@ class Reduce
     }
 
     /**
-     * Adds q to a negative coefficient to make it non-negative.
+     * <p>Adds q to a negative coefficient to make it non-negative.
      *
      * @param a the coefficient that may need q subtracting to become non-negative
      * @return a if it was already non-negative, otherwise a plus q, as a short

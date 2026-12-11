@@ -42,7 +42,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * NTCP 2 inbound connection establishment state machine.
+ * <p>NTCP 2 inbound connection establishment state machine.
  * Handles the server-side (Bob) of the NTCP 2 handshake process,
  * including cryptographic operations, peer verification, and
  * transition to the data phase.
@@ -67,56 +67,56 @@ import net.i2p.util.VersionComparator;
  */
 class InboundEstablishState extends EstablishBase implements NTCP2Payload.PayloadCallback {
 
-    /** Current encrypted block we are reading (IB only) or an IV buf used at the end for OB. */
+    /** <p>Current encrypted block we are reading (IB only) or an IV buf used at the end for OB. */
     private byte[] _curEncrypted;
-    /** Alice's RouterIdentity, set after {@link #gotRI(RouterInfo, boolean, boolean)} validation succeeds. */
+    /** <p>Alice's RouterIdentity, set after {@link #gotRI(RouterInfo, boolean, boolean)} validation succeeds. */
     private RouterIdentity _aliceIdent; // NOSONAR S1450: set and read in gotRI()
-    /** Flag to ensure {@link #releaseBufs(boolean)} is called only once. */
+    /** <p>Flag to ensure {@link #releaseBufs(boolean)} is called only once. */
     private volatile boolean _released;
 
-    /** Noise protocol handshake state for XK pattern. */
+    /** <p>Noise protocol handshake state for XK pattern. */
     private HandshakeState _handshakeState;
-    /** Length of padding specified in message 1 options, used for probing resistance. */
+    /** <p>Length of padding specified in message 1 options, used for probing resistance. */
     private int _padlen1;
-    /** Length of message 3 part 2 (RI + signature). */
+    /** <p>Length of message 3 part 2 (RI + signature). */
     private int _msg3p2len;
-    /** Reason code for handshake failure; negative means success, non-negative is failure reason. */
+    /** <p>Reason code for handshake failure; negative means success, non-negative is failure reason. */
     private int _msg3p2FailReason = -1;
-    /** Temporary buffer for receiving message 3. */
+    /** <p>Temporary buffer for receiving message 3. */
     private ByteArray _msg3tmp;
-    /** Cached payload buffer for message 3 processing to reduce pool overhead. */
+    /** <p>Cached payload buffer for message 3 processing to reduce pool overhead. */
     private ByteArray _payloadTmp;
-    /** Alice's negotiated options from message 3. */
+    /** <p>Alice's negotiated options from message 3. */
     private NTCP2Options _hisPadding;
-    /** NTCP version in use, 2 until the hello says otherwise. */
+    /** <p>NTCP version in use, 2 until the hello says otherwise. */
     private int _version = 2;
 
-    /** Buffer size for reading data phase packets (16 KB), same as I2PTunnelRunner. */
+    /** <p>Buffer size for reading data phase packets (16 KB), same as I2PTunnelRunner. */
     private static final int BUFFER_SIZE = 16*1024;
-    /** Maximum number of read buffers to cache (32 on slow devices, 64 otherwise). */
+    /** <p>Maximum number of read buffers to cache (32 on slow devices, 64 otherwise). */
     private static final int MAX_DATA_READ_BUFS = SystemVersion.isSlow() ? 32 : 64;
-    /** Cache for read buffers. */
+    /** <p>Cache for read buffers. */
     private static final ByteCache _dataReadBufs = ByteCache.getInstance(MAX_DATA_READ_BUFS, BUFFER_SIZE);
 
-    /** Maximum padding for probing resistance strategy (128 bytes). */
+    /** <p>Maximum padding for probing resistance strategy (128 bytes). */
     private static final int PADDING1_FAIL_MAX = 128;
-    /** Minimum RouterInfo size: DSA signature (40) + overhead (8+1+1+2+387). */
+    /** <p>Minimum RouterInfo size: DSA signature (40) + overhead (8+1+1+2+387). */
     private static final int RI_MIN = 387 + 8 + 1 + 1 + 2 + 40;
-    /** Minimum message 3 part 2 size: header (1+2+1) + RI_MIN + MAC (16). */
+    /** <p>Minimum message 3 part 2 size: header (1+2+1) + RI_MIN + MAC (16). */
     private static final int MSG3P2_MIN = 1 + 2 + 1 + RI_MIN + MAC_SIZE;
-    /** Maximum message 3 part 2 size (6000 bytes, less than full buffer). */
+    /** <p>Maximum message 3 part 2 size (6000 bytes, less than full buffer). */
     private static final int MSG3P2_MAX = 6000;
 
-    /** The set of states that are part of NTCP 2 protocol processing. */
+    /** <p>The set of states that are part of NTCP 2 protocol processing. */
     private static final Set<State> STATES_NTCP2 =
         EnumSet.of(State.IB_NTCP2_INIT, State.IB_NTCP2_GOT_X, State.IB_NTCP2_GOT_MSG1, State.IB_NTCP2_GOT_PADDING,
                    State.IB_NTCP2_SENT_Y, State.IB_NTCP2_GOT_RI, State.IB_NTCP2_READ_RANDOM);
 
-    /** Logs and times the bans this peer earns. */
+    /** <p>Logs and times the bans this peer earns. */
     private final BanLogger _banLogger;
 
     /**
-     * Creates a new InboundEstablishState for the given context, transport, and connection.
+     * <p>Creates a new InboundEstablishState for the given context, transport, and connection.
      *
      * @param ctx the router context
      * @param transport the NTCP transport
@@ -132,7 +132,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Entry point for receiving data on an inbound NTCP connection.
+     * <p>Entry point for receiving data on an inbound NTCP connection.
      * Parses the contents of the buffer as part of the handshake.
      * <p>Delegates to {@link #receiveInbound} for actual processing.
      * All data is copied out of the buffer as {@link net.i2p.router.transport.ntcp.Reader#processRead}
@@ -150,7 +150,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * NTCP version.
+     * <p>NTCP version.
      * @return 2-5 or 0 if unknown
      * @since 0.9.35
      */
@@ -159,7 +159,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Receives bytes as part of an inbound connection (Bob's perspective).
+     * <p>Receives bytes as part of an inbound connection (Bob's perspective).
      * <p>This method dispatches to the appropriate handler based on state:
      * <ul>
      * <li>{@link State#IB_INIT}: Waits for sufficient data to determine NTCP version</li>
@@ -222,7 +222,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
      }
 
     /**
-     * Decodes the first 32 bytes (X) from the inbound NTCP2 message 1.
+     * <p>Decodes the first 32 bytes (X) from the inbound NTCP2 message 1.
      * Performs replay check, decryption, zero-key check, and MSB-based version detection.
      *
      * @param src the inbound data buffer to read X from
@@ -264,7 +264,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Rejects a message 1 the way a good one is read, for probing resistance: the
+     * <p>Rejects a message 1 the way a good one is read, for probing resistance: the
      * connection stays open until a random number of further bytes arrive, and only
      * then fails. A prober that watches the connection close the instant its prefix
      * is rejected learns that it reached an NTCP2 listener, and which rejection it
@@ -295,7 +295,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * The peer's address as text, for the probe and invalid-encryption warnings.
+     * <p>The peer's address as text, for the probe and invalid-encryption warnings.
      *
      * @return the dotted-quad or IPv6 text form, or "unknown" if the connection has no address
      * @since 0.9.72+
@@ -311,7 +311,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Validates an inbound peer's identity and eligibility for connection.
+     * <p>Validates an inbound peer's identity and eligibility for connection.
      * <p>Performs the following checks after receiving Alice's RouterIdentity in message 3:
      * <ul>
      * <li>Banlist checks (permanent, hostile, temporary)</li>
@@ -391,7 +391,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Validates the network ID from a peer's RouterInfo.
+     * <p>Validates the network ID from a peer's RouterInfo.
      * <p>NTCP 2 only. This is called when storing the RouterInfo in the network
      * database fails, to validate the network identifier before rejecting the connection.
      * <p>Side effects when returning false:
@@ -424,7 +424,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * NTCP2 only. State must be one of IB_NTCP2_*.
+     * <p>NTCP2 only. State must be one of IB_NTCP2_*.
      * Decoded X must be in _X.
      * Remaining part of msg1 must be in _X or src.
      * Padding if any is still in src and will be read here.
@@ -675,7 +675,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Why a message #3 payload failed when nothing in the router info
+     * <p>Why a message #3 payload failed when nothing in the router info
      * validation code named a reason — that is, the router info itself did not
      * parse.
      *
@@ -698,7 +698,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * The condition that stopped the inbound verification, in the words the
+     * <p>The condition that stopped the inbound verification, in the words the
      * message #3 payload line reports it with.
      *
      * <p>{@link #verifyInbound(Hash)} records a reason byte, and the line used to
@@ -725,7 +725,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Message 2 of the NTCP 2 handshake, built and queued for sending to Alice.
+     * <p>Message 2 of the NTCP 2 handshake, built and queued for sending to Alice.
      * <p>Message 2 contains:
      * <ul>
      * <li>Bob's Noise public key (Y), 32 bytes</li>
@@ -791,7 +791,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Performs key derivation for the NTCP 2 data phase and transitions connection state.
+     * <p>Performs key derivation for the NTCP 2 data phase and transitions connection state.
      * <p>This method is called after successfully receiving and validating message 3.
      * It performs the following:
      * <ul>
@@ -866,7 +866,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Validates Alice's RouterInfo and extracts the static key for comparison.
+     * <p>Validates Alice's RouterInfo and extracts the static key for comparison.
      * <p>This is a PayloadCallback method invoked during message 3 processing.
      * <p>Validations performed:
      * <ul>
@@ -1076,7 +1076,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Receives and validates Alice's option preferences from message 3.
+     * <p>Receives and validates Alice's option preferences from message 3.
      * <p>Parses the options byte array into an NTCP2Options object containing
      * negotiated parameters like congestion control and flags.
      *
@@ -1097,7 +1097,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Receives padding information from message 3.
+     * <p>Receives padding information from message 3.
      * <p>NTCP 2 padding is handled differently - the actual padding data is
      * not separately tracked in this implementation.
      *
@@ -1111,7 +1111,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Illegal during handshake - termination is only valid after connection is established.
+     * <p>Illegal during handshake - termination is only valid after connection is established.
      * Stub implementations are required by the PayloadCallback interface, and these
      * payload types will never be received.
      *
@@ -1124,7 +1124,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         // Illegal during handshake - no-op
     }
     /**
-     * Illegal during handshake - unknown payload types should not appear.
+     * <p>Illegal during handshake - unknown payload types should not appear.
      *
      * @param type the unknown payload type
      * @param len the payload length
@@ -1134,7 +1134,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         // Illegal during handshake - no-op
     }
     /**
-     * Illegal during handshake - date/time is only in the options, not a separate payload.
+     * <p>Illegal during handshake - date/time is only in the options, not a separate payload.
      *
      * @param time ignored, since the payload is never parsed during the handshake
      * @since 0.9.36
@@ -1143,7 +1143,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         // Illegal during handshake - no-op
     }
     /**
-     * Illegal during handshake - I2NP messages are only in the data phase.
+     * <p>Illegal during handshake - I2NP messages are only in the data phase.
      *
      * @param msg the I2NP message
      * @since 0.9.36
@@ -1153,7 +1153,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Handles handshake failure by transitioning to CORRUPT state and cleaning up.
+     * <p>Handles handshake failure by transitioning to CORRUPT state and cleaning up.
      * <p>Overrides the base implementation to additionally destroy the Noise
      * handshake state for security.
      *
@@ -1174,7 +1174,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Releases buffers and resources held by this state machine.
+     * <p>Releases buffers and resources held by this state machine.
      * <p>Must be called exactly once when the handshake completes (success or failure).
      * Caller must hold synchronization.
      * <p>Actions:
@@ -1208,7 +1208,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * Converts a termination reason code to a human-readable string.
+     * <p>Converts a termination reason code to a human-readable string.
      * <p>Reason codes are defined in {@link NTCPConnection} and used in termination
      * messages to indicate why a connection failed.
      *

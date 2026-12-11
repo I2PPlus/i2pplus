@@ -3,7 +3,7 @@ package com.southernstorm.noise.crypto.x25519;
 import java.util.Arrays;
 
 /**
- * Implementation of the Curve25519 elliptic curve algorithm.
+ * <p>Implementation of the Curve25519 elliptic curve algorithm.
  *
  * This implementation is based on that from arduinolibs:
  * https://github.com/rweather/arduinolibs
@@ -17,13 +17,13 @@ import java.util.Arrays;
  */
 public final class Curve25519 {
 
-    /** Limbs of a field element, ten 26 bit words modulo 2^255 - 19. */
+    /** <p>Limbs of a field element, ten 26 bit words modulo 2^255 - 19. */
     private static final int NUM_LIMBS_255BIT = 10;
-    /** Limbs holding a doubled width value. */
+    /** <p>Limbs holding a doubled width value. */
     private static final int NUM_LIMBS_510BIT = 20;
 
     /**
-     * Per-thread scratch state for {@link #eval(byte[], int, byte[], byte[])}.
+     * <p>Per-thread scratch state for {@link #eval(byte[], int, byte[], byte[])}.
      * <p>
      * The evaluation is a few microseconds of arithmetic over roughly 1 KB of
      * limb arrays; allocating those 16 arrays on every call put that cost on
@@ -45,41 +45,41 @@ public final class Curve25519 {
      */
     private static final ThreadLocal<Curve25519> _SCRATCH = ThreadLocal.withInitial(Curve25519::new);
 
-    /** The x coordinate of the input point. */
+    /** <p>The x coordinate of the input point. */
     private final int[] x_1;
-    /** The x coordinate of the accumulator point. */
+    /** <p>The x coordinate of the accumulator point. */
     private final int[] x_2;
-    /** The x coordinate of the difference point. */
+    /** <p>The x coordinate of the difference point. */
     private final int[] x_3;
-    /** The z coordinate of the accumulator point. */
+    /** <p>The z coordinate of the accumulator point. */
     private final int[] z_2;
-    /** The z coordinate of the difference point. */
+    /** <p>The z coordinate of the difference point. */
     private final int[] z_3;
-    /** Sum x_2 plus z_2, a ladder intermediate. */
+    /** <p>Sum x_2 plus z_2, a ladder intermediate. */
     private final int[] A;
-    /** Difference x_2 minus z_2, a ladder intermediate. */
+    /** <p>Difference x_2 minus z_2, a ladder intermediate. */
     private final int[] B;
-    /** Sum x_3 plus z_3, a ladder intermediate. */
+    /** <p>Sum x_3 plus z_3, a ladder intermediate. */
     private final int[] C;
-    /** Difference x_3 minus z_3, a ladder intermediate. */
+    /** <p>Difference x_3 minus z_3, a ladder intermediate. */
     private final int[] D;
-    /** Difference AA minus BB, a ladder intermediate. */
+    /** <p>Difference AA minus BB, a ladder intermediate. */
     private final int[] E;
-    /** A squared, a ladder intermediate. */
+    /** <p>A squared, a ladder intermediate. */
     private final int[] AA;
-    /** B squared, a ladder intermediate. */
+    /** <p>B squared, a ladder intermediate. */
     private final int[] BB;
-    /** D times A, a ladder intermediate. */
+    /** <p>D times A, a ladder intermediate. */
     private final int[] DA;
-    /** C times B, a ladder intermediate. */
+    /** <p>C times B, a ladder intermediate. */
     private final int[] CB;
-    /** Wide temporary for the field arithmetic. */
+    /** <p>Wide temporary for the field arithmetic. */
     private final long[] t1;
-    /** Narrow temporary for the field arithmetic. */
+    /** <p>Narrow temporary for the field arithmetic. */
     private final int[] t2;
 
     /**
-     * Constructs the temporary state holder for Curve25519 evaluation.
+     * <p>Constructs the temporary state holder for Curve25519 evaluation.
      */
     private Curve25519() {
         // Allocate memory for all of the temporary variables we will need.
@@ -102,7 +102,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Destroy all sensitive data in this object. Also used to reset the
+     * <p>Destroy all sensitive data in this object. Also used to reset the
      * per-thread scratch instance before each evaluation.
      */
     private void destroy() {
@@ -126,7 +126,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Reduces a number modulo 2^255 - 19 where it is known that the
+     * <p>Reduces a number modulo 2^255 - 19 where it is known that the
      * number can be reduced with only 1 trial subtraction.
      *
      * @param x The number to reduce, and the result.
@@ -157,7 +157,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Reduce a number modulo 2^255 - 19.
+     * <p>Reduce a number modulo 2^255 - 19.
      *
      * @param result receives the reduced value
      * @param x The value to be reduced.  This array will be
@@ -212,7 +212,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Multiplies two numbers modulo 2^255 - 19.
+     * <p>Multiplies two numbers modulo 2^255 - 19.
      *
      * @param result receives the product
      * @param x The first number to multiply.
@@ -247,7 +247,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Squares a number modulo 2^255 - 19.
+     * <p>Squares a number modulo 2^255 - 19.
      *
      * @param result receives the square
      * @param x The number to square.
@@ -257,7 +257,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Multiplies a number by the a24 constant, modulo 2^255 - 19.
+     * <p>Multiplies a number by the a24 constant, modulo 2^255 - 19.
      *
      * @param result receives the product
      * @param x The number to multiply by a24.
@@ -276,7 +276,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Adds two numbers modulo 2^255 - 19.
+     * <p>Adds two numbers modulo 2^255 - 19.
      *
      * @param result receives the sum
      * @param x The first number to add.
@@ -294,7 +294,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Subtracts two numbers modulo 2^255 - 19.
+     * <p>Subtracts two numbers modulo 2^255 - 19.
      *
      * @param result receives the difference
      * @param x The first number to subtract.
@@ -325,7 +325,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Conditional swap of two values.
+     * <p>Conditional swap of two values.
      *
      * @param select Set to 1 to swap, 0 to leave as-is.
      * @param x The first value.
@@ -342,7 +342,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Raise x to the power of (2^250 - 1).
+     * <p>Raise x to the power of (2^250 - 1).
      *
      * @param result The result.  Must not overlap with x.
      * @param x The base, as ten 26-bit limbs of a value modulo 2^255 - 19.
@@ -382,7 +382,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Computes the reciprocal of a number modulo 2^255 - 19.
+     * <p>Computes the reciprocal of a number modulo 2^255 - 19.
      *
      * @param result The result.  Must not overlap with x.
      * @param x The value to invert, as ten 26-bit limbs of a number modulo
@@ -407,7 +407,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Evaluates the curve for every bit in a secret key.
+     * <p>Evaluates the curve for every bit in a secret key.
      *
      * @param s The 32-byte secret key.
      */
@@ -471,7 +471,7 @@ public final class Curve25519 {
     }
 
     /**
-     * Evaluates the Curve25519 curve.
+     * <p>Evaluates the Curve25519 curve.
      *
      * @param result Buffer to place the result of the evaluation into.
      * @param offset Offset into the result buffer.

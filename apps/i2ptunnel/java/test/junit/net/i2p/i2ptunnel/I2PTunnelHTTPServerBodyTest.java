@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Whether a request declares a body, read from the raw header block the tunnel
+ * <p>Whether a request declares a body, read from the raw header block the tunnel
  * forwards verbatim.
  * <p>
  * The response thread used to ask only whether the client had sent any bytes
@@ -21,7 +21,7 @@ import org.junit.Test;
  */
 public class I2PTunnelHTTPServerBodyTest {
 
-    /** A GET with no Content-Length has no body by definition. */
+    /** <p>A GET with no Content-Length has no body by definition. */
     @Test
     public void testGetWithoutLengthHasNoBody() {
         assertFalse(I2PTunnelHTTPServer.hasDeclaredBody("GET /a?x=1 HTTP/1.1\r\n" +
@@ -29,7 +29,7 @@ public class I2PTunnelHTTPServerBodyTest {
                                                        "\r\n"));
     }
 
-    /** An explicit zero is a client saying there is nothing coming. */
+    /** <p>An explicit zero is a client saying there is nothing coming. */
     @Test
     public void testZeroLengthIsNoBody() {
         assertFalse(I2PTunnelHTTPServer.hasDeclaredBody("POST /a HTTP/1.1\r\n" +
@@ -37,7 +37,7 @@ public class I2PTunnelHTTPServerBodyTest {
                                                        "\r\n"));
     }
 
-    /** A positive length is a body, whatever the method. */
+    /** <p>A positive length is a body, whatever the method. */
     @Test
     public void testPositiveLengthIsABody() {
         assertTrue(I2PTunnelHTTPServer.hasDeclaredBody("GET /a HTTP/1.1\r\n" +
@@ -46,7 +46,7 @@ public class I2PTunnelHTTPServerBodyTest {
     }
 
     /**
-     * The header name is case-insensitive and its value may be padded, so a
+     * <p>The header name is case-insensitive and its value may be padded, so a
      * body cannot be missed because the client wrote the name differently.
      */
     @Test
@@ -56,7 +56,7 @@ public class I2PTunnelHTTPServerBodyTest {
                                                       "\r\n"));
     }
 
-    /** A chunked body has no length at all and is still a body. */
+    /** <p>A chunked body has no length at all and is still a body. */
     @Test
     public void testChunkedIsABody() {
         assertTrue(I2PTunnelHTTPServer.hasDeclaredBody("POST /a HTTP/1.1\r\n" +
@@ -65,7 +65,7 @@ public class I2PTunnelHTTPServerBodyTest {
     }
 
     /**
-     * A length that is not plain digits cannot be sized here, so it counts as a
+     * <p>A length that is not plain digits cannot be sized here, so it counts as a
      * body and gets forwarded: the framing check that runs before this rejects
      * the non-canonical forms, and guessing it away would drop bytes.
      */
@@ -80,7 +80,7 @@ public class I2PTunnelHTTPServerBodyTest {
     }
 
     /**
-     * An absolute-form request line carries colons of its own in the URL, and a
+     * <p>An absolute-form request line carries colons of its own in the URL, and a
      * header merely named like Content-Length is not Content-Length.
      */
     @Test
@@ -91,7 +91,7 @@ public class I2PTunnelHTTPServerBodyTest {
     }
 
     /**
-     * Missing or empty headers are treated as a body: the safe answer when the
+     * <p>Missing or empty headers are treated as a body: the safe answer when the
      * request cannot be read is to keep forwarding it.
      */
     @Test
@@ -101,7 +101,7 @@ public class I2PTunnelHTTPServerBodyTest {
     }
 
     /**
-     * A second Content-Length naming the same length is still one body; the
+     * <p>A second Content-Length naming the same length is still one body; the
      * duplicate itself is the framing check's business, not this one's.
      */
     @Test

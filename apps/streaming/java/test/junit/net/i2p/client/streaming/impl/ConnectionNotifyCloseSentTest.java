@@ -15,7 +15,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 /**
- * Tests the idempotency contract of {@link Connection#notifyCloseSent}.
+ * <p>Tests the idempotency contract of {@link Connection#notifyCloseSent}.
  *
  * <p>{@code notifyCloseSent()} records when the CLOSE was handed to the wire via a
  * CAS on an {@code AtomicLong} that starts at 0, so the first call fixes the
@@ -48,13 +48,13 @@ public class ConnectionNotifyCloseSentTest {
                              timer, queue, handler, opts, false);
     }
 
-    /** An unclosed connection reports the 0 sentinel, never a real timestamp. */
+    /** <p>An unclosed connection reports the 0 sentinel, never a real timestamp. */
     @Test
     public void testCloseNotSentStartsAtZero() {
         assertEquals(0L, con.getCloseSentOn());
     }
 
-    /** The first notification records the context clock's time. */
+    /** <p>The first notification records the context clock's time. */
     @Test
     public void testFirstCallRecordsTimestamp() {
         con.notifyCloseSent();
@@ -62,7 +62,7 @@ public class ConnectionNotifyCloseSentTest {
         assertTrue("timestamp must be set by the first call", first > 0);
     }
 
-    /** Repeated notifications leave the recorded timestamp untouched. */
+    /** <p>Repeated notifications leave the recorded timestamp untouched. */
     @Test
     public void testDuplicateNotificationIsIdempotent() {
         con.notifyCloseSent();

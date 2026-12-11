@@ -23,7 +23,7 @@ import org.klomp.snark.SnarkLogFormatter;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * Pins the identity shapes, the list layout and the request tally of the snark log
+ * <p>Pins the identity shapes, the list layout and the request tally of the snark log
  * formatter: the bracketed eight-character forms the console log viewer links, the
  * one line a list of at most four identities gets with the rest counted behind a
  * "(+N more)" tail, the zero-count form an empty list has to fall back to, the
@@ -35,14 +35,14 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
 public class SnarkLogFormatterTest {
 
     /**
-     * Test instance; every test calls a static formatter method, so the instance carries
+     * <p>Test instance; every test calls a static formatter method, so the instance carries
      * no state.
      */
     public SnarkLogFormatterTest() {
     }
 
     /**
-     * A 32-byte destination hash whose bytes vary with the seed, so two of them
+     * <p>A 32-byte destination hash whose bytes vary with the seed, so two of them
      * never collide.
      *
      * @param seed the pattern to build the hash from
@@ -57,7 +57,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * Destination hashes for a list line, each one distinct.
+     * <p>Destination hashes for a list line, each one distinct.
      *
      * @param n how many hashes to build
      * @return the list, in seed order
@@ -71,7 +71,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A destination is the eight-character short base32 form the console linkifier
+     * <p>A destination is the eight-character short base32 form the console linkifier
      * parses, bracketed so it becomes a link to the lease set.
      */
     @Test
@@ -84,14 +84,14 @@ public class SnarkLogFormatterTest {
         assertTrue(s.matches("\\[[a-zA-Z0-9~\\-]{8}\\]"));
     }
 
-    /** A missing destination is named in prose, not printed as null. */
+    /** <p>A missing destination is named in prose, not printed as null. */
     @Test
     public void testDestOfNullIsNamedNone() {
         assertEquals("none", SnarkLogFormatter.dest((Hash) null));
     }
 
     /**
-     * A DHT node id is eight base32 characters with no brackets - the same alphabet
+     * <p>A DHT node id is eight base32 characters with no brackets - the same alphabet
      * and length a destination uses, so one peer's node and its destination grep the
      * same way, and the brackets stay on the destinations the console log viewer can
      * actually resolve.
@@ -105,14 +105,14 @@ public class SnarkLogFormatterTest {
         assertFalse(s, s.contains("["));
     }
 
-    /** A missing node is named in prose, not printed as null. */
+    /** <p>A missing node is named in prose, not printed as null. */
     @Test
     public void testNodeOfNullIsNamedNone() {
         assertEquals("none", SnarkLogFormatter.node(null));
     }
 
     /**
-     * A torrent infohash is eight hex characters with no brackets - it is not a
+     * <p>A torrent infohash is eight hex characters with no brackets - it is not a
      * destination, so the linkifier must not try to resolve it.
      */
     @Test
@@ -127,7 +127,7 @@ public class SnarkLogFormatterTest {
         assertFalse(s.contains("["));
     }
 
-    /** A short or missing infohash is named in prose rather than truncated to garbage. */
+    /** <p>A short or missing infohash is named in prose rather than truncated to garbage. */
     @Test
     public void testInfoHashOfMissingValueIsNamedNone() {
         assertEquals("none", SnarkLogFormatter.infoHash(null));
@@ -135,7 +135,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * The key form and the display form agree, so a torrent named in one log line can be
+     * <p>The key form and the display form agree, so a torrent named in one log line can be
      * found in another by the same string.
      */
     @Test
@@ -148,7 +148,7 @@ public class SnarkLogFormatterTest {
         assertEquals("none", SnarkLogFormatter.infoHashKey(null));
     }
 
-    /** A short list rides on the label line, because a list does not earn a line alone. */
+    /** <p>A short list rides on the label line, because a list does not earn a line alone. */
     @Test
     public void testAShortListIsOneSegmentOnItsLabelLine() {
         List<Hash> l = hashes(3);
@@ -160,7 +160,7 @@ public class SnarkLogFormatterTest {
         assertFalse(s, s.contains("\n"));
     }
 
-    /** No list length, however large, puts an identity on a line of its own. */
+    /** <p>No list length, however large, puts an identity on a line of its own. */
     @Test
     public void testEveryListIsOneLineHoweverLong() {
         for (int n : new int[] {1, 4, 10, 11, 27, 400}) {
@@ -169,7 +169,7 @@ public class SnarkLogFormatterTest {
         }
     }
 
-    /** Four identities is the cap, and the rest are counted inline behind them. */
+    /** <p>Four identities is the cap, and the rest are counted inline behind them. */
     @Test
     public void testAListStopsAtFourEntriesAndCountsTheRestOnTheSameLine() {
         String s = SnarkLogFormatter.destList(hashes(27), "Now to try", 27);
@@ -180,7 +180,7 @@ public class SnarkLogFormatterTest {
         assertTrue(s, s.startsWith(" * Now to try (27): "));
     }
 
-    /** A list that fits under the cap needs no tail at all. */
+    /** <p>A list that fits under the cap needs no tail at all. */
     @Test
     public void testAListAtTheCapNeedsNoTail() {
         String s = SnarkLogFormatter.destList(hashes(4), "Peers", 4);
@@ -189,7 +189,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * The caller's count and the iterable's size can differ, so the tail has to account
+     * <p>The caller's count and the iterable's size can differ, so the tail has to account
      * for whichever is larger.
      */
     @Test
@@ -199,7 +199,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * Four identities, the label and the tail are the most a list can ever be, whatever
+     * <p>Four identities, the label and the tail are the most a list can ever be, whatever
      * the tracker or the routing table holds - and the budget has to leave room for the
      * caller's lead-in on the same line.
      */
@@ -210,7 +210,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * The caller ends its lead-in at "-&gt;", so the space the segment returns is what puts
+     * <p>The caller ends its lead-in at "-&gt;", so the space the segment returns is what puts
      * one space between the arrow and the first word.
      */
     @Test
@@ -225,7 +225,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A second list in the same message goes on a continuation line of its own - only
+     * <p>A second list in the same message goes on a continuation line of its own - only
      * one list can ride the arrow, and two capped lists plus their labels and the
      * caller's lead-in still run past the width limit on one line.
      */
@@ -242,7 +242,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A tracker written as a base32 address becomes the bracketed eight-character form
+     * <p>A tracker written as a base32 address becomes the bracketed eight-character form
      * the console linkifier parses; a named tracker keeps the name a reader acts on.
      */
     @Test
@@ -262,7 +262,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A tracker the name table knows is written as its nickname, not as a hash
+     * <p>A tracker the name table knows is written as its nickname, not as a hash
      * and not as the 52-character address from its URL - the name is what a
      * reader matches against the console's tracker list. The table is the one
      * place that mapping lives, so the console's URL display and the log lines
@@ -285,7 +285,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * The base64 form of a tracker's address is keyed in the table too - some
+     * <p>The base64 form of a tracker's address is keyed in the table too - some
      * announce URLs spell the host as a full 516-character base64 address, and
      * shortening that to eight characters would hide a tracker the table names.
      */
@@ -304,7 +304,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A torrent name is user data of no fixed length, so it gets a budget like any
+     * <p>A torrent name is user data of no fixed length, so it gets a budget like any
      * other value, cut with a marker that says the name went past the line.
      */
     @Test
@@ -321,7 +321,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * An empty list is a zero count, not a label with nothing under it and not a
+     * <p>An empty list is a zero count, not a label with nothing under it and not a
      * sentence - {@code "Peers 0 destinations"} was neither a key nor readable.
      */
     @Test
@@ -335,7 +335,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * Nodes are named by the unbracketed base32 form and destinations by the
+     * <p>Nodes are named by the unbracketed base32 form and destinations by the
      * bracketed one the console log viewer resolves - the same eight characters,
      * only the brackets telling them apart.
      */
@@ -348,7 +348,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A peer is named by the same ten characters a destination gets, so the linkifier
+     * <p>A peer is named by the same ten characters a destination gets, so the linkifier
      * parses a peer and a destination identically.
      *
      * @throws InvalidBEncodingException on a peer id the fixture cannot build
@@ -362,7 +362,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A BEP 19 webseed's dest hash is a hash of its URL, not an I2P destination, so
+     * <p>A BEP 19 webseed's dest hash is a hash of its URL, not an I2P destination, so
      * brackets would render a link to a lease set that does not exist.
      *
      * @throws InvalidBEncodingException on a peer id the fixture cannot build
@@ -379,7 +379,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A torrent named from its metadata is cut to the name budget, and a torrent
+     * <p>A torrent named from its metadata is cut to the name budget, and a torrent
      * whose metadata has not arrived yet is named in prose - the wantPiece() path
      * runs before the metadata arrives for a magnet, so a null there is normal.
      */
@@ -392,14 +392,14 @@ public class SnarkLogFormatterTest {
                        .name("Some Really Long Scene Release Name Of A Torrent 2026").length());
     }
 
-    /** A missing peer is named in prose, not printed as null. */
+    /** <p>A missing peer is named in prose, not printed as null. */
     @Test
     public void testNullPeerIsNamedNone() {
         assertEquals("none", SnarkLogFormatter.peer((PeerID) null));
         assertEquals("none", SnarkLogFormatter.peer((Peer) null));
     }
 
-    /** The tally names the pieces the blocks came from, each with its block count. */
+    /** <p>The tally names the pieces the blocks came from, each with its block count. */
     @Test
     public void testRequestTallyNamesEachPieceAndItsBlocks() {
         Map<Integer, Integer> m = new LinkedHashMap<>();
@@ -409,7 +409,7 @@ public class SnarkLogFormatterTest {
                      SnarkLogFormatter.requestTally(m));
     }
 
-    /** One block of one piece reads as one block of one piece. */
+    /** <p>One block of one piece reads as one block of one piece. */
     @Test
     public void testRequestTallyIsSingularForOneBlock() {
         Map<Integer, Integer> m = new LinkedHashMap<>();
@@ -417,7 +417,7 @@ public class SnarkLogFormatterTest {
         assertEquals(" Piece 27: 1 block", SnarkLogFormatter.requestTally(m));
     }
 
-    /** No requests says so in prose, it is not an empty tail after an arrow. */
+    /** <p>No requests says so in prose, it is not an empty tail after an arrow. */
     @Test
     public void testRequestTallyNamesNothingForNoRequests() {
         assertEquals(" no blocks",
@@ -425,7 +425,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * Two pieces is the naming cap, and the tail counts the rest so the reader can
+     * <p>Two pieces is the naming cap, and the tail counts the rest so the reader can
      * still add up how many pieces are in flight.
      */
     @Test
@@ -440,7 +440,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * Four-digit piece numbers and three-digit block counts are the widest a tally
+     * <p>Four-digit piece numbers and three-digit block counts are the widest a tally
      * gets, and the tally shares its line with the caller's lead-in - the whole
      * emitted line, lead-in included, has to stay inside the logging guide's 100
      * columns, which is why the cap is two pieces and there is no totals lead.
@@ -458,7 +458,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * An expected failure puts the exception's own message on the line, where a
+     * <p>An expected failure puts the exception's own message on the line, where a
      * reader sees it without a stack trace to page past.
      */
     @Test
@@ -467,7 +467,7 @@ public class SnarkLogFormatterTest {
                      SnarkLogFormatter.error(new IOException("No destination for unkn@aHyB")));
     }
 
-    /** A throwable with nothing to say names its class rather than going blank. */
+    /** <p>A throwable with nothing to say names its class rather than going blank. */
     @Test
     public void testAMessagelessFailureNamesItsClass() {
         assertEquals(" * Error: java.lang.NullPointerException",
@@ -476,14 +476,14 @@ public class SnarkLogFormatterTest {
                      SnarkLogFormatter.error(new IllegalStateException("")));
     }
 
-    /** A failure the site never reported still gets a segment, never a blank. */
+    /** <p>A failure the site never reported still gets a segment, never a blank. */
     @Test
     public void testANullFailureStillGetsASegment() {
         assertEquals(" * Error: Not reported", SnarkLogFormatter.error(null));
     }
 
     /**
-     * How many pieces a tally line names, counted from the emitted text rather
+     * <p>How many pieces a tally line names, counted from the emitted text rather
      * than the formatter's own count.
      *
      * @param line the formatted line
@@ -498,7 +498,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * A PeerID with a dest hash that varies with the seed, and no peer id.
+     * <p>A PeerID with a dest hash that varies with the seed, and no peer id.
      *
      * @param seed the byte pattern to build the id from
      * @return the peer id, with no peer id set
@@ -513,7 +513,7 @@ public class SnarkLogFormatterTest {
     }
 
     /**
-     * How many bracketed identities one list line carries.
+     * <p>How many bracketed identities one list line carries.
      *
      * @param line the formatted line
      * @return the count of 8-character base32 identities in it

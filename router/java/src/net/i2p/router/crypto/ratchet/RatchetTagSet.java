@@ -19,6 +19,7 @@ import net.i2p.router.transport.crypto.X25519KeyFactory;
 import net.i2p.util.Log;
 
 /**
+ * <p>
  * Manages session tags and keys for a single ratchet direction with automatic key generation, supporting both inbound lookahead and on-demand outbound operations
  * <p>
  * For outbound, uses very little memory. Tags and keys are generated on demand.
@@ -33,95 +34,95 @@ import net.i2p.util.Log;
  */
 class RatchetTagSet implements TagSetHandle {
     /**
-     * Cached once. A tag miss is reachable from remote input, so looking the
+     * <p>Cached once. A tag miss is reachable from remote input, so looking the
      * logger up through the context on every miss is work an attacker can drive.
      */
     private static final Log _log =
         I2PAppContext.getGlobalContext().logManager().getLog(RatchetTagSet.class);
 
-    /** Listener notified when a tag is consumed. */
+    /** <p>Listener notified when a tag is consumed. */
     private final SessionTagListener _lsnr;
-    /** The peer's ratchet public key. */
+    /** <p>The peer's ratchet public key. */
     private final PublicKey _remoteKey;
-    /** The session key. */
+    /** <p>The session key. */
     protected final SessionKey _key;
-    /** Handshake state, set for NSR only. */
+    /** <p>Handshake state, set for NSR only. */
     private final HandshakeState _state;
-    /** The tags by index, resolved through this map. */
+    /** <p>The tags by index, resolved through this map. */
     private final SparseArray<RatchetSessionTag> _sessionTags;
-    /** Derived keys by index, stored as byte arrays. */
+    /** <p>Derived keys by index, stored as byte arrays. */
     private final SparseArray<byte[]> _sessionKeys;
-    /** Key derivation function for the ratchet steps. */
+    /** <p>Key derivation function for the ratchet steps. */
     private final HKDF hkdf;
-    /** When the tag set was created. */
+    /** <p>When the tag set was created. */
     private final long _created;
-    /** When the tag set expires. */
+    /** <p>When the tag set expires. */
     private final long _timeout;
-    /** When the tag set was last used. */
+    /** <p>When the tag set was last used. */
     private long _date;
-    /** Id of the ratchet step this set belongs to. */
+    /** <p>Id of the ratchet step this set belongs to. */
     private final int _id;
-    /** Id of the ratchet key this set derives from. */
+    /** <p>Id of the ratchet key this set derives from. */
     private final int _keyid;
-    /** Number of tags when the set was created. */
+    /** <p>Number of tags when the set was created. */
     private final int _originalSize;
-    /** Number of tags the set can hold. */
+    /** <p>Number of tags the set can hold. */
     private final int _maxSize;
-    /** True once the peer has acked the set. */
+    /** <p>True once the peer has acked the set. */
     private boolean _acked;
-    /** Root key for the next receive chain. */
+    /** <p>Root key for the next receive chain. */
     private final byte[] _nextRootKey;
-    /** Chaining key for the session tag chain. */
+    /** <p>Chaining key for the session tag chain. */
     private final byte[] _sesstag_ck;
-    /** Constant mixed into the session tag derivation. */
+    /** <p>Constant mixed into the session tag derivation. */
     private final byte[] _sesstag_constant;
-    /** Chaining key for the symmetric key chain. */
+    /** <p>Chaining key for the symmetric key chain. */
     private final byte[] _symmkey_ck;
-    /** Constant mixed into the symmetric key derivation. */
+    /** <p>Constant mixed into the symmetric key derivation. */
     private final byte[] _symmkey_constant;
-    /** Index of the last tag consumed, -1 if none. */
+    /** <p>Index of the last tag consumed, -1 if none. */
     private int _lastTag = -1;
-    /** Index of the last key derived, -1 if none. */
+    /** <p>Index of the last key derived, -1 if none. */
     private int _lastKey = -1;
-    /** Our next ratchet key pair. */
+    /** <p>Our next ratchet key pair. */
     private KeyPair _nextKeys;
-    /** Our next key, sent ahead of use. */
+    /** <p>Our next key, sent ahead of use. */
     private NextSessionKey _nextKey;
-    /** For debugging. */
+    /** <p>For debugging. */
     private static final AtomicInteger __tagSetID = new AtomicInteger();
-    /** Unique id of this set for the logs. */
+    /** <p>Unique id of this set for the logs. */
     private final int _tagSetID = __tagSetID.incrementAndGet();
 
-    /** HKDF info string for the ratchet step. */
+    /** <p>HKDF info string for the ratchet step. */
     private static final String INFO_1 = "KDFDHRatchetStep";
-    /** HKDF info string for the tag and key generation. */
+    /** <p>HKDF info string for the tag and key generation. */
     private static final String INFO_2 = "TagAndKeyGenKeys";
-    /** HKDF info string for the session tag init. */
+    /** <p>HKDF info string for the session tag init. */
     private static final String INFO_3 = "STInitialization";
-    /** HKDF info string for the session tag key generation. */
+    /** <p>HKDF info string for the session tag key generation. */
     private static final String INFO_4 = "SessionTagKeyGen";
-    /** HKDF info string for the symmetric ratchet. */
+    /** <p>HKDF info string for the symmetric ratchet. */
     private static final String INFO_5 = "SymmetricRatchet";
-    /** Shared empty array for zero-length values. */
+    /** <p>Shared empty array for zero-length values. */
     private static final byte[] ZEROLEN = new byte[0];
-    /** Largest ratchet index value. */
+    /** <p>Largest ratchet index value. */
     private static final int MAX = 65535;
-    /** Debug flag for extra ratchet logging. */
+    /** <p>Debug flag for extra ratchet logging. */
     private static final boolean DEBUG = false;
-    /** Test flag for the ratchet wrap-around values. */
+    /** <p>Test flag for the ratchet wrap-around values. */
     private static final boolean TEST_RATCHET = false;
-    /** Index below which the tag set is running low. */
+    /** <p>Index below which the tag set is running low. */
     private static final int LOW = TEST_RATCHET ? (MAX - 512) : (MAX - 4096);
-    /** Debug flag for outbound New Session Requests. */
+    /** <p>Debug flag for outbound New Session Requests. */
     static final int DEBUG_OB_NSR = 0x10001;
-    /** Debug flag for inbound New Session Requests. */
+    /** <p>Debug flag for inbound New Session Requests. */
     static final int DEBUG_IB_NSR = 0x10002;
-    /** Debug flag for a single encrypted session. */
+    /** <p>Debug flag for a single encrypted session. */
     static final int DEBUG_SINGLE_ES = 0x10003;
-    /** Initial capacity of the derived key array. */
+    /** <p>Initial capacity of the derived key array. */
     private static final int INITIAL_KEY_CAPACITY = 0;
     /**
-     * Tags registered in the SKM's _inboundTagSets map.
+     * <p>Tags registered in the SKM's _inboundTagSets map.
      * Used for O(tags_in_set) removal in {@link net.i2p.router.crypto.ratchet.RatchetSKM#consumeTag} instead of
      * O(total_tags) scan of the entire _inboundTagSets map.
      * Only populated for inbound tagsets (where _lsnr != null).
@@ -132,7 +133,7 @@ class RatchetTagSet implements TagSetHandle {
      */
     private final Set<RatchetSessionTag> _registeredTags = ConcurrentHashMap.newKeySet();
     /**
-     * What each tag in _sessionTags is numbered by, so consume() can find a
+     * <p>What each tag in _sessionTags is numbered by, so consume() can find a
      * presented tag in constant time. Without it every inbound ES message scans
      * the whole receive window comparing tags - up to 320 equals() calls per
      * message. Maintained alongside _sessionTags: every append, removal and
@@ -141,7 +142,7 @@ class RatchetTagSet implements TagSetHandle {
     private final Map<RatchetSessionTag, Integer> _tagNumbers = new ConcurrentHashMap<>(32);
 
     /**
-     * Outbound NSR Tagset.
+     * <p>Outbound NSR Tagset.
      *
      * @param hkdf the HKDF used to derive the next root, tag and symmetric keys
      * @param state the handshake state
@@ -155,7 +156,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Outbound ES Tagset.
+     * <p>Outbound ES Tagset.
      *
      * @param hkdf the HKDF used to derive the next root, tag and symmetric keys
      * @param rootKey the root key
@@ -170,7 +171,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Inbound NSR Tagset.
+     * <p>Inbound NSR Tagset.
      *
      * @param hkdf the HKDF used to derive the next root, tag and symmetric keys
      * @param lsnr the session tag listener
@@ -187,7 +188,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Inbound NSR Tagset for a session we started, which knows the peer's static
+     * <p>Inbound NSR Tagset for a session we started, which knows the peer's static
      * key. Carrying it here is what lets a NewSessionReply that will not decrypt
      * name the peer it came from - the reply itself has proved no key yet.
      *
@@ -209,7 +210,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Inbound ES Tagset.
+     * <p>Inbound ES Tagset.
      *
      * @param hkdf the HKDF used to derive the next root, tag and symmetric keys
      * @param lsnr the session tag listener
@@ -229,7 +230,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Tag set for a ratchet session with the given keys and sizes.
+     * <p>Tag set for a ratchet session with the given keys and sizes.
      *
      * @param hkdf the HKDF used to derive the next root, tag and symmetric keys
      * @param lsnr the session tag listener
@@ -288,7 +289,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For SingleTagSet.
+     * <p>For SingleTagSet.
      *
      * @param lsnr the session tag listener
      * @param rootKey the root key
@@ -320,7 +321,7 @@ class RatchetTagSet implements TagSetHandle {
         _acked = true;
     }
 
-    /** Clear all tags and keys. */
+    /** <p>Clear all tags and keys. */
     public void clear() {
         if (_sessionTags != null)
             _sessionTags.clear();
@@ -330,7 +331,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * The far-end's public key.
+     * <p>The far-end's public key.
      * Valid for NSR and inbound ES tagsets.
      *
      * @return the remote key, or null for outbound ES tagsets
@@ -348,7 +349,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * The root key for the tag set.
+     * <p>The root key for the tag set.
      * Used to match the OB and IB ES tagset 0, where both
      * will have the same root key.
      * Not used for cryptographic operations after setup.
@@ -360,7 +361,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For inbound/outbound NSR only, else null.
+     * <p>For inbound/outbound NSR only, else null.
      * MUST be cloned before processing NSR.
      *
      * @return the handshake state, or null
@@ -370,7 +371,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For inbound and outbound: last used time
+     * <p>For inbound and outbound: last used time
      * Expiration is {@link #getDate()} + getTimeout().
      *
      * @return the last used time
@@ -380,7 +381,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For inbound and outbound: set last used time.
+     * <p>For inbound and outbound: set last used time.
      *
      * @param when the last used time
      */
@@ -389,7 +390,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For inbound and outbound: creation time, for debugging only.
+     * <p>For inbound and outbound: creation time, for debugging only.
      *
      * @return the creation time
      */
@@ -398,7 +399,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For inbound and outbound: Idle timeout interval.
+     * <p>For inbound and outbound: Idle timeout interval.
      * Expiration is getDate() + {@link #getTimeout()}.
      *
      * @return the timeout duration
@@ -409,7 +410,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For inbound and outbound: Expiration.
+     * <p>For inbound and outbound: Expiration.
      * Expiration is getDate() + getTimeout() if acked.
      * Before acked, uses _created + _timeout (full lifetime).
      * <p>
@@ -432,7 +433,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Unused tags generated.
+     * <p>Unused tags generated.
      *
      * @return 0 for outbound
      */
@@ -441,7 +442,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Tags remaining.
+     * <p>Tags remaining.
      *
      * @return 0 - 65536
      */
@@ -457,7 +458,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Next Forward Key if applicable (outbound ES and we're running low).
+     * <p>Next Forward Key if applicable (outbound ES and we're running low).
      * Null if NSR or inbound or remaining is sufficient.
      * Once non-null, will be constant for the remaining life of the tagset.
      *
@@ -482,7 +483,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * A fresh XDHE key pair to carry in the next forward key.
+     * <p>A fresh XDHE key pair to carry in the next forward key.
      * <p>
      * Takes a precalculated pair from the running router when there is one.
      * Outside a router - tests, tools, early startup - the global context is
@@ -504,7 +505,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Next Forward KeyPair if applicable (we're running low).
+     * <p>Next Forward KeyPair if applicable (we're running low).
      * Null if remaining is sufficient.
      * Once non-null, will be constant for the remaining life of the tagset.
      *
@@ -516,7 +517,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Root key for the next DH ratchet.
+     * <p>Root key for the next DH ratchet.
      * Should only be needed for ES, but valid for NSR also.
      *
      * @return key
@@ -527,7 +528,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Inbound only.
+     * <p>Inbound only.
      *
      * @param tag the message tag presented by the inbound message, looked up in the
      *            set and removed once found
@@ -593,7 +594,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Inbound only.
+     * <p>Inbound only.
      *
      * @param usedTagNumber the tag number the peer just used, which drives the window size
      */
@@ -652,7 +653,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Inbound only.
+     * <p>Inbound only.
      */
     private void storeNextTag() {
         RatchetSessionTag tag = consumeNext();
@@ -667,7 +668,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Return the set of tags registered in the SKM's _inboundTagSets map.
+     * <p>Return the set of tags registered in the SKM's _inboundTagSets map.
      * Used for the O(tags_in_set) removal of a handshake that lost the race,
      * in {@link net.i2p.router.crypto.ratchet.RatchetSKM#updateSession}.
      * <p>
@@ -682,7 +683,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Forget every tag this set registered with the SKM, for a caller that has
+     * <p>Forget every tag this set registered with the SKM, for a caller that has
      * just removed them all from _inboundTagSets - the cleanup of a handshake
      * that lost the race. Without this the tags of that handshake stay
      * reachable for the rest of the tagset's life.
@@ -694,7 +695,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Public for outbound only. Used internally for inbound.
+     * <p>Public for outbound only. Used internally for inbound.
      * Call before {@link #consumeNextKey()};
      *
      * @return a tag or null if we ran out
@@ -709,7 +710,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For outbound, call after {@link #consumeNext()}.
+     * <p>For outbound, call after {@link #consumeNext()}.
      * Also called by {@link #consume} to catch up for inbound.
      *
      * @return a key and nonce, non-null
@@ -730,7 +731,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * For inbound, returns true after first consume() call.
+     * <p>For inbound, returns true after first consume() call.
      * For outbound, returns true after first consumeNextKey() call.
      *
      * @return true if acked
@@ -738,7 +739,7 @@ class RatchetTagSet implements TagSetHandle {
     public boolean getAcked() { return _acked; }
 
     /**
-     * The TagSet ID, starting at 0.
+     * <p>The TagSet ID, starting at 0.
      * After that = 1 + my key id + his key id.
      *
      * @return the tagset ID
@@ -748,7 +749,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * A unique ID for debugging only.
+     * <p>A unique ID for debugging only.
      *
      * @return the debug ID
      */
@@ -757,7 +758,7 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
-     * Debug string for this tag set. Reports the root and session key sizes,
+     * <p>Debug string for this tag set. Reports the root and session key sizes,
      * never their bytes, so the dump can be logged on a path a peer triggers;
      * the tags, the public key and the counters are what correlate a session.
      */

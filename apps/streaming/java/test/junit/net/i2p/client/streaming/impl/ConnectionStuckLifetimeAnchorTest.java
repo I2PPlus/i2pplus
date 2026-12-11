@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for what the stall backstop measures its give-up budget from, and for the
+ * <p>Tests for what the stall backstop measures its give-up budget from, and for the
  * one hand-over that moves it.
  *
  * <p>The backstop is a wall-clock deadline, deliberately anchored so that
@@ -28,20 +28,20 @@ import org.junit.Test;
  */
 public class ConnectionStuckLifetimeAnchorTest {
 
-    /** Arbitrary non-zero origin for the synthetic clock used throughout. */
+    /** <p>Arbitrary non-zero origin for the synthetic clock used throughout. */
     private static final long BASE = 1_000_000L;
 
-    /** The default {@code i2p.streaming.stallGiveupMs}. */
+    /** <p>The default {@code i2p.streaming.stallGiveupMs}. */
     private static final long BUDGET = 90_000L;
 
     /**
-     * The decisions under test are static and take their state as arguments, so
+     * <p>The decisions under test are static and take their state as arguments, so
      * the instance holds nothing between cases.
      */
     public ConnectionStuckLifetimeAnchorTest() {}
 
     /**
-     * A connection that never changed tunnels keeps the deadline it has always
+     * <p>A connection that never changed tunnels keeps the deadline it has always
      * had, so this changes nothing about the common case.
      */
     @Test
@@ -50,7 +50,7 @@ public class ConnectionStuckLifetimeAnchorTest {
     }
 
     /**
-     * A hand-over later than the packet's creation is the point from which the
+     * <p>A hand-over later than the packet's creation is the point from which the
      * new path is being tried, so it is the deadline's origin.
      */
     @Test
@@ -59,7 +59,7 @@ public class ConnectionStuckLifetimeAnchorTest {
     }
 
     /**
-     * A hand-over recorded before the packet was created — a clock adjustment, or
+     * <p>A hand-over recorded before the packet was created — a clock adjustment, or
      * a packet enqueued after the stall was detected — cannot move the deadline
      * backwards and kill a live stream early.
      */
@@ -69,7 +69,7 @@ public class ConnectionStuckLifetimeAnchorTest {
     }
 
     /**
-     * The case the change exists for: a stream stalls 30s in, is handed a fresh
+     * <p>The case the change exists for: a stream stalls 30s in, is handed a fresh
      * tunnel, and 70s later on that new tunnel is not yet out of budget — where
      * the creation anchor would have closed it 10s after the new path started.
      */
@@ -86,7 +86,7 @@ public class ConnectionStuckLifetimeAnchorTest {
     }
 
     /**
-     * Re-anchoring postpones the backstop, it does not remove it: a full budget
+     * <p>Re-anchoring postpones the backstop, it does not remove it: a full budget
      * on the new path still closes the stream, and the exact boundary stays alive.
      */
     @Test
@@ -97,7 +97,7 @@ public class ConnectionStuckLifetimeAnchorTest {
     }
 
     /**
-     * A budget of zero disables the backstop whatever it is anchored at, so a
+     * <p>A budget of zero disables the backstop whatever it is anchored at, so a
      * hand-over cannot resurrect a check the configuration turned off.
      */
     @Test
@@ -106,7 +106,7 @@ public class ConnectionStuckLifetimeAnchorTest {
     }
 
     /**
-     * The first stall records the hand-over.
+     * <p>The first stall records the hand-over.
      */
     @Test
     public void firstStallTakesTheAnchor() {
@@ -114,7 +114,7 @@ public class ConnectionStuckLifetimeAnchorTest {
     }
 
     /**
-     * And only the first. A stream that stalls again on the replacement path must
+     * <p>And only the first. A stream that stalls again on the replacement path must
      * not buy itself a second full budget, or the backstop it exists to bound
      * never arrives.
      */

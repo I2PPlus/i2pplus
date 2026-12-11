@@ -10,24 +10,24 @@ import java.security.NoSuchAlgorithmException;
 import java.security.spec.AlgorithmParameterSpec;
 
 /**
- * Parameter specification for an EdDSA algorithm.
+ * <p>Parameter specification for an EdDSA algorithm.
  *
  * @since 0.9.15
  */
 public class EdDSAParameterSpec implements AlgorithmParameterSpec, Serializable {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 8274987108472012L;
-    /** The curve parameters. */
+    /** <p>The curve parameters. */
     private final Curve curve;
-    /** Hash algo. */
+    /** <p>Hash algo. */
     private final String hashAlgo;
-    /** The scalar operations. */
+    /** <p>The scalar operations. */
     private final ScalarOps sc;
-    /** The base point. */
+    /** <p>The base point. */
     private final GroupElement B;
 
     /**
-     * Create a new EdDSA parameter specification.
+     * <p>Create a new EdDSA parameter specification.
      *
      * @param curve the curve the parameters describe; its field size must match
      *              the hash output length
@@ -52,7 +52,7 @@ public class EdDSAParameterSpec implements AlgorithmParameterSpec, Serializable 
     }
 
     /**
-     * Returns the curve used by this parameter specification.
+     * <p>Returns the curve used by this parameter specification.
      *
      * @return the curve parameters this spec was built with, never null
      */
@@ -61,7 +61,7 @@ public class EdDSAParameterSpec implements AlgorithmParameterSpec, Serializable 
     }
 
     /**
-     * Returns the JCA hash algorithm name.
+     * <p>Returns the JCA hash algorithm name.
      *
      * @return the hash algorithm name
      */
@@ -70,7 +70,7 @@ public class EdDSAParameterSpec implements AlgorithmParameterSpec, Serializable 
     }
 
     /**
-     * Returns the scalar operations implementation.
+     * <p>Returns the scalar operations implementation.
      *
      * @return the scalar operations
      */
@@ -79,7 +79,7 @@ public class EdDSAParameterSpec implements AlgorithmParameterSpec, Serializable 
     }
 
     /**
-     * Return the base (generator) point.
+     * <p>Return the base (generator) point.
      *
      * @return the base (generator)
      */
@@ -88,7 +88,7 @@ public class EdDSAParameterSpec implements AlgorithmParameterSpec, Serializable 
     }
 
     /**
-     * Returns a hash code for this parameter specification.
+     * <p>Returns a hash code for this parameter specification.
      *
      * @return the hash code
      * @since 0.9.25
@@ -99,7 +99,7 @@ public class EdDSAParameterSpec implements AlgorithmParameterSpec, Serializable 
     }
 
     /**
-     * Compares this parameter specification to another object for equality.
+     * <p>Compares this parameter specification to another object for equality.
      *
      * @param o the object to compare
      * @return true if the objects are equal

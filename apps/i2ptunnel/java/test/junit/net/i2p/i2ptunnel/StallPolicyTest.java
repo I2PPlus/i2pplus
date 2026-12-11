@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the two pure helpers behind the async body stall policy:
+ * <p>Tests the two pure helpers behind the async body stall policy:
  * {@link I2PTunnelHTTPServer#computeStallWindowMs} and
  * {@link I2PTunnelHTTPServer#classifyStalledSide}.
  *

@@ -15,7 +15,7 @@ import net.i2p.crypto.SigAlgo;
 import net.i2p.crypto.SigType;
 
 /**
- * Base class for data structures stored in the I2P network database (NetDb).
+ * <p>Base class for data structures stored in the I2P network database (NetDb).
  * <p>DatabaseEntry provides common infrastructure for NetDb-storable objects:</p>
  * <ul>
  *   <li><strong>Core Types:</strong> Base for {@link LeaseSet} and {@link net.i2p.data.router.RouterInfo}</li>
@@ -77,74 +77,75 @@ import net.i2p.crypto.SigType;
  */
 public abstract class DatabaseEntry extends DataStructureImpl {
     /**
+     * <p>
      * Constructor for NetDb entries; a subclass passes its entry type to the constructor that takes one.
      */
 
     public DatabaseEntry() {}
 
     /**
-     * Router info type. These are the same as in i2np's DatabaseStoreMessage.
+     * <p>Router info type. These are the same as in i2np's DatabaseStoreMessage.
      */
     public static final int KEY_TYPE_ROUTERINFO = 0;
 
-    /** LeaseSet (v1) type. */
+    /** <p>LeaseSet (v1) type. */
     public static final int KEY_TYPE_LEASESET = 1;
 
     /**
-     * LeaseSet 2 type.
+     * <p>LeaseSet 2 type.
      *
      * @since 0.9.38
      */
     public static final int KEY_TYPE_LS2 = 3;
 
     /**
-     * Encrypted LeaseSet 2 type.
+     * <p>Encrypted LeaseSet 2 type.
      *
      * @since 0.9.38
      */
     public static final int KEY_TYPE_ENCRYPTED_LS2 = 5;
 
     /**
-     * Meta LeaseSet 2 type.
+     * <p>Meta LeaseSet 2 type.
      *
      * @since 0.9.38
      */
     public static final int KEY_TYPE_META_LS2 = 7;
 
     /**
-     * Service record type.
+     * <p>Service record type.
      *
      * @since 0.9.38
      */
     public static final int KEY_TYPE_SERVICE_RECORD = 9;
 
     /**
-     * Service list type.
+     * <p>Service list type.
      *
      * @since 0.9.38
      */
     public static final int KEY_TYPE_SERVICE_LIST = 11;
 
-    /** Cryptographic signature. */
+    /** <p>Cryptographic signature. */
     protected volatile Signature _signature;
     /**
-     * Current routing key, cached. Synchronize on this object.
+     * <p>Current routing key, cached. Synchronize on this object.
      */
     private Hash _currentRoutingKey;
-    /** Routing key generation modifier, for cache invalidation. */
+    /** <p>Routing key generation modifier, for cache invalidation. */
     private long _routingKeyGenMod;
-    /** Whether this entry was received via a remote publish. */
+    /** <p>Whether this entry was received via a remote publish. */
     private volatile boolean _receivedAsPublished;
-    /** Whether this entry was received as a reply to a search. */
+    /** <p>Whether this entry was received as a reply to a search. */
     private volatile boolean _receivedAsReply;
 
     /**
-     * Hash of the client receiving the routerinfo, or null if it was sent directly.
+     * <p>Hash of the client receiving the routerinfo, or null if it was sent directly.
      */
     private Hash _receivedBy;
 
     /**
-     * The Hash of the local client that received this LS,
+     * <p>The Hash of the local client that received this LS,
      * null if the router or unknown.
      *
      * @return the hash of the receiving client, or null
@@ -155,7 +156,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Local client that received this entry.
+     * <p>Local client that received this entry.
      *
      * @param receivedBy the hash of the receiving client
      * @since 0.9.61
@@ -165,7 +166,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * A common interface to the timestamp of the two subclasses.
+     * <p>A common interface to the timestamp of the two subclasses.
      * Identical to getEarliestLeaseDate() in {@link LeaseSet},
      * and getPublished() in RouterInfo.
      * Note that for a LeaseSet this will be in the future,
@@ -180,7 +181,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     public abstract long getDate();
 
     /**
-     * Keys and certificate for this entry.
+     * <p>Keys and certificate for this entry.
      * Identical to getDestination() in LeaseSet,
      * and getIdentity() in RouterInfo.
      *
@@ -190,7 +191,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     public abstract KeysAndCert getKeysAndCert();
 
     /**
-     * A common interface to the Hash of the two subclasses.
+     * <p>A common interface to the Hash of the two subclasses.
      * Identical to getDestination().calculateHash() in LeaseSet,
      * and getIdentity().{@link #getHash()} in RouterInfo.
      *
@@ -204,7 +205,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Type of the data structure.
+     * <p>Type of the data structure.
      * This should be faster than instanceof.
      *
      * @return KEY_TYPE_ROUTERINFO or KEY_TYPE_LEASESET or LS2 types
@@ -213,7 +214,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     public abstract int getType();
 
     /**
-     * Convenience method, is the type any variant of leaseset?
+     * <p>Convenience method, is the type any variant of leaseset?
      *
      * @return true for any type of LeaseSet, false for RouterInfo, false for others
      * @since 0.9.38
@@ -223,7 +224,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Convenience method, is the type any variant of leaseset?
+     * <p>Convenience method, is the type any variant of leaseset?
      *
      * @param type one of the DatabaseEntry key type constants
      * @return true for any type of LeaseSet, false for RouterInfo, false for others
@@ -234,7 +235,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Convenience method, is the type any variant of router info?
+     * <p>Convenience method, is the type any variant of router info?
      *
      * @return true for any type of RouterInfo, false for LeaseSet, false for others
      * @since x.x.x
@@ -244,7 +245,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Returns the raw payload data, excluding the signature, to be signed by {@link #sign}.
+     * <p>Returns the raw payload data, excluding the signature, to be signed by {@link #sign}.
      * <p>
      * Most callers should use writeBytes() or toByteArray() instead.
      *
@@ -255,7 +256,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     protected abstract byte[] getBytes() throws DataFormatException;
 
     /**
-     * Routing key for the structure using the current modifier in the RoutingKeyGenerator.
+     * <p>Routing key for the structure using the current modifier in the RoutingKeyGenerator.
      * This only calculates a new one when necessary though (if the generator's key modifier changes).
      *
      * @return the routing key
@@ -276,7 +277,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Validates the routing key for this entry.
+     * <p>Validates the routing key for this entry.
      *
      * @return true if the routing key is valid
      * @throws IllegalStateException if not in RouterContext
@@ -291,7 +292,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Retrieve the proof that the identity stands behind the info here.
+     * <p>Retrieve the proof that the identity stands behind the info here.
      *
      * @return the signature, or null if not signed
      */
@@ -300,7 +301,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Configure the proof that the entity stands behind the info here.
+     * <p>Configure the proof that the entity stands behind the info here.
      *
      * @param signature the signature to set
      * @throws IllegalStateException if already signed
@@ -311,7 +312,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Sign the structure using the supplied signing key.
+     * <p>Sign the structure using the supplied signing key.
      *
      * @param key the signing private key
      * @throws IllegalStateException if already signed
@@ -328,7 +329,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Identical to getDestination().{@link #getSigningPublicKey()} in LeaseSet,
+     * <p>Identical to getDestination().{@link #getSigningPublicKey()} in LeaseSet,
      * and getIdentity().getSigningPublicKey() in RouterInfo.
      *
      * @return SPK or null
@@ -341,7 +342,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * This is the same as isValid() in RouterInfo
+     * <p>This is the same as isValid() in RouterInfo
      * or {@link #verifySignature()} in LeaseSet.
      *
      * @return true if the entry carries a signature that verifies over its own data
@@ -366,7 +367,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * If true, we received this LeaseSet by a remote peer publishing it to
+     * <p>If true, we received this LeaseSet by a remote peer publishing it to
      * us, rather than by searching for it ourselves or locally creating it.
      * Default false.
      *
@@ -378,7 +379,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Marks this entry as received via published mode.
+     * <p>Marks this entry as received via published mode.
      * Use this carefully, when updating the flag make sure the old and new
      * leaseSet are actually equivalent, or simply copy the reply value,
      * as copyStoreMetadata() in KademliaNetworkDatabaseFacade does.
@@ -390,7 +391,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * If true, we received this LeaseSet by searching for it
+     * <p>If true, we received this LeaseSet by searching for it
      * Default false.
      *
      * @return true if received as reply
@@ -401,7 +402,7 @@ public abstract class DatabaseEntry extends DataStructureImpl {
     }
 
     /**
-     * Marks this entry as received via reply.
+     * <p>Marks this entry as received via reply.
      *
      * @since 0.7.14, moved up from LeaseSet in 0.9.58
      */

@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * What the router says when a second context is installed over the first one.
+ * <p>What the router says when a second context is installed over the first one.
  *
  * <p>The site used to write "Warning - New context not replacing old one, you
  * now have a second one" to stdout and then dump a stack trace from a marker
@@ -27,21 +27,21 @@ import org.junit.Test;
  */
 public class ContextRejectedLineTest {
 
-    /** The context in force for the cases below. */
+    /** <p>The context in force for the cases below. */
     private TestContext _incumbent;
 
-    /** The global context as it was before this class ran. */
+    /** <p>The global context as it was before this class ran. */
     private I2PAppContext _saved;
 
     /**
-     * Runs the cases. A context is only a holder of singletons, so each case
+     * <p>Runs the cases. A context is only a holder of singletons, so each case
      * builds one directly and needs no router.
      */
     public ContextRejectedLineTest() {
     }
 
     /**
-     * Installs a fresh context as the global one so a second install has
+     * <p>Installs a fresh context as the global one so a second install has
      * something to be rejected by, and remembers what to put back afterwards.
      */
     @Before
@@ -51,20 +51,20 @@ public class ContextRejectedLineTest {
         _incumbent = new TestContext();
     }
 
-    /** Puts the global context back so the rest of the suite is unaffected. */
+    /** <p>Puts the global context back so the rest of the suite is unaffected. */
     @After
     public void restoreGlobalContext() {
         TestContext.setGlobalContext(_saved instanceof TestContext ? (TestContext) _saved : null);
         _incumbent = null;
     }
 
-    /** A context that was never installed anywhere. */
+    /** <p>A context that was never installed anywhere. */
     private static I2PAppContext freshContext() {
         return new I2PAppContext(false, null);
     }
 
     /**
-     * The record names the class of the context that was rejected - the old text
+     * <p>The record names the class of the context that was rejected - the old text
      * said "a second one" and left the reader to work out which of the two
      * constructors ran.
      */
@@ -75,7 +75,7 @@ public class ContextRejectedLineTest {
     }
 
     /**
-     * A null context is reported as having no context, not as the word
+     * <p>A null context is reported as having no context, not as the word
      * {@code null}, which reads as a bug in the record rather than the argument.
      */
     @Test
@@ -86,7 +86,7 @@ public class ContextRejectedLineTest {
     }
 
     /**
-     * The record says what happens to the context that was already there - the
+     * <p>The record says what happens to the context that was already there - the
      * old text said "you now have a second one", which left the reader to guess
      * whether the first was replaced.
      */
@@ -99,7 +99,7 @@ public class ContextRejectedLineTest {
     }
 
     /**
-     * House presentation: no square brackets, no semicolons, no {@code key=value}
+     * <p>House presentation: no square brackets, no semicolons, no {@code key=value}
      * - the brackets are the form the console log viewer parses as a hash.
      */
     @Test
@@ -111,7 +111,7 @@ public class ContextRejectedLineTest {
         assertFalse(line, line.matches("(?s).*\\w+=\\w+.*"));
     }
 
-    /** Every emitted line fits the log budget. */
+    /** <p>Every emitted line fits the log budget. */
     @Test
     public void everyEmittedLineFitsTheBudget() {
         for (String line : new String[] {I2PAppContext.contextRejectedLine(new TestContext()),
@@ -124,7 +124,7 @@ public class ContextRejectedLineTest {
     }
 
     /**
-     * The second context is dropped and the first one stays in force - the
+     * <p>The second context is dropped and the first one stays in force - the
      * method reports the failure instead of leaving the caller to find out.
      */
     @Test
@@ -135,7 +135,7 @@ public class ContextRejectedLineTest {
     }
 
     /**
-     * Nothing at all reaches stdout: the record goes to the log of the context
+     * <p>Nothing at all reaches stdout: the record goes to the log of the context
      * still in force, and the marker exception that used to print its own
      * "I did it" trace is gone.
      *

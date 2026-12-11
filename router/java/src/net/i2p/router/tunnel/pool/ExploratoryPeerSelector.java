@@ -20,13 +20,13 @@ import net.i2p.util.ArraySet;
 import net.i2p.util.SystemVersion;
 
 /**
- * Pick peers randomly out of the not-failing pool, and put them into a tunnel
+ * <p>Pick peers randomly out of the not-failing pool, and put them into a tunnel
  * ordered by XOR distance from a random key.
  */
     class ExploratoryPeerSelector extends TunnelPeerSelector {
 
         /**
-         * Counts selections discarded because every candidate was banlisted.
+         * <p>Counts selections discarded because every candidate was banlisted.
          * <p>Exists to keep the discard branch above honest. The change that
          * replaced restoring the banned selection with discarding it was
          * originally justified by a build-capacity figure that no measurement
@@ -39,13 +39,13 @@ import net.i2p.util.SystemVersion;
          * @since 0.9.71+
          */
         static final String EPS_ALL_BANNED_STAT = "tunnel.peerSelection.epsAllBannedDiscarded";
-        /** Rate windows kept for the selector's stats. */
+        /** <p>Rate windows kept for the selector's stats. */
         private static final long[] EPS_STAT_RATES = {
             RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR
         };
 
         /**
-         * Record a discarded selection, creating the stat on first use.
+         * <p>Record a discarded selection, creating the stat on first use.
          * <p>{@code StatManager.addRateData} silently drops samples for an
          * unregistered name, so creation is not optional here. No "already
          * created" guard is needed because {@code createRequiredRateStat} is
@@ -64,7 +64,7 @@ import net.i2p.util.SystemVersion;
         }
 
         /**
-         * How many of the hops next to us may be peers we have never asked to
+         * <p>How many of the hops next to us may be peers we have never asked to
          * build.
          * <p>Zero. That hop carries every build request and RouterInfo lookup
          * we send, so it is picked for the evidence we hold about it, not for the
@@ -78,7 +78,7 @@ import net.i2p.util.SystemVersion;
         static final int MAX_UNPROVEN_CLOSEST_HOP = 0;
 
     /**
-     * Cooldown entries for exploratory selections, recorded when checkTunnel
+     * <p>Cooldown entries for exploratory selections, recorded when checkTunnel
      * fails.  Separate from the shared {@link #_peerCooldowns} so exploratory
      * builds cannot pollute the set used by client pools.  Only failures are
      * recorded — healthy selections never cooldown peers.
@@ -87,7 +87,7 @@ import net.i2p.util.SystemVersion;
     private final Map<Hash, Long> _exploratoryCooldowns = new ConcurrentHashMap<>();
 
     /**
-     * Below this many profiled peers the silent-first-hop exclusion is not
+     * <p>Below this many profiled peers the silent-first-hop exclusion is not
      * applied to exploratory selection. A small pool cannot afford to lose a
      * quarter of it to a penalty, and a router with few peers has few alternatives
      * to a silent one.
@@ -97,7 +97,7 @@ import net.i2p.util.SystemVersion;
     static final int SILENT_FIRST_HOP_MIN_PROFILES = 100;
 
     /**
-     * Largest share of the profiled peer pool the silent-first-hop exclusion may
+     * <p>Largest share of the profiled peer pool the silent-first-hop exclusion may
      * remove. Above that share the penalty costs more candidates than it saves
      * builds, and the pool is better off spending a build to find out.
      *
@@ -106,7 +106,7 @@ import net.i2p.util.SystemVersion;
     static final int SILENT_FIRST_HOP_MAX_SHARE_PERCENT = 25;
 
     /**
-     * Whether peers that recently failed to carry a build request may be kept out
+     * <p>Whether peers that recently failed to carry a build request may be kept out
      * of exploratory selection.
      * <p>The exploratory pool is the one that carries our build requests and
      * RouterInfo lookups, so a peer that did not answer us a few minutes ago is of
@@ -129,7 +129,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * Peers from the last selection that were all ghosts, handed to the redraw in
+     * <p>Peers from the last selection that were all ghosts, handed to the redraw in
      * {@link #selectPeers(TunnelPoolSettings)}.
      * <p>A field rather than a return value because the ghost filter sits deep inside
      * {@link #selectPeersInternal} and the retry belongs beside the existing cooldown
@@ -139,7 +139,7 @@ import net.i2p.util.SystemVersion;
     private final ThreadLocal<Set<Hash>> _lastAllGhostSelection = new ThreadLocal<Set<Hash>>();
 
     /**
-     * Creates the selector over the given router context.
+     * <p>Creates the selector over the given router context.
      *
      * @param context the router context supplying peers and network state
      */
@@ -148,7 +148,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * Returns ENDPOINT FIRST, GATEWAY LAST!!!!
+     * <p>Returns ENDPOINT FIRST, GATEWAY LAST!!!!
      * In: us .. closest .. middle .. IBGW
      * Out: OBGW .. middle .. closest .. us.
      *
@@ -163,7 +163,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * Select the exploratory tunnel's peers, keeping the peers this batch is
+     * <p>Select the exploratory tunnel's peers, keeping the peers this batch is
      * already building to out of the tunnel it is choosing.
      * <p>One of the chosen peers receives our build request, and the inherited
      * implementation ignored the set: the executor asked for a different gateway
@@ -184,7 +184,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * The selection behind both {@code selectPeers} entry points.
+     * <p>The selection behind both {@code selectPeers} entry points.
      *
      * @param settings the tunnel pool settings
      * @param busyFirstHops peers to keep out of the hop next to us, may be null
@@ -238,7 +238,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * The actual peer selection, shared by the normal path and the
+     * <p>The actual peer selection, shared by the normal path and the
      * cooldown-bypass and ghost redraws in {@link #selectPeersBase}.
      *
      * @param settings the tunnel pool settings
@@ -682,7 +682,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * Minimum share of pools that must be building.
+     * <p>Minimum share of pools that must be building.
      *
      * @param ctx the router's context
      * @return the percentage, from the config
@@ -691,7 +691,7 @@ import net.i2p.util.SystemVersion;
         return ctx.getProperty("i2p.tunnel.exploratoryPeer.minNonfailingPct", 15);
     }
     /**
-     * How many of the hops drawn from the not-failing pool may be peers we have
+     * <p>How many of the hops drawn from the not-failing pool may be peers we have
      * never asked to build.
      * <p>One of them, not all of them. That pool is where exploratory builds
      * profile new peers, and it is also where their builds fail: once the
@@ -709,7 +709,7 @@ import net.i2p.util.SystemVersion;
         return ctx.getProperty("i2p.tunnel.exploratoryPeer.maxUnprovenHops", 1);
     }
     /**
-     * How many never-asked peers this draw may take, given how the network is
+     * <p>How many never-asked peers this draw may take, given how the network is
      * answering builds.
      * <p>Profiling new peers is worth paying for while builds are landing and
      * not while they are not. That pool answered 31% of its builds against 58%
@@ -727,7 +727,7 @@ import net.i2p.util.SystemVersion;
         return buildSuccess < ClientPeerSelector.CROSS_POOL_BUILD_SUCCESS_MIN ? 0 : configured;
     }
     /**
-     * Most share of selections that may fall back to the high-capacity tier for
+     * <p>Most share of selections that may fall back to the high-capacity tier for
      * a router that is well connected or runs a floodfill.
      * <p>The wider not-failing pool is where we learn about new peers, and a
      * well-connected router should keep learning - but the fallback used to be
@@ -744,7 +744,7 @@ import net.i2p.util.SystemVersion;
         return ctx.getProperty("i2p.tunnel.exploratoryPeer.wellConnectedHighCapPct", 35);
     }
     /**
-     * Clamp the high-capacity fallback to the ceilings that apply to it.
+     * <p>Clamp the high-capacity fallback to the ceilings that apply to it.
      * <p>Two ceilings, and both used to be applied in the wrong order or not at
      * all: the general one keeps a minimum share of selections on the wider
      * not-failing pool so profiling continues, and the well-connected one limits
@@ -769,7 +769,7 @@ import net.i2p.util.SystemVersion;
         return pct;
     }
     /**
-     * Minimum active peers before the startup gate lifts.
+     * <p>Minimum active peers before the startup gate lifts.
      *
      * @param ctx the router's context
      * @return the count, from the config
@@ -778,7 +778,7 @@ import net.i2p.util.SystemVersion;
         return ctx.getProperty("i2p.tunnel.exploratoryPeer.minActivePeersStartup", 6);
     }
     /**
-     * Minimum active peers for a normal selection.
+     * <p>Minimum active peers for a normal selection.
      *
      * @param ctx the router's context
      * @return the count, from the config
@@ -788,7 +788,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * Should we pick from the high cap pool instead of the larger not failing pool?
+     * <p>Should we pick from the high cap pool instead of the larger not failing pool?
      * This should return false most of the time, but if the not-failing pool's
      * build success rate is much worse, return true so that reliability
      * is maintained.
@@ -848,7 +848,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * We should really use the difference between the exploratory fail rate
+     * <p>We should really use the difference between the exploratory fail rate
      * and the high capacity fail rate - but we don't have a stat for high cap,
      * so use the fast (== client) fail rate, it should be close
      * if the expl. and client tunnel lengths aren't too different.
@@ -871,7 +871,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * Failure rate of one tunnel type.
+     * <p>Failure rate of one tunnel type.
      *
      * @param t the tunnel type's name
      * @return the failure percentage
@@ -888,7 +888,7 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * Use current + last to get more recent and smoother data.
+     * <p>Use current + last to get more recent and smoother data.
      *
      * @param stat the full stat name, e.g. {@code tunnel.buildExpire}
      * @param period the rate period in milliseconds

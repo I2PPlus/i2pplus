@@ -4,27 +4,27 @@ import com.southernstorm.noise.protocol.Destroyable;
 import java.util.Arrays;
 
 /**
- * Simple implementation of the Poly1305 message authenticator.
+ * <p>Simple implementation of the Poly1305 message authenticator.
  */
 public final class Poly1305 implements Destroyable, Cloneable {
 
-    /** The 16-byte nonce of the final tag. */
+    /** <p>The 16-byte nonce of the final tag. */
     private final byte[] nonce;
-    /** The message block being absorbed. */
+    /** <p>The message block being absorbed. */
     private final byte[] block;
-    /** The 130-bit accumulator, broken up into five 26-bit words. */
+    /** <p>The 130-bit accumulator, broken up into five 26-bit words. */
     private final int[] h;
-    /** The secret key, in intermediate form. */
+    /** <p>The secret key, in intermediate form. */
     private final int[] r;
-    /** The final tag, in intermediate form. */
+    /** <p>The final tag, in intermediate form. */
     private final int[] c;
-    /** Scratch space for the intermediate sums. */
+    /** <p>Scratch space for the intermediate sums. */
     private final long[] t;
-    /** Bytes absorbed into the current block. */
+    /** <p>Bytes absorbed into the current block. */
     private int posn;
 
     /**
-     * Constructs a new Poly1305 message authenticator.
+     * <p>Constructs a new Poly1305 message authenticator.
      */
     public Poly1305()
     {
@@ -38,7 +38,7 @@ public final class Poly1305 implements Destroyable, Cloneable {
     }
 
     /**
-     * Copy constructor used by {@link #clone()}. Every array field is copied, not
+     * <p>Copy constructor used by {@link #clone()}. Every array field is copied, not
      * shared: {@code super.clone()} would leave the two authenticators writing
      * into the same key, nonce and accumulator, so destroying or re-keying one
      * would silently corrupt the other.
@@ -57,7 +57,7 @@ public final class Poly1305 implements Destroyable, Cloneable {
     }
 
     /**
-     * Resets the message authenticator with a new key.
+     * <p>Resets the message authenticator with a new key.
      *
      * @param key The buffer containing the 32 byte key.
      * @param offset The offset into the buffer of the first key byte.
@@ -92,7 +92,7 @@ public final class Poly1305 implements Destroyable, Cloneable {
     }
 
     /**
-     * Updates the message authenticator with more input data.
+     * <p>Updates the message authenticator with more input data.
      *
      * @param data The buffer containing the input data.
      * @param offset The offset of the first byte of input.
@@ -124,7 +124,7 @@ public final class Poly1305 implements Destroyable, Cloneable {
     }
 
     /**
-     * Pads the input with zeroes to a multiple of 16 bytes.
+     * <p>Pads the input with zeroes to a multiple of 16 bytes.
      */
     public void pad()
     {
@@ -136,7 +136,7 @@ public final class Poly1305 implements Destroyable, Cloneable {
     }
 
     /**
-     * Finishes the message authenticator and returns the 16-byte token.
+     * <p>Finishes the message authenticator and returns the 16-byte token.
      *
      * @param token The buffer to receive the token.
      * @param offset The offset of the token in the buffer.
@@ -216,7 +216,7 @@ public final class Poly1305 implements Destroyable, Cloneable {
     }
 
     /**
-     * Processes the next chunk of input data.
+     * <p>Processes the next chunk of input data.
      *
      * @param chunk Buffer containing the input data chunk.
      * @param offset Offset of the first byte of the 16-byte chunk.
@@ -328,7 +328,7 @@ public final class Poly1305 implements Destroyable, Cloneable {
     }
 
     /**
-     * A deep copy, safe to use and destroy on its own. The class is final, so the
+     * <p>A deep copy, safe to use and destroy on its own. The class is final, so the
      * copy constructor cannot be skipped by a subclass.
      * <p>
      * I2P

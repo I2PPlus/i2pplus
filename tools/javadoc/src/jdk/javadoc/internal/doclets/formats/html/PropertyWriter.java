@@ -47,12 +47,12 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Writes property documentation in HTML format.
+ * <p>Writes property documentation in HTML format.
  */
 public class PropertyWriter extends AbstractMemberWriter {
 
     /**
-     * The index of the current property that is being documented at this point
+     * <p>The index of the current property that is being documented at this point
      * in time.
      */
     private ExecutableElement currentProperty;
@@ -67,7 +67,7 @@ public class PropertyWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the property documentation.
+     * <p>Build the property documentation.
      *
      * @param detailsList the content to which the documentation will be added
      */
@@ -110,7 +110,7 @@ public class PropertyWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the comments for the property.  Do nothing if
+     * <p>Build the comments for the property.  Do nothing if
      * {@link BaseOptions#noComment()} is set to true.
      *
      * @param propertyContent the content to which the documentation will be added
@@ -122,7 +122,7 @@ public class PropertyWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the tag information.
+     * <p>Build the tag information.
      *
      * @param propertyContent the content to which the documentation will be added
      */

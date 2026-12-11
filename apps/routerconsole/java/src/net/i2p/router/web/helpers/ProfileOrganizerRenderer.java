@@ -36,26 +36,26 @@ import net.i2p.router.transport.CommSystemFacadeImpl;
 import net.i2p.router.web.Messages;
 
 /**
- * Helper class to refactor HTML rendering from out of the ProfileOrganizer.
+ * <p>Helper class to refactor HTML rendering from out of the ProfileOrganizer.
  */
 class ProfileOrganizerRenderer {
-    /** Matches the parenthesized note in a WHOIS name. */
+    /** <p>Matches the parenthesized note in a WHOIS name. */
     private static final Pattern WHOIS_PAREN = Pattern.compile("\\([^)]+\\)");
-    /** Render rows in a single write up to this count; above it, flush every {@link #STREAM_BATCH} rows so the page paints progressively. */
+    /** <p>Render rows in a single write up to this count; above it, flush every {@link #STREAM_BATCH} rows so the page paints progressively. */
     private static final int MAX_BEFORE_STREAMING = 100;
-    /** Rows rendered per flush when streaming a large table. */
+    /** <p>Rows rendered per flush when streaming a large table. */
     private static final int STREAM_BATCH = 100;
-    /** Length of the truncated base64 hash used as a per-row data-key in fragment mode; 16 chars = 96 bits, collision-free at 10K-20K rows. */
+    /** <p>Length of the truncated base64 hash used as a per-row data-key in fragment mode; 16 chars = 96 bits, collision-free at 10K-20K rows. */
     private static final int KEY_LEN = 16;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The organizer holding the peer profiles. */
+    /** <p>The organizer holding the peer profiles. */
     private final ProfileOrganizer _organizer;
-    /** Emit a data-key (peer hash) per row for worker-side row diffing; fragment renders only, so full pages stay byte-for-byte identical. */
+    /** <p>Emit a data-key (peer hash) per row for worker-side row diffing; fragment renders only, so full pages stay byte-for-byte identical. */
     private final boolean _fragmentKeys;
 
     /**
-     * Creates a new ProfileOrganizerRenderer.
+     * <p>Creates a new ProfileOrganizerRenderer.
      *
      * @param organizer the organizer holding the peer profiles and throttling data to render
      * @param context the router context supplying console translations
@@ -65,7 +65,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Creates a new ProfileOrganizerRenderer.
+     * <p>Creates a new ProfileOrganizerRenderer.
      * @param organizer the organizer holding the peer profiles and throttling data to render
      * @param context the router context supplying console translations
      * @param fragmentKeys when true, rows carry a data-key attribute for the contentonly fragment mode
@@ -77,7 +77,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Render the peer profile status table.
+     * <p>Render the peer profile status table.
      *
      * @param out the writer to render to
      * @param mode 0 = all; 1 = fast; 2 = high capacity (non-fast); 3 = floodfill
@@ -98,7 +98,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode.
+     * <p>Render a single named element for the contentonly fragment mode.
      * Renders nothing for ids the given mode does not own.
      *
      * @param out the writer to render to
@@ -124,27 +124,27 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * The sorted peer set, hidden-stale count, hide window, and pre-computed
+     * <p>The sorted peer set, hidden-stale count, hide window, and pre-computed
      * tier snapshots from {@link #loadProfiles(int)}.  The tier sets are local copies
      * taken under the organizer read lock once, so renderers and comparators
      * can use {@code contains()} without acquiring any locks.
      * @since 0.9.70+
      */
     private static class ProfileSelection {
-        /** The profiles in display order. */
+        /** <p>The profiles in display order. */
         final Set<PeerProfile> order;
-        /** Profiles older than the display window. */
+        /** <p>Profiles older than the display window. */
         final int older;
-        /** Hide window for stale profiles, 0 for none. */
+        /** <p>Hide window for stale profiles, 0 for none. */
         final long hideWindow;
-        /** Snapshot of fast-tier hashes, taken once under organizer read lock. */
+        /** <p>Snapshot of fast-tier hashes, taken once under organizer read lock. */
         final Set<Hash> fastSet;
-        /** Snapshot of high-capacity-tier hashes, taken once under organizer read lock. */
+        /** <p>Snapshot of high-capacity-tier hashes, taken once under organizer read lock. */
         final Set<Hash> highCapSet;
-        /** Snapshot of well-integrated hashes, taken once under organizer read lock. */
+        /** <p>Snapshot of well-integrated hashes, taken once under organizer read lock. */
         final Set<Hash> integratedSet;
         /**
-         * The profiles and sets for one page.
+         * <p>The profiles and sets for one page.
          *
          * @param order the profiles in display order
          * @param older the profiles older than the window
@@ -165,7 +165,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Load, filter, and sort the profiles for the given mode. Modes 1 and 2
+     * <p>Load, filter, and sort the profiles for the given mode. Modes 1 and 2
      * drop peers that do not match the tier. Mode 3 keeps all peers in binary
      * hash order. Modes 0-2 hide inactive peers not heard from within a cutoff
      * that scales with the candidate count (4h above 500, 2h above 1000, 1h
@@ -250,7 +250,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Exclude ourself and profiles never heard from. With
+     * <p>Exclude ourself and profiles never heard from. With
      * {@code requireTunnelHistory}, also exclude profiles that have never
      * participated in a tunnel build (neither agreed to nor rejected a build
      * request).
@@ -271,7 +271,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Render the profile table body. In fragment mode only the bare
+     * <p>Render the profile table body. In fragment mode only the bare
      * {@code <tbody id=pbody>} is emitted, with a data-key per row for the
      * worker-side row diff; the full page emits the wrapper table and thead
      * and stays byte-for-byte identical to previous versions.
@@ -608,7 +608,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Render the profile summary rings above the profile table: eight rings
+     * <p>Render the profile summary rings above the profile table: eight rings
      * per page. The all-profiles page shows total count, share displayed,
      * cutoff window, tier counts, activity and DB health; the tier pages
      * show the tier count, latency boundary and mean tier RTT, loss, hourly
@@ -786,7 +786,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Render a tier count ring: share of known profiles in the tier and the
+     * <p>Render a tier count ring: share of known profiles in the tier and the
      * peer count in the center.
      *
      * @param buf the buffer to append to
@@ -806,7 +806,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Render the definitions block shown on the full "all" page when the
+     * <p>Render the definitions block shown on the full "all" page when the
      * advanced setting is off. Never part of a fragment response.
      *
      * @param out the writer to render to
@@ -892,7 +892,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Aggregates over the floodfill-capable peer set; every field is meant to
+     * <p>Aggregates over the floodfill-capable peer set; every field is meant to
      * describe the observed floodfill peers, fed to the health rings above the
      * table. All counts are gathered in one pass over {@code order}, and a row
      * is only counted as "shown" when it would actually be emitted by
@@ -902,34 +902,34 @@ class ProfileOrganizerRenderer {
      */
     private static class FloodfillStats {
         /**
-         * Aggregates with every counter at zero, filled by one pass over the peers.
+         * <p>Aggregates with every counter at zero, filled by one pass over the peers.
          */
         private FloodfillStats() {}
 
-        /** Floodfill-capable peers known to the peer manager (matches sidebar). */
+        /** <p>Floodfill-capable peers known to the peer manager (matches sidebar). */
         int known;
-        /** Peers passing the table's emit filter. */
+        /** <p>Peers passing the table's emit filter. */
         int listed;
-        /** Listed peers heard from within the last hour. */
+        /** <p>Listed peers heard from within the last hour. */
         int recentlyHeard;
-        /** Active bans of floodfill-capable peers (banFF classification). */
+        /** <p>Active bans of floodfill-capable peers (banFF classification). */
         int banned;
-        /** Sum of row.hourFailPct over listed peers. */
+        /** <p>Sum of row.hourFailPct over listed peers. */
         long failPctSum;
-        /** Listed peers contributing to failPctSum. */
+        /** <p>Listed peers contributing to failPctSum. */
         int failCount;
-        /** Sum of 1h response times (ms) over listed peers with non-negative avg. */
+        /** <p>Sum of 1h response times (ms) over listed peers with non-negative avg. */
         long respMsSum;
-        /** Listed peers contributing to respMsSum. */
+        /** <p>Listed peers contributing to respMsSum. */
         int respCount;
-        /** Aggregated lifetime lookups good and bad. */
+        /** <p>Aggregated lifetime lookups good and bad. */
         long lookupsGood, lookupsBad;
-        /** Listed peers whose most recent store was good vs bad. */
+        /** <p>Listed peers whose most recent store was good vs bad. */
         int storeGood, storeBad;
     }
 
     /**
-     * Render the floodfill health rings above the floodfill table: peer count,
+     * <p>Render the floodfill health rings above the floodfill table: peer count,
      * reachability, banned floodfills, mean 1h failure, mean response time,
      * recent activity, lookup reliability and store health. All aggregated
      * over the observed floodfill peers.
@@ -1042,7 +1042,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Compute {@link FloodfillStats} in a single pass over the ordered profiles.
+     * <p>Compute {@link FloodfillStats} in a single pass over the ordered profiles.
      * @param order the selected profiles
      * @return aggregated statistics, never null
      * @since 0.9.71+
@@ -1084,7 +1084,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Render the floodfill table, sorted by 1h fail rate ascending.
+     * <p>Render the floodfill table, sorted by 1h fail rate ascending.
      *
      * @param out the writer to render to
      * @param order the selected profiles
@@ -1224,19 +1224,19 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Sorts profiles by tier (fast &gt; high-cap &gt; standard) using pre-computed
+     * <p>Sorts profiles by tier (fast &gt; high-cap &gt; standard) using pre-computed
      * tier sets, then by binary hash order within each tier.  No locks are
      * acquired during comparison. The tier snapshot is taken once in
      * loadProfiles() and passed to this comparator.
      * @since 0.9.70+
      */
     private static class ProfileComparator extends ProfComparator {
-        /** The hashes of the fast peers. */
+        /** <p>The hashes of the fast peers. */
         private final Set<Hash> _fastSet;
-        /** The hashes of the high capacity peers. */
+        /** <p>The hashes of the high capacity peers. */
         private final Set<Hash> _highCapSet;
         /**
-         * Orders the profiles for the page.
+         * <p>Orders the profiles for the page.
          *
          * @param fastSet the hashes of the fast peers
          * @param highCapSet the hashes of the high capacity peers
@@ -1267,13 +1267,13 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Used for floodfill-only page
+     * <p>Used for floodfill-only page
      * As of 0.9.29, sorts in true binary order, not base64 string.
      * @since 0.9.8
      */
     private static class ProfComparator implements Comparator<PeerProfile>, Serializable {
         /**
-         * Comparator using the default binary peer-hash order.
+         * <p>Comparator using the default binary peer-hash order.
          */
         private ProfComparator() {}
 
@@ -1284,17 +1284,17 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * A peer profile bundled with its 1h lookup fail rate, computed once so
+     * <p>A peer profile bundled with its 1h lookup fail rate, computed once so
      * the sort key and the rendered value cannot diverge.
      * @since 0.9.70+
      */
     private static class FloodfillRow {
-        /** The profile shown in the row. */
+        /** <p>The profile shown in the row. */
         final PeerProfile prof;
-        /** Build failure percent over the last hour. */
+        /** <p>Build failure percent over the last hour. */
         final int hourFailPct;
         /**
-         * One row of the floodfill table.
+         * <p>One row of the floodfill table.
          *
          * @param prof the profile shown in the row
          * @param ra the rate averages for the row
@@ -1306,14 +1306,14 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Sorts floodfill rows by 1h fail rate ascending (best first) so the
+     * <p>Sorts floodfill rows by 1h fail rate ascending (best first) so the
      * initial render needs no client-side re-sort. Ties keep the binary
      * hash order of the source set.
      * @since 0.9.70+
      */
     private static class FloodfillRowComparator implements Comparator<FloodfillRow>, Serializable {
         /**
-         * Comparator sorting rows by the 1h lookup fail rate, best first.
+         * <p>Comparator sorting rows by the 1h lookup fail rate, best first.
          */
         private FloodfillRowComparator() {}
 
@@ -1324,7 +1324,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * The whois answer shortened for the peers table's cell: the parenthesised
+     * <p>The whois answer shortened for the peers table's cell: the parenthesised
      * blocks cut, the registry names the operator recognises replaced by their
      * acronyms, and the corporate suffixes dropped.
      * <p>
@@ -1351,7 +1351,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * 1h lookup fail rate as an integer percent, the same value the render emits.
+     * <p>1h lookup fail rate as an integer percent, the same value the render emits.
      *
      * @param prof the floodfill's profile
      * @param ra scratch RateAverages object reused to compute the rate
@@ -1369,20 +1369,20 @@ class ProfileOrganizerRenderer {
         return (int) avg;
     }
 
-    /** Formatter for the numbers in the table. */
+    /** <p>Formatter for the numbers in the table. */
     private final static DecimalFormat _fmt = new DecimalFormat("###,##0.00");
     /**
-     * Formats a number for the table.
+     * <p>Formats a number for the table.
      *
      * @param num the number to format
      * @return the formatted text
      */
     private final static String num(double num) { synchronized (_fmt) { return _fmt.format(num); } }
-    /** Placeholder for a missing value. */
+    /** <p>Placeholder for a missing value. */
     private final static String NA = "&ensp;";
 
     /**
-     * Format a 0.0-1.0 fraction as an integer percent, e.g. "62%".
+     * <p>Format a 0.0-1.0 fraction as an integer percent, e.g. "62%".
      *
      * @param frac the fraction to format, 0.0-1.0
      * @return the truncated percent with a "%" suffix
@@ -1390,7 +1390,7 @@ class ProfileOrganizerRenderer {
     private final static String pct(double frac) { return (int) (frac * 100) + "%"; }
 
     /**
-     * Average DB response time for the rate in ms, or -1 when no data.
+     * <p>Average DB response time for the rate in ms, or -1 when no data.
      * Used for the raw sort key of the 1h Resp. Time column; display uses
      * formatDuration2() so the two never share varying units.
      *
@@ -1410,7 +1410,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Format a time span for display.
+     * <p>Format a time span for display.
      *
      * @param now the current time in ms
      * @param then the earlier event time in ms, 0 or less renders the placeholder
@@ -1425,7 +1425,7 @@ class ProfileOrganizerRenderer {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the message key to translate
      * @return the translated text for s
@@ -1433,7 +1433,7 @@ class ProfileOrganizerRenderer {
     private String _t(String s) {return Messages.getString(s, _context);}
 
     /**
-     * Translates a string with one parameter.
+     * <p>Translates a string with one parameter.
      *
      * @param s the string to translate
      * @param o the parameter to substitute
@@ -1442,7 +1442,7 @@ class ProfileOrganizerRenderer {
     private String _t(String s, Object o) {return Messages.getString(s, o, _context);}
 
     /**
-     * Translate with plural support.
+     * <p>Translate with plural support.
      *
      * @param s singular string, may contain {0} for the count
      * @param p plural string, may contain {0} for the count

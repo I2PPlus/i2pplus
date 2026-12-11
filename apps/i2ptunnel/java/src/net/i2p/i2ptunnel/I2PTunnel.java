@@ -53,60 +53,60 @@ import net.i2p.util.Log;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Manages I2PTunnelTasks and I2PSessions.
+ * <p>Manages I2PTunnelTasks and I2PSessions.
  * Typically one of each.
  */
 public class I2PTunnel extends EventDispatcherImpl implements Logging {
-    /** Logger for the tunnel. */
+    /** <p>Logger for the tunnel. */
     private final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Sequence number of the created tunnels. */
+    /** <p>Sequence number of the created tunnels. */
     private static final AtomicLong __tunnelId = new AtomicLong();
-    /** This tunnel's position in that sequence. */
+    /** <p>This tunnel's position in that sequence. */
     private final long _tunnelId;
-    /** The I2CP options of the tunnel. */
+    /** <p>The I2CP options of the tunnel. */
     private final Properties _clientOptions;
-    /** The sessions the tunnel holds open. */
+    /** <p>The sessions the tunnel holds open. */
     private final Set<I2PSession> _sessions;
-    /** The controller that started the tunnel. */
+    /** <p>The controller that started the tunnel. */
     private final TunnelController _controller;
-    /** Packet processing delay in milliseconds. */
+    /** <p>Packet processing delay in milliseconds. */
     public static final int PACKET_DELAY = 80;
 
-    /** Whether to use own destination. */
+    /** <p>Whether to use own destination. */
     public volatile boolean ownDest = false;
 
-    /** The I2CP port, non-null. */
+    /** <p>The I2CP port, non-null. */
     public String port = System.getProperty(I2PClient.PROP_TCP_PORT, Integer.toString(I2PClient.DEFAULT_LISTEN_PORT));
-    /** The I2CP host, non-null. */
+    /** <p>The I2CP host, non-null. */
     public String host = System.getProperty(I2PClient.PROP_TCP_HOST, "127.0.0.1");
-    /** The listen-on host. Sadly the listen-on port does not have a field. */
+    /** <p>The listen-on host. Sadly the listen-on port does not have a field. */
     public String listenHost = host;
 
-    /** Default read timeout for tunnel connections (-1 = no timeout). Volatile: written by the CLI/console thread, read by connection threads. */
+    /** <p>Default read timeout for tunnel connections (-1 = no timeout). Volatile: written by the CLI/console thread, read by connection threads. */
     public volatile long readTimeout = -1;
 
     /**
-     * Absolute path to filter definition file.
+     * <p>Absolute path to filter definition file.
      * @since 0.9.40
      */
     public String filterDefinition;
 
-    /** Arguments hidden from the command line help. */
+    /** <p>Arguments hidden from the command line help. */
     private static final String[] nocli_args = { "-nocli", "-die"};
 
-    /** The tasks serving the connections. */
+    /** <p>The tasks serving the connections. */
     private final List<I2PTunnelTask> tasks = new CopyOnWriteArrayList<>();
-    /** Id given to the next task. Atomic: tasks are added from console and delayed-startup threads. */
+    /** <p>Id given to the next task. Atomic: tasks are added from console and delayed-startup threads. */
     private final AtomicInteger next_task_id = new AtomicInteger(1);
 
-    /** Listeners of the connection events. */
+    /** <p>Listeners of the connection events. */
     private final Set<ConnectionEventListener> listeners = new CopyOnWriteArraySet<>();
 
-    /** Port meaning the standalone app has no console. */
+    /** <p>Port meaning the standalone app has no console. */
     private static final int NOGUI = 99999;
-    /** The command line options of the standalone app. */
+    /** <p>The command line options of the standalone app. */
     private static final LongOpt[] longopts = new LongOpt[] {
         new LongOpt("cli", LongOpt.NO_ARGUMENT, null, 'c'),
         new LongOpt("die", LongOpt.NO_ARGUMENT, null, 'd'),
@@ -118,21 +118,21 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     };
 
     /**
-     * How the tunnel is closed by the console or command line.
+     * <p>How the tunnel is closed by the console or command line.
      *
      * @since 0.9.17
      */
     private enum CloseMode {
-        /** Close the tunnel, waiting for the connections to end. */
+        /** <p>Close the tunnel, waiting for the connections to end. */
         NORMAL,
-        /** Close the tunnel, dropping the active connections. */
+        /** <p>Close the tunnel, dropping the active connections. */
         FORCED,
-        /** Close the tunnel and remove its configuration. */
+        /** <p>Close the tunnel and remove its configuration. */
         DESTROY,
     }
 
     /**
-     * Command-line entry point.
+     * <p>Command-line entry point.
      *
      * @param args the command-line arguments parsed by the I2PTunnel constructor
      */
@@ -147,14 +147,14 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Standard constructor for embedded, uses args "-nocli -die" to return immediately.
+     * <p>Standard constructor for embedded, uses args "-nocli -die" to return immediately.
      */
     public I2PTunnel() {
         this(nocli_args);
     }
 
     /**
-     * New standard constructor in router, with back ref to tc.
+     * <p>New standard constructor in router, with back ref to tc.
      *
      * @param tc may be null
      * @throws IllegalArgumentException if the arguments are unparseable, name
@@ -167,7 +167,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * See {@link #usage()} for options.
+     * <p>See {@link #usage()} for options.
      *
      * @param args the CLI arguments, parsed per usage()
      * @throws IllegalArgumentException if the arguments are unparseable, name
@@ -179,7 +179,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * See usage() for options.
+     * <p>See usage() for options.
      *
      * @param args the CLI arguments, parsed per usage()
      * @param lsnr may be null
@@ -192,7 +192,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Creates the tunnel with its listener and controller.
+     * <p>Creates the tunnel with its listener and controller.
      *
      * @param args the command-line arguments, parsed for the option letters and a trailing
      *             command file
@@ -334,7 +334,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Launch the GUI, exiting if it is not available.
+     * <p>Launch the GUI, exiting if it is not available.
      */
     private void runGUI() {
         try {
@@ -348,7 +348,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run an interactive command-line interface on stdin.
+     * <p>Run an interactive command-line interface on stdin.
      */
     private void runCLI() {
         try {
@@ -366,7 +366,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * The command-line usage text, one option per line.
+     * <p>The command-line usage text, one option per line.
      *
      * @return the usage text, with newlines except for last line
      */
@@ -388,7 +388,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Snapshot of the running tasks.
+     * <p>Snapshot of the running tasks.
      *
      * @return an unmodifiable snapshot, non-null; changes to the tunnel's task
      *         list are not reflected in an already-returned list
@@ -398,7 +398,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * How many tunnel tasks this instance is still running, after dropping the
+     * <p>How many tunnel tasks this instance is still running, after dropping the
      * ones that have already closed.
      * <p>A one-shot command run from the command line needs to know whether it is
      * the only thing in this JVM before it ends the process with its own exit
@@ -414,7 +414,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Snapshot of the primary sessions in use by this tunnel's tasks.
+     * <p>Snapshot of the primary sessions in use by this tunnel's tasks.
      * Subsessions are not tracked here; a task's own getSocketManager()
      * remains the way to reach them.
      *
@@ -428,7 +428,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Add a session to the tunnel.
+     * <p>Add a session to the tunnel.
      *
      * @param session null ok
      */
@@ -439,7 +439,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Remove a session from the tunnel.
+     * <p>Remove a session from the tunnel.
      *
      * @param session null ok
      */
@@ -450,21 +450,21 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Generic options used for clients and servers.
+     * <p>Generic options used for clients and servers.
      * NOT a copy, Do NOT modify for per-connection options, make a copy.
      * @return non-null, NOT a copy, do NOT modify for per-connection options
      */
     public Properties getClientOptions() { return _clientOptions; }
 
     /**
-     * TunnelController that constructed this, or null.
+     * <p>TunnelController that constructed this, or null.
      * @return controller or null
      * @since 0.9.48
      */
     TunnelController getController() { return _controller; }
 
     /**
-     * Adds a task serving the connections.
+     * <p>Adds a task serving the connections.
      *
      * @param tsk the task to add
      */
@@ -480,7 +480,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Java 1.3 vs 1.4 :).
+     * <p>Java 1.3 vs 1.4 :).
      *
      * @param src the string to break into tokens
      * @param delim the characters that separate tokens, any one of which splits, and runs of
@@ -495,7 +495,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Parses and executes a tunnel management command.
+     * <p>Parses and executes a tunnel management command.
      * <p>
      * This method is the command dispatcher for tunnel management operations.
      * It parses the command string into command name and arguments, then
@@ -556,7 +556,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Log a failed client tunnel configuration and propagate the error.
+     * <p>Log a failed client tunnel configuration and propagate the error.
      *
      * @param msg the error message
      * @param taskId the event name for the failed tunnel type
@@ -575,7 +575,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Resolve a server host argument.
+     * <p>Resolve a server host argument.
      *
      * @param hostArg the hostname argument
      * @param l logger to receive events and output
@@ -594,7 +594,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Parse a server port argument.
+     * <p>Parse a server port argument.
      *
      * @param portArg the port argument
      * @param l logger to receive events and output
@@ -617,7 +617,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Resolve a private key file argument - a name in the key directory, or an
+     * <p>Resolve a private key file argument - a name in the key directory, or an
      * absolute path.
      *
      * @param fileArg the key file argument
@@ -637,7 +637,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Say what is wrong with a key file that would not load. The session layer
+     * <p>Say what is wrong with a key file that would not load. The session layer
      * only reports that it could not read the stream; the reason - a short read,
      * an unsupported key or signature type, a bad offline block - is carried by
      * the innermost cause, and that is the only part an operator can act on.
@@ -664,7 +664,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Display help information through the given logger.
+     * <p>Display help information through the given logger.
      * <p>
      * Does not fire any events to the logger.
      *
@@ -703,7 +703,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Configure the extra I2CP options to use in any subsequent I2CP sessions.
+     * <p>Configure the extra I2CP options to use in any subsequent I2CP sessions.
      * Generic options used for clients and servers
      * Usage: "clientoptions[ key=value]*" .
      * <p>
@@ -755,7 +755,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Generic options used for clients and servers.
+     * <p>Generic options used for clients and servers.
      * This DOES update a running TunnelTask, but NOT the session.
      * A more efficient {@link #runClientOptions}.
      * <p>
@@ -775,7 +775,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run the server pointing at the host and port specified using the private i2p
+     * <p>Run the server pointing at the host and port specified using the private i2p
      * destination loaded from the specified file. <p>
      * Event "serverTaskId" = Integer(taskId) after the tunnel has been started (or -1 on error)
      * Also sets the event "openServerResult" = "ok" or "error" (displaying "Ready!" on the logger after
@@ -806,7 +806,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Same args as runServer
+     * <p>Same args as runServer
      * (we should stop duplicating all this code...).
      *
      * @param args host, port and privkeyfile, exactly as runServer takes them
@@ -834,7 +834,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run the HTTP server pointing at the host and port specified using the private i2p
+     * <p>Run the HTTP server pointing at the host and port specified using the private i2p
      * destination loaded from the specified file, replacing the HTTP headers
      * so that the Host: specified is the one spoofed. <p>
      * Event "serverTaskId" = Integer(taskId) after the tunnel has been started (or -1 on error)
@@ -870,7 +870,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run the HTTP server pointing at the host and port specified using the private i2p
+     * <p>Run the HTTP server pointing at the host and port specified using the private i2p
      * destination loaded from the specified file, replacing the HTTP headers
      * so that the Host: specified is the one spoofed. Also runs an HTTP proxy for
      * bidirectional communications on the same tunnel destination.<p>
@@ -909,7 +909,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run the server pointing at the host and port specified using the private i2p
+     * <p>Run the server pointing at the host and port specified using the private i2p
      * destination loaded from the given base64 stream. <p>
      * Deprecated? Why run a server with a private destination?
      * Not available from the war GUI
@@ -941,7 +941,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run the client on the given port number pointing at the specified destination
+     * <p>Run the client on the given port number pointing at the specified destination
      * (either the base64 of the destination or file:fileNameContainingDestination).
      * <p>
      * Event "clientTaskId" = Integer(taskId) after the tunnel has been started (or -1 on error)
@@ -993,7 +993,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run an HTTP client on the given port number
+     * <p>Run an HTTP client on the given port number
      * <p>
      * Event "httpclientTaskId" = Integer(taskId) after the tunnel has been started (or -1 on error).
      * Also sets "httpclientStatus" = "ok" or "error" after the client tunnel has started.
@@ -1058,7 +1058,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run a CONNECT client on the given port number
+     * <p>Run a CONNECT client on the given port number
      * <p>
      * Event "connectclientTaskId" = Integer(taskId) after the tunnel has
      * been started (or -1 on error).
@@ -1119,7 +1119,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run an IRC client on the given port number
+     * <p>Run an IRC client on the given port number
      * <p>
      * Event "ircclientTaskId" = Integer(taskId) after the tunnel has been started (or -1 on error).
      * Also sets "ircclientStatus" = "ok" or "error" after the client tunnel has started.
@@ -1176,7 +1176,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run an SOCKS tunnel on the given port number
+     * <p>Run an SOCKS tunnel on the given port number
      * <p>
      * Event "sockstunnelTaskId" = Integer(taskId) after the
      * tunnel has been started (or -1 on error).  Also sets
@@ -1225,7 +1225,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run an SOCKS IRC tunnel on the given port number
+     * <p>Run an SOCKS IRC tunnel on the given port number
      * <p>
      * Event "socksirctunnelTaskId" = Integer(taskId) after the
      * tunnel has been started (or -1 on error).
@@ -1273,7 +1273,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Streamr client.
+     * <p>Streamr client.
      *
      * @param args {targethost, targetport, destinationString}
      * @param l logger to receive events and output
@@ -1319,7 +1319,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Streamr server.
+     * <p>Streamr server.
      *
      * @param args exactly two: the port and the private key file, which is
      * resolved against the config dir when not absolute
@@ -1359,7 +1359,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Specify the i2cp host and port
+     * <p>Specify the i2cp host and port
      * Deprecated - only used by CLI
      * <p>
      * Event "configResult" = "ok" or "error" after the configuration has been specified.
@@ -1396,7 +1396,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Specify the i2cp username and password.
+     * <p>Specify the i2cp username and password.
      *
      * @param args exactly two: the I2CP username and password
      * @param l logger to receive events and output
@@ -1414,7 +1414,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Specify whether to use its own destination for each outgoing tunnel
+     * <p>Specify whether to use its own destination for each outgoing tunnel
      * Deprecated - only used by CLI
      * <p>
      * Event "owndestResult" = "ok" or "error" after the configuration has been specified.
@@ -1435,7 +1435,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Specify the hostname / IP address of the interface that the tunnels should bind to
+     * <p>Specify the hostname / IP address of the interface that the tunnels should bind to
      * <p>
      * Event "listen_onResult" = "ok" or "error" after the interface has been specified.
      *
@@ -1454,7 +1454,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Specify the read timeout going to be used for newly-created I2PSockets
+     * <p>Specify the read timeout going to be used for newly-created I2PSockets
      * <p>
      * Event "read_timeoutResult" = "ok" or "error" after the interface has been specified.
      *
@@ -1479,7 +1479,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Generate a new keypair.
+     * <p>Generate a new keypair.
      * Does NOT support non-default sig types.
      * Deprecated - only used by CLI
      * <p>
@@ -1523,7 +1523,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Generate a new keypair.
+     * <p>Generate a new keypair.
      * Does NOT support non-default sig types.
      * Deprecated - only used by CLI
      * <p>
@@ -1540,7 +1540,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Exit the JVM if there are no more tasks left running.  If there are tunnels
+     * <p>Exit the JVM if there are no more tasks left running.  If there are tunnels
      * running, it returns.
      * Deprecated - only used by CLI
      * <p>
@@ -1558,7 +1558,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Retrieve a list of currently running tasks
+     * <p>Retrieve a list of currently running tasks
      * Deprecated - only used by CLI
      * <p>
      * Event "listDone" = "done" after dumping the tasks to
@@ -1575,7 +1575,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Close the given task (or all tasks), optionally forcing them to die a hard
+     * <p>Close the given task (or all tasks), optionally forcing them to die a hard
      * death
      * <p>
      * Event "closeResult" = "ok" after the closing is complete.
@@ -1628,7 +1628,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Run all of the commands in the given file (one command per line)
+     * <p>Run all of the commands in the given file (one command per line)
      * Deprecated - only used by CLI
      * <p>
      * Event "runResult" = "ok" or "error" after the closing is complete.
@@ -1660,7 +1660,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Perform a lookup of the name specified
+     * <p>Perform a lookup of the name specified
      * Deprecated - only used by CLI
      * <p>
      * Event "lookupResult" = base64 of the destination, or an error message.
@@ -1694,7 +1694,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Start up a ping task with the specified args (currently supporting -ns, -h, -l)
+     * <p>Start up a ping task with the specified args (currently supporting -ns, -h, -l)
      * Deprecated - only used by CLI
      * <p>
      * Event "pingTaskId" = Integer of the taskId, or -1.
@@ -1726,7 +1726,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Send a BlindingInfo message, just for testing.
+     * <p>Send a BlindingInfo message, just for testing.
      *
      * @param argv the arguments after the "blinding" command word, parsed for the option letters
      *             d, p, k, s and e
@@ -1838,7 +1838,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Helper method to actually close the given task number (optionally forcing closure).
+     * <p>Helper method to actually close the given task number (optionally forcing closure).
      *
      * @param num the task id to look for
      * @param mode how to close it: normal, forced, or destroy
@@ -1863,7 +1863,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Helper method to actually close the given task (optionally forcing closure).
+     * <p>Helper method to actually close the given task (optionally forcing closure).
      *
      * @param t the task to close
      * @param mode how to close it: normal, forced, or destroy
@@ -1881,7 +1881,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Helper task to remove closed / completed tasks.
+     * <p>Helper task to remove closed / completed tasks.
      */
     private void purgetasks() {
         List<I2PTunnelTask> removed = new ArrayList<>();
@@ -1895,7 +1895,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Log the given message using the logging subsystem and standard output.
+     * <p>Log the given message using the logging subsystem and standard output.
      *
      * @param s message to log
      */
@@ -1907,7 +1907,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Create a new destination, storing the destination and its private keys where instructed.
+     * <p>Create a new destination, storing the destination and its private keys where instructed.
      * Does NOT support non-default sig types.
      * Deprecated - only used by CLI.
      *
@@ -1929,7 +1929,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Read in the given destination, display it, and write it to the given location
+     * <p>Read in the given destination, display it, and write it to the given location
      * Deprecated - only used by CLI.
      *
      * @param readFrom stream to read the destination from
@@ -1948,7 +1948,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Write out the destination to the stream
+     * <p>Write out the destination to the stream
      * Deprecated - only used by CLI.
      *
      * @param d Destination to write
@@ -1964,7 +1964,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Resolve a destination from a name or Base64 string.
+     * <p>Resolve a destination from a name or Base64 string.
      *
      * @param name the destination as a local name, a base32 or base64 string, or a "file:" path
      * @param i2cpHost may be null
@@ -2061,7 +2061,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Registers a listener for connection events.
+     * <p>Registers a listener for connection events.
      * <p>
      * The listener will be notified of router disconnection events.
      * </p>
@@ -2074,7 +2074,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Unregisters a connection event listener.
+     * <p>Unregisters a connection event listener.
      *
      * @param lsnr the listener to remove; ignored if null
      */
@@ -2084,21 +2084,21 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Returns the log prefix naming the tunnel.
+     * <p>Returns the log prefix naming the tunnel.
      *
      * @return the prefix with the tunnel id
      */
     private String getPrefix() { return "[" + _tunnelId + "]: "; }
 
     /**
-     * Gets the application context.
+     * <p>Gets the application context.
      *
      * @return the I2P application context
      */
     public I2PAppContext getContext() { return _context; }
 
     /**
-     * Called when the router disconnects unexpectedly.
+     * <p>Called when the router disconnects unexpectedly.
      * <p>
      * This method notifies all registered ConnectionEventListeners
      * that the router connection has been lost.
@@ -2112,11 +2112,11 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Callback routine to find out.
+     * <p>Callback routine to find out.
      */
     public interface ConnectionEventListener {
         /**
-         * Notified when the connection to the router is lost.
+         * <p>Notified when the connection to the router is lost.
          */
         public void routerDisconnected();
     }

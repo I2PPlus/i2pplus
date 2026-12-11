@@ -16,7 +16,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * Monitors transit tunnels for idle behavior.
+ * <p>Monitors transit tunnels for idle behavior.
  * <p>
  * This class periodically scans participating tunnels and drops those that
  * have carried no traffic at all since joining — but only as a pressure
@@ -31,15 +31,15 @@ import net.i2p.util.SystemVersion;
  * - {@code router.idleTunnelScanInterval}: How often to scan (default: 60000ms).
  */
 class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The log for the idle monitor. */
+    /** <p>The log for the idle monitor. */
     private final Log _log;
-    /** The dispatcher whose tunnels are checked. */
+    /** <p>The dispatcher whose tunnels are checked. */
     private TunnelDispatcher _dispatcher;
 
     /**
-     * The dispatcher, fetching from context if not yet initialized.
+     * <p>The dispatcher, fetching from context if not yet initialized.
      * @return the transit tunnel dispatcher, cached here after the first lookup
      */
     private TunnelDispatcher getDispatcher() {
@@ -50,36 +50,36 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Default value of the router.idleTunnelDetectionPeriod property: five
+     * <p>Default value of the router.idleTunnelDetectionPeriod property: five
      * minutes, half of a tunnel's typical lifetime, so genuinely dead tunnels
      * are still reaped well before expiry.
      */
     private static final long DEFAULT_DETECTION_PERIOD = 300 * 1000L;
-    /** Floor of 1 drops only zero-message tunnels; higher values re-enable low-traffic culling. */
+    /** <p>Floor of 1 drops only zero-message tunnels; higher values re-enable low-traffic culling. */
     private static final int DEFAULT_MIN_MESSAGES = 1;
-    /** Default interval between the idle scans. */
+    /** <p>Default interval between the idle scans. */
     private static final long DEFAULT_SCAN_INTERVAL = 60 * 1000L; // 60 seconds
 
-    /** Config key of the idle detection period, one of the only configurable settings. */
+    /** <p>Config key of the idle detection period, one of the only configurable settings. */
     private static final String PROP_DETECTION_PERIOD = "router.idleTunnelDetectionPeriod";
-    /** Config key of the minimum messages for activity. */
+    /** <p>Config key of the minimum messages for activity. */
     private static final String PROP_MIN_MESSAGES = "router.idleTunnelMinMessages";
-    /** Config key of the idle scan interval. */
+    /** <p>Config key of the idle scan interval. */
     private static final String PROP_SCAN_INTERVAL = "router.idleTunnelScanInterval";
 
     /**
-     * Transit usage fraction at or above which idle culling runs; below it,
+     * <p>Transit usage fraction at or above which idle culling runs; below it,
      * capacity is not under pressure and expiration alone handles lifecycle.
      */
     protected static final double CULL_CAPACITY_FRACTION = 0.80;
-    /** Config key of the most participating tunnels. */
+    /** <p>Config key of the most participating tunnels. */
     private static final String PROP_MAX_PARTICIPATING = "router.maxParticipatingTunnels";
 
-    /** True once the monitor shut down. */
+    /** <p>True once the monitor shut down. */
     private volatile boolean _isShutdown = false;
 
     /**
-     * Starts the scan timer and registers the dropped-tunnel stat.
+     * <p>Starts the scan timer and registers the dropped-tunnel stat.
      *
      * @param ctx the context supplying the timers, dispatcher, log and stat manager
      */
@@ -101,7 +101,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Shut down the monitor and clean up resources.
+     * <p>Shut down the monitor and clean up resources.
      */
     public void shutdown() {
         _isShutdown = true;
@@ -124,7 +124,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Main scan method - checks all participating tunnels.
+     * <p>Main scan method - checks all participating tunnels.
      */
     private void scanAndCleanup() {
         TunnelDispatcher dispatcher = getDispatcher();
@@ -207,7 +207,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The peer hash for a tunnel - this is the "entry point" peer
+     * <p>The peer hash for a tunnel - this is the "entry point" peer
      * who first introduced this tunnel to us (IBGW or closest hop to IBGW).
      *
      * @param tunnel the tunnel to find the entry point peer of
@@ -220,7 +220,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether the transit population is close enough to configured capacity
+     * <p>Whether the transit population is close enough to configured capacity
      * that idle culling is worthwhile. Pure decision helper, package visible
      * for tests.
      *
@@ -236,7 +236,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Drop an idle tunnel by removing it from the dispatcher.
+     * <p>Drop an idle tunnel by removing it from the dispatcher.
      * <p>
      * Package-visible so a test can drive a single drop against a dispatcher it
      * controls and check the bandwidth accounting exactly.

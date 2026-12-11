@@ -25,37 +25,37 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * DNS NSEC3 (Next Secure 3) record payload for DNSSEC.<br>
+ * <p>DNS NSEC3 (Next Secure 3) record payload for DNSSEC.<br>
  * Provides authenticated denial of existence with hashed names
  * to prevent zone enumeration attacks.
  */
 public class NSEC3 extends Data {
 
     /**
-     * This Flag indicates whether this NSEC3 RR may cover unsigned
+     * <p>This Flag indicates whether this NSEC3 RR may cover unsigned
      * delegations.
      */
     public static final byte FLAG_OPT_OUT = 0x1;
 
-    /** Hash algorithms by their number on the wire. */
+    /** <p>Hash algorithms by their number on the wire. */
     private static final Map<Byte, HashAlgorithm> HASH_ALGORITHM_LUT = new HashMap<>();
 
     /**
-     * DNSSEC NSEC3 Hash Algorithms.
+     * <p>DNSSEC NSEC3 Hash Algorithms.
      *
      * @see <a href=
      *      "https://www.iana.org/assignments/dnssec-nsec3-parameters/dnssec-nsec3-parameters.xhtml#dnssec-nsec3-parameters-3">
      *      IANA DNSSEC NSEC3 Hash Algorithms</a>
      */
     public enum HashAlgorithm {
-        /** Reserved */
+        /** <p>Reserved */
         RESERVED(0, "Reserved"),
-        /** SHA-1 */
+        /** <p>SHA-1 */
         SHA1(1, "SHA-1"),
        ;
 
         /**
-         * Names a hash algorithm by its wire number.
+         * <p>Names a hash algorithm by its wire number.
          *
          * @param value the number on the wire
          * @param description the human-readable name
@@ -70,16 +70,16 @@ public class NSEC3 extends Data {
         }
 
         /**
-         * The IANA registry value of the hash algorithm.
+         * <p>The IANA registry value of the hash algorithm.
          */
         public final byte value;
         /**
-         * The human-readable name of the hash algorithm.
+         * <p>The human-readable name of the hash algorithm.
          */
         public final String description;
 
         /**
-         * Look up a hash algorithm by its registry value.
+         * <p>Look up a hash algorithm by its registry value.
          *
          * @param b the hash algorithm byte as it appears in the record
          * @return the matching algorithm, or null if the byte is not registered
@@ -90,7 +90,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * The cryptographic hash algorithm used. If MiniDNS
+     * <p>The cryptographic hash algorithm used. If MiniDNS
      * isn't aware of the hash algorithm, then this field will be
      * <code>null</code>.
      *
@@ -99,42 +99,42 @@ public class NSEC3 extends Data {
     public final HashAlgorithm hashAlgorithm;
 
     /**
-     * The byte value of the cryptographic hash algorithm used.
+     * <p>The byte value of the cryptographic hash algorithm used.
      */
     public final byte hashAlgorithmByte;
 
     /**
-     * Bitmap of flags: {@link #FLAG_OPT_OUT}.
+     * <p>Bitmap of flags: {@link #FLAG_OPT_OUT}.
      */
     public final byte flags;
 
     /**
-     * The number of iterations the hash algorithm is applied.
+     * <p>The number of iterations the hash algorithm is applied.
      */
     public final int /* unsigned short */ iterations;
 
     /**
-     * The salt appended to the next owner name before hashing.
+     * <p>The salt appended to the next owner name before hashing.
      */
-    /** the salt */
+    /** <p>the salt */
     private final byte[] salt;
 
     /**
-     * The next hashed owner name in hash order.
+     * <p>The next hashed owner name in hash order.
      */
-    /** the next hashed name */
+    /** <p>the next hashed name */
     private final byte[] nextHashed;
 
-    /** the type bitmap */
+    /** <p>the type bitmap */
     private final byte[] typeBitmap;
 
     /**
-     * The RR types existing at the original owner name.
+     * <p>The RR types existing at the original owner name.
      */
     public final List<TYPE> types;
 
     /**
-     * Parse an NSEC3 record payload from a stream.
+     * <p>Parse an NSEC3 record payload from a stream.
      *
      * @param dis the stream positioned at the start of the record
      * @param length the total length of the record in the stream, used to size the type bitmap
@@ -163,7 +163,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Builds a record from its parts.
+     * <p>Builds a record from its parts.
      *
      * @param hashAlgorithm the algorithm of the hash
      * @param hashAlgorithmByte the wire value of the algorithm
@@ -187,7 +187,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Create an NSEC3 record from its fields.
+     * <p>Create an NSEC3 record from its fields.
      *
      * @param hashAlgorithm the hash algorithm byte as it appears in the record
      * @param flags the flag bitmap, see FLAG_OPT_OUT
@@ -201,7 +201,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Create an NSEC3 record from its fields.
+     * <p>Create an NSEC3 record from its fields.
      *
      * @param hashAlgorithm the hash algorithm byte as it appears in the record
      * @param flags the flag bitmap, see FLAG_OPT_OUT
@@ -215,7 +215,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * The DNS RR type of this record, always TYPE.NSEC3.
+     * <p>The DNS RR type of this record, always TYPE.NSEC3.
      *
      * @return the NSEC3 record type
      */
@@ -225,7 +225,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Write this record's payload to a stream.
+     * <p>Write this record's payload to a stream.
      *
      * @param dos the stream to write the record fields to
      * @throws IOException if the stream rejects the write
@@ -243,7 +243,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Render the record in the dig-style presentation format.
+     * <p>Render the record in the dig-style presentation format.
      *
      * @return the algorithm, flags, iteration count, salt, next hashed name and types
      */
@@ -262,7 +262,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Returns a defensive copy of the salt prepended to the owner name.
+     * <p>Returns a defensive copy of the salt prepended to the owner name.
      *
      * @return a copy of the salt prepended to the owner name before hashing
      */
@@ -271,7 +271,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Returns the number of salt bytes carried by this record.
+     * <p>Returns the number of salt bytes carried by this record.
      *
      * @return the number of salt bytes, from 0 to 255
      */
@@ -280,7 +280,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Returns a defensive copy of the next owner name in hash order.
+     * <p>Returns a defensive copy of the next owner name in hash order.
      *
      * @return a copy of the next existing owner name in hash order
      */
@@ -288,11 +288,11 @@ public class NSEC3 extends Data {
         return nextHashed.clone();
     }
 
-    /** Cache of the next hashed owner name, base32. */
+    /** <p>Cache of the next hashed owner name, base32. */
     private String nextHashedBase32Cache;
 
     /**
-     * getNextHashedBase32.
+     * <p>getNextHashedBase32.
      *
      * @return the next hashed owner name, Base32 encoded and cached after the
      *         first call
@@ -304,11 +304,11 @@ public class NSEC3 extends Data {
         return nextHashedBase32Cache;
     }
 
-    /** Cache of the next hashed owner name, as a label. */
+    /** <p>Cache of the next hashed owner name, as a label. */
     private DnsLabel nextHashedDnsLabelCache;
 
     /**
-     * Returns the next hashed owner name as a DNS label, decoding the cached Base32 form.
+     * <p>Returns the next hashed owner name as a DNS label, decoding the cached Base32 form.
      *
      * @return the next hashed owner name as a DNS label, cached after the first call
      */
@@ -321,7 +321,7 @@ public class NSEC3 extends Data {
     }
 
     /**
-     * Copy the salt into a caller-supplied buffer.
+     * <p>Copy the salt into a caller-supplied buffer.
      *
      * @param dest buffer that receives the salt bytes
      * @param destPos offset in dest at which to write the salt

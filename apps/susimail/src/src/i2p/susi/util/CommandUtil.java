@@ -1,7 +1,7 @@
 package i2p.susi.util;
 
 /**
- * Shared rules for the command lines a mail server is sent, so the POP3 and SMTP
+ * <p>Shared rules for the command lines a mail server is sent, so the POP3 and SMTP
  * writers refuse the same strings for the same reason.
  *
  * @since 0.9.72+
@@ -9,13 +9,13 @@ package i2p.susi.util;
 public class CommandUtil {
 
     /**
-     * Groups static helpers, so nothing instantiates this; the constructor only
+     * <p>Groups static helpers, so nothing instantiates this; the constructor only
      * states that an instance would carry no state.
      */
     public CommandUtil() {}
 
     /**
-     * Whether a command is one line as far as the server will read it. Both
+     * <p>Whether a command is one line as far as the server will read it. Both
      * writers take the string through an 8-bit truncation, so a character above
      * 127 is only wrong in its own way, while a control character breaks the
      * protocol: a CR or LF in a user name or a password from the login form ends

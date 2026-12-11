@@ -11,6 +11,7 @@ import org.cybergarage.upnp.*;
 import org.cybergarage.xml.*;
 
 /**
+ * <p>
  * Represents a UPnP query response. Extends ControlResponse to provide functionality for handling
  * state variable query responses.
  */
@@ -22,7 +23,7 @@ public class QueryResponse extends ControlResponse {
     public QueryResponse() {}
 
     /**
-     * Constructs a QueryResponse from a SOAP response.
+     * <p>Constructs a QueryResponse from a SOAP response.
      *
      * @param soapRes the SOAP response to wrap
      */
@@ -35,7 +36,7 @@ public class QueryResponse extends ControlResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the return value node from the query response.
+     * <p>Gets the return value node from the query response.
      *
      * @return the return value node, or null if not found
      */
@@ -50,7 +51,7 @@ public class QueryResponse extends ControlResponse {
     }
 
     /**
-     * Gets the return value from the query response.
+     * <p>Gets the return value from the query response.
      *
      * @return the return value as a string, or empty string if not found
      */
@@ -65,7 +66,7 @@ public class QueryResponse extends ControlResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the response using the specified state variable.
+     * <p>Sets the response using the specified state variable.
      *
      * @param stateVar the state variable containing the value to return
      */
@@ -83,7 +84,7 @@ public class QueryResponse extends ControlResponse {
     }
 
     /**
-     * Builds the response node carrying one variable's value.
+     * <p>Builds the response node carrying one variable's value.
      *
      * @param var the variable name
      * @return the new node

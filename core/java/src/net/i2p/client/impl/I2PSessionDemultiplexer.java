@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 
 /**
- * Implement multiplexing with a 1-byte 'protocol' and a two-byte 'port'.
+ * <p>Implement multiplexing with a 1-byte 'protocol' and a two-byte 'port'.
  * Listeners register with either {@link #addListener} or addMuxedListener(),
  * depending on whether they want to hear about the
  * protocol, from port, and to port for every received message.
@@ -28,13 +28,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * @since 0.7.1
  */
 public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Muxed listeners, by protocol and port. */
+    /** <p>Muxed listeners, by protocol and port. */
     private final Map<Integer, I2PSessionMuxedListener> _listeners;
 
     /**
-     * Create a new demultiplexer.
+     * <p>Create a new demultiplexer.
      *
      * @param ctx supplies the log
      */
@@ -44,7 +44,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * Intentional no-op. Notifications reach a registered listener through the
+     * <p>Intentional no-op. Notifications reach a registered listener through the
      * four-argument overload below, which knows the protocol and ports to match
      * on. A muxed session never calls this one, because its availability
      * notifier is the MuxedAvailabilityNotifier.
@@ -58,7 +58,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * Notify the best-matching listener for the protocol and port.
+     * <p>Notify the best-matching listener for the protocol and port.
      *
      * @param session session to notify
      * @param msgId message number available
@@ -94,7 +94,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * Convert a protocol number to a human-readable string.
+     * <p>Convert a protocol number to a human-readable string.
      *
      * @param proto an {@link net.i2p.client.I2PSession} protocol number, or 0
      *              for any
@@ -145,7 +145,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * For those that don't need to hear about the protocol and ports
+     * <p>For those that don't need to hear about the protocol and ports
      * in messageAvailable()
      * (Streaming lib).
      *
@@ -161,7 +161,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * For those that do care
+     * <p>For those that do care
      * UDP perhaps.
      *
      * @param l the listener
@@ -176,7 +176,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * Remove a listener for the given protocol and port.
+     * <p>Remove a listener for the given protocol and port.
      *
      * @param proto the protocol number
      * @param port the port number
@@ -188,7 +188,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * Find the one listener that most specifically matches the request.
+     * <p>Find the one listener that most specifically matches the request.
      *
      * @param proto the protocol number
      * @param port the port number
@@ -212,7 +212,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * Finds the listener for a protocol and port pair.
+     * <p>Finds the listener for a protocol and port pair.
      *
      * @param proto the protocol number
      * @param port the port number
@@ -223,7 +223,7 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
     }
 
     /**
-     * Combines a protocol and port into one map key.
+     * <p>Combines a protocol and port into one map key.
      *
      * @param proto the protocol number
      * @param port the port number
@@ -233,13 +233,13 @@ public class I2PSessionDemultiplexer implements I2PSessionMuxedListener {
         return Integer.valueOf(((port << 8) & 0xffff00) | proto);
     }
 
-    /** For listeners that don't care about proto and ports. */
+    /** <p>For listeners that don't care about proto and ports. */
     private static class NoPortsListener implements I2PSessionMuxedListener {
-        /** The listener messages are passed to. */
+        /** <p>The listener messages are passed to. */
         private I2PSessionListener _l;
 
         /**
-         * Wraps a listener that has no muxed ports.
+         * <p>Wraps a listener that has no muxed ports.
          *
          * @param l the listener to wrap
          */

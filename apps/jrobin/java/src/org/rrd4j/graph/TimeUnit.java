@@ -5,61 +5,61 @@ import static org.rrd4j.graph.RrdGraphConstants.HH_MM;
 import java.util.Calendar;
 
 /**
- * Enumeration of time units used in RRD graphs. Provides mapping between calendar constants and
+ * <p>Enumeration of time units used in RRD graphs. Provides mapping between calendar constants and
  * time unit labels for axis formatting.
  */
 public enum TimeUnit {
-    /** Second time unit with second-level label */
+    /** <p>Second time unit with second-level label */
     SECOND {
-        /** getLabel. */
+        /** <p>getLabel. */
         @Override
         public String getLabel() {
             return "s";
         }
     },
-    /** Minute time unit with minute-level label */
+    /** <p>Minute time unit with minute-level label */
     MINUTE {
-        /** getLabel. */
+        /** <p>getLabel. */
         @Override
         public String getLabel() {
             return HH_MM;
         }
     },
-    /** Hour time unit with hour-level label */
+    /** <p>Hour time unit with hour-level label */
     HOUR {
-        /** getLabel. */
+        /** <p>getLabel. */
         @Override
         public String getLabel() {
             return HH_MM;
         }
     },
-    /** Day time unit with day-level label */
+    /** <p>Day time unit with day-level label */
     DAY {
-        /** getLabel. */
+        /** <p>getLabel. */
         @Override
         public String getLabel() {
             return "EEE dd";
         }
     },
-    /** Week time unit with week-level label */
+    /** <p>Week time unit with week-level label */
     WEEK {
-        /** getLabel. */
+        /** <p>getLabel. */
         @Override
         public String getLabel() {
             return "'Week 'w";
         }
     },
-    /** Month time unit with month-level label */
+    /** <p>Month time unit with month-level label */
     MONTH {
-        /** getLabel. */
+        /** <p>getLabel. */
         @Override
         public String getLabel() {
             return "MMM";
         }
     },
-    /** Year time unit with year-level label */
+    /** <p>Year time unit with year-level label */
     YEAR {
-        /** getLabel. */
+        /** <p>getLabel. */
         @Override
         public String getLabel() {
             return "yy";
@@ -67,13 +67,13 @@ public enum TimeUnit {
     };
 
     /**
-     * Get the label format pattern for this time unit.
+     * <p>Get the label format pattern for this time unit.
      *
      * @return the date format pattern for this unit's axis labels
      */
     public abstract String getLabel();
     /**
-     * Map a {@link Calendar} field constant to the matching time unit.
+     * <p>Map a {@link Calendar} field constant to the matching time unit.
      *
      * @param unitKey Calendar constant (SECOND, MINUTE, HOUR, DAY, WEEK, MONTH, YEAR)
      * @return matching TimeUnit enum value

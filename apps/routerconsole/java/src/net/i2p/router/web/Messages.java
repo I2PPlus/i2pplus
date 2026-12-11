@@ -4,20 +4,20 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Translate;
 
 /**
- * Translate strings for this package.
+ * <p>Translate strings for this package.
  */
 public class Messages extends Translate {
-    /** The bundle holding the console's translated strings. */
+    /** <p>The bundle holding the console's translated strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Not used: every method here is static, and this class exists only to
+     * <p>Not used: every method here is static, and this class exists only to
      * bind the package's own bundle name to {@link Translate}.
      */
     public Messages() {}
 
     /**
-     * Resource bundle for country names, looked up separately from this
+     * <p>Resource bundle for country names, looked up separately from this
      * package's own strings so the country list can be translated on its own.
      *
      * @since 0.9.33
@@ -25,7 +25,7 @@ public class Messages extends Translate {
     public static final String COUNTRY_BUNDLE_NAME = "net.i2p.router.countries.messages";
 
     /**
-     * Look up a string in this package's bundle.
+     * <p>Look up a string in this package's bundle.
      *
      * @param key the translation key, holding the English text when untranslated
      * @param ctx supplies the {@code routerconsole.lang} property, else current locale
@@ -36,7 +36,7 @@ public class Messages extends Translate {
     }
 
     /**
-     * Translate a string with a parameter
+     * <p>Translate a string with a parameter
      * This is a lot more expensive than getString(s, ctx), so use sparingly.
      *
      * @param s string to be translated containing {0}
@@ -54,7 +54,7 @@ public class Messages extends Translate {
     }
 
     /**
-     * Translate a string carrying two parameters.
+     * <p>Translate a string carrying two parameters.
      *
      * @param s string to be translated containing {0} and {1}
      * @param o first parameter, not translated
@@ -68,7 +68,7 @@ public class Messages extends Translate {
     }
 
     /**
-     * Translate a string picking between the singular and the plural form,
+     * <p>Translate a string picking between the singular and the plural form,
      * as the GNU gettext plural-forms rules require.
      *
      * @param n the count, used to choose between s and p
@@ -83,7 +83,7 @@ public class Messages extends Translate {
     }
 
     /**
-     * Return the "display language", e.g. "English" for the language specified
+     * <p>Return the "display language", e.g. "English" for the language specified
      * by langCode, using the current language.
      * Uses translation if available, then JVM {@code Locale.getDisplayLanguage()} if available, else default param.
      *

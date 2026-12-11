@@ -5,32 +5,33 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
+ * <p>
  * Class to represent successfully created Rrd4j graph. Objects of this class are created by method
  * {@link org.rrd4j.graph.RrdGraph#getRrdGraphInfo}.
  */
 public class RrdGraphInfo {
-    /** Path of the backing RRD file, or '-' when the graph was never written to disk. */
+    /** <p>Path of the backing RRD file, or '-' when the graph was never written to disk. */
     String filename;
-    /** Rendered image size in pixels, as requested from the graph definition. */
+    /** <p>Rendered image size in pixels, as requested from the graph definition. */
     int width, height;
-    /** Supplies the rendered image bytes; throws IllegalStateException when unavailable. */
+    /** <p>Supplies the rendered image bytes; throws IllegalStateException when unavailable. */
     Supplier<byte[]> bytesSource;
-    /** Supplies the rendered image size in bytes; throws IllegalStateException when unavailable. */
+    /** <p>Supplies the rendered image size in bytes; throws IllegalStateException when unavailable. */
     Supplier<Integer> bytesCount;
-    /** The image information comment carried through from the graph definition. */
+    /** <p>The image information comment carried through from the graph definition. */
     String imgInfo;
-    /** The lines produced by the print option */
+    /** <p>The lines produced by the print option */
     private final List<String> printLines = new ArrayList<>();
-    /** The graph's metadata. */
+    /** <p>The graph's metadata. */
     private RrdGraphMeta meta;
 
-    /** Prevent instantiation */
+    /** <p>Prevent instantiation */
     RrdGraphInfo() {
         // cannot instantiate this class
     }
 
     /**
-     * Attaches the plot geometry and series for this render.
+     * <p>Attaches the plot geometry and series for this render.
      *
      * @param meta the metadata, never null
      */
@@ -39,7 +40,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * The plot geometry and series, for a client that wants to invert a cursor
+     * <p>The plot geometry and series, for a client that wants to invert a cursor
      * position into a time and a value. Absent when the graph was not rendered
      * through this package.
      *
@@ -50,7 +51,7 @@ public class RrdGraphInfo {
         return meta;
     }
     /**
-     * Record a formatted PRINT line, in the order added.
+     * <p>Record a formatted PRINT line, in the order added.
      * @param printLine the already formatted line to record in the order added
      */
 
@@ -59,7 +60,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Returns filename of the graph
+     * <p>Returns filename of the graph
      *
      * @return filename of the graph. '-' denotes in-memory graph (no file created)
      */
@@ -68,7 +69,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Returns total graph width
+     * <p>Returns total graph width
      *
      * @return total graph width
      */
@@ -77,7 +78,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Returns total graph height
+     * <p>Returns total graph height
      *
      * @return total graph height
      */
@@ -86,7 +87,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Returns the rendered image bytes.
+     * <p>Returns the rendered image bytes.
      *
      * @return the graph image bytes, in the format the graph definition selected
      * @throws IllegalStateException if the images bytes are unavailable or can't be read
@@ -96,7 +97,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Returns PRINT lines requested by {@link org.rrd4j.graph.RrdGraphDef#print(String,
+     * <p>Returns PRINT lines requested by {@link org.rrd4j.graph.RrdGraphDef#print(String,
      * org.rrd4j.ConsolFun, String)} method.
      *
      * @return An array of formatted PRINT lines
@@ -106,7 +107,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Returns image information requested by {@link
+     * <p>Returns image information requested by {@link
      * org.rrd4j.graph.RrdGraphDef#setImageInfo(String)} method
      *
      * @return the formatted image information comment, or null when the graph
@@ -117,7 +118,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Returns the number of bytes in the graph file
+     * <p>Returns the number of bytes in the graph file
      *
      * @return Length of the graph file
      * @throws IllegalStateException if the images bytes are unavailable
@@ -127,7 +128,7 @@ public class RrdGraphInfo {
     }
 
     /**
-     * Dumps complete graph information. Useful for debugging purposes.
+     * <p>Dumps complete graph information. Useful for debugging purposes.
      *
      * @return String containing complete graph information
      */

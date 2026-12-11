@@ -10,7 +10,7 @@ import net.i2p.stat.RateAverages;
 import net.i2p.stat.RateStat;
 
 /**
- * Estimate how many of our tunnels the peer can join per hour.
+ * <p>Estimate how many of our tunnels the peer can join per hour.
  * <p>
  * Combines measured tunnel accept/reject/fail rates across three time windows
  * (10 min, 1 hour, 1 day) with capability-based penalties and bonuses
@@ -21,61 +21,61 @@ import net.i2p.stat.RateStat;
  */
 class CapacityCalculator {
 
-    /** Prevents instantiating the utility class. */
+    /** <p>Prevents instantiating the utility class. */
     private CapacityCalculator() {}
 
-    /** Property for bonus applied to peers in the same country. */
+    /** <p>Property for bonus applied to peers in the same country. */
     public static final String PROP_COUNTRY_BONUS = "profileOrganizer.sameCountryBonus";
 
-    /** Used to adjust each period so that we keep trying to expand the peer's capacity. */
+    /** <p>Used to adjust each period so that we keep trying to expand the peer's capacity. */
     static final long GROWTH_FACTOR = 5;
 
-    /** The calculator estimates over a 1 hour period. */
+    /** <p>The calculator estimates over a 1 hour period. */
     private static long ESTIMATE_PERIOD = 60*60*1000L;
 
     /**
-     * Bonus for a peer we are connected to. The total of all the
+     * <p>Bonus for a peer we are connected to. The total of all the
      * bonuses stays under 4, since bad peers start at 1 and the base is 5.
      */
     private static final double BONUS_ESTABLISHED = 0.65;
-    /** Bonus for a peer close in XOR distance. */
+    /** <p>Bonus for a peer close in XOR distance. */
     private static final double BONUS_XOR = .25;
-    /** Penalty for a peer never tried. */
+    /** <p>Penalty for a peer never tried. */
     private static final double PENALTY_NEW = 4;
-    /** Penalty for a peer marked unreachable. */
+    /** <p>Penalty for a peer marked unreachable. */
     private static final double PENALTY_UNREACHABLE = 3;
-    /** Penalty for a peer with no router info. */
+    /** <p>Penalty for a peer with no router info. */
     private static final double PENALTY_NO_RI = 4;
-    /** Penalty for a peer with the low bandwidth flag. */
+    /** <p>Penalty for a peer with the low bandwidth flag. */
     private static final double PENALTY_L_CAP = 3;
-    /** Penalty for a peer without the reachable flag. */
+    /** <p>Penalty for a peer without the reachable flag. */
     private static final double PENALTY_NO_R_CAP = 2;
-    /** Penalty for a peer with the unreachable flag. */
+    /** <p>Penalty for a peer with the unreachable flag. */
     private static final double PENALTY_U_CAP = 3;
-    /** Penalty when the last send to the peer failed. */
+    /** <p>Penalty when the last send to the peer failed. */
     private static final double PENALTY_LAST_SEND_FAIL = 4;
-    /** Config key for the moderate congestion penalty. */
+    /** <p>Config key for the moderate congestion penalty. */
     private static final String PROP_D_CAP = "router.penaltyCapD";
-    /** Default penalty for moderate congestion. */
+    /** <p>Default penalty for moderate congestion. */
     private static final double PENALTY_CAP_D = 2.5;
-    /** Config key for the severe congestion penalty. */
+    /** <p>Config key for the severe congestion penalty. */
     private static final String PROP_E_CAP = "router.penaltyCapE";
-    /** Default penalty for severe congestion. */
+    /** <p>Default penalty for severe congestion. */
     private static final double PENALTY_CAP_E = 4.75;
-    /** Penalty for a recent send failure. */
+    /** <p>Penalty for a recent send failure. */
     private static final double PENALTY_RECENT_SEND_FAIL = 4;
 
-    /** Config text the cached D penalty was parsed from. */
+    /** <p>Config text the cached D penalty was parsed from. */
     private static String _cachedDcapProp;
-    /** Cached moderate congestion penalty. */
+    /** <p>Cached moderate congestion penalty. */
     private static double _cachedDcap = PENALTY_CAP_D;
-    /** Config text the cached E penalty was parsed from. */
+    /** <p>Config text the cached E penalty was parsed from. */
     private static String _cachedEcapProp;
-    /** Cached severe congestion penalty. */
+    /** <p>Cached severe congestion penalty. */
     private static double _cachedEcap = PENALTY_CAP_E;
 
     /**
-     * Get the D-cap penalty, cached to avoid repeated Double.parseDouble.
+     * <p>Get the D-cap penalty, cached to avoid repeated Double.parseDouble.
      * @param ctx the router context, source of the d-cap property
      * @return the cached dcap
      */
@@ -91,7 +91,7 @@ class CapacityCalculator {
     }
 
     /**
-     * Get the E-cap penalty, cached to avoid repeated Double.parseDouble.
+     * <p>Get the E-cap penalty, cached to avoid repeated Double.parseDouble.
      * @param ctx the router context, source of the e-cap property
      * @return the cached ecap
      */
@@ -106,18 +106,18 @@ class CapacityCalculator {
         return _cachedEcap;
     }
 
-    /** Bonus when the last send to the peer succeeded. */
+    /** <p>Bonus when the last send to the peer succeeded. */
     private static final double BONUS_LAST_SEND_SUCCESS = 1;
-    /** Bonus for a recent send success. */
+    /** <p>Bonus for a recent send success. */
     private static final double BONUS_RECENT_SEND_SUCCESS = 1;
     /**
-     * Bonus for a peer that is not a floodfill. A bonus for the others,
+     * <p>Bonus for a peer that is not a floodfill. A bonus for the others,
      * not a penalty for floodfills, keeps the floodfills at the default.
      */
     private static final double BONUS_NON_FLOODFILL = 1.0;
 
     /**
-     * Calculate the capacity for the given peer profile.
+     * <p>Calculate the capacity for the given peer profile.
      *
      * @param profile the peer profile
      * @return the calculated capacity
@@ -238,7 +238,7 @@ class CapacityCalculator {
     }
 
     /**
-     * If we haven't heard from them in an hour, they aren't too useful.
+     * <p>If we haven't heard from them in an hour, they aren't too useful.
      *
      * @param profile the peer profile whose activity is checked
      * @param now the current time in ms since epoch
@@ -249,7 +249,7 @@ class CapacityCalculator {
     }
 
     /**
-     * Compute a tunnel accept capacity-per-hour for the given period
+     * <p>Compute a tunnel accept capacity-per-hour for the given period
      * This is perhaps the most critical part of the peer ranking and selection
      * system, so adjust with great care and testing to ensure good network
      * performance and prevent congestion collapse.

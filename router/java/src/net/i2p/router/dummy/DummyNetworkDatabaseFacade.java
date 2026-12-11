@@ -22,16 +22,16 @@ import net.i2p.router.NetworkDatabaseFacade;
 import net.i2p.router.RouterContext;
 
 /**
- * In-memory network database implementation for testing and development scenarios.
+ * <p>In-memory network database implementation for testing and development scenarios.
  * Provides basic router info storage and lookup functionality without persistence or network communication.
  */
 public class DummyNetworkDatabaseFacade extends NetworkDatabaseFacade {
-    /** Routers this dummy database knows. */
+    /** <p>Routers this dummy database knows. */
     private final Map<Hash, RouterInfo> _routers;
-    /** The router context the facade belongs to. */
+    /** <p>The router context the facade belongs to. */
     private final RouterContext _context;
     /**
-     * Create an empty in-memory database; nothing is read from disk.
+     * <p>Create an empty in-memory database; nothing is read from disk.
      *
      * @param ctx the router context, kept for callers that need the log or config
      */
@@ -41,14 +41,14 @@ public class DummyNetworkDatabaseFacade extends NetworkDatabaseFacade {
     }
 
     /**
-     * Restart the network database, retaining the in-memory store.
+     * <p>Restart the network database, retaining the in-memory store.
      */
     @Override
     public void restart() { /* Intentionally empty - dummy implementation */ }
-    /** Shut down and release resources. */
+    /** <p>Shut down and release resources. */
     public void shutdown() { /* Intentionally empty - dummy implementation */ }
     /**
-     * Start the network database and register the local router info.
+     * <p>Start the network database and register the local router info.
      */
     @Override
     public void startup() {
@@ -58,7 +58,7 @@ public class DummyNetworkDatabaseFacade extends NetworkDatabaseFacade {
     public DatabaseEntry lookupLocally(Hash key) { return null; }
     public DatabaseEntry lookupLocallyWithoutValidation(Hash key) { return null; }
     /**
-     * Look up a lease set in the network database.
+     * <p>Look up a lease set in the network database.
      */
     @Override
     public void lookupLeaseSet(Hash key, Job onFindJob, Job onFailedLookupJob, long timeoutMs) { /* Intentionally empty - dummy implementation */ }
@@ -70,19 +70,19 @@ public class DummyNetworkDatabaseFacade extends NetworkDatabaseFacade {
                                        long timeoutMs, Hash fromLocalDest) { /* Intentionally empty - dummy implementation */ }
 
     /**
-     * Look up a destination using the client's tunnels.
+     * <p>Look up a destination using the client's tunnels.
      */
     @Override
     public void lookupDestination(Hash key, Job onFinishedJob, long timeoutMs, Hash fromLocalDest) { /* Intentionally empty - dummy implementation */ }
 
     /**
-     * Look up a destination in the in-memory store.
+     * <p>Look up a destination in the in-memory store.
      */
     @Override
     public Destination lookupDestinationLocally(Hash key) { return null; }
 
     /**
-     * Look up a router info in the network database.
+     * <p>Look up a router info in the network database.
      */
     @Override
     public void lookupRouterInfo(Hash key, Job onFindJob, Job onFailedLookupJob, long timeoutMs) {
@@ -93,30 +93,30 @@ public class DummyNetworkDatabaseFacade extends NetworkDatabaseFacade {
             _context.jobQueue().addJob(onFindJob);
     }
     /**
-     * Look up a router info in the in-memory store.
+     * <p>Look up a router info in the in-memory store.
      */
     @Override
     public RouterInfo lookupRouterInfoLocally(Hash key) { return _routers.get(key); }
-    /** Publish a key to the network. */
+    /** <p>Publish a key to the network. */
 
     public void publish(LeaseSet localLeaseSet) { /* Intentionally empty - dummy implementation */ }
-    /** Publish a key to the network. */
+    /** <p>Publish a key to the network. */
     public void publish(RouterInfo localRouterInfo) { /* Intentionally empty - dummy implementation */ }
-    /** Store a key locally. */
+    /** <p>Store a key locally. */
 
     public LeaseSet store(Hash key, LeaseSet leaseSet) { return leaseSet; }
-    /** Store a key locally. */
+    /** <p>Store a key locally. */
     public RouterInfo store(Hash key, RouterInfo routerInfo) {
         return _routers.put(key, routerInfo);
     }
-    /** Remove a key from publication. */
+    /** <p>Remove a key from publication. */
 
     public void unpublish(LeaseSet localLeaseSet) { /* Intentionally empty - dummy implementation */ }
-//** Access the stored lease set. */
+//** <p>Access the stored lease set. */
     public void accessLeaseSet(Hash key) { /* Intentionally empty - dummy implementation */ }
-    /** Remove a lease set from tracking. */
+    /** <p>Remove a lease set from tracking. */
     public void removeLeaseSetFromTracking(Hash key) { /* Intentionally empty - dummy implementation */ }
-    /** Record a lookup failure. */
+    /** <p>Record a lookup failure. */
 
     public void fail(Hash dbEntry) {
         _routers.remove(dbEntry);

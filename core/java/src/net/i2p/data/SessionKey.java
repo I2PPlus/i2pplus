@@ -9,7 +9,7 @@ package net.i2p.data;
  */
 
 /**
- * Cryptographic session key for symmetric encryption in I2P.
+ * <p>Cryptographic session key for symmetric encryption in I2P.
  * <p>SessionKey provides symmetric encryption capabilities for I2P communications:</p>
  * <ul>
  * <li><strong>Fixed Size:</strong> 32-byte key suitable for modern symmetric algorithms</li>
@@ -67,38 +67,38 @@ package net.i2p.data;
  *
  */
 public class SessionKey extends SimpleDataStructure {
-    /** The key expanded for the cipher, built once per use. */
+    /** <p>The key expanded for the cipher, built once per use. */
     private Object _preparedKey;
 
-    /** Key size in bytes (32). */
+    /** <p>Key size in bytes (32). */
     public static final int KEYSIZE_BYTES = 32;
 
-    /** A key with all zeroes in the data. */
+    /** <p>A key with all zeroes in the data. */
     public static final SessionKey INVALID_KEY = new SessionKey(new byte[KEYSIZE_BYTES]);
 
     /**
-     * Create an empty key; the data must be set before use.
+     * <p>Create an empty key; the data must be set before use.
      */
     public SessionKey() {
         super();
     }
 
     /**
-     * Key data.
+     * <p>Key data.
      * @param data the key data
      */
     public SessionKey(byte[] data) {
         super(data);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public int length() {
         return KEYSIZE_BYTES;
     }
 
     /**
-     * The size, never the data, so the secret is not printed.
+     * <p>The size, never the data, so the secret is not printed.
      * Prints "null" for the data of a destroyed key.
      *
      * @return a string representation
@@ -118,7 +118,7 @@ public class SessionKey extends SimpleDataStructure {
     }
 
     /**
-     * Session key data.
+     * <p>Session key data.
      *
      * @param data 32 bytes, or null
      * @throws IllegalArgumentException if data is not the legal number of bytes (but null is ok)
@@ -130,7 +130,7 @@ public class SessionKey extends SimpleDataStructure {
     }
 
     /**
-     * Retrieve an internal representation of the session key, as known
+     * <p>Retrieve an internal representation of the session key, as known
      * by the AES engine used. This can be reused safely.
      * @return the prepared key
      */
@@ -139,7 +139,7 @@ public class SessionKey extends SimpleDataStructure {
     }
 
     /**
-     * Set the internal prepared AES key representation.
+     * <p>Set the internal prepared AES key representation.
      *
      * @param obj the prepared key object
      */

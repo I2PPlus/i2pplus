@@ -9,7 +9,7 @@ import java.util.Iterator;
 import java.util.Vector;
 
 /**
- * A collection of UPnP allowed value constraints.
+ * <p>A collection of UPnP allowed value constraints.
  *
  * <p>This class extends Vector to manage multiple AllowedValue objects that represent allowed value
  * constraints for state variables in UPnP services. It provides type-safe collection management for
@@ -36,18 +36,18 @@ public class AllowedValueList extends Vector<AllowedValue> {
     //  Constants
     ////////////////////////////////////////////////
 
-    /** XML element name for allowed value list in UPnP descriptions. */
+    /** <p>XML element name for allowed value list in UPnP descriptions. */
     public static final String ELEM_NAME = "allowedValueList";
 
     ////////////////////////////////////////////////
     //  Constructor
     ////////////////////////////////////////////////
 
-    /** Creates an empty allowed value list. */
+    /** <p>Creates an empty allowed value list. */
     public AllowedValueList() {}
 
     /**
-     * Creates an allowed value list from an array of value strings.
+     * <p>Creates an allowed value list from an array of value strings.
      *
      * @param values the array of value strings to add to the list
      */
@@ -63,7 +63,7 @@ public class AllowedValueList extends Vector<AllowedValue> {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the allowed value at the specified index.
+     * <p>Gets the allowed value at the specified index.
      *
      * @param n the index of the allowed value to retrieve
      * @return the allowed value at the specified index
@@ -73,7 +73,7 @@ public class AllowedValueList extends Vector<AllowedValue> {
     }
 
     /**
-     * Checks if the specified value is in the allowed value list.
+     * <p>Checks if the specified value is in the allowed value list.
      *
      * @param v the value to check
      * @return true if the value is in the list

@@ -44,7 +44,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * A collection of {@code Comparator} factory methods.
+ * <p>A collection of {@code Comparator} factory methods.
  */
 public class Comparators {
 
@@ -57,7 +57,7 @@ public class Comparators {
     private Comparator<Element> moduleComparator = null;
 
     /**
-     * Returns a comparator for module elements, that simply compares the fully qualified names
+     * <p>Returns a comparator for module elements, that simply compares the fully qualified names
      *
      * @return the comparator
      */
@@ -76,7 +76,7 @@ public class Comparators {
     private Comparator<Element> allClassesComparator = null;
 
     /**
-     * Returns a comparator for all classes, that compares the simple names of
+     * <p>Returns a comparator for all classes, that compares the simple names of
      * the type element, if equal then the fully qualified names, and if equal again
      * the names of the enclosing modules.
      *
@@ -102,7 +102,7 @@ public class Comparators {
     private Comparator<Element> packageComparator = null;
 
     /**
-     * Returns a comparator for packages, by comparing the fully qualified names,
+     * <p>Returns a comparator for packages, by comparing the fully qualified names,
      * and if those are equal the names of the enclosing modules.
      *
      * @return the comparator
@@ -125,7 +125,7 @@ public class Comparators {
     private Comparator<Element> summaryComparator = null;
 
     /**
-     * Returns a comparator for items listed on summary list pages
+     * <p>Returns a comparator for items listed on summary list pages
      * (like deprecated or preview summary pages), by comparing the
      * fully qualified names, and if those are equal the names of the enclosing modules.
      *
@@ -159,7 +159,7 @@ public class Comparators {
     private Comparator<SerialFieldTree> serialFieldTreeComparator = null;
 
     /**
-     * Returns a comparator for {@link SerialFieldTree}s.
+     * <p>Returns a comparator for {@link SerialFieldTree}s.
      *
      * @return the comparator
      */
@@ -175,7 +175,7 @@ public class Comparators {
     }
 
     /**
-     * Returns a general purpose comparator.
+     * <p>Returns a general purpose comparator.
      *
      * @return the comparator
      */
@@ -186,7 +186,7 @@ public class Comparators {
     private Comparator<Element> overrideUseComparator = null;
 
     /**
-     * Returns a comparator for overrides and implements,
+     * <p>Returns a comparator for overrides and implements,
      * used primarily on methods, compares the name first,
      * then compares the simple names of the enclosing
      * type element and the fully qualified name of the enclosing
@@ -223,6 +223,7 @@ public class Comparators {
     private Comparator<Element> indexUseComparator = null;
 
     /**
+     * <p>
      * Returns an {@code Element} Comparator for index file presentations, and are sorted as follows.
      * If comparing modules and/or packages then simply compare the qualified names,
      * if comparing a module or a package with a type/member then compare the
@@ -241,7 +242,7 @@ public class Comparators {
         if (indexUseComparator == null) {
             indexUseComparator = new ElementComparator() {
                 /**
-                 * Compares two elements.
+                 * <p>Compares two elements.
                  *
                  * @param e1 - an element.
                  * @param e2 - an element.
@@ -281,7 +282,7 @@ public class Comparators {
     }
 
     /**
-     * {@return the element's primary key for use in the index comparator}
+     * <p>{@return the element's primary key for use in the index comparator}
      * This method can be used by other comparators which need to produce results
      * that are consistent with the index comparator.
      *
@@ -297,7 +298,7 @@ public class Comparators {
     private Comparator<TypeMirror> typeMirrorClassUseComparator = null;
 
     /**
-     * Returns a comparator that compares the fully qualified names of two type mirrors.
+     * <p>Returns a comparator that compares the fully qualified names of two type mirrors.
      *
      * @return the comparator
      */
@@ -315,7 +316,7 @@ public class Comparators {
     private Comparator<TypeMirror> typeMirrorIndexUseComparator = null;
 
     /**
-     * Returns a comparator that compares the simple names of two type mirrors,
+     * <p>Returns a comparator that compares the simple names of two type mirrors,
      * or the fully qualified names if the simple names are equal.
      *
      * @return the comparator
@@ -335,7 +336,7 @@ public class Comparators {
     private Comparator<Element> classUseComparator = null;
 
     /**
-     * Comparator for ClassUse presentations, and sorts as follows:
+     * <p>Comparator for ClassUse presentations, and sorts as follows:
      * 1. member names
      * 2. then fully qualified member names
      * 3. then parameter types if applicable
@@ -348,7 +349,7 @@ public class Comparators {
         if (classUseComparator == null) {
             classUseComparator = new ElementComparator() {
                 /**
-                 * Compares two Elements.
+                 * <p>Compares two Elements.
                  *
                  * @param e1 - an element.
                  * @param e2 - an element.
@@ -388,6 +389,7 @@ public class Comparators {
     }
 
     /**
+     * <p>
      * A general purpose comparator to sort Element entities, basically provides the building blocks
      * for creating specific comparators for each use-case.
      */
@@ -395,7 +397,7 @@ public class Comparators {
         public ElementComparator() { }
 
         /**
-         * compares two parameter arrays by first comparing the length of the arrays, and
+         * <p>compares two parameter arrays by first comparing the length of the arrays, and
          * then each Type of the parameter in the array.
          * @param params1 the first parameter array.
          * @param params2 the first parameter array.
@@ -455,7 +457,7 @@ public class Comparators {
         }
 
         /**
-         * Compares two Elements, typically the name of a method,
+         * <p>Compares two Elements, typically the name of a method,
          * field or constructor.
          * @param e1 the first Element.
          * @param e2 the second Element.
@@ -467,7 +469,7 @@ public class Comparators {
         }
 
         /**
-         * Compares the fully qualified names of the entities
+         * <p>Compares the fully qualified names of the entities
          * @param e1 the first Element.
          * @param e2 the first Element.
          * @return a negative integer, zero, or a positive integer as the first
@@ -481,7 +483,7 @@ public class Comparators {
         }
 
         /**
-         * Compares the name of the modules of two elements.
+         * <p>Compares the name of the modules of two elements.
          * @param e1 the first element
          * @param e2 the second element
          * @return a negative integer, zero, or a positive integer as the first
@@ -501,7 +503,7 @@ public class Comparators {
         }
 
         /**
-         * Compares the parameter arrays of two elements if they both are executable.
+         * <p>Compares the parameter arrays of two elements if they both are executable.
          * @param e1 the first element
          * @param e2 the second element
          * @return a negative integer, zero, or a positive integer as the first
@@ -522,7 +524,7 @@ public class Comparators {
         }
 
         /**
-         * Compares the kinds of two elements.
+         * <p>Compares the kinds of two elements.
          * @param e1 the first element
          * @param e2 the second element
          * @return a negative integer, zero, or a positive integer as the first
@@ -565,7 +567,7 @@ public class Comparators {
         }
 
         /**
-         * The fully qualified names of the entities, used solely by the comparator.
+         * <p>The fully qualified names of the entities, used solely by the comparator.
          *
          * @return a negative integer, zero, or a positive integer as the first argument is less
          * than, equal to, or greater than the second.

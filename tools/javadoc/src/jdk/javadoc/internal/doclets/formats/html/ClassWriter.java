@@ -65,7 +65,7 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Generate the Class Information Page.
+ * <p>Generate the Class Information Page.
  *
  * @see javax.lang.model.element.TypeElement
  */
@@ -90,7 +90,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     protected final PropertyUtils.PropertyHelper pHelper;
 
     /**
-     * The populated summary tables of this class, by kind of member.
+     * <p>The populated summary tables of this class, by kind of member.
      *
      * <p>A class page builds its summaries and its details with separate member
      * writer instances, but the two must agree on which members the tabs show:
@@ -102,7 +102,7 @@ public class ClassWriter extends SubWriterHolderWriter {
             = new EnumMap<>(VisibleMemberTable.Kind.class);
 
     /**
-     * Registers a populated summary table so the details of the same members
+     * <p>Registers a populated summary table so the details of the same members
      * can be tagged with the same tab membership.
      *
      * @param kind  the kind of member the table documents
@@ -113,7 +113,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Returns the populated summary table for a kind of member, if this page
+     * <p>Returns the populated summary table for a kind of member, if this page
      * has built one.
      *
      * @param kind the kind of member
@@ -153,7 +153,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Handles the {@literal <TypeElement>} tag.
+     * <p>Handles the {@literal <TypeElement>} tag.
      *
      * @throws DocletException if there is a problem while building the documentation
      */
@@ -181,7 +181,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the class inheritance tree documentation.
+     * <p>Build the class inheritance tree documentation.
      *
      * The chain belongs to the declaration block, not above it: it names the same
      * class the signature names, and on its own it is a loose element at the top of
@@ -194,7 +194,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the class information documentation.
+     * <p>Build the class information documentation.
      *
      * @param target the content to which the documentation will be added
      */
@@ -222,7 +222,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the type parameters and state components of this class.
+     * <p>Build the type parameters and state components of this class.
      *
      * @param target the content to which the documentation will be added
      */
@@ -231,7 +231,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * If this is an interface, list all superinterfaces.
+     * <p>If this is an interface, list all superinterfaces.
      *
      * @param target the content to which the documentation will be added
      */
@@ -240,7 +240,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * If this is a class, list all interfaces implemented by this class.
+     * <p>If this is a class, list all interfaces implemented by this class.
      *
      * @param target the content to which the documentation will be added
      */
@@ -249,7 +249,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * List all the classes that extend this one.
+     * <p>List all the classes that extend this one.
      *
      * @param target the content to which the documentation will be added
      */
@@ -258,7 +258,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * List all the interfaces that extend this one.
+     * <p>List all the interfaces that extend this one.
      *
      * @param target the content to which the documentation will be added
      */
@@ -267,7 +267,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * If this is an interface, list all classes that implement this interface.
+     * <p>If this is an interface, list all classes that implement this interface.
      *
      * @param target the content to which the documentation will be added
      */
@@ -276,7 +276,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * If this is a functional interface, display appropriate message.
+     * <p>If this is a functional interface, display appropriate message.
      *
      * @param target the content to which the documentation will be added
      */
@@ -285,7 +285,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * If this class is deprecated, build the appropriate information.
+     * <p>If this class is deprecated, build the appropriate information.
      *
      * @param target the content to which the documentation will be added
      */
@@ -294,7 +294,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * If this is an inner class or interface, list the enclosing class or interface.
+     * <p>If this is an inner class or interface, list the enclosing class or interface.
      *
      * @param target the content to which the documentation will be added
      */
@@ -303,7 +303,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Copy the doc files.
+     * <p>Copy the doc files.
      *
      * @throws DocFileIOException if there is a problem while copying the files
      */
@@ -325,7 +325,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the signature of the current class.
+     * <p>Build the signature of the current class.
      *
      * @param target the content to which the documentation will be added
      */
@@ -334,7 +334,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the class description.
+     * <p>Build the class description.
      *
      * @param target the content to which the documentation will be added
      */
@@ -343,7 +343,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the tag information for the current class.
+     * <p>Build the tag information for the current class.
      *
      * @param target the content to which the documentation will be added
      */
@@ -352,7 +352,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the member summary contents of the page.
+     * <p>Build the member summary contents of the page.
      *
      * @param classContent the content to which the documentation will be added
      */
@@ -369,7 +369,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Build the member details contents of the page.
+     * <p>Build the member details contents of the page.
      *
      * @param classContent the content to which the documentation will be added
      */
@@ -386,7 +386,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Adds the class's own source to the page, collapsed behind a disclosure, so
+     * <p>Adds the class's own source to the page, collapsed behind a disclosure, so
      * reading the code does not mean leaving the documentation. Emitted only when
      * the build embeds source: a build without it has no block, no stylesheet to
      * lay one out, and no script to colour it.
@@ -419,7 +419,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * The documentation for values() and valueOf() in Enums are set by the
+     * <p>The documentation for values() and valueOf() in Enums are set by the
      * doclet only iff the user or overridden methods are missing.
      * @param elem the enum element
      */
@@ -441,7 +441,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Sets the documentation as needed for the mandated parts of a record type.
+     * <p>Sets the documentation as needed for the mandated parts of a record type.
      * This includes the canonical constructor, methods like {@code equals},
      * {@code hashCode}, {@code toString}, the accessor methods, and the underlying
      * field.
@@ -616,7 +616,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Get the class inheritance tree for the given class.
+     * <p>Get the class inheritance tree for the given class.
      *
      * @param type the class to get the inheritance tree for
      * @return the class inheritance tree
@@ -637,7 +637,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Get the class helper for the given class.
+     * <p>Get the class helper for the given class.
      *
      * @param type the class to get the helper for
      * @return the class helper
@@ -665,7 +665,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Adds the inheritance chain of this class to its declaration block.
+     * <p>Adds the inheritance chain of this class to its declaration block.
      *
      * A chain of one link is left out: when the only visible superclass is
      * {@code java.lang.Object}, the {@code extends} clause of the signature already
@@ -813,7 +813,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Get the links to the given classes.
+     * <p>Get the links to the given classes.
      *
      * @param context the id of the context where the links will be added
      * @param list the classes
@@ -840,7 +840,7 @@ public class ClassWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Return the TypeElement being documented.
+     * <p>Return the TypeElement being documented.
      *
      * @return the TypeElement being documented.
      */

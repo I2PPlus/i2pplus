@@ -2,11 +2,11 @@ package net.i2p.stat;
 import java.util.Arrays;
 
 /**
- * Receive the state of the rate when its coalesced.
+ * <p>Receive the state of the rate when its coalesced.
  */
 public interface RateSummaryListener {
     /**
-     * Called to add rate statistics for a period.
+     * <p>Called to add rate statistics for a period.
      *
      * @param totalValue sum of all event values in the most recent period
      * @param eventCount how many events occurred
@@ -16,7 +16,7 @@ public interface RateSummaryListener {
     void add(double totalValue, long eventCount, double totalEventTime, long period);
 
     /**
-     * Get the last N data points from persistent storage (if available).
+     * <p>Get the last N data points from persistent storage (if available).
      * Default returns all NaN; override in implementations that store history.
      *
      * @param count number of data points requested

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for I2PSocketAddress value object.
+ * <p>Tests for I2PSocketAddress value object.
  *
  * @since 0.9.70+
  */

@@ -19,7 +19,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.networkdb.HandleDatabaseLookupMessageJob;
 
 /**
- * Processes database lookup messages received by floodfill routers.
+ * <p>Processes database lookup messages received by floodfill routers.
  * <p>
  * Handles incoming DatabaseLookupMessage requests from remote peers, performing
  * database searches and sending appropriate replies. Extends the base lookup
@@ -33,7 +33,7 @@ import net.i2p.router.networkdb.HandleDatabaseLookupMessageJob;
  */
 public class HandleFloodfillDatabaseLookupMessageJob extends HandleDatabaseLookupMessageJob {
     /**
-     * Creates a new job to handle a floodfill database lookup message.
+     * <p>Creates a new job to handle a floodfill database lookup message.
      *
      * @param ctx the router context
      * @param receivedMessage the lookup message received
@@ -46,7 +46,7 @@ public class HandleFloodfillDatabaseLookupMessageJob extends HandleDatabaseLooku
     }
 
     /**
-     * We extend this here to send our routerInfo back as well, if we are not floodfill.
+     * <p>We extend this here to send our routerInfo back as well, if we are not floodfill.
      * This gets the word out to routers that we are no longer floodfill, so they
      * will stop bugging us.
      */

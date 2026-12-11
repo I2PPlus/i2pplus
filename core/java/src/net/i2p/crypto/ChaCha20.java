@@ -9,7 +9,7 @@ import java.util.Arrays;
 import net.i2p.data.DataHelper;
 
 /**
- * ChaCha20, wrapper around Noise ChaChaCore.
+ * <p>ChaCha20, wrapper around Noise ChaChaCore.
  * RFC 7539.
  *
  * @since 0.9.39
@@ -17,14 +17,14 @@ import net.i2p.data.DataHelper;
 public final class ChaCha20 {
 
     /**
-     * Number of 32-bit words in a ChaCha20 state block.
+     * <p>Number of 32-bit words in a ChaCha20 state block.
      *
      * @since 0.9.71+
      */
     private static final int STATE_WORDS = 16;
 
     /**
-     * Per-thread scratch pair: {@code [0]} is the input state block,
+     * <p>Per-thread scratch pair: {@code [0]} is the input state block,
      * {@code [1]} is the keystream block.
      * <p>
      * Both arrays are strictly internal - they never escape
@@ -42,11 +42,11 @@ public final class ChaCha20 {
     private static final ThreadLocal<int[][]> _SCRATCH =
             ThreadLocal.withInitial(() -> new int[2][STATE_WORDS]);
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ChaCha20() {}
 
     /**
-     * Encrypt from plaintext to ciphertext.
+     * <p>Encrypt from plaintext to ciphertext.
      *
      * @param key first 32 bytes used as the key
      * @param iv first 12 bytes used as the iv
@@ -61,7 +61,7 @@ public final class ChaCha20 {
     }
 
     /**
-     * Encrypt from plaintext to ciphertext.
+     * <p>Encrypt from plaintext to ciphertext.
      *
      * @param key first 32 bytes used as the key
      * @param iv first 12 bytes starting at ivOffset used as the iv
@@ -105,7 +105,7 @@ public final class ChaCha20 {
     }
 
     /**
-     * Encrypt from ciphertext to plaintext.
+     * <p>Encrypt from ciphertext to plaintext.
      *
      * @param key first 32 bytes used as the key
      * @param iv first 12 bytes used as the iv
@@ -121,7 +121,7 @@ public final class ChaCha20 {
     }
 
     /**
-     * Encrypt from ciphertext to plaintext.
+     * <p>Encrypt from ciphertext to plaintext.
      *
      * @param key first 32 bytes used as the key
      * @param iv first 12 bytes starting at ivOffset used as the iv

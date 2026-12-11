@@ -13,7 +13,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * Ignore, but save, the SHA-256 checksum in the full 16-byte header when read in.
+ * <p>Ignore, but save, the SHA-256 checksum in the full 16-byte header when read in.
  * Use the same checksum when writing out.
  * <p>
  * This is a savings for NTCP in,
@@ -33,16 +33,16 @@ import net.i2p.util.Log;
  * @since 0.8.12
  */
 public abstract class FastI2NPMessageImpl extends I2NPMessageImpl {
-    /** One-byte checksum. */
+    /** <p>One-byte checksum. */
     protected byte _checksum;
     /**
-     * Whether the message includes the checksum. We skip the fiction that
+     * <p>Whether the message includes the checksum. We skip the fiction that
      * {@link I2NPMessageImpl#CHECKSUM_LENGTH} will ever be anything but 1.
      */
     protected boolean _hasChecksum;
 
     /**
-     * Create a message that will carry the one-byte checksum of the fast
+     * <p>Create a message that will carry the one-byte checksum of the fast
      * (5 byte header) format.
      *
      * @param context the app context the parent uses for its RNG and properties
@@ -52,7 +52,7 @@ public abstract class FastI2NPMessageImpl extends I2NPMessageImpl {
     }
 
     /**
-     * Ignore, but save, the checksum, to be used later if necessary.
+     * <p>Ignore, but save, the checksum, to be used later if necessary.
      *
      * @param maxLen read no more than this many bytes from data starting at offset, even if it is longer
      *               This includes the type byte only if type &lt; 0
@@ -97,7 +97,7 @@ public abstract class FastI2NPMessageImpl extends I2NPMessageImpl {
     }
 
     /**
-     * If available, use the previously-computed or previously-read checksum for speed.
+     * <p>If available, use the previously-computed or previously-read checksum for speed.
      */
     @Override
     public int toByteArray(byte[] buffer) {
@@ -107,7 +107,7 @@ public abstract class FastI2NPMessageImpl extends I2NPMessageImpl {
     }
 
     /**
-     * Use a previously-computed checksum for speed.
+     * <p>Use a previously-computed checksum for speed.
      *
      * @param buffer the destination array, must be at least {@link #HEADER_LENGTH} bytes long
      * @return the number of bytes written into buffer

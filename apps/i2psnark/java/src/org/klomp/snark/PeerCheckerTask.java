@@ -14,15 +14,15 @@ import net.i2p.util.Log;
 import org.klomp.snark.dht.DHT;
 
 /**
- * TimerTask that checks for good/bad up/downloader. Works together with the PeerCoordinator to
+ * <p>TimerTask that checks for good/bad up/downloader. Works together with the PeerCoordinator to
  * select which Peers get (un)choked.
  */
 class PeerCheckerTask implements Runnable {
-    /** Transfer rate implied by one check per period, in bytes per second. */
+    /** <p>Transfer rate implied by one check per period, in bytes per second. */
     private static final long KILOPERSECOND = 1024 * (PeerCoordinator.CHECK_PERIOD / 1000);
 
     /**
-     * How often, in checker passes, to send a peer our PEX list. One pass is
+     * <p>How often, in checker passes, to send a peer our PEX list. One pass is
      * {@link PeerCoordinator#CHECK_PERIOD}, so 17 passes is a little over a minute.
      * Sent to a completed peer too: a seed is the peer that most needs to hear about
      * the downloaders we know, and withholding PEX from seeds is one reason a seeding
@@ -31,7 +31,7 @@ class PeerCheckerTask implements Runnable {
     static final int PEX_PERIOD = 17;
 
     /**
-     * How often, in checker passes, to announce a connected peer to the local DHT so other
+     * <p>How often, in checker passes, to announce a connected peer to the local DHT so other
      * nodes can find it. One pass is {@link PeerCoordinator#CHECK_PERIOD}, so 120 passes is
      * ten minutes. The announce is per peer, so a short period multiplies into tens of
      * thousands of datagrams per window for no extra discoverability: a DHT peer entry only
@@ -40,30 +40,30 @@ class PeerCheckerTask implements Runnable {
     static final int DHT_ANNOUNCE_PERIOD = 120;
 
     /**
-     * How often, in checker passes, to offer a peer a comment request. One pass is
+     * <p>How often, in checker passes, to offer a peer a comment request. One pass is
      * {@link PeerCoordinator#CHECK_PERIOD}, so 47 passes is a little under four minutes.
      * This only rotates which peer is offered; {@code PeerCoordinator.sendCommentReq()}
      * enforces the real interval between requests.
      */
     static final int COMMENT_PERIOD = 47;
 
-    /** The coordinator whose peers are checked. */
+    /** <p>The coordinator whose peers are checked. */
     private final PeerCoordinator coordinator;
-    /** The torrent the peers belong to. */
+    /** <p>The torrent the peers belong to. */
     private final I2PSnarkUtil _util;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Chooses which peers to check. */
+    /** <p>Chooses which peers to check. */
     private final Random random;
-    /** How many times the task has run. */
+    /** <p>How many times the task has run. */
     private int _runCount;
     /**
-     * The last check-pass line this task printed, so a pass that has nothing new to
+     * <p>The last check-pass line this task printed, so a pass that has nothing new to
      * say stays quiet. Null until the first pass reports.
      */
     private String _lastPassLine;
     /**
-     * Random phase for the work that runs every Nth pass - closing files, announcing to
+     * <p>Random phase for the work that runs every Nth pass - closing files, announcing to
      * the local DHT - so two torrents started at the same time do not do it in lockstep.
      * Combined with the jittered checker cadence, this spreads the periodic work of a
      * set of torrents over time instead of bunching it.
@@ -73,7 +73,7 @@ class PeerCheckerTask implements Runnable {
     private final int _phase;
 
     /**
-     * Whether this pass sends the peer our PEX list. Deliberately independent of whether
+     * <p>Whether this pass sends the peer our PEX list. Deliberately independent of whether
      * the peer already has every piece: a seed is the peer that most needs to hear about
      * the downloaders we know.
      *
@@ -87,7 +87,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * Whether this pass announces a connected peer to the local DHT.
+     * <p>Whether this pass announces a connected peer to the local DHT.
      *
      * @param count the checker pass counter for this torrent, phase included
      * @param period how many passes two announces are spaced by
@@ -99,7 +99,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * Whether this torrent does the swarm-side work at all: sending PEX, asking for
+     * <p>Whether this torrent does the swarm-side work at all: sending PEX, asking for
      * comments, and announcing itself and its peers to the local DHT. A metadata lookup
      * holds no data for the torrent, is deleted minutes after it resolves, and is not a
      * member of the swarm it is asking about, so each of those messages is traffic it
@@ -116,7 +116,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * How many checker periods this pass's byte counts cover. A metadata lookup's checker
+     * <p>How many checker periods this pass's byte counts cover. A metadata lookup's checker
      * runs at a multiple of the download cadence, while the rate ring divides every sample
      * by a single period, so an unscaled lookup sample would read that many times too high.
      *
@@ -129,7 +129,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * Whether the checker has to choke someone to make an upload slot available. It does
+     * <p>Whether the checker has to choke someone to make an upload slot available. It does
      * when the torrent is at its uploader ceiling and peers are waiting for a slot, or is
      * over that ceiling - which happens while the global upload limit is exceeded, where
      * the ceiling sits one below the current count on purpose. The ceiling comes from
@@ -150,7 +150,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * Creates a new checker task for the given coordinator.
+     * <p>Creates a new checker task for the given coordinator.
      *
      * @param util the snark utility
      * @param coordinator the coordinator to check
@@ -477,7 +477,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * The one line a check pass reports: how many peers it covered, how many are
+     * <p>The one line a check pass reports: how many peers it covered, how many are
      * uploading and of how many slots, how many of those want more from us, and the two
      * states that only matter when they are abnormal. Pure, and package-visible so the
      * test can pin that two passes with the same numbers produce the same line - that
@@ -502,7 +502,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * The four choke and interest bits of one check pass, packed so the next pass can tell
+     * <p>The four choke and interest bits of one check pass, packed so the next pass can tell
      * whether it has anything new to say about this peer. The checker's per-peer matrix used to
      * print on every pass whatever had changed - ten thousand lines in a two and a half hour
      * window - while what a reader wants is the moment the treatment of a peer changes.
@@ -521,7 +521,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * Our half of the choke pair, in words. The two flags are logged as prose because
+     * <p>Our half of the choke pair, in words. The two flags are logged as prose because
      * {@code We want: false} says nothing to a reader who has not the field names in
      * front of them, and the console renders a bare true or false as a glyph.
      *
@@ -537,7 +537,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * The peer's half of the choke pair, in words, for the same reason as
+     * <p>The peer's half of the choke pair, in words, for the same reason as
      * {@link #ourState(boolean, boolean)}.
      *
      * @param interested true if the peer wants pieces from us
@@ -552,7 +552,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * Whether the choke cascade must leave this peer alone because it is a source for the
+     * <p>Whether the choke cascade must leave this peer alone because it is a source for the
      * last pieces. In the end game the peers holding the fewest pieces left are the only
      * sources there are, and a choked peer has no reason to keep sending them, so the
      * cost of choking one is a stalled download while the benefit is a single upload slot
@@ -572,7 +572,7 @@ class PeerCheckerTask implements Runnable {
     }
 
     /**
-     * Whether a peer we are downloading from has failed to deliver often enough to be
+     * <p>Whether a peer we are downloading from has failed to deliver often enough to be
      * worth choking. One empty check period is not a verdict: a peer serving several
      * torrents at once, or filling one block of a piece shared with other peers, can go
      * several passes without sending us anything, and choking it then is how a nearly

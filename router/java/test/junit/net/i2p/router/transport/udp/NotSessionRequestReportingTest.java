@@ -12,7 +12,7 @@ import net.i2p.stat.StatManager;
 import net.i2p.util.Addresses;
 
 /**
- * What the router says about an inbound packet that did not decrypt as a
+ * <p>What the router says about an inbound packet that did not decrypt as a
  * session request, and the counter that carries its rate.
  *
  * <p>The record printed the header type and version as bare integers with no
@@ -33,20 +33,20 @@ import net.i2p.util.Addresses;
 public class NotSessionRequestReportingTest {
 
     /**
-     * Runs the cases. The line helper is static and takes the header fields
+     * <p>Runs the cases. The line helper is static and takes the header fields
      * directly, so no transport, session or packet is needed.
      */
     public NotSessionRequestReportingTest() {
     }
 
-    /** A host seen in the ring logs, with the port it sent from. */
+    /** <p>A host seen in the ring logs, with the port it sent from. */
     private static final String PEER = "88.149.104.43";
 
-    /** The port that host sent from. */
+    /** <p>The port that host sent from. */
     private static final int PORT = 9559;
 
     /**
-     * The host as the packet handler holds it.
+     * <p>The host as the packet handler holds it.
      *
      * @return a direct (address and port) host id
      */
@@ -55,7 +55,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * A line for a packet whose header decrypted to a token request.
+     * <p>A line for a packet whose header decrypted to a token request.
      *
      * @return the line the handler would log
      */
@@ -64,7 +64,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * A header type this router defines is named in words, and the number stays
+     * <p>A header type this router defines is named in words, and the number stays
      * beside it for grepping.
      */
     @Test
@@ -74,7 +74,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * Every type this router defines has words, including the three SSU2-only
+     * <p>Every type this router defines has words, including the three SSU2-only
      * ones the SSU 1 payload names do not cover.
      */
     @Test
@@ -94,7 +94,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * A type from a garbage trial decryption is not guessed at: the line says it
+     * <p>A type from a garbage trial decryption is not guessed at: the line says it
      * is not a defined type and still carries the value.
      */
     @Test
@@ -105,7 +105,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * The values outside the defined range have no words, so a caller cannot
+     * <p>The values outside the defined range have no words, so a caller cannot
      * print a name that the byte does not carry.
      */
     @Test
@@ -116,7 +116,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * The sender is named as an address and port, with no brackets of our own:
+     * <p>The sender is named as an address and port, with no brackets of our own:
      * brackets are reserved for the hashes the log viewer links, and the old
      * line wrapped this value in them.
      */
@@ -129,7 +129,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * An IPv6 sender is rendered by the house formatter, brackets and all, and
+     * <p>An IPv6 sender is rendered by the house formatter, brackets and all, and
      * the handler adds nothing around it.
      */
     @Test
@@ -140,7 +140,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * The packet length is a measurement, so it carries its unit.
+     * <p>The packet length is a measurement, so it carries its unit.
      */
     @Test
     public void theSizeCarriesItsUnit() {
@@ -149,7 +149,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * The network id is printed only when it is not ours - the one case where it
+     * <p>The network id is printed only when it is not ours - the one case where it
      * is the reason the packet was refused. A matching id is a value the reader
      * cannot learn anything from.
      */
@@ -162,7 +162,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * A sender with no address is named as such rather than printed as the word
+     * <p>A sender with no address is named as such rather than printed as the word
      * null.
      */
     @Test
@@ -173,7 +173,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * One arrow, pointing at what the router does next, and no arrow left
+     * <p>One arrow, pointing at what the router does next, and no arrow left
      * dangling at the end of a line.
      */
     @Test
@@ -188,7 +188,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * Every emitted line fits the log budget, for an IPv4 and an IPv6 sender.
+     * <p>Every emitted line fits the log budget, for an IPv4 and an IPv6 sender.
      */
     @Test
     public void everyEmittedLineFitsTheBudget() {
@@ -206,7 +206,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * The counter the write site names is registered, or the write is dropped
+     * <p>The counter the write site names is registered, or the write is dropped
      * silently and the stats page loses the row.
      */
     @Test
@@ -218,7 +218,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * A write to the registered counter is counted, so the rate survives the
+     * <p>A write to the registered counter is counted, so the rate survives the
      * record moving to debug.
      */
     @Test
@@ -230,7 +230,7 @@ public class NotSessionRequestReportingTest {
     }
 
     /**
-     * The counter carries a description that says what is being counted - the
+     * <p>The counter carries a description that says what is being counted - the
      * stats page shows the description, and a reader has no source open.
      */
     @Test

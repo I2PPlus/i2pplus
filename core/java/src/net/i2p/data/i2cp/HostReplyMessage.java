@@ -16,85 +16,85 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /**
- * Response to HostLookupMessage. Replaces DestReplyMessage.
+ * <p>Response to HostLookupMessage. Replaces DestReplyMessage.
  *
  * @since 0.9.11
  */
 public class HostReplyMessage extends I2CPMessageImpl {
     /**
-     * The I2CP message type number for this message.
+     * <p>The I2CP message type number for this message.
      */
     public static final int MESSAGE_TYPE = 39;
 
-    /** The destination being replied with. */
+    /** <p>The destination being replied with. */
     private Destination _dest;
-    /** The request this answers, as a number. */
+    /** <p>The request this answers, as a number. */
     private long _reqID;
-    /** Result of the lookup. */
+    /** <p>Result of the lookup. */
     private int _code;
-    /** The session the reply belongs to. */
+    /** <p>The session the reply belongs to. */
     private SessionId _sessionId;
-    /** Options for opening the session. */
+    /** <p>Options for opening the session. */
     private Properties _options;
 
     /**
-     * The reply succeeded and the destination was accepted.
+     * <p>The reply succeeded and the destination was accepted.
      */
     public static final int RESULT_SUCCESS = 0;
 
-    /** Generic fail, other codes TBD. */
+    /** <p>Generic fail, other codes TBD. */
     public static final int RESULT_FAILURE = 1;
 
     /**
-     * Request secret required result code.
+     * <p>Request secret required result code.
      *
      * @since 0.9.41
      */
     public static final int RESULT_SECRET_REQUIRED = 2;
 
     /**
-     * Request key required result code.
+     * <p>Request key required result code.
      *
      * @since 0.9.41
      */
     public static final int RESULT_KEY_REQUIRED = 3;
 
     /**
-     * Request secret and key required result code.
+     * <p>Request secret and key required result code.
      *
      * @since 0.9.41
      */
     public static final int RESULT_SECRET_AND_KEY_REQUIRED = 4;
 
     /**
-     * Decryption failure result code.
+     * <p>Decryption failure result code.
      *
      * @since 0.9.41
      */
     public static final int RESULT_DECRYPTION_FAILURE = 5;
     /**
-     * LeaseSet lookup failure result code.
+     * <p>LeaseSet lookup failure result code.
      *
      * @since 0.9.69 proposal 167
      */
     public static final int RESULT_LEASESET_LOOKUP_FAILURE = 6;
     /**
-     * Unsupported lookup type result code.
+     * <p>Unsupported lookup type result code.
      *
      * @since 0.9.69 proposal 167
      */
     public static final int RESULT_LOOKUP_TYPE_UNSUPPORTED = 7;
 
-    /** Largest request id that fits on the wire. */
+    /** <p>Largest request id that fits on the wire. */
     private static final long MAX_INT = (1L << 32) - 1;
 
     /**
-     * Create an empty reply to be filled in by the reader.
+     * <p>Create an empty reply to be filled in by the reader.
      */
     public HostReplyMessage() {}
 
     /**
-     * A message with RESULT_SUCCESS and a non-null Destination.
+     * <p>A message with RESULT_SUCCESS and a non-null Destination.
      *
      * @param id the session id
      * @param d non-null
@@ -116,7 +116,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * A message with a failure code and no Destination.
+     * <p>A message with a failure code and no Destination.
      *
      * @param id the session id
      * @param failureCode 1-255
@@ -138,7 +138,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session the reply belongs to.
+     * <p>Session the reply belongs to.
      * @return the session id, null until set or read
      */
     public SessionId getSessionId() {
@@ -146,7 +146,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -156,7 +156,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * The ID of the request this message answers.
+     * <p>The ID of the request this message answers.
      *
      * @return 0 to 2**32 - 1
      */
@@ -165,7 +165,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Why the host accepted or rejected the request.
+     * <p>Why the host accepted or rejected the request.
      *
      * @return 0 on success, 1-255 on failure
      */
@@ -174,7 +174,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * The destination the host accepted, which the client now owns.
+     * <p>The destination the host accepted, which the client now owns.
      *
      * @return non-null only if result code is zero
      */
@@ -183,7 +183,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session config overrides carried by the reply.
+     * <p>Session config overrides carried by the reply.
      * @return non-null only if result code is zero and options are present
      * @since 0.9.69 see proposal 167
      */
@@ -192,7 +192,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -219,7 +219,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -247,7 +247,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Returns this message's I2CP type ID.
+     * <p>Returns this message's I2CP type ID.
      * @return the I2CP message type ID, {@link #MESSAGE_TYPE}
      */
     @Override
@@ -255,7 +255,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
         return MESSAGE_TYPE;
     }
     /**
-     * The words for a result code, so a reply can be read without the protocol
+     * <p>The words for a result code, so a reply can be read without the protocol
      * document open. The number stays beside them for grepping.
      *
      * @param code one of the RESULT_* constants
@@ -277,7 +277,7 @@ public class HostReplyMessage extends I2CPMessageImpl {
     }
 
     /**
-     * A string representation of this message, as a log entry: the class on the
+     * <p>A string representation of this message, as a log entry: the class on the
      * first line, then one {@code " * "} bullet with the result and the
      * identifiers. The bare session id the old form opened its bullet with read
      * as an unlabelled number, and the result was a bare code. No arrow - the

@@ -35,7 +35,7 @@ import javax.lang.model.SourceVersion;
 import jdk.javadoc.internal.doclets.formats.html.HtmlDoclet;
 
 /**
- * This doclet generates HTML-formatted documentation for the specified modules,
+ * <p>This doclet generates HTML-formatted documentation for the specified modules,
  * packages and types. It is the doclet that is used by the
  * <a href="{@docRoot}/../specs/man/javadoc.html"><em>javadoc</em></a> tool
  * and the {@linkplain javax.tools.ToolProvider#getSystemDocumentationTool
@@ -76,7 +76,7 @@ public class StandardDoclet implements Doclet {
     private final HtmlDoclet htmlDoclet;
 
     /**
-     * Creates an instance of the standard doclet, used to generate HTML-formatted
+     * <p>Creates an instance of the standard doclet, used to generate HTML-formatted
      * documentation.
      */
     @SuppressWarnings("this-escape")
@@ -110,7 +110,7 @@ public class StandardDoclet implements Doclet {
     }
 
     /**
-     * {@return the locale for this doclet}
+     * <p>{@return the locale for this doclet}
      *
      * @see #init(Locale, Reporter)
      *
@@ -121,7 +121,7 @@ public class StandardDoclet implements Doclet {
     }
 
     /**
-     * {@return the reporter for this doclet}
+     * <p>{@return the reporter for this doclet}
      *
      * @see #init(Locale, Reporter)
      *

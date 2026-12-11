@@ -6,19 +6,19 @@
 package org.cybergarage.util;
 
 /**
- * Utility class for string manipulation and conversion operations. This class provides static
+ * <p>Utility class for string manipulation and conversion operations. This class provides static
  * methods for string validation, type conversion, character searching, and custom trimming
  * operations.
  */
 public final class StringUtil {
     /**
-     * Every validator, converter and trimmer below is static, so an instance carries
+     * <p>Every validator, converter and trimmer below is static, so an instance carries
      * nothing.
      */
     public StringUtil() {}
 
     /**
-     * Checks if a string contains valid data (not null and not empty).
+     * <p>Checks if a string contains valid data (not null and not empty).
      *
      * @param value the string to check
      * @return true if the string is not null and has length &gt; 0, false otherwise
@@ -30,7 +30,7 @@ public final class StringUtil {
     }
 
     /**
-     * Converts a string to an integer value.
+     * <p>Converts a string to an integer value.
      *
      * @param value the string to convert
      * @return the integer value, or 0 if conversion fails
@@ -45,7 +45,7 @@ public final class StringUtil {
     }
 
     /**
-     * Converts a string to a long value.
+     * <p>Converts a string to a long value.
      *
      * @param value the string to convert
      * @return the long value, or 0 if conversion fails
@@ -60,7 +60,7 @@ public final class StringUtil {
     }
 
     /**
-     * Generic character finding method with customizable search parameters.
+     * <p>Generic character finding method with customizable search parameters.
      *
      * @param str the string to search in
      * @param chars the characters to search for
@@ -98,7 +98,7 @@ public final class StringUtil {
     }
 
     /**
-     * Finds the first occurrence of any character from the specified set.
+     * <p>Finds the first occurrence of any character from the specified set.
      *
      * @param str string to search in
      * @param chars characters to search for
@@ -109,7 +109,7 @@ public final class StringUtil {
     }
 
     /**
-     * Finds the first character that is NOT in the specified character set.
+     * <p>Finds the first character that is NOT in the specified character set.
      *
      * @param str string to search in
      * @param chars characters to exclude from search
@@ -120,7 +120,7 @@ public final class StringUtil {
     }
 
     /**
-     * Finds the last occurrence of any character from the specified set.
+     * <p>Finds the last occurrence of any character from the specified set.
      *
      * @param str string to search in
      * @param chars characters to search for
@@ -131,7 +131,7 @@ public final class StringUtil {
     }
 
     /**
-     * Finds the last character that is NOT in the specified character set.
+     * <p>Finds the last character that is NOT in the specified character set.
      *
      * @param str string to search in
      * @param chars characters to exclude from search
@@ -142,7 +142,7 @@ public final class StringUtil {
     }
 
     /**
-     * Trims specified characters from both ends of a string.
+     * <p>Trims specified characters from both ends of a string.
      *
      * @param trimStr string to trim
      * @param trimChars characters to remove from both ends

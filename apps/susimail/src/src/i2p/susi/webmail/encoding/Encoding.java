@@ -18,29 +18,29 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * Interface to encode/decode content transfer encodings like quoted-printable, base64 etc.
+ * <p>Interface to encode/decode content transfer encodings like quoted-printable, base64 etc.
  *
  * @since 0.9.33 changed from interface to abstract class
  */
 public abstract class Encoding {
   /**
-   * Logger for the encoding subclass.
+   * <p>Logger for the encoding subclass.
    */
   protected final Log _log;
 
   /**
-   * Creates an Encoding with a logger.
+   * <p>Creates an Encoding with a logger.
    */
   protected Encoding() {_log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());}
 
   /**
-   * Returns the name of this encoding.
+   * <p>Returns the name of this encoding.
    * @return the encoding name
    */
   public abstract String getName();
 
    /**
-    * Encode a byte array to a ASCII or ISO-8859-1 String.
+    * <p>Encode a byte array to a ASCII or ISO-8859-1 String.
     * Output must be SMTP-safe: Line length of 998 or less,
     * using SMTP-safe characters,
     * followed by \r\n, and must not start with a '.'
@@ -54,7 +54,7 @@ public abstract class Encoding {
    public abstract String encode( byte[] in ) throws EncodingException;
 
    /**
-    * Encode a (UTF-8) String to a ASCII or ISO-8859-1 String.
+    * <p>Encode a (UTF-8) String to a ASCII or ISO-8859-1 String.
     * Output must be SMTP-safe: Line length of 998 or less,
     * using SMTP-safe characters,
     * followed by \r\n, and must not start with a '.'
@@ -74,7 +74,7 @@ public abstract class Encoding {
    public String encode(String str) throws EncodingException {return encode(DataHelper.getUTF8(str));}
 
    /**
-    * Encode an input stream of bytes to a ASCII or ISO-8859-1 String.
+    * <p>Encode an input stream of bytes to a ASCII or ISO-8859-1 String.
     * Output must be SMTP-safe: Line length of 998 or less,
     * using SMTP-safe characters,
     * followed by \r\n, and must not start with a '.'
@@ -98,7 +98,7 @@ public abstract class Encoding {
    }
 
    /**
-    * Decode a byte array using default offset and length.
+    * <p>Decode a byte array using default offset and length.
     * This implementation just calls decode(in, 0, in.length).
     * Most classes will not need to override.
     *
@@ -111,7 +111,7 @@ public abstract class Encoding {
    public Buffer decode(byte[] in) throws DecodingException {return decode(in, 0, in.length);}
 
    /**
-    * Decode a portion of a byte array.
+    * <p>Decode a portion of a byte array.
     *
     * @param in the byte array to decode
     * @param offset the starting position in the array
@@ -127,7 +127,7 @@ public abstract class Encoding {
    }
 
    /**
-    * Decode a string.
+    * <p>Decode a string.
     * This implementation just converts the string to a byte array
     * and then calls decode(byte[]).
     * Most classes will not need to override.
@@ -143,7 +143,7 @@ public abstract class Encoding {
   }
 
    /**
-    * Decode a buffer into another buffer.
+    * <p>Decode a buffer into another buffer.
     * This implementation just calls decode(in.content, in.offset, in.length).
     * Most classes will not need to override.
     *
@@ -160,7 +160,7 @@ public abstract class Encoding {
   }
 
    /**
-    * Decode a buffer into another buffer using the input stream.
+    * <p>Decode a buffer into another buffer using the input stream.
     *
     * @param in the buffer containing data to decode
     * @param out the buffer to write decoded data to
@@ -172,7 +172,7 @@ public abstract class Encoding {
    public void decode(Buffer in, Buffer out) throws IOException {decode(in.getInputStream(), out);}
 
    /**
-    * Decode an input stream into a buffer.
+    * <p>Decode an input stream into a buffer.
     *
     * @param in the input stream to read data from
     * @param out the buffer to write decoded data to

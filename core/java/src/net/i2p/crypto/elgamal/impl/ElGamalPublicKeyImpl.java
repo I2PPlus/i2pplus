@@ -18,7 +18,7 @@ import javax.crypto.spec.DHParameterSpec;
 import javax.crypto.spec.DHPublicKeySpec;
 
 /**
- * Implementation of ElGamal public keys.
+ * <p>Implementation of ElGamal public keys.
  * <p>
  * This class provides a concrete implementation of the ElGamalPublicKey interface,
  * representing the public component of an ElGamal key pair. It stores the public
@@ -26,16 +26,16 @@ import javax.crypto.spec.DHPublicKeySpec;
  * supports X.509 encoding for standardized key storage and transmission.
  */
 public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 8712728417091216948L;
 
-    /** The public value y = g^x mod p. */
+    /** <p>The public value y = g^x mod p. */
     private BigInteger y;
-    /** El spec. */
+    /** <p>El spec. */
     private ElGamalParameterSpec elSpec;
 
     /**
-     * Adopts the y value and parameters of an ElGamal key spec.
+     * <p>Adopts the y value and parameters of an ElGamal key spec.
      *
      * @param spec the ElGamal public key spec
      */
@@ -45,7 +45,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Adopts the y value and parameters of a DH key spec.
+     * <p>Adopts the y value and parameters of a DH key spec.
      *
      * @param spec the DH public key spec
      */
@@ -55,7 +55,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Copies an existing ElGamal public key.
+     * <p>Copies an existing ElGamal public key.
      *
      * @param key the ElGamal public key to copy
      */
@@ -65,7 +65,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Copies an existing DH public key into ElGamal form.
+     * <p>Copies an existing DH public key into ElGamal form.
      *
      * @param key the DH public key to copy
      */
@@ -75,7 +75,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Builds a key from a bare public value and its parameters.
+     * <p>Builds a key from a bare public value and its parameters.
      *
      * @param y the public value y = g^x mod p
      * @param elSpec the ElGamal parameters
@@ -86,7 +86,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Rejects X.509 encoding, which is not implemented here.
+     * <p>Rejects X.509 encoding, which is not implemented here.
      *
      * @param spec the X.509 key spec
      * @throws InvalidKeySpecException always, not yet implemented
@@ -96,7 +96,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Names the ElGamal algorithm this key belongs to.
+     * <p>Names the ElGamal algorithm this key belongs to.
      * @return the JCA algorithm name for this key, always "ElGamal"
      */
     @Override
@@ -105,7 +105,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Names the X.509 encoding this key serialises to.
+     * <p>Names the X.509 encoding this key serialises to.
      * @return the JCA key format name for this key, always "X.509"
      */
     @Override
@@ -114,7 +114,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Serialises p, g and y into the X.509 SubjectPublicKeyInfo form.
+     * <p>Serialises p, g and y into the X.509 SubjectPublicKeyInfo form.
      * @return the X.509 SubjectPublicKeyInfo encoding, a DER sequence holding
      *         p, g and y
      */
@@ -175,7 +175,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Calculate the TLV space for a value of the given length.
+     * <p>Calculate the TLV space for a value of the given length.
      *
      * @param val the length of the value, 65535 max
      * @return the length of the TLV
@@ -189,7 +189,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Fetches the ElGamal group parameters.
+     * <p>Fetches the ElGamal group parameters.
      * @return the ElGamal group parameters this key was built with, never null
      */
     @Override
@@ -198,7 +198,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Wraps the same group parameters in a fresh DH spec.
+     * <p>Wraps the same group parameters in a fresh DH spec.
      * @return a newly built DH spec carrying the same prime p and generator g
      */
     @Override
@@ -207,7 +207,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * The public value y = g^x mod p.
+     * <p>The public value y = g^x mod p.
      * @return the public value y = g^x mod p, never null
      */
     @Override
@@ -216,7 +216,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Compare this key with another object.
+     * <p>Compare this key with another object.
      * @return true if the y values and DH parameters are equal
      */
     @Override
@@ -228,7 +228,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Hash code of this key.
+     * <p>Hash code of this key.
      * @return the y value and DH parameters hashed together
      */
     @Override
@@ -237,7 +237,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Read object.
+     * <p>Read object.
      * @param in the stream to deserialize the y value and the ElGamal parameters from
      * @throws IOException if the stream cannot be read
      * @throws ClassNotFoundException if the serialized class is not available to this router
@@ -248,7 +248,7 @@ public class ElGamalPublicKeyImpl implements ElGamalPublicKey, DHPublicKey {
     }
 
     /**
-     * Write object.
+     * <p>Write object.
      * @param out the stream to serialize the y value and the ElGamal parameters to
      * @throws IOException if the stream cannot be written
      */

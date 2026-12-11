@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
- * Like {@link I2PThread} but with per-thread OOM listeners,
+ * <p>Like {@link I2PThread} but with per-thread OOM listeners,
  * rather than a static router-wide listener list,
  * so that an OOM in an app won't call the router listener
  * to shutdown the whole router.
@@ -23,16 +23,16 @@ import java.util.concurrent.CopyOnWriteArraySet;
  */
 public class I2PAppThread extends I2PThread {
 
-    /** OOM listeners registered on this thread */
+    /** <p>OOM listeners registered on this thread */
     private final Set<OOMEventListener> _threadListeners = new CopyOnWriteArraySet<>();
 
-    /** Creates a new I2PAppThread with no target or name. */
+    /** <p>Creates a new I2PAppThread with no target or name. */
     public I2PAppThread() {
         super();
     }
 
     /**
-     * Creates a new I2PAppThread with the given name.
+     * <p>Creates a new I2PAppThread with the given name.
      *
      * @param name the thread name
      */
@@ -41,7 +41,7 @@ public class I2PAppThread extends I2PThread {
     }
 
     /**
-     * Creates a new I2PAppThread with the given target runnable.
+     * <p>Creates a new I2PAppThread with the given target runnable.
      *
      * @param r the target runnable
      */
@@ -50,7 +50,7 @@ public class I2PAppThread extends I2PThread {
     }
 
     /**
-     * Creates a new I2PAppThread with the given target and name.
+     * <p>Creates a new I2PAppThread with the given target and name.
      *
      * @param r the target runnable
      * @param name the thread name
@@ -60,7 +60,7 @@ public class I2PAppThread extends I2PThread {
     }
 
     /**
-     * Creates a new I2PAppThread with the given target, name, and daemon status.
+     * <p>Creates a new I2PAppThread with the given target, name, and daemon status.
      *
      * @param r the target runnable
      * @param name the thread name
@@ -71,7 +71,7 @@ public class I2PAppThread extends I2PThread {
     }
 
     /**
-     * Creates a new I2PAppThread in the given thread group.
+     * <p>Creates a new I2PAppThread in the given thread group.
      *
      * @param group the thread group
      * @param r the target runnable
@@ -88,7 +88,7 @@ public class I2PAppThread extends I2PThread {
     }
 
     /**
-     * Register a new component that wants notification of OOM events.
+     * <p>Register a new component that wants notification of OOM events.
      *
      * @param lsnr the listener to register
      */
@@ -97,7 +97,7 @@ public class I2PAppThread extends I2PThread {
     }
 
     /**
-     * Unregister a component that wants notification of OOM events.
+     * <p>Unregister a component that wants notification of OOM events.
      *
      * @param lsnr the listener to unregister
      */

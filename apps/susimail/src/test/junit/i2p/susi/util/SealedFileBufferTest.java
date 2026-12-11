@@ -25,7 +25,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * What a sealed cache file is, and what it refuses to open.
+ * <p>What a sealed cache file is, and what it refuses to open.
  *
  * <p>The defect: every message the webmail reads from the server was written to the
  * router's config directory gzip-compressed and nothing else, so anyone who could read
@@ -38,15 +38,15 @@ import org.junit.rules.TemporaryFolder;
  */
 public class SealedFileBufferTest {
 
-    /** Text that must survive the round trip and must not appear on disk. */
+    /** <p>Text that must survive the round trip and must not appear on disk. */
     private static final String MARKER = "SUBJECT-MARKER the operator's mail BODY-MARKER";
-    /** Key derived once for the class, PBKDF2 being what it costs. */
+    /** <p>Key derived once for the class, PBKDF2 being what it costs. */
     private static final SecretKey KEY = new SecretKeySpec(new byte[32], "AES");
-    /** A second key, to stand for another account or another password. */
+    /** <p>A second key, to stand for another account or another password. */
     private static final SecretKey OTHER = otherKey();
 
     /**
-     * Rounds for the derivations this class runs more than once. The production
+     * <p>Rounds for the derivations this class runs more than once. The production
      * cost is about a second per call by design, and a test that only needs the
      * derivation to happen three times should not spend three seconds on it;
      * {@code theProductionCostDerivesAUsableKey} is the one case that pays the
@@ -54,12 +54,12 @@ public class SealedFileBufferTest {
      */
     private static final int TEST_ROUNDS = 1000;
 
-    /** Scratch directories for the files under test. */
+    /** <p>Scratch directories for the files under test. */
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
 
     /**
-     * A fixture group for the sealed cache file format; it holds no state.
+     * <p>A fixture group for the sealed cache file format; it holds no state.
      *
      * @since 0.9.72+
      */
@@ -108,7 +108,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * A message written sealed reads back exactly as it was written.
+     * <p>A message written sealed reads back exactly as it was written.
      * @throws IOException if the fixture file cannot be written or read
      */
     @Test
@@ -119,7 +119,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * The defect: the bytes on disk hold neither the subject nor the body.
+     * <p>The defect: the bytes on disk hold neither the subject nor the body.
      * @throws IOException if the fixture file cannot be written or read
      */
     @Test
@@ -135,7 +135,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * A reader with no key and a working gunzip gets nothing: the file is not a gzip
+     * <p>A reader with no key and a working gunzip gets nothing: the file is not a gzip
      * file any more, which is what the older format was.
      * @throws IOException if the fixture file cannot be written or read
      */
@@ -155,7 +155,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * A file written by the older gzip-only buffer is recognised as not sealed, so it
+     * <p>A file written by the older gzip-only buffer is recognised as not sealed, so it
      * can still be read the way it was written, and a sealed file is recognised as one.
      * @throws IOException if the fixture file cannot be written or read
      */
@@ -176,7 +176,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * The key is not interchangeable: a file sealed by one account cannot be opened by
+     * <p>The key is not interchangeable: a file sealed by one account cannot be opened by
      * another, and the failure is an IOException, not a garbled message.
      * @throws IOException if the fixture file cannot be written or read
      */
@@ -193,7 +193,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * The blob is bound to its file name, so renaming a sealed message - into another
+     * <p>The blob is bound to its file name, so renaming a sealed message - into another
      * account's cache, or onto another uidl - is a failure, not a different message.
      * @throws IOException if the fixture file cannot be written or read
      */
@@ -212,7 +212,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * A blob written under a temporary name but bound to the name it will end up with,
+     * <p>A blob written under a temporary name but bound to the name it will end up with,
      * which is how a legacy cache file is re-sealed, opens after the rename.
      * @throws IOException if the fixture file cannot be written or read
      */
@@ -230,7 +230,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * A byte changed on disk is caught by the tag rather than served as a different
+     * <p>A byte changed on disk is caught by the tag rather than served as a different
      * message.
      * @throws IOException if the fixture file cannot be written or read
      */
@@ -251,7 +251,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * The salt is the length the derivation expects, and two calls differ.
+     * <p>The salt is the length the derivation expects, and two calls differ.
      */
     @Test
     public void testANewSaltIsRandomAndTheRightLength() {
@@ -262,7 +262,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * The same password and salt give the same key, so a mailbox opens the next day;
+     * <p>The same password and salt give the same key, so a mailbox opens the next day;
      * a different salt gives a different one, so the same password in another account
      * is not the same secret.
      * @throws IOException if the fixture file cannot be written or read
@@ -280,7 +280,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * The production cost is still reachable and still yields a key of the length
+     * <p>The production cost is still reachable and still yields a key of the length
      * the file format seals with. One derivation, because this test is about the
      * cost being usable, not about what the derivation does - the three-derivation
      * version above runs at {@code TEST_ROUNDS} for that.
@@ -297,7 +297,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * A rounds count below one is refused rather than handed to PBKDF2, which
+     * <p>A rounds count below one is refused rather than handed to PBKDF2, which
      * accepts zero and returns a key derived from nothing.
      *
      * @throws IOException never - the argument is refused before any derivation
@@ -313,7 +313,7 @@ public class SealedFileBufferTest {
     }
 
     /**
-     * An empty password cannot key a cache, and says so rather than deriving a key
+     * <p>An empty password cannot key a cache, and says so rather than deriving a key
      * from nothing.
      * @throws IOException if the fixture file cannot be written or read
      */

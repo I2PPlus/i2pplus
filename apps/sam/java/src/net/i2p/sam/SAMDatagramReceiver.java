@@ -1,6 +1,6 @@
 package net.i2p.sam;
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -13,12 +13,12 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * Interface for sending datagram data to a SAM client.
+ * <p>Interface for sending datagram data to a SAM client.
  */
 interface SAMDatagramReceiver {
 
     /**
-     * Send a byte array to a SAM client.
+     * <p>Send a byte array to a SAM client.
      *
      * @param sender the destination the datagram arrived from
      * @param data Byte array to be received
@@ -30,7 +30,7 @@ interface SAMDatagramReceiver {
     public void receiveDatagramBytes(Destination sender, byte[] data, int proto, int fromPort, int toPort) throws IOException;
 
     /**
-     * Send a byte array to a SAM client, for Datagram 3 only, where the sender
+     * <p>Send a byte array to a SAM client, for Datagram 3 only, where the sender
      * destination is not available, only its hash.
      *
      * @param sender hash of the destination the datagram arrived from
@@ -44,7 +44,7 @@ interface SAMDatagramReceiver {
     public void receiveDatagramBytes(Hash sender, byte[] data, int proto, int fromPort, int toPort) throws IOException;
 
     /**
-     * Stop receiving data.
+     * <p>Stop receiving data.
      *
      */
     public void stopDatagramReceiving();

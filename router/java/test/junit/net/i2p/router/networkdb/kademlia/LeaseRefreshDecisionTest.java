@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * A floodfill's main netDb does not search for the lease sets it is about to
+ * <p>A floodfill's main netDb does not search for the lease sets it is about to
  * lose: those searches mark the other floodfills as recently queried for a
  * minute, and the next store then has nobody to flood to. A client
  * sub-database keeps refreshing, since it holds somebody else's entry and needs
@@ -16,23 +16,23 @@ import org.junit.Test;
  */
 public class LeaseRefreshDecisionTest {
 
-    /** Holds no state; each case calls the decision directly. */
+    /** <p>Holds no state; each case calls the decision directly. */
     public LeaseRefreshDecisionTest() {}
 
-    /** A floodfill's main netDb leaves its own expiring entries alone. */
+    /** <p>A floodfill's main netDb leaves its own expiring entries alone. */
     @Test
     public void floodfillMainDbDoesNotRefresh() {
         assertFalse(ExpireLeasesJob.refreshesExpiringLeaseSets(false, true));
     }
 
-    /** A client sub-database refreshes even on a floodfill. */
+    /** <p>A client sub-database refreshes even on a floodfill. */
     @Test
     public void clientDbAlwaysRefreshes() {
         assertTrue(ExpireLeasesJob.refreshesExpiringLeaseSets(true, true));
         assertTrue(ExpireLeasesJob.refreshesExpiringLeaseSets(true, false));
     }
 
-    /** A router that is not a floodfill keeps refreshing its entries. */
+    /** <p>A router that is not a floodfill keeps refreshing its entries. */
     @Test
     public void nonFloodfillRefreshes() {
         assertTrue(ExpireLeasesJob.refreshesExpiringLeaseSets(false, false));

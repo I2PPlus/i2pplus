@@ -11,7 +11,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * Tests for RequestThrottler threshold clamping and load detection logic.
+ * <p>Tests for RequestThrottler threshold clamping and load detection logic.
  *
  * @since 0.9.70+
  */

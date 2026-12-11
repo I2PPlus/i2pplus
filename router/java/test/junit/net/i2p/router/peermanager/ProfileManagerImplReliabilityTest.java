@@ -10,13 +10,13 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Unit tests for floodfill reliability computation in ProfileManagerImpl.
+ * <p>Unit tests for floodfill reliability computation in ProfileManagerImpl.
  * Tests the pure decision logic of updateFloodfillReliability().
  */
 public class ProfileManagerImplReliabilityTest {
 
     /**
-     * Simulates updateFloodfillReliability logic directly,
+     * <p>Simulates updateFloodfillReliability logic directly,
      * since the method is package-private and testable.
      *
      * @param data the profile being scored; nothing is set unless it is already expanded for DB use

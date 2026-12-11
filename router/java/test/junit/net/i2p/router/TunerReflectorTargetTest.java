@@ -19,7 +19,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Pins the Tuner's reflector target table against the classes as they are
+ * <p>Pins the Tuner's reflector target table against the classes as they are
  * actually compiled.
  * <p>The tuner reaches streaming and i2ptunnel statics by name, because neither
  * module is on the router's compile classpath. A name bound to the wrong class
@@ -36,14 +36,14 @@ import static org.junit.Assert.*;
  */
 public class TunerReflectorTargetTest {
 
-    /** Module build output to fall back to, keyed by package prefix. */
+    /** <p>Module build output to fall back to, keyed by package prefix. */
     private static final String[][] MODULE_DIRS = {
         {"net.i2p.client.streaming", "apps/streaming/java/build/obj"},
         {"net.i2p.i2ptunnel", "apps/i2ptunnel/java/build/obj"},
     };
 
     /**
-     * Every bound name must be a static method on the class it is bound to, with
+     * <p>Every bound name must be a static method on the class it is bound to, with
      * the shape its reflector calls it with: a setter takes one argument and
      * returns nothing, a getter takes nothing and returns something.
      */
@@ -81,7 +81,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * The names that shipped bound to the wrong class, pinned to the classes that
+     * <p>The names that shipped bound to the wrong class, pinned to the classes that
      * really declare them. The socket manager is the class a call site reaches
      * for by instinct, and it is not the one that declares these.
      */
@@ -97,7 +97,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * A name the tuner calls but the table does not bind has no target, so the
+     * <p>A name the tuner calls but the table does not bind has no target, so the
      * failure is reported once instead of turning into a silent no-op. This is
      * the one case that logs a WARN from the suite, and it is the point.
      */
@@ -108,7 +108,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * The pool count the per-tunnel handler-thread ceiling divides the budget by
+     * <p>The pool count the per-tunnel handler-thread ceiling divides the budget by
      * must be bound.
      * <p>{@code Tuner.perTunnelThreadCap()} divides the summed handler-thread
      * budget by the number of live server handler pools, and it reads that count
@@ -128,7 +128,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * Every target-shaped static of a bound class that the tuner's own constant
+     * <p>Every target-shaped static of a bound class that the tuner's own constant
      * pool names must be bound.
      * <p>A call site that names a method the table never bound tunes nothing: the
      * lookup reports the miss the same way it reports a module that is not
@@ -171,7 +171,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * Whether a method has the shape the tuner reflects: a getter taking nothing
+     * <p>Whether a method has the shape the tuner reflects: a getter taking nothing
      * and returning a value a reflector can read back (a primitive, or a String),
      * or a setter taking one argument and returning nothing.
      * <p>The return type is what keeps the check honest. A class the table names
@@ -192,7 +192,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * The bytes of the compiled {@code Tuner}, so its string constants can be read
+     * <p>The bytes of the compiled {@code Tuner}, so its string constants can be read
      * without a source tree.
      *
      * @return the class file bytes
@@ -215,7 +215,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * Whether the class file holds that exact string as a constant. A constant
+     * <p>Whether the class file holds that exact string as a constant. A constant
      * pool entry is a whole string, so the match has to be bounded on both sides -
      * otherwise a longer name that merely contains it reads as a call.
      *
@@ -242,7 +242,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * Whether a byte continues an identifier - used to bound a constant-pool match.
+     * <p>Whether a byte continues an identifier - used to bound a constant-pool match.
      *
      * @param b one byte of the class file
      * @return true if the byte is a letter, digit or underscore
@@ -253,7 +253,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * Loads each bound class once, from the classpath or the module build output.
+     * <p>Loads each bound class once, from the classpath or the module build output.
      *
      * @param targets bound method name to fully-qualified class name, as the
      *                Tuner binds them
@@ -275,7 +275,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * Finds the class by name, falling back to the module's compiled output so the
+     * <p>Finds the class by name, falling back to the module's compiled output so the
      * check is not limited to what the router test classpath happens to carry. The
      * test classloader is the parent, so the module class can link against core.
      *
@@ -311,7 +311,7 @@ public class TunerReflectorTargetTest {
     }
 
     /**
-     * The static method of that name declared by the class or any superclass.
+     * <p>The static method of that name declared by the class or any superclass.
      *
      * @param c the class whose declaration chain is searched, up to Object
      * @param name exact method name to match

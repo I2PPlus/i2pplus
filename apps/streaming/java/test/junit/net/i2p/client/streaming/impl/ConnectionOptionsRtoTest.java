@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Whether the initial RTO survives the two ways options get rebuilt (§4.3).
+ * <p>Whether the initial RTO survives the two ways options get rebuilt (§4.3).
  * setProperties() applies only the properties present in its argument, and
  * buildOptions() copies the current options and overlays the changes. Both
  * paths used to reset the RTO to the compiled default - one because it read the
@@ -19,7 +19,7 @@ import org.junit.Test;
  */
 public class ConnectionOptionsRtoTest {
 
-    /** Private in ConnectionOptions; spelled out here to keep it that way. */
+    /** <p>Private in ConnectionOptions; spelled out here to keep it that way. */
     private static final String PROP_INITIAL_RTO = "i2p.streaming.initialRTO";
 
     private int _savedDefault;
@@ -36,7 +36,7 @@ public class ConnectionOptionsRtoTest {
     }
 
     /**
-     * A merge that never mentions the RTO leaves the configured one alone.
+     * <p>A merge that never mentions the RTO leaves the configured one alone.
      */
     @Test
     public void testMergeWithoutTheRtoKeepsIt() {
@@ -49,7 +49,7 @@ public class ConnectionOptionsRtoTest {
     }
 
     /**
-     * A merge that does mention it still applies it.
+     * <p>A merge that does mention it still applies it.
      */
     @Test
     public void testMergeWithTheRtoAppliesIt() {
@@ -61,7 +61,7 @@ public class ConnectionOptionsRtoTest {
     }
 
     /**
-     * The copy buildOptions() makes keeps the RTO.
+     * <p>The copy buildOptions() makes keeps the RTO.
      */
     @Test
     public void testCopyKeepsTheRto() {

@@ -35,54 +35,54 @@ import net.i2p.data.Hash;
 import net.i2p.util.ThreadNames;
 
 /**
- * Class able to handle a SAM version 1 client connections.
+ * <p>Class able to handle a SAM version 1 client connections.
  */
 class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramReceiver, SAMStreamReceiver {
 
     /**
-     * The SAM raw and datagram session, held after a successful HELLO.
+     * <p>The SAM raw and datagram session, held after a successful HELLO.
      */
     protected SAMMessageSess rawSession;
     /**
-     * The session used for datagram style messages.
+     * <p>The session used for datagram style messages.
      */
     protected SAMMessageSess datagramSession;
     /**
-     * The session used for STREAM CONNECT connections.
+     * <p>The session used for STREAM CONNECT connections.
      */
     protected SAMStreamSession streamSession;
 
     /**
-     * Return the raw session.
+     * <p>Return the raw session.
      * @return the raw session
      */
     protected final SAMMessageSess getRawSession() { return rawSession; }
     /**
-     * Return the datagram session.
+     * <p>Return the datagram session.
      * @return the datagram session
      */
     protected final SAMMessageSess getDatagramSession() { return datagramSession; }
     /**
-     * Return the stream session.
+     * <p>Return the stream session.
      * @return the stream session
      */
     protected final SAMStreamSession getStreamSession() { return streamSession; }
 
     /**
-     * Identifier of this connection, unique among a router's SAM handlers.
+     * <p>Identifier of this connection, unique among a router's SAM handlers.
      */
     protected final long _id;
-    /** Counts the sessions created. */
+    /** <p>Counts the sessions created. */
     private static final AtomicLong __id = new AtomicLong();
-    /** How long the first read may wait - 60 seconds. */
+    /** <p>How long the first read may wait - 60 seconds. */
     private static final int FIRST_READ_TIMEOUT = 60*1000;
     /**
-     * Reply sent to a SESSION CREATE whose stream could not be established.
+     * <p>Reply sent to a SESSION CREATE whose stream could not be established.
      */
     protected static final String SESSION_ERROR = "SESSION STATUS RESULT=I2P_ERROR";
 
     /**
-     * Create a new SAM version 1 handler.  This constructor expects
+     * <p>Create a new SAM version 1 handler.  This constructor expects
      * that the SAM HELLO message has been still answered (and
      * stripped) from the socket input stream.
      *
@@ -98,7 +98,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
         this(s, verMajor, verMinor, new Properties(), parent);
     }
     /**
-     * Create a new SAM version 1 handler.  This constructor expects
+     * <p>Create a new SAM version 1 handler.  This constructor expects
      * that the SAM HELLO message has been still answered (and
      * stripped) from the socket input stream.
      *
@@ -123,7 +123,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Verify the SAM protocol version is supported by this handler.
+     * <p>Verify the SAM protocol version is supported by this handler.
      *
      * @return true if the major version matches this handler's version
      */
@@ -132,7 +132,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Handle a SAM v1 client connection by reading and dispatching commands
+     * <p>Handle a SAM v1 client connection by reading and dispatching commands
      * in a loop until the connection is closed or an error occurs.
      */
     public void handle() {
@@ -251,7 +251,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Parse and execute a SESSION message.
+     * <p>Parse and execute a SESSION message.
      *
      * @param opcode the SESSION sub-command (e.g. CREATE)
      * @param props the parsed message properties
@@ -368,7 +368,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
 
   /**
-   * Opens a stream session for the destination named on the command line.
+   * <p>Opens a stream session for the destination named on the command line.
    *
    * @param destKeystream the destination and key parameters from the command line
    * @param direction whether the session is client or server
@@ -384,7 +384,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
   }
 
     /**
-     * Parse and execute a DEST message.
+     * <p>Parse and execute a DEST message.
      *
      * @param opcode the DEST sub-command (e.g. GENERATE)
      * @param props the parsed message properties
@@ -425,7 +425,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Parse and execute a NAMING message.
+     * <p>Parse and execute a NAMING message.
      *
      * @param opcode the NAMING sub-command (e.g. LOOKUP)
      * @param props the parsed message properties
@@ -497,7 +497,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
 
     /**
-     * Parse and execute a DATAGRAM message.
+     * <p>Parse and execute a DATAGRAM message.
      *
      * @param opcode the DATAGRAM sub-command (e.g. SEND)
      * @param props the parsed message properties
@@ -512,7 +512,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Parse and execute a RAW message.
+     * <p>Parse and execute a RAW message.
      *
      * @param opcode the RAW sub-command (e.g. SEND)
      * @param props the parsed message properties
@@ -528,7 +528,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
 
     /**
-     * Runs a datagram or raw message command.
+     * <p>Runs a datagram or raw message command.
      *
      * @param isRaw true for the raw message form
      * @param opcode the name of the command
@@ -645,7 +645,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Parse and execute a STREAM message.
+     * <p>Parse and execute a STREAM message.
      *
      * @param opcode the STREAM sub-command (e.g. SEND, CONNECT, CLOSE)
      * @param props the parsed message properties
@@ -672,7 +672,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
   /**
-   * Parse and execute a STREAM SEND message.
+   * <p>Parse and execute a STREAM SEND message.
    *
    * @param props the parsed message properties
    * @return true if the handler should continue processing commands
@@ -748,7 +748,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
   /**
-   * Parse and execute a STREAM CONNECT message.
+   * <p>Parse and execute a STREAM CONNECT message.
    *
    * @param props the parsed message properties
    * @return true if the handler should continue processing commands
@@ -827,7 +827,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
   /**
-   * Parse and execute a STREAM CLOSE message.
+   * <p>Parse and execute a STREAM CLOSE message.
    *
    * @param props the parsed message properties
    * @return true if the handler should continue processing commands
@@ -862,7 +862,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Check whether a size is inside the limits allowed by this protocol.
+     * <p>Check whether a size is inside the limits allowed by this protocol.
      *
      * @param size the payload length in bytes, which must fall between 1 and 32768 inclusive
      * @return true if the size is within stream protocol limits
@@ -872,7 +872,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Check whether a size is inside the limits allowed by this protocol.
+     * <p>Check whether a size is inside the limits allowed by this protocol.
      *
      * @param size the payload length in bytes, which must fall between 1 and 31744 inclusive
      * @return true if the size is within datagram protocol limits
@@ -882,7 +882,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Receive raw bytes from the network and forward them to the SAM client.
+     * <p>Receive raw bytes from the network and forward them to the SAM client.
      *
      * @param data the received raw data
      * @param proto the protocol number
@@ -914,7 +914,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Stop receiving raw bytes and close the client socket.
+     * <p>Stop receiving raw bytes and close the client socket.
      */
     public void stopRawReceiving() {
         if (_log.shouldDebug())
@@ -934,7 +934,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Receive datagram bytes from the network and forward them to the SAM client.
+     * <p>Receive datagram bytes from the network and forward them to the SAM client.
      *
      * @param sender the destination of the datagram sender
      * @param data the received datagram data
@@ -969,7 +969,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Throws {@link UnsupportedOperationException} — a v1 or v2 handler only
+     * <p>Throws {@link UnsupportedOperationException} — a v1 or v2 handler only
      * ever builds a DG1 datagram session, so a sender known only by hash, as
      * DG3 delivers them, cannot arrive here.
      *
@@ -982,7 +982,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Stop receiving datagram bytes and close the client socket.
+     * <p>Stop receiving datagram bytes and close the client socket.
      */
     public void stopDatagramReceiving() {
         if (_log.shouldDebug())
@@ -1002,7 +1002,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Notify the SAM client of the result of a stream SEND operation.
+     * <p>Notify the SAM client of the result of a stream SEND operation.
      *
      * @param id the stream connection ID
      * @param result the result code (e.g. OK, TIMEOUT)
@@ -1025,7 +1025,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
 
     /**
-     * Notify the SAM client that the stream send buffer is free for more data.
+     * <p>Notify the SAM client that the stream send buffer is free for more data.
      *
      * @param id the stream connection ID
      * @throws IOException if writing to the client socket fails
@@ -1043,7 +1043,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
 
     /**
-     * Notify the SAM client of an incoming stream connection.
+     * <p>Notify the SAM client of an incoming stream connection.
      *
      * @param id the stream connection ID
      * @param d the destination of the remote peer
@@ -1063,7 +1063,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Report the result of an outgoing stream connection.
+     * <p>Report the result of an outgoing stream connection.
      *
      * @param msg may be null
      */
@@ -1084,7 +1084,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Create a string to be appended to a status.
+     * <p>Create a string to be appended to a status.
      *
      * @param msg may be null
      * @return non-null, "" if msg is null, MESSAGE=msg or MESSAGE="msg a BC"
@@ -1109,7 +1109,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Write a string and message, escaping the message.
+     * <p>Write a string and message, escaping the message.
      * Writes s + createMessageString(msg) + \n.
      *
      * @param s The string, non-null
@@ -1122,7 +1122,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Receive stream bytes from the network and forward them to the SAM client.
+     * <p>Receive stream bytes from the network and forward them to the SAM client.
      *
      * @param id the stream connection ID
      * @param data the received data
@@ -1149,7 +1149,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Notify the SAM client that a stream connection has been disconnected.
+     * <p>Notify the SAM client that a stream connection has been disconnected.
      *
      * @param id the stream connection ID
      * @param result the result code (e.g. OK, TIMEOUT)
@@ -1169,7 +1169,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     }
 
     /**
-     * Stop receiving stream bytes and close the client socket.
+     * <p>Stop receiving stream bytes and close the client socket.
      */
     public void stopStreamReceiving() {
         if (_log.shouldDebug())

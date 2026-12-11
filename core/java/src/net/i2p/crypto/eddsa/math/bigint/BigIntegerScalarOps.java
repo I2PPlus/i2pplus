@@ -6,7 +6,7 @@ import net.i2p.crypto.eddsa.math.ScalarOps;
 import java.math.BigInteger;
 
 /**
- * BigInteger-based implementation of scalar operations for EdDSA cryptography.
+ * <p>BigInteger-based implementation of scalar operations for EdDSA cryptography.
  * <p>
  * This class provides fundamental scalar arithmetic operations required for EdDSA
  * signature schemes, including modular reduction and scalar multiplication with addition.
@@ -14,13 +14,13 @@ import java.math.BigInteger;
  * within the valid scalar range for EdDSA operations.
  */
 public class BigIntegerScalarOps implements ScalarOps {
-    /** The group order (subgroup size) l. */
+    /** <p>The group order (subgroup size) l. */
     private final BigInteger l;
-    /** The little-endian encoding for field elements. */
+    /** <p>The little-endian encoding for field elements. */
     private final BigIntegerLittleEndianEncoding enc;
 
     /**
-     * Create a BigIntegerScalarOps.
+     * <p>Create a BigIntegerScalarOps.
      *
      * @param f the finite field
      * @param l the group order (subgroup size)
@@ -32,7 +32,7 @@ public class BigIntegerScalarOps implements ScalarOps {
     }
 
     /**
-     * Reduce the given scalar modulo the group order.
+     * <p>Reduce the given scalar modulo the group order.
      *
      * @param s The scalar to reduce.
      * @return The reduced scalar.
@@ -43,7 +43,7 @@ public class BigIntegerScalarOps implements ScalarOps {
     }
 
     /**
-     * Multiply a by b, add c, and reduce modulo the group order.
+     * <p>Multiply a by b, add c, and reduce modulo the group order.
      *
      * @param a The first scalar.
      * @param b The second scalar.

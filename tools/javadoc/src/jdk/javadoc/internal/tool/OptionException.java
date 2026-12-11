@@ -28,7 +28,7 @@ package jdk.javadoc.internal.tool;
 import jdk.javadoc.internal.tool.Main.Result;
 
 /**
- * Provides a general mechanism for the javadoc tool to indicate an option
+ * <p>Provides a general mechanism for the javadoc tool to indicate an option
  * decoding issue.
  */
 
@@ -42,7 +42,7 @@ class OptionException extends Exception {
     public final Runnable m;
 
     /**
-     * Constructs an object with a result, runnable and a message
+     * <p>Constructs an object with a result, runnable and a message
      * to be printed out by the catcher. The runnable can be invoked
      * by the catcher to display the usage text.
      * @param result the exit code
@@ -60,7 +60,7 @@ class OptionException extends Exception {
     }
 
     /**
-     * Constructs an object with a result and a runnable.
+     * <p>Constructs an object with a result and a runnable.
      * The runnable can be invoked by the catcher to display the usage text.
      * @param result the exit code
      * @param method the method to invoke

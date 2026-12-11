@@ -23,27 +23,28 @@ import net.i2p.router.transport.crypto.X25519KeyFactory;
 import net.i2p.util.Translate;
 
 /**
+ * <p>
  * Manages peer communication subsystem including transport protocols, connection handling, and network address management for router-to-router messaging.
  */
 public abstract class CommSystemFacade implements Service {
 
     /**
-     * Bundle holding the translatable messages this subsystem logs.
+     * <p>Bundle holding the translatable messages this subsystem logs.
      * @since 0.9.45
      */
     protected static final String ROUTER_BUNDLE_NAME = "net.i2p.router.util.messages";
-    /** Not instantiable; a RouterContext subclass supplies the implementation. */
+    /** <p>Not instantiable; a RouterContext subclass supplies the implementation. */
     protected CommSystemFacade() {}
 
     /**
-     * Queue an outbound message for delivery through the appropriate transport.
+     * <p>Queue an outbound message for delivery through the appropriate transport.
      *
      * @param msg the message to send
      */
     public abstract void processMessage(OutNetMessage msg);
 
     /**
-     * Render the transport status section of the router console page.
+     * <p>Render the transport status section of the router console page.
      *
      * @param out receives the HTML for this transport's status section
      * @param urlBase base URL for links, may be null
@@ -52,7 +53,7 @@ public abstract class CommSystemFacade implements Service {
      */
     public void renderStatusHTML(Writer out, String urlBase, int sortFlags) throws IOException { }
     /**
-     * Render the transport status section of the router console page with default flags.
+     * <p>Render the transport status section of the router console page with default flags.
      *
      * @param out receives the HTML for this transport's status section
      * @throws IOException on write error
@@ -60,14 +61,14 @@ public abstract class CommSystemFacade implements Service {
     public void renderStatusHTML(Writer out) throws IOException { renderStatusHTML(out, null, 0); }
 
     /**
-     * Create the list of RouterAddress structures based on the router's config.
+     * <p>Create the list of RouterAddress structures based on the router's config.
      *
      * @return the published addresses, empty when none are configured
      */
     public List<RouterAddress> createAddresses() { return Collections.emptyList(); }
 
     /**
-     * How many peers are we currently connected to, that we have
+     * <p>How many peers are we currently connected to, that we have
      * sent a message to or received a message from in the last five minutes.
      *
      * @return the number of active peers
@@ -75,7 +76,7 @@ public abstract class CommSystemFacade implements Service {
     public abstract int countActivePeers();
 
     /**
-     * How many peers we have sent a message to in the last minute.
+     * <p>How many peers we have sent a message to in the last minute.
      * <p>Narrower than {@link #countActivePeers} in both respects that matter: send
      * only, and a one-minute window rather than the transport's active window. The
      * pair answers different questions - how many peers we can reach against how many
@@ -87,40 +88,41 @@ public abstract class CommSystemFacade implements Service {
     public abstract int countActiveSendPeers();
 
     /**
-     * Report whether inbound bandwidth has capacity for the given percentage load.
+     * <p>Report whether inbound bandwidth has capacity for the given percentage load.
      *
      * @param pct percentage of bandwidth currently in use
      * @return true if capacity is available
      */
     public boolean haveInboundCapacity(int pct) { return true; }
     /**
-     * Report whether outbound bandwidth has capacity for the given percentage load.
+     * <p>Report whether outbound bandwidth has capacity for the given percentage load.
      *
      * @param pct percentage of bandwidth currently in use
      * @return true if capacity is available
      */
     public boolean haveOutboundCapacity(int pct) { return true; }
     /**
-     * Report whether outbound bandwidth is operating well below its limit.
+     * <p>Report whether outbound bandwidth is operating well below its limit.
      *
      * @return true if high outbound capacity is available
      */
     public boolean haveHighOutboundCapacity() { return true; }
     /**
-     * Retrieve recent transport-related error messages for display in the console.
+     * <p>Retrieve recent transport-related error messages for display in the console.
      *
      * @return list of error message strings, non-null
      */
     public List<String> getMostRecentErrorMessages() { return Collections.emptyList(); }
 
     /**
-     * Median clock skew of connected peers in seconds, or null if we cannot answer.
+     * <p>Median clock skew of connected peers in seconds, or null if we cannot answer.
      * CommSystemFacadeImpl overrides this.
      * @return the median peer clock skew
      */
     public Long getMedianPeerClockSkew() { return null; }
 
     /**
+     * <p>
      * Return framed average clock skew of connected peers in seconds, or null if we cannot answer.
      * CommSystemFacadeImpl overrides this.
      *
@@ -130,7 +132,7 @@ public abstract class CommSystemFacade implements Service {
     public long getFramedAveragePeerClockSkew(int percentToInclude) { return 0; }
 
     /**
-     * Determine under what conditions we are remotely reachable.
+     * <p>Determine under what conditions we are remotely reachable.
      *
      * @return the reachability {@link Status}, {@link Status#OK} unless an
      *         implementation overrides this
@@ -139,7 +141,7 @@ public abstract class CommSystemFacade implements Service {
     public Status getStatus() { return Status.OK; }
 
     /**
-     * Localized reachability status string.
+     * <p>Localized reachability status string.
      *
      * @return the localized status string
      * @since 0.9.45
@@ -149,21 +151,21 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Check whether the given peer has excessive pending outbound messages.
+     * <p>Check whether the given peer has excessive pending outbound messages.
      *
      * @param peer the router to test, identified by its router identity hash
      * @return true if the peer is backlogged
      */
     public boolean isBacklogged(Hash peer) { return false; }
     /**
-     * Check whether the given peer was recently unreachable.
+     * <p>Check whether the given peer was recently unreachable.
      *
      * @param peer the router to test, identified by its router identity hash
      * @return true if the peer was unreachable
      */
     public boolean wasUnreachable(Hash peer) { return false; }
     /**
-     * Check whether a transport connection exists with the given peer.
+     * <p>Check whether a transport connection exists with the given peer.
      *
      * @param peer the router to test, identified by its router identity hash
      * @return true if a connection is established
@@ -171,7 +173,7 @@ public abstract class CommSystemFacade implements Service {
     public abstract boolean isEstablished(Hash peer);
 
     /**
-     * Whether any transport closed a session to the given peer for idleness within
+     * <p>Whether any transport closed a session to the given peer for idleness within
      * the given window.
      *
      * <p>True means this router declined to keep talking to the peer, which is the
@@ -190,7 +192,7 @@ public abstract class CommSystemFacade implements Service {
     public abstract boolean wasFailsafeClosed(Hash peer, long withinMs);
 
     /**
-     * Check if any transport has a connection attempt in progress
+     * <p>Check if any transport has a connection attempt in progress
      * for the given peer (handshake started but not yet complete).
      *
      * @param peer hash of the peer to check
@@ -199,21 +201,21 @@ public abstract class CommSystemFacade implements Service {
      */
     public boolean isConnecting(Hash peer) { return false; }
     /**
-     * Get the IP address associated with the given destination.
+     * <p>Get the IP address associated with the given destination.
      *
      * @param dest the destination hash to resolve; no entry means null is returned
      * @return IP address bytes or null if unknown
      */
     public byte[] getIP(Hash dest) { return null; }
     /**
-     * Queue a reverse-DNS lookup for the given IP address.
+     * <p>Queue a reverse-DNS lookup for the given IP address.
      *
      * @param ip IP address bytes to look up
      */
     public void queueLookup(byte[] ip) {}
 
     /**
-     * Tell the comm system that we may disconnect from this peer.
+     * <p>Tell the comm system that we may disconnect from this peer.
      * This is advisory only.
      *
      * @param peer the peer we may drop
@@ -222,7 +224,7 @@ public abstract class CommSystemFacade implements Service {
     public void mayDisconnect(Hash peer) {}
 
     /**
-     * Tell the comm system to disconnect from this peer.
+     * <p>Tell the comm system to disconnect from this peer.
      *
      * @param peer the peer to disconnect from
      * @since 0.9.38
@@ -230,7 +232,7 @@ public abstract class CommSystemFacade implements Service {
     public void forceDisconnect(Hash peer) {}
 
     /**
-     * Tell the comm system to disconnect from this peer with a reason.
+     * <p>Tell the comm system to disconnect from this peer with a reason.
      *
      * @param peer the router to disconnect from, identified by its router identity hash
      * @param reason reason for disconnection (for logging), may be null
@@ -239,7 +241,7 @@ public abstract class CommSystemFacade implements Service {
     public void forceDisconnect(Hash peer, String reason) {}
 
     /**
-     * Our two-letter country code determined from our external IP.
+     * <p>Our two-letter country code determined from our external IP.
      *
      * @return the our country
      * @since 0.8.11
@@ -247,7 +249,7 @@ public abstract class CommSystemFacade implements Service {
     public String getOurCountry() { return null; }
 
     /**
-     * Whether country blocking is enabled at all.
+     * <p>Whether country blocking is enabled at all.
      *
      * @return whether in strict country
      * @since 0.8.13
@@ -255,7 +257,7 @@ public abstract class CommSystemFacade implements Service {
     public boolean isInStrictCountry() { return false; }
 
     /**
-     * Whether the given peer's country is blocked.
+     * <p>Whether the given peer's country is blocked.
      *
      * @param peer peer to check
      * @return whether in strict country
@@ -264,7 +266,7 @@ public abstract class CommSystemFacade implements Service {
     public boolean isInStrictCountry(Hash peer) { return false; }
 
     /**
-     * Whether the given router's country is blocked.
+     * <p>Whether the given router's country is blocked.
      *
      * @param ri router info to check
      * @return whether in strict country
@@ -273,21 +275,21 @@ public abstract class CommSystemFacade implements Service {
     public boolean isInStrictCountry(RouterInfo ri) { return false; }
 
     /**
-     * Get the two-letter country code for the given peer's IP address.
+     * <p>Get the two-letter country code for the given peer's IP address.
      *
      * @param peer the router whose current IP address is looked up
      * @return two-letter country code or null if unknown
      */
     public String getCountry(Hash peer) { return null; }
     /**
-     * Get the two-letter country code for the given IP address.
+     * <p>Get the two-letter country code for the given IP address.
      *
      * @param ip the IP address to look up
      * @return two-letter country code or null if unknown
      */
     public String getCountry(String ip) { return null; }
     /**
-     * Resolve a two-letter country code to its full country name.
+     * <p>Resolve a two-letter country code to its full country name.
      *
      * @param code two-letter country code
      * @return country name, or the code itself if unknown
@@ -295,7 +297,7 @@ public abstract class CommSystemFacade implements Service {
     public String getCountryName(String code) { return code; }
 
     /**
-     * The map of all country codes.
+     * <p>The map of all country codes.
      *
      * @return Map of two-letter lower case code to untranslated country name, unmodifiable
      * @since 0.9.53
@@ -305,7 +307,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Render an HTML snippet identifying the given peer, optionally with extended details.
+     * <p>Render an HTML snippet identifying the given peer, optionally with extended details.
      *
      * @param peer the router to describe, identified by its router identity hash
      * @param extended if true include extended information
@@ -316,7 +318,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Render the country flag for the given peer as HTML.
+     * <p>Render the country flag for the given peer as HTML.
      *
      * @param peer the router whose country is shown, identified by its router identity hash
      * @return HTML string for the flag
@@ -326,7 +328,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Render the peer's capabilities as HTML, optionally inline.
+     * <p>Render the peer's capabilities as HTML, optionally inline.
      *
      * @param peer the router whose capabilities are shown, identified by its router identity hash
      * @param inline if true render inline
@@ -337,7 +339,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Look up the canonical hostname for the given IP, blocking on DNS if necessary.
+     * <p>Look up the canonical hostname for the given IP, blocking on DNS if necessary.
      *
      * @param ipAddress the IP address to look up
      * @return hostname, or the IP itself if not resolvable
@@ -347,7 +349,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Synchronous canonical hostname lookup for the given IP.
+     * <p>Synchronous canonical hostname lookup for the given IP.
      *
      * @param ipAddress the IP address to look up
      * @return hostname, or the IP itself if not resolvable
@@ -357,7 +359,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Fast hostname lookup that never blocks on network DNS.
+     * <p>Fast hostname lookup that never blocks on network DNS.
      * Returns cached result if available, otherwise does a local ASN lookup.
      * Queues background async RDNS if enabled, updating the cache on success.
      *
@@ -370,7 +372,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Whether reverse DNS lookups of router IPs are enabled.
+     * <p>Whether reverse DNS lookups of router IPs are enabled.
      * Single source of truth for the {@code routerconsole.enableReverseLookups} setting;
      * used by the comm system, netDb, and the console UI.
      *
@@ -380,7 +382,7 @@ public abstract class CommSystemFacade implements Service {
     public abstract boolean enableReverseLookups();
 
     /**
-     * Registered transports by style name.
+     * <p>Registered transports by style name.
      *
      * @return SortedMap of style to Transport (a copy)
      * @since 0.9.31
@@ -390,7 +392,7 @@ public abstract class CommSystemFacade implements Service {
     }
 
     /**
-     * Get all the peers we are connected to.
+     * <p>Get all the peers we are connected to.
      * This should be more efficient than repeated calls to {@link #isEstablished}
      * if you have to check a lot.
      *
@@ -400,7 +402,7 @@ public abstract class CommSystemFacade implements Service {
     public abstract List<Hash> getEstablished();
 
     /**
-     * Whether this is a dummy implementation with no real transports.
+     * <p>Whether this is a dummy implementation with no real transports.
      *
      * @return true for this base implementation, which carries no transports
      * @since 0.8.13
@@ -408,7 +410,7 @@ public abstract class CommSystemFacade implements Service {
     public boolean isDummy() { return true; }
 
     /**
-     * Whether the comm system is fully initialized and running.
+     * <p>Whether the comm system is fully initialized and running.
      *
      * @return true when the comm system is running
      * @since 0.9.53
@@ -416,14 +418,14 @@ public abstract class CommSystemFacade implements Service {
     public boolean isRunning() { return true; }
 
     /**
-     * Tell other transports our address changed.
+     * <p>Tell other transports our address changed.
      *
      * @param address the address that replaced the previous one
      */
     public void notifyReplaceAddress(RouterAddress address) {}
 
     /**
-     * Tell other transports our address changed.
+     * <p>Tell other transports our address changed.
      *
      * @param address the address that was removed
      * @since 0.9.20
@@ -431,7 +433,7 @@ public abstract class CommSystemFacade implements Service {
     public void notifyRemoveAddress(RouterAddress address) {}
 
     /**
-     * Tell other transports our address changed.
+     * <p>Tell other transports our address changed.
      *
      * @param ipv6 true to remove the IPv6 address, false for IPv4
      * @since 0.9.20
@@ -439,7 +441,7 @@ public abstract class CommSystemFacade implements Service {
     public void notifyRemoveAddress(boolean ipv6) {}
 
     /**
-     * Register a transport for use by the comm system.
+     * <p>Register a transport for use by the comm system.
      *
      * @param t the transport to register
      * @since 0.9.16
@@ -447,7 +449,7 @@ public abstract class CommSystemFacade implements Service {
     public void registerTransport(Transport t) {}
 
     /**
-     * Unregister a transport from the comm system.
+     * <p>Unregister a transport from the comm system.
      *
      * @param t the transport to unregister
      * @since 0.9.16
@@ -455,7 +457,7 @@ public abstract class CommSystemFacade implements Service {
     public void unregisterTransport(Transport t) {}
 
     /**
-     * Factory for making X25519 key pairs.
+     * <p>Factory for making X25519 key pairs.
      *
      * @return the XDHE factory
      * @since 0.9.46
@@ -463,14 +465,14 @@ public abstract class CommSystemFacade implements Service {
     public X25519KeyFactory getXDHFactory() { return null; }
 
     /**
-     * Router must call after netdb is initialized.
+     * <p>Router must call after netdb is initialized.
      *
      * @since 0.9.41
      */
     public void initGeoIP() {}
 
     /**
-     * Exempt this router hash from any incoming throttles or rejections.
+     * <p>Exempt this router hash from any incoming throttles or rejections.
      *
      * @param peer the router to exempt
      * @since 0.9.58
@@ -478,7 +480,7 @@ public abstract class CommSystemFacade implements Service {
     public void exemptIncoming(Hash peer) {}
 
     /**
-     * Is this IP exempt from any incoming throttles or rejections.
+     * <p>Is this IP exempt from any incoming throttles or rejections.
      *
      * @param ip the address to test
      * @return whether exempt incoming
@@ -487,7 +489,7 @@ public abstract class CommSystemFacade implements Service {
     public boolean isExemptIncoming(String ip) { return false; }
 
     /**
-     * Remove this IP from the exemptions.
+     * <p>Remove this IP from the exemptions.
      *
      * @param ip the address to remove from the exemptions
      * @since 0.9.58
@@ -525,7 +527,7 @@ public abstract class CommSystemFacade implements Service {
      */
 
     /**
-     * These must be increasing in "badness" (see TransportManager.java),
+     * <p>These must be increasing in "badness" (see TransportManager.java),
      * but UNKNOWN must be last.
      * <p>
      * We are able to receive unsolicited connections
@@ -534,7 +536,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_OK = 0;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * We can receive unsolicited connections on IPv4.
      * We might be able to receive unsolicited connections on IPv6.
      *
@@ -543,7 +545,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_OK_IPV6_UNKNOWN = 2;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * We can receive unsolicited connections on IPv4.
      * We cannot receive unsolicited connections on IPv6.
      *
@@ -552,7 +554,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_OK_IPV6_FIREWALLED = 1;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * We may be able to receive unsolicited connections on IPv4.
      * We can receive unsolicited connections on IPv6.
      *
@@ -561,7 +563,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_UNKNOWN_IPV6_OK = 4;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * We cannot receive unsolicited connections on IPv4.
      * We can receive unsolicited connections on IPv6.
      *
@@ -570,7 +572,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_FIREWALLED_IPV6_OK = 3;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * IPv4 is disabled.
      * We can receive unsolicited connections on IPv6.
      *
@@ -579,7 +581,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_DISABLED_IPV6_OK = 5;
 
     /**
-     * We are behind a symmetric NAT which will make our 'from' address look
+     * <p>We are behind a symmetric NAT which will make our 'from' address look
      * differently when we talk to multiple people
      * We can receive unsolicited connections on IPv6.
      *
@@ -588,13 +590,13 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_SNAT_IPV6_OK = 6;
 
     /**
-     * We are behind a symmetric NAT which will make our 'from' address look
+     * <p>We are behind a symmetric NAT which will make our 'from' address look
      * differently when we talk to multiple people.
      */
     public static final short STATUS_DIFFERENT = 7;
 
     /**
-     * We are behind a symmetric NAT which will make our 'from' address look
+     * <p>We are behind a symmetric NAT which will make our 'from' address look
      * differently when we talk to multiple people
      * We might be able to receive unsolicited connections on IPv6.
      *
@@ -603,7 +605,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_SNAT_IPV6_UNKNOWN = 8;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * We cannot receive unsolicited connections on IPv4.
      * We might be able to receive unsolicited connections on IPv6.
      *
@@ -612,14 +614,14 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_FIREWALLED_IPV6_UNKNOWN = 10;
 
     /**
-     * We are able to talk to peers that we initiate communication with, but
+     * <p>We are able to talk to peers that we initiate communication with, but
      * cannot receive unsolicited connections, i.e. Firewalled,
      * on all enabled transports.
      */
     public static final short STATUS_REJECT_UNSOLICITED = 9;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * We may be able to receive unsolicited connections on IPv4.
      * We cannot receive unsolicited connections on IPv6.
      *
@@ -628,7 +630,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_UNKNOWN_IPV6_FIREWALLED = 11;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * IPv4 is disabled.
      * We might be able to receive unsolicited connections on IPv6.
      *
@@ -637,7 +639,7 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_DISABLED_IPV6_UNKNOWN = 13;
 
     /**
-     * We have an IPv6 transport enabled and a public IPv6 address.
+     * <p>We have an IPv6 transport enabled and a public IPv6 address.
      * IPv4 is disabled.
      * We can receive unsolicited connections on IPv6.
      *
@@ -646,72 +648,72 @@ public abstract class CommSystemFacade implements Service {
     public static final short STATUS_IPV4_DISABLED_IPV6_FIREWALLED = 12;
 
     /**
-     * We have no network interface at all enabled transports.
+     * <p>We have no network interface at all enabled transports.
      *
      * @since 0.9.4
      */
     public static final short STATUS_DISCONNECTED = 14;
 
     /**
-     * Our detection system is broken (SSU bind port failed).
+     * <p>Our detection system is broken (SSU bind port failed).
      */
     public static final short STATUS_HOSED = 15;
 
     /**
-     * Our reachability is unknown on all.
+     * <p>Our reachability is unknown on all.
      */
     public static final short STATUS_UNKNOWN = 16;
 
     /**
-     * Network connectivity status enumeration for IPv4 and IPv6 transport capabilities.
+     * <p>Network connectivity status enumeration for IPv4 and IPv6 transport capabilities.
      * Represents firewall status, NAT configuration, and transport readiness for tunnel participation.
      * Since codes may change.
      *
      * @since 0.9.20
      */
     public enum Status {
-        /** IPv4 OK, IPv6 OK or disabled or no address. */
+        /** <p>IPv4 OK, IPv6 OK or disabled or no address. */
         OK(STATUS_OK, _x("OK")),
-        /** IPv4 OK, IPv6 connectivity testing. */
+        /** <p>IPv4 OK, IPv6 connectivity testing. */
         IPV4_OK_IPV6_UNKNOWN(STATUS_IPV4_OK_IPV6_UNKNOWN, _x("IPv4: OK; IPv6: Testing")),
-        /** IPv4 OK, IPv6 firewalled. */
+        /** <p>IPv4 OK, IPv6 firewalled. */
         IPV4_OK_IPV6_FIREWALLED(STATUS_IPV4_OK_IPV6_FIREWALLED, _x("IPv4: OK; IPv6: Firewalled")),
-        /** IPv4 connectivity testing, IPv6 OK. */
+        /** <p>IPv4 connectivity testing, IPv6 OK. */
         IPV4_UNKNOWN_IPV6_OK(STATUS_IPV4_UNKNOWN_IPV6_OK, _x("IPv4: Testing; IPv6: OK")),
-        /** IPv4 firewalled, IPv6 OK. */
+        /** <p>IPv4 firewalled, IPv6 OK. */
         IPV4_FIREWALLED_IPV6_OK(STATUS_IPV4_FIREWALLED_IPV6_OK, _x("IPv4: Firewalled; IPv6: OK")),
-        /** IPv4 disabled, IPv6 OK. */
+        /** <p>IPv4 disabled, IPv6 OK. */
         IPV4_DISABLED_IPV6_OK(STATUS_IPV4_DISABLED_IPV6_OK, _x("IPv4: Disabled; IPv6: OK")),
-        /** IPv4 symmetric NAT (not source NAT). */
+        /** <p>IPv4 symmetric NAT (not source NAT). */
         IPV4_SNAT_IPV6_OK(STATUS_IPV4_SNAT_IPV6_OK, _x("IPv4: Symmetric NAT; IPv6: OK")),
-        /** IPv4 symmetric NAT, IPv6 firewalled or disabled or no address. */
+        /** <p>IPv4 symmetric NAT, IPv6 firewalled or disabled or no address. */
         DIFFERENT(STATUS_DIFFERENT, _x("Symmetric NAT")),
-        /** IPv4 symmetric NAT (not source NAT). */
+        /** <p>IPv4 symmetric NAT (not source NAT). */
         IPV4_SNAT_IPV6_UNKNOWN(STATUS_IPV4_SNAT_IPV6_UNKNOWN, _x("IPv4: Symmetric NAT; IPv6: Testing")),
-        /** IPv4 firewalled, IPv6 connectivity testing. */
+        /** <p>IPv4 firewalled, IPv6 connectivity testing. */
         IPV4_FIREWALLED_IPV6_UNKNOWN(STATUS_IPV4_FIREWALLED_IPV6_UNKNOWN, _x("IPv4: Firewalled; IPv6: Testing")),
-        /** IPv4 firewalled, IPv6 firewalled or disabled or no address. */
+        /** <p>IPv4 firewalled, IPv6 firewalled or disabled or no address. */
         REJECT_UNSOLICITED(STATUS_REJECT_UNSOLICITED, _x("Firewalled")),
-        /** IPv4 connectivity testing, IPv6 firewalled. */
+        /** <p>IPv4 connectivity testing, IPv6 firewalled. */
         IPV4_UNKNOWN_IPV6_FIREWALLED(STATUS_IPV4_UNKNOWN_IPV6_FIREWALLED, _x("IPv4: Testing; IPv6: Firewalled")),
-        /** IPv4 disabled, IPv6 connectivity testing. */
+        /** <p>IPv4 disabled, IPv6 connectivity testing. */
         IPV4_DISABLED_IPV6_UNKNOWN(STATUS_IPV4_DISABLED_IPV6_UNKNOWN, _x("IPv4: Disabled; IPv6: Testing")),
-        /** IPv4 disabled, IPv6 firewalled. */
+        /** <p>IPv4 disabled, IPv6 firewalled. */
         IPV4_DISABLED_IPV6_FIREWALLED(STATUS_IPV4_DISABLED_IPV6_FIREWALLED, _x("IPv4: Disabled; IPv6: Firewalled")),
-        /** No network interface available on any transport. */
+        /** <p>No network interface available on any transport. */
         DISCONNECTED(STATUS_DISCONNECTED, _x("Disconnected")),
-        /** Transport detection failure, SSU bind port conflict. */
+        /** <p>Transport detection failure, SSU bind port conflict. */
         HOSED(STATUS_HOSED, _x("Port Conflict")),
-        /** Reachability has not been determined on any transport. */
+        /** <p>Reachability has not been determined on any transport. */
         UNKNOWN(STATUS_UNKNOWN, _x("Testing"));
 
-        /** Number for this status. */
+        /** <p>Number for this status. */
         private final int code;
-        /** Text describing the status. */
+        /** <p>Text describing the status. */
         private final String status;
 
         /**
-         * Creates a status with the given code and text.
+         * <p>Creates a status with the given code and text.
          *
          * @param code the integer status code
          * @param status the human-readable status string
@@ -722,7 +724,7 @@ public abstract class CommSystemFacade implements Service {
         }
 
         /**
-         * Get the integer code for this reachability status.
+         * <p>Get the integer code for this reachability status.
          *
          * @return the integer status code
          */
@@ -731,7 +733,7 @@ public abstract class CommSystemFacade implements Service {
         }
 
         /**
-         * Merge the new status with the old status, producing the best combined estimate.
+         * <p>Merge the new status with the old status, producing the best combined estimate.
          *
          * @param oldStatus the previous status
          * @param newStatus the newly observed status
@@ -983,7 +985,7 @@ public abstract class CommSystemFacade implements Service {
         }
 
         /**
-         * Readable status, not translated.
+         * <p>Readable status, not translated.
          *
          * @return the status as a human readable string
          */
@@ -992,7 +994,7 @@ public abstract class CommSystemFacade implements Service {
         }
 
         /**
-         * Status string translated to the current language if available.
+         * <p>Status string translated to the current language if available.
          *
          * @param ctx the context for translation lookup
          * @return translated status string
@@ -1003,7 +1005,7 @@ public abstract class CommSystemFacade implements Service {
         }
 
         /**
-         * String representation of this status.
+         * <p>String representation of this status.
          */
         @Override
         public String toString() {
@@ -1011,7 +1013,7 @@ public abstract class CommSystemFacade implements Service {
         }
 
         /**
-         * Tag for translation.
+         * <p>Tag for translation.
          *
          * @param s the string to mark for extraction
          * @return the string, unchanged and untranslated

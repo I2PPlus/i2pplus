@@ -17,7 +17,7 @@ import net.i2p.router.RouterTestHelper;
 import org.junit.Test;
 
 /**
- * Pins the speed-threshold rank: the boundary profile chosen by the bounded
+ * <p>Pins the speed-threshold rank: the boundary profile chosen by the bounded
  * top-K selection must be the same profile the removed full sort chose, at every
  * qualifying count.
  *
@@ -34,7 +34,7 @@ import org.junit.Test;
 public class ProfileOrganizerSpeedRankDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the pinned clock the
      * decisions are called with.
      *
@@ -43,18 +43,18 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     public ProfileOrganizerSpeedRankDecisionTest() {}
 
     private static final long NOW = 2_000_000_000L;
-    /** Capacity of every qualifying profile; decoys sit below it. */
+    /** <p>Capacity of every qualifying profile; decoys sit below it. */
     private static final float CAPACITY = 10.0f;
     private static final double CAPACITY_THRESHOLD = 10.0;
-    /** Shared context — PeerProfile's constructor wants a log manager and a clock. */
+    /** <p>Shared context — PeerProfile's constructor wants a log manager and a clock. */
     private static final RouterContext CTX = RouterTestHelper.getContext();
-    /** One identity for every profile here; the tests compare profiles, not peers. */
+    /** <p>One identity for every profile here; the tests compare profiles, not peers. */
     private static final Hash PEER = Hash.create(new byte[Hash.HASH_LENGTH]);
 
     // ---- speedThresholdCutoff ----
 
     /**
-     * The 30% fraction and the 50 cap, at the counts that straddle the cap. The
+     * <p>The 30% fraction and the 50 cap, at the counts that straddle the cap. The
      * cap binds from 167 qualifiers, since 167 * 0.3 is the first count whose
      * 30% reaches 50.
      */
@@ -71,7 +71,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
 
     // ---- countQualifying ----
 
-    /** Only profiles passing both gates are counted. */
+    /** <p>Only profiles passing both gates are counted. */
     @Test
     public void countQualifyingCountsOnlyQualifyingProfiles() {
         List<PeerProfile> all = new ArrayList<>();
@@ -87,7 +87,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     // ---- selectSpeedBoundary ----
 
     /**
-     * A lone qualifier is the boundary no matter how many faster profiles are
+     * <p>A lone qualifier is the boundary no matter how many faster profiles are
      * present, because a non-qualifying profile is not in the ranked set at all.
      */
     @Test
@@ -102,7 +102,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
         assertSame(only, ProfileOrganizer.selectSpeedBoundary(all, NOW, CAPACITY_THRESHOLD));
     }
 
-    /** Nothing qualifies, so there is no boundary and the threshold stays unset. */
+    /** <p>Nothing qualifies, so there is no boundary and the threshold stays unset. */
     @Test
     public void noQualifyingPeerYieldsNoBoundary() {
         List<PeerProfile> all = new ArrayList<>();
@@ -115,7 +115,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     }
 
     /**
-     * The regression itself: a full profile set with few qualifiers. The profile
+     * <p>The regression itself: a full profile set with few qualifiers. The profile
      * count puts the rank at the 50 cap and the selection then finds no 51st
      * qualifier and returns nothing, which left the previous threshold in place.
      * The qualifying count (20) puts it at rank 6.
@@ -142,7 +142,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
         assertEquals(15.0f, boundary.getSpeedValue(), 0.0f);
     }
 
-    /** The bounded selection reproduces the full sort at the pinned counts. */
+    /** <p>The bounded selection reproduces the full sort at the pinned counts. */
     @Test
     public void boundaryMatchesFullSortAtPinnedQualifyingCounts() {
         for (int qualifying : new int[] {0, 1, 2, 33, 51, 300}) {
@@ -160,7 +160,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     }
 
     /**
-     * Sweep: random profile counts, random qualifying fractions, distinct speeds
+     * <p>Sweep: random profile counts, random qualifying fractions, distinct speeds
      * so the boundary peer is unique and the comparison is exact rather than on
      * the speed value alone.
      */
@@ -180,7 +180,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     // ---- helpers ----
 
     /**
-     * The pre-optimisation implementation, verbatim: filter, sort the qualifiers
+     * <p>The pre-optimisation implementation, verbatim: filter, sort the qualifiers
      * by speed descending, read rank min(30% of the qualifying count, 50).
      *
      * @param reordered         the profiles to consider, in whatever order the caller has
@@ -203,7 +203,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     }
 
     /**
-     * The k-th fastest qualifying profile by brute force, 1-based.
+     * <p>The k-th fastest qualifying profile by brute force, 1-based.
      *
      * @param all               the profiles to search, in whatever order the caller has them
      * @param capacityThreshold the minimum {@code getCapacityValue()} a profile needs to
@@ -224,7 +224,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     }
 
     /**
-     * {@code qualifyingCount} qualifiers followed by {@code decoys} faster non-qualifiers.
+     * <p>{@code qualifyingCount} qualifiers followed by {@code decoys} faster non-qualifiers.
      *
      * @param qualifyingCount how many profiles qualify: capacity {@code CAPACITY} and active
      * @param decoys          how many profiles to add that fail the capacity gate, half of
@@ -237,7 +237,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     }
 
     /**
-     * Speeds are unique across the whole set, so the sorted boundary is a single
+     * <p>Speeds are unique across the whole set, so the sorted boundary is a single
      * well-defined peer; half of the decoys are active and half inactive, and all
      * are faster than every qualifier.
      *
@@ -265,7 +265,7 @@ public class ProfileOrganizerSpeedRankDecisionTest {
     }
 
     /**
-     * A profile with pinned capacity, activity and speed.
+     * <p>A profile with pinned capacity, activity and speed.
      * <p>Hand-written rather than a Mockito mock: the randomized sweep below
      * builds some 90 000 of these, and three stubbings each put this class past
      * ant's 15s per-class fork timeout, which surfaces as a timeout error with

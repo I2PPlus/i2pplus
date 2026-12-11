@@ -9,82 +9,82 @@ import net.i2p.data.Hash;
 import net.i2p.data.SessionKey;
 
 /**
- * Track the state of a peer test.
+ * <p>Track the state of a peer test.
  * Used only by {@link PeerTestManager}.
  */
 class PeerTestState {
-    /** Nonce identifying this peer test. */
+    /** <p>Nonce identifying this peer test. */
     private final long _testNonce;
-    /** Our role in the test. */
+    /** <p>Our role in the test. */
     private final Role _ourRole;
-    /** True for an IPv6 test. */
+    /** <p>True for an IPv6 test. */
     private final boolean _isIPv6;
-    /** Alice's peer state, when we are Bob. */
+    /** <p>Alice's peer state, when we are Bob. */
     private PeerState2 _alice;
-    /** Alice's IP as seen by Bob or Charlie. */
+    /** <p>Alice's IP as seen by Bob or Charlie. */
     private InetAddress _aliceIP;
-    /** Alice's port as seen by Bob or Charlie. */
+    /** <p>Alice's port as seen by Bob or Charlie. */
     private int _alicePort;
-    /** Bob's peer state, when we are Alice or Charlie. */
+    /** <p>Bob's peer state, when we are Alice or Charlie. */
     private final PeerState _bob;
-    /** Charlie's IP as seen by us. */
+    /** <p>Charlie's IP as seen by us. */
     private InetAddress _charlieIP;
-    /** Charlie's port as seen by us. */
+    /** <p>Charlie's port as seen by us. */
     private int _charliePort;
-    /** Alice's IP as Charlie reported it. */
+    /** <p>Alice's IP as Charlie reported it. */
     private InetAddress _aliceIPFromCharlie;
-    /** Alice's port as Charlie reported it. */
+    /** <p>Alice's port as Charlie reported it. */
     private int _alicePortFromCharlie;
-    /** Alice's introduction key. */
+    /** <p>Alice's introduction key. */
     private SessionKey _aliceIntroKey;
-    /** Alice's cipher key for the test. */
+    /** <p>Alice's cipher key for the test. */
     private SessionKey _aliceCipherKey;
-    /** Alice's MAC key for the test. */
+    /** <p>Alice's MAC key for the test. */
     private SessionKey _aliceMACKey;
-    /** Charlie's introduction key. */
+    /** <p>Charlie's introduction key. */
     private SessionKey _charlieIntroKey;
-    /** Alice's router hash, for SSU2 tests. */
+    /** <p>Alice's router hash, for SSU2 tests. */
     private Hash _aliceHash;
-    /** Charlie's router hash, for SSU2 tests. */
+    /** <p>Charlie's router hash, for SSU2 tests. */
     private Hash _charlieHash;
-    /** Test data for an SSU2 Bob. */
+    /** <p>Test data for an SSU2 Bob. */
     private byte[] _testData;
-    /** Previous Charlies to avoid reusing, for SSU2 Bob. */
+    /** <p>Previous Charlies to avoid reusing, for SSU2 Bob. */
     private final List<Hash> _previousCharlies;
-    /** When the test began. */
+    /** <p>When the test began. */
     private final long _beginTime;
-    /** When we last sent a test packet. */
+    /** <p>When we last sent a test packet. */
     private long _lastSendTime;
-    /** When we last received from Alice. */
+    /** <p>When we last received from Alice. */
     private long _receiveAliceTime;
-    /** When we last received from Bob. */
+    /** <p>When we last received from Bob. */
     private long _receiveBobTime;
-    /** When we last received from Charlie. */
+    /** <p>When we last received from Charlie. */
     private long _receiveCharlieTime;
-    /** When we last sent to Alice. */
+    /** <p>When we last sent to Alice. */
     private long _sendAliceTime;
-    /** When we last sent to Charlie. */
+    /** <p>When we last sent to Charlie. */
     private long _sendCharlieTime;
-    /** Current status of the test. */
+    /** <p>Current status of the test. */
     private int _status;
-    /** Test packets relayed so far. */
+    /** <p>Test packets relayed so far. */
     private final AtomicInteger _packetsRelayed = new AtomicInteger();
 
     /**
-     * Roles for peer testing scenarios.
+     * <p>Roles for peer testing scenarios.
      * Defines the participant's role in connectivity testing.
      */
     public enum Role {
-        /** Initiator peer hash. */
+        /** <p>Initiator peer hash. */
         ALICE,
-        /** Relay peer hash. */
+        /** <p>Relay peer hash. */
         BOB,
-        /** Helper peer hash. */
+        /** <p>Helper peer hash. */
         CHARLIE
     }
 
     /**
-     * Create a new peer test state for the given role.
+     * <p>Create a new peer test state for the given role.
      *
      * @param role our role in the peer test
      * @param bob Bob's PeerState, or null if we are Bob
@@ -102,45 +102,45 @@ class PeerTestState {
     }
 
     /**
-     * Return the test nonce identifier.
+     * <p>Return the test nonce identifier.
      * @return the nonce identifying this test, as supplied to the constructor
      */
     public long getNonce() { return _testNonce; }
 
     /**
-     * Return our role in the peer test.
+     * <p>Return our role in the peer test.
      * @return Alice, Bob, or Charlie
      */
     public Role getOurRole() { return _ourRole; }
 
     /**
-     * Return Bob's PeerState.
+     * <p>Return Bob's PeerState.
      * @return Bob's PeerState, or null if we are Bob
      * @since 0.9.54
      */
     public PeerState getBob() { return _bob; }
 
     /**
-     * Whether this is an IPv6 test.
+     * <p>Whether this is an IPv6 test.
      * @return true for IPv6, false for IPv4
      * @since 0.9.27
      */
     public boolean isIPv6() { return _isIPv6; }
 
     /**
-     * If we are Alice, return the IP that Bob says we can be reached at.
+     * <p>If we are Alice, return the IP that Bob says we can be reached at.
      * The IP that Charlie reports is available via {@link #getAliceIPFromCharlie()}.
      * @return Alice's IP as reported by Bob
      */
     public InetAddress getAliceIP() { return _aliceIP; }
     /**
-     * Return Alice's PeerState2 (SSU2 only).
+     * <p>Return Alice's PeerState2 (SSU2 only).
      * @return Alice's SSU2 state, or null for SSU1
      * @since 0.9.54
      */
     public PeerState2 getAlice() { return _alice; }
     /**
-     * Alice's PeerState2 (SSU2 only).
+     * <p>Alice's PeerState2 (SSU2 only).
      * @param alice Alice's SSU2 state
      * @since 0.9.54
      */
@@ -148,7 +148,7 @@ class PeerTestState {
         _alice = alice;
     }
     /**
-     * Alice's IP, port, and hash.
+     * <p>Alice's IP, port, and hash.
      * @param ip Alice's IP address
      * @param port Alice's port, as seen by the reporter
      * @param hash Alice's Hash (SSU2 only), null for SSU1
@@ -160,25 +160,25 @@ class PeerTestState {
         _aliceHash = hash;
     }
     /**
-     * Return Bob's IP address.
+     * <p>Return Bob's IP address.
      * @return Bob's remote IP
      */
     public InetAddress getBobIP() { return _bob.getRemoteIPAddress(); }
     /**
-     * Return Charlie's IP address.
+     * <p>Return Charlie's IP address.
      * @return Charlie's IP, or null if not set
      */
     public InetAddress getCharlieIP() { return _charlieIP; }
 
     /**
-     * Return Charlie's Hash (SSU2 only).
+     * <p>Return Charlie's Hash (SSU2 only).
      * @return Charlie's Hash, or null for SSU1
      * @since 0.9.57
      */
     public Hash getCharlieHash() { return _charlieHash; }
 
     /**
-     * Charlie's IP, port, and hash.
+     * <p>Charlie's IP, port, and hash.
      * Saves the previous Charlie hash for tracking rotations.
      * @param ip Charlie's IP address
      * @param port Charlie's port, as seen by us
@@ -194,7 +194,7 @@ class PeerTestState {
     }
 
     /**
-     * Return previous Charlie hashes (SSU2 only, Bob only).
+     * <p>Return previous Charlie hashes (SSU2 only, Bob only).
      * Does not include the current Charlie.
      * @return list of previous Charlie hashes, or null if not Bob
      * @since 0.9.57
@@ -202,75 +202,75 @@ class PeerTestState {
     public List<Hash> getPreviousCharlies() { return _previousCharlies; }
 
     /**
-     * Return Alice's IP as reported by Charlie.
+     * <p>Return Alice's IP as reported by Charlie.
      * @return Alice's IP from Charlie's perspective
      */
     public InetAddress getAliceIPFromCharlie() { return _aliceIPFromCharlie; }
     /**
-     * Alice's IP as reported by Charlie.
+     * <p>Alice's IP as reported by Charlie.
      * @param ip Alice's IP from Charlie's perspective
      */
     public void setAliceIPFromCharlie(InetAddress ip) { _aliceIPFromCharlie = ip; }
     /**
-     * If we are Alice, return the port that Bob says we can be reached at.
+     * <p>If we are Alice, return the port that Bob says we can be reached at.
      * The port Charlie reports is available via {@link #getAlicePortFromCharlie()}.
      * @return Alice's port as reported by Bob
      */
     public int getAlicePort() { return _alicePort; }
     /**
-     * Return Bob's port.
+     * <p>Return Bob's port.
      * @return Bob's remote port
      */
     public int getBobPort() { return _bob.getRemotePort(); }
     /**
-     * Return Charlie's port.
+     * <p>Return Charlie's port.
      * @return Charlie's port, or 0 if not set
      */
     public int getCharliePort() { return _charliePort; }
     /**
-     * Charlie's port.
+     * <p>Charlie's port.
      * @param charliePort Charlie's port number
      */
     public void setCharliePort(int charliePort) { _charliePort = charliePort; }
 
     /**
-     * Return Alice's port as reported by Charlie.
+     * <p>Return Alice's port as reported by Charlie.
      * @return Alice's port from Charlie's perspective
      */
     public int getAlicePortFromCharlie() { return _alicePortFromCharlie; }
     /**
-     * Alice's port as reported by Charlie.
+     * <p>Alice's port as reported by Charlie.
      * @param alicePortFromCharlie Alice's port from Charlie's perspective
      */
     public void setAlicePortFromCharlie(int alicePortFromCharlie) { _alicePortFromCharlie = alicePortFromCharlie; }
 
     /**
-     * Return Alice's intro key.
+     * <p>Return Alice's intro key.
      * @return Alice's intro key, or null if not set
      */
     public SessionKey getAliceIntroKey() { return _aliceIntroKey; }
     /**
-     * Alice's intro key.
+     * <p>Alice's intro key.
      * @param key Alice's intro key
      */
     public void setAliceIntroKey(SessionKey key) { _aliceIntroKey = key; }
 
     /**
-     * Return Alice's cipher key.
+     * <p>Return Alice's cipher key.
      * @return the cipher key, or null if not set
      * @since 0.9.52
      */
     public SessionKey getAliceCipherKey() { return _aliceCipherKey; }
 
     /**
-     * Return Alice's MAC key.
+     * <p>Return Alice's MAC key.
      * @return the MAC key, or null if not set
      * @since 0.9.52
      */
     public SessionKey getAliceMACKey() { return _aliceMACKey; }
 
     /**
-     * Alice's cipher and MAC keys.
+     * <p>Alice's cipher and MAC keys.
      * @param ck cipher key
      * @param mk MAC key
      * @since 0.9.52
@@ -281,110 +281,110 @@ class PeerTestState {
     }
 
     /**
-     * Return Charlie's intro key.
+     * <p>Return Charlie's intro key.
      * @return Charlie's intro key, or null if not set
      */
     public SessionKey getCharlieIntroKey() { return _charlieIntroKey; }
     /**
-     * Charlie's intro key.
+     * <p>Charlie's intro key.
      * @param key Charlie's intro key
      */
     public void setCharlieIntroKey(SessionKey key) { _charlieIntroKey = key; }
 
     /**
-     * Return the time when this test began.
+     * <p>Return the time when this test began.
      * @return the begin timestamp
      */
     public long getBeginTime() { return _beginTime; }
 
     /**
-     * Return the time we last sent a packet.
+     * <p>Return the time we last sent a packet.
      * @return the last send timestamp
      */
     public long getLastSendTime() { return _lastSendTime; }
     /**
-     * Time we last sent a packet.
+     * <p>Time we last sent a packet.
      * @param when the last send timestamp
      */
     public void setLastSendTime(long when) { _lastSendTime = when; }
 
     /**
-     * Return the time we last received from Alice.
+     * <p>Return the time we last received from Alice.
      * @return the receive timestamp
      */
     public long getReceiveAliceTime() { return _receiveAliceTime; }
     /**
-     * Time we last received from Alice.
+     * <p>Time we last received from Alice.
      * @param when the receive timestamp
      */
     public void setReceiveAliceTime(long when) { _receiveAliceTime = when; }
 
     /**
-     * Return the time we last received from Bob.
+     * <p>Return the time we last received from Bob.
      * @return the receive timestamp
      */
     public long getReceiveBobTime() { return _receiveBobTime; }
     /**
-     * Time we last received from Bob.
+     * <p>Time we last received from Bob.
      * @param when the receive timestamp
      */
     public void setReceiveBobTime(long when) { _receiveBobTime = when; }
 
     /**
-     * Return the time we last received from Charlie.
+     * <p>Return the time we last received from Charlie.
      * @return the receive timestamp
      */
     public long getReceiveCharlieTime() { return _receiveCharlieTime; }
     /**
-     * Time we last received from Charlie.
+     * <p>Time we last received from Charlie.
      * @param when the receive timestamp
      */
     public void setReceiveCharlieTime(long when) { _receiveCharlieTime = when; }
 
     /**
-     * Return when we last sent to Alice (SSU2 Bob only).
+     * <p>Return when we last sent to Alice (SSU2 Bob only).
      * @return the send timestamp
      * @since 0.9.57
      */
     public long getSendAliceTime() { return _sendAliceTime; }
 
     /**
-     * When we last sent to Alice (SSU2 Bob only).
+     * <p>When we last sent to Alice (SSU2 Bob only).
      * @param when the send timestamp
      * @since 0.9.57
      */
     public void setSendAliceTime(long when) { _sendAliceTime = when; }
 
     /**
-     * Return when we last sent to Charlie (SSU2 Alice only).
+     * <p>Return when we last sent to Charlie (SSU2 Alice only).
      * @return the send timestamp
      * @since 0.9.57
      */
     public long getSendCharlieTime() { return _sendCharlieTime; }
 
     /**
-     * When we last sent to Charlie (SSU2 Alice only).
+     * <p>When we last sent to Charlie (SSU2 Alice only).
      * @param when the send timestamp
      * @since 0.9.57
      */
     public void setSendCharlieTime(long when) { _sendCharlieTime = when; }
 
     /**
-     * Return the status code sent to Alice (SSU2 Bob only).
+     * <p>Return the status code sent to Alice (SSU2 Bob only).
      * @return the status code
      * @since 0.9.57
      */
     public int getStatus() { return _status; }
 
     /**
-     * Status code sent to Alice (SSU2 Bob only).
+     * <p>Status code sent to Alice (SSU2 Bob only).
      * @param status the SSU2 status code to report to Alice
      * @since 0.9.57
      */
     public void setStatus(int status) { _status = status; }
 
     /**
-     * Test data for retransmission.
+     * <p>Test data for retransmission.
      * SSU2 only, used when we are Alice, Bob, or Charlie.
      * @return the test data, or null if not set
      * @since 0.9.57
@@ -392,7 +392,7 @@ class PeerTestState {
     public byte[] getTestData() { return _testData; }
 
     /**
-     * Save the test data for retransmission.
+     * <p>Save the test data for retransmission.
      * SSU2 only, used when we are Alice, Bob, or Charlie.
      * @param data the test data
      * @since 0.9.57
@@ -400,13 +400,13 @@ class PeerTestState {
     public void setTestData(byte[] data) { _testData = data; }
 
     /**
-     * Increment and return the packets relayed count.
+     * <p>Increment and return the packets relayed count.
      * @return the incremented count
      */
     public int incrementPacketsRelayed() { return _packetsRelayed.incrementAndGet(); }
 
     /**
-     * Compact one-line test identifier for log output: the nonce, the family
+     * <p>Compact one-line test identifier for log output: the nonce, the family
      * and our role. No nested peer states, no newlines, no stats.
      *
      * @return the nonce, family and role, on one line
@@ -417,7 +417,7 @@ class PeerTestState {
     }
 
     /**
-     * String representation of this test state.
+     * <p>String representation of this test state.
      */
     @Override
     public String toString() {

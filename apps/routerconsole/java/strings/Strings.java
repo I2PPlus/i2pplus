@@ -1,14 +1,14 @@
 package dummy;
 
 /**
- * Just more strings for xgettext, that don't appear in the source anywhere.
+ * <p>Just more strings for xgettext, that don't appear in the source anywhere.
  * I'm sure there's easier ways to do this, but this will do for now.
  *
  * Obviously, do not compile this.
  */
 class Dummy {
     /**
-     * Creates this holder so the translation calls below are reachable.
+     * <p>Creates this holder so the translation calls below are reachable.
      */
     Dummy() {}
 

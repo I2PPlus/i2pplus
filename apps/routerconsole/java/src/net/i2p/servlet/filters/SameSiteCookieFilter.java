@@ -14,15 +14,15 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Adds SameSite=Lax to all cookies in Set-Cookie headers as defense-in-depth.
+ * <p>Adds SameSite=Lax to all cookies in Set-Cookie headers as defense-in-depth.
  * Primary SameSite is set in web.xml session-config.
  */
 public class SameSiteCookieFilter implements Filter {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(SameSiteCookieFilter.class);
 
     /**
-     * The filter holds no configuration - {@link #init} is a nop and the logger is static - so a
+     * <p>The filter holds no configuration - {@link #init} is a nop and the logger is static - so a
      * bare instance is ready for the container to call {@link #doFilter} on.
      */
     public SameSiteCookieFilter() {}
@@ -68,7 +68,7 @@ public class SameSiteCookieFilter implements Filter {
     }
 
     /**
-     * The Set-Cookie value with {@code SameSite=Lax} added, unless the value
+     * <p>The Set-Cookie value with {@code SameSite=Lax} added, unless the value
      * already names a SameSite attribute of its own.
      *
      * <p>The attribute is looked for case-insensitively, and that fold names a

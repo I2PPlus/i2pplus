@@ -16,18 +16,18 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Run any client applications specified in {@code clients.config}.  If any clientApp
+ * <p>Run any client applications specified in {@code clients.config}.  If any clientApp
  * contains the config property ".onBoot=true" it'll be launched immediately, otherwise
  * it'll get queued up for starting 2 minutes later.
  */
 public class LoadClientAppsJob extends JobImpl {
-    /** Logger for the client app loading. */
+    /** <p>Logger for the client app loading. */
     private final Log _log;
-    /** True once the client apps have been loaded. */
+    /** <p>True once the client apps have been loaded. */
     private static boolean _loaded = false;
 
     /**
-     * Creates the job that loads and starts the configured client apps.
+     * <p>Creates the job that loads and starts the configured client apps.
      *
      * @param ctx the router context supplying the client app config and the log
      */
@@ -37,7 +37,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Load and start the client applications configured in {@code clients.config}.
+     * <p>Load and start the client applications configured in {@code clients.config}.
      */
     public void runJob() {
         synchronized (LoadClientAppsJob.class) {
@@ -80,28 +80,28 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Public for router console only, not for use by others, subject to change.
+     * <p>Public for router console only, not for use by others, subject to change.
      */
     public static class DelayedRunClient extends SimpleTimer2.TimedEvent {
         /**
-         * The router context used to start the app when this event fires.
+         * <p>The router context used to start the app when this event fires.
          */
         protected final RouterContext _ctx;
-        /** Class name of the app to load. */
+        /** <p>Class name of the app to load. */
         private final String _className;
-        /** Name of the client from the config. */
+        /** <p>Name of the client from the config. */
         private final String _clientName;
-        /** Arguments passed to the app. */
+        /** <p>Arguments passed to the app. */
         private final String[] _args;
-        /** Logger for the app loading. */
+        /** <p>Logger for the app loading. */
         private final Log _log;
-        /** Thread group for the app's threads. */
+        /** <p>Thread group for the app's threads. */
         private final ThreadGroup _threadGroup; // NOSONAR S3014 ThreadGroup used for thread naming, not pool management
-        /** Class loader for the app's classes. */
+        /** <p>Class loader for the app's classes. */
         private final ClassLoader _cl;
 
         /**
-         * Caller must call schedule() before this event fires.
+         * <p>Caller must call schedule() before this event fires.
          *
          * @param pool the timer this event is scheduled on
          * @param enclosingContext the router context handed to the client application
@@ -115,7 +115,7 @@ public class LoadClientAppsJob extends JobImpl {
         }
 
         /**
-         * Caller must call schedule() before this event fires.
+         * <p>Caller must call schedule() before this event fires.
          *
          * @param pool the timer this event is scheduled on
          * @param enclosingContext the router context handed to the client application
@@ -138,17 +138,17 @@ public class LoadClientAppsJob extends JobImpl {
         }
 
         /**
-         * Run the configured client application.
+         * <p>Run the configured client application.
          */
         public void timeReached() {
             runClient(_className, _clientName, _args, _ctx, _log, _threadGroup, _cl);
         }
     }
 
-    /** Job waiting for the netdb before loading a client. */
+    /** <p>Job waiting for the netdb before loading a client. */
     private static class WaitForRunningClient extends DelayedRunClient {
         /**
-         * Builds the netdb wait job.
+         * <p>Builds the netdb wait job.
          *
          * @param pool the timer to reschedule on
          * @param enclosingContext the router context
@@ -162,7 +162,7 @@ public class LoadClientAppsJob extends JobImpl {
         }
 
         /**
-         * Wait for the router to be running, then run the configured client application.
+         * <p>Wait for the router to be running, then run the configured client application.
          */
         public void timeReached() {
             if (!_ctx.router().isRunning()) {
@@ -174,7 +174,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Parse arg string into an array of args.
+     * <p>Parse arg string into an array of args.
      * Spaces or tabs separate args.
      * Args may be single- or double-quoted if they contain spaces or tabs.
      * There is no provision for escaping quotes.
@@ -233,7 +233,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Use to test if the class is present,
+     * <p>Use to test if the class is present,
      * to propagate an error back to the user,
      * since {@link #runClient} runs in a separate thread.
      *
@@ -249,7 +249,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Run client in this thread.
+     * <p>Run client in this thread.
      * Used for plugin sub-clients only. Does not register with the ClientAppManager.
      *
      * @param className the client class to run, which must declare a static main(String[])
@@ -264,7 +264,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Run client in this thread.
+     * <p>Run client in this thread.
      * Used for plugin sub-clients only. Does not register with the ClientAppManager.
      *
      * @param className the client class to run, which must declare a static main(String[])
@@ -287,7 +287,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Run client in a new thread.
+     * <p>Run client in a new thread.
      *
      * @param className the client class to run, which must declare a static main(String[])
      * @param clientName can be null
@@ -300,7 +300,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Run client in a new thread.
+     * <p>Run client in a new thread.
      *
      * @param className the client class to run, which must declare a static main(String[])
      * @param clientName can be null
@@ -329,23 +329,23 @@ public class LoadClientAppsJob extends JobImpl {
         t.start();
     }
 
-    /** Runner that loads and starts one client app. */
+    /** <p>Runner that loads and starts one client app. */
     private static final class RunApp implements Runnable {
-        /** Class name of the app to run. */
+        /** <p>Class name of the app to run. */
         private final String _className;
-        /** Name of the app for the logs. */
+        /** <p>Name of the app for the logs. */
         private final String _appName;
-        /** Arguments passed to the app. */
+        /** <p>Arguments passed to the app. */
         private final String[] _args;
-        /** The router context. */
+        /** <p>The router context. */
         private final RouterContext _ctx;
-        /** Logger for the app loading. */
+        /** <p>Logger for the app loading. */
         private final Log _log;
-        /** Class loader for the app's classes. */
+        /** <p>Class loader for the app's classes. */
         private final ClassLoader _cl;
 
         /**
-         * Creates the runnable that loads and starts one client application class.
+         * <p>Creates the runnable that loads and starts one client application class.
          *
          * @param className the class name of the app to run
          * @param appName the name of the app for the logs
@@ -370,7 +370,7 @@ public class LoadClientAppsJob extends JobImpl {
         }
 
         /**
-         * Load and start the client application.
+         * <p>Load and start the client application.
          */
         public void run() {
             boolean ok = false;
@@ -405,7 +405,7 @@ public class LoadClientAppsJob extends JobImpl {
         }
 
         /**
-         * Checks whether the class is a router app.
+         * <p>Checks whether the class is a router app.
          *
          * @param cls the class to check
          * @return true if it is a router app
@@ -415,7 +415,7 @@ public class LoadClientAppsJob extends JobImpl {
         }
 
         /**
-         * Checks whether the class is a client app.
+         * <p>Checks whether the class is a client app.
          *
          * @param cls the class to check
          * @return true if it is a client app
@@ -425,7 +425,7 @@ public class LoadClientAppsJob extends JobImpl {
         }
 
         /**
-         * Checks whether the class implements an interface.
+         * <p>Checks whether the class implements an interface.
          *
          * @param cls the class to check
          * @param intfc the interface to look for
@@ -444,7 +444,7 @@ public class LoadClientAppsJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue
      */

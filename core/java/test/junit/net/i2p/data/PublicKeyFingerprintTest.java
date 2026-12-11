@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.crypto.EncType;
 
 /**
- * How a public key is named in a log line. The routers used to print the first
+ * <p>How a public key is named in a log line. The routers used to print the first
  * six characters of a key's Base 64 in square brackets, and the console log
  * viewer turns any bracketed six characters into a link to a router and any
  * bracketed eight into a link to a lease set - so every key in a log line was a
@@ -22,14 +22,14 @@ import net.i2p.crypto.EncType;
 public class PublicKeyFingerprintTest {
 
     /**
-     * Runs the cases. The helper under test is a method on the key itself, so no
+     * <p>Runs the cases. The helper under test is a method on the key itself, so no
      * context or key manager is needed.
      */
     public PublicKeyFingerprintTest() {
     }
 
     /**
-     * Builds an ElGamal 2048 key from a pattern, so its Base 64 is predictable.
+     * <p>Builds an ElGamal 2048 key from a pattern, so its Base 64 is predictable.
      *
      * @return a key of the length {@link EncType#ELGAMAL_2048} requires, non-null
      */
@@ -40,7 +40,7 @@ public class PublicKeyFingerprintTest {
     }
 
     /**
-     * The fingerprint is eight characters of the key's Base 64 - enough to match
+     * <p>The fingerprint is eight characters of the key's Base 64 - enough to match
      * one key across lines and to see that two keys differ - and never the whole
      * 344-character key.
      */
@@ -56,7 +56,7 @@ public class PublicKeyFingerprintTest {
     }
 
     /**
-     * No brackets: the console log viewer parses a bracketed six or eight
+     * <p>No brackets: the console log viewer parses a bracketed six or eight
      * characters as a router or a lease set and links it, and a public key is
      * neither.
      */
@@ -68,7 +68,7 @@ public class PublicKeyFingerprintTest {
     }
 
     /**
-     * A key with no data has nothing to fingerprint, so it is named in words
+     * <p>A key with no data has nothing to fingerprint, so it is named in words
      * rather than throwing or printing the reference.
      */
     @Test
@@ -79,7 +79,7 @@ public class PublicKeyFingerprintTest {
     }
 
     /**
-     * Two keys over the same bytes name themselves the same way, so a reader can
+     * <p>Two keys over the same bytes name themselves the same way, so a reader can
      * follow one peer across a session's lines.
      */
     @Test
@@ -88,7 +88,7 @@ public class PublicKeyFingerprintTest {
     }
 
     /**
-     * Keys that differ in their leading bytes get different fingerprints - the
+     * <p>Keys that differ in their leading bytes get different fingerprints - the
      * Base 64 prefix is what separates them, which is the point of printing one.
      */
     @Test

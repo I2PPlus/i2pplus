@@ -13,55 +13,55 @@ import net.i2p.data.i2np.I2NPMessageImpl;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * NTCP 2 payload generation and parsing utilities.
+ * <p>NTCP 2 payload generation and parsing utilities.
  *
  * @since 0.9.35
  */
 class NTCP2Payload {
 
     /**
-     * Not instantiated - every member below is static.
+     * <p>Not instantiated - every member below is static.
      */
     NTCP2Payload() {}
 
-    /** Block header size in bytes. */
+    /** <p>Block header size in bytes. */
     public static final int BLOCK_HEADER_SIZE = 3;
 
-    /** Block type of the date and time. */
+    /** <p>Block type of the date and time. */
     private static final int BLOCK_DATETIME = 0;
-    /** Block type of the session options. */
+    /** <p>Block type of the session options. */
     private static final int BLOCK_OPTIONS = 1;
-    /** Block type of the router info. */
+    /** <p>Block type of the router info. */
     private static final int BLOCK_ROUTERINFO = 2;
-    /** Block type of the I2NP message. */
+    /** <p>Block type of the I2NP message. */
     private static final int BLOCK_I2NP = 3;
-    /** Block type of the termination reason. */
+    /** <p>Block type of the termination reason. */
     private static final int BLOCK_TERMINATION = 4;
-    /** Block type of the padding. */
+    /** <p>Block type of the padding. */
     private static final int BLOCK_PADDING = 254;
 
     /**
-     * For all callbacks, recommend throwing exceptions only from the handshake.
+     * <p>For all callbacks, recommend throwing exceptions only from the handshake.
      * Exceptions will get thrown out of {@link #processPayload} and prevent
      * processing of succeeding blocks.
      */
     public interface PayloadCallback {
         /**
-         * Receive the data/time block.
+         * <p>Receive the data/time block.
          * @param time milliseconds since the epoch, as sent in the block
          * @throws DataFormatException if the callback cannot process the block
          */
         public void gotDateTime(long time) throws DataFormatException;
 
         /**
-         * Receive an I2NP message block.
+         * <p>Receive an I2NP message block.
          * @param msg the message, already deserialized out of the frame
          * @throws I2NPMessageException if the callback cannot process the message
          */
         public void gotI2NP(I2NPMessage msg) throws I2NPMessageException;
 
         /**
-         * Receive an options block, the peer's padding negotiation parameters.
+         * <p>Receive an options block, the peer's padding negotiation parameters.
          * @param options the option bytes, copied out of the frame
          * @param isHandshake true only for message 3 part 2
          * @throws DataFormatException if the callback cannot process the block
@@ -69,7 +69,7 @@ class NTCP2Payload {
         public void gotOptions(byte[] options, boolean isHandshake) throws DataFormatException;
 
         /**
-         * Receive a RouterInfo block.
+         * <p>Receive a RouterInfo block.
          * @param ri will already be validated
          * @param isHandshake true only for message 3 part 2
          * @param flood true if the flag byte asks the receiver to flood this RouterInfo
@@ -78,21 +78,21 @@ class NTCP2Payload {
         public void gotRI(RouterInfo ri, boolean isHandshake, boolean flood) throws DataFormatException;
 
         /**
-         * Receive a termination block, the peer is closing the connection.
+         * <p>Receive a termination block, the peer is closing the connection.
          * @param reason the termination reason code
          * @param lastReceived in theory could wrap around to negative, but very unlikely
          */
         public void gotTermination(int reason, long lastReceived);
 
         /**
-         * For stats.
+         * <p>For stats.
          * @param paddingLength the number of padding bytes, not including the 3-byte block header
          * @param frameLength the total size of the frame, including all blocks and block headers
          */
         public void gotPadding(int paddingLength, int frameLength);
 
         /**
-         * Receive an unknown block type.
+         * <p>Receive an unknown block type.
          * @param type the block type byte from the block header
          * @param len the block length in bytes, not counting the 3-byte header
          */
@@ -100,7 +100,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Incoming payload. Calls the callback for each received block.
+     * <p>Incoming payload. Calls the callback for each received block.
      *
      * @param ctx used to deserialize the RouterInfo and I2NP blocks
      * @param cb receives each block in the order it appears in the frame
@@ -180,7 +180,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Check the payload-wide ordering rules for the next block: no block may
+     * <p>Check the payload-wide ordering rules for the next block: no block may
      * follow padding, only padding may follow termination, and the first block
      * of a handshake frame must be a RouterInfo.
      *
@@ -202,7 +202,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Check that the block fits inside the frame.  Called with i pointing just
+     * <p>Check that the block fits inside the frame.  Called with i pointing just
      * past the 3-byte header, so the block's offset is {@code i - 3 - off}.
      * The frame contents are deliberately not included, they may be
      * decrypted data; callers that want a dump log it at DEBUG.
@@ -225,7 +225,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Check that the block type is not allowed in a handshake frame.
+     * <p>Check that the block type is not allowed in a handshake frame.
      *
      * @param isHandshake true for the handshake frame, where the block is not allowed
      * @param type the block's type, for the error message
@@ -237,7 +237,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Parse a DATETIME block (exactly 4 bytes) and report it to the callback.
+     * <p>Parse a DATETIME block (exactly 4 bytes) and report it to the callback.
      *
      * @param cb receives the peer's clock, in milliseconds
      * @param payload the frame bytes
@@ -255,7 +255,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Copy an OPTIONS block and report it to the callback.
+     * <p>Copy an OPTIONS block and report it to the callback.
      *
      * @param cb receives a copy of the block's data
      * @param payload the frame bytes
@@ -272,7 +272,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Deserialize a ROUTERINFO block (a 1-byte flag then the RouterInfo) and
+     * <p>Deserialize a ROUTERINFO block (a 1-byte flag then the RouterInfo) and
      * report it to the callback.
      *
      * @param ctx used to deserialize the RouterInfo
@@ -301,7 +301,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Parse an I2NP block (at least 9 bytes) and report it to the callback.
+     * <p>Parse an I2NP block (at least 9 bytes) and report it to the callback.
      *
      * @param ctx used to deserialize the message
      * @param cb receives the message
@@ -321,7 +321,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Parse a TERMINATION block (at least 9 bytes) and report it to the callback.
+     * <p>Parse a TERMINATION block (at least 9 bytes) and report it to the callback.
      *
      * @param cb receives the reason and the peer's last received date and time
      * @param payload the frame bytes
@@ -341,7 +341,7 @@ class NTCP2Payload {
     }
 
     /**
-     * Write the blocks out to the frame, in list order.
+     * <p>Write the blocks out to the frame, in list order.
      *
      * @param payload writes to it starting at off
      * @param off index in payload to write the first block's header at
@@ -356,15 +356,15 @@ class NTCP2Payload {
     }
 
     /**
-     * Base class for NTCP 2 payload blocks to be transmitted.
+     * <p>Base class for NTCP 2 payload blocks to be transmitted.
      * Not used for receive; we use callbacks instead.
      */
     public abstract static class Block {
-        /** Type of the block being read or written. */
+        /** <p>Type of the block being read or written. */
         private final int type;
 
         /**
-         * Stores the type byte written as the block's first header byte.
+         * <p>Stores the type byte written as the block's first header byte.
          * @param ttype the block type byte, written as the first header byte
          */
         public Block(int ttype) {
@@ -372,7 +372,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Write the block to the target array, returning the new offset.
+         * <p>Write the block to the target array, returning the new offset.
          * @param tgt the destination array
          * @param off index in tgt to write the 3-byte block header at
          * @return the offset just past the block's data
@@ -388,7 +388,7 @@ class NTCP2Payload {
         }
 
         /**
-         * How many bytes the whole block occupies in a frame.
+         * <p>How many bytes the whole block occupies in a frame.
          *
          * @return the size of the block, including the 3 byte header (type and size)
          */
@@ -397,14 +397,14 @@ class NTCP2Payload {
         }
 
         /**
-         * Size of the data, which becomes the length field of the block header.
+         * <p>Size of the data, which becomes the length field of the block header.
          *
          * @return the size of the block, NOT including the 3 byte header (type and size)
          */
         public abstract int getDataLength();
 
         /**
-         * Write the block data to the target array, returning the new offset.
+         * <p>Write the block data to the target array, returning the new offset.
          * @param tgt the destination array
          * @param off index in tgt to write the data at, past the 3-byte header
          * @return the offset just past the written data
@@ -412,7 +412,7 @@ class NTCP2Payload {
         public abstract int writeData(byte[] tgt, int off);
 
         /**
-         * String representation of this block.
+         * <p>String representation of this block.
          */
         @Override
         public String toString() {
@@ -421,16 +421,16 @@ class NTCP2Payload {
     }
 
     /**
-     * Block containing router information.
+     * <p>Block containing router information.
      */
     public static class RIBlock extends Block {
-        /** The encoded router info. */
+        /** <p>The encoded router info. */
         private final byte[] data;
-        /** True if the receiver should flood the router info. */
+        /** <p>True if the receiver should flood the router info. */
         private final boolean f;
 
         /**
-         * Serializes the RouterInfo and records whether the receiver should flood it.
+         * <p>Serializes the RouterInfo and records whether the receiver should flood it.
          * @param ri the RouterInfo to serialize into the block
          * @param flood true to set the flag byte asking the receiver to flood it
          */
@@ -441,7 +441,7 @@ class NTCP2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          * @return the data length
          */
         public int getDataLength() {
@@ -449,7 +449,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Write the block data to the target array.
+         * <p>Write the block data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             tgt[off++] = (byte) (f ? 1 : 0);    // flag
@@ -459,14 +459,14 @@ class NTCP2Payload {
     }
 
     /**
-     * Block containing I2NP message.
+     * <p>Block containing I2NP message.
      */
     public static class I2NPBlock extends Block {
-        /** The message carried in the block. */
+        /** <p>The message carried in the block. */
         private I2NPMessage m;
 
         /**
-         * I2NPBlock.
+         * <p>I2NPBlock.
          * @param msg the message to write, whose size less 7 bytes becomes the block data
          */
         public I2NPBlock(I2NPMessage msg) {
@@ -475,7 +475,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Set the message, for reuse of a pooled block.
+         * <p>Set the message, for reuse of a pooled block.
          * @param msg the message to write in place of the current one
          * @since 0.9.71+
          */
@@ -484,7 +484,7 @@ class NTCP2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          * @return the data length
          */
         public int getDataLength() {
@@ -492,7 +492,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Write the block data to the target array.
+         * <p>Write the block data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             return m.toRawByteArrayNTCP2(tgt, off);
@@ -500,16 +500,16 @@ class NTCP2Payload {
     }
 
     /**
-     * Block containing padding data.
+     * <p>Block containing padding data.
      */
     public static class PaddingBlock extends Block {
-        /** Size of the padding, in bytes. */
+        /** <p>Size of the padding, in bytes. */
         private int sz;
-        /** The app context. */
+        /** <p>The app context. */
         private final I2PAppContext ctx;
 
         /**
-         * With zero-filled data.
+         * <p>With zero-filled data.
          * @param size number of padding bytes to write, not counting the 3-byte header
          */
         public PaddingBlock(int size) {
@@ -517,7 +517,7 @@ class NTCP2Payload {
         }
 
         /**
-         * With random data.
+         * <p>With random data.
          * @param context supplies the random source for the padding, null to zero-fill
          * @param size number of padding bytes to write, not counting the 3-byte header
          */
@@ -528,7 +528,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Set the size, for reuse of a pooled block.
+         * <p>Set the size, for reuse of a pooled block.
          * @param size number of padding bytes to write, not counting the 3-byte header
          * @since 0.9.71+
          */
@@ -537,7 +537,7 @@ class NTCP2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          * @return the data length
          */
         public int getDataLength() {
@@ -545,7 +545,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Write the block data to the target array.
+         * <p>Write the block data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             if (ctx != null)
@@ -557,15 +557,15 @@ class NTCP2Payload {
     }
 
     /**
-     * Block containing the current date and time.
+     * <p>Block containing the current date and time.
      * Used for time synchronization in NTCP2 protocol.
      */
     public static class DateTimeBlock extends Block {
-        /** The date and time sent in the payload. */
+        /** <p>The date and time sent in the payload. */
         private final long now;
 
         /**
-         * Captures the current clock time for the timestamp the block carries.
+         * <p>Captures the current clock time for the timestamp the block carries.
          * @param ctx clock source for the timestamp the block carries
          */
         public DateTimeBlock(I2PAppContext ctx) {
@@ -574,7 +574,7 @@ class NTCP2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          * @return the data length
          */
         public int getDataLength() {
@@ -582,7 +582,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Write the block data to the target array.
+         * <p>Write the block data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             DataHelper.toLong(tgt, off, 4, (now + 500) / 1000);
@@ -591,14 +591,14 @@ class NTCP2Payload {
     }
 
     /**
-     * Block containing options data.
+     * <p>Block containing options data.
      */
     public static class OptionsBlock extends Block {
-        /** The option flags sent in the payload. */
+        /** <p>The option flags sent in the payload. */
         private final byte[] opts;
 
         /**
-         * Holds the option bytes, copied into the block verbatim.
+         * <p>Holds the option bytes, copied into the block verbatim.
          * @param options the option bytes, copied into the block verbatim
          */
         public OptionsBlock(byte[] options) {
@@ -607,7 +607,7 @@ class NTCP2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          * @return the data length
          */
         public int getDataLength() {
@@ -615,7 +615,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Write the block data to the target array.
+         * <p>Write the block data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             System.arraycopy(opts, 0, tgt, off, opts.length);
@@ -624,16 +624,16 @@ class NTCP2Payload {
     }
 
     /**
-     * Block containing termination data.
+     * <p>Block containing termination data.
      */
     public static class TerminationBlock extends Block {
-        /** The termination reason sent in the payload. */
+        /** <p>The termination reason sent in the payload. */
         private final byte rsn;
-        /** When the message was received, per the sender. */
+        /** <p>When the message was received, per the sender. */
         private final long rcvd;
 
         /**
-         * Records the termination reason code and the peer's received frame count.
+         * <p>Records the termination reason code and the peer's received frame count.
          * @param reason termination reason code (0-255)
          * @param lastReceived count of valid frames the peer has received from us
          */
@@ -644,7 +644,7 @@ class NTCP2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          * @return the data length
          */
         public int getDataLength() {
@@ -652,7 +652,7 @@ class NTCP2Payload {
         }
 
         /**
-         * Write the block data to the target array.
+         * <p>Write the block data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             DataHelper.toLong8(tgt, off, rcvd);

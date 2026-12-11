@@ -13,34 +13,34 @@ import net.i2p.data.SessionTag;
 import net.i2p.router.crypto.TransientSessionKeyManager;
 
 /**
- * Multiplexed session key manager combining ElGamal and ECIES key management.
+ * <p>Multiplexed session key manager combining ElGamal and ECIES key management.
  *
  * @since 0.9.44
  */
 public class MuxedSKM extends SessionKeyManager {
 
-    /** The ElGamal session keys. */
+    /** <p>The ElGamal session keys. */
     private final TransientSessionKeyManager _elg;
-    /** The ratcheted ECIES session keys. */
+    /** <p>The ratcheted ECIES session keys. */
     private final RatchetSKM _ec;
-    /** Counts the ElGamal keys handed out. */
+    /** <p>Counts the ElGamal keys handed out. */
     private final AtomicInteger _elgCounter = new AtomicInteger();
-    /** Counts the ratcheted keys handed out. */
+    /** <p>Counts the ratcheted keys handed out. */
     private final AtomicInteger _ecCounter = new AtomicInteger();
     /**
-     * How much slower the ElGamal slow decrypt is than the ratchet one, so its
+     * <p>How much slower the ElGamal slow decrypt is than the ratchet one, so its
      * success count is divided by this much before the two are compared.
      */
     static final int ELG_SLOW_FACTOR = 5;
 
     /**
-     * Size of the sampling window. Once both counters are individually
+     * <p>Size of the sampling window. Once both counters are individually
      * meaningful and their sum passes this, the window rolls over so the
      * ordering tracks recent traffic instead of the whole session.
      */
     static final int RESTART_COUNTERS = 500;
     /**
-     * Combines ElGamal and ECIES SKMs with adaptive decrypt ordering.
+     * <p>Combines ElGamal and ECIES SKMs with adaptive decrypt ordering.
      *
      * @param elg the ElGamal key manager handling legacy transient sessions
      * @param ec the ratchet key manager handling ECIES-X25519 sessions
@@ -51,14 +51,14 @@ public class MuxedSKM extends SessionKeyManager {
         _ec = ec;
     }
     /**
-     * Return the ElGamal key manager that handles legacy transient sessions.
+     * <p>Return the ElGamal key manager that handles legacy transient sessions.
      *
      * @return the ElGamal session key manager this instance multiplexes
      */
 
     public TransientSessionKeyManager getElgSKM() { return _elg; }
     /**
-     * Return the ratchet key manager that handles ECIES-X25519 sessions.
+     * <p>Return the ratchet key manager that handles ECIES-X25519 sessions.
      *
      * @return the ratchet session key manager this instance multiplexes
      */
@@ -66,7 +66,7 @@ public class MuxedSKM extends SessionKeyManager {
     public RatchetSKM getECSKM() { return _ec; }
 
     /**
-     * Should we try the Ratchet slow decrypt before ElG slow decrypt?
+     * <p>Should we try the Ratchet slow decrypt before ElG slow decrypt?
      * Adaptive test based on previous mix of traffic for this SKM,
      * as reported by reportDecryptResult().
      *
@@ -85,7 +85,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * Whether the sampling window is full and both counters should start over,
+     * <p>Whether the sampling window is full and both counters should start over,
      * so the ordering tracks recent traffic rather than the whole session.
      * Both counters have to be individually meaningful, or a one-sided flood
      * would reset a window that still says something about the other path.
@@ -102,7 +102,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * The ordering the current window favours, with the ElGamal count discounted
+     * <p>The ordering the current window favours, with the ElGamal count discounted
      * because the ratchet slow decrypt is the cheaper of the two to try first.
      *
      * @param ec successful ratchet decrypts in the current window
@@ -115,7 +115,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * Reset one counter to start a fresh window, only if nothing was recorded
+     * <p>Reset one counter to start a fresh window, only if nothing was recorded
      * since the value the decision was taken on. A plain set(0) would discard
      * any success logged between that read and the reset, which is how the
      * counters used to lose counts under concurrent decrypts.
@@ -130,7 +130,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * Report the result of a slow decrypt attempt.
+     * <p>Report the result of a slow decrypt attempt.
      *
      * @param isRatchet true for EC, false for ElG
      * @param success true for successful decrypt
@@ -146,7 +146,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return the current key
      */
     @Override
@@ -158,7 +158,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return the current or new key
      */
     @Override
@@ -170,7 +170,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void createSession(PublicKey target, SessionKey key) {
@@ -182,7 +182,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public SessionKey createSession(PublicKey target) {
@@ -193,7 +193,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public SessionTag consumeNextAvailableTag(PublicKey target, SessionKey key) {
@@ -204,7 +204,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * EC only.
+     * <p>EC only.
      *
      * @param target the destination to take an available session tag from
      * @return the oldest unconsumed tag, or null if the target is not an ECIES-X25519 key
@@ -217,7 +217,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * Not used; tag management is handled by the ratchet protocol.
+     * <p>Not used; tag management is handled by the ratchet protocol.
      *
      * @return 0, tag management is handled by ratchet protocol
      */
@@ -225,7 +225,7 @@ public class MuxedSKM extends SessionKeyManager {
     public int getTagsToSend() { return 0; }
 
     /**
-     * Not used; thresholds are not used for ratchet sessions.
+     * <p>Not used; thresholds are not used for ratchet sessions.
      *
      * @return 0, threshold not used for ratchet sessions
      */
@@ -233,7 +233,7 @@ public class MuxedSKM extends SessionKeyManager {
     public int getLowThreshold() { return 0; }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return whether send tags
      */
     @Override
@@ -245,7 +245,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      * @return whether send tags
      */
     @Override
@@ -256,7 +256,7 @@ public class MuxedSKM extends SessionKeyManager {
         return false;
     }
 
-    /** Delegates to the appropriate key manager by encryption type. */
+    /** <p>Delegates to the appropriate key manager by encryption type. */
     @Override
     public int getAvailableTags(PublicKey target, SessionKey key) {
         EncType type = target.getType();
@@ -267,7 +267,7 @@ public class MuxedSKM extends SessionKeyManager {
         return 0;
     }
 
-    /** Delegates to the appropriate key manager by encryption type. */
+    /** <p>Delegates to the appropriate key manager by encryption type. */
     @Override
     public long getAvailableTimeLeft(PublicKey target, SessionKey key) {
         EncType type = target.getType();
@@ -279,7 +279,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public TagSetHandle tagsDelivered(PublicKey target, SessionKey key, Set<SessionTag> sessionTags) {
@@ -290,7 +290,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void tagsReceived(SessionKey key, Set<SessionTag> sessionTags) {
@@ -298,7 +298,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void tagsReceived(SessionKey key, Set<SessionTag> sessionTags, long expire) {
@@ -306,7 +306,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * EC only
+     * <p>EC only
      * One time session.
      *
      * @param key the session the tag was received on
@@ -318,7 +318,7 @@ public class MuxedSKM extends SessionKeyManager {
         _ec.tagsReceived(key, tag, expire);
     }
 
-    /** Tries ElGamal tag lookup first, falls back to ratchet lookup. */
+    /** <p>Tries ElGamal tag lookup first, falls back to ratchet lookup. */
     @Override
     public SessionKey consumeTag(SessionTag tag) {
         SessionKey rv = _elg.consumeTag(tag);
@@ -329,21 +329,21 @@ public class MuxedSKM extends SessionKeyManager {
         return rv;
     }
 
-    /** Shuts down both ElGamal and ECIES key managers. */
+    /** <p>Shuts down both ElGamal and ECIES key managers. */
     @Override
     public void shutdown() {
         _elg.shutdown();
         _ec.shutdown();
     }
 
-    /** Renders debug status for both key managers. */
+    /** <p>Renders debug status for both key managers. */
     @Override
     public void renderStatusHTML(Writer out) throws IOException {
         _elg.renderStatusHTML(out);
         _ec.renderStatusHTML(out);
     }
 
-    /** Sums the debug stats of both key managers, null if neither tracks them. */
+    /** <p>Sums the debug stats of both key managers, null if neither tracks them. */
     @Override
     public long[] getDebugStats() {
         long[] a = _elg.getDebugStats();
@@ -356,7 +356,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void failTags(PublicKey target, SessionKey key, TagSetHandle ts) {
@@ -366,7 +366,7 @@ public class MuxedSKM extends SessionKeyManager {
     }
 
     /**
-     * ElG only.
+     * <p>ElG only.
      */
     @Override
     public void tagsAcked(PublicKey target, SessionKey key, TagSetHandle ts) {

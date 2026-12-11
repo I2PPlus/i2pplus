@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * The decision behind the cap on how many tunnels this router offers for
+ * <p>The decision behind the cap on how many tunnels this router offers for
  * transit, {@code router.maxParticipatingTunnels}.
  *
  * <p>The cap is raised while the transit tunnels in use approach it, which is a
@@ -20,18 +20,18 @@ import org.junit.Test;
  */
 public class TunerParticipatingTunnelsDecisionTest {
 
-    /** Runs the decisions; it holds no state. */
+    /** <p>Runs the decisions; it holds no state. */
     public TunerParticipatingTunnelsDecisionTest() {}
 
-    /** Range and step of the cap as shipped. */
+    /** <p>Range and step of the cap as shipped. */
     private static final int MIN = 500;
     private static final int MAX = 20000;
     private static final int STEP = 500;
-    /** The cap the operator configured. */
+    /** <p>The cap the operator configured. */
     private static final int CONFIGURED = 1000;
 
     /**
-     * Runs one pass with a healthy, uncongested, idle system and no heap
+     * <p>Runs one pass with a healthy, uncongested, idle system and no heap
      * pressure, so the transit usage alone decides.
      *
      * @param current the cap as it stands
@@ -43,21 +43,21 @@ public class TunerParticipatingTunnelsDecisionTest {
                                                 true, false, false, 0.5);
     }
 
-    /** Approaching the cap at 70% raises it by twice the step. */
+    /** <p>Approaching the cap at 70% raises it by twice the step. */
     @Test
     public void nearingTheCapRaisesItAtDoubleStep() {
         assertEquals(2000, quiet(1000, 800));
         assertEquals(2000, quiet(1000, 701));
     }
 
-    /** Past half the cap there is less urgency, and the step is a single one. */
+    /** <p>Past half the cap there is less urgency, and the step is a single one. */
     @Test
     public void overHalfTheCapRaisesItOneStep() {
         assertEquals(1500, quiet(1000, 600));
         assertEquals(1500, quiet(1000, 501));
     }
 
-    /** Between a quarter and a half of the cap the pass has nothing to say. */
+    /** <p>Between a quarter and a half of the cap the pass has nothing to say. */
     @Test
     public void midRangeUsageLeavesTheCapAlone() {
         assertEquals(1000, quiet(1000, 350));
@@ -65,7 +65,7 @@ public class TunerParticipatingTunnelsDecisionTest {
     }
 
     /**
-     * Well under the cap gives the headroom back, one step at a time, and stops
+     * <p>Well under the cap gives the headroom back, one step at a time, and stops
      * at the configured value.
      */
     @Test
@@ -77,7 +77,7 @@ public class TunerParticipatingTunnelsDecisionTest {
     }
 
     /**
-     * A cap already at or below the configured value is not raised by quiet
+     * <p>A cap already at or below the configured value is not raised by quiet
      * transit: only the transit peers approaching it, or heap pressure easing,
      * take it back up.
      */
@@ -88,7 +88,7 @@ public class TunerParticipatingTunnelsDecisionTest {
     }
 
     /**
-     * Heap pressure is the one thing that takes the cap under the configured
+     * <p>Heap pressure is the one thing that takes the cap under the configured
      * value, and it goes as low as the range minimum.
      */
     @Test
@@ -99,7 +99,7 @@ public class TunerParticipatingTunnelsDecisionTest {
                                                            true, false, false, 0.95));
     }
 
-    /** Heap pressure at the bound itself is not yet pressure. */
+    /** <p>Heap pressure at the bound itself is not yet pressure. */
     @Test
     public void heapPressureAtTheBoundDoesNotLowerTheCap() {
         assertEquals(1000, Tuner.participatingTunnelsTarget(1000, MIN, CONFIGURED, MAX, STEP, 400,
@@ -107,7 +107,7 @@ public class TunerParticipatingTunnelsDecisionTest {
     }
 
     /**
-     * A busy stretch that is not healthy does not raise the cap, and usage in
+     * <p>A busy stretch that is not healthy does not raise the cap, and usage in
      * the middle of the range does not lower it either.
      */
     @Test
@@ -120,13 +120,13 @@ public class TunerParticipatingTunnelsDecisionTest {
                                                             true, false, true, 0.5));
     }
 
-    /** A cap of zero cannot be divided into, and is not moved by usage. */
+    /** <p>A cap of zero cannot be divided into, and is not moved by usage. */
     @Test
     public void aZeroCapIsLeftAlone() {
         assertEquals(0, quiet(0, 0));
     }
 
-    /** The raise is held to the range maximum. */
+    /** <p>The raise is held to the range maximum. */
     @Test
     public void theRaiseStopsAtTheRangeMaximum() {
         assertEquals(MAX, quiet(MAX, MAX));

@@ -3,7 +3,7 @@ package net.i2p.data.i2np;
 import net.i2p.I2PAppContext;
 
 /**
- * Internal use only, to convert an inbound STBM to a reply.
+ * <p>Internal use only, to convert an inbound STBM to a reply.
  * Never serialized/deserialized/sent/received.
  * See BuildHandler and BuildReplyHandler.
  *
@@ -11,16 +11,16 @@ import net.i2p.I2PAppContext;
  */
 public class ShortTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     /**
-     * Impossible value, more than 1 byte.
+     * <p>Impossible value, more than 1 byte.
      */
     public static final int MESSAGE_TYPE = 999;
     /**
-     * Byte length every short build record in this reply must have.
+     * <p>Byte length every short build record in this reply must have.
      */
     public static final int SHORT_RECORD_SIZE = ShortTunnelBuildMessage.SHORT_RECORD_SIZE;
 
     /**
-     * Creates a reply with preallocated slots for the given number of records.
+     * <p>Creates a reply with preallocated slots for the given number of records.
      *
      * @param context the context owning the reply's random source and clock
      * @param records number of short build records to preallocate slots for
@@ -30,7 +30,7 @@ public class ShortTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Store a build record, checking its length.
+     * <p>Store a build record, checking its length.
      * @param record must be ShortEncryptedBuildRecord or null
      */
     @Override
@@ -41,20 +41,20 @@ public class ShortTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Written length of the message body, zero since never serialized.
+     * <p>Written length of the message body, zero since never serialized.
      */
     @Override
     protected int calculateWrittenLength() { return 0; }
 
     /**
-     * I2NP message type of a short tunnel build reply, never sent.
+     * <p>I2NP message type of a short tunnel build reply, never sent.
      * @return {@link #MESSAGE_TYPE}, 999
      */
     @Override
     public int getType() { return MESSAGE_TYPE; }
 
     /**
-     * Unsupported; the reply is never deserialized.
+     * <p>Unsupported; the reply is never deserialized.
      * @throws UnsupportedOperationException always, nothing constructs this from wire data
      */
     @Override
@@ -63,7 +63,7 @@ public class ShortTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Unsupported; the reply is never serialized.
+     * <p>Unsupported; the reply is never serialized.
      * @throws UnsupportedOperationException always, nothing puts this type on the wire
      */
     @Override
@@ -72,7 +72,7 @@ public class ShortTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * String form for debugging, showing the id and record count.
+     * <p>String form for debugging, showing the id and record count.
      */
     @Override
     public String toString() {

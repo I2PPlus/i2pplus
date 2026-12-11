@@ -18,7 +18,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Tests the two lease-eligibility floors a pool mints a LeaseSet at.
+ * <p>Tests the two lease-eligibility floors a pool mints a LeaseSet at.
  *
  * <p>The pool's normal floor ({@code LEASE_MIN_REMAINING_MS}, 3 minutes) is a
  * propagation rule: an advertised lease has to outlive the trip to the floodfills.
@@ -35,20 +35,20 @@ import net.i2p.router.TunnelPoolSettings;
 public class TunnelPoolMintFloorTest {
 
     /**
-     * JUnit fixture object; every test builds its own pool over the shared
+     * <p>JUnit fixture object; every test builds its own pool over the shared
      * context, so the instance carries no state.
      */
     public TunnelPoolMintFloorTest() {
     }
 
-    /** Shared router context for the pools and tunnels this test builds. */
+    /** <p>Shared router context for the pools and tunnels this test builds. */
     private static RouterContext _ctx;
 
-    /** One minute in milliseconds, for the lifetimes below. */
+    /** <p>One minute in milliseconds, for the lifetimes below. */
     private static final long MINUTE = 60 * 1000L;
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -56,7 +56,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * A started client inbound pool wanting the given number of tunnels.
+     * <p>A started client inbound pool wanting the given number of tunnels.
      *
      * <p>Started, because a dead pool refuses to mint a LeaseSet at all and the
      * floor under test would never be reached. {@code _alive} is set directly
@@ -77,7 +77,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * A tested-GOOD three-hop inbound tunnel with the given identity and remaining
+     * <p>A tested-GOOD three-hop inbound tunnel with the given identity and remaining
      * life.
      *
      * <p>Three hops, not one: the collection pass turns a zero-hop tunnel away
@@ -116,7 +116,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each fixture tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each fixture tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -131,7 +131,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * The receive tunnel id of the lease at the given index.
+     * <p>The receive tunnel id of the lease at the given index.
      *
      * @param ls the minted LeaseSet
      * @param index which lease to read
@@ -142,7 +142,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * The end date of the lease at the given index, in ms since the epoch.
+     * <p>The end date of the lease at the given index, in ms since the epoch.
      *
      * @param ls the minted LeaseSet
      * @param index which lease to read
@@ -155,7 +155,7 @@ public class TunnelPoolMintFloorTest {
     // ---- the two floors ----
 
     /**
-     * A pool holding one healthy and one near-expiry tunnel advertises only the
+     * <p>A pool holding one healthy and one near-expiry tunnel advertises only the
      * healthy one at the normal floor, and both at the emergency floor.
      *
      * <p>This is the live-router case exactly: a pool with tunnels in hand, one of
@@ -191,7 +191,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * A pool whose only tunnel sits inside the normal floor publishes nothing at
+     * <p>A pool whose only tunnel sits inside the normal floor publishes nothing at
      * that floor when it has never published a GOOD LeaseSet.
      *
      * <p>The degraded fallback is withheld until a GOOD set has been published once,
@@ -207,7 +207,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * The advertised lease still carries an honest end date.
+     * <p>The advertised lease still carries an honest end date.
      *
      * <p>{@code computeLeaseEndDate} subtracts a 60s safety margin and floors the
      * result at 60s, so a tunnel with two minutes of life yields a lease of one
@@ -232,7 +232,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * The lower floor does not reach down to a tunnel it cannot honestly name.
+     * <p>The lower floor does not reach down to a tunnel it cannot honestly name.
      *
      * <p>Ten seconds of life is under even the emergency floor, and the lease that
      * would come out of it is floored at 60s — a date the tunnel cannot keep. The
@@ -247,7 +247,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * A tunnel that clears both floors is advertised identically by both mints —
+     * <p>A tunnel that clears both floors is advertised identically by both mints —
      * the widening must not change the healthy path.
      */
     @Test
@@ -265,7 +265,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * The emergency mint does not answer from the cached LeaseSet.
+     * <p>The emergency mint does not answer from the cached LeaseSet.
      *
      * <p>The cached copy was assembled under the normal floor, so it is exactly what
      * an emergency caller is asking to replace. Here the tunnel's expiry is pulled
@@ -297,7 +297,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * A hop whose expiration was never set does not shorten the lease.
+     * <p>A hop whose expiration was never set does not shorten the lease.
      *
      * <p>{@code HopConfig} starts its expiration at {@code -1}, and
      * {@code buildLeaseFromTunnel()} bounds the lease by the gateway hop's
@@ -328,7 +328,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * A hop that does carry a date still bounds the lease — the guard above must
+     * <p>A hop that does carry a date still bounds the lease — the guard above must
      * not disable the real rule.
      *
      * <p>The gateway hop is what actually routes the bytes, so a lease may not
@@ -351,7 +351,7 @@ public class TunnelPoolMintFloorTest {
     }
 
     /**
-     * The normal mint does answer from the cache, so the emergency path is the only
+     * <p>The normal mint does answer from the cache, so the emergency path is the only
      * one that re-reads the tunnels.
      *
      * <p>Pins the other half of the cache rule: the cache is not bypassed for

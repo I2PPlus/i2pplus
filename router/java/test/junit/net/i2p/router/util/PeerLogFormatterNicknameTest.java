@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The nickname cap. A destination nickname is whatever the client asked for,
+ * <p>The nickname cap. A destination nickname is whatever the client asked for,
  * and a torrent client names its pool after the torrent - this router has seen
  * 70-character names, and a name that long leaves no room for the sentence the
  * pool is the subject of. These tests pin the cut and the rule that it leaves no
@@ -19,7 +19,7 @@ public class PeerLogFormatterNicknameTest {
         return sb.toString();
     }
 
-    /** A name at or under the cap is returned as sent, character for character. */
+    /** <p>A name at or under the cap is returned as sent, character for character. */
     @Test
     public void testShortNameIsReturnedUnchanged() {
         assertEquals("ZzzOTtra", PeerLogFormatter.nickname("ZzzOTtra"));
@@ -27,14 +27,14 @@ public class PeerLogFormatterNicknameTest {
         assertEquals(at, PeerLogFormatter.nickname(at));
     }
 
-    /** No nickname at all stays null - the caller picks the hash form. */
+    /** <p>No nickname at all stays null - the caller picks the hash form. */
     @Test
     public void testNullStaysNull() {
         assertNull(PeerLogFormatter.nickname(null));
     }
 
     /**
-     * A long name is cut to the cap, and the cap is short enough to sit at the
+     * <p>A long name is cut to the cap, and the cap is short enough to sit at the
      * head of a log row and leave the rest of the line for the message.
      */
     @Test
@@ -45,7 +45,7 @@ public class PeerLogFormatterNicknameTest {
     }
 
     /**
-     * The cut is silent: no ellipsis, no marker. The guide bans "..." in a log
+     * <p>The cut is silent: no ellipsis, no marker. The guide bans "..." in a log
      * message, and a fake word ending reads worse than a clean one.
      */
     @Test
@@ -57,7 +57,7 @@ public class PeerLogFormatterNicknameTest {
     }
 
     /**
-     * A name broken after a separator does not end on one - a trailing dash or
+     * <p>A name broken after a separator does not end on one - a trailing dash or
      * underscore reads as a value cut off mid-token, and the guide wants a row
      * that reads as prose.
      */
@@ -68,7 +68,7 @@ public class PeerLogFormatterNicknameTest {
     }
 
     /**
-     * Every separator the torrent names actually use is dropped from the cut
+     * <p>Every separator the torrent names actually use is dropped from the cut
      * end, and nothing else is touched - a name cut on a letter keeps it.
      */
     @Test

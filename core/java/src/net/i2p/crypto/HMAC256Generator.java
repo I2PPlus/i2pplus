@@ -13,7 +13,7 @@ import javax.crypto.Mac;
 import javax.crypto.SecretKey;
 
 /**
- * HMAC-SHA256 message authentication code generator for I2P cryptographic operations.
+ * <p>HMAC-SHA256 message authentication code generator for I2P cryptographic operations.
  * <p>
  * This class provides HMAC-SHA256 calculation using the standard JCA Mac interface,
  * ensuring compatibility with {@code javax.crypto.Mac.getInstance("HmacSHA256")}.
@@ -33,16 +33,16 @@ import javax.crypto.SecretKey;
  */
 public final class HMAC256Generator extends HMACGenerator {
 
-    /** Initialized MACs ready for reuse. */
+    /** <p>Initialized MACs ready for reuse. */
     private final LinkedBlockingQueue<Mac> _macs;
 
-    /** Whether initialized MACs are pooled. */
+    /** <p>Whether initialized MACs are pooled. */
     private static final boolean CACHE = true;
-    /** MACs held for reuse. */
+    /** <p>MACs held for reuse. */
     private static final int CACHE_SIZE = 8;
 
     /**
-     * Create a new HMAC256Generator.
+     * <p>Create a new HMAC256Generator.
      *
      * @param context not read; the generator keeps no reference to it
      */
@@ -52,7 +52,7 @@ public final class HMAC256Generator extends HMACGenerator {
     }
 
     /**
-     * Calculate the HMAC of the data with the given key.
+     * <p>Calculate the HMAC of the data with the given key.
      * Outputs 32 bytes to target starting at targetOffset.
      *
      * @throws UnsupportedOperationException if the JVM does not support it
@@ -65,7 +65,7 @@ public final class HMAC256Generator extends HMACGenerator {
     }
 
     /**
-     * Calculate the HMAC of the data with the given key.
+     * <p>Calculate the HMAC of the data with the given key.
      * Outputs 32 bytes to target starting at targetOffset.
      *
      * @param key first 32 bytes used as the key
@@ -92,7 +92,7 @@ public final class HMAC256Generator extends HMACGenerator {
     }
 
     /**
-     * Verify the MAC inline, reducing some unnecessary memory churn.
+     * <p>Verify the MAC inline, reducing some unnecessary memory churn.
      *
      * @param key session key to verify the MAC with
      * @param curData MAC to verify
@@ -114,7 +114,7 @@ public final class HMAC256Generator extends HMACGenerator {
     }
 
     /**
-     * Package private for HKDF.
+     * <p>Package private for HKDF.
      *
      * @return cached or a {@link javax.crypto.Mac#getInstance(String) Mac} for "HmacSHA256"
      * @since 0.9.48
@@ -132,7 +132,7 @@ public final class HMAC256Generator extends HMACGenerator {
     }
 
     /**
-     * Release a Mac back to the pool.
+     * <p>Release a Mac back to the pool.
      * Mac will be reset, discarding any accumulated message state.
      * Per the JCA contract, {@link Mac#reset} "resets this Mac object to
      * the state it was in when previously initialized via a call to
@@ -155,7 +155,7 @@ public final class HMAC256Generator extends HMACGenerator {
     }
 
     /**
-     * Performance-optimized SecretKey implementation for HMAC operations.
+     * <p>Performance-optimized SecretKey implementation for HMAC operations.
      * <p>
      * This class provides an efficient SecretKey implementation that avoids
      * unnecessary key data copying during construction for improved performance.
@@ -173,11 +173,11 @@ public final class HMAC256Generator extends HMACGenerator {
      * @since 0.9.38
      */
     static final class HMACKey implements SecretKey {
-        /** The data being authenticated. */
+        /** <p>The data being authenticated. */
         private final byte[] _data;
 
         /**
-         * Key data.
+         * <p>Key data.
          * @param data the key data
          */
         public HMACKey(byte[] data) {

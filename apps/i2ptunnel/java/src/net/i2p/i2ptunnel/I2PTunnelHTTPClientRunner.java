@@ -16,7 +16,7 @@ import net.i2p.client.streaming.I2PSocket;
 import net.i2p.util.I2PAppThread;
 
 /**
- * HTTP client runner that filters response headers to enforce the
+ * <p>HTTP client runner that filters response headers to enforce the
  * "Connection: close" header, ensuring browsers treat the connection as non-persistent,
  * even if the server doesn't comply.
  * <p>This class is internal and not part of a stable public API.
@@ -25,18 +25,18 @@ import net.i2p.util.I2PAppThread;
  * <p><b>Thread Safety:</b> This class is not thread-safe. It is expected to be used by a single connection thread.
  */
 public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
-    /** Time allowed for closing a socket. */
+    /** <p>Time allowed for closing a socket. */
     private static final int CLOSE_SOCKET_TIMEOUT = 5000;
-    /** Delay before closing a socket. */
+    /** <p>Delay before closing a socket. */
     private static final int SOCKET_CLOSE_DELAY = 100;
 
-    /** The stream writing the HTTP response. */
+    /** <p>The stream writing the HTTP response. */
     private HTTPResponseOutputStream _hout;
-    /** True for a HEAD request. */
+    /** <p>True for a HEAD request. */
     private final boolean _isHead;
 
     /**
-     * Constructs a new HTTP client runner.
+     * <p>Constructs a new HTTP client runner.
      *
      * @param s local socket (browser side)
      * @param i2ps connected I2P socket
@@ -60,7 +60,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * <p>True here: an HTTP request/response strictly precedes its response,
      * so a peer that never sends the first byte must be torn down by the
      * initial-response deadline instead of hanging the runner forever (read
@@ -73,6 +73,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     protected boolean trackInitialResponseDeadline() { return true; }
 
     /**
+     * <p>
      * Returns a filtered HTTP response OutputStream that enforces the "Connection: close" header.
      * Should be called only once per instance.
      *
@@ -90,7 +91,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Should we keep the local browser socket open when done?
+     * <p>Should we keep the local browser socket open when done?
      * Checks the HTTPResponseOutputStream's keep-alive decision based on actual response headers.
      * @since 0.9.62
      */
@@ -100,7 +101,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Should we keep the I2P socket open when done?
+     * <p>Should we keep the I2P socket open when done?
      * Checks the HTTPResponseOutputStream's keep-alive decision based on actual response headers.
      * @since 0.9.62
      */
@@ -110,7 +111,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Body-delivery progress from the HTTP response stream, for Range resume.
+     * <p>Body-delivery progress from the HTTP response stream, for Range resume.
      *
      * @return progress snapshot, or null if the response stream is not up yet
      * @since 0.9.71+
@@ -123,7 +124,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Put the response stream into mid-body resume mode (swallow next headers).
+     * <p>Put the response stream into mid-body resume mode (swallow next headers).
      *
      * @since 0.9.71+
      */
@@ -133,7 +134,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Whether the last body-resume attempt failed with a transient status
+     * <p>Whether the last body-resume attempt failed with a transient status
      * (408/502/503/504) rather than a real stall.  Observed once, then cleared
      * so the next attempt starts fresh.
      *
@@ -148,7 +149,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Peek at the latched transient-failure flag without clearing it — used
+     * <p>Peek at the latched transient-failure flag without clearing it — used
      * by the forwarder finally-block to keep the browser stream open while
      * the non-Range fallback is still pending.
      *
@@ -161,7 +162,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Helper method to close resources quietly.
+     * <p>Helper method to close resources quietly.
      *
      * @param resource may be null
      */
@@ -173,7 +174,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Closes all streams and sockets, respecting keep-alive settings.
+     * <p>Closes all streams and sockets, respecting keep-alive settings.
      * Optionally closes I2P socket in a background thread if keep-alive is enabled on the browser socket.
      */
     @Override
@@ -244,7 +245,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Flushes or closes the socket output.
+     * <p>Flushes or closes the socket output.
      *
      * @param i2pout the socket output to flush
      * @param keepaliveI2P true to keep the socket open
@@ -259,18 +260,18 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
-     * Background thread to close I2P socket without blocking the main thread.
+     * <p>Background thread to close I2P socket without blocking the main thread.
      */
     private class I2PSocketCloser extends I2PAppThread {
-        /** The socket input to drain. */
+        /** <p>The socket input to drain. */
         private final InputStream in;
-        /** The socket output to close. */
+        /** <p>The socket output to close. */
         private final OutputStream out;
-        /** The socket to close. */
+        /** <p>The socket to close. */
         private final I2PSocket s;
 
         /**
-         * Closes one client socket in the background.
+         * <p>Closes one client socket in the background.
          *
          * @param i2pin the socket input to drain
          * @param i2pout the socket output to close

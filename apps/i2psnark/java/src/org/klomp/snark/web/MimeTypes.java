@@ -29,6 +29,7 @@ import net.i2p.util.SystemVersion;
 
 import java.nio.charset.StandardCharsets;
 /**
+ * <p>
  * Based on MimeTypes from Jetty 6.1.26, heavily simplified and modified to remove all dependencies
  * on Jetty libs.
  *
@@ -40,11 +41,11 @@ import java.nio.charset.StandardCharsets;
  */
 class MimeTypes {
 
-    /** File extension to content type, loaded from the mime database. */
+    /** <p>File extension to content type, loaded from the mime database. */
     private final Map<String, String> _mimeMap;
 
     /**
-     * Create an empty table, pre-loaded with the system MIME map on Unix hosts with
+     * <p>Create an empty table, pre-loaded with the system MIME map on Unix hosts with
      * at least 100MB of heap; skipped on Windows, macOS and small-heap configurations.
      */
     public MimeTypes() {
@@ -55,7 +56,7 @@ class MimeTypes {
     }
 
     /**
-     * Load MIME type mappings from a resource file.
+     * <p>Load MIME type mappings from a resource file.
      *
      * @param resourcePath the resource path in the classpath, without ".properties" extension
      */
@@ -64,7 +65,7 @@ class MimeTypes {
     }
 
     /**
-     * Tries both webapp and system class loader, since Jetty blocks its classes from the webapp
+     * <p>Tries both webapp and system class loader, since Jetty blocks its classes from the webapp
      * class loader.
      *
      * @param map the map filled with lower-case extension to MIME type mappings
@@ -93,7 +94,7 @@ class MimeTypes {
     }
 
     /**
-     * Load mime types from /etc/mime.types. Format: mimetype suffix1 suffix2 ...
+     * <p>Load mime types from /etc/mime.types. Format: mimetype suffix1 suffix2 ...
      *
      * @since 0.9.54
      */
@@ -115,7 +116,7 @@ class MimeTypes {
     }
 
     /**
-     * The MIME type by filename extension.
+     * <p>The MIME type by filename extension.
      *
      * <p>Returns ONLY local mappings. Caller should use getServletContext().getMimeType() if this
      * returns null.
@@ -141,7 +142,7 @@ class MimeTypes {
     }
 
     /**
-     * Add a MIME mapping.
+     * <p>Add a MIME mapping.
      *
      * @param extension the file extension (without the dot), case-insensitive
      * @param type the MIME type to associate with the extension

@@ -11,7 +11,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins the bound on the PEX-advertised peers a torrent remembers. The set was written to
+ * <p>Pins the bound on the PEX-advertised peers a torrent remembers. The set was written to
  * with no cap and drained only when the torrent could use another connection, so a
  * torrent sitting at its connection cap kept every peer the swarm ever advertised to it -
  * each one holding a full I2P destination - for the whole life of the torrent.
@@ -20,21 +20,21 @@ import net.i2p.I2PAppContext;
  */
 public class PEXPeerCapTest {
 
-    /** Piece length in bytes for the fixture torrent. */
+    /** <p>Piece length in bytes for the fixture torrent. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
-    /** Pieces in the fixture torrent, enough for the 16-connection tier. */
+    /** <p>Pieces in the fixture torrent, enough for the 16-connection tier. */
     private static final int PIECES = 64;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PEXPeerCapTest() {}
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -61,7 +61,7 @@ public class PEXPeerCapTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk. The caller must halt it to stop
+     * <p>A coordinator over a torrent with nothing on disk. The caller must halt it to stop
      * the checker timer.
      *
      * @return a coordinator whose every piece of the fixture torrent is wanted
@@ -76,7 +76,7 @@ public class PEXPeerCapTest {
     }
 
     /**
-     * A bandwidth listener that reports no limit, so the connection cap is set by the
+     * <p>A bandwidth listener that reports no limit, so the connection cap is set by the
      * torrent's piece count alone.
      */
     private static class NullBWL implements BandwidthListener {
@@ -129,7 +129,7 @@ public class PEXPeerCapTest {
     }
 
     /**
-     * The bound follows the torrent's own peer ask, so a torrent that would ask a tracker
+     * <p>The bound follows the torrent's own peer ask, so a torrent that would ask a tracker
      * for four peers does not retain hundreds of destinations, and one that asks for
      * sixteen retains more.
      */
@@ -142,7 +142,7 @@ public class PEXPeerCapTest {
     }
 
     /**
-     * A tiny torrent still keeps a usable reserve, so a PEX reply that arrives while the
+     * <p>A tiny torrent still keeps a usable reserve, so a PEX reply that arrives while the
      * torrent holds its full connection set is not thrown away entirely.
      */
     @Test
@@ -153,7 +153,7 @@ public class PEXPeerCapTest {
     }
 
     /**
-     * The bound stays a bound: far below the global connection maximum of 300, so the set
+     * <p>The bound stays a bound: far below the global connection maximum of 300, so the set
      * cannot grow into the unbounded retention it replaces.
      */
     @Test
@@ -163,7 +163,7 @@ public class PEXPeerCapTest {
     }
 
     /**
-     * Room is left for the whole set when it is empty, none when it is exactly full, and
+     * <p>Room is left for the whole set when it is empty, none when it is exactly full, and
      * a negative value once it has been overrun, which the caller treats as full.
      */
     @Test
@@ -175,7 +175,7 @@ public class PEXPeerCapTest {
     }
 
     /**
-     * The bound a real torrent gets is derived from that torrent's own ask, not from a
+     * <p>The bound a real torrent gets is derived from that torrent's own ask, not from a
      * constant shared by every torrent.
      *
      * @throws Throwable on coordinator construction failure

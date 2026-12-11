@@ -37,7 +37,7 @@ import javax.lang.model.util.SimpleElementVisitor14;
 import com.sun.source.doctree.DocTree;
 
 /**
- * An item to be included in the index pages and in interactive search.
+ * <p>An item to be included in the index pages and in interactive search.
  *
  * <p>
  * Items are primarily defined by their position in the documentation,
@@ -78,7 +78,7 @@ import com.sun.source.doctree.DocTree;
 public class IndexItem {
 
     /**
-     * The "category" used to group items for the interactive search index.
+     * <p>The "category" used to group items for the interactive search index.
      * Categories correspond directly to the JavaScript files that will be generated.
      */
     public enum Category {
@@ -90,7 +90,7 @@ public class IndexItem {
     }
 
     /**
-     * The kind of index item. Index items can represent program elements,
+     * <p>The kind of index item. Index items can represent program elements,
      * various doc comment tags, or other resources such as summary pages.
      *
      * Values in this enum must match elements in array itemDesc in
@@ -122,7 +122,7 @@ public class IndexItem {
         SUMMARY_PAGE;
 
         /**
-         * {@return the kind of index item for a program element}
+         * <p>{@return the kind of index item for a program element}
          */
         public static Kind ofElement(Element elem, Utils utils) {
             return switch (elem.getKind()) {
@@ -143,7 +143,7 @@ public class IndexItem {
         }
 
         /**
-         * {@return the kind of index item for a doc comment tag}
+         * <p>{@return the kind of index item for a doc comment tag}
          */
         public static Kind ofDocTree(DocTree tree) {
             return switch (tree.getKind()) {
@@ -157,47 +157,47 @@ public class IndexItem {
     }
 
     /**
-     * The presentation string for the item. It must be non-empty.
+     * <p>The presentation string for the item. It must be non-empty.
      */
     private final String label;
 
     /**
-     * The element for the item. It is only null for items for summary pages that are not
+     * <p>The element for the item. It is only null for items for summary pages that are not
      * associated with any specific element.
      *
      */
     private final Element element;
 
     /**
-     * The URL pointing to the element, doc tree or page being indexed.
+     * <p>The URL pointing to the element, doc tree or page being indexed.
      * It may be empty if the information can be determined from other fields.
      */
     private String url = "";
 
     /**
-     * The containing module, if any, for the item.
+     * <p>The containing module, if any, for the item.
      * It will be empty if the element is not in a package, and may be omitted if the
      * name of the package is unique.
      */
     private String containingModule = "";
 
     /**
-     * The containing package, if any, for the item.
+     * <p>The containing package, if any, for the item.
      */
     private String containingPackage = "";
 
     /**
-     * The containing class, if any, for the item.
+     * <p>The containing class, if any, for the item.
      */
     private String containingClass = "";
 
     /**
-     * The kind of the item.
+     * <p>The kind of the item.
      */
     private final Kind kind;
 
     /**
-     * Creates an index item for a module element.
+     * <p>Creates an index item for a module element.
      *
      * @param moduleElement the element
      * @param utils         the common utilities class
@@ -209,7 +209,7 @@ public class IndexItem {
     }
 
     /**
-     * Creates an index item for a package element.
+     * <p>Creates an index item for a package element.
      *
      * @param packageElement the element
      * @param utils          the common utilities class
@@ -221,7 +221,7 @@ public class IndexItem {
     }
 
     /**
-     * Creates an index item for a type element.
+     * <p>Creates an index item for a type element.
      * Note: use {@code getElement()} to access this value, not {@code getTypeElement}.
      *
      * @param typeElement the element
@@ -234,7 +234,7 @@ public class IndexItem {
     }
 
     /**
-     * Creates an index item for a member element.
+     * <p>Creates an index item for a member element.
      * Note: the given type element may not be the same as the enclosing element of the member
      *       in cases where the enclosing element is not visible in the documentation.
      *
@@ -261,7 +261,7 @@ public class IndexItem {
     }
 
     /**
-     * Creates an index item for a node in the doc comment for an element.
+     * <p>Creates an index item for a node in the doc comment for an element.
      * The node should only be one that gives rise to an entry in the index.
      *
      * @param element     the element
@@ -305,7 +305,7 @@ public class IndexItem {
     }
 
     /**
-     * Creates an index item for a summary page, that is not associated with any element or
+     * <p>Creates an index item for a summary page, that is not associated with any element or
      * node in a doc comment.
      *
      * @param category the category for the item
@@ -347,7 +347,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the label of the item.
+     * <p>Returns the label of the item.
      *
      * @return the label
      */
@@ -356,7 +356,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the part of the label after the last dot, or the whole label if there are no dots.
+     * <p>Returns the part of the label after the last dot, or the whole label if there are no dots.
      *
      * @return the simple name
      */
@@ -365,7 +365,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the label with a fully-qualified type name.
+     * <p>Returns the label with a fully-qualified type name.
      * (Used to determine if labels are unique or need to be qualified.)
      *
      * @param utils the common utilities class
@@ -384,7 +384,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the element associate with this item, or {@code null}.
+     * <p>Returns the element associate with this item, or {@code null}.
      *
      * @return the element
      */
@@ -393,7 +393,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the category for this item, that indicates the JavaScript file
+     * <p>Returns the category for this item, that indicates the JavaScript file
      * in which this item should be written.
      *
      * @return the category
@@ -444,7 +444,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the type element that is documented as containing a member element,
+     * <p>Returns the type element that is documented as containing a member element,
      * or {@code null} if this item does not represent a member element.
      *
      * @return the type element
@@ -454,7 +454,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the documentation tree node for this item, of {@code null} if this item
+     * <p>Returns the documentation tree node for this item, of {@code null} if this item
      * does not represent a documentation tree node.
      *
      * @return the documentation tree node
@@ -464,7 +464,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns {@code true} if this index is for an element.
+     * <p>Returns {@code true} if this index is for an element.
      *
      * @return {@code true} if this index is for an element
      */
@@ -473,7 +473,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns {@code true} if this index is for a tag in a doc comment.
+     * <p>Returns {@code true} if this index is for a tag in a doc comment.
      *
      * @return {@code true} if this index is for a tag in a doc comment
      */
@@ -482,7 +482,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns {@code true} if this index is for a specific kind of tag in a doc comment.
+     * <p>Returns {@code true} if this index is for a specific kind of tag in a doc comment.
      *
      * @return {@code true} if this index is for a specific kind of tag in a doc comment
      */
@@ -492,7 +492,7 @@ public class IndexItem {
     }
 
     /**
-     * Sets the URL for the item, when it cannot otherwise be inferred from other fields.
+     * <p>Sets the URL for the item, when it cannot otherwise be inferred from other fields.
      *
      * @param u the url
      *
@@ -504,7 +504,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the URL for this item, or an empty string if no value has been set.
+     * <p>Returns the URL for this item, or an empty string if no value has been set.
      *
      * @return the URL for this item, or an empty string if no value has been set
      */
@@ -513,7 +513,7 @@ public class IndexItem {
     }
 
     /**
-     * Sets the name of the containing module for this item.
+     * <p>Sets the name of the containing module for this item.
      *
      * @param m the module
      *
@@ -525,7 +525,7 @@ public class IndexItem {
     }
 
     /**
-     * Sets the name of the containing package for this item.
+     * <p>Sets the name of the containing package for this item.
      *
      * @param p the package
      *
@@ -537,7 +537,7 @@ public class IndexItem {
     }
 
     /**
-     * Sets the name of the containing class for this item.
+     * <p>Sets the name of the containing class for this item.
      *
      * @param c the class
      *
@@ -549,7 +549,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns a description of the element owning the documentation comment for this item,
+     * <p>Returns a description of the element owning the documentation comment for this item,
      * or {@code null} if this is not a item for a tag for an item in a documentation tag.
      *
      * @return the description of the element that owns this item
@@ -559,7 +559,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns the kind of this item.
+     * <p>Returns the kind of this item.
      *
      * @return the item kind
      */
@@ -568,7 +568,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns a description of the tag for this item or an empty string if no
+     * <p>Returns a description of the tag for this item or an empty string if no
      * description is available for this item.
      *
      * @return the description of the tag
@@ -578,7 +578,7 @@ public class IndexItem {
     }
 
     /**
-     * Returns a string representing this item in JSON notation.
+     * <p>Returns a string representing this item in JSON notation.
      *
      * @return a string representing this item in JSON notation
      */

@@ -12,7 +12,7 @@ import net.i2p.data.PublicKey;
 import org.junit.Test;
 
 /**
- * Which SSU2 handshake failure is ours and which one the peer caused.
+ * <p>Which SSU2 handshake failure is ours and which one the peer caused.
  *
  * <p>Both arrive at the establishment catches as the same unchecked type. The
  * handshake reads answer a corrupt packet, and a peer that puts a low-order X25519
@@ -32,18 +32,18 @@ import org.junit.Test;
  */
 public class EstablishFaultDecisionTest {
 
-    /** The key type the SSU2 handshake runs its Diffie-Hellman with. */
+    /** <p>The key type the SSU2 handshake runs its Diffie-Hellman with. */
     private static final EncType TYPE = EncType.ECIES_X25519;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public EstablishFaultDecisionTest() {}
 
     /**
-     * A fault in the state we hold for the peer is ours, and belongs in the log.
+     * <p>A fault in the state we hold for the peer is ours, and belongs in the log.
      */
     @Test
     public void ourOwnStateFaultIsOurs() {
@@ -54,7 +54,7 @@ public class EstablishFaultDecisionTest {
     }
 
     /**
-     * The Diffie-Hellman's rejection of a low-order point is not ours. It has to
+     * <p>The Diffie-Hellman's rejection of a low-order point is not ours. It has to
      * stay the plain IllegalArgumentException this decision runs on, or a peer's
      * per-packet junk starts costing a warning again.
      */
@@ -78,7 +78,7 @@ public class EstablishFaultDecisionTest {
     }
 
     /**
-     * A corrupt packet is remote junk, whichever layer noticed it.
+     * <p>A corrupt packet is remote junk, whichever layer noticed it.
      */
     @Test
     public void aCorruptPacketIsNotOurs() {
@@ -87,7 +87,7 @@ public class EstablishFaultDecisionTest {
     }
 
     /**
-     * Our fault stays inside IllegalArgumentException, so every caller that already
+     * <p>Our fault stays inside IllegalArgumentException, so every caller that already
      * catches that keeps taking it: the outbound path marks the peer unreachable and
      * fails the message on that catch, and narrowing the type would let a fault
      * escape it instead.

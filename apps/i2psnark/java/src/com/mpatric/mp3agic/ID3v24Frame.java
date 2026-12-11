@@ -1,10 +1,10 @@
 package com.mpatric.mp3agic;
 
-/** A frame of an ID3v2.4 tag. */
+/** <p>A frame of an ID3v2.4 tag. */
 public class ID3v24Frame extends ID3v2Frame {
 
     /**
-     * Reads a frame out of a tag buffer.
+     * <p>Reads a frame out of a tag buffer.
      *
      * @param buffer the tag bytes
      * @param offset where the frame starts
@@ -15,7 +15,7 @@ public class ID3v24Frame extends ID3v2Frame {
     }
 
     /**
-     * Creates a frame from an id and its contents.
+     * <p>Creates a frame from an id and its contents.
      *
      * @param id the four-character frame id
      * @param data the frame's contents

@@ -16,7 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests that a news entry's title reaches the console as text.
+ * <p>Tests that a news entry's title reaches the console as text.
  * <p>
  * The title is written into the page by the news renderer and by the sidebar
  * heading list. It used to be written as received, so whoever holds a news
@@ -30,21 +30,21 @@ import org.junit.Test;
  */
 public class NewsTitleEscapingTest {
 
-    /** Markup a news signer can put in an entry title. */
+    /** <p>Markup a news signer can put in an entry title. */
     private static final String MARKUP = "<style>body{color:red}</style>" +
                                          "<meta http-equiv=refresh content=\"0;url=/peers\">";
 
-    /** Builds and tears down its own news manager and entry for each case. */
+    /** <p>Builds and tears down its own news manager and entry for each case. */
     public NewsTitleEscapingTest() {}
 
-    /** Context the news manager is registered in. */
+    /** <p>Context the news manager is registered in. */
     private I2PAppContext _ctx;
 
-    /** The manager registered for this test, unregistered afterwards. */
+    /** <p>The manager registered for this test, unregistered afterwards. */
     private NewsManager _nmgr;
 
     /**
-     * Registers one entry whose title is markup, skipping the class when no
+     * <p>Registers one entry whose title is markup, skipping the class when no
      * client app manager is available to register it in.
      */
     @Before
@@ -65,7 +65,7 @@ public class NewsTitleEscapingTest {
         _nmgr.addEntries(Collections.singletonList(entry));
     }
 
-    /** Takes the news manager back out of the context. */
+    /** <p>Takes the news manager back out of the context. */
     @After
     public void tearDown() {
         ClientAppManager cmgr = _ctx.clientAppManager();
@@ -73,7 +73,7 @@ public class NewsTitleEscapingTest {
     }
 
     /**
-     * The title's markup is escaped, so no element from it is live in the page.
+     * <p>The title's markup is escaped, so no element from it is live in the page.
      */
     @Test
     public void titleMarkupIsEscaped() {
@@ -84,7 +84,7 @@ public class NewsTitleEscapingTest {
     }
 
     /**
-     * The entry body is markup by design and is still written as markup.
+     * <p>The entry body is markup by design and is still written as markup.
      */
     @Test
     public void entryContentStaysMarkup() {

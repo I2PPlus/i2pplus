@@ -4,27 +4,27 @@ import java.util.Arrays;
 import org.bouncycastle.util.Util;
 
 /**
- * Private key parameters for ML-KEM (Module-Lattice Key Encapsulation Mechanism).
+ * <p>Private key parameters for ML-KEM (Module-Lattice Key Encapsulation Mechanism).
  * Contains the private key components including seed, secret, and related values.
  */
 public class MLKEMPrivateKeyParameters
     extends MLKEMKeyParameters
 {
-    /** Secret vector s. */
+    /** <p>Secret vector s. */
     final byte[] s;
-    /** Hash of public key. */
+    /** <p>Hash of public key. */
     final byte[] hpk;
-    /** Nonce value. */
+    /** <p>Nonce value. */
     final byte[] nonce;
-    /** Public key t component. */
+    /** <p>Public key t component. */
     final byte[] t;
-    /** Public key rho component. */
+    /** <p>Public key rho component. */
     final byte[] rho;
-    /** Optional seed for deterministic key gen. */
+    /** <p>Optional seed for deterministic key gen. */
     final byte[] seed;
 
     /**
-     * Builds a private key from its already separated components.
+     * <p>Builds a private key from its already separated components.
      *
      * @param params the ML-KEM parameter set this key belongs to
      * @param s the secret vector
@@ -39,7 +39,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Builds a private key from its components and regeneration seed.
+     * <p>Builds a private key from its components and regeneration seed.
      *
      * @param params the ML-KEM parameter set this key belongs to
      * @param s the secret vector
@@ -62,7 +62,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Rebuilds a private key from a seed-based or expanded encoding.
+     * <p>Rebuilds a private key from a seed-based or expanded encoding.
      *
      * @param params the ML-KEM parameter set this key belongs to
      * @param encoding the private key in either the seed-based or the expanded packed form
@@ -101,7 +101,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Returns the expanded encoding of this key.
+     * <p>Returns the expanded encoding of this key.
      *
      * @return the concatenation of s, t, rho, hpk and nonce, the expanded form
      *         accepted by the two-argument constructor
@@ -112,7 +112,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Returns a copy of the public key hash.
+     * <p>Returns a copy of the public key hash.
      *
      * @return a copy of the hash of the corresponding public key
      */
@@ -122,7 +122,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Returns a copy of the nonce.
+     * <p>Returns a copy of the nonce.
      *
      * @return a copy of the nonce value
      */
@@ -132,7 +132,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Public key.
+     * <p>Public key.
      *
      * @return the encoded public key matching this private key
      */
@@ -142,7 +142,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Public key parameters.
+     * <p>Public key parameters.
      *
      * @return the public key parameters matching this private key
      */
@@ -152,7 +152,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Returns a copy of the public key rho component.
+     * <p>Returns a copy of the public key rho component.
      *
      * @return a copy of the public key rho component
      */
@@ -162,7 +162,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Returns a copy of the secret vector.
+     * <p>Returns a copy of the secret vector.
      *
      * @return a copy of the secret vector
      */
@@ -172,7 +172,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Returns a copy of the public key t component.
+     * <p>Returns a copy of the public key t component.
      *
      * @return a copy of the public key t component
      */
@@ -182,7 +182,7 @@ public class MLKEMPrivateKeyParameters
     }
 
     /**
-     * Returns a copy of the deterministic key generation seed.
+     * <p>Returns a copy of the deterministic key generation seed.
      *
      * @return a copy of the deterministic key generation seed, or null when
      *         this key was not generated from one

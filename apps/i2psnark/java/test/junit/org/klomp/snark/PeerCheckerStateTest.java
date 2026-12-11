@@ -4,7 +4,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * The words the peer check pass logs for the four choke flags. A reader has to be
+ * <p>The words the peer check pass logs for the four choke flags. A reader has to be
  * able to tell whose half of the pair each clause describes, and no clause may be a
  * bare true or false, which the console renders as a glyph.
  *
@@ -13,12 +13,12 @@ import static org.junit.Assert.*;
 public class PeerCheckerStateTest {
 
     /**
-     * Test instance; every test builds a clause and reads it back.
+     * <p>Test instance; every test builds a clause and reads it back.
      */
     public PeerCheckerStateTest() {
     }
 
-    /** Our half names both what we want and what we do to the peer. */
+    /** <p>Our half names both what we want and what we do to the peer. */
     @Test
     public void ourHalfNamesOurWantAndOurChoke() {
         assertEquals("We want pieces from it, we are choking it",
@@ -31,7 +31,7 @@ public class PeerCheckerStateTest {
                      PeerCheckerTask.ourState(false, false));
     }
 
-    /** Their half names both what they want and what they do to us. */
+    /** <p>Their half names both what they want and what they do to us. */
     @Test
     public void theirHalfNamesTheirWantAndTheirChoke() {
         assertEquals("It wants pieces from us, it is choking us",
@@ -45,7 +45,7 @@ public class PeerCheckerStateTest {
     }
 
     /**
-     * Neither clause is a bare boolean or a yes/no word, and each says who acts:
+     * <p>Neither clause is a bare boolean or a yes/no word, and each says who acts:
      * ours speaks of it, theirs speaks of us.
      */
     @Test

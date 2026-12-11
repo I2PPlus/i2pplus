@@ -23,13 +23,13 @@ import net.i2p.update.*;
  * </p>
  */
 class UnsignedUpdateHandler implements Checker, Updater {
-    /** The router context the handler runs in. */
+    /** <p>The router context the handler runs in. */
     private final RouterContext _context;
-    /** The manager that installs the update. */
+    /** <p>The manager that installs the update. */
     private final ConsoleUpdateManager _mgr;
 
     /**
-     * Hold the router context and the update manager that the checker and
+     * <p>Hold the router context and the update manager that the checker and
      * runner created here need; no work happens in the constructor.
      *
      * @param ctx router context used for config and clock access
@@ -41,7 +41,7 @@ class UnsignedUpdateHandler implements Checker, Updater {
     }
 
     /**
-     * The single download location for the unsigned update, taken from the
+     * <p>The single download location for the unsigned update, taken from the
      * {@code ConfigUpdateHandler} zip URL property. Unlike the signed
      * sources this list never has more than one entry.
      *
@@ -61,7 +61,7 @@ class UnsignedUpdateHandler implements Checker, Updater {
     }
 
     /**
-     * Offer a checker for the unsigned router zip, or nothing at all if this
+     * <p>Offer a checker for the unsigned router zip, or nothing at all if this
      * type or method is not the one being asked about, no source is
      * configured, or no previous check time has been stamped yet.
      *
@@ -90,7 +90,7 @@ class UnsignedUpdateHandler implements Checker, Updater {
     }
 
     /**
-     * Start a download and return a handle to the download task.
+     * <p>Start a download and return a handle to the download task.
      * Should not block.
      *
      * @param id plugin name or ignored

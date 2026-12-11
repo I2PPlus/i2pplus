@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * The shared HKDF that every blinding operation goes through (A-3). The cache
+ * <p>The shared HKDF that every blinding operation goes through (A-3). The cache
  * is keyed on the context object and the method promises a non-null result, but
  * a null context matched the never-built cache slot (null == null), skipped the
  * build, and handed back null - the caller then failed lines later on an
@@ -16,7 +16,7 @@ import net.i2p.I2PAppContext;
 public class BlindingHkdfTest {
 
     /**
-     * A context gets an HKDF, and the same context gets the same one back.
+     * <p>A context gets an HKDF, and the same context gets the same one back.
      */
     @Test
     public void testTheSameContextGetsTheSameHkdf() {
@@ -27,7 +27,7 @@ public class BlindingHkdfTest {
     }
 
     /**
-     * A second context is not served the first context's instance - the cache
+     * <p>A second context is not served the first context's instance - the cache
      * is keyed on the context, not global.
      */
     @Test
@@ -41,7 +41,7 @@ public class BlindingHkdfTest {
     }
 
     /**
-     * A null context fails at the entry point, not somewhere inside the caller.
+     * <p>A null context fails at the entry point, not somewhere inside the caller.
      */
     @Test
     public void testANullContextIsRejectedAtTheEntry() {

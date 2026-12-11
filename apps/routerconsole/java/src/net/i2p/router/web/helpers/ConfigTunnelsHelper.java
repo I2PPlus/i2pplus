@@ -15,18 +15,18 @@ import net.i2p.router.transport.TransportUtil;
 import net.i2p.router.web.HelperBase;
 
 /**
- * Helper for tunnels configuration page rendering and form processing.
+ * <p>Helper for tunnels configuration page rendering and form processing.
  * @since 0.9.33
  */
 public class ConfigTunnelsHelper extends HelperBase {
-    /** Creates a helper for the tunnels config page. */
+    /** <p>Creates a helper for the tunnels config page. */
     public ConfigTunnelsHelper() { super(); }
-    /** Form field prefix of the hop settings. */
+    /** <p>Form field prefix of the hop settings. */
     private static final String HOP = "hop";
-    /** Form field prefix of the tunnel settings. */
+    /** <p>Form field prefix of the tunnel settings. */
     private static final String TUNNEL = "tunnel";
     /**
-     * Render the tunnel configuration form.
+     * <p>Render the tunnel configuration form.
      *
      * @return the HTML form
      */
@@ -103,13 +103,13 @@ public class ConfigTunnelsHelper extends HelperBase {
     }
 
     /**
-     * Sort tunnels by the name of the tunnel.
+     * <p>Sort tunnels by the name of the tunnel.
      * @since 0.9.57
      */
     private class TPComparator implements Comparator<TunnelPoolSettings> {
-         /** Orders tunnel pools by name. */
+         /** <p>Orders tunnel pools by name. */
          private TPComparator() {}
-         /** Collator sorting the tunnel names for display. */
+         /** <p>Collator sorting the tunnel names for display. */
          private final Collator _comp = Collator.getInstance();
          @Override
          public int compare(TunnelPoolSettings l, TunnelPoolSettings r) {
@@ -120,7 +120,7 @@ public class ConfigTunnelsHelper extends HelperBase {
     }
 
     /**
-     * Get display name for the tunnel.
+     * <p>Get display name for the tunnel.
      *
      * @param ins the inbound tunnel pool settings to name
      * @return the tunnel name
@@ -136,27 +136,27 @@ public class ConfigTunnelsHelper extends HelperBase {
         return ins.getDestination().toBase32();
     }
 
-    /** Tunnel length that warns in the basic form. */
+    /** <p>Tunnel length that warns in the basic form. */
     private static final int WARN_LENGTH = 4;
-    /** Tunnel length allowed in the basic form. */
+    /** <p>Tunnel length allowed in the basic form. */
     private static final int MAX_LENGTH = 5;
-    /** Tunnel length allowed in the advanced form. */
+    /** <p>Tunnel length allowed in the advanced form. */
     private static final int MAX_ADVANCED_LENGTH = 7;
-    /** Tunnel quantity that warns in the basic form. */
+    /** <p>Tunnel quantity that warns in the basic form. */
     private static final int WARN_QUANTITY = 5;
-    /** Tunnel quantity allowed in the basic form. */
+    /** <p>Tunnel quantity allowed in the basic form. */
     private static final int MAX_QUANTITY = 6;
-    /** Tunnel quantity allowed in the advanced form. */
+    /** <p>Tunnel quantity allowed in the advanced form. */
     private static final int MAX_ADVANCED_QUANTITY = 16;
-    /** Backup tunnels allowed in the advanced form. */
+    /** <p>Backup tunnels allowed in the advanced form. */
     private static final int MAX_ADVANCED_BACKUP_QUANTITY = 16;
-    /** Hop length variance allowed. */
+    /** <p>Hop length variance allowed. */
     private static final int MAX_VARIANCE = 3;
-    /** Most negative hop length variance allowed. */
+    /** <p>Most negative hop length variance allowed. */
     private static final int MIN_NEG_VARIANCE = -2;
 
     /**
-     * Renders the tuning form for one tunnel.
+     * <p>Renders the tuning form for one tunnel.
      *
      * @param buf the buffer to render into
      * @param index the tunnel number
@@ -321,11 +321,11 @@ public class ConfigTunnelsHelper extends HelperBase {
         buf.append("</tbody>");
     }
 
-    /** To fool xgettext so the following isn't tagged. */
+    /** <p>To fool xgettext so the following isn't tagged. */
     private static final String DUMMY2 = "{0} ";
 
     /**
-     * Renders the number options from min to max.
+     * <p>Renders the number options from min to max.
      *
      * @param buf the buffer to render into
      * @param min the smallest value offered
@@ -344,5 +344,5 @@ public class ConfigTunnelsHelper extends HelperBase {
         }
     }
 
-    /** Dummy for tagging. */
+    /** <p>Dummy for tagging. */
 }

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the wording susimail puts in its request debug log.
+ * <p>Tests the wording susimail puts in its request debug log.
  *
  * <p>The regression this pins: the per-request debug lines printed the internal
  * state value twice per request ("Prelim. state is LIST", "Final state is LIST").
@@ -18,7 +18,7 @@ import org.junit.Test;
  */
 public class WebMailPageNameTest {
 
-    /** Every name in the private {@code WebMail.State} enum. */
+    /** <p>Every name in the private {@code WebMail.State} enum. */
     private static final String[] STATES = {"AUTH", "LOADING", "LIST", "SHOW", "NEW", "CONFIG"};
 
     @Test

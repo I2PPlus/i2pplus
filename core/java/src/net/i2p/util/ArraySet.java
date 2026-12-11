@@ -9,7 +9,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 
 /**
- * A small, fast Set with a maximum size, backed by a fixed-size array.
+ * <p>A small, fast Set with a maximum size, backed by a fixed-size array.
  * Much more space-efficient than HashSet.
  * Unsynchronized, not thread-safe.
  * Null elements are not permitted.
@@ -22,26 +22,26 @@ import java.util.Set;
  * @since 0.9.25, moved to net.i2p.util in 0.9.55
  */
 public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
-    /** The maximum capacity for this set. */
+    /** <p>The maximum capacity for this set. */
     public static final int MAX_CAPACITY = 32;
 
-    /** The underlying array of entries. */
+    /** <p>The underlying array of entries. */
     protected final Object[] _entries;
 
-    /** Whether to throw on overflow. */
+    /** <p>Whether to throw on overflow. */
     private final boolean _throwOnFull;
 
-    /** The current size of the set. */
+    /** <p>The current size of the set. */
     private int _size;
 
-    /** The overflow index for overwrite mode. */
+    /** <p>The overflow index for overwrite mode. */
     private int _overflowIndex;
 
-    /** The modification count for fail-fast iterators. */
+    /** <p>The modification count for fail-fast iterators. */
     private transient int modCount;
 
     /**
-     * A fixed capacity of MAX_CAPACITY.
+     * <p>A fixed capacity of MAX_CAPACITY.
      * Adds over capacity will throw a SetFullException.
      */
     public ArraySet() {
@@ -49,7 +49,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * A fixed capacity of max(MAX_CAPACITY, c.{@link #size()})
+     * <p>A fixed capacity of max(MAX_CAPACITY, c.{@link #size()})
      * Adds over capacity will throw a SetFullException.
      *
      * @param c the collection to copy
@@ -60,7 +60,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * A fixed capacity of max(capacity, c.size())
+     * <p>A fixed capacity of max(capacity, c.size())
      * Adds over capacity will throw a SetFullException.
      *
      * @param c the collection to copy
@@ -76,7 +76,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * A fixed capacity of max(MAX_CAPACITY, c.size()), which may be more than
+     * <p>A fixed capacity of max(MAX_CAPACITY, c.size()), which may be more than
      * the resulting set size if there are duplicates in c.
      * Adds over capacity will throw a SetFullException.
      * <p>
@@ -89,7 +89,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * A fixed capacity of max(capacity, c.size()), which may be more than
+     * <p>A fixed capacity of max(capacity, c.size()), which may be more than
      * the resulting set size if there are duplicates in c.
      * Adds over capacity will throw a SetFullException.
      * <p>
@@ -105,7 +105,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * A fixed capacity of arr.length.
+     * <p>A fixed capacity of arr.length.
      * Adds over capacity will throw a SetFullException.
      * arr must not contain duplicates, no checks are done.
      * arr may contain nulls but they must be at the end.
@@ -124,7 +124,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Adds over capacity will throw a SetFullException.
+     * <p>Adds over capacity will throw a SetFullException.
      *
      * @param capacity the maximum size
      * @throws IllegalArgumentException if capacity less than 1.
@@ -134,7 +134,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * If throwOnFull is false,
+     * <p>If throwOnFull is false,
      * adds over capacity will overwrite starting at slot zero.
      * This breaks the AbstractCollection invariant that
      * "a Collection will always contain the specified element after add() returns",
@@ -152,7 +152,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Finds the index of the given object in the set.
+     * <p>Finds the index of the given object in the set.
      *
      * @param o the object to find the index of
      * @return -1 if not found or if o is null
@@ -167,7 +167,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Add the element to the set.
+     * <p>Add the element to the set.
      *
      * @param o the element to add
      * @throws SetFullException if throwOnFull was true in constructor
@@ -186,7 +186,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Unconditionally add o to the set.
+     * <p>Unconditionally add o to the set.
      * This avoids the O(n) time of add(), but it's the caller's
      * responsibility to ensure that o is not a duplicate.
      * Any duplicate added will appear in the iterator.
@@ -241,7 +241,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Remove the entry at the given array index and shift the tail down.
+     * <p>Remove the entry at the given array index and shift the tail down.
      * Index must be in [0, _size).
      *
      * @param i index of the entry to remove
@@ -262,7 +262,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Returns the element at the specified index.
+     * <p>Returns the element at the specified index.
      *
      * @param index the zero-based position to read
      * @return the element at the specified index
@@ -276,7 +276,7 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Supports remove.
+     * <p>Supports remove.
      * Supports comodification checks.
      *
      * @return an iterator over this set
@@ -287,15 +287,15 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Exception thrown when attempting to add an element to a full ArraySet.
+     * <p>Exception thrown when attempting to add an element to a full ArraySet.
      * Only thrown when the ArraySet was configured to throw on overflow.
      */
     public static class SetFullException extends IllegalStateException {
-        /** The serial version UID. */
+        /** <p>The serial version UID. */
         private static final long serialVersionUID = 9087390587254111L;
 
         /**
-         * Creates an empty set.
+         * <p>Creates an empty set.
          */
         public SetFullException() {
             super();
@@ -303,27 +303,27 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
     }
 
     /**
-     * Modified from CachedIteratorArrayList
+     * <p>Modified from CachedIteratorArrayList
      * Iterator implementation for ArraySet.
      */
     private class ASIterator implements Iterator<E>, Serializable {
-        /** Walks the set's elements. */
+        /** <p>Walks the set's elements. */
         private ASIterator() {}
 
         /**
-         * Index of element to be returned by subsequent call to next.
+         * <p>Index of element to be returned by subsequent call to next.
          */
         int cursor = 0;
 
         /**
-         * Index of element returned by most recent call to next or
+         * <p>Index of element returned by most recent call to next or
          * previous.  Reset to -1 if this element is deleted by a call
          * to remove.
          */
         int lastRet = -1;
 
         /**
-         * The modCount value that the iterator believes that the backing
+         * <p>The modCount value that the iterator believes that the backing
          * List should have.  If this expectation is violated, the iterator
          * has detected concurrent modification.
          */
@@ -369,14 +369,14 @@ public class ArraySet<E> extends AbstractSet<E> implements Set<E> {
             }
         }
 
-        /** Throws if the set changed since the iterator was made. */
+        /** <p>Throws if the set changed since the iterator was made. */
         final void checkForComodification() {
             if (modCount != expectedModCount) throw new ConcurrentModificationException();
         }
     }
 
     /**
-     * About 3x faster than HashSet.
+     * <p>About 3x faster than HashSet.
      */
 
 }

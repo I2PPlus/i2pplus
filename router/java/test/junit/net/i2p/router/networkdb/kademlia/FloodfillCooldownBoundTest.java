@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * How long a floodfill stays rotated out of a selection,
+ * <p>How long a floodfill stays rotated out of a selection,
  * {@link KademliaNetworkDatabaseFacade#queryCooldownMs(long)}.
  * <p>
  * Selection skips a floodfill for a flat minute after any search asks it, to
@@ -26,14 +26,14 @@ import org.junit.Test;
 public class FloodfillCooldownBoundTest {
 
     /**
-     * Test case carrying the rotation-window cases. Every case calls a static
+     * <p>Test case carrying the rotation-window cases. Every case calls a static
      * helper with a number, so the instance holds no state and needs no router.
      */
     public FloodfillCooldownBoundTest() {
     }
 
     /**
-     * The cooldown the facade would apply for a search window of this length.
+     * <p>The cooldown the facade would apply for a search window of this length.
      *
      * @param windowMs how long an iterative search may run, in ms
      * @return the rotation length in ms
@@ -43,7 +43,7 @@ public class FloodfillCooldownBoundTest {
     }
 
     /**
-     * A search window shorter than the ceiling sets the cooldown: a peer held
+     * <p>A search window shorter than the ceiling sets the cooldown: a peer held
      * out for longer than any search can run is held out past the point where
      * holding it out protects anything.
      */
@@ -54,7 +54,7 @@ public class FloodfillCooldownBoundTest {
     }
 
     /**
-     * The ceiling still applies to a long window, so a Tuner that stretches
+     * <p>The ceiling still applies to a long window, so a Tuner that stretches
      * searches cannot turn the load-spreading off by holding the rotation open
      * for minutes.
      */
@@ -65,7 +65,7 @@ public class FloodfillCooldownBoundTest {
     }
 
     /**
-     * A window too short to be worth rotating on still leaves a second of
+     * <p>A window too short to be worth rotating on still leaves a second of
      * rotation, so concurrent searches do not all pick the same floodfill in
      * the same instant. A window that is not a duration at all - zero or
      * negative, which means the caller does not know it - keeps the ceiling
@@ -80,7 +80,7 @@ public class FloodfillCooldownBoundTest {
     }
 
     /**
-     * A longer window never shortens the rotation, and the result always stays
+     * <p>A longer window never shortens the rotation, and the result always stays
      * between the floor and the ceiling, so a Tuner moving the search window
      * cannot make the skipping more aggressive than a second or less
      * aggressive than a minute.

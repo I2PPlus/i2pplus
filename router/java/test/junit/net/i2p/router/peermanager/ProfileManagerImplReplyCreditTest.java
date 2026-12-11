@@ -21,7 +21,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
 
 /**
- * Covers how {@link ProfileManagerImpl#dbLookupReply} accounts for a NetDb
+ * <p>Covers how {@link ProfileManagerImpl#dbLookupReply} accounts for a NetDb
  * lookup answered with a redirect to other routers.
  *
  * <p>Only a handful of floodfills hold any one key, so answering with a
@@ -34,45 +34,45 @@ import net.i2p.stat.RateStat;
  */
 public class ProfileManagerImplReplyCreditTest {
 
-    /** Milliseconds the peer took to answer the redirect under test. */
+    /** <p>Milliseconds the peer took to answer the redirect under test. */
     private static final long REPLY_MS = 250L;
 
-    /** The peer the reply under test came from. */
+    /** <p>The peer the reply under test came from. */
     private final Hash _peer = Hash.create(new byte[Hash.HASH_LENGTH]);
 
-    /** Supplies the log, clock and stat manager the profile objects need. */
+    /** <p>Supplies the log, clock and stat manager the profile objects need. */
     private RouterContext _real;
 
-    /** The context handed to the profile manager, with the organizer stubbed. */
+    /** <p>The context handed to the profile manager, with the organizer stubbed. */
     private RouterContext _ctx;
 
-    /** The organizer the profile manager looks the peer's profile up through. */
+    /** <p>The organizer the profile manager looks the peer's profile up through. */
     private ProfileOrganizer _organizer;
 
-    /** The peer's profile as the manager sees it. */
+    /** <p>The peer's profile as the manager sees it. */
     private PeerProfile _profile;
 
-    /** The real history behind the profile, where the answer credit lands. */
+    /** <p>The real history behind the profile, where the answer credit lands. */
     private DBHistory _hist;
 
-    /** Response times recorded against the peer, fed by the reply's timing. */
+    /** <p>Response times recorded against the peer, fed by the reply's timing. */
     private RateStat _responseTime;
 
-    /** Introduction counts recorded against the peer. */
+    /** <p>Introduction counts recorded against the peer. */
     private RateStat _introduction;
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private ProfileManagerImpl _pm;
 
     /**
-     * The reply-credit cases. Each case builds its own context and profile, so
+     * <p>The reply-credit cases. Each case builds its own context and profile, so
      * the instance carries nothing between them.
      */
     public ProfileManagerImplReplyCreditTest() {
     }
 
     /**
-     * Builds the real log manager, clock and stat manager the profile objects
+     * <p>Builds the real log manager, clock and stat manager the profile objects
      * need, and a context whose organizer hands back one stubbed profile, so
      * the manager's own decisions - expand or not, record or not - are what the
      * assertions read.
@@ -98,7 +98,7 @@ public class ProfileManagerImplReplyCreditTest {
     }
 
     /**
-     * Drops the rate stats the case registered under its own group, so a later
+     * <p>Drops the rate stats the case registered under its own group, so a later
      * run in the same JVM does not read this peer's answers as its own.
      */
     @After
@@ -113,7 +113,7 @@ public class ProfileManagerImplReplyCreditTest {
     }
 
     /**
-     * A profile that has not been expanded for NetDb use yet, with the real
+     * <p>A profile that has not been expanded for NetDb use yet, with the real
      * DB history and rate objects behind it.
      *
      * @return the profile the profile manager will be handed for the peer
@@ -137,7 +137,7 @@ public class ProfileManagerImplReplyCreditTest {
     }
 
     /**
-     * A peer whose only NetDb traffic is redirect replies still has to end up
+     * <p>A peer whose only NetDb traffic is redirect replies still has to end up
      * with a response time recorded against it. Before, the reply was dropped
      * outright whenever the profile was not already expanded for NetDb use, so
      * such a peer never had a measured response time at all, and every lookup
@@ -153,7 +153,7 @@ public class ProfileManagerImplReplyCreditTest {
     }
 
     /**
-     * A redirect is a request answered, so it feeds the combined NetDb
+     * <p>A redirect is a request answered, so it feeds the combined NetDb
      * responsiveness rate with a success and stamps the last-answered time.
      * Without that, a floodfill that never happened to hold the key keeps only
      * its failures, and the ranking that compares a failure time against an
@@ -172,7 +172,7 @@ public class ProfileManagerImplReplyCreditTest {
     }
 
     /**
-     * Repeated redirects from a profile that is already expanded are recorded
+     * <p>Repeated redirects from a profile that is already expanded are recorded
      * every time, and the profile is not expanded a second time for them.
      */
     @Test
@@ -190,7 +190,7 @@ public class ProfileManagerImplReplyCreditTest {
     }
 
     /**
-     * A peer with no profile at all - excluded from profiling, or the reorganize
+     * <p>A peer with no profile at all - excluded from profiling, or the reorganize
      * lock held - records nothing and throws nothing.
      */
     @Test

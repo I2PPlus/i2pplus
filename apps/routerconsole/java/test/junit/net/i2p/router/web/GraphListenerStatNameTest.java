@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNull;
 import org.junit.Test;
 
 /**
- * Tests for {@link GraphListener}'s datasource id to stat name map.
+ * <p>Tests for {@link GraphListener}'s datasource id to stat name map.
  *
  * <p>The id is a 20-character hash of the stat name and period, minted because JRobin
  * caps datasource names at 20 characters; it cannot be inverted, so a log line quoting
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class GraphListenerStatNameTest {
 
     /**
-     * An id nothing registered: pass it through unchanged.
+     * <p>An id nothing registered: pass it through unchanged.
      *
      * <p>Falling back is deliberate. An unknown id is still evidence - it says some
      * datasource exists that this console never opened - and logging the id beats
@@ -33,7 +33,7 @@ public class GraphListenerStatNameTest {
                      GraphListener.statName("NoSuchStat0000000000"));
     }
 
-    /** A registered id resolves to the stat name and period it was minted from. */
+    /** <p>A registered id resolves to the stat name and period it was minted from. */
     @Test
     public void registeredIdResolvesToItsStatName() {
         GraphListener.registerName("StatNameTestJobQueueL", "jobQueue.jobLag.60000");
@@ -41,7 +41,7 @@ public class GraphListenerStatNameTest {
                      GraphListener.statName("StatNameTestJobQueueL"));
     }
 
-    /** The event datasource answers to its own name, not the value datasource's. */
+    /** <p>The event datasource answers to its own name, not the value datasource's. */
     @Test
     public void eventDatasourceResolvesSeparately() {
         GraphListener.registerName("StatNameTestValueId00", "tunnel.buildSuccess.60000");
@@ -52,7 +52,7 @@ public class GraphListenerStatNameTest {
                      GraphListener.statName("StatNameTestEventId00"));
     }
 
-    /** Registering one id leaves the rest of the map alone. */
+    /** <p>Registering one id leaves the rest of the map alone. */
     @Test
     public void registrationDoesNotDisturbOtherIds() {
         GraphListener.registerName("StatNameTestKeepId000", "peer.fastPeerCount.60000");
@@ -64,7 +64,7 @@ public class GraphListenerStatNameTest {
     }
 
     /**
-     * Re-registering the id of a rebuilt listener replaces the entry in place.
+     * <p>Re-registering the id of a rebuilt listener replaces the entry in place.
      *
      * <p>A listener rebuild mints the same id from the same stat, so the map must hold
      * one entry per stat rather than growing one per rebuild.
@@ -76,13 +76,13 @@ public class GraphListenerStatNameTest {
         assertEquals("bw.recvRate.60000", GraphListener.statName("StatNameTestRebuildId"));
     }
 
-    /** A null id is passed through rather than throwing from the fault report. */
+    /** <p>A null id is passed through rather than throwing from the fault report. */
     @Test
     public void nullIdPassesThrough() {
         assertNull(GraphListener.statName(null));
     }
 
-    /** A half-known registration is ignored rather than poisoning the map. */
+    /** <p>A half-known registration is ignored rather than poisoning the map. */
     @Test
     public void incompleteRegistrationIsIgnored() {
         GraphListener.registerName(null, "jobQueue.jobWait.60000");

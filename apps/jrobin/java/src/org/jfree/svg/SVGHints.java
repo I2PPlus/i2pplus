@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * <p>
  * Defines the rendering hints that can be used with the {@link SVGGraphics2D} class. The supported
  * hints are:<br>
  *
@@ -29,67 +30,74 @@ import java.util.List;
  */
 public final class SVGHints {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private SVGHints() {
         // no need to instantiate this
     }
 
     /**
-     * The key for the hint that controls whether images are embedded in the SVG or referenced
+     * <p>The key for the hint that controls whether images are embedded in the SVG or referenced
      * externally. Valid hint values are {@link #VALUE_IMAGE_HANDLING_EMBED} and {@link
      * #VALUE_IMAGE_HANDLING_REFERENCE}.
      */
     public static final SVGHints.Key KEY_IMAGE_HANDLING = new SVGHints.Key(0);
 
     /**
-     * Hint value for {@code KEY_IMAGE_HANDLING} to specify that images should be embedded in the
+     * <p>Hint value for {@code KEY_IMAGE_HANDLING} to specify that images should be embedded in the
      * SVG output using PNG data {@code Base64} encoded.
      */
     public static final Object VALUE_IMAGE_HANDLING_EMBED = "VALUE_IMAGE_HANDLING_EMBED";
 
     /**
+     * <p>
      * Hint value for {@code KEY_IMAGE_HANDLING} to say that images should be referenced externally.
      */
     public static final Object VALUE_IMAGE_HANDLING_REFERENCE = "VALUE_IMAGE_HANDLING_REFERENCE";
 
     /**
-     * The key for a hint that permits configuration of the <a
+     * <p>The key for a hint that permits configuration of the <a
      * href="https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/text-rendering">text-rendering
      * attribute</a> in SVG text elements
      */
     public static final SVGHints.Key KEY_TEXT_RENDERING = new SVGHints.Key(1);
 
     /**
+     * <p>
      * Hint value for {@code KEY_TEXT_RENDERING} to set the {@code text-rendering} attribute in SVG
      * text elements to 'auto'.
      */
     public static final String VALUE_TEXT_RENDERING_AUTO = "auto";
 
     /**
+     * <p>
      * Hint value for {@code KEY_TEXT_RENDERING} to set the {@code text-rendering} attribute in SVG
      * text elements to 'optimizeSpeed'.
      */
     public static final String VALUE_TEXT_RENDERING_SPEED = "optimizeSpeed";
 
     /**
+     * <p>
      * Hint value for {@code KEY_TEXT_RENDERING} to set the {@code text-rendering} attribute in SVG
      * text elements to 'optimizeLegibility'.
      */
     public static final String VALUE_TEXT_RENDERING_LEGIBILITY = "optimizeLegibility";
 
     /**
+     * <p>
      * Hint value for {@code KEY_TEXT_RENDERING} to set the {@code text-rendering} attribute in SVG
      * text elements to 'geometricPrecision'.
      */
     public static final String VALUE_TEXT_RENDERING_PRECISION = "geometricPrecision";
 
     /**
+     * <p>
      * Hint value for {@code KEY_TEXT_RENDERING} to set the {@code text-rendering} attribute in SVG
      * text elements to 'inherit'.
      */
     public static final String VALUE_TEXT_RENDERING_INHERIT = "inherit";
 
     /**
+     * <p>
      * Hint key to supply string to be used as the href for an image that is referenced rather than
      * embedded. The value associated with the key should be a string and will be used for the next
      * image element written to the SVG output (and then the hint will be cleared).
@@ -99,14 +107,14 @@ public final class SVGHints {
     public static final SVGHints.Key KEY_IMAGE_HREF = new SVGHints.Key(2);
 
     /**
-     * Hint key to supply an element id for the next element generated.
+     * <p>Hint key to supply an element id for the next element generated.
      *
      * @since 1.5
      */
     public static final SVGHints.Key KEY_ELEMENT_ID = new SVGHints.Key(3);
 
     /**
-     * Hint key that informs the {@code SVGGraphics2D} that the caller would like to begin a new
+     * <p>Hint key that informs the {@code SVGGraphics2D} that the caller would like to begin a new
      * group element. The hint value is the id for the new group. After opening the new group the
      * hint is cleared and it is the caller's responsibility to close the group later using {@link
      * SVGHints#KEY_END_GROUP}. Groups can be nested.
@@ -116,7 +124,7 @@ public final class SVGHints {
     public static final SVGHints.Key KEY_BEGIN_GROUP = new SVGHints.Key(4);
 
     /**
-     * Hint key that informs the {@code SVGGraphics2D} that the caller would like to close a
+     * <p>Hint key that informs the {@code SVGGraphics2D} that the caller would like to close a
      * previously opened group element. The hint value is ignored.
      *
      * @since 1.7
@@ -124,7 +132,7 @@ public final class SVGHints {
     public static final SVGHints.Key KEY_END_GROUP = new SVGHints.Key(5);
 
     /**
-     * Hint key that informs the {@code SVGGraphics2D} that the caller would like to add a title
+     * <p>Hint key that informs the {@code SVGGraphics2D} that the caller would like to add a title
      * element to the output (with the hint value being a string containing the title text).
      *
      * @since 1.9
@@ -132,7 +140,7 @@ public final class SVGHints {
     public static final SVGHints.Key KEY_ELEMENT_TITLE = new SVGHints.Key(6);
 
     /**
-     * The key for the hint that controls whether strings are rendered as characters or vector
+     * <p>The key for the hint that controls whether strings are rendered as characters or vector
      * graphics (implemented using {@code TextLayout}). The latter will result in larger output
      * files but avoids problems with fonts not being available for the viewer. Valid hint values
      * are {@link #VALUE_DRAW_STRING_TYPE_STANDARD} and {@link #VALUE_DRAW_STRING_TYPE_VECTOR}.
@@ -142,6 +150,7 @@ public final class SVGHints {
     public static final SVGHints.Key KEY_DRAW_STRING_TYPE = new SVGHints.Key(7);
 
     /**
+     * <p>
      * Hint value for {@code KEY_DRAW_STRING_TYPE} to specify that strings should be written to the
      * output using standard SVG text elements.
      *
@@ -150,7 +159,7 @@ public final class SVGHints {
     public static final Object VALUE_DRAW_STRING_TYPE_STANDARD = "VALUE_DRAW_STRING_TYPE_STANDARD";
 
     /**
-     * Hint value for {@code KEY_DRAW_STRING_TYPE} to say that strings should be written to the
+     * <p>Hint value for {@code KEY_DRAW_STRING_TYPE} to say that strings should be written to the
      * output using vector graphics primitives.
      *
      * @since 2.0
@@ -158,18 +167,19 @@ public final class SVGHints {
     public static final Object VALUE_DRAW_STRING_TYPE_VECTOR = "VALUE_DRAW_STRING_TYPE_VECTOR";
 
     /**
-     * A list of keys that are treated as synonyms for KEY_BEGIN_GROUP (the list does not include
+     * <p>A list of keys that are treated as synonyms for KEY_BEGIN_GROUP (the list does not include
      * KEY_BEGIN_GROUP itself).
      */
     private static final List<RenderingHints.Key> beginGroupKeys;
 
     /**
-     * A list of keys that are treated as synonyms for KEY_END_GROUP (the list does not include
+     * <p>A list of keys that are treated as synonyms for KEY_END_GROUP (the list does not include
      * KEY_END_GROUP itself).
      */
     private static final List<RenderingHints.Key> endGroupKeys;
 
     /**
+     * <p>
      * A list of keys that are treated as synonyms for KEY_ELEMENT_TITLE (the list does not include
      * KEY_ELEMENT_TITLE itself).
      */
@@ -191,7 +201,7 @@ public final class SVGHints {
     }
 
     /**
-     * Creates and returns a list of keys that are synonymous with {@link #KEY_BEGIN_GROUP}.
+     * <p>Creates and returns a list of keys that are synonymous with {@link #KEY_BEGIN_GROUP}.
      *
      * @return A list (never {@code null}).
      * @since 1.8
@@ -201,7 +211,7 @@ public final class SVGHints {
     }
 
     /**
-     * Adds a key to the list of keys that are synonyms for {@link SVGHints#KEY_BEGIN_GROUP}.
+     * <p>Adds a key to the list of keys that are synonyms for {@link SVGHints#KEY_BEGIN_GROUP}.
      *
      * @param key the hint key to add to the begin-group list
      * @since 1.8
@@ -211,6 +221,7 @@ public final class SVGHints {
     }
 
     /**
+     * <p>
      * Removes a key from the list of keys that are synonyms for {@link SVGHints#KEY_BEGIN_GROUP}.
      *
      * @param key the hint key to remove from the begin-group list
@@ -221,7 +232,7 @@ public final class SVGHints {
     }
 
     /**
-     * Clears the list of keys that are treated as synonyms for {@link SVGHints#KEY_BEGIN_GROUP}.
+     * <p>Clears the list of keys that are treated as synonyms for {@link SVGHints#KEY_BEGIN_GROUP}.
      *
      * @since 1.8
      */
@@ -230,6 +241,7 @@ public final class SVGHints {
     }
 
     /**
+     * <p>
      * Returns {@code true} if this key is equivalent to {@link #KEY_BEGIN_GROUP}, and {@code false}
      * otherwise. The purpose of this method is to allow certain keys from external packages (such
      * as JFreeChart and Orson Charts) to use their own keys to drive the behaviour of {@code
@@ -246,7 +258,7 @@ public final class SVGHints {
     }
 
     /**
-     * Creates and returns a list of keys that are synonymous with {@link #KEY_END_GROUP}.
+     * <p>Creates and returns a list of keys that are synonymous with {@link #KEY_END_GROUP}.
      *
      * @return A list (never {@code null}).
      * @since 1.8
@@ -256,7 +268,7 @@ public final class SVGHints {
     }
 
     /**
-     * Adds a key to the list of keys that are synonyms for {@link SVGHints#KEY_END_GROUP}.
+     * <p>Adds a key to the list of keys that are synonyms for {@link SVGHints#KEY_END_GROUP}.
      *
      * @param key the hint key to add to the end-group list
      * @since 1.8
@@ -266,7 +278,7 @@ public final class SVGHints {
     }
 
     /**
-     * Removes a key from the list of keys that are synonyms for {@link SVGHints#KEY_END_GROUP}.
+     * <p>Removes a key from the list of keys that are synonyms for {@link SVGHints#KEY_END_GROUP}.
      *
      * @param key the hint key to remove from the end-group list
      * @since 1.8
@@ -276,7 +288,7 @@ public final class SVGHints {
     }
 
     /**
-     * Clears the list of keys that are treated as synonyms for {@link SVGHints#KEY_END_GROUP}.
+     * <p>Clears the list of keys that are treated as synonyms for {@link SVGHints#KEY_END_GROUP}.
      *
      * @since 1.8
      */
@@ -285,6 +297,7 @@ public final class SVGHints {
     }
 
     /**
+     * <p>
      * Returns {@code true} if this key is equivalent to {@link #KEY_END_GROUP}, and {@code false}
      * otherwise. The purpose of this method is to allow certain keys from external packages (such
      * as JFreeChart and Orson Charts) to use their own keys to drive the behaviour of {@code
@@ -301,7 +314,7 @@ public final class SVGHints {
     }
 
     /**
-     * Creates and returns a list of keys that are synonymous with {@link #KEY_ELEMENT_TITLE}.
+     * <p>Creates and returns a list of keys that are synonymous with {@link #KEY_ELEMENT_TITLE}.
      *
      * @return A list (never {@code null}).
      * @since 1.9
@@ -311,7 +324,7 @@ public final class SVGHints {
     }
 
     /**
-     * Adds a key to the list of keys that are synonyms for {@link SVGHints#KEY_ELEMENT_TITLE}.
+     * <p>Adds a key to the list of keys that are synonyms for {@link SVGHints#KEY_ELEMENT_TITLE}.
      *
      * @param key the hint key to add to the element-title list
      * @since 1.9
@@ -321,6 +334,7 @@ public final class SVGHints {
     }
 
     /**
+     * <p>
      * Removes a key from the list of keys that are synonyms for {@link SVGHints#KEY_ELEMENT_TITLE}.
      *
      * @param key the hint key to remove from the element-title list
@@ -331,6 +345,7 @@ public final class SVGHints {
     }
 
     /**
+     * <p>
      * Clears the list of keys that are treated as synonyms for {@link SVGHints#KEY_ELEMENT_TITLE}.
      *
      * @since 1.9
@@ -340,7 +355,7 @@ public final class SVGHints {
     }
 
     /**
-     * Returns {@code true} if this key is equivalent to {@link #KEY_ELEMENT_TITLE}, and {@code
+     * <p>Returns {@code true} if this key is equivalent to {@link #KEY_ELEMENT_TITLE}, and {@code
      * false} otherwise. The purpose of this method is to allow certain keys from external packages
      * (such as JFreeChart and Orson Charts) to use their own keys to drive the behaviour of {@code
      * SVGHints.KEY_ELEMENT_TITLE}. This has two benefits: (1) it avoids the necessity to make
@@ -356,6 +371,7 @@ public final class SVGHints {
     }
 
     /**
+     * <p>
      * Returns {@code true} if Orson Charts (version 1.3 or later) is on the classpath, and {@code
      * false} otherwise. This method is used to auto-register keys from Orson Charts that should
      * translate to the behaviour of {@link SVGHints#KEY_BEGIN_GROUP} and {@link
@@ -370,6 +386,7 @@ public final class SVGHints {
     }
 
     /**
+     * <p>
      * Returns {@code true} if JFreeChart (1.0.18 or later) is on the classpath, and {@code false}
      * otherwise. This method is used to auto-register keys from JFreeChart that should translate to
      * the behaviour of {@link SVGHints#KEY_BEGIN_GROUP} and {@link SVGHints#KEY_END_GROUP}.
@@ -386,7 +403,7 @@ public final class SVGHints {
     }
 
     /**
-     * Loads a hint key by naming its class and field reflectively.
+     * <p>Loads a hint key by naming its class and field reflectively.
      *
      * @param className the class holding the key
      * @param fieldName the key's field name
@@ -412,7 +429,7 @@ public final class SVGHints {
     }
 
     /**
-     * The key for the Orson Charts begin-element hint.
+     * <p>The key for the Orson Charts begin-element hint.
      *
      * @return the hint key
      */
@@ -421,7 +438,7 @@ public final class SVGHints {
     }
 
     /**
-     * The key for the Orson Charts end-element hint.
+     * <p>The key for the Orson Charts end-element hint.
      *
      * @return the hint key
      */
@@ -430,7 +447,7 @@ public final class SVGHints {
     }
 
     /**
-     * The key for the Orson Charts element-title hint.
+     * <p>The key for the Orson Charts element-title hint.
      *
      * @return the hint key
      */
@@ -439,7 +456,7 @@ public final class SVGHints {
     }
 
     /**
-     * The key for the JFreeChart begin-element hint.
+     * <p>The key for the JFreeChart begin-element hint.
      *
      * @return the hint key
      */
@@ -448,7 +465,7 @@ public final class SVGHints {
     }
 
     /**
-     * The key for the JFreeChart end-element hint.
+     * <p>The key for the JFreeChart end-element hint.
      *
      * @return the hint key
      */
@@ -456,11 +473,11 @@ public final class SVGHints {
         return fetchKey("org.jfree.chart.ChartHints", "KEY_END_ELEMENT");
     }
 
-    /** A key for hints used by the {@link SVGGraphics2D} class. */
+    /** <p>A key for hints used by the {@link SVGGraphics2D} class. */
     public static class Key extends RenderingHints.Key {
 
         /**
-         * Creates a new instance.
+         * <p>Creates a new instance.
          *
          * @param privateKey the private key.
          */
@@ -469,7 +486,7 @@ public final class SVGHints {
         }
 
         /**
-         * Returns {@code true} if {@code val} is a value that is compatible with this key, and
+         * <p>Returns {@code true} if {@code val} is a value that is compatible with this key, and
          * {@code false} otherwise.
          *
          * @param val the value.

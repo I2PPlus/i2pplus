@@ -11,26 +11,27 @@ import org.rrd4j.data.Variable;
 import org.rrd4j.data.Variable.Value;
 
 /**
+ * <p>
  * Represents printable text elements in RRD graphs. Extends CommentText to provide formatted text
  * output with variable substitution and unit scaling.
  */
 class PrintText extends CommentText {
-    /** Unit marker regex pattern. */
+    /** <p>Unit marker regex pattern. */
     static final String UNIT_MARKER = "([^%]?)%(s|S)";
-    /** Compiled unit pattern. */
+    /** <p>Compiled unit pattern. */
     static final Pattern UNIT_PATTERN = Pattern.compile(UNIT_MARKER);
 
-    /** Name of the data source for variable substitution */
+    /** <p>Name of the data source for variable substitution */
     private final String srcName;
 
-    /** Whether this text should be included in the graph legend */
+    /** <p>Whether this text should be included in the graph legend */
     private final boolean includedInGraph;
 
-    /** Whether this text uses strftime formatting for time values */
+    /** <p>Whether this text uses strftime formatting for time values */
     private final boolean strftime;
 
     /**
-     * Creates printable text with specified source, format, and display options.
+     * <p>Creates printable text with specified source, format, and display options.
      *
      * @param srcName data source name for variable substitution
      * @param text format string with optional variable markers

@@ -7,7 +7,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for <code>PeerConnectionOut.setPrefetchParams</code>, the clamp applied to the
+ * <p>Tests for <code>PeerConnectionOut.setPrefetchParams</code>, the clamp applied to the
  * per-peer piece-prefetch depth and the ceiling of the shared prefetch pool. The two
  * bounds are static and global, so the fixture captures the shipped values at class
  * load and restores them after every case; the pool is shared with every other test in
@@ -17,19 +17,19 @@ import org.junit.Test;
  */
 public class PrefetchParamsTest {
 
-    /** Prefetch depth as shipped, captured before any case can change it. */
+    /** <p>Prefetch depth as shipped, captured before any case can change it. */
     private static final int INIT_INFLIGHT = PeerConnectionOut.MAX_PREFETCH_INFLIGHT;
 
-    /** Pool ceiling as shipped, captured before any case can change it. */
+    /** <p>Pool ceiling as shipped, captured before any case can change it. */
     private static final int INIT_THREADS = PeerConnectionOut.MAX_PREFETCH_THREADS;
 
     /**
-     * Fixture group for the prefetch clamps; it holds no state.
+     * <p>Fixture group for the prefetch clamps; it holds no state.
      */
     public PrefetchParamsTest() {}
 
     /**
-     * Restore the shipped bounds before each case so the assertions describe the
+     * <p>Restore the shipped bounds before each case so the assertions describe the
      * defaults and not whatever the previous case left behind.
      */
     @Before
@@ -38,7 +38,7 @@ public class PrefetchParamsTest {
     }
 
     /**
-     * Restore the shipped bounds after each case.
+     * <p>Restore the shipped bounds after each case.
      */
     @After
     public void tearDown() {
@@ -46,7 +46,7 @@ public class PrefetchParamsTest {
     }
 
     /**
-     * The shipped defaults are the raised pair: eight blocks in flight per peer, and
+     * <p>The shipped defaults are the raised pair: eight blocks in flight per peer, and
      * a pool that runs a dozen loads at once across all the torrents. Below four the
      * uploading side stalls on cold reads at tunnel latency, and a pool at the old
      * six leaves half the uploading peers loading inline on their sender thread.
@@ -59,7 +59,7 @@ public class PrefetchParamsTest {
     }
 
     /**
-     * Values above the caps are pulled back to them: the depth cap bounds pinned
+     * <p>Values above the caps are pulled back to them: the depth cap bounds pinned
      * buffers per peer, the pool cap bounds concurrent disk reads router-wide.
      */
     @Test
@@ -71,7 +71,7 @@ public class PrefetchParamsTest {
     }
 
     /**
-     * Zero and negative values still leave one prefetch in flight and one pool thread;
+     * <p>Zero and negative values still leave one prefetch in flight and one pool thread;
      * a zero depth would disable the deferred load entirely and drop every piece onto
      * the sender thread.
      */
@@ -84,7 +84,7 @@ public class PrefetchParamsTest {
     }
 
     /**
-     * In-range values are applied verbatim, and the pool follows the thread argument
+     * <p>In-range values are applied verbatim, and the pool follows the thread argument
      * rather than the depth argument - the two bounds are independent.
      */
     @Test
@@ -96,7 +96,7 @@ public class PrefetchParamsTest {
     }
 
     /**
-     * A depth above the pool ceiling is accepted rather than silently reduced: the
+     * <p>A depth above the pool ceiling is accepted rather than silently reduced: the
      * excess loads fall back to the inline path instead of being dropped, so the
      * depth is a bound on outstanding requests, not on running threads.
      */
@@ -108,7 +108,7 @@ public class PrefetchParamsTest {
     }
 
     /**
-     * Raising the ceiling on a pool that has already started takes effect immediately;
+     * <p>Raising the ceiling on a pool that has already started takes effect immediately;
      * lowering it stops new bursts from spawning threads without killing running loads,
      * because the core size is zero and idle threads time out.
      */

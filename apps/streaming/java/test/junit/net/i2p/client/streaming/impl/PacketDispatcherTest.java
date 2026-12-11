@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests the sharded receive-path dispatcher that decouples the session
+ * <p>Tests the sharded receive-path dispatcher that decouples the session
  * notifier thread from per-connection packet processing.
  *
  * <p>Covers the pure helpers ({@link PacketDispatcher#shardFor} and
@@ -28,7 +28,7 @@ public class PacketDispatcherTest {
 
     // ---------- PacketDispatcher.shardFor ----------
 
-    /** One worker: everything lands on shard 0. */
+    /** <p>One worker: everything lands on shard 0. */
     @Test
     public void testShardForSingleWorker() {
         for (long id = 0; id < 64; id++) {
@@ -36,7 +36,7 @@ public class PacketDispatcherTest {
         }
     }
 
-    /** Result is always in [0, nThreads). */
+    /** <p>Result is always in [0, nThreads). */
     @Test
     public void testShardForInRange() {
         int[] counts = new int[] {2, 3, 4, 7, 8};
@@ -48,7 +48,7 @@ public class PacketDispatcherTest {
         }
     }
 
-    /** Same connection id always maps to the same shard. */
+    /** <p>Same connection id always maps to the same shard. */
     @Test
     public void testShardForDeterministic() {
         for (int n : new int[] {2, 3, 4, 8}) {
@@ -61,7 +61,7 @@ public class PacketDispatcherTest {
         }
     }
 
-    /** Two shards: even ids -&gt; 0, odd ids -&gt; 1. */
+    /** <p>Two shards: even ids -&gt; 0, odd ids -&gt; 1. */
     @Test
     public void testShardForParity() {
         for (long id = 2; id < 200; id += 2) {
@@ -70,7 +70,7 @@ public class PacketDispatcherTest {
         }
     }
 
-    /** A healthy id scan reaches every bucket, so no shard starves. */
+    /** <p>A healthy id scan reaches every bucket, so no shard starves. */
     @Test
     public void testShardForAllBucketsReached() {
         for (int n : new int[] {2, 3, 4, 8}) {
@@ -84,7 +84,7 @@ public class PacketDispatcherTest {
         }
     }
 
-    /** Non-positive thread counts fall back to a single shard. */
+    /** <p>Non-positive thread counts fall back to a single shard. */
     @Test
     public void testShardForNonPositiveThreads() {
         assertEquals(0, PacketDispatcher.shardFor(12345, 0));
@@ -93,7 +93,7 @@ public class PacketDispatcherTest {
 
     // ---------- PacketHandler.workerCountFor ----------
 
-    /** A positive configured value wins when no Tuner override is armed. */
+    /** <p>A positive configured value wins when no Tuner override is armed. */
     @Test
     public void testWorkerCountFromProperty() {
         assertEquals(3, PacketHandler.workerCountFor(8, "3", 0));
@@ -101,14 +101,14 @@ public class PacketDispatcherTest {
         assertEquals(2, PacketHandler.workerCountFor(4, "2", 0));
     }
 
-    /** Configured values are capped at the upper bound. */
+    /** <p>Configured values are capped at the upper bound. */
     @Test
     public void testWorkerCountPropertyCapped() {
         assertEquals(8, PacketHandler.workerCountFor(4, "999", 0));
         assertEquals(8, PacketHandler.workerCountFor(16, "100", 0));
     }
 
-    /** Unset or invalid config falls back to the core-based default. */
+    /** <p>Unset or invalid config falls back to the core-based default. */
     @Test
     public void testWorkerCountInvalidFallsBack() {
         for (String bad : new String[] {null, "", "abc", "0", "-4", "  "}) {
@@ -116,7 +116,7 @@ public class PacketDispatcherTest {
         }
     }
 
-    /** Core-based default is floored at 2 and capped at the upper bound. */
+    /** <p>Core-based default is floored at 2 and capped at the upper bound. */
     @Test
     public void testWorkerCountCoreDefault() {
         assertEquals(2, PacketHandler.workerCountFor(1, null, 0));
@@ -125,7 +125,7 @@ public class PacketDispatcherTest {
         assertEquals(8, PacketHandler.workerCountFor(32, null, 0));
     }
 
-    /** A positive Tuner override wins over both the property and the core default. */
+    /** <p>A positive Tuner override wins over both the property and the core default. */
     @Test
     public void testWorkerCountOverrideWins() {
         assertEquals(6, PacketHandler.workerCountFor(4, "2", 6));
@@ -133,14 +133,14 @@ public class PacketDispatcherTest {
         assertEquals(2, PacketHandler.workerCountFor(32, null, 2));
     }
 
-    /** Tuner override is capped at the upper bound. */
+    /** <p>Tuner override is capped at the upper bound. */
     @Test
     public void testWorkerCountOverrideCapped() {
         assertEquals(8, PacketHandler.workerCountFor(4, "2", 99));
         assertEquals(8, PacketHandler.workerCountFor(16, "100", 8));
     }
 
-    /** Zero/negative override means "not armed" — property/core default apply. */
+    /** <p>Zero/negative override means "not armed" — property/core default apply. */
     @Test
     public void testWorkerCountOverrideDisabled() {
         assertEquals(2, PacketHandler.workerCountFor(4, "2", 0));
@@ -150,7 +150,7 @@ public class PacketDispatcherTest {
     // ---------- real dispatcher behaviour ----------
 
     /**
-     * Per-connection FIFO: same-shard packets process in dispatch order.
+     * <p>Per-connection FIFO: same-shard packets process in dispatch order.
      *
      * @throws Exception if a dispatch is interrupted while waiting for queue
      *                   space, or the polling sleep waiting for the three
@@ -172,7 +172,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * Different shards run in parallel: shard 1 proceeds while shard 0 is blocked.
+     * <p>Different shards run in parallel: shard 1 proceeds while shard 0 is blocked.
      *
      * @throws Exception if a dispatch is interrupted while waiting for queue
      *                   space, or a latch await for shard 1's worker to
@@ -209,7 +209,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * An exception while processing a packet must not kill the shard worker:
+     * <p>An exception while processing a packet must not kill the shard worker:
      * a dead worker would let the shard's queue fill so the producer blocks
      * forever on it, stalling every connection on the destination. The thrown
      * entry's payload is released and the worker keeps taking packets.
@@ -236,7 +236,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * A fast consumer never loses packets even when produced faster than the shard drains.
+     * <p>A fast consumer never loses packets even when produced faster than the shard drains.
      *
      * @throws Exception if a dispatch is interrupted while waiting for space in
      *                   the 1-slot queue, or the polling sleep waiting for all
@@ -258,7 +258,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * A saturated shard back-pressures the producer: dispatch blocks until the
+     * <p>A saturated shard back-pressures the producer: dispatch blocks until the
      * queue drains, then completes with no drop and no reorder.
      *
      * @throws Exception if a dispatch is interrupted while waiting for space in
@@ -307,7 +307,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * After shutdown, dispatch is a no-op: no processing, no hang, no exception.
+     * <p>After shutdown, dispatch is a no-op: no processing, no hang, no exception.
      *
      * @throws Exception if a dispatch is interrupted while waiting for queue
      *                   space, or the sleep that gives the stopped workers a
@@ -328,7 +328,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * Worker threads never linger after shutdown.
+     * <p>Worker threads never linger after shutdown.
      *
      * @throws Exception if a dispatch is interrupted while waiting for queue
      *                   space, or the polling sleep waiting for the first
@@ -348,7 +348,7 @@ public class PacketDispatcherTest {
     // ---------- live resize ----------
 
     /**
-     * Resize swaps the shard array in place and the dispatcher keeps processing.
+     * <p>Resize swaps the shard array in place and the dispatcher keeps processing.
      *
      * @throws Exception if a dispatch is interrupted while waiting for queue
      *                   space, or a polling sleep waiting for a dispatched
@@ -377,7 +377,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * A resize to the current size is a no-op, workers keep running.
+     * <p>A resize to the current size is a no-op, workers keep running.
      *
      * @throws Exception if a dispatch is interrupted while waiting for queue
      *                   space, or a polling sleep waiting for a dispatched
@@ -400,7 +400,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * Non-positive resize targets clamp to a single shard.
+     * <p>Non-positive resize targets clamp to a single shard.
      *
      * @throws Exception not expected; the body only constructs the dispatcher,
      *                   resizes it and reads back the worker count
@@ -417,7 +417,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * A resize drains every old shard to idle before swapping, so in-flight and
+     * <p>A resize drains every old shard to idle before swapping, so in-flight and
      * enqueued packets complete in dispatch order and the post-resize packets
      * append after them — no reorder across the transition.
      *
@@ -443,7 +443,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * ResizeAll reaches every live dispatcher; shut-down ones are left alone.
+     * <p>ResizeAll reaches every live dispatcher; shut-down ones are left alone.
      *
      * @throws Exception not expected; the body only builds dispatchers, calls
      *                   the static resize and reads back their worker counts
@@ -469,7 +469,7 @@ public class PacketDispatcherTest {
     // ---------- helpers ----------
 
     /**
-     * Build a minimal inbound-style packet carrying the given stream id.
+     * <p>Build a minimal inbound-style packet carrying the given stream id.
      *
      * @param sendStreamId the id stored as the packet's send-stream id; the
      *                     dispatcher uses it as the shard key and the test
@@ -483,7 +483,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * Wait until the collection has n entries or the timeout elapses.
+     * <p>Wait until the collection has n entries or the timeout elapses.
      *
      * @param list the collection the workers append processed stream ids to
      * @param n the entry count to wait for, 1 or more
@@ -500,7 +500,7 @@ public class PacketDispatcherTest {
     }
 
     /**
-     * Wait until the counter reaches n or the timeout elapses.
+     * <p>Wait until the counter reaches n or the timeout elapses.
      *
      * @param counter the counter the workers increment as packets are processed
      * @param n the count to wait for, 1 or more

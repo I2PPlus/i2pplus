@@ -17,6 +17,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * <p>
  * Backend which is used to store RRD data to ordinary disk files using java.nio.* package. This is
  * the default backend engine.
  *
@@ -31,20 +32,20 @@ import java.util.concurrent.TimeUnit;
 public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
 
     /**
-     * Method cleaning a mapped buffer without unsafe, the preferred
+     * <p>Method cleaning a mapped buffer without unsafe, the preferred
      * path on Java 8.
      */
     private static final Method cleanerMethod;
-    /** Method invoked on the cleaner, old JDKs. */
+    /** <p>Method invoked on the cleaner, old JDKs. */
     private static final Method cleanMethod;
     /**
-     * Method cleaning a mapped buffer via unsafe, for newer JDKs. The
+     * <p>Method cleaning a mapped buffer via unsafe, for newer JDKs. The
      * call is terminally deprecated and a live mapping never blocks the
      * file on POSIX, so it is resolved only where a mapping does hold
      * the file open, which is Windows.
      */
     private static final Method invokeCleaner;
-    /** The unsafe object the cleaner runs on, if any. */
+    /** <p>The unsafe object the cleaner runs on, if any. */
     private static final Object unsafe;
 
     static {
@@ -107,18 +108,18 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
         unsafe = unsafeTemp;
     }
 
-    /** The mapped file buffer. */
+    /** <p>The mapped file buffer. */
     private MappedByteBuffer byteBuffer;
-    /** The channel of the rrd file. */
+    /** <p>The channel of the rrd file. */
     private final FileChannel file;
-    /** True if the file is opened read only. */
+    /** <p>True if the file is opened read only. */
     private final boolean readOnly;
 
-    /** The running periodic sync task, if any. */
+    /** <p>The running periodic sync task, if any. */
     private ScheduledFuture<?> syncRunnableHandle = null;
 
     /**
-     * Serializes the JVM-wide staging accounting.
+     * <p>Serializes the JVM-wide staging accounting.
      *
      * <p>Staged blocks are heap copies, so the only state shared between backends is the byte
      * counter the staging budget is checked against. The lock covers that arithmetic and nothing
@@ -127,33 +128,34 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     private static final Object STAGING_LOCK = new Object();
 
     /**
-     * Bytes staged on the heap across every backend in this JVM.
+     * <p>Bytes staged on the heap across every backend in this JVM.
      *
      * <p>Guarded by {@link #STAGING_LOCK}.
      */
     private static long _stagedBytes;
 
     /**
-     * Staging budget set by the embedder, or 0 to size it from the free heap on every check.
+     * <p>Staging budget set by the embedder, or 0 to size it from the free heap on every check.
      *
      * <p>Guarded by {@link #STAGING_LOCK}.
      */
     private static long _budgetOverrideBytes;
 
-    /** Ceiling on heap staging however much heap is free, in bytes. */
+    /** <p>Ceiling on heap staging however much heap is free, in bytes. */
     static final int MAX_STAGING_BYTES = 8 * 1024 * 1024;
 
-    /** The free heap is divided by this to size the staging budget. */
+    /** <p>The free heap is divided by this to size the staging budget. */
     static final int STAGING_HEAP_DIVISOR = 16;
 
     /**
+     * <p>
      * Free heap under this many bytes means no staging at all: each write is published straight to
      * the mapping instead of being held for a batch.
      */
     static final int MIN_FREE_HEAP_BYTES = 64 * 1024;
 
     /**
-     * This backend's staged blocks, in the order they were staged.
+     * <p>This backend's staged blocks, in the order they were staged.
      *
      * <p>Touched only from the synchronized methods of this instance; the byte accounting that
      * spans instances goes through {@link #STAGING_LOCK}.
@@ -161,18 +163,18 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     private final List<StatFileSegment> stagedBlocks = new ArrayList<>(4);
 
     /**
-     * One block of stat data held on the heap for a later batch publish.
+     * <p>One block of stat data held on the heap for a later batch publish.
      */
     private static class StatFileSegment {
-        /** The staged bytes, released once the block has been published. */
+        /** <p>The staged bytes, released once the block has been published. */
         byte[] data;
-        /** Size of the block in bytes; stays readable after the data is released. */
+        /** <p>Size of the block in bytes; stays readable after the data is released. */
         final int length;
-        /** Where the block belongs in the mapped (RRD) file. */
+        /** <p>Where the block belongs in the mapped (RRD) file. */
         final long targetFileOffset;
 
         /**
-         * Records one block of the deferred write.
+         * <p>Records one block of the deferred write.
          *
          * @param data the bytes to publish later
          * @param targetFileOffset where the data belongs in the rrd file
@@ -183,14 +185,14 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
             this.targetFileOffset = targetFileOffset;
         }
 
-        /** Hands back the heap the block was using, keeping its length for the accounting. */
+        /** <p>Hands back the heap the block was using, keeping its length for the accounting. */
         void release() {
             data = null;
         }
     }
 
     /**
-     * Creates RrdFileBackend object for the given file path, backed by java.nio.* classes.
+     * <p>Creates RrdFileBackend object for the given file path, backed by java.nio.* classes.
      *
      * @param path Path to a file
      * @param readOnly True, if file should be open in read-only mode. False otherwise
@@ -264,7 +266,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Maps the file into memory.
+     * <p>Maps the file into memory.
      *
      * @param length the length to map
      * @throws IOException if the file cannot be mapped
@@ -278,7 +280,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
         }
     }
 
-    /** Cleans and releases the mapped buffer. */
+    /** <p>Cleans and releases the mapped buffer. */
     private void unmapFile() {
         if (byteBuffer != null && byteBuffer.isDirect()) {
             try {
@@ -309,7 +311,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * {@inheritDoc} Sets length of the underlying RRD file. This method is called only once,
+     * <p>{@inheritDoc} Sets length of the underlying RRD file. This method is called only once,
      * immediately after new RRD creation.
      *
      * @throws IllegalArgumentException if the length is bigger than the possible mapping position
@@ -326,7 +328,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Closes the underlying RRD file, publishing anything still staged first.
+     * <p>Closes the underlying RRD file, publishing anything still staged first.
      *
      * @throws IOException On I/O error
      */
@@ -347,7 +349,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Bytes staged on the heap across every backend in this JVM.
+     * <p>Bytes staged on the heap across every backend in this JVM.
      *
      * @return the total size of the blocks waiting to be published, in bytes
      */
@@ -358,7 +360,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Set an explicit heap staging budget, overriding the free-heap calculation.
+     * <p>Set an explicit heap staging budget, overriding the free-heap calculation.
      *
      * <p>An embedder that knows how much of its heap is its own to spend can pin the budget here
      * instead of leaving it re-read from the runtime on every stage.
@@ -372,7 +374,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * The staging budget in force right now.
+     * <p>The staging budget in force right now.
      *
      * @return the budget in bytes; 0 means staging is off and each write is published at once
      */
@@ -385,7 +387,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Size the heap staging budget from the free heap.
+     * <p>Size the heap staging budget from the free heap.
      *
      * <p>Sized from what the JVM can still take rather than from how many databases are open: a
      * budget fixed by count is an allocation failure waiting on a small heap and most of the room
@@ -403,7 +405,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Decide whether the staging budget can take another block as things stand.
+     * <p>Decide whether the staging budget can take another block as things stand.
      *
      * @param stagedBytes bytes staged across the JVM right now
      * @param incomingBytes the size of the block about to be staged
@@ -415,7 +417,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Bytes the JVM can still allocate.
+     * <p>Bytes the JVM can still allocate.
      *
      * @return free heap, including the room to grow to the maximum
      */
@@ -425,7 +427,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Stages one block of stat data on the heap for a later batch publish.
+     * <p>Stages one block of stat data on the heap for a later batch publish.
      *
      * <p>If the budget cannot hold the block, this backend publishes what it has already staged to
      * make room; if the block still does not fit, it is published on its own rather than pushing
@@ -463,7 +465,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Publishes everything this backend has staged, then pushes the mapping to disk.
+     * <p>Publishes everything this backend has staged, then pushes the mapping to disk.
      *
      * <p>A block's heap is released as soon as it is copied, so the memory a batch was using is
      * reclaimable when the batch is, not at the next collection. A block that no longer fits its
@@ -504,7 +506,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Copies one block into the mapping and pushes the mapping to disk.
+     * <p>Copies one block into the mapping and pushes the mapping to disk.
      *
      * @param data the bytes to publish, read from the buffer's current position
      * @param targetFileOffset where the bytes belong in the mapped file
@@ -526,7 +528,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
         byteBuffer.force();
     }
 
-    /** Drops this backend's staged blocks and takes their size out of the JVM-wide accounting. */
+    /** <p>Drops this backend's staged blocks and takes their size out of the JVM-wide accounting. */
     private void releaseStaged() {
         long released = 0;
         for (StatFileSegment segment : stagedBlocks) {
@@ -540,7 +542,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Moves the JVM-wide staged-byte counter.
+     * <p>Moves the JVM-wide staged-byte counter.
      *
      * @param delta the change in bytes, negative as blocks are published or dropped
      */
@@ -556,7 +558,7 @@ public class RrdNioBackend extends ByteBufferBackend implements RrdFileBackend {
     }
 
     /**
-     * Makes the mapping durable.
+     * <p>Makes the mapping durable.
      *
      * <p>Writes land in the mapping as they happen, so a sync has no buffer to move: it only has to
      * push the mapping's dirty pages out, and only when there are any.

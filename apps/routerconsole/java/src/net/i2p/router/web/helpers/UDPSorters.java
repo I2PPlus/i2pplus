@@ -7,50 +7,50 @@ import net.i2p.I2PAppContext;
 import net.i2p.router.transport.udp.PeerState;
 
 /**
- * Comparators for various columns.
+ * <p>Comparators for various columns.
  *
  * @since 0.9.31 moved from udp; 0.9.18 moved from UDPTransport
  */
 class UDPSorters {
 
-    /** Instances are never needed; this is a holder for the flags and comparators. */
+    /** <p>Instances are never needed; this is a holder for the flags and comparators. */
     UDPSorters() {}
 
-    /** Sort by peer hash. */
+    /** <p>Sort by peer hash. */
     static final int FLAG_ALPHA = 0;
-    /** Sort by inbound idle time. */
+    /** <p>Sort by inbound idle time. */
     static final int FLAG_IDLE_IN = 1;
-    /** Sort by outbound idle time. */
+    /** <p>Sort by outbound idle time. */
     static final int FLAG_IDLE_OUT = 2;
-    /** Sort by inbound rate. */
+    /** <p>Sort by inbound rate. */
     static final int FLAG_RATE_IN = 3;
-    /** Sort by outbound rate. */
+    /** <p>Sort by outbound rate. */
     static final int FLAG_RATE_OUT = 4;
-    /** Sort by clock skew. */
+    /** <p>Sort by clock skew. */
     static final int FLAG_SKEW = 5;
-    /** Sort by congestion window. */
+    /** <p>Sort by congestion window. */
     static final int FLAG_CWND= 6;
-    /** Sort by slow start threshold. */
+    /** <p>Sort by slow start threshold. */
     static final int FLAG_SSTHRESH = 7;
-    /** Sort by RTT. */
+    /** <p>Sort by RTT. */
     static final int FLAG_RTT = 8;
-    /** Sort by RTO. */
+    /** <p>Sort by RTO. */
     static final int FLAG_RTO = 10;
-    /** Sort by MTU. */
+    /** <p>Sort by MTU. */
     static final int FLAG_MTU = 11;
-    /** Sort by sent message count. */
+    /** <p>Sort by sent message count. */
     static final int FLAG_SEND = 12;
-    /** Sort by received message count. */
+    /** <p>Sort by received message count. */
     static final int FLAG_RECV = 13;
-    /** Sort by retransmitted packets. */
+    /** <p>Sort by retransmitted packets. */
     static final int FLAG_RESEND = 14;
-    /** Sort by duplicate packets. */
+    /** <p>Sort by duplicate packets. */
     static final int FLAG_DUP = 15;
-    /** Sort by uptime. */
+    /** <p>Sort by uptime. */
     static final int FLAG_UPTIME = 16;
 
     /**
-     * Select the comparator for a column, reversing it for a descending sort.
+     * <p>Select the comparator for a column, reversing it for a descending sort.
      * @param sortFlags  one of the FLAG_ columns in this class; the magnitude
      *                   picks the comparator and the sign sets the direction
      * @return comparator ordering PeerState by that column, or descending if
@@ -116,24 +116,24 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by peer hash in ascending order.
+     * <p>Comparator for sorting UDP peers by peer hash in ascending order.
      * @since 0.9.33
      */
     static class AlphaComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         AlphaComparator() {}
     }
 
     /**
-     * Comparator for sorting UDP peers by inbound idle time in ascending order.
+     * <p>Comparator for sorting UDP peers by inbound idle time in ascending order.
      * @since 0.9.33
      */
     static class IdleInComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         IdleInComparator() {}
 
         /**
-         * Orders peers by idle time since the last inbound message.
+         * <p>Orders peers by idle time since the last inbound message.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -144,15 +144,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by outbound idle time in ascending order.
+     * <p>Comparator for sorting UDP peers by outbound idle time in ascending order.
      * @since 0.9.33
      */
     static class IdleOutComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         IdleOutComparator() {}
 
         /**
-         * Orders peers by idle time since the last outbound message.
+         * <p>Orders peers by idle time since the last outbound message.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -163,18 +163,18 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by inbound rate in ascending order.
+     * <p>Comparator for sorting UDP peers by inbound rate in ascending order.
      * @since 0.9.33
      */
     static class RateInComparator extends PeerComparator {
-        /** Time the comparator was made, so rates are read consistently */
+        /** <p>Time the comparator was made, so rates are read consistently */
         private final long now = I2PAppContext.getGlobalContext().clock().now();
 
-        /** Default constructor; snapshots the clock for the bps comparison. */
+        /** <p>Default constructor; snapshots the clock for the bps comparison. */
         RateInComparator() {}
 
         /**
-         * Orders peers by inbound rate over the sampled minute.
+         * <p>Orders peers by inbound rate over the sampled minute.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -185,18 +185,18 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by outbound rate in ascending order.
+     * <p>Comparator for sorting UDP peers by outbound rate in ascending order.
      * @since 0.9.33
      */
     static class RateOutComparator extends PeerComparator {
-        /** Time the comparator was made, so rates are read consistently */
+        /** <p>Time the comparator was made, so rates are read consistently */
         private final long now = I2PAppContext.getGlobalContext().clock().now();
 
-        /** Default constructor; snapshots the clock for the bps comparison. */
+        /** <p>Default constructor; snapshots the clock for the bps comparison. */
         RateOutComparator() {}
 
         /**
-         * Orders peers by outbound rate over the sampled minute.
+         * <p>Orders peers by outbound rate over the sampled minute.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -207,15 +207,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by uptime in ascending order.
+     * <p>Comparator for sorting UDP peers by uptime in ascending order.
      * @since 0.9.33
      */
     static class UptimeComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         UptimeComparator() {}
 
         /**
-         * Orders peers by how long the session has been established.
+         * <p>Orders peers by how long the session has been established.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -226,15 +226,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by clock skew in ascending order.
+     * <p>Comparator for sorting UDP peers by clock skew in ascending order.
      * @since 0.9.33
      */
     static class SkewComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         SkewComparator() {}
 
         /**
-         * Orders peers by measured clock skew.
+         * <p>Orders peers by measured clock skew.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -245,15 +245,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by congestion window in ascending order.
+     * <p>Comparator for sorting UDP peers by congestion window in ascending order.
      * @since 0.9.33
      */
     static class CwndComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         CwndComparator() {}
 
         /**
-         * Orders peers by send window size.
+         * <p>Orders peers by send window size.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -264,15 +264,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by slow start threshold in ascending order.
+     * <p>Comparator for sorting UDP peers by slow start threshold in ascending order.
      * @since 0.9.33
      */
     static class SsthreshComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         SsthreshComparator() {}
 
         /**
-         * Orders peers by slow start threshold.
+         * <p>Orders peers by slow start threshold.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -283,15 +283,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by round trip time in ascending order.
+     * <p>Comparator for sorting UDP peers by round trip time in ascending order.
      * @since 0.9.33
      */
     static class RTTComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         RTTComparator() {}
 
         /**
-         * Orders peers by round trip time.
+         * <p>Orders peers by round trip time.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -302,15 +302,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by retransmission timeout in ascending order.
+     * <p>Comparator for sorting UDP peers by retransmission timeout in ascending order.
      * @since 0.9.33
      */
     static class RTOComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         RTOComparator() {}
 
         /**
-         * Orders peers by retransmission timeout.
+         * <p>Orders peers by retransmission timeout.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -321,15 +321,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by maximum transmission unit in ascending order.
+     * <p>Comparator for sorting UDP peers by maximum transmission unit in ascending order.
      * @since 0.9.33
      */
     static class MTUComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         MTUComparator() {}
 
         /**
-         * Orders peers by transmit MTU, falling back to receive MTU.
+         * <p>Orders peers by transmit MTU, falling back to receive MTU.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -343,15 +343,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by sent messages count in ascending order.
+     * <p>Comparator for sorting UDP peers by sent messages count in ascending order.
      * @since 0.9.33
      */
     static class SendCountComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         SendCountComparator() {}
 
         /**
-         * Orders peers by messages sent.
+         * <p>Orders peers by messages sent.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -362,15 +362,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by received messages count in ascending order.
+     * <p>Comparator for sorting UDP peers by received messages count in ascending order.
      * @since 0.9.33
      */
     static class RecvCountComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         RecvCountComparator() {}
 
         /**
-         * Orders peers by messages received.
+         * <p>Orders peers by messages received.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -381,15 +381,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by retransmitted packets in ascending order.
+     * <p>Comparator for sorting UDP peers by retransmitted packets in ascending order.
      * @since 0.9.33
      */
     static class ResendComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         ResendComparator() {}
 
         /**
-         * Orders peers by retransmitted packets.
+         * <p>Orders peers by retransmitted packets.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -400,15 +400,15 @@ class UDPSorters {
     }
 
     /**
-     * Comparator for sorting UDP peers by duplicate packets received in ascending order.
+     * <p>Comparator for sorting UDP peers by duplicate packets received in ascending order.
      * @since 0.9.33
      */
     static class DupComparator extends PeerComparator {
-        /** Default constructor; no state beyond the superclass. */
+        /** <p>Default constructor; no state beyond the superclass. */
         DupComparator() {}
 
         /**
-         * Orders peers by duplicate packets received.
+         * <p>Orders peers by duplicate packets received.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -419,15 +419,15 @@ class UDPSorters {
     }
 
     /**
-     * Base comparator for UDP peers that falls back to peer hash comparison.
+     * <p>Base comparator for UDP peers that falls back to peer hash comparison.
      * @since 0.9.33
      */
     static class PeerComparator implements Comparator<PeerState>, Serializable {
-        /** Default constructor; the comparison reads the peers and holds no state. */
+        /** <p>Default constructor; the comparison reads the peers and holds no state. */
         PeerComparator() {}
 
         /**
-         * Orders peers by peer hash, giving the subclass comparisons a tiebreak.
+         * <p>Orders peers by peer hash, giving the subclass comparisons a tiebreak.
          */
         @Override
         public int compare(PeerState l, PeerState r) {
@@ -436,7 +436,7 @@ class UDPSorters {
     }
 
     /**
-     * Append the pair of sort arrows for one column, marking the live direction
+     * <p>Append the pair of sort arrows for one column, marking the live direction
      * of a column that is currently sorted on.
      * @param buf  buffer receiving the spans and anchors
      * @param urlBase  page path the links point at, without a query string;

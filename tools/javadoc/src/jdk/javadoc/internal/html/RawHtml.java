@@ -31,14 +31,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Class for generating raw HTML content to be added to HTML pages of javadoc output.
+ * <p>Class for generating raw HTML content to be added to HTML pages of javadoc output.
  */
 public class RawHtml extends Content {
 
     protected final String rawHtmlContent;
 
     /**
-     * Creates HTML for an arbitrary string of HTML.
+     * <p>Creates HTML for an arbitrary string of HTML.
      * The string is accepted as-is and is not validated in any way.
      * It should be syntactically well-formed and contain matching {@code <} and {@code >},
      * and matching quotes for attributes.
@@ -56,7 +56,7 @@ public class RawHtml extends Content {
     }
 
     /**
-     * Creates HTML for a fragment of Markdown output.
+     * <p>Creates HTML for a fragment of Markdown output.
      *
      * @param markdownOutput the fragment
      * @return the HTML
@@ -66,7 +66,7 @@ public class RawHtml extends Content {
     }
 
     /**
-     * Creates HTML for the start of an element.
+     * <p>Creates HTML for the start of an element.
      *
      * @param name the name of the element
      * @param attrs content containing any attributes
@@ -84,7 +84,7 @@ public class RawHtml extends Content {
     }
 
     /**
-     * Creates HTML for the end of an element.
+     * <p>Creates HTML for the end of an element.
      *
      * @param name the name of the element
      * @return the HTML
@@ -94,7 +94,7 @@ public class RawHtml extends Content {
     }
 
     /**
-     * Creates HTML for an HTML comment.
+     * <p>Creates HTML for an HTML comment.
      *
      * The body will be enclosed in {@code <!--} and {@code -->} if it does not
      * already begin and end with those sequences.
@@ -107,7 +107,7 @@ public class RawHtml extends Content {
         return section("<!--", body, "-->");
     }
     /**
-     * Creates HTML for an HTML CDATA section.
+     * <p>Creates HTML for an HTML CDATA section.
      *
      * The body will be enclosed in {@code <![CDATA]} and {@code ]]>} if it does not
      * already begin and end with those sequences.
@@ -125,7 +125,7 @@ public class RawHtml extends Content {
     }
 
     /**
-     * Constructor to construct a RawHtml object.
+     * <p>Constructor to construct a RawHtml object.
      *
      * @param rawHtml raw HTML text to be added
      */

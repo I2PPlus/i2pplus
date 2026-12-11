@@ -13,7 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Contract tests for the young-tunnel grace period and the retest-interval
+ * <p>Contract tests for the young-tunnel grace period and the retest-interval
  * fix that together stop a pool condemning tunnels faster than they can prove
  * themselves.
  *
@@ -85,7 +85,7 @@ public class TestJobYoungTunnelGraceTest {
     }
 
     /**
-     * The {@code creationTimeMs <= 0} guard is only load-bearing while the
+     * <p>The {@code creationTimeMs <= 0} guard is only load-bearing while the
      * clock is small.  With a realistic uptime the age of an unset timestamp
      * already exceeds the grace, so a test using a large {@code now} cannot
      * tell the difference — it would pass with the guard removed.  This pins
@@ -108,7 +108,7 @@ public class TestJobYoungTunnelGraceTest {
     }
 
     /**
-     * The grace has to be shorter than a tunnel lifetime, or a genuinely dead
+     * <p>The grace has to be shorter than a tunnel lifetime, or a genuinely dead
      * tunnel would be excused for a meaningful fraction of its life.  It also
      * has to exceed the time it takes to collect four strikes at the fastest
      * retest interval, or it would not actually break the loop it exists for.
@@ -127,7 +127,7 @@ public class TestJobYoungTunnelGraceTest {
     // ================= the retest interval =================
 
     /**
-     * The defect Fix B addresses: a tunnel with a low success rate but no
+     * <p>The defect Fix B addresses: a tunnel with a low success rate but no
      * failures at all is unproven, and must not be given the fastest retest
      * interval, which is what produced four strikes in ninety seconds.
      */
@@ -142,7 +142,7 @@ public class TestJobYoungTunnelGraceTest {
     }
 
     /**
-     * Both fixes live in direction-agnostic code — the grace predicate takes no
+     * <p>Both fixes live in direction-agnostic code — the grace predicate takes no
      * direction and getCreationTime() is set the same way for both — which is
      * the point.  The original problem was an asymmetry, so a new one must not
      * be introduced by the cure.

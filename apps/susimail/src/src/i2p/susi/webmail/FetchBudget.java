@@ -3,7 +3,7 @@ package i2p.susi.webmail;
 import java.io.File;
 
 /**
- * How much of a mailbox one refresh is allowed to pull down.
+ * <p>How much of a mailbox one refresh is allowed to pull down.
  *
  * A POP3 server can list a very large number of messages, and a refresh used to turn
  * every UIDL it reported into a Mail object, a request, and a temporary file in the
@@ -21,51 +21,51 @@ import java.io.File;
  */
 class FetchBudget {
 
-    /** Messages one refresh will fetch. */
+    /** <p>Messages one refresh will fetch. */
     static final int MAX_MESSAGES = 500;
-    /** Message bytes one refresh will fetch. */
+    /** <p>Message bytes one refresh will fetch. */
     static final long MAX_BYTES = 64L * 1024 * 1024;
     /**
-     * Free space the temp directory must still have after a fetch. Message bodies are
+     * <p>Free space the temp directory must still have after a fetch. Message bodies are
      * written there before they are parsed, so a fetch that fills the disk loses more
      * than the message it was fetching.
      */
     static final long MIN_FREE_BYTES = 32L * 1024 * 1024;
     /**
-     * Requests per round trip to the server. The whole list used to be sent as one
+     * <p>Requests per round trip to the server. The whole list used to be sent as one
      * batch, so nothing could be kept, and nothing could stop, part way through.
      */
     static final int BATCH_SIZE = 20;
     /**
-     * What a header-only fetch is charged against the byte allowance. A header is
+     * <p>What a header-only fetch is charged against the byte allowance. A header is
      * about 1-1.5 KB, and charging it the size of the message it belongs to would make
      * a folder of headers look like a folder of bodies.
      */
     static final int HEADER_BYTES = 1536;
 
-    /** Why the budget stopped, or why it has not. */
+    /** <p>Why the budget stopped, or why it has not. */
     enum Reason {
-        /** Nothing stopped this fetch. */
+        /** <p>Nothing stopped this fetch. */
         NONE,
-        /** The message count for this refresh is used up. */
+        /** <p>The message count for this refresh is used up. */
         COUNT,
-        /** The byte allowance for this refresh is used up. */
+        /** <p>The byte allowance for this refresh is used up. */
         BYTES,
-        /** The temp directory has too little space left. */
+        /** <p>The temp directory has too little space left. */
         DISK
     }
 
-    /** Directory the fetched bodies are written to. */
+    /** <p>Directory the fetched bodies are written to. */
     private final File _tempDir;
-    /** Messages fetched so far. */
+    /** <p>Messages fetched so far. */
     private int _messages;
-    /** Bytes fetched so far. */
+    /** <p>Bytes fetched so far. */
     private long _bytes;
-    /** Why the last request was refused, NONE if it was not. */
+    /** <p>Why the last request was refused, NONE if it was not. */
     private Reason _reason = Reason.NONE;
 
     /**
-     * A budget for one refresh of one folder.
+     * <p>A budget for one refresh of one folder.
      *
      * @param tempDir the directory fetched bodies are written to, for the free-space
      *                check; null to skip that check
@@ -75,7 +75,7 @@ class FetchBudget {
     }
 
     /**
-     * Would fetching one more thing of this size stay inside the budget? The answer is
+     * <p>Would fetching one more thing of this size stay inside the budget? The answer is
      * decided by {@link #stopReason}, which is where the thresholds are pinned. Nothing
      * is charged here, so the caller may ask again after finding the message is already
      * on disk.
@@ -90,7 +90,7 @@ class FetchBudget {
     }
 
     /**
-     * Commit one request to the budget, charged at the size it was expected to cost.
+     * <p>Commit one request to the budget, charged at the size it was expected to cost.
      * A request that then fails still cost the round trip and the slot in the list, so
      * it stays charged.
      *
@@ -103,7 +103,7 @@ class FetchBudget {
     }
 
     /**
-     * Correct the tally to what a fetch actually brought, which is what keeps the
+     * <p>Correct the tally to what a fetch actually brought, which is what keeps the
      * ceiling honest when the size the server listed is wrong.
      *
      * @param delta bytes more than charged, or fewer if negative
@@ -115,7 +115,7 @@ class FetchBudget {
     }
 
     /**
-     * Why the last refused fetch was refused, for the message shown to the user.
+     * <p>Why the last refused fetch was refused, for the message shown to the user.
      *
      * @return the reason, NONE if nothing has been refused yet
      */
@@ -124,7 +124,7 @@ class FetchBudget {
     }
 
     /**
-     * Messages fetched so far.
+     * <p>Messages fetched so far.
      *
      * @return requests queued for this refresh, including the ones still in flight
      */
@@ -133,7 +133,7 @@ class FetchBudget {
     }
 
     /**
-     * Bytes fetched so far.
+     * <p>Bytes fetched so far.
      *
      * @return bytes charged against this refresh, at the sizes the server listed until
      *         {@link #correct} replaces them with what arrived
@@ -143,7 +143,7 @@ class FetchBudget {
     }
 
     /**
-     * Whether the temp directory can still hold another batch of this refresh.
+     * <p>Whether the temp directory can still hold another batch of this refresh.
      *
      * The message and byte ceilings are asked before a fetch is queued. The loop that
      * then sends what was queued asks only this: those fetches are already charged
@@ -159,7 +159,7 @@ class FetchBudget {
     }
 
     /**
-     * The disk half of {@link #stopReason} on its own, with the numbers handed to it
+     * <p>The disk half of {@link #stopReason} on its own, with the numbers handed to it
      * rather than read from fields, so the boundary is testable without a mailbox.
      *
      * @param free bytes available in the temp directory, Long.MAX_VALUE if there is no
@@ -172,7 +172,7 @@ class FetchBudget {
     }
 
     /**
-     * How much space the temp directory has left.
+     * <p>How much space the temp directory has left.
      *
      * @return the bytes available, or Long.MAX_VALUE if there is no directory to ask,
      *         so a directory the router cannot read does not stop every fetch. A
@@ -186,7 +186,7 @@ class FetchBudget {
     }
 
     /**
-     * The decision, with the numbers handed to it rather than read from fields, so the
+     * <p>The decision, with the numbers handed to it rather than read from fields, so the
      * thresholds can be tested without a mailbox, a server, or a disk.
      *
      * A size of zero or less is charged nothing up front, which is what a server that
@@ -215,7 +215,7 @@ class FetchBudget {
     }
 
     /**
-     * The reason in words, for the log.
+     * <p>The reason in words, for the log.
      *
      * @param reason the reason to name
      * @return what was used up, in prose

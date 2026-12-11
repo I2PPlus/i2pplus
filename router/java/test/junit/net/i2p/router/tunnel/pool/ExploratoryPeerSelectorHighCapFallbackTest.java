@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * How far a well-connected router may lean on its high-capacity tier.
+ * <p>How far a well-connected router may lean on its high-capacity tier.
  * <p>
  * The fallback exists for the case where exploratory builds fail far more often
  * than client builds, and it used to be switched off by the same condition that
@@ -18,11 +18,11 @@ import org.junit.Test;
  */
 public class ExploratoryPeerSelectorHighCapFallbackTest {
 
-    /** Runs the fallback ceilings; the class holds no state. */
+    /** <p>Runs the fallback ceilings; the class holds no state. */
     public ExploratoryPeerSelectorHighCapFallbackTest() {
     }
 
-    /** A router that is not well connected is bounded only by the profiling floor. */
+    /** <p>A router that is not well connected is bounded only by the profiling floor. */
     @Test
     public void poorlyConnectedRouterMayLeanHardOnTheTiers() {
         assertEquals(80, ExploratoryPeerSelector.highCapFailPct(80, 15, 35, false));
@@ -31,7 +31,7 @@ public class ExploratoryPeerSelectorHighCapFallbackTest {
     }
 
     /**
-     * The profiling floor still applies: some share of selections must keep
+     * <p>The profiling floor still applies: some share of selections must keep
      * drawing from the wider pool, or no new peer is ever profiled.
      */
     @Test
@@ -40,21 +40,21 @@ public class ExploratoryPeerSelectorHighCapFallbackTest {
         assertEquals(50, ExploratoryPeerSelector.highCapFailPct(95, 50, 100, false));
     }
 
-    /** A well-connected router gets the tighter of the two ceilings. */
+    /** <p>A well-connected router gets the tighter of the two ceilings. */
     @Test
     public void wellConnectedRouterIsCapped() {
         assertEquals(35, ExploratoryPeerSelector.highCapFailPct(80, 15, 35, true));
         assertEquals(35, ExploratoryPeerSelector.highCapFailPct(95, 15, 35, true));
     }
 
-    /** The cap is a ceiling, not a floor - a healthy router is untouched. */
+    /** <p>The cap is a ceiling, not a floor - a healthy router is untouched. */
     @Test
     public void capDoesNotRaiseAFallbackThatIsAlreadySmall() {
         assertEquals(0, ExploratoryPeerSelector.highCapFailPct(0, 15, 35, true));
         assertEquals(20, ExploratoryPeerSelector.highCapFailPct(20, 15, 35, true));
     }
 
-    /** The two ceilings compose: the smaller of them wins. */
+    /** <p>The two ceilings compose: the smaller of them wins. */
     @Test
     public void smallerCeilingWins() {
         assertEquals(25, ExploratoryPeerSelector.highCapFailPct(95, 15, 25, true));

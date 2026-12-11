@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Pins the earliest-keyed LeaseSet refresh defer decision
+ * <p>Pins the earliest-keyed LeaseSet refresh defer decision
  * ({@link TunnelPool#shouldDeferPublishedRefresh(long, long, long)}).
  * Keying on earliest (not latest) is what makes in-use re-mint fire before
  * the first lease drains capacity, while still deferring when every lease
@@ -35,7 +35,7 @@ public class LeaseSetRefreshDeferTest {
     }
 
     /**
-     * Latest still healthy but earliest drained: must NOT defer.
+     * <p>Latest still healthy but earliest drained: must NOT defer.
      * This is the bug that latest-keying introduced.
      */
     @Test

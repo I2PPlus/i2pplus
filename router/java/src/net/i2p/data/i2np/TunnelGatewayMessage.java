@@ -13,23 +13,23 @@ import net.i2p.data.TunnelId;
 import net.i2p.util.Log;
 
 /**
- * Defines the message sent between one tunnel's endpoint and another's gateway.
+ * <p>Defines the message sent between one tunnel's endpoint and another's gateway.
  * format: { tunnelId, sizeof(i2npMessage.toByteArray()), i2npMessage.toByteArray() }.
  */
 public class TunnelGatewayMessage extends FastI2NPMessageImpl {
-    /** The tunnel this message enters. */
+    /** <p>The tunnel this message enters. */
     private TunnelId _tunnelId;
-    /** The message carried inside. */
+    /** <p>The message carried inside. */
     private I2NPMessage _msg;
-    /** The carried message, as bytes. */
+    /** <p>The carried message, as bytes. */
     private byte[] _msgData;
-    /** Message type ID for this I2NP message. */
+    /** <p>Message type ID for this I2NP message. */
 
     public final static int MESSAGE_TYPE = 19;
-    /** If we can't deliver a tunnel message in 10s, forget it. */
+    /** <p>If we can't deliver a tunnel message in 10s, forget it. */
     private static final int EXPIRATION_PERIOD = 10*1000;
     /**
-     * Constructor with 10-second message expiration from context clock.
+     * <p>Constructor with 10-second message expiration from context clock.
      * @param context the router context whose clock timestamps this message's expiration
      */
 
@@ -38,14 +38,14 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
         setMessageExpiration(context.clock().now() + EXPIRATION_PERIOD);
     }
     /**
-     * Return the tunnel to deliver this message to.
+     * <p>Return the tunnel to deliver this message to.
      * @return the ID of the tunnel to deliver to, null until setTunnelId has been called
      */
 
     public TunnelId getTunnelId() {return _tunnelId;}
 
     /**
-     * Tunnel ID for this message; may only be set once.
+     * <p>Tunnel ID for this message; may only be set once.
      * @param id the ID of the tunnel that must deliver this message to the far endpoint
      * @throws IllegalStateException if id previously set, to protect saved checksum
      */
@@ -55,7 +55,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Warning, at the IBGW, where the message was read in,
+     * <p>Warning, at the IBGW, where the message was read in,
      * this will be an UnknownI2NPMessage.
      * If you need a real message class, use {@link net.i2p.data.i2np.UnknownI2NPMessage#convert}.
      * <p>
@@ -70,7 +70,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
     public I2NPMessage getMessage() {return _msg;}
 
     /**
-     * Embedded message; may only be set once.
+     * <p>Embedded message; may only be set once.
      * @param msg the message to carry onward through the tunnel, which must not be null
      * @throws IllegalStateException if msg previously set, to protect saved checksum
      */
@@ -79,7 +79,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
         if (msg == null) {throw new IllegalArgumentException("Don't set me to null!");}
         _msg = msg;
     }
-    /** Calculate the serialized length of this message. */
+    /** <p>Calculate the serialized length of this message. */
 
     protected int calculateWrittenLength() {
         int rv = 4 + 2;
@@ -91,7 +91,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
         return rv;
     }
 
-    /** Write the message body to the output array, starting at the given index. */
+    /** <p>Write the message body to the output array, starting at the given index. */
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
         if ((_tunnelId == null) || ((_msg == null) && (_msgData == null)) ) {
             _log.log(Log.CRIT, "failing to write out gateway message");
@@ -120,7 +120,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Read and parse the message from raw data into fields.
+     * <p>Read and parse the message from raw data into fields.
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         //I2NPMessageHandler h = new I2NPMessageHandler(_context);
@@ -129,7 +129,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Note that for efficiency at the IBGW, this does not fully deserialize the included
+     * <p>Note that for efficiency at the IBGW, this does not fully deserialize the included
      * I2NP Message. It just puts it in an UnknownI2NPMessage.
      *
      * @param handler unused, may be null
@@ -172,12 +172,12 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
         umsg.readBytes(data, utype, curIndex);
         _msg = umsg;
     }
-    /** Return the type. */
+    /** <p>Return the type. */
 
     public int getType() {return MESSAGE_TYPE;}
 
     /**
-     * Hash based on tunnel ID and embedded message.
+     * <p>Hash based on tunnel ID and embedded message.
      * @return whether h code is present
      */
     @Override
@@ -187,7 +187,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Two TunnelGatewayMessages are equal if they have the same tunnel ID and message content.
+     * <p>Two TunnelGatewayMessages are equal if they have the same tunnel ID and message content.
      */
     @Override
     public boolean equals(Object object) {
@@ -200,7 +200,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Label with message ID, tunnel ID, and embedded message for logging.
+     * <p>Label with message ID, tunnel ID, and embedded message for logging.
      */
     @Override
     public String toString() {

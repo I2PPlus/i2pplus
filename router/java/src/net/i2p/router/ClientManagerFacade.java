@@ -21,20 +21,21 @@ import net.i2p.data.i2cp.SessionConfig;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 
 /**
+ * <p>
  * Manages client connections and LeaseSet operations for I2P applications. Handles client registration, lease authorization, and session management for local services.
  *
  */
 public abstract class ClientManagerFacade implements Service {
-/** Property key for client only. */
+/** <p>Property key for client only. */
     public static final String PROP_CLIENT_ONLY = "i2cp.dontPublishLeaseSet";
 
     /**
-     * Package-private constructor for abstract class.
+     * <p>Package-private constructor for abstract class.
      */
     protected ClientManagerFacade() {}
 
     /**
-     * Request that a particular client authorize the Leases contained in the
+     * <p>Request that a particular client authorize the Leases contained in the
      * LeaseSet, after which the onCreateJob is queued up.  If that doesn't occur
      * within the timeout specified, queue up the onFailedJob.  This call does not
      * block.
@@ -50,7 +51,7 @@ public abstract class ClientManagerFacade implements Service {
     public abstract void requestLeaseSet(Destination dest, LeaseSet set, long timeout, Job onCreateJob, Job onFailedJob);
 
     /**
-     * Request that the client authorize the Leases contained in the
+     * <p>Request that the client authorize the Leases contained in the
      * LeaseSet, identified by destination hash.
      *
      * @param dest Hash of the destination
@@ -59,7 +60,7 @@ public abstract class ClientManagerFacade implements Service {
     public abstract void requestLeaseSet(Hash dest, LeaseSet set);
 
     /**
-     * Instruct the client (or all clients) that they are under attack.  This call
+     * <p>Instruct the client (or all clients) that they are under attack.  This call
      * does not block.
      *
      * @param dest Destination under attack, or null if all destinations are affected
@@ -68,7 +69,7 @@ public abstract class ClientManagerFacade implements Service {
      */
     public abstract void reportAbuse(Destination dest, String reason, int severity);
     /**
-     * Determine if the destination specified is managed locally.  This call
+     * <p>Determine if the destination specified is managed locally.  This call
      * DOES block.
      *
      * @param dest Destination to be checked
@@ -76,7 +77,7 @@ public abstract class ClientManagerFacade implements Service {
      */
     public abstract boolean isLocal(Destination dest);
     /**
-     * Determine if the destination hash specified is managed locally.  This call
+     * <p>Determine if the destination hash specified is managed locally.  This call
      * DOES block.
      *
      * @param destHash Hash of Destination to be checked
@@ -85,7 +86,7 @@ public abstract class ClientManagerFacade implements Service {
     public abstract boolean isLocal(Hash destHash);
 
     /**
-     * Update the delivery status of a message.
+     * <p>Update the delivery status of a message.
      *
      * @param fromDest the source destination of the message
      * @param id the router's ID for this message
@@ -96,26 +97,26 @@ public abstract class ClientManagerFacade implements Service {
                                                      long messageNonce, int status);
 
     /**
-     * Receive a message from the network for a local client.
+     * <p>Receive a message from the network for a local client.
      *
      * @param msg the received client message
      */
     public abstract void messageReceived(ClientMessage msg);
 
     /**
-     * Verify that the client manager is still alive and responding.
+     * <p>Verify that the client manager is still alive and responding.
      *
      * @return true if the client manager is alive
      */
     public boolean verifyClientLiveliness() { return true; }
     /**
-     * Check whether this service is alive.
+     * <p>Check whether this service is alive.
      *
      * @return true if alive
      */
     public boolean isAlive() { return true; }
     /**
-     * Does the client specified want their leaseSet published?
+     * <p>Does the client specified want their leaseSet published?
      *
      * @param destinationHash the destination hash to check
      * @return true if the leaseSet should be published
@@ -124,33 +125,33 @@ public abstract class ClientManagerFacade implements Service {
 
 
     /**
-     * Return the list of locally connected clients.
+     * <p>Return the list of locally connected clients.
      *
      * @return set of Destination objects
      */
     public Set<Destination> listClients() { return Collections.emptySet(); }
 
     /**
-     * Return the client's current config, or null if not connected.
+     * <p>Return the client's current config, or null if not connected.
      *
      * @param dest the client destination
      * @return the client session config, or null
      */
     public abstract SessionConfig getClientSessionConfig(Destination dest);
     /**
-     * The session key manager for a given client.
+     * <p>The session key manager for a given client.
      *
      * @param dest the destination hash
      * @return the session key manager
      */
     public abstract SessionKeyManager getClientSessionKeyManager(Hash dest);
     /**
-     * Render the client status HTML.
+     * <p>Render the client status HTML.
      */
     public void renderStatusHTML(Writer out) throws IOException { }
 
     /**
-     * Shut down the client manager with a reason message.
+     * <p>Shut down the client manager with a reason message.
      *
      * @param msg the shutdown reason
      * @since 0.8.8
@@ -158,7 +159,7 @@ public abstract class ClientManagerFacade implements Service {
     public abstract void shutdown(String msg);
 
     /**
-     * Declare that we're going to publish a meta LS for this destination.
+     * <p>Declare that we're going to publish a meta LS for this destination.
      * Must be called before publishing the leaseset.
      *
      * @param dest the destination to register
@@ -168,7 +169,7 @@ public abstract class ClientManagerFacade implements Service {
     public void registerMetaDest(Destination dest) throws I2PSessionException {}
 
     /**
-     * Declare that we're no longer going to publish a meta LS for this destination.
+     * <p>Declare that we're no longer going to publish a meta LS for this destination.
      *
      * @param dest the destination to unregister
      * @since 0.9.41
@@ -176,7 +177,7 @@ public abstract class ClientManagerFacade implements Service {
     public void unregisterMetaDest(Destination dest) {}
 
     /**
-     * The FloodfillNetworkDatabaseFacade associated with a particular client destination.
+     * <p>The FloodfillNetworkDatabaseFacade associated with a particular client destination.
      * This is inside the runner, so it won't be there if the runner isn't ready.
      *
      * @param destHash destination hash associated with the client who's subDb we're looking for
@@ -186,7 +187,7 @@ public abstract class ClientManagerFacade implements Service {
     public abstract FloodfillNetworkDatabaseFacade getClientFloodfillNetworkDatabaseFacade(Hash destHash);
 
     /**
-     * A set of all primary hashes.
+     * <p>A set of all primary hashes.
      *
      * @return non-null set of Hashes
      * @since 0.9.61

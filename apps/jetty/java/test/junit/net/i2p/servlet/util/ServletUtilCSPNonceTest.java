@@ -9,7 +9,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Pins what a CSP script nonce has to be: wide enough to guess, and different
+ * <p>Pins what a CSP script nonce has to be: wide enough to guess, and different
  * every time it is asked for.
  *
  * <p>A script-src 'nonce-…' policy is only as good as the nonce being unknown
@@ -30,21 +30,21 @@ import org.junit.Test;
  */
 public class ServletUtilCSPNonceTest {
 
-    /** Random bytes behind one nonce, as the helper documents them. */
+    /** <p>Random bytes behind one nonce, as the helper documents them. */
     private static final int NONCE_BYTES = 18;
 
-    /** Samples to draw: enough that a short cycle or a fixed value cannot hide. */
+    /** <p>Samples to draw: enough that a short cycle or a fixed value cannot hide. */
     private static final int SAMPLES = 512;
 
     /**
-     * A fixture group for the CSP nonce helper; it holds no state.
+     * <p>A fixture group for the CSP nonce helper; it holds no state.
      *
      * @since 0.9.72+
      */
     public ServletUtilCSPNonceTest() {}
 
     /**
-     * Every nonce is the documented width: 24 Base64 characters decoding to 18
+     * <p>Every nonce is the documented width: 24 Base64 characters decoding to 18
      * random bytes, well past the 128 bits a CSP nonce is meant to carry.
      */
     @Test
@@ -57,7 +57,7 @@ public class ServletUtilCSPNonceTest {
     }
 
     /**
-     * The defect: 512 draws must all be different. A value cached on the servlet
+     * <p>The defect: 512 draws must all be different. A value cached on the servlet
      * or in a static field repeats here, and a 32-bit value repeats within 512
      * draws often enough to show up.
      */
@@ -72,7 +72,7 @@ public class ServletUtilCSPNonceTest {
     }
 
     /**
-     * Two draws in a row differ: the nonce is per response, not per request
+     * <p>Two draws in a row differ: the nonce is per response, not per request
      * handler, and nothing in the helper may hold one over.
      */
     @Test
@@ -81,7 +81,7 @@ public class ServletUtilCSPNonceTest {
     }
 
     /**
-     * The nonce is Base64, so it carries a slash or a plus in about one draw in
+     * <p>The nonce is Base64, so it carries a slash or a plus in about one draw in
      * three - the characters that end an unquoted attribute value. That is why
      * the tag helper quotes it, and it is what the two tests below pin.
      */
@@ -97,7 +97,7 @@ public class ServletUtilCSPNonceTest {
     }
 
     /**
-     * A slash in the nonce has to survive the tag whole. Written unquoted, the
+     * <p>A slash in the nonce has to survive the tag whole. Written unquoted, the
      * attribute ends at the first slash: the browser holds the first part of the
      * nonce while the header names all 24 characters, and CSP blocks every inline
      * script on the page - the page looks normal with its sorting, toggling and
@@ -111,7 +111,7 @@ public class ServletUtilCSPNonceTest {
     }
 
     /**
-     * Every draw is held inside the quotes the helper opens, and only a quote or
+     * <p>Every draw is held inside the quotes the helper opens, and only a quote or
      * an angle bracket could break out of them - the Base64 alphabet carries
      * neither, and the helper is what keeps the tag well formed whatever it is.
      */
@@ -132,7 +132,7 @@ public class ServletUtilCSPNonceTest {
     }
 
     /**
-     * Extra attributes of the tag go after the quoted nonce, not inside the
+     * <p>Extra attributes of the tag go after the quoted nonce, not inside the
      * value: the module scripts on the console pages are written this way.
      */
     @Test

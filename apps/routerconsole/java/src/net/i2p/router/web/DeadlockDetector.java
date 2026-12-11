@@ -12,7 +12,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Periodic check
+ * <p>Periodic check
  * ref: https://dzone.com/articles/how-detect-java-deadlocks
  * <p>
  * In routerconsole because java.lang.management is
@@ -22,19 +22,19 @@ import net.i2p.util.SimpleTimer2;
  */
 public class DeadlockDetector extends SimpleTimer2.TimedEvent {
 
-    /** The router being watched. */
+    /** <p>The router being watched. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Property giving how many hours between deadlock checks. */
+    /** <p>Property giving how many hours between deadlock checks. */
     private static final String PROP_INTERVAL = "router.deadlockDetectIntervalHours";
-    /** Default hours between deadlock checks. */
+    /** <p>Default hours between deadlock checks. */
     private static final long DEFAULT_INTERVAL = 1;
-    /** True while a deadlock is believed to be held. */
+    /** <p>True while a deadlock is believed to be held. */
     private static final AtomicBoolean _isDeadlocked = new AtomicBoolean();
 
     /**
-     * Start the periodic deadlock poll, scheduled only when enabled.
+     * <p>Start the periodic deadlock poll, scheduled only when enabled.
      *
      * @param ctx the router context to poll and to report deadlocks in
      */
@@ -48,7 +48,7 @@ public class DeadlockDetector extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Reads the check interval from the config.
+     * <p>Reads the check interval from the config.
      *
      * @return the interval, in hours
      */
@@ -58,7 +58,7 @@ public class DeadlockDetector extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Poll for deadlocks, rescheduling only when none were found.
+     * <p>Poll for deadlocks, rescheduling only when none were found.
      */
     public void timeReached() {
         long start = System.currentTimeMillis();
@@ -75,7 +75,7 @@ public class DeadlockDetector extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Looks for a lock cycle among the router's threads.
+     * <p>Looks for a lock cycle among the router's threads.
      *
      * @return true if a deadlock was found
      */
@@ -84,7 +84,7 @@ public class DeadlockDetector extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Check this detector's router context for deadlocked threads.
+     * <p>Check this detector's router context for deadlocked threads.
      *
      * @param ctx the router context to poll and to report deadlocks in
      * @return true if a deadlock is found, false if none or if the check failed
@@ -148,7 +148,7 @@ public class DeadlockDetector extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Return the results of the last test. Does not run a new test.
+     * <p>Return the results of the last test. Does not run a new test.
      *
      * @return the last recorded result, false before any test has run
      * @since 0.9.56

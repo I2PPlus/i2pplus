@@ -7,7 +7,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * What the outbound message distributor says after it looks up the endpoint a
+ * <p>What the outbound message distributor says after it looks up the endpoint a
  * reply came back on.
  *
  * <p>Both outcomes named the tunnel as {@code [TunnelID 123]} - brackets are the
@@ -22,14 +22,14 @@ import static org.junit.Assert.assertTrue;
 public class OutboundMessageDistributorLineTest {
 
     /**
-     * Runs the cases. The helper under test is static and holds nothing, so no
+     * <p>Runs the cases. The helper under test is static and holds nothing, so no
      * distributor, job or message is needed.
      */
     public OutboundMessageDistributorLineTest() {
     }
 
     /**
-     * A failed lookup is the finding, so it goes after the arrow, and the
+     * <p>A failed lookup is the finding, so it goes after the arrow, and the
      * endpoint stays a bracketed hash.
      */
     @Test
@@ -39,7 +39,7 @@ public class OutboundMessageDistributorLineTest {
     }
 
     /**
-     * A successful lookup says what it found and what the distributor does with
+     * <p>A successful lookup says what it found and what the distributor does with
      * it, so the two outcomes cannot be read as the same event.
      */
     @Test
@@ -49,7 +49,7 @@ public class OutboundMessageDistributorLineTest {
     }
 
     /**
-     * The tunnel id is a segment, not a bracketed value: brackets are reserved
+     * <p>The tunnel id is a segment, not a bracketed value: brackets are reserved
      * for hashes, and a bracketed id reads as a broken link in the log viewer.
      */
     @Test
@@ -60,7 +60,7 @@ public class OutboundMessageDistributorLineTest {
     }
 
     /**
-     * An unknown tunnel is left out entirely rather than shown as a sentinel a
+     * <p>An unknown tunnel is left out entirely rather than shown as a sentinel a
      * reader would take for a real id.
      */
     @Test
@@ -68,7 +68,7 @@ public class OutboundMessageDistributorLineTest {
         assertFalse(OutboundMessageDistributor.distributeLookupLine(true, "ab12cd34", -1).contains("TunnelID"));
     }
 
-    /** Both outcomes are emitted as-is, so each has to fit the house limit. */
+    /** <p>Both outcomes are emitted as-is, so each has to fit the house limit. */
     @Test
     public void bothOutcomesStayWithinTheLineLimit() {
         // A real truncated router hash is 6 base64 characters; 8 is the longer

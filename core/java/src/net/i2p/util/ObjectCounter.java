@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Thread-safe counter for tracking occurrences of objects.
+ * <p>Thread-safe counter for tracking occurrences of objects.
  * <p>This class provides a concurrent way to count how many times specific
  * objects appear. It uses ConcurrentHashMap and AtomicInteger to ensure
  * thread-safe operations in multi-threaded environments.</p>
@@ -22,22 +22,22 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class ObjectCounter<K> implements Serializable {
     /**
-     * Serializable so it can be passed in an Android Bundle.
+     * <p>Serializable so it can be passed in an Android Bundle.
      */
     private static final long serialVersionUID = 3160378641721937421L;
 
-    /** Object counter storage keyed by tracked item. */
+    /** <p>Object counter storage keyed by tracked item. */
     private final ConcurrentHashMap<K, AtomicInteger> map;
 
     /**
-     * Start an empty counter; nothing is tracked until something is incremented.
+     * <p>Start an empty counter; nothing is tracked until something is incremented.
      */
     public ObjectCounter() {
         this.map = new ConcurrentHashMap<>();
     }
 
     /**
-     * Add one.
+     * <p>Add one.
      *
      * @param h the object whose occurrence count is to be advanced by one
      * @return count after increment
@@ -49,7 +49,7 @@ public class ObjectCounter<K> implements Serializable {
     }
 
     /**
-     * Jump the count straight to a high value instead of incrementing to it.
+     * <p>Jump the count straight to a high value instead of incrementing to it.
      *
      * @param h the object whose count is pinned high so later increments cannot overflow
      * @since 0.9.56
@@ -59,7 +59,7 @@ public class ObjectCounter<K> implements Serializable {
     }
 
     /**
-     * How many times this object has been counted, without changing the count.
+     * <p>How many times this object has been counted, without changing the count.
      *
      * @param h the object whose count is to be read; 0 if it has never been counted
      * @return the count so far, 0 if the object has never been counted
@@ -71,7 +71,7 @@ public class ObjectCounter<K> implements Serializable {
     }
 
     /**
-     * Every object currently held, which is the live key set rather than a copy,
+     * <p>Every object currently held, which is the live key set rather than a copy,
      * so it reflects later increments and clears as they happen.
      *
      * @return set of objects with counts &gt; 0
@@ -81,7 +81,7 @@ public class ObjectCounter<K> implements Serializable {
     }
 
     /**
-     * Start over. Reset the count for all keys to zero.
+     * <p>Start over. Reset the count for all keys to zero.
      *
      * @since 0.7.11
      */
@@ -90,7 +90,7 @@ public class ObjectCounter<K> implements Serializable {
     }
 
     /**
-     * Reset the count for this key to zero.
+     * <p>Reset the count for this key to zero.
      *
      * @param h the object to drop, leaving later reads of it at 0
      * @since 0.9.36
@@ -100,7 +100,7 @@ public class ObjectCounter<K> implements Serializable {
     }
 
     /**
-     * Decay all counts by the given factor (integer division).
+     * <p>Decay all counts by the given factor (integer division).
      * Removes entries that decay to zero.
      *
      * @param factor divisor for decay (e.g., 2 for 50% decay)

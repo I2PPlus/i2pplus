@@ -11,16 +11,16 @@ import java.util.logging.Logger;
 import java.util.zip.GZIPOutputStream;
 import org.jfree.svg.util.Args;
 
-/** Utility methods related to the {@link SVGGraphics2D} implementation. */
+/** <p>Utility methods related to the {@link SVGGraphics2D} implementation. */
 public class SVGUtils {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private SVGUtils() {
         // no need to instantiate this
     }
 
     /**
-     * Returns a new string where any special characters in the source string have been encoded.
+     * <p>Returns a new string where any special characters in the source string have been encoded.
      *
      * @param source the source text to escape
      * @return A new string with special characters escaped for XML.
@@ -74,7 +74,7 @@ public class SVGUtils {
     }
 
     /**
-     * Writes a file containing the SVG element.
+     * <p>Writes a file containing the SVG element.
      *
      * @param file the file ({@code null} not permitted).
      * @param svgElement the SVG element ({@code null} not permitted).
@@ -86,7 +86,7 @@ public class SVGUtils {
     }
 
     /**
-     * Writes a file containing the SVG element.
+     * <p>Writes a file containing the SVG element.
      *
      * @param file the file ({@code null} not permitted).
      * @param svgElement the SVG element ({@code null} not permitted).
@@ -120,7 +120,7 @@ public class SVGUtils {
     }
 
     /**
-     * Writes an HTML file containing an SVG element.
+     * <p>Writes an HTML file containing an SVG element.
      *
      * @param file the HTML file to write.
      * @param title the document title to embed in the page

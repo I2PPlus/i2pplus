@@ -43,29 +43,29 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * Writes constructor documentation.
+ * <p>Writes constructor documentation.
  */
 public class ConstructorWriter extends AbstractExecutableMemberWriter {
 
     /**
-     * The current constructor that is being documented at this point in time.
+     * <p>The current constructor that is being documented at this point in time.
      */
     private ExecutableElement currentConstructor;
 
     /**
-     * If any constructors are non-public, then we want the modifiers shown in the summary.
+     * <p>If any constructors are non-public, then we want the modifiers shown in the summary.
      * This implies we need a three-column summary.
      */
     private boolean showConstructorModifiers = false;
 
     /**
-     * Whether any constructors have type parameters.
+     * <p>Whether any constructors have type parameters.
      * This implies we need a three column summary.
      */
     private boolean hasTypeParamsConstructor = false;
 
     /**
-     * Construct a new member writer for constructors.
+     * <p>Construct a new member writer for constructors.
      *
      * @param writer the writer for the class to which the constructors belong
      */
@@ -78,7 +78,7 @@ public class ConstructorWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Construct a new ConstructorWriterImpl.
+     * <p>Construct a new ConstructorWriterImpl.
      *
      * @param writer The writer for the class that the constructors belong to.
      */
@@ -92,7 +92,7 @@ public class ConstructorWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Build the constructor documentation.
+     * <p>Build the constructor documentation.
      *
      * @param target the content to which the documentation will be added
      */
@@ -155,7 +155,7 @@ public class ConstructorWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Build the comments for the constructor.  Do nothing if
+     * <p>Build the comments for the constructor.  Do nothing if
      * {@link BaseOptions#noComment()} is set to true.
      *
      * @param constructorContent the content to which the documentation will be added
@@ -167,7 +167,7 @@ public class ConstructorWriter extends AbstractExecutableMemberWriter {
     }
 
     /**
-     * Build the tag information.
+     * <p>Build the tag information.
      *
      * @param constructorContent the content to which the documentation will be added
      */

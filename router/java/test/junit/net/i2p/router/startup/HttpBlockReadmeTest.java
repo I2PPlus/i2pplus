@@ -20,7 +20,7 @@ import static org.junit.Assert.*;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins the HTTP blocklist directory's readme: that it is written once and never
+ * <p>Pins the HTTP blocklist directory's readme: that it is written once and never
  * over an edited copy, that it names the two files the tunnels actually read and
  * write, and that its lines stay readable in a terminal.
  *
@@ -29,16 +29,16 @@ import net.i2p.I2PAppContext;
 public class HttpBlockReadmeTest {
 
     /**
-     * Reads the readme's text and the directory it is written into.
+     * <p>Reads the readme's text and the directory it is written into.
      */
     public HttpBlockReadmeTest() {}
 
-    /** A data directory to write into, removed afterwards. */
+    /** <p>A data directory to write into, removed afterwards. */
     @Rule
     public final TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * The readme is written on the first call and left alone afterwards, even when
+     * <p>The readme is written on the first call and left alone afterwards, even when
      * the file has been edited - a reader's own notes are not overwritten.
      *
      * @throws Exception if a fixture cannot be created
@@ -62,7 +62,7 @@ public class HttpBlockReadmeTest {
     }
 
     /**
-     * The readme is written for a real context's blocklist directory, including one
+     * <p>The readme is written for a real context's blocklist directory, including one
      * moved out of the data directory by the i2p.dir.httpblock property.
      *
      * @throws Exception if a fixture cannot be created
@@ -83,7 +83,7 @@ public class HttpBlockReadmeTest {
     }
 
     /**
-     * The readme names the files the tunnels name: the migration writes one pair of
+     * <p>The readme names the files the tunnels name: the migration writes one pair of
      * names and the tunnels read another, so a renamed file has to be fixed in the
      * readme as well.
      */
@@ -98,7 +98,7 @@ public class HttpBlockReadmeTest {
     }
 
     /**
-     * The readme is read in a terminal and in a file manager, so no line is wider
+     * <p>The readme is read in a terminal and in a file manager, so no line is wider
      * than a terminal and no line ends in a space.
      */
     @Test
@@ -110,7 +110,7 @@ public class HttpBlockReadmeTest {
     }
 
     /**
-     * A blocklist directory that does not exist gets no readme - the caller creates
+     * <p>A blocklist directory that does not exist gets no readme - the caller creates
      * the directory, and a failed creation should not leave a stray file behind.
      */
     @Test
@@ -119,7 +119,7 @@ public class HttpBlockReadmeTest {
     }
 
     /**
-     * Reads a file's lines.
+     * <p>Reads a file's lines.
      *
      * @param file the file to read
      * @return its lines, without terminators

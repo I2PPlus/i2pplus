@@ -26,7 +26,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for the Sybil analyzer's IP-grouping calculations. These
+ * <p>Tests for the Sybil analyzer's IP-grouping calculations. These
  * group routers by shared /32, /16 (IPv4) and /64, /48 (IPv6)
  * prefixes and award points proportional to the number of peers
  * sharing the prefix.
@@ -53,7 +53,7 @@ public class AnalysisTest {
     }
 
     /**
-     * Router identity with a unique hash and the given IPv4 address.
+     * <p>Router identity with a unique hash and the given IPv4 address.
      *
      * @param seed varies the last public-key byte and the first two signing-key
      *             bytes, so each router gets its own hash
@@ -78,7 +78,7 @@ public class AnalysisTest {
     }
 
     /**
-     * Router with the given IPv6 address.
+     * <p>Router with the given IPv6 address.
      *
      * @param seed varies the last public-key byte and the first two signing-key
      *             bytes, so each router gets its own hash

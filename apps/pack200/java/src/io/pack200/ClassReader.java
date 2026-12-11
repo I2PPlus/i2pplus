@@ -46,7 +46,7 @@ import java.util.Arrays;
 import java.util.Map;
 
 /**
- * Reader for a class file that is being incorporated into a package.
+ * <p>Reader for a class file that is being incorporated into a package.
  */
 class ClassReader {
     int verbose;
@@ -111,7 +111,7 @@ class ClassReader {
     }
 
     /**
-     * Read a 2-byte int, and return the <em>global</em> CP entry for it.
+     * <p>Read a 2-byte int, and return the <em>global</em> CP entry for it.
      *
      * @return the constant pool entry the index refers to, or null when the
      *         index read is 0
@@ -130,7 +130,7 @@ class ClassReader {
     }
 
     /**
-     * Throw a ClassFormatException if the entry does not match the expected
+     * <p>Throw a ClassFormatException if the entry does not match the expected
      * tag type.
      *
      * @param e the constant pool entry to check, or null for index 0

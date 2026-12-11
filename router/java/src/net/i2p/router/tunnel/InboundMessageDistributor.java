@@ -26,24 +26,24 @@ import net.i2p.util.Log;
 import net.i2p.util.RandomSource;
 
 /**
- * When a message arrives at the inbound tunnel endpoint, this distributor
+ * <p>When a message arrives at the inbound tunnel endpoint, this distributor
  * honors the instructions (safely).
  */
 class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
-    /** The router the tunnel terminates on. */
+    /** <p>The router the tunnel terminates on. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The client at the end of the tunnel. */
+    /** <p>The client at the end of the tunnel. */
     private final Hash _client;
-    /** Where garlic messages are handed on. */
+    /** <p>Where garlic messages are handed on. */
     private final GarlicMessageReceiver _receiver;
-    /** Client name shown in the logs. */
+    /** <p>Client name shown in the logs. */
     private final String _clientNickname;
-    /** Xor mask for this tunnel's message ids. */
+    /** <p>Xor mask for this tunnel's message ids. */
     private final long _msgIDBloomXor;
     /**
-     * Create a new inbound message distributor.
+     * <p>Create a new inbound message distributor.
      *
      * @param ctx the router context
      * @param client null for router tunnel
@@ -75,7 +75,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * Distribute the message to the target, with no tunnel ID.
+     * <p>Distribute the message to the target, with no tunnel ID.
      *
      * @param msg the message unwrapped from the garlic clove
      * @param target the router or client destination hash named by the delivery instructions
@@ -85,7 +85,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * Distribute the message to the target, giving the tunnel ID for remote delivery.
+     * <p>Distribute the message to the target, giving the tunnel ID for remote delivery.
      *
      * @param msg the message unwrapped from the garlic clove
      * @param target the router or client destination hash named by the delivery instructions
@@ -263,7 +263,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * How deep a garlic message may nest another garlic message before we stop
+     * <p>How deep a garlic message may nest another garlic message before we stop
      * opening them.
      * <p>
      * A clove that decrypts to another garlic message is handed straight back to
@@ -279,7 +279,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     static final int MAX_CLOVE_DEPTH = 10;
 
     /**
-     * Whether a clove holding another garlic message may be opened at all.
+     * <p>Whether a clove holding another garlic message may be opened at all.
      *
      * @param depth how many garlic messages enclose the clove
      * @return true to open it and go one level deeper, false to drop the clove
@@ -290,7 +290,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * Opens a clove that holds another garlic message, one level deeper than the
+     * <p>Opens a clove that holds another garlic message, one level deeper than the
      * clove it came from. Package-visible so a test can watch the recursion point
      * without having to decrypt a message to reach it.
      *
@@ -302,7 +302,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * A clove nested too deep to open: drop it, count it, and say so once per
+     * <p>A clove nested too deep to open: drop it, count it, and say so once per
      * period for all tunnels together rather than once per clove.
      *
      * @param data the payload we will not open
@@ -315,7 +315,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * The line for a LeaseSet that arrived encrypted down a tunnel and is being
+     * <p>The line for a LeaseSet that arrived encrypted down a tunnel and is being
      * queued so a pending lookup can match it: the key it holds, and whose
      * tunnel it came down.
      * <p>
@@ -337,7 +337,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * The line for a RouterInfo store that arrived down a tunnel and is being
+     * <p>The line for a RouterInfo store that arrived down a tunnel and is being
      * queued so a pending lookup can match it.
      *
      * @param key the netdb key the store message carries
@@ -352,7 +352,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * The tunnel a clove came down, in words a reader can use: the client's
+     * <p>The tunnel a clove came down, in words a reader can use: the client's
      * nickname and destination hash for a client tunnel, "exploratory" for one of
      * our own. The stored nickname for an exploratory distributor is the internal
      * marker "NULL/EXPL", which reads as a failure.
@@ -367,7 +367,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * Handle a clove removed from the garlic message.
+     * <p>Handle a clove removed from the garlic message.
      *
      * @param instructions where the clove asks for its payload to go
      * @param data the payload the clove carries
@@ -378,7 +378,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
-     * Handle a clove removed from the garlic message at a given nesting level.
+     * <p>Handle a clove removed from the garlic message at a given nesting level.
      *
      * @param instructions where the clove asks for its payload to go
      * @param data the payload the clove carries

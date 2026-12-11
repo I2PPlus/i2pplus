@@ -10,7 +10,7 @@ import java.security.GeneralSecurityException;
 import java.security.PublicKey;
 
 /**
- * A backend for storing and retrieving SigningPublicKeys
+ * <p>A backend for storing and retrieving SigningPublicKeys
  * to be used for verifying signatures.
  *
  * @since 0.9.9
@@ -18,7 +18,7 @@ import java.security.PublicKey;
 public interface KeyRing {
 
     /**
-     * Get a key.
+     * <p>Get a key.
      * Throws on all errors.
      *
      * @param keyName the algorithm the key belongs to, such as ElGamal or ECDSA
@@ -31,7 +31,7 @@ public interface KeyRing {
     public PublicKey getKey(String keyName, String scope, SigType type) throws GeneralSecurityException, IOException;
 
     /**
-     * Store a key.
+     * <p>Store a key.
      * Throws on all errors.
      *
      * @param keyName the algorithm the key belongs to, such as ElGamal or ECDSA

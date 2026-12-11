@@ -1,5 +1,5 @@
 /**
- * EdDSA-Java by str4d.
+ * <p>EdDSA-Java by str4d.
  *
  * To the extent possible under law, the person who associated CC0 with
  * EdDSA-Java has waived all copyright and related or neighboring rights
@@ -22,7 +22,7 @@ import java.math.BigInteger;
 import java.security.SecureRandom;
 
 /**
- * Tests rely on the BigInteger class.
+ * <p>Tests rely on the BigInteger class.
  */
 public class Ed25519LittleEndianEncodingTest {
 

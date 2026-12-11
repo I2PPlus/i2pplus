@@ -16,61 +16,61 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the message a router sends to a client about a single message.
+ * <p>Defines the message a router sends to a client about a single message.
  * For incoming messages, it tells the client that a new message is available.
  * For outgoing messages, it tells the client whether the message was delivered.
  *
  */
 public class MessageStatusMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type ID written to the wire header.
+     * <p>I2CP message type ID written to the wire header.
      */
     public static final int MESSAGE_TYPE = 22;
-    /** The session the message belongs to. */
+    /** <p>The session the message belongs to. */
     private int _sessionId;
-    /** The message being reported on. */
+    /** <p>The message being reported on. */
     private long _messageId;
-    /** The nonce the message was sent with. */
+    /** <p>The nonce the message was sent with. */
     private long _nonce;
-    /** Size of the message, in bytes. */
+    /** <p>Size of the message, in bytes. */
     private long _size;
-    /** What happened to the message. */
+    /** <p>What happened to the message. */
     private int _status;
 
     /**
-     * For incoming messages. All the rest are for outgoing.
+     * <p>For incoming messages. All the rest are for outgoing.
      */
     public static final int STATUS_AVAILABLE = 0;
 
     /**
-     * The router accepted the message for delivery, without guaranteeing success.
+     * <p>The router accepted the message for delivery, without guaranteeing success.
      */
     public static final int STATUS_SEND_ACCEPTED = 1;
 
-    /** Unused best-effort success status code. */
+    /** <p>Unused best-effort success status code. */
     public static final int STATUS_SEND_BEST_EFFORT_SUCCESS = 2;
 
     /**
-     * A probable failure, but we don't know for sure.
+     * <p>A probable failure, but we don't know for sure.
      */
     public static final int STATUS_SEND_BEST_EFFORT_FAILURE = 3;
 
     /**
-     * Generic success.
+     * <p>Generic success.
      * May not really be guaranteed, as the best-effort
      * success code is unused.
      */
     public static final int STATUS_SEND_GUARANTEED_SUCCESS = 4;
 
     /**
-     * Generic failure, specific cause unknown.
+     * <p>Generic failure, specific cause unknown.
      * May not really be a guaranteed failure, as the best-effort
      * failure code is unused.
      */
     public static final int STATUS_SEND_GUARANTEED_FAILURE = 5;
 
     /**
-     * The far-end destination is local and we are pretty darn sure
+     * <p>The far-end destination is local and we are pretty darn sure
      * the delivery succeeded.
      *
      * @since 0.9.5
@@ -78,7 +78,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_SUCCESS_LOCAL = 6;
 
     /**
-     * The far-end destination is local but delivery failed for some reason.
+     * <p>The far-end destination is local but delivery failed for some reason.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -86,7 +86,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_LOCAL = 7;
 
     /**
-     * The router is not ready, has shut down, or has major problems.
+     * <p>The router is not ready, has shut down, or has major problems.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -94,7 +94,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_ROUTER = 8;
 
     /**
-     * The PC apparently has no network connectivity at all.
+     * <p>The PC apparently has no network connectivity at all.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -102,7 +102,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_NETWORK = 9;
 
     /**
-     * The session is invalid or closed.
+     * <p>The session is invalid or closed.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -110,7 +110,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_BAD_SESSION = 10;
 
     /**
-     * The message payload is invalid or zero-length or too big.
+     * <p>The message payload is invalid or zero-length or too big.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -118,7 +118,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_BAD_MESSAGE = 11;
 
     /**
-     * Something is invalid in the message options, or the expiration
+     * <p>Something is invalid in the message options, or the expiration
      * is too far in the future.
      * This is a guaranteed failure.
      *
@@ -127,7 +127,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_BAD_OPTIONS = 12;
 
     /**
-     * Some queue or buffer in the router is full and the message was dropped.
+     * <p>Some queue or buffer in the router is full and the message was dropped.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -135,7 +135,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_OVERFLOW = 13;
 
     /**
-     * Message expired before it could be sent.
+     * <p>Message expired before it could be sent.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -143,7 +143,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_EXPIRED = 14;
 
     /**
-     * Local leaseset problems. The client has not yet signed
+     * <p>Local leaseset problems. The client has not yet signed
      * a leaseset, or the local keys are invalid, or it has expired,
      * or it does not have any tunnels in it.
      * This is a guaranteed failure.
@@ -153,7 +153,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_LOCAL_LEASESET = 15;
 
     /**
-     * Local problems - no outbound tunnel to send through,
+     * <p>Local problems - no outbound tunnel to send through,
      * or no inbound tunnel if a reply is required.
      * This is a guaranteed failure.
      *
@@ -162,7 +162,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_NO_TUNNELS = 16;
 
     /**
-     * The certs or options in the destination or leaseset indicate that
+     * <p>The certs or options in the destination or leaseset indicate that
      * it uses an encryption format that we don't support, so we can't talk to it.
      * This is a guaranteed failure.
      *
@@ -171,7 +171,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_UNSUPPORTED_ENCRYPTION = 17;
 
     /**
-     * Something strange is wrong with the far-end destination.
+     * <p>Something strange is wrong with the far-end destination.
      * Bad format, unsupported options, certificates, etc.
      * This is a guaranteed failure.
      *
@@ -180,7 +180,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_DESTINATION = 18;
 
     /**
-     * We got the far-end leaseset but something strange is wrong with it.
+     * <p>We got the far-end leaseset but something strange is wrong with it.
      * Unsupported options or certificates, no tunnels, etc.
      * This is a guaranteed failure.
      *
@@ -189,7 +189,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_BAD_LEASESET = 19;
 
     /**
-     * We got the far-end leaseset but it's expired and can't get a new one.
+     * <p>We got the far-end leaseset but it's expired and can't get a new one.
      * This is a guaranteed failure.
      *
      * @since 0.9.5
@@ -197,7 +197,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_EXPIRED_LEASESET = 20;
 
     /**
-     * Could not find the far-end destination's lease set.
+     * <p>Could not find the far-end destination's lease set.
      * This is a common failure, equivalent to a DNS lookup fail.
      * This is a guaranteed failure.
      *
@@ -206,7 +206,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_NO_LEASESET = 21;
 
     /**
-     * The far-end destination's lease set was a meta lease set,
+     * <p>The far-end destination's lease set was a meta lease set,
      * and cannot be sent to. The client should request the meta
      * lease set's contents with a HostLookupMessage, and select
      * one of the hashes contained within to lookup and send to.
@@ -217,7 +217,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_META_LEASESET = 22;
 
     /**
-     * Message was attempted to be sent to the same Destination.
+     * <p>Message was attempted to be sent to the same Destination.
      * This is a guaranteed failure.
      *
      * @since 0.9.62
@@ -225,7 +225,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     public static final int STATUS_SEND_FAILURE_LOOPBACK = 23;
 
     /**
-     * NOTE: Add any new status codes to handlers in:
+     * <p>NOTE: Add any new status codes to handlers in:
      * net.i2p.client.impl.MessageState
      * net.i2p.client.impl.MessageStatusMessageHandler
      * net.i2p.client.streaming.I2PSocketException
@@ -242,7 +242,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session the status applies to.
+     * <p>Session the status applies to.
      * @return the session id 0-65535, or -1 if not set
      */
     public long getSessionId() {
@@ -250,7 +250,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -260,7 +260,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID for this message.
+     * <p>Session ID for this message.
      *
      * @param id 0-65535
      */
@@ -269,7 +269,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Status code describing what happened to the message.
+     * <p>Status code describing what happened to the message.
      * @return one of the STATUS_* constants
      */
     public int getStatus() {
@@ -277,7 +277,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Status code for this message.
+     * <p>Status code for this message.
      *
      * @param status 0-255
      */
@@ -286,7 +286,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Is the status code a success status code?
+     * <p>Is the status code a success status code?
      *
      * @return true for STATUS_SEND_GUARANTEED_SUCCESS, STATUS_SEND_BEST_EFFORT_SUCCESS,
      *         STATUS_SEND_SUCCESS_LOCAL, STATUS_SEND_ACCEPTED or STATUS_AVAILABLE
@@ -297,7 +297,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Is the status code a success status code?
+     * <p>Is the status code a success status code?
      *
      * @param status one of the STATUS_* constants to classify
      * @return true for the five STATUS_* success codes, false otherwise
@@ -308,7 +308,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * This is the router's ID for the message.
+     * <p>This is the router's ID for the message.
      * @return the message id
      */
     public long getMessageId() {
@@ -316,7 +316,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * This is the router's ID for the message.
+     * <p>This is the router's ID for the message.
      *
      * @param id the router-assigned identifier of the message this status describes
      */
@@ -325,7 +325,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Size of the message payload as counted by the router.
+     * <p>Size of the message payload as counted by the router.
      * @return the payload size in bytes
      */
     public long getSize() {
@@ -333,7 +333,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Size of the message data.
+     * <p>Size of the message data.
      *
      * @param size the payload size in bytes as counted by the router
      */
@@ -342,7 +342,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * This is the client's ID for the message.
+     * <p>This is the client's ID for the message.
      * @return the client-chosen nonce for this message
      */
     public long getNonce() {
@@ -350,7 +350,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * This is the client's ID for the message.
+     * <p>This is the client's ID for the message.
      *
      * @param nonce the client-chosen identifier the router echoes back in this status
      */
@@ -359,7 +359,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Human-readable name of a status constant.
+     * <p>Human-readable name of a status constant.
      * @param status the STATUS_* constant to translate
      * @return an upper-case string such as AVAILABLE, or SEND FAILURE CODE: n
      *         for unrecognized values
@@ -379,7 +379,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -396,7 +396,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Override to reduce mem churn.
+     * <p>Override to reduce mem churn.
      *
      * @throws IOException if the stream rejects the written fields
      */
@@ -422,7 +422,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -430,7 +430,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
     }
 
     /**
-     * I2CP message type sent for this message.
+     * <p>I2CP message type sent for this message.
      * @return the fixed MESSAGE_TYPE of this class
      */
     @Override
@@ -438,7 +438,7 @@ public class MessageStatusMessage extends I2CPMessageImpl {
         return MESSAGE_TYPE;
     }
     /**
-     * A string representation of this message, as a log entry: the class on the
+     * <p>A string representation of this message, as a log entry: the class on the
      * first line, then one {@code " * "} bullet with the status and the
      * identifiers. The status is the words for the code, with the number beside
      * them for grepping. No arrow - a toString() is the subject, and the message

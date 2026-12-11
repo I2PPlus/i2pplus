@@ -14,17 +14,17 @@ import net.i2p.router.web.FormHandler;
 import net.i2p.router.web.Messages;
 
 /**
- * Handler for reseed configuration form processing.
+ * <p>Handler for reseed configuration form processing.
  * @since 0.8.3
  */
 public class ConfigReseedHandler extends FormHandler {
     /**
-     * Construct a new ConfigReseedHandler.
+     * <p>Construct a new ConfigReseedHandler.
      */
     public ConfigReseedHandler() {}
-    /** Reseed URLs the form set, by name. */
+    /** <p>Reseed URLs the form set, by name. */
     private final Map<String, String> changes = new HashMap<>();
-    /** Reseed URL names the form cleared. */
+    /** <p>Reseed URL names the form cleared. */
     private final List<String> removes = new ArrayList<>();
 
     @Override
@@ -116,7 +116,7 @@ public class ConfigReseedHandler extends FormHandler {
     }
 
     /**
-     * Add checker error or status messages to the form.
+     * <p>Add checker error or status messages to the form.
      *
      * @param checker the reseed checker whose error or status text is displayed
      * @return true if anything was output
@@ -136,7 +136,7 @@ public class ConfigReseedHandler extends FormHandler {
         return false;
     }
 
-    /** Replaces the form's URLs with the ones in the config. */
+    /** <p>Replaces the form's URLs with the ones in the config. */
     private void resetUrlList() {
         if (_context.router().saveConfig(Reseeder.PROP_RESEED_URL, null))
             addFormNotice(_t("URL list reset successfully"), true);
@@ -145,7 +145,7 @@ public class ConfigReseedHandler extends FormHandler {
     }
 
     /**
-     * Save a string reseed setting.
+     * <p>Save a string reseed setting.
      *
      * @param config the reseed configuration property to change
      * @param param the form field name to read the value from, empty means remove
@@ -160,7 +160,7 @@ public class ConfigReseedHandler extends FormHandler {
     }
 
     /**
-     * Save a boolean reseed setting.
+     * <p>Save a boolean reseed setting.
      *
      * @param config the reseed configuration property to change
      * @param param the form field name, true if the field is present in the request
@@ -171,7 +171,7 @@ public class ConfigReseedHandler extends FormHandler {
         changes.put(config, Boolean.toString(val));
     }
 
-    /** Writes the submitted URLs into the config. */
+    /** <p>Writes the submitted URLs into the config. */
     private void saveChanges() {
         saveString(Reseeder.PROP_PROXY_PORT, "port");
         saveString(Reseeder.PROP_PROXY_HOST, "host");
@@ -219,7 +219,7 @@ public class ConfigReseedHandler extends FormHandler {
     }
 
     /**
-     * Translate a message with plural forms.
+     * <p>Translate a message with plural forms.
      *
      * @param s the singular form
      * @param p the plural form

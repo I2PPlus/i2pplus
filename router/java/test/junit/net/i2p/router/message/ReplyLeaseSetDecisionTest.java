@@ -11,7 +11,7 @@ import net.i2p.data.LeaseSet;
 import net.i2p.data.TunnelId;
 
 /**
- * The pure decisions behind the reply-LeaseSet bundle gate,
+ * <p>The pure decisions behind the reply-LeaseSet bundle gate,
  * {@link OutboundClientMessageOneShotJob#replyLeaseSetPending},
  * {@link OutboundClientMessageOneShotJob#replyLeaseSetRecentlySent} and
  * {@link OutboundClientMessageOneShotJob#replyLeaseSetHoldOff}.
@@ -41,11 +41,11 @@ import net.i2p.data.TunnelId;
  */
 public class ReplyLeaseSetDecisionTest {
 
-    /** Gateway of the single lease every test LeaseSet carries. */
+    /** <p>Gateway of the single lease every test LeaseSet carries. */
     private static final Hash GATEWAY = new Hash(new byte[32]);
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so the test class
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so the test class
      * itself is documented.
      *
      * @since 0.9.72+
@@ -54,7 +54,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * A LeaseSet whose date - the earliest lease expiry it reports - is {@code expiry}, so
+     * <p>A LeaseSet whose date - the earliest lease expiry it reports - is {@code expiry}, so
      * a test can compare two copies without waiting for a clock to move. An empty LeaseSet
      * would report -1 and every comparison would be about the empty case instead.
      *
@@ -73,7 +73,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * With nothing acknowledged for this pair yet, the first message has to carry the
+     * <p>With nothing acknowledged for this pair yet, the first message has to carry the
      * LeaseSet.
      *
      * @since 0.9.72+
@@ -84,7 +84,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * An acknowledged copy of the same date is the same copy - re-sending it buys nothing,
+     * <p>An acknowledged copy of the same date is the same copy - re-sending it buys nothing,
      * and this equality is what held the flood shut for the whole download.
      *
      * @since 0.9.72+
@@ -95,7 +95,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * A newer LeaseSet than the one the peer holds has to go out, which is the only thing
+     * <p>A newer LeaseSet than the one the peer holds has to go out, which is the only thing
      * that flips the decision during a long-lived session.
      *
      * @since 0.9.72+
@@ -106,7 +106,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * An acknowledged copy newer than what the client NetDB holds now - a republish that
+     * <p>An acknowledged copy newer than what the client NetDB holds now - a republish that
      * has not reached this facade yet - still needs nothing; the peer is ahead of us, not
      * behind.
      *
@@ -118,7 +118,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * A republish mid-session opens the gate for exactly one message: once the fresh copy
+     * <p>A republish mid-session opens the gate for exactly one message: once the fresh copy
      * is acknowledged, the steady state of declining returns. This is the sequence a
      * download runs through - thousands of declines, one send per republish - and it is
      * why the reporting sits at DEBUG behind the throttler rather than at INFO.
@@ -139,7 +139,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * Nothing has gone out to this pair yet, so the first message has to carry
+     * <p>Nothing has gone out to this pair yet, so the first message has to carry
      * the LeaseSet: the peer cannot reply to a message it has no reply path for.
      *
      * @since 0.9.72+
@@ -152,7 +152,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * A copy that went out half an interval ago is either still on its way or in
+     * <p>A copy that went out half an interval ago is either still on its way or in
      * the peer's hands and simply unacknowledged. Either way a second copy now
      * is the payload cost the interval exists to remove.
      *
@@ -167,7 +167,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * The boundary is the interval itself: one ms short of it holds off, at it
+     * <p>The boundary is the interval itself: one ms short of it holds off, at it
      * the next copy goes out, so a lost first send is repaired within a minute.
      *
      * @since 0.9.72+
@@ -183,7 +183,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * The measured flood: 2,142 messages to one destination that never
+     * <p>The measured flood: 2,142 messages to one destination that never
      * acknowledged, across the 133-minute window, replayed in order. The answer
      * that sends a copy also starts the next interval, so the copies fall to at
      * most one a minute while the destination is still re-offered throughout.
@@ -214,7 +214,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * A destination that has acknowledged nothing holds nothing of its own, so
+     * <p>A destination that has acknowledged nothing holds nothing of its own, so
      * the copy already on the wire is the only reply path it has and the resend
      * interval is what decides.
      *
@@ -227,7 +227,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * An acknowledged copy whose earliest lease still ends in the future can
+     * <p>An acknowledged copy whose earliest lease still ends in the future can
      * carry a reply, so a newer copy of ours does not have to go out on this
      * message. This is the same test the cache cleaner uses to drop the entry.
      *
@@ -241,7 +241,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * Once the acknowledged copy's last lease has ended the destination has no
+     * <p>Once the acknowledged copy's last lease has ended the destination has no
      * reply path, and the next message has to give it one. The boundary is the
      * lease end itself: at it, the lease is over.
      *
@@ -257,7 +257,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * The regression: the hold-off was gated on the acknowledged cache being
+     * <p>The regression: the hold-off was gated on the acknowledged cache being
      * empty, so a pair that had acknowledged an older copy of ours - every pair,
      * once our LeaseSet was republished - was bundled a fresh copy with every
      * message however recently the last one went out. 4,443 of those sends are
@@ -283,7 +283,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * A destination that acknowledged an older copy and is then sent a republished
+     * <p>A destination that acknowledged an older copy and is then sent a republished
      * one is still re-offered, but at most once an interval instead of once a
      * message: 200 messages in ten minutes become eleven copies.
      *
@@ -310,7 +310,7 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * The hold-off never leaves a destination without a reply path: while the
+     * <p>The hold-off never leaves a destination without a reply path: while the
      * copy it acknowledged still has a live lease, and a copy of ours went out a
      * minute ago, this message rides without one; at the lease end the copy is
      * dead and the next message has to carry ours.

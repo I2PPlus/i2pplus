@@ -22,7 +22,7 @@ import org.w3c.dom.NamedNodeMap;
 import java.util.regex.Pattern;
 
 /**
- * Enhanced XML parser for I2P news content with XHTML support.
+ * <p>Enhanced XML parser for I2P news content with XHTML support.
  * <p>
  * Extends the base JaxpParser to properly handle mixed text and
  * subnodes in XHTML content while maintaining both output types.
@@ -36,18 +36,18 @@ import java.util.regex.Pattern;
  * @since 0.9.17
  */
 public class XMLParser extends JaxpParser {
-    /** Matches spaces, tabs and line breaks */
+    /** <p>Matches spaces, tabs and line breaks */
     private static final Pattern WHITESPACE = Pattern.compile("[ \t\r\n]");
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * DOM node name the parser uses for character data.
+     * <p>DOM node name the parser uses for character data.
      */
     public static final String TEXT_NAME = "#text";
 
     /**
-     * Creates a parser that logs under its own class.
+     * <p>Creates a parser that logs under its own class.
      *
      * @param ctx the context supplying the log manager for this parser
      */
@@ -57,7 +57,7 @@ public class XMLParser extends JaxpParser {
     }
 
     /**
-     * Modified from UPnP JaxpParser.
+     * <p>Modified from UPnP JaxpParser.
      *
      * @param parentNode null if at top
      * @param rank parse level, only for debug
@@ -140,6 +140,7 @@ public class XMLParser extends JaxpParser {
     }
 
     /**
+     * <p>
      * A replacement for {@link org.cybergarage.xml.Node#toString}, which does not recognize #text.
      *
      * @param buf the buffer receiving the XML text of the node and its children
@@ -151,7 +152,7 @@ public class XMLParser extends JaxpParser {
 
 
     /**
-     * A replacement for {@link org.cybergarage.xml.Node#output}, which does not recognize #text.
+     * <p>A replacement for {@link org.cybergarage.xml.Node#output}, which does not recognize #text.
      * Also, we use the empty entity, so &lt;br /&gt; does not turn into &lt;br&gt;&lt;/br&gt;.
      *
      * @param buf the buffer receiving the rendered XML of the node and its children

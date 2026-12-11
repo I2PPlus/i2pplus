@@ -15,35 +15,35 @@ import net.i2p.util.Log;
 import net.i2p.util.SyntheticREDQueue;
 
 /**
- * We are the end of an outbound tunnel that we did not create.
+ * <p>We are the end of an outbound tunnel that we did not create.
  * Gather fragments and honor the instructions as received.
  */
 class OutboundTunnelEndpoint {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the outbound tunnel endpoint. */
+    /** <p>Logger for the outbound tunnel endpoint. */
     private final Log _log;
-    /** The hop configuration of our tunnel. */
+    /** <p>The hop configuration of our tunnel. */
     private final HopConfig _config;
-    /** Processes the messages for the previous hop. */
+    /** <p>Processes the messages for the previous hop. */
     private final HopProcessor _processor;
-    /** Reassembles the fragmented lease sets. */
+    /** <p>Reassembles the fragmented lease sets. */
     private final FragmentHandler _handler;
-    /** Distributes the messages we relay onward. */
+    /** <p>Distributes the messages we relay onward. */
     private final OutboundMessageDistributor _outDistributor;
-    /** Queue estimating the outbound share used while relaying. */
+    /** <p>Queue estimating the outbound share used while relaying. */
     private final SyntheticREDQueue _partBWE;
-    /** Lease set store messages relayed. */
+    /** <p>Lease set store messages relayed. */
     private int _lsdsm;
-    /** Router info store messages relayed. */
+    /** <p>Router info store messages relayed. */
     private int _ridsm;
-    /** Other messages relayed. */
+    /** <p>Other messages relayed. */
     private int _i2npmsg;
-    /** Total messages relayed. */
+    /** <p>Total messages relayed. */
     private int _totalmsg;
 
     /**
-     * Binds the context, config, and processor, sizing the RED queue to the allocated bandwidth.
+     * <p>Binds the context, config, and processor, sizing the RED queue to the allocated bandwidth.
      *
      * @param ctx the router context
      * @param config the hop configuration, whose allocated bandwidth sizes the RED queue and
@@ -75,7 +75,7 @@ class OutboundTunnelEndpoint {
     }
 
     /**
-     * Decrypt and honor the instructions of an incoming tunnel data message.
+     * <p>Decrypt and honor the instructions of an incoming tunnel data message.
      * @param msg the tunnel data message, already registered with the message registry
      * @param recvFrom the hash to blame for a decryption failure, the previous hop
      */
@@ -104,14 +104,14 @@ class OutboundTunnelEndpoint {
         }
     }
 
-    /** Handler for the reassembled lease sets. */
+    /** <p>Handler for the reassembled lease sets. */
     private class DefragmentedHandler implements FragmentHandler.DefragmentedReceiver {
 
-        /** Handles a message reassembled from fragments. */
+        /** <p>Handles a message reassembled from fragments. */
         private DefragmentedHandler() {}
 
         /**
-         * Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
+         * <p>Warning - as of 0.9.63, msg will be an UnknownI2NPMessage,
          * and must be converted before handling locally.
          */
         @Override
@@ -212,7 +212,7 @@ class OutboundTunnelEndpoint {
     }
 
     /**
-     * The line for a full message that arrived down this outbound tunnel and is
+     * <p>The line for a full message that arrived down this outbound tunnel and is
      * being handed on: the tunnel it came in on, who it is going to, and what
      * it is.
      * <p>
@@ -245,7 +245,7 @@ class OutboundTunnelEndpoint {
     }
 
     /**
-     * The message type in words, with its number beside it for grepping. A bare
+     * <p>The message type in words, with its number beside it for grepping. A bare
      * "Type: 4" is not a finding - only the spec says whether 4 is a lookup or a
      * store, and the reader at 3am does not have the spec open.
      *
@@ -258,7 +258,7 @@ class OutboundTunnelEndpoint {
     }
 
     /**
-     * This router's role in the tunnel plus the id it is registered under, for a
+     * <p>This router's role in the tunnel plus the id it is registered under, for a
      * log line. Unbracketed and in words: the old form wrapped a ten-digit tunnel
      * id in square brackets, the one form the console log viewer parses as a
      * hash, and named the role as one camel-cased word.
@@ -272,7 +272,7 @@ class OutboundTunnelEndpoint {
     }
 
     /**
-     * Tunnel summary for log messages.
+     * <p>Tunnel summary for log messages.
      *
      * @since 0.9.8
      */

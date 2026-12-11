@@ -1,7 +1,7 @@
 package net.i2p.stat;
 
 /**
- * Centralized rate period constants for memory-optimized statistics collection.
+ * <p>Centralized rate period constants for memory-optimized statistics collection.
  * <p>
  * This class provides standardized period arrays for rate statistics to ensure
  * consistency across the codebase while minimizing memory footprint.
@@ -10,11 +10,11 @@ package net.i2p.stat;
  */
 public final class RateConstants {
 
-    /** Private constructor to prevent instantiation. */
+    /** <p>Private constructor to prevent instantiation. */
     private RateConstants() {}
 
     /**
-     * Standard optimized rate periods: 1 minute, 1 hour, and 24 hours.
+     * <p>Standard optimized rate periods: 1 minute, 1 hour, and 24 hours.
      * This provides sufficient granularity for real-time monitoring,
      * medium-term trends, and long-term peer reputation tracking.
      */
@@ -25,7 +25,7 @@ public final class RateConstants {
     };
 
     /**
-     * Extended rate periods including 5 minutes for sidebar display.
+     * <p>Extended rate periods including 5 minutes for sidebar display.
      * Used only where user interface specifically requires 5-minute averages.
      */
     public static final long[] SIDEBAR_RATES = {
@@ -36,7 +36,7 @@ public final class RateConstants {
     };
 
     /**
-     * Tunnel test timing rate periods: 1 minute and 1 hour.
+     * <p>Tunnel test timing rate periods: 1 minute and 1 hour.
      * Used for tunnel test performance analysis where short-term vs
      * longer-term comparison is needed to detect performance degradation.
      */
@@ -46,7 +46,7 @@ public final class RateConstants {
     };
 
     /**
-     * Tunnel verification rate periods: 1 minute, 10 minutes, and 1 hour.
+     * <p>Tunnel verification rate periods: 1 minute, 10 minutes, and 1 hour.
      * Used only for tunnel verification and build performance monitoring
      * where 10-minute trends are useful but 24-hour is excessive.
      */
@@ -57,7 +57,7 @@ public final class RateConstants {
     };
 
     /**
-     * Tunnel-specific rate periods including 10 minutes for build statistics.
+     * <p>Tunnel-specific rate periods including 10 minutes for build statistics.
      * Used only where tunnel monitoring specifically requires 10-minute windows.
      */
     public static final long[] TUNNEL_RATES = {
@@ -68,7 +68,7 @@ public final class RateConstants {
     };
 
     /**
-     * Basic rate periods for simple statistics: 1 minute, 10 minutes, and 1 hour.
+     * <p>Basic rate periods for simple statistics: 1 minute, 10 minutes, and 1 hour.
      * Used where basic rate tracking is needed.
      */
     public static final long[] BASIC_RATES = {
@@ -78,7 +78,7 @@ public final class RateConstants {
     };
 
     /**
-     * Short-term rate periods for real-time metrics: 1 minute, 10 minutes, and 1 hour.
+     * <p>Short-term rate periods for real-time metrics: 1 minute, 10 minutes, and 1 hour.
      * Used for transport, queue, and real-time operational statistics
      * where long-term trends are not needed.
      */
@@ -89,7 +89,7 @@ public final class RateConstants {
     };
 
     /**
-     * Bandwidth limiter rates - already optimized.
+     * <p>Bandwidth limiter rates - already optimized.
      * Maintains existing 3-period structure for bandwidth management.
      */
     public static final long[] BANDWIDTH_RATES = {
@@ -98,16 +98,16 @@ public final class RateConstants {
         60 * 60 * 1000L // 1 hour
     };
 
-    /** Convenience constant for 1 minute (60,000 ms). */
+    /** <p>Convenience constant for 1 minute (60,000 ms). */
     public static final long ONE_MINUTE = 60 * 1000L;
-    /** Convenience constant for 5 minutes (300,000 ms). */
+    /** <p>Convenience constant for 5 minutes (300,000 ms). */
     public static final long FIVE_MINUTES = 5 * 60 * 1000L;
-    /** Convenience constant for 10 minutes (600,000 ms). */
+    /** <p>Convenience constant for 10 minutes (600,000 ms). */
     public static final long TEN_MINUTES = 10 * 60 * 1000L;
-    /** Convenience constant for 30 minutes (1,800,000 ms). */
+    /** <p>Convenience constant for 30 minutes (1,800,000 ms). */
     public static final long THIRTY_MINUTES = 30 * 60 * 1000L;
-    /** Convenience constant for 1 hour (3,600,000 ms). */
+    /** <p>Convenience constant for 1 hour (3,600,000 ms). */
     public static final long ONE_HOUR = 60 * 60 * 1000L;
-    /** Convenience constant for 1 day (86,400,000 ms). */
+    /** <p>Convenience constant for 1 day (86,400,000 ms). */
     public static final long ONE_DAY = 24 * 60 * 60 * 1000L;
 }

@@ -5,7 +5,7 @@ import net.i2p.router.JobImpl;
 import net.i2p.router.RouterContext;
 
 /**
- * Handles timeout events for individual peer lookups in iterative searches.
+ * <p>Handles timeout events for individual peer lookups in iterative searches.
  * <p>
  * Manages timeout scenarios for specific peer queries during
  * iterative search operations. Unlike overall search timeouts,
@@ -23,13 +23,13 @@ import net.i2p.router.RouterContext;
  * @since 0.8.9
  */
 class IterativeTimeoutJob extends JobImpl {
-    /** The search this timeout belongs to. */
+    /** <p>The search this timeout belongs to. */
     private final IterativeSearchJob _search;
-    /** The peer that did not answer. */
+    /** <p>The peer that did not answer. */
     private final Hash _peer;
 
     /**
-     * Create a timeout job for an iterative search.
+     * <p>Create a timeout job for an iterative search.
      *
      * @param ctx the router context
      * @param peer the router hash whose search timed out
@@ -48,7 +48,7 @@ class IterativeTimeoutJob extends JobImpl {
     public String getName() { return "Timeout Iterative Search"; }
 
     /**
-     * Called when the job is dropped due to router overload.
+     * <p>Called when the job is dropped due to router overload.
      * Still mark the peer as failed to prevent the search from hanging.
      */
     @Override

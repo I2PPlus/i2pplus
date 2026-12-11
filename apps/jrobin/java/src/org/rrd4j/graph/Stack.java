@@ -4,14 +4,14 @@ import java.awt.*;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Represents a stacked plot element in RRD graphs. Extends SourcedPlotElement to stack values on
+ * <p>Represents a stacked plot element in RRD graphs. Extends SourcedPlotElement to stack values on
  * top of a parent element for cumulative graphing. Enables creation of stacked area and line charts
  * showing cumulative totals.
  */
 class Stack extends SourcedPlotElement {
 
     /**
-     * Creates a stacked plot element with the specified parent, source name, and color.
+     * <p>Creates a stacked plot element with the specified parent, source name, and color.
      *
      * @param parent the parent plot element to stack on top of
      * @param srcName the name of the data source
@@ -22,7 +22,7 @@ class Stack extends SourcedPlotElement {
     }
 
     /**
-     * Assigns values by stacking this element's data on top of parent values. Handles NaN values
+     * <p>Assigns values by stacking this element's data on top of parent values. Handles NaN values
      * appropriately to maintain data integrity.
      *
      * @param dproc the data processor containing source values
@@ -44,6 +44,7 @@ class Stack extends SourcedPlotElement {
     }
 
     /**
+     * <p>
      * Gets the line width of the parent element. Returns -1 for area elements (indicating no line
      * width).
      *
@@ -60,7 +61,7 @@ class Stack extends SourcedPlotElement {
     }
 
     /**
-     * Gets the color of the parent element.
+     * <p>Gets the color of the parent element.
      *
      * @return parent element's color
      */

@@ -11,7 +11,7 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
 /**
- * Unit tests for the NTCP write-buffer pool introduced in
+ * <p>Unit tests for the NTCP write-buffer pool introduced in
  * {@link EventPumper#acquireWriteBuf} / {@link EventPumper#releaseWriteBuf(byte[])}.
  *
  * <p>Pins the pooling contract: acquired buffers are exactly the NTCP2 frame size,
@@ -24,11 +24,11 @@ import org.mockito.stubbing.Answer;
  */
 public class EventPumperWritePoolTest {
 
-    /** The exact size accepted by the pool, mirroring EventPumper.WRITE_BUFSIZE. */
+    /** <p>The exact size accepted by the pool, mirroring EventPumper.WRITE_BUFSIZE. */
     private static final int WRITE_BUFSIZE = NTCPConnection.BUFFER_SIZE + OutboundNTCP2State.MAC_SIZE + 2;
 
     /**
-     * An Answer that consumes n bytes from the buffer, like a real SocketChannel.
+     * <p>An Answer that consumes n bytes from the buffer, like a real SocketChannel.
      *
      * @param n maximum bytes the stub reports writing in one write() call, in bytes
      * @return an Answer returning the bytes it advanced the buffer by, never more
@@ -47,7 +47,7 @@ public class EventPumperWritePoolTest {
     }
 
     /**
-     * A drained write of a pooled-size array must put the array back in the cache,
+     * <p>A drained write of a pooled-size array must put the array back in the cache,
      * so the next acquire returns the same instance.
      *
      * @param buf the pooled-size buffer the connection offers for the write

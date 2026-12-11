@@ -22,7 +22,7 @@ import org.klomp.snark.bencode.BEValue;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * A legacy tracker entry is checked when it is parsed, not when the peer is
+ * <p>A legacy tracker entry is checked when it is parsed, not when the peer is
  * dialed.
  *
  * <p>A non-compact announce hands us a peer id of whatever length the tracker
@@ -38,18 +38,18 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
 public class PeerIDLengthTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class holds no state between cases.
      *
      * @since 0.9.72+
      */
     public PeerIDLengthTest() {}
 
-    /** A peer id of the length the protocol defines (20 bytes). */
+    /** <p>A peer id of the length the protocol defines (20 bytes). */
     private static final byte[] GOOD_ID = filled((byte) 0x2a, 20);
 
     /**
-     * The length the protocol defines is accepted, and the id is kept as sent.
+     * <p>The length the protocol defines is accepted, and the id is kept as sent.
      *
      * @throws Exception if the destination cannot be generated
      */
@@ -60,7 +60,7 @@ public class PeerIDLengthTest {
     }
 
     /**
-     * A short id is refused at the parse, with the length it was sent as.
+     * <p>A short id is refused at the parse, with the length it was sent as.
      *
      * @throws Exception if the destination cannot be generated
      */
@@ -70,7 +70,7 @@ public class PeerIDLengthTest {
     }
 
     /**
-     * A long id is refused too - the handshake compares all 20 bytes, so an extra
+     * <p>A long id is refused too - the handshake compares all 20 bytes, so an extra
      * byte is as unusable as a missing one.
      *
      * @throws Exception if the destination cannot be generated
@@ -81,7 +81,7 @@ public class PeerIDLengthTest {
     }
 
     /**
-     * An empty id is refused. At HEAD it parsed, and the peer was only dropped
+     * <p>An empty id is refused. At HEAD it parsed, and the peer was only dropped
      * once a connection had been opened to it.
      *
      * @throws Exception if the destination cannot be generated
@@ -92,7 +92,7 @@ public class PeerIDLengthTest {
     }
 
     /**
-     * One malformed entry in a peer list costs that entry and nothing else: the
+     * <p>One malformed entry in a peer list costs that entry and nothing else: the
      * good entry beside it is still handed to the torrent.
      *
      * @throws Exception if the destination cannot be generated
@@ -108,7 +108,7 @@ public class PeerIDLengthTest {
     }
 
     /**
-     * A peer id of the given length is refused by the parse.
+     * <p>A peer id of the given length is refused by the parse.
      *
      * @param id the id the tracker sent
      * @param length its length, expected in the message
@@ -125,7 +125,7 @@ public class PeerIDLengthTest {
     }
 
     /**
-     * One entry of a non-compact tracker peer list.
+     * <p>One entry of a non-compact tracker peer list.
      *
      * @param id the peer id the tracker sent, of any length
      * @param base64 the peer's destination, base64-encoded

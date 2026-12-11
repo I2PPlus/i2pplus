@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Builds and manages HTTP security headers for server responses.
+ * <p>Builds and manages HTTP security headers for server responses.
  * <p>
  * This class provides static methods for adding security-related HTTP headers
  * to server responses. It handles:
@@ -28,16 +28,16 @@ import java.util.Map;
 public class SecurityHeaderBuilder {
 
     /**
-     * Every add* method is static and the only field is the cookie filter list, so an
+     * <p>Every add* method is static and the only field is the cookie filter list, so an
      * instance carries nothing.
      */
     public SecurityHeaderBuilder() {}
 
-    /** Cookie strings that should be filtered from Set-Cookie headers. */
+    /** <p>Cookie strings that should be filtered from Set-Cookie headers. */
     private static final String[] COOKIE_STRINGS = {"STYXKEY", "visited=yes"};
 
     /**
-     * Adds all appropriate security headers to a response.
+     * <p>Adds all appropriate security headers to a response.
      * <p>
      * This method adds security headers based on the MIME type of the response.
      * Headers are only added if they are not already present in the response.
@@ -63,7 +63,7 @@ public class SecurityHeaderBuilder {
     }
 
     /**
-     * Adds Referrer-Policy header if appropriate and not already present.
+     * <p>Adds Referrer-Policy header if appropriate and not already present.
      * <p>
      * The Referrer-Policy header is only added for MIME types in the
      * custom whitelist (text/html, application/xhtml+xml, application/xml,
@@ -86,7 +86,7 @@ public class SecurityHeaderBuilder {
     }
 
     /**
-     * Adds Allow header if appropriate and not already present.
+     * <p>Adds Allow header if appropriate and not already present.
      * <p>
      * The Allow header is only added for MIME types in the custom whitelist.
      * </p>
@@ -107,7 +107,7 @@ public class SecurityHeaderBuilder {
     }
 
     /**
-     * Adds or modifies Cache-Control header based on MIME type.
+     * <p>Adds or modifies Cache-Control header based on MIME type.
      * <p>
      * Cache-Control policy is determined as follows:
      * <ul>
@@ -171,7 +171,7 @@ public class SecurityHeaderBuilder {
     }
 
     /**
-     * Adds X-XSS-Protection header if not already present.
+     * <p>Adds X-XSS-Protection header if not already present.
      * <p>
      * Sets: X-XSS-Protection: 1; mode=block
      * </p>
@@ -190,7 +190,7 @@ public class SecurityHeaderBuilder {
     }
 
     /**
-     * Adds X-Content-Type-Options header if not already present.
+     * <p>Adds X-Content-Type-Options header if not already present.
      * <p>
      * Sets: X-Content-Type-Options: nosniff
      * </p>
@@ -210,7 +210,7 @@ public class SecurityHeaderBuilder {
     }
 
     /**
-     * Filters Set-Cookie headers to remove unwanted cookies.
+     * <p>Filters Set-Cookie headers to remove unwanted cookies.
      * <p>
      * This method removes Set-Cookie headers containing specific strings
      * (STYXKEY, visited=yes) that are known to be irrelevant or unwanted
@@ -243,7 +243,7 @@ public class SecurityHeaderBuilder {
     }
 
     /**
-     * Filters Cache-Control headers to remove problematic values.
+     * <p>Filters Cache-Control headers to remove problematic values.
      * <p>
      * This method removes "none" and "post-check" values from
      * Cache-Control headers, as these can cause issues with

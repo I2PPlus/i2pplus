@@ -24,7 +24,7 @@ import net.i2p.util.PortMapper;
 
 import java.nio.charset.StandardCharsets;
 /**
- * SSL tunnel through HTTP proxy using CONNECT method.
+ * <p>SSL tunnel through HTTP proxy using CONNECT method.
  * <p>
  * Supports various host formats (example.i2p, .b32.i2p, base64, external domains)
  * and CONNECT syntax variations. Protocol ignored for I2P destinations.
@@ -37,10 +37,10 @@ import java.nio.charset.StandardCharsets;
  */
 public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements Runnable {
 
-    /** HTTP authentication realm for SSL CONNECT proxy. */
+    /** <p>HTTP authentication realm for SSL CONNECT proxy. */
     public static final String AUTH_REALM = "I2P SSL Proxy";
 
-    /** SOCKS reply refusing an unsupported version. */
+    /** <p>SOCKS reply refusing an unsupported version. */
     private final static String ERR_BAD_PROTOCOL =
          "HTTP/1.1 405 Bad Method\r\n"+
          "Content-Type: text/html; charset=iso-8859-1\r\n"+
@@ -51,7 +51,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
          "The request uses a bad protocol. "+
          "The Connect Proxy supports CONNECT requests ONLY. Other methods such as GET are not allowed - Maybe you wanted the HTTP Proxy?.<BR>";
 
-    /** SOCKS reply refusing a connection to localhost. */
+    /** <p>SOCKS reply refusing a connection to localhost. */
     private final static String ERR_LOCALHOST =
          "HTTP/1.1 403 Access Denied\r\n"+
          "Content-Type: text/html; charset=iso-8859-1\r\n"+
@@ -62,7 +62,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
          "Your browser is misconfigured. Do not use the proxy to access the router console or other localhost destinations.<BR>";
 
     /**
-     * Create an HTTPS proxy tunnel for connecting out to arbitrary destinations,
+     * <p>Create an HTTPS proxy tunnel for connecting out to arbitrary destinations,
      * with optional outproxy chaining.
      * As of 0.9.20 this is fast, and does NOT connect the manager to the router,
      * or open the local socket. You MUST call {@link #startRunning()} for that.
@@ -91,7 +91,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
     }
 
     /**
-     * Create the default options (using the default timeout, etc).
+     * <p>Create the default options (using the default timeout, etc).
      * Warning, this does not make a copy of I2PTunnel's client options,
      * it modifies them directly.
      * @return the default options
@@ -112,7 +112,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
     }
 
     /**
-     * Execute a runnable task on the thread pool, freeing the accept thread
+     * <p>Execute a runnable task on the thread pool, freeing the accept thread
      * to handle the next connection.
      * <p>Both {@link I2PTunnelRunner} and {@link I2PTunnelOutproxyRunner}
      * manage their own socket cleanup in their finally blocks, so the
@@ -131,7 +131,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
     }
 
     /**
-     * Starts the CONNECT proxy and registers with port mapper.
+     * <p>Starts the CONNECT proxy and registers with port mapper.
      */
     @Override
     public void startRunning() {
@@ -141,7 +141,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
     }
 
     /**
-     * Closes the CONNECT proxy and unregisters from port mapper.
+     * <p>Closes the CONNECT proxy and unregisters from port mapper.
      */
     @Override
     public boolean close(boolean forced) {
@@ -152,7 +152,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
     }
 
     /**
-     * Authentication realm for the HTTP proxy.
+     * <p>Authentication realm for the HTTP proxy.
      *
      * @return {@link #AUTH_REALM}, the realm this client sends in its Digest
      * authentication challenge to the proxy
@@ -163,7 +163,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
     }
 
     /**
-     * Handle an incoming CONNECT proxy connection.
+     * <p>Handle an incoming CONNECT proxy connection.
      * Parses the CONNECT request, resolves the destination, and forwards data.
      *
      * @param s the local client socket connection
@@ -428,7 +428,7 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
     }
 
     /**
-     * Write an error message to the output stream and close it.
+     * <p>Write an error message to the output stream and close it.
      *
      * @param errMessage the HTML error response to send
      * @param out the output stream to write to, may be null

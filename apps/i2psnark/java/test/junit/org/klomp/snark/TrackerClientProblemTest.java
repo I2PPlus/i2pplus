@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for tracker error classification in {@link TrackerClient}.
+ * <p>Tests for tracker error classification in {@link TrackerClient}.
  *
  * <p>The defect: {@code IOException.getMessage()} returns null for several subtypes,
  * and the announce loop lower-cased it unguarded. That NPE escaped the catch block and
@@ -20,26 +20,26 @@ import static org.junit.Assert.*;
 public class TrackerClientProblemTest {
 
     /**
-     * Fixture group for the tracker problem strings; it holds no state.
+     * <p>Fixture group for the tracker problem strings; it holds no state.
      */
     public TrackerClientProblemTest() {}
 
     // ---- normalizeTrackerProblem ----
 
-    /** The regression: a null message must not blow up the announce loop. */
+    /** <p>The regression: a null message must not blow up the announce loop. */
     @Test
     public void aNullMessageNormalizesToEmpty() {
         assertEquals("", TrackerClient.normalizeTrackerProblem(null));
     }
 
-    /** The classification keys are matched case-insensitively after lowering. */
+    /** <p>The classification keys are matched case-insensitively after lowering. */
     @Test
     public void messagesAreLowerCased() {
         assertEquals("torrent not registered",
                      TrackerClient.normalizeTrackerProblem("Torrent Not Registered"));
     }
 
-    /** A leading space is kept, and that is a classification miss worth pinning. */
+    /** <p>A leading space is kept, and that is a classification miss worth pinning. */
     @Test
     public void surroundingWhitespaceIsNotStripped() {
         // Pinned deliberately: the prefix checks are startsWith, so a leading space
@@ -48,7 +48,7 @@ public class TrackerClientProblemTest {
                      TrackerClient.normalizeTrackerProblem(" Torrent Not Registered"));
     }
 
-    /** Nothing to normalize stays nothing, without an exception. */
+    /** <p>Nothing to normalize stays nothing, without an exception. */
     @Test
     public void anEmptyMessageStaysEmpty() {
         assertEquals("", TrackerClient.normalizeTrackerProblem(""));
@@ -56,7 +56,7 @@ public class TrackerClientProblemTest {
 
     // ---- isRegistrationFailure ----
 
-    /** Every wording a tracker uses to reject an unregistered torrent is one. */
+    /** <p>Every wording a tracker uses to reject an unregistered torrent is one. */
     @Test
     public void eachKnownRejectionMessageIsClassified() {
         for (String msg : new String[] {
@@ -70,21 +70,21 @@ public class TrackerClientProblemTest {
         }
     }
 
-    /** A timeout is a transient failure, not a reason to stop announcing. */
+    /** <p>A timeout is a transient failure, not a reason to stop announcing. */
     @Test
     public void aTransientFailureIsNotARegistrationFailure() {
         assertFalse(TrackerClient.isRegistrationFailure(
                 TrackerClient.normalizeTrackerProblem("Read timed out")));
     }
 
-    /** A refused connection is a transient failure too. */
+    /** <p>A refused connection is a transient failure too. */
     @Test
     public void aConnectionFailureIsNotARegistrationFailure() {
         assertFalse(TrackerClient.isRegistrationFailure(
                 TrackerClient.normalizeTrackerProblem("Connection refused")));
     }
 
-    /** The empty string a null message becomes must not match any prefix. */
+    /** <p>The empty string a null message becomes must not match any prefix. */
     @Test
     public void anEmptyProblemIsNotARegistrationFailure() {
         assertFalse(TrackerClient.isRegistrationFailure(
@@ -92,7 +92,7 @@ public class TrackerClientProblemTest {
     }
 
     /**
-     * A prefix match must stay a prefix match: a message that merely contains the
+     * <p>A prefix match must stay a prefix match: a message that merely contains the
      * phrase is not the tracker's own rejection.
      */
     @Test
@@ -102,7 +102,7 @@ public class TrackerClientProblemTest {
     }
 
     /**
-     * A real null-message exception must survive the whole classification path.
+     * <p>A real null-message exception must survive the whole classification path.
      * This is the end-to-end guard for the announce-loop abort.
      */
     @Test
@@ -113,7 +113,7 @@ public class TrackerClientProblemTest {
         assertFalse(TrackerClient.isRegistrationFailure(normalized));
     }
 
-    /** A timeout keeps its cause's words, so failure kinds stay distinguishable. */
+    /** <p>A timeout keeps its cause's words, so failure kinds stay distinguishable. */
     @Test
     public void aTimeoutIsReportedWithItsCause() {
         // The reason the cause is now logged: a timeout, a refused connection and
@@ -126,7 +126,7 @@ public class TrackerClientProblemTest {
     // ---- trackerHost ----
 
     /**
-     * The announce path is the same on every HTTP announce and the thread name
+     * <p>The announce path is the same on every HTTP announce and the thread name
      * says this is an announce, so the host alone is the fact.
      */
     @Test
@@ -135,21 +135,21 @@ public class TrackerClientProblemTest {
         assertEquals("tracker.example.i2p", TrackerClient.trackerHost("http://tracker.example.i2p/announce"));
     }
 
-    /** A UDP endpoint is identified by its port, so the port stays. */
+    /** <p>A UDP endpoint is identified by its port, so the port stays. */
     @Test
     public void udpEndpointKeepsItsPort() {
         assertEquals("tracker.insulaocculta.i2p:6969",
                      TrackerClient.trackerHost("udp://tracker.insulaocculta.i2p:6969/"));
     }
 
-    /** A known base32 tracker still renders as its symbolic name. */
+    /** <p>A known base32 tracker still renders as its symbolic name. */
     @Test
     public void knownBase32TrackerBecomesItsName() {
         assertEquals("opentracker.dg2.i2p",
                      TrackerClient.trackerHost("http://w7tpbzncbcocrqtwwm3nezhnnsw4ozadvi2hmvzdhrqzfxfum7wa.b32.i2p/a"));
     }
 
-    /** No URL, no host - and no exception out of the log line. */
+    /** <p>No URL, no host - and no exception out of the log line. */
     @Test
     public void nullAnnounceGivesEmptyHost() {
         assertEquals("", TrackerClient.trackerHost(null));
@@ -158,7 +158,7 @@ public class TrackerClientProblemTest {
     // ---- trackerFailure ----
 
     /**
-     * The defect: the line named the tracker, and the cause named it again, so
+     * <p>The defect: the line named the tracker, and the cause named it again, so
      * one tracker's failure read as two.
      */
     @Test
@@ -172,7 +172,7 @@ public class TrackerClientProblemTest {
     }
 
     /**
-     * The UDP client names the host without the port the announce URL carries,
+     * <p>The UDP client names the host without the port the announce URL carries,
      * so the host is tried both with and without its port.
      */
     @Test
@@ -183,7 +183,7 @@ public class TrackerClientProblemTest {
     }
 
     /**
-     * The line shows the name from the table while the UDP client's message
+     * <p>The line shows the name from the table while the UDP client's message
      * carries the raw address it dialed, so the address has to be recognised as
      * the same tracker - a 52-character base32 host left in the reason was the
      * longest thing on the line and named a tracker the line had already named.
@@ -198,7 +198,7 @@ public class TrackerClientProblemTest {
     }
 
     /**
-     * An IPv6 literal has colons with no port after them, so nothing is split off
+     * <p>An IPv6 literal has colons with no port after them, so nothing is split off
      * it - a message naming the bracketed host without the port is passed through
      * rather than cut at a colon that is not a port separator.
      */
@@ -208,7 +208,7 @@ public class TrackerClientProblemTest {
         assertEquals(msg, TrackerClient.trackerFailure("udp://[::1]:6969/a", new IOException(msg)));
     }
 
-    /** A reason that does not end with the host is passed through untouched. */
+    /** <p>A reason that does not end with the host is passed through untouched. */
     @Test
     public void reasonWithoutTheHostIsUnchanged() {
         assertEquals("Connection refused",
@@ -222,7 +222,7 @@ public class TrackerClientProblemTest {
     }
 
     /**
-     * The scrape sites log through this helper as well, so the tracker named by the line and
+     * <p>The scrape sites log through this helper as well, so the tracker named by the line and
      * the tracker named by the failure message cannot both appear: the two reasons the HTTP
      * scraper raises come back as the bare cause, to sit beside "Periodic scrape of X failed".
      */
@@ -237,14 +237,14 @@ public class TrackerClientProblemTest {
                                                           "No files in the response from tracker2.postman.i2p")));
     }
 
-    /** A message-less failure still says what failed. */
+    /** <p>A message-less failure still says what failed. */
     @Test
     public void messagelessFailureNamesTheClass() {
         assertEquals("IOException",
                      TrackerClient.trackerFailure("http://sigmatracker.i2p/announce", new IOException()));
     }
 
-    /** No URL at all - the reason is the whole finding, and nothing is cut. */
+    /** <p>No URL at all - the reason is the whole finding, and nothing is cut. */
     @Test
     public void nullAnnounceKeepsTheReason() {
         assertEquals("Connection refused",
@@ -252,7 +252,7 @@ public class TrackerClientProblemTest {
     }
 
     /**
-     * The raw host is the address as the URL spells it, with no name-table
+     * <p>The raw host is the address as the URL spells it, with no name-table
      * translation - that is the form the UDP client writes into its exception.
      */
     @Test

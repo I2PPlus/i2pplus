@@ -11,6 +11,7 @@ import org.rrd4j.core.Util;
 import org.rrd4j.data.DataProcessor;
 
 /**
+ * <p>
  * Core graph generation engine for RRD graphs. Orchestrates entire graph creation process from data
  * processing to image rendering. Handles data fetching, scaling, layout, and all rendering
  * operations.
@@ -18,7 +19,7 @@ import org.rrd4j.data.DataProcessor;
 class RrdGraphGenerator {
 
     /**
-     * Width the axis container lines are drawn with, chosen so the SVG post-processor
+     * <p>Width the axis container lines are drawn with, chosen so the SVG post-processor
      * tags them {@code class="axis"}. Not the width the user sees: the theme's
      * {@code .axis} rule sets that.
      *
@@ -26,35 +27,35 @@ class RrdGraphGenerator {
      */
     static final float AXIS_STROKE_WIDTH = 5f;
 
-    /** Axis bounds chosen when the data gives no good one. */
+    /** <p>Axis bounds chosen when the data gives no good one. */
     private static final double[] SENSIBLE_VALUES = {
         1000.0, 900.0, 800.0, 750.0, 700.0, 600.0, 500.0, 400.0, 300.0, 250.0, 200.0, 125.0, 100.0,
         90.0, 80.0, 75.0, 70.0, 60.0, 50.0, 40.0, 30.0, 25.0, 20.0, 10.0, 9.0, 8.0, 7.0, 6.0, 5.0,
         4.0, 3.5, 3.0, 2.5, 2.0, 1.8, 1.5, 1.2, 1.0, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0, -1
     };
-    /** Index of the base unit in the symbol table. */
+    /** <p>Index of the base unit in the symbol table. */
     private static final int SYMBOLS_CENTER = 8;
-    /** Unit symbols, ordered by magnitude. */
+    /** <p>Unit symbols, ordered by magnitude. */
     private static final char[] SYMBOLS = {
         'y', 'z', 'a', 'f', 'p', 'n', 'µ', 'm', ' ', 'K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'
     };
-    /** The graph definition this generator renders. */
+    /** <p>The graph definition this generator renders. */
     final RrdGraphDef gdef;
-    /** The worker that runs and caches the rendering. */
+    /** <p>The worker that runs and caches the rendering. */
     final ImageWorker worker;
-    /** The processor that reads source data and applies consolidation. */
+    /** <p>The processor that reads source data and applies consolidation. */
     private final DataProcessor dproc;
-    /** The rule set that maps data sources to graph lines and areas. */
+    /** <p>The rule set that maps data sources to graph lines and areas. */
     Mapper mapper;
-    /** Metadata about the graph, such as its value range and time bounds. */
+    /** <p>Metadata about the graph, such as its value range and time bounds. */
     final RrdGraphInfo info = new RrdGraphInfo();
-    /** Cache key identifying this definition's settings. */
+    /** <p>Cache key identifying this definition's settings. */
     private final String signature;
-    /** The dimensions and text layout of the rendered image. */
+    /** <p>The dimensions and text layout of the rendered image. */
     final ImageParameters im;
 
     /**
-     * Create a generator for one graph definition.
+     * <p>Create a generator for one graph definition.
      *
      * @param gdef the definition describing what to plot
      * @param worker the worker that runs and caches the rendering
@@ -68,7 +69,7 @@ class RrdGraphGenerator {
         im = new ImageParameters();
     }
     /**
-     * Create graph
+     * <p>Create graph
      * @throws IOException if the source RRD cannot be read while fetching data
      *                     or the rendered image cannot be written out
      */
@@ -104,7 +105,7 @@ class RrdGraphGenerator {
         collectInfo();
     }
     /**
-     * Collect info
+     * <p>Collect info
      */
 
     private void collectInfo() {
@@ -125,7 +126,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Save image
+     * <p>Save image
      *
      * @throws IOException if the image file cannot be written
      */
@@ -157,7 +158,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Draw overlay
+     * <p>Draw overlay
      *
      * @throws IOException if the overlay image file cannot be read
      */
@@ -168,7 +169,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Draws the vertical graph signature along the left edge.
+     * <p>Draws the vertical graph signature along the left edge.
      */
 
     private void gator() {
@@ -184,7 +185,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Counts the independently plotted series in a graph, which decides whether the lines
+     * <p>Counts the independently plotted series in a graph, which decides whether the lines
      * are drawn solid or dotted.
      *
      * <p>Counts {@link Line} and {@link Area} together. An area counts because it is drawn
@@ -206,7 +207,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Draw rules and spans
+     * <p>Draw rules and spans
      */
 
     private void drawRulesAndSpans() {
@@ -272,7 +273,7 @@ class RrdGraphGenerator {
         if (found) worker.reset();
     }
     /**
-     * Draw text
+     * <p>Draw text
      */
 
     private void drawText() {
@@ -329,7 +330,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Draw grid
+     * <p>Draw grid
      */
 
     private void drawGrid() {
@@ -379,7 +380,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Build the vertical gradient that shades a series line by its value.
+     * <p>Build the vertical gradient that shades a series line by its value.
      *
      * <p>The gradient runs from the bottom of the plot area to the top, which is what makes it
      * read by value rather than by position: a point's height above the baseline is its
@@ -415,7 +416,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Draw data
+     * <p>Draw data
      */
 
     private void drawData() {
@@ -511,7 +512,7 @@ class RrdGraphGenerator {
         worker.setAntiAliasing(false);
     }
     /**
-     * Draw axis
+     * <p>Draw axis
      */
 
     private void drawAxis() {
@@ -583,7 +584,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Draw background
+     * <p>Draw background
      *
      * @throws IOException if a background or canvas image file cannot be read
      */
@@ -605,14 +606,14 @@ class RrdGraphGenerator {
                 gdef.getColor(ElementsNames.canvas));
     }
     /**
-     * Create image worker
+     * <p>Create image worker
      */
 
     private void createImageWorker() {
         worker.resize(im.xgif, im.ygif);
     }
     /**
-     * Place legends
+     * <p>Place legends
      */
 
     private void placeLegends() {
@@ -626,7 +627,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Initialize limits
+     * <p>Initialize limits
      */
 
     private void initializeLimits() {
@@ -674,7 +675,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Remove out of range rules
+     * <p>Remove out of range rules
      */
 
     private void removeOutOfRangeRules() {
@@ -688,7 +689,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Remove out of range spans
+     * <p>Remove out of range spans
      */
 
     private void removeOutOfRangeSpans() {
@@ -702,7 +703,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Expand value range
+     * <p>Expand value range
      */
 
     private void expandValueRange() {
@@ -830,7 +831,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Identify si unit
+     * <p>Identify si unit
      */
 
     private void identifySiUnit() {
@@ -855,7 +856,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Find min max values
+     * <p>Find min max values
      */
 
     private void findMinMaxValues() {
@@ -906,7 +907,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Calculate plot values
+     * <p>Calculate plot values
      */
 
     private void calculatePlotValues() {
@@ -917,7 +918,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Resolve text elements
+     * <p>Resolve text elements
      */
 
     private void resolveTextElements() {
@@ -927,7 +928,7 @@ class RrdGraphGenerator {
         }
     }
     /**
-     * Fetch data
+     * <p>Fetch data
      *
      * @throws IOException if a source's RRD file cannot be read
      */
@@ -951,7 +952,7 @@ class RrdGraphGenerator {
         im.end = gdef.endTime;
     }
     /**
-     * Lazy check
+     * <p>Lazy check
      *
      * @return true if the existing image is fresh enough that the graph need not be redrawn
      * @throws IOException if the image file's last-modified time cannot be read
@@ -968,7 +969,7 @@ class RrdGraphGenerator {
         return elapsed <= secPerPixel;
     }
     /**
-     * Draw legend
+     * <p>Draw legend
      */
 
     private void drawLegend() {
@@ -1020,7 +1021,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Return the font height
+     * <p>Return the font height
      *
      * @param fonttag the text element whose configured font is measured
      * @return the height in pixels of a line of that element's font
@@ -1030,7 +1031,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Return the font char width
+     * <p>Return the font char width
      *
      * @param fonttag the text element whose configured font is measured
      * @return the width in pixels of one average character of that font
@@ -1040,7 +1041,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Return the inter-legend space
+     * <p>Return the inter-legend space
      *
      * @return the blank gap in pixels left between inter-legend rows
      */
@@ -1050,7 +1051,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * The vertical advance applied between legend rows.
+     * <p>The vertical advance applied between legend rows.
      *
      * @return the line advance in pixels applied between legend rows
      */
@@ -1059,7 +1060,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Line spacing for small legend text.
+     * <p>Line spacing for small legend text.
      * @return the legend font height times the small leading factor
      */
     double getSmallLeading() {
@@ -1068,7 +1069,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Space around the legend box.
+     * <p>Space around the legend box.
      * @return the legend font height times the box space factor, rounded up
      */
     double getBoxSpace() {
@@ -1078,7 +1079,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Chooses a round grid spacing for the axis.
+     * <p>Chooses a round grid spacing for the axis.
      *
      * @return the spacing between grid lines
      */
@@ -1086,7 +1087,7 @@ class RrdGraphGenerator {
         return getFontHeight(RrdGraphConstants.FONTTAG_LEGEND) * RrdGraphConstants.LEGEND_BOX;
     }
     /**
-     * Converts timestamps to pixel coordinates, duplicating each step.
+     * <p>Converts timestamps to pixel coordinates, duplicating each step.
      *
      * @param timestamps the sample timestamps to map, at least one
      * @return the pixel x of each timestamp, each repeated so the polyline steps
@@ -1104,7 +1105,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Converts timestamps to pixel x with one point per sample.
+     * <p>Converts timestamps to pixel x with one point per sample.
      *
      * <p>{@link #xtr(long[])} deliberately writes each sample's x twice so that the polyline is
      * forced into a staircase: a horizontal run to each sample, then a vertical jump to the next.
@@ -1124,7 +1125,7 @@ class RrdGraphGenerator {
         return x;
     }
     /**
-     * Converts values to pixel coordinates, duplicating each step.
+     * <p>Converts values to pixel coordinates, duplicating each step.
      *
      * @param values the sample values to map, NaN marks a gap, at least one
      * @return the pixel y of each value, each repeated so the polyline steps
@@ -1146,7 +1147,7 @@ class RrdGraphGenerator {
     }
 
     /**
-     * Converts values to pixel y with one point per sample.
+     * <p>Converts values to pixel y with one point per sample.
      *
      * <p>The undoubled counterpart of {@link #ytr(double[])}; see {@link #xtrDistinct(long[])} for
      * why the doubled form exists and why the smoothed renderer must not use it. Gaps stay NaN so

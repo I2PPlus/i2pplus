@@ -6,7 +6,7 @@ import java.io.PushbackInputStream;
 import net.i2p.data.DataHelper;
 
 /**
- * InputStream that returns EOF when input matches specified bytes.
+ * <p>InputStream that returns EOF when input matches specified bytes.
  * The reader never sees bytes from a full match.
  *
  * Extends PushbackInputStream for convenience but uses its buffer
@@ -15,15 +15,15 @@ import net.i2p.data.DataHelper;
  * @since 0.9.34
  */
 public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCounter {
-    /** Bytes that end the stream when seen. */
+    /** <p>Bytes that end the stream when seen. */
     private final byte[] match;
-    /** Bytes kept while looking for the match. */
+    /** <p>Bytes kept while looking for the match. */
     private final int size;
-    /** Stream the bytes are read from. */
+    /** <p>Stream the bytes are read from. */
     private final ReadCounter cis;
 
     /**
-     * Non-counter mode. {@link #getRead()} will return 0.
+     * <p>Non-counter mode. {@link #getRead()} will return 0.
      * @param in the underlying stream to read until the match is seen
      * @param match will be copied
      */
@@ -32,7 +32,7 @@ public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCo
     }
 
     /**
-     * Counter mode. getRead() will the ReadCounter's value, not including the match bytes.
+     * <p>Counter mode. getRead() will the ReadCounter's value, not including the match bytes.
      * @param in the underlying stream to read until the match is seen
      * @param ctr counts the bytes read from the underlying stream, or null for non-counter mode
      * @param match will be copied
@@ -48,7 +48,7 @@ public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCo
     }
 
     /**
-     * Reverses bytes, for the Boyer-Moore skip table.
+     * <p>Reverses bytes, for the Boyer-Moore skip table.
      *
      * @param m the bytes to reverse
      * @return them in the other order
@@ -63,7 +63,7 @@ public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCo
     }
 
     /**
-     * If constructed with a counter, returns the count
+     * <p>If constructed with a counter, returns the count
      * (not necessarily starting at 0) minus the buffered/matched count.
      * Otherwise returns 0.
      * @return the number of bytes read from the underlying stream that were not
@@ -78,7 +78,7 @@ public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCo
     }
 
     /**
-     * Whether the stream stopped because the search pattern matched.
+     * <p>Whether the stream stopped because the search pattern matched.
      *
      * @return true if we returned EOF because we hit the match
      */
@@ -118,7 +118,7 @@ public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCo
     }
 
     /**
-     * FIFO output. Pop the oldest (not the newest).
+     * <p>FIFO output. Pop the oldest (not the newest).
      * Only call if pos &lt; size.
      * We never call super.{@link #read()}, it returns the newest.
      *
@@ -135,7 +135,7 @@ public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCo
     }
 
     /**
-     * Read bytes into a buffer.
+     * <p>Read bytes into a buffer.
      *
      * @param buf the buffer to read into
      * @param off the start offset in the buffer
@@ -158,7 +158,7 @@ public class EOFOnMatchInputStream extends PushbackInputStream implements ReadCo
     }
 
     /**
-     * Skip bytes in the stream.
+     * <p>Skip bytes in the stream.
      *
      * @param n the number of bytes to skip
      * @return the actual number of bytes skipped

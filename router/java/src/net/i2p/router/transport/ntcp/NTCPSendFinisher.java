@@ -15,27 +15,27 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Handles asynchronous post-send processing of OutNetMessage using a
+ * <p>Handles asynchronous post-send processing of OutNetMessage using a
  * dynamically resizable thread pool executor with a bounded queue and backpressure.
  * Provides efficient message serialization and prevents resource exhaustion.
  *
  * @since 0.9.16
  */
 class NTCPSendFinisher {
-    /** Threads in the finisher pool. */
+    /** <p>Threads in the finisher pool. */
     private static volatile int _maxThreads = SystemVersion.isSlow() ? 2 : 3;
-    /** Events queued for the finishers. */
+    /** <p>Events queued for the finishers. */
     private static volatile int _queueCapacity = SystemVersion.isSlow() ? 1000 : 4096;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The transport whose sends are finished. */
+    /** <p>The transport whose sends are finished. */
     private final NTCPTransport _transport;
-    /** Logger for the send finisher. */
+    /** <p>Logger for the send finisher. */
     private final Log _log;
-    /** Sequence number of the finish events. */
+    /** <p>Sequence number of the finish events. */
     private static final AtomicInteger _count = new AtomicInteger();
     /**
-     * Stem of every finisher thread's name. The Tuner attributes CPU time to
+     * <p>Stem of every finisher thread's name. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, and it
      * scales this pool from that figure, so the stem here and the Tuner's stage
      * table are one fact, not two that can drift.
@@ -43,14 +43,14 @@ class NTCPSendFinisher {
      * @since 0.9.72+
      */
     public static final String THREAD_NAME_PREFIX = "NTCPFin";
-    /** Pool running the finish events. */
+    /** <p>Pool running the finish events. */
     private ThreadPoolExecutor _executor;
 
-    /** Time windows of the send rate stats. */
+    /** <p>Time windows of the send rate stats. */
     private static final long[] RATES = {60*1000L, 10*60*1000L, 60*60*1000L};
 
     /**
-     * Create a new send finisher.
+     * <p>Create a new send finisher.
      *
      * @param context the I2P app context
      * @param transport the NTCP transport
@@ -66,7 +66,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Current max send finisher threads.
+     * <p>Current max send finisher threads.
      *
      * @return the max thread count
      * @since 0.9.70+
@@ -74,7 +74,7 @@ class NTCPSendFinisher {
     public static int getMaxThreads() { return _maxThreads; }
 
     /**
-     * Max send finisher threads for new instances.
+     * <p>Max send finisher threads for new instances.
      *
      * @param threads the new max thread count
      * @since 0.9.70+
@@ -84,7 +84,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Current send finisher queue capacity.
+     * <p>Current send finisher queue capacity.
      *
      * @return the queue capacity
      * @since 0.9.70+
@@ -92,7 +92,7 @@ class NTCPSendFinisher {
     public static int getQueueCapacity() { return _queueCapacity; }
 
     /**
-     * Send finisher queue capacity for new instances.
+     * <p>Send finisher queue capacity for new instances.
      *
      * @param capacity the new queue capacity
      * @since 0.9.70+
@@ -102,7 +102,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Starts the thread pool executor for processing send finish tasks.
+     * <p>Starts the thread pool executor for processing send finish tasks.
      */
     public synchronized void start() {
         if (_executor == null || _executor.isShutdown() || _executor.isTerminated()) {
@@ -111,7 +111,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Stops the thread pool executor, waiting briefly for termination.
+     * <p>Stops the thread pool executor, waiting briefly for termination.
      */
     public synchronized void stop() {
         if (_executor != null) {
@@ -129,7 +129,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Adjusts the thread pool size for the running executor.
+     * <p>Adjusts the thread pool size for the running executor.
      * If the pool is not running, this is a no-op (new size takes effect on next start).
      *
      * @param newMax the new max thread count
@@ -150,7 +150,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Current queue size (pending send-finish tasks).
+     * <p>Current queue size (pending send-finish tasks).
      *
      * @return current queue depth, or 0 if not running
      * @since 0.9.70+
@@ -162,7 +162,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Number of threads currently processing tasks.
+     * <p>Number of threads currently processing tasks.
      *
      * @return active thread count, or 0 if not running
      * @since 0.9.70+
@@ -174,7 +174,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Current pool size (total threads).
+     * <p>Current pool size (total threads).
      *
      * @return pool size, or 0 if not running
      * @since 0.9.70+
@@ -186,7 +186,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Send finisher pool utilization as a ratio (0.0-1.0).
+     * <p>Send finisher pool utilization as a ratio (0.0-1.0).
      * Returns NaN if pool not started.
      *
      * @return the utilization ratio
@@ -200,7 +200,7 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Adds a message to the finishing queue to call afterSend asynchronously.
+     * <p>Adds a message to the finishing queue to call afterSend asynchronously.
      * If the executor is stopped or saturated, falls back to caller running the task.
      *
      * @param msg the message to process after sending
@@ -229,10 +229,10 @@ class NTCPSendFinisher {
         }
     }
 
-    /** Executor growing and shrinking the finisher pool. */
+    /** <p>Executor growing and shrinking the finisher pool. */
     private static class CustomThreadPoolExecutor extends ThreadPoolExecutor {
         /**
-         * Builds the finisher pool.
+         * <p>Builds the finisher pool.
          *
          * @param num the threads to start with
          */
@@ -244,9 +244,9 @@ class NTCPSendFinisher {
         }
     }
 
-    /** Factory naming the finisher pool's threads. */
+    /** <p>Factory naming the finisher pool's threads. */
     private static class CustomThreadFactory implements ThreadFactory {
-        /** Names the finisher's threads. */
+        /** <p>Names the finisher's threads. */
         private CustomThreadFactory() {}
         public Thread newThread(Runnable r) {
             Thread rv = Executors.defaultThreadFactory().newThread(r);
@@ -257,14 +257,14 @@ class NTCPSendFinisher {
     }
 
     /**
-     * Executes the transport's afterSend callback for the message.
+     * <p>Executes the transport's afterSend callback for the message.
      */
     private class RunnableEvent implements Runnable {
-        /** The message whose send finished. */
+        /** <p>The message whose send finished. */
         private final OutNetMessage _msg;
 
         /**
-         * Builds the event for one finished send.
+         * <p>Builds the event for one finished send.
          *
          * @param msg the message whose send finished
          */

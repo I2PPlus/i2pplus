@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Test;
 
 /**
- * Pins the decisions a tunnel restart pass makes: which tunnels it takes, whether
+ * <p>Pins the decisions a tunnel restart pass makes: which tunnels it takes, whether
  * a start queued behind the delay is still valid, and whether a start it handed
  * off actually started anything - the pass reports that count to the operator as
  * "Restarted N tunnels".
@@ -29,14 +29,14 @@ import org.junit.Test;
 public class TunnelRestartDecisionTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public TunnelRestartDecisionTest() {}
 
     /**
-     * A tunnel the console can be asked about.
+     * <p>A tunnel the console can be asked about.
      *
      * @param client true for a client tunnel, false for a server tunnel
      * @param running true if the tunnel is up right now
@@ -50,7 +50,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * A tunnel the operator stopped stays stopped - "Restart all" is not "start
+     * <p>A tunnel the operator stopped stays stopped - "Restart all" is not "start
      * all", and a pass that started stopped tunnels would undo a deliberate stop.
      */
     @Test
@@ -68,7 +68,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * The client and server scopes must not overlap: "Restart all clients" leaves
+     * <p>The client and server scopes must not overlap: "Restart all clients" leaves
      * the servers alone and "Restart all servers" leaves the clients alone, so an
      * operator can restart one half of a busy router without dropping the other.
      */
@@ -85,7 +85,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * The all scope takes both halves, and nothing else.
+     * <p>The all scope takes both halves, and nothing else.
      */
     @Test
     public void testTheAllScopeTakesBothHalves() {
@@ -96,7 +96,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * A start queued against a generation is valid only while that generation is
+     * <p>A start queued against a generation is valid only while that generation is
      * current; a second stop, a destroy, or a second restart pass moves it on.
      */
     @Test
@@ -108,7 +108,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * A stop that took effect bumps the generation, which is what cancels the
+     * <p>A stop that took effect bumps the generation, which is what cancels the
      * start the restart pass queued. A stop of an already stopped tunnel changes
      * nothing and supersedes nothing, so it must not bump.
      */
@@ -133,7 +133,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * The guard is wired into the start, not only available beside it: a start
+     * <p>The guard is wired into the start, not only available beside it: a start
      * handed a generation the tunnel has moved past leaves the tunnel exactly as
      * it was, with nothing started in the background, and says so - a restart pass
      * that counted this call would tell the operator it restarted a tunnel it
@@ -152,7 +152,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * A tunnel that is not stopped takes no start: the pass may reach a tunnel
+     * <p>A tunnel that is not stopped takes no start: the pass may reach a tunnel
      * another request has already brought back up, and starting it again would
      * both drop its streams and be counted as a restart.
      */
@@ -166,7 +166,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * A start that is accepted is reported as handed off, which is the only kind
+     * <p>A start that is accepted is reported as handed off, which is the only kind
      * the restart pass may count, and the tunnel is on its way up.
      *
      * @throws Exception if the background start does not run
@@ -189,7 +189,7 @@ public class TunnelRestartDecisionTest {
     }
 
     /**
-     * A controller for a client tunnel, with no keys to create and no session to
+     * <p>A controller for a client tunnel, with no keys to create and no session to
      * open, so the lifecycle calls stay local.
      *
      * @return the controller to exercise

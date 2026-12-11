@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests how the Tuner divides the I2PTunnel server handler-thread budget across
+ * <p>Tests how the Tuner divides the I2PTunnel server handler-thread budget across
  * the server tunnels that have to share it.
  *
  * <p>{@code i2ptunnel.serverHandler.threads} is the summed ceiling for every
@@ -23,15 +23,15 @@ import org.junit.Test;
  */
 public class TunerServerThreadShareTest {
 
-    /** The summed budget a 4 GiB heap derives, one thread per 2 MB. */
+    /** <p>The summed budget a 4 GiB heap derives, one thread per 2 MB. */
     private static final int BUDGET_4G = 2048;
-    /** The parameter's own hard ceiling. */
+    /** <p>The parameter's own hard ceiling. */
     private static final int HARD_MAX = 4096;
-    /** The parameter's floor, shared with the global budget param. */
+    /** <p>The parameter's floor, shared with the global budget param. */
     private static final int MIN = 2;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class holds no per-test state, only the budget and bounds the
      * decisions are called with.
      *
@@ -40,7 +40,7 @@ public class TunerServerThreadShareTest {
     public TunerServerThreadShareTest() {}
 
     /**
-     * One server tunnel owns the whole budget: there is nothing to divide it
+     * <p>One server tunnel owns the whole budget: there is nothing to divide it
      * between, and shrinking it would cost headroom for no benefit.
      */
     @Test
@@ -49,7 +49,7 @@ public class TunerServerThreadShareTest {
     }
 
     /**
-     * No pools yet, or a tunnel-count lookup that failed and returned -1, leaves
+     * <p>No pools yet, or a tunnel-count lookup that failed and returned -1, leaves
      * the budget undivided: the Tuner must not shrink a ceiling because it could
      * not count, and a router with no server tunnels has nothing to protect.
      */
@@ -62,7 +62,7 @@ public class TunerServerThreadShareTest {
     }
 
     /**
-     * Each tunnel's ceiling is the budget divided by the number of tunnels, so
+     * <p>Each tunnel's ceiling is the budget divided by the number of tunnels, so
      * the ceilings sum to the budget rather than each reaching all of it.
      */
     @Test
@@ -73,7 +73,7 @@ public class TunerServerThreadShareTest {
     }
 
     /**
-     * The floor wins when the division would starve a tunnel: a router running
+     * <p>The floor wins when the division would starve a tunnel: a router running
      * more pools than it has threads to spare still gives every one of them
      * enough to serve a connection.
      */
@@ -85,7 +85,7 @@ public class TunerServerThreadShareTest {
     }
 
     /**
-     * The parameter's own ceiling still applies on top of the share, so a
+     * <p>The parameter's own ceiling still applies on top of the share, so a
      * one-tunnel router cannot be pushed past what the parameter allows.
      */
     @Test
@@ -96,7 +96,7 @@ public class TunerServerThreadShareTest {
     }
 
     /**
-     * The invariant the old pair broke: for any number of tunnels above one, the
+     * <p>The invariant the old pair broke: for any number of tunnels above one, the
      * ceilings cannot sum past the budget they share. Integer division leaves a
      * remainder unallocated, which is the safe direction.
      */
@@ -114,7 +114,7 @@ public class TunerServerThreadShareTest {
     }
 
     /**
-     * The live case, measured on a 4 GiB heap with six server tunnels running:
+     * <p>The live case, measured on a 4 GiB heap with six server tunnels running:
      * the ceiling falls from the whole 2,048 to 341, and the router's busiest
      * moment at the time was 36 handler threads active in total, so the share
      * costs nothing at the load it was tuned for while removing the ability of

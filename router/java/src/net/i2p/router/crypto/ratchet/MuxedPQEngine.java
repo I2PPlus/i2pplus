@@ -9,18 +9,18 @@ import net.i2p.router.message.CloveSet;
 import net.i2p.util.Log;
 
 /**
- * Post-quantum hybrid decryption engine supporting both ECIES and ML-KEM with adaptive ordering.
+ * <p>Post-quantum hybrid decryption engine supporting both ECIES and ML-KEM with adaptive ordering.
  *
  * @since 0.9.67
  */
 final class MuxedPQEngine {
-    /** The router context the engine runs in. */
+    /** <p>The router context the engine runs in. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * Create the engine for the given router context.
+     * <p>Create the engine for the given router context.
      *
      * @param ctx the router context supplying the log manager used by this engine
      */
@@ -30,7 +30,7 @@ final class MuxedPQEngine {
     }
 
     /**
-     * The minimum new session size for the given encryption type.
+     * <p>The minimum new session size for the given encryption type.
      * Sizes come from ECIESAEADEngine, the single source of truth for
      * the wire format.
      *
@@ -53,7 +53,7 @@ final class MuxedPQEngine {
     }
 
     /**
-     * Decrypt the message with the given private keys.
+     * <p>Decrypt the message with the given private keys.
      *
      * @param data the data to decrypt
      * @param ecKey must be EC, non-null

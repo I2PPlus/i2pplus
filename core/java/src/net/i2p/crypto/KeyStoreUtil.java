@@ -41,7 +41,7 @@ import net.i2p.util.ShellCommand;
 import net.i2p.util.SystemVersion;
 
 /**
- * Keystore utilities, consolidated from various places.
+ * <p>Keystore utilities, consolidated from various places.
  *
  * @since 0.9.9
  */
@@ -49,27 +49,27 @@ import net.i2p.util.SystemVersion;
 public final class KeyStoreUtil {
 
     /**
-     * Constructor. Every helper works on the KeyStore it is given, so an instance
+     * <p>Constructor. Every helper works on the KeyStore it is given, so an instance
      * carries no state.
      */
     public KeyStoreUtil() {}
 
-    /** Whether the blacklist warning has been logged. */
+    /** <p>Whether the blacklist warning has been logged. */
     private static boolean _blacklistLogged;
 
     /**
-     * Well-known JKS password used when no other is configured.
+     * <p>Well-known JKS password used when no other is configured.
      */
     public static final String DEFAULT_KEYSTORE_PASSWORD = "changeit";
-    /** Default algorithm for the router keys. */
+    /** <p>Default algorithm for the router keys. */
     private static final String DEFAULT_KEY_ALGORITHM = "RSA";
-    /** Default router key size, in bits. */
+    /** <p>Default router key size, in bits. */
     private static final int DEFAULT_KEY_SIZE = 2048;
-    /** Default algorithm for the CA keys. */
+    /** <p>Default algorithm for the CA keys. */
     private static final String DEFAULT_CA_KEY_ALGORITHM = "EC";
-    /** Default CA key size, in bits. */
+    /** <p>Default CA key size, in bits. */
     private static final int DEFAULT_CA_KEY_SIZE = 256;
-    /** Default time a generated certificate stays valid. */
+    /** <p>Default time a generated certificate stays valid. */
     private static final int DEFAULT_KEY_VALID_DAYS = 3652; // 10 years
 
     static {
@@ -77,7 +77,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * SHA1 hashes
+     * <p>SHA1 hashes
      * <p>
      * No reports of some of these in a Java keystore but just to be safe...
      * CNNIC ones are in Ubuntu keystore.
@@ -141,7 +141,7 @@ public final class KeyStoreUtil {
         "58:11:9f:0e:12:82:87:ea:50:fd:d9:87:45:6f:4f:78:dc:fa:d6:d4"
     };
 
-    /** Fingerprint hashes of revoked certificates. */
+    /** <p>Fingerprint hashes of revoked certificates. */
     private static final Set<SHA1Hash> _blacklist = new HashSet<>(16);
 
     static {
@@ -160,7 +160,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Create a new KeyStore object, and load it from ksFile if it is
+     * <p>Create a new KeyStore object, and load it from ksFile if it is
      * non-null and it exists.
      * If ksFile is non-null and it does not exist, create a new empty
      * keystore file.
@@ -191,7 +191,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Loads certs from location of javax.net.ssl.keyStore property,
+     * <p>Loads certs from location of javax.net.ssl.keyStore property,
      * else from $JAVA_HOME/lib/security/jssecacerts,
      * else from $JAVA_HOME/lib/security/cacerts.
      *
@@ -239,7 +239,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Load all X509 Certs from a key store File into a KeyStore
+     * <p>Load all X509 Certs from a key store File into a KeyStore
      * Note that each call reinitializes the KeyStore.
      *
      * @param file the key store file to read, a missing file yields false
@@ -271,7 +271,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Count all X509 Certs in a key store.
+     * <p>Count all X509 Certs in a key store.
      *
      * @param ks the key store
      * @return number successfully added
@@ -291,7 +291,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Validate expiration for all private key certs in a key store.
+     * <p>Validate expiration for all private key certs in a key store.
      * Use this for keystores containing selfsigned certs where the
      * user will be expected to renew an expiring cert.
      * Use this for Jetty keystores, where we aren't doing the loading ourselves.
@@ -320,7 +320,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Validate expiration for all private key certs in a key store.
+     * <p>Validate expiration for all private key certs in a key store.
      * Use this for keystores containing selfsigned certs where the
      * user will be expected to renew an expiring cert.
      * Use this for keystores we are feeding to an SSLContext and ServerSocketFactory.
@@ -405,7 +405,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Remove all blacklisted X509 Certs in a key store.
+     * <p>Remove all blacklisted X509 Certs in a key store.
      *
      * @param ks the key store whose certificate entries are checked and pruned
      * @return number successfully removed
@@ -459,7 +459,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Load all X509 Certs from a directory and add them to the
+     * <p>Load all X509 Certs from a directory and add them to the
      * trusted set of certificates in the key store
      * <p>
      * This DOES check for revocation.
@@ -504,7 +504,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Load an X509 Cert from a file and add it to the
+     * <p>Load an X509 Cert from a file and add it to the
      * trusted set of certificates in the key store
      * <p>
      * This does NOT check for revocation.
@@ -521,7 +521,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Load an X509 Cert from a file and add it to the
+     * <p>Load an X509 Cert from a file and add it to the
      * trusted set of certificates in the key store
      * <p>
      * This DOES check for revocation, IF cs is non-null.
@@ -564,7 +564,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Generates a random password for the keystore.
+     * <p>Generates a random password for the keystore.
      *
      * @return 48 base32 characters, 30 bytes of entropy
      */
@@ -577,7 +577,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Create a keypair and store it in the keystore at ks, creating it if necessary.
+     * <p>Create a keypair and store it in the keystore at ks, creating it if necessary.
      * Use default keystore password, valid days, algorithm, and key size.
      * <p>
      * As of 0.9.35, default algorithm and size depends on cname. If it appears to be
@@ -604,7 +604,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Create a keypair and store it in the keystore at ks, creating it if necessary.
+     * <p>Create a keypair and store it in the keystore at ks, creating it if necessary.
      * Use default keystore password, valid days, algorithm, and key size.
      * <p>
      * As of 0.9.35, default algorithm and size depends on cname. If it appears to be
@@ -635,7 +635,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Create a keypair and store it in the keystore at ks, creating it if necessary.
+     * <p>Create a keypair and store it in the keystore at ks, creating it if necessary.
      * <p>
      * For new code, the {@link #createKeysAndCRL} with the SigType argument is recommended over this one,
      * as it throws exceptions, and returns the certificate and CRL.
@@ -669,7 +669,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Create a keypair and store it in the keystore at ks, creating it if necessary.
+     * <p>Create a keypair and store it in the keystore at ks, creating it if necessary.
      * <p>
      * For new code, the createKeysAndCRL() with the SigType argument is recommended over this one,
      * as it throws exceptions, and returns the certificate and CRL.
@@ -722,7 +722,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * New way - Native Java, does not call out to keytool.
+     * <p>New way - Native Java, does not call out to keytool.
      * Create a keypair and store it in the keystore at ks, creating it if necessary.
      * <p>
      * This returns the public key, private key, certificate, and CRL in an array.
@@ -774,7 +774,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * New way - Native Java, does not call out to keytool.
+     * <p>New way - Native Java, does not call out to keytool.
      * Create a keypair and store it in the keystore at ks, creating it if necessary.
      * <p>
      * This returns the public key, private key, certificate, and CRL in an array.
@@ -839,7 +839,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * New way - Native Java, does not call out to keytool.
+     * <p>New way - Native Java, does not call out to keytool.
      * Create a keypair and store it in the keystore at ks, creating it if necessary.
      * <p>
      * This returns the public key, private key, certificate, and CRL in an array.
@@ -881,7 +881,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * New way - Native Java, does not call out to keytool.
+     * <p>New way - Native Java, does not call out to keytool.
      * Create a keypair and store it in the keystore at ks, creating it if necessary.
      * <p>
      * This returns the public key, private key, certificate, and CRL in an array.
@@ -945,13 +945,13 @@ public final class KeyStoreUtil {
         return rv;
     }
 
-    /** Env var names used by createKeysCLI() to pass passwords to keytool via :env. */
+    /** <p>Env var names used by createKeysCLI() to pass passwords to keytool via :env. */
     private static final String STOREPASS_ENV = "I2P_KEYSTORE_STOREPASS";
-    /** Environment variable holding the keystore password. */
+    /** <p>Environment variable holding the keystore password. */
     private static final String KEYPASS_ENV = "I2P_KEYSTORE_KEYPASS";
 
     /**
-     * Build a child-process environment array: the current process
+     * <p>Build a child-process environment array: the current process
      * environment plus the two given entries.
      *
      * @param key1 name of the first extra environment variable
@@ -972,7 +972,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * OLD way - keytool
+     * <p>OLD way - keytool
      * Create a keypair and store it in the keystore at ks, creating it if necessary.
      * <p>
      * Warning, may take a long time.
@@ -1113,7 +1113,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Picks the signature algorithm for a key.
+     * <p>Picks the signature algorithm for a key.
      *
      * @param size the key size, in bits
      * @param keyalg the key algorithm name
@@ -1139,7 +1139,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Get a private key out of a keystore.
+     * <p>Get a private key out of a keystore.
      *
      * @param ks path to the keystore
      * @param ksPW the keystore password, may be null
@@ -1165,7 +1165,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Export the private key and certificate chain (if any) out of a keystore.
+     * <p>Export the private key and certificate chain (if any) out of a keystore.
      * Does NOT close the output stream. Throws on all errors.
      *
      * @param ks path to the keystore
@@ -1196,7 +1196,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Renew the the private key certificate in a keystore.
+     * <p>Renew the the private key certificate in a keystore.
      * Closes the input and output streams. Throws on all errors.
      *
      * @param ks path to the keystore
@@ -1248,7 +1248,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Import the private key and certificate chain to a keystore.
+     * <p>Import the private key and certificate chain to a keystore.
      * Keystore will be created if it does not exist.
      * Private key MUST be first in the stream.
      * Closes the stream. Throws on all errors.
@@ -1296,7 +1296,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Import the private key and certificate chain to a keystore.
+     * <p>Import the private key and certificate chain to a keystore.
      * Keystore will be created if it does not exist.
      * Private key MUST be first in the stream.
      * Closes the stream. Throws on all errors.
@@ -1329,7 +1329,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Get a cert out of a keystore.
+     * <p>Get a cert out of a keystore.
      *
      * @param ks path to the keystore
      * @param ksPW the keystore password, may be null
@@ -1349,7 +1349,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Pull the cert back OUT of the keystore and save it in Base64-encoded X.509 format
+     * <p>Pull the cert back OUT of the keystore and save it in Base64-encoded X.509 format
      * so the clients can get to it.
      *
      * @param ks path to the keystore
@@ -1373,7 +1373,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Prints an informational line for the tool.
+     * <p>Prints an informational line for the tool.
      *
      * @param msg the text to print
      */
@@ -1382,7 +1382,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Log a keystore warning.
+     * <p>Log a keystore warning.
      *
      * @param msg the warning message
      * @param t the related exception, or null if there is none
@@ -1393,7 +1393,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Prints an error line for the tool.
+     * <p>Prints an error line for the tool.
      *
      * @param msg the text to print
      * @param t the cause, null if none
@@ -1403,7 +1403,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Writes one entry to the router log.
+     * <p>Writes one entry to the router log.
      *
      * @param ctx the app context, null for the console only
      * @param level the log level
@@ -1496,7 +1496,7 @@ public final class KeyStoreUtil {
         }
     }
 
-    /** Prints the command line usage text. */
+    /** <p>Prints the command line usage text. */
     private static void usage() {
         System.err.println("Usage: KeyStoreUtil create keystore.ks (create empty keystore)\n"
                 + "       KeyStoreUtil export keystore.ks alias keypw (exports private key from keystore)\n"
@@ -1510,7 +1510,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Runs the import test command.
+     * <p>Runs the import test command.
      *
      * @param args the command line arguments
      * @throws Exception if the import fails
@@ -1524,7 +1524,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Runs the export test command.
+     * <p>Runs the export test command.
      *
      * @param args the command line arguments
      * @throws Exception if the export fails
@@ -1541,7 +1541,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Runs the key generation test command.
+     * <p>Runs the key generation test command.
      *
      * @param args the command line arguments
      */
@@ -1596,7 +1596,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Runs the second key generation test.
+     * <p>Runs the second key generation test.
      *
      * @param args the command line arguments
      * @throws Exception if the generation fails
@@ -1634,7 +1634,7 @@ public final class KeyStoreUtil {
     }
 
     /**
-     * Lists the keys in the keystore.
+     * <p>Lists the keys in the keystore.
      *
      * @param args the command line arguments
      */

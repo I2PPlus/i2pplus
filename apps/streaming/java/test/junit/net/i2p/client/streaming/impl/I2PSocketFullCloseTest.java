@@ -8,7 +8,7 @@ import static org.mockito.Mockito.mock;
 import org.junit.Test;
 
 /**
- * What the streaming socket says when the application closes or resets it.
+ * <p>What the streaming socket says when the application closes or resets it.
  *
  * <p>"Close called while connected" named the method that ran rather than the
  * event, and never said what the router did about the connection. It also ran at
@@ -21,19 +21,19 @@ import org.junit.Test;
 public class I2PSocketFullCloseTest {
 
     /**
-     * Runs the cases. The helpers under test are static and hold nothing beyond
+     * <p>Runs the cases. The helpers under test are static and hold nothing beyond
      * the connection they name.
      */
     public I2PSocketFullCloseTest() {
     }
 
-    /** A connection to name in the line. */
+    /** <p>A connection to name in the line. */
     private static Connection connection() {
         return mock(Connection.class);
     }
 
     /**
-     * Closing a live connection says the connection is being disconnected - the
+     * <p>Closing a live connection says the connection is being disconnected - the
      * outcome, not the method name.
      */
     @Test
@@ -44,7 +44,7 @@ public class I2PSocketFullCloseTest {
     }
 
     /**
-     * Closing a socket whose connection is already gone says so, instead of
+     * <p>Closing a socket whose connection is already gone says so, instead of
      * reporting the bare state "disconnected".
      */
     @Test
@@ -55,7 +55,7 @@ public class I2PSocketFullCloseTest {
     }
 
     /**
-     * A reset is not a close: it tells the peer the connection is over rather
+     * <p>A reset is not a close: it tells the peer the connection is over rather
      * than letting it drain, and the line says which.
      */
     @Test
@@ -69,7 +69,7 @@ public class I2PSocketFullCloseTest {
     }
 
     /**
-     * Both lines name the connection they are about, on their own continuation
+     * <p>Both lines name the connection they are about, on their own continuation
      * line, so a reader can tie the record to one peer.
      */
     @Test
@@ -83,7 +83,7 @@ public class I2PSocketFullCloseTest {
     }
 
     /**
-     * The two states of one operation read apart - the old line differed only by
+     * <p>The two states of one operation read apart - the old line differed only by
      * one word, "connected" versus "disconnected".
      */
     @Test

@@ -17,6 +17,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Stream;
 
 /**
+ * <p>
  * This class should be used to synchronize access to RRD files in a multithreaded environment. This
  * class should be also used to prevent opening of too many RRD files at the same time (thus
  * avoiding operating system limits).
@@ -26,48 +27,48 @@ import java.util.stream.Stream;
  * <p>In case of interruptions, it throws IllegalStateException.
  */
 public class RrdDbPool {
-    /** Holder for the one pool instance. */
+    /** <p>Holder for the one pool instance. */
     private static class RrdDbPoolSingletonHolder {
-        /** The one pool instance. */
+        /** <p>The one pool instance. */
         static final RrdDbPool instance = new RrdDbPool();
 
-        /** Not instantiable, holder only. */
+        /** <p>Not instantiable, holder only. */
         private RrdDbPoolSingletonHolder() {}
     }
 
-    /** Thrown when the pool is at capacity. */
+    /** <p>Thrown when the pool is at capacity. */
     private static class PoolFullException extends RuntimeException {
-        /** Builds the pool-full exception. */
+        /** <p>Builds the pool-full exception. */
         PoolFullException() {
             super("", null, false, false);
         }
     }
 
     /**
-     * Initial capacity of the pool i.e. maximum number of simultaneously open RRD. The pool will
+     * <p>Initial capacity of the pool i.e. maximum number of simultaneously open RRD. The pool will
      * never open too many RRD at the same time.
      */
     public static final int INITIAL_CAPACITY = 200;
 
-    /** One pooled database with its usage state. */
+    /** <p>One pooled database with its usage state. */
     private static class RrdEntry {
-        /** The pooled database, null while a placeholder. */
+        /** <p>The pooled database, null while a placeholder. */
         RrdDb rrdDb = null;
-        /** Open requests against this entry. */
+        /** <p>Open requests against this entry. */
         int count = 0;
-        /** Latch signaled when the entry becomes empty. */
+        /** <p>Latch signaled when the entry becomes empty. */
         final CountDownLatch waitempty;
-        /** Lock guarding the entry's use. */
+        /** <p>Lock guarding the entry's use. */
         final ReentrantReadWriteLock inuse;
-        /** Convenience view of the write lock. */
+        /** <p>Convenience view of the write lock. */
         final Lock lock;
-        /** True if the entry only reserves the key. */
+        /** <p>True if the entry only reserves the key. */
         final boolean placeholder;
-        /** The canonical URI this entry holds. */
+        /** <p>The canonical URI this entry holds. */
         final URI uri;
 
         /**
-         * Builds an entry for one URI.
+         * <p>Builds an entry for one URI.
          *
          * @param canonicalPath the canonical URI to hold
          */
@@ -80,7 +81,7 @@ public class RrdDbPool {
         }
 
         /**
-         * Builds a placeholder copying the parent's state.
+         * <p>Builds a placeholder copying the parent's state.
          *
          * @param parent the entry to copy locks from
          */
@@ -94,7 +95,7 @@ public class RrdDbPool {
         }
 
         /**
-         * Formats the uri, adding the count and db only when not a placeholder.
+         * <p>Formats the uri, adding the count and db only when not a placeholder.
          */
         @Override
         public String toString() {
@@ -107,7 +108,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Creates a single instance of the class on the first call, or returns already existing one.
+     * <p>Creates a single instance of the class on the first call, or returns already existing one.
      * Uses Initialization On Demand Holder idiom.
      *
      * @return Single instance of this class
@@ -116,27 +117,27 @@ public class RrdDbPool {
         return RrdDbPoolSingletonHolder.instance;
     }
 
-    /** Entries the pool may hold at once. */
+    /** <p>Entries the pool may hold at once. */
     private int maxCapacity = INITIAL_CAPACITY;
-    /** Permits limiting concurrent pool use. */
+    /** <p>Permits limiting concurrent pool use. */
     private Semaphore usage = new Semaphore(maxCapacity);
-    /** Write lock for capacity changes. */
+    /** <p>Write lock for capacity changes. */
     private final ReentrantReadWriteLock.WriteLock usageWLock;
-    /** Read lock for normal pool use. */
+    /** <p>Read lock for normal pool use. */
     private final ReentrantReadWriteLock.ReadLock usageRLock;
-    /** Condition awaited when the pool is full. */
+    /** <p>Condition awaited when the pool is full. */
     private final Condition fullCondition;
-    /** True while a thread waits for pool capacity. */
+    /** <p>True while a thread waits for pool capacity. */
     private final AtomicBoolean waitFull = new AtomicBoolean(false);
 
-    /** Pooled entries, by canonical URI. */
+    /** <p>Pooled entries, by canonical URI. */
     private final ConcurrentMap<URI, RrdEntry> pool = new ConcurrentHashMap<>(INITIAL_CAPACITY);
 
-    /** Factory used for URIs without a scheme. */
+    /** <p>Factory used for URIs without a scheme. */
     private RrdBackendFactory defaultFactory;
 
     /**
-     * Constructor for RrdDbPool. It will use the default backend factory.
+     * <p>Constructor for RrdDbPool. It will use the default backend factory.
      *
      * @since 3.5
      */
@@ -145,7 +146,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Constructor for RrdDbPool.
+     * <p>Constructor for RrdDbPool.
      *
      * @param defaultFactory the default factory used when given a simple path of a RRD.
      * @since 3.6
@@ -159,7 +160,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns the number of open RRD.
+     * <p>Returns the number of open RRD.
      *
      * @return Number of currently open RRD held in the pool.
      */
@@ -168,7 +169,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns an array of open RRD URI.
+     * <p>Returns an array of open RRD URI.
      *
      * @return Array with {@link URI} to open RRD held in the pool.
      */
@@ -177,7 +178,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns an stream open RRD.
+     * <p>Returns an stream open RRD.
      *
      * @return Stream with canonical URI to open RRD path held in the pool.
      * @since 3.7
@@ -187,7 +188,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns an array of open RRD.
+     * <p>Returns an array of open RRD.
      *
      * @return Array with canonical path to open RRD path held in the pool.
      */
@@ -196,7 +197,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Finds or creates the pooled entry for a URI.
+     * <p>Finds or creates the pooled entry for a URI.
      *
      * @param uri the canonical URI
      * @param cancreate true to create a missing entry
@@ -285,17 +286,17 @@ public class RrdDbPool {
     }
 
     /**
-     * What to do with a freed pool slot.
+     * <p>What to do with a freed pool slot.
      */
     private enum ACTION {
-        /** Hand the entry to the next waiting request. */
+        /** <p>Hand the entry to the next waiting request. */
         SWAP,
-        /** Discard the slot and wake a waiter to start over. */
+        /** <p>Discard the slot and wake a waiter to start over. */
         DROP
     }
 
     /**
-     * Hands the freed slot to the next waiting request.
+     * <p>Hands the freed slot to the next waiting request.
      *
      * @param a the action chosen for the waiter
      * @param e the entry being passed, may be null
@@ -336,6 +337,7 @@ public class RrdDbPool {
     }
 
     /**
+     * <p>
      * Releases RrdDb reference previously obtained from the pool. When a reference is released, its
      * usage count is decremented by one. If usage count drops to zero, the underlying RRD will be
      * closed.
@@ -390,7 +392,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Requests a RrdDb reference for the given RRD path.
+     * <p>Requests a RrdDb reference for the given RRD path.
      *
      * <ul>
      *   <li>If the RRD is already open, previously returned RrdDb reference will be returned. Its
@@ -413,7 +415,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Requests a RrdDb reference for the given RRD URI.
+     * <p>Requests a RrdDb reference for the given RRD URI.
      *
      * <ul>
      *   <li>If the RRD is already open, previously returned RrdDb reference will be returned. Its
@@ -436,7 +438,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Wait for a empty reference with no usage
+     * <p>Wait for a empty reference with no usage
      *
      * @param uri the canonical storage URI of the RRD to wait for
      * @return an reference with no usage
@@ -460,7 +462,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Got an empty reference, use it only if slots are available But don't hold any lock waiting
+     * <p>Got an empty reference, use it only if slots are available But don't hold any lock waiting
      * for it
      *
      * @param uri the canonical storage URI of the RRD to wait for
@@ -472,7 +474,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Request RRD
+     * <p>Request RRD
      *
      * @param uri the canonical storage URI of the RRD to open
      * @param factory the backend factory that opens the storage
@@ -509,7 +511,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Request RRD from definition
+     * <p>Request RRD from definition
      *
      * @param rrdDef the definition of the RRD to create, which also supplies
      *               the canonical URI
@@ -544,7 +546,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Opens or creates the database for a request.
+     * <p>Opens or creates the database for a request.
      *
      * @param builder the database builder
      * @param uri the canonical URI
@@ -575,7 +577,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Request RRD with import
+     * <p>Request RRD with import
      *
      * @param uri the canonical storage URI of the RRD to create
      * @param factory the backend factory that opens the storage
@@ -590,7 +592,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Requests a RrdDb reference for the given RRD definition object.
+     * <p>Requests a RrdDb reference for the given RRD definition object.
      *
      * <ul>
      *   <li>If the RRD with the path specified in the RrdDef object is already open, the method
@@ -614,7 +616,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Requests a RrdDb reference for the given path. The RRD will be created from external data
+     * <p>Requests a RrdDb reference for the given path. The RRD will be created from external data
      * (from XML dump or RRDTool's binary RRD file).
      *
      * <ul>
@@ -641,7 +643,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Requests a RrdDb reference for the given URI. The RRD will be created from external data
+     * <p>Requests a RrdDb reference for the given URI. The RRD will be created from external data
      * (from XML dump or RRDTool's binary RRD file).
      *
      * <ul>
@@ -668,7 +670,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Sets the maximum number of simultaneously open RRD.
+     * <p>Sets the maximum number of simultaneously open RRD.
      *
      * @param newCapacity Maximum number of simultaneously open RRD.
      * @throws IllegalStateException if called while the pool is not empty or the thread was
@@ -693,7 +695,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns the maximum number of simultaneously open RRD.
+     * <p>Returns the maximum number of simultaneously open RRD.
      *
      * @return maximum number of simultaneously open RRD
      * @throws java.lang.IllegalStateException if the thread was interrupted
@@ -713,7 +715,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns the number of usage for a RRD.
+     * <p>Returns the number of usage for a RRD.
      *
      * @param rrdDb RrdDb reference for which informations is needed.
      * @return the number of request for this RRD.
@@ -724,7 +726,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns the number of usage for a RRD.
+     * <p>Returns the number of usage for a RRD.
      *
      * <p>The path is transformed to an URI using the default factory.
      *
@@ -737,7 +739,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Returns the number of usage for a RRD.
+     * <p>Returns the number of usage for a RRD.
      *
      * @param uri RRD's URI for which informations is needed.
      * @return the number of request for this RRD.
@@ -748,7 +750,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Counts entries sharing a canonical path.
+     * <p>Counts entries sharing a canonical path.
      *
      * @param uri the URI to count
      * @return the number of users
@@ -767,7 +769,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Wait until the pool is empty and return a lock that prevent any additions of new RrdDb
+     * <p>Wait until the pool is empty and return a lock that prevent any additions of new RrdDb
      * references until it's released.
      *
      * @param timeout the time to wait for the write lock
@@ -789,7 +791,7 @@ public class RrdDbPool {
     }
 
     /**
-     * Resolves the backend factory for a URI.
+     * <p>Resolves the backend factory for a URI.
      *
      * @param uri the URI to resolve
      * @return the factory to use

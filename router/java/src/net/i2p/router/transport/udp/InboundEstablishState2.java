@@ -33,7 +33,7 @@ import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 /**
- * Data for a new connection being established, where the remote peer has
+ * <p>Data for a new connection being established, where the remote peer has
  * initiated the connection with us.  In other words, they are Alice and
  * we are Bob.
  * <p>
@@ -42,50 +42,50 @@ import net.i2p.util.VersionComparator;
  * @since 0.9.54
  */
 class InboundEstablishState2 extends InboundEstablishState implements SSU2Payload.PayloadCallback {
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
-    /** The SSU transport we serve. */
+    /** <p>The SSU transport we serve. */
     private final UDPTransport _transport;
-    /** Alice's socket address. */
+    /** <p>Alice's socket address. */
     private final InetSocketAddress _aliceSocketAddress;
-    /** Connection id we receive with. */
+    /** <p>Connection id we receive with. */
     private final long _rcvConnID;
-    /** Connection id we send with. */
+    /** <p>Connection id we send with. */
     private final long _sendConnID;
-    /** The handshake token echoed to Alice. */
+    /** <p>The handshake token echoed to Alice. */
     private final long _token;
-    /** Handshake state for the ratchet keys. */
+    /** <p>Handshake state for the ratchet keys. */
     private final HandshakeState _handshakeState;
-    /** Version of the handshake. */
+    /** <p>Version of the handshake. */
     private final int _version;
-    /** First header encryption key for sending. */
+    /** <p>First header encryption key for sending. */
     private byte[] _sendHeaderEncryptKey1;
-    /** Second header encryption key for sending. */
+    /** <p>Second header encryption key for sending. */
     private byte[] _sendHeaderEncryptKey2;
-    /** Second header encryption key for receiving. */
+    /** <p>Second header encryption key for receiving. */
     private byte[] _rcvHeaderEncryptKey2;
-    /** Session Created packet held for retransmission. */
+    /** <p>Session Created packet held for retransmission. */
     private byte[] _sessCrForReTX;
-    /** Session Confirmed fragments for retransmission. */
+    /** <p>Session Confirmed fragments for retransmission. */
     private byte[][] _sessConfFragments;
-    /** When the handshake started. */
+    /** <p>When the handshake started. */
     private long _timeReceived;
-    /** Our clock skew to Alice, in ms. */
+    /** <p>Our clock skew to Alice, in ms. */
     private long _skew; // not adjusted for RTT
-    /** The MTU agreed for the new peer. */
+    /** <p>The MTU agreed for the new peer. */
     private int _mtu;
-    /** The peer state being built, once created. */
+    /** <p>The peer state being built, once created. */
     private PeerState2 _pstate;
-    /** Data packets queued before the handshake finished. */
+    /** <p>Data packets queued before the handshake finished. */
     private List<UDPPacket> _queuedDataPackets;
-    /** True to enforce the handshake token. */
+    /** <p>True to enforce the handshake token. */
     private static final boolean ENFORCE_TOKEN = true; // testing
-    /** Maximum clock skew accepted in a handshake. */
+    /** <p>Maximum clock skew accepted in a handshake. */
     private static final long MAX_SKEW = 2*60*1000L;
-    /** First version supporting SSU2 relays. */
+    /** <p>First version supporting SSU2 relays. */
     private static final String MIN_RELAY_VERSION = "0.9.57"; // SSU2 fixes (2.1.0)
     /**
-     * Message fragments whose rejections are routine enough that the stack trace
+     * <p>Message fragments whose rejections are routine enough that the stack trace
      * is noise: a peer we have already decided is old and slow, and a RouterInfo
      * store failure we already report. Built once - the check runs on every
      * rejected handshake, and a hostile peer decides how often.
@@ -93,7 +93,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     private static final String[] SUPPRESS_PATTERNS = {"Old and slow", "RouterInfo store fail"};
 
     /**
-     * Start a new handshake with the given incoming packet,
+     * <p>Start a new handshake with the given incoming packet,
      * which must be a Session Request or Token Request.
      * <p>
      * Caller must then check getState() and build a
@@ -253,14 +253,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Report the SSU 2 version negotiated with the peer.
+     * <p>Report the SSU 2 version negotiated with the peer.
      * @return the negotiated protocol version number
      */
     @Override
     public int getVersion() {return _version;}
 
     /**
-     * The MTU to use for packets to this peer: his MTU, as learned from his
+     * <p>The MTU to use for packets to this peer: his MTU, as learned from his
      * address options or from the size of the request he sent, capped by our
      * own when we know it. The version 4 handshake needs an MTU of
      * {@link PeerState2#MIN_MLKEM768_IPV4_MTU} or
@@ -276,7 +276,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Processes one handshake payload.
+     * <p>Processes one handshake payload.
      *
      * @param payload the packet payload
      * @param offset where the handshake data starts
@@ -323,7 +323,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Payload callback: got a DateTime block.
+     * <p>Payload callback: got a DateTime block.
      */
     @Override
     public void gotDateTime(long time) {
@@ -331,14 +331,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got an Options block.
+     * <p>Got an Options block.
      */
     public void gotOptions(byte[] options, boolean isHandshake) {
         if (_log.shouldDebug()) {_log.debug("[SSU] Received OPTIONS block");}
     }
 
     /**
-     * For most errors here we throw a RIException with a reason code,
+     * <p>For most errors here we throw a RIException with a reason code,
      * which is caught in {@link #processPayload} to create a PeerStateDestroyed
      * and send a termination with that reason.
      * <p>
@@ -426,38 +426,38 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         //_sendHeaderEncryptKey2 calculated below
     }
 
-    /** A yggdrasil IPv6 address starts with 0x02 or 0x03 (first byte 0b0000001x). */
+    /** <p>A yggdrasil IPv6 address starts with 0x02 or 0x03 (first byte 0b0000001x). */
     private static final int YGGDRASIL_FIRST_BYTE_MASK = 0xfe;
-    /** First byte of the Yggdrasil protocol. */
+    /** <p>First byte of the Yggdrasil protocol. */
     private static final int YGGDRASIL_FIRST_BYTE = 0x02;
 
-    /** Bytes of the source IPv6 prefix that identify an address as this router's own. */
+    /** <p>Bytes of the source IPv6 prefix that identify an address as this router's own. */
     private static final int IPV6_SELF_PREFIX_BYTES = 8;
 
-    /** SSU 1.0 mtu option value that maps to MIN_MTU; workaround for a bug in 1.9.0. */
+    /** <p>SSU 1.0 mtu option value that maps to MIN_MTU; workaround for a bug in 1.9.0. */
     private static final int SSU_V1_MTU_19_BUG = 1276;
 
-    /** A RouterInfo published more than 2 minutes in the future is clock-skewed. */
+    /** <p>A RouterInfo published more than 2 minutes in the future is clock-skewed. */
     private static final long RI_SKEW_FUTURE_WINDOW = 2*60*1000L;
 
-    /** A RouterInfo published more than 1 hour in the past is clock-skewed. */
+    /** <p>A RouterInfo published more than 1 hour in the past is clock-skewed. */
     private static final long RI_SKEW_PAST_WINDOW = 60*60*1000L;
 
     /**
-     * Result of {@link #selectSessionAddress(List, boolean, byte[])}: the chosen
+     * <p>Result of {@link #selectSessionAddress(List, boolean, byte[])}: the chosen
      * RouterInfo address and, when the peer advertises a different IP than the
      * sender's source address, an explanatory mismatch message.
      *
      * @since 0.9.71+
      */
     static final class AddressSelection {
-        /** The selected address, or null when no address qualified. */
+        /** <p>The selected address, or null when no address qualified. */
         final RouterAddress ra;
-        /** Set when the advertised IP differs from the sender's; null otherwise. */
+        /** <p>Set when the advertised IP differs from the sender's; null otherwise. */
         final String mismatchMessage;
 
         /**
-         * Record the chosen address and any IP-mismatch warning that came with it.
+         * <p>Record the chosen address and any IP-mismatch warning that came with it.
          *
          * @param ra the selected address, or null when no address qualified
          * @param mismatchMessage the advertised-IP mismatch warning, or null when there is none
@@ -469,7 +469,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Choose the RouterInfo address this session negotiates with, given the
+     * <p>Choose the RouterInfo address this session negotiates with, given the
      * sender's IP family, so the caller can determine the MTU and keys. The
      * rules mirror the SSU2 handshake:
      * <ul>
@@ -524,7 +524,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Resolve the session MTU from the peer's "mtu" option. Pure decision logic:
+     * <p>Resolve the session MTU from the peer's "mtu" option. Pure decision logic:
      * a missing or unparsable value falls back to the per-style/family default,
      * the 1.9.0 workaround maps 1276 to MIN_MTU for SSU 1, and any other value
      * is clamped into the legal range for the negotiated style and IP family. A
@@ -555,7 +555,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Classify a RouterInfo store failure - generally an expired or
+     * <p>Classify a RouterInfo store failure - generally an expired or
      * future-dated RouterInfo that the netDb rejected - into a termination
      * reason.
      *
@@ -571,7 +571,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Decode and verify the SSU2 IKey/S options of the negotiated RouterInfo
+     * <p>Decode and verify the SSU2 IKey/S options of the negotiated RouterInfo
      * address and verify that the peer's S key matches the X25519 public key
      * already derived from the handshake. Throws before any session state is
      * modified, so a malformed or dishonest RouterInfo cannot corrupt the
@@ -599,17 +599,17 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         return ik;
     }
 
-    /** Keep the introduction request; {@link #createPeerState()} sends the relay tag with ACK 0. */
+    /** <p>Keep the introduction request; {@link #createPeerState()} sends the relay tag with ACK 0. */
     static final int INTRO_KEEP = 0;
-    /** Drop it: a temporary sent port or no introduction support on the peer's family. */
+    /** <p>Drop it: a temporary sent port or no introduction support on the peer's family. */
     static final int INTRO_BLOCKED = 1;
-    /** Drop it: the peer's version is too old to relay to. */
+    /** <p>Drop it: the peer's version is too old to relay to. */
     static final int INTRO_VERSION = 2;
-    /** Drop it: the peer advertises itself reachable; relaying is not required. */
+    /** <p>Drop it: the peer advertises itself reachable; relaying is not required. */
     static final int INTRO_OPPORTUNISTIC = 3;
 
     /**
-     * Decide whether a deferred relay-tag request survives once the peer's
+     * <p>Decide whether a deferred relay-tag request survives once the peer's
      * RouterInfo is known. Pure decision logic so the branch table is testable:
      * <ul>
      * <li>we cannot relay while our sent port is a temporary one or the transport
@@ -637,6 +637,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
+     * <p>
      * Validates the RouterInfo for banning conditions and throws RIException if any issue is found.
      * Checks:
      * - Valid publication date
@@ -747,11 +748,11 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         }
     }
 
-    /** How long a router info with an unusable publication date bans the identity. */
+    /** <p>How long a router info with an unusable publication date bans the identity. */
     private static final long PUB_DATE_BAN_DURATION = 24 * 60 * 60 * 1000L;
 
     /**
-     * Drops the session over a router info whose publication date is not
+     * <p>Drops the session over a router info whose publication date is not
      * usable: a negative date in a parsed router info, or the -1 the SSU2
      * payload parser puts on one whose signature verified but whose body did not
      * parse. The session is always dropped, because the router info is unusable
@@ -795,7 +796,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got an RI fragment block.
+     * <p>Got an RI fragment block.
      */
     @Override
     public void gotRIFragment(byte[] data, boolean isHandshake, boolean flood, boolean isGzipped, int frag, int totalFrags) {
@@ -807,7 +808,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got an Address block.
+     * <p>Got an Address block.
      */
     @Override
     public void gotAddress(byte[] ip, int port) {
@@ -817,7 +818,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a RelayTagRequest block.
+     * <p>Got a RelayTagRequest block.
      */
     @Override
     public void gotRelayTagRequest() {
@@ -826,7 +827,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a RelayTag block.
+     * <p>Got a RelayTag block.
      */
     @Override
     public void gotRelayTag(long tag) {
@@ -834,7 +835,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a RelayRequest block.
+     * <p>Got a RelayRequest block.
      */
     public void gotRelayRequest(byte[] data) {
         if (_receivedConfirmedIdentity == null) {
@@ -843,7 +844,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a RelayResponse block.
+     * <p>Got a RelayResponse block.
      */
     @Override
     public void gotRelayResponse(int status, byte[] data) {
@@ -853,7 +854,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a RelayIntro block.
+     * <p>Got a RelayIntro block.
      */
     @Override
     public void gotRelayIntro(Hash aliceHash, byte[] data) {
@@ -863,7 +864,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a PeerTest block.
+     * <p>Got a PeerTest block.
      */
     public void gotPeerTest(int msg, int status, Hash h, byte[] data) {
         if (_receivedConfirmedIdentity == null) {
@@ -873,7 +874,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a Token block.
+     * <p>Got a Token block.
      */
     @Override
     public void gotToken(long token, long expires) {
@@ -887,7 +888,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got an I2NP block.
+     * <p>Got an I2NP block.
      */
     @Override
     public void gotI2NP(I2NPMessage msg) {
@@ -903,7 +904,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a Fragment block.
+     * <p>Got a Fragment block.
      */
     @Override
     public void gotFragment(byte[] data, int off, int len, long messageID, int frag, boolean isLast) throws DataFormatException {
@@ -919,14 +920,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got an ACK block.
+     * <p>Got an ACK block.
      */
     public void gotACK(long ackThru, int acks, byte[] ranges) {
         throw new IllegalStateException("ACK in Handshake");
     }
 
     /**
-     * Got a Termination block.
+     * <p>Got a Termination block.
      */
     public void gotTermination(int reason, long count) {
         if (_log.shouldInfo()) {
@@ -940,21 +941,21 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Got a PathChallenge block.
+     * <p>Got a PathChallenge block.
      */
     public void gotPathChallenge(RemoteHostId from, byte[] data) {
         throw new IllegalStateException("BAD block in handshake");
     }
 
     /**
-     * Got a PathResponse block.
+     * <p>Got a PathResponse block.
      */
     public void gotPathResponse(RemoteHostId from, byte[] data) {
         throw new IllegalStateException("BAD block in handshake");
     }
 
     /**
-     * Overridden from SSU1 to destroy the handshake state.
+     * <p>Overridden from SSU1 to destroy the handshake state.
      *
      * @since 0.9.56
      */
@@ -974,23 +975,23 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * The SSU2 send connection ID.
+     * <p>The SSU2 send connection ID.
      *
      * @return the 64-bit connection ID used on our outbound packets
      */
     public long getSendConnID() {return _sendConnID;}
     /**
-     * The rcv conn ID.
+     * <p>The rcv conn ID.
      * @return the 64-bit connection ID used by the peer on its packets
      */
     public long getRcvConnID() {return _rcvConnID;}
     /**
-     * Read the token this session presented to the peer.
+     * <p>Read the token this session presented to the peer.
      * @return the SessionRequest token value
      */
     public long getToken() {return _token;}
     /**
-     * Look up the next inbound establishment token for this session's peer.
+     * <p>Look up the next inbound establishment token for this session's peer.
      *
      * @return the token, or null for an IPv4 peer behind a symmetric NAT, where
      *         a fresh token cannot be attributed to the correct session
@@ -1000,42 +1001,42 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         return _transport.getEstablisher().getInboundToken(_remoteHostId);
     }
     /**
-     * Read the handshake progress for this session.
+     * <p>Read the handshake progress for this session.
      * @return the current handshake state
      */
     public HandshakeState getHandshakeState() {return _handshakeState;}
     /**
-     * First header encryption key for packets sent to the peer.
+     * <p>First header encryption key for packets sent to the peer.
      *
      * @return the key bytes
      */
     public byte[] getSendHeaderEncryptKey1() {return _sendHeaderEncryptKey1;}
     /**
-     * First header encryption key for packets received from the peer.
+     * <p>First header encryption key for packets received from the peer.
      *
      * @return the key bytes
      */
     public byte[] getRcvHeaderEncryptKey1() {return _transport.getSSU2StaticIntroKey();}
     /**
-     * Second header encryption key for packets sent to the peer.
+     * <p>Second header encryption key for packets sent to the peer.
      *
      * @return the key bytes
      */
     public byte[] getSendHeaderEncryptKey2() {return _sendHeaderEncryptKey2;}
     /**
-     * Second header encryption key for packets received from the peer.
+     * <p>Second header encryption key for packets received from the peer.
      *
      * @return the key bytes
      */
     public synchronized byte[] getRcvHeaderEncryptKey2() {return _rcvHeaderEncryptKey2;}
     /**
-     * Read the peer address this session is talking to.
+     * <p>Read the peer address this session is talking to.
      * @return the address the peer connected from
      */
     public InetSocketAddress getSentAddress() {return _aliceSocketAddress;}
 
     /**
-     * Record that we sent the SessionCreated packet.
+     * <p>Record that we sent the SessionCreated packet.
      */
     @Override
     public synchronized void createdPacketSent() {
@@ -1053,7 +1054,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
 
-    /** Note that we just sent a Retry packet. */
+    /** <p>Note that we just sent a Retry packet. */
     public synchronized void retryPacketSent() {
         // retry after clock skew
         if (_currentState == InboundState.IB_STATE_FAILED) {return;}
@@ -1092,6 +1093,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
+     * <p>
      * All exceptions thrown from here will be fatal. {@link #fail()} will be called before throwing.
      * @param packet the retried Session Request or Token Request, header encryption removed
      * @throws GeneralSecurityException if the packet fails address, connection ID, token,
@@ -1110,7 +1112,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Process a session or token request after a retry, with the lock held.
+     * <p>Process a session or token request after a retry, with the lock held.
      *
      * @param packet the repeated SessionRequest or TokenRequest packet from the peer
      * @throws GeneralSecurityException if the source address does not match the
@@ -1232,7 +1234,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Receive the last messages in the handshake, and create the PeerState.
+     * <p>Receive the last messages in the handshake, and create the PeerState.
      * If the message is fragmented, store the data for reassembly and return,
      * unless this was the last one.
      * <p>
@@ -1277,7 +1279,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Process SessionConfirmed and create the peer state, with the lock held.
+     * <p>Process SessionConfirmed and create the peer state, with the lock held.
      *
      * @param packet the SessionConfirmed packet from the peer
      * @return the newly created peer state for the established session
@@ -1404,7 +1406,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Creates the PeerState and stores in _pstate.
+     * <p>Creates the PeerState and stores in _pstate.
      * Called from {@link #gotRI(RouterInfo, boolean, boolean)} so that we can pass any I2NP messages
      * or fragments immediately to the PeerState.
      */
@@ -1459,7 +1461,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Creates a PeerStateDestroyed after msg 3 failure,
+     * <p>Creates a PeerStateDestroyed after msg 3 failure,
      * so we can send a termination and deal with subsequent in-session messages.
      *
      * @param reason the SSU2 termination reason code recorded in the destroyed state
@@ -1489,7 +1491,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Note that we just sent the SessionCreated packet,
+     * <p>Note that we just sent the SessionCreated packet,
      * and save it for retransmission.
      * @param pkt the SessionCreated datagram that was just sent, saved for retransmission
      */
@@ -1506,6 +1508,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
+     * <p>
      * The retransmitted SessionCreated packet, or null if not sent or already got the session confirmed.
      * @return null if not sent or already got the session confirmed
      */
@@ -1528,7 +1531,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * The completed PeerState, or null if we have not received the session confirmed.
+     * <p>The completed PeerState, or null if we have not received the session confirmed.
      * @return null if we have not received the session confirmed
      */
     public synchronized PeerState2 getPeerState() {
@@ -1548,7 +1551,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Queue a data packet received before the session completed.
+     * <p>Queue a data packet received before the session completed.
      * @param packet with header still encrypted
      */
     public synchronized void queuePossibleDataPacket(UDPPacket packet) {
@@ -1582,7 +1585,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Determines whether the given Throwable (or any of its causes)
+     * <p>Determines whether the given Throwable (or any of its causes)
      * contains a message that should be suppressed from logging.
      *
      * @param t the Throwable to check
@@ -1605,7 +1608,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Compact one-line establish-state identifier for log output: the peer's
+     * <p>Compact one-line establish-state identifier for log output: the peer's
      * address under its own key, then the current state. No lifetime or IDs, no
      * newlines.
      * <p>Every segment carries a key, so the block can be appended to a row that
@@ -1621,7 +1624,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * A socket address in the form a log line or an exception message can be
+     * <p>A socket address in the form a log line or an exception message can be
      * read with: {@code host:port}, with no leading slash.
      * <p>{@code InetSocketAddress.toString()} renders as
      * {@code /127.0.0.1:7654} - Java's own notation, with a slash that means
@@ -1641,7 +1644,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * A string summary of this state.
+     * <p>A string summary of this state.
      */
     @Override
     public String toString() {
@@ -1661,14 +1664,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * For throwing out of gotRI().
+     * <p>For throwing out of gotRI().
      * @since 0.9.57
      */
     static class RIException extends DataFormatException {
-        /** Reason code for rejecting the handshake. */
+        /** <p>Reason code for rejecting the handshake. */
         private final int rsn;
         /**
-         * Creates the RI exception.
+         * <p>Creates the RI exception.
          * <p>
          * Every rejection here is raised while handling a packet from a peer that
          * has not proved itself yet, the message names the reason, and the catch
@@ -1685,7 +1688,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             rsn = reason;
         }
         /**
-         * Creates the RI exception wrapping a cause, without a stack trace of its
+         * <p>Creates the RI exception wrapping a cause, without a stack trace of its
          * own - see the other constructor.
          *
          * @param msg the detail message
@@ -1697,12 +1700,12 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             rsn = reason;
         }
         /**
-         * Read the SessionCreated rejection code carried by this failure.
+         * <p>Read the SessionCreated rejection code carried by this failure.
          * @return the numeric reason code
          */
         public int getReason() {return rsn;}
         /**
-         * Build the detail message, prefixed with the numeric reason code.
+         * <p>Build the detail message, prefixed with the numeric reason code.
          * @return the reason code followed by the underlying exception message
          */
         @Override

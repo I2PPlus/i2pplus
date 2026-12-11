@@ -4,7 +4,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.NetworkDatabaseFacade;
 
 /**
- * This class implements an interface for managing many netDbs as part of a
+ * <p>This class implements an interface for managing many netDbs as part of a
  * single I2P instance, each representing its own view of the network. This
  * allows the I2P clients to operate agnostic of what information the other
  * clients are obtaining from the network database, and prevents information
@@ -38,13 +38,14 @@ import net.i2p.router.NetworkDatabaseFacade;
  */
 public abstract class SegmentedNetworkDatabaseFacade {
     /**
+     * <p>
      * Constructor for segmented NetDb implementations, which supply their segments after construction.
      */
     public SegmentedNetworkDatabaseFacade() {}
 
 
     /**
-     * The main netDb, the one which is used if we're a floodfill.
+     * <p>The main netDb, the one which is used if we're a floodfill.
      *
      * @return may be null if main netDb is not initialized
      * @since 0.9.61
@@ -52,7 +53,7 @@ public abstract class SegmentedNetworkDatabaseFacade {
     public abstract NetworkDatabaseFacade mainNetDB();
 
     /**
-     * A client netDb for a given client Hash identifier. Implementations
+     * <p>A client netDb for a given client Hash identifier. Implementations
      * fall back to the main netDb when no client sub-database exists.
      *
      * @param dbid the destination hash naming which client sub-database to use
@@ -63,14 +64,14 @@ public abstract class SegmentedNetworkDatabaseFacade {
     public abstract NetworkDatabaseFacade clientNetDB(Hash dbid);
 
     /**
-     * Shut down the network databases.
+     * <p>Shut down the network databases.
      *
      * @since 0.9.61
      */
     public abstract void shutdown();
 
     /**
-     * Start up the network databases.
+     * <p>Start up the network databases.
      *
      * @since 0.9.61
      */

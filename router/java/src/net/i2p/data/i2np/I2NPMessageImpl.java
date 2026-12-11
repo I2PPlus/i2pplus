@@ -18,20 +18,21 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleByteCache;
 
 /**
- * Defines the base message implementation.
+ * <p>Defines the base message implementation.
  * <p>
  * Note: No longer extends DataStructureImpl as of 0.9.48.
  *
  */
 public abstract class I2NPMessageImpl implements I2NPMessage {
-    /** Log for the message class, taken from the context's log manager. */
+    /** <p>Log for the message class, taken from the context's log manager. */
     protected final Log _log;
-    /** Application context this message belongs to. */
+    /** <p>Application context this message belongs to. */
     protected final I2PAppContext _context;
-    /** Expiration time in milliseconds since the epoch, as an I2P Date. */
+    /** <p>Expiration time in milliseconds since the epoch, as an I2P Date. */
     protected long _expiration;
 
     /**
+     * <p>
      * Warning, lazily initialized by {@link #readBytes(byte[], int, int)}, writeBytes(), toByteArray(),
      * {@link #getUniqueId()}, and setUniqueId(). Otherwise will be -1.
      * Extending classes should take care when accessing this field;
@@ -39,25 +40,25 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
      */
     private final AtomicLong _uniqueId = new AtomicLong(-1);
 
-    /** Default lifetime of an unsent message, one minute in milliseconds. */
+    /** <p>Default lifetime of an unsent message, one minute in milliseconds. */
     public final static long DEFAULT_EXPIRATION_MS = (long) 60*1000; // 1 minute by default
-    /** Number of checksum bytes the message header carries. */
+    /** <p>Number of checksum bytes the message header carries. */
     public final static int CHECKSUM_LENGTH = 1; //Hash.HASH_LENGTH;
 
-    /** I2NP message header size in bytes. */
+    /** <p>I2NP message header size in bytes. */
     public static final int HEADER_LENGTH = 1 // type
                         + 4 // uniqueId
                         + DataHelper.DATE_LENGTH // expiration
                         + 2 // payload length
                         + CHECKSUM_LENGTH;
 
-    /** Unused custom message-type builders. */
+    /** <p>Unused custom message-type builders. */
     private static final Map<Integer, Builder> _builders = new ConcurrentHashMap<>(1);
 
-    /** Interface for extending the types of messages handled - unused. */
+    /** <p>Interface for extending the types of messages handled - unused. */
     public interface Builder {
         /**
-         * Instantiate a new I2NPMessage to be populated shortly.
+         * <p>Instantiate a new I2NPMessage to be populated shortly.
          *
          * @param ctx the application context the message will belong to
          * @return an empty message of the implementing type
@@ -66,7 +67,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Create an empty message with the default expiration.
+     * <p>Create an empty message with the default expiration.
      *
      * @param context the application context the message belongs to
      */
@@ -78,7 +79,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Read the header, then read the rest into buffer, then call
+     * <p>Read the header, then read the rest into buffer, then call
      * readMessage in the implemented message type.
      * <pre>
      *  Specifically:
@@ -98,7 +99,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Limit the max to read from the data buffer, so that
+     * <p>Limit the max to read from the data buffer, so that
      * we can use a large buffer but prevent the reader from reading off the end.
      *
      * @param type the message type or -1 if we should read it here
@@ -162,7 +163,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Replay resistant message Id.
+     * <p>Replay resistant message Id.
      * @return the unique id
      */
     public long getUniqueId(long msgIDBloomXor) {
@@ -170,7 +171,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Unique id for this message, lazily initialized when negative.
+     * <p>Unique id for this message, lazily initialized when negative.
      * @return the unique id
      */
     public long getUniqueId() {
@@ -187,24 +188,25 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * The ID is set to a random value when written but it can be overridden here.
+     * <p>The ID is set to a random value when written but it can be overridden here.
      */
     public void setUniqueId(long id) { _uniqueId.set(id); }
 
     /**
-     * Date after which the message should be dropped (and the associated uniqueId forgotten).
+     * <p>Date after which the message should be dropped (and the associated uniqueId forgotten).
      *
      * @return the message expiration
      */
     public long getMessageExpiration() { return _expiration; }
 
     /**
+     * <p>
      * The expiration is set to one minute from now in the constructor but it can be overridden here.
      */
     public void setMessageExpiration(long exp) { _expiration = exp; }
 
     /**
-     * Serialized message size, including the 16-byte header.
+     * <p>Serialized message size, including the 16-byte header.
      * <p>
      * Kept synchronized: subclasses (DatabaseStoreMessage, TunnelGatewayMessage)
      * lazily cache mutable state in {@link #calculateWrittenLength()} and rely on the
@@ -216,7 +218,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * The raw header consists of a one-byte type and a 4-byte expiration in seconds only.
+     * <p>The raw header consists of a one-byte type and a 4-byte expiration in seconds only.
      * Used by SSU only!
      * @return the raw message size
      */
@@ -225,7 +227,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * The message serialized into a new byte array.
+     * <p>The message serialized into a new byte array.
      */
     public byte[] toByteArray() {
         byte[] data = new byte[getMessageSize()];
@@ -239,7 +241,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Write the message to the buffer, returning the number of bytes written.
+     * <p>Write the message to the buffer, returning the number of bytes written.
      * The data is formatted so as to be self contained, with the type, size,
      * expiration, unique id, as well as a checksum bundled along.
      * Full 16 byte header for NTCP 1.
@@ -251,7 +253,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Write the message to the buffer, returning the new offset (NOT the length).
+     * <p>Write the message to the buffer, returning the new offset (NOT the length).
      * the data is formatted so as to be self contained, with the type, size,
      * expiration, unique id, as well as a checksum bundled along.
      * Full 16 byte header for NTCP 1.
@@ -286,14 +288,14 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Calculate the message body's length (not including the header and footer).
+     * <p>Calculate the message body's length (not including the header and footer).
      *
      * @return the number of bytes the body will occupy once serialized
      */
     protected abstract int calculateWrittenLength();
 
     /**
-     * Write the message body to the output array, starting at the given index.
+     * <p>Write the message body to the output array, starting at the given index.
      *
      * @param out the buffer to serialize the body into
      * @param curIndex the offset into out at which to begin writing; leave room for the signature where the header format calls for one
@@ -303,7 +305,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     protected abstract int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException;
 
     /**
-     * Write the message with a short 5-byte header.
+     * <p>Write the message with a short 5-byte header.
      * The header consists of a one-byte type and a 4-byte expiration in seconds only.
      * Used by SSU only!
      *
@@ -325,7 +327,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Write the message to the buffer, returning the new offset (NOT the length).
+     * <p>Write the message to the buffer, returning the new offset (NOT the length).
      * the data is is not self contained - it does not include the size,
      * unique id, or any checksum, but does include the type and expiration.
      * Short 9 byte header for NTCP2 and SSU2.
@@ -351,7 +353,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Read the message fields from the byte array, ignoring the handler.
+     * <p>Read the message fields from the byte array, ignoring the handler.
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type, I2NPMessageHandler handler) throws I2NPMessageException {
         // ignore the handler (overridden in subclasses if necessary
@@ -367,7 +369,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
 
 
     /**
-     * Read the message with a short 5-byte header.
+     * <p>Read the message with a short 5-byte header.
      * The header consists of a one-byte type and a 4-byte expiration in seconds only.
      * Caller MUST call {@link #setUniqueId} on the returned value.
      * Used by SSU2 only!
@@ -404,7 +406,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Read the message with a short 9-byte header.
+     * <p>Read the message with a short 9-byte header.
      * The header consists of a one-byte type, 4-byte ID, and a 4-byte expiration in seconds only.
      * Used by NTCP2 and SSU2 only!
      *
@@ -443,7 +445,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     }
 
     /**
-     * Yes, this is fairly ugly, but its the only place it ever happens.
+     * <p>Yes, this is fairly ugly, but its the only place it ever happens.
      *
      * @param context the application context the message will belong to
      * @param type the I2NP message type byte

@@ -7,15 +7,15 @@ import net.i2p.router.util.EventLog;
 import net.i2p.util.Log;
 
 /**
- * Router restarter implementation.
+ * <p>Router restarter implementation.
  * @since 0.8.8, moved from Router in 0.8.12
  */
 public class Restarter implements Runnable {
-    /** The router to restart. */
+    /** <p>The router to restart. */
     private final RouterContext _context;
 
     /**
-     * Create a new router restarter.
+     * <p>Create a new router restarter.
      *
      * @param ctx the router context for accessing router services
      * @since 0.8.8, moved from Router in 0.8.12
@@ -23,7 +23,7 @@ public class Restarter implements Runnable {
     public Restarter(RouterContext ctx) {_context = ctx;}
 
     /**
-     * Perform a soft restart of the router.
+     * <p>Perform a soft restart of the router.
      * <p>
      * This method gracefully restarts all major router components in sequence:
      * <ul>

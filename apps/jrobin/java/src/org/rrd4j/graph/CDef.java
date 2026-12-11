@@ -3,16 +3,16 @@ package org.rrd4j.graph;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Represents a computed data source (CDEF) in RRD graphs. A CDEF evaluates a Reverse Polish
+ * <p>Represents a computed data source (CDEF) in RRD graphs. A CDEF evaluates a Reverse Polish
  * Notation (RPN) expression to compute values from other data sources. Enables mathematical
  * operations and data transformations within the graphing system.
  */
 class CDef extends Source {
-    /** The RPN expression that computes this source's values. */
+    /** <p>The RPN expression that computes this source's values. */
     private final String rpnExpression;
 
     /**
-     * Create a new CDef.
+     * <p>Create a new CDef.
      *
      * @param name the source name
      * @param rpnExpression the RPN expression

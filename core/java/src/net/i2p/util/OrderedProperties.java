@@ -16,6 +16,7 @@ import java.util.Properties;
 import java.util.Set;
 
 /**
+ * <p>
  * Properties map that has its keySet ordered consistently (via the key's lexicographical ordering).
  * This is useful in environments where maps must stay the same order (e.g. for signature verification)
  * This does NOT support remove against the iterators / etc.
@@ -27,11 +28,11 @@ import java.util.Set;
  */
 public class OrderedProperties extends Properties {
 
-    /** Order used when the entries are written out. */
+    /** <p>Order used when the entries are written out. */
     private static final EntryComparator ECOMP = new EntryComparator();
 
     /**
-     * Create a new OrderedProperties with default values.
+     * <p>Create a new OrderedProperties with default values.
      */
     public OrderedProperties() {
         super();
@@ -49,9 +50,9 @@ public class OrderedProperties extends Properties {
         return new UnmodifiableSortedSet<>(super.entrySet(), ECOMP);
     }
 
-    /** Orders entries by key so the written file is stable. */
+    /** <p>Orders entries by key so the written file is stable. */
     private static class EntryComparator implements Comparator<Map.Entry<Object, Object>>, Serializable {
-        /** Orders entries by key so the written file is stable. */
+        /** <p>Orders entries by key so the written file is stable. */
         private EntryComparator() {}
         @Override
         public int compare(Map.Entry<Object, Object> l, Map.Entry<Object, Object> r) {

@@ -29,14 +29,14 @@ import jdk.javadoc.internal.doclets.toolkit.DocletException;
 
 
 /**
- * An exception with a user-friendly detail message.
+ * <p>An exception with a user-friendly detail message.
  */
 public class SimpleDocletException extends DocletException {
 
     private static final long serialVersionUID = 1L;
 
     /**
-     * Creates an exception with a user-friendly detail message.
+     * <p>Creates an exception with a user-friendly detail message.
      *
      * @param message a localized detail message, suitable for direct presentation to the end user
      */
@@ -45,7 +45,7 @@ public class SimpleDocletException extends DocletException {
     }
 
     /**
-     * Creates an exception with a user-friendly detail message, and underlying cause.
+     * <p>Creates an exception with a user-friendly detail message, and underlying cause.
      * The cause may be used for debugging but in normal use, should not be presented to the user.
      *
      * @param message a localized detail message, suitable for direct presentation to the end user

@@ -19,7 +19,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 /**
- * Standalone runner for I2PSnark.
+ * <p>Standalone runner for I2PSnark.
  *
  * <p>Launches an embedded Jetty server hosting the I2PSnark web interface independently
  * of the main I2P router. Reads configuration from {@code jetty-i2psnark.xml} and
@@ -30,22 +30,22 @@ import org.w3c.dom.NodeList;
  */
 public class RunStandalone {
 
-    /** The web server hosting the torrent page. */
+    /** <p>The web server hosting the torrent page. */
     private final JettyStart _jettyStart;
-    /** The context the standalone app runs in. */
+    /** <p>The context the standalone app runs in. */
     private final I2PAppContext _context;
-    /** Address the server listens on. */
+    /** <p>Address the server listens on. */
     private String _host;
-    /** Port the server listens on. */
+    /** <p>Port the server listens on. */
     private int _port;
-    /** The one running instance. */
+    /** <p>The one running instance. */
     private static RunStandalone _instance;
 
-    /** The app context config file name. */
+    /** <p>The app context config file name. */
     static final File APP_CONFIG_FILE = new File("i2psnark-appctx.config");
 
     /**
-     * Parses the command line and starts the server.
+     * <p>Parses the command line and starts the server.
      *
      * @param args the command line arguments
      * @throws Exception if the server cannot start
@@ -82,7 +82,7 @@ public class RunStandalone {
     }
 
     /**
-     * Entry point for standalone I2PSnark.
+     * <p>Entry point for standalone I2PSnark.
      *
      * @param args args[0] host, args[1] port
      */
@@ -98,7 +98,7 @@ public class RunStandalone {
     }
 
     /**
-     * Starts the standalone I2PSnark server and optionally opens the system browser.
+     * <p>Starts the standalone I2PSnark server and optionally opens the system browser.
      */
     public void start() {
         try {
@@ -121,14 +121,14 @@ public class RunStandalone {
     }
 
     /**
-     * Stops the embedded Jetty server.
+     * <p>Stops the embedded Jetty server.
      */
     public void stop() {
         _jettyStart.shutdown(null);
     }
 
     /**
-     * Shut the embedded Jetty server down and exit, if this class has an instance.
+     * <p>Shut the embedded Jetty server down and exit, if this class has an instance.
      *
      * @since 0.9.27
      */
@@ -144,7 +144,7 @@ public class RunStandalone {
     }
 
     /**
-     * The snark revision.
+     * <p>The snark revision.
      *
      * @return the version string of this build
      * @since 0.9.67+
@@ -170,7 +170,7 @@ public class RunStandalone {
     }
 
     /**
-     * The host from the Jetty config.
+     * <p>The host from the Jetty config.
      *
      * @return the host from jetty config
      * @since 0.9.67+
@@ -196,7 +196,7 @@ public class RunStandalone {
     }
 
     /**
-     * The port from the Jetty config.
+     * <p>The port from the Jetty config.
      *
      * @return the port from jetty config
      * @since 0.9.67+

@@ -64,7 +64,7 @@ import com.sun.tools.javac.util.Name;
 import com.sun.tools.javac.util.Names;
 
 /**
- * Holds the environment for a run of javadoc.
+ * <p>Holds the environment for a run of javadoc.
  * Holds only the information needed throughout the
  * run and not the compiler info that could be GC'ed
  * or ported.
@@ -81,22 +81,22 @@ public class ToolEnvironment {
 
     final JavadocLog log;
 
-    /** Predefined symbols known to the compiler. */
+    /** <p>Predefined symbols known to the compiler. */
     public final Symtab syms;
 
-    /** JavaDoc's subtype of the compiler's class finder */
+    /** <p>JavaDoc's subtype of the compiler's class finder */
     private final ClassFinder finder;
 
-    /** Javadoc's subtype of the compiler's enter phase. */
+    /** <p>Javadoc's subtype of the compiler's enter phase. */
     final Enter enter;
 
-    /** The name table. */
+    /** <p>The name table. */
     private Names names;
 
-    /** If true, prevent printing of any notifications. */
+    /** <p>If true, prevent printing of any notifications. */
     boolean quiet = false;
 
-    /** If true, ignore all errors encountered during Enter. */
+    /** <p>If true, ignore all errors encountered during Enter. */
     boolean ignoreSourceErrors = false;
 
     Check chk;
@@ -106,11 +106,11 @@ public class ToolEnvironment {
 
     WeakHashMap<JCTree, TreePath> treePaths = new WeakHashMap<>();
 
-    /** Allow documenting from class files? */
+    /** <p>Allow documenting from class files? */
     boolean docClasses = false;
 
     /**
-     * The source language version.
+     * <p>The source language version.
      */
     public final Source source;
 
@@ -125,7 +125,7 @@ public class ToolEnvironment {
     public final Map<Element, TreePath> elementToTreePath;
 
     /**
-     * Constructor
+     * <p>Constructor
      *
      * @param context      Context for this javadoc instance.
      */
@@ -157,7 +157,7 @@ public class ToolEnvironment {
     }
 
     /**
-     * Load a class by qualified name.
+     * <p>Load a class by qualified name.
      */
     public TypeElement loadClass(String name) {
         try {
@@ -189,7 +189,7 @@ public class ToolEnvironment {
     }
 
     /**
-     * Prints a notice unless {@code -quiet} was specified.
+     * <p>Prints a notice unless {@code -quiet} was specified.
      *
      * @param key selects message from resource
      */

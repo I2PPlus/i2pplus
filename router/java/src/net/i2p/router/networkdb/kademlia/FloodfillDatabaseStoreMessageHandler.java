@@ -20,7 +20,7 @@ import net.i2p.stat.StatManager;
 import net.i2p.util.RandomSource;
 
 /**
- * Handles incoming DatabaseStoreMessage for floodfill network database operations.
+ * <p>Handles incoming DatabaseStoreMessage for floodfill network database operations.
  * <p>
  * Creates and dispatches HandleFloodfillDatabaseStoreMessageJob instances to process
  * database store requests received from remote peers. Routes messages to the appropriate
@@ -32,20 +32,20 @@ import net.i2p.util.RandomSource;
  * store message processing in the Kademlia network database system.
  */
 public class FloodfillDatabaseStoreMessageHandler implements HandlerJobBuilder {
-    /** The router context handling the store. */
+    /** <p>The router context handling the store. */
     private RouterContext _context;
-    /** The store the profile is checked against. */
+    /** <p>The store the profile is checked against. */
     private FloodfillNetworkDatabaseFacade _facade;
-    /** Random mask hiding which message ids were seen. */
+    /** <p>Random mask hiding which message ids were seen. */
     private final long _msgIDBloomXor = RandomSource.getInstance().nextLong(I2NPMessage.MAX_ID_VALUE);
     /**
-     * Periods for the store counters - one minute, the window the console and the
+     * <p>Periods for the store counters - one minute, the window the console and the
      * Tuner rules read them on.
      */
     private static final long[] RATES = { RateConstants.ONE_MINUTE };
 
     /**
-     * Create a handler for floodfill database store messages.
+     * <p>Create a handler for floodfill database store messages.
      *
      * @param context the router context
      * @param facade the floodfill network database facade
@@ -58,7 +58,7 @@ public class FloodfillDatabaseStoreMessageHandler implements HandlerJobBuilder {
     }
 
     /**
-     * Create the counters the store job writes.
+     * <p>Create the counters the store job writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written

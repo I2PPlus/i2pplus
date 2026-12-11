@@ -65,7 +65,7 @@ import jdk.javadoc.internal.html.ContentBuilder;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * A taglet that processes {@link ThrowsTree}, which represents {@code @throws}
+ * <p>A taglet that processes {@link ThrowsTree}, which represents {@code @throws}
  * and {@code @exception} tags, collectively referred to as exception tags.
  */
 public class ThrowsTaglet extends BaseTaglet implements InheritableTaglet {
@@ -301,7 +301,7 @@ public class ThrowsTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns the header for the {@code @throws} tag.
+     * <p>Returns the header for the {@code @throws} tag.
      *
      * @return the header for the throws tag
      */
@@ -310,7 +310,7 @@ public class ThrowsTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns the output for a default {@code @throws} tag.
+     * <p>Returns the output for a default {@code @throws} tag.
      *
      * @param throwsType the type that is thrown
      * @param content    the optional content to add as a description
@@ -776,7 +776,7 @@ public class ThrowsTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns a map of substitutions for a list of thrown types with the original type-variable
+     * <p>Returns a map of substitutions for a list of thrown types with the original type-variable
      * as a key and the instantiated type as a value. If no types need to be substituted
      * an empty map is returned.
      * @param declaredThrownTypes the originally declared thrown types.

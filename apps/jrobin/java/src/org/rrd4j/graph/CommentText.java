@@ -4,27 +4,28 @@ import java.util.Locale;
 import org.rrd4j.data.DataProcessor;
 
 /**
+ * <p>
  * Represents comment text elements in RRD graphs. Handles text resolution, marker processing, and
  * positioning for graph comments and legends.
  */
 class CommentText implements RrdGraphConstants {
-    /** Original text before resolution */
+    /** <p>Original text before resolution */
     protected final String text;
 
-    /** Text after variable substitution and marker processing */
+    /** <p>Text after variable substitution and marker processing */
     String resolvedText;
 
-    /** End-of-text alignment marker */
+    /** <p>End-of-text alignment marker */
     Markers marker;
 
-    /** Whether this comment is enabled for display */
+    /** <p>Whether this comment is enabled for display */
     boolean enabled;
 
-    /** Screen coordinates for positioning */
+    /** <p>Screen coordinates for positioning */
     int x, y;
 
     /**
-     * Creates a new comment text element.
+     * <p>Creates a new comment text element.
      *
      * @param text the original text content
      */
@@ -33,11 +34,11 @@ class CommentText implements RrdGraphConstants {
     }
 
     /**
-     *  Resolves the text with variable substitution and marker processing.
+     * <p>Resolves the text with variable substitution and marker processing.
      *
-     *  @param l the locale for formatting
-     *  @param dproc the data processor for resolving data references
-     *  @param valueScaler the value scaler for number formatting
+     * @param l the locale for formatting
+     * @param dproc the data processor for resolving data references
+     * @param valueScaler the value scaler for number formatting
      */
     void resolveText(Locale l, DataProcessor dproc, ValueScaler valueScaler) {
         resolvedText = text;
@@ -58,7 +59,7 @@ class CommentText implements RrdGraphConstants {
     }
 
     /**
-     *  Trims trailing whitespace if the marker is GLUE_MARKER.
+     * <p>Trims trailing whitespace if the marker is GLUE_MARKER.
      */
     void trimIfGlue() {
         if (Markers.GLUE_MARKER == marker) {
@@ -67,16 +68,16 @@ class CommentText implements RrdGraphConstants {
     }
 
     /**
-     *  Returns whether this comment is a print item.
-     *  @return true if this is a print comment
+     * <p>Returns whether this comment is a print item.
+     * @return true if this is a print comment
      */
     boolean isPrint() {
         return false;
     }
 
     /**
-     *  Returns whether this comment is a valid graph element.
-     *  @return true if enabled and not a print item
+     * <p>Returns whether this comment is a valid graph element.
+     * @return true if enabled and not a print item
      */
     boolean isValidGraphElement() {
         return !isPrint() && enabled;

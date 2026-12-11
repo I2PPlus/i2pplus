@@ -34,7 +34,7 @@ import jdk.javadoc.doclet.Reporter;
 import static javax.tools.Diagnostic.Kind.*;
 
 /**
- * Provides standardized access to the diagnostic reporting facilities
+ * <p>Provides standardized access to the diagnostic reporting facilities
  * for a doclet.
  *
  * Messages are specified by resource keys to be found in the doclet's
@@ -50,7 +50,7 @@ public class Messages {
     private boolean containsDiagnosticMarkers = false;
 
     /**
-     * Creates a {@code Messages} object to provide standardized access to
+     * <p>Creates a {@code Messages} object to provide standardized access to
      * the doclet's diagnostic reporting mechanisms.
      *
      * @param configuration the doclet's configuration, used to access the doclet's
@@ -65,7 +65,7 @@ public class Messages {
     }
 
     /**
-     * Returns the resources being used when generating messages.
+     * <p>Returns the resources being used when generating messages.
      *
      * @return the resources
      */
@@ -76,7 +76,7 @@ public class Messages {
     // ***** Errors *****
 
     /**
-     * Reports an error message to the doclet's reporter.
+     * <p>Reports an error message to the doclet's reporter.
      *
      * @param key  the name of a resource containing the message to be printed
      * @param args optional arguments to be replaced in the message
@@ -86,7 +86,7 @@ public class Messages {
     }
 
     /**
-     * Reports an error message to the doclet's reporter.
+     * <p>Reports an error message to the doclet's reporter.
      *
      * @param path a path identifying the position to be included with the message
      * @param key  the name of a resource containing the message to be printed
@@ -97,7 +97,7 @@ public class Messages {
     }
 
     /**
-     * Reports an error message to the doclet's reporter.
+     * <p>Reports an error message to the doclet's reporter.
      *
      * @param path  a path identifying the position to be included with the message
      * @param start the start of a range of characters to be associated with the message
@@ -111,7 +111,7 @@ public class Messages {
     }
 
     /**
-     * Reports an error message to the doclet's reporter.
+     * <p>Reports an error message to the doclet's reporter.
      *
      * @param fo    the file object to be associated with the message
      * @param start the start of a range of characters to be associated with the message
@@ -125,7 +125,7 @@ public class Messages {
     }
 
     /**
-     * Reports an error message to the doclet's reporter.
+     * <p>Reports an error message to the doclet's reporter.
      *
      * @param e    an element identifying the position to be included with the message
      * @param key  the name of a resource containing the message to be printed
@@ -138,7 +138,7 @@ public class Messages {
     // ***** Warnings *****
 
     /**
-     * Reports a warning message to the doclet's reporter.
+     * <p>Reports a warning message to the doclet's reporter.
      *
      * @param key  the name of a resource containing the message to be printed
      * @param args optional arguments to be replaced in the message
@@ -148,7 +148,7 @@ public class Messages {
     }
 
     /**
-     * Reports a warning message to the doclet's reporter.
+     * <p>Reports a warning message to the doclet's reporter.
      *
      * @param path a path identifying the position to be included with the message
      * @param key  the name of a resource containing the message to be printed
@@ -159,7 +159,7 @@ public class Messages {
     }
 
     /**
-     * Reports a warning message to the doclet's reporter.
+     * <p>Reports a warning message to the doclet's reporter.
      *
      * @param path  a path identifying the position to be included with the message
      * @param start the start of a range of characters to be associated with the message
@@ -173,7 +173,7 @@ public class Messages {
     }
 
     /**
-     * Reports a warning message to the doclet's reporter.
+     * <p>Reports a warning message to the doclet's reporter.
      *
      * @param e    an element identifying the position to be included with the message
      * @param key  the name of a resource containing the message to be printed
@@ -184,7 +184,7 @@ public class Messages {
     }
 
     /**
-     * Reports a warning message to the doclet's reporter.
+     * <p>Reports a warning message to the doclet's reporter.
      *
      * @param fo    the file object to be associated with the message
      * @param start the start of a range of characters to be associated with the message
@@ -200,7 +200,7 @@ public class Messages {
     // ***** Notices *****
 
     /**
-     * Reports an informational notice to the doclet's reporter.
+     * <p>Reports an informational notice to the doclet's reporter.
      * The message is written directly to the reporter's diagnostic stream.
      *
      * @param key  the name of a resource containing the message to be printed
@@ -214,7 +214,7 @@ public class Messages {
     }
 
     /**
-     * {@return true if the generated documentation contains one or more diagnostic markers
+     * <p>{@return true if the generated documentation contains one or more diagnostic markers
      * for invalid input}
      */
     public boolean containsDiagnosticMarkers() {
@@ -222,7 +222,7 @@ public class Messages {
     }
 
     /**
-     * Sets the flag for documentation containing a diagnostic marker for invalid input.
+     * <p>Sets the flag for documentation containing a diagnostic marker for invalid input.
      */
     public void setContainsDiagnosticMarkers() {
         this.containsDiagnosticMarkers = true;

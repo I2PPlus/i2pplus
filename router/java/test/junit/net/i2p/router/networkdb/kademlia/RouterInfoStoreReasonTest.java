@@ -8,7 +8,7 @@ import static org.junit.Assert.fail;
 import org.junit.Test;
 
 /**
- * Which RouterInfo store rejections are the peer's fault and which are ours.
+ * <p>Which RouterInfo store rejections are the peer's fault and which are ours.
  *
  * <p>One catch block in the SSU2 establishment manager decides whether to charge
  * a peer a bad packet for a RouterInfo the netdb refused, and it can only decide
@@ -26,11 +26,11 @@ import org.junit.Test;
  */
 public class RouterInfoStoreReasonTest {
 
-    /** Holds no state; each case names one reason string. */
+    /** <p>Holds no state; each case names one reason string. */
     public RouterInfoStoreReasonTest() {}
 
     /**
-     * The four reasons {@code validate(Hash, RouterInfo)} raises about the entry
+     * <p>The four reasons {@code validate(Hash, RouterInfo)} raises about the entry
      * itself. This list is the complete set, and it is what keeps a peer that
      * sent us a bad signature from going unstruck.
      */
@@ -49,7 +49,7 @@ public class RouterInfoStoreReasonTest {
     }
 
     /**
-     * The reasons {@code validate(RouterInfo)} returns are all decisions this
+     * <p>The reasons {@code validate(RouterInfo)} returns are all decisions this
      * router makes about an entry that verified, whatever wording they carry -
      * including the ones prefixed with the peer's own capability letters, which
      * is why no text allowlist upstream ever covered them all.
@@ -74,7 +74,7 @@ public class RouterInfoStoreReasonTest {
     }
 
     /**
-     * A reason added to {@code validate()} reads as policy, which is the
+     * <p>A reason added to {@code validate()} reads as policy, which is the
      * direction that cannot get an innocent peer banned.
      */
     @Test
@@ -84,7 +84,7 @@ public class RouterInfoStoreReasonTest {
     }
 
     /**
-     * "BAD Family" carries the family result and the router hash after it, so it
+     * <p>"BAD Family" carries the family result and the router hash after it, so it
      * is matched by prefix - and only that exact prefix, not any reason that
      * merely mentions a family.
      */
@@ -95,7 +95,7 @@ public class RouterInfoStoreReasonTest {
     }
 
     /**
-     * The new type is still an IllegalArgumentException, so every caller that
+     * <p>The new type is still an IllegalArgumentException, so every caller that
      * catches that - the SSU2 and NTCP handshake paths, PeerTestManager, the
      * netdb's own callers - keeps working unchanged.
      */
@@ -109,7 +109,7 @@ public class RouterInfoStoreReasonTest {
     }
 
     /**
-     * The message keeps the "Invalid NetDbStore attempt - " wrapper. Three log
+     * <p>The message keeps the "Invalid NetDbStore attempt - " wrapper. Three log
      * renderers strip that prefix to print the bare cause, and the console
      * linkifier reads the {@code Router [id]} it leaves behind.
      */
@@ -129,7 +129,7 @@ public class RouterInfoStoreReasonTest {
         }
     }
 
-    /** A policy rejection can carry the failure that made the entry unacceptable. */
+    /** <p>A policy rejection can carry the failure that made the entry unacceptable. */
     @Test
     public void policyExceptionCarriesACause() {
         Exception inner = new IllegalStateException("signature type unavailable");

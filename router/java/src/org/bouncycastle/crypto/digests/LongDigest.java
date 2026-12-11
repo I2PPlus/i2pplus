@@ -7,37 +7,37 @@ import org.bouncycastle.util.Memoable;
 import org.bouncycastle.util.Pack;
 
 /**
- * Base class for SHA-384 and SHA-512.
+ * <p>Base class for SHA-384 and SHA-512.
  */
 public abstract class LongDigest
     implements ExtendedDigest, Memoable, EncodableDigest
 {
-    /** Length of the digest in bytes. */
+    /** <p>Length of the digest in bytes. */
     private static final int BYTE_LENGTH = 128;
 
-    /** Crypto operation purpose. */
+    /** <p>Crypto operation purpose. */
     protected final CryptoServicePurpose purpose;
 
-    /** Buffer for the current eight byte block. */
+    /** <p>Buffer for the current eight byte block. */
     private byte[] xBuf = new byte[8];
-    /** Position in the block buffer. */
+    /** <p>Position in the block buffer. */
     private int     xBufOff;
 
-    /** Byte counter for the length padding. */
+    /** <p>Byte counter for the length padding. */
     private long    byteCount1;
-    /** High byte counter for the length padding. */
+    /** <p>High byte counter for the length padding. */
     private long    byteCount2;
 
-    /** Hash working variables H1-H8. */
+    /** <p>Hash working variables H1-H8. */
     protected long    H1, H2, H3, H4, H5, H6, H7, H8;
 
-    /** Schedule words of the compression. */
+    /** <p>Schedule words of the compression. */
     private long[]  W = new long[80];
-    /** Position in the schedule. */
+    /** <p>Position in the schedule. */
     private int     wOff;
 
     /**
-     * Constructor for variable length word
+     * <p>Constructor for variable length word
      */
     protected LongDigest()
     {
@@ -45,7 +45,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Constructor for variable length word
+     * <p>Constructor for variable length word
      *
      * @param purpose the crypto service purpose
      */
@@ -59,7 +59,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Copy constructor.  We are using copy constructors in place
+     * <p>Copy constructor.  We are using copy constructors in place
      * of the Object.clone() interface as this interface is not
      * supported by J2ME.
      *
@@ -73,7 +73,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Takes over another digest's buffer and byte counts.
+     * <p>Takes over another digest's buffer and byte counts.
      *
      * @param t the digest to copy state from
      */
@@ -99,7 +99,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Writes this digest's buffer, counts and chaining values into a byte array.
+     * <p>Writes this digest's buffer, counts and chaining values into a byte array.
      *
      * @param state the encoded state to populate from
      */
@@ -126,7 +126,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Reads back a state previously written by {@link #populateState}.
+     * <p>Reads back a state previously written by {@link #populateState}.
      *
      * @param encodedState the encoded state to restore from
      */
@@ -154,7 +154,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Returns the size of the encoded state.
+     * <p>Returns the size of the encoded state.
      *
      * @return the encoded state size in bytes
      */
@@ -164,7 +164,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Updates the digest with one byte.
+     * <p>Updates the digest with one byte.
      *
      * @param in the input byte
      */
@@ -183,7 +183,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Updates the digest with the given bytes.
+     * <p>Updates the digest with the given bytes.
      *
      * @param in the input bytes
      */
@@ -228,7 +228,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Pads the message to a block boundary and compresses the final block.
+     * <p>Pads the message to a block boundary and compresses the final block.
      */
     public void finish()
     {
@@ -253,7 +253,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Clears the buffer, counts and chaining values to the initial state.
+     * <p>Clears the buffer, counts and chaining values to the initial state.
      */
     public void reset()
     {
@@ -274,7 +274,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Gets the digest length in bytes, 128 for a SHA-512 family digest.
+     * <p>Gets the digest length in bytes, 128 for a SHA-512 family digest.
      */
     public int getByteLength()
     {
@@ -282,7 +282,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Process a word of input data.
+     * <p>Process a word of input data.
      *
      * @param in the input bytes
      * @param inOff the offset into the input array
@@ -300,7 +300,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Adjust the byte counts so that byteCount2 represents the
+     * <p>Adjust the byte counts so that byteCount2 represents the
      * upper long (less 3 bits) word of the byte count.
      */
     private void adjustByteCounts()
@@ -313,7 +313,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Process the bit length data.
+     * <p>Process the bit length data.
      *
      * @param lowW low word of the bit length
      * @param hiW high word of the bit length
@@ -332,7 +332,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Expands and mixes the 80-word schedule, then updates the chaining values.
+     * <p>Expands and mixes the 80-word schedule, then updates the chaining values.
      */
     protected void processBlock()
     {
@@ -422,7 +422,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Choose function of the compression, for the long-word digests.
+     * <p>Choose function of the compression, for the long-word digests.
      *
      * @param x the first word
      * @param y the second word
@@ -438,7 +438,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Majority function of the compression.
+     * <p>Majority function of the compression.
      *
      * @param x the first word
      * @param y the second word
@@ -454,7 +454,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Sigma zero rotation function.
+     * <p>Sigma zero rotation function.
      *
      * @param x the word to rotate
      * @return the mixed rotations
@@ -466,7 +466,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Sigma one rotation function.
+     * <p>Sigma one rotation function.
      *
      * @param x the word to rotate
      * @return the mixed rotations
@@ -478,7 +478,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Sigma zero schedule function.
+     * <p>Sigma zero schedule function.
      *
      * @param x the schedule word
      * @return the mixed rotations
@@ -490,7 +490,7 @@ public abstract class LongDigest
     }
 
     /**
-     * Sigma one schedule function.
+     * <p>Sigma one schedule function.
      *
      * @param x the schedule word
      * @return the mixed rotations
@@ -501,7 +501,7 @@ public abstract class LongDigest
         return ((x << 45)|(x >>> 19)) ^ ((x << 3)|(x >>> 61)) ^ (x >>> 6);
     }
 
-    /** SHA-384 and SHA-512 constants (first 64 bits of fractional parts of cube roots of first 64 primes) */
+    /** <p>SHA-384 and SHA-512 constants (first 64 bits of fractional parts of cube roots of first 64 primes) */
     static final long[] K = {
 0x428a2f98d728ae22L, 0x7137449123ef65cdL, 0xb5c0fbcfec4d3b2fL, 0xe9b5dba58189dbbcL,
 0x3956c25bf348b538L, 0x59f111f1b605d019L, 0x923f82a4af194f9bL, 0xab1c5ed5da6d8118L,
@@ -526,7 +526,7 @@ public abstract class LongDigest
     };
 
     /**
-     * Returns the properties for the crypto service.
+     * <p>Returns the properties for the crypto service.
      *
      * @return the crypto service properties
      */

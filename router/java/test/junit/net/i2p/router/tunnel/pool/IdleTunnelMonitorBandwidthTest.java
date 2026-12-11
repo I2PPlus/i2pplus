@@ -18,7 +18,7 @@ import net.i2p.router.tunnel.TunnelDispatcher;
 import net.i2p.util.RandomSource;
 
 /**
- * Bandwidth accounting for an idle-tunnel drop. TunnelDispatcher.remove() is the
+ * <p>Bandwidth accounting for an idle-tunnel drop. TunnelDispatcher.remove() is the
  * single owner of the _allocatedBW decrement; IdleTunnelMonitor.dropTunnel() used
  * to call freeBandwidth() again on top of it, so every idle drop pushed the
  * transit total negative by one tunnel's allocation and it never came back.
@@ -38,7 +38,7 @@ public class IdleTunnelMonitorBandwidthTest {
     }
 
     /**
-     * A participant hop that joinParticipant() will accept.
+     * <p>A participant hop that joinParticipant() will accept.
      *
      * @param recvId receive tunnel id set on the hop; the send tunnel id is
      *               {@code recvId + 1}
@@ -62,7 +62,7 @@ public class IdleTunnelMonitorBandwidthTest {
     }
 
     /**
-     * The monitor reads its dispatcher from the context, so point it at the one
+     * <p>The monitor reads its dispatcher from the context, so point it at the one
      * this test controls.
      *
      * @param disp the dispatcher the returned monitor drops tunnels from
@@ -79,7 +79,7 @@ public class IdleTunnelMonitorBandwidthTest {
     }
 
     /**
-     * One drop must free exactly one tunnel's allocation - no more.
+     * <p>One drop must free exactly one tunnel's allocation - no more.
      *
      * @throws Exception if the monitor's {@code _dispatcher} field cannot be set
      */
@@ -100,7 +100,7 @@ public class IdleTunnelMonitorBandwidthTest {
     }
 
     /**
-     * Other tunnels' allocations must survive an unrelated drop.
+     * <p>Other tunnels' allocations must survive an unrelated drop.
      *
      * @throws Exception if the monitor's {@code _dispatcher} field cannot be set
      */
@@ -119,7 +119,7 @@ public class IdleTunnelMonitorBandwidthTest {
     }
 
     /**
-     * Repeated drops of distinct tunnels must land exactly on zero, never below.
+     * <p>Repeated drops of distinct tunnels must land exactly on zero, never below.
      *
      * @throws Exception if the monitor's {@code _dispatcher} field cannot be set
      */
@@ -145,7 +145,7 @@ public class IdleTunnelMonitorBandwidthTest {
     }
 
     /**
-     * Dropping the same tunnel twice must not decrement twice.
+     * <p>Dropping the same tunnel twice must not decrement twice.
      *
      * @throws Exception if the monitor's {@code _dispatcher} field cannot be set
      */
@@ -165,7 +165,7 @@ public class IdleTunnelMonitorBandwidthTest {
     }
 
     /**
-     * Removing a config that was never joined must not touch the total. TunnelPool
+     * <p>Removing a config that was never joined must not touch the total. TunnelPool
      * removes zero-hop bootstrap tunnels that never went through a join, so an
      * unconditional decrement there would drift the transit total negative.
      */

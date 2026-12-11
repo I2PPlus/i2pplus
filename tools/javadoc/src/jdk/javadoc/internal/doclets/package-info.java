@@ -24,7 +24,7 @@
  */
 
 /**
- * Doclets provide the user-selectable back ends for processing the
+ * <p>Doclets provide the user-selectable back ends for processing the
  * documentation comments in Java source code.
  *
  * <p>Doclets are implementations of the {@link jdk.javadoc.doclet Doclet API}.</p>

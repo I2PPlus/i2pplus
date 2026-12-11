@@ -7,11 +7,12 @@ import java.math.MathContext;
 import org.rrd4j.core.Util;
 
 /**
+ * <p>
  * Represents value axis (y-axis) in RRD graphs. Handles value-based grid lines, labels, and scaling
  * with automatic tick placement. Supports linear, logarithmic, and MRTG-style axis formatting.
  */
 class ValueAxis extends Axis {
-    /** Names of the axes that can be labelled. */
+    /** <p>Names of the axes that can be labelled. */
     private static final YLabel[] ylabels = {
         new YLabel(0.1, 1, 2, 5, 10),
         new YLabel(0.2, 1, 5, 10, 20),
@@ -34,17 +35,17 @@ class ValueAxis extends Axis {
         new YLabel(100000.0, 1, 2, 5, 10),
         new YLabel(0.0, 0, 0, 0, 0)
     };
-    /** Where the axis is drawn. */
+    /** <p>Where the axis is drawn. */
     private final ImageParameters im;
-    /** The worker drawing the graph. */
+    /** <p>The worker drawing the graph. */
     private final ImageWorker worker;
-    /** The graph being drawn. */
+    /** <p>The graph being drawn. */
     private final RrdGraphDef gdef;
-    /** Maps data values to pixels. */
+    /** <p>Maps data values to pixels. */
     private final Mapper mapper;
 
     /**
-     * Used for tests
+     * <p>Used for tests
      *
      * @param rrdGraph the graph whose image and definition set up this axis
      * @param worker the image worker painting the graph
@@ -57,7 +58,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Create a value axis for the given generator's graph.
+     * <p>Create a value axis for the given generator's graph.
      *
      * @param generator the generator whose definition and image parameters to use
      */
@@ -68,7 +69,7 @@ class ValueAxis extends Axis {
         this.mapper = generator.mapper;
     }
     /**
-     * True if axis labels were drawn.
+     * <p>True if axis labels were drawn.
      * @return true if labels were drawn, false for a NaN range
      */
     boolean draw() {
@@ -163,7 +164,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Draws all grid lines for the value axis. Minor grid lines use the grid color; major grid
+     * <p>Draws all grid lines for the value axis. Minor grid lines use the grid color; major grid
      * lines use the mgrid color. Separated from label drawing to produce consecutive SVG elements
      * with identical stroke/paint, enabling tighter SVG grouping.
      *
@@ -191,7 +192,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Draws all labels for the value axis at major grid positions.
+     * <p>Draws all labels for the value axis at major grid positions.
      *
      * @param sgrid index of the first grid position to consider, one below the minimum value
      * @param egrid index of the last grid position to consider, one above the maximum value
@@ -258,7 +259,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Finds an acceptable YLabel object for the current graph If the graph covers positive and
+     * <p>Finds an acceptable YLabel object for the current graph If the graph covers positive and
      * negative on the y-axis, then desiredMinimumLabelCount is checked as well, to ensure the
      * chosen YLabel definition will result in the required number of labels
      *
@@ -315,7 +316,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Find the smallest labelFactor acceptable (can fit labels) for the given YLab definition
+     * <p>Find the smallest labelFactor acceptable (can fit labels) for the given YLab definition
      * Returns the label factor if one is ok, otherwise returns -1 if none are acceptable
      *
      * @param thisYLabel the definition whose four label factors are tried in order
@@ -334,7 +335,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Reduce the label factor when it would leave the value axis with a single label.
+     * <p>Reduce the label factor when it would leave the value axis with a single label.
      *
      * <p>The factor is picked so that labels cannot overlap, which on a short graph pushes it
      * to the largest factor the definition offers. Labels sit on multiples of the grid step
@@ -380,7 +381,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Count the grid positions inside the window that would carry a label.
+     * <p>Count the grid positions inside the window that would carry a label.
      *
      * <p>Arithmetic rather than a walk: a fine grid step across a wide window is millions of
      * positions, and the count is only ever used as a threshold.
@@ -406,7 +407,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Finds the number of pixels per gridline that the given YLabel definition will result in
+     * <p>Finds the number of pixels per gridline that the given YLabel definition will result in
      *
      * @param thisYLabel the definition whose grid step is measured against the graph height
      * @return the whole pixels between two grid lines, rounded down, zero if the grid is finer
@@ -418,7 +419,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * The axis range in scaled units.
+     * <p>The axis range in scaled units.
      * @return maxval minus minval, divided by the magnitude factor
      */
     private double getScaledRange() {
@@ -427,7 +428,7 @@ class ValueAxis extends Axis {
     }
 
     /**
-     * Returns true if some or all labels have fractional part (other than zero).
+     * <p>Returns true if some or all labels have fractional part (other than zero).
      *
      * @param scaledstep the label step in scaled units, never fractional when it is 1 or more
      * @param labfact the number of grid steps between two printed labels
@@ -445,17 +446,18 @@ class ValueAxis extends Axis {
     }
 
     /**
+     * <p>
      * Configuration for Y-axis labels and grid spacing. Defines grid step values and label factors
      * for axis formatting.
      */
     static class YLabel {
-        /** The grid step */
+        /** <p>The grid step */
         final double grid;
-        /** The label factors */
+        /** <p>The label factors */
         final int[] labelFacts;
 
         /**
-         * Create a y-axis label placement.
+         * <p>Create a y-axis label placement.
          *
          * @param grid the value of the gridline this label sits on
          * @param lfac1 label factor for the first label row

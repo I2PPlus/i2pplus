@@ -14,25 +14,25 @@ import net.i2p.router.web.FormHandler;
 import net.i2p.util.ConvertToHash;
 
 /**
- * Handles adding and revoking keys from the router keyring.
+ * <p>Handles adding and revoking keys from the router keyring.
  * Accepts destinations in base64, base32 .b32.i2p, or .i2p hostname form.
  */
 public class ConfigKeyringHandler extends FormHandler {
     /**
-     * Constructor. The console builds this bean reflectively and fills it through
+     * <p>Constructor. The console builds this bean reflectively and fills it through
      * the property setters, so every field starts null or zero.
      */
     public ConfigKeyringHandler() {}
 
-    /** Base64 of the peer being keyed. */
+    /** <p>Base64 of the peer being keyed. */
     private String _peer;
-    /** The session key being added. */
+    /** <p>The session key being added. */
     private String _key;
-    /** The tag secret being added. */
+    /** <p>The tag secret being added. */
     private String _secret;
-    /** Tags the form asks to revoke. */
+    /** <p>Tags the form asks to revoke. */
     private String[] _revokes;
-    /** What the form asked to do. */
+    /** <p>What the form asked to do. */
     private int _mode;
 
     @Override
@@ -212,7 +212,7 @@ public class ConfigKeyringHandler extends FormHandler {
     }
 
     /**
-     * Set the peer destination from form.
+     * <p>Set the peer destination from form.
      *
      * @param peer the destination the keyring change applies to; trimmed of
      *             surrounding whitespace
@@ -223,7 +223,7 @@ public class ConfigKeyringHandler extends FormHandler {
     }
 
     /**
-     * Set the encryption key from form.
+     * <p>Set the encryption key from form.
      *
      * @param key the encryption key
      */
@@ -233,7 +233,7 @@ public class ConfigKeyringHandler extends FormHandler {
     }
 
     /**
-     * Set the blinded lookup password from form.
+     * <p>Set the blinded lookup password from form.
      *
      * @param pw the blinded lookup password
      * @since 0.9.41
@@ -247,7 +247,7 @@ public class ConfigKeyringHandler extends FormHandler {
     }
 
     /**
-     * Set the encryption type mode from form.
+     * <p>Set the encryption type mode from form.
      *
      * @param m the encryption mode string
      * @since 0.9.41
@@ -259,7 +259,7 @@ public class ConfigKeyringHandler extends FormHandler {
     }
 
     /**
-     * Set the list of destinations to revoke from keyring.
+     * <p>Set the list of destinations to revoke from keyring.
      *
      * @param revokes the list of destinations to revoke
      * @since 0.9.41

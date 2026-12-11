@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * How the proxy reads a request header's value when the client did not write
+ * <p>How the proxy reads a request header's value when the client did not write
  * the canonical single space after the colon.
  * <p>
  * RFC 9112 5.3 allows any number of spaces and tabs between the colon and the
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class RequestHeaderSpacingTest {
 
     /**
-     * The parsing cases. Each one calls a static helper directly, so the
+     * <p>The parsing cases. Each one calls a static helper directly, so the
      * instance holds no state and needs no tunnel or router.
      *
      * @since 0.9.72+
@@ -29,7 +29,7 @@ public class RequestHeaderSpacingTest {
     public RequestHeaderSpacingTest() {}
 
     /**
-     * The canonical form is unchanged: one space, and the value keeps the case
+     * <p>The canonical form is unchanged: one space, and the value keeps the case
      * the client wrote it in, because the referer and the credentials are
      * forwarded as sent.
      */
@@ -42,7 +42,7 @@ public class RequestHeaderSpacingTest {
     }
 
     /**
-     * A compact header still yields its whole value. At the old fixed offset of
+     * <p>A compact header still yields its whole value. At the old fixed offset of
      * 12, a compact User-Agent lost its first character, and the header the
      * address-book decision keys on was read as garbage.
      */
@@ -54,7 +54,7 @@ public class RequestHeaderSpacingTest {
     }
 
     /**
-     * Extra spacing, including the tab RFC 9112 allows, is trimmed away, and so
+     * <p>Extra spacing, including the tab RFC 9112 allows, is trimmed away, and so
      * is trailing whitespace the client left behind.
      */
     @Test
@@ -65,7 +65,7 @@ public class RequestHeaderSpacingTest {
     }
 
     /**
-     * A header with no value is an empty string, not an exception - a client
+     * <p>A header with no value is an empty string, not an exception - a client
      * may send "Via:" on its own.
      */
     @Test
@@ -75,7 +75,7 @@ public class RequestHeaderSpacingTest {
     }
 
     /**
-     * The NTLM block keys on the value, so a compact or over-spaced NTLM header
+     * <p>The NTLM block keys on the value, so a compact or over-spaced NTLM header
      * is still blocked, a Basic header whose base64 happens to contain "ntlm"
      * is not, and Proxy-Authorization is left to its own branch.
      */

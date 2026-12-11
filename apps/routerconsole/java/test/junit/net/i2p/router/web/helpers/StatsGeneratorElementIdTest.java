@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for {@link StatsGenerator#elementId(String)}.
+ * <p>Tests for {@link StatsGenerator#elementId(String)}.
  *
  * <p>The stats pages write a stat or group name into an id and a for attribute,
  * and did so after only turning spaces into underscores and dropping the
@@ -22,7 +22,7 @@ import org.junit.Test;
  */
 public class StatsGeneratorElementIdTest {
 
-    /** An ordinary dotted stat name keeps its id, dots included. */
+    /** <p>An ordinary dotted stat name keeps its id, dots included. */
     @Test
     public void testPlainNameIsUnchanged() {
         assertEquals("router.fastPeers", StatsGenerator.elementId("router.fastPeers"));
@@ -30,7 +30,7 @@ public class StatsGeneratorElementIdTest {
         assertEquals("Router", StatsGenerator.elementId("Router"));
     }
 
-    /** A pool's rate keeps its dots and loses its brackets, as the page has always done. */
+    /** <p>A pool's rate keeps its dots and loses its brackets, as the page has always done. */
     @Test
     public void testPoolNameIsMangledTheSameWay() {
         assertEquals("skank.i2p_InBps", StatsGenerator.elementId("[skank.i2p] InBps"));
@@ -38,7 +38,7 @@ public class StatsGeneratorElementIdTest {
         assertEquals("Exploratory_InBps", StatsGenerator.elementId("[Exploratory] InBps"));
     }
 
-    /** A quote in a name cannot close the attribute it is written into. */
+    /** <p>A quote in a name cannot close the attribute it is written into. */
     @Test
     public void testQuoteCannotCloseTheAttribute() {
         String id = StatsGenerator.elementId("[tun\"el] InBps");
@@ -46,7 +46,7 @@ public class StatsGeneratorElementIdTest {
         assertFalse(id, id.contains("\""));
     }
 
-    /** Markup characters are encoded rather than written as markup. */
+    /** <p>Markup characters are encoded rather than written as markup. */
     @Test
     public void testMarkupIsEncoded() {
         assertEquals("&lt;tag&gt;_InBps", StatsGenerator.elementId("<tag> InBps"));
@@ -55,7 +55,7 @@ public class StatsGeneratorElementIdTest {
     }
 
     /**
-     * Both halves of a label/for pair come out of one call, so a name that needs
+     * <p>Both halves of a label/for pair come out of one call, so a name that needs
      * escaping still pairs its label with the control it labels - the page's
      * script looks the label up by the control's id.
      */
@@ -70,7 +70,7 @@ public class StatsGeneratorElementIdTest {
         assertTrue(inputId, inputId.endsWith(labelId));
     }
 
-    /** An empty name is an empty id, not an exception partway through the page. */
+    /** <p>An empty name is an empty id, not an exception partway through the page. */
     @Test
     public void testEmptyNameIsEmptyId() {
         assertEquals("", StatsGenerator.elementId(""));

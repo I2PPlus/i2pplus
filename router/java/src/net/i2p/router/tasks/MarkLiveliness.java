@@ -18,7 +18,7 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Router instance liveliness marker for multi-instance detection.
+ * <p>Router instance liveliness marker for multi-instance detection.
  * <p>
  * This class periodically writes a timestamp to a "ping file" to
  * indicate that this router instance is alive and running. Other
@@ -48,17 +48,17 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.8.12 moved from Router.java
  */
 public class MarkLiveliness extends SimpleTimer2.TimedEvent {
-    /** The router whose liveliness is marked. */
+    /** <p>The router whose liveliness is marked. */
     private final Router _router;
-    /** File rewritten to mark the router alive. */
+    /** <p>File rewritten to mark the router alive. */
     private final File _pingFile;
-    /** How often the ping file is written, in ms. */
+    /** <p>How often the ping file is written, in ms. */
     private final long _period;
-    /** True once a write failure has been logged. */
+    /** <p>True once a write failure has been logged. */
     private volatile boolean _errorLogged;
 
     /**
-     * Create a new liveliness marker.
+     * <p>Create a new liveliness marker.
      *
      * @param router the router, whose context supplies the simple timer
      * @param pingFile the file to write timestamps to
@@ -74,7 +74,7 @@ public class MarkLiveliness extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Update the ping file with current timestamp if router is alive.
+     * <p>Update the ping file with current timestamp if router is alive.
      * <p>
      * If the router is alive, writes the current timestamp to the ping file.
      * If the router is not alive, deletes the ping file to indicate that
@@ -92,7 +92,7 @@ public class MarkLiveliness extends SimpleTimer2.TimedEvent {
         schedule(_period);
     }
 
-    /** Writes the ping file. */
+    /** <p>Writes the ping file. */
     private void ping() {
         try (FileOutputStream fos = new SecureFileOutputStream(_pingFile)) {
             fos.write(DataHelper.getASCII(Long.toString(System.currentTimeMillis())));

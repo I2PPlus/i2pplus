@@ -10,7 +10,7 @@ import net.i2p.crypto.SHA1Hash;
 import net.i2p.data.DataHelper;
 
 /**
- * Comparator for finding nodes closest to a target key in the DHT keyspace.
+ * <p>Comparator for finding nodes closest to a target key in the DHT keyspace.
  *
  * <p>This comparator implements the Kademlia distance metric to determine which of two nodes is
  * closer to a target key (either an info hash or node ID). The distance is calculated using XOR
@@ -28,13 +28,13 @@ import net.i2p.data.DataHelper;
  * @since 0.9.2
  */
 class NodeInfoComparator implements Comparator<NodeInfo>, Serializable {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
-    /** The target key (info hash or node ID) to measure distances against. */
+    /** <p>The target key (info hash or node ID) to measure distances against. */
     private final byte[] _base;
 
     /**
-     * Creates a new comparator for measuring distance to the specified target key.
+     * <p>Creates a new comparator for measuring distance to the specified target key.
      *
      * @param h the target key (info hash or node ID) to compare distances against
      */
@@ -43,7 +43,7 @@ class NodeInfoComparator implements Comparator<NodeInfo>, Serializable {
     }
 
     /**
-     * Compares two nodes based on their XOR distance to the target key.
+     * <p>Compares two nodes based on their XOR distance to the target key.
      *
      * <p>The comparison calculates the XOR distance between each node's ID and the target key, then
      * compares these distances lexicographically. The node with the smaller XOR distance is

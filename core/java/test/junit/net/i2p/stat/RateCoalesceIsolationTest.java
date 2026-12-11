@@ -10,7 +10,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the per-rate coalesce isolation in {@link RateStat#coalesceStats}.
+ * <p>Tests for the per-rate coalesce isolation in {@link RateStat#coalesceStats}.
  *
  * <p>The defect this guards against is the reason the isolation exists.
  * {@link StatManager#coalesceStats} walks the whole stat table in one pass on the
@@ -23,7 +23,7 @@ import static org.junit.Assert.*;
  */
 public class RateCoalesceIsolationTest {
 
-    /** A rate that always throws from coalesce, standing in for a faulty stat. */
+    /** <p>A rate that always throws from coalesce, standing in for a faulty stat. */
     private static final class ThrowingRate extends Rate {
         private final Throwable _failure;
         final AtomicInteger calls = new AtomicInteger();
@@ -40,7 +40,7 @@ public class RateCoalesceIsolationTest {
         }
 
         /**
-         * Throws a checked or unchecked throwable without declaring it, so this
+         * <p>Throws a checked or unchecked throwable without declaring it, so this
          * stand-in can model an {@link Error} as well as a {@link RuntimeException}
          * without widening {@link Rate#coalesce}'s signature.
          */
@@ -50,7 +50,7 @@ public class RateCoalesceIsolationTest {
         }
     }
 
-    /** A rate that records that it was coalesced. */
+    /** <p>A rate that records that it was coalesced. */
     private static final class CountingRate extends Rate {
         final AtomicInteger coalesces = new AtomicInteger();
 
@@ -148,7 +148,7 @@ public class RateCoalesceIsolationTest {
     }
 
     /**
-     * The first failure is the one reported. A later, different failure must not
+     * <p>The first failure is the one reported. A later, different failure must not
      * overwrite it, or the log would name a period that already recovered.
      */
     @Test
@@ -187,7 +187,7 @@ public class RateCoalesceIsolationTest {
     }
 
     /**
-     * A stat whose only rate throws still returns normally, so the caller's loop
+     * <p>A stat whose only rate throws still returns normally, so the caller's loop
      * over the rest of the table is never abandoned.
      */
     @Test

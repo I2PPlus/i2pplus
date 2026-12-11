@@ -18,7 +18,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Escalating a repeat temp ban, and the window a repeat is judged inside.
+ * <p>Escalating a repeat temp ban, and the window a repeat is judged inside.
  *
  * <p>A flat hold does not hold out a peer that floods us for hours. Measured
  * live on 2026-12-07 over 18 hours, two destinations took 145 of the 334
@@ -34,18 +34,18 @@ import org.junit.Test;
 public class TempBanEscalationTest {
 
     /**
-     * Holds the ban-escalation decisions under test; JUnit instantiates one per
+     * <p>Holds the ban-escalation decisions under test; JUnit instantiates one per
      * test method and no connection manager is built.
      */
     public TempBanEscalationTest() {}
 
-    /** The shipped first-offense hold, 5 minutes. */
+    /** <p>The shipped first-offense hold, 5 minutes. */
     private static final long BASE = 5 * 60 * 1000L;
-    /** The shipped escalation ceiling, 30 minutes. */
+    /** <p>The shipped escalation ceiling, 30 minutes. */
     private static final long CEILING = 30 * 60 * 1000L;
 
     /**
-     * The first ban of a window is the short one, unchanged from the shipped
+     * <p>The first ban of a window is the short one, unchanged from the shipped
      * behaviour: a legitimate client's own retry (a 30s connect timeout) still
      * lands after it.
      */
@@ -56,7 +56,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * Each further ban inside the window doubles, so a peer that floods again
+     * <p>Each further ban inside the window doubles, so a peer that floods again
      * the moment its hold expires is out for longer than the flood's own period.
      */
     @Test
@@ -66,7 +66,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * Doubling stops at the ceiling and never passes it, however many repeats
+     * <p>Doubling stops at the ceiling and never passes it, however many repeats
      * pile up - the ceiling is what keeps a persistent flooder out for minutes,
      * not for days.
      */
@@ -78,7 +78,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * A ceiling at or below the base turns escalation off, and a non-positive
+     * <p>A ceiling at or below the base turns escalation off, and a non-positive
      * base means autoban is off - no hold at all, whatever the repeat count.
      */
     @Test
@@ -90,7 +90,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * The measured flooders: at the shipped 5-minute base and 30-minute ceiling,
+     * <p>The measured flooders: at the shipped 5-minute base and 30-minute ceiling,
      * a peer banned every 15 minutes is at the ceiling by its fourth ban and
      * stays there, where before it took 73 separate 5-minute holds.
      */
@@ -111,7 +111,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * A connection-count limit is reached on volume alone, so a busy proxy hits
+     * <p>A connection-count limit is reached on volume alone, so a busy proxy hits
      * it over and over without doing anything abusive. Those triggers pass a
      * repeat count of 0, which keeps the base hold however many bans the peer
      * already has behind it.
@@ -128,7 +128,7 @@ public class TempBanEscalationTest {
     /* ---- banRepeatCount: which ban of the window this is ---- */
 
     /**
-     * A destination with no history, or whose last ban is outside the window, is
+     * <p>A destination with no history, or whose last ban is outside the window, is
      * on its first ban - a burst a day ago is a one-off, not a pattern.
      */
     @Test
@@ -142,7 +142,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * A ban inside the window advances the count, and the window boundary is
+     * <p>A ban inside the window advances the count, and the window boundary is
      * exclusive: a ban one ms short of the window still counts.
      */
     @Test
@@ -156,7 +156,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * The count is clamped: doubling from the shipped base reaches the shipped
+     * <p>The count is clamped: doubling from the shipped base reaches the shipped
      * ceiling on the fourth trip, so counting higher buys nothing and cannot let
      * the counter run away on a peer flooded for weeks.
      */
@@ -172,7 +172,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * The window is hours, not minutes: the two flooders measured on 2026-12-07
+     * <p>The window is hours, not minutes: the two flooders measured on 2026-12-07
      * were banned every 15 minutes for most of a day, so a window shorter than
      * that would reset the escalation between their bans.
      */
@@ -185,7 +185,7 @@ public class TempBanEscalationTest {
     /* ---- nextBanHistory: the entry stored for the ban being placed ---- */
 
     /**
-     * The entry stored for a ban carries the ordinal and the time it was placed,
+     * <p>The entry stored for a ban carries the ordinal and the time it was placed,
      * so the next ban in the window advances a count instead of re-reading a
      * stale one, and a ban after the window has passed starts over.
      */
@@ -205,7 +205,7 @@ public class TempBanEscalationTest {
     }
 
     /**
-     * Bans recorded through {@link ConnectionManager#recordBan} hand out each
+     * <p>Bans recorded through {@link ConnectionManager#recordBan} hand out each
      * ordinal exactly once. The two gates that escalate - the SYN-burst check on
      * an accept worker and the refusal gate on a packet handler - run on
      * different threads and can ban the same destination in the same instant. A

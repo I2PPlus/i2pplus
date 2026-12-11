@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the adaptive throughput-floor decision used to detect a connection that
+ * <p>Tests the adaptive throughput-floor decision used to detect a connection that
  * is still delivering bytes but far below its own established rate.
  *
  * <p>{@link Connection#stallVerdict(long, long, double, double, int, double, double, long)}
@@ -21,7 +21,7 @@ import org.junit.Test;
  */
 public class ConnectionThroughputFloorTest {
 
-    /** Not enough history to judge: a slow start must never be a stall. */
+    /** <p>Not enough history to judge: a slow start must never be a stall. */
     @Test
     public void testUnarmedBelowMinSamples() {
         // No baseline at all, but bytes are flowing and progress is recent:
@@ -31,7 +31,7 @@ public class ConnectionThroughputFloorTest {
     }
 
     /**
-     * A cold-pool connection starts slow. If the floor armed off its own first
+     * <p>A cold-pool connection starts slow. If the floor armed off its own first
      * observations it would judge the slow start against itself and never
      * fire, which is the inert-detector failure this guards against.
      */
@@ -45,7 +45,7 @@ public class ConnectionThroughputFloorTest {
         }
     }
 
-    /** No bytes at all for longer than the grace is a hard stall. */
+    /** <p>No bytes at all for longer than the grace is a hard stall. */
     @Test
     public void testHardStallWhenNoBytes() {
         assertEquals(Connection.StallState.STALLED,
@@ -53,7 +53,7 @@ public class ConnectionThroughputFloorTest {
     }
 
     /**
-     * A hard stall is reported even with no baseline at all: no bytes is
+     * <p>A hard stall is reported even with no baseline at all: no bytes is
      * unambiguous on its own, whereas a throttle verdict needs a reference.
      */
     @Test
@@ -63,7 +63,7 @@ public class ConnectionThroughputFloorTest {
     }
 
     /**
-     * A window that saw no bytes but is inside the stall grace is neither a
+     * <p>A window that saw no bytes but is inside the stall grace is neither a
      * stall nor a throttle. Latency-bound streams produce quiet windows
      * routinely, so scoring them as throttled would fault a healthy path.
      */
@@ -73,7 +73,7 @@ public class ConnectionThroughputFloorTest {
                      Connection.stallVerdict(30000, 25000, 0.0, 0.35, 99, 5000, 8192, 30000));
     }
 
-    /** The grace boundary is inclusive at the threshold. */
+    /** <p>The grace boundary is inclusive at the threshold. */
     @Test
     public void testStallGraceBoundary() {
         assertEquals(Connection.StallState.NONE,
@@ -83,7 +83,7 @@ public class ConnectionThroughputFloorTest {
     }
 
     /**
-     * The case that motivated this: bytes keep arriving, but far below the
+     * <p>The case that motivated this: bytes keep arriving, but far below the
      * established baseline. A no-progress detector would never see this.
      */
     @Test
@@ -96,7 +96,7 @@ public class ConnectionThroughputFloorTest {
                      Connection.stallVerdict(30000, 25000, 1000.0, 0.35, 99, 5000, 8192, 30000));
     }
 
-    /** At or above the floor, however modest, is healthy. */
+    /** <p>At or above the floor, however modest, is healthy. */
     @Test
     public void testAtOrAboveFloorIsHealthy() {
         assertEquals(Connection.StallState.NONE,
@@ -106,7 +106,7 @@ public class ConnectionThroughputFloorTest {
     }
 
     /**
-     * The absolute floor caps the proportional floor, so it only ever relaxes
+     * <p>The absolute floor caps the proportional floor, so it only ever relaxes
      * the bar for a high baseline. A small baseline keeps its (tiny)
      * proportional floor.
      */
@@ -121,7 +121,7 @@ public class ConnectionThroughputFloorTest {
                      Connection.stallVerdict(30000, 25000, 3.0, 0.35, 99, 10, 8, 30000));
     }
 
-    /** A zero or negative baseline cannot produce a proportional floor. */
+    /** <p>A zero or negative baseline cannot produce a proportional floor. */
     @Test
     public void testNoBaselineNeverThrottles() {
         assertEquals(Connection.StallState.NONE,
@@ -131,7 +131,7 @@ public class ConnectionThroughputFloorTest {
     }
 
     /**
-     * A high baseline with a strict ratio would demand more than the absolute
+     * <p>A high baseline with a strict ratio would demand more than the absolute
      * floor allows, so the cap applies and the bar is the absolute one.
      */
     @Test
@@ -144,7 +144,7 @@ public class ConnectionThroughputFloorTest {
     }
 
     /**
-     * The baseline must not collapse after a quiet window: if it did, the
+     * <p>The baseline must not collapse after a quiet window: if it did, the
      * next slow-but-healthy sample would trivially clear the floor and the
      * detector would be disarmed by the very event it is meant to catch. The
      * guard is in the caller, which skips the update for a zero sample. This
@@ -158,7 +158,7 @@ public class ConnectionThroughputFloorTest {
         assertEquals(3500.0, Connection.updatedBaseline(5000, 0.0, 30), 0.001);
     }
 
-    /** EWMA moves toward a new sample but not all the way in one step. */
+    /** <p>EWMA moves toward a new sample but not all the way in one step. */
     @Test
     public void testBaselineMovesTowardNewSample() {
         double first = Connection.updatedBaseline(0, 5000, 30);
@@ -169,7 +169,7 @@ public class ConnectionThroughputFloorTest {
         assertEquals(5000 + (1000 - 5000) * 0.30, second, 0.001);
     }
 
-    /** A rising sample is tracked too, so capacity recovery is not ignored. */
+    /** <p>A rising sample is tracked too, so capacity recovery is not ignored. */
     @Test
     public void testBaselineRisesOnFasterSample() {
         double second = Connection.updatedBaseline(5000, 9000, 30);
@@ -177,7 +177,7 @@ public class ConnectionThroughputFloorTest {
         assertTrue(second < 9000);
     }
 
-    /** Degenerate weights behave predictably rather than dividing by zero. */
+    /** <p>Degenerate weights behave predictably rather than dividing by zero. */
     @Test
     public void testDegenerateEwmaWeights() {
         // No baseline yet: the first sample seeds it whatever the weight.
@@ -188,7 +188,7 @@ public class ConnectionThroughputFloorTest {
         assertEquals(1234.0, Connection.updatedBaseline(5000, 1234, 100), 0.001);
     }
 
-    /** A window too short to measure reports 0 rather than a wild rate. */
+    /** <p>A window too short to measure reports 0 rather than a wild rate. */
     @Test
     public void testSampleRateGuards() {
         assertEquals(0.0, Connection.sampleRateBps(0, 10000), 0.0);

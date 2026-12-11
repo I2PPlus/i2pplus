@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * How a session tag is named in a log line. Its toString() base64s all 32
+ * <p>How a session tag is named in a log line. Its toString() base64s all 32
  * bytes, so every line that mentioned a tag carried the whole tag - 44
  * characters in the middle of a message a reader is trying to scan - and the
  * shorter bracketed form the routers used before was a fake link: the console
@@ -19,14 +19,14 @@ import org.junit.Test;
 public class SessionTagFingerprintTest {
 
     /**
-     * Runs the cases. The tag under test is built from fixed bytes, so the
+     * <p>Runs the cases. The tag under test is built from fixed bytes, so the
      * expected fingerprint is fixed.
      */
     public SessionTagFingerprintTest() {
     }
 
     /**
-     * Builds a tag whose bytes are a pattern, so its Base 64 is predictable.
+     * <p>Builds a tag whose bytes are a pattern, so its Base 64 is predictable.
      *
      * @return a tag over {@link SessionTag#BYTE_LENGTH} bytes, non-null
      */
@@ -37,7 +37,7 @@ public class SessionTagFingerprintTest {
     }
 
     /**
-     * The fingerprint is eight characters of the tag's Base 64 - enough to match
+     * <p>The fingerprint is eight characters of the tag's Base 64 - enough to match
      * one tag across lines - and never the whole 44-character tag.
      */
     @Test
@@ -52,7 +52,7 @@ public class SessionTagFingerprintTest {
     }
 
     /**
-     * No brackets: the console log viewer parses a bracketed eight characters as
+     * <p>No brackets: the console log viewer parses a bracketed eight characters as
      * a lease set and links it, so a bracketed tag fingerprint is a link to a
      * destination that does not exist.
      */
@@ -64,7 +64,7 @@ public class SessionTagFingerprintTest {
     }
 
     /**
-     * Two tags that differ in the last byte still get different fingerprints -
+     * <p>Two tags that differ in the last byte still get different fingerprints -
      * the Base 64 of the leading bytes is what varies, so the prefix separates
      * tags built by different peers.
      */
@@ -80,7 +80,7 @@ public class SessionTagFingerprintTest {
     }
 
     /**
-     * The same tag always names itself the same way, so a reader can grep for
+     * <p>The same tag always names itself the same way, so a reader can grep for
      * one tag across a session's lines.
      */
     @Test

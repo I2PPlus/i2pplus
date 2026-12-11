@@ -10,75 +10,75 @@ import net.i2p.router.util.CDPQEntry;
 import net.i2p.util.Log;
 
 /**
- * Maintain the outbound fragmentation for resending, for a single message.
+ * <p>Maintain the outbound fragmentation for resending, for a single message.
  * <p>
  * All methods are thread-safe.
  */
 class OutboundMessageState implements CDPQEntry {
     /**
-     * Counts fragments the send window had no room for, so the path stays
+     * <p>Counts fragments the send window had no room for, so the path stays
      * measurable now that the per-fragment line is debug detail. Registered by
      * {@link OutboundMessageFragments} beside the other outbound send stats.
      */
     static final String STAT_FRAGMENT_SKIPPED = "udp.sendWindowFragmentSkipped";
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the outbound message state. */
+    /** <p>Logger for the outbound message state. */
     private final Log _log;
-    /** May be null if we are part of the establishment. */
+    /** <p>May be null if we are part of the establishment. */
     private final OutNetMessage _message;
-    /** The message being tracked. */
+    /** <p>The message being tracked. */
     private final I2NPMessage _i2npMessage;
-    /** Will be null, unless we are part of the establishment. */
+    /** <p>Will be null, unless we are part of the establishment. */
     private final PeerState _peer;
-    /** When the message expires. */
+    /** <p>When the message expires. */
     private final long _expiration;
-    /** The message bytes prepared for sending. */
+    /** <p>The message bytes prepared for sending. */
     private final byte[] _messageBuf;
-    /** Fixed fragment size across the message. */
+    /** <p>Fixed fragment size across the message. */
     private final int _fragmentSize;
-    /** Bitmask, 0 if acked, all 0 = complete. */
+    /** <p>Bitmask, 0 if acked, all 0 = complete. */
     private long _fragmentAcks;
-    /** Fragments the message was split into. */
+    /** <p>Fragments the message was split into. */
     private final int _numFragments;
-    /** Sends for each fragment, or null if only one fragment. */
+    /** <p>Sends for each fragment, or null if only one fragment. */
     private final byte[] _fragmentSends;
-    /** When the message sending started. */
+    /** <p>When the message sending started. */
     private final long _startedOn;
-    /** Time of first fragment send (for network RTT measurement, excludes queue time). */
+    /** <p>Time of first fragment send (for network RTT measurement, excludes queue time). */
     private volatile long _firstSendTime;
-    /** Times the message has been pushed. */
+    /** <p>Times the message has been pushed. */
     private int _pushCount;
-    /** Most sends of the message allowed. */
+    /** <p>Most sends of the message allowed. */
     private int _maxSends;
     /**
-     * When the message was last enqueued, tracked here since the
+     * <p>When the message was last enqueued, tracked here since the
      * message itself is null for injections.
      */
     private volatile long _enqueueTime;
-    /** Sequence number of the message. */
+    /** <p>Sequence number of the message. */
     private volatile long _seqNum;
-    /** How many bytes {@link #push(List)} is allowed to send. */
+    /** <p>How many bytes {@link #push(List)} is allowed to send. */
     private int _allowedSendBytes;
-    /** Nacks received for the fragments. */
+    /** <p>Nacks received for the fragments. */
     private final AtomicInteger _nacks = new AtomicInteger();
     /**
-     * Largest message body SSU will carry, in bytes; larger ones are rejected.
+     * <p>Largest message body SSU will carry, in bytes; larger ones are rejected.
      */
     public static final int MAX_MSG_SIZE = 32 * 1024;
-    /** Configurable message expiration. Default 60s, adjusted by Tuner under load. */
+    /** <p>Configurable message expiration. Default 60s, adjusted by Tuner under load. */
     private static volatile long _messageExpiration = 60*1000L;
 
     /**
-     * How long an outbound SSU message stays in flight before it is dropped.
+     * <p>How long an outbound SSU message stays in flight before it is dropped.
      * @return the duration in ms, 5000-300000, 60000 unless the Tuner changed it
      * @since 0.9.70+
      */
     public static long getMessageExpiration() { return _messageExpiration; }
 
     /**
-     * The outbound message expiration, called by Tuner.
+     * <p>The outbound message expiration, called by Tuner.
      * @param ms expiration in ms, clamped to [5000, 300000]
      * @since 0.9.70+
      */
@@ -87,7 +87,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * "injected" message from the establisher.
+     * <p>"injected" message from the establisher.
      * <p>
      * Called from {@link UDPTransport}.
      * @param context the router context supplying the clock and bandwidth manager
@@ -100,7 +100,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Normal constructor.
+     * <p>Normal constructor.
      * <p>
      * Called from {@link OutboundMessageFragments}.
      * @param context the router context supplying the clock and bandwidth manager
@@ -113,7 +113,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Fragments the given message for transmission.
+     * <p>Fragments the given message for transmission.
      *
      * @param context the application context
      * @param m null if msg is "injected"
@@ -158,14 +158,14 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The SSU 2 version of the peer.
+     * <p>The SSU 2 version of the peer.
      * @return the peer's SSU version, 1 for SSU1
      * @since 0.9.54
      */
     public int getVersion() { return _peer.getVersion(); }
 
     /**
-     * Bit mask for the given fragment index.
+     * <p>Bit mask for the given fragment index.
      *
      * @param fragment 0-63
      * @return a long with bit {@code fragment} set
@@ -175,33 +175,33 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The message.
+     * <p>The message.
      * @return the OutNetMessage this state tracks
      */
     public OutNetMessage getMessage() { return _message; }
 
     /**
-     * The message ID.
+     * <p>The message ID.
      * @return the unique ID of the I2NP message being tracked
      */
     public long getMessageId() { return _i2npMessage.getUniqueId(); }
 
     /**
-     * Increment and return the NACK count.
+     * <p>Increment and return the NACK count.
      * @return new value
      * @since 0.9.49
      */
     public int incrementNACKs() { return _nacks.incrementAndGet(); }
 
     /**
-     * The NACK count.
+     * <p>The NACK count.
      * @return the nacks received since the last ACK
      * @since 0.9.49
      */
     public int getNACKs() { return _nacks.get(); }
 
     /**
-     * Reset the NACK counter to zero, so the retransmission accounting for this
+     * <p>Reset the NACK counter to zero, so the retransmission accounting for this
      * message starts over from the next ACK.
      *
      * @since 0.9.49
@@ -209,13 +209,13 @@ class OutboundMessageState implements CDPQEntry {
     public void clearNACKs() { _nacks.set(0); }
 
     /**
-     * The peer.
+     * <p>The peer.
      * @return the PeerState the message was sent to
      */
     public PeerState getPeer() { return _peer; }
 
     /**
-     * Whether the message has expired.
+     * <p>Whether the message has expired.
      * @return true if the expiration is before the current time
      */
     public boolean isExpired() {
@@ -223,7 +223,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Whether the message has expired at the given time.
+     * <p>Whether the message has expired at the given time.
      * @param now the current time in milliseconds since the epoch to test against
      * @return true if the expiration is before the given time
      * @since 0.9.38
@@ -233,7 +233,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Whether all fragments have been acked.
+     * <p>Whether all fragments have been acked.
      * @return true when the ack bitmask has no bits left set
      */
     public synchronized boolean isComplete() {
@@ -241,7 +241,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The total size of the fragments that have not yet been acked, counting the
+     * <p>The total size of the fragments that have not yet been acked, counting the
      * packet overhead of each fragment needing to be sent.
      * @return the unacked size
      */
@@ -266,7 +266,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * How many fragments of the message still need an ack.
+     * <p>How many fragments of the message still need an ack.
      * @return 0 when the message is complete, otherwise 1 to the fragment count
      * @since 0.9.49
      */
@@ -284,7 +284,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Is any fragment unsent?
+     * <p>Is any fragment unsent?
      *
      * @return whether unsent fragments is present
      * @since 0.9.49
@@ -302,7 +302,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The min send count of unacked fragments.
+     * <p>The min send count of unacked fragments.
      * Only call if not complete and _numFragments greater than 1.
      * Caller must synch.
      *
@@ -322,6 +322,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
+     * <p>
      * The minimum number of bytes we can send, which is the smallest unacked fragment we will send next.
      * Includes packet overhead.
      *
@@ -350,7 +351,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * How many bytes we can send under the max given.
+     * <p>How many bytes we can send under the max given.
      * Side effect: if applicable, amount to send will be saved for the push() call.
      * Note: With multiple fragments, this will allocate only the fragments with the lowest push count.
      * Example: If push counts are 1 1 1 0 0, this will only return the size of the last two fragments,
@@ -393,7 +394,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The line for a fragment the send window had no room for this pass.
+     * <p>The line for a fragment the send window had no room for this pass.
      * <p>The line ran at info once per fragment per pass - 28,731 records in an
      * 18-minute ring, the largest producer left at the default level - and
      * reported only the room that was left, not the size that did not fit in it,
@@ -421,7 +422,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Whether the fragment has not been ACKed.
+     * <p>Whether the fragment has not been ACKed.
      * @param fragment the zero-based fragment number to test
      * @return true if the fragment has not been ACKed
      */
@@ -430,13 +431,13 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The lifetime.
+     * <p>The lifetime.
      * @return ms elapsed since the message was created
      */
     public long getLifetime() { return _context.clock().now() - _startedOn; }
 
     /**
-     * When this message was created, for computing lifetime without a repeated
+     * <p>When this message was created, for computing lifetime without a repeated
      * clock read in hot loops.
      *
      * @return the creation time (ms since epoch)
@@ -445,7 +446,7 @@ class OutboundMessageState implements CDPQEntry {
     public long getStartedOn() { return _startedOn; }
 
     /**
-     * Network RTT: time since first fragment was sent (excludes queue time).
+     * <p>Network RTT: time since first fragment was sent (excludes queue time).
      * Falls back to total lifetime if message hasn't been sent yet.
      *
      * @return the send lifetime
@@ -457,7 +458,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Ack all the fragments in the ack list.
+     * <p>Ack all the fragments in the ack list.
      *
      * @param bitfield the ACK bitfield received from the peer, marking the fragments it holds
      * @return true if the message was completely ACKed
@@ -473,7 +474,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Ack this fragment number.
+     * <p>Ack this fragment number.
      * For SSU 2 only.
      *
      * @param fragmentNum the zero-based fragment number to clear, ignored when
@@ -488,21 +489,21 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The max number of sends for any fragment.
+     * <p>The max number of sends for any fragment.
      * As of 0.9.49, may be less than {@link #getPushCount()} if we pushed only some fragments.
      * @return the max sends
      */
     public synchronized int getMaxSends() { return _maxSends; }
 
     /**
-     * The number of times we've pushed some fragments.
+     * <p>The number of times we've pushed some fragments.
      * As of 0.9.49, may be greater than {@link #getMaxSends()} if we pushed only some fragments.
      * @return the push count
      */
     public synchronized int getPushCount() { return _pushCount; }
 
     /**
-     * Add fragments up to the number of bytes allowed by setAllowedSendBytes()
+     * <p>Add fragments up to the number of bytes allowed by setAllowedSendBytes()
      * Side effects: Clears setAllowedSendBytes. Increments pushCount. Increments maxSends if applicable.
      * Note: With multiple fragments, this will send only the fragments with the lowest push count.
      * Example: If push counts are 1 1 1 0 0, this will only send the last two fragments,
@@ -578,7 +579,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * How many fragments in the message.
+     * <p>How many fragments in the message.
      * @return the fragment count
      */
     public int getFragmentCount() {
@@ -586,13 +587,13 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * The size of the I2NP message. Does not include any SSU overhead.
+     * <p>The size of the I2NP message. Does not include any SSU overhead.
      * @return the message size
      */
     public int getMessageSize() { return _messageBuf.length; }
 
     /**
-     * The size in bytes of the fragment.
+     * <p>The size in bytes of the fragment.
      * Does NOT include any SSU overhead (SSU2 is 3 for all fragments, + 5 for followon fragments).
      *
      * @param fragmentNum the number of the fragment
@@ -614,7 +615,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * Write a part of the the message onto the specified buffer.
+     * <p>Write a part of the the message onto the specified buffer.
      *
      * @param out target to write
      * @param outOffset into outOffset to begin writing
@@ -642,7 +643,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * For CDQ.
+     * <p>For CDQ.
      * @since 0.9.3
      */
     @Override
@@ -651,7 +652,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * For CDQ.
+     * <p>For CDQ.
      * @return the enqueue time
      * @since 0.9.3
      */
@@ -661,7 +662,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * For CDQ.
+     * <p>For CDQ.
      * @since 0.9.3
      */
     @Override
@@ -670,7 +671,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * For CDPQ.
+     * <p>For CDPQ.
      * @since 0.9.3
      */
     @Override
@@ -679,7 +680,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * For CDPQ.
+     * <p>For CDPQ.
      * @return the seq num
      * @since 0.9.3
      */
@@ -688,7 +689,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * For CDPQ.
+     * <p>For CDPQ.
      * @return OutNetMessage priority or 1000 for injected
      * @since 0.9.3
      */
@@ -697,7 +698,7 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * A string summary of this message state.
+     * <p>A string summary of this message state.
      */
     @Override
     public String toString() {

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Boundary tests for {@link ProfileOrganizer#lossyReadmitAllowed} — the pure
+ * <p>Boundary tests for {@link ProfileOrganizer#lossyReadmitAllowed} — the pure
  * decision behind re-admitting loss-demoted peers, including the widened
  * fast-track while the tiers are short.
  *
@@ -87,7 +87,7 @@ public class LossyReadmitDecisionTest {
     // ---- a peer the transport has never reported on ----
 
     /**
-     * "No report" is not "no clean evidence". The loss report fields are not
+     * <p>"No report" is not "no clean evidence". The loss report fields are not
      * carried across a restart by the transport, so a peer that comes back from a
      * persisted probation with nothing on file was never observed to be lossy -
      * it was only ever remembered as one. Demanding a report from a peer outside
@@ -105,7 +105,7 @@ public class LossyReadmitDecisionTest {
     }
 
     /**
-     * A report of zero loss made at a real time is a report, and it is clean
+     * <p>A report of zero loss made at a real time is a report, and it is clean
      * evidence: the zero-ratio case is distinguished by the timestamp, not by the
      * ratio.
      */
@@ -117,7 +117,7 @@ public class LossyReadmitDecisionTest {
     // ---- the clock bound on probation ----
 
     /**
-     * Probation is bounded by time. The loss score that caused the demotion
+     * <p>Probation is bounded by time. The loss score that caused the demotion
      * decays to effectively zero in four hours, and clearing the probation needs
      * a transport report that a peer outside the tiers will not produce, so
      * without a bound the demotion is permanent.

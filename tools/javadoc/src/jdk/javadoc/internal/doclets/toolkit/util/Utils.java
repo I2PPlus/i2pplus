@@ -124,7 +124,7 @@ import static javax.lang.model.type.TypeKind.*;
 import static com.sun.source.doctree.DocTree.Kind.*;
 
 /**
- * Utilities Class for Doclets.
+ * <p>Utilities Class for Doclets.
  */
 public class Utils {
 
@@ -188,7 +188,7 @@ public class Utils {
     }
 
     /**
-     * According to <cite>The Java Language Specification</cite>,
+     * <p>According to <cite>The Java Language Specification</cite>,
      * all the outer classes and static inner classes are core classes.
      */
     public boolean isCoreClass(TypeElement e) {
@@ -411,7 +411,7 @@ public class Utils {
     }
 
     /**
-     * Get the signature of an executable element with qualified parameter types
+     * <p>Get the signature of an executable element with qualified parameter types
      * in the context of type element {@code site}.
      * For instance, for a method {@code mymethod(String x, int y)},
      * it will return {@code (java.lang.String,int)}.
@@ -425,7 +425,7 @@ public class Utils {
     }
 
     /**
-     * Get the flat signature of an executable element with simple (unqualified)
+     * <p>Get the flat signature of an executable element with simple (unqualified)
      * parameter types in the context of type element {@code site}.
      * For instance, for a method {@code mymethod(String x, int y)},
      * it will return {@code (String, int)}.
@@ -570,7 +570,7 @@ public class Utils {
     }
 
     /**
-     * Returns the TypeMirror of the ExecutableElement if it is a method, or null
+     * <p>Returns the TypeMirror of the ExecutableElement if it is a method, or null
      * if it is a constructor.
      * @param site the contextual type
      * @param ee the ExecutableElement
@@ -581,7 +581,7 @@ public class Utils {
     }
 
     /**
-     * Returns the ExecutableType corresponding to the type of the method declaration seen as a
+     * <p>Returns the ExecutableType corresponding to the type of the method declaration seen as a
      * member of a given declared type. This might cause type-variable substitution to kick in.
      * @param site the contextual type.
      * @param ee the method declaration.
@@ -594,7 +594,7 @@ public class Utils {
     }
 
     /**
-     * Returns the TypeMirror corresponding to the type of the field declaration seen as a
+     * <p>Returns the TypeMirror corresponding to the type of the field declaration seen as a
      * member of a given declared type. This might cause type-variable substitution to kick in.
      * @param site the contextual type.
      * @param ve the field declaration.
@@ -682,7 +682,7 @@ public class Utils {
     }
 
     /**
-     * Finds the declaration of the enclosing's type parameter.
+     * <p>Finds the declaration of the enclosing's type parameter.
      *
      * @param values
      * @param enclosing a TypeElement whose type arguments  we desire
@@ -729,7 +729,7 @@ public class Utils {
     }
 
     /**
-     * Returns all the implemented superinterfaces of a given type,
+     * <p>Returns all the implemented superinterfaces of a given type,
      * in the case of classes, include all the superinterfaces of
      * the supertype. The superinterfaces are collected before the
      * superinterfaces of the supertype.
@@ -805,7 +805,7 @@ public class Utils {
     }
 
     /**
-     * Returns true if {@code type} or any of its enclosing types has non-empty type arguments.
+     * <p>Returns true if {@code type} or any of its enclosing types has non-empty type arguments.
      * @param type the type
      * @return {@code true} if type arguments were found
      */
@@ -820,7 +820,7 @@ public class Utils {
     }
 
     /**
-     * Given an annotation, return true if it should be documented and false
+     * <p>Given an annotation, return true if it should be documented and false
      * otherwise.
      *
      * @param annotation the annotation to check.
@@ -838,7 +838,7 @@ public class Utils {
     }
 
     /**
-     * Returns true if this class is linkable and false if we can't link to it.
+     * <p>Returns true if this class is linkable and false if we can't link to it.
      *
      * <p>
      * <b>NOTE:</b>  You can only link to external classes if they are public or
@@ -857,7 +857,7 @@ public class Utils {
     }
 
     /**
-     * Returns true if an element is linkable in the context of a given type element.
+     * <p>Returns true if an element is linkable in the context of a given type element.
      *
      * If the element is a type element, it delegates to {@link #isLinkable(TypeElement)}.
      * Otherwise, the element is linkable if any of the following are true:
@@ -893,7 +893,7 @@ public class Utils {
     }
 
     /**
-     * Return this type as a {@code TypeElement} if it represents a class
+     * <p>Return this type as a {@code TypeElement} if it represents a class
      * interface or annotation.  Array dimensions are ignored.
      * If this type {@code ParameterizedType} or {@code WildcardType}, return
      * the {@code TypeElement} of the type's erasure.  If this is an
@@ -953,7 +953,7 @@ public class Utils {
     }
 
     /**
-     * Return the type's dimension information, as a string.
+     * <p>Return the type's dimension information, as a string.
      * <p>
      * For example, a two-dimensional array of String returns "{@code [][]}".
      *
@@ -989,7 +989,7 @@ public class Utils {
     }
 
     /**
-     * Given a class, return the closest visible superclass.
+     * <p>Given a class, return the closest visible superclass.
      * @param type the TypeMirror to be interrogated
      * @return  the closest visible superclass.  Return null if it cannot
      *          be found.
@@ -1015,7 +1015,7 @@ public class Utils {
     }
 
     /**
-     * Given a class, return the closest visible superclass.
+     * <p>Given a class, return the closest visible superclass.
      *
      * @param te the TypeElement to be interrogated
      * @return the closest visible superclass.  Return null if it cannot
@@ -1026,7 +1026,7 @@ public class Utils {
     }
 
     /**
-     * Returns the name of the kind of a type element (Class, Interface, etc.).
+     * <p>Returns the name of the kind of a type element (Class, Interface, etc.).
      *
      * @param te the type element
      * @param lowerCaseOnly true if you want the name returned in lower case;
@@ -1099,7 +1099,7 @@ public class Utils {
     }
 
     /**
-     * Replace all tabs in a string with the appropriate number of spaces.
+     * <p>Replace all tabs in a string with the appropriate number of spaces.
      * The string may be a multi-line string.
      * @param text the text for which the tabs should be expanded
      * @return the text with all tabs expanded
@@ -1135,7 +1135,7 @@ public class Utils {
     }
 
     /**
-     * Replaces each group of one or more whitespace characters with a single canonical space.
+     * <p>Replaces each group of one or more whitespace characters with a single canonical space.
      * The pattern is a constant, compiled once for the run rather than per call, because
      * this is reached for every heading and index entry.
      *
@@ -1147,7 +1147,7 @@ public class Utils {
     }
 
     /**
-     * Returns a locale independent lower cased String. That is, it
+     * <p>Returns a locale independent lower cased String. That is, it
      * always uses US locale, this is a clone of the one in StringUtils.
      * @param s to convert
      * @return converted String
@@ -1157,7 +1157,7 @@ public class Utils {
     }
 
     /**
-     * Return true if the given Element is deprecated.
+     * <p>Return true if the given Element is deprecated.
      *
      * @param e the Element to check.
      * @return true if the given Element is deprecated.
@@ -1170,7 +1170,7 @@ public class Utils {
     }
 
     /**
-     * Returns true if the given Element is deprecated for removal.
+     * <p>Returns true if the given Element is deprecated for removal.
      *
      * @param e the Element to check.
      * @return true if the given Element is deprecated for removal.
@@ -1181,6 +1181,7 @@ public class Utils {
     }
 
     /**
+     * <p>
      * Returns the value of the {@code Deprecated.since} element if it is set on the given Element.
      *
      * @param e the Element to check.
@@ -1191,7 +1192,7 @@ public class Utils {
     }
 
     /**
-     * Returns the value of the internal {@code PreviewFeature.feature} element.
+     * <p>Returns the value of the internal {@code PreviewFeature.feature} element.
      *
      * @param e the Element to check
      * @return the PreviewFeature.feature for e, or null
@@ -1201,7 +1202,7 @@ public class Utils {
     }
 
     /**
-     * Returns the Deprecated annotation element value of the given element, or null.
+     * <p>Returns the Deprecated annotation element value of the given element, or null.
      */
     private Object getAnnotationElement(Element e, TypeMirror annotationType, String annotationElementName) {
         List<? extends AnnotationMirror> annotationList = e.getAnnotationMirrors();
@@ -1221,7 +1222,7 @@ public class Utils {
     }
 
     /**
-     * A convenience method to get property name from the name of the
+     * <p>A convenience method to get property name from the name of the
      * getter or setter method.
      * @param e the input method.
      * @return the name of the property of the given setter of getter.
@@ -1242,7 +1243,7 @@ public class Utils {
     }
 
     /**
-     * Returns {@code true} if the type element is visible. This means that it is not hidden,
+     * <p>Returns {@code true} if the type element is visible. This means that it is not hidden,
      * and is either public or linkable (either internally or externally).
      *
      * @param typeElement the type element
@@ -1253,7 +1254,7 @@ public class Utils {
     }
 
     /**
-     * Returns true if the element is hidden. An element is hidden if it contains a
+     * <p>Returns true if the element is hidden. An element is hidden if it contains a
      * &#64;hidden tag, or if javafx flag is present and the element contains a
      * &#64;treatAsPrivate tag, or the element is a type and is not included and
      * not exported unconditionally by its module.
@@ -1278,7 +1279,7 @@ public class Utils {
     }
 
     /**
-     * {@return true if typeElement is in a package that is not unconditionally exported
+     * <p>{@return true if typeElement is in a package that is not unconditionally exported
      * by its module}
      * @param typeElement a type element
      */
@@ -1315,7 +1316,7 @@ public class Utils {
     }
 
     /**
-     * In case of JavaFX mode on, filters out classes that are private,
+     * <p>In case of JavaFX mode on, filters out classes that are private,
      * package private, these are not documented in JavaFX mode, also
      * remove those classes that have &#64;hidden or &#64;treatAsPrivate comment tag.
      *
@@ -1345,7 +1346,7 @@ public class Utils {
     }
 
     /**
-     * A general purpose case insensitive String comparator, which compares
+     * <p>A general purpose case insensitive String comparator, which compares
      * two Strings using a Collator strength of "TERTIARY".
      *
      * @param s1 first String to compare.
@@ -1412,7 +1413,7 @@ public class Utils {
     }
 
     /**
-     * Get the qualified type name of a TypeMirror compatible with the Element's
+     * <p>Get the qualified type name of a TypeMirror compatible with the Element's
      * getQualified name, returns  the qualified name of the Reference type
      * otherwise the primitive name.
      * @param t the type whose name is to be obtained.
@@ -1448,7 +1449,7 @@ public class Utils {
     }
 
     /**
-     * A generic utility which returns the fully qualified names of an entity,
+     * <p>A generic utility which returns the fully qualified names of an entity,
      * if the entity is not qualifiable then its enclosing entity, it is up to
      * the caller to add the elements name as required.
      * @param e the element to get FQN for.
@@ -1484,7 +1485,7 @@ public class Utils {
 
 
     /**
-     * Returns the recursively enclosed documented type elements in a package
+     * <p>Returns the recursively enclosed documented type elements in a package
      *
      * @param pkg the package
      * @return the elements
@@ -1496,7 +1497,7 @@ public class Utils {
     // Element related methods
 
     /**
-     * Returns the fields and methods declared in an annotation interface.
+     * <p>Returns the fields and methods declared in an annotation interface.
      *
      * @param te the annotation interface
      * @return the fields and methods
@@ -1512,7 +1513,7 @@ public class Utils {
     }
 
     /**
-     * Returns the documented fields in a type element.
+     * <p>Returns the documented fields in a type element.
      *
      * @param te the element
      * @return the fields
@@ -1522,7 +1523,7 @@ public class Utils {
     }
 
     /**
-     * Returns the fields in a type element.
+     * <p>Returns the fields in a type element.
      *
      * @param te the element
      * @return the fields
@@ -1532,7 +1533,7 @@ public class Utils {
     }
 
     /**
-     * Returns the documented constructors in a type element.
+     * <p>Returns the documented constructors in a type element.
      *
      * @param te the type element
      * @return the constructors
@@ -1543,7 +1544,7 @@ public class Utils {
 
 
     /**
-     * Returns the documented methods in a type element.
+     * <p>Returns the documented methods in a type element.
      *
      * @param te the type element
      * @return the methods
@@ -1624,7 +1625,7 @@ public class Utils {
     }
 
     /**
-     * {@return the line the element's declaration ends on, or its start line if
+     * <p>{@return the line the element's declaration ends on, or its start line if
      * the compiler recorded no end position for it}
      *
      * <p>Together with {@link #getLineNumber(Element)} this gives the range of
@@ -1657,7 +1658,7 @@ public class Utils {
     }
 
     /**
-     * Returns the documented enum constants in a type element.
+     * <p>Returns the documented enum constants in a type element.
      *
      * @param te the element
      * @return the interfaces
@@ -1667,7 +1668,7 @@ public class Utils {
     }
 
     /**
-     * Returns all the classes in a package.
+     * <p>Returns all the classes in a package.
      *
      * @param pkg the package
      * @return the interfaces
@@ -1681,7 +1682,7 @@ public class Utils {
     private final HashMap<Element, SortedSet<TypeElement>> cachedClasses = new HashMap<>();
 
     /**
-     * Returns a sorted set containing the documented classes and interfaces in a package.
+     * <p>Returns a sorted set containing the documented classes and interfaces in a package.
      *
      * @param pkg the element
      * @return the classes and interfaces
@@ -1696,7 +1697,7 @@ public class Utils {
     }
 
     /**
-     * Returns a list of documented elements of a given type with a given kind.
+     * <p>Returns a list of documented elements of a given type with a given kind.
      * If the root of the search is a package, the search is recursive.
      *
      * @param e      the element, such as a package element or type element
@@ -1711,7 +1712,7 @@ public class Utils {
     }
 
     /**
-     * Returns a list of elements of a given type with a given kind.
+     * <p>Returns a list of elements of a given type with a given kind.
      * If the root of the search is a package, the search is recursive.
      *
      * @param e      the element, such as a package element or type element
@@ -1726,7 +1727,7 @@ public class Utils {
     }
 
     /**
-     * Returns a list of elements of a given type that match a predicate.
+     * <p>Returns a list of elements of a given type that match a predicate.
      * If the root of the search is a package, the search is recursive through packages
      * and classes.
      *
@@ -1749,6 +1750,7 @@ public class Utils {
     }
 
     /**
+     * <p>
      * Searches for a list of recursively enclosed elements of a given class that match a predicate.
      * The recursion is through nested types.
      *
@@ -1767,7 +1769,7 @@ public class Utils {
     }
 
     /**
-     * Returns a list of immediately enclosed elements of a given class that match a predicate.
+     * <p>Returns a list of immediately enclosed elements of a given class that match a predicate.
      *
      * @param e      the element, such as a package element or type element
      * @param all    whether to search all packages and classes, or just documented ones
@@ -1829,7 +1831,7 @@ public class Utils {
     private final Map<Element, String> nameCache = new LinkedHashMap<>();
 
     /**
-     * Returns the name of the element after the last dot of the package name.
+     * <p>Returns the name of the element after the last dot of the package name.
      * This emulates the behavior of the old doclet.
      * @param e an element whose name is required
      * @return the name
@@ -2043,6 +2045,7 @@ public class Utils {
     }
 
     /**
+     * <p>
      * Get the package name for a given package element. An unnamed package is returned as &lt;Unnamed&gt;
      * Use {@link jdk.javadoc.internal.doclets.formats.html.HtmlDocletWriter#getLocalizedPackageName(PackageElement)}
      * to get a localized string for the unnamed package instead.
@@ -2058,6 +2061,7 @@ public class Utils {
     }
 
     /**
+     * <p>
      * Get the module name for a given module element. An unnamed module is returned as &lt;Unnamed&gt;
      *
      * @param mdle a ModuleElement
@@ -2081,7 +2085,7 @@ public class Utils {
     }
 
     /**
-     * Returns the "raw" list of block tags from the doc-comment tree for an element,
+     * <p>Returns the "raw" list of block tags from the doc-comment tree for an element,
      * or an empty list if there is no such comment.
      *
      * Note: The list may include {@code ErroneousTree} nodes.
@@ -2094,7 +2098,7 @@ public class Utils {
     }
 
     /**
-     * Returns the "raw" list of block tags from a {@code DocCommentTree}, or an empty list
+     * <p>Returns the "raw" list of block tags from a {@code DocCommentTree}, or an empty list
      * if the doc-comment tree is {@code null}.
      *
      * Note: The list may include {@code ErroneousTree} nodes.
@@ -2107,7 +2111,7 @@ public class Utils {
     }
 
     /**
-     * Returns the list of block tags for the doc-comment tree for an element that match
+     * <p>Returns the list of block tags for the doc-comment tree for an element that match
      * a given filter, or an empty list if there is no such doc-comment.
      *
      * @param element the element
@@ -2123,7 +2127,7 @@ public class Utils {
     }
 
     /**
-     * Returns the list of block tags for the doc-comment tree for an element that match
+     * <p>Returns the list of block tags for the doc-comment tree for an element that match
      * a given filter, or an empty list if there is no such doc-comment.
      *
      * @param <T> the type of the required block tags
@@ -2143,7 +2147,7 @@ public class Utils {
     }
 
     /**
-     * Returns the list of block tags for the doc-comment tree for an element,
+     * <p>Returns the list of block tags for the doc-comment tree for an element,
      * or an empty list if there is no such doc-comment.
      *
      * @param element the element
@@ -2154,6 +2158,7 @@ public class Utils {
     }
 
     /**
+     * <p>
      * Returns the list of block tags for the doc-comment tree for an element that match a given kind,
      * or an empty list if there is no such doc-comment.
      *
@@ -2167,6 +2172,7 @@ public class Utils {
     }
 
     /**
+     * <p>
      * Returns the list of block tags for the doc-comment tree for an element that match a given name,
      * or an empty list if there is no such doc-comment.
      *
@@ -2212,7 +2218,7 @@ public class Utils {
     }
 
     /**
-     * Gets a TreePath for an Element. Note this method is called very
+     * <p>Gets a TreePath for an Element. Note this method is called very
      * frequently, care must be taken to ensure this method is lithe
      * and efficient.
      * @param e an Element
@@ -2243,7 +2249,7 @@ public class Utils {
     }
 
     /**
-     * A cache of doc comment info objects for elements.
+     * <p>A cache of doc comment info objects for elements.
      * The entries may come from the AST and DocCommentParser, or may be automatically
      * generated comments for mandated elements and JavaFX properties.
      *
@@ -2252,7 +2258,7 @@ public class Utils {
     private final Map<Element, DocCommentInfo> dcTreeCache = new LinkedHashMap<>();
 
     /**
-     * Checks whether an element has an associated doc comment.
+     * <p>Checks whether an element has an associated doc comment.
      * @param element the element
      * @return {@code true} if the element has a comment, and false otherwise
      */
@@ -2262,7 +2268,7 @@ public class Utils {
     }
 
     /**
-     * Retrieves the doc comments for a given element.
+     * <p>Retrieves the doc comments for a given element.
      * @param element the element
      * @return DocCommentTree for the Element
      */
@@ -2459,7 +2465,7 @@ public class Utils {
     }
 
     /**
-     * A memory-sensitive cache for {@link CommentHelper} objects,
+     * <p>A memory-sensitive cache for {@link CommentHelper} objects,
      * which are expensive to compute.
      */
     private static class CommentHelperCache {
@@ -2503,7 +2509,7 @@ public class Utils {
     }
 
     /**
-     * A container holding a pair of values (tuple).
+     * <p>A container holding a pair of values (tuple).
      *
      * @param <K> the type of the first value
      * @param <L> the type of the second value
@@ -2524,7 +2530,7 @@ public class Utils {
     }
 
     /**
-     * Return the set of preview language features used to declare the given element.
+     * <p>Return the set of preview language features used to declare the given element.
      *
      * @param e the Element to check.
      * @return the set of preview language features used to declare the given element
@@ -2693,7 +2699,7 @@ public class Utils {
     }
 
     /**
-     * Checks whether the given Element should be marked as a preview API.
+     * <p>Checks whether the given Element should be marked as a preview API.
      *
      * Note that if a type is marked as a preview, its members are not.
      *
@@ -2717,7 +2723,7 @@ public class Utils {
     }
 
     /**
-     * Checks whether the given Element should be marked as a reflective preview API.
+     * <p>Checks whether the given Element should be marked as a reflective preview API.
      *
      * Note that if a type is marked as a preview, its members are not.
      *
@@ -2730,7 +2736,7 @@ public class Utils {
     }
 
     /**
-     * Checks whether the given ExecutableElement should be marked as a restricted API.
+     * <p>Checks whether the given ExecutableElement should be marked as a restricted API.
      *
      * @param el the element to check
      * @return true if and only if the given element should be marked as a restricted API
@@ -2740,7 +2746,7 @@ public class Utils {
     }
 
     /**
-     * Return all flags for the given Element.
+     * <p>Return all flags for the given Element.
      *
      * @param el the element to test
      * @return the set of all the element's flags.
@@ -2764,7 +2770,7 @@ public class Utils {
     }
 
     /**
-     * An element can have flags that place it into some subcategories, like
+     * <p>An element can have flags that place it into some subcategories, like
      * being a preview or a deprecated element.
      */
     public enum ElementFlag {

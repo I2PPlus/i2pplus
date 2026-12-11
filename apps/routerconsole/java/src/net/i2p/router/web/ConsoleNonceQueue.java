@@ -3,7 +3,7 @@ package net.i2p.router.web;
 import java.util.LinkedList;
 
 /**
- * The console CSRF nonces issued to one HTTP session, and the policy for how
+ * <p>The console CSRF nonces issued to one HTTP session, and the policy for how
  * long each stays good.
  *
  * <p>A nonce is single-use: {@link #validate} removes it, so a page must issue
@@ -37,7 +37,7 @@ import java.util.LinkedList;
 class ConsoleNonceQueue {
 
     /**
-     * How long an issued nonce stays valid, in ms. Sized for a console page
+     * <p>How long an issued nonce stays valid, in ms. Sized for a console page
      * that is left open while it is being read — the log pages are the ones a
      * user stares at — and it is the window every nonce-guarded control on a
      * rendered page has before it stops working.
@@ -45,7 +45,7 @@ class ConsoleNonceQueue {
     static final long MAX_AGE_MS = 30 * 60 * 1000L;
 
     /**
-     * Ceiling on how many issued nonces are remembered, so a session that
+     * <p>Ceiling on how many issued nonces are remembered, so a session that
      * polls the sidebar for hours cannot grow the queue without bound. It is
      * deliberately above what the age window fills at the worst churn — the
      * sidebar re-renders every 3s and issues up to 3 nonces per render, 60 a
@@ -55,14 +55,14 @@ class ConsoleNonceQueue {
      */
     static final int MAX_SIZE = 2000;
 
-    /** Issued nonces, oldest first. */
+    /** <p>Issued nonces, oldest first. */
     private final LinkedList<String> _nonces;
 
-    /** Issue time of each nonce in {@link #_nonces}, same order. */
+    /** <p>Issue time of each nonce in {@link #_nonces}, same order. */
     private final LinkedList<Long> _issuedMs;
 
     /**
-     * An empty queue. The session attribute is created on the first nonce the
+     * <p>An empty queue. The session attribute is created on the first nonce the
      * console issues to that session.
      */
     ConsoleNonceQueue() {
@@ -71,7 +71,7 @@ class ConsoleNonceQueue {
     }
 
     /**
-     * Record a newly issued nonce so it validates until it is used, it ages
+     * <p>Record a newly issued nonce so it validates until it is used, it ages
      * out, or the queue is forced down to {@link #MAX_SIZE}.
      *
      * @param nonce the nonce handed to a form or link
@@ -91,7 +91,7 @@ class ConsoleNonceQueue {
     }
 
     /**
-     * Whether a nonce is one this queue issued and that has not been used yet.
+     * <p>Whether a nonce is one this queue issued and that has not been used yet.
      *
      * @param nonce the nonce submitted by a form or link; null never validates
      * @param nowMs the current time in ms, passed in so the age policy is
@@ -113,7 +113,7 @@ class ConsoleNonceQueue {
     }
 
     /**
-     * Drop the nonces that have outlived {@link #MAX_AGE_MS}, oldest first.
+     * <p>Drop the nonces that have outlived {@link #MAX_AGE_MS}, oldest first.
      *
      * @param nowMs the current time in ms
      * @return how many nonces were dropped
@@ -131,7 +131,7 @@ class ConsoleNonceQueue {
     }
 
     /**
-     * How many nonces the queue is holding, for the debug log at the
+     * <p>How many nonces the queue is holding, for the debug log at the
      * validation site.
      *
      * @return the count, 0 if none

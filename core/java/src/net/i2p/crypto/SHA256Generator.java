@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Defines a wrapper for SHA-256 operation.
+ * <p>Defines a wrapper for SHA-256 operation.
  * <p>
  * As of release 0.8.7, uses java.security.MessageDigest by default.
  * As of release 0.9.25, uses only MessageDigest.
@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class SHA256Generator {
     /**
-     * Bound on how many digests are kept for reuse. It caps retained digests,
+     * <p>Bound on how many digests are kept for reuse. It caps retained digests,
      * not concurrency: an exhausted pool simply hands out a fresh digest.
      *
      * @since 0.9.71+
@@ -29,7 +29,7 @@ public final class SHA256Generator {
     private static final int POOL_SIZE = 32;
 
     /**
-     * Reuse pool of SHA-256 {@link MessageDigest}s.
+     * <p>Reuse pool of SHA-256 {@link MessageDigest}s.
      * <p>
      * A {@link ConcurrentLinkedQueue} rather than a blocking queue, which took a
      * lock twice per hash.
@@ -45,7 +45,7 @@ public final class SHA256Generator {
     private final ConcurrentLinkedQueue<MessageDigest> _digests = new ConcurrentLinkedQueue<>();
 
     /**
-     * Number of elements in {@link #_digests}, maintained explicitly because
+     * <p>Number of elements in {@link #_digests}, maintained explicitly because
      * {@link ConcurrentLinkedQueue#size} is O(n). May drift by a constant
      * factor under races, which does not matter for a reuse bound.
      *
@@ -54,13 +54,13 @@ public final class SHA256Generator {
     private final AtomicInteger _pooled = new AtomicInteger();
 
     /**
-     * Accept and ignore the context, for construction compatibility.
+     * <p>Accept and ignore the context, for construction compatibility.
      * @param context accepted but never read; the generator keeps no reference to it
      */
     public SHA256Generator(I2PAppContext context) {}
 
     /**
-     * Return the global SHA-256 generator.
+     * <p>Return the global SHA-256 generator.
      * @return the generator bound to the global I2PAppContext, created on first
      *         call if it does not exist yet
      */
@@ -69,7 +69,7 @@ public final class SHA256Generator {
     }
 
     /**
-     * Calculate the SHA-256 hash of the source and cache the result.
+     * <p>Calculate the SHA-256 hash of the source and cache the result.
      *
      * @param source what to hash
      * @return hash of the source
@@ -79,7 +79,7 @@ public final class SHA256Generator {
     }
 
     /**
-     * Calculate the hash and cache the result.
+     * <p>Calculate the hash and cache the result.
      *
      * @param source what to hash
      * @param start the starting offset
@@ -96,7 +96,7 @@ public final class SHA256Generator {
     }
 
     /**
-     * Use this if you only need the data, not a Hash object.
+     * <p>Use this if you only need the data, not a Hash object.
      * Does not cache.
      *
      * @param source what to hash
@@ -118,7 +118,7 @@ public final class SHA256Generator {
     }
 
     /**
-     * Check out a SHA-256 MessageDigest, reset and ready to use.
+     * <p>Check out a SHA-256 MessageDigest, reset and ready to use.
      * <p>
      * For uses where the one-shot {@link #calculateHash} would require copying the
      * data. Hand it back via {@link #release(MessageDigest)} when done. A
@@ -138,7 +138,7 @@ public final class SHA256Generator {
     }
 
     /**
-     * Release a digest back to the pool, reset so that no hashed data survives
+     * <p>Release a digest back to the pool, reset so that no hashed data survives
      * in a pooled digest between uses.
      * <p>
      * The digest must be SHA-256, i.e. one {@link #acquire} returned. That
@@ -156,7 +156,7 @@ public final class SHA256Generator {
     }
 
     /**
-     * Return a new MessageDigest from the system libs.
+     * <p>Return a new MessageDigest from the system libs.
      *
      * @return the digest instance
      * @since 0.8.7, public since 0.8.8 for FortunaStandalone
@@ -170,7 +170,7 @@ public final class SHA256Generator {
     }
 
     /**
-     * Hash the first argument and print the base64 result.
+     * <p>Hash the first argument and print the base64 result.
      *
      * @param args a single element holding the UTF-8 text to hash
      */

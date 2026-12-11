@@ -5,7 +5,7 @@ import java.math.BigInteger;
 import javax.crypto.interfaces.DHPublicKey;
 
 /**
- * Interface for ElGamal public keys.
+ * <p>Interface for ElGamal public keys.
  * <p>
  * This interface defines the contract for ElGamal public keys, extending both
  * the ElGamalKey interface and the standard DHPublicKey interface. ElGamal

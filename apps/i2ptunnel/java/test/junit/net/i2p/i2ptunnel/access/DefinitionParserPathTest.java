@@ -11,23 +11,23 @@ import static org.junit.Assert.*;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins where a definition line's file lands: a bare name is a file in the filter
+ * <p>Pins where a definition line's file lands: a bare name is a file in the filter
  * directory under the log directory, a path is used as written, and a parse with
  * no context resolves nothing.
  */
 public class DefinitionParserPathTest {
 
     /**
-     * Parses one-line filter definitions and checks where their files land.
+     * <p>Parses one-line filter definitions and checks where their files land.
      */
     public DefinitionParserPathTest() {}
 
-    /** A data directory to resolve against, removed afterwards. */
+    /** <p>A data directory to resolve against, removed afterwards. */
     @Rule
     public final TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * Reads the recorder out of a one-line definition.
+     * <p>Reads the recorder out of a one-line definition.
      *
      * @param definition the definition lines
      * @param ctx the context to resolve names against, or null for none
@@ -41,7 +41,7 @@ public class DefinitionParserPathTest {
     }
 
     /**
-     * A recorder named by bare file name writes into the filter directory under the
+     * <p>A recorder named by bare file name writes into the filter directory under the
      * log directory, so <code>logs/filter/visitors.txt</code> is where a visitor log
      * turns up without the operator spelling out a path.
      *
@@ -55,7 +55,7 @@ public class DefinitionParserPathTest {
     }
 
     /**
-     * A recorder named by a path is used exactly as given, so a filter log the
+     * <p>A recorder named by a path is used exactly as given, so a filter log the
      * operator keeps on another volume stays there.
      *
      * @throws Exception if the definition does not parse
@@ -68,7 +68,7 @@ public class DefinitionParserPathTest {
     }
 
     /**
-     * Without a context nothing is resolved - the name is used as written, which is
+     * <p>Without a context nothing is resolved - the name is used as written, which is
      * what a parse that only checks syntax needs.
      *
      * @throws Exception if the definition does not parse
@@ -80,7 +80,7 @@ public class DefinitionParserPathTest {
     }
 
     /**
-     * A context whose data directory is the given folder.
+     * <p>A context whose data directory is the given folder.
      *
      * @param data the folder to use as the data directory
      * @return a context over that folder

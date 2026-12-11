@@ -7,39 +7,39 @@ import net.i2p.client.datagram.I2PDatagramDissector;
 import net.i2p.util.Log;
 
 /**
- * I2P source implementation for streaming data.
+ * <p>I2P source implementation for streaming data.
  * Refactored in 0.9.53 to support I2CP protocols and ports.
  */
 public class I2PSource implements Source {
 
-    /** The I2P session. */
+    /** <p>The I2P session. */
     protected final I2PSession sess;
-    /** The sink to receive datagrams. */
+    /** <p>The sink to receive datagrams. */
     protected Sink sink;
-    /** UDP protocol (unencrypted or encrypted). */
+    /** <p>UDP protocol (unencrypted or encrypted). */
     private final Protocol protocol;
-    /** Local UDP port. */
+    /** <p>Local UDP port. */
     private final int port;
-    /** Datagram dissector for parsing I2P UDP frames. */
+    /** <p>Datagram dissector for parsing I2P UDP frames. */
     private final I2PDatagramDissector diss;
-    /** Logger for this tunnel's datagram traffic. */
+    /** <p>Logger for this tunnel's datagram traffic. */
     private final Log log;
 
     /**
-     * Protocol enum for I2P source handling.
+     * <p>Protocol enum for I2P source handling.
      * @since 0.9.53
      */
     public enum Protocol {
-        /** Repliable datagrams. */
+        /** <p>Repliable datagrams. */
         REPLIABLE,
-        /** Raw datagrams. */
+        /** <p>Raw datagrams. */
         RAW,
-        /** Both repliable and raw datagrams. */
+        /** <p>Both repliable and raw datagrams. */
         BOTH
     }
 
     /**
-     * Creates a source handling both repliable and raw datagrams on all ports.
+     * <p>Creates a source handling both repliable and raw datagrams on all ports.
      *
      * @param sess the I2P session to listen on
      */
@@ -48,7 +48,7 @@ public class I2PSource implements Source {
     }
 
     /**
-     * Creates a source listening on all I2CP ports for the specified protocol.
+     * <p>Creates a source listening on all I2CP ports for the specified protocol.
      *
      * @param sess the I2P session to listen on
      * @param protocol REPLIABLE, RAW, or BOTH
@@ -59,7 +59,7 @@ public class I2PSource implements Source {
     }
 
     /**
-     * Creates a source listening on the specified port for the specified protocol.
+     * <p>Creates a source listening on the specified port for the specified protocol.
      *
      * @param sess the I2P session to listen on
      * @param protocol REPLIABLE, RAW, or BOTH
@@ -75,7 +75,7 @@ public class I2PSource implements Source {
     }
 
     /**
-     * Sets the sink for received I2P datagrams.
+     * <p>Sets the sink for received I2P datagrams.
      *
      * @param sink the sink to receive datagrams
      * @since 0.9.53
@@ -86,7 +86,7 @@ public class I2PSource implements Source {
     }
 
     /**
-     * Starts the source to begin receiving datagrams.
+     * <p>Starts the source to begin receiving datagrams.
      *
      * @since 0.9.53
      */
@@ -100,18 +100,18 @@ public class I2PSource implements Source {
     }
 
     /**
-     * Listener for incoming I2P datagrams, dispatching to the configured sink.
+     * <p>Listener for incoming I2P datagrams, dispatching to the configured sink.
      */
     protected class Listener implements I2PSessionMuxedListener {
 
         /**
-         * Constructor. The listener reads the source's dissector, sink and log,
+         * <p>Constructor. The listener reads the source's dissector, sink and log,
          * all reached through the enclosing instance it is bound to.
          */
         protected Listener() {}
 
         /**
-         * Always throws, since the muxed variant must be used.
+         * <p>Always throws, since the muxed variant must be used.
          *
          * @throws IllegalStateException unconditionally, with the message "muxed"
          */
@@ -120,7 +120,7 @@ public class I2PSource implements Source {
         }
 
         /**
-         * Receive a datagram from I2P and queue it for the local socket.
+         * <p>Receive a datagram from I2P and queue it for the local socket.
          *
          * @since 0.9.53
          */

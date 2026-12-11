@@ -33,7 +33,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * Cache for blinding data as specified in I2P proposal 123.
+ * <p>Cache for blinding data as specified in I2P proposal 123.
  * <p>
  * Manages blinded and unblinded key mappings with persistent storage
  * and automatic rollover at midnight UTC. Provides lookup operations
@@ -43,41 +43,41 @@ import net.i2p.util.SecureFileOutputStream;
  */
 class BlindCache {
 
-    /** The router doing the lookups. */
+    /** <p>The router doing the lookups. */
     private final RouterContext _context;
-    /** The blind data, by our unblinded signing key. */
+    /** <p>The blind data, by our unblinded signing key. */
     private final ConcurrentHashMap<SigningPublicKey, BlindData> _cache;
-    /** The blind data, by the blinded peer signing key. */
+    /** <p>The blind data, by the blinded peer signing key. */
     private final ConcurrentHashMap<SigningPublicKey, BlindData> _reverseCache;
-    /** The blind data, by destination hash. */
+    /** <p>The blind data, by destination hash. */
     private final ConcurrentHashMap<Hash, BlindData> _hashCache;
-    /** True when the cache awaits a save. */
+    /** <p>True when the cache awaits a save. */
     private boolean _changed;
 
     /**
-     * Name of the file the cache is persisted to, in the cache directory - a
+     * <p>Name of the file the cache is persisted to, in the cache directory - a
      * decaying record of build attempts, not state worth backing up.
      */
     private static final String PERSIST_FILE = "router.blindcache.dat";
-    /** Most entries kept in the cache. */
+    /** <p>Most entries kept in the cache. */
     private static final int MAX_CACHE_SIZE = 32;
 
     /**
-     * Stat name for how many blind entries the cache held when it was shut down.
+     * <p>Stat name for how many blind entries the cache held when it was shut down.
      * Written once per netdb shutdown, so it reads as an absent stat for most of
      * a router's life and only carries a value after a netdb restart.
      */
     static final String STAT_CACHE_SIZE = "netDb.blindCache.size";
 
     /**
-     * Periods for {@link #STAT_CACHE_SIZE}. The value is written once, at netdb
+     * <p>Periods for {@link #STAT_CACHE_SIZE}. The value is written once, at netdb
      * shutdown, so the day-long period is the one that still holds it when the
      * console next asks.
      */
     private static final long[] RATES = RateConstants.STANDARD_RATES;
 
     /**
-     * Create the one counter this class writes.
+     * <p>Create the one counter this class writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so this counter
@@ -100,7 +100,7 @@ class BlindCache {
     }
 
     /**
-     * Caller MUST call {@link #startup()} to load persistent cache from disk.
+     * <p>Caller MUST call {@link #startup()} to load persistent cache from disk.
      *
      * @param ctx the router context
      */
@@ -113,7 +113,7 @@ class BlindCache {
     }
 
     /**
-     * May be restarted by calling startup() again.
+     * <p>May be restarted by calling startup() again.
      */
     public synchronized void shutdown() {
         if (_changed)
@@ -125,7 +125,7 @@ class BlindCache {
     }
 
     /**
-     * Enforce maximum cache size.
+     * <p>Enforce maximum cache size.
      */
     private void enforceMaxSize() {
         while (_cache.size() > MAX_CACHE_SIZE) {
@@ -139,13 +139,13 @@ class BlindCache {
         }
     }
 
-    /** Load persistent cache from disk. */
+    /** <p>Load persistent cache from disk. */
     public synchronized void startup() {
         load();
     }
 
     /**
-     * The hash to lookup for a dest.
+     * <p>The hash to lookup for a dest.
      * If known to be blinded, returns the current blinded hash.
      * If not known to be blinded, returns the standard dest hash.
      *
@@ -160,7 +160,7 @@ class BlindCache {
     }
 
     /**
-     * The hash to lookup for a dest hash.
+     * <p>The hash to lookup for a dest hash.
      * If known to be blinded, returns the current blinded hash.
      * If not known to be blinded, returns h.
      *
@@ -175,7 +175,7 @@ class BlindCache {
     }
 
     /**
-     * The hash to lookup for a dest.
+     * <p>The hash to lookup for a dest.
      * If known to be blinded, returns the current blinded hash.
      * If not known to be blinded, returns null.
      *
@@ -190,7 +190,7 @@ class BlindCache {
     }
 
     /**
-     * The hash to lookup for a SPK known to be blinded.
+     * <p>The hash to lookup for a SPK known to be blinded.
      * Default blinded type assumed.
      * Secret assumed null.
      *
@@ -207,7 +207,7 @@ class BlindCache {
     }
 
     /**
-     * Mark a destination as known to be blinded.
+     * <p>Mark a destination as known to be blinded.
      *
      * @param dest known to be blinded
      * @param blindedType null for default
@@ -229,7 +229,7 @@ class BlindCache {
     }
 
     /**
-     * Add the destination to the cache entry.
+     * <p>Add the destination to the cache entry.
      * Must previously be in cache.
      *
      * @param dest known to be blinded
@@ -245,7 +245,7 @@ class BlindCache {
     }
 
     /**
-     * Persists immediately if secret or privkey is non-null.
+     * <p>Persists immediately if secret or privkey is non-null.
      *
      * @param bd the blind data to add
      */
@@ -260,7 +260,7 @@ class BlindCache {
     }
 
     /**
-     * Add blinded lookup data to the cache.
+     * <p>Add blinded lookup data to the cache.
      *
      * @param bd the blind data to place in the in-memory caches
      * @throws IllegalArgumentException if the blinded key cannot be derived, a
@@ -277,7 +277,7 @@ class BlindCache {
     }
 
     /**
-     * The cached data or null.
+     * <p>The cached data or null.
      *
      * @param dest the destination to look up
      * @return the cached BlindData or null
@@ -295,7 +295,7 @@ class BlindCache {
     }
 
     /**
-     * The cached data or null.
+     * <p>The cached data or null.
      *
      * @param spk the unblinded public key
      * @return the cached BlindData or null
@@ -309,7 +309,7 @@ class BlindCache {
     }
 
     /**
-     * The cached data or null.
+     * <p>The cached data or null.
      *
      * @param spk the blinded public key
      * @return the cached BlindData or null
@@ -322,7 +322,7 @@ class BlindCache {
     }
 
     /**
-     * Refresh all the data at midnight.
+     * <p>Refresh all the data at midnight.
      * <p>
      * An entry whose blinded key cannot be re-derived for the new day is dropped
      * from the cache instead of aborting the pass. One bad entry would otherwise
@@ -342,7 +342,7 @@ class BlindCache {
     }
 
     /**
-     * For console ConfigKeyringHelper.
+     * <p>For console ConfigKeyringHelper.
      * @return list is copied
      * @since 0.9.41
      */
@@ -353,7 +353,7 @@ class BlindCache {
     }
 
     /**
-     * For console ConfigKeyringHelper.
+     * <p>For console ConfigKeyringHelper.
      * Persists immediately if removed.
      *
      * @param spk the unblinded public key
@@ -375,7 +375,7 @@ class BlindCache {
     }
 
     /**
-     * Load from file.
+     * <p>Load from file.
      * Format:
      * sigtype,bsigtype,authtype,timestamp,b64 pubkey,[b64 secret],[b64 auth privkey],[b64 dest]
      * <p>
@@ -422,7 +422,7 @@ class BlindCache {
             log.info("Loaded " + count + " entries from " + file);
     }
 
-    /** Writes the cache to the file. */
+    /** <p>Writes the cache to the file. */
     private synchronized void store() {
         if (_cache.isEmpty())
             return;
@@ -447,7 +447,7 @@ class BlindCache {
     }
 
     /**
-     * Format:
+     * <p>Format:
      * sigtype,bsigtype,authtype,timestamp,b64 pubkey,[b64 secret],[b64 auth privkey],[b64 dest]
      * <p>
      * If timestamp is positive, it's a creation date;
@@ -517,7 +517,7 @@ class BlindCache {
     }
 
     /**
-     * Format:
+     * <p>Format:
      * sigtype,bsigtype,authtype,timestamp,b64 pubkey,[b64 secret],[b64 auth privkey],[b64 dest]
      * <p>
      * If timestamp is positive, it's a creation date;

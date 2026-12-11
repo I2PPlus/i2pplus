@@ -76,53 +76,53 @@ import jdk.javadoc.internal.doclint.DocLint;
 import jdk.javadoc.internal.tool.AccessLevel;
 
 /**
- * Configure the output based on the options. Doclets should subclass
+ * <p>Configure the output based on the options. Doclets should subclass
  * BaseConfiguration, to configure and add their own options. This class contains
  * all user options which are supported by the standard doclet.
  */
 public abstract class BaseConfiguration {
     /**
-     * The doclet that created this configuration.
+     * <p>The doclet that created this configuration.
      */
     public final Doclet doclet;
 
     /**
-     * The meta tag keywords instance.
+     * <p>The meta tag keywords instance.
      */
     public MetaKeywords metakeywords;
 
     /**
-     * The doclet environment.
+     * <p>The doclet environment.
      */
     public DocletEnvironment docEnv;
 
     /**
-     * An utility class for commonly used helpers
+     * <p>An utility class for commonly used helpers
      */
     public Utils utils;
 
     /**
-     * All the temporary accessors to javac internals.
+     * <p>All the temporary accessors to javac internals.
      */
     public WorkArounds workArounds;
 
     /**
-     * Generate modules documentation if more than one module is present.
+     * <p>Generate modules documentation if more than one module is present.
      */
     public boolean showModules = false;
 
     /**
-     * The catalog of classes specified on the command-line
+     * <p>The catalog of classes specified on the command-line
      */
     public TypeElementCatalog typeElementCatalog;
 
     /**
-     * The package grouping instance.
+     * <p>The package grouping instance.
      */
     public final Group group = new Group(this);
 
     /**
-     * The tracker of external package links.
+     * <p>The tracker of external package links.
      */
     public Extern extern;
 
@@ -135,14 +135,14 @@ public abstract class BaseConfiguration {
     public abstract Resources getDocResources();
 
     /**
-     * Returns the version of the {@link #doclet doclet}.
+     * <p>Returns the version of the {@link #doclet doclet}.
      *
      * @return the version
      */
     public abstract Runtime.Version getDocletVersion();
 
     /**
-     * This method should be defined in all those doclets (configurations),
+     * <p>This method should be defined in all those doclets (configurations),
      * which want to derive themselves from this BaseConfiguration. This method
      * can be used to finish up the options setup.
      *
@@ -154,7 +154,7 @@ public abstract class BaseConfiguration {
     public CommentUtils cmtUtils;
 
     /**
-     * A sorted set of included packages.
+     * <p>A sorted set of included packages.
      */
     public SortedSet<PackageElement> packages = null;
 
@@ -163,12 +163,12 @@ public abstract class BaseConfiguration {
     public DocFileFactory docFileFactory;
 
     /**
-     * A sorted map, giving the (specified|included|other) packages for each module.
+     * <p>A sorted map, giving the (specified|included|other) packages for each module.
      */
     public SortedMap<ModuleElement, Set<PackageElement>> modulePackages;
 
     /**
-     * The list of known modules, that should be documented.
+     * <p>The list of known modules, that should be documented.
      */
     public SortedSet<ModuleElement> modules;
 
@@ -180,7 +180,7 @@ public abstract class BaseConfiguration {
     public PropertyUtils propertyUtils = null;
 
     /**
-     * Constructs the format-independent configuration needed by the doclet.
+     * <p>Constructs the format-independent configuration needed by the doclet.
      *
      * @apiNote The {@code doclet} parameter is used when
      * {@link Taglet#init(DocletEnvironment, Doclet) initializing tags}.
@@ -352,7 +352,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Set the command-line options supported by this configuration.
+     * <p>Set the command-line options supported by this configuration.
      *
      * @return true if the options are set successfully
      * @throws DocletException if there is a problem while setting the options
@@ -387,7 +387,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Return true if the given doc-file subdirectory should be excluded and
+     * <p>Return true if the given doc-file subdirectory should be excluded and
      * false otherwise.
      *
      * @param docfilesubdir the doc-files subdirectory to check.
@@ -399,7 +399,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Return true if the given qualifier should be excluded and false otherwise.
+     * <p>Return true if the given qualifier should be excluded and false otherwise.
      *
      * @param qualifier the qualifier to check.
      * @return true if the qualifier should be excluded
@@ -422,7 +422,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Return the qualified name of the Element if its qualifier is not excluded.
+     * <p>Return the qualified name of the Element if its qualifier is not excluded.
      * Otherwise return the unqualified Element name.
      *
      * @param te the TypeElement to check.
@@ -436,7 +436,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Return true if the TypeElement element is getting documented, depending upon
+     * <p>Return true if the TypeElement element is getting documented, depending upon
      * -nodeprecated option and the deprecation information. Return true if
      * -nodeprecated is not used. Return false if -nodeprecated is used and if
      * either TypeElement element is deprecated or the containing package is deprecated.
@@ -453,21 +453,21 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Return the Locale for this document.
+     * <p>Return the Locale for this document.
      *
      * @return the current locale
      */
     public abstract Locale getLocale();
 
     /**
-     * Return the path of the overview file and null if it does not exist.
+     * <p>Return the path of the overview file and null if it does not exist.
      *
      * @return the path of the overview file.
      */
     public abstract JavaFileObject getOverviewPath();
 
     /**
-     * Return the current file manager.
+     * <p>Return the current file manager.
      *
      * @return JavaFileManager
      */
@@ -524,7 +524,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Returns whether or not to allow JavaScript in comments.
+     * <p>Returns whether or not to allow JavaScript in comments.
      * Default is off; can be set true from a command-line option.
      *
      * @return the allowScriptInComments
@@ -538,7 +538,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Determines if JavaFX is available in the compilation environment.
+     * <p>Determines if JavaFX is available in the compilation environment.
      * @return true if JavaFX is available
      */
     public boolean isJavaFXMode() {
@@ -567,7 +567,7 @@ public abstract class BaseConfiguration {
     }
 
     /**
-     * Initializes DocLint, if appropriate, depending on options derived
+     * <p>Initializes DocLint, if appropriate, depending on options derived
      * from the doclet command-line options, and the set of custom tags
      * that should be ignored by DocLint.
      *

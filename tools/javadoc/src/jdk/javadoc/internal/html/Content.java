@@ -32,12 +32,12 @@ import java.util.Collection;
 import java.util.function.Function;
 
 /**
- * A content tree for javadoc output pages.
+ * <p>A content tree for javadoc output pages.
  */
 public abstract class Content {
 
     /**
-     * Returns a string representation of the content.
+     * <p>Returns a string representation of the content.
      * Newlines are represented by {@code \n}.
      *
      * @return string representation of the content
@@ -55,7 +55,7 @@ public abstract class Content {
     }
 
     /**
-     * Adds content to the existing content.
+     * <p>Adds content to the existing content.
      * This is an optional operation.
      *
      * @implSpec This implementation throws {@linkplain UnsupportedOperationException}.
@@ -71,7 +71,7 @@ public abstract class Content {
     }
 
     /**
-     * Adds a string content to the existing content.
+     * <p>Adds a string content to the existing content.
      * This is an optional operation.
      *
      * @implSpec
@@ -88,7 +88,7 @@ public abstract class Content {
     }
 
     /**
-     * Adds content to the existing content, generated from a collection of items
+     * <p>Adds content to the existing content, generated from a collection of items
      * This is an optional operation.
      *
      * @implSpec This implementation delegates to {@link #add(Content)}.
@@ -107,7 +107,7 @@ public abstract class Content {
     }
 
     /**
-     * Writes content to a writer, using a given newline sequence, which should be
+     * <p>Writes content to a writer, using a given newline sequence, which should be
      * either {@code \n} or the platform line separator.
      *
      * @param writer the writer
@@ -119,14 +119,14 @@ public abstract class Content {
     public abstract boolean write(Writer writer, String newline, boolean atNewline) throws IOException;
 
     /**
-     * Returns true if the content is empty.
+     * <p>Returns true if the content is empty.
      *
      * @return true if no content to be displayed else return false
      */
     public abstract boolean isEmpty();
 
     /**
-     * Returns true if this content does not affect the output and can be discarded.
+     * <p>Returns true if this content does not affect the output and can be discarded.
      * The default implementation considers empty content as discardable.
      *
      * @return true if this content can be discarded without affecting the output
@@ -136,21 +136,21 @@ public abstract class Content {
     }
 
     /**
-     * {@return the number of characters of plain text content in this object}
+     * <p>{@return the number of characters of plain text content in this object}
      */
     public int charCount() {
         return 0;
     }
 
     /**
-     * {@return the plain text of this content with HTML tags removed}
+     * <p>{@return the plain text of this content with HTML tags removed}
      */
     public Content stripTags() {
         return this;
     }
 
     /**
-     * {@return true if the content is "phrasing content"}
+     * <p>{@return true if the content is "phrasing content"}
      *
      * Phrasing content is content that may appear in a paragraph, such as text, or certain HTML elements.
      *

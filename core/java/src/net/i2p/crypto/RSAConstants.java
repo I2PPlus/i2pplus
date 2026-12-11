@@ -6,19 +6,19 @@ import java.math.BigInteger;
 import java.security.spec.RSAKeyGenParameterSpec;
 
 /**
- * Constants for RSA.
+ * <p>Constants for RSA.
  *
  * @since 0.9.9
  */
 final class RSAConstants {
 
     /**
-     * Every key spec and constant below is static, so an instance carries nothing.
+     * <p>Every key spec and constant below is static, so an instance carries nothing.
      */
     RSAConstants() {}
 
     /**
-     * Build a key generation parameter spec.
+     * <p>Build a key generation parameter spec.
      *
      * @param size the key size in bits
      * @param exp the public exponent
@@ -28,15 +28,15 @@ final class RSAConstants {
         return new RSAKeyGenParameterSpec(size, exp);
     }
 
-    /** The Fermat prime 65537, the usual RSA public exponent. */
+    /** <p>The Fermat prime 65537, the usual RSA public exponent. */
     private static final BigInteger F4 = new NativeBigInteger(RSAKeyGenParameterSpec.F4);
 
-    /** RSA 1024-bit with F4 exponent. */
+    /** <p>RSA 1024-bit with F4 exponent. */
     public static final RSAKeyGenParameterSpec F4_1024_SPEC = genSpec(1024, F4);
-    /** RSA 2048-bit with F4 exponent. */
+    /** <p>RSA 2048-bit with F4 exponent. */
     public static final RSAKeyGenParameterSpec F4_2048_SPEC = genSpec(2048, F4);
-    /** RSA 3072-bit with F4 exponent. */
+    /** <p>RSA 3072-bit with F4 exponent. */
     public static final RSAKeyGenParameterSpec F4_3072_SPEC = genSpec(3072, F4);
-    /** RSA 4096-bit with F4 exponent. */
+    /** <p>RSA 4096-bit with F4 exponent. */
     public static final RSAKeyGenParameterSpec F4_4096_SPEC = genSpec(4096, F4);
 }

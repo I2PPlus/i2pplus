@@ -15,7 +15,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * Ordering-contract tests for {@link PrioritySendPool}.
+ * <p>Ordering-contract tests for {@link PrioritySendPool}.
  *
  * The pool's dequeue order is a priority queue, so its semantics are load
  * bearing: client data must overtake transit, equal priorities must stay FIFO,
@@ -28,7 +28,7 @@ import net.i2p.router.RouterTestHelper;
  */
 public class PrioritySendPoolTest {
 
-    /** Shared: nothing here touches router state, only OutNetMessage construction. */
+    /** <p>Shared: nothing here touches router state, only OutNetMessage construction. */
     private static RouterContext _ctx;
 
     @BeforeClass
@@ -45,7 +45,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * Build a message with the given priority.
+     * <p>Build a message with the given priority.
      *
      * @param priority the message priority
      * @return a payload-free message, identified by object identity
@@ -55,7 +55,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * Poll the pool empty and collect the priorities in dequeue order.
+     * <p>Poll the pool empty and collect the priorities in dequeue order.
      *
      * @param pool the pool to drain
      * @return priorities in the order they were dequeued
@@ -70,7 +70,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * Highest priority is dequeued first regardless of arrival order.
+     * <p>Highest priority is dequeued first regardless of arrival order.
      */
     @Test
     public void testHighestPriorityFirst() {
@@ -85,7 +85,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * Equal priorities are dequeued in arrival order. The tie-break is the
+     * <p>Equal priorities are dequeued in arrival order. The tie-break is the
      * sequence number that offer() stamps, so this is what makes a burst of
      * same-priority messages leave in the order it arrived.
      */
@@ -106,7 +106,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * A full pool admits a strictly higher priority by evicting the current
+     * <p>A full pool admits a strictly higher priority by evicting the current
      * lowest, and the pool stays full afterwards.
      */
     @Test
@@ -132,7 +132,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * Equal priority is not strictly higher, so the incoming message is
+     * <p>Equal priority is not strictly higher, so the incoming message is
      * dropped and nothing already queued is evicted.
      */
     @Test
@@ -151,7 +151,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * When several messages share the lowest priority the eviction victim is
+     * <p>When several messages share the lowest priority the eviction victim is
      * the newest of them, i.e. the tail of the sorted region. This is the
      * tie-break the head index must not disturb.
      */
@@ -175,7 +175,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * size() and remainingCapacity() must report the live region, not the
+     * <p>size() and remainingCapacity() must report the live region, not the
      * backing array, which retains a dead prefix between compactions.
      */
     @Test
@@ -194,7 +194,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * Drive the pool past the compaction threshold repeatedly and confirm the
+     * <p>Drive the pool past the compaction threshold repeatedly and confirm the
      * order and the counts survive. Compaction discards the dead prefix of the
      * backing array. A wrong shift here would duplicate or drop messages
      * rather than merely reorder them.
@@ -217,7 +217,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * Reusing a pool that has been drained past the compaction threshold must
+     * <p>Reusing a pool that has been drained past the compaction threshold must
      * still insert in sorted order - compaction resets the head to zero, and
      * insertion has to binary-search from there.
      */
@@ -239,7 +239,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * drainTo() must emit only the live region, in dequeue order, so that
+     * <p>drainTo() must emit only the live region, in dequeue order, so that
      * {@link net.i2p.router.transport.TransportImpl#resizeSendPool} re-offers the pending messages correctly.
      */
     @Test
@@ -260,7 +260,7 @@ public class PrioritySendPoolTest {
     }
 
     /**
-     * A shrinking capacity only takes effect for later offers. Messages
+     * <p>A shrinking capacity only takes effect for later offers. Messages
      * already queued stay put. Each subsequent offer sheds one tail message
      * when the pool is over the new capacity, which is the documented
      * "evicted on the next offer()" behaviour.

@@ -1,16 +1,16 @@
 package com.mpatric.mp3agic;
 
 /**
- * A mutable integer wrapper class that allows modification of the integer value.
+ * <p>A mutable integer wrapper class that allows modification of the integer value.
  * Used primarily for counting occurrences in collections.
  */
 public class MutableInteger {
 
-    /** The wrapped count, read and written through the accessors. */
+    /** <p>The wrapped count, read and written through the accessors. */
     private int value;
 
     /**
-     * Constructs a MutableInteger with the specified initial value.
+     * <p>Constructs a MutableInteger with the specified initial value.
      *
      * @param value the initial value
      */
@@ -19,14 +19,14 @@ public class MutableInteger {
     }
 
     /**
-     * Increments the integer value by 1.
+     * <p>Increments the integer value by 1.
      */
     public void increment() {
         value++;
     }
 
     /**
-     * Returns the current integer value.
+     * <p>Returns the current integer value.
      *
      * @return the current value
      */
@@ -35,7 +35,7 @@ public class MutableInteger {
     }
 
     /**
-     * Sets the integer value to the specified value.
+     * <p>Sets the integer value to the specified value.
      *
      * @param value the new value to set
      */

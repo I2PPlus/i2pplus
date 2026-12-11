@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Pins the wait reported on a build rejected by an unresolved next hop
+ * <p>Pins the wait reported on a build rejected by an unresolved next hop
  * ({@link BuildHandler#lookupWaitSegment}).
  *
  * <p>Two of the three reject paths armed a lookup and one did not: the
@@ -21,11 +21,11 @@ import org.junit.Test;
  */
 public class BuildHandlerRejectWaitTest {
 
-    /** Arbitrary wall-clock time the lookup would have been armed at. */
+    /** <p>Arbitrary wall-clock time the lookup would have been armed at. */
     private static final long START = 1_700_000_000_000L;
 
     /**
-     * The held path: no lookup was ever armed, so the row says nothing about a
+     * <p>The held path: no lookup was ever armed, so the row says nothing about a
      * wait rather than inventing the grant.
      */
     @Test
@@ -34,14 +34,14 @@ public class BuildHandlerRejectWaitTest {
         assertEquals("", BuildHandler.lookupWaitSegment(-1, START + 8_000));
     }
 
-    /** A clock that moved backwards cannot report a negative wait. */
+    /** <p>A clock that moved backwards cannot report a negative wait. */
     @Test
     public void testBackwardsClockHasNoWaitSegment() {
         assertEquals("", BuildHandler.lookupWaitSegment(START, START - 1));
     }
 
     /**
-     * A lookup that did run reports how long it held the request, with the unit
+     * <p>A lookup that did run reports how long it held the request, with the unit
      * from the house duration formatter rather than a unit written here.
      */
     @Test
@@ -52,7 +52,7 @@ public class BuildHandlerRejectWaitTest {
         assertEquals(" * Waited: 4m", BuildHandler.lookupWaitSegment(START, START + 240_000));
     }
 
-    /** A lookup that answered immediately still gets its segment. */
+    /** <p>A lookup that answered immediately still gets its segment. */
     @Test
     public void testZeroWaitStillReports() {
         assertEquals(" * Waited: 0ms", BuildHandler.lookupWaitSegment(START, START));

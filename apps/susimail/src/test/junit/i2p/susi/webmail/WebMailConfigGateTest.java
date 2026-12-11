@@ -10,7 +10,7 @@ import java.util.Properties;
 import org.junit.Test;
 
 /**
- * Who may read and rewrite the global mail settings.
+ * <p>Who may read and rewrite the global mail settings.
  *
  * <p>The defect: the settings page was reachable and saveable without ever signing into
  * a mailbox. The page printed the whole on-disk config, and one POST carrying a form
@@ -31,13 +31,13 @@ import org.junit.Test;
  */
 public class WebMailConfigGateTest {
 
-    /** The POP3 port in force, which a settings POST must not move. */
+    /** <p>The POP3 port in force, which a settings POST must not move. */
     private static final String POP3_IN_FORCE = "7660";
-    /** The SMTP port in force. */
+    /** <p>The SMTP port in force. */
     private static final String SMTP_IN_FORCE = "7659";
 
     /**
-     * A fixture group for the settings gate; it holds no state.
+     * <p>A fixture group for the settings gate; it holds no state.
      *
      * @since 0.9.72+
      */
@@ -57,7 +57,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The defect: a session that cannot sign in - the mailbox password changed on the
+     * <p>The defect: a session that cannot sign in - the mailbox password changed on the
      * server - was refused the settings page outright, and the only way to change
      * anything was to hand-edit susimail.config. The page is open to it now, and says
      * what the save will need instead of refusing to show anything.
@@ -73,7 +73,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The notice is escaped like any other text on the page, and is absent when the save
+     * <p>The notice is escaped like any other text on the page, and is absent when the save
      * is open to the session.
      */
     @Test
@@ -86,7 +86,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * A first run has no file on disk to protect and no mailbox to sign into, so the
+     * <p>A first run has no file on disk to protect and no mailbox to sign into, so the
      * save that creates the file is open.
      */
     @Test
@@ -96,7 +96,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * A save from a session with no mailbox in hand is refused even when it carries a
+     * <p>A save from a session with no mailbox in hand is refused even when it carries a
      * password, because there is no login to check it against.
      */
     @Test
@@ -107,7 +107,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The defect: a session that signed in and then logged out kept its user name, lost
+     * <p>The defect: a session that signed in and then logged out kept its user name, lost
      * its hashed password, and could rewrite the global settings with nothing to prove.
      * The mailbox in hand is the proof now, and a logout takes it away.
      */
@@ -119,7 +119,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The defect: a save carrying only the form nonce, and no password, used to write
+     * <p>The defect: a save carrying only the form nonce, and no password, used to write
      * the file. It does not now.
      */
     @Test
@@ -129,7 +129,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The right password saves, the wrong one does not, and the wrong one says so.
+     * <p>The right password saves, the wrong one does not, and the wrong one says so.
      */
     @Test
     public void testTheRightPasswordSavesAndTheWrongOneDoesNot() {
@@ -140,7 +140,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * A mailbox signed into without a password has no secret to ask back, so the mailbox
+     * <p>A mailbox signed into without a password has no secret to ask back, so the mailbox
      * in hand is the proof - which is only worth anything while the mailbox is there, as
      * the case above shows.
      */
@@ -150,7 +150,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The check cannot be worked through: once the session has guessed often enough,
+     * <p>The check cannot be worked through: once the session has guessed often enough,
      * even the right password is refused until the account is signed into again.
      */
     @Test
@@ -165,7 +165,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The defect: one POST could set ports.pop3 and redirect where the next login's
+     * <p>The defect: one POST could set ports.pop3 and redirect where the next login's
      * cleartext USER and PASS go. The ports stay where they are.
      */
     @Test
@@ -181,7 +181,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * A settings change that does not touch the ports is left alone, including the
+     * <p>A settings change that does not touch the ports is left alone, including the
      * policy that decides whether HTML messages are rendered.
      */
     @Test
@@ -194,7 +194,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * Dropping a pinned key from the text area does not drop it from the file either:
+     * <p>Dropping a pinned key from the text area does not drop it from the file either:
      * the value in force is put back, and a key that was never set stays unset.
      */
     @Test
@@ -212,7 +212,7 @@ public class WebMailConfigGateTest {
     }
 
     /**
-     * The host is kept by its own rule, which allows localhost as well as the value in
+     * <p>The host is kept by its own rule, which allows localhost as well as the value in
      * force; the port pinning does not interfere with it.
      */
     @Test

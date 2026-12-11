@@ -6,7 +6,7 @@
 package org.cybergarage.upnp.event;
 
 /**
- * Represents a UPnP event property containing a name-value pair.
+ * <p>Represents a UPnP event property containing a name-value pair.
  *
  * <p>This class encapsulates a single property change in UPnP event notifications. Each property
  * has a name (corresponding to a state variable) and a value representing the new state of that
@@ -32,7 +32,7 @@ public class Property {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a property with empty name and value.
+     * <p>Creates a property with empty name and value.
      */
     public Property() {}
 
@@ -43,7 +43,7 @@ public class Property {
     private String name = "";
 
     /**
-     * Gets the UPnP name of this property.
+     * <p>Gets the UPnP name of this property.
      *
      * @return the UPnP name of this property, never null
      */
@@ -52,7 +52,7 @@ public class Property {
     }
 
     /**
-     * Sets the UPnP name of this property, mapping null to an empty string.
+     * <p>Sets the UPnP name of this property, mapping null to an empty string.
      *
      * @param val the UPnP name to store; null is stored as an empty string
      */
@@ -68,7 +68,7 @@ public class Property {
     private String value = "";
 
     /**
-     * Gets the current UPnP value of this property.
+     * <p>Gets the current UPnP value of this property.
      *
      * @return the current UPnP value of this property, never null
      */
@@ -77,7 +77,7 @@ public class Property {
     }
 
     /**
-     * Sets the current UPnP value, mapping null to an empty string.
+     * <p>Sets the current UPnP value, mapping null to an empty string.
      *
      * @param val the value to store; null is stored as an empty string
      */

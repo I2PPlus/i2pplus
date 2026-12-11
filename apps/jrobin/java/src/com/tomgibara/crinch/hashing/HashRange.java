@@ -19,49 +19,49 @@ package com.tomgibara.crinch.hashing;
 import java.math.BigInteger;
 
 /**
- * Records the range of values that a hash value may take. Both range values are inclusive.
+ * <p>Records the range of values that a hash value may take. Both range values are inclusive.
  *
  */
 public class HashRange {
 
 
-    /** Smallest value that fits in an int. */
+    /** <p>Smallest value that fits in an int. */
     private static final BigInteger INT_MINIMUM = BigInteger.valueOf(Integer.MIN_VALUE);
-    /** Largest value that fits in an int. */
+    /** <p>Largest value that fits in an int. */
     private static final BigInteger INT_MAXIMUM = BigInteger.valueOf(Integer.MAX_VALUE);
-    /** Smallest value that fits in a long. */
+    /** <p>Smallest value that fits in a long. */
     private static final BigInteger LONG_MINIMUM = BigInteger.valueOf(Long.MIN_VALUE);
-    /** Largest value that fits in a long. */
+    /** <p>Largest value that fits in a long. */
     private static final BigInteger LONG_MAXIMUM = BigInteger.valueOf(Long.MAX_VALUE);
 
-    /** Full int range from Integer.MIN_VALUE to Integer.MAX_VALUE */
+    /** <p>Full int range from Integer.MIN_VALUE to Integer.MAX_VALUE */
     public static final HashRange FULL_INT_RANGE = new HashRange(INT_MINIMUM, INT_MAXIMUM);
-    /** Positive int range from 1 to Integer.MAX_VALUE */
+    /** <p>Positive int range from 1 to Integer.MAX_VALUE */
     public static final HashRange POSITIVE_INT_RANGE = new HashRange(BigInteger.ONE, INT_MAXIMUM);
-    /** Full long range from Long.MIN_VALUE to Long.MAX_VALUE */
+    /** <p>Full long range from Long.MIN_VALUE to Long.MAX_VALUE */
     public static final HashRange FULL_LONG_RANGE = new HashRange(LONG_MINIMUM, LONG_MAXIMUM);
-    /** Positive long range from 1 to Long.MAX_VALUE */
+    /** <p>Positive long range from 1 to Long.MAX_VALUE */
     public static final HashRange POSITIVE_LONG_RANGE = new HashRange(BigInteger.ONE, LONG_MAXIMUM);
 
 
-    /** Smallest value in the range, included. */
+    /** <p>Smallest value in the range, included. */
     private final BigInteger minimum;
-    /** Largest value in the range, excluded. */
+    /** <p>Largest value in the range, excluded. */
     private final BigInteger maximum;
-    /** True if the bounds fit in an int. */
+    /** <p>True if the bounds fit in an int. */
     private final boolean intBounded;
-    /** True if the bounds fit in a long. */
+    /** <p>True if the bounds fit in a long. */
     private final boolean longBounded;
-    /** Cached count of values in the range. */
+    /** <p>Cached count of values in the range. */
     private BigInteger size = null;
-    /** Cached flag if the size fits an int. */
+    /** <p>Cached flag if the size fits an int. */
     private Boolean intSized = null;
-    /** Cached flag if the size fits a long. */
+    /** <p>Cached flag if the size fits a long. */
     private Boolean longSized = null;
 
 
     /**
-     * Construct a HashRange with BigInteger bounds.
+     * <p>Construct a HashRange with BigInteger bounds.
      *
      * @param minimum the minimum value (inclusive)
      * @param maximum the maximum value (inclusive)
@@ -78,7 +78,7 @@ public class HashRange {
     }
 
     /**
-     * Construct a HashRange with int bounds.
+     * <p>Construct a HashRange with int bounds.
      *
      * @param minimum the minimum value (inclusive)
      * @param maximum the maximum value (inclusive)
@@ -88,7 +88,7 @@ public class HashRange {
     }
 
     /**
-     * Construct a HashRange with long bounds.
+     * <p>Construct a HashRange with long bounds.
      *
      * @param minimum the minimum value (inclusive)
      * @param maximum the maximum value (inclusive)
@@ -99,7 +99,7 @@ public class HashRange {
 
 
     /**
-     * Checks whether this range starts at zero.
+     * <p>Checks whether this range starts at zero.
      * @return true if the minimum value is zero
      */
     public boolean isZeroBased() {
@@ -107,7 +107,7 @@ public class HashRange {
     }
 
     /**
-     * Checks whether both endpoints fit within the range of an int.
+     * <p>Checks whether both endpoints fit within the range of an int.
      * @return true if the range fits within int bounds
      */
     public boolean isIntBounded() {
@@ -115,7 +115,7 @@ public class HashRange {
     }
 
     /**
-     * Checks whether both endpoints fit within the range of a long.
+     * <p>Checks whether both endpoints fit within the range of a long.
      * @return true if the range fits within long bounds
      */
     public boolean isLongBounded() {
@@ -123,7 +123,7 @@ public class HashRange {
     }
 
     /**
-     * The lower bound of this range, inclusive.
+     * <p>The lower bound of this range, inclusive.
      * @return the minimum value
      */
     public BigInteger getMinimum() {
@@ -131,7 +131,7 @@ public class HashRange {
     }
 
     /**
-     * The upper bound of this range, inclusive.
+     * <p>The upper bound of this range, inclusive.
      * @return the maximum value
      */
     public BigInteger getMaximum() {
@@ -139,7 +139,7 @@ public class HashRange {
     }
 
     /**
-     * The number of values this range spans, the maximum less the minimum plus one.
+     * <p>The number of values this range spans, the maximum less the minimum plus one.
      * @return the size of the range
      */
     public BigInteger getSize() {
@@ -147,7 +147,7 @@ public class HashRange {
     }
 
     /**
-     * Checks whether the size of this range fits within an int.
+     * <p>Checks whether the size of this range fits within an int.
      * @return true if the size fits within int range
      */
     public boolean isIntSized() {
@@ -156,7 +156,7 @@ public class HashRange {
     }
 
     /**
-     * Checks whether the size of this range fits within a long.
+     * <p>Checks whether the size of this range fits within a long.
      * @return true if the size fits within long range
      */
     public boolean isLongSized() {
@@ -166,7 +166,7 @@ public class HashRange {
 
 
     /**
-     * Creates an equivalent range whose minimum is zero.
+     * <p>Creates an equivalent range whose minimum is zero.
      * @return a zero-based version of this range
      */
     public HashRange zeroBased() {

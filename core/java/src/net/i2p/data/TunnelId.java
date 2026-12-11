@@ -13,7 +13,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Tunnel identifier: a 32-bit unsigned value, held in a long, that names a
+ * <p>Tunnel identifier: a 32-bit unsigned value, held in a long, that names a
  * tunnel within the network database and in lease sets.
  * <p>Value:</p>
  * <ul>
@@ -46,14 +46,14 @@ import java.io.OutputStream;
  *
  */
 public class TunnelId {
-    /** LOCKING: this, see {@link #setTunnelId(long)}. */
+    /** <p>LOCKING: this, see {@link #setTunnelId(long)}. */
     private long _tunnelId;
 
-    /** Maximum tunnel ID value (2^32 - 1). */
+    /** <p>Maximum tunnel ID value (2^32 - 1). */
     public static final long MAX_ID_VALUE = 0xffffffffL;
 
     /**
-     * Create a TunnelId with the invalid value -1, for reading from a stream
+     * <p>Create a TunnelId with the invalid value -1, for reading from a stream
      * or for setTunnelId().
      */
     public TunnelId() {
@@ -61,7 +61,7 @@ public class TunnelId {
     }
 
     /**
-     * 1 to 0xffffffff.
+     * <p>1 to 0xffffffff.
      * @param id 1 to 0xffffffff
      * @throws IllegalArgumentException if less than or equal to zero or greater than max value
      */
@@ -70,7 +70,7 @@ public class TunnelId {
     }
 
     /**
-     * Tunnel ID, or -1 if not set or not yet read.
+     * <p>Tunnel ID, or -1 if not set or not yet read.
      *
      * @return the tunnel ID
      */
@@ -79,7 +79,7 @@ public class TunnelId {
     }
 
     /**
-     * Sets the tunnel ID for this lease, replacing any previous value.
+     * <p>Sets the tunnel ID for this lease, replacing any previous value.
      *
      * @param id 1 to 0xffffffff
      * @throws IllegalArgumentException if less than or equal to zero or greater than max value
@@ -90,7 +90,7 @@ public class TunnelId {
     }
 
     /**
-     * Read the tunnel ID from a stream.
+     * <p>Read the tunnel ID from a stream.
      *
      * @param in the input stream to read from
      * @throws DataFormatException if the data is invalid
@@ -101,7 +101,7 @@ public class TunnelId {
     }
 
     /**
-     * Write the tunnel ID to a stream.
+     * <p>Write the tunnel ID to a stream.
      *
      * @param out the output stream to write to
      * @throws DataFormatException if the data is invalid
@@ -112,7 +112,7 @@ public class TunnelId {
     }
 
     /**
-     * Two TunnelIds are equal when their IDs are equal. Two unset
+     * <p>Two TunnelIds are equal when their IDs are equal. Two unset
      * TunnelIds (both -1) are equal to each other.
      *
      * @param obj the object to compare
@@ -126,7 +126,7 @@ public class TunnelId {
     }
 
     /**
-     * The low 32 bits of the ID, which is the whole valid range, or -1 if
+     * <p>The low 32 bits of the ID, which is the whole valid range, or -1 if
      * the ID is not set.
      *
      * @return the hash code
@@ -137,7 +137,7 @@ public class TunnelId {
     }
 
     /**
-     * The ID in decimal.
+     * <p>The ID in decimal.
      *
      * @return a string representation
      */

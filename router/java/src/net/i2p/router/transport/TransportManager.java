@@ -57,7 +57,7 @@ import net.i2p.util.VersionComparator;
 import static net.i2p.router.transport.Transport.AddressSource.*;
 
 /**
- * Central coordinator for all I2P transport protocols.
+ * <p>Central coordinator for all I2P transport protocols.
  * <p>
  * This class manages the lifecycle, configuration, and coordination
  * of all enabled transport protocols (NTCP, UDP, SSU, etc.).
@@ -98,31 +98,31 @@ import static net.i2p.router.transport.Transport.AddressSource.*;
  * for external use. Implementation details may change without notice.
  */
 public class TransportManager implements TransportEventListener {
-    /** Logger for the transports. */
+    /** <p>Logger for the transports. */
     private final Log _log;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
     /**
-     * Converted from List to prevent concurrent modification exceptions.
+     * <p>Converted from List to prevent concurrent modification exceptions.
      * If we want more than one transport with the same style we will have to change this.
      */
     private final Map<String, Transport> _transports;
-            /** Locking: this. */
+            /** <p>Locking: this. */
     private final Map<String, Transport> _pluggableTransports;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The UPnP port forwarding manager. */
+    /** <p>The UPnP port forwarding manager. */
     private final UPnPManager _upnpManager;
-    /** Timer refreshing the UPnP mappings. */
+    /** <p>Timer refreshing the UPnP mappings. */
     private final SimpleTimer2.TimedEvent _upnpRefresher;
-    /** Factory for the NTCP2 and SSU2 key agreements. */
+    /** <p>Factory for the NTCP2 and SSU2 key agreements. */
     private final X25519KeyFactory _xdhThread;
-    /** True if UDP transports are enabled. */
+    /** <p>True if UDP transports are enabled. */
     private final boolean _enableUDP;
-    /** True while a UPnP update is queued. */
+    /** <p>True while a UPnP update is queued. */
     private boolean _upnpUpdateQueued;
     /**
-     * Cached {@link #getEstablished()} result.  Held as a single immutable holder so
+     * <p>Cached {@link #getEstablished()} result.  Held as a single immutable holder so
      * that publishing the list and its deadline is one volatile write — two
      * separate volatiles would let a reader pair a fresh deadline with the
      * previous list.
@@ -130,22 +130,22 @@ public class TransportManager implements TransportEventListener {
      * @since 0.9.71+
      */
     private volatile EstablishedSnapshot _establishedCache;
-            /** How long a getEstablished() snapshot is reused, in ms. @since 0.9.71+. */
+            /** <p>How long a getEstablished() snapshot is reused, in ms. @since 0.9.71+. */
     private static final long ESTABLISHED_CACHE_TTL = 1000;
 
     /**
-     * Immutable getEstablished() snapshot plus its expiry, holding an
+     * <p>Immutable getEstablished() snapshot plus its expiry, holding an
      * unmodifiable peer hash list and the wall-clock ms after which the
      * snapshot is stale.
      */
     private static final class EstablishedSnapshot {
-        /** Peers in the summary. */
+        /** <p>Peers in the summary. */
         private final List<Hash> peers;
-        /** When the summary expires. */
+        /** <p>When the summary expires. */
         private final long expiresAt;
 
         /**
-         * Creates a snapshot of established peers valid until the given time.
+         * <p>Creates a snapshot of established peers valid until the given time.
          *
          * @param peers the unmodifiable peer hash list
          * @param expiresAt wall-clock ms after which this snapshot is stale
@@ -156,50 +156,50 @@ public class TransportManager implements TransportEventListener {
         }
     }
 
-            /** Property enabling the UDP transport; defaults to true. */
+            /** <p>Property enabling the UDP transport; defaults to true. */
     public static final String PROP_ENABLE_UDP = "i2np.udp.enable";
-            /** Property enabling the NTCP transport; defaults to true. */
+            /** <p>Property enabling the NTCP transport; defaults to true. */
     public static final String PROP_ENABLE_NTCP = "i2np.ntcp.enable";
-            /** Property enabling UPnP port forwarding; defaults to true. */
+            /** <p>Property enabling UPnP port forwarding; defaults to true. */
     public static final String PROP_ENABLE_UPNP = "i2np.upnp.enable";
-            /** Enable UPnP for IPv6. */
+            /** <p>Enable UPnP for IPv6. */
     public static final String PROP_ENABLE_UPNP_IPV6 = "i2np.upnp.ipv6.enable";
-            /** Default UPnP IPv6 enable. */
+            /** <p>Default UPnP IPv6 enable. */
     public static final boolean DEFAULT_ENABLE_UPNP_IPV6 = true;
-    /** Java property naming a SOCKS proxy. */
+    /** <p>Java property naming a SOCKS proxy. */
     private static final String PROP_JAVA_PROXY1 = "socksProxyHost";
-    /** Java property enabling the system proxies. */
+    /** <p>Java property enabling the system proxies. */
     private static final String PROP_JAVA_PROXY2 = "java.net.useSystemProxies";
-    /** Java property naming the HTTP proxy. */
+    /** <p>Java property naming the HTTP proxy. */
     private static final String PROP_JAVA_PROXY3 = "http.proxyHost";
-    /** Java property naming the HTTPS proxy. */
+    /** <p>Java property naming the HTTPS proxy. */
     private static final String PROP_JAVA_PROXY4 = "https.proxyHost";
 
-            /** Not forever, since they may update. */
+            /** <p>Not forever, since they may update. */
     private static final long SIGTYPE_BANLIST_DURATION = 36*60*60*1000L;
-    /** Interval between UPnP mapping refreshes. */
+    /** <p>Interval between UPnP mapping refreshes. */
     private static final long UPNP_REFRESH_TIME = UPnP.LEASE_TIME_SECONDS * 1000L / 3;
-    /** XOR value randomizing the message id bloom filter. */
+    /** <p>XOR value randomizing the message id bloom filter. */
     private final long _msgIDBloomXor;
-    /** Rate stat periods for the transport statistics. */
+    /** <p>Rate stat periods for the transport statistics. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Interval for the outbound connection maintainer (60 seconds).
+     * <p>Interval for the outbound connection maintainer (60 seconds).
      * Periodically checks whether we have enough outbound connections
      * to Fast peers and proactively establishes new ones.
      */
     private static final long MAINTAINER_INTERVAL = 60*1000L;
-            /** Maximum per-cycle establishments to avoid flooding the network. */
+            /** <p>Maximum per-cycle establishments to avoid flooding the network. */
     private static final int MAINTAINER_MAX_PER_CYCLE = 10;
-            /** Minimum outbound Fast connections to maintain (below this, we establish more). */
+            /** <p>Minimum outbound Fast connections to maintain (below this, we establish more). */
     private static final int MAINTAINER_MIN_OUTBOUND = 150;
 
-    /** Timer maintaining the outbound capacity. */
+    /** <p>Timer maintaining the outbound capacity. */
     private OutboundMaintainerEvent _outboundMaintainer;
 
     /**
-     * Create the counters the transport dispatch and banlisting paths write.
+     * <p>Create the counters the transport dispatch and banlisting paths write.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written
@@ -255,7 +255,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Manager for all enabled transports.
+     * <p>Manager for all enabled transports.
      *
      * @param context the context whose transports this manager will create and own
      */
@@ -280,7 +280,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Detect system settings and log warnings.
+     * <p>Detect system settings and log warnings.
      * ref: https://docs.oracle.com/javase/8/docs/api/java/net/doc-files/net-properties.html
      *
      * @return true if a system proxy is configured, which disables UPnP; also
@@ -331,7 +331,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Register and start a pluggable transport.
+     * <p>Register and start a pluggable transport.
      * <p>
      * This method registers a new pluggable transport (not NTCP or SSU)
      * with the transport manager and starts it if this is the first
@@ -372,7 +372,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Stop and unregister a pluggable transport.
+     * <p>Stop and unregister a pluggable transport.
      * <p>
      * This method gracefully shuts down a pluggable transport
      * (not NTCP or SSU) and removes it from the
@@ -405,7 +405,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * The X25519 key factory used by transports.
+     * <p>The X25519 key factory used by transports.
      * <p>
      * This method returns the key factory that provides
      * X25519 key pairs for transport encryption operations.
@@ -420,7 +420,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Adds a started transport to the lists.
+     * <p>Adds a started transport to the lists.
      *
      * @param transport the transport to add
      */
@@ -433,7 +433,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Removes a stopped transport from the lists.
+     * <p>Removes a stopped transport from the lists.
      *
      * @param transport the transport to remove
      */
@@ -445,7 +445,7 @@ public class TransportManager implements TransportEventListener {
             _log.warn("Removing transport [" + transport.getStyle() + "]");
     }
 
-    /** Applies the current config to the running transports. */
+    /** <p>Applies the current config to the running transports. */
     private void configTransports() {
         Transport udp = null;
         if (_enableUDP) {
@@ -475,7 +475,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Whether the NTCP transport is enabled.
+     * <p>Whether the NTCP transport is enabled.
      *
      * @param ctx the context to read the NTCP enable property from
      * @return true if NTCP enabled
@@ -485,7 +485,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Notify transport of ALL routable interface addresses, including IPv6.
+     * <p>Notify transport of ALL routable interface addresses, including IPv6.
      * It's the transport's job to ignore what it can't handle.
      *
      * @param t the transport to notify
@@ -495,7 +495,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Notify all transports of ALL routable interface addresses, including IPv6.
+     * <p>Notify all transports of ALL routable interface addresses, including IPv6.
      * It's the transport's job to ignore what it can't handle.
      * @since 0.9.34
      */
@@ -504,7 +504,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Notify transports of ALL routable interface addresses, including IPv6.
+     * <p>Notify transports of ALL routable interface addresses, including IPv6.
      * It's the transport's job to ignore what it can't handle.
      *
      * @param ts the transports to notify
@@ -595,7 +595,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Initialize from interfaces, and callback from UPnP or SSU.
+     * <p>Initialize from interfaces, and callback from UPnP or SSU.
      * See {@code CSFI.notifyReplaceAddress()}.
      * Tell all transports... but don't loop.
      *
@@ -613,7 +613,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Remove all ipv4 or ipv6 addresses.
+     * <p>Remove all ipv4 or ipv6 addresses.
      * See {@code CSFI.notifyRemoveAddress()}.
      * Tell all transports... but don't loop.
      *
@@ -631,7 +631,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Callback from UPnP, reporting whether the port mapping was established.
+     * <p>Callback from UPnP, reporting whether the port mapping was established.
      *
      * @param style the transport style the mapping was requested for, e.g. SSU
      * @param ip the local address the mapping was requested on
@@ -646,7 +646,7 @@ public class TransportManager implements TransportEventListener {
             t.forwardPortStatus(ip, port, externalPort, success, reason);
     }
 
-            /** Start listening on all configured transports. */
+            /** <p>Start listening on all configured transports. */
     synchronized void startListening() {
         if (_xdhThread != null && _xdhThread.getState() == Thread.State.NEW)
             _xdhThread.start();
@@ -689,7 +689,7 @@ public class TransportManager implements TransportEventListener {
     }
 
             /**
-             * Restart all transports (stop, wait, start).
+             * <p>Restart all transports (stop, wait, start).
              * <p>The five-second wait for the transports to finish stopping is
              * taken under this object's monitor, which is the same monitor as
              * {@code startListening()}, {@code stopListening()},
@@ -704,7 +704,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Can be restarted.
+     * <p>Can be restarted.
      */
     synchronized void stopListening() {
         if (_upnpManager != null) {
@@ -718,7 +718,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Cannot be restarted.
+     * <p>Cannot be restarted.
      * @since 0.9
      */
     synchronized void shutdown() {
@@ -730,7 +730,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * The registered transport for the given style.
+     * <p>The registered transport for the given style.
      *
      * @param style a transport style, e.g. {@link Transport#STYLE_SSU}
      * @return the transport for the given style or null
@@ -740,14 +740,14 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Count of the registered transports.
+     * <p>Count of the registered transports.
      *
      * @return the number in the list
      */
     int getTransportCount() { return _transports.size(); }
 
     /**
-     * The registered transports by style, for the console pages that enumerate them.
+     * <p>The registered transports by style, for the console pages that enumerate them.
      *
      * @return SortedMap of style to Transport (a copy)
      * @since 0.9.31
@@ -761,7 +761,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Adaptive tuner from the UDP transport.
+     * <p>Adaptive tuner from the UDP transport.
      *
      * @return the adaptive tuner, or null if not available
      * @since 0.9.70+
@@ -774,7 +774,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * How many peers are we currently connected to, that we have
+     * <p>How many peers are we currently connected to, that we have
      * sent a message to or received a message from in the last five minutes.
      * @return the summed count across every transport
      */
@@ -787,7 +787,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * How many peers we have sent to in the last minute, summed across transports.
+     * <p>How many peers we have sent to in the last minute, summed across transports.
      * <p>Each transport owns the window, so this is a strict sum and not a union: a
      * peer reachable over both NTCP and UDP counts on each. The transports maintain
      * this by summing two such counts, matching how {@link #countActivePeers} is
@@ -806,7 +806,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Is at least one transport below its outbound connection limit + some margin
+     * <p>Is at least one transport below its outbound connection limit + some margin
      * Use for throttling in the router.
      *
      * @param pct percent of limit 0-100
@@ -820,10 +820,10 @@ public class TransportManager implements TransportEventListener {
         return false;
     }
 
-    /** Share of capacity counted as high. */
+    /** <p>Share of capacity counted as high. */
     private static final int HIGH_CAPACITY_PCT = 50;
     /**
-     * Are all transports well below their outbound connection limit
+     * <p>Are all transports well below their outbound connection limit
      * Use for throttling in the router.
      *
      * @return true if every transport is under {@link #HIGH_CAPACITY_PCT} of its
@@ -840,7 +840,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Is at least one transport below its inbound connection limit + some margin
+     * <p>Is at least one transport below its inbound connection limit + some margin
      * Use for throttling in the router.
      *
      * @param pct percent of limit 0-100
@@ -856,7 +856,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Return our peer clock skews on all transports.
+     * <p>Return our peer clock skews on all transports.
      * List composed of Long, each element representing a peer skew in seconds.
      * A positive number means our clock is ahead of theirs.
      * Note: this method returns them in whimsical order.
@@ -873,7 +873,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Previously returned short, now enum as of 0.9.20.
+     * <p>Previously returned short, now enum as of 0.9.20.
      * @return the best status of any transport
      */
     Status getReachabilityStatus() {
@@ -887,7 +887,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Whether any transport is backlogged to the given peer.
+     * <p>Whether any transport is backlogged to the given peer.
      * @param peer the peer's {@link RouterIdentity} hash
      * @return true if any transport is backlogged to peer
      */
@@ -900,7 +900,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Whether any transport has an established connection to the given peer.
+     * <p>Whether any transport has an established connection to the given peer.
      * @param peer the peer's {@link RouterIdentity} hash
      * @return true if any transport has an established connection
      */
@@ -913,7 +913,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Whether any transport closed a session to this peer for idleness recently.
+     * <p>Whether any transport closed a session to this peer for idleness recently.
      * True when at least one transport remembers such a close, which is enough to
      * attribute a connectivity loss to this router rather than to the peer.
      *
@@ -931,7 +931,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Check if any transport has a connection attempt in progress for the peer.
+     * <p>Check if any transport has a connection attempt in progress for the peer.
      *
      * @param peer hash of the peer to check
      * @return true if at least one transport is currently establishing
@@ -946,7 +946,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * The list of peer hashes with established connections, may be empty.
+     * <p>The list of peer hashes with established connections, may be empty.
      * <p>
      * The result is an unmodifiable snapshot shared across callers for up to
      * {@link #ESTABLISHED_CACHE_TTL} ms. Merging cost two list allocations
@@ -985,7 +985,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Tell the transports that we may disconnect from this peer.
+     * <p>Tell the transports that we may disconnect from this peer.
      * This is advisory only.
      *
      * @param peer the peer that may be dropped
@@ -998,7 +998,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Tell the transports to disconnect from this peer.
+     * <p>Tell the transports to disconnect from this peer.
      *
      * @param peer the peer to disconnect from
      * @since 0.9.38
@@ -1010,7 +1010,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Tell the transports to disconnect from this peer with a reason for logging.
+     * <p>Tell the transports to disconnect from this peer with a reason for logging.
      *
      * @param peer the peer hash
      * @param reason reason for disconnection (for logging), may be null
@@ -1023,7 +1023,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Was the peer unreachable (outbound only) on every transport,
+     * <p>Was the peer unreachable (outbound only) on every transport,
      * based on the last time we tried it for each transport?
      * This is NOT reset if the peer contacts us.
      * A single transport that reached the peer makes this false, and with no
@@ -1041,7 +1041,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * IP of the peer from the last connection (in or out, any transport).
+     * <p>IP of the peer from the last connection (in or out, any transport).
      * This may be different from that advertised in the netDb,
      * as the peer may be hidden, or connect from a different IP, or
      * change his netDb later, in an attempt to avoid restrictions.
@@ -1057,7 +1057,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * This forces a rebuild.
+     * <p>This forces a rebuild.
      *
      * @return the addresses every transport currently publishes, after asking
      * each to refresh
@@ -1074,22 +1074,22 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Port configuration for transport protocols.
+     * <p>Port configuration for transport protocols.
      * @since IPv6
      */
     @SuppressWarnings("PMD.AvoidFieldNameMatchingTypeName")
     static class Port {
-                        /** Transport style. */
+                        /** <p>Transport style. */
         public final String style;
-                        /** Port number. */
+                        /** <p>Port number. */
         public final int port;
-                        /** True if IPv6. */
+                        /** <p>True if IPv6. */
         public final boolean isIPv6;
-                        /** IP address string. */
+                        /** <p>IP address string. */
         public final String ip;
 
         /**
-         * IPv4 only.
+         * <p>IPv4 only.
          *
          * @param style the transport style the port is for, e.g. SSU or NTCP
          * @param port the configured port number
@@ -1102,7 +1102,7 @@ public class TransportManager implements TransportEventListener {
         }
 
         /**
-         * IPv6 only.
+         * <p>IPv6 only.
          *
          * @param style the transport style the port is for, e.g. SSU or NTCP
          * @param host the IPv6 address literal the port is bound to
@@ -1117,7 +1117,7 @@ public class TransportManager implements TransportEventListener {
         }
 
         /**
-         * Hash code combining style, port, and IP.
+         * <p>Hash code combining style, port, and IP.
          *
          * @return the XOR of the style hash, the port and the IP hash
          */
@@ -1127,7 +1127,7 @@ public class TransportManager implements TransportEventListener {
         }
 
         /**
-         * Whether this port equals the given object: same transport style, same
+         * <p>Whether this port equals the given object: same transport style, same
          * port number and the same IP, comparing a null IP as equal only to null.
          *
          * @param o the object to compare against, which must be a Port to match
@@ -1145,7 +1145,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Include the published port, or the requested port, for each transport
+     * <p>Include the published port, or the requested port, for each transport
      * which we will pass along to UPnP.
      * @return one {@link Port} per transport style and address family that is
      * listening, un-firewalled and not disabled; empty when we are hidden
@@ -1191,7 +1191,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * The best bid for a message across all transports.
+     * <p>The best bid for a message across all transports.
      * @param msg the message to bid on
      * @return the winning bid or null
      */
@@ -1204,7 +1204,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * All bids for a message across all transports.
+     * <p>All bids for a message across all transports.
      * @param msg the message to bid on
      * @return list of bids, never null
      */
@@ -1239,7 +1239,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * The best bid, skipping failed transports and unreachable peers.
+     * <p>The best bid, skipping failed transports and unreachable peers.
      * @param msg the message to bid on
      * @return the winning bid or null
      */
@@ -1353,7 +1353,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Build the {@code host:port} string for a peer's first usable transport
+     * <p>Build the {@code host:port} string for a peer's first usable transport
      * address, for ban/ghost logging. Returns "" if the RouterInfo has no usable
      * address. Only called on the rare unreachable/ban path, not per message.
      *
@@ -1373,7 +1373,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Handle incoming I2NP message from a peer.
+     * <p>Handle incoming I2NP message from a peer.
      * <p>
      * This method is called by transports when they receive an
      * I2NP message that needs to be processed by the router.
@@ -1395,7 +1395,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Handle transport address change notifications.
+     * <p>Handle transport address change notifications.
      * <p>
      * This method is called when any transport reports a
      * change in its advertised addresses. The TransportManager
@@ -1432,17 +1432,17 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Delayed update of UPnP ports.
+     * <p>Delayed update of UPnP ports.
      *
      * @since 0.9.39
      */
     private class UpdatePorts extends SimpleTimer2.TimedEvent {
         /**
-         * Creates a timer on the shared simple timer pool.
+         * <p>Creates a timer on the shared simple timer pool.
          */
         public UpdatePorts() { super(_context.simpleTimer2()); }
         /**
-         * Apply the queued UPnP port updates.
+         * <p>Apply the queued UPnP port updates.
          */
         public void timeReached() {
             Set<Port> ports = getPorts();
@@ -1454,7 +1454,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Periodic refresh of UPnP ports.
+     * <p>Periodic refresh of UPnP ports.
      * This is required because UPnP leases expire.
      * UPnPManager.Rescanner finds new devices but does not refresh the ports.
      * Caller must schedule.
@@ -1463,12 +1463,12 @@ public class TransportManager implements TransportEventListener {
      */
     private class UPnPRefresher extends SimpleTimer2.TimedEvent {
         /**
-         * Creates a timer on the shared simple timer pool.
+         * <p>Creates a timer on the shared simple timer pool.
          */
         public UPnPRefresher() { super(_context.simpleTimer2()); }
 
         /**
-         * Notify transports of an address change and reschedule.
+         * <p>Notify transports of an address change and reschedule.
          */
         public void timeReached() {
             transportAddressChanged();
@@ -1477,7 +1477,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Recent error messages from all the transports.
+     * <p>Recent error messages from all the transports.
      *
      * @return the messages, aggregated and de-duplicated
      */
@@ -1490,7 +1490,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Render transport status information as HTML for console display.
+     * <p>Render transport status information as HTML for console display.
      * <p>
      * As of 0.9.31, only outputs UPnP status.
      * <p>
@@ -1520,7 +1520,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      *
@@ -1531,11 +1531,11 @@ public class TransportManager implements TransportEventListener {
         return s;
     }
 
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Looks up a localised string in the console bundle.
+     * <p>Looks up a localised string in the console bundle.
      *
      * @param s the string to translate
      * @return the localised string, or s itself when no translation exists
@@ -1545,7 +1545,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Periodically ensures we have enough outbound connections to Fast peers.
+     * <p>Periodically ensures we have enough outbound connections to Fast peers.
      * <p>
      * The transport layer creates outbound connections on-demand when a message
      * needs to be sent. However, in low-traffic scenarios or when the I2P+ pre-send
@@ -1558,14 +1558,14 @@ public class TransportManager implements TransportEventListener {
      */
     private class OutboundMaintainerEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Creates a timer on the shared simple timer pool.
+         * <p>Creates a timer on the shared simple timer pool.
          */
         public OutboundMaintainerEvent() {
             super(_context.simpleTimer2());
         }
 
         /**
-         * Run the outbound connection maintainer.
+         * <p>Run the outbound connection maintainer.
          */
         public void timeReached() {
             try {
@@ -1578,7 +1578,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Check outbound connection count and establish new ones if below threshold.
+     * <p>Check outbound connection count and establish new ones if below threshold.
      */
     private void maintainOutboundConnections() {
         List<Hash> established = getEstablished();
@@ -1616,7 +1616,7 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
-     * Trigger transport connection establishment to a peer.
+     * <p>Trigger transport connection establishment to a peer.
      * Uses a DatabaseLookupMessage to warm the connection, which triggers
      * a real handshake and keeps the session alive (peer replies with its
      * RouterInfo). NTCP crashes on null messages, so we always provide

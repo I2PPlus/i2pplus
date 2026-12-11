@@ -15,7 +15,7 @@ import net.i2p.data.DataFormatException;
 import net.i2p.data.SimpleDataStructure;
 
 /**
- * I2P data structure for SHA-1 hash values.
+ * <p>I2P data structure for SHA-1 hash values.
  * <p>
  * This class provides a SimpleDataStructure wrapper for 20-byte SHA-1 hashes
  * used throughout I2P for data integrity and identification purposes.
@@ -32,16 +32,16 @@ import net.i2p.data.SimpleDataStructure;
  */
 @SuppressWarnings({"PMD.OverrideBothEqualsAndHashcode", "checkstyle:EqualsHashCode"})
 public class SHA1Hash extends SimpleDataStructure {
-    /** Hash of the data, computed on demand and then kept. */
+    /** <p>Hash of the data, computed on demand and then kept. */
     private int _cachedHashCode;
 
     /**
-     * Number of bytes in a SHA-1 hash.
+     * <p>Number of bytes in a SHA-1 hash.
      */
     public static final int HASH_LENGTH = SHA1.HASH_LENGTH;
 
     /**
-     * Create an empty SHA-1 hash (data is null).
+     * <p>Create an empty SHA-1 hash (data is null).
      * @since 0.9.9
      */
     public SHA1Hash() {
@@ -49,7 +49,7 @@ public class SHA1Hash extends SimpleDataStructure {
     }
 
     /**
-     * Create a SHA-1 hash from the given data.
+     * <p>Create a SHA-1 hash from the given data.
      *
      * @param data the 20-byte SHA-1 hash data
      * @throws IllegalArgumentException if data is not 20 bytes (null is ok)
@@ -59,7 +59,7 @@ public class SHA1Hash extends SimpleDataStructure {
     }
 
     /**
-     * Length of a SHA-1 hash.
+     * <p>Length of a SHA-1 hash.
      * @return 20, the hash length in bytes
      */
     @Override
@@ -68,7 +68,7 @@ public class SHA1Hash extends SimpleDataStructure {
     }
 
     /**
-     * IllegalArgumentException if data is not 20 bytes (null is ok).
+     * <p>IllegalArgumentException if data is not 20 bytes (null is ok).
      * @throws IllegalArgumentException if data is not 20 bytes (null is ok)
      */
     @Override
@@ -78,7 +78,7 @@ public class SHA1Hash extends SimpleDataStructure {
     }
 
     /**
-     * Read the hash data from a stream.
+     * <p>Read the hash data from a stream.
      */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
@@ -86,7 +86,7 @@ public class SHA1Hash extends SimpleDataStructure {
         _cachedHashCode = super.hashCode();
     }
 
-    /** A Hash is a hash, so just use the first 4 bytes for speed. */
+    /** <p>A Hash is a hash, so just use the first 4 bytes for speed. */
     @Override
     public int hashCode() {
         return _cachedHashCode;

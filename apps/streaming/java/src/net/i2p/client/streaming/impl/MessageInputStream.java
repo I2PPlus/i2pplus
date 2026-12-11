@@ -17,7 +17,7 @@ import net.i2p.data.ByteArray;
 import net.i2p.util.Log;
 
 /**
- * InputStream implementation that accepts messages arriving out of order
+ * <p>InputStream implementation that accepts messages arriving out of order
  * and presents the data in proper sequence for reading.
  * <p>This class buffers incoming data blocks and reorders them transparently,
  * ensuring a continuous byte stream to the caller. It supports:
@@ -43,68 +43,68 @@ import net.i2p.util.Log;
 class MessageInputStream extends InputStream {
 
     /**
-     * Initial capacity for internal lists and maps.
+     * <p>Initial capacity for internal lists and maps.
      * Helps avoid frequent reallocations for common use cases.
      */
     private static final int INITIAL_CAPACITY = 4;
 
     /**
-     * Minimum number of ready buffers before limiting applies.
+     * <p>Minimum number of ready buffers before limiting applies.
      * Helps prevent unnecessary buffering limits on slow systems.
      */
     private static final int MIN_READY_BUFFERS = 128;
 
     /**
-     * Maximum number of packets to buffer regardless of byte size.
+     * <p>Maximum number of packets to buffer regardless of byte size.
      * Prevents excessive memory usage with small packets while allowing
      * higher packet counts for better throughput.
      */
     private static final int MAX_PACKET_COUNT = 2048;
 
-    /** Logger for the message input stream. */
+    /** <p>Logger for the message input stream. */
     private final Log _log;
     /**
-     * Fully received data blocks ready for reading, oldest first. A deque, because
+     * <p>Fully received data blocks ready for reading, oldest first. A deque, because
      * the read path consumes from the head on every block, which an ArrayList did
      * by shifting every remaining element.
      */
     private final Deque<ByteArray> _readyDataBlocks;
-    /** Current read position within the active ready block. */
+    /** <p>Current read position within the active ready block. */
     private int _readyDataBlockIndex;
-    /** ID of the highest block fully received in order. */
+    /** <p>ID of the highest block fully received in order. */
     private long _highestReadyBlockId;
-    /** ID of the highest block received (including out-of-order). */
+    /** <p>ID of the highest block received (including out-of-order). */
     private long _highestBlockId;
-    /** Blocks received out of order, keyed by block ID. */
+    /** <p>Blocks received out of order, keyed by block ID. */
     private final Map<Long, ByteArray> _notYetReadyBlocks;
 
-    /** Whether an EOF signal has been received from the remote peer. */
+    /** <p>Whether an EOF signal has been received from the remote peer. */
     private boolean _closeReceived;
-    /** Whether this stream has been closed locally for reading. */
+    /** <p>Whether this stream has been closed locally for reading. */
     private final AtomicBoolean _locallyClosed = new AtomicBoolean(false);
-    /** Read timeout in milliseconds before returning -1. */
+    /** <p>Read timeout in milliseconds before returning -1. */
     private volatile int _readTimeout = I2PSocketOptionsImpl.DEFAULT_READ_TIMEOUT;
-    /** Error that caused the stream to fail, or null if healthy. */
+    /** <p>Error that caused the stream to fail, or null if healthy. */
     private IOException _streamError;
-    /** Total number of bytes read from this stream. */
+    /** <p>Total number of bytes read from this stream. */
     private long _readTotal;
 
-    /** Largest size of one message block. */
+    /** <p>Largest size of one message block. */
     private final int _maxMessageSize; // Max size per message block
-    /** Most messages in the receive window. */
+    /** <p>Most messages in the receive window. */
     private final int _maxWindowSize;  // Max number of messages in window
 
     /**
-     * Maximum size the receive buffer can grow to via dynamic growth.
+     * <p>Maximum size the receive buffer can grow to via dynamic growth.
      * Matches ConnectionOptions default cap.
      */
     private static final int MAX_GROW_BUFFER = 8 * 1024 * 1024;
 
-    /** Largest total buffer size in bytes. */
+    /** <p>Largest total buffer size in bytes. */
     private int _maxBufferSize;  // Max total buffer size in bytes
 
     /**
-     * The size this stream was configured with. Dynamic growth goes above it,
+     * <p>The size this stream was configured with. Dynamic growth goes above it,
      * the decay never goes below it - the configured size is derived from the
      * window and the message size, so a smaller buffer would drop data the
      * window is able to deliver.
@@ -112,21 +112,21 @@ class MessageInputStream extends InputStream {
     private final int _configuredBufferSize;
 
     /**
-     * Most bytes buffered since the last decay check. The peak, not the current
+     * <p>Most bytes buffered since the last decay check. The peak, not the current
      * level, is what shows whether a grown buffer is actually in use.
      */
     private int _peakBuffered;
 
-    /** Most packets held regardless of size. */
+    /** <p>Most packets held regardless of size. */
     private final int _maxPacketCount; // Max number of packets regardless of size
 
-    /** Buffer for single byte reads. */
+    /** <p>Buffer for single byte reads. */
     private final byte[] _oneByte = new byte[1]; // For single-byte reads
-    /** Lock for the synchronized buffer access. */
+    /** <p>Lock for the synchronized buffer access. */
     private final Object _dataLock = new Object(); // Lock for synchronized access
 
     /**
-     * Sentinel used for out-of-order duplicates when stream is closed.
+     * <p>Sentinel used for out-of-order duplicates when stream is closed.
      * When locallyClosed is true and an out-of-order message arrives, we store this sentinel
      * instead of the actual payload to prevent memory accumulation while still allowing
      * {@link #canAccept(long, int)} to return true for retransmits of already-processed messages.
@@ -141,13 +141,13 @@ class MessageInputStream extends InputStream {
     private static final ByteArray DUMMY_BA = new ByteArray(null);
 
     /**
-     * Total bytes of the ready data blocks, for a fast available and
+     * <p>Total bytes of the ready data blocks, for a fast available and
      * canAccept.
      */
     private int _readyDataSize = 0;
 
     /**
-     * Total bytes held in {@link #_notYetReadyBlocks}, the counterpart of
+     * <p>Total bytes held in {@link #_notYetReadyBlocks}, the counterpart of
      * {@link #_readyDataSize} for the blocks waiting on a gap. Both halves have
      * to be counted against {@link #_maxBufferSize}: an estimate based on the
      * configured message size says nothing about the bytes actually held,
@@ -160,7 +160,7 @@ class MessageInputStream extends InputStream {
     private int _notYetReadySize = 0;
 
     /**
-     * New stream with the specified buffer limits.
+     * <p>New stream with the specified buffer limits.
      *
      * @param ctx Application context for logging and utilities
      * @param maxMessageSize Max size of a single message block
@@ -172,7 +172,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * New stream with the specified buffer limits.
+     * <p>New stream with the specified buffer limits.
      *
      * @param ctx Application context for logging and utilities
      * @param maxMessageSize Max size of a single message block
@@ -194,7 +194,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Returns the highest consecutive block ID that has been fully received and marked ready.
+     * <p>Returns the highest consecutive block ID that has been fully received and marked ready.
      *
      * @return highest ready block ID, or -1 if none
      */
@@ -205,7 +205,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Returns the highest block ID received so far, regardless of order.
+     * <p>Returns the highest block ID received so far, regardless of order.
      *
      * @return highest block ID received, or -1 if none
      */
@@ -216,7 +216,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Total number of bytes queued up in ready buffers.
+     * <p>Total number of bytes queued up in ready buffers.
      * Does not throw IOException on closed stream.
      *
      * @return number of bytes waiting to be read
@@ -231,7 +231,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Checks if this stream has been closed locally.
+     * <p>Checks if this stream has been closed locally.
      *
      * @return true if closed, false otherwise
      */
@@ -240,7 +240,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Determines whether the stream can accept a new message.
+     * <p>Determines whether the stream can accept a new message.
      * <p>
      * A packet at or below the highest block already delivered is a duplicate and
      * is accepted, and so is a zero-length packet - a CLOSE, an ACK-only
@@ -329,7 +329,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Try to grow the receive buffer when canAccept() returns false.
+     * <p>Try to grow the receive buffer when canAccept() returns false.
      * Doubles the buffer size up to a reasonable cap (8MB) to reduce
      * choke frequency for high-throughput connections.
      *
@@ -351,7 +351,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Decide the receive-buffer cap once the reader has emptied the buffer.
+     * <p>Decide the receive-buffer cap once the reader has emptied the buffer.
      * <p>
      * The peak, not the current level, is the signal: it says how much buffer
      * the drain just finished actually needed. Keeping room for twice the peak
@@ -377,7 +377,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Decay the receive-buffer cap toward the configured size after the reader
+     * <p>Decay the receive-buffer cap toward the configured size after the reader
      * empties the buffer.
      * <p>
      * Without this the cap only ratchets up. One transient burst that trips
@@ -395,7 +395,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Record the buffered level for the decay check.
+     * <p>Record the buffered level for the decay check.
      * <p>
      * Caller must hold _dataLock.
      *
@@ -409,7 +409,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Current receive-buffer cap, including any growth done by growBuffer().
+     * <p>Current receive-buffer cap, including any growth done by growBuffer().
      *
      * @return the cap in bytes
      * @since 0.9.72+
@@ -421,7 +421,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Combined canAccept with automatic buffer growth.
+     * <p>Combined canAccept with automatic buffer growth.
      * If the buffer is full, tries to grow it before rejecting.
      *
      * @param messageId the inbound message being offered
@@ -439,7 +439,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Logs a message that did not fit the buffer.
+     * <p>Logs a message that did not fit the buffer.
      *
      * @param messageId the message that did not fit
      * @param available bytes still available in the buffer
@@ -454,7 +454,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Logs a block beyond the receive window.
+     * <p>Logs a block beyond the receive window.
      *
      * @param messageId the message that was too far ahead
      */
@@ -467,7 +467,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Most block IDs ahead of the highest received block that the receive buffer
+     * <p>Most block IDs ahead of the highest received block that the receive buffer
      * could hold at all. {@link #canAccept(long, int)} and the NACK scan use this
      * one bound so they cannot disagree about what counts as a gap.
      *
@@ -479,7 +479,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Logs a packet whose sequence number is further ahead than the receive buffer
+     * <p>Logs a packet whose sequence number is further ahead than the receive buffer
      * could hold blocks, which is what a peer that jumps the sequence number sends.
      * Called with {@link #_dataLock} held.
      *
@@ -492,7 +492,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Logs a block held back by too many ready blocks.
+     * <p>Logs a block held back by too many ready blocks.
      *
      * @param messageId the message that was held back
      */
@@ -505,7 +505,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Missing block IDs between the highest ready block and highest received block.
+     * <p>Missing block IDs between the highest ready block and highest received block.
      * Two-pass to avoid ArrayList allocation inside the lock.
      *
      * @return array of missing block IDs, empty if none
@@ -517,7 +517,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Returns missing block IDs. Must be called while holding {@link #_dataLock}.
+     * <p>Returns missing block IDs. Must be called while holding {@link #_dataLock}.
      * <p>
      * The scan is bounded twice: it stops once the wire's NACK count is full, and
      * it never looks further ahead than the receive buffer could hold blocks.
@@ -557,7 +557,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Updates the ACK and NACK fields of a packet based on current stream state.
+     * <p>Updates the ACK and NACK fields of a packet based on current stream state.
      *
      * @param packet Packet to update
      */
@@ -575,7 +575,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Notifies the stream that no more messages will be received after the current highest.
+     * <p>Notifies the stream that no more messages will be received after the current highest.
      * Buffered data remains accessible until read.
      */
     public void closeReceived() {
@@ -607,7 +607,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Accepts a newly received message block.
+     * <p>Accepts a newly received message block.
      * <p>
      * If the message is next in sequence, it's added to the ready list and contiguous out-of-order
      * messages are promoted.
@@ -690,7 +690,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Reads a single byte from the stream.
+     * <p>Reads a single byte from the stream.
      *
      * @return the next byte (0-255), or -1 on EOF
      * @throws IOException if stream is closed or read fails
@@ -705,7 +705,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Reads bytes into the given array.
+     * <p>Reads bytes into the given array.
      * Throws SocketTimeoutException on timeout.
      *
      * @param target byte array to read into
@@ -718,7 +718,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Reads up to {@code length} bytes into the {@code target} array at {@code offset}.
+     * <p>Reads up to {@code length} bytes into the {@code target} array at {@code offset}.
      * Blocks until data is available or timeout occurs.
      * <p>The lock is held only during state checks, waits, and index updates.
      * The actual {@link System#arraycopy} is performed outside the synchronized
@@ -844,7 +844,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Returns an estimate of bytes readily available to read without blocking.
+     * <p>Returns an estimate of bytes readily available to read without blocking.
      *
      * @return number of bytes available for reading
      * @throws IOException if stream is closed or error occurred
@@ -861,7 +861,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Returns the current read timeout in milliseconds.
+     * <p>Returns the current read timeout in milliseconds.
      * -1 means block indefinitely, 0 means non-blocking.
      *
      * @return read timeout in ms
@@ -871,7 +871,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Read timeout in milliseconds.
+     * <p>Read timeout in milliseconds.
      * -1 means block indefinitely, 0 means non-blocking.
      *
      * @param timeout new read timeout
@@ -884,7 +884,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Closes the stream, clears all buffered data, and marks the stream as locally closed.
+     * <p>Closes the stream, clears all buffered data, and marks the stream as locally closed.
      * Subsequent reads will throw IOException.
      */
     @Override
@@ -908,7 +908,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Records a stream error and marks the stream as locally closed.
+     * <p>Records a stream error and marks the stream as locally closed.
      * Wakes up any waiting threads.
      *
      * @param ioe The IOException that occurred
@@ -924,7 +924,7 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * Throws any stored stream error and clears it.
+     * <p>Throws any stored stream error and clears it.
      *
      * @throws IOException if a stream error has occurred
      */

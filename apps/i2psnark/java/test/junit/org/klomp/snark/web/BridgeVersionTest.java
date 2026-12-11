@@ -10,7 +10,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the I2PSnark Bridge extension version helpers.
+ * <p>Tests for the I2PSnark Bridge extension version helpers.
  */
 public class BridgeVersionTest {
 

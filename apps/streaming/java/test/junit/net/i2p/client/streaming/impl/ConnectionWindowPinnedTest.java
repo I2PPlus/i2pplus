@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure pinned-window tracker
+ * <p>Tests the pure pinned-window tracker
  * {@link Connection#noteWindowPinned(long, long, int, int)} and
  * {@link Connection#windowPinnedLongEnough(long, long, long)}.
  *
@@ -21,21 +21,21 @@ import org.junit.Test;
  */
 public class ConnectionWindowPinnedTest {
 
-    /** The pin threshold under test, in messages. */
+    /** <p>The pin threshold under test, in messages. */
     private static final int CEILING = Connection.PINNED_WINDOW_CEILING_MSGS;
 
-    /** How long a pin must last before it counts, in ms. */
+    /** <p>How long a pin must last before it counts, in ms. */
     private static final long REQUIRED = Connection.PINNED_WINDOW_MS;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The helpers under test are static and hold no state.
      *
      * @since 0.9.72+
      */
     public ConnectionWindowPinnedTest() {}
 
-    /** A window above the ceiling clears the tracker, so recovery is visible. */
+    /** <p>A window above the ceiling clears the tracker, so recovery is visible. */
     @Test
     public void recoveryClearsTheTracker() {
         assertEquals(0, Connection.noteWindowPinned(1_000L, 500L, CEILING + 1, CEILING));
@@ -43,7 +43,7 @@ public class ConnectionWindowPinnedTest {
         assertEquals(0, Connection.noteWindowPinned(2_000L, 0L, 64, CEILING));
     }
 
-    /** The pin is timed from the first sample that saw it, not the last. */
+    /** <p>The pin is timed from the first sample that saw it, not the last. */
     @Test
     public void pinStartsAtTheFirstSampleThatSeesIt() {
         assertEquals(1_000L, Connection.noteWindowPinned(1_000L, 0L, 4, CEILING));
@@ -53,7 +53,7 @@ public class ConnectionWindowPinnedTest {
     }
 
     /**
-     * The boundary: a window exactly at the ceiling is pinned, one message above
+     * <p>The boundary: a window exactly at the ceiling is pinned, one message above
      * it is not. The loss cut floors the window at 4, so the ceiling has to sit
      * above that or the pin it names cannot be seen.
      */
@@ -64,7 +64,7 @@ public class ConnectionWindowPinnedTest {
         assertTrue("ceiling " + CEILING + " must sit above the loss-cut floor", CEILING > 4);
     }
 
-    /** A recovered window that pins again starts a new pin, not an old age. */
+    /** <p>A recovered window that pins again starts a new pin, not an old age. */
     @Test
     public void aSecondPinStartsFresh() {
         long first = Connection.noteWindowPinned(1_000L, 0L, 4, CEILING);
@@ -73,14 +73,14 @@ public class ConnectionWindowPinnedTest {
         assertEquals(71_000L, Connection.noteWindowPinned(71_000L, clear, 4, CEILING));
     }
 
-    /** No pin has no age: a tracker of 0 is not "pinned since the epoch". */
+    /** <p>No pin has no age: a tracker of 0 is not "pinned since the epoch". */
     @Test
     public void noPinHasNoAge() {
         assertFalse(Connection.windowPinnedLongEnough(0, REQUIRED + 10_000L, REQUIRED));
         assertFalse(Connection.windowPinnedLongEnough(-1, REQUIRED + 10_000L, REQUIRED));
     }
 
-    /** The age boundary is inclusive, one sample late rather than one early. */
+    /** <p>The age boundary is inclusive, one sample late rather than one early. */
     @Test
     public void ageBoundaryIsInclusive() {
         long start = 100_000L;
@@ -90,7 +90,7 @@ public class ConnectionWindowPinnedTest {
     }
 
     /**
-     * The window has to be reachable at the sample cadence: a pin is only
+     * <p>The window has to be reachable at the sample cadence: a pin is only
      * observed when a goodput sample closes, so the required age must be at least
      * a few samples long or the report would fire on the first one.
      */

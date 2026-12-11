@@ -45,7 +45,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * A client that reconnects with a destination that a previous dead connection
+ * <p>A client that reconnects with a destination that a previous dead connection
  * still owns must replace the stale registration instead of being refused,
  * and the stale connection's teardown must not drop the new registration. A
  * connection that is still live is only replaced by a session the destination
@@ -55,21 +55,21 @@ import net.i2p.util.SimpleTimer2;
  */
 public class ClientManagerTest {
 
-    /** Port the manager under test is built with; it opens no socket. */
+    /** <p>Port the manager under test is built with; it opens no socket. */
     private static final int PORT = 7654;
 
-    /** Mocked context the manager reads its config dir, stats and keys from. */
+    /** <p>Mocked context the manager reads its config dir, stats and keys from. */
     private RouterContext _ctx;
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private ClientManager _manager;
-    /** Scratch config dir, removed afterwards. */
+    /** <p>Scratch config dir, removed afterwards. */
     private File _tmpDir;
 
-    /** Builds a fresh manager for each case; it holds no state of its own. */
+    /** <p>Builds a fresh manager for each case; it holds no state of its own. */
     public ClientManagerTest() {}
 
     /**
-     * Builds the manager over a mocked context with room for every session ID
+     * <p>Builds the manager over a mocked context with room for every session ID
      * the cases allocate.
      *
      * @throws Exception declared for the test harness, never thrown here
@@ -100,14 +100,14 @@ public class ClientManagerTest {
         _manager = new ClientManager(_ctx, PORT);
     }
 
-    /** Removes the scratch config dir. */
+    /** <p>Removes the scratch config dir. */
     @After
     public void tearDown() {
         deleteRecursively(_tmpDir);
     }
 
     /**
-     * A second connection that claims the same destination gets
+     * <p>A second connection that claims the same destination gets
      * STATUS_CREATED and the stale runner is disconnected, so the client can
      * re-establish immediately after a session loss.
      */
@@ -127,7 +127,7 @@ public class ClientManagerTest {
     }
 
     /**
-     * The stale runner's teardown (unregisterConnection) must not drop
+     * <p>The stale runner's teardown (unregisterConnection) must not drop
      * the replacement registration, so the new connection survives even if
      * the old one is cleaned up later.
      */
@@ -156,7 +156,7 @@ public class ClientManagerTest {
     }
 
     /**
-     * A byte-for-byte replay of the live connection's own CreateSession carries
+     * <p>A byte-for-byte replay of the live connection's own CreateSession carries
      * that frame's date, so it is refused and the owner keeps the destination.
      */
     @Test
@@ -179,7 +179,7 @@ public class ClientManagerTest {
     }
 
     /**
-     * A session the destination authorized later does take over a live
+     * <p>A session the destination authorized later does take over a live
      * connection, which is what a reconnect with fresh keys, or a second holder
      * of the keys that waits its turn, looks like.
      */
@@ -202,7 +202,7 @@ public class ClientManagerTest {
     }
 
     /**
-     * Different destinations on different connections coexist
+     * <p>Different destinations on different connections coexist
      * normally, no replacement involved.
      */
     @Test
@@ -221,7 +221,7 @@ public class ClientManagerTest {
     }
 
     /**
-     * Uses KeyGenerator for real keys so calculateHash() works.
+     * <p>Uses KeyGenerator for real keys so calculateHash() works.
      *
      * @return a Destination carrying freshly generated PKI and signing public
      *         keys and an empty certificate
@@ -240,7 +240,7 @@ public class ClientManagerTest {
     }
 
     /**
-     * A session config carrying only the authorization date the takeover
+     * <p>A session config carrying only the authorization date the takeover
      * decision reads.
      *
      * @param authorized the date the destination authorized the session
@@ -253,7 +253,7 @@ public class ClientManagerTest {
     }
 
     /**
-     * Recursively delete a temporary directory tree.
+     * <p>Recursively delete a temporary directory tree.
      *
      * @param file the directory to delete
      */

@@ -1,7 +1,7 @@
 package com.southernstorm.noise.protocol;
 
 /**
- * Interface for objects that implement destroying.
+ * <p>Interface for objects that implement destroying.
  *
  * Applications that use the Noise protocol can inadvertently leave
  * sensitive data in the heap if steps are not taken to clean up.
@@ -15,7 +15,7 @@ package com.southernstorm.noise.protocol;
 public interface Destroyable {
 
     /**
-     * Destroys all sensitive state in the current object.
+     * <p>Destroys all sensitive state in the current object.
      */
     void destroy();
 }

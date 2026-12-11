@@ -6,7 +6,7 @@ import net.i2p.kademlia.KBucket;
 import net.i2p.kademlia.KBucketTrimmer;
 
 /**
- * Kademlia bucket trimmer for DHT node management.
+ * <p>Kademlia bucket trimmer for DHT node management.
  *
  * <p>Implements a conservative bucket trimming strategy that removes stale nodes while preserving
  * recently active routing information. This trimmer follows Kademlia best practices by only
@@ -25,27 +25,27 @@ import net.i2p.kademlia.KBucketTrimmer;
  * @since 0.9.2
  */
 class KBTrimmer implements KBucketTrimmer<NID> {
-    /** Supplies the clock and the log. */
+    /** <p>Supplies the clock and the log. */
     private final I2PAppContext _ctx;
-    /** Buckets kept before the farthest are trimmed away. */
+    /** <p>Buckets kept before the farthest are trimmed away. */
     private final int _max;
 
     /**
-     * Minimum time (5 minutes) a bucket must be unchanged before trimming is allowed.
+     * <p>Minimum time (5 minutes) a bucket must be unchanged before trimming is allowed.
      *
      * @see #trim(KBucket, NID)
      */
     private static final long MIN_BUCKET_AGE = 5 * (long) 60 * 1000;
 
     /**
-     * Maximum age (30 minutes) for nodes before they become candidates for removal.
+     * <p>Maximum age (30 minutes) for nodes before they become candidates for removal.
      *
      * @see #trim(KBucket, NID)
      */
     private static final long MAX_NODE_AGE = 30 * (long) 60 * 1000;
 
     /**
-     * Creates a new bucket trimmer with the specified maximum bucket size.
+     * <p>Creates a new bucket trimmer with the specified maximum bucket size.
      *
      * @param ctx the I2P application context for clock access
      * @param max the maximum number of entries allowed in a bucket
@@ -56,7 +56,7 @@ class KBTrimmer implements KBucketTrimmer<NID> {
     }
 
     /**
-     * Attempts to trim a Kademlia bucket to make room for a new node.
+     * <p>Attempts to trim a Kademlia bucket to make room for a new node.
      *
      * <p>This method implements a conservative trimming strategy that only removes stale nodes
      * under specific conditions. The trimming logic is designed to maintain DHT health by

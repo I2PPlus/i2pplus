@@ -42,7 +42,7 @@ import static jdk.javadoc.internal.tool.Main.Result.OK;
 import static jdk.javadoc.internal.tool.ToolOptions.ToolOption.Kind.*;
 
 /**
- * Storage and support for javadoc tool options, as distinct from
+ * <p>Storage and support for javadoc tool options, as distinct from
  * the options supported by any doclet that may be in use.
  * The tool options includes those options which are delegated
  * to javac and/or the file manager, such as options to set
@@ -66,114 +66,114 @@ public class ToolOptions {
     static final String LOCALE = "-locale";
 
     /**
-     * Argument for command-line option {@code -breakiterator}.
+     * <p>Argument for command-line option {@code -breakiterator}.
      */
     private boolean breakIterator = false;
 
     /**
-     * Argument for command-line option {@code --dump-on-error}.
+     * <p>Argument for command-line option {@code --dump-on-error}.
      * Dump stack traces for debugging etc.
      * Similar to javac {@code -doe}.
      */
     private boolean dumpOnError = false;
 
     /**
-     * Argument for command-line option {@code -exclude}.
+     * <p>Argument for command-line option {@code -exclude}.
      */
     private List<String> excludes = new ArrayList<>();
 
     /**
-     * Argument for command-line option {@code --expand-requires}.
+     * <p>Argument for command-line option {@code --expand-requires}.
      */
     private AccessLevel expandRequires;
 
     /**
-     * Argument for command-line option {@code --ignore-source-errors}.
+     * <p>Argument for command-line option {@code --ignore-source-errors}.
      */
     private boolean ignoreSourceErrors;
 
     /**
-     * Argument for command-line option {@code --module}.
+     * <p>Argument for command-line option {@code --module}.
      */
     private List<String> modules = new ArrayList<>();
 
     /**
-     * Argument for command-line option {@code -Werror}.
+     * <p>Argument for command-line option {@code -Werror}.
      * Set by -Werror.
      */
     private boolean rejectWarnings = false;
 
     /**
-     * Argument for command-line option {@code --show-members}.
+     * <p>Argument for command-line option {@code --show-members}.
      */
     private AccessLevel showMembersAccess;
 
     /**
-     * Argument for command-line option {@code --show-types}.
+     * <p>Argument for command-line option {@code --show-types}.
      */
     private AccessLevel showTypesAccess;
 
     /**
-     * Argument for command-line option {@code --show-packages}.
+     * <p>Argument for command-line option {@code --show-packages}.
      */
     private AccessLevel showPackagesAccess;
 
     /**
-     * Argument for command-line option {@code --show-module-contents}.
+     * <p>Argument for command-line option {@code --show-module-contents}.
      */
     private AccessLevel showModuleContents;
 
     /**
-     * Argument for command-line option {@code -quiet}.
+     * <p>Argument for command-line option {@code -quiet}.
      */
     private boolean quiet;
 
     /**
-     * Argument for command-line option {@code -subpackages}.
+     * <p>Argument for command-line option {@code -subpackages}.
      */
     private List<String> subpackages = new ArrayList<>();
 
     /**
-     * Argument for command-line option {@code -verbose}.
+     * <p>Argument for command-line option {@code -verbose}.
      */
     private boolean verbose;
 
     /**
-     * Argument for command-line option {@code -Xclasses}.
+     * <p>Argument for command-line option {@code -Xclasses}.
      * If true, names on the command line that would normally be
      * treated as package names are treated as class names instead.
      */
     private boolean xclasses = false;
 
     /**
-     * Options to be given to the file manager, such as path options
+     * <p>Options to be given to the file manager, such as path options
      * indicating where to find files to be documented.
      */
     private final Map<Option, String> fileManagerOpts;
 
     /**
-     * Options to be given to the underlying compiler front-end,
+     * <p>Options to be given to the underlying compiler front-end,
      * such as options to indicate the source level to be used.
      */
     private final Options compOpts;
 
     /**
-     * The "helper" to be used when processing compiler options.
+     * <p>The "helper" to be used when processing compiler options.
      */
     private final OptionHelper compilerOptionHelper;
 
     /**
-     * The log to be used to report diagnostics..
+     * <p>The log to be used to report diagnostics..
      */
     private final JavadocLog log;
 
     /**
-     * The helper for help and version options
+     * <p>The helper for help and version options
      */
     private final ShowHelper showHelper;
 
     /**
-     * Creates an object to handle tool options.
+     * <p>Creates an object to handle tool options.
      *
      * @param context the context used to find other tool-related components
      * @param log the log to be used to report diagnostics
@@ -188,7 +188,7 @@ public class ToolOptions {
     }
 
     /**
-     * Creates a minimal object, just sufficient to check the names of the
+     * <p>Creates a minimal object, just sufficient to check the names of the
      * supported options.
      */
     private ToolOptions() {
@@ -200,7 +200,7 @@ public class ToolOptions {
     }
 
     /**
-     * Returns the set of options supported by the tool, excluding any options
+     * <p>Returns the set of options supported by the tool, excluding any options
      * that are managed by the doclet that may be in use.
      *
      * @return the set of options
@@ -210,7 +210,7 @@ public class ToolOptions {
     }
 
     /**
-     * Determines if the given option is supported and if so, the
+     * <p>Determines if the given option is supported and if so, the
      * number of arguments the option takes.
      *
      * @param option an option
@@ -230,7 +230,7 @@ public class ToolOptions {
     }
 
     /**
-     * Returns the option to be used to process an argument such as may be found on
+     * <p>Returns the option to be used to process an argument such as may be found on
      * the command line.
      *
      * @param arg the argument
@@ -616,7 +616,7 @@ public class ToolOptions {
             });
 
     /**
-     * Base class for all supported tool options.
+     * <p>Base class for all supported tool options.
      */
     static class ToolOption {
         enum Kind { STANDARD, EXTENDED, HIDDEN }
@@ -671,38 +671,38 @@ public class ToolOptions {
 
     interface ShowHelper {
         /**
-         * Show command-line help for the standard options, as requested by
+         * <p>Show command-line help for the standard options, as requested by
          * the {@code --help} option and its aliases.
          */
         void usage();
 
         /**
-         * Show command-line help for the extended options, as requested by
+         * <p>Show command-line help for the extended options, as requested by
          * the {@code --help-extra} option and its aliases.
          */
         void Xusage();
 
         /**
-         * Show the basic version information, as requested by the {@code --version} option.
+         * <p>Show the basic version information, as requested by the {@code --version} option.
          */
         void version();
 
         /**
-         * Show the full version information, as requested by the {@code --full-version} option.
+         * <p>Show the full version information, as requested by the {@code --full-version} option.
          */
         void fullVersion();
     }
 
     //<editor-fold desc="accessor methods">
     /**
-     * Argument for command-line option {@code -breakiterator}.
+     * <p>Argument for command-line option {@code -breakiterator}.
      */
     boolean breakIterator() {
         return breakIterator;
     }
 
     /**
-     * Argument for command-line option {@code --dump-on-error}.
+     * <p>Argument for command-line option {@code --dump-on-error}.
      * Dump stack traces for debugging etc.
      * Similar to javac {@code -doe}.
      */
@@ -715,35 +715,35 @@ public class ToolOptions {
     }
 
     /**
-     * Argument for command-line option {@code -exclude}.
+     * <p>Argument for command-line option {@code -exclude}.
      */
     List<String> excludes() {
         return excludes;
     }
 
     /**
-     * Argument for command-line option {@code --expand-requires}.
+     * <p>Argument for command-line option {@code --expand-requires}.
      */
     AccessLevel expandRequires() {
         return expandRequires;
     }
 
     /**
-     * Argument for command-line option {@code --ignore-source-errors}.
+     * <p>Argument for command-line option {@code --ignore-source-errors}.
      */
     boolean ignoreSourceErrors() {
         return ignoreSourceErrors;
     }
 
     /**
-     * Argument for command-line option {@code --module}.
+     * <p>Argument for command-line option {@code --module}.
      */
     List<String> modules() {
         return modules;
     }
 
     /**
-     * Argument for command-line option {@code -Werror}.
+     * <p>Argument for command-line option {@code -Werror}.
      * Set by -Werror.
      */
     boolean rejectWarnings() {
@@ -751,56 +751,56 @@ public class ToolOptions {
     }
 
     /**
-     * Argument for command-line option {@code --show-members}.
+     * <p>Argument for command-line option {@code --show-members}.
      */
     AccessLevel showMembersAccess() {
         return showMembersAccess;
     }
 
     /**
-     * Argument for command-line option {@code --show-types}.
+     * <p>Argument for command-line option {@code --show-types}.
      */
     AccessLevel showTypesAccess() {
         return showTypesAccess;
     }
 
     /**
-     * Argument for command-line option {@code --show-packages}.
+     * <p>Argument for command-line option {@code --show-packages}.
      */
     AccessLevel showPackagesAccess() {
         return showPackagesAccess;
     }
 
     /**
-     * Argument for command-line option {@code --show-module-contents}.
+     * <p>Argument for command-line option {@code --show-module-contents}.
      */
     AccessLevel showModuleContents() {
         return showModuleContents;
     }
 
     /**
-     * Argument for command-line option {@code -quiet}.
+     * <p>Argument for command-line option {@code -quiet}.
      */
     boolean quiet() {
         return quiet;
     }
 
     /**
-     * Argument for command-line option {@code -subpackages}.
+     * <p>Argument for command-line option {@code -subpackages}.
      */
     List<String> subpackages() {
         return subpackages;
     }
 
     /**
-     * Argument for command-line option {@code -verbose}.
+     * <p>Argument for command-line option {@code -verbose}.
      */
     boolean verbose() {
         return verbose;
     }
 
     /**
-     * Argument for command-line option {@code -Xclasses}.
+     * <p>Argument for command-line option {@code -Xclasses}.
      * If true, names on the command line that would normally be
      * treated as package names are treated as class names instead.
      */
@@ -809,7 +809,7 @@ public class ToolOptions {
     }
 
     /**
-     * Returns the set of options to be used for the instance of the
+     * <p>Returns the set of options to be used for the instance of the
      * underlying compiler front-end.
      *
      * @return the options
@@ -819,7 +819,7 @@ public class ToolOptions {
     }
 
     /**
-     * Returns the set of options to be used for the file manager.
+     * <p>Returns the set of options to be used for the file manager.
      *
      * @return the options
      */
@@ -829,7 +829,7 @@ public class ToolOptions {
     //</editor-fold>
 
     /**
-     * Returns an {@code IllegalOptionValue} exception.
+     * <p>Returns an {@code IllegalOptionValue} exception.
      *
      * @param arg the argument to include in the detail message
      * @return the exception
@@ -839,7 +839,7 @@ public class ToolOptions {
     }
 
     /**
-     * Process a compiler option.
+     * <p>Process a compiler option.
      *
      * @param option the option object to process the command-line option
      * @param opt    the command-line option
@@ -850,7 +850,7 @@ public class ToolOptions {
     }
 
     /**
-     * Process a compiler option.
+     * <p>Process a compiler option.
      *
      * @param option the option object to process the command-line option
      * @param opt    the command-line option
@@ -862,7 +862,7 @@ public class ToolOptions {
     }
 
     /**
-     * Returns a "helper" to be used when processing compiler options.
+     * <p>Returns a "helper" to be used when processing compiler options.
      * @return the helper
      */
     private OptionHelper getOptionHelper() {

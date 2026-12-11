@@ -1,14 +1,14 @@
 package net.i2p.client.streaming;
 
 /**
- * Define the configuration for streaming and verifying data on the socket.
+ * <p>Define the configuration for streaming and verifying data on the socket.
  * Use {@link net.i2p.client.streaming.I2PSocketManager#buildOptions} to get one of these.
  */
 public interface I2PSocketOptions {
-    /** How much data will we accept that hasn't been written out yet. */
+    /** <p>How much data will we accept that hasn't been written out yet. */
     public static final String PROP_BUFFER_SIZE = "i2p.streaming.bufferSize";
     /**
-     * Base time to wait for the ACK from a SYN, in milliseconds, before any
+     * <p>Base time to wait for the ACK from a SYN, in milliseconds, before any
      * adaptive scaling is applied.  Default 30 seconds; a value &lt;= 0 turns
      * the connect timeout off, so the handshake is not given up on a timer.
      * The effective connect window adds the connect delay on the delayed-SYN
@@ -17,7 +17,7 @@ public interface I2PSocketOptions {
      */
     public static final String PROP_CONNECT_TIMEOUT = "i2p.streaming.connectTimeout";
     /**
-     * Absolute cap on the time an outbound connect will wait for a SYN ACK,
+     * <p>Absolute cap on the time an outbound connect will wait for a SYN ACK,
      * in milliseconds.  When set per-connection, overrides the router-wide
      * {@code i2p.streaming.maxConnectTimeout} default; when absent, the global
      * value applies.
@@ -25,7 +25,7 @@ public interface I2PSocketOptions {
      */
     public static final String PROP_MAX_CONNECT_TIMEOUT = "i2p.streaming.maxConnectTimeout";
     /**
-     * Boolean, default false. When true, this connect ignores the escalating
+     * <p>Boolean, default false. When true, this connect ignores the escalating
      * per-destination connect cooldown and reaches the fabric anyway.
      * <p>A failed connect records a strike against the destination and the next
      * connect to it inside the window is refused before a SYN is queued. That is
@@ -38,28 +38,28 @@ public interface I2PSocketOptions {
      */
     public static final String PROP_SKIP_CONNECT_COOLDOWN =
         "i2p.streaming.skipConnectCooldown";
-    /** How long to block on read. */
+    /** <p>How long to block on read. */
     public static final String PROP_READ_TIMEOUT = "i2p.streaming.readTimeout";
-    /** How long to block on write/flush. */
+    /** <p>How long to block on write/flush. */
     public static final String PROP_WRITE_TIMEOUT = "i2p.streaming.writeTimeout";
     /**
-     * If set, the profile used to prioritize packets on the network.
+     * <p>If set, the profile used to prioritize packets on the network.
      * One of the PROFILE_ constants below.
      * @since 0.9.66 promoted from ConnectionOptions
      */
     public static final String PROP_PROFILE = "i2p.streaming.profile";
     /**
-     * Profile for bulk transfers (normal downloads/uploads).
+     * <p>Profile for bulk transfers (normal downloads/uploads).
      * @since 0.9.66 promoted from ConnectionOptions
      */
     public static final int PROFILE_BULK = 1;
     /**
-     * Profile for interactive traffic (latency-sensitive, e.g. SSH).
+     * <p>Profile for interactive traffic (latency-sensitive, e.g. SSH).
      * @since 0.9.66 promoted from ConnectionOptions
      */
     public static final int PROFILE_INTERACTIVE = 2;
     /**
-     * Base time to wait for the ACK from a SYN, in milliseconds.
+     * <p>Base time to wait for the ACK from a SYN, in milliseconds.
      *
      * This is the configured value only.  The effective connect window adds the
      * connect delay on the delayed-SYN path, is scaled by the router's connect
@@ -75,7 +75,7 @@ public interface I2PSocketOptions {
     public long getConnectTimeout();
 
     /**
-     * Define how long we will wait for the ACK from a SYN, in milliseconds.
+     * <p>Define how long we will wait for the ACK from a SYN, in milliseconds.
      *
      * The value is the base window only; see {@link #getConnectTimeout} for
      * how the effective window is derived.
@@ -87,7 +87,7 @@ public interface I2PSocketOptions {
     public void setConnectTimeout(long ms);
 
     /**
-     * The absolute cap on how long an outbound connect waits for the ACK of its
+     * <p>The absolute cap on how long an outbound connect waits for the ACK of its
      * SYN, in milliseconds. The effective window is the connect timeout scaled
      * by the router's connect-timeout multiplier, then held down by this cap —
      * so a caller that must not wait longer than its own budget sets both, and
@@ -102,7 +102,7 @@ public interface I2PSocketOptions {
     public long getMaxConnectTimeout();
 
     /**
-     * Set the absolute cap on how long an outbound connect waits for the ACK of
+     * <p>Set the absolute cap on how long an outbound connect waits for the ACK of
      * its SYN. Overrides the router-wide {@link #PROP_MAX_CONNECT_TIMEOUT}
      * value for this socket.
      *
@@ -112,7 +112,7 @@ public interface I2PSocketOptions {
     public void setMaxConnectTimeout(long ms);
 
     /**
-     * What is the longest we'll block on the input stream while waiting
+     * <p>What is the longest we'll block on the input stream while waiting
      * for more data.  If this value is exceeded, the read() throws
      * SocketTimeoutException.
      *
@@ -123,7 +123,7 @@ public interface I2PSocketOptions {
     public long getReadTimeout();
 
     /**
-     * What is the longest we'll block on the input stream while waiting
+     * <p>What is the longest we'll block on the input stream while waiting
      * for more data.  If this value is exceeded, the read() throws
      * SocketTimeoutException.
      *
@@ -134,7 +134,7 @@ public interface I2PSocketOptions {
     public void setReadTimeout(long ms);
 
     /**
-     * How much data will we accept that hasn't been written out yet.  After
+     * <p>How much data will we accept that hasn't been written out yet.  After
      * this amount has been exceeded, subsequent .write calls will block until
      * either some data is removed or the connection is closed.  If this is
      * less than or equal to zero, there is no limit (warning: can eat ram).
@@ -147,7 +147,7 @@ public interface I2PSocketOptions {
     public int getMaxBufferSize();
 
     /**
-     * How much data will we accept that hasn't been written out yet.  After
+     * <p>How much data will we accept that hasn't been written out yet.  After
      * this amount has been exceeded, subsequent .write calls will block until
      * either some data is removed or the connection is closed.  If this is
      * less than or equal to zero, there is no limit (warning: can eat ram).
@@ -160,7 +160,7 @@ public interface I2PSocketOptions {
     public void setMaxBufferSize(int numBytes);
 
     /**
-     * What is the longest we'll block on the output stream while waiting
+     * <p>What is the longest we'll block on the output stream while waiting
      * for the data to flush.  If this value is exceeded, the write() throws
      * InterruptedIOException.  If this is less than or equal to zero, there
      * is no timeout.
@@ -172,7 +172,7 @@ public interface I2PSocketOptions {
     public long getWriteTimeout();
 
     /**
-     * What is the longest we'll block on the output stream while waiting
+     * <p>What is the longest we'll block on the output stream while waiting
      * for the data to flush.  If this value is exceeded, the write() throws
      * InterruptedIOException.  If this is less than or equal to zero, there
      * is no timeout.
@@ -184,28 +184,28 @@ public interface I2PSocketOptions {
     public void setWriteTimeout(long ms);
 
     /**
-     * The remote port.
+     * <p>The remote port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getPort();
 
     /**
-     * The remote port.
+     * <p>The remote port.
      * @param port 0 - 65535
      * @since 0.8.9
      */
     public void setPort(int port);
 
     /**
-     * The local port.
+     * <p>The local port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getLocalPort();
 
     /**
-     * The local port.
+     * <p>The local port.
      * Zero (default) means you will receive traffic on all ports.
      * Nonzero means you will get traffic ONLY for that port, use with care,
      * as most applications do not specify a remote port.
@@ -215,7 +215,7 @@ public interface I2PSocketOptions {
     public void setLocalPort(int port);
 
     /**
-     * Is this connect exempt from the escalating per-destination connect
+     * <p>Is this connect exempt from the escalating per-destination connect
      * cooldown?
      * <p>See {@link #PROP_SKIP_CONNECT_COOLDOWN}. A refusal is what stops a
      * caller from hammering a destination it just failed to reach; a
@@ -229,7 +229,7 @@ public interface I2PSocketOptions {
     public boolean getSkipConnectCooldown();
 
     /**
-     * Exempt this connect from the escalating per-destination connect cooldown.
+     * <p>Exempt this connect from the escalating per-destination connect cooldown.
      *
      * @param skip true to connect while the destination is cooling down
      * @since 0.9.72+

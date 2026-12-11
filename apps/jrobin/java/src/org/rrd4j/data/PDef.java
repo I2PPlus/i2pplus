@@ -1,15 +1,15 @@
 package org.rrd4j.data;
 
 /**
- * RRD PDEF (Plottable Data Source Definition) implementation.<br>
+ * <p>RRD PDEF (Plottable Data Source Definition) implementation.<br>
  * Creates data sources from plottable objects that can provide values based on timestamps.
  */
 class PDef extends Source implements NonRrdSource {
-    /** The object whose rendering is exposed as a graph source. */
+    /** <p>The object whose rendering is exposed as a graph source. */
     private final IPlottable plottable;
 
     /**
-     * Create a plottable backed by the named data source.
+     * <p>Create a plottable backed by the named data source.
      *
      * @param name the name of the data source
      * @param plottable2 the plottable object to provide values
@@ -20,7 +20,7 @@ class PDef extends Source implements NonRrdSource {
     }
 
     /**
-     * Read one value per timestamp from the plottable and store them.
+     * <p>Read one value per timestamp from the plottable and store them.
      *
      * @param tStart first timestamp of the interval, inclusive
      * @param tEnd last timestamp of the interval, exclusive

@@ -30,6 +30,7 @@ import net.i2p.data.router.RouterInfo;
 import org.junit.Test;
 
 /**
+ * <p>
  * Tests the block-parsing logic split out of {@link net.i2p.router.transport.udp.SSU2Payload#processPayload}.
  * Each per-type parse* helper, plus the frame order/overflow guards, is
  * exercised directly where the framing data is simple to construct.
@@ -39,7 +40,7 @@ public class SSU2PayloadTest {
     private static final I2PAppContext CTX = new I2PAppContext();
 
     /**
-     * Records every PayloadCallback invocation as a string of the form
+     * <p>Records every PayloadCallback invocation as a string of the form
      * "method:arg1:arg2:..." so a test can assert the exact callback sequence.
      */
     private static final class Recorder implements SSU2Payload.PayloadCallback {
@@ -84,7 +85,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * One block: [type][2-byte length][data].
+     * <p>One block: [type][2-byte length][data].
      *
      * @param type SSU2 block type number, written in the first byte
      * @param data block payload, up to 65535 bytes; its length is written in the
@@ -101,7 +102,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * Concatenate blocks into one payload frame.
+     * <p>Concatenate blocks into one payload frame.
      *
      * @param blocks the encoded blocks to join, in the order they are to appear
      * @return one frame holding every block back to back
@@ -120,7 +121,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * Big-endian encoding of the value in the given number of bytes.
+     * <p>Big-endian encoding of the value in the given number of bytes.
      *
      * @param nBytes number of bytes to emit, 1 to 8; the value is truncated to
      *               this width
@@ -285,7 +286,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * An OPTIONS block body of the given length, counting up from 1.
+     * <p>An OPTIONS block body of the given length, counting up from 1.
      *
      * @param len number of option bytes
      * @return that many bytes, 1 through len, so a truncated block is visible in
@@ -299,7 +300,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * An OPTIONS block shorter than the 12 bytes the specification gives it is
+     * <p>An OPTIONS block shorter than the 12 bytes the specification gives it is
      * rejected before any callback sees it, and the minimum length itself passes.
      */
     @Test
@@ -323,7 +324,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * An ADDRESS block of the right length whose value is all zeros is a fault, in
+     * <p>An ADDRESS block of the right length whose value is all zeros is a fault, in
      * both address families, and nothing is delivered to the callback.
      */
     @Test
@@ -353,7 +354,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * An ADDRESS block with a real host and a port of zero is a fault: there is no
+     * <p>An ADDRESS block with a real host and a port of zero is a fault: there is no
      * socket to send to.
      */
     @Test
@@ -682,7 +683,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * Questions 2 and 4 carry the 32-byte Alice hash, so a block that only meets
+     * <p>Questions 2 and 4 carry the 32-byte Alice hash, so a block that only meets
      * the 19-byte floor of the other questions leaves a negative data length, and
      * the parser threw NegativeArraySizeException instead of rejecting the block.
      *
@@ -715,7 +716,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * A ROUTERINFO block shorter than its two header bytes used to allocate a
+     * <p>A ROUTERINFO block shorter than its two header bytes used to allocate a
      * negative array; the javadoc already required len &gt; 1.
      *
      * @throws Exception if the block that must be accepted is refused
@@ -904,7 +905,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * An identity-only payload (no RI fields, no signature) must come back as
+     * <p>An identity-only payload (no RI fields, no signature) must come back as
      * the original DataFormatException, never as an unchecked exception from
      * the recovery path's signed-prefix allocation. With today's sig types the
      * identity is always longer than its sigLen so the size guard is not hit,
@@ -935,7 +936,7 @@ public class SSU2PayloadTest {
     }
 
     /**
-     * A router info that is signed correctly but cannot be parsed — here, one
+     * <p>A router info that is signed correctly but cannot be parsed — here, one
      * announcing more addresses than the format allows — comes back marked with a
      * publication date of -1. That marker is what {@code InboundEstablishState2
      * .gotRI} turns into a blocklisted address and, while the publication-date

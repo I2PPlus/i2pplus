@@ -11,7 +11,7 @@ import org.cybergarage.xml.Node;
 import org.cybergarage.xml.XML;
 
 /**
- * Represents a SOAP (Simple Object Access Protocol) response message.
+ * <p>Represents a SOAP (Simple Object Access Protocol) response message.
  *
  * <p>This class extends HTTPResponse to handle SOAP protocol responses used in UPnP control
  * operations. It provides functionality for creating and parsing SOAP responses with proper XML
@@ -38,7 +38,7 @@ public class SOAPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Creates an empty response carrying a fresh SOAP envelope body.
+     * <p>Creates an empty response carrying a fresh SOAP envelope body.
      */
     public SOAPResponse() {
         setRootNode(SOAP.createEnvelopeBodyNode());
@@ -46,7 +46,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Copies the connection state of an HTTP response, replacing its payload
+     * <p>Copies the connection state of an HTTP response, replacing its payload
      * with an empty SOAP envelope.
      * @param httpRes the response to copy the connection state from; its payload
      *                is discarded and replaced with an empty SOAP envelope
@@ -58,7 +58,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Adopts the envelope node of another SOAP response.
+     * <p>Adopts the envelope node of another SOAP response.
      * @param soapRes the response whose envelope node is adopted, not copied, by
      *                this one
      */
@@ -75,7 +75,7 @@ public class SOAPResponse extends HTTPResponse {
     private Node rootNode;
 
     /**
-     * Sets the SOAP body's root node.
+     * <p>Sets the SOAP body's root node.
      *
      * @param node the new root node
      */
@@ -84,7 +84,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * The SOAP body's root node.
+     * <p>The SOAP body's root node.
      *
      * @return the root node
      */
@@ -97,7 +97,7 @@ public class SOAPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Set the SOAP envelope node.
+     * <p>Set the SOAP envelope node.
      *
      * @param node the envelope node to set
      */
@@ -106,7 +106,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP envelope node.
+     * <p>Get the SOAP envelope node.
      *
      * @return the envelope node, or null if not set
      */
@@ -115,7 +115,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP body node.
+     * <p>Get the SOAP body node.
      *
      * @return the body node, or null if no envelope
      */
@@ -126,7 +126,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the method response node for the given name.
+     * <p>Get the method response node for the given name.
      *
      * @param name the method name
      * @return the response node, or null if not found
@@ -139,7 +139,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault node.
+     * <p>Get the SOAP fault node.
      *
      * @return the fault node, or null if not found
      */
@@ -150,7 +150,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault code node.
+     * <p>Get the SOAP fault code node.
      *
      * @return the fault code node, or null if not found
      */
@@ -161,7 +161,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault string node.
+     * <p>Get the SOAP fault string node.
      *
      * @return the fault string node, or null if not found
      */
@@ -172,7 +172,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault actor node.
+     * <p>Get the SOAP fault actor node.
      *
      * @return the fault actor node, or null if not found
      */
@@ -183,7 +183,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault detail node.
+     * <p>Get the SOAP fault detail node.
      *
      * @return the fault detail node, or null if not found
      */
@@ -194,7 +194,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault code string.
+     * <p>Get the SOAP fault code string.
      *
      * @return the fault code, or empty string if not found
      */
@@ -205,7 +205,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault string.
+     * <p>Get the SOAP fault string.
      *
      * @return the fault string, or empty string if not found
      */
@@ -216,7 +216,7 @@ public class SOAPResponse extends HTTPResponse {
     }
 
     /**
-     * Get the SOAP fault actor string.
+     * <p>Get the SOAP fault actor string.
      *
      * @return the fault actor, or empty string if not found
      */
@@ -231,7 +231,7 @@ public class SOAPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Set the content from an XML node.
+     * <p>Set the content from an XML node.
      *
      * @param node the XML node to set as content
      */
@@ -248,7 +248,7 @@ public class SOAPResponse extends HTTPResponse {
     ////////////////////////////////////////////////
 
     /**
-     * Writes the response to the debug log, as text or as its root element.
+     * <p>Writes the response to the debug log, as text or as its root element.
      */
     public void print() {
         Debug.message(toString());

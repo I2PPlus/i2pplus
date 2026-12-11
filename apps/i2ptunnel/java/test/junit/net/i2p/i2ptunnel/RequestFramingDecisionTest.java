@@ -12,7 +12,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * The request framing the HTTP server tunnel accepts before it forwards a body
+ * <p>The request framing the HTTP server tunnel accepts before it forwards a body
  * to the backend.
  *
  * <p>The tunnel never frames the body itself - it forwards the bytes - so a body
@@ -27,10 +27,10 @@ import org.junit.Test;
  */
 public class RequestFramingDecisionTest {
 
-    /** Runs the decisions; it holds no state. */
+    /** <p>Runs the decisions; it holds no state. */
     public RequestFramingDecisionTest() {}
 
-    /** A plain decimal length is canonical. */
+    /** <p>A plain decimal length is canonical. */
     @Test
     public void aPlainLengthIsAccepted() {
         assertNull(I2PTunnelHTTPServer.framingError(headers("Content-Length", "13")));
@@ -38,7 +38,7 @@ public class RequestFramingDecisionTest {
     }
 
     /**
-     * A leading plus is the shape Jetty 9.3.30 reads as a number and Jetty 12
+     * <p>A leading plus is the shape Jetty 9.3.30 reads as a number and Jetty 12
      * refuses; the lab used it to smuggle a second request past the tunnel.
      */
     @Test
@@ -50,7 +50,7 @@ public class RequestFramingDecisionTest {
         assertNotNull(I2PTunnelHTTPServer.framingError(headers("Content-Length", "0x13")));
     }
 
-    /** Two Content-Length lines with different values are two claims about one body. */
+    /** <p>Two Content-Length lines with different values are two claims about one body. */
     @Test
     public void conflictingLengthsAreRefused() {
         assertNotNull(I2PTunnelHTTPServer.framingError(headers("Content-Length", "13", "14")));
@@ -59,7 +59,7 @@ public class RequestFramingDecisionTest {
     }
 
     /**
-     * The same value on two lines is one message length, not a disagreement -
+     * <p>The same value on two lines is one message length, not a disagreement -
      * RFC 9112 6.3.3 - and a client that sends it reached the backend before
      * this check existed and was accepted there. The shape is still checked, so
      * two copies of a length parsers disagree about are still refused.
@@ -71,7 +71,7 @@ public class RequestFramingDecisionTest {
         assertNotNull(I2PTunnelHTTPServer.framingError(signedTwice));
     }
 
-    /** A request with no body length at all is fine. */
+    /** <p>A request with no body length at all is fine. */
     @Test
     public void noFramingIsAccepted() {
         assertNull(I2PTunnelHTTPServer.framingError(new HashMap<String, List<String>>()));
@@ -80,7 +80,7 @@ public class RequestFramingDecisionTest {
     }
 
     /**
-     * The parsed map keeps header names as the client sent them, so the check has
+     * <p>The parsed map keeps header names as the client sent them, so the check has
      * to find the length whatever case was used.
      */
     @Test
@@ -90,7 +90,7 @@ public class RequestFramingDecisionTest {
         assertNotNull(I2PTunnelHTTPServer.framingError(headers("Content-Length", "+13")));
     }
 
-    /** The reason names the header, so the 400 is traceable in the log. */
+    /** <p>The reason names the header, so the 400 is traceable in the log. */
     @Test
     public void theReasonNamesTheHeader() {
         String signed = I2PTunnelHTTPServer.framingError(headers("Content-Length", "+13"));
@@ -102,7 +102,7 @@ public class RequestFramingDecisionTest {
         assertTrue(twice.contains("\"14\""));
     }
 
-    /** Digits only is what counts as a length. */
+    /** <p>Digits only is what counts as a length. */
     @Test
     public void onlyDigitsMakeALength() {
         assertTrue(I2PTunnelHTTPServer.isCanonicalLength("0"));
@@ -117,7 +117,7 @@ public class RequestFramingDecisionTest {
     }
 
     /**
-     * A header map with one name and the values given, as the parser builds it.
+     * <p>A header map with one name and the values given, as the parser builds it.
      *
      * @param name the header name as the client sent it
      * @param values the values, one per header line

@@ -4,22 +4,22 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Translate;
 
 /**
- * Translation utility for desktop GUI internationalization.
+ * <p>Translation utility for desktop GUI internationalization.
  * Provides methods for translating strings in the desktop interface.
  */
 public class DesktopguiTranslator {
 
     /**
-     * Constructor. The bundle name is a constant and translation is always
+     * <p>Constructor. The bundle name is a constant and translation is always
      * requested statically, so an instance carries no state.
      */
     public DesktopguiTranslator() {}
 
-    /** The resource bundle holding this application's translated strings. */
+    /** <p>The resource bundle holding this application's translated strings. */
     private static final String BUNDLE_NAME = "net.i2p.desktopgui.messages";
 
     /**
-     * Translate a string using the desktopgui message bundle.
+     * <p>Translate a string using the desktopgui message bundle.
      *
      * @param ctx the I2P application context
      * @param s the string to translate
@@ -30,7 +30,7 @@ public class DesktopguiTranslator {
     }
 
     /**
-     * Translate a string with one parameter using the desktopgui message bundle.
+     * <p>Translate a string with one parameter using the desktopgui message bundle.
      *
      * @param ctx the I2P application context
      * @param s the string to translate

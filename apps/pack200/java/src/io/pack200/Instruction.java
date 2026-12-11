@@ -31,7 +31,7 @@ import java.io.IOException;
 import java.util.Arrays;
 
 /**
- * A parsed bytecode instruction.
+ * <p>A parsed bytecode instruction.
  * Provides accessors to various relevant bits.
  */
 class Instruction  {
@@ -283,7 +283,7 @@ class Instruction  {
         }
     }
 
-    /** Two instructions are equal if they have the same bytes. */
+    /** <p>Two instructions are equal if they have the same bytes. */
     public boolean equals(Object o) {
         return (o != null) && (o.getClass() == Instruction.class)
                 && equals((Instruction) o);

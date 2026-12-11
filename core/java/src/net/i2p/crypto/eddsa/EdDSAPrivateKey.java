@@ -11,7 +11,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Arrays;
 
 /**
- * An EdDSA private key.
+ * <p>An EdDSA private key.
  * <p>
  * For compatibility with older releases, decoding supports both RFC 8410 and an
  * older draft specifications.
@@ -22,32 +22,32 @@ import java.util.Arrays;
  * @since 0.9.15
  */
 public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 23495873459878957L;
-    /** The 32-byte seed, or null if constructed from H. */
+    /** <p>The 32-byte seed, or null if constructed from H. */
     private final byte[] seed;
-    /** The 64-byte hash of the seed. */
+    /** <p>The 64-byte hash of the seed. */
     private final byte[] h;
-    /** The private scalar, the first 32 bytes of H. */
+    /** <p>The private scalar, the first 32 bytes of H. */
     private final byte[] a;
-    /** The public key point. */
+    /** <p>The public key point. */
     private final GroupElement A;
-    /** The encoded public key (Abyte). */
+    /** <p>The encoded public key (Abyte). */
     private final byte[] Abyte;
-    /** Ed dsa spec. */
+    /** <p>Ed dsa spec. */
     private final EdDSAParameterSpec edDsaSpec;
 
-    /** First object identifier in the 1.3.101.xxx range. */
+    /** <p>First object identifier in the 1.3.101.xxx range. */
     private static final int OID_OLD = 100;
-    /** Object identifier for Ed25519. */
+    /** <p>Object identifier for Ed25519. */
     private static final int OID_ED25519 = 112;
-    /** Offset of the object identifier in the encoded key. */
+    /** <p>Offset of the object identifier in the encoded key. */
     private static final int OID_BYTE = 11;
-    /** Offset of the identifier length in the encoded key. */
+    /** <p>Offset of the identifier length in the encoded key. */
     private static final int IDLEN_BYTE = 6;
 
     /**
-     * Unpacks a private key specification, encoding the public point as Abyte.
+     * <p>Unpacks a private key specification, encoding the public point as Abyte.
      *
      * @param spec the private key specification
      */
@@ -61,7 +61,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * Create from PKCS#8.
+     * <p>Create from PKCS#8.
      *
      * @param spec the PKCS#8 key specification
      * @throws InvalidKeySpecException if the spec is invalid
@@ -71,7 +71,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The reported algorithm name for all EdDSA keys.
+     * <p>The reported algorithm name for all EdDSA keys.
      *
      * @return the algorithm name {@code EdDSA}, the same for every curve
      */
@@ -81,7 +81,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The encoding format of the key.
+     * <p>The encoding format of the key.
      *
      * @return the encoding name {@code PKCS#8}, matching {@link #getEncoded}
      */
@@ -91,7 +91,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * Returns the private key in its canonical encoding.
+     * <p>Returns the private key in its canonical encoding.
      * <p>
      * This implements the following specs:
      * <ul>
@@ -183,7 +183,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * Extracts the private key bytes from the provided encoding.
+     * <p>Extracts the private key bytes from the provided encoding.
      * <p>
      * This will decode data conforming to RFC 8410 or as inferred from the older
      * draft spec at https://tools.ietf.org/html/draft-josefsson-pkix-eddsa-04.
@@ -265,7 +265,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The EdDSA domain parameters for the key.
+     * <p>The EdDSA domain parameters for the key.
      *
      * @return the curve parameters this key was built with, never null
      */
@@ -275,7 +275,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The 32-byte seed.
+     * <p>The 32-byte seed.
      *
      * @return Will be null if constructed from a spec which was directly
      *         constructed from H.
@@ -285,7 +285,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The 64-byte hash of the seed.
+     * <p>The 64-byte hash of the seed.
      *
      * @return The hash of the seed.
      */
@@ -294,7 +294,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The private scalar, the first 32 bytes of H.
+     * <p>The private scalar, the first 32 bytes of H.
      *
      * @return The private key.
      */
@@ -303,7 +303,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The public key point.
+     * <p>The public key point.
      *
      * @return The public key.
      */
@@ -312,7 +312,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * The encoded public key.
+     * <p>The encoded public key.
      *
      * @return The public key.
      */
@@ -321,7 +321,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * Hash code of the seed, for use in hash tables.
+     * <p>Hash code of the seed, for use in hash tables.
      *
      * @return whether h code is present
      * @since 0.9.25
@@ -332,7 +332,7 @@ public class EdDSAPrivateKey implements EdDSAKey, PrivateKey {
     }
 
     /**
-     * Whether this key is equal to the given key.
+     * <p>Whether this key is equal to the given key.
      *
      * @return true if equal
      * @since 0.9.25

@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Represents a torrent piece and tracks which peers have it and are requesting it.
+ * <p>Represents a torrent piece and tracks which peers have it and are requesting it.
  *
  * <p>This class is used internally by {@link PeerCoordinator} to manage piece selection and distribution
  * strategies. It maintains:
@@ -27,30 +27,30 @@ import java.util.Set;
  */
 class Piece implements Comparable<Piece> {
 
-    /** Piece number within the torrent. */
+    /** <p>Piece number within the torrent. */
     private final int id;
-    /** Peers this piece was requested from. */
+    /** <p>Peers this piece was requested from. */
     private final Set<PeerID> peers;
 
     /**
-     * Peers currently requested from for this piece.
+     * <p>Peers currently requested from for this piece.
      *
      * @since 0.8.3
      */
     private volatile Set<PeerID> requests;
 
     /**
-     * Download priority for this piece.
+     * <p>Download priority for this piece.
      *
      * @since 0.8.1
      */
     private int priority;
 
-    /** Time of the last request or received chunk, for stall detection. */
+    /** <p>Time of the last request or received chunk, for stall detection. */
     volatile long _lastActive;
 
     /**
-     * Creates a new Piece with the given ID.
+     * <p>Creates a new Piece with the given ID.
      *
      * @param id the piece index within the torrent
      */
@@ -65,7 +65,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Compares by highest priority first, then by rarest first.
+     * <p>Compares by highest priority first, then by rarest first.
      *
      * @param op the other Piece to compare to
      * @return negative if this piece has higher priority, positive if lower
@@ -93,7 +93,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Returns the piece index within the torrent.
+     * <p>Returns the piece index within the torrent.
      *
      * @return the piece ID
      */
@@ -102,7 +102,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Adds a peer to the set of peers that have this piece. Caller must synchronize.
+     * <p>Adds a peer to the set of peers that have this piece. Caller must synchronize.
      *
      * @param peer the peer to credit with holding this piece, stored by peer ID
      * @return true if the peer was added, false if already present
@@ -112,7 +112,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Removes a peer from those that have this piece.
+     * <p>Removes a peer from those that have this piece.
      * Caller must synchronize.
      *
      * @param peer the peer to drop, matched against the stored peer ID
@@ -123,7 +123,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * How many peers have this piece? Caller must synchronize.
+     * <p>How many peers have this piece? Caller must synchronize.
      *
      * @return number of peers that have this piece
      * @since 0.9.1
@@ -133,7 +133,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Checks if any peer is currently requesting this piece. Caller must synchronize.
+     * <p>Checks if any peer is currently requesting this piece. Caller must synchronize.
      *
      * @return true if at least one peer is requesting this piece
      */
@@ -142,7 +142,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Marks a peer as requesting or no longer requesting this piece.
+     * <p>Marks a peer as requesting or no longer requesting this piece.
      * Used to avoid deadlocks when querying each peer.
      * Caller must synchronize.
      *
@@ -155,7 +155,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Marks a peer as requesting or no longer requesting this piece, and starts the
+     * <p>Marks a peer as requesting or no longer requesting this piece, and starts the
      * last-activity clock when the piece goes from not-requested to requested. Used to
      * avoid deadlocks when querying each peer.
      *
@@ -183,7 +183,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Records that this piece has just received a chunk, for stall detection.
+     * <p>Records that this piece has just received a chunk, for stall detection.
      *
      * @since 0.9.71+
      */
@@ -192,7 +192,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Returns the time of the last request or received chunk for this piece.
+     * <p>Returns the time of the last request or received chunk for this piece.
      *
      * @return the time in milliseconds
      * @since 0.9.71+
@@ -202,7 +202,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Returns a snapshot of the peers currently requesting this piece.
+     * <p>Returns a snapshot of the peers currently requesting this piece.
      * Caller must synchronize.
      *
      * @return the requesting peers, or an empty set
@@ -216,7 +216,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Checks if the given peer is currently requesting this piece.
+     * <p>Checks if the given peer is currently requesting this piece.
      * Caller must synchronize.
      *
      * @param peer the peer to test for, matched against the stored peer ID
@@ -228,7 +228,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * How many peers are requesting this piece? Caller must synchronize.
+     * <p>How many peers are requesting this piece? Caller must synchronize.
      *
      * @return number of peers requesting this piece
      * @since 0.8.3
@@ -238,7 +238,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Clear all knowledge of peers Caller must synchronize.
+     * <p>Clear all knowledge of peers Caller must synchronize.
      *
      * @since 0.9.3
      */
@@ -248,7 +248,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * The current priority level for this piece.
+     * <p>The current priority level for this piece.
      *
      * @return priority value (negative values indicate disabled/skipped pieces)
      * @since 0.8.1
@@ -258,7 +258,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * The priority level for this piece.
+     * <p>The priority level for this piece.
      *
      * @param p priority value (negative to disable, 0 or positive for normal priority)
      * @since 0.8.1
@@ -268,7 +268,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Checks if this piece is disabled (should not be downloaded).
+     * <p>Checks if this piece is disabled (should not be downloaded).
      *
      * @return true if disabled (priority &lt; 0), false otherwise
      * @since 0.8.1
@@ -278,7 +278,7 @@ class Piece implements Comparable<Piece> {
     }
 
     /**
-     * Disables this piece so it will not be downloaded.
+     * <p>Disables this piece so it will not be downloaded.
      * Sets priority to -1.
      *
      * @since 0.8.1

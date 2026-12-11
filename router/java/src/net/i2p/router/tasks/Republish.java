@@ -16,7 +16,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Router information publisher for network database synchronization.
+ * <p>Router information publisher for network database synchronization.
  * <p>This class periodically publishes the router's RouterInfo to the
  * distributed network database (netdb) to ensure the router remains
  * discoverable and reachable by other peers. Regular publication
@@ -58,11 +58,11 @@ import net.i2p.util.SimpleTimer2;
  * @since 0.8.12 moved from Router.java
  */
 public class Republish extends SimpleTimer2.TimedEvent {
-    /** The router whose router info is republished. */
+    /** <p>The router whose router info is republished. */
     private final RouterContext _context;
 
     /**
-     * Create a new router info republisher.
+     * <p>Create a new router info republisher.
      *
      * @param ctx the router context for accessing router services
      * @since 0.8.12 moved from Router.java
@@ -73,7 +73,7 @@ public class Republish extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Publish the router's info to the network database.
+     * <p>Publish the router's info to the network database.
      * <p>
      * Retrieves the current RouterInfo and publishes it to the netdb.
      * If the RouterInfo is invalid (due to clock skew or other issues),

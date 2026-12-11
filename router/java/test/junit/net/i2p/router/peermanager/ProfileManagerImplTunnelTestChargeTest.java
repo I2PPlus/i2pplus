@@ -16,7 +16,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * Covers how {@link ProfileManagerImpl} charges a peer for a tunnel test round,
+ * <p>Covers how {@link ProfileManagerImpl} charges a peer for a tunnel test round,
  * both the rounds that came back and the ones that did not.
  *
  * <p>The test cycle credited the hops of a passing round and charged nobody for
@@ -30,39 +30,39 @@ import net.i2p.router.RouterTestHelper;
  */
 public class ProfileManagerImplTunnelTestChargeTest {
 
-    /** Round trip of the passing round under test, in milliseconds. */
+    /** <p>Round trip of the passing round under test, in milliseconds. */
     private static final long REPLY_MS = 400L;
 
-    /** Statistics group for the rate stats the history creates, freed afterwards. */
+    /** <p>Statistics group for the rate stats the history creates, freed afterwards. */
     private static final String GROUP = "tunnelTestChargeTest";
 
-    /** The hop the round under test was sent through. */
+    /** <p>The hop the round under test was sent through. */
     private final Hash _peer = Hash.create(new byte[Hash.HASH_LENGTH]);
 
-    /** Supplies the log, clock and stat manager the history needs. */
+    /** <p>Supplies the log, clock and stat manager the history needs. */
     private RouterContext _real;
 
-    /** The context handed to the profile manager, with the organizer stubbed. */
+    /** <p>The context handed to the profile manager, with the organizer stubbed. */
     private RouterContext _ctx;
 
-    /** The peer's profile as the manager sees it. */
+    /** <p>The peer's profile as the manager sees it. */
     private PeerProfile _profile;
 
-    /** The real history behind the profile, where the charge lands. */
+    /** <p>The real history behind the profile, where the charge lands. */
     private TunnelHistory _hist;
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private ProfileManagerImpl _pm;
 
     /**
-     * The charge cases. Each case builds its own context and profile, so the
+     * <p>The charge cases. Each case builds its own context and profile, so the
      * instance carries nothing between them.
      */
     public ProfileManagerImplTunnelTestChargeTest() {
     }
 
     /**
-     * Builds the real log manager, clock and stat manager the history needs, and
+     * <p>Builds the real log manager, clock and stat manager the history needs, and
      * a context whose organizer hands back one stubbed profile over a real
      * tunnel history, so what the assertions read is the manager's own decision
      * to charge or not.
@@ -87,7 +87,7 @@ public class ProfileManagerImplTunnelTestChargeTest {
     }
 
     /**
-     * Drops the rate stats the case registered under its own group, so a later
+     * <p>Drops the rate stats the case registered under its own group, so a later
      * run in the same JVM does not read this peer's rounds as its own.
      */
     @After
@@ -99,7 +99,7 @@ public class ProfileManagerImplTunnelTestChargeTest {
     }
 
     /**
-     * A profile whose tunnel history is the real one, so the counters the
+     * <p>A profile whose tunnel history is the real one, so the counters the
      * manager writes are read back rather than verified as method calls.
      *
      * @param organizer the stubbed organizer the profile is served from
@@ -114,7 +114,7 @@ public class ProfileManagerImplTunnelTestChargeTest {
     }
 
     /**
-     * A round that timed out is charged to the hop it was sent through. This is
+     * <p>A round that timed out is charged to the hop it was sent through. This is
      * the half that was missing: the failure path wrote nothing to any profile.
      */
     @Test
@@ -125,7 +125,7 @@ public class ProfileManagerImplTunnelTestChargeTest {
     }
 
     /**
-     * A round that came back is counted beside the failures, not instead of
+     * <p>A round that came back is counted beside the failures, not instead of
      * them, so the ratio between the two is available to whatever reads it.
      */
     @Test
@@ -138,7 +138,7 @@ public class ProfileManagerImplTunnelTestChargeTest {
     }
 
     /**
-     * The charge does not touch the build record. A test round that failed says
+     * <p>The charge does not touch the build record. A test round that failed says
      * nothing about whether this peer agreed to builds, and the acceptance ratio
      * selection reads must not move because a round trip did not complete.
      */
@@ -152,7 +152,7 @@ public class ProfileManagerImplTunnelTestChargeTest {
     }
 
     /**
-     * A peer with no profile at all - excluded from profiling, or the reorganize
+     * <p>A peer with no profile at all - excluded from profiling, or the reorganize
      * lock held - records nothing and throws nothing.
      */
     @Test

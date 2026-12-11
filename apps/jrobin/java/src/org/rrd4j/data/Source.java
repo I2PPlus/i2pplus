@@ -1,21 +1,21 @@
 package org.rrd4j.data;
 
 /**
- * Abstract base class for RRD data sources.<br>
+ * <p>Abstract base class for RRD data sources.<br>
  * Provides common functionality for storing and managing time-series data with timestamps and
  * values.
  */
 abstract class Source {
-    /** Name other definitions use to refer to this source. */
+    /** <p>Name other definitions use to refer to this source. */
     private final String name;
 
-    /** data values */
+    /** <p>data values */
     protected double[] values;
-    /** timestamps corresponding to data values */
+    /** <p>timestamps corresponding to data values */
     protected long[] timestamps;
 
     /**
-     * Creates a new Source with the given name.
+     * <p>Creates a new Source with the given name.
      *
      * @param name the source name
      */
@@ -24,7 +24,7 @@ abstract class Source {
     }
 
     /**
-     * Returns the source name.
+     * <p>Returns the source name.
      *
      * @return the source name, as passed to the constructor
      */
@@ -33,7 +33,7 @@ abstract class Source {
     }
 
     /**
-     * Sets the data values.
+     * <p>Sets the data values.
      *
      * @param values the data values array
      */
@@ -42,7 +42,7 @@ abstract class Source {
     }
 
     /**
-     * Sets the timestamps.
+     * <p>Sets the timestamps.
      *
      * @param timestamps the timestamps array
      */
@@ -51,7 +51,7 @@ abstract class Source {
     }
 
     /**
-     * Returns the data values.
+     * <p>Returns the data values.
      *
      * @return the values array
      */
@@ -60,7 +60,7 @@ abstract class Source {
     }
 
     /**
-     * The time, in seconds since the epoch, of each recorded value.
+     * <p>The time, in seconds since the epoch, of each recorded value.
      *
      * @return the array of timestamps, index-aligned with {@link #getValues}
      */
@@ -69,7 +69,7 @@ abstract class Source {
     }
 
     /**
-     * Compute the aggregate values over the window.
+     * <p>Compute the aggregate values over the window.
      *
      * @param tStart start of the aggregation window, in seconds since the epoch
      * @param tEnd end of the aggregation window, in seconds since the epoch

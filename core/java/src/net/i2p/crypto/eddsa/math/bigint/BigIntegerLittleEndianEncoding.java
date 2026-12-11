@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.math.BigInteger;
 
 /**
- * Little-endian encoding implementation for EdDSA field elements using {@link BigInteger}.
+ * <p>Little-endian encoding implementation for EdDSA field elements using {@link BigInteger}.
  * <p>
  * This class provides encoding and decoding operations for EdDSA field elements,
  * converting between BigInteger values and their little-endian byte representations.
@@ -16,13 +16,13 @@ import java.math.BigInteger;
  * bit masking and constant-time conversions.
  */
 public class BigIntegerLittleEndianEncoding extends Encoding implements Serializable {
-    /** New encoding instance; no initialization is required. */
+    /** <p>New encoding instance; no initialization is required. */
     public BigIntegerLittleEndianEncoding() {}
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 3984579843759837L;
 
     /**
-     * Mask where only the first b-1 bits are set.
+     * <p>Mask where only the first b-1 bits are set.
      */
     private BigInteger mask;
 
@@ -33,7 +33,7 @@ public class BigIntegerLittleEndianEncoding extends Encoding implements Serializ
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     @Override
     public byte[] encode(FieldElement x) {
@@ -41,7 +41,7 @@ public class BigIntegerLittleEndianEncoding extends Encoding implements Serializ
     }
 
     /**
-     * Convert $x$ to little endian.
+     * <p>Convert $x$ to little endian.
      * Constant time.
      *
      * @param x the BigInteger value to encode
@@ -62,7 +62,7 @@ public class BigIntegerLittleEndianEncoding extends Encoding implements Serializ
     }
 
     /**
-     * Decode a FieldElement from its $(b-1)$-bit encoding.
+     * <p>Decode a FieldElement from its $(b-1)$-bit encoding.
      * The highest bit is masked out.
      *
      * @param in the $(b-1)$-bit encoding of a FieldElement.
@@ -78,7 +78,7 @@ public class BigIntegerLittleEndianEncoding extends Encoding implements Serializ
     }
 
     /**
-     * Convert in to big endian.
+     * <p>Convert in to big endian.
      *
      * @param in the $(b-1)$-bit encoding of a FieldElement.
      * @return the decoded value as a BigInteger
@@ -92,7 +92,7 @@ public class BigIntegerLittleEndianEncoding extends Encoding implements Serializ
     }
 
     /**
-     * From the Ed25519 paper:<br>
+     * <p>From the Ed25519 paper:<br>
      * $x$ is negative if the $(b-1)$-bit encoding of $x$ is lexicographically larger
      * than the $(b-1)$-bit encoding of $-x$. If $q$ is an odd prime and the encoding
      * is the little-endian representation of $\{0, 1,\dots, q-1\}$ then the negative

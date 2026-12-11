@@ -22,7 +22,7 @@ import java.awt.LinearGradientPaint;
 import java.util.Arrays;
 
 /**
- * A wrapper for a {@code LinearGradientPaint} that can be used as the key for a {@code Map}
+ * <p>A wrapper for a {@code LinearGradientPaint} that can be used as the key for a {@code Map}
  * (including a {@code HashMap}). This class is used internally by {@code SVGGraphics2D} to track
  * and re-use gradient definitions. {@code LinearGradientPaint} itself does not implement the {@code
  * equals()} and {@code hashCode()} methods, so it doesn't make a good key for a {@code Map}.
@@ -31,11 +31,11 @@ import java.util.Arrays;
  */
 public class LinearGradientPaintKey {
 
-    /** The paint this instance is a cache key for. */
+    /** <p>The paint this instance is a cache key for. */
     private final LinearGradientPaint paint;
 
     /**
-     * Creates a new instance.
+     * <p>Creates a new instance.
      *
      * @param lgp the linear gradient paint ({@code null} not permitted).
      */
@@ -45,7 +45,7 @@ public class LinearGradientPaintKey {
     }
 
     /**
-     * Returns the {@code LinearGradientPaint} that was supplied to the constructor.
+     * <p>Returns the {@code LinearGradientPaint} that was supplied to the constructor.
      *
      * @return The {@code LinearGradientPaint} (never {@code null}).
      */
@@ -54,7 +54,7 @@ public class LinearGradientPaintKey {
     }
 
     /**
-     * Tests this instance for equality with an arbitrary object.
+     * <p>Tests this instance for equality with an arbitrary object.
      *
      * @param obj the object to test ({@code null} permitted).
      * @return true if {@code obj} is a {@code LinearGradientPaintKey} whose
@@ -86,7 +86,7 @@ public class LinearGradientPaintKey {
     }
 
     /**
-     * Returns a hash code for this instance.
+     * <p>Returns a hash code for this instance.
      *
      * @return A hash code.
      */

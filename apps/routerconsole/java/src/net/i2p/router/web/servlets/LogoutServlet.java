@@ -13,15 +13,15 @@ import net.i2p.servlet.filters.SessionManager;
 import net.i2p.util.Log;
 
 /**
- * Logout servlet to invalidate session.
+ * <p>Logout servlet to invalidate session.
  */
 public class LogoutServlet extends HttpServlet {
 /**
- * Explicit no-arg constructor, as the servlet container requires.
+ * <p>Explicit no-arg constructor, as the servlet container requires.
  */
 public LogoutServlet() {
 }
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(LogoutServlet.class);
 
     @Override
@@ -42,7 +42,7 @@ public LogoutServlet() {
     }
 
     /**
-     * Logs the console out, or refuses to.
+     * <p>Logs the console out, or refuses to.
      *
      * @param req the request, GET or POST
      * @param resp the response
@@ -76,7 +76,7 @@ public LogoutServlet() {
     }
 
     /**
-     * Does this request carry the console's form nonce - the one thing that says
+     * <p>Does this request carry the console's form nonce - the one thing that says
      * the operator clicked the logout link rather than some page they opened
      * asking for the console by URL.
      * <p>

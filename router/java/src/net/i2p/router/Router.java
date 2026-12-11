@@ -83,89 +83,90 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
 
 /**
+ * <p>
  * Core router implementation that manages I2P node lifecycle, configuration, and subsystem coordination.
  * Handles startup/shutdown, router info management, bandwidth capabilities, and provides the main entry point for both embedded and standalone router operation.
  * <p>
  * For embedded use, instantiate, call setKillVMOnEnd(false), and then call {@link #runRouter()}.
  */
 public class Router implements RouterClock.ClockShiftListener {
-    /** Logger for the router. */
+    /** <p>Logger for the router. */
     private Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The router's config properties. */
+    /** <p>The router's config properties. */
     private final Map<String, String> _config;
-    /** Full path to the config file. */
+    /** <p>Full path to the config file. */
     private String _configFilename;
-    /** Our router info, null until we have one. */
+    /** <p>Our router info, null until we have one. */
     private RouterInfo _routerInfo;
-    /** Lock guarding the router info. */
+    /** <p>Lock guarding the router info. */
     private final ReentrantReadWriteLock _routerInfoLock = new ReentrantReadWriteLock(false);
-    /** Our router identity. */
+    /** <p>Our router identity. */
     private RouterIdentity _routerIdent;
-    /** Hash of our router identity. */
+    /** <p>Hash of our router identity. */
     private Hash _routerHash;
-    /** Not for external use. */
+    /** <p>Not for external use. */
     public final Object routerInfoFileLock = new Object();
-    /** Lock guarding writes to router.config. */
+    /** <p>Lock guarding writes to router.config. */
     private final Object _configFileLock = new Object();
-    /** When the router was started. */
+    /** <p>When the router was started. */
     private long _started;
-    /** Whether shutdown exits the JVM. */
+    /** <p>Whether shutdown exits the JVM. */
     private volatile boolean _killVMOnEnd;
-    /** Exit code set before a graceful shutdown. */
+    /** <p>Exit code set before a graceful shutdown. */
     private int _gracefulExitCode;
-    /** Listener notified on out-of-memory errors. */
+    /** <p>Listener notified on out-of-memory errors. */
     private I2PThread.OOMEventListener _oomListener;
-    /** Hook run when the JVM exits. */
+    /** <p>Hook run when the JVM exits. */
     private ShutdownHook _shutdownHook;
-    /** Thread watching for a shutdown request. */
+    /** <p>Thread watching for a shutdown request. */
     private I2PThread _gracefulShutdownDetector;
-    /** Lock for the shutdown request flag. */
+    /** <p>Lock for the shutdown request flag. */
     private Object _gracefulShutdownLock;
-    /** Watchdog that restarts a hung router. */
+    /** <p>Watchdog that restarts a hung router. */
     private RouterWatchdog _watchdog;
-    /** Thread running the watchdog. */
+    /** <p>Thread running the watchdog. */
     private Thread _watchdogThread;
-    /** Thread touching the watchdog timestamp. */
+    /** <p>Thread touching the watchdog timestamp. */
     private MarkLiveliness _markLiveliness;
-    /** Log of events shown on the notifications page. */
+    /** <p>Log of events shown on the notifications page. */
     private final EventLog _eventLog;
-    /** Lock guarding the router state. */
+    /** <p>Lock guarding the router state. */
     private final Object _stateLock = new Object();
-    /** Current state of the router. */
+    /** <p>Current state of the router. */
     private State _state = State.UNINITIALIZED;
-    /** Signer for our router family, if configured. */
+    /** <p>Signer for our router family, if configured. */
     private FamilyKeyCrypto _familyKeyCrypto;
-    /** Whether loading the family key failed. */
+    /** <p>Whether loading the family key failed. */
     private boolean _familyKeyCryptoFail;
     /**
-     * Lock protecting the family key crypto.
+     * <p>Lock protecting the family key crypto.
      */
     public final Object _familyKeyLock = new Object();
-    /** Callback logging the UPnP scan results. */
+    /** <p>Callback logging the UPnP scan results. */
     private UPnPScannerCallback _upnpScannerCallback;
-    /** How long the router was down before this run. */
+    /** <p>How long the router was down before this run. */
     private long _downtime = -1;
-    /** The congestion cap last logged, to skip repeat warnings. */
+    /** <p>The congestion cap last logged, to skip repeat warnings. */
     private char _lastCongestionCap = 0;
-    /** History of our bandwidth over time. */
+    /** <p>History of our bandwidth over time. */
     private BandwidthHistory _bandwidthHistory;
 
-    /** Config string the cached share percentage was parsed from. */
+    /** <p>Config string the cached share percentage was parsed from. */
     private String _cachedSharePctProp;
-    /** Cached share of tunnels offered to clients. */
+    /** <p>Cached share of tunnels offered to clients. */
     private double _cachedSharePct = DEFAULT_SHARE_PERCENTAGE / 100.0d;
 
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
     /**
-     * Config property for the router config file location.
+     * <p>Config property for the router config file location.
      */
     public static final String PROP_CONFIG_FILE = "router.configLocation";
 
     /**
-     * How far a peer's clock may be off and still have the dates it publishes
+     * <p>How far a peer's clock may be off and still have the dates it publishes
      * believed: message expirations, router-info publication dates, tunnel
      * build expirations, and the window a message id is remembered as a
      * duplicate. A router three minutes off is a working peer for the rest of
@@ -176,7 +177,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public static final long CLOCK_FUDGE_FACTOR = 60L*1000;
 
     /**
-     * How close to expiry a lease may be and still be used, or still make a
+     * <p>How close to expiry a lease may be and still be used, or still make a
      * lease set count as current. This is a margin on our own tunnel use, not a
      * judgement of a peer's clock, and it is deliberately tighter than
      * {@link #CLOCK_FUDGE_FACTOR}: republishing a lease set a minute before it
@@ -187,59 +188,59 @@ public class Router implements RouterClock.ClockShiftListener {
      */
     public static final long LEASE_FUDGE_FACTOR = 30L*1000;
 
-    /** Used to differentiate routerInfo files on different networks. */
+    /** <p>Used to differentiate routerInfo files on different networks. */
     private static final int DEFAULT_NETWORK_ID = 2;
-    /** Config key for the network id. */
+    /** <p>Config key for the network id. */
     private static final String PROP_NETWORK_ID = "router.networkID";
-    /** The network id we communicate on. */
+    /** <p>The network id we communicate on. */
     private final int _networkID;
 
-    /** Coalesce stats this often - should be a little less than one minute, so the graphs get updated. */
+    /** <p>Coalesce stats this often - should be a little less than one minute, so the graphs get updated. */
     public static final int COALESCE_TIME = 50*1000;
 
-    /** This puts an 'H' in your routerInfo *.*/
+    /** <p>This puts an 'H' in your routerInfo *.*/
     public static final String PROP_HIDDEN = "router.hiddenMode";
-    /** This does not put an 'H' in your routerInfo *.*/
+    /** <p>This does not put an 'H' in your routerInfo *.*/
     public static final String PROP_HIDDEN_HIDDEN = "router.isHidden";
-    /** New router keys at every restart. Disabled. */
+    /** <p>New router keys at every restart. Disabled. */
     public static final String PROP_DYNAMIC_KEYS = "router.dynamicKeys";
     /**
-     * New router keys once only.
+     * <p>New router keys once only.
      *
      * @since 0.9.34
      */
     public static final String PROP_REBUILD_KEYS = "router.rebuildKeys";
-    /** Deprecated, use {@link #gracefulShutdownInProgress()}. */
+    /** <p>Deprecated, use {@link #gracefulShutdownInProgress()}. */
     private static final String PROP_SHUTDOWN_IN_PROGRESS = "__shutdownInProgress";
     /**
-     * Config property for the inbound exploratory pool random key.
+     * <p>Config property for the inbound exploratory pool random key.
      */
     public static final String PROP_IB_RANDOM_KEY = TunnelPoolSettings.PREFIX_INBOUND_EXPLORATORY + TunnelPoolSettings.PROP_RANDOM_KEY;
     /**
-     * Config property for the outbound exploratory pool random key.
+     * <p>Config property for the outbound exploratory pool random key.
      */
     public static final String PROP_OB_RANDOM_KEY = TunnelPoolSettings.PREFIX_OUTBOUND_EXPLORATORY + TunnelPoolSettings.PROP_RANDOM_KEY;
-    /** File name for the event log. */
+    /** <p>File name for the event log. */
     private static final String EVENTLOG = "eventlog.txt";
-    /** Config key recording the loaded jbigi resource. */
+    /** <p>Config key recording the loaded jbigi resource. */
     private static final String PROP_JBIGI = "jbigi.loadedResource";
-    /** Config key recording the processor the jbigi was chosen for. */
+    /** <p>Config key recording the processor the jbigi was chosen for. */
     private static final String PROP_JBIGI_PROCESSOR = "jbigi.lastProcessor";
     /**
-     * The update zip file name.
+     * <p>The update zip file name.
      */
     public static final String UPDATE_FILE = "i2pupdate.zip";
-    /** Whether congestion capability letters are published. */
+    /** <p>Whether congestion capability letters are published. */
     private static final boolean CONGESTION_CAPS = true;
-    /** Seconds allowed for a graceful shutdown. */
+    /** <p>Seconds allowed for a graceful shutdown. */
     private static final int SHUTDOWN_WAIT_SECS = 60;
-    /** Config key for the console's advanced mode. */
+    /** <p>Config key for the console's advanced mode. */
     private static final String PROP_ADVANCED = "routerconsole.advanced";
-    /** Config key relaxing the congestion cap rules. */
+    /** <p>Config key relaxing the congestion cap rules. */
     private static final String PROP_RELAX_CONGESTION_CAP = "router.relaxCongestionCap";
 
     /**
-     * The event log file: {@code eventlog.txt} under the log directory. Package
+     * <p>The event log file: {@code eventlog.txt} under the log directory. Package
      * visible so a test can pin where the event log lands without booting a router.
      *
      * @param ctx the context whose log directory holds the event log
@@ -251,12 +252,12 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Whether advanced mode is enabled.
+     * <p>Whether advanced mode is enabled.
      *
      * @return true if advanced mode is enabled
      */
     public boolean isAdvanced() {return getContext().getBooleanProperty(PROP_ADVANCED);}
-    /** Timezone the router started with, restored on shutdown. */
+    /** <p>Timezone the router started with, restored on shutdown. */
     private static final String ORIGINAL_TIMEZONE_ID;
     static {
         // If embedding I2P you may wish to disable one or more of the following
@@ -288,7 +289,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Instantiation only. Starts no threads. Does not install updates.
+     * <p>Instantiation only. Starts no threads. Does not install updates.
      * RouterContext is created but not initialized.
      * You must call runRouter() after any constructor to start things up.
      * <p>
@@ -301,7 +302,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public Router() {this(null, null);}
 
     /**
-     * Instantiation only. Starts no threads. Does not install updates.
+     * <p>Instantiation only. Starts no threads. Does not install updates.
      * RouterContext is created but not initialized.
      * You must call runRouter() after any constructor to start things up.
      * <p>
@@ -316,7 +317,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public Router(Properties envProps) {this(null, envProps);}
 
     /**
-     * Instantiation only. Starts no threads. Does not install updates.
+     * <p>Instantiation only. Starts no threads. Does not install updates.
      * RouterContext is created but not initialized.
      * You must call runRouter() after any constructor to start things up.
      * <p>
@@ -328,7 +329,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public Router(String configFilename) {this(configFilename, null);}
 
     /**
-     * Instantiation only. Starts no threads. Does not install updates.
+     * <p>Instantiation only. Starts no threads. Does not install updates.
      * RouterContext is created but not initialized.
      * You must call runRouter() after any constructor to start things up.
      * <p>
@@ -367,7 +368,7 @@ public class Router implements RouterClock.ClockShiftListener {
         } else {_configFilename = configFilename;}
 
         /**
-         * We need the user directory figured out by now, so figure it out here rather than
+         * <p>We need the user directory figured out by now, so figure it out here rather than
          * in the RouterContext() constructor.
          * <p>
          * We have not read the config file yet. Therefore the base and config locations
@@ -392,6 +393,7 @@ public class Router implements RouterClock.ClockShiftListener {
         boolean isPortable = Boolean.parseBoolean(isPortableStr);
         String userDir = (!isPortable) ? WorkingDir.getWorkingDir(envProps, migrateFiles) : PortableWorkingDir.getWorkingDir(envProps);
         /**
+         * <p>
          * Use the {@code router.config} file specified in the {@code router.configLocation} property
          * (default "{@code router.config}")
          * if it is an absolute path, otherwise look in the userDir returned by getWorkingDir replace relative
@@ -520,7 +522,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Initializes the RouterContext.
+     * <p>Initializes the RouterContext.
      * Starts some threads. Does not install updates.
      * All this was in the constructor.
      * <p>
@@ -582,7 +584,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Not for external use.
+     * <p>Not for external use.
      *
      * @since 0.8.8
      */
@@ -601,7 +603,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Configure the router to kill the JVM when the router shuts down, as well
+     * <p>Configure the router to kill the JVM when the router shuts down, as well
      * as whether to explicitly halt the JVM during the hard fail process.
      * <p>
      * Defaults to true. Set to false for embedded before calling runRouter().
@@ -611,21 +613,21 @@ public class Router implements RouterClock.ClockShiftListener {
     public void setKillVMOnEnd(boolean shouldDie) {_killVMOnEnd = shouldDie;}
 
     /**
-     * Check whether the router is configured to kill the JVM on shutdown.
+     * <p>Check whether the router is configured to kill the JVM on shutdown.
      *
      * @return true if VM will be killed on router shutdown
      */
     public boolean getKillVMOnEnd() {return _killVMOnEnd;}
 
     /**
-     * The absolute path to the router configuration file.
+     * <p>The absolute path to the router configuration file.
      *
      * @return absolute path to the configuration file
      */
     public String getConfigFilename() {return _configFilename;}
 
     /**
-     * Retrieve a configuration setting by name.
+     * <p>Retrieve a configuration setting by name.
      *
      * @param name the configuration property name
      * @return the configuration value, or null if not set
@@ -633,7 +635,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public String getConfigSetting(String name) {return _config.get(name);}
 
     /**
-     * An unmodifiable set of all configuration property names.
+     * <p>An unmodifiable set of all configuration property names.
      * <p>Warning: this is a live view of the configuration - use
      * {@link #saveConfig} or {@link #saveConfig(String, String)} when you
      * modify the returned set, otherwise the router may race with a concurrent
@@ -644,14 +646,14 @@ public class Router implements RouterClock.ClockShiftListener {
     public Set<String> getConfigSettings() {return Collections.unmodifiableSet(_config.keySet());}
 
     /**
-     * An unmodifiable map of all configuration settings.
+     * <p>An unmodifiable map of all configuration settings.
      *
      * @return unmodifiable Map of configuration property names to values (unsorted)
      */
     public Map<String, String> getConfigMap() {return Collections.unmodifiableMap(_config);}
 
     /**
-     * Our current router info.
+     * <p>Our current router info.
      * Warning, may be null if called very early.
      * <p>
      * Warning - risk of deadlock - do not call while holding locks
@@ -669,7 +671,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Our current router identity.
+     * <p>Our current router identity.
      * Warning, may be null if called very early.
      * Lockless.
      *
@@ -679,7 +681,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public RouterIdentity getRouterIdentity() {return _routerIdent;}
 
     /**
-     * Our current router hash.
+     * <p>Our current router hash.
      * Warning, may be null if called very early.
      * Lockless.
      *
@@ -689,7 +691,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public Hash getRouterHash() {return _routerHash;}
 
     /**
-     * Caller must ensure info is valid - no validation done here.
+     * <p>Caller must ensure info is valid - no validation done here.
      * Not for external use.
      * <p>
      * Warning - risk of deadlock - do not call while holding locks.
@@ -714,14 +716,14 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Used only by routerconsole.. to be deprecated?
+     * <p>Used only by routerconsole.. to be deprecated?
      *
      * @return System time, NOT context time
      */
     public long getWhenStarted() {return _started;}
 
     /**
-     * Wall clock uptime.
+     * <p>Wall clock uptime.
      * This uses System time, NOT context time, so context clock shifts will
      * not affect it. This is important if NTP fails and the
      * clock then shifts from a SSU peer source just after startup.
@@ -733,7 +735,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * The network ID. Default 2.
+     * <p>The network ID. Default 2.
      * May be changed with the config property {@code router.networkID} (restart required).
      * Change only if running a test network to prevent cross-network contamination.
      *
@@ -743,32 +745,32 @@ public class Router implements RouterClock.ClockShiftListener {
     public int getNetworkID() {return _networkID;}
 
     /**
-     * Non-null, but take care when accessing context items before runRouter() is called
+     * <p>Non-null, but take care when accessing context items before runRouter() is called
      * as the context will not be initialized.
      *
      * @return non-null
      */
     public RouterContext getContext() {return _context;}
 
-    /** Logs the UPnP scan and port mapping results. */
+    /** <p>Logs the UPnP scan and port mapping results. */
     private class LoggerCallback implements UPnPScannerCallback {
         /**
-         * Callback that logs the UPnP/SSDP scan start and finish.
+         * <p>Callback that logs the UPnP/SSDP scan start and finish.
          */
         private LoggerCallback() {}
 
         /**
-         * Log that the SSDP scan is about to begin.
+         * <p>Log that the SSDP scan is about to begin.
          */
         public void beforeScan() {_log.info("SSDP scan starting");}
         /**
-         * Log that the SSDP scan has finished.
+         * <p>Log that the SSDP scan has finished.
          */
         public void afterScan() {_log.info("SSDP scan finished");}
     }
 
     /**
-     * For Android only.
+     * <p>For Android only.
      * MUST be set before runRouter() is called.
      *
      * @param callback the callback or null to clear it
@@ -779,7 +781,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * For Android only.
+     * <p>For Android only.
      *
      * @return the callback or null if none
      * @since 0.9.41
@@ -789,7 +791,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * This must be called after instantiation.
+     * <p>This must be called after instantiation.
      * Starts the threads. Does not install updates.
      * This is for embedded use.
      * Standard standalone installation uses {@link #main} instead, which
@@ -868,7 +870,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * This updates the config with all settings found in the file.
+     * <p>This updates the config with all settings found in the file.
      * It does not clear the config first, so settings not found in
      * the file will remain in the config.
      * <p>
@@ -886,7 +888,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * This does not use ctx.getConfigDir(), must provide a full path in filename
+     * <p>This does not use ctx.getConfigDir(), must provide a full path in filename
      * Caller must synchronize.
      *
      * @param ctx will be null at startup when called from constructor
@@ -918,49 +920,49 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * State management - startup / shutdown states.
+     * <p>State management - startup / shutdown states.
      *
      * @since 0.9.18
      */
     private enum State {
-        /** Nothing has run yet. */
+        /** <p>Nothing has run yet. */
         UNINITIALIZED,
-        /** Constructor complete. */
+        /** <p>Constructor complete. */
         INITIALIZED,
-        /** Startup: runRouter() called. */
+        /** <p>Startup: runRouter() called. */
         STARTING_1,
-        /** Startup: {@link #startupStuff()} complete, most of the time here is NTP. */
+        /** <p>Startup: {@link #startupStuff()} complete, most of the time here is NTP. */
         STARTING_2,
-        /** NTP done, Job queue started, StartupJob queued, runRouter() returned. */
+        /** <p>NTP done, Job queue started, StartupJob queued, runRouter() returned. */
         STARTING_3,
-        /** RIs loaded. From STARTING_3. */
+        /** <p>RIs loaded. From STARTING_3. */
         NETDB_READY,
-        /** Non-zero-hop expl. tunnels built. From STARTING_3. */
+        /** <p>Non-zero-hop expl. tunnels built. From STARTING_3. */
         EXPL_TUNNELS_READY,
-        /** From NETDB_READY or EXPL_TUNNELS_READY. */
+        /** <p>From NETDB_READY or EXPL_TUNNELS_READY. */
         RUNNING,
         /**
-         * A "soft" restart, primarily of the comm system, after
+         * <p>A "soft" restart, primarily of the comm system, after
          * a port change or large step-change in system time.
          * Does not stop the whole JVM, so it is safe even in the absence
          * of the wrapper.
          * This is not a graceful restart - all peer connections are dropped immediately.
          */
         RESTARTING,
-        /** Cancellable shutdown has begun. */
+        /** <p>Cancellable shutdown has begun. */
         GRACEFUL_SHUTDOWN,
-        /** In {@link #shutdown(int)}. Non-cancellable shutdown has begun. */
+        /** <p>In {@link #shutdown(int)}. Non-cancellable shutdown has begun. */
         FINAL_SHUTDOWN_1,
-        /** In {@link #shutdown2(int)}. Killing everything. */
+        /** <p>In {@link #shutdown2(int)}. Killing everything. */
         FINAL_SHUTDOWN_2,
-        /** In {@link #finalShutdown(int)}. Final cleanup. */
+        /** <p>In {@link #finalShutdown(int)}. Final cleanup. */
         FINAL_SHUTDOWN_3,
-        /** All done. */
+        /** <p>All done. */
         STOPPED
     }
 
     /**
-     * For efficiency. EnumSets are bitmasks.
+     * <p>For efficiency. EnumSets are bitmasks.
      *
      * @since 0.9.34
      */
@@ -968,17 +970,17 @@ public class Router implements RouterClock.ClockShiftListener {
         EnumSet.of(State.RUNNING, State.GRACEFUL_SHUTDOWN, State.STARTING_1, State.STARTING_2,
                    State.STARTING_3, State.NETDB_READY, State.EXPL_TUNNELS_READY);
 
-    /** States counted as a graceful shutdown. */
+    /** <p>States counted as a graceful shutdown. */
     private static final Set<State> STATES_GRACEFUL =
         EnumSet.of(State.GRACEFUL_SHUTDOWN, State.FINAL_SHUTDOWN_1, State.FINAL_SHUTDOWN_2,
                    State.FINAL_SHUTDOWN_3, State.STOPPED);
 
-    /** States counted as the final shutdown. */
+    /** <p>States counted as the final shutdown. */
     private static final Set<State> STATES_FINAL =
         EnumSet.of(State.FINAL_SHUTDOWN_1, State.FINAL_SHUTDOWN_2, State.FINAL_SHUTDOWN_3, State.STOPPED);
 
     /**
-     * Advance the router state machine, starting or stopping components as needed.
+     * <p>Advance the router state machine, starting or stopping components as needed.
      *
      * @param state the new state to advance to
      * @since 0.9.18
@@ -999,7 +1001,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Check if the router is alive (in startup or running state).
+     * <p>Check if the router is alive (in startup or running state).
      * True during initial startup, false during soft restart.
      *
      * @return true if router is in an alive state
@@ -1009,7 +1011,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Whether the router is RUNNING, i.e. NetDB and expl. tunnels are ready.
+     * <p>Whether the router is RUNNING, i.e. NetDB and expl. tunnels are ready.
      *
      * @return true if router is RUNNING, i.e NetDB and Expl. tunnels are ready.
      * @since 0.9.39
@@ -1019,7 +1021,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Whether the router is RESTARTING (soft restart).
+     * <p>Whether the router is RESTARTING (soft restart).
      *
      * @return true if router is RESTARTING (soft restart)
      * @since 0.9.40
@@ -1029,7 +1031,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Only for Restarter, after soft restart is complete.
+     * <p>Only for Restarter, after soft restart is complete.
      * Not for external use.
      *
      * @since 0.8.12
@@ -1037,7 +1039,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public void setIsAlive() {changeState(State.RUNNING);}
 
     /**
-     * Only for NetDB, after RIs are loaded.
+     * <p>Only for NetDB, after RIs are loaded.
      * Not for external use.
      *
      * @since 0.9.18
@@ -1079,7 +1081,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Only for Tunnel Building, after we have non-zero-hop expl. tunnels.
+     * <p>Only for Tunnel Building, after we have non-zero-hop expl. tunnels.
      * Not for external use.
      *
      * @since 0.9.18
@@ -1093,7 +1095,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Is a graceful shutdown in progress? This may be cancelled.
+     * <p>Is a graceful shutdown in progress? This may be cancelled.
      * Note that this also returns true if an uncancellable final shutdown is in progress.
      *
      * @return true while a graceful or final shutdown is running
@@ -1103,7 +1105,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Is a final shutdown in progress? This may not be cancelled.
+     * <p>Is a final shutdown in progress? This may not be cancelled.
      *
      * @return whether final shutdown in progress
      * @since 0.8.12
@@ -1113,7 +1115,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Rebuild and republish our routerInfo since something significant
+     * <p>Rebuild and republish our routerInfo since something significant
      * has changed.
      * This is a non-blocking rebuild.
      * <p>
@@ -1124,7 +1126,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public void rebuildRouterInfo() {rebuildRouterInfo(false);}
 
     /**
-     * Rebuild and republish our routerInfo since something significant
+     * <p>Rebuild and republish our routerInfo since something significant
      * has changed.
      * Not for external use.
      * <p>
@@ -1142,7 +1144,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Rebuild and republish our routerInfo since something significant
+     * <p>Rebuild and republish our routerInfo since something significant
      * has changed.
      *
      * @param addresses the current router addresses to publish
@@ -1174,7 +1176,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Family Key Crypto Signer / Verifier.
+     * <p>Family Key Crypto Signer / Verifier.
      * Not for external use.
      * If family key is set, first call Will take a while to generate keys.
      * Warning - risk of deadlock - do not call while holding locks
@@ -1198,51 +1200,51 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Bandwidth class capability for 12 KB/s, publicizing our ballpark capacity.
+     * <p>Bandwidth class capability for 12 KB/s, publicizing our ballpark capacity.
      */
     public static final char CAPABILITY_BW12 = 'K';
     /**
-     * Bandwidth class capability for 32 KB/s.
+     * <p>Bandwidth class capability for 32 KB/s.
      */
     public static final char CAPABILITY_BW32 = 'L';
     /**
-     * Bandwidth class capability for 64 KB/s.
+     * <p>Bandwidth class capability for 64 KB/s.
      */
     public static final char CAPABILITY_BW64 = 'M';
     /**
-     * Bandwidth class capability for 128 KB/s.
+     * <p>Bandwidth class capability for 128 KB/s.
      */
     public static final char CAPABILITY_BW128 = 'N';
     /**
-     * Bandwidth class capability for 256 KB/s.
+     * <p>Bandwidth class capability for 256 KB/s.
      */
     public static final char CAPABILITY_BW256 = 'O';
     /**
-     * Bandwidth class capability for 512 KB/s.
+     * <p>Bandwidth class capability for 512 KB/s.
      *
      * @since 0.9.18
      */
     public static final char CAPABILITY_BW512 = 'P';
     /**
-     * Bandwidth class capability for unlimited bandwidth.
+     * <p>Bandwidth class capability for unlimited bandwidth.
      *
      * @since 0.9.18
      */
     public static final char CAPABILITY_BW_UNLIMITED = 'X';
-    /** For testing. */
+    /** <p>For testing. */
     public static final String PROP_FORCE_BWCLASS = "router.forceBandwidthClass";
 
     /**
-     * Reachability capability.
+     * <p>Reachability capability.
      */
     public static final char CAPABILITY_REACHABLE = 'R';
     /**
-     * Unreachability capability.
+     * <p>Unreachability capability.
      */
     public static final char CAPABILITY_UNREACHABLE = 'U';
 
     /**
-     * Congestion capability: the peer reports moderate, sustained congestion
+     * <p>Congestion capability: the peer reports moderate, sustained congestion
      * (proposal 162, alongside {@link #CAPABILITY_CONGESTION_SEVERE} and
      * {@link #CAPABILITY_NO_TUNNELS}).
      *
@@ -1250,68 +1252,68 @@ public class Router implements RouterClock.ClockShiftListener {
      */
     public static final char CAPABILITY_CONGESTION_MODERATE = 'D';
     /**
-     * Congestion capability: the peer reports severe congestion, at the level
+     * <p>Congestion capability: the peer reports severe congestion, at the level
      * where it should stop being selected for new tunnels.
      *
      * @since 0.9.58, proposal 162
      */
     public static final char CAPABILITY_CONGESTION_SEVERE = 'E';
     /**
-     * Congestion capability: the peer reports that it is up but cannot build
+     * <p>Congestion capability: the peer reports that it is up but cannot build
      * tunnels, so it can still serve existing ones.
      *
      * @since 0.9.58, proposal 162
      */
     public static final char CAPABILITY_NO_TUNNELS = 'G';
 
-    /** For testing. */
+    /** <p>For testing. */
     public static final String PROP_FORCE_UNREACHABLE = "router.forceUnreachable";
 
     /**
-     * In binary (1024) Kbytes.
+     * <p>In binary (1024) Kbytes.
      *
      * @since 0.9.33
      */
     public static final int MIN_BW_K = 0;
     /**
-     * In binary (1024) Kbytes.
+     * <p>In binary (1024) Kbytes.
      *
      * @since 0.9.33
      */
     public static final int MIN_BW_L = 12;
     /**
-     * In binary (1024) Kbytes.
+     * <p>In binary (1024) Kbytes.
      *
      * @since 0.9.33
      */
     public static final int MIN_BW_M = 48;
     /**
-     * In binary (1024) Kbytes.
+     * <p>In binary (1024) Kbytes.
      *
      * @since 0.9.33
      */
     public static final int MIN_BW_N = 64;
     /**
-     * In binary (1024) Kbytes.
+     * <p>In binary (1024) Kbytes.
      *
      * @since 0.9.33
      */
     public static final int MIN_BW_O = 128;
     /**
-     * In binary (1024) Kbytes.
+     * <p>In binary (1024) Kbytes.
      *
      * @since 0.9.33
      */
     public static final int MIN_BW_P = 256;
     /**
-     * In binary (1024) Kbytes.
+     * <p>In binary (1024) Kbytes.
      *
      * @since 0.9.33
      */
     public static final int MIN_BW_X = 2000;
 
     /**
-     * The current bandwidth class.
+     * <p>The current bandwidth class.
      * For building our RI. Not for external use.
      *
      * @return a character to be added to the RI, one of "KLMNOPX"
@@ -1334,7 +1336,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * For building our RI. Not for external use.
+     * <p>For building our RI. Not for external use.
      *
      * @return a capabilities string to be added to the RI
      */
@@ -1465,7 +1467,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * What one congestion capability means in words. The capability letters are
+     * <p>What one congestion capability means in words. The capability letters are
      * the RouterInfo wire values - 'D' moderate, 'E' severe, 'G' no tunnels -
      * and a log line carrying only one of them says nothing to a reader who
      * does not have the spec open.
@@ -1485,7 +1487,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * The line for the congestion capability changing, naming both the level
+     * <p>The line for the congestion capability changing, naming both the level
      * this router now advertises and the one it advertised before, so the
      * reader can tell an appearance from a lifting from an escalation.
      *
@@ -1500,7 +1502,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * The line for a change in the advertised congestion capability, or null if
+     * <p>The line for a change in the advertised congestion capability, or null if
      * nothing changed. Both directions are a finding: a cap the router stops
      * advertising matters as much as one it starts, and the old code reported
      * only appearances while leaving the suppression field set, so a cap that
@@ -1516,7 +1518,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * The bandwidth estimate the congestion decision was made on. Both values
+     * <p>The bandwidth estimate the congestion decision was made on. Both values
      * are rates, so both carry their unit, and the ratio between them is the
      * number the thresholds are actually compared with.
      *
@@ -1539,7 +1541,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Whether the router is hidden.
+     * <p>Whether the router is hidden.
      * This checks the config only. We don't check the current RI
      * due to deadlocks.
      *
@@ -1553,7 +1555,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * The router's event log, shared with the console pages that render it.
+     * <p>The router's event log, shared with the console pages that render it.
      *
      * @return the router's event log, which the console pages render
      * @since 0.9.3
@@ -1561,7 +1563,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public EventLog eventLog() {return _eventLog;}
 
     /**
-     * Names of the router's own identity files - the published router info, the key
+     * <p>Names of the router's own identity files - the published router info, the key
      * file, and the old-format key file an installation that old may still hold. They
      * are resolved in the identity directory; see {@link #rebuildFiles}.
      */
@@ -1572,7 +1574,7 @@ public class Router implements RouterClock.ClockShiftListener {
     };
 
     /**
-     * Names of the transport state a new identity makes useless - the replay
+     * <p>Names of the transport state a new identity makes useless - the replay
      * protection state of the two transports. It is not part of the identity, so it
      * stays in the router directory, but it is dropped along with the identity it
      * belongs to.
@@ -1583,7 +1585,7 @@ public class Router implements RouterClock.ClockShiftListener {
     };
 
     /**
-     * The files to kill when a new router identity is built: the identity files in the
+     * <p>The files to kill when a new router identity is built: the identity files in the
      * identity directory and the transport state in the router directory. An identity
      * file still loose in the router directory, from before the identity directory
      * existed, is included as well, so a rebuild does not leave half an identity
@@ -1606,7 +1608,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Adds one of the rebuild's files unless that path is already listed, so a file
+     * <p>Adds one of the rebuild's files unless that path is already listed, so a file
      * that resolves to the same place from both directories is not deleted - or backed
      * up - twice.
      *
@@ -1618,7 +1620,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Keep the identity this router is about to replace, so a rebuild can be put
+     * <p>Keep the identity this router is about to replace, so a rebuild can be put
      * back. The backup directory is cleared first - a replaced identity is of value
      * once, and a router that rekeys on every restart would otherwise pile up hashes
      * no peer knows any more - and then the two files that make an identity are
@@ -1667,7 +1669,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Not for external use.
+     * <p>Not for external use.
      */
     public void killKeys() {
         List<File> files = rebuildFiles(_context);
@@ -1695,8 +1697,6 @@ public class Router implements RouterClock.ClockShiftListener {
             _context.removeProperty(UDPTransport.PROP_EXTERNAL_PORT);
             _config.remove(UDPTransport.PROP_FIXED_PORT);
             _context.removeProperty(UDPTransport.PROP_FIXED_PORT);
-            _config.remove(UDPTransport.PROP_INTRO_KEY);
-            _context.removeProperty(UDPTransport.PROP_INTRO_KEY);
             _config.remove(UDPTransport.PROP_SSU2_SP);
             _context.removeProperty(UDPTransport.PROP_SSU2_SP);
             _config.remove(UDPTransport.PROP_SSU2_IKEY);
@@ -1718,7 +1718,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Rebuild a new identity the hard way - delete all of our old identity
+     * <p>Rebuild a new identity the hard way - delete all of our old identity
      * files, then reboot the router.
      * <p>
      * Calls exit(), never returns.
@@ -1745,7 +1745,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Could block for 10 seconds or forever.
+     * <p>Could block for 10 seconds or forever.
      */
     private void warmupCrypto() {
         String oldLoaded = _context.getProperty(PROP_JBIGI);
@@ -1753,6 +1753,7 @@ public class Router implements RouterClock.ClockShiftListener {
         String processor = null;
         if (SystemVersion.isX86()) {
             /**
+             * <p>
              * Check to see if processor changed since last time we ran, or if we detected a different
              * processor model due to CPUID code changes, or if we changed 32/64 bit.
              * If so, delete the old jbigi.so file, to protect against a JVM crash.
@@ -1814,19 +1815,19 @@ public class Router implements RouterClock.ClockShiftListener {
         if (changes != null) {saveConfig(changes, null);}
     }
 
-    /** Shut down after all tunnels are gone. */
+    /** <p>Shut down after all tunnels are gone. */
     public static final int EXIT_GRACEFUL = 2;
-    /** Shut down immediately. */
+    /** <p>Shut down immediately. */
     public static final int EXIT_HARD = 3;
-    /** Shut down immediately. */
+    /** <p>Shut down immediately. */
     public static final int EXIT_OOM = 10;
-    /** Shut down immediately, and tell the wrapper to restart. */
+    /** <p>Shut down immediately, and tell the wrapper to restart. */
     public static final int EXIT_HARD_RESTART = 4;
-    /** Shut down after all tunnels are gone, and tell the wrapper to restart. */
+    /** <p>Shut down after all tunnels are gone, and tell the wrapper to restart. */
     public static final int EXIT_GRACEFUL_RESTART = 5;
 
     /**
-     * Shutdown with no chance of cancellation.
+     * <p>Shutdown with no chance of cancellation.
      * Blocking, will call exit() and not return unless setKillVMOnExit(false) was previously called,
      * or a final shutdown is already in progress.
      * May take several seconds as it runs all the shutdown hooks.
@@ -1853,7 +1854,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Cancel the JVM runtime hook before calling this.
+     * <p>Cancel the JVM runtime hook before calling this.
      * Called by the ShutdownHook.
      * NOT to be called by others, use shutdown().
      *
@@ -1975,7 +1976,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Shut down all router subsystems.
+     * <p>Shut down all router subsystems.
      * Error handling level depends on log verbosity:
      * debug → full stack trace, advanced → message only, else → silent.
      *
@@ -2006,7 +2007,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Shut down a single subsystem, with error logging appropriate to verbosity.
+     * <p>Shut down a single subsystem, with error logging appropriate to verbosity.
      *
      * @param name subsystem name for logging
      * @param debug if true, log full stack trace on error
@@ -2032,13 +2033,13 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Disable dynamic key functionality for the moment, as it may be harmful and doesn't
+     * <p>Disable dynamic key functionality for the moment, as it may be harmful and doesn't
      * add meaningful anonymity.
      */
     private static final boolean ALLOW_DYNAMIC_KEYS = true;
 
     /**
-     * Cancel the JVM runtime hook before calling this.
+     * <p>Cancel the JVM runtime hook before calling this.
      *
      * @param exitCode one of the EXIT_* values, non-negative
      */
@@ -2090,7 +2091,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Non-blocking shutdown.
+     * <p>Non-blocking shutdown.
      * <p>
      * Call this if we want the router to kill itself as soon as we aren't
      * participating in any more tunnels (etc).  This will not block and doesn't
@@ -2106,7 +2107,7 @@ public class Router implements RouterClock.ClockShiftListener {
     public void shutdownGracefully() {shutdownGracefully(EXIT_GRACEFUL);}
 
     /**
-     * Non-blocking shutdown.
+     * <p>Non-blocking shutdown.
      * <p>
      * Call this with EXIT_HARD or EXIT_HARD_RESTART for a non-blocking,
      * hard, non-graceful shutdown with a brief delay to allow a UI response
@@ -2132,7 +2133,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Cancel any prior request to shut the router down gracefully.
+     * <p>Cancel any prior request to shut the router down gracefully.
      * <p>
      * Returns silently if a final shutdown is already in progress.
      */
@@ -2151,6 +2152,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
+     * <p>
      * What exit code do we plan on using when we shut down (or -1, if there isn't a graceful shutdown planned).
      *
      * @return one of the EXIT_* values or -1
@@ -2160,7 +2162,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * How long until the graceful shutdown will kill us?
+     * <p>How long until the graceful shutdown will kill us?
      *
      * @return -1 if no shutdown in progress.
      */
@@ -2175,7 +2177,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Save the current config options (returning true if save was
+     * <p>Save the current config options (returning true if save was
      * successful, false otherwise)
      * <p>
      * Synchronized with file read in {@link #getConfig}.
@@ -2199,7 +2201,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Updates the current config with the given key/value and then saves it.
+     * <p>Updates the current config with the given key/value and then saves it.
      * Prevents a race in the interval between _config.put()/_config.remove() and saveConfig(),
      * Synchronized with getConfig() / saveConfig().
      *
@@ -2217,7 +2219,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Updates the current config and then saves it.
+     * <p>Updates the current config and then saves it.
      * Prevents a race in the interval between _config.putAll()/_config.remove() and saveConfig(),
      * Synchronized with getConfig() / saveConfig().
      *
@@ -2238,7 +2240,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * The clock shift listener.
+     * <p>The clock shift listener.
      * Restart the router if we should.
      *
      * @since 0.8.8
@@ -2257,6 +2259,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
+     * <p>
      * A "soft" restart, primarily of the comm system, after a port change or large step-change in system time.
      * Does not stop the whole JVM, so it is safe even in the absence of the wrapper.
      * This is not a graceful restart - all peer connections are dropped immediately.
@@ -2282,7 +2285,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Usage: Router [rebuild]
+     * <p>Usage: Router [rebuild]
      * No other options allowed, for now
      * Instantiates Router(), and either installs updates and exits,
      * or calls runRouter().
@@ -2322,7 +2325,7 @@ public class Router implements RouterClock.ClockShiftListener {
         if (rebuild) {r.rebuildNewIdentity();}
         else {
             /**
-             * This is here so that we can get the directory location from the context for the
+             * <p>This is here so that we can get the directory location from the context for the
              * zip file and the base location to unzip to. If it does an update, it never returns.
              * I guess it's better to have the other-router check above this, we don't want to
              * overwrite an existing running router's jar files, except for ours.
@@ -2334,7 +2337,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Returns the file recording when the router last ran.
+     * <p>Returns the file recording when the router last ran.
      *
      * @return the ping file
      */
@@ -2345,11 +2348,11 @@ public class Router implements RouterClock.ClockShiftListener {
         return f;
     }
 
-    /** Interval between watchdog liveliness touches, one minute. */
+    /** <p>Interval between watchdog liveliness touches, one minute. */
     private static final long LIVELINESS_DELAY = 60L*1000;
 
     /**
-     * Writes a startup line to stderr, before the log system exists. The
+     * <p>Writes a startup line to stderr, before the log system exists. The
      * service wrapper prefixes its own level to every stderr line, so the
      * message carries none.
      *
@@ -2360,7 +2363,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Check the file "{@code router.ping}", but if
+     * <p>Check the file "{@code router.ping}", but if
      * that file already exists and was recently written to, return false as there is
      * another instance running.
      *
@@ -2390,7 +2393,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Start a thread that will periodically update the file "{@code router.ping}".
+     * <p>Start a thread that will periodically update the file "{@code router.ping}".
      * {@link #isOnlyRouterRunning()} MUST have been called previously.
      */
     private void beginMarkingLiveliness() {
@@ -2400,7 +2403,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * How long this router was down before it started, or 0 if unknown.
+     * <p>How long this router was down before it started, or 0 if unknown.
      * <p>
      * This may be used for a determination of whether to regenerate keys, for example.
      * We use the timestamp of the previous ping file left behind on crash,
@@ -2428,7 +2431,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Only for soft restart. Not for external use.
+     * <p>Only for soft restart. Not for external use.
      *
      * @param downtime the expected downtime in milliseconds, clamped up to a minimum of 1
      * @since 0.9.47
@@ -2439,16 +2442,16 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Property naming the share of our bandwidth that tunnels may consume.
+     * <p>Property naming the share of our bandwidth that tunnels may consume.
      */
     public static final String PROP_BANDWIDTH_SHARE_PERCENTAGE = "router.sharePercentage";
     /**
-     * Default share, as a percentage of the configured bandwidth limits.
+     * <p>Default share, as a percentage of the configured bandwidth limits.
      */
     public static final int DEFAULT_SHARE_PERCENTAGE = 90;
 
     /**
-     * What fraction of the bandwidth specified in our bandwidth limits should
+     * <p>What fraction of the bandwidth specified in our bandwidth limits should
      * we allow to be consumed by participating tunnels?
      *
      * @return a number less than one, not a percentage!
@@ -2473,13 +2476,13 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Max of inbound and outbound rate in bytes per second.
+     * <p>Max of inbound and outbound rate in bytes per second.
      * @return the 1s rate
      */
     public int get1sRate() {return get1sRate(false);}
 
     /**
-     * When outboundOnly is false, outbound rate in bytes per second.
+     * <p>When outboundOnly is false, outbound rate in bytes per second.
      * When true, max of inbound and outbound rate in bytes per second.
      * @param outboundOnly true to report just the outbound rate, false for the larger of the two
      * @return the 1s rate
@@ -2492,7 +2495,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Inbound rate in bytes per second.
+     * <p>Inbound rate in bytes per second.
      * @return the 1s rate in
      */
     public int get1sRateIn() {
@@ -2501,13 +2504,13 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Max of inbound and outbound rate in bytes per second.
+     * <p>Max of inbound and outbound rate in bytes per second.
      * @return the 15s rate
      */
     public int get15sRate() {return get15sRate(false);}
 
     /**
-     * When outboundOnly is false, outbound rate in bytes per second.
+     * <p>When outboundOnly is false, outbound rate in bytes per second.
      * When true, max of inbound and outbound rate in bytes per second.
      * @param outboundOnly true to report just the outbound rate, false for the larger of the two
      * @return the 15s rate
@@ -2520,7 +2523,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Inbound rate in bytes per second.
+     * <p>Inbound rate in bytes per second.
      * @return the 15s rate in
      */
     public int get15sRateIn() {
@@ -2529,13 +2532,13 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Max of inbound and outbound rate in bytes per second.
+     * <p>Max of inbound and outbound rate in bytes per second.
      * @return the 1m rate
      */
     public int get1mRate() {return get1mRate(false);}
 
     /**
-     * When outboundOnly is false, outbound rate in bytes per second.
+     * <p>When outboundOnly is false, outbound rate in bytes per second.
      * When true, max of inbound and outbound rate in bytes per second.
      * @param outboundOnly true to report just the outbound rate, false for the larger of the two
      * @return the 1m rate
@@ -2553,7 +2556,7 @@ public class Router implements RouterClock.ClockShiftListener {
     }
 
     /**
-     * Inbound rate in bytes per second.
+     * <p>Inbound rate in bytes per second.
      * @return the 1m rate in
      */
     public int get1mRateIn() {

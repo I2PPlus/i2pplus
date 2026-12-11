@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure decision helpers that rate-limit high-frequency WARN paths.
+ * <p>Tests the pure decision helpers that rate-limit high-frequency WARN paths.
  *
  * <p>Two spam vectors are bounded by these gates:
  * <ol>
@@ -27,31 +27,31 @@ public class WarnRateLimitTest {
 
     // ---------- ConnectionManager.shouldLogCooldownWarn ----------
 
-    /** Never-warned (0) always logs. */
+    /** <p>Never-warned (0) always logs. */
     @Test
     public void testCooldownNeverWarnedLogs() {
         assertTrue(ConnectionManager.shouldLogCooldownWarn(0, 1_000_000, COOLDOWN));
     }
 
-    /** Within the cooldown window of the last warn: silence. */
+    /** <p>Within the cooldown window of the last warn: silence. */
     @Test
     public void testCooldownWithinWindowSilenced() {
         assertFalse(ConnectionManager.shouldLogCooldownWarn(1_000_000, 1_000_500, COOLDOWN));
     }
 
-    /** Exactly at the window boundary: log again (&gt;= window). */
+    /** <p>Exactly at the window boundary: log again (&gt;= window). */
     @Test
     public void testCooldownAtBoundaryLogs() {
         assertTrue(ConnectionManager.shouldLogCooldownWarn(1_000_000, 1_000_000 + COOLDOWN, COOLDOWN));
     }
 
-    /** Past the window: log again. */
+    /** <p>Past the window: log again. */
     @Test
     public void testCooldownPastWindowLogs() {
         assertTrue(ConnectionManager.shouldLogCooldownWarn(1_000_000, 1_000_000 + COOLDOWN + 1, COOLDOWN));
     }
 
-    /** Zero cooldown (never delay) must not suppress on the edge. */
+    /** <p>Zero cooldown (never delay) must not suppress on the edge. */
     @Test
     public void testCooldownNullWindow() {
         assertTrue(ConnectionManager.shouldLogCooldownWarn(1_000_000, 1_000_001, 0));
@@ -59,25 +59,25 @@ public class WarnRateLimitTest {
 
     // ---------- Connection.shouldLogPersistWarn ----------
 
-    /** Never-warned (0) always logs. */
+    /** <p>Never-warned (0) always logs. */
     @Test
     public void testPersistNeverWarnedLogs() {
         assertTrue(Connection.shouldLogPersistWarn(0, 500_000, 2000));
     }
 
-    /** Within the persist interval: silence. */
+    /** <p>Within the persist interval: silence. */
     @Test
     public void testPersistWithinIntervalSilenced() {
         assertFalse(Connection.shouldLogPersistWarn(500_000, 500_500, 2000));
     }
 
-    /** At least one persist interval elapsed: log again. */
+    /** <p>At least one persist interval elapsed: log again. */
     @Test
     public void testPersistPastIntervalLogs() {
         assertTrue(Connection.shouldLogPersistWarn(500_000, 502_000, 2000));
     }
 
-    /** Zero interval must not suppress. */
+    /** <p>Zero interval must not suppress. */
     @Test
     public void testPersistNullInterval() {
         assertTrue(Connection.shouldLogPersistWarn(500_000, 500_001, 0));

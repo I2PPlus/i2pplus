@@ -86,28 +86,28 @@ import net.i2p.data.DataHelper;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Loads trusted ASCII certs from ~/.i2p/certificates/ and $I2P/certificates/.
+ * <p>Loads trusted ASCII certs from ~/.i2p/certificates/ and $I2P/certificates/.
  *
  * @since 0.9.9 moved from ../client, original since 0.8.3
 */
 public class I2PSSLSocketFactory {
 
-    /** Config key for disabling hostname verification. */
+    /** <p>Config key for disabling hostname verification. */
     private static final String PROP_DISABLE = "i2p.disableSSLHostnameVerification";
-    /** Config key of the GeoIP directory. */
+    /** <p>Config key of the GeoIP directory. */
     private static final String PROP_GEOIP_DIR = "geoip.dir";
-    /** Default GeoIP directory name. */
+    /** <p>Default GeoIP directory name. */
     private static final String GEOIP_DIR_DEFAULT = "geoip";
-    /** Default country list file name. */
+    /** <p>Default country list file name. */
     private static final String COUNTRY_FILE_DEFAULT = "countries.txt";
-    /** File holding the public suffix list. */
+    /** <p>File holding the public suffix list. */
     private static final String PUBLIC_SUFFIX_LIST = "public-suffix-list.txt";
-    /** The cached public suffix matcher. */
+    /** <p>The cached public suffix matcher. */
     private static volatile PublicSuffixMatcher DEFAULT_MATCHER;
-    /** True once the matcher was loaded. */
+    /** <p>True once the matcher was loaded. */
     private static volatile boolean _matcherLoaded;
     /**
-     * The public top level domains allowed by default, not the
+     * <p>The public top level domains allowed by default, not the
      * private ones, from the country list.
      */
     private static final String[] DEFAULT_TLDS = {
@@ -117,13 +117,13 @@ public class I2PSSLSocketFactory {
         "pro", "tel", "travel", "xxx"
     };
     /**
-     * Extra top level domains that are allowed, missing from the
+     * <p>Extra top level domains that are allowed, missing from the
      * country list and the public suffix list.
      */
     private static final String[] ADDITIONAL_TLDS = {"i2p", "mooo.com", "onion"};
 
     /**
-     * Unmodifiable.
+     * <p>Unmodifiable.
      * Public for RouterConsoleRunner.
      *
      * @since 0.9.16
@@ -132,7 +132,7 @@ public class I2PSSLSocketFactory {
             Collections.unmodifiableList(Arrays.asList(new String[] {"SSLv2Hello", "SSLv3", "TLSv1", "TLSv1.1"}));
 
     /**
-     * Java 7 does not enable 1.1 or 1.2 by default on the client side.
+     * <p>Java 7 does not enable 1.1 or 1.2 by default on the client side.
      * Java 8 does enable 1.1 and 1.2 by default on the client side.
      * 1.3 in Java 11, but it requires:
      * ChaCha20/Poly1305 in Java 12 (we could add a provider)
@@ -150,7 +150,7 @@ public class I2PSSLSocketFactory {
             Collections.unmodifiableList(Arrays.asList(new String[] {"TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"}));
 
     /**
-     * We exclude everything that Java 8 disables by default, plus some others.
+     * <p>We exclude everything that Java 8 disables by default, plus some others.
      * ref: http://docs.oracle.com/javase/8/docs/technotes/guides/security/SunProviders.html
      * See also: https://developer.android.com/reference/javax/net/ssl/SSLSocket.html
      * Unmodifiable.
@@ -227,7 +227,7 @@ public class I2PSSLSocketFactory {
     }));
 
     /**
-     * Nothing for now.
+     * <p>Nothing for now.
      * There's nothing disabled by default we would want to enable.
      * Unmodifiable.
      * Public for RouterConsoleRunner.
@@ -236,14 +236,14 @@ public class I2PSSLSocketFactory {
      */
     public static final List<String> INCLUDE_CIPHERS = Collections.emptyList();
 
-    /** The "real" factory. */
+    /** <p>The "real" factory. */
     private final SSLSocketFactory _factory;
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
 
     /**
-     * Create a socket factory with the given context and certificate path.
+     * <p>Create a socket factory with the given context and certificate path.
      *
      * @param context the app context whose config and base dirs hold the certificates
      * @param loadSystemCerts true to trust the JVM key store in addition to the loaded certs
@@ -258,7 +258,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Returns a socket to the host.
+     * <p>Returns a socket to the host.
      * <p>
      * A host argument that's an IP address (instead of a host name)
      * is not recommended, as this will probably fail
@@ -280,7 +280,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Returns a socket to the host.
+     * <p>Returns a socket to the host.
      * <p>
      * An InetAddress argument created with an IP address (instead of a host name)
      * is not recommended, as this will perform a reverse DNS lookup to
@@ -304,7 +304,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Validate the hostname.
+     * <p>Validate the hostname.
      * Warning - be sure to remove [] from IPv6 addresses in host parameter if you
      * got it from {@code URI.getHost()}.
      * <p>
@@ -359,7 +359,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * From Apache {@code PublicSuffixMatcherLoader.getDefault()}
+     * <p>From Apache {@code PublicSuffixMatcherLoader.getDefault()}
      * <p>
      * https://publicsuffix.org/list/effective_tld_names.dat
      * What does this get us?
@@ -419,7 +419,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Merge two PublicSuffixLists
+     * <p>Merge two PublicSuffixLists
      * Have to do this because they are unmodifiable.
      *
      * @param a the first list, its rules and exceptions come first
@@ -442,7 +442,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Read in the country file and add all TLDs to the list.
+     * <p>Read in the country file and add all TLDs to the list.
      * It would almost be easier just to add all possible 26*26 two-letter codes.
      * Adapted from the GeoIP country-file loader.
      *
@@ -479,7 +479,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Loads certs from
+     * <p>Loads certs from
      * the ~/.i2p/certificates/ and $I2P/certificates/ directories,
      * or from the absolute path given.
      *
@@ -551,7 +551,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Select protocols and cipher suites to be used
+     * <p>Select protocols and cipher suites to be used
      * based on configured inclusion and exclusion lists
      * as well as enabled and supported protocols and cipher suites.
      * <p>
@@ -567,7 +567,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Select protocols and cipher suites to be used
+     * <p>Select protocols and cipher suites to be used
      * based on configured inclusion and exclusion lists
      * as well as enabled and supported protocols and cipher suites.
      * <p>
@@ -589,7 +589,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Select protocols to be used
+     * <p>Select protocols to be used
      * based on configured inclusion and exclusion lists
      * as well as enabled and supported protocols.
      * <p>
@@ -605,7 +605,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Select cipher suites to be used
+     * <p>Select cipher suites to be used
      * based on configured inclusion and exclusion lists
      * as well as enabled and supported cipher suite lists.
      * <p>
@@ -621,7 +621,7 @@ public class I2PSSLSocketFactory {
     }
 
     /**
-     * Adapted from Jetty SslContextFactory.java.
+     * <p>Adapted from Jetty SslContextFactory.java.
      *
      * @param enabledArr the cipher suites the socket has enabled to start from
      * @param supportedArr the cipher suites the socket supports, the only ones that can be added

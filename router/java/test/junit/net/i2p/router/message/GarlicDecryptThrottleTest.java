@@ -13,7 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The window summary behind the garlic decrypt-failure line:
+ * <p>The window summary behind the garlic decrypt-failure line:
  * {@link GarlicMessageReceiver#decryptFailure}. It replaced a count-based
  * throttle that emitted one line per 50 failures, which on a loaded router is
  * one line every few seconds - 5,327 of them in 4.75 hours, 56% of the whole
@@ -31,7 +31,7 @@ public class GarlicDecryptThrottleTest {
     private static final long TEN_MIN = 10 * 60 * 1000L;
 
     /**
-     * The counter and the window are static and shared, so reset them per test.
+     * <p>The counter and the window are static and shared, so reset them per test.
      *
      * @throws Exception if one of the two static fields cannot be read reflectively
      */
@@ -42,7 +42,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * The receiver's static failure counter, reached reflectively.
+     * <p>The receiver's static failure counter, reached reflectively.
      *
      * @return the counter the receiver increments on a decrypt failure
      * @throws Exception if the receiver declares no such field or it cannot be read
@@ -52,7 +52,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * The receiver's static window start time, reached reflectively.
+     * <p>The receiver's static window start time, reached reflectively.
      *
      * @return the instant the current reporting window began, in ms since the epoch
      * @throws Exception if the receiver declares no such field or it cannot be read
@@ -62,7 +62,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * One static field of the receiver, by name.
+     * <p>One static field of the receiver, by name.
      *
      * @param name the field's name
      * @return the field's current value
@@ -75,7 +75,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * Nothing is reported until the window runs out.
+     * <p>Nothing is reported until the window runs out.
      *
      * @throws Exception if the window field cannot be read reflectively
      */
@@ -88,7 +88,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * At the boundary, one line, counting only the failures in that window.
+     * <p>At the boundary, one line, counting only the failures in that window.
      *
      * @throws Exception if the counter or window field cannot be read reflectively
      */
@@ -103,7 +103,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * The count resets, so the next window does not report the previous one too.
+     * <p>The count resets, so the next window does not report the previous one too.
      *
      * @throws Exception if the counter or window field cannot be read reflectively
      */
@@ -123,7 +123,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * One failure in a window reads as one message, not one messages.
+     * <p>One failure in a window reads as one message, not one messages.
      *
      * @throws Exception if the window field cannot be read reflectively
      */
@@ -135,7 +135,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * A quiet router reports the window it actually covered, so a lone failure
+     * <p>A quiet router reports the window it actually covered, so a lone failure
      * after an hour of silence does not claim a 10m window.
      *
      * @throws Exception if the window field cannot be read reflectively
@@ -148,7 +148,7 @@ public class GarlicDecryptThrottleTest {
     }
 
     /**
-     * Only one thread wins the window, so a burst cannot emit a line each.
+     * <p>Only one thread wins the window, so a burst cannot emit a line each.
      *
      * @throws Exception if the window field cannot be read reflectively, or a
      *                   thread is interrupted while it is joined

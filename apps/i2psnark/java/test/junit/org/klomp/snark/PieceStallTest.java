@@ -10,7 +10,7 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- * Tests for piece stall detection: a requested piece that receives no data for
+ * <p>Tests for piece stall detection: a requested piece that receives no data for
  * PIECE_STALL_TIMEOUT is re-queued so it can be requested from other peers.
  *
  * @since 0.9.71+
@@ -23,7 +23,7 @@ public class PieceStallTest {
         return new PeerID(new byte[32], util);
     }
 
-    /** A freshly created piece records an initial activity time. */
+    /** <p>A freshly created piece records an initial activity time. */
     @Test
     public void testLastActiveInitial() {
         Piece p = new Piece(0);
@@ -33,7 +33,7 @@ public class PieceStallTest {
     }
 
     /**
-     * setActive() advances the activity time.
+     * <p>setActive() advances the activity time.
      *
      * @throws Exception if the 5 ms sleep is interrupted
      */
@@ -47,7 +47,7 @@ public class PieceStallTest {
     }
 
     /**
-     * Marking a piece requested stamps the activity time.
+     * <p>Marking a piece requested stamps the activity time.
      *
      * @throws Exception if the peer ID cannot be created
      */
@@ -62,7 +62,7 @@ public class PieceStallTest {
     }
 
     /**
-     * An unrequested piece is never stalled, even after the timeout.
+     * <p>An unrequested piece is never stalled, even after the timeout.
      *
      * @throws Exception if the peer ID cannot be created
      */
@@ -77,7 +77,7 @@ public class PieceStallTest {
     }
 
     /**
-     * A requested piece that received no data past the timeout is stalled.
+     * <p>A requested piece that received no data past the timeout is stalled.
      *
      * @throws Exception if the peer ID cannot be created
      */
@@ -92,7 +92,7 @@ public class PieceStallTest {
     }
 
     /**
-     * Receiving a chunk stamps the piece activity.
+     * <p>Receiving a chunk stamps the piece activity.
      *
      * @throws Exception if the 5 ms sleep is interrupted or the chunk read fails
      */
@@ -112,7 +112,7 @@ public class PieceStallTest {
         assertTrue(pp.hasSubBlock(0));
     }
 
-    /** Minimal BandwidthListener for the chunk read test. */
+    /** <p>Minimal BandwidthListener for the chunk read test. */
     private static class StubBWL implements BandwidthListener {
 
         @Override

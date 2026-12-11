@@ -35,11 +35,11 @@ import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 import jdk.javadoc.internal.doclets.toolkit.DocletException;
 
 /**
- * Factory for DocFile objects.
+ * <p>Factory for DocFile objects.
  */
 public abstract class DocFileFactory {
     /**
-     * Get the appropriate factory, based on the file manager given in the
+     * <p>Get the appropriate factory, based on the file manager given in the
      * configuration.
      *
      * @param configuration the configuration for this doclet
@@ -67,20 +67,20 @@ public abstract class DocFileFactory {
 
     public abstract void setDestDir(String dir) throws DocletException;
 
-    /** Create a DocFile for a directory. */
+    /** <p>Create a DocFile for a directory. */
     abstract DocFile createFileForDirectory(String file);
 
-    /** Create a DocFile for a file that will be opened for reading. */
+    /** <p>Create a DocFile for a file that will be opened for reading. */
     abstract DocFile createFileForInput(String file);
 
-    /** Create a DocFile for a file that will be opened for reading. */
+    /** <p>Create a DocFile for a file that will be opened for reading. */
     abstract DocFile createFileForInput(Path file);
 
-    /** Create a DocFile for a file that will be opened for writing. */
+    /** <p>Create a DocFile for a file that will be opened for writing. */
     abstract DocFile createFileForOutput(DocPath path);
 
     /**
-     * List the directories and files found in subdirectories along the
+     * <p>List the directories and files found in subdirectories along the
      * elements of the given location.
      * @param location currently, only {@link StandardLocation#SOURCE_PATH} is supported.
      * @param path the subdirectory of the directories of the location for which to

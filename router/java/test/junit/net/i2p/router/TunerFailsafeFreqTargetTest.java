@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The NTCP failsafe-interval control law: {@link Tuner#failsafeFreqTarget}.
+ * <p>The NTCP failsafe-interval control law: {@link Tuner#failsafeFreqTarget}.
  *
  * <p>Measured on a live router, the loop this replaces was a one-way ratchet. It
  * raised the interval above 500 connections and lowered it only below 100, so a
@@ -28,26 +28,26 @@ import org.junit.Test;
  */
 public class TunerFailsafeFreqTargetTest {
 
-    /** The param's configured floor, the EventPumper default. */
+    /** <p>The param's configured floor, the EventPumper default. */
     private static final int MIN = 2000;
 
-    /** The param's configured step. */
+    /** <p>The param's configured step. */
     private static final int STEP = 1000;
 
-    /** The param's configured ceiling. */
+    /** <p>The param's configured ceiling. */
     private static final int MAX = 30000;
 
-    /** Connection count on the live router that had ratcheted to 28,000 ms. */
+    /** <p>Connection count on the live router that had ratcheted to 28,000 ms. */
     private static final double LIVE_CONNECTIONS = 1288;
 
-    /** Mean failsafe iteration time on that router, in ms. */
+    /** <p>Mean failsafe iteration time on that router, in ms. */
     private static final double LIVE_ITERATION_MS = 0.0;
 
-    /** Job lag on that router, in ms. */
+    /** <p>Job lag on that router, in ms. */
     private static final double LIVE_LAG = 0.822;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the live fixtures the
      * pure decision is called with.
      *
@@ -56,7 +56,7 @@ public class TunerFailsafeFreqTargetTest {
     public TunerFailsafeFreqTargetTest() {}
 
     /**
-     * The target call, with the param's range fixed to the production one.
+     * <p>The target call, with the param's range fixed to the production one.
      *
      * @param current the value in effect, in ms
      * @param observed mean failsafe iteration time in ms, NaN when no pass in the window ran
@@ -69,7 +69,7 @@ public class TunerFailsafeFreqTargetTest {
     }
 
     /**
-     * The live router's signals: a free sweep, 1,288 connections, CPU idle.
+     * <p>The live router's signals: a free sweep, 1,288 connections, CPU idle.
      *
      * @param current the value in effect, in ms
      * @return the target those readings produce, in ms
@@ -78,7 +78,7 @@ public class TunerFailsafeFreqTargetTest {
         return target(current, LIVE_ITERATION_MS, LIVE_CONNECTIONS, LIVE_LAG);
     }
 
-    /** The dead band is a real band: the cheap gate sits strictly below the slow gate. */
+    /** <p>The dead band is a real band: the cheap gate sits strictly below the slow gate. */
     @Test
     public void cheapAndSlowGatesFormABand() {
         assertTrue("the cheap gate must sit below the slow gate, or the two directions trade",
@@ -88,7 +88,7 @@ public class TunerFailsafeFreqTargetTest {
     }
 
     /**
-     * The ratchet pin. At the live connection count with a free sweep, the value
+     * <p>The ratchet pin. At the live connection count with a free sweep, the value
      * must come down, not sit and not climb: the bare connection count is not
      * evidence of cost, and the count-only gate that used to block the decrease
      * (below 100 connections) is unreachable on a router with 1,288.
@@ -100,7 +100,7 @@ public class TunerFailsafeFreqTargetTest {
     }
 
     /**
-     * Run the loop from the ratcheted 28,000 ms on the live signals: it must walk
+     * <p>Run the loop from the ratcheted 28,000 ms on the live signals: it must walk
      * back to the floor, one step per pass, and never go below it.
      */
     @Test
@@ -118,14 +118,14 @@ public class TunerFailsafeFreqTargetTest {
         assertEquals("one step per pass, 26 passes from 28000 to 2000", 26, passes);
     }
 
-    /** A slow sweep is a measured cost, so spacing the passes out is a direct saving. */
+    /** <p>A slow sweep is a measured cost, so spacing the passes out is a direct saving. */
     @Test
     public void slowSweepRaisesOneStep() {
         assertEquals(MIN + STEP, target(MIN, 60, 10, LIVE_LAG));
         assertEquals(MAX, target(MAX, 60, 10, LIVE_LAG));
     }
 
-    /** A big sweep under CPU pressure is a cost too, even when the pass measures fast. */
+    /** <p>A big sweep under CPU pressure is a cost too, even when the pass measures fast. */
     @Test
     public void manyConnectionsUnderCpuPressureRaise() {
         assertEquals(MIN + STEP, target(MIN, 25, Tuner.FAILSAFE_HIGH_CONNECTIONS + 1, 100));
@@ -133,7 +133,7 @@ public class TunerFailsafeFreqTargetTest {
     }
 
     /**
-     * The other half of the ratchet pin: a big sweep with CPU idle and a pass
+     * <p>The other half of the ratchet pin: a big sweep with CPU idle and a pass
      * inside the dead band must not raise. This is the branch that drove the
      * value to the ceiling.
      */
@@ -143,7 +143,7 @@ public class TunerFailsafeFreqTargetTest {
         assertEquals(MIN, target(MIN, 25, LIVE_CONNECTIONS, LIVE_LAG));
     }
 
-    /** Inside the dead band, with no CPU pressure, nothing moves at any value in range. */
+    /** <p>Inside the dead band, with no CPU pressure, nothing moves at any value in range. */
     @Test
     public void deadBandRestsAcrossTheWholeRange() {
         for (int current = MIN; current <= MAX; current += STEP) {
@@ -152,38 +152,38 @@ public class TunerFailsafeFreqTargetTest {
         }
     }
 
-    /** A stale stat is not a reason to relax: no pass ran, so the sweep's cost is unknown. */
+    /** <p>A stale stat is not a reason to relax: no pass ran, so the sweep's cost is unknown. */
     @Test
     public void staleIterationTimeRests() {
         assertEquals(28_000, target(28_000, Double.NaN, LIVE_CONNECTIONS, LIVE_LAG));
         assertEquals(MIN, target(MIN, Double.NaN, Double.NaN, Double.NaN));
     }
 
-    /** A missing connection count reads as no connections, so it cannot trigger an increase. */
+    /** <p>A missing connection count reads as no connections, so it cannot trigger an increase. */
     @Test
     public void unknownConnectionCountCannotTriggerAnIncrease() {
         assertEquals(MIN, target(MIN, 25, Double.NaN, 100));
     }
 
-    /** A missing job lag is not CPU pressure, so the count-plus-pressure branch stays shut. */
+    /** <p>A missing job lag is not CPU pressure, so the count-plus-pressure branch stays shut. */
     @Test
     public void unknownJobLagIsNotCpuPressure() {
         assertEquals(MIN, target(MIN, 25, LIVE_CONNECTIONS, Double.NaN));
     }
 
-    /** The floor is a floor: a cheap sweep at the floor rests there. */
+    /** <p>The floor is a floor: a cheap sweep at the floor rests there. */
     @Test
     public void cheapSweepStopsAtTheFloor() {
         assertEquals(MIN, liveTarget(MIN));
     }
 
-    /** The ceiling is a ceiling: a slow sweep at the ceiling rests there. */
+    /** <p>The ceiling is a ceiling: a slow sweep at the ceiling rests there. */
     @Test
     public void slowSweepStopsAtTheCeiling() {
         assertEquals(MAX, target(MAX, 500, LIVE_CONNECTIONS, 100));
     }
 
-    /** The gates are strict inequalities, so a value sitting on a gate is not over it. */
+    /** <p>The gates are strict inequalities, so a value sitting on a gate is not over it. */
     @Test
     public void gatesAreStrict() {
         assertEquals(MIN, target(MIN, Tuner.FAILSAFE_SLOW_ITERATION_MS, 10, LIVE_LAG));
@@ -194,7 +194,7 @@ public class TunerFailsafeFreqTargetTest {
     }
 
     /**
-     * The ratchet property, stated as the absence of one: on a free sweep, no
+     * <p>The ratchet property, stated as the absence of one: on a free sweep, no
      * value in range may climb, and every value above the floor must come down.
      */
     @Test
@@ -210,7 +210,7 @@ public class TunerFailsafeFreqTargetTest {
     }
 
     /**
-     * Under CPU pressure with a large sweep, the loop must be able to climb, and
+     * <p>Under CPU pressure with a large sweep, the loop must be able to climb, and
      * must stop at the ceiling: the fix removes the ratchet, not the overhead
      * relief the parameter exists for.
      */

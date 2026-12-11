@@ -9,7 +9,7 @@ import net.i2p.router.TunnelTestStatus;
 import org.junit.Test;
 
 /**
- * Contract tests for {@link TestJob#shouldDeferForPartner(TunnelInfo, boolean)}.
+ * <p>Contract tests for {@link TestJob#shouldDeferForPartner(TunnelInfo, boolean)}.
  *
  * A tunnel test is a round trip routed through a partner tunnel: a test of an
  * inbound tunnel goes out over an outbound partner and is answered back down
@@ -29,7 +29,7 @@ import org.junit.Test;
 public class TestJobPartnerDeferTest {
 
     /**
-     * A partner stub of the given length in the given test state.
+     * <p>A partner stub of the given length in the given test state.
      *
      * @param length the hop count getLength() reports; 1 or less makes the partner unusable
      * @param hardFailed the flag getTunnelFailed() reports; true means already condemned
@@ -45,7 +45,7 @@ public class TestJobPartnerDeferTest {
         return t;
     }
 
-    /** A usable multi-hop partner in GOOD standing: the normal case, where the
+    /** <p>A usable multi-hop partner in GOOD standing: the normal case, where the
      * failure is evidence about the tunnel under test and must be counted. */
     @Test
     public void usablePartnerCountsTheFailure() {
@@ -53,14 +53,14 @@ public class TestJobPartnerDeferTest {
         assertFalse(TestJob.shouldDeferForPartner(p, false));
     }
 
-    /** A partner still mid-test is fine: TESTING is not a failure state. */
+    /** <p>A partner still mid-test is fine: TESTING is not a failure state. */
     @Test
     public void testingPartnerCountsTheFailure() {
         TunnelInfo p = partner(3, false, TunnelTestStatus.TESTING);
         assertFalse(TestJob.shouldDeferForPartner(p, false));
     }
 
-    /** With no partner at all the reply leg never existed, so the round is no
+    /** <p>With no partner at all the reply leg never existed, so the round is no
      * evidence about the tunnel under test and must defer.  This used to
      * charge the tunnel, which condemned healthy tunnels whenever the paired
      * pool was momentarily empty.  The defer is still bounded by
@@ -72,42 +72,42 @@ public class TestJobPartnerDeferTest {
         assertTrue(TestJob.shouldDeferForPartner(null, true));
     }
 
-    /** A 0-hop partner cannot carry the reply: the paired pool is degraded and
+    /** <p>A 0-hop partner cannot carry the reply: the paired pool is degraded and
      * the round says nothing about this tunnel. */
     @Test
     public void zeroHopPartnerDefers() {
         assertTrue(TestJob.shouldDeferForPartner(partner(0, false, TunnelTestStatus.GOOD), false));
     }
 
-    /** A 1-hop partner has no entry through which the reply can return, so it
+    /** <p>A 1-hop partner has no entry through which the reply can return, so it
      * is the same artifact as a 0-hop one. */
     @Test
     public void oneHopPartnerDefers() {
         assertTrue(TestJob.shouldDeferForPartner(partner(1, false, TunnelTestStatus.GOOD), false));
     }
 
-    /** A partner already condemned by the hard-failure counter makes every
+    /** <p>A partner already condemned by the hard-failure counter makes every
      * round routed through it uninformative. */
     @Test
     public void hardFailedPartnerDefers() {
         assertTrue(TestJob.shouldDeferForPartner(partner(3, true, TunnelTestStatus.GOOD), false));
     }
 
-    /** A partner marked FAILING is retained but out of service; a round
+    /** <p>A partner marked FAILING is retained but out of service; a round
      * through it is still evidence about the partner pool. */
     @Test
     public void failingPartnerDefers() {
         assertTrue(TestJob.shouldDeferForPartner(partner(3, false, TunnelTestStatus.FAILING), false));
     }
 
-    /** Same for FAILED: the mark is what excludes the partner from selection,
+    /** <p>Same for FAILED: the mark is what excludes the partner from selection,
      * so a round through it cannot clear this tunnel either. */
     @Test
     public void failedPartnerDefers() {
         assertTrue(TestJob.shouldDeferForPartner(partner(3, false, TunnelTestStatus.FAILED), false));
     }
 
-    /** A partner borrowed from the exploratory pool because the paired pool
+    /** <p>A partner borrowed from the exploratory pool because the paired pool
      * had nothing to offer is degraded by construction, even when the
      * borrowed tunnel itself is healthy. */
     @Test
@@ -116,7 +116,7 @@ public class TestJobPartnerDeferTest {
         assertTrue(TestJob.shouldDeferForPartner(p, true));
     }
 
-    /** A stub partner short-circuits regardless of its reported status: the
+    /** <p>A stub partner short-circuits regardless of its reported status: the
      * length alone makes the round uninformative. */
     @Test
     public void stubLengthWinsOverHealthyStatus() {

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the evidence-gated write-timeout ACK-starvation decision in
+ * <p>Tests the evidence-gated write-timeout ACK-starvation decision in
  * {@link PacketLocal#isAckStarvation(boolean, long, long)}.
  *
  * <p>A send that reaches its write timeout without the packet being ACKed is
@@ -20,7 +20,7 @@ import org.junit.Test;
  */
 public class PacketLocalAckStarvationTest {
 
-    /** Packet ACKed -&gt; never starvation, regardless of connection progress. */
+    /** <p>Packet ACKed -&gt; never starvation, regardless of connection progress. */
     @Test
     public void testPacketAckedIsNeverStarvation() {
         assertFalse(PacketLocal.isAckStarvation(true, 100, 100));
@@ -28,7 +28,7 @@ public class PacketLocalAckStarvationTest {
         assertFalse(PacketLocal.isAckStarvation(true, 0, 0));
     }
 
-    /** No forward-ACK progress while unacked -&gt; unambiguous starvation. */
+    /** <p>No forward-ACK progress while unacked -&gt; unambiguous starvation. */
     @Test
     public void testNoProgressIsStarvation() {
         assertTrue(PacketLocal.isAckStarvation(false, 100, 100));
@@ -36,7 +36,7 @@ public class PacketLocalAckStarvationTest {
         assertTrue(PacketLocal.isAckStarvation(false, 42, 42));
     }
 
-    /** Forward-ACK progress during the wait -&gt; slow-but-alive, not starvation. */
+    /** <p>Forward-ACK progress during the wait -&gt; slow-but-alive, not starvation. */
     @Test
     public void testProgressIsNotStarvation() {
         assertFalse(PacketLocal.isAckStarvation(false, 101, 100));
@@ -44,7 +44,7 @@ public class PacketLocalAckStarvationTest {
         assertFalse(PacketLocal.isAckStarvation(false, Long.MAX_VALUE, 0));
     }
 
-    /** Degraded ACK (progress fell behind baseline) -&gt; effectively starvation. */
+    /** <p>Degraded ACK (progress fell behind baseline) -&gt; effectively starvation. */
     @Test
     public void testAckRegressionTreatedAsStarvation() {
         // ackProgressAtStart > now: the far end not only stopped but lost ground;
@@ -53,7 +53,7 @@ public class PacketLocalAckStarvationTest {
         assertTrue(PacketLocal.isAckStarvation(false, -5, 0));
     }
 
-    /** Boundary: exactly one unit of progress is sufficient to avoid the false positive. */
+    /** <p>Boundary: exactly one unit of progress is sufficient to avoid the false positive. */
     @Test
     public void testSingleUnitProgressAvoidsFalsePositive() {
         assertFalse(PacketLocal.isAckStarvation(false, 101, 100));

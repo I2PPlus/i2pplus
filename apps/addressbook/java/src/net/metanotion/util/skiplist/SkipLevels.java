@@ -7,14 +7,14 @@ import net.i2p.util.Log;
 import net.metanotion.io.block.BlockFile;
 
 /**
- * Manages the level structure for a skip list data structure.
+ * <p>Manages the level structure for a skip list data structure.
  * Maintains pointers to different levels in the skip list hierarchy.
  *
  * @param <K> type of keys, must be comparable
  * @param <V> type of values
  */
 public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable {
-    /** Maximum number of levels in a skip list */
+    /** <p>Maximum number of levels in a skip list */
     public static final int MAX_SIZE = 32;
 
     /*
@@ -22,15 +22,15 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
      * The highest indexed level is the "highest" level in the list.
      * The "bottom" level is the direct pointer to a SkipSpan.
      */
-    /** Array of level pointers at each height */
+    /** <p>Array of level pointers at each height */
     public SkipLevels<K, V>[] levels;
-    /** Bottom level pointer to the actual SkipSpan */
+    /** <p>Bottom level pointer to the actual SkipSpan */
     public SkipSpan<K, V> bottom;
-    /** Logger for this instance */
+    /** <p>Logger for this instance */
     private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(BlockFile.class);
 
     /**
-     * Create a new instance of this SkipLevels.
+     * <p>Create a new instance of this SkipLevels.
      *
      * @param levels the number of levels to create
      * @param ss the SkipSpan to use
@@ -42,24 +42,24 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Mark this instance as killed.
+     * <p>Mark this instance as killed.
      */
     public void killInstance() { /* no-op */ }
 
     /**
-     * Flush this level to disk.
+     * <p>Flush this level to disk.
      */
     public void flush() { /* no-op */ }
 
     /**
-     * Protected constructor for subclasses.
+     * <p>Protected constructor for subclasses.
      */
     protected SkipLevels() {
         // Protected constructor for subclasses
     }
 
     /**
-     * Create a new SkipLevels with the specified size.
+     * <p>Create a new SkipLevels with the specified size.
      *
      * @param size the number of levels
      * @param span the bottom SkipSpan
@@ -74,7 +74,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Print this level and all levels below it.
+     * <p>Print this level and all levels below it.
      *
      * @return a string representation of this level
      */
@@ -95,7 +95,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Print this level and all levels below it, recursively.
+     * <p>Print this level and all levels below it, recursively.
      *
      * @return a string representation of all levels
      */
@@ -110,7 +110,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Get the end span of this level.
+     * <p>Get the end span of this level.
      *
      * @return the last SkipSpan in this chain
      */
@@ -122,7 +122,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Get the span containing or following the given key.
+     * <p>Get the span containing or following the given key.
      *
      * @param start the starting level
      * @param key the key to locate, compared with compareTo() against each level's key
@@ -139,14 +139,14 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Get the key at the bottom of this level.
+     * <p>Get the key at the bottom of this level.
      *
      * @return the first key
      */
     public K key() { return bottom.firstKey(); }
 
     /**
-     * Get the value associated with the given key.
+     * <p>Get the value associated with the given key.
      *
      * @param start the starting level
      * @param key the key whose associated value is wanted
@@ -162,7 +162,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Remove a key-value pair from the skip list.
+     * <p>Remove a key-value pair from the skip list.
      *
      * @param start the starting level
      * @param key the key of the entry to remove
@@ -257,7 +257,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Put a key-value pair into the skip list.
+     * <p>Put a key-value pair into the skip list.
      *
      * @param start the starting level
      * @param key the key to map to the value, replacing any existing entry
@@ -321,7 +321,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     }
 
     /**
-     * Run an integrity check on this level.
+     * <p>Run an integrity check on this level.
      *
      * @param fix if true, attempt to fix corruption
      * @return true if corruption was found
@@ -329,7 +329,7 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
     public boolean blvlck(boolean fix) { return false; }
 
     /**
-     * Run an integrity check on this level with additional parameters.
+     * <p>Run an integrity check on this level with additional parameters.
      *
      * @param fix if true, attempt to fix corruption
      * @param width the current width

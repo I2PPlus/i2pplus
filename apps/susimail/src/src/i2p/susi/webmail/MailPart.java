@@ -27,14 +27,14 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * Represents a part of a multipart email message with headers and content.
+ * <p>Represents a part of a multipart email message with headers and content.
  */
 class MailPart {
 
-    /** Sink discarding a part that has no destination. */
+    /** <p>Sink discarding a part that has no destination. */
     private static final OutputStream DUMMY_OUTPUT = new DummyOutputStream();
     /**
-     * Deepest MIME nesting a message may ask for, counting the top-level part as
+     * <p>Deepest MIME nesting a message may ask for, counting the top-level part as
      * zero. The structure is written by whoever sent the message, so a crafted one
      * can ask for any depth, and each level is another constructor frame on the
      * stack - a StackOverflowError from that is an Error none of the callers catch.
@@ -42,14 +42,14 @@ class MailPart {
      */
     static final int MAX_MIME_DEPTH = 32;
     /**
-     * Most parts one message may have, at any depth. A multipart part builds a
+     * <p>Most parts one message may have, at any depth. A multipart part builds a
      * child for every boundary line it finds, so a message that repeats its own
      * boundary keeps the parser building parts until the heap is gone.
      */
     static final int MAX_MIME_PARTS = 1024;
 
     /**
-     * Whether a part at this depth, about to be the nth part of its message, may be
+     * <p>Whether a part at this depth, about to be the nth part of its message, may be
      * parsed at all. Both numbers come from the message, so both are checks on
      * remote data.
      *
@@ -65,7 +65,7 @@ class MailPart {
     }
 
     /**
-     * True when one of the safety limits stopped this part from parsing all of its
+     * <p>True when one of the safety limits stopped this part from parsing all of its
      * children, so the parts below the cut are not in the tree. It carries up
      * through the parents, so the root part reports a cut anywhere in the message.
      *
@@ -81,7 +81,7 @@ class MailPart {
     }
 
     /**
-     * Records that this part stopped parsing children at a limit.
+     * <p>Records that this part stopped parsing children at a limit.
      *
      * @since 0.9.72+
      */
@@ -89,92 +89,92 @@ class MailPart {
         _truncated = true;
     }
 
-    /** Set when a safety limit cut this part's children short. */
+    /** <p>Set when a safety limit cut this part's children short. */
     private boolean _truncated;
     /**
-     * The raw header lines of this part, in the order they were received.
+     * <p>The raw header lines of this part, in the order they were received.
      */
     public final String[] headerLines;
-    /** Encoding non-null. */
+    /** <p>Encoding non-null. */
     public final String type;
     /**
-     * Content-Transfer-Encoding of this part, never null.
+     * <p>Content-Transfer-Encoding of this part, never null.
      */
     public final String encoding;
     /**
-     * The name parameter of the Content-Disposition header, or null.
+     * <p>The name parameter of the Content-Disposition header, or null.
      */
     public final String name;
     /**
-     * The Content-Description header, or null.
+     * <p>The Content-Description header, or null.
      */
     public final String description;
     /**
-     * The Content-Disposition header, or null when there is none.
+     * <p>The Content-Disposition header, or null when there is none.
      */
     public final String disposition;
     /**
-     * The charset parameter of the Content-Type header, or null.
+     * <p>The charset parameter of the Content-Type header, or null.
      */
     public final String charset;
     /**
-     * The version parameter of the Content-Type header, or null.
+     * <p>The version parameter of the Content-Type header, or null.
      */
     public final String version;
     /**
-     * The subtype of a multipart Content-Type, such as mixed or alternative.
+     * <p>The subtype of a multipart Content-Type, such as mixed or alternative.
      */
     public final String multipart_type;
     /**
-     * The Content-ID used to reference this part from the HTML body.
+     * <p>The Content-ID used to reference this part from the HTML body.
      */
     public final String cid;
     /**
-     * Offsets into readBuffer.getOffset(): begin is before the headers,
+     * <p>Offsets into readBuffer.getOffset(): begin is before the headers,
      * beginBody is after them, and end is exclusive.
      */
     private final int beginBody;
-    /** Offset in the message where the part starts. */
+    /** <p>Offset in the message where the part starts. */
     private final int begin;
-    /** Offset in the message where the part ends. */
+    /** <p>Offset in the message where the part ends. */
     private final int end;
-    /** Always null, reserved for future use. */
+    /** <p>Always null, reserved for future use. */
     public final String filename = null;
     /**
-     * The sub-parts, when this part is a multipart container.
+     * <p>The sub-parts, when this part is a multipart container.
      */
     public final List<MailPart> parts;
     /**
-     * True when this part is a multipart container.
+     * <p>True when this part is a multipart container.
      */
     public final boolean multipart;
     /**
-     * True when this part is an embedded message.
+     * <p>True when this part is an embedded message.
      */
     public final boolean message;
     /**
-     * The shared mailbox buffer this part was parsed from.
+     * <p>The shared mailbox buffer this part was parsed from.
      */
     public final Buffer buffer;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * The decoded length if known, else -1.
+     * <p>The decoded length if known, else -1.
      * @since 0.9.34
      */
     public int decodedLength = -1;
 
     /**
-     * The UIDL of the mail, same for all parts.
+     * <p>The UIDL of the mail, same for all parts.
      * @since 0.9.33
      */
     public final String uidl;
-    /** Id used to address this part in the URL. */
+    /** <p>Id used to address this part in the URL. */
     private final int intID;
 
     /**
-     * Parse one MIME part of a message, reading its headers and, for a multipart
+     * <p>Parse one MIME part of a message, reading its headers and, for a multipart
      * or message part, building its sub-parts as this constructor runs.
      *
      * @param uidl the IMAP UID of the owning message, kept in the public uidl field
@@ -194,7 +194,7 @@ class MailPart {
     }
 
     /**
-     * Parse one MIME part at a given nesting depth, and stop rather than recurse
+     * <p>Parse one MIME part at a given nesting depth, and stop rather than recurse
      * further when the message asks for more than the limits allow. The structure
      * is written by whoever sent the message, so both limits are checks on remote
      * data, not on anything we control.
@@ -414,7 +414,7 @@ class MailPart {
     }
 
     /**
-     * A value unique across all the parts of this Mail,
+     * <p>A value unique across all the parts of this Mail,
      * and constant across restarts, so it may be part of a bookmark.
      *
      * @return this part's sequence number within its message
@@ -424,7 +424,7 @@ class MailPart {
 
 
     /**
-     * Swallow "\r\n" or "--\r\n".
+     * <p>Swallow "\r\n" or "--\r\n".
      * We don't have any pushback if this goes wrong.
      *
      * @param in the stream positioned just after the boundary line
@@ -468,7 +468,7 @@ class MailPart {
     }
 
     /**
-     * Writes a character read from the stream in a form a reader can act on.
+     * <p>Writes a character read from the stream in a form a reader can act on.
      * Control characters and the end of the data would otherwise be logged as a
      * bare number or as nothing at all.
      *
@@ -486,7 +486,7 @@ class MailPart {
     }
 
     /**
-     * Synched because FileBuffer keeps stream open.
+     * <p>Synched because FileBuffer keeps stream open.
      *
      * @param offset 2 for sendAttachment, 0 otherwise, probably for \r\n
      * @param out the buffer the decoded body is written to
@@ -535,7 +535,7 @@ class MailPart {
     }
 
     /**
-     * Synched because FileBuffer keeps stream open
+     * <p>Synched because FileBuffer keeps stream open
      * Caller must close out.
      *
      * @param out where the raw undecoded bytes are copied
@@ -562,7 +562,7 @@ class MailPart {
     }
 
     /**
-     * Synched because FileBuffer keeps stream open
+     * <p>Synched because FileBuffer keeps stream open
      * Caller must call readComplete() on buffer.
      *
      * @param offset 2 for sendAttachment, 0 otherwise, probably for \r\n
@@ -577,7 +577,7 @@ class MailPart {
     }
 
     /**
-     * Reads the first attribute value from a header line.
+     * <p>Reads the first attribute value from a header line.
      *
      * @param line the header line to read
      * @return the value, null if there is none
@@ -595,7 +595,7 @@ class MailPart {
     }
 
     /**
-     * Extract a quoted attribute value from a header line.
+     * <p>Extract a quoted attribute value from a header line.
      *
      * @param line the header line to search, e.g. a Content-Type or Content-Disposition line
      * @param attributeName must be lower case, will be matched case-insensitively
@@ -641,7 +641,7 @@ class MailPart {
     }
 
     /**
-     * Looks up a localized string in the message bundle.
+     * <p>Looks up a localized string in the message bundle.
      *
      * @param s the translation key
      * @param o substituted for {0} in the translated string
@@ -650,11 +650,11 @@ class MailPart {
     private static String _t(String s, Object o) {return Messages.getString(s, o);}
 
     /**
-     * Renders the part metadata for debugging.
+     * <p>Renders the part metadata for debugging.
      */
     @Override
     /**
-     * Return a string representation.
+     * <p>Return a string representation.
      */
     public String toString() {
         StringBuilder buf = new StringBuilder(1024);

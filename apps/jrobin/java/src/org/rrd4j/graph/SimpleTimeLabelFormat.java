@@ -5,6 +5,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 /**
+ * <p>
  * Simple time label using a format similar to {@code strftime}. For more details on the supported
  * conversions see the Date/Time Conversions section for {@link java.util.Formatter}. Examples:
  *
@@ -15,13 +16,13 @@ import java.util.Locale;
  */
 public class SimpleTimeLabelFormat implements TimeLabelFormat {
     /**
-     * The pattern to render with - an strftime pattern or a
+     * <p>The pattern to render with - an strftime pattern or a
      * simple date format.
      */
     private final String format;
 
     /**
-     * Create a new instance using a format string that is either an strftime patter or a simple
+     * <p>Create a new instance using a format string that is either an strftime patter or a simple
      * date format pattern.
      *
      * @param format an strftime pattern, or a simple date format pattern if it has no %
@@ -31,7 +32,7 @@ public class SimpleTimeLabelFormat implements TimeLabelFormat {
         this.format = format.replaceAll("%([^%])", "%1\\$t$1");
     }
     /**
-     * Renders a calendar with the strftime pattern, or with a simple date format
+     * <p>Renders a calendar with the strftime pattern, or with a simple date format
      * when the pattern has no {@code %}.
      */
 

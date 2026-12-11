@@ -13,7 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 /**
- * Test harness for loading / storing RouterAddress objects.
+ * <p>Test harness for loading / storing RouterAddress objects.
  * Verifies proper handling of options, writes, equality, and string representation.
  */
 public class RouterAddressTest extends StructureTest {
@@ -99,7 +99,7 @@ public class RouterAddressTest extends StructureTest {
     }
 
     /**
-     * The log form wraps onto a continuation line every four pairs so a full
+     * <p>The log form wraps onto a continuation line every four pairs so a full
      * SSU2 address stays readable in the log file.
      */
     @Test
@@ -115,7 +115,7 @@ public class RouterAddressTest extends StructureTest {
     }
 
     /**
-     * The HTML form names the keys readably, keeps the ones the log form omits,
+     * <p>The HTML form names the keys readably, keeps the ones the log form omits,
      * and pads the labels so the values line up in a monospace block.
      */
     @Test
@@ -144,7 +144,7 @@ public class RouterAddressTest extends StructureTest {
     }
 
     /**
-     * The HTML form orders the lines by the name the reader sees, not by the
+     * <p>The HTML form orders the lines by the name the reader sees, not by the
      * option key - "key" sorts after every "i*" key but its name belongs with
      * the other introducer rows.
      */
@@ -168,7 +168,7 @@ public class RouterAddressTest extends StructureTest {
     }
 
     /**
-     * An unknown key falls back to its capitalized name, and values are escaped
+     * <p>An unknown key falls back to its capitalized name, and values are escaped
      * before they reach the console.
      */
     @Test

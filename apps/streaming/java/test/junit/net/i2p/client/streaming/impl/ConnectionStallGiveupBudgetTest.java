@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the explicit stall give-up budget, {@code i2p.streaming.stallGiveupMs}.
+ * <p>Tests for the explicit stall give-up budget, {@code i2p.streaming.stallGiveupMs}.
  *
  * <p>Why it was split out of {@code maxResends x maxRTO}: that product made one
  * loss-tolerance knob silently double as the connection lifetime. {@code maxResends}
@@ -97,7 +97,7 @@ public class ConnectionStallGiveupBudgetTest {
     }
 
     /**
-     * Repeated retransmission must not extend the deadline: an old packet being
+     * <p>Repeated retransmission must not extend the deadline: an old packet being
      * actively resent is still dead once its creation age passes the budget.
      */
     @Test

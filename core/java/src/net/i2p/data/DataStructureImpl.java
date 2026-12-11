@@ -20,13 +20,13 @@ import java.io.InputStream;
 import java.io.Serializable;
 
 /**
- * Base implementation of all data structures.
+ * <p>Base implementation of all data structures.
  *
  */
 public abstract class DataStructureImpl implements DataStructure, Serializable {
 
     /**
-     * Buffer capacity used by {@link #toByteArray()} when the serialized size
+     * <p>Buffer capacity used by {@link #toByteArray()} when the serialized size
      * is not known yet, i.e. on the first call. Same size the base
      * implementation has always used, so a one-off serialization costs what it
      * always cost.
@@ -34,7 +34,7 @@ public abstract class DataStructureImpl implements DataStructure, Serializable {
     private static final int DEFAULT_BUFFER_SIZE = 512;
 
     /**
-     * Bytes written by the last successful {@link #toByteArray()}, used to size
+     * <p>Bytes written by the last successful {@link #toByteArray()}, used to size
      * the next call's buffer. A buffer that is filled exactly is handed
      * straight back by {@link ByteArrayStream#toByteArray()} with no copy and
      * no grow-and-recopy, so a structure that is serialized more than once
@@ -49,7 +49,7 @@ public abstract class DataStructureImpl implements DataStructure, Serializable {
     private volatile int _serializedSize;
 
     /**
-     * Constructor for data structure implementations that serialize themselves to a stream.
+     * <p>Constructor for data structure implementations that serialize themselves to a stream.
      */
 
     public DataStructureImpl() {}
@@ -113,7 +113,7 @@ public abstract class DataStructureImpl implements DataStructure, Serializable {
     }
 
     /**
-     * Repeated reads until buffer is full or IOException is thrown.
+     * <p>Repeated reads until buffer is full or IOException is thrown.
      *
      * @param in input stream to read from
      * @param target byte array to read into

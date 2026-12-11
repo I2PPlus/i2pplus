@@ -12,7 +12,7 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- * Pins that the size ceiling of a fetch also bounds the inflated body.
+ * <p>Pins that the size ceiling of a fetch also bounds the inflated body.
  *
  * <p>The ceiling a fetch is created with was checked against the bytes that arrived on
  * the socket, while a second thread inflated the gzipped body into the destination with
@@ -26,19 +26,19 @@ import org.junit.Test;
 public class EepGetGunzipLimitTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public EepGetGunzipLimitTest() {}
 
     /**
-     * The ceiling these cases fetch with.
+     * <p>The ceiling these cases fetch with.
      */
     private static final long MAX_SIZE = 4096;
 
     /**
-     * A gzip member holding count bytes of filler - a few hundred bytes on the wire
+     * <p>A gzip member holding count bytes of filler - a few hundred bytes on the wire
      * for anything from a few kilobytes up.
      *
      * @param count how many bytes the member inflates to
@@ -62,7 +62,7 @@ public class EepGetGunzipLimitTest {
     }
 
     /**
-     * Inflate a member through the bounded copy and report what came out.
+     * <p>Inflate a member through the bounded copy and report what came out.
      *
      * @param member the compressed bytes
      * @param maxSize the ceiling to enforce
@@ -80,7 +80,7 @@ public class EepGetGunzipLimitTest {
     }
 
     /**
-     * The defect: a body that inflates far past the ceiling is written in full.
+     * <p>The defect: a body that inflates far past the ceiling is written in full.
      *
      * @throws IOException if the gzip fixture cannot be built
      */
@@ -98,7 +98,7 @@ public class EepGetGunzipLimitTest {
     }
 
     /**
-     * The count is checked before each write, so the destination never holds more
+     * <p>The count is checked before each write, so the destination never holds more
      * than the ceiling even by one buffer.
      *
      * @throws IOException if the copy reports an unexpected failure
@@ -126,7 +126,7 @@ public class EepGetGunzipLimitTest {
     }
 
     /**
-     * A body inside the ceiling still round-trips byte for byte.
+     * <p>A body inside the ceiling still round-trips byte for byte.
      *
      * @throws IOException if the copy reports a failure
      */
@@ -149,7 +149,7 @@ public class EepGetGunzipLimitTest {
     }
 
     /**
-     * A fetch with no ceiling is unaffected: everything is inflated.
+     * <p>A fetch with no ceiling is unaffected: everything is inflated.
      *
      * @throws IOException if the copy reports a failure
      */
@@ -159,7 +159,7 @@ public class EepGetGunzipLimitTest {
     }
 
     /**
-     * End to end through the decompressor thread the fetch actually starts: the
+     * <p>End to end through the decompressor thread the fetch actually starts: the
      * failure reaches the fetch as its decompression exception rather than as a file
      * of the wrong size.
      *
@@ -179,12 +179,12 @@ public class EepGetGunzipLimitTest {
     }
 
     /**
-     * An output stream that counts the bytes written to it.
+     * <p>An output stream that counts the bytes written to it.
      */
     private static class Counting extends ByteArrayOutputStream {
 
         /**
-         * How many bytes have been written.
+         * <p>How many bytes have been written.
          */
         long count;
 

@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The wait eepget serves after the proxy refuses to reach the destination.
+ * <p>The wait eepget serves after the proxy refuses to reach the destination.
  * <p>A 504 is not a stalled transfer: the proxy gave up on the connect, and the
  * destination is sitting in streaming's connect cooldown. Measured on a live
  * router fetching a 185 MB file, five attempts in a row returned 504 having
@@ -15,10 +15,10 @@ import org.junit.Test;
  */
 public class EepGetGatewayTimeoutTest {
 
-    /** The handshake window a refused connect spends, as measured on a live router. */
+    /** <p>The handshake window a refused connect spends, as measured on a live router. */
     private static final long MEASURED_HANDSHAKE_MS = 16 * 1000L;
 
-    /** A refused attempt with no bytes waits at least the cooldown. */
+    /** <p>A refused attempt with no bytes waits at least the cooldown. */
     @Test
     public void aRefusedAttemptWaitsForTheCooldown() {
         assertEquals(EepGet.GATEWAY_TIMEOUT_COOLDOWN_MS,
@@ -29,7 +29,7 @@ public class EepGetGatewayTimeoutTest {
     }
 
     /**
-     * The floor has to outlast the work the proxy already spent, or the retry
+     * <p>The floor has to outlast the work the proxy already spent, or the retry
      * starts while the destination is still cooling down and the refusal repeats.
      */
     @Test
@@ -39,13 +39,13 @@ public class EepGetGatewayTimeoutTest {
                    EepGet.GATEWAY_TIMEOUT_COOLDOWN_MS > MEASURED_HANDSHAKE_MS);
     }
 
-    /** A 504 that still wrote bytes is a working path, so the ordinary backoff stands. */
+    /** <p>A 504 that still wrote bytes is a working path, so the ordinary backoff stands. */
     @Test
     public void aRefusedAttemptThatMovedBytesKeepsTheOrdinaryBackoff() {
         assertEquals(5_000L, EepGet.gatewayTimeoutDelayMs(5_000L, 504, 31_565_964L));
     }
 
-    /** Every other status is priced by the ordinary backoff, which already knows the code. */
+    /** <p>Every other status is priced by the ordinary backoff, which already knows the code. */
     @Test
     public void otherStatusesKeepTheOrdinaryBackoff() {
         assertEquals(5_000L, EepGet.gatewayTimeoutDelayMs(5_000L, 503, 0));
@@ -55,13 +55,13 @@ public class EepGetGatewayTimeoutTest {
                      5_000L, EepGet.gatewayTimeoutDelayMs(5_000L, -1, 0));
     }
 
-    /** A backoff that has already grown past the floor is left alone. */
+    /** <p>A backoff that has already grown past the floor is left alone. */
     @Test
     public void aLongerBackoffIsNeverCutShort() {
         assertEquals(90_000L, EepGet.gatewayTimeoutDelayMs(90_000L, 504, 0));
     }
 
-    /** A negative wait is a caller's error, and never a negative sleep. */
+    /** <p>A negative wait is a caller's error, and never a negative sleep. */
     @Test
     public void aNegativeWaitIsClamped() {
         assertEquals(0, EepGet.gatewayTimeoutDelayMs(-1L, 404, 0));

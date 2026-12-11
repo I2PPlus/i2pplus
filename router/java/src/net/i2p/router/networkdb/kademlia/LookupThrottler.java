@@ -11,7 +11,7 @@ import net.i2p.data.TunnelId;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Provides denial-of-service protection for network database lookup operations.
+ * <p>Provides denial-of-service protection for network database lookup operations.
  * <p>
  * Tracks the frequency of recent lookup requests targeting specific reply
  * peer/tunnel pairs to prevent abuse. Implements burst detection
@@ -21,46 +21,46 @@ import net.i2p.util.SimpleTimer2;
  * reply identifiers or multiple reply tunnels from malicious requestors.
  */
 class LookupThrottler {
-    /** Concurrent lookups in flight, keyed by peer hash then reply tunnel ID. */
+    /** <p>Concurrent lookups in flight, keyed by peer hash then reply tunnel ID. */
     private final ConcurrentHashMap<Hash, ConcurrentHashMap<TunnelId, AtomicInteger>> counter;
-    /** Request timestamps for burst detection, keyed by peer hash then reply tunnel ID. */
+    /** <p>Request timestamps for burst detection, keyed by peer hash then reply tunnel ID. */
     private final Map<Hash, ConcurrentHashMap<TunnelId, Deque<Long>>> burstTimestamps;
 
-    /** Placeholder tunnel ID for lookups with no reply tunnel. */
+    /** <p>Placeholder tunnel ID for lookups with no reply tunnel. */
     private static final TunnelId DUMMY_ID = new TunnelId();
-    /** Default max concurrent lookups per peer while floodfill. */
+    /** <p>Default max concurrent lookups per peer while floodfill. */
     private static final int DEFAULT_MAX_LOOKUPS = 30;
-    /** Default max concurrent lookups per peer when not floodfill. */
+    /** <p>Default max concurrent lookups per peer when not floodfill. */
     private static final int DEFAULT_MAX_NON_FF_LOOKUPS = 10;
-    /** Default interval between cleanups of expired throttle entries, in ms. */
+    /** <p>Default interval between cleanups of expired throttle entries, in ms. */
     private static final long DEFAULT_CLEAN_TIME = 3*60*1000L;
-    /** Max requests allowed per peer within one burst window before the burst is throttled. */
+    /** <p>Max requests allowed per peer within one burst window before the burst is throttled. */
     private static final int BURST_THRESHOLD = 5;
-    /** Length of the burst detection window in ms. */
+    /** <p>Length of the burst detection window in ms. */
     private static final long BURST_WINDOW_MS = 1000L;
     /**
-     * Hard cap on unique (from, tunnel) pairs tracked to prevent memory leaks.
+     * <p>Hard cap on unique (from, tunnel) pairs tracked to prevent memory leaks.
      * At ~25 peak lookups/sec with a 3-min clean window, ~4,500 keys is sufficient.
      * 10,000 gives ~7 min headroom at peak. The clean runs every 3 min so this
      * cap is only hit during sustained attack.
      */
     private static final int MAX_ENTRIES = 10000;
 
-    /** Max concurrent lookups per peer while floodfill. */
+    /** <p>Max concurrent lookups per peer while floodfill. */
     private final int MAX_LOOKUPS;
-    /** Max concurrent lookups per peer when not floodfill. */
+    /** <p>Max concurrent lookups per peer when not floodfill. */
     private final int MAX_NON_FF_LOOKUPS;
-    /** Milliseconds between cleanups of expired throttle entries. */
+    /** <p>Milliseconds between cleanups of expired throttle entries. */
     private final long CLEAN_TIME;
-    /** Floodfill network database facade for capability checks. */
+    /** <p>Floodfill network database facade for capability checks. */
     private final FloodfillNetworkDatabaseFacade _facade;
-    /** Current per-peer concurrent lookup cap, re-read from the facade as floodfill status changes. */
+    /** <p>Current per-peer concurrent lookup cap, re-read from the facade as floodfill status changes. */
     private volatile int _max;
-    /** Periodic cleanup task for stale throttle entries. */
+    /** <p>Periodic cleanup task for stale throttle entries. */
     private final Cleaner _cleaner;
 
     /**
-     * Throttle for the given floodfill facade.
+     * <p>Throttle for the given floodfill facade.
      *
      * @param facade the floodfill facade whose status selects the lookup caps
      */
@@ -69,7 +69,7 @@ class LookupThrottler {
     }
 
     /**
-     * Throttle with configurable lookup limits.
+     * <p>Throttle with configurable lookup limits.
      *
      * @param facade the floodfill facade whose status selects the lookup caps
      * @param maxlookups the concurrent lookup limit while floodfill
@@ -84,7 +84,7 @@ class LookupThrottler {
         this.counter = new ConcurrentHashMap<Hash, ConcurrentHashMap<TunnelId, AtomicInteger>>();
         this.burstTimestamps = new LinkedHashMap<Hash, ConcurrentHashMap<TunnelId, Deque<Long>>>() {
             /**
-             * Evict the eldest Hash entry once the map exceeds MAX_ENTRIES.
+             * <p>Evict the eldest Hash entry once the map exceeds MAX_ENTRIES.
              *
              * @param eldest the least recently used entry
              * @return true to evict
@@ -104,13 +104,13 @@ class LookupThrottler {
         _max = _facade.floodfillEnabled() ? MAX_LOOKUPS : MAX_NON_FF_LOOKUPS;
     }
 
-    /** Stop the periodic cleaner. Call on facade shutdown. */
+    /** <p>Stop the periodic cleaner. Call on facade shutdown. */
     void cancel() {
         _cleaner.cancel();
     }
 
     /**
-     * Read the per-peer lookup cap in force right now, which follows whether
+     * <p>Read the per-peer lookup cap in force right now, which follows whether
      * this router is acting as a floodfill.
      *
      * @return lookups per peer per {@link #getCleanTimeMs()} window before a lookup is throttled
@@ -119,7 +119,7 @@ class LookupThrottler {
     int getMaxLookups() { return _max; }
 
     /**
-     * Read how long the per-peer lookup counts are held.
+     * <p>Read how long the per-peer lookup counts are held.
      *
      * @return counting window in ms
      * @since 0.9.72+
@@ -127,7 +127,7 @@ class LookupThrottler {
     long getCleanTimeMs() { return CLEAN_TIME; }
 
     /**
-     * Read the burst cap.
+     * <p>Read the burst cap.
      *
      * @return lookups per peer inside {@link #getBurstWindowMs()} before the burst is throttled
      * @since 0.9.72+
@@ -135,7 +135,7 @@ class LookupThrottler {
     static int getBurstThreshold() { return BURST_THRESHOLD; }
 
     /**
-     * Read the burst detection window.
+     * <p>Read the burst detection window.
      *
      * @return burst window in ms
      * @since 0.9.72+
@@ -143,7 +143,7 @@ class LookupThrottler {
     static long getBurstWindowMs() { return BURST_WINDOW_MS; }
 
     /**
-     * Increment and check throttling for the given peer and tunnel.
+     * <p>Increment and check throttling for the given peer and tunnel.
      *
      * @param key non-null
      * @param id null if for direct lookups
@@ -195,12 +195,12 @@ class LookupThrottler {
         return ai.incrementAndGet() > _max;
     }
 
-    /** Periodically clears throttle counters to prevent unbounded growth. */
+    /** <p>Periodically clears throttle counters to prevent unbounded growth. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
-        /** Schedule cleanup on the shared timer. */
+        /** <p>Schedule cleanup on the shared timer. */
         public Cleaner() { super(SimpleTimer2.getInstance()); }
         /**
-         * Clear the burst and counting tables, then resample the throttle
+         * <p>Clear the burst and counting tables, then resample the throttle
          * ceiling in case floodfill status changed.
          */
         @Override

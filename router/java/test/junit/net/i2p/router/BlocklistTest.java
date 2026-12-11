@@ -14,12 +14,12 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- *  Tests for Blocklist IP parsing and ban decision logic.
- *  The on-disk parse() handles single IPs, CIDR masks, ranges,
- *  comment stripping, and router-hash entries; the in-memory
- *  add/isBlocklisted path handles transient single-IP blocking.
+ * <p>Tests for Blocklist IP parsing and ban decision logic.
+ * The on-disk parse() handles single IPs, CIDR masks, ranges,
+ * comment stripping, and router-hash entries; the in-memory
+ * add/isBlocklisted path handles transient single-IP blocking.
  *
- *  @since 0.9.48
+ * @since 0.9.48
  */
 public class BlocklistTest {
 

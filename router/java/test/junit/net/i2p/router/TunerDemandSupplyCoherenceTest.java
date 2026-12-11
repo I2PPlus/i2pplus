@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests how demand-side build parameters behave while builds are timing out.
+ * <p>Tests how demand-side build parameters behave while builds are timing out.
  * <p>A low build success rate reads as "too few tunnels are being built", so the
  * spare tunnel buffer and the untested tunnel cap both walk up. When the loss is
  * timeouts the attempts are not failing to start - they start and never answer,
@@ -22,21 +22,21 @@ import org.junit.Test;
  */
 public class TunerDemandSupplyCoherenceTest {
 
-    /** The spare buffer and untested cap both step by one. */
+    /** <p>The spare buffer and untested cap both step by one. */
     private static final int STEP = 1;
 
-    /** Code default of both parameters under test. */
+    /** <p>Code default of both parameters under test. */
     private static final int DEFAULT = 2;
 
     /**
-     * JUnit creates one instance per test method; every value under test is
+     * <p>JUnit creates one instance per test method; every value under test is
      * passed in, so the instance holds no state.
      */
     public TunerDemandSupplyCoherenceTest() {
     }
 
     /**
-     * A timeout rate that has recorded nothing is not evidence, and a rate at
+     * <p>A timeout rate that has recorded nothing is not evidence, and a rate at
      * the limit is not over it - either way the ladder decides on its own.
      */
     @Test
@@ -48,7 +48,7 @@ public class TunerDemandSupplyCoherenceTest {
     }
 
     /**
-     * Above the limit, demand sitting over its default steps back down by the
+     * <p>Above the limit, demand sitting over its default steps back down by the
      * parameter's own step.
      */
     @Test
@@ -58,7 +58,7 @@ public class TunerDemandSupplyCoherenceTest {
     }
 
     /**
-     * The default is a floor for the release, not a value to undershoot: the
+     * <p>The default is a floor for the release, not a value to undershoot: the
      * shipped setting is what the subsystem runs on with no measurement at all.
      */
     @Test
@@ -71,7 +71,7 @@ public class TunerDemandSupplyCoherenceTest {
     }
 
     /**
-     * Sitting on the default with builds timing out holds there - the raise
+     * <p>Sitting on the default with builds timing out holds there - the raise
      * branches must not walk demand past it.
      */
     @Test
@@ -80,7 +80,7 @@ public class TunerDemandSupplyCoherenceTest {
     }
 
     /**
-     * Below the default the parameter still has room the shipped setting
+     * <p>Below the default the parameter still has room the shipped setting
      * already allows, so the normal ladder keeps its move.
      */
     @Test
@@ -89,7 +89,7 @@ public class TunerDemandSupplyCoherenceTest {
     }
 
     /**
-     * Repeated passes walk the measured live state - a spare buffer of 8 against
+     * <p>Repeated passes walk the measured live state - a spare buffer of 8 against
      * a default of 2 - back to the default and hold it there.
      */
     @Test
@@ -104,7 +104,7 @@ public class TunerDemandSupplyCoherenceTest {
     }
 
     /**
-     * A step of zero cannot stall the release - it still moves one per pass.
+     * <p>A step of zero cannot stall the release - it still moves one per pass.
      */
     @Test
     public void testZeroStepStillMoves() {
@@ -112,7 +112,7 @@ public class TunerDemandSupplyCoherenceTest {
     }
 
     /**
-     * The limit is a rate, not a count: it sits below the 40% the live router
+     * <p>The limit is a rate, not a count: it sits below the 40% the live router
      * measured and above the band a healthy router runs in.
      */
     @Test

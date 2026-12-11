@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Unit tests for the cold-start next-hop lookup limit decision extracted
+ * <p>Unit tests for the cold-start next-hop lookup limit decision extracted
  * from BuildHandler ({@link BuildHandler#lookupLimit}).
  *
  * @since 0.9.71+

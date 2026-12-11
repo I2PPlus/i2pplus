@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.Dimension for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.Dimension for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a dimension object
  * to allow the NDT tool to run in headless environments. The dimension can be
@@ -25,7 +25,7 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
 public class Dimension {
 
 	/**
-	 * Constructs a Dimension with the given width and height.
+	 * <p>Constructs a Dimension with the given width and height.
 	 *
 	 * @param x the width; this no-op stub records nothing
 	 * @param y the height; this no-op stub records nothing

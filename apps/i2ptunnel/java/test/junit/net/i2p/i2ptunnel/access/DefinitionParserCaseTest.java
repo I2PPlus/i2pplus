@@ -7,7 +7,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * Tests that the definition parser treats the threshold and rule keywords
+ * <p>Tests that the definition parser treats the threshold and rule keywords
  * case-insensitively, tolerates the whitespace an edited file actually
  * contains, and reports a bad rule by the line number the operator has to go
  * look at.
@@ -16,7 +16,7 @@ import org.junit.Test;
  */
 public class DefinitionParserCaseTest {
 
-    /** A destination usable in an explicit rule. */
+    /** <p>A destination usable in an explicit rule. */
     private static final String B32 = "gbbkv6ordyceofn542c2aa2o24s77mbis3pzio77yegf4glqsmwq.b32.i2p";
 
     @Test
@@ -30,7 +30,7 @@ public class DefinitionParserCaseTest {
     }
 
     /**
-     * The threshold word is case-insensitive as well as the rule word, and
+     * <p>The threshold word is case-insensitive as well as the rule word, and
      * "deny" is a threshold, not a rule - a line with two threshold words is
      * still rejected.
      *
@@ -58,7 +58,7 @@ public class DefinitionParserCaseTest {
     }
 
     /**
-     * A doubled space between the fields used to split into an empty field, so
+     * <p>A doubled space between the fields used to split into an empty field, so
      * the line was rejected even though it reads correctly.
      *
      * @throws Exception not expected; both lines here parse
@@ -80,7 +80,7 @@ public class DefinitionParserCaseTest {
     }
 
     /**
-     * A file path is taken verbatim, spaces included, so collapsing the
+     * <p>A file path is taken verbatim, spaces included, so collapsing the
      * separators must not touch what follows the rule word.
      *
      * @throws Exception not expected; the line parses
@@ -92,7 +92,7 @@ public class DefinitionParserCaseTest {
     }
 
     /**
-     * The path is found by position, not by searching the line for the rule word,
+     * <p>The path is found by position, not by searching the line for the rule word,
      * so an uppercase rule word does not make the line unparseable.
      *
      * @throws Exception not expected; the line parses
@@ -104,7 +104,7 @@ public class DefinitionParserCaseTest {
     }
 
     /**
-     * A file or record rule with no path named is rejected rather than reading a
+     * <p>A file or record rule with no path named is rejected rather than reading a
      * blank file name.
      *
      * @throws Exception the expected {@link InvalidDefinitionException} for the
@@ -116,7 +116,7 @@ public class DefinitionParserCaseTest {
     }
 
     /**
-     * Blank and comment lines are skipped, and the line number reported for a bad
+     * <p>Blank and comment lines are skipped, and the line number reported for a bad
      * rule is the number in the file, not in the filtered list.
      */
     @Test
@@ -132,7 +132,7 @@ public class DefinitionParserCaseTest {
     }
 
     /**
-     * The keywords are ASCII, so the fold must not follow the JVM default
+     * <p>The keywords are ASCII, so the fold must not follow the JVM default
      * locale: in Turkish "FILE".toLowerCase() yields a dotless i and the rule
      * stops parsing.
      *

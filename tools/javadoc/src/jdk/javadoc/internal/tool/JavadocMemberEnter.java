@@ -39,7 +39,7 @@ import static com.sun.tools.javac.code.Flags.*;
 import static com.sun.tools.javac.code.Kinds.Kind.*;
 
 /**
- * Javadoc's own memberEnter phase does a few things above and beyond that
+ * <p>Javadoc's own memberEnter phase does a few things above and beyond that
  * done by javac.
  */
 public class JavadocMemberEnter extends MemberEnter {
@@ -107,7 +107,7 @@ public class JavadocMemberEnter extends MemberEnter {
     }
 
     /**
-     * Simple analysis of an expression tree to see if it contains tree nodes
+     * <p>Simple analysis of an expression tree to see if it contains tree nodes
      * for any non-constant expression. This does not include checking references
      * to other fields which may or may not be constant.
      */
@@ -116,7 +116,7 @@ public class JavadocMemberEnter extends MemberEnter {
     }
 
     /**
-     * See JLS 15.18, Constant Expression
+     * <p>See JLS 15.18, Constant Expression
      */
     private static class MaybeConstantExpressionScanner extends JCTree.Visitor {
         boolean maybeConstantExpr = true;
@@ -132,7 +132,7 @@ public class JavadocMemberEnter extends MemberEnter {
                 tree.accept(this);
         }
 
-        /** default for any non-overridden visit method. */
+        /** <p>default for any non-overridden visit method. */
         @Override
         public void visitTree(JCTree tree) {
             maybeConstantExpr = false;

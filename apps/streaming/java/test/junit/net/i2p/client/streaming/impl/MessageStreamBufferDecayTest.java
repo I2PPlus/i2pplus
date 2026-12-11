@@ -11,7 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests that a grown receive buffer comes back down again.
+ * <p>Tests that a grown receive buffer comes back down again.
  * <p>
  * The cap ratchets: every canAccept() failure doubles it, up to 8 MB, and it
  * used to never come back. A fast sender with a slow reader - or any transient
@@ -38,7 +38,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * A stream whose configured buffer is FLOOR.
+     * <p>A stream whose configured buffer is FLOOR.
      *
      * @return a fresh stream
      */
@@ -47,7 +47,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * Hand over count in-sequence blocks of size bytes each, starting at id.
+     * <p>Hand over count in-sequence blocks of size bytes each, starting at id.
      *
      * @param in the stream to feed
      * @param start first message id
@@ -63,7 +63,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * Take n bytes back out of the stream.
+     * <p>Take n bytes back out of the stream.
      *
      * @param in the stream to drain
      * @param n bytes to read
@@ -85,7 +85,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * A buffer whose peak usage shows it is needed is left alone. Without this
+     * <p>A buffer whose peak usage shows it is needed is left alone. Without this
      * the decay would fight the growth on every burst and the connection would
      * choke again as soon as the traffic picked up.
      */
@@ -96,7 +96,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * A buffer that has clearly outgrown the traffic is halved.
+     * <p>A buffer that has clearly outgrown the traffic is halved.
      */
     @Test
     public void testHelperHalvesAnIdleBuffer() {
@@ -105,7 +105,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * The configured size is a floor, never a target to overshoot. It is derived
+     * <p>The configured size is a floor, never a target to overshoot. It is derived
      * from the window and the message size, so a smaller buffer would drop data
      * the window can still deliver.
      */
@@ -118,7 +118,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * Repeated draining converges on the working set instead of running away or
+     * <p>Repeated draining converges on the working set instead of running away or
      * oscillating: the cap ends up between the peak and twice the peak.
      */
     @Test
@@ -140,7 +140,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * End to end: growth from a rejected packet, then a reader that catches up,
+     * <p>End to end: growth from a rejected packet, then a reader that catches up,
      * has to give the memory back. This is the regression - the cap used to stay
      * at the grown value for the life of the connection.
      *
@@ -159,7 +159,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * The peak, not the level at the moment of the check, decides. At the instant
+     * <p>The peak, not the level at the moment of the check, decides. At the instant
      * the buffer empties the level is always zero, so a decay keyed on that would
      * shrink every connection back to the floor and re-choke the fast ones.
      *
@@ -177,7 +177,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * A stream that never grew is left exactly where it was configured.
+     * <p>A stream that never grew is left exactly where it was configured.
      *
      * @throws IOException if draining the fed bytes back out of the stream fails
      */
@@ -194,7 +194,7 @@ public class MessageStreamBufferDecayTest {
     }
 
     /**
-     * The check runs when the reader empties the buffer, not on every read. A
+     * <p>The check runs when the reader empties the buffer, not on every read. A
      * partial read must not start the decay early.
      *
      * @throws IOException if draining the fed bytes back out of the stream fails

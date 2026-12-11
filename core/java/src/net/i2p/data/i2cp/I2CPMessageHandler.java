@@ -16,24 +16,24 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Handle messages from the server for the client or vice versa.
+ * <p>Handle messages from the server for the client or vice versa.
  */
 public class I2CPMessageHandler {
     /**
-     * Constructor. Messages are read and written by the static helpers below
+     * <p>Constructor. Messages are read and written by the static helpers below
      * against a stream they are handed, so an instance carries no state.
      */
     public I2CPMessageHandler() {}
 
     /**
-     * This is huge. Mainly to catch a completely bogus response, possibly not an I2CP socket.
+     * <p>This is huge. Mainly to catch a completely bogus response, possibly not an I2CP socket.
      *
      * @since 0.9.11
      */
     public static final int MAX_LENGTH = 128 * 1024;
 
     /**
-     * Read an I2CPMessage from the stream and return the fully populated object.
+     * <p>Read an I2CPMessage from the stream and return the fully populated object.
      *
      * @param in I2CP input stream
      * @return Fully populated I2CPMessage
@@ -61,7 +61,7 @@ public class I2CPMessageHandler {
     }
 
     /**
-     * Yes, this is fairly ugly, but its the only place it ever happens.
+     * <p>Yes, this is fairly ugly, but its the only place it ever happens.
      *
      * @param type the message type
      * @return the new I2CPMessage instance

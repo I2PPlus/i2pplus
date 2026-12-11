@@ -5,7 +5,7 @@ import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.router.RouterContext;
 
 /**
- * Override to not call failed() in {@link #setMessage},
+ * <p>Override to not call failed() in {@link #setMessage},
  * as it will be called from runJob().
  *
  * @since 0.9.56
@@ -13,7 +13,7 @@ import net.i2p.router.RouterContext;
 class DirectLookupMatchJob extends FloodOnlyLookupMatchJob {
 
     /**
-     * Passes the context and search job up to the flood-only match job.
+     * <p>Passes the context and search job up to the flood-only match job.
      * @param ctx the router context the job runs in
      * @param job the flood search job this match reports the store message to
      */
@@ -22,7 +22,7 @@ class DirectLookupMatchJob extends FloodOnlyLookupMatchJob {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the fixed label "Direct Lookup Match", used to identify this job in
      *         logs and job statistics
@@ -31,7 +31,7 @@ class DirectLookupMatchJob extends FloodOnlyLookupMatchJob {
     public String getName() { return "Direct Lookup Match"; }
 
     /**
-     * Override to not call failed() in setMessage(),
+     * <p>Override to not call failed() in setMessage(),
      * as it will be called from runJob().
      */
     @Override

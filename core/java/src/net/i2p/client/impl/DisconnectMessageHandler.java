@@ -15,12 +15,12 @@ import net.i2p.data.i2cp.DisconnectMessage;
 import net.i2p.data.i2cp.I2CPMessage;
 
 /**
- * Handle I2CP disconnect messages from the router.
+ * <p>Handle I2CP disconnect messages from the router.
  *
  */
 class DisconnectMessageHandler extends HandlerImpl {
     /**
-     * Create the handler for I2CP disconnect messages.
+     * <p>Create the handler for I2CP disconnect messages.
      *
      * @param context the I2P app context
      */

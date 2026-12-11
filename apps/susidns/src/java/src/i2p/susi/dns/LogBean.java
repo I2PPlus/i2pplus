@@ -19,7 +19,7 @@ import net.i2p.data.DataHelper;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Bean for managing and displaying subscription log entries and statistics.
+ * <p>Bean for managing and displaying subscription log entries and statistics.
  *
  * @since 0.9.35
  */
@@ -27,22 +27,22 @@ public class LogBean extends BaseBean
 {
 
     /**
-     * Constructs an empty log view; the JSP instantiates it via jsp:useBean and
+     * <p>Constructs an empty log view; the JSP instantiates it via jsp:useBean and
      * the log file is only read when a getter asks for the content.
      */
     public LogBean() {}
 
-    /** Log the page is showing. */
+    /** <p>Log the page is showing. */
     private String logName;
-    /** Contents of that log. */
+    /** <p>Contents of that log. */
     private String logged;
-    /** Entries dated today, counted in the same pass that reads the file. */
+    /** <p>Entries dated today, counted in the same pass that reads the file. */
     private int todayEntryCount;
-    /** Splits a log line at its separator. */
+    /** <p>Splits a log line at its separator. */
     private static final Pattern DASH_SPLIT = Pattern.compile("\\s*--\\s*");
 
     /**
-     * Get the log file path.
+     * <p>Get the log file path.
      * @return the absolute path to the log file
      */
     public String getLogName() {
@@ -52,7 +52,7 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * The addressbook log file - the log directory plus the name the config gives
+     * <p>The addressbook log file - the log directory plus the name the config gives
      * it, the same file the addressbook daemon writes.
      *
      * @return the log file path, which may not exist on disk yet
@@ -64,14 +64,14 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * Reload the log file and parse entries into HTML.
+     * <p>Reload the log file and parse entries into HTML.
      */
     private void reloadLog() {
         synchronized(LogBean.class) {locked_reloadLog();}
     }
 
     /**
-     * Reload the log file (synchronized wrapper).
+     * <p>Reload the log file (synchronized wrapper).
      */
     private void locked_reloadLog() {
         File log = logFile();
@@ -131,7 +131,7 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * Get status messages for the UI.
+     * <p>Get status messages for the UI.
      *
      * @return HTML formatted status message
      */
@@ -146,13 +146,13 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * Set the log content.
+     * <p>Set the log content.
      * @param logged the new log content
      */
     public void setLogged(String logged) {this.logged = DataHelper.stripHTML(logged);} // will come from form with \r\n line endings
 
     /**
-     * Get the current log content.
+     * <p>Get the current log content.
      * @return the log content, or default if file doesn't exist
      */
     public String getLogged() {
@@ -162,7 +162,7 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * Get the count of log entries from today. Uses the tally the reload
+     * <p>Get the count of log entries from today. Uses the tally the reload
      * already took, so the file is read once per request, not twice.
      * @return the number of entries logged today
      */
@@ -172,7 +172,7 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * Format a date string to a human-readable format.
+     * <p>Format a date string to a human-readable format.
      * Handles both ISO format and old format.
      *
      * @param dateStr the date string to format
@@ -198,7 +198,7 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * Check if a date string represents today.
+     * <p>Check if a date string represents today.
      *
      * @param dateStr the date string to check
      * @return true if the date is today

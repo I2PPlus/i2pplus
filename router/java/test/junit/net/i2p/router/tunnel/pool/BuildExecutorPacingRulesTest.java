@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Build-pass spacing floor and pool-failure counting rules.
+ * <p>Build-pass spacing floor and pool-failure counting rules.
  *
  * @since 0.9.71+
  */

@@ -8,7 +8,7 @@ package org.cybergarage.upnp.event;
 import java.util.*;
 
 /**
- * A collection of UPnP event properties.
+ * <p>A collection of UPnP event properties.
  *
  * <p>This class extends Vector to manage a list of Property objects that represent state variable
  * changes in UPnP event notifications. It provides a typed container for properties that are
@@ -47,7 +47,7 @@ public class PropertyList extends Vector<Property> {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the property at the given position in this list.
+     * <p>Gets the property at the given position in this list.
      *
      * @param n the zero-based index of the property in this list
      * @return the Property stored at that index

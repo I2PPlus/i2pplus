@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the absolute in-progress build ceiling that bounds every build path in
+ * <p>Tests the absolute in-progress build ceiling that bounds every build path in
  * a pool.
  *
  * <p>Observed in production: one 4-tunnel pool accumulated 99 concurrent
@@ -19,7 +19,7 @@ import org.junit.Test;
  */
 public class TunnelPoolBuildCeilingTest {
 
-    /** The ceiling must bound every per-state heuristic the guard can compute. */
+    /** <p>The ceiling must bound every per-state heuristic the guard can compute. */
     @Test
     public void testCeilingBoundsEveryHeuristic() {
         int[] targets = {1, 2, 4, 8, 16, 64, 1000};
@@ -37,7 +37,7 @@ public class TunnelPoolBuildCeilingTest {
     }
 
     /**
-     * The whole point of the change: a thin pool must bank more in-flight
+     * <p>The whole point of the change: a thin pool must bank more in-flight
      * budget as its builds time out, or it cannot recover.
      *
      * <p>Each failed attempt holds a slot for the full timeout, so at 47%
@@ -58,7 +58,7 @@ public class TunnelPoolBuildCeilingTest {
         assertEquals(12, effectiveCap(2, 8, 1.0));
     }
 
-    /** A healthy pool must not gain budget — that is what the ceiling guards. */
+    /** <p>A healthy pool must not gain budget — that is what the ceiling guards. */
     @Test
     public void testHealthyPoolBudgetIsIndependentOfTimeoutRate() {
         for (double rate : new double[] {0.0, 0.5, 1.0}) {
@@ -69,7 +69,7 @@ public class TunnelPoolBuildCeilingTest {
         }
     }
 
-    /** Degenerate rates must not shrink the budget below the old floor. */
+    /** <p>Degenerate rates must not shrink the budget below the old floor. */
     @Test
     public void testOutOfRangeRatesCannotShrinkTheBudget() {
         assertTrue("NaN and negatives are clamped, not honoured",
@@ -79,7 +79,7 @@ public class TunnelPoolBuildCeilingTest {
     }
 
     /**
-     * The burst path adds on top of whatever is already in flight, so the bound
+     * <p>The burst path adds on top of whatever is already in flight, so the bound
      * that matters is the heuristic's own maximum plus one burst.
      */
     @Test
@@ -102,7 +102,7 @@ public class TunnelPoolBuildCeilingTest {
     }
 
     /**
-     * The per-state heuristic is always at or below the ceiling, so the clamp
+     * <p>The per-state heuristic is always at or below the ceiling, so the clamp
      * is what makes the ceiling the true worst case rather than a coincidence.
      */
     @Test
@@ -119,7 +119,7 @@ public class TunnelPoolBuildCeilingTest {
                      TunnelPool.MAX_INPROGRESS_PER_POOL_DIR, worst);
     }
 
-    /** The ceiling itself is a real, finite bound. */
+    /** <p>The ceiling itself is a real, finite bound. */
     @Test
     public void testCeilingIsFinite() {
         assertTrue(TunnelPool.MAX_INPROGRESS_PER_POOL_DIR > 0);
@@ -128,7 +128,7 @@ public class TunnelPoolBuildCeilingTest {
     }
 
     /**
-     * The pre-emergency burst must not be able to exceed the ceiling from a
+     * <p>The pre-emergency burst must not be able to exceed the ceiling from a
      * standing start, which is the case that produced 99 builds.
      */
     @Test
@@ -140,7 +140,7 @@ public class TunnelPoolBuildCeilingTest {
     }
 
     /**
-     * Mirrors TunnelPool.shouldSkipDueToInProgress's cap computation, including
+     * <p>Mirrors TunnelPool.shouldSkipDueToInProgress's cap computation, including
      * the timeout-rate scaling added for thin pools.
      *
      * @param safeActive the count of safe, non soft-degraded tunnels in the pool,

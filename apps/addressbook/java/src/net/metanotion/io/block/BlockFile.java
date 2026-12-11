@@ -23,7 +23,7 @@ import net.metanotion.io.data.UTF8StringBytes;
 import net.metanotion.util.skiplist.SkipIterator;
 
 /**
- * Block-based file storage system with indexed access.
+ * <p>Block-based file storage system with indexed access.
  *
  * <p>Provides paged file storage with skiplist indexes for efficient
  * key-value data retrieval. Supports multiple named indexes within a single file.</p>
@@ -42,60 +42,60 @@ import net.metanotion.util.skiplist.SkipIterator;
  * <p>Metaindex skiplist is on page 2. Pages are 1 KB and are numbered starting from 1.</p>
  */
 public class BlockFile implements Closeable {
-    /** Page size in bytes for block file pages */
+    /** <p>Page size in bytes for block file pages */
     public static final int PAGESIZE = 1024;
-    /** File offset where the mounted flag is stored */
+    /** <p>File offset where the mounted flag is stored */
     public static final long OFFSET_MOUNTED = 20;
-    /** Logger instance for this BlockFile */
+    /** <p>Logger instance for this BlockFile */
     public final Log log = I2PAppContext.getGlobalContext().logManager().getLog(BlockFile.class);
 
-    /** The underlying file interface for this block file */
+    /** <p>The underlying file interface for this block file */
     public final RandomAccessInterface file;
 
-    /** Major version of the file format written. */
+    /** <p>Major version of the file format written. */
     private static final int MAJOR = 0x01;
-    /** Minor version of the file format written. */
+    /** <p>Minor version of the file format written. */
     private static final int MINOR = 0x02;
-    /** Oldest major version that can be read. */
+    /** <p>Oldest major version that can be read. */
     private static final int MIN_MAJOR = 0x01;
-    /** Oldest minor version that can be read. */
+    /** <p>Oldest minor version that can be read. */
     private static final int MIN_MINOR = 0x01;
     /**
-     * The magic number with the version bits cleared. I2P changed the
+     * <p>The magic number with the version bits cleared. I2P changed the
      * magic number and the format, the magic numbers are now on all pages.
      */
     private static final long MAGIC_BASE = 0x3141de4932500000L;   // 0x3141de I 2 P 00 00
-    /** The magic number of the current format, version included. */
+    /** <p>The magic number of the current format, version included. */
     private static final long MAGIC = MAGIC_BASE | (MAJOR << 8) | MINOR;
-    /** The magic number read from or written to the file. */
+    /** <p>The magic number read from or written to the file. */
     private long magicBytes = MAGIC;
-    /** Magic number for continuation pages ("CONT") */
+    /** <p>Magic number for continuation pages ("CONT") */
     public static final int MAGIC_CONT = 0x434f4e54;   // "CONT"
-    /** Page number for the metaindex */
+    /** <p>Page number for the metaindex */
     public static final int METAINDEX_PAGE = 2;
-    /** new BlockFile length, containing a superblock page and a metaindex page. */
+    /** <p>new BlockFile length, containing a superblock page and a metaindex page. */
     private long fileLen = PAGESIZE * 2;
-    /** First block of the free block list. */
+    /** <p>First block of the free block list. */
     private int freeListStart = 0;
-    /** True once the file header was read. */
+    /** <p>True once the file header was read. */
     private int mounted = 0;
-    /** Default span size for new skiplists */
+    /** <p>Default span size for new skiplists */
     public int spanSize = 16;
 
-    /** I2P was the file locked when we opened it? */
+    /** <p>I2P was the file locked when we opened it? */
     private final boolean _wasMounted;
 
-    /** Index of the metadata records. */
+    /** <p>Index of the metadata records. */
     private final BSkipList<String, Integer> metaIndex;
-    /** True once the file is closed. */
+    /** <p>True once the file is closed. */
     private boolean _isClosed;
-    /** cached list of free pages, only valid if freListStart &gt; 0 */
+    /** <p>cached list of free pages, only valid if freListStart &gt; 0 */
     private FreeListBlock flb;
-    /** The indices kept open, by name. */
+    /** <p>The indices kept open, by name. */
     private final HashMap<String, BSkipList> openIndices = new HashMap<>();
 
     /**
-     * Reads the file header or writes a new one.
+     * <p>Reads the file header or writes a new one.
      *
      * @throws IOException if the header cannot be read
      */
@@ -106,7 +106,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Writes the file header block.
+     * <p>Writes the file header block.
      *
      * @throws IOException if the header cannot be written
      */
@@ -122,7 +122,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Reads and validates the file header block.
+     * <p>Reads and validates the file header block.
      *
      * @throws IOException if the header is missing, short, or from a newer version
      */
@@ -137,7 +137,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Run an integrity check on the blockfile and all the skiplists in it.
+     * <p>Run an integrity check on the blockfile and all the skiplists in it.
      *
      * WARNING:
      * This only works on skiplists using {@link UTF8StringBytes} as a key
@@ -167,7 +167,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Write bytes to multiple pages.
+     * <p>Write bytes to multiple pages.
      * This will allocate additional continuation pages as necessary.
      *
      * @param data data to write
@@ -213,7 +213,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Read bytes from multiple pages.
+     * <p>Read bytes from multiple pages.
      *
      * @param arr fill this array fully with data
      * @param page index of the page to start reading at
@@ -252,7 +252,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Skip length bytes across multiple pages.
+     * <p>Skip length bytes across multiple pages.
      * The same as {@link #readMultiPageData} without returning a result
      *
      * @param length number of bytes to skip
@@ -292,14 +292,14 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Use this constructor with a readonly RAI for a readonly blockfile.
+     * <p>Use this constructor with a readonly RAI for a readonly blockfile.
      * @param rai the RandomAccessInterface to use
      * @throws IOException if an I/O error occurs
      */
     public BlockFile(RandomAccessInterface rai) throws IOException { this(rai, false); }
 
     /**
-     * Create a BlockFile from a RandomAccessFile.
+     * <p>Create a BlockFile from a RandomAccessFile.
      * RAF must be writable.
      * @param raf the RandomAccessFile to use
      * @throws IOException if an I/O error occurs
@@ -307,7 +307,7 @@ public class BlockFile implements Closeable {
     public BlockFile(RandomAccessFile raf) throws IOException { this(new RAIFile(raf), false); }
 
     /**
-     * Create a BlockFile from a RandomAccessFile with optional initialization.
+     * <p>Create a BlockFile from a RandomAccessFile with optional initialization.
      * RAF must be writable.
      * @param raf the RandomAccessFile to use
      * @param init if true, initialize the file with a new block structure
@@ -316,7 +316,7 @@ public class BlockFile implements Closeable {
     public BlockFile(RandomAccessFile raf, boolean init) throws IOException { this(new RAIFile(raf), init); }
 
     /**
-     * Create a BlockFile from a File with optional initialization.
+     * <p>Create a BlockFile from a File with optional initialization.
      * File must be writable.
      * @param f the File to use
      * @param init if true, initialize the file with a new block structure
@@ -325,7 +325,7 @@ public class BlockFile implements Closeable {
     public BlockFile(File f, boolean init) throws IOException { this(new RAIFile(f, true, true), init); }
 
     /**
-     * Create a BlockFile from a RandomAccessInterface with optional initialization.
+     * <p>Create a BlockFile from a RandomAccessInterface with optional initialization.
      * Use this constructor with a readonly RAI and init = false for a readonly blockfile.
      * @param rai the RandomAccessInterface to use
      * @param init if true, initialize the file with a new block structure
@@ -368,7 +368,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Check if the file was locked when opened.
+     * <p>Check if the file was locked when opened.
      *
      * @return true if the file was mounted
      * @since 0.8.8
@@ -378,7 +378,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Go to any page but the superblock.
+     * <p>Go to any page but the superblock.
      * Page 1 is the superblock, must use file.seek(0) to get there.
      * @param file the RandomAccessInterface to seek in
      * @param page the page number (&gt;= 2)
@@ -391,7 +391,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Allocate a new page from the free list or extend the file.
+     * <p>Allocate a new page from the free list or extend the file.
      * @return the page number of the newly allocated page
      * @throws IOException if an I/O error occurs
      */
@@ -426,7 +426,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Add the page to the free list. The file is never shrunk.
+     * <p>Add the page to the free list. The file is never shrunk.
      * Does not throw exceptions; logs on failure.
      *
      * @param page the page number to free
@@ -486,7 +486,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Open a skiplist if it exists.
+     * <p>Open a skiplist if it exists.
      * Returns null if the skiplist does not exist.
      * Empty skiplists are not preserved after close.
      *
@@ -523,7 +523,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Create and open a new skiplist if it does not exist.
+     * <p>Create and open a new skiplist if it does not exist.
      * Throws IOException if it already exists.
      *
      * @param <K> the type of keys in the skiplist
@@ -545,7 +545,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Delete a skiplist if it exists.
+     * <p>Delete a skiplist if it exists.
      * Must be open. Throws IOException if exists but is closed.
      * Broken before 0.9.26.
      *
@@ -564,7 +564,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Close a skiplist if it is open.
+     * <p>Close a skiplist if it is open.
      *
      * @param name the skiplist's name within this blockfile
      */
@@ -575,7 +575,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Reformat a skiplist with new Serializers if it exists.
+     * <p>Reformat a skiplist with new Serializers if it exists.
      * The skiplist must be closed.
      * Throws IOException if the skiplist is open.
      * The skiplist will remain closed after completion.
@@ -647,7 +647,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Closes all open skiplists and then the blockfile itself.
+     * <p>Closes all open skiplists and then the blockfile itself.
      *
      * Note (I2P)
      * Does NOT close the RAF / RAI.
@@ -671,7 +671,7 @@ public class BlockFile implements Closeable {
     }
 
     /**
-     * Run an integrity check on the blockfile and all the skiplists in it.
+     * <p>Run an integrity check on the blockfile and all the skiplists in it.
      *
      * @param fix if true, attempt to fix any corruption found
      * @return true if the levels were modified.

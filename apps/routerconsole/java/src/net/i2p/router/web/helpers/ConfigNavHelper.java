@@ -12,23 +12,23 @@ import net.i2p.router.web.Messages;
 import net.i2p.router.web.PluginStarter;
 
 /**
- * Render the configuration menu at the top of all the config pages.
+ * <p>Render the configuration menu at the top of all the config pages.
  * refactored from confignav.jsp to reduce size and make translation easier.
  */
 public class ConfigNavHelper extends HelperBase {
     /**
-     * Construct a new ConfigNavHelper.
+     * <p>Construct a new ConfigNavHelper.
      */
     public ConfigNavHelper() {}
 
-    /** configX.jsp. */
+    /** <p>configX.jsp. */
     private static final String[] pages =
                                           {"", "net", "ui", "sidebar", "home", "service", "update", "tunnels",
                                            "clients", "peer", "keyring", "logging", "stats",
                                            "i2cp", "plugins", "webapps",  "reseed", "advanced", "family", "ban",
                                            "tuning"};
 
-    /** Translation keys for the tab titles. */
+    /** <p>Translation keys for the tab titles. */
     private static final String[] titles =
                                           {_x("Bandwidth"), _x("Network"), _x("UI"), _x("Sidebar"), _x("Home Page"),
                                            _x("Service"), _x("Update"), _x("Tunnels"),
@@ -38,16 +38,16 @@ public class ConfigNavHelper extends HelperBase {
                                            _x("Auto-Tuning") };
 
     /**
-     * A configuration tab entry with page name and display title.
+     * <p>A configuration tab entry with page name and display title.
      * @since 0.9.19
      */
     private static class Tab {
-        /** Page the tab links to. */
+        /** <p>Page the tab links to. */
         public final String page;
-        /** Title shown on the tab. */
+        /** <p>Title shown on the tab. */
         public final String title;
         /**
-         * Names one navigation tab.
+         * <p>Names one navigation tab.
          *
          * @param p page the tab links to
          * @param t title shown on the tab
@@ -58,16 +58,16 @@ public class ConfigNavHelper extends HelperBase {
     }
 
     /**
-     * Comparator for sorting tabs alphabetically by title.
+     * <p>Comparator for sorting tabs alphabetically by title.
      * @since 0.9.19
      */
     private class TabComparator implements Comparator<Tab> {
-         /** Fixed id, the comparator is never serialized across versions. */
+         /** <p>Fixed id, the comparator is never serialized across versions. */
          private static final long serialVersionUID = 1L;
-         /** Orders titles by locale collation. */
+         /** <p>Orders titles by locale collation. */
          private final Collator coll;
 
-         /** Creates the comparator with the default locale. */
+         /** <p>Creates the comparator with the default locale. */
          public TabComparator() {
              super();
              coll = Collator.getInstance(new Locale(Messages.getLanguage(_context)));
@@ -80,7 +80,7 @@ public class ConfigNavHelper extends HelperBase {
     }
 
     /**
-     * Render the configuration navigation bar.
+     * <p>Render the configuration navigation bar.
      *
      * @param requestURI the current request URI
      * @throws java.io.IOException if writing to the output fails

@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.util.LogSuppressor;
 
 /**
- * Pins the cadence of the recurring per-message debug lines of
+ * <p>Pins the cadence of the recurring per-message debug lines of
  * OutboundClientMessageOneShotJob.
  *
  * <p>With that class at DEBUG on a live router, three lines that restate
@@ -35,13 +35,13 @@ import net.i2p.util.LogSuppressor;
 public class OutboundClientMessageLogCadenceTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the key builder is pure, so nothing is set up.
      */
     public OutboundClientMessageLogCadenceTest() {}
 
     /**
-     * A suppressor key has to name the condition and the destination, not the
+     * <p>A suppressor key has to name the condition and the destination, not the
      * occurrence. A key that varies per message lets every line through and
      * the flood continues; a key that names only the condition hides one
      * destination's problem behind another destination's counter.
@@ -60,7 +60,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * The conditions this class reports, fixed names only. Each one multiplies
+     * <p>The conditions this class reports, fixed names only. Each one multiplies
      * the suppressor's key table by every destination the router sends to, so
      * the list is the budget the cap has to cover.
      */
@@ -77,7 +77,7 @@ public class OutboundClientMessageLogCadenceTest {
                                                 "switch-backlogged", "unbuildable-105"};
 
     /**
-     * The conditions this class reports must not collide with each other, or
+     * <p>The conditions this class reports must not collide with each other, or
      * collapsing one silences the others.
      */
     @Test
@@ -91,7 +91,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * The key budget is a fact, not a hope: the suppressor holds at most 4,096
+     * <p>The key budget is a fact, not a hope: the suppressor holds at most 4,096
      * keys per logger and evicts the oldest half when the table is full, which
      * turns a suppressed condition back into a reported one. How many
      * destinations this class can hold without eviction is the cap divided by
@@ -109,7 +109,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * The measured run through the suppressor: 14,233 lease-set cache hits
+     * <p>The measured run through the suppressor: 14,233 lease-set cache hits
      * over 335 destinations, 14,020 lease cache hits over 298 and 10,688
      * window lines over 335, all in 457 seconds. Under per-destination keys
      * the 60-second window, not the 1,000-message burst, ends a suppression
@@ -133,7 +133,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * Collapsing must not silence a destination: a router sending to 335
+     * <p>Collapsing must not silence a destination: a router sending to 335
      * destinations has to still see the condition for each of them, or the
      * suppression hides the one destination that matters behind the busiest.
      */
@@ -158,7 +158,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * A send that cannot be built at all - no encryption type in common, a
+     * <p>A send that cannot be built at all - no encryption type in common, a
      * meta LeaseSet, a malformed one - is a property of the destination and
      * the reason, not of the message, so the key names both. Two reasons for
      * one destination stay two conditions, and one destination's mismatch is
@@ -178,7 +178,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * The measured burst: one destination took 103 of these lines in 133
+     * <p>The measured burst: one destination took 103 of these lines in 133
      * minutes, all of them inside 11 minutes of application activity at it.
      * One line per 60-second window is what the suppressor gives, and the
      * destination is still reported in every minute that had a failure.
@@ -203,7 +203,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * The three conditions as counted in a live router's log: occurrences,
+     * <p>The three conditions as counted in a live router's log: occurrences,
      * then distinct destinations they fired for.
      */
     private static final Map<String, int[]> MEASURED = new HashMap<>(8);
@@ -215,7 +215,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * Runs {@code occurrences} of one condition, spread evenly over
+     * <p>Runs {@code occurrences} of one condition, spread evenly over
      * {@code destinations} and over the measured 457 seconds, and counts the
      * lines the suppressor lets through.
      *
@@ -243,7 +243,7 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * Shorthand for the key builder under test, so the assertions stay inside
+     * <p>Shorthand for the key builder under test, so the assertions stay inside
      * the file's line budget.
      *
      * @param dest the target as the job renders it, in brackets

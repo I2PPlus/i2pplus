@@ -35,7 +35,7 @@ public class SHA256Test extends TestCase {
     }
 
     /**
-     * Check if the behaviour remains the same.
+     * <p>Check if the behaviour remains the same.
      */
     public void testMultipleEquality() {
         byte[] data = DataHelper.getASCII("blahblah");

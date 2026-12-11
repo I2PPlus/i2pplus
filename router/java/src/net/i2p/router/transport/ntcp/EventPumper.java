@@ -50,7 +50,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.TryCache;
 
 /**
- * The main NTCP NIO event loop thread responsible for high-throughput, low-latency
+ * <p>The main NTCP NIO event loop thread responsible for high-throughput, low-latency
  * handling of inbound and outbound NTCP connections using non-blocking I/O.
  * <p>This class is optimized for minimal overhead and maximum event dispatch efficiency.
  * All hot paths (e.g., {@link #processRead}, {@link #processWrite}, {@link #runDelayedEvents})
@@ -68,7 +68,7 @@ import net.i2p.util.TryCache;
 class EventPumper implements Runnable {
 
     /**
-     * Name of the single pumper thread. The Tuner attributes CPU time to
+     * <p>Name of the single pumper thread. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, so the
      * name here and the Tuner's stage table are one fact, not two that can
      * drift.
@@ -77,91 +77,91 @@ class EventPumper implements Runnable {
      */
     static final String THREAD_NAME_PREFIX = "NTCPPumper";
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the pumper thread. */
+    /** <p>Logger for the pumper thread. */
     private final Log _log;
-    /** False once the pumper has been asked to stop. */
+    /** <p>False once the pumper has been asked to stop. */
     private volatile boolean _alive;
-    /** The selector watching all NTCP channels. */
+    /** <p>The selector watching all NTCP channels. */
     private Selector _selector;
-    /** Connections waiting for the selector to watch writes. */
+    /** <p>Connections waiting for the selector to watch writes. */
     private final Set<NTCPConnection> _wantsWrite = new ConcurrentHashSet<>(32);
     /**
-     * The following 3 are unbounded and lockless for performance in {@link #runDelayedEvents()}.
+     * <p>The following 3 are unbounded and lockless for performance in {@link #runDelayedEvents()}.
      */
     private final Queue<NTCPConnection> _wantsRead = new ConcurrentLinkedQueue<>();
-    /** Server channels waiting for selector registration. */
+    /** <p>Server channels waiting for selector registration. */
     private final Queue<ServerSocketChannel> _wantsRegister = new ConcurrentLinkedQueue<>();
-    /** Outbound connections waiting for selector registration. */
+    /** <p>Outbound connections waiting for selector registration. */
     private final Queue<NTCPConnection> _wantsConRegister = new ConcurrentLinkedQueue<>();
-    /** The transport this pumper serves. */
+    /** <p>The transport this pumper serves. */
     private final NTCPTransport _transport;
-    /** Recent connection attempts from blocked IPs. */
+    /** <p>Recent connection attempts from blocked IPs. */
     private final ObjectCounter<String> _blockedIPs;
-    /** Recent inbound handshake decryption failures by IP. */
+    /** <p>Recent inbound handshake decryption failures by IP. */
     private final ObjectCounter<String> _failedInboundEncryption;
-    /** When idle write interest is next expired. */
+    /** <p>When idle write interest is next expired. */
     private long _expireIdleWriteTime;
-    /** Tracks consecutive select() calls that returned immediately (tight loop guard). */
+    /** <p>Tracks consecutive select() calls that returned immediately (tight loop guard). */
     private int _consecutiveFastSelects;
-    /** After this many consecutive immediate select returns, yield briefly. */
+    /** <p>After this many consecutive immediate select returns, yield briefly. */
     private static final int MAX_CONSECUTIVE_FAST_SELECTS = 100;
-    /** Whether socket buffers use direct byte buffers. */
+    /** <p>Whether socket buffers use direct byte buffers. */
     private static final boolean USE_DIRECT = false;
-    /** Whether TCP_NODELAY is set on connections. */
+    /** <p>Whether TCP_NODELAY is set on connections. */
     private final boolean _nodelay;
 
-    /** When an outbound connection to a peer was last attempted. */
+    /** <p>When an outbound connection to a peer was last attempted. */
     private final Map<Hash, Long> _failedOutboundAttempts = new ConcurrentHashMap<>();
-    /** Failed outbound attempts per peer, for backoff. */
+    /** <p>Failed outbound attempts per peer, for backoff. */
     private final Map<Hash, Integer> _failedOutboundCount = new ConcurrentHashMap<>();
-    /** A failed peer is retried no sooner than 500 ms. */
+    /** <p>A failed peer is retried no sooner than 500 ms. */
     private static final long MIN_RETRY_INTERVAL = 500;
-    /** Longest interval between pumper restart tries. */
+    /** <p>Longest interval between pumper restart tries. */
     private static final int MAX_RETRY_INTERVAL = 5 * 60 * 1000; // 5 minutes
-    /** Multiplier applied to the retry wait per failure. */
+    /** <p>Multiplier applied to the retry wait per failure. */
     private static final float RETRY_BACKOFF_FACTOR = 1.5f;
-    /** Max consecutive failures before giving up on a peer entirely (until map clearance). */
+    /** <p>Max consecutive failures before giving up on a peer entirely (until map clearance). */
     private static final int MAX_OUTBOUND_RETRY_COUNT = 3;
-    /** When the retry maps were last pruned. */
+    /** <p>When the retry maps were last pruned. */
     private long _lastRetryMapClear = System.currentTimeMillis();
-    /** The retry maps are pruned every 5 minutes. */
+    /** <p>The retry maps are pruned every 5 minutes. */
     private static final long RETRY_MAP_CLEAR_INTERVAL = 5 * 60 * 1000L; // 5 minutes
-    /** Max entries before clearing retry maps to prevent unbounded growth under DoS. */
+    /** <p>Max entries before clearing retry maps to prevent unbounded growth under DoS. */
     private static final int MAX_RETRY_MAP_SIZE = 1024;
 
     /**
-     * How often the inbound rate snapshot is refreshed, one second.
+     * <p>How often the inbound rate snapshot is refreshed, one second.
      * The snapshot is lock-free, so the accept path does not grab the
      * global rate monitor during a flood.
      */
     private static final long INBOUND_RATE_REFRESH_MS = 1000;
-    /** When the inbound rate snapshot was taken. */
+    /** <p>When the inbound rate snapshot was taken. */
     private volatile long _inboundSnapshotAt;
-    /** Inbound connections in the current rate period. */
+    /** <p>Inbound connections in the current rate period. */
     private volatile int _inboundCurrentCount;
-    /** Inbound connections in the previous rate period. */
+    /** <p>Inbound connections in the previous rate period. */
     private volatile int _inboundLastCount;
-    /** When the current rate period began. */
+    /** <p>When the current rate period began. */
     private volatile long _inboundPeriodStart;
 
     /**
-     * This probably doesn't need to be bigger than the largest typical
+     * <p>This probably doesn't need to be bigger than the largest typical
      * message, which is a 5-slot VTBM (~2700 bytes).
      * The occasional larger message can use multiple buffers.
      */
     private static final int BUF_SIZE = 8 * 1024;
 
-    /** Creates byte buffers for the read buffer cache. */
+    /** <p>Creates byte buffers for the read buffer cache. */
     private static class BufferFactory implements TryCache.ObjectFactory<ByteBuffer> {
         /**
-         * Factory for the pooled read buffers.
+         * <p>Factory for the pooled read buffers.
          */
         private BufferFactory() {}
 
         /**
-         * Create a new buffer of BUF_SIZE, direct or heap.
+         * <p>Create a new buffer of BUF_SIZE, direct or heap.
          */
         @Override
         public ByteBuffer newInstance() {
@@ -174,7 +174,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Every few seconds, iterate across all ntcp connections just to make sure
+     * <p>Every few seconds, iterate across all ntcp connections just to make sure
      * we have their interestOps set properly (and to expire any looong idle cons).
      * As the number of connections grows, we should try to make this happen
      * less frequently (or not at all), but while the connection count is small,
@@ -182,57 +182,57 @@ class EventPumper implements Runnable {
      * True if the runtime is slow enough to throttle the failsafe iteration.
      */
     private static final boolean IS_SLOW = SystemVersion.isSlow();
-    /** How often the failsafe pass runs, tunable. */
+    /** <p>How often the failsafe pass runs, tunable. */
     private static volatile long _failsafeIterationFreq = 2 * 1000L;
-    /** Fastest allowed failsafe interval. */
+    /** <p>Fastest allowed failsafe interval. */
     private static final long MIN_FAILSAFE_FREQ = 2 * 1000L;
-    /** Slowest allowed failsafe interval. */
+    /** <p>Slowest allowed failsafe interval. */
     private static final long MAX_FAILSAFE_FREQ = 30 * 1000L;
     /**
-     * Max idle loop iterations per second before the pumper sleeps to cap CPU.
+     * <p>Max idle loop iterations per second before the pumper sleeps to cap CPU.
      * This is the real governor for idle busy-spin: the selector timeout alone
      * is defeated by wakeup() storms, so we enforce a minimum idle iteration
      * time (1e9 / this) instead of the old fixed 25ms-per-2048-loops failsafe.
      */
     private static volatile int _maxIdleLps = 1000;
-    /** Lowest max idle loop setting. */
+    /** <p>Lowest max idle loop setting. */
     private static final int MIN_MAX_IDLE_LPS = 1;
-    /** Highest max idle loop setting. */
+    /** <p>Highest max idle loop setting. */
     private static final int MAX_MAX_IDLE_LPS = 5000;
-    /** Delay between selector passes when idle. */
+    /** <p>Delay between selector passes when idle. */
     private static volatile long _selectorLoopDelay = IS_SLOW ? 100 : 5;
-    /** Max delay when idle — must stay low for client responsiveness. */
+    /** <p>Max delay when idle — must stay low for client responsiveness. */
     private static final long SELECTOR_MAX_DELAY = 20;
-    /** Selector delay in effect right now. */
+    /** <p>Selector delay in effect right now. */
     private static volatile long _currentDelay = _selectorLoopDelay;
-    /** Blocked-IP statistics are logged every 43 minutes. */
+    /** <p>Blocked-IP statistics are logged every 43 minutes. */
     private static final long BLOCKED_IP_FREQ = 43 * 60 * 1000L;
     /**
-     * Every idle connection the failsafe pass closed, whatever the peer was for us.
+     * <p>Every idle connection the failsafe pass closed, whatever the peer was for us.
      * Registered by {@link NTCPTransport#registerStats}.
      *
      * @since 0.9.72+
      */
     static final String STAT_FAILSAFE_CLOSES = "ntcp.failsafeCloses";
     /**
-     * The share of those closes that ended the session to a peer carrying one of our
+     * <p>The share of those closes that ended the session to a peer carrying one of our
      * own tunnels - the closes that take a tunnel with them. Registered by
      * {@link NTCPTransport#registerStats}.
      *
      * @since 0.9.72+
      */
     static final String STAT_FAILSAFE_CLOSES_OUR_HOP = "ntcp.failsafeClosesOurHop";
-    /** Tunnel test now disabled, but this should be long enough to allow an active tunnel to get started. */
+    /** <p>Tunnel test now disabled, but this should be long enough to allow an active tunnel to get started. */
     private static final long MIN_EXPIRE_IDLE_TIME = 120 * 1000L;
-    /** Longest a connection may stay idle before being closed. */
+    /** <p>Longest a connection may stay idle before being closed. */
     private static final long MAX_EXPIRE_IDLE_TIME = 11 * 60 * 1000L;
-    /** A disconnect notice gets a 10 second grace period. */
+    /** <p>A disconnect notice gets a 10 second grace period. */
     private static final long MAY_DISCON_TIMEOUT = 10 * 1000L;
-    /** The router info is re-stored every 29 minutes. */
+    /** <p>The router info is re-stored every 29 minutes. */
     private static final long RI_STORE_INTERVAL = 29 * 60 * 1000L;
 
     /**
-     * Do we use direct buffers for reading? Default false.
+     * <p>Do we use direct buffers for reading? Default false.
      * NOT recommended as we don't keep good track of them so they will leak.
      * <p>
      * Unsupported, set USE_DIRECT above.
@@ -240,22 +240,22 @@ class EventPumper implements Runnable {
      * @see java.nio.ByteBuffer
      */
     private static final String PROP_NODELAY = "i2np.ntcp.nodelay";
-    /** Lowest minimum buffer count. */
+    /** <p>Lowest minimum buffer count. */
     private static final int MIN_MINB = SystemVersion.isSlow() ? 4 : 8;
-    /** Highest minimum buffer count. */
+    /** <p>Highest minimum buffer count. */
     private static final int MAX_MINB = SystemVersion.isSlow() ? 12 : Math.max(16, SystemVersion.getCores());
-    /** Fewest buffers the pumper uses. */
+    /** <p>Fewest buffers the pumper uses. */
     private static final int MIN_BUFS;
     static {
         long maxMemory = SystemVersion.getMaxMemory();
         MIN_BUFS = (int) Math.max(MIN_MINB, Math.min(MAX_MINB, 1 + (maxMemory / (16 * 1024 * 1024L))));
     }
 
-    /** Pooled byte buffers for socket reads. */
+    /** <p>Pooled byte buffers for socket reads. */
     private static final TryCache<ByteBuffer> _bufferCache = new TryCache<>(new BufferFactory(), MIN_BUFS);
 
     /**
-     * Fixed size class for NTCP2 data-phase write frames.
+     * <p>Fixed size class for NTCP2 data-phase write frames.
      * <p>Each frame carries up to {@link NTCPConnection#BUFFER_SIZE} payload bytes
      * plus the 16-byte MAC (see {@link OutboundNTCP2State#MAC_SIZE}) and a 2-byte
      * length header. The buffer must be a constant size for pooling: the previous
@@ -265,15 +265,15 @@ class EventPumper implements Runnable {
      */
     private static final int WRITE_BUFSIZE = NTCPConnection.BUFFER_SIZE + OutboundNTCP2State.MAC_SIZE + 2;
 
-    /** Creates byte arrays for the write buffer cache. */
+    /** <p>Creates byte arrays for the write buffer cache. */
     private static class WriteBufferFactory implements TryCache.ObjectFactory<byte[]> {
         /**
-         * Factory for the pooled NTCP2 write buffers.
+         * <p>Factory for the pooled NTCP2 write buffers.
          */
         private WriteBufferFactory() {}
 
         /**
-         * Create a new NTCP2 frame buffer.
+         * <p>Create a new NTCP2 frame buffer.
          *
          * @return a buffer of {@link #WRITE_BUFSIZE} bytes
          */
@@ -283,11 +283,11 @@ class EventPumper implements Runnable {
         }
     }
 
-    /** NTCP2 write-frame buffers, fixed {@link #WRITE_BUFSIZE} class. */
+    /** <p>NTCP2 write-frame buffers, fixed {@link #WRITE_BUFSIZE} class. */
     private static final TryCache<byte[]> _writeBufCache = new TryCache<>(new WriteBufferFactory(), MIN_BUFS);
 
     /**
-     * Acquire a fixed-size NTCP2 frame buffer for the next data-phase frame.
+     * <p>Acquire a fixed-size NTCP2 frame buffer for the next data-phase frame.
      * High-frequency path in the writer threads.
      * <p>The caller writes the frame into the returned buffer and hands it to the
      * connection via {@code wantsWrite(data, 0, len)}. The pumper later returns it
@@ -305,7 +305,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Return an NTCP2 frame buffer to the pool.
+     * <p>Return an NTCP2 frame buffer to the pool.
      * <p>Only buffers of the exact {@link #WRITE_BUFSIZE} class are accepted, so
      * handshake and termination buffers that happen to drain through the same write
      * path never enter this pool. The buffer is discarded, not pooled, when the
@@ -320,13 +320,13 @@ class EventPumper implements Runnable {
         _writeBufCache.release(data);
     }
 
-    /** Reachability statuses that allow inbound connections. */
+    /** <p>Reachability statuses that allow inbound connections. */
     private static final Set<Status> STATUS_OK = EnumSet.of(Status.OK, Status.IPV4_OK_IPV6_UNKNOWN, Status.IPV4_OK_IPV6_FIREWALLED);
-    /** Rate stat periods for inbound connection rates. */
+    /** <p>Rate stat periods for inbound connection rates. */
     private static final long[] RATES = { 60*1000L, 10*60*1000L };
 
     /**
-     * Create the pump for a transport, registering the rate stats it writes.
+     * <p>Create the pump for a transport, registering the rate stats it writes.
      * No thread is started until {@link #startPumping}.
      *
      * @param ctx the router context, used for configuration, logging and stats
@@ -352,7 +352,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Open the selector and start the pump thread.
+     * <p>Open the selector and start the pump thread.
      */
     public synchronized void startPumping() {
         if (_log.shouldInfo())
@@ -372,7 +372,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Stop the pump thread and wake the selector.
+     * <p>Stop the pump thread and wake the selector.
      */
     public synchronized void stopPumping() {
         _alive = false;
@@ -381,7 +381,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Selector can take quite a while to close after calling {@link #stopPumping()}.
+     * <p>Selector can take quite a while to close after calling {@link #stopPumping()}.
      * @return true until stopPumping() is called and the selector has closed
      */
     public boolean isAlive() {
@@ -389,7 +389,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Register the acceptor.
+     * <p>Register the acceptor.
      * This is only called from {@link net.i2p.router.transport.ntcp.NTCPTransport#bindAddress}, so it isn't clear
      * why this needs a queue.
      *
@@ -403,7 +403,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Outbound connection registration with optional retry backoff.
+     * <p>Outbound connection registration with optional retry backoff.
      *
      * @param con the finished outbound connection to add to the selector
      */
@@ -445,7 +445,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Run the selector event loop.
+     * <p>Run the selector event loop.
      */
     @Override
     public void run() {
@@ -549,7 +549,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Throttle a single idle loop iteration when select() spins faster than the
+     * <p>Throttle a single idle loop iteration when select() spins faster than the
      * configured maximum (1e9 / _maxIdleLps executes per second). Selector wakeup()
      * storms can defeat the select() timeout and busy-spin the loop. This holds each
      * no-work iteration to a minimum duration so the real work path never sleeps.
@@ -580,7 +580,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Convert a raw window counter into a per-second rate.
+     * <p>Convert a raw window counter into a per-second rate.
      * <p>
      * Both pumper loop stats describe rates ("loops/s"), so both must be divided by
      * the window length. Reporting the raw idle count instead made that series read
@@ -597,7 +597,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Whole seconds in a window, floored at 1 so a clock that has not advanced cannot
+     * <p>Whole seconds in a window, floored at 1 so a clock that has not advanced cannot
      * divide by zero and report an inflated rate.
      *
      * @param elapsedMs window length in milliseconds
@@ -610,7 +610,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Publish both pumper loop rates, normalised by the same window.
+     * <p>Publish both pumper loop rates, normalised by the same window.
      * <p>
      * Both stats are documented as a rate, so both are divided here rather than at the
      * call site. Publishing them from one place is deliberate: the original defect was a
@@ -630,7 +630,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Record pumper loop statistics for each 5-second window: total loops per second
+     * <p>Record pumper loop statistics for each 5-second window: total loops per second
      * and the idle-loop count used by the Tuner to derive an idle ratio. Also scales
      * _currentDelay to curb busy-spinning: raise it quickly when the loop rate stays
      * far above the spin threshold, lower it slowly once the rate drops. The hard
@@ -657,7 +657,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Close every registered channel (NTCP connections and the server socket) and
+     * <p>Close every registered channel (NTCP connections and the server socket) and
      * the selector itself on pumper shutdown. Iterates a snapshot copy of the keys
      * because closing a connection cancels its key and mutates the selector's live
      * key set. Iterating the set directly would race with that mutation.
@@ -689,7 +689,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Periodic failsafe scan of all connections to:
+     * <p>Periodic failsafe scan of all connections to:
      * - Reassert OP_WRITE interest if data is pending
      * - Close idle/stale connections
      * - Send periodic RouterInfo.
@@ -764,7 +764,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Records one failsafe pass's idle closes: the total, and the share of them that
+     * <p>Records one failsafe pass's idle closes: the total, and the share of them that
      * ended the session to a peer carrying one of our own tunnels.
      * <p>The tier split is the part that was missing. {@code ntcp.failsafeCloses}
      * counted every idle close the same way, so a router closing 40 idle connections
@@ -787,7 +787,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Adjust the idle-expire window based on connection capacity so the router
+     * <p>Adjust the idle-expire window based on connection capacity so the router
      * keeps fewer idle connections when resources are tight. Raising the window
      * by 1s per check under capacity and lowering it by 3s under pressure lets the
      * window drift toward the useful range without hunting.
@@ -803,7 +803,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Choose the idle timeout for a single connection. A barely-communicative
+     * <p>Choose the idle timeout for a single connection. A barely-communicative
      * connection that is disposable (may disconnect, hardly any traffic) gets the
      * short MAY_DISCON_TIMEOUT so dead handshakes free capacity quickly; everything
      * else falls back to the capacity-adjusted window.
@@ -825,7 +825,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Close a connection that has exceeded its idle timeout, or send our RouterInfo
+     * <p>Close a connection that has exceeded its idle timeout, or send our RouterInfo
      * when the connection has been established long enough that periodic re-announce
      * is due (uptime in the RI_STORE_INTERVAL band).
      *
@@ -853,7 +853,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Handles the keys the selector reported as ready.
+     * <p>Handles the keys the selector reported as ready.
      *
      * @param selected the ready keys
      */
@@ -881,7 +881,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Called by the connection when it has data ready to write (after bw allocation).
+     * <p>Called by the connection when it has data ready to write (after bw allocation).
      * Only wakeup if new.
      *
      * @param con the connection with buffered data
@@ -894,7 +894,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * This is only called from {@code NTCPConnection.complete()}
+     * <p>This is only called from {@code NTCPConnection.complete()}
      * if there is more data, which is rare (never?)
      * so we don't need to check for dups or make _wantsRead a Set.
      *
@@ -907,7 +907,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * High-frequency path in thread.
+     * <p>High-frequency path in thread.
      *
      * @return a cleared buffer of BUF_SIZE capacity, direct or heap as configured
      */
@@ -920,7 +920,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Read buffer returned to the pool.
+     * <p>Read buffer returned to the pool.
      * These buffers must be from {@link #acquireBuf()}, i.e. capacity() == BUF_SIZE.
      * High-frequency path in thread.
      *
@@ -937,7 +937,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Accepts one inbound connection and starts a handshake.
+     * <p>Accepts one inbound connection and starts a handshake.
      *
      * @param key the server channel's selection key
      */
@@ -982,25 +982,25 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Outcome of screening an inbound Session Request against the bans,
+     * <p>Outcome of screening an inbound Session Request against the bans,
      * connection limits, and flood defenses before the connection is accepted.
      * @since 0.9.71+
      */
     enum AcceptVerdict {
-        /** Accept the connection and register it for the handshake. */
+        /** <p>Accept the connection and register it for the handshake. */
         ACCEPT,
-        /** Peer IP is visibly blocklisted. */
+        /** <p>Peer IP is visibly blocklisted. */
         BANNED,
-        /** Global NTCP connection limit reached. */
+        /** <p>Global NTCP connection limit reached. */
         LIMIT,
-        /** Peer already has connections and is exceeding the per-IP cap. */
+        /** <p>Peer already has connections and is exceeding the per-IP cap. */
         BLOCKED,
-        /** Inbound flood defense dropped the connection. */
+        /** <p>Inbound flood defense dropped the connection. */
         FLOOD
     }
 
     /**
-     * Screen an inbound connection attempt and decide whether to register it.
+     * <p>Screen an inbound connection attempt and decide whether to register it.
      * Blocklisted peers and refused attempts skip the flood/establishment
      * decision entirely. The cheap hard rejections (bans, global limit) are done
      * first so the per-IP count and the rate-based flood check run only for
@@ -1037,7 +1037,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Log and close a refused inbound connection. The BLOCKED and FLOOD verdicts
+     * <p>Log and close a refused inbound connection. The BLOCKED and FLOOD verdicts
      * are already logged by their detectors; only BANNED and LIMIT emit a message
      * here so repeated refusals from the same source stay informative but quiet.
      *
@@ -1073,7 +1073,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Decides whether load allows another inbound connection.
+     * <p>Decides whether load allows another inbound connection.
      *
      * @return true to accept the connection
      */
@@ -1096,7 +1096,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Refresh the cached snapshot of the one-minute inbound accept rate.
+     * <p>Refresh the cached snapshot of the one-minute inbound accept rate.
      * <p>
      * The expensive part — aggregating the {@link Rate} buckets — requires the
      * global Rate monitor and only happens once per refresh interval; every
@@ -1119,23 +1119,23 @@ class EventPumper implements Runnable {
         _inboundSnapshotAt = now;
     }
 
-    /** Minimum accepted rate in the previous period; never below this floor. */
+    /** <p>Minimum accepted rate in the previous period; never below this floor. */
     private static final int MIN_INBOUND_LAST_EVENTS = 15;
-    /** Length of the previous period used to normalize the baseline rate. */
+    /** <p>Length of the previous period used to normalize the baseline rate. */
     private static final long INBOUND_LAST_PERIOD_MS = 60 * 1000L;
-    /** Right after a period rolls over, the accept rate is meaningless; always allow. */
+    /** <p>Right after a period rolls over, the accept rate is meaningless; always allow. */
     private static final long INBOUND_WARMUP_MS = 5 * 1000L;
-    /** Random range for the probabilistic reject decision. */
+    /** <p>Random range for the probabilistic reject decision. */
     private static final int INBOUND_DROP_RANGE = 128;
-    /** Ratchet constant: max accept when the current rate exceeds baseline by this bias. */
+    /** <p>Ratchet constant: max accept when the current rate exceeds baseline by this bias. */
     private static final int INBOUND_DROP_BIAS = 512;
-    /** Flood threshold is relaxed when the transport still has headroom... */
+    /** <p>Flood threshold is relaxed when the transport still has headroom... */
     private static final float INBOUND_SPARE_CAPACITY_FACTOR = 1.05f;
-    /** ...and tightened when it reports saturation. */
+    /** <p>...and tightened when it reports saturation. */
     private static final float INBOUND_SATURATED_FACTOR = 0.95f;
 
     /**
-     * Decide whether an inbound NTCP connection should be probabilistically
+     * <p>Decide whether an inbound NTCP connection should be probabilistically
      * rejected because the accept rate is spiking well above the recent baseline
      * while the router is already heavily loaded with connections.
      * <p>
@@ -1185,6 +1185,7 @@ class EventPumper implements Runnable {
     }
 
     /**
+     * <p>
      * Outcome of {@link EventPumper#evaluateInboundFlood(long, int, int, long, boolean, int, int, RandomSource)}:
      * whether to reject the incoming connection plus the numbers used in the
      * warn log, so the caller stays side-effect free.
@@ -1192,20 +1193,20 @@ class EventPumper implements Runnable {
      * @since 0.9.71+
      */
     static final class InboundFloodDecision {
-        /** Constant for "accept, nothing to report", reused on every non-drop path. */
+        /** <p>Constant for "accept, nothing to report", reused on every non-drop path. */
         static final InboundFloodDecision ALLOW = new InboundFloodDecision(false, 0, 0, 0);
 
-        /** Whether the throttle drops connections outright. */
+        /** <p>Whether the throttle drops connections outright. */
         private final boolean _drop;
-        /** Percent of connections the throttle allows through. */
+        /** <p>Percent of connections the throttle allows through. */
         private final int _percent;
-        /** Connection count used to compute the current rate. */
+        /** <p>Connection count used to compute the current rate. */
         private final int _lastConnections;
-        /** Inbound connections per minute right now. */
+        /** <p>Inbound connections per minute right now. */
         private final int _currentConnectionsPerMinute;
 
         /**
-         * Freeze one accept decision: whether to drop, the nominal
+         * <p>Freeze one accept decision: whether to drop, the nominal
          * rejection chance to render, and the counts it was projected from.
          *
          * @param drop true to reject the connection
@@ -1221,25 +1222,25 @@ class EventPumper implements Runnable {
             _currentConnectionsPerMinute = currentConnectionsPerMinute;
         }
 
-        /** Whether to refuse the connection, per the flood decision.
+        /** <p>Whether to refuse the connection, per the flood decision.
          * @return true if the connection should be rejected */
         boolean isDrop() { return _drop; }
 
-        /** The nominal share of inbound connections to refuse.
+        /** <p>The nominal share of inbound connections to refuse.
          * @return nominal rejection chance percent (0 renders as "1%") */
         int getPercent() { return _percent; }
 
-        /** The accept count the rate was measured against.
+        /** <p>The accept count the rate was measured against.
          * @return baseline connections in the previous full rate period */
         int getLastConnections() { return _lastConnections; }
 
-        /** The accept rate the decision was projected from.
+        /** <p>The accept rate the decision was projected from.
          * @return projected current accept rate in connections per minute */
         int getCurrentConnectionsPerMinute() { return _currentConnectionsPerMinute; }
     }
 
     /**
-     * Completes one outbound connection's handshake.
+     * <p>Completes one outbound connection's handshake.
      *
      * @param key the channel's selection key
      */
@@ -1285,7 +1286,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Handle an outbound connect that failed with an I/O error: log at debug (or a
+     * <p>Handle an outbound connect that failed with an I/O error: log at debug (or a
      * quiet warn) level, close the connection, record the peer for retry backoff,
      * and mark it unreachable so the transport stops attempting it until it hears
      * proof of life.
@@ -1310,7 +1311,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * The bare failure reason from a failed connect: the exception message
+     * <p>The bare failure reason from a failed connect: the exception message
      * without the JDK 13+ " (connect failed)" operation suffix, or the
      * exception class name when there is no message.
      *
@@ -1327,7 +1328,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Remember a failed outbound connect attempt for retry backoff, evicting the
+     * <p>Remember a failed outbound connect attempt for retry backoff, evicting the
      * whole history when the cap is hit so the maps never grow past MAX_RETRY_MAP_SIZE.
      *
      * @param remote  the failed peer's identity; ignored when null
@@ -1345,7 +1346,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Decides whether to enable TCP keep-alive on a channel.
+     * <p>Decides whether to enable TCP keep-alive on a channel.
      *
      * @param chan the channel to check
      * @return true to enable keep-alive
@@ -1357,7 +1358,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Reads from one connection until drained.
+     * <p>Reads from one connection until drained.
      *
      * @param key the channel's selection key
      */
@@ -1434,7 +1435,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Hand a filled read buffer to the connection, honoring the bandwidth limiter.
+     * <p>Hand a filled read buffer to the connection, honoring the bandwidth limiter.
      * When the limiter queues the read, the buffer's ownership transfers to the
      * connection and read interest is cleared so no more data is drained while the
      * queue is backed up.
@@ -1469,7 +1470,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Handle end-of-stream on a read. An inbound connection that received nothing
+     * <p>Handle end-of-stream on a read. An inbound connection that received nothing
      * before EOF is counted against the source address in {@link #_blockedIPs}, which
      * is what upstream reacts with; it is not escalated to the banlist.
      *
@@ -1500,7 +1501,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Handle a select() wakeup with no readable bytes. A burst of these within a
+     * <p>Handle a select() wakeup with no readable bytes. A burst of these within a
      * one-second window is treated as a connection defect and closed. Otherwise the
      * connection stays read-interested and the zero-read count is recorded so the
      * Tuner can judge how much of the loop is spurious wakeups.
@@ -1528,7 +1529,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Record an inbound connection that closed before delivering any message,
+     * <p>Record an inbound connection that closed before delivering any message,
      * feeding the per-IP attempt counter and the drop statistic. Shared by the EOF
      * and I/O-error paths so both connection-flood sources funnel into one counter.
      *
@@ -1556,7 +1557,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Handle an I/O error on a read. An inbound connection that errored before its
+     * <p>Handle an I/O error on a read. An inbound connection that errored before its
      * first message escalates its IP through {@link #countInboundNoMessage(String, NTCPConnection, String)}; the connection
      * is recorded as a read error when established or as a failed connect otherwise
      * (marking the peer unreachable if it was an outbound attempt).
@@ -1587,7 +1588,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Writes queued data to one connection.
+     * <p>Writes queued data to one connection.
      *
      * @param key the channel's selection key
      */
@@ -1606,7 +1607,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Try to write the queued buffers for the connection.
+     * <p>Try to write the queued buffers for the connection.
      * <p>
      * Single-writer contract: this must only be called on the pumper thread
      * (via processWrite(SelectionKey) for OP_WRITE events). Producer threads
@@ -1667,18 +1668,18 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Progress of a single write-buffer drain step.
+     * <p>Progress of a single write-buffer drain step.
      * @since 0.9.71+
      */
     enum WriteState {
-        /** The head buffer was fully flushed; pull the next one. */
+        /** <p>The head buffer was fully flushed; pull the next one. */
         DRAIN,
-        /** No more queued buffers; the queue is exhausted. */
+        /** <p>No more queued buffers; the queue is exhausted. */
         EMPTY,
-        /** Socket would block or a partial write remains; stay write-interested. */
+        /** <p>Socket would block or a partial write remains; stay write-interested. */
         BLOCKED,
         /**
-         * Everything is flushed. Retained for structural parity with the original
+         * <p>Everything is flushed. Retained for structural parity with the original
          * drain loop; the zero-write path reports BLOCKED in practice because a write
          * of zero bytes cannot consume the head buffer, and empty buffers are drained
          * before any write, so this state is not reachable.
@@ -1688,7 +1689,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Write one queued buffer to the socket. Empty head buffers are discarded and
+     * <p>Write one queued buffer to the socket. Empty head buffers are discarded and
      * the drain continues; a zero-byte write means the socket buffer is full and the
      * caller must keep OP_WRITE interest, unless the queue is empty and fully drained,
      * in which case interest can be dropped.
@@ -1730,7 +1731,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Return a fully drained NTCP2 frame buffer to the pool.
+     * <p>Return a fully drained NTCP2 frame buffer to the pool.
      * <p>Invoked from {@link #writeOneBuffer} on the pumper thread right after the
      * buffer leaves the connection's write queue. Only arrays of the pooled
      * {@link #WRITE_BUFSIZE} class are returned; everything else (handshake,
@@ -1745,10 +1746,10 @@ class EventPumper implements Runnable {
         }
     }
 
-    /** Most messages written in one pass. */
+    /** <p>Most messages written in one pass. */
     private static final int MAX_BATCH = SystemVersion.isSlow() ? 1024 : 16384;
 
-    /** Runs the periodic events queued for the pumper thread. */
+    /** <p>Runs the periodic events queued for the pumper thread. */
     private void runDelayedEvents() {
         boolean debug = _log.shouldDebug();
         boolean warn = _log.shouldWarn();
@@ -1764,7 +1765,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Registers connections that asked to be read.
+     * <p>Registers connections that asked to be read.
      *
      * @param debug true for debug logging
      * @param warn true to log slow passes
@@ -1792,7 +1793,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Registers connections that asked to be written to.
+     * <p>Registers connections that asked to be written to.
      *
      * @param debug true for debug logging
      * @param warn true to log slow passes
@@ -1821,7 +1822,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Registers new listening channels with the selector.
+     * <p>Registers new listening channels with the selector.
      *
      * @param debug true for debug logging
      * @param warn true to log slow passes
@@ -1841,7 +1842,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Registers new outbound channels with the selector.
+     * <p>Registers new outbound channels with the selector.
      *
      * @param debug true for debug logging
      * @param warn true to log slow passes
@@ -1900,18 +1901,18 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * How a thrown exception from outbound connect setup should be treated.
+     * <p>How a thrown exception from outbound connect setup should be treated.
      * @since 0.9.71+
      */
     enum ConnectErrorKind {
-        /** Transport-level failure: the peer should be marked unreachable. */
+        /** <p>Transport-level failure: the peer should be marked unreachable. */
         NETWORK,
-        /** Unexpected internal error: the connection is closed but the peer stays reachable. */
+        /** <p>Unexpected internal error: the connection is closed but the peer stays reachable. */
         OTHER
     }
 
     /**
-     * Classify an exception thrown during outbound connect setup. Genuine
+     * <p>Classify an exception thrown during outbound connect setup. Genuine
      * channel-state failures from the socket layer (already-connected, connect
      * pending, not-yet-connected) mean the peer or the connect attempt is at
      * fault and the peer should be marked unreachable. Anything else - local
@@ -1936,7 +1937,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Record the given IP as blocked.
+     * <p>Record the given IP as blocked.
      *
      * @param ip the 4 or 16 byte address to count as blocked, null is ignored
      */
@@ -1947,7 +1948,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Track failed inbound handshake for diagnostic stats.
+     * <p>Track failed inbound handshake for diagnostic stats.
      * Handshake timeouts on the open internet are network noise, not hostile,
      * so we do not ban for them.
      *
@@ -1960,7 +1961,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Track failed inbound handshake with invalid encryption and ban if too many failures.
+     * <p>Track failed inbound handshake with invalid encryption and ban if too many failures.
      * Ban reason: "Invalid encryption".
      * @param ip byte array IP address
      * @param hash optional router hash if available
@@ -1979,7 +1980,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Track failed inbound handshake (IP only, no hash).
+     * <p>Track failed inbound handshake (IP only, no hash).
      *
      * @param ip the 4 or 16 byte source address, null is ignored
      */
@@ -1987,15 +1988,15 @@ class EventPumper implements Runnable {
         trackFailedInboundHandshake(ip, null);
     }
 
-    /** When idle connections were last expired. */
+    /** <p>When idle connections were last expired. */
     private long _lastExpired;
-    /** Closes connections that have been idle too long. */
+    /** <p>Closes connections that have been idle too long. */
     private void expireTimedOut() {
         _transport.expireTimedOut();
     }
 
     /**
-     * The idle timeout for connections.
+     * <p>The idle timeout for connections.
      * @return the idle timeout
      */
     public long getIdleTimeout() {
@@ -2003,21 +2004,21 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Selector loop delay in milliseconds.
+     * <p>Selector loop delay in milliseconds.
      *
      * @return the base delay the pumper relaxes toward
      */
     public static long getSelectorLoopDelay() { return _selectorLoopDelay; }
 
     /**
-     * Max idle loop rate in loops per second.
+     * <p>Max idle loop rate in loops per second.
      *
      * @return the ceiling on idle selector iterations per second
      */
     public static int getMaxIdleLps() { return _maxIdleLps; }
 
     /**
-     * Max idle loop rate in loops per second, bounded 1-5000.
+     * <p>Max idle loop rate in loops per second, bounded 1-5000.
      * The pumper enforces this as a minimum idle iteration time (1e9 / rate),
      * capping idle busy-spin even when selector wakeups defeat the timeout.
      *
@@ -2028,7 +2029,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Selector loop delay, bounded 1-SELECTOR_MAX_DELAY ms.
+     * <p>Selector loop delay, bounded 1-SELECTOR_MAX_DELAY ms.
      * Updates the base delay the pumper relaxes toward and raises the live
      * delay immediately so Tuner-driven increases take effect without waiting
      * for the pumper's own 60s ramp.
@@ -2043,21 +2044,21 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Failsafe iteration frequency in milliseconds.
+     * <p>Failsafe iteration frequency in milliseconds.
      *
      * @return how often the failsafe iteration runs
      */
     public static long getFailsafeIterationFreq() { return _failsafeIterationFreq; }
 
     /**
-     * Failsafe iteration frequency, bounded by MIN-MAX.
+     * <p>Failsafe iteration frequency, bounded by MIN-MAX.
      *
      * @param ms the requested interval, clamped to the supported range
      */
     public static void setFailsafeIterationFreq(long ms) { _failsafeIterationFreq = Math.max(MIN_FAILSAFE_FREQ, Math.min(MAX_FAILSAFE_FREQ, ms)); }
 
     /**
-     * Interest operations on the given selection key.
+     * <p>Interest operations on the given selection key.
      *
      * @param key the selector key to add the interest to, ignored if invalid
      * @param op the SelectionKey interest operations to add
@@ -2072,7 +2073,7 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * Clear the given interest operation on the selection key.
+     * <p>Clear the given interest operation on the selection key.
      *
      * @param key the selector key to remove the interest from, ignored if invalid
      * @param op the SelectionKey interest operations to remove

@@ -16,27 +16,27 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Defines the message a client sends to a router when
+ * <p>Defines the message a client sends to a router when
  * updating the config on an existing session.
  *
  */
 public class ReconfigureSessionMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type number identifying a session reconfiguration request.
+     * <p>I2CP message type number identifying a session reconfiguration request.
      */
     public static final int MESSAGE_TYPE = 2;
-    /** The session being reconfigured. */
+    /** <p>The session being reconfigured. */
     private SessionId _sessionId;
-    /** The new options for that session. */
+    /** <p>The new options for that session. */
     private SessionConfig _sessionConfig;
 
     /**
-     * Creates an empty message, for I2CP deserialization.
+     * <p>Creates an empty message, for I2CP deserialization.
      */
     public ReconfigureSessionMessage() { /* required for I2CP deserialization */ }
 
     /**
-     * Session being reconfigured.
+     * <p>Session being reconfigured.
      * @return the session id, null until set or read
      */
     public SessionId getSessionId() {
@@ -44,7 +44,7 @@ public class ReconfigureSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -54,7 +54,7 @@ public class ReconfigureSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session ID for this message.
+     * <p>Session ID for this message.
      *
      * @param id session to which this reconfiguration applies
      */
@@ -63,7 +63,7 @@ public class ReconfigureSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * New configuration to apply to the session.
+     * <p>New configuration to apply to the session.
      * @return the session config, null until set or read
      */
     public SessionConfig getSessionConfig() {
@@ -71,7 +71,7 @@ public class ReconfigureSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Session config for this message.
+     * <p>Session config for this message.
      *
      * @param config new settings to apply to the client session
      */
@@ -80,7 +80,7 @@ public class ReconfigureSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -95,7 +95,7 @@ public class ReconfigureSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -111,14 +111,14 @@ public class ReconfigureSessionMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports this message's I2CP type number.
+     * <p>Reports this message's I2CP type number.
      * @return ReconfigureSessionMessage's I2CP type number, for dispatch
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

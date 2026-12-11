@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the shed-path HTTP response helpers in
+ * <p>Tests for the shed-path HTTP response helpers in
  * {@link I2PTunnelHTTPClientBase}: cookie attempt parsing, meta-refresh
  * eligibility, and the two response bodies. Prevents the empty-response
  * regression where a shed socket was closed with zero bytes.

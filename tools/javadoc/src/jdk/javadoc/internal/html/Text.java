@@ -29,7 +29,7 @@ import java.io.IOException;
 import java.io.Writer;
 
 /**
- * Class for containing immutable string content for HTML tags of javadoc output.
+ * <p>Class for containing immutable string content for HTML tags of javadoc output.
  * Newlines are always represented by {@code \n}.
  * Any special HTML characters will be escaped if and when the content is written out.
  */
@@ -40,7 +40,7 @@ public class Text extends Content {
     public static final Text EMPTY = Text.of("");
 
     /**
-     * Creates a new object containing immutable text.
+     * <p>Creates a new object containing immutable text.
      *
      * @param content the text content
      * @return the object
@@ -50,7 +50,7 @@ public class Text extends Content {
     }
 
     /**
-     * Constructs an immutable text object.
+     * <p>Constructs an immutable text object.
      *
      * @param content content for the object
      */
@@ -90,12 +90,12 @@ public class Text extends Content {
     }
 
     /**
-     * The newline character, to be used when creating {@code Content} nodes.
+     * <p>The newline character, to be used when creating {@code Content} nodes.
      */
     public static final String NL = "\n";
 
     /**
-     * Returns a given string with all newlines in the form {@code \n}.
+     * <p>Returns a given string with all newlines in the form {@code \n}.
      *
      * The sequences of interest are {@code \n}, {@code \r\n}, and {@code \r}.
      * {@code \n} is already in the right form, so can be ignored,
@@ -129,7 +129,7 @@ public class Text extends Content {
     }
 
     /**
-     * Check for the absence of {@code \r} characters.
+     * <p>Check for the absence of {@code \r} characters.
      * @param cs the characters to be checked
      * @return {@code true} if there are no {@code \r} characters, and {@code false} otherwise
      */

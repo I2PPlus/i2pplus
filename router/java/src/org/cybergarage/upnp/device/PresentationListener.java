@@ -8,7 +8,7 @@ package org.cybergarage.upnp.device;
 import org.cybergarage.http.HTTPRequest;
 
 /**
- * Interface for receiving UPnP device presentation requests.
+ * <p>Interface for receiving UPnP device presentation requests.
  *
  * <p>This interface defines the contract for objects that wish to receive HTTP requests for UPnP
  * device presentation pages. It provides a callback mechanism for handling presentation URL
@@ -32,7 +32,7 @@ import org.cybergarage.http.HTTPRequest;
  */
 public interface PresentationListener {
     /**
-     * Called when an HTTP request is received for device presentation.
+     * <p>Called when an HTTP request is received for device presentation.
      *
      * @param httpReq the HTTP request for presentation page
      */

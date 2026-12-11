@@ -3,21 +3,22 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
+ * <p>
  * Class to represent internal RRD archive state for a single datasource. Objects of this class are
  * never manipulated directly, it's up to Rrd4j to manage internal archive states.
  *
  */
 public class ArcState implements RrdUpdater<ArcState> {
-    /** The archive this state belongs to. */
+    /** <p>The archive this state belongs to. */
     private final Archive parentArc;
 
-    /** Running total of the consolidated values. */
+    /** <p>Running total of the consolidated values. */
     private final RrdDouble<ArcState> accumValue;
-    /** Steps that were never updated. */
+    /** <p>Steps that were never updated. */
     private final RrdLong<ArcState> nanSteps;
 
     /**
-     * Owning archive.
+     * <p>Owning archive.
      * @param parentArc the owning archive
      * @param shouldInitialize whether to initialize accumulator and NaN steps
      * @throws IOException if an I/O error occurs
@@ -40,7 +41,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Dump state as a string.
+     * <p>Dump state as a string.
      *
      * @return dump string
      * @throws IOException if an I/O error occurs
@@ -50,7 +51,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Set the NaN steps count.
+     * <p>Set the NaN steps count.
      *
      * @param value the value to set
      * @throws IOException if an I/O error occurs
@@ -60,7 +61,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Returns the number of currently accumulated NaN steps.
+     * <p>Returns the number of currently accumulated NaN steps.
      *
      * @return Number of currently accumulated NaN steps.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -70,7 +71,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Set the accumulated value.
+     * <p>Set the accumulated value.
      *
      * @param value the value to set
      * @throws IOException if an I/O error occurs
@@ -80,7 +81,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Returns the value accumulated so far.
+     * <p>Returns the value accumulated so far.
      *
      * @return Accumulated value
      * @throws java.io.IOException Thrown in case of I/O error
@@ -90,7 +91,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Returns the Archive object to which this ArcState object belongs.
+     * <p>Returns the Archive object to which this ArcState object belongs.
      *
      * @return Parent Archive object.
      */
@@ -99,7 +100,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Append XML representation.
+     * <p>Append XML representation.
      *
      * @param writer the XML writer
      * @throws IOException if an I/O error occurs
@@ -120,6 +121,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
+     * <p>
      * Returns the underlying storage (backend) object which actually performs all I/O operations.
      *
      * @return I/O backend object
@@ -129,7 +131,7 @@ public class ArcState implements RrdUpdater<ArcState> {
     }
 
     /**
-     * Required to implement RrdUpdater interface. You should never call this method directly.
+     * <p>Required to implement RrdUpdater interface. You should never call this method directly.
      *
      * @return Allocator object
      */

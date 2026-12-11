@@ -17,7 +17,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests that one direction of a client destination proves the other.  An
+ * <p>Tests that one direction of a client destination proves the other.  An
  * outbound tunnel's own real-traffic stamp moves only when a guaranteed message
  * comes back ACKed, so a bulk streaming transfer leaves it stale while the
  * inbound half of the same destination delivers megabytes a second — and a
@@ -30,11 +30,11 @@ import net.i2p.router.tunnel.TunnelCreatorConfig;
  */
 public class PairTrafficProofTest {
 
-    /** Shared live context for the real pools the tally tests need. */
+    /** <p>Shared live context for the real pools the tally tests need. */
     private static RouterContext _ctx;
 
     /**
-     * Build the context once for the whole class.
+     * <p>Build the context once for the whole class.
      */
     @BeforeClass
     public static void setUp() {
@@ -42,7 +42,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * Real pool over a real context; manager and peer selector are mocks.
+     * <p>Real pool over a real context; manager and peer selector are mocks.
      *
      * @param isInbound true to build a client inbound pool, false for an
      *                  outbound one
@@ -55,7 +55,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * Inject a tunnel into the pool's private list, bypassing build side effects.
+     * <p>Inject a tunnel into the pool's private list, bypassing build side effects.
      *
      * @param pool the pool to seed
      * @param cfg the config appended as if it had just been built
@@ -71,7 +71,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * A pooled config in the given direction.
+     * <p>A pooled config in the given direction.
      *
      * @param isInbound true for a client inbound tunnel, false for an outbound one
      * @param pool the owning pool, used for the parent-tunnel lookups the config
@@ -84,7 +84,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * Set the real-traffic marker to a chosen wall-clock time.  It is private
+     * <p>Set the real-traffic marker to a chosen wall-clock time.  It is private
      * and normally stamped with the current time, and the pairing decisions
      * under test are all about the gap between two stamps.
      *
@@ -99,7 +99,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * A pool with no tunnels has no proof, so pairing adds nothing to a tunnel
+     * <p>A pool with no tunnels has no proof, so pairing adds nothing to a tunnel
      * that has never carried data itself.
      *
      * @throws Exception not expected; the body only builds a pool
@@ -111,7 +111,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * The pool reports the newest marker among its tunnels, and a tunnel that
+     * <p>The pool reports the newest marker among its tunnels, and a tunnel that
      * never carried data contributes nothing to it.
      *
      * @throws Exception if the tunnel list or the marker cannot be injected
@@ -134,7 +134,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * The proof clock is the newer of the two legs, and a leg that never
+     * <p>The proof clock is the newer of the two legs, and a leg that never
      * carried data reports nothing.
      */
     @Test
@@ -149,7 +149,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * The measured defect: an outbound tunnel whose own stamp is half an hour
+     * <p>The measured defect: an outbound tunnel whose own stamp is half an hour
      * old, mid-transfer through its pair, is stale on its own counters and
      * recent on the pair's.  The pairing is what keeps it in service.
      */
@@ -164,7 +164,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * A pair that has gone quiet grants nothing: the shield ends when the
+     * <p>A pair that has gone quiet grants nothing: the shield ends when the
      * traffic ends, so a broken tunnel cannot coast on a transfer that stopped.
      */
     @Test
@@ -176,7 +176,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * Only a strictly newer pair stamp counts as the source, so a tunnel that
+     * <p>Only a strictly newer pair stamp counts as the source, so a tunnel that
      * proved itself is never reported as shielded by its partner.
      */
     @Test
@@ -190,7 +190,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * The proof row is its own continuation row rather than a tail on the value
+     * <p>The proof row is its own continuation row rather than a tail on the value
      * rows, which are already at the house limit once the tunnel description is
      * in them.
      */
@@ -206,7 +206,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * One advance in the pair's clock buys one refill of the exemption budget,
+     * <p>One advance in the pair's clock buys one refill of the exemption budget,
      * and the same stamp cannot buy a second.  Without a refill the single
      * exemption is spent on the first shielded failure and the tunnel is
      * condemned by the next three, which is what dropped a tunnel that was
@@ -237,7 +237,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * The tunnel's own traffic is the stronger proof and consumes the pair
+     * <p>The tunnel's own traffic is the stronger proof and consumes the pair
      * evidence of the same instant, so a pair stamp no newer than it cannot buy
      * a second refill a moment later.
      *
@@ -258,7 +258,7 @@ public class PairTrafficProofTest {
     }
 
     /**
-     * No pair pool, and a pool that never carried data, both report 0 and
+     * <p>No pair pool, and a pool that never carried data, both report 0 and
      * refill nothing.
      *
      * @throws Exception not expected; the body only builds a config

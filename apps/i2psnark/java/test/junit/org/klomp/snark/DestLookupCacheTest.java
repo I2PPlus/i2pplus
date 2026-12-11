@@ -12,7 +12,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests for the cache of <code>.b32.i2p</code> destination lookups. A base32 address is only
+ * <p>Tests for the cache of <code>.b32.i2p</code> destination lookups. A base32 address is only
  * a hash, so resolving it costs up to a minute of whatever thread asked, and the tracker, the
  * DHT and PEX keep re-advertising the same peers for the life of a torrent - so without a
  * cache every dial to a hash-only peer id pays for the same lookup over again. A miss is kept
@@ -26,14 +26,14 @@ import org.junit.Test;
 public class DestLookupCacheTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public DestLookupCacheTest() {}
 
     /**
-     * A distinct hash for each number, for filling the cache without generating keys.
+     * <p>A distinct hash for each number, for filling the cache without generating keys.
      *
      * @param i the number to make a hash out of
      * @return a 32-byte hash that differs for every i
@@ -48,7 +48,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A generated destination, for the one test that needs a real object to cache.
+     * <p>A generated destination, for the one test that needs a real object to cache.
      *
      * @return a destination with a fresh key pair
      * @throws Exception if the keys cannot be generated
@@ -60,7 +60,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A destination we resolved is held for hours; a hash that did not resolve is held for
+     * <p>A destination we resolved is held for hours; a hash that did not resolve is held for
      * seconds or minutes, so a peer that comes back under a new key is dialable again soon.
      *
      * @throws Exception if the destination's keys cannot be generated
@@ -74,7 +74,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A miss is asked about four times, each wait double the last, and the four attempts all
+     * <p>A miss is asked about four times, each wait double the last, and the four attempts all
      * land inside five minutes of the first one - the peer above is dialable again within that
      * window rather than a quarter of an hour later.
      */
@@ -98,7 +98,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * The attempt number counts up while the backoff runs and goes back to 0 once the quiet
+     * <p>The attempt number counts up while the backoff runs and goes back to 0 once the quiet
      * period starts, so the cycle repeats instead of staying at the longest wait.
      */
     @Test
@@ -109,7 +109,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * The entry written for a miss carries the attempt number the next lookup continues from,
+     * <p>The entry written for a miss carries the attempt number the next lookup continues from,
      * so the waits double across the cycle instead of every attempt starting at the shortest
      * wait.
      */
@@ -135,7 +135,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A resolved destination does not carry a backoff forward - the next lookup about it
+     * <p>A resolved destination does not carry a backoff forward - the next lookup about it
      * starts at the first attempt in case it stops resolving.
      *
      * @throws Exception if the destination's keys cannot be generated
@@ -152,7 +152,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * An answer is used up to its expiry and not after it, and the expiry instant itself is
+     * <p>An answer is used up to its expiry and not after it, and the expiry instant itself is
      * already stale.
      */
     @Test
@@ -164,7 +164,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * One lookup waits long enough for the router's own search to finish the floodfill
+     * <p>One lookup waits long enough for the router's own search to finish the floodfill
      * round it starts. The wait is that search's deadline: the router allows each floodfill
      * eight seconds, shortened to the time left with a two-second floor, so a ten-second
      * wait bought one floodfill query and a two-second scrap for the rest, and a destination
@@ -185,7 +185,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A hash held as unresolvable reports how much of the wait is left, so the dial path can
+     * <p>A hash held as unresolvable reports how much of the wait is left, so the dial path can
      * leave a peer alone instead of starting a connection that dies on the cached answer. A
      * resolved hash, one whose wait has run out, and one never asked about are all dialable.
      *
@@ -219,7 +219,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A base32 address names the hash it carries; anything else has no hash to cache under.
+     * <p>A base32 address names the hash it carries; anything else has no hash to cache under.
      */
     @Test
     public void testOnlyABase32AddressHasAHash() {
@@ -232,7 +232,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A cached destination comes back without another lookup: this util has no session, so a
+     * <p>A cached destination comes back without another lookup: this util has no session, so a
      * miss would go to the naming service and come back as nothing.
      *
      * @throws Exception if the destination's keys cannot be generated
@@ -251,7 +251,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A miss is cached too, so the same unresolvable hash is not waited on again while the
+     * <p>A miss is cached too, so the same unresolvable hash is not waited on again while the
      * answer is fresh.
      */
     @Test
@@ -266,7 +266,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * Expired answers are dropped once the cache is over its cap, so a torrent shown a long
+     * <p>Expired answers are dropped once the cache is over its cap, so a torrent shown a long
      * tail of dead peers cannot grow it for the life of the router.
      */
     @Test
@@ -285,7 +285,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * The cache is sized from the heap, not fixed: a floor for a small heap, then a two
+     * <p>The cache is sized from the heap, not fixed: a floor for a small heap, then a two
      * hundredth of it, and a ceiling so no heap size can make it cost more than 16 MB of
      * destinations. Two thousand torrents name some 25,000 destinations, and a cache stuck at
      * the floor re-asks the router about all of them.
@@ -306,7 +306,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * The answers the DHT and the dial path share. A resolved destination is handed back;
+     * <p>The answers the DHT and the dial path share. A resolved destination is handed back;
      * a "nothing" is not - what it hands back is the wait that has to pass before asking
      * again - and recording an answer continues the ladder instead of restarting it, so
      * one dead peer costs one search and one wait rather than one per subsystem.
@@ -340,7 +340,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A resolved destination is held for the lease-set lifetime, not hours. The key
+     * <p>A resolved destination is held for the lease-set lifetime, not hours. The key
      * outlives that, the leases inside it do not: the router publishes its leases for
      * ten minutes, so a longer entry has snark dialling peers whose lease sets the
      * router has itself dropped. Measured over 9 hours, 113 of 128 cached peers were
@@ -355,7 +355,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * A connect failure drops the answer. The destination is what failed to open a
+     * <p>A connect failure drops the answer. The destination is what failed to open a
      * stream, so keeping it means every later dial reuses an address the router has
      * also lost, routing the connect into the router's LeaseSet lookup path instead of
      * saving the lookup the cache exists to save.
@@ -378,7 +378,7 @@ public class DestLookupCacheTest {
     }
 
     /**
-     * Dropping an answer is safe on the edges: a null hash is tolerated, a hash nothing
+     * <p>Dropping an answer is safe on the edges: a null hash is tolerated, a hash nothing
      * is cached for changes nothing, and a negative entry's backoff ladder is left for
      * the lookup path to manage rather than reset here.
      */

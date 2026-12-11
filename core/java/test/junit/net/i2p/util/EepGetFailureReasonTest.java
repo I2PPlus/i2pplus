@@ -13,7 +13,7 @@ import java.net.UnknownHostException;
 import org.junit.Test;
 
 /**
- * The reason string EepGet prints for a failed fetch, and the URL label that
+ * <p>The reason string EepGet prints for a failed fetch, and the URL label that
  * sits beside it. A bare "-&gt; null" carries no information, and a class name
  * is a fact the reader has to look up, so a message-less socket exception is
  * named in words. A message is used as supplied, less a streaming handshake
@@ -36,7 +36,7 @@ public class EepGetFailureReasonTest {
     }
 
     /**
-     * A fetch cannot act on which leg of the streaming handshake died, and the
+     * <p>A fetch cannot act on which leg of the streaming handshake died, and the
      * clause is what pushes the line past the limit beside a long tracker URL.
      */
     @Test
@@ -46,7 +46,7 @@ public class EepGetFailureReasonTest {
     }
 
     /**
-     * Only a streaming status suffix is cut - a mention of the word mid-sentence
+     * <p>Only a streaming status suffix is cut - a mention of the word mid-sentence
      * and a clause with nothing before it are both kept whole.
      */
     @Test
@@ -150,7 +150,7 @@ public class EepGetFailureReasonTest {
     }
 
     /**
-     * A base32 host shorter than a real destination's 52-character hash is left
+     * <p>A base32 host shorter than a real destination's 52-character hash is left
      * whole; cutting at a fixed offset instead ran off the end of the string.
      */
     @Test

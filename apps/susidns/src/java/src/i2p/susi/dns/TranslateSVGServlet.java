@@ -12,7 +12,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.TranslateReader;
 
 /**
- * Translate a svg file on-the-fly.
+ * <p>Translate a svg file on-the-fly.
  * svg file must contain strings tagged with _("...")
  * See TranslateReader for details.
  *
@@ -27,15 +27,15 @@ import net.i2p.util.TranslateReader;
  */
 public class TranslateSVGServlet extends HttpServlet {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 18638760L;
-    /** App context for naming and other services. */
+    /** <p>App context for naming and other services. */
     private final I2PAppContext _context;
-    /** Directory under the webapp holding the SVG files. */
+    /** <p>Directory under the webapp holding the SVG files. */
     private static final String DIR = "/svg";
 
     /**
-     * Create a new TranslateSVGServlet.
+     * <p>Create a new TranslateSVGServlet.
      */
     public TranslateSVGServlet() {
         super();
@@ -43,7 +43,7 @@ public class TranslateSVGServlet extends HttpServlet {
     }
 
     /**
-     * Handle GET requests for SVG translation.
+     * <p>Handle GET requests for SVG translation.
      *
      * @param req the HTTP request
      * @param resp the HTTP response

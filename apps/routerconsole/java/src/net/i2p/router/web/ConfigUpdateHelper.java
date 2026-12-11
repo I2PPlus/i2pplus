@@ -8,22 +8,22 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.PortMapper;
 
 /**
- * Helper class for managing I2P router update configuration and UI generation.
+ * <p>Helper class for managing I2P router update configuration and UI generation.
  * <p>This class provides methods for configuring and displaying update settings
  * including proxy configuration, update policies, refresh frequencies, and trusted
  * key management. It integrates with the router console to generate HTML form
  * elements for update configuration.</p>
  */
 public class ConfigUpdateHelper extends HelperBase {
-    /** Set when the user asks not to install the update. */
+    /** <p>Set when the user asks not to install the update. */
     private boolean _dontInstall;
     /**
-     * The web session this helper renders for.
+     * <p>The web session this helper renders for.
      */
     protected HttpSession _session;
 
     /**
-     * For nonce validation and session-bound nonce generation.
+     * <p>For nonce validation and session-bound nonce generation.
      *
      * @param session the console HTTP session the page is being rendered into
      * @since 0.9.69
@@ -31,7 +31,7 @@ public class ConfigUpdateHelper extends HelperBase {
     public void storeSession(HttpSession session) { _session = session; }
 
     /**
-     * Create a helper with no update restrictions.
+     * <p>Create a helper with no update restrictions.
      */
     public ConfigUpdateHelper() {
         // TODO
@@ -44,28 +44,28 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * Whether an offered update may actually be installed here.
+     * <p>Whether an offered update may actually be installed here.
      *
      * @return false when the current configuration forbids installing an update
      */
     public boolean canInstall() {return !_dontInstall;}
 
     /**
-     * Whether the update check is offered on this page.
+     * <p>Whether the update check is offered on this page.
      *
      * @return true, since the router always offers an update check
      */
     public boolean updateAvailable() {return true;}
 
     /**
-     * The URL of the packaged news feed.
+     * <p>The URL of the packaged news feed.
      *
      * @return the news feed URL
      */
     public String getNewsURL() {return getNewsURL(_context);}
 
     /**
-     * The URL of the packaged news feed.
+     * <p>The URL of the packaged news feed.
      *
      * @param ctx the application context, unused here: the packaged URL is returned
      * @return the news feed URL
@@ -75,7 +75,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The update URL, from the configured property or the packaged default.
+     * <p>The update URL, from the configured property or the packaged default.
      *
      * @return the update URL, with any comma separating alternate hosts replaced
      *         by a newline
@@ -87,7 +87,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The proxy host to use when fetching an update.
+     * <p>The proxy host to use when fetching an update.
      *
      * @return the configured host, or a read-only marker when the router is
      *         already proxying for itself
@@ -98,7 +98,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The proxy port to use when fetching an update.
+     * <p>The proxy port to use when fetching an update.
      *
      * @return the configured port, or a read-only marker when the router is
      *         already proxying for itself
@@ -109,7 +109,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * This should almost always be true.
+     * <p>This should almost always be true.
      * @return true if settings are at defaults and proxy is registered
      * @since 0.8.13
      */
@@ -122,7 +122,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The checkbox controlling whether updates are fetched through the proxy.
+     * <p>The checkbox controlling whether updates are fetched through the proxy.
      *
      * @return checkbox markup, checked when updates are proxied
      */
@@ -135,7 +135,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The checkbox controlling whether news is fetched through the proxy.
+     * <p>The checkbox controlling whether news is fetched through the proxy.
      *
      * @return checkbox markup, checked when news fetching is proxied
      * @since 0.9.9
@@ -149,7 +149,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The checkbox controlling whether an update may be installed unsigned.
+     * <p>The checkbox controlling whether an update may be installed unsigned.
      *
      * @return checkbox markup reflecting the current setting
      */
@@ -159,7 +159,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The checkbox selecting the development SU3 channel over the signed release.
+     * <p>The checkbox selecting the development SU3 channel over the signed release.
      *
      * @return checkbox markup reflecting the current setting
      * @since 0.9.20
@@ -169,13 +169,13 @@ public class ConfigUpdateHelper extends HelperBase {
                getChecked(ConfigUpdateHandler.PROP_UPDATE_DEV_SU3) + '>';
     }
 
-    /** The update check intervals offered on the page, in ms */
+    /** <p>The update check intervals offered on the page, in ms */
     private static final long[] PERIODS = new long[] { 4*60*60*1000L, 8*60*60*1000L, 12*60*60*1000L,
                                                        24*60*60*1000L, 36*60*60*1000L, 48*60*60*1000L,
                                                        3*24*60*60*1000L, 7*24*60*60*1000L, -1L };
 
     /**
-     * The select box offering the update check intervals.
+     * <p>The select box offering the update check intervals.
      *
      * @return select markup with the configured interval preselected
      */
@@ -203,6 +203,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
+     * <p>
      * Right now the jsp hides the whole select box if _dontInstall is true but this could change.
      * @return the update policy select box
      */
@@ -234,14 +235,14 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The signing keys accepted for update verification.
+     * <p>The signing keys accepted for update verification.
      *
      * @return the trusted keys, formatted for display
      */
     public String getTrustedKeys() {return new TrustedUpdate(_context).getTrustedKeysString();}
 
     /**
-     * The URL of the full router zip download.
+     * <p>The URL of the full router zip download.
      *
      * @return the configured zip URL, or the packaged default
      */
@@ -250,7 +251,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * The URL of the development SU3 download.
+     * <p>The URL of the development SU3 download.
      *
      * @return the configured URL, or an empty string when it has not been set
      * @since 0.9.20
@@ -260,7 +261,7 @@ public class ConfigUpdateHelper extends HelperBase {
     }
 
     /**
-     * Whether the last news fetch succeeded, and when it last ran.
+     * <p>Whether the last news fetch succeeded, and when it last ran.
      *
      * @return the news status, formatted for display
      */

@@ -12,12 +12,12 @@ import javax.servlet.http.HttpServletResponse;
 import net.i2p.I2PAppContext;
 
 /**
- * Filter to prevent XSS attacks.
+ * <p>Filter to prevent XSS attacks.
  * @since 0.9.14
  */
 public class XSSFilter implements Filter {
     /**
-     * The filter keeps no configuration - {@link #init} and destroy() are nops and the request
+     * <p>The filter keeps no configuration - {@link #init} and destroy() are nops and the request
      * wrapper is built per request - so a bare instance is ready to use.
      */
     public XSSFilter() {}

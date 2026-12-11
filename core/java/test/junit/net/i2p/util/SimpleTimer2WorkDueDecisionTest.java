@@ -9,7 +9,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for the timer watchdog's idle-versus-wedged decision.
+ * <p>Tests for the timer watchdog's idle-versus-wedged decision.
  *
  * <p>The failure these exist for: streaming retransmission shards that have nothing to
  * retransmit were reported as wedged timers. They complete nothing because no task is
@@ -25,7 +25,7 @@ public class SimpleTimer2WorkDueDecisionTest {
     private static final long GAP_BASELINE = 30_000L;
 
     /**
-     * A timer that has completed one task ever, and has never run anything since.
+     * <p>A timer that has completed one task ever, and has never run anything since.
      * This is the exact shape the live false positive had.
      *
      * @param workDue true if a task is due and has not run, the only way this timer

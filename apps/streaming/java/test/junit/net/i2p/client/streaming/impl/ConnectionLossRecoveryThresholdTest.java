@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the slow-start threshold a loss cut leaves behind,
+ * <p>Tests the slow-start threshold a loss cut leaves behind,
  * {@link Connection#lossRecoverySsthresh(int, int, int)}.
  *
  * <p>The threshold is a high-water mark, not a second cut. The window has
@@ -29,14 +29,14 @@ import org.junit.Test;
 public class ConnectionLossRecoveryThresholdTest {
 
     /**
-     * Test case carrying the post-cut threshold cases. Every case calls a
+     * <p>Test case carrying the post-cut threshold cases. Every case calls a
      * static helper, so the instance holds no state and needs no router.
      */
     public ConnectionLossRecoveryThresholdTest() {
     }
 
     /**
-     * The defect: with a collapsed bandwidth anchor the old threshold equalled
+     * <p>The defect: with a collapsed bandwidth anchor the old threshold equalled
      * the new window, so congestion avoidance started at the floor and slow
      * start never ran.
      */
@@ -50,7 +50,7 @@ public class ConnectionLossRecoveryThresholdTest {
                      Connection.graduatedLossSsthresh(strikes, wsize, collapsedAnchor));
     }
 
-    /** A collapsed anchor leaves the threshold at the pre-cut window. */
+    /** <p>A collapsed anchor leaves the threshold at the pre-cut window. */
     @Test
     public void testCollapsedAnchorKeepsTheHighWaterMark() {
         assertEquals(128, Connection.lossRecoverySsthresh(3, 128, 2));
@@ -59,7 +59,7 @@ public class ConnectionLossRecoveryThresholdTest {
     }
 
     /**
-     * The threshold must sit strictly above the window the same cut installs,
+     * <p>The threshold must sit strictly above the window the same cut installs,
      * at every tier, or the connection cannot slow-start out of the cut.
      */
     @Test
@@ -73,14 +73,14 @@ public class ConnectionLossRecoveryThresholdTest {
         }
     }
 
-    /** A larger bandwidth estimate is kept, not replaced by the high-water mark. */
+    /** <p>A larger bandwidth estimate is kept, not replaced by the high-water mark. */
     @Test
     public void testHighAnchorIsEnhancedNotReplaced() {
         assertEquals(200, Connection.lossRecoverySsthresh(1, 128, 200));
     }
 
     /**
-     * Sustained loss still walks the threshold down: the high-water mark is the
+     * <p>Sustained loss still walks the threshold down: the high-water mark is the
      * window before this cut, and that window was itself reduced by the last
      * one, so a chain of cuts decays rather than latching at the original size.
      */
@@ -99,7 +99,7 @@ public class ConnectionLossRecoveryThresholdTest {
         assertTrue(third < second);
     }
 
-    /** Never below the graduated window or the anchor, whichever is larger. */
+    /** <p>Never below the graduated window or the anchor, whichever is larger. */
     @Test
     public void testNeverBelowTheGraduatedWindowOrTheAnchor() {
         int strikes = 3;
@@ -112,7 +112,7 @@ public class ConnectionLossRecoveryThresholdTest {
     }
 
     /**
-     * A connection already at the floor cannot be cut below itself, and the
+     * <p>A connection already at the floor cannot be cut below itself, and the
      * threshold stays at that floor rather than drifting.
      */
     @Test

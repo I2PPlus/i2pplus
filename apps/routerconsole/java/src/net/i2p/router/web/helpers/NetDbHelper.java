@@ -21,7 +21,7 @@ import net.i2p.router.web.Messages;
 import net.i2p.util.SystemVersion;
 
 /**
- * Helper for network database page rendering and form processing.
+ * <p>Helper for network database page rendering and form processing.
  * Handles router information searches, filtering, and display operations.
  * Integrates with {@link NetDbRenderer} and SybilRenderer for output generation.
  * Extends FormHandler for form submission handling since 0.9.38.
@@ -31,76 +31,76 @@ import net.i2p.util.SystemVersion;
 public class NetDbHelper extends FormHandler {
 
     /**
-     * Create the helper; all state arrives per request through the form handlers.
+     * <p>Create the helper; all state arrives per request through the form handlers.
      */
     public NetDbHelper() {}
 
-    /** Router hash prefix to filter on. */
+    /** <p>Router hash prefix to filter on. */
     private String _routerPrefix;
-    /** Version string to filter on. */
+    /** <p>Version string to filter on. */
     private String _version;
-    /** Country code to filter on. */
+    /** <p>Country code to filter on. */
     private String _country;
-    /** Family name to filter on. */
+    /** <p>Family name to filter on. */
     private String _family;
-    /** Capability string to filter on. */
+    /** <p>Capability string to filter on. */
     private String _caps;
-    /** IP address to filter on. */
+    /** <p>IP address to filter on. */
     private String _ip;
-    /** Sybil classification to filter on. */
+    /** <p>Sybil classification to filter on. */
     private String _sybil;
-    /** MTU value to filter on. */
+    /** <p>MTU value to filter on. */
     private String _mtu;
-    /** SSU capability string to filter on. */
+    /** <p>SSU capability string to filter on. */
     private String _ssucaps;
-    /** IPv6 flag to filter on. */
+    /** <p>IPv6 flag to filter on. */
     private String _ipv6;
-    /** Transport name to filter on. */
+    /** <p>Transport name to filter on. */
     private String _transport;
-    /** Hostname to filter on. */
+    /** <p>Hostname to filter on. */
     private String _hostname;
-    /** Column name to sort by. */
+    /** <p>Column name to sort by. */
     private String _sort;
-    /** Nonzero to show the full summary view. */
+    /** <p>Nonzero to show the full summary view. */
     private int _full;
-    /** Port number to filter on. */
+    /** <p>Port number to filter on. */
     private int _port;
-    /** Cost value to filter on. */
+    /** <p>Cost value to filter on. */
     private int _cost;
-    /** Page number being displayed. */
+    /** <p>Page number being displayed. */
     private int _page;
-    /** Display mode of the peer list. */
+    /** <p>Display mode of the peer list. */
     private int _mode;
-    /** Nonzero to filter on high ports. */
+    /** <p>Nonzero to filter on high ports. */
     private int _highPort;
-    /** Intro key count to filter on. */
+    /** <p>Intro key count to filter on. */
     private int _icount;
-    /** Publication date to filter on. */
+    /** <p>Publication date to filter on. */
     private long _date;
-    /** Rows shown per page. */
+    /** <p>Rows shown per page. */
     private int _limit = DEFAULT_LIMIT;
-    /** True to include lease sets in the search. */
+    /** <p>True to include lease sets in the search. */
     private boolean _lease;
-    /** True to show client-capable routers only. */
+    /** <p>True to show client-capable routers only. */
     private boolean _clientOnly;
-    /** True for extra search logging. */
+    /** <p>True for extra search logging. */
     private boolean _debug;
-    /** Signature type to filter on. */
+    /** <p>Signature type to filter on. */
     private SigType _type;
-    /** Encryption type to filter on. */
+    /** <p>Encryption type to filter on. */
     private EncType _etype;
-    /** True when the POST values parsed cleanly. */
+    /** <p>True when the POST values parsed cleanly. */
     private boolean _postOK;
-    /** Default rows shown per page. */
+    /** <p>Default rows shown per page. */
     private static final int DEFAULT_LIMIT = SystemVersion.isSlow() ? 100 : 200;
     /**
-     * Whether the router is a floodfill router.
+     * <p>Whether the router is a floodfill router.
      * @return true if this router is a floodfill
      * @since 0.9.33
      */
     public boolean isFloodfill() {return _context.netDb().floodfillEnabled();}
 
-    /** Column titles of the netdb peer list. */
+    /** <p>Column titles of the netdb peer list. */
     private static final String[] titles =
                                           {_x("Summary"),                       // 0  -
                                            _x("Local Router"),                  // 1  - r=.
@@ -117,7 +117,7 @@ public class NetDbHelper extends FormHandler {
                                            _x("Sybil Analysis"),                // 12 - f=3
                                           };
 
-    /** Column link targets of the netdb peer list. */
+    /** <p>Column link targets of the netdb peer list. */
     private static final String[] links =
                                            {"",                                  // 0
                                             "?show=local",                       // 1
@@ -136,7 +136,7 @@ public class NetDbHelper extends FormHandler {
 
 
     /**
-     * Set the router hash prefix for lookup.
+     * <p>Set the router hash prefix for lookup.
      * @param r the router hash prefix
      */
     public void setRouter(String r) {
@@ -144,7 +144,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the router version filter.
+     * <p>Set the router version filter.
      * @param v the version string
      * @since 0.9.21
      */
@@ -153,7 +153,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the country filter.
+     * <p>Set the country filter.
      * @param c the country code
      * @since 0.9.21
      */
@@ -162,7 +162,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the family filter.
+     * <p>Set the family filter.
      * @param c the family string
      * @since 0.9.28
      */
@@ -171,7 +171,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the capabilities filter.
+     * <p>Set the capabilities filter.
      * @param c the capabilities string
      * @since 0.9.28
      */
@@ -180,7 +180,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the IP address filter.
+     * <p>Set the IP address filter.
      * @param c the IP address
      * @since 0.9.28
      */
@@ -189,7 +189,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the Sybil analysis filter.
+     * <p>Set the Sybil analysis filter.
      * @param c the Sybil analysis target
      * @since 0.9.28
      */
@@ -198,7 +198,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * For form, same as above but with a length check.
+     * <p>For form, same as above but with a length check.
      * @param c the Sybil analysis target
      * @since 0.9.28
      */
@@ -207,7 +207,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the port filter (single port or range).
+     * <p>Set the port filter (single port or range).
      * @param f the port string
      * @since 0.9.28
      */
@@ -223,7 +223,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the signature type filter.
+     * <p>Set the signature type filter.
      * @param f the signature type string
      * @since 0.9.28
      */
@@ -232,7 +232,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the encryption type filter.
+     * <p>Set the encryption type filter.
      * @param f the encryption type string
      * @since 0.9.49
      */
@@ -241,7 +241,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the MTU filter.
+     * <p>Set the MTU filter.
      * @param f the MTU string
      * @since 0.9.28
      */
@@ -250,7 +250,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the IPv6 prefix filter.
+     * <p>Set the IPv6 prefix filter.
      * @param f the IPv6 prefix
      * @since 0.9.28
      */
@@ -262,7 +262,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the SSU capabilities filter.
+     * <p>Set the SSU capabilities filter.
      * @param f the SSU capabilities string
      * @since 0.9.28
      */
@@ -271,7 +271,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the transport filter.
+     * <p>Set the transport filter.
      * @param f the transport string
      * @since 0.9.36
      */
@@ -280,7 +280,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the cost filter.
+     * <p>Set the cost filter.
      * @param f the cost string
      * @since 0.9.28
      */
@@ -290,7 +290,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the mode filter.
+     * <p>Set the mode filter.
      * @param f the mode string
      * @since 0.9.38
      */
@@ -300,7 +300,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the date filter.
+     * <p>Set the date filter.
      * @param f the date string
      * @since 0.9.38
      */
@@ -310,7 +310,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the full display mode.
+     * <p>Set the full display mode.
      * @param f the mode value
      */
     public void setFull(String f) {
@@ -319,7 +319,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set by show= param (alternative to f=N).
+     * <p>Set by show= param (alternative to f=N).
      * Overrides _full if present.
      * @param show the keyword selecting which entries to show, overriding setFull: "all", "all_debug", "sybils", "lookup", "client", "client_debug", "local", "ls_remote", "ls_debug" or "ls_local"; an unrecognized or null value changes nothing
      * @since 0.9.70+
@@ -340,7 +340,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the lease display mode.
+     * <p>Set the lease display mode.
      * @param l the lease mode value
      */
     public void setLease(String l) {
@@ -350,7 +350,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the leaseset hostname for lookup.
+     * <p>Set the leaseset hostname for lookup.
      * @param f the hostname or b32
      * @since 0.9.57
      */
@@ -359,7 +359,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the result limit.
+     * <p>Set the result limit.
      * @param f the limit as a string
      * @since 0.9.36
      */
@@ -372,7 +372,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the page number.
+     * <p>Set the page number.
      * @param f the page as a string
      * @since 0.9.36
      */
@@ -384,14 +384,14 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the sort field.
+     * <p>Set the sort field.
      * @param f the sort field
      * @since 0.9.57
      */
     public void setSort(String f) {_sort = f;}
 
     /**
-     * Set the intro count filter.
+     * <p>Set the intro count filter.
      * @param f the intro count string
      * @since 0.9.58
      */
@@ -401,7 +401,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Set the client page.
+     * <p>Set the client page.
      * @param f the page value
      */
     public void setClientPage(String f) {
@@ -410,7 +410,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Get a session-bound nonce for forms in this page.
+     * <p>Get a session-bound nonce for forms in this page.
      * @return the nonce to embed in this page's forms
      * @since 0.9.38
      */
@@ -419,7 +419,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Now we're a FormHandler.
+     * <p>Now we're a FormHandler.
      * @since 0.9.38
      */
     protected void processForm() {
@@ -462,14 +462,14 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Render the floodfill-filtered netdb summary; storeWriter() must be called previously.
+     * <p>Render the floodfill-filtered netdb summary; storeWriter() must be called previously.
      *
      * @return the netdb summary HTML
      */
     public String getFloodfillNetDbSummary() {return getNetDbSummary();}
 
     /**
-     * Render the full netdb summary; storeWriter() must be called previously.
+     * <p>Render the full netdb summary; storeWriter() must be called previously.
      *
      * @return the net db summary
      */
@@ -506,7 +506,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode of the
+     * <p>Render a single named element for the contentonly fragment mode of the
      * netdb page. Only the remote and local leasesets listings are currently
      * fragmentable.
      *
@@ -525,7 +525,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Return the currently selected NetDb tab index.
+     * <p>Return the currently selected NetDb tab index.
      *
      * @return the index into the navigation bar's title and link arrays for
      *         the tab this request belongs to, or 0 if it belongs to none
@@ -553,7 +553,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Render the NetDb navigation bar.
+     * <p>Render the NetDb navigation bar.
      *
      * @return the navigation bar HTML
      * @since 0.9.1
@@ -583,7 +583,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Get the navigation bar HTML.
+     * <p>Get the navigation bar HTML.
      *
      * @return the nav bar HTML
      * @since 0.9.68+
@@ -593,7 +593,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Render the NetDb search/lookup form.
+     * <p>Render the NetDb search/lookup form.
      *
      * @throws IOException if writing to the console output fails
      * @since 0.9.28
@@ -664,7 +664,7 @@ public class NetDbHelper extends FormHandler {
     }
 
     /**
-     * Creates a simplified search form: a select element listing all original
+     * <p>Creates a simplified search form: a select element listing all original
      * fields as options with grouped signature, encryption and transport
      * types, a single text input for the search value, and a submit button.
      * Includes tooltips and option groups for signatures, encryption types

@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * A 32-byte SHA-256 hash, used throughout I2P as a destination, router, or
+ * <p>A 32-byte SHA-256 hash, used throughout I2P as a destination, router, or
  * tunnel identifier and as an integrity value for hashed data.
  * <p>Creating a Hash:</p>
  * <ul>
@@ -61,29 +61,29 @@ import java.io.InputStream;
  */
 @SuppressWarnings({"PMD.OverrideBothEqualsAndHashcode", "checkstyle:EqualsHashCode"})
 public class Hash extends SimpleDataStructure {
-    /** Cache of the Base64 form. */
+    /** <p>Cache of the Base64 form. */
     private volatile String _base64ed;
-    /** Cache of the Base32 form. */
+    /** <p>Cache of the Base32 form. */
     private volatile String _base32ed;
-    /** Cache of the 6-character Base64 prefix that names a router. @since 0.9.72+ */
+    /** <p>Cache of the 6-character Base64 prefix that names a router. @since 0.9.72+ */
     private volatile String _shortBase64ed;
-    /** Cache of the 8-character Base32 prefix that names a destination. @since 0.9.72+ */
+    /** <p>Cache of the 8-character Base32 prefix that names a destination. @since 0.9.72+ */
     private volatile String _shortBase32ed;
-    /** Cache of the computed hash code. */
+    /** <p>Cache of the computed hash code. */
     private volatile int _cachedHashCode;
 
-    /** Length of SHA-256 hash in bytes. */
+    /** <p>Length of SHA-256 hash in bytes. */
     public static final int HASH_LENGTH = 32;
-    /** Placeholder all-zero hash, used as a stand-in when no real router hash is known. */
+    /** <p>Placeholder all-zero hash, used as a stand-in when no real router hash is known. */
     public static final Hash FAKE_HASH = new Hash(new byte[HASH_LENGTH]);
-    /** Initial cache capacity, scaled by available memory by {@link SDSCache}. */
+    /** <p>Initial cache capacity, scaled by available memory by {@link SDSCache}. */
     private static final int CACHE_SIZE = 2048;
 
-    /** Shared cache of parsed hashes. */
+    /** <p>Shared cache of parsed hashes. */
     private static final SDSCache<Hash> _cache = new SDSCache<>(Hash.class, HASH_LENGTH, CACHE_SIZE);
 
     /**
-     * Pull from cache or return new
+     * <p>Pull from cache or return new
      * <p>
      * WARNING - If the SDS is found in the cache, the passed-in
      * byte array will be returned to the SimpleByteCache for reuse.
@@ -104,7 +104,7 @@ public class Hash extends SimpleDataStructure {
     }
 
     /**
-     * Pull from cache or return new.
+     * <p>Pull from cache or return new.
      *
      * @param data the buffer holding the 32 bytes to wrap
      * @param off the index within that buffer of the first of the 32 bytes
@@ -117,7 +117,7 @@ public class Hash extends SimpleDataStructure {
     }
 
     /**
-     * Pull from cache or return new.
+     * <p>Pull from cache or return new.
      *
      * @param in the stream read for exactly the 32 bytes of the hash
      * @return the cached or new hash
@@ -128,13 +128,13 @@ public class Hash extends SimpleDataStructure {
         return _cache.get(in);
     }
 
-    /** Create an empty hash (data is null). */
+    /** <p>Create an empty hash (data is null). */
     public Hash() {
         super();
     }
 
     /**
-     * IllegalArgumentException if data is not 32 bytes (null is ok).
+     * <p>IllegalArgumentException if data is not 32 bytes (null is ok).
      * @param data the 32 bytes to copy into the hash, with null leaving the data unset
      * @throws IllegalArgumentException if data is not 32 bytes (null is ok)
      */
@@ -143,14 +143,14 @@ public class Hash extends SimpleDataStructure {
         setData(data);
     }
 
-    /** Hash length in bytes. */
+    /** <p>Hash length in bytes. */
     @Override
     public int length() {
         return HASH_LENGTH;
     }
 
     /**
-     * IllegalArgumentException if data is not 32 bytes (null is ok).
+     * <p>IllegalArgumentException if data is not 32 bytes (null is ok).
      * @throws IllegalArgumentException if data is not 32 bytes (null is ok)
      */
     @Override
@@ -163,7 +163,7 @@ public class Hash extends SimpleDataStructure {
         _cachedHashCode = super.hashCode();
     }
 
-    /** Reads the hash from an input stream. */
+    /** <p>Reads the hash from an input stream. */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
         super.readBytes(in);
@@ -175,7 +175,7 @@ public class Hash extends SimpleDataStructure {
     }
 
     /**
-     * A Hash is a hash, so just use the first 4 bytes for speed.
+     * <p>A Hash is a hash, so just use the first 4 bytes for speed.
      * Precomputed at data-assignment time, so this does not read the data.
      */
     @Override
@@ -183,7 +183,7 @@ public class Hash extends SimpleDataStructure {
         return _cachedHashCode;
     }
 
-    /** Returns the hash as a Base64 string. Cached after the first call. */
+    /** <p>Returns the hash as a Base64 string. Cached after the first call. */
     @Override
     public String toBase64() {
         if (_base64ed == null) {
@@ -193,7 +193,7 @@ public class Hash extends SimpleDataStructure {
     }
 
     /**
-     * The .b32.i2p form of the hash. Cached after the first call, like
+     * <p>The .b32.i2p form of the hash. Cached after the first call, like
      * {@link #toBase64()}, and dropped by setData() and readBytes().
      *
      * @return "{52 chars}.b32.i2p" or null if data not set.
@@ -210,7 +210,7 @@ public class Hash extends SimpleDataStructure {
     }
 
     /**
-     * The first six characters of the Base64 form, the house form for naming a
+     * <p>The first six characters of the Base64 form, the house form for naming a
      * router in a log line. Cached alongside {@link #toBase64()}, so a hot path
      * pays nothing after the first call, where
      * {@code toBase64().substring(0, 6)} allocates on every call.
@@ -230,7 +230,7 @@ public class Hash extends SimpleDataStructure {
     }
 
     /**
-     * The first eight characters of the Base32 form, the house form for naming
+     * <p>The first eight characters of the Base32 form, the house form for naming
      * a destination in a log line, and the prefix of its {@code .b32.i2p}
      * address. Cached like {@link #toBase32()}, so a hot path pays nothing
      * after the first call, where {@code toBase32().substring(0, 8)} allocates
@@ -252,7 +252,7 @@ public class Hash extends SimpleDataStructure {
     }
 
     /**
-     * Drop the shared cache of Hash instances, so cached instances become
+     * <p>Drop the shared cache of Hash instances, so cached instances become
      * eligible for collection. Hashes already handed to callers are unaffected,
      * and the byte arrays the cached instances held are not returned to the
      * byte cache.

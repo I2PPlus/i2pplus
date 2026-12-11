@@ -10,7 +10,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Job to flood nearby floodfill routers with our RI.
+ * <p>Job to flood nearby floodfill routers with our RI.
  * Speeds up integration of new ffs. Created for #1195.
  * Also called when opting out of ff to call off the hounds ASAP.
  * Currently floods FNDF.MAX_TO_FLOOD * 2 routers nearest to us.
@@ -18,16 +18,16 @@ import net.i2p.util.Log;
  * @since 0.9.21
  */
 class FloodfillRouterInfoFloodJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The store whose entry is flooded. */
+    /** <p>The store whose entry is flooded. */
     private final FloodfillNetworkDatabaseFacade _facade;
 
-    /** How many peers receive the flood, twice the floodfill count. */
+    /** <p>How many peers receive the flood, twice the floodfill count. */
     private static final int FLOOD_PEERS = 2 * FloodfillNetworkDatabaseFacade.MAX_TO_FLOOD;
 
     /**
-     * Stores the network database and the log the flood runs under.
+     * <p>Stores the network database and the log the flood runs under.
      *
      * @param context the router context whose clock, profile organizer and log manager this job uses
      * @param facade the network database whose local RouterInfo is to be flooded
@@ -39,7 +39,7 @@ class FloodfillRouterInfoFloodJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the fixed label "Distribute Local RouterInfo to Floodfills", used
      *         to identify this job in logs and job statistics
@@ -47,7 +47,7 @@ class FloodfillRouterInfoFloodJob extends JobImpl {
     public String getName() { return "Distribute Local RouterInfo to Floodfills"; }
 
     /**
-     * Flood the local RouterInfo out to the floodfill peers.
+     * <p>Flood the local RouterInfo out to the floodfill peers.
      */
     public void runJob() {
         FloodfillPeerSelector sel = (FloodfillPeerSelector)_facade.getPeerSelector();

@@ -7,72 +7,73 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * <p>
  * Collects and maintains statistical data for job execution performance. Tracks run counts, execution times, drop rates, and pending time metrics for job queue monitoring and optimization.
  * Public for router console only.
  * For use by the router only. Not to be used by applications or plugins.
  */
 public class JobStats {
-    /** The name of the job being tracked. */
+    /** <p>The name of the job being tracked. */
     private final String _job;
-    /** Runs of the job counted. */
+    /** <p>Runs of the job counted. */
     private final AtomicLong _numRuns = new AtomicLong();
-    /** Runs of the job dropped. */
+    /** <p>Runs of the job dropped. */
     private final AtomicLong _numDropped = new AtomicLong();
-    /** Total run time, in ms. */
+    /** <p>Total run time, in ms. */
     private final AtomicLong _totalTime = new AtomicLong();
-    /** Longest run so far, in ms. */
+    /** <p>Longest run so far, in ms. */
     private volatile long _maxTime;
-    /** Shortest run so far, in ms. */
+    /** <p>Shortest run so far, in ms. */
     private volatile long _minTime;
-    /** Total time spent pending, in ms. */
+    /** <p>Total time spent pending, in ms. */
     private final AtomicLong _totalPendingTime = new AtomicLong();
-    /** Longest pending time so far, in ms. */
+    /** <p>Longest pending time so far, in ms. */
     private volatile long _maxPendingTime;
-    /** Shortest pending time so far, in ms. */
+    /** <p>Shortest pending time so far, in ms. */
     private volatile long _minPendingTime;
-    /** When the job last ran. */
+    /** <p>When the job last ran. */
     private volatile long _lastRunTime;
 
-    /** Recent executions kept for a normal job. */
+    /** <p>Recent executions kept for a normal job. */
     private static final int DEFAULT_MAX_RECENT_ENTRIES = 500;
-    /** Recent executions kept for a high frequency job. */
+    /** <p>Recent executions kept for a high frequency job. */
     private static final int HIGH_FREQ_MAX_RECENT_ENTRIES = 5000;
-    /** Jobs whose recent window is enlarged. */
+    /** <p>Jobs whose recent window is enlarged. */
     private static final Set<String> HIGH_FREQ_JOBS = new HashSet<>(Arrays.asList(
         "NetDb Direct RouterInfo Lookup",
         "Direct Lookup Match",
         "Verify NetDb Lookup for Failing Peer"
     ));
-    /** Time window covered by the recent executions. */
+    /** <p>Time window covered by the recent executions. */
     private static final long RECENT_WINDOW_MS = 10 * 1000L;
 
-    /** True while recent executions are recorded. */
+    /** <p>True while recent executions are recorded. */
     private static volatile boolean recentTrackingEnabled;
-    /** When a viewer last requested the tracking. */
+    /** <p>When a viewer last requested the tracking. */
     private static volatile long lastTrackingEnableTime;
-    /** Time tracking stays on after the last viewer. */
+    /** <p>Time tracking stays on after the last viewer. */
     private static final long TRACKING_TIMEOUT_MS = 60 * 1000L;  // Keep tracking for 60s after last view
 
-    /** Recent executions this job keeps. */
+    /** <p>Recent executions this job keeps. */
     private final int _maxRecentEntries;
-    /** Ring holding the recent executions. */
+    /** <p>Ring holding the recent executions. */
     private final RecentExecution[] _recentExecutions;
-    /** Write index into the recent ring. */
+    /** <p>Write index into the recent ring. */
     private volatile int _recentIndex = 0;
-    /** Recent executions recorded so far. */
+    /** <p>Recent executions recorded so far. */
     private final AtomicInteger _recentCount = new AtomicInteger();
 
-    /** One recorded recent execution. */
+    /** <p>One recorded recent execution. */
     private static class RecentExecution {
-        /** When the execution ran. */
+        /** <p>When the execution ran. */
         final long timestamp;
-        /** Run time of the execution, in ms. */
+        /** <p>Run time of the execution, in ms. */
         final long runTime;
-        /** Pending time of the execution, in ms. */
+        /** <p>Pending time of the execution, in ms. */
         final long lag;
 
         /**
-         * Records one recent execution.
+         * <p>Records one recent execution.
          *
          * @param timestamp when the execution ran
          * @param runTime the run time, in ms
@@ -86,7 +87,7 @@ public class JobStats {
     }
 
     /**
-     * Enable recent execution tracking for a period of time.
+     * <p>Enable recent execution tracking for a period of time.
      * Call this when rendering the /jobs page.
      * Tracking will remain enabled for 60 seconds after last enable.
      */
@@ -96,7 +97,7 @@ public class JobStats {
     }
 
     /**
-     * Check if recent tracking should be active.
+     * <p>Check if recent tracking should be active.
      * Returns true if enabled and within timeout period.
      * @return whether recent tracking enabled
      */
@@ -111,14 +112,14 @@ public class JobStats {
     }
 
     /**
-     * Force disable recent tracking immediately.
+     * <p>Force disable recent tracking immediately.
      */
     public static void disableRecentTracking() {
         recentTrackingEnabled = false;
     }
 
     /**
-     * Create statistics tracker for a named job type.
+     * <p>Create statistics tracker for a named job type.
      *
      * @param name the job type being tracked; names in {@link #HIGH_FREQ_JOBS}
      *             get a larger recent-execution window
@@ -134,7 +135,7 @@ public class JobStats {
     }
 
     /**
-     * Record that a job of this type has executed.
+     * <p>Record that a job of this type has executed.
      *
      * @param runTime the time in milliseconds the job took to execute
      * @param lag the time in milliseconds the job spent waiting in the queue
@@ -161,7 +162,7 @@ public class JobStats {
         }
     }
     /**
-     * Time of the last run.
+     * <p>Time of the last run.
      *
      * @return the start time of the last run in milliseconds since the epoch,
      *         or 0 if the job has never run
@@ -169,12 +170,12 @@ public class JobStats {
     public long getLastRunTime() {return _lastRunTime;}
 
     /**
-     * Record that a job of this type was dropped due to overload.
+     * <p>Record that a job of this type was dropped due to overload.
      */
     public void jobDropped() {_numDropped.incrementAndGet();}
 
     /**
-     * Number of jobs that were dropped.
+     * <p>Number of jobs that were dropped.
      *
      * @return the count of dropped jobs
      * @since 0.9.19
@@ -182,49 +183,49 @@ public class JobStats {
     public long getDropped() {return _numDropped.get();}
 
     /**
-     * Name of this job type.
+     * <p>Name of this job type.
      *
      * @return the job name
      */
     public String getName() {return _job;}
 
     /**
-     * Maximum number of recent execution entries tracked.
+     * <p>Maximum number of recent execution entries tracked.
      *
      * @return the max recent entries limit
      */
     public int getMaxRecentEntries() {return _maxRecentEntries;}
 
     /**
-     * Total number of times this job type has run.
+     * <p>Total number of times this job type has run.
      *
      * @return the run count
      */
     public long getRuns() {return _numRuns.get();}
 
     /**
-     * Total execution time for all runs of this job type.
+     * <p>Total execution time for all runs of this job type.
      *
      * @return total time in milliseconds
      */
     public long getTotalTime() {return _totalTime.get();}
 
     /**
-     * Maximum execution time for a single run of this job type.
+     * <p>Maximum execution time for a single run of this job type.
      *
      * @return maximum time in milliseconds, or -1 if never run
      */
     public long getMaxTime() {return _maxTime;}
 
     /**
-     * Minimum execution time for a single run of this job type.
+     * <p>Minimum execution time for a single run of this job type.
      *
      * @return minimum time in milliseconds, or -1 if never run
      */
     public long getMinTime() {return _minTime;}
 
     /**
-     * Average execution time for this job type.
+     * <p>Average execution time for this job type.
      *
      * @return average time in milliseconds per run, or 0 if never run
      */
@@ -234,28 +235,28 @@ public class JobStats {
         else {return 0;}
     }
     /**
-     * Total pending/wait time for all runs of this job type.
+     * <p>Total pending/wait time for all runs of this job type.
      *
      * @return total pending time in milliseconds
      */
     public long getTotalPendingTime() {return _totalPendingTime.get();}
 
     /**
-     * Maximum pending/wait time for a single run of this job type.
+     * <p>Maximum pending/wait time for a single run of this job type.
      *
      * @return maximum pending time in milliseconds, or -1 if never run
      */
     public long getMaxPendingTime() {return _maxPendingTime;}
 
     /**
-     * Minimum pending/wait time for a single run of this job type.
+     * <p>Minimum pending/wait time for a single run of this job type.
      *
      * @return minimum pending time in milliseconds, or -1 if never run
      */
     public long getMinPendingTime() {return _minPendingTime;}
 
     /**
-     * Average pending/wait time for this job type.
+     * <p>Average pending/wait time for this job type.
      *
      * @return average pending time in milliseconds per run, or 0 if never run
      */
@@ -265,7 +266,7 @@ public class JobStats {
         else {return 0;}
     }
     /**
-     * Summarise the executions that fell inside the recent tracking window.
+     * <p>Summarise the executions that fell inside the recent tracking window.
      *
      * @return run counts and time totals restricted to the recent tracking
      *         window, with -1 for the maxima and minima if no run fell in it
@@ -307,26 +308,26 @@ public class JobStats {
     }
 
     /**
-     * Totals over the most recent runs of one job type.
+     * <p>Totals over the most recent runs of one job type.
      */
     public static class RecentStats {
-/** Number of runs. */
+/** <p>Number of runs. */
         public final long runs;
-/** Total time across all runs. */
+/** <p>Total time across all runs. */
         public final long totalTime;
-/** Maximum time of all runs. */
+/** <p>Maximum time of all runs. */
         public final long maxTime;
-/** Minimum time of all runs. */
+/** <p>Minimum time of all runs. */
         public final long minTime;
-/** Total pending time across all runs. */
+/** <p>Total pending time across all runs. */
         public final long totalPendingTime;
-/** Maximum pending time. */
+/** <p>Maximum pending time. */
         public final long maxPendingTime;
-/** Minimum pending time. */
+/** <p>Minimum pending time. */
         public final long minPendingTime;
 
         /**
-         * Recent stats.
+         * <p>Recent stats.
          *
          * @param runs the number of runs in the window
          * @param totalTime the summed run time across those runs, in milliseconds
@@ -347,7 +348,7 @@ public class JobStats {
             this.minPendingTime = minPendingTime;
         }
         /**
-         * Average the run times of the executions in this window.
+         * <p>Average the run times of the executions in this window.
          *
          * @return the mean run time in milliseconds, or 0 if no runs were counted
          */
@@ -355,7 +356,7 @@ public class JobStats {
             return runs > 0 ? totalTime / (double) runs : 0;
         }
         /**
-         * Average the queue wait times of the executions in this window.
+         * <p>Average the queue wait times of the executions in this window.
          *
          * @return the mean queue wait in milliseconds, or 0 if no runs were counted
          */

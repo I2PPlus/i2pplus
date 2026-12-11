@@ -7,7 +7,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Tests for the DHT peer-fetch budget: the start rate scaled from how many torrents
+ * <p>Tests for the DHT peer-fetch budget: the start rate scaled from how many torrents
  * actually want peers, the slots that hold that rate under Little's Law, the jittered
  * spacing that spreads the starts over the minute instead of letting a round of torrents
  * walk the DHT together, and the duration average that feeds the slots. All four are static
@@ -18,13 +18,13 @@ import org.junit.Test;
 public class DHTFetchBudgetTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one; the
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one; the
      * decisions under test are static and carry no state.
      */
     public DHTFetchBudgetTest() {}
 
     /**
-     * The rate follows the demand and stops at the ceiling: two torrents do not get forty
+     * <p>The rate follows the demand and stops at the ceiling: two torrents do not get forty
      * slots a minute, and two thousand do not get four.
      */
     @Test
@@ -39,7 +39,7 @@ public class DHTFetchBudgetTest {
     }
 
     /**
-     * A DHT that is still bootstrapping is served by one walk at a time: more walks over the
+     * <p>A DHT that is still bootstrapping is served by one walk at a time: more walks over the
      * same handful of nodes find nothing new and only spend network-database lookups.
      */
     @Test
@@ -51,7 +51,7 @@ public class DHTFetchBudgetTest {
     }
 
     /**
-     * The slots are the start rate times how long a fetch takes - Little's Law. A healthy DHT
+     * <p>The slots are the start rate times how long a fetch takes - Little's Law. A healthy DHT
      * answers a get_peers round in seconds, so a few slots hold the whole rate; a deaf one
      * takes minutes, and then the slots, not the rate, bound the load on the router.
      */
@@ -71,7 +71,7 @@ public class DHTFetchBudgetTest {
     }
 
     /**
-     * The ceiling has to hold the full start rate for a fetch that finishes inside a minute,
+     * <p>The ceiling has to hold the full start rate for a fetch that finishes inside a minute,
      * or the rate is unreachable however many torrents want peers.
      */
     @Test
@@ -92,7 +92,7 @@ public class DHTFetchBudgetTest {
     }
 
     /**
-     * Starts are spaced by the minute divided by the rate, jittered by up to half again either
+     * <p>Starts are spaced by the minute divided by the rate, jittered by up to half again either
      * way, so 2000 torrents do not line up on one second and the floodfills their walks reach
      * see a trickle rather than a burst.
      */
@@ -114,7 +114,7 @@ public class DHTFetchBudgetTest {
     }
 
     /**
-     * The jitter actually spreads the starts: 40 of them at the 40-a-minute rate must not
+     * <p>The jitter actually spreads the starts: 40 of them at the 40-a-minute rate must not
      * land in one clump, or the floodfills see the burst the jitter exists to avoid.
      */
     @Test
@@ -135,7 +135,7 @@ public class DHTFetchBudgetTest {
     }
 
     /**
-     * The duration average seeds itself with the first sample and then moves a quarter of the
+     * <p>The duration average seeds itself with the first sample and then moves a quarter of the
      * way to each one, so the slots follow the DHT's current health within a few rounds rather
      * than remembering one bad hour for the life of the router.
      */

@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Tests Certificate creation and serialization.
+ * <p>Tests Certificate creation and serialization.
  *
  */
 public class CertificateTest extends StructureTest {

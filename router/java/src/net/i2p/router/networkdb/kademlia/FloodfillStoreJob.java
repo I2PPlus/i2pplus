@@ -17,26 +17,26 @@ import net.i2p.router.Job;
 import net.i2p.router.RouterContext;
 
 /**
- * This class extends StoreJob to fire off a FloodfillVerifyStoreJob after a successful store.
+ * <p>This class extends StoreJob to fire off a FloodfillVerifyStoreJob after a successful store.
  * <p>
  * Stores through this class always request a reply.
  */
 class FloodfillStoreJob extends StoreJob {
-    /** Property turning on the check that a stored router info is valid. */
+    /** <p>Property turning on the check that a stored router info is valid. */
     private static final String PROP_RI_VERIFY = "router.verifyRouterInfoStore";
-    /** How long after startup the router info check is skipped - 90 minutes. */
+    /** <p>How long after startup the router info check is skipped - 90 minutes. */
     private static final long RI_VERIFY_STARTUP_TIME = 90 * 60 * 1000L;
 
-    /** Length of Base32 key prefix for logging. */
+    /** <p>Length of Base32 key prefix for logging. */
     private static final int LOG_KEY_B32_LENGTH = 8;
-    /** Length of Base64 key prefix for logging. */
+    /** <p>Length of Base64 key prefix for logging. */
     private static final int LOG_KEY_B64_LENGTH = 6;
 
-    /** The store the entry is saved to. */
+    /** <p>The store the entry is saved to. */
     private final FloodfillNetworkDatabaseFacade _facade;
 
     /**
-     * Create a new FloodfillStoreJob to send data to floodfills.
+     * <p>Create a new FloodfillStoreJob to send data to floodfills.
      *
      * @param context the router context supplying the job queue and database
      * @param facade the floodfill facade this job stores through
@@ -52,7 +52,7 @@ class FloodfillStoreJob extends StoreJob {
     }
 
     /**
-     * Create a new FloodfillStoreJob to send data to floodfills.
+     * <p>Create a new FloodfillStoreJob to send data to floodfills.
      *
      * @param context the router context supplying the job queue and database
      * @param facade the floodfill facade this job stores through
@@ -128,7 +128,7 @@ class FloodfillStoreJob extends StoreJob {
     }
 
     /**
-     * Check if verify should be skipped due to existing verify or shutdown.
+     * <p>Check if verify should be skipped due to existing verify or shutdown.
      *
      * @param key the key being stored, checked for an in-progress verify
      * @param keyB64 the key in Base64, used only in the log messages
@@ -151,7 +151,7 @@ class FloodfillStoreJob extends StoreJob {
     }
 
     /**
-     * The published timestamp from the data.
+     * <p>The published timestamp from the data.
      *
      * @param data the entry stored, a LeaseSet2 or a dated entry
      * @return the published timestamp
@@ -162,7 +162,7 @@ class FloodfillStoreJob extends StoreJob {
     }
 
     /**
-     * The client hash from the data, or the key if not available.
+     * <p>The client hash from the data, or the key if not available.
      *
      * @param data the entry stored, an encrypted LS2 carries the client's
      *             destination

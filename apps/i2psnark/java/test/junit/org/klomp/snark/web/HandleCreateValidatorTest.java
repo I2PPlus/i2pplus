@@ -18,7 +18,7 @@ import javax.servlet.ServletResponse;
 import javax.servlet.http.Cookie;
 
 /**
- * Tests for I2PSnarkServlet handleCreate pure helpers:
+ * <p>Tests for I2PSnarkServlet handleCreate pure helpers:
  * {@link I2PSnarkServlet#parseAnnounceParams},
  * {@link I2PSnarkServlet#buildAnnounceList},
  * {@link I2PSnarkServlet#parseCreateFilters}.

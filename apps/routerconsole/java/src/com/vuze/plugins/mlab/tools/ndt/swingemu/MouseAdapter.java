@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.event.MouseAdapter for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.event.MouseAdapter for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a mouse event adapter
  * to allow the NDT tool to run in headless environments. The adapter provides
@@ -24,7 +24,7 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
  */
 public class MouseAdapter {
 /**
- * Create an adapter with no listeners attached.
+ * <p>Create an adapter with no listeners attached.
  */
     public MouseAdapter() {}
 

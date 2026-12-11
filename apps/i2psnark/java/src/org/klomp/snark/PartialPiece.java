@@ -15,6 +15,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureFile;
 
 /**
+ * <p>
  * Represents a piece of a torrent being downloaded, storing partial data either on the heap or in a
  * temporary file if the piece is large.
  *
@@ -36,29 +37,29 @@ import net.i2p.util.SecureFile;
  */
 class PartialPiece implements Comparable<PartialPiece> {
 
-    /** The piece being filled in. */
+    /** <p>The piece being filled in. */
     private final Piece piece;
-    /** In-memory storage if the piece is small. */
+    /** <p>In-memory storage if the piece is small. */
     private final byte[] bs; // in-memory storage if piece is small
-    /** Length of the piece in bytes. */
+    /** <p>Length of the piece in bytes. */
     private final int pclen; // piece length in bytes
-    /** Directory for the temp file of a large piece. */
+    /** <p>Directory for the temp file of a large piece. */
     private final File tempDir;
-    /** BEP 47: to recognize padding-only chunks and skip requesting them; may be null. */
+    /** <p>BEP 47: to recognize padding-only chunks and skip requesting them; may be null. */
     private final MetaInfo _meta;
-    /** BEP 47: per-piece padding sub-block mask, lazily computed; null until first use. */
+    /** <p>BEP 47: per-piece padding sub-block mask, lazily computed; null until first use. */
     private volatile BitField _paddingMask;
 
-    /** The temp file holding the piece data. */
+    /** <p>The temp file holding the piece data. */
     private File tempfile;
-    /** File the piece data is written through. */
+    /** <p>File the piece data is written through. */
     private RandomAccessFile raf;
 
-    /** Which chunks have arrived so far. */
+    /** <p>Which chunks have arrived so far. */
     private final BitField bitfield;
 
     /**
-     * Which chunks some peer has asked for and has not delivered yet. Kept alongside
+     * <p>Which chunks some peer has asked for and has not delivered yet. Kept alongside
      * bitfield so a second peer working on the same piece is handed a different run of
      * sub-blocks than the first is already pulling. Cleared when the bytes arrive, and
      * when a request is dropped without being satisfied.
@@ -66,17 +67,17 @@ class PartialPiece implements Comparable<PartialPiece> {
     private final BitField _requested;
 
     /**
-     * True while this piece is registered as being downloaded, which makes it shared:
+     * <p>True while this piece is registered as being downloaded, which makes it shared:
      * the peers pulling blocks of it hold non-owning references and cannot free it.
      * Only the coordinator, which owns the registration, frees a shared piece.
      */
     private volatile boolean _shared;
 
-    /** Offset of the next expected chunk start, in bytes from the piece start. */
+    /** <p>Offset of the next expected chunk start, in bytes from the piece start. */
     private int off;
 
     /**
-     * BEP 47: sub-block granularity for requests that straddle padding files. A request is a run
+     * <p>BEP 47: sub-block granularity for requests that straddle padding files. A request is a run
      * of consecutive real sub-blocks capped at PARTSIZE, so at most SUB_PARTSIZE bytes of padding
      * are ever requested per boundary. A power of two, so it is the same class of block size as
      * the short tail block every client accepts.
@@ -97,18 +98,18 @@ class PartialPiece implements Comparable<PartialPiece> {
      */
     static final int SUB_PARTSIZE = PeerState.PARTSIZE / 4;
 
-    /** Largest piece kept in memory by default. */
+    /** <p>Largest piece kept in memory by default. */
     private static final int MAX_IN_MEM = 1024 * 1024;
 
     /**
-     * The log for this class, held once because the class logs from static
+     * <p>The log for this class, held once because the class logs from static
      * methods with no instance to carry one.
      */
     private static final Log _log =
             I2PAppContext.getGlobalContext().logManager().getLog(PartialPiece.class);
 
     /**
-     * Threshold below which pieces are kept in memory rather than a
+     * <p>Threshold below which pieces are kept in memory rather than a
      * temp file. Reduced when a piece allocation runs the process out of memory, so the
      * pieces after it go to disk instead of failing the same way; see the constructor.
      * <p>
@@ -119,7 +120,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     private static volatile int maxInMem = MAX_IN_MEM;
 
     /**
-     * Halve the in-memory ceiling after an allocation of this size failed,
+     * <p>Halve the in-memory ceiling after an allocation of this size failed,
      * stopping at one partial-piece buffer so pieces still go to a temp file
      * rather than to a zero-length array.
      * <p>
@@ -140,7 +141,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * A PartialPiece for the given piece with the specified length. If piece length exceeds
+     * <p>A PartialPiece for the given piece with the specified length. If piece length exceeds
      * threshold or memory is constrained, stores on disk.
      *
      * @param piece The Piece identifier object
@@ -152,7 +153,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * A PartialPiece for the given piece with the specified length. If piece length exceeds
+     * <p>A PartialPiece for the given piece with the specified length. If piece length exceeds
      * threshold or memory is constrained, stores on disk.
      *
      * @param piece The Piece identifier object
@@ -193,7 +194,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Creates the temporary file and opens a RandomAccessFile. Synchronized for safe concurrent
+     * <p>Creates the temporary file and opens a RandomAccessFile. Synchronized for safe concurrent
      * use.
      *
      * @throws IOException if file creation or opening fails
@@ -209,6 +210,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
+     * <p>
      * Creates a Request object for the next missing chunk in this piece. Returns null if the entire
      * piece is complete. Chunks lying entirely within BEP 47 padding files are marked as received
      * (their data is all zeros) and never requested.
@@ -221,7 +223,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Creates a Request object for the next missing chunk at or after the given offset,
+     * <p>Creates a Request object for the next missing chunk at or after the given offset,
      * skipping the chunks another peer has already been asked for, and marks the chunks it
      * hands out as requested so no second peer is given the same bytes. Chunks lying
      * entirely within BEP 47 padding files are marked as received (their data is all zeros)
@@ -239,7 +241,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * As {@link #getRequest(int)}, but merging the run of sub-blocks up to a caller-given cap
+     * <p>As {@link #getRequest(int)}, but merging the run of sub-blocks up to a caller-given cap
      * instead of the configured chunk size, so a peer that supports the BEP 6 large-block
      * allowance can be asked for more than one chunk at a time.
      *
@@ -280,7 +282,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Stops claiming the chunks of the given range, so they can be requested again by
+     * <p>Stops claiming the chunks of the given range, so they can be requested again by
      * this or another peer. Called when a request is dropped without being satisfied:
      * cancelled, or left behind by a peer that went away.
      *
@@ -297,7 +299,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Stops claiming every chunk of this piece, used when the piece changes hands and the
+     * <p>Stops claiming every chunk of this piece, used when the piece changes hands and the
      * new holder starts its scan from the beginning.
      *
      * @since 0.9.72+
@@ -309,7 +311,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * True if no peer holds a claim on any chunk of this piece, that is, every chunk
+     * <p>True if no peer holds a claim on any chunk of this piece, that is, every chunk
      * still missing is unclaimed and can be fetched by whoever asks.
      *
      * @return true if nothing is outstanding
@@ -326,7 +328,7 @@ class PartialPiece implements Comparable<PartialPiece> {
 
 
     /**
-     * Marks a sub-block as received without any data, for BEP 47 padding-only sub-blocks whose
+     * <p>Marks a sub-block as received without any data, for BEP 47 padding-only sub-blocks whose
      * bytes are all zeros. The in-memory buffer stays zero-filled, so the piece hashes correctly
      * once the remaining sub-blocks arrive. Does not advance the sequential offset; the caller's
      * scan does that.
@@ -343,7 +345,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * True if the sub-block lies entirely within BEP 47 padding files. The padding layout of a
+     * <p>True if the sub-block lies entirely within BEP 47 padding files. The padding layout of a
      * piece never changes, so the sub-block mask is computed once on first use.
      *
      * @param subBlock zero-based sub-block index
@@ -373,7 +375,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Returns the piece number.
+     * <p>Returns the piece number.
      *
      * @return piece number identifier
      */
@@ -382,7 +384,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Returns the length of the piece in bytes.
+     * <p>Returns the length of the piece in bytes.
      *
      * @return the piece length; the last piece of a torrent may be shorter
      * @since 0.9.1
@@ -392,7 +394,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Checks if the entire piece has been downloaded.
+     * <p>Checks if the entire piece has been downloaded.
      *
      * @return true if complete, else false
      * @since 0.9.62
@@ -402,7 +404,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Checks if any chunks of this piece have been downloaded.
+     * <p>Checks if any chunks of this piece have been downloaded.
      *
      * @return true if any data present, false if none
      * @since 0.9.63
@@ -412,7 +414,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Checks if the given sub-block index has been downloaded.
+     * <p>Checks if the given sub-block index has been downloaded.
      *
      * @param subBlock zero-based sub-block index
      * @return true if sub-block downloaded, false otherwise
@@ -423,6 +425,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
+     * <p>
      * Returns the total number of bytes downloaded in this piece, accurately accounting for holes.
      *
      * @return number of bytes downloaded
@@ -445,7 +448,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Computes and returns the SHA1 hash of the complete piece data. Caller must ensure piece
+     * <p>Computes and returns the SHA1 hash of the complete piece data. Caller must ensure piece
      * completeness and synchronize before calling.
      *
      * @return the 20 byte SHA1 of the piece data
@@ -483,7 +486,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Reads data from the input stream into this piece starting at offset. Marks chunks as
+     * <p>Reads data from the input stream into this piece starting at offset. Marks chunks as
      * downloaded in the bitfield. Handles out-of-order chunks by logging warnings.
      *
      * @param din input stream to read from
@@ -547,7 +550,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Handles updating the bitfield and offset when a chunk is received. Logs warnings if
+     * <p>Handles updating the bitfield and offset when a chunk is received. Logs warnings if
      * out-of-order chunks or holes are detected. Caller must synchronize before calling.
      *
      * @param subBlock first sub-block index received (may span several)
@@ -588,6 +591,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
+     * <p>
      * Writes piece data from the given offset and length to the output. Caller must synchronize on
      * the output stream and piece for thread safety.
      *
@@ -625,7 +629,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Releases temporary file and resources associated with this piece. Safe to call multiple
+     * <p>Releases temporary file and resources associated with this piece. Safe to call multiple
      * times. Does nothing while the piece is shared, see {@link #setShared(boolean)}.
      *
      * @since 0.9.1
@@ -648,7 +652,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Marks this piece as registered in {@link PeerCoordinator} as being downloaded, which
+     * <p>Marks this piece as registered in {@link PeerCoordinator} as being downloaded, which
      * makes it shared: the peers pulling its blocks hold non-owning references to it and
      * their {@link #release()} is a no-op. Set before the piece is handed to a second peer
      * and cleared by the coordinator just before it frees the piece or hands sole ownership
@@ -663,7 +667,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * True while the coordinator owns this piece and release() is a no-op.
+     * <p>True while the coordinator owns this piece and release() is a no-op.
      *
      * @return true if shared
      * @since 0.9.72+
@@ -673,7 +677,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Compares this piece with another by piece number, highest priority first, then by highest
+     * <p>Compares this piece with another by piece number, highest priority first, then by highest
      * downloaded first.
      *
      * @param other the other PartialPiece to compare to
@@ -693,7 +697,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Equality based on piece ID only.
+     * <p>Equality based on piece ID only.
      *
      * @param o Object to compare
      * @return true if representing the same piece ID, else false
@@ -712,7 +716,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Logs a warning message for this class.
+     * <p>Logs a warning message for this class.
      *
      * @param s warning message string
      * @since 0.9.62
@@ -722,7 +726,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Logs a debug message for this class.
+     * <p>Logs a debug message for this class.
      *
      * @param s debug message string
      * @since 0.9.71+
@@ -732,7 +736,7 @@ class PartialPiece implements Comparable<PartialPiece> {
     }
 
     /**
-     * Logs an info message for this class.
+     * <p>Logs an info message for this class.
      *
      * @param s info message string
      * @since 0.9.68+

@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the clause the streaming ceiling logs when it moves.
+ * <p>Tests the clause the streaming ceiling logs when it moves.
  *
  * <p>The ceiling's direction is decided by three gated signals, and there was a live
  * case where it stepped down for three quarters of a run while every one of the three
@@ -24,10 +24,10 @@ public class TunerMaxWindowDecisionTest {
 
     private static final long CLEAN_MS = 1_000L;
     private static final double CLEAN_LOSS = 0.05;
-    /** The heap stat is a percentage, so a healthy box is about 9 percent. */
+    /** <p>The heap stat is a percentage, so a healthy box is about 9 percent. */
     private static final double CLEAN_HEAP = 9.0;
 
-    /** A clean path with heap headroom says so, and says climb. */
+    /** <p>A clean path with heap headroom says so, and says climb. */
     @Test
     public void cleanWithHeadroomReportsClimb() {
         String r = Tuner.maxWindowDecision(CLEAN_MS, CLEAN_LOSS, CLEAN_HEAP, 0, 0, Double.NaN, Double.NaN);
@@ -37,7 +37,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * Loss above the gate names loss and the shrink verdict.
+     * <p>Loss above the gate names loss and the shrink verdict.
      *
      * <p>Asserts on {@code contains}, not {@code startsWith}: the line leads with the
      * driver tag, so the loss figure is no longer first on it.
@@ -49,7 +49,7 @@ public class TunerMaxWindowDecisionTest {
         assertTrue("should say shrink: " + r, r.startsWith("Shrink"));
     }
 
-    /** Congestion names the duration in seconds, not raw milliseconds. */
+    /** <p>Congestion names the duration in seconds, not raw milliseconds. */
     @Test
     public void congestedNamesSeconds() {
         String r = Tuner.maxWindowDecision(12_500L, CLEAN_LOSS, CLEAN_HEAP, 0, 0, Double.NaN, Double.NaN);
@@ -58,7 +58,7 @@ public class TunerMaxWindowDecisionTest {
         assertTrue("should say shrink: " + r, r.startsWith("Shrink"));
     }
 
-    /** Memory above the gate names memory, expressed as a percent. */
+    /** <p>Memory above the gate names memory, expressed as a percent. */
     @Test
     public void memoryPressureNamesMemory() {
         String r = Tuner.maxWindowDecision(CLEAN_MS, CLEAN_LOSS, 71.0, 0, 0, Double.NaN, Double.NaN);
@@ -67,7 +67,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * More than one gate open is reported joined, and the verdict is still shrink.
+     * <p>More than one gate open is reported joined, and the verdict is still shrink.
      * This is the case a single-signal diagnostic would silently misreport.
      */
     @Test
@@ -81,7 +81,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * Tight heap with no gate open is a hold, not a climb. Reporting it as a climb
+     * <p>Tight heap with no gate open is a hold, not a climb. Reporting it as a climb
      * would send a reader looking for a gate that never opened.
      */
     @Test
@@ -91,7 +91,7 @@ public class TunerMaxWindowDecisionTest {
         assertTrue("should say tight, not clean: " + r, r.contains("Hold (tight 55% heap)"));
     }
 
-    /** Moderate heap is the two-step climb band. */
+    /** <p>Moderate heap is the two-step climb band. */
     @Test
     public void moderateHeapClimbs() {
         String r = Tuner.maxWindowDecision(CLEAN_MS, CLEAN_LOSS, 45.0, 0, 0, Double.NaN, Double.NaN);
@@ -100,7 +100,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * A NaN signal is "no signal", not a zero. Reading a NaN heap as 0% would climb on
+     * <p>A NaN signal is "no signal", not a zero. Reading a NaN heap as 0% would climb on
      * maximum headroom that was never measured, which is how a missing reading gets
      * treated as an abundant one.
      */
@@ -112,7 +112,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * A NaN driver is neither lossy nor a reason to climb. It holds — the contract
+     * <p>A NaN driver is neither lossy nor a reason to climb. It holds — the contract
      * {@code computeTarget} documents for an unread signal, and the reason this test
      * used to expect {@code climb} is that the driver slot was then holding the
      * observation instead.
@@ -124,7 +124,7 @@ public class TunerMaxWindowDecisionTest {
         assertTrue("a missing driver must not climb: " + r, r.startsWith("Hold"));
     }
 
-    /** The threshold is inclusive, matching isStreamLossy's &gt;= comparison. */
+    /** <p>The threshold is inclusive, matching isStreamLossy's &gt;= comparison. */
     @Test
     public void lossThresholdIsInclusive() {
         assertTrue("exactly at the gate is lossy",
@@ -133,7 +133,7 @@ public class TunerMaxWindowDecisionTest {
                    Tuner.maxWindowDecision(CLEAN_MS, 0.1999, CLEAN_HEAP, 0, 0, Double.NaN, Double.NaN).startsWith("Climb"));
     }
 
-    /** The congestion gate is strictly greater-than, in milliseconds. */
+    /** <p>The congestion gate is strictly greater-than, in milliseconds. */
     @Test
     public void congestionGateIsStrictlyAbove() {
         assertTrue("at the gate is not congested",
@@ -142,7 +142,7 @@ public class TunerMaxWindowDecisionTest {
                    Tuner.maxWindowDecision(8_001L, CLEAN_LOSS, CLEAN_HEAP, 0, 0, Double.NaN, Double.NaN).contains("Congestion"));
     }
 
-    /** The memory gate is strictly greater-than, at 60 percent. */
+    /** <p>The memory gate is strictly greater-than, at 60 percent. */
     @Test
     public void memoryGateIsStrictlyAbove() {
         assertTrue("at 60 is not pressure",
@@ -152,7 +152,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * The reason carries BOTH signals, always, whichever gate fired. The two use
+     * <p>The reason carries BOTH signals, always, whichever gate fired. The two use
      * different denominators - the event-count ratio weighs a control packet the
      * same as a data one, the true byte-weighted ratio weighs by bytes - so a
      * divergence between them is the evidence that decides which should drive the
@@ -197,7 +197,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * Both signals go out on the climb path too, not only on a lossy one. A quiet
+     * <p>Both signals go out on the climb path too, not only on a lossy one. A quiet
      * period is where a divergence would first become visible.
      */
     @Test
@@ -218,7 +218,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * A missing driver reads as "no signal" rather than 0%. Rendering it as zero
+     * <p>A missing driver reads as "no signal" rather than 0%. Rendering it as zero
      * would read as a clean path, which is the failure mode of a missing number
      * disguised as a good one — and the ceiling would climb on it.
      */
@@ -242,7 +242,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * The swap's core guarantee: the true byte-weighted rate drives the decision,
+     * <p>The swap's core guarantee: the true byte-weighted rate drives the decision,
      * not the event-count ratio. A high event ratio with a low byte ratio must
      * HOLD or CLIMB, never SHRINK. This is the regression test for the ceiling
      * collapsing to 512 on the saturated event signal.
@@ -275,7 +275,7 @@ public class TunerMaxWindowDecisionTest {
     }
 
     /**
-     * The named seam puts each rate in its own slot, and the verdict follows the
+     * <p>The named seam puts each rate in its own slot, and the verdict follows the
      * driver rather than the label.
      *
      * <p>Every other test in this class calls {@link Tuner#maxWindowDecision} with the

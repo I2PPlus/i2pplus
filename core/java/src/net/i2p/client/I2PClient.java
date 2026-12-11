@@ -19,39 +19,39 @@ import java.io.OutputStream;
 import java.util.Properties;
 
 /**
- * Define the standard means of interacting with the I2P system
+ * <p>Define the standard means of interacting with the I2P system
  * <p>
  * An I2PClient contains no state, it is just a facility for creating private key files
  * and generating sessions from existing private key files.
  *
  */
 public interface I2PClient {
-    /** Standard host property, defaulting to localhost if not specified. */
+    /** <p>Standard host property, defaulting to localhost if not specified. */
     public static final String PROP_TCP_HOST = "i2cp.tcp.host";
 
-    /** Standard port number property. */
+    /** <p>Standard port number property. */
     public static final String PROP_TCP_PORT = "i2cp.tcp.port";
 
-    /** Reliability property. */
+    /** <p>Reliability property. */
     public static final String PROP_RELIABILITY = "i2cp.messageReliability";
 
-    /** Reliability value: best effort. */
+    /** <p>Reliability value: best effort. */
     public static final String PROP_RELIABILITY_BEST_EFFORT = "BestEffort";
 
-    /** Reliability value: guaranteed. */
+    /** <p>Reliability value: guaranteed. */
     public static final String PROP_RELIABILITY_GUARANTEED = "Guaranteed";
 
-    /** Reliability value: none. @since 0.8.1. */
+    /** <p>Reliability value: none. @since 0.8.1. */
     public static final String PROP_RELIABILITY_NONE = "none";
 
-    /** Destination signature type property. @since 0.9.12. */
+    /** <p>Destination signature type property. @since 0.9.12. */
     public static final String PROP_SIGTYPE = "i2cp.destination.sigType";
 
-    /** Default signature type. @since 0.9.12. */
+    /** <p>Default signature type. @since 0.9.12. */
     public static final SigType DEFAULT_SIGTYPE = SigType.EdDSA_SHA512_Ed25519;
 
     /**
-     * For router-&gt;client payloads.
+     * <p>For router-&gt;client payloads.
      * <p>
      * If false, the router will send the MessageStatus,
      * the client must respond with a ReceiveMessageBegin,
@@ -68,37 +68,37 @@ public interface I2PClient {
      */
     public static final String PROP_FAST_RECEIVE = "i2cp.fastReceive";
 
-    /** Enable SSL for I2CP connection. @since 0.9.44, was protected in I2PSessionImpl. */
+    /** <p>Enable SSL for I2CP connection. @since 0.9.44, was protected in I2PSessionImpl. */
     public static final String PROP_ENABLE_SSL = "i2cp.SSL";
 
-    /** Username for I2CP authentication. @since 0.9.44, was protected in I2PSessionImpl. */
+    /** <p>Username for I2CP authentication. @since 0.9.44, was protected in I2PSessionImpl. */
     public static final String PROP_USER = "i2cp.username";
 
-    /** Password for I2CP authentication. @since 0.9.44, was protected in I2PSessionImpl. */
+    /** <p>Password for I2CP authentication. @since 0.9.44, was protected in I2PSessionImpl. */
     public static final String PROP_PW = "i2cp.password";
 
-    /** Enable gzip compression for I2CP messages. @since 0.9.46. */
+    /** <p>Enable gzip compression for I2CP messages. @since 0.9.46. */
     public static final String PROP_GZIP = "i2cp.gzip";
 
     /**
-     * How many minutes to wait for the first lease set (tunnels) during session
+     * <p>How many minutes to wait for the first lease set (tunnels) during session
      * connect before failing. Integer; 0 or unparsable values fall back to the
      * default of 60. @since 0.9.71+.
      */
     public static final String PROP_TUNNEL_BUILD_TIMEOUT = "i2cp.tunnelBuildTimeoutMinutes";
 
     /**
-     * 7654.
+     * <p>7654.
      *
      * @since 0.9.38
      */
     public static final int DEFAULT_LISTEN_PORT = 7654;
 
-    /** Protocol flag that must be sent when opening the i2cp connection to the router. */
+    /** <p>Protocol flag that must be sent when opening the i2cp connection to the router. */
     public static final int PROTOCOL_BYTE = 0x2A;
 
     /**
-     * Create a new client session for the Destination stored at the destKeyStream
+     * <p>Create a new client session for the Destination stored at the destKeyStream
      * using the specified options to both connect to the router, to instruct
      * the router how to handle the new session, and to configure the end to end
      * encryption.
@@ -115,7 +115,7 @@ public interface I2PClient {
     public I2PSession createSession(InputStream destKeyStream, Properties options) throws I2PSessionException;
 
     /**
-     * Create a new destination with the default certificate creation properties and store
+     * <p>Create a new destination with the default certificate creation properties and store
      * it, along with the private encryption and signing keys at the specified location.
      * <p>
      * Caller must close stream.
@@ -128,7 +128,7 @@ public interface I2PClient {
     public Destination createDestination(OutputStream destKeyStream) throws I2PException, IOException;
 
     /**
-     * Create a destination with the given signature type.
+     * <p>Create a destination with the given signature type.
      * It will have a null certificate for DSA 1024/160 and KeyCertificate otherwise.
      * This is not bound to the I2PClient, you must supply the data back again
      * in {@link #createSession}.
@@ -146,7 +146,7 @@ public interface I2PClient {
     public Destination createDestination(OutputStream destKeyStream, SigType type) throws I2PException, IOException;
 
     /**
-     * Create a new destination with the given certificate and store it, along with the private
+     * <p>Create a new destination with the given certificate and store it, along with the private
      * encryption and signing keys at the specified location.
      * <p>
      * Caller must close stream.

@@ -7,7 +7,7 @@ import net.i2p.i2ptunnel.TunnelControllerGroup;
 import org.junit.Test;
 
 /**
- * Tests per-server handler-pool sizing from each pool's own demand.
+ * <p>Tests per-server handler-pool sizing from each pool's own demand.
  *
  * <p>The defect: handler threads came out of one global budget that was
  * divided across every open server tunnel, with a floor charged to each before

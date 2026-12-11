@@ -35,7 +35,7 @@ import jdk.javadoc.internal.doclets.toolkit.Messages;
 
 
 /**
- * Process and manage grouping of elements, as specified by "-group" option on
+ * <p>Process and manage grouping of elements, as specified by "-group" option on
  * the command line.
  * <p>
  * For example, if user has used -group option as
@@ -56,35 +56,35 @@ import jdk.javadoc.internal.doclets.toolkit.Messages;
 public class Group {
 
     /**
-     * Map of regular expressions with the corresponding group name.
+     * <p>Map of regular expressions with the corresponding group name.
      */
     private Map<String,String> regExpGroupMap = new HashMap<>();
 
     /**
-     * List of regular expressions sorted according to the length. Regular
+     * <p>List of regular expressions sorted according to the length. Regular
      * expression with longest length will be first in the sorted order.
      */
     private List<String> sortedRegExpList = new ArrayList<>();
 
     /**
-     * List of group names in the same order as given on the command line.
+     * <p>List of group names in the same order as given on the command line.
      */
     private List<String> groupList = new ArrayList<>();
 
     /**
-     * Map of non-regular expressions(possible package or module names) with the
+     * <p>Map of non-regular expressions(possible package or module names) with the
      * corresponding group name.
      */
     private Map<String,String> elementNameGroupMap = new HashMap<>();
 
     /**
-     * The global configuration information for this run.
+     * <p>The global configuration information for this run.
      */
     private final BaseConfiguration configuration;
     private Messages messages;
 
     /**
-     * Since we need to sort the keys in the reverse order(longest key first),
+     * <p>Since we need to sort the keys in the reverse order(longest key first),
      * the compare method in the implementing class is doing the reverse
      * comparison.
      */
@@ -101,7 +101,7 @@ public class Group {
     }
 
     /**
-     * Depending upon the format of the module name provided in the "-group"
+     * <p>Depending upon the format of the module name provided in the "-group"
      * option, generate two separate maps. There will be a map for mapping
      * regular expression(only meta character allowed is '*' and that is at the
      * end of the regular expression) on to the group name. And another map
@@ -147,7 +147,7 @@ public class Group {
     }
 
     /**
-     * Depending upon the format of the package name provided in the "-group"
+     * <p>Depending upon the format of the package name provided in the "-group"
      * option, generate two separate maps. There will be a map for mapping
      * regular expression(only meta character allowed is '*' and that is at the
      * end of the regular expression) on to the group name. And another map
@@ -201,7 +201,7 @@ public class Group {
     }
 
     /**
-     * Search if the given map has the given element format.
+     * <p>Search if the given map has the given element format.
      *
      * @param map Map to be searched.
      * @param elementFormat The format to search.
@@ -218,7 +218,7 @@ public class Group {
     }
 
     /**
-     * Group the modules according the grouping information provided on the
+     * <p>Group the modules according the grouping information provided on the
      * command line. Given a list of modules, search each module name in
      * regular expression map as well as module name map to get the
      * corresponding group name. Create another map with mapping of group name
@@ -260,7 +260,7 @@ public class Group {
     }
 
     /**
-     * Group the packages according the grouping information provided on the
+     * <p>Group the packages according the grouping information provided on the
      * command line. Given a list of packages, search each package name in
      * regular expression map as well as package name map to get the
      * corresponding group name. Create another map with mapping of group name
@@ -302,7 +302,7 @@ public class Group {
     }
 
     /**
-     * Search for element name in the sorted regular expression
+     * <p>Search for element name in the sorted regular expression
      * list, if found return the group name.  If not, return null.
      *
      * @param elementName Name of element to be found in the regular
@@ -318,7 +318,7 @@ public class Group {
     }
 
     /**
-     * For the given group name, return the package list, on which it is mapped.
+     * <p>For the given group name, return the package list, on which it is mapped.
      * Create a new list, if not found.
      *
      * @param map Map to be searched for group name.
@@ -330,7 +330,7 @@ public class Group {
     }
 
     /**
-     * For the given group name, return the module list, on which it is mapped.
+     * <p>For the given group name, return the module list, on which it is mapped.
      * Create a new list, if not found.
      *
      * @param map Map to be searched for group name.
@@ -342,7 +342,7 @@ public class Group {
     }
 
     /**
-     * Return the list of groups, in the same order as specified
+     * <p>Return the list of groups, in the same order as specified
      * on the command line.
      */
     public List<String> getGroupList() {

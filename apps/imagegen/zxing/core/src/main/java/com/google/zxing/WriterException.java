@@ -17,6 +17,7 @@
 package com.google.zxing;
 
 /**
+ * <p>
  * A base class which covers the range of exceptions which may occur when encoding a barcode using
  * the Writer framework.
  *
@@ -24,13 +25,13 @@ package com.google.zxing;
 public final class WriterException extends Exception {
 
   /**
-   * Creates an exception with neither a message nor a cause.
+   * <p>Creates an exception with neither a message nor a cause.
    */
   public WriterException() {
   }
 
   /**
-   * Creates an exception carrying the reason encoding failed.
+   * <p>Creates an exception carrying the reason encoding failed.
    *
    * @param message the reason encoding failed, carried as the exception detail message
    */
@@ -39,7 +40,7 @@ public final class WriterException extends Exception {
   }
 
   /**
-   * Creates an exception wrapping the error that stopped encoding.
+   * <p>Creates an exception wrapping the error that stopped encoding.
    *
    * @param cause the underlying error that stopped encoding
    */

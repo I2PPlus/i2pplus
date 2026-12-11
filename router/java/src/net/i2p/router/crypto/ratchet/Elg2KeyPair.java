@@ -5,17 +5,17 @@ import net.i2p.data.PrivateKey;
 import net.i2p.data.PublicKey;
 
 /**
- * X25519 key pair with pre-calculated Elligator2-encoded public key.
+ * <p>X25519 key pair with pre-calculated Elligator2-encoded public key.
  *
  * @since 0.9.44
  */
 public class Elg2KeyPair extends KeyPair {
 
-    /** The key in its encoded form. */
+    /** <p>The key in its encoded form. */
     private final byte[] encoded;
 
     /**
-     * Key pair from the given keys and the pre-encoded public key.
+     * <p>Key pair from the given keys and the pre-encoded public key.
      *
      * @param publicKey the public key
      * @param privateKey the private key
@@ -27,7 +27,7 @@ public class Elg2KeyPair extends KeyPair {
     }
 
     /**
-     * The pre-calculated Elligator2-encoded public key.
+     * <p>The pre-calculated Elligator2-encoded public key.
      *
      * @return the encoded Elligator2 public key
      */

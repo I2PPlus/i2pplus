@@ -10,39 +10,39 @@
  * limitations under the License. */
 package org.json.simple;
 
-/** Represents structural entities in JSON.
+/** <p>Represents structural entities in JSON.
  * @since 2.0.0 */
 class Yytoken {
-    /** Represents the different kinds of tokens. */
+    /** <p>Represents the different kinds of tokens. */
     enum Types {
-        /** Tokens of this type will always have a value of ":" */
+        /** <p>Tokens of this type will always have a value of ":" */
         COLON,
-        /** Tokens of this type will always have a value of "," */
+        /** <p>Tokens of this type will always have a value of "," */
         COMMA,
-        /** Tokens of this type will always have a value that is a boolean, null, number, or string. */
+        /** <p>Tokens of this type will always have a value that is a boolean, null, number, or string. */
         DATUM,
-        /** Tokens of this type will always have a value of "" */
+        /** <p>Tokens of this type will always have a value of "" */
         END,
-        /** Tokens of this type will always have a value of "{" */
+        /** <p>Tokens of this type will always have a value of "{" */
         LEFT_BRACE,
-        /** Tokens of this type will always have a value of "[" */
+        /** <p>Tokens of this type will always have a value of "[" */
         LEFT_SQUARE,
-        /** Tokens of this type will always have a value of "}" */
+        /** <p>Tokens of this type will always have a value of "}" */
         RIGHT_BRACE,
-        /** Tokens of this type will always have a value of "]" */
+        /** <p>Tokens of this type will always have a value of "]" */
         RIGHT_SQUARE;
     }
 
     /**
-     * Kind of token: an object or array delimiter, a separator,
+     * <p>Kind of token: an object or array delimiter, a separator,
      * or a value
      */
     private final Types type;
-    /** The value carried by a value token. */
+    /** <p>The value carried by a value token. */
     private final Object value;
 
         /**
-         * Types.DATUM.
+         * <p>Types.DATUM.
          * @see Types
          *
          * @param type represents the kind of token the instantiated token will be.
@@ -72,7 +72,7 @@ class Yytoken {
     }
 
     /**
-     * The kind of token this is, as parsed from the JSON stream.
+     * <p>The kind of token this is, as parsed from the JSON stream.
      *
      * @see Types
      *
@@ -83,7 +83,7 @@ class Yytoken {
     }
 
     /**
-     * The payload this token carries; only DATUM tokens have a meaningful value.
+     * <p>The payload this token carries; only DATUM tokens have a meaningful value.
      *
      * @see Types
      *

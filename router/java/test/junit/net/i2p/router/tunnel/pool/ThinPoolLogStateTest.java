@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for thin-pool warning repetition policy.
+ * <p>Tests for thin-pool warning repetition policy.
  *
  * <p>The bug these pin: the executor called into the thin-pool path several times a
  * second, and warning per call reprinted one unchanged healthy count hundreds of
@@ -17,14 +17,14 @@ import static org.junit.Assert.*;
 public class ThinPoolLogStateTest {
 
     /**
-     * Runs the cases. Each one calls the static policy directly, so the fixture
+     * <p>Runs the cases. Each one calls the static policy directly, so the fixture
      * itself holds nothing.
      */
     public ThinPoolLogStateTest() {
     }
 
     /**
-     * With nothing warned yet, the first observation of any count is reported.
+     * <p>With nothing warned yet, the first observation of any count is reported.
      */
     @Test
     public void firstObservationAlwaysLogs() {
@@ -32,7 +32,7 @@ public class ThinPoolLogStateTest {
     }
 
     /**
-     * An unchanged healthy count is not news, however often the pool is asked.
+     * <p>An unchanged healthy count is not news, however often the pool is asked.
      */
     @Test
     public void repeatedUnchangedCountIsSuppressed() {
@@ -42,7 +42,7 @@ public class ThinPoolLogStateTest {
     }
 
     /**
-     * Losing a tunnel and gaining one back are both changes, so both are reported.
+     * <p>Losing a tunnel and gaining one back are both changes, so both are reported.
      */
     @Test
     public void changeInEitherDirectionLogs() {
@@ -51,7 +51,7 @@ public class ThinPoolLogStateTest {
     }
 
     /**
-     * Returning to a count already reported earlier is still a change, and is
+     * <p>Returning to a count already reported earlier is still a change, and is
      * reported.
      */
     @Test
@@ -63,7 +63,7 @@ public class ThinPoolLogStateTest {
     }
 
     /**
-     * A pool with no healthy tunnels is reported once, then held quiet until the
+     * <p>A pool with no healthy tunnels is reported once, then held quiet until the
      * count moves.
      */
     @Test
@@ -74,7 +74,7 @@ public class ThinPoolLogStateTest {
     }
 
     /**
-     * A thousand ticks with the same healthy count emit one line between them.
+     * <p>A thousand ticks with the same healthy count emit one line between them.
      */
     @Test
     public void tickStormProducesExactlyOneLine() {
@@ -91,7 +91,7 @@ public class ThinPoolLogStateTest {
     }
 
     /**
-     * A sequence of changing counts emits one line per change and none for a
+     * <p>A sequence of changing counts emits one line per change and none for a
      * repeat.
      */
     @Test
@@ -112,7 +112,7 @@ public class ThinPoolLogStateTest {
     }
 
     /**
-     * The thin-pool line names the pool and carries both the healthy and the
+     * <p>The thin-pool line names the pool and carries both the healthy and the
      * target counts.
      */
     @Test

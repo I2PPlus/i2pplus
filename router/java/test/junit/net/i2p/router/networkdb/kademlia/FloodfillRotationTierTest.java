@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The floodfills a search rotated away from stay askable,
+ * <p>The floodfills a search rotated away from stay askable,
  * {@link FloodfillPeerSelector#rotatedFallback(Map, int)}.
  * <p>
  * Floodfill selection skips any peer this router queried in the last 60
@@ -38,7 +38,7 @@ import org.junit.Test;
 public class FloodfillRotationTierTest {
 
     /**
-     * Test case carrying the floodfill rotation-tier cases. Every case hands a
+     * <p>Test case carrying the floodfill rotation-tier cases. Every case hands a
      * map of cooldown deadlines to a static helper, so the instance holds no
      * state and needs no router.
      */
@@ -46,7 +46,7 @@ public class FloodfillRotationTierTest {
     }
 
     /**
-     * A floodfill hash distinguished only by its first byte, so a case can
+     * <p>A floodfill hash distinguished only by its first byte, so a case can
      * name the peers it ranks and assert on the order they come back in.
      *
      * @param id the first byte of the hash, used to tell the peers apart
@@ -60,7 +60,7 @@ public class FloodfillRotationTierTest {
     }
 
     /**
-     * The rotated peers a search with slots open would ask.
+     * <p>The rotated peers a search with slots open would ask.
      *
      * @param ends peer hash to cooldown end time in ms since the epoch
      * @param slots slots still open in the search's selection
@@ -71,7 +71,7 @@ public class FloodfillRotationTierTest {
     }
 
     /**
-     * Nothing rotated out means nothing to re-ask, and a search with no slots
+     * <p>Nothing rotated out means nothing to re-ask, and a search with no slots
      * open asks nobody even when peers were rotated.
      */
     @Test
@@ -84,7 +84,7 @@ public class FloodfillRotationTierTest {
     }
 
     /**
-     * The premise of the fix: peers this router asked a moment ago may be the
+     * <p>The premise of the fix: peers this router asked a moment ago may be the
      * only ones that can answer, so they have to come back rather than be
      * dropped. Before the tier existed every one of them was discarded and the
      * search asked random non-floodfill routers instead.
@@ -108,7 +108,7 @@ public class FloodfillRotationTierTest {
     }
 
     /**
-     * The peer asked longest ago goes first: its cooldown ends soonest, so it
+     * <p>The peer asked longest ago goes first: its cooldown ends soonest, so it
      * is the one this router has gone longest without bothering. Ordering the
      * other way would re-ask the peer queried a second ago before one queried
      * a minute ago, which is the hammering the rotation exists to prevent.
@@ -130,7 +130,7 @@ public class FloodfillRotationTierTest {
     }
 
     /**
-     * The cap is the search's open slots, and it is filled from the quietest
+     * <p>The cap is the search's open slots, and it is filled from the quietest
      * peers rather than an arbitrary subset - a search with two slots left
      * spends them on the two floodfills it has gone longest without asking.
      */

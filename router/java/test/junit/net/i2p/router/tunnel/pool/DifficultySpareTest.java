@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests for the difficulty-spare decision ({@link TunnelPool#computeDifficultySpare(int)}):
+ * <p>Tests for the difficulty-spare decision ({@link TunnelPool#computeDifficultySpare(int)}):
  * how many spare tunnels a pool holds above target while its builds are
  * silently timing out.  Config-free replacement for a static backupQuantity.
  *

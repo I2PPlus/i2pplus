@@ -8,7 +8,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Pins how many capacities count as strictly above the mean, the count that
+ * <p>Pins how many capacities count as strictly above the mean, the count that
  * decides whether the capacity threshold becomes the mean itself or a lower
  * order statistic.
  *
@@ -23,33 +23,33 @@ import org.junit.Test;
  */
 public class ProfileOrganizerCapacityThresholdCountTest {
 
-    /** A repeated mean: only the single entry above it counts. */
+    /** <p>A repeated mean: only the single entry above it counts. */
     @Test
     public void repeatedMeanCountsOnlyStrictlyGreater() {
         assertEquals(1, ProfileOrganizer.countExceedingMean(sorted(1, 2, 2, 2, 3), 2.0));
     }
 
-    /** Every capacity equal to the mean: nothing exceeds it. */
+    /** <p>Every capacity equal to the mean: nothing exceeds it. */
     @Test
     public void identicalCapacitiesCountNothing() {
         assertEquals(0, ProfileOrganizer.countExceedingMean(sorted(2, 2, 2, 2, 2), 2.0));
     }
 
-    /** A mean that occurs once is counted the same way either formulation. */
+    /** <p>A mean that occurs once is counted the same way either formulation. */
     @Test
     public void singleMeanIsCountedOnce() {
         assertEquals(1, ProfileOrganizer.countExceedingMean(sorted(1, 3, 5), 3.0));
         assertEquals(2, ProfileOrganizer.countExceedingMean(sorted(1, 3, 5, 9), 3.0));
     }
 
-    /** A mean between entries, absent from the array. */
+    /** <p>A mean between entries, absent from the array. */
     @Test
     public void absentMeanCountsEverythingAboveIt() {
         assertEquals(1, ProfileOrganizer.countExceedingMean(sorted(1, 2, 4), 7.0 / 3));
         assertEquals(0, ProfileOrganizer.countExceedingMean(sorted(1, 2, 4), 8.0));
     }
 
-    /** Duplicates below the mean must not be counted, whatever their position. */
+    /** <p>Duplicates below the mean must not be counted, whatever their position. */
     @Test
     public void duplicateRunsAroundTheMeanCountOnce() {
         assertEquals(1, ProfileOrganizer.countExceedingMean(sorted(1, 1, 1, 3), 1.5));
@@ -57,7 +57,7 @@ public class ProfileOrganizerCapacityThresholdCountTest {
         assertEquals(3, ProfileOrganizer.countExceedingMean(sorted(1, 2, 2, 4, 4, 5), 3.0));
     }
 
-    /** Degenerate inputs. */
+    /** <p>Degenerate inputs. */
     @Test
     public void emptyAndSingleCapacityInputs() {
         assertEquals(0, ProfileOrganizer.countExceedingMean(new double[0], 1.0));
@@ -66,7 +66,7 @@ public class ProfileOrganizerCapacityThresholdCountTest {
     }
 
     /**
-     * Sweep against the strict-greater count, over arrays drawn from a
+     * <p>Sweep against the strict-greater count, over arrays drawn from a
      * four-value alphabet so the mean repeats constantly and the comparison is
      * not quietly the trivial "no duplicates" case.
      */

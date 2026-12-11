@@ -20,7 +20,7 @@ import java.net.Socket;
 
 import java.nio.charset.StandardCharsets;
 /**
- * A simple SOCKS 4/4a client.
+ * <p>A simple SOCKS 4/4a client.
  * Note: Caller is advised to setSoTimeout on the socket. Not done here.
  *
  * @since 0.9.33 adapted from net.i2p.i2ptunnel.socks.SOCKS5Server
@@ -28,11 +28,11 @@ import java.nio.charset.StandardCharsets;
 @SuppressWarnings("PMD.CloseResource")
 public class SOCKS4Client {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private SOCKS4Client() {}
 
     /**
-     * Act as a SOCKS 4 client to connect to a proxy
+     * <p>Act as a SOCKS 4 client to connect to a proxy
      * <p>
      * Will throw and close sock on all errors.
      * Caller must close sock on success.
@@ -58,7 +58,7 @@ public class SOCKS4Client {
     }
 
     /**
-     * Act as a SOCKS 4 client to connect to a proxy
+     * <p>Act as a SOCKS 4 client to connect to a proxy
      * <p>
      * Will throw and close pin and pout on all errors.
      * Caller must close pin and pout on success.

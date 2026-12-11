@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Whether a scale-up did anything at all.
+ * <p>Whether a scale-up did anything at all.
  *
  * <p>The feedback check asks one question - did the queue get worse - and a
  * scale-up that left every number where it found it answers "no". That verdict
@@ -24,7 +24,7 @@ import org.junit.Test;
 public class JobQueueScalerEffectTest {
 
     /**
-     * A scale-up of 2 runners taken by a queue holding 20 ready jobs and 50ms of
+     * <p>A scale-up of 2 runners taken by a queue holding 20 ready jobs and 50ms of
      * worst lag, averaging 10ms of lag and 100ms of send wait, with the same
      * ready-job and worst-lag figures as its 1-minute averages.
      */
@@ -32,13 +32,13 @@ public class JobQueueScalerEffectTest {
         new JobQueueScaler.PreScaleSnapshot(10L, 2, 100L, 20, 50L, 20L, 50L, 0L);
 
     /**
-     * Runs the cases; it holds no state.
+     * <p>Runs the cases; it holds no state.
      */
     public JobQueueScalerEffectTest() {
     }
 
     /**
-     * Every number identical is the case that used to be invisible.
+     * <p>Every number identical is the case that used to be invisible.
      */
     @Test
     public void noChangeAtAllIsNoEffect() {
@@ -46,7 +46,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * Ordinary drift is still no effect. The degradation side tolerates a 1.5x
+     * <p>Ordinary drift is still no effect. The degradation side tolerates a 1.5x
      * rise before it acts, so the improvement side has to demand a margin of its
      * own or the same noise that hides a bad scale-up would invent a good one.
      */
@@ -56,7 +56,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * One metric moved past the margin and the scale-up has an effect, even if
+     * <p>One metric moved past the margin and the scale-up has an effect, even if
      * the others sit still.
      */
     @Test
@@ -65,7 +65,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * Any of the four waits can carry the effect, so the verdict cannot be
+     * <p>Any of the four waits can carry the effect, so the verdict cannot be
      * satisfied by a single lucky metric and cannot be denied by one stuck one.
      */
     @Test
@@ -77,7 +77,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * The margin is a quarter shorter, pinned at the boundary in both
+     * <p>The margin is a quarter shorter, pinned at the boundary in both
      * directions.
      */
     @Test
@@ -91,7 +91,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * A scale-up taken with nothing to shorten - a subsystem's lease floor on a
+     * <p>A scale-up taken with nothing to shorten - a subsystem's lease floor on a
      * queue already at zero lag - is not counted. "No effect" would say nothing
      * about it, and counting it would bury the cases the counter exists for.
      */
@@ -106,7 +106,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * The shape the live router actually produces: an empty ready queue, zero
+     * <p>The shape the live router actually produces: an empty ready queue, zero
      * lag, and a 1ms send wait, with the runners added because a subsystem asked
      * for them under lease. A millisecond of send wait is not a backlog, so this
      * scale-up had nothing to shorten and is not counted.
@@ -120,7 +120,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * Past the noise floor the send wait is a wait, and a scale-up that left it
+     * <p>Past the noise floor the send wait is a wait, and a scale-up that left it
      * where it found it is counted even with the queue itself empty.
      */
     @Test
@@ -133,7 +133,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * The shape the live router produced at 17:57:32: a lease-floor scale-up into
+     * <p>The shape the live router produced at 17:57:32: a lease-floor scale-up into
      * a queue that was empty at both ends of the event - ready jobs 0, worst lag
      * 0ms, send wait and average lag 1ms each - while the 1-minute averages still
      * read 4 ready jobs and 1ms of lag. The smoothed average lags a drained queue
@@ -154,7 +154,7 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
-     * The pure decision measures improvement, not harm: a scale-up that made one
+     * <p>The pure decision measures improvement, not harm: a scale-up that made one
      * wait worse answers the same way as one that changed nothing. The caller
      * tells them apart, reaching this verdict only when the degradation check
      * has already declined the scale-up, so duplicating the degradation

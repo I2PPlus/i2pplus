@@ -9,7 +9,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for socket-manager session failure reporting.
+ * <p>Tests for socket-manager session failure reporting.
  *
  * <p>Two defects: the catch logged at ERROR with the message only, so an orderly
  * self-interrupt looked identical to a real fault and the log could not say which
@@ -56,7 +56,7 @@ public class SocketManagerFactoryFailureTest {
 
     // ---- describeSessionFailure ----
 
-    /** The user's ask: name the thread, so the interrupted work is identifiable. */
+    /** <p>The user's ask: name the thread, so the interrupted work is identifiable. */
     @Test
     public void theThreadNameIsAlwaysIncluded() {
         String msg = I2PSocketManagerFactory.describeSessionFailure(
@@ -64,7 +64,7 @@ public class SocketManagerFactoryFailureTest {
         assertTrue(msg, msg.contains("[Torrent magnet 1c18a5]"));
     }
 
-    /** And name the stage, so we know what was interrupted. */
+    /** <p>And name the stage, so we know what was interrupted. */
     @Test
     public void theStageIsIncluded() {
         String msg = I2PSocketManagerFactory.describeSessionFailure(
@@ -94,7 +94,7 @@ public class SocketManagerFactoryFailureTest {
         assertTrue(msg, msg.contains("IOException"));
     }
 
-    /** The message-only version was what made the original log unreadable. */
+    /** <p>The message-only version was what made the original log unreadable. */
     @Test
     public void anInterruptOmitsTheRedundantCause() {
         String msg = I2PSocketManagerFactory.describeSessionFailure(interrupt("Interrupted"), "w-3");

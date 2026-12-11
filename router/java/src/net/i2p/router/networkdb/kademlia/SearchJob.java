@@ -31,7 +31,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Base class for iterative network database search operations.
+ * <p>Base class for iterative network database search operations.
  * <p>
  * Searches for a specific key by querying peers iteratively until either the value
  * is found or all available peers are exhausted. Manages search state, timeout handling,
@@ -44,55 +44,55 @@ import net.i2p.util.SystemVersion;
  * @since 0.9.71+
  */
 public class SearchJob extends JobImpl {
-    /** Class logger. */
+    /** <p>Class logger. */
     protected final Log _log;
-    /** Network database facade for peer lookups and storage. */
+    /** <p>Network database facade for peer lookups and storage. */
     protected final KademliaNetworkDatabaseFacade _facade;
-    /** Search state. */
+    /** <p>Search state. */
     private final SearchState _state;
-    /** Success job. */
+    /** <p>Success job. */
     private final Job _onSuccess;
-    /** Failure job. */
+    /** <p>Failure job. */
     private final Job _onFailure;
-    /** Expiration time. */
+    /** <p>Expiration time. */
     private final long _expiration;
-    /** Timeout in ms. */
+    /** <p>Timeout in ms. */
     private final long _timeoutMs;
-    /** Keep stats flag. */
+    /** <p>Keep stats flag. */
     private final boolean _keepStats;
-    /** Is lease flag. */
+    /** <p>Is lease flag. */
     private final boolean _isLease;
-    /** Pending requeue job. */
+    /** <p>Pending requeue job. */
     private Job _pendingRequeueJob;
-    /** Peer selector. */
+    /** <p>Peer selector. */
     private final PeerSelector _peerSelector;
-    /** Deferred searches list. */
+    /** <p>Deferred searches list. */
     private final List<Search> _deferredSearches;
-    /** Deferred cleared flag. */
+    /** <p>Deferred cleared flag. */
     private boolean _deferredCleared;
-    /** Start time. */
+    /** <p>Start time. */
     private long _startedOn;
-    /** FF peers exhausted flag. */
+    /** <p>FF peers exhausted flag. */
     private boolean _floodfillPeersExhausted;
-    /** Outstanding FF searches. */
+    /** <p>Outstanding FF searches. */
     private int _floodfillSearchesOutstanding;
-    /** Message ID bloom XOR. */
+    /** <p>Message ID bloom XOR. */
     private final long _msgIDBloomXor;
-    /** Max concurrent non-lease iterative searches. */
+    /** <p>Max concurrent non-lease iterative searches. */
     private static int SEARCH_BREDTH = 3;
-    /** Max concurrent lease search queries. */
+    /** <p>Max concurrent lease search queries. */
     private static int SEARCH_BREDTH_LEASE = 8;
-    /** Only send the 10 closest "don't tell me about" refs. */
+    /** <p>Only send the 10 closest "don't tell me about" refs. */
     static final int MAX_CLOSEST = 10;
 
     /**
-     * How long will we give each peer to reply to our search?
+     * <p>How long will we give each peer to reply to our search?
      *
      */
     private static final int PER_PEER_TIMEOUT = 8*1000;
 
     /**
-     * Give ourselves 30 seconds to send out the value found to the closest
+     * <p>Give ourselves 30 seconds to send out the value found to the closest
      * peers /after/ we get a successful match.  If this fails, no biggie, but
      * this'll help heal the network so subsequent searches will find the data.
      * Tunable via the Tuner ({@code netdb.resendTimeout}).
@@ -101,14 +101,14 @@ public class SearchJob extends JobImpl {
     private static volatile long RESEND_TIMEOUT = 30*1000L;
 
     /**
-     * The current lease republish message window.
+     * <p>The current lease republish message window.
      * @return the window in ms
      * @since 0.9.71+
      */
     public static long getResendTimeout() { return RESEND_TIMEOUT; }
 
     /**
-     * Lease republish message window. Tuner may call this.
+     * <p>Lease republish message window. Tuner may call this.
      * @param val ms, clamped to [10s, 30s]
      * @since 0.9.71+
      */
@@ -117,14 +117,14 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * When we're just waiting for something to change, requeue the search status test
+     * <p>When we're just waiting for something to change, requeue the search status test
      * every second.
      *
      */
     private static final long REQUEUE_DELAY = 1000;
 
     /**
-     * Create a new search for the routingKey specified.
+     * <p>Create a new search for the routingKey specified.
      *
      * @param context router context supplying the clock, log and job queue
      * @param facade network database the search reads peers and entries from
@@ -163,7 +163,7 @@ public class SearchJob extends JobImpl {
         getContext().statManager().addRateData("netDb.searchCount", 1);
     }
 
-    /** Execute the next step of the iterative search. */
+    /** <p>Execute the next step of the iterative search. */
     public void runJob() {
         if (_startedOn <= 0) {_startedOn = getContext().clock().now();}
         if (_log.shouldDebug()) {
@@ -173,34 +173,35 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Get the per-search record of which peers have been tried.
+     * <p>Get the per-search record of which peers have been tried.
      *
      * @return the state with the attempted, pending and failed peers, never null
      */
     protected SearchState getState() {return _state;}
     /**
-     * Get the netdb that started this search.
+     * <p>Get the netdb that started this search.
      *
      * @return the facade, used for local lookups, storing results and peer selection
      */
     protected KademliaNetworkDatabaseFacade getFacade() {return _facade;}
     /**
-     * When this search gives up if no peer has answered.
+     * <p>When this search gives up if no peer has answered.
      *
      * @return absolute adjusted time in ms, the creation time plus the timeout
      */
     public long getExpiration() {return _expiration;}
     /**
-     * How long the search is allowed to run before it is abandoned.
+     * <p>How long the search is allowed to run before it is abandoned.
      *
      * @return the duration in ms given to the constructor
      */
     public long getTimeoutMs() {return _timeoutMs;}
 
-    /** Whether to query only floodfill peers by default. */
+    /** <p>Whether to query only floodfill peers by default. */
     private static final boolean DEFAULT_FLOODFILL_ONLY = true;
 
     /**
+     * <p>
      * This is now misnamed, as it is only used to determine whether to return floodfill peers only.
      *
      * @param ctx router context whose properties decide the floodfill restriction
@@ -220,13 +221,13 @@ public class SearchJob extends JobImpl {
         if (ctx.netDb().floodfillEnabled() || !"true".equals(forceExplore)) {return false;}
         return ctx.getProperty("netDb.floodfillOnly", DEFAULT_FLOODFILL_ONLY);
     }
-    /** Timeout per floodfill peer in ms. */
+    /** <p>Timeout per floodfill peer in ms. */
     static final int PER_FLOODFILL_PEER_TIMEOUT = 8*1000;
-    /** Minimum timeout in ms. */
+    /** <p>Minimum timeout in ms. */
     static final long MIN_TIMEOUT = 2*1000L;
 
     /**
-     * Per-peer timeout adjusted for floodfill and remaining time.
+     * <p>Per-peer timeout adjusted for floodfill and remaining time.
      *
      * @param peer router hash whose peer timeout is being looked up, used only
      *             once floodfill peers are exhausted
@@ -245,7 +246,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Let each peer take up to the average successful search RTT.
+     * <p>Let each peer take up to the average successful search RTT.
      *
      * @return the per peer timeout ms
      */
@@ -254,11 +255,11 @@ public class SearchJob extends JobImpl {
         else {return PER_FLOODFILL_PEER_TIMEOUT;}
     }
 
-    /** Hard limit on total peers to query before giving up. */
+    /** <p>Hard limit on total peers to query before giving up. */
     private static final int MAX_PEERS_QUERIED = 64;
 
     /**
-     * Send the next search, or stop if its completed.
+     * <p>Send the next search, or stop if its completed.
      */
     protected void searchNext() {
         if (_state.completed()) {
@@ -288,21 +289,21 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * True if the data is already locally stored.
+     * <p>True if the data is already locally stored.
      *
      * @return true if the target is already in the local data store
      */
     private boolean isLocal() {return _facade.getDataStore().isKnown(_state.getTarget());}
 
     /**
-     * Whether the search deadline has passed.
+     * <p>Whether the search deadline has passed.
      *
      * @return true if the search deadline has passed
      */
     private boolean isExpired() {return getContext().clock().now() >= _expiration;}
 
     /**
-     * Max # of concurrent searches.
+     * <p>Max # of concurrent searches.
      *
      * @return how many peers may be queried at once: 1 while overloaded (job
      * queue lag above 500ms, message delay above 800ms or CPU load
@@ -320,7 +321,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Send a series of searches to the next available peers as selected by
+     * <p>Send a series of searches to the next available peers as selected by
      * the routing table, but making sure no more than SEARCH_BREDTH are outstanding
      * at any time.
      *
@@ -407,7 +408,7 @@ public class SearchJob extends JobImpl {
         }
     }
 
-    /** Requeue pending. */
+    /** <p>Requeue pending. */
     private void requeuePending() {
         // timeout/2 to average things out (midway through)
         long perPeerTimeout = getPerPeerTimeoutMs()/2;
@@ -416,7 +417,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Requeue pending.
+     * <p>Requeue pending.
      *
      * @param ms delay from now before the requeue job runs, in milliseconds
      */
@@ -431,10 +432,10 @@ public class SearchJob extends JobImpl {
         getContext().jobQueue().addJob(_pendingRequeueJob);
     }
 
-    /** Job that re-invokes searchNext after a delay. */
+    /** <p>Job that re-invokes searchNext after a delay. */
     private class RequeuePending extends JobImpl {
         /**
-         * Requeue job that re-invokes searchNext.
+         * <p>Requeue job that re-invokes searchNext.
          *
          * @param enclosingContext the router context
          */
@@ -442,12 +443,12 @@ public class SearchJob extends JobImpl {
             super(enclosingContext);
         }
         public String getName() {return "Requeue Search with Pending";}
-        /** Re-invoke searchNext to check pending replies. */
+        /** <p>Re-invoke searchNext to check pending replies. */
         public void runJob() {searchNext();}
     }
 
     /**
-     * Hash structures for routers we want to check next.  This is the 'interesting' part of
+     * <p>Hash structures for routers we want to check next.  This is the 'interesting' part of
      * the algorithm.  But to keep you on your toes, we've refactored it to the PeerSelector.selectNearestExplicit.
      *
      * @param key the hash being searched for, converted to a routing key first
@@ -465,7 +466,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Send a search to the given peer.
+     * <p>Send a search to the given peer.
      *
      * @param router peer to query; ignored if it is us, and otherwise routed
      * through a tunnel unless an established session to it makes a
@@ -498,7 +499,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * We're (probably) searching for a LeaseSet, so to be (overly) cautious, we're sending
+     * <p>We're (probably) searching for a LeaseSet, so to be (overly) cautious, we're sending
      * the request out through a tunnel w/ reply back through another tunnel.
      *
      * @param router peer to query, which must have both an inbound exploratory
@@ -548,7 +549,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * We're searching for a router, so we can just send direct.
+     * <p>We're searching for a router, so we can just send direct.
      *
      * @param router peer to query directly, using its own recorded timeout and
      * sending no reply tunnel
@@ -584,7 +585,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Build the database search message.
+     * <p>Build the database search message.
      *
      * @param replyTunnelId tunnel to receive replies through
      * @param replyGateway gateway for the reply tunnel
@@ -600,7 +601,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Found a reply.
+     * <p>Found a reply.
      *
      * @param message search reply received from the peer
      * @param peer router hash that sent it, which is cleared from the pending
@@ -617,7 +618,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * We've gotten a search reply that contained the specified
+     * <p>We've gotten a search reply that contained the specified
      * number of peers that we didn't know about before.
      *
      * @param numNewPeers count of previously unknown peers the reply carried;
@@ -626,21 +627,21 @@ public class SearchJob extends JobImpl {
     protected void newPeersFound(int numNewPeers) { /* No-op - intentionally empty */ }
 
     /**
-     * Called when a particular peer failed to respond before the timeout was
+     * <p>Called when a particular peer failed to respond before the timeout was
      * reached, or if the peer could not be contacted at all.
      *
      */
     protected class FailedJob extends JobImpl {
-        /** Peer hash. */
+        /** <p>Peer hash. */
         private Hash _peer;
-        /** Floodfill flag. */
+        /** <p>Floodfill flag. */
         private boolean _isFloodfill;
-        /** Penalize peer flag. */
+        /** <p>Penalize peer flag. */
         private boolean _penalizePeer;
-        /** Sent time. */
+        /** <p>Sent time. */
         private long _sentOn;
         /**
-         * Mark the peer as failed for this search.
+         * <p>Mark the peer as failed for this search.
          *
          * @param enclosingContext the router context
          * @param peer peer that was sent the search and is penalized on timeout
@@ -649,7 +650,7 @@ public class SearchJob extends JobImpl {
             this(enclosingContext, peer, true);
         }
         /**
-         * Allow the choice as to whether failed searches should count against
+         * <p>Allow the choice as to whether failed searches should count against
          * the peer (such as if we search for a random key).
          *
          * @param enclosingContext router context for the job queue and clock
@@ -665,7 +666,7 @@ public class SearchJob extends JobImpl {
             _sentOn = enclosingContext.clock().now();
             _isFloodfill = FloodfillNetworkDatabaseFacade.isFloodfill(peer);
         }
-        /** Notify the search of a peer timeout and optionally penalize. */
+        /** <p>Notify the search of a peer timeout and optionally penalize. */
         public void runJob() {
             if (_isFloodfill) {_floodfillSearchesOutstanding--;}
             if (_state.completed()) {return;}
@@ -688,7 +689,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Search was totally successful.
+     * <p>Search was totally successful.
      */
     private void succeed() {
         if (_log.shouldInfo()) {
@@ -726,7 +727,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * After a successful search for a leaseSet, we resend that leaseSet to all
+     * <p>After a successful search for a leaseSet, we resend that leaseSet to all
      * of the peers we tried and failed to query.  This var bounds how many of
      * those peers will get the data, in case a search had to crawl about
      * substantially. Tunable via the Tuner ({@code netdb.leaseResendCount}).
@@ -735,14 +736,14 @@ public class SearchJob extends JobImpl {
     private static volatile int MAX_LEASE_RESEND = 8;
 
     /**
-     * The current max peers that get a lease republish after a search.
+     * <p>The current max peers that get a lease republish after a search.
      * @return the max peers
      * @since 0.9.71+
      */
     public static int getLeaseResendCount() { return MAX_LEASE_RESEND; }
 
     /**
-     * Max peers that get a lease republish after a search. Tuner may call this.
+     * <p>Max peers that get a lease republish after a search. Tuner may call this.
      * @param val clamped to [5, 10]
      * @since 0.9.71+
      */
@@ -751,14 +752,14 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Should we republish a routerInfo received?  Probably not worthwhile, since
+     * <p>Should we republish a routerInfo received?  Probably not worthwhile, since
      * routerInfo entries should be very easy to find.
      *
      */
     private static final boolean SHOULD_RESEND_ROUTERINFO = false;
 
     /**
-     * After we get the data we were searching for, rebroadcast it to the peers
+     * <p>After we get the data we were searching for, rebroadcast it to the peers
      * we would query first if we were to search for it again (healing the network).
      *
      */
@@ -786,7 +787,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Resend the leaseSet to the peer who had previously failed to
+     * <p>Resend the leaseSet to the peer who had previously failed to
      * provide us with the data when we asked them.
      *
      * @param toPeer the peer that previously failed to store the lease set
@@ -815,7 +816,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Search totally failed.
+     * <p>Search totally failed.
      */
     protected void fail() {
         if (isLocal()) {
@@ -844,7 +845,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Add a deferred search to run on completion of this search.
+     * <p>Add a deferred search to run on completion of this search.
      *
      * @param onFind job to run if this search succeeds
      * @param onFail job to run if this search fails, or is still unfinished when
@@ -880,7 +881,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Handle deferred.
+     * <p>Handle deferred.
      *
      * @param success true if the search that just finished succeeded, deciding whether
      *                the deferred searches run their find or fail callbacks
@@ -908,17 +909,17 @@ public class SearchJob extends JobImpl {
         }
     }
 
-    /** Holds callbacks and expiration for a deferred search. */
+    /** <p>Holds callbacks and expiration for a deferred search. */
     private static class Search {
-        /** On find. */
+        /** <p>On find. */
         private final Job _onFind;
-        /** On fail. */
+        /** <p>On fail. */
         private final Job _onFail;
-        /** Expiration time. */
+        /** <p>Expiration time. */
         private final long _expiration;
 
         /**
-         * Search callbacks and deadline.
+         * <p>Search callbacks and deadline.
          *
          * @param onFind success callback
          * @param onFail failure callback
@@ -931,19 +932,19 @@ public class SearchJob extends JobImpl {
             _expiration = expiration;
         }
         /**
-         * The job scheduled when the search finds the hash.
+         * <p>The job scheduled when the search finds the hash.
          *
          * @return the job to run on success, null if there is none
          */
         public Job getOnFind() {return _onFind;}
         /**
-         * The job scheduled when the search fails.
+         * <p>The job scheduled when the search fails.
          *
          * @return the job to run on failure, null if there is none
          */
         public Job getOnFail() {return _onFail;}
         /**
-         * When the search is abandoned if nothing has answered.
+         * <p>When the search is abandoned if nothing has answered.
          *
          * @return the deadline, in ms
          */
@@ -953,7 +954,7 @@ public class SearchJob extends JobImpl {
     public String getName() {return "Start Kademlia NetDb Search";}
 
     /**
-     * Describe the search, and how long it has been running, for the logs.
+     * <p>Describe the search, and how long it has been running, for the logs.
      *
      * @return the job id and class name, then the time since the search started
      */
@@ -964,7 +965,7 @@ public class SearchJob extends JobImpl {
     }
 
     /**
-     * Whether the peer was already queried.
+     * <p>Whether the peer was already queried.
      *
      * @param peer router hash to look for in the attempted set
      * @return true if peer was already queried
@@ -972,14 +973,14 @@ public class SearchJob extends JobImpl {
     boolean wasAttempted(Hash peer) {return _state.wasAttempted(peer);}
 
     /**
-     * The timeout this search was created with, for other netdb classes.
+     * <p>The timeout this search was created with, for other netdb classes.
      *
      * @return the duration in ms, added to the start time to get the expiration
      */
     long timeoutMs() {return _timeoutMs;}
 
     /**
-     * Adds a peer to the search.
+     * <p>Adds a peer to the search.
      *
      * @param peer router hash to add to the kbuckets, and to queue for
      *             exploration if it was not already there
@@ -999,6 +1000,6 @@ public class SearchJob extends JobImpl {
         return rv;
     }
 
-    /** Decrement the count of outstanding floodfill searches. */
+    /** <p>Decrement the count of outstanding floodfill searches. */
     void decrementOutstandingFloodfillSearches() {_floodfillSearchesOutstanding--;}
 }

@@ -6,32 +6,32 @@ import net.i2p.data.DataFormatException;
 import net.i2p.data.Destination;
 
 /**
- * Base for datagram/raw sessions (v1/v3) and also SAMStreamSession.
+ * <p>Base for datagram/raw sessions (v1/v3) and also SAMStreamSession.
  * @see SAMMessageSession
  * @see SAMStreamSession
  */
 interface SAMMessageSess extends Closeable {
 
     /**
-     * Start a SAM message-based session.
+     * <p>Start a SAM message-based session.
      * MUST be called after constructor.
      */
     public void start();
 
     /**
-     * Close a SAM message-based session.
+     * <p>Close a SAM message-based session.
      */
     public void close();
 
     /**
-     * Get the SAM message-based session Destination.
+     * <p>Get the SAM message-based session Destination.
      *
      * @return The SAM message-based session Destination.
      */
     public Destination getDestination();
 
     /**
-     * Send bytes through a SAM message-based session.
+     * <p>Send bytes through a SAM message-based session.
      *
      * @param dest the base32 destination or .b32.i2p hostname to send to
      * @param data the bytes to send
@@ -47,7 +47,7 @@ interface SAMMessageSess extends Closeable {
                              int fromPort, int toPort) throws DataFormatException, I2PSessionException;
 
     /**
-     * Send bytes through a SAM message-based session, with per-message
+     * <p>Send bytes through a SAM message-based session, with per-message
      * extended options.
      *
      * @param dest the base32 destination or .b32.i2p hostname to send to
@@ -71,21 +71,21 @@ interface SAMMessageSess extends Closeable {
                                    throws DataFormatException, I2PSessionException;
 
     /**
-     * Get the I2CP protocol for this session's listener.
+     * <p>Get the I2CP protocol for this session's listener.
      *
      * @return the I2CP protocol
      */
     public int getListenProtocol();
 
     /**
-     * Get the port for this session's listener.
+     * <p>Get the port for this session's listener.
      *
      * @return the listen port
      */
     public int getListenPort();
 
     /**
-     * Lookup a destination through the I2CP session.
+     * <p>Lookup a destination through the I2CP session.
      * Blocking.
      *
      * @param name the base32 hostname, or full destination, to resolve

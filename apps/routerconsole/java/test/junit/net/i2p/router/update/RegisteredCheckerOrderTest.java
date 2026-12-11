@@ -12,7 +12,7 @@ import net.i2p.update.UpdateType;
 import org.junit.Test;
 
 /**
- * Tests for the order the registered update checkers sort into.
+ * <p>Tests for the order the registered update checkers sort into.
  *
  * <p>The tie-break is a hash code, and a hash code spans the whole {@code int}
  * range, so the difference of two of them is not a valid comparison: at the
@@ -25,26 +25,26 @@ import org.junit.Test;
  */
 public class RegisteredCheckerOrderTest {
 
-    /** The type every registration in these cases is made for. */
+    /** <p>The type every registration in these cases is made for. */
     private static final UpdateType TYPE = UpdateType.ROUTER_SIGNED;
 
-    /** The method every registration in these cases is made for. */
+    /** <p>The method every registration in these cases is made for. */
     private static final UpdateMethod METHOD = UpdateMethod.HTTP;
 
-    /** Runs the cases; it holds no state. */
+    /** <p>Runs the cases; it holds no state. */
     public RegisteredCheckerOrderTest() {}
 
     /**
-     * A checker with a hash code of the test's choosing, so a pair of
+     * <p>A checker with a hash code of the test's choosing, so a pair of
      * registrations can be driven to the ends of the {@code int} range.
      */
     private static class FixedHashChecker implements Checker {
 
-        /** The value this checker's {@link #hashCode()} returns. */
+        /** <p>The value this checker's {@link #hashCode()} returns. */
         private final int _hash;
 
         /**
-         * A checker hashing to the given value.
+         * <p>A checker hashing to the given value.
          *
          * @param hash the hash code to report
          */
@@ -53,7 +53,7 @@ public class RegisteredCheckerOrderTest {
         }
 
         /**
-         * Nothing to check - the order test never calls this.
+         * <p>Nothing to check - the order test never calls this.
          *
          * @param type the kind of update to look for
          * @param method the transport to fetch it over
@@ -69,7 +69,7 @@ public class RegisteredCheckerOrderTest {
         }
 
         /**
-         * The value this checker was built to report.
+         * <p>The value this checker was built to report.
          *
          * @return the fixed hash code
          */
@@ -79,7 +79,7 @@ public class RegisteredCheckerOrderTest {
         }
 
         /**
-         * Equal to another checker reporting the same hash.
+         * <p>Equal to another checker reporting the same hash.
          *
          * @param o the object to compare against
          * @return true if {@code o} is a checker with the same hash
@@ -92,7 +92,7 @@ public class RegisteredCheckerOrderTest {
     }
 
     /**
-     * A registration whose combined hash code is {@code wanted}. The manager
+     * <p>A registration whose combined hash code is {@code wanted}. The manager
      * builds it from the checker, the type and the method, so the checker's own
      * hash is the xor of the other two against the value wanted.
      *
@@ -106,7 +106,7 @@ public class RegisteredCheckerOrderTest {
     }
 
     /**
-     * Two registrations of equal priority whose hash codes sit at the two ends
+     * <p>Two registrations of equal priority whose hash codes sit at the two ends
      * of the {@code int} range: the higher hash has to sort first, and a
      * subtraction reports the opposite because it overflows.
      */
@@ -125,7 +125,7 @@ public class RegisteredCheckerOrderTest {
     }
 
     /**
-     * Priority still dominates the tie-break, and higher priorities sort first.
+     * <p>Priority still dominates the tie-break, and higher priorities sort first.
      */
     @Test
     public void higherPrioritySortsFirstRegardlessOfHash() {
@@ -137,7 +137,7 @@ public class RegisteredCheckerOrderTest {
     }
 
     /**
-     * The same registration compares equal to itself, so a set or map keyed on
+     * <p>The same registration compares equal to itself, so a set or map keyed on
      * the order does not treat one registration as two.
      */
     @Test

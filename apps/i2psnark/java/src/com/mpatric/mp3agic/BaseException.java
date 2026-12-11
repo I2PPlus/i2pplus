@@ -1,23 +1,23 @@
 package com.mpatric.mp3agic;
 
 /**
- * Base exception class for all mp3agic library exceptions.
+ * <p>Base exception class for all mp3agic library exceptions.
  * Provides additional functionality for detailed error messages.
  */
 public class BaseException extends Exception {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Constructs a BaseException with no detail message.
+     * <p>Constructs a BaseException with no detail message.
      */
     public BaseException() {
         super();
     }
 
     /**
-     * Constructs a BaseException with the specified detail message.
+     * <p>Constructs a BaseException with the specified detail message.
      *
      * @param message the detail message
      */
@@ -26,7 +26,7 @@ public class BaseException extends Exception {
     }
 
     /**
-     * Constructs a BaseException with the specified detail message and cause.
+     * <p>Constructs a BaseException with the specified detail message and cause.
      *
      * @param message the detail message
      * @param cause the cause of this exception
@@ -36,7 +36,7 @@ public class BaseException extends Exception {
     }
 
     /**
-     * Returns a detailed message that includes the exception chain.
+     * <p>Returns a detailed message that includes the exception chain.
      * The message includes all exceptions in the cause chain with their class names and messages.
      *
      * @return a detailed message string

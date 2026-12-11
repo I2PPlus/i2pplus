@@ -24,7 +24,7 @@
  */
 
 /**
- * Provides the front end for the javadoc tool.
+ * <p>Provides the front end for the javadoc tool.
  *
  * <p>The main entry points are in {@link jdk.javadoc.internal.tool.Main}
  * which calls the (poorly-named) {@link jdk.javadoc.internal.tool.Start}

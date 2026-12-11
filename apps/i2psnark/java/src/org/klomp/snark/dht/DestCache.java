@@ -4,7 +4,7 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * The destination answers snark has already paid for, shared with the DHT.
+ * <p>The destination answers snark has already paid for, shared with the DHT.
  *
  * <p>A {@code .b32.i2p} destination is only a hash, and resolving it is a network-database
  * search that costs up to a minute of whichever thread asked. Snark's dial path already
@@ -22,7 +22,7 @@ import net.i2p.data.Hash;
 public interface DestCache {
 
     /**
-     * The destination this hash resolved earlier, if that answer is still fresh.
+     * <p>The destination this hash resolved earlier, if that answer is still fresh.
      *
      * @param h the destination hash, null tolerated
      * @return the destination, or null if nothing resolved is cached
@@ -30,7 +30,7 @@ public interface DestCache {
     Destination cachedDest(Hash h);
 
     /**
-     * How long this hash is still held as unresolvable. A node the router cannot resolve
+     * <p>How long this hash is still held as unresolvable. A node the router cannot resolve
      * is normally a node that has gone away, and the swarm keeps naming it for the life of
      * a torrent, so this is what tells the DHT not to spend another search on it.
      *
@@ -40,7 +40,7 @@ public interface DestCache {
     long destLookupQuiet(Hash h);
 
     /**
-     * Records what a lookup answered, so the dial path and the DHT share one answer and
+     * <p>Records what a lookup answered, so the dial path and the DHT share one answer and
      * one backoff for one hash.
      *
      * @param h the hash that was asked about

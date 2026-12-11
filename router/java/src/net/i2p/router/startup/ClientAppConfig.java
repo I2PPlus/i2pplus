@@ -19,7 +19,7 @@ import net.i2p.util.SecureDirectory;
 import net.i2p.util.SystemVersion;
 
 /**
- * Contains a really simple ClientApp "structure" and some static methods
+ * <p>Contains a really simple ClientApp "structure" and some static methods
  * so they can be used both by {@link LoadClientAppsJob} and by the configuration
  * page in the router console.
  * <pre>
@@ -66,54 +66,54 @@ import net.i2p.util.SystemVersion;
  * </pre>
  */
 public class ClientAppConfig {
-    /** Wait 15s before starting up non-boot client apps. */
+    /** <p>Wait 15s before starting up non-boot client apps. */
     private static final long DEFAULT_STARTUP_DELAY = 15*1000L;
 
-    /** Property naming the client config file. */
+    /** <p>Property naming the client config file. */
     private static final String PROP_CLIENT_CONFIG_FILENAME = "router.clientConfigFile";
-    /** Default name of the client config file. */
+    /** <p>Default name of the client config file. */
     private static final String DEFAULT_CLIENT_CONFIG_FILENAME = "clients.config";
-    /** Directory of drop-in client config fragments. */
+    /** <p>Directory of drop-in client config fragments. */
     private static final String CLIENT_CONFIG_DIR = "clients.config.d";
-    /** Prefix of every client app property. */
+    /** <p>Prefix of every client app property. */
     private static final String PREFIX = "clientApp.";
 
     /**
-     * The main class name. This and the three fields below may be edited in
+     * <p>The main class name. This and the three fields below may be edited in
      * the router console.
      */
     public String className;
-    /** The display name. */
+    /** <p>The display name. */
     public String clientName;
-    /** The arguments. */
+    /** <p>The arguments. */
     public String args;
-    /** Whether disabled. */
+    /** <p>Whether disabled. */
     public boolean disabled;
-    /** The startup delay. */
+    /** <p>The startup delay. */
     public final long delay;
     /**
-     * The classpath.
+     * <p>The classpath.
      * @since 0.7.12
      */
     public final String classpath;
     /**
-     * The stop arguments.
+     * <p>The stop arguments.
      * @since 0.7.12
      */
     public final String stopargs;
     /**
-     * The uninstall arguments.
+     * <p>The uninstall arguments.
      * @since 0.7.12
      */
     public final String uninstallargs;
     /**
-     * The config file.
+     * <p>The config file.
      * @since 0.9.42
      */
     File configFile;
 
     /**
-     * Create a new ClientAppConfig.
+     * <p>Create a new ClientAppConfig.
      *
      * @param cl the class name
      * @param client the display name
@@ -126,7 +126,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Create a new ClientAppConfig with all fields.
+     * <p>Create a new ClientAppConfig with all fields.
      *
      * @param cl the class name
      * @param client the display name
@@ -150,7 +150,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Only valid for the router's clients (not plugins).
+     * <p>Only valid for the router's clients (not plugins).
      * Only valid after getClientApps(ctx) has been called.
      *
      * @param ctx the I2P app context
@@ -163,7 +163,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * This is the old config file. Only valid if not a split config.
+     * <p>This is the old config file. Only valid if not a split config.
      *
      * @param ctx the I2P app context
      * @return the config file
@@ -177,7 +177,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * This is the config dir. Only valid if a split config.
+     * <p>This is the config dir. Only valid if a split config.
      *
      * @param ctx the I2P app context
      * @return the config directory
@@ -188,7 +188,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Go through the files, and return a List of ClientAppConfig structures
+     * <p>Go through the files, and return a List of ClientAppConfig structures
      * This is for the router.
      *
      * @param ctx the router context
@@ -248,7 +248,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Go through the file, and return a List of ClientAppConfig structures.
+     * <p>Go through the file, and return a List of ClientAppConfig structures.
      *
      * @param cfgFile the config file to read
      * @return the list of client app configs
@@ -268,7 +268,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Copies the app configs from the old file to individual files
+     * <p>Copies the app configs from the old file to individual files
      * in the new directory.
      *
      * @param ctx the app context
@@ -314,7 +314,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Reads all the app configs from the properties.
+     * <p>Reads all the app configs from the properties.
      *
      * @param clientApps the properties to read
      * @return the app configs found
@@ -334,7 +334,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Reads one app config by its key prefix.
+     * <p>Reads one app config by its key prefix.
      *
      * @param clientApps the properties to read
      * @param prefix the prefix of the app's keys
@@ -372,7 +372,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Classpath and stopargs not supported.
+     * <p>Classpath and stopargs not supported.
      * All other apps in the file will be deleted.
      * Do not use if multiple apps in a single file - use writeClientAppConfig(ctx, apps).
      * If app.configFile is null, a new file will be created and assigned.
@@ -407,7 +407,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Classpath and stopargs not supported.
+     * <p>Classpath and stopargs not supported.
      * All other apps in the files will be deleted.
      * Do not add apps with this method - use writeClientAppConfig(ctx, app).
      * Do not delete apps with this method - use {@link #deleteClientAppConfig}.
@@ -446,7 +446,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * All to a single file, apps.configFile ignored.
+     * <p>All to a single file, apps.configFile ignored.
      *
      * @param apps the client app configs to write, in order
      * @param cfgFile the single file to write them all to
@@ -472,7 +472,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * This works for both split and non-split config.
+     * <p>This works for both split and non-split config.
      * If this is the only config in the file, the file will be deleted;
      * otherwise the file will be saved with the remaining configs.
      *
@@ -498,7 +498,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Hash code based on class name.
+     * <p>Hash code based on class name.
      *
      * @return whether h code is present
      * @since 0.9.42
@@ -509,7 +509,7 @@ public class ClientAppConfig {
     }
 
     /**
-     * Matches on class, args, and name only.
+     * <p>Matches on class, args, and name only.
      *
      * @since 0.9.42
      */

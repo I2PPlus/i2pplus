@@ -13,44 +13,44 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Instances of this class provide a reader for the MaxMind DB format. IP
+ * <p>Instances of this class provide a reader for the MaxMind DB format. IP
  * addresses can be looked up using the <code>get</code> method.
  */
 public final class Reader implements Closeable {
-    /** Size of the separator before the data section, in bytes. */
+    /** <p>Size of the separator before the data section, in bytes. */
     private static final int DATA_SECTION_SEPARATOR_SIZE = 16;
-    /** Marker preceding the database metadata. */
+    /** <p>Marker preceding the database metadata. */
     private static final byte[] METADATA_START_MARKER = {(byte) 0xAB,
             (byte) 0xCD, (byte) 0xEF, 'M', 'a', 'x', 'M', 'i', 'n', 'd', '.',
             'c', 'o', 'm'};
 
-    /** Index of the IPv4 subtree's start node. */
+    /** <p>Index of the IPv4 subtree's start node. */
     private final int ipV4Start;
-    /** Metadata read from the database. */
+    /** <p>Metadata read from the database. */
     private final Metadata metadata;
-    /** Holder for the database data, for reloads. */
+    /** <p>Holder for the database data, for reloads. */
     private final AtomicReference<BufferHolder> bufferHolderReference;
-    /** Cache of the tree nodes read. */
+    /** <p>Cache of the tree nodes read. */
     private final NodeCache cache;
 
     /**
-     * The file mode to use when opening a MaxMind DB.
+     * <p>The file mode to use when opening a MaxMind DB.
      */
     public enum FileMode {
         /**
-         * The default file mode. This maps the database to virtual memory. This
+         * <p>The default file mode. This maps the database to virtual memory. This
          * often provides similar performance to loading the database into real
          * memory without the overhead.
          */
         MEMORY_MAPPED,
         /**
-         * Loads the database into memory when the reader is constructed.
+         * <p>Loads the database into memory when the reader is constructed.
          */
         MEMORY
     }
 
     /**
-     * Constructs a Reader for the MaxMind DB format, with no caching. The file
+     * <p>Constructs a Reader for the MaxMind DB format, with no caching. The file
      * passed to it must be a valid MaxMind DB file such as a GeoIP2 database
      * file.
      *
@@ -62,7 +62,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Constructs a Reader for the MaxMind DB format, with the specified backing
+     * <p>Constructs a Reader for the MaxMind DB format, with the specified backing
      * cache. The file passed to it must be a valid MaxMind DB file such as a
      * GeoIP2 database file.
      *
@@ -75,7 +75,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Constructs a Reader with no caching, as if in mode
+     * <p>Constructs a Reader with no caching, as if in mode
      * {@link FileMode#MEMORY}, without using a <code>File</code> instance.
      *
      * @param source the InputStream that contains the MaxMind DB file.
@@ -86,7 +86,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Constructs a Reader with the specified backing cache, as if in mode
+     * <p>Constructs a Reader with the specified backing cache, as if in mode
      * {@link FileMode#MEMORY}, without using a <code>File</code> instance.
      *
      * @param source the InputStream that contains the MaxMind DB file.
@@ -98,7 +98,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Constructs a Reader for the MaxMind DB format, with no caching. The file
+     * <p>Constructs a Reader for the MaxMind DB format, with no caching. The file
      * passed to it must be a valid MaxMind DB file such as a GeoIP2 database
      * file.
      *
@@ -111,7 +111,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Constructs a Reader for the MaxMind DB format, with the specified backing
+     * <p>Constructs a Reader for the MaxMind DB format, with the specified backing
      * cache. The file passed to it must be a valid MaxMind DB file such as a
      * GeoIP2 database file.
      *
@@ -125,7 +125,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Opens a reader on an already loaded database.
+     * <p>Opens a reader on an already loaded database.
      *
      * @param bufferHolder the holder for the database data
      * @param name the database name for the error messages
@@ -151,7 +151,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Looks up the <code>address</code> in the MaxMind DB.
+     * <p>Looks up the <code>address</code> in the MaxMind DB.
      *
      * @param ipAddress the IP address to look up.
      * @return the record for the IP address.
@@ -167,7 +167,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * I2P -
+     * <p>I2P -
      * Write all IPv4 address ranges for the given country to out.
      *
      * @param country the ISO 3166-1 alpha-2 code, upper case
@@ -181,26 +181,26 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Walks the search tree writing the IPv4 ranges of one country.
+     * <p>Walks the search tree writing the IPv4 ranges of one country.
      *
      * @since 0.9.48
      */
     private class Walker {
-        /** The country code being walked. */
+        /** <p>The country code being walked. */
         private final String _country;
-        /** Where the walk writes its output. */
+        /** <p>Where the walk writes its output. */
         private final Writer _out;
-        /** Number of nodes in the search tree. */
+        /** <p>Number of nodes in the search tree. */
         private final int _nodeCount;
-        /** Buffer holding the database data. */
+        /** <p>Buffer holding the database data. */
         private final ByteBuffer _buffer;
-        /** Node numbers already reported as not found. */
+        /** <p>Node numbers already reported as not found. */
         private final Set<Integer> _negativeCache;
-        /** Record number of the country being walked, -1 until found. */
+        /** <p>Record number of the country being walked, -1 until found. */
         private int _countryRecord = -1;
 
         /**
-         * Write all IPv4 address ranges for the given country to out.
+         * <p>Write all IPv4 address ranges for the given country to out.
          *
          * @param country the ISO 3166-1 alpha-2 code, upper case
          * @param out where the ranges are written, in CIDR form
@@ -215,7 +215,7 @@ public final class Reader implements Closeable {
         }
 
         /**
-         * Writes the IPv4 ranges of the country, call once only.
+         * <p>Writes the IPv4 ranges of the country, call once only.
          *
          * @throws IOException if the output write fails
          */
@@ -227,7 +227,7 @@ public final class Reader implements Closeable {
         }
 
         /**
-         * Recursive, depth first
+         * <p>Recursive, depth first
          * @param record the node number being visited
          * @param ip the IPv4 prefix walked so far, packed into the high bits of an int
          * @param depth the number of address bits already walked
@@ -296,7 +296,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Returns the holder for the database data.
+     * <p>Returns the holder for the database data.
      *
      * @return the current holder
      * @throws ClosedDatabaseException if the database is closed
@@ -310,7 +310,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Finds the node or data pointer for an address.
+     * <p>Finds the node or data pointer for an address.
      *
      * @param buffer the buffer holding the database data
      * @param address the address to locate
@@ -343,7 +343,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Returns the first node to search for an address family.
+     * <p>Returns the first node to search for an address family.
      *
      * @param bitLength the address family size, in bits
      * @return the start node number
@@ -360,7 +360,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Finds the start node of the IPv4 subtree.
+     * <p>Finds the start node of the IPv4 subtree.
      *
      * @param buffer the buffer holding the database data
      * @return the start node number, 0 if the tree is smaller
@@ -380,7 +380,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Reads one node from the tree.
+     * <p>Reads one node from the tree.
      *
      * @param buffer the buffer holding the database data
      * @param nodeNumber the node to read
@@ -416,7 +416,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Resolves a data pointer to its value.
+     * <p>Resolves a data pointer to its value.
      *
      * @param buffer the buffer holding the database data
      * @param pointer the pointer to resolve
@@ -442,7 +442,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Finds the start of the database metadata in the buffer.
+     * <p>Finds the start of the database metadata in the buffer.
      *
      * @param buffer the buffer holding the database data
      * @param databaseName the database name for the error message
@@ -470,7 +470,7 @@ public final class Reader implements Closeable {
     }
 
     /**
-     * Returns the metadata for the MaxMind DB file.
+     * <p>Returns the metadata for the MaxMind DB file.
      *
      * @return the metadata for the MaxMind DB file.
      */

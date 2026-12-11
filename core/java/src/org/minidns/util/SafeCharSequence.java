@@ -11,22 +11,22 @@
 package org.minidns.util;
 
 /**
- * Exposes a CharSequence whose string form is safe to hand out.
+ * <p>Exposes a CharSequence whose string form is safe to hand out.
  */
 /**
- * A CharSequence whose toString() output is guaranteed safe to expose.
+ * <p>A CharSequence whose toString() output is guaranteed safe to expose.
  * Subclasses may override {@link #toSafeString()} if toString() is not safe.
  */
 public class SafeCharSequence implements CharSequence {
 
     /**
-     * A sequence with no fields of its own: subclasses supply the text through
+     * <p>A sequence with no fields of its own: subclasses supply the text through
      * toSafeString(), so construction needs no arguments.
      */
     public SafeCharSequence() {}
 
     /**
-     * Counts the characters of the safe string form.
+     * <p>Counts the characters of the safe string form.
      */
     @Override
     public final int length() {
@@ -34,7 +34,7 @@ public class SafeCharSequence implements CharSequence {
     }
 
     /**
-     * Returns one character of the safe string form.
+     * <p>Returns one character of the safe string form.
      */
     @Override
     public final char charAt(int index) {
@@ -42,7 +42,7 @@ public class SafeCharSequence implements CharSequence {
     }
 
     /**
-     * Returns a safe substring of the safe string form.
+     * <p>Returns a safe substring of the safe string form.
      *
      * @param start the first character of the slice, inclusive
      * @param end the character just past the last one, exclusive
@@ -54,7 +54,7 @@ public class SafeCharSequence implements CharSequence {
     }
 
     /**
-     * Return a safe string representation.
+     * <p>Return a safe string representation.
      * The default implementation assumes that toString() returns a safe
      * representation. Subclasses may override toSafeString() if this assumption is
      * not correct.

@@ -39,40 +39,41 @@ import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 
 /**
- * Renders HTML display of banned routers for the router console.
+ * <p>Renders HTML display of banned routers for the router console.
  * Displays banlist entries including expiration times, reasons,
  * and provides management interface for router bans.
  * Moved from Banlist.java for separation of concerns.
  */
 class BanlistRenderer {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Pattern normalizing an IP or hostname for display. */
+    /** <p>Pattern normalizing an IP or hostname for display. */
     private static final Pattern IP_HOSTNAME_NORMALIZE = Pattern.compile("[.:]");
-    /** Pattern splitting a ban record on the pipes. */
+    /** <p>Pattern splitting a ban record on the pipes. */
     private static final Pattern PIPE_SPLIT = Pattern.compile("\\s*\\|\\s*");
-    /** Pattern matching the local update suffix of a version. */
+    /** <p>Pattern matching the local update suffix of a version. */
     private static final Pattern VERSION_LU_SUFFIX = Pattern.compile("\\s*\\(0\\.9\\.\\d+(?:\\.\\d+)?(?:-\\d+)?\\s*/\\s*LU\\)\\s*$");
-    /** Pattern matching the trailing junk of a version string. */
+    /** <p>Pattern matching the trailing junk of a version string. */
     private static final Pattern VERSION_SUFFIX = Pattern.compile("\\s*\\(0\\.9\\.\\d+(?:\\.\\d+)?(?:-\\d+)?\\)\\s*$");
-    /** Pattern matching the leading junk of a version string. */
+    /** <p>Pattern matching the leading junk of a version string. */
     private static final Pattern VERSION_PREFIX = Pattern.compile("\\s*/\\s*0\\.9\\.\\d+(?:\\.\\d+)?(?:-\\d+)?\\s*$");
-    /** Pattern extracting the version numbers from a string. */
+    /** <p>Pattern extracting the version numbers from a string. */
     private static final Pattern VERSION_EXTRACT = Pattern.compile("(?:^|\\()(\\d+\\.\\d+(?:\\.\\d+)?(?:-\\d+)?)");
 
     /**
+     * <p>
      * Render rows in a single write up to this count; above it, flush every {@link #STREAM_BATCH} rows so the page paints progressively.
      */
     private static final int MAX_BEFORE_STREAMING = 100;
-    /** Rows rendered per flush when streaming a large table. */
+    /** <p>Rows rendered per flush when streaming a large table. */
     private static final int STREAM_BATCH = 100;
-    /** Length of the truncated base64 hash used as a per-row data-key in fragment mode; 16 chars = 96 bits, collision-free at 10K-20K rows. */
+    /** <p>Length of the truncated base64 hash used as a per-row data-key in fragment mode; 16 chars = 96 bits, collision-free at 10K-20K rows. */
     private static final int KEY_LEN = 16;
-    /** Highest port number, the upper bound of the 16-bit port space. */
+    /** <p>Highest port number, the upper bound of the 16-bit port space. */
     private static final int MAX_PORT = 65535;
 
     /**
-     * Stores the router context used to reach the banlist and network database.
+     * <p>Stores the router context used to reach the banlist and network database.
      *
      * @param context the router context
      */
@@ -81,7 +82,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Looks up the hostname for a banned IP.
+     * <p>Looks up the hostname for a banned IP.
      *
      * @param ip the address to look up
      * @return the hostname, null if not found
@@ -106,7 +107,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Read sessionbans.txt once and build all three data structures in a single pass.
+     * <p>Read sessionbans.txt once and build all three data structures in a single pass.
      * Replaces the three separate readSessionBans* methods that each opened the file independently.
      *
      * @return array of [Map&lt;String,String&gt; ipMap, Map&lt;String,String&gt; hostnameMap, List&lt;IPBanEntry&gt; ipOnlyBans]
@@ -180,7 +181,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Whether a ban-log line's IP column names an address.
+     * <p>Whether a ban-log line's IP column names an address.
      * <p>The producer writes the literal UNKNOWN when it has no address at ban
      * time, then follows up with a second row for the same hash carrying the
      * real one once the RouterInfo lookup lands. A placeholder is not an
@@ -197,7 +198,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Extract IP address from IP:PORT format.
+     * <p>Extract IP address from IP:PORT format.
      * Handles both IPv4 (1.2.3.4:port) and IPv6 ([::1]:port) formats.
      *
      * @param ipPort the address string to split, may be null or empty
@@ -237,7 +238,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Extract port from IP:PORT format.
+     * <p>Extract port from IP:PORT format.
      * Returns null if no port is found.
      *
      * @param ipPort the address string to split, may be null or empty
@@ -277,7 +278,7 @@ class BanlistRenderer {
     }
 
     /**
-     * The address a "Blocklist (1.2.3.4:5678)" or "Sybil Analysis (...)" cause
+     * <p>The address a "Blocklist (1.2.3.4:5678)" or "Sybil Analysis (...)" cause
      * carries in its parentheses, if the text there is an address at all. The
      * parentheses have also carried a peer's own version string - up to 255
      * bytes of whatever it chose to write - and that text was cut out of the
@@ -297,7 +298,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Is this text an IP address, with or without a port? The bracketed IPv6
+     * <p>Is this text an IP address, with or without a port? The bracketed IPv6
      * form and the plain IPv4 one are both accepted; a version string, a peer's
      * family name or anything else that is not an address is not.
      *
@@ -322,7 +323,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Is this a ban on a hash rather than on a router? The Blocklist bans
+     * <p>Is this a ban on a hash rather than on a router? The Blocklist bans
      * addresses by hash and writes "Hash" into the cause, and those entries do
      * not belong in the router table or its count. The hash-pattern detector's
      * own bans are the exception: its cause holds "hash" as well, and the peer
@@ -338,7 +339,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Is the banned router a floodfill? The cause says so in words, or the
+     * <p>Is the banned router a floodfill? The cause says so in words, or the
      * router's capabilities carry the floodfill flag.
      *
      * @param cause the ban cause as logged, not null
@@ -352,7 +353,7 @@ class BanlistRenderer {
     }
 
     /**
-     * A GeoIP country code in the form the flag image and the table's sort key
+     * <p>A GeoIP country code in the form the flag image and the table's sort key
      * use: lower-case ASCII, or {@code xx} when the lookup knows nothing. The
      * fold names a locale because the codes are ASCII - under a Turkish default
      * locale Israel's {@code IL} folds to a dotless ı, and the flag image and
@@ -368,7 +369,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Escapes a value for the ban table. Most of the table's columns carry text
+     * <p>Escapes a value for the ban table. Most of the table's columns carry text
      * a peer wrote about itself - its version, its capabilities, a hostname, an
      * address taken out of a ban cause - and the console's CSP stops a script
      * in that text but not markup, so it has to be escaped where it is written
@@ -383,7 +384,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Parse duration string to expiration timestamp.
+     * <p>Parse duration string to expiration timestamp.
      *
      * @param durationStr the duration to parse, e.g. "7d", "12h", "30m", "500ms" or "FOREVER"
      * @param now the current time in ms the expiration is based on
@@ -409,22 +410,22 @@ class BanlistRenderer {
     }
 
     /**
-     * Entry for IP-only bans from sessionbans.txt.
+     * <p>Entry for IP-only bans from sessionbans.txt.
      */
     private static class IPBanEntry {
-        /** The banned address. */
+        /** <p>The banned address. */
         final String ip;
-        /** The resolved hostname, if any. */
+        /** <p>The resolved hostname, if any. */
         final String hostname;
-        /** The reason for the ban. */
+        /** <p>The reason for the ban. */
         final String reason;
-        /** When the ban expires. */
+        /** <p>When the ban expires. */
         final long expires;
-        /** The ban duration for display. */
+        /** <p>The ban duration for display. */
         final String durationStr;
 
         /**
-         * One row of the ban table.
+         * <p>One row of the ban table.
          *
          * @param ip the banned address
          * @param hostname the resolved hostname, null if none
@@ -442,7 +443,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Render the compact banlist HTML table.
+     * <p>Render the compact banlist HTML table.
      *
      * @param out the writer to render to
      * @throws IOException if writing fails
@@ -453,7 +454,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Count active bans of floodfill-capable peers, matching the banFF
+     * <p>Count active bans of floodfill-capable peers, matching the banFF
      * classification used by {@link #renderBanlist(Writer, boolean)}:
      * caps from the session log or netdb, or a "floodfill" cause.
      *
@@ -483,7 +484,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Render only the {@code <tbody id=sessionBanlist>} for the contentonly
+     * <p>Render only the {@code <tbody id=sessionBanlist>} for the contentonly
      * fragment mode, with a data-key per row for the worker-side row diff.
      * The full page keeps the wrapper div, thead, and tfoot.
      *
@@ -496,7 +497,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Render the compact banlist table; both {@link #renderBanlistCompact(Writer)} and
+     * <p>Render the compact banlist table; both {@link #renderBanlistCompact(Writer)} and
      * {@link #renderBanlistFragment(Writer)} delegate here.
      *
      * @param out the writer to render to
@@ -765,7 +766,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the string to translate
      * @return the translated string
@@ -775,7 +776,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Translate a string with a parameter
+     * <p>Translate a string with a parameter
      * This is a lot more expensive than _t(s), so use sparingly.
      *
      * @param s string to be translated containing {0}
@@ -793,7 +794,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Router version for a banned hash, from NetDB or parsed out of the ban reason.
+     * <p>Router version for a banned hash, from NetDB or parsed out of the ban reason.
      *
      * @param hash the router hash to look up, null yields no version
      * @param reason the ban reason string, searched for a version pattern
@@ -826,7 +827,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Get router capabilities string from NetDB.
+     * <p>Get router capabilities string from NetDB.
      *
      * @param hash the router hash to look up, null yields the empty string
      * @return caps string or empty string
@@ -847,7 +848,7 @@ class BanlistRenderer {
     }
 
     /**
-     * Rewrites a ban reason for display.
+     * <p>Rewrites a ban reason for display.
      *
      * @param reason the reason as logged
      * @param routerVersion the version string extracted from it

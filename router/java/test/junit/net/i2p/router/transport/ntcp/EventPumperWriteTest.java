@@ -11,7 +11,7 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
 /**
- * Unit tests for {@link EventPumper#writeOneBuffer(NTCPConnection, SocketChannel)},
+ * <p>Unit tests for {@link EventPumper#writeOneBuffer(NTCPConnection, SocketChannel)},
  * the single-buffer step of the NTCP write drain. Pins the exact state machine
  * governing the drain loop: empty head buffers are discarded silently, a zero-byte
  * write never consumes the head buffer so the drain stays BLOCKED, a partial write
@@ -30,7 +30,7 @@ import org.mockito.stubbing.Answer;
 public class EventPumperWriteTest {
 
     /**
-     * An Answer that consumes n bytes from the buffer, like a real SocketChannel.
+     * <p>An Answer that consumes n bytes from the buffer, like a real SocketChannel.
      *
      * @param n maximum number of bytes the stub advances the buffer position by,
      *          in bytes; the answer takes less when the buffer holds less

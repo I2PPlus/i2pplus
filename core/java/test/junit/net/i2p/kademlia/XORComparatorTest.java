@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Tests for XORComparator, the XOR-distance ordering used by the DHT.
+ * <p>Tests for XORComparator, the XOR-distance ordering used by the DHT.
  * Covers exact distance computation, ordering invariants, and the
  * tie-break on identical hashes.
  *
@@ -20,7 +20,7 @@ import java.util.List;
 public class XORComparatorTest {
 
     /**
-     * Hash with all bytes zero.
+     * <p>Hash with all bytes zero.
      *
      * @param b the leading bytes to set, copied in from the front of the hash
      * @return a hash of full length with b at the front and the rest zero
@@ -107,7 +107,7 @@ public class XORComparatorTest {
     }
 
     /**
-     * Reference XOR distance comparison for verification.
+     * <p>Reference XOR distance comparison for verification.
      *
      * @param base the hash both operands are measured against
      * @param lhs the bytes of the first hash

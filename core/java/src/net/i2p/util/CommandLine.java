@@ -9,7 +9,7 @@ import java.util.Locale;
 import net.i2p.CoreVersion;
 
 /**
- * Simple command line access to various utilities.
+ * <p>Simple command line access to various utilities.
  * Not a public API. Subject to change.
  * Apps and plugins should use specific classes.
  *
@@ -17,7 +17,7 @@ import net.i2p.CoreVersion;
  */
 public class CommandLine {
 
-    /** List of available command classes. */
+    /** <p>List of available command classes. */
     protected static final List<String> CLASSES = Collections.unmodifiableList(Arrays.asList(new String[] {
         "help",
         "freenet.support.CPUInformation.CPUID",
@@ -53,11 +53,11 @@ public class CommandLine {
         "net.i2p.util.ZipFileComment"
     }));
 
-    /** Not instantiable; this class only serves the static {@link #main} entry point. */
+    /** <p>Not instantiable; this class only serves the static {@link #main} entry point. */
     protected CommandLine() {}
 
     /**
-     * Entry point for command line utilities.
+     * <p>Entry point for command line utilities.
      *
      * @param args a subcommand naming a class to run; empty prints the usage
      */
@@ -70,7 +70,7 @@ public class CommandLine {
     }
 
     /**
-     * Will only return if command not found.
+     * <p>Will only return if command not found.
      *
      * @param args a subcommand, optionally followed by its own arguments, which
      *             are passed through to the matching class's main
@@ -113,7 +113,7 @@ public class CommandLine {
         }
     }
 
-    /** Prints how to invoke this command-line tool. */
+    /** <p>Prints how to invoke this command-line tool. */
     private static void usage() {
         System.err.println(
                 "I2P Core version " + CoreVersion.VERSION + '\n' + "USAGE: java -jar /path/to/i2p.jar command [args]");
@@ -121,7 +121,7 @@ public class CommandLine {
     }
 
     /**
-     * Print the list of available commands.
+     * <p>Print the list of available commands.
      *
      * @param classes list of classes to display
      */

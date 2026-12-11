@@ -11,7 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
 
 /**
- * OutputStream to InputStream adapter.
+ * <p>OutputStream to InputStream adapter.
  * Zero-copy where possible. Unsynchronized.
  * This is NOT a Pipe.
  * Do NOT reset after writing.
@@ -21,14 +21,14 @@ import java.util.Arrays;
 public class ByteArrayStream extends ByteArrayOutputStream {
 
     /**
-     * Creates a new byte array output stream.
+     * <p>Creates a new byte array output stream.
      */
     public ByteArrayStream() {
         super();
     }
 
     /**
-     * Creates a new byte array output stream with the specified size.
+     * <p>Creates a new byte array output stream with the specified size.
      *
      * @param size the initial size of the internal buffer
      */
@@ -37,7 +37,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Resets this stream to the beginning.
+     * <p>Resets this stream to the beginning.
      *
      * @throws IllegalStateException if previously written
      */
@@ -47,7 +47,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Returns the byte array containing the written data.
+     * <p>Returns the byte array containing the written data.
      * Zero-copy only if the data fills the buffer.
      * Use {@link #asInputStream()} for guaranteed zero-copy.
      *
@@ -60,7 +60,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Creates an input stream from the written data.
+     * <p>Creates an input stream from the written data.
      * All data previously written. Zero-copy. Not a Pipe.
      * Data written after this call will not appear.
      *
@@ -71,7 +71,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Copies all written data to the target array.
+     * <p>Copies all written data to the target array.
      *
      * @param target the array to copy the written data into
      * @param offset the offset in the target array
@@ -81,7 +81,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Verifies the signature of the written data.
+     * <p>Verifies the signature of the written data.
      *
      * @param signature the signature to verify
      * @param verifyingKey the public key to verify with
@@ -92,7 +92,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Verifies the signature of the written data.
+     * <p>Verifies the signature of the written data.
      *
      * @param ctx the application context
      * @param signature the signature to verify
@@ -104,7 +104,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Signs the written data.
+     * <p>Signs the written data.
      *
      * @param signingKey the private key to sign with
      * @return the signature, or null on error
@@ -114,7 +114,7 @@ public class ByteArrayStream extends ByteArrayOutputStream {
     }
 
     /**
-     * Signs the written data.
+     * <p>Signs the written data.
      *
      * @param ctx the application context
      * @param signingKey the private key to sign with

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests SAMUtils standalone parsing logic.
+ * <p>Tests SAMUtils standalone parsing logic.
  *
  * @since 0.9.70+
  */

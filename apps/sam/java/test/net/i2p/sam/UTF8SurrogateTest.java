@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * A supplementary character in a SAM command line survives as both of its
+ * <p>A supplementary character in a SAM command line survives as both of its
  * surrogates, and the bytes after the command line stay on the stream.
  *
  * <p>{@link UTF8Reader} exists so the header of a SAM connection can be read as
@@ -26,23 +26,23 @@ import org.junit.Test;
  */
 public class UTF8SurrogateTest {
 
-    /** Holds no state; each case feeds one buffer to the reader. */
+    /** <p>Holds no state; each case feeds one buffer to the reader. */
     public UTF8SurrogateTest() {}
 
-    /** The emoji the client puts in a quoted SAM value (U+1F600). */
+    /** <p>The emoji the client puts in a quoted SAM value (U+1F600). */
     private static final String EMOJI = new String(Character.toChars(0x1F600));
 
-    /** The command text ahead of the emoji. */
+    /** <p>The command text ahead of the emoji. */
     private static final String PREFIX = "SESSION CREATE STYLE=TUNNEL NICKNAME=";
 
-    /** The command text after the emoji, before the newline. */
+    /** <p>The command text after the emoji, before the newline. */
     private static final String SUFFIX = " \"";
 
-    /** The three binary bytes that follow the command line. */
+    /** <p>The three binary bytes that follow the command line. */
     private static final byte[] PAYLOAD = new byte[] { 0x01, 0x02, 0x03 };
 
     /**
-     * The line comes back exactly as it was sent, both surrogates included, so
+     * <p>The line comes back exactly as it was sent, both surrogates included, so
      * the code point the client typed is the code point the parser sees. At HEAD
      * the low surrogate was dropped and the nickname held an unpaired U+D83D.
      *
@@ -58,7 +58,7 @@ public class UTF8SurrogateTest {
     }
 
     /**
-     * Two supplementary characters in a row both arrive intact - the pending half
+     * <p>Two supplementary characters in a row both arrive intact - the pending half
      * of one pair must not be overwritten by the next.
      *
      * @throws IOException if the reader refuses a well-formed line
@@ -71,7 +71,7 @@ public class UTF8SurrogateTest {
     }
 
     /**
-     * The half of a surrogate pair held between calls is handed back without
+     * <p>The half of a surrogate pair held between calls is handed back without
      * reading a byte, which is the whole reason this reader is unbuffered: the
      * bytes after the command line belong to whatever reads them next.
      *
@@ -95,7 +95,7 @@ public class UTF8SurrogateTest {
     }
 
     /**
-     * Reading the line leaves the binary tail on the stream, unread, which is what
+     * <p>Reading the line leaves the binary tail on the stream, unread, which is what
      * the SAM handlers rely on when they pass the connection on as a stream.
      *
      * @throws IOException if the reader refuses a well-formed line
@@ -119,7 +119,7 @@ public class UTF8SurrogateTest {
     }
 
     /**
-     * The ordinary multi-byte cases still decode, so widening the decode buffer
+     * <p>The ordinary multi-byte cases still decode, so widening the decode buffer
      * to two characters cost nothing on the path every SAM client uses.
      *
      * @throws IOException if the reader refuses a well-formed line
@@ -132,7 +132,7 @@ public class UTF8SurrogateTest {
     }
 
     /**
-     * Reads one line, up to and not including the newline.
+     * <p>Reads one line, up to and not including the newline.
      *
      * @param text the bytes to read, as text to convert
      * @return the characters before the newline
@@ -158,7 +158,7 @@ public class UTF8SurrogateTest {
     }
 
     /**
-     * The payload bytes appended after a command line, as text that round-trips
+     * <p>The payload bytes appended after a command line, as text that round-trips
      * through {@link #bytes(String)} unchanged.
      *
      * @return three bytes below 0x80, so no decoding is involved
@@ -168,18 +168,18 @@ public class UTF8SurrogateTest {
     }
 
     /**
-     * A stream that counts the read() calls its reader makes, so a test can see a
+     * <p>A stream that counts the read() calls its reader makes, so a test can see a
      * byte consumed and never returned.
      *
      * @since 0.9.72+
      */
     private static final class CountingInputStream extends InputStream {
 
-        /** The bytes handed out, in order. */
+        /** <p>The bytes handed out, in order. */
         private final byte[] _data;
-        /** How far into those bytes the reader has got. */
+        /** <p>How far into those bytes the reader has got. */
         private int _pos;
-        /** How many one-byte read() calls have been made. */
+        /** <p>How many one-byte read() calls have been made. */
         private int _reads;
 
         /**

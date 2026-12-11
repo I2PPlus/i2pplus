@@ -14,7 +14,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Pool of running threads which will process any read bytes on any of the
+ * <p>Pool of running threads which will process any read bytes on any of the
  * NTCPConnections, including decryption of the data read, connection
  * handshaking, parsing bytes into I2NP messages, etc.
  * Provides efficient buffer management and connection lifecycle coordination.
@@ -23,29 +23,29 @@ import net.i2p.util.ThreadNames;
  * @since 0.9.16 (dynamic resizing since 0.9.70+)
  */
 public class Reader {
-    /** Logger for the NTCP reader. */
+    /** <p>Logger for the NTCP reader. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
 
-    /** Connections waiting for a runner. */
+    /** <p>Connections waiting for a runner. */
     private final Set<NTCPConnection> _pendingConnections;
-    /** Connections being read by a runner. */
+    /** <p>Connections being read by a runner. */
     private final Set<NTCPConnection> _liveReads;
-    /** Connections to read after the live ones. */
+    /** <p>Connections to read after the live ones. */
     private final Set<NTCPConnection> _readAfterLive;
-    /** The running reader threads. */
+    /** <p>The running reader threads. */
     private final CopyOnWriteArrayList<Runner> _runners;
-    /** Number of reader threads. */
+    /** <p>Number of reader threads. */
     private static volatile int _threadCount = SystemVersion.isSlow() ? 2 : Math.max(SystemVersion.getCores() / 2, 3);
-    /** Fewest reader threads allowed. */
+    /** <p>Fewest reader threads allowed. */
     private static final int MIN_THREADS = 2;
-    /** Most reader threads allowed. */
+    /** <p>Most reader threads allowed. */
     private static final int MAX_THREADS = 16;
-    /** Numbers for the reader threads, harvested back when a runner stops. */
+    /** <p>Numbers for the reader threads, harvested back when a runner stops. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
     /**
-     * Stem of every reader thread's name. The Tuner attributes CPU time to
+     * <p>Stem of every reader thread's name. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, and it
      * scales this pool from that figure, so the stem here and the Tuner's stage
      * table are one fact, not two that can drift.
@@ -53,11 +53,11 @@ public class Reader {
      * @since 0.9.72+
      */
     public static final String THREAD_NAME_PREFIX = "NTCPRX";
-    /** Tracks how many runner threads are actively processing (not parked). */
+    /** <p>Tracks how many runner threads are actively processing (not parked). */
     private final AtomicInteger _activeCount = new AtomicInteger();
 
     /**
-     * Reader thread pool for the given context.
+     * <p>Reader thread pool for the given context.
      * @param ctx the router context supplying the log and the clock
      */
     public Reader(RouterContext ctx) {
@@ -70,19 +70,19 @@ public class Reader {
     }
 
     /**
-     * Reader thread count.
+     * <p>Reader thread count.
      * @return the target number of reader threads, 2 to 16
      */
     public static int getThreadCount() { return _threadCount; }
 
     /**
-     * Number of threads currently processing (not parked).
+     * <p>Number of threads currently processing (not parked).
      * @return the count of runners that are inside the read loop
      */
     public int getActiveCount() { return _activeCount.get(); }
 
     /**
-     * Reader pool utilization as a ratio (0.0-1.0).
+     * <p>Reader pool utilization as a ratio (0.0-1.0).
      * NaN if no runners are active (pool not started).
      *
      * @return the utilization as a ratio from 0.0 to 1.0, or NaN if no runners are active
@@ -92,13 +92,13 @@ public class Reader {
         return size > 0 ? (double) _activeCount.get() / size : Double.NaN;
     }
     /**
-     * Reader thread count, bounded by MIN_THREADS-MAX_THREADS.
+     * <p>Reader thread count, bounded by MIN_THREADS-MAX_THREADS.
      * @param count the requested target, clamped into the range 2 to 16
      */
     public static void setThreadCount(int count) { _threadCount = Math.max(MIN_THREADS, Math.min(MAX_THREADS, count)); }
 
     /**
-     * Starts the given number of reader threads.
+     * <p>Starts the given number of reader threads.
      * @param numReaders how many runners to add to those already started
      */
     public synchronized void startReading(int numReaders) {
@@ -107,7 +107,7 @@ public class Reader {
         }
     }
 
-    /** Starts one more reader thread if needed. */
+    /** <p>Starts one more reader thread if needed. */
     private void startRunner() {
         Runner r = new Runner();
         _runners.add(r);
@@ -115,7 +115,7 @@ public class Reader {
     }
 
     /**
-     * Dynamically adjust thread count to match the target.
+     * <p>Dynamically adjust thread count to match the target.
      * @since 0.9.70+
      */
     public void adjustThreads() {
@@ -138,7 +138,7 @@ public class Reader {
         }
     }
 
-    /** Stop all reader threads. */
+    /** <p>Stop all reader threads. */
     public synchronized void stopReading() {
         while (!_runners.isEmpty()) {
             Runner r = _runners.remove(0);
@@ -151,7 +151,7 @@ public class Reader {
     }
 
     /**
-     * Registers a connection to be read. High-frequency per-buffer path.
+     * <p>Registers a connection to be read. High-frequency per-buffer path.
      * @param con the connection with data waiting to be read
      */
     public void wantsRead(NTCPConnection con) {
@@ -174,7 +174,7 @@ public class Reader {
     }
 
     /**
-     * Removes a closed connection from the queues.
+     * <p>Removes a closed connection from the queues.
      * @param con the connection to drop from the pending and read-after-live queues
      */
     public void connectionClosed(NTCPConnection con) {
@@ -185,17 +185,17 @@ public class Reader {
         }
     }
 
-    /** Thread reading the assigned connections. */
+    /** <p>Thread reading the assigned connections. */
     private class Runner implements Runnable {
-        /** True to stop the runner after the current pass. */
+        /** <p>True to stop the runner after the current pass. */
         private volatile boolean _stop;
 
-        /** Builds a reader runner thread. */
+        /** <p>Builds a reader runner thread. */
         public Runner() {
             // Intentionally empty - default constructor
         }
 
-        /** Asks the runner to stop. */
+        /** <p>Asks the runner to stop. */
         public void stop() { _stop = true; }
 
         public void run() {
@@ -258,7 +258,7 @@ public class Reader {
     }
 
     /**
-     * Process everything read.
+     * <p>Process everything read.
      * Return read buffers back to the pool as we process them.
      *
      * @param con the connection whose read buffers are processed, ignored if null

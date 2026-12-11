@@ -8,7 +8,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
- * Store a single comment and/or rating. Unmodifiable except for marking as hidden. Stores a
+ * <p>Store a single comment and/or rating. Unmodifiable except for marking as hidden. Stores a
  * one-second timestamp but designed so identical comments within a certain time frame (bucket) are
  * equal. Don't store in a plain set - see {@link #equals}.
  *
@@ -16,38 +16,38 @@ import net.i2p.data.DataHelper;
  */
 public class Comment implements Comparable<Comment> {
 
-    /** The comment text. */
+    /** <p>The comment text. */
     private final String text;
-    /** The name of the commenter. */
+    /** <p>The name of the commenter. */
     private final String name;
-    /** When the comment was written, seconds since 1/1/2005. */
+    /** <p>When the comment was written, seconds since 1/1/2005. */
     private final int time;
-    /** The rating the commenter gave. */
+    /** <p>The rating the commenter gave. */
     private final byte rating;
-    /** True if we wrote the comment. */
+    /** <p>True if we wrote the comment. */
     private final boolean byMe;
-    /** True to keep the comment out of the display. */
+    /** <p>True to keep the comment out of the display. */
     private boolean hidden;
-    /** Sequence number of the created comments. */
+    /** <p>Sequence number of the created comments. */
     private static final AtomicInteger _id = new AtomicInteger();
-    /** This comment's position in that sequence. */
+    /** <p>This comment's position in that sequence. */
     private final int id = _id.incrementAndGet();
 
-    /** Maximum length of a commenter name. */
+    /** <p>Maximum length of a commenter name. */
     public static final int MAX_NAME_LEN = 32;
-    /** Longest comment text accepted, the IRC limit more or less. */
+    /** <p>Longest comment text accepted, the IRC limit more or less. */
     private static final int MAX_TEXT_LEN = 512;
-    /** Width of the comment time buckets. */
+    /** <p>Width of the comment time buckets. */
     private static final int BUCKET_SIZE = 4 * 60 * 60 * 1000;
-    /** Factor shrinking the bucket times. */
+    /** <p>Factor shrinking the bucket times. */
     private static final long TIME_SHRINK = 1000L;
-    /** Largest clock skew accepted in a comment. */
+    /** <p>Largest clock skew accepted in a comment. */
     private static final int MAX_SKEW = (int) (BUCKET_SIZE / TIME_SHRINK);
-    /** Epoch of the comment times, 1/1/2005. */
+    /** <p>Epoch of the comment times, 1/1/2005. */
     private static final long TIME_OFFSET = 1104537600000L;
 
     /**
-     * My comment, now.
+     * <p>My comment, now.
      *
      * @param text may be null, will be truncated to max length, newlines replaced with spaces
      * @param name may be null, will be truncated to max length, newlines and commas removed
@@ -58,7 +58,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Create a comment with the specified text, name, rating, time, and ownership.
+     * <p>Create a comment with the specified text, name, rating, time, and ownership.
      *
      * @param text may be null, will be truncated to max length, newlines replaced with spaces
      * @param name may be null, will be truncated to max length, newlines and commas removed
@@ -96,7 +96,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Returns the comment text.
+     * <p>Returns the comment text.
      *
      * @return the text, or null if no text
      */
@@ -105,7 +105,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Returns the commenter's name.
+     * <p>Returns the commenter's name.
      *
      * @return the name, or null if anonymous
      */
@@ -114,7 +114,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Returns the rating (0-5).
+     * <p>Returns the rating (0-5).
      *
      * @return the rating value
      */
@@ -123,7 +123,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Returns the comment timestamp in java time (milliseconds since epoch).
+     * <p>Returns the comment timestamp in java time (milliseconds since epoch).
      *
      * @return the scaled offset timestamp, or 0 if the stored value is below
      *         the base offset
@@ -133,7 +133,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Returns whether this comment was posted by the local user.
+     * <p>Returns whether this comment was posted by the local user.
      *
      * @return true if the comment is from the local user
      */
@@ -142,7 +142,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Returns whether this comment is hidden (deleted by the user).
+     * <p>Returns whether this comment is hidden (deleted by the user).
      *
      * @return true if hidden
      */
@@ -150,12 +150,13 @@ public class Comment implements Comparable<Comment> {
         return hidden;
     }
 
-    /** Mark this comment as hidden. */
+    /** <p>Mark this comment as hidden. */
     void setHidden() {
         hidden = true;
     }
 
     /**
+     * <p>
      * Returns a unique ID for this comment, usable with {@link org.klomp.snark.comments.CommentSet#remove}int).
      * Not persisted across restarts.
      *
@@ -166,7 +167,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Compares comments in reverse chronological order (newest first).
+     * <p>Compares comments in reverse chronological order (newest first).
      * Falls back to rating, then name, then text for ties.
      *
      * @param c the other Comment to compare to
@@ -193,7 +194,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Converts this comment to a persistent string representation.
+     * <p>Converts this comment to a persistent string representation.
      *
      * @return comma-separated string of time,rating,mine,hidden,name,text
      */
@@ -215,7 +216,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Parses a comment from its persistent string representation.
+     * <p>Parses a comment from its persistent string representation.
      *
      * @param s the persistent string
      * @return the parsed Comment, or null if parsing fails
@@ -237,7 +238,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Returns the bucket number for hash-based grouping.
+     * <p>Returns the bucket number for hash-based grouping.
      *
      * @return the bucket number
      */
@@ -247,7 +248,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Comments within 10 minutes (not necessarily in same bucket) and otherwise equal are
+     * <p>Comments within 10 minutes (not necessarily in same bucket) and otherwise equal are
      * considered equal. Violates contract, as equal objects may have different hashcodes and be in
      * adjacent buckets.
      */
@@ -262,7 +263,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Checks equality ignoring the timestamp, comparing only rating, text, and name.
+     * <p>Checks equality ignoring the timestamp, comparing only rating, text, and name.
      *
      * @param c the other Comment to compare to
      * @return true if rating, text, and name match
@@ -272,7 +273,7 @@ public class Comment implements Comparable<Comment> {
     }
 
     /**
-     * Compares two possibly null strings for equality.
+     * <p>Compares two possibly null strings for equality.
      *
      * @param lhs the first string, null allowed
      * @param rhs the second string, null allowed

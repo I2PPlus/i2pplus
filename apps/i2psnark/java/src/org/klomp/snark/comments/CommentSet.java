@@ -24,7 +24,7 @@ import net.i2p.util.SecureFileOutputStream;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Store comments.
+ * <p>Store comments.
  *
  * <p>Optimized for fast checking of duplicates, and retrieval of ratings. Removes are not really
  * removed, only marked as hidden, so they don't reappear. Duplicates are detected based on an
@@ -38,42 +38,42 @@ import java.nio.charset.StandardCharsets;
  */
 public class CommentSet extends AbstractSet<Comment> {
 
-    /** The comments, by time bucket. */
+    /** <p>The comments, by time bucket. */
     private final HashMap<Integer, List<Comment>> map;
-    /** The comments not hidden. */
+    /** <p>The comments not hidden. */
     private int size;
-    /** The comments including the hidden ones. */
+    /** <p>The comments including the hidden ones. */
     private int realSize;
-    /** The rating we gave the torrent. */
+    /** <p>The rating we gave the torrent. */
     private int myRating;
-    /** The sum of all the ratings. */
+    /** <p>The sum of all the ratings. */
     private int totalRating;
-    /** The ratings counted in the sum. */
+    /** <p>The ratings counted in the sum. */
     private int ratingSize;
-    /** Total length of the comment texts. */
+    /** <p>Total length of the comment texts. */
     private int totalTextSize;
-    /** When the newest comment was written. */
+    /** <p>When the newest comment was written. */
     private long latestCommentTime;
-    /** True if the set changed since the last save. */
+    /** <p>True if the set changed since the last save. */
     private boolean modified;
 
-    /** Maximum number of comments allowed. */
+    /** <p>Maximum number of comments allowed. */
     public static final int MAX_SIZE = 256;
 
     /**
-     * Total text length allowed across the comments, so the set does
+     * <p>Total text length allowed across the comments, so the set does
      * not hold 256 comments of 512 characters each.
      */
     private static final int MAX_TOTAL_TEXT_LEN = MAX_SIZE * 16;
 
-    /** Builds an empty comment set. */
+    /** <p>Builds an empty comment set. */
     private CommentSet() {
         super();
         map = new HashMap<>(4);
     }
 
     /**
-     * Creates a CommentSet from a collection of comments.
+     * <p>Creates a CommentSet from a collection of comments.
      *
      * @param coll the initial collection of comments
      */
@@ -84,7 +84,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Creates a CommentSet by reading from a gzipped file.
+     * <p>Creates a CommentSet by reading from a gzipped file.
      *
      * @param file the gzipped file to read from
      * @throws IOException if an I/O error occurs
@@ -104,7 +104,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Saves this CommentSet to a gzipped file. Not sorted, includes hidden comments.
+     * <p>Saves this CommentSet to a gzipped file. Not sorted, includes hidden comments.
      * Sets {@link #isModified()} to false on success.
      *
      * @param file the file to write to
@@ -126,7 +126,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Adds a comment to this set. Enforces max size and max total text length.
+     * <p>Adds a comment to this set. Enforces max size and max total text length.
      * Checks for duplicates based on approximate time range.
      *
      * @param c the comment to add
@@ -172,7 +172,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Hides a comment (does not actually remove it from the underlying set).
+     * <p>Hides a comment (does not actually remove it from the underlying set).
      *
      * @param o the Comment to hide
      * @return true if present and not previously hidden
@@ -197,6 +197,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
+     * <p>
      * Hides a comment by its unique ID (as returned by {@link org.klomp.snark.comments.Comment#getID}).
      *
      * @param id the comment ID to hide
@@ -215,7 +216,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Hides all of my ratings with empty text, except the specified ID.
+     * <p>Hides all of my ratings with empty text, except the specified ID.
      *
      * @param exceptID the comment ID to preserve
      */
@@ -231,7 +232,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Updates statistics when adding a comment. The comment may be hidden.
+     * <p>Updates statistics when adding a comment. The comment may be hidden.
      *
      * @param c the comment to add stats for
      */
@@ -257,7 +258,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Updates statistics when removing a comment. Call before setting hidden.
+     * <p>Updates statistics when removing a comment. Call before setting hidden.
      *
      * @param c the comment to remove stats for
      */
@@ -278,7 +279,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Returns the timestamp of the most recent non-hidden comment.
+     * <p>Returns the timestamp of the most recent non-hidden comment.
      * Not adjusted when the latest comment is subsequently hidden.
      *
      * @return the timestamp in milliseconds
@@ -288,7 +289,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Returns whether this set has been modified since instantiation or last save.
+     * <p>Returns whether this set has been modified since instantiation or last save.
      *
      * @return true if modified
      */
@@ -297,7 +298,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Returns the local user's rating, or 0 if none.
+     * <p>Returns the local user's rating, or 0 if none.
      *
      * @return 0 if none, or 1-5
      */
@@ -306,7 +307,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Returns the number of ratings making up the average rating.
+     * <p>Returns the number of ratings making up the average rating.
      *
      * @return the count of ratings
      */
@@ -315,7 +316,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Returns the average rating from all non-hidden, non-local comments.
+     * <p>Returns the average rating from all non-hidden, non-local comments.
      *
      * @return 0 if none, or 1-5
      */
@@ -325,7 +326,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Clears all comments including hidden ones. Resets all statistics to zero.
+     * <p>Clears all comments including hidden ones. Resets all statistics to zero.
      */
     @Override
     public void clear() {
@@ -342,7 +343,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Returns the number of non-hidden comments. May be more than what iterator() returns
+     * <p>Returns the number of non-hidden comments. May be more than what iterator() returns
      * due to additional deduping.
      *
      * @return the non-hidden count
@@ -352,7 +353,7 @@ public class CommentSet extends AbstractSet<Comment> {
     }
 
     /**
-     * Returns an iterator over non-hidden comments in reverse-sort order (newest first).
+     * <p>Returns an iterator over non-hidden comments in reverse-sort order (newest first).
      * Thread-safe after this call. Changes after this call are not reflected.
      * iter.{@link #remove} has no effect on the underlying set.
      *

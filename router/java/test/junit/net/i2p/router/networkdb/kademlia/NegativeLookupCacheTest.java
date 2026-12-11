@@ -16,7 +16,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for {@link NegativeLookupCache} count-based caching semantics.
+ * <p>Tests for {@link NegativeLookupCache} count-based caching semantics.
  *
  * Pins the contract the data plane relies on: repeated lookup failures
  * accumulate toward {@code netdb.negativeCache.maxFails} within the cleaner
@@ -51,7 +51,7 @@ public class NegativeLookupCacheTest {
     }
 
     /**
-     * A Destination with a complete KeysAndCert so calculateHash() works.
+     * <p>A Destination with a complete KeysAndCert so calculateHash() works.
      *
      * @param seed written into the last byte of the public key and the first two
      *             bytes of the signing key, so different seeds hash to different
@@ -281,7 +281,7 @@ public class NegativeLookupCacheTest {
     }
 
     /**
-     * Put a system property back the way the test found it.
+     * <p>Put a system property back the way the test found it.
      *
      * @param key the property name
      * @param old the value to restore, or null when it was unset

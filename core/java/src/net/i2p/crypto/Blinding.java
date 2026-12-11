@@ -20,34 +20,34 @@ import java.util.zip.CRC32;
 import java.util.zip.Checksum;
 
 /**
- * Utilities for Blinding EdDSA keys.
+ * <p>Utilities for Blinding EdDSA keys.
  * PRELIMINARY - Subject to change - see proposal 123.
  *
  * @since 0.9.38
  */
 public final class Blinding {
 
-    /** Signature type of blinded Ed25519. */
+    /** <p>Signature type of blinded Ed25519. */
     private static final SigType TYPE = SigType.EdDSA_SHA512_Ed25519;
-    /** Signature type of blinded RedDSA. */
+    /** <p>Signature type of blinded RedDSA. */
     private static final SigType TYPER = SigType.RedDSA_SHA512_Ed25519;
-    /** The HKDF info string of the blinding. */
+    /** <p>The HKDF info string of the blinding. */
     private static final String INFO = "i2pblinding1";
-    /** The HKDF info string for generating alpha. */
+    /** <p>The HKDF info string for generating alpha. */
     private static final byte[] INFO_ALPHA = DataHelper.getASCII("I2PGenerateAlpha");
 
-    /** Flag for a two byte blinding factor. */
+    /** <p>Flag for a two byte blinding factor. */
     private static final byte FLAG_TWOBYTE = 0x01;
-    /** Flag for a secret blinding factor. */
+    /** <p>Flag for a secret blinding factor. */
     private static final byte FLAG_SECRET = 0x02;
-    /** Flag for authenticated blinding. */
+    /** <p>Flag for authenticated blinding. */
     private static final byte FLAG_AUTH = 0x04;
 
-    /** Date format of the blinding epochs. */
+    /** <p>Date format of the blinding epochs. */
     private static final String FORMAT = "yyyyMMdd";
-    /** Length of the epoch date string. */
+    /** <p>Length of the epoch date string. */
     private static final int LENGTH = FORMAT.length();
-    /** The date formatter, one per thread. */
+    /** <p>The date formatter, one per thread. */
     private static final ThreadLocal<SimpleDateFormat> _DATE_FMT = new ThreadLocal<SimpleDateFormat>() {
         @Override
         protected SimpleDateFormat initialValue() {
@@ -58,20 +58,20 @@ public final class Blinding {
     };
 
     /**
-     * Cached HKDF for {@link #generateAlpha}, which is called once per blinded
+     * <p>Cached HKDF for {@link #generateAlpha}, which is called once per blinded
      * destination. HKDF is stateless (it only holds the context, and the
      * context's HMAC256Generator is itself thread-safe), so one instance per
      * context is reusable and saves an allocation per call.
      */
     private static volatile HKDF _hkdf;
-    /** The context {@link #_hkdf} was built for, so a context change forces a rebuild. */
+    /** <p>The context {@link #_hkdf} was built for, so a context change forces a rebuild. */
     private static volatile I2PAppContext _hkdfCtx;
 
-    /** Not called, the blinding class is never instantiated. */
+    /** <p>Not called, the blinding class is never instantiated. */
     private Blinding() {}
 
     /**
-     * Get the shared HKDF for a context.
+     * <p>Get the shared HKDF for a context.
      * The cached instance is rebuilt if the context differs, so a non-global
      * context never ends up using a HKDF bound to a different one. A racy
      * double build is harmless, as both instances are equivalent.
@@ -94,7 +94,7 @@ public final class Blinding {
     }
 
     /**
-     * Only for SigTypes EdDSA_SHA512_Ed25519 and RedDSA_SHA512_Ed25519.
+     * <p>Only for SigTypes EdDSA_SHA512_Ed25519 and RedDSA_SHA512_Ed25519.
      *
      * @param key must be SigType EdDSA_SHA512_Ed25519 or RedDSA_SHA512_Ed25519
      * @param alpha must be SigType RedDSA_SHA512_Ed25519
@@ -115,7 +115,7 @@ public final class Blinding {
     }
 
     /**
-     * Only for SigTypes EdDSA_SHA512_Ed25519 and RedDSA_SHA512_Ed25519.
+     * <p>Only for SigTypes EdDSA_SHA512_Ed25519 and RedDSA_SHA512_Ed25519.
      *
      * @param key must be SigType EdDSA_SHA512_Ed25519 or RedDSA_SHA512_Ed25519
      * @param alpha must be SigType RedDSA_SHA512_Ed25519
@@ -136,7 +136,7 @@ public final class Blinding {
     }
 
     /**
-     * Only for SigType EdDSA_SHA512_Ed25519.
+     * <p>Only for SigType EdDSA_SHA512_Ed25519.
      *
      * @param key must be SigType RedDSA_SHA512_Ed25519
      * @param alpha must be SigType RedDSA_SHA512_Ed25519
@@ -156,7 +156,7 @@ public final class Blinding {
     }
 
     /**
-     * Generate alpha for current time.
+     * <p>Generate alpha for current time.
      * Only for SigType EdDSA_SHA512_Ed25519.
      *
      * @param ctx the application context
@@ -172,7 +172,7 @@ public final class Blinding {
     }
 
     /**
-     * Generate alpha for the given time.
+     * <p>Generate alpha for the given time.
      * Only for SigType EdDSA_SHA512_Ed25519 or RedDSA_SHA512_Ed25519.
      *
      * @param ctx the application context
@@ -214,7 +214,7 @@ public final class Blinding {
     }
 
     /**
-     * What's the default blinded type for a given unblinded type?
+     * <p>What's the default blinded type for a given unblinded type?
      *
      * @param unblindedType the unblinded signature type
      * @return non-null
@@ -226,7 +226,7 @@ public final class Blinding {
     }
 
     /**
-     * Decode a new-format b32 address.
+     * <p>Decode a new-format b32 address.
      * See proposal 149.
      *
      * @param ctx the application context
@@ -245,7 +245,7 @@ public final class Blinding {
     }
 
     /**
-     * Decode a new-format b32 address.
+     * <p>Decode a new-format b32 address.
      * See proposal 149.
      * NOTE: Not for external use, use decode(String).
      *
@@ -288,7 +288,7 @@ public final class Blinding {
     }
 
     /**
-     * Encode a public key as a new-format b32 address.
+     * <p>Encode a public key as a new-format b32 address.
      * See proposal 149.
      *
      * @param key the signing public key to encode
@@ -301,7 +301,7 @@ public final class Blinding {
     }
 
     /**
-     * Encode a public key as a new-format b32 address.
+     * <p>Encode a public key as a new-format b32 address.
      * See proposal 149.
      *
      * @param key the signing public key to encode
@@ -333,7 +333,7 @@ public final class Blinding {
     }
 
     /**
-     * Command-line tool for encoding/decoding b32 addresses.
+     * <p>Command-line tool for encoding/decoding b32 addresses.
      *
      * @param args the sole command-line argument, a b32 address to decode
      * @throws Exception if the argument is not a valid b32 address

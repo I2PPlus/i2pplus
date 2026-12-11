@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Unit tests for the pure, package-visible decision helpers extracted from
+ * <p>Unit tests for the pure, package-visible decision helpers extracted from
  * {@link InboundEstablishState2#gotRI}:
  * {@link InboundEstablishState2#selectSessionAddress}, {@link InboundEstablishState2#parseMTU}
  * and {@link InboundEstablishState2#storeFailureReason}. They are exercised without
@@ -23,14 +23,14 @@ import org.junit.Test;
 public class GotRIDecisionTest {
 
     /**
-     * Test instance; each test builds one peer address or one published date and
+     * <p>Test instance; each test builds one peer address or one published date and
      * reads back the decision the helper makes about it.
      */
     public GotRIDecisionTest() {
     }
 
     /**
-     * A peer's published address: the given transport style and host, port 12345,
+     * <p>A peer's published address: the given transport style and host, port 12345,
      * and any extra options as name/value pairs.
      *
      * @param style the transport style, SSU2 or SSU
@@ -51,7 +51,7 @@ public class GotRIDecisionTest {
     // ----- selectSessionAddress -----
 
     /**
-     * A single SSU2 address is used exactly as published, and a host name rather
+     * <p>A single SSU2 address is used exactly as published, and a host name rather
      * than a literal IP is not by itself a reason to reject the peer.
      */
     @Test
@@ -64,7 +64,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An SSU 1 address with no introducer key is still used when it is the only
+     * <p>An SSU 1 address with no introducer key is still used when it is the only
      * one published - the skip below only applies to a peer that also offers
      * SSU2, and refusing the lone address would break the old peers outright.
      */
@@ -77,7 +77,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * When a peer publishes both styles, the SSU 1 address without the "s"
+     * <p>When a peer publishes both styles, the SSU 1 address without the "s"
      * introducer key is passed over in favour of the SSU2 one.
      */
     @Test
@@ -90,7 +90,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An IPv6-only address cannot serve a session that arrived over IPv4, and
+     * <p>An IPv6-only address cannot serve a session that arrived over IPv4, and
      * nothing qualifies rather than a wrong-family address being chosen.
      */
     @Test
@@ -102,7 +102,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The mirror case: an IPv4-only address cannot serve an IPv6 session.
+     * <p>The mirror case: an IPv4-only address cannot serve an IPv6 session.
      */
     @Test
     public void skipsWrongFamilyForIpv6() {
@@ -113,7 +113,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The "caps" option is the peer's own claim about which families it serves and
+     * <p>The "caps" option is the peer's own claim about which families it serves and
      * outranks the shape of the host string, so an IPv4-looking host with the IPv6
      * capability is usable for an IPv6 session.
      */
@@ -126,7 +126,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The address equal to the source the packet arrived on is the peer's own
+     * <p>The address equal to the source the packet arrived on is the peer's own
      * local address, so it is skipped without a complaint, and the next one is
      * chosen and marked as a mismatch.
      */
@@ -141,7 +141,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An address whose IP differs from the source the packet arrived on is
+     * <p>An address whose IP differs from the source the packet arrived on is
      * selected anyway - the caller bans and rejects - and the message names both
      * endpoints so the reader can see which side the peer published.
      */
@@ -162,7 +162,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A Yggdrasil address (0200::/7) is not reachable through the public internet
+     * <p>A Yggdrasil address (0200::/7) is not reachable through the public internet
      * the way SSU addresses are, so it is passed over even when it is published
      * with both capabilities.
      */
@@ -176,7 +176,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An IPv6 address sharing the source's /64 is on the peer's own network and
+     * <p>An IPv6 address sharing the source's /64 is on the peer's own network and
      * not a reachable endpoint, so it is skipped without a mismatch.
      */
     @Test
@@ -189,7 +189,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The IPv6 mismatch is decided the same way as the IPv4 one: the address is
+     * <p>The IPv6 mismatch is decided the same way as the IPv4 one: the address is
      * kept and the caller bans, because a peer publishing an address it did not
      * connect from is spoofing its own RouterInfo.
      */
@@ -203,7 +203,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A host that is neither a literal nor carries a family capability matches
+     * <p>A host that is neither a literal nor carries a family capability matches
      * neither family, so no address qualifies and the handshake is refused with no
      * mismatch to report.
      */
@@ -219,7 +219,7 @@ public class GotRIDecisionTest {
     // ----- parseMTU -----
 
     /**
-     * An SSU2 address with no "mtu" option gets the SSU2 default rather than a
+     * <p>An SSU2 address with no "mtu" option gets the SSU2 default rather than a
      * rejection.
      *
      * @throws Exception on an MTU the helper should have accepted
@@ -231,7 +231,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An SSU 1 IPv6 address with no "mtu" option gets the SSU 1 IPv6 default,
+     * <p>An SSU 1 IPv6 address with no "mtu" option gets the SSU 1 IPv6 default,
      * which is not the SSU2 one.
      *
      * @throws Exception on an MTU the helper should have accepted
@@ -243,7 +243,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An SSU 1 IPv4 address with no "mtu" option gets the SSU 1 IPv4 default.
+     * <p>An SSU 1 IPv4 address with no "mtu" option gets the SSU 1 IPv4 default.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
@@ -254,7 +254,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An "mtu" option that is not a number is ignored rather than rejected - a
+     * <p>An "mtu" option that is not a number is ignored rather than rejected - a
      * peer's malformed option is not a reason to drop an otherwise good session.
      *
      * @throws Exception on an MTU the helper should have accepted
@@ -266,7 +266,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * I2P 1.9.0 published 1276 for SSU 1, below our floor, and those peers are
+     * <p>I2P 1.9.0 published 1276 for SSU 1, below our floor, and those peers are
      * still reachable, so the value is mapped to MIN_MTU instead of rejecting
      * them.
      *
@@ -279,7 +279,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The 1276 workaround is scoped to SSU 1 - an SSU2 address declaring it is
+     * <p>The 1276 workaround is scoped to SSU 1 - an SSU2 address declaring it is
      * too small for SSU2 and is rejected.
      */
     @Test
@@ -289,7 +289,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An SSU2 "mtu" above the maximum is clamped to it rather than rejected, so a
+     * <p>An SSU2 "mtu" above the maximum is clamped to it rather than rejected, so a
      * peer that overstates its MTU still gets a session at ours.
      *
      * @throws Exception on an MTU the helper should have accepted
@@ -301,7 +301,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An SSU2 "mtu" inside the range is used exactly as declared.
+     * <p>An SSU2 "mtu" inside the range is used exactly as declared.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
@@ -312,7 +312,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An SSU2 "mtu" below the floor is the one case that is rejected rather than
+     * <p>An SSU2 "mtu" below the floor is the one case that is rejected rather than
      * clamped, with the options reason, because the session could not carry the
      * peer's own frames.
      */
@@ -323,7 +323,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * SSU 1 IPv4 clamps down to its own floor, not the SSU2 one.
+     * <p>SSU 1 IPv4 clamps down to its own floor, not the SSU2 one.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
@@ -334,7 +334,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * SSU 1 IPv4 clamps up to its own ceiling.
+     * <p>SSU 1 IPv4 clamps up to its own ceiling.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
@@ -345,7 +345,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * SSU 1 IPv6 has its own range at both ends, and a value inside it is kept as
+     * <p>SSU 1 IPv6 has its own range at both ends, and a value inside it is kept as
      * declared.
      *
      * @throws Exception on an MTU the helper should have accepted
@@ -361,7 +361,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * SSU 1 IPv4 has its own range at both ends, distinct from the IPv6 one.
+     * <p>SSU 1 IPv4 has its own range at both ends, distinct from the IPv6 one.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
@@ -376,7 +376,7 @@ public class GotRIDecisionTest {
     // ----- storeFailureReason -----
 
     /**
-     * A RouterInfo published further ahead of our clock than the future window is
+     * <p>A RouterInfo published further ahead of our clock than the future window is
      * a clock problem, and the peer is answered with the skew reason.
      */
     @Test
@@ -386,7 +386,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * Exactly at the future window edge is still inside the window - the
+     * <p>Exactly at the future window edge is still inside the window - the
      * comparison is strict, so an edge case is not charged to the peer's clock.
      */
     @Test
@@ -396,7 +396,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A RouterInfo older than the past window is expired, and that is reported as
+     * <p>A RouterInfo older than the past window is expired, and that is reported as
      * skew too: either our clock or theirs is wrong, and either way the record is
      * not usable.
      */
@@ -407,7 +407,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * Exactly at the past window edge is still inside it, by the same strict
+     * <p>Exactly at the past window edge is still inside it, by the same strict
      * comparison.
      */
     @Test
@@ -417,7 +417,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A RouterInfo inside both windows failed to store for some other reason, so
+     * <p>A RouterInfo inside both windows failed to store for some other reason, so
      * the generic message reason is returned rather than blaming a clock.
      */
     @Test
@@ -430,7 +430,7 @@ public class GotRIDecisionTest {
     // ----- parseSessionKeys -----
 
     /**
-     * An "i" key that decodes to the right length and an "s" equal to the key we
+     * <p>An "i" key that decodes to the right length and an "s" equal to the key we
      * sent in the retry are accepted, and the peer's introducer key is returned
      * for the handshake.
      *
@@ -447,7 +447,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A missing "i" is refused by name, so the reader learns which half of the
+     * <p>A missing "i" is refused by name, so the reader learns which half of the
      * pair the peer left out.
      *
      * @throws Exception on a key pair the helper should have refused
@@ -459,7 +459,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An "i" that is not Base64 at all is refused.
+     * <p>An "i" that is not Base64 at all is refused.
      *
      * @throws Exception on a key pair the helper should have refused
      */
@@ -470,7 +470,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An "i" that decodes to the wrong number of bytes is refused - the key length
+     * <p>An "i" that decodes to the wrong number of bytes is refused - the key length
      * is fixed by the suite, not negotiated.
      *
      * @throws Exception on a key pair the helper should have refused
@@ -482,7 +482,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A missing "s" is refused by name.
+     * <p>A missing "s" is refused by name.
      *
      * @throws Exception on a key pair the helper should have refused
      */
@@ -493,7 +493,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An "s" that is not Base64 at all is refused.
+     * <p>An "s" that is not Base64 at all is refused.
      *
      * @throws Exception on a key pair the helper should have refused
      */
@@ -504,7 +504,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An "s" that decodes to the wrong number of bytes is refused.
+     * <p>An "s" that decodes to the wrong number of bytes is refused.
      *
      * @throws Exception on a key pair the helper should have refused
      */
@@ -515,7 +515,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * An "s" that is not the key we sent in the retry belongs to a different
+     * <p>An "s" that is not the key we sent in the retry belongs to a different
      * session, so the RouterInfo is refused even though it is well formed.
      *
      * @throws Exception on a key pair the helper should have refused
@@ -533,7 +533,7 @@ public class GotRIDecisionTest {
     // ----- decideIntroduction -----
 
     /**
-     * While our own sent port is a temporary one we cannot be introduced to, so
+     * <p>While our own sent port is a temporary one we cannot be introduced to, so
      * the deferred relay request is dropped.
      */
     @Test
@@ -543,7 +543,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A transport that cannot introduce on the peer's address family drops the
+     * <p>A transport that cannot introduce on the peer's address family drops the
      * request whatever else is true.
      */
     @Test
@@ -553,7 +553,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A peer older than the first version that fixed relaying is not relayed to,
+     * <p>A peer older than the first version that fixed relaying is not relayed to,
      * and the version reason says why.
      */
     @Test
@@ -563,7 +563,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The boundary version itself is relayed to - the cut is below it, not at it.
+     * <p>The boundary version itself is relayed to - the cut is below it, not at it.
      */
     @Test
     public void introKeptAtVersionBoundary() {
@@ -572,7 +572,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A peer that already advertises itself reachable does not need us as its
+     * <p>A peer that already advertises itself reachable does not need us as its
      * introducer, so it is relayed to only on the pre-rolled one-in-four draw, and
      * a losing draw drops the request.
      */
@@ -583,7 +583,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The winning draw keeps the request for a reachable peer, so a quarter of
+     * <p>The winning draw keeps the request for a reachable peer, so a quarter of
      * them are introduced anyway and a peer that is only momentarily unaware of
      * its reachability still gets help.
      */
@@ -594,7 +594,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * A peer that does not claim reachability is introduced unconditionally - it
+     * <p>A peer that does not claim reachability is introduced unconditionally - it
      * needs the introducer.
      */
     @Test
@@ -604,7 +604,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * No capabilities at all are read as not reachable, so the request is kept
+     * <p>No capabilities at all are read as not reachable, so the request is kept
      * rather than dropped on an assumption.
      */
     @Test
@@ -615,13 +615,13 @@ public class GotRIDecisionTest {
 
     // ----- helpers -----
 
-    /** The capabilities option claiming both address families at once. */
+    /** <p>The capabilities option claiming both address families at once. */
     private static String bothCaps() {
         return TransportImpl.CAP_IPV4 + "," + TransportImpl.CAP_IPV6;
     }
 
     /**
-     * The four bytes of an IPv4 literal, for the source address a session is
+     * <p>The four bytes of an IPv4 literal, for the source address a session is
      * said to have arrived from.
      *
      * @param host the dotted-quad literal
@@ -632,7 +632,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * The sixteen bytes of an IPv6 literal.
+     * <p>The sixteen bytes of an IPv6 literal.
      *
      * @param host the colon-hex literal
      * @return the sixteen address bytes
@@ -642,7 +642,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * Parses a test address literal, failing with the literal's text if it is
+     * <p>Parses a test address literal, failing with the literal's text if it is
      * malformed - a typo in a fixture would otherwise read as a decision the
      * helper got wrong.
      *
@@ -656,7 +656,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * Resolves the MTU of an address expected to be rejected outright, checking
+     * <p>Resolves the MTU of an address expected to be rejected outright, checking
      * both the SessionCreated reason code and the words the peer is told.
      *
      * @param reason the reason code the rejection must carry
@@ -676,7 +676,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * Resolves the MTU of an address expected to fail with a message rather than
+     * <p>Resolves the MTU of an address expected to fail with a message rather than
      * a rejection the peer is answered for.
      *
      * @param msgPart a fragment the message must contain
@@ -692,7 +692,7 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * Parses the session keys of an address expected to fail, with the message
+     * <p>Parses the session keys of an address expected to fail, with the message
      * fragment that names which half of the pair was wrong.
      *
      * @param msgPart a fragment the message must contain

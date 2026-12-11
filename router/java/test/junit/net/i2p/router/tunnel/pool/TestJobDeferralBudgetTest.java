@@ -20,7 +20,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests the test-deferral budgets in {@link TestJob#deferralAction(int, int, int)}
+ * <p>Tests the test-deferral budgets in {@link TestJob#deferralAction(int, int, int)}
  * and where the counters they read are kept.
  *
  * <p>The defect: every counter that bounds the deferral escape - deferrals before
@@ -36,11 +36,11 @@ import org.junit.Test;
  */
 public class TestJobDeferralBudgetTest {
 
-    /** A router context with the log manager and clock the configs need. */
+    /** <p>A router context with the log manager and clock the configs need. */
     private RouterContext _ctx;
 
     /**
-     * A context bare enough for a tunnel config to be built against it: the
+     * <p>A context bare enough for a tunnel config to be built against it: the
      * configs under test only need the clock and the log manager.
      */
     @Before
@@ -53,7 +53,7 @@ public class TestJobDeferralBudgetTest {
     }
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
@@ -62,7 +62,7 @@ public class TestJobDeferralBudgetTest {
 
     // ---- the decision itself ----
 
-    /** Below the deferral cap the round only waits. */
+    /** <p>Below the deferral cap the round only waits. */
     @Test
     public void belowTheCapTheRoundOnlyWaits() {
         assertEquals(TestJob.DeferralAction.DEFER, TestJob.deferralAction(1, 0, 1));
@@ -70,7 +70,7 @@ public class TestJobDeferralBudgetTest {
                      TestJob.deferralAction(TestJob.MAX_DEFERRED - 1, 0, 1));
     }
 
-    /** At the cap the thing that is missing is the paired pool, so it is rebuilt. */
+    /** <p>At the cap the thing that is missing is the paired pool, so it is rebuilt. */
     @Test
     public void theCapRebuildsThePairedPool() {
         assertEquals(TestJob.DeferralAction.KICK_PAIRED_POOL,
@@ -81,7 +81,7 @@ public class TestJobDeferralBudgetTest {
     }
 
     /**
-     * Once the rebuild budget is spent the wait is bounded by the post-rebuild
+     * <p>Once the rebuild budget is spent the wait is bounded by the post-rebuild
      * budget, and spending that fails the tunnel: a tunnel that can never be
      * tested inflates the untested count and blocks new builds.
      */
@@ -99,7 +99,7 @@ public class TestJobDeferralBudgetTest {
     // ---- where the counters live ----
 
     /**
-     * The defect: with the counters on the job, every round starts at one and
+     * <p>The defect: with the counters on the job, every round starts at one and
      * the caps are unreachable, so the paired pool is never rebuilt however long
      * the shortage lasts. This is the 34 deferrals at a count of 1.
      */
@@ -117,7 +117,7 @@ public class TestJobDeferralBudgetTest {
     }
 
     /**
-     * With the counters on the tunnel, the same 40 rounds reach every cap: the
+     * <p>With the counters on the tunnel, the same 40 rounds reach every cap: the
      * paired pool is rebuilt MAX_PAIRED_POOL_KICKS times, and a paired pool that
      * never comes back ends with the tunnel failed rather than a wait that has
      * no end.
@@ -143,7 +143,7 @@ public class TestJobDeferralBudgetTest {
     }
 
     /**
-     * The counters belong to the tunnel: they must not leak between tunnels of
+     * <p>The counters belong to the tunnel: they must not leak between tunnels of
      * the same pool, and a pass must clear the consecutive ones.
      */
     @Test
@@ -170,7 +170,7 @@ public class TestJobDeferralBudgetTest {
     }
 
     /**
-     * The counters have to be read and written on the tunnel: a job field reads
+     * <p>The counters have to be read and written on the tunnel: a job field reads
      * green in unit tests and resets every round in the log.
      *
      * @throws Exception if the TestJob source cannot be read back from disk
@@ -197,20 +197,20 @@ public class TestJobDeferralBudgetTest {
     }
 
     /**
-     * Mirrors what {@code TestJob.deferForMissingPartner()} does with the
+     * <p>Mirrors what {@code TestJob.deferForMissingPartner()} does with the
      * tunnel-held counters, so the whole escape can be walked round by round.
      */
     private static final class DeferralState {
 
-        /** Rounds this tunnel has waited for a partner. */
+        /** <p>Rounds this tunnel has waited for a partner. */
         private int _deferrals;
-        /** Paired-pool rebuilds issued so far. */
+        /** <p>Paired-pool rebuilds issued so far. */
         private int _kicks;
-        /** Rounds waited since the last rebuild. */
+        /** <p>Rounds waited since the last rebuild. */
         private int _postKick;
 
         /**
-         * Run one deferral round.
+         * <p>Run one deferral round.
          *
          * @return what the pool decided to do about it
          */

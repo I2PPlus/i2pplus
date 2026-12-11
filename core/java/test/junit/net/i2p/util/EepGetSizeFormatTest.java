@@ -6,7 +6,7 @@ import static org.junit.Assert.assertFalse;
 import org.junit.Test;
 
 /**
- * The byte ladder EepGet prints every size figure in: the largest unit that
+ * <p>The byte ladder EepGet prints every size figure in: the largest unit that
  * shows at least one of itself, the unit written tight against the number with
  * no space, and one decimal at KB and MB, two at GB, three at TB.
  *
@@ -19,7 +19,7 @@ import org.junit.Test;
  */
 public class EepGetSizeFormatTest {
 
-    /** A bare byte count carries no scale and no decimals. */
+    /** <p>A bare byte count carries no scale and no decimals. */
     @Test
     public void testBytesBelowOneKAreCounted() {
         assertEquals("0B", EepGet.formatSize(0));
@@ -28,7 +28,7 @@ public class EepGetSizeFormatTest {
         assertEquals("1023B", EepGet.formatSize(1023));
     }
 
-    /** KB and MB are printed to one decimal. */
+    /** <p>KB and MB are printed to one decimal. */
     @Test
     public void testKilobytesAndMegabytesUseOneDecimal() {
         assertEquals("1.0KB", EepGet.formatSize(1024));
@@ -39,7 +39,7 @@ public class EepGetSizeFormatTest {
         assertEquals("185.0MB", EepGet.formatSize(185L * 1024 * 1024));
     }
 
-    /** GB is printed to two decimals, TB to three. */
+    /** <p>GB is printed to two decimals, TB to three. */
     @Test
     public void testLargerUnitsGainADecimalEach() {
         assertEquals("1.00GB", EepGet.formatSize(1024L * 1024 * 1024));
@@ -48,7 +48,7 @@ public class EepGetSizeFormatTest {
         assertEquals("1.364TB", EepGet.formatSize(1_500_000_000_000L));
     }
 
-    /** The unit letter is never separated from the number by a space. */
+    /** <p>The unit letter is never separated from the number by a space. */
     @Test
     public void testNoSpaceBeforeTheUnit() {
         long[] sizes = {0, 512, 18114, 50_201_746, 5L * 1024 * 1024 * 1024,
@@ -60,7 +60,7 @@ public class EepGetSizeFormatTest {
     }
 
     /**
-     * Rounding at a unit's own precision can reach 1,024 of that unit, and
+     * <p>Rounding at a unit's own precision can reach 1,024 of that unit, and
      * 1024.0KB is not a figure anyone reads: it is carried up a step instead.
      */
     @Test
@@ -71,7 +71,7 @@ public class EepGetSizeFormatTest {
         assertEquals("1.00GB", EepGet.formatSize(1_073_741_823));
     }
 
-    /** A figure the server never stated is marked, not guessed at. */
+    /** <p>A figure the server never stated is marked, not guessed at. */
     @Test
     public void testUnknownIsMarked() {
         assertEquals("----", EepGet.formatSize(-1));

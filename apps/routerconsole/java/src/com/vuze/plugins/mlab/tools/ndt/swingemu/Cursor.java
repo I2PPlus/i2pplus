@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.Cursor for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.Cursor for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of cursor constants
  * to allow the NDT tool to run in headless environments. The class provides
@@ -22,14 +22,14 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
  */
 public class Cursor {
     /**
-     * The value.
+     * <p>The value.
      */
     /**
-     * Hand cursor.
+     * <p>Hand cursor.
      */
     public static final Cursor HAND_CURSOR = null;
     /**
-     * Construct a new instance.
+     * <p>Construct a new instance.
      * @param c the cursor whose form this instance takes over
      */
     public Cursor(Cursor c) {}

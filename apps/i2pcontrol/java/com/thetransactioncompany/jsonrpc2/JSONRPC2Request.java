@@ -6,7 +6,7 @@ import java.util.Map;
 import org.json.simple.JsonObject;
 
 /**
- * Represents a JSON-RPC 2.0 request.
+ * <p>Represents a JSON-RPC 2.0 request.
  *
  * <p>A request carries four pieces of data:
  * <ul>
@@ -86,31 +86,31 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * The method name.
+     * <p>The method name.
      */
     private String method;
 
 
     /**
-     * The positional parameters, {@code null} if none.
+     * <p>The positional parameters, {@code null} if none.
      */
     private List<Object> positionalParams;
 
 
     /**
-     * The named parameters, {@code null} if none.
+     * <p>The named parameters, {@code null} if none.
      */
     private Map<String,Object> namedParams;
 
 
     /**
-     * The request identifier.
+     * <p>The request identifier.
      */
     private Object id;
 
 
     /**
-     * Parses a JSON-RPC 2.0 request string. This method is thread-safe.
+     * <p>Parses a JSON-RPC 2.0 request string. This method is thread-safe.
      *
      * @param jsonString The JSON-RPC 2.0 request string, UTF-8 encoded.
      *                   Must not be {@code null}.
@@ -128,7 +128,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Parses a JSON-RPC 2.0 request string. This method is thread-safe.
+     * <p>Parses a JSON-RPC 2.0 request string. This method is thread-safe.
      *
      * @param jsonString    The JSON-RPC 2.0 request string, UTF-8 encoded.
      *                      Must not be {@code null}.
@@ -149,7 +149,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Parses a JSON-RPC 2.0 request string. This method is thread-safe.
+     * <p>Parses a JSON-RPC 2.0 request string. This method is thread-safe.
      *
      * @param jsonString    The JSON-RPC 2.0 request string, UTF-8 encoded.
      *                      Must not be {@code null}.
@@ -174,7 +174,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Parses a JSON-RPC 2.0 request string. This method is thread-safe.
+     * <p>Parses a JSON-RPC 2.0 request string. This method is thread-safe.
      *
      * @param jsonString            The JSON-RPC 2.0 request string, UTF-8
      *                              encoded. Must not be {@code null}.
@@ -207,7 +207,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Constructs a new JSON-RPC 2.0 request with no parameters.
+     * <p>Constructs a new JSON-RPC 2.0 request with no parameters.
      *
      * @param method The name of the requested method. Must not be
      *               {@code null}.
@@ -224,7 +224,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Constructs a new JSON-RPC 2.0 request with positional (JSON array)
+     * <p>Constructs a new JSON-RPC 2.0 request with positional (JSON array)
      * parameters.
      *
      * @param method           The name of the requested method. Must not
@@ -247,7 +247,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Constructs a new JSON-RPC 2.0 request with named (JSON object)
+     * <p>Constructs a new JSON-RPC 2.0 request with named (JSON object)
      * parameters.
      *
      * @param method      The name of the requested method.
@@ -269,7 +269,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Gets the name of the requested method.
+     * <p>Gets the name of the requested method.
      *
      * @return The method name.
      */
@@ -280,7 +280,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Sets the name of the requested method.
+     * <p>Sets the name of the requested method.
      *
      * @param method The method name. Must not be {@code null}.
      */
@@ -295,7 +295,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Gets the parameters type ({@link JSONRPC2ParamsType#ARRAY positional},
+     * <p>Gets the parameters type ({@link JSONRPC2ParamsType#ARRAY positional},
      * {@link JSONRPC2ParamsType#OBJECT named} or
      * {@link JSONRPC2ParamsType#NO_PARAMS none}).
      *
@@ -318,7 +318,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Gets the request parameters.
+     * <p>Gets the request parameters.
      *
      * <p>This method was deprecated in version 1.30. Use
      * {@link #getPositionalParams} or {@link #getNamedParams} instead.
@@ -345,7 +345,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Gets the positional (JSON array) parameters.
+     * <p>Gets the positional (JSON array) parameters.
      *
      * @return The positional (JSON array) parameters, {@code null} if none
      * @since 1.30
@@ -358,7 +358,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Gets the named parameters.
+     * <p>Gets the named parameters.
      *
      * @return The named (JSON object) parameters, {@code null} if none or
      * @since 1.30
@@ -371,7 +371,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Sets the request parameters.
+     * <p>Sets the request parameters.
      *
      * <p>This method was deprecated in version 1.30. Use
      * {@link #setPositionalParams} or {@link #setNamedParams} instead.
@@ -399,7 +399,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Sets the positional (JSON array) request parameters.
+     * <p>Sets the positional (JSON array) request parameters.
      *
      * @param positionalParams The positional (JSON array) request
      * @since 1.30
@@ -415,7 +415,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Sets the named (JSON object) request parameters.
+     * <p>Sets the named (JSON object) request parameters.
      *
      * @param namedParams The named (JSON object) request parameters,
      * @since 1.30
@@ -431,7 +431,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Gets the request identifier.
+     * <p>Gets the request identifier.
      *
      * @return The request identifier ({@code Number}, {@code Boolean},
      *         {@code String}) or {@code null}.
@@ -443,7 +443,7 @@ public class JSONRPC2Request extends JSONRPC2Message {
 
 
     /**
-     * Sets the request identifier (ID).
+     * <p>Sets the request identifier (ID).
      *
      * @param id The request identifier echoed back to the caller.
      *           The value must <a href="#map">map</a> to a JSON

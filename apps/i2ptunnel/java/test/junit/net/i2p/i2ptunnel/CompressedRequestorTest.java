@@ -31,7 +31,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Headless end-to-end tests for the private CompressedRequestor class:
+ * <p>Headless end-to-end tests for the private CompressedRequestor class:
  * a real loopback ServerSocket acts as the webserver, a stub I2PSocket as
  * the browser. Exercises the request forwarding, header rewriting, gzip,
  * keepalive, and reset-propagation paths in run().
@@ -41,7 +41,7 @@ public class CompressedRequestorTest {
     private static final Log LOG = new Log(CompressedRequestorTest.class);
     private static final String REQUESTOR_CLASS = I2PTunnelHTTPServer.class.getName() + "$CompressedRequestor";
 
-    /** I2PSocket stub for the browser side: capture output, count reset()/close(). */
+    /** <p>I2PSocket stub for the browser side: capture output, count reset()/close(). */
     private static class BrowserSocket implements I2PSocket {
         private final ByteArrayInputStream _in;
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -79,7 +79,7 @@ public class CompressedRequestorTest {
     }
 
     /**
-     * Construct the private CompressedRequestor via reflection.
+     * <p>Construct the private CompressedRequestor via reflection.
      *
      * @param webserver loopback socket already connected to the stub webserver's listener
      * @param browser I2PSocket stub standing in for the browser
@@ -132,7 +132,7 @@ public class CompressedRequestorTest {
     }
 
     /**
-     * Run a requestor against a server thread that handles one accepted connection.
+     * <p>Run a requestor against a server thread that handles one accepted connection.
      *
      * @param browser I2PSocket stub the requestor reads the request from and writes the
      *                response to
@@ -180,7 +180,7 @@ public class CompressedRequestorTest {
     }
 
     /**
-     * Wait for async requestor completion after run() returns.
+     * <p>Wait for async requestor completion after run() returns.
      * Keepalive finishes before run() returns (waiter 2, no browser close).
      * Non-keepalive may still be transferring. Wait until finishTransfer
      * has closed the browser (waiter 1 + closeCount) or the keepalive path
@@ -202,7 +202,7 @@ public class CompressedRequestorTest {
         }
     }
 
-    /** Like java.util.function.Consumer but throws. */
+    /** <p>Like java.util.function.Consumer but throws. */
     private interface ThrowingConsumer<T> {
         void accept(T t) throws Throwable;
     }

@@ -6,22 +6,22 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 import java.nio.charset.StandardCharsets;
-/** Coordinates an event frequency over various periods. */
+/** <p>Coordinates an event frequency over various periods. */
 public class FrequencyStat {
-    /** Unique name of the statistic. */
+    /** <p>Unique name of the statistic. */
     private final String _statName;
 
-    /** Grouping under which the stat is kept. */
+    /** <p>Grouping under which the stat is kept. */
     private final String _groupName;
 
-    /** Describes the stat. */
+    /** <p>Describes the stat. */
     private final String _description;
 
-    /** Actual frequency objects for this statistic. */
+    /** <p>Actual frequency objects for this statistic. */
     private final Frequency[] _frequencies;
 
     /**
-     * Create a new frequency stat.
+     * <p>Create a new frequency stat.
      *
      * @param name unique name of the statistic
      * @param description simple description of the statistic
@@ -36,20 +36,20 @@ public class FrequencyStat {
         for (int i = 0; i < periods.length; i++) _frequencies[i] = new Frequency(periods[i]);
     }
 
-    /** Updates all of the frequencies for the various periods. */
+    /** <p>Updates all of the frequencies for the various periods. */
     public void eventOccurred() {
         for (int i = 0; i < _frequencies.length; i++) _frequencies[i].eventOccurred();
     }
 
     /**
-     * Coalesce all the stats.
+     * <p>Coalesce all the stats.
      */
     public void coalesceStats() {
         for (int i = 0; i < _frequencies.length; i++) _frequencies[i].recalculate();
     }
 
     /**
-     * Unique name for this statistic.
+     * <p>Unique name for this statistic.
      * @return the unique name of this statistic
      */
     public String getName() {
@@ -57,7 +57,7 @@ public class FrequencyStat {
     }
 
     /**
-     * Grouping name for this statistic.
+     * <p>Grouping name for this statistic.
      * @return the grouping name under which this statistic is kept
      */
     public String getGroupName() {
@@ -65,7 +65,7 @@ public class FrequencyStat {
     }
 
     /**
-     * Description of what this statistic measures.
+     * <p>Description of what this statistic measures.
      * @return a simple description of this statistic
      */
     public String getDescription() {
@@ -73,7 +73,7 @@ public class FrequencyStat {
     }
 
     /**
-     * Tracked periods for this frequency stat.
+     * <p>Tracked periods for this frequency stat.
      * @return the periods this frequency is tracked over, in milliseconds
      */
     public long[] getPeriods() {
@@ -83,7 +83,7 @@ public class FrequencyStat {
     }
 
     /**
-     * Frequency object for the specified period.
+     * <p>Frequency object for the specified period.
      *
      * @param period the period in milliseconds
      * @return the Frequency for the given period, or null if not found
@@ -96,7 +96,7 @@ public class FrequencyStat {
     }
 
     /**
-     * Total number of events recorded.
+     * <p>Total number of events recorded.
      *
      * @return the count over the lifetime period, or 0 if no periods are defined
      * @since 0.8.2
@@ -107,7 +107,7 @@ public class FrequencyStat {
     }
 
     /**
-     * Lifetime average frequency.
+     * <p>Lifetime average frequency.
      *
      * @return lifetime average frequency in millisedonds, i.e. the average time between events, or Long.MAX_VALUE if no events ever
      * @since 0.8.2
@@ -125,7 +125,7 @@ public class FrequencyStat {
     }
 
     /**
-     * Compares this frequency stat to another object for equality.
+     * <p>Compares this frequency stat to another object for equality.
      *
      * @since 0.8.2
      */
@@ -135,11 +135,11 @@ public class FrequencyStat {
         return _statName.equals(((FrequencyStat) obj)._statName);
     }
 
-    /** Line separator of the persisted file. */
+    /** <p>Line separator of the persisted file. */
     private static final String NL = System.getProperty("line.separator");
 
     /**
-     * Serializes this FrequencyStat to the provided OutputStream.
+     * <p>Serializes this FrequencyStat to the provided OutputStream.
      *
      * @param out to write to
      * @param prefix to prepend to the stat

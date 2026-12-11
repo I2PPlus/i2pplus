@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests for the consecutive-failure count that takes a node out of the DHT
+ * <p>Tests for the consecutive-failure count that takes a node out of the DHT
  * routing table.
  *
  * <p>The count is not bookkeeping - {@code timeout()} decides the eviction from
@@ -27,20 +27,20 @@ import org.junit.Test;
  */
 public class NIDFailureCountConcurrencyTest {
 
-    /** Threads recording failures against one node at once. */
+    /** <p>Threads recording failures against one node at once. */
     private static final int THREADS = 8;
 
-    /** Unanswered queries each thread records. */
+    /** <p>Unanswered queries each thread records. */
     private static final int QUERIES = 500;
 
-    /** How long a contention case waits for its workers. */
+    /** <p>How long a contention case waits for its workers. */
     private static final long TIMEOUT_MS = 30000;
 
-    /** Runs the cases; it holds no state. */
+    /** <p>Runs the cases; it holds no state. */
     public NIDFailureCountConcurrencyTest() {}
 
     /**
-     * The single-threaded contract the atomic count has to keep: the run is
+     * <p>The single-threaded contract the atomic count has to keep: the run is
      * consecutive, so an answer restarts it, and the count is exact at the bar -
      * the sixth failure is the one that evicts, not the fifth or the seventh.
      */
@@ -64,7 +64,7 @@ public class NIDFailureCountConcurrencyTest {
     }
 
     /**
-     * Every unanswered query from every thread must be counted exactly once,
+     * <p>Every unanswered query from every thread must be counted exactly once,
      * and exactly the queries past the bar may report the eviction. A
      * read-modify-write on a plain int fails both halves: it drops increments,
      * and it hands two threads the same count, so one node is evicted twice or
@@ -116,7 +116,7 @@ public class NIDFailureCountConcurrencyTest {
     }
 
     /**
-     * Answers racing failures: the reset writes a zero, so once every writer
+     * <p>Answers racing failures: the reset writes a zero, so once every writer
      * has finished with resets the count has to be zero, and a failure recorded
      * after the last reset still counts. A torn read-modify-write leaves a
      * stale count standing after a node has proved it answers.

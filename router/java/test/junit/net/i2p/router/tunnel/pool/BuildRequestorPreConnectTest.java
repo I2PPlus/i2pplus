@@ -18,7 +18,7 @@ import net.i2p.data.router.RouterInfo;
 import net.i2p.util.Clock;
 
 /**
- * Tests for BuildRequestor.preConnectFallback (approach 2): when a
+ * <p>Tests for BuildRequestor.preConnectFallback (approach 2): when a
  * first-hop build fails due to no transport connection, attempt to
  * establish the session and retry the build once.
  *
@@ -54,7 +54,7 @@ public class BuildRequestorPreConnectTest {
     }
 
     /**
-     * A router hash with recognizable leading bytes, to identify a peer.
+     * <p>A router hash with recognizable leading bytes, to identify a peer.
      *
      * @param b the first byte of the hash; the second byte is set to 5 minus it
      * @return a hash of HASH_LENGTH bytes, distinct for each b
@@ -67,7 +67,7 @@ public class BuildRequestorPreConnectTest {
     }
 
     /**
-     * Set the pre-connect enabled property.
+     * <p>Set the pre-connect enabled property.
      *
      * @param enabled true to have the mock answer the property lookup with
      *                "true", which turns the pre-connect fallback on
@@ -77,7 +77,7 @@ public class BuildRequestorPreConnectTest {
     }
 
     /**
-     * Set commSystem state.
+     * <p>Set commSystem state.
      *
      * @param established true when the facade reports an established session
      * @param connecting true when the facade reports a session still being built
@@ -139,7 +139,7 @@ public class BuildRequestorPreConnectTest {
     }
 
     /**
-     * The other half of the contract: when the unvalidated lookup hits, the
+     * <p>The other half of the contract: when the unvalidated lookup hits, the
      * validating one must not run at all. That ordering is the whole point of
      * trying the fast path first, so it is pinned here rather than left
      * implied by the fallback test above.

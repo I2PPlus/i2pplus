@@ -28,55 +28,55 @@ package com.google.zxing.common.reedsolomon;
 public final class GenericGF {
 
   /**
-   * Galois field for Aztec 12-bit data symbols (4096 elements).
+   * <p>Galois field for Aztec 12-bit data symbols (4096 elements).
    */
   public static final GenericGF AZTEC_DATA_12 = new GenericGF(0x1069, 4096, 1); // x^12 + x^6 + x^5 + x^3 + 1
   /**
-   * Galois field for Aztec 10-bit data symbols (1024 elements).
+   * <p>Galois field for Aztec 10-bit data symbols (1024 elements).
    */
   public static final GenericGF AZTEC_DATA_10 = new GenericGF(0x409, 1024, 1); // x^10 + x^3 + 1
   /**
-   * Galois field for Aztec 6-bit data symbols (64 elements).
+   * <p>Galois field for Aztec 6-bit data symbols (64 elements).
    */
   public static final GenericGF AZTEC_DATA_6 = new GenericGF(0x43, 64, 1); // x^6 + x + 1
   /**
-   * Galois field for Aztec parameter symbols (16 elements).
+   * <p>Galois field for Aztec parameter symbols (16 elements).
    */
   public static final GenericGF AZTEC_PARAM = new GenericGF(0x13, 16, 1); // x^4 + x + 1
   /**
-   * Galois field for QR Code symbols (256 elements).
+   * <p>Galois field for QR Code symbols (256 elements).
    */
   public static final GenericGF QR_CODE_FIELD_256 = new GenericGF(0x011D, 256, 0); // x^8 + x^4 + x^3 + x^2 + 1
   /**
-   * Galois field for Data Matrix symbols (256 elements).
+   * <p>Galois field for Data Matrix symbols (256 elements).
    */
   public static final GenericGF DATA_MATRIX_FIELD_256 = new GenericGF(0x012D, 256, 1); // x^8 + x^5 + x^3 + x^2 + 1
   /**
-   * Alias for DATA_MATRIX_FIELD_256.
+   * <p>Alias for DATA_MATRIX_FIELD_256.
    */
   public static final GenericGF AZTEC_DATA_8 = DATA_MATRIX_FIELD_256;
   /**
-   * Alias for AZTEC_DATA_6.
+   * <p>Alias for AZTEC_DATA_6.
    */
   public static final GenericGF MAXICODE_FIELD_64 = AZTEC_DATA_6;
 
-  /** Exponent lookup table for the field. */
+  /** <p>Exponent lookup table for the field. */
   private final int[] expTable;
-  /** Logarithm lookup table for the field. */
+  /** <p>Logarithm lookup table for the field. */
   private final int[] logTable;
-  /** The zero polynomial of this field. */
+  /** <p>The zero polynomial of this field. */
   private final GenericGFPoly zero;
-  /** The one polynomial of this field. */
+  /** <p>The one polynomial of this field. */
   private final GenericGFPoly one;
-  /** Number of elements in the field. */
+  /** <p>Number of elements in the field. */
   private final int size;
-  /** The primitive polynomial defining the field. */
+  /** <p>The primitive polynomial defining the field. */
   private final int primitive;
-  /** Base of the generator used to build polynomials. */
+  /** <p>Base of the generator used to build polynomials. */
   private final int generatorBase;
 
   /**
-   * Create a representation of GF(size) using the given primitive polynomial.
+   * <p>Create a representation of GF(size) using the given primitive polynomial.
    *
    * @param primitive irreducible polynomial whose coefficients are represented by
    *                  the bits of an int, where the least-significant bit represents the constant
@@ -111,7 +111,7 @@ public final class GenericGF {
   }
 
   /**
-   * Get the additive identity of this field.
+   * <p>Get the additive identity of this field.
    *
    * @return the zero polynomial, the additive identity in GF(size)
    */
@@ -120,7 +120,7 @@ public final class GenericGF {
   }
 
   /**
-   * Get the multiplicative identity of this field.
+   * <p>Get the multiplicative identity of this field.
    *
    * @return the one polynomial, the multiplicative identity in GF(size)
    */
@@ -129,7 +129,7 @@ public final class GenericGF {
   }
 
   /**
-   * Build the monomial coefficient * x^degree.
+   * <p>Build the monomial coefficient * x^degree.
    *
    * @param degree the exponent of x, not negative
    * @param coefficient the leading coefficient, whose field value is in [0, size)
@@ -149,7 +149,7 @@ public final class GenericGF {
   }
 
   /**
-   * Implements both addition and subtraction -- they are the same in GF(size).
+   * <p>Implements both addition and subtraction -- they are the same in GF(size).
    *
    * @param a the first operand, whose field value is in [0, size)
    * @param b the second operand, whose field value is in [0, size)
@@ -160,7 +160,7 @@ public final class GenericGF {
   }
 
   /**
-   * Get a field element's antilog.
+   * <p>Get a field element's antilog.
    *
    * @param a the exponent, in [0, size)
    * @return 2 to the power of a in GF(size)
@@ -170,7 +170,7 @@ public final class GenericGF {
   }
 
   /**
-   * Get a field element's log.
+   * <p>Get a field element's log.
    *
    * @param a a nonzero field value in [1, size)
    * @return base 2 log of a in GF(size)
@@ -184,7 +184,7 @@ public final class GenericGF {
   }
 
   /**
-   * Get the multiplicative inverse of a field element.
+   * <p>Get the multiplicative inverse of a field element.
    *
    * @param a a nonzero field value in [1, size)
    * @return multiplicative inverse of a, that is a such that a * result is 1
@@ -198,7 +198,7 @@ public final class GenericGF {
   }
 
   /**
-   * Multiply two field elements.
+   * <p>Multiply two field elements.
    *
    * @param a the first factor, whose field value is in [0, size)
    * @param b the second factor, whose field value is in [0, size)
@@ -212,7 +212,7 @@ public final class GenericGF {
   }
 
   /**
-   * Get the field's cardinality.
+   * <p>Get the field's cardinality.
    *
    * @return the number of elements in this field
    */
@@ -221,7 +221,7 @@ public final class GenericGF {
   }
 
   /**
-   * Get the integer the Reed-Solomon generator polynomial is built over.
+   * <p>Get the integer the Reed-Solomon generator polynomial is built over.
    *
    * @return the generator base
    */
@@ -230,7 +230,7 @@ public final class GenericGF {
   }
 
   /**
-   * Human-readable string representation of this Galois field.
+   * <p>Human-readable string representation of this Galois field.
    */
   @Override
   public String toString() {

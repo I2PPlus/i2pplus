@@ -18,24 +18,24 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Provides a severity level (larger numbers are more severe) in association with
+ * <p>Provides a severity level (larger numbers are more severe) in association with
  * a client reporting abusive behavior to the router or the router reporting it
  * to the client.
  *
  */
 public class AbuseSeverity extends DataStructureImpl {
-    /** Numeric severity level. */
+    /** <p>Numeric severity level. */
     private int _severityId;
 
     /**
-     * Create a new abuse severity with default value -1.
+     * <p>Create a new abuse severity with default value -1.
      */
     public AbuseSeverity() {
         _severityId = -1;
     }
 
     /**
-     * Severity level of the abuse.
+     * <p>Severity level of the abuse.
      *
      * @return the severity level
      */
@@ -44,7 +44,7 @@ public class AbuseSeverity extends DataStructureImpl {
     }
 
     /**
-     * New severity level of the abuse.
+     * <p>New severity level of the abuse.
      *
      * @param id the severity level
      */
@@ -52,34 +52,34 @@ public class AbuseSeverity extends DataStructureImpl {
         _severityId = id;
     }
 
-    /** Reads the severity level from a stream. */
+    /** <p>Reads the severity level from a stream. */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
         _severityId = in.read();
         if (_severityId < 0) throw new EOFException();
     }
 
-    /** Writes the severity level to a stream. */
+    /** <p>Writes the severity level to a stream. */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if (_severityId < 0) throw new DataFormatException("Invalid abuse severity: " + _severityId);
         out.write((byte) _severityId);
     }
 
-    /** Compares this abuse severity with another object for equality. */
+    /** <p>Compares this abuse severity with another object for equality. */
     @Override
     public boolean equals(Object object) {
         if ((object == null) || !(object instanceof AbuseSeverity)) return false;
         return _severityId == ((AbuseSeverity) object).getSeverity();
     }
 
-    /** Hash code based on the severity level. */
+    /** <p>Hash code based on the severity level. */
     @Override
     public int hashCode() {
         return _severityId;
     }
 
-    /** Returns a string representation of this abuse severity. */
+    /** <p>Returns a string representation of this abuse severity. */
     @Override
     public String toString() {
         return "[AbuseSeverity: " + _severityId + "]";

@@ -4,7 +4,7 @@
 package net.i2p.i2ptunnel;
 
 /**
- * Abstract base class for HTTP client tunnels with common proxy functionality.
+ * <p>Abstract base class for HTTP client tunnels with common proxy functionality.
  * <p>
  * Implements HTTP proxy protocol handling including authentication (Basic and Digest),
  * outproxy configuration and selection, error page generation, and request filtering.
@@ -65,82 +65,82 @@ import net.i2p.util.TranslateReader;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Common things for HTTPClient and ConnectClient
+ * <p>Common things for HTTPClient and ConnectClient
  * Retrofit over them in 0.8.2.
  */
 public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implements Runnable {
 
-    /** Length of the proxy nonce, in bytes. */
+    /** <p>Length of the proxy nonce, in bytes. */
     private static final int PROXYNONCE_BYTES = 8;
-    /** Length of a SHA-256 hash, in bytes. */
+    /** <p>Length of a SHA-256 hash, in bytes. */
     private static final int SHA256_BYTES = 32;
-    /** Nonce size in bytes (date + SHA256). */
+    /** <p>Nonce size in bytes (date + SHA256). */
     private static final int NONCE_BYTES = DataHelper.DATE_LENGTH + SHA256_BYTES;
-    /** Age after which a used nonce is forgotten. */
+    /** <p>Age after which a used nonce is forgotten. */
     private static final long MAX_NONCE_AGE = 60*60*1000L;
-    /** Nonce-count window tracked within one nonce. */
+    /** <p>Nonce-count window tracked within one nonce. */
     private static final int MAX_NONCE_COUNT = 1024;
     /**
-     * Property to use local outproxy plugin.
+     * <p>Property to use local outproxy plugin.
      */
     public static final String PROP_USE_OUTPROXY_PLUGIN = "i2ptunnel.useLocalOutproxy";
     /**
-     * Property for SSL outproxies.
+     * <p>Property for SSL outproxies.
      */
     public static final String PROP_SSL_OUTPROXIES = "i2ptunnel.httpclient.SSLOutproxies";
-    /** The platform file separator. */
+    /** <p>The platform file separator. */
     private static final String SLASH = System.getProperty("file.separator");
 
     /**
-     * This is a standard soTimeout, not a total timeout.
+     * <p>This is a standard soTimeout, not a total timeout.
      * We have no slowloris protection on the client side.
      * See I2PTunnelHTTPServer or SAM's ReadLine if we need that.
      */
     protected static final int INITIAL_SO_TIMEOUT = 30*1000;
 
     /**
-     * Cookie that counts meta-refresh retries on a shed connection.
+     * <p>Cookie that counts meta-refresh retries on a shed connection.
      * @since 0.9.71+
      */
     static final String SHED_COOKIE = "i2pshed";
     /**
-     * How many meta-refresh pages to serve before the final 503.
+     * <p>How many meta-refresh pages to serve before the final 503.
      * @since 0.9.71+
      */
     static final int SHED_MAX_REFRESH = 2;
     /**
-     * Refresh delay in seconds for the intermediate shed page.
+     * <p>Refresh delay in seconds for the intermediate shed page.
      * @since 0.9.71+
      */
     static final int SHED_REFRESH_SECONDS = 10;
     /**
-     * Short SO_TIMEOUT while reading the shed request head (never on the hot path).
+     * <p>Short SO_TIMEOUT while reading the shed request head (never on the hot path).
      * @since 0.9.71+
      */
     static final int SHED_READ_TIMEOUT_MS = 500;
 
     /**
-     * Socket read timeout for a browser fetch, four hours as a failsafe.
+     * <p>Socket read timeout for a browser fetch, four hours as a failsafe.
      */
     protected static final int BROWSER_READ_TIMEOUT = 4*60*60*1000;
 
-    /** Headers of the proxy authentication error response. */
+    /** <p>Headers of the proxy authentication error response. */
     private static final String ERR_AUTH1 =
             "HTTP/1.1 407 Proxy Authentication Required\r\n" +
             "Content-Type: text/html; charset=UTF-8\r\n" +
             "Cache-Control: no-cache\r\n" +
             "Connection: close\r\n"+
             "Accept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.5\r\n"; // try to get a UTF-8-encoded response back for the password
-    /** Body of the proxy authentication error response. */
+    /** <p>Body of the proxy authentication error response. */
     private static final String ERR_AUTH2 =
             "\r\n" +
             "<html><body><H1>I2P ERROR: PROXY AUTHENTICATION REQUIRED</H1>" +
             "This proxy is configured to require authentication.";
 
-    /** List of configured outproxies. */
+    /** <p>List of configured outproxies. */
     protected final List<String> _proxyList;
 
-    /** Error response when no outproxy is configured. */
+    /** <p>Error response when no outproxy is configured. */
     protected final static String ERR_NO_OUTPROXY =
          "HTTP/1.1 503 No Outproxy Configured\r\n" +
          "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -151,7 +151,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
          "Your request was for a site outside of I2P, but you have no " +
          "outproxy configured.  Please configure an outproxy in I2PTunnel";
 
-    /** Error response when destination is not found. */
+    /** <p>Error response when destination is not found. */
     protected final static String ERR_DESTINATION_UNKNOWN =
             "HTTP/1.1 503 Service Unavailable\r\n" +
             "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -165,28 +165,28 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
             "be temporarily offline.  You may want to <b>retry</b>.  " +
             "Could not find the following Destination:<BR><BR><div>";
 
-    /** HTTP 200 response for established CONNECT tunnels. */
+    /** <p>HTTP 200 response for established CONNECT tunnels. */
     protected final static String SUCCESS_RESPONSE =
         "HTTP/1.1 200 Connection Established\r\n"+
          "Proxy-agent: I2P\r\n"+
          "\r\n";
 
-    /** The nonce this tunnel issues with. */
+    /** <p>The nonce this tunnel issues with. */
     private final byte[] _proxyNonce;
-    /** Used nonces, keyed by the base64 nonce itself. */
+    /** <p>Used nonces, keyed by the base64 nonce itself. */
     private final ConcurrentHashMap<String, NonceInfo> _nonces;
-    /** Counter scheduling the nonce cleanup. */
+    /** <p>Counter scheduling the nonce cleanup. */
     private final AtomicInteger _nonceCleanCounter = new AtomicInteger();
-    /** Selected HTTP proxy, by clearnet host. */
+    /** <p>Selected HTTP proxy, by clearnet host. */
     private final Map<String, String> _proxyCache = new LHMCache<>(32);
-    /** The last HTTP proxy that failed. */
+    /** <p>The last HTTP proxy that failed. */
     private String _lastFailedProxy;
-    /** Selected HTTPS proxy, by clearnet host. */
+    /** <p>Selected HTTPS proxy, by clearnet host. */
     private final Map<String, String> _proxySSLCache = new LHMCache<>(32);
-    /** The last HTTPS proxy that failed. */
+    /** <p>The last HTTPS proxy that failed. */
     private String _lastFailedSSLProxy;
 
-    /** Available as of Java 6 and Android API 9. */
+    /** <p>Available as of Java 6 and Android API 9. */
     private static final boolean _haveIDN;
     static {
         boolean h;
@@ -198,7 +198,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Generates a unique log prefix for request tracking.
+     * <p>Generates a unique log prefix for request tracking.
      * <p>
      * One leading tag naming the subsystem and the request, so every line for
      * one proxied request carries the same greppable id and nothing else on the
@@ -214,7 +214,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
 
 
     /**
-     * Selects an appropriate outproxy for the given host from the proxy pool.
+     * <p>Selects an appropriate outproxy for the given host from the proxy pool.
      * <p>
      * The selection is random, but sticky per host: the first chosen proxy
      * for a host is cached and reused. Failed proxies are remembered and
@@ -230,7 +230,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Selects an SSL-capable outproxy for HTTPS connections.
+     * <p>Selects an SSL-capable outproxy for HTTPS connections.
      * <p>
      * This method is similar to {@link #selectProxy} but only considers outproxies
      * configured for SSL support (via {@code i2ptunnel.httpclient.SSLOutproxies}).
@@ -254,7 +254,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Select an outproxy for the given host with load balancing.
+     * <p>Select an outproxy for the given host with load balancing.
      * Failed proxies are remembered and temporarily skipped.
      *
      * @param host the target hostname (may be used for proxy stickiness)
@@ -293,7 +293,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Update the cache and note if failed.
+     * <p>Update the cache and note if failed.
      *
      * @param proxy the outproxy name to record, or null to note nothing
      * @param host clearnet hostname targeted
@@ -339,16 +339,16 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * -1 (forever) as of 0.9.36,
+     * <p>-1 (forever) as of 0.9.36,
      * so that large POSTs won't timeout on the read side.
      */
     protected static final int DEFAULT_READ_TIMEOUT = -1;
 
-    /** Counter for unique request IDs. */
+    /** <p>Counter for unique request IDs. */
     protected static final AtomicLong __requestId = new AtomicLong();
 
     /**
-     * Create a new HTTP client tunnel.
+     * <p>Create a new HTTP client tunnel.
      *
      * @param localPort the local port to bind to
      * @param ownDest whether to use our own destination
@@ -372,7 +372,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * This constructor always starts the tunnel (ignoring the {@code i2cp.delayOpen} option).
+     * <p>This constructor always starts the tunnel (ignoring the {@code i2cp.delayOpen} option).
      * It is used to add a client to an existing socket manager.
      *
      * @param localPort the local port to bind to
@@ -397,66 +397,66 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
 
-    /** All auth.  */
+    /** <p>All auth.  */
     public static final String PROP_AUTH = "proxyAuth";
-    /** Proxy username property. */
+    /** <p>Proxy username property. */
     public static final String PROP_USER = "proxyUsername";
-    /** Proxy password property. */
+    /** <p>Proxy password property. */
     public static final String PROP_PW = "proxyPassword";
-    /** Additional users may be added with proxyPassword.user=pw. */
+    /** <p>Additional users may be added with proxyPassword.user=pw. */
     public static final String PROP_PW_PREFIX = PROP_PW + '.';
-    /** Outproxy auth property. */
+    /** <p>Outproxy auth property. */
     public static final String PROP_OUTPROXY_AUTH = "outproxyAuth";
-    /** Outproxy username property. */
+    /** <p>Outproxy username property. */
     public static final String PROP_OUTPROXY_USER = "outproxyUsername";
-    /** Outproxy password property. */
+    /** <p>Outproxy password property. */
     public static final String PROP_OUTPROXY_PW = "outproxyPassword";
     /**
-     * Passwords for specific outproxies may be added with
+     * <p>Passwords for specific outproxies may be added with
      * {@code outproxyUsername.fooproxy.i2p}=user and
      * {@code outproxyPassword.fooproxy.i2p}=pw.
      */
     public static final String PROP_OUTPROXY_USER_PREFIX = PROP_OUTPROXY_USER + '.';
-    /** Outproxy password property prefix. */
+    /** <p>Outproxy password property prefix. */
     public static final String PROP_OUTPROXY_PW_PREFIX = PROP_OUTPROXY_PW + '.';
-    /** New style MD5 auth. */
+    /** <p>New style MD5 auth. */
     public static final String PROP_PROXY_DIGEST_PREFIX = "proxy.auth.";
-    /** MD5 digest suffix. */
+    /** <p>MD5 digest suffix. */
     public static final String PROP_PROXY_DIGEST_SUFFIX = ".md5";
-    /** SHA-256 digest suffix. */
+    /** <p>SHA-256 digest suffix. */
     public static final String PROP_PROXY_DIGEST_SHA256_SUFFIX = ".sha256";
-    /** Basic auth type constant. */
+    /** <p>Basic auth type constant. */
     public static final String BASIC_AUTH = "basic";
-    /** Digest auth type constant. */
+    /** <p>Digest auth type constant. */
     public static final String DIGEST_AUTH = "digest";
 
     /**
-     * Get the authentication realm string.
+     * <p>Get the authentication realm string.
      * @return realm string
      */
     protected abstract String getRealm();
 
-    /** Authentication result status for HTTP client connections. */
+    /** <p>Authentication result status for HTTP client connections. */
     protected enum AuthResult {
-        /** Bad request. */
+        /** <p>Bad request. */
         AUTH_BAD_REQ,
-        /** Authentication failed. */
+        /** <p>Authentication failed. */
         AUTH_BAD,
-        /** Stale nonce. */
+        /** <p>Stale nonce. */
         AUTH_STALE,
-        /** Authentication successful. */
+        /** <p>Authentication successful. */
         AUTH_GOOD
     }
 
-    /** Tracks nonce values for digest authentication. */
+    /** <p>Tracks nonce values for digest authentication. */
     private static class NonceInfo {
-        /** When the nonce record expires. */
+        /** <p>When the nonce record expires. */
         private final long expires;
-        /** Bits marking the nonces already used. */
+        /** <p>Bits marking the nonces already used. */
         private final BitSet counts;
 
         /**
-         * Creates a nonce valid until the given time.
+         * <p>Creates a nonce valid until the given time.
          *
          * @param exp the time in milliseconds after which the nonce is no longer
          * accepted, as an absolute {@link net.i2p.util.Clock#now} timestamp
@@ -467,7 +467,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
         }
 
         /**
-         * When the nonce expires.
+         * <p>When the nonce expires.
          *
          * @return the time in milliseconds after which this nonce is no longer
          * accepted, as passed to the constructor
@@ -475,7 +475,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
         public long getExpires() {return expires;}
 
         /**
-         * Whether the nonce is still usable.
+         * <p>Whether the nonce is still usable.
          *
          * @param nc the nonce count from the request, above zero and below MAX_NONCE_COUNT
          * @return AUTH_GOOD when the nonce has not expired and this nonce count has
@@ -493,7 +493,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Update the outproxy list then call super.
+     * <p>Update the outproxy list then call super.
      */
     @Override
     public void optionsUpdated(I2PTunnel tunnel) {
@@ -517,7 +517,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Checks if HTTP Digest authentication is required by the outproxy.
+     * <p>Checks if HTTP Digest authentication is required by the outproxy.
      * <p>
      * This method checks the configured authentication requirements and
      * determines whether the current request requires digest authentication.
@@ -532,7 +532,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Write a real HTTP status on a shed connection so the browser never sees
+     * <p>Write a real HTTP status on a shed connection so the browser never sees
      * an empty response: HTML GET navigations get a cookie-capped meta-refresh
      * page (up to {@link #SHED_MAX_REFRESH} times), everything else gets a 503.
      * Falls back to a plain 503 if the request head cannot be read in time.
@@ -587,7 +587,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * How many shed meta-refresh attempts the request's Cookie header already used.
+     * <p>How many shed meta-refresh attempts the request's Cookie header already used.
      *
      * @param cookie the full Cookie header value, or null
      * @return parsed attempt count, or 0 when absent/unparseable
@@ -610,7 +610,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Whether a shed connection should get a meta-refresh page instead of a 503.
+     * <p>Whether a shed connection should get a meta-refresh page instead of a 503.
      * Only HTML navigations qualify: GET with an Accept header that asks for
      * text/html, and fewer than {@link #SHED_MAX_REFRESH} prior attempts.
      *
@@ -628,7 +628,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Intermediate shed page: unquoted meta refresh (no nested quotes in the tag)
+     * <p>Intermediate shed page: unquoted meta refresh (no nested quotes in the tag)
      * plus a Set-Cookie bump so the browser retries at most
      * {@link #SHED_MAX_REFRESH} times before the final 503.
      *
@@ -650,7 +650,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Final shed response after refresh budget is exhausted (or non-HTML).
+     * <p>Final shed response after refresh budget is exhausted (or non-HTML).
      *
      * @return a complete HTTP/1.1 503 response
      * @since 0.9.71+
@@ -669,7 +669,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Authorization
+     * <p>Authorization
      * Ref: RFC 2617
      * If the socket is an InternalSocket, no auth required.
      *
@@ -776,7 +776,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Verify all of it.
+     * <p>Verify all of it.
      * Ref: RFC 2617.
      *
      * @param method the HTTP method from the request line, hashed as part of the digest
@@ -849,14 +849,14 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Maximum length of an attacker-supplied value (e.g. a username) echoed
+     * <p>Maximum length of an attacker-supplied value (e.g. a username) echoed
      * to the log.
      * @since 0.9.71+
      */
     private static final int MAX_LOG_VALUE = 64;
 
     /**
-     * Summarize an Authorization header for logging without disclosing
+     * <p>Summarize an Authorization header for logging without disclosing
      * credential material. Basic auth carries a decodable user:password pair,
      * so only the scheme and the credential byte count are logged. The scheme
      * is attacker-supplied too, so anything with line breaks (log injection)
@@ -881,7 +881,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Strip line breaks and cap the length of an attacker-supplied value
+     * <p>Strip line breaks and cap the length of an attacker-supplied value
      * before it is written to the log, so a hostile username cannot forge
      * extra log lines.
      *
@@ -894,7 +894,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Digest arguments whose values are credential material and are replaced
+     * <p>Digest arguments whose values are credential material and are replaced
      * wholesale before logging. The response hash is replayable inside its
      * nonce window. The username and nonce pair identifies the credential
      * being targeted; cnonce is the client half of the nonce.
@@ -905,7 +905,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
             new HashSet<String>(Arrays.asList("response", "username", "nonce", "cnonce"));
 
     /**
-     * Copy digest request arguments into a form safe to log: credential
+     * <p>Copy digest request arguments into a form safe to log: credential
      * material is redacted, and every remaining value is stripped of line
      * breaks and capped, so a hostile upstream cannot forge extra log lines
      * or grow the log without bound.
@@ -934,7 +934,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
 
 
     /**
-     * Format the remote address as IP:PORT for ban and failure logging.
+     * <p>Format the remote address as IP:PORT for ban and failure logging.
      * IPv6 addresses are bracketed so the port separator is unambiguous.
      *
      * @param s the socket, may be null
@@ -956,7 +956,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Determine whether a proxy request target is a loopback, private,
+     * <p>Determine whether a proxy request target is a loopback, private,
      * link-local, shared, or otherwise non-routable address that must not be
      * reached through the proxy. Non-.i2p hosts are handed to the outproxy
      * plugin, which opens a raw socket from this machine, so a request for
@@ -1006,7 +1006,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Determine whether an IPv4 host is in a blocked non-routable block:
+     * <p>Determine whether an IPv4 host is in a blocked non-routable block:
      * loopback, "this network", RFC 1918 private, link-local, carrier-grade
      * NAT, benchmarking, documentation, multicast, and reserved space.
      * <p>A host made only of digits and dots that is not a strict dotted quad
@@ -1045,7 +1045,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Parse a strict dotted quad into four octets.
+     * <p>Parse a strict dotted quad into four octets.
      *
      * @param host lowercase host, digits and dots
      * @return the octets, or null if not exactly four in-range groups
@@ -1071,7 +1071,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Parse an IPv6 address into its eight 16-bit groups, expanding "::"
+     * <p>Parse an IPv6 address into its eight 16-bit groups, expanding "::"
      * and converting an embedded IPv4 tail.
      *
      * @param s the address, lowercase, without brackets or zone id
@@ -1116,7 +1116,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Parse one IPv6 group of up to four hex digits.
+     * <p>Parse one IPv6 group of up to four hex digits.
      *
      * @param s the group text
      * @return the value, or -1 if empty, too long, or non-hex
@@ -1134,7 +1134,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * The Base 64 of 40 bytes: (now, sha256 of (now, proxy nonce)).
+     * <p>The Base 64 of 40 bytes: (now, sha256 of (now, proxy nonce)).
      *
      * @return the Base 64 digest, which is also registered as a valid nonce
      */
@@ -1153,7 +1153,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Verify the Base 64 of 40 bytes: (now, sha256 of (now, proxy nonce))
+     * <p>Verify the Base 64 of 40 bytes: (now, sha256 of (now, proxy nonce))
      * and the nonce count.
      *
      * @param b64 nonce non-null
@@ -1189,7 +1189,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
 
 
     /**
-     * Remove expired nonces from map.
+     * <p>Remove expired nonces from map.
      */
     private void cleanNonces() {
         long now = _context.clock().now();
@@ -1200,7 +1200,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * What to send if digest auth fails.
+     * <p>What to send if digest auth fails.
      *
      * @param isStale true if the previous nonce was stale
      * @return the HTTP error response string
@@ -1234,7 +1234,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Modified from LoadClientAppsJob.
+     * <p>Modified from LoadClientAppsJob.
      * All keys are mapped to lower case.
      * Ref: RFC 2617.
      *
@@ -1248,7 +1248,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
 
 
     /**
-     * Load the error page header file, e.g. foo =&gt; errordir/foo-header_xx.ht for lang xx,
+     * <p>Load the error page header file, e.g. foo =&gt; errordir/foo-header_xx.ht for lang xx,
      * or errordir/foo-header.ht, or the backup byte array on fail.
      * <p>.ht files must be UTF-8 encoded and use \r\n terminators so the
      * HTTP headers are conformant.
@@ -1263,7 +1263,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Load the error page header file, e.g. foo =&gt; errordir/foo-header_xx.ht for lang xx,
+     * <p>Load the error page header file, e.g. foo =&gt; errordir/foo-header_xx.ht for lang xx,
      * or errordir/foo-header.ht, or the backup byte array on fail.
      * <p>.ht files must be UTF-8 encoded and use \r\n terminators so the
      * HTTP headers are conformant.
@@ -1281,11 +1281,11 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
         catch(IOException ioe) {return backup;}
     }
 
-    /** These strings go in the jar, not the war. */
+    /** <p>These strings go in the jar, not the war. */
     private static final String BUNDLE_NAME = "net.i2p.i2ptunnel.proxy.messages";
 
     /**
-     * Reads a small text file into a string.
+     * <p>Reads a small text file into a string.
      *
      * @param ctx the app context
      * @param file the file to read
@@ -1346,28 +1346,28 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Callback for timeout events.
+     * <p>Callback for timeout events.
      */
     protected class OnTimeout implements I2PTunnelRunner.FailCallback {
-        /** The browser socket being served. */
+        /** <p>The browser socket being served. */
         private final Socket _socket;
-        /** Stream the response is written to. */
+        /** <p>Stream the response is written to. */
         private final OutputStream _out;
-        /** The request target URL. */
+        /** <p>The request target URL. */
         private final String _target;
-        /** True when an outproxy serves the request. */
+        /** <p>True when an outproxy serves the request. */
         private final boolean _usingProxy;
-        /** The proxy chosen for the request, may be null. */
+        /** <p>The proxy chosen for the request, may be null. */
         private final String _wwwProxy;
-        /** Id pairing the request with its logs. */
+        /** <p>Id pairing the request with its logs. */
         private final long _requestId;
-        /** The host name being requested. */
+        /** <p>The host name being requested. */
         private final String _targetHost;
-        /** True if the request arrived over SSL. */
+        /** <p>True if the request arrived over SSL. */
         private final boolean _isSSL;
 
         /**
-         * Create a timeout callback.
+         * <p>Create a timeout callback.
          *
          * @param s the client socket
          * @param out the output stream
@@ -1388,7 +1388,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
         }
 
         /**
-         * Create a timeout callback with host tracking.
+         * <p>Create a timeout callback with host tracking.
          *
          * @param s the client socket
          * @param out the output stream
@@ -1412,7 +1412,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
         }
 
         /**
-         * Handle a failed proxy request.
+         * <p>Handle a failed proxy request.
          *
          * @param ex may be null
          */
@@ -1432,18 +1432,18 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Callback for successful proxy connections.
+     * <p>Callback for successful proxy connections.
      */
     protected class OnProxySuccess implements I2PTunnelRunner.SuccessCallback {
-        /** The proxy selected for the request. */
+        /** <p>The proxy selected for the request. */
         private final String _proxy;
-        /** The clearnet host being requested. */
+        /** <p>The clearnet host being requested. */
         private final String _host;
-        /** True if the proxy connection uses SSL. */
+        /** <p>True if the proxy connection uses SSL. */
         private final boolean _isSSL;
 
         /**
-         * Create a proxy success callback.
+         * <p>Create a proxy success callback.
          *
          * @param proxy the outproxy destination
          * @param host the target hostname
@@ -1453,14 +1453,14 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
             _proxy = proxy; _host = host; _isSSL = isSSL;
         }
 
-        /** Record a successful proxy connection. */
+        /** <p>Record a successful proxy connection. */
         public void onSuccess() {
             noteProxyResult(_proxy, _host, _isSSL, true);
         }
     }
 
     /**
-     * Handle an exception from a client connection.
+     * <p>Handle an exception from a client connection.
      *
      * @param ex may be null
      * @param out the output stream for the error response
@@ -1487,7 +1487,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Generate an error page based on the status code
+     * <p>Generate an error page based on the status code
      * in our custom exception.
      *
      * @param ise may be null
@@ -1521,7 +1521,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * No jump servers or extra message.
+     * <p>No jump servers or extra message.
      *
      * @param errMessage the error header
      * @param out the output stream
@@ -1536,7 +1536,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * No extra message.
+     * <p>No extra message.
      *
      * @param errMessage the error header
      * @param out the output stream
@@ -1552,7 +1552,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * No jump servers.
+     * <p>No jump servers.
      *
      * @param errMessage the error header
      * @param extraMessage extra message or null, will be HTML-escaped
@@ -1569,7 +1569,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Write the complete error message to the output stream.
+     * <p>Write the complete error message to the output stream.
      *
      * @param errMessage the error header
      * @param extraMessage extra message or null, will be HTML-escaped
@@ -1653,7 +1653,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Decodes Internationalized Domain Names in a URI for display.
+     * <p>Decodes Internationalized Domain Names in a URI for display.
      * <p>
      * This method converts punycode-encoded hostnames (xn--) in a URI
      * back to their Unicode representation for human-readable display.
@@ -1686,7 +1686,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Decode a hostname for display.
+     * <p>Decode a hostname for display.
      * Returns original string on any error.
      *
      * @param host the hostname to decode
@@ -1699,7 +1699,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Write the closing HTML footer and flush it down the stream.
+     * <p>Write the closing HTML footer and flush it down the stream.
      * <p>
      * Public only for LocalHTTPServer, not for general use.
      * @param out the output stream to write to
@@ -1711,7 +1711,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Write the closing HTML footer and flush it down the writer.
+     * <p>Write the closing HTML footer and flush it down the writer.
      * <p>
      * Public only for LocalHTTPServer, not for general use.
      * @param out the writer to write to
@@ -1723,7 +1723,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Returns the HTML footer added to error pages.
+     * <p>Returns the HTML footer added to error pages.
      *
      * @return the footer text
      */
@@ -1734,7 +1734,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Look up a translation key in this class's resource bundle.
+     * <p>Look up a translation key in this class's resource bundle.
      *
      * @param key the translation key
      * @return the translated string
@@ -1744,7 +1744,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Translate with one parameter {0}.
+     * <p>Translate with one parameter {0}.
      *
      * @param key the translation key
      * @param o the parameter to insert
@@ -1755,7 +1755,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     }
 
     /**
-     * Translate with two parameters {0} and {1}.
+     * <p>Translate with two parameters {0} and {1}.
      *
      * @param key the translation key
      * @param o the first parameter to insert

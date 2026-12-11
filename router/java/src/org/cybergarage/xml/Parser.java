@@ -21,7 +21,7 @@ import org.cybergarage.http.HTTPResponse;
 import org.cybergarage.util.Debug;
 
 /**
- * Abstract base class for XML parsers.
+ * <p>Abstract base class for XML parsers.
  *
  * <p>This class provides the foundation for parsing XML documents from various sources including
  * URLs, files, and strings. It includes security measures specific to I2P to prevent access to
@@ -40,16 +40,16 @@ import org.cybergarage.util.Debug;
  * @since 1.0
  */
 public abstract class Parser {
-    /** Agent name sent when fetching a description. */
+    /** <p>Agent name sent when fetching a description. */
     private static final String USER_AGENT = "Debian/buster/sid, UPnP/1.1, MiniUPnPc/2.1";
     /**
-     * Property naming the HttpURLConnection proxy used to fetch a description.
+     * <p>Property naming the HttpURLConnection proxy used to fetch a description.
      * Socks and system proxies are checked in TransportManager.
      *
      * See also: <a href="https://docs.oracle.com/javase/8/docs/api/java/net/doc-files/net-properties.html#Proxies">Proxies</a>
      */
     private static final String PROP_HURLC_PROXY1 = "http.proxyHost";
-    /** True when a proxy is configured for fetching descriptions. */
+    /** <p>True when a proxy is configured for fetching descriptions. */
     private static final boolean HURLC_PROXY_ENABLED =
             System.getProperty(PROP_HURLC_PROXY1) != null
                     && System.getProperty(PROP_HURLC_PROXY1).length() > 0;
@@ -58,7 +58,7 @@ public abstract class Parser {
     //	Constructor
     ////////////////////////////////////////////////
 
-    /** Creates a new Parser instance. */
+    /** <p>Creates a new Parser instance. */
     public Parser() {}
 
     ////////////////////////////////////////////////
@@ -66,7 +66,7 @@ public abstract class Parser {
     ////////////////////////////////////////////////
 
     /**
-     * Parses XML content from the specified input stream.
+     * <p>Parses XML content from the specified input stream.
      *
      * <p>This is the core parsing method that must be implemented by subclasses. The implementation
      * should parse the XML content and return the root node of the parsed XML document.
@@ -82,7 +82,7 @@ public abstract class Parser {
     ////////////////////////////////////////////////
 
     /**
-     * Parses XML content from the specified URL.
+     * <p>Parses XML content from the specified URL.
      *
      * <p>This method includes I2P-specific security checks to prevent access to localhost and
      * private networks. Only HTTP URLs are supported.
@@ -201,7 +201,7 @@ public abstract class Parser {
     ////////////////////////////////////////////////
 
     /**
-     * Parses XML content from the specified file.
+     * <p>Parses XML content from the specified file.
      *
      * @param descriptionFile the file containing XML content to parse
      * @return the root node of the parsed XML document
@@ -224,7 +224,7 @@ public abstract class Parser {
     ////////////////////////////////////////////////
 
     /**
-     * Parses XML content from the specified string.
+     * <p>Parses XML content from the specified string.
      *
      * <p>The string is assumed to contain UTF-8 encoded XML content.
      *

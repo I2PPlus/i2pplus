@@ -4,20 +4,20 @@ import java.util.Arrays;
 import org.rrd4j.core.Util;
 
 /**
- * Normalizes RRD data timestamps and values to consistent intervals.<br>
+ * <p>Normalizes RRD data timestamps and values to consistent intervals.<br>
  * Handles alignment of time-series data to ensure regular sampling intervals and proper
  * chronological ordering.
  */
 class Normalizer {
-    /** Array of timestamps for the data series */
+    /** <p>Array of timestamps for the data series */
     private final long[] timestamps;
-    /** Number of data points in the series */
+    /** <p>Number of data points in the series */
     final int count;
-    /** Time step in seconds between data points */
+    /** <p>Time step in seconds between data points */
     final long step;
 
     /**
-     * Derives the target sample count and step from the grid timestamps.
+     * <p>Derives the target sample count and step from the grid timestamps.
      * @param timestamps timestamps defining the target grid
      */
     Normalizer(long[] timestamps) {
@@ -26,7 +26,7 @@ class Normalizer {
         this.count = timestamps.length;
     }
     /**
-     * Normalize timestamps and values to the target interval
+     * <p>Normalize timestamps and values to the target interval
      * @param rawTimestamps the source sample times in seconds, evenly spaced at their own step
      * @param rawValues the source sample values, one per entry of rawTimestamps
      * @return the source values resampled onto this grid, NaN where no source sample overlaps
@@ -73,7 +73,7 @@ class Normalizer {
     }
 
     /**
-     * Copy of the values, NaN for missing.
+     * <p>Copy of the values, NaN for missing.
      *
      * @param rawValues the values to copy, left unmodified
      * @return a copy of rawValues

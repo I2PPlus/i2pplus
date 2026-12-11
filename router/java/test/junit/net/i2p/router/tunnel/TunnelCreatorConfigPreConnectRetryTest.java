@@ -10,7 +10,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * The pre-connect retry budget for one tunnel build. BuildRequestor's first-hop
+ * <p>The pre-connect retry budget for one tunnel build. BuildRequestor's first-hop
  * fallback re-dispatches the whole build, and nothing bounded it, so a dead first
  * hop retried forever - each pass costing a full request timeout and keeping the
  * tunnel pinned in the pool's in-progress set.
@@ -31,7 +31,7 @@ public class TunnelCreatorConfigPreConnectRetryTest {
     }
 
     /**
-     * TunnelCreatorConfig is abstract with no abstract members, so a bare subclass will do.
+     * <p>TunnelCreatorConfig is abstract with no abstract members, so a bare subclass will do.
      *
      * @return a fresh anonymous 3-hop inbound config, carrying its own retry budget
      */
@@ -39,13 +39,13 @@ public class TunnelCreatorConfigPreConnectRetryTest {
         return new TunnelCreatorConfig(ctx, 3, true) {};
     }
 
-    /** The first retry in a fresh window is always granted. */
+    /** <p>The first retry in a fresh window is always granted. */
     @Test
     public void testFirstRetryGranted() {
         assertTrue(cfg().claimPreConnectRetry(T0, MAX, WINDOW));
     }
 
-    /** The second retry inside the same window is refused. */
+    /** <p>The second retry inside the same window is refused. */
     @Test
     public void testSecondRetryInWindowRefused() {
         TunnelCreatorConfig c = cfg();
@@ -54,7 +54,7 @@ public class TunnelCreatorConfigPreConnectRetryTest {
         assertFalse(c.claimPreConnectRetry(T0 + WINDOW - 1, MAX, WINDOW));
     }
 
-    /** Once the window has passed the budget is available again. */
+    /** <p>Once the window has passed the budget is available again. */
     @Test
     public void testBudgetRestoresAfterWindow() {
         TunnelCreatorConfig c = cfg();
@@ -64,13 +64,13 @@ public class TunnelCreatorConfigPreConnectRetryTest {
                    c.claimPreConnectRetry(T0 + WINDOW, MAX, WINDOW));
     }
 
-    /** maxRetries of 0 disables retrying entirely. */
+    /** <p>maxRetries of 0 disables retrying entirely. */
     @Test
     public void testZeroMaxDisablesRetry() {
         assertFalse(cfg().claimPreConnectRetry(T0, 0, WINDOW));
     }
 
-    /** A larger budget grants exactly that many, no more. */
+    /** <p>A larger budget grants exactly that many, no more. */
     @Test
     public void testGrantsExactlyMax() {
         for (int max = 1; max <= 5; max++) {
@@ -83,7 +83,7 @@ public class TunnelCreatorConfigPreConnectRetryTest {
     }
 
     /**
-     * The runaway case this exists for: a dead first hop retries on every request
+     * <p>The runaway case this exists for: a dead first hop retries on every request
      * timeout. Over a long burst only the windowed budget is ever spent.
      */
     @Test
@@ -101,7 +101,7 @@ public class TunnelCreatorConfigPreConnectRetryTest {
         assertTrue("granted " + granted, granted <= 100 / (WINDOW / 15_000L) + 1);
     }
 
-    /** A clock step backwards must not hand out extra retries. */
+    /** <p>A clock step backwards must not hand out extra retries. */
     @Test
     public void testClockBackwardsDoesNotGrantExtra() {
         TunnelCreatorConfig c = cfg();
@@ -110,7 +110,7 @@ public class TunnelCreatorConfigPreConnectRetryTest {
         assertFalse(c.claimPreConnectRetry(T0 + 1000L, MAX, WINDOW));
     }
 
-    /** Budgets are per tunnel config, never shared. */
+    /** <p>Budgets are per tunnel config, never shared. */
     @Test
     public void testBudgetsArePerConfig() {
         TunnelCreatorConfig a = cfg();
@@ -121,7 +121,7 @@ public class TunnelCreatorConfigPreConnectRetryTest {
                    b.claimPreConnectRetry(T0, MAX, WINDOW));
     }
 
-    /** Boundary: exactly windowMs later the window rolls over. */
+    /** <p>Boundary: exactly windowMs later the window rolls over. */
     @Test
     public void testWindowBoundaryIsInclusive() {
         TunnelCreatorConfig c = cfg();

@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the coalesce-stall discriminator, {@link StaleCause#COALESCE_STALLED} and
+ * <p>Tests for the coalesce-stall discriminator, {@link StaleCause#COALESCE_STALLED} and
  * {@link GraphGenerator#isCoalesceSweepStalled}.
  *
  * <p>Why this cause exists: the staleness report could name the symptom
@@ -130,7 +130,7 @@ public class GraphCoalesceStallDecisionTest {
     /////////////// the reported line
 
     /**
-     * A tally with {@code count} entries, built through the real record path.
+     * <p>A tally with {@code count} entries, built through the real record path.
      *
      * @param cause the cause the tally blames each entry for
      * @param count how many entries to record, 0 or more
@@ -200,7 +200,7 @@ public class GraphCoalesceStallDecisionTest {
     /////////////// isCoalesceStalledNow: the start-up window
 
     /**
-     * The bug this pins: the coalesce timer fires every {@code Router.COALESCE_TIME}
+     * <p>The bug this pins: the coalesce timer fires every {@code Router.COALESCE_TIME}
      * (50s), so seconds after start-up no sweep can have run yet. The sweep age is -1
      * ("none ever"), the pure threshold calls that stalled, and the watchdog logged
      * {@code COALESCE_STALLED} on every single boot - blaming the coalesce timer for a
@@ -227,7 +227,7 @@ public class GraphCoalesceStallDecisionTest {
     }
 
     /**
-     * Once a sweep has completed the grace window no longer applies: a sweep that then
+     * <p>Once a sweep has completed the grace window no longer applies: a sweep that then
      * goes stale is a genuine stall, judged on its own age.
      */
     @Test
@@ -249,7 +249,7 @@ public class GraphCoalesceStallDecisionTest {
     }
 
     /**
-     * The exact nonsense this replaces: the accessor means "none ever" with -1, and
+     * <p>The exact nonsense this replaces: the accessor means "none ever" with -1, and
      * interpolating it produced "has not completed for -1s".
      */
     @Test

@@ -43,18 +43,18 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * Writes annotation interface member documentation in HTML format.
+ * <p>Writes annotation interface member documentation in HTML format.
  */
 public class AnnotationTypeMemberWriter extends AbstractMemberWriter {
 
     /**
-     * The index of the current member that is being documented at this point
+     * <p>The index of the current member that is being documented at this point
      * in time.
      */
     protected Element currentMember;
 
     /**
-     * Constructs a new AnnotationTypeMemberWriterImpl for a specific kind of member.
+     * <p>Constructs a new AnnotationTypeMemberWriterImpl for a specific kind of member.
      *
      * We generate separate summaries for required and optional annotation interface members,
      * so we need dedicated writer instances for each kind. For the details section, a single
@@ -79,7 +79,7 @@ public class AnnotationTypeMemberWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the member documentation.
+     * <p>Build the member documentation.
      *
      * @param target the content to which the documentation will be added
      */
@@ -130,7 +130,7 @@ public class AnnotationTypeMemberWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the comments for the member.  Do nothing if
+     * <p>Build the comments for the member.  Do nothing if
      * {@link BaseOptions#noComment()} is set to true.
      *
      * @param annotationContent the content to which the documentation will be added
@@ -142,7 +142,7 @@ public class AnnotationTypeMemberWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the tag information.
+     * <p>Build the tag information.
      *
      * @param annotationContent the content to which the documentation will be added
      */
@@ -151,7 +151,7 @@ public class AnnotationTypeMemberWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Build the default value for this optional member.
+     * <p>Build the default value for this optional member.
      *
      * @param annotationContent the content to which the documentation will be added
      */
@@ -249,7 +249,7 @@ public class AnnotationTypeMemberWriter extends AbstractMemberWriter {
     }
 
     /**
-     * Get the caption for the summary table.
+     * <p>Get the caption for the summary table.
      * @return the caption
      */
     protected Content getCaption() {

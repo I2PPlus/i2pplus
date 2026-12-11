@@ -8,7 +8,7 @@ import net.i2p.data.ByteArray;
 import org.junit.Test;
 
 /**
- * Unit tests for the fragment counting scan in FragmentedMessage.
+ * <p>Unit tests for the fragment counting scan in FragmentedMessage.
  *
  * The scan is bounded by the high-water mark, matching the other accessors in
  * the class, so it is exercised here directly on a synthetic slot array
@@ -18,7 +18,7 @@ import org.junit.Test;
  */
 public class FragmentCountScanTest {
 
-    /** Mirrors the private FragmentedMessage.MAX_FRAGMENTS slot count. */
+    /** <p>Mirrors the private FragmentedMessage.MAX_FRAGMENTS slot count. */
     private static final int MAX_FRAGMENTS = 64;
 
     private static ByteArray[] emptySlots() {
@@ -53,7 +53,7 @@ public class FragmentCountScanTest {
     }
 
     /**
-     * Gaps below the mark are holes, not extra fragments, and the bound must
+     * <p>Gaps below the mark are holes, not extra fragments, and the bound must
      * not discard the fragments either: this is the case where a bounded scan
      * and an unbounded scan of a well-formed message must agree.
      */
@@ -67,7 +67,7 @@ public class FragmentCountScanTest {
     }
 
     /**
-     * Regression guard: a slot left non-null above the high-water mark is stale
+     * <p>Regression guard: a slot left non-null above the high-water mark is stale
      * and must be ignored. FragmentedMessage can never produce this state -
      * both receive() overloads raise the mark to at least the index they store
      * into - so the bounded scan is required for the count to stay correct if it
@@ -93,7 +93,7 @@ public class FragmentCountScanTest {
     }
 
     /**
-     * With a negative mark the loop body never runs, so a null array is never
+     * <p>With a negative mark the loop body never runs, so a null array is never
      * dereferenced and the scan reports zero rather than failing.
      */
     @Test
@@ -102,7 +102,7 @@ public class FragmentCountScanTest {
     }
 
     /**
-     * Once there is a range to scan the null array is dereferenced and fails
+     * <p>Once there is a range to scan the null array is dereferenced and fails
      * naturally, matching the rest of the class, which does no defensive
      * array checking.
      */

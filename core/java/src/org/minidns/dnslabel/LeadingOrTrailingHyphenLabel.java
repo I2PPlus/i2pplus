@@ -11,12 +11,12 @@
 package org.minidns.dnslabel;
 
 /**
- * A DNS label with a leading or trailing hyphen ('-').
+ * <p>A DNS label with a leading or trailing hyphen ('-').
  */
 public final class LeadingOrTrailingHyphenLabel extends NonLdhLabel {
 
     /**
-     * Create label
+     * <p>Create label
      * @param label the full label text, which is expected to have a leading or trailing hyphen
      */
     LeadingOrTrailingHyphenLabel(String label) {
@@ -24,7 +24,7 @@ public final class LeadingOrTrailingHyphenLabel extends NonLdhLabel {
     }
 
     /**
-     * Test whether a label begins or ends with a hyphen.
+     * <p>Test whether a label begins or ends with a hyphen.
      *
      * @param label the label text to inspect; an empty label is not a hyphen label
      * @return true if label starts or ends with hyphen

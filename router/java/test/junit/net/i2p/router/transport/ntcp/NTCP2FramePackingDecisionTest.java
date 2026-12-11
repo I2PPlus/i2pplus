@@ -9,7 +9,7 @@ import net.i2p.data.i2np.I2NPMessage;
 import org.junit.Test;
 
 /**
- * Unit tests for the NTCP2 frame-sizing decisions extracted from
+ * <p>Unit tests for the NTCP2 frame-sizing decisions extracted from
  * {@link NTCPConnection#prepareNextWriteNTCP2} and
  * {@code NTCP2ReadState.receive()}.
  *

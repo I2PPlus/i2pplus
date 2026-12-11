@@ -22,7 +22,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 
 /**
- * Tests first-hop RTT recording and the eviction policy that consumes it.
+ * <p>Tests first-hop RTT recording and the eviction policy that consumes it.
  *
  * <p>The defect these pin: fast-tier eviction used a whole-tunnel round trip,
  * which {@code TestJob.noteSuccess} attributes to every peer in the tunnel, and
@@ -34,7 +34,7 @@ import net.i2p.stat.StatManager;
  */
 public class FirstHopRttTest {
 
-    /** Router.peerTestTimeout default; the threshold is twice this. */
+    /** <p>Router.peerTestTimeout default; the threshold is twice this. */
     private static final int THRESHOLD = 750 * 2;
     private static final long NOW = 2_000_000_000L;
     private static final long HOUR = RateConstants.ONE_HOUR;
@@ -64,7 +64,7 @@ public class FirstHopRttTest {
     // ---- the eviction policy, as a pure decision ----
 
     /**
-     * Unknown is not slow. A peer we have not measured must never be evicted,
+     * <p>Unknown is not slow. A peer we have not measured must never be evicted,
      * or the tier drains of exactly the peers we have not probed yet.
      */
     @Test
@@ -72,26 +72,26 @@ public class FirstHopRttTest {
         assertFalse(ProfileOrganizer.firstHopRttIsSlow(-1, THRESHOLD));
     }
 
-    /** Below the ceiling a peer keeps its place. */
+    /** <p>Below the ceiling a peer keeps its place. */
     @Test
     public void belowThresholdIsNotSlow() {
         assertFalse(ProfileOrganizer.firstHopRttIsSlow(THRESHOLD - 1, THRESHOLD));
     }
 
-    /** At the ceiling the peer is evicted — the boundary is inclusive. */
+    /** <p>At the ceiling the peer is evicted — the boundary is inclusive. */
     @Test
     public void atThresholdIsSlow() {
         assertTrue(ProfileOrganizer.firstHopRttIsSlow(THRESHOLD, THRESHOLD));
     }
 
-    /** Well past the ceiling is slow. */
+    /** <p>Well past the ceiling is slow. */
     @Test
     public void aboveThresholdIsSlow() {
         assertTrue(ProfileOrganizer.firstHopRttIsSlow(3000, THRESHOLD));
     }
 
     /**
-     * A zero reading is "unmeasured", not "impossibly fast", and must not be
+     * <p>A zero reading is "unmeasured", not "impossibly fast", and must not be
      * treated as either slow or valid evidence.
      */
     @Test
@@ -100,7 +100,7 @@ public class FirstHopRttTest {
     }
 
     /**
-     * The regression in one assertion: a fast direct link must survive even
+     * <p>The regression in one assertion: a fast direct link must survive even
      * when the full-tunnel figure was terrible. The tunnel round trip is not an
      * input to this decision at all.
      */
@@ -114,7 +114,7 @@ public class FirstHopRttTest {
     }
 
     /**
-     * Decay: a recorded RTT is usable for exactly the Active tier window and
+     * <p>Decay: a recorded RTT is usable for exactly the Active tier window and
      * no longer, matching the profile's other active-tier evidence.
      */
     @Test
@@ -134,7 +134,7 @@ public class FirstHopRttTest {
         assertEquals("stale beyond the window", -1, profile.getFirstHopRtt(NOW + window + HOUR));
     }
 
-    /** An unmeasured value is not stored, so it cannot masquerade as a fast peer. */
+    /** <p>An unmeasured value is not stored, so it cannot masquerade as a fast peer. */
     @Test
     public void unmeasuredValueIsNeverStored() {
         RouterContext ctx = RouterTestHelper.getContext();
@@ -147,7 +147,7 @@ public class FirstHopRttTest {
     }
 
     /**
-     * A later measurement is damped in, not swapped for the old one.
+     * <p>A later measurement is damped in, not swapped for the old one.
      *
      * <p>Every latency writer uses {@link PeerProfile#dampLatency}, so a single
      * noisy sample — one congested moment on one session — cannot move the value
@@ -167,7 +167,7 @@ public class FirstHopRttTest {
     }
 
     /**
-     * A stale value is replaced rather than damped toward.
+     * <p>A stale value is replaced rather than damped toward.
      *
      * <p>{@link PeerProfile#getFirstHopRtt} has already declared a value older
      * than the retention window unknown, so averaging a fresh measurement
@@ -184,7 +184,7 @@ public class FirstHopRttTest {
         assertEquals(200, profile.getFirstHopRtt(NOW + PeerProfile.FIRST_HOP_RTT_VALIDITY_MS + 1000));
     }
 
-    /** The first measurement always lands whole, whatever it is. */
+    /** <p>The first measurement always lands whole, whatever it is. */
     @Test
     public void firstMeasurementLandsWhole() {
         RouterContext ctx = RouterTestHelper.getContext();
@@ -198,7 +198,7 @@ public class FirstHopRttTest {
     // ---- the two-driver low-latency rule ----
 
     /**
-     * The floor is absolute: a peer qualifies on its own direct-link RTT, with
+     * <p>The floor is absolute: a peer qualifies on its own direct-link RTT, with
      * no population average consulted. Measured against a live fast tier this
      * admits 69% and evicts 31%; the 0.5x-mean rule it replaced sat below the
      * population median and demoted two thirds of every measured peer.
@@ -211,7 +211,7 @@ public class FirstHopRttTest {
                    isLow(PeerProfile.LOW_LATENCY_FLOOR_MS + 50, 1000));
     }
 
-    /** At the floor qualifies; one millisecond over does not. */
+    /** <p>At the floor qualifies; one millisecond over does not. */
     @Test
     public void exactlyTheFloorQualifies() {
         assertTrue("the floor is inclusive",
@@ -221,7 +221,7 @@ public class FirstHopRttTest {
     }
 
     /**
-     * The regression. There is no longer any path by which a population mean
+     * <p>The regression. There is no longer any path by which a population mean
      * can move the bar, so the flag cannot ratchet tighter as the measured set
      * ages out from under it.
      */
@@ -235,7 +235,7 @@ public class FirstHopRttTest {
                     isLow(300, 1000));
     }
 
-    /** A ceiling below the floor still wins, so a stricter caller is honoured. */
+    /** <p>A ceiling below the floor still wins, so a stricter caller is honoured. */
     @Test
     public void lowerCeilingStillApplies() {
         assertFalse("50ms ceiling rejects an 80ms link",
@@ -244,14 +244,14 @@ public class FirstHopRttTest {
                    isLow(80, 1000));
     }
 
-    /** Genuinely slow peers are never low latency. */
+    /** <p>Genuinely slow peers are never low latency. */
     @Test
     public void slowPeersAreNeverLowLatency() {
         assertFalse("300ms", isLow(300, 1000));
         assertFalse("3s against a generous ceiling", isLow(3000, 5000));
     }
 
-    /** An unmeasured peer yields no verdict, so its stored flag is untouched. */
+    /** <p>An unmeasured peer yields no verdict, so its stored flag is untouched. */
     @Test
     public void unmeasuredPeerHasNoVerdict() {
         RouterContext ctx = RouterTestHelper.getContext();
@@ -263,7 +263,7 @@ public class FirstHopRttTest {
     }
 
     /**
-     * Helper driving the real profile method.
+     * <p>Helper driving the real profile method.
      *
      * @param rtt the first-hop RTT to record on the profile, in milliseconds; it is narrowed to
      *            an int before storing, so keep it inside the int range
@@ -279,7 +279,7 @@ public class FirstHopRttTest {
         return profile.getLowLatencyForFirstHopRtt(NOW, ceiling);
     }
     /**
-     * Eviction may only be driven by latency once the measurement covers the tier
+     * <p>Eviction may only be driven by latency once the measurement covers the tier
      * it is applied to. A judgement drawn from a small measured subset describes
      * that subset: the peers holding sessions are the ones we have been talking
      * to, so an early sample is whoever was contacted most recently.
@@ -296,21 +296,21 @@ public class FirstHopRttTest {
                    ProfileOrganizer.latencySampleIsBroadEnough(100, 100));
     }
 
-    /** The boundary: exactly half the tier measured is the minimum that passes. */
+    /** <p>The boundary: exactly half the tier measured is the minimum that passes. */
     @Test
     public void evictionBoundaryIsHalf() {
         assertTrue("exactly half", ProfileOrganizer.latencySampleIsBroadEnough(5, 10));
         assertFalse("one short of half", ProfileOrganizer.latencySampleIsBroadEnough(4, 10));
     }
 
-    /** An empty tier must not enable latency-driven eviction. */
+    /** <p>An empty tier must not enable latency-driven eviction. */
     @Test
     public void emptyTierNeverEvicts() {
         assertFalse(ProfileOrganizer.latencySampleIsBroadEnough(0, 0));
         assertFalse(ProfileOrganizer.latencySampleIsBroadEnough(0, 10));
     }
     /**
-     * The retention window. Lengthened from one hour so a measurement survives
+     * <p>The retention window. Lengthened from one hour so a measurement survives
      * the gap between talking to a peer, now that the sampler refreshes values
      * on every reorganize and the window only governs how long a value outlives
      * its session.
@@ -324,7 +324,7 @@ public class FirstHopRttTest {
     // ---- one damping, one decision ----
 
     /**
-     * The shared smoothing primitive is the only one.
+     * <p>The shared smoothing primitive is the only one.
      *
      * <p>Peer latency arrives from a peer test, from a transport session, and from
      * a handshake. They measure different paths, but they must accumulate the same
@@ -347,7 +347,7 @@ public class FirstHopRttTest {
     }
 
     /**
-     * The low-latency decision has one implementation, reached by both callers.
+     * <p>The low-latency decision has one implementation, reached by both callers.
      *
      * <p>{@link PeerProfile#recalculateLowLatency} is a wrapper over
      * {@link PeerProfile#getLowLatencyForFirstHopRtt(long, long)}, so the flag

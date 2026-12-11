@@ -3,18 +3,18 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * RRD integer primitive type.
+ * <p>RRD integer primitive type.
  *
  * @param <U> the updater type
  */
 class RrdInt<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
-    /** Value read from or written to the file. */
+    /** <p>Value read from or written to the file. */
     private int cache;
-    /** True while the cache holds the current value. */
+    /** <p>True while the cache holds the current value. */
     private boolean cached = false;
 
     /**
-     * Creates a new RRD integer primitive.
+     * <p>Creates a new RRD integer primitive.
      *
      * @param updater called with the new value whenever the primitive changes
      * @param isConstant whether this is a constant value
@@ -24,7 +24,7 @@ class RrdInt<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Creates a new RRD integer primitive.
+     * <p>Creates a new RRD integer primitive.
      *
      * @param updater called with the new value whenever the primitive changes
      */
@@ -33,7 +33,7 @@ class RrdInt<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Sets the integer value.
+     * <p>Sets the integer value.
      *
      * @param value the value to set
      * @throws java.io.IOException if an I/O error occurs
@@ -51,7 +51,7 @@ class RrdInt<U extends RrdUpdater<U>> extends RrdPrimitive<U> {
     }
 
     /**
-     * Gets the integer value.
+     * <p>Gets the integer value.
      *
      * @return the integer value
      * @throws java.io.IOException if an I/O error occurs

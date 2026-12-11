@@ -8,7 +8,7 @@ import static net.i2p.client.streaming.impl.Connection.StallState.THROTTLED;
 import static org.junit.Assert.*;
 
 /**
- * Tests for {@link Connection#stallVerdict}'s application-limited guard.
+ * <p>Tests for {@link Connection#stallVerdict}'s application-limited guard.
  *
  * <p>The defect this guards against: the periodic floor check always passes
  * {@code observedBps = 0}, so an ACK-only stall rule declared a download STALLED after
@@ -29,7 +29,7 @@ public class ConnectionStallVerdictOutstandingTest {
     private static final double ABS_FLOOR = 1_000d;
 
     /**
-     * Verdict with data known to be in flight.
+     * <p>Verdict with data known to be in flight.
      *
      * @param lastProgressAt clock value of the last observed progress, 0 for none
      * @param bps goodput measured over the sample window, bytes per second
@@ -41,7 +41,7 @@ public class ConnectionStallVerdictOutstandingTest {
     }
 
     /**
-     * Verdict for an application-limited connection: nothing in flight.
+     * <p>Verdict for an application-limited connection: nothing in flight.
      *
      * @param lastProgressAt clock value of the last observed progress, 0 for none
      * @param bps goodput measured over the sample window, bytes per second
@@ -62,7 +62,7 @@ public class ConnectionStallVerdictOutstandingTest {
         assertEquals(NONE, withData(NOW - 1000, 0d));
     }
 
-    /** The false positive that caused the churn. */
+    /** <p>The false positive that caused the churn. */
     @Test
     public void applicationLimitedIsNeverStalled() {
         assertEquals("a connection with nothing in flight cannot be stalled",
@@ -105,7 +105,7 @@ public class ConnectionStallVerdictOutstandingTest {
         assertEquals(NONE, noData(NOW - 1, BASELINE));
     }
 
-    /** The original four-argument form must keep its old behaviour for existing callers. */
+    /** <p>The original four-argument form must keep its old behaviour for existing callers. */
     @Test
     public void legacyOverloadAssumesDataInFlight() {
         assertEquals(STALLED, Connection.stallVerdict(NOW, NOW - GRACE - 1, 0d, RATIO, SAMPLES,

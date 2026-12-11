@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Tests Destination creation, serialization and hashing.
+ * <p>Tests Destination creation, serialization and hashing.
  *
  */
 public class DestinationTest extends StructureTest {

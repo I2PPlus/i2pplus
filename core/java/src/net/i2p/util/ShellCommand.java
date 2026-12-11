@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /**
- * Passes a command to the OS shell for execution and manages the input and
+ * <p>Passes a command to the OS shell for execution and manages the input and
  * output.
  *
  * @since 0.9.3
@@ -28,37 +28,37 @@ import java.util.Arrays;
 public class ShellCommand {
 
     /**
-     * No command is running; each execute* call starts its own CommandThread and waits
+     * <p>No command is running; each execute* call starts its own CommandThread and waits
      * for it, so nothing is pending at construction.
      */
     public ShellCommand() {}
 
     /**
-     * Holds the result of a shell command.
+     * <p>Holds the result of a shell command.
      *
      * @since 0.9.3
      */
     private static class Result {
-        /** Holds a command's exit status and output. */
+        /** <p>Holds a command's exit status and output. */
         private Result() {}
-        /** False if the command exited with an error. */
+        /** <p>False if the command exited with an error. */
         public volatile boolean commandSuccessful;
     }
 
     /**
-     * Executes a shell command in its own thread.
+     * <p>Executes a shell command in its own thread.
      *
      */
     private class CommandThread extends I2PAppThread {
-        /** The command to run, a String or a String array. */
+        /** <p>The command to run, a String or a String array. */
         private final Object shellCommand;
-        /** Environment for the command, null to inherit. */
+        /** <p>Environment for the command, null to inherit. */
         private final String[] envp;
-        /** Collects the command's exit code and output. */
+        /** <p>Collects the command's exit code and output. */
         private final Result result;
 
         /**
-         * Runs the shell command in a thread with an explicit environment.
+         * <p>Runs the shell command in a thread with an explicit environment.
          *
          * @param shellCommand either a String or a String[] (since 0.8.3)
          * @param envp environment entries as NAME=value strings, or null to inherit
@@ -78,7 +78,7 @@ public class ShellCommand {
     }
 
     /**
-     * Consumes stream data. Instances of this class, when given the
+     * <p>Consumes stream data. Instances of this class, when given the
      * <code>STDOUT</code> and <code>STDERR</code> input streams of a
      * {@code Runtime.exec()} process for example, will prevent blocking
      * during a {@code Process.waitFor()} loop and thereby allow the
@@ -87,11 +87,11 @@ public class ShellCommand {
      *
      */
     private static class StreamConsumer extends I2PAppThread {
-        /** The stream being consumed. */
+        /** <p>The stream being consumed. */
         private final BufferedReader bufferedReader;
 
         /**
-         * Reads a stream on its own thread.
+         * <p>Reads a stream on its own thread.
          *
          * @param inputStream the stream to consume
          */
@@ -114,7 +114,7 @@ public class ShellCommand {
     }
 
     /**
-     * Passes a command to the shell for execution. This method blocks until
+     * <p>Passes a command to the shell for execution. This method blocks until
      * all of the command's resulting shell processes have completed. Any output
      * produced by the executed command will not be displayed.
      *
@@ -133,7 +133,7 @@ public class ShellCommand {
     }
 
     /**
-     * Passes a command to the shell for execution. This method blocks until
+     * <p>Passes a command to the shell for execution. This method blocks until
      * all of the command's resulting shell processes have completed unless a
      * specified number of seconds has elapsed first. Any output produced by the
      * executed command will not be displayed.
@@ -160,7 +160,7 @@ public class ShellCommand {
     }
 
     /**
-     * Passes a command to the shell for execution. This method blocks until
+     * <p>Passes a command to the shell for execution. This method blocks until
      * all of the command's resulting shell processes have completed unless a
      * specified number of seconds has elapsed first. Any output produced by the
      * executed command will not be displayed.
@@ -186,7 +186,7 @@ public class ShellCommand {
     }
 
     /**
-     * Execute the command array with an explicit environment, waiting for
+     * <p>Execute the command array with an explicit environment, waiting for
      * completion with a timeout, e.g. to hand a password to keytool via
      * {@code -storepass:env} instead of the visible command line.
      *
@@ -204,7 +204,7 @@ public class ShellCommand {
     }
 
     /**
-     * Execute the command, timing it for the debug log.
+     * <p>Execute the command, timing it for the debug log.
      *
      * @param shellCommand a command string or a String[] command array
      * @param envp the environment for the command, or null to inherit the current one
@@ -244,7 +244,7 @@ public class ShellCommand {
     }
 
     /**
-     * Just does exec, this is NOT a test of ShellCommand.
+     * <p>Just does exec, this is NOT a test of ShellCommand.
      *
      * @param args the command to run as an exec() argument array; ignored when
      *             empty, which prints the usage line instead
@@ -263,7 +263,7 @@ public class ShellCommand {
     }
 
     /**
-     * Executes the command with an explicit environment and waits for it to
+     * <p>Executes the command with an explicit environment and waits for it to
      * complete. The process is destroyed if the wait is interrupted.
      *
      * @param shellCommand either a String or a String[] (since 0.8.3) - quick hack

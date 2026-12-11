@@ -53,25 +53,25 @@ import net.i2p.apache.http.conn.util.PublicSuffixMatcher;
 import net.i2p.util.Log;
 
 /**
- * Default {@link javax.net.ssl.HostnameVerifier} implementation.
+ * <p>Default {@link javax.net.ssl.HostnameVerifier} implementation.
  *
  * @since 4.4
  */
 public final class DefaultHostnameVerifier implements HostnameVerifier {
 
-    /** DNS name type constant. */
+    /** <p>DNS name type constant. */
     final static int DNS_NAME_TYPE        = 2;
-    /** IP address type constant. */
+    /** <p>IP address type constant. */
     final static int IP_ADDRESS_TYPE      = 7;
 
-    /** Logger instance. */
+    /** <p>Logger instance. */
     private final Log log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
 
-    /** Public suffix matcher. */
+    /** <p>Public suffix matcher. */
     private final PublicSuffixMatcher publicSuffixMatcher;
 
     /**
-     * Create hostname verifier with public suffix matcher.
+     * <p>Create hostname verifier with public suffix matcher.
      *
      * @param publicSuffixMatcher public suffix matcher
      */
@@ -80,7 +80,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Create hostname verifier with default settings.
+     * <p>Create hostname verifier with default settings.
      */
     public DefaultHostnameVerifier() {
         this(null);
@@ -102,7 +102,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Verify the hostname against the certificate.
+     * <p>Verify the hostname against the certificate.
      *
      * @param host the DNS name or IP literal to match against the certificate
      * @param cert the server certificate that must be valid for host
@@ -136,7 +136,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Match the IP address against subject alternative names.
+     * <p>Match the IP address against subject alternative names.
      *
      * @param host the IP address to look for
      * @param subjectAlts the certificate's subject alternative names, each a bare IP string
@@ -154,7 +154,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Match the IPv6 address against subject alternative names.
+     * <p>Match the IPv6 address against subject alternative names.
      *
      * @param host the IPv6 address to look for
      * @param subjectAlts the certificate's subject alternative names, in any IPv6 form
@@ -174,7 +174,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Match the DNS name against subject alternative names.
+     * <p>Match the DNS name against subject alternative names.
      *
      * @param host the DNS name to look for, compared case-insensitively
      * @param subjectAlts the certificate's subject alternative names
@@ -196,7 +196,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Match the common name against the hostname.
+     * <p>Match the common name against the hostname.
      *
      * @param host the DNS name the certificate was presented for
      * @param cn the common name taken from the certificate subject
@@ -212,7 +212,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Match the host against a domain root.
+     * <p>Match the host against a domain root.
      *
      * @param host the name being tested
      * @param domainRoot the suffix to require, or null, which never matches
@@ -227,7 +227,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * True when the certificate identity may be used for the host.
+     * <p>True when the certificate identity may be used for the host.
      *
      * @param host the host name being connected to
      * @param identity the name from the certificate
@@ -273,7 +273,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Match the host against the identity with public suffix matching.
+     * <p>Match the host against the identity with public suffix matching.
      *
      * @param host the name being tested
      * @param identity the certificate identity, which may hold one wildcard per label
@@ -286,7 +286,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Match the host against the identity.
+     * <p>Match the host against the identity.
      *
      * @param host the name being tested
      * @param identity the certificate identity, compared case-insensitively
@@ -297,7 +297,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Strictly match the host against the identity with public suffix matching.
+     * <p>Strictly match the host against the identity with public suffix matching.
      *
      * @param host the name being tested
      * @param identity the certificate identity, which may hold one wildcard per label
@@ -310,7 +310,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Strictly match the host against the identity.
+     * <p>Strictly match the host against the identity.
      *
      * @param host the name being tested
      * @param identity the certificate identity, compared case-insensitively
@@ -321,7 +321,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Extract the Common Name from the subject principal.
+     * <p>Extract the Common Name from the subject principal.
      *
      * @param subjectPrincipal the X500 principal name
      * @return the CN, or null if not found
@@ -358,7 +358,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
     }
 
     /**
-     * Extract subject alternative names from the certificate.
+     * <p>Extract subject alternative names from the certificate.
      *
      * @param cert the certificate to read the subject alternative names from
      * @param subjectType the subject type (DNS or IP)
@@ -392,7 +392,7 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
      * Normalize IPv6 or DNS name.
      */
     /**
-     * Normalize an IPv6 or DNS name.
+     * <p>Normalize an IPv6 or DNS name.
      *
      * @param hostname the hostname to normalize
      * @return the normalized address

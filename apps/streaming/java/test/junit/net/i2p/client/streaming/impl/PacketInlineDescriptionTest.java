@@ -13,7 +13,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * What the two packet descriptions say. The inline form is what the per-packet
+ * <p>What the two packet descriptions say. The inline form is what the per-packet
  * DEBUG sites print - one entry for every packet in and out of every stream -
  * and it carried the sender identity's size and the peer's maximum packet size
  * beside every one of them. Those two options frame the stream and are
@@ -29,14 +29,14 @@ import static org.junit.Assert.assertTrue;
 public class PacketInlineDescriptionTest {
 
     /**
-     * The description cases. Every case calls a packet formatter directly, so
+     * <p>The description cases. Every case calls a packet formatter directly, so
      * the instance holds no state and needs no session or router.
      */
     public PacketInlineDescriptionTest() {
     }
 
     /**
-     * A structurally valid destination: the sender identity is serialized in
+     * <p>A structurally valid destination: the sender identity is serialized in
      * full, so the key material has to be present and correctly sized for
      * {@link Destination#size()} to report the option's real length.
      *
@@ -56,7 +56,7 @@ public class PacketInlineDescriptionTest {
     }
 
     /**
-     * A SYN carrying both framing options, as an inbound SYN arrives.
+     * <p>A SYN carrying both framing options, as an inbound SYN arrives.
      *
      * @param max the maximum packet size option to carry
      * @return a packet with the SYN, NO_ACK, FROM and MAX SIZE options set
@@ -75,7 +75,7 @@ public class PacketInlineDescriptionTest {
     }
 
     /**
-     * The inline form names the flags and the payload but not the handshake
+     * <p>The inline form names the flags and the payload but not the handshake
      * options, which is what keeps a retransmitted SYN from describing the
      * handshake again on every attempt.
      *
@@ -94,7 +94,7 @@ public class PacketInlineDescriptionTest {
     }
 
     /**
-     * The full description keeps both, with the values the packet carries, so a
+     * <p>The full description keeps both, with the values the packet carries, so a
      * reader who wants the packet's shape can still get it.
      *
      * @throws Exception if the identity's ElGamal keys cannot be generated
@@ -111,7 +111,7 @@ public class PacketInlineDescriptionTest {
     }
 
     /**
-     * The flags themselves stay inline, including the ACK count, because they
+     * <p>The flags themselves stay inline, including the ACK count, because they
      * change per packet - unlike the handshake options. An ACK-only packet is
      * the common case and its flags are the whole message.
      */
@@ -128,7 +128,7 @@ public class PacketInlineDescriptionTest {
     }
 
     /**
-     * The stream tag carries the sequence number on the caller's line, so
+     * <p>The stream tag carries the sequence number on the caller's line, so
      * dropping the multi-line header does not drop the sequence with it.
      */
     @Test
@@ -142,7 +142,7 @@ public class PacketInlineDescriptionTest {
     }
 
     /**
-     * A requested delay of zero is no delay, so it is not printed - every SYN
+     * <p>A requested delay of zero is no delay, so it is not printed - every SYN
      * in a live log carried "Delay: 0ms" for exactly that reason.
      */
     @Test
@@ -158,7 +158,7 @@ public class PacketInlineDescriptionTest {
     }
 
     /**
-     * The NO_ACK flag names what it does - no acknowledgement is requested for
+     * <p>The NO_ACK flag names what it does - no acknowledgement is requested for
      * this packet - and is not printed as "NACK". A client SYN sets that flag
      * and carries no NACK list, and "SYN NACK" read as the receiver negatively
      * acknowledging the SYN, the reverse of the handshake it describes; the

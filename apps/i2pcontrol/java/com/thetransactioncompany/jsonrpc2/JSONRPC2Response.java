@@ -5,7 +5,7 @@ import java.util.Map;
 import org.json.simple.JsonObject;
 
 /**
- * Represents a JSON-RPC 2.0 response.
+ * <p>Represents a JSON-RPC 2.0 response.
  *
  * <p>A response is returned to the caller after a JSON-RPC 2.0 request has
  * been processed (notifications, however, don't produce a response). The
@@ -110,25 +110,25 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * The result.
+	 * <p>The result.
 	 */
 	private Object result = null;
 
 
 	/**
-	 * The error object.
+	 * <p>The error object.
 	 */
 	private JSONRPC2Error error = null;
 
 
 	/**
-	 * The echoed request identifier.
+	 * <p>The echoed request identifier.
 	 */
 	private Object id = null;
 
 
 	/**
-	 * Parses a JSON-RPC 2.0 response string. This method is thread-safe.
+	 * <p>Parses a JSON-RPC 2.0 response string. This method is thread-safe.
 	 *
 	 * @param jsonString The JSON-RPC 2.0 response string, UTF-8 encoded.
 	 *                   Must not be {@code null}.
@@ -146,7 +146,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Parses a JSON-RPC 2.0 response string. This method is thread-safe.
+	 * <p>Parses a JSON-RPC 2.0 response string. This method is thread-safe.
 	 *
 	 * @param jsonString    The JSON-RPC 2.0 response string, UTF-8 encoded.
 	 *                      Must not be {@code null}.
@@ -167,7 +167,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Parses a JSON-RPC 2.0 response string. This method is thread-safe.
+	 * <p>Parses a JSON-RPC 2.0 response string. This method is thread-safe.
 	 *
 	 * @param jsonString    The JSON-RPC 2.0 response string, UTF-8 encoded.
 	 *                      Must not be {@code null}.
@@ -192,7 +192,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Parses a JSON-RPC 2.0 response string. This method is thread-safe.
+	 * <p>Parses a JSON-RPC 2.0 response string. This method is thread-safe.
 	 *
 	 * @param jsonString            The JSON-RPC 2.0 response string, UTF-8
 	 *                              encoded. Must not be {@code null}.
@@ -223,7 +223,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 response to a successful request.
+	 * <p>Creates a new JSON-RPC 2.0 response to a successful request.
 	 *
 	 * @param result The result. The value can <a href="#map">map</a>
 	 *               to any JSON type. May be {@code null}.
@@ -238,7 +238,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 response to a successful request which
+	 * <p>Creates a new JSON-RPC 2.0 response to a successful request which
 	 * result is {@code null}.
 	 *
 	 * @param id The request identifier echoed back to the caller. May be
@@ -252,7 +252,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Creates a new JSON-RPC 2.0 response to a failed request.
+	 * <p>Creates a new JSON-RPC 2.0 response to a failed request.
 	 *
 	 * @param error A JSON-RPC 2.0 error instance indicating the
 	 *              cause of the failure. Must not be {@code null}.
@@ -268,7 +268,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Indicates a successful JSON-RPC 2.0 request and sets the result.
+	 * <p>Indicates a successful JSON-RPC 2.0 request and sets the result.
 	 * Note that if the response was previously indicating failure this
 	 * will turn it into a response indicating success. Any previously set
 	 * error data will be invalidated.
@@ -285,7 +285,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Gets the result of the request. The returned value has meaning
+	 * <p>Gets the result of the request. The returned value has meaning
 	 * only if the request was successful. Use the
 	 * {@link #getError getError} method to check this.
 	 *
@@ -300,7 +300,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Indicates a failed JSON-RPC 2.0 request and sets the error details.
+	 * <p>Indicates a failed JSON-RPC 2.0 request and sets the error details.
 	 * Note that if the response was previously indicating success this
 	 * will turn it into a response indicating failure. Any previously set
 	 * result data will be invalidated.
@@ -320,7 +320,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Gets the error object indicating the cause of the request failure.
+	 * <p>Gets the error object indicating the cause of the request failure.
 	 * If a {@code null} is returned, the request succeeded and there was
 	 * no error.
 	 *
@@ -334,7 +334,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * A convinience method to check if the response indicates success or
+	 * <p>A convinience method to check if the response indicates success or
 	 * failure of the request. Alternatively, you can use the
 	 * {@code #getError} method for this purpose.
 	 *
@@ -348,7 +348,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Sets the request identifier echoed back to the caller.
+	 * <p>Sets the request identifier echoed back to the caller.
 	 *
 	 * @param id The value must <a href="#map">map</a> to a JSON scalar.
 	 *           Pass a {@code null} if the request identifier couldn't
@@ -369,7 +369,7 @@ public class JSONRPC2Response extends JSONRPC2Message {
 
 
 	/**
-	 * Gets the request identifier that is echoed back to the caller.
+	 * <p>Gets the request identifier that is echoed back to the caller.
 	 *
 	 * @return The request identifier. If there was an error during the
 	 *         the request retrieval (e.g. parse error) and the identifier

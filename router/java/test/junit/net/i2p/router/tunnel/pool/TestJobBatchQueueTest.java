@@ -25,7 +25,7 @@ import net.i2p.util.Clock;
 import org.junit.Test;
 
 /**
- * Unit tests for the pure helpers behind the batched first-test dispatch:
+ * <p>Unit tests for the pure helpers behind the batched first-test dispatch:
  * buffer claiming ({@link TestJob#claimBatch}), bounded offering
  * ({@link TestJob#offerBounded}), queue-health pacing
  * ({@link TestJob#pumpDelayMs}), the in-flight admission gates
@@ -389,7 +389,7 @@ public class TestJobBatchQueueTest {
     }
 
     /**
-     * A candidate with a caller-chosen tunnel id, so several distinct
+     * <p>A candidate with a caller-chosen tunnel id, so several distinct
      * candidates can share one fixture style without colliding on the
      * running-test key.
      *

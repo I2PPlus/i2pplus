@@ -5,7 +5,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.ConcurrentHashSet;
 
 /**
- * Double-buffered hash set with time-based decay for efficient data management.
+ * <p>Double-buffered hash set with time-based decay for efficient data management.
  * <p>
  * Extends DecayingBloomFilter to provide dual-buffered hash sets
  * with automatic decay switching between active and previous buffers.
@@ -41,13 +41,13 @@ import net.i2p.util.ConcurrentHashSet;
  *
  */
 public class DecayingHashSet extends DecayingBloomFilter {
-    /** The entries of the current period. */
+    /** <p>The entries of the current period. */
     private ConcurrentHashSet<ArrayWrapper> _current;
-    /** The entries of the previous period. */
+    /** <p>The entries of the previous period. */
     private ConcurrentHashSet<ArrayWrapper> _previous;
 
     /**
-     * Maximum entries before a forced early decay is attempted. This is a
+     * <p>Maximum entries before a forced early decay is attempted. This is a
      * soft target, not a hard ceiling: memory is bounded by roughly two
      * windows of traffic rather than by this number, because forcing a decay
      * sooner than an entry's lifetime would drop live entries.
@@ -59,14 +59,14 @@ public class DecayingHashSet extends DecayingBloomFilter {
      */
     static final int DEFAULT_MAX_ENTRIES = 128 * 1024;   // package visible for tests
     /**
-     * Measured retained cost per entry for 16 byte keys: about 72 bytes,
+     * <p>Measured retained cost per entry for 16 byte keys: about 72 bytes,
      * covering the map node, the {@code ArrayWrapper} and its share of the
      * table. Measured 9.01 MB for 131,000 entries.
      * @since 0.9.71+
      */
     public static final long BYTES_PER_ENTRY = 72;
     /**
-     * The cap actually in force: {@link #DEFAULT_MAX_ENTRIES} unless a test
+     * <p>The cap actually in force: {@link #DEFAULT_MAX_ENTRIES} unless a test
      * asked for a smaller one so it can cross the threshold cheaply, or the
      * router lowered it to hold memory down.
      * <p>A set has no fixed memory cost, so unlike a bloom filter it can only
@@ -80,7 +80,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
      */
     private volatile int _maxEntries;
     /**
-     * True once {@link #setMaxEntries(int)} has been used, meaning a caller
+     * <p>True once {@link #setMaxEntries(int)} has been used, meaning a caller
      * has declared a memory ceiling to be the harder constraint. The default
      * cap stays soft: it is only a backstop, and preferring duplicate
      * detection over an early retirement is the right default.
@@ -88,7 +88,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
      */
     private volatile boolean _hardCap;
     /**
-     * Nanotime of the last decay, used to space decays at least one interval
+     * <p>Nanotime of the last decay, used to space decays at least one interval
      * apart. Volatile so the over-cap path can test it without taking the
      * write lock. Monotonic on purpose: a wall clock jump must not be able to
      * force an early decay, which would drop entries that are still live.
@@ -96,7 +96,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
      */
     private volatile long _lastDecayNanos;
     /**
-     * Nanotime of the last over-cap warning, so that a sustained flood does not
+     * <p>Nanotime of the last over-cap warning, so that a sustained flood does not
      * log once per entry. Same clock as {@link #_lastDecayNanos} on purpose, so
      * one policy decision never mixes a monotonic and a wall clock reading.
      * Volatile because the warn is reached from the unlocked pre-check in
@@ -106,7 +106,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     private volatile long _lastOverCapWarnNanos;
 
     /**
-     * Create a double-buffered hash set that will decay its entries over time.
+     * <p>Create a double-buffered hash set that will decay its entries over time.
      *
      * @param context the app context supplying the log and the clock
      * @param durationMs entries last for at least this long, but no more than twice this long
@@ -118,7 +118,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Decaying hash set with a custom name.
+     * <p>Decaying hash set with a custom name.
      *
      * @param context the app context supplying the log and the clock
      * @param durationMs entries last for at least this long, but no more than twice this long
@@ -131,7 +131,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * As above, with an explicit cap. Only for tests, which need to cross the
+     * <p>As above, with an explicit cap. Only for tests, which need to cross the
      * over-cap path without inserting the full {@link #DEFAULT_MAX_ENTRIES} entries.
      *
      * @param context the app context supplying the log and the clock
@@ -160,7 +160,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Unsynchronized. Read on the add() path by forceDecayIfOverCap(), as well
+     * <p>Unsynchronized. Read on the add() path by forceDecayIfOverCap(), as well
      * as for logging, so it is a hot call.
      */
     @Override
@@ -169,7 +169,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * The entry cap currently in force, across both buffers.
+     * <p>The entry cap currently in force, across both buffers.
      *
      * @return the maximum number of entries held across both buffers before a
      *         decay is triggered
@@ -178,7 +178,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     public int getMaxEntries() { return _maxEntries; }
 
     /**
-     * Change the entry cap while running, for the router's low-memory path.
+     * <p>Change the entry cap while running, for the router's low-memory path.
      * <p>Lowering it takes effect at once: the next add() over the new cap
      * triggers a decay, which may retire entries that have not yet expired.
      * Raising it does not resurrect anything already retired.
@@ -197,7 +197,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Bytes of memory the current contents occupy, at the measured rate of
+     * <p>Bytes of memory the current contents occupy, at the measured rate of
      * about 72 bytes per entry for 16 byte keys. Reported so a caller sizing
      * against a memory budget can see the cost it is actually paying.
      *
@@ -206,7 +206,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
      */
     public long getEstimatedMemoryBytes() { return (long) getInsertedCount() * BYTES_PER_ENTRY; }
 
-    /** Stubbed rate; only used for logging elsewhere. */
+    /** <p>Stubbed rate; only used for logging elsewhere. */
     @Override
     public double getFalsePositiveRate() {
         if (_entryBytes <= 8)
@@ -216,7 +216,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Add the entry, returning whether it was a duplicate.
+     * <p>Add the entry, returning whether it was a duplicate.
      *
      * @return true if the entry added is a duplicate
      */
@@ -236,7 +236,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Add the long entry, returning whether it was a duplicate.
+     * <p>Add the long entry, returning whether it was a duplicate.
      *
      * @return true if the entry added is a duplicate.  the number of low order
      *         bits used is determined by the entryBytes parameter used on creation of the
@@ -248,7 +248,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Check whether the entry is already known, without adding it.
+     * <p>Check whether the entry is already known, without adding it.
      *
      * @return true if the entry is already known.  this does NOT add the
      *         entry however.
@@ -259,7 +259,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Check whether a byte array entry is already known, without adding it.
+     * <p>Check whether a byte array entry is already known, without adding it.
      *
      * @return true if the entry is already known. This does NOT add the
      * entry however.
@@ -281,7 +281,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Adds one entry to the set.
+     * <p>Adds one entry to the set.
      *
      * @param entry the entry to add
      * @param addIfNew true to add only when absent
@@ -297,7 +297,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Force a decay cycle if the entry count exceeds the soft cap.
+     * <p>Force a decay cycle if the entry count exceeds the soft cap.
      * <p>
      * A decay must never run more often than the decay interval: the swap in
      * {@link #decay} drops the older buffer, and doing that before that
@@ -345,7 +345,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
             logDecay(counters);
     }
 
-    /** Rate limited to once per decay interval, so a flood cannot spam the log. */
+    /** <p>Rate limited to once per decay interval, so a flood cannot spam the log. */
     private void maybeWarnOverCap() {
         if (!_log.shouldWarn())
             return;
@@ -361,7 +361,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Add the entry to the current set if new, or check membership only.
+     * <p>Add the entry to the current set if new, or check membership only.
      *
      * @param w the wrapped entry to add or test for membership
      * @param addIfNew if true, add the element to current if it is not already there or in previous;
@@ -397,7 +397,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
         } finally { releaseWriteLock(); }
     }
 
-    /** Super doesn't call clear, but neither do the users, so it seems like we should here. */
+    /** <p>Super doesn't call clear, but neither do the users, so it seems like we should here. */
     @Override
     public void stopDecaying() {
         _keepDecaying = false;
@@ -417,7 +417,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Retire the older buffer and clear the recycled one. Caller must hold
+     * <p>Retire the older buffer and clear the recycled one. Caller must hold
      * the write lock. Does no logging, so the lock is held only for the swap.
      *
      * @return what was in the retiring buffer, for logging once unlocked
@@ -434,7 +434,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * Caller must not hold the write lock.
+     * <p>Caller must not hold the write lock.
      *
      * @param counters the element and duplicate counts carried out of the decay, to log
      */
@@ -446,18 +446,18 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * What a decay found, carried out of the write lock so the caller can log
+     * <p>What a decay found, carried out of the write lock so the caller can log
      * it without extending the exclusive section.
      * @since 0.9.71+
      */
     private static final class DecayCounters {
-        /** The entries added in the period. */
+        /** <p>The entries added in the period. */
         private final int count;
-        /** The duplicate entries of the period. */
+        /** <p>The duplicate entries of the period. */
         private final long dups;
 
         /**
-         * Reports the counters of one period.
+         * <p>Reports the counters of one period.
          *
          * @param count the entries added
          * @param dups the duplicate entries
@@ -469,17 +469,17 @@ public class DecayingHashSet extends DecayingBloomFilter {
     }
 
     /**
-     * This saves the data as-is if the length is &lt;= 8 bytes,
+     * <p>This saves the data as-is if the length is &lt;= 8 bytes,
      * otherwise it stores an 8-byte hash.
      * Hash function is from DataHelper, modded to get
      * the maximum entropy given the length of the data.
      */
     private static class ArrayWrapper {
-        /** The hash of the wrapped bytes. */
+        /** <p>The hash of the wrapped bytes. */
         private final long _longhashcode;
 
         /**
-         * Wraps part of a byte array.
+         * <p>Wraps part of a byte array.
          *
          * @param b the array to wrap
          * @param offset where the wrapped part starts
@@ -497,7 +497,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
         }
 
         /**
-         * Faster version for when storing 8 bytes or fewer.
+         * <p>Faster version for when storing 8 bytes or fewer.
          *
          * @param b the entry as a long value
          */
@@ -510,7 +510,7 @@ public class DecayingHashSet extends DecayingBloomFilter {
         }
 
         /**
-         * The hash of the wrapped data.
+         * <p>The hash of the wrapped data.
          *
          * @return the hash as a long
          */

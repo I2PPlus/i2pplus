@@ -10,7 +10,7 @@ package net.i2p.data;
  */
 
 /**
- * Test harness for loading / storing TunnelId objects.
+ * <p>Test harness for loading / storing TunnelId objects.
  *
  */
 public class TunnelIdTest extends StructureTest {
@@ -27,7 +27,7 @@ public class TunnelIdTest extends StructureTest {
     }
 
     /**
-     * So we can test it as a structure.
+     * <p>So we can test it as a structure.
      * @since 0.9.48 TunnelId no longer extends DataStructureImpl
      */
     private static class TunnelIdStructure extends TunnelId implements DataStructure {

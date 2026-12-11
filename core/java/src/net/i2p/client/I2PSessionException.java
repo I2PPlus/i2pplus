@@ -12,13 +12,13 @@ package net.i2p.client;
 import net.i2p.I2PException;
 
 /**
- * Thrown when there is a problem doing something on the session.
+ * <p>Thrown when there is a problem doing something on the session.
  *
  */
 public class I2PSessionException extends I2PException {
 
     /**
-     * Create a new session exception with a message and cause.
+     * <p>Create a new session exception with a message and cause.
      *
      * @param msg the detail message describing why the session failed
      * @param t the underlying cause of the failure
@@ -28,7 +28,7 @@ public class I2PSessionException extends I2PException {
     }
 
     /**
-     * Create a new session exception with a message.
+     * <p>Create a new session exception with a message.
      *
      * @param msg the detail message describing why the session failed
      */

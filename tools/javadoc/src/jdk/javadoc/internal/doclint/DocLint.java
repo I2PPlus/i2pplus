@@ -67,7 +67,7 @@ import com.sun.tools.javac.util.StringUtils.DamerauLevenshteinDistance;
 import jdk.javadoc.internal.tool.AccessLevel;
 
 /**
- * Multi-function entry point for the doc check utility.
+ * <p>Multi-function entry point for the doc check utility.
  *
  * This class can be invoked in the following ways:
  * <ul>
@@ -116,7 +116,7 @@ public class DocLint extends com.sun.tools.doclint.DocLint {
     }
 
     /**
-     * Simple API entry point.
+     * <p>Simple API entry point.
      * @param args Options and operands for doclint
      * @throws BadArgs if an error is detected in any args
      * @throws IOException if there are problems with any of the file arguments
@@ -274,7 +274,7 @@ public class DocLint extends com.sun.tools.doclint.DocLint {
     // <editor-fold defaultstate="collapsed" desc="Embedding API">
 
     /**
-     * Initialize DocLint for use with a {@code JavacTask}.
+     * <p>Initialize DocLint for use with a {@code JavacTask}.
      * {@link Env#strictReferenceChecks Strict reference checks} are <em>not</em> enabled by default.
      *
      * @param task            the task
@@ -327,7 +327,7 @@ public class DocLint extends com.sun.tools.doclint.DocLint {
     }
 
     /**
-     * Initialize DocLint with the given utility objects and arguments.
+     * <p>Initialize DocLint with the given utility objects and arguments.
      * {@link Env#strictReferenceChecks Strict reference checks} <em>are</em> enabled by default.
      *
      * @param trees    the {@code DocTrees} utility class

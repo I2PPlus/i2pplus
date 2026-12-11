@@ -36,7 +36,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Creates an encrypted TunnelBuildMessage, decrypts its layers (as it would be
+ * <p>Creates an encrypted TunnelBuildMessage, decrypts its layers (as it would be
  * during transmission), injects replies, then handles the TunnelBuildReplyMessage
  * (unwrapping the reply encryption and reading the replies).
  *
@@ -62,7 +62,7 @@ public class BuildMessageTest extends TestCase {
     }
 
     /**
-     * Test building a message of the given type.
+     * <p>Test building a message of the given type.
      *
      * @param ctx the router context supplying the key generator and the log
      * @param testType outbound: 1=ElG; 2=ECIES; 3=ECIES short; inbound: 4-6
@@ -241,7 +241,7 @@ public class BuildMessageTest extends TestCase {
     }
 
     /**
-     * This creates a 3-hop (4 entries in the config) tunnel.
+     * <p>This creates a 3-hop (4 entries in the config) tunnel.
      * The first entry in the outbound config is the gateway (us),
      * and is mostly ignored.
      * Ditto last entry in inbound config.

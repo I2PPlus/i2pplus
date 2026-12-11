@@ -12,7 +12,7 @@ import net.i2p.data.PrivateKey;
 import net.i2p.data.PublicKey;
 
 /**
- * Tests {@link RatchetSKM#nextKeySecret}, the guard around the Diffie-Hellman
+ * <p>Tests {@link RatchetSKM#nextKeySecret}, the guard around the Diffie-Hellman
  * that turns a peer's next-session key into a shared secret. A NEXTKEY block
  * carries 32 raw bytes and nothing upstream checks that they are a curve point,
  * so the guard has to absorb what the math refuses without absorbing the good
@@ -26,17 +26,17 @@ import net.i2p.data.PublicKey;
 public class RatchetNextKeySecretTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public RatchetNextKeySecretTest() {}
 
-    /** A private key with the clamping a Curve25519 scalar carries. */
+    /** <p>A private key with the clamping a Curve25519 scalar carries. */
     private static final byte[] PRIV_BYTES = clamp(fill((byte) 0x5a));
 
     /**
-     * A private key value, clamped the way an X25519 private key is.
+     * <p>A private key value, clamped the way an X25519 private key is.
      *
      * @param b the bytes to fill with
      * @return a fresh 32-byte array
@@ -48,7 +48,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * Clears the low three bits and the top bit, as RFC 7748 5 requires of a scalar.
+     * <p>Clears the low three bits and the top bit, as RFC 7748 5 requires of a scalar.
      *
      * @param b the bytes to clamp, modified in place
      * @return the same array
@@ -60,7 +60,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * Our half of the exchange.
+     * <p>Our half of the exchange.
      *
      * @return a private key the ratchet would hold
      */
@@ -69,7 +69,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * A peer's next-session key made of one repeated byte.
+     * <p>A peer's next-session key made of one repeated byte.
      *
      * @param b the byte to fill the 32 bytes with
      * @return a public key as the ratchet receives one
@@ -79,7 +79,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * A usable key still yields the same secret the unguarded call yields, so the
+     * <p>A usable key still yields the same secret the unguarded call yields, so the
      * guard costs the happy path nothing.
      */
     @Test
@@ -91,7 +91,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * The all-zero point: the math throws at it, and the guard turns that into null.
+     * <p>The all-zero point: the math throws at it, and the guard turns that into null.
      */
     @Test
     public void testZeroPointReturnsNull() {
@@ -99,7 +99,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * The point 1, the cheapest one a peer can put in a NEXTKEY block.
+     * <p>The point 1, the cheapest one a peer can put in a NEXTKEY block.
      */
     @Test
     public void testOnePointReturnsNull() {
@@ -109,7 +109,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * The field prime itself, which is zero in the field and refused the same way.
+     * <p>The field prime itself, which is zero in the field and refused the same way.
      */
     @Test
     public void testFieldPrimePointReturnsNull() {
@@ -120,7 +120,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * A value with the top bit set is not a low-order point - the math reduces it
+     * <p>A value with the top bit set is not a low-order point - the math reduces it
      * into the field - so the guard must not refuse it. Rejecting those would drop
      * real peers, whose keys are random 32 bytes and carry the top bit half the time.
      */
@@ -131,7 +131,7 @@ public class RatchetNextKeySecretTest {
     }
 
     /**
-     * Every accepted secret is a full 32-byte shared secret, so a caller that hands
+     * <p>Every accepted secret is a full 32-byte shared secret, so a caller that hands
      * it to the key derivation never sees a short or empty value.
      */
     @Test

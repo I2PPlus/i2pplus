@@ -61,7 +61,7 @@ public class TransientDataStoreTest {
     }
 
     /**
-     * A single-lease LeaseSet whose sole lease ends at endDate.
+     * <p>A single-lease LeaseSet whose sole lease ends at endDate.
      *
      * @param endDate absolute time in ms on the context clock when the lease
      *                expires; a value in the past makes the lease expired

@@ -10,27 +10,27 @@ import net.i2p.servlet.util.WriterOutputStream;
 import net.i2p.util.Log;
 
 /**
- * Helper for statistics page rendering and form processing.
+ * <p>Helper for statistics page rendering and form processing.
  * @since 0.9.33
  */
 public class StatHelper extends HelperBase {
     /**
-     * No peer selected, no filter, and no export format; the setters below fill those in
+     * <p>No peer selected, no filter, and no export format; the setters below fill those in
      * from the form parameters before anything is rendered.
      */
     public StatHelper() {}
 
-    /** Peer whose stats are shown, if filtered. */
+    /** <p>Peer whose stats are shown, if filtered. */
     private String _peer;
-    /** True to show every stat, not just the summary. */
+    /** <p>True to show every stat, not just the summary. */
     private boolean _full;
-    /** Only stats containing this are shown. */
+    /** <p>Only stats containing this are shown. */
     private String _statFilter;
-    /** Format asked for when exporting the stats. */
+    /** <p>Format asked for when exporting the stats. */
     private String _export;
 
     /**
-     * Caller should strip HTML (XSS).
+     * <p>Caller should strip HTML (XSS).
      * @param peer the base64 hash selecting a single peer to report on, or null to report on all peers
      */
     public void setPeer(String peer) {
@@ -38,7 +38,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Set full flag for stats generation.
+     * <p>Set full flag for stats generation.
      * @param f any non-empty value to generate the full stat set; null or empty leaves the flag off
      */
     public void setFull(String f) {
@@ -46,7 +46,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Optional stat name filter (substring match, case-insensitive).
+     * <p>Optional stat name filter (substring match, case-insensitive).
      * Only stats whose name contains this string will be rendered.
      * @param filter the case-insensitive substring that stat names must contain to be rendered; null or empty clears the filter
      * @since 0.9.70+
@@ -57,7 +57,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Export format (csv or xml).
+     * <p>Export format (csv or xml).
      * @param export the requested format, accepted only as "csv" or "xml"; any other value leaves the export unset
      * @since 0.9.70+
      */
@@ -67,7 +67,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Export data as CSV or XML.
+     * <p>Export data as CSV or XML.
      * @return the export data
      */
     public String getExportData() {
@@ -88,7 +88,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Retrieve peer profile or stats based on usage.
+     * <p>Retrieve peer profile or stats based on usage.
      * @return the HTML for the requested peer's profile: the "No peer
      * specified" notice if none was given, the full profile for a
      * complete destination hash, the first profile whose hash starts
@@ -111,7 +111,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Get stats page as string or write to output stream.
+     * <p>Get stats page as string or write to output stream.
      * @return the rendered stats page, or an empty string when an output
      * stream was supplied and the page was written there instead; an
      * error message if generation failed
@@ -133,7 +133,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Look up based on the full b64 - efficient.
+     * <p>Look up based on the full b64 - efficient.
      *
      * @return the dumped profile, or an error message for a bad peer hash
      * @since 0.8.5
@@ -149,7 +149,7 @@ public class StatHelper extends HelperBase {
     }
 
     /**
-     * Dump the profile.
+     * <p>Dump the profile.
      *
      * @param peer the peer whose profile to dump
      * @return empty string if the profile was written to the output,

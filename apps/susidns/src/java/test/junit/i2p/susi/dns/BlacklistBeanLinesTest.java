@@ -12,7 +12,7 @@ import net.i2p.data.Destination;
 import org.junit.Test;
 
 /**
- * Tests the static indexed blacklist lookup that replaced the per-bean
+ * <p>Tests the static indexed blacklist lookup that replaced the per-bean
  * linear scan.
  *
  * <p>Background: {@code isBlacklisted()} split the whole blacklist content
@@ -27,12 +27,12 @@ import org.junit.Test;
  */
 public class BlacklistBeanLinesTest {
 
-    /** A valid destination, in base64 form. */
+    /** <p>A valid destination, in base64 form. */
     private static final String DEST_B64 =
         "-KR6qyfPWXoN~F3UzzYSMIsaRy4quickbrownfoxXSzUQXQdi2Af1TV2UMH3PpPuNu-GwrqihwmLSkPFg4fv4yQQY3E10VeQVuI67dn5vlan3NGMsjqxoXTSHHt7C3nX3szXK90JSoO~tRMDl1xyqtKm94-RpIyNcLXofd0H6b02683CQIjb-7JiCpDD0zharm6SU54rhdisIUVXpi1xYgg2pKVpssL~KCp7RAGzpt2rSgz~RHFsecqGBeFwJdiko-6CYW~tcBcigM8ea57LK7JjCFVhOoYTqgk95AG04-hfehnmBtuAFHWklFyFh88x6mS9sbVPvi-am4La0G0jvUJw9a3wQ67jMr6KWQ~w~bFe~FDqoZqVXl8t88qHPIvXelvWw2Y8EMSF5PJhWw~AZfoWOA5VQVYvcmGzZIEKtFGE7bgQf3rFtJ2FAtig9XXBsoLisHbJgeVb29Ew5E7bkwxvEe9NYkIqvrKvUAt1i55we0Nkt6xlEdhBqg6xXOyIAAAA";
 
     /**
-     * Build a bean whose content is the given lines, without touching the
+     * <p>Build a bean whose content is the given lines, without touching the
      * blacklist file.
      *
      * @param entries newline-joined blacklist lines

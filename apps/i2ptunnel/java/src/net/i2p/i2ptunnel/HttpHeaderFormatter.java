@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Utility class for formatting HTTP headers.
+ * <p>Utility class for formatting HTTP headers.
  * <p>
  * This class provides static methods for formatting HTTP headers for
  * both transmission and logging purposes. It handles the conversion
@@ -21,26 +21,26 @@ import java.util.regex.Pattern;
  */
 public class HttpHeaderFormatter {
     /**
-     * Constructor. Formatting is a static function of the header map passed to
+     * <p>Constructor. Formatting is a static function of the header map passed to
      * it, so an instance carries no state.
      */
     public HttpHeaderFormatter() {}
 
-    /** Splits a header block at each CRLF. */
+    /** <p>Splits a header block at each CRLF. */
     private static final Pattern NEWLINE_SPLIT = Pattern.compile("\r\n");
 
-    /** Splits a request line into its method, target and version. */
+    /** <p>Splits a request line into its method, target and version. */
     private static final Pattern SPACE_SPLIT = Pattern.compile(" ");
 
     /**
-     * A Host value that may be folded into the request target: a hostname or
+     * <p>A Host value that may be folded into the request target: a hostname or
      * IPv4 literal with an optional port, as the client wrote it. An IPv6
      * literal in brackets is not matched, and is left as a header of its own.
      */
     private static final Pattern HOST_VALUE = Pattern.compile("[A-Za-z0-9.\\-]+(:[0-9]{1,5})?");
 
     /**
-     * Formats headers into an HTTP request/response string.
+     * <p>Formats headers into an HTTP request/response string.
      * <p>
      * This method takes a header map and formats it into a properly
      * formatted HTTP header block suitable for transmission.
@@ -69,7 +69,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Removes CR and LF from a header name, value, or request line.
+     * <p>Removes CR and LF from a header name, value, or request line.
      * <p>
      * Header maps are rebuilt from text that was parsed line by line, so a line
      * break can only reach this point through a value that was constructed
@@ -94,7 +94,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Request lines longer than this are cut at the query string. A tracker or
+     * <p>Request lines longer than this are cut at the query string. A tracker or
      * client request carries a whole base64 destination in the query, which is
      * the same destination the headers already name. The cap is
      * {@link #LINE_BUDGET} less the 11 characters of the {@code * Request: }
@@ -107,7 +107,7 @@ public class HttpHeaderFormatter {
     static final int MAX_REQUEST = 77;
 
     /**
-     * Header values longer than this are cut. No log line is readable once a
+     * <p>Header values longer than this are cut. No log line is readable once a
      * 500 character blob lands in it.
      *
      * @since 0.9.72+
@@ -115,7 +115,7 @@ public class HttpHeaderFormatter {
     static final int MAX_VALUE = 64;
 
     /**
-     * Width a single continuation line of the header dump is packed to before
+     * <p>Width a single continuation line of the header dump is packed to before
      * the next segment starts a new line. House budget for an emitted log line.
      *
      * @since 0.9.72+
@@ -123,7 +123,7 @@ public class HttpHeaderFormatter {
     static final int LINE_BUDGET = 88;
 
     /**
-     * Whether a header says nothing the reader does not already know.
+     * <p>Whether a header says nothing the reader does not already know.
      * <p>Measured on 2026-11-26 over 6,481 request dumps: {@code Connection:
      * close} appeared on all of them, {@code Pragma} and {@code Cache-Control:
      * no-cache} on 1,381 each, and 1,375 of the 2,800 {@code Accept-Encoding}
@@ -149,7 +149,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Formats the request and headers for the log, in the house continuation
+     * <p>Formats the request and headers for the log, in the house continuation
      * form. Unlike the wire form this is not what is sent to the server: the
      * base64 and hash forms of the client destination are dropped as repeats of
      * the base32 form, that form is shortened to the eight characters the log
@@ -206,7 +206,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * The log form of a request block a tunnel rebuilt for its destination: the
+     * <p>The log form of a request block a tunnel rebuilt for its destination: the
      * request line, then CRLF-terminated header lines. Parsed back into the
      * pairs and formatted like the map form, so a proxied request and an
      * eepsite request dump the same way - the authority named once, the request
@@ -238,7 +238,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * The Host header value, if the request has one that can be folded into its
+     * <p>The Host header value, if the request has one that can be folded into its
      * target. The first usable one wins; a request line may name only one
      * authority.
      *
@@ -265,7 +265,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * The request line with the authority written into its target, as an
+     * <p>The request line with the authority written into its target, as an
      * absolute-form request line does: {@code GET host/path HTTP/1.1}. This
      * tunnel serves plain HTTP, so no scheme is invented for the folded form,
      * and a client that did write one keeps what it wrote - an
@@ -294,7 +294,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * The request target, the second token of the request line, or null when the
+     * <p>The request target, the second token of the request line, or null when the
      * line is too short to have one.
      *
      * @param request the request line, non-null
@@ -307,7 +307,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Does the request target name its own authority - an absolute-form request
+     * <p>Does the request target name its own authority - an absolute-form request
      * line, {@code GET http://host/path HTTP/1.1}? When it does, the Host header
      * repeats what the target already says, and the dump does not need both.
      *
@@ -321,7 +321,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Append one {@code name: value} segment to a log dump, starting a new
+     * <p>Append one {@code name: value} segment to a log dump, starting a new
      * continuation line only when the current one is full. The request dump
      * builds itself this way, and the inproxy refusal reuses it so a second
      * dump of client-controlled headers packs to the same budget.
@@ -348,7 +348,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Cuts a request line to what a reader can actually scan, keeping the
+     * <p>Cuts a request line to what a reader can actually scan, keeping the
      * method, the authority and path, and the protocol version. The result is
      * never longer than {@link #MAX_REQUEST}, so a request line cannot put an
      * emitted log line over the budget no matter what the client asked for.
@@ -371,7 +371,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * The eight-character head of a base32 address in brackets, the form the
+     * <p>The eight-character head of a base32 address in brackets, the form the
      * console log viewer turns into a link. The full address is 60 characters
      * naming the same destination, and unbracketed it is dead text in the log
      * viewer. This is the house form for a destination anywhere in a log line,
@@ -390,7 +390,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Cuts an over-long header value, keeping its head so it stays recognizable
+     * <p>Cuts an over-long header value, keeping its head so it stays recognizable
      * and reporting the length that was hidden.
      *
      * @param value the header value, non-null
@@ -403,7 +403,7 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Extracts the Host header value from raw HTTP headers.
+     * <p>Extracts the Host header value from raw HTTP headers.
      * <p>
      * This method parses raw HTTP header text and extracts the value
      * of the Host header. If the host contains a port number, it is

@@ -7,7 +7,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Pins the pacing of a batch of outbound dials in
+ * <p>Pins the pacing of a batch of outbound dials in
  * {@code TrackerClient.tryAddPeers()}. The spread used to be a sleep between each add,
  * on a worker of the shared announce pool, so one torrent's connect pacing held up
  * every other torrent's announce; it is now a delay each peer's own connection thread
@@ -18,14 +18,14 @@ import org.junit.Test;
  */
 public class PeerDialPacingTest {
 
-    /** The spacing the production code uses as its floor, in ms. */
+    /** <p>The spacing the production code uses as its floor, in ms. */
     private static final int MIN = 2000;
 
-    /** How much longer than the floor a spacing may run, in ms. */
+    /** <p>How much longer than the floor a spacing may run, in ms. */
     private static final int SPREAD = 6 * 1000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one;
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one;
      * the pacing helpers are static and carry no state.
      *
      * @since 0.9.72+
@@ -33,7 +33,7 @@ public class PeerDialPacingTest {
     public PeerDialPacingTest() {}
 
     /**
-     * The first dial of a batch waits nothing, so a torrent with free slots starts
+     * <p>The first dial of a batch waits nothing, so a torrent with free slots starts
      * connecting immediately, and every later dial waits at least the floor.
      */
     @Test
@@ -50,7 +50,7 @@ public class PeerDialPacingTest {
     }
 
     /**
-     * An empty batch produces no delays, and a single peer produces one immediate
+     * <p>An empty batch produces no delays, and a single peer produces one immediate
      * dial rather than a sequence.
      */
     @Test
@@ -61,7 +61,7 @@ public class PeerDialPacingTest {
     }
 
     /**
-     * With no jitter the spread is exactly the floor each time, which is what a
+     * <p>With no jitter the spread is exactly the floor each time, which is what a
      * caller that wants a fixed cadence gets.
      */
     @Test
@@ -73,7 +73,7 @@ public class PeerDialPacingTest {
     }
 
     /**
-     * The whole batch stays bounded: a full set of outbound slots must not run the
+     * <p>The whole batch stays bounded: a full set of outbound slots must not run the
      * last dial minutes after the first, however the jitter falls.
      */
     @Test
@@ -91,7 +91,7 @@ public class PeerDialPacingTest {
     }
 
     /**
-     * A batch is sized by the free outbound slots, not by how many peers the tracker
+     * <p>A batch is sized by the free outbound slots, not by how many peers the tracker
      * named, so a reply with hundreds of addresses does not start hundreds of dials.
      */
     @Test

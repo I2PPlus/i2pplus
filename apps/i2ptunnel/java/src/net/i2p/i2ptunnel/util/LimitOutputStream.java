@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
- * Abstract output stream that limits writes and provides completion callback.
+ * <p>Abstract output stream that limits writes and provides completion callback.
  * <p>This class extends FilterOutputStream to provide a framework for
  * implementing output streams with write limitations or size restrictions.
  * It tracks completion state and calls a callback when the stream
@@ -18,21 +18,21 @@ import java.io.OutputStream;
  */
 public abstract class LimitOutputStream extends FilterOutputStream {
 
-    /** Single-byte buffer for the write(int) method. */
+    /** <p>Single-byte buffer for the write(int) method. */
     private final byte[] _buf1;
-    /** Invoked once by {@link #setDone()} when the subclass has finished writing. */
+    /** <p>Invoked once by {@link #setDone()} when the subclass has finished writing. */
     protected final DoneCallback _callback;
-    /** True once setDone() has run, so the callback cannot fire twice. */
+    /** <p>True once setDone() has run, so the callback cannot fire twice. */
     protected boolean _isDone;
 
-    /** Callback interface for notification when a limited output stream completes. */
+    /** <p>Callback interface for notification when a limited output stream completes. */
     public interface DoneCallback {
-        /** Called when the stream operation completes. */
+        /** <p>Called when the stream operation completes. */
         public void streamDone();
     }
 
     /**
-     * Creates a limiting stream wrapping the given target stream.
+     * <p>Creates a limiting stream wrapping the given target stream.
      * @param out the stream writes are forwarded to
      * @param done non-null
      */
@@ -43,7 +43,7 @@ public abstract class LimitOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Buffers the single byte and writes it through the bulk method.
+     * <p>Buffers the single byte and writes it through the bulk method.
      */
     @Override
     public void write(int c) throws IOException {
@@ -52,7 +52,7 @@ public abstract class LimitOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Subclasses MUST override the following method
+     * <p>Subclasses MUST override the following method
      * such that it calls done() when finished
      * and throws EOFException if called again.
      */
@@ -62,13 +62,13 @@ public abstract class LimitOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Whether setDone() has already run, so the done callback cannot fire twice.
+     * <p>Whether setDone() has already run, so the done callback cannot fire twice.
      * @return true if setDone() has already run
      */
     protected boolean isDone() { return _isDone; }
 
     /**
-     * flush(), call the callback, and set _isDone.
+     * <p>flush(), call the callback, and set _isDone.
      *
      * @throws IOException if the wrapped stream cannot be flushed
      */

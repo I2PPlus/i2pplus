@@ -7,28 +7,28 @@ import java.io.OutputStream;
 import net.i2p.data.Destination;
 
 /**
- * Streaming socket returned by {@link I2PSocketManager#connect(Destination)}.
+ * <p>Streaming socket returned by {@link I2PSocketManager#connect(Destination)}.
  * <p>
  * Note that this is not a standard Java {@link java.net.Socket},
  * if you need one of those, use {@link I2PSocketManager#connectToSocket(Destination)} instead.
  */
 public interface I2PSocket extends Closeable {
     /**
-     * Returns the Destination of this side of the socket.
+     * <p>Returns the Destination of this side of the socket.
      *
      * @return the Destination of this side of the socket
      */
     public Destination getThisDestination();
 
     /**
-     * The destination of the connected peer.
+     * <p>The destination of the connected peer.
      *
      * @return the destination of the peer
      */
     public Destination getPeerDestination();
 
     /**
-     * Throws an IOException if the socket is closed; never returns null.
+     * <p>Throws an IOException if the socket is closed; never returns null.
      * <p>
      * Note that operations on the returned stream may return an
      * {@link IOException} whose <i>cause</i> as returned by
@@ -42,7 +42,7 @@ public interface I2PSocket extends Closeable {
     public InputStream getInputStream() throws IOException;
 
     /**
-     * Throws an IOException if the socket is closed; never returns null.
+     * <p>Throws an IOException if the socket is closed; never returns null.
      * <p>
      * Note that operations on the returned stream may return an
      * {@link IOException} whose <i>cause</i> as returned by
@@ -56,19 +56,19 @@ public interface I2PSocket extends Closeable {
     public OutputStream getOutputStream() throws IOException;
 
     /**
-     * The options governing this socket's behaviour.
+     * <p>The options governing this socket's behaviour.
      *
      * @return the I2PSocketOptions governing this socket
      */
     public I2PSocketOptions getOptions();
     /**
-     * Configure the socket.
+     * <p>Configure the socket.
      * @param options I2PSocketOptions to set
      */
     public void setOptions(I2PSocketOptions options);
 
     /**
-     * How long we will wait blocked on a read() operation.  This is simply a
+     * <p>How long we will wait blocked on a read() operation.  This is simply a
      * helper to query the I2PSocketOptions.
      *
      * @return milliseconds to wait, or -1 if we will wait indefinitely
@@ -76,7 +76,7 @@ public interface I2PSocket extends Closeable {
     public long getReadTimeout();
 
     /**
-     * Define how long we will wait blocked on a read() operation (-1 will make
+     * <p>Define how long we will wait blocked on a read() operation (-1 will make
      * the socket wait forever).  This is simply a helper to adjust the
      * I2PSocketOptions.
      *
@@ -85,40 +85,40 @@ public interface I2PSocket extends Closeable {
     public void setReadTimeout(long ms);
 
     /**
-     * Whether this socket has been closed.
+     * <p>Whether this socket has been closed.
      *
      * @return true if this socket has been closed
      */
     public boolean isClosed();
 
     /**
-     * The remote port.
+     * <p>The remote port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getPort();
 
     /**
-     * The local port.
+     * <p>The local port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getLocalPort();
 
     /**
-     * How many bytes have been sent over the lifetime of this socket.
+     * <p>How many bytes have been sent over the lifetime of this socket.
      * @return bytes sent, or 0 if unknown
      */
     public default long getLifetimeBytesSent() { return 0; }
 
     /**
-     * How many bytes have been received over the lifetime of this socket.
+     * <p>How many bytes have been received over the lifetime of this socket.
      * @return bytes received, or 0 if unknown
      */
     public default long getLifetimeBytesReceived() { return 0; }
 
     /**
-     * Resets and closes this socket. Sends a RESET indication to the far-end.
+     * <p>Resets and closes this socket. Sends a RESET indication to the far-end.
      * This is the equivalent of setSoLinger(true, 0) followed by close() on a Java Socket.
      *
      * Non-blocking.

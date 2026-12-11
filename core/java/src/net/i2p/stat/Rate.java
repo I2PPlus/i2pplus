@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Simple rate calculator for periodically sampled data points - determining an
+ * <p>Simple rate calculator for periodically sampled data points - determining an
  * average value over a period, the number of events in that period, the maximum number
  * of events (using the interval between events), and lifetime data.
  * <p>
@@ -40,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class Rate {
 
     /**
-     * One coalesced sample, retained so a healed listener can backfill missed steps.
+     * <p>One coalesced sample, retained so a healed listener can backfill missed steps.
      * <p>The {@link #timestampMs} field is the sample's archive step stamp and is
      * the reason this class exists: {@code RateSummaryListener.add} reports no
      * timestamp, so without it a listener has no way to write the sample into the
@@ -50,19 +50,19 @@ public class Rate {
      * @since 0.9.71+
      */
     public static final class CoalescedSample {
-        /** Wall-clock ms stamped at coalesce; the sample's step is this over {@link #period}. */
+        /** <p>Wall-clock ms stamped at coalesce; the sample's step is this over {@link #period}. */
         public final long timestampMs;
-        /** Total value accrued over the period, as handed to the summary listener. */
+        /** <p>Total value accrued over the period, as handed to the summary listener. */
         public final double totalValue;
-        /** Number of events in the period. */
+        /** <p>Number of events in the period. */
         public final long eventCount;
-        /** Accumulated event time for the period. */
+        /** <p>Accumulated event time for the period. */
         public final double totalEventTime;
-        /** The rate's period in ms. */
+        /** <p>The rate's period in ms. */
         public final long period;
 
         /**
-         * One period's totals as captured by a coalesce.
+         * <p>One period's totals as captured by a coalesce.
          *
          * @param timestampMs wall-clock ms stamped at coalesce
          * @param totalValue total value accrued over the period
@@ -89,14 +89,14 @@ public class Rate {
     }
 
     /**
-     * How many successful coalesces are retained for backfill. A fixed ring: the
+     * <p>How many successful coalesces are retained for backfill. A fixed ring: the
      * console backfills at most a few steps after a heal, so a longer history
      * would only hold references longer without ever being read.
      */
     private static final int RECENT_SAMPLE_RING = 8;
 
     /**
-     * Rate names whose missing-period fallback has been reported at warn. The
+     * <p>Rate names whose missing-period fallback has been reported at warn. The
      * fallback is a one-time on-disk migration, so it is a fact about a rate
      * name, not about a load, and repeats go to debug. Bounded by the number of
      * rate names, which is fixed at compile time.
@@ -106,48 +106,48 @@ public class Rate {
     private static final Set<String> _periodFallbackReported = ConcurrentHashMap.newKeySet(8);
 
     /**
-     * Value accumulated in the current period. The per-event fields are
+     * <p>Value accumulated in the current period. The per-event fields are
      * plain and guarded by this monitor, while the per-period fields below
      * stay volatile so the polled readers stay lock-free.
      */
     private float _currentTotalValue;
-    /** Events counted in the current period. */
+    /** <p>Events counted in the current period. */
     private int _currentEventCount;
-    /** Event time accumulated in the current period. */
+    /** <p>Event time accumulated in the current period. */
     private volatile int _currentTotalEventTime;
-    /** Value of the last complete period. */
+    /** <p>Value of the last complete period. */
     private volatile float _lastTotalValue;
-    /** Events of the last complete period. */
+    /** <p>Events of the last complete period. */
     private volatile int _lastEventCount;
-    /** Event time of the last complete period. */
+    /** <p>Event time of the last complete period. */
     private volatile int _lastTotalEventTime;
-    /** Value kept for the extreme value display. */
+    /** <p>Value kept for the extreme value display. */
     private volatile float _extremeTotalValue;
-    /** Events behind the extreme value. */
+    /** <p>Events behind the extreme value. */
     private volatile int _extremeEventCount;
-    /** Event time behind the extreme value. */
+    /** <p>Event time behind the extreme value. */
     private volatile int _extremeTotalEventTime;
-    /** Value accumulated since creation. */
+    /** <p>Value accumulated since creation. */
     private float _lifetimeTotalValue;
-    /** Events counted since creation. */
+    /** <p>Events counted since creation. */
     private long _lifetimeEventCount;
-    /** Event time accumulated since creation. */
+    /** <p>Event time accumulated since creation. */
     private volatile long _lifetimeTotalEventTime;
     /**
-     * Volatile because the registering thread (console startup) writes it with the
+     * <p>Volatile because the registering thread (console startup) writes it with the
      * unsynchronized {@link #setSummaryListener} while the coalesce and
      * clearSummaryListener threads read and write it under this rate's monitor.
      * Without volatile a clear on one thread can be invisible to a register on
      * another, and the listener can end up registered but never notified.
      */
     private volatile RateSummaryListener _graphListener;
-    /** The stat this rate belongs to. */
+    /** <p>The stat this rate belongs to. */
     private RateStat _stat;
 
-    /** When the rate was last coalesced. */
+    /** <p>When the rate was last coalesced. */
     private volatile long _lastCoalesceDate;
     /**
-     * Wall clock of the last successful coalesce, kept apart from
+     * <p>Wall clock of the last successful coalesce, kept apart from
      * {@link #_lastCoalesceDate} on purpose.
      * <p>{@code _lastCoalesceDate} is now the point this rate's period grid has
      * reached, so {@code now - _lastCoalesceDate} is only the grid error — normally
@@ -157,19 +157,19 @@ public class Rate {
      * carries the real elapsed span the rescale is defined against.
      */
     private volatile long _lastCoalesceNow;
-    /** When the rate was created. */
+    /** <p>When the rate was created. */
     private volatile long _creationDate;
-    /** The period length, in ms. */
+    /** <p>The period length, in ms. */
     private volatile int _period;
     /**
-     * How many times {@link #coalesce} declined to coalesce because the period
+     * <p>How many times {@link #coalesce} declined to coalesce because the period
      * had not elapsed. A rapidly climbing value on a rate that should be
      * coalescing means the period or the last-coalesce timestamp is wrong; see
      * {@link #getCoalesceSkips}.
      */
     private volatile long _coalesceSkips;
     /**
-     * Successful coalesces since construction. This is the numerator of the
+     * <p>Successful coalesces since construction. This is the numerator of the
      * ledger invariant a graph listener checks against the steps it actually
      * wrote: a positive drift is a lost step. Counted whether or not a listener
      * is registered, so a listener that attaches mid-flight must take its own
@@ -177,33 +177,33 @@ public class Rate {
      */
     private volatile long _coalesceCount;
     /**
-     * Coalesces that abandoned a backlog of more than one missed step and
+     * <p>Coalesces that abandoned a backlog of more than one missed step and
      * collapsed it into the current step instead. Each one is a step the graph
      * will never receive, so this is a permanent, countable gap rather than a
      * transient the delivery queue can absorb.
      */
     private volatile long _coalesceBacklogCollapses;
     /**
-     * Retained coalesced samples, oldest at {@link #_recentNext} minus
+     * <p>Retained coalesced samples, oldest at {@link #_recentNext} minus
      * {@link #_recentCount}. Guarded by this rate's monitor, like every other
      * mutable field here, so the coalesce path adds entries without ever
      * allocating beyond the slot it takes. Fixed length by design: see
      * {@link #RECENT_SAMPLE_RING}.
      */
     private final CoalescedSample[] _recentSamples = new CoalescedSample[RECENT_SAMPLE_RING];
-    /** Index the next retained sample is written to, wrapping. */
+    /** <p>Index the next retained sample is written to, wrapping. */
     private int _recentNext;
-    /** How many of the ring's slots are populated, capped at the ring size. */
+    /** <p>How many of the ring's slots are populated, capped at the ring size. */
     private int _recentCount;
     /**
-     * Off-timer delivery for the summary listener, owned by {@link StatManager}
+     * <p>Off-timer delivery for the summary listener, owned by {@link StatManager}
      * and injected into every rate it creates. Null in tests and in standalone use,
      * in which case the listener is called inline from {@link #coalesce}.
      */
     private volatile RateSampleDelivery _delivery;
 
     /**
-     * Number of {@link #coalesce} calls that declined to coalesce because the
+     * <p>Number of {@link #coalesce} calls that declined to coalesce because the
      * rate period had not yet elapsed.
      * <p>One skip per cycle is normal — the coalesce timer does not divide evenly
      * into the rate period, so most periods are visited once before they are due
@@ -218,7 +218,7 @@ public class Rate {
     }
 
     /**
-     * Number of {@link #coalesce} calls that actually coalesced.
+     * <p>Number of {@link #coalesce} calls that actually coalesced.
      * <p>Paired with a storage listener's own written-step count, this is the
      * ledger invariant: the two must agree over the window since that listener
      * attached, and any positive drift is a step that was never recorded.
@@ -231,7 +231,7 @@ public class Rate {
     }
 
     /**
-     * How many steps {@link #coalesce} gave up on because the timer had been
+     * <p>How many steps {@link #coalesce} gave up on because the timer had been
      * starved for more than one whole period.
      * <p>Each one is a whole period of aggregate data that will never reach
      * storage: a rate holds only the current partial period, so the steps it
@@ -247,7 +247,7 @@ public class Rate {
     }
 
     /**
-     * Retained coalesced samples, oldest first, for a listener to backfill from.
+     * <p>Retained coalesced samples, oldest first, for a listener to backfill from.
      * <p>Only the last {@link #RECENT_SAMPLE_RING} successful coalesces are kept,
      * in a fixed ring: this runs on the coalesce path under two monitors and
      * must not grow the heap. Never null.
@@ -269,7 +269,7 @@ public class Rate {
     }
 
     /**
-     * The archive step a sample stamped {@code timestampMs} belongs to.
+     * <p>The archive step a sample stamped {@code timestampMs} belongs to.
      * <p>A rate's RRD is created with an archive step of {@code period/1000} (see
      * {@code GraphListener.startListening}), so the step index is simply
      * {@code timestampMs / period} and nothing else needs to know {@code arcStep}.
@@ -286,7 +286,7 @@ public class Rate {
     }
 
     /**
-     * The timestamp a coalesce due after {@code lastCoalesce} must stamp its
+     * <p>The timestamp a coalesce due after {@code lastCoalesce} must stamp its
      * sample with: the next point on this rate's own period grid.
      * <p>Stamping {@code now} instead puts a late tick's aggregate into whichever
      * step the current wall clock falls in, not the step whose data it is. With a
@@ -305,7 +305,7 @@ public class Rate {
     }
 
     /**
-     * Whether a coalesce arriving at {@code now} is further than one whole
+     * <p>Whether a coalesce arriving at {@code now} is further than one whole
      * period behind its grid, and must therefore collapse its backlog into the
      * current step rather than stamp the step it is nominally due for.
      * <p>Replaying the missed steps is not an option: a rate retains only the
@@ -325,7 +325,7 @@ public class Rate {
     }
 
     /**
-     * Add a sample to the retained ring, evicting the oldest when full.
+     * <p>Add a sample to the retained ring, evicting the oldest when full.
      *
      * @param sample the coalesced sample to keep, replacing the oldest once the ring is full
      */
@@ -337,7 +337,7 @@ public class Rate {
     }
 
     /**
-     * In current (partial) period, what is the total value accrued through all events?
+     * <p>In current (partial) period, what is the total value accrued through all events?
      *
      * @return the current period's total value
      */
@@ -346,7 +346,7 @@ public class Rate {
     }
 
     /**
-     * In current (partial) period, how many events have occurred?
+     * <p>In current (partial) period, how many events have occurred?
      *
      * @return the current period's event count
      */
@@ -355,7 +355,7 @@ public class Rate {
     }
 
     /**
-     * In current (partial) period, how much of the time has been spent doing the events?
+     * <p>In current (partial) period, how much of the time has been spent doing the events?
      *
      * @return accumulated event time in ms for the current period
      */
@@ -364,7 +364,7 @@ public class Rate {
     }
 
     /**
-     * In the last full period, what was the total value accrued through all events?
+     * <p>In the last full period, what was the total value accrued through all events?
      *
      * @return the total value accrued in the last full period
      */
@@ -373,7 +373,7 @@ public class Rate {
     }
 
     /**
-     * In the last full period, how many events occurred?
+     * <p>In the last full period, how many events occurred?
      *
      * @return the last period's event count
      */
@@ -382,7 +382,7 @@ public class Rate {
     }
 
     /**
-     * In the last full period, how much of the time was spent doing the events?
+     * <p>In the last full period, how much of the time was spent doing the events?
      *
      * @return accumulated event time in ms for the last full period
      */
@@ -391,7 +391,7 @@ public class Rate {
     }
 
     /**
-     * What was the max total value accrued in any period?
+     * <p>What was the max total value accrued in any period?
      *
      * @return the extreme total value
      */
@@ -400,7 +400,7 @@ public class Rate {
     }
 
     /**
-     * When the max(totalValue) was achieved, how many events occurred in that period?
+     * <p>When the max(totalValue) was achieved, how many events occurred in that period?
      * Note that this is not necessarily the highest event count; that isn't tracked.
      * @return the extreme event count
      */
@@ -409,7 +409,7 @@ public class Rate {
     }
 
     /**
-     * When the max(totalValue) was achieved, how much of the time was spent doing the events?
+     * <p>When the max(totalValue) was achieved, how much of the time was spent doing the events?
      *
      * @return accumulated event time in ms for the extreme period
      */
@@ -418,7 +418,7 @@ public class Rate {
     }
 
     /**
-     * What was the total value accrued through all events over the rate's lifetime?
+     * <p>What was the total value accrued through all events over the rate's lifetime?
      *
      * @return the lifetime total value
      */
@@ -427,7 +427,7 @@ public class Rate {
     }
 
     /**
-     * How many events have occurred over the rate's lifetime?
+     * <p>How many events have occurred over the rate's lifetime?
      *
      * @return the lifetime event count
      */
@@ -436,7 +436,7 @@ public class Rate {
     }
 
     /**
-     * How much of the time was spent doing the events over the rate's lifetime?
+     * <p>How much of the time was spent doing the events over the rate's lifetime?
      *
      * @return accumulated event time in ms over the rate's lifetime
      */
@@ -445,7 +445,7 @@ public class Rate {
     }
 
     /**
-     * The instant this rate's period grid has reached, which is the step the next
+     * <p>The instant this rate's period grid has reached, which is the step the next
      * coalesce is due for. Advances by exactly one period per coalesce so the
      * archive steps stay aligned; see {@link #getLastCoalesceNow} for the wall
      * clock of the visit itself.
@@ -457,7 +457,7 @@ public class Rate {
     }
 
     /**
-     * When was this rate created?
+     * <p>When was this rate created?
      *
      * @return the creation timestamp in ms
      */
@@ -466,7 +466,7 @@ public class Rate {
     }
 
     /**
-     * Wall clock of the last successful coalesce, as distinct from the period grid
+     * <p>Wall clock of the last successful coalesce, as distinct from the period grid
      * instant that {@link #getLastCoalesceDate} now reports.
      *
      * @return the wall clock ms of the last successful coalesce
@@ -477,7 +477,7 @@ public class Rate {
     }
 
     /**
-     * How large should this rate's cycle be?
+     * <p>How large should this rate's cycle be?
      *
      * @return the coalescing period in ms
      */
@@ -486,7 +486,7 @@ public class Rate {
     }
 
     /**
-     * Return the rate stat this rate belongs to, or null.
+     * <p>Return the rate stat this rate belongs to, or null.
      *
      * @return the rate stat this rate belongs to, or null
      */
@@ -495,7 +495,7 @@ public class Rate {
     }
 
     /**
-     * The rate stat this rate belongs to.
+     * <p>The rate stat this rate belongs to.
      *
      * @param rs the rate stat this rate belongs to
      */
@@ -504,7 +504,7 @@ public class Rate {
     }
 
     /**
-     * A rate with period shorter than Router.COALESCE_TIME = 50*1000 has to
+     * <p>A rate with period shorter than Router.COALESCE_TIME = 50*1000 has to
      * be manually coalesced before values are fetched from it.
      *
      * @param period number of milliseconds in the period this rate deals with, min 1, max Integer.MAX_VALUE
@@ -520,7 +520,7 @@ public class Rate {
     }
 
     /**
-     * Create a new rate and load its state from the properties, taking data
+     * <p>Create a new rate and load its state from the properties, taking data
      * from the data points underneath the given prefix.  <p>
      * (e.g. prefix = "profile.dbIntroduction.60m", this will load the associated data points such
      * as "profile.dbIntroduction.60m.lifetimeEventCount").  The data can be exported
@@ -540,7 +540,7 @@ public class Rate {
     }
 
     /**
-     * Accrue the data in current period as an instantaneous event.
+     * <p>Accrue the data in current period as an instantaneous event.
      * If value is always a constant, you should be using Frequency instead.
      * If you always use this call, eventDuration is always zero,
      * and the various get*Saturation*() and get*EventTime() methods will return zero.
@@ -555,7 +555,7 @@ public class Rate {
     }
 
     /**
-     * Accrue the data in current period as if the event took the specified amount of time.
+     * <p>Accrue the data in current period as if the event took the specified amount of time.
      * If value is always a constant, you should be using Frequency instead.
      * If eventDuration is nonzero, then the various get*Saturation*() and get*EventTime()
      * methods will also return nonzero.
@@ -596,11 +596,11 @@ public class Rate {
         _lifetimeTotalEventTime += eventDuration;
     }
 
-    /** 2s is plenty of slack to deal with slow coalescing (across many stats). */
+    /** <p>2s is plenty of slack to deal with slow coalescing (across many stats). */
     private static final int SLACK = 2000;
 
     /**
-     * Coalesce the current period's data into the last period.
+     * <p>Coalesce the current period's data into the last period.
      * If the measured period is less than the rate period minus slack, this is a no-op.
      * <p>The no-op path is counted ({@link #getCoalesceSkips}) because it is
      * otherwise invisible: no log, no counter, no exception. A rate stuck skipping
@@ -694,7 +694,7 @@ public class Rate {
     }
 
     /**
-     * The listener to notify on coalesce.
+     * <p>The listener to notify on coalesce.
      *
      * @param listener the listener to notify on coalesce, or null to clear
      */
@@ -703,7 +703,7 @@ public class Rate {
     }
 
     /**
-     * Route coalesced samples through {@code delivery} instead of calling the
+     * <p>Route coalesced samples through {@code delivery} instead of calling the
      * summary listener inline.
      * <p>Owned by {@link StatManager} so that one delivery thread serves the whole
      * rate table; passing it in per rate would mean a thread per rate. Pass null
@@ -717,7 +717,7 @@ public class Rate {
     }
 
     /**
-     * Clear the summary listener, but only if it is still the one registered.
+     * <p>Clear the summary listener, but only if it is still the one registered.
      * <p>A plain {@link #setSummaryListener} clear is not safe here. Listeners
      * outlive the registration that created them — a console torn down after a
      * replacement has already registered its own listener would clear the
@@ -743,7 +743,7 @@ public class Rate {
     }
 
     /**
-     * Return the current summary listener, or null.
+     * <p>Return the current summary listener, or null.
      *
      * @return the current summary listener, or null
      */
@@ -752,7 +752,7 @@ public class Rate {
     }
 
     /**
-     * The last N data points from the underlying storage (RRD).
+     * <p>The last N data points from the underlying storage (RRD).
      * Delegates to the summary listener if it supports historical data.
      * Returns NaN-padded array if the listener is null or data is unavailable.
      *
@@ -769,7 +769,7 @@ public class Rate {
     }
 
     /**
-     * What was the average value across the events in the last period?
+     * <p>What was the average value across the events in the last period?
      * @return the average value
      */
     public synchronized double getAverageValue() {
@@ -780,7 +780,7 @@ public class Rate {
     }
 
     /**
-     * During the extreme period (i.e. the period with the highest total value),
+     * <p>During the extreme period (i.e. the period with the highest total value),
      * what was the average value?
      * @return the extreme average value
      */
@@ -791,7 +791,7 @@ public class Rate {
     }
 
     /**
-     * What was the average value across the events since the stat was created?
+     * <p>What was the average value across the events since the stat was created?
      * @return the lifetime average value
      */
     public synchronized double getLifetimeAverageValue() {
@@ -801,7 +801,7 @@ public class Rate {
     }
 
     /**
-     * The average value, or the lifetime average if no recent data.
+     * <p>The average value, or the lifetime average if no recent data.
      *
      * @return the average or lifetime average depending on last event count
      * @since 0.9.4
@@ -812,6 +812,7 @@ public class Rate {
     }
 
     /**
+     * <p>
      * During the last period, how much of the time was spent actually processing events in proportion
      * to how many events could have occurred if there were no intervals?
      *
@@ -826,7 +827,7 @@ public class Rate {
     }
 
     /**
-     * During the extreme period (i.e. the period with the highest total value),
+     * <p>During the extreme period (i.e. the period with the highest total value),
      * how much of the time was spent actually processing events
      * in proportion to how many events could have occurred if there were no intervals?
      *
@@ -842,6 +843,7 @@ public class Rate {
     }
 
     /**
+     * <p>
      * During the lifetime of this stat, how much of the time was spent actually processing events in proportion
      * to how many events could have occurred if there were no intervals?
      *
@@ -859,7 +861,7 @@ public class Rate {
     }
 
     /**
-     * How many periods have we already completed?
+     * <p>How many periods have we already completed?
      *
      * @return the number of whole periods elapsed since creation
      */
@@ -870,7 +872,7 @@ public class Rate {
     }
 
     /**
-     * Using the last period's rate, what is the total value that could have been sent
+     * <p>Using the last period's rate, what is the total value that could have been sent
      * if events were constant?
      *
      * @return max total value, or 0 if event times aren't used
@@ -886,7 +888,7 @@ public class Rate {
     }
 
     /**
-     * During the extreme period (i.e. the period with the highest total value),
+     * <p>During the extreme period (i.e. the period with the highest total value),
      * what is the total value that could have been
      * sent if events were constant?
      *
@@ -904,7 +906,7 @@ public class Rate {
     }
 
     /**
-     * What was the total value, compared to the total value in
+     * <p>What was the total value, compared to the total value in
      * the extreme period (i.e. the period with the highest total value),
      * Warning- returns ratio, not percentage (i.e. it is not multiplied by 100 here).
      *
@@ -917,7 +919,7 @@ public class Rate {
     }
 
     /**
-     * How large was the last period's value as compared to the lifetime average value?
+     * <p>How large was the last period's value as compared to the lifetime average value?
      * Warning- returns ratio, not percentage (i.e. it is not multiplied by 100 here).
      *
      * @return ratio of last period value to lifetime average period value, or 0 if no data
@@ -932,7 +934,7 @@ public class Rate {
     }
 
     /**
-     * Computes the averages for this rate.
+     * <p>Computes the averages for this rate.
      *
      * @return a thread-local temp object containing computed averages.
      * @since 0.9.4
@@ -942,7 +944,7 @@ public class Rate {
     }
 
     /**
-     * Computes the averages and stores them in the provided object.
+     * <p>Computes the averages and stores them in the provided object.
      *
      * @param out where to store the computed averages.
      * @param useLifetime whether the lifetime average should be used if
@@ -972,7 +974,7 @@ public class Rate {
     }
 
     /**
-     * Stores the rate data to a string builder.
+     * <p>Stores the rate data to a string builder.
      * Includes comment lines.
      *
      * @param prefix prefix to the property entries (should NOT end with a period)
@@ -983,7 +985,7 @@ public class Rate {
     }
 
     /**
-     * Stores the rate data to a string builder.
+     * <p>Stores the rate data to a string builder.
      *
      * @param prefix prefix to the property entries (should NOT end with a period)
      * @param buf the builder the properties are appended to
@@ -1020,6 +1022,7 @@ public class Rate {
     }
 
     /**
+     * <p>
      * Load this rate from the properties, taking data from the data points underneath the given prefix.
      *
      * @param props the properties previously written by store()
@@ -1081,7 +1084,7 @@ public class Rate {
     }
 
     /**
-     * This is used in GraphGenerator and GraphListener.
+     * <p>This is used in GraphGenerator and GraphListener.
      * We base it on the stat we are tracking, not the stored data.
      */
     @Override
@@ -1106,7 +1109,7 @@ public class Rate {
     }
 
     /**
-     * It doesn't appear that Rates are ever stored in a Set or Map
+     * <p>It doesn't appear that Rates are ever stored in a Set or Map
      * (RateStat stores in an array) so let's make this easy.
      * @return whether h code is present
      */
@@ -1142,7 +1145,7 @@ public class Rate {
     }
 
     /**
-     * Returns the current time for the statistics.
+     * <p>Returns the current time for the statistics.
      *
      * @return the time, in epoch ms
      */

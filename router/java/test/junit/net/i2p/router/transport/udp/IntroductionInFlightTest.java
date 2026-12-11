@@ -29,7 +29,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * An introduction that is still being set up must not be treated as one that
+ * <p>An introduction that is still being set up must not be treated as one that
  * failed.
  *
  * <p>The defect: {@code handlePendingIntro()} counted only a relay request as
@@ -44,27 +44,27 @@ import org.junit.Test;
  */
 public class IntroductionInFlightTest {
 
-    /** Context for the manager's clock, netDb, random and stats. */
+    /** <p>Context for the manager's clock, netDb, random and stats. */
     private static RouterContext _ctx;
 
-    /** The transport the manager reports failures to. */
+    /** <p>The transport the manager reports failures to. */
     private UDPTransport _transport;
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private EstablishmentManager _manager;
 
-    /** The peer we are trying to introduce to, in every test. */
+    /** <p>The peer we are trying to introduce to, in every test. */
     private RouterIdentity _charlie;
 
     /**
-     * A fixture group for SSU2 introductions; it holds no state.
+     * <p>A fixture group for SSU2 introductions; it holds no state.
      *
      * @since 0.9.72+
      */
     public IntroductionInFlightTest() {}
 
     /**
-     * A context with a dummy netDb, so an introducer RouterInfo can be stored and
+     * <p>A context with a dummy netDb, so an introducer RouterInfo can be stored and
      * read back.
      */
     @BeforeClass
@@ -74,7 +74,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * A manager over a mocked transport, so every failure it reports is visible
+     * <p>A manager over a mocked transport, so every failure it reports is visible
      * to the assertions.
      */
     @Before
@@ -85,7 +85,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * Drops the manager and its live introductions between tests.
+     * <p>Drops the manager and its live introductions between tests.
      */
     @After
     public void tearDown() {
@@ -94,7 +94,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * The set of per-introducer states that mean work is outstanding. Everything
+     * <p>The set of per-introducer states that mean work is outstanding. Everything
      * else - rejected, failed, expired, disconnected, us, success, invalid - is
      * settled, and only a settled list may expire the attempt.
      */
@@ -115,7 +115,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * The defect, lookup half: an introducer RouterInfo we do not have means a
+     * <p>The defect, lookup half: an introducer RouterInfo we do not have means a
      * lookup, not a relay request, so the introduction deadline must not start -
      * the lookup has a 10-second timeout and the deadline is 2.5s.
      */
@@ -131,7 +131,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * The defect, connection half: an introducer we already hold a RouterInfo
+     * <p>The defect, connection half: an introducer we already hold a RouterInfo
      * for, whose connection is still in flight, was rejected by the same pass,
      * and the establishment expired with it.
      *
@@ -161,7 +161,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * With every introducer settled - here, a RouterInfo with no usable address -
+     * <p>With every introducer settled - here, a RouterInfo with no usable address -
      * the attempt does expire, and the peer is reported unreachable.
      */
     @Test
@@ -182,7 +182,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * Rescheduling an in-flight introduction must not start the deadline, and once
+     * <p>Rescheduling an in-flight introduction must not start the deadline, and once
      * a relay request is out there it must not push the next pass past the
      * deadline that request already has.
      */
@@ -280,7 +280,7 @@ public class IntroductionInFlightTest {
     }
 
     /**
-     * The manager's map of attempts in flight, reached by reflection so a test can
+     * <p>The manager's map of attempts in flight, reached by reflection so a test can
      * put one there without driving the whole handshake.
      *
      * @return the live map, mutable

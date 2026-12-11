@@ -3,13 +3,13 @@ package com.docuverse.identicon;
 import java.awt.image.BufferedImage;
 
 /**
- * Renders an identicon image from a 32-bit hash code, implemented by the
+ * <p>Renders an identicon image from a 32-bit hash code, implemented by the
  * geometric patch renderers in this package.
  */
 public interface IdenticonRenderer {
 
 	/**
-	 * Renders the identicon for a hash code.
+	 * <p>Renders the identicon for a hash code.
 	 *
 	 * @param code hash code driving the pattern, colours, and rotations
 	 * @param size image edge length in pixels

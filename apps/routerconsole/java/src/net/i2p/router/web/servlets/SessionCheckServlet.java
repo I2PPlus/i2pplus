@@ -12,14 +12,14 @@ import net.i2p.servlet.filters.SessionManager;
 import java.util.Map.Entry;
 
 /**
- * Lightweight session validation endpoint for AJAX polling.
+ * <p>Lightweight session validation endpoint for AJAX polling.
  * Returns 200 if session is valid, 401 if expired/invalid.
  * Returns 200 if no password is configured (no auth required).
  */
 public class SessionCheckServlet extends HttpServlet {
 
     /**
-     * A stateless endpoint: the password configuration and the session token are read
+     * <p>A stateless endpoint: the password configuration and the session token are read
      * from each request, so a bare instance is ready to serve.
      */
     public SessionCheckServlet() {}
@@ -50,7 +50,7 @@ public class SessionCheckServlet extends HttpServlet {
     }
 
     /**
-     * True if any console password is configured.
+     * <p>True if any console password is configured.
      *
      * @return true if a password exists
      */

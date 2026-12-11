@@ -7,7 +7,7 @@ import net.i2p.CoreVersion;
 import net.i2p.util.CommandLine;
 
 /**
- * Simple command line access to various utilities. Not a public API. Subject to change. Apps and
+ * <p>Simple command line access to various utilities. Not a public API. Subject to change. Apps and
  * plugins should use specific classes.
  *
  * @since 0.9.26
@@ -15,7 +15,7 @@ import net.i2p.util.CommandLine;
 public class SnarkCommandLine extends CommandLine {
 
     /**
-     * List of storage class specifiers.
+     * <p>List of storage class specifiers.
      */
     protected static final List<String> SCLASSES =
             Arrays.asList(
@@ -25,11 +25,11 @@ public class SnarkCommandLine extends CommandLine {
                         "org.klomp.snark.bencode.BDecoder",
                     });
 
-    /** Not instantiable: the class is a namespace for {@link #main(String[])}. */
+    /** <p>Not instantiable: the class is a namespace for {@link #main(String[])}. */
     protected SnarkCommandLine() {}
 
     /**
-     * Run one command against the snark utility classes, or print the usage when none is given.
+     * <p>Run one command against the snark utility classes, or print the usage when none is given.
      *
      * @param args the command name followed by its arguments; empty prints the usage and exits 1
      */
@@ -45,7 +45,7 @@ public class SnarkCommandLine extends CommandLine {
     }
 
     /**
-     * Prints the version line, the usage line, and every available command.
+     * <p>Prints the version line, the usage line, and every available command.
      *
      * @param classes the command classes to list
      */

@@ -27,7 +27,7 @@ import java.security.MessageDigest;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Ed25519 sign/verify and the group-formula operations behind them.
+ * <p>Ed25519 sign/verify and the group-formula operations behind them.
  * Lives in the math package so the benchmarks can reach the package-private
  * formula methods (madd) and precomputation tables directly.
  * <p>
@@ -100,7 +100,7 @@ public class EdDSABench {
     }
 
     /**
-     * The verify inner loop: h*(-A) + s*B with the joint sliding window.
+     * <p>The verify inner loop: h*(-A) + s*B with the joint sliding window.
      */
     @Benchmark
     public GroupElement doubleScalarMultiply() {
@@ -108,7 +108,7 @@ public class EdDSABench {
     }
 
     /**
-     * The sign inner loop: a*B via the radix-16 precomputed table.
+     * <p>The sign inner loop: a*B via the radix-16 precomputed table.
      */
     @Benchmark
     public GroupElement scalarMultiply() {
@@ -116,7 +116,7 @@ public class EdDSABench {
     }
 
     /**
-     * One P2 doubling, the operation the verify loop runs 255 times.
+     * <p>One P2 doubling, the operation the verify loop runs 255 times.
      */
     @Benchmark
     public GroupElement dbl() {
@@ -124,7 +124,7 @@ public class EdDSABench {
     }
 
     /**
-     * One P3 + PRECOMP mixed addition, the operation the verify loop runs
+     * <p>One P3 + PRECOMP mixed addition, the operation the verify loop runs
      * once per nonzero window digit.
      */
     @Benchmark
@@ -133,7 +133,7 @@ public class EdDSABench {
     }
 
     /**
-     * One P3 + CACHED addition, used by key blinding and point arithmetic.
+     * <p>One P3 + CACHED addition, used by key blinding and point arithmetic.
      */
     @Benchmark
     public GroupElement add() {

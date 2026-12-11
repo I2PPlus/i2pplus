@@ -17,6 +17,7 @@ import java.util.Locale;
 import org.minidns.util.SafeCharSequence;
 
 /**
+ * <p>
  * A DNS label is an individual component of a DNS name. Labels are usually shown separated by dots.
  * <p>
  * This class implements {@link Comparable} which compares DNS labels according to the Canonical DNS Name Order as
@@ -33,25 +34,25 @@ import org.minidns.util.SafeCharSequence;
 public abstract class DnsLabel extends SafeCharSequence implements Comparable<DnsLabel> {
 
     /**
-     * The maximum length of a DNS label in octets.
+     * <p>The maximum length of a DNS label in octets.
      *
      * @see <a href="https://tools.ietf.org/html/rfc1035">RFC 1035 § 2.3.4.</a>
      */
     public static final int MAX_LABEL_LENGTH_IN_OCTETS = 63;
 
-    /** The wildcard label. */
+    /** <p>The wildcard label. */
     public static final DnsLabel WILDCARD_LABEL = DnsLabel.from("*");
 
     /**
-     * Whether or not the DNS label is validated on construction.
+     * <p>Whether or not the DNS label is validated on construction.
      */
 private static final boolean VALIDATE = true;
 
-    /** The label string. */
+    /** <p>The label string. */
     public final String label;
 
     /**
-     * Stores one label, rejecting any longer than 63 octets.
+     * <p>Stores one label, rejecting any longer than 63 octets.
      *
      * @param label presentation-format text of one label, checked against the 63-octet limit
      */
@@ -68,11 +69,11 @@ private static final boolean VALIDATE = true;
         }
     }
 
-    /** Cached non-ASCII form of the label. */
+    /** <p>Cached non-ASCII form of the label. */
     private transient String internationalizedRepresentation;
 
     /**
-     * Get the internationalized representation of this label.
+     * <p>Get the internationalized representation of this label.
      * @return the internationalized label
      */
     public final String getInternationalizedRepresentation() {
@@ -83,7 +84,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Gets the internal internationalized representation.
+     * <p>Gets the internal internationalized representation.
      * @return label string
      */
     protected String getInternationalizedRepresentationInternal() {
@@ -91,18 +92,18 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Get the type of this label.
+     * <p>Get the type of this label.
      * @return the simple class name
      */
     public final String getLabelType() {
         return getClass().getSimpleName();
     }
 
-    /** Cached printable form of the label. */
+    /** <p>Cached printable form of the label. */
     private transient String safeToStringRepresentation;
 
     /**
-     * Render the label with every character outside the LDH set escaped.
+     * <p>Render the label with every character outside the LDH set escaped.
      */
     @Override
     public final String toString() {
@@ -114,7 +115,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Get the raw label. Note that this may return a String containing null bytes.
+     * <p>Get the raw label. Note that this may return a String containing null bytes.
      * Those Strings are notoriously difficult to handle from a security
      * perspective. Therefore it is recommended to use {@link #toString} instead,
      * which will return a sanitized String.
@@ -127,7 +128,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Compare the label text against another label.
+     * <p>Compare the label text against another label.
      */
     @Override
     public final boolean equals(Object other) {
@@ -139,18 +140,18 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Hash the label text.
+     * <p>Hash the label text.
      */
     @Override
     public final int hashCode() {
         return label.hashCode();
     }
 
-    /** Cached lower-case form of the label. */
+    /** <p>Cached lower-case form of the label. */
     private transient DnsLabel lowercasedVariant;
 
     /**
-     * Get the lowercase variant of this label.
+     * <p>Get the lowercase variant of this label.
      * @return the lowercase label
      */
     public final DnsLabel asLowercaseVariant() {
@@ -161,10 +162,10 @@ private static final boolean VALIDATE = true;
         return lowercasedVariant;
     }
 
-    /** Cached wire encoding of the label. */
+    /** <p>Cached wire encoding of the label. */
     private transient byte[] byteCache;
 
-    /** Fills the byte cache if it is still empty. */
+    /** <p>Fills the byte cache if it is still empty. */
     private void setBytesIfRequired() {
         if (byteCache == null) {
             byteCache = label.getBytes(StandardCharsets.US_ASCII);
@@ -172,7 +173,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Write this label to a ByteArrayOutputStream prefixed by its length.
+     * <p>Write this label to a ByteArrayOutputStream prefixed by its length.
      * @param byteArrayOutputStream the output stream to write to
      */
     public final void writeToBoas(ByteArrayOutputStream byteArrayOutputStream) {
@@ -183,7 +184,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Order labels case-insensitively, ignoring letter case.
+     * <p>Order labels case-insensitively, ignoring letter case.
      */
     @Override
     public final int compareTo(DnsLabel other) {
@@ -194,7 +195,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Create a DnsLabel from a string.
+     * <p>Create a DnsLabel from a string.
      * @param label the label string
      * @return a {@link LdhLabel} if the string is a well-formed LDH label, and a {@link NonLdhLabel} otherwise
      */
@@ -211,7 +212,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Create DnsLabel array from string array.
+     * <p>Create DnsLabel array from string array.
      * @param labels the label strings
      * @return the DnsLabel array
      */
@@ -226,7 +227,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Check if a string has the IDN ACE prefix.
+     * <p>Check if a string has the IDN ACE prefix.
      * @param string the string to check
      * @return true if the string starts with "xn--"
      */
@@ -235,7 +236,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Convert a DNS label string to a safe representation.
+     * <p>Convert a DNS label string to a safe representation.
      * @param dnsLabel the label to convert
      * @return safe string representation
      */
@@ -298,7 +299,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Checks whether a character is a letter, digit, dash or allowed underscore.
+     * <p>Checks whether a character is a letter, digit, dash or allowed underscore.
      *
      * @param c the character to check
      * @param underscore true to allow underscores
@@ -316,7 +317,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Checks whether a whole string is LDH plus allowed underscores.
+     * <p>Checks whether a whole string is LDH plus allowed underscores.
      *
      * @param string the string to check
      * @param underscore true to allow underscores
@@ -334,7 +335,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Check if a string consists of only letters, digits, and hyphens.
+     * <p>Check if a string consists of only letters, digits, and hyphens.
      * @param string the string to check
      * @return true if it matches LDH rules
      */
@@ -343,7 +344,7 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Check if a string consists of only letters, digits, hyphens, and underscores.
+     * <p>Check if a string consists of only letters, digits, hyphens, and underscores.
      * @param string the string to check
      * @return true if it matches LDH or underscore rules
      */
@@ -352,20 +353,20 @@ private static final boolean VALIDATE = true;
     }
 
     /**
-     * Thrown when a DNS label exceeds the maximum length.
+     * <p>Thrown when a DNS label exceeds the maximum length.
      */
     public static class LabelToLongException extends IllegalArgumentException {
 
         /**
-         * Serial Version UID.
+         * <p>Serial Version UID.
          */
         private static final long serialVersionUID = 1L;
 
-        /** The DNS label that caused this exception */
+        /** <p>The DNS label that caused this exception */
         public final String label;
 
         /**
-         * Creates a new LabelToLongException for the specified label.
+         * <p>Creates a new LabelToLongException for the specified label.
          *
          * @param label the DNS label that exceeds the maximum length
          */

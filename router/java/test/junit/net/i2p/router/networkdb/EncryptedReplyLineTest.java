@@ -11,7 +11,7 @@ import net.i2p.data.SessionTag;
 import net.i2p.router.crypto.ratchet.RatchetSessionTag;
 
 /**
- * What the router says about a lookup reply it encrypted on the way back through
+ * <p>What the router says about a lookup reply it encrypted on the way back through
  * the reply tunnel.
  *
  * <p>Both reply paths built the same line by hand, and the record ran at info:
@@ -27,19 +27,19 @@ import net.i2p.router.crypto.ratchet.RatchetSessionTag;
 public class EncryptedReplyLineTest {
 
     /**
-     * Runs the cases. The line helper is static and takes the peer, the id and
+     * <p>Runs the cases. The line helper is static and takes the peer, the id and
      * the tag fingerprint directly, so no lookup, tunnel or job is needed.
      */
     public EncryptedReplyLineTest() {
     }
 
-    /** A peer hash with predictable bytes. */
+    /** <p>A peer hash with predictable bytes. */
     private static final Hash PEER = peerHash();
 
-    /** The message id under test. */
+    /** <p>The message id under test. */
     private static final long MSG_ID = 1234567890L;
 
-    /** A router hash with fixed bytes. */
+    /** <p>A router hash with fixed bytes. */
     private static Hash peerHash() {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) i;}
@@ -47,7 +47,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * The line for a reply wrapped with a plain session tag.
+     * <p>The line for a reply wrapped with a plain session tag.
      *
      * @return the line the job would log
      */
@@ -58,7 +58,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * The line for a reply wrapped with a ratchet tag.
+     * <p>The line for a reply wrapped with a ratchet tag.
      *
      * @return the line the job would log
      */
@@ -69,7 +69,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * The peer is named by the six-character hash the console log viewer links,
+     * <p>The peer is named by the six-character hash the console log viewer links,
      * and it is the only bracketed value on the line - the message id and the tag
      * are not hashes.
      */
@@ -82,7 +82,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * The tag is named by eight characters of its Base 64, not the whole tag, and
+     * <p>The tag is named by eight characters of its Base 64, not the whole tag, and
      * the reply key never appears at all.
      */
     @Test
@@ -96,7 +96,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * Both paths say which cipher was used and which kind of tag carried the key,
+     * <p>Both paths say which cipher was used and which kind of tag carried the key,
      * so the two records are distinguishable and neither names a bare mode.
      */
     @Test
@@ -111,7 +111,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * The message id rides on the continuation line beside the tag, so a reader
+     * <p>The message id rides on the continuation line beside the tag, so a reader
      * can grep the id across the dispatch and send records for the same reply.
      */
     @Test
@@ -122,7 +122,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * The finding is on the first line and the arrow points at the peer, never
+     * <p>The finding is on the first line and the arrow points at the peer, never
      * dangling at the end of a line, and every emitted line fits the log budget.
      */
     @Test
@@ -136,7 +136,7 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * The counter that carries this rate once the record is debug material is the
+     * <p>The counter that carries this rate once the record is debug material is the
      * one the write site names, so the two cannot drift apart.
      */
     @Test

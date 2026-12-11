@@ -11,7 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests that the blocks held for a gap are counted against the receive buffer at
+ * <p>Tests that the blocks held for a gap are counted against the receive buffer at
  * the size they actually cost.
  * <p>
  * canAccept() priced every block at the connection's negotiated message size,
@@ -31,35 +31,35 @@ import org.junit.Test;
  */
 public class MessageStreamOutOfOrderSizeTest {
 
-    /** The message size the connection negotiated. */
+    /** <p>The message size the connection negotiated. */
     private static final int MSG = 1024;
 
-    /** The largest payload the wire carries, whatever the negotiation said. */
+    /** <p>The largest payload the wire carries, whatever the negotiation said. */
     private static final int WIRE = Packet.MAX_PAYLOAD_SIZE;
 
-    /** Most messages in the receive window. */
+    /** <p>Most messages in the receive window. */
     private static final int WINDOW = 8;
 
     /**
-     * The configured receive buffer: room for exactly four wire-sized blocks, so
+     * <p>The configured receive buffer: room for exactly four wire-sized blocks, so
      * the fifth is the one that has to be refused.
      */
     private static final int BUFFER = 4 * WIRE;
 
-    /** The context every stream in these cases is built on. */
+    /** <p>The context every stream in these cases is built on. */
     private I2PAppContext _context;
 
-    /** Builds the context the streams are created from. */
+    /** <p>Builds the context the streams are created from. */
     @Before
     public void setUp() {
         _context = I2PAppContext.getGlobalContext();
     }
 
-    /** Holds no state of its own beyond the context built for each case. */
+    /** <p>Holds no state of its own beyond the context built for each case. */
     public MessageStreamOutOfOrderSizeTest() {}
 
     /**
-     * A stream with the sizes above.
+     * <p>A stream with the sizes above.
      *
      * @return a fresh stream
      */
@@ -68,7 +68,7 @@ public class MessageStreamOutOfOrderSizeTest {
     }
 
     /**
-     * A block of size bytes.
+     * <p>A block of size bytes.
      *
      * @param size bytes of payload
      * @return a block the stream will hold
@@ -78,7 +78,7 @@ public class MessageStreamOutOfOrderSizeTest {
     }
 
     /**
-     * Hold blocks 1 through count out of order, leaving block 0 as the gap.
+     * <p>Hold blocks 1 through count out of order, leaving block 0 as the gap.
      *
      * @param in the stream to feed
      * @param count last block id to hand over
@@ -91,7 +91,7 @@ public class MessageStreamOutOfOrderSizeTest {
     }
 
     /**
-     * The regression: four wire-sized blocks fill the buffer, and the fifth is
+     * <p>The regression: four wire-sized blocks fill the buffer, and the fifth is
      * refused. The count estimate priced them at 4 KB of a 128 KB buffer and
      * would have taken the fifth, the sixth, and 124 more.
      */
@@ -111,7 +111,7 @@ public class MessageStreamOutOfOrderSizeTest {
     }
 
     /**
-     * A retransmit of a block already held is still accepted once the buffer is
+     * <p>A retransmit of a block already held is still accepted once the buffer is
      * full - refusing it would make the gap unfillable.
      */
     @Test
@@ -127,7 +127,7 @@ public class MessageStreamOutOfOrderSizeTest {
     }
 
     /**
-     * Filling the gap moves the held bytes into the readable half, and reading
+     * <p>Filling the gap moves the held bytes into the readable half, and reading
      * them out gives the room back. If the promotion left the out-of-order total
      * in place, the bytes would be counted twice and the stream would choke with
      * an empty buffer.
@@ -161,7 +161,7 @@ public class MessageStreamOutOfOrderSizeTest {
     }
 
     /**
-     * Blocks waiting on a gap hold the grown cap: the decay runs when the reader
+     * <p>Blocks waiting on a gap hold the grown cap: the decay runs when the reader
      * empties the buffer, and a gap still being waited on means it is not empty.
      *
      * @throws IOException if draining the stream fails
@@ -191,7 +191,7 @@ public class MessageStreamOutOfOrderSizeTest {
     }
 
     /**
-     * Honest traffic is untouched: a peer that sends at the negotiated size still
+     * <p>Honest traffic is untouched: a peer that sends at the negotiated size still
      * fills the buffer to the same block count as before, so the tighter
      * accounting costs throughput on no connection that behaves.
      */

@@ -8,7 +8,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the Westwood+ bandwidth estimator.
+ * <p>Tests for the Westwood+ bandwidth estimator.
  * Incorrect bandwidth estimation leads to poor congestion window
  * sizing and suboptimal throughput.
  */
@@ -100,7 +100,7 @@ public class SimpleBandwidthEstimatorTest {
     }
 
     /**
-     * Runtime decay factor changes must affect all estimators,
+     * <p>Runtime decay factor changes must affect all estimators,
      * not just newly created ones. Regression test for the
      * _localDecayFactor snapshot bug.
      */

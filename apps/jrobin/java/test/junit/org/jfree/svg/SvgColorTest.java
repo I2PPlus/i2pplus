@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for CSS colour parsing used by graph theme variables.
+ * <p>Tests for CSS colour parsing used by graph theme variables.
  *
  * <p>Theme authors write shorthand, so the parser has to accept what people actually
  * type. The rule that matters most is that a shorthand digit is <i>doubled</i>:
@@ -104,7 +104,7 @@ public class SvgColorTest {
         assertNull(SvgColor.parse("rgba(1,2,3)"));  // too few for rgba()
     }
 
-    /** A theme typo must fall back for that one value, not throw during rendering. */
+    /** <p>A theme typo must fall back for that one value, not throw during rendering. */
     @Test
     public void malformedNumbersDoNotThrow() {
         assertNull(SvgColor.parse("rgb(a,b,c)"));
@@ -139,7 +139,7 @@ public class SvgColorTest {
         assertEquals("#00ff9980", s);
     }
 
-    /** Round-tripping is what lets a theme value be read and written unchanged. */
+    /** <p>Round-tripping is what lets a theme value be read and written unchanged. */
     @Test
     public void formatThenParseIsStable() {
         Color c = new Color(0x12, 0x34, 0x56, 0x78);

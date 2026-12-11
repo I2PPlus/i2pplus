@@ -15,7 +15,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Router health monitor and automatic recovery system.
+ * <p>Router health monitor and automatic recovery system.
  * <p>
  * This watchdog runs continuously to monitor router health and detect
  * potentially hung or unresponsive states. It checks various system
@@ -44,24 +44,24 @@ import net.i2p.util.SystemVersion;
  * and ensures automatic recovery from transient issues.
  */
 public class RouterWatchdog implements Runnable {
-    /** The log for the watchdog. */
+    /** <p>The log for the watchdog. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Consecutive check errors so far. */
+    /** <p>Consecutive check errors so far. */
     private int _consecutiveErrors;
-    /** True while the watchdog runs. */
+    /** <p>True while the watchdog runs. */
     private volatile boolean _isRunning;
-    /** When the status was last dumped. */
+    /** <p>When the status was last dumped. */
     private long _lastDump;
 
-    /** Most a job may lag before a hang. */
+    /** <p>Most a job may lag before a hang. */
     private static final long MAX_JOB_RUN_LAG = 60*1000L;
-    /** Least interval between the status dumps. */
+    /** <p>Least interval between the status dumps. */
     private static final long MIN_DUMP_INTERVAL= 6*60*60*1000L;
 
     /**
-     * Create a new router watchdog.
+     * <p>Create a new router watchdog.
      * The watchdog monitors router health and can force a restart if the router
      * appears to be hung or unresponsive.
      *
@@ -74,7 +74,7 @@ public class RouterWatchdog implements Runnable {
     }
 
     /**
-     * Shutdown the watchdog gracefully.
+     * <p>Shutdown the watchdog gracefully.
      * Sets the running flag to false to stop the monitoring loop.
      *
      * @since 0.8.8
@@ -82,7 +82,7 @@ public class RouterWatchdog implements Runnable {
     public void shutdown() {_isRunning = false;}
 
     /**
-     * Verify that the job queue is processing jobs normally.
+     * <p>Verify that the job queue is processing jobs normally.
      * <p>Only a job that is in flight can be running too long, so this reads
      * the longest-running in-flight job together with the instant it began, as
      * one value. A queue whose runners are all parked between jobs is healthy:
@@ -106,7 +106,7 @@ public class RouterWatchdog implements Runnable {
     }
 
     /**
-     * Pure decision: has the job that has been running longest run past the
+     * <p>Pure decision: has the job that has been running longest run past the
      * limit?
      *
      * @param beganOn the adjusted ms timestamp the run began; 0 or -1 when
@@ -124,7 +124,7 @@ public class RouterWatchdog implements Runnable {
     }
 
     /**
-     * Verify that client applications are responsive.
+     * <p>Verify that client applications are responsive.
      * Delegates to the client manager to check if all client applications
      * are still responding properly.
      *
@@ -135,7 +135,7 @@ public class RouterWatchdog implements Runnable {
     }
 
     /**
-     * Whether a hang should restart the router.
+     * <p>Whether a hang should restart the router.
      *
      * @return true with enough consecutive errors and a wrapper
      */
@@ -147,7 +147,7 @@ public class RouterWatchdog implements Runnable {
         return _consecutiveErrors >= 20 && SystemVersion.hasWrapper();
     }
 
-    /** Writes the router status to the log. */
+    /** <p>Writes the router status to the log. */
     private void dumpStatus() {
         if (_log.shouldError()) {
             RateStat rs = _context.statManager().getRate("transport.sendProcessingTime");
@@ -186,7 +186,7 @@ public class RouterWatchdog implements Runnable {
     }
 
     /**
-     * Main watchdog monitoring loop.
+     * <p>Main watchdog monitoring loop.
      * Runs continuously while the watchdog is active, checking router health
      * every minute and taking action if problems are detected.
      */
@@ -204,7 +204,7 @@ public class RouterWatchdog implements Runnable {
     }
 
     /**
-     * Calculate sleep time based on how close leases are to expiration.
+     * <p>Calculate sleep time based on how close leases are to expiration.
      *
      * @return sleep time in milliseconds
      */
@@ -245,7 +245,7 @@ public class RouterWatchdog implements Runnable {
     }
 
     /**
-     * Monitor router health and take action if needed.
+     * <p>Monitor router health and take action if needed.
      * Checks job queue liveliness, client responsiveness, and network status.
      * If problems are detected, logs status and may force a restart after
      * consecutive failures.

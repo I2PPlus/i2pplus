@@ -55,7 +55,7 @@ import jdk.javadoc.internal.html.Text;
 
 
 /**
- * Generate class usage information.
+ * <p>Generate class usage information.
  */
 public class ClassUseWriter extends SubWriterHolderWriter {
 
@@ -92,7 +92,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     final NestedClassWriter classSubWriter;
 
     /**
-     * Creates a writer for a page listing the uses of a type element.
+     * <p>Creates a writer for a page listing the uses of a type element.
      *
      * @param configuration the configuration
      * @param mapper a "mapper" containing the usage information
@@ -155,7 +155,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Write out class use and package use pages.
+     * <p>Write out class use and package use pages.
      *
      * @param configuration the configuration for this doclet
      * @param classTree the class tree hierarchy
@@ -199,7 +199,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Generate the class use elements.
+     * <p>Generate the class use elements.
      *
      * @throws DocFileIOException if there is a problem while generating the documentation
      */
@@ -222,7 +222,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the class use documentation.
+     * <p>Add the class use documentation.
      *
      * @param content the content to which the class use information will be added
      */
@@ -237,7 +237,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the packages elements that use the given class.
+     * <p>Add the packages elements that use the given class.
      *
      * @param content the content to which the packages elements will be added
      */
@@ -257,7 +257,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the package annotation elements.
+     * <p>Add the package annotation elements.
      *
      * @param content the content to which the package annotation elements will be added
      */
@@ -285,7 +285,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the class elements that use the given class.
+     * <p>Add the class elements that use the given class.
      *
      * @param content the content to which the class elements will be added
      */
@@ -308,7 +308,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the package use information.
+     * <p>Add the package use information.
      *
      * @param pkg the package that uses the given class
      * @param table the table to which the package use information will be added
@@ -322,7 +322,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Add the class use information.
+     * <p>Add the class use information.
      *
      * @param pkg the package that uses the given class
      * @param content the content to which the class use information will be added
@@ -384,7 +384,7 @@ public class ClassUseWriter extends SubWriterHolderWriter {
     }
 
     /**
-     * Get the header for the class use listing.
+     * <p>Get the header for the class use listing.
      *
      * @return the class use header
      */

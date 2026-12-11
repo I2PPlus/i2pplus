@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * The send-queue timeout parsing in I2PSessionImpl.
+ * <p>The send-queue timeout parsing in I2PSessionImpl.
  *
  * <p>The timeout bounds how long a send parks when the write queue is full. A
  * caller that holds a lock across the send blocks everyone waiting on that lock
@@ -16,7 +16,7 @@ import org.junit.Test;
  */
 public class SendQueueTimeoutTest {
 
-    /** The pre-existing fixed wait, kept as the default. */
+    /** <p>The pre-existing fixed wait, kept as the default. */
     private static final long DEFAULT = 10_000L;
 
     @Test
@@ -36,7 +36,7 @@ public class SendQueueTimeoutTest {
         assertEquals(750L, I2PSessionImpl.getSendQueueTimeout(null, "750"));
     }
 
-    /** Zero is a setting, not a missing value: it means fail at once. */
+    /** <p>Zero is a setting, not a missing value: it means fail at once. */
     @Test
     public void testZeroMeansNoWait() {
         assertEquals(0L, I2PSessionImpl.getSendQueueTimeout("0", null));

@@ -79,7 +79,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Lease request failure and retry behavior: every early-failure path must
+ * <p>Lease request failure and retry behavior: every early-failure path must
  * deliver onFailed exactly once and clear the session slot, a stale job run
  * must not account for an already-resolved request, the expired-published
  * rerequest path must re-queue the same state a bounded number of times
@@ -88,29 +88,29 @@ import net.i2p.util.SimpleTimer2;
  * blocking the job queue runner that runs it.
  */
 public class LeaseRequestFailureTest {
-    /** The fixed time the mocked clock reports, so lease times are predictable. */
+    /** <p>The fixed time the mocked clock reports, so lease times are predictable. */
     private static final long NOW = 1_000_000_000L;
-    /** How long a request this test creates waits for the client. */
+    /** <p>How long a request this test creates waits for the client. */
     private static final long EXPIRATION_MS = 60_000L;
 
-    /** Mocked context the runner and the jobs are built on. */
+    /** <p>Mocked context the runner and the jobs are built on. */
     private RouterContext _ctx;
-    /** Mocked client manager the runner reports destination state through. */
+    /** <p>Mocked client manager the runner reports destination state through. */
     private ClientManager _cm;
-    /** Mocked job queue, the record of what the code under test re-queued. */
+    /** <p>Mocked job queue, the record of what the code under test re-queued. */
     private JobQueue _jobQueue;
-    /** The runner under test, with no client attached. */
+    /** <p>The runner under test, with no client attached. */
     private ClientConnectionRunner _runner;
-    /** Scratch directory for the config and log files this fixture needs. */
+    /** <p>Scratch directory for the config and log files this fixture needs. */
     private File _tmpDir;
 
     /**
-     * Runs the lease request failure and retry cases; the fixture is per test.
+     * <p>Runs the lease request failure and retry cases; the fixture is per test.
      */
     public LeaseRequestFailureTest() {}
 
     /**
-     * Builds the mocked context, its job queue and a bare runner, with the log
+     * <p>Builds the mocked context, its job queue and a bare runner, with the log
      * and config files in this test's own scratch directory.
      */
     @Before
@@ -189,7 +189,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * Removes the scratch directory, whatever a test left in it.
+     * <p>Removes the scratch directory, whatever a test left in it.
      */
     @After
     public void tearDown() {
@@ -197,7 +197,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * The requested LeaseSet is null: the job fails early, delivers onFailed
+     * <p>The requested LeaseSet is null: the job fails early, delivers onFailed
      * once, and clears the slot. A second run (a retry re-run) must not fire
      * a second callback.
      *
@@ -222,7 +222,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * SessionId exists but there is no output stream: doSend() throws
+     * <p>SessionId exists but there is no output stream: doSend() throws
      * I2CPMessageException and the catch must resolve exactly once.
      *
      * @throws Exception on crypto setup failure generating the test destination's keys
@@ -245,7 +245,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * A client whose I2CP queue is momentarily full must still get the request.
+     * <p>A client whose I2CP queue is momentarily full must still get the request.
      *
      * <p>The production symptom was the opposite: the queue was full, the router refused
      * the LeaseSet request outright, and the request was then written off as a 61s
@@ -285,7 +285,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * A lease set request built from an LS2 goes out in the classic lease
+     * <p>A lease set request built from an LS2 goes out in the classic lease
      * encoding, not the LS2 one.
      * <p>
      * An RVLSM body declares 44 bytes per lease, and the job only rebuilt a
@@ -333,7 +333,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * A client that never drains must still be failed promptly rather than hanging the
+     * <p>A client that never drains must still be failed promptly rather than hanging the
      * job queue thread for the whole request timeout.
      *
      * @throws Exception on crypto setup failure generating the test destination's keys
@@ -365,7 +365,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * A client that is not reading its queue must not hold a job queue runner while the
+     * <p>A client that is not reading its queue must not hold a job queue runner while the
      * router waits between attempts: the waits are requeues of the same job, so one run
      * costs one refused send. The attempt count and the request's own deadline still
      * bound the sequence, and the slot stays held until the last attempt fails.
@@ -414,7 +414,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * A full client queue must delay the delivery status update, not lose it.
+     * <p>A full client queue must delay the delivery status update, not lose it.
      *
      * <p>The job has a bounded requeue ladder for the case where the client has not been told
      * the message id yet, but the queue-full path fell straight out of the catch at the end of
@@ -451,7 +451,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * The requeue ladder must stop, so a message whose status can never be delivered does not
+     * <p>The requeue ladder must stop, so a message whose status can never be delivered does not
      * spin the job queue forever.
      *
      * <p>One initial queueing plus {@code MAX_REQUEUE} retries, counted from what the job queue
@@ -480,11 +480,11 @@ public class LeaseRequestFailureTest {
         assertEquals("the update outlived its attempt limit", 1 + MAX_UPDATE_ATTEMPTS, countOf(update));
     }
 
-    /** Retries a delivery status update is allowed before it is abandoned. */
+    /** <p>Retries a delivery status update is allowed before it is abandoned. */
     private static final int MAX_UPDATE_ATTEMPTS = 60;
 
     /**
-     * A message id the runner has recorded as accepted, which is the state a real update
+     * <p>A message id the runner has recorded as accepted, which is the state a real update
      * runs against: the router records it in {@code distributeMessage()} before it sends the
      * message, and until the client has been told the id the update is refused for a
      * different reason and never reaches the send at all.
@@ -507,7 +507,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * The delivery status update job the runner queued, by its job name.
+     * <p>The delivery status update job the runner queued, by its job name.
      * Fails the test if the runner queued none.
      *
      * @return the last job named "Update Message Delivery Status" that the runner added
@@ -524,7 +524,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * Once the request has been resolved elsewhere (slot cleared), a delayed
+     * <p>Once the request has been resolved elsewhere (slot cleared), a delayed
      * job run must bail out without delivering a second resolution.
      *
      * @throws Exception on crypto setup failure generating the test destination's keys
@@ -547,7 +547,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * The rerequest path re-runs the same state so the slot, callbacks, and
+     * <p>The rerequest path re-runs the same state so the slot, callbacks, and
      * deadline survive, and stops after the bound.
      *
      * @throws Exception on crypto setup failure generating the test destination's keys
@@ -572,7 +572,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * No pending lease request, no session, or null dest: no requeue.
+     * <p>No pending lease request, no session, or null dest: no requeue.
      *
      * @throws Exception on crypto setup failure generating the test destination's keys
      */
@@ -587,7 +587,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * Netdb publish() rejects the client's LeaseSet as expired: the pending
+     * <p>Netdb publish() rejects the client's LeaseSet as expired: the pending
      * request is promptly re-queued (seed + one retry per call) until the
      * bound, without disconnecting the client or failing the request.
      *
@@ -623,7 +623,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * Expiry rejection with no pending request must not queue or disconnect.
+     * <p>Expiry rejection with no pending request must not queue or disconnect.
      *
      * @throws Exception on crypto setup failure generating the test destination's keys
      */
@@ -662,7 +662,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * An LS2 with one lease, ending an hour out.
+     * <p>An LS2 with one lease, ending an hour out.
      * <p>Far enough past the job's own expiry cap that the lease is not
      * extended - and a lease the job does not extend is the one it used to hand
      * to the message in the LS2 encoding, unchanged.
@@ -682,7 +682,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * An LS2 with no leases is "in the past" by definition (earliest is -1),
+     * <p>An LS2 with no leases is "in the past" by definition (earliest is -1),
      * so publish() throws before storing anything.
      *
      * @param dest the client's {@link Destination}, set as the lease set's owner
@@ -762,7 +762,7 @@ public class LeaseRequestFailureTest {
     }
 
     /**
-     * A bounded router-to-client queue whose client drains on demand.
+     * <p>A bounded router-to-client queue whose client drains on demand.
      *
      * <p>Stands in for the in-JVM side of a client that has stopped reading: the queue is
      * full, so {@code offer} fails, and the request has to survive a brief wait rather than
@@ -771,32 +771,32 @@ public class LeaseRequestFailureTest {
     private static class StubI2CPMessageQueue extends I2CPMessageQueue {
         private final LinkedBlockingQueue<I2CPMessage> _out;
         private final AtomicInteger _leaseSetRequests = new AtomicInteger();
-        /** The last lease set request handed over, for inspecting its encoding. */
+        /** <p>The last lease set request handed over, for inspecting its encoding. */
         private volatile RequestVariableLeaseSetMessage _lastLeaseSetRequest;
 
         StubI2CPMessageQueue(int capacity) {
             _out = new LinkedBlockingQueue<>(capacity);
         }
 
-        /** Occupy one slot. */
+        /** <p>Occupy one slot. */
         void blockingOffer() {
             _out.offer(new SessionStatusMessage());
         }
 
-        /** The client reads one message, freeing a slot for the router. */
+        /** <p>The client reads one message, freeing a slot for the router. */
         void drainOne() {
             _out.poll();
         }
 
         /**
-         * Count of lease set requests made.
+         * <p>Count of lease set requests made.
          *
          * @return how many LeaseSet requests the router managed to hand over
          */
         int leaseSetRequests() {return _leaseSetRequests.get();}
 
         /**
-         * The lease set request the router last handed over.
+         * <p>The lease set request the router last handed over.
          *
          * @return the request, null until one is offered
          */

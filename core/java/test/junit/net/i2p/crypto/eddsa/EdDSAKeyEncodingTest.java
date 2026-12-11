@@ -19,7 +19,7 @@ import net.i2p.crypto.eddsa.spec.EdDSAPublicKeySpec;
 import org.junit.Test;
 
 /**
- * X.509 / PKCS#8 encoding round-trips for EdDSA keys, via the direct
+ * <p>X.509 / PKCS#8 encoding round-trips for EdDSA keys, via the direct
  * ctors and via KeyFactory. Locks in behavior for the hand-rolled ASN.1
  * in EdDSAPublicKey / EdDSAPrivateKey.
  */
@@ -78,7 +78,7 @@ public class EdDSAKeyEncodingTest {
     }
 
     /**
-     * A private key built from H (no seed) cannot produce a PKCS#8 encoding;
+     * <p>A private key built from H (no seed) cannot produce a PKCS#8 encoding;
      * pin the current behavior: empty array, not null.
      *
      * @throws Exception on curve lookup or private key spec construction failure
@@ -98,7 +98,7 @@ public class EdDSAKeyEncodingTest {
     }
 
     /**
-     * Garbage in the X.509 wrapper must be rejected, not silently accepted.
+     * <p>Garbage in the X.509 wrapper must be rejected, not silently accepted.
      *
      * @throws Exception the InvalidKeySpecException the malformed wrapper must
      *                   raise, which is also what makes the test pass

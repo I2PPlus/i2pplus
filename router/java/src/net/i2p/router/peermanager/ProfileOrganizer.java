@@ -50,7 +50,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Categorizes peers into performance tiers (fast, high-capacity, well-integrated)
+ * <p>Categorizes peers into performance tiers (fast, high-capacity, well-integrated)
  * based on historical metrics from {@link PeerProfile}. Requires periodic reorganize() calls
  * to update peer classifications for optimal tunnel selection.
  * <p>
@@ -74,10 +74,10 @@ import net.i2p.util.SystemVersion;
  * blocks on the write lock.
  */
 public class ProfileOrganizer {
-    /** Threshold below which the network is considered under attack. */
+    /** <p>Threshold below which the network is considered under attack. */
     public static final double ATTACK_THRESHOLD = 0.40;
     /**
-     * Eviction order: least recently active first, then lowest capacity.
+     * <p>Eviction order: least recently active first, then lowest capacity.
      * <p>Activity is the newest of last-sent-successfully, last-heard-from and
      * last-heard-about, matching {@link #isStaleAbsentPeer}. Ties fall through to a
      * capacity comparison so two equally idle peers are separated on what else is
@@ -95,40 +95,40 @@ public class ProfileOrganizer {
             if (byAge != 0) {return byAge;}
             return Double.compare(a.getCapacityValue(), b.getCapacityValue());
         };
-    /** Logger for profile reorganization. */
+    /** <p>Logger for profile reorganization. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Profiles of peers fast enough for tunnels. */
+    /** <p>Profiles of peers fast enough for tunnels. */
     private final Map<Hash, PeerProfile> _fastPeers;
     /**
-     * Count of fast-tier peers that passed all tests (proven throughput or high-cap bypass).
+     * <p>Count of fast-tier peers that passed all tests (proven throughput or high-cap bypass).
      * Maintained exclusively via {@link #putFastPeer} and {@link #removeFastPeer}.
      */
     private int _fastQualityCount;
 
     /**
-     * Last values published by {@link #reorganize(boolean)}, sampled by
+     * <p>Last values published by {@link #reorganize(boolean)}, sampled by
      * CoalesceStatsEvent on the short cycle. Plain reads are enough: these are
      * gauges that hold their last level, and a torn pair would at worst report a
      * count from the previous reorganisation.
      */
     private volatile int _profileCount;
     /**
-     * Profiles rated by the last organize run.
+     * <p>Profiles rated by the last organize run.
      *
      * @see #_profileCount
      */
     private volatile int _qualityCount;
     /**
-     * Profiles currently in use by peers.
+     * <p>Profiles currently in use by peers.
      *
      * @see #_profileCount
      */
     private volatile int _activeProfileCount;
 
     /**
-     * Profiles held in RAM, as of the last completed reorganisation.
+     * <p>Profiles held in RAM, as of the last completed reorganisation.
      *
      * @return the in-RAM profile count
      * @since 0.9.72+
@@ -136,7 +136,7 @@ public class ProfileOrganizer {
     public int getProfileCount() {return _profileCount;}
 
     /**
-     * Peers passing the quality gates, as of the last completed reorganisation.
+     * <p>Peers passing the quality gates, as of the last completed reorganisation.
      *
      * @return the quality peer count
      * @since 0.9.72+
@@ -144,7 +144,7 @@ public class ProfileOrganizer {
     public int getQualityCount() {return _qualityCount;}
 
     /**
-     * Profiles with recent activity, as of the last completed reorganisation.
+     * <p>Profiles with recent activity, as of the last completed reorganisation.
      * <p>Computed during the reorganisation walk rather than on demand:
      * {@link #countActivePeersInLastHour} iterates every profile while holding
      * _reorganizeLock, which is the lock tunnel peer selection contends on, and CoalesceStatsEvent
@@ -156,11 +156,11 @@ public class ProfileOrganizer {
      */
     public int getActiveProfileCount() {return _activeProfileCount;}
 
-    /** Window used by {@link #getActiveProfileCount}, in ms. */
+    /** <p>Window used by {@link #getActiveProfileCount}, in ms. */
     private static final long ACTIVE_WINDOW_MS = 60 * 60 * 1000L;
 
     /**
-     * Per-cycle bounds and counters for the promotion deferral on a stale
+     * <p>Per-cycle bounds and counters for the promotion deferral on a stale
      * RouterInfo.  A cycle is opened by {@link #lockedRebuildTiers} and its
      * counters are published by {@link #recordRouterInfoRefreshStats} before the
      * reorg write lock is released.
@@ -169,6 +169,7 @@ public class ProfileOrganizer {
     private final RouterInfoRefresher _refresher = new RouterInfoRefresher();
 
     /**
+     * <p>
      * Whether a profile shows activity within the active window: a peer test counted as active, a
      * successful or failed send, or any contact. Split out so the rule is testable without a
      * reorganise cycle or a live profile set.
@@ -186,7 +187,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * True when a peer in the fast tier has proven throughput or is in the high-cap tier.
+     * <p>True when a peer in the fast tier has proven throughput or is in the high-cap tier.
      *
      * @param profile the fast-tier profile to test
      * @param highCap the high-capacity tier, for a membership test by peer hash
@@ -198,7 +199,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Add a peer to the fast tier, maintaining the quality counter.
+     * <p>Add a peer to the fast tier, maintaining the quality counter.
      *
      * @param peer the peer's hash, the tier map key
      * @param profile the profile to store for that peer, replacing any earlier entry
@@ -210,7 +211,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Remove a peer from the fast tier, maintaining the quality counter.
+     * <p>Remove a peer from the fast tier, maintaining the quality counter.
      *
      * @param peer the peer's hash, the tier map key
      * @return the profile stored for that peer, or null if it was not in the tier
@@ -221,11 +222,11 @@ public class ProfileOrganizer {
             _fastQualityCount--;
         return removed;
     }
-    /** Profiles of peers with high capacity. */
+    /** <p>Profiles of peers with high capacity. */
     private final Map<Hash, PeerProfile> _highCapacityPeers;
 
     /**
-     * Skip reasons from the promotion scan in flight, reported by
+     * <p>Skip reasons from the promotion scan in flight, reported by
      * {@link #drainPromotionSkipTally}.
      * <p>Guarded by the write lock every caller already holds; see
      * {@link #recordPromotionSkip}.
@@ -235,14 +236,14 @@ public class ProfileOrganizer {
     private final Map<String, Integer> _promotionSkipTally = new LinkedHashMap<>();
 
     /**
-     * When {@link #promoteToFillTiers} last ran a full scan, in router time.
+     * <p>When {@link #promoteToFillTiers} last ran a full scan, in router time.
      *
      * @since 0.9.71+
      */
     private long _lastTierFillScan;
 
     /**
-     * Whether either tier was under its target at the last tier-fill scan.
+     * <p>Whether either tier was under its target at the last tier-fill scan.
      * Widens the loss-readmit fast-track while short (see
      * {@link #lossyReadmitAllowed}); recomputed on every scan, so it lags a
      * demotion by at most the fill debounce.
@@ -252,19 +253,19 @@ public class ProfileOrganizer {
     private volatile boolean _tiersShort;
 
     /**
-     * Shortest gap between two full tier-refill scans.
+     * <p>Shortest gap between two full tier-refill scans.
      * <p>Well under the reorganise interval, so the debounce can never delay a
      * refill past the next cycle that would have done it anyway.
      *
      * @since 0.9.71+
      */
     static final long TIER_FILL_DEBOUNCE_MS = 5 * 1000L;
-    /** Profiles of peers well integrated into the netdb. */
+    /** <p>Profiles of peers well integrated into the netdb. */
     private final Map<Hash, PeerProfile> _wellIntegratedPeers;
-    /** Profiles of peers not currently failing. */
+    /** <p>Profiles of peers not currently failing. */
     private final Map<Hash, PeerProfile> _notFailingPeers;
     /**
-     * Every tier this object retains, in a fixed order, so a pass that must read
+     * <p>Every tier this object retains, in a fixed order, so a pass that must read
      * the whole retained population walks one collection instead of repeating
      * itself per map.
      * <p>Assigned in the constructor once all four maps exist. The maps are
@@ -273,36 +274,36 @@ public class ProfileOrganizer {
      * @since 0.9.71+
      */
     private final List<Map<Hash, PeerProfile>> _allTiers;
-    /** Cached keys of the not-failing peers map. */
+    /** <p>Cached keys of the not-failing peers map. */
     private final List<Hash> _notFailingPeersList;
     /**
-     * Strike count per peer for demoteIfUnreachable — only demote after
+     * <p>Strike count per peer for demoteIfUnreachable — only demote after
      * DEMOTE_STRIKE_THRESHOLD strikes within the decay window.
      */
     private final ConcurrentHashMap<Hash, Integer> _demoteStrikes = new ConcurrentHashMap<>(64);
-    /** Last strike time per peer, so strikes expire after DEMOTE_STRIKE_DECAY_MS. */
+    /** <p>Last strike time per peer, so strikes expire after DEMOTE_STRIKE_DECAY_MS. */
     private final ConcurrentHashMap<Hash, Long> _demoteStrikeTimes = new ConcurrentHashMap<>(64);
-    /** Unreachable first-hop failures needed inside the decay window before demoteIfUnreachable demotes. */
+    /** <p>Unreachable first-hop failures needed inside the decay window before demoteIfUnreachable demotes. */
     public static final int DEMOTE_STRIKE_THRESHOLD = 3;
-    /** A strike older than this no longer counts, so a peer that recovered is not demoted by one later failure. */
+    /** <p>A strike older than this no longer counts, so a peer that recovered is not demoted by one later failure. */
     public static final long DEMOTE_STRIKE_DECAY_MS = 10 * 60 * 1000L;
 
-    /** Hash of this router. */
+    /** <p>Hash of this router. */
     private Hash _us;
-    /** Saves and restores the peer profiles. */
+    /** <p>Saves and restores the peer profiles. */
     private final ProfilePersistenceHelper _persistenceHelper;
-    /** All profiles ordered by inverse capacity. */
+    /** <p>All profiles ordered by inverse capacity. */
     private Set<PeerProfile> _strictCapacityOrder;
-    /** Speed value a peer needs for the fast pool. */
+    /** <p>Speed value a peer needs for the fast pool. */
     private double _thresholdSpeedValue;
-    /** Capacity value a peer needs for the high-capacity pool. */
+    /** <p>Capacity value a peer needs for the high-capacity pool. */
     private double _thresholdCapacityValue;
-    /** Integration value a peer needs for the well-integrated pool. */
+    /** <p>Integration value a peer needs for the well-integrated pool. */
     private double _thresholdIntegrationValue;
-    /** Round trip time peers are held to, in ms. */
+    /** <p>Round trip time peers are held to, in ms. */
     private double _thresholdRTT;
     /**
-     * Fast-tier RTT boundary to floor the degraded-mode ceiling against, in ms.
+     * <p>Fast-tier RTT boundary to floor the degraded-mode ceiling against, in ms.
      * <p>Re-anchored every {@link #BASELINE_REANCHOR_MS} on the reorganize pass
      * that measures a boundary, not captured once at startup. A single early
      * capture made the network condition of the router's first minutes the
@@ -315,14 +316,14 @@ public class ProfileOrganizer {
      */
     private volatile double _baselineRTT;
     /**
-     * When {@link #_baselineRTT} was last anchored, in ms since the epoch.
+     * <p>When {@link #_baselineRTT} was last anchored, in ms since the epoch.
      *
      * @since 0.9.72+
      */
     private volatile long _baselineRTTTime;
 
     /**
-     * How often the RTT baseline is re-anchored, in ms.
+     * <p>How often the RTT baseline is re-anchored, in ms.
      * <p>A day. Long enough that the anti-amplification purpose survives — the
      * ceiling still must not chase a network that has become uniformly slow,
      * which is what the floor is for — and short enough that a condition
@@ -336,7 +337,7 @@ public class ProfileOrganizer {
     static final long BASELINE_REANCHOR_MS = 24 * 60 * 60 * 1000L;
 
     /**
-     * Whether the RTT baseline should be re-anchored now.
+     * <p>Whether the RTT baseline should be re-anchored now.
      * <p>Pure decision — no context access, safe for unit tests.
      *
      * @param baselineRTTTime when the baseline was last anchored, 0 if never
@@ -349,7 +350,7 @@ public class ProfileOrganizer {
         return baselineRTTTime <= 0 || now - baselineRTTTime > BASELINE_REANCHOR_MS;
     }
       /**
-       * Calibrated cohort latency floor across fast peers with data, computed
+       * <p>Calibrated cohort latency floor across fast peers with data, computed
        * during each reorganize by {@link #computeAverageLowLatencyRTT()} and
        * read through {@link #getAverageLowLatencyRTT}.
        * <p>Previously documented as tightening the low-latency threshold to 1.5x
@@ -361,11 +362,11 @@ public class ProfileOrganizer {
        * @since 0.9.71+
        */
     private volatile float _averageLowLatencyRTT;
-    /** Comparator ordering profiles by inverse capacity. */
+    /** <p>Comparator ordering profiles by inverse capacity. */
     private final InverseCapacityComparator _comp;
 
     /**
-     * Calibrated latency floor per transport style, in ms, published by
+     * <p>Calibrated latency floor per transport style, in ms, published by
      * {@link #sampleFirstHopRtts} once a style has enough samples. Absent
      * means that style has no calibrated opinion yet and the absolute rule
      * applies unchanged. Immutable after publication, so reads are lock-free.
@@ -373,19 +374,19 @@ public class ProfileOrganizer {
     private final Map<String, Long> _rttBaselines = new ConcurrentHashMap<>();
 
     /**
-     * How many times the calibrated floor a peer's latency may sit under and
+     * <p>How many times the calibrated floor a peer's latency may sit under and
      * still count as low latency. Three is deliberately permissive: roughly half
      * of all peers fall within two times a top-50 floor, so this admits the fast
      * end of each transport's population and rejects the tail.
      */
     private static final int LOW_LATENCY_BASELINE_MULTIPLE_DEFAULT = 3;
 
-    /** Property key for the calibrated low-latency multiple. @since 0.9.71+. */
+    /** <p>Property key for the calibrated low-latency multiple. @since 0.9.71+. */
     public static final String PROP_LOW_LATENCY_MULTIPLE =
         "i2p.router.profileOrganizer.lowLatencyBaselineMultiple";
 
     /**
-     * How many times the calibrated floor a peer's latency may sit under and
+     * <p>How many times the calibrated floor a peer's latency may sit under and
      * still count as low latency, read once from
      * {@link #PROP_LOW_LATENCY_MULTIPLE}. Three is deliberately permissive:
      * roughly half of all peers fall within two times a top-50 floor, so this
@@ -397,27 +398,27 @@ public class ProfileOrganizer {
     private final int _lowLatencyBaselineMultiple;
 
     /**
-     * Property key naming the fast tier's refill target.
+     * <p>Property key naming the fast tier's refill target.
      */
     public static final String PROP_MINIMUM_FAST_PEERS = "profileOrganizer.minFastPeers";
     /**
-     * Network size above which tier thresholds scale with the network instead of
+     * <p>Network size above which tier thresholds scale with the network instead of
      * staying at their configured default.
      */
     static final int SCALING_THRESHOLD = 3000;
     /**
-     * Fast tier refill target, in peers, as last configured or autotuned.
+     * <p>Fast tier refill target, in peers, as last configured or autotuned.
      */
     public static volatile int _defaultMinFastPeers = 1000;
     /**
-     * Fast tier size the router refills toward.
+     * <p>Fast tier size the router refills toward.
      *
      * @return the current minimum number of fast-tier peers
      * @since 0.9.70+
      */
     public static int getDefaultMinFastPeers() { return _defaultMinFastPeers; }
     /**
-     * Override the fast tier refill target, clamped to 50-2000 peers.
+     * <p>Override the fast tier refill target, clamped to 50-2000 peers.
      *
      * @param val requested minimum fast tier size, in peers
      * @since 0.9.70+
@@ -425,17 +426,17 @@ public class ProfileOrganizer {
     public static void setDefaultMinFastPeers(int val) { _defaultMinFastPeers = Math.max(50, Math.min(2000, val)); }
 
     /**
-     * Property key naming the RouterInfo age past which a RouterInfo is treated
+     * <p>Property key naming the RouterInfo age past which a RouterInfo is treated
      * as stale and must show proof of life to be selected, in hours.
      */
     public static final String PROP_MAX_ROUTERINFO_AGE_HOURS = "profileOrganizer.maxRouterInfoAgeHours";
     /**
-     * Default RouterInfo age past which a RouterInfo is treated as stale and
+     * <p>Default RouterInfo age past which a RouterInfo is treated as stale and
      * must show proof of life to be selected, in hours.
      */
     public static final int DEFAULT_MAX_ROUTERINFO_AGE_HOURS = 2;
     /**
-     * Property key naming the RouterInfo age past which a tier promotion is
+     * <p>Property key naming the RouterInfo age past which a tier promotion is
      * held back, in ms.
      * <p>Set to 0 or less to disable the deferral entirely, which restores plain
      * promotion on whatever the netdb holds.
@@ -444,12 +445,12 @@ public class ProfileOrganizer {
      */
     public static final String PROP_ROUTERINFO_REFRESH_AGE_MS = "profileOrganizer.routerInfoRefreshAgeMs";
     /**
-     * One hour, i.e. one republish interval.
+     * <p>One hour, i.e. one republish interval.
      * @since 0.9.72+
      */
     public static final long DEFAULT_ROUTERINFO_REFRESH_AGE_MS = 60 * 60 * 1000L;
     /**
-     * Property key naming how far ahead of the staleness bar a RouterInfo is
+     * <p>Property key naming how far ahead of the staleness bar a RouterInfo is
      * refreshed over the network, in ms.
      * <p>Set to 0 or less to disable the proactive refresh entirely. The deferral
      * it feeds is controlled separately, by
@@ -459,28 +460,28 @@ public class ProfileOrganizer {
      */
     public static final String PROP_ROUTERINFO_REFRESH_AHEAD_MS = "profileOrganizer.routerInfoRefreshAheadMs";
     /**
-     * Grace period after startup before peers are penalized.
+     * <p>Grace period after startup before peers are penalized.
      */
     private static final long STARTUP_GRACE_PERIOD_MS = 10 * 60 * 1000L;
-    /** Window for trusting a stale router info as proof of life. */
+    /** <p>Window for trusting a stale router info as proof of life. */
     private static final long PROOF_OF_LIFE_WINDOW_MS = 60 * 60 * 1000L;
     /**
-     * Property key naming the fast tier's ceiling.
+     * <p>Property key naming the fast tier's ceiling.
      */
     public static final String PROP_MAXIMUM_FAST_PEERS = "profileOrganizer.maxFastPeers";
     /**
-     * Fast tier ceiling, in peers.
+     * <p>Fast tier ceiling, in peers.
      */
     public static volatile int _defaultMaxFastPeers = 2000;
     /**
-     * Ceiling on the fast tier.
+     * <p>Ceiling on the fast tier.
      *
      * @return the current maximum number of fast-tier peers
      * @since 0.9.70+
      */
     public static int getDefaultMaxFastPeers() { return _defaultMaxFastPeers; }
     /**
-     * Override the fast tier ceiling, clamped to 200-3000 peers.
+     * <p>Override the fast tier ceiling, clamped to 200-3000 peers.
      *
      * @param val requested maximum fast tier size, in peers
      * @since 0.9.70+
@@ -488,58 +489,58 @@ public class ProfileOrganizer {
     public static void setDefaultMaxFastPeers(int val) { _defaultMaxFastPeers = Math.max(200, Math.min(3000, val)); }
 
     /**
-     * Property key naming the high-capacity tier's refill target.
+     * <p>Property key naming the high-capacity tier's refill target.
      */
     public static final String PROP_MINIMUM_HIGH_CAPACITY_PEERS = "profileOrganizer.minHighCapacityPeers";
     /**
-     * Default high-capacity tier refill target, in peers.
+     * <p>Default high-capacity tier refill target, in peers.
      */
     public static final int DEFAULT_MINIMUM_HIGH_CAPACITY_PEERS = 1000;
     /**
-     * High-capacity tier refill target, in peers, as last configured or autotuned.
+     * <p>High-capacity tier refill target, in peers, as last configured or autotuned.
      */
     public static volatile int _defaultMinHighCapPeers = DEFAULT_MINIMUM_HIGH_CAPACITY_PEERS;
     /**
-     * High-capacity tier size the router refills toward.
+     * <p>High-capacity tier size the router refills toward.
      *
      * @return the current minimum number of high-capacity-tier peers
      * @since 0.9.70+
      */
     public static int getMinHighCapacityPeers() { return _defaultMinHighCapPeers; }
     /**
-     * Override the high-capacity tier refill target, clamped to 50-3000 peers.
+     * <p>Override the high-capacity tier refill target, clamped to 50-3000 peers.
      *
      * @param val requested minimum high-capacity tier size, in peers
      * @since 0.9.70+
      */
     public static void setMinHighCapacityPeers(int val) { _defaultMinHighCapPeers = Math.max(50, Math.min(3000, val)); }
     /**
-     * Property key naming the high-capacity tier's ceiling.
+     * <p>Property key naming the high-capacity tier's ceiling.
      */
     public static final String PROP_MAXIMUM_HIGH_CAPACITY_PEERS = "profileOrganizer.maxHighCapacityPeers";
     /**
-     * High-capacity tier ceiling, in peers.
+     * <p>High-capacity tier ceiling, in peers.
      */
     public static volatile int _defaultMaxHighCapPeers = 3000;
     /**
-     * Ceiling on the high-capacity tier.
+     * <p>Ceiling on the high-capacity tier.
      *
      * @return the current maximum number of high-capacity-tier peers
      * @since 0.9.70+
      */
     public static int getDefaultMaxHighCapPeers() { return _defaultMaxHighCapPeers; }
     /**
-     * Override the high-capacity tier ceiling, clamped to 200-6000 peers.
+     * <p>Override the high-capacity tier ceiling, clamped to 200-6000 peers.
      *
      * @param val requested maximum high-capacity tier size, in peers
      * @since 0.9.70+
      */
     public static void setDefaultMaxHighCapPeers(int val) { _defaultMaxHighCapPeers = Math.max(200, Math.min(6000, val)); }
 
-    /** Minimum tunnel acceptance ratio (40%) to remain in high-capacity/fast tiers. */
+    /** <p>Minimum tunnel acceptance ratio (40%) to remain in high-capacity/fast tiers. */
     private static final double MIN_TUNNEL_ACCEPTANCE_RATIO = 0.4;
     /**
-     * Lifetime requests a peer needs before its acceptance ratio may exclude it.
+     * <p>Lifetime requests a peer needs before its acceptance ratio may exclude it.
      * <p>Package-visible because the tiers apply different floors to it and the
      * boundary between "judged" and "not judged" is exactly the difference. The
      * high-capacity tier passes this value and the fast tier passes one, so the
@@ -551,7 +552,7 @@ public class ProfileOrganizer {
     static final int MIN_TUNNEL_REQUESTS = 50;
 
     /**
-     * Lifetime requests a peer needs before its acceptance ratio may exclude it
+     * <p>Lifetime requests a peer needs before its acceptance ratio may exclude it
      * from the <em>fast</em> tier, in admission, eviction and restoration alike.
      * <p>Five, not one. The fast tier used to pass one on all three paths, which
      * made eviction judge on a single sample while high-capacity admission
@@ -569,7 +570,7 @@ public class ProfileOrganizer {
     static final int FAST_ACCEPTANCE_SAMPLES = 5;
 
     /**
-     * How long a peer's accept/reject record stays evidence about the peer.
+     * <p>How long a peer's accept/reject record stays evidence about the peer.
      * <p>The lifetime counts are decayed by a fixed fraction every 8 hours
      * ({@link TunnelHistory#decayLifetimeCounters(long)}), which scales the
      * numerator and the denominator of the acceptance ratio by the same factor:
@@ -592,7 +593,7 @@ public class ProfileOrganizer {
     static final long ACCEPTANCE_EVIDENCE_TTL_MS = 7 * 24 * 60 * 60 * 1000L;
 
     /**
-     * Whether a peer's accept/reject record is too old to be evidence about the
+     * <p>Whether a peer's accept/reject record is too old to be evidence about the
      * peer, judged from the last time it took part in a build decision.
      * <p>A peer that has never been asked ({@code lastBuildActivity == 0}) is not
      * expired: it has no record to be stale, and the zero-history path in
@@ -610,10 +611,10 @@ public class ProfileOrganizer {
     static boolean acceptanceEvidenceExpired(long lastBuildActivity, long now) {
         return lastBuildActivity > 0 && now - lastBuildActivity > ACCEPTANCE_EVIDENCE_TTL_MS;
     }
-    /** Cooldown period (ms) after demotion before peer can be re-promoted. */
+    /** <p>Cooldown period (ms) after demotion before peer can be re-promoted. */
     private static final long TUNNEL_DEMOTION_COOLDOWN_MS = 10 * 60 * 1000L; // 10 minutes
     /**
-     * Exclude peers from tunnel selection after this many cumulative failures
+     * <p>Exclude peers from tunnel selection after this many cumulative failures
      * OR when the lifetime failure ratio exceeds {@link #MAX_LIFETIME_FAILURE_RATIO},
      * whichever is stricter.  The hard cap is high (50) to avoid permanently
      * excluding long-lived peers that accumulated failures over days but are
@@ -625,14 +626,14 @@ public class ProfileOrganizer {
      */
     private static final long MAX_LIFETIME_TUNNEL_FAILURES = 50;
     /**
-     * Failure count above which peers receive a selection priority penalty
+     * <p>Failure count above which peers receive a selection priority penalty
      * but are not excluded.  Between this and {@link #MAX_LIFETIME_TUNNEL_FAILURES},
      * peers are deprioritized rather than banned.
      * @since 0.9.71+
      */
     private static final long SOFT_FAILURE_PENALTY_THRESHOLD = 20;
     /**
-     * Maximum lifetime failure ratio (failed / (agreed + failed)) before a peer
+     * <p>Maximum lifetime failure ratio (failed / (agreed + failed)) before a peer
      * is excluded.  A peer with 50%+ failure rate is unreliable regardless of
      * absolute count.  Combined with {@link #MAX_LIFETIME_TUNNEL_FAILURES},
      * this prevents long-lived peers with terrible records from staying selectable.
@@ -641,7 +642,7 @@ public class ProfileOrganizer {
     private static final double MAX_LIFETIME_FAILURE_RATIO = 0.50;
 
     /**
-     * The population's own build-failure rate, used as the prior when shrinking a
+     * <p>The population's own build-failure rate, used as the prior when shrinking a
      * peer's lifetime failure ratio toward the network's behaviour.
      * <p>0.45, from the same observation that set {@link #ATTACK_THRESHOLD} at
      * 0.40 build success: a healthy router sees roughly half of its build requests
@@ -655,7 +656,7 @@ public class ProfileOrganizer {
     private static final double POPULATION_FAILURE_RATIO = 0.45;
 
     /**
-     * Weight of the population prior above, in pseudo-counts, when shrinking a
+     * <p>Weight of the population prior above, in pseudo-counts, when shrinking a
      * peer's failure ratio.
      * <p>40 requests: a peer with 40 or more of its own samples is judged by its
      * own record, a peer with 3 is judged almost entirely by the population. High
@@ -669,13 +670,13 @@ public class ProfileOrganizer {
     private static final double FAILURE_PRIOR_STRENGTH = 40.0;
 
     /**
-     * When high-cap tier has at least this many peers, require actual capacity
+     * <p>When high-cap tier has at least this many peers, require actual capacity
      * threshold — stop bucket-filling with marginal peers.
      * @since 0.9.70+
      */
     private static final int MIN_HC_TIGHT_COUNT = 1000;
     /**
-     * When fast tier has at least this many peers, require all tests
+     * <p>When fast tier has at least this many peers, require all tests
      * passing — peer test (low latency), active, no recent failures,
      * AND proven tunnel throughput.  Peers that are low-latency but
      * have never participated in a real tunnel are excluded.
@@ -684,7 +685,7 @@ public class ProfileOrganizer {
     private static final int MIN_FAST_QUALITY_COUNT = 500;
 
     /**
-     * Whether high-capacity <em>admission</em> requires acceptable tunnel
+     * <p>Whether high-capacity <em>admission</em> requires acceptable tunnel
      * acceptance. False: high capacity is the reservoir the fast tier is seeded
      * from, so requiring acceptance here would filter it by the same criterion
      * that empties the fast tier, leaving nothing to seed from.
@@ -694,7 +695,7 @@ public class ProfileOrganizer {
     static final boolean HIGH_CAP_ADMISSION_REQUIRES_ACCEPTANCE = false;
 
     /**
-     * Whether fast-tier admission requires acceptable tunnel acceptance. True:
+     * <p>Whether fast-tier admission requires acceptable tunnel acceptance. True:
      * the fast tier is the selective tier, and a peer that declines most of our
      * build requests is wasted work wherever it is listed.
      *
@@ -703,7 +704,7 @@ public class ProfileOrganizer {
     static final boolean FAST_ADMISSION_REQUIRES_ACCEPTANCE = true;
 
     /**
-     * Whether acceptance-based eviction applies to both tiers. True: admission
+     * <p>Whether acceptance-based eviction applies to both tiers. True: admission
      * is permissive and eviction is what keeps poor accepters from
      * accumulating, so the two must disagree on admission and agree on eviction.
      *
@@ -711,27 +712,27 @@ public class ProfileOrganizer {
      */
     static final boolean EVICTION_REQUIRES_ACCEPTANCE_BOTH_TIERS = true;
 
-    /** Config property for the loss ratio above which a peer is demoted from fast/high-cap tiers. */
+    /** <p>Config property for the loss ratio above which a peer is demoted from fast/high-cap tiers. */
     public static final String PROP_LOSSY_THRESHOLD = "profileOrganizer.lossyThreshold";
-    /** Default loss ratio threshold (20% of packets retransmitted). */
+    /** <p>Default loss ratio threshold (20% of packets retransmitted). */
     private static final float DEFAULT_LOSSY_THRESHOLD = 0.20f;
 
     /**
-     * Tuned lossy threshold, -1.0 = use router config.
+     * <p>Tuned lossy threshold, -1.0 = use router config.
      * Set by the Tuner when autotuning profileOrganizer.lossyThreshold.
      * @since 0.9.71+
      */
     private static volatile float _tunedLossyThreshold = -1.0f;
 
     /**
-     * Set the lossy demotion threshold (called by Tuner).
+     * <p>Set the lossy demotion threshold (called by Tuner).
      * @param ratio the loss ratio threshold
      * @since 0.9.71+
      */
     public static void setLossyThreshold(float ratio) { _tunedLossyThreshold = ratio; }
 
     /**
-     * The lossy demotion threshold in effect, tuned value if set else config.
+     * <p>The lossy demotion threshold in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the loss ratio threshold
      * @since 0.9.71+
@@ -747,7 +748,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Tier size at or below which the tolerated loss ratio sits at its loosest.
+     * <p>Tier size at or below which the tolerated loss ratio sits at its loosest.
      * Below this the tiers are short, and a short tier that expels its lossy
      * members has nothing to replace them with, so it holds peers it would
      * otherwise reject.
@@ -756,7 +757,7 @@ public class ProfileOrganizer {
     static final int LOSS_RAMP_LOOSE_PEERS = 300;
 
     /**
-     * Tier size at or above which the configured threshold applies unchanged and
+     * <p>Tier size at or above which the configured threshold applies unchanged and
      * holds for any deeper tier. Past this many members there is always somebody
      * to promote in their place, so the bar stops loosening.
      * @since 0.9.72+
@@ -764,7 +765,7 @@ public class ProfileOrganizer {
     static final int LOSS_RAMP_TIGHT_PEERS = 600;
 
     /**
-     * How far above the configured threshold the tolerated ratio goes while the
+     * <p>How far above the configured threshold the tolerated ratio goes while the
      * tier is at or below {@link #LOSS_RAMP_LOOSE_PEERS}, and the value it ramps
      * linearly down from across {@link #LOSS_RAMP_LOOSE_PEERS} to
      * {@link #LOSS_RAMP_TIGHT_PEERS}. With the 0.20 default this is 0.40 at 300
@@ -774,7 +775,7 @@ public class ProfileOrganizer {
     private static final float LOSS_RAMP_LOOSE_MULTIPLIER = 2.0f;
 
     /**
-     * The loss ratio a tier of the given size tolerates: the configured threshold
+     * <p>The loss ratio a tier of the given size tolerates: the configured threshold
      * once the tier is deep enough to replace what it expels, ramping up to
      * {@link #LOSS_RAMP_LOOSE_MULTIPLIER} times it as the tier thins out.
      * <p>
@@ -800,16 +801,16 @@ public class ProfileOrganizer {
                                       (LOSS_RAMP_LOOSE_MULTIPLIER - 1.0d) * across));
     }
 
-    /** Config property for how long a reported loss ratio stays fresh. */
+    /** <p>Config property for how long a reported loss ratio stays fresh. */
     public static final String PROP_LOSSY_WINDOW = "profileOrganizer.lossyWindow";
-    /** Default freshness window in ms (10 minutes). */
+    /** <p>Default freshness window in ms (10 minutes). */
     private static final long DEFAULT_LOSSY_WINDOW = 10 * 60 * 1000L;
-    /** Config property for the minimum number of transmitted packets before a loss ratio is reported. */
+    /** <p>Config property for the minimum number of transmitted packets before a loss ratio is reported. */
     public static final String PROP_LOSSY_MIN_PACKETS = "profileOrganizer.lossyMinPackets";
-    /** Default minimum packet sample size (20 = full 5% bucket resolution). */
+    /** <p>Default minimum packet sample size (20 = full 5% bucket resolution). */
     public static final int DEFAULT_LOSSY_MIN_PACKETS = 20;
     /**
-     * Config property for the decayed loss score above which a peer is
+     * <p>Config property for the decayed loss score above which a peer is
      * de-prioritized in tier selection (soft signal, below the demotion
      * threshold). Default 10%: a peer can be consistently lossy without ever
      * crossing the hard demotion bar, and this keeps such peers out of the
@@ -817,10 +818,10 @@ public class ProfileOrganizer {
      * @since 0.9.71+
      */
     public static final String PROP_LOSSY_MODERATE_THRESHOLD = "profileOrganizer.lossyModerateThreshold";
-    /** Default packet loss marking a peer moderately lossy. */
+    /** <p>Default packet loss marking a peer moderately lossy. */
     private static final float DEFAULT_LOSSY_MODERATE_THRESHOLD = 0.10f;
     /**
-     * Minimum time after a loss demotion before a peer may be re-admitted,
+     * <p>Minimum time after a loss demotion before a peer may be re-admitted,
      * even with fresh clean evidence. Reduced from 30 min to 10 min to
      * accelerate tier recovery after congestion clears. Asymmetric
      * hysteresis: demotion is instant on weak evidence, re-admission
@@ -831,7 +832,7 @@ public class ProfileOrganizer {
     private static final long LOSS_READMIT_MIN_AGE = 10 * 60 * 1000L;
 
     /**
-     * Longest a peer stays in loss probation when the transport has said nothing
+     * <p>Longest a peer stays in loss probation when the transport has said nothing
      * about it in the meantime.
      * <p>Probation is cleared by a fresh transport report below the demotion
      * threshold, and a peer outside the tiers is offered no traffic, so it
@@ -851,7 +852,7 @@ public class ProfileOrganizer {
     private static final long LOSS_PROBATION_MAX_MS = 60 * 60 * 1000L;
 
     /**
-     * Whether a loss probation has run past {@link #LOSS_PROBATION_MAX_MS} with
+     * <p>Whether a loss probation has run past {@link #LOSS_PROBATION_MAX_MS} with
      * the transport reporting nothing.
      * <p>Pure decision - no context access, safe for unit tests.
      *
@@ -865,7 +866,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fast-track readmission: a fresh loss report below this ratio clears the
+     * <p>Fast-track readmission: a fresh loss report below this ratio clears the
      * minimum age even when the tiers are full. Near-spotless evidence is
      * proof enough of recovery. When either tier is under target the
      * fast-track widens to any fresh below-threshold report (see
@@ -875,7 +876,7 @@ public class ProfileOrganizer {
      */
     private static final float LOSS_FAST_TRACK_RATIO = 0.05f;
     /**
-     * Selection penalty for moderately-lossy peers: their random priority
+     * <p>Selection penalty for moderately-lossy peers: their random priority
      * range is multiplied by this factor, so they are this many times less
      * likely to be picked than an equal-latency clean peer. Lossiness becomes
      * one of several selection signals instead of a hard gate.
@@ -883,7 +884,7 @@ public class ProfileOrganizer {
     private static final float LOSSY_SELECTION_PENALTY = 4.0f;
 
     /**
-     * Latency used as a peer's selection weight when it has no measured
+     * <p>Latency used as a peer's selection weight when it has no measured
      * peer-test average. The widest weight means the widest priority range,
      * so an unmeasured peer is drawn last.
      * @since 0.9.71+
@@ -891,7 +892,7 @@ public class ProfileOrganizer {
     private static final float DEFAULT_PRIORITY_LATENCY_MS = 5000f;
 
     /**
-     * Adaptive RTT ceiling, applied in two places: as the gate on fast-tier
+     * <p>Adaptive RTT ceiling, applied in two places: as the gate on fast-tier
      * selection, and as the bar a peer must stay under to remain in the fast or
      * high-capacity tiers at all. The fast tier is a relative ranking (top N% by
      * speed), so on a degraded network its members can still sit at high absolute
@@ -910,19 +911,19 @@ public class ProfileOrganizer {
      * @since 0.9.72+ (also the tier-membership bar)
      */
     private static final double AUTO_RTT_MULTIPLIER = 3.0d;
-    /** Floor: never exclude peers below this RTT, matching the demoteIfHighRTT bar. */
+    /** <p>Floor: never exclude peers below this RTT, matching the demoteIfHighRTT bar. */
     private static final long AUTO_RTT_FLOOR_MS = 1500L;
-    /** Absolute cap: the ceiling never rises above this even on a fully slow pool. */
+    /** <p>Absolute cap: the ceiling never rises above this even on a fully slow pool. */
     private static final long AUTO_RTT_CAP_MS = 3000L;
 
 
 
 
-    /** Config property for the maximum number of peer profiles. */
+    /** <p>Config property for the maximum number of peer profiles. */
     public static final String PROP_MAX_PROFILES = "profileOrganizer.maxProfiles";
 
     /**
-     * Config property: hours a profile whose peer has never accepted or rejected
+     * <p>Config property: hours a profile whose peer has never accepted or rejected
      * a build for us is retained. Zero or unset selects the store-size ladder in
      * {@link #untrackedExpiryMs(int, long)}.
      *
@@ -930,43 +931,43 @@ public class ProfileOrganizer {
      */
     public static final String PROP_EXPIRE_UNTRACKED_HOURS = "profileOrganizer.expireUntrackedHours";
     /**
-     * Config property: hours a profile with no send and no contact is retained.
+     * <p>Config property: hours a profile with no send and no contact is retained.
      *
      * @since 0.9.72+
      */
     public static final String PROP_EXPIRE_GOSSIP_HOURS = "profileOrganizer.expireGossipHours";
     /**
-     * Config property: hours a profile we have heard from, or heard about, is
+     * <p>Config property: hours a profile we have heard from, or heard about, is
      * retained.
      *
      * @since 0.9.72+
      */
     public static final String PROP_EXPIRE_PASSIVE_HOURS = "profileOrganizer.expirePassiveHours";
     /**
-     * Config property: hours a profile we have successfully sent to is retained.
+     * <p>Config property: hours a profile we have successfully sent to is retained.
      *
      * @since 0.9.72+
      */
     public static final String PROP_EXPIRE_ACTIVE_HOURS = "profileOrganizer.expireActiveHours";
 
-    /** Default retention for a peer we have sent to, in hours. */
+    /** <p>Default retention for a peer we have sent to, in hours. */
     static final long DEFAULT_EXPIRE_ACTIVE_HOURS = 14;
-    /** Default retention for a peer we have heard from or heard about, in hours. */
+    /** <p>Default retention for a peer we have heard from or heard about, in hours. */
     static final long DEFAULT_EXPIRE_PASSIVE_HOURS = 7 * 24;
-    /** Default retention for a peer we have only ever heard about nothing of, in hours. */
+    /** <p>Default retention for a peer we have only ever heard about nothing of, in hours. */
     static final long DEFAULT_EXPIRE_GOSSIP_HOURS = 72;
     /**
-     * Default for the untracked window: unset, so the store-size ladder governs.
+     * <p>Default for the untracked window: unset, so the store-size ladder governs.
      *
      * @see #untrackedExpiryMs(int, long)
      */
     static final long DEFAULT_EXPIRE_UNTRACKED_HOURS = 0;
 
-    /** One hour, in milliseconds. */
+    /** <p>One hour, in milliseconds. */
     private static final long ONE_HOUR_MS = 60 * 60 * 1000L;
 
     /**
-     * Hours to milliseconds, saturating rather than overflowing.
+     * <p>Hours to milliseconds, saturating rather than overflowing.
      * <p>An operator can write any long into a config property, and
      * {@code hours * 3600000} overflows past 7.3e11 hours into negative
      * territory, which would expire every profile on every pass.
@@ -983,7 +984,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How long a profile with no tunnel history is kept in memory.
+     * <p>How long a profile with no tunnel history is kept in memory.
      * <p>A peer with no tunnel history is the <em>normal</em> state of every
      * candidate the tier fill passes want to use, so this window sets how deep the
      * reservoir of unjudged peers is. It used to shrink as the store grew - one
@@ -1013,17 +1014,17 @@ public class ProfileOrganizer {
         return (storedProfiles >= 4000 ? 24 : 12) * ONE_HOUR_MS;
     }
 
-    /** Runtime-adjustable default max profile count. */
+    /** <p>Runtime-adjustable default max profile count. */
     public static volatile int _defaultMaxProfiles = getDefaultMaxProfiles();
     /**
-     * Profile count the reorganizer targets by default.
+     * <p>Profile count the reorganizer targets by default.
      *
      * @return the current default maximum number of stored profiles
      * @since 0.9.70+
      */
     public static int getDefaultMaxProfilesValue() { return _defaultMaxProfiles; }
     /**
-     * Override the default profile count, clamped to
+     * <p>Override the default profile count, clamped to
      * {@link #MIN_MAX_PROFILES}-{@link #ABSOLUTE_MAX_PROFILES}.
      *
      * @param val requested maximum profile count
@@ -1031,7 +1032,7 @@ public class ProfileOrganizer {
      */
     public static void setDefaultMaxProfiles(int val) { _defaultMaxProfiles = Math.max(MIN_MAX_PROFILES, Math.min(ABSOLUTE_MAX_PROFILES, val)); }
     /**
-     * Ceiling on profiles held in memory, in profiles.
+     * <p>Ceiling on profiles held in memory, in profiles.
      * <p>Bounds the RAM store only. What is kept <em>on disk</em> is governed
      * separately by {@link #MAX_STORED_PROFILE_FILES}, so raising this to let the
      * router use more of its persisted knowledge does not shorten the retention of
@@ -1044,7 +1045,7 @@ public class ProfileOrganizer {
      */
     public static final int ABSOLUTE_MAX_PROFILES = 16000;
     /**
-     * Profile files retained on disk before surplus ones are trimmed.
+     * <p>Profile files retained on disk before surplus ones are trimmed.
      * <p>Deliberately a different number, and a different concern, from
      * {@link #ABSOLUTE_MAX_PROFILES}: that one bounds profiles held in memory,
      * this one bounds what is kept on disk so it survives a restart. Using one
@@ -1062,14 +1063,14 @@ public class ProfileOrganizer {
      */
     public static final int MAX_STORED_PROFILE_FILES = 20000;
     /**
-     * Floor for the in-memory profile cap, in profiles.
+     * <p>Floor for the in-memory profile cap, in profiles.
      * <p>Low enough that a small-heap router still runs; {@link #getDefaultMaxProfiles}
      * returns this instead of {@link #ABSOLUTE_MAX_PROFILES} on a slow system.
      */
     public static final int MIN_MAX_PROFILES = 800;
 
     /**
-     * Approximate heap cost of one stored profile, in bytes.
+     * <p>Approximate heap cost of one stored profile, in bytes.
      * <p>A profile is a few hundred bytes of fields, but the tunnel history it
      * carries is ten-odd {@link net.i2p.stat.RateStat}s, each with a
      * {@link net.i2p.stat.Rate} per period, and those dominate. Ten kilobytes is
@@ -1082,7 +1083,7 @@ public class ProfileOrganizer {
     static final int PROFILE_HEAP_BYTES = 10 * 1024;
 
     /**
-     * Share of the maximum heap the profile store may occupy, in percent.
+     * <p>Share of the maximum heap the profile store may occupy, in percent.
      * <p>Small, because the profile store competes with the lease sets, the
      * netdb, the tunnel pools and the streaming buffers, and it is the least
      * latency-sensitive of them.
@@ -1093,7 +1094,7 @@ public class ProfileOrganizer {
     static final int PROFILE_HEAP_PERCENT = 6;
 
     /**
-     * Sizes the in-memory profile cap from the heap rather than from a peer
+     * <p>Sizes the in-memory profile cap from the heap rather than from a peer
      * count.
      * <p>A count-derived cap is a guess about memory: it is set for the router
      * that was tested, and every other router pays — too low on a big heap, so
@@ -1123,7 +1124,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Returns the default profile count from the config.
+     * <p>Returns the default profile count from the config.
      *
      * @return the maximum number of profiles
      */
@@ -1132,7 +1133,7 @@ public class ProfileOrganizer {
         return maxProfilesForHeap(SystemVersion.getMaxMemory());
     }
 
-    /** Rate stat periods for the profile statistics. */
+    /** <p>Rate stat periods for the profile statistics. */
     private static final long[] RATES = {
         RateConstants.ONE_MINUTE,
         RateConstants.FIVE_MINUTES,
@@ -1140,11 +1141,11 @@ public class ProfileOrganizer {
         RateConstants.ONE_HOUR
     };
 
-    /** Lock guarding the profile maps during reorganization. */
+    /** <p>Lock guarding the profile maps during reorganization. */
     private final ReentrantReadWriteLock _reorganizeLock = new ReentrantReadWriteLock(false);
 
     /**
-     * Timestamp of the last starved-tier warning; selections hold only the read
+     * <p>Timestamp of the last starved-tier warning; selections hold only the read
      * lock, so this is read and written concurrently.
      *
      * @since 0.9.71+
@@ -1152,7 +1153,7 @@ public class ProfileOrganizer {
     private volatile long _lastStarveWarn;
 
     /**
-     * Creates a profile organizer with empty tier maps and registers
+     * <p>Creates a profile organizer with empty tier maps and registers
      * performance tracking statistics for peer classification.
      *
      * @param context the router context providing config, stats, and log access
@@ -1236,7 +1237,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check if current router is firewalled to adjust peer selection thresholds.
+     * <p>Check if current router is firewalled to adjust peer selection thresholds.
      * @return true if the comm system reports FIREWALLED or REJECT_UNSOLICITED
      */
     private boolean isFirewalled() {
@@ -1245,24 +1246,24 @@ public class ProfileOrganizer {
                                     status.toString().contains("REJECT_UNSOLICITED"));
         }
 
-      /** Takes the reorganization read lock. */
+      /** <p>Takes the reorganization read lock. */
       private void getReadLock() {_reorganizeLock.readLock().lock();}
     /**
-     * Takes the read lock if it is free.
+     * <p>Takes the read lock if it is free.
      *
      * @return true if the lock was taken
      */
     private boolean tryReadLock() {return _reorganizeLock.readLock().tryLock();}
-    /** Releases the reorganization read lock. */
+    /** <p>Releases the reorganization read lock. */
     private void releaseReadLock() {_reorganizeLock.readLock().unlock();}
     /**
-     * Takes the write lock if it is free.
+     * <p>Takes the write lock if it is free.
      *
      * @return true if the lock was taken
      */
     private boolean tryWriteLock() {return _reorganizeLock.writeLock().tryLock();}
     /**
-     * Takes the reorganization write lock, waiting if needed.
+     * <p>Takes the reorganization write lock, waiting if needed.
      *
      * @return true if the lock was taken
      */
@@ -1278,32 +1279,32 @@ public class ProfileOrganizer {
             return false;
         }
     }
-    /** Releases the reorganization write lock. */
+    /** <p>Releases the reorganization write lock. */
     private void releaseWriteLock() {_reorganizeLock.writeLock().unlock();}
 
     /**
-     * Store the local router hash for self-exclusion from peer selection.
+     * <p>Store the local router hash for self-exclusion from peer selection.
      *
      * @param us our own router hash
      */
     public void setUs(Hash us) {_us = us;}
 
     /**
-     * Self-exclusion hash for this router instance.
+     * <p>Self-exclusion hash for this router instance.
      *
      * @return the local router hash, or null if not set
      */
     public Hash getUs() {return _us;}
 
     /**
-     * Current minimum speed value for the fast peer tier.
+     * <p>Current minimum speed value for the fast peer tier.
      *
      * @return the speed threshold computed during the last reorganize
      */
     public double getSpeedThreshold() {return _thresholdSpeedValue;}
 
     /**
-     * Average tunnel test time (RTT in ms) of the peer at the fast-tier speed
+     * <p>Average tunnel test time (RTT in ms) of the peer at the fast-tier speed
      * boundary from the last reorganize, or 0.0 if never reorganized.
      *
      * @return the boundary RTT in ms
@@ -1312,7 +1313,7 @@ public class ProfileOrganizer {
     public double getFastRTTThreshold() {return _thresholdRTT;}
 
     /**
-     * The RTT ceiling in force: the number fast-tier selection gates its picks
+     * <p>The RTT ceiling in force: the number fast-tier selection gates its picks
      * with, and the number at or above which a tier member is expelled and another
      * promoted. Unlike {@link #getFastRTTThreshold()} this is the bar actually
      * enforced, not the speed-ranking boundary of whoever is currently listed.
@@ -1323,21 +1324,21 @@ public class ProfileOrganizer {
     public long getRttCeilingMs() {return computeFastRttCeiling(_thresholdRTT);}
 
     /**
-     * Current minimum capacity value for the high-capacity peer tier.
+     * <p>Current minimum capacity value for the high-capacity peer tier.
      *
      * @return the capacity threshold computed during the last reorganize
      */
     public double getCapacityThreshold() {return _thresholdCapacityValue;}
 
     /**
-     * Current minimum integration value for the well-integrated peer tier.
+     * <p>Current minimum integration value for the well-integrated peer tier.
      *
      * @return the integration threshold computed during the last reorganize
      */
     public double getIntegrationThreshold() {return _thresholdIntegrationValue;}
 
     /**
-     * Retrieve the profile for a peer, or null if unknown.
+     * <p>Retrieve the profile for a peer, or null if unknown.
      * Blocks on the reorganize read lock.
      *
      * @param peer the router hash to look up
@@ -1351,7 +1352,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Retrieve the profile for a peer without blocking.
+     * <p>Retrieve the profile for a peer without blocking.
      * Returns null immediately if the lock is contended.
      *
      * @param peer the router hash to look up
@@ -1367,7 +1368,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Retrieve an existing profile or create a new one, without blocking on contention.
+     * <p>Retrieve an existing profile or create a new one, without blocking on contention.
      * Uses try-lock escalation to avoid blocking the caller.
      *
      * @param peer the router hash to look up or create a profile for
@@ -1403,7 +1404,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Insert a fully-constructed profile into the organizer.
+     * <p>Insert a fully-constructed profile into the organizer.
      * The profile is added to the not-failing set and high-capacity
      * tier if it meets the current capacity threshold.
      *
@@ -1458,7 +1459,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Counts the profiles in one pool map.
+     * <p>Counts the profiles in one pool map.
      *
      * @param m the pool map
      * @return the number of profiles
@@ -1470,28 +1471,28 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Number of peers classified as fast tier.
+     * <p>Number of peers classified as fast tier.
      *
      * @return fast peer count (read-lock protected)
      */
     public int countFastPeers() {return count(_fastPeers);}
 
     /**
-     * Number of peers classified as high-capacity tier.
+     * <p>Number of peers classified as high-capacity tier.
      *
      * @return high-capacity peer count (read-lock protected)
      */
     public int countHighCapacityPeers() {return count(_highCapacityPeers);}
 
     /**
-     * Total number of peer profiles in memory (all tiers).
+     * <p>Total number of peer profiles in memory (all tiers).
      *
      * @return profile count (read-lock protected)
      */
     public int countNotFailingPeers() {return count(_notFailingPeers);}
 
     /**
-     * Count peers with any send or hear activity in the last 4 hours.
+     * <p>Count peers with any send or hear activity in the last 4 hours.
      *
      * @return active peer count (read-lock protected)
      */
@@ -1511,7 +1512,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Count peers with activity (send, receive, or failure) within the last hour.
+     * <p>Count peers with activity (send, receive, or failure) within the last hour.
      *
      * @return recently active peer count (read-lock protected)
      */
@@ -1534,7 +1535,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Checks whether a peer is in one pool map.
+     * <p>Checks whether a peer is in one pool map.
      *
      * @param m the pool map
      * @param peer the peer hash
@@ -1547,7 +1548,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check whether a peer is classified in the fast tier.
+     * <p>Check whether a peer is classified in the fast tier.
      *
      * @param peer the router hash to check
      * @return true if the peer is in the fast tier set
@@ -1555,7 +1556,7 @@ public class ProfileOrganizer {
     public boolean isFast(Hash peer) {return isX(_fastPeers, peer);}
 
     /**
-     * The number of quality peers currently in the fast tier.
+     * <p>The number of quality peers currently in the fast tier.
      * A quality peer is fast and either high-capacity or has proven throughput.
      * The count gates fast-tier promotion internally: at or above
      * MIN_FAST_QUALITY_COUNT (500) the tier is treated as healthy.
@@ -1566,7 +1567,7 @@ public class ProfileOrganizer {
     public int getFastQualityCount() {return _fastQualityCount;}
 
     /**
-     * Check whether a peer is classified in the high-capacity tier.
+     * <p>Check whether a peer is classified in the high-capacity tier.
      *
      * @param peer the router hash to check
      * @return true if the peer is in the high-capacity tier set
@@ -1574,7 +1575,7 @@ public class ProfileOrganizer {
     public boolean isHighCapacity(Hash peer) {return isX(_highCapacityPeers, peer);}
 
     /**
-     * Check whether a peer is classified in the well-integrated tier.
+     * <p>Check whether a peer is classified in the well-integrated tier.
      *
      * @param peer the router hash to check
      * @return true if the peer is in the well-integrated tier set
@@ -1582,7 +1583,7 @@ public class ProfileOrganizer {
     public boolean isWellIntegrated(Hash peer) {return isX(_wellIntegratedPeers, peer);}
 
     /**
-     * Remove all profiles and clear all tier maps.
+     * <p>Remove all profiles and clear all tier maps.
      * Package-private: only called from tests and router shutdown paths.
      */
     void clearProfiles() {
@@ -1598,11 +1599,11 @@ public class ProfileOrganizer {
         } finally {releaseWriteLock();}
     }
 
-    /** Bad netdb replies per hour before a peer is penalized. */
+    /** <p>Bad netdb replies per hour before a peer is penalized. */
     private static final int MAX_BAD_REPLIES_PER_HOUR = 40;
 
     /**
-     * Check whether a peer sends an excessive rate of invalid or failed
+     * <p>Check whether a peer sends an excessive rate of invalid or failed
      * netDb lookup replies (potential misbehavior indicator).
      *
      * @param peer the router hash to check
@@ -1624,7 +1625,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Write a peer profile to the given output stream for persistence.
+     * <p>Write a peer profile to the given output stream for persistence.
      *
      * @param profile the router hash identifying the profile to export
      * @param out the destination stream for the serialized profile
@@ -1639,7 +1640,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How many slots are still free in a cascade's destination set.
+     * <p>How many slots are still free in a cascade's destination set.
      * <p>Every tier selector takes {@code howMany} as the <em>total</em> the caller wants
      * held in {@code matches} when the cascade returns, and every tier — the first one
      * included — asks for only the shortfall this reports. That single convention is what
@@ -1663,7 +1664,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a cascade still has slots left to fill.
+     * <p>Whether a cascade still has slots left to fill.
      * <p>A guard, not a computation the callers should repeat: every tier-selector
      * shortfall branch needs the same {@code remaining > 0} question, and writing it as
      * {@code matches.size() < howMany} in ten places is what let one site drift.
@@ -1678,7 +1679,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select up to howMany fast-tier peers, filling shortfalls from high-capacity.
+     * <p>Select up to howMany fast-tier peers, filling shortfalls from high-capacity.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1689,7 +1690,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select fast-tier peers with IP-subnet diversity constraints.
+     * <p>Select fast-tier peers with IP-subnet diversity constraints.
      * Falls through to high-capacity tier on shortfall.
      *
      * @param howMany target number of peers
@@ -1713,7 +1714,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select fast-tier peers deterministically sliced by a random key.
+     * <p>Select fast-tier peers deterministically sliced by a random key.
      * This enables different peers per tunnel to improve path diversity.
      *
      * @param howMany target number of peers
@@ -1744,7 +1745,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Defines peer selection slicing modes for tier-based peer organization.
+     * <p>Defines peer selection slicing modes for tier-based peer organization.
      * <p>
      * Enumerates different strategies for dividing peers into subsets
      * based on performance tiers and capacity requirements.
@@ -1759,26 +1760,26 @@ public class ProfileOrganizer {
      * @since 0.9.17
      */
     public enum Slice {
-        /** All peers. */
+        /** <p>All peers. */
         SLICE_ALL(0x00, 0),
-        /** Peers in sub-tier 0 or 1. */
+        /** <p>Peers in sub-tier 0 or 1. */
         SLICE_0_1(0x02, 0),
-        /** Peers in sub-tier 2 or 3. */
+        /** <p>Peers in sub-tier 2 or 3. */
         SLICE_2_3(0x02, 2),
-        /** Peers in sub-tier 0. */
+        /** <p>Peers in sub-tier 0. */
         SLICE_0(0x03, 0),
-        /** Peers in sub-tier 1. */
+        /** <p>Peers in sub-tier 1. */
         SLICE_1(0x03, 1),
-        /** Peers in sub-tier 2. */
+        /** <p>Peers in sub-tier 2. */
         SLICE_2(0x03, 2),
-        /** Peers in sub-tier 3. */
+        /** <p>Peers in sub-tier 3. */
         SLICE_3(0x03, 3);
-        /** Selection mask. */
+        /** <p>Selection mask. */
         final int mask;
-        /** Selection value. */
+        /** <p>Selection value. */
         final int val;
         /**
-         * Creates one masked slice.
+         * <p>Creates one masked slice.
          *
          * @param mask the bits to match
          * @param val the value those bits must have
@@ -1790,7 +1791,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select high-capacity peers, filling shortfalls from not-failing peers.
+     * <p>Select high-capacity peers, filling shortfalls from not-failing peers.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1801,7 +1802,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select high-capacity peers with IP-subnet diversity.
+     * <p>Select high-capacity peers with IP-subnet diversity.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1829,7 +1830,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select from not-failing peers, excluding high-capacity tier if requested.
+     * <p>Select from not-failing peers, excluding high-capacity tier if requested.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1840,7 +1841,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select from not-failing peers with IP-subnet diversity.
+     * <p>Select from not-failing peers with IP-subnet diversity.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1853,7 +1854,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select from not-failing peers, optionally excluding the high-capacity tier.
+     * <p>Select from not-failing peers, optionally excluding the high-capacity tier.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1865,7 +1866,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Full-parameter select from not-failing peers.
+     * <p>Full-parameter select from not-failing peers.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1880,7 +1881,7 @@ public class ProfileOrganizer {
      }
 
     /**
-     * Full-parameter select from not-failing peers.
+     * <p>Full-parameter select from not-failing peers.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1902,7 +1903,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select from currently connected (established) not-failing peers.
+     * <p>Select from currently connected (established) not-failing peers.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1913,7 +1914,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select from currently connected peers with IP-subnet diversity.
+     * <p>Select from currently connected peers with IP-subnet diversity.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1934,7 +1935,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Non-blocking test peer selection: tries the full fast → high-cap →
+     * <p>Non-blocking test peer selection: tries the full fast → high-cap →
      * active chain under a single {@link #tryReadLock}.  Returns false
      * (leaving {@code matches} unchanged) if the read lock cannot be
      * acquired. The caller should skip this round and requeue.
@@ -1969,7 +1970,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select up to howMany peers from O/P/X bandwidth tiers (high shared bandwidth)
+     * <p>Select up to howMany peers from O/P/X bandwidth tiers (high shared bandwidth)
      * that are not failing.  Falls through to selectAllNotFailingPeers on shortfall.
      *
      * @param howMany target number of peers
@@ -1981,7 +1982,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select high-bandwidth peers with tier-exclusion and IP-subnet diversity.
+     * <p>Select high-bandwidth peers with tier-exclusion and IP-subnet diversity.
      *
      * @param howMany target number of peers
      * @param exclude peers to exclude (may be null)
@@ -1999,7 +2000,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Iterates not-failing peers randomly, filtering for O/P/X bandwidth tiers
+     * <p>Iterates not-failing peers randomly, filtering for O/P/X bandwidth tiers
      * with reliability checks (acceptance ratio, recent activity, peer tests).
      *
      * @param howMany target number of peers
@@ -2054,7 +2055,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Reliability gate for high-bandwidth (O/P/X tier) selection: the peer
+     * <p>Reliability gate for high-bandwidth (O/P/X tier) selection: the peer
      * must show a tunnel acceptance ratio of at least 0.3 AND evidence of
      * recent activity. A successful peer test within 10 minutes, a heard-
      * from/send-success within 30 minutes, or an established commSystem
@@ -2081,7 +2082,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select from all not-failing peers randomly, falling through to general
+     * <p>Select from all not-failing peers randomly, falling through to general
      * peers if the not-failing set is insufficient.
      *
      * @param howMany target number of peers
@@ -2094,7 +2095,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select from all not-failing peers randomly, honouring a /n subnet
+     * <p>Select from all not-failing peers randomly, honouring a /n subnet
      * diversity restriction.
      *
      * @param howMany target number of peers
@@ -2111,7 +2112,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Random iterator over not-failing list with optional tier exclusion.
+     * <p>Random iterator over not-failing list with optional tier exclusion.
      * Falls through to {@link #selectAllPeers()} if shortfall remains.
      *
      * @param howMany target number of peers
@@ -2199,7 +2200,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether we have never had an answer of any kind from this peer's tunnel
+     * <p>Whether we have never had an answer of any kind from this peer's tunnel
      * build history, so it is a genuine unknown and profiling it buys
      * information.
      * <p>A peer asked twenty times and answering none has the strongest
@@ -2227,7 +2228,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a candidate may take a slot in the unproven-first pass of
+     * <p>Whether a candidate may take a slot in the unproven-first pass of
      * {@link #selectAllNotFailingPeers}.
      * <p>An uncapped pass filled every slot with peers we had never asked to
      * build, so both middle hops of a 3-hop exploratory tunnel were unknowns.
@@ -2248,7 +2249,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fallback selection: fill the remaining slots from the union of all
+     * <p>Fallback selection: fill the remaining slots from the union of all
      * peers (fast + high-capacity + not-failing).
      *
      * @param howMany target number of peers
@@ -2275,7 +2276,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Gather the union of all peers from fast, high-capacity, and not-failing tiers.
+     * <p>Gather the union of all peers from fast, high-capacity, and not-failing tiers.
      *
      * @return a new set containing every tracked peer hash
      */
@@ -2291,7 +2292,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Return the current fast tier membership directly.
+     * <p>Return the current fast tier membership directly.
      * Used by the renderer to avoid iterating all peers for fast-only views.
      *
      * @return unmodifiable snapshot of fast tier hashes
@@ -2305,7 +2306,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Return the current high-capacity tier membership directly.
+     * <p>Return the current high-capacity tier membership directly.
      * Used by the renderer to avoid iterating all peers for highcap-only views.
      *
      * @return unmodifiable snapshot of high-capacity tier hashes
@@ -2319,7 +2320,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Return the current well-integrated tier membership directly.
+     * <p>Return the current well-integrated tier membership directly.
      * Used by the renderer to snapshot integration status without
      * per-peer lock acquisitions during rendering.
      *
@@ -2334,7 +2335,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Last known number of profiles stored on disk, from the most recent load,
+     * <p>Last known number of profiles stored on disk, from the most recent load,
      * cleanup, or purge in the persistence helper.
      *
      * @return the stored profile count, 0 if the store has never been scanned
@@ -2342,11 +2343,11 @@ public class ProfileOrganizer {
      */
     public int getStoredProfileCount() {return _persistenceHelper.getStoredProfileCount();}
 
-    /** Profile count considered enough for full selection. */
+    /** <p>Profile count considered enough for full selection. */
     private static final int ENOUGH_PROFILES = getEnoughProfiles();
 
     /**
-     * Derives the enough-profiles count from the config.
+     * <p>Derives the enough-profiles count from the config.
      *
      * @return the profile count
      */
@@ -2360,7 +2361,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Run a standard reorganize round without coalescing.
+     * <p>Run a standard reorganize round without coalescing.
      * Equivalent to reorganize(false).
      */
     void reorganize() {
@@ -2368,7 +2369,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fraction of a tier population that must carry a usable first-hop RTT before
+     * <p>Fraction of a tier population that must carry a usable first-hop RTT before
      * latency is allowed to influence tier membership.
      * <p>A low-latency decision taken over a small measured subset describes that
      * subset, not the tier: the peers we happen to have sessions with are the
@@ -2388,7 +2389,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Refresh direct-link RTT for tier peers that already have a transport
+     * <p>Refresh direct-link RTT for tier peers that already have a transport
      * session, and re-judge their low-latency standing.
      * <p>Decoupled from the build pre-connect on purpose. The pre-connect is a
      * one-shot probe fired to force establishment, so it reads the transport at
@@ -2454,7 +2455,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Add this peer's best measured latency to its winning transport's baseline.
+     * <p>Add this peer's best measured latency to its winning transport's baseline.
      * <p>The same transport whose value {@link #sampleFirstHopRtt} recorded: the
      * fastest of the peer's sessions. A peer with no readable latency contributes
      * nothing, which is correct - a baseline describes measured links.
@@ -2487,7 +2488,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Publish this cycle's baselines and report them as stats.
+     * <p>Publish this cycle's baselines and report them as stats.
      * <p>The stat is what makes the calibration observable rather than assumed:
      * a baseline of 0 means the transport has not yet gathered enough samples,
      * and the low-latency judgement is running on the absolute floor unchanged.
@@ -2530,7 +2531,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The calibrated latency floor for a transport style, or -1 when that
+     * <p>The calibrated latency floor for a transport style, or -1 when that
      * transport has not gathered enough samples to have an opinion.
      * <p>Callers must treat -1 as "no calibrated opinion" and fall back to the
      * absolute rule, never as "this peer qualifies".
@@ -2546,7 +2547,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The calibrated latency floor for a peer, choosing the style of the
+     * <p>The calibrated latency floor for a peer, choosing the style of the
      * transport that measured it.
      *
      * @param peer the peer to look up
@@ -2570,7 +2571,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Report how much of each tier holds a current first-hop RTT.
+     * <p>Report how much of each tier holds a current first-hop RTT.
      * <p>This is the question the other stats cannot answer. Tier size says how
      * many peers exist, and the baseline stats say how many samples fed the
      * floor, but neither says how many peers hold a reading that is still
@@ -2617,7 +2618,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Scale a baseline by the configured low-latency multiple.
+     * <p>Scale a baseline by the configured low-latency multiple.
      *
      * @param baselineMs the calibrated baseline in ms, or a non-positive value
      *                   meaning that style has no calibrated opinion yet
@@ -2629,7 +2630,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Scale a calibrated baseline into the latency a peer may sit under and
+     * <p>Scale a calibrated baseline into the latency a peer may sit under and
      * still count as low latency.
      * <p>The baseline is the mean of a style's fastest samples, so it marks
      * where a transport's population <em>starts</em>, not where it ends.
@@ -2658,7 +2659,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The qualifying latency threshold for a peer, from the calibrated baseline
+     * <p>The qualifying latency threshold for a peer, from the calibrated baseline
      * of the transport that measured it.
      * <p>This is what the profile actually compares against - the baseline scaled
      * by {@link #PROP_LOW_LATENCY_MULTIPLE} - as opposed to
@@ -2674,7 +2675,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The qualifying latency threshold for the fast cohort, from the cohort
+     * <p>The qualifying latency threshold for the fast cohort, from the cohort
      * baseline of its fastest members.
      * <p>Scaled on the same terms as {@link #getCalibratedLatencyThresholdMs(Hash)}
      * so the two bounds stay comparable; a cohort mean and a transport baseline
@@ -2689,7 +2690,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Bounded random sample of the retained peers for RTT measurement, capped at
+     * <p>Bounded random sample of the retained peers for RTT measurement, capped at
      * {@link #DEFAULT_MIN_CANDIDATE_SAMPLE} with a rotated start so successive
      * cycles do not always read the same prefix.
      * <p>Sampling is safe here because a peer's RTT is a property of its transport
@@ -2726,7 +2727,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How many tier peers to sample for first-hop RTT in one reorganize.
+     * <p>How many tier peers to sample for first-hop RTT in one reorganize.
      * <p>
      * Pure decision — no context access, safe for unit tests.
      *
@@ -2740,7 +2741,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Record the best RTT any transport reports for this peer, if any.
+     * <p>Record the best RTT any transport reports for this peer, if any.
      *
      * @param profile the peer to sample; nothing is recorded when it is null
      * @param transports the peer's transports, each asked for its estimated RTT — the
@@ -2783,7 +2784,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Peers in either the fast or the high-capacity tier, counting each peer once.
+     * <p>Peers in either the fast or the high-capacity tier, counting each peer once.
      * <p>A peer can be both, so neither tier contains the other and adding the two
      * counts over-reports. This is the number the profile-tier graph needs for its
      * high-capacity line to be a true subset of the fast line, rather than merely a
@@ -2806,7 +2807,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Live size of the fast or high-capacity union, a peer in both tiers counted
+     * <p>Live size of the fast or high-capacity union, a peer in both tiers counted
      * once.  Read-locked, so it is safe to call outside a coalesce pass.
      * <p>Callers that already hold the write lock — {@code reorganize()}. Must
      * call the package-visible {@link #fastOrHighCapCount} directly; going
@@ -2826,6 +2827,7 @@ public class ProfileOrganizer {
     }
 
     /**
+     * <p>
      * Reorganizes peer profiles into performance-based tiers (fast, high-capacity, etc.) and expires stale entries.
      * <p>
      * This method:
@@ -3081,7 +3083,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a profile has expired from its activity tier and should be
+     * <p>Whether a profile has expired from its activity tier and should be
      * purged: no activity (send/heard/heard-about) within the tier's
      * expiration window.  Tiered expiration: Active &gt; Passive &gt; Gossip;
      * profiles with no tunnel history are purged on the tighter untracked
@@ -3123,7 +3125,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Builds the candidate profile set for this reorganize round, filtering
+     * <p>Builds the candidate profile set for this reorganize round, filtering
      * expired, unreachable, and excluded profiles.
      *
      * @param now current time in ms, the reference point for the windows below
@@ -3172,22 +3174,22 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Result of {@link #buildCandidateProfiles(long, long, long, long, long)}: the
+     * <p>Result of {@link #buildCandidateProfiles(long, long, long, long, long)}: the
      * candidate set plus the totals and counts consumed by the threshold and
      * logging sections.
      */
     private static final class CandidateSet {
-        /** The candidate profiles. */
+        /** <p>The candidate profiles. */
         final Set<PeerProfile> profiles;
-        /** Total integration value across the candidates. */
+        /** <p>Total integration value across the candidates. */
         final double totalIntegration;
-        /** Candidates whose profiles have expired. */
+        /** <p>Candidates whose profiles have expired. */
         final int expiredCount;
-        /** Total profiles held by the organizer. */
+        /** <p>Total profiles held by the organizer. */
         final int profileCount;
 
         /**
-         * Holds one candidate pool and its totals.
+         * <p>Holds one candidate pool and its totals.
          *
          * @param profiles the candidate profiles
          * @param totalIntegration integration summed over the candidates
@@ -3203,7 +3205,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Reinserts all active profiles into the tier maps.  Must be called with
+     * <p>Reinserts all active profiles into the tier maps.  Must be called with
      * the write lock held.
      * <p>Also opens the promotion-deferral cycle, which the tier rebuild is the
      * only place that can judge: a promotion is the moment a stale RouterInfo
@@ -3250,7 +3252,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Common gate for fast/high-cap tier fill passes: the peer must be
+     * <p>Common gate for fast/high-cap tier fill passes: the peer must be
      * selectable, have answered enough build requests for its acceptance ratio to
      * be judged at all, have acceptable tunnel acceptance, no recent tunnel
      * failures, and not be in loss probation.  Evaluation order preserves
@@ -3302,7 +3304,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Common gate for the fast-tier fill passes, which always require acceptable
+     * <p>Common gate for the fast-tier fill passes, which always require acceptable
      * tunnel acceptance.
      *
      * @param profile      the candidate profile
@@ -3316,7 +3318,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * True if the peer showed recent activity within the given cutoff: a
+     * <p>True if the peer showed recent activity within the given cutoff: a
      * heard-from or successful send at or after the cutoff.  Used to keep
      * stale peers out of the fast/high-cap tiers.
      * <p>
@@ -3332,7 +3334,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * As above, with the transport's own answer included.
+     * <p>As above, with the transport's own answer included.
      * <p>Recency of our own traffic is a proxy for liveness. A session the
      * transport is holding right now is the thing itself: a peer we have not sent
      * anything to in four hours, with a live session, is alive, and a fill pass
@@ -3351,7 +3353,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How deep the fast tier may be: never at or above the reservoir that seeds it.
+     * <p>How deep the fast tier may be: never at or above the reservoir that seeds it.
      * <p>High capacity is the supply the fast tier is refilled from, so a fast tier
      * that has grown past it has no depth behind it - the first demotion has nobody
      * to promote, and the tier stays short until the next reorganise rebuilds it.
@@ -3369,7 +3371,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How deep the high-capacity reservoir must be: always deeper than the tier it
+     * <p>How deep the high-capacity reservoir must be: always deeper than the tier it
      * seeds, even past the size this tier would otherwise fill to.
      * <p>Pure decision - no context access, safe for unit tests.
      *
@@ -3383,7 +3385,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The recency window a tier fill pass uses, widened by how far the tier is
+     * <p>The recency window a tier fill pass uses, widened by how far the tier is
      * below its minimum.
      * <p>The selection window is sized to pick the freshest peers; the refill
      * window is sized to find enough peers to reach a tier minimum, and those are
@@ -3415,7 +3417,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the transport currently holds a session with the peer.
+     * <p>Whether the transport currently holds a session with the peer.
      *
      * @param peer the peer hash
      * @return true if a session is established
@@ -3426,7 +3428,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Compute the absolute-RTT ceiling used in two places: fast-tier selection,
+     * <p>Compute the absolute-RTT ceiling used in two places: fast-tier selection,
      * and tier membership itself (see {@link #purgeUnusableFromTiers}).
      * <p>
      * The ceiling is the measured fast-tier RTT boundary times a multiplier,
@@ -3457,7 +3459,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Compute the adaptive absolute-RTT ceiling for fast-tier selection,
+     * <p>Compute the adaptive absolute-RTT ceiling for fast-tier selection,
      * floored at 2× the startup baseline when build success is degraded.
      * Prevents RTT ceiling amplification during cascade failure: when the
      * entire network slows, the ceiling rises with it and peers that would
@@ -3485,7 +3487,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * True if the peer's measured tunnel-test RTT reaches the ceiling — which is
+     * <p>True if the peer's measured tunnel-test RTT reaches the ceiling — which is
      * both the selection gate and the tier-membership bar. The two used to differ:
      * selection refused 3s while the tier kept an 8s boundary, so the tier was
      * full of peers no pool could pick. A zero/unknown RTT never trips the ceiling:
@@ -3503,7 +3505,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Full eligibility gate for filling the fast/high-cap tiers from the
+     * <p>Full eligibility gate for filling the fast/high-cap tiers from the
      * active profile set: not ourselves, passes the tier gates, and active
      * within the cutoff window.
      *
@@ -3520,7 +3522,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a peer may be admitted to a tier by a fill pass.
+     * <p>Whether a peer may be admitted to a tier by a fill pass.
      *
      * @param profile           the candidate profile
      * @param buildSuccess      the build success ratio in [0.0, 1.0]
@@ -3542,7 +3544,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fills the fast tier to the minimum via up to three fallback passes.
+     * <p>Fills the fast tier to the minimum via up to three fallback passes.
      * Must be called with the write lock held.  Returns the number added.
      *
      * @param now current time in ms, the reference for the tier gates and the
@@ -3638,7 +3640,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fills the high-capacity reservoir to its fill target with recently-active
+     * <p>Fills the high-capacity reservoir to its fill target with recently-active
      * selectable peers: at least the tier minimum, and always deeper than the fast
      * tier it seeds (see {@link #highCapFillTargetFor(int, int)}), bounded by the
      * reservoir's configured maximum.  Must be called with the write lock held.
@@ -3685,7 +3687,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Evicts peers that stopped qualifying since the tiers were last rebuilt.
+     * <p>Evicts peers that stopped qualifying since the tiers were last rebuilt.
      * <p>This is a within-window catch, not the mechanism that turns the tiers
      * over. The rebuild at step 4 clears both tiers and repopulates them through
      * {@link #lockedPromoteProfileToTiers}, which applies acceptance, congestion,
@@ -3768,7 +3770,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Why a peer was evicted from a tier.
+     * <p>Why a peer was evicted from a tier.
      * <p>Carries a stable lowercase key for the stat name. The whole point of
      * counting these is to compare them across cycles, and a message that embeds
      * a peer hash or a peer count would make every cycle a new stat name.
@@ -3776,33 +3778,33 @@ public class ProfileOrganizer {
      * @since 0.9.71+
      */
     enum PurgeReason {
-        /** On the banlist, so never selectable again. Applies at any tier size. */
+        /** <p>On the banlist, so never selectable again. Applies at any tier size. */
         BANNED("banned"),
-        /** The transport cannot currently reach it. Applies at any tier size. */
+        /** <p>The transport cannot currently reach it. Applies at any tier size. */
         UNREACHABLE("unreachable"),
-        /** No longer qualifies for this tier's bandwidth class. Applies at any tier size. */
+        /** <p>No longer qualifies for this tier's bandwidth class. Applies at any tier size. */
         NOT_CAPABLE("notCapable"),
-        /** Measured latency at or above the RTT ceiling selection also applies. Applies at any tier size. */
+        /** <p>Measured latency at or above the RTT ceiling selection also applies. Applies at any tier size. */
         RTT("rtt"),
-        /** Decayed loss score at or above the threshold this tier's size tolerates. Applies at any tier size. */
+        /** <p>Decayed loss score at or above the threshold this tier's size tolerates. Applies at any tier size. */
         LOSS("loss"),
-        /** Sustained recent build or test failures, or inside loss probation. Soft. */
+        /** <p>Sustained recent build or test failures, or inside loss probation. Soft. */
         FAILURES("failures"),
-        /** Declines too many of our tunnel requests. Soft. */
+        /** <p>Declines too many of our tunnel requests. Soft. */
         ACCEPTANCE("acceptance");
 
-        /** Stat-name suffix for this reason; stable so cycles are comparable. */
+        /** <p>Stat-name suffix for this reason; stable so cycles are comparable. */
         private final String key;
 
         /**
-         * Creates a reason with the given message key.
+         * <p>Creates a reason with the given message key.
          *
          * @param k the stat-name suffix to use for this reason
          */
         PurgeReason(String k) {key = k;}
 
         /**
-         * The stat-name suffix identifying this reason.
+         * <p>The stat-name suffix identifying this reason.
          *
          * @return the lowercase key used in {@code peer.tierEvicted.<key>}
          * @since 0.9.71+
@@ -3811,7 +3813,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Publish per-reason eviction counts for this reorganize cycle.
+     * <p>Publish per-reason eviction counts for this reorganize cycle.
      * <p>Registered at the point of use, as with the other tier stats: StatManager
      * drops a name it has never been told about, so a name registered only in the
      * constructor would publish nothing at all. All five are registered every
@@ -3858,7 +3860,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Count of one eviction reason in this cycle's tally.
+     * <p>Count of one eviction reason in this cycle's tally.
      *
      * @param reasons this cycle's eviction counts, keyed by purge reason
      * @param reason the reason whose count is wanted
@@ -3871,7 +3873,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The smallest tier size at which peers may be evicted for a soft reason.
+     * <p>The smallest tier size at which peers may be evicted for a soft reason.
      * <p>This is the tier's own minimum, because that number already means "this
      * tier is healthy": it is the floor the fill passes drive the tier back up
      * to, and the size below which the pools begin to starve. Judging how well a
@@ -3900,7 +3902,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Why a peer listed in a tier should be evicted, or null to keep it.
+     * <p>Why a peer listed in a tier should be evicted, or null to keep it.
      * <p>Extracted from {@link #purgeUnusableFromMap} so the precedence and the
      * gating are testable without a router context. The order is a precedence,
      * not a set of independent checks: a banned peer is reported as banned even
@@ -3930,7 +3932,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Same, with the two bars that are enforced at membership rather than only at
+     * <p>Same, with the two bars that are enforced at membership rather than only at
      * selection.
      * <p>Latency and loss are not withheld from a short tier the way the soft
      * reasons are. The latency bar is the same ceiling selection gates its picks
@@ -3971,7 +3973,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Evicts every peer in one tier map that {@link #purgeReasonFor} rejects.
+     * <p>Evicts every peer in one tier map that {@link #purgeReasonFor} rejects.
      * <p>Acceptance is an eviction criterion for <em>both</em> tiers, even where
      * high-capacity admission ignores it. A peer that declines too many of our
      * build requests is wasted work whichever tier lists it, and leaving such a
@@ -4043,7 +4045,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a shrunken tier needs restoration: below half its old size
+     * <p>Whether a shrunken tier needs restoration: below half its old size
      * and the old size was substantial.  Prevents starvation when
      * thresholds shift unfavorably.
      * <p>
@@ -4059,7 +4061,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * As above, with the tier's own minimum included as a second trigger.
+     * <p>As above, with the tier's own minimum included as a second trigger.
      * <p>The half-of-previous rule can only fire on a one-cycle collapse, and the
      * lossage measured here was not a collapse: the fast tier fell from 1,104 to
      * 192 over two days, one reorganize at a time, so every cycle's "previous
@@ -4091,7 +4093,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a preserved pre-reorganize tier entry may be re-added: not
+     * <p>Whether a preserved pre-reorganize tier entry may be re-added: not
      * already present in the tier, selectable, no recent tunnel failures,
      * not in loss probation (fast tier) or below the loss demotion
      * threshold (high-cap tier), and acceptable tunnel acceptance.
@@ -4138,7 +4140,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Re-adds preserved pre-reorganize tier entries when the rebuild shrank
+     * <p>Re-adds preserved pre-reorganize tier entries when the rebuild shrank
      * the tiers too much.  Must be called with the write lock held.
      *
      * @param now current time in ms, the reference for the loss and acceptance checks
@@ -4213,7 +4215,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Counts profiles with recent activity, over the same set as
+     * <p>Counts profiles with recent activity, over the same set as
      * {@link #countActivePeersInLastHour} so the published gauge and the on-demand scan
      * agree. Called during the reorganise, which already holds the write lock.
      *
@@ -4231,7 +4233,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Counts quality peers (fast/high-cap with good acceptance plus recent activity).
+     * <p>Counts quality peers (fast/high-cap with good acceptance plus recent activity).
      *
      * @param now current time in ms; the activity cutoff is 24 hours before it
      * @param buildSuccess the build success ratio in [0.0, 1.0], which scales the
@@ -4258,7 +4260,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Remove profile files that are no longer worth keeping: those whose peer is
+     * <p>Remove profile files that are no longer worth keeping: those whose peer is
      * genuinely stale at any size, and those beyond the disk retention floor.
      * <p>See {@link ProfilePersistenceHelper#purgeExcessProfiles} for the two rules and
      * why neither lets a recently active peer be deleted for its bandwidth tier.
@@ -4282,7 +4284,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Helper to calculate capacity threshold from a pre-filtered set of active profiles.
+     * <p>Helper to calculate capacity threshold from a pre-filtered set of active profiles.
      * Avoids re-iterating the full set multiple times.
      *
      * @param activeProfiles the pre-filtered profiles whose capacity values are sampled
@@ -4318,7 +4320,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How many of the given capacities are strictly above the mean.
+     * <p>How many of the given capacities are strictly above the mean.
      * <p>Scanned rather than derived from an index into the sorted array: the
      * mean is a repeated value whenever capacities cluster, and
      * {@code Arrays.binarySearch} returns only <em>some</em> index among equal
@@ -4341,7 +4343,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Enforces the global profile cap by evicting the least valuable peers when over capacity.
+     * <p>Enforces the global profile cap by evicting the least valuable peers when over capacity.
      * <p>
      * Eviction priority (from most to least likely to be kept):
      * <ol>
@@ -4439,7 +4441,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How many profiles to evict from a store that is over its cap.
+     * <p>How many profiles to evict from a store that is over its cap.
      * <p>Under network stress the deficit is halved, not skipped: the store keeps
      * being pruned, at half the churn, so a long degraded period cannot grow it
      * without bound. The halving floors, so an odd deficit of one evicts nothing
@@ -4460,7 +4462,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Clamps the configured max-profiles value into [100, ABSOLUTE_MAX_PROFILES].
+     * <p>Clamps the configured max-profiles value into [100, ABSOLUTE_MAX_PROFILES].
      * <p>
      * Pure decision — no context access, safe for unit tests.
      *
@@ -4475,7 +4477,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a profile is eligible for eviction under the profile cap:
+     * <p>Whether a profile is eligible for eviction under the profile cap:
      * not protected by a fast/high-cap tier slot that still has room below
      * its limit, and no send or heard-from activity within the active window.
      * <p>
@@ -4505,7 +4507,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the peer's last activity (send, heard-from, or heard-about)
+     * <p>Whether the peer's last activity (send, heard-from, or heard-about)
      * is older than the absent threshold. I.e. it has been absent from
      * the netDb for at least that long.  A peer that was never contacted
      * (all-zero timestamps) counts as stale.
@@ -4525,7 +4527,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Evict profiles for peers no longer in the network database.
+     * <p>Evict profiles for peers no longer in the network database.
      * Keeps profile files on disk — they'll be reloaded if the peer reappears.
      * Acquires the write lock.
      */
@@ -4566,7 +4568,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Interpolates the capacity threshold for selection.
+     * <p>Interpolates the capacity threshold for selection.
      *
      * @param meanCapacity the mean capacity of the peers
      * @param numExceedingMean peers above the mean
@@ -4593,7 +4595,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Computes the speed threshold over the high-capacity peers.
+     * <p>Computes the speed threshold over the high-capacity peers.
      *
      * @param reordered profiles ordered by capacity
      * @param now the current time
@@ -4622,7 +4624,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Rank boundary for the speed threshold: the top 30% of qualifying peers,
+     * <p>Rank boundary for the speed threshold: the top 30% of qualifying peers,
      * capped at 50.  0-based, so rank 0 is the fastest.
      * <p>
      * The qualifying count drives the rank, never the profile count: the profile
@@ -4641,7 +4643,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The profile whose speed becomes the speed threshold: the one at rank
+     * <p>The profile whose speed becomes the speed threshold: the one at rank
      * {@link #speedThresholdCutoff(int)} of the qualifying set, ranked fastest
      * first.  Only that one profile is ever read, and the rank is capped at 50,
      * so a bounded top-K selection replaces a full sort of every profile.
@@ -4660,7 +4662,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a profile qualifies for the speed-threshold ranking: enough
+     * <p>Whether a profile qualifies for the speed-threshold ranking: enough
      * capacity to count and recently active.  One definition, shared by the
      * qualifying count and the bounded selection so the two passes cannot
      * disagree about who is in the set.
@@ -4676,7 +4678,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * How many of the given profiles qualify for the speed-threshold ranking.
+     * <p>How many of the given profiles qualify for the speed-threshold ranking.
      * The rank read from the ranked set is a fraction of this count, not of the
      * profile count, so it has to be known before the boundary is selected.
      *
@@ -4695,7 +4697,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Select the {@code k}-th fastest qualifying profile (1-based) without
+     * <p>Select the {@code k}-th fastest qualifying profile (1-based) without
      * sorting the whole candidate set.
      * <p>Holds the {@code k} fastest profiles seen so far in an unsorted bounded
      * array plus the index of the slowest: a slower profile is discarded in
@@ -4744,7 +4746,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fetch a peer's local RouterInfo without re-running the network database's
+     * <p>Fetch a peer's local RouterInfo without re-running the network database's
      * {@code validate()}.
      * <p>Every caller here reads raw RouterInfo content (tier, capabilities,
      * addresses) and applies its own gate, so nothing depends on validation
@@ -4765,7 +4767,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * {@link #lookupRouterInfoUnvalidated(Hash)} with the context passed in, so
+     * <p>{@link #lookupRouterInfoUnvalidated(Hash)} with the context passed in, so
      * the fingerprint builder below is reachable from tests.
      *
      * @param ctx the context holding the NetDb to look the peer up in
@@ -4784,7 +4786,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check if a peer should be excluded from profiling.
+     * <p>Check if a peer should be excluded from profiling.
      * Excludes low bandwidth tiers (K, L, M, Unknown) and G cap (no tunnels).
      * <p>This is the single gate in front of profile creation, and it covers all
      * three ways one can be made: {@link #getOrCreateProfileNonblocking},
@@ -4808,7 +4810,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Should a peer advertising these capabilities and bandwidth tier be profiled?
+     * <p>Should a peer advertising these capabilities and bandwidth tier be profiled?
      * <p>Pure decision form of {@link #isExcludedFromProfiling(Hash)}, so the rule
      * can be pinned without a RouterInfo or a network database.
      *
@@ -4824,7 +4826,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a bandwidth tier name is one of the tiers excluded from
+     * <p>Whether a bandwidth tier name is one of the tiers excluded from
      * profiling.  Pure decision — no context access, safe for unit tests.
      *
      * @param tier the advertised bandwidth tier
@@ -4836,7 +4838,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check if a peer has a congestion capability cap (D or E).
+     * <p>Check if a peer has a congestion capability cap (D or E).
      *
      * @param peer the peer whose advertised capabilities are inspected; a peer with no
      *             RouterInfo in the database is not treated as congested
@@ -4852,7 +4854,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the peer qualifies for the high-capacity tier based on
+     * <p>Whether the peer qualifies for the high-capacity tier based on
      * advertised bandwidth tier and capabilities.  Requires X/P/O bandwidth
      * tier and no D (congestion), E (severe congestion), G (no tunnels),
      * or U (firewalled/unreachable) capability flags.
@@ -4871,7 +4873,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a bandwidth tier and capability string together qualify the peer
+     * <p>Whether a bandwidth tier and capability string together qualify the peer
      * for the high-capacity / fast tiers: X/P/O tier and none of the D (moderate
      * congestion), E (severe congestion), G (no tunnels) or U (unreachable)
      * capability flags.
@@ -4894,7 +4896,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a bandwidth tier is one of the high-capacity tiers (O, P, X).
+     * <p>Whether a bandwidth tier is one of the high-capacity tiers (O, P, X).
      * <p>
      * Pure decision — no context access, safe for unit tests.
      *
@@ -4907,7 +4909,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the peer qualifies for the fast tier based on advertised
+     * <p>Whether the peer qualifies for the fast tier based on advertised
      * bandwidth tier and capabilities.  Currently identical to
      * {@link #isHighBandwidthCapable(Hash)} — both tiers reject X/P/O
      * with D/E/G/U caps.  Kept separate so fast tier can diverge
@@ -4922,7 +4924,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Get the high-capacity RTT ceiling for display and diagnostics.
+     * <p>Get the high-capacity RTT ceiling for display and diagnostics.
      * High-cap has no RTT gate — acceptance ratio and loss gates
      * handle quality.  Returns 0 (no ceiling).
      *
@@ -4932,7 +4934,7 @@ public class ProfileOrganizer {
     public double getHighCapRTTThreshold() {return 0;}
 
     /**
-     * Returns a peer's profile with the read lock held.
+     * <p>Returns a peer's profile with the read lock held.
      *
      * @param peer the peer hash
      * @return the profile, or null if unknown
@@ -4942,7 +4944,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Minimum candidates to gate-check for a single-peer selection.  The sample
+     * <p>Minimum candidates to gate-check for a single-peer selection.  The sample
      * is the per-attempt lottery size, not the whole reachable set: the scan
      * start is rotated (see {@link #lockedSelectPeers}) so selections are
      * spread across the tier instead of re-examining its first few entries.
@@ -4959,15 +4961,15 @@ public class ProfileOrganizer {
      * @since 0.9.71+
      */
     static final int DEFAULT_MIN_CANDIDATE_SAMPLE = 256;
-    /** Upper bound, so a typo cannot turn selection into a full tier scan. @since 0.9.71+. */
+    /** <p>Upper bound, so a typo cannot turn selection into a full tier scan. @since 0.9.71+. */
     static final int MAX_CANDIDATE_SAMPLE = 1024;
-    /** Property for the floor; see {@link #getMinCandidateSample}. */
+    /** <p>Property for the floor; see {@link #getMinCandidateSample}. */
     public static final String PROP_MIN_CANDIDATE_SAMPLE = "profileOrganizer.minCandidateSample";
-    /** Minimum candidate sample size for threshold math. */
+    /** <p>Minimum candidate sample size for threshold math. */
     private static volatile int _minCandidateSample = DEFAULT_MIN_CANDIDATE_SAMPLE;
 
     /**
-     * Read the candidate-sample floor, honouring the configured override.
+     * <p>Read the candidate-sample floor, honouring the configured override.
      * Clamped to {@code [16, }{@link #MAX_CANDIDATE_SAMPLE}{@code ]} so a bad
      * value degrades to a sane range rather than scanning the whole tier or
      * collapsing to a single candidate.
@@ -4983,7 +4985,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Override the candidate-sample floor at runtime.
+     * <p>Override the candidate-sample floor at runtime.
      * @param val the new floor, clamped to {@code [16, }{@link #MAX_CANDIDATE_SAMPLE}{@code ]}
      * @since 0.9.71+
      */
@@ -4992,7 +4994,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Minimum delay between "tier returned no candidates" warnings.  A starved
+     * <p>Minimum delay between "tier returned no candidates" warnings.  A starved
      * tier is the signal that one gate is rejecting everything, so the warning
      * carries the per-gate counts. It must not flood the log while starvation
      * persists across build passes.
@@ -5002,7 +5004,7 @@ public class ProfileOrganizer {
     private static final long STARVE_WARN_INTERVAL_MS = 60 * 1000;
 
     /**
-     * Cap on how many tier peers to gate-check when selecting {@code howMany}
+     * <p>Cap on how many tier peers to gate-check when selecting {@code howMany}
      * tunnels.  Scanning all ~670 fast peers per selection was a CPU hot path;
      * a 20× sample (min 20) cut work ~10× on large tiers but, because HashMap
      * iteration order is stable, every selection examined the same prefix of
@@ -5024,7 +5026,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Candidate-sample cap for a configurable floor.  Split out from
+     * <p>Candidate-sample cap for a configurable floor.  Split out from
      * {@link #maxCandidateSample(int, int)} so the arithmetic is testable
      * without a RouterContext.
      *
@@ -5042,7 +5044,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Selects peers while holding the lock.
+     * <p>Selects peers while holding the lock.
      *
      * @param peers the profiles to choose from
      * @param howMany the number of peers to select
@@ -5060,7 +5062,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Collects up to {@link #maxCandidateSample} candidates from a tier and hands them to
+     * <p>Collects up to {@link #maxCandidateSample} candidates from a tier and hands them to
      * {@link #lockedPickLowestPriority}.
      * <p>The scan start is a random offset into the tier.  Tier maps are plain
      * HashMaps, so iteration order is stable across calls; without the offset
@@ -5214,7 +5216,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Copy into the build's subnet accumulator the fingerprints of the candidates
+     * <p>Copy into the build's subnet accumulator the fingerprints of the candidates
      * this pass actually selected, and of those only.
      * <p>
      * The scan claims against a scratch copy of the accumulator, so a candidate
@@ -5246,7 +5248,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Rate-limited warning naming the gate that emptied a tier scan.  A tier
+     * <p>Rate-limited warning naming the gate that emptied a tier scan.  A tier
      * reporting zero candidates is invisible upstream. The caller just falls
      * through to the next tier — so without this a 1000-peer tier rejected by a
      * single gate looks identical to genuine scarcity.
@@ -5276,7 +5278,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Which profile a promotion pass should act on: the live one when the map has
+     * <p>Which profile a promotion pass should act on: the live one when the map has
      * it, the caller's otherwise.
      * <p>The TreeSet's copy may be stale, so the live profile decides. Making the
      * choice a named decision is what lets the promotion and its log reach the same
@@ -5293,7 +5295,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a tier scan starved badly enough to be worth reporting.
+     * <p>Whether a tier scan starved badly enough to be worth reporting.
      * <p>All five skip reasons participate. The guard used to sum only four of the
      * five it was about to pass to the logger, so a tier emptied purely by sub-tier
      * slicing produced no warning. The one starvation cause with a dedicated counter
@@ -5319,7 +5321,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Selects the lowest-priority candidates, penalizing moderately-lossy peers.
+     * <p>Selects the lowest-priority candidates, penalizing moderately-lossy peers.
      * Must be called with the read lock held.
      * <p>Both lossy thresholds are resolved once for the whole list rather than
      * per candidate.  The lottery draw uses {@link ThreadLocalRandom} rather
@@ -5359,7 +5361,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Choose up to {@code howMany} candidates in ascending priority order.
+     * <p>Choose up to {@code howMany} candidates in ascending priority order.
      * <p>This loop is the reason the peer-selection callers may size a fixed-capacity
      * {@link net.i2p.util.ArraySet} to exactly the number of peers they asked for:
      * <ul>
@@ -5401,7 +5403,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Scan up to {@link #maxCandidateSample} established peers for the active
+     * <p>Scan up to {@link #maxCandidateSample} established peers for the active
      * tier, in {@link RandomIterator} order so the peers examined differ from
      * call to call.  Capped for the same reason as {@link #lockedSelectPeers}:
      * one attempt's worth of lottery, not a walk of the whole list.
@@ -5443,7 +5445,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Subnet-diversity gate for the running router.
+     * <p>Subnet-diversity gate for the running router.
      *
      * @param peer the peer whose addresses, ports and family are fingerprinted
      * @param ipSet the fingerprints claimed by the peers selected so far
@@ -5456,7 +5458,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Subnet-diversity gate: does this peer pass the masked-subnet, port and
+     * <p>Subnet-diversity gate: does this peer pass the masked-subnet, port and
      * family check, and if it does, claim its fingerprints so that no later peer
      * sharing any one of them passes as well.  Every selection path taking a
      * {@code mask} and an {@code ipSet} calls this, and all of them read true as
@@ -5485,7 +5487,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * One peer's fingerprints: the masked IP the comm system recorded, the
+     * <p>One peer's fingerprints: the masked IP the comm system recorded, the
      * masked IP and port of every published address, and the family option.
      * <p>
      * Collected in their own set rather than added straight to the shared
@@ -5526,7 +5528,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The diversity gate itself: report whether any of this peer's fingerprints
+     * <p>The diversity gate itself: report whether any of this peer's fingerprints
      * is already claimed, and claim them only if none was.  A peer passes when
      * none of its keys was claimed, so one peer per masked subnet, per port and
      * per family gets through.
@@ -5561,7 +5563,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Sub-tier slice index for a peer, keyed off the session key so the same
+     * <p>Sub-tier slice index for a peer, keyed off the session key so the same
      * key always yields the same slice.
      *
      * @param peer the peer to place
@@ -5574,7 +5576,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the given peer is eligible for selection.
+     * <p>Whether the given peer is eligible for selection.
      * Fetches the build success ratio once; per-peer callers should use
      * {@link #isSelectable(Hash, double)} with a value fetched once per scan.
      *
@@ -5590,7 +5592,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the given peer is eligible for selection.
+     * <p>Whether the given peer is eligible for selection.
      *
      * @param peer hash of the peer to judge
      * @param buildSuccess the build success ratio, fetched once per scan
@@ -5616,7 +5618,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Returns false when the peer is us, banlisted, or recently failed as
+     * <p>Returns false when the peer is us, banlisted, or recently failed as
      * first hop.
      * <p>The self check is first because this is the chokepoint every
      * selection path funnels through, including
@@ -5680,14 +5682,14 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Banned-candidate rejections seen since the last
+     * <p>Banned-candidate rejections seen since the last
      * {@link #flushSelectionCounters}.
      * @since 0.9.71+
      */
     private final AtomicInteger _bannedAtSelection = new AtomicInteger();
 
     /**
-     * Record the banned-candidate rejections accumulated since the last flush
+     * <p>Record the banned-candidate rejections accumulated since the last flush
      * as a single {@code tunnel.peerBannedAtSelection} sample.  The count stays
      * exact: the atomic get-and-reset loses nothing, it only attributes a
      * rejection to whichever scan drains it first.  A count of zero writes
@@ -5703,7 +5705,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the given profile carries excessive cumulative tunnel failures.
+     * <p>Whether the given profile carries excessive cumulative tunnel failures.
      * Dual gate: hard exclusion at {@link #MAX_LIFETIME_TUNNEL_FAILURES} failures
      * or when the lifetime failure ratio exceeds {@link #MAX_LIFETIME_FAILURE_RATIO}.
      * A null profile or null history is not a failure.
@@ -5743,7 +5745,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Selection penalty multiplier for peers between the soft and hard failure
+     * <p>Selection penalty multiplier for peers between the soft and hard failure
      * thresholds.  Peers with {@link #SOFT_FAILURE_PENALTY_THRESHOLD} to
      * {@link #MAX_LIFETIME_TUNNEL_FAILURES} lifetime failures are not excluded
      * but receive a penalty that lowers their selection priority.  Returns
@@ -5767,7 +5769,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Checks the RouterInfo for hidden flag, stale proof of life, usable
+     * <p>Checks the RouterInfo for hidden flag, stale proof of life, usable
      * transport address, bandwidth tier, and tunnel exclusion.
      *
      * @param peer the peer's hash, used for the established-connection check
@@ -5818,7 +5820,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a RouterInfo's advertised bandwidth tier is one that cannot host
+     * <p>Whether a RouterInfo's advertised bandwidth tier is one that cannot host
      * a tunnel: L, M, or N.
      * <p>
      * The raw string is compared directly rather than through
@@ -5838,7 +5840,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Maximum RouterInfo age in ms, cached alongside
+     * <p>Maximum RouterInfo age in ms, cached alongside
      * {@link #getTunnelBuildSuccess} on the same
      * {@link #BUILD_SUCCESS_CACHE_MS} cadence: it is a constant read per
      * candidate, and 15s of staleness on a proof-of-life bar is immaterial.
@@ -5858,13 +5860,13 @@ public class ProfileOrganizer {
         return age;
     }
 
-    /** Cached {@link #getMaxRouterInfoAgeMs}, and the timestamp of the fetch. @since 0.9.71+. */
+    /** <p>Cached {@link #getMaxRouterInfoAgeMs}, and the timestamp of the fetch. @since 0.9.71+. */
     private volatile long _cachedMaxRouterInfoAge = DEFAULT_MAX_ROUTERINFO_AGE_HOURS * 3600_000L;
-    /** When {@link #_cachedMaxRouterInfoAge} was fetched. @since 0.9.71+. */
+    /** <p>When {@link #_cachedMaxRouterInfoAge} was fetched. @since 0.9.71+. */
     private volatile long _cachedMaxRouterInfoAgeTime;
 
     /**
-     * Returns true when the RouterInfo has a reachable NTCP/NTCP2/SSU/SSU2 address.
+     * <p>Returns true when the RouterInfo has a reachable NTCP/NTCP2/SSU/SSU2 address.
      *
      * @param info the peer's RouterInfo whose addresses are scanned
      * @return true if at least one NTCP, NTCP2, SSU or SSU2 address carries a non-null
@@ -5887,7 +5889,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * True if the peer has shown proof of life within
+     * <p>True if the peer has shown proof of life within
      * {@link #PROOF_OF_LIFE_WINDOW_MS}: a successful send, heard-from, or
      * heard-about within the last hour.  A null profile (never seen) is not
      * evidence of life.  Used to trust a RouterInfo that is older than the
@@ -5909,7 +5911,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Variant taking the tier thresholds, which the caller has already fetched for
+     * <p>Variant taking the tier thresholds, which the caller has already fetched for
      * the whole scan.
      *
      * @param profile the profile to place
@@ -5937,7 +5939,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Evaluate a profile for promotion to the tiers, reporting whether the only
+     * <p>Evaluate a profile for promotion to the tiers, reporting whether the only
      * thing that stopped it was an unusable transport address.
      * <p>The return value exists for {@link #promoteToFillTiers}, whose
      * underfill log line wants to distinguish a candidate held back by policy
@@ -6157,7 +6159,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Does this peer's RouterInfo carry no address we could still send to?
+     * <p>Does this peer's RouterInfo carry no address we could still send to?
      * <p>Reads the netdb unvalidated, matching what selection and the build requestor do, so
      * the gate cannot reject a peer on stricter grounds than the path that would later use
      * it. A missing entry counts as "no usable address": we cannot prove otherwise, and
@@ -6175,7 +6177,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether this peer's stored RouterInfo is stale enough that promoting on it
+     * <p>Whether this peer's stored RouterInfo is stale enough that promoting on it
      * risks a build failure.
      * <p>Reads the same staleness notion {@link #hasValidRouterInfo} uses — older
      * than the threshold and no proof of life — against the shorter
@@ -6199,7 +6201,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a RouterInfo is old enough that promoting on it risks a build
+     * <p>Whether a RouterInfo is old enough that promoting on it risks a build
      * failure: published before the threshold and no proof of life.
      * <p>An absent RouterInfo is not stale, it is missing, and is not this
      * predicate's business: {@link #isHighBandwidthCapable} and
@@ -6222,7 +6224,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Apply the hold to one tier insert: leave the peer out of the tier, or let
+     * <p>Apply the hold to one tier insert: leave the peer out of the tier, or let
      * it in.
      * <p>The starvation guard is the reason this is not a plain veto.  A tier
      * that is already at its configured minimum is one the fallback passes
@@ -6257,7 +6259,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a promotion may be held back on a stale RouterInfo without
+     * <p>Whether a promotion may be held back on a stale RouterInfo without
      * risking the tier it would join.
      * <p>The floor is the tier's configured minimum, which is also what
      * {@link #fillFastTierFallbacks} and {@link #fillHighCapFallback} drive the
@@ -6276,7 +6278,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * RouterInfo age past which a promotion is held back, in ms.  Read once per
+     * <p>RouterInfo age past which a promotion is held back, in ms.  Read once per
      * reorganisation cycle rather than cached per candidate, because that is
      * the only place it is consulted.
      * <p>Separate from {@link #PROP_MAX_ROUTERINFO_AGE_HOURS}, which is the bar
@@ -6298,7 +6300,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Publish the promotion-deferral counters for the cycle just finished.
+     * <p>Publish the promotion-deferral counters for the cycle just finished.
      * <p>{@code peer.routerInfoRefreshNeeded} is a population, so it is written
      * every cycle including zero. A flat zero line is the signal that nothing
      * is being held back. The stale-promotion count is an event count and
@@ -6320,7 +6322,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Counts one promotion skip against its reason.
+     * <p>Counts one promotion skip against its reason.
      * <p>The per-peer line stays at DEBUG because a single pass walks the whole
      * capacity-ordered profile set — about 4,300 evaluations on the live router,
      * several passes a minute. Logging each one at INFO would bury the log; the
@@ -6338,7 +6340,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Display form of a promotion skip reason: prose words with the first
+     * <p>Display form of a promotion skip reason: prose words with the first
      * letter capitalised, so the tally reads as a list of reasons rather than
      * as code identifiers. The identifiers themselves stay greppable in the
      * per-peer DEBUG line and in {@link #promotionSkipReason}.
@@ -6361,7 +6363,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Formats the promotion skip tally and clears it.
+     * <p>Formats the promotion skip tally and clears it.
      *
      * @return {@code \n* } continuation lines of {@code Label: count} pairs
      *         (packed to about 80 chars per line), or the empty string when
@@ -6389,7 +6391,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the peer should be skipped for tier promotion: not selectable,
+     * <p>Whether the peer should be skipped for tier promotion: not selectable,
      * in a strict country, low tunnel acceptance, high-latency penalty,
      * congested, or in loss probation.  Mirrors the eligibility gates of
      * {@link #lockedPlaceProfile}.
@@ -6407,7 +6409,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Why {@link #skipsPromotion} would skip this profile, or null when it would not.
+     * <p>Why {@link #skipsPromotion} would skip this profile, or null when it would not.
      * <p>The one place the decision is made. The caller used to re-derive two of the
      * five gates so it could log them, which meant a peer held back by congestion,
      * loss probation, a strict country or low tunnel acceptance printed
@@ -6446,7 +6448,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * After a demotion vacates slots in fast/high-cap tiers, scan the
+     * <p>After a demotion vacates slots in fast/high-cap tiers, scan the
      * capacity-ordered peer list and promote the next best candidates
      * to fill the openings.  Must be called with write lock held.
      */
@@ -6562,7 +6564,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Describe a tier promotion as a {@code from -> to} transition, naming only
+     * <p>Describe a tier promotion as a {@code from -> to} transition, naming only
      * the tiers actually gained. Logging unchanged membership (a tier that was
      * and stayed true) reports no event and buries the one that happened, so a
      * scan that changed nothing returns null and the caller logs nothing.
@@ -6592,7 +6594,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Evidence line for a promotion log: only the values that explain
+     * <p>Evidence line for a promotion log: only the values that explain
      * something. A zero bonus or raw adds nothing to read, and a live-profile
      * match is the normal case. Only the anomaly (the promoted object was
      * not the live profile) earns its place. Returns null when every value
@@ -6613,7 +6615,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Summarise why the selection tiers could not be filled.
+     * <p>Summarise why the selection tiers could not be filled.
      * <p>Short because there were no candidates left to try is a discovery problem. Short
      * because every candidate was gated out is a policy problem. Those call for different
      * fixes, and from outside the reorg they look identical, so the breakdown is reported
@@ -6650,7 +6652,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Immediately demote a peer from fast/high-cap tiers if its RouterInfo is stale
+     * <p>Immediately demote a peer from fast/high-cap tiers if its RouterInfo is stale
      * and it has no recent proof of life (fails isSelectable). Non-blocking — only acts
      * if the peer is currently in those tiers.
      *
@@ -6678,7 +6680,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Immediately demote a peer from fast/high-cap tiers. The caller must have
+     * <p>Immediately demote a peer from fast/high-cap tiers. The caller must have
      * already judged the peer high-latency; this only performs the tier
      * removal. Non-blocking.
      *
@@ -6704,7 +6706,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Immediately demote a peer from fast/high-cap tiers. The caller must have
+     * <p>Immediately demote a peer from fast/high-cap tiers. The caller must have
      * already judged the peer congested (cap D/E); this only performs the tier
      * removal.
      * Non-blocking - only acts if the peer is currently in those tiers.
@@ -6731,7 +6733,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Immediately demote a peer from the fast tier when a peer test shows it is
+     * <p>Immediately demote a peer from the fast tier when a peer test shows it is
      * no longer low-latency.  Called from {@link PeerTestJob} when a test result
      * arrives that contradicts the peer's tier membership.  Non-blocking — only
      * acts if the peer is currently in the fast tier.
@@ -6759,7 +6761,7 @@ public class ProfileOrganizer {
       }
 
     /**
-     * Whether losing the low-latency flag revokes membership of the fast tier.
+     * <p>Whether losing the low-latency flag revokes membership of the fast tier.
      * <p>Fast-tier membership is the latency promotion, so losing the flag
      * revokes it. High-capacity membership is <em>not</em> revoked by this
      * signal: it is earned from advertised capacity and sustained throughput, so
@@ -6779,7 +6781,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check whether the peer's profile has low-latency status.
+     * <p>Check whether the peer's profile has low-latency status.
      * Non-blocking — returns the profile's flag without acquiring locks.
      *
      * @param peer the peer whose profile flag is read
@@ -6791,7 +6793,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Immediately demote a peer from fast/high-cap tiers. The caller must have
+     * <p>Immediately demote a peer from fast/high-cap tiers. The caller must have
      * already confirmed the ban; this only performs the tier removal.
      * Non-blocking - only acts if the peer is currently in those tiers.
      * @param peer hash of the peer to demote
@@ -6817,7 +6819,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The single recorder for a measured direct-link RTT.
+     * <p>The single recorder for a measured direct-link RTT.
      * <p>Every path that holds a transport measurement. The reorganize sampling
      * pass, the pre-connect warm-up, a handshake — funnels through here, so the
      * field is written one way and re-derived one way. Callers that only need the
@@ -6860,7 +6862,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Record a measured direct-link RTT against a peer, by hash.
+     * <p>Record a measured direct-link RTT against a peer, by hash.
      *
      * @param peer the measured peer
      * @param rtt the measured round trip time in ms
@@ -6876,7 +6878,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Immediately demote a peer from fast/high-cap tiers. The caller must have
+     * <p>Immediately demote a peer from fast/high-cap tiers. The caller must have
      * already judged the peer to have built no tunnel recently. This only
      * performs the tier removal.
      * Non-blocking - only acts if the peer is currently in those tiers.
@@ -6903,7 +6905,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Immediately demote a peer from fast/high-cap tiers when our transport
+     * <p>Immediately demote a peer from fast/high-cap tiers when our transport
      * connection to it failed as a tunnel first hop (unreachable).
      * Uses a 3-strike threshold within the decay window to avoid premature
      * demotion. A transient failure (e.g. pre-connect race) should not remove
@@ -6962,7 +6964,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Release the reorganize write lock, then run the RouterInfo work it queued.
+     * <p>Release the reorganize write lock, then run the RouterInfo work it queued.
      * <p>The single exit point for every path that runs a tier refill under the lock. Doing
      * the refresh here rather than at each call site is deliberate: a call site that forgot
      * it would leave the queue to fill and never drain, and there were ten of them. It has to
@@ -6980,7 +6982,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Issue RouterInfo lookups for peers held out of the tiers for want of a usable address.
+     * <p>Issue RouterInfo lookups for peers held out of the tiers for want of a usable address.
      * <p>Called after the reorganize write lock is released. Doubly bounded - a per-drain
      * batch and a minimum interval between drains - so neither a large scan nor a burst of
      * demotions can turn this into a request flood.
@@ -7004,11 +7006,11 @@ public class ProfileOrganizer {
         _context.statManager().addRateData("tunnel.promotionRefreshIssued", batch.size());
     }
 
-    /** Timeout for a RouterInfo lookup issued on behalf of a held peer. */
+    /** <p>Timeout for a RouterInfo lookup issued on behalf of a held peer. */
     private static final long ADDRESS_REFRESH_TIMEOUT_MS = 30 * 1000L;
 
     /**
-     * Timeout for a proactive RouterInfo refresh.
+     * <p>Timeout for a proactive RouterInfo refresh.
      * <p>Shorter than {@link #ADDRESS_REFRESH_TIMEOUT_MS}: this is a renewal, not
      * a recovery, and a search that has not answered in a quarter of the time has
      * missed the window in which it keeps the peer promotable.
@@ -7016,7 +7018,7 @@ public class ProfileOrganizer {
     private static final long REFRESH_TIMEOUT_MS = 15 * 1000L;
 
     /**
-     * How far back "a peer we have used" reaches for the refresh schedule, in ms.
+     * <p>How far back "a peer we have used" reaches for the refresh schedule, in ms.
      * <p>A day, not the hour the activity gauge uses. A RouterInfo refresh is
      * worth issuing for a peer selection may offer tomorrow, and the per-peer
      * cooldown, not the width of the set, is what bounds the cost.
@@ -7024,7 +7026,7 @@ public class ProfileOrganizer {
     static final long REFRESH_ACTIVITY_WINDOW_MS = 24 * 60 * 60 * 1000L;
 
     /**
-     * Property: how far ahead of the staleness bar a RouterInfo is refreshed, in
+     * <p>Property: how far ahead of the staleness bar a RouterInfo is refreshed, in
      * ms. Zero or less disables the proactive refresh.
      *
      * @return the refresh-ahead window in ms
@@ -7036,7 +7038,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Queue a proactive RouterInfo refresh for the peers the tiers are made of.
+     * <p>Queue a proactive RouterInfo refresh for the peers the tiers are made of.
      * <p>Must be called with the write lock held; it does no network work. The
      * lookups go out from {@link #refreshStaleRouterInfos()} after the lock is
      * released.
@@ -7078,7 +7080,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether one peer's RouterInfo should be refreshed now, and queue it if so.
+     * <p>Whether one peer's RouterInfo should be refreshed now, and queue it if so.
      *
      * @param peer the peer to consider
      * @param now current time in ms
@@ -7099,7 +7101,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Issue the queued RouterInfo refreshes.
+     * <p>Issue the queued RouterInfo refreshes.
      * <p>Called after the reorganize write lock is released, next to
      * {@link #refreshHeldPeers()}, and doubly bounded the same way - a per-drain
      * batch and a minimum interval - so a tier of any size cannot turn this into
@@ -7134,11 +7136,11 @@ public class ProfileOrganizer {
         }
     }
 
-    /** Refreshes dropped by the queue cap that have already been reported. */
+    /** <p>Refreshes dropped by the queue cap that have already been reported. */
     private int _refreshDroppedReported;
 
     /**
-     * Record that a stored profile was loaded for a peer the netdb cannot resolve.
+     * <p>Record that a stored profile was loaded for a peer the netdb cannot resolve.
      *
      * @param peer the peer whose RouterInfo is missing
      * @return true if recorded, false if the recovery list was already full
@@ -7147,7 +7149,7 @@ public class ProfileOrganizer {
     boolean noteMissingRouterInfo(Hash peer) { return _refresher.noteMissingRouterInfo(peer); }
 
     /**
-     * Whether enough time has passed to request the next batch of missing RouterInfos.
+     * <p>Whether enough time has passed to request the next batch of missing RouterInfos.
      *
      * @param now current time in milliseconds
      * @return true if the drain interval has elapsed
@@ -7156,7 +7158,7 @@ public class ProfileOrganizer {
     boolean mayDrainMissingRouterInfo(long now) { return _refresher.mayDrainMissingRouterInfo(now); }
 
     /**
-     * Hand over the next batch of peers whose RouterInfo should be requested.
+     * <p>Hand over the next batch of peers whose RouterInfo should be requested.
      *
      * @param now current time in milliseconds
      * @return the peers to look up, possibly empty
@@ -7165,7 +7167,7 @@ public class ProfileOrganizer {
     List<Hash> takeMissingRouterInfoBatch(long now) { return _refresher.takeMissingRouterInfoBatch(now); }
 
     /**
-     * Peers still waiting for their RouterInfo to be requested.
+     * <p>Peers still waiting for their RouterInfo to be requested.
      *
      * @return the number pending
      * @since 0.9.72+
@@ -7173,7 +7175,7 @@ public class ProfileOrganizer {
     int getMissingRouterInfoPending() { return _refresher.getMissingRouterInfoPending(); }
 
     /**
-     * Peers not recorded because the recovery list was full.
+     * <p>Peers not recorded because the recovery list was full.
      *
      * @return the number dropped
      * @since 0.9.72+
@@ -7181,7 +7183,7 @@ public class ProfileOrganizer {
     int getMissingRouterInfoDropped() { return _refresher.getMissingRouterInfoDropped(); }
 
     /**
-     * Compute the next strike count after a failure, applying time-window
+     * <p>Compute the next strike count after a failure, applying time-window
      * decay. A previous strike older than DEMOTE_STRIKE_DECAY_MS no longer
      * counts, so a peer that recovered is not demoted by one later failure.
      *
@@ -7200,7 +7202,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Demote a peer from fast/high-cap tiers when its direct-link latency is poor.
+     * <p>Demote a peer from fast/high-cap tiers when its direct-link latency is poor.
      * <p>{@code responseTimeMs} is the round trip through an entire multi-hop
      * tunnel, which {@code TestJob.noteSuccess} attributes to every peer in that
      * tunnel. That is a reasonable profile statistic but the wrong input for
@@ -7224,7 +7226,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a measured first-hop RTT warrants removal from the fast tiers.
+     * <p>Whether a measured first-hop RTT warrants removal from the fast tiers.
      * <p>Pure so the policy is testable without a populated profile. An unknown
      * measurement (negative) is never slow: we have not probed the peer, and
      * evicting on absent evidence would drain the tier of exactly the peers we
@@ -7240,7 +7242,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Remove a peer from the fast/high-cap tiers if its measured direct-link RTT
+     * <p>Remove a peer from the fast/high-cap tiers if its measured direct-link RTT
      * reaches the low-latency threshold.
      * <p>The threshold is unchanged at {@code router.peerTestTimeout * 2}; only the
      * measurement changed, from a whole tunnel to one hop.
@@ -7273,7 +7275,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a peer's tunnel acceptance is bad enough to exclude it, given its
+     * <p>Whether a peer's tunnel acceptance is bad enough to exclude it, given its
      * counts and the sample floor the tier in question applies.
      * <p>Pure decision. No context access, safe for unit tests. The tiers differ
      * in the floor they pass, and that difference is the whole point: high capacity
@@ -7301,7 +7303,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether the peer has been asked about at least {@code minRequests} tunnel
+     * <p>Whether the peer has been asked about at least {@code minRequests} tunnel
      * builds over its lifetime — the sample count {@link #isLowTunnelAcceptance}
      * needs before it will judge a peer's acceptance ratio at all. Timeouts are
      * in neither count, so this counts offers the peer answered, not attempts.
@@ -7323,7 +7325,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check if peer has low tunnel acceptance ratio, decided from its lifetime
+     * <p>Check if peer has low tunnel acceptance ratio, decided from its lifetime
      * accept/reject counts via {@link #excludedOnAcceptance}, then refined by
      * the low-sample or mature path.
      * Peers with no tunnel test history are judged by recent activity instead:
@@ -7389,7 +7391,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Small-sample decision: below {@link #MIN_TUNNEL_REQUESTS} lifetime
+     * <p>Small-sample decision: below {@link #MIN_TUNNEL_REQUESTS} lifetime
      * requests, apply the loose startup thresholds.
      *
      * @param profile the peer profile
@@ -7411,7 +7413,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Mature decision: effective minimum ratio, with a cooldown for
+     * <p>Mature decision: effective minimum ratio, with a cooldown for
      * recent bandwidth rejections.
      *
      * @param profile the peer profile
@@ -7457,7 +7459,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check if peer is a quality tunnel candidate: good acceptance ratio,
+     * <p>Check if peer is a quality tunnel candidate: good acceptance ratio,
      * selectable, and recently active. Used by tuner to adjust tier limits
      * based on viable peers, not just raw counts.
      *
@@ -7495,7 +7497,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Check if a peer has had recent tunnel failures (failed tests or builds).
+     * <p>Check if a peer has had recent tunnel failures (failed tests or builds).
      * Used to gate fast/high-cap tier admission when tier counts are healthy.
      * Requires more than 15 failures in the last hour AND a failure ratio
      * above 30% of agreed + rejected + failed — peers with
@@ -7526,7 +7528,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * True if the peer's decayed loss score is at or above
+     * <p>True if the peer's decayed loss score is at or above
      * {@link #PROP_LOSSY_THRESHOLD}. The score decays continuously by 50%
      * every 15 minutes since the last transport report, so a transient
      * congestion episode clears the gate in tens of minutes while a peer that
@@ -7543,7 +7545,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Same, judged against a threshold the caller resolved for the tier it is
+     * <p>Same, judged against a threshold the caller resolved for the tier it is
      * guarding. A tier that is deep enough to replace what it expels tolerates
      * less loss, so the same peer is high-loss in a 900-member tier and merely
      * tolerable in a 250-member one (see {@link #lossyThresholdFor(int, float)}).
@@ -7561,7 +7563,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * True if the peer is in loss probation: it was demoted from the fast/
+     * <p>True if the peer is in loss probation: it was demoted from the fast/
      * high-cap tiers for packet loss and has not yet produced fresh clean
      * evidence of recovery (see {@link #shouldReadmitLossy}). Also covers
      * peers whose decayed score is at or above the demotion threshold even if
@@ -7578,7 +7580,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Same, judged against a threshold resolved for the tier being guarded, so the
+     * <p>Same, judged against a threshold resolved for the tier being guarded, so the
      * probation check and the tier's loss bar agree with each other.
      *
      * @param profile profile whose loss demotion flag and loss score are checked
@@ -7600,7 +7602,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * True if a demoted peer may be re-admitted to the tiers: at least
+     * <p>True if a demoted peer may be re-admitted to the tiers: at least
      * {@link #LOSS_READMIT_MIN_AGE} has passed since the demotion AND the
      * transport has reported a loss ratio below the demotion threshold within
      * {@link #PROP_LOSSY_WINDOW}. A stale or absent ratio is not evidence of
@@ -7625,7 +7627,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Same, with the loss ratio a recovery report must fall below supplied by the
+     * <p>Same, with the loss ratio a recovery report must fall below supplied by the
      * caller, so a tier that tolerates more loss also reads peers back in at that
      * same bar instead of the global one.
      *
@@ -7644,7 +7646,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Pure decision behind {@link #shouldReadmitLossy}, pinned by tests.
+     * <p>Pure decision behind {@link #shouldReadmitLossy}, pinned by tests.
      * A peer never demoted is always allowed. A peer the transport has never
      * reported on is allowed too: there is no evidence of loss for it to answer,
      * and demanding a report from a peer we are sending no traffic to is a closed
@@ -7684,7 +7686,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Clear the loss demotion flag once a peer has been re-admitted, so the
+     * <p>Clear the loss demotion flag once a peer has been re-admitted, so the
      * cleared state is persisted and re-admission is not re-evaluated on every
      * reorganize. Must be called with the write lock held.
      *
@@ -7703,7 +7705,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Instantly remove a peer from the fast/high-capacity tiers when its decayed loss
+     * <p>Instantly remove a peer from the fast/high-capacity tiers when its decayed loss
      * score exceeds the threshold, and mark it for loss probation. Called from the
      * transport path via {@link ProfileManagerImpl} so a lossy peer is demoted as soon as its
      * retransmit ratio crosses the bar, instead of waiting for the next reorganize
@@ -7742,7 +7744,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The loss ratio to judge one peer against right now: the bar of the tier it is
+     * <p>The loss ratio to judge one peer against right now: the bar of the tier it is
      * listed in, or the configured threshold when it is in neither.
      * <p>Must be called with the write lock held - it reads both tier sizes.
      *
@@ -7760,7 +7762,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The moderate de-prioritization threshold in effect, read straight from
+     * <p>The moderate de-prioritization threshold in effect, read straight from
      * config (there is no Tuner override, unlike {@link #getLossyThreshold}).
      * Separate so a caller walking a whole candidate list can resolve both
      * thresholds once instead of paying two config lookups per candidate.
@@ -7774,7 +7776,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether a decayed loss score falls in the moderate band: at or above the
+     * <p>Whether a decayed loss score falls in the moderate band: at or above the
      * moderate threshold but below the demotion threshold. Such peers remain
      * eligible for the tiers. They never crossed the hard bar — but are
      * de-prioritized at selection time (see LOSSY_SELECTION_PENALTY).
@@ -7794,7 +7796,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Average loss ratio across the fast and high-capacity tiers with a fresh
+     * <p>Average loss ratio across the fast and high-capacity tiers with a fresh
      * measurement, as a fraction (0.0 - 1.0). Peers whose loss data is older than
      * {@link #PROP_LOSSY_WINDOW} are skipped; 0.0 if no fresh data. The tiers are
      * the baseline because the threshold governs demotion FROM them: as lossy peers
@@ -7811,7 +7813,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Average loss ratio across the fast tier with a fresh measurement, as a
+     * <p>Average loss ratio across the fast tier with a fresh measurement, as a
      * fraction (0.0 - 1.0); 0.0 if none. See {@link #getAverageLossRatio}.
      *
      * @return the mean fast-tier loss ratio as a fraction of 1.0, or 0.0 if no fresh data
@@ -7824,7 +7826,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Average loss ratio across the high-capacity tier with a fresh measurement,
+     * <p>Average loss ratio across the high-capacity tier with a fresh measurement,
      * as a fraction (0.0 - 1.0); 0.0 if none. See {@link #getAverageLossRatio}.
      *
      * @return the mean high-capacity-tier loss ratio as a fraction of 1.0, or 0.0 if no fresh data
@@ -7837,7 +7839,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Median loss ratio of the union of the fast and high-capacity tiers with a
+     * <p>Median loss ratio of the union of the fast and high-capacity tiers with a
      * fresh measurement, as a fraction (0.0 - 1.0). 0.0 if none. The median is
      * robust to the worst peers dragging the mean up, so the auto-tuned demotion
      * threshold tracks the typical tier member. See {@link #getAverageLossRatio}.
@@ -7852,7 +7854,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Mean loss ratio of the union of the given tiers, restricted to profiles
+     * <p>Mean loss ratio of the union of the given tiers, restricted to profiles
      * with a measurement fresh within {@link #PROP_LOSSY_WINDOW}.
      *
      * @param tiers the tier maps to average over
@@ -7868,7 +7870,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Median loss ratio of the union of the given tiers, restricted to profiles
+     * <p>Median loss ratio of the union of the given tiers, restricted to profiles
      * with a measurement fresh within {@link #PROP_LOSSY_WINDOW}.
      *
      * @param tiers the tier maps to average over
@@ -7883,7 +7885,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fresh loss ratios (positive and within {@link #PROP_LOSSY_WINDOW}) of the
+     * <p>Fresh loss ratios (positive and within {@link #PROP_LOSSY_WINDOW}) of the
      * union of the given tiers, sorted ascending; empty if none.
      *
      * @param tiers the tier maps to sample from
@@ -7908,7 +7910,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Fallback tier size for a threshold that scales with network size.
+     * <p>Fallback tier size for a threshold that scales with network size.
      * <p>Networks at or below {@link #SCALING_THRESHOLD} known routers use the
      * configured base; above it the base scales with a fraction of the network.
      *
@@ -7923,7 +7925,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Ceiling on the fast tier from the number of reachable peers.
+     * <p>Ceiling on the fast tier from the number of reachable peers.
      * <p>1.5x headroom over active for near-active peers, never below {@code base}.
      *
      * @param active peers reachable over any transport
@@ -7936,7 +7938,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Ceiling on the high-capacity tier from the number of reachable peers.
+     * <p>Ceiling on the high-capacity tier from the number of reachable peers.
      * <p>One per reachable peer, never below {@code base}.
      * <p>Was {@code active * 2}. That asks for more members than there are peers to
      * put in them: at 1221 active peers it set a target of 2442 for a tier that
@@ -7956,7 +7958,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Minimum number of peers to keep in the fast tier.
+     * <p>Minimum number of peers to keep in the fast tier.
      *
      * @return the minimum fast peers
      */
@@ -7966,7 +7968,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Variant taking the network size, for callers that already know it.
+     * <p>Variant taking the network size, for callers that already know it.
      * <p>{@code getKnownRouters()} walks every entry in the network database, which is
      * far too expensive to repeat once per candidate.
      *
@@ -7981,7 +7983,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The fast tier's minimum size, for callers outside this package.
+     * <p>The fast tier's minimum size, for callers outside this package.
      * <p>This is the number that means "the fast tier is stocked". The peer-supply
      * gate in {@link net.i2p.router.tunnel.pool.TunnelPeerSelector#scarceFastPeers(int)}
      * is expressed against it, so a router is not told its supply is ample at 23%
@@ -7997,7 +7999,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Maximum number of peers to keep in the fast tier, capped by active peers.
+     * <p>Maximum number of peers to keep in the fast tier, capped by active peers.
      *
      * @return the maximum fast peers
      */
@@ -8008,7 +8010,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Variant taking both expensive inputs, for callers that already have them.
+     * <p>Variant taking both expensive inputs, for callers that already have them.
      *
      * @param known routers in the network database
      * @param active peers currently reachable over any transport
@@ -8028,7 +8030,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Current number of peers in the fast tier.
+     * <p>Current number of peers in the fast tier.
      * Used by selectors to decide cross-pool diversity mode.
      *
      * @return fast tier size
@@ -8039,7 +8041,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Current high-capacity tier population.  Paired with
+     * <p>Current high-capacity tier population.  Paired with
      * {@link #getFastPeerCount} so first-hop selection can report the pool
      * it drew from: a 256-candidate sample means something very different
      * against a 200-peer tier (the whole pool) than a 1500-peer one (a
@@ -8053,7 +8055,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * The candidate-sample floor currently in effect, for logging.
+     * <p>The candidate-sample floor currently in effect, for logging.
      * @param ctx the router context
      * @return the floor passed to {@link #maxCandidateSample}
      * @since 0.9.71+
@@ -8063,7 +8065,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Maximum number of peers to keep in the high-capacity tier, capped by active peers.
+     * <p>Maximum number of peers to keep in the high-capacity tier, capped by active peers.
      *
      * @return the maximum high cap peers
      */
@@ -8074,7 +8076,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Variant taking both expensive inputs, for callers that already have them.
+     * <p>Variant taking both expensive inputs, for callers that already have them.
      *
      * @param known routers in the network database
      * @param active peers currently reachable over any transport
@@ -8093,7 +8095,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Minimum number of peers to keep in the high-capacity tier.
+     * <p>Minimum number of peers to keep in the high-capacity tier.
      *
      * @return the minimum high capacity peers
      */
@@ -8103,7 +8105,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Variant taking the network size, for callers that already know it.
+     * <p>Variant taking the network size, for callers that already know it.
      *
      * @param known routers in the network database
      * @return the minimum high capacity peers
@@ -8115,10 +8117,10 @@ public class ProfileOrganizer {
                                     defaultTierSize(known, _defaultMinHighCapPeers, 15));
     }
 
-    /** Shared formatter for the statistics display. */
+    /** <p>Shared formatter for the statistics display. */
     private static final DecimalFormat _fmt = new DecimalFormat("###,##0.00", new DecimalFormatSymbols(Locale.UK));
     /**
-     * Formats one number for the statistics display.
+     * <p>Formats one number for the statistics display.
      *
      * @param num the value to format
      * @return the formatted text
@@ -8126,7 +8128,7 @@ public class ProfileOrganizer {
     private static final String num(double num) {synchronized (_fmt) {return _fmt.format(num);} }
 
     /**
-     * Command-line entry point; reads profile dump files and prints thresholds.
+     * <p>Command-line entry point; reads profile dump files and prints thresholds.
      *
      * @param args paths to gzipped profile dump files
      */
@@ -8183,20 +8185,20 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Short-lived cache for {@link #getTunnelBuildSuccess}.  The 6 RateStat
+     * <p>Short-lived cache for {@link #getTunnelBuildSuccess}.  The 6 RateStat
      * lookups are expensive when called per-candidate in peer selection (up to
      * 400 peers × 6 lookups).  The ratio is a 10-minute rolling average, so
      * a 15s cache (&lt;2.5% staleness) eliminates ~40x redundant lookups with
      * negligible impact on decision accuracy.
      */
     private volatile double _cachedBuildSuccess = 1.0;
-    /** When the build success ratio was last read. */
+    /** <p>When the build success ratio was last read. */
     private volatile long _cachedBuildSuccessTime;
-    /** How long the cached build success ratio stays fresh. */
+    /** <p>How long the cached build success ratio stays fresh. */
     private static final long BUILD_SUCCESS_CACHE_MS = 15_000;
 
     /**
-     * Peers with zero tunnel history are allowed into fast/high-cap tiers if
+     * <p>Peers with zero tunnel history are allowed into fast/high-cap tiers if
      * they were heard from within this window.  Alive peers that haven't yet
      * built tunnels get a chance. Dead peers are excluded.  Under-performers
      * are evicted by existing mechanisms (latency, acceptance ratio, loss
@@ -8207,7 +8209,7 @@ public class ProfileOrganizer {
     private static final long NO_HISTORY_ACTIVITY_WINDOW_MS = 5 * 60 * 1000L;
 
     /**
-     * Maps an unknown build-success reading onto a neutral 1.0.
+     * <p>Maps an unknown build-success reading onto a neutral 1.0.
      * <p>An absent stat, or a window in which nothing has settled yet, is not evidence of
      * failure. Reading it as anything else would trip {@link #isLowBuildSuccess} and switch
      * off profile eviction, lengthen ghost cooldowns and put the first-hop selector into its
@@ -8223,7 +8225,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Tunnel build success ratio across the whole router, cached for
+     * <p>Tunnel build success ratio across the whole router, cached for
      * {@code BUILD_SUCCESS_CACHE_MS} because a single lookup costs several rate
      * reads. 1.0 (neutral) when the window is absent or empty - no data is not
      * evidence of an attack, and a 0 read would trip {@link #isLowBuildSuccess}
@@ -8253,7 +8255,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Whether recent tunnel build success is below the attack threshold.
+     * <p>Whether recent tunnel build success is below the attack threshold.
      *
      * @return whether low build success
      */
@@ -8263,7 +8265,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Persist the given profile to disk.
+     * <p>Persist the given profile to disk.
      *
      * @param profile profile to write
      */
@@ -8272,7 +8274,7 @@ public class ProfileOrganizer {
     }
 
       /**
-       * Calibrated latency floor across fast peers with data, computed during each
+       * <p>Calibrated latency floor across fast peers with data, computed during each
        * {@link #reorganize} as the mean of the fastest samples rather than of the
        * whole population.
        * <p>This is a second bound on the low-latency judgement, not a second
@@ -8291,7 +8293,7 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Compute average peer test response time across fast peers with data.
+     * <p>Compute average peer test response time across fast peers with data.
      * Pure decision — no write lock required; reads the already-rebuilt _fastPeers.
      *
      * @return the average RTT in ms, 0 if fewer than

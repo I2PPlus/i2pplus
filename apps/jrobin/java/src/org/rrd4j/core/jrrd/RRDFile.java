@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import org.rrd4j.core.InvalidRrdException;
 
 /**
- * This class is used read information from an RRD file. Writing to RRD files is not currently
+ * <p>This class is used read information from an RRD file. Writing to RRD files is not currently
  * supported. It uses NIO's RandomAccessFile to read the file
  *
  * <p>Currently this can read RRD files that were generated on Solaris (Sparc) and Linux (x86).
@@ -23,7 +23,7 @@ import org.rrd4j.core.InvalidRrdException;
 class RRDFile implements Constants {
 
     /**
-     * Constant <code>FLOAT_COOKIE_BIG_ENDIAN={0x5B, 0x1F, 0x2B, 0x43,
+     * <p>Constant <code>FLOAT_COOKIE_BIG_ENDIAN={0x5B, 0x1F, 0x2B, 0x43,
      * (byte) 0xC7, (byte) 0xC0, 0x25,
      * 0x2F}</code>
      */
@@ -32,7 +32,7 @@ class RRDFile implements Constants {
     };
 
     /**
-     * Constant <code>FLOAT_COOKIE_LITTLE_ENDIAN={0x2F, 0x25, (byte) 0xC0,
+     * <p>Constant <code>FLOAT_COOKIE_LITTLE_ENDIAN={0x2F, 0x25, (byte) 0xC0,
      * (byte) 0xC7, 0x43, 0x2B, 0x1F,
      * 0x5B}</code>
      */
@@ -40,13 +40,13 @@ class RRDFile implements Constants {
         0x2F, 0x25, (byte) 0xC0, (byte) 0xC7, 0x43, 0x2B, 0x1F, 0x5B
     };
 
-    /** Reflected cleaner method of the mapped buffer. */
+    /** <p>Reflected cleaner method of the mapped buffer. */
     private static final Method CLEANER_METHOD;
-    /** Reflected clean method of the mapped buffer. */
+    /** <p>Reflected clean method of the mapped buffer. */
     private static final Method CLEAN_METHOD;
-    /** Reflected unsafe method cleaning a buffer. */
+    /** <p>Reflected unsafe method cleaning a buffer. */
     private static final Method INVOKE_CLEANER;
-    /** Unsafe instance for unmapping, null if unavailable. */
+    /** <p>Unsafe instance for unmapping, null if unavailable. */
     private static final Object UNSAFE;
 
     static {
@@ -83,21 +83,21 @@ class RRDFile implements Constants {
         UNSAFE = us;
     }
 
-    /** Byte alignment of the values in the file. */
+    /** <p>Byte alignment of the values in the file. */
     private int alignment;
-    /** Byte size of a long in the file. */
+    /** <p>Byte size of a long in the file. */
     private int longSize = 4;
 
-    /** Stream backing the mapped file. */
+    /** <p>Stream backing the mapped file. */
     private final FileInputStream underlying;
-    /** Mapping of the whole file. */
+    /** <p>Mapping of the whole file. */
     private final MappedByteBuffer mappedByteBuffer;
 
-    /** Byte order of the values in the file. */
+    /** <p>Byte order of the values in the file. */
     private ByteOrder order;
 
     /**
-     * Open RRD file
+     * <p>Open RRD file
      * @param name the filesystem path of the RRD to memory-map
      * @throws IOException if the file cannot be opened or mapped
      */
@@ -106,7 +106,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Open RRD file
+     * <p>Open RRD file
      * @param file the RRD to memory-map read-only
      * @throws IOException if the file cannot be opened or mapped, or if it is
      *                     larger than 2**31 bytes, which a ByteBuffer cannot address
@@ -136,7 +136,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reads the data layout header of the file.
+     * <p>Reads the data layout header of the file.
      *
      * @param file the RRD file to read
      * @throws IOException if the file cannot be read
@@ -187,7 +187,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Finds a byte pattern in an array.
+     * <p>Finds a byte pattern in an array.
      *
      * @param pattern the bytes to find
      * @param array the array to search
@@ -199,7 +199,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reports the byte order of the mapped file.
+     * <p>Reports the byte order of the mapped file.
      * @return true when the order is big endian
      */
     boolean isBigEndian() {
@@ -207,7 +207,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Byte alignment this file was mapped with.
+     * <p>Byte alignment this file was mapped with.
      * @return 4 for 32 bit RRDs, 8 for 64 bit ones
      */
     int getAlignment() {
@@ -215,7 +215,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reads a big-endian 8-byte float at the read position.
+     * <p>Reads a big-endian 8-byte float at the read position.
      * @return the big-endian double read from the mapped file, advancing the position by 8 bytes
      */
     double readDouble() {
@@ -223,7 +223,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reads a 4-byte integer at the read position.
+     * <p>Reads a 4-byte integer at the read position.
      * @return the next 4-byte integer at the read position
      */
     int readInt() {
@@ -231,7 +231,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reads a long, narrowed to int, honouring this file's long size.
+     * <p>Reads a long, narrowed to int, honouring this file's long size.
      * @return the value read from the mapped file, narrowed to an int
      */
     int readLong() {
@@ -243,7 +243,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reads a fixed-width NUL-padded UTF-8 field.
+     * <p>Reads a fixed-width NUL-padded UTF-8 field.
      * @param maxLength the fixed field width to read, NUL padding included
      * @return the next fixed-width field decoded as UTF-8, with the NUL padding trimmed
      */
@@ -255,7 +255,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Skip bytes
+     * <p>Skip bytes
      * @param n the number of bytes to advance the read position by
      */
     void skipBytes(int n) {
@@ -263,7 +263,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Advances the read position to the given alignment boundary.
+     * <p>Advances the read position to the given alignment boundary.
      * @param boundary the alignment boundary in bytes to advance to
      * @return the bytes skipped, 0 if already aligned
      */
@@ -279,7 +279,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Advances the read position to the file's own alignment.
+     * <p>Advances the read position to the file's own alignment.
      * @return the bytes skipped, 0 if already aligned
      */
     int align() {
@@ -287,7 +287,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reports the current read position.
+     * <p>Reports the current read position.
      * @return the byte offset of the next read in the mapped file
      */
     long info() {
@@ -295,14 +295,14 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Reports the current read position.
+     * <p>Reports the current read position.
      * @return the byte offset of the next read
      */
     long getFilePointer() {
         return mappedByteBuffer.position();
     }
 
-    /** Unmaps the file so it can be deleted. */
+    /** <p>Unmaps the file so it can be deleted. */
     private void unmapFile() {
         if (mappedByteBuffer != null && mappedByteBuffer.isDirect()) {
             try {
@@ -327,7 +327,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Close the file
+     * <p>Close the file
      * @throws IOException if the underlying stream cannot be closed
      */
     void close() throws IOException {
@@ -338,7 +338,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Read bytes
+     * <p>Read bytes
      * @param bb the buffer to fill from the current read position
      */
     void read(ByteBuffer bb) {
@@ -350,7 +350,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Allocates a unival array at the current position.
+     * <p>Allocates a unival array at the current position.
      * @param size the number of elements the array holds
      * @return a new array of size elements
      */
@@ -359,7 +359,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Width of a long in this file, in bits.
+     * <p>Width of a long in this file, in bits.
      * @return 32 or 64, the long size times 8
      */
     int getBits() {
@@ -367,7 +367,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Moves the read position to an absolute offset.
+     * <p>Moves the read position to an absolute offset.
      * @param position the absolute byte offset to read from next
      */
     public void seek(long position) {
@@ -375,7 +375,7 @@ class RRDFile implements Constants {
     }
 
     /**
-     * Moves the read position to the end of the mapped region.
+     * <p>Moves the read position to the end of the mapped region.
      */
     public void seekToEndOfFile() {
         mappedByteBuffer.position(mappedByteBuffer.limit());

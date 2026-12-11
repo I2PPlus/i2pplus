@@ -14,7 +14,7 @@ import net.i2p.data.Destination;
 import net.i2p.util.Log;
 
 /**
- * Write a standard pcap file with a "TCP" packet that can be analyzed with
+ * <p>Write a standard pcap file with a "TCP" packet that can be analyzed with
  * standard tools such as wireshark.
  * <p>
  * The source and dest "IP" and "port" are fake but are generated from the
@@ -46,59 +46,59 @@ import net.i2p.util.Log;
  */
 public class PcapWriter implements Closeable, Flushable {
 
-    /** Big-endian pcap global header, see file format ref - 24 bytes. */
+    /** <p>Big-endian pcap global header, see file format ref - 24 bytes. */
     private static final byte[] FILE_HEADER = { (byte) 0xa1, (byte) 0xb2, (byte) 0xc3, (byte) 0xd4,
                                                 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0,
                                                 0, 0, (byte) 0xff, (byte) 0xff, 0, 0, 0, 1 };
 
-    /** Dummy MAC addresses, IPv4 ethertype. */
+    /** <p>Dummy MAC addresses, IPv4 ethertype. */
     private static final byte[] MAC_HEADER = { 1, 2, 3, 4, 5, 6,
                                                1, 2, 3, 4, 5, 6,
                                                (byte) 0x08, 0 };
-    /** First half of the fake IP header. */
+    /** <p>First half of the fake IP header. */
     private static final byte[] IP_HEADER_1 = { 0x45, 0 };  // the length goes after this
-    /** Second half of the fake IP header. */
+    /** <p>Second half of the fake IP header. */
     private static final byte[] IP_HEADER_2 = { 0x12, 0x34, 0x40, 0, 64, 6 };  // ID, flags, TTL and TCP
-    /** Placeholder address of an unknown peer. */
+    /** <p>Placeholder address of an unknown peer. */
     private static final byte[] UNK_IP = { (byte) 0xff, 0, 0, 0};
-    /** Placeholder address of our side. */
+    /** <p>Placeholder address of our side. */
     private static final byte[] MY_UNK_IP = {127, 0, 0, 0};
-    /** Max # of streaming lib payload bytes to dump. */
+    /** <p>Max # of streaming lib payload bytes to dump. */
     private static final int MAX_PAYLOAD_BYTES = 10;
 
-    /** Options - give our custom ones some mnemonics. */
+    /** <p>Options - give our custom ones some mnemonics. */
     private static final int MAX_OPTION_LEN = 40;
-    /** Option marking the end of the options. */
+    /** <p>Option marking the end of the options. */
     private static final byte OPTION_END = 0;
-    /** Option carrying the maximum segment size. */
+    /** <p>Option carrying the maximum segment size. */
     private static final byte OPTION_MSS = 2;
-    /** Option of the ping request. */
+    /** <p>Option of the ping request. */
     private static final byte OPTION_PING = 6;
-    /** Option of the ping reply. */
+    /** <p>Option of the ping reply. */
     private static final byte OPTION_PONG = 7;
-    /** Option requesting the signature. */
+    /** <p>Option requesting the signature. */
     private static final byte OPTION_SIGREQ = 0x55;
-    /** Option carrying the signature. */
+    /** <p>Option carrying the signature. */
     private static final byte OPTION_SIG = 0x56;
-    /** Option carrying our receive delay. */
+    /** <p>Option carrying our receive delay. */
     private static final byte OPTION_RDELAY = (byte) 0xde;
-    /** Option carrying our send delay. */
+    /** <p>Option carrying our send delay. */
     private static final byte OPTION_ODELAY = (byte) 0xd0;
-    /** Option carrying the sender's port. */
+    /** <p>Option carrying the sender's port. */
     private static final byte OPTION_FROM = (byte) 0xf0;
-    /** Option of the negative ack. */
+    /** <p>Option of the negative ack. */
     private static final byte OPTION_NACK = (byte) 0xac;
 
 
-    /** Stream the pcap records are written to. */
+    /** <p>Stream the pcap records are written to. */
     private final OutputStream _fos;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the pcap writer. */
+    /** <p>Logger for the pcap writer. */
     private final Log _log;
 
     /**
-     * Creates a new PcapWriter that writes to the specified file in the log directory.
+     * <p>Creates a new PcapWriter that writes to the specified file in the log directory.
      *
      * @param ctx the application context
      * @param file the filename to write (relative to the log directory)
@@ -113,7 +113,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * Closes the output stream, flushing any buffered data.
+     * <p>Closes the output stream, flushing any buffered data.
      * Errors during close are silently ignored.
      */
     @Override
@@ -126,7 +126,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * Flushes any buffered data to the underlying output stream.
+     * <p>Flushes any buffered data to the underlying output stream.
      * Errors during flush are logged but do not interrupt operation.
      */
     @Override
@@ -139,7 +139,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * Write an outbound packet to the pcap file.
+     * <p>Write an outbound packet to the pcap file.
      *
      * @param pkt the outbound packet to write
      * @throws IOException if the packet cannot be written
@@ -154,7 +154,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * Write an inbound packet to the pcap file.
+     * <p>Write an inbound packet to the pcap file.
      *
      * @param pkt the inbound packet to write
      * @param con the connection, may be null
@@ -170,7 +170,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * Write a packet to the pcap file in the proper format.
+     * <p>Write a packet to the pcap file in the proper format.
      *
      * @param pkt the packet to write
      * @param con the connection, may be null
@@ -354,7 +354,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * Calculate the lowest sequence number that has been acked through.
+     * <p>Calculate the lowest sequence number that has been acked through.
      *
      * @param pkt the packet containing ack information
      * @return the lowest acked-through sequence number (at least 0)
@@ -376,21 +376,21 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * Builder for TCP option blocks in the pcap output.
+     * <p>Builder for TCP option blocks in the pcap output.
      */
     private static class Options {
-        /** Buffer holding the options read. */
+        /** <p>Buffer holding the options read. */
         private final byte[] _b;
-        /** Valid length of the options buffer. */
+        /** <p>Valid length of the options buffer. */
         private int _len;
 
-        /** Reads the options of one packet. */
+        /** <p>Reads the options of one packet. */
         public Options() {
             _b = new byte[MAX_OPTION_LEN];
         }
 
         /**
-         * Returns the raw option data buffer (40 bytes long).
+         * <p>Returns the raw option data buffer (40 bytes long).
          * The caller must use {@link #size} to get the actual used length.
          *
          * @return the option data buffer
@@ -398,14 +398,14 @@ public class PcapWriter implements Closeable, Flushable {
         public byte[] getData() { return _b; }
 
         /**
-         * Returns the actual option length, rounded up to the next 4-byte boundary.
+         * <p>Returns the actual option length, rounded up to the next 4-byte boundary.
          *
          * @return the padded option length in bytes
          */
         public int size() { return ((_len + 3) / 4) * 4; }
 
         /**
-         * Add a zero-data option.
+         * <p>Add a zero-data option.
          *
          * @param type the option type byte
          */
@@ -414,7 +414,7 @@ public class PcapWriter implements Closeable, Flushable {
         }
 
         /**
-         * Add an option with integer data.
+         * <p>Add an option with integer data.
          *
          * @param type the option type byte
          * @param datalen the length of the data in bytes
@@ -437,7 +437,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * One's complement 2-byte checksum update.
+     * <p>One's complement 2-byte checksum update.
      *
      * @param checksum the running checksum
      * @param b the data to incorporate
@@ -448,7 +448,7 @@ public class PcapWriter implements Closeable, Flushable {
     }
 
     /**
-     * One's complement 2-byte checksum update.
+     * <p>One's complement 2-byte checksum update.
      *
      * @param checksum the running checksum
      * @param b the data to incorporate

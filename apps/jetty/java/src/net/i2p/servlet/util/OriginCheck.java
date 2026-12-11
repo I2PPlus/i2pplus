@@ -8,7 +8,7 @@ import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 
 /**
- * The Origin-header rule the console and the webapps apply to a POST.
+ * <p>The Origin-header rule the console and the webapps apply to a POST.
  * <p>
  * One rule for all of them. The console, the address book, SusiMail and I2PSnark
  * each carried their own copy of the parse-and-compare, and the copies drifted:
@@ -25,13 +25,13 @@ import net.i2p.util.Log;
 public class OriginCheck {
 
     /**
-     * The decision is stateless; this is declared so the class is not documented
+     * <p>The decision is stateless; this is declared so the class is not documented
      * as relying on an implicit default constructor.
      */
     public OriginCheck() {}
 
     /**
-     * Decide whether an Origin header is acceptable for a request to the given
+     * <p>Decide whether an Origin header is acceptable for a request to the given
      * Host header. Same-origin is allowed, as is a request where both sides are
      * loopback <em>and</em> the ports match; anything else is rejected.
      * <p>
@@ -115,7 +115,7 @@ public class OriginCheck {
     }
 
     /**
-     * The same decision read straight off the request.
+     * <p>The same decision read straight off the request.
      *
      * @param request the POST being guarded, read for its Origin and Host headers
      *                and for whether it arrived over TLS
@@ -129,7 +129,7 @@ public class OriginCheck {
     }
 
     /**
-     * Report a POST refused by {@link #isAllowed(HttpServletRequest)}.
+     * <p>Report a POST refused by {@link #isAllowed(HttpServletRequest)}.
      * <p>
      * This goes to the router log, not to the process's stderr: a refusal written
      * with println() lands in the service wrapper's log, where it is out of order
@@ -154,7 +154,7 @@ public class OriginCheck {
     }
 
     /**
-     * The same report written to a caller's log, so the wording can be checked
+     * <p>The same report written to a caller's log, so the wording can be checked
      * without a running router's log manager.
      *
      * @param log the log to write to
@@ -173,7 +173,7 @@ public class OriginCheck {
     }
 
     /**
-     * A header value as it goes into the log: markup stripped so an
+     * <p>A header value as it goes into the log: markup stripped so an
      * attacker-chosen Origin cannot write into the console's log page, and an
      * absent header named as such instead of printed as the word null.
      *
@@ -185,7 +185,7 @@ public class OriginCheck {
     }
 
     /**
-     * True when the host is a textual loopback name: an IPv4 address written in
+     * <p>True when the host is a textual loopback name: an IPv4 address written in
      * full inside 127/8, the IPv6 loopback in its written forms, or "localhost".
      * No DNS lookup is performed, so a hostname that happens to resolve to a
      * loopback address is not accepted - and neither is one that merely starts
@@ -217,7 +217,7 @@ public class OriginCheck {
     }
 
     /**
-     * Extract host from "host:port" or "[ipv6]:port".
+     * <p>Extract host from "host:port" or "[ipv6]:port".
      *
      * @param hostPort the header value to split
      * @return the host without brackets, or the input itself when no port is present
@@ -237,7 +237,7 @@ public class OriginCheck {
     }
 
     /**
-     * Extract port from "host:port" or "[ipv6]:port", default to defaultPort if not found.
+     * <p>Extract port from "host:port" or "[ipv6]:port", default to defaultPort if not found.
      *
      * @param hostPort the header value to split
      * @param defaultPort the port to assume when the value carries none
@@ -263,7 +263,7 @@ public class OriginCheck {
     }
 
     /**
-     * Parse a port written in a header value.
+     * <p>Parse a port written in a header value.
      *
      * @param s the digits after the colon
      * @return the port, or -1 if it is not a valid port number

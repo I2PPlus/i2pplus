@@ -10,19 +10,19 @@ import net.i2p.router.OutNetMessage;
 import net.i2p.router.RouterContext;
 
 /**
- * Serve as the gatekeeper for a tunnel with no hops, either inbound or outbound.
+ * <p>Serve as the gatekeeper for a tunnel with no hops, either inbound or outbound.
  *
  */
 class TunnelGatewayZeroHop extends TunnelGateway {
-    /** The tunnel this hop is the gateway of. */
+    /** <p>The tunnel this hop is the gateway of. */
     private final TunnelCreatorConfig _config;
-    /** Sends messages to the next hop. */
+    /** <p>Sends messages to the next hop. */
     private OutboundMessageDistributor _outDistributor;
-    /** Reads messages back from the next hop. */
+    /** <p>Reads messages back from the next hop. */
     private InboundMessageDistributor _inDistributor;
 
     /**
-     * Create a zero-hop gateway for the specified tunnel.
+     * <p>Create a zero-hop gateway for the specified tunnel.
      * @param context the router context passed to the superclass and to the message distributor
      * @param config the tunnel's configuration, which determines the direction and destination
      */
@@ -36,7 +36,7 @@ class TunnelGatewayZeroHop extends TunnelGateway {
     }
 
     /**
-     * Add a message to be sent down the tunnel, where we are the inbound gateway.
+     * <p>Add a message to be sent down the tunnel, where we are the inbound gateway.
      * This requires converting the message included in the TGM from an
      * UnknownI2NPMessage to the correct message class.
      * See TunnelGatewayMessage for details.
@@ -64,7 +64,7 @@ class TunnelGatewayZeroHop extends TunnelGateway {
     }
 
     /**
-     * Add a message to be sent down the tunnel (immediately forwarding it to the
+     * <p>Add a message to be sent down the tunnel (immediately forwarding it to the
      * {@link InboundMessageDistributor} or {@link OutboundMessageDistributor}, as
      * necessary).
      *

@@ -10,7 +10,7 @@ import java.util.RandomAccess;
 import org.junit.Test;
 
 /**
- * Tests for out-of-order chunk handling in {@link PeerState#getOutstandingRequest}: a chunk
+ * <p>Tests for out-of-order chunk handling in {@link PeerState#getOutstandingRequest}: a chunk
  * arriving before its predecessors must be matched (not dropped), preceding requests must be
  * requeued rather than lost, and the matched request must be removed exactly once.
  *
@@ -21,21 +21,21 @@ import org.junit.Test;
  */
 public class GetOutstandingRequestTest {
 
-    /** Size of one requested block, the unit the queue is built in. */
+    /** <p>Size of one requested block, the unit the queue is built in. */
     private static final int CHUNK = 16384;
 
-    /** Piece length the three-chunk queue fits in, in bytes. */
+    /** <p>Piece length the three-chunk queue fits in, in bytes. */
     private static final int PLEN = 3 * CHUNK;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public GetOutstandingRequestTest() {}
 
     /**
-     * A partial piece of the default three-chunk length.
+     * <p>A partial piece of the default three-chunk length.
      *
      * @param piece the piece number
      * @return a partial piece that three whole chunks fit in
@@ -45,7 +45,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * A partial piece long enough to hold {@code chunks} whole chunks, for a queue deeper
+     * <p>A partial piece long enough to hold {@code chunks} whole chunks, for a queue deeper
      * than the three-chunk default.
      *
      * @param piece the piece number
@@ -57,7 +57,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * PeerState with the private request queue populated via reflection.
+     * <p>PeerState with the private request queue populated via reflection.
      *
      * @param requests the requests to install into the private queue
      * @return a choked, unconnected peer state whose queue holds the given requests
@@ -79,7 +79,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * Whole-chunk requests for one piece, in the order they would have been sent.
+     * <p>Whole-chunk requests for one piece, in the order they would have been sent.
      *
      * @param pp the piece they belong to
      * @param chunks how many requests to build
@@ -94,7 +94,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * A chunk that arrives in order matches the head of the queue and consumes exactly it.     *
+     * <p>A chunk that arrives in order matches the head of the queue and consumes exactly it.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
 
@@ -109,7 +109,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * A chunk that arrives before its predecessors is matched, not dropped, and the requests
+     * <p>A chunk that arrives before its predecessors is matched, not dropped, and the requests
      * stepped over it are requeued rather than lost.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
@@ -128,7 +128,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * The requests stepped over go back at the tail, in the order they were sent, so a
+     * <p>The requests stepped over go back at the tail, in the order they were sent, so a
      * non-fast peer is still asked for them and none is dropped.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
@@ -147,7 +147,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * A matching chunk is still found behind a request for a different piece.     *
+     * <p>A matching chunk is still found behind a request for a different piece.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
 
@@ -164,7 +164,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * A chunk for a piece we never asked for matches nothing.     *
+     * <p>A chunk for a piece we never asked for matches nothing.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
 
@@ -175,7 +175,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * A chunk whose length is not the one we asked for matches nothing.     *
+     * <p>A chunk whose length is not the one we asked for matches nothing.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
 
@@ -186,7 +186,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * A request queue deep enough that the matching chunk is the last one scanned: the chunk
+     * <p>A request queue deep enough that the matching chunk is the last one scanned: the chunk
      * is matched, and the requests stepped over it come back in the order they were sent.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
@@ -207,7 +207,7 @@ public class GetOutstandingRequestTest {
     }
 
     /**
-     * The queue supports positional access in constant time, which is what the arrival path
+     * <p>The queue supports positional access in constant time, which is what the arrival path
      * depends on.     *
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible
      */
@@ -222,7 +222,7 @@ public class GetOutstandingRequestTest {
     // ---- helpers ------------------------------------------------------------
 
     /**
-     * An empty queue, for the checks that look at the queue itself rather than its contents.
+     * <p>An empty queue, for the checks that look at the queue itself rather than its contents.
      *
      * @return a peer state with no requests outstanding
      * @throws Throwable if the torrent bytes cannot be parsed or the private field is inaccessible

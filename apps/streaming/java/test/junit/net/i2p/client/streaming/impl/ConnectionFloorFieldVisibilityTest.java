@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Cross-thread visibility of the goodput floor detector. The ACK path writes
+ * <p>Cross-thread visibility of the goodput floor detector. The ACK path writes
  * these fields while FloorCheckEvent reads them on the timer thread to decide
  * whether a connection has stalled. They were plain long/double fields, which
  * the JMM does not require to be read atomically and gives no ordering guarantee
@@ -27,12 +27,12 @@ import org.junit.Test;
 public class ConnectionFloorFieldVisibilityTest {
 
     /**
-     * Reads the declaration through reflection and holds nothing of its own.
+     * <p>Reads the declaration through reflection and holds nothing of its own.
      */
     public ConnectionFloorFieldVisibilityTest() {
     }
 
-    /** Every floor-detector field shared between the ACK path and the timer thread,
+    /** <p>Every floor-detector field shared between the ACK path and the timer thread,
      *  plus the arming latch the ACK path holds the timer behind. */
     private static final List<String> FLOOR_FIELDS = Arrays.asList(
         "_floorBaselineBps",
@@ -54,7 +54,7 @@ public class ConnectionFloorFieldVisibilityTest {
         }
     }
 
-    /** The 64-bit fields are the ones a plain read may tear. */
+    /** <p>The 64-bit fields are the ones a plain read may tear. */
     @Test
     public void testWideFieldsAreVolatile() {
         for (String name : Arrays.asList("_floorBaselineBps", "_floorSampleBytes",
@@ -67,7 +67,7 @@ public class ConnectionFloorFieldVisibilityTest {
         }
     }
 
-    /** The narrow fields carry no tearing risk but still need the visibility edge. */
+    /** <p>The narrow fields carry no tearing risk but still need the visibility edge. */
     @Test
     public void testNarrowFieldsAreVolatile() {
         for (String name : Arrays.asList("_floorSamples", "_floorBelowCount", "_lastStallState")) {
@@ -77,7 +77,7 @@ public class ConnectionFloorFieldVisibilityTest {
     }
 
     /**
-     * The set is complete: every field the floor check reads on the timer thread
+     * <p>The set is complete: every field the floor check reads on the timer thread
      * and the ACK path writes is covered here.
      */
     @Test
@@ -92,7 +92,7 @@ public class ConnectionFloorFieldVisibilityTest {
     }
 
     /**
-     * Guards against the list drifting away from the class: every non-final field
+     * <p>Guards against the list drifting away from the class: every non-final field
      * named floor or progress in Connection is in the list. Final fields such as
      * the FloorCheckEvent object itself are excluded - a final reference needs no
      * volatile to publish the object it points at.

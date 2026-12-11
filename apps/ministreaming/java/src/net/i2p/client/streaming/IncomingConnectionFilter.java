@@ -3,13 +3,13 @@ package net.i2p.client.streaming;
 import net.i2p.data.Destination;
 
 /**
- * Something that filters incoming streaming connections.
+ * <p>Something that filters incoming streaming connections.
  * @since 0.9.40
  */
 public interface IncomingConnectionFilter {
 
     /**
-     * Check if the destination should be allowed to establish an incoming connection.
+     * <p>Check if the destination should be allowed to establish an incoming connection.
      *
      * @param d the destination that wants to establish an
      *          incoming connection
@@ -18,7 +18,7 @@ public interface IncomingConnectionFilter {
     public boolean allowDestination(Destination d);
 
     /**
-     * Utility implementation that allows all incoming connections.
+     * <p>Utility implementation that allows all incoming connections.
      */
     public static final IncomingConnectionFilter ALLOW =
         new IncomingConnectionFilter() {
@@ -28,7 +28,7 @@ public interface IncomingConnectionFilter {
         };
 
     /**
-     * Utility implementation that denies all incoming connections.
+     * <p>Utility implementation that denies all incoming connections.
      */
     public static final IncomingConnectionFilter DENY =
         new IncomingConnectionFilter() {

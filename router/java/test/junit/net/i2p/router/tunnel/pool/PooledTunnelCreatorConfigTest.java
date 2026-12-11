@@ -13,7 +13,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests for PooledTunnelCreatorConfig state tracking.
+ * <p>Tests for PooledTunnelCreatorConfig state tracking.
  *
  * @since 0.9.70+
  */
@@ -94,7 +94,7 @@ public class PooledTunnelCreatorConfigTest {
     }
 
     /**
-     * The first-hop re-warm must fire on exactly one strike: the last one at
+     * <p>The first-hop re-warm must fire on exactly one strike: the last one at
      * which the tunnel is still alive to benefit. Earlier strikes have not
      * committed to blaming the peer, so a DatabaseLookupMessage round-trip
      * would only add load to a path that may merely be congested; the

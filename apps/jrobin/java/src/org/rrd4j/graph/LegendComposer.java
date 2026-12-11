@@ -4,38 +4,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Handles legend composition and layout for RRD graphs. Manages text positioning, alignment, and
+ * <p>Handles legend composition and layout for RRD graphs. Manages text positioning, alignment, and
  * spacing within the legend area.
  */
 class LegendComposer implements RrdGraphConstants {
-    /** The graph definition being composed. */
+    /** <p>The graph definition being composed. */
     private final RrdGraphDef gdef;
-    /** Where the legend is drawn. */
+    /** <p>Where the legend is drawn. */
     private final ImageWorker worker;
 
-    /** X-coordinate for legend placement */
+    /** <p>X-coordinate for legend placement */
     private final int legX;
 
-    /** Y-coordinate for legend placement */
+    /** <p>Y-coordinate for legend placement */
     private int legY;
 
-    /** Available width for legend content */
+    /** <p>Available width for legend content */
     private final int legWidth;
 
-    /** Spacing between legend elements */
+    /** <p>Spacing between legend elements */
     private final double interLegendSpace;
 
-    /** Line height for legend text */
+    /** <p>Line height for legend text */
     private final double leading;
 
-    /** Line height for small legend text */
+    /** <p>Line height for small legend text */
     private final double smallLeading;
 
-    /** Space around legend boxes */
+    /** <p>Space around legend boxes */
     private final double boxSpace;
 
     /**
-     * Creates a legend composer with specified positioning and dimensions.
+     * <p>Creates a legend composer with specified positioning and dimensions.
      *
      * @param generator graph generator for font and spacing calculations
      * @param legX x-coordinate for legend placement
@@ -54,7 +54,7 @@ class LegendComposer implements RrdGraphConstants {
         boxSpace = generator.getBoxSpace();
     }
     /**
-     * Lays out every valid graph comment as one or more legend lines
+     * <p>Lays out every valid graph comment as one or more legend lines
      * @return the legend y offset, left just below the block that was placed
      */
 
@@ -73,29 +73,29 @@ class LegendComposer implements RrdGraphConstants {
         return legY;
     }
     /**
-     * Line-style graph element with configurable width and color.
+     * <p>Line-style graph element with configurable width and color.
      */
 
     class Line {
-        /** The marker last processed. */
+        /** <p>The marker last processed. */
         private Markers lastMarker;
-        /** Width of the widest legend line so far. */
+        /** <p>Width of the widest legend line so far. */
         private double width;
-        /** Leading spaces used to align the current line. */
+        /** <p>Leading spaces used to align the current line. */
         private int spaceCount;
-        /** True to skip right-justifying the values. */
+        /** <p>True to skip right-justifying the values. */
         private boolean noJustification;
-        /** Comment lines waiting to be drawn. */
+        /** <p>Comment lines waiting to be drawn. */
         private final List<CommentText> comments = new ArrayList<>();
 
         /**
-         * Creates an empty line, holding no comments and no measured width yet.
+         * <p>Creates an empty line, holding no comments and no measured width yet.
          */
         Line() {
             clear();
         }
         /**
-         * Discards the line's comments and resets its width and marker state
+         * <p>Discards the line's comments and resets its width and marker state
          */
 
         void clear() {
@@ -106,7 +106,7 @@ class LegendComposer implements RrdGraphConstants {
             comments.clear();
         }
         /**
-         * Reports whether the line has room for the comment and may honour its alignment
+         * <p>Reports whether the line has room for the comment and may honour its alignment
          * @param comment the candidate comment, measured against the unused legend width
          * @return true if the line can still hold the comment and honour the current alignment
          */
@@ -133,7 +133,7 @@ class LegendComposer implements RrdGraphConstants {
             return width + commentWidth <= legWidth;
         }
         /**
-         * Appends a comment, widening the line and recording its marker as the new last marker
+         * <p>Appends a comment, widening the line and recording its marker as the new last marker
          * @param comment the comment to append, whose marker becomes the line's new last marker
          */
 
@@ -149,6 +149,7 @@ class LegendComposer implements RrdGraphConstants {
             comments.add(comment);
         }
         /**
+         * <p>
          * Places the line's comments according to the last marker and advances the legend y offset
          * @param isLastLine true for the legend's closing line, which spreads the comments over the
                   full legend width even when no \J justification marker was given
@@ -195,7 +196,7 @@ class LegendComposer implements RrdGraphConstants {
         }
 
         /**
-         * Measures a comment line.
+         * <p>Measures a comment line.
          *
          * @param comment the line to measure
          * @return its width, in pixels
@@ -209,7 +210,7 @@ class LegendComposer implements RrdGraphConstants {
             return commentWidth;
         }
         /**
-         * Assigns an x and y coordinate to each of the line's comments
+         * <p>Assigns an x and y coordinate to each of the line's comments
          *
          * @param xStart the x coordinate of the first comment
          * @param space the gap to leave between consecutive comments

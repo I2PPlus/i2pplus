@@ -12,7 +12,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Where the context puts its logs. The log directory used to be the router's data
+ * <p>Where the context puts its logs. The log directory used to be the router's data
  * directory, so every path that asked the context where logs go still wrote into
  * the same flat directory as the config, the netDb and the peer profiles. It is a
  * directory of its own now, and the two ways of choosing it - the
@@ -27,18 +27,18 @@ import org.junit.rules.TemporaryFolder;
 public class LogDirTest {
 
     /**
-     * Runs the log-directory cases; it holds no state.
+     * <p>Runs the log-directory cases; it holds no state.
      */
     public LogDirTest() {}
 
     /**
-     * Holds the directory used as the config dir.
+     * <p>Holds the directory used as the config dir.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * With nothing configured, the log dir is a logs/ under the router dir, the
+     * <p>With nothing configured, the log dir is a logs/ under the router dir, the
      * router dir is still the config dir, and the directory exists before any
      * logging happens - the context creates it at construction.
      */
@@ -56,7 +56,7 @@ public class LogDirTest {
     }
 
     /**
-     * The property still wins over the default, which is what the launcher scripts,
+     * <p>The property still wins over the default, which is what the launcher scripts,
      * {@code MultiRouter} and the module test harnesses rely on.
      */
     @Test

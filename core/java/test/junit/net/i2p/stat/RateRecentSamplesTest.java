@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for {@link Rate}'s retained-sample ring and ledger counters:
+ * <p>Tests for {@link Rate}'s retained-sample ring and ledger counters:
  * {@link Rate#getRecentSamples(int)}, {@link Rate#getCoalesceCount} and
  * {@link Rate#getCoalesceBacklogCollapses}.
  *
@@ -28,10 +28,10 @@ import static org.junit.Assert.*;
  */
 public class RateRecentSamplesTest {
 
-    /** Period short enough that {@code period - SLACK} is negative: always due. */
+    /** <p>Period short enough that {@code period - SLACK} is negative: always due. */
     private static final long ALWAYS_DUE_PERIOD = 1;
 
-    /** 2100ms puts the due threshold at 100ms, reachable without a long sleep. */
+    /** <p>2100ms puts the due threshold at 100ms, reachable without a long sleep. */
     private static final long NEAR_SLACK_PERIOD = 2100;
 
     private static Rate coalescedRate(long period, int coalesces) {
@@ -76,7 +76,7 @@ public class RateRecentSamplesTest {
     }
 
     /**
-     * Fixed size, by construction: the ring is written from the coalesce path under
+     * <p>Fixed size, by construction: the ring is written from the coalesce path under
      * two monitors and must not be able to grow the heap. Overfilling it keeps only
      * the newest entries.
      */
@@ -91,7 +91,7 @@ public class RateRecentSamplesTest {
     }
 
     /**
-     * Oldest first, and strictly increasing in step stamp. A consumer backfilling
+     * <p>Oldest first, and strictly increasing in step stamp. A consumer backfilling
      * from this list relies on both: an RRD rejects a timestamp that does not
      * advance, so a list in the wrong order would silently write nothing.
      */
@@ -109,7 +109,7 @@ public class RateRecentSamplesTest {
     }
 
     /**
-     * The ring has to carry the values because {@code RateSummaryListener.add} cannot
+     * <p>The ring has to carry the values because {@code RateSummaryListener.add} cannot
      * report a step stamp — a backfilling listener has no other way to know which
      * step a sample is for. Compared against the rate's own getters, since the
      * coalesce path rescales event time by how far over the period the visit was.
@@ -156,7 +156,7 @@ public class RateRecentSamplesTest {
     }
 
     /**
-     * On-time coalesces stamp the due step and leave the grid there, so the stamp is
+     * <p>On-time coalesces stamp the due step and leave the grid there, so the stamp is
      * fully determined by the creation instant and the period — independent of when
      * the test happened to run.
      *
@@ -184,7 +184,7 @@ public class RateRecentSamplesTest {
     }
 
     /**
-     * A starved timer cannot be replayed — a rate holds only the current partial
+     * <p>A starved timer cannot be replayed — a rate holds only the current partial
      * period — so the backlog collapses into the current step and is counted. The
      * tell is that the stamp is the current time rather than the missed due step.
      *
@@ -212,7 +212,7 @@ public class RateRecentSamplesTest {
     }
 
     /**
-     * After a collapse the grid is aligned again, so the next visit resumes one step
+     * <p>After a collapse the grid is aligned again, so the next visit resumes one step
      * per period instead of collapsing forever. Without the realignment the count
      * would climb on every coalesce and a single stall would cost every later step.
      *
@@ -241,7 +241,7 @@ public class RateRecentSamplesTest {
     }
 
     /**
-     * The grid instant and the real visit instant are separate things, and conflating
+     * <p>The grid instant and the real visit instant are separate things, and conflating
      * them would rescale {@code _lastTotalEventTime} by the grid error — a few ms of
      * timer jitter — instead of by how long the data actually accrued. The grid
      * error is negative whenever the visit lands before the due instant, which turns

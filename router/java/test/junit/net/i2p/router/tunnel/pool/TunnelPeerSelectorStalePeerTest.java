@@ -16,7 +16,7 @@ import net.i2p.router.peermanager.ProfileOrganizer;
 import net.i2p.util.Clock;
 
 /**
- * Tests for TunnelPeerSelector.isStalePeer: unprofiled (never-heard-of) peers
+ * <p>Tests for TunnelPeerSelector.isStalePeer: unprofiled (never-heard-of) peers
  * must NOT be considered stale — they are potential newcomers during pool
  * recovery. Profiled peers are always checked against the activity window
  * regardless of uptime; the startup grace no longer exempts stale profiled peers.
@@ -61,7 +61,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * A profile last heard from/about long ago (outside the 8h window).
+     * <p>A profile last heard from/about long ago (outside the 8h window).
      *
      * @return a mocked PeerProfile with both last-heard times at 0, so it reads as
      *         never heard of
@@ -74,7 +74,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * A profile heard from within the activity window.
+     * <p>A profile heard from within the activity window.
      *
      * @return a mocked PeerProfile heard from 1 second ago and heard about 2
      *         seconds ago, relative to the test clock
@@ -110,7 +110,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * A zero-length window makes even a freshly-heard peer stale, whatever the
+     * <p>A zero-length window makes even a freshly-heard peer stale, whatever the
      * active-peer count the recomputing form would have derived. The keepalive
      * and first-hop loops hand one computed window to the per-peer check.
      */
@@ -122,7 +122,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * The same profile that is stale under the 8h ladder window is fresh under
+     * <p>The same profile that is stale under the 8h ladder window is fresh under
      * a year-long one: the window handed in decides, not the ladder.
      */
     @Test
@@ -135,7 +135,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * A peer with no profile is never stale, whatever the window: excluding
+     * <p>A peer with no profile is never stale, whatever the window: excluding
      * newcomers would starve the pool during recovery.
      */
     @Test
@@ -145,7 +145,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * The cutoff is now minus the window and the comparison is &lt;, so a peer
+     * <p>The cutoff is now minus the window and the comparison is &lt;, so a peer
      * heard from exactly on the boundary is still fresh and one ms older is
      * stale.
      */
@@ -162,7 +162,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * Staleness needs both contacts to have aged out — a peer we keep hearing
+     * <p>Staleness needs both contacts to have aged out — a peer we keep hearing
      * about from other routers is still a usable first hop.
      */
     @Test
@@ -186,7 +186,7 @@ public class TunnelPeerSelectorStalePeerTest {
     }
 
     /**
-     * The no-window overload is a convenience wrapper: it fetches the ladder
+     * <p>The no-window overload is a convenience wrapper: it fetches the ladder
      * window once and hands it to the three-argument form. Pinning that both
      * forms agree, and that a peer heard from a second ago is fresh through
      * the wrapper, keeps the wrapper from quietly checking against some other

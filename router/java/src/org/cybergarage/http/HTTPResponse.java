@@ -8,13 +8,14 @@ package org.cybergarage.http;
 import java.io.InputStream;
 import org.cybergarage.util.Debug;
 
-/** HTTP response message with status code, headers, and content body. */
+/** <p>HTTP response message with status code, headers, and content body. */
 public class HTTPResponse extends HTTPPacket {
     ////////////////////////////////////////////////
     //	Constructor
     ////////////////////////////////////////////////
 
     /**
+     * <p>
      * Creates a new HTTP response with default settings. Sets HTTP version to 1.1, content type to
      * HTML, server name, and empty content.
      */
@@ -26,7 +27,7 @@ public class HTTPResponse extends HTTPPacket {
     }
 
     /**
-     * Creates a copy of an existing HTTP response.
+     * <p>Creates a copy of an existing HTTP response.
      *
      * @param httpRes HTTP response to copy
      */
@@ -35,7 +36,7 @@ public class HTTPResponse extends HTTPPacket {
     }
 
     /**
-     * Creates an HTTP response by parsing from an input stream.
+     * <p>Creates an HTTP response by parsing from an input stream.
      *
      * @param in input stream containing the HTTP response
      */
@@ -44,7 +45,7 @@ public class HTTPResponse extends HTTPPacket {
     }
 
     /**
-     * Creates an HTTP response from an HTTP socket.
+     * <p>Creates an HTTP response from an HTTP socket.
      *
      * @param httpSock HTTP socket containing the response data
      */
@@ -59,7 +60,7 @@ public class HTTPResponse extends HTTPPacket {
     private int statusCode = 0;
 
     /**
-     * Sets the HTTP status code of this response.
+     * <p>Sets the HTTP status code of this response.
      *
      * @param code HTTP status code (e.g., 200, 404, 500)
      */
@@ -68,7 +69,7 @@ public class HTTPResponse extends HTTPPacket {
     }
 
     /**
-     * Gets the HTTP status code of this response.
+     * <p>Gets the HTTP status code of this response.
      *
      * @return HTTP status code, or parsed status code from first line if not explicitly set
      */
@@ -79,7 +80,7 @@ public class HTTPResponse extends HTTPPacket {
     }
 
     /**
-     * Checks if this response has a successful status code.
+     * <p>Checks if this response has a successful status code.
      *
      * @return true if status code is in the 2xx range, false otherwise
      */
@@ -88,7 +89,7 @@ public class HTTPResponse extends HTTPPacket {
     }
 
     /**
-     * Gets the status line string of this HTTP response.
+     * <p>Gets the status line string of this HTTP response.
      *
      * @return status line in format "HTTP/version code message"
      */
@@ -107,7 +108,7 @@ public class HTTPResponse extends HTTPPacket {
     ////////////////////////////////////////////////
 
     /**
-     * Return the full header string for this HTTP response.
+     * <p>Return the full header string for this HTTP response.
      *
      * @return the header string
      */
@@ -135,7 +136,7 @@ public class HTTPResponse extends HTTPPacket {
         return str.toString();
     }
 
-    /** Outputs the full HTTP response to the debug log. */
+    /** <p>Outputs the full HTTP response to the debug log. */
     public void print() {
         Debug.message(toString());
     }

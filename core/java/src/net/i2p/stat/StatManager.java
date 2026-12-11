@@ -16,26 +16,26 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Coordinate the management of various frequencies and rates within I2P components,
+ * <p>Coordinate the management of various frequencies and rates within I2P components,
  * both allowing central update and retrieval, as well as distributed creation and
  * use.  This does not provide any persistence, but the data structures exposed can be
  * read and updated to manage the complete state.
  *
  */
 public class StatManager {
-    /** The context whose stats are managed. */
+    /** <p>The context whose stats are managed. */
     private final I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
-    /** Stat name to FrequencyStat. */
+    /** <p>Stat name to FrequencyStat. */
     private final ConcurrentHashMap<String, FrequencyStat> _frequencyStats;
 
-    /** Stat name to RateStat. */
+    /** <p>Stat name to RateStat. */
     private final ConcurrentHashMap<String, RateStat> _rateStats;
 
     /**
-     * Memoized {@link #getStatsByGroup()} result, dropped whenever a stat is
+     * <p>Memoized {@link #getStatsByGroup()} result, dropped whenever a stat is
      * created or removed. Stats are registered at startup, so the walks here
      * are paid once rather than once per render. The memoized map and its
      * sets are never mutated after build; callers copy them as before.
@@ -43,21 +43,21 @@ public class StatManager {
     private volatile Map<String, SortedSet<String>> _statsByGroupCache;
 
     /**
-     * Drop the memoized group map: a stat was just created or removed.
+     * <p>Drop the memoized group map: a stat was just created or removed.
      */
     private void invalidateStatsByGroup() {
         _statsByGroupCache = null;
     }
 
     /**
-     * Off-timer queue for summary listener delivery, shared by every rate this
+     * <p>Off-timer queue for summary listener delivery, shared by every rate this
      * manager creates. One thread serves the whole table; a per-rate queue would
      * mean a thread per rate.
      */
     private final RateSampleDelivery _delivery;
 
     /**
-     * Total coalesce failures isolated since startup, across all stats.
+     * <p>Total coalesce failures isolated since startup, across all stats.
      * <p>Nonzero means at least one stat stopped recording. It is reported rather
      * than absorbed because the failure it counts is silent by nature: a skipped
      * rate produces no exception for anyone to notice.
@@ -65,7 +65,7 @@ public class StatManager {
     private final AtomicLong _coalesceFailures = new AtomicLong();
 
     /**
-     * Clock value of the last completed coalesce sweep, or 0 if none has run.
+     * <p>Clock value of the last completed coalesce sweep, or 0 if none has run.
      * <p>This is a heartbeat for the whole stat subsystem. The sweep runs on the
      * shared coalesce timer, so it can stop without any exception: the task is
      * simply queued behind other work and never runs. Nothing inside the stats
@@ -77,29 +77,29 @@ public class StatManager {
     private volatile long _lastCoalesceSweepAt;
 
     /**
-     * Number of completed coalesce sweeps, used by tests and by the watchdog to
+     * <p>Number of completed coalesce sweeps, used by tests and by the watchdog to
      * distinguish "never ran" from "ran once then stopped".
      */
     private final AtomicLong _coalesceSweeps = new AtomicLong();
 
     /**
-     * Log one coalesce-failure line per this many failures. The first is always
+     * <p>Log one coalesce-failure line per this many failures. The first is always
      * logged; after that a stat failing every cycle would otherwise emit one ERROR
      * per coalesce period for the life of the router.
      */
     private static final long COALESCE_FAILURE_LOG_INTERVAL = 1000;
 
-    /** Writes since the stats files were last coalesced. */
+    /** <p>Writes since the stats files were last coalesced. */
     private int coalesceCounter;
 
-    /** Frequency stats are coalesced every this many minutes. */
+    /** <p>Frequency stats are coalesced every this many minutes. */
     private static final int FREQ_COALESCE_RATE = 9;
 
-    /** Enables full stat collection; default false. */
+    /** <p>Enables full stat collection; default false. */
     public static final String PROP_STAT_FULL = "stat.full";
 
     /**
-     * The stat manager should only be constructed and accessed through the
+     * <p>The stat manager should only be constructed and accessed through the
      * application context.  This constructor should only be used by the
      * appropriate application context itself.
      *
@@ -114,7 +114,7 @@ public class StatManager {
     }
 
     /**
-     * Shut down the statistics manager and clear all statistics.
+     * <p>Shut down the statistics manager and clear all statistics.
      *
      * @since 0.8.8
      */
@@ -128,7 +128,7 @@ public class StatManager {
     }
 
     /**
-     * Create a new statistic to monitor the frequency of some event.
+     * <p>Create a new statistic to monitor the frequency of some event.
      * The stat is ONLY created if the {@code stat.full} property is true or we are not in the router context.
      *
      * @param name unique name of the statistic
@@ -142,7 +142,7 @@ public class StatManager {
     }
 
     /**
-     * Create a new statistic to monitor the frequency of some event.
+     * <p>Create a new statistic to monitor the frequency of some event.
      * The stat is always created, independent of the {@code stat.full} setting or context.
      *
      * @param name unique name of the statistic
@@ -158,7 +158,7 @@ public class StatManager {
     }
 
     /**
-     * Resolve a frequency stat by name, creating it if it does not exist yet, and
+     * <p>Resolve a frequency stat by name, creating it if it does not exist yet, and
      * return the handle to it.
      * <p>Lets a caller on a repeated event stop re-resolving the name. The handle
      * stays valid until {@link #removeFrequencyStat} or {@link #shutdown}; there is
@@ -187,7 +187,7 @@ public class StatManager {
     }
 
     /**
-     * Remove a frequency stat by name.
+     * <p>Remove a frequency stat by name.
      * <p>Any handle previously returned by {@link #getOrCreateFrequencyStat} is
      * orphaned by this and must not be used again.
      *
@@ -200,7 +200,7 @@ public class StatManager {
     }
 
     /**
-     * Create a new statistic to monitor the average value and confidence of some action.
+     * <p>Create a new statistic to monitor the average value and confidence of some action.
      * The stat is ONLY created if the {@code stat.full} property is true or we are not in the router context.
      *
      * @param name unique name of the statistic
@@ -214,7 +214,7 @@ public class StatManager {
     }
 
     /**
-     * Create a new statistic to monitor the average value and confidence of some action.
+     * <p>Create a new statistic to monitor the average value and confidence of some action.
      * The stat is always created, independent of the {@code stat.full} setting or context.
      *
      * @param name unique name of the statistic
@@ -233,7 +233,7 @@ public class StatManager {
     }
 
     /**
-     * Resolve a rate stat by name, creating it if it does not exist yet, and return
+     * <p>Resolve a rate stat by name, creating it if it does not exist yet, and return
      * the handle to it.
      * <p>Lets a caller reporting the same stat repeatedly avoid the string-keyed
      * map lookup that {@link #addRateData(String, long)} pays on every call.
@@ -271,7 +271,7 @@ public class StatManager {
     }
 
     /**
-     * Sum of {@link Rate#getCoalesceSkips} across every rate in the table.
+     * <p>Sum of {@link Rate#getCoalesceSkips} across every rate in the table.
      * <p>A rate normally skips one coalesce per period, so this grows steadily and
      * is not by itself a problem. It is reported so that a rate which stopped
      * coalescing entirely can be told apart from one that is merely visited early.
@@ -287,7 +287,7 @@ public class StatManager {
     }
 
     /**
-     * Sum of {@link Rate#getCoalesceBacklogCollapses} across every rate in the
+     * <p>Sum of {@link Rate#getCoalesceBacklogCollapses} across every rate in the
      * table.
      * <p>Unlike a skip, a collapse is permanent: the steps it abandoned can never
      * be written, so every count here is a gap in the graph data. Zero is the
@@ -306,7 +306,7 @@ public class StatManager {
     }
 
     /**
-     * Samples evicted because the delivery queue hit its hard capacity.
+     * <p>Samples evicted because the delivery queue hit its hard capacity.
      * <p>Unlike {@link RateSampleDelivery#getSuperseded} this must never happen:
      * same-step supersession means a slow consumer does not grow the queue, so
      * reaching the cap means the consumer is not draining at all. Surfaced here
@@ -321,7 +321,7 @@ public class StatManager {
     }
 
     /**
-     * Samples replaced in place by a newer value for the same archive step.
+     * <p>Samples replaced in place by a newer value for the same archive step.
      * <p>High but non-zero is normal under load and is not loss - only one value
      * per step is storable and the newest is the correct one. A count that stops
      * advancing while {@link #getSamplePending} climbs means the consumer has
@@ -335,7 +335,7 @@ public class StatManager {
     }
 
     /**
-     * Coalesced samples waiting to be handed to their listener.
+     * <p>Coalesced samples waiting to be handed to their listener.
      *
      * @return current queue depth, zero when delivery is keeping up
      * @since 0.9.71+
@@ -345,7 +345,7 @@ public class StatManager {
     }
 
     /**
-     * Age of the oldest sample still waiting for delivery.
+     * <p>Age of the oldest sample still waiting for delivery.
      * <p>The direct measure of delivery lag, and therefore the only signal that
      * distinguishes a stalled consumer from a rate that has stopped coalescing:
      * both leave the graph frozen, but only the second one drains this queue.
@@ -358,7 +358,7 @@ public class StatManager {
     }
 
     /**
-     * Remove a rate stat by name.
+     * <p>Remove a rate stat by name.
      * <p>Any handle previously returned by {@link #getOrCreateRateStat} is
      * orphaned by this and must not be used again.
      *
@@ -370,6 +370,7 @@ public class StatManager {
     }
 
     /**
+     * <p>
      * Update the given frequency statistic, taking note that an event occurred (and recalculating all frequencies).
      *
      * @param name the stat name
@@ -381,6 +382,7 @@ public class StatManager {
     }
 
     /**
+     * <p>
      * Update the given rate statistic, taking note that the given data point was received (and recalculating all rates).
      *
      * @param name the stat name
@@ -394,6 +396,7 @@ public class StatManager {
     }
 
     /**
+     * <p>
      * Update the given rate statistic, taking note that the given data point was received (and recalculating all rates).
      * Zero duration.
      *
@@ -408,7 +411,7 @@ public class StatManager {
     }
 
     /**
-     * Coalesce all rate stats and periodically coalesce frequency stats, isolating
+     * <p>Coalesce all rate stats and periodically coalesce frequency stats, isolating
      * every stat from every other.
      * <p>Isolation is the whole point of this method. It runs as one pass over the
      * whole table on the shared coalesce timer, so a single exception escaping a
@@ -456,7 +459,7 @@ public class StatManager {
     }
 
     /**
-     * How long ago the last coalesce sweep completed, or -1 if none ever has.
+     * <p>How long ago the last coalesce sweep completed, or -1 if none ever has.
      * <p>Callers use this to distinguish a rate that will not coalesce from a
      * coalesce task that is not running. A sweep older than a few rate periods
      * means the latter, which no counter inside this package can report.
@@ -474,7 +477,7 @@ public class StatManager {
     }
 
     /**
-     * Whether any coalesce sweep has ever completed.
+     * <p>Whether any coalesce sweep has ever completed.
      *
      * @return true if at least one sweep has completed
      * @since 0.9.71+
@@ -484,7 +487,7 @@ public class StatManager {
     }
 
     /**
-     * Count an isolated coalesce failure and log it, naming the stat at fault.
+     * <p>Count an isolated coalesce failure and log it, naming the stat at fault.
      * <p>ERROR rather than WARN because the failure is silent data loss, and
      * {@code logger.defaultLevel} is ERROR: a WARN would be suppressed in a default
      * configuration and the loss would go unnoticed. ERROR also reaches the
@@ -511,7 +514,7 @@ public class StatManager {
     }
 
     /**
-     * Total coalesce failures isolated since startup.
+     * <p>Total coalesce failures isolated since startup.
      * <p>Zero is the healthy state. Nonzero means at least one stat has silently
      * stopped recording; the log line names which one.
      *
@@ -523,7 +526,7 @@ public class StatManager {
     }
 
     /**
-     * Misnamed, as it returns a FrequencyStat, not a Frequency.
+     * <p>Misnamed, as it returns a FrequencyStat, not a Frequency.
      *
      * @param name the stat name
      * @return the FrequencyStat, or null if no stat of that name is registered
@@ -533,7 +536,7 @@ public class StatManager {
     }
 
     /**
-     * Misnamed, as it returns a RateStat, not a Rate.
+     * <p>Misnamed, as it returns a RateStat, not a Rate.
      *
      * @param name the stat name
      * @return the RateStat, or null if no stat of that name is registered
@@ -543,7 +546,7 @@ public class StatManager {
     }
 
     /**
-     * Names of all frequency statistics.
+     * <p>Names of all frequency statistics.
      *
      * @return a copy of the frequency stat names
      */
@@ -552,7 +555,7 @@ public class StatManager {
     }
 
     /**
-     * Names of all rate statistics.
+     * <p>Names of all rate statistics.
      *
      * @return a copy of the rate stat names
      */
@@ -561,7 +564,7 @@ public class StatManager {
     }
 
     /**
-     * Whether the given stat is a monitored rate.
+     * <p>Whether the given stat is a monitored rate.
      *
      * @param statName the stat name
      * @return true if a RateStat is registered under that name
@@ -571,7 +574,7 @@ public class StatManager {
     }
 
     /**
-     * Whether the given stat is a monitored frequency.
+     * <p>Whether the given stat is a monitored frequency.
      *
      * @param statName the stat name
      * @return true if a FrequencyStat is registered under that name
@@ -581,7 +584,7 @@ public class StatManager {
     }
 
     /**
-     * Group name (untranslated String) to a SortedSet of untranslated stat names.
+     * <p>Group name (untranslated String) to a SortedSet of untranslated stat names.
      * Map is unsorted.
      * @return the stats by group
      */
@@ -614,7 +617,7 @@ public class StatManager {
     }
 
     /**
-     * Save memory by not creating stats unless they are required for router operation.
+     * <p>Save memory by not creating stats unless they are required for router operation.
      * For backward compatibility of any external clients, always returns false if not in router context.
      *
      * @param statName stat being registered; the decision applies to every
@@ -626,7 +629,7 @@ public class StatManager {
     }
 
     /**
-     * Serializes all Frequencies and Rates to the provided OutputStream.
+     * <p>Serializes all Frequencies and Rates to the provided OutputStream.
      *
      * @param out to write to
      * @param prefix to use when serializing

@@ -13,12 +13,12 @@ import java.nio.ByteBuffer;
 import net.i2p.data.Destination;
 
 /**
- * Interface for sending streaming data to a SAM client.
+ * <p>Interface for sending streaming data to a SAM client.
  */
 
 interface SAMStreamReceiver {
     /**
-     * Sends the result of a stream send operation.
+     * <p>Sends the result of a stream send operation.
      * @param id the stream connection ID the answer belongs to
      * @param result the result code sent to the client, such as OK or TIMEOUT
      * @param bufferState state of the buffer
@@ -27,14 +27,14 @@ interface SAMStreamReceiver {
     public void streamSendAnswer( int id, String result, String bufferState ) throws IOException;
 
     /**
-     * Notifies that the outwards buffer is free for writing.
+     * <p>Notifies that the outwards buffer is free for writing.
      * @param id the stream connection ID whose send buffer has drained
      * @throws IOException if writing to the client socket fails
      */
     public void notifyStreamSendBufferFree( int id ) throws IOException;
 
     /**
-     * Notify about a new incoming connection.
+     * <p>Notify about a new incoming connection.
      *
      * @param id New connection id
      * @param dest Destination sent to the client in base64 form
@@ -43,7 +43,7 @@ interface SAMStreamReceiver {
     public void notifyStreamIncomingConnection ( int id, Destination dest ) throws IOException;
 
     /**
-     * Notify about a new outgoing connection.
+     * <p>Notify about a new outgoing connection.
      *
      * @param id New connection id
      * @param result status code sent in the STREAM STATUS reply
@@ -53,7 +53,7 @@ interface SAMStreamReceiver {
     public void notifyStreamOutgoingConnection(int id, String result, String msg) throws IOException;
 
     /**
-     * Transmit a byte array from I2P to a SAM client.
+     * <p>Transmit a byte array from I2P to a SAM client.
      *
      * @param id Connection id the bytes were received on
      * @param data Byte array to be received
@@ -63,7 +63,7 @@ interface SAMStreamReceiver {
 
     // FIXME: this interface should be cleaner
     /**
-     * Notify that a connection has been closed.
+     * <p>Notify that a connection has been closed.
      *
      * @param id Connection id that was closed
      * @param result Disconnection reason ("OK" or something else)
@@ -73,7 +73,7 @@ interface SAMStreamReceiver {
     public void notifyStreamDisconnection(int id, String result, String msg) throws IOException;
 
     /**
-     * Stop receiving data.
+     * <p>Stop receiving data.
      *
      */
     public void stopStreamReceiving();

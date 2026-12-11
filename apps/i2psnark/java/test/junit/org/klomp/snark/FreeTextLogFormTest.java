@@ -24,7 +24,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Pins which log values may carry brackets. The console log viewer links any
+ * <p>Pins which log values may carry brackets. The console log viewer links any
  * bracketed six characters as a router and any bracketed eight as a lease set
  * (apps/routerconsole/jsp/js/refreshLogs.js), so a hash-shaped run inside a
  * torrent name or an exception message becomes a link to an object that does
@@ -34,13 +34,13 @@ import static org.junit.Assert.*;
 public class FreeTextLogFormTest {
 
     /**
-     * One run of the checks over which log values may carry brackets and which must not.
+     * <p>One run of the checks over which log values may carry brackets and which must not.
      */
     public FreeTextLogFormTest() {
     }
 
     /**
-     * A 32-byte destination hash, the shortest thing worth naming.
+     * <p>A 32-byte destination hash, the shortest thing worth naming.
      *
      * @return the hash, filled with a counting pattern
      */
@@ -53,7 +53,7 @@ public class FreeTextLogFormTest {
     }
 
     /**
-     * A scene release name carries its group tag in brackets, and a tag like
+     * <p>A scene release name carries its group tag in brackets, and a tag like
      * [WEBRip] is exactly six characters, so it is link-shaped and the brackets
      * come off.
      */
@@ -62,14 +62,14 @@ public class FreeTextLogFormTest {
         assertEquals("Some Movie WEBRip", SnarkLogFormatter.name("Some Movie [WEBRip]"));
     }
 
-    /** An eight-character bracketed run is lease-set shaped, so it too is cut. */
+    /** <p>An eight-character bracketed run is lease-set shaped, so it too is cut. */
     @Test
     public void testEightCharacterTagIsNotLinked() {
         assertEquals("release lxyzdo5p", SnarkLogFormatter.name("release [lxyzdo5p]"));
     }
 
     /**
-     * A run that is not six or eight characters cannot be read as a hash, so the
+     * <p>A run that is not six or eight characters cannot be read as a hash, so the
      * name is left exactly as the user wrote it.
      */
     @Test
@@ -80,7 +80,7 @@ public class FreeTextLogFormTest {
     }
 
     /**
-     * A destination this class renders keeps its brackets - that is the form the
+     * <p>A destination this class renders keeps its brackets - that is the form the
      * viewer links, and the whole point of the renderer.
      */
     @Test
@@ -91,7 +91,7 @@ public class FreeTextLogFormTest {
         assertEquals(10, s.length());
     }
 
-    /** An exception message is free text, so a hash-shaped tag in it is cut. */
+    /** <p>An exception message is free text, so a hash-shaped tag in it is cut. */
     @Test
     public void testReasonLosesHashShapedBrackets() {
         assertEquals("closed by [x] peer Gk4vTq",
@@ -99,7 +99,7 @@ public class FreeTextLogFormTest {
     }
 
     /**
-     * The name budget is spent on the text that is actually shown, not on
+     * <p>The name budget is spent on the text that is actually shown, not on
      * brackets that were going to be removed anyway.
      */
     @Test
@@ -110,7 +110,7 @@ public class FreeTextLogFormTest {
         assertTrue(name, name.endsWith("..."));
     }
 
-    /** Nothing to name is still "none", brackets or no brackets. */
+    /** <p>Nothing to name is still "none", brackets or no brackets. */
     @Test
     public void testNothingToName() {
         assertEquals("none", SnarkLogFormatter.name(null));

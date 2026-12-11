@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for the next-hop lookup retry gate
+ * <p>Tests for the next-hop lookup retry gate
  * ({@link BuildHandler#shouldRetryLookup}): a timed-out local netdb miss may
  * be retried only while a full second attempt still fits inside the
  * originator's build-request budget.
@@ -19,11 +19,11 @@ public class BuildHandlerLookupRetryTest {
     private static final int LOOKUP_MS = 5_000;
     private static final int REQUEST_MS = 15_000;
     /**
-     * A share of 100% leaves the budget as it was before the share existed, so
+     * <p>A share of 100% leaves the budget as it was before the share existed, so
      * the pins below are about the retry gate and not about the share.
      */
     private static final int FULL_SHARE = 100;
-    /** The share the router ships with. */
+    /** <p>The share the router ships with. */
     private static final int SHARE = BuildHandler.DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT;
 
     @Test
@@ -84,7 +84,7 @@ public class BuildHandlerLookupRetryTest {
     }
 
     /**
-     * At the shipped share the budget a retry must fit inside is half the
+     * <p>At the shipped share the budget a retry must fit inside is half the
      * originator's reply timeout, so a second attempt that could only land after
      * the caller has already been rejected is not started at all.
      */

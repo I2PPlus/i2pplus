@@ -9,20 +9,20 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * Static methods to filter individual lines.
+ * <p>Static methods to filter individual lines.
  * Moved from I2PTunnelIRCClient.java.
  *
  * @since 0.8.9
  */
 abstract class IRCFilter {
      /**
-      * Constructor for subclasses; the line filters in this base class are static.
+      * <p>Constructor for subclasses; the line filters in this base class are static.
       */
 
      IRCFilter() {}
 
     /**
-     * Why a stream call failed, as one log segment and no stack trace. The class
+     * <p>Why a stream call failed, as one log segment and no stack trace. The class
      * name is the diagnosis: SocketTimeoutException is our read timeout,
      * SocketException is the peer hanging up, and Socket closed is a session the
      * other filter already ended.
@@ -46,7 +46,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * One throwable as a class name and message, on one line: a cause's message
+     * <p>One throwable as a class name and message, on one line: a cause's message
      * may itself carry newlines, and the result goes after an arrow.
      *
      * @param t the throwable to name, non-null
@@ -61,7 +61,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Whether a stream failure is only the echo of a teardown the other filter
+     * <p>Whether a stream failure is only the echo of a teardown the other filter
      * already reported: the first filter to notice a break closes the socket, and
      * the other one then fails with "Socket closed" and nothing else.
      *
@@ -74,7 +74,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Whether one throwable carries streaming's local-close message.
+     * <p>Whether one throwable carries streaming's local-close message.
      *
      * @param t the throwable to test, non-null
      * @return true when its message is exactly "Socket closed"
@@ -83,11 +83,11 @@ abstract class IRCFilter {
         return "Socket closed".equals(t.getMessage());
     }
 
-    /** Characters of protocol line an echo carries before cutting it. */
+    /** <p>Characters of protocol line an echo carries before cutting it. */
     private static final int ECHO_MAX = 72;
 
     /**
-     * The log form of one protocol line the filter passed through unchanged.
+     * <p>The log form of one protocol line the filter passed through unchanged.
      * <p>An IRC wire line runs to 512 characters (rfc1459 sec. 2.3) and is one
      * indivisible value, so it is cut rather than wrapped: all 5,219 echoed rows
      * in a 75-minute window ran past the log's width, the longest to 479
@@ -105,7 +105,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * The command word of a protocol line - a numeric reply, or the verb - with
+     * <p>The command word of a protocol line - a numeric reply, or the verb - with
      * any server prefix and everything after the command left out.
      *
      * @param line the protocol line, non-null
@@ -124,7 +124,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Whether an echoed line is traffic the filter only forwards.
+     * <p>Whether an echoed line is traffic the filter only forwards.
      * <p>The echo exists to follow what the filter does to a line, and 70% of
      * the rows it produced in a 75-minute window were lines the filter never
      * touches: WHOIS listings (352, 353), the MOTD block, and the keepalive
@@ -148,7 +148,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Whether the line is part of the MOTD block - 372 body, 375 start, 376 end.
+     * <p>Whether the line is part of the MOTD block - 372 body, 375 start, 376 end.
      * Those are counted and reported as one row rather than echoed one by one.
      *
      * @param line the protocol line, non-null
@@ -161,7 +161,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Whether the line is numeric 376, the last line of the MOTD block, where
+     * <p>Whether the line is numeric 376, the last line of the MOTD block, where
      * the count of the block is reported.
      *
      * @param line the protocol line, non-null
@@ -173,7 +173,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Whether a command word is a three-digit numeric reply, the only form an
+     * <p>Whether a command word is a three-digit numeric reply, the only form an
      * IRC server numbers a response in.
      *
      * @param cmd the command word from {@link #commandOf(String)}
@@ -183,14 +183,14 @@ abstract class IRCFilter {
         return cmd.length() == 3 && cmd.chars().allMatch(Character::isDigit);
     }
 
-    /** Whether inbound DCC connections are allowed at all. */
+    /** <p>Whether inbound DCC connections are allowed at all. */
     private static final boolean ALLOW_ALL_DCC_IN = false;
-    /** Does not override DCC handling. */
+    /** <p>Does not override DCC handling. */
     private static final boolean ALLOW_ALL_CTCP_IN = false;
-    /** Does not override DCC handling. */
+    /** <p>Does not override DCC handling. */
     private static final boolean ALLOW_ALL_CTCP_OUT = false;
 
-    /** Commands accepted from the remote side. */
+    /** <p>Commands accepted from the remote side. */
     private static final Set<String> _allowedInbound;
     static {
         final String[] allowedCommands =
@@ -221,7 +221,7 @@ abstract class IRCFilter {
 
     /**
      *
-     * Modify or filter a single inbound line.
+     * <p>Modify or filter a single inbound line.
      *
      * @param s the single inbound line to filter, without its trailing newline
      * @param expectedPong holds the PONG token a three field PING expects back; reset on use
@@ -329,7 +329,7 @@ abstract class IRCFilter {
         return null;
     }
 
-    /** Commands accepted from the local side. */
+    /** <p>Commands accepted from the local side. */
     private static final Set<String> _allowedOutbound;
     static {
         final String[] allowedCommands =
@@ -451,7 +451,7 @@ abstract class IRCFilter {
 
     /**
      *
-     * Modify or filter a single outbound line.
+     * <p>Modify or filter a single outbound line.
      *
      * @param s the single outbound line to filter, without its trailing newline
      * @param expectedPong cleared, then filled by filterPing with the PONG a 3-field PING expects
@@ -521,7 +521,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Rewrite a PING so the server replies to a nonce we remember.
+     * <p>Rewrite a PING so the server replies to a nonce we remember.
      * Rewriting avoids sending our proxy's IP address in the PONG.
      *
      * @param field the split line
@@ -557,7 +557,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Allow PRIVMSG/NOTICE, blocking CTCP (except ACTION, DCC, and XDCC).
+     * <p>Allow PRIVMSG/NOTICE, blocking CTCP (except ACTION, DCC, and XDCC).
      *
      * @param s the original line
      * @param field the split line
@@ -607,7 +607,7 @@ abstract class IRCFilter {
     }
 
     /**
-     * Sanitize a USER line, replacing hostname and servername.
+     * <p>Sanitize a USER line, replacing hostname and servername.
      *
      * @param s the original line
      * @param field the split line

@@ -10,7 +10,7 @@ import org.cybergarage.util.*;
 import org.cybergarage.xml.*;
 
 /**
- * Data container for UPnP service information and metadata.
+ * <p>Data container for UPnP service information and metadata.
  *
  * <p>This class extends NodeData to represent service definitions from UPnP device descriptions. It
  * encapsulates metadata about services including action listeners, subscribers, and service
@@ -33,7 +33,7 @@ import org.cybergarage.xml.*;
  */
 public class ServiceData extends NodeData {
     /**
-     * Creates an empty service data record.
+     * <p>Creates an empty service data record.
      */
     public ServiceData() {}
 
@@ -44,7 +44,7 @@ public class ServiceData extends NodeData {
     private ListenerList controlActionListenerList = new ListenerList();
 
     /**
-     * Returns the control action listener list.
+     * <p>Returns the control action listener list.
      *
      * @return the listeners registered to receive this service's control actions
      */
@@ -59,7 +59,7 @@ public class ServiceData extends NodeData {
     private Node scpdNode = null;
 
     /**
-     * Returns the service control protocol description node.
+     * <p>Returns the service control protocol description node.
      *
      * @return the parsed service control protocol description node, null if none was set
      */
@@ -68,7 +68,7 @@ public class ServiceData extends NodeData {
     }
 
     /**
-     * Records the service control protocol description.
+     * <p>Records the service control protocol description.
      *
      * @param node the parsed service control protocol description to hold
      */
@@ -83,7 +83,7 @@ public class ServiceData extends NodeData {
     private SubscriberList subscriberList = new SubscriberList();
 
     /**
-     * Returns the subscribers registered for this service.
+     * <p>Returns the subscribers registered for this service.
      *
      * @return the subscribers currently registered for this service
      */
@@ -98,7 +98,7 @@ public class ServiceData extends NodeData {
     private String descriptionURL = "";
 
     /**
-     * Returns the URL of the device description document.
+     * <p>Returns the URL of the device description document.
      *
      * @return the URL of the device description document this service came from
      */
@@ -107,7 +107,7 @@ public class ServiceData extends NodeData {
     }
 
     /**
-     * Records the URL of the device description document.
+     * <p>Records the URL of the device description document.
      *
      * @param descriptionURL the URL of the device description document this service came from
      */
@@ -122,7 +122,7 @@ public class ServiceData extends NodeData {
     private String sid = "";
 
     /**
-     * Returns the subscription identifier for this service.
+     * <p>Returns the subscription identifier for this service.
      *
      * @return the subscription identifier issued for this service
      */
@@ -131,7 +131,7 @@ public class ServiceData extends NodeData {
     }
 
     /**
-     * Records the subscription identifier for this service.
+     * <p>Records the subscription identifier for this service.
      *
      * @param id the subscription identifier issued for this service
      */
@@ -146,7 +146,7 @@ public class ServiceData extends NodeData {
     private long timeout = 0;
 
     /**
-     * Returns the requested subscription duration.
+     * <p>Returns the requested subscription duration.
      *
      * @return the subscription duration in seconds, 0 when the subscription was never leased
      */
@@ -155,7 +155,7 @@ public class ServiceData extends NodeData {
     }
 
     /**
-     * Records the requested subscription duration.
+     * <p>Records the requested subscription duration.
      *
      * @param value the subscription duration in seconds requested at lease time
      */

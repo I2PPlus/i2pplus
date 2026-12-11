@@ -32,7 +32,7 @@ import java.util.ResourceBundle;
 import java.util.function.Function;
 
 /**
- * Access to the localizable resources used by a doclet.
+ * <p>Access to the localizable resources used by a doclet.
  * The resources are split across two resource bundles:
  * one that contains format-neutral strings common to
  * all supported formats, and one that contains strings
@@ -46,7 +46,7 @@ public class Resources {
     protected Function<String, String> mapper;
 
     /**
-     * Creates a {@code Resources} object to provide access the resource
+     * <p>Creates a {@code Resources} object to provide access the resource
      * bundles used by a doclet.
      *
      * @param locale           the locale to be used when accessing the
@@ -66,7 +66,7 @@ public class Resources {
     }
 
     /**
-     * Returns the string for the given key from one of the doclet's
+     * <p>Returns the string for the given key from one of the doclet's
      * resource bundles. If the current {@code mapper} is not {@code null},
      * it will be applied to the {@code key} before looking up the resulting
      * key in the resource bundle(s).
@@ -89,7 +89,7 @@ public class Resources {
     }
 
     /**
-     * Returns the string for the given key (after applying the current
+     * <p>Returns the string for the given key (after applying the current
      * {@code mapper} if it is not {@code null}) from one of the doclet's
      * resource bundles, substituting additional arguments into
      * into the resulting string with {@link MessageFormat#format}.

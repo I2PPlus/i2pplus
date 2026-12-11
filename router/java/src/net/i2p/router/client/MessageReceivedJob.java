@@ -19,23 +19,23 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Async job to notify the client that a new message is available for them,
+ * <p>Async job to notify the client that a new message is available for them,
  * or just send it directly if specified.
  */
 class MessageReceivedJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The runner delivering the message. */
+    /** <p>The runner delivering the message. */
     private final ClientConnectionRunner _runner;
-    /** The destination the message is addressed to. */
+    /** <p>The destination the message is addressed to. */
     private final Destination _toDest;
-    /** The message being delivered. */
+    /** <p>The message being delivered. */
     private final Payload _payload;
-    /** True if the message arrived directly, not through a tunnel. */
+    /** <p>True if the message arrived directly, not through a tunnel. */
     private final boolean _sendDirect;
 
     /**
-     * Create a job that delivers one received message to a client.
+     * <p>Create a job that delivers one received message to a client.
      *
      * @param ctx the router context
      * @param runner the client connection runner
@@ -61,7 +61,7 @@ class MessageReceivedJob extends JobImpl {
     }
 
     /**
-     * Same as {@link #runJob()} but with a return value.
+     * <p>Same as {@link #runJob()} but with a return value.
      *
      * @return true if the payload was handed over, false if the runner is dead
      * or the send threw
@@ -96,7 +96,7 @@ class MessageReceivedJob extends JobImpl {
     }
 
     /**
-     * Deliver notification to the client that the given message is available.
+     * <p>Deliver notification to the client that the given message is available.
      *
      * @param id the id of the message that became available
      * @param size the message size in bytes
@@ -121,7 +121,7 @@ class MessageReceivedJob extends JobImpl {
     }
 
     /**
-     * Deliver the message directly, skip notification.
+     * <p>Deliver the message directly, skip notification.
      *
      * @param id the id of the queued message to deliver
      * @throws I2CPMessageException if the payload message cannot be sent to

@@ -50,7 +50,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Mutation-ordering guards for the LeaseSet request handlers: an empty or
+ * <p>Mutation-ordering guards for the LeaseSet request handlers: an empty or
  * rejected request must not advance the monotonic LS2 publish floor, a
  * valid request must advance the floor only after signing succeeds, and
  * the lease end is floored against both the published stamp and the
@@ -58,7 +58,7 @@ import net.i2p.util.SimpleTimer2;
  */
 public class RequestLeaseSetHandlerTest {
 
-    /** Just past a second boundary so rounding and the floor are both visible. */
+    /** <p>Just past a second boundary so rounding and the floor are both visible. */
     private static final long T0 = 1_700_000_000_456L;
 
     private I2PAppContext _ctx;
@@ -93,7 +93,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * An empty request fails before any mutation: lastLS2SignTime stays 0
+     * <p>An empty request fails before any mutation: lastLS2SignTime stays 0
      * and the error is surfaced to the session.
      */
     @Test
@@ -106,7 +106,7 @@ public class RequestLeaseSetHandlerTest {
         assertTrue(_session.errors.get(0).contains("no leases"));
     }
 
-    /** Same guard in the variable-endpoint subclass. */
+    /** <p>Same guard in the variable-endpoint subclass. */
     @Test
     public void emptyVariableRequestDoesNotAdvancePublishFloor() {
         RequestVariableLeaseSetMessageHandler handler = new RequestVariableLeaseSetMessageHandler(_ctx);
@@ -118,7 +118,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * A valid request publishes the rounded stamp before signing, but the
+     * <p>A valid request publishes the rounded stamp before signing, but the
      * monotonic floor advances only after signLeaseSet() succeeds; the
      * lease end is floored against published and now.
      */
@@ -145,7 +145,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * The monotonic floor from a previous sign is respected: the next
+     * <p>The monotonic floor from a previous sign is respected: the next
      * published stamp is at least one second past the stored sign time,
      * rounded to the second.
      */
@@ -168,7 +168,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * More than MAX_LEASES endpoints would throw from addLease() mid-build;
+     * <p>More than MAX_LEASES endpoints would throw from addLease() mid-build;
      * validation must reject them before any state or floor is touched.
      */
     @Test
@@ -186,7 +186,7 @@ public class RequestLeaseSetHandlerTest {
         assertTrue(_session.errors.get(0).contains("too many leases"));
     }
 
-    /** Same over-capacity guard in the variable-endpoint subclass. */
+    /** <p>Same over-capacity guard in the variable-endpoint subclass. */
     @Test
     public void overCapacityVariableRequestDoesNotAdvancePublishFloor() {
         RequestVariableLeaseSetMessageHandler handler = new RequestVariableLeaseSetMessageHandler(_ctx);
@@ -202,7 +202,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * A wire request with no end date (0 on the wire reads as null) would
+     * <p>A wire request with no end date (0 on the wire reads as null) would
      * NPE at msg.getEndDate().getTime() during the lease loop; validation
      * must reject it first.
      */
@@ -219,7 +219,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * The floor commit is conditional on a successful sign: a handler whose
+     * <p>The floor commit is conditional on a successful sign: a handler whose
      * signLeaseSet() fails must leave lastLS2SignTime untouched.
      */
     @Test
@@ -236,7 +236,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * An encrypted LS2 reports 0 leases before decryption; the signability
+     * <p>An encrypted LS2 reports 0 leases before decryption; the signability
      * guard must still route it to signLeaseSet() and, on success, stamp
      * the floor.
      */
@@ -257,7 +257,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * Transient classification: expiry and empty-request messages are
+     * <p>Transient classification: expiry and empty-request messages are
      * re-runnable; permanent key/config errors and null are not.
      */
     @Test
@@ -269,7 +269,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * A scheduled transient retry re-runs the same request once the timer
+     * <p>A scheduled transient retry re-runs the same request once the timer
      * fires; nothing happens before the timer, and the re-run surfaces the
      * same validation error instead of being silently dropped.
      */
@@ -289,7 +289,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * The bound: once MAX_TRANSIENT_SIGN_RETRIES attempts are exhausted no
+     * <p>The bound: once MAX_TRANSIENT_SIGN_RETRIES attempts are exhausted no
      * further timer is scheduled; the router's check timeout remains the fallback.
      */
     @Test
@@ -301,7 +301,7 @@ public class RequestLeaseSetHandlerTest {
     }
 
     /**
-     * A session closed while the retry was pending must not be re-entered.
+     * <p>A session closed while the retry was pending must not be re-entered.
      */
     @Test
     public void transientSignRetrySkipsClosedSession() {
@@ -324,10 +324,10 @@ public class RequestLeaseSetHandlerTest {
         return lease;
     }
 
-    /** Session double: real sign-time state, recorded error surface. */
+    /** <p>Session double: real sign-time state, recorded error surface. */
     private static class FakeSession extends I2PSessionImpl2 {
         final List<String> errors = new ArrayList<>();
-        /** Fresh sessions are INIT (closed); tests flip this to model a live session. */
+        /** <p>Fresh sessions are INIT (closed); tests flip this to model a live session. */
         boolean closed;
 
         FakeSession(I2PAppContext ctx) {
@@ -355,7 +355,7 @@ public class RequestLeaseSetHandlerTest {
         }
     }
 
-    /** Captures the set at sign time instead of running real crypto. */
+    /** <p>Captures the set at sign time instead of running real crypto. */
     private static class CapturingHandler extends RequestLeaseSetMessageHandler {
         LeaseSet captured;
         long capturedSignTimeAtSign;
@@ -373,7 +373,7 @@ public class RequestLeaseSetHandlerTest {
         }
     }
 
-    /** Fails the sign instead of running it, to test the floor commit. */
+    /** <p>Fails the sign instead of running it, to test the floor commit. */
     private static class FailingHandler extends RequestLeaseSetMessageHandler {
         FailingHandler(I2PAppContext ctx) {
             super(ctx);

@@ -13,7 +13,7 @@ import net.i2p.router.peermanager.PeerProfile;
 import net.i2p.router.peermanager.TunnelHistory;
 
 /**
- * Unit tests for the build-success-gated decision functions in
+ * <p>Unit tests for the build-success-gated decision functions in
  * TunnelPeerSelector: relaxedExcludeCaps, allowFirewalledUnderAttack,
  * and the buildSuccess-carrying overloads of getActivityWindow /
  * isStalePeer / getBuildSuccess.
@@ -35,11 +35,11 @@ private static final double ATTACK = TunnelPeerSelector.ATTACK_THRESHOLD;
   private static final long STARTUP_MS = TunnelPeerSelector.STARTUP_WARNING_SUPPRESS_MS;
   private static final long HOUR_MS = 60 * 60 * 1000L;
   private static final long MINUTE = 60 * 1000L;
-  /** Fixed "now" for the pure signal checks; never actually read from a clock. */
+  /** <p>Fixed "now" for the pure signal checks; never actually read from a clock. */
   private static final long NOW = 1000L * 60 * 60 * 24;
 
   /**
-   * Minimal PeerProfile stub exposing only the four facts the pre-qualification
+   * <p>Minimal PeerProfile stub exposing only the four facts the pre-qualification
    * signal check reads.
    *
    * @param lastHeardFrom last time we heard from the peer, ms since the epoch, 0 for never
@@ -86,7 +86,7 @@ private static final double ATTACK = TunnelPeerSelector.ATTACK_THRESHOLD;
     }
 
     /**
-     * P4: the caps latch between the enter and exit thresholds.
+     * <p>P4: the caps latch between the enter and exit thresholds.
      *
      * <p>The prior form derived the decision from buildSuccess alone, so the
      * {@code >= 0.44} arm was dead code — it could only assign false to a variable already
@@ -110,14 +110,14 @@ private static final double ATTACK = TunnelPeerSelector.ATTACK_THRESHOLD;
                      TunnelPeerSelector.relaxedExcludeCaps(configured, 0.42, HOUR_MS, false));
     }
 
-    /** Startup relaxes without consulting the latch, on either latch state. */
+    /** <p>Startup relaxes without consulting the latch, on either latch state. */
     @Test
     public void testRelaxedExcludeCaps_StartupRelaxesRegardlessOfLatch() {
         assertEquals("", TunnelPeerSelector.relaxedExcludeCaps("MNODP", 0.90, 1000L, false));
         assertEquals("", TunnelPeerSelector.relaxedExcludeCaps("MNODP", 0.90, 1000L, true));
     }
 
-    /** The exit threshold must sit above the entry one, or the latch is not a latch. */
+    /** <p>The exit threshold must sit above the entry one, or the latch is not a latch. */
     @Test
     public void testRelaxedExcludeCaps_ExitIsAboveEntry() {
         assertTrue("relaxing must need more recovery than it did to trigger",
@@ -388,7 +388,7 @@ private static final double ATTACK = TunnelPeerSelector.ATTACK_THRESHOLD;
     }
 
     /**
-     * The buildSuccess overload must be inert. If build success can move the
+     * <p>The buildSuccess overload must be inert. If build success can move the
      * window at all, the feedback loop is back: a slump widens recency, stale
      * peers get selected, and the slump deepens.
      */

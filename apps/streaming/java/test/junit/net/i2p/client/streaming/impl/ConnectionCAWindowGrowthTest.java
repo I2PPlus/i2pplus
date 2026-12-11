@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the deterministic congestion-avoidance growth ratchet in
+ * <p>Tests the deterministic congestion-avoidance growth ratchet in
  * {@link ConnectionPacketHandler}: ACK credit is accumulated in
  * 20-bit fixed-point ({@link ConnectionPacketHandler#caGrowthCredit(long, int, int, int)})
  * and harvested as whole window increments
@@ -30,14 +30,14 @@ import org.junit.Test;
 public class ConnectionCAWindowGrowthTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The class holds no per-test state; the helpers it exercises are static.
      *
      * @since 0.9.72+
      */
     public ConnectionCAWindowGrowthTest() {}
 
-    /** Single-ACK credit is the exact 20-bit fraction of one RTT increment. */
+    /** <p>Single-ACK credit is the exact 20-bit fraction of one RTT increment. */
     @Test
     public void testCreditEqualsExpectedRate() {
         // acked / (factor * window) = 100 / 2200 = 1/22 of one increment
@@ -49,7 +49,7 @@ public class ConnectionCAWindowGrowthTest {
                      ConnectionPacketHandler.caGrowthCredit(4000L, 100, 1, 22));
     }
 
-    /** One full window of ACKs at factor 1 yields exactly one increment. */
+    /** <p>One full window of ACKs at factor 1 yields exactly one increment. */
     @Test
     public void testFullWindowEqualsOneIncrement() {
         long acc = ConnectionPacketHandler.caGrowthCredit(0, 2200, 1, 2200);
@@ -58,7 +58,7 @@ public class ConnectionCAWindowGrowthTest {
         assertEquals(0L, ConnectionPacketHandler.caWindowRemainder(acc));
     }
 
-    /** A growth-rate factor divides the credit (window growth slows as configured). */
+    /** <p>A growth-rate factor divides the credit (window growth slows as configured). */
     @Test
     public void testCaGrowthRateFactorDivisor() {
         long base = ConnectionPacketHandler.caGrowthCredit(0, 100, 1, 200);
@@ -66,7 +66,7 @@ public class ConnectionCAWindowGrowthTest {
         assertEquals(base / 2, divided);
     }
 
-    /** Deficit-driven effective ACK counts accumulate toward faster ramp — total
+    /** <p>Deficit-driven effective ACK counts accumulate toward faster ramp — total
      * harvested increments over N rounds stays within one of N/(factor*window). */
     @Test
     public void testAggregationStaysBounded() {
@@ -85,7 +85,7 @@ public class ConnectionCAWindowGrowthTest {
         assertEquals(2, ConnectionPacketHandler.caWindowIncrements(acc));
     }
 
-    /** Determinism: identical inputs always produce identical credit, and the
+    /** <p>Determinism: identical inputs always produce identical credit, and the
      * cumulative window growth matches the expectation curve, not a draw. */
     @Test
     public void testDeterministicReproducibility() {
@@ -94,7 +94,7 @@ public class ConnectionCAWindowGrowthTest {
         assertEquals(a, b);
     }
 
-    /** Whole-increment and remainder extraction at fixed-point boundaries. */
+    /** <p>Whole-increment and remainder extraction at fixed-point boundaries. */
     @Test
     public void testIncrementAndRemainderBoundaries() {
         assertEquals(0, ConnectionPacketHandler.caWindowIncrements(0L));
@@ -110,7 +110,7 @@ public class ConnectionCAWindowGrowthTest {
         assertEquals(0L, ConnectionPacketHandler.caWindowRemainder(2097152L));
     }
 
-    /** Never divide by zero: degenerate factor or window collapse to 1. */
+    /** <p>Never divide by zero: degenerate factor or window collapse to 1. */
     @Test
     public void testDegenerateInputsGuarded() {
         long acc = ConnectionPacketHandler.caGrowthCredit(0, 10, 0, 0);
@@ -119,7 +119,7 @@ public class ConnectionCAWindowGrowthTest {
         assertEquals(0L, ConnectionPacketHandler.caWindowRemainder(acc));
     }
 
-    /** A cut carries the sub-increment credit already earned, and 0 stays 0. */
+    /** <p>A cut carries the sub-increment credit already earned, and 0 stays 0. */
     @Test
     public void testCutCarriesPartialCredit() {
         assertEquals(0L, ConnectionPacketHandler.caCreditAfterCut(0L));
@@ -128,7 +128,7 @@ public class ConnectionCAWindowGrowthTest {
         assertEquals(1048575L, ConnectionPacketHandler.caCreditAfterCut(1048575L));
     }
 
-    /** The carry is capped at one increment, so a cut never buys a jump. */
+    /** <p>The carry is capped at one increment, so a cut never buys a jump. */
     @Test
     public void testCutCarriesAtMostOneIncrement() {
         assertEquals(1048576L, ConnectionPacketHandler.caCreditAfterCut(1048576L));
@@ -140,7 +140,7 @@ public class ConnectionCAWindowGrowthTest {
     }
 
     /**
-     * The carried credit is spent, not parked: after a cut to a smaller window,
+     * <p>The carried credit is spent, not parked: after a cut to a smaller window,
      * the next increment arrives exactly the carried credit sooner than it would
      * from a zeroed accumulator.
      */
@@ -163,7 +163,7 @@ public class ConnectionCAWindowGrowthTest {
     }
 
     /**
-     * ACK events needed to harvest the first whole window increment from a
+     * <p>ACK events needed to harvest the first whole window increment from a
      * starting accumulator, at the given window and growth factor 1.
      *
      * @param start fixed-point credit already carried

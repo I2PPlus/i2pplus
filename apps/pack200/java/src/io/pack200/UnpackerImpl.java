@@ -57,7 +57,7 @@ public class UnpackerImpl extends TLGlobals implements Pack200.Unpacker {
 
 
     /**
-     * Get the set of options for the pack and unpack engines.
+     * <p>Get the set of options for the pack and unpack engines.
      * @return A sorted association of option key strings to option values.
      */
     public SortedMap<String, String> properties() {
@@ -69,6 +69,7 @@ public class UnpackerImpl extends TLGlobals implements Pack200.Unpacker {
     }
 
     /**
+     * <p>
      * Driver routine: takes a packed-stream InputStream, and writes to a JarOutputStream. Internally
      * the entire buffer must be read, it may be more efficient to read the packed-stream
      * to a file and pass the File object, in the alternate method described below.
@@ -111,7 +112,7 @@ public class UnpackerImpl extends TLGlobals implements Pack200.Unpacker {
     }
 
     /**
-     * Takes an input File containing the pack file, and generates a JarOutputStream.
+     * <p>Takes an input File containing the pack file, and generates a JarOutputStream.
      * <p>
      * Does not close its output.  (The output can accumulate more elements.)
      * @param in the pack file to read

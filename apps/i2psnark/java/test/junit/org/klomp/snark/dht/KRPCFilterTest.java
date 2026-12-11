@@ -19,7 +19,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Peers may echo our own node entry back to us, since we include our NID in every
+ * <p>Peers may echo our own node entry back to us, since we include our NID in every
  * query, and a remote may even persist our entry and re-advertise it. These tests
  * verify that an entry equal to ourselves is never stored in the routing table,
  * never returned by findClosest, and is filtered from candidate lists, so that we
@@ -30,27 +30,27 @@ import static org.junit.Assert.*;
  */
 public class KRPCFilterTest {
 
-    /** The app context, whose config dir holds the router's persisted DHT cache. */
+    /** <p>The app context, whose config dir holds the router's persisted DHT cache. */
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
     /**
-     * Test instance; each test builds its own KRPC and node fixtures, so the instance
+     * <p>Test instance; each test builds its own KRPC and node fixtures, so the instance
      * carries no state between them.
      */
     public KRPCFilterTest() {
     }
 
-    /** A fake I2PSession that records listener registrations. */
+    /** <p>A fake I2PSession that records listener registrations. */
     static final class FakeSession {
-        /** Our own destination, generated fresh so the node id differs per run. */
+        /** <p>Our own destination, generated fresh so the node id differs per run. */
         final Destination dest;
-        /** Names of the session methods that were called, for the assertions on them. */
+        /** <p>Names of the session methods that were called, for the assertions on them. */
         final List<String> calls = new ArrayList<>();
-        /** The session under test, a proxy answering only what KRPC asks. */
+        /** <p>The session under test, a proxy answering only what KRPC asks. */
         final I2PSession session;
 
         /**
-         * Generates a fresh destination and wraps it in a session proxy that reports
+         * <p>Generates a fresh destination and wraps it in a session proxy that reports
          * itself closed, so the KRPC built on it never sends anything.
          */
         FakeSession() {
@@ -90,7 +90,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * Reads a field from the object or the first of its superclasses that declares it,
+     * <p>Reads a field from the object or the first of its superclasses that declares it,
      * for reaching the routing table and node ids KRPC keeps to itself.
      *
      * @param obj the object to read from
@@ -114,7 +114,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * A byte array counting up from the given value, the fixture's stand-in for a real
+     * <p>A byte array counting up from the given value, the fixture's stand-in for a real
      * node id or destination hash.
      *
      * @param start the first byte of the ramp
@@ -130,7 +130,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * A node id ramp of the length the DHT uses.
+     * <p>A node id ramp of the length the DHT uses.
      *
      * @param start the first byte of the ramp
      * @return {@link NID#HASH_LENGTH} bytes counting up from start
@@ -140,7 +140,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * A destination hash ramp.
+     * <p>A destination hash ramp.
      *
      * @param start the first byte of the ramp
      * @return 32 bytes counting up from start
@@ -150,7 +150,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * An exact copy of the given node info, equal but a different object.
+     * <p>An exact copy of the given node info, equal but a different object.
      *
      * @param n the node info to duplicate
      * @return a new NodeInfo equal to n, for self-echo identity checks
@@ -160,7 +160,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * A valid NodeInfo for the given hash seed and port. The NID must match the
+     * <p>A valid NodeInfo for the given hash seed and port. The NID must match the
      * hash/port derivation enforced by {@link org.klomp.snark.dht.NodeInfo#verify}: first 4 NID bytes
      * equal the hash, bytes 4-5 are the hash bytes xored with the port.
      *
@@ -180,7 +180,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * RemoveSelf drops entries equal to ourselves and keeps near-misses: the
+     * <p>RemoveSelf drops entries equal to ourselves and keeps near-misses: the
      * same hash with a different NID and port, and unrelated nodes. The input
      * list is not modified.
      */
@@ -203,7 +203,7 @@ public class KRPCFilterTest {
     }
 
     /**
-     * HeardAbout and heardFrom return our own node info for a self echo without
+     * <p>HeardAbout and heardFrom return our own node info for a self echo without
      * storing it, and findClosest never returns an entry equal to ourselves. The
      * assertions are about membership, not size: the constructor loads the router's
      * persisted DHT cache and its cleaner runs, so the table's size is not ours to pin.

@@ -25,7 +25,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * A hole punch moves an attempt onto the endpoint it really came from, but only
+ * <p>A hole punch moves an attempt onto the endpoint it really came from, but only
  * onto an endpoint nobody else already holds.
  *
  * <p>The defect: the re-point removed the attempt from the map under its old key
@@ -43,39 +43,39 @@ import org.junit.Test;
  */
 public class HolePunchEndpointCollisionTest {
 
-    /** The peer's address, the same for the named and the mapped endpoint. */
+    /** <p>The peer's address, the same for the named and the mapped endpoint. */
     private static final byte[] IP = new byte[] {(byte) 192, 0, 2, 1};
 
-    /** The port the relay response named, which our attempt is keyed to. */
+    /** <p>The port the relay response named, which our attempt is keyed to. */
     private static final int NAMED_PORT = 1234;
 
-    /** The port the peer's NAT really mapped, which the punch came from. */
+    /** <p>The port the peer's NAT really mapped, which the punch came from. */
     private static final int MAPPED_PORT = 5678;
 
-    /** Receipt time for the punch. */
+    /** <p>Receipt time for the punch. */
     private static final long NOW = 1_700_000_000_000L;
 
-    /** The token from the end of the relay response. */
+    /** <p>The token from the end of the relay response. */
     private static final long TOKEN = 0x2345L;
 
-    /** Context for the manager's clock and stats. */
+    /** <p>Context for the manager's clock and stats. */
     private static RouterContext _ctx;
 
-    /** The transport the manager reports failures to. */
+    /** <p>The transport the manager reports failures to. */
     private UDPTransport _transport;
 
-    /** The manager under test. */
+    /** <p>The manager under test. */
     private EstablishmentManager _manager;
 
     /**
-     * A fixture group for the re-point's endpoint collision; it holds no state.
+     * <p>A fixture group for the re-point's endpoint collision; it holds no state.
      *
      * @since 0.9.72+
      */
     public HolePunchEndpointCollisionTest() {}
 
     /**
-     * A plain context, enough for the manager's clock and rate data.
+     * <p>A plain context, enough for the manager's clock and rate data.
      */
     @BeforeClass
     public static void initContext() {
@@ -84,7 +84,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * A manager over a mocked transport.
+     * <p>A manager over a mocked transport.
      */
     @Before
     public void setUp() {
@@ -93,7 +93,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * Drops the manager and its maps between tests.
+     * <p>Drops the manager and its maps between tests.
      */
     @After
     public void tearDown() {
@@ -102,7 +102,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * An attempt keyed to the port the relay response named, far enough along to
+     * <p>An attempt keyed to the port the relay response named, far enough along to
      * be re-pointable and no further. The SSU2 half is the same object, as it is
      * in the transport, and moving the endpoint moves the id the attempt is
      * keyed by - so the maps and the attempt agree about where it lives, before
@@ -123,7 +123,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * The punch, applied.
+     * <p>The punch, applied.
      *
      * @param state the attempt being re-pointed, also its SSU2 half
      * @throws Exception if the private re-point cannot be reached
@@ -137,7 +137,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * With the endpoint free, the attempt leaves the named port and is keyed to
+     * <p>With the endpoint free, the attempt leaves the named port and is keyed to
      * the mapped one the punch came from - the whole point of the re-point.
      *
      * @throws Exception if the private re-point or the maps cannot be reached
@@ -158,7 +158,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * The defect: another live attempt already keyed at the mapped endpoint kept
+     * <p>The defect: another live attempt already keyed at the mapped endpoint kept
      * it, and ours stayed where it was. Pre-fix the put replaced the other
      * attempt, so it was gone from this map while still sitting in the byHash and
      * byClaimedAddress maps, found by lookups that then missed its handshake.
@@ -183,7 +183,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * A punch that repeats for our own attempt is not a collision: the attempt
+     * <p>A punch that repeats for our own attempt is not a collision: the attempt
      * already keyed at the mapped endpoint is the one being moved, and it stays
      * keyed there.
      *
@@ -203,7 +203,7 @@ public class HolePunchEndpointCollisionTest {
     }
 
     /**
-     * The manager's live map of attempts by endpoint.
+     * <p>The manager's live map of attempts by endpoint.
      *
      * @return the live map, mutable
      * @throws Exception if the field cannot be read

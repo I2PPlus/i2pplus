@@ -12,13 +12,13 @@ package net.i2p.data.i2cp;
 import net.i2p.I2PException;
 
 /**
- * Represent an error serializing or deserializing a message.
+ * <p>Represent an error serializing or deserializing a message.
  *
  */
 public class I2CPMessageException extends I2PException {
 
     /**
-     * I2CPMessageException.
+     * <p>I2CPMessageException.
      *
      * @param message description of the failure
      * @param parent underlying cause, usually a DataFormatException
@@ -28,7 +28,7 @@ public class I2CPMessageException extends I2PException {
     }
 
     /**
-     * I2CPMessageException.
+     * <p>I2CPMessageException.
      *
      * @param message description of the failure
      */

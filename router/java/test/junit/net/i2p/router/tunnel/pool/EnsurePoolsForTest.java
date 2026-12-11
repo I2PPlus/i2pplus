@@ -12,7 +12,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.dummy.DummyTunnelManagerFacade;
 
 /**
- * Tests for {@link net.i2p.router.TunnelManagerFacade#ensurePoolsFor(Hash)}:
+ * <p>Tests for {@link net.i2p.router.TunnelManagerFacade#ensurePoolsFor(Hash)}:
  * the int-returning ABI (no void variant ever shipped) and the no-op result
  * for a client with no registered pools.
  *

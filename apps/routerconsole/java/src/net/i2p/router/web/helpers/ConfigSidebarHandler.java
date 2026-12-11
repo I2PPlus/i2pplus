@@ -12,25 +12,25 @@ import net.i2p.router.web.FormHandler;
 import net.i2p.I2PAppContext;
 
 /**
- * Simple sidebar configuration handler.
+ * <p>Simple sidebar configuration handler.
  *
  * @since 0.9.1
  */
 public class ConfigSidebarHandler extends FormHandler {
-    /** ConfigSidebarHandler default constructor. */
+    /** <p>ConfigSidebarHandler default constructor. */
     public ConfigSidebarHandler() {
         super();
     }
 
-    /** Form field prefix of the section ordering. */
+    /** <p>Form field prefix of the section ordering. */
     private static final String ORDER_PREFIX = "order_";
-    /** Form field prefix of the section deletions. */
+    /** <p>Form field prefix of the section deletions. */
     private static final String DELETE_PREFIX = "delete_";
-    /** Form field prefix of the section moves. */
+    /** <p>Form field prefix of the section moves. */
     private static final String MOVE_PREFIX = "move_";
 
     /**
-     * Processes the form submission from the sidebar configuration page.
+     * <p>Processes the form submission from the sidebar configuration page.
      * Handles add, delete, move, save order, and restore defaults actions.
      * Delegates to helper methods as appropriate.
      */
@@ -57,7 +57,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Saves the sidebar settings from the form.
+     * <p>Saves the sidebar settings from the form.
      *
      * @param currentUnifiedSidebar true if the unified sidebar is on now
      * @param currentStickySidebar true if the sticky sidebar is on now
@@ -93,7 +93,7 @@ public class ConfigSidebarHandler extends FormHandler {
         }
     }
 
-    /** Saves the sidebar graph settings. */
+    /** <p>Saves the sidebar graph settings. */
     private void handleGraphSave() {
         Map<String, String> toAdd = new HashMap<>(4);
         boolean legacy = "true".equals(getJettyStringOrDefault("sidebarGraphLegacy", "false"));
@@ -121,7 +121,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Parses the graph refresh interval from the form.
+     * <p>Parses the graph refresh interval from the form.
      *
      * @param refreshStr the string from the form
      * @return the interval, in seconds
@@ -134,7 +134,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Reads a Jetty config value.
+     * <p>Reads a Jetty config value.
      *
      * @param key the config key
      * @param defaultVal the value to use if unset
@@ -146,7 +146,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Restores the default sidebar settings.
+     * <p>Restores the default sidebar settings.
      *
      * @param full true to restore the sections as well
      */
@@ -159,7 +159,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Moves, adds, deletes, or saves sidebar sections ordering based on the
+     * <p>Moves, adds, deletes, or saves sidebar sections ordering based on the
      * requested action.
      * Updates the sidebar sections order and persists the changes.
      *
@@ -199,7 +199,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Adds a sidebar section from the form.
+     * <p>Adds a sidebar section from the form.
      *
      * @param sections the current sections, by position
      */
@@ -226,7 +226,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Deletes the sections marked in the form.
+     * <p>Deletes the sections marked in the form.
      *
      * @param sections the current sections, by position
      */
@@ -253,7 +253,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Moves one sidebar section.
+     * <p>Moves one sidebar section.
      *
      * @param sections the current sections, by position
      */
@@ -292,7 +292,7 @@ public class ConfigSidebarHandler extends FormHandler {
     }
 
     /**
-     * Scans settings to detect move button actions and sets the _action field accordingly.
+     * <p>Scans settings to detect move button actions and sets the _action field accordingly.
      */
     public void setMovingAction() {
         for (Object o : _settings.keySet()) {

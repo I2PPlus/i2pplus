@@ -32,7 +32,7 @@ import net.i2p.router.util.MaskedIPSet;
 import net.i2p.util.Log;
 
 /**
- * Two-phase floodfill store verification.
+ * <p>Two-phase floodfill store verification.
  * <p>
  * Phase 1 queries the peer we stored to, confirming it still holds a fresh
  * entry (store acceptance that outlives the DSM reply). Phase 2 waits longer,
@@ -44,41 +44,41 @@ import net.i2p.util.Log;
  * condemn a flood that is merely in flight.
  */
 class FloodfillVerifyStoreJob extends JobImpl {
-    /** Logger for the verification job. */
+    /** <p>Logger for the verification job. */
     private final Log _log;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
-    /** The key being verified. */
+    /** <p>The key being verified. */
     private final Hash _key;
-    /** The client that published the data. */
+    /** <p>The client that published the data. */
     private final Hash _client;
-    /** The floodfill currently holding the data. */
+    /** <p>The floodfill currently holding the data. */
     private volatile Hash _target;
-    /** The floodfill the query was sent to. */
+    /** <p>The floodfill the query was sent to. */
     private final Hash _sentTo;
-    /** The floodfill netdb we serve. */
+    /** <p>The floodfill netdb we serve. */
     private final FloodfillNetworkDatabaseFacade _facade;
-    /** When the verified data expires. */
+    /** <p>When the verified data expires. */
     private long _expiration;
-    /** When the current query was sent. */
+    /** <p>When the current query was sent. */
     private long _sendTime;
-    /** Floodfills queried so far. */
+    /** <p>Floodfills queried so far. */
     private int _attempted;
-    /** When the client published the data. */
+    /** <p>When the client published the data. */
     private final long _published;
-    /** The message type used for the query. */
+    /** <p>The message type used for the query. */
     private final int _type;
-    /** True if verifying a router info. */
+    /** <p>True if verifying a router info. */
     private final boolean _isRouterInfo;
-    /** True if verifying an LS2 lease set. */
+    /** <p>True if verifying an LS2 lease set. */
     private final boolean _isLS2;
-    /** The reply being verified. */
+    /** <p>The reply being verified. */
     private MessageWrapper.WrappedMessage _wrappedMessage;
-    /** Floodfills not to query again. */
+    /** <p>Floodfills not to query again. */
     private final Set<Hash> _ignore;
 
     /**
-     * The peers this store job was asked to write the entry to, captured before
+     * <p>The peers this store job was asked to write the entry to, captured before
      * {@link #_ignore} starts growing. The flood check deliberately asks a
      * different floodfill, and whether that one was ever offered the entry is what
      * decides whether its answer says anything about it.
@@ -87,7 +87,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
      */
     private final Set<Hash> _storeAttempted;
     /**
-     * The peers this store offered the entry to, other than the one that accepted
+     * <p>The peers this store offered the entry to, other than the one that accepted
      * it, in the order the flood check should ask them. Empty when the entry went
      * to a single floodfill, which is the case the outsider query is for.
      *
@@ -95,7 +95,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
      */
     private final List<Hash> _offeredPeers;
     /**
-     * Peers the flood check has already queried, so a timeout or a retry moves on
+     * <p>Peers the flood check has already queried, so a timeout or a retry moves on
      * to the next candidate instead of asking the same peer twice. Kept apart from
      * {@link #_ignore}, which already holds every peer in
      * {@link #_storeAttempted} and so cannot answer "have I asked this one".
@@ -104,97 +104,97 @@ class FloodfillVerifyStoreJob extends JobImpl {
      */
     private final Set<Hash> _floodAsked;
     /**
-     * Phase-2 queries this job gave up on before sending anything, bounded so a key
+     * <p>Phase-2 queries this job gave up on before sending anything, bounded so a key
      * whose reply crypto no candidate can answer cannot spin through the candidate
      * list forever.
      *
      * @since 0.9.72+
      */
     private int _abandoned;
-    /** Masked IPs of floodfills already tried. */
+    /** <p>Masked IPs of floodfills already tried. */
     private final MaskedIPSet _ipSet;
 
-    /** Phase 1: confirm the store peer still has the entry. */
+    /** <p>Phase 1: confirm the store peer still has the entry. */
     private static final int PHASE_STORE_CHECK = 0;
-    /** Phase 2: confirm a different floodfill received the flood. */
+    /** <p>Phase 2: confirm a different floodfill received the flood. */
     private static final int PHASE_FLOOD_CHECK = 1;
 
-    /** Current phase of the verification. */
+    /** <p>Current phase of the verification. */
     private int _phase;
-    /** One same-peer flood-check retry already spent. */
+    /** <p>One same-peer flood-check retry already spent. */
     private boolean _floodRetried;
-    /** Keep the current phase-2 target instead of picking a new one. */
+    /** <p>Keep the current phase-2 target instead of picking a new one. */
     private boolean _requerySame;
-    /** When this verify job was created (store success time). */
+    /** <p>When this verify job was created (store success time). */
     private final long _created;
-    /** Delay before the first verification phase. */
+    /** <p>Delay before the first verification phase. */
     private final long _phase1DelayMs;
-    /** Delay before the second verification phase. */
+    /** <p>Delay before the second verification phase. */
     private final long _phase2DelayMs;
-    /** Delay before retrying a query. */
+    /** <p>Delay before retrying a query. */
     private final long _retryDelayMs;
 
-    /** Config key for the first phase delay. */
+    /** <p>Config key for the first phase delay. */
     private static final String PROP_PHASE1_DELAY = "router.netDb.verifyPhase1Delay";
-    /** Config key for the lease set phase 2 delay. */
+    /** <p>Config key for the lease set phase 2 delay. */
     private static final String PROP_PHASE2_DELAY_LS = "router.netDb.verifyPhase2Delay";
-    /** Config key for the router info phase 2 delay. */
+    /** <p>Config key for the router info phase 2 delay. */
     private static final String PROP_PHASE2_DELAY_RI = "router.netDb.verifyPhase2RiDelay";
-    /** Config key for the query retry delay. */
+    /** <p>Config key for the query retry delay. */
     private static final String PROP_RETRY_DELAY = "router.netDb.verifyRetryDelay";
 
-    /** Default delay before the first phase. */
+    /** <p>Default delay before the first phase. */
     private static final int DEFAULT_PHASE1_DELAY = 5 * 1000;
-    /** Default phase 2 delay for lease sets. */
+    /** <p>Default phase 2 delay for lease sets. */
     private static final int DEFAULT_PHASE2_DELAY_LS = 20 * 1000;
-    /** Default phase 2 delay for router infos. */
+    /** <p>Default phase 2 delay for router infos. */
     private static final int DEFAULT_PHASE2_DELAY_RI = 5 * 1000;
-    /** Default delay before a retry. */
+    /** <p>Default delay before a retry. */
     private static final int DEFAULT_RETRY_DELAY = 5 * 1000;
 
-    /** Total time allowed for one verification. */
+    /** <p>Total time allowed for one verification. */
     private static final int VERIFY_TIMEOUT = 30 * 1000;
-    /** Floodfills queried for one verification. */
+    /** <p>Floodfills queried for one verification. */
     private static final int MAX_PEERS_TO_TRY = 8;
-    /** Leading address bytes that count as a close IP. */
+    /** <p>Leading address bytes that count as a close IP. */
     private static final int IP_CLOSE_BYTES = 3;
-    /** Rate stat periods for the verification statistics. */
+    /** <p>Rate stat periods for the verification statistics. */
     private static final long[] RATES = RateConstants.TUNNEL_VERIFY_RATES;
     /**
-     * Stat name for how long a verification waits before its flood check starts,
+     * <p>Stat name for how long a verification waits before its flood check starts,
      * in ms - the time from the store being accepted to phase 2 running, which is
      * the only part of a verification the store peer is not involved in.
      */
     static final String STAT_PHASE2_DELAY = "netDb.floodfillVerifyPhase2";
 
     /**
-     * Result of querying the store peer (phase 1).
+     * <p>Result of querying the store peer (phase 1).
      */
     enum StoreCheckResult {
-        /** Peer returned a fresh entry — proceed to the flood check. */
+        /** <p>Peer returned a fresh entry — proceed to the flood check. */
         FRESH,
-        /** Peer no longer has the key — the store did not stick. */
+        /** <p>Peer no longer has the key — the store did not stick. */
         MISSING,
-        /** Peer returned an older entry than we published. */
+        /** <p>Peer returned an older entry than we published. */
         STALE,
-        /** Timeout or setup failure — do not blame; still flood-check. */
+        /** <p>Timeout or setup failure — do not blame; still flood-check. */
         INDETERMINATE
     }
 
     /**
-     * Result of querying a second floodfill (phase 2).
+     * <p>Result of querying a second floodfill (phase 2).
      */
     enum FloodCheckResult {
-        /** Different floodfill has a fresh entry — full success. */
+        /** <p>Different floodfill has a fresh entry — full success. */
         FRESH,
-        /** Peer has no copy — flood may still be in flight or failed. */
+        /** <p>Peer has no copy — flood may still be in flight or failed. */
         MISSING,
-        /** Peer has an older copy — flood may still be in flight or failed. */
+        /** <p>Peer has an older copy — flood may still be in flight or failed. */
         STALE
     }
 
     /**
-     * Classify a phase-1 reply from the store peer.
+     * <p>Classify a phase-1 reply from the store peer.
      *
      * @param isStoreMsg true if the reply was a DatabaseStoreMessage, false for a search reply
      * @param entryFresh true if the entry's date/published is at least what we stored
@@ -208,7 +208,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Whether phase 1 proved the store failed (missing or stale at the peer we stored to).
+     * <p>Whether phase 1 proved the store failed (missing or stale at the peer we stored to).
      * An indeterminate result must not blame the store peer.
      *
      * @param result phase-1 classification
@@ -220,7 +220,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Classify a phase-2 reply from the alternate floodfill.
+     * <p>Classify a phase-2 reply from the alternate floodfill.
      *
      * @param isStoreMsg true if the reply was a DatabaseStoreMessage, false for a search reply
      * @param entryFresh true if the entry's date/published is at least what we stored
@@ -234,7 +234,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Whether to re-query the same phase-2 peer once before blaming.
+     * <p>Whether to re-query the same phase-2 peer once before blaming.
      * Missing and stale are the only retryable outcomes, and only on the first miss.
      *
      * @param result phase-2 classification
@@ -248,7 +248,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * The flood-check candidates among the peers this store was asked to write the
+     * <p>The flood-check candidates among the peers this store was asked to write the
      * entry to, excluding the peer that accepted it.
      * <p>
      * A lease set is published to two floodfills, and only the second of them can
@@ -278,7 +278,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Whether a peer we were offered the entry to can still be asked about it.
+     * <p>Whether a peer we were offered the entry to can still be asked about it.
      * <p>
      * The same storeability gates {@link #pickTarget()} applies to its own
      * candidates: a peer we would no longer store to is not worth a lookup, and
@@ -296,7 +296,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Whether a flood check may move on to another candidate after a query that was
+     * <p>Whether a flood check may move on to another candidate after a query that was
      * never sent.
      * <p>
      * The bound is the one the send attempts already use, so a key whose reply crypto
@@ -313,7 +313,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Absolute time phase 2 may start, relative to verify-job creation.
+     * <p>Absolute time phase 2 may start, relative to verify-job creation.
      *
      * @param createdMs when the verify job was created
      * @param phase2DelayMs configured flood-check delay
@@ -325,7 +325,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Delay, then confirm the store peer still holds the entry;
+     * <p>Delay, then confirm the store peer still holds the entry;
      * after a longer delay, confirm a different floodfill got the flood.
      *
      * @param ctx the router context
@@ -390,7 +390,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Create the counters the verification job writes.
+     * <p>Create the counters the verification job writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written
@@ -422,7 +422,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Reject nonsensical delay properties so a bad config cannot busy-loop.
+     * <p>Reject nonsensical delay properties so a bad config cannot busy-loop.
      *
      * @param configured value from the router config
      * @param fallback default to use when configured is out of range
@@ -436,7 +436,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     public String getName() { return "Verify NetDb Store"; }
 
     /**
-     * Run the current phase: first ask the peer we stored to, then a
+     * <p>Run the current phase: first ask the peer we stored to, then a
      * different floodfill after the flood-check delay has elapsed.
      * <p>
      * Phase 1 failure (missing/stale at the store peer) resends immediately.
@@ -607,7 +607,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Leave the store-peer check and schedule the flood check at
+     * <p>Leave the store-peer check and schedule the flood check at
      * created + phase2 delay (immediately if that time already passed).
      * Does not release the verify-in-progress slot.
      */
@@ -634,7 +634,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * The query to the current target could not be set up - no tunnel to reply on,
+     * <p>The query to the current target could not be set up - no tunnel to reply on,
      * no RouterInfo to encrypt to, no shared reply encryption, no session key
      * manager. None of those is an answer about the entry, so drop this peer and ask
      * the next candidate, the way a timeout already does. The store-check phase moves
@@ -665,7 +665,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Re-query the same phase-2 peer after the retry delay (one shot).
+     * <p>Re-query the same phase-2 peer after the retry delay (one shot).
      * Does not release the verify-in-progress slot.
      */
     private void scheduleFloodRetry() {
@@ -687,7 +687,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * The next peer this store offered the entry to that has not been asked yet and
+     * <p>The next peer this store offered the entry to that has not been asked yet and
      * can still be reached, or null when there is none left.
      *
      * @return the flood-check target, or null to fall back to the nearest-to-key selection
@@ -709,7 +709,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Pick a floodfill to ask about the entry: first a peer this store offered it
+     * <p>Pick a floodfill to ask about the entry: first a peer this store offered it
      * to, then a responsive floodfill close to the key, but not the one we sent to.
      *
      * @return the floodfill to verify against; falls back to the floodfill we
@@ -765,7 +765,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Builds the database lookup message for verification.
+     * <p>Builds the database lookup message for verification.
      *
      * @param replyTunnelInfo the tunnel to receive the reply on, source of the
      *                        reply tunnel id and the From field
@@ -785,7 +785,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Is the entry at least as new as what we published?
+     * <p>Is the entry at least as new as what we published?
      *
      * @param entry entry the floodfill returned, compared against what we published
      * @return true if fresh enough to count as success
@@ -801,14 +801,14 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Release the verify-in-progress slot for this key.
+     * <p>Release the verify-in-progress slot for this key.
      */
     private void finishVerify() {
         _facade.verifyFinished(_key);
     }
 
     /**
-     * Ban a peer that returned an entry with a bad signature, then fail.
+     * <p>Ban a peer that returned an entry with a bad signature, then fail.
      *
      * @param delayMs reply latency for stats
      */
@@ -826,7 +826,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Store-peer said the entry is missing or stale — the store itself failed.
+     * <p>Store-peer said the entry is missing or stale — the store itself failed.
      * Blame only the store peer, then resend. No alternate peer was queried yet.
      *
      * @param result never FRESH or INDETERMINATE
@@ -847,7 +847,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Full success: a different floodfill holds a fresh copy — the flood worked.
+     * <p>Full success: a different floodfill holds a fresh copy — the flood worked.
      *
      * @param delayMs reply latency for stats
      */
@@ -867,7 +867,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Whether the floodfill that answered the flood check is charged with the
+     * <p>Whether the floodfill that answered the flood check is charged with the
      * missing entry.
      * <p>
      * A lease set is published to two floodfills, and the flood check used to ask a
@@ -897,7 +897,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Whether a failed flood check publishes the entry again.
+     * <p>Whether a failed flood check publishes the entry again.
      * <p>
      * The same reasoning as {@link #blameVerifyPeerForMissing(Hash, Hash, Set)}
      * applies to the re-publish: the flood check asks a floodfill other than the
@@ -932,7 +932,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Phase 2 still missing or stale after any retry — blame the store peer for
+     * <p>Phase 2 still missing or stale after any retry — blame the store peer for
      * not flooding, and the verify peer as well when it was offered the entry and
      * still has no answer for us. Re-publish when the answer says the entry did
      * not stick; see {@link #shouldResendAfterFloodCheck(FloodCheckResult, Hash, Hash, Set)}
@@ -980,7 +980,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Handle a search reply (peer does not have the key) for the current phase.
+     * <p>Handle a search reply (peer does not have the key) for the current phase.
      *
      * @param dsrm the search reply
      * @param delayMs reply latency for stats
@@ -1009,7 +1009,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Handle a store message (entry present) for the current phase.
+     * <p>Handle a store message (entry present) for the current phase.
      *
      * @param entry the entry from the reply
      * @param delayMs reply latency for stats
@@ -1046,9 +1046,9 @@ class FloodfillVerifyStoreJob extends JobImpl {
         failFloodCheck(result, delayMs);
     }
 
-    /** Matches the reply to one verification query. */
+    /** <p>Matches the reply to one verification query. */
     private class VerifyReplySelector implements MessageSelector {
-        /** Matches the reply to a store verification. */
+        /** <p>Matches the reply to a store verification. */
         private VerifyReplySelector() {}
         public boolean continueMatching() {return false;} // only want one match
         public long getExpiration() { return _expiration; }
@@ -1065,12 +1065,12 @@ class FloodfillVerifyStoreJob extends JobImpl {
         }
     }
 
-    /** Handles a verification reply. */
+    /** <p>Handles a verification reply. */
     private class VerifyReplyJob extends JobImpl implements ReplyJob {
-        /** The reply message being handled. */
+        /** <p>The reply message being handled. */
         private I2NPMessage _message;
         /**
-         * Schedules handling of a verification reply.
+         * <p>Schedules handling of a verification reply.
          *
          * @param ctx the router context
          */
@@ -1093,7 +1093,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * The netDb store failed to verify, so resend it to a random floodfill peer
+     * <p>The netDb store failed to verify, so resend it to a random floodfill peer
      * Fixme - since we now store closest-to-the-key, this is likely to store to the
      * very same ff as last time, until the stats get bad enough to switch.
      * Therefore, pass the failed ff through as a don't-store-to.
@@ -1138,10 +1138,10 @@ class FloodfillVerifyStoreJob extends JobImpl {
         }
     }
 
-    /** Handles a verification reply timeout. */
+    /** <p>Handles a verification reply timeout. */
     private class VerifyTimeoutJob extends JobImpl {
         /**
-         * Schedules handling of a verification timeout.
+         * <p>Schedules handling of a verification timeout.
          *
          * @param ctx the router context
          */

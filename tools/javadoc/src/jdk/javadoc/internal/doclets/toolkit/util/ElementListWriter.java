@@ -36,7 +36,7 @@ import jdk.javadoc.internal.doclets.toolkit.BaseOptions;
 
 
 /**
- * Write out the element index.
+ * <p>Write out the element index.
  */
 public class ElementListWriter {
 
@@ -46,7 +46,7 @@ public class ElementListWriter {
     private final DocFile file;
 
     /**
-     * Constructor.
+     * <p>Constructor.
      *
      * @param configuration the current configuration of the doclet.
      */
@@ -58,7 +58,7 @@ public class ElementListWriter {
     }
 
     /**
-     * Generate the element index.
+     * <p>Generate the element index.
      *
      * @param configuration the current configuration of the doclet.
      * @throws DocFileIOException if there is a problem writing the output

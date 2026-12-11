@@ -19,7 +19,7 @@ import net.i2p.data.router.RouterIdentity;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * The store-message key must name the RouterInfo it stores. The key is chosen
+ * <p>The store-message key must name the RouterInfo it stores. The key is chosen
  * by the sender and is not covered by the entry's signature, so a peer can
  * otherwise plant any other router's newer RouterInfo under a victim's hash and
  * have the victim, not the sender, banlisted for it.
@@ -28,11 +28,11 @@ import net.i2p.data.router.RouterInfo;
  */
 public class StoreKeyIdentityTest {
 
-    /** Holds no state; every case builds its own RouterInfos. */
+    /** <p>Holds no state; every case builds its own RouterInfos. */
     public StoreKeyIdentityTest() {}
 
     /**
-     * A RouterInfo stored under the hash of its own identity passes.
+     * <p>A RouterInfo stored under the hash of its own identity passes.
      *
      * @throws Exception if the identity key pairs cannot be generated
      */
@@ -44,7 +44,7 @@ public class StoreKeyIdentityTest {
     }
 
     /**
-     * The attack: the wire key names one router while the entry is another
+     * <p>The attack: the wire key names one router while the entry is another
      * router's RouterInfo, so the check must fail and no ban may name the key.
      *
      * @throws Exception if the identity key pairs cannot be generated
@@ -64,7 +64,7 @@ public class StoreKeyIdentityTest {
     }
 
     /**
-     * A missing key, a missing entry, or an entry with no identity at all, all
+     * <p>A missing key, a missing entry, or an entry with no identity at all, all
      * fail the check rather than passing it.
      *
      * @throws Exception if the identity key pairs cannot be generated
@@ -81,7 +81,7 @@ public class StoreKeyIdentityTest {
     }
 
     /**
-     * A RouterInfo with a freshly generated identity, so its hash is its own.
+     * <p>A RouterInfo with a freshly generated identity, so its hash is its own.
      *
      * @return a signed RouterInfo with no addresses and the current time as its publication date
      * @throws Exception if the identity key pairs cannot be generated

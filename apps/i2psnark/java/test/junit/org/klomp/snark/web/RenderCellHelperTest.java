@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for the two per-row render helpers extracted from I2PSnarkServlet:
+ * <p>Tests for the two per-row render helpers extracted from I2PSnarkServlet:
  * the status-cell peer count and the file-icon suffix lookup.
  *
  * <p>The peer count used to be built once up front and shared by every status
@@ -22,7 +22,7 @@ import static org.junit.Assert.*;
 public class RenderCellHelperTest {
 
     /**
-     * The single concatenation buildStatusString used to hoist and share.
+     * <p>The single concatenation buildStatusString used to hoist and share.
      *
      * @param curPeers the number of peers connected right now
      * @param knownPeers the number of peers known for the torrent
@@ -38,7 +38,7 @@ public class RenderCellHelperTest {
     }
 
     /**
-     * The linear endsWith scan toIcon used to run over every registered suffix.
+     * <p>The linear endsWith scan toIcon used to run over every registered suffix.
      *
      * @param lowerPath the file name already lower-cased, as toIcon passes it
      * @param suffixes the registered suffix to icon-name map
@@ -101,7 +101,7 @@ public class RenderCellHelperTest {
     }
 
     /**
-     * Only the last dot is consulted. This matches the old scan because no
+     * <p>Only the last dot is consulted. This matches the old scan because no
      * registered suffix is itself suffixed by another (pinned below), so at
      * most one key can match and a match must start at the last dot.
      */
@@ -149,7 +149,7 @@ public class RenderCellHelperTest {
     }
 
     /**
-     * The whole reason a single lookup may replace the scan: with no suffix
+     * <p>The whole reason a single lookup may replace the scan: with no suffix
      * suffixed by another, at most one key can match a path, so the scan's
      * iteration order was never observable.
      *

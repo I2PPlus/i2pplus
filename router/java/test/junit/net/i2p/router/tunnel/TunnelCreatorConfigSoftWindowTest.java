@@ -16,7 +16,7 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Tests for the windowed soft best-effort streak and the last-chance test
+ * <p>Tests for the windowed soft best-effort streak and the last-chance test
  * admission state on {@link TunnelCreatorConfig}:
  * - soft failures only accumulate inside {@link TunnelCreatorConfig#SOFT_FAILURE_WINDOW_MS}
  * - verified traffic and traffic-proof test resets clear the streak

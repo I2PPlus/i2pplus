@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the one shape every snark fetch log uses to name a request: the
+ * <p>Tests for the one shape every snark fetch log uses to name a request: the
  * tracker's host and the torrent's short info hash. An announce URL runs to 760
  * characters, 528 of them the base64 destination we send in ip=, and the fetch
  * path logged it whole - a DEBUG line no reader can scan, compare or grep, so
@@ -19,23 +19,23 @@ import org.junit.Test;
 public class FetchLogFormatTest {
 
     /**
-     * Test instance; every test calls a static formatter method, so the instance
+     * <p>Test instance; every test calls a static formatter method, so the instance
      * carries no state.
      */
     public FetchLogFormatTest() {
     }
 
-    /** A tracker announce as the open trackers take it. */
+    /** <p>A tracker announce as the open trackers take it. */
     private static final String ANNOUNCE =
             "http://opentracker.bt.i2p/a?info_hash=%b1%d2%b8%e9%ddW%cc%5c%2ab%5f%b8%f3"
             + "k%f7%0a%03%9c%3d&peer_id=-Z41ab9cd1234-00000000123456789012";
 
-    /** Postman's b32 announce URL, which the fetch rewrites to a hostname. */
+    /** <p>Postman's b32 announce URL, which the fetch rewrites to a hostname. */
     private static final String POSTMAN =
             "http://ahsplxkbhemefwvvml7qovzl5a2b5xo5i7lyai7ntdunvcyfdtna.b32.i2p"
             + "/announce?info_hash=%01%02%03%04";
 
-    /** A full announce, shaped like the ones the log carried. */
+    /** <p>A full announce, shaped like the ones the log carried. */
     private static final String FULL_ANNOUNCE =
             "http://opentracker.bt.i2p/a?info_hash=%76%7c%bd%d2%79%77%74%6e%07%d5%7a%2b%f3%0b"
             + "%b8%81%c0%fb%8a%e1&peer_id=%23%87%38%6f%69%28%8e%95%2b%c3%b9%7a%a1%da%74%99%3d%e"
@@ -48,34 +48,34 @@ public class FetchLogFormatTest {
             + "Fg-hh-WJF1x6ijgZOpRoGQlYsQwpH9z6pln5v~U9VwttYtBz8M6OUDS47~JunRmXr.i2p&uploaded=0"
             + "&downloaded=0&left=0&compact=1&numwant=0";
 
-    /** The full announce's info hash, in the short form the log uses. */
+    /** <p>The full announce's info hash, in the short form the log uses. */
     private static final String FULL_IH = "767cbdd2";
 
-    /** Only the host survives - no path, no query. */
+    /** <p>Only the host survives - no path, no query. */
     @Test
     public void hostOnlyNoPathNoQuery() {
         assertEquals("opentracker.bt.i2p", I2PSnarkUtil.trackerHost(ANNOUNCE));
     }
 
-    /** A URL written without a scheme still names its host. */
+    /** <p>A URL written without a scheme still names its host. */
     @Test
     public void schemelessUrlIsStillNamed() {
         assertEquals("opentracker.bt.i2p", I2PSnarkUtil.trackerHost("opentracker.bt.i2p/a"));
     }
 
-    /** A port written with the host stays with it. */
+    /** <p>A port written with the host stays with it. */
     @Test
     public void portStaysWithTheHost() {
         assertEquals("1.2.3.4:8080", I2PSnarkUtil.trackerHost("http://1.2.3.4:8080/announce"));
     }
 
-    /** A query that starts without a slash still ends the host. */
+    /** <p>A query that starts without a slash still ends the host. */
     @Test
     public void queryWithoutASlashStillEndsTheHost() {
         assertEquals("host", I2PSnarkUtil.trackerHost("http://host?info_hash=%01%02%03%04"));
     }
 
-    /** A b32 tracker the name table knows is shown by its hostname. */
+    /** <p>A b32 tracker the name table knows is shown by its hostname. */
     @Test
     public void knownB32TrackerIsNamedByItsHostname() {
         // the log must show the same name the announce site shows for the same
@@ -83,13 +83,13 @@ public class FetchLogFormatTest {
         assertEquals("tracker2.postman.i2p", I2PSnarkUtil.trackerHost(POSTMAN));
     }
 
-    /** A missing URL has no host to name. */
+    /** <p>A missing URL has no host to name. */
     @Test
     public void missingUrlHasNoHostToName() {
         assertEquals("none", I2PSnarkUtil.trackerHost(null));
     }
 
-    /** A b32 tracker the name table does not know becomes the bracketed short form. */
+    /** <p>A b32 tracker the name table does not know becomes the bracketed short form. */
     @Test
     public void unknownB32TrackerBecomesTheBracketedShortForm() {
         // a b32 host the name table does not know stays 52 characters of base32,
@@ -102,23 +102,23 @@ public class FetchLogFormatTest {
         assertEquals("[" + UNKNOWN_B32.substring(0, 8) + "]", I2PSnarkUtil.trackerHost(url));
     }
 
-    /** A b32 address with no entry in the name table. */
+    /** <p>A b32 address with no entry in the name table. */
     private static final String UNKNOWN_B32 =
             "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz";
 
-    /** A URL with no host is named in prose, never as an empty string. */
+    /** <p>A URL with no host is named in prose, never as an empty string. */
     @Test
     public void emptyHostIsNotAnEmptyName() {
         assertEquals("none", I2PSnarkUtil.trackerHost("http://"));
     }
 
-    /** The info hash comes out of the query as eight hex characters. */
+    /** <p>The info hash comes out of the query as eight hex characters. */
     @Test
     public void infoHashComesOutOfTheQueryAsEightHex() {
         assertEquals("b1d2b8e9", I2PSnarkUtil.fetchInfoHash(ANNOUNCE));
     }
 
-    /** The info hash ends at the next parameter. */
+    /** <p>The info hash ends at the next parameter. */
     @Test
     public void infoHashStopsAtTheNextParameter() {
         // peer_id follows, and it is 20 raw bytes that can hold any character
@@ -126,45 +126,45 @@ public class FetchLogFormatTest {
                      I2PSnarkUtil.fetchInfoHash("http://h/a?info_hash=%b1%d2%b8%e9&peer_id=x"));
     }
 
-    /** A plus in the query decodes as a space. */
+    /** <p>A plus in the query decodes as a space. */
     @Test
     public void plusDecodesAsASpace() {
         assertEquals("6120620a", I2PSnarkUtil.fetchInfoHash("http://h/a?info_hash=a+b%0a%0b"));
     }
 
-    /** A query with no info_hash names no torrent. */
+    /** <p>A query with no info_hash names no torrent. */
     @Test
     public void noInfoHashParamNamesNoTorrent() {
         assertNull(I2PSnarkUtil.fetchInfoHash("http://host/a"));
         assertNull(I2PSnarkUtil.fetchInfoHash(null));
     }
 
-    /** A malformed escape is not guessed into a hash. */
+    /** <p>A malformed escape is not guessed into a hash. */
     @Test
     public void malformedEscapeNamesNoTorrent() {
         assertNull(I2PSnarkUtil.fetchInfoHash("http://h/a?info_hash=%zz%0a%0b%0c"));
     }
 
-    /** A truncated escape is not guessed into a hash. */
+    /** <p>A truncated escape is not guessed into a hash. */
     @Test
     public void truncatedEscapeNamesNoTorrent() {
         assertNull(I2PSnarkUtil.fetchInfoHash("http://h/a?info_hash=%0a%0"));
     }
 
-    /** Too few bytes to identify a torrent names no torrent. */
+    /** <p>Too few bytes to identify a torrent names no torrent. */
     @Test
     public void tooFewBytesToIdentifyANamedTorrent() {
         assertNull(I2PSnarkUtil.fetchInfoHash("http://h/a?info_hash=%0a%0b"));
     }
 
-    /** The tail names the tracker and the torrent, nothing else. */
+    /** <p>The tail names the tracker and the torrent, nothing else. */
     @Test
     public void targetNamesTheTrackerAndTheTorrent() {
         assertEquals("Tracker: opentracker.bt.i2p * Infohash: b1d2b8e9",
                      I2PSnarkUtil.fetchTarget(ANNOUNCE));
     }
 
-    /** With no info hash the tail leaves the torrent out. */
+    /** <p>With no info hash the tail leaves the torrent out. */
     @Test
     public void targetLeavesOutTheTorrentWhenThereIsNone() {
         // a torrent-file fetch has no info hash to name yet, and a malformed one
@@ -173,20 +173,20 @@ public class FetchLogFormatTest {
         assertEquals("Tracker: host", I2PSnarkUtil.fetchTarget("http://host/a?info_hash=%zz"));
     }
 
-    /** A missing URL still gets a tracker segment, named as none. */
+    /** <p>A missing URL still gets a tracker segment, named as none. */
     @Test
     public void targetForAMissingUrlStillNamesTheTracker() {
         assertEquals("Tracker: none", I2PSnarkUtil.fetchTarget(null));
     }
 
-    /** A full announce collapses to the tracker and the torrent. */
+    /** <p>A full announce collapses to the tracker and the torrent. */
     @Test
     public void aFullAnnounceBecomesTheTrackerAndTheTorrent() {
         assertEquals("Tracker: opentracker.bt.i2p * Infohash: " + FULL_IH,
                      I2PSnarkUtil.fetchTarget(FULL_ANNOUNCE));
     }
 
-    /** None of the URL bulk - the ip= blob or the query - reaches the line. */
+    /** <p>None of the URL bulk - the ip= blob or the query - reaches the line. */
     @Test
     public void ourDestinationNeverReachesTheLine() {
         String tail = I2PSnarkUtil.fetchTarget(FULL_ANNOUNCE);
@@ -195,7 +195,7 @@ public class FetchLogFormatTest {
         assertTrue("short enough to read: " + tail.length(), tail.length() < 60);
     }
 
-    /** The URL the log used to print is pinned as unreadably long. */
+    /** <p>The URL the log used to print is pinned as unreadably long. */
     @Test
     public void theUrlReallyIsTooLongToRead() {
         // pinned so the claim in the class javadoc stays honest: the ip= value
@@ -206,7 +206,7 @@ public class FetchLogFormatTest {
         assertEquals(528, FULL_ANNOUNCE.substring(start, end).length());
     }
 
-    /** A rewritten announce names only the proxy in front of it. */
+    /** <p>A rewritten announce names only the proxy in front of it. */
     @Test
     public void theRewrittenFormCollapsesToTheProxyHost() {
         // rewriteAnnounce() moves the b32 host into the path, so a URL in that

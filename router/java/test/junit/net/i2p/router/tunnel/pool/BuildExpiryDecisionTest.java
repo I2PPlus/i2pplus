@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the two pure decisions the build expiry scan and the dispatch budget make.
+ * <p>Tests the two pure decisions the build expiry scan and the dispatch budget make.
  *
  * <p>Both were grown from a defect observed in a 4-hour router window: the oldest
  * build in the building map sat 28s against a 15s deadline across consecutive
@@ -23,32 +23,32 @@ public class BuildExpiryDecisionTest {
 
     // ---- isBuildExpired ----
 
-    /** Inside the deadline the build is still owed its remaining seconds. */
+    /** <p>Inside the deadline the build is still owed its remaining seconds. */
     @Test
     public void testInsideDeadlineIsNotExpired() {
         assertFalse(BuildExecutor.isBuildExpired(NOW - 5_000L, NOW, 15_000L));
     }
 
-    /** One millisecond short of the deadline is still inside it. */
+    /** <p>One millisecond short of the deadline is still inside it. */
     @Test
     public void testOneMillisecondShortIsNotExpired() {
         assertFalse(BuildExecutor.isBuildExpired(NOW, NOW + 14_999L, 15_000L));
     }
 
-    /** Exactly at the deadline the build has run out of its allowance. */
+    /** <p>Exactly at the deadline the build has run out of its allowance. */
     @Test
     public void testExactlyAtDeadlineIsExpired() {
         assertTrue(BuildExecutor.isBuildExpired(NOW, NOW + 15_000L, 15_000L));
     }
 
-    /** Well past the deadline. */
+    /** <p>Well past the deadline. */
     @Test
     public void testPastDeadlineIsExpired() {
         assertTrue(BuildExecutor.isBuildExpired(NOW - 28_000L, NOW, 15_000L));
     }
 
     /**
-     * The defect. A HopConfig that no caller stamped with setCreation() keeps the
+     * <p>The defect. A HopConfig that no caller stamped with setCreation() keeps the
      * -1 its constructor gave it, and the old `created &gt; 0` guard therefore
      * refused to expire it at all. With nothing to age it against, the only
      * correct answer is to expire it rather than hold the slot forever.
@@ -58,14 +58,14 @@ public class BuildExpiryDecisionTest {
         assertTrue(BuildExecutor.isBuildExpired(-1L, NOW, 15_000L));
     }
 
-    /** Zero is no timestamp either, and must not be read as "just created". */
+    /** <p>Zero is no timestamp either, and must not be read as "just created". */
     @Test
     public void testZeroCreationIsExpired() {
         assertTrue(BuildExecutor.isBuildExpired(0L, NOW, 15_000L));
     }
 
     /**
-     * A creation time in the future, from clock skew, must not expire on age
+     * <p>A creation time in the future, from clock skew, must not expire on age
      * alone. That is why the comparison is `now &gt;= created + timeout` rather
      * than a difference against zero.
      */
@@ -78,7 +78,7 @@ public class BuildExpiryDecisionTest {
     }
 
     /**
-     * A non-positive deadline disables expiry. Without this guard the unstamped
+     * <p>A non-positive deadline disables expiry. Without this guard the unstamped
      * case above would expire the entire building map on the first pass.
      */
     @Test
@@ -89,27 +89,27 @@ public class BuildExpiryDecisionTest {
 
     // ---- applyConcurrentReduction ----
 
-    /** Nothing in flight leaves the budget untouched. */
+    /** <p>Nothing in flight leaves the budget untouched. */
     @Test
     public void testNoConcurrencyLeavesBudget() {
         assertEquals(10, BuildExecutor.applyConcurrentReduction(10, 0));
         assertEquals(10, BuildExecutor.applyConcurrentReduction(10, -3));
     }
 
-    /** Fewer in flight than budget. */
+    /** <p>Fewer in flight than budget. */
     @Test
     public void testPartialConcurrencyReduces() {
         assertEquals(6, BuildExecutor.applyConcurrentReduction(10, 4));
     }
 
-    /** Exactly consumed. */
+    /** <p>Exactly consumed. */
     @Test
     public void testExactlyConsumedLeavesZero() {
         assertEquals(0, BuildExecutor.applyConcurrentReduction(10, 10));
     }
 
     /**
-     * The floor. The caller used this as a build count, so a negative result
+     * <p>The floor. The caller used this as a build count, so a negative result
      * dispatched nothing at all and the pre-emergency path spun against a budget
      * only timeouts could repay.
      */
@@ -118,7 +118,7 @@ public class BuildExpiryDecisionTest {
         assertEquals(0, BuildExecutor.applyConcurrentReduction(10, 46));
     }
 
-    /** Already-exhausted budget stays exhausted, never negative. */
+    /** <p>Already-exhausted budget stays exhausted, never negative. */
     @Test
     public void testZeroBudgetStaysZero() {
         assertEquals(0, BuildExecutor.applyConcurrentReduction(0, 1));
@@ -126,7 +126,7 @@ public class BuildExpiryDecisionTest {
     }
 
     /**
-     * A negative budget from an operator setting {@code router.tunnelConcurrentBuilds}
+     * <p>A negative budget from an operator setting {@code router.tunnelConcurrentBuilds}
      * below zero is floored rather than passed through, because a caller using
      * the result as a build count would otherwise dispatch nothing at all.
      */
@@ -137,7 +137,7 @@ public class BuildExpiryDecisionTest {
     }
 
     /**
-     * A build held past its deadline is now subtracted, not carried. With six
+     * <p>A build held past its deadline is now subtracted, not carried. With six
      * such builds against a budget of ten the result is four, which is the
      * recovery this fix exists to produce.
      */
@@ -154,7 +154,7 @@ public class BuildExpiryDecisionTest {
     // ---- exempt (pre-emergency) in-flight ----
 
     /**
-     * The case that was starving pools: 34 builds in flight, of which 32 belong to
+     * <p>The case that was starving pools: 34 builds in flight, of which 32 belong to
      * pools holding their own per-pool cap. Only the two that do not are charged
      * against the global budget, so the budget is not exhausted by work it does
      * not govern.
@@ -168,7 +168,7 @@ public class BuildExpiryDecisionTest {
     }
 
     /**
-     * With no exemption the same 34 in flight exhausts the budget, which is the
+     * <p>With no exemption the same 34 in flight exhausts the budget, which is the
      * behaviour that produced the starvation this exemption removes.
      */
     @Test
@@ -177,7 +177,7 @@ public class BuildExpiryDecisionTest {
     }
 
     /**
-     * Exemption larger than the in-flight count must not make the argument
+     * <p>Exemption larger than the in-flight count must not make the argument
      * negative and thereby hand back an inflated budget: the reduction already
      * treats a non-positive count as "nothing to subtract".
      */
@@ -190,7 +190,7 @@ public class BuildExpiryDecisionTest {
     }
 
     /**
-     * A partial exemption charges only the difference, so a pool that recovered is
+     * <p>A partial exemption charges only the difference, so a pool that recovered is
      * charged for its own builds again: 34 in flight with 20 still exempt leaves 14
      * to charge against a budget of 18.
      */

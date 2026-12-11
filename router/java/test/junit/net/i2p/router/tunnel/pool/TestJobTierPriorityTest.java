@@ -14,7 +14,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.peermanager.ProfileOrganizer;
 
 /**
- * First-test dispatch order: fast-tier candidates before high-capacity ones,
+ * <p>First-test dispatch order: fast-tier candidates before high-capacity ones,
  * before the untiered tail, with last-chance candidates ahead of all of them.
  *
  * <p>Dispatch order decides which candidates are tested at all when the buffer
@@ -36,7 +36,7 @@ public class TestJobTierPriorityTest {
     }
 
     /**
-     * A candidate whose first hop is {@code first}, and which is or is not
+     * <p>A candidate whose first hop is {@code first}, and which is or is not
      * last-chance. {@code lastChance} false means far from expiry.
      *
      * @param first hash used as the candidate's only hop, so a test can identify
@@ -55,7 +55,7 @@ public class TestJobTierPriorityTest {
     }
 
     /**
-     * A context whose profile organizer reports the given peers as fast or
+     * <p>A context whose profile organizer reports the given peers as fast or
      * high-capacity; everything else is untiered.
      *
      * @param fast the one peer the organizer reports as fast, null for none

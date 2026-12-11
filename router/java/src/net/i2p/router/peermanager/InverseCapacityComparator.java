@@ -5,18 +5,18 @@ import java.util.Comparator;
 import net.i2p.data.DataHelper;
 
 /**
- * Order profiles by their capacity, but backwards (highest capacity / value first).
+ * <p>Order profiles by their capacity, but backwards (highest capacity / value first).
  *
  */
 class InverseCapacityComparator implements Comparator<PeerProfile>, Serializable {
     /**
-     * Constructor. The ordering is read from the two profiles passed to {@link #compare}
+     * <p>Constructor. The ordering is read from the two profiles passed to {@link #compare}
      * and is fully determined, so an instance holds no state.
      */
     InverseCapacityComparator() {}
 
     /**
-     * Compare the two objects backwards.  The standard comparator returns
+     * <p>Compare the two objects backwards.  The standard comparator returns
      * -1 if lhs is less than rhs, 1 if lhs is greater than rhs, or 0 if they're
      * equal.  To keep a strict ordering, we measure peers with equal capacity
      * values according to their speed.

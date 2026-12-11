@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.Properties;
 
 /**
- * Class for creating and loading I2P repliable datagrams version 3.
+ * <p>Class for creating and loading I2P repliable datagrams version 3.
  * Ref: Proposal 163.
  * <figure class="diagram">
  * <svg class="dgm" viewBox="0 0 940 120" role="img" aria-labelledby="dg3-title dg3-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
@@ -38,26 +38,26 @@ import java.util.Properties;
  */
 public class Datagram3 {
 
-    /** The sender's hash. */
+    /** <p>The sender's hash. */
     private final Hash _from;
-    /** The data carried by the datagram. */
+    /** <p>The data carried by the datagram. */
     private final byte[] _payload;
-    /** The options sent along with the datagram. */
+    /** <p>The options sent along with the datagram. */
     private final Properties _options;
 
-    /** Smallest datagram that can be parsed. */
+    /** <p>Smallest datagram that can be parsed. */
     private static final int MIN_DGRAM_SIZE = 32 + 2;
-    /** Largest datagram buffer allocated. */
+    /** <p>Largest datagram buffer allocated. */
     private static final int MAX_DGRAM_BUFSIZE = 61 * 1024;
-    /** Mask for the version bits of the first byte. */
+    /** <p>Mask for the version bits of the first byte. */
     private static final byte VERSION_MASK = 0x0f;
-    /** Flag saying the options follow. */
+    /** <p>Flag saying the options follow. */
     private static final byte OPTIONS = 0x10;
-    /** The version of this datagram format. */
+    /** <p>The version of this datagram format. */
     private static final byte VERSION = 3;
 
     /**
-     * As returned from {@link #load(I2PAppContext, I2PSession, byte[])}.
+     * <p>As returned from {@link #load(I2PAppContext, I2PSession, byte[])}.
      *
      * @param dest the sender's hash
      * @param data the data carried by the datagram
@@ -70,7 +70,7 @@ public class Datagram3 {
     }
 
     /**
-     * Make a repliable I2P datagram3 containing the specified payload.
+     * <p>Make a repliable I2P datagram3 containing the specified payload.
      *
      * @param ctx non-null
      * @param session non-null
@@ -83,7 +83,7 @@ public class Datagram3 {
     }
 
     /**
-     * Make a repliable I2P datagram3 containing the specified payload.
+     * <p>Make a repliable I2P datagram3 containing the specified payload.
      *
      * @param ctx non-null
      * @param session non-null
@@ -108,7 +108,7 @@ public class Datagram3 {
     }
 
     /**
-     * Load an I2P repliable datagram3.
+     * <p>Load an I2P repliable datagram3.
      *
      * @param ctx non-null
      * @param session non-null
@@ -147,7 +147,7 @@ public class Datagram3 {
     }
 
     /**
-     * The payload carried by an I2P repliable datagram (previously loaded
+     * <p>The payload carried by an I2P repliable datagram (previously loaded
      * with the load() method).
      *
      * @return A byte array containing the datagram payload
@@ -157,7 +157,7 @@ public class Datagram3 {
     }
 
     /**
-     * The sender of an I2P repliable datagram (previously loaded with the
+     * <p>The sender of an I2P repliable datagram (previously loaded with the
      * load() method).
      *
      * @return The Hash of the Destination of the I2P repliable datagram sender
@@ -167,7 +167,7 @@ public class Datagram3 {
     }
 
     /**
-     * The options of an I2P repliable datagram (previously loaded with the
+     * <p>The options of an I2P repliable datagram (previously loaded with the
      * load() method), if any.
      *
      * @return options or null

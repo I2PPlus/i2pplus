@@ -12,7 +12,7 @@ import java.util.Set;
 import net.i2p.util.EventDispatcher;
 
 /**
- * An implementation of the EventDispatcher interface for
+ * <p>An implementation of the EventDispatcher interface for
  * receiving events via in-line {@link #notifyEvent} only.
  * Does not support chaining to additional dispatchers.
  * Does not support {@link #waitEventValue}.
@@ -22,7 +22,7 @@ import net.i2p.util.EventDispatcher;
  */
 public abstract class EventReceiver implements EventDispatcher {
     /**
-     * Constructor for subclasses that receive events through notifyEvent().
+     * <p>Constructor for subclasses that receive events through notifyEvent().
      */
 
     public EventReceiver() {}
@@ -33,7 +33,7 @@ public abstract class EventReceiver implements EventDispatcher {
     }
 
     /**
-     * Subscribe to IRC events.
+     * <p>Subscribe to IRC events.
      *
      * @throws UnsupportedOperationException always; the receiver is its own dispatcher
      */
@@ -43,7 +43,7 @@ public abstract class EventReceiver implements EventDispatcher {
     }
 
     /**
-     * Unsubscribe from IRC events.
+     * <p>Unsubscribe from IRC events.
      *
      * @throws UnsupportedOperationException always; the receiver is its own dispatcher
      */
@@ -56,7 +56,7 @@ public abstract class EventReceiver implements EventDispatcher {
     public abstract void notifyEvent(String eventName, Object args);
 
     /**
-     * Value of the last fired event.
+     * <p>Value of the last fired event.
      *
      * @return never returns, as a receiver stores no event values
      * @throws UnsupportedOperationException always; a receiver stores no event values
@@ -67,7 +67,7 @@ public abstract class EventReceiver implements EventDispatcher {
     }
 
     /**
-     * All registered event names.
+     * <p>All registered event names.
      *
      * @return never returns, as the receiver registers no event names
      * @throws UnsupportedOperationException always; the registry is never populated
@@ -78,7 +78,7 @@ public abstract class EventReceiver implements EventDispatcher {
     }
 
     /**
-     * Stop waiting for events.
+     * <p>Stop waiting for events.
      *
      * @throws UnsupportedOperationException always; there is nothing to ignore
      */
@@ -91,7 +91,7 @@ public abstract class EventReceiver implements EventDispatcher {
     public void unIgnoreEvents() {}
 
     /**
-     * Block until the event fires and return its value.
+     * <p>Block until the event fires and return its value.
      *
      * @throws UnsupportedOperationException always; a receiver cannot block on an event
      */

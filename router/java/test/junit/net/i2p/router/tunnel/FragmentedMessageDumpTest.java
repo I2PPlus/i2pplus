@@ -15,7 +15,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 
 /**
- * How a fragmented message describes itself in the log.
+ * <p>How a fragmented message describes itself in the log.
  *
  * <p>The message id, the tunnel it arrived on and every fragment slot were all
  * wrapped in square brackets - {@code [MsgID 12345]}, {@code [TunnelId 12345]},
@@ -29,22 +29,22 @@ import net.i2p.data.TunnelId;
 public class FragmentedMessageDumpTest {
 
     /**
-     * Runs the cases. The dumps are built from one message and one fragment.
+     * <p>Runs the cases. The dumps are built from one message and one fragment.
      */
     public FragmentedMessageDumpTest() {
     }
 
-    /** Context the message is built with. */
+    /** <p>Context the message is built with. */
     private static I2PAppContext _ctx;
 
-    /** The message id under test. */
+    /** <p>The message id under test. */
     private static final long MSG_ID = 1234567890L;
 
-    /** A target router with predictable bytes. */
+    /** <p>A target router with predictable bytes. */
     private static final Hash PEER = peerHash();
 
     /**
-     * Builds the context.
+     * <p>Builds the context.
      */
     @BeforeClass
     public static void globalSetUp() {
@@ -52,7 +52,7 @@ public class FragmentedMessageDumpTest {
         Assume.assumeTrue("No I2PAppContext available", _ctx != null);
     }
 
-    /** A router hash with fixed bytes. */
+    /** <p>A router hash with fixed bytes. */
     private static Hash peerHash() {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) i;}
@@ -60,7 +60,7 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
-     * A message holding one fragment, addressed to a router and a tunnel.
+     * <p>A message holding one fragment, addressed to a router and a tunnel.
      *
      * @return the message, complete but not yet assembled
      */
@@ -72,7 +72,7 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
-     * The message id is a segment beside the finding, not a bracketed value the
+     * <p>The message id is a segment beside the finding, not a bracketed value the
      * log viewer tries to link.
      */
     @Test
@@ -83,7 +83,7 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
-     * The target line keeps the brackets on the one value the log viewer can
+     * <p>The target line keeps the brackets on the one value the log viewer can
      * resolve - the six-character router hash - and drops them from the tunnel id.
      */
     @Test
@@ -98,7 +98,7 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
-     * A message with no recorded target has no target line at all, rather than
+     * <p>A message with no recorded target has no target line at all, rather than
      * one that says nothing.
      */
     @Test
@@ -111,7 +111,7 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
-     * Each fragment slot is named by its number and a colon, the same shape as
+     * <p>Each fragment slot is named by its number and a colon, the same shape as
      * every other key in the line, and the byte count carries its unit.
      */
     @Test
@@ -123,7 +123,7 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
-     * The detail dump reuses the target helper instead of rebuilding the same
+     * <p>The detail dump reuses the target helper instead of rebuilding the same
      * line, so the two cannot drift apart.
      */
     @Test
@@ -134,7 +134,7 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
-     * The full dump leads with the message id on its own line, which is the
+     * <p>The full dump leads with the message id on its own line, which is the
      * handle every related line is grepped by.
      */
     @Test

@@ -24,7 +24,7 @@ import org.rrd4j.graph.RrdGraphDef;
 import org.rrd4j.graph.SVGImageWorker;
 
 /**
- * Collapsing a group boundary between two text elements must never restyle or lose one.
+ * <p>Collapsing a group boundary between two text elements must never restyle or lose one.
  *
  * <p>The SVG post-processor wraps each text in a group of its own, so a run of axis
  * labels serialises as one group per label, and a step exists to co-locate them again.
@@ -48,14 +48,14 @@ public class TextMergeTest {
     private static final long END = 1_700_000_000L;
 
     /**
-     * Test case carrying the merge cases. The pure cases need no renderer at all, and
+     * <p>Test case carrying the merge cases. The pure cases need no renderer at all, and
      * the render case builds its own in-memory RRD.
      */
     public TextMergeTest() {
     }
 
     /**
-     * One text-carrying group, the shape the font-class step leaves behind.
+     * <p>One text-carrying group, the shape the font-class step leaves behind.
      *
      * @param attrs the group's own attributes, e.g. {@code class="mono s10"}
      * @param x the {@code x} attribute of the text element, in pixels
@@ -66,7 +66,7 @@ public class TextMergeTest {
         return "<g " + attrs + "><text x=\"" + x + "\">" + label + "</text></g>";
     }
 
-    /** Two groups that carry the same attributes may share one group. */
+    /** <p>Two groups that carry the same attributes may share one group. */
     @Test
     public void twoIdenticalTextGroupsShareOneGroup() {
         String clip = "class=\"mono s10\" clip-path=\"url(#clip-1)\"";
@@ -79,7 +79,7 @@ public class TextMergeTest {
     }
 
     /**
-     * Two groups with different font classes must not be merged: the text in the second
+     * <p>Two groups with different font classes must not be merged: the text in the second
      * would be drawn in the first one's font, which is the restyling the step used to do.
      */
     @Test
@@ -93,7 +93,7 @@ public class TextMergeTest {
     }
 
     /**
-     * Two groups clipped to different regions must not be merged: the second text would
+     * <p>Two groups clipped to different regions must not be merged: the second text would
      * lose its clip path and could be drawn outside the area the plot clips it to.
      */
     @Test
@@ -107,7 +107,7 @@ public class TextMergeTest {
     }
 
     /**
-     * The clip reference is not part of the decision. The old pattern matched only
+     * <p>The clip reference is not part of the decision. The old pattern matched only
      * {@code #clip-2}, and a rendered graph's text groups carry {@code #clip-1}, so the
      * step matched nothing at all.
      */
@@ -122,7 +122,7 @@ public class TextMergeTest {
     }
 
     /**
-     * A group with children after its text must not have them pulled into the previous
+     * <p>A group with children after its text must not have them pulled into the previous
      * group when the two groups differ - the children belong to the second group's font.
      */
     @Test
@@ -137,7 +137,7 @@ public class TextMergeTest {
     }
 
     /**
-     * A run of identical label groups collapses to one group holding every label, which
+     * <p>A run of identical label groups collapses to one group holding every label, which
      * is the size reduction the step exists for.
      */
     @Test
@@ -154,7 +154,7 @@ public class TextMergeTest {
     }
 
     /**
-     * A text element that is not the last child of its group is not a boundary the step
+     * <p>A text element that is not the last child of its group is not a boundary the step
      * may collapse, since the group does not end at that text.
      */
     @Test
@@ -166,7 +166,7 @@ public class TextMergeTest {
     }
 
     /**
-     * A document with no adjacent text groups is returned unchanged, so the step cannot
+     * <p>A document with no adjacent text groups is returned unchanged, so the step cannot
      * disturb the rest of the document.
      */
     @Test
@@ -177,7 +177,7 @@ public class TextMergeTest {
     }
 
     /**
-     * The regression, end to end: a rendered graph must still carry every axis label,
+     * <p>The regression, end to end: a rendered graph must still carry every axis label,
      * exactly once, with the merge now firing on it. Before the change the step matched
      * nothing on a rendered graph, so this asserts the document the new step does produce
      * is still complete.
@@ -198,7 +198,7 @@ public class TextMergeTest {
     }
 
     /**
-     * The merge must be a reduction, not a rewrite: the rendered document keeps every
+     * <p>The merge must be a reduction, not a rewrite: the rendered document keeps every
      * text element it had before the step ran on it.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
@@ -215,7 +215,7 @@ public class TextMergeTest {
     }
 
     /**
-     * Render a graph of the standard console size over a bandwidth-like series.
+     * <p>Render a graph of the standard console size over a bandwidth-like series.
      *
      * @return the rendered SVG text
      * @throws IOException if the in-memory RRD cannot be rendered
@@ -256,7 +256,7 @@ public class TextMergeTest {
     }
 
     /**
-     * The text drawn by a rendered document.
+     * <p>The text drawn by a rendered document.
      *
      * @param svg the document to scan
      * @return every text body, in document order
@@ -276,7 +276,7 @@ public class TextMergeTest {
     }
 
     /**
-     * Count of non-overlapping occurrences of a literal.
+     * <p>Count of non-overlapping occurrences of a literal.
      *
      * @param haystack the text to scan
      * @param needle the literal to count

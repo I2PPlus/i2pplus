@@ -12,7 +12,7 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- * Tests the ceiling on the chunk-size line EepGet reads between chunks.
+ * <p>Tests the ceiling on the chunk-size line EepGet reads between chunks.
  *
  * <p>The line is read one byte at a time into a buffer that grows until two line
  * endings show up, and the server decides how long it is: an advertised
@@ -29,18 +29,18 @@ import org.junit.Test;
  */
 public class EepGetChunkLineTest {
 
-    /** Bytes of junk a hostile server would stream past the bound. */
+    /** <p>Bytes of junk a hostile server would stream past the bound. */
     private static final int JUNK = 10000;
 
     /**
-     * A fixture group for the chunk-size line reader; it holds no state.
+     * <p>A fixture group for the chunk-size line reader; it holds no state.
      *
      * @since 0.9.72+
      */
     public EepGetChunkLineTest() {}
 
     /**
-     * A fetch with no socket attached, so only the stream set here is read.
+     * <p>A fetch with no socket attached, so only the stream set here is read.
      *
      * @return an EepGet whose chunk-size reader can be driven directly
      */
@@ -49,7 +49,7 @@ public class EepGetChunkLineTest {
     }
 
     /**
-     * A chunk-size line with no line ending in it is refused at the ceiling, the
+     * <p>A chunk-size line with no line ending in it is refused at the ceiling, the
      * read stops there instead of draining the line, and the failure says nothing
      * about the bytes that caused it.
      */
@@ -74,7 +74,7 @@ public class EepGetChunkLineTest {
     }
 
     /**
-     * The ceiling is far above the grammar RFC 9112 allows - 19 hex digits plus a
+     * <p>The ceiling is far above the grammar RFC 9112 allows - 19 hex digits plus a
      * chunk extension - so a long extension still parses.
      *
      * @throws IOException never, the line is well-formed and inside the ceiling
@@ -91,7 +91,7 @@ public class EepGetChunkLineTest {
     }
 
     /**
-     * An ordinary chunk-size line, extension and all, is read whole and parsed,
+     * <p>An ordinary chunk-size line, extension and all, is read whole and parsed,
      * and nothing past its line ending is consumed.
      *
      * @throws IOException never, the line is well-formed
@@ -107,7 +107,7 @@ public class EepGetChunkLineTest {
     }
 
     /**
-     * A stream that ends inside the line is still reported as an end of stream,
+     * <p>A stream that ends inside the line is still reported as an end of stream,
      * not as a size problem.
      */
     @Test
@@ -124,18 +124,18 @@ public class EepGetChunkLineTest {
     }
 
     /**
-     * A stream that reports how many bytes were read, which is how the ceiling is
+     * <p>A stream that reports how many bytes were read, which is how the ceiling is
      * measured: the guard has to stop the read, not merely reject what it read.
      */
     private static class CountingStream extends InputStream {
 
-        /** The bytes handed out, in order. */
+        /** <p>The bytes handed out, in order. */
         private final byte[] _data;
-        /** How many bytes have been handed out so far. */
+        /** <p>How many bytes have been handed out so far. */
         private int _pos;
 
         /**
-         * A stream over the given bytes.
+         * <p>A stream over the given bytes.
          *
          * @param data the bytes to hand out
          */
@@ -155,7 +155,7 @@ public class EepGetChunkLineTest {
         }
 
         /**
-         * How many bytes the reader consumed before it stopped.
+         * <p>How many bytes the reader consumed before it stopped.
          *
          * @return the number of bytes read
          */

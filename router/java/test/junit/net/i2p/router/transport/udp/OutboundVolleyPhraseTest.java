@@ -5,22 +5,22 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for how an SSU2 send volley reports itself - the line is the only
+ * <p>Tests for how an SSU2 send volley reports itself - the line is the only
  * record of what a pusher pass put on the wire, and it names three counts that
  * move independently of one another.
  */
 public class OutboundVolleyPhraseTest {
 
     /**
-     * Runs the phrase cases - the helper under test is static and holds nothing.
+     * <p>Runs the phrase cases - the helper under test is static and holds nothing.
      */
     public OutboundVolleyPhraseTest() {
     }
 
-    /** The peer form the summary is handed, exactly as PeerState writes it. */
+    /** <p>The peer form the summary is handed, exactly as PeerState writes it. */
     private static final String PEER = "[WsXSqy] outbound v2 50.104.72.254:19746";
 
-    /** One fragment of one message in one packet agrees with all three nouns. */
+    /** <p>One fragment of one message in one packet agrees with all three nouns. */
     @Test
     public void testAllSingular() {
         assertEquals("Sent 1 fragment of 1 message in 1 packet (882 bytes) to " + PEER,
@@ -28,7 +28,7 @@ public class OutboundVolleyPhraseTest {
     }
 
     /**
-     * Several fragments of several messages still go out in one packet, and only
+     * <p>Several fragments of several messages still go out in one packet, and only
      * the two counts that grew take the plural.
      */
     @Test
@@ -38,7 +38,7 @@ public class OutboundVolleyPhraseTest {
     }
 
     /**
-     * The packet plural follows the packet count, not the byte count: two packets
+     * <p>The packet plural follows the packet count, not the byte count: two packets
      * of one byte each still reads as packets. The agreement used to be taken
      * from the bytes, which agree with nothing.
      */
@@ -51,7 +51,7 @@ public class OutboundVolleyPhraseTest {
     }
 
     /**
-     * The fragment and message agreements are taken from their own counts too, so
+     * <p>The fragment and message agreements are taken from their own counts too, so
      * no count can borrow another's plural.
      */
     @Test
@@ -63,7 +63,7 @@ public class OutboundVolleyPhraseTest {
     }
 
     /**
-     * The line carries its byte count with its unit and never a doubled space,
+     * <p>The line carries its byte count with its unit and never a doubled space,
      * which is what a plural branch that pads its own text leaves behind.
      */
     @Test

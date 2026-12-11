@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for the hop set behind {@link TunnelPoolManager#isOurTunnelHop} - the
+ * <p>Unit tests for the hop set behind {@link TunnelPoolManager#isOurTunnelHop} - the
  * guard that stops a dropped build request from agreeing to an idle disconnect from a
  * peer that carries one of our own tunnels.
  */
@@ -34,7 +34,7 @@ public class TunnelPoolManagerOurHopsTest {
 
     private static final long TTL = TunnelPoolManager.OUR_HOPS_CACHE_MS;
 
-    /** The counter naming a forced disconnect the guard withheld. */
+    /** <p>The counter naming a forced disconnect the guard withheld. */
     private static final String HELD = TunnelPoolManager.STAT_FORCE_DISCONNECT_HELD;
 
     private static Hash hash(char c) {
@@ -63,7 +63,7 @@ public class TunnelPoolManagerOurHopsTest {
     }
 
     /**
-     * The router adjusts its clock while it runs. A comparison that only measures
+     * <p>The router adjusts its clock while it runs. A comparison that only measures
      * elapsed time would keep a stale set in use until the clock caught back up, so a
      * backwards step must rebuild as readily as a forwards one.
      */
@@ -104,7 +104,7 @@ public class TunnelPoolManagerOurHopsTest {
     }
 
     /**
-     * A peer shared by two pools is one peer: the set, not a list, is what makes the
+     * <p>A peer shared by two pools is one peer: the set, not a list, is what makes the
      * containment test O(1) on a path that runs for every dropped build request.
      */
     @Test
@@ -121,7 +121,7 @@ public class TunnelPoolManagerOurHopsTest {
     // ---- the guard on the forced side of the same decision ----
 
     /**
-     * A throttler that has just banned or throttled a peer follows its decision by
+     * <p>A throttler that has just banned or throttled a peer follows its decision by
      * offering up the session. The decision does not need the session gone - the ban,
      * the throttle and the offence tally all stand without it - and if that peer
      * carries one of our tunnels, the session is the tunnel. Measured over 92 min,
@@ -140,7 +140,7 @@ public class TunnelPoolManagerOurHopsTest {
         verify(ctx.statManager()).addRateData(HELD, 1);
     }
 
-    /** A peer carrying none of our tunnels is dropped, reason and all. */
+    /** <p>A peer carrying none of our tunnels is dropped, reason and all. */
     @Test
     public void testForcedDisconnectProceedsForOtherPeers() {
         Hash other = hash('o');
@@ -151,7 +151,7 @@ public class TunnelPoolManagerOurHopsTest {
                 .addRateData(eq(HELD), anyLong());
     }
 
-    /** No peer means no action of any kind - not a drop, and not a held count. */
+    /** <p>No peer means no action of any kind - not a drop, and not a held count. */
     @Test
     public void testNullPeerDoesNothing() {
         RouterContext ctx = context(hash('h'), true);
@@ -162,7 +162,7 @@ public class TunnelPoolManagerOurHopsTest {
     }
 
     /**
-     * A context whose tunnel manager is not the pool manager cannot answer the hop
+     * <p>A context whose tunnel manager is not the pool manager cannot answer the hop
      * question, and guessing "not our hop" there would drop the session on no
      * evidence - so it falls through to the ordinary disconnect rather than counting
      * a hold it never made.
@@ -183,7 +183,7 @@ public class TunnelPoolManagerOurHopsTest {
     }
 
     /**
-     * The counter is registered. An unregistered name is dropped in silence by
+     * <p>The counter is registered. An unregistered name is dropped in silence by
      * {@link net.i2p.stat.StatManager#addRateData(String, long)}, which is how a
      * guard that fired thousands of times can still report nothing.
      */
@@ -195,14 +195,14 @@ public class TunnelPoolManagerOurHopsTest {
                                              anyString(), anyString(), any(long[].class));
     }
 
-    /** The counter's name is the one the tuning page and the log rows quote. */
+    /** <p>The counter's name is the one the tuning page and the log rows quote. */
     @Test
     public void testTheHeldCounterName() {
         assertEquals("tunnel.buildForceDisconnectHeld", HELD);
     }
 
     /**
-     * A context wired to a pool manager that answers the hop question one way.
+     * <p>A context wired to a pool manager that answers the hop question one way.
      *
      * @param peer the peer whose hop status is being fixed
      * @param isHop true when that peer should count as one of our tunnel hops

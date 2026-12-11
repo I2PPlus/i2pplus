@@ -11,7 +11,7 @@ import net.i2p.crypto.SHA1;
 import org.junit.Test;
 
 /**
- * Tests for <code>Storage.digestPiece</code>, the windowed hashing the
+ * <p>Tests for <code>Storage.digestPiece</code>, the windowed hashing the
  * creation-time hash pass uses. A piece is hashed in windows of at most
  * <code>buf.length</code> bytes so a 64 MB piece never needs a 64 MB buffer, and
  * the windows must tile the piece exactly, in order, with a short final window:
@@ -24,15 +24,15 @@ import org.junit.Test;
 public class DigestWindowTest {
 
     /**
-     * A fixture group for the windowed piece hash; it holds no state.
+     * <p>A fixture group for the windowed piece hash; it holds no state.
      */
     public DigestWindowTest() {}
 
-    /** The 20-byte hash length every piece contributes. */
+    /** <p>The 20-byte hash length every piece contributes. */
     private static final int HASH_LEN = 20;
 
     /**
-     * A reader over one piece held in memory.
+     * <p>A reader over one piece held in memory.
      *
      * @param data the piece's bytes
      * @return a reader copying windows of data into the caller's buffer
@@ -45,7 +45,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * A reader over a whole torrent of fixed-size pieces, so a test can hash
+     * <p>A reader over a whole torrent of fixed-size pieces, so a test can hash
      * several pieces into one output array as the creation pass does.
      *
      * @param data the torrent's bytes
@@ -60,7 +60,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * The SHA-1 of a byte array, computed independently of the code under test.
+     * <p>The SHA-1 of a byte array, computed independently of the code under test.
      *
      * @param data the bytes to hash
      * @return the 20-byte digest
@@ -72,7 +72,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * Deterministic filler, so a fixture is reproducible across runs.
+     * <p>Deterministic filler, so a fixture is reproducible across runs.
      *
      * @param len how many bytes to build
      * @return bytes counting up in a pattern seeded by len
@@ -86,7 +86,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * Hash a piece and return the 20 bytes written.
+     * <p>Hash a piece and return the 20 bytes written.
      *
      * @param data the piece's bytes
      * @param window the buffer size, which is the window size
@@ -101,7 +101,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * A piece that fits in one window hashes to the same value as the whole
+     * <p>A piece that fits in one window hashes to the same value as the whole
      * array, the case that worked before windowing and must not regress.
      *
      * @throws Exception if the fixture piece cannot be hashed
@@ -113,7 +113,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * A piece that is an exact multiple of the window hashes the same as the
+     * <p>A piece that is an exact multiple of the window hashes the same as the
      * whole array: the loop must stop at the boundary, not read a zero-filled
      * extra window.
      *
@@ -126,7 +126,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * A piece with a partial tail window hashes the same as the whole array: the
+     * <p>A piece with a partial tail window hashes the same as the whole array: the
      * short final window must be read at its own length, not the full window.
      *
      * @throws Exception if the fixture piece cannot be hashed
@@ -138,7 +138,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * The degenerate window of one byte still produces the right hash, so the
+     * <p>The degenerate window of one byte still produces the right hash, so the
      * window size is never assumed to divide the piece.
      *
      * @throws Exception if the fixture piece cannot be hashed
@@ -150,7 +150,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * A zero-length piece hashes as the empty string and reads nothing, the case
+     * <p>A zero-length piece hashes as the empty string and reads nothing, the case
      * an empty torrent's single piece hits.
      *
      * @throws Exception if the piece cannot be hashed
@@ -164,7 +164,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * The windows tile the piece exactly: contiguous, in order, none longer than
+     * <p>The windows tile the piece exactly: contiguous, in order, none longer than
      * the buffer, and the last one short.
      *
      * @throws Exception if the piece cannot be hashed
@@ -187,7 +187,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * At a large piece size the windows cover the piece exactly once, without
+     * <p>At a large piece size the windows cover the piece exactly once, without
      * materializing it: 8 MiB in 256 KiB windows is 32 windows, contiguous and
      * in order, which is the shape a 64 MB piece produces at the shipped window.
      *
@@ -218,7 +218,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * The creation pass writes every piece's hash into one array at 20 * piece,
+     * <p>The creation pass writes every piece's hash into one array at 20 * piece,
      * so each slot must hold that piece's own digest.
      *
      * @throws Exception if a piece cannot be hashed
@@ -243,7 +243,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * A window read short is an error, not a hash over whatever the buffer
+     * <p>A window read short is an error, not a hash over whatever the buffer
      * already held: a silent short read would corrupt one piece's hash and send
      * the whole file back for re-download.
      *
@@ -263,7 +263,7 @@ public class DigestWindowTest {
     }
 
     /**
-     * The reader is never asked for more than the buffer holds, so no window can
+     * <p>The reader is never asked for more than the buffer holds, so no window can
      * write past the end of the reused buffer.
      *
      * @throws Exception if the piece cannot be hashed

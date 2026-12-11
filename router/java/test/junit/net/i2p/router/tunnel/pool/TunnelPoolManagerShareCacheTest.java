@@ -17,7 +17,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * Tests the snapshot that backs TunnelPoolManager.selectPeersInTooManyTunnels().
+ * <p>Tests the snapshot that backs TunnelPoolManager.selectPeersInTooManyTunnels().
  * The sweep it caches walks every tunnel of every pool twice and rebuilds two
  * per-peer counters, and every peer-selector construction asks the same
  * question, so the result is reused for a window instead of recomputed.
@@ -34,7 +34,7 @@ public class TunnelPoolManagerShareCacheTest {
     private static final long T0 = 5_000_000L;
 
     /**
-     * JUnit creates one instance per test method; the manager and its context
+     * <p>JUnit creates one instance per test method; the manager and its context
      * are built inside each test, so this instance carries no state between
      * them.
      */
@@ -48,7 +48,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * A snapshot is reusable right up to its expiry and not at it: the check
+     * <p>A snapshot is reusable right up to its expiry and not at it: the check
      * is {@code now < expiry}, so the closing instant re-sweeps.
      */
     @Test
@@ -64,7 +64,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * The snapshot hands out the sweep's result, not an empty set and not a
+     * <p>The snapshot hands out the sweep's result, not an empty set and not a
      * view a caller can write through into the cached copy.
      */
     @Test
@@ -80,7 +80,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * An empty sweep is a real answer and still gets cached - every selector
+     * <p>An empty sweep is a real answer and still gets cached - every selector
      * construction in the window must not re-walk the pools just because no
      * peer is over the share limit.
      */
@@ -94,7 +94,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * The window has to be long enough to cover one build pass, which is the
+     * <p>The window has to be long enough to cover one build pass, which is the
      * duplication being removed, and short enough that a peer which just
      * crossed the share limit stops being picked on the next one. A retune
      * outside that band is a behavioural change, not a tuning detail.
@@ -107,7 +107,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * The snapshot has to suppress the sweep, not just sit beside it: two asks
+     * <p>The snapshot has to suppress the sweep, not just sit beside it: two asks
      * from one manager inside the window run the per-peer pass once, for the
      * exploratory pools and the client pools together, and not twice.
      */
@@ -125,7 +125,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * Wiring of the cache, not just of the snapshot object: an expired
+     * <p>Wiring of the cache, not just of the snapshot object: an expired
      * snapshot must not suppress the sweep, and its peers must not be handed
      * out in place of a fresh answer.
      */
@@ -142,7 +142,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * The other half of the wiring: a snapshot that is still inside its window
+     * <p>The other half of the wiring: a snapshot that is still inside its window
      * is served as the answer, with neither per-peer pass re-run.
      */
     @Test
@@ -159,7 +159,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * The snapshot outlives the call that made it, so every caller is handed a
+     * <p>The snapshot outlives the call that made it, so every caller is handed a
      * copy: clearing what one caller got must not empty the answer the next
      * one is served.
      */
@@ -181,7 +181,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * A sweep publishes the snapshot and hands the caller a copy of it in the
+     * <p>A sweep publishes the snapshot and hands the caller a copy of it in the
      * same call, so a caller that writes into its result cannot change the
      * answer the next caller is served from that snapshot.
      */
@@ -200,7 +200,7 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * A sweep stamps the snapshot with one window of freshness, no more: an
+     * <p>A sweep stamps the snapshot with one window of freshness, no more: an
      * open-ended expiry would keep a peer that just fell back below the share
      * limit out of the selection indefinitely.
      */
@@ -220,15 +220,15 @@ public class TunnelPoolManagerShareCacheTest {
     }
 
     /**
-     * Manager that counts the per-peer sweeps so the reuse can be observed.
+     * <p>Manager that counts the per-peer sweeps so the reuse can be observed.
      */
     private static class SweepCounter extends TunnelPoolManager {
 
-        /** Times {@link #countTunnelsPerPeer} has run. */
+        /** <p>Times {@link #countTunnelsPerPeer} has run. */
         int _sweeps;
 
         /**
-         * Build a counting manager over a live context.
+         * <p>Build a counting manager over a live context.
          *
          * @param ctx the router context
          */
@@ -237,7 +237,7 @@ public class TunnelPoolManagerShareCacheTest {
         }
 
         /**
-         * Count the pass, then run the real one.
+         * <p>Count the pass, then run the real one.
          *
          * @param lc object counter to store peer counts
          * @param exploratory true for the exploratory pools, false for client

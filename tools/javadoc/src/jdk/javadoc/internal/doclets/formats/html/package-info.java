@@ -24,7 +24,7 @@
  */
 
 /**
- * This is the default HTML doclet provided with the JDK.
+ * <p>This is the default HTML doclet provided with the JDK.
  *
  * <p>
  * <b>This is NOT part of any supported API. If you write code that depends on this, you do so at

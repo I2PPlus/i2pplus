@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the minimum gap between two tests of the same already-tested tunnel.
+ * <p>Tests the minimum gap between two tests of the same already-tested tunnel.
  *
  * <p>The retest delay is derived from the observed success rate and can bottom
  * out near the minimum test delay, so a pool of healthy, fast-testing tunnels
@@ -23,27 +23,27 @@ public class TestJobMinRetestGapTest {
 
     private static final long GAP = 120_000;
 
-    /** A delay below the floor is raised to it. */
+    /** <p>A delay below the floor is raised to it. */
     @Test
     public void testShortDelayIsRaised() {
         assertEquals((int) GAP, TestJob.applyMinRetestGap(3_000, GAP, false));
         assertEquals((int) GAP, TestJob.applyMinRetestGap(0, GAP, false));
     }
 
-    /** A delay already above the floor is untouched. */
+    /** <p>A delay already above the floor is untouched. */
     @Test
     public void testLongDelayIsUnchanged() {
         assertEquals(300_000, TestJob.applyMinRetestGap(300_000, GAP, false));
     }
 
-    /** The floor boundary is exact: equal passes through unchanged. */
+    /** <p>The floor boundary is exact: equal passes through unchanged. */
     @Test
     public void testBoundaryIsExact() {
         assertEquals((int) GAP, TestJob.applyMinRetestGap((int) GAP, GAP, false));
     }
 
     /**
-     * The recovery path: an expedited test must not be held back, or a pool
+     * <p>The recovery path: an expedited test must not be held back, or a pool
      * that is already critical stays critical for another two minutes.
      */
     @Test
@@ -52,21 +52,21 @@ public class TestJobMinRetestGapTest {
         assertEquals(3_000, TestJob.applyMinRetestGap(3_000, GAP, true));
     }
 
-    /** A non-positive gap disables the floor entirely. */
+    /** <p>A non-positive gap disables the floor entirely. */
     @Test
     public void testNonPositiveGapDisables() {
         assertEquals(3_000, TestJob.applyMinRetestGap(3_000, 0, false));
         assertEquals(3_000, TestJob.applyMinRetestGap(3_000, -1, false));
     }
 
-    /** The default is a 120s gap, which is what protects the queue. */
+    /** <p>The default is a 120s gap, which is what protects the queue. */
     @Test
     public void testDefaultGapIsOneHundredTwentySeconds() {
         assertEquals(120_000L, getDefaultGapMs());
     }
 
     /**
-     * A retest delay of one tick at a time would still re-enter the queue far
+     * <p>A retest delay of one tick at a time would still re-enter the queue far
      * too often, so the floor must be well above the smallest possible delay.
      */
     @Test

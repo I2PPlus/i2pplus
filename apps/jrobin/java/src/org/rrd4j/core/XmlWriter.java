@@ -13,22 +13,22 @@ import java.util.Deque;
 import java.util.LinkedList;
 import java.util.Locale;
 
-/** Extremely simple utility class used to create XML documents. */
+/** <p>Extremely simple utility class used to create XML documents. */
 public class XmlWriter implements AutoCloseable {
-    /** Indentation string for XML output */
+    /** <p>Indentation string for XML output */
     static final String INDENT_STR = "   ";
-    /** Attribute name carrying the RRD tool style. */
+    /** <p>Attribute name carrying the RRD tool style. */
     private static final String STYLE = "style";
-    /** Timestamp format written into the XML, in UTC. */
+    /** <p>Timestamp format written into the XML, in UTC. */
     private static final DateTimeFormatter ISOLIKE =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSZ")
                     .withLocale(Locale.ENGLISH)
                     .withZone(ZoneId.of("UTC"));
-    /** How NaN is written when no other form is given. */
+    /** <p>How NaN is written when no other form is given. */
     private static final String DEFAULT_NAN_STRING = Double.toString(Double.NaN);
 
     /**
-     * Functional interface for formatting double values in XML output.
+     * <p>Functional interface for formatting double values in XML output.
      *
      * <p>This interface allows customization of how double values are formatted when written to
      * XML, including handling of NaN values.
@@ -36,7 +36,7 @@ public class XmlWriter implements AutoCloseable {
     @FunctionalInterface
     public interface DoubleFormater {
         /**
-         * Formats a double value for XML output.
+         * <p>Formats a double value for XML output.
          *
          * @param value the double value to format
          * @param nanString the string to use for NaN values
@@ -44,19 +44,19 @@ public class XmlWriter implements AutoCloseable {
          */
         String format(double value, String nanString);
     }
-    /** Where the XML is written. */
+    /** <p>Where the XML is written. */
     private final PrintWriter writer;
-    /** Indentation of the element currently being written. */
+    /** <p>Indentation of the element currently being written. */
     private final StringBuilder indent = new StringBuilder();
-    /** Elements not yet closed, innermost last. */
+    /** <p>Elements not yet closed, innermost last. */
     private final Deque<String> openTags = new LinkedList<>();
-    /** Time formatter */
+    /** <p>Time formatter */
     private final DateTimeFormatter timeFormatter;
-    /** Double formatter */
+    /** <p>Double formatter */
     private final DoubleFormater doubleFormatter;
 
     /**
-     * Creates a writer for one XML document.
+     * <p>Creates a writer for one XML document.
      *
      * @param writer where the XML is written
      * @param timeFormatter how timestamps are written
@@ -70,7 +70,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Creates XmlWriter with the specified {@link OutputStream} to send XML code to.
+     * <p>Creates XmlWriter with the specified {@link OutputStream} to send XML code to.
      *
      * @param stream {@link OutputStream} which receives XML code
      */
@@ -82,7 +82,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Creates XmlWriter with the specified output stream to send XML code to.
+     * <p>Creates XmlWriter with the specified output stream to send XML code to.
      *
      * @param stream Output stream which receives XML code
      * @param autoFlush is the stream to be flushed automatically
@@ -95,7 +95,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Creates XmlWriter with the specified {@link PrintWriter} to send XML code to.
+     * <p>Creates XmlWriter with the specified {@link PrintWriter} to send XML code to.
      *
      * @param stream {@link PrintWriter} which receives XML code
      */
@@ -106,7 +106,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Return a new {@link XmlWriter} that will format time stamp as ISO 8601 with this explicit
+     * <p>Return a new {@link XmlWriter} that will format time stamp as ISO 8601 with this explicit
      * time zone {@link ZoneId}
      *
      * @param zid the time zone the returned writer renders time stamps in
@@ -121,7 +121,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Return a new {@link XmlWriter} that will format time stamp using this {@link ZoneId}
+     * <p>Return a new {@link XmlWriter} that will format time stamp using this {@link ZoneId}
      *
      * @param doubleFormatter the formatter the returned writer renders DS values with
      * @return a new writer sharing this one's stream, unused otherwise
@@ -134,7 +134,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Opens XML tag
+     * <p>Opens XML tag
      *
      * @param tag XML tag name
      */
@@ -144,7 +144,7 @@ public class XmlWriter implements AutoCloseable {
         indent.append(INDENT_STR);
     }
 
-    /** Closes the corresponding XML tag */
+    /** <p>Closes the corresponding XML tag */
     public void closeTag() {
         String tag = openTags.pop();
         indent.setLength(indent.length() - INDENT_STR.length());
@@ -152,7 +152,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -167,7 +167,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -178,7 +178,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -189,7 +189,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -201,7 +201,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -212,7 +212,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -223,7 +223,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -235,7 +235,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -259,7 +259,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
+     * <p>Writes &lt;tag&gt;value&lt;/tag&gt; to output stream
      *
      * @param tag XML tag name
      * @param value value to be placed between <code>&lt;tag&gt;</code> and <code>&lt;/tag&gt;
@@ -269,13 +269,13 @@ public class XmlWriter implements AutoCloseable {
         writeTag(tag, value.getPath());
     }
 
-    /** Flushes the output stream */
+    /** <p>Flushes the output stream */
     public void flush() {
         writer.flush();
     }
 
     /**
-     * Writes XML comment to output stream
+     * <p>Writes XML comment to output stream
      *
      * @param comment comment string
      */
@@ -284,6 +284,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
+     * <p>
      * Writes a timestamp using the configured {@link DateTimeFormatter} as an XML comment to output
      * stream.
      *
@@ -294,7 +295,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Formats a timestamp using the configured {@link DateTimeFormatter}.
+     * <p>Formats a timestamp using the configured {@link DateTimeFormatter}.
      *
      * @param timestamp the timestamp to format
      * @return the formatted timestamp
@@ -304,7 +305,7 @@ public class XmlWriter implements AutoCloseable {
     }
 
     /**
-     * Escapes XML special characters in a string.
+     * <p>Escapes XML special characters in a string.
      *
      * @param s the string to escape
      * @return the escaped string
@@ -313,7 +314,7 @@ public class XmlWriter implements AutoCloseable {
         return s.replace("<", "&lt;").replace(">", "&gt;");
     }
     /**
-     * Flushes the underlying writer, then closes it.
+     * <p>Flushes the underlying writer, then closes it.
      */
 
     @Override

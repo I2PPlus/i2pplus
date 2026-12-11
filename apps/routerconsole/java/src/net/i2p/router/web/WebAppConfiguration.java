@@ -17,7 +17,7 @@ import org.eclipse.jetty.webapp.WebAppClassLoader;
 import org.eclipse.jetty.webapp.WebAppContext;
 
 /**
- * Adds to the webapp classpath as specified in {@code webapps.config}.
+ * <p>Adds to the webapp classpath as specified in {@code webapps.config}.
  * This allows us to reference classes that are not in the classpath
  * specified in wrapper.config, since old installations have
  * individual jars and not lib/*.jar specified in wrapper.config.
@@ -37,16 +37,16 @@ import org.eclipse.jetty.webapp.WebAppContext;
 public class WebAppConfiguration implements Configuration {
 
     /**
-     * {@link #configure} takes the WebAppContext it is configuring as an argument, so a bare
+     * <p>{@link #configure} takes the WebAppContext it is configuring as an argument, so a bare
      * instance is how Jetty creates it.
      */
     public WebAppConfiguration() {}
 
-    /** Name of the file listing a webapp's extra classpath entries. */
+    /** <p>Name of the file listing a webapp's extra classpath entries. */
     private static final String CLASSPATH = ".classpath";
 
     /**
-     * This was the interface in Jetty 5, in Jetty 6 was configureClassLoader(),
+     * <p>This was the interface in Jetty 5, in Jetty 6 was configureClassLoader(),
      * now it's configure().
      *
      * @param wac the web app context to set the extra classpath on
@@ -131,7 +131,7 @@ public class WebAppConfiguration implements Configuration {
     }
 
     /**
-     * Convert URL to URI so there's no blocking equals(),
+     * <p>Convert URL to URI so there's no blocking equals(),
      * not that there's really any hostnames in here,
      * but keep findbugs happy.
      *
@@ -167,14 +167,14 @@ public class WebAppConfiguration implements Configuration {
     }
 
     /**
-     * Jetty 7 Configuration hook. Nothing to undo - this configuration
+     * <p>Jetty 7 Configuration hook. Nothing to undo - this configuration
      * only adjusts the class path, which Jetty owns.
      */
     public void deconfigure(WebAppContext context) {
         // no state to release
     }
     /**
-     * Apply I2P security settings to the webapp.
+     * <p>Apply I2P security settings to the webapp.
      *
      * @since Jetty 7
      */
@@ -187,7 +187,7 @@ public class WebAppConfiguration implements Configuration {
     }
 
     /**
-     * Apply the same settings to a cloned webapp.
+     * <p>Apply the same settings to a cloned webapp.
      *
      * @since Jetty 7
      */
@@ -197,7 +197,7 @@ public class WebAppConfiguration implements Configuration {
     }
 
     /**
-     * Jetty 7 Configuration hook. Nothing to destroy - this configuration
+     * <p>Jetty 7 Configuration hook. Nothing to destroy - this configuration
      * holds no resources.
      */
     @Override
@@ -205,7 +205,7 @@ public class WebAppConfiguration implements Configuration {
         // no state to release
     }
     /**
-     * Jetty 7 Configuration hook. Runs before {@link #configure} with no
+     * <p>Jetty 7 Configuration hook. Runs before {@link #configure} with no
      * class path work to do, so this is an intentional no-op.
      */
     @Override
@@ -213,7 +213,7 @@ public class WebAppConfiguration implements Configuration {
         // no pre-configuration required
     }
     /**
-     * Jetty 7 Configuration hook. Runs after {@link #configure} with no
+     * <p>Jetty 7 Configuration hook. Runs after {@link #configure} with no
      * follow-up work, so this is an intentional no-op.
      */
     @Override

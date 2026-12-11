@@ -16,7 +16,7 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * Emergency shutdown hook for JVM termination.
+ * <p>Emergency shutdown hook for JVM termination.
  * <p>
  * This hook is registered with the JVM Runtime to ensure clean
  * router shutdown even if the normal shutdown process is bypassed
@@ -39,15 +39,15 @@ import net.i2p.util.ThreadNames;
  * @since 0.8.12 moved from Router.java
  */
 public class ShutdownHook extends Thread {
-    /** The router being shut down. */
+    /** <p>The router being shut down. */
     private final RouterContext _context;
-    /** Counts the hooks created. */
+    /** <p>Counts the hooks created. */
     private static final AtomicInteger __id = new AtomicInteger();
-    /** This hook's number, used in its name. */
+    /** <p>This hook's number, used in its name. */
     private final int _id;
 
     /**
-     * Create a new shutdown hook for emergency router shutdown.
+     * <p>Create a new shutdown hook for emergency router shutdown.
      * This hook is registered with the JVM to ensure clean shutdown
      * even if the normal shutdown process is bypassed.
      *
@@ -60,7 +60,7 @@ public class ShutdownHook extends Thread {
     }
 
     /**
-     * Perform emergency shutdown when JVM is terminating.
+     * <p>Perform emergency shutdown when JVM is terminating.
      * <p>
      * This method is called by the JVM during shutdown to ensure
      * the router shuts down cleanly even in abnormal termination

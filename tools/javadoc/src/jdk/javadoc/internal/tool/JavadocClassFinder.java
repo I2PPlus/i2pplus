@@ -35,7 +35,7 @@ import com.sun.tools.javac.code.ClassFinder;
 import com.sun.tools.javac.util.Context;
 import com.sun.tools.javac.util.Context.Factory;
 
-/** Javadoc uses an extended class finder that records package.html entries
+/** <p>Javadoc uses an extended class finder that records package.html entries
  */
 public class JavadocClassFinder extends ClassFinder {
 
@@ -66,7 +66,7 @@ public class JavadocClassFinder extends ClassFinder {
     }
 
     /**
-     * Override getPackageFileKinds to include search for package.html
+     * <p>Override getPackageFileKinds to include search for package.html
      */
     @Override
     protected EnumSet<JavaFileObject.Kind> getPackageFileKinds() {
@@ -74,7 +74,7 @@ public class JavadocClassFinder extends ClassFinder {
     }
 
     /**
-     * Override extraFileActions to check for package documentation
+     * <p>Override extraFileActions to check for package documentation
      */
     @Override
     protected void extraFileActions(PackageSymbol pack, JavaFileObject fo) {

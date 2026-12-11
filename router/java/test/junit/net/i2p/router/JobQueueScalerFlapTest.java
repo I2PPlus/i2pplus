@@ -9,7 +9,7 @@ import java.lang.reflect.Field;
 import org.junit.Test;
 
 /**
- * A scale-down that undoes the scale-up before it, rather than answering a
+ * <p>A scale-down that undoes the scale-up before it, rather than answering a
  * change in the queue.
  *
  * <p>The dwell already refuses a scale-down for two cooldowns after a scale-up,
@@ -22,20 +22,20 @@ import org.junit.Test;
  */
 public class JobQueueScalerFlapTest {
 
-    /** ms of the scale-up these cases measure back from. */
+    /** <p>ms of the scale-up these cases measure back from. */
     private static final long SCALE_UP_AT = 1_000_000L;
 
-    /** Cooldown length these cases express the window in. */
+    /** <p>Cooldown length these cases express the window in. */
     private static final long COOLDOWN = 10_000L;
 
     /**
-     * Runs the cases; it holds no state.
+     * <p>Runs the cases; it holds no state.
      */
     public JobQueueScalerFlapTest() {
     }
 
     /**
-     * Reads one of the scaler's private window constants, so the relationship
+     * <p>Reads one of the scaler's private window constants, so the relationship
      * between the dwell and the flap window can be pinned rather than assumed.
      *
      * @param name the field to read
@@ -49,7 +49,7 @@ public class JobQueueScalerFlapTest {
     }
 
     /**
-     * Inside the window it is an undo; at the window and past it, it is not.
+     * <p>Inside the window it is an undo; at the window and past it, it is not.
      */
     @Test
     public void undoInsideTheWindowOnly() {
@@ -63,7 +63,7 @@ public class JobQueueScalerFlapTest {
     }
 
     /**
-     * Only a scale-up can be undone. A scale-down following a scale-down is the
+     * <p>Only a scale-up can be undone. A scale-down following a scale-down is the
      * scaler converging on the floor, and a scale-down with no scale event at all
      * has nothing to undo.
      */
@@ -77,7 +77,7 @@ public class JobQueueScalerFlapTest {
     }
 
     /**
-     * A zero window disables the count rather than making every scale-down an
+     * <p>A zero window disables the count rather than making every scale-down an
      * undo, which is what a comparison against a window of zero would otherwise
      * report.
      */
@@ -87,7 +87,7 @@ public class JobQueueScalerFlapTest {
     }
 
     /**
-     * The window has to start past the dwell. A scale-up and a scale-down inside
+     * <p>The window has to start past the dwell. A scale-up and a scale-down inside
      * the dwell never both happen, so a window that ended before the dwell did
      * would count nothing on any router and the stat would read clean forever.
      *
@@ -104,7 +104,7 @@ public class JobQueueScalerFlapTest {
     }
 
     /**
-     * The congestion ceiling has to sit below the smallest step an uncongested
+     * <p>The congestion ceiling has to sit below the smallest step an uncongested
      * router takes, or bounding the step would change nothing, and it still has
      * to add a runner, or congestion would be a veto under another name.
      */

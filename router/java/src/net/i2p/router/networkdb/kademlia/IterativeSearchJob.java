@@ -43,7 +43,7 @@ import net.i2p.util.NativeBigInteger;
 import net.i2p.util.SystemVersion;
 
 /**
- * Traditional Kademlia iterative search with enhanced robustness.
+ * <p>Traditional Kademlia iterative search with enhanced robustness.
  * <p>
  * Continues searching when initial lookup fails by iteratively querying
  * closer-to-the-key peers returned in DatabaseSearchReplyMessages. Unlike traditional
@@ -65,39 +65,39 @@ import net.i2p.util.SystemVersion;
  * @since 0.8.9
  */
 public class IterativeSearchJob extends FloodSearchJob {
-    /** Peers not sent to yet, sorted closest-to-the-routing-key. */
+    /** <p>Peers not sent to yet, sorted closest-to-the-routing-key. */
     private final SortedSet<Hash> _toTry;
-    /** Query sent, no reply yet. */
+    /** <p>Query sent, no reply yet. */
     private final Set<Hash> _unheardFrom;
-    /** Query sent, failed, timed out, or got DSRM. */
+    /** <p>Query sent, failed, timed out, or got DSRM. */
     private final Set<Hash> _failedPeers;
-    /** True once any peer replied (DSRM); distinguishes definitive fails from pure timeouts. */
+    /** <p>True once any peer replied (DSRM); distinguishes definitive fails from pure timeouts. */
     private volatile boolean _sawReply;
-    /** The time the query was sent to a peer, which we need to update profiles correctly. */
+    /** <p>The time the query was sent to a peer, which we need to update profiles correctly. */
     private final Map<Hash, Long> _sentTime;
-    /** The routing key. */
+    /** <p>The routing key. */
     private final Hash _rkey;
-    /** This is a marker to register with the MessageRegistry, it is never sent. */
+    /** <p>This is a marker to register with the MessageRegistry, it is never sent. */
     private OutNetMessage _out;
-    /** The local destination to search from, null if none. */
+    /** <p>The local destination to search from, null if none. */
     private final Hash _fromLocalDest;
-    /** Hash to always query first, set from a router property for testing. */
+    /** <p>Hash to always query first, set from a router property for testing. */
     private static Hash _alwaysQueryHash;
-    /** Max number of peers to query. */
+    /** <p>Max number of peers to query. */
     private final int _totalSearchLimit;
     /**
-     * Masked-IP keys, ports and family options of the peers already queried by
+     * <p>Masked-IP keys, ports and family options of the peers already queried by
      * this search, used to avoid querying several peers of one entity. The
      * three key spaces stay separate, so a masked IP can never collide with a
      * port or a family. See {@link #collectFingerprint} for the encoding.
      */
     private final Set<Long> _maskedIPs;
-    /** The service ports the results must match. */
+    /** <p>The service ports the results must match. */
     private final Set<Integer> _ports;
-    /** The families the results must match. */
+    /** <p>The families the results must match. */
     private final Set<String> _families;
     /**
-     * Scratch buffers for one candidate's keys, filled by
+     * <p>Scratch buffers for one candidate's keys, filled by
      * {@link #collectFingerprint} and consumed by {@link #fingerprintClaimed} /
      * {@link #claimFingerprint}. The IP and port key spaces are counted
      * separately, so neither array can hold a stale entry from the previous
@@ -105,28 +105,28 @@ public class IterativeSearchJob extends FloodSearchJob {
      * keys any one peer can contribute. Reused across candidates.
      */
     private final long[] _fingerprintIPs;
-    /** Ports used for the fingerprint matching. */
+    /** <p>Ports used for the fingerprint matching. */
     private final int[] _fingerprintPorts;
-    /** The one family option of the current candidate, or null. */
+    /** <p>The one family option of the current candidate, or null. */
     private String _fingerprintFamily;
-    /** Number of entries used in {@link #_fingerprintIPs}. */
+    /** <p>Number of entries used in {@link #_fingerprintIPs}. */
     private int _fingerprintIPCount;
-    /** Number of entries used in {@link #_fingerprintPorts}. */
+    /** <p>Number of entries used in {@link #_fingerprintPorts}. */
     private int _fingerprintPortCount;
     /**
-     * The peers left out of the search, at either gate: the soft-signal gate in
+     * <p>The peers left out of the search, at either gate: the soft-signal gate in
      * {@link #retry()}, and the hard checks inside {@link #sendQuery} that
      * decided not to ask this candidate at all. Membership here means "no lookup
      * message ever went to this peer", which is what keeps a passed-over
      * candidate out of the query budget and off the negative-lookup cache.
      */
     private final Set<Hash> _skippedPeers;
-    /** Floodfill peers we've sent queries to in this search — for active-query tracking. */
+    /** <p>Floodfill peers we've sent queries to in this search — for active-query tracking. */
     private final Set<Hash> _queriedFloodfills;
-    /** Set once the candidate set has been widened for beta confirmation. Guarded by this. @since 0.9.71+. */
+    /** <p>Set once the candidate set has been widened for beta confirmation. Guarded by this. @since 0.9.71+. */
     private boolean _widened;
     /**
-     * Why the search stopped of its own accord - expired window, spent query
+     * <p>Why the search stopped of its own accord - expired window, spent query
      * allowance - or null when it ended by timeout or drop. Read only by
      * {@link #failed()} to put the reason in the failure log line, and written
      * immediately before that call, so it needs no lock.
@@ -136,28 +136,28 @@ public class IterativeSearchJob extends FloodSearchJob {
     private volatile String _giveUpReason;
 
     /**
-     * Index into {@link #_skipReasons}: the candidate is too old to store a
+     * <p>Index into {@link #_skipReasons}: the candidate is too old to store a
      * reply to, so it cannot answer a LeaseSet lookup at all.
      *
      * @since 0.9.72+
      */
     static final int SKIP_TOO_OLD = 0;
     /**
-     * Index into {@link #_skipReasons}: the client whose tunnels the search uses
+     * <p>Index into {@link #_skipReasons}: the client whose tunnels the search uses
      * has no keys in the key manager, so there is nothing to encrypt the reply to.
      *
      * @since 0.9.72+
      */
     static final int SKIP_NO_CLIENT_KEYS = 1;
     /**
-     * Index into {@link #_skipReasons}: no RouterInfo for the candidate, so its
+     * <p>Index into {@link #_skipReasons}: no RouterInfo for the candidate, so its
      * reply capabilities cannot be checked.
      *
      * @since 0.9.72+
      */
     static final int SKIP_NO_PEER_ROUTERINFO = 2;
     /**
-     * Index into {@link #_skipReasons}: neither the client nor the candidate
+     * <p>Index into {@link #_skipReasons}: neither the client nor the candidate
      * supports a reply this router can decrypt - typically a post-quantum client
      * and a floodfill that predates ratchet replies.
      *
@@ -165,31 +165,31 @@ public class IterativeSearchJob extends FloodSearchJob {
      */
     static final int SKIP_NO_REPLY_SUPPORT = 3;
     /**
-     * Index into {@link #_skipReasons}: no inbound tunnel to receive the reply on.
+     * <p>Index into {@link #_skipReasons}: no inbound tunnel to receive the reply on.
      *
      * @since 0.9.72+
      */
     static final int SKIP_NO_REPLY_TUNNEL = 4;
     /**
-     * Index into {@link #_skipReasons}: no outbound or inbound tunnel at all, the
+     * <p>Index into {@link #_skipReasons}: no outbound or inbound tunnel at all, the
      * path that used to end the search without writing a single line.
      *
      * @since 0.9.72+
      */
     static final int SKIP_NO_TUNNEL = 5;
     /**
-     * Index into {@link #_skipReasons}: the peer cannot do an AEAD reply and this
+     * <p>Index into {@link #_skipReasons}: the peer cannot do an AEAD reply and this
      * search cannot fall back to an unencrypted one, so the query was built and
      * then dropped.
      *
      * @since 0.9.72+
      */
     static final int SKIP_NO_AEAD = 6;
-    /** How many skip reasons are tallied. */
+    /** <p>How many skip reasons are tallied. */
     static final int SKIP_REASON_COUNT = 7;
 
     /**
-     * How many candidates were passed over for each reason, indexed by the
+     * <p>How many candidates were passed over for each reason, indexed by the
      * {@code SKIP_*} constants. A diagnostic tally: the searches that set it and
      * the one that reads it are the same search, and a lost increment only makes
      * the line understate, so it is not synchronised.
@@ -199,7 +199,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     private final int[] _skipReasons = new int[SKIP_REASON_COUNT];
 
     /**
-     * Lookup messages actually put on a tunnel by this search. Zero means the
+     * <p>Lookup messages actually put on a tunnel by this search. Zero means the
      * search ended without ever asking anyone, which is a different finding from
      * a search that asked and was told no - and it is the only case the caller
      * cannot already see from its own elapsed time.
@@ -223,7 +223,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     private final AtomicInteger _queriesSent = new AtomicInteger();
 
     /**
-     * Candidates named in the search's opening line. The set is counted, not
+     * <p>Candidates named in the search's opening line. The set is counted, not
      * listed in full: a live router wrote 15,332 of those lines at 600 to 1,370
      * characters each, because every candidate went out as a full 43-character
      * base64 hash - and an unbracketed string that long is dead text in the log
@@ -232,18 +232,18 @@ public class IterativeSearchJob extends FloodSearchJob {
      */
     private static final int MAX_LOGGED_PEERS = 16;
 
-    /** Most non-floodfill peers queried. */
+    /** <p>Most non-floodfill peers queried. */
     private static final int MAX_NON_FF = 5;
-    /** Max number of peers to query. */
+    /** <p>Max number of peers to query. */
     private static final int TOTAL_SEARCH_LIMIT = 32;
-    /** Max number of peers to query if we are ff. */
+    /** <p>Max number of peers to query if we are ff. */
     private static final int TOTAL_SEARCH_LIMIT_WHEN_FF = 24;
-    /** Extra peers to get from peer selector, as we may discard some before querying. */
+    /** <p>Extra peers to get from peer selector, as we may discard some before querying. */
     private static final int EXTRA_PEERS = 2;
-    /** Leading IP bytes counted as close. */
+    /** <p>Leading IP bytes counted as close. */
     private static final int IP_CLOSE_BYTES = 3;
     /**
-     * Kademlia's beta: before a search may die with candidates exhausted,
+     * <p>Kademlia's beta: before a search may die with candidates exhausted,
      * at least this many of the closest known peers must have been actually
      * queried. When candidates run out first, the candidate set is widened
      * once (see {@link #widenCandidatesLocked}).
@@ -253,7 +253,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     private static final int BETA_CONFIRM = 3;
 
     /**
-     * Failure-log reason: the search's window ran out before its next pass.
+     * <p>Failure-log reason: the search's window ran out before its next pass.
      * Package-visible so the test can pin the strings the log actually emits.
      *
      * @since 0.9.72+
@@ -261,7 +261,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     static final String GIVE_UP_WINDOW = "Search window expired";
 
     /**
-     * Failure-log reason: under a second of the window is left, too little for
+     * <p>Failure-log reason: under a second of the window is left, too little for
      * another query to be worth sending.
      *
      * @since 0.9.72+
@@ -269,22 +269,22 @@ public class IterativeSearchJob extends FloodSearchJob {
     static final String GIVE_UP_NO_TIME = "Too little time left to ask another peer";
 
     /**
-     * Failure-log reason: the search spent its whole query allowance with nothing
+     * <p>Failure-log reason: the search spent its whole query allowance with nothing
      * outstanding - the common ending for a destination nobody has.
      *
      * @since 0.9.72+
      */
     static final String GIVE_UP_BUDGET = "Query budget exhausted";
 
-    /** Config key for the total search time cap. */
+    /** <p>Config key for the total search time cap. */
     public static final String PROP_MAX_SEARCH_TIME = "netdb.maxSearchTime";
-    /** Default total search time cap (15s). */
+    /** <p>Default total search time cap (15s). */
     private static final long MAX_SEARCH_TIME_DEFAULT = 15*1000;
-    /** Total search time cap - dynamically loadable. */
+    /** <p>Total search time cap - dynamically loadable. */
     private static volatile long _maxSearchTime = MAX_SEARCH_TIME_DEFAULT;
 
     /**
-     * Skip policy for candidate floodfill peers: a peer is skipped only when
+     * <p>Skip policy for candidate floodfill peers: a peer is skipped only when
      * at least one other candidate remains, so a starved search always makes
      * progress. Cooldown, overload, and IP-closeness are soft signals.
      *
@@ -299,7 +299,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Pure decision: is the concurrent-query cap what stopped this search from
+     * <p>Pure decision: is the concurrent-query cap what stopped this search from
      * asking another peer?
      * <p>The cap binds only while peers remain to ask. A search that has run out
      * of candidates is held by its candidate list, not by the cap, and counting
@@ -316,7 +316,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Upper bound on the keys one peer can contribute: the comm system's
+     * <p>Upper bound on the keys one peer can contribute: the comm system's
      * address plus at most {@link #MAX_RI_ADDRESSES} netDb addresses. RouterInfo
      * rejects a longer parsed or assigned address list, so this is a hard cap.
      *
@@ -324,14 +324,14 @@ public class IterativeSearchJob extends FloodSearchJob {
      */
     private static final int MAX_RI_ADDRESSES = 16;
     /**
-     * Fingerprint entries we can store in a reply.
+     * <p>Fingerprint entries we can store in a reply.
      *
      * @since 0.9.71+
      */
     private static final int MAX_FINGERPRINT_ENTRIES = 1 + MAX_RI_ADDRESSES;
 
     /**
-     * Look up a peer's RouterInfo in the router's main NetDb, skipping the full
+     * <p>Look up a peer's RouterInfo in the router's main NetDb, skipping the full
      * validation performed by
      * {@link net.i2p.router.NetworkDatabaseFacade#lookupRouterInfoLocally(Hash)}.
      * The main NetDb is used rather than this job's facade, which may be a client
@@ -350,7 +350,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Collect one candidate's fingerprint keys into the reusable scratch
+     * <p>Collect one candidate's fingerprint keys into the reusable scratch
      * buffers, without claiming them.
      * <p>Masked IPs are packed into a {@code long} via
      * {@link FloodfillPeerSelector#maskedIPKey(byte[], int)} (whose IPv4/IPv6
@@ -389,7 +389,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Is any key of the candidate collected by {@link #collectFingerprint}
+     * <p>Is any key of the candidate collected by {@link #collectFingerprint}
      * already claimed by a peer this search has queried?
      * <p>Test-only: the caller may still reject the candidate on other
      * grounds and must then claim nothing.
@@ -408,7 +408,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Claim every key collected by {@link #collectFingerprint}, so later
+     * <p>Claim every key collected by {@link #collectFingerprint}, so later
      * candidates of the same entity are skipped.
      *
      * @since 0.9.71+
@@ -424,14 +424,14 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The current total search time cap.
+     * <p>The current total search time cap.
      * @return the cap in ms
      * @since 0.9.71+
      */
     public static long getMaxSearchTime() { return _maxSearchTime; }
 
     /**
-     * Total search time cap. Tuner may call this.
+     * <p>Total search time cap. Tuner may call this.
      *
      * @param val ms, clamped to [10s, 30s]
      * @since 0.9.71+
@@ -440,17 +440,17 @@ public class IterativeSearchJob extends FloodSearchJob {
         _maxSearchTime = Math.max(10*1000, Math.min(30*1000, val));
     }
 
-    /** Cache size for recently completed peer replies to avoid false positive bans. */
+    /** <p>Cache size for recently completed peer replies to avoid false positive bans. */
     private static final int COMPLETED_CACHE_SIZE = 8192;
-    /** Config key for the late reply grace period. */
+    /** <p>Config key for the late reply grace period. */
     private static final String PROP_LATE_REPLY_GRACE = "netDb.lateReplyGracePeriod";
-    /** Default grace period for late replies (5 min). */
+    /** <p>Default grace period for late replies (5 min). */
     private static final long LATE_REPLY_GRACE_PERIOD_DEFAULT = 5L*60*1000;
-    /** Grace period for late replies - dynamically loadable. */
+    /** <p>Grace period for late replies - dynamically loadable. */
     private static volatile long _lateReplyGracePeriod = LATE_REPLY_GRACE_PERIOD_DEFAULT;
 
 /**
- * Reload grace period from properties (for dynamic tuning).
+ * <p>Reload grace period from properties (for dynamic tuning).
  * Console may call this.
  * @param ctx router context for property lookup
  * @return current grace period in ms
@@ -461,16 +461,17 @@ public class IterativeSearchJob extends FloodSearchJob {
         return period;
     }
     /**
-     * Reads the grace period for late replies.
+     * <p>Reads the grace period for late replies.
      *
      * @return the period, in ms
      */
     private static long getGracePeriod() {
         return _lateReplyGracePeriod;
     }
-    /** Static cache of recently completed searches: peer hash -&gt; expiration timestamp. */
+    /** <p>Static cache of recently completed searches: peer hash -&gt; expiration timestamp. */
     private static final ConcurrentHashMap<Hash, Long> _recentlyCompleted = new ConcurrentHashMap<>(COMPLETED_CACHE_SIZE);
     /**
+     * <p>
      * The time before we give up and start a new search - much shorter than the message's expire time
      * Longer than the typ. response time of 1.0 - 1.5 sec, but short enough that we move
      * on to another peer quickly.
@@ -478,28 +479,28 @@ public class IterativeSearchJob extends FloodSearchJob {
     private final long _singleSearchTime;
 
     /**
-     * The default single search time.
+     * <p>The default single search time.
      */
     private static final long SINGLE_SEARCH_TIME = 6L*1000;
-    /** Smallest single search time, in ms. */
+    /** <p>Smallest single search time, in ms. */
     private static final long MIN_SINGLE_SEARCH_TIME = 1000;
 
-    /** The actual expire time for a search message. */
+    /** <p>The actual expire time for a search message. */
     private static final long SINGLE_SEARCH_MSG_TIME = 15L*1000;
 
     /**
-     * Use instead of CONCURRENT_SEARCHES in super() which is final.
+     * <p>Use instead of CONCURRENT_SEARCHES in super() which is final.
      * For now, we don't do concurrent, but we keep SINGLE_SEARCH_TIME very short,
      * so we have effective concurrency in that we fail a search quickly.
      */
     private int _maxConcurrent;
     /**
-     * The default _maxConcurrent, 4 on a slow system, otherwise 16.
+     * <p>The default _maxConcurrent, 4 on a slow system, otherwise 16.
      */
     private static volatile int _maxConcurrentDefault = SystemVersion.isSlow() ? 4 : 16;
 
     /**
-     * Maximum concurrent default value.
+     * <p>Maximum concurrent default value.
      *
      * @return the max concurrent default
      * @since 0.9.70+
@@ -507,7 +508,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     public static int getMaxConcurrentDefault() { return _maxConcurrentDefault; }
 
     /**
-     * Maximum concurrent default value, clamped to [1, 64].
+     * <p>Maximum concurrent default value, clamped to [1, 64].
      *
      * @param val the new default
      * @since 0.9.70+
@@ -515,7 +516,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     public static void setMaxConcurrentDefault(int val) { _maxConcurrentDefault = Math.max(1, Math.min(64, val)); }
 
     /**
-     * Adaptive deadline cap (ms) for LeaseSet lookups only.
+     * <p>Adaptive deadline cap (ms) for LeaseSet lookups only.
      * RouterInfo lookups continue to use {@link #getMaxSearchTime}.
      * Tuned live by the Tuner toward ~4x the observed {@code netDb.successTime},
      * floored so healthy-but-slow searches aren't abandoned. Defaults to
@@ -525,7 +526,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     private static volatile int _maxLeaseSetLookupTime = (int) MAX_SEARCH_TIME_DEFAULT;
 
     /**
-     * Adaptive deadline cap (ms) for RouterInfo lookups.
+     * <p>Adaptive deadline cap (ms) for RouterInfo lookups.
      * Used for transit next-hop lookups, where a message is held until the
      * lookup completes or times out; a long hold during a spike tanks transit
      * throughput. Defaults to a shorter cap than the max search time so a missing
@@ -536,14 +537,14 @@ public class IterativeSearchJob extends FloodSearchJob {
     private static volatile int _maxRouterInfoLookupTime = 5*1000;
 
     /**
-     * The RouterInfo lookup deadline cap in effect, adjusted live by the Tuner.
+     * <p>The RouterInfo lookup deadline cap in effect, adjusted live by the Tuner.
      * @return the current RouterInfo lookup deadline cap in ms
      * @since 0.9.70+
      */
     public static int getMaxRouterInfoLookupTime() { return _maxRouterInfoLookupTime; }
 
     /**
-     * Set the RouterInfo lookup deadline cap, normally called by the Tuner.
+     * <p>Set the RouterInfo lookup deadline cap, normally called by the Tuner.
      * @param val RouterInfo lookup deadline cap in ms, clamped to [5000, max search time]
      * @since 0.9.70+
      */
@@ -552,14 +553,14 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The LeaseSet lookup deadline cap in effect, adjusted live by the Tuner.
+     * <p>The LeaseSet lookup deadline cap in effect, adjusted live by the Tuner.
      * @return the current LeaseSet lookup deadline cap in ms
      * @since 0.9.70+
      */
     public static int getMaxLeaseSetLookupTime() { return _maxLeaseSetLookupTime; }
 
     /**
-     * Set the LeaseSet lookup deadline cap, normally called by the Tuner.
+     * <p>Set the LeaseSet lookup deadline cap, normally called by the Tuner.
      * @param val LeaseSet lookup deadline cap in ms, clamped to [3000, max search time]
      * @since 0.9.70+
      */
@@ -568,15 +569,15 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Property toggling encryption of the RouterInfo sent in a lookup.
+     * <p>Property toggling encryption of the RouterInfo sent in a lookup.
      */
     public static final String PROP_ENCRYPT_RI = "router.encryptRouterLookups";
 
-    /** Only on fast boxes, for now. */
+    /** <p>Only on fast boxes, for now. */
     public static final boolean DEFAULT_ENCRYPT_RI = NativeBigInteger.isNative();
 
     /**
-     * Lookup using exploratory tunnels.
+     * <p>Lookup using exploratory tunnels.
      * @param ctx the router context
      * @param facade the network database the key is looked up in
      * @param key the hash to search for, a RouterInfo or LeaseSet hash
@@ -590,25 +591,25 @@ public class IterativeSearchJob extends FloodSearchJob {
         this(ctx, facade, key, onFind, onFailed, timeoutMs, isLease, null);
     }
 
-    /** Tuner-set search limit, negative if unset. */
+    /** <p>Tuner-set search limit, negative if unset. */
     private static volatile int _tunedSearchLimit = -1;
-    /** Tuner-set single search time, negative if unset. */
+    /** <p>Tuner-set single search time, negative if unset. */
     private static volatile int _tunedSingleSearchTime = -1;
 
     /**
-     * Set the search limit (called by Tuner).
+     * <p>Set the search limit (called by Tuner).
      * @param limit the total search request limit
      * @since 0.9.71+
      */
     public static void setSearchLimit(int limit) { _tunedSearchLimit = limit; }
     /**
-     * Set the single search time (called by Tuner).
+     * <p>Set the single search time (called by Tuner).
      * @param ms the single-search time in milliseconds
      * @since 0.9.71+
      */
     public static void setSingleSearchTime(int ms) { _tunedSingleSearchTime = ms; }
     /**
-     * The search limit in effect, tuned value if set else config.
+     * <p>The search limit in effect, tuned value if set else config.
      * @param ctx the router context
      * @param def fallback when neither tuned nor configured
      * @return the total search request limit
@@ -620,7 +621,7 @@ public class IterativeSearchJob extends FloodSearchJob {
         return ctx.getProperty("netdb.searchLimit", def);
     }
     /**
-     * The single search time in effect, tuned value if set else config.
+     * <p>The single search time in effect, tuned value if set else config.
      * @param ctx the router context
      * @param def fallback when neither tuned nor configured
      * @return the single-search time in milliseconds
@@ -633,7 +634,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Lookup using the client's tunnels.
+     * <p>Lookup using the client's tunnels.
      * Do not use for RI lookups down client tunnels,
      * as the response will be dropped in InboundMessageDistributor.
      * @param ctx the router context
@@ -687,7 +688,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Execute the iterative search, selecting floodfill peers from the
+     * <p>Execute the iterative search, selecting floodfill peers from the
      * k-buckets and sending DatabaseLookupMessages to each. Continues
      * until a reply is received or the search time expires.
      */
@@ -795,7 +796,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Send lookups to one or more peers, up to the configured concurrent and total limits.
+     * <p>Send lookups to one or more peers, up to the configured concurrent and total limits.
      */
     private void retry() {
         long now = getContext().clock().now();
@@ -883,7 +884,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * When fewer than {@link #BETA_CONFIRM} peers have been queried and the
+     * <p>When fewer than {@link #BETA_CONFIRM} peers have been queried and the
      * candidate list is exhausted, widen the candidate set once with the
      * closest known non-floodfill peers, so a failure is confirmed against
      * beta closest peers rather than declared after one or two misses.
@@ -905,7 +906,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The words for the kind of entry a search is for. The two kinds are searched
+     * <p>The words for the kind of entry a search is for. The two kinds are searched
      * and reported differently, and the record has to say which one it is about -
      * the pair of records written before this one called a RouterInfo a "Router"
      * while their siblings called the same thing a "RouterInfo", so a reader
@@ -920,7 +921,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The kademlia routing key for a search, as its eight-character fingerprint:
+     * <p>The kademlia routing key for a search, as its eight-character fingerprint:
      * eight characters of its Base 64, unbracketed, the form every other key and
      * tag in the log uses. Bracketed, the console log viewer reads six characters
      * of Base 64 as a router hash and links the record to a router that does not
@@ -938,7 +939,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The record for starting one iterative search: the entry wanted, the routing
+     * <p>The record for starting one iterative search: the entry wanted, the routing
      * key the candidate list is ordered by, how long the search may run, and which
      * database it is searching. The peers being queried are appended by the caller
      * through {@link PeerLogFormatter#peerList}.
@@ -963,7 +964,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The record for a search that had to widen its candidate list to confirm what
+     * <p>The record for a search that had to widen its candidate list to confirm what
      * it found, and how many candidates it now holds.
      * <p>
      * The line written before this one said {@code widening candidates -> Beta
@@ -983,7 +984,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Pure decision: may this search widen its candidate set once to confirm the
+     * <p>Pure decision: may this search widen its candidate set once to confirm the
      * failure against beta closest peers?
      * <p>The gate used to read {@code _failedPeers.size() + _unheardFrom.size()},
      * and every candidate rejected inside {@link #sendQuery} landed in
@@ -1004,7 +1005,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Pure decision: has this search spent its allowance of queries?
+     * <p>Pure decision: has this search spent its allowance of queries?
      * <p>Measured against lookups actually dispatched, not against the peers
      * recorded as failed. A candidate rejected in {@link #sendQuery} - too old to
      * answer, no keys to encrypt a reply to, no AEAD support - was recorded as a
@@ -1023,7 +1024,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Pure decision: does this failed search count as a definitive answer that
+     * <p>Pure decision: does this failed search count as a definitive answer that
      * the key does not exist, so the negative lookup cache should hold that
      * verdict against it?
      * <p>The guard's own comment says a failure that contacted nobody is local and
@@ -1047,7 +1048,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Add the closest cap peers of allRouters, by XOR distance from rkey,
+     * <p>Add the closest cap peers of allRouters, by XOR distance from rkey,
      * excluding us and key. Package private for testing.
      * <p>
      * Selects the cap closest rather than sorting everything: allRouters is the
@@ -1080,7 +1081,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The peers a search may fall back to asking when it has no floodfill it is
+     * <p>The peers a search may fall back to asking when it has no floodfill it is
      * able to ask.
      * <p>They come from the main NetDb, not from the facade the search happens
      * to run on. A client lookup runs on a client sub-DB facade, and
@@ -1104,7 +1105,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Records that one more lookup actually left on a tunnel, and returns the
+     * <p>Records that one more lookup actually left on a tunnel, and returns the
      * running total including this one. Atomic because one search is driven from
      * several job-queue runners at once - its own job, a reply and a timeout all
      * reach {@link #retry()} - and the total is what the query budget, the
@@ -1119,7 +1120,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Ask one candidate for the key. Any of the checks along the way can decide
+     * <p>Ask one candidate for the key. Any of the checks along the way can decide
      * the peer could not answer - it is too old to hold this key type, there is
      * no key to encrypt a reply to, no AEAD support, a zero-hop path that would
      * expose the target - and then no lookup is sent and the peer is recorded
@@ -1223,6 +1224,7 @@ public class IterativeSearchJob extends FloodSearchJob {
             isDirect = false;
         } else if ((!_isLease) && ri != null && ctx.commSystem().isEstablished(peer)) {
             /**
+             * <p>
              * If it's a RI lookup, not from a client, and we're already connected, just ask directly
              * This also saves the ElG encryption for us and the decryption for the ff
              * <p>
@@ -1433,7 +1435,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue
      */
@@ -1441,7 +1443,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     public String getName() {return "Start Iterative Search";}
 
     /**
-     * Names the cipher the reply to this lookup will be encrypted with, and the
+     * <p>Names the cipher the reply to this lookup will be encrypted with, and the
      * tag that ties the answer back to this query, for the send line.
      * <p>One line says both what went out and how the answer comes back. The
      * session key itself is not printed: it is a secret, and its first six
@@ -1463,14 +1465,14 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Note that a peer replied (DSRM processed); subsequent total failure
+     * <p>Note that a peer replied (DSRM processed); subsequent total failure
      * counts as definitive toward the negative cache, not a pure timeout.
      * @since 0.9.71+
      */
     void markSawReply() { _sawReply = true; }
 
     /**
-     * Note that the peer did not respond with a DSM (either a DSRM, timeout, or failure).
+     * <p>Note that the peer did not respond with a DSM (either a DSRM, timeout, or failure).
      * This is not necessarily a total failure of the search.
      * @param peer the peer that failed
      * @param timedOut if true, will blame the peer's profile
@@ -1520,7 +1522,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * A candidate this search decided not to ask: every check between picking the
+     * <p>A candidate this search decided not to ask: every check between picking the
      * peer and dispatching the lookup that found a reason the query could not be
      * answered - too old to hold the key type, no keys to encrypt a reply to, no
      * AEAD support, a zero-hop path that would leak the target.
@@ -1551,7 +1553,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * A new (floodfill) peer was discovered that may have the answer.
+     * <p>A new (floodfill) peer was discovered that may have the answer.
      * @param peer may not actually be new
      */
     void newPeerToTry(Hash peer) {
@@ -1587,14 +1589,14 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Hash of the dest this query is from.
+     * <p>Hash of the dest this query is from.
      * @return null for router
      * @since 0.9.13
      */
     public Hash getFromHash() {return _fromLocalDest;}
 
     /**
-     * Did we send a request to this peer?
+     * <p>Did we send a request to this peer?
      * @param peer the peer hash to check
      * @return true if a query was sent to this peer
      * @since 0.9.13
@@ -1604,7 +1606,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Was this peer recently queried (within grace period)?
+     * <p>Was this peer recently queried (within grace period)?
      * Used to avoid false positive bans for late but legitimate replies.
      * @param peer the peer hash to check
      * @return true if the peer was queried recently and is in the grace period
@@ -1616,7 +1618,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Clear peer from grace period cache (received their response).
+     * <p>Clear peer from grace period cache (received their response).
      * @param peer the peer hash to forget
      * @since 0.9.67
      */
@@ -1625,7 +1627,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * When did we send the query to the peer?
+     * <p>When did we send the query to the peer?
      * @param peer the peer to check
      * @return context time, or -1 if never sent
      */
@@ -1635,7 +1637,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Cancels the search and delivers failure to all registered waiters, with no
+     * <p>Cancels the search and delivers failure to all registered waiters, with no
      * stat, no negative cache and no blame - the key is already known, so the
      * search learned nothing and nothing failed. That is the only reason left to
      * cancel: a search that ran out of window or of query allowance ends through
@@ -1655,7 +1657,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Ends the search as a failure and records what made it stop.
+     * <p>Ends the search as a failure and records what made it stop.
      * <p>These endings went through {@link #cancelJob()}, which fires the
      * onFailed jobs and nothing else: no {@code netDb.lookupsFailed*} sample, no
      * negative-lookup cache entry, no {@code dbLookupFailed} blame for the peers
@@ -1673,7 +1675,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Pure decision: the reason half of a search's failure log line.
+     * <p>Pure decision: the reason half of a search's failure log line.
      * <p>A search that stopped by its own decision says why; one that timed out
      * or was dropped says only whether it ever got as far as asking somebody,
      * because that is the difference the caller can act on.
@@ -1690,7 +1692,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Decrement active floodfill query counters for all peers queried
+     * <p>Decrement active floodfill query counters for all peers queried
      * by this search.  Called when the search completes, fails, or cancels.
      * @since 0.9.70+
      */
@@ -1708,14 +1710,14 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Dropped by the job queue.
+     * <p>Dropped by the job queue.
      * @since 0.9.31
      */
     @Override
     public void dropped() {failed();}
 
     /**
-     * Total failure.
+     * <p>Total failure.
      */
     @Override
     void failed() {
@@ -1794,7 +1796,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * The words for one {@code SKIP_*} reason, for the lines that report a
+     * <p>The words for one {@code SKIP_*} reason, for the lines that report a
      * candidate passed over without a query.
      *
      * @param reason one of the {@code SKIP_*} constants
@@ -1815,7 +1817,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * How many candidates this search passed over without querying, in the log
+     * <p>How many candidates this search passed over without querying, in the log
      * form of {@link #skipTally(int[])}.
      *
      * @return the tally segments with their leading separators, or an empty string
@@ -1826,7 +1828,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Formats a per-reason skip tally as a flat <code> * Skipped: N</code> total
+     * <p>Formats a per-reason skip tally as a flat <code> * Skipped: N</code> total
      * followed by one <code> * Reason: N</code> segment per non-zero reason, in
      * {@code SKIP_*} index order. Empty when nothing was skipped, so a search that
      * queried everybody it considered keeps its line unchanged.
@@ -1855,7 +1857,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
-     * Called when the search completes successfully.
+     * <p>Called when the search completes successfully.
      * Credits the responding peer in the profile manager,
      * records timing stats, and queues any follow-up jobs.
      */

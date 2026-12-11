@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins {@code JettyStart.matchesSuffix(String, String)}: the suffix test on a
+ * <p>Pins {@code JettyStart.matchesSuffix(String, String)}: the suffix test on a
  * startup argument must not depend on the JVM's default locale.
  *
  * <p>JettyStart walks its arguments three times - once to find the gzip config,
@@ -28,27 +28,27 @@ public class JettyStartArgSuffixTest {
     private Locale _saved;
 
     /**
-     * Runs the cases; the rule under test is a static function. Saves the default
+     * <p>Runs the cases; the rule under test is a static function. Saves the default
      * locale so a case that changes it cannot leak into another test.
      *
      * @since 0.9.72+
      */
     public JettyStartArgSuffixTest() {}
 
-    /** Remembers the JVM default locale before any case changes it. */
+    /** <p>Remembers the JVM default locale before any case changes it. */
     @Before
     public void saveLocale() {
         _saved = Locale.getDefault();
     }
 
-    /** Puts the JVM default locale back. */
+    /** <p>Puts the JVM default locale back. */
     @After
     public void restoreLocale() {
         Locale.setDefault(_saved);
     }
 
     /**
-     * The ordinary case, in the ordinary locale: an argument ending in the suffix
+     * <p>The ordinary case, in the ordinary locale: an argument ending in the suffix
      * matches, and one that does not, does not.
      */
     @Test
@@ -59,7 +59,7 @@ public class JettyStartArgSuffixTest {
     }
 
     /**
-     * The fold is case-insensitive: an upper-case {@code .PROPERTIES} argument is
+     * <p>The fold is case-insensitive: an upper-case {@code .PROPERTIES} argument is
      * still a properties file. This is where the default-locale fold breaks -
      * under Turkish the 'I' inside PROPERTIES becomes a dotless ı, the argument
      * no longer ends in ".properties", and the properties loader never runs.
@@ -72,7 +72,7 @@ public class JettyStartArgSuffixTest {
     }
 
     /**
-     * A path carrying an upper-case I is normal on every install, and the fold
+     * <p>A path carrying an upper-case I is normal on every install, and the fold
      * must not rewrite it into something the suffix tests can no longer see.
      */
     @Test
@@ -83,7 +83,7 @@ public class JettyStartArgSuffixTest {
     }
 
     /**
-     * Azerbaijani folds the same way as Turkish, so the same argument has to hold
+     * <p>Azerbaijani folds the same way as Turkish, so the same argument has to hold
      * there too.
      */
     @Test
@@ -93,7 +93,7 @@ public class JettyStartArgSuffixTest {
     }
 
     /**
-     * A non-matching argument stays non-matching in a Turkish locale too - the
+     * <p>A non-matching argument stays non-matching in a Turkish locale too - the
      * fix makes the test locale-independent, it does not make it match anything.
      */
     @Test

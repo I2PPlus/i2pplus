@@ -1,7 +1,7 @@
 package net.i2p.update;
 
 /**
- * Controls one or more types of updates.
+ * <p>Controls one or more types of updates.
  * This must be registered with the UpdateManager.
  *
  * @since 0.9.4
@@ -9,7 +9,7 @@ package net.i2p.update;
 public interface Checker {
 
     /**
-     * Check for updates.
+     * <p>Check for updates.
      * Should not block.
      * If any are found, call back to notifyVersionAvailable() in
      * {@link UpdateManager} - the overload taking a sourceMap when more

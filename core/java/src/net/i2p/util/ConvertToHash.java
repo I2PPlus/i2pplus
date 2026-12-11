@@ -10,7 +10,7 @@ import net.i2p.data.Hash;
 import java.util.Locale;
 
 /**
- * Convert any kind of destination String to a hash
+ * <p>Convert any kind of destination String to a hash
  * Supported:
  * Base64 dest
  * Base64 dest.i2p
@@ -24,13 +24,13 @@ import java.util.Locale;
 public class ConvertToHash {
 
     /**
-     * Constructor. The class holds no state - every conversion is a static
+     * <p>Constructor. The class holds no state - every conversion is a static
      * call - so an instance is meaningful only as a placeholder for those calls.
      */
     public ConvertToHash() {}
 
     /**
-     * Convert any kind of destination String to a hash.
+     * <p>Convert any kind of destination String to a hash.
      *
      * @param peer the destination string in any supported form - base64 hash, base64 or base32 hash with an .i2p suffix, base64 destination with or without .i2p, or a hostname resolved via the naming service; any http:// or https:// prefix and a trailing slash are stripped first
      * @return null on failure
@@ -99,7 +99,7 @@ public class ConvertToHash {
     }
 
     /**
-     * Print the base64 hash of each argument, or "conversion failed".
+     * <p>Print the base64 hash of each argument, or "conversion failed".
      *
      * @param args the destination strings to convert, each printed to stdout as base64 or as "conversion failed"
      * @since 0.9.28

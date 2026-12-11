@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Accepts incoming I2P connections and routes them to the appropriate PeerAcceptor.
+ * <p>Accepts incoming I2P connections and routes them to the appropriate PeerAcceptor.
  *
  * <p>This class manages the main I2P server socket that listens for incoming peer connections and
  * routes them to the correct PeerAcceptor based on the torrent's info hash. It handles:
@@ -55,38 +55,38 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @since 0.1.0
  */
 class ConnectionAcceptor implements Runnable {
-    /** Logger for the incoming peer connections. */
+    /** <p>Logger for the incoming peer connections. */
     private final Log _log =
             I2PAppContext.getGlobalContext().logManager().getLog(ConnectionAcceptor.class);
-    /** The acceptor for the peer handshakes. */
+    /** <p>The acceptor for the peer handshakes. */
     private final PeerAcceptor peeracceptor;
-    /** The thread running the accept loop. */
+    /** <p>The thread running the accept loop. */
     private Thread thread;
-    /** The plugin's shared utilities. */
+    /** <p>The plugin's shared utilities. */
     private final I2PSnarkUtil _util;
-    /** The torrent destination being advertised. */
+    /** <p>The torrent destination being advertised. */
     private final TorrentDest _td;
-    /** Bad handshakes counted per peer hash. */
+    /** <p>Bad handshakes counted per peer hash. */
     private final ObjectCounter<Hash> _badCounter = new ObjectCounter<>();
-    /** Bad handshake reasons, by peer hash. */
+    /** <p>Bad handshake reasons, by peer hash. */
     private final Map<Hash, String> _badReasons = new ConcurrentHashMap<>();
-    /** Timer cleaning the bad peer records. */
+    /** <p>Timer cleaning the bad peer records. */
     private final SimpleTimer2.TimedEvent _cleaner;
-    /** Accept loops per destination, shared by the torrents pooled on it. */
+    /** <p>Accept loops per destination, shared by the torrents pooled on it. */
     private final Map<TorrentDest, TorrentAcceptLoop> _torrentAcceptors = new ConcurrentHashMap<>();
-    /** Stops the accept loop. */
+    /** <p>Stops the accept loop. */
     private volatile boolean stop;
-    /** Protocol errors within a window before the client is rejected. */
+    /** <p>Protocol errors within a window before the client is rejected. */
     private static final int MAX_BAD = 3;
-    /** Interval between bad peer record cleanups. */
+    /** <p>Interval between bad peer record cleanups. */
     private static final long BAD_CLEAN_INTERVAL = 15 * (long) 60 * 1000;
-    /** Maximum concurrent incoming connections in handshake. */
+    /** <p>Maximum concurrent incoming connections in handshake. */
     private static final int MAX_HANDLERS = 64;
-    /** Handshake handlers currently running. */
+    /** <p>Handshake handlers currently running. */
     private final AtomicInteger activeHandlers = new AtomicInteger();
 
     /**
-     * Multitorrent. Caller MUST call {@link #startAccepting()}.
+     * <p>Multitorrent. Caller MUST call {@link #startAccepting()}.
      *
      * @param util the I2PSnark utility instance supplying the config and
      * storage this acceptor works through
@@ -100,7 +100,7 @@ class ConnectionAcceptor implements Runnable {
         peeracceptor = new PeerAcceptor(set);
     }
 
-    /** May be called even when already running. May be called to start up again after {@link #halt()}. */
+    /** <p>May be called even when already running. May be called to start up again after {@link #halt()}. */
     public synchronized void startAccepting() {
         stop = false;
         if (thread == null) {
@@ -116,7 +116,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Unused (single torrent). Do NOT call startAccepting().
+     * <p>Unused (single torrent). Do NOT call startAccepting().
      *
      * @param util the I2PSnark utility instance supplying the config and
      *             storage this acceptor works through
@@ -138,7 +138,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Single torrent on its own destination. Do NOT call startAccepting().
+     * <p>Single torrent on its own destination. Do NOT call startAccepting().
      *
      * @param util the I2PSnark utility instance supplying the config and
      *             storage this acceptor works through
@@ -160,7 +160,7 @@ class ConnectionAcceptor implements Runnable {
         thread.start();
     }
 
-    /** May be restarted later with startAccepting(). */
+    /** <p>May be restarted later with startAccepting(). */
     public synchronized void halt() {
         if (stop) return;
         stop = true;
@@ -177,7 +177,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Start an accept loop on a torrent's destination, adding the torrent to the
+     * <p>Start an accept loop on a torrent's destination, adding the torrent to the
      * destination's loop when one already runs for a pooled destination. Multitorrent only.
      *
      * @param td the torrent's destination
@@ -203,7 +203,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Remove a torrent from its destination's accept loop, halting the loop when it no
+     * <p>Remove a torrent from its destination's accept loop, halting the loop when it no
      * longer serves any torrent. Multitorrent only.
      *
      * @param td the torrent's destination, or null if it never got one
@@ -225,7 +225,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Caller must synch.
+     * <p>Caller must synch.
      *
      * @since 0.9.9
      */
@@ -242,7 +242,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * The server socket for this acceptor's destination.
+     * <p>The server socket for this acceptor's destination.
      *
      * @return the socket, null if there is none
      */
@@ -254,7 +254,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * The destination of this acceptor.
+     * <p>The destination of this acceptor.
      *
      * @return the destination, null if there is none
      */
@@ -266,6 +266,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
+     * <p>
      * Effectively unused, would only be called if we changed I2CP host/port, which is hidden in the
      * gui if in router context.
      */
@@ -279,7 +280,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Returns the port this acceptor is listening on.
+     * <p>Returns the port this acceptor is listening on.
      *
      * @return the port number
      */
@@ -298,7 +299,7 @@ class ConnectionAcceptor implements Runnable {
         }
     }
 
-    /** Runs the accept loop until stopped. */
+    /** <p>Runs the accept loop until stopped. */
     private void run2() {
         while (!stop) {
             I2PServerSocket serverSocket = getServerSocket();
@@ -399,7 +400,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Validate an accepted socket and dispatch it to a handler thread.
+     * <p>Validate an accepted socket and dispatch it to a handler thread.
      *
      * @param socket the accepted socket
      * @param myDest the destination of this acceptor, to drop connections from ourselves
@@ -480,25 +481,25 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Accept loop for a destination, serving every torrent pooled on it, routed by the info
+     * <p>Accept loop for a destination, serving every torrent pooled on it, routed by the info
      * hash in the handshake. Multitorrent only.
      *
      * @since 0.9.71+
      */
     private class TorrentAcceptLoop implements Runnable {
-        /** The torrent destination being served. */
+        /** <p>The torrent destination being served. */
         private final TorrentDest _td;
-        /** The acceptor for the peer handshakes. */
+        /** <p>The acceptor for the peer handshakes. */
         private final PeerAcceptor _pa;
-        /** The coordinators to hand accepted peers to. */
+        /** <p>The coordinators to hand accepted peers to. */
         private final PeerCoordinatorSet _set;
-        /** True once the loop should stop. */
+        /** <p>True once the loop should stop. */
         private volatile boolean _stop;
-        /** The thread running this loop. */
+        /** <p>The thread running this loop. */
         private Thread _thread;
 
         /**
-         * Prepares to accept connections for one torrent.
+         * <p>Prepares to accept connections for one torrent.
          *
          * @param td the torrent destination to advertise
          * @param set the coordinators to hand accepted peers to
@@ -510,7 +511,7 @@ class ConnectionAcceptor implements Runnable {
         }
 
         /**
-         * Queue a peer's accept request.
+         * <p>Queue a peer's accept request.
          *
          * @param coordinator the torrent to add to this loop's routing set
          */
@@ -519,7 +520,7 @@ class ConnectionAcceptor implements Runnable {
         }
 
         /**
-         * Remove a torrent's coordinator from this loop's routing set.
+         * <p>Remove a torrent's coordinator from this loop's routing set.
          *
          * @param coordinator the torrent coordinator to drop from the routing set
          */
@@ -528,7 +529,7 @@ class ConnectionAcceptor implements Runnable {
         }
 
         /**
-         * Whether no torrents are routed through this loop.
+         * <p>Whether no torrents are routed through this loop.
          *
          * @return true when no torrents are routed through this loop
          */
@@ -536,7 +537,7 @@ class ConnectionAcceptor implements Runnable {
             return !_set.iterator().hasNext();
         }
 
-        /** Starts the accept loop if it is not running. */
+        /** <p>Starts the accept loop if it is not running. */
         public synchronized void start() {
             if (_thread != null) {
                 return;
@@ -547,7 +548,7 @@ class ConnectionAcceptor implements Runnable {
             _thread.start();
         }
 
-        /** Stops the accept loop and releases the destination. */
+        /** <p>Stops the accept loop and releases the destination. */
         public synchronized void halt() {
             if (_stop) {
                 return;
@@ -576,7 +577,7 @@ class ConnectionAcceptor implements Runnable {
             }
         }
 
-        /** Runs the accept loop until stopped. */
+        /** <p>Runs the accept loop until stopped. */
         private void runLoop() {
             while (!_stop) {
                 I2PServerSocket ss = _td.getServerSocket();
@@ -617,7 +618,7 @@ class ConnectionAcceptor implements Runnable {
         }
 
         /**
-         * Sleeps, returning early if interrupted.
+         * <p>Sleeps, returning early if interrupted.
          *
          * @param ms how long to sleep
          */
@@ -631,15 +632,15 @@ class ConnectionAcceptor implements Runnable {
         }
     }
 
-    /** Handles one incoming peer handshake. */
+    /** <p>Handles one incoming peer handshake. */
     private class Handler implements Runnable {
-        /** The socket the peer connected on. */
+        /** <p>The socket the peer connected on. */
         private final I2PSocket _socket;
-        /** The acceptor for the peer handshake. */
+        /** <p>The acceptor for the peer handshake. */
         private final PeerAcceptor _pa;
 
         /**
-         * Builds the handler for one incoming peer.
+         * <p>Builds the handler for one incoming peer.
          *
          * @param socket the socket the peer connected on
          * @param pa the acceptor for the peer handshake
@@ -705,7 +706,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Is the given hash banned?
+     * <p>Is the given hash banned?
      *
      * @param h destination hash being tested
      * @return true if banned
@@ -716,7 +717,7 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Ban the given hash.
+     * <p>Ban the given hash.
      *
      * @param h destination hash to count as bad
      * @since 0.9.71
@@ -726,13 +727,13 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
-     * Periodically cleans up stale acceptors.
+     * <p>Periodically cleans up stale acceptors.
      *
      * @since 0.9.1
      */
     private class Cleaner extends SimpleTimer2.TimedEvent {
 
-        /** Builds the bad peer record cleaner. */
+        /** <p>Builds the bad peer record cleaner. */
         public Cleaner() {
             super(_util.getContext().simpleTimer2());
         }

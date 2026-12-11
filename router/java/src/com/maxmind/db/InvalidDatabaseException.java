@@ -3,17 +3,17 @@ package com.maxmind.db;
 import java.io.IOException;
 
 /**
- * Signals that there was an issue reading from the MaxMind DB file due to
+ * <p>Signals that there was an issue reading from the MaxMind DB file due to
  * unexpected data formatting. This generally suggests that the database is
  * corrupt or otherwise not in a format supported by the reader.
  */
 public class InvalidDatabaseException extends IOException {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 6161763462364823003L;
 
     /**
-     * Report that the database could not be read.
+     * <p>Report that the database could not be read.
      *
      * @param message A message describing the reason why the exception was thrown.
      */
@@ -22,7 +22,7 @@ public class InvalidDatabaseException extends IOException {
     }
 
     /**
-     * Report that the database could not be read, wrapping the underlying failure.
+     * <p>Report that the database could not be read, wrapping the underlying failure.
      *
      * @param message A message describing the reason why the exception was thrown.
      * @param cause   The cause of the exception.

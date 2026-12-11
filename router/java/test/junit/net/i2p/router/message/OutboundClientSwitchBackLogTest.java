@@ -14,7 +14,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.TunnelInfo;
 
 /**
- * Unit tests for how {@link OutboundClientMessageOneShotJob} names the tunnel it
+ * <p>Unit tests for how {@link OutboundClientMessageOneShotJob} names the tunnel it
  * takes back after setting it aside for a backlogged peer, and the tunnel it
  * moves a destination's sends off -
  * {@link OutboundClientMessageOneShotJob#tunnelLabel(TunnelInfo)},
@@ -33,20 +33,20 @@ import net.i2p.router.TunnelInfo;
 public class OutboundClientSwitchBackLogTest {
 
     /**
-     * Tests how the job names the tunnel it takes back from a backlogged peer.
+     * <p>Tests how the job names the tunnel it takes back from a backlogged peer.
      */
     public OutboundClientSwitchBackLogTest() {}
 
-    /** A destination hash, standing in for our own in these lines. */
+    /** <p>A destination hash, standing in for our own in these lines. */
     private static final Hash OURS =
         SHA256Generator.getInstance().calculateHash("our own destination".getBytes());
 
-    /** The peer the message is going to, as the job renders it. */
+    /** <p>The peer the message is going to, as the job renders it. */
     private static final String TO =
         "[" + SHA256Generator.getInstance().calculateHash("the peer".getBytes()).toShortBase32() + ']';
 
     /**
-     * A tunnel is named by its role and the nickname of the session it belongs to,
+     * <p>A tunnel is named by its role and the nickname of the session it belongs to,
      * which is what an operator recognises on the tunnels page.
      */
     @Test
@@ -56,7 +56,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * An exploratory tunnel has no destination and no nickname, and the label says
+     * <p>An exploratory tunnel has no destination and no nickname, and the label says
      * so rather than trailing a separator with nothing after it.
      */
     @Test
@@ -66,7 +66,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * A client tunnel with no nickname still gets a readable label - no dangling
+     * <p>A client tunnel with no nickname still gets a readable label - no dangling
      * space, and no fall-back to the destination hash, which for these tunnels is
      * our own.
      */
@@ -77,7 +77,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * The line never carries our own destination. This is the anonymity probe: the
+     * <p>The line never carries our own destination. This is the anonymity probe: the
      * old line interpolated {@code tunnel.toString()}, which ends with the
      * destination's short Base 32, and for a reply tunnel that is ours.
      */
@@ -90,7 +90,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * One bracket pair in the line, the peer's hash. A nickname in brackets reads
+     * <p>One bracket pair in the line, the peer's hash. A nickname in brackets reads
      * as a hash to the console log viewer, and the old line nested a second pair
      * inside the first.
      */
@@ -104,7 +104,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * The arrow points at what the job did, and the peer is named beside it, so
+     * <p>The arrow points at what the job did, and the peer is named beside it, so
      * the line reads without the source open.
      */
     @Test
@@ -116,7 +116,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * A tunnel whose session has no nickname still produces a line that fits on
+     * <p>A tunnel whose session has no nickname still produces a line that fits on
      * one rendered row.
      */
     @Test
@@ -126,7 +126,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * The line for moving a destination's sends off the tunnel they were riding
+     * <p>The line for moving a destination's sends off the tunnel they were riding
      * names the reason that moved them, the peer, and the tunnel being left.
      * 787 of these in one 10-minute window named the same pair of names over and
      * over, so the row is throttled per destination and per reason; the wording
@@ -139,7 +139,7 @@ public class OutboundClientSwitchBackLogTest {
         assertTrue(msg, msg.endsWith(" * Left: Outbound tunnel ZzzOT"));
     }
 
-    /** A backlog moves the sends for a different reason, and the line says which. */
+    /** <p>A backlog moves the sends for a different reason, and the line says which. */
     @Test
     public void awayLineDistinguishesBacklogFromStall() {
         String stalled = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
@@ -149,7 +149,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * The same anonymity and bracket probes as the switch-back line: the tunnel's
+     * <p>The same anonymity and bracket probes as the switch-back line: the tunnel's
      * own {@code toString()} put a nickname and a hash in a second bracket pair,
      * and for these tunnels that hash is our own destination.
      */
@@ -164,7 +164,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * The label for a tunnel with the given role, destination and nickname.
+     * <p>The label for a tunnel with the given role, destination and nickname.
      *
      * @param inbound true for an inbound tunnel, false for outbound
      * @param dest the tunnel's destination hash, null for an exploratory tunnel
@@ -180,7 +180,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * A tunnel replying back out the tunnel the message arrived on, so its
+     * <p>A tunnel replying back out the tunnel the message arrived on, so its
      * destination is our own.
      *
      * @param dest our own destination hash
@@ -199,7 +199,7 @@ public class OutboundClientSwitchBackLogTest {
     }
 
     /**
-     * How many times a character appears in a string.
+     * <p>How many times a character appears in a string.
      *
      * @param s the string to scan
      * @param c the character to count

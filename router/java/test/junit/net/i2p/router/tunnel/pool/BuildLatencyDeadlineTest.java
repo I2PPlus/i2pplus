@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 
 /**
- * Tests for sizing the tunnel build reply budget from what successful builds
+ * <p>Tests for sizing the tunnel build reply budget from what successful builds
  * actually took, rather than from the Tuner's base alone.
  *
  * <p>The budget decides how long an unanswered build holds a build slot, so both
@@ -27,17 +27,17 @@ import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 public class BuildLatencyDeadlineTest {
 
     /**
-     * Runs the checks on the latency percentile taken from the build ring and on
+     * <p>Runs the checks on the latency percentile taken from the build ring and on
      * the bounds that turn it into a reply budget.
      */
     public BuildLatencyDeadlineTest() {
     }
 
-    /** Ring big enough for the sample counts used here, matching the production size. */
+    /** <p>Ring big enough for the sample counts used here, matching the production size. */
     private static final int SIZE = BuildExecutor.WINDOW_SIZE;
 
     /**
-     * Fills both rings with {@code n} successes at {@code ms} each and the rest of
+     * <p>Fills both rings with {@code n} successes at {@code ms} each and the rest of
      * the ring with timeouts carrying a stale latency, which is what a slot looks
      * like after the ring laps.
      *
@@ -59,7 +59,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * Below {@link BuildExecutor#MIN_LATENCY_SAMPLES} the ring measures nothing and
+     * <p>Below {@link BuildExecutor#MIN_LATENCY_SAMPLES} the ring measures nothing and
      * the caller keeps the budget it had. A router that has built six tunnels must
      * not move its whole build behaviour on six samples.
      */
@@ -74,7 +74,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * The percentile takes the next rank up rather than interpolating between
+     * <p>The percentile takes the next rank up rather than interpolating between
      * samples: of 21 samples the 95th percentile is the 20th, not the 19th, so a
      * small sample is never read as more optimistic than the builds in it.
      */
@@ -97,7 +97,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * A slot is only a latency sample when its own entry recorded a success. The
+     * <p>A slot is only a latency sample when its own entry recorded a success. The
      * rings are a lap-around buffer, so a failed build's slot still carries the
      * latency written there by an earlier build, and reading it would put a
      * build that never answered into the distribution of the ones that did.
@@ -113,7 +113,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * A success recorded with no latency is not a sample. A build whose first hop
+     * <p>A success recorded with no latency is not a sample. A build whose first hop
      * was never stamped with a creation time has no measurable duration, and a zero
      * read as a duration would drag the percentile toward instant.
      */
@@ -131,7 +131,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * A count past the end of the rings is ignored rather than read out of bounds -
+     * <p>A count past the end of the rings is ignored rather than read out of bounds -
      * the write index keeps counting after the ring laps, so the caller's count is
      * routinely larger than the array.
      */
@@ -146,7 +146,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * The two directions are measured apart, because a shared percentile is set by
+     * <p>The two directions are measured apart, because a shared percentile is set by
      * whichever direction is slower and the faster one then holds its build slot for
      * the other's tail. Measured over 1,392 answered builds on a live router: the
      * outbound client 95th percentile was 1.5s, the inbound client one 32s.
@@ -176,7 +176,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * A direction with too few of its own successes measures nothing and falls back
+     * <p>A direction with too few of its own successes measures nothing and falls back
      * to the success-rate ladder rather than borrowing the other direction's
      * number. A pool that has only just started building inbound tunnels must not
      * inherit an outbound-sized budget, nor the reverse.
@@ -203,7 +203,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * With nothing measured, the budget is exactly what the operator's base and the
+     * <p>With nothing measured, the budget is exactly what the operator's base and the
      * success-rate ladder produced - the cold-start behaviour is unchanged.
      */
     @Test
@@ -213,7 +213,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * The case this exists for. A router whose builds answer inside 5s was handing
+     * <p>The case this exists for. A router whose builds answer inside 5s was handing
      * every unanswered build a 12s slot because the Tuner base was pinned at 10s;
      * the measurement pulls the budget down to the tail it actually has to cover.
      */
@@ -227,7 +227,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * The other direction: a network that answers in 20s gets a budget that covers
+     * <p>The other direction: a network that answers in 20s gets a budget that covers
      * it, without the operator having to notice and raise a Tuner value.
      */
     @Test
@@ -237,7 +237,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * Past the headroom the measurement is refused. A 40s tail says the peers being
+     * <p>Past the headroom the measurement is refused. A 40s tail says the peers being
      * selected are slow, and the answer to a slow peer is to stop selecting it: a
      * longer budget only holds the slot longer, and 96% of the builds that timed out
      * here were never answered at any length of budget.
@@ -249,7 +249,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * No budget below the floor however fast the network answers: three hops of
+     * <p>No budget below the floor however fast the network answers: three hops of
      * crypto and a reply back through the network cost seconds even when the median
      * build is under one.
      */
@@ -260,7 +260,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * The floor is a bound on the honest minimum, not a licence to sit at it: the
+     * <p>The floor is a bound on the honest minimum, not a licence to sit at it: the
      * margin above the measured percentile is what covers the part of the tail past
      * the percentile.
      */
@@ -273,7 +273,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * The floor and the Tuner's floor for {@code i2p.tunnel.build.requestTimeout}
+     * <p>The floor and the Tuner's floor for {@code i2p.tunnel.build.requestTimeout}
      * are the same number, and they have to stay that way: a Tuner that can walk
      * below the floor BuildExecutor enforces produces a base the budget never
      * reaches, which is the dead half of the parameter's range that the old 10s
@@ -285,7 +285,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * The headroom has to leave room for the outbound reply-path surcharge, or the
+     * <p>The headroom has to leave room for the outbound reply-path surcharge, or the
      * bound that refuses to chase a slow peer would also refuse the one legitimate
      * reason this router's outbound builds need a longer budget than its inbound
      * ones.
@@ -297,7 +297,7 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * A late exploratory reply is counted apart from a late client reply: the two
+     * <p>A late exploratory reply is counted apart from a late client reply: the two
      * directions are budgeted separately, and one combined number would hide which
      * path is answering after its deadline.
      */

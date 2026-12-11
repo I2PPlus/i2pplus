@@ -7,25 +7,25 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Count how often we have received an incoming connection
+ * <p>Count how often we have received an incoming connection
  * This offers basic DOS protection but is not a complete solution.
  *
  * @since 0.7.14
  */
 class ConnThrottler {
-    /** Open connections counted per peer. */
+    /** <p>Open connections counted per peer. */
     private final ObjectCounter<Hash> counter;
-    /** Most connections allowed from one peer. */
+    /** <p>Most connections allowed from one peer. */
     private volatile int _max;
-    /** Most connections allowed from all peers together. */
+    /** <p>Most connections allowed from all peers together. */
     private volatile int _totalMax;
-    /** Connections open right now. */
+    /** <p>Connections open right now. */
     private final AtomicInteger _currentTotal;
-    /** Timer decaying the counts periodically. */
+    /** <p>Timer decaying the counts periodically. */
     private final Cleaner _cleaner;
 
     /**
-     * Connection throttle for incoming connection rates.
+     * <p>Connection throttle for incoming connection rates.
      *
      * @param max per-peer, 0 for unlimited
      * @param totalMax for all peers, 0 for unlimited
@@ -43,7 +43,7 @@ class ConnThrottler {
     }
 
     /**
-     * Update the connection limits.
+     * <p>Update the connection limits.
      * @param max per-peer, 0 for unlimited
      * @param totalMax for all peers, 0 for unlimited
      * @since 0.9.3
@@ -54,7 +54,7 @@ class ConnThrottler {
     }
 
     /**
-     * Checks both individual and total. Increments before checking.
+     * <p>Checks both individual and total. Increments before checking.
      *
      * @param h the destination hash of the peer asking to connect
      * @return true if the connection must be refused because a per-peer or overall limit
@@ -70,7 +70,7 @@ class ConnThrottler {
     }
 
     /**
-     * Check if throttled without incrementing.
+     * <p>Check if throttled without incrementing.
      * @param h the destination hash to test against the per-peer limit
      * @return true if this peer has already opened more connections than its limit allows
      * @since 0.9.70+
@@ -82,7 +82,7 @@ class ConnThrottler {
     }
 
     /**
-     * Checks if individual count is over the limit by this much. Does not increment.
+     * <p>Checks if individual count is over the limit by this much. Does not increment.
      * @param h the destination hash to test against the per-peer limit
      * @param over the number of extra connections to allow beyond that limit
      * @return true if this peer's connection count exceeds its limit by more than over
@@ -94,13 +94,13 @@ class ConnThrottler {
         return false;
     }
 
-    /** Decays the per-peer counts on a schedule. */
+    /** <p>Decays the per-peer counts on a schedule. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
-        /** How long between decays, in ms. */
+        /** <p>How long between decays, in ms. */
         private final long _period;
 
         /**
-         * Starts the decay schedule.
+         * <p>Starts the decay schedule.
          *
          * @param pool the timer the decays run on
          * @param period how long between decays, in ms
@@ -111,7 +111,7 @@ class ConnThrottler {
         }
 
         /**
-         * Reset the counters when the period expires.
+         * <p>Reset the counters when the period expires.
          */
         public void timeReached() {
             if (_totalMax > 0)

@@ -11,7 +11,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * Tests that the stream-close retransmission ratios are registered with the
+ * <p>Tests that the stream-close retransmission ratios are registered with the
  * periods the router's Tuner actually reads.
  *
  * <p>{@code Tuner.getAdditionalStat5Min()} samples {@code stream.rtxRatio} and
@@ -49,7 +49,7 @@ public class RtxRatioStatTest {
     }
 
     /**
-     * Pins the bug itself: the same stat registered without the 5-minute
+     * <p>Pins the bug itself: the same stat registered without the 5-minute
      * period yields null there, which is what the Tuner reads.
      */
     @Test

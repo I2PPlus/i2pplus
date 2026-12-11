@@ -12,7 +12,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Check for or download an updated version of a plugin.
+ * <p>Check for or download an updated version of a plugin.
  * A plugin is a standard .sud file with a 40-byte signature,
  * a 16-byte version, and a .zip file.
  * <p>
@@ -25,15 +25,15 @@ import net.i2p.util.SystemVersion;
  * @since 0.7.12
  */
 class PluginUpdateHandler implements Checker, Updater {
-    /** The router context the handler runs in. */
+    /** <p>The router context the handler runs in. */
     private final RouterContext _context;
-    /** The manager that installs the update. */
+    /** <p>The manager that installs the update. */
     private final ConsoleUpdateManager _mgr;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * Create a plugin update handler.
+     * <p>Create a plugin update handler.
      *
      * @param ctx the router context
      * @param mgr the console update manager
@@ -44,7 +44,7 @@ class PluginUpdateHandler implements Checker, Updater {
         _mgr = mgr;
     }
 
-    /** Check a single plugin. */
+    /** <p>Check a single plugin. */
     @Override
     public UpdateTask check(UpdateType type, UpdateMethod method,
                             String appName, String currentVersion, long maxTime) {
@@ -75,7 +75,7 @@ class PluginUpdateHandler implements Checker, Updater {
         return new PluginUpdateChecker(_context, _mgr, updateSources, appName, oldVersion);
     }
 
-    /** Download a single plugin. */
+    /** <p>Download a single plugin. */
     @Override
     public UpdateTask update(UpdateType type, UpdateMethod method, List<URI> updateSources,
                                String appName, String newVersion, long maxTime) {

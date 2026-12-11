@@ -28,7 +28,7 @@ import java.util.ListResourceBundle;
 
 public class DriverResource extends ListResourceBundle {
     /**
-     * Creates an empty resource bundle; the entries are supplied by the parent bundle.
+     * <p>Creates an empty resource bundle; the entries are supplied by the parent bundle.
      */
     public DriverResource() {}
 

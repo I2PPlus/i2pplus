@@ -9,7 +9,7 @@ import java.util.TimeZone;
 import org.junit.Test;
 
 /**
- * Tests that {@link SimpleTimeLabelFormat} renders a label in the locale it is given.
+ * <p>Tests that {@link SimpleTimeLabelFormat} renders a label in the locale it is given.
  *
  * <p>The class has two branches: an strftime pattern goes through
  * {@link String#format(Locale, String, Object...)}, which honours the locale argument, and a
@@ -20,13 +20,13 @@ import org.junit.Test;
 public class SimpleTimeLabelFormatLocaleTest {
 
     /**
-     * Runs the label-format checks; it holds no state.
+     * <p>Runs the label-format checks; it holds no state.
      *
      * @since 0.9.72+
      */
     public SimpleTimeLabelFormatLocaleTest() {}
 
-    /** A fixed instant, so no test depends on the current date or the default time zone. */
+    /** <p>A fixed instant, so no test depends on the current date or the default time zone. */
     private static Calendar sample() {
         Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         cal.clear();
@@ -34,7 +34,7 @@ public class SimpleTimeLabelFormatLocaleTest {
         return cal;
     }
 
-    /** The simple-date-format branch uses the locale it is passed, not the JVM default. */
+    /** <p>The simple-date-format branch uses the locale it is passed, not the JVM default. */
     @Test
     public void simplePatternUsesTheGivenLocale() {
         Calendar cal = sample();
@@ -46,7 +46,7 @@ public class SimpleTimeLabelFormatLocaleTest {
     }
 
     /**
-     * Both branches name the month the same way for one locale — the strftime spelling of the
+     * <p>Both branches name the month the same way for one locale — the strftime spelling of the
      * full month name is {@code %B}, the simple date format spelling is {@code MMMM}.
      */
     @Test
@@ -60,7 +60,7 @@ public class SimpleTimeLabelFormatLocaleTest {
         }
     }
 
-    /** A numeric-only pattern is the same in every locale, so nothing else shifts. */
+    /** <p>A numeric-only pattern is the same in every locale, so nothing else shifts. */
     @Test
     public void numericPatternIsLocaleIndependent() {
         Calendar cal = sample();

@@ -13,7 +13,7 @@ import net.i2p.util.LogManager;
 import org.junit.Test;
 
 /**
- * The daily routing key modifier job requeues whatever the update does.
+ * <p>The daily routing key modifier job requeues whatever the update does.
  * <p>
  * The job is the only thing that renews the routing key modifier, and it runs on
  * its own schedule in the job queue. An unchecked exception out of the update -
@@ -26,18 +26,18 @@ import org.junit.Test;
 public class UpdateRoutingKeyModifierJobTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
      */
     public UpdateRoutingKeyModifierJobTest() {}
 
-    /** The job's own failsafe spacing, 15 min, as a bound on the requeue. */
+    /** <p>The job's own failsafe spacing, 15 min, as a bound on the requeue. */
     private static final long MAX_DELAY_FAILSAFE = 15 * 60 * 1000L;
 
     /**
-     * A key generator whose daily update fails the way a bad blinded key does,
+     * <p>A key generator whose daily update fails the way a bad blinded key does,
      * with an unchecked exception. The failure is armed only after the base
      * constructor has run the real update once to size the mod data.
      *
@@ -45,7 +45,7 @@ public class UpdateRoutingKeyModifierJobTest {
      */
     private static final class FailingKeyGenerator extends RouterKeyGenerator {
 
-        /** True once the base constructor has generated the mod data. */
+        /** <p>True once the base constructor has generated the mod data. */
         private boolean _armed;
 
         /**
@@ -57,7 +57,7 @@ public class UpdateRoutingKeyModifierJobTest {
         }
 
         /**
-         * The daily update, or the failure it stands for here.
+         * <p>The daily update, or the failure it stands for here.
          *
          * @return the mod data, only while the generator is being built
          * @throws IllegalArgumentException always, once armed
@@ -72,7 +72,7 @@ public class UpdateRoutingKeyModifierJobTest {
     }
 
     /**
-     * A context wired for the job: a real clock and log manager, a queue that
+     * <p>A context wired for the job: a real clock and log manager, a queue that
      * records nothing, and a netdb that needs no key ring.
      *
      * @param gen the key generator the job under test will see
@@ -90,7 +90,7 @@ public class UpdateRoutingKeyModifierJobTest {
     }
 
     /**
-     * An update that dies with an unchecked exception still leaves the job queued
+     * <p>An update that dies with an unchecked exception still leaves the job queued
      * for the next window. At HEAD the exception escaped runJob() and the requeue
      * never happened.
      */
@@ -107,7 +107,7 @@ public class UpdateRoutingKeyModifierJobTest {
     }
 
     /**
-     * The normal path still requeues, inside the job's own failsafe window - the
+     * <p>The normal path still requeues, inside the job's own failsafe window - the
      * catch did not change the schedule.
      */
     @Test

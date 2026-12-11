@@ -9,7 +9,7 @@ import net.i2p.data.ByteArray;
 import org.junit.Test;
 
 /**
- * Tests the payload-release contract that the retransmit timer relies on to
+ * <p>Tests the payload-release contract that the retransmit timer relies on to
  * avoid re-enqueueing a packet whose buffer was already returned to the shared
  * outbound cache.
  *
@@ -35,7 +35,7 @@ import org.junit.Test;
 public class PacketPayloadReleaseTest {
 
     /**
-     * Build a connection-unbound PacketLocal. The trailing cast disambiguates
+     * <p>Build a connection-unbound PacketLocal. The trailing cast disambiguates
      * between the {@code (Destination, I2PSession)} and
      * {@code (Destination, Connection)} constructors.
      *
@@ -46,7 +46,7 @@ public class PacketPayloadReleaseTest {
     }
 
     /**
-     * A freshly created, transmitted-but-unacked packet may still be resent:
+     * <p>A freshly created, transmitted-but-unacked packet may still be resent:
      * {@code writeReleased()} must be false until an ack or cancel lands.
      */
     @Test
@@ -58,7 +58,7 @@ public class PacketPayloadReleaseTest {
     }
 
     /**
-     * Acking a full-size packet releases its buffer back to the pool and nulls
+     * <p>Acking a full-size packet releases its buffer back to the pool and nulls
      * its payload; the packet must then report {@code writeReleased()} and must
      * no longer be writable (would have been an NPE before the fix).
      */
@@ -81,7 +81,7 @@ public class PacketPayloadReleaseTest {
     }
 
     /**
-     * Cancelling a full-size packet likewise releases its payload; the packet
+     * <p>Cancelling a full-size packet likewise releases its payload; the packet
      * must report {@code writeReleased()}.
      */
     @Test
@@ -96,7 +96,7 @@ public class PacketPayloadReleaseTest {
     }
 
     /**
-     * ACKed-but-not-cancelled packets must be caught by {@code writeReleased()},
+     * <p>ACKed-but-not-cancelled packets must be caught by {@code writeReleased()},
      * because {@code isCancelled()} (i.e. {@code _cancelledOn > 0}) is false for
      * them — the exact gap that left the retransmit path with a stale reference.
      */
@@ -113,7 +113,7 @@ public class PacketPayloadReleaseTest {
     }
 
     /**
-     * A non-full-size packet does not go through the buffer pool, so its payload
+     * <p>A non-full-size packet does not go through the buffer pool, so its payload
      * is not nulled on release. {@code writeReleased()} still reports true
      * because {@code _ackOn} is set (the retransmit guard must skip it whether
      * or not the pool was involved).
@@ -132,7 +132,7 @@ public class PacketPayloadReleaseTest {
     }
 
     /**
-     * Defense-in-depth directly at the NPE site: even when {@code _payload} is
+     * <p>Defense-in-depth directly at the NPE site: even when {@code _payload} is
      * cleared between scheduling and writing, {@code writePacket} must serialize
      * the header instead of throwing.
      */

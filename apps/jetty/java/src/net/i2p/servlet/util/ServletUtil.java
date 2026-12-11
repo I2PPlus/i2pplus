@@ -5,24 +5,24 @@ import java.util.Base64;
 import net.i2p.util.RandomSource;
 
 /**
- * Simple utilities for servlets.
+ * <p>Simple utilities for servlets.
  * Consolidated from i2psnark, susimail, and routerconsole
  * @since 0.9.33
  */
 public class ServletUtil {
 
     /**
-     * Random bytes in one CSP nonce. 18, not 16, so the Base64 needs no
+     * <p>Random bytes in one CSP nonce. 18, not 16, so the Base64 needs no
      * padding: several console pages write the nonce into an unquoted
      * attribute, where a trailing = is an HTML parse error.
      */
     private static final int CSP_NONCE_BYTES = 18;
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ServletUtil() {}
 
     /**
-     * Does the request come from a browser too small for the full
+     * <p>Does the request come from a browser too small for the full
      * desktop pages, i.e. either a text-mode browser or a mobile one?
      *
      * @param ua User-Agent string, non-null
@@ -33,7 +33,7 @@ public class ServletUtil {
     }
 
     /**
-     * Does the User-Agent name a text-mode browser? Matched on the
+     * <p>Does the User-Agent name a text-mode browser? Matched on the
      * product token at the start of the string: Lynx, w3m, ELinks,
      * Links, Dillo or Emacs-w3m.
      *
@@ -49,7 +49,7 @@ public class ServletUtil {
 
 
     /**
-     * The intent here is to return true for phones but
+     * <p>The intent here is to return true for phones but
      * false for big tablets? But not consistent.
      *
      * @param ua User-Agent string, non-null
@@ -82,7 +82,7 @@ public class ServletUtil {
     }
 
     /**
-     * Truncate a String.
+     * <p>Truncate a String.
      * Same as s.substring(0, len) except that
      * it won't split a surrogate pair or at a ZWJ.
      *
@@ -107,7 +107,7 @@ public class ServletUtil {
     }
 
     /**
-     * Sanitize an encoded String from getQueryString().
+     * <p>Sanitize an encoded String from getQueryString().
      * Does not decode.
      *
      * @param s may be null
@@ -133,7 +133,7 @@ public class ServletUtil {
     }
 
     /**
-     * A Content-Security-Policy script nonce for one response. Drawn from
+     * <p>A Content-Security-Policy script nonce for one response. Drawn from
      * {@link RandomSource}, which is SecureRandom-backed, and Base64 encoded,
      * so it holds at least the 128 bits a CSP nonce is meant to carry and a
      * page cannot be reached by searching the value out.
@@ -154,7 +154,7 @@ public class ServletUtil {
     }
 
     /**
-     * The opening tag of an inline script that this response's CSP nonce
+     * <p>The opening tag of an inline script that this response's CSP nonce
      * allows, with the nonce quoted.
      * <p>
      * The quoting is the whole point. A nonce is Base64, so it carries

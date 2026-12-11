@@ -8,13 +8,13 @@ package org.cybergarage.http;
 import java.net.Socket;
 
 /**
- * A thread that handles HTTP requests for an HTTPServer. Each thread manages a single client
+ * <p>A thread that handles HTTP requests for an HTTPServer. Each thread manages a single client
  * connection, reading requests and delegating them to the server's request listeners.
  */
 public class HTTPServerThread extends Thread {
-    /** The server handling the request. */
+    /** <p>The server handling the request. */
     private HTTPServer httpServer;
-    /** The client connection being served. */
+    /** <p>The client connection being served. */
     private Socket sock;
 
     ////////////////////////////////////////////////
@@ -22,7 +22,7 @@ public class HTTPServerThread extends Thread {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a new HTTPServerThread to handle a client connection.
+     * <p>Creates a new HTTPServerThread to handle a client connection.
      *
      * @param httpServer the HTTPServer that will handle the requests
      * @param sock the client socket
@@ -38,7 +38,7 @@ public class HTTPServerThread extends Thread {
     ////////////////////////////////////////////////
 
     /**
-     * Runs the thread to handle HTTP requests from the client. Reads requests continuously until
+     * <p>Runs the thread to handle HTTP requests from the client. Reads requests continuously until
      * the connection is closed or keep-alive is not requested.
      */
     public void run() {

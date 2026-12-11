@@ -9,7 +9,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Per-tunnel replacement lead time - what spreads a pool's replacement builds
+ * <p>Per-tunnel replacement lead time - what spreads a pool's replacement builds
  * out instead of letting them all land in one pass.
  *
  * <p>A pool's tunnels are built in a batch, so they expire in a batch, so their
@@ -31,15 +31,15 @@ import org.junit.Test;
 public class TunnelPoolLeadJitterTest {
 
     /**
-     * Holds no state - the rule under test is a static of {@link TunnelPool} and
+     * <p>Holds no state - the rule under test is a static of {@link TunnelPool} and
      * every input is an argument.
      */
     public TunnelPoolLeadJitterTest() {}
 
-    /** Ten tunnels built in one pass, expiring one second apart. */
+    /** <p>Ten tunnels built in one pass, expiring one second apart. */
     private static final long BATCH_START = 1_764_000_000_000L;
 
-    /** The jitter is always inside [0, the documented maximum). */
+    /** <p>The jitter is always inside [0, the documented maximum). */
     @Test
     public void jitterStaysInsideItsRange() {
         for (long expiry = BATCH_START; expiry < BATCH_START + 100_000L; expiry += 7_777L) {
@@ -51,7 +51,7 @@ public class TunnelPoolLeadJitterTest {
     }
 
     /**
-     * One tunnel keeps one lead time. A value that moved between sweeps would flip
+     * <p>One tunnel keeps one lead time. A value that moved between sweeps would flip
      * the classification back and forth and buy extra replacement builds, which is
      * the opposite of what the jitter is for.
      */
@@ -66,7 +66,7 @@ public class TunnelPoolLeadJitterTest {
     }
 
     /**
-     * The case the jitter exists for: a batch of tunnels expiring seconds apart
+     * <p>The case the jitter exists for: a batch of tunnels expiring seconds apart
      * must not all be handed the same window, or the pool replaces the whole batch
      * in one pass exactly as it does today.
      */
@@ -89,7 +89,7 @@ public class TunnelPoolLeadJitterTest {
     }
 
     /**
-     * The jitter only ever classifies a tunnel as expiring <em>earlier</em>: a
+     * <p>The jitter only ever classifies a tunnel as expiring <em>earlier</em>: a
      * tunnel that counts as safe with its own window also counts as safe against
      * the pool's window, so no tunnel can lose the replacement it would otherwise
      * have had building against it.
@@ -107,7 +107,7 @@ public class TunnelPoolLeadJitterTest {
     }
 
     /**
-     * The extra lead time is bounded so a pool cannot spend its whole lifetime in
+     * <p>The extra lead time is bounded so a pool cannot spend its whole lifetime in
      * build mode: the widened window stays under the pool's own pre-build cap.
      */
     @Test
@@ -118,7 +118,7 @@ public class TunnelPoolLeadJitterTest {
                    maxWindow <= TunnelPool.MAX_PRE_BUILD_WINDOW_MS);
     }
 
-    /** Absurd timestamps are still inside the range and never throw. */
+    /** <p>Absurd timestamps are still inside the range and never throw. */
     @Test
     public void extremeTimestampsStayInRange() {
         long[] extremes = {0L, -1L, Long.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE / 2};

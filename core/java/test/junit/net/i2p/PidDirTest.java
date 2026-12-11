@@ -13,7 +13,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Where the context puts its process files - the wrapper's pid and status files and
+ * <p>Where the context puts its process files - the wrapper's pid and status files and
  * the router's own <code>router.ping</code>. They used to sit loose in the data
  * directory beside the configuration; they are in a directory of their own now, and
  * the launcher script names that same directory, so both the default and the
@@ -26,18 +26,18 @@ import org.junit.rules.TemporaryFolder;
 public class PidDirTest {
 
     /**
-     * Runs the process-file directory cases; it holds no state.
+     * <p>Runs the process-file directory cases; it holds no state.
      */
     public PidDirTest() {}
 
     /**
-     * Holds the directory used as the config dir.
+     * <p>Holds the directory used as the config dir.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * With nothing configured, the pid dir is a run/ under the router dir, and it
+     * <p>With nothing configured, the pid dir is a run/ under the router dir, and it
      * exists before anything writes into it - the context creates it at construction,
      * because the wrapper writes its pid file before the router has done anything
      * else.
@@ -55,7 +55,7 @@ public class PidDirTest {
     }
 
     /**
-     * A configured location wins, which is how an operator keeps the process files
+     * <p>A configured location wins, which is how an operator keeps the process files
      * somewhere the wrapper can still reach them - and how a test harness points them
      * somewhere harmless.
      *
@@ -70,7 +70,7 @@ public class PidDirTest {
     }
 
     /**
-     * A context whose data directory is the temporary folder, with the logger pointed
+     * <p>A context whose data directory is the temporary folder, with the logger pointed
      * at a file that does not exist so no log is written next to the fixtures.
      *
      * @param extra additional properties, may be null

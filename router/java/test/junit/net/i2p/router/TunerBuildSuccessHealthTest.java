@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the build-success tiers {@link Tuner} hands its params: the scale
+ * <p>Tests the build-success tiers {@link Tuner} hands its params: the scale
  * adapter {@link Tuner#buildSuccessFraction(double)} and the predicates
  * {@link Tuner#buildsPoor}, {@link Tuner#buildsUsable},
  * {@link Tuner#buildsUnusable}, {@link Tuner#buildsWeak},
@@ -34,14 +34,14 @@ import org.junit.Test;
 public class TunerBuildSuccessHealthTest {
 
     /**
-     * The build-success cases. Every case calls a static predicate, so the
+     * <p>The build-success cases. Every case calls a static predicate, so the
      * instance holds no state and needs no router or tunnel pool.
      */
     public TunerBuildSuccessHealthTest() {
     }
 
     /**
-     * The tiers are ordered and all on the 0.0-1.0 scale, not the emitted 0-100
+     * <p>The tiers are ordered and all on the 0.0-1.0 scale, not the emitted 0-100
      * one: a tier that drifted onto the raw scale would read as healthy for any
      * router that built a single tunnel.
      */
@@ -58,7 +58,7 @@ public class TunerBuildSuccessHealthTest {
     }
 
     /**
-     * The adapter puts the emitted percentage on the fraction scale, and leaves
+     * <p>The adapter puts the emitted percentage on the fraction scale, and leaves
      * no data as no data rather than turning it into zero - a NaN read as 0.0
      * would read as a router that builds nothing.
      */
@@ -71,7 +71,7 @@ public class TunerBuildSuccessHealthTest {
     }
 
     /**
-     * The live reading: this router ran 54-56 % build success through the
+     * <p>The live reading: this router ran 54-56 % build success through the
      * download that started this audit, and that is usable but weak - it must
      * grow nothing and shrink nothing on the health question alone.
      */
@@ -87,7 +87,7 @@ public class TunerBuildSuccessHealthTest {
     }
 
     /**
-     * The boundary of the healthy bar is strict, as every call site had it:
+     * <p>The boundary of the healthy bar is strict, as every call site had it:
      * exactly 70 % neither grows a pool nor counts as weak, and the first step
      * either side of it decides.
      */
@@ -100,7 +100,7 @@ public class TunerBuildSuccessHealthTest {
     }
 
     /**
-     * The usable bar is inclusive, as the four build-path params had it
+     * <p>The usable bar is inclusive, as the four build-path params had it
      * ({@code observed >= 50}): exactly 50 % leaves a first-hop cooldown alone.
      */
     @Test
@@ -111,7 +111,7 @@ public class TunerBuildSuccessHealthTest {
         assertTrue(Tuner.buildsUnusable(0.4999d));
     }
 
-    /** The poor and strong boundaries are strict, as their call sites had them. */
+    /** <p>The poor and strong boundaries are strict, as their call sites had them. */
     @Test
     public void poorAndStrongBoundaries() {
         assertFalse(Tuner.buildsPoor(0.4d));
@@ -123,7 +123,7 @@ public class TunerBuildSuccessHealthTest {
     }
 
     /**
-     * No data is not evidence: every predicate is false for NaN, so a param
+     * <p>No data is not evidence: every predicate is false for NaN, so a param
      * whose branch is guarded by one of them leaves its value alone rather than
      * taking the "unhealthy" action on an empty window.
      */
@@ -140,7 +140,7 @@ public class TunerBuildSuccessHealthTest {
     }
 
     /**
-     * {@link Tuner#networkHealthy(double)} is the one predicate where no data is
+     * <p>{@link Tuner#networkHealthy(double)} is the one predicate where no data is
      * neutral rather than absent: a param that stopped growing whenever the stats
      * were empty would sit wherever startup left it, and empty stats are the
      * ordinary state of a router that has not built tunnels in the window.
@@ -154,7 +154,7 @@ public class TunerBuildSuccessHealthTest {
     }
 
     /**
-     * The tiers cover the scale: every rate lands on exactly one of poor,
+     * <p>The tiers cover the scale: every rate lands on exactly one of poor,
      * unusable-but-not-poor, usable-but-weak, healthy-but-not-strong or strong,
      * except the two strict upper boundaries at 70 % and 90 %, which are inert
      * on both sides by the same strictness the call sites always had - a param

@@ -18,7 +18,7 @@ import net.i2p.util.ByteArrayStream;
 import net.i2p.util.Log;
 
 /**
- * This contains solely the data that goes out on the wire,
+ * <p>This contains solely the data that goes out on the wire,
  * including the local and remote port which is embedded in
  * the I2CP overhead, not in the packet itself.
  * This is the class used for inbound packets.
@@ -66,156 +66,156 @@ import net.i2p.util.Log;
  */
 class Packet {
     /**
-     * Session the packet travels over, set at construction.
+     * <p>Session the packet travels over, set at construction.
      */
     protected final I2PSession _session;
-    /** Stream id used for sending. */
+    /** <p>Stream id used for sending. */
     private long _sendStreamId;
-    /** Stream id used for receiving. */
+    /** <p>Stream id used for receiving. */
     private long _receiveStreamId;
-    /** Sequence number of the packet. */
+    /** <p>Sequence number of the packet. */
     private long _sequenceNum;
-    /** Highest sequence number acknowledged. */
+    /** <p>Highest sequence number acknowledged. */
     private long _ackThrough;
     /**
-     * Sequence numbers the sender has not had acknowledged.
+     * <p>Sequence numbers the sender has not had acknowledged.
      */
     protected long[] _nacks;
-    /** Time to wait before resending, in ms. */
+    /** <p>Time to wait before resending, in ms. */
     private int _resendDelay;
-    /** The packet flags. */
+    /** <p>The packet flags. */
     private int _flags;
-    /** The data carried by the packet. */
+    /** <p>The data carried by the packet. */
     private ByteArray _payload;
-    /** True once the signature was verified. */
+    /** <p>True once the signature was verified. */
     private boolean _sigVerified;
     /**
-     * Where the signature option's bytes sit inside the packet as it was signed,
+     * <p>Where the signature option's bytes sit inside the packet as it was signed,
      * always {@code _signedOffset} plus the fixed header and the option bytes that
      * precede the signature. Zero when the packet was not read from a buffer.
      */
     private int _sigRegionOffset;
     /**
-     * Buffer the packet was read from, the bytes we verify the signature against.
+     * <p>Buffer the packet was read from, the bytes we verify the signature against.
      * Null until {@link #readPacket} records it.
      */
     private byte[] _signedBuffer;
     /**
-     * Start of the packet inside {@link #_signedBuffer}.
+     * <p>Start of the packet inside {@link #_signedBuffer}.
      */
     private int _signedOffset;
     /**
-     * Byte count of the packet inside {@link #_signedBuffer}, from
+     * <p>Byte count of the packet inside {@link #_signedBuffer}, from
      * {@link #_signedOffset}.
      */
     private int _signedLength;
     /**
-     * Destination's signature on the packet, when that option is included.
+     * <p>Destination's signature on the packet, when that option is included.
      */
     protected Signature _optionSignature;
     /**
-     * Number of option bytes the signature occupied in the packet we read,
+     * <p>Number of option bytes the signature occupied in the packet we read,
      * or 0 when unknown (a locally built packet, where the signature length
      * follows from the signing key anyway).
      */
     private int _optionSigLen;
     /**
-     * Sending destination, when that option is included.
+     * <p>Sending destination, when that option is included.
      */
     protected Destination _optionFrom;
-    /** Delay option requested by the peer. */
+    /** <p>Delay option requested by the peer. */
     private int _optionDelay;
-    /** Max payload option requested by the peer. */
+    /** <p>Max payload option requested by the peer. */
     private int _optionMaxSize;
     /**
-     * The transient signing key of the peer, the three fields that
+     * <p>The transient signing key of the peer, the three fields that
      * follow it are for offline signatures.
      * When the offline signature's transient key stops being valid.
      */
     protected long _transientExpires;
     /**
-     * Destination's signature made with the transient key of an offline block.
+     * <p>Destination's signature made with the transient key of an offline block.
      */
     protected Signature _offlineSignature;
     /**
-     * Ephemeral signing public key taken from the offline signing block.
+     * <p>Ephemeral signing public key taken from the offline signing block.
      */
     protected SigningPublicKey _transientSigningPublicKey;
-    /** The local streaming port. */
+    /** <p>The local streaming port. */
     private int _localPort;
-    /** The remote streaming port. */
+    /** <p>The remote streaming port. */
     private int _remotePort;
 
     /**
-     * The receiveStreamId will be set to this when the packet doesn't know
+     * <p>The receiveStreamId will be set to this when the packet doesn't know
      * what ID will be assigned by the remote peer (aka this is the initial
      * synchronize packet).
      */
     public static final long STREAM_ID_UNKNOWN = 0L;
 
     /**
-     * Largest stream ID the 32-bit field can carry.
+     * <p>Largest stream ID the 32-bit field can carry.
      */
     public static final long MAX_STREAM_ID = 0xFFFFFFFFL;
 
     /**
-     * This packet is creating a new socket connection (if the receiveStreamId
+     * <p>This packet is creating a new socket connection (if the receiveStreamId
      * is STREAM_ID_UNKNOWN) or it is acknowledging a request to
      * create a connection and in turn is accepting the socket.
      */
     public static final int FLAG_SYNCHRONIZE = (1 << 0);
     /**
-     * The sender of this packet will not be sending any more payload data.
+     * <p>The sender of this packet will not be sending any more payload data.
      */
     public static final int FLAG_CLOSE = (1 << 1);
     /**
-     * This packet is being sent to signify that the socket does not exist
+     * <p>This packet is being sent to signify that the socket does not exist
      * (or, if in response to an initial synchronize packet, that the
      * connection was refused).
      */
     public static final int FLAG_RESET = (1 << 2);
     /**
-     * This packet contains a DSA signature from the packet's sender.  This
+     * <p>This packet contains a DSA signature from the packet's sender.  This
      * signature is within the packet options.  All synchronize packets must
      * have this flag set.
      */
     public static final int FLAG_SIGNATURE_INCLUDED = (1 << 3);
     /**
-     * This packet wants the recipient to include signatures on subsequent
+     * <p>This packet wants the recipient to include signatures on subsequent
      * packets sent to the creator of this packet.
      */
     public static final int FLAG_SIGNATURE_REQUESTED = (1 << 4);
     /**
-     * This packet includes the full I2P destination of the packet's sender.
+     * <p>This packet includes the full I2P destination of the packet's sender.
      * The initial synchronize packet must have this flag set.
      */
     public static final int FLAG_FROM_INCLUDED = (1 << 5);
     /**
-     * This packet includes an explicit request for the recipient to delay
+     * <p>This packet includes an explicit request for the recipient to delay
      * sending any packets with data for a given amount of time.
      */
     public static final int FLAG_DELAY_REQUESTED = (1 << 6);
     /**
-     * This packet includes a request that the recipient not send any
+     * <p>This packet includes a request that the recipient not send any
      * subsequent packets with payloads greater than a specific size.
      * If not set and no prior value was delivered, the maximum value
      * will be assumed (approximately 32KB).
      */
     public static final int FLAG_MAX_PACKET_SIZE_INCLUDED = (1 << 7);
     /**
-     * If set, this packet is travelling as part of an interactive flow,
+     * <p>If set, this packet is travelling as part of an interactive flow,
      * meaning it is more lag sensitive than throughput sensitive.  aka
      * send data ASAP rather than waiting around to send full packets.
      */
     public static final int FLAG_PROFILE_INTERACTIVE = (1 << 8);
     /**
-     * If set, this packet is a ping (if sendStreamId is set) or a
+     * <p>If set, this packet is a ping (if sendStreamId is set) or a
      * ping reply (if receiveStreamId is set).
      */
     public static final int FLAG_ECHO = (1 << 9);
 
     /**
-     * If set, the sender does not want this packet acknowledged, and
+     * <p>If set, the sender does not want this packet acknowledged, and
      * {@link #getAckThrough()} reports -1 instead of 0. A SYN and its retransmits
      * set it, because at that point the sender has nothing of the peer's to
      * acknowledge.
@@ -223,13 +223,13 @@ class Packet {
     public static final int FLAG_NO_ACK = (1 << 10);
 
     /**
-     * If set, an offline signing block is in the options.
+     * <p>If set, an offline signing block is in the options.
      * @since 0.9.39
      */
     public static final int FLAG_SIGNATURE_OFFLINE = (1 << 11);
 
     /**
-     * DEFAULT_MAX_SIZE. 32768 is the value we advertise, matching mainline's
+     * <p>DEFAULT_MAX_SIZE. 32768 is the value we advertise, matching mainline's
      * encodable 32768; the 2-byte max-size wire field itself carries up to
      * 65535 (read back unsigned), but a 16-bit-unfriendly value like 128K
      * would truncate to 0 on the way out.
@@ -237,7 +237,7 @@ class Packet {
     public static final int DEFAULT_MAX_SIZE = 32*1024;
 
     /**
-     * Maximum number of NACKed sequence numbers in one packet. The NACK count
+     * <p>Maximum number of NACKed sequence numbers in one packet. The NACK count
      * is a single byte on the wire, so a longer list wraps the count — 300
      * becomes 44 — and the receiver mis-parses the remaining NACK bytes as
      * options or payload. NACK generation caps itself here; the write path
@@ -246,20 +246,20 @@ class Packet {
      */
     static final int MAX_NACKS = 255;
     /**
-     * Largest delay in milliseconds a peer may request before being choked.
+     * <p>Largest delay in milliseconds a peer may request before being choked.
      */
     protected static final int MAX_DELAY_REQUEST = 65535;
     /**
-     * Delay request at or above which the peer is treated as choked.
+     * <p>Delay request at or above which the peer is treated as choked.
      */
     public static final int MIN_DELAY_CHOKE = 60001;
     /**
-     * Delay sent to a choked peer, asking it to pause roughly a minute.
+     * <p>Delay sent to a choked peer, asking it to pause roughly a minute.
      */
     public static final int SEND_DELAY_CHOKE = 61000;
 
     /**
-     * Does no initialization.
+     * <p>Does no initialization.
      * See {@link #readPacket} for inbound packets, and the setters for outbound packets.
      *
      * @param session the session this packet is sent or received on, or null
@@ -268,24 +268,24 @@ class Packet {
     public Packet(I2PSession session) {_session = session;}
 
     /**
-     * Return the session this packet belongs to.
+     * <p>Return the session this packet belongs to.
      *
      * @return the session the packet is sent or received on
      * @since 0.9.21
      */
     public I2PSession getSession() {return _session;}
 
-    /** True once the send stream id is set. */
+    /** <p>True once the send stream id is set. */
     private boolean _sendStreamIdSet = false;
 
     /**
-     * Stream we send data to the peer on.
+     * <p>Stream we send data to the peer on.
      * @return stream ID we use to send data
      */
     public long getSendStreamId() {return _sendStreamId;}
 
     /**
-     * Stream the peer will receive data on.
+     * <p>Stream the peer will receive data on.
      * @param id the send stream ID to set
      * @throws RuntimeException if the send stream ID has already been set to a different value
      */
@@ -297,17 +297,18 @@ class Packet {
         _sendStreamId = id;
     }
 
-    /** True once the receive stream id is set. */
+    /** <p>True once the receive stream id is set. */
     private boolean _receiveStreamIdSet = false;
 
     /**
+     * <p>
      * Stream the replies should be sent on. This should be 0 if the connection is still being built.
      * @return stream ID we use to get data, zero if the connection is still being built.
      */
     public long getReceiveStreamId() {return _receiveStreamId;}
 
     /**
-     * Stream the peer will send replies on.
+     * <p>Stream the peer will send replies on.
      * @param id the receive stream ID to set
      * @throws RuntimeException if the receive stream ID has already been set to a different value
      */
@@ -320,19 +321,19 @@ class Packet {
     }
 
     /**
-     * 0-indexed sequence number for this Packet in the sendStream.
+     * <p>0-indexed sequence number for this Packet in the sendStream.
      * @return 0-indexed sequence number for current Packet in current sendStream
      */
     public long getSequenceNum() {return _sequenceNum;}
 
     /**
-     * Sequence number to set.
+     * <p>Sequence number to set.
      * @param num the sequence number to set
      */
     public void setSequenceNum(long num) {_sequenceNum = num;}
 
     /**
-     * The highest packet sequence number that received on the receiveStreamId.
+     * <p>The highest packet sequence number that received on the receiveStreamId.
      * This field is ignored on the initial connection packet
      * (where receiveStreamId is the unknown id) or if FLAG_NO_ACK is set.
      *
@@ -344,7 +345,7 @@ class Packet {
     }
 
     /**
-     * ACK-through value to set; if &lt; 0, sets FLAG_NO_ACK.
+     * <p>ACK-through value to set; if &lt; 0, sets FLAG_NO_ACK.
      * @param id the ack through value to set, if &lt; 0 sets FLAG_NO_ACK
      */
     public void setAckThrough(long id) {
@@ -353,7 +354,7 @@ class Packet {
     }
 
     /**
-     * List of packet sequence numbers below the {@link #getAckThrough()} value
+     * <p>List of packet sequence numbers below the {@link #getAckThrough()} value
      * have not been received.  this may be null.
      * <p>
      * Warning: This is different than getNACKs() in {@link PacketLocal}.
@@ -363,13 +364,13 @@ class Packet {
     public long[] getNacks() {return _nacks;}
 
     /**
-     * NACK list to set.
+     * <p>NACK list to set.
      * @param nacks list of packet sequence numbers not ACKed, or null if there are none.
      */
     public void setNacks(long[] nacks) {_nacks = nacks;}
 
     /**
-     * How long is the creator of this packet going to wait before
+     * <p>How long is the creator of this packet going to wait before
      * resending this packet (if it hasn't yet been ACKed).  The
      * value is seconds since the packet was created.
      * <p>
@@ -385,7 +386,7 @@ class Packet {
     public int getResendDelay() {return _resendDelay;}
 
     /**
-     * Unused.
+     * <p>Unused.
      * Broken before release 0.7.8
      * See above.
      *
@@ -394,18 +395,18 @@ class Packet {
     public void setResendDelay(int numSeconds) {_resendDelay = numSeconds;}
 
     /**
-     * Largest payload a streaming packet may carry, in bytes.
+     * <p>Largest payload a streaming packet may carry, in bytes.
      */
     public static final int MAX_PAYLOAD_SIZE = 32*1024;
 
     /**
-     * Actual payload of the message, may be null.
+     * <p>Actual payload of the message, may be null.
      * @return the payload of the message, null if none.
      */
     public ByteArray getPayload() {return _payload;}
 
     /**
-     * Payload to set.
+     * <p>Payload to set.
      * @param payload the payload to set, or null to clear
      * @throws IllegalArgumentException if the payload exceeds MAX_PAYLOAD_SIZE
      */
@@ -416,18 +417,18 @@ class Packet {
     }
 
     /**
-     * Payload size in bytes.
+     * <p>Payload size in bytes.
      * @return the size of the payload in bytes, or 0 if no payload
      */
     public int getPayloadSize() {
         return (_payload == null ? 0 : _payload.getValid());
     }
 
-    /** No-op, payload buffers are garbage-collected, not pooled. */
+    /** <p>No-op, payload buffers are garbage-collected, not pooled. */
     public void releasePayload() { /* no-op */ }
 
     /**
-     * Allocate a MAX_PAYLOAD_SIZE buffer for this packet.
+     * <p>Allocate a MAX_PAYLOAD_SIZE buffer for this packet.
      * @return a new ByteArray of MAX_PAYLOAD_SIZE for this packet
      */
     public ByteArray acquirePayload() {
@@ -436,20 +437,20 @@ class Packet {
     }
 
     /**
-     * Is a particular flag set on this packet?
+     * <p>Is a particular flag set on this packet?
      * @param flag bitmask of any flag(s)
      * @return true if set, false if not.
      */
     public boolean isFlagSet(int flag) {return 0 != (_flags & flag);}
 
     /**
-     * Marks the flag(s) set.
+     * <p>Marks the flag(s) set.
      * @param flag bitmask of any flag(s)
      */
     public void setFlag(int flag) {_flags |= flag;}
 
     /**
-     * Marks the flag(s) set or clear.
+     * <p>Marks the flag(s) set or clear.
      * @param flag bitmask of any flag(s)
      * @param set true to set, false to clear
      */
@@ -459,13 +460,13 @@ class Packet {
     }
 
     /**
-     * Replace the entire flag word.
+     * <p>Replace the entire flag word.
      * @param flags the flags to set
      */
     private void setFlags(int flags) {_flags = flags;}
 
     /**
-     * The signature on the packet (only included if the flag for it is set)
+     * <p>The signature on the packet (only included if the flag for it is set)
      * <p>
      * Warning, may be typed wrong on incoming packets for EdDSA
      * before {@link #verifySignature} is called.
@@ -475,7 +476,7 @@ class Packet {
     public Signature getOptionalSignature() {return _optionSignature;}
 
     /**
-     * This also sets flag FLAG_SIGNATURE_INCLUDED.
+     * <p>This also sets flag FLAG_SIGNATURE_INCLUDED.
      *
      * @param sig the signature to attach to the packet, or null to clear it and
      * drop the flag
@@ -486,13 +487,13 @@ class Packet {
     }
 
     /**
-     * Sender of the packet, only included if the flag for it is set.
+     * <p>Sender of the packet, only included if the flag for it is set.
      * @return the sending Destination
      */
     public Destination getOptionalFrom() {return _optionFrom;}
 
     /**
-     * Transient signing public key, only if an offline signing block was included, else null.
+     * <p>Transient signing public key, only if an offline signing block was included, else null.
      *
      * @return the transient signing public key
      * @since 0.9.39
@@ -500,7 +501,7 @@ class Packet {
     public SigningPublicKey getTransientSPK() {return _transientSigningPublicKey;}
 
     /**
-     * How many milliseconds the sender of this packet wants the recipient
+     * <p>How many milliseconds the sender of this packet wants the recipient
      * to wait before sending any more data (only valid if the flag for it is
      * set).
      * @return How long the sender wants the recipient to wait before sending any more data in ms.
@@ -508,7 +509,7 @@ class Packet {
     public int getOptionalDelay() {return _optionDelay;}
 
     /**
-     * Caller must also call setFlag(FLAG_DELAY_REQUESTED).
+     * <p>Caller must also call setFlag(FLAG_DELAY_REQUESTED).
      *
      * @param delayMs how long the sender should be asked to wait in ms, clamped
      * to 0..MAX_DELAY_REQUEST
@@ -520,14 +521,14 @@ class Packet {
     }
 
     /**
-     * What is the largest payload the sender of this packet wants to receive?
+     * <p>What is the largest payload the sender of this packet wants to receive?
      *
      * @return Maximum payload size sender can receive (MRU) or zero if unset
      */
     public int getOptionalMaxSize() {return _optionMaxSize;}
 
     /**
-     * This also sets flag FLAG_MAX_PACKET_SIZE_INCLUDED.
+     * <p>This also sets flag FLAG_MAX_PACKET_SIZE_INCLUDED.
      *
      * @param numBytes the largest payload the sender should be told it may
      * receive, or 0 to unset the flag
@@ -538,14 +539,14 @@ class Packet {
     }
 
     /**
-     * Local port.
+     * <p>Local port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getLocalPort() {return _localPort;}
 
     /**
-     * Must be called to change the port, not set by readPacket()
+     * <p>Must be called to change the port, not set by readPacket()
      * as the port is out-of-band in the I2CP header.
      *
      * @param port the local port to record, I2PSession.PORT_UNSPECIFIED (0) for
@@ -555,14 +556,14 @@ class Packet {
     public void setLocalPort(int port) {_localPort = port;}
 
     /**
-     * Remote port.
+     * <p>Remote port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
     public int getRemotePort() {return _remotePort;}
 
     /**
-     * Must be called to change the port, not set by readPacket()
+     * <p>Must be called to change the port, not set by readPacket()
      * as the port is out-of-band in the I2CP header.
      *
      * @param port the remote port to record, I2PSession.PORT_UNSPECIFIED (0) for
@@ -572,7 +573,7 @@ class Packet {
     public void setRemotePort(int port) {_remotePort = port;}
 
     /**
-     * Write the packet to the buffer (starting at the offset) and return
+     * <p>Write the packet to the buffer (starting at the offset) and return
      * the number of bytes written.
      *
      * @param buffer bytes to write to a destination
@@ -585,7 +586,7 @@ class Packet {
     }
 
     /**
-     * Write the packet to the buffer, leaving room for a fake signature if requested.
+     * <p>Write the packet to the buffer, leaving room for a fake signature if requested.
      * @param buffer bytes to write to a destination
      * @param offset starting point in the buffer to send
      * @param fakeSigLen if 0, include the real signature in _optionSignature;
@@ -691,7 +692,7 @@ class Packet {
     }
 
     /**
-     * Size of this packet if written to a buffer.
+     * <p>Size of this packet if written to a buffer.
      *
      * @param keyType the signing key's type, or null when it is not known yet
      * @return How large the current packet would be
@@ -717,7 +718,7 @@ class Packet {
     }
 
     /**
-     * How many option bytes to reserve for the signature when this packet is
+     * <p>How many option bytes to reserve for the signature when this packet is
      * written, which is also how many bytes the signature covers.
      * <p>For a packet read from the network this is the number of option bytes
      * the signature really occupied. That can be more than the signature
@@ -738,7 +739,7 @@ class Packet {
     }
 
     /**
-     * Whether the router can sign with this key type.
+     * <p>Whether the router can sign with this key type.
      *
      * @param spk non-null
      * @return true if we have a crypto provider for the key's signature type
@@ -749,7 +750,7 @@ class Packet {
     }
 
     /**
-     * Recast the signature to the signing key's type when the bytes we read are
+     * <p>Recast the signature to the signing key's type when the bytes we read are
      * long enough to be a signature of that type.
      * <p>{@link #readPacket} cannot know the signature type when the packet
      * carries no FROM field - a stray CLOSE or RESET packet - and guesses it
@@ -775,7 +776,7 @@ class Packet {
 
 
     /**
-     * Read the packet from the buffer (starting at the offset) and return
+     * <p>Read the packet from the buffer (starting at the offset) and return
      * the number of bytes read.
      *
      * @param buffer packet buffer containing the data
@@ -953,7 +954,7 @@ class Packet {
     }
 
     /**
-     * Determine whether the signature on the data is valid.
+     * <p>Determine whether the signature on the data is valid.
      * Packet MUST have a FROM option or will return false.
      *
      * @param ctx the context supplying the DSA engine and logger
@@ -967,7 +968,7 @@ class Packet {
     }
 
     /**
-     * Determine whether the signature on the data is valid.
+     * <p>Determine whether the signature on the data is valid.
      *
      * @param ctx the context supplying the DSA engine and logger
      * @param altSPK Signing key to verify with, ONLY if there is no FROM field in this packet.
@@ -1000,7 +1001,7 @@ class Packet {
     }
 
     /**
-     * Check the offline signature block, which the session key signs over the
+     * <p>Check the offline signature block, which the session key signs over the
      * expiry and the transient key.
      *
      * @param ctx the context supplying the clock and logger
@@ -1028,7 +1029,7 @@ class Packet {
     }
 
     /**
-     * Can the signature be checked against the bytes we received, without
+     * <p>Can the signature be checked against the bytes we received, without
      * rebuilding the packet first?
      * <p>Only for a packet read off the wire, one that is actually signed, and
      * whose length matches what {@link #writtenSize} says we would write for it.
@@ -1051,7 +1052,7 @@ class Packet {
     }
 
     /**
-     * Rebuild the packet as it was signed and check the signature against it.
+     * <p>Rebuild the packet as it was signed and check the signature against it.
      * Split out of {@link #verifySignature} so that one is only about picking
      * the key to verify with.
      *
@@ -1151,7 +1152,7 @@ class Packet {
     }
 
     /**
-     * Log once that a signature key type is unavailable.
+     * <p>Log once that a signature key type is unavailable.
      *
      * @param ctx the context supplying the logger
      * @param spk the key with the unusable type, non-null
@@ -1164,7 +1165,7 @@ class Packet {
     }
 
     /**
-     * String representation of this packet.
+     * <p>String representation of this packet.
      */
     @Override
     public String toString() {
@@ -1173,7 +1174,7 @@ class Packet {
     }
 
     /**
-     * Format as a string builder for logging, full form.
+     * <p>Format as a string builder for logging, full form.
      * <p>Not gated on the log level: every caller builds this from inside a log
      * message that has already passed its own shouldXxx() test, so gating the
      * description on INFO meant a WARN or ERROR about a packet logged an empty
@@ -1191,7 +1192,7 @@ class Packet {
     }
 
     /**
-     * Format as a string builder for logging.
+     * <p>Format as a string builder for logging.
      *
      * @param withContext when {@code false}, omit the facts the caller's own
      *                    message already carries - the stream-ID header and the sequence
@@ -1220,7 +1221,7 @@ class Packet {
     }
 
     /**
-     * The packet's own identity, on the caller's line: the stream-ID pair and the
+     * <p>The packet's own identity, on the caller's line: the stream-ID pair and the
      * sequence number as a labelled segment, with no line break. The sequence
      * number is labelled rather than printed as the bare {@code [N]} the
      * {@link #formatAsString(boolean)} header uses, because a bare number beside a
@@ -1240,7 +1241,7 @@ class Packet {
     }
 
     /**
-     * Format as a string builder for logging, on the caller's own line: the flags,
+     * <p>Format as a string builder for logging, on the caller's own line: the flags,
      * the options and the payload size, joined to whatever precedes them with
      * {@code " * "} instead of opening a continuation line, and without the stream
      * context the caller already names. Use this for a message that has to stay on
@@ -1265,7 +1266,7 @@ class Packet {
     }
 
     /**
-     * Format a stream ID for display.
+     * <p>Format a stream ID for display.
      * @param id the stream ID to format
      * @return base64-encoded stream ID without trailing '='
      */
@@ -1274,7 +1275,7 @@ class Packet {
     }
 
     /**
-     * Appends the flag names to the buffer, opening a continuation line first.
+     * <p>Appends the flag names to the buffer, opening a continuation line first.
      *
      * @param buf the buffer to append to
      */
@@ -1283,7 +1284,7 @@ class Packet {
     }
 
     /**
-     * Appends the flag names to the buffer.
+     * <p>Appends the flag names to the buffer.
      *
      * @param buf the buffer to append to
      * @param openLine start a {@code \n* } continuation line for the description,
@@ -1380,7 +1381,7 @@ class Packet {
     }
 
     /**
-     * Generate a pcap/tcpdump-compatible format,
+     * <p>Generate a pcap/tcpdump-compatible format,
      * so we can use standard debugging tools.
      *
      * @param con the connection, may be null for unknown connections

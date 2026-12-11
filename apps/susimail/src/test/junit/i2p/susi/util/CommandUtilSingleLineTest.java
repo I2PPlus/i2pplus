@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the check a POP3 or SMTP command has to pass before it is written to the
+ * <p>Tests the check a POP3 or SMTP command has to pass before it is written to the
  * server's socket.
  *
  * <p>The defect: both writers append their own terminator and write the command
@@ -20,14 +20,14 @@ import org.junit.Test;
 public class CommandUtilSingleLineTest {
 
     /**
-     * A fixture group for the command-line check; it holds no state.
+     * <p>A fixture group for the command-line check; it holds no state.
      *
      * @since 0.9.72+
      */
     public CommandUtilSingleLineTest() {}
 
     /**
-     * The two characters that break a command, and the rest of the control range
+     * <p>The two characters that break a command, and the rest of the control range
      * with them: a NUL, a tab and a delete are all unreadable in a credential and
      * none of them belongs in a protocol line.
      */
@@ -41,7 +41,7 @@ public class CommandUtilSingleLineTest {
     }
 
     /**
-     * The writers truncate to 8 bits, so a character is judged by the byte it
+     * <p>The writers truncate to 8 bits, so a character is judged by the byte it
      * would be sent as: a character whose low byte is a control character is a
      * command break even though the character itself is not one.
      */
@@ -52,7 +52,7 @@ public class CommandUtilSingleLineTest {
     }
 
     /**
-     * Ordinary credentials, including the non-ASCII ones a truncating writer
+     * <p>Ordinary credentials, including the non-ASCII ones a truncating writer
      * mangles into something else, stay on one line and are not refused.
      */
     @Test

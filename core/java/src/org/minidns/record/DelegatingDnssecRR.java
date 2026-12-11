@@ -21,7 +21,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Abstract base class for DNSSEC delegation records.<br>
+ * <p>Abstract base class for DNSSEC delegation records.<br>
  * Provides common functionality for DNSSEC records that delegate
  * trust from parent zones to child zones.
  *
@@ -30,12 +30,12 @@ import java.util.Locale;
 public abstract class DelegatingDnssecRR extends Data {
 
     /**
-     * The key tag value of the DNSKEY RR that validates this signature.
+     * <p>The key tag value of the DNSKEY RR that validates this signature.
      */
     public final int /* unsigned short */ keyTag;
 
     /**
-     * The cryptographic algorithm used to create the signature. If MiniDNS
+     * <p>The cryptographic algorithm used to create the signature. If MiniDNS
      * isn't aware of the signature algorithm, then this field will be
      * <code>null</code>.
      *
@@ -44,12 +44,12 @@ public abstract class DelegatingDnssecRR extends Data {
     public final SignatureAlgorithm algorithm;
 
     /**
-     * The byte value of the cryptographic algorithm used to create the signature.
+     * <p>The byte value of the cryptographic algorithm used to create the signature.
      */
     public final byte algorithmByte;
 
     /**
-     * The algorithm used to construct the digest. If MiniDNS
+     * <p>The algorithm used to construct the digest. If MiniDNS
      * isn't aware of the digest algorithm, then this field will be
      * <code>null</code>.
      *
@@ -58,17 +58,17 @@ public abstract class DelegatingDnssecRR extends Data {
     public final DigestAlgorithm digestType;
 
     /**
-     * The byte value of algorithm used to construct the digest.
+     * <p>The byte value of algorithm used to construct the digest.
      */
     public final byte digestTypeByte;
 
     /**
-     * The digest build from a DNSKEY.
+     * <p>The digest build from a DNSKEY.
      */
     protected final byte[] digest;
 
     /**
-     * Reads the key tag, algorithm bytes and digest that DNSSEC records share.
+     * <p>Reads the key tag, algorithm bytes and digest that DNSSEC records share.
      *
      * @param dis positioned after the fixed fields: a key tag, two algorithm bytes, then the digest
      * @param length the record's total length in bytes, of which the first four are fixed fields
@@ -85,20 +85,20 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * The fixed fields read out of a delegation record, before it is interpreted.
+     * <p>The fixed fields read out of a delegation record, before it is interpreted.
      */
     protected static final class SharedData {
-        /** the key tag */
+        /** <p>the key tag */
         final int keyTag;
-        /** the algorithm */
+        /** <p>the algorithm */
         final byte algorithm;
-        /** the digest type */
+        /** <p>the digest type */
         final byte digestType;
-        /** the digest */
+        /** <p>the digest */
         final byte[] digest;
 
         /**
-         * Creates the shared data from its parts.
+         * <p>Creates the shared data from its parts.
          *
          * @param keyTag the tag of the key
          * @param algorithm the algorithm of the key
@@ -114,7 +114,7 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * Creates a record from the algorithm enums and the wire bytes they must match.
+     * <p>Creates a record from the algorithm enums and the wire bytes they must match.
      *
      * @param keyTag the key tag of the DNSKEY RR that validates this delegation's signature
      * @param algorithm the signature algorithm, or null to derive it from {@code algorithmByte}
@@ -139,7 +139,7 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * Creates a record from wire algorithm bytes, looking up the matching enums.
+     * <p>Creates a record from wire algorithm bytes, looking up the matching enums.
      *
      * @param keyTag the key tag of the DNSKEY RR that validates this delegation's signature
      * @param algorithm the raw signature algorithm byte, looked up as {@link SignatureAlgorithm}
@@ -151,7 +151,7 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * Creates a record from algorithm enums, taking the wire bytes from them.
+     * <p>Creates a record from algorithm enums, taking the wire bytes from them.
      *
      * @param keyTag the key tag of the DNSKEY RR that validates this delegation's signature
      * @param algorithm the signature algorithm, whose number supplies the on-the-wire byte
@@ -163,7 +163,7 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * Creates a record from a signature enum and a raw digest algorithm byte.
+     * <p>Creates a record from a signature enum and a raw digest algorithm byte.
      *
      * @param keyTag the key tag of the DNSKEY RR that validates this delegation's signature
      * @param algorithm the signature algorithm, whose number supplies the on-the-wire byte
@@ -175,7 +175,7 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * Writes the key tag, algorithm bytes and digest to the wire.
+     * <p>Writes the key tag, algorithm bytes and digest to the wire.
      */
     @Override
     public void serialize(DataOutputStream dos) throws IOException {
@@ -186,7 +186,7 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * Renders the delegation as key tag, algorithms and digest.
+     * <p>Renders the delegation as key tag, algorithms and digest.
      */
     @Override
     public String toString() {
@@ -198,11 +198,11 @@ public abstract class DelegatingDnssecRR extends Data {
         return sb.toString();
     }
 
-    /** Cache of the digest as a number. */
+    /** <p>Cache of the digest as a number. */
     private transient BigInteger digestBigIntCache;
 
     /**
-     * Gets the DNSKEY digest as an unsigned big-endian integer.
+     * <p>Gets the DNSKEY digest as an unsigned big-endian integer.
      *
      * @return the DNSKEY digest as an unsigned big-endian integer, built once and then cached
      */
@@ -213,11 +213,11 @@ public abstract class DelegatingDnssecRR extends Data {
         return digestBigIntCache;
     }
 
-    /** Cache of the digest in hex. */
+    /** <p>Cache of the digest in hex. */
     private transient String digestHexCache;
 
     /**
-     * Gets the DNSKEY digest as upper-case hexadecimal.
+     * <p>Gets the DNSKEY digest as upper-case hexadecimal.
      *
      * @return the DNSKEY digest as upper-case hexadecimal without a {@code 0x} prefix or leading
      *         zeroes, built once and then cached
@@ -230,7 +230,7 @@ public abstract class DelegatingDnssecRR extends Data {
     }
 
     /**
-     * Compares this record's DNSKEY digest with another byte by byte.
+     * <p>Compares this record's DNSKEY digest with another byte by byte.
      *
      * @param otherDigest the digest to compare with, element by element, so a null yields false
      * @return true if both digests hold the same bytes in the same order

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure pacing-rate policy {@link Connection#effectivePacingRate(int, int, int, long)},
+ * <p>Tests the pure pacing-rate policy {@link Connection#effectivePacingRate(int, int, int, long)},
  * extracted from {@code Connection.calculatePacingRate}.
  *
  * <p>The regression this pins: the pacing rate was
@@ -21,17 +21,17 @@ import org.junit.Test;
  */
 public class ConnectionPacingFloorTest {
 
-    /** The house MSS used by every case here. */
+    /** <p>The house MSS used by every case here. */
     private static final int MSS = 1400;
 
-    /** The shipped streaming floor, 16 KB/s. */
+    /** <p>The shipped streaming floor, 16 KB/s. */
     private static final long SHIPPED_FLOOR = 16 * 1024;
 
-    /** The floor the Tuner had ratcheted to on the live router, 192 KB/s. */
+    /** <p>The floor the Tuner had ratcheted to on the live router, 192 KB/s. */
     private static final long TUNED_FLOOR = 192 * 1024;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The policy under test is static and holds no state.
      *
      * @since 0.9.72+
@@ -39,7 +39,7 @@ public class ConnectionPacingFloorTest {
     public ConnectionPacingFloorTest() {}
 
     /**
-     * The live case: a full 128-message window at a 1,578ms RTT derives 111 KB/s,
+     * <p>The live case: a full 128-message window at a 1,578ms RTT derives 111 KB/s,
      * spacing packets 12ms apart, and the 192 KB/s floor must not replace it.
      */
     @Test
@@ -50,7 +50,7 @@ public class ConnectionPacingFloorTest {
     }
 
     /**
-     * A window whose own pace would leave 8s between packets is stalled, and that
+     * <p>A window whose own pace would leave 8s between packets is stalled, and that
      * is the case the floor exists for.
      */
     @Test
@@ -61,7 +61,7 @@ public class ConnectionPacingFloorTest {
         assertEquals(TUNED_FLOOR, Connection.effectivePacingRate(1, MSS, 8_000, TUNED_FLOOR));
     }
 
-    /** A floor below the window's pace is simply not binding, as before. */
+    /** <p>A floor below the window's pace is simply not binding, as before. */
     @Test
     public void floorBelowTheWindowPaceIsInert() {
         long derived = Connection.effectivePacingRate(64, MSS, 1_000, SHIPPED_FLOOR);
@@ -70,7 +70,7 @@ public class ConnectionPacingFloorTest {
     }
 
     /**
-     * The gate is spacing, not rate: at exactly the stall spacing the floor stays
+     * <p>The gate is spacing, not rate: at exactly the stall spacing the floor stays
      * out of the way, and one ms past it the floor engages.
      */
     @Test
@@ -81,7 +81,7 @@ public class ConnectionPacingFloorTest {
         assertEquals(SHIPPED_FLOOR, Connection.effectivePacingRate(14, MSS, 1_500, SHIPPED_FLOOR));
     }
 
-    /** Unset RTT, window or MSS disables pacing, as it always has. */
+    /** <p>Unset RTT, window or MSS disables pacing, as it always has. */
     @Test
     public void unsetInputsDisablePacing() {
         assertEquals(Long.MAX_VALUE, Connection.effectivePacingRate(128, MSS, 0, SHIPPED_FLOOR));
@@ -91,7 +91,7 @@ public class ConnectionPacingFloorTest {
     }
 
     /**
-     * The result is never slower than the window's own pace, whatever the floor:
+     * <p>The result is never slower than the window's own pace, whatever the floor:
      * the floor can only ever speed a stream up, never hold it back.
      */
     @Test
@@ -106,7 +106,7 @@ public class ConnectionPacingFloorTest {
     }
 
     /**
-     * The gate and the shipped floor name the same region: 100ms of spacing at
+     * <p>The gate and the shipped floor name the same region: 100ms of spacing at
      * this MSS is 14 KB/s, just under the 16 KB/s default, so the floor engages
      * exactly where it starts to matter.
      */

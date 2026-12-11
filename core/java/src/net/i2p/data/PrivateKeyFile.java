@@ -38,7 +38,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * This helper class reads and writes files in the
+ * <p>This helper class reads and writes files in the
  * same "eepPriv.dat" format used by the client code.
  * The format is:
  * <pre>
@@ -73,30 +73,30 @@ import net.i2p.util.SecureFileOutputStream;
 @SuppressWarnings("PMD.CloseResource")
 public class PrivateKeyFile {
 
-    /** The key file. */
+    /** <p>The key file. */
     protected final File file;
-    /** Client format whose version is recorded. */
+    /** <p>Client format whose version is recorded. */
     private final I2PClient client;
-    /** The destination. */
+    /** <p>The destination. */
     protected Destination dest;
-    /** The private key. */
+    /** <p>The private key. */
     protected PrivateKey privKey;
-    /** The signing private key. */
+    /** <p>The signing private key. */
     protected SigningPrivateKey signingPrivKey;
-    /** When the offline signing part expires, 0 for none. */
+    /** <p>When the offline signing part expires, 0 for none. */
     private long _offlineExpiration;
-    /** Signature made by the offline key, if any. */
+    /** <p>Signature made by the offline key, if any. */
     private Signature _offlineSignature;
-    /** The transient private signing key. */
+    /** <p>The transient private signing key. */
     private SigningPrivateKey _transientSigningPrivKey;
-    /** The transient public signing key. */
+    /** <p>The transient public signing key. */
     private SigningPublicKey _transientSigningPubKey;
 
-    /** Random bytes stored in the padding section. */
+    /** <p>Random bytes stored in the padding section. */
     private static final int PADDING_ENTROPY = 32;
 
     /**
-     * Create a new PrivateKeyFile, or modify an existing one, with various
+     * <p>Create a new PrivateKeyFile, or modify an existing one, with various
      * types of Certificates.
      * <p>
      * Changing a Certificate does not change the public or private keys.
@@ -397,7 +397,7 @@ public class PrivateKeyFile {
         }
     }
 
-    /** Prints the command-line help. */
+    /** <p>Prints the command-line help. */
     private static void usage() {
         System.err.println("Usage: PrivateKeyFile filename (generates if nonexistent, then prints)\n"
                 + "\n"
@@ -454,7 +454,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create a new PrivateKeyFile from a file name.
+     * <p>Create a new PrivateKeyFile from a file name.
      *
      * @param file the key file name
      */
@@ -463,7 +463,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create a new PrivateKeyFile from a File.
+     * <p>Create a new PrivateKeyFile from a File.
      *
      * @param file the key file
      */
@@ -472,7 +472,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create a new PrivateKeyFile with a client.
+     * <p>Create a new PrivateKeyFile with a client.
      *
      * @param file the key file
      * @param client the I2P client
@@ -483,7 +483,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create a new PrivateKeyFile from an I2P session.
+     * <p>Create a new PrivateKeyFile from an I2P session.
      *
      * @param file the key file
      * @param session the I2P session
@@ -494,7 +494,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create a new PrivateKeyFile with a destination and keys.
+     * <p>Create a new PrivateKeyFile with a destination and keys.
      *
      * @param file the key file
      * @param dest the destination the keys belong to; its signing key type must match spk
@@ -514,7 +514,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create a new PrivateKeyFile from individual key components.
+     * <p>Create a new PrivateKeyFile from individual key components.
      *
      * @param file the key file
      * @param pubkey the public key
@@ -536,7 +536,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create a new PrivateKeyFile from individual key components with padding.
+     * <p>Create a new PrivateKeyFile from individual key components with padding.
      *
      * @param file the key file
      * @param pubkey the public key
@@ -569,7 +569,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Read a PrivateKeyFile from an input stream.
+     * <p>Read a PrivateKeyFile from an input stream.
      * Can't be used for writing.
      *
      * @param in the input stream
@@ -585,7 +585,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create with the default signature type if nonexistent.
+     * <p>Create with the default signature type if nonexistent.
      * <p>
      * Also reads in the file to get the privKey and signingPrivKey,
      * which aren't available from {@link I2PClient}.
@@ -599,7 +599,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create with the specified signature type if nonexistent.
+     * <p>Create with the specified signature type if nonexistent.
      * <p>
      * Also reads in the file to get the privKey and signingPrivKey,
      * which aren't available from I2PClient.
@@ -624,7 +624,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Create with the specified signature and encryption types if nonexistent.
+     * <p>Create with the specified signature and encryption types if nonexistent.
      * Private for now, only for {@code router.keys.dat} testing.
      * <p>
      * Also reads in the file to get the privKey and signingPrivKey,
@@ -704,7 +704,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * If the destination is not set, read it in from the file.
+     * <p>If the destination is not set, read it in from the file.
      * Also sets the local privKey and signingPrivKey.
      *
      * @return the destination, reading it from the file if it is not already set
@@ -735,7 +735,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Destination for this key file.
+     * <p>Destination for this key file.
      *
      * @param d the destination to associate with this key file
      */
@@ -744,7 +744,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Change cert type - caller must also call {@link #write()}.
+     * <p>Change cert type - caller must also call {@link #write()}.
      * Side effect - creates new Destination object.
      *
      * @param t the certificate type
@@ -764,7 +764,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Change cert type - caller must also call write().
+     * <p>Change cert type - caller must also call write().
      * Side effect - creates new Destination object.
      *
      * @param type the signature type
@@ -802,7 +802,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Sign this dest by dest found in pkf2 - caller must also call write().
+     * <p>Sign this dest by dest found in pkf2 - caller must also call write().
      *
      * @param pkf2 the signing key file
      * @return the new signed certificate, or null if pkf2 has no destination
@@ -845,7 +845,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Private key may be random data or all zeros for Destinations as of 0.9.57.
+     * <p>Private key may be random data or all zeros for Destinations as of 0.9.57.
      *
      * @return null on error or if not initialized
      */
@@ -860,7 +860,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Signing private key.
+     * <p>Signing private key.
      *
      * @return null on error or if not initialized
      */
@@ -875,7 +875,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Does this session have offline and transient keys?
+     * <p>Does this session have offline and transient keys?
      *
      * @return true if offline keys are configured
      * @since 0.9.38
@@ -891,7 +891,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Side effect - zeroes out the current signing private key.
+     * <p>Side effect - zeroes out the current signing private key.
      *
      * @param expires expiration time in Java ms
      * @param transientPub the transient signing public key
@@ -913,7 +913,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Offline key expiration time.
+     * <p>Offline key expiration time.
      *
      * @return Java time (ms) or 0 if not initialized or does not have offline keys
      * @since 0.9.38
@@ -923,7 +923,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Offline signature.
+     * <p>Offline signature.
      *
      * @return the signature, or null if not initialized or does not have offline keys
      * @since 0.9.38
@@ -933,7 +933,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Transient signing public key.
+     * <p>Transient signing public key.
      *
      * @return null on error or if not initialized or does not have offline keys
      * @since 0.9.38
@@ -949,7 +949,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Transient signing private key.
+     * <p>Transient signing private key.
      *
      * @return null on error or if not initialized or does not have offline keys
      * @since 0.9.38
@@ -965,7 +965,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Open an I2P session.
+     * <p>Open an I2P session.
      *
      * @return the I2P session
      * @throws I2PSessionException if session creation fails
@@ -976,7 +976,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Open a session with the given options.
+     * <p>Open a session with the given options.
      *
      * @param opts the options for the session
      * @return the I2P session
@@ -990,7 +990,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Write the keys to the file.
+     * <p>Write the keys to the file.
      * Copied from {@link net.i2p.client.impl.I2PClientImpl#createDestination}.
      *
      * @throws IOException if file operations fail
@@ -1012,7 +1012,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Verify that the PublicKey matches the PrivateKey, and
+     * <p>Verify that the PublicKey matches the PrivateKey, and
      * the SigningPublicKey matches the SigningPrivateKey.
      * <p>
      * NOTE this will fail for Destinations containing random padding for the enc. key.
@@ -1029,7 +1029,7 @@ public class PrivateKeyFile {
         }
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public String toString() {
         StringBuilder s = new StringBuilder(1024);
@@ -1073,7 +1073,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Verify the signature on a destination.
+     * <p>Verify the signature on a destination.
      * <p>Sample code that goes through all the hosts.txt files and tries
      * everybody.  You need to be in the $I2P directory or have a local
      * hosts.txt for this to work.  Doubt this is what you want as it is
@@ -1155,7 +1155,7 @@ public class PrivateKeyFile {
     }
 
     /**
-     * Check a signature against data with a public key.
+     * <p>Check a signature against data with a public key.
      *
      * @param s the signature to verify
      * @param data the data that was signed

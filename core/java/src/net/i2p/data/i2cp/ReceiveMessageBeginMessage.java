@@ -15,28 +15,28 @@ import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
 
 /**
- * Defines the message a client sends to a router when asking the
+ * <p>Defines the message a client sends to a router when asking the
  * router to start sending a message to it.
  *
  */
 public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     /**
-     * I2CP message type number identifying the start of an incoming message.
+     * <p>I2CP message type number identifying the start of an incoming message.
      */
     public final static int MESSAGE_TYPE = 6;
-    /** The session ID. */
+    /** <p>The session ID. */
     private int _sessionId;
-    /** The message ID. */
+    /** <p>The message ID. */
     private long _messageId;
 
-    /** Creates a message with an invalid session id. */
+    /** <p>Creates a message with an invalid session id. */
     public ReceiveMessageBeginMessage() {
         _sessionId = -1;
         _messageId = -1;
     }
 
     /**
-     * Session identifier for this message.
+     * <p>Session identifier for this message.
      * @return the session ID
      */
     public long getSessionId() {
@@ -44,7 +44,7 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Return the SessionId for this message.
+     * <p>Return the SessionId for this message.
      *
      * @since 0.9.21
      */
@@ -54,7 +54,7 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Set the session the message is addressed to.
+     * <p>Set the session the message is addressed to.
      *
      * @param id 0-65535
      */
@@ -63,7 +63,7 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Message identifier for delivery tracking.
+     * <p>Message identifier for delivery tracking.
      * @return the message ID
      */
     public long getMessageId() {
@@ -71,7 +71,7 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Message identifier for delivery tracking.
+     * <p>Message identifier for delivery tracking.
      * @param id the message ID
      */
     public void setMessageId(long id) {
@@ -79,7 +79,7 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -92,7 +92,7 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -101,7 +101,7 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
 
 
     /**
-     * Override to reduce mem churn.
+     * <p>Override to reduce mem churn.
      *
      * @throws IOException on write error
      */
@@ -121,14 +121,14 @@ public class ReceiveMessageBeginMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Reports this message's I2CP type number.
+     * <p>Reports this message's I2CP type number.
      * @return {@link #MESSAGE_TYPE}, 6
      */
     @Override
     public int getType() {
         return MESSAGE_TYPE;
     }
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation

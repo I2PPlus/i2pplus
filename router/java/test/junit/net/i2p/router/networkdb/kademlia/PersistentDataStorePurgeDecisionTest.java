@@ -24,7 +24,7 @@ import net.i2p.data.router.RouterInfo;
 import org.junit.Test;
 
 /**
- * Pins what {@link PersistentDataStore#purgeSlowRouters()} decides, and where it
+ * <p>Pins what {@link PersistentDataStore#purgeSlowRouters()} decides, and where it
  * gets the data to decide it with.
  * <p>
  * The purge runs once per boot, over every RouterInfo file in the netdb, and it
@@ -43,11 +43,11 @@ import org.junit.Test;
  */
 public class PersistentDataStorePurgeDecisionTest {
 
-    /** Counts on both sides of each tier cut-off, plus the sizes the purge skips entirely. */
+    /** <p>Counts on both sides of each tier cut-off, plus the sizes the purge skips entirely. */
     private static final int[] SIZES = {0, 499, 500, 999, 1000, 1999, 2000, 6000};
 
     /**
-     * K, L and M are dropped at every database size, including the smallest ones
+     * <p>K, L and M are dropped at every database size, including the smallest ones
      * the purge is asked about.
      */
     @Test
@@ -60,7 +60,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * N is kept while the netdb is small and dropped from exactly 1000 stored
+     * <p>N is kept while the netdb is small and dropped from exactly 1000 stored
      * routers on up.
      */
     @Test
@@ -72,7 +72,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * O is kept below 2000 stored routers and dropped from exactly 2000 on up.
+     * <p>O is kept below 2000 stored routers and dropped from exactly 2000 on up.
      */
     @Test
     public void testOTierCutOffIsExactlyTwoThousand() {
@@ -83,7 +83,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * Nothing that is not a slow tier letter counts as slow, so a router with no
+     * <p>Nothing that is not a slow tier letter counts as slow, so a router with no
      * tier in its capabilities stays in the netdb.
      */
     @Test
@@ -100,7 +100,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * A null tier - a RouterInfo that never got as far as parsing its options - is
+     * <p>A null tier - a RouterInfo that never got as far as parsing its options - is
      * kept rather than deleted.
      */
     @Test
@@ -110,7 +110,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * D, E and G each mark a router as too congested to route tunnels for anyone
+     * <p>D, E and G each mark a router as too congested to route tunnels for anyone
      * else, whatever its tier.
      */
     @Test
@@ -124,7 +124,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * An empty, a null, or a healthy capability string is not degraded, and the
+     * <p>An empty, a null, or a healthy capability string is not degraded, and the
      * tier letters are not mistaken for congestion letters.
      */
     @Test
@@ -138,7 +138,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * The purge decision is slow OR degraded, so either half on its own is enough
+     * <p>The purge decision is slow OR degraded, so either half on its own is enough
      * to delete the file, and a router has to clear both to be kept.
      */
     @Test
@@ -156,7 +156,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * A RouterInfo held in memory is judged as it stands; the file is not opened,
+     * <p>A RouterInfo held in memory is judged as it stands; the file is not opened,
      * even though the file on disk here is unreadable garbage.
      *
      * @throws Exception if the signed RouterInfo fixture could not be built
@@ -170,7 +170,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * A key that is not in memory falls back to the file: the tier read back is
+     * <p>A key that is not in memory falls back to the file: the tier read back is
      * the one that was written, so the fallback still sees the stored capabilities.
      *
      * @throws Exception if the RouterInfo file could not be written
@@ -187,7 +187,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * The fallback really does parse and verify: garbage on disk is rejected
+     * <p>The fallback really does parse and verify: garbage on disk is rejected
      * rather than judged, exactly as before the in-memory shortcut existed, so the
      * caller's exception handler still runs and the file survives one bad read.
      *
@@ -207,7 +207,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * A file that has vanished between the listing and the read reports an IO
+     * <p>A file that has vanished between the listing and the read reports an IO
      * failure instead of an unusable RouterInfo.
      *
      * @throws Exception if the temp directory could not be created
@@ -225,7 +225,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * A RouterInfo carrying the given capability string, signed with freshly
+     * <p>A RouterInfo carrying the given capability string, signed with freshly
      * generated keys so {@code readBytes(verifySig = true)} accepts it.
      *
      * @param caps the capabilities string to store, e.g. "K" or "fRsP"
@@ -262,7 +262,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * The RouterInfo written to a real file, as the netdb keeps it.
+     * <p>The RouterInfo written to a real file, as the netdb keeps it.
      *
      * @param ri the RouterInfo to write, already signed
      * @param caps its capability string, used to name the file
@@ -276,7 +276,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * A scratch directory outside the workspace for test files.
+     * <p>A scratch directory outside the workspace for test files.
      *
      * @return an existing directory, created on first use
      */
@@ -287,7 +287,7 @@ public class PersistentDataStorePurgeDecisionTest {
     }
 
     /**
-     * A file holding the given bytes under {@link #tempDir()}.
+     * <p>A file holding the given bytes under {@link #tempDir()}.
      *
      * @param name the file name to create
      * @param bytes the contents to write

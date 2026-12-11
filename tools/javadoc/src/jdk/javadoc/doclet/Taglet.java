@@ -34,7 +34,7 @@ import javax.lang.model.element.Element;
 import com.sun.source.doctree.DocTree;
 
 /**
- * The interface for a custom taglet supported by doclets such as
+ * <p>The interface for a custom taglet supported by doclets such as
  * the {@linkplain StandardDoclet standard doclet}.
  * Custom taglets are used to handle custom tags in documentation
  * comments; custom tags can be instantiated individually as either
@@ -42,7 +42,7 @@ import com.sun.source.doctree.DocTree;
  * or <i>inline tags</i>, which can appear within the main body of a
  * documentation comment.
  *
- * <p> Each implementation of a taglet must provide a public no-argument constructor
+ * <p>Each implementation of a taglet must provide a public no-argument constructor
  * to be used by doclets to instantiate the taglet. A doclet will interact
  * with classes implementing this interface as follows:
  *
@@ -79,20 +79,20 @@ import com.sun.source.doctree.DocTree;
 public interface Taglet {
 
     /**
-     * Returns the set of supported locations for block tags.
+     * <p>Returns the set of supported locations for block tags.
      * @return the set of supported locations for block tags
      */
     Set<Location> getAllowedLocations();
 
     /**
-     * Indicates whether this taglet supports inline tags.
+     * <p>Indicates whether this taglet supports inline tags.
      *
      * @return true if this taglet supports inline tags
      */
     boolean isInlineTag();
 
     /**
-     * Indicates whether this taglet supports block tags.
+     * <p>Indicates whether this taglet supports block tags.
      *
      * @return true if this taglet supports block tags
      * @implSpec This implementation returns the inverse
@@ -105,13 +105,13 @@ public interface Taglet {
     }
 
     /**
-     * Returns the name of the tag supported by this taglet.
+     * <p>Returns the name of the tag supported by this taglet.
      * @return the name of this tag
      */
     String getName();
 
     /**
-     * Initializes this taglet with the given doclet environment and doclet.
+     * <p>Initializes this taglet with the given doclet environment and doclet.
      *
      * @apiNote
      * The environment may be used to access utility classes for
@@ -127,7 +127,7 @@ public interface Taglet {
     default void init(DocletEnvironment env, Doclet doclet) { }
 
     /**
-     * Returns the string representation of the specified instances of this tag
+     * <p>Returns the string representation of the specified instances of this tag
      * to be included in the generated output.
      *
      * <p>If this taglet supports {@link #isInlineTag inline} tags, this method will
@@ -154,7 +154,7 @@ public interface Taglet {
     String toString(List<? extends DocTree> tags, Element element);
 
     /**
-     * Returns the string representation of the specified instances of this tag
+     * <p>Returns the string representation of the specified instances of this tag
      * to be included in the generated output.
      *
      * <p>If this taglet supports {@link #isInlineTag inline} tags, this method will
@@ -192,22 +192,22 @@ public interface Taglet {
     }
 
     /**
-     * The kind of location in which a tag may be used.
+     * <p>The kind of location in which a tag may be used.
      */
     enum Location {
-        /** In an Overview document. */
+        /** <p>In an Overview document. */
         OVERVIEW,
-        /** In the documentation for a module. */
+        /** <p>In the documentation for a module. */
         MODULE,
-        /** In the documentation for a package. */
+        /** <p>In the documentation for a package. */
         PACKAGE,
-        /** In the documentation for a type, such as a class, interface or enum. */
+        /** <p>In the documentation for a type, such as a class, interface or enum. */
         TYPE,
-        /** In the documentation for a constructor. */
+        /** <p>In the documentation for a constructor. */
         CONSTRUCTOR,
-        /** In the documentation for a method. */
+        /** <p>In the documentation for a method. */
         METHOD,
-        /** In the documentation for a field. */
+        /** <p>In the documentation for a field. */
         FIELD
     }
 }

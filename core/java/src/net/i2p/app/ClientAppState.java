@@ -1,29 +1,29 @@
 package net.i2p.app;
 
 /**
- * Status of a client application.
+ * <p>Status of a client application.
  * {@link net.i2p.app.ClientAppManager#notify} must be called on all state transitions except
  * from UNINITIALIZED to INITIALIZED.
  *
  * @since 0.9.4
  */
 public enum ClientAppState {
-    /** Initial value. */
+    /** <p>Initial value. */
     UNINITIALIZED,
-    /** After constructor is complete. */
+    /** <p>After constructor is complete. */
     INITIALIZED,
-    /** Starting up. */
+    /** <p>Starting up. */
     STARTING,
-    /** Startup failed. */
+    /** <p>Startup failed. */
     START_FAILED,
-    /** Running. */
+    /** <p>Running. */
     RUNNING,
-    /** Stopping. */
+    /** <p>Stopping. */
     STOPPING,
-    /** Stopped normally. */
+    /** <p>Stopped normally. */
     STOPPED,
-    /** Stopped abnormally. */
+    /** <p>Stopped abnormally. */
     CRASHED,
-    /** Forked as a new process, status unknown from now on. */
+    /** <p>Forked as a new process, status unknown from now on. */
     FORKED
 }

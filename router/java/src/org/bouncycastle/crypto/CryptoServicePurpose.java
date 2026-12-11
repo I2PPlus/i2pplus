@@ -1,29 +1,29 @@
 package org.bouncycastle.crypto;
 
 /**
- * Enumeration of cryptographic service purposes.
+ * <p>Enumeration of cryptographic service purposes.
  * Defines the intended use case for cryptographic operations.
  */
 public enum CryptoServicePurpose
 {
-    /** Key agreement protocol */
+    /** <p>Key agreement protocol */
     AGREEMENT,
-    /** Encryption operation */
+    /** <p>Encryption operation */
     ENCRYPTION,
-    /** Decryption operation */
+    /** <p>Decryption operation */
     DECRYPTION,
-    /** Key generation */
+    /** <p>Key generation */
     KEYGEN,
-    /** Signing operation (for signatures and digests) */
+    /** <p>Signing operation (for signatures and digests) */
     SIGNING,
-    /** Verification operation */
+    /** <p>Verification operation */
     VERIFYING,
-    /** Authentication operation (for MACs and digests) */
+    /** <p>Authentication operation (for MACs and digests) */
     AUTHENTICATION,
-    /** Verification operation */
+    /** <p>Verification operation */
     VERIFICATION,
-    /** Pseudo-random function */
+    /** <p>Pseudo-random function */
     PRF,
-    /** Any purpose */
+    /** <p>Any purpose */
     ANY
 }

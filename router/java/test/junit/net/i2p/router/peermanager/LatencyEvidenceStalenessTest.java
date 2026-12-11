@@ -18,7 +18,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * The three latency and throughput flags that gate fast-tier admission are
+ * <p>The three latency and throughput flags that gate fast-tier admission are
  * dated, so a peer is judged on evidence it can still refresh.
  *
  * <p>Each of these used to be a one-way door. The peer-test average had no
@@ -73,11 +73,11 @@ public class LatencyEvidenceStalenessTest {
         _written.clear();
     }
 
-    /** Peers this test wrote, so tearDown can clean their files up. */
+    /** <p>Peers this test wrote, so tearDown can clean their files up. */
     private final java.util.List<PeerProfile> _written = new java.util.ArrayList<>();
 
     /**
-     * Where the helper keeps a peer's profile. The layout is the store's: a shard
+     * <p>Where the helper keeps a peer's profile. The layout is the store's: a shard
      * directory named for the first character of the base64 hash, holding a file
      * named for the whole hash.
      *
@@ -103,7 +103,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * Writes a profile through the helper and reads the file back, so a test can
+     * <p>Writes a profile through the helper and reads the file back, so a test can
      * assert on what a restart sees. The file is the one the helper names for
      * the peer, so the test reads that path back through the helper's own loader.
      *
@@ -134,7 +134,7 @@ public class LatencyEvidenceStalenessTest {
     // ---- R4: the peer-test average expires ----
 
     /**
-     * A peer test older than the validity window reads as untested, which is what
+     * <p>A peer test older than the validity window reads as untested, which is what
      * reopens the fast tier's untested-peer path.
      */
     @Test
@@ -152,7 +152,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * A peer-test average with no date at all — a profile file written before the
+     * <p>A peer-test average with no date at all — a profile file written before the
      * date was stored — is not evidence. The average alone cannot say when the
      * peer was measured, and the fast tier admits on "untested".
      */
@@ -163,7 +163,7 @@ public class LatencyEvidenceStalenessTest {
         assertFalse(p.hasBeenTested(_clock.now()));
     }
 
-    /** No average is not "tested", whatever the date says. */
+    /** <p>No average is not "tested", whatever the date says. */
     @Test
     public void testNoAverageIsNeverTested() {
         PeerProfile p = profile(3);
@@ -173,7 +173,7 @@ public class LatencyEvidenceStalenessTest {
 
     // ---- R5: proven throughput is a dated credential ----
 
-    /** A peak earned inside the TTL is current evidence. */
+    /** <p>A peak earned inside the TTL is current evidence. */
     @Test
     public void testFreshPeakIsProvenThroughput() {
         long now = _clock.now();
@@ -184,7 +184,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * A peak older than the TTL is not. The ring is never decayed, so this date
+     * <p>A peak older than the TTL is not. The ring is never decayed, so this date
      * is the only thing that stops it being a credential forever — and as one it
      * pushed the quality-peer count past the mode switch, which demands
      * ten-minute-fresh activity of every candidate.
@@ -200,7 +200,7 @@ public class LatencyEvidenceStalenessTest {
                    p.getPeakTunnel1mThroughputKBps() > 0);
     }
 
-    /** A peak with no date is not proven: the file predates the credential. */
+    /** <p>A peak with no date is not proven: the file predates the credential. */
     @Test
     public void testUndatedPeakIsNotProven() {
         PeerProfile p = profile(6);
@@ -208,7 +208,7 @@ public class LatencyEvidenceStalenessTest {
         assertFalse(p.hasProvenThroughput(_clock.now()));
     }
 
-    /** No peak is never proven. */
+    /** <p>No peak is never proven. */
     @Test
     public void testNoPeakIsNeverProven() {
         PeerProfile p = profile(7);
@@ -217,7 +217,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * Carrying a full minute of traffic raises the ring and dates it, so the
+     * <p>Carrying a full minute of traffic raises the ring and dates it, so the
      * credential cannot be earned without the date being recorded.
      */
     @Test
@@ -231,7 +231,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * Traffic that does not raise the ring does not re-date the credential. A
+     * <p>Traffic that does not raise the ring does not re-date the credential. A
      * peer that is merely being used, and not at its peak rate, is not
      * re-earning the proven-throughput claim.
      */
@@ -247,7 +247,7 @@ public class LatencyEvidenceStalenessTest {
     // ---- R6: the low-latency flag is tri-state ----
 
     /**
-     * A first-hop RTT older than the validity window yields unknown, not the
+     * <p>A first-hop RTT older than the validity window yields unknown, not the
      * last answer. The RTT is refreshed only by a pre-connect probe or a build,
      * and both need the peer to be selected, so freezing the flag made the last
      * verdict permanent.
@@ -273,7 +273,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * A peer that was measured slow and whose measurement then ages out is
+     * <p>A peer that was measured slow and whose measurement then ages out is
      * forgiven, not condemned: it moves to unknown, which the fast tier's
      * filling path admits.
      */
@@ -298,7 +298,7 @@ public class LatencyEvidenceStalenessTest {
                     stale.hasLatencyEvidence());
     }
 
-    /** A peer that has never been measured starts out unknown, not slow. */
+    /** <p>A peer that has never been measured starts out unknown, not slow. */
     @Test
     public void testNeverMeasuredIsUnknown() {
         PeerProfile p = profile(14);
@@ -307,7 +307,7 @@ public class LatencyEvidenceStalenessTest {
         assertFalse(p.hasLatencyEvidence());
     }
 
-    /** A current measurement that is low sets the flag true. */
+    /** <p>A current measurement that is low sets the flag true. */
     @Test
     public void testCurrentLowMeasurementIsTrue() {
         PeerProfile p = profile(15);
@@ -321,7 +321,7 @@ public class LatencyEvidenceStalenessTest {
     // ---- the three dates survive a round trip ----
 
     /**
-     * Every one of these is a persisted flag whose meaning depends on its date,
+     * <p>Every one of these is a persisted flag whose meaning depends on its date,
      * so a restart must not turn a dated answer back into a permanent one.
      *
      * @throws IOException if the profile file cannot be written or read back
@@ -349,7 +349,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * A profile file that recorded no low-latency key restores as unknown, not as
+     * <p>A profile file that recorded no low-latency key restores as unknown, not as
      * "measured and slow". Every file written before the flag became tri-state
      * looks like this, and reading them as slow would evict the tier on a
      * measurement nobody took.
@@ -366,7 +366,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * A measured-and-not-low peer persists that answer, and restores it: the
+     * <p>A measured-and-not-low peer persists that answer, and restores it: the
      * file must be able to say "no" as well as "not yet".
      *
      * @throws IOException if the profile file cannot be written or read back
@@ -390,7 +390,7 @@ public class LatencyEvidenceStalenessTest {
     // ---- R7: the RTT baseline re-anchors ----
 
     /**
-     * No baseline yet always anchors; a baseline of any age past the interval
+     * <p>No baseline yet always anchors; a baseline of any age past the interval
      * re-anchors; one inside it does not.
      */
     @Test
@@ -406,7 +406,7 @@ public class LatencyEvidenceStalenessTest {
     }
 
     /**
-     * The interval is a day: long enough that the anti-amplification floor still
+     * <p>The interval is a day: long enough that the anti-amplification floor still
      * tracks a network that has become uniformly slow, short enough that a
      * condition observed during startup stops binding a year later.
      */

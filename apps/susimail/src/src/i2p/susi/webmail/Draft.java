@@ -12,7 +12,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
- * Represents a draft email message with attachments and Bcc support.
+ * <p>Represents a draft email message with attachments and Bcc support.
  *
  * Differences from Mail:
  * - Never multipart, body is always text/plain UTF-8
@@ -23,27 +23,27 @@ import net.i2p.util.Log;
  */
 class Draft extends Mail {
 
-	/** Files attached to the draft. */
+	/** <p>Files attached to the draft. */
 	private final List<Attachment> attachments;
 	/**
-	 * Directory the attachment paths of this draft are confined to, or null to
+	 * <p>Directory the attachment paths of this draft are confined to, or null to
 	 * accept the path as written.
 	 */
 	private final File attachmentDir;
-	/** Blind copies, addresses only, enclosed by angle brackets. */
+	/** <p>Blind copies, addresses only, enclosed by angle brackets. */
 	private String[] bcc;        // addresses only, enclosed by <>
-	/** Size of the draft's contents, in bytes. */
+	/** <p>Size of the draft's contents, in bytes. */
 	private long size;
-	/** Header marking an attachment in a sent message. */
+	/** <p>Header marking an attachment in a sent message. */
 	private static final String HDR_ATTACH = "X-I2P-Attachment: ";
 	/**
-	 * Header line carrying the blind-copy recipients of a draft, which a draft
+	 * <p>Header line carrying the blind-copy recipients of a draft, which a draft
 	 * otherwise has no way to express in the body.
 	 */
 	public static final String HDR_BCC = "Bcc: ";
 
 	/**
-	 * Start an empty draft with no attachments, and no directory to confine an
+	 * <p>Start an empty draft with no attachments, and no directory to confine an
 	 * attachment path to. Only safe where the body is written, not read back:
 	 * see the two-argument form for what a stored draft needs.
 	 *
@@ -54,7 +54,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Start an empty draft with no attachments.
+	 * <p>Start an empty draft with no attachments.
 	 *
 	 * @param uidl unique ID for this draft
 	 * @param attachmentDir the directory an attachment file of this account must
@@ -68,7 +68,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Overridden to process attachment and Bcc headers. The attachment headers
+	 * <p>Overridden to process attachment and Bcc headers. The attachment headers
 	 * are written before the identity headers, so a header that is neither is
 	 * skipped, not taken as the end of the block, and both prefixes are matched
 	 * without regard to case. A body is parsed more than once over a draft's
@@ -134,7 +134,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * The file a draft's attachment header names, if it really is one of this
+	 * <p>The file a draft's attachment header names, if it really is one of this
 	 * account's uploads.
 	 *
 	 * A draft stores an attachment as a path written into its own body, and that
@@ -170,7 +170,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Includes size of attachments.
+	 * <p>Includes size of attachments.
 	 *
 	 * @return body plus attachment size in bytes
 	 * @since 0.9.62
@@ -181,7 +181,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Does nothing: a draft computes its own size from the body and its
+	 * <p>Does nothing: a draft computes its own size from the body and its
 	 * attachments, so there is no server-reported size to record.
 	 *
 	 * @since 0.9.62
@@ -190,7 +190,7 @@ class Draft extends Mail {
 	public synchronized void setSize(long size) { /* no-op */ }
 
 	/**
-	 * Is any file attached to this draft?
+	 * <p>Is any file attached to this draft?
 	 *
 	 * @return whether attachment is present
 	 */
@@ -200,7 +200,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * The blind-copy recipients found in the draft's Bcc header, with no
+	 * <p>The blind-copy recipients found in the draft's Bcc header, with no
 	 * header meaning none were entered.
 	 *
 	 * @return may be null
@@ -210,7 +210,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * The live attachment list, so callers can add or drop entries directly.
+	 * <p>The live attachment list, so callers can add or drop entries directly.
 	 *
 	 * @return non-null, not a copy
 	 */
@@ -219,7 +219,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Adds an attachment if not already present.
+	 * <p>Adds an attachment if not already present.
 	 *
 	 * @param a the attachment to add
 	 * @return the index of the attachment
@@ -235,7 +235,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Removes an attachment by index and deletes its data file.
+	 * <p>Removes an attachment by index and deletes its data file.
 	 *
 	 * @param index the 0-based position in the attachment list; out of range is ignored
 	 */
@@ -249,7 +249,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Removes all attachments and deletes their data files.
+	 * <p>Removes all attachments and deletes their data files.
 	 */
 	public synchronized void clearAttachments() {
 		for (Attachment a : attachments) {
@@ -260,7 +260,7 @@ class Draft extends Mail {
 	}
 
 	/**
-	 * Encodes all attachments as header lines for storage.
+	 * <p>Encodes all attachments as header lines for storage.
 	 *
 	 * @return the encoded attachment headers
 	 */

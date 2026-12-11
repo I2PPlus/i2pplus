@@ -13,7 +13,7 @@ import net.i2p.data.SimpleDataStructure;
 import java.util.Set;
 
 /**
- * Group, without inherent ordering, a set of keys a certain distance away from
+ * <p>Group, without inherent ordering, a set of keys a certain distance away from
  * a local key, using XOR as the distance metric
  * <p>
  * Refactored from net.i2p.router.networkdb.kademlia.
@@ -24,7 +24,7 @@ import java.util.Set;
 public interface KBucket<T extends SimpleDataStructure> {
 
     /**
-     * Lowest order high bit for difference keys.
+     * <p>Lowest order high bit for difference keys.
      * The lower-bounds distance of this bucket is 2**begin.
      * If begin == 0, this is the closest bucket.
      *
@@ -33,7 +33,7 @@ public interface KBucket<T extends SimpleDataStructure> {
     public int getRangeBegin();
 
     /**
-     * Highest high bit for the difference keys.
+     * <p>Highest high bit for the difference keys.
      * The upper-bounds distance of this bucket is (2**(end+1)) - 1.
      * If begin == end, the bucket cannot be split further.
      * If end == (numbits - 1), this is the furthest bucket.
@@ -43,14 +43,14 @@ public interface KBucket<T extends SimpleDataStructure> {
     public int getRangeEnd();
 
     /**
-     * Number of keys already contained in this kbucket.
+     * <p>Number of keys already contained in this kbucket.
      *
      * @return the number of entries in this bucket
      */
     public int getKeyCount();
 
     /**
-     * Add the peer to the bucket.
+     * <p>Add the peer to the bucket.
      *
      * @param key the key to store; a full bucket may still accept it if the
      * trimmer makes room
@@ -59,7 +59,7 @@ public interface KBucket<T extends SimpleDataStructure> {
     public boolean add(T key);
 
     /**
-     * Remove the key from the bucket.
+     * <p>Remove the key from the bucket.
      *
      * @param key the key to evict from this bucket
      * @return true if the key existed in the bucket before removing it, else false
@@ -67,32 +67,32 @@ public interface KBucket<T extends SimpleDataStructure> {
     public boolean remove(T key);
 
     /**
-     * Update the last-changed timestamp to now.
+     * <p>Update the last-changed timestamp to now.
      */
     public void setLastChanged();
 
     /**
-     * The last-changed timestamp.
+     * <p>The last-changed timestamp.
      * @return the last changed
      */
     public long getLastChanged();
 
     /**
-     * Retrieve all routing table entries stored in the bucket.
+     * <p>Retrieve all routing table entries stored in the bucket.
      *
      * @return set of entries in this bucket
      */
     public Set<T> getEntries();
 
     /**
-     * Add all entries in this bucket to the provided collector.
+     * <p>Add all entries in this bucket to the provided collector.
      *
      * @param collector the collector to add entries to
      */
     public void getEntries(SelectionCollector<T> collector);
 
     /**
-     * Remove all entries from this bucket.
+     * <p>Remove all entries from this bucket.
      */
     public void clear();
 }

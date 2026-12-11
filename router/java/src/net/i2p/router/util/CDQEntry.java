@@ -1,7 +1,7 @@
 package net.i2p.router.util;
 
 /**
- * Interface for CoDel queue entries with enqueue time tracking.
+ * <p>Interface for CoDel queue entries with enqueue time tracking.
  * <p>
  * Defines the contract for elements stored in CoDel
  * (Controlled Delay) queues. Provides methods for accessing
@@ -16,21 +16,21 @@ package net.i2p.router.util;
 public interface CDQEntry {
 
     /**
-     * To be set by the queue.
+     * <p>To be set by the queue.
      *
      * @param time the enqueue timestamp
      */
     public void setEnqueueTime(long time);
 
     /**
-     * Enqueue timestamp.
+     * <p>Enqueue timestamp.
      *
      * @return the enqueue timestamp
      */
     public long getEnqueueTime();
 
     /**
-     * Implement any reclaimation of resources here.
+     * <p>Implement any reclaimation of resources here.
      */
     public void drop();
 }

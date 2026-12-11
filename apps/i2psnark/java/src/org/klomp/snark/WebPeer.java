@@ -16,60 +16,61 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.EepGet;
 
 /**
- * BEP 19. Does not have an associated PeerState. All request tracking is done here.
+ * <p>BEP 19. Does not have an associated PeerState. All request tracking is done here.
  *
  * @since 0.9.49
  */
 class WebPeer extends Peer implements EepGet.StatusListener {
 
-    /** The coordinator requesting the pieces. */
+    /** <p>The coordinator requesting the pieces. */
     private final PeerCoordinator _coordinator;
-    /** The HTTP URL of the web seed. */
+    /** <p>The HTTP URL of the web seed. */
     private final URI _uri;
-    /** The requests from the coordinator awaiting their responses. */
+    /** <p>The requests from the coordinator awaiting their responses. */
     private final List<Request> outstandingRequests = new ArrayList<>();
-    /** True if the torrent has several files. */
+    /** <p>True if the torrent has several files. */
     private final boolean isMultiFile;
-    /** The request most recently sent. */
+    /** <p>The request most recently sent. */
     private Request lastRequest;
-    /** Listener notified of the peer's messages. */
+    /** <p>Listener notified of the peer's messages. */
     private PeerListener listener;
-    /** The pieces the seed has. */
+    /** <p>The pieces the seed has. */
     private BitField bitfield;
-    /** The thread reading from the seed. */
+    /** <p>The thread reading from the seed. */
     private Thread thread;
-    /** True while the connection is open. */
+    /** <p>True while the connection is open. */
     private boolean connected;
-    /** When the last data arrived. */
+    /** <p>When the last data arrived. */
     private long lastRcvd;
-    /** Requests allowed in flight at once. */
+    /** <p>Requests allowed in flight at once. */
     private int maxRequests;
 
     /**
-     * The bytes identifying a BEP19 web seed, matched by the UI
+     * <p>The bytes identifying a BEP19 web seed, matched by the UI
      * when it recognizes the connection.
      */
     public static final byte[] IDBytes = DataHelper.getASCII("WebSeedBEP19");
-    /** Time allowed for a response header. */
+    /** <p>Time allowed for a response header. */
     private static final long HEADER_TIMEOUT = (long) 60 * 1000;
-    /** Total time allowed for one request. */
+    /** <p>Total time allowed for one request. */
     private static final long TOTAL_TIMEOUT = 10 * (long) 60 * 1000;
-    /** Idle time before the seed is dropped. */
+    /** <p>Idle time before the seed is dropped. */
     private static final long INACTIVITY_TIMEOUT = 2 * (long) 60 * 1000;
-    /** Time a piece should be fetched within. */
+    /** <p>Time a piece should be fetched within. */
     private static final long TARGET_FETCH_TIME = 2 * (long) 60 * 1000;
-    /** BEP 47: zeros for serving padding ranges, written in blocks. */
+    /** <p>BEP 47: zeros for serving padding ranges, written in blocks. */
     private static final byte[] ZERO_BUFFER = new byte[4096];
-    /** Fewest requests allowed in flight, 128 KB of pieces. */
+    /** <p>Fewest requests allowed in flight, 128 KB of pieces. */
     private static final int ABSOLUTE_MIN_REQUESTS = 8;
-    /** Most requests allowed in flight, 2 MB of pieces. */
+    /** <p>Most requests allowed in flight, 2 MB of pieces. */
     private static final int ABSOLUTE_MAX_REQUESTS = 128;
-    /** Requests in flight we aim to keep at least. */
+    /** <p>Requests in flight we aim to keep at least. */
     private final int MIN_REQUESTS;
-    /** Requests in flight we stay below. */
+    /** <p>Requests in flight we stay below. */
     private final int MAX_REQUESTS;
 
     /**
+     * <p>
      * Outgoing connection. Creates a disconnected peer given a PeerID, your own id and the relevant
      * MetaInfo.
      *
@@ -97,7 +98,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * String form of the web peer.
+     * <p>String form of the web peer.
      */
     @Override
     public String toString() {
@@ -105,7 +106,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Socket debug string, for debug printing.
+     * <p>Socket debug string, for debug printing.
      *
      * @return socket debug string (for debug printing)
      */
@@ -114,7 +115,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
         return toString() + ' ' + outstandingRequests.toString();
     }
 
-    /** The hash code of a Peer is the hash code of the peerID. */
+    /** <p>The hash code of a Peer is the hash code of the peerID. */
     @Override
     public int hashCode() {
         // was super.hashCode() (identity), contradicting both this javadoc
@@ -123,7 +124,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
         return getPeerID().hashCode();
     }
 
-    /** Two Peers are equal when they have the same PeerID. All other properties are ignored. */
+    /** <p>Two Peers are equal when they have the same PeerID. All other properties are ignored. */
     @Override
     public boolean equals(Object o) {
         if (o instanceof WebPeer) {
@@ -135,7 +136,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Runs the connection to the other peer. This method does not return until the connection is
+     * <p>Runs the connection to the other peer. This method does not return until the connection is
      * terminated.
      *
      * @param ignore our bitfield, ignore
@@ -412,7 +413,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Handle a failed fetch, banning the webseed if appropriate.
+     * <p>Handle a failed fetch, banning the webseed if appropriate.
      *
      * @param url the URL that failed
      * @param resp the HTTP response code
@@ -442,7 +443,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * The max pipeline.
+     * <p>The max pipeline.
      *
      * @return maximum concurrent piece requests to this peer
      */
@@ -452,7 +453,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Whether the peer is connected.
+     * <p>Whether the peer is connected.
      *
      * @return true if the connection to this peer is still up
      */
@@ -469,7 +470,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Handle a have message.
+     * <p>Handle a have message.
      */
     @Override
     public void have(int piece) { /* no-op */ }
@@ -483,7 +484,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Whether we are interested.
+     * <p>Whether we are interested.
      *
      * @return false always; a web seed publishes no bitfield
      */
@@ -493,7 +494,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Whether the peer is interesting.
+     * <p>Whether the peer is interesting.
      *
      * @return true if we want anything more from this peer
      */
@@ -503,13 +504,13 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Handle a choke or unchoke message.
+     * <p>Handle a choke or unchoke message.
      */
     @Override
     public void setChoking(boolean choke) { /* no-op */ }
 
     /**
-     * Whether we are choking.
+     * <p>Whether we are choking.
      *
      * @return false always; we never block a web seed
      */
@@ -519,7 +520,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Whether we are choked.
+     * <p>Whether we are choked.
      *
      * @return false always; choke messages are ignored
      */
@@ -529,7 +530,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * The inactive time.
+     * <p>The inactive time.
      *
      * @return ms since data was last received from this peer
      */
@@ -541,7 +542,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * The max inactive time.
+     * <p>The max inactive time.
      *
      * @return inactivity limit in ms before the peer is dropped
      */
@@ -551,19 +552,19 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Handle a keep-alive message.
+     * <p>Handle a keep-alive message.
      */
     @Override
     public void keepAlive() { /* no-op */ }
 
     /**
-     * Retransmit pending requests.
+     * <p>Retransmit pending requests.
      */
     @Override
     public void retransmitRequests() { /* no-op */ }
 
     /**
-     * Handle a completed message.
+     * <p>Handle a completed message.
      */
     @Override
     public int completed() {
@@ -571,7 +572,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Whether the peer completed the torrent.
+     * <p>Whether the peer completed the torrent.
      *
      * @return true always; a web seed is finished as soon as it connects
      */
@@ -581,7 +582,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>True, and the answer matters: a web seed's peer id carries a hash of its URL, not
      * an I2P destination, so PEX must not offer it to peers as somewhere to connect to.
@@ -596,7 +597,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
 
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * Counted in the coordinator as well, since super doesn't have a PeerState.
      *
@@ -609,7 +610,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Should we request this many bytes?
+     * <p>Should we request this many bytes?
      *
      * @return true if the coordinator allows this peer to request that many bytes
      * @since 0.9.62
@@ -621,7 +622,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
 
 
     /**
-     * Add requests for outstanding pieces, implementing part of PeerState.
+     * <p>Add requests for outstanding pieces, implementing part of PeerState.
      */
     private synchronized void addRequest() {
         boolean more_pieces = true;
@@ -648,6 +649,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
+     * <p>
      * Starts requesting first chunk of next piece. Returns true if something has been added to the
      * requests, false otherwise.
      *
@@ -689,7 +691,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Returns all pieces we are currently requesting.
+     * <p>Returns all pieces we are currently requesting.
      *
      * @return set of piece numbers, or empty set
      */
@@ -702,7 +704,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Return partial pieces to the coordinator.
+     * <p>Return partial pieces to the coordinator.
      *
      * @return list of partial piece requests
      */
@@ -720,7 +722,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * Returns the request with the lowest offset for the given piece.
+     * <p>Returns the request with the lowest offset for the given piece.
      *
      * @param piece the piece index
      * @return the lowest-offset request, or null
@@ -738,7 +740,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * This EepGet status listener helps maintain the state for the web page.
+     * <p>This EepGet status listener helps maintain the state for the web page.
      *
      * {@inheritDoc}
      */
@@ -752,7 +754,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     public void attemptFailed(
             String url,
@@ -763,7 +765,7 @@ class WebPeer extends Peer implements EepGet.StatusListener {
             Exception cause) {}
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     public void transferComplete(
             long alreadyTransferred,
@@ -774,18 +776,18 @@ class WebPeer extends Peer implements EepGet.StatusListener {
             boolean notModified) {}
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     public void transferFailed(
             String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {}
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     public void headerReceived(String url, int attemptNum, String key, String val) { /* no-op */ }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      */
     public void attempting(String url) { /* no-op */ }
 

@@ -8,7 +8,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The per-destination concurrent-connection permit bookkeeping in
+ * <p>The per-destination concurrent-connection permit bookkeeping in
  * {@link I2PTunnelHTTPClient}: what a request that replaces its I2P socket owes
  * the destination it was holding a permit for.
  *
@@ -37,14 +37,14 @@ import org.junit.Test;
 public class ConnPermitReplacementTest {
 
     /**
-     * Test case carrying the permit bookkeeping cases. Every case calls a static
+     * <p>Test case carrying the permit bookkeeping cases. Every case calls a static
      * helper, so the instance holds no state and needs no router.
      */
     public ConnPermitReplacementTest() {
     }
 
     /**
-     * A destination distinguished from every other one in this class by its last
+     * <p>A destination distinguished from every other one in this class by its last
      * byte, so the shared static permit map cannot let one case see another's.
      *
      * @param b the last byte of the hash, unique per case
@@ -57,7 +57,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * The fixed sequence: a request replacing its socket hands the held permit
+     * <p>The fixed sequence: a request replacing its socket hands the held permit
      * back, then takes one for the new destination. Neither destination is left
      * counted for a socket it no longer has.
      */
@@ -78,7 +78,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * The defect, stated as the sequence that caused it: acquire for the new
+     * <p>The defect, stated as the sequence that caused it: acquire for the new
      * destination while the old one is still held, and release only the new one.
      * The old destination keeps a slot that no socket occupies, and nothing ever
      * gives it back.
@@ -101,7 +101,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * A destination that flaps walks the cap one leaked slot at a time: each
+     * <p>A destination that flaps walks the cap one leaked slot at a time: each
      * replacement takes a permit for the same destination and the previous one is
      * never handed back, so the count climbs with the number of replacements and
      * not with the number of live sockets. The cap is per destination, which is
@@ -127,7 +127,7 @@ public class ConnPermitReplacementTest {
         assertEquals(0, I2PTunnelHTTPClient.activeConnPermits(flapping));
     }
 
-    /** The cap is enforced per destination, not across all of them. */
+    /** <p>The cap is enforced per destination, not across all of them. */
     @Test
     public void testCapIsPerDestination() {
         Hash first = dest(6);
@@ -146,7 +146,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * Releasing more than was taken cannot drive the count negative or wedge the
+     * <p>Releasing more than was taken cannot drive the count negative or wedge the
      * destination: an extra release on one exit path plus the one in the finally
      * block is the shape this gate has to survive.
      */
@@ -164,7 +164,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * A null destination is the fail-open case: it always acquires and is never
+     * <p>A null destination is the fail-open case: it always acquires and is never
      * counted, so a request whose destination hash cannot be worked out is not
      * gated.
      */
@@ -181,7 +181,7 @@ public class ConnPermitReplacementTest {
     /* waitForConnPermit */
 
     /**
-     * Fills one destination to its cap and leaves it there.
+     * <p>Fills one destination to its cap and leaves it there.
      *
      * @param d the destination to fill, non-null
      */
@@ -191,7 +191,7 @@ public class ConnPermitReplacementTest {
         }
     }
 
-    /** A free slot is taken without waiting at all. */
+    /** <p>A free slot is taken without waiting at all. */
     @Test
     public void testQueueTakesAFreeSlotWithoutWaiting() {
         Hash d = dest(9);
@@ -206,7 +206,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * A request whose connect budget is already spent does not queue: the wait
+     * <p>A request whose connect budget is already spent does not queue: the wait
      * must not extend a request past its own deadline, and a deadline in the
      * past leaves nothing to queue with.
      */
@@ -228,7 +228,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * The defect this closes: at the cap a request was refused in under 2ms,
+     * <p>The defect this closes: at the cap a request was refused in under 2ms,
      * with no SYN sent, and the browser's retry landed behind the same wall.
      * A slot that frees while the request waits must be found.
      */
@@ -262,7 +262,7 @@ public class ConnPermitReplacementTest {
     }
 
     /**
-     * The wait is clamped to the smaller of the cap and what the request has
+     * <p>The wait is clamped to the smaller of the cap and what the request has
      * left, so a request with 200ms of budget left does not spend 3s queueing.
      */
     @Test
@@ -283,7 +283,7 @@ public class ConnPermitReplacementTest {
         }
     }
 
-    /** A destination that cannot be hashed is never queued: fail-open. */
+    /** <p>A destination that cannot be hashed is never queued: fail-open. */
     @Test
     public void testNullDestinationIsNeverQueued() {
         long past = System.currentTimeMillis() - 1000;

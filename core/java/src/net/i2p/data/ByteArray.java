@@ -11,24 +11,24 @@ package net.i2p.data;
 import java.io.Serializable;
 
 /**
- * Wrap up an array of bytes so that they can be compared and placed in hashes,
+ * <p>Wrap up an array of bytes so that they can be compared and placed in hashes,
  * maps, and the like.
  */
 public class ByteArray implements Serializable, Comparable<ByteArray> {
-    /** Underlying byte array data. */
+    /** <p>Underlying byte array data. */
     private byte[] _data;
-    /** Number of valid bytes in the array. */
+    /** <p>Number of valid bytes in the array. */
     private int _valid;
-    /** Offset into the byte array where valid data begins. */
+    /** <p>Offset into the byte array where valid data begins. */
     private int _offset;
 
     /**
-     * Creates an empty ByteArray.
+     * <p>Creates an empty ByteArray.
      */
     public ByteArray() {}
 
     /**
-     * Sets valid = data.length, unless data is null
+     * <p>Sets valid = data.length, unless data is null
      * Sets offset = 0.
      *
      * @param data the byte array, may be null
@@ -39,7 +39,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Wrap the given range of a byte array.
+     * <p>Wrap the given range of a byte array.
      *
      * @param data the byte array, may be null but why would you do that
      * @param offset the starting offset
@@ -52,7 +52,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Returns the underlying byte array.
+     * <p>Returns the underlying byte array.
      *
      * @return the backing array itself, not a copy; mutating it changes what
      *         this object holds
@@ -62,7 +62,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Sets the underlying byte array.
+     * <p>Sets the underlying byte array.
      * Warning, does not set valid.
      *
      * @param data the new byte array
@@ -72,7 +72,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Count how many of the bytes in the array are 'valid'.
+     * <p>Count how many of the bytes in the array are 'valid'.
      * this property does not necessarily have meaning for all byte
      * arrays.
      *
@@ -83,7 +83,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Number of valid bytes.
+     * <p>Number of valid bytes.
      *
      * @param valid the new valid count
      */
@@ -92,7 +92,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Returns the offset into the byte array.
+     * <p>Returns the offset into the byte array.
      *
      * @return the index of the first live byte within {@link #getData}
      */
@@ -101,7 +101,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Offset into the byte array.
+     * <p>Offset into the byte array.
      *
      * @param offset the new offset
      */
@@ -110,7 +110,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Compares this ByteArray with another object for equality.
+     * <p>Compares this ByteArray with another object for equality.
      */
     @Override
     public final boolean equals(Object o) {
@@ -128,7 +128,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * True when the two ranges hold the same bytes.
+     * <p>True when the two ranges hold the same bytes.
      *
      * @param lhs the first array
      * @param loff where its range starts
@@ -143,7 +143,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Compares this ByteArray with another ByteArray.
+     * <p>Compares this ByteArray with another ByteArray.
      */
     @Override
     public final int compareTo(ByteArray ba) {
@@ -151,7 +151,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Hash code based on the underlying byte array data.
+     * <p>Hash code based on the underlying byte array data.
      */
     @Override
     public final int hashCode() {
@@ -159,7 +159,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Returns a string representation of this ByteArray.
+     * <p>Returns a string representation of this ByteArray.
      */
     @Override
     public String toString() {
@@ -167,7 +167,7 @@ public class ByteArray implements Serializable, Comparable<ByteArray> {
     }
 
     /**
-     * Returns this ByteArray as a Base64 encoded string.
+     * <p>Returns this ByteArray as a Base64 encoded string.
      *
      * @return the Base64 encoded string
      */

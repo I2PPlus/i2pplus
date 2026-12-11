@@ -29,28 +29,28 @@ import net.i2p.data.SigningPublicKey;
 import net.i2p.util.Log;
 
 /**
- * Protocol helpers for SAM: destination/key parsing, naming lookups,
+ * <p>Protocol helpers for SAM: destination/key parsing, naming lookups,
  * SAM parameter parsing, and random destination generation.
  */
 class SAMUtils {
 
      /**
-      * The parsers and key helpers below are static, and so is the logger, so an
+      * <p>The parsers and key helpers below are static, and so is the logger, so an
       * instance carries nothing.
       */
      SAMUtils() {}
 
-     /** Logger for this class. */
+     /** <p>Logger for this class. */
      private final static Log _log = new Log(SAMUtils.class);
 
-    /** The key for the command portion of a parsed SAM message. */
+    /** <p>The key for the command portion of a parsed SAM message. */
     public static final String COMMAND = "\"\"COMMAND\"\"";
 
-    /** The key for the opcode portion of a parsed SAM message. */
+    /** <p>The key for the opcode portion of a parsed SAM message. */
     public static final String OPCODE = "\"\"OPCODE\"\"";
 
     /**
-     * Generate a random destination key using DSA_SHA1 signature type.
+     * <p>Generate a random destination key using DSA_SHA1 signature type.
      * Caller must close streams. Fails silently.
      *
      * @param priv Stream used to write the destination and private keys
@@ -61,7 +61,7 @@ class SAMUtils {
     }
 
     /**
-     * Generate a random destination key.
+     * <p>Generate a random destination key.
      * Caller must close streams. Fails silently.
      *
      * @param priv Stream used to write the destination and private keys
@@ -87,7 +87,7 @@ class SAMUtils {
     }
 
     /**
-     * Check whether a base64-encoded {dest,privkey,signingprivkey[,offlinesig]} is valid
+     * <p>Check whether a base64-encoded {dest,privkey,signingprivkey[,offlinesig]} is valid
      * <p>
      * This only checks that the length is correct. It does not validate
      * for pubkey/privkey match, or check the signatures.
@@ -125,7 +125,7 @@ class SAMUtils {
     }
 
     /**
-     * Resolved the specified hostname.
+     * <p>Resolved the specified hostname.
      * @param name Hostname to be resolved
      * @return the Destination for the specified hostname, or null if not found
      */
@@ -135,7 +135,7 @@ class SAMUtils {
     }
 
     /**
-     * Resolve the destination from a key or a hostname.
+     * <p>Resolve the destination from a key or a hostname.
      * @param s Hostname or key to be resolved
      * @return the Destination for the specified hostname, non-null
      * @throws DataFormatException on bad Base64 or name not found
@@ -156,7 +156,7 @@ class SAMUtils {
     }
 
     /**
-     * Parse SAM parameters, and put them into a Properties object
+     * <p>Parse SAM parameters, and put them into a Properties object
      * <p>
      * Modified from EepGet.
      * COMMAND and OPCODE are mapped to upper case; keys, values, and ping data are not.

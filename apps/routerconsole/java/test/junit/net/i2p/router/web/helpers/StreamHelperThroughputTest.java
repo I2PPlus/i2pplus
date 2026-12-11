@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Math tests for the streaming throughput ring.
+ * <p>Math tests for the streaming throughput ring.
  *
  * <p>The stream lifetime byte stats record each closed connection's total
  * bytes weighted by its lifetime, so the rate is avgValue/avgDuration - the

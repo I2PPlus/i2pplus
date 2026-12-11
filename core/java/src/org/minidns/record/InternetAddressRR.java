@@ -18,7 +18,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 /**
- * Abstract base class for DNS resource records representing internet addresses.<br>
+ * <p>Abstract base class for DNS resource records representing internet addresses.<br>
  * Extended by A and AAAA records to provide common functionality
  * for IP address storage and retrieval.
  *
@@ -27,17 +27,17 @@ import java.net.UnknownHostException;
 public abstract class InternetAddressRR<IA extends InetAddress> extends Data {
 
     /**
-     * Target IP.
+     * <p>Target IP.
      */
     protected final byte[] ip;
 
     /**
-     * Cache for the {@link InetAddress} this record presents.
+     * <p>Cache for the {@link InetAddress} this record presents.
      */
     private transient IA inetAddress;
 
     /**
-     * Holds the raw address bytes of an address record.
+     * <p>Holds the raw address bytes of an address record.
      *
      * @param ip raw address bytes, in the record's A/AAAA family order
      */
@@ -46,7 +46,7 @@ public abstract class InternetAddressRR<IA extends InetAddress> extends Data {
     }
 
     /**
-     * Holds the raw address bytes and caches the resolved form.
+     * <p>Holds the raw address bytes and caches the resolved form.
      *
      * @param inetAddress resolved address whose cached form this record returns
      */
@@ -56,7 +56,7 @@ public abstract class InternetAddressRR<IA extends InetAddress> extends Data {
     }
 
     /**
-     * Writes the raw address bytes to the stream.
+     * <p>Writes the raw address bytes to the stream.
      */
     @Override
     public final void serialize(DataOutputStream dos) throws IOException {
@@ -64,6 +64,7 @@ public abstract class InternetAddressRR<IA extends InetAddress> extends Data {
     }
 
     /**
+     * <p>
      * Allocates a new byte buffer and fills the buffer with the bytes representing the IP address of this resource record.
      *
      * @return a new byte buffer containing the bytes of the IP.
@@ -73,7 +74,7 @@ public abstract class InternetAddressRR<IA extends InetAddress> extends Data {
     }
 
     /**
-     * Get the InetAddress for this record.
+     * <p>Get the InetAddress for this record.
      *
      * @return the InetAddress, computed lazily and cached
      */
@@ -90,7 +91,7 @@ public abstract class InternetAddressRR<IA extends InetAddress> extends Data {
     }
 
     /**
-     * Create an InternetAddressRR from an InetAddress.
+     * <p>Create an InternetAddressRR from an InetAddress.
      *
      * @param inetAddress the InetAddress to convert
      * @return an A or AAAA record as appropriate

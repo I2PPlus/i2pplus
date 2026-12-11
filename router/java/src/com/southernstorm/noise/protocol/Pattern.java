@@ -1,58 +1,58 @@
 package com.southernstorm.noise.protocol;
 
 /**
- * Information about all supported handshake patterns.
+ * <p>Information about all supported handshake patterns.
  */
 class Pattern {
 
-    /** Private constructor prevents instantiation */
+    /** <p>Private constructor prevents instantiation */
     private Pattern() {}
 
-    /** Token code: S */
+    /** <p>Token code: S */
     public static final short S = 1;
-    /** Token code: E */
+    /** <p>Token code: E */
     public static final short E = 2;
-    /** Token code: EE */
+    /** <p>Token code: EE */
     public static final short EE = 3;
-    /** Token code: ES */
+    /** <p>Token code: ES */
     public static final short ES = 4;
-    /** Token code: SE */
+    /** <p>Token code: SE */
     public static final short SE = 5;
-    /** Token code: SS */
+    /** <p>Token code: SS */
     public static final short SS = 6;
-    /** Token code: F */
+    /** <p>Token code: F */
     public static final short F = 7;
-    /** Token code: FF */
+    /** <p>Token code: FF */
     public static final short FF = 8;
-    /** Token code: FLIP_DIR */
+    /** <p>Token code: FLIP_DIR */
     public static final short FLIP_DIR = 255;
 
-    /** Flag bit: local static */
+    /** <p>Flag bit: local static */
     public static final short FLAG_LOCAL_STATIC = 0x0001;
-    /** Flag bit: local ephemeral */
+    /** <p>Flag bit: local ephemeral */
     public static final short FLAG_LOCAL_EPHEMERAL = 0x0002;
-    /** Flag bit: local required */
+    /** <p>Flag bit: local required */
     public static final short FLAG_LOCAL_REQUIRED = 0x0004;
-    /** Flag bit: local ephemeral required */
+    /** <p>Flag bit: local ephemeral required */
     public static final short FLAG_LOCAL_EPHEM_REQ = 0x0008;
-    /** Flag bit: local hybrid */
+    /** <p>Flag bit: local hybrid */
     public static final short FLAG_LOCAL_HYBRID = 0x0010;
-    /** Flag bit: local hybrid required */
+    /** <p>Flag bit: local hybrid required */
     public static final short FLAG_LOCAL_HYBRID_REQ = 0x0020;
-    /** Flag bit: remote static */
+    /** <p>Flag bit: remote static */
     public static final short FLAG_REMOTE_STATIC = 0x0100;
-    /** Flag bit: remote ephemeral */
+    /** <p>Flag bit: remote ephemeral */
     public static final short FLAG_REMOTE_EPHEMERAL = 0x0200;
-    /** Flag bit: remote required */
+    /** <p>Flag bit: remote required */
     public static final short FLAG_REMOTE_REQUIRED = 0x0400;
-    /** Flag bit: remote ephemeral required */
+    /** <p>Flag bit: remote ephemeral required */
     public static final short FLAG_REMOTE_EPHEM_REQ = 0x0800;
-    /** Flag bit: remote hybrid */
+    /** <p>Flag bit: remote hybrid */
     public static final short FLAG_REMOTE_HYBRID = 0x1000;
-    /** Flag bit: remote hybrid required */
+    /** <p>Flag bit: remote hybrid required */
     public static final short FLAG_REMOTE_HYBRID_REQ = 0x2000;
 
-    /** Token sequence of the Noise N handshake pattern. */
+    /** <p>Token sequence of the Noise N handshake pattern. */
     private static final short[] noise_pattern_N = {
         FLAG_LOCAL_EPHEMERAL |
         FLAG_REMOTE_STATIC |
@@ -62,7 +62,7 @@ class Pattern {
         ES
     };
 
-    /** Token sequence of the Noise XK handshake pattern. */
+    /** <p>Token sequence of the Noise XK handshake pattern. */
     private static final short[] noise_pattern_XK = {
         FLAG_LOCAL_STATIC |
         FLAG_LOCAL_EPHEMERAL |
@@ -80,7 +80,7 @@ class Pattern {
         SE
     };
 
-    /** Token sequence of the Noise IK handshake pattern. */
+    /** <p>Token sequence of the Noise IK handshake pattern. */
     private static final short[] noise_pattern_IK = {
         FLAG_LOCAL_STATIC |
         FLAG_LOCAL_EPHEMERAL |
@@ -99,7 +99,7 @@ class Pattern {
     };
 
     /**
-     * The flags of the IKhfs handshake pattern.
+     * <p>The flags of the IKhfs handshake pattern.
      *
      * @since 0.9.67
      */
@@ -126,7 +126,7 @@ class Pattern {
     };
 
     /**
-     * The flags of the XKhfs handshake pattern.
+     * <p>The flags of the XKhfs handshake pattern.
      *
      * @since 0.9.69
      */
@@ -153,7 +153,7 @@ class Pattern {
     };
 
     /**
-     * Look up the description information for a pattern.
+     * <p>Look up the description information for a pattern.
      *
      * @param name The name of the pattern.
      * @return The pattern description or null.
@@ -174,7 +174,7 @@ class Pattern {
     }
 
     /**
-     * Reverses the local and remote flags for a pattern.
+     * <p>Reverses the local and remote flags for a pattern.
      *
      * @param flags The flags, assuming that the initiator is "local".
      * @return The reversed flags, with the responder now being "local".

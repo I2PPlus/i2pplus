@@ -20,7 +20,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SystemVersion;
 
 /**
- * This job initiates exploration of the network database by selecting keys to explore
+ * <p>This job initiates exploration of the network database by selecting keys to explore
  * and queuing ExploreJobs up to a maximum per run. It adjusts the exploration frequency
  * and intensity based on network conditions such as number of known routers, floodfills,
  * system load, and message delays.
@@ -30,53 +30,53 @@ import net.i2p.util.SystemVersion;
  * The job is scheduled to run repeatedly with delays adapted to system load and network state.
  */
 class StartExplorersJob extends JobImpl {
-    /** Explorations started in one run. */
+    /** <p>Explorations started in one run. */
     private static final int MAX_PER_RUN = 256;
-    /** Explore jobs queued at once. */
+    /** <p>Explore jobs queued at once. */
     private static final int MAX_EXPLORE_JOBS = 16;
-    /** Shortest delay before the job runs again. */
+    /** <p>Shortest delay before the job runs again. */
     private static final int MIN_RERUN_DELAY_MS = 90 * 1000;
-    /** Longest delay before the job runs again. */
+    /** <p>Longest delay before the job runs again. */
     private static final int MAX_RERUN_DELAY_MS = 15 * 60 * 1000;
-    /** Startup time treated as a cold network database. */
+    /** <p>Startup time treated as a cold network database. */
     private static final int STARTUP_TIME = 2 * 60 * 60 * 1000; // 2 hours
-    /** Router count below which we explore more. */
+    /** <p>Router count below which we explore more. */
     private static final int MIN_ROUTERS = 2000;
-    /** Router count treated as a thin network. */
+    /** <p>Router count treated as a thin network. */
     private static final int LOW_ROUTERS = 3000;
-    /** Router count treated as a full network. */
+    /** <p>Router count treated as a full network. */
     private static final int MAX_ROUTERS = 5000;
-    /** Floodfills we want in the network database. */
+    /** <p>Floodfills we want in the network database. */
     private static final int MIN_FFS = 400;
-    /** Low floodfills threshold. */
+    /** <p>Low floodfills threshold. */
     static final int LOW_FFS = 2 * MIN_FFS;
-    /** Job queue lag that counts as behind. */
+    /** <p>Job queue lag that counts as behind. */
     private static final long MAX_LAG = 1000;
-    /** Message delay that counts as behind. */
+    /** <p>Message delay that counts as behind. */
     private static final long MAX_MSG_DELAY = 650;
-    /** Base spread of the rerun delays. */
+    /** <p>Base spread of the rerun delays. */
     private static final long DELAY_SPREAD_BASE = 500;
-    /** Random extra spread of the rerun delays. */
+    /** <p>Random extra spread of the rerun delays. */
     private static final long DELAY_SPREAD_VARIANCE = 500;
-    /** Rerun delay while the router is lagged. */
+    /** <p>Rerun delay while the router is lagged. */
     private static final long LAGGED_DELAY_MS = 3 * 60 * 1000L; // 3 minutes
 
-    /** Property to configure exploration delay. */
+    /** <p>Property to configure exploration delay. */
     static final String PROP_EXPLORE_DELAY = "router.explorePeersDelay";
-    /** Property to configure number of buckets to explore. */
+    /** <p>Property to configure number of buckets to explore. */
     static final String PROP_EXPLORE_BUCKETS = "router.exploreBuckets";
-    /** Property to force exploration even when floodfill. */
+    /** <p>Property to force exploration even when floodfill. */
     static final String PROP_FORCE_EXPLORE = "router.exploreWhenFloodfill";
 
-    /** Logger for the explorer startup. */
+    /** <p>Logger for the explorer startup. */
     private final Log _log;
-    /** The facade the explorers serve. */
+    /** <p>The facade the explorers serve. */
     private final KademliaNetworkDatabaseFacade _facade;
-    /** Random mask for the message id bloom filter. */
+    /** <p>Random mask for the message id bloom filter. */
     private final long _msgIDBloomXor = RandomSource.getInstance().nextLong(I2NPMessage.MAX_ID_VALUE);
 
     /**
-     * Job to manage peer exploration scheduling.
+     * <p>Job to manage peer exploration scheduling.
      *
      * @param context the router context
      * @param facade the network database facade to interact with peer data
@@ -88,7 +88,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue and the logs,
      *         "Start NetDb Explorers"
@@ -99,7 +99,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
-     * Runs the job, determines if exploration should occur, how many explorations to run,
+     * <p>Runs the job, determines if exploration should occur, how many explorations to run,
      * selects keys to explore, creates and queues ExploreJobs, and schedules the next run.
      */
     @Override
@@ -184,6 +184,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
+     * <p>
      * Determines if conditions allow for exploration based on lag, message delay, and comm status.
      *
      * @param lag the current maximum job queue lag in ms
@@ -196,7 +197,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
-     * Dynamically determines the number of explorations to run based on system state.
+     * <p>Dynamically determines the number of explorations to run based on system state.
      * Also respects configured overrides from context properties.
      *
      * @param ctx router context, read for the exploreBuckets property override
@@ -251,7 +252,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
-     * Schedules the next job run based on current load and configured delay properties.
+     * <p>Schedules the next job run based on current load and configured delay properties.
      *
      * @param ctx router context, read for the exploreDelay property override
      * @param lag current max lag in ms
@@ -293,6 +294,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
+     * <p>
      * Calculates the delay until the next peer exploration job run based on router state and uptime.
      *
      * @return delay in milliseconds before the next exploration run
@@ -337,7 +339,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
-     * Selects a set of keys from the exploration pool, supplementing with
+     * <p>Selects a set of keys from the exploration pool, supplementing with
      * bucket-targeted keys (classic Kademlia bucket refresh) and then random
      * keys if needed.
      *
@@ -380,7 +382,7 @@ class StartExplorersJob extends JobImpl {
     }
 
     /**
-     * A bucket untouched for this long gets a targeted explore key even if
+     * <p>A bucket untouched for this long gets a targeted explore key even if
      * reasonably full. Two full explore-job rerun periods.
      */
     private static final long BUCKET_REFRESH_AGE = 2 * 15 * 60 * 1000L;

@@ -24,7 +24,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * Tests how a short LeaseSet is filled from the tunnels a client pool is holding.
+ * <p>Tests how a short LeaseSet is filled from the tunnels a client pool is holding.
  *
  * <p>The pool offers GOOD tunnels, tops the set up with UNTESTED tunnels that have
  * provably carried inbound traffic, and - since this change - tops it up a second
@@ -48,23 +48,23 @@ import net.i2p.router.TunnelPoolSettings;
 public class TunnelPoolUntestedLeaseTest {
 
     /**
-     * JUnit fixture object; every test drives a pool built per call, so the
+     * <p>JUnit fixture object; every test drives a pool built per call, so the
      * instance itself carries no state.
      */
     public TunnelPoolUntestedLeaseTest() {
     }
 
-    /** Shared router context for the pools and tunnels this test builds. */
+    /** <p>Shared router context for the pools and tunnels this test builds. */
     private static RouterContext _ctx;
 
-    /** One minute in milliseconds, for the tunnel lifetimes below. */
+    /** <p>One minute in milliseconds, for the tunnel lifetimes below. */
     private static final long MINUTE = 60 * 1000L;
 
-    /** Propagation deadline used throughout - a tunnel must outlive this to be advertised. */
+    /** <p>Propagation deadline used throughout - a tunnel must outlive this to be advertised. */
     private static final long EXPIRE_AFTER = 5 * MINUTE;
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -72,7 +72,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * A client inbound pool wanting the given number of LeaseSet leases.
+     * <p>A client inbound pool wanting the given number of LeaseSet leases.
      *
      * @param quantity the LeaseSet target, i.e. the pool's configured quantity
      * @return a pool over the shared context, or null when no context is available
@@ -86,7 +86,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * An inbound tunnel with a distinct lease identity and a comfortable lifetime.
+     * <p>An inbound tunnel with a distinct lease identity and a comfortable lifetime.
      *
      * @param receiveTunnelId the receive tunnel id of the single hop, the value a
      *                        lease carries and the top-up dedupes on
@@ -105,7 +105,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each fixture tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each fixture tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -120,7 +120,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * A tunnel that has just passed a test.
+     * <p>A tunnel that has just passed a test.
      *
      * @param cfg the fixture tunnel to promote, modified in place
      * @return the same config, now GOOD
@@ -131,7 +131,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * A tunnel with verified inbound delivery inside the proof window - the
+     * <p>A tunnel with verified inbound delivery inside the proof window - the
      * evidence the first top-up tier requires and the second does not.
      *
      * @param cfg the fixture tunnel to mark, modified in place
@@ -144,7 +144,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * The rejection tally a collection pass would hold for the tunnels it withheld.
+     * <p>The rejection tally a collection pass would hold for the tunnels it withheld.
      *
      * @param notGood how many tunnels were turned away for a non-GOOD test status
      * @return a fresh tally, never null
@@ -156,7 +156,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * The receive tunnel ids of a list, for membership assertions.
+     * <p>The receive tunnel ids of a list, for membership assertions.
      *
      * @param tunnels the tunnels to read ids from
      * @return one id per tunnel, in the same order, never null
@@ -172,7 +172,7 @@ public class TunnelPoolUntestedLeaseTest {
     // ---- the second tier ----
 
     /**
-     * A pool with one GOOD tunnel and two idle replacements must advertise all three,
+     * <p>A pool with one GOOD tunnel and two idle replacements must advertise all three,
      * not the one lease it offered.
      *
      * <p>This is the live shape: target 3, one GOOD tunnel, two UNTESTED tunnels
@@ -197,7 +197,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * The tier fills up to the configured target and no further: a pool with two
+     * <p>The tier fills up to the configured target and no further: a pool with two
      * GOOD tunnels and two idle replacements against a target of four advertises
      * all four, because every lease in the set is another path a peer can reach
      * this destination through.
@@ -228,7 +228,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * Evidence ranks: a tunnel with verified inbound arrival is offered before one
+     * <p>Evidence ranks: a tunnel with verified inbound arrival is offered before one
      * with nothing but a completed build.
      */
     @Test
@@ -249,7 +249,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * The top-up never advertises more tunnels than the LeaseSet was built to carry.
+     * <p>The top-up never advertises more tunnels than the LeaseSet was built to carry.
      */
     @Test
     public void theTopUpNeverExceedsTheLeaseSetTarget() {
@@ -266,7 +266,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * A tunnel the collection pass already offered is not counted a second time, so
+     * <p>A tunnel the collection pass already offered is not counted a second time, so
      * the arithmetic stays in distinct tunnels - which is what the target means.
      */
     @Test
@@ -287,7 +287,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * A negative test result is evidence against the tunnel, so the tier that
+     * <p>A negative test result is evidence against the tunnel, so the tier that
      * ignores test evidence must still refuse it: FAILING, TOO_SLOW, a hard
      * failure, and a lease that would lapse before the LeaseSet propagates.
      */
@@ -314,7 +314,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * Publishing a withheld tunnel has to take it back out of the shortfall tally,
+     * <p>Publishing a withheld tunnel has to take it back out of the shortfall tally,
      * or the shortfall line reports the same tunnel twice and its arithmetic stops
      * adding up for a reader checking the reasons against the count.
      */
@@ -338,7 +338,7 @@ public class TunnelPoolUntestedLeaseTest {
     // ---- the eligibility predicate ----
 
     /**
-     * The boundary of the tier: an UNTESTED tunnel expiring exactly on the
+     * <p>The boundary of the tier: an UNTESTED tunnel expiring exactly on the
      * propagation deadline cannot be advertised, one past it can.
      */
     @Test
@@ -353,7 +353,7 @@ public class TunnelPoolUntestedLeaseTest {
     }
 
     /**
-     * Only UNTESTED tunnels qualify: GOOD tunnels were never withheld, and every
+     * <p>Only UNTESTED tunnels qualify: GOOD tunnels were never withheld, and every
      * other status is a result against the tunnel.
      */
     @Test

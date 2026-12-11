@@ -17,7 +17,7 @@ import net.i2p.util.ByteArrayStream;
 import net.i2p.util.Log;
 
 /**
- * Simplify the creation of I2PSession and transient I2P Destination objects if
+ * <p>Simplify the creation of I2PSession and transient I2P Destination objects if
  * necessary to create a socket manager.  This class is most likely how classes
  * will begin their use of the socket library.
  *
@@ -36,18 +36,18 @@ import net.i2p.util.Log;
 public class I2PSocketManagerFactory {
 
     /**
-     * Constructor. Managers are always built by the static createManager()
+     * <p>Constructor. Managers are always built by the static createManager()
      * family below, so an instance carries no state.
      */
     public I2PSocketManagerFactory() {}
 
     /**
-     * The one and only manager.
+     * <p>The one and only manager.
      */
     public static final String DEFAULT_MANAGER = "net.i2p.client.streaming.impl.I2PSocketManagerFull";
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the local machine on the default port (7654).
      *
      * Blocks for a long time while the router builds tunnels.
@@ -61,7 +61,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the local machine on the default port (7654) with the
      * specified incoming connection filter.
      *
@@ -77,7 +77,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the local machine on the default port (7654).
      *
      * Blocks for a long time while the router builds tunnels.
@@ -91,7 +91,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the local machine on the default port (7654).
      *
      * Blocks for a long time while the router builds tunnels.
@@ -107,7 +107,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the specified host and port.
      *
      * Blocks for a long time while the router builds tunnels.
@@ -123,7 +123,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the specified host and port with the specified connection filter.
      *
      * Blocks for a long time while the router builds tunnels.
@@ -139,7 +139,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the given machine reachable through the given port.
      *
      * Blocks for a long time while the router builds tunnels.
@@ -155,7 +155,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using a brand new destination connected to the
+     * <p>Create a socket manager using a brand new destination connected to the
      * I2CP router on the given machine reachable through the given port with
      * the specified connection filter.
      *
@@ -187,7 +187,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using the destination loaded from the given private key
+     * <p>Create a socket manager using the destination loaded from the given private key
      * stream and connected to the default I2CP host and port.
      *
      * Blocks for a long time while the router builds tunnels.
@@ -202,7 +202,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using the destination loaded from the given private key
+     * <p>Create a socket manager using the destination loaded from the given private key
      * stream and connected to the default I2CP host and port with the specified connection filter.
      *
      * Blocks for a long time while the router builds tunnels.
@@ -219,7 +219,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using the destination loaded from the given private key
+     * <p>Create a socket manager using the destination loaded from the given private key
      * stream and connected to the default I2CP host and port.
      *
      * Blocks for a long time while the router builds tunnels.
@@ -235,7 +235,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using the destination loaded from the given private key
+     * <p>Create a socket manager using the destination loaded from the given private key
      * stream and connected to the default I2CP host and port.
      *
      * Blocks for a long time while the router builds tunnels.
@@ -252,7 +252,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using the destination loaded from the given private key
+     * <p>Create a socket manager using the destination loaded from the given private key
      * stream and connected to the I2CP router on the specified machine on the given
      * port.
      *
@@ -271,7 +271,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using the destination loaded from the given private key
+     * <p>Create a socket manager using the destination loaded from the given private key
      * stream and connected to the I2CP router on the specified machine on the given
      * port.
      *
@@ -307,7 +307,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Whether a session failure was just an interrupt.
+     * <p>Whether a session failure was just an interrupt.
      *
      * <p>Distinguishes "we asked this thread to stop" from a genuine fault, which
      * is what decides WARN versus ERROR at the call site.
@@ -321,7 +321,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Renders a session-creation failure with enough identity to act on: which
+     * <p>Renders a session-creation failure with enough identity to act on: which
      * thread was doing the work, which stage of session setup was interrupted,
      * and the exception type rather than only its message.
      *
@@ -352,6 +352,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
+     * <p>
      * Create a disconnected socket manager using the destination loaded from the given private key
      * stream, or null for a transient destination.
      *
@@ -381,6 +382,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
+     * <p>
      * Create a disconnected socket manager using the destination loaded from the given private key
      * stream, or null for a transient destination.
      *
@@ -423,7 +425,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Create a socket manager using the destination loaded from the given private key
+     * <p>Create a socket manager using the destination loaded from the given private key
      * stream and connected to the I2CP router on the specified machine on the given
      * port.
      *
@@ -470,7 +472,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Wraps a session as a socket manager.
+     * <p>Wraps a session as a socket manager.
      *
      * @param session the session to wrap
      * @param opts the socket options
@@ -505,7 +507,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Host taken from the options or the environment.
+     * <p>Host taken from the options or the environment.
      *
      * @return the host to connect to
      */
@@ -514,7 +516,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Port taken from the options or the environment.
+     * <p>Port taken from the options or the environment.
      *
      * @return the port to connect to
      */
@@ -532,7 +534,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * Determine the configured signature type from the given options.
+     * <p>Determine the configured signature type from the given options.
      * @param opts may be null
      * @return the sig type
      * @since 0.9.12
@@ -554,7 +556,7 @@ public class I2PSocketManagerFactory {
     }
 
     /**
-     * The logger for this class.
+     * <p>The logger for this class.
      *
      * @return the Log instance from the global context's log manager
      * @since 0.9.7

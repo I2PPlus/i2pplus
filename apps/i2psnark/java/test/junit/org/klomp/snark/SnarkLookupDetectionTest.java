@@ -7,7 +7,7 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * Tests for Snark.isLookupTorrent, the marker check that identifies the
+ * <p>Tests for Snark.isLookupTorrent, the marker check that identifies the
  * transient magnets SnarkManager.lookupTorrentName creates for zzzot
  * (name "Lookup [hash8]" under a "zzzot-lookup-*" temp directory). The
  * tracker-skip and the storage-skip both rely on this predicate, so user
@@ -39,7 +39,7 @@ public class SnarkLookupDetectionTest {
     }
 
     /**
-     * A user torrent whose name merely starts with "lookup" (no bracket or
+     * <p>A user torrent whose name merely starts with "lookup" (no bracket or
      * dash marker) must not be mistaken for a transient lookup.
      */
     @Test

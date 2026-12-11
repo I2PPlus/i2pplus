@@ -13,7 +13,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.SystemVersion;
 
 /**
- * The StartupJob should be run once on router startup to initialize the system
+ * <p>The StartupJob should be run once on router startup to initialize the system
  * and set things in motion.  This task loads the router configuration and then
  * queues up a LoadRouterInfoJob, which reads the old RouterInfo structure from
  * a previously saved version on disk.  If it can't find one, it fires up a
@@ -27,7 +27,7 @@ import net.i2p.util.SystemVersion;
 public class StartupJob extends JobImpl {
 
     /**
-     * Passes the router context on to the JobImpl superclass.
+     * <p>Passes the router context on to the JobImpl superclass.
      * @param context the router context the job runs against, passed to the JobImpl superclass
      */
     public StartupJob(RouterContext context) {
@@ -35,13 +35,13 @@ public class StartupJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue
      */
     public String getName() { return "Boot Router"; }
     /**
-     * Queue the jobs that boot the router: load client apps and router info.
+     * <p>Queue the jobs that boot the router: load client apps and router info.
      */
     public void runJob() {
         if (!SystemVersion.isAndroid())

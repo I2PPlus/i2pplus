@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JFrame for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JFrame for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a top-level window container
  * to allow the NDT tool to run in headless environments. The frame contains a content
@@ -24,11 +24,11 @@ public class
 JFrame
 	extends Component
 {
-	/** The panel returned as this frame's content pane. */
+	/** <p>The panel returned as this frame's content pane. */
 	private Panel content_pane = new Panel();
 
 	/**
-	 * Creates an empty headless frame, with only an empty content pane attached.
+	 * <p>Creates an empty headless frame, with only an empty content pane attached.
 	 */
 	public
 	JFrame()
@@ -37,7 +37,7 @@ JFrame
 	}
 
 	/**
-	 * Creates a frame carrying the given title, which this headless stub never displays.
+	 * <p>Creates a frame carrying the given title, which this headless stub never displays.
 	 *
 	 * @param s the title text this frame is constructed with, which this headless
 	 *          stub never displays
@@ -50,7 +50,7 @@ JFrame
 	}
 
 	/**
-	 * Return the content pane.
+	 * <p>Return the content pane.
 	 *
 	 * @return the single Panel this frame reports as its content, allocated at
 	 *         construction and never replaced
@@ -61,20 +61,20 @@ JFrame
 		return( content_pane );
 	}
 
-	/** Send frame to back (no-op). */
+	/** <p>Send frame to back (no-op). */
 	public void
 	toBack()
 	{
 	}
 
-	/** Destroy the frame (no-op). */
+	/** <p>Destroy the frame (no-op). */
 	public void
 	destroy()
 	{
 
 	}
 
-	/** Dispose the frame (no-op). */
+	/** <p>Dispose the frame (no-op). */
 	public void
 	dispose()
 	{

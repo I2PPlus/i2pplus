@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Base interface for data buffers.
+ * <p>Base interface for data buffers.
  * Data access is primarily through streams, with additional methods
  * available in subclasses.
  *
@@ -14,7 +14,7 @@ import java.io.OutputStream;
 public interface Buffer {
 
 	/**
-	 * Get an InputStream for reading from this buffer.
+	 * <p>Get an InputStream for reading from this buffer.
 	 *
 	 * @return InputStream for reading
 	 * @throws IOException on I/O error
@@ -22,7 +22,7 @@ public interface Buffer {
 	public InputStream getInputStream() throws IOException;
 
 	/**
-	 * Get an OutputStream for writing to this buffer.
+	 * <p>Get an OutputStream for writing to this buffer.
 	 *
 	 * @return OutputStream for writing
 	 * @throws IOException on I/O error
@@ -30,28 +30,28 @@ public interface Buffer {
 	public OutputStream getOutputStream() throws IOException;
 
 	/**
-	 * Top-level reader MUST call this to close the input stream.
+	 * <p>Top-level reader MUST call this to close the input stream.
 	 *
 	 * @param success if false, the read is considered failed
 	 */
 	public void readComplete(boolean success);
 
 	/**
-	 * Writer MUST call this when done.
+	 * <p>Writer MUST call this when done.
 	 *
 	 * @param success if false, deletes any resources
 	 */
 	public void writeComplete(boolean success);
 
 	/**
-	 * Get the length of data in this buffer.
+	 * <p>Get the length of data in this buffer.
 	 *
 	 * @return length in bytes
 	 */
 	public int getLength();
 
 	/**
-	 * Get the offset into the underlying data.
+	 * <p>Get the offset into the underlying data.
 	 *
 	 * @return offset in bytes
 	 */

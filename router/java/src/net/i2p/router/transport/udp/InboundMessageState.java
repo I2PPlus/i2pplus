@@ -10,47 +10,47 @@ import net.i2p.util.Log;
 import java.util.Arrays;
 
 /**
- * Hold the raw data fragments of an inbound message.
+ * <p>Hold the raw data fragments of an inbound message.
  */
 class InboundMessageState implements CDQEntry {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the inbound message. */
+    /** <p>Logger for the inbound message. */
     private final Log _log;
-    /** The message id being reassembled. */
+    /** <p>The message id being reassembled. */
     private final long _messageId;
-    /** The peer the message came from. */
+    /** <p>The peer the message came from. */
     private final Hash _from;
-    /** Fragments received, by fragment number. */
+    /** <p>Fragments received, by fragment number. */
     private ByteArray[] _fragments;
-    /** Highest fragment number seen. */
+    /** <p>Highest fragment number seen. */
     private int _lastFragment;
-    /** When the first fragment arrived. */
+    /** <p>When the first fragment arrived. */
     private final long _receiveBegin;
-    /** When the complete message is enqueued. */
+    /** <p>When the complete message is enqueued. */
     private long _enqueueTime;
-    /** Total size of the reassembled message. */
+    /** <p>Total size of the reassembled message. */
     private int _completeSize;
-    /** True once the message was released to the job queue. */
+    /** <p>True once the message was released to the job queue. */
     private volatile boolean _released;
-    /** Fragments received so far. */
+    /** <p>Fragments received so far. */
     private int _receivedCount;
-    /** Lock for the reassembly state. */
+    /** <p>Lock for the reassembly state. */
     private final Object lock = new Object();
 
-    /** Time allowed to reassemble a message. */
+    /** <p>Time allowed to reassemble a message. */
     private static final long MAX_RECEIVE_TIME = 10*1000L;
     /**
-     * Maximum number of fragments per message.
+     * <p>Maximum number of fragments per message.
      */
     public static final int MAX_FRAGMENTS = 32;
-    /** Largest fragment size, in bytes. */
+    /** <p>Largest fragment size, in bytes. */
     private static final int MAX_FRAGMENT_SIZE = UDPPacket.MAX_PACKET_SIZE;
-    /** Pooled buffers for the fragments. */
+    /** <p>Pooled buffers for the fragments. */
     private static final ByteCache _fragmentCache = ByteCache.getInstance(64, MAX_FRAGMENT_SIZE);
 
     /**
-     * Creates a new InboundMessageState with no fragments.
+     * <p>Creates a new InboundMessageState with no fragments.
      * @param ctx the router context
      * @param messageId the ID of the message the fragments belong to
      * @param from the peer the fragments arrive from
@@ -68,7 +68,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Creates an InboundMessageState and stores the first received fragment.
+     * <p>Creates an InboundMessageState and stores the first received fragment.
      * @param ctx the router context
      * @param messageId the ID of the message the fragments belong to
      * @param from the peer the fragments arrive from
@@ -104,7 +104,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Receives and stores a fragment.
+     * <p>Receives and stores a fragment.
      * @param data the buffer holding the fragment payload
      * @param off index in data at which this fragment starts
      * @param len number of fragment bytes to copy out of data
@@ -164,7 +164,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Returns whether the specified fragment has been received.
+     * <p>Returns whether the specified fragment has been received.
      * @param fragmentNum zero-based position of the fragment in the message
      * @return whether fragment is present
      */
@@ -177,7 +177,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Returns true if all fragments up to last have been received.
+     * <p>Returns true if all fragments up to last have been received.
      * @return true if every fragment up to the last one has arrived
      */
     public boolean isComplete() {
@@ -189,7 +189,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Returns true if message has expired (received more than 10s ago).
+     * <p>Returns true if message has expired (received more than 10s ago).
      * @return true if more than MAX_RECEIVE_TIME has elapsed since the first fragment
      */
     public boolean isExpired() {
@@ -197,7 +197,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Returns the message lifetime in milliseconds.
+     * <p>Returns the message lifetime in milliseconds.
      * @return milliseconds elapsed since the first fragment arrived
      */
     public long getLifetime() {
@@ -205,7 +205,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * The enqueue time for queueing.
+     * <p>The enqueue time for queueing.
      */
     public void setEnqueueTime(long now) {
         synchronized(lock) {
@@ -214,7 +214,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * The enqueue time.
+     * <p>The enqueue time.
      * @return ms since epoch when the message was enqueued
      */
     public long getEnqueueTime() {
@@ -224,26 +224,26 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Drops and releases resources.
+     * <p>Drops and releases resources.
      */
     public void drop() {
         releaseResources();
     }
 
     /**
-     * The Hash of the sender.
+     * <p>The Hash of the sender.
      * @return hash of the sending peer, as taken from the session
      */
     public Hash getFrom() { return _from; }
 
     /**
-     * The message ID.
+     * <p>The message ID.
      * @return the 64-bit SSU2 message id
      */
     public long getMessageId() { return _messageId; }
 
     /**
-     * The total size of the complete message in bytes.
+     * <p>The total size of the complete message in bytes.
      * @return the complete size
      * @throws IllegalStateException if message incomplete or released
      */
@@ -268,7 +268,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Creates a bitfield representing received fragments.
+     * <p>Creates a bitfield representing received fragments.
      * @return a bitfield marking every fragment received so far
      */
     public ACKBitfield createACKBitfield() {
@@ -279,21 +279,21 @@ class InboundMessageState implements CDQEntry {
         }
     }
 
-    /** Bitfield of the fragments received so far. */
+    /** <p>Bitfield of the fragments received so far. */
     private static final class PartialBitfield implements ACKBitfield {
-        /** The message id the bitfield refers to. */
+        /** <p>The message id the bitfield refers to. */
         private final long _bitfieldMessageId;
-        /** Total fragments of the message. */
+        /** <p>Total fragments of the message. */
         private final int _fragmentCount;
-        /** Fragments acknowledged in the bitfield. */
+        /** <p>Fragments acknowledged in the bitfield. */
         private final int _ackCount;
-        /** Highest fragment number in the bitfield. */
+        /** <p>Highest fragment number in the bitfield. */
         private final int _highestReceived;
-        /** The fragment ack bits. */
+        /** <p>The fragment ack bits. */
         private final long _fragmentAcks;
 
         /**
-         * Builds the bitfield from the fragments received.
+         * <p>Builds the bitfield from the fragments received.
          *
          * @param messageId the message id
          * @param data the fragment array
@@ -320,7 +320,7 @@ class InboundMessageState implements CDQEntry {
         }
 
         /**
-         * Returns the ack bit for a fragment number.
+         * <p>Returns the ack bit for a fragment number.
          *
          * @param fragment the fragment number
          * @return the bit mask
@@ -359,7 +359,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Releases all cached fragments and marks this state as released.
+     * <p>Releases all cached fragments and marks this state as released.
      */
     public void releaseResources() {
         synchronized(lock) {
@@ -374,7 +374,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Whether the pooled fragment buffers have been returned already.
+     * <p>Whether the pooled fragment buffers have been returned already.
      *
      * @return true once releaseResources() has run on this state
      * @since 0.9.72+
@@ -384,7 +384,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * The array of fragments, throws if already released.
+     * <p>The array of fragments, throws if already released.
      * @return the fragment array, indexed by fragment number
      */
     public ByteArray[] getFragments() {
@@ -399,7 +399,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * Number of fragments received or expected.
+     * <p>Number of fragments received or expected.
      * @return the fragment count
      */
     public int getFragmentCount() {
@@ -409,7 +409,7 @@ class InboundMessageState implements CDQEntry {
     }
 
     /**
-     * A string summary of this message state.
+     * <p>A string summary of this message state.
      */
     @Override
     public String toString() {

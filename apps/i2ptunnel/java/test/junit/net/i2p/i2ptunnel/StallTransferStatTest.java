@@ -10,7 +10,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.stat.RateStat;
 
 /**
- * Tests that a stalled Server to Client transfer is recorded in both places a
+ * <p>Tests that a stalled Server to Client transfer is recorded in both places a
  * stall has to show up: the counter the Tuner reads to decide whether the stall
  * timeout is cutting transfers off, and the stat an operator can see.
  * <p>The defect: the Tuner declares {@code i2ptunnel.serverIO.stallEvents} as the
@@ -25,14 +25,14 @@ import net.i2p.stat.RateStat;
 public class StallTransferStatTest {
 
     /**
-     * JUnit creates one instance per test method; the state under test is the
+     * <p>JUnit creates one instance per test method; the state under test is the
      * server's static counter and the global context's stat manager, not this
      * instance.
      */
     public StallTransferStatTest() {
     }
 
-    /** One stall raises the counter the Tuner diffs each cycle. */
+    /** <p>One stall raises the counter the Tuner diffs each cycle. */
     @Test
     public void aStallRaisesTheCounterTheTunerReads() {
         long before = I2PTunnelHTTPServer.getStallEventCount();
@@ -42,7 +42,7 @@ public class StallTransferStatTest {
     }
 
     /**
-     * One stall also lands in the stat the Tuner names, so the signal it claims
+     * <p>One stall also lands in the stat the Tuner names, so the signal it claims
      * to tune on is a real, graphable quantity rather than a name in a
      * constructor.
      */
@@ -56,7 +56,7 @@ public class StallTransferStatTest {
     }
 
     /**
-     * The name the emitter writes and the name the Tuner's parameter declares are
+     * <p>The name the emitter writes and the name the Tuner's parameter declares are
      * one string kept in two modules. A rename on either side silently turns the
      * signal back into a phantom, so the literal is pinned here.
      */

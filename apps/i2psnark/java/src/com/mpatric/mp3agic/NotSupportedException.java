@@ -1,23 +1,23 @@
 package com.mpatric.mp3agic;
 
 /**
- * Exception thrown when an operation is not supported.
+ * <p>Exception thrown when an operation is not supported.
  * This occurs when trying to perform operations that are not implemented or supported.
  */
 public class NotSupportedException extends BaseException {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Constructs a NotSupportedException with no detail message.
+     * <p>Constructs a NotSupportedException with no detail message.
      */
     public NotSupportedException() {
         super();
     }
 
     /**
-     * Constructs a NotSupportedException with the specified detail message.
+     * <p>Constructs a NotSupportedException with the specified detail message.
      *
      * @param message the detail message
      */
@@ -26,7 +26,7 @@ public class NotSupportedException extends BaseException {
     }
 
     /**
-     * Constructs a NotSupportedException with the specified detail message and cause.
+     * <p>Constructs a NotSupportedException with the specified detail message and cause.
      *
      * @param message the detail message
      * @param cause the cause of this exception

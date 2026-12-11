@@ -16,7 +16,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 
 /**
- * The NTCP no-address send failure that was written without ever being created.
+ * <p>The NTCP no-address send failure that was written without ever being created.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up and drops
  * the write when no such stat exists, so every send NTCP gave up on because the
@@ -34,7 +34,7 @@ import net.i2p.stat.StatManager;
 public class NTCPTransportStatRegistrationTest {
 
     /**
-     * Test case carrying the no-address registration cases. Every case calls the
+     * <p>Test case carrying the no-address registration cases. Every case calls the
      * transport's static registration, so the instance holds no state and needs
      * no sockets.
      */
@@ -42,7 +42,7 @@ public class NTCPTransportStatRegistrationTest {
     }
 
     /**
-     * A manager holding the NTCP counters as the registration leaves them.
+     * <p>A manager holding the NTCP counters as the registration leaves them.
      *
      * @return a manager with the whole NTCP family created
      */
@@ -53,7 +53,7 @@ public class NTCPTransportStatRegistrationTest {
     }
 
     /**
-     * The name the write site uses is registered. This is the invariant the
+     * <p>The name the write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write site and the registration
      * share one constant.
      */
@@ -65,7 +65,7 @@ public class NTCPTransportStatRegistrationTest {
     }
 
     /**
-     * A write to the registered counter is counted. Registering a name the write
+     * <p>A write to the registered counter is counted. Registering a name the write
      * site does not use would pass the lookup case and still report nothing.
      */
     @Test
@@ -77,7 +77,7 @@ public class NTCPTransportStatRegistrationTest {
     }
 
     /**
-     * The name stays the one the stats page and any saved graph search for, and
+     * <p>The name stays the one the stats page and any saved graph search for, and
      * sits with the other NTCP counters.
      */
     @Test
@@ -91,7 +91,7 @@ public class NTCPTransportStatRegistrationTest {
     }
 
     /**
-     * Declared through the required variant, and not through the plain one. The
+     * <p>Declared through the required variant, and not through the plain one. The
      * plain {@code createRateStat()} returns without creating anything unless
      * <code>stat.full</code> is set, and that property defaults to false.
      */
@@ -106,7 +106,7 @@ public class NTCPTransportStatRegistrationTest {
     }
 
     /**
-     * The move of the family into the static method kept every existing name.
+     * <p>The move of the family into the static method kept every existing name.
      * The oversized-message failure beside the new one is the check: it is the
      * name the path already reported, and a lost registration in the move would
      * take it away from a router that had been showing it for years.

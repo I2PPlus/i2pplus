@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 import net.i2p.util.Log;
 
 /**
- * What we remember about the BEP-15 (udp) support of the trackers we announce
+ * <p>What we remember about the BEP-15 (udp) support of the trackers we announce
  * to over http, and the probe that finds it out.
  * <p>
  * A torrent names its trackers, and a tracker that answers on both transports
@@ -40,75 +40,75 @@ import net.i2p.util.Log;
  */
 class TrackerProbe {
 
-    /** Config property: announce over udp where a tracker is known to answer udp. */
+    /** <p>Config property: announce over udp where a tracker is known to answer udp. */
     static final String PROP_PREFER_UDP = "i2psnark.preferUdpTrackers";
 
-    /** Config property: ask http trackers over BEP-15 whether they answer udp. */
+    /** <p>Config property: ask http trackers over BEP-15 whether they answer udp. */
     static final String PROP_PROBE_UDP = "i2psnark.probeUdpTrackers";
 
     /**
-     * Config key prefix for one host's remembered verdict, written as
+     * <p>Config key prefix for one host's remembered verdict, written as
      * {@code <prefix><host> = ok,<millis>} or {@code broken,<millis>}, the
      * millis being when it was learned. Host, verdict and time only, no
      * torrent named, so the file stays auditable.
      */
     static final String PROP_UDP_TRACKER = "i2psnark.udpTracker.";
 
-    /** How long a "this host answers udp" verdict is trusted, in ms. */
+    /** <p>How long a "this host answers udp" verdict is trusted, in ms. */
     static final long OK_TTL = 30L*24*60*60*1000;
 
-    /** How long a "it does not" verdict is trusted, in ms, deliberately shorter. */
+    /** <p>How long a "it does not" verdict is trusted, in ms, deliberately shorter. */
     static final long FAIL_TTL = 24*60*60*1000;
 
-    /** Most verdicts remembered, the oldest learned dropped beyond this. */
+    /** <p>Most verdicts remembered, the oldest learned dropped beyond this. */
     static final int MAX_HOSTS = 200;
 
-    /** How long to wait for a connect reply before calling it a miss, in ms. */
+    /** <p>How long to wait for a connect reply before calling it a miss, in ms. */
     static final long PROBE_TIMEOUT = 15*1000;
 
-    /** Most probes queued at once; beyond that they are dropped, not queued. */
+    /** <p>Most probes queued at once; beyond that they are dropped, not queued. */
     static final int MAX_IN_FLIGHT = 16;
 
     /**
-     * Longest host name worth probing: a full base-64 destination with the
+     * <p>Longest host name worth probing: a full base-64 destination with the
      * {@code .i2p} suffix, which is what a URL host of a tracker with no
      * nickname looks like.
      */
     static final int MAX_HOST_LEN = 520;
 
-    /** What we know about one tracker host's udp side. */
+    /** <p>What we know about one tracker host's udp side. */
     enum Support {
-        /** It answered a BEP-15 connect. */
+        /** <p>It answered a BEP-15 connect. */
         UDP,
-        /** It did not answer, so announce to it over http. */
+        /** <p>It did not answer, so announce to it over http. */
         NO_UDP,
-        /** Never asked, or the answer has expired. */
+        /** <p>Never asked, or the answer has expired. */
         UNKNOWN
     }
 
-    /** Logger. */
+    /** <p>Logger. */
     private final Log _log;
 
-    /** The util, for the shared udp tracker client and the config flags. */
+    /** <p>The util, for the shared udp tracker client and the config flags. */
     private final I2PSnarkUtil _util;
 
-    /** The manager, to write verdicts into the config file. */
+    /** <p>The manager, to write verdicts into the config file. */
     private final SnarkManager _manager;
 
-    /** Host to verdict; expired entries read as UNKNOWN. */
+    /** <p>Host to verdict; expired entries read as UNKNOWN. */
     private final Map<String, Support> _support;
 
-    /** Host to the instant its verdict was learned, for the expiry and the trim. */
+    /** <p>Host to the instant its verdict was learned, for the expiry and the trim. */
     private final Map<String, Long> _probedOn;
 
-    /** Hosts with a probe in flight, so a torrent storm asks once. */
+    /** <p>Hosts with a probe in flight, so a torrent storm asks once. */
     private final Set<String> _inFlight;
 
-    /** One thread, a bounded queue, a discard policy: probes are best effort. */
+    /** <p>One thread, a bounded queue, a discard policy: probes are best effort. */
     private final ThreadPoolExecutor _probes;
 
     /**
-     * Load the remembered verdicts from the config.
+     * <p>Load the remembered verdicts from the config.
      *
      * @param util the util, for the udp client and the config flags
      * @param manager the manager, to persist verdicts
@@ -135,7 +135,7 @@ class TrackerProbe {
     }
 
     /**
-     * Re-read the verdicts from the config, dropping what is no longer in it.
+     * <p>Re-read the verdicts from the config, dropping what is no longer in it.
      * The config file is the record, so a config reload, such as the webapp
      * loading a named config file, replaces the cache.
      *
@@ -148,7 +148,7 @@ class TrackerProbe {
     }
 
     /**
-     * Read the verdicts out of a config, skipping the absent, malformed and
+     * <p>Read the verdicts out of a config, skipping the absent, malformed and
      * expired ones.
      *
      * @param config the config to read, not null
@@ -171,14 +171,14 @@ class TrackerProbe {
     }
 
     /**
-     * Stop probing, dropping anything queued.
+     * <p>Stop probing, dropping anything queued.
      */
     void stop() {
         _probes.shutdownNow();
     }
 
     /**
-     * Whether the config asks us to prefer udp where a tracker answers it.
+     * <p>Whether the config asks us to prefer udp where a tracker answers it.
      *
      * @return true to prefer udp
      */
@@ -187,7 +187,7 @@ class TrackerProbe {
     }
 
     /**
-     * Whether the config asks us to probe http trackers for udp support. It
+     * <p>Whether the config asks us to probe http trackers for udp support. It
      * implies the preference, since a verdict is only worth learning to use.
      *
      * @return true to probe
@@ -197,7 +197,7 @@ class TrackerProbe {
     }
 
     /**
-     * What we know about a host: UNKNOWN when never asked, or when the answer
+     * <p>What we know about a host: UNKNOWN when never asked, or when the answer
      * has expired.
      *
      * @param host the tracker hostname, may be null
@@ -218,7 +218,7 @@ class TrackerProbe {
     }
 
     /**
-     * Ask a host, once, whether it answers BEP-15 on the port. Best effort,
+     * <p>Ask a host, once, whether it answers BEP-15 on the port. Best effort,
      * and the guardrails are that the host is an I2P name, that we are not
      * already asking it, that we have a verdict to learn, and that the queue
      * is not full. A probe sends the BEP-15 connect and nothing else, so it
@@ -262,7 +262,7 @@ class TrackerProbe {
     }
 
     /**
-     * One probe: resolve the destination and run the connect handshake, with
+     * <p>One probe: resolve the destination and run the connect handshake, with
      * the shared client, which needs no per-torrent destination.
      *
      * @param host the tracker hostname
@@ -279,7 +279,7 @@ class TrackerProbe {
     }
 
     /**
-     * Remember a verdict and write it to the config, dropping the oldest
+     * <p>Remember a verdict and write it to the config, dropping the oldest
      * verdicts beyond {@link #MAX_HOSTS} so a torrent storm cannot grow the
      * config file without limit.
      *
@@ -307,7 +307,7 @@ class TrackerProbe {
     }
 
     /**
-     * The hosts whose verdicts were learned longest ago.
+     * <p>The hosts whose verdicts were learned longest ago.
      *
      * @param probedOn host to the instant it was learned, not null
      * @param count how many to name
@@ -330,7 +330,7 @@ class TrackerProbe {
     }
 
     /**
-     * Read one stored verdict, applying its expiry.
+     * <p>Read one stored verdict, applying its expiry.
      *
      * @param value the stored {@code verdict,millis}, may be null
      * @param now the current time in ms
@@ -369,7 +369,7 @@ class TrackerProbe {
     }
 
     /**
-     * One verdict as stored.
+     * <p>One verdict as stored.
      *
      * @param s the verdict, not UNKNOWN
      * @param now the instant it was learned, in ms
@@ -380,7 +380,7 @@ class TrackerProbe {
     }
 
     /**
-     * The instant a stored verdict says it was learned.
+     * <p>The instant a stored verdict says it was learned.
      *
      * @param value the stored {@code verdict,millis}, not null
      * @param now the current time in ms
@@ -402,7 +402,7 @@ class TrackerProbe {
     }
 
     /**
-     * Whether a host is worth probing: an I2P name and nothing else. A probe
+     * <p>Whether a host is worth probing: an I2P name and nothing else. A probe
      * of a clearnet host would be an outbound announce-shaped packet off the
      * box, and a name carrying a space, a port or credentials is not a host.
      *
@@ -420,7 +420,7 @@ class TrackerProbe {
     }
 
     /**
-     * The host of an announce URL.
+     * <p>The host of an announce URL.
      *
      * @param url an http, https or udp announce URL, may be null
      * @return the host, lower-cased, null if there is none, e.g. for a URL with
@@ -454,7 +454,7 @@ class TrackerProbe {
     }
 
     /**
-     * The announce URL to use for the primary tracker's host: the udp URL for
+     * <p>The announce URL to use for the primary tracker's host: the udp URL for
      * that host when the torrent lists one, the conventional udp URL when a
      * probe says the host answers BEP-15, and the primary unchanged otherwise.
      * A primary that is already udp, and a host nothing supports over udp, are
@@ -483,7 +483,7 @@ class TrackerProbe {
     }
 
     /**
-     * The hosts a set of announce URLs names for one transport. The http side
+     * <p>The hosts a set of announce URLs names for one transport. The http side
      * is everything that is not a udp URL, so a URL that cannot be read is
      * counted as http, which is what we would announce over anyway.
      *

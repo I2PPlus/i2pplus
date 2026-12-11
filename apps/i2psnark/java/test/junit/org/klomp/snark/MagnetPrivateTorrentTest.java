@@ -22,7 +22,7 @@ import net.i2p.I2PAppContext;
 import org.klomp.snark.dht.DHT;
 
 /**
- * Tests that the metadata a magnet resolves reaches the tracker client, and that
+ * <p>Tests that the metadata a magnet resolves reaches the tracker client, and that
  * a private flag in it closes public peer discovery.
  *
  * <p>The defect: setup() runs once, and a torrent added by magnet reaches it with
@@ -41,16 +41,16 @@ import org.klomp.snark.dht.DHT;
  */
 public class MagnetPrivateTorrentTest {
 
-    /** The infohash of the torrent every client here stands for. */
+    /** <p>The infohash of the torrent every client here stands for. */
     private static final byte[] IH = new byte[20];
 
-    /** Our own peer id, as the announce URL query needs it. */
+    /** <p>Our own peer id, as the announce URL query needs it. */
     private static final byte[] ID = new byte[20];
 
     private static I2PAppContext _ctx;
 
     /**
-     * One context for the whole group, real enough to hand out a log and a clock.
+     * <p>One context for the whole group, real enough to hand out a log and a clock.
      *
      * @since 0.9.72+
      */
@@ -60,14 +60,14 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * A fixture group for the magnet metadata path; it holds no state of its own.
+     * <p>A fixture group for the magnet metadata path; it holds no state of its own.
      *
      * @since 0.9.72+
      */
     public MagnetPrivateTorrentTest() {}
 
     /**
-     * A torrent whose metadata has not arrived yet is not private - that is what
+     * <p>A torrent whose metadata has not arrived yet is not private - that is what
      * lets it use the DHT to look the metadata up in the first place.
      */
     @Test
@@ -77,7 +77,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * The regression: once the metadata says private, the gates have to see it,
+     * <p>The regression: once the metadata says private, the gates have to see it,
      * or the torrent keeps announcing itself into the DHT and sharing its peers
      * over PEX for as long as it runs.
      */
@@ -89,7 +89,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * Metadata that says the torrent is public, whether the key is absent or set
+     * <p>Metadata that says the torrent is public, whether the key is absent or set
      * to 0, leaves both gates open.
      */
     @Test
@@ -102,7 +102,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * The gate itself: only a present private flag of 1 closes it, and no
+     * <p>The gate itself: only a present private flag of 1 closes it, and no
      * metadata at all never does.
      */
     @Test
@@ -114,7 +114,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * Learning the torrent is private also has to undo the announce that already
+     * <p>Learning the torrent is private also has to undo the announce that already
      * happened, or the infohash stays in the DHT until its announce times out.
      */
     @Test
@@ -125,7 +125,7 @@ public class MagnetPrivateTorrentTest {
         verify(dht).unannounce(IH);
     }
 
-    /** A public torrent keeps its DHT announce. */
+    /** <p>A public torrent keeps its DHT announce. */
     @Test
     public void testAPublicTorrentIsNotUnannounced() {
         DHT dht = mock(DHT.class);
@@ -135,7 +135,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * A fetch that is waiting its turn in the line shared by every torrent is
+     * <p>A fetch that is waiting its turn in the line shared by every torrent is
      * taken out of it, and gives back the demand it was holding, or the drain
      * starts a lookup for a torrent that must not do one.
      *
@@ -160,7 +160,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * A fetch that has already started keeps its queue entry, its queued flag and
+     * <p>A fetch that has already started keeps its queue entry, its queued flag and
      * its demand: the fetch thread's own finally block gives all three back, and
      * taking them here would count the same fetch out twice.
      *
@@ -183,7 +183,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * A tracker client for a torrent added by magnet: no metadata, nothing
+     * <p>A tracker client for a torrent added by magnet: no metadata, nothing
      * started, and every collaborator a mock.
      *
      * @param dht the DHT to hand back from the util, null for a torrent with no
@@ -201,7 +201,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * A one-file torrent's metadata with the private flag set as asked.
+     * <p>A one-file torrent's metadata with the private flag set as asked.
      *
      * @param privateFlag 1 for private, 0 for the key absent, -1 for an explicit
      *                    "not private"
@@ -214,7 +214,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * The fetch line every torrent queues on, shared by all clients.
+     * <p>The fetch line every torrent queues on, shared by all clients.
      *
      * @return the static queue
      * @throws Exception if the field is gone or reflection is not allowed to
@@ -227,7 +227,7 @@ public class MagnetPrivateTorrentTest {
     }
 
     /**
-     * Read one of the tracker client's private fields.
+     * <p>Read one of the tracker client's private fields.
      *
      * @param target the client to read from, null to read a static field
      * @param name the field name

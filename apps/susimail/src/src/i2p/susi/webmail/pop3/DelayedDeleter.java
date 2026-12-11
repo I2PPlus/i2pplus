@@ -12,7 +12,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Queue UIDLs for later deletion.
+ * <p>Queue UIDLs for later deletion.
  * We send deletions at close time but we don't wait around
  * for the answer. Also, the user may delete mails when offline.
  * So we queue them here and reconnect to delete.
@@ -21,25 +21,25 @@ import net.i2p.util.SimpleTimer2;
  */
 class DelayedDeleter {
 
-    /** The mailbox the messages are deleted from. */
+    /** <p>The mailbox the messages are deleted from. */
     private final POP3MailBox mailbox;
-    /** The message ids waiting to be deleted. */
+    /** <p>The message ids waiting to be deleted. */
     private final Set<String> toDelete;
-    /** The timer running the delete checks. */
+    /** <p>The timer running the delete checks. */
     private final SimpleTimer2.TimedEvent timer;
-    /** The log for the deleter. */
+    /** <p>The log for the deleter. */
     private final Log _log;
-    /** True while the delete thread runs. */
+    /** <p>True while the delete thread runs. */
     private volatile boolean isDeleting;
-    /** True once the deleter is shut down. */
+    /** <p>True once the deleter is shut down. */
     private volatile boolean isDead;
-    /** Interval between the delete checks. */
+    /** <p>Interval between the delete checks. */
     private static final long CHECK_TIME = 16*(long) 60*1000;
-    /** Idle time before deleting the messages. */
+    /** <p>Idle time before deleting the messages. */
     private static final long MIN_IDLE = 60*(long) 60*1000;
 
     /**
-     * Creates a new delayed deleter for the given mailbox.
+     * <p>Creates a new delayed deleter for the given mailbox.
      *
      * @param mailbox the POP3 mailbox to delete from
      */
@@ -51,21 +51,21 @@ class DelayedDeleter {
     }
 
     /**
-     * Queues a UIDL for later deletion.
+     * <p>Queues a UIDL for later deletion.
      *
      * @param uidl the message UIDL to delete
      */
     public void queueDelete(String uidl) {toDelete.add(uidl);}
 
     /**
-     * Removes a UIDL from the deletion queue.
+     * <p>Removes a UIDL from the deletion queue.
      *
      * @param uidl the message UIDL to remove from queue
      */
     public void removeQueued(String uidl) {toDelete.remove(uidl);}
 
     /**
-     * Returns the list of queued deletions.
+     * <p>Returns the list of queued deletions.
      *
      * @return a copy of the queued UIDLs
      */
@@ -75,16 +75,16 @@ class DelayedDeleter {
     }
 
     /**
-     * Cancels the delayed deleter.
+     * <p>Cancels the delayed deleter.
      */
     public void cancel() {
         isDead = true;
         timer.cancel();
     }
 
-    /** Checks for messages to delete. */
+    /** <p>Checks for messages to delete. */
     private class Checker extends SimpleTimer2.TimedEvent {
-        /** Schedule first deferred-delete check. */
+        /** <p>Schedule first deferred-delete check. */
         public Checker() {
             super(I2PAppContext.getGlobalContext().simpleTimer2(), CHECK_TIME + 5*1000);
         }
@@ -111,9 +111,9 @@ class DelayedDeleter {
         }
     }
 
-    /** Deletes the waiting messages. */
+    /** <p>Deletes the waiting messages. */
     private class Deleter extends I2PAppThread {
-        /** Thread that performs the deletion. */
+        /** <p>Thread that performs the deletion. */
         public Deleter() {super("MailDelete");}
             @Override
             public void run() {

@@ -24,7 +24,7 @@
  */
 
 /**
- * The fork of the standard doclet and the javadoc tool that this repository
+ * <p>The fork of the standard doclet and the javadoc tool that this repository
  * builds its API documentation with. The fork is compiled and then patched onto
  * the host JDK's own <em>{@index javadoc javadoc tool}</em> module at run time,
  * so the service providers the JDK module declares - the system documentation

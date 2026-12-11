@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNotEquals;
 import org.junit.Test;
 
 /**
- * Who a floodfill lookup-ban row silences repeats of.
+ * <p>Who a floodfill lookup-ban row silences repeats of.
  *
  * <p>A peer over the lookup limit sends several lookups at once; they are
  * handled on different packet-handler threads inside the same millisecond, so
@@ -20,14 +20,14 @@ import org.junit.Test;
 public class LookupBanLogKeyTest {
 
     /**
-     * Runs the cases. The key builder is static and takes the identity string,
+     * <p>Runs the cases. The key builder is static and takes the identity string,
      * so no floodfill, banlist or lookup message is needed.
      */
     public LookupBanLogKeyTest() {
     }
 
     /**
-     * The key is a function of the peer alone - no clock, no message id - or
+     * <p>The key is a function of the peer alone - no clock, no message id - or
      * repeats would never land on the same key and nothing would collapse.
      */
     @Test
@@ -38,7 +38,7 @@ public class LookupBanLogKeyTest {
     }
 
     /**
-     * Two peers are two keys: silencing one peer's repeats must not hide another
+     * <p>Two peers are two keys: silencing one peer's repeats must not hide another
      * peer getting banned.
      */
     @Test
@@ -48,7 +48,7 @@ public class LookupBanLogKeyTest {
     }
 
     /**
-     * The key is the six characters the row itself shows, not the whole
+     * <p>The key is the six characters the row itself shows, not the whole
      * identity: the suppressor keeps one entry per key and prunes past 4096, so
      * a key per full identity would be a key per peer the router ever met.
      */

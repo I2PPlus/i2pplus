@@ -14,7 +14,7 @@ import net.i2p.data.TunnelId;
 import net.i2p.util.ByteCache;
 
 /**
- * Defines the message sent between routers as part of the tunnel delivery
+ * <p>Defines the message sent between routers as part of the tunnel delivery
  * <p>
  * The tunnel ID is changed in-place by {@code TunnelParticipant.send()}, so
  * we can't reuse the checksum on output, but we still subclass
@@ -22,26 +22,26 @@ import net.i2p.util.ByteCache;
  * because this is a high-usage class.
  */
 public class TunnelDataMessage extends FastI2NPMessageImpl {
-    /** The tunnel this message is routed on. */
+    /** <p>The tunnel this message is routed on. */
     private long _tunnelId;
-    /** The tunnel id in object form. */
+    /** <p>The tunnel id in object form. */
     private TunnelId _tunnelIdObj;
-    /** The message's payload bytes. */
+    /** <p>The message's payload bytes. */
     private byte[] _data;
-    /** The payload as a buffer, for reuse. */
+    /** <p>The payload as a buffer, for reuse. */
     private ByteArray _dataBuf;
-    /** Message type ID for this I2NP message. */
+    /** <p>Message type ID for this I2NP message. */
 
     public final static int MESSAGE_TYPE = 18;
-    /** Size of the data payload in bytes. */
+    /** <p>Size of the data payload in bytes. */
     public static final int DATA_SIZE = 1024;
-    /** If we can't deliver a tunnel message in 10s, forget it. */
+    /** <p>If we can't deliver a tunnel message in 10s, forget it. */
     private static final int EXPIRATION_PERIOD = 10*1000;
 
-    /** Pooled buffers for message payloads. */
+    /** <p>Pooled buffers for message payloads. */
     private static final ByteCache _cache;
     /**
-     * When true, this tunnelDataMessage is used as part of a tunnel processing
+     * <p>When true, this tunnelDataMessage is used as part of a tunnel processing
      * pipeline. The byte array is acquired during the TunnelDataMessage's
      * creation (per readMessage), held onto through several transitions
      * (updating and moving that array between different TunnelDataMessage
@@ -59,10 +59,10 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         else {_cache = null;}
     }
 
-    /** For use-after-free checks. Always false if PIPELINED_CACHE is false. */
+    /** <p>For use-after-free checks. Always false if PIPELINED_CACHE is false. */
     private boolean _hadCache;
     /**
-     * Constructor with 10-second message expiration from context clock.
+     * <p>Constructor with 10-second message expiration from context clock.
      *
      * @param context the context whose clock supplies the expiration stamp
      */
@@ -72,7 +72,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         setMessageExpiration(context.clock().now() + EXPIRATION_PERIOD);
     }
     /**
-     * Numeric form of the tunnel ID, for callers that cannot use a {@link TunnelId}.
+     * <p>Numeric form of the tunnel ID, for callers that cannot use a {@link TunnelId}.
      *
      * @return the tunnel this data message is addressed to
      */
@@ -80,7 +80,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
     public long getTunnelId() {return _tunnelId;}
 
     /**
-     * (correctly) Invalidates stored checksum.
+     * <p>(correctly) Invalidates stored checksum.
      *
      * @param id the tunnel to address; assigning it invalidates the cached checksum
      */
@@ -89,7 +89,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         _tunnelId = id;
     }
     /**
-     * The {@link TunnelId} form of the tunnel ID, built once and then cached.
+     * <p>The {@link TunnelId} form of the tunnel ID, built once and then cached.
      *
      * @return the cached TunnelId object for this message's tunnel
      */
@@ -100,7 +100,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * (correctly) Invalidates stored checksum.
+     * <p>(correctly) Invalidates stored checksum.
      *
      * @param id the tunnel to address; assigning it invalidates the cached checksum
      */
@@ -110,7 +110,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         _tunnelId = id.getTunnelId();
     }
     /**
-     * The payload this message carries, for a message already read or written.
+     * <p>The payload this message carries, for a message already read or written.
      *
      * @return the tunnel payload bytes
      */
@@ -125,7 +125,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Tunnel payload; may only be set once.
+     * <p>Tunnel payload; may only be set once.
      *
      * @param data the payload to carry; must be non-empty and may only be assigned once
      * @throws IllegalStateException if data previously set, to protect saved checksum
@@ -135,7 +135,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         if ((data == null) || (data.length <= 0)) {throw new IllegalArgumentException("Empty tunnel payload?");}
         _data = data;
     }
-    /** Read and parse the message from raw data into fields. */
+    /** <p>Read and parse the message from raw data into fields. */
 
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         if (type != MESSAGE_TYPE) throw new I2NPMessageException("Message type is incorrect for this message");
@@ -147,7 +147,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         if (_tunnelId <= 0) {throw new I2NPMessageException("Invalid tunnel Id " + _tunnelId);}
 
         /**
-         * We can't cache it in trivial form, as other components (e.g. HopProcessor)
+         * <p>We can't cache it in trivial form, as other components (e.g. HopProcessor)
          * call {@link #getData()} and use it as the buffer to write with.  It is then used
          * again to pass to the 'receiver', which may even cache it in a FragmentMessage.
          */
@@ -159,9 +159,9 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         System.arraycopy(data, curIndex, _data, 0, DATA_SIZE);
     }
 
-    /** Calculate the message body's length (not including the header and footer). */
+    /** <p>Calculate the message body's length (not including the header and footer). */
     protected int calculateWrittenLength() {return 4 + DATA_SIZE;}
-    /** Write the message body to the output array, starting at the given index. */
+    /** <p>Write the message body to the output array, starting at the given index. */
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
         if ((_tunnelId <= 0) || (_data == null)) {
             throw new I2NPMessageException("Not enough data to write out (id=" + _tunnelId + ")");
@@ -185,19 +185,19 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
         // dataBufs released - but received TDMs do (via FragmentHandler)
         return curIndex;
     }
-    /** Return the type. */
+    /** <p>Return the type. */
 
     public int getType() {return MESSAGE_TYPE;}
 
     /**
-     * Hash based on tunnel ID and data payload.
+     * <p>Hash based on tunnel ID and data payload.
      * @return whether h code is present
      */
     @Override
     public int hashCode() {return (int)_tunnelId +DataHelper.hashCode(_data);}
 
     /**
-     * Two TunnelDataMessages are equal if they have the same tunnel ID and data.
+     * <p>Two TunnelDataMessages are equal if they have the same tunnel ID and data.
      */
     @Override
     public boolean equals(Object object) {
@@ -208,7 +208,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Serialized message bytes with header and footer.
+     * <p>Serialized message bytes with header and footer.
      */
     @Override
     public byte[] toByteArray() {
@@ -218,7 +218,7 @@ public class TunnelDataMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Label with unique ID for logging.
+     * <p>Label with unique ID for logging.
      */
     @Override
     public String toString() {

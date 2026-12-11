@@ -15,7 +15,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Helper cache manager for outbound message optimization in OCMOSJ.
+ * <p>Helper cache manager for outbound message optimization in OCMOSJ.
  * <p>This class maintains several caches to optimize outbound message routing and delivery:
  * <ul>
  * <li>LeaseSet cache - minimizes overhead by reusing our own LeaseSet.</li>
@@ -34,19 +34,19 @@ import net.i2p.util.SimpleTimer2;
 public class OutboundCache {
 
     /**
-     * Cache for outbound tunnels per source-destination pair.
+     * <p>Cache for outbound tunnels per source-destination pair.
      * Maintains consistent outbound tunnel usage to optimize streaming performance.
      * Uses ConcurrentHashMap for thread safety and high concurrency.
      */
     final ConcurrentHashMap<HashPair, TunnelInfo> tunnelCache = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * Cache for backlogged tunnels per source-destination pair.
+     * <p>Cache for backlogged tunnels per source-destination pair.
      * Also uses ConcurrentHashMap for consistency and concurrency.
      */
     final ConcurrentHashMap<HashPair, TunnelInfo> backloggedTunnelCache = new ConcurrentHashMap<>(128, 0.9f, 16);
     /**
-     * Cache for tunnels set aside because the stream to that destination
+     * <p>Cache for tunnels set aside because the stream to that destination
      * stalled. Held apart from tunnelCache so the pair reselects, and read on
      * the reselect so the draw cannot land straight back on the path that just
      * stopped delivering. Drained with the backlogged cache so an entry cannot
@@ -58,14 +58,14 @@ public class OutboundCache {
     final ConcurrentHashMap<HashPair, TunnelInfo> stalledTunnelCache = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * Tracks when each tunnel was first selected for a source-destination pair,
+     * <p>Tracks when each tunnel was first selected for a source-destination pair,
      * to prevent rapid tunnel switching that causes out-of-order delivery
      * and unnecessary NACKs in the streaming layer.
      */
     final ConcurrentHashMap<HashPair, Long> tunnelStartTime = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * When a saturated tunnel rotation was last warned about, per
+     * <p>When a saturated tunnel rotation was last warned about, per
      * source-destination pair. Evicting the cached tunnel is the response to a
      * saturated rotation, and it stays the response until the pool rebuilds, so
      * a client reconnecting in a loop warns on every fresh connection - eight in
@@ -78,13 +78,13 @@ public class OutboundCache {
     final ConcurrentHashMap<HashPair, Long> rotationWarnTime = new ConcurrentHashMap<>(16, 0.9f, 4);
 
     /**
-     * LeaseSet cache keyed by source-destination pairs.
+     * <p>LeaseSet cache keyed by source-destination pairs.
      * Controls when to bundle our own LeaseSet to reduce overhead on repeated communications.
      */
     final ConcurrentHashMap<HashPair, LeaseSet> leaseSetCache = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * When we last bundled our own LeaseSet for a source-destination pair that
+     * <p>When we last bundled our own LeaseSet for a source-destination pair that
      * has not acknowledged it, in ms since the epoch.
      * <p>Only the ACK path fills {@link #leaseSetCache}, so a pair whose
      * messages are never ACKed has no entry there and re-sends the same
@@ -98,24 +98,24 @@ public class OutboundCache {
     final ConcurrentHashMap<HashPair, Long> replyLeaseSetSentOn = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * Lease cache keyed by source-destination pairs.
+     * <p>Lease cache keyed by source-destination pairs.
      * Ensures persistent use of the same inbound lease to minimize out-of-order delivery.
      */
     final ConcurrentHashMap<HashPair, Lease> leaseCache = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * Cache to track the last reply request time per source-destination pair.
+     * <p>Cache to track the last reply request time per source-destination pair.
      * Used to detect and recover from failed tunnels.
      */
     final ConcurrentHashMap<HashPair, Long> lastReplyRequestCache = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * Cache for LeaseSets associated with multihomed routers or hosted destinations.
+     * <p>Cache for LeaseSets associated with multihomed routers or hosted destinations.
      */
     public final ConcurrentHashMap<Hash, LeaseSet> multihomedCache = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * Per-destination cooldown timestamps (epoch ms) after a LeaseSet lookup that
+     * <p>Per-destination cooldown timestamps (epoch ms) after a LeaseSet lookup that
      * said something lasting about the destination: it proved unusable, or a full
      * search of the network came back empty. Gates rapid-fire sends to
      * destinations we cannot reach. The duration is chosen by
@@ -126,7 +126,7 @@ public class OutboundCache {
     final ConcurrentHashMap<Hash, Long> lsFailCooldown = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * Cooldown (ms) after a LeaseSet lookup that proved the destination unusable,
+     * <p>Cooldown (ms) after a LeaseSet lookup that proved the destination unusable,
      * or after a search that ran its whole window and came back empty. No retry
      * can succeed inside it, so the full period saves the work.
      *
@@ -135,7 +135,7 @@ public class OutboundCache {
     static final long LS_FAIL_COOLDOWN_MS = 30 * 1000L;
 
     /**
-     * Cooldown (ms) after a LeaseSet lookup that aborted without asking the
+     * <p>Cooldown (ms) after a LeaseSet lookup that aborted without asking the
      * network - throttled, dropped, no peers to query, or a negative-cache
      * shortcut. That says nothing about the destination, and holding a
      * destination we browsed minutes ago off the wire for the full
@@ -148,7 +148,7 @@ public class OutboundCache {
     static final long LS_TRANSIENT_FAIL_COOLDOWN_MS = 5 * 1000L;
 
     /**
-     * A search is treated as having run its whole window when it took at least
+     * <p>A search is treated as having run its whole window when it took at least
      * this much of it, so a lookup that died just short of the timeout is not
      * mistaken for an early abort.
      *
@@ -157,7 +157,7 @@ public class OutboundCache {
     static final long LOOKUP_WINDOW_SLACK_MS = 2 * 1000L;
 
     /**
-     * A destination whose LeaseSet was valid within this window is treated as
+     * <p>A destination whose LeaseSet was valid within this window is treated as
      * "transiently unreachable", not confirmed dead, so a missing local copy
      * must not hard-fail sends for long: the negative cache is swept and a real
      * search is run, see {@link #leaseSetSendSkip} and the probe in
@@ -168,7 +168,7 @@ public class OutboundCache {
     static final long TRANSIENT_GAP_GRACE_MS = 10 * 60 * 1000L;
 
     /**
-     * Timestamp (epoch ms) when a valid LeaseSet for the destination was last
+     * <p>Timestamp (epoch ms) when a valid LeaseSet for the destination was last
      * observed locally (set on local find and on successful send).
      * Pruned by {@code OCMOSJCacheCleaner}.
      *
@@ -177,7 +177,7 @@ public class OutboundCache {
     final ConcurrentHashMap<Hash, Long> lsLastValid = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * End time (epoch ms) of an in-flight LeaseSet lookup for the destination.
+     * <p>End time (epoch ms) of an in-flight LeaseSet lookup for the destination.
      * Deduplicates concurrent sends while a search is running: a browser loading
      * a page fires many parallel requests, and each one would otherwise start its
      * own search and pay for it. The marker is cleared the moment the lookup
@@ -191,7 +191,7 @@ public class OutboundCache {
     final ConcurrentHashMap<Hash, Long> lsLookupInFlight = new ConcurrentHashMap<>(128, 0.9f, 16);
 
     /**
-     * End time (epoch ms) of the suppression window for a background LeaseSet
+     * <p>End time (epoch ms) of the suppression window for a background LeaseSet
      * refresh started for a destination whose local LeaseSet is still usable but
      * expiring. Unlike {@link #lsLookupInFlight}, which the next message clears as
      * soon as it finds any local copy, this marker survives: the copy we hold is
@@ -202,13 +202,13 @@ public class OutboundCache {
      */
     final ConcurrentHashMap<Hash, Long> lsRefreshInFlight = new ConcurrentHashMap<>(128, 0.9f, 16);
 
-    /** The router sending the messages. */
+    /** <p>The router sending the messages. */
     private final RouterContext _context;
 
-    /** How often expired tags are dropped - every 2 minutes. */
+    /** <p>How often expired tags are dropped - every 2 minutes. */
     private static final int CLEAN_INTERVAL = 2 * 60 * 1000; // 2 minutes cleaning interval
     /**
-     * How long a saturated-rotation warn throttle is kept. An hour: a pair that
+     * <p>How long a saturated-rotation warn throttle is kept. An hour: a pair that
      * stops being saturated is forgotten, and one that stays saturated is not
      * forgotten between the two-minute cleanups.
      *
@@ -217,7 +217,7 @@ public class OutboundCache {
     private static final long ROTATION_WARN_KEEP_MS = 60 * 60 * 1000L;
 
     /**
-     * Creates an OutboundCache instance and schedules periodic cache cleanup.
+     * <p>Creates an OutboundCache instance and schedules periodic cache cleanup.
      *
      * @param ctx the router context providing environment and utilities.
      */
@@ -227,19 +227,19 @@ public class OutboundCache {
     }
 
     /**
-     * Composite key for caches, combining source and destination Hashes.
+     * <p>Composite key for caches, combining source and destination Hashes.
      * Implements robust hashCode and equals for minimal collisions.
      *
      * @since 0.8.3
      */
     static class HashPair {
-        /** The session's remote hash. */
+        /** <p>The session's remote hash. */
         private final Hash sh;
-        /** The session's local hash. */
+        /** <p>The session's local hash. */
         private final Hash dh;
 
         /**
-         * Hash pair.
+         * <p>Hash pair.
          * @param s source Hash, the first half of the composite cache key
          * @param d destination Hash, the second half of the composite cache key
          */
@@ -249,7 +249,7 @@ public class OutboundCache {
         }
 
         /**
-         * Computes the hash code for this pair.
+         * <p>Computes the hash code for this pair.
          *
          * @return whether h code is present
          */
@@ -261,7 +261,7 @@ public class OutboundCache {
         }
 
         /**
-         * Whether this pair equals the given object.
+         * <p>Whether this pair equals the given object.
          */
         @Override
         public boolean equals(final Object o) {
@@ -272,7 +272,7 @@ public class OutboundCache {
     }
 
     /**
-     * Clears cache entries related to the provided key and elements upon failure,
+     * <p>Clears cache entries related to the provided key and elements upon failure,
      * allowing retries with fresh associations.
      *
      * @param hashPair the source-destination key for caches.
@@ -297,7 +297,7 @@ public class OutboundCache {
     }
 
     /**
-     * Clears all caches managed by this instance.
+     * <p>Clears all caches managed by this instance.
      * Use cautiously as this impacts performance temporarily.
      *
      * @since 0.8.8
@@ -318,7 +318,7 @@ public class OutboundCache {
     }
 
     /**
-     * Removes expired LeaseSets from the provided cache.
+     * <p>Removes expired LeaseSets from the provided cache.
      *
      * @param ctx the router context for current time.
      * @param tc  the LeaseSet cache to clean.
@@ -334,7 +334,7 @@ public class OutboundCache {
     }
 
     /**
-     * Removes expired Leases from the provided cache.
+     * <p>Removes expired Leases from the provided cache.
      *
      * @param tc the Lease cache to clean.
      */
@@ -348,7 +348,7 @@ public class OutboundCache {
     }
 
     /**
-     * Removes invalid or expired TunnelInfo entries from the provided tunnel cache.
+     * <p>Removes invalid or expired TunnelInfo entries from the provided tunnel cache.
      *
      * @param ctx the router context for tunnel validation.
      * @param tc  the TunnelInfo cache to clean.
@@ -365,7 +365,7 @@ public class OutboundCache {
     }
 
     /**
-     * Removes stale entries from one of the pair-keyed timestamp caches - the
+     * <p>Removes stale entries from one of the pair-keyed timestamp caches - the
      * last reply request cache or the last reply LeaseSet send.
      * Entries older than CLEAN_INTERVAL are purged, which is longer than either
      * window they guard, so a live entry is never dropped out from under its
@@ -386,7 +386,7 @@ public class OutboundCache {
     }
 
     /**
-     * Removes expired LeaseSets from the multihomed cache.
+     * <p>Removes expired LeaseSets from the multihomed cache.
      *
      * @param ctx the router context for current time.
      * @param mc  the multihomed cache to clean.
@@ -402,7 +402,7 @@ public class OutboundCache {
     }
 
     /**
-     * Removes expired LS fail cooldown entries.
+     * <p>Removes expired LS fail cooldown entries.
      *
      * @param ctx the router context for current time.
      * @param cc  the cooldown cache to clean.
@@ -414,7 +414,7 @@ public class OutboundCache {
     }
 
     /**
-     * Choose the outbound tunnel for a fresh connection, preferring a candidate
+     * <p>Choose the outbound tunnel for a fresh connection, preferring a candidate
      * different from the one used by the previous connection to the same
      * destination.  Called by {@link OutboundClientMessageOneShotJob} on the first
      * message of a new stream (streaming SYN carrying the fresh-connection
@@ -448,7 +448,7 @@ public class OutboundCache {
     }
 
     /**
-     * Why a send to a destination whose LeaseSet was not found locally is being
+     * <p>Why a send to a destination whose LeaseSet was not found locally is being
      * suppressed, or that it is not. The two suppressions are the same action
      * (fail the send now, let the caller's own retransmits try again) with
      * opposite lifetimes, so they are counted separately: a lookup that is
@@ -458,16 +458,16 @@ public class OutboundCache {
      * @since 0.9.72+
      */
     enum LsSkip {
-        /** No suppression: run the lookup and send. */
+        /** <p>No suppression: run the lookup and send. */
         NONE,
-        /** A LeaseSet lookup for this destination is running; skip to deduplicate it. */
+        /** <p>A LeaseSet lookup for this destination is running; skip to deduplicate it. */
         IN_FLIGHT,
-        /** A prior lookup left a cooldown that has not expired; skip to avoid a flood. */
+        /** <p>A prior lookup left a cooldown that has not expired; skip to avoid a flood. */
         COOLDOWN
     }
 
     /**
-     * Decide whether a send to a destination whose LeaseSet was not found
+     * <p>Decide whether a send to a destination whose LeaseSet was not found
      * locally is suppressed, and why.
      * <p>
      * A cooldown is a decision about the <em>destination</em>, so it suppresses
@@ -493,7 +493,7 @@ public class OutboundCache {
     }
 
     /**
-     * How long to suppress sends to a destination after a LeaseSet lookup
+     * <p>How long to suppress sends to a destination after a LeaseSet lookup
      * failed.
      * <p>
      * Only a lookup that learned something earns the long cooldown: one that
@@ -522,7 +522,7 @@ public class OutboundCache {
     }
 
     /**
-     * Pure decision: is a background LeaseSet refresh already marked for this
+     * <p>Pure decision: is a background LeaseSet refresh already marked for this
      * destination, so a further send must not start another search?
      * <p>A client-initiated LeaseSet search is deliberately not deduplicated by
      * the NetDb facade (see FloodfillNetworkDatabaseFacade#search), so without a
@@ -540,7 +540,7 @@ public class OutboundCache {
     }
 
     /**
-     * Prunes last-valid timestamps older than the transient-gap grace window
+     * <p>Prunes last-valid timestamps older than the transient-gap grace window
      * plus one cleanup interval (so a two-minute slack is kept).
      *
      * @param ctx the router context for current time.
@@ -553,7 +553,7 @@ public class OutboundCache {
     }
 
     /**
-     * Prunes in-flight LeaseSet lookup markers whose stamped end has passed, so
+     * <p>Prunes in-flight LeaseSet lookup markers whose stamped end has passed, so
      * a lookup whose completion callback never ran cannot suppress a destination
      * forever.
      *
@@ -567,7 +567,7 @@ public class OutboundCache {
     }
 
     /**
-     * Prunes LeaseSet refresh suppression markers whose window has passed, so a
+     * <p>Prunes LeaseSet refresh suppression markers whose window has passed, so a
      * refresh whose completion callback never ran cannot keep a destination from
      * being refreshed.
      *
@@ -581,15 +581,15 @@ public class OutboundCache {
     }
 
     /**
-     * Internal timer event that periodically cleans all caches.
+     * <p>Internal timer event that periodically cleans all caches.
      */
     private class OCMOSJCacheCleaner extends SimpleTimer2.TimedEvent {
         /**
-         * Schedules the cleanup event on the router's simple timer.
+         * <p>Schedules the cleanup event on the router's simple timer.
          */
         public OCMOSJCacheCleaner() { super(_context.simpleTimer2()); }
         /**
-         * Clean all caches and reschedule the cleanup timer.
+         * <p>Clean all caches and reschedule the cleanup timer.
          */
         @Override
         public void timeReached() {

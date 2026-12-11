@@ -5,14 +5,14 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * The handshake state as words. Every NTCP handshake row carries the state, and
+ * <p>The handshake state as words. Every NTCP handshake row carries the state, and
  * the enum names are a state machine's internal vocabulary - "IB_NTCP2_GOT_RI"
  * says nothing to a reader with no source open. These tests pin a label for
  * every constant, so a state added later cannot fall through to its name.
  */
 public class EstablishBaseStateWordsTest {
 
-    /** Every state has words - none of them falls back to the enum name. */
+    /** <p>Every state has words - none of them falls back to the enum name. */
     @Test
     public void testEveryStateHasProse() {
         for (EstablishBase.State state : EstablishBase.State.values()) {
@@ -28,7 +28,7 @@ public class EstablishBaseStateWordsTest {
     }
 
     /**
-     * The two states a failed handshake most often reports say what happened,
+     * <p>The two states a failed handshake most often reports say what happened,
      * not which branch of the machine was current.
      */
     @Test
@@ -42,7 +42,7 @@ public class EstablishBaseStateWordsTest {
     }
 
     /**
-     * No two states share a label - a row that says "first message received"
+     * <p>No two states share a label - a row that says "first message received"
      * must not also be the row for the state that has the padding.
      */
     @Test
@@ -58,7 +58,7 @@ public class EstablishBaseStateWordsTest {
     }
 
     /**
-     * A label is short enough to ride a handshake row beside the peer's address
+     * <p>A label is short enough to ride a handshake row beside the peer's address
      * and a suppressed-count tally without passing the guide's width.
      */
     @Test

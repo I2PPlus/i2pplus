@@ -11,7 +11,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.desktopgui.router.RouterManager;
 
 /**
- * Tray manager for external use without router context access.
+ * <p>Tray manager for external use without router context access.
  * Provides minimal I2P management when started before the router.
  * Limited to starting I2P and basic notification controls.
  * Not fully supported - use {@link InternalTrayManager} when possible.
@@ -19,7 +19,7 @@ import net.i2p.desktopgui.router.RouterManager;
 class ExternalTrayManager extends TrayManager {
 
     /**
-     * Create a new ExternalTrayManager.
+     * <p>Create a new ExternalTrayManager.
      *
      * @param ctx the I2P application context
      * @param useSwing true to use Swing components, false for AWT
@@ -29,7 +29,7 @@ class ExternalTrayManager extends TrayManager {
     }
 
     /**
-     * Build an AWT popup menu with start and notification controls.
+     * <p>Build an AWT popup menu with start and notification controls.
      *
      * @return the AWT popup menu
      */
@@ -66,7 +66,7 @@ class ExternalTrayManager extends TrayManager {
     }
 
     /**
-     * Build a Swing popup menu with notification controls.
+     * <p>Build a Swing popup menu with notification controls.
      *
      * @return the Swing popup menu
      */
@@ -80,7 +80,7 @@ class ExternalTrayManager extends TrayManager {
     }
 
     /**
-     * Update the menu.
+     * <p>Update the menu.
      * @since 0.9.26
      */
     @Override

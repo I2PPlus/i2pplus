@@ -27,32 +27,32 @@ import org.json.simple.JsonObject;
 import org.json.simple.Jsoner;
 
 /**
- * As modified from BiglyBT MLabPlugin
+ * <p>As modified from BiglyBT MLabPlugin
  *
  * @since 0.9.38
  */
 public class MLabRunner {
-    /** Name server URL for the bandwidth test, over https only. */
+    /** <p>Name server URL for the bandwidth test, over https only. */
     private static final String NS_URL_SSL = "https://mlab-ns.appspot.com/ndt?format=json";
-    /** Name server URL for the ndt_ssl test, used when SSL is selected. */
+    /** <p>Name server URL for the ndt_ssl test, used when SSL is selected. */
     private static final String NS_URL_SSL_SSL = "https://mlab-ns.appspot.com/ndt_ssl?format=json";
-    /** Config key for using SSL in the bandwidth test. */
+    /** <p>Config key for using SSL in the bandwidth test. */
     private static final String PROP_SSL = "routerconsole.bwtest.useSSL";
-    /** Whether SSL is the default, SSL hangs far too often for it. */
+    /** <p>Whether SSL is the default, SSL hangs far too often for it. */
     private static final boolean DEFAULT_USE_SSL = false;
-    /** Time allowed for the name server lookup. */
+    /** <p>Time allowed for the name server lookup. */
     private static final long NS_TIMEOUT = 20*1000;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the bandwidth test runner. */
+    /** <p>Logger for the bandwidth test runner. */
     private final Log _log;
-    /** True while a test is running. */
+    /** <p>True while a test is running. */
     private final AtomicBoolean _running = new AtomicBoolean();
-    /** The test running now, null if none. */
+    /** <p>The test running now, null if none. */
     private static MLabRunner _instance;
 
     /**
-     * Gets the runner instance, creating it if none exists.
+     * <p>Gets the runner instance, creating it if none exists.
      *
      * @param ctx the application context
      * @return the runner for this context
@@ -66,7 +66,7 @@ public class MLabRunner {
     }
 
     /**
-     * Creates a new MLabRunner instance.
+     * <p>Creates a new MLabRunner instance.
      *
      * @param ctx the application context
      */
@@ -76,7 +76,7 @@ public class MLabRunner {
     }
 
     /**
-     * Check if a test is currently running.
+     * <p>Check if a test is currently running.
      *
      * @return true if a test is in progress
      */
@@ -85,7 +85,7 @@ public class MLabRunner {
     }
 
     /**
-     * Non-blocking, spawns a thread and returns immediately.
+     * <p>Non-blocking, spawns a thread and returns immediately.
      *
      * @param listener use to detect completion and get results
      * @return a ToolRun object which may be used to cancel the test,
@@ -97,7 +97,7 @@ public class MLabRunner {
     }
 
     /**
-     * Non-blocking, spawns a thread and returns immediately.
+     * <p>Non-blocking, spawns a thread and returns immediately.
      *
      * @param listener use to detect completion and get results
      * @param use_SSL whether to use SSL to talk to the servers
@@ -307,7 +307,7 @@ public class MLabRunner {
     }
 
     /**
-     * Non-blocking, spawns a thread and returns immediately.
+     * <p>Non-blocking, spawns a thread and returns immediately.
      *
      * @param target the task to run on the spawned thread
      */
@@ -324,19 +324,19 @@ public class MLabRunner {
     }
 
     /**
-     * Returned from runNDT
+     * <p>Returned from runNDT
      */
     public interface ToolRun {
-        /** Cancel the test */
+        /** <p>Cancel the test */
         public void cancel();
         /**
-         * Add a listener for test events
+         * <p>Add a listener for test events
          *
          * @param l listener to notify when the test is cancelled
          */
         public void addListener(ToolRunListener l);
         /**
-         * The current status
+         * <p>The current status
          *
          * @return the test status, empty when no test has been started
          */
@@ -344,14 +344,14 @@ public class MLabRunner {
     }
 
     /**
-     * Returned from runNDT
+     * <p>Returned from runNDT
      */
     private class ToolRunImpl implements ToolRun {
-        /** Runs one measurement tool. */
+        /** <p>Runs one measurement tool. */
         private ToolRunImpl() {}
-        /** Listeners of the test's progress. */
+        /** <p>Listeners of the test's progress. */
         private List<ToolRunListener> listeners = new ArrayList<>();
-        /** True once the test was cancelled. */
+        /** <p>True once the test was cancelled. */
         private boolean cancelled;
 
         public void cancel() {
@@ -391,45 +391,45 @@ public class MLabRunner {
         }
     }
 
-    /** The listener for ToolRun */
+    /** <p>The listener for ToolRun */
     public interface ToolRunListener {
-        /** Called when the test is cancelled */
+        /** <p>Called when the test is cancelled */
         public void cancelled();
         /**
-         * The current status
+         * <p>The current status
          *
          * @return status text for the test this listener is watching
          */
         public String getStatus();
     }
 
-    /** The parameter for {@link #runNDT} */
+    /** <p>The parameter for {@link #runNDT} */
     public interface ToolListener {
         /**
-         * Report a summary message
+         * <p>Report a summary message
          *
          * @param str summary line to show the user
          */
         public void reportSummary(String str);
         /**
-         * Report a detail message
+         * <p>Report a detail message
          *
          * @param str detail line to show the user
          */
         public void reportDetail(String str);
         /**
-         * Called when the test completes
+         * <p>Called when the test completes
          *
          * @param results test results keyed by result name, e.g. download speed
          */
         public void complete(Map<String,Object> results);
     }
 
-    /** Standalone test */
+    /** <p>Standalone test */
     private static class TestListener implements ToolListener {
-        /** Receives the speed test's progress. */
+        /** <p>Receives the speed test's progress. */
         private TestListener() {}
-        /** True once the test has finished. */
+        /** <p>True once the test has finished. */
         private final AtomicBoolean _complete = new AtomicBoolean();
 
         public void reportSummary(String str) {
@@ -446,7 +446,7 @@ public class MLabRunner {
         }
 
         /**
-         * Whether the test has finished.
+         * <p>Whether the test has finished.
          *
          * @return true if the test is done
          */
@@ -456,7 +456,7 @@ public class MLabRunner {
     }
 
     /**
-     * Standalone test
+     * <p>Standalone test
      *
      * @param args command line arguments
      */

@@ -39,7 +39,7 @@ import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 /**
- * Very simple web server.
+ * <p>Very simple web server.
  * <p>
  * Serve local files in the docs/ directory, for CSS and images in
  * error pages, using the reserved address proxy.i2p
@@ -51,12 +51,12 @@ import java.nio.charset.StandardCharsets;
  * @since 0.7.6, moved from I2PTunnelHTTPClient in 0.9
  */
 public abstract class LocalHTTPServer {
-    /** Construct the tunnel's local HTTP server. */
+    /** <p>Construct the tunnel's local HTTP server. */
     public LocalHTTPServer() {}
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(LocalHTTPServer.class);
-    /** Reply page for an unknown command. */
+    /** <p>Reply page for an unknown command. */
     private final static String ERR_404 =
          "HTTP/1.1 404 Not Found\r\n"+
          "Content-Type: text/plain\r\n"+
@@ -64,7 +64,7 @@ public abstract class LocalHTTPServer {
          "\r\n"+
          "HTTP Proxy local file not found";
 
-    /** Reply page when adding a tunnel fails. */
+    /** <p>Reply page when adding a tunnel fails. */
     private final static String ERR_ADD =
          "HTTP/1.1 409 Bad\r\n"+
          "Content-Type: text/plain\r\n"+
@@ -72,7 +72,7 @@ public abstract class LocalHTTPServer {
          "\r\n"+
          "Add to addressbook failed - bad parameters";
 
-    /** Reply page when a query cannot be decoded at all. */
+    /** <p>Reply page when a query cannot be decoded at all. */
     private final static String ERR_QUERY =
          "HTTP/1.1 400 Bad\r\n"+
          "Content-Type: text/plain\r\n"+
@@ -80,7 +80,7 @@ public abstract class LocalHTTPServer {
          "\r\n"+
          "Bad query - undecodable parameters";
 
-    /** Reply page when a base32 address is invalid. */
+    /** <p>Reply page when a base32 address is invalid. */
     private final static String ERR_B32 =
          "HTTP/1.1 400 Bad\r\n"+
          "Content-Type: text/plain\r\n"+
@@ -88,7 +88,7 @@ public abstract class LocalHTTPServer {
          "\r\n"+
          "B32 update failed - bad parameters";
 
-    /** Reply page for a successful command. */
+    /** <p>Reply page for a successful command. */
     private final static String OK =
          "HTTP/1.1 200 OK\r\n" +
          "Content-Type: text/plain\r\n" +
@@ -97,7 +97,7 @@ public abstract class LocalHTTPServer {
          "\r\n"+
          "I2P HTTP proxy OK";
 
-    /** Reply page carrying a freshly generated destination. */
+    /** <p>Reply page carrying a freshly generated destination. */
     private final static String NEWKEY =
          "HTTP/1.1 200 OK\r\n" +
          "Content-Type: text/html; charset=UTF-8\r\n" +
@@ -106,17 +106,17 @@ public abstract class LocalHTTPServer {
          "Connection: close\r\n"+
          "\r\n";
 
-    /** Stylesheet links shared by the reply pages. */
+    /** <p>Stylesheet links shared by the reply pages. */
     private final static String headerLinks =
         "<link href=\"http://proxy.i2p/themes/console/default/proxy.css\" rel=stylesheet>\n" +
         "<link rel=icon href=\"http://proxy.i2p/themes/console/default/images/favicon.svg\">\n";
 
-    /** Logo block shared by the reply pages. */
+    /** <p>Logo block shared by the reply pages. */
     private final static String logo =
         "<img src=\"http://proxy.i2p/themes/console/default/images/i2plogo.png\" alt=\"I2P+ Router Console\" border=0>";
 
     /**
-     * The response headers for a file served out of docs/themes to the proxy's
+     * <p>The response headers for a file served out of docs/themes to the proxy's
      * own pages.
      * <p>
      * Only a font carries Access-Control-Allow-Origin. A stylesheet, an image or
@@ -149,7 +149,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Very simple web server.
+     * <p>Very simple web server.
      * <p>
      * Serve local files in the docs/ directory, for CSS and images in
      * error pages, using the reserved address proxy.i2p
@@ -430,7 +430,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Send the redirect result page to the browser.
+     * <p>Send the redirect result page to the browser.
      *
      * @param out the stream to write the HTTP response to
      * @param success true if the entry was saved to the addressbook, false to report the failure
@@ -481,7 +481,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Write a blinding info redirect page to the output stream.
+     * <p>Write a blinding info redirect page to the output stream.
      *
      * @param out the output stream to write to
      * @param host the blinded host
@@ -518,7 +518,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Parse an encoded query.
+     * <p>Parse an encoded query.
      * Only supports ONE value per key.
      *
      * @param query an ENCODED query, non-null
@@ -558,7 +558,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Decode percent-encoded (%xx) strings.
+     * <p>Decode percent-encoded (%xx) strings.
      * <p>
      * A run of escapes is one byte sequence, decoded as UTF-8, so a character
      * encoded as several %xx pairs comes back as that character. A bare '%', an
@@ -604,7 +604,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Decodes one run of escaped bytes as UTF-8, refusing anything the encoder
+     * <p>Decodes one run of escaped bytes as UTF-8, refusing anything the encoder
      * would not have written.
      *
      * @param escaped the bytes the escapes decoded to
@@ -622,11 +622,11 @@ public abstract class LocalHTTPServer {
         }
     }
 
-    /** These strings go in the jar, not the war. */
+    /** <p>These strings go in the jar, not the war. */
     private static final String BUNDLE_NAME = "net.i2p.i2ptunnel.proxy.messages";
 
     /**
-     * Translate a message key using the proxy message bundle.
+     * <p>Translate a message key using the proxy message bundle.
      *
      * @param key the message key to translate
      * @return the translated string
@@ -636,7 +636,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Translate a message key with one parameter.
+     * <p>Translate a message key with one parameter.
      *
      * @param key the message key to translate
      * @param o the parameter to substitute for {0}
@@ -647,7 +647,7 @@ public abstract class LocalHTTPServer {
     }
 
     /**
-     * Translate a message key with two parameters.
+     * <p>Translate a message key with two parameters.
      *
      * @param key the message key to translate
      * @param o the parameter to substitute for {0}

@@ -1,31 +1,31 @@
 package org.rrd4j.graph;
 
 /**
- * Configuration settings for time axis in RRD graphs. Defines major/minor grid units, label
+ * <p>Configuration settings for time axis in RRD graphs. Defines major/minor grid units, label
  * formatting, and time span settings.
  */
 class TimeAxisSetting {
-    /** Seconds covered by each pixel of the graph. */
+    /** <p>Seconds covered by each pixel of the graph. */
     final long secPerPix;
-    /** Interval between major grid lines. */
+    /** <p>Interval between major grid lines. */
     final TimeUnit majorUnit;
-    /** How many major grid lines to draw. */
+    /** <p>How many major grid lines to draw. */
     final int majorUnitCount;
-    /** Interval between minor grid lines. */
+    /** <p>Interval between minor grid lines. */
     final TimeUnit minorUnit;
-    /** How many minor grid lines to draw. */
+    /** <p>How many minor grid lines to draw. */
     final int minorUnitCount;
-    /** Interval between axis labels. */
+    /** <p>Interval between axis labels. */
     final TimeUnit labelUnit;
-    /** How many axis labels to draw. */
+    /** <p>How many axis labels to draw. */
     final int labelUnitCount;
-    /** How many label units each label spans. */
+    /** <p>How many label units each label spans. */
     final int labelSpan;
-    /** How a label's time is rendered. */
+    /** <p>How a label's time is rendered. */
     final TimeLabelFormat format;
 
     /**
-     * Configure a time axis.
+     * <p>Configure a time axis.
      *
      * @param secPerPix seconds covered by each pixel
      * @param minorUnit interval between minor grid lines
@@ -59,7 +59,7 @@ class TimeAxisSetting {
     }
 
     /**
-     * Configure a time axis with a default label format.
+     * <p>Configure a time axis with a default label format.
      *
      * @param secPerPix seconds covered by each pixel
      * @param minorUnit interval between minor grid lines
@@ -91,7 +91,7 @@ class TimeAxisSetting {
     }
 
     /**
-     * Copy another axis configuration.
+     * <p>Copy another axis configuration.
      *
      * @param s the settings to copy
      */
@@ -108,7 +108,7 @@ class TimeAxisSetting {
     }
 
     /**
-     * Configure a time axis from unit counts resolved against the default unit table.
+     * <p>Configure a time axis from unit counts resolved against the default unit table.
      *
      * @param minorUnit minor grid unit index
      * @param minorUnitCount how many minor grid lines to draw
@@ -140,7 +140,7 @@ class TimeAxisSetting {
                 format);
     }
     /**
-     * With label format
+     * <p>With label format
      * @param f the label format applied to the axis tick labels in the returned copy
      * @return a copy of this setting carrying the given label format
      */

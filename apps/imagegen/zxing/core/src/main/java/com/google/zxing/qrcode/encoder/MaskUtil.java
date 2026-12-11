@@ -17,25 +17,26 @@
 package com.google.zxing.qrcode.encoder;
 
 /**
- * Utility class for QR code mask operations.
+ * <p>Utility class for QR code mask operations.
  */
 final class MaskUtil {
 
-  /** Penalty weight for runs of five like modules, spec section 6.8.2.1. */
+  /** <p>Penalty weight for runs of five like modules, spec section 6.8.2.1. */
   private static final int N1 = 3;
-  /** Penalty weight for 2x2 blocks of like modules. */
+  /** <p>Penalty weight for 2x2 blocks of like modules. */
   private static final int N2 = 3;
-  /** Penalty weight for finder-like patterns. */
+  /** <p>Penalty weight for finder-like patterns. */
   private static final int N3 = 40;
-  /** Penalty weight for dark-light imbalance. */
+  /** <p>Penalty weight for dark-light imbalance. */
   private static final int N4 = 10;
 
-  /** Utility class, not intended for instantiation. */
+  /** <p>Utility class, not intended for instantiation. */
   private MaskUtil() {
     // do nothing
   }
 
   /**
+   * <p>
    * Apply mask penalty rule 1 and return the penalty. Find repetitive cells with the same color and
    * give penalty to them. Example: 00000 or 11111.
    *
@@ -47,6 +48,7 @@ final class MaskUtil {
   }
 
   /**
+   * <p>
    * Apply mask penalty rule 2 and return the penalty. Find 2x2 blocks with the same color and give
    * penalty to them. This is actually equivalent to the spec's rule, which is to find MxN blocks and give a
    * penalty proportional to (M-1)x(N-1), because this is the number of 2x2 blocks inside such a block.
@@ -72,7 +74,7 @@ final class MaskUtil {
   }
 
   /**
-   * Apply mask penalty rule 3 and return the penalty. Find consecutive runs of 1:1:3:1:1:4
+   * <p>Apply mask penalty rule 3 and return the penalty. Find consecutive runs of 1:1:3:1:1:4
    * starting with black, or 4:1:1:3:1:1 starting with white, and give penalty to them.  If we
    * find patterns like 000010111010000, we give penalty once.
    *
@@ -115,7 +117,7 @@ final class MaskUtil {
   }
 
   /**
-   * Checks whether a stretch of one row is all white.
+   * <p>Checks whether a stretch of one row is all white.
    *
    * @param rowArray the row's modules
    * @param from the first column to check
@@ -134,7 +136,7 @@ final class MaskUtil {
   }
 
   /**
-   * Checks whether a stretch of one column is all white.
+   * <p>Checks whether a stretch of one column is all white.
    *
    * @param array the symbol's rows
    * @param col the column to check
@@ -154,7 +156,7 @@ final class MaskUtil {
   }
 
   /**
-   * Apply mask penalty rule 4 and return the penalty. Calculate the ratio of dark cells and give
+   * <p>Apply mask penalty rule 4 and return the penalty. Calculate the ratio of dark cells and give
    * penalty if the ratio is far from 50%. It gives 10 penalty for 5% distance.
    *
    * @param matrix the byte matrix
@@ -179,7 +181,7 @@ final class MaskUtil {
   }
 
   /**
-   * Return the mask bit for "getMaskPattern" at "x" and "y". See 8.8 of JISX0510:2004 for mask
+   * <p>Return the mask bit for "getMaskPattern" at "x" and "y". See 8.8 of JISX0510:2004 for mask
    * pattern conditions.
    *
    * @param maskPattern the mask pattern
@@ -225,7 +227,7 @@ final class MaskUtil {
   }
 
   /**
-   * Helper function for applyMaskPenaltyRule1. We need this for doing this calculation in both
+   * <p>Helper function for applyMaskPenaltyRule1. We need this for doing this calculation in both
    * vertical and horizontal orders respectively.
    *
    * @param matrix the QR code matrix to scan

@@ -11,7 +11,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.transport.Transport;
 
 /**
- * A peer profile must only ever hold evidence it can date honestly.
+ * <p>A peer profile must only ever hold evidence it can date honestly.
  *
  * <p>Three failures share one root: a measurement was stamped with when it was
  * <em>read</em> rather than when it was <em>taken</em>. That makes an old reading
@@ -25,7 +25,7 @@ import net.i2p.router.transport.Transport;
 public class LatencyMeasurementFidelityTest {
 
     /**
-     * A profile, plus a timestamp the profile's own clock will agree with.
+     * <p>A profile, plus a timestamp the profile's own clock will agree with.
      *
      * <p>setFirstHopRtt stores the timestamp it is handed and getFirstHopRtt
      * judges it against the context clock, so the two have to come from the same
@@ -50,7 +50,7 @@ public class LatencyMeasurementFidelityTest {
     // ---------------- calibrated threshold scaling ----------------
 
     /**
-     * The bound a profile is judged against is the baseline times the multiple.
+     * <p>The bound a profile is judged against is the baseline times the multiple.
      *
      * <p>This is the whole point of the calibration: the baseline is where a
      * transport's population starts, so a peer may sit well above it and still
@@ -65,7 +65,7 @@ public class LatencyMeasurementFidelityTest {
     }
 
     /**
-     * A multiple of one or less must not silently widen, which would make the
+     * <p>A multiple of one or less must not silently widen, which would make the
      * bound vacuous and the calibration meaningless.
      */
     @Test
@@ -76,7 +76,7 @@ public class LatencyMeasurementFidelityTest {
     }
 
     /**
-     * "No opinion yet" must survive scaling as a negative, not become zero.
+     * <p>"No opinion yet" must survive scaling as a negative, not become zero.
      *
      * <p>A zero or negative threshold is skipped by the caller, so collapsing
      * -1 to 0 here would not change this decision - but it would make the
@@ -89,7 +89,7 @@ public class LatencyMeasurementFidelityTest {
     }
 
     /**
-     * Overflow must saturate, not wrap.
+     * <p>Overflow must saturate, not wrap.
      *
      * <p>A wrapped long would land negative and read as "no opinion", silently
      * switching the check off - the exact opposite of what a huge baseline means.
@@ -104,7 +104,7 @@ public class LatencyMeasurementFidelityTest {
     // ---------------- a sample may never predate the stored one ----------------
 
     /**
-     * An older sample must be discarded outright.
+     * <p>An older sample must be discarded outright.
      *
      * <p>This is the defect: a transport whose reading is old but not yet expired
      * re-submits that same number every cycle. Without this rule the stored value
@@ -123,7 +123,7 @@ public class LatencyMeasurementFidelityTest {
                      80, p.getFirstHopRtt(NOW));
     }
 
-    /** An equally-timed re-submission of the same value is harmless. */
+    /** <p>An equally-timed re-submission of the same value is harmless. */
     @Test
     public void testSameTimestampSampleIsAccepted() {
         PeerProfile p = profile();
@@ -133,7 +133,7 @@ public class LatencyMeasurementFidelityTest {
     }
 
     /**
-     * A newer sample is damped into the stored average, not substituted for it.
+     * <p>A newer sample is damped into the stored average, not substituted for it.
      *
      * <p>Pinned because the damping is deliberate: one noisy reading should not
      * set the value on its own. The exact figure is 0.75*80 + 0.25*20 = 65.
@@ -147,7 +147,7 @@ public class LatencyMeasurementFidelityTest {
     }
 
     /**
-     * Once the stored reading has aged past the validity window it reads back
+     * <p>Once the stored reading has aged past the validity window it reads back
      * unknown, which is what the coverage count keys on.
      *
      * <p>This is the property that lets coverage be measured honestly: a peer
@@ -165,7 +165,7 @@ public class LatencyMeasurementFidelityTest {
     }
 
     /**
-     * A sample older than the validity window replaces the value outright rather
+     * <p>A sample older than the validity window replaces the value outright rather
      * than being averaged into it, so expired evidence cannot drag a live one
      * back toward a value nothing has measured for hours.
      */
@@ -179,7 +179,7 @@ public class LatencyMeasurementFidelityTest {
                      30, p.getFirstHopRtt(NOW));
     }
 
-    /** An unknown sample is ignored rather than stored as zero latency. */
+    /** <p>An unknown sample is ignored rather than stored as zero latency. */
     @Test
     public void testNonPositiveSampleIsIgnored() {
         PeerProfile p = profile();
@@ -192,7 +192,7 @@ public class LatencyMeasurementFidelityTest {
     // ---------------- transport measurement time contract ----------------
 
     /**
-     * The two transport sentinels must stay distinct and negative.
+     * <p>The two transport sentinels must stay distinct and negative.
      *
      * <p>{@code RTT_TIME_UNKNOWN} means the transport does not record when it
      * measured, and {@code RTT_TIME_CURRENT} means its reading is refreshed by

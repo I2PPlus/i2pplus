@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The SYN accept-queue expire rate the adaptive stress clamp is built on. The
+ * <p>The SYN accept-queue expire rate the adaptive stress clamp is built on. The
  * counters feeding it were volatile ints incremented with ++ by 4-16 accept
  * workers and the SynReaper, so updates were lost and the clamp decided on a
  * number that did not reflect the traffic.
@@ -15,7 +15,7 @@ import org.junit.Test;
  */
 public class ConnectionHandlerSynExpireRateTest {
 
-    /** No traffic in the window means no evidence, reported as -1 so the clamp stays off. */
+    /** <p>No traffic in the window means no evidence, reported as -1 so the clamp stays off. */
     @Test
     public void testNoEvidenceIsMinusOne() {
         assertEquals(-1, ConnectionHandler.synExpireRatePct(0, 0));
@@ -23,7 +23,7 @@ public class ConnectionHandlerSynExpireRateTest {
         assertEquals(-1, ConnectionHandler.synExpireRatePct(-1, 0));
     }
 
-    /** Traffic with nothing expired is a clean 0. */
+    /** <p>Traffic with nothing expired is a clean 0. */
     @Test
     public void testNothingExpiredIsZero() {
         assertEquals(0, ConnectionHandler.synExpireRatePct(1, 0));
@@ -31,7 +31,7 @@ public class ConnectionHandlerSynExpireRateTest {
         assertEquals(0, ConnectionHandler.synExpireRatePct(1000, -3));
     }
 
-    /** Exact rates. */
+    /** <p>Exact rates. */
     @Test
     public void testExactRates() {
         assertEquals(100, ConnectionHandler.synExpireRatePct(1, 1));
@@ -40,7 +40,7 @@ public class ConnectionHandlerSynExpireRateTest {
         assertEquals(40, ConnectionHandler.synExpireRatePct(10, 4));
     }
 
-    /** Integer truncation, pinned so a future rounding change is a deliberate one. */
+    /** <p>Integer truncation, pinned so a future rounding change is a deliberate one. */
     @Test
     public void testTruncatesTowardZero() {
         assertEquals(33, ConnectionHandler.synExpireRatePct(3, 1));
@@ -49,7 +49,7 @@ public class ConnectionHandlerSynExpireRateTest {
     }
 
     /**
-     * A SYN enqueued in one window and reaped in the next counts as expired here
+     * <p>A SYN enqueued in one window and reaped in the next counts as expired here
      * without having been processed here, so the raw ratio can exceed 1. The
      * documented range is [0,100], so it must be clamped.
      */
@@ -60,7 +60,7 @@ public class ConnectionHandlerSynExpireRateTest {
         assertEquals(100, ConnectionHandler.synExpireRatePct(1, Integer.MAX_VALUE));
     }
 
-    /** The clamp threshold the metric is compared against must be reachable. */
+    /** <p>The clamp threshold the metric is compared against must be reachable. */
     @Test
     public void testThresholdIsReachable() {
         int atThreshold = ConnectionHandler.synExpireRatePct(100, ConnectionHandler.SYN_EXPIRE_THRESHOLD_DEFAULT);

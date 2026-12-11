@@ -1,15 +1,15 @@
 package org.rrd4j.core.timespec;
 
-/** Tokenizes at-style time specification strings into tokens. */
+/** <p>Tokenizes at-style time specification strings into tokens. */
 class TimeScanner {
-    /** The text being scanned for a time. */
+    /** <p>The text being scanned for a time. */
     private final String dateString;
-    /** Where the scanner is in the text, and where it was before the last token. */
+    /** <p>Where the scanner is in the text, and where it was before the last token. */
     private int pos, pos_save;
-    /** The token just read, and the one before it. */
+    /** <p>The token just read, and the one before it. */
     private TimeToken token, token_save;
 
-    /** Keyword tokens for time specification parsing */
+    /** <p>Keyword tokens for time specification parsing */
     static final TimeToken[] WORDS = {
         new TimeToken("midnight", TimeToken.MIDNIGHT), /* 00:00:00 of today or tomorrow */
         new TimeToken("noon", TimeToken.NOON), /* 12:00:00 of today or tomorrow */
@@ -66,7 +66,7 @@ class TimeScanner {
         new TimeToken(null, 0) /* SENTINEL */
     };
 
-    /** Multiplier tokens for relative time offsets */
+    /** <p>Multiplier tokens for relative time offsets */
     static final TimeToken[] MULTIPLIERS = {
         new TimeToken("second", TimeToken.SECONDS), /* seconds multiplier */
         new TimeToken("seconds", TimeToken.SECONDS), /* (pluralized) */
@@ -97,13 +97,13 @@ class TimeScanner {
         new TimeToken(null, 0) /* SENTINEL */
     };
     /**
-     * Token table the scanner currently matches against, switched between
+     * <p>Token table the scanner currently matches against, switched between
      * WORDS and MULTIPLIERS by setContext
      */
     TimeToken[] specials = WORDS;
 
     /**
-     * At-style time specification string to tokenize.
+     * <p>At-style time specification string to tokenize.
      * @param dateString at-style time specification string to tokenize
      */
     public TimeScanner(String dateString) {
@@ -111,14 +111,14 @@ class TimeScanner {
     }
 
     /**
-     * Switch token context between words and multipliers
+     * <p>Switch token context between words and multipliers
      * @param parsingWords true to look up word tokens, false to look up multipliers
      */
     void setContext(boolean parsingWords) {
         specials = parsingWords ? WORDS : MULTIPLIERS;
     }
     /**
-     * Next token from the date string.
+     * <p>Next token from the date string.
      * @return the next token, EOF once the string is exhausted
      */
     TimeToken nextToken() {
@@ -176,7 +176,7 @@ class TimeScanner {
         return token = new TimeToken(null, TimeToken.EOF);
     }
     /**
-     * Resolve ambiguous MONTHS_MINUTES token to months or minutes.
+     * <p>Resolve ambiguous MONTHS_MINUTES token to months or minutes.
      * @param newId the MONTHS or MINUTES token id the surrounding context implies
      * @return the same token value re-tagged with the resolved id
      */
@@ -185,13 +185,13 @@ class TimeScanner {
         assert newId == TimeToken.MONTHS || newId == TimeToken.MINUTES;
         return token = new TimeToken(token.value, newId);
     }
-    /** Save current tokenizer position for backtracking. */
+    /** <p>Save current tokenizer position for backtracking. */
     void saveState() {
         token_save = token;
         pos_save = pos;
     }
     /**
-     * Restore previously saved tokenizer position.
+     * <p>Restore previously saved tokenizer position.
      * @return the token that was current when the state was saved
      */
     TimeToken restoreState() {
@@ -199,7 +199,7 @@ class TimeScanner {
         return token = token_save;
     }
     /**
-     * Recognizes one word of the date text.
+     * <p>Recognizes one word of the date text.
      *
      * @param arg the word to recognize
      * @return the token's type

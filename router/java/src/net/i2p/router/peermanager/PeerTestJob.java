@@ -26,6 +26,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
+ * <p>
  * Periodically tests selected peers to gather real-time performance data and update peer profiles.
  * <p>This job runs continuously when enabled, selecting peers based on bandwidth tier, reachability,
  * and version compatibility. Tests are performed by sending a DatabaseStoreMessage containing the
@@ -51,35 +52,35 @@ import net.i2p.util.VersionComparator;
  * </ul>
  */
 public class PeerTestJob extends JobImpl {
-    /** Logger for peer tests. */
+    /** <p>Logger for peer tests. */
     private final Log _log;
-    /** The peer manager we report results to. */
+    /** <p>The peer manager we report results to. */
     private PeerManager _manager;
-    /** Whether to continue testing. */
+    /** <p>Whether to continue testing. */
     private boolean _keepTesting;
-    /** Peers tested before the random ones. */
+    /** <p>Peers tested before the random ones. */
     private final List<Hash> _priorityPeers = new ArrayList<>();
-    /** Default delay between peer tests. */
+    /** <p>Default delay between peer tests. */
     private static final long DEFAULT_PEER_TEST_DELAY = 5*60*1000L;
     /**
-     * Property key setting the pause before a peer test starts.
+     * <p>Property key setting the pause before a peer test starts.
      */
     public static final String PROP_PEER_TEST_DELAY = "router.peerTestDelay";
-    /** Default number of peers to test concurrently. */
+    /** <p>Default number of peers to test concurrently. */
     private static final int DEFAULT_PEER_TEST_CONCURRENCY = 1;
     /**
-     * Property key setting how many peers are tested at once.
+     * <p>Property key setting how many peers are tested at once.
      */
     public static final String PROP_PEER_TEST_CONCURRENCY = "router.peerTestConcurrency";
-    /** Default timeout in milliseconds. */
+    /** <p>Default timeout in milliseconds. */
     private static final int DEFAULT_PEER_TEST_TIMEOUT = 10000;
     /**
-     * Property key setting how long a peer test may take, in milliseconds.
+     * <p>Property key setting how long a peer test may take, in milliseconds.
      */
     public static final String PROP_PEER_TEST_TIMEOUT = "router.peerTestTimeout";
 
     /**
-     * Creates a new PeerTestJob instance and initializes required statistics.
+     * <p>Creates a new PeerTestJob instance and initializes required statistics.
      *
      * @param context the router context for accessing services like logging and statistics
      */
@@ -93,7 +94,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Average successful peer test time over the last minute.
+     * <p>Average successful peer test time over the last minute.
      *
      * @return average test time in milliseconds, or 0 if no context available
      */
@@ -106,7 +107,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Total average peer test time over the last hour, including slow tests.
+     * <p>Total average peer test time over the last hour, including slow tests.
      *
      * @return total average test time in milliseconds, or 0 if no context available
      * @since 0.9.49+
@@ -121,19 +122,19 @@ public class PeerTestJob extends JobImpl {
         return (int) rok.getLifetimeAverageValue() + (int) rtooslow.getLifetimeAverageValue();
     }
 
-    /** Uptime threshold for the aggressive startup profiling phase (4 hours). */
+    /** <p>Uptime threshold for the aggressive startup profiling phase (4 hours). */
     private static final long STARTUP_PHASE_MS = 4 * 60 * 60 * 1000L;
-    /** Uptime threshold for the warm-up decay phase (12 hours). */
+    /** <p>Uptime threshold for the warm-up decay phase (12 hours). */
     private static final long WARMUP_PHASE_MS = 12 * 60 * 60 * 1000L;
-    /** Delay during the aggressive startup phase. */
+    /** <p>Delay during the aggressive startup phase. */
     private static final long STARTUP_DELAY_MS = 3 * 1000L;
-    /** Delay during the warm-up decay phase. */
+    /** <p>Delay during the warm-up decay phase. */
     private static final long WARMUP_DELAY_MS = 5 * 1000L;
-    /** Delay during steady state. */
+    /** <p>Delay during steady state. */
     private static final long STEADY_DELAY_MS = 8 * 1000L;
 
     /**
-     * Calculates the delay before starting the next round of peer tests.
+     * <p>Calculates the delay before starting the next round of peer tests.
      * <p>Three-phase decay based on uptime:</p>
      * <ul>
      * <li>0–4 hours (startup): 3s — aggressively profile all fast peers</li>
@@ -158,7 +159,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Determines the timeout for individual peer tests with automatic adjustment.
+     * <p>Determines the timeout for individual peer tests with automatic adjustment.
      * <p>Ensures timeout is never set below the average successful test time
      * to avoid false timeouts during normal operation.</p>
      *
@@ -175,7 +176,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Determines the number of peers to test concurrently based on router uptime.
+     * <p>Determines the number of peers to test concurrently based on router uptime.
      * <p>Three-phase decay:</p>
      * <ul>
      * <li>0–4 hours (startup): 4 — profile all fast peers quickly</li>
@@ -199,7 +200,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Starts the peer testing process.
+     * <p>Starts the peer testing process.
      * <p>Schedules the first test run with the configured delay. If uptime is
      * under 3 minutes, the log notes that testing will commence shortly.</p>
      *
@@ -221,7 +222,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Stops the peer testing process gracefully.
+     * <p>Stops the peer testing process gracefully.
      * <p>The current test round will complete, but no new rounds will be scheduled.</p>
      */
     public synchronized void stopTesting() {
@@ -230,7 +231,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Schedule peers for priority testing (e.g., from slow tunnels).
+     * <p>Schedule peers for priority testing (e.g., from slow tunnels).
      * These peers will be tested on the next test cycle before other peers.
      *
      * @param peers list of peer hashes to test urgently
@@ -251,7 +252,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue and the logs,
      *         "Test Peers"
@@ -259,7 +260,7 @@ public class PeerTestJob extends JobImpl {
     public String getName() { return "Test Peers"; }
 
     /**
-     * Main job execution loop that performs peer testing with adaptive scheduling.
+     * <p>Main job execution loop that performs peer testing with adaptive scheduling.
      * <p>
      * Process flow:
      * <ol>
@@ -325,7 +326,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Selects peers for testing based on performance and capability criteria.
+     * <p>Selects peers for testing based on performance and capability criteria.
      * <p><b>Selection Criteria:</b></p>
      * <ul>
      * <li><b>Priority:</b> peers recorded from slow tunnels, tested first</li>
@@ -429,7 +430,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Fire off the necessary jobs and messages to test the given peer
+     * <p>Fire off the necessary jobs and messages to test the given peer
      * The message is a store of the peer's RI to itself,
      * with a reply token.
      *
@@ -484,7 +485,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * What tunnel will we send the test out through?
+     * <p>What tunnel will we send the test out through?
      *
      * @return tunnel id (or null if none are found)
      */
@@ -493,7 +494,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * What tunnel will we get replies through?
+     * <p>What tunnel will we get replies through?
      *
      * @return tunnel id (or null if none are found)
      */
@@ -502,7 +503,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Build a message to test the peer with.
+     * <p>Build a message to test the peer with.
      * The message is a store of the peer's RI to itself,
      * with a reply token.
      *
@@ -524,7 +525,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Selection priority for a test candidate: tier first (fast 0, high-cap 1,
+     * <p>Selection priority for a test candidate: tier first (fast 0, high-cap 1,
      * other 2), then staleness of the persisted tunnel-test EWMA so never-tested
      * peers go first.
      * <p>
@@ -546,7 +547,7 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Cached peer data to eliminate repeated lookups and string parsing.
+     * <p>Cached peer data to eliminate repeated lookups and string parsing.
      * <p>This class consolidates all frequently accessed peer information into a single
      * object, reducing database queries and improving performance during peer testing.
      * All data is immutable once created, making it thread-safe for concurrent testing.</p>
@@ -560,26 +561,26 @@ public class PeerTestJob extends JobImpl {
      */
     private static class PeerData {
         /**
-         * Precomputed tier priority, 0 (fast) to 2 (other). Assigned before
+         * <p>Precomputed tier priority, 0 (fast) to 2 (other). Assigned before
          * sorting; see {@link PeerTestJob#tierRank}.
          * @since 0.9.71+
          */
         int tierRank;
-        /** The peer's RouterInfo from the network database (null if not found locally). */
+        /** <p>The peer's RouterInfo from the network database (null if not found locally). */
         final RouterInfo routerInfo;
-        /** The peer's performance profile (null if no profile exists). */
+        /** <p>The peer's performance profile (null if no profile exists). */
         final PeerProfile profile;
-        /** Shortened hash identifier for logging (first 6 chars of base64). */
+        /** <p>Shortened hash identifier for logging (first 6 chars of base64). */
         final String shortHash;
-        /** Whether the peer has the reachable capability flag. */
+        /** <p>Whether the peer has the reachable capability flag. */
         final boolean isReachable;
-        /** The peer's bandwidth tier (O, P, X, K, L, M, N) or empty string. */
+        /** <p>The peer's bandwidth tier (O, P, X, K, L, M, N) or empty string. */
         final String bandwidthTier;
-        /** Raw capabilities string from {@link RouterInfo} (may be null). */
+        /** <p>Raw capabilities string from {@link RouterInfo} (may be null). */
         final String capabilities;
 
         /**
-         * Creates a new PeerData instance by looking up all necessary information.
+         * <p>Creates a new PeerData instance by looking up all necessary information.
          *
          * @param ctx the router context for accessing network database and profiles
          * @param peerHash the hash of the peer to gather data for
@@ -607,7 +608,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Order candidates by tier, then by staleness of the persisted
+         * <p>Order candidates by tier, then by staleness of the persisted
          * tunnel-test EWMA (never tested first).
          * <p>
          * Reads only precomputed fields, so the sort performs no lock
@@ -627,22 +628,22 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Simple selector looking for a dbStore of the peer specified.
+     * <p>Simple selector looking for a dbStore of the peer specified.
      */
     private class ReplySelector implements MessageSelector {
-        /** When the selector stops matching. */
+        /** <p>When the selector stops matching. */
         private final long _expiration;
-        /** The nonce the reply must carry. */
+        /** <p>The nonce the reply must carry. */
         private final long _nonce;
-        /** The peer being tested. */
+        /** <p>The peer being tested. */
         private final Hash _peer;
-        /** Base64 prefix of the peer, for the logs. */
+        /** <p>Base64 prefix of the peer, for the logs. */
         private final String _shortHash;
-        /** True once the reply matched. */
+        /** <p>True once the reply matched. */
         private boolean _matchFound;
 
         /**
-         * Records the peer, nonce and expiry this outstanding test expects.
+         * <p>Records the peer, nonce and expiry this outstanding test expects.
          *
          * @param peer the peer being tested
          * @param nonce the nonce the reply must carry
@@ -656,18 +657,18 @@ public class PeerTestJob extends JobImpl {
             _matchFound = false;
         }
         /**
-         * Whether to keep matching replies for this test.
+         * <p>Whether to keep matching replies for this test.
          */
         public boolean continueMatching() { return false; }
         /**
-         * Expiration time of this reply match.
+         * <p>Expiration time of this reply match.
          *
          * @return the time in milliseconds after which this selector stops
          *         matching replies to the outstanding test
          */
         public long getExpiration() { return _expiration; }
         /**
-         * Whether the message matches this test.
+         * <p>Whether the message matches this test.
          *
          * @return true only for a DeliveryStatusMessage whose message ID equals
          *         the nonce this test is waiting on
@@ -703,7 +704,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Checks whether the peer is in the slow tier.
+         * <p>Checks whether the peer is in the slow tier.
          *
          * @param data the peer's test data
          * @return true if the peer is slow
@@ -714,7 +715,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Handles a successful test of a slow-tier peer.
+         * <p>Handles a successful test of a slow-tier peer.
          *
          * @param prof the peer's profile
          */
@@ -727,7 +728,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Handles a peer test timeout.
+         * <p>Handles a peer test timeout.
          *
          * @param data the peer's test data
          * @param timeLeft time left in the job
@@ -748,7 +749,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Checks whether the peer is in the high bandwidth tier.
+         * <p>Checks whether the peer is in the high bandwidth tier.
          *
          * @param data the peer's test data
          * @return true if the peer is high bandwidth
@@ -759,7 +760,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Records a successful test and updates the profile.
+         * <p>Records a successful test and updates the profile.
          *
          * @param data the peer's test data
          * @param timeout the test timeout used
@@ -802,7 +803,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Checks whether the peer is high or mid bandwidth.
+         * <p>Checks whether the peer is high or mid bandwidth.
          *
          * @param data the peer's test data
          * @return true if the peer is high or mid bandwidth
@@ -812,13 +813,13 @@ public class PeerTestJob extends JobImpl {
                    data.bandwidthTier.equals("X") || data.bandwidthTier.equals("N");
         }
         /**
-         * Whether a matching reply was found.
+         * <p>Whether a matching reply was found.
          *
          * @return true if the reply matched
          */
         public boolean matchFound() { return _matchFound; }
         /**
-         * String form of this selector for logging.
+         * <p>String form of this selector for logging.
          */
         @Override
         public String toString() {
@@ -827,20 +828,20 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
-     * Called when the peer's response is found.
+     * <p>Called when the peer's response is found.
      */
     private class PeerReplyFoundJob extends JobImpl implements ReplyJob {
-        /** The peer that replied. */
+        /** <p>The peer that replied. */
         private final RouterInfo _peer;
-        /** When the test started. */
+        /** <p>When the test started. */
         private final long _testBegin;
-        /** The tunnel the reply arrived on. */
+        /** <p>The tunnel the reply arrived on. */
         private final TunnelInfo _replyTunnel;
-        /** The tunnel the test was sent on. */
+        /** <p>The tunnel the test was sent on. */
         private final TunnelInfo _sendTunnel;
 
         /**
-         * Starts the clock when the tested peer's reply arrived.
+         * <p>Starts the clock when the tested peer's reply arrived.
          *
          * @param context the router context
          * @param peer the peer that replied
@@ -855,14 +856,14 @@ public class PeerTestJob extends JobImpl {
             _testBegin = context.clock().now();
         }
         /**
-         * Name of this job.
+         * <p>Name of this job.
          *
          * @return the name this job is listed under in the job queue and the logs,
          *         "Verify Peer Test"
          */
         public String getName() { return "Verify Peer Test"; }
         /**
-         * Process the matched reply and record the test result.
+         * <p>Process the matched reply and record the test result.
          */
         public void runJob() {
             long responseTime = getContext().clock().now() - _testBegin;
@@ -924,7 +925,7 @@ public class PeerTestJob extends JobImpl {
         }
 
         /**
-         * Store the message for this job.
+         * <p>Store the message for this job.
          */
         public void setMessage(I2NPMessage message) {
             // noop
@@ -932,20 +933,20 @@ public class PeerTestJob extends JobImpl {
 
     }
     /**
-     * Called when the peer's response times out.
+     * <p>Called when the peer's response times out.
      */
     private class PeerReplyTimeoutJob extends JobImpl {
-        /** The peer whose test timed out. */
+        /** <p>The peer whose test timed out. */
         private final RouterInfo _peer;
-        /** The tunnel the reply was expected on. */
+        /** <p>The tunnel the reply was expected on. */
         private final TunnelInfo _replyTunnel;
-        /** The tunnel the test was sent on. */
+        /** <p>The tunnel the test was sent on. */
         private final TunnelInfo _sendTunnel;
-        /** The selector to remove from the job queue. */
+        /** <p>The selector to remove from the job queue. */
         private final ReplySelector _selector;
 
         /**
-         * Schedules timeout handling when no reply arrived in time.
+         * <p>Schedules timeout handling when no reply arrived in time.
          *
          * @param context the router context
          * @param peer the peer whose test timed out
@@ -961,20 +962,20 @@ public class PeerTestJob extends JobImpl {
             _selector = sel;
         }
         /**
-         * Name of this job.
+         * <p>Name of this job.
          *
          * @return the name this job is listed under in the job queue and the logs,
          *         "Timeout Peer Test"
          */
         public String getName() { return "Timeout Peer Test"; }
         /**
-         * Whether a test timeout should fail the peer.
+         * <p>Whether a test timeout should fail the peer.
          *
          * @return true, always
          */
         private boolean getShouldFailPeer() { return true; }
         /**
-         * Run the timeout handling job.
+         * <p>Run the timeout handling job.
          */
         public void runJob() {
             if (_selector.matchFound())

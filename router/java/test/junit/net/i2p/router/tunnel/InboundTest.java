@@ -21,7 +21,7 @@ import net.i2p.router.RouterContext;
 import org.junit.Test;
 
 /**
- * Quick unit test for base functionality of inbound tunnel
+ * <p>Quick unit test for base functionality of inbound tunnel
  * operation.
  *
  */

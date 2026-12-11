@@ -15,7 +15,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.StructureTest;
 
 /**
- * Test harness for loading / storing SessionId objects.
+ * <p>Test harness for loading / storing SessionId objects.
  *
  */
 public class SessionIdTest extends StructureTest {
@@ -32,7 +32,7 @@ public class SessionIdTest extends StructureTest {
     }
 
     /**
-     * So we can test it as a structure.
+     * <p>So we can test it as a structure.
      * @since 0.9.48 no longer extends DataStructureImpl
      */
     private static class SessionIdStructure extends SessionId implements DataStructure {

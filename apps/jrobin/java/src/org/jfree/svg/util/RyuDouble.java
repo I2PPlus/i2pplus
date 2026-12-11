@@ -19,41 +19,41 @@ import static java.lang.Math.*;
 
 import java.math.BigInteger;
 
-/** An implementation of Ryu for double. */
+/** <p>An implementation of Ryu for double. */
 public final class RyuDouble {
     /**
-     * Creates a Ryu instance.
+     * <p>Creates a Ryu instance.
      */
     public RyuDouble() {}
-    /** Mantissa bits of a double. */
+    /** <p>Mantissa bits of a double. */
     private static final int DOUBLE_MANTISSA_BITS = 52;
-    /** Mask of the mantissa bits. */
+    /** <p>Mask of the mantissa bits. */
     private static final long DOUBLE_MANTISSA_MASK = (1L << DOUBLE_MANTISSA_BITS) - 1;
 
-    /** Exponent bits of a double. */
+    /** <p>Exponent bits of a double. */
     private static final int DOUBLE_EXPONENT_BITS = 11;
-    /** Mask of the exponent bits. */
+    /** <p>Mask of the exponent bits. */
     private static final int DOUBLE_EXPONENT_MASK = (1 << DOUBLE_EXPONENT_BITS) - 1;
-    /** Exponent bias of a double. */
+    /** <p>Exponent bias of a double. */
     private static final int DOUBLE_EXPONENT_BIAS = (1 << (DOUBLE_EXPONENT_BITS - 1)) - 1;
 
-    /** Entries in the positive power of five table. */
+    /** <p>Entries in the positive power of five table. */
     private static final int POS_TABLE_SIZE = 326;
-    /** Entries in the negative power of five table. */
+    /** <p>Entries in the negative power of five table. */
     private static final int NEG_TABLE_SIZE = 291;
 
-    /** Significant bits in a split power of five. */
+    /** <p>Significant bits in a split power of five. */
     private static final int POW5_BITCOUNT = 121; // max 3*31 = 124
-    /** Bits in one quarter of a split power. */
+    /** <p>Bits in one quarter of a split power. */
     private static final int POW5_QUARTER_BITCOUNT = 31;
-    /** Table of the positive powers of five. */
+    /** <p>Table of the positive powers of five. */
     private static final int[][] POW5_SPLIT = new int[POS_TABLE_SIZE][4];
 
-    /** Significant bits in a split inverse power. */
+    /** <p>Significant bits in a split inverse power. */
     private static final int POW5_INV_BITCOUNT = 122; // max 3*31 = 124
-    /** Bits in one quarter of a split inverse. */
+    /** <p>Bits in one quarter of a split inverse. */
     private static final int POW5_INV_QUARTER_BITCOUNT = 31;
-    /** Table of the negative powers of five. */
+    /** <p>Table of the negative powers of five. */
     private static final int[][] POW5_INV_SPLIT = new int[NEG_TABLE_SIZE][4];
 
     static {
@@ -96,7 +96,7 @@ public final class RyuDouble {
     }
 
     /**
-     * Converts a double value to its shortest decimal representation using the
+     * <p>Converts a double value to its shortest decimal representation using the
      * Ryu algorithm, rounded to the specified number of decimal places.
      *
      * @param value    the double value to convert.
@@ -343,7 +343,7 @@ public final class RyuDouble {
     }
 
     /**
-     * Estimates the bit count of a power of five.
+     * <p>Estimates the bit count of a power of five.
      *
      * @param e the exponent of the power
      * @return the number of significant bits
@@ -353,7 +353,7 @@ public final class RyuDouble {
     }
 
     /**
-     * Counts the decimal digits of a value.
+     * <p>Counts the decimal digits of a value.
      *
      * @param v the value to measure
      * @return the number of digits
@@ -381,7 +381,7 @@ public final class RyuDouble {
     }
 
     /**
-     * Checks whether a value divides the power of five.
+     * <p>Checks whether a value divides the power of five.
      *
      * @param value the value to check
      * @param q the exponent of the power
@@ -392,7 +392,7 @@ public final class RyuDouble {
     }
 
     /**
-     * Counts the factors of five in a value.
+     * <p>Counts the factors of five in a value.
      *
      * @param value the value to factor
      * @return the number of five factors
@@ -416,7 +416,7 @@ public final class RyuDouble {
     }
 
     /**
-     * Compute the high digits of m * 5^p / 10^q = m * 5^(p - q) / 2^q = m * 5^i / 2^j, with q
+     * <p>Compute the high digits of m * 5^p / 10^q = m * 5^(p - q) / 2^q = m * 5^i / 2^j, with q
      * chosen such that m * 5^i / 2^j has sufficiently many decimal digits to represent the original
      * floating point number.
      *
@@ -450,7 +450,7 @@ public final class RyuDouble {
     }
 
     /**
-     * Compute the high digits of m / 5^i / 2^j such that the result is accurate to at least 9
+     * <p>Compute the high digits of m / 5^i / 2^j such that the result is accurate to at least 9
      * decimal digits. i and j are already chosen appropriately.
      *
      * @param m the value to multiply, at most 55 bits

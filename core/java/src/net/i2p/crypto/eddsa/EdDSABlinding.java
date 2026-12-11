@@ -12,7 +12,7 @@ import net.i2p.crypto.eddsa.spec.EdDSAPublicKeySpec;
 import java.math.BigInteger;
 
 /**
- * Utilities for EdDSA key blinding operations.
+ * <p>Utilities for EdDSA key blinding operations.
  * Provides methods to blind and unblind EdDSA keys for privacy protection.
  *
  * @since 0.9.38
@@ -20,22 +20,22 @@ import java.math.BigInteger;
 public final class EdDSABlinding {
 
     /**
-     * Order of the Ed25519 prime-order subgroup, as used to reduce exponents.
+     * <p>Order of the Ed25519 prime-order subgroup, as used to reduce exponents.
      */
     public static final BigInteger ORDER = new BigInteger("2").pow(252).add(new BigInteger("27742317777372353535851937790883648493"));
-    /** The value 1, little-endian, for scalar arithmetic. */
+    /** <p>The value 1, little-endian, for scalar arithmetic. */
     private static final byte[] ONE =
             Utils.hexToBytes("0100000000000000000000000000000000000000000000000000000000000000");
-    /** -1 mod l, little endian; used by unblind to subtract alpha. */
+    /** <p>-1 mod l, little endian; used by unblind to subtract alpha. */
     private static final byte[] MINUS_ONE = toLittleEndian(ORDER.subtract(BigInteger.ONE));
-    /** The field the curve's points live in. */
+    /** <p>The field the curve's points live in. */
     private static final Field CURVE_FIELD = EdDSANamedCurveTable.getByName("Ed25519").getCurve().getField();
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private EdDSABlinding() {}
 
     /**
-     * Blind an EdDSA key.
+     * <p>Blind an EdDSA key.
      * Only for SigType EdDSA_SHA512_Ed25519.
      *
      * @param key must be SigType EdDSA_SHA512_Ed25519
@@ -54,7 +54,7 @@ public final class EdDSABlinding {
     }
 
     /**
-     * Blind an EdDSA private key.
+     * <p>Blind an EdDSA private key.
      * Only for SigType EdDSA_SHA512_Ed25519.
      *
      * @param key must be SigType EdDSA_SHA512_Ed25519
@@ -77,7 +77,7 @@ public final class EdDSABlinding {
     }
 
     /**
-     * Unblind an EdDSA private key using alpha, the inverse of
+     * <p>Unblind an EdDSA private key using alpha, the inverse of
      * {@link #blind(EdDSAPrivateKey, EdDSAPrivateKey)}: subtracts alpha
      * from the blinded scalar mod l.
      * The recovered scalar is the original scalar reduced mod l; it yields
@@ -99,7 +99,7 @@ public final class EdDSABlinding {
     }
 
     /**
-     * Encode a positive BigInteger below 2^256 as 32 little-endian bytes.
+     * <p>Encode a positive BigInteger below 2^256 as 32 little-endian bytes.
      *
      * @param v the value to encode
      * @return the value as 32 little-endian bytes, zero-padded
@@ -113,7 +113,7 @@ public final class EdDSABlinding {
     }
 
     /**
-     * Reduce a 64-byte value modulo l.
+     * <p>Reduce a 64-byte value modulo l.
      * Use to generate alpha.
      *
      * @param b 64 bytes little endian of random

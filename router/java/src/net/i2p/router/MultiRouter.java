@@ -12,7 +12,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * Fire up multiple routers in the same VM, all with their own RouterContext
+ * <p>Fire up multiple routers in the same VM, all with their own RouterContext
  * (and all that entails). In addition, this creates a root I2PAppContext for
  * any objects not booted through one of the RouterContexts. Each of these
  * contexts are configured through a simple properties file (where the name=value
@@ -47,26 +47,26 @@ import net.i2p.data.router.RouterInfo;
 public class MultiRouter {
 
     /**
-     * The router list, the default context and the output stream are all static and
+     * <p>The router list, the default context and the output stream are all static and
      * are set by {@link #main(String[])}, so an instance carries no state.
      */
     public MultiRouter() {}
 
-    /** First port given to the test routers. */
+    /** <p>First port given to the test routers. */
     private static final int BASE_PORT = 5000;
 
-    /** Number of test routers to run. */
+    /** <p>Number of test routers to run. */
     private static int nbrRouters;
 
-    /** Stream for the test output. */
+    /** <p>Stream for the test output. */
     private static PrintStream out;
-    /** The test routers running. */
+    /** <p>The test routers running. */
     private static ArrayList<Router> routers = new ArrayList<>(8);
-    /** The default context shared by the test routers. */
+    /** <p>The default context shared by the test routers. */
     private static I2PAppContext _defaultContext; // NOSONAR S1450: set in main()
 
     /**
-     * Boot the requested number of routers from the given arguments.
+     * <p>Boot the requested number of routers from the given arguments.
      *
      * @param args the command line, whose first element is the number of routers to boot; usage is printed when it is absent or not a positive integer
      */
@@ -147,7 +147,7 @@ public class MultiRouter {
         waitForCompletion();
     }
 
-    /** Reseeds the test routers in the background. */
+    /** <p>Reseeds the test routers in the background. */
     private static void internalReseed() {
 
         HashSet<RouterInfo> riSet = new HashSet<>();
@@ -163,7 +163,7 @@ public class MultiRouter {
     }
 
     /**
-     * Writes the router config file for one test router.
+     * <p>Writes the router config file for one test router.
      *
      * @param id the router number
      * @return the properties written
@@ -183,7 +183,7 @@ public class MultiRouter {
     }
 
     /**
-     * Reads the router config file for one test router.
+     * <p>Reads the router config file for one test router.
      *
      * @param id the router number
      * @return the properties read
@@ -224,7 +224,7 @@ public class MultiRouter {
     }
 
     /**
-     * Writes the client config file for one test router.
+     * <p>Writes the client config file for one test router.
      *
      * @param id the router number
      * @return the properties written
@@ -245,7 +245,7 @@ public class MultiRouter {
     }
 
     /**
-     * Reads the client config file.
+     * <p>Reads the client config file.
      *
      * @return the properties read
      */
@@ -265,7 +265,7 @@ public class MultiRouter {
     }
 
     /**
-     * The data directory for one test router.
+     * <p>The data directory for one test router.
      *
      * @param id the router number
      * @return the directory path
@@ -275,7 +275,7 @@ public class MultiRouter {
         return f.getAbsoluteFile().getParentFile().toString() + "/multirouter/"+ Integer.toString(id);
     }
 
-    /** Waits for all the test routers to exit. */
+    /** <p>Waits for all the test routers to exit. */
     private static void waitForCompletion() {
         while (true) {
             int alive = 0;
@@ -296,7 +296,7 @@ public class MultiRouter {
         out.println("All routers shut down");
     }
 
-    /** Prints the command line usage. */
+    /** <p>Prints the command line usage. */
     private static void usage() {
         System.err.println("Usage: MultiRouter nbr_routers"); // NOSONAR CLI tool
         System.err.println("       Where nbr_routers > 0"); // NOSONAR CLI tool

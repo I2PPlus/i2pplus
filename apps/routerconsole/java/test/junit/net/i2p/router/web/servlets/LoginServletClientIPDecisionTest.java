@@ -6,20 +6,20 @@ import static org.junit.Assert.assertNull;
 import org.junit.Test;
 
 /**
- * Which address the login blocklist keys on. The load-bearing case is that a
+ * <p>Which address the login blocklist keys on. The load-bearing case is that a
  * directly-reachable console must ignore X-Forwarded-For: honouring it let every
  * guess carry a fresh "client" identity, so the blocklist never engaged.
  */
 public class LoginServletClientIPDecisionTest {
 
-    /** Default (no trusted proxy): the spoofable headers are ignored entirely. */
+    /** <p>Default (no trusted proxy): the spoofable headers are ignored entirely. */
     @Test
     public void testForwardedHeadersIgnoredByDefault() {
         assertEquals("10.0.0.5",
                      LoginServlet.clientIP("1.2.3.4", "9.9.9.9", "10.0.0.5", false));
     }
 
-    /** The bypass itself: a fresh XFF per attempt must not mint a new client. */
+    /** <p>The bypass itself: a fresh XFF per attempt must not mint a new client. */
     @Test
     public void testSpoofedXFFDoesNotChangeTheKey() {
         String first = LoginServlet.clientIP("203.0.113.1", null, "127.0.0.1", false);
@@ -28,7 +28,7 @@ public class LoginServletClientIPDecisionTest {
         assertEquals("127.0.0.1", next);
     }
 
-    /** With an opted-in trusted proxy, XFF is used, and its leftmost entry at that. */
+    /** <p>With an opted-in trusted proxy, XFF is used, and its leftmost entry at that. */
     @Test
     public void testTrustedProxyUsesLeftmostEntry() {
         assertEquals("203.0.113.7",
@@ -36,14 +36,14 @@ public class LoginServletClientIPDecisionTest {
                                            null, "127.0.0.1", true));
     }
 
-    /** X-Real-IP is the fallback when the opted-in proxy sent no XFF. */
+    /** <p>X-Real-IP is the fallback when the opted-in proxy sent no XFF. */
     @Test
     public void testTrustedProxyFallsBackToRealIp() {
         assertEquals("203.0.113.9",
                      LoginServlet.clientIP(null, "203.0.113.9", "127.0.0.1", true));
     }
 
-    /** Even opted in, an unusable chain falls back to the connection address. */
+    /** <p>Even opted in, an unusable chain falls back to the connection address. */
     @Test
     public void testTrustedProxyFallsBackWhenHeadersUnusable() {
         assertEquals("127.0.0.1", LoginServlet.clientIP(null, null, "127.0.0.1", true));
@@ -53,7 +53,7 @@ public class LoginServletClientIPDecisionTest {
         assertEquals("127.0.0.1", LoginServlet.clientIP(" , ", null, "127.0.0.1", true));
     }
 
-    /** A null remote address still yields a stable, non-null key. */
+    /** <p>A null remote address still yields a stable, non-null key. */
     @Test
     public void testNullRemoteAddrYieldsStableKey() {
         assertEquals("unknown", LoginServlet.clientIP(null, null, null, false));
@@ -61,7 +61,7 @@ public class LoginServletClientIPDecisionTest {
         assertEquals("unknown", LoginServlet.clientIP(null, null, "UNKNOWN", false));
     }
 
-    /** firstForwarded() trims, splits, and treats "unknown" as absent. */
+    /** <p>firstForwarded() trims, splits, and treats "unknown" as absent. */
     @Test
     public void testFirstForwardedParsing() {
         assertEquals("1.2.3.4", LoginServlet.firstForwarded("  1.2.3.4  "));
@@ -74,7 +74,7 @@ public class LoginServletClientIPDecisionTest {
     }
 
     /**
-     * Opted in or not, a header value that is not an address cannot become the
+     * <p>Opted in or not, a header value that is not an address cannot become the
      * blocklist key or reach the log line verbatim - the sender chose that text,
      * so it is dropped and the connection address is used instead. The check must
      * not resolve names either: a hostname in the header is rejected, not looked
@@ -95,7 +95,7 @@ public class LoginServletClientIPDecisionTest {
     }
 
     /**
-     * A valid address in the leftmost slot is still used with the validation in
+     * <p>A valid address in the leftmost slot is still used with the validation in
      * place, including an IPv6 one - the guard rejects junk, not the feature.
      */
     @Test
@@ -108,7 +108,7 @@ public class LoginServletClientIPDecisionTest {
     }
 
     /**
-     * An IPv6 address in the leftmost slot must survive intact - splitting on the
+     * <p>An IPv6 address in the leftmost slot must survive intact - splitting on the
      * first comma, not the first colon, is what keeps it whole.
      */
     @Test

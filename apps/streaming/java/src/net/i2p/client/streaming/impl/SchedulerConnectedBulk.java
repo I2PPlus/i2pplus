@@ -31,7 +31,7 @@ import net.i2p.I2PAppContext;
 class SchedulerConnectedBulk extends SchedulerImpl {
 
     /**
-     * Sets up the scheduler for established bulk-profile connections.
+     * <p>Sets up the scheduler for established bulk-profile connections.
      *
      * @param ctx application context, passed to the SchedulerImpl superclass
      */
@@ -40,7 +40,7 @@ class SchedulerConnectedBulk extends SchedulerImpl {
     }
 
     /**
-     * Accept connections that are established, using the bulk profile,
+     * <p>Accept connections that are established, using the bulk profile,
      * and not yet closing.
      *
      * @param con the connection to check
@@ -56,7 +56,7 @@ class SchedulerConnectedBulk extends SchedulerImpl {
     }
 
     /**
-     * Handle an event on a connected bulk connection. If the send time
+     * <p>Handle an event on a connected bulk connection. If the send time
      * has arrived, send available data. Otherwise reschedule.
      *
      * @param con the connection that had an event

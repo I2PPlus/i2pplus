@@ -3,18 +3,18 @@ package net.i2p.router.sybil;
 import java.math.BigInteger;
 
 /**
- * For NetDbRenderer and Sybil
+ * <p>For NetDbRenderer and Sybil
  * http://forums.sun.com/thread.jspa?threadID=597652
  *
  * @since 0.9.38 moved from NetDbRenderer
  */
 public class Util {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private Util() {}
 
     /**
-     * For debugging
+     * <p>For debugging
      * http://forums.sun.com/thread.jspa?threadID=597652
      *
      * @param a the non-negative integer whose base-2 logarithm is wanted

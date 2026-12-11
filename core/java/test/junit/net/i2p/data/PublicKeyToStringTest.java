@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.crypto.EncType;
 
 /**
- * How a public key renders itself, which is how it reaches every log line that
+ * <p>How a public key renders itself, which is how it reaches every log line that
  * names a recipient.
  *
  * <p>The type bracket was opened in the ternary and closed again by the append
@@ -23,14 +23,14 @@ import net.i2p.crypto.EncType;
 public class PublicKeyToStringTest {
 
     /**
-     * Runs the cases. The rendering under test is a method on a value built
+     * <p>Runs the cases. The rendering under test is a method on a value built
      * here, so nothing router-shaped is needed.
      */
     public PublicKeyToStringTest() {
     }
 
     /**
-     * A key of a known type: the type name, then the key itself, with the type
+     * <p>A key of a known type: the type name, then the key itself, with the type
      * bracket closed exactly once.
      */
     @Test
@@ -47,7 +47,7 @@ public class PublicKeyToStringTest {
     }
 
     /**
-     * A key short enough to show is shown in full, bracketed as one value after
+     * <p>A key short enough to show is shown in full, bracketed as one value after
      * the arrow.
      */
     @Test
@@ -60,7 +60,7 @@ public class PublicKeyToStringTest {
     }
 
     /**
-     * A key too long to print is sized rather than dumped, and the size carries
+     * <p>A key too long to print is sized rather than dumped, and the size carries
      * its unit.
      */
     @Test
@@ -73,7 +73,7 @@ public class PublicKeyToStringTest {
     }
 
     /**
-     * An unrecognised encryption type is named with its code, and its bracket is
+     * <p>An unrecognised encryption type is named with its code, and its bracket is
      * closed once - the branch that the known-type branch used to get wrong.
      */
     @Test

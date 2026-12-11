@@ -24,31 +24,31 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Publish the local router's RouterInfo periodically.
+ * <p>Publish the local router's RouterInfo periodically.
  * NOTE - this also creates and signs the RI.
  * This is run immediately at startup... but doesn't really
  * send to the floodfills until the second time it runs.
  */
 public class PublishLocalRouterInfoJob extends JobImpl {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * Don't store if somebody else stored it recently.
+     * <p>Don't store if somebody else stored it recently.
      * Publishes within this window of the last store are skipped;
      * the normal publish interval from {@link #getDelay()} is 7-11 minutes.
      */
     private static final long MIN_PUBLISH_DELAY = 9L*60*1000;
 
     /**
-     * Too short and the network puts a big connection load on the
+     * <p>Too short and the network puts a big connection load on the
      * floodfills since we store directly.
      * Too long and the floodfill will drop us - timeout is 60 minutes.
      */
     private static final long PUBLISH_DELAY = 43L*60*1000;
 
     /**
-     * Long enough to give us time to start up, but less than 20m,
+     * <p>Long enough to give us time to start up, but less than 20m,
      * when we start accepting tunnels and could be an IBGW. Actually, we need
      * this soon if we are a new router or other routers have forgotten about
      * us, else we can't build IB exploratory tunnels.
@@ -59,7 +59,7 @@ public class PublishLocalRouterInfoJob extends JobImpl {
     private final AtomicInteger _runCount = new AtomicInteger();
 
     /**
-     * Sets up the job and its logger from the given router context.
+     * <p>Sets up the job and its logger from the given router context.
      *
      * @param ctx the router context whose log manager supplies the job logger
      */
@@ -69,14 +69,14 @@ public class PublishLocalRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the name this job is listed under in the job queue
      */
     public String getName() { return "Publish Local RouterInfo"; }
 
     /**
-     * Publish the local RouterInfo, or requeue if it is not yet time.
+     * <p>Publish the local RouterInfo, or requeue if it is not yet time.
      */
     public void runJob() {
         if (!getContext().commSystem().isRunning()) {
@@ -165,7 +165,7 @@ public class PublishLocalRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Delay until the next RouterInfo publish.
+     * <p>Delay until the next RouterInfo publish.
      *
      * @return how long to wait before publishing again, in milliseconds, randomised within a
      *         third of {@code PUBLISH_DELAY} and then divided by four
@@ -178,16 +178,17 @@ public class PublishLocalRouterInfoJob extends JobImpl {
     }
 
     /**
+     * <p>
      * Arbitrary sort so we can attempt to compare costs between two RIs to see if they have changed.
      *
      * @since 0.9.18
      */
     private static class AddrComparator implements Comparator<RouterAddress>, Serializable {
-        /** Orders router addresses by transport. */
+        /** <p>Orders router addresses by transport. */
         private AddrComparator() {}
 
         /**
-         * Compare two RouterAddresses by transport style, then host.
+         * <p>Compare two RouterAddresses by transport style, then host.
          */
         public int compare(RouterAddress l, RouterAddress r) {
             int c = l.getTransportStyle().compareTo(r.getTransportStyle());

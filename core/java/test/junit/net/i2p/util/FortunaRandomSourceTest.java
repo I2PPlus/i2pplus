@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Tests for the rejection-sampling nextInt(int) and nextLong(long) added to
+ * <p>Tests for the rejection-sampling nextInt(int) and nextLong(long) added to
  * remove the modulo bias of the old nextBits() % n: boundary behavior,
  * range over many samples, rough uniformity, and the documented
  * return-0-for-n-0 and throw-for-negative-n contracts.
@@ -19,7 +19,7 @@ public class FortunaRandomSourceTest {
 
     private final FortunaRandomSource rnd = (FortunaRandomSource) I2PAppContext.getGlobalContext().random();
 
-    /** Documented: n of 0 or 1 returns 0, negative n throws. */
+    /** <p>Documented: n of 0 or 1 returns 0, negative n throws. */
     @Test
     public void testBoundaries() {
         assertEquals(0, rnd.nextInt(0));
@@ -36,7 +36,7 @@ public class FortunaRandomSourceTest {
         } catch (IllegalArgumentException e) { /* expected */ }
     }
 
-    /** All values in [0, n) across awkward n, including powers of two and MAX_VALUE. */
+    /** <p>All values in [0, n) across awkward n, including powers of two and MAX_VALUE. */
     @Test
     public void testIntRange() {
         int[] ns = {2, 3, 7, 8, 100, 255, 256, 1000, 65536, 65537, 1000000, Integer.MAX_VALUE};
@@ -48,7 +48,7 @@ public class FortunaRandomSourceTest {
         }
     }
 
-    /** All values in [0, n) for long n. */
+    /** <p>All values in [0, n) for long n. */
     @Test
     public void testLongRange() {
         long[] ns = {2, 3, 1000, 1L << 32, Long.MAX_VALUE};
@@ -61,7 +61,7 @@ public class FortunaRandomSourceTest {
     }
 
     /**
-     * Rough uniformity: with 30000 samples over 3 buckets the standard
+     * <p>Rough uniformity: with 30000 samples over 3 buckets the standard
      * deviation is about 81, so a 500 tolerance cannot fail by chance
      * on an unbiased generator but catches a badly skewed one.
      */
@@ -76,7 +76,7 @@ public class FortunaRandomSourceTest {
             assertTrue("bucket out of tolerance: " + b, Math.abs(b - expected) < 500);
     }
 
-    /** signedNextInt() still spans both signs. */
+    /** <p>signedNextInt() still spans both signs. */
     @Test
     public void testSignedNextIntSpansSigns() {
         boolean sawPos = false, sawNeg = false;
@@ -89,7 +89,7 @@ public class FortunaRandomSourceTest {
         assertTrue(sawNeg);
     }
 
-    /** nextInt(n) never returns a value &gt;= n even at the power-of-two edge. */
+    /** <p>nextInt(n) never returns a value &gt;= n even at the power-of-two edge. */
     @Test
     public void testPowerOfTwoEdge() {
         for (int i = 0; i < 10000; i++) {

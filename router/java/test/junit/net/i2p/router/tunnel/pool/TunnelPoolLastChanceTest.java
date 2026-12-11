@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests for the stale-UNTESTED last-chance decision
+ * <p>Tests for the stale-UNTESTED last-chance decision
  * ({@link TunnelPool#isLastChanceTestable(long, long, long)}): a tunnel
  * expiring within the pre-build window is kept for one final test only
  * when enough life remains for the round trip to complete before expiry.

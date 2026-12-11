@@ -15,7 +15,7 @@ import net.i2p.router.CommSystemFacade;
 import net.i2p.util.Clock;
 
 /**
- * Tests for ClientPeerSelector.shouldPreConnect.
+ * <p>Tests for ClientPeerSelector.shouldPreConnect.
  *
  * <p>The predicate keys off the contact peer's transport session, not the build
  * timeout. It previously inferred "the handshake fits in the budget" from
@@ -69,7 +69,7 @@ public class ClientPeerSelectorPreConnectTest {
         return Hash.create(data);
     }
 
-    /** No session and none in progress: the build cannot leave, so warm it. */
+    /** <p>No session and none in progress: the build cannot leave, so warm it. */
     @Test
     public void testNoSession_needPreConnect() {
         BuildRequestor.setRequestTimeout(TIMEOUT_10S);
@@ -77,7 +77,7 @@ public class ClientPeerSelectorPreConnectTest {
     }
 
     /**
-     * The regression this change fixes. A generous timeout used to mean
+     * <p>The regression this change fixes. A generous timeout used to mean
      * "pre-connect is unnecessary". It only means the budget is larger than
      * the handshake, not that a session already exists. With adaptive
      * timeouts at 17s and 22s this path skipped pre-connect for most builds.
@@ -89,28 +89,28 @@ public class ClientPeerSelectorPreConnectTest {
                    ClientPeerSelector.shouldPreConnect(_ctx, hash(1)));
     }
 
-    /** An established session is the real reason to skip. */
+    /** <p>An established session is the real reason to skip. */
     @Test
     public void testEstablishedSession_skipPreConnect() {
         when(_commSystem.isEstablished(hash(1))).thenReturn(true);
         assertFalse(ClientPeerSelector.shouldPreConnect(_ctx, hash(1)));
     }
 
-    /** A handshake already in flight will get there without a second one. */
+    /** <p>A handshake already in flight will get there without a second one. */
     @Test
     public void testAlreadyConnecting_skipPreConnect() {
         when(_commSystem.isConnecting(hash(1))).thenReturn(true);
         assertFalse(ClientPeerSelector.shouldPreConnect(_ctx, hash(1)));
     }
 
-    /** The property still switches the feature off. */
+    /** <p>The property still switches the feature off. */
     @Test
     public void testPropertyDisabled_skipPreConnect() {
         when(_ctx.getProperty(ClientPeerSelector.PROP_PRECONNECT_OPTIMIZE, "true")).thenReturn("false");
         assertFalse(ClientPeerSelector.shouldPreConnect(_ctx, hash(1)));
     }
 
-    /** A peer pre-connected inside the cooldown is not probed again. */
+    /** <p>A peer pre-connected inside the cooldown is not probed again. */
     @Test
     public void testRecentlyConnected_skipPreConnect() {
         Hash peer = hash(1);
@@ -118,7 +118,7 @@ public class ClientPeerSelectorPreConnectTest {
         assertFalse(ClientPeerSelector.shouldPreConnect(_ctx, peer));
     }
 
-    /** Once the cooldown lapses the peer is worth probing again. */
+    /** <p>Once the cooldown lapses the peer is worth probing again. */
     @Test
     public void testCooldownExpired_needPreConnect() {
         Hash peer = hash(1);
@@ -127,7 +127,7 @@ public class ClientPeerSelectorPreConnectTest {
     }
 
     /**
-     * The cooldown is checked before the session state, so a peer we just
+     * <p>The cooldown is checked before the session state, so a peer we just
      * pre-connected is not re-probed even if the handshake has not completed
      * yet. Without this ordering a slow handshake would be retried on every
      * build and pile handshakes onto the same peer.

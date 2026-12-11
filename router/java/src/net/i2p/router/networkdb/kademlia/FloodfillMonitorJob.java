@@ -23,38 +23,38 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Simple job to monitor the floodfill pool.
+ * <p>Simple job to monitor the floodfill pool.
  * If we are class N or O, and meet some other criteria,
  * we will automatically become floodfill if there aren't enough.
  * But only change ff status every few hours to minimize ff churn.
  *
  */
 class FloodfillMonitorJob extends JobImpl {
-    /** Logger for the floodfill monitor. */
+    /** <p>Logger for the floodfill monitor. */
     private final Log _log;
-    /** The network database being monitored. */
+    /** <p>The network database being monitored. */
     private final FloodfillNetworkDatabaseFacade _facade;
-    /** When the floodfill flag last changed. */
+    /** <p>When the floodfill flag last changed. */
     private long _lastChanged;
-    /** True if the floodfill offer was deferred. */
+    /** <p>True if the floodfill offer was deferred. */
     private boolean _deferredFlood;
 
-    /** Interval between the monitor runs. */
+    /** <p>Interval between the monitor runs. */
     private static final int REQUEUE_DELAY = 15*60*1000;
-    /** Uptime needed before offering as floodfill. */
+    /** <p>Uptime needed before offering as floodfill. */
     private static final long MIN_UPTIME = 2*60*60*1000L;
-    /** Time between floodfill flag changes. */
+    /** <p>Time between floodfill flag changes. */
     private static final long MIN_CHANGE_DELAY = 3*60*60*1000L;
 
-    /** Floodfills needed before we stop offering. */
+    /** <p>Floodfills needed before we stop offering. */
     private static final int MIN_FF = 2000;
-    /** Floodfills at which offering stops. */
+    /** <p>Floodfills at which offering stops. */
     private static final int MAX_FF = 999999;
-    /** True for the automatic floodfill offering. */
+    /** <p>True for the automatic floodfill offering. */
     private boolean autoff = true;
 
     /**
-     * Creates a new FloodfillMonitorJob.
+     * <p>Creates a new FloodfillMonitorJob.
      *
      * @param context the router context
      * @param facade  the floodfill network database facade
@@ -115,7 +115,7 @@ class FloodfillMonitorJob extends JobImpl {
     }
 
     /**
-     * Whether we should offer as a floodfill.
+     * <p>Whether we should offer as a floodfill.
      *
      * @param wasFF true if we were a floodfill
      * @return true if we should offer

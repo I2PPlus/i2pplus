@@ -12,21 +12,21 @@ import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
 
 /**
- * Handles incoming packets by dispatching them to the appropriate connection,
+ * <p>Handles incoming packets by dispatching them to the appropriate connection,
  * server socket, or responding with a reset (RST) packet if no valid connection is found.
  * <p>
  * Packet flow:
  * I2PSession -&gt; MessageHandler -&gt; PacketHandler -&gt; ConnectionPacketHandler -&gt; MessageInputStream.
  */
 class PacketHandler {
-    /** The manager whose packets are handled. */
+    /** <p>The manager whose packets are handled. */
     private final ConnectionManager manager;
-    /** The context the handler runs in. */
+    /** <p>The context the handler runs in. */
     private final I2PAppContext context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log;
     /**
-     * Pooled buffers for signature-verify scratch. 4 KiB is enough for the SYN
+     * <p>Pooled buffers for signature-verify scratch. 4 KiB is enough for the SYN
      * and PING rebuilds done here, which carry no payload, and
      * {@link Packet#verifyWithKey} allocates its own array when a rebuild is
      * larger, so nothing is lost by sizing the pool to the common case.
@@ -37,7 +37,7 @@ class PacketHandler {
     private final ByteCache cache = ByteCache.getInstance(128, 4 * 1024);
 
     /**
-     * Property limiting the number of inbound packet receive workers per
+     * <p>Property limiting the number of inbound packet receive workers per
      * connection manager.  Unset or invalid values fall back to the platform
      * core count.
      * @since 0.9.71
@@ -45,31 +45,31 @@ class PacketHandler {
     static final String PROP_RECEIVE_WORKERS = "i2p.streaming.receiveWorkerThreads";
 
     /**
-     * Upper bound on inbound receive workers per manager.
+     * <p>Upper bound on inbound receive workers per manager.
      * @since 0.9.71
      */
     static final int MAX_RECEIVE_WORKERS = 8;
 
     /**
-     * Per-shard inbound queue capacity.  A full queue back-pressures the
+     * <p>Per-shard inbound queue capacity.  A full queue back-pressures the
      * session notifier thread rather than dropping or reordering packets.
      * @since 0.9.71
      */
     static final int RECEIVE_QUEUE_CAPACITY = 64;
 
     /**
-     * Sharded dispatcher for known-connection packets, created lazily on the
+     * <p>Sharded dispatcher for known-connection packets, created lazily on the
      * first inbound packet and shut down with the manager.  Guarded by the
      * volatile field + double-checked locking in {@link #getDispatcher}.
      */
     private volatile PacketDispatcher _dispatcher;
 
-    /** Formatter for the date in packet options. */
+    /** <p>Formatter for the date in packet options. */
     private static final ThreadLocal<SimpleDateFormat> DATE_FORMAT = ThreadLocal.withInitial(
         () -> new SimpleDateFormat("HH:mm:ss.SSS", Locale.US));
 
     /**
-     * Stores the context and manager, and opens the logger for the class.
+     * <p>Stores the context and manager, and opens the logger for the class.
      *
      * @param ctx the app context used for logging, properties and packet verification
      * @param mgr the connection manager whose connections dispatch inbound packets
@@ -81,7 +81,7 @@ class PacketHandler {
     }
 
     /**
-     * Receives a packet and dispatches it to the appropriate handler.
+     * <p>Receives a packet and dispatches it to the appropriate handler.
      *
      * @param packet the packet to process
      */
@@ -90,7 +90,7 @@ class PacketHandler {
     }
 
     /**
-     * Processes the packet immediately, optionally queuing if no connection is found.
+     * <p>Processes the packet immediately, optionally queuing if no connection is found.
      *
      * @param packet          the packet to process
      * @param queueIfNoConn   queue the packet if no matching connection exists
@@ -111,7 +111,7 @@ class PacketHandler {
     }
 
     /**
-     * Offload (con, packet) to the shard owning the connection.  Per-connection
+     * <p>Offload (con, packet) to the shard owning the connection.  Per-connection
      * FIFO ordering is preserved (a connection always maps to one worker) while
      * packets for different connections run in parallel, so a slow connection or
      * signature work no longer stalls the session notifier thread for all other
@@ -141,7 +141,7 @@ class PacketHandler {
     }
 
     /**
-     * Lazily create the sharded dispatcher.  Worker count comes from the
+     * <p>Lazily create the sharded dispatcher.  Worker count comes from the
      * Tuner's global default ({@link ConnectionOptions#getReceiveWorkerThreads})
      * when armed, else {@link #PROP_RECEIVE_WORKERS} when set, else the
      * platform core count, all clamped to {@link #MAX_RECEIVE_WORKERS}.
@@ -170,7 +170,7 @@ class PacketHandler {
     }
 
     /**
-     * Shut down the receive workers, if any were created, releasing queued
+     * <p>Shut down the receive workers, if any were created, releasing queued
      * packets.  Called from {@link net.i2p.client.streaming.impl.ConnectionManager#shutdown}; idempotent.
      *
      * @since 0.9.71
@@ -182,7 +182,7 @@ class PacketHandler {
     }
 
     /**
-     * Clamped inbound receive worker count for a manager.
+     * <p>Clamped inbound receive worker count for a manager.
      * <p>
      * The Tuner's live default wins when positive, so runtime tuning applies
      * to managers created after the adjustment; otherwise a positive configured
@@ -212,7 +212,7 @@ class PacketHandler {
     }
 
     /**
-     * Logs the provided packet at debug level with a timestamp.
+     * <p>Logs the provided packet at debug level with a timestamp.
      *
      * @param packet the packet to log
      * @param prefix text prefix (e.g., "RECV" or "UNKN")
@@ -229,7 +229,7 @@ class PacketHandler {
     }
 
     /**
-     * Process a packet that matches a known connection.
+     * <p>Process a packet that matches a known connection.
      *
      * @param con    the connection this packet belongs to
      * @param packet the incoming packet, matched to an established connection
@@ -271,7 +271,7 @@ class PacketHandler {
     }
 
     /**
-     * Handles echo packets on known connections.
+     * <p>Handles echo packets on known connections.
      *
      * @param con the connection the ECHO packet arrived on
      * @param packet the received ECHO packet
@@ -295,6 +295,7 @@ class PacketHandler {
     }
 
     /**
+     * <p>
      * Handles a packet that appears on a known connection, but with stream ID mismatches or other anomalies.
      *
      * @param con the connection the packet arrived on
@@ -356,7 +357,7 @@ class PacketHandler {
     }
 
     /**
-     * Sends a reset packet back to the sender if the incoming packet is verified.
+     * <p>Sends a reset packet back to the sender if the incoming packet is verified.
      *
      * @param packet the received packet to answer, whose FROM option names the peer
      */
@@ -380,7 +381,7 @@ class PacketHandler {
     }
 
     /**
-     * Sends a reset packet back to the sender without verifying the packet
+     * <p>Sends a reset packet back to the sender without verifying the packet
      * signature. A packet without a FROM option, possible on a hostile or
      * pre-FROM SYN, has no return address and is skipped with a WARN —
      * callers reach this on failure paths where the FROM check cannot run
@@ -408,7 +409,7 @@ class PacketHandler {
     }
 
     /**
-     * Processes a packet that does not match any known connection.
+     * <p>Processes a packet that does not match any known connection.
      *
      * @param packet        the unmatched packet
      * @param sendId        stream ID of the sender
@@ -502,7 +503,7 @@ class PacketHandler {
     }
 
     /**
-     * Handles an echo packet received on an unknown connection.
+     * <p>Handles an echo packet received on an unknown connection.
      *
      * @param packet the echo packet
      */
@@ -526,7 +527,7 @@ class PacketHandler {
     }
 
     /**
-     * Verifies and processes an incoming ping packet.
+     * <p>Verifies and processes an incoming ping packet.
      *
      * @param con    the connection from which ping originated, or null if unknown
      * @param packet the ping packet
@@ -550,7 +551,7 @@ class PacketHandler {
     }
 
     /**
-     * Processes an incoming pong packet.
+     * <p>Processes an incoming pong packet.
      *
      * @param packet the pong packet
      */
@@ -559,7 +560,7 @@ class PacketHandler {
     }
 
     /**
-     * Validates that the connection's stream ID matches the packet's stream ID and is non-zero.
+     * <p>Validates that the connection's stream ID matches the packet's stream ID and is non-zero.
      *
      * @param conStreamId    the connection's send stream ID
      * @param packetStreamId the packet's receive stream ID

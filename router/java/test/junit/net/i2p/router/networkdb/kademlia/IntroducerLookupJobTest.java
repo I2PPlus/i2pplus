@@ -18,7 +18,7 @@ import net.i2p.router.Router;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Tests for the pure decision helpers of {@link IntroducerLookupJob}:
+ * <p>Tests for the pure decision helpers of {@link IntroducerLookupJob}:
  * introducer hash extraction from transport addresses, unreachable-capability
  * detection, and the staggered retry backoff / attempt gating.
  *
@@ -30,7 +30,7 @@ public class IntroducerLookupJobTest {
     private static final long TEN_MIN = 10 * 60 * 1000L;
     private static final long THIRTY_MIN = 30 * 60 * 1000L;
     private static final long SIX_HOURS = 6L * 60 * 60 * 1000L;
-    /** Mirrors IntroducerLookupJob.MIN_USEFUL_TIMEOUT_MS / the ISJ RI floor. */
+    /** <p>Mirrors IntroducerLookupJob.MIN_USEFUL_TIMEOUT_MS / the ISJ RI floor. */
     private static final int MIN_USEFUL = 2000;
 
     // ---- getIntroducerHashes ------------------------------------------------
@@ -223,7 +223,7 @@ public class IntroducerLookupJobTest {
     // ---- helpers ------------------------------------------------------------
 
     /**
-     * An SSU2-style address with exactly the given option keys/values.
+     * <p>An SSU2-style address with exactly the given option keys/values.
      *
      * @param keys option key names, paired by index with values
      * @param values option values, same length and order as keys
@@ -238,7 +238,7 @@ public class IntroducerLookupJobTest {
     }
 
     /**
-     * A RouterInfo whose published capabilities string is the given value.
+     * <p>A RouterInfo whose published capabilities string is the given value.
      *
      * @param caps the capabilities string to publish in the router's options,
      *             an empty string meaning no capabilities
@@ -257,7 +257,7 @@ public class IntroducerLookupJobTest {
     }
 
     /**
-     * Deterministic 32-byte hash with every byte set to the given value.
+     * <p>Deterministic 32-byte hash with every byte set to the given value.
      *
      * @param val the byte value to fill all 32 bytes with, truncated to 8 bits
      * @return a Hash of HASH_LENGTH bytes, each one equal to val

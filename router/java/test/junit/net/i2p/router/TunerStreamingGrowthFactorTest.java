@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Decision tests for {@link Tuner#congestionAvoidanceGrowthTarget} and
+ * <p>Decision tests for {@link Tuner#congestionAvoidanceGrowthTarget} and
  * {@link Tuner#slowStartGrowthTarget} — the two streaming window-growth factors.
  *
  * <p>Both are Tuner values where higher means faster (the code factor is
@@ -27,12 +27,12 @@ public class TunerStreamingGrowthFactorTest {
     private static final int MIN = 1;
     private static final int MAX = 4;
     private static final int STEP = 1;
-    /** Factory default as persisted in autotune.config. */
+    /** <p>Factory default as persisted in autotune.config. */
     private static final int DEFAULT = 4;
 
     private static final double NaN = Double.NaN;
 
-    /** Healthy, loss-free, no congestion, no choke pressure. */
+    /** <p>Healthy, loss-free, no congestion, no choke pressure. */
     private static final double HEALTHY_BUILD = 0.9;
     private static final double NO_FAIL = 1000.0;
     private static final double NO_LOSS = 0.0;
@@ -40,9 +40,9 @@ public class TunerStreamingGrowthFactorTest {
     private static final double BIG_WINDOW = 100.0;
     private static final double NO_CHOKE = 0.0;
     private static final double HEALTHY_CWIN = 100.0;
-    /** Well under the 50/40 per-mille "retransmitLow" thresholds. */
+    /** <p>Well under the 50/40 per-mille "retransmitLow" thresholds. */
     private static final double LOW_RTX = 10.0;
-    /** Well over the 200/160 per-mille "retransmitting" thresholds. */
+    /** <p>Well over the 200/160 per-mille "retransmitting" thresholds. */
     private static final double HIGH_RTX = 400.0;
 
     private int caTarget(int current) {
@@ -75,7 +75,7 @@ public class TunerStreamingGrowthFactorTest {
     // ---- the core regression: escape the dead zone from one step below default ----
 
     /**
-     * The reported failure: CA growth sitting at {@code default-1} on a merely
+     * <p>The reported failure: CA growth sitting at {@code default-1} on a merely
      * noisy path (retransmit ratio between the "low" and "high" thresholds) must
      * climb back toward the default rather than hold.
      */
@@ -88,7 +88,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(DEFAULT, target);
     }
 
-    /** Same escape for slow start. */
+    /** <p>Same escape for slow start. */
     @Test
     public void testSlowStartClimbsFromOneStepBelowDefaultWhenNoisy() {
         int target = ssTarget(DEFAULT - 1, DEFAULT, HEALTHY_BUILD, NO_FAIL, NO_LOSS, FAST_RTT,
@@ -97,7 +97,7 @@ public class TunerStreamingGrowthFactorTest {
     }
 
     /**
-     * The escape must hold when the path has no retransmit data at all, which is
+     * <p>The escape must hold when the path has no retransmit data at all, which is
      * the common case early in a connection's life.
      */
     @Test
@@ -108,7 +108,7 @@ public class TunerStreamingGrowthFactorTest {
     }
 
     /**
-     * From the recovery floor the factor must climb one step per healthy cycle
+     * <p>From the recovery floor the factor must climb one step per healthy cycle
      * all the way back to the default, instead of stalling at the floor.
      */
     @Test
@@ -133,7 +133,7 @@ public class TunerStreamingGrowthFactorTest {
                               BIG_WINDOW, NO_CHOKE, HEALTHY_CWIN, 90.0, 90.0));
     }
 
-    /** Slow start recovers from its recovery floor the same way, one step per cycle. */
+    /** <p>Slow start recovers from its recovery floor the same way, one step per cycle. */
     @Test
     public void testSlowStartRecoversFromRecoveryFloor() {
         int recoveryFloor = Math.max(MIN, DEFAULT / 2);
@@ -147,7 +147,7 @@ public class TunerStreamingGrowthFactorTest {
 
     // ---- hard negatives must still block the climb ----
 
-    /** Heavy loss keeps the factor down: this is not a licence to grow into congestion. */
+    /** <p>Heavy loss keeps the factor down: this is not a licence to grow into congestion. */
     @Test
     public void testCaGrowthHoldsDownUnderHeavyRetransmit() {
         int target = caTarget(DEFAULT - 1, DEFAULT, HEALTHY_BUILD, NO_FAIL, NO_LOSS, FAST_RTT,
@@ -155,7 +155,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(DEFAULT - 1 - STEP, target);
     }
 
-    /** Loss on the 5-minute window alone is enough to block. */
+    /** <p>Loss on the 5-minute window alone is enough to block. */
     @Test
     public void testCaGrowthHoldsDownOnFiveMinuteRetransmitAlone() {
         int target = caTarget(DEFAULT - 1, DEFAULT, HEALTHY_BUILD, NO_FAIL, NO_LOSS, FAST_RTT,
@@ -163,7 +163,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(DEFAULT - 1 - STEP, target);
     }
 
-    /** Congestion blocks the climb. */
+    /** <p>Congestion blocks the climb. */
     @Test
     public void testCaGrowthHoldsDownUnderCongestion() {
         int target = caTarget(DEFAULT - 1, DEFAULT, HEALTHY_BUILD, 9000.0, NO_LOSS, FAST_RTT,
@@ -171,7 +171,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(DEFAULT - 1 - STEP, target);
     }
 
-    /** A lossy path (streaming loss rate at/above threshold) blocks the climb. */
+    /** <p>A lossy path (streaming loss rate at/above threshold) blocks the climb. */
     @Test
     public void testCaGrowthHoldsDownWhenLossy() {
         int target = caTarget(DEFAULT - 1, DEFAULT, HEALTHY_BUILD, NO_FAIL, 0.30, FAST_RTT,
@@ -179,7 +179,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(DEFAULT - 1 - STEP, target);
     }
 
-    /** A collapsed window at congestion blocks the climb. */
+    /** <p>A collapsed window at congestion blocks the climb. */
     @Test
     public void testCaGrowthHoldsDownWhenCwinCollapsed() {
         int target = caTarget(DEFAULT - 1, DEFAULT, HEALTHY_BUILD, NO_FAIL, NO_LOSS, FAST_RTT,
@@ -187,7 +187,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(DEFAULT - 1 - STEP, target);
     }
 
-    /** An unhealthy network blocks the climb. */
+    /** <p>An unhealthy network blocks the climb. */
     @Test
     public void testCaGrowthHoldsDownOnUnhealthyNetwork() {
         int target = caTarget(DEFAULT - 1, DEFAULT, 0.5, NO_FAIL, NO_LOSS, FAST_RTT,
@@ -198,7 +198,7 @@ public class TunerStreamingGrowthFactorTest {
     // ---- the dead zone still holds at the default itself ----
 
     /**
-     * The stated purpose of the zone is unchanged: a wobbling signal must not
+     * <p>The stated purpose of the zone is unchanged: a wobbling signal must not
      * ping-pong the factor while it sits exactly at the default.
      */
     @Test
@@ -207,7 +207,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(DEFAULT, ssTarget(DEFAULT));
     }
 
-    /** Nothing is clamped above {@code max}. */
+    /** <p>Nothing is clamped above {@code max}. */
     @Test
     public void testNeverExceedsMax() {
         for (int cur = MIN; cur <= MAX; cur++) {
@@ -221,7 +221,7 @@ public class TunerStreamingGrowthFactorTest {
     // ---- the pre-existing strong-signal bypass still works ----
 
     /**
-     * A large completed window with a low retransmit ratio remains the strongest
+     * <p>A large completed window with a low retransmit ratio remains the strongest
      * growth signal and must still be able to push above the default.
      */
     @Test
@@ -231,7 +231,7 @@ public class TunerStreamingGrowthFactorTest {
         assertEquals(MAX, target);
     }
 
-    /** Slow start's above-default RTT escape is unchanged. */
+    /** <p>Slow start's above-default RTT escape is unchanged. */
     @Test
     public void testSlowStartAboveDefaultDropsOnHighRtt() {
         // default 3 puts the current value above it; a 9s RTT walks it back
@@ -243,7 +243,7 @@ public class TunerStreamingGrowthFactorTest {
     // ---- missing stats must not read as a negative signal ----
 
     /**
-     * An absent build-success rate is treated as healthy
+     * <p>An absent build-success rate is treated as healthy
      * ({@code Double.isNaN(buildSuccess) || buildSuccess > 0.7}), so a fresh
      * router still climbs rather than pinning at the floor.
      */

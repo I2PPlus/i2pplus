@@ -28,7 +28,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Tracks peer capabilities and manages the periodic profile reorganization cycle.
+ * <p>Tracks peer capabilities and manages the periodic profile reorganization cycle.
  * <p>
  * Responsibilities:
  * - Maintains `_peersByCapability` index (character → Set of Hash) for quick capability lookups
@@ -45,44 +45,44 @@ import net.i2p.util.SimpleTimer2;
  * - Profiles older than EXPIRE_AGE (7 days) are deleted after store.
  */
 class PeerManager {
-    /** Logger for the peer manager. */
+    /** <p>Logger for the peer manager. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The organizer holding the peer profiles. */
+    /** <p>The organizer holding the peer profiles. */
     private final ProfileOrganizer _organizer;
-    /** Helper reading and writing the profiles. */
+    /** <p>Helper reading and writing the profiles. */
     private final ProfilePersistenceHelper _persistenceHelper;
-    /** Peer hashes, by capability flag. */
+    /** <p>Peer hashes, by capability flag. */
     private final Map<Character, Set<Hash>> _peersByCapability;
-    /** Value strings are lower case. */
+    /** <p>Value strings are lower case. */
     private final Map<Hash, String> _capabilitiesByPeer;
-    /** True while the profiles are being stored. */
+    /** <p>True while the profiles are being stored. */
     private final AtomicBoolean _storeLock = new AtomicBoolean();
-    /** When the profiles were last stored. */
+    /** <p>When the profiles were last stored. */
     private volatile long _lastStore;
-    /** Alternates the half of the peers evicted. */
+    /** <p>Alternates the half of the peers evicted. */
     private boolean _evictToggle;
 
-    /** Interval between profile reorganizations. */
+    /** <p>Interval between profile reorganizations. */
     private static final long REORGANIZE_TIME = 30*1000L;
-    /** Reorganization interval on slow routers. */
+    /** <p>Reorganization interval on slow routers. */
     private static final long REORGANIZE_TIME_MEDIUM = 90*1000L;
     /**
-     * We don't want this much longer than the average connect time,
+     * <p>We don't want this much longer than the average connect time,
      * as the CapacityCalculator now includes connection as a factor.
      * This must also be less than 10 minutes, which is the shortest
      * Rate contained in the profile, as the Rates must be coalesced.
      */
     static final long REORGANIZE_TIME_LONG = 250*1000L;
-    /** After first two hours of uptime ~= 246. */
+    /** <p>After first two hours of uptime ~= 246. */
     static final int REORGANIZES_PER_DAY = 256;
-    /** Interval between profile stores. */
+    /** <p>Interval between profile stores. */
     private static final long STORE_TIME = 15*60*1000L; // how frequently we write profiles to disk
-    /** Age after which a profile is dropped. */
+    /** <p>Age after which a profile is dropped. */
     private static final long EXPIRE_AGE = 7*24*60*60*1000L;
     /**
-     * Timeout for a RouterInfo lookup issued on behalf of a stored profile whose peer
+     * <p>Timeout for a RouterInfo lookup issued on behalf of a stored profile whose peer
      * the netdb cannot resolve, in ms.
      *
      * @since 0.9.72+
@@ -90,7 +90,7 @@ class PeerManager {
     private static final long ADDRESS_REFRESH_TIMEOUT_MS = 30 * 1000L;
 
     /**
-     * Capability letters the manager indexes its per-capability peer sets by.
+     * <p>Capability letters the manager indexes its per-capability peer sets by.
      */
     public static final String TRACKED_CAPS = "" +
         FloodfillNetworkDatabaseFacade.CAPABILITY_FLOODFILL +
@@ -109,7 +109,7 @@ class PeerManager {
         Router.CAPABILITY_NO_TUNNELS;
 
     /**
-     * Profiles are now loaded in a separate thread,
+     * <p>Profiles are now loaded in a separate thread,
      * so this should return quickly.
      *
      * @param context the router context, whose profile organizer and log manager
@@ -129,14 +129,14 @@ class PeerManager {
         loadProfilesInBackground();
     }
 
-    /** Timer reorganizing the peer profiles. */
+    /** <p>Timer reorganizing the peer profiles. */
     private class Reorg extends SimpleTimer2.TimedEvent {
         /**
-         * Create the timer event for periodic profile reorganization.
+         * <p>Create the timer event for periodic profile reorganization.
          */
         public Reorg() {super(_context.simpleTimer2(), REORGANIZE_TIME);}
         /**
-         * Start a reorg thread when the timer fires.
+         * <p>Start a reorg thread when the timer fires.
          * <p>
          * A fresh thread per fire: a Thread cannot be restarted once it has
          * terminated, so reusing one and guarding on isAlive() throws
@@ -148,7 +148,7 @@ class PeerManager {
     }
 
     /**
-     * Reorganize the profiles. Also periodically store them,
+     * <p>Reorganize the profiles. Also periodically store them,
      * and delete very old ones.
      * <p>
      * This takes too long to run on the SimpleTimer2 queue.
@@ -156,11 +156,11 @@ class PeerManager {
      * @since 0.9.10
      */
     private class ReorgThread extends I2PThread {
-        /** The reorganization timer instance. */
+        /** <p>The reorganization timer instance. */
         private final SimpleTimer2.TimedEvent _event;
 
         /**
-         * Create the thread that performs the reorganization.
+         * <p>Create the thread that performs the reorganization.
          *
          * @param event the timer event used to schedule the next reorganization
          */
@@ -171,7 +171,7 @@ class PeerManager {
         }
 
         /**
-         * Reorganize the profiles, periodically storing them and evicting stale ones.
+         * <p>Reorganize the profiles, periodically storing them and evicting stale ones.
          */
         public void run() {
             long start = System.currentTimeMillis();
@@ -211,7 +211,7 @@ class PeerManager {
     }
 
     /**
-     * Write active profiles to disk.
+     * <p>Write active profiles to disk.
      */
     void storeProfiles() {
         // Don't overwrite disk profiles when testing
@@ -236,7 +236,7 @@ class PeerManager {
     }
 
     /**
-     * Drops every tracked peer profile and the capability index built from them,
+     * <p>Drops every tracked peer profile and the capability index built from them,
      * for a router that is not going to reuse this state.
      *
      * @since 0.8.8
@@ -248,14 +248,14 @@ class PeerManager {
     }
 
     /**
-     * All tracked peers from the organizer.
+     * <p>All tracked peers from the organizer.
      *
      * @return the peer hashes, never null, empty if none are tracked
      */
     Set<Hash> selectPeers() {return _organizer.selectAllPeers();}
 
     /**
-     * Save a peer's profile to disk if it is still usable.
+     * <p>Save a peer's profile to disk if it is still usable.
      *
      * @param peer the peer whose profile may be written to disk
      * @param cutoff only store if most recent activity is newer than this (absolute time)
@@ -284,7 +284,7 @@ class PeerManager {
     }
 
     /**
-     * Is this peer in a bandwidth tier too low to be worth remembering across a
+     * <p>Is this peer in a bandwidth tier too low to be worth remembering across a
      * restart?
      * <p>K, L, M and Unknown are the tiers a peer advertises when it cannot or will
      * not commit bandwidth. Their profiles are still tracked in memory, where they
@@ -308,7 +308,7 @@ class PeerManager {
     }
 
     /**
-     * Load the profiles in a separate thread, so we don't spend
+     * <p>Load the profiles in a separate thread, so we don't spend
      * forever in the constructor (slowing down the Router constructor
      * via {@link net.i2p.router.RouterContext#initAll}).
      * This also instantiates Reorg, so only call this once.
@@ -318,21 +318,22 @@ class PeerManager {
     private void loadProfilesInBackground() {(new I2PThread(new ProfileLoader(), "PeerProfLoad")).start();}
 
     /**
+     * <p>
      * Load the profiles and instantiate Reorg, waiting for 60s uptime to allow the routerinfos to load first.
      *
      * @since 0.8.8
      */
 
     private class ProfileLoader implements Runnable {
-        /** Reads the stored peer profiles at startup. */
+        /** <p>Reads the stored peer profiles at startup. */
         private ProfileLoader() {}
-        /** The router, used for its uptime. */
+        /** <p>The router, used for its uptime. */
         Router r = _context.router();
-        /** How long the router has been up, in milliseconds. */
+        /** <p>How long the router has been up, in milliseconds. */
         long uptime = (r != null) ? r.getUptime() : 0L;
 
         /**
-         * Load the stored profiles and start the reorg timer once the router is up.
+         * <p>Load the stored profiles and start the reorg timer once the router is up.
          */
         @Override
         public void run() {
@@ -346,7 +347,7 @@ class PeerManager {
     }
 
     /**
-     * This may take a long time - 30 seconds or more.
+     * <p>This may take a long time - 30 seconds or more.
      */
     void loadProfiles() {
         // Peers whose profile survived but whose RouterInfo the netdb cannot supply.
@@ -374,7 +375,7 @@ class PeerManager {
     }
 
     /**
-     * Requests RouterInfos for stored profiles whose peer the netdb cannot resolve.
+     * <p>Requests RouterInfos for stored profiles whose peer the netdb cannot resolve.
      * <p>Scheduled once loading finishes, then every
      * {@link RouterInfoRefresher#MISSING_ROUTERINFO_MIN_INTERVAL_MS}. The lookups are
      * fire-and-forget, so the timer thread only issues them and returns; the netdb
@@ -385,7 +386,7 @@ class PeerManager {
      */
     private class MissingRouterInfoDrain extends SimpleTimer2.TimedEvent {
 
-        /** Builds the timer draining the missing router info set. */
+        /** <p>Builds the timer draining the missing router info set. */
         MissingRouterInfoDrain() {super(_context.simpleTimer2(), 0);}
 
         @Override
@@ -417,7 +418,7 @@ class PeerManager {
     }
 
     /**
-     * Find some peers that meet the criteria and we have the netDb info for locally.
+     * <p>Find some peers that meet the criteria and we have the netDb info for locally.
      * Returned list will not include ourselves.
      * <p>
      * Only supports PURPOSE_TEST — used exclusively by {@link PeerTestJob}.
@@ -465,7 +466,7 @@ class PeerManager {
     }
 
     /**
-     * Non-blocking test peer selection.  Returns null if the read lock
+     * <p>Non-blocking test peer selection.  Returns null if the read lock
      * cannot be acquired (reorganize in progress).  Used exclusively by
      * {@link PeerTestJob} to avoid blocking the job queue thread.
      *
@@ -484,7 +485,7 @@ class PeerManager {
     }
 
     /**
-     * Records the capability string a peer advertised and reindexes it in the
+     * <p>Records the capability string a peer advertised and reindexes it in the
      * per-capability lookup, dropping any capability it no longer holds.
      *
      * @param peer the router whose capabilities are being recorded
@@ -516,7 +517,7 @@ class PeerManager {
     }
 
     /**
-     * Locking no longer required.
+     * <p>Locking no longer required.
      *
      * @param c the capability character, any case, lower-cased before the lookup
      * @return the peers with that capability, null if none are tracked for it
@@ -527,7 +528,7 @@ class PeerManager {
     }
 
     /**
-     * Remove all capabilities for the peer from the index.
+     * <p>Remove all capabilities for the peer from the index.
      *
      * @param peer the router to drop from every capability bucket
      */
@@ -544,7 +545,7 @@ class PeerManager {
     }
 
     /**
-     * Every tracked peer advertising a capability.
+     * <p>Every tracked peer advertising a capability.
      *
      * @param capability the advertised capability letter, matched case-insensitively
      * @return an unmodifiable set, empty if no peer advertises it
@@ -556,7 +557,7 @@ class PeerManager {
     }
 
     /**
-     * How many tracked peers advertise a capability.
+     * <p>How many tracked peers advertise a capability.
      *
      * @param capability the advertised capability letter, matched case-insensitively
      * @return the number of tracked peers advertising it, 0 if none

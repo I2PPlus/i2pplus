@@ -8,7 +8,7 @@ package org.cybergarage.upnp.event;
 import java.util.*;
 
 /**
- * A collection of UPnP event subscribers.
+ * <p>A collection of UPnP event subscribers.
  *
  * <p>This class extends Vector to manage a list of Subscriber objects that represent control points
  * subscribed to receive event notifications from a UPnP service. It provides type-safe access and
@@ -41,7 +41,7 @@ public class SubscriberList extends Vector<Subscriber> {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the subscriber at the specified index, swallowing list failures.
+     * <p>Gets the subscriber at the specified index, swallowing list failures.
      *
      * @param n the zero-based index into the subscription list
      * @return the subscriber at that index, or null if the lookup fails

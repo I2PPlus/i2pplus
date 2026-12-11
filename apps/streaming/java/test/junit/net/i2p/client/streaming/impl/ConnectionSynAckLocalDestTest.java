@@ -22,7 +22,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The handshake cooldown does not apply to our own destinations.
+ * <p>The handshake cooldown does not apply to our own destinations.
  * <p>A client tunnel that connects to a server tunnel on this router is a
  * loopback handshake: the server side sees the SYN as inbound from the client
  * side's destination and cannot tell the sender is us, so a stalled leg records
@@ -36,24 +36,24 @@ import org.junit.Test;
  */
 public class ConnectionSynAckLocalDestTest {
 
-    /** The cooldown base: {@code i2p.streaming.synAckCooldownMs}. */
+    /** <p>The cooldown base: {@code i2p.streaming.synAckCooldownMs}. */
     private static final long BASE_MS = 30 * 1000L;
 
     /**
-     * The ceiling the handshake cooldown may reach, the property
+     * <p>The ceiling the handshake cooldown may reach, the property
      * {@code i2p.streaming.synAckCooldownMaxMs}.
      */
     private static final long CEILING_MS = 2 * 60 * 1000L;
 
-    /** A fixed clock, so the cooldown window is checked without waiting on one. */
+    /** <p>A fixed clock, so the cooldown window is checked without waiting on one. */
     private static final long NOW = 1_764_000_000_000L;
 
     private ConnectionManager _manager;
 
-    /** This manager's own local destination hash. */
+    /** <p>This manager's own local destination hash. */
     private Hash _myHash;
 
-    /** A destination no manager here owns. */
+    /** <p>A destination no manager here owns. */
     private Hash _otherHash;
 
     @Before
@@ -78,7 +78,7 @@ public class ConnectionSynAckLocalDestTest {
         }
     }
 
-    /** The manager's private failure records, seeded and read without a live handshake. */
+    /** <p>The manager's private failure records, seeded and read without a live handshake. */
     @SuppressWarnings("unchecked")
     private ConcurrentHashMap<Hash, long[]> records() throws Exception {
         Field f = ConnectionManager.class.getDeclaredField("_synAckFailures");
@@ -86,25 +86,25 @@ public class ConnectionSynAckLocalDestTest {
         return (ConcurrentHashMap<Hash, long[]>) f.get(_manager);
     }
 
-    /** Seeds a record with two spaced give-ups, the smallest one that arms the cooldown. */
+    /** <p>Seeds a record with two spaced give-ups, the smallest one that arms the cooldown. */
     private void seedArmedRecord(Hash peer) throws Exception {
         records().put(peer, new long[] {NOW, ConnectionManager.SYN_ACK_ARM_STRIKES, 0});
     }
 
-    /** A running manager is registered as owning its own destination. */
+    /** <p>A running manager is registered as owning its own destination. */
     @Test
     public void aRunningManagerOwnsItsDestination() {
         assertTrue(ConnectionManager.isLocalDestination(_myHash));
     }
 
-    /** A destination no manager here owns is not local, and null is not local either. */
+    /** <p>A destination no manager here owns is not local, and null is not local either. */
     @Test
     public void aForeignDestinationIsNotLocal() {
         assertFalse(ConnectionManager.isLocalDestination(_otherHash));
         assertFalse(ConnectionManager.isLocalDestination(null));
     }
 
-    /** Shutting the manager down takes its destination out of the local set. */
+    /** <p>Shutting the manager down takes its destination out of the local set. */
     @Test
     public void shutdownForgetsTheLocalDestination() throws Exception {
         Hash h = _myHash;
@@ -114,7 +114,7 @@ public class ConnectionSynAckLocalDestTest {
     }
 
     /**
-     * A destination of our own is never refused, however many give-ups are on the
+     * <p>A destination of our own is never refused, however many give-ups are on the
      * record: refusing it takes a tunnel away from a local client that is already
      * trying, and the outage is the one we caused.
      */
@@ -125,7 +125,7 @@ public class ConnectionSynAckLocalDestTest {
     }
 
     /**
-     * The control: the same record on a destination that is not ours does refuse,
+     * <p>The control: the same record on a destination that is not ours does refuse,
      * so the row above is the local check working and not the record being inert.
      */
     @Test
@@ -135,7 +135,7 @@ public class ConnectionSynAckLocalDestTest {
     }
 
     /**
-     * Recording a give-up against one of our own destinations leaves no record at
+     * <p>Recording a give-up against one of our own destinations leaves no record at
      * all, so a loopback stall cannot arm the cooldown later either.
      */
     @Test
@@ -145,7 +145,7 @@ public class ConnectionSynAckLocalDestTest {
         assertFalse("nothing was stored", records().containsKey(_myHash));
     }
 
-    /** A completed handshake clears the record, so a healthy peer is not locked out. */
+    /** <p>A completed handshake clears the record, so a healthy peer is not locked out. */
     @Test
     public void aCompletedHandshakeForgetsTheRecord() throws Exception {
         seedArmedRecord(_otherHash);
@@ -156,7 +156,7 @@ public class ConnectionSynAckLocalDestTest {
                     records().containsKey(_otherHash));
     }
 
-    /** Forgetting a destination with no record, or none at all, is harmless. */
+    /** <p>Forgetting a destination with no record, or none at all, is harmless. */
     @Test
     public void forgettingAnUnknownDestinationDoesNothing() {
         _manager.forgetSynAckFailure(null);
@@ -164,7 +164,7 @@ public class ConnectionSynAckLocalDestTest {
     }
 
     /**
-     * The handshake cooldown's ceiling is two minutes, not the connect cooldown's
+     * <p>The handshake cooldown's ceiling is two minutes, not the connect cooldown's
      * ten: a peer refused here cannot open any stream to us, and four handshake
      * windows is enough to stop the resend cost that priced the failure.
      */
@@ -178,7 +178,7 @@ public class ConnectionSynAckLocalDestTest {
     }
 
     /**
-     * A record with many strikes is refused for the ceiling and no longer, so a
+     * <p>A record with many strikes is refused for the ceiling and no longer, so a
      * peer that recovers comes back on its own.
      */
     @Test
@@ -189,7 +189,7 @@ public class ConnectionSynAckLocalDestTest {
         assertFalse(_manager.inSynAckCooldown(_otherHash, NOW + window));
     }
 
-    /** The records map is the one the manager reads, so the seeding is real. */
+    /** <p>The records map is the one the manager reads, so the seeding is real. */
     @Test
     public void theSeededMapIsTheManagersOwn() throws Exception {
         Map<Hash, long[]> m = records();

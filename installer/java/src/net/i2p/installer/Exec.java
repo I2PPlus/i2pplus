@@ -20,11 +20,11 @@ import java.io.IOException;
  * @since 0.4.1.4, moved to {@link net.i2p.installer} in 0.9.5
  */
 public class Exec {
-    /** No-op, all methods are static. */
+    /** <p>No-op, all methods are static. */
     public Exec() {}
 
     /**
-     * Start a program in the specified directory and exit immediately.
+     * <p>Start a program in the specified directory and exit immediately.
      *
      * The program is not waited for, and its output streams are not read, so
      * it must not write enough to fill a pipe buffer.

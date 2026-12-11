@@ -13,7 +13,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * The hop list written when a build is dispatched.
+ * <p>The hop list written when a build is dispatched.
  * <p>
  * Selection names the peers a build will ride, and the outcome rows name only
  * the hop we contacted, so the log never said which peers a build actually went
@@ -27,12 +27,12 @@ import net.i2p.data.Hash;
  */
 public class BuildExecutorHopCensusTest {
 
-    /** Runs the census formatting; it holds no state. */
+    /** <p>Runs the census formatting; it holds no state. */
     public BuildExecutorHopCensusTest() {
     }
 
     /**
-     * A hash with data set. {@code new Hash()} carries none, and a hash with no
+     * <p>A hash with data set. {@code new Hash()} carries none, and a hash with no
      * data has no Base64 form at all, so it cannot stand in for a router here.
      *
      * @param seed the byte the digest is filled with, so each hash in a test is
@@ -46,7 +46,7 @@ public class BuildExecutorHopCensusTest {
     }
 
     /**
-     * A config with the given hops, in path order.
+     * <p>A config with the given hops, in path order.
      *
      * @param peers the hops to name
      * @return a config mock reporting exactly those hops
@@ -60,7 +60,7 @@ public class BuildExecutorHopCensusTest {
         return cfg;
     }
 
-    /** A build with no path to name reports nothing at all. */
+    /** <p>A build with no path to name reports nothing at all. */
     @Test
     public void noConfigOrSingleHopNamesNoHops() {
         assertEquals("", BuildExecutor.buildHopList(null, hash((byte) 0)));
@@ -68,7 +68,7 @@ public class BuildExecutorHopCensusTest {
     }
 
     /**
-     * The hops come out in path order, bracketed and six characters long, so the
+     * <p>The hops come out in path order, bracketed and six characters long, so the
      * console linkifier parses each one and the list reads as a route rather
      * than a bag of peers.
      */
@@ -85,7 +85,7 @@ public class BuildExecutorHopCensusTest {
     }
 
     /**
-     * Our own hash never reaches the log, whichever end of the tunnel it sits
+     * <p>Our own hash never reaches the log, whichever end of the tunnel it sits
      * at - inbound builds put us at the far end, outbound ones at the near end.
      */
     @Test
@@ -100,7 +100,7 @@ public class BuildExecutorHopCensusTest {
         assertTrue(outbound, outbound.startsWith(" * Hops: [Us] -> "));
     }
 
-    /** A hop with no hash known yet is named as none rather than left out. */
+    /** <p>A hop with no hash known yet is named as none rather than left out. */
     @Test
     public void missingHopIsNamedAsNone() {
         Hash peer = hash((byte) 9);
@@ -109,7 +109,7 @@ public class BuildExecutorHopCensusTest {
     }
 
     /**
-     * With no context to ask, the caller passes a null own-hash and every hop is
+     * <p>With no context to ask, the caller passes a null own-hash and every hop is
      * shown as a peer - the census still reads, it just cannot mark our position.
      */
     @Test
@@ -120,7 +120,7 @@ public class BuildExecutorHopCensusTest {
     }
 
     /**
-     * A config the expiry report can name: the pool and destination the build was
+     * <p>A config the expiry report can name: the pool and destination the build was
      * for, and the reply id the dispatch row printed.
      *
      * @param replyId the reply id to report
@@ -135,7 +135,7 @@ public class BuildExecutorHopCensusTest {
     }
 
     /**
-     * The unanswered row carries the two fields that join it to the dispatch row -
+     * <p>The unanswered row carries the two fields that join it to the dispatch row -
      * the reply id and the hop list. Without them the failure names one peer and
      * nothing says which path it died on, which is why an unanswered build could be
      * counted but never traced.
@@ -153,7 +153,7 @@ public class BuildExecutorHopCensusTest {
                      middle.toShortBase64() + "] -> [Us]", s);
     }
 
-    /** Our own hash stays out of the unanswered row, as everywhere else. */
+    /** <p>Our own hash stays out of the unanswered row, as everywhere else. */
     @Test
     public void unansweredRowNeverEmitsOurOwnHash() {
         Hash us = hash((byte) 24);
@@ -165,7 +165,7 @@ public class BuildExecutorHopCensusTest {
     }
 
     /**
-     * A build whose contacted hop is not known says so rather than naming a peer
+     * <p>A build whose contacted hop is not known says so rather than naming a peer
      * it never asked.
      */
     @Test
@@ -176,7 +176,7 @@ public class BuildExecutorHopCensusTest {
         assertTrue(s, s.startsWith("Build request unanswered -> No reply from [none]"));
     }
 
-    /** A single-hop build has no path to name, so the hops segment is left off. */
+    /** <p>A single-hop build has no path to name, so the hops segment is left off. */
     @Test
     public void unansweredRowOmitsThePathForASingleHop() {
         Hash us = hash((byte) 28);

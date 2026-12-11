@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins how a soft-failure storm is paced: the immediate retransmit pass is
+ * <p>Pins how a soft-failure storm is paced: the immediate retransmit pass is
  * spaced by the connection's own retransmit timeout, and the outbound-tunnel
  * rotation it carries is spaced far wider still.
  *
@@ -35,7 +35,7 @@ public class ConnectionSoftFailureSpacingTest {
     // ---- softFailureSpacingMs ----
 
     /**
-     * The SYN phase keeps its path-derived interval even when the connection's
+     * <p>The SYN phase keeps its path-derived interval even when the connection's
      * RTO is larger: with no ACK yet there is no RTT to pace by, and a stalled
      * handshake is what that interval exists to rescue.
      */
@@ -45,7 +45,7 @@ public class ConnectionSoftFailureSpacingTest {
         assertEquals(200, Connection.softFailureSpacingMs(true, 200, 1000, FLOOR));
     }
 
-    /** An established connection is paced by its own RTO, not the SYN floor. */
+    /** <p>An established connection is paced by its own RTO, not the SYN floor. */
     @Test
     public void testEstablishedPacedByRTO() {
         assertEquals(1650, Connection.softFailureSpacingMs(false, SYN_INTERVAL, 1650, FLOOR));
@@ -53,7 +53,7 @@ public class ConnectionSoftFailureSpacingTest {
     }
 
     /**
-     * A degenerately small RTO cannot pace faster than the floor, so a fast
+     * <p>A degenerately small RTO cannot pace faster than the floor, so a fast
      * path never re-fires a pass before the fabric can round-trip.
      */
     @Test
@@ -63,7 +63,7 @@ public class ConnectionSoftFailureSpacingTest {
         assertEquals(FLOOR + 1, Connection.softFailureSpacingMs(false, SYN_INTERVAL, FLOOR + 1, FLOOR));
     }
 
-    /** A non-positive RTO falls back to the floor rather than firing freely. */
+    /** <p>A non-positive RTO falls back to the floor rather than firing freely. */
     @Test
     public void testNonPositiveRtofallsBackToFloor() {
         assertEquals(FLOOR, Connection.softFailureSpacingMs(false, SYN_INTERVAL, 0, FLOOR));
@@ -71,7 +71,7 @@ public class ConnectionSoftFailureSpacingTest {
     }
 
     /**
-     * The live reproduction: 61s of soft failures arriving every ~600ms on a
+     * <p>The live reproduction: 61s of soft failures arriving every ~600ms on a
      * stream whose RTO was 1,650ms. Paced at the old 750ms floor the router
      * forced an immediate pass every other report (51 of them); paced at the
      * RTO it forces 34, and the retransmit timer - already armed at that same
@@ -100,21 +100,21 @@ public class ConnectionSoftFailureSpacingTest {
 
     // ---- shouldRotateOnSoftFailure ----
 
-    /** The first soft failure of a connection may ask for a fresh tunnel. */
+    /** <p>The first soft failure of a connection may ask for a fresh tunnel. */
     @Test
     public void testFirstRotationAllowed() {
         assertTrue(Connection.shouldRotateOnSoftFailure(1000, 0, ROTATION_SPACING));
         assertTrue(Connection.shouldRotateOnSoftFailure(1000, -1, ROTATION_SPACING));
     }
 
-    /** A second ask inside the spacing window is refused. */
+    /** <p>A second ask inside the spacing window is refused. */
     @Test
     public void testRotationInsideWindowRefused() {
         assertFalse(Connection.shouldRotateOnSoftFailure(1000 + ROTATION_SPACING - 1, 1000, ROTATION_SPACING));
         assertFalse(Connection.shouldRotateOnSoftFailure(1001, 1000, ROTATION_SPACING));
     }
 
-    /** At the spacing boundary the ask is allowed, so a lasting outage rotates again. */
+    /** <p>At the spacing boundary the ask is allowed, so a lasting outage rotates again. */
     @Test
     public void testRotationAtBoundaryAllowed() {
         assertTrue(Connection.shouldRotateOnSoftFailure(1000 + ROTATION_SPACING, 1000, ROTATION_SPACING));
@@ -122,7 +122,7 @@ public class ConnectionSoftFailureSpacingTest {
     }
 
     /**
-     * The measured storm: 93 soft failures in 19 minutes for one stream, every
+     * <p>The measured storm: 93 soft failures in 19 minutes for one stream, every
      * one of them asking the router for a fresh outbound tunnel. The router
      * holds a pair on a tunnel for 5s before it will switch, so those 93 asks
      * move the pair back and forth; the spacing leaves the 8 asks that a
@@ -154,7 +154,7 @@ public class ConnectionSoftFailureSpacingTest {
     }
 
     /**
-     * The rotation spacing is wider than the router's own 5s hold on a pair,
+     * <p>The rotation spacing is wider than the router's own 5s hold on a pair,
      * otherwise the request rate is what makes the pair flip rather than move.
      */
     @Test

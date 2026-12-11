@@ -7,7 +7,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for {@link LogSuppressor}, which collapses repeated occurrences of one log
+ * <p>Tests for {@link LogSuppressor}, which collapses repeated occurrences of one log
  * condition.
  *
  * <p>The policy is pinned as a pure function so the edges can be tested without a

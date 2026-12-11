@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The slow-handshake threshold that gives the establish-time stats a usable tail.
+ * <p>The slow-handshake threshold that gives the establish-time stats a usable tail.
  *
  * <p>The existing {@code udp.*EstablishTime} stats expose only a mean, and the mean cannot
  * size the deadline: measured live, successful outbound handshakes average 196ms, so the
@@ -28,7 +28,7 @@ public class SlowEstablishThresholdTest {
     }
 
     /**
-     * A quarter of the floor. At 4000ms a handshake using more than a quarter of its
+     * <p>A quarter of the floor. At 4000ms a handshake using more than a quarter of its
      * budget is already in the region that used to get abandoned, so the marker is
      * placed where the tail became visible rather than near the deadline itself.
      */
@@ -38,7 +38,7 @@ public class SlowEstablishThresholdTest {
                      EstablishmentManager.SLOW_ESTABLISH_MS);
     }
 
-    /** The live mean sits far below the marker, which is the whole point: it is a tail. */
+    /** <p>The live mean sits far below the marker, which is the whole point: it is a tail. */
     @Test
     public void theLiveMeanWouldNotCountAsSlow() {
         double observedMean = 196.095;
@@ -48,7 +48,7 @@ public class SlowEstablishThresholdTest {
                    observedMean < EstablishmentManager.SLOW_ESTABLISH_MS / 2);
     }
 
-    /** Boundary: the record sites test {@code >=}, so the threshold itself counts. */
+    /** <p>Boundary: the record sites test {@code >=}, so the threshold itself counts. */
     @Test
     public void thresholdItselfCounts() {
         long t = EstablishmentManager.SLOW_ESTABLISH_MS;

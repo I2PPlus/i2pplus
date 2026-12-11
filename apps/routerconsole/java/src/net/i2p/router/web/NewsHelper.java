@@ -12,7 +12,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.update.ConsoleUpdateManager;
 
 /**
- * If news file does not exist, use file from the initialNews directory
+ * <p>If news file does not exist, use file from the initialNews directory
  * in $I2P.
  *
  * @since 0.8.2
@@ -20,54 +20,54 @@ import net.i2p.router.update.ConsoleUpdateManager;
 public class NewsHelper extends ContentHelper {
 
     /**
-     * Leaves the context unset; setContextId() must supply it first.
+     * <p>Leaves the context unset; setContextId() must supply it first.
      */
     public NewsHelper() {}
 
     /**
-     * Router config property recording when news was last downloaded, in milliseconds.
+     * <p>Router config property recording when news was last downloaded, in milliseconds.
      */
     public static final String PROP_LAST_UPDATE_TIME = "router.updateLastDownloaded";
     /**
-     * Config key for when the news bar was last hidden.
+     * <p>Config key for when the news bar was last hidden.
      *
      * @since 0.8.12
      */
     private static final String PROP_LAST_HIDDEN = "routerconsole.newsLastHidden";
     /**
-     * When news was last fetched, in milliseconds since the epoch.
+     * <p>When news was last fetched, in milliseconds since the epoch.
      * @since 0.9.4
      */
     public static final String PROP_LAST_CHECKED = "routerconsole.newsLastChecked";
     /**
-     * Last-Modified stamp of the news actually downloaded, in milliseconds
+     * <p>Last-Modified stamp of the news actually downloaded, in milliseconds
      * since the epoch.
      * @since 0.9.4
      */
     public static final String PROP_LAST_UPDATED = "routerconsole.newsLastUpdated";
     /**
-     * Last-Modified stamp of the fetch that first added an entry, in
+     * <p>Last-Modified stamp of the fetch that first added an entry, in
      * milliseconds since the epoch.
      * @since 0.9.55
      */
     public static final String PROP_LAST_NEW_ENTRY = "routerconsole.newsLastNewEntry";
     /**
-     * Console language the news was last downloaded in.
+     * <p>Console language the news was last downloaded in.
      * @since 0.9.62
      */
     public static final String PROP_LAST_LANG = "routerconsole.newsLastLanguage";
     /**
-     * Default true.
+     * <p>Default true.
      * @since 0.9.21
      */
     public static final String PROP_TRANSLATE = "routerconsole.newsTranslate";
     /**
-     * News XML the console fetches and parses, by its name in the feed directory.
+     * <p>News XML the console fetches and parses, by its name in the feed directory.
      */
     public static final String NEWS_FILE = "news.xml";
 
     /**
-     * The news file of one context - {@link #NEWS_FILE} in the feed directory.
+     * <p>The news file of one context - {@link #NEWS_FILE} in the feed directory.
      * Public so the pages that render the news bar resolve the name the same way the
      * fetcher that writes it does.
      *
@@ -80,7 +80,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * If ANY update is in progress.
+     * <p>If ANY update is in progress.
      * @return whether any update in progress
      * @since 0.9.4 was stored in system properties
      */
@@ -91,7 +91,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * If a signed or unsigned router update is in progress.
+     * <p>If a signed or unsigned router update is in progress.
      * Does NOT cover plugins, news, etc.
      * @return whether update in progress
      * @since 0.9.4 was stored in system properties
@@ -107,7 +107,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Release update only.
+     * <p>Release update only.
      * Will be false if already downloaded.
      * @return whether update available
      * @since 0.9.4 moved from NewsFetcher
@@ -117,7 +117,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * A router update had been downloaded and handled by an UpdatePostProcessor.
+     * <p>A router update had been downloaded and handled by an UpdatePostProcessor.
      * It will provide wrapper-like function to install the update and restart after shutdown.
      *
      * @return whether external restart pending
@@ -130,7 +130,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Release update only.
+     * <p>Release update only.
      * Available version, will be null if already downloaded.
      * @return null if none
      * @since 0.9.4 moved from NewsFetcher
@@ -140,7 +140,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Release update only.
+     * <p>Release update only.
      * Translated message about new version available but constrained.
      * @return null if none
      * @since 0.9.9
@@ -152,7 +152,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Translated message about new version available but constrained.
+     * <p>Translated message about new version available but constrained.
      * @return null if none
      * @since 0.9.23
      */
@@ -163,7 +163,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Translated message about new version available but constrained.
+     * <p>Translated message about new version available but constrained.
      * @return null if none
      * @since 0.9.23
      */
@@ -174,7 +174,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Release update only.
+     * <p>Release update only.
      * Already downloaded but not installed version.
      * @return null if none
      * @since 0.9.4
@@ -189,7 +189,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Will be false if already downloaded or if dev update disabled.
+     * <p>Will be false if already downloaded or if dev update disabled.
      * @param ctx the router context, consulted for {@code router.updateUnsigned}
      * @return whether unsigned update available
      * @since 0.9.4 moved from NewsFetcher
@@ -202,7 +202,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * The version of the unsigned update on offer.
+     * <p>The version of the unsigned update on offer.
      * @return null if none
      * @since 0.9.4 moved from NewsFetcher
      */
@@ -213,7 +213,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Already downloaded but not installed version.
+     * <p>Already downloaded but not installed version.
      * @return null if none
      * @since 0.9.4
      */
@@ -224,7 +224,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Will be false if already downloaded or if dev update disabled.
+     * <p>Will be false if already downloaded or if dev update disabled.
      * @param ctx the router context, consulted for {@code router.updateDevSU3}
      * @return whether dev s u3 update available
      * @since 0.9.20
@@ -237,7 +237,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * The version of the development SU3 update on offer.
+     * <p>The version of the development SU3 update on offer.
      * @return null if none
      * @since 0.9.20
      */
@@ -248,7 +248,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Already downloaded but not installed version.
+     * <p>Already downloaded but not installed version.
      * @return null if none
      * @since 0.9.20
      */
@@ -259,7 +259,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Convert long date stamp to
+     * <p>Convert long date stamp to
      * date/time in the system locale, local time zone.
      * @param ver the unsigned update's version, a modification time in ms
      * @return the date and time in the local zone, null if ver is null or not a number
@@ -276,7 +276,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * The update manager's own status line.
+     * <p>The update manager's own status line.
      * @return "" if none
      * @since 0.9.4 moved from UpdateHelper
      */
@@ -287,7 +287,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * When the update manager last set its status line, so a finished update
+     * <p>When the update manager last set its status line, so a finished update
      * message can be dropped from the sidebar once it has been on screen long
      * enough to read.
      *
@@ -301,7 +301,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * If we haven't downloaded news yet, use the translated initial news file.
+     * <p>If we haven't downloaded news yet, use the translated initial news file.
      * @return up to three entries no older than 60 days
      */
     @Override
@@ -311,7 +311,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Is the news newer than the last time it was hidden?
+     * <p>Is the news newer than the last time it was hidden?
      * @return whether show news
      * @since 0.8.12
      */
@@ -320,7 +320,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Whether the news file is newer than the stamp saved when it was hidden.
+     * <p>Whether the news file is newer than the stamp saved when it was hidden.
      * @param ctx the router context to read the hidden-news stamp from
      * @return whether show news
      * @since 0.9.4
@@ -334,7 +334,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Save config with the timestamp of the current news to hide, or 0 to show.
+     * <p>Save config with the timestamp of the current news to hide, or 0 to show.
      * @param yes true to show the news, false to stamp it as hidden
      * @since 0.8.12
      */
@@ -343,7 +343,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Save config with the timestamp of the current news to hide, or 0 to show.
+     * <p>Save config with the timestamp of the current news to hide, or 0 to show.
      * @param ctx the router context whose config is updated
      * @param yes true to show the news, false to stamp it as hidden
      * @since 0.9.4
@@ -354,7 +354,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * The news and update status block: how long ago news was last fetched and
+     * <p>The news and update status block: how long ago news was last fetched and
      * updated, which update is on offer, and links to hide or show the news.
      * @return the rendered status block
      * @since 0.9.4 moved from NewsFetcher
@@ -364,7 +364,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * The news and update status block.
+     * <p>The news and update status block.
      * @param ctx the router context supplying the news and update state
      * @return the rendered status block
      * @since 0.9.4 moved from NewsFetcher
@@ -374,7 +374,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * The news and update status block.
+     * <p>The news and update status block.
      * @param ctx the router context supplying the news and update state
      * @param session the caller's session, not consulted while rendering
      * @return the rendered status block
@@ -431,7 +431,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Whether installing an update is blocked outright.
+     * <p>Whether installing an update is blocked outright.
      * @param ctx the router context supplying the update and base dir settings
      * @return true if updates are disabled or the base dir is not writable
      * @since 0.9.4 moved from NewsFetcher
@@ -441,7 +441,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Whether updating has been switched off in the config.
+     * <p>Whether updating has been switched off in the config.
      * @param ctx the router context consulted for {@code router.updateDisabled}
      * @return whether update disabled
      * @since 0.9.9
@@ -451,7 +451,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * Whether an update could not be written even if it were allowed.
+     * <p>Whether an update could not be written even if it were allowed.
      * @param ctx the router context supplying the base dir to test
      * @return whether base readonly
      * @since 0.9.9
@@ -463,7 +463,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * When news was last fetched, whether or not anything changed.
+     * <p>When news was last fetched, whether or not anything changed.
      * @param ctx the router context to read the fetch stamp from
      * @return milliseconds since the epoch, or 0 if never fetched
      * @since 0.9.4
@@ -473,7 +473,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * When the news was last downloaded.
+     * <p>When the news was last downloaded.
      * @param ctx the router context to read the stamp from and save it to
      * @return milliseconds since the epoch, or 0 if unknown
      * @since 0.9.4
@@ -493,7 +493,7 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * When we last got a new news entry.
+     * <p>When we last got a new news entry.
      *
      * @param ctx the router context, used for the property and to save the fallback
      * @return the last new entry time, or the last update time if none is stored

@@ -15,13 +15,13 @@ import java.util.Random;
 import java.util.TimeZone;
 
 /**
- * Basic unit tests for the DataHelper.
+ * <p>Basic unit tests for the DataHelper.
  *
  */
 public class DataHelperTest {
 
     /**
-     * Test to/from/read/writeLong with every 1, 2, and 4 byte value, as
+     * <p>Test to/from/read/writeLong with every 1, 2, and 4 byte value, as
      * well as some 8 byte values.
      *
      * @throws Exception if a value cannot be written to, or read back from, the
@@ -214,7 +214,7 @@ public class DataHelperTest {
     }
 
     /**
-     * DataHelper.copyOfRange: happy path, full-copy, empty range,
+     * <p>DataHelper.copyOfRange: happy path, full-copy, empty range,
      * and the invalid-bounds error paths.
      *
      * @throws Exception not expected; every invalid-bounds call is caught and asserted
@@ -263,7 +263,7 @@ public class DataHelperTest {
             r.nextBytes(buf);
         }
 
-        /** Skip a little at a time, or sometimes zero. */
+        /** <p>Skip a little at a time, or sometimes zero. */
         @Override
         public long skip(long n) {
             return super.skip(Math.min(n, r.nextInt(4)));
@@ -272,7 +272,7 @@ public class DataHelperTest {
 
     // ---- messageOf: null-safe throwable messages ----
 
-    /** A message-less throwable must not produce the string "null". */
+    /** <p>A message-less throwable must not produce the string "null". */
     @Test
     public void testMessageLessThrowableFallsBackToClassName() {
         // The exact shape a stream produces when a peer resets mid-read.
@@ -283,7 +283,7 @@ public class DataHelperTest {
                     "null".equals(DataHelper.messageOf(noMsg)));
     }
 
-    /** An ordinary message passes straight through, unstripped. */
+    /** <p>An ordinary message passes straight through, unstripped. */
     @Test
     public void testMessagePassesThroughUnchanged() {
         assertEquals("boom", DataHelper.messageOf(new IOException("boom")));
@@ -292,7 +292,7 @@ public class DataHelperTest {
     }
 
     /**
-     * An empty message is as useless as a null one, and would render as an empty
+     * <p>An empty message is as useless as a null one, and would render as an empty
      * log field. The class name is more informative than either.
      */
     @Test
@@ -300,7 +300,7 @@ public class DataHelperTest {
         assertEquals("IOException", DataHelper.messageOf(new IOException("")));
     }
 
-    /** Subclasses report their own name, which is the point of the fallback. */
+    /** <p>Subclasses report their own name, which is the point of the fallback. */
     @Test
     public void testSubclassNameIsReported() {
         assertEquals("UnknownHostException",
@@ -309,14 +309,14 @@ public class DataHelperTest {
                      DataHelper.messageOf(new BindException()));
     }
 
-    /** A null throwable yields the empty string rather than throwing. */
+    /** <p>A null throwable yields the empty string rather than throwing. */
     @Test
     public void testNullThrowableYieldsEmptyString() {
         assertEquals("", DataHelper.messageOf(null));
     }
 
     /**
-     * The four call sites all call {@code indexOf} on the result, so the contract
+     * <p>The four call sites all call {@code indexOf} on the result, so the contract
      * is that the return is never null for any input - including the Throwable
      * itself being null, which the callers already guard but callers further out
      * do not.
@@ -332,7 +332,7 @@ public class DataHelperTest {
     }
 
     /**
-     * The DNS branch tests the return with indexOf("Name or service not known").
+     * <p>The DNS branch tests the return with indexOf("Name or service not known").
      * A socket-level IOException must not match it, or every generic failure
      * would be misreported as a DNS problem.
      */

@@ -29,7 +29,7 @@ import javax.lang.model.element.PackageElement;
 import javax.tools.FileObject;
 
 /**
- * This is a pseudo element wrapper for the overview element, essentially to
+ * <p>This is a pseudo element wrapper for the overview element, essentially to
  * associate overview documentation's DocCommentTree to this element.
  */
 public class OverviewElement implements DocletElement {

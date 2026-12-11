@@ -16,7 +16,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * Check for an updated su3 version.
+ * <p>Check for an updated su3 version.
  * <p>
  * Take the update URL
  * then fetch the first 56 bytes of the URL, extract the version,
@@ -27,7 +27,7 @@ import net.i2p.util.VersionComparator;
 class DevSU3UpdateChecker extends UpdateRunner {
 
     /**
-     * Registers the check as a partial dev SU3 update and adopts the first URI.
+     * <p>Registers the check as a partial dev SU3 update and adopts the first URI.
      * @param ctx the router context
      * @param mgr the update manager
      * @param uris list of update URIs

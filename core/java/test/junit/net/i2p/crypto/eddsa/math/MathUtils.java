@@ -1,5 +1,5 @@
 /**
- * EdDSA-Java by str4d.
+ * <p>EdDSA-Java by str4d.
  *
  * To the extent possible under law, the person who associated CC0 with
  * EdDSA-Java has waived all copyright and related or neighboring rights
@@ -19,7 +19,7 @@ import java.math.BigInteger;
 import java.security.SecureRandom;
 
 /**
- * Utility class to help with calculations.
+ * <p>Utility class to help with calculations.
  */
 public class MathUtils {
     private static final int[] exponents = {0, 26, 26 + 25, 2 * 26 + 25, 2 * 26 + 2 * 25, 3 * 26 + 2 * 25, 3 * 26 + 3 * 25, 4 * 26 + 3 * 25, 4 * 26 + 4 * 25, 5 * 26 + 4 * 25};
@@ -30,7 +30,7 @@ public class MathUtils {
     private static final BigInteger groupOrder = BigInteger.ONE.shiftLeft(252).add(new BigInteger("27742317777372353535851937790883648493"));
 
     /**
-     * Q = 2^255 - 19 as a BigInteger.
+     * <p>Q = 2^255 - 19 as a BigInteger.
      *
      * @return the curve field prime, 2^255 - 19
      */
@@ -39,7 +39,7 @@ public class MathUtils {
     }
 
     /**
-     * Group order = 2^252 + 27742317777372353535851937790883648493 as a BigInteger.
+     * <p>Group order = 2^252 + 27742317777372353535851937790883648493 as a BigInteger.
      *
      * @return the order of the ed25519 group
      */
@@ -48,7 +48,7 @@ public class MathUtils {
     }
 
     /**
-     * The underlying finite field with q=2^255 - 19 elements.
+     * <p>The underlying finite field with q=2^255 - 19 elements.
      *
      * @return The finite field.
      */
@@ -61,7 +61,7 @@ public class MathUtils {
     // region field element
 
     /**
-     * Converts a 2^25.5 bit representation to a BigInteger.
+     * <p>Converts a 2^25.5 bit representation to a BigInteger.
      * <p>
      * Value: 2^exponents[0] * t[0] + 2^exponents[1] * t[1] + ... + 2^exponents[9] * t[9].
      *
@@ -78,7 +78,7 @@ public class MathUtils {
     }
 
     /**
-     * Converts a 2^8 bit representation to a BigInteger.
+     * <p>Converts a 2^8 bit representation to a BigInteger.
      * <p>
      * Value: bytes[0] + 2^8 * bytes[1] + ...
      *
@@ -95,7 +95,7 @@ public class MathUtils {
     }
 
     /**
-     * Converts a field element to a BigInteger.
+     * <p>Converts a field element to a BigInteger.
      *
      * @param f The field element.
      * @return The BigInteger.
@@ -105,7 +105,7 @@ public class MathUtils {
     }
 
     /**
-     * Converts a BigInteger to a field element.
+     * <p>Converts a BigInteger to a field element.
      *
      * @param b The BigInteger.
      * @return The field element.
@@ -115,7 +115,7 @@ public class MathUtils {
     }
 
     /**
-     * Converts a BigInteger to a little endian 32 byte representation.
+     * <p>Converts a BigInteger to a little endian 32 byte representation.
      *
      * @param b The BigInteger.
      * @return The 32 byte representation.
@@ -137,6 +137,7 @@ public class MathUtils {
     }
 
     /**
+     * <p>
      * Reduces an integer in 2^8 bit representation modulo the group order and returns the result.
      *
      * @param bytes The integer in 2^8 bit representation.
@@ -148,7 +149,7 @@ public class MathUtils {
     }
 
     /**
-     * Calculates (a * b + c) mod group order and returns the result.
+     * <p>Calculates (a * b + c) mod group order and returns the result.
      * <p>
      * a, b and c are given in 2^8 bit representation.
      *
@@ -169,7 +170,7 @@ public class MathUtils {
     }
 
     /**
-     * A random field element where |t[i]| &lt;= 2^24 for 0 &lt;= i &lt;= 9.
+     * <p>A random field element where |t[i]| &lt;= 2^24 for 0 &lt;= i &lt;= 9.
      *
      * @return The field element.
      */
@@ -186,7 +187,7 @@ public class MathUtils {
     // region group element
 
     /**
-     * A random group element in P3 representation.
+     * <p>A random group element in P3 representation.
      *
      * @return The group element.
      */
@@ -195,7 +196,7 @@ public class MathUtils {
     }
 
     /**
-     * A random group element in P3 representation, with precmp and dblPrecmp populated.
+     * <p>A random group element in P3 representation, with precmp and dblPrecmp populated.
      *
      * @param precompute true to populate the precmp and dblPrecmp tables
      * @return The group element.
@@ -213,7 +214,7 @@ public class MathUtils {
     }
 
     /**
-     * Creates a group element from a byte array.
+     * <p>Creates a group element from a byte array.
      * <p>
      * Bit 0 to 254 are the affine y-coordinate, bit 255 is the sign of the affine x-coordinate.
      *
@@ -245,7 +246,7 @@ public class MathUtils {
     }
 
     /**
-     * Converts a group element from one representation to another.
+     * <p>Converts a group element from one representation to another.
      * This method is a helper used to test various methods in GroupElement.
      *
      * @param g The group element.
@@ -292,7 +293,7 @@ public class MathUtils {
     }
 
     /**
-     * Adds two group elements and returns the result in P3 representation.
+     * <p>Adds two group elements and returns the result in P3 representation.
      * It uses BigInteger arithmetic and the affine representation.
      * This method is a helper used to test the projective group addition formulas in GroupElement.
      *
@@ -336,7 +337,7 @@ public class MathUtils {
     }
 
     /**
-     * Doubles a group element and returns the result in P3 representation.
+     * <p>Doubles a group element and returns the result in P3 representation.
      * It uses BigInteger arithmetic and the affine representation.
      * This method is a helper used to test the projective group doubling formula in GroupElement.
      *
@@ -348,7 +349,7 @@ public class MathUtils {
     }
 
     /**
-     * Scalar multiply the group element by the field element.
+     * <p>Scalar multiply the group element by the field element.
      *
      * @param g The group element.
      * @param f The field element.
@@ -368,7 +369,7 @@ public class MathUtils {
     }
 
     /**
-     * Calculates f1 * g1 + f2 * g2.
+     * <p>Calculates f1 * g1 + f2 * g2.
      *
      * @param g1 The first group element.
      * @param f1 The first multiplier.
@@ -383,7 +384,7 @@ public class MathUtils {
     }
 
     /**
-     * Negates a group element.
+     * <p>Negates a group element.
      *
      * @param g The group element.
      * @return The negated group element.

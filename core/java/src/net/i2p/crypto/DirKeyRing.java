@@ -15,18 +15,18 @@ import java.security.cert.CRLException;
 import java.security.cert.X509Certificate;
 
 /**
- * Simple storage of each cert in a separate file in a directory.
+ * <p>Simple storage of each cert in a separate file in a directory.
  * Limited sanitization of filenames.
  *
  * @since 0.9.9, public since 0.9.28
  */
 public class DirKeyRing implements KeyRing {
 
-    /** Directory the key files are read from and written to. */
+    /** <p>Directory the key files are read from and written to. */
     private final File _base;
 
     /**
-     * Constructor for a read-only keyring on the local filesystem.
+     * <p>Constructor for a read-only keyring on the local filesystem.
      *
      * @param baseDir the directory holding one subdirectory per scope
      */
@@ -35,7 +35,7 @@ public class DirKeyRing implements KeyRing {
     }
 
     /**
-     * Load a public key from the certificate in the given scope.
+     * <p>Load a public key from the certificate in the given scope.
      * Cert must be in the file (escaped keyName).crt,
      * and have a CN == keyName.
      * <p>
@@ -80,7 +80,7 @@ public class DirKeyRing implements KeyRing {
     }
 
     /**
-     * Map a JCA public key algorithm name to a SigAlgo, or null if the
+     * <p>Map a JCA public key algorithm name to a SigAlgo, or null if the
      * name is not recognized (check is then skipped).
      *
      * @param alg the JCA public key algorithm name
@@ -95,7 +95,7 @@ public class DirKeyRing implements KeyRing {
     }
 
     /**
-     * Store a public key. Unimplemented, unused - this ring is read-only.
+     * <p>Store a public key. Unimplemented, unused - this ring is read-only.
      *
      * @param keyName the key name
      * @param scope the directory under the keyring base

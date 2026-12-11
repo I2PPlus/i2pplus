@@ -25,39 +25,39 @@ import java.util.StringTokenizer;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Handles signing and verification of I2P update files.
+ * <p>Handles signing and verification of I2P update files.
  * Supports multiple signature types and content formats for secure software distribution.
  *
  * @since 0.8.1
  */
 @SuppressWarnings("PMD.CloseResource")
 public class TrustedUpdate {
-    /** Base64 of the default trusted signing key, zzz's key. */
+    /** <p>Base64 of the default trusted signing key, zzz's key. */
     private static final String DEFAULT_TRUSTED_KEY = "lT54eq3SH0TWWwQ1wgH6XPelIno7wH7UfiZOpQg-ZuxdNhc4UjjrohKdK" + "Zqfswt1ANPnmOlMewLGBESl7kJB9c5sByz~IOlNyz5BMLRC~R~ZC9QI4W" + "XwUBYW8BhYO2mkvtdOrcy690lDkwzdf5xLxlCBpQlTaLYzQVjVWBcvbCA=";
 
-    /** Bytes in the version field. */
+    /** <p>Bytes in the version field. */
     private static final int VERSION_BYTES = 16;
     /**
-     * Bytes preceding the version in an update file: a signature followed by a 16-byte version.
+     * <p>Bytes preceding the version in an update file: a signature followed by a 16-byte version.
      */
     public static final int HEADER_BYTES = Signature.SIGNATURE_BYTES + VERSION_BYTES;
-    /** Config key of the trusted update keys. */
+    /** <p>Config key of the trusted update keys. */
     private static final String PROP_TRUSTED_KEYS = "router.trustedUpdateKeys";
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
 
-    /** The log for update verification. */
+    /** <p>The log for update verification. */
     private final Log _log;
-    /** The trusted keys, by signing key, named by signer. */
+    /** <p>The trusted keys, by signing key, named by signer. */
     private final Map<SigningPublicKey, String> _trustedKeys;
-    /** The version of the verified update. */
+    /** <p>The version of the verified update. */
     private String _newVersion;
 
-    /** Key size in base64 bytes (padding + key data, 172). */
+    /** <p>Key size in base64 bytes (padding + key data, 172). */
     private static final int KEYSIZE_B64_BYTES = 2 + (SigningPublicKey.KEYSIZE_BYTES * 4 / 3);
 
-    /** The built-in trusted keys. */
+    /** <p>The built-in trusted keys. */
     private static final Map<String, String> DEFAULT_KEYS = new HashMap<>(4);
 
     static {
@@ -65,14 +65,14 @@ public class TrustedUpdate {
     }
 
     /**
-     * Trusted update verifier using the default global context.
+     * <p>Trusted update verifier using the default global context.
      */
     public TrustedUpdate() {
         this(I2PAppContext.getGlobalContext());
     }
 
     /**
-     * Trusted update verifier using the given context.
+     * <p>Trusted update verifier using the given context.
      *
      * @param context An instance of <code>I2PAppContext</code>.
      */
@@ -102,7 +102,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Returns the signing keys whose releases this router accepts, in an unmodifiable view.
+     * <p>Returns the signing keys whose releases this router accepts, in an unmodifiable view.
      * @return the trusted signing public keys, each mapped to its owner name,
      *         which may be empty when the key was supplied without one
      * @since 0.9.8, public since 0.9.14.1
@@ -112,7 +112,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Duplicate keys or names rejected,
+     * <p>Duplicate keys or names rejected,
      * except that duplicate empty names are allowed.
      *
      * @param key 172 character base64 string
@@ -146,7 +146,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Do we know about the following key?
+     * <p>Do we know about the following key?
      *
      * @param key the base64 signing key to look up; any other length returns false
      * @return true if the key is trusted
@@ -164,7 +164,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Parses command line arguments when this class is used from the command
+     * <p>Parses command line arguments when this class is used from the command
      * line.
      * Exits 1 on failure so this can be used in scripts.
      *
@@ -195,7 +195,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Checks if the given version is newer than the given current version.
+     * <p>Checks if the given version is newer than the given current version.
      *
      * @param currentVersion The current version.
      * @param newVersion     The version to test.
@@ -208,7 +208,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Generate signing key pair files via CLI.
+     * <p>Generate signing key pair files via CLI.
      *
      * @param publicKeyFile path of the public key file to create, not
      *                      overwritten if it exists
@@ -256,7 +256,7 @@ public class TrustedUpdate {
         return true;
     }
 
-    /** Shows the command line usage. */
+    /** <p>Shows the command line usage. */
     private static final void showUsageCLI() {
         System.err.println("Usage: TrustedUpdate keygen        publicKeyFile privateKeyFile");
         System.err.println("       TrustedUpdate showversion   signedFile");
@@ -267,7 +267,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Display version string from a signed file via CLI.
+     * <p>Display version string from a signed file via CLI.
      *
      * @param signedFile path of the signed file to read the version from
      * @return true if version string was extracted from the file
@@ -281,7 +281,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Sign an input file via CLI.
+     * <p>Sign an input file via CLI.
      *
      * @param inputFile path of the file to sign
      * @param signedFile path of the signed output file to write
@@ -298,7 +298,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Verify signature on a signed file via CLI.
+     * <p>Verify signature on a signed file via CLI.
      *
      * @param signedFile path of the signed file whose signature is checked
      * @return true if the signature is valid
@@ -312,7 +312,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Check whether a signed file is a newer version via CLI.
+     * <p>Check whether a signed file is a newer version via CLI.
      *
      * @param signedFile path of the signed file whose version is compared with
      *                   the running CoreVersion
@@ -328,7 +328,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * True if there's no version mismatch.
+     * <p>True if there's no version mismatch.
      *
      * @param signedFile path of the signed file whose header and zip comment
      *                   versions are compared
@@ -349,7 +349,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Fetches the trusted keys for the current instance.
+     * <p>Fetches the trusted keys for the current instance.
      * We could sort it but don't bother.
      *
      * @return A <code>String</code> containing the trusted keys,
@@ -367,7 +367,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Reads the version string from a signed update file.
+     * <p>Reads the version string from a signed update file.
      *
      * @param signedFile A signed update file.
      *
@@ -395,7 +395,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Reads the version string from an input stream.
+     * <p>Reads the version string from an input stream.
      *
      * @param inputStream containing at least 56 bytes
      *
@@ -429,7 +429,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Version in the .sud file, valid only after calling {@link #migrateVerified}.
+     * <p>Version in the .sud file, valid only after calling {@link #migrateVerified}.
      *
      * @return the new version string
      */
@@ -438,7 +438,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Verifies that the version of the given signed update file is newer than
+     * <p>Verifies that the version of the given signed update file is newer than
      * <code>currentVersion</code>.
      *
      * @param currentVersion The current version to check against.
@@ -453,7 +453,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Verifies the signature of a signed update file, and if it's valid and the
+     * <p>Verifies the signature of a signed update file, and if it's valid and the
      * file's version is newer than the given current version, migrates the data
      * out of <code>signedFile</code> and into <code>outputFile</code>.
      * <p>
@@ -486,7 +486,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Verify the version in the sud header matches the version in the zip comment
+     * <p>Verify the version in the sud header matches the version in the zip comment
      * (and that the embedded file is a zip file at all)
      * {@link #isUpdatedVersion(String, File)} must be called first to set _newVersion.
      *
@@ -507,7 +507,7 @@ public class TrustedUpdate {
     }
 
     /**
-     * Extract the file. Skips and ignores the signature and version. No verification.
+     * <p>Extract the file. Skips and ignores the signature and version. No verification.
      *
      * @param signedFile     A signed update file.
      * @param outputFile     The file to write the verified data to.
@@ -534,7 +534,7 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
     }
 
     /**
-     * Uses the given private key to sign the given input file along with its
+     * <p>Uses the given private key to sign the given input file along with its
      * version string using DSA. The output will be a signed update file where
      * the first 40 bytes are the resulting DSA signature, the next 16 bytes are
      * the input file's version string encoded in UTF-8 (padded with trailing
@@ -571,7 +571,7 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
     }
 
     /**
-     * Uses the given {@link net.i2p.data.SigningPrivateKey} to sign the given
+     * <p>Uses the given {@link net.i2p.data.SigningPrivateKey} to sign the given
      * input file along with its version string using DSA. The output will be a
      * signed update file where the first 40 bytes are the resulting DSA
      * signature, the next 16 bytes are the input file's version string encoded
@@ -641,7 +641,7 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
     }
 
     /**
-     * Verifies the DSA signature of a signed update file.
+     * <p>Verifies the DSA signature of a signed update file.
      *
      * @param signedFile The signed update file to check.
      *
@@ -660,7 +660,7 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
     }
 
     /**
-     * Verifies the DSA signature of a signed update file.
+     * <p>Verifies the DSA signature of a signed update file.
      *
      * @param signedFile The signed update file to check.
      *
@@ -677,7 +677,7 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
     }
 
     /**
-     * Verifies the DSA signature of a signed update file.
+     * <p>Verifies the DSA signature of a signed update file.
      *
      * @param signedFile    The signed update file to check.
      * @param publicKeyFile A file containing the public key to use for
@@ -703,7 +703,7 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
     }
 
     /**
-     * Verifies the DSA signature of a signed update file.
+     * <p>Verifies the DSA signature of a signed update file.
      *
      * @param signedFile       The signed update file to check.
      * @param signingPublicKey An instance of

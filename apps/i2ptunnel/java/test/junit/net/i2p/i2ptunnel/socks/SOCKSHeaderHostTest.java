@@ -12,7 +12,7 @@ import net.i2p.socks.SOCKS5Constants.AddressType;
 import net.i2p.util.Addresses;
 
 /**
- * Tests for the address field of a SOCKS UDP datagram header.
+ * <p>Tests for the address field of a SOCKS UDP datagram header.
  *
  * <p>The field starts at offset 4 - three reserved bytes and the address type
  * precede it - and is 4 bytes for type 1 and 16 for type 4, the same widths the
@@ -29,11 +29,11 @@ import net.i2p.util.Addresses;
  */
 public class SOCKSHeaderHostTest {
 
-    /** The port both fixtures carry, behind the address field. */
+    /** <p>The port both fixtures carry, behind the address field. */
     private static final int PORT = 0x1234;
 
     /**
-     * A SOCKS UDP header for an IPv4 destination: three reserved bytes, the
+     * <p>A SOCKS UDP header for an IPv4 destination: three reserved bytes, the
      * address type, four address bytes, two port bytes.
      *
      * @param host the dotted-quad destination
@@ -49,7 +49,7 @@ public class SOCKSHeaderHostTest {
     }
 
     /**
-     * A SOCKS UDP header for an IPv6 destination - same layout, 16 address
+     * <p>A SOCKS UDP header for an IPv6 destination - same layout, 16 address
      * bytes.
      *
      * @param addr the destination in network order
@@ -64,7 +64,7 @@ public class SOCKSHeaderHostTest {
     }
 
     /**
-     * An IPv4 destination comes back as the address it was, not as a complaint
+     * <p>An IPv4 destination comes back as the address it was, not as a complaint
      * about the length of what was sliced out of the header.
      */
     @Test
@@ -75,7 +75,7 @@ public class SOCKSHeaderHostTest {
     }
 
     /**
-     * An IPv6 destination comes back as all sixteen bytes. Twelve bytes is not
+     * <p>An IPv6 destination comes back as all sixteen bytes. Twelve bytes is not
      * a short address, it is a different address, and the parser rejects it.
      *
      * @throws UnknownHostException if the JDK rejects the fixture address, which
@@ -95,7 +95,7 @@ public class SOCKSHeaderHostTest {
     }
 
     /**
-     * A domain name is unchanged by the IP widths - it is the branch that was
+     * <p>A domain name is unchanged by the IP widths - it is the branch that was
      * already reading the right field.
      */
     @Test

@@ -15,7 +15,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Manages state for network database search operations.
+ * <p>Manages state for network database search operations.
  * <p>
  * Tracks peer interaction status, timing information, and search progress
  * for iterative Kademlia searches. Maintains separate sets for pending,
@@ -29,48 +29,48 @@ import net.i2p.util.Log;
  * @since 0.9.16
  */
 class SearchState {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Peers asked, waiting for a reply. */
+    /** <p>Peers asked, waiting for a reply. */
     private final Set<Hash> _pendingPeers;
-    /** When each pending peer was asked. */
+    /** <p>When each pending peer was asked. */
     private final Map<Hash, Long> _pendingPeerTimes;
-    /** Peers asked at any point in the search. */
+    /** <p>Peers asked at any point in the search. */
     private final Set<Hash> _attemptedPeers;
-    /** Peers that failed to reply. */
+    /** <p>Peers that failed to reply. */
     private final Set<Hash> _failedPeers;
-    /** Peers that replied with results. */
+    /** <p>Peers that replied with results. */
     private final Set<Hash> _successfulPeers;
-    /** Peers that replied at all. */
+    /** <p>Peers that replied at all. */
     private final Set<Hash> _repliedPeers;
-    /** The hash being searched for. */
+    /** <p>The hash being searched for. */
     private final Hash _searchKey;
-    /** When the search completed, 0 until then. */
+    /** <p>When the search completed, 0 until then. */
     private volatile long _completed;
-    /** When the search started. */
+    /** <p>When the search started. */
     private volatile long _started;
-    /** True if the search was aborted. */
+    /** <p>True if the search was aborted. */
     private volatile boolean _aborted;
-    /** Logger for the lookup search. */
+    /** <p>Logger for the lookup search. */
     private final Log _log;
-    /** Lease sets found, by hash. */
+    /** <p>Lease sets found, by hash. */
     private final Map<Hash, LeaseSet> _leaseSetResponses;
-    /** When the first lease set arrived. */
+    /** <p>When the first lease set arrived. */
     private long _firstLeaseSetTime;
 
-    /** Initial responses received so far. */
+    /** <p>Initial responses received so far. */
     private final AtomicInteger _initialResponseCount = new AtomicInteger();
-    /** When waiting for the initial responses began. */
+    /** <p>When waiting for the initial responses began. */
     private volatile long _initialResponseStart;
-    /** Initial responses waited for. */
+    /** <p>Initial responses waited for. */
     private static final int INITIAL_RESPONSE_TARGET = 3;
-    /** Time waited for the initial responses. */
+    /** <p>Time waited for the initial responses. */
     private static final long INITIAL_RESPONSE_TIMEOUT = 3 * 1000L;
-    /** Publish date of the lease set stored. */
+    /** <p>Publish date of the lease set stored. */
     private volatile long _storedLeaseDate;
 
     /**
-     * Opens the search's log, records the start time and initializes the
+     * <p>Opens the search's log, records the start time and initializes the
      * peer-tracking sets.
      *
      * @param context the context supplying the log and the clock this search
@@ -95,13 +95,13 @@ class SearchState {
     }
 
     /**
-     * The search target.
+     * <p>The search target.
      *
      * @return the hash being searched for
      */
     public Hash getTarget() {return _searchKey;}
     /**
-     * Number of pending peers.
+     * <p>Number of pending peers.
      *
      * @return the pending size
      */
@@ -111,7 +111,7 @@ class SearchState {
         }
     }
     /**
-     * Copy of the pending peers.
+     * <p>Copy of the pending peers.
      *
      * @return a snapshot safe to iterate without holding the lock
      */
@@ -121,7 +121,7 @@ class SearchState {
         }
     }
     /**
-     * Copy of the attempted peers.
+     * <p>Copy of the attempted peers.
      *
      * @return a snapshot safe to iterate without holding the lock
      */
@@ -131,7 +131,7 @@ class SearchState {
         }
     }
     /**
-     * Number of attempted peers.
+     * <p>Number of attempted peers.
      *
      * @return the attempted size
      */
@@ -141,7 +141,7 @@ class SearchState {
         }
     }
     /**
-     * Up to max attempted peers closest to the target.
+     * <p>Up to max attempted peers closest to the target.
      *
      * @param max the largest number of peers to return
      * @return the closest attempted
@@ -153,7 +153,7 @@ class SearchState {
     }
 
     /**
-     * Picks the peers closest to the target.
+     * <p>Picks the peers closest to the target.
      *
      * @param peers the peers to choose from
      * @param max the number of peers wanted
@@ -173,7 +173,7 @@ class SearchState {
     }
 
     /**
-     * Whether the peer was attempted.
+     * <p>Whether the peer was attempted.
      *
      * @param peer the peer to look for in the attempted set
      * @return true if this peer has already been queried for this search
@@ -184,7 +184,7 @@ class SearchState {
         }
     }
     /**
-     * Copy of the successful peers.
+     * <p>Copy of the successful peers.
      *
      * @return a snapshot safe to iterate without holding the lock
      */
@@ -194,7 +194,7 @@ class SearchState {
         }
     }
     /**
-     * Copy of the failed peers.
+     * <p>Copy of the failed peers.
      *
      * @return a snapshot safe to iterate without holding the lock
      */
@@ -204,7 +204,7 @@ class SearchState {
         }
     }
     /**
-     * Number of failed peers.
+     * <p>Number of failed peers.
      *
      * @return the failed size
      */
@@ -214,7 +214,7 @@ class SearchState {
         }
     }
     /**
-     * Number of successful peers.
+     * <p>Number of successful peers.
      *
      * @return the successful size
      */
@@ -225,14 +225,14 @@ class SearchState {
     }
 
     /**
-     * Whether the search has completed.
+     * <p>Whether the search has completed.
      *
      * @return true once a completion time has been recorded
      */
     public boolean completed() {return _completed != -1;}
 
     /**
-     * Mark the search as completed at the current time.
+     * <p>Mark the search as completed at the current time.
      */
     public void complete() {
         _completed = _context.clock().now();
@@ -243,7 +243,7 @@ class SearchState {
     }
 
     /**
-     * Checks if this search state has been aborted.
+     * <p>Checks if this search state has been aborted.
      *
      * @return true once {@link #abort} has been called
      * @since 0.9.16
@@ -251,27 +251,27 @@ class SearchState {
     public boolean isAborted() {return _aborted;}
 
     /**
-     * Aborts this search state.
+     * <p>Aborts this search state.
      *
      * @since 0.9.16
      */
     public void abort() {_aborted = true;}
 
     /**
-     * Time the search started.
+     * <p>Time the search started.
      *
      * @return the when started
      */
     public long getWhenStarted() {return _started;}
     /**
-     * Time the search completed, or -1 if not yet completed.
+     * <p>Time the search completed, or -1 if not yet completed.
      *
      * @return the when completed
      */
     public long getWhenCompleted() {return _completed;}
 
     /**
-     * Add the peers to the pending and attempted sets.
+     * <p>Add the peers to the pending and attempted sets.
      *
      * @param pending the peers to add
      */
@@ -285,7 +285,7 @@ class SearchState {
         synchronized (_attemptedPeers) {_attemptedPeers.addAll(pending);}
     }
     /**
-     * Add the peer to the pending and attempted sets.
+     * <p>Add the peer to the pending and attempted sets.
      *
      * @param peer the peer to add
      */
@@ -297,7 +297,7 @@ class SearchState {
         synchronized (_attemptedPeers) {_attemptedPeers.add(peer);}
     }
     /**
-     * We didn't actually want to add this peer as part of the pending list...
+     * <p>We didn't actually want to add this peer as part of the pending list...
      *
      * @param peer the peer to take back out of the pending and attempted sets
      */
@@ -310,7 +310,7 @@ class SearchState {
     }
 
     /**
-     * How long it took to get the reply, or -1 if we don't know.
+     * <p>How long it took to get the reply, or -1 if we don't know.
      *
      * @param peer the peer that answered with data for this search
      * @return the milliseconds between request and reply, or -1 if the
@@ -328,7 +328,7 @@ class SearchState {
     }
 
     /**
-     * How long it took to get the reply, or -1 if we don't know.
+     * <p>How long it took to get the reply, or -1 if we don't know.
      *
      * @param peer the peer that answered this search without data
      * @return the milliseconds between request and reply, or -1 if the
@@ -345,7 +345,7 @@ class SearchState {
     }
 
     /**
-     * Copy of the peers that replied.
+     * <p>Copy of the peers that replied.
      *
      * @return the replied peers
      */
@@ -354,7 +354,7 @@ class SearchState {
     }
 
     /**
-     * Move the peer from pending to failed on timeout.
+     * <p>Move the peer from pending to failed on timeout.
      *
      * @param peer the peer that timed out
      */
@@ -367,7 +367,7 @@ class SearchState {
     }
 
     /**
-     * Record the peer's LeaseSet response.
+     * <p>Record the peer's LeaseSet response.
      *
      * @param peer the peer that responded
      * @param ls the received LeaseSet
@@ -387,7 +387,7 @@ class SearchState {
     }
 
     /**
-     * LeaseSet with the newest lease date among the responses.
+     * <p>LeaseSet with the newest lease date among the responses.
      *
      * @return the newest lease set
      */
@@ -414,7 +414,7 @@ class SearchState {
     }
 
     /**
-     * Record the peer's LeaseSet response from the initial phase.
+     * <p>Record the peer's LeaseSet response from the initial phase.
      *
      * @param peer the peer that responded
      * @param ls the received LeaseSet
@@ -436,7 +436,7 @@ class SearchState {
     }
 
     /**
-     * Whether enough initial responses have been received to store.
+     * <p>Whether enough initial responses have been received to store.
      *
      * @return whether store initial
      */
@@ -450,7 +450,7 @@ class SearchState {
     }
 
     /**
-     * LeaseSet with the newest lease date among the initial responses.
+     * <p>LeaseSet with the newest lease date among the initial responses.
      *
      * @return the best initial lease set
      */
@@ -477,7 +477,7 @@ class SearchState {
     }
 
     /**
-     * Clear the initial response tracking state.
+     * <p>Clear the initial response tracking state.
      */
     public void clearInitialTracking() {
         synchronized (_leaseSetResponses) {
@@ -487,7 +487,7 @@ class SearchState {
     }
 
     /**
-     * Stored lease date of the last accepted LeaseSet.
+     * <p>Stored lease date of the last accepted LeaseSet.
      *
      * @return the stored lease date
      */
@@ -496,7 +496,7 @@ class SearchState {
     }
 
     /**
-     * Record the stored lease date.
+     * <p>Record the stored lease date.
      *
      * @param date the new stored lease date
      */
@@ -505,7 +505,7 @@ class SearchState {
     }
 
     /**
-     * Whether the given LeaseSet is newer than the stored one.
+     * <p>Whether the given LeaseSet is newer than the stored one.
      *
      * @param ls the LeaseSet to compare
      * @return whether update stored
@@ -515,7 +515,7 @@ class SearchState {
     }
 
     /**
-     * Debug string for this search state.
+     * <p>Debug string for this search state.
      */
     @Override
     public String toString() {

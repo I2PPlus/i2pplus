@@ -14,7 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.junit.Test;
 
 /**
- * Tests for {@link OriginFilter}, the cross-origin POST refusal the address book
+ * <p>Tests for {@link OriginFilter}, the cross-origin POST refusal the address book
  * reaches through its <code>web.xml</code>.
  *
  * <p>The decision itself is <code>OriginCheck</code>'s and is
@@ -33,11 +33,11 @@ import org.junit.Test;
  */
 public class OriginFilterTest {
 
-    /** The Host the webapp is reached at in every case. */
+    /** <p>The Host the webapp is reached at in every case. */
     private static final String HOST = "127.0.0.1:7657";
 
     /**
-     * A request carrying the given method, Origin and Host.
+     * <p>A request carrying the given method, Origin and Host.
      *
      * @param method the HTTP method
      * @param origin the Origin header, null for a request that sends none
@@ -55,7 +55,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * Run one request through the filter and assert it did not reach the chain,
+     * <p>Run one request through the filter and assert it did not reach the chain,
      * for the cases that must be refused.
      *
      * @param req the request expected to be refused
@@ -71,7 +71,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * A POST that sends no Origin is not a browser form POST - a script or a
+     * <p>A POST that sends no Origin is not a browser form POST - a script or a
      * command-line client - and is left to the checks behind this one.
      *
      * @throws Exception if the filter fails
@@ -87,7 +87,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * <code>Origin: null</code> names no origin, and a hardened browser sends it
+     * <p><code>Origin: null</code> names no origin, and a hardened browser sends it
      * on the operator's own same-origin form POST, so the address book must still
      * work behind LibreWolf.
      *
@@ -104,7 +104,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * A POST whose Origin is the Host it arrived at is the form the page sent.
+     * <p>A POST whose Origin is the Host it arrived at is the form the page sent.
      *
      * @throws Exception if the filter fails
      */
@@ -119,7 +119,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * A named host is matched as text, without a lookup: the console is also
+     * <p>A named host is matched as text, without a lookup: the console is also
      * reached through a local hostname, and that POST is same-origin.
      *
      * @throws Exception if the filter fails
@@ -135,7 +135,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * Another port on the same address is a different origin: without the port in
+     * <p>Another port on the same address is a different origin: without the port in
      * the comparison, a page on any other local web UI would be accepted.
      *
      * @throws Exception if the filter fails
@@ -148,7 +148,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * A foreign page's POST is the CSRF attempt this filter exists for, and the
+     * <p>A foreign page's POST is the CSRF attempt this filter exists for, and the
      * chain must not run - the address book would otherwise carry out the delete.
      *
      * @throws Exception if the filter fails
@@ -161,7 +161,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * The refusal says which rule refused it, so an operator looking at a locked
+     * <p>The refusal says which rule refused it, so an operator looking at a locked
      * form can tell this from a nonce failure.
      *
      * @throws Exception if the filter fails
@@ -175,7 +175,7 @@ public class OriginFilterTest {
     }
 
     /**
-     * A cross-origin GET cannot change state here, so it is not guarded - the
+     * <p>A cross-origin GET cannot change state here, so it is not guarded - the
      * address book's own reads, exports and the SVG images stay working.
      *
      * @throws Exception if the filter fails

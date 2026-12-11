@@ -13,7 +13,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Pins that a frame's length prefix says exactly how much frame follows.
+ * <p>Pins that a frame's length prefix says exactly how much frame follows.
  *
  * <p>The reader takes the prefix, the message id and the id's fixed fields, and then
  * dispatches. It used to compare the prefix only against the minimum that id needs, so
@@ -26,18 +26,18 @@ import org.junit.Test;
  */
 public class PeerFrameLengthTest {
 
-    /** Surplus bytes a peer hangs off a CHOKE, enough to look like a frame. */
+    /** <p>Surplus bytes a peer hangs off a CHOKE, enough to look like a frame. */
     private static final int FILLER = 39;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PeerFrameLengthTest() {}
 
     /**
-     * A two-piece torrent, enough for a peer to have a state on.
+     * <p>A two-piece torrent, enough for a peer to have a state on.
      *
      * @return the parsed metadata
      * @throws Throwable on a bencode error in the fixture
@@ -48,7 +48,7 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * One length-prefixed frame: the prefix, the id when the prefix is non-zero, and
+     * <p>One length-prefixed frame: the prefix, the id when the prefix is non-zero, and
      * that many zero bytes of payload.
      *
      * @param length the prefix to write
@@ -68,7 +68,7 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * Runs the read loop over the wire bytes and returns what the peer's state was
+     * <p>Runs the read loop over the wire bytes and returns what the peer's state was
      * told, in the order it was told.
      *
      * @param wire the bytes the peer sent
@@ -86,7 +86,7 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * The defect: the surplus of an over-long CHOKE was read as the next frame. The
+     * <p>The defect: the surplus of an over-long CHOKE was read as the next frame. The
      * 39 filler bytes start with a zero length prefix, which the loop took as a
      * keep-alive, so the peer was credited with a message it never sent and every
      * frame after it was out of step. A frame whose length does not match its id is
@@ -101,7 +101,7 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * The same for an id with fixed fields: HAVE takes exactly four bytes after its
+     * <p>The same for an id with fixed fields: HAVE takes exactly four bytes after its
      * id, and a fifth is not part of the message, so nothing is dispatched at all.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -113,7 +113,7 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * A HAVE that stops short of its four bytes is refused as it always was: the
+     * <p>A HAVE that stops short of its four bytes is refused as it always was: the
      * piece number would be read out of the next message.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -125,7 +125,7 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * Frames that are what they claim still get through: a CHOKE of exactly one byte
+     * <p>Frames that are what they claim still get through: a CHOKE of exactly one byte
      * and the keep-alive behind it are both dispatched.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -144,7 +144,7 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * An id that does carry payload is still allowed to run long - that is what a
+     * <p>An id that does carry payload is still allowed to run long - that is what a
      * bitfield is - so the exact-length rule must not reach it.
      *
      * @throws Throwable on a bencode error in the fixture
@@ -157,16 +157,16 @@ public class PeerFrameLengthTest {
     }
 
     /**
-     * A peer state that records what it is told instead of acting on it, so the read
+     * <p>A peer state that records what it is told instead of acting on it, so the read
      * loop can be driven without a coordinator, a storage or a socket.
      */
     private static class Recorder extends PeerState {
 
-        /** The messages dispatched, in order, as short names. */
+        /** <p>The messages dispatched, in order, as short names. */
         private final List<String> seen = new ArrayList<>(4);
 
         /**
-         * A state on the given torrent with no coordinator or connections.
+         * <p>A state on the given torrent with no coordinator or connections.
          *
          * @param peer the peer this state belongs to
          * @param mi the torrent metadata
@@ -176,7 +176,7 @@ public class PeerFrameLengthTest {
         }
 
         /**
-         * Records the keep-alive.
+         * <p>Records the keep-alive.
          */
         @Override
         void keepAliveMessage() {
@@ -184,7 +184,7 @@ public class PeerFrameLengthTest {
         }
 
         /**
-         * Records the choke state change.
+         * <p>Records the choke state change.
          *
          * @param choke true if the peer choked us
          */
@@ -194,7 +194,7 @@ public class PeerFrameLengthTest {
         }
 
         /**
-         * Records the piece number the peer announced.
+         * <p>Records the piece number the peer announced.
          *
          * @param piece the piece the peer now has
          */
@@ -204,7 +204,7 @@ public class PeerFrameLengthTest {
         }
 
         /**
-         * Records the bitfield by its length, which is what the framing decides.
+         * <p>Records the bitfield by its length, which is what the framing decides.
          *
          * @param bitmap the peer's piece map
          */

@@ -1,36 +1,36 @@
 package org.freenetproject;
 
 /**
- * A public Internet Protocol port on the node which needs to be forwarded if the
+ * <p>A public Internet Protocol port on the node which needs to be forwarded if the
  * node is NATed.
  */
 public class ForwardPort {
 
-	/** Name of the interface e.g. "opennet" */
+	/** <p>Name of the interface e.g. "opennet" */
 	public final String name;
-	/** IPv4 vs IPv6? */
+	/** <p>IPv4 vs IPv6? */
 	public final boolean isIP6;
-	/** Protocol number. See constants. */
+	/** <p>Protocol number. See constants. */
 	public final int protocol;
 	/**
-	 * PROTOCOL_UDP_IPV4.
+	 * <p>PROTOCOL_UDP_IPV4.
 	 */
 	public static final int PROTOCOL_UDP_IPV4 = 17;
 	/**
-	 * PROTOCOL_TCP_IPV4.
+	 * <p>PROTOCOL_TCP_IPV4.
 	 */
 	public static final int PROTOCOL_TCP_IPV4 = 6;
-	/** Port number to forward */
+	/** <p>Port number to forward */
 	public final int portNumber;
 	/**
-	 * Precomputed hash of the forwarding rule. The rule names no internal
+	 * <p>Precomputed hash of the forwarding rule. The rule names no internal
 	 * interface - binding to one would be complicated, as different interfaces
 	 * may be on different LANs and an IGD is normally on only one LAN.
 	 */
 	private final int hashCode;
 
 	/**
-	 * Records one interface, protocol and port to forward, and its hash.
+	 * <p>Records one interface, protocol and port to forward, and its hash.
 	 *
 	 * @param name name of the interface the port belongs to, e.g. "opennet"
 	 * @param isIP6 true for an IPv6 port, false for IPv4
@@ -46,7 +46,7 @@ public class ForwardPort {
 	}
 
 	/**
-	 * Returns the name, family, protocol and port combined.
+	 * <p>Returns the name, family, protocol and port combined.
 	 */
 	@Override
 	public int hashCode() {
@@ -54,7 +54,7 @@ public class ForwardPort {
 	}
 
 	/**
-	 * Compares name, family, protocol and port against another port.
+	 * <p>Compares name, family, protocol and port against another port.
 	 */
 	@Override
 	public boolean equals(Object o) {

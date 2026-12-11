@@ -11,6 +11,7 @@ import net.i2p.router.web.Messages;
 import net.i2p.router.web.RouterConsoleRunner;
 
 /**
+ * <p>
  * Helper class for rendering and processing user interface configuration pages in the I2P router console.
  * <p>This class provides methods to generate HTML for various UI configuration sections including:
  * <ul>
@@ -35,12 +36,12 @@ import net.i2p.router.web.RouterConsoleRunner;
 public class ConfigUIHelper extends HelperBase {
 
     /**
-     * Create a new helper for UI configuration.
+     * <p>Create a new helper for UI configuration.
      */
     public ConfigUIHelper() {}
 
     /**
-     * Generates HTML for theme selection and display options configuration.
+     * <p>Generates HTML for theme selection and display options configuration.
      * <p>Renders a section containing:
      * <ul>
      * <li>Available theme selection with radio buttons and thumbnails</li>
@@ -88,7 +89,7 @@ public class ConfigUIHelper extends HelperBase {
     }
 
     /**
-     * Generates HTML for mobile console and app embedding configuration options.
+     * <p>Generates HTML for mobile console and app embedding configuration options.
      * <p>Renders checkboxes for:
      * <ul>
      * <li>Forcing the mobile console interface to be used</li>
@@ -118,7 +119,7 @@ public class ConfigUIHelper extends HelperBase {
     }
 
     /**
-     * Retrieves all available themes from the filesystem and user configuration.
+     * <p>Retrieves all available themes from the filesystem and user configuration.
      * <p>Scans the docs/themes/console directory for theme directories and also
      * checks for user-installed themes defined in router configuration properties.
      * The default theme is always included as a fallback.
@@ -150,7 +151,7 @@ public class ConfigUIHelper extends HelperBase {
     }
 
     /**
-     * Each language has the ISO code, the flag, the name, and the optional country name.
+     * <p>Each language has the ISO code, the flag, the name, and the optional country name.
      * Alphabetical by the English language name please (not by the ISO code).
      * See http://en.wikipedia.org/wiki/ISO_639-1 .
      * Any language-specific flag added to the icon set must be
@@ -219,7 +220,7 @@ public class ConfigUIHelper extends HelperBase {
     };
 
     /**
-     * Generates HTML for language selection interface.
+     * <p>Generates HTML for language selection interface.
      * <p>Renders radio buttons for all available languages with their corresponding
      * flag icons and display names. The current language is pre-selected based on
      * the router's language configuration.
@@ -285,7 +286,7 @@ public class ConfigUIHelper extends HelperBase {
     }
 
     /**
-     * Returns true if any console users are configured.
+     * <p>Returns true if any console users are configured.
      *
      * @return true if at least one user exists, false otherwise
      */
@@ -297,7 +298,7 @@ public class ConfigUIHelper extends HelperBase {
     }
 
     /**
-     * Generates HTML for console password management interface.
+     * <p>Generates HTML for console password management interface.
      * <p>Renders a form for managing router console authentication including:
      * <ul>
      * <li>Display of existing configured users with deletion options</li>

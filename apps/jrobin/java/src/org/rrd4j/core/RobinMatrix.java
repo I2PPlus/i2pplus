@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.Arrays;
 
 /**
- * Class to represent archive values for a single datasource. Robin class is the heart of the
+ * <p>Class to represent archive values for a single datasource. Robin class is the heart of the
  * so-called "round robin database" concept. Basically, each Robin object is a fixed length array of
  * double values. Each double value represents consolidated, archived value for the specific
  * timestamp. When the underlying array of double values gets completely filled, new values will
@@ -15,19 +15,19 @@ import java.util.Arrays;
  *
  */
 class RobinMatrix implements Robin {
-    /** The archive whose values are stored. */
+    /** <p>The archive whose values are stored. */
     private final Archive parentArc;
-    /** Where the next row is written. */
+    /** <p>Where the next row is written. */
     private final RrdInt<Archive> pointer;
-    /** The stored rows, in a ring. */
+    /** <p>The stored rows, in a ring. */
     private final RrdDoubleMatrix<Archive> values;
-    /** How many rows the ring holds. */
+    /** <p>How many rows the ring holds. */
     private final int rows;
-    /** Which column of the archive this matrix holds. */
+    /** <p>Which column of the archive this matrix holds. */
     private final int column;
 
     /**
-     * Create robin matrix
+     * <p>Create robin matrix
      * @param parentArc the archive this matrix is bound to, holding the rows to be consolidated
      * @param values the backend matrix of archived values, whose row count sets the number of slots
      * @param pointer the shared rotating index of the slot to overwrite with the next stored value
@@ -46,7 +46,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * Fetches all archived values.
+     * <p>Fetches all archived values.
      *
      * @return Array of double archive values, starting from the oldest one.
      * @throws java.io.IOException Thrown in case of I/O specific error.
@@ -55,14 +55,14 @@ class RobinMatrix implements Robin {
         return getValues(0, rows);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void store(double newValue) throws IOException {
         int position = pointer.get();
         values.set(column, position, newValue);
         pointer.set((position + 1) % rows);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public void bulkStore(double newValue, int bulkCount) throws IOException {
         assert bulkCount <= rows : "Invalid number of bulk updates: " + bulkCount + " rows=" + rows;
 
@@ -83,7 +83,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * Stores one complete set of row values and rewinds the write pointer.
+     * <p>Stores one complete set of row values and rewinds the write pointer.
      *
      * @param newValues an array of double.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -100,7 +100,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Updates archived values in bulk.
      */
@@ -117,7 +117,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>(Re)sets all values in this archive to the same value.
      */
@@ -128,7 +128,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * Renders the stored rows as a single line of formatted values.
+     * <p>Renders the stored rows as a single line of formatted values.
      *
      * @return a {@link java.lang.String} object.
      * @throws java.io.IOException Thrown in case of I/O error
@@ -144,7 +144,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Returns the i-th value from the Robin archive.
      */
@@ -154,7 +154,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Sets the i-th value in the Robin archive.
      */
@@ -163,7 +163,7 @@ class RobinMatrix implements Robin {
         values.set(column, arrayIndex, value);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     public double[] getValues(int index, int count) throws IOException {
         assert count <= rows : "Too many values requested: " + count + " rows=" + rows;
 
@@ -188,7 +188,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * Returns the Archive object to which this Robin object belongs.
+     * <p>Returns the Archive object to which this Robin object belongs.
      *
      * @return Parent Archive object
      */
@@ -197,7 +197,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * Returns the size of the underlying array of archived values.
+     * <p>Returns the size of the underlying array of archived values.
      *
      * @return Number of stored values
      */
@@ -206,7 +206,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Copies object's internal state to another Robin object.
      */
@@ -219,7 +219,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Filters values stored in this archive based on the given boundary. Archived values found
      * to be outside of <code>[minValue, maxValue]</code> interval (inclusive) will be silently
@@ -238,6 +238,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
+     * <p>
      * Returns the underlying storage (backend) object which actually performs all I/O operations.
      *
      * @return I/O backend object
@@ -247,7 +248,7 @@ class RobinMatrix implements Robin {
     }
 
     /**
-     * Required to implement RrdUpdater interface. You should never call this method directly.
+     * <p>Required to implement RrdUpdater interface. You should never call this method directly.
      *
      * @return Allocator object
      */

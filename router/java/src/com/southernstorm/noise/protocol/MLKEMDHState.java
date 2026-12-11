@@ -8,27 +8,27 @@ import net.i2p.crypto.KeyPair;
 import net.i2p.router.crypto.pqc.MLKEM;
 
 /**
- * Implementation of the MLKEM algorithm for the Noise protocol.
+ * <p>Implementation of the MLKEM algorithm for the Noise protocol.
  *
  * @since 0.9.67
  */
 class MLKEMDHState implements DHState, Cloneable {
 
-    /** The KEM variant in use. */
+    /** <p>The KEM variant in use. */
     private final EncType type;
-    /** The public key for the current mode. */
+    /** <p>The public key for the current mode. */
     private final byte[] publicKey;
-    /** The private key for the current mode. */
+    /** <p>The private key for the current mode. */
     private final byte[] privateKey;
-    /** Whether this side holds a key pair or not. */
+    /** <p>Whether this side holds a key pair or not. */
     private int mode;
-    /** The HDHG factory that mixes the shared secret. */
+    /** <p>The HDHG factory that mixes the shared secret. */
     private final KeyFactory _hdh;
 
     /**
-     *  Bob local/remote or Alice remote side, do not call generateKeyPair()
-     *  @param isAlice true for Bob remote side, false for Bob local side and Alice remote side
-     *  @param patternId the handshake pattern selecting the ML-KEM parameter set
+     * <p>Bob local/remote or Alice remote side, do not call generateKeyPair()
+     * @param isAlice true for Bob remote side, false for Bob local side and Alice remote side
+     * @param patternId the handshake pattern selecting the ML-KEM parameter set
      */
     public MLKEMDHState(boolean isAlice, NoiseInit.PatternID patternId)
     {
@@ -36,9 +36,9 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     *  Alice local side
-     *  @param hdh the key factory used to generate and load this side's key pair
-     *  @param patternId the handshake pattern selecting the ML-KEM parameter set
+     * <p>Alice local side
+     * @param hdh the key factory used to generate and load this side's key pair
+     * @param patternId the handshake pattern selecting the ML-KEM parameter set
      */
     public MLKEMDHState(KeyFactory hdh, NoiseInit.PatternID patternId)
     {
@@ -46,11 +46,12 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     *  Selects the ML-KEM parameter set from the handshake pattern and allocates the key buffers.
+     * <p>
+     * Selects the ML-KEM parameter set from the handshake pattern and allocates the key buffers.
      *
-     *  @param isAlice true for the initiator
-     *  @param hdh the key factory to clone
-     *  @param patternId the handshake pattern selecting the set
+     * @param isAlice true for the initiator
+     * @param hdh the key factory to clone
+     * @param patternId the handshake pattern selecting the set
      */
     private MLKEMDHState(boolean isAlice, KeyFactory hdh, NoiseInit.PatternID patternId)
     {
@@ -92,7 +93,7 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     * Note: Alice/Bob sizes are different
+     * <p>Note: Alice/Bob sizes are different
      */
     @Override
     public int getPublicKeyLength() {
@@ -100,7 +101,7 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     * Note: Alice/Bob sizes are different
+     * <p>Note: Alice/Bob sizes are different
      * @return 0 for Bob
      * @deprecated
      */
@@ -116,7 +117,7 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     *  Alice local side ONLY
+     * <p>Alice local side ONLY
      */
     @Override
     public void generateKeyPair() {
@@ -142,7 +143,7 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     * Not supported by this state, always throws.
+     * <p>Not supported by this state, always throws.
      *
      * @deprecated
      */
@@ -153,7 +154,7 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     * Not supported by this state, always throws.
+     * <p>Not supported by this state, always throws.
      *
      * @deprecated
      */
@@ -206,7 +207,7 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     * Not supported by this state, always throws.
+     * <p>Not supported by this state, always throws.
      *
      * @deprecated
      */
@@ -217,7 +218,7 @@ class MLKEMDHState implements DHState, Cloneable {
     }
 
     /**
-     * Side effect: If we are Bob, copies the ciphertext to our public key
+     * <p>Side effect: If we are Bob, copies the ciphertext to our public key
      * so it may be written out in the message.
      *
      * @throws IllegalArgumentException on bad public key modulus

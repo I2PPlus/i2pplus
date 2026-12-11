@@ -15,7 +15,7 @@ import net.i2p.data.Base64;
 import net.i2p.data.SessionTag;
 
 /**
- * How the found session tags are listed on a debug line. SessionTag.toString()
+ * <p>How the found session tags are listed on a debug line. SessionTag.toString()
  * base64s all 32 bytes, so a line listing the tags found in one decrypted
  * block carried 44 characters per tag, and the shortened form the engine used
  * before wrapped each one in brackets - the shape the console log viewer parses
@@ -27,14 +27,14 @@ import net.i2p.data.SessionTag;
 public class ElGamalAESFoundTagsTest {
 
     /**
-     * Runs the cases. The helper under test is static and takes the tag set
+     * <p>Runs the cases. The helper under test is static and takes the tag set
      * directly, so no engine or key manager is needed.
      */
     public ElGamalAESFoundTagsTest() {
     }
 
     /**
-     * Builds a tag from a repeating byte so its Base 64 is predictable.
+     * <p>Builds a tag from a repeating byte so its Base 64 is predictable.
      *
      * @param b the byte to repeat, {@link SessionTag#BYTE_LENGTH} times
      * @return the tag, non-null
@@ -46,7 +46,7 @@ public class ElGamalAESFoundTagsTest {
     }
 
     /**
-     * Builds a set of tags in a fixed order.
+     * <p>Builds a set of tags in a fixed order.
      *
      * @param count how many tags to build, at least one
      * @return the set, in the order built, non-null
@@ -58,7 +58,7 @@ public class ElGamalAESFoundTagsTest {
     }
 
     /**
-     * Each tag is named by an eight-character fingerprint, never by the whole
+     * <p>Each tag is named by an eight-character fingerprint, never by the whole
      * 44-character Base 64 of the tag.
      */
     @Test
@@ -72,7 +72,7 @@ public class ElGamalAESFoundTagsTest {
     }
 
     /**
-     * No brackets: a bracketed short string is what the console log viewer turns
+     * <p>No brackets: a bracketed short string is what the console log viewer turns
      * into a link, and a session tag is neither a router nor a lease set.
      */
     @Test
@@ -83,7 +83,7 @@ public class ElGamalAESFoundTagsTest {
     }
 
     /**
-     * Several tags are separated by a single space, with none before the first
+     * <p>Several tags are separated by a single space, with none before the first
      * or after the last, so the list stays one greppable segment.
      */
     @Test
@@ -95,7 +95,7 @@ public class ElGamalAESFoundTagsTest {
     }
 
     /**
-     * An empty set renders as the empty string, so the caller's line does not
+     * <p>An empty set renders as the empty string, so the caller's line does not
      * grow a dangling separator.
      */
     @Test
@@ -104,7 +104,7 @@ public class ElGamalAESFoundTagsTest {
     }
 
     /**
-     * Three tags plus the label the engine writes stay inside the log budget on
+     * <p>Three tags plus the label the engine writes stay inside the log budget on
      * one continuation line.
      */
     @Test

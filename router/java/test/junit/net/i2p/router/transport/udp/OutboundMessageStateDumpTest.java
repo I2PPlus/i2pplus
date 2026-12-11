@@ -12,7 +12,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for how an outbound SSU2 message renders in the volley and retransmit
+ * <p>Tests for how an outbound SSU2 message renders in the volley and retransmit
  * logs - the dump used to wrap the message ID and the fragment lists in square
  * brackets, which the console log viewer reads as a truncated hash, and to
  * separate its values with semicolons rather than the house separator.
@@ -20,17 +20,17 @@ import org.junit.Test;
 public class OutboundMessageStateDumpTest {
 
     /**
-     * Builds one message state per case, against a mocked peer so the fragment
+     * <p>Builds one message state per case, against a mocked peer so the fragment
      * size is the only peer fact the constructor needs.
      */
     public OutboundMessageStateDumpTest() {
     }
 
-    /** The context the message state reads its clock and expiration from. */
+    /** <p>The context the message state reads its clock and expiration from. */
     private static RouterContext _ctx;
 
     /**
-     * Grabs the context both cases assume, so a run with no router context
+     * <p>Grabs the context both cases assume, so a run with no router context
      * skips rather than fails.
      */
     @BeforeClass
@@ -39,7 +39,7 @@ public class OutboundMessageStateDumpTest {
     }
 
     /**
-     * A single-fragment message: no brackets anywhere, the message ID named
+     * <p>A single-fragment message: no brackets anywhere, the message ID named
      * rather than bracketed, and every value on the house separator.
      */
     @Test
@@ -56,7 +56,7 @@ public class OutboundMessageStateDumpTest {
     }
 
     /**
-     * A fragmented message: the unacked, size and send-count lists are values of
+     * <p>A fragmented message: the unacked, size and send-count lists are values of
      * their own segments, not bracketed arrays.
      */
     @Test
@@ -72,7 +72,7 @@ public class OutboundMessageStateDumpTest {
     }
 
     /**
-     * The message the state fragments: 889 bytes on the wire, so 882 after the
+     * <p>The message the state fragments: 889 bytes on the wire, so 882 after the
      * header the state strips.
      *
      * @param size the raw message size, in bytes
@@ -87,7 +87,7 @@ public class OutboundMessageStateDumpTest {
     }
 
     /**
-     * The peer the state asks for its fragment size.
+     * <p>The peer the state asks for its fragment size.
      *
      * @param fragmentSize what that peer reports, in bytes
      * @return a peer state stub

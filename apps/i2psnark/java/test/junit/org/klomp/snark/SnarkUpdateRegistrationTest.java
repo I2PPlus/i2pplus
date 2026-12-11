@@ -11,7 +11,7 @@ import net.i2p.update.UpdateManager;
 import org.junit.Test;
 
 /**
- * Pins which app the torrent update registration is willing to use.
+ * <p>Pins which app the torrent update registration is willing to use.
  *
  * <p>The registration asked the app manager for the app named "update" and cast the
  * result straight to an update manager. Anything else under that name threw a
@@ -23,25 +23,25 @@ import org.junit.Test;
 public class SnarkUpdateRegistrationTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public SnarkUpdateRegistrationTest() {}
 
     /**
-     * An app manager that hands back one app, under one name.
+     * <p>An app manager that hands back one app, under one name.
      */
     private static class Apps implements ClientAppManager {
 
-        /** The name the app is registered under. */
+        /** <p>The name the app is registered under. */
         private final String _name;
 
-        /** The app to hand back, null for nothing registered. */
+        /** <p>The app to hand back, null for nothing registered. */
         private final ClientApp _app;
 
         /**
-         * Build the manager.
+         * <p>Build the manager.
          *
          * @param name the name the app is registered under
          * @param app the app to hand back, null for nothing registered
@@ -52,7 +52,7 @@ public class SnarkUpdateRegistrationTest {
         }
 
         /**
-         * State changes are ignored here.
+         * <p>State changes are ignored here.
          *
          * @param app the app reporting
          * @param state the new state
@@ -63,7 +63,7 @@ public class SnarkUpdateRegistrationTest {
         public void notify(ClientApp app, ClientAppState state, String message, Exception e) {}
 
         /**
-         * Registration is not what these cases test.
+         * <p>Registration is not what these cases test.
          *
          * @param app the app registering
          * @return true always
@@ -74,7 +74,7 @@ public class SnarkUpdateRegistrationTest {
         }
 
         /**
-         * Unregistration is not what these cases test.
+         * <p>Unregistration is not what these cases test.
          *
          * @param app the app unregistering
          */
@@ -82,7 +82,7 @@ public class SnarkUpdateRegistrationTest {
         public void unregister(ClientApp app) {}
 
         /**
-         * The one registered app, if the name matches.
+         * <p>The one registered app, if the name matches.
          *
          * @param name the name to look up
          * @return the app, or null for any other name
@@ -94,7 +94,7 @@ public class SnarkUpdateRegistrationTest {
     }
 
     /**
-     * An update manager that is also a client app, the way the real one is.
+     * <p>An update manager that is also a client app, the way the real one is.
      *
      * @return a mock usable as both
      */
@@ -103,7 +103,7 @@ public class SnarkUpdateRegistrationTest {
     }
 
     /**
-     * No app manager at all - the state before the router has one - is no update
+     * <p>No app manager at all - the state before the router has one - is no update
      * manager, and not a failure.
      */
     @Test
@@ -112,7 +112,7 @@ public class SnarkUpdateRegistrationTest {
     }
 
     /**
-     * Nothing registered under that name is no update manager.
+     * <p>Nothing registered under that name is no update manager.
      */
     @Test
     public void testAnAbsentAppIsNoUpdateManager() {
@@ -120,7 +120,7 @@ public class SnarkUpdateRegistrationTest {
     }
 
     /**
-     * An app under some other name is not the update manager.
+     * <p>An app under some other name is not the update manager.
      */
     @Test
     public void testAnAppUnderAnotherNameIsIgnored() {
@@ -129,7 +129,7 @@ public class SnarkUpdateRegistrationTest {
     }
 
     /**
-     * The defect: an app that is not an update manager was cast to one anyway, and
+     * <p>The defect: an app that is not an update manager was cast to one anyway, and
      * the cast threw on the timer thread.
      */
     @Test
@@ -139,7 +139,7 @@ public class SnarkUpdateRegistrationTest {
     }
 
     /**
-     * The app under that name, when it is an update manager, is the one used.
+     * <p>The app under that name, when it is an update manager, is the one used.
      */
     @Test
     public void testTheUpdateManagerIsReturned() {

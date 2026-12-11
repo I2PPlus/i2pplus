@@ -9,18 +9,18 @@ import java.io.Serializable;
 import java.util.Comparator;
 
 /**
- * Comparator for sorting AddressBean by date (newest first, then alphabetical).
+ * <p>Comparator for sorting AddressBean by date (newest first, then alphabetical).
  *
  * @since 0.9.66
  */
 public class AddressByDateSorter implements Comparator<AddressBean>, Serializable {
-    /** Creates a date-order comparator. */
+    /** <p>Creates a date-order comparator. */
     public AddressByDateSorter() {
         super();
     }
 
     /**
-     * Compare two AddressBeans by added date, newest first, then alphabetically by display name.
+     * <p>Compare two AddressBeans by added date, newest first, then alphabetically by display name.
      *
      * @param a the first AddressBean
      * @param b the second AddressBean

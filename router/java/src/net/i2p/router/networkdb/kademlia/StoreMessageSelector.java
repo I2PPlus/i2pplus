@@ -9,7 +9,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Message selector for matching database store operation confirmations.
+ * <p>Message selector for matching database store operation confirmations.
  * <p>
  * Filters incoming DeliveryStatusMessage responses to identify
  * acknowledgments for specific store operations. Tracks message
@@ -21,21 +21,21 @@ import net.i2p.util.Log;
  * duplicate processing of delivery confirmations.
  */
 class StoreMessageSelector implements MessageSelector {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The peer whose reply we are waiting for. */
+    /** <p>The peer whose reply we are waiting for. */
     private final Hash _peer;
-    /** Message id of the store we sent. */
+    /** <p>Message id of the store we sent. */
     private final long _storeJobId;
-    /** Message id of the reply we expect. */
+    /** <p>Message id of the reply we expect. */
     private final long _waitingForId;
-    /** Time past which the reply is no longer wanted. */
+    /** <p>Time past which the reply is no longer wanted. */
     private final long _expiration;
-    /** True once the reply has been matched. */
+    /** <p>True once the reply has been matched. */
     private volatile boolean _found;
 
     /**
-     * Creates a new message selector for database store confirmations.
+     * <p>Creates a new message selector for database store confirmations.
      *
      * @param ctx the context supplying the log this selector reports matches to
      * @param storeJobId just for logging

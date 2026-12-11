@@ -7,12 +7,12 @@ import net.i2p.I2PAppContext;
 import org.junit.Test;
 
 /**
- *  Tests for ClientAppManagerImpl, the app registry that lets
- *  client apps find each other by name in an AppContext.
- *  Covers register/unregister semantics, duplicate detection,
- *  and the lookup contract.
+ * <p>Tests for ClientAppManagerImpl, the app registry that lets
+ * client apps find each other by name in an AppContext.
+ * Covers register/unregister semantics, duplicate detection,
+ * and the lookup contract.
  *
- *  @since 0.9.30
+ * @since 0.9.30
  */
 public class ClientAppManagerImplTest {
 

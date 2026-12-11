@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests {@link Connection#computeWindowCeiling(int, float, int, int, int)},
+ * <p>Tests {@link Connection#computeWindowCeiling(int, float, int, int, int)},
  * the pure decision helper behind the per-stream window ceiling: the ceiling
  * is {@code min(absMax, max(globalMax, floor, 125% x bwe x rtt))}, falling
  * back to {@code min(absMax, max(globalMax, floor))} when no bandwidth sample
@@ -27,7 +27,7 @@ public class ConnectionWindowCeilingTest {
     private static final int FLOOR = 128;
     private static final int ABS = Connection.ABSOLUTE_MAX_WINDOW;
 
-    /** No estimate yet (NaN / zero / negative bwe, or non-positive RTT):
+    /** <p>No estimate yet (NaN / zero / negative bwe, or non-positive RTT):
      * the ceiling falls back to the global floor so an uncalibrated stream
      * ramps exactly as before. */
     @Test
@@ -38,7 +38,7 @@ public class ConnectionWindowCeilingTest {
         assertEquals(GLOBAL, Connection.computeWindowCeiling(GLOBAL, 1.5f, 0, FLOOR, ABS));
     }
 
-    /** The regression: a tiny-but-valid (or absent) estimate must NOT pin the
+    /** <p>The regression: a tiny-but-valid (or absent) estimate must NOT pin the
      * ceiling at the initial-window floor when the Tuner global is higher.
      * The old {@code min(global, max(floor, bdp))} form absorbed streams at
      * 128 messages — measured goodput could never grow past the pinned
@@ -53,7 +53,7 @@ public class ConnectionWindowCeilingTest {
         assertEquals(1024, Connection.computeWindowCeiling(1024, Float.NaN, 900, FLOOR, ABS));
     }
 
-    /** A proven pipe lifts the ceiling ABOVE the global, up to the absolute
+    /** <p>A proven pipe lifts the ceiling ABOVE the global, up to the absolute
      * cap — "as high as the connection supports". */
     @Test
     public void testBdpLiftsAboveGlobal() {
@@ -66,7 +66,7 @@ public class ConnectionWindowCeilingTest {
         assertEquals(ABS, Connection.computeWindowCeiling(512, 10.0f, 4000, FLOOR, ABS));
     }
 
-    /** The BDP term scales with 125% headroom; an estimate below the global
+    /** <p>The BDP term scales with 125% headroom; an estimate below the global
      * floor is irrelevant (the floor wins), which is what keeps discovery
      * independent of a self-referential measurement. */
     @Test
@@ -80,7 +80,7 @@ public class ConnectionWindowCeilingTest {
         assertEquals(GLOBAL, Connection.computeWindowCeiling(GLOBAL, 3.2f, 800, FLOOR, ABS));
     }
 
-    /** When the initial window exceeds the global, the ceiling still never
+    /** <p>When the initial window exceeds the global, the ceiling still never
      * starts below a connection's starting cwnd. */
     @Test
     public void testFloorBindsBelowGlobalFloor() {
@@ -89,7 +89,7 @@ public class ConnectionWindowCeilingTest {
         assertEquals(FLOOR, Connection.computeWindowCeiling(0, Float.NaN, 400, FLOOR, ABS));
     }
 
-    /** The absolute cap clamps even an absurd global/BDP combination. */
+    /** <p>The absolute cap clamps even an absurd global/BDP combination. */
     @Test
     public void testAbsMaxClamps() {
         assertEquals(ABS, Connection.computeWindowCeiling(Integer.MAX_VALUE, 100.0f, 9000, FLOOR, ABS));
@@ -97,7 +97,7 @@ public class ConnectionWindowCeilingTest {
         assertEquals(ABS, Connection.computeWindowCeiling(ABS + 1, 0.01f, 400, FLOOR, ABS));
     }
 
-    /** Defensive floor: non-positive global/floor still yields a usable ceiling. */
+    /** <p>Defensive floor: non-positive global/floor still yields a usable ceiling. */
     @Test
     public void testDefensiveGlobal() {
         assertEquals(FLOOR, Connection.computeWindowCeiling(0, Float.NaN, 400, FLOOR, ABS));
@@ -105,7 +105,7 @@ public class ConnectionWindowCeilingTest {
         assertEquals(1, Connection.computeWindowCeiling(-5, Float.NaN, 400, 0, ABS));
     }
 
-    /** The invariants: never above the absolute cap, never below the
+    /** <p>The invariants: never above the absolute cap, never below the
      * global/floor base, for a sweep of inputs. */
     @Test
     public void testBoundedSweep() {

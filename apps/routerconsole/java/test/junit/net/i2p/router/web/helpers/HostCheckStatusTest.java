@@ -13,7 +13,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * The decisions behind hiding dead sites from the Sites of Interest listing.
+ * <p>The decisions behind hiding dead sites from the Sites of Interest listing.
  *
  * <p>Two sources decide: whether the naming service resolves the host, and what the last probe
  * said. Each method here settles one of those, and each is pinned directly, because getting any
@@ -51,7 +51,7 @@ public class HostCheckStatusTest {
     }
 
     /**
-     * The trailing field holds commas of its own. The split is positional, so the fields we
+     * <p>The trailing field holds commas of its own. The split is positional, so the fields we
      * read must still land in the right place.
      */
     @Test
@@ -72,7 +72,7 @@ public class HostCheckStatusTest {
         assertEquals(Boolean.FALSE, s.get("mattint-jabber.i2p"));
     }
 
-    /** A half-written row must not become a verdict and hide a working site. */
+    /** <p>A half-written row must not become a verdict and hide a working site. */
     @Test
     public void shortRowsAreIgnored() {
         assertTrue(probes("1791429608769", "1791429608769,exil3.i2p", "exil3.i2p").isEmpty());
@@ -110,44 +110,44 @@ public class HostCheckStatusTest {
 
     // ---- isDown -------------------------------------------------------------
 
-    /** Working site: resolves by name and last probe succeeded. Shown. */
+    /** <p>Working site: resolves by name and last probe succeeded. Shown. */
     @Test
     public void reachableSiteIsShown() {
         assertFalse(HostCheckStatus.isDown("up.i2p", true, probes("1,up.i2p,y,forum,34765,[6,4]")));
     }
 
-    /** Dead site: resolves by name but last probe failed. Hidden. */
+    /** <p>Dead site: resolves by name but last probe failed. Hidden. */
     @Test
     public void unreachableSiteIsHidden() {
         assertTrue(HostCheckStatus.isDown("down.i2p", true, probes("1,down.i2p,n,wip,-1,[]")));
     }
 
-    /** Not in the addressbook: cannot be reached by name at all. Hidden. */
+    /** <p>Not in the addressbook: cannot be reached by name at all. Hidden. */
     @Test
     public void siteAbsentFromTheAddressbookIsHidden() {
         assertTrue(HostCheckStatus.isDown("gone.i2p", false, probes("1,gone.i2p,y,forum,1,[]")));
     }
 
-    /** A successful probe cannot rescue a site the naming service cannot resolve. */
+    /** <p>A successful probe cannot rescue a site the naming service cannot resolve. */
     @Test
     public void aProbeResultCannotRescueAnUnknownSite() {
         assertTrue("membership is checked first and wins",
                    HostCheckStatus.isDown("gone.i2p", false, probes("1,gone.i2p,y,forum,1,[]")));
     }
 
-    /** In the addressbook but never probed: untested is not down, so shown. */
+    /** <p>In the addressbook but never probed: untested is not down, so shown. */
     @Test
     public void knownButUntestedSiteIsShown() {
         assertFalse(HostCheckStatus.isDown("fresh.i2p", true, probes()));
     }
 
-    /** Neither known nor probed is still hidden, on the membership test alone. */
+    /** <p>Neither known nor probed is still hidden, on the membership test alone. */
     @Test
     public void unknownAndUntestedSiteIsHidden() {
         assertTrue(HostCheckStatus.isDown("stranger.i2p", false, probes()));
     }
 
-    /** No results file means nothing has been probed, so nothing is judged down. */
+    /** <p>No results file means nothing has been probed, so nothing is judged down. */
     @Test
     public void absentProbeResultsJudgeNothing() {
         assertFalse(HostCheckStatus.isDown("up.i2p", true, null));
@@ -160,7 +160,7 @@ public class HostCheckStatusTest {
     }
 
     /**
-     * A recovered site reappears as soon as a later probe succeeds, which is the whole point of
+     * <p>A recovered site reappears as soon as a later probe succeeds, which is the whole point of
      * hiding on failure rather than deleting the link.
      */
     @Test
@@ -189,7 +189,7 @@ public class HostCheckStatusTest {
         assertEquals("exil3.i2p", HostCheckStatus.hostFromUrl("http://exil3.i2p:8080/"));
     }
 
-    /** A .b32 name is an I2P name and must be judged like any other. */
+    /** <p>A .b32 name is an I2P name and must be judged like any other. */
     @Test
     public void b32NameIsExtractedWhole() {
         assertEquals("abcdef.b32.i2p", HostCheckStatus.hostFromUrl("http://abcdef.b32.i2p/"));
@@ -218,7 +218,7 @@ public class HostCheckStatusTest {
         assertTrue(HostCheckStatus.isI2pHost("abcdef.b32.i2p"));
     }
 
-    /** These must always be shown, since the addressbook cannot hold them. */
+    /** <p>These must always be shown, since the addressbook cannot hold them. */
     @Test
     public void nonI2pHostsAreOutOfScope() {
         assertFalse(HostCheckStatus.isI2pHost("example.com"));
@@ -228,7 +228,7 @@ public class HostCheckStatusTest {
         assertFalse(HostCheckStatus.isI2pHost(null));
     }
 
-    /** A bare "i2p" must not qualify; only dotted names are sites. */
+    /** <p>A bare "i2p" must not qualify; only dotted names are sites. */
     @Test
     public void bareI2pIsNotAHost() {
         assertFalse(HostCheckStatus.isI2pHost("i2p"));
@@ -237,7 +237,7 @@ public class HostCheckStatusTest {
     // ---- parseInterval ------------------------------------------------------
 
     /**
-     * The live config reads "pingInterval=1", which means one hour. Reading it as one minute
+     * <p>The live config reads "pingInterval=1", which means one hour. Reading it as one minute
      * would expire the cache 60x too often and re-read the file on most requests.
      */
     @Test
@@ -266,7 +266,7 @@ public class HostCheckStatusTest {
         assertEquals(HostCheckStatus.DEFAULT_INTERVAL_MS, HostCheckStatus.parseInterval("M"));
     }
 
-    /** Zero or negative would make the cache permanently stale and re-read every request. */
+    /** <p>Zero or negative would make the cache permanently stale and re-read every request. */
     @Test
     public void nonPositiveIntervalsFallBackToTheDefault() {
         assertEquals(HostCheckStatus.DEFAULT_INTERVAL_MS, HostCheckStatus.parseInterval("0"));
@@ -275,7 +275,7 @@ public class HostCheckStatusTest {
 
     // ---- end to end ---------------------------------------------------------
 
-    /** The listing's behaviour over a status file shaped like the real one. */
+    /** <p>The listing's behaviour over a status file shaped like the real one. */
     @Test
     public void listingHidesOnlyUnreachableOrUnknownSites() {
         Map<String, Boolean> probed = probes(
@@ -288,7 +288,7 @@ public class HostCheckStatusTest {
 
     // ---- blacklist -----------------------------------------------------------
 
-    /** A blacklisted host is never offered, whatever the probe results say. */
+    /** <p>A blacklisted host is never offered, whatever the probe results say. */
     @Test
     public void blacklistedHostIsNotOffered() {
         Set<String> bl = blacklist("ahmia.i2p", "cake.i2p");
@@ -297,7 +297,7 @@ public class HostCheckStatusTest {
     }
 
     /**
-     * Being blacklisted outranks being up: a successful probe must not earn a link back.
+     * <p>Being blacklisted outranks being up: a successful probe must not earn a link back.
      */
     @Test
     public void blacklistOutranksASuccessfulProbe() {
@@ -314,7 +314,7 @@ public class HostCheckStatusTest {
         assertFalse(HostCheckStatus.isBlacklisted("ahmia.i2p", null));
     }
 
-    /** The real file has no comments or blanks, but it is hand-maintained, so tolerate them. */
+    /** <p>The real file has no comments or blanks, but it is hand-maintained, so tolerate them. */
     @Test
     public void blacklistToleratesCommentsBlanksAndCase() {
         Set<String> bl = blacklist(
@@ -329,7 +329,7 @@ public class HostCheckStatusTest {
     }
 
     /**
-     * A line carrying more than a hostname is ignored rather than stored, so a malformed
+     * <p>A line carrying more than a hostname is ignored rather than stored, so a malformed
      * entry cannot blank a link that is not actually blacklisted.
      */
     @Test

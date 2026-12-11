@@ -4,13 +4,13 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
- * Scheduler used after receiving an inbound connection but before
+ * <p>Scheduler used after receiving an inbound connection but before
  * we have sent our own SYN.
  */
 class SchedulerReceived extends SchedulerImpl {
 
     /**
-     * Sets up the scheduler for connections awaiting our own SYN.
+     * <p>Sets up the scheduler for connections awaiting our own SYN.
      * @param ctx the application context supplying the clock and log used by
      *            the scheduler
      */
@@ -19,7 +19,7 @@ class SchedulerReceived extends SchedulerImpl {
     }
 
     /**
-     * Accept connections that have received a SYN but haven't sent one.
+     * <p>Accept connections that have received a SYN but haven't sent one.
      *
      * @param con the connection to check
      * @return true if the connection is in the received state
@@ -31,7 +31,7 @@ class SchedulerReceived extends SchedulerImpl {
     }
 
     /**
-     * Handle an event on a received connection. Sends the SYN when
+     * <p>Handle an event on a received connection. Sends the SYN when
      * the send delay has elapsed.
      *
      * @param con the connection that had an event

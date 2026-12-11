@@ -3,23 +3,23 @@ package net.i2p.data.i2np;
 import net.i2p.I2PAppContext;
 
 /**
- * Variable size, small records.
+ * <p>Variable size, small records.
  * Preliminary, see proposal 157.
  *
  * @since 0.9.49
  */
 public class ShortTunnelBuildMessage extends TunnelBuildMessage {
     /**
-     * I2NP message type ID for a short tunnel build request.
+     * <p>I2NP message type ID for a short tunnel build request.
      */
     public static final int MESSAGE_TYPE = 25;
     /**
-     * Maximum build record size in bytes for this message type.
+     * <p>Maximum build record size in bytes for this message type.
      */
     public static final int SHORT_RECORD_SIZE = 218;
 
     /**
-     * Zero record count, will be set with {@link #readMessage}.
+     * <p>Zero record count, will be set with {@link #readMessage}.
      *
      * @param context the context to use for the message
      */
@@ -28,7 +28,7 @@ public class ShortTunnelBuildMessage extends TunnelBuildMessage {
     }
 
     /**
-     * Create the message preallocated for the given number of build records.
+     * <p>Create the message preallocated for the given number of build records.
      *
      * @param context the context to use for the message
      * @param records the number of build records to reserve room for
@@ -38,7 +38,7 @@ public class ShortTunnelBuildMessage extends TunnelBuildMessage {
     }
 
     /**
-     * Store a build record, checking its length.
+     * <p>Store a build record, checking its length.
      * @param record must be ShortEncryptedBuildRecord or null
      */
     @Override
@@ -49,20 +49,20 @@ public class ShortTunnelBuildMessage extends TunnelBuildMessage {
     }
 
     /**
-     * Written length of the message body: one record count byte plus the records.
+     * <p>Written length of the message body: one record count byte plus the records.
      */
     @Override
     protected int calculateWrittenLength() { return 1 + (RECORD_COUNT * SHORT_RECORD_SIZE); }
 
     /**
-     * I2NP message type of a short tunnel build message.
+     * <p>I2NP message type of a short tunnel build message.
      * @return the I2NP message type number, for dispatch
      */
     @Override
     public int getType() { return MESSAGE_TYPE; }
 
     /**
-     * Read the records from a byte array.
+     * <p>Read the records from a byte array.
      */
     @Override
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
@@ -85,7 +85,7 @@ public class ShortTunnelBuildMessage extends TunnelBuildMessage {
     }
 
     /**
-     * Write the records to the output array, starting at the given index.
+     * <p>Write the records to the output array, starting at the given index.
      */
     @Override
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
@@ -103,7 +103,7 @@ public class ShortTunnelBuildMessage extends TunnelBuildMessage {
     }
 
     /**
-     * String form for debugging, showing the id and record count.
+     * <p>String form for debugging, showing the id and record count.
      */
     @Override
     public String toString() {

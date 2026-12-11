@@ -10,11 +10,11 @@ package net.i2p.router.startup;
 import net.i2p.router.JobImpl;
 import net.i2p.router.RouterContext;
 
-/** Start the I2CP interface. */
+/** <p>Start the I2CP interface. */
 class StartAcceptingClientsJob extends JobImpl {
 
     /**
-     * Hands the router context to the superclass.
+     * <p>Hands the router context to the superclass.
      *
      * @param context the router context this job runs in, passed to the superclass
      */
@@ -23,7 +23,7 @@ class StartAcceptingClientsJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the fixed label "Start Accepting Clients", used to identify this job
      *         in logs and job statistics
@@ -31,7 +31,7 @@ class StartAcceptingClientsJob extends JobImpl {
     public String getName() { return "Start Accepting Clients"; }
 
     /**
-     * Start the client manager to accept I2CP connections.
+     * <p>Start the client manager to accept I2CP connections.
      */
     public void runJob() {
 

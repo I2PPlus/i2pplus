@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * Unit tests for {@link ProbeStalePeerJob#score}, the pure probe-priority
+ * <p>Unit tests for {@link ProbeStalePeerJob#score}, the pure probe-priority
  * scoring function.
  *
  * <p>The function was extracted (and its RouterInfo parameter made explicit) so
@@ -25,7 +25,7 @@ import net.i2p.data.router.RouterInfo;
 public class ProbeStalePeerJobScoreTest {
 
     /**
-     * Build a RouterInfo carrying only the capabilities property, which is all
+     * <p>Build a RouterInfo carrying only the capabilities property, which is all
      * score() reads. No identity or signature is needed.
      *
      * @param caps the capabilities string, or null for none

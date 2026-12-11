@@ -5,19 +5,19 @@ import net.i2p.I2PAppContext;
 import java.util.List;
 
 /**
- * Offer a glimpse into the last few console messages generated.
+ * <p>Offer a glimpse into the last few console messages generated.
  * Maintains two buffers, one normal and one critical.
  */
 public class LogConsoleBuffer {
-    /** Most messages kept for the console. */
+    /** <p>Most messages kept for the console. */
     private final int lim;
-    /** Messages shown to the user. */
+    /** <p>Messages shown to the user. */
     private final UIMessages _buffer;
-    /** Critical messages, kept even when the buffer is full. */
+    /** <p>Critical messages, kept even when the buffer is full. */
     private final UIMessages _critBuffer;
 
     /**
-     * Uses default limit from {@link LogManager}.
+     * <p>Uses default limit from {@link LogManager}.
      * As of 0.8.8, limit is not checked at runtime.
      *
      * @param context unused; kept so callers can build this from a context
@@ -28,7 +28,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * In theory the limit is configurable, but it isn't in the UI,
+     * <p>In theory the limit is configurable, but it isn't in the UI,
      * so set it at construction.
      *
      * @param limit max size of each buffer
@@ -43,7 +43,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * Add a message to the buffer.
+     * <p>Add a message to the buffer.
      *
      * @param msg the already-formatted log line, added without escaping
      */
@@ -52,7 +52,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * Only adds to the critical buffer, not to both.
+     * <p>Only adds to the critical buffer, not to both.
      *
      * @param msg the already-formatted log line, added without escaping
      */
@@ -61,7 +61,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * Retrieve the currently buffered messages, earlier values were generated...
+     * <p>Retrieve the currently buffered messages, earlier values were generated...
      * earlier.  All values are strings with no formatting (as they are written
      * in the logs).
      *
@@ -72,7 +72,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * Retrieve the currently buffered critical messages, earlier values were generated...
+     * <p>Retrieve the currently buffered critical messages, earlier values were generated...
      * earlier.  All values are strings with no formatting (as they are written
      * in the logs).
      *
@@ -83,7 +83,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * Retrieve the currently buffered messages, earlier values were generated...
+     * <p>Retrieve the currently buffered messages, earlier values were generated...
      * earlier.  All values are strings with no formatting (as they are written
      * in the logs).
      *
@@ -95,7 +95,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * Retrieve the currently buffered critical messages, earlier values were generated...
+     * <p>Retrieve the currently buffered critical messages, earlier values were generated...
      * earlier.  All values are strings with no formatting (as they are written
      * in the logs).
      *
@@ -107,7 +107,7 @@ public class LogConsoleBuffer {
     }
 
     /**
-     * Clear all log entries from the buffer.
+     * <p>Clear all log entries from the buffer.
      *
      * @since 0.8.8
      */

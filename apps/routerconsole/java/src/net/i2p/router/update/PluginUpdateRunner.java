@@ -34,7 +34,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * Check for an updated version of a plugin.
+ * <p>Check for an updated version of a plugin.
  * A plugin is a standard .sud file with a 40-byte signature,
  * a 16-byte version, and a .zip file.
  * <p>
@@ -50,32 +50,32 @@ import net.i2p.util.VersionComparator;
  */
 class PluginUpdateRunner extends UpdateRunner {
 
-    /** The name of the app being updated. */
+    /** <p>The name of the app being updated. */
     private String _appName;
-    /** The display name of the app. */
+    /** <p>The display name of the app. */
     private final String _appDisplayName;
-    /** The URI of the update site. */
+    /** <p>The URI of the update site. */
     private final URI _uri;
-    /** The URL of the xpi2p file. */
+    /** <p>The URL of the xpi2p file. */
     private final String _xpi2pURL;
-    /** True when the plugin was updated. */
+    /** <p>True when the plugin was updated. */
     private boolean _updated;
-    /** The error message to display. */
+    /** <p>The error message to display. */
     private String _errMsg = "";
 
-    /** File name of the downloaded plugin. */
+    /** <p>File name of the downloaded plugin. */
     private static final String XPI2P = "app.xpi2p";
-    /** File name of the zipped plugin. */
+    /** <p>File name of the zipped plugin. */
     private static final String ZIP = XPI2P + ".zip";
     /**
-     * Directory plugins are installed into, relative to the router install.
+     * <p>Directory plugins are installed into, relative to the router install.
      */
     public static final String PLUGIN_DIR = PluginStarter.PLUGIN_DIR;
-    /** Config key allowing untrusted plugins. */
+    /** <p>Config key allowing untrusted plugins. */
     private static final String PROP_ALLOW_NEW_KEYS = "routerconsole.allowUntrustedPlugins";
 
     /**
-     * Set up a single-URI plugin update; the first entry of uris is the only one used.
+     * <p>Set up a single-URI plugin update; the first entry of uris is the only one used.
      *
      * @param ctx the router context
      * @param mgr the update manager
@@ -110,7 +110,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * The plugin's update URI.
+     * <p>The plugin's update URI.
      *
      * @return the u r i
      */
@@ -120,7 +120,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * The plugin's update id.
+     * <p>The plugin's update id.
      *
      * @return the i d
      */
@@ -130,7 +130,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Download and install the plugin from the single configured URI.
+     * <p>Download and install the plugin from the single configured URI.
      */
     @Override
     protected void update() {
@@ -192,7 +192,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Overridden to change the "Updating I2P" text in super.
+     * <p>Overridden to change the "Updating I2P" text in super.
      * @since 0.9.35
      */
     @Override
@@ -204,7 +204,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Handle completion of plugin download.
+     * <p>Handle completion of plugin download.
      */
     @Override
     public void transferComplete(
@@ -236,7 +236,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Whether the file has a SU3 magic header.
+     * <p>Whether the file has a SU3 magic header.
      *
      * @param f the file whose first bytes are compared with the SU3 magic
      * @return true if the file begins with the SU3 magic header, false
@@ -261,7 +261,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Install a .sud plugin update.
+     * <p>Install a .sud plugin update.
      *
      * @param f the downloaded .sud update file
      * @param appDir the applications directory to install into
@@ -378,7 +378,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Process a SU3 plugin file.
+     * <p>Process a SU3 plugin file.
      *
      * @param f the downloaded SU3 file
      * @param appDir the applications directory to install into
@@ -427,7 +427,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Load the plugin's config for the update.
+     * <p>Load the plugin's config for the update.
      *
      * @param f the downloaded update file, deleted on error
      * @param to the temporary zip extracted from the update
@@ -467,7 +467,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Move the downloaded update into place.
+     * <p>Move the downloaded update into place.
      *
      * @param to the temporary zip holding the plugin to install
      * @param appDir the applications directory to install into
@@ -700,7 +700,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Give up on this attempt: delete the partial download and report the failure.
+     * <p>Give up on this attempt: delete the partial download and report the failure.
      */
     @Override
     public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {
@@ -710,7 +710,7 @@ class PluginUpdateRunner extends UpdateRunner {
     }
 
     /**
-     * Marks the update done with a status message.
+     * <p>Marks the update done with a status message.
      *
      * @param msg the message to display
      */

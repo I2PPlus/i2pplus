@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests which tiles take the condensed plot width.
+ * <p>Tests which tiles take the condensed plot width.
  *
  * <p>A condensed tile is a narrow frame carrying enough periods that an unsmoothed polyline
  * crowds, so it takes {@code --graph_plotLineWidthCondensed} rather than the ordinary plot
@@ -14,7 +14,7 @@ import org.junit.Test;
 public class GraphRendererCondensedLineWidthTest {
 
     /**
-     * A tile as the graphs page builds it. The smoothing flag is varied only where it matters.
+     * <p>A tile as the graphs page builds it. The smoothing flag is varied only where it matters.
      *
      * @param width the frame width in pixels, 400 or less counts as narrow
      * @param periods the number of periods the tile plots, the density being tested
@@ -29,20 +29,20 @@ public class GraphRendererCondensedLineWidthTest {
                 .build();
     }
 
-    /** The reported case: narrow frame, 240 periods, bezier smoothing off. */
+    /** <p>The reported case: narrow frame, 240 periods, bezier smoothing off. */
     @Test
     public void theReportedCaseIsCondensed() {
         assertTrue(GraphRenderer.isCondensedTile(cfg(266, 240, false)));
     }
 
-    /** The base frame of the same page is narrow too, so it is condensed as well. */
+    /** <p>The base frame of the same page is narrow too, so it is condensed as well. */
     @Test
     public void theBaseFrameIsCondensedToo() {
         assertTrue(GraphRenderer.isCondensedTile(cfg(400, 240, false)));
     }
 
     /**
-     * Smoothing must not change the answer.
+     * <p>Smoothing must not change the answer.
      *
      * <p>Smoothing is a rendering default, not a property of the data, so the same narrow tile
      * carrying the same periods is the same tile either way. Gating on it meant a stepped plot
@@ -54,20 +54,20 @@ public class GraphRendererCondensedLineWidthTest {
         assertTrue(GraphRenderer.isCondensedTile(cfg(266, 240, false)));
     }
 
-    /** A wide frame has room for its points however many periods it carries. */
+    /** <p>A wide frame has room for its points however many periods it carries. */
     @Test
     public void aWideFrameIsNotCondensed() {
         assertFalse(GraphRenderer.isCondensedTile(cfg(600, 240, false)));
         assertFalse(GraphRenderer.isCondensedTile(cfg(2000, 240, false)));
     }
 
-    /** Few periods on a narrow frame is a short series, not a crowded one. */
+    /** <p>Few periods on a narrow frame is a short series, not a crowded one. */
     @Test
     public void fewPeriodsAreNotCondensed() {
         assertFalse(GraphRenderer.isCondensedTile(cfg(266, 60, false)));
     }
 
-    /** The period threshold is inclusive at the boundary. */
+    /** <p>The period threshold is inclusive at the boundary. */
     @Test
     public void thePeriodThresholdIsInclusive() {
         assertTrue(GraphRenderer.isCondensedTile(cfg(266, GraphRendererCondensedLineWidthTest.THRESHOLD, false)));
@@ -75,13 +75,13 @@ public class GraphRendererCondensedLineWidthTest {
                 cfg(266, GraphRendererCondensedLineWidthTest.THRESHOLD - 1, false)));
     }
 
-    /** The width threshold is inclusive, so 400 counts and 401 does not. */
+    /** <p>The width threshold is inclusive, so 400 counts and 401 does not. */
     @Test
     public void theWidthThresholdIsInclusive() {
         assertTrue(GraphRenderer.isCondensedTile(cfg(400, 240, false)));
         assertFalse(GraphRenderer.isCondensedTile(cfg(401, 240, false)));
     }
 
-    /** The period count at which a narrow unsmoothed tile becomes condensed. */
+    /** <p>The period count at which a narrow unsmoothed tile becomes condensed. */
     static final int THRESHOLD = 180;
 }

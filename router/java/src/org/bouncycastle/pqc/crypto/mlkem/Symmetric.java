@@ -4,17 +4,17 @@ import org.bouncycastle.crypto.digests.SHA3Digest;
 import org.bouncycastle.crypto.digests.SHAKEDigest;
 
 /**
- * Abstract base class for symmetric cryptographic primitives in ML-KEM.
+ * <p>Abstract base class for symmetric cryptographic primitives in ML-KEM.
  * Provides hash function interfaces for different symmetric operations.
  */
 abstract class Symmetric
 {
 
-    /** Bytes produced per call to the XOF squeeze, i.e. the SHAKE rate. */
+    /** <p>Bytes produced per call to the XOF squeeze, i.e. the SHAKE rate. */
     final int xofBlockBytes;
 
     /**
-     * Hash h operation, the spec's H applied to a 64-byte input.
+     * <p>Hash h operation, the spec's H applied to a 64-byte input.
      *
      * @param out the buffer to write the 32-byte hash into
      * @param in the 64 bytes to hash
@@ -23,7 +23,7 @@ abstract class Symmetric
     abstract void hash_h(byte[] out, byte[] in, int outOffset);
 
     /**
-     * Hash g operation, the spec's G applied to a 128-byte input.
+     * <p>Hash g operation, the spec's G applied to a 128-byte input.
      *
      * @param out the buffer to write the 64-byte hash into
      * @param in the 128 bytes to hash
@@ -31,7 +31,7 @@ abstract class Symmetric
     abstract void hash_g(byte[] out, byte[] in);
 
     /**
-     * XOF absorb operation, seeding the extendable output function.
+     * <p>XOF absorb operation, seeding the extendable output function.
      *
      * @param seed the 32-byte seed to absorb
      * @param x the low public-sample byte to absorb after the seed
@@ -40,7 +40,7 @@ abstract class Symmetric
     abstract void xofAbsorb(byte[] seed, byte x, byte y);
 
     /**
-     * XOF squeeze operation, emitting whole rate-sized blocks at a time.
+     * <p>XOF squeeze operation, emitting whole rate-sized blocks at a time.
      *
      * @param out the buffer to write the expanded bytes into
      * @param outOffset the offset into out at which to write
@@ -49,7 +49,7 @@ abstract class Symmetric
     abstract void xofSqueezeBlocks(byte[] out, int outOffset, int outLen);
 
     /**
-     * PRF operation, producing out.length bytes keyed by key and nonce.
+     * <p>PRF operation, producing out.length bytes keyed by key and nonce.
      *
      * @param out the buffer to write the pseudorandom bytes into
      * @param key the 32-byte pseudorandom key
@@ -58,7 +58,7 @@ abstract class Symmetric
     abstract void prf(byte[] out, byte[] key, byte nonce);
 
     /**
-     * KDF operation, deriving out.length bytes from in.
+     * <p>KDF operation, deriving out.length bytes from in.
      *
      * @param out the buffer to write the derived bytes into
      * @param in the input keying material
@@ -66,7 +66,7 @@ abstract class Symmetric
     abstract void kdf(byte[] out, byte[] in);
 
     /**
-     * Create a symmetric primitive set with the given XOF rate.
+     * <p>Create a symmetric primitive set with the given XOF rate.
      *
      * @param blockBytes the XOF rate in bytes, the granularity of each squeeze
      */
@@ -76,22 +76,22 @@ abstract class Symmetric
     }
 
     /**
-     * SHAKE-based symmetric implementation for ML-KEM operations.
+     * <p>SHAKE-based symmetric implementation for ML-KEM operations.
      * Uses SHAKE extendable output functions for cryptographic hashing.
      */
     static class ShakeSymmetric
         extends Symmetric
         {
-        /** The extendable output function G. */
+        /** <p>The extendable output function G. */
         private final SHAKEDigest xof;
-        /** The hash H, SHA3-512. */
+        /** <p>The hash H, SHA3-512. */
         private final SHA3Digest sha3Digest512;
-        /** The hash H', SHA3-256. */
+        /** <p>The hash H', SHA3-256. */
         private final SHA3Digest sha3Digest256;
-        /** The extendable output function J. */
+        /** <p>The extendable output function J. */
         private final SHAKEDigest shakeDigest;
 
-        /** Create shake symmetric. */
+        /** <p>Create shake symmetric. */
         ShakeSymmetric()
         {
             super(168);

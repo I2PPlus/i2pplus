@@ -7,7 +7,7 @@ import net.i2p.data.ByteArray;
 import org.junit.Test;
 
 /**
- * Tests for Packet serialization overhead.
+ * <p>Tests for Packet serialization overhead.
  * Excessive serialization cost impacts throughput.
  * These tests verify the writePacket/readPacket roundtrip
  * and that writtenSize() matches actual output.

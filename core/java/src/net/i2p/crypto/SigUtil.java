@@ -46,7 +46,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Map;
 
 /**
- * Comprehensive utility class for I2P signing keys and digital signatures.
+ * <p>Comprehensive utility class for I2P signing keys and digital signatures.
  * <p>
  * This class provides essential methods for converting between I2P's native key formats
  * and standard Java cryptographic key representations, as well as utilities for
@@ -63,22 +63,22 @@ import java.util.Map;
  */
 public final class SigUtil {
 
-    /** How many times more EdDSA than DSA signatures are allowed. */
+    /** <p>How many times more EdDSA than DSA signatures are allowed. */
     private static final int FACTOR = SystemVersion.isAndroid() ? 1 : 4;
-    /** Converted EC public keys, by signing key. */
+    /** <p>Converted EC public keys, by signing key. */
     private static final Map<SigningPublicKey, ECPublicKey> _ECPubkeyCache = new LHMCache<>(FACTOR * 8);
-    /** Converted EC private keys, by signing key. */
+    /** <p>Converted EC private keys, by signing key. */
     private static final Map<SigningPrivateKey, ECPrivateKey> _ECPrivkeyCache = new LHMCache<>(8);
-    /** Converted EdDSA public keys, by signing key. */
+    /** <p>Converted EdDSA public keys, by signing key. */
     private static final Map<SigningPublicKey, EdDSAPublicKey> _EdPubkeyCache = new LHMCache<>(FACTOR * 64);
-    /** Converted EdDSA private keys, by signing key. */
+    /** <p>Converted EdDSA private keys, by signing key. */
     private static final Map<SigningPrivateKey, EdDSAPrivateKey> _EdPrivkeyCache = new LHMCache<>(FACTOR * 4);
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private SigUtil() {}
 
     /**
-     * Convert an I2P SigningPublicKey to a Java PublicKey, dispatching by algorithm.
+     * <p>Convert an I2P SigningPublicKey to a Java PublicKey, dispatching by algorithm.
      *
      * @param pk non-null
      * @return Java PublicKey (DSA, EC, EdDSA, or RSA)
@@ -95,7 +95,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P SigningPrivateKey to a Java PrivateKey, dispatching by algorithm.
+     * <p>Convert an I2P SigningPrivateKey to a Java PrivateKey, dispatching by algorithm.
      *
      * @param pk non-null
      * @return Java PrivateKey (DSA, EC, EdDSA, or RSA)
@@ -112,7 +112,7 @@ public final class SigUtil {
     }
 
     /**
-     * Use if SigType is unknown.
+     * <p>Use if SigType is unknown.
      * For efficiency, use fromJavakey(pk, type) if type is known.
      *
      * @param pk JAVA key!
@@ -164,7 +164,7 @@ public final class SigUtil {
     }
 
     /**
-     * Use if SigType is known.
+     * <p>Use if SigType is known.
      *
      * @param pk JAVA key!
      * @param type the I2P signature type naming the base algorithm to convert with
@@ -183,7 +183,7 @@ public final class SigUtil {
     }
 
     /**
-     * Use if SigType is unknown.
+     * <p>Use if SigType is unknown.
      * For efficiency, use fromJavakey(pk, type) if type is known.
      *
      * @param pk JAVA key!
@@ -241,7 +241,7 @@ public final class SigUtil {
     }
 
     /**
-     * Use if SigType is known.
+     * <p>Use if SigType is known.
      *
      * @param pk JAVA key!
      * @param type the I2P signature type naming the base algorithm to convert with
@@ -260,7 +260,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EC public key to a Java ECPublicKey, with caching.
+     * <p>Convert an I2P EC public key to a Java ECPublicKey, with caching.
      *
      * @param pk non-null
      * @return Java ECPublicKey
@@ -277,7 +277,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EC private key to a Java ECPrivateKey, with caching.
+     * <p>Convert an I2P EC private key to a Java ECPrivateKey, with caching.
      *
      * @param pk non-null
      * @return Java ECPrivateKey
@@ -294,7 +294,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EC public key to a Java ECPublicKey without caching.
+     * <p>Convert an I2P EC public key to a Java ECPublicKey without caching.
      * Splits the key data into affine x and y coordinates.
      *
      * @param pk non-null
@@ -312,7 +312,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EC private key to a Java ECPrivateKey without caching.
+     * <p>Convert an I2P EC private key to a Java ECPrivateKey without caching.
      * Extracts the scalar s from the key data.
      *
      * @param pk non-null
@@ -330,7 +330,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java ECPublicKey to an I2P SigningPublicKey of the given type.
+     * <p>Convert a Java ECPublicKey to an I2P SigningPublicKey of the given type.
      *
      * @param pk non-null
      * @param type the I2P signature type
@@ -347,7 +347,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java ECPrivateKey to an I2P SigningPrivateKey of the given type.
+     * <p>Convert a Java ECPrivateKey to an I2P SigningPrivateKey of the given type.
      *
      * @param pk non-null
      * @param type the I2P signature type
@@ -362,7 +362,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EdDSA public key to a Java EdDSAPublicKey, with caching.
+     * <p>Convert an I2P EdDSA public key to a Java EdDSAPublicKey, with caching.
      *
      * @param pk non-null
      * @return Java EdDSAPublicKey
@@ -381,7 +381,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EdDSA private key to a Java EdDSAPrivateKey, with caching.
+     * <p>Convert an I2P EdDSA private key to a Java EdDSAPrivateKey, with caching.
      *
      * @param pk non-null
      * @return Java EdDSAPrivateKey
@@ -400,7 +400,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EdDSA public key to a Java EdDSAPublicKey without caching.
+     * <p>Convert an I2P EdDSA public key to a Java EdDSAPublicKey without caching.
      *
      * @param pk non-null
      * @return Java EdDSAPublicKey
@@ -417,7 +417,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P EdDSA or RedDSA private key to a Java EdDSAPrivateKey without caching.
+     * <p>Convert an I2P EdDSA or RedDSA private key to a Java EdDSAPrivateKey without caching.
      *
      * @param pk non-null
      * @return Java EdDSAPrivateKey
@@ -440,7 +440,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java EdDSAPublicKey to an I2P SigningPublicKey.
+     * <p>Convert a Java EdDSAPublicKey to an I2P SigningPublicKey.
      *
      * @param pk non-null
      * @param type the I2P signature type
@@ -452,7 +452,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java EdDSAPrivateKey to an I2P SigningPrivateKey.
+     * <p>Convert a Java EdDSAPrivateKey to an I2P SigningPrivateKey.
      * Handles EdDSA (seed-based) and RedDSA (private scalar) key types.
      *
      * @param pk non-null
@@ -471,7 +471,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P DSA public key to a Java DSAPublicKey.
+     * <p>Convert an I2P DSA public key to a Java DSAPublicKey.
      *
      * @param pk non-null
      * @return Java DSAPublicKey
@@ -485,7 +485,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P DSA private key to a Java DSAPrivateKey.
+     * <p>Convert an I2P DSA private key to a Java DSAPrivateKey.
      *
      * @param pk non-null
      * @return Java DSAPrivateKey
@@ -504,7 +504,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java DSAPublicKey to an I2P DSA public key.
+     * <p>Convert a Java DSAPublicKey to an I2P DSA public key.
      *
      * @param pk non-null
      * @return I2P DSA public key
@@ -519,7 +519,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java DSAPrivateKey to an I2P DSA private key.
+     * <p>Convert a Java DSAPrivateKey to an I2P DSA private key.
      *
      * @param pk non-null
      * @return I2P DSA private key
@@ -534,7 +534,7 @@ public final class SigUtil {
     }
 
     /**
-     * Prefer toJavaKey(SigningPublicKey) for type-generic conversion.
+     * <p>Prefer toJavaKey(SigningPublicKey) for type-generic conversion.
      *
      * @param pk non-null
      * @return Java RSA public key
@@ -551,7 +551,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P RSA private key to a Java RSAPrivateKey.
+     * <p>Convert an I2P RSA private key to a Java RSAPrivateKey.
      * As of 0.9.31, if pk is a RSASigningPrivateCrtKey, returns a RSAPrivateCrtKey.
      *
      * @param pk non-null
@@ -569,7 +569,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java RSAPublicKey to an I2P RSA public key of the given type.
+     * <p>Convert a Java RSAPublicKey to an I2P RSA public key of the given type.
      *
      * @param pk non-null
      * @param type the I2P signature type
@@ -584,7 +584,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java RSAPrivateKey to an I2P RSA private key of the given type.
+     * <p>Convert a Java RSAPrivateKey to an I2P RSA private key of the given type.
      * As of 0.9.31, if pk is a RSAPrivateCrtKey, returns a RSASigningPrivateCrtKey.
      *
      * @param pk non-null
@@ -602,7 +602,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert an I2P Signature to a Java ASN.1 signature byte array.
+     * <p>Convert an I2P Signature to a Java ASN.1 signature byte array.
      * RSA and EdDSA signatures are passed through unchanged.
      *
      * @param sig non-null
@@ -615,7 +615,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a Java ASN.1 signature byte array to an I2P Signature.
+     * <p>Convert a Java ASN.1 signature byte array to an I2P Signature.
      * RSA and EdDSA signatures are passed through unchanged.
      *
      * @param asn ASN.1 DER-encoded signature bytes (or raw for RSA/EdDSA)
@@ -630,7 +630,7 @@ public final class SigUtil {
     }
 
     /**
-     * Import a Java X.509-encoded public key from a file.
+     * <p>Import a Java X.509-encoded public key from a file.
      *
      * @param file non-null, containing X.509 encoded key data
      * @param type the I2P signature type
@@ -647,7 +647,7 @@ public final class SigUtil {
     }
 
     /**
-     * Import a Java PKCS8-encoded private key from a file.
+     * <p>Import a Java PKCS8-encoded private key from a file.
      *
      * @param file non-null, containing PKCS8 encoded key data
      * @param type the I2P signature type
@@ -664,7 +664,7 @@ public final class SigUtil {
     }
 
     /**
-     * Read the whole file, capped at 16 KB.
+     * <p>Read the whole file, capped at 16 KB.
      *
      * @param file the file to read
      * @return the bytes read, never more than 16 KB
@@ -692,7 +692,7 @@ public final class SigUtil {
     }
 
     /**
-     * Split a byte array into two BigIntegers.
+     * <p>Split a byte array into two BigIntegers.
      *
      * @param b length must be even
      * @return array of two BigIntegers
@@ -711,7 +711,7 @@ public final class SigUtil {
     }
 
     /**
-     * Combine two BigIntegers of nominal length = len / 2.
+     * <p>Combine two BigIntegers of nominal length = len / 2.
      *
      * @param x non-negative first value
      * @param y non-negative second value
@@ -732,7 +732,7 @@ public final class SigUtil {
     }
 
     /**
-     * Convert a BigInteger to a fixed-length byte array, trimming or zero-padding as needed.
+     * <p>Convert a BigInteger to a fixed-length byte array, trimming or zero-padding as needed.
      *
      * @param bi non-negative
      * @param len desired output length
@@ -761,7 +761,7 @@ public final class SigUtil {
     }
 
     /**
-     * Encode raw signature bytes (r || s) into ASN.1 DER SEQUENCE format.
+     * <p>Encode raw signature bytes (r || s) into ASN.1 DER SEQUENCE format.
      * <p>
      * See <a href="https://docs.oracle.com/en/java/javase/17/docs/specs/security/standard-names.html">Standard Algorithm Names</a>
      * <p>
@@ -782,7 +782,7 @@ public final class SigUtil {
     }
 
     /**
-     * Encode two {@link BigInteger} values ({@code r}, {@code s}) into an ASN.1 DER
+     * <p>Encode two {@link BigInteger} values ({@code r}, {@code s}) into an ASN.1 DER
      * {@code SEQUENCE} of two {@code INTEGER} values. {@code r} and {@code s} are
      * always non-negative.
      * <p>
@@ -846,7 +846,7 @@ public final class SigUtil {
     }
 
     /**
-     * Output an length or integer value in ASN.1
+     * <p>Output an length or integer value in ASN.1
      * Does NOT output the tag e.g. 0x02 / 0x30.
      *
      * @param d the destination buffer to write the ASN.1 form into
@@ -870,7 +870,7 @@ public final class SigUtil {
     }
 
     /**
-     * Decode a DER-encoded signature into the fixed-width r then s bytes I2P signs.
+     * <p>Decode a DER-encoded signature into the fixed-width r then s bytes I2P signs.
      * Only supports sigs up to about 65530 bytes. See code to fix BER encoding for bigger than that.
      *
      * @param asn the DER-encoded signature to decode
@@ -927,7 +927,7 @@ public final class SigUtil {
     }
 
     /**
-     * See above.
+     * <p>See above.
      * Only supports sigs up to about 65530 bytes. See code to fix BER encoding for bigger than that.
      *
      * @param asn the ASN.1 encoded signature or public key to decode
@@ -943,7 +943,7 @@ public final class SigUtil {
     }
 
     /**
-     * Clear all cached Java key conversions.
+     * <p>Clear all cached Java key conversions.
      * Should be called when key types or configurations change.
      */
     public static void clearCaches() {

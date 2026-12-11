@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.net.Inet6Address;
 
 /**
- * DNS AAAA record payload representing an IPv6 address.<br>
+ * <p>DNS AAAA record payload representing an IPv6 address.<br>
  * Maps a domain name to an IPv6 address, the IPv6 equivalent of A records.
  */
 public class AAAA extends InternetAddressRR<Inet6Address> {
@@ -29,7 +29,7 @@ public class AAAA extends InternetAddressRR<Inet6Address> {
     }
 
     /**
-     * Create AAAA record from IPv6 address.
+     * <p>Create AAAA record from IPv6 address.
      * @param inet6address IPv6 address
      */
     public AAAA(Inet6Address inet6address) {
@@ -38,7 +38,7 @@ public class AAAA extends InternetAddressRR<Inet6Address> {
     }
 
     /**
-     * Create AAAA record from byte array.
+     * <p>Create AAAA record from byte array.
      * @param ip byte array containing IPv6 address (must be 16 bytes)
      */
     public AAAA(byte[] ip) {
@@ -49,7 +49,7 @@ public class AAAA extends InternetAddressRR<Inet6Address> {
     }
 
     /**
-     * Create AAAA record from character sequence.
+     * <p>Create AAAA record from character sequence.
      * @param ipv6CharSequence character sequence containing IPv6 address
      */
     public AAAA(CharSequence ipv6CharSequence) {
@@ -57,7 +57,7 @@ public class AAAA extends InternetAddressRR<Inet6Address> {
     }
 
     /**
-     * Parse AAAA record from data input stream.
+     * <p>Parse AAAA record from data input stream.
      * @param dis data input stream to read from
      * @return parsed AAAA record
      * @throws java.io.IOException if I/O error occurs

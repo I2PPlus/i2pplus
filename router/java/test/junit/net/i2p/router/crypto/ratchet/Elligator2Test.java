@@ -11,14 +11,14 @@ import net.i2p.data.PublicKey;
 import org.junit.Test;
 
 /**
- * Tests for Elligator2 encoding/decoding of X25519 public keys.
+ * <p>Tests for Elligator2 encoding/decoding of X25519 public keys.
  */
 public class Elligator2Test {
 
     private static final I2PAppContext ctx = I2PAppContext.getGlobalContext();
 
     /**
-     * Keys to try before giving up. About half of all X25519 keys are
+     * <p>Keys to try before giving up. About half of all X25519 keys are
      * Elligator-representable, so a test needing one encodable key fails with
      * probability one in two to the power of this count: ten keys left a
      * one-in-a-thousand flake in the suite, forty makes it unmeasurable, and a
@@ -27,7 +27,7 @@ public class Elligator2Test {
     private static final int KEYS = 40;
 
     /**
-     * Compare two X25519 public keys, ignoring the two high bits of byte 31
+     * <p>Compare two X25519 public keys, ignoring the two high bits of byte 31
      * which are randomized during Elligator2 encoding.
      *
      * @param expected the reference key the caller wants to see
@@ -42,7 +42,7 @@ public class Elligator2Test {
     }
 
     /**
-     * Encode one key.
+     * <p>Encode one key.
      * <p>
      * Whether this succeeds is fixed by the key: encode() returns null when the
      * Legendre symbol of -u*x*(x+A) is -1, a property of x alone, and the random

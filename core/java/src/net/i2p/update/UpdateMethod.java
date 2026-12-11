@@ -1,29 +1,29 @@
 package net.i2p.update;
 
 /**
- * Transport mechanism for getting something.
+ * <p>Transport mechanism for getting something.
  *
  * @since 0.9.4
  */
 public enum UpdateMethod {
-    /** Dummy: internal use only. */
+    /** <p>Dummy: internal use only. */
     METHOD_DUMMY,
-    /** HTTP via .i2p or outproxy. */
+    /** <p>HTTP via .i2p or outproxy. */
     HTTP,
-    /** Direct HTTP via clearnet. */
+    /** <p>Direct HTTP via clearnet. */
     HTTP_CLEARNET,
-    /** Direct HTTPS via clearnet. */
+    /** <p>Direct HTTPS via clearnet. */
     HTTPS_CLEARNET,
-    /** BitTorrent protocol. */
+    /** <p>BitTorrent protocol. */
     TORRENT,
-    /** Gnutella protocol. */
+    /** <p>Gnutella protocol. */
     GNUTELLA,
-    /** IMule protocol. */
+    /** <p>IMule protocol. */
     IMULE,
-    /** Tahoe-LAFS protocol. */
+    /** <p>Tahoe-LAFS protocol. */
     TAHOE_LAFS,
-    /** Debian package manager. */
+    /** <p>Debian package manager. */
     DEBIAN,
-    /** Local file. */
+    /** <p>Local file. */
     FILE
 }

@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * Tests {@link ExpireRoutersJob#dropProbability}: under netdb size pressure,
+ * <p>Tests {@link ExpireRoutersJob#dropProbability}: under netdb size pressure,
  * never-attested peers go first, recently-attested peers are protected, and
  * long-attested-but-silent peers go harder than the flat probability.
  *

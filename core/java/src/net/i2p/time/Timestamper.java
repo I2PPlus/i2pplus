@@ -1,7 +1,7 @@
 package net.i2p.time;
 
 /**
- * Dummy. Real thing moved to net.i2p.router.time.RouterTimestamper.
+ * <p>Dummy. Real thing moved to net.i2p.router.time.RouterTimestamper.
  * What remains here is essentially an interface,
  * containing only what is needed to keep external apps
  * compiled with old libs from breaking, since
@@ -11,33 +11,33 @@ package net.i2p.time;
  */
 public class Timestamper implements Runnable {
 
-    /** No-op constructor for source compatibility. */
+    /** <p>No-op constructor for source compatibility. */
     public Timestamper() { /* nop */ }
 
-    /** No-op; initialization is handled by RouterTimestamper. */
+    /** <p>No-op; initialization is handled by RouterTimestamper. */
     public void waitForInitialization() { /* nop */ }
 
     /**
-     * Update the time immediately.
+     * <p>Update the time immediately.
      * Dummy.
      *
      * @since 0.8.8
      */
     public void timestampNow() { /* nop */ }
 
-    /** No-op run loop; the router handles time updates. */
+    /** <p>No-op run loop; the router handles time updates. */
     @Override
     public void run() { /* nop */ }
 
     /**
-     * Interface to receive update notifications for when we query the time
+     * <p>Interface to receive update notifications for when we query the time
      * Only used by Clock.
      * stratum parameter added in 0.7.12.
      * If there were any users outside of the tree, this broke compatibility, sorry.
      */
     public interface UpdateListener {
         /**
-         * Current time as updated, with its stratum, for Clock.
+         * <p>Current time as updated, with its stratum, for Clock.
          *
          * @param now the current time
          * @param stratum 1-15, 1 being the best (added in 0.7.12)

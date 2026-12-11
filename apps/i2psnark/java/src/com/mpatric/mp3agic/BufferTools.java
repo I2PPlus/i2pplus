@@ -2,16 +2,17 @@ package com.mpatric.mp3agic;
 
 import java.io.UnsupportedEncodingException;
 
-/** Byte array helpers shared by the tag classes. */
+/** <p>Byte array helpers shared by the tag classes. */
 public final class BufferTools {
 
-    /** Charset used when a tag does not name one. */
+    /** <p>Charset used when a tag does not name one. */
     protected static final String defaultCharsetName = "ISO-8859-1";
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private BufferTools() {}
 
     /**
+     * <p>
      * Converts a byte buffer to a string using the default charset, ignoring any encoding issues.
      *
      * @param bytes the byte array to convert
@@ -29,7 +30,7 @@ public final class BufferTools {
     }
 
     /**
-     * Converts a byte buffer to a string using the default charset.
+     * <p>Converts a byte buffer to a string using the default charset.
      *
      * @param bytes the byte array to convert
      * @param offset the starting offset in the byte array
@@ -43,7 +44,7 @@ public final class BufferTools {
     }
 
     /**
-     * Converts a byte buffer to a string using the specified charset.
+     * <p>Converts a byte buffer to a string using the specified charset.
      *
      * @param bytes the byte array to convert
      * @param offset the starting offset in the byte array
@@ -60,6 +61,7 @@ public final class BufferTools {
     }
 
     /**
+     * <p>
      * Converts a string to a byte buffer using the default charset, ignoring any encoding issues.
      *
      * @param s the string to convert
@@ -77,7 +79,7 @@ public final class BufferTools {
     }
 
     /**
-     * Converts a string to a byte buffer using the default charset.
+     * <p>Converts a string to a byte buffer using the default charset.
      *
      * @param s the string to convert
      * @param offset the starting offset in the string
@@ -91,7 +93,7 @@ public final class BufferTools {
     }
 
     /**
-     * Converts a string to a byte buffer using the specified charset.
+     * <p>Converts a string to a byte buffer using the specified charset.
      *
      * @param s the string to convert
      * @param offset the starting offset in the string
@@ -107,7 +109,7 @@ public final class BufferTools {
     }
 
     /**
-     * Copies a string into a byte buffer using the default charset.
+     * <p>Copies a string into a byte buffer using the default charset.
      *
      * @param s the string to copy
      * @param offset the starting offset in the string
@@ -123,7 +125,7 @@ public final class BufferTools {
     }
 
     /**
-     * Copies a string into a byte buffer using the specified charset.
+     * <p>Copies a string into a byte buffer using the specified charset.
      *
      * @param s the string to copy
      * @param offset the starting offset in the string
@@ -144,7 +146,7 @@ public final class BufferTools {
     }
 
     /**
-     * Trims whitespace characters from the right side of a string.
+     * <p>Trims whitespace characters from the right side of a string.
      *
      * @param s the string to trim
      * @return the trimmed string
@@ -165,7 +167,7 @@ public final class BufferTools {
     }
 
     /**
-     * Pads a string on the right side with the specified character to reach the desired length.
+     * <p>Pads a string on the right side with the specified character to reach the desired length.
      *
      * @param s the string to pad
      * @param length the desired length of the resulting string
@@ -182,7 +184,7 @@ public final class BufferTools {
     }
 
     /**
-     * Checks whether a specific bit is set in a byte.
+     * <p>Checks whether a specific bit is set in a byte.
      *
      * @param b the byte to check
      * @param bitPosition the bit position (0-7, where 0 is the least significant bit)
@@ -193,7 +195,7 @@ public final class BufferTools {
     }
 
     /**
-     * Sets or clears a specific bit in a byte.
+     * <p>Sets or clears a specific bit in a byte.
      *
      * @param b the original byte
      * @param bitPosition the bit position (0-7, where 0 is the least significant bit)
@@ -211,7 +213,7 @@ public final class BufferTools {
     }
 
     /**
-     * Shifts a byte left or right by the specified number of places.
+     * <p>Shifts a byte left or right by the specified number of places.
      *
      * @param c the byte to shift
      * @param places the number of places to shift (negative for left shift, positive for right shift)
@@ -228,7 +230,7 @@ public final class BufferTools {
     }
 
     /**
-     * Unpacks four bytes into a 32-bit integer (big-endian format).
+     * <p>Unpacks four bytes into a 32-bit integer (big-endian format).
      *
      * @param b1 the most significant byte
      * @param b2 the second most significant byte
@@ -245,7 +247,7 @@ public final class BufferTools {
     }
 
     /**
-     * Packs a 32-bit integer into four bytes (big-endian format).
+     * <p>Packs a 32-bit integer into four bytes (big-endian format).
      *
      * @param i the integer to pack
      * @return a byte array containing the packed integer
@@ -260,7 +262,7 @@ public final class BufferTools {
     }
 
     /**
-     * Unpacks four bytes from a synchsafe integer into a regular integer.
+     * <p>Unpacks four bytes from a synchsafe integer into a regular integer.
      * Synchsafe integers are used in ID3v2 tags where the most significant bit of each byte is always 0.
      *
      * @param b1 the most significant byte
@@ -278,7 +280,7 @@ public final class BufferTools {
     }
 
     /**
-     * Packs an integer into a synchsafe integer byte array.
+     * <p>Packs an integer into a synchsafe integer byte array.
      * Synchsafe integers are used in ID3v2 tags where the most significant bit of each byte is always 0.
      *
      * @param i the integer to pack
@@ -291,6 +293,7 @@ public final class BufferTools {
     }
 
     /**
+     * <p>
      * Packs an integer into a synchsafe integer and stores it in the specified byte array at the given offset.
      * Synchsafe integers are used in ID3v2 tags where the most significant bit of each byte is always 0.
      *
@@ -306,7 +309,7 @@ public final class BufferTools {
     }
 
     /**
-     * Creates a copy of a portion of a byte buffer.
+     * <p>Creates a copy of a portion of a byte buffer.
      *
      * @param bytes the source byte array
      * @param offset the starting offset in the source array
@@ -322,7 +325,7 @@ public final class BufferTools {
     }
 
     /**
-     * Copies a portion of a byte buffer into another byte buffer.
+     * <p>Copies a portion of a byte buffer into another byte buffer.
      *
      * @param bytes the source byte array
      * @param offset the starting offset in the source array
@@ -338,7 +341,7 @@ public final class BufferTools {
     }
 
     /**
-     * Calculates how many bytes would be added to the buffer by applying unsynchronisation.
+     * <p>Calculates how many bytes would be added to the buffer by applying unsynchronisation.
      * Unsynchronisation is used in ID3v2 tags to avoid false synchronization patterns.
      *
      * @param bytes the byte array to analyze
@@ -357,7 +360,7 @@ public final class BufferTools {
     }
 
     /**
-     * Applies unsynchronisation to a byte buffer.
+     * <p>Applies unsynchronisation to a byte buffer.
      * Unsynchronisation replaces instances of:
      * 11111111 111xxxxx with 11111111 00000000 111xxxxx and
      * 11111111 00000000 with 11111111 00000000 00000000
@@ -389,7 +392,7 @@ public final class BufferTools {
     }
 
     /**
-     * Calculates how many bytes would be removed from the buffer by applying synchronisation.
+     * <p>Calculates how many bytes would be removed from the buffer by applying synchronisation.
      * Synchronisation reverses the unsynchronisation process used in ID3v2 tags.
      *
      * @param bytes byte array to analyze
@@ -411,7 +414,7 @@ public final class BufferTools {
     }
 
     /**
-     * Applies synchronisation to a byte buffer.
+     * <p>Applies synchronisation to a byte buffer.
      * Synchronisation replaces instances of:
      * 11111111 00000000 111xxxxx with 11111111 111xxxxx and
      * 11111111 00000000 00000000 with 11111111 00000000
@@ -442,7 +445,7 @@ public final class BufferTools {
     }
 
     /**
-     * Replaces all occurrences of a substring within a string with another substring.
+     * <p>Replaces all occurrences of a substring within a string with another substring.
      *
      * @param s the original string
      * @param replaceThis the substring to replace
@@ -473,6 +476,7 @@ public final class BufferTools {
     }
 
     /**
+     * <p>
      * Converts a string to ASCII-only format, replacing non-ASCII characters with question marks.
      *
      * @param s the string to convert
@@ -492,7 +496,7 @@ public final class BufferTools {
     }
 
     /**
-     * Finds the first null terminator in a byte array.
+     * <p>Finds the first null terminator in a byte array.
      *
      * @param bytes the byte array to search
      * @return the index of the first null terminator, or -1 if not found
@@ -502,7 +506,7 @@ public final class BufferTools {
     }
 
     /**
-     * Finds the first null terminator in a byte array starting from the specified index.
+     * <p>Finds the first null terminator in a byte array starting from the specified index.
      *
      * @param bytes byte array to search
      * @param fromIndex index to start searching from
@@ -513,6 +517,7 @@ public final class BufferTools {
     }
 
     /**
+     * <p>
      * Finds the first null terminator of specified length in a byte array starting from the specified index.
      *
      * @param bytes byte array to search
@@ -538,7 +543,7 @@ public final class BufferTools {
     }
 
     /**
-     * Finds the first null terminator in a byte array based on the text encoding.
+     * <p>Finds the first null terminator in a byte array based on the text encoding.
      * UTF-16 and UTF-16BE encodings use double null terminators, others use single null terminators.
      *
      * @param bytes byte array to search

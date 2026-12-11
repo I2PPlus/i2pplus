@@ -12,7 +12,7 @@ import net.i2p.client.I2PSession;
 import org.junit.Test;
 
 /**
- * Tests the snapshot contract of {@link I2PTunnel#getTasks} and
+ * <p>Tests the snapshot contract of {@link I2PTunnel#getTasks} and
  * {@link I2PTunnel#getSessions}: both are documented to return an
  * unmodifiable, non-null copy, so a caller can neither reach nor reorder
  * the tunnel's live collections through the returned list.
@@ -83,7 +83,7 @@ public class TunnelSnapshotListTest {
     }
 
     /**
-     * The returned list is a copy taken at call time: a session added after the
+     * <p>The returned list is a copy taken at call time: a session added after the
      * call must not appear in the already-returned list, and removing it from the
      * tunnel must not shrink a snapshot taken while it was present.
      */
@@ -102,7 +102,7 @@ public class TunnelSnapshotListTest {
         assertTrue(tunnel.getSessions().isEmpty());
     }
 
-    /** The session set deduplicates, so the snapshot has one entry per session. */
+    /** <p>The session set deduplicates, so the snapshot has one entry per session. */
     @Test
     public void testSessionListDeduplicates() {
         I2PTunnel tunnel = newTunnel();
@@ -112,7 +112,7 @@ public class TunnelSnapshotListTest {
         assertEquals(1, tunnel.getSessions().size());
     }
 
-    /** A null session is ignored rather than added. */
+    /** <p>A null session is ignored rather than added. */
     @Test
     public void testNullSessionNotAdded() {
         I2PTunnel tunnel = newTunnel();

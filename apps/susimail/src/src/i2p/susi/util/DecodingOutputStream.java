@@ -12,28 +12,29 @@ import java.nio.charset.CoderResult;
 import net.i2p.util.Log;
 
 /**
- * Buffering decoder that outputs to a Writer.
+ * <p>Buffering decoder that outputs to a Writer.
  * Adapted from SAM UTF8Reader.
  *
  * @since 0.9.34
  */
 public class DecodingOutputStream extends OutputStream {
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private static final Log _log = new Log(DecodingOutputStream.class);
-    /** Where decoded characters are written. */
+    /** <p>Where decoded characters are written. */
     private final Writer _out;
-    /** Bytes waiting to be decoded. */
+    /** <p>Bytes waiting to be decoded. */
     private final ByteBuffer _bb;
-    /** Characters waiting to be written. */
+    /** <p>Characters waiting to be written. */
     private final CharBuffer _cb;
-    /** The decoder doing the work. */
+    /** <p>The decoder doing the work. */
     private final CharsetDecoder _dc;
 
-    /** Character substituted for undecodable bytes, the Unicode replacement character. */
+    /** <p>Character substituted for undecodable bytes, the Unicode replacement character. */
     private static final int REPLACEMENT = 0xfffd;
 
     /**
+     * <p>
      * Create a DecodingOutputStream that decodes bytes and writes characters to the given Writer.
      *
      * @param out the Writer to write decoded characters to
@@ -55,7 +56,7 @@ public class DecodingOutputStream extends OutputStream {
     }
 
     /**
-     * Write a single byte to be decoded.
+     * <p>Write a single byte to be decoded.
      *
      * @param b the byte to write
      * @throws IOException on I/O error
@@ -68,7 +69,7 @@ public class DecodingOutputStream extends OutputStream {
     }
 
     /**
-     * Write bytes to be decoded.
+     * <p>Write bytes to be decoded.
      *
      * @param buf the buffer of bytes to write
      * @param off the start offset in the buffer
@@ -89,7 +90,7 @@ public class DecodingOutputStream extends OutputStream {
     }
 
     /**
-     * Decodes the buffered bytes and writes the result.
+     * <p>Decodes the buffered bytes and writes the result.
      *
      * @param endOfInput true if no more bytes will follow
      * @throws IOException if the output cannot be written
@@ -127,7 +128,7 @@ public class DecodingOutputStream extends OutputStream {
     }
 
     /**
-     * Flush any buffered bytes through the decoder.
+     * <p>Flush any buffered bytes through the decoder.
      *
      * @throws IOException on I/O error
      */
@@ -136,7 +137,7 @@ public class DecodingOutputStream extends OutputStream {
         decodeAndWrite(false);
     }
 
-    /** Only flushes. Does NOT close the writer. */
+    /** <p>Only flushes. Does NOT close the writer. */
     @Override
     public void close() throws IOException {
         decodeAndWrite(true);

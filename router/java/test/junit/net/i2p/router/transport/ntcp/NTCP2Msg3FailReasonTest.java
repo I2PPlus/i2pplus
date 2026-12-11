@@ -8,7 +8,7 @@ import net.i2p.data.router.RouterInfo;
 import org.junit.Test;
 
 /**
- * What a message #3 payload failure means for the peer that caused it.
+ * <p>What a message #3 payload failure means for the peer that caused it.
  *
  * <p>A router info that does not verify its own signature and a router info the
  * parser cannot read at all both arrive as the same checked exception out of
@@ -23,11 +23,11 @@ import org.junit.Test;
  */
 public class NTCP2Msg3FailReasonTest {
 
-    /** Runs the cases; it holds no state of its own. */
+    /** <p>Runs the cases; it holds no state of its own. */
     public NTCP2Msg3FailReasonTest() {}
 
     /**
-     * One message #3 payload failure through the decision.
+     * <p>One message #3 payload failure through the decision.
      *
      * @param dfeMessage the parse failure's message, possibly null
      * @return the termination reason the connection should carry
@@ -36,14 +36,14 @@ public class NTCP2Msg3FailReasonTest {
         return InboundEstablishState.msg3PayloadFailReason(dfeMessage);
     }
 
-    /** A router info that did not verify its own signature is a signature failure. */
+    /** <p>A router info that did not verify its own signature is a signature failure. */
     @Test
     public void aBadSignatureIsASignatureFailure() {
         assertEquals(NTCPConnection.REASON_SIGFAIL, reason(RouterInfo.BAD_SIGNATURE_MESSAGE));
     }
 
     /**
-     * Everything else the parse rejected is a format problem: an oversized
+     * <p>Everything else the parse rejected is a format problem: an oversized
      * router info, too many addresses, a structure cut short of its signature.
      */
     @Test
@@ -53,7 +53,7 @@ public class NTCP2Msg3FailReasonTest {
         assertEquals(NTCPConnection.REASON_FRAMING, reason("EOF reading RouterInfo"));
     }
 
-    /** A message that merely contains the signature text is not the signature failing. */
+    /** <p>A message that merely contains the signature text is not the signature failing. */
     @Test
     public void onlyTheExactSignatureMessageCounts() {
         assertEquals(NTCPConnection.REASON_FRAMING,
@@ -62,7 +62,7 @@ public class NTCP2Msg3FailReasonTest {
                      reason(RouterInfo.BAD_SIGNATURE_MESSAGE + " suffix"));
     }
 
-    /** An exception with no message at all is a format problem, never a forged identity. */
+    /** <p>An exception with no message at all is a format problem, never a forged identity. */
     @Test
     public void noMessageIsNotASignatureFailure() {
         assertEquals(NTCPConnection.REASON_FRAMING, reason(null));
@@ -70,7 +70,7 @@ public class NTCP2Msg3FailReasonTest {
     }
 
     /**
-     * A verification failure is reported as the condition that stopped the
+     * <p>A verification failure is reported as the condition that stopped the
      * handshake. The line used to carry {@code NTCP2 verifyInbound() fail} - the
      * name of the method that returned false, which says nothing about the peer.
      */
@@ -87,7 +87,7 @@ public class NTCP2Msg3FailReasonTest {
     }
 
     /**
-     * No verification wording is empty or a method reference - a reader skimming
+     * <p>No verification wording is empty or a method reference - a reader skimming
      * the log has no source open, and a name like {@code verifyInbound()} is not
      * a finding.
      */

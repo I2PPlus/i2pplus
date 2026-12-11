@@ -13,7 +13,7 @@ import net.i2p.data.SessionKey;
 import org.junit.Test;
 
 /**
- * Tests the tag index a {@link RatchetTagSet} keeps for the session key
+ * <p>Tests the tag index a {@link RatchetTagSet} keeps for the session key
  * manager.
  * <p>
  * The index exists so the SKM can drop a whole tagset's tags out of its
@@ -36,7 +36,7 @@ public class RatchetTagSetIndexTest {
     private static final int CONSUMED = 60;
 
     /**
-     * Stands in for the SKM: records every tag registered and every tag expired.
+     * <p>Stands in for the SKM: records every tag registered and every tag expired.
      */
     private static class RecordingListener implements SessionTagListener {
 
@@ -60,7 +60,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * A fresh inbound ES tagset with a listener attached.
+     * <p>A fresh inbound ES tagset with a listener attached.
      *
      * @param lsnr the listener to register tags with
      * @return an inbound ES tagset holding MIN tags
@@ -79,7 +79,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * The tagset's own tag window, oldest first. Read reflectively so the test
+     * <p>The tagset's own tag window, oldest first. Read reflectively so the test
      * can consume in the order the ratchet expects.
      *
      * @param ts the tagset
@@ -96,7 +96,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * Spend CONSUMED tags, newest first, so each spend leaves the older ones
+     * <p>Spend CONSUMED tags, newest first, so each spend leaves the older ones
      * behind for the trim pass to expire. Consuming in strict order would keep
      * the window flush against the threshold and never expire anything, which is
      * not the case the index has to survive.
@@ -114,7 +114,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * The index has to stay near the live window, not the number of tags the
+     * <p>The index has to stay near the live window, not the number of tags the
      * session has used. This is the leak: the index was append-only, so after
      * 60 spends it held every tag ever generated.
      *
@@ -137,7 +137,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * A tag the SKM has expired must leave the index. The SKM has already
+     * <p>A tag the SKM has expired must leave the index. The SKM has already
      * dropped it from its inbound map, so the index can only ever hand it back
      * as a redundant remove() - and it never stops doing so.
      *
@@ -158,7 +158,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * The index still holds the tags the SKM actually needs: everything in the
+     * <p>The index still holds the tags the SKM actually needs: everything in the
      * live window. Emptying the index would silently break the SKM's cleanup of
      * a finished handshake.
      *
@@ -180,7 +180,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * A tag that was spent leaves the index as well. The SKM removes it from its
+     * <p>A tag that was spent leaves the index as well. The SKM removes it from its
      * inbound map before asking for the key, so an index that keeps it can only
      * ever hand it back as a redundant remove() - and it does so on every later
      * cleanup, for the life of the session.
@@ -206,7 +206,7 @@ public class RatchetTagSetIndexTest {
     }
 
     /**
-     * Clearing the index after the SKM has removed a whole tagset's tags must
+     * <p>Clearing the index after the SKM has removed a whole tagset's tags must
      * actually empty it - that is what releases a finished handshake's tags.
      *
      * @throws Exception if the reflective read of the tag window in advance() fails

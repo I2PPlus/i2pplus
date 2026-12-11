@@ -11,7 +11,7 @@ import net.i2p.util.PartialEepGet;
 import net.i2p.util.PortMapper;
 
 /**
- * Check for an updated version of a plugin.
+ * <p>Check for an updated version of a plugin.
  * A plugin is a standard .sud file with a 40-byte signature,
  * a 16-byte version, and a .zip file.
  * <p>
@@ -24,13 +24,13 @@ import net.i2p.util.PortMapper;
  * @since 0.7.12
  */
 class PluginUpdateChecker extends UpdateRunner {
-    /** Name of the plugin being checked. */
+    /** <p>Name of the plugin being checked. */
     private final String _appName;
-    /** Version currently installed. */
+    /** <p>Version currently installed. */
     private final String _oldVersion;
 
     /**
-     * Prepare a plugin update check. The first of the update URIs is the one
+     * <p>Prepare a plugin update check. The first of the update URIs is the one
      * actually fetched; the rest are kept only for display, and
      * {@link #update} fetches just the leading {@code TrustedUpdate.HEADER_BYTES}
      * to compare versions rather than the whole plugin.
@@ -51,7 +51,7 @@ class PluginUpdateChecker extends UpdateRunner {
     }
 
     /**
-     * Identify this task in the update manager's status lists and logs.
+     * <p>Identify this task in the update manager's status lists and logs.
      *
      * @return the i d
      */
@@ -59,7 +59,7 @@ class PluginUpdateChecker extends UpdateRunner {
     public String getID() { return _appName; }
 
         /**
-         * Start the check: fetch only the plugin's version header over the HTTP
+         * <p>Start the check: fetch only the plugin's version header over the HTTP
          * proxy and let the manager report whether anything newer appeared.
          */
         @Override
@@ -92,7 +92,7 @@ class PluginUpdateChecker extends UpdateRunner {
         }
 
         /**
-         * Progress callback during the header fetch; the version bytes are not
+         * <p>Progress callback during the header fetch; the version bytes are not
          * inspected here, only their arrival is reported.
          */
         @Override
@@ -114,7 +114,7 @@ class PluginUpdateChecker extends UpdateRunner {
         }
 
         /**
-         * The header fetch failed: drop the partial download and report the
+         * <p>The header fetch failed: drop the partial download and report the
          * check as unsuccessful rather than as merely up to date.
          */
         @Override

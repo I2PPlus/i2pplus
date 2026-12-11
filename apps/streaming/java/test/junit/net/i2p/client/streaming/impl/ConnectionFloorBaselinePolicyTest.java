@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the baseline-update policy of the adaptive throughput floor.
+ * <p>Tests the baseline-update policy of the adaptive throughput floor.
  *
  * <p>Two defects are pinned here, both found by simulating the real
  * {@code noteProgress} loop rather than by reading it:
@@ -30,7 +30,7 @@ public class ConnectionFloorBaselinePolicyTest {
     private static final int EWMA = 30;
     private static final int REBASE = 10;
 
-    /** Reference implementation of the fixed policy, mirroring evaluateFloor(). */
+    /** <p>Reference implementation of the fixed policy, mirroring evaluateFloor(). */
     private static final class Model {
         double baseline;
         int samples;
@@ -61,7 +61,7 @@ public class ConnectionFloorBaselinePolicyTest {
     }
 
     /**
-     * The regression: a healthy connection must never report STALLED. The old
+     * <p>The regression: a healthy connection must never report STALLED. The old
      * code held the progress stamp at its initial value, so this tripped after
      * the grace period on a perfectly healthy stream.
      */
@@ -76,7 +76,7 @@ public class ConnectionFloorBaselinePolicyTest {
     }
 
     /**
-     * The self-disarm regression: a sustained drop to 20% of baseline must stay
+     * <p>The self-disarm regression: a sustained drop to 20% of baseline must stay
      * flagged. The old EWMA-only policy cleared this by sample 4.
      */
     @Test
@@ -95,7 +95,7 @@ public class ConnectionFloorBaselinePolicyTest {
     }
 
     /**
-     * A transient dip must not stick: the baseline is unchanged by a short
+     * <p>A transient dip must not stick: the baseline is unchanged by a short
      * sub-floor run, so recovery is detected immediately afterwards.
      */
     @Test
@@ -113,7 +113,7 @@ public class ConnectionFloorBaselinePolicyTest {
     }
 
     /**
-     * A long enough run of sub-floor windows is a real capacity change, so the
+     * <p>A long enough run of sub-floor windows is a real capacity change, so the
      * baseline must eventually adopt it rather than flag THROTTLED forever.
      */
     @Test
@@ -136,7 +136,7 @@ public class ConnectionFloorBaselinePolicyTest {
         assertEquals("the window after adoption must read healthy", "NONE", m.verdict);
     }
 
-    /** A quiet window must never drag the baseline to zero. */
+    /** <p>A quiet window must never drag the baseline to zero. */
     @Test
     public void testQuietWindowLeavesBaselineIntact() {
         Model m = new Model();
@@ -148,7 +148,7 @@ public class ConnectionFloorBaselinePolicyTest {
         assertEquals("quiet window must not move the baseline", before, m.baseline, 0.001);
     }
 
-    /** The floor needs its minimum sample count before it can fire at all. */
+    /** <p>The floor needs its minimum sample count before it can fire at all. */
     @Test
     public void testFloorUnarmedUntilMinSamples() {
         Model m = new Model();

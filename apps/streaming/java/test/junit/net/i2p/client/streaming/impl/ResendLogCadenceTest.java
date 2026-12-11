@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.util.LogSuppressor;
 
 /**
- * Tests the cadence of this layer's busiest log lines.
+ * <p>Tests the cadence of this layer's busiest log lines.
  *
  * <p>{@link Connection#shouldLogResend(int)} decides which resends get a log
  * line. One line per send per packet was the single largest producer of log
@@ -40,14 +40,14 @@ import net.i2p.util.LogSuppressor;
 public class ResendLogCadenceTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the cadence decision is pure, so there is nothing to set up.
      *
      * @since 0.9.72+
      */
     public ResendLogCadenceTest() {}
 
-    /** The first three sends of a packet are always logged. */
+    /** <p>The first three sends of a packet are always logged. */
     @Test
     public void testFirstSendsLogged() {
         assertTrue(Connection.shouldLogResend(1));
@@ -55,7 +55,7 @@ public class ResendLogCadenceTest {
         assertTrue(Connection.shouldLogResend(3));
     }
 
-    /** A send that is not a multiple of ten in between is skipped. */
+    /** <p>A send that is not a multiple of ten in between is skipped. */
     @Test
     public void testMiddleSendsSkipped() {
         for (int n = 4; n <= 9; n++)
@@ -64,7 +64,7 @@ public class ResendLogCadenceTest {
             assertFalse("sends=" + n, Connection.shouldLogResend(n));
     }
 
-    /** Every tenth send is logged, so the count keeps reporting as it grows. */
+    /** <p>Every tenth send is logged, so the count keeps reporting as it grows. */
     @Test
     public void testEveryTenthLogged() {
         for (int n = 10; n <= 200; n += 10)
@@ -72,7 +72,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The measured worst case: the packet that was resent 181 times produced 21
+     * <p>The measured worst case: the packet that was resent 181 times produced 21
      * lines instead of 181, and the last logged count before the cap is still
      * close to the real one.
      */
@@ -87,7 +87,7 @@ public class ResendLogCadenceTest {
         assertFalse(Connection.shouldLogResend(181));
     }
 
-    /** A zero or negative send count is logged rather than silently dropped. */
+    /** <p>A zero or negative send count is logged rather than silently dropped. */
     @Test
     public void testNonPositiveSendsLogged() {
         assertTrue(Connection.shouldLogResend(0));
@@ -96,14 +96,14 @@ public class ResendLogCadenceTest {
 
     // ---------- how the surviving lines are collapsed ----------
 
-    /** The stream label, in the form the resend line writes it. */
+    /** <p>The stream label, in the form the resend line writes it. */
     private static final String LABEL = "From: [qiii4iqr] * To: [ug62npbj]";
 
-    /** The send at which a routine resend becomes a deep one. */
+    /** <p>The send at which a routine resend becomes a deep one. */
     private static final int DEEP = Connection.RESEND_ESCALATION_SENDS;
 
     /**
-     * Every routine send shares one key, whatever the connection: the row says
+     * <p>Every routine send shares one key, whatever the connection: the row says
      * only that a peer has not acknowledged yet, so a key per destination makes the
      * volume the destination count.
      */
@@ -119,7 +119,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * A deep resend collapses on a key of its own, so a stream held open on
+     * <p>A deep resend collapses on a key of its own, so a stream held open on
      * purpose still reports its depth once a minute instead of once a pass, and
      * the two groups cannot collapse into each other.
      */
@@ -137,7 +137,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The crossing into the deep group sits exactly where the key switches, so the
+     * <p>The crossing into the deep group sits exactly where the key switches, so the
      * row written in full and the key that collapses the rest cannot drift apart.
      */
     @Test
@@ -150,7 +150,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The measured shallow flood run through one key: 12,612 second- and
+     * <p>The measured shallow flood run through one key: 12,612 second- and
      * third-send rows from 844 destinations in a 107-minute window of a live
      * router's log, 118 rows a minute. Under one key they collapse to one row a
      * minute carrying the count, so the condition stays reportable and the window
@@ -174,7 +174,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The measured deep-resend run through the house suppressor: one connection
+     * <p>The measured deep-resend run through the house suppressor: one connection
      * wrote 1,919 resend lines in a 75-minute window of a live router's log,
      * 1,913 of them past the crossing, several sharing one millisecond. Under
      * the deep key they collapse to one line a minute carrying the count, so
@@ -200,7 +200,7 @@ public class ResendLogCadenceTest {
     // ---------- recurring lines ----------
 
     /**
-     * The packet dump rides the first send of a packet only. The send count and
+     * <p>The packet dump rides the first send of a packet only. The send count and
      * sequence are on the line either way, and the dump is nine lines: the
      * resend line appeared 22,711 times in one 48-minute rotation of a live
      * router's log.
@@ -215,7 +215,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The two cadences compose: a packet that is logged at all on a later send
+     * <p>The two cadences compose: a packet that is logged at all on a later send
      * is still a one-line entry, so the surviving lines are short.
      */
     @Test
@@ -235,7 +235,7 @@ public class ResendLogCadenceTest {
     // ---------- recurring-line suppressor keys ----------
 
     /**
-     * A suppressor key has to name the condition, not the occurrence, or every
+     * <p>A suppressor key has to name the condition, not the occurrence, or every
      * line passes the suppressor and the flood continues.
      */
     @Test
@@ -253,7 +253,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The measured flood run through the house suppressor: one connection wrote
+     * <p>The measured flood run through the house suppressor: one connection wrote
      * 31,301 timer-fire lines in a single 48-minute rotation of a live router's
      * log; the same occurrences under a condition key collapse to one line per
      * thousand, so the condition stays reportable every few seconds instead of
@@ -276,7 +276,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The connect-phase and ACK lines added after that first sweep each need
+     * <p>The connect-phase and ACK lines added after that first sweep each need
      * their own key, and a key per connection: a client tunnel that dialed
      * hundreds of peers that never answer must report each peer's failure once,
      * not lose the later peers behind one shared counter.
@@ -295,7 +295,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * The second measured window, taken after the first seven conditions were
+     * <p>The second measured window, taken after the first seven conditions were
      * already collapsed: 28,199 acked-resend records, 20,234 SYN rotations,
      * 18,727 SYN give-ups and 6,188 ACK records - 73,348 records, and 115,390
      * physical lines once the packet reports are counted, 13.1% of everything
@@ -328,7 +328,7 @@ public class ResendLogCadenceTest {
     }
 
     /**
-     * A collapsed run has to say how big it was on the line that survives it, or
+     * <p>A collapsed run has to say how big it was on the line that survives it, or
      * a reader cannot tell a suppressed flood from a quiet connection.
      */
     @Test

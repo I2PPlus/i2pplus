@@ -10,7 +10,7 @@ import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 
 /**
- * Reads the LeaseSet wire format out of a client's session options.
+ * <p>Reads the LeaseSet wire format out of a client's session options.
  *
  * <p>The tunnel pool needs this to decide whether dropping a lease makes its
  * LeaseSet new: a floodfill compares the earliest lease end only for a legacy
@@ -25,18 +25,18 @@ import net.i2p.data.Hash;
  */
 public class ClientTunnelSettingsLeaseSetTypeTest {
 
-    /** The I2CP session option naming the published LeaseSet format. */
+    /** <p>The I2CP session option naming the published LeaseSet format. */
     private static final String LS_TYPE = "i2cp.leaseSetType";
 
     /**
-     * JUnit fixture object; each test builds its own settings, so the instance
+     * <p>JUnit fixture object; each test builds its own settings, so the instance
      * carries no state.
      */
     public ClientTunnelSettingsLeaseSetTypeTest() {
     }
 
     /**
-     * Options with no format named read as the router's default, an LS2.
+     * <p>Options with no format named read as the router's default, an LS2.
      */
     @Test
     public void noOptionPublishesAnLS2() {
@@ -45,7 +45,7 @@ public class ClientTunnelSettingsLeaseSetTypeTest {
     }
 
     /**
-     * Missing options are not a defect, so they read as the default rather than as
+     * <p>Missing options are not a defect, so they read as the default rather than as
      * the legacy format.
      */
     @Test
@@ -54,7 +54,7 @@ public class ClientTunnelSettingsLeaseSetTypeTest {
     }
 
     /**
-     * An encrypted or meta LeaseSet keeps its own key type — neither is compared by
+     * <p>An encrypted or meta LeaseSet keeps its own key type — neither is compared by
      * lease dates.
      */
     @Test
@@ -69,7 +69,7 @@ public class ClientTunnelSettingsLeaseSetTypeTest {
     }
 
     /**
-     * A client that asks for the legacy format is published as an LS2 anyway, the
+     * <p>A client that asks for the legacy format is published as an LS2 anyway, the
      * override {@code RequestLeaseSetMessageHandler} applies, so the pool must not
      * rotate on the strength of that request.
      */
@@ -81,7 +81,7 @@ public class ClientTunnelSettingsLeaseSetTypeTest {
     }
 
     /**
-     * An unparsable option falls back to the default instead of leaving the pool on
+     * <p>An unparsable option falls back to the default instead of leaving the pool on
      * the legacy path.
      */
     @Test
@@ -92,7 +92,7 @@ public class ClientTunnelSettingsLeaseSetTypeTest {
     }
 
     /**
-     * The format read from the session options reaches both of the client's pools,
+     * <p>The format read from the session options reaches both of the client's pools,
      * the one that assembles the LeaseSet and the one that carries its traffic.
      */
     @Test
@@ -108,7 +108,7 @@ public class ClientTunnelSettingsLeaseSetTypeTest {
     }
 
     /**
-     * A pool built without client options keeps the legacy behaviour, so gating
+     * <p>A pool built without client options keeps the legacy behaviour, so gating
      * rotation on the format cannot silently disable it for a pool that has never
      * been told otherwise.
      */

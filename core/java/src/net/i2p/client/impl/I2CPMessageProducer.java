@@ -46,18 +46,18 @@ import net.i2p.stat.RateConstants;
 import net.i2p.util.Log;
 
 /**
- * Produce the various messages the session needs to send to the router.
+ * <p>Produce the various messages the session needs to send to the router.
  *
  */
 class I2CPMessageProducer {
-    /** The log for the producer. */
+    /** <p>The log for the producer. */
     private final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The send rate limit, zero for none. */
+    /** <p>The send rate limit, zero for none. */
     private volatile int _maxBytesPerSecond;
     /**
-     * Bytes used in the current send period, counted against
+     * <p>Bytes used in the current send period, counted against
      * {@link #_maxBytesPerSecond}.
      * <p>Not volatile and needs no atomic update: every read and write is inside
      * {@link #_lock}, taken for the whole throttle decision in
@@ -66,26 +66,26 @@ class I2CPMessageProducer {
      */
     private int _sendPeriodBytes;
     /**
-     * When the current send period began, in milliseconds.
+     * <p>When the current send period began, in milliseconds.
      * <p>Guarded by {@link #_lock} with {@link #_sendPeriodBytes} - the two move
      * together, so they are read and written under the same lock.
      */
     private long _sendPeriodBeginTime;
-    /** The lock guarding the send state. */
+    /** <p>The lock guarding the send state. */
     private final ReentrantLock _lock;
-    /** Signalled when the send period refills. */
+    /** <p>Signalled when the send period refills. */
     private final java.util.concurrent.locks.Condition _throttleCondition;
-    /** Config key of the send rate limit. */
+    /** <p>Config key of the send rate limit. */
     private static final String PROP_MAX_BW = "i2cp.outboundBytesPerSecond";
 
-    /** See ConnectionOptions in streaming  - MTU + streaming overhead + gzip overhead. */
+    /** <p>See ConnectionOptions in streaming  - MTU + streaming overhead + gzip overhead. */
     private static final int TYP_SIZE = 1730 + 28 + 23;
 
-    /** Smallest send rate limit allowed. */
+    /** <p>Smallest send rate limit allowed. */
     private static final int MIN_RATE = 2 * TYP_SIZE;
 
     /**
-     * The I2CP options set by the client side, not the ones listed
+     * <p>The I2CP options set by the client side, not the ones listed
      * for both the client and the server side.
      * See also: <a href="http://i2p-projekt.i2p/en/docs/protocol/i2cp">the I2CP protocol</a>
      */
@@ -107,7 +107,7 @@ class I2CPMessageProducer {
     };
 
     /**
-     * Create a message producer for the given context.
+     * <p>Create a message producer for the given context.
      *
      * @param context the router context
      */
@@ -131,7 +131,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Update bandwidth limits from session options.
+     * <p>Update bandwidth limits from session options.
      *
      * @param session the session whose PROP_MAX_BW option supplies the new limit
      * @since 0.8.4
@@ -151,7 +151,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Strip out the client-side options from the session options.
+     * <p>Strip out the client-side options from the session options.
      *
      * @param session the session whose options are copied and filtered
      * @return a new copy, may be modified
@@ -185,7 +185,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Send all the messages that a client needs to send to a router to establish
+     * <p>Send all the messages that a client needs to send to a router to establish
      * a new session.
      *
      * @param session the session to create the CreateSessionMessage for
@@ -220,7 +220,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Send a message to the router destroying the session, which could be a subsession.
+     * <p>Send a message to the router destroying the session, which could be a subsession.
      * This does NOT close the socket.
      *
      * @param session the session or subsession to destroy, ignored if already closed
@@ -238,7 +238,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Package up and send the payload to the router for delivery.
+     * <p>Package up and send the payload to the router for delivery.
      *
      * @param session the session to send the message on
      * @param dest the destination to deliver the message to
@@ -266,7 +266,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Package up and send the payload to the router for delivery.
+     * <p>Package up and send the payload to the router for delivery.
      *
      * @param session the session to send the message on
      * @param dest the destination to deliver the message to
@@ -303,7 +303,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Package up and send the payload to the router for delivery.
+     * <p>Package up and send the payload to the router for delivery.
      *
      * @param session the session to send the message on
      * @param dest the destination to deliver the message to
@@ -332,7 +332,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Super-simple bandwidth throttler.
+     * <p>Super-simple bandwidth throttler.
      * We only calculate on a one-second basis, so large messages
      * (compared to the one-second limit) may exceed the limits.
      * Tuned for streaming, may not work well for large datagrams.
@@ -433,7 +433,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Create a new payload.
+     * <p>Create a new payload.
      * No more end-to-end encryption, just set the "encrypted" data to the payload.
      *
      * @param payload the message data, must not be null
@@ -448,7 +448,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Send an abuse message to the router.
+     * <p>Send an abuse message to the router.
      *
      * @param session the session on whose behalf the abuse is reported
      * @param msgId the message ID the abuse refers to
@@ -470,7 +470,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * In response to a RequestLeaseSet Message from the router, send a
+     * <p>In response to a RequestLeaseSet Message from the router, send a
      * CreateLeaseset Message back to the router.
      * This method is misnamed, it does not create the LeaseSet,
      * the caller does that.
@@ -509,7 +509,7 @@ class I2CPMessageProducer {
     }
 
     /**
-     * Update number of tunnels.
+     * <p>Update number of tunnels.
      *
      * @param session the session to reconfigure
      * @param tunnels 0 for original configured number

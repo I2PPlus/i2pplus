@@ -4,14 +4,14 @@ package com.thetransactioncompany.jsonrpc2.server;
 import com.thetransactioncompany.jsonrpc2.JSONRPC2Notification;
 
 /**
- * Interface for handling JSON-RPC 2.0 notifications.
+ * <p>Interface for handling JSON-RPC 2.0 notifications.
  *
  */
 public interface NotificationHandler {
 
 
 	/**
-	 * Gets the names of the handled JSON-RPC 2.0 notification methods.
+	 * <p>Gets the names of the handled JSON-RPC 2.0 notification methods.
 	 *
 	 * @return The names of the handled JSON-RPC 2.0 notification methods.
 	 */
@@ -19,7 +19,7 @@ public interface NotificationHandler {
 
 
 	/**
-	 * Processes a JSON-RPC 2.0 notification.
+	 * <p>Processes a JSON-RPC 2.0 notification.
 	 *
 	 * <p>Note that JSON-RPC 2.0 notifications don't produce a response!
 	 *

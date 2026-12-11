@@ -17,7 +17,7 @@ import net.i2p.data.PublicKey;
 import net.i2p.data.SigningPublicKey;
 
 /**
- * One disk cycle of the tunnel access filter: record what was counted, then re-read
+ * <p>One disk cycle of the tunnel access filter: record what was counted, then re-read
  * the access lists, each half on its own.
  *
  * <p>The defect: {@code record()} and {@code reload()} shared one try, so an
@@ -31,37 +31,37 @@ import net.i2p.data.SigningPublicKey;
  */
 public class AccessFilterSyncCycleTest {
 
-    /** The rule both the filter and its recorder apply: one connection per second. */
+    /** <p>The rule both the filter and its recorder apply: one connection per second. */
     private static final Threshold ONE_PER_SECOND = new Threshold(1, 1);
 
-    /** Prefix of the scratch directories the recorder files are written under. */
+    /** <p>Prefix of the scratch directories the recorder files are written under. */
     private static final String SCRATCH = System.getProperty("java.io.tmpdir") + "/opencode-af-";
 
     /**
-     * A fixture group for the filter's disk cycle; it holds no state.
+     * <p>A fixture group for the filter's disk cycle; it holds no state.
      *
      * @since 0.9.72+
      */
     public AccessFilterSyncCycleTest() {}
 
     /**
-     * A definition element that names no destinations and counts how often the filter
+     * <p>A definition element that names no destinations and counts how often the filter
      * re-read it, which is how the reload is observed.
      *
      * @since 0.9.72+
      */
     private static class CountingElement extends FilterDefinitionElement {
 
-        /** Times this element has been re-read. */
+        /** <p>Times this element has been re-read. */
         private int updates;
 
-        /** Builds an element applying the deny rule to nothing. */
+        /** <p>Builds an element applying the deny rule to nothing. */
         CountingElement() {
             super(Threshold.DENY);
         }
 
         /**
-         * Counts the re-read; the element names no destinations, so it adds none.
+         * <p>Counts the re-read; the element names no destinations, so it adds none.
          *
          * @param map the destination-to-tracker map to add to
          * @param recorderConnections the widest recorder rule of the definition
@@ -80,23 +80,23 @@ public class AccessFilterSyncCycleTest {
     }
 
     /**
-     * A definition element that reads fine once, when the filter is built, and fails
+     * <p>A definition element that reads fine once, when the filter is built, and fails
      * every re-read after that, standing in for a list file that went away.
      *
      * @since 0.9.72+
      */
     private static class FailingElement extends FilterDefinitionElement {
 
-        /** Times this element has been re-read, the first being the filter's startup. */
+        /** <p>Times this element has been re-read, the first being the filter's startup. */
         private int updates;
 
-        /** Builds an element that will fail its second re-read. */
+        /** <p>Builds an element that will fail its second re-read. */
         FailingElement() {
             super(Threshold.DENY);
         }
 
         /**
-         * Succeeds on the startup read and throws on every re-read after it.
+         * <p>Succeeds on the startup read and throws on every re-read after it.
          *
          * @param map the destination-to-tracker map to add to
          * @param recorderConnections the widest recorder rule of the definition
@@ -111,7 +111,7 @@ public class AccessFilterSyncCycleTest {
     }
 
     /**
-     * The defect: a recorder that cannot be written sat in front of the reload in the
+     * <p>The defect: a recorder that cannot be written sat in front of the reload in the
      * same try, so the lists the operator edits were never re-read again.
      *
      * @throws IOException if the filter cannot be built
@@ -128,7 +128,7 @@ public class AccessFilterSyncCycleTest {
     }
 
     /**
-     * The other half of the split: a list that cannot be re-read must not stop the
+     * <p>The other half of the split: a list that cannot be re-read must not stop the
      * recorder writing what it counted, or a broken deny file silently stops the
      * breach log as well.
      *
@@ -146,7 +146,7 @@ public class AccessFilterSyncCycleTest {
     }
 
     /**
-     * Stopping cancels both timers and starting again installs one of each, so the
+     * <p>Stopping cancels both timers and starting again installs one of each, so the
      * documented reopen path cannot leave two purge timers running for the life of
      * the tunnel.
      *
@@ -186,7 +186,7 @@ public class AccessFilterSyncCycleTest {
     }
 
     /**
-     * Two connections from one destination, enough to breach the one-per-second
+     * <p>Two connections from one destination, enough to breach the one-per-second
      * rule the recorder writes on.
      *
      * @param filter the filter to feed
@@ -198,7 +198,7 @@ public class AccessFilterSyncCycleTest {
     }
 
     /**
-     * A destination with the four fields its hash is computed from. The key material
+     * <p>A destination with the four fields its hash is computed from. The key material
      * is zeroed: the filter only ever uses the hash, and a destination with no
      * certificate has no hash at all.
      *

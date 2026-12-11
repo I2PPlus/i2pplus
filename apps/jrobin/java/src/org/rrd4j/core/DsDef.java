@@ -3,6 +3,7 @@ package org.rrd4j.core;
 import org.rrd4j.DsType;
 
 /**
+ * <p>
  * Class to represent single data source definition within the RRD. Datasource definition consists
  * of the following five elements:
  *
@@ -19,19 +20,20 @@ import org.rrd4j.DsType;
  *
  */
 public class DsDef {
-    /** Force zeros for NaNs suffix */
+    /** <p>Force zeros for NaNs suffix */
     static final String FORCE_ZEROS_FOR_NANS_SUFFIX = "!";
 
-    /** Name of the data source. */
+    /** <p>Name of the data source. */
     private final String dsName;
-    /** How the source's values are interpreted. */
+    /** <p>How the source's values are interpreted. */
     private final DsType dsType;
-    /** Longest gap between updates before the source is unknown, in seconds. */
+    /** <p>Longest gap between updates before the source is unknown, in seconds. */
     private final long heartbeat;
-    /** Range of accepted values, NaN for unbounded. */
+    /** <p>Range of accepted values, NaN for unbounded. */
     private final double minValue, maxValue;
 
     /**
+     * <p>
      * Creates new data source definition object. This object should be passed as argument to {@link
      * org.rrd4j.core.RrdDef#addDatasource(DsDef) addDatasource()} method of {@link RrdDb RrdDb}
      * object.
@@ -76,7 +78,7 @@ public class DsDef {
     }
 
     /**
-     * Returns data source name.
+     * <p>Returns data source name.
      *
      * @return Data source name.
      */
@@ -85,7 +87,7 @@ public class DsDef {
     }
 
     /**
-     * Returns source type.
+     * <p>Returns source type.
      *
      * @return Source type ("COUNTER", "GAUGE", "DERIVE" or "ABSOLUTE").
      */
@@ -94,7 +96,7 @@ public class DsDef {
     }
 
     /**
-     * Returns source heartbeat.
+     * <p>Returns source heartbeat.
      *
      * @return Source heartbeat in seconds.
      */
@@ -103,7 +105,7 @@ public class DsDef {
     }
 
     /**
-     * Returns minimal calculated source value.
+     * <p>Returns minimal calculated source value.
      *
      * @return Minimal value.
      */
@@ -112,7 +114,7 @@ public class DsDef {
     }
 
     /**
-     * Returns maximal calculated source value.
+     * <p>Returns maximal calculated source value.
      *
      * @return Maximal value.
      */
@@ -121,7 +123,7 @@ public class DsDef {
     }
 
     /**
-     * Returns string representing source definition (RRDTool format).
+     * <p>Returns string representing source definition (RRDTool format).
      *
      * @return String containing all data source definition parameters.
      */
@@ -139,7 +141,7 @@ public class DsDef {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      *
      * <p>Checks if two datasource definitions are equal. Source definitions are treated as equal if
      * they have the same source name. It is not possible to create RRD with two equal archive
@@ -154,7 +156,7 @@ public class DsDef {
     }
 
     /**
-     * Hashes the data source name alone, matching {@link #equals}.
+     * <p>Hashes the data source name alone, matching {@link #equals}.
      */
     @Override
     public int hashCode() {
@@ -162,7 +164,7 @@ public class DsDef {
     }
 
     /**
-     * Checks if this DsDef is exactly equal to another, including all fields.
+     * <p>Checks if this DsDef is exactly equal to another, including all fields.
      *
      * @param def the other DsDef to compare
      * @return true if all fields match

@@ -6,21 +6,21 @@ import java.io.OutputStream;
 import java.net.Socket;
 
 /**
- * Class aggregating operations that can be performed for
+ * <p>Class aggregating operations that can be performed for
  * sending/receiving/reading Protocol messages.
  *
  */
 
 public class Protocol {
-    /** Control messages read from the test server. */
+    /** <p>Control messages read from the test server. */
     private final InputStream _ctlInStream;
-    /** Control messages sent to the test server. */
+    /** <p>Control messages sent to the test server. */
     private final OutputStream _ctlOutStream;
-    /** True when the server supports JSON output. */
+    /** <p>True when the server supports JSON output. */
     private boolean jsonSupport = true;
 
     /**
-     * Constructor that accepts socket over which to communicate as parameter.
+     * <p>Constructor that accepts socket over which to communicate as parameter.
      *
      * @param ctlSocketParam socket used to send the protocol messages over
      * @throws IOException if Input/Output streams cannot be read from/written into correctly
@@ -31,7 +31,7 @@ public class Protocol {
     }
 
     /**
-     * Send message given its Type and data byte.
+     * <p>Send message given its Type and data byte.
      *
      * @param bParamType Control Message Type
      * @param bParamToSend Data value to send
@@ -43,7 +43,7 @@ public class Protocol {
     }
 
     /**
-     * Send message given its Type and data byte.
+     * <p>Send message given its Type and data byte.
      *
      * @param bParamType Control Message Type
      * @param bParamToSend Data value to send
@@ -55,7 +55,7 @@ public class Protocol {
     }
 
     /**
-     * Send protocol messages given their type and data byte array.
+     * <p>Send protocol messages given their type and data byte array.
      *
      * @param bParamType Control Message Type
      * @param bParamToSend Data value array to send
@@ -67,7 +67,7 @@ public class Protocol {
     }
 
     /**
-     * Send protocol messages given their type and data byte array.
+     * <p>Send protocol messages given their type and data byte array.
      *
      * @param bParamType Control Message Type
      * @param bParamToSend Data value array to send
@@ -84,7 +84,7 @@ public class Protocol {
     }
 
     /**
-     * Send protocol messages given their type and data byte array.
+     * <p>Send protocol messages given their type and data byte array.
      *
      * @param bParamType Control Message Type
      * @param bParamToSend Data value array to send
@@ -104,7 +104,7 @@ public class Protocol {
     }
 
     /**
-     * Populate Message byte array with specific number of bytes of data from
+     * <p>Populate Message byte array with specific number of bytes of data from
      * socket input stream.
      *
      * @param msgParam Message object to be populated
@@ -125,7 +125,7 @@ public class Protocol {
     }
 
     /**
-     * Receive message at end-point of socket.
+     * <p>Receive message at end-point of socket.
      *
      * @param msgParam Message object
      * @return integer with values:
@@ -162,7 +162,7 @@ public class Protocol {
     }
 
     /**
-     * Method to close open Streams.
+     * <p>Method to close open Streams.
      */
     public void close() {
         try {
@@ -172,7 +172,7 @@ public class Protocol {
     }
 
     /**
-     * Choose whether parameter maps are sent as JSON objects or as
+     * <p>Choose whether parameter maps are sent as JSON objects or as
      * length-prefixed base64 blobs. Defaults to true.
      *
      * @param jsonSupport whether to enable JSON support

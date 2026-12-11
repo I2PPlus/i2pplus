@@ -13,7 +13,7 @@ import net.i2p.app.ClientApp;
 import net.i2p.app.ClientAppState;
 
 /**
- * Tests the pure row merge and dot mapping of
+ * <p>Tests the pure row merge and dot mapping of
  * {@link RouterAppManager#buildRows} and {@link RouterAppManager#dotClass}:
  * tracked apps win over their registered twin, untracked registrations get a
  * "Registered" row, and states map to the right dot colour.

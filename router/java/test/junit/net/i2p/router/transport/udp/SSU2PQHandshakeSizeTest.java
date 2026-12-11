@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the SSU2 post-quantum handshake geometry to the sizes the wire format
+ * <p>Pins the SSU2 post-quantum handshake geometry to the sizes the wire format
  * and i2pd assume. The Noise F token - the ML-KEM encapsulation key in the
  * session request, the ciphertext in the session created, each with its MAC -
  * sits between the ephemeral key and the payload blocks, so it is counted in
@@ -21,13 +21,13 @@ import org.junit.Test;
  */
 public class SSU2PQHandshakeSizeTest {
 
-    /** A session request's smallest block set: date/time (7) plus an empty padding block (3). */
+    /** <p>A session request's smallest block set: date/time (7) plus an empty padding block (3). */
     private static final int MIN_REQUEST_BLOCKS = 7 + 3;
 
-    /** A session created's smallest block set: date/time (7) plus an IPv4 address block (10). */
+    /** <p>A session created's smallest block set: date/time (7) plus an IPv4 address block (10). */
     private static final int MIN_CREATED_BLOCKS = 7 + 10;
 
-    /** A padding block header plus the largest padding a session message type allows. */
+    /** <p>A padding block header plus the largest padding a session message type allows. */
     private static final int FULL_PADDING_BLOCK =
             SSU2Payload.BLOCK_HEADER_SIZE + SSU2Util.PADDING_MAX_SESSION_REQUEST;
 
@@ -50,7 +50,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * The MTU minimums for version 4 are derived from the request layout, so
+     * <p>The MTU minimums for version 4 are derived from the request layout, so
      * they have to stay equal to it.
      */
     @Test
@@ -63,7 +63,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * A version 4 session created is smaller than the request because the
+     * <p>A version 4 session created is smaller than the request because the
      * ciphertext is smaller than the encapsulation key, so it always fits the
      * minimum MTU and still has room for at least an empty padding block.
      */
@@ -78,7 +78,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * A version 4 request at the minimum MTU has no padding room at all, which
+     * <p>A version 4 request at the minimum MTU has no padding room at all, which
      * is why the send path sends it without padding rather than giving up.
      */
     @Test
@@ -91,7 +91,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * Versions 2 and 3 keep the flat minimum-MTU budget, as upstream does -
+     * <p>Versions 2 and 3 keep the flat minimum-MTU budget, as upstream does -
      * the 512 frame leaves plenty of room, only 768 is tight.
      */
     @Test
@@ -106,7 +106,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * An unsupported version is a caller bug, not a zero-length frame: silently
+     * <p>An unsupported version is a caller bug, not a zero-length frame: silently
      * returning 0 would omit the frame from the packet length and the staging
      * offset, and the handshake would fail its tag check with nothing to point
      * at. Version 2 is a supported version with no frame, so it stays accepted.
@@ -132,7 +132,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * The send path sizes handshake padding from two version-dependent numbers:
+     * <p>The send path sizes handshake padding from two version-dependent numbers:
      * what the budget is measured against, and which MTU it is measured under.
      * Only version 4 uses the exact wire size and the peer's MTU.
      */
@@ -153,7 +153,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * Whether a version 4 handshake gets any padding is decided entirely by the
+     * <p>Whether a version 4 handshake gets any padding is decided entirely by the
      * MTU the caller supplies: the conservative minimum, and the v4 minimum MTU
      * itself, both leave a request unpadded, while a real MTU leaves room for
      * the full 32 bytes.
@@ -174,7 +174,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * IPv6 is held to the minimum MTU to survive brokered IPv6 tunnels, but
+     * <p>IPv6 is held to the minimum MTU to survive brokered IPv6 tunnels, but
      * version 4 cannot be: its frame is already larger than that minimum, and
      * the version gate only negotiates it where the real MTU fits. An
      * unavailable MTU on our side must not zero the answer either.
@@ -198,7 +198,7 @@ public class SSU2PQHandshakeSizeTest {
     }
 
     /**
-     * The point of the exemption: a version 4 IPv6 request sized from the real
+     * <p>The point of the exemption: a version 4 IPv6 request sized from the real
      * MTU gets its padding, which the conservative clamp used to deny it.
      */
     @Test

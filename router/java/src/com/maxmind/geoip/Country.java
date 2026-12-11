@@ -1,18 +1,18 @@
 package com.maxmind.geoip;
 
 /**
- * Represents a country.
+ * <p>Represents a country.
  *
  */
 public class Country {
 
-    /** Two-letter country code. */
+    /** <p>Two-letter country code. */
     private String code;
-    /** Country name in English. */
+    /** <p>Country name in English. */
     private String name;
 
     /**
-     * Creates a new Country.
+     * <p>Creates a new Country.
      *
      * @param code
      *               the country code.
@@ -25,7 +25,7 @@ public class Country {
     }
 
     /**
-     * Returns the ISO two-letter country code of this country.
+     * <p>Returns the ISO two-letter country code of this country.
      *
      * @return the country code.
      */
@@ -34,7 +34,7 @@ public class Country {
     }
 
     /**
-     * Returns the name of this country.
+     * <p>Returns the name of this country.
      *
      * @return the country name.
      */

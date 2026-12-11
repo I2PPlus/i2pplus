@@ -15,7 +15,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Pins how a NetDb lookup answered with a redirect - not with the value asked
+ * <p>Pins how a NetDb lookup answered with a redirect - not with the value asked
  * for - is accounted for in {@link DBHistory}.
  *
  * <p>A floodfill holding the answer is the exception: most of them answer a
@@ -31,20 +31,20 @@ import org.junit.Test;
 public class DBHistoryRedirectCreditTest {
 
     /**
-     * The redirect-credit cases. Every case drives a {@link DBHistory} built
+     * <p>The redirect-credit cases. Every case drives a {@link DBHistory} built
      * from the test context, so the instance holds no state of its own.
      */
     public DBHistoryRedirectCreditTest() {
     }
 
-    /** How many redirects one peer answered in the multi-answer cases. */
+    /** <p>How many redirects one peer answered in the multi-answer cases. */
     private static final int REPLY_COUNT = 3;
 
     private RouterContext _ctx;
     private String _group;
 
     /**
-     * Builds an isolated context, so this test's rate data cannot land in the
+     * <p>Builds an isolated context, so this test's rate data cannot land in the
      * network-wide "peer.failedLookupRate" that sets the failure ceiling every
      * floodfill is measured against, and a stat group no other case shares.
      */
@@ -56,7 +56,7 @@ public class DBHistoryRedirectCreditTest {
     }
 
     /**
-     * Drops the rate stat the case registered, so a later run in the same JVM
+     * <p>Drops the rate stat the case registered, so a later run in the same JVM
      * does not read this peer's answers as its own.
      */
     @After
@@ -67,7 +67,7 @@ public class DBHistoryRedirectCreditTest {
     }
 
     /**
-     * Total events recorded in the combined NetDb responsiveness rate.
+     * <p>Total events recorded in the combined NetDb responsiveness rate.
      *
      * @param hist the history to sample
      * @return events in the 1 hour bucket, lookups and stores together
@@ -78,7 +78,7 @@ public class DBHistoryRedirectCreditTest {
     }
 
     /**
-     * Fraction of the combined rate recorded as a failure. The lifetime average
+     * <p>Fraction of the combined rate recorded as a failure. The lifetime average
      * is used because {@code Rate.getAverageValue()} only reflects data already
      * coalesced into a completed period.
      *
@@ -90,7 +90,7 @@ public class DBHistoryRedirectCreditTest {
     }
 
     /**
-     * What a redirect used to leave behind: the reply counter moves, the
+     * <p>What a redirect used to leave behind: the reply counter moves, the
      * responsiveness rate does not, and the peer's last-answered time stays
      * unset, so every ranking that compares it against a failure time reads the
      * peer as never having answered anything.
@@ -106,7 +106,7 @@ public class DBHistoryRedirectCreditTest {
     }
 
     /**
-     * The answer credit fills the responsiveness rate with a success and stamps
+     * <p>The answer credit fills the responsiveness rate with a success and stamps
      * the last-answered time, without claiming the peer returned the value.
      */
     @Test
@@ -121,7 +121,7 @@ public class DBHistoryRedirectCreditTest {
     }
 
     /**
-     * A floodfill that answered every lookup with a redirect, and never held
+     * <p>A floodfill that answered every lookup with a redirect, and never held
      * the key, ends up indistinguishable from one that answered with the data:
      * a zero failure rate and a last-answered time newer than any failure.
      */
@@ -139,7 +139,7 @@ public class DBHistoryRedirectCreditTest {
     }
 
     /**
-     * The answer credit does not move the lookup counters the floodfill
+     * <p>The answer credit does not move the lookup counters the floodfill
      * reliability rating is computed from, so a redirect is not scored as a
      * lookup that returned the value.
      */

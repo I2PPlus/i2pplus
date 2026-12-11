@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.Test;
 
 /**
- * The inbound establishment deadline, and how it is reported.
+ * <p>The inbound establishment deadline, and how it is reported.
  *
  * <p>Inbound expiry was a disjunction: {@code lifetime > base || (retried && lifetime >=
  * retryBudget)}. The first clause expires the attempt at the base by itself, so the retry clause
@@ -25,9 +25,9 @@ import org.junit.Test;
  */
 public class InboundGiveupReportingTest {
 
-    /** The floor the establish-timeout params now enforce. */
+    /** <p>The floor the establish-timeout params now enforce. */
     private static final long BASE = 4000L;
-    /** Five retransmit delays, as {@code IB_RETRY_SENT_MAX_TIME} computes it. */
+    /** <p>Five retransmit delays, as {@code IB_RETRY_SENT_MAX_TIME} computes it. */
     private static final long RETRY_BUDGET = 3750L;
 
     // ---- the deadline ----
@@ -44,6 +44,7 @@ public class InboundGiveupReportingTest {
     }
 
     /**
+     * <p>
      * The regression, as observed live. With the retry budget below the base, the old disjunction
      * expired the attempt at the retry budget - here 3751ms - while the report named the base.
      */
@@ -56,6 +57,7 @@ public class InboundGiveupReportingTest {
     }
 
     /**
+     * <p>
      * When the retry budget does exceed the base, the attempt gets the longer deadline - which is
      * the entire reason the retry branch and {@code IB_RETRY_SENT_MAX_TIME} exist.
      */
@@ -69,7 +71,7 @@ public class InboundGiveupReportingTest {
                    EstablishmentManager.hasInboundEstablishExpired(retryBudget + 1, true, BASE, retryBudget));
     }
 
-    /** The whole point of the fix: retrying must never cost an attempt its original budget. */
+    /** <p>The whole point of the fix: retrying must never cost an attempt its original budget. */
     @Test
     public void retryingNeverExpiresEarlierThanNotRetrying() {
         for (long retry : new long[]{1000, 3000, 3750, 4000, 4001, 5000, 9000}) {
@@ -83,7 +85,7 @@ public class InboundGiveupReportingTest {
     }
 
     /**
-     * The reported deadline and the one the predicate applied must be the same value. This is
+     * <p>The reported deadline and the one the predicate applied must be the same value. This is
      * what failed live: a give-up at 3751ms reported as "budget 4000ms".
      */
     @Test
@@ -102,7 +104,7 @@ public class InboundGiveupReportingTest {
 
     // ---- the rate limiter ----
 
-    /** Mirrors the production limiter so the arithmetic is exercised without a router. */
+    /** <p>Mirrors the production limiter so the arithmetic is exercised without a router. */
     private static final AtomicLong last = new AtomicLong();
     private static final AtomicLong suppressed = new AtomicLong();
 

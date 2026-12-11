@@ -20,7 +20,7 @@ import net.i2p.data.PublicKey;
 import net.i2p.util.ByteArrayStream;
 
 /**
- * Like CreateLeaseSetMessage, but supports both old and new
+ * <p>Like CreateLeaseSetMessage, but supports both old and new
  * LeaseSet types, including LS2, Meta, and Encrypted.
  * Revocation keys are not present.
  * Multiple public/private encryption keys are possible.
@@ -37,19 +37,19 @@ import net.i2p.util.ByteArrayStream;
  */
 public class CreateLeaseSet2Message extends CreateLeaseSetMessage {
     /**
-     * NOTE: Preliminary format was type 40 in 0.9.38.
+     * <p>NOTE: Preliminary format was type 40 in 0.9.38.
      * Format changed as of 0.9.39, changed type to 41.
      */
     public final static int MESSAGE_TYPE = 41;
-    /** The private keys, when the lease set is built from more than one. */
+    /** <p>The private keys, when the lease set is built from more than one. */
     private List<PrivateKey> _privateKeys; // only used if more than one key, otherwise null
     /**
-     * CreateLeaseSet2Message.
+     * <p>CreateLeaseSet2Message.
      */
     public CreateLeaseSet2Message() {super();}
 
     /**
-     * This returns all the keys. getPrivateKey() returns the first one.
+     * <p>This returns all the keys. getPrivateKey() returns the first one.
      *
      * @return not a copy, do not modify, null if none
      */
@@ -61,7 +61,7 @@ public class CreateLeaseSet2Message extends CreateLeaseSetMessage {
     }
 
     /**
-     * Add a private key.
+     * <p>Add a private key.
      * @param key the key to add; the first becomes the primary key and later ones accumulate into the list
      */
     public void addPrivateKey(PrivateKey key) {
@@ -77,7 +77,7 @@ public class CreateLeaseSet2Message extends CreateLeaseSetMessage {
     }
 
     /**
-     * Read the message body from the input stream.
+     * <p>Read the message body from the input stream.
      */
     @Override
     protected void doReadMessage(InputStream in, int size) throws I2CPMessageException, IOException {
@@ -94,7 +94,7 @@ public class CreateLeaseSet2Message extends CreateLeaseSetMessage {
             _leaseSet.readBytes(in);
             if (type != DatabaseEntry.KEY_TYPE_META_LS2) {
                 /**
-                 * In CLSM this is the type of the dest, but revocation is unimplemented.
+                 * <p>In CLSM this is the type of the dest, but revocation is unimplemented.
                  * In CLS2M this is the type of the signature (which may be different than the type
                  * of the dest if it's an offline signature) and is needed by the session tag manager.
                  */
@@ -138,7 +138,7 @@ public class CreateLeaseSet2Message extends CreateLeaseSetMessage {
     }
 
     /**
-     * Write the message body to the output stream.
+     * <p>Write the message body to the output stream.
      */
     @Override
     protected byte[] doWriteMessage() throws I2CPMessageException, IOException {
@@ -177,12 +177,12 @@ public class CreateLeaseSet2Message extends CreateLeaseSetMessage {
     }
 
     /**
-     * Returns this message's I2CP type number.
+     * <p>Returns this message's I2CP type number.
      * @return the I2CP message type ID, {@link #MESSAGE_TYPE}
      */
     @Override
     public int getType() {return MESSAGE_TYPE;}
-/** Returns a string representation of this message. */
+/** <p>Returns a string representation of this message. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder();

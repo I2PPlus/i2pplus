@@ -13,7 +13,7 @@ import java.util.Locale;
 import org.klomp.snark.MagnetHandler;
 
 /**
- * Registers the browser protocol/file handler that forwards magnet links and
+ * <p>Registers the browser protocol/file handler that forwards magnet links and
  * torrent files to the I2PSnark browser API (POST /i2psnark/_add).
  *
  * <p>No shell script is involved: the registered command is the router's own
@@ -32,18 +32,18 @@ import org.klomp.snark.MagnetHandler;
  */
 public final class BrowserApiInstaller {
 
-    /** Base name of the generated XDG .desktop file, also the MIME cache entry key. */
+    /** <p>Base name of the generated XDG .desktop file, also the MIME cache entry key. */
     public static final String DESKTOP_ID = "i2psnark-browserapi.desktop";
-    /** Mime type of the magnet scheme handler. */
+    /** <p>Mime type of the magnet scheme handler. */
     private static final String MAGNET_MIME = "x-scheme-handler/magnet";
-    /** Mime type of the torrent files. */
+    /** <p>Mime type of the torrent files. */
     private static final String TORRENT_MIME = "application/x-bittorrent";
 
-    /** Not called, the installer class is never instantiated. */
+    /** <p>Not called, the installer class is never instantiated. */
     private BrowserApiInstaller() {}
 
     /**
-     * Register the browser handler pointing at the given console base URL,
+     * <p>Register the browser handler pointing at the given console base URL,
      * e.g. http://127.0.0.1:7657/i2psnark (no trailing slash).
      *
      * @param consoleBaseUrl base URL of the I2PSnark webapp
@@ -68,7 +68,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * Linux registration with an explicit home directory (testable).
+     * <p>Linux registration with an explicit home directory (testable).
      *
      * @param consoleBaseUrl base URL of the I2PSnark webapp
      * @param home the user home dir, e.g. {@link java.lang.System#getProperty}"user.home")
@@ -105,7 +105,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * The java binary that launched this router, or javaw on Windows.
+     * <p>The java binary that launched this router, or javaw on Windows.
      *
      * @return the absolute path to the java executable for this OS
      */
@@ -116,7 +116,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * The jar (or classes dir) that contains MagnetHandler, resolved from its
+     * <p>The jar (or classes dir) that contains MagnetHandler, resolved from its
      * code source so no shell quoting or path guessing is needed.
      *
      * @return the absolute path of that jar or classes directory
@@ -135,7 +135,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * The command template used by the OS registration, e.g.
+     * <p>The command template used by the OS registration, e.g.
      * "java" -cp "i2psnark.jar" org.klomp.snark.MagnetHandler --url "base" %u.
      *
      * @param consoleBaseUrl the console URL passed to the handler as --url
@@ -156,7 +156,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * Writes the text to the file.
+     * <p>Writes the text to the file.
      *
      * @param f the file to write
      * @param content the text to write
@@ -169,7 +169,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * Add or update the two MIME registrations in the [Default Applications]
+     * <p>Add or update the two MIME registrations in the [Default Applications]
      * section of mimeapps.list, preserving everything else.
      *
      * @param file the mimeapps.list to update, created with its parents if absent
@@ -228,7 +228,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * Joins the lines with newlines.
+     * <p>Joins the lines with newlines.
      *
      * @param lines the lines to join
      * @return the joined text
@@ -245,7 +245,7 @@ public final class BrowserApiInstaller {
     }
 
     /**
-     * Builds the Windows registry script for the handlers.
+     * <p>Builds the Windows registry script for the handlers.
      *
      * @param consoleBaseUrl the URL of the console
      * @return the script text

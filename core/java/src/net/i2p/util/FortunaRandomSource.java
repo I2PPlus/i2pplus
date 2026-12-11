@@ -17,20 +17,20 @@ import net.i2p.data.DataHelper;
 import java.security.SecureRandom;
 
 /**
- * Wrapper around GNU-Crypto's Fortuna PRNG.  This seeds from /dev/urandom and
+ * <p>Wrapper around GNU-Crypto's Fortuna PRNG.  This seeds from /dev/urandom and
  * ./prngseed.rnd on startup (if they exist), writing a new seed to ./prngseed.rnd
  * on an explicit call to saveSeed().
  */
 public class FortunaRandomSource extends RandomSource implements EntropyHarvester {
-    /** The Fortuna PRNG instance. */
+    /** <p>The Fortuna PRNG instance. */
     private final AsyncFortunaStandalone _fortuna;
-    /** Next Gaussian value, cached for the following call. */
+    /** <p>Next Gaussian value, cached for the following call. */
     private double _nextGaussian;
-    /** Whether a cached Gaussian value is available. */
+    /** <p>Whether a cached Gaussian value is available. */
     private boolean _haveNextGaussian;
 
     /**
-     * May block up to 10 seconds or forever.
+     * <p>May block up to 10 seconds or forever.
      * @param context the router context
      */
     public FortunaRandomSource(I2PAppContext context) {
@@ -74,7 +74,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Mix as much varying system state into a seed value as can be found.
+     * <p>Mix as much varying system state into a seed value as can be found.
      * Only used when every real entropy source has failed - it is not
      * cryptographically strong on its own, but it beats a ~32 bit time seed.
      *
@@ -94,7 +94,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Note - methods may hang or NPE or throw IllegalStateExceptions after this.
+     * <p>Note - methods may hang or NPE or throw IllegalStateExceptions after this.
      *
      * @since 0.8.8
      */
@@ -105,7 +105,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Seed the Fortuna PRNG.
+     * <p>Seed the Fortuna PRNG.
      */
     @Override
     public void setSeed(byte[] buf) {
@@ -115,6 +115,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
+     * <p>
      * According to the java docs (<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Random.html#nextInt(int)">Random.nextInt(int)</a>)
      * nextInt(n) should return a number between 0 and n (including 0 and excluding n).  However, their pseudocode,
      * as well as sun's, kaffe's, and classpath's implementation INCLUDES NEGATIVE VALUES.
@@ -144,7 +145,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Non-negative random int.
+     * <p>Non-negative random int.
      */
     @Override
     public int nextInt() {
@@ -152,7 +153,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Next random int, signed.
+     * <p>Next random int, signed.
      *
      * @return all possible int values, positive and negative
      * @since 0.9.54
@@ -165,7 +166,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Like the modified nextInt, nextLong(n) returns a random number from 0 through n,
+     * <p>Like the modified nextInt, nextLong(n) returns a random number from 0 through n,
      * including 0, excluding n.
      * <p>
      * Unlike Java's Random, which throws IAE, this returns 0 if n is 0.
@@ -187,7 +188,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * All possible long values, positive and negative.
+     * <p>All possible long values, positive and negative.
      */
     @Override
     public long nextLong() {
@@ -197,7 +198,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Random boolean.
+     * <p>Random boolean.
      */
     @Override
     public boolean nextBoolean() {
@@ -209,7 +210,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Fill buffer with random bytes.
+     * <p>Fill buffer with random bytes.
      */
     @Override
     public void nextBytes(byte[] buf) {
@@ -219,7 +220,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Not part of java.util.SecureRandom, but added for efficiency, since Fortuna supports it.
+     * <p>Not part of java.util.SecureRandom, but added for efficiency, since Fortuna supports it.
      *
      * @since 0.8.12
      */
@@ -231,7 +232,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Not part of java.util.SecureRandom, but added for efficiency, since Fortuna supports it.
+     * <p>Not part of java.util.SecureRandom, but added for efficiency, since Fortuna supports it.
      *
      * @return a single random byte
      * @since 0.9.24
@@ -243,7 +244,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Implementation from sun's java.util.Random javadocs.
+     * <p>Implementation from sun's java.util.Random javadocs.
      */
     @Override
     public double nextDouble() {
@@ -255,7 +256,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Implementation from sun's java.util.Random javadocs.
+     * <p>Implementation from sun's java.util.Random javadocs.
      */
     @Override
     public float nextFloat() {
@@ -267,7 +268,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Implementation from sun's java.util.Random javadocs.
+     * <p>Implementation from sun's java.util.Random javadocs.
      */
     @Override
     public double nextGaussian() {
@@ -292,7 +293,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
     }
 
     /**
-     * Pull the next numBits of random data off the fortuna instance (returning 0
+     * <p>Pull the next numBits of random data off the fortuna instance (returning 0
      * through 2^numBits-1
      * <p>
      * Caller must synchronize!
@@ -310,7 +311,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
         return (int) rv;
     }
 
-    /** Reseed the fortuna. */
+    /** <p>Reseed the fortuna. */
     @Override
     public void feedEntropy(String source, long data, int bitoffset, int bits) {
         synchronized (_fortuna) {
@@ -318,7 +319,7 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
         }
     }
 
-    /** Reseed the fortuna. */
+    /** <p>Reseed the fortuna. */
     @Override
     public void feedEntropy(String source, byte[] data, int offset, int len) {
         try {

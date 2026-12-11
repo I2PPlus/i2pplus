@@ -8,7 +8,7 @@ package org.cybergarage.upnp.device;
 import java.io.*;
 
 /**
- * Exception thrown when UPnP device description is invalid or cannot be parsed.
+ * <p>Exception thrown when UPnP device description is invalid or cannot be parsed.
  *
  * <p>This exception is thrown during device description processing when the XML description is
  * malformed, missing required elements, or contains invalid data that prevents proper device
@@ -31,14 +31,14 @@ import java.io.*;
  */
 public class InvalidDescriptionException extends Exception {
     /**
-     * Creates a description exception with no detail message.
+     * <p>Creates a description exception with no detail message.
      */
     public InvalidDescriptionException() {
         super();
     }
 
     /**
-     * Creates a description exception carrying a detail message.
+     * <p>Creates a description exception carrying a detail message.
      *
      * @param s the detail message describing why the description is invalid
      */
@@ -47,7 +47,7 @@ public class InvalidDescriptionException extends Exception {
     }
 
     /**
-     * Creates a description exception naming the offending file.
+     * <p>Creates a description exception naming the offending file.
      *
      * @param s the detail message describing why the description is invalid
      * @param file the description file whose contents failed to parse, appended to the message
@@ -57,7 +57,7 @@ public class InvalidDescriptionException extends Exception {
     }
 
     /**
-     * Creates a description exception reusing a parse failure's message.
+     * <p>Creates a description exception reusing a parse failure's message.
      *
      * @param e the parse failure whose message is reused as the detail message
      */

@@ -8,7 +8,7 @@ import java.util.Locale;
 import org.junit.Test;
 
 /**
- * The SameSite attribute this filter adds to a Set-Cookie header, and the
+ * <p>The SameSite attribute this filter adds to a Set-Cookie header, and the
  * detection of one that is already there.
  *
  * <p>The filter exists to give every cookie the console and its webapps set a
@@ -25,11 +25,11 @@ import org.junit.Test;
  */
 public class SameSiteCookieAttributeTest {
 
-    /** The decision is a static one over the header value. */
+    /** <p>The decision is a static one over the header value. */
     public SameSiteCookieAttributeTest() {}
 
     /**
-     * A cookie with no SameSite attribute gets the default, appended in the
+     * <p>A cookie with no SameSite attribute gets the default, appended in the
      * form a cookie parser reads.
      */
     @Test
@@ -41,7 +41,7 @@ public class SameSiteCookieAttributeTest {
     }
 
     /**
-     * A cookie that chose its own attribute is left exactly as it was written,
+     * <p>A cookie that chose its own attribute is left exactly as it was written,
      * in whatever case the servlet wrote it in.
      */
     @Test
@@ -59,7 +59,7 @@ public class SameSiteCookieAttributeTest {
     }
 
     /**
-     * Under a Turkish default locale the fold is what decides it: "SameSite"
+     * <p>Under a Turkish default locale the fold is what decides it: "SameSite"
      * becomes a dotless ı, the attribute is not found, and the filter writes a
      * second one - and the browser then uses this filter's Lax instead of the
      * webapp's None.
@@ -83,7 +83,7 @@ public class SameSiteCookieAttributeTest {
     }
 
     /**
-     * The attribute name is matched, not a value that happens to contain the
+     * <p>The attribute name is matched, not a value that happens to contain the
      * word, so a cookie whose value mentions it is still given the default.
      */
     @Test

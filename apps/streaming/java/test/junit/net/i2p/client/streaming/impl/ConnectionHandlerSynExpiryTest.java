@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the SYN accept-queue expiry log formatting in ConnectionHandler.
+ * <p>Tests for the SYN accept-queue expiry log formatting in ConnectionHandler.
  *
  * <p>The historical WARN ("Expired on the SYN queue: " + packet) rendered as a
  * bare trailing-colon line with no peer, no queue pressure, and no timeout,
@@ -23,13 +23,13 @@ import org.junit.Test;
 public class ConnectionHandlerSynExpiryTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object
+     * <p>One instance per test method, as JUnit builds a fresh test object
      * for each one; the formatting under test is pure, so nothing is set up.
      */
     public ConnectionHandlerSynExpiryTest() {}
 
     /**
-     * The pre-existing expiry warning ended in a bare colon and nothing else,
+     * <p>The pre-existing expiry warning ended in a bare colon and nothing else,
      * so a burst of them carried no information at all.
      */
     @Test
@@ -43,7 +43,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The window that elapsed and the queue the SYN was sitting in are the two
+     * <p>The window that elapsed and the queue the SYN was sitting in are the two
      * numbers that say whether the fabric is slow or the acceptor is loaded.
      */
     @Test
@@ -57,7 +57,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The stream-ID pair is what ties an expired SYN back to the client that
+     * <p>The stream-ID pair is what ties an expired SYN back to the client that
      * sent it, and the flag says which of the queued packets are connects.
      */
     @Test
@@ -72,7 +72,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * A connect and a re-queued packet expire differently, so the summary
+     * <p>A connect and a re-queued packet expire differently, so the summary
      * names which one this was.
      */
     @Test
@@ -85,7 +85,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * A queued packet that is not a SYN is one the handler re-queued, not a
+     * <p>A queued packet that is not a SYN is one the handler re-queued, not a
      * connect, and it has to be labeled so a reader does not count it as a
      * connection that failed.
      */
@@ -102,7 +102,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The summary is also reached for a packet the handler dropped, so a
+     * <p>The summary is also reached for a packet the handler dropped, so a
      * null SYN has to render as text rather than throw on the timer thread.
      */
     @Test
@@ -113,7 +113,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * A cap of 0 means uncapped, not a queue with no room at all, so the depth
+     * <p>A cap of 0 means uncapped, not a queue with no room at all, so the depth
      * has to be printed and the phantom limit of 0 left out.
      */
     @Test
@@ -125,7 +125,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The sweep's aggregate line has to print the depth and the cap as two
+     * <p>The sweep's aggregate line has to print the depth and the cap as two
      * separate numbers. The inline form it replaces concatenated a char
      * literal, and {@code int + char} is arithmetic, so a queue 674 deep
      * under a 4,096 cap printed 4817 - the figure that made a live router's
@@ -143,7 +143,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The count drives how the whole run is read, so the word for one stays
+     * <p>The count drives how the whole run is read, so the word for one stays
      * singular and the word for many plural.
      */
     @Test
@@ -156,7 +156,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The window the SYNs waited out is the other half of the fact, and an
+     * <p>The window the SYNs waited out is the other half of the fact, and an
      * uncapped queue has to say so rather than print a limit of 0.
      */
     @Test
@@ -174,7 +174,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * A log line is read at 3am, so the sweep's summary has to fit one line at
+     * <p>A log line is read at 3am, so the sweep's summary has to fit one line at
      * its widest: many expiries, a queue at its bound, and a wide cap.
      */
     @Test
@@ -185,7 +185,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The scale-up line prints the same pair, and joined them into a single
+     * <p>The scale-up line prints the same pair, and joined them into a single
      * figure the same way.
      */
     @Test
@@ -200,7 +200,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * The expiry-triggered form leads with a longer phrase and still fits one
+     * <p>The expiry-triggered form leads with a longer phrase and still fits one
      * log line.
      */
     @Test
@@ -214,7 +214,7 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * A queued SYN, with the stream-ID pair the expiry summary reports.
+     * <p>A queued SYN, with the stream-ID pair the expiry summary reports.
      *
      * @return the packet to hand to the summary formatters
      */

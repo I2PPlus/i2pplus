@@ -42,7 +42,7 @@ import jdk.javadoc.internal.html.ContentBuilder;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * A taglet that represents the {@code @deprecated} tag.
+ * <p>A taglet that represents the {@code @deprecated} tag.
  */
 public class DeprecatedTaglet extends BaseTaglet {
 

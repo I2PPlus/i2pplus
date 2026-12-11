@@ -14,7 +14,7 @@ import net.i2p.data.DataHelper;
 
 import java.nio.charset.StandardCharsets;
 /**
- * References for the RFC 2047 encoded-word rules this class implements.
+ * <p>References for the RFC 2047 encoded-word rules this class implements.
  * <ul>
  * <li>http://en.wikipedia.org/wiki/MIME#Encoded-Word</li>
  * <li>http://tools.ietf.org/html/rfc2047</li>
@@ -24,18 +24,18 @@ import java.nio.charset.StandardCharsets;
  */
 public class HeaderLine extends Encoding {
 	/**
-	 * Constructor. A header line is decoded from the raw header text handed to
+	 * <p>Constructor. A header line is decoded from the raw header text handed to
 	 * each call, so a bare instance is ready to use.
 	 */
 	public HeaderLine() {}
 
 	/**
-	 * Identifier this encoding is registered under, returned by {@link #getName()}.
+	 * <p>Identifier this encoding is registered under, returned by {@link #getName()}.
 	 */
 	public static final String NAME = "HEADERLINE";
 
 	/**
-	 * The header's name.
+	 * <p>The header's name.
 	 *
 	 * @return the constant {@link #NAME}, "HEADERLINE"
 	 */
@@ -45,7 +45,7 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * This will split multibyte chars across lines,
+	 * <p>This will split multibyte chars across lines,
 	 * see 4th ref above.
 	 *
 	 * @throws UnsupportedOperationException always, since this byte[] overload is not implemented; use encode(String)
@@ -55,7 +55,7 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * Whether the char is header whitespace.
+	 * <p>Whether the char is header whitespace.
 	 *
 	 * @param c the character to test
 	 * @return true for space and tab only
@@ -66,7 +66,7 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * Whether the char is a control or non-ASCII character.
+	 * <p>Whether the char is a control or non-ASCII character.
 	 *
 	 * @param c the character to test
 	 * @return true for control characters below 32 except space and tab, and
@@ -78,7 +78,7 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * Whether the char is an RFC 2047 special.
+	 * <p>Whether the char is an RFC 2047 special.
 	 *
 	 * @param c the character to test
 	 * @return true for one of ! * + - / = _
@@ -90,7 +90,7 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * Whether the char is safe unencoded in an encoded-word.
+	 * <p>Whether the char is safe unencoded in an encoded-word.
 	 *
 	 * @param c the character to test
 	 * @return true for letters, digits and the RFC 2047 specials
@@ -104,7 +104,7 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * Encode a single header line ONLY. Do NOT include the \r\n.
+	 * <p>Encode a single header line ONLY. Do NOT include the \r\n.
 	 * Returns a string of one or more lines including the trailing \r\n.
 	 * Field-name will not be encoded, must be less than 62 chars.
 	 *
@@ -200,13 +200,13 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * Largest encoded-word the decoder accepts. It could be 75 for
+	 * <p>Largest encoded-word the decoder accepts. It could be 75 for
 	 * quoted-printable only, but base64 words are longer.
 	 */
 	private static final int DECODE_MAX = 256;
 
 	/**
-	 * Describes a malformed encoded-word: what was wrong with it and what the
+	 * <p>Describes a malformed encoded-word: what was wrong with it and what the
 	 * decoder did about it. The header text is not quoted back, since it is
 	 * what the reader is trying to fix, and a hex dump of the bytes would run
 	 * to many lines for a per-header message.
@@ -221,7 +221,7 @@ public class HeaderLine extends Encoding {
 	}
 
 	/**
-	 * Decode all the header lines, up through \r\n\r\n,
+	 * <p>Decode all the header lines, up through \r\n\r\n,
 	 * and puts them in the ReadBuffer, including the \r\n\r\n.
 	 */
 	public void decode(InputStream in, Buffer bout) throws IOException {

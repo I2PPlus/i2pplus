@@ -11,7 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * The failed-transport list of an OutNetMessage is read on the send path of
+ * <p>The failed-transport list of an OutNetMessage is read on the send path of
  * every transport - including from toString(), which formats it into a log
  * message - while another transport may be recording a failure of its own at
  * the same time, so it has to survive being modified while it is walked.
@@ -33,7 +33,7 @@ public class OutNetMessageFailedTransportsTest {
     }
 
     /**
-     * Walking the list, recording another failure, then carrying on with the
+     * <p>Walking the list, recording another failure, then carrying on with the
      * walk: the caller sees the failures recorded before the walk started, and
      * nothing throws.
      */
@@ -50,7 +50,7 @@ public class OutNetMessageFailedTransportsTest {
     }
 
     /**
-     * toString() is where the crash came through, since it appends the live
+     * <p>toString() is where the crash came through, since it appends the live
      * list. It still reports both failures once they are recorded.
      */
     @Test
@@ -67,7 +67,7 @@ public class OutNetMessageFailedTransportsTest {
     }
 
     /**
-     * The counts and contents the bidding paths rely on.
+     * <p>The counts and contents the bidding paths rely on.
      */
     @Test
     public void testCountAndContents() {
@@ -84,7 +84,7 @@ public class OutNetMessageFailedTransportsTest {
     }
 
     /**
-     * The shape of the crash, with the threads: transports failing at once while
+     * <p>The shape of the crash, with the threads: transports failing at once while
      * the message is formatted over and over.
      *
      * @throws InterruptedException if a failing-transport thread is interrupted

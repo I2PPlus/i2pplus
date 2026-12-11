@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.router.RouterInfo;
 
 /**
- * The RouterInfo validation rules the netdb purge sweep applies: a version
+ * <p>The RouterInfo validation rules the netdb purge sweep applies: a version
  * above every released version, an impossible publication date, and both the
  * reachable and the unreachable flag at once. Rule ordering and the reason
  * strings are pinned here, because the transports record the same reasons at
@@ -81,7 +81,7 @@ public class RouterInfoValidationBanDecisionTest {
     }
 
     /**
-     * A RouterInfo carrying the given version and capability options.
+     * <p>A RouterInfo carrying the given version and capability options.
      *
      * @param version the router.version option value, e.g. "0.9.70"
      * @param caps the capabilities option value, a string of single-letter caps such as "PDXU"

@@ -13,120 +13,120 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Data for a new connection being established, where we initiated the
+ * <p>Data for a new connection being established, where we initiated the
  * connection with a remote peer.  In other words, we are Alice and
  * they are Bob.
  */
 class OutboundEstablishState {
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
-    /** Logger. */
+    /** <p>Logger. */
     protected final Log _log;
-    /** Bob's IP, from the SessionRequest message. */
+    /** <p>Bob's IP, from the SessionRequest message. */
     protected byte[] _bobIP;
-    /** Bob's port. */
+    /** <p>Bob's port. */
     protected int _bobPort;
-    /** Alice's IP, from the SessionCreated message. */
+    /** <p>Alice's IP, from the SessionCreated message. */
     protected byte[] _aliceIP;
-    /** Alice's port. */
+    /** <p>Alice's port. */
     protected int _alicePort;
-    /** Received relay tag. */
+    /** <p>Received relay tag. */
     protected long _receivedRelayTag;
-    /** Received signed on time. */
+    /** <p>Received signed on time. */
     private long _receivedSignedOnTime;
-    /** Sent signed on time, from the SessionConfirmed message. */
+    /** <p>Sent signed on time, from the SessionConfirmed message. */
     private long _sentSignedOnTime;
-    /** Establish begin time. */
+    /** <p>Establish begin time. */
     protected final long _establishBegin;
-    /** Last send time. */
+    /** <p>Last send time. */
     protected long _lastSend;
-    /** Next send time. */
+    /** <p>Next send time. */
     protected long _nextSend;
-    /** Remote host ID. */
+    /** <p>Remote host ID. */
     protected RemoteHostId _remoteHostId;
-    /** Claimed address. */
+    /** <p>Claimed address. */
     private final RemoteHostId _claimedAddress;
-    /** Remote peer. */
+    /** <p>Remote peer. */
     protected final RouterIdentity _remotePeer;
-    /** Whether extended options are allowed. */
+    /** <p>Whether extended options are allowed. */
     private final boolean _allowExtendedOptions;
-    /** Whether introduction is needed. */
+    /** <p>Whether introduction is needed. */
     private final boolean _needIntroduction;
-    /** Introduction key. */
+    /** <p>Introduction key. */
     private final SessionKey _introKey;
-    /** Queued messages. */
+    /** <p>Queued messages. */
     private final Queue<OutNetMessage> _queuedMessages;
-    /** Current state. */
+    /** <p>Current state. */
     protected OutboundState _currentState;
-    /** Introduction nonce. */
+    /** <p>Introduction nonce. */
     private long _introductionNonce;
-    /** Whether first message is our DSM. */
+    /** <p>Whether first message is our DSM. */
     private boolean _isFirstMessageOurDSM;
-    /** Remote address. */
+    /** <p>Remote address. */
     private final UDPAddress _remoteAddress;
-    /** Whether establishment complete. */
+    /** <p>Whether establishment complete. */
     private boolean _complete;
-    /** Confirmed sent count. */
+    /** <p>Confirmed sent count. */
     private int _confirmedSentCount;
-    /** Request sent count. */
+    /** <p>Request sent count. */
     protected int _requestSentCount;
-    /** Intro sent count. */
+    /** <p>Intro sent count. */
     private int _introSentCount;
-    /** Confirmed sent time. */
+    /** <p>Confirmed sent time. */
     private long _confirmedSentTime;
-    /** Request sent time. */
+    /** <p>Request sent time. */
     protected long _requestSentTime;
-    /** Intro sent time. */
+    /** <p>Intro sent time. */
     private long _introSentTime;
-    /** Round trip time. */
+    /** <p>Round trip time. */
     protected int _rtt;
 
     /**
-     * States for outbound SSU session establishment.
+     * <p>States for outbound SSU session establishment.
      * Tracks the progression of outgoing connection setup.
      */
     public enum OutboundState {
-        /** Nothing sent yet. */
+        /** <p>Nothing sent yet. */
         OB_STATE_UNKNOWN,
-        /** We have sent an initial request. */
+        /** <p>We have sent an initial request. */
         OB_STATE_REQUEST_SENT,
-        /** We have received a signed creation packet. */
+        /** <p>We have received a signed creation packet. */
         OB_STATE_CREATED_RECEIVED,
-        /** We have sent one or more confirmation packets. */
+        /** <p>We have sent one or more confirmation packets. */
         OB_STATE_CONFIRMED_PARTIALLY,
-        /** We have received a data packet. */
+        /** <p>We have received a data packet. */
         OB_STATE_CONFIRMED_COMPLETELY,
-        /** We need to have someone introduce us to the peer, but haven't received a RelayResponse yet. */
+        /** <p>We need to have someone introduce us to the peer, but haven't received a RelayResponse yet. */
         OB_STATE_PENDING_INTRO,
-        /** RelayResponse received. */
+        /** <p>RelayResponse received. */
         OB_STATE_INTRODUCED,
-        /** SessionConfirmed failed validation. */
+        /** <p>SessionConfirmed failed validation. */
         OB_STATE_VALIDATION_FAILED,
 
         /**
-         * SSU2: We don't have a token.
+         * <p>SSU2: We don't have a token.
          * @since 0.9.54
          */
         OB_STATE_NEEDS_TOKEN,
         /**
-         * SSU2: We have sent a token request.
+         * <p>SSU2: We have sent a token request.
          * @since 0.9.54
          */
         OB_STATE_TOKEN_REQUEST_SENT,
         /**
-         * SSU2: We have received a retry.
+         * <p>SSU2: We have received a retry.
          * @since 0.9.54
          */
         OB_STATE_RETRY_RECEIVED,
         /**
-         * SSU2: We have sent a session request after receiving a retry.
+         * <p>SSU2: We have sent a session request after receiving a retry.
          * @since 0.9.54
          */
         OB_STATE_REQUEST_SENT_NEW_TOKEN
     }
 
     /**
-     * What an outbound establish-state constant means in words.
+     * <p>What an outbound establish-state constant means in words.
      * <p>A log line that prints {@code OB_STATE_TOKEN_REQUEST_SENT} asks the
      * reader at 3am to know the SSU2 handshake state machine; the phrase below
      * says what the router was waiting for, which is the part they need. The
@@ -162,7 +162,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * Flat delay between all retransmits (no exponential backoff).
+     * <p>Flat delay between all retransmits (no exponential backoff).
      * Handshake packets are tiny (~200B) and infrequent per-peer,
      * so the bandwidth cost of flat retransmission is negligible.
      * The OB_MESSAGE_TIMEOUT (2.5s) bounds total retransmits per establishment phase.
@@ -172,17 +172,17 @@ class OutboundEstablishState {
      */
     protected static final long RETRANSMIT_DELAY = SystemVersion.isSlow() ? 300 : 200;
 
-    /** Max delay including backoff (15 seconds). */
+    /** <p>Max delay including backoff (15 seconds). */
     protected static final long MAX_DELAY = 15*1000L;
 
     /**
-     * Milliseconds before a peer is contacted again so the firewall
+     * <p>Milliseconds before a peer is contacted again so the firewall
      * hole opens
      */
     private static final long WAIT_FOR_HOLE_PUNCH_DELAY = 500;
 
     /**
-     * For SSU2.
+     * <p>For SSU2.
      *
      * @param ctx the router context
      * @param claimedAddress the claimed address from the netdb
@@ -228,7 +228,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * Version of the SSU protocol in use.
+     * <p>Version of the SSU protocol in use.
      *
      * @return the protocol version
      * @since 0.9.54
@@ -236,14 +236,14 @@ class OutboundEstablishState {
     public int getVersion() { return 1; }
 
     /**
-     * Current outbound handshake state.
+     * <p>Current outbound handshake state.
      *
      * @return the current outbound state
      */
     public synchronized OutboundState getState() { return _currentState; }
 
     /**
-     * Mark as complete.
+     * <p>Mark as complete.
      *
      * @return whether it was previously complete
      */
@@ -254,28 +254,28 @@ class OutboundEstablishState {
     }
 
     /**
-     * Remote address of the peer.
+     * <p>Remote address of the peer.
      *
      * @return the remote address
      */
     public UDPAddress getRemoteAddress() { return _remoteAddress; }
 
     /**
-     * Introduction nonce.
+     * <p>Introduction nonce.
      *
      * @param nonce the introduction nonce
      */
     public void setIntroNonce(long nonce) { _introductionNonce = nonce; }
 
     /**
-     * Introduction nonce, or -1 if unset.
+     * <p>Introduction nonce, or -1 if unset.
      *
      * @return the nonce, or -1
      */
     public long getIntroNonce() { return _introductionNonce; }
 
     /**
-     * Are we allowed to send extended options to this peer?
+     * <p>Are we allowed to send extended options to this peer?
      *
      * @return true if allowed
      * @since 0.9.24
@@ -283,7 +283,7 @@ class OutboundEstablishState {
     public boolean isExtendedOptionsAllowed() { return _allowExtendedOptions; }
 
     /**
-     * Should we ask this peer to be an introducer for us?
+     * <p>Should we ask this peer to be an introducer for us?
      * Ignored unless allowExtendedOptions is true.
      *
      * @return true if introduction is needed
@@ -292,14 +292,14 @@ class OutboundEstablishState {
     public boolean needIntroduction() { return _needIntroduction; }
 
     /**
-     * Round-trip time estimate.
+     * <p>Round-trip time estimate.
      *
      * @return round-trip time in milliseconds, measured during the handshake
      */
     synchronized int getRTT() { return _rtt; }
 
     /**
-     * Queue a message to be sent after the session is established.
+     * <p>Queue a message to be sent after the session is established.
      *
      * @param msg the message to queue
      */
@@ -324,7 +324,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * Is the first message queued our own DatabaseStoreMessage?
+     * <p>Is the first message queued our own DatabaseStoreMessage?
      *
      * @return true if the first queued message is our DSM
      * @since 0.9.12
@@ -334,7 +334,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * Next queued message.
+     * <p>Next queued message.
      *
      * @return the next queued message, or null if none
      */
@@ -343,21 +343,21 @@ class OutboundEstablishState {
     }
 
     /**
-     * Remote router identity.
+     * <p>Remote router identity.
      *
      * @return the remote identity
      */
     public RouterIdentity getRemoteIdentity() { return _remotePeer; }
 
     /**
-     * Bob's introduction key, as published in the netdb.
+     * <p>Bob's introduction key, as published in the netdb.
      *
      * @return the intro key
      */
     public SessionKey getIntroKey() { return _introKey; }
 
     /**
-     * The remote side (Bob) - note that in some places he's called Charlie.
+     * <p>The remote side (Bob) - note that in some places he's called Charlie.
      * Warning - may change after introduction. May be null before introduction.
      *
      * @return the sent IP, or null
@@ -365,7 +365,7 @@ class OutboundEstablishState {
     public synchronized byte[] getSentIP() { return _bobIP; }
 
     /**
-     * The remote side (Bob) - note that in some places he's called Charlie.
+     * <p>The remote side (Bob) - note that in some places he's called Charlie.
      * Warning - may change after introduction. May be -1 before introduction.
      *
      * @return the sent port, or -1
@@ -373,7 +373,7 @@ class OutboundEstablishState {
     public synchronized int getSentPort() { return _bobPort; }
 
     /**
-     * Blocking call (run in the establisher thread) to determine if the
+     * <p>Blocking call (run in the establisher thread) to determine if the
      * session was created properly.  If it wasn't, all the SessionCreated
      * remnants are dropped (perhaps they were spoofed, etc) so that we can
      * receive another one
@@ -387,7 +387,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * The SessionCreated validation failed.
+     * <p>The SessionCreated validation failed.
      */
     public synchronized void fail() {
         _aliceIP = null;
@@ -401,37 +401,37 @@ class OutboundEstablishState {
     }
 
     /**
-     * Relay tag received from the introducer.
+     * <p>Relay tag received from the introducer.
      *
      * @return the received relay tag
      */
     public synchronized long getReceivedRelayTag() { return _receivedRelayTag; }
     /**
-     * Time the signed-on packet was sent.
+     * <p>Time the signed-on packet was sent.
      *
      * @return the sent signed-on time
      */
     public synchronized long getSentSignedOnTime() { return _sentSignedOnTime; }
     /**
-     * Time the signed-on packet was received.
+     * <p>Time the signed-on packet was received.
      *
      * @return the received signed-on time
      */
     public synchronized long getReceivedSignedOnTime() { return _receivedSignedOnTime; }
     /**
-     * IP address reported by the peer.
+     * <p>IP address reported by the peer.
      *
      * @return the received IP
      */
     public synchronized byte[] getReceivedIP() { return _aliceIP; }
     /**
-     * Port reported by the peer.
+     * <p>Port reported by the peer.
      *
      * @return the received port
      */
     public synchronized int getReceivedPort() { return _alicePort; }
 
-    /** Note that we just sent the SessionConfirmed packet. */
+    /** <p>Note that we just sent the SessionConfirmed packet. */
     public synchronized void confirmedPacketsSent() {
         _lastSend = _context.clock().now();
         long delay;
@@ -456,14 +456,14 @@ class OutboundEstablishState {
     }
 
     /**
-     * When we sent the first SessionConfirmed packet.
+     * <p>When we sent the first SessionConfirmed packet.
      *
      * @return the time, or 0 if not yet sent
      * @since 0.9.2
      */
     public long getConfirmedSentTime() { return _confirmedSentTime; }
 
-    /** Note that we just sent the SessionRequest packet. */
+    /** <p>Note that we just sent the SessionRequest packet. */
     public synchronized void requestSent() {
         _lastSend = _context.clock().now();
         long delay;
@@ -486,14 +486,14 @@ class OutboundEstablishState {
 
 
     /**
-     * When we sent the first SessionRequest packet.
+     * <p>When we sent the first SessionRequest packet.
      *
      * @return the time, or 0 if not yet sent
      * @since 0.9.2
      */
     public long getRequestSentTime() { return _requestSentTime; }
 
-    /** Note that we just sent the RelayRequest packet. */
+    /** <p>Note that we just sent the RelayRequest packet. */
     public synchronized void introSent() {
         _lastSend = _context.clock().now();
         long delay;
@@ -511,7 +511,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * When we sent the first RelayRequest packet.
+     * <p>When we sent the first RelayRequest packet.
      *
      * @return the time, or 0 if not yet sent
      * @since 0.9.2
@@ -519,7 +519,7 @@ class OutboundEstablishState {
     public long getIntroSentTime() { return _introSentTime; }
 
     /**
-     * Note that the introduction is still being set up - a RouterInfo lookup we
+     * <p>Note that the introduction is still being set up - a RouterInfo lookup we
      * have sent for an introducer, or a connection to one that has not landed
      * yet - and schedule the next pass without starting the introduction
      * deadline or counting another relay request.
@@ -542,7 +542,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * Record that the introduction failed.
+     * <p>Record that the introduction failed.
      */
     public synchronized void introductionFailed() {
         _nextSend = _context.clock().now();
@@ -551,7 +551,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * This changes the remoteHostId from a hash-based one or possibly
+     * <p>This changes the remoteHostId from a hash-based one or possibly
      * incorrect IP/port to what the introducer told us.
      * All params are for the remote end (NOT the introducer) and must have been validated already.
      *
@@ -577,7 +577,7 @@ class OutboundEstablishState {
     }
 
     /**
-     * Accelerate response to RelayResponse if we haven't sent it yet.
+     * <p>Accelerate response to RelayResponse if we haven't sent it yet.
      *
      * @return true if we should send the SessionRequest now
      * @since 0.9.15
@@ -595,14 +595,14 @@ class OutboundEstablishState {
     }
 
     /**
-     * How long have we been trying to establish this session?
+     * <p>How long have we been trying to establish this session?
      *
      * @return the lifetime in milliseconds
      */
     public long getLifetime() { return getLifetime(_context.clock().now()); }
 
     /**
-     * How long have we been trying to establish this session?
+     * <p>How long have we been trying to establish this session?
      *
      * @param now the current time
      * @return the lifetime in milliseconds
@@ -611,14 +611,14 @@ class OutboundEstablishState {
     public long getLifetime(long now) { return now - _establishBegin; }
 
     /**
-     * Time the establish began.
+     * <p>Time the establish began.
      *
      * @return the establish begin time
      */
     public long getEstablishBeginTime() { return _establishBegin; }
 
     /**
-     * The next time a message should be sent.
+     * <p>The next time a message should be sent.
      *
      * @return 0 at initialization (to force sending session request),
      *         rcv time after receiving a packet,
@@ -627,7 +627,7 @@ class OutboundEstablishState {
     public synchronized long getNextSendTime() { return _nextSend; }
 
     /**
-     * Whether the state machine has already scheduled a resend.
+     * <p>Whether the state machine has already scheduled a resend.
      * <p>Derived rather than counted: the first send stamps {@code _lastSend} with the
      * same clock reading as {@code _establishBegin}, so a strictly later stamp means a
      * subsequent send. This is what lets the establishment deadline be extended only
@@ -641,7 +641,7 @@ class OutboundEstablishState {
     public synchronized boolean hasRetried() { return _lastSend > _establishBegin; }
 
     /**
-     * This should be what the state is currently indexed by in the _outboundStates table.
+     * <p>This should be what the state is currently indexed by in the _outboundStates table.
      * Beware -
      * During introduction, this is a router hash.
      * After {@link #introduced} is called, this is set to the IP/port the introducer told us.
@@ -650,27 +650,27 @@ class OutboundEstablishState {
     RemoteHostId getRemoteHostId() { return _remoteHostId; }
 
     /**
-     * This will never be a hash-based address.
+     * <p>This will never be a hash-based address.
      * This is the 'claimed' (unverified) address from the netdb, or null.
      * It is not changed after introduction. Use getRemoteHostId() for the verified address.
      * @return may be null
      */
     RemoteHostId getClaimedAddress() { return _claimedAddress; }
 
-    /** We have received a real data packet, so we're done establishing. */
+    /** <p>We have received a real data packet, so we're done establishing. */
     public synchronized void dataReceived() {
         packetReceived();
         _currentState = OutboundState.OB_STATE_CONFIRMED_COMPLETELY;
     }
 
     /**
-     * Call from synchronized method only.
+     * <p>Call from synchronized method only.
      */
     protected void packetReceived() {
         _nextSend = _context.clock().now();
     }
 
-    /** String representation. */
+    /** <p>String representation. */
     @Override
     public String toString() {
         return "OutboundEstablishState [" + _remotePeer.getHash().toShortBase64() + "] " + _remoteHostId +

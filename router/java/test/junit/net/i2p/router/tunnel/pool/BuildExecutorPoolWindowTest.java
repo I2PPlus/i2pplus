@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.tunnel.pool.BuildExecutor.Result;
 
 /**
- * Whether the build window can say which pool a build was for, and what each
+ * <p>Whether the build window can say which pool a build was for, and what each
  * pool's success rate is over it.
  * <p>
  * Exploratory and client builds are picked by different selectors under
@@ -32,18 +32,18 @@ import net.i2p.router.tunnel.pool.BuildExecutor.Result;
  */
 public class BuildExecutorPoolWindowTest {
 
-    /** Runs the window decisions; it holds no state. */
+    /** <p>Runs the window decisions; it holds no state. */
     public BuildExecutorPoolWindowTest() {
     }
 
-    /** One window entry. */
+    /** <p>One window entry. */
     private static byte entry(Result r, boolean inbound, boolean exploratory) {
         return BuildExecutor.windowEntry(r, inbound, exploratory);
     }
 
     // ---- packing round-trip ----
 
-    /** Every outcome survives packing in both pools and both directions. */
+    /** <p>Every outcome survives packing in both pools and both directions. */
     @Test
     public void everyResultRoundTripsInEveryPool() {
         for (Result r : Result.values()) {
@@ -61,7 +61,7 @@ public class BuildExecutorPoolWindowTest {
     }
 
     /**
-     * The pool flag is independent of the direction flag: the same outcome in
+     * <p>The pool flag is independent of the direction flag: the same outcome in
      * each of the four combinations gives four different entries, and reading
      * one flag never disturbs the other.
      */
@@ -89,7 +89,7 @@ public class BuildExecutorPoolWindowTest {
     // ---- per-pool rates ----
 
     /**
-     * A pool's rate counts only that pool's builds. The combined rate blends
+     * <p>A pool's rate counts only that pool's builds. The combined rate blends
      * the two, and the whole point of splitting them is that they differ.
      */
     @Test
@@ -109,7 +109,7 @@ public class BuildExecutorPoolWindowTest {
     }
 
     /**
-     * A window holding no builds of the pool asked about reports -1, not 0.
+     * <p>A window holding no builds of the pool asked about reports -1, not 0.
      * The caller uses that to skip the write, so a router that has built only
      * client tunnels does not report an exploratory pool at 0% successful.
      */
@@ -123,7 +123,7 @@ public class BuildExecutorPoolWindowTest {
         assertEquals(50, BuildExecutor.poolSuccessRate(window, window.length, false));
     }
 
-    /** An empty window has no rate for either pool. */
+    /** <p>An empty window has no rate for either pool. */
     @Test
     public void emptyWindowHasNoRate() {
         assertEquals(-1, BuildExecutor.poolSuccessRate(new byte[0], 0, true));
@@ -131,7 +131,7 @@ public class BuildExecutorPoolWindowTest {
     }
 
     /**
-     * Only the first {@code count} entries are read. The window is a ring, so a
+     * <p>Only the first {@code count} entries are read. The window is a ring, so a
      * caller that has not filled it yet must not be shown entries from a lap
      * that has not happened.
      */
@@ -149,7 +149,7 @@ public class BuildExecutorPoolWindowTest {
         assertEquals(-1, BuildExecutor.poolSuccessRate(window, 2, false));
     }
 
-    /** A rejected build is a failure, not a timeout and not a success. */
+    /** <p>A rejected build is a failure, not a timeout and not a success. */
     @Test
     public void everyNonSuccessCountsAgainstThePool() {
         byte[] window = new byte[] {
@@ -169,7 +169,7 @@ public class BuildExecutorPoolWindowTest {
     // ---- stat names ----
 
     /**
-     * The pool rate names sit beside the existing exploratory and client build
+     * <p>The pool rate names sit beside the existing exploratory and client build
      * counters, so a reader looking for the exploratory failure rate finds it in
      * the same family as the exploratory expire and reject counts.
      */
@@ -184,7 +184,7 @@ public class BuildExecutorPoolWindowTest {
     // ---- which pool a build belongs to ----
 
     /**
-     * An exploratory build has no destination - no client is waiting on the far
+     * <p>An exploratory build has no destination - no client is waiting on the far
      * end - which is the test the build path uses to tell the pools apart.
      */
     @Test
@@ -198,7 +198,7 @@ public class BuildExecutorPoolWindowTest {
         assertFalse(BuildExecutor.isExploratoryBuild(client));
     }
 
-    /** A missing config is treated as a client build, never as an unknown pool. */
+    /** <p>A missing config is treated as a client build, never as an unknown pool. */
     @Test
     public void nullConfigIsNotExploratory() {
         assertFalse(BuildExecutor.isExploratoryBuild(null));

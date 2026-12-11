@@ -13,41 +13,41 @@ import net.i2p.util.SimpleTimer2;
 import java.util.Properties;
 
 /**
- * Reduce tunnels or shutdown the session on idle if so configured.
+ * <p>Reduce tunnels or shutdown the session on idle if so configured.
  *
  */
 class SessionIdleTimer extends SimpleTimer2.TimedEvent {
     /**
-     * Lower bound on the configured reduce and shutdown times, in milliseconds.
+     * <p>Lower bound on the configured reduce and shutdown times, in milliseconds.
      */
     public static final long MINIMUM_TIME = (long) 60 * 1000; // allow close time of 60 seconds
-    /** Default idle time before reducing tunnels. */
+    /** <p>Default idle time before reducing tunnels. */
     private static final long DEFAULT_REDUCE_TIME = 20 * (long) 60 * 1000;
-    /** Default idle time before closing the session. */
+    /** <p>Default idle time before closing the session. */
     private static final long DEFAULT_CLOSE_TIME = 30 * (long) 60 * 1000;
-    /** Logger for the session idle timer. */
+    /** <p>Logger for the session idle timer. */
     private final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** The session watched for idleness. */
+    /** <p>The session watched for idleness. */
     private final I2PSessionImpl _session;
-    /** True to reduce tunnels when the session idles. */
+    /** <p>True to reduce tunnels when the session idles. */
     private final boolean _reduceEnabled;
-    /** Tunnels to reduce by when the session idles. */
+    /** <p>Tunnels to reduce by when the session idles. */
     private final int _reduceQuantity;
-    /** Idle time before the tunnels are reduced. */
+    /** <p>Idle time before the tunnels are reduced. */
     private final long _reduceTime;
-    /** True to close the session when it idles. */
+    /** <p>True to close the session when it idles. */
     private final boolean _shutdownEnabled;
-    /** Idle time before the session is closed. */
+    /** <p>Idle time before the session is closed. */
     private final long _shutdownTime;
-    /** Shortest interval between the timer runs. */
+    /** <p>Shortest interval between the timer runs. */
     private final long _minimumTime;
-    /** When the session was last active. */
+    /** <p>When the session was last active. */
     private long _lastActive;
 
     /**
-     * Construct a timer that reduces, shuts down, or both.
+     * <p>Construct a timer that reduces, shuts down, or both.
      *
      * @param context the application context supplying the timer and the log manager
      * @param session the session whose i2cp options supply the idle thresholds and
@@ -108,7 +108,7 @@ class SessionIdleTimer extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Check session activity and reduce or destroy on idle.
+     * <p>Check session activity and reduce or destroy on idle.
      */
     @Override
     public void timeReached() {

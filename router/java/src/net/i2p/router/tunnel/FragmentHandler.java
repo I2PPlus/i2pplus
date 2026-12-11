@@ -24,7 +24,7 @@ import net.i2p.util.SimpleByteCache;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Handle fragments at the endpoint of a tunnel, peeling off fully completed
+ * <p>Handle fragments at the endpoint of a tunnel, peeling off fully completed
  * I2NPMessages when they arrive, and dropping fragments if they take too long
  * to arrive.
  * <p>
@@ -97,22 +97,22 @@ The total size, including the tunnel ID and IV, is 1028 bytes.
  *
  */
 class FragmentHandler {
-    /** The router context. */
+    /** <p>The router context. */
     protected final RouterContext _context;
-    /** The log. */
+    /** <p>The log. */
     protected final Log _log;
-    /** The messages being fragmented, by id. */
+    /** <p>The messages being fragmented, by id. */
     private final Map<Integer, FragmentedMessage> _fragmentedMessages;
-    /** The receiver of the defragmented messages. */
+    /** <p>The receiver of the defragmented messages. */
     private final DefragmentedReceiver _receiver;
-    /** Messages fully sent or received. */
+    /** <p>Messages fully sent or received. */
     private final AtomicInteger _completed = new AtomicInteger();
-    /** Messages that failed to send. */
+    /** <p>Messages that failed to send. */
     private final AtomicInteger _failed = new AtomicInteger();
-    /** True for the inbound handler. */
+    /** <p>True for the inbound handler. */
     private final boolean _isInbound;
     /**
-     * Fragment shape stats, resolved once. These are per verified fragment, and
+     * <p>Fragment shape stats, resolved once. These are per verified fragment, and
      * addRateData(String) does a map lookup plus a synchronized Rate walk per call.
      * Declared by {@link TunnelDispatcher#registerFragmentStats} before any tunnel
      * is built, so the periods below are only a fallback.
@@ -121,14 +121,14 @@ class FragmentHandler {
      */
     private static final long[] RATES = { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
     /**
-     * {@code tunnel.smallFragments}: the excess padding bytes in verified fragments
+     * <p>{@code tunnel.smallFragments}: the excess padding bytes in verified fragments
      * that did not fill their block, the sign of suboptimal fragmentation.
      */
     private final RateStat _smallFragmentsStat;
-    /** {@code tunnel.fullFragments}: verified fragments that filled their block. */
+    /** <p>{@code tunnel.fullFragments}: verified fragments that filled their block. */
     private final RateStat _fullFragmentsStat;
     /**
-     * Per-thread I2NP message reader, used for inbound data only.
+     * <p>Per-thread I2NP message reader, used for inbound data only.
      * <p>
      * I2NPMessageHandler is NOT threadsafe because it caches the message it last
      * parsed in an instance field that readMessage() and lastRead() share, and
@@ -140,10 +140,10 @@ class FragmentHandler {
      */
     private final ThreadLocal<I2NPMessageHandler> _inboundHandler;
 
-    /** Don't wait more than this long to completely receive a fragmented message. */
+    /** <p>Don't wait more than this long to completely receive a fragmented message. */
     static long MAX_DEFRAGMENT_TIME = 45*1000L;
     /**
-     * Maximum number of partially reassembled messages held at once. Entries
+     * <p>Maximum number of partially reassembled messages held at once. Entries
      * expire after MAX_DEFRAGMENT_TIME, but a peer that sends fragments for
      * many distinct message IDs faster than they expire would otherwise grow
      * the map without bound, so new messages are refused while the map is at
@@ -159,11 +159,11 @@ class FragmentHandler {
      * @since 0.9.71+
      */
     static final int MAX_FRAGMENTED_MESSAGES = 128;
-    /** The cache supplying the write buffers. */
+    /** <p>The cache supplying the write buffers. */
     private static final ByteCache _cache = ByteCache.getInstance(512, TrivialPreprocessor.PREPROCESSED_SIZE);
 
     /**
-     * For unit tests only, others use 3-arg constructor.
+     * <p>For unit tests only, others use 3-arg constructor.
      *
      * @param context the router context
      * @param receiver callback that receives each fully reassembled message
@@ -173,7 +173,7 @@ class FragmentHandler {
     }
 
     /**
-     * Binds the given context and receiver, storing the inbound flag.
+     * <p>Binds the given context and receiver, storing the inbound flag.
      *
      * @param context the router context
      * @param receiver the defragmented receiver
@@ -196,7 +196,7 @@ class FragmentHandler {
     }
 
     /**
-     * Receive the raw preprocessed message at the endpoint, parsing out each
+     * <p>Receive the raw preprocessed message at the endpoint, parsing out each
      * of the fragments, using those to fill various FragmentedMessages, and
      * sending the resulting I2NPMessages where necessary.  The received
      * fragments are all verified.
@@ -284,20 +284,20 @@ class FragmentHandler {
     }
 
     /**
-     * Fragments received and complete.
+     * <p>Fragments received and complete.
      *
      * @return the number of fragments that completed
      */
     public int getCompleteCount() { return _completed.get(); }
     /**
-     * Fragments that failed.
+     * <p>Fragments that failed.
      *
      * @return the number of fragments that failed
      */
     public int getFailedCount() { return _failed.get(); }
 
     /**
-     * Messages being reassembled right now, i.e. the entries in the map the
+     * <p>Messages being reassembled right now, i.e. the entries in the map the
      * 128-message cap bounds. Package-visible for the tests that pin a refused
      * fragment leaving nothing behind.
      *
@@ -307,7 +307,7 @@ class FragmentHandler {
     int getPendingCount() { return _fragmentedMessages.size(); }
 
     /**
-     * The two byte ranges the inbound verifier must hash, in the order they must
+     * <p>The two byte ranges the inbound verifier must hash, in the order they must
      * be fed to the digest: {payloadOffset, payloadLength, ivOffset, ivLength}.
      * <p>
      * The preprocessed buffer holds the IV at the front, but the spec hashes the
@@ -327,7 +327,7 @@ class FragmentHandler {
     }
 
     /**
-     * Verify that the preprocessed data hasn't been modified by checking the
+     * <p>Verify that the preprocessed data hasn't been modified by checking the
      * H(payload+IV)[0:3] vs preprocessed[16:19], where payload is the data
      * after the padding.  Remember, the preprocessed data is formatted as
      * { IV + H[0:3] + padding + {instructions, fragment}* }.  The IV and the
@@ -405,28 +405,28 @@ class FragmentHandler {
         return eq;
     }
 
-    /** Is this a follow-up byte? */
+    /** <p>Is this a follow-up byte? */
     static final byte MASK_IS_SUBSEQUENT = (byte)(1 << 7);
-    /** How this should be delivered. Shift right 5 to get TYPE_*. */
+    /** <p>How this should be delivered. Shift right 5 to get TYPE_*. */
     static final byte MASK_TYPE = (byte)(3 << 5);
-    /** Is this the first fragment of a fragmented message? */
+    /** <p>Is this the first fragment of a fragmented message? */
     static final byte MASK_FRAGMENTED = (byte)(1 << 3);
-    /** Are there follow-up headers? UNIMPLEMENTED. */
+    /** <p>Are there follow-up headers? UNIMPLEMENTED. */
     static final byte MASK_EXTENDED = (byte)(1 << 2);
-    /** For subsequent fragments, which bits contain the fragment number? */
+    /** <p>For subsequent fragments, which bits contain the fragment number? */
     private static final int MASK_FRAGMENT_NUM = (byte)((1 << 7) - 2); // 0x7E;
 
-    /** Local delivery. */
+    /** <p>Local delivery. */
     static final short TYPE_LOCAL = 0;
-    /** Tunnel delivery. */
+    /** <p>Tunnel delivery. */
     static final short TYPE_TUNNEL = 1;
-    /** Router delivery. */
+    /** <p>Router delivery. */
     static final short TYPE_ROUTER = 2;
-    /** Undefined delivery. */
+    /** <p>Undefined delivery. */
     static final short TYPE_UNDEF = 3;
 
     /**
-     * The offset for the next byte after the received fragment, or -1 on error.
+     * <p>The offset for the next byte after the received fragment, or -1 on error.
      *
      * @param preprocessed the preprocessed buffer holding the fragment
      * @param offset where the fragment starts within the buffer
@@ -442,7 +442,7 @@ class FragmentHandler {
     }
 
     /**
-     * Handle the initial fragment in a message (or a full message, if it fits).
+     * <p>Handle the initial fragment in a message (or a full message, if it fits).
      *
      * @param preprocessed the preprocessed buffer holding the fragment
      * @param offset where the fragment starts within the buffer
@@ -574,7 +574,7 @@ class FragmentHandler {
     }
 
     /**
-     * The warning for a delivery instruction that names tunnel 0, which no tunnel
+     * <p>The warning for a delivery instruction that names tunnel 0, which no tunnel
      * has and no peer should send - the comment above the caller attributes it to
      * an i2pd 2.19 bug. It is throttled to one line per window, so what it prints
      * is all the operator gets.
@@ -607,7 +607,7 @@ class FragmentHandler {
     }
 
     /**
-     * Determine whether another message may begin reassembling given how many
+     * <p>Determine whether another message may begin reassembling given how many
      * are already in progress. Refused messages are dropped until older ones
      * complete or expire, which bounds the memory a single peer can pin.
      *
@@ -620,7 +620,7 @@ class FragmentHandler {
     }
 
     /**
-     * Get the message being reassembled for the given ID, starting it if this
+     * <p>Get the message being reassembled for the given ID, starting it if this
      * is its first fragment. Refuses to start a new message while the map is
      * at its cap; fragments of messages already in progress are always accepted
      * so an existing reassembly can still finish.
@@ -653,7 +653,7 @@ class FragmentHandler {
     }
 
     /**
-     * Handle a fragment beyond the initial fragment in a message.
+     * <p>Handle a fragment beyond the initial fragment in a message.
      *
      * @param preprocessed the preprocessed buffer holding the fragment
      * @param offset where the fragment starts within the buffer
@@ -727,7 +727,7 @@ class FragmentHandler {
     }
 
     /**
-     * Handles a fully received message.
+     * <p>Handles a fully received message.
      *
      * @param msg the complete message
      */
@@ -797,7 +797,7 @@ class FragmentHandler {
     }
 
     /**
-     * Zero-copy reception of an unfragmented message.
+     * <p>Zero-copy reception of an unfragmented message.
      *
      * @param data the buffer holding the message payload, bad bounds drop it
      * @param offset where the payload starts in data, negative drops it
@@ -850,7 +850,7 @@ class FragmentHandler {
     }
 
     /**
-     * Receive messages out of the tunnel endpoint.  There should be a single
+     * <p>Receive messages out of the tunnel endpoint.  There should be a single
      * instance of this object per tunnel so that it can tell what tunnel various
      * messages come in on (e.g. to prevent DataMessages arriving from anywhere
      * other than the client's inbound tunnels).
@@ -858,7 +858,7 @@ class FragmentHandler {
      */
     public interface DefragmentedReceiver {
         /**
-         * Receive a fully formed I2NPMessage out of the tunnel.
+         * <p>Receive a fully formed I2NPMessage out of the tunnel.
          *
          * @param msg the reassembled I2NP message
          * @param toRouter where we are told to send the message (null means locally)
@@ -867,13 +867,13 @@ class FragmentHandler {
         public void receiveComplete(I2NPMessage msg, Hash toRouter, TunnelId toTunnel);
     }
 
-    /** Removes a failed message after a delay. */
+    /** <p>Removes a failed message after a delay. */
     private class RemoveFailed extends SimpleTimer2.TimedEvent {
-        /** The message to remove. */
+        /** <p>The message to remove. */
         private final FragmentedMessage _msg;
 
         /**
-         * Schedules the removal of one message.
+         * <p>Schedules the removal of one message.
          *
          * @param msg the message to remove
          */

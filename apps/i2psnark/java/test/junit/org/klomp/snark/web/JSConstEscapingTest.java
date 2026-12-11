@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The inline <code>const</code> declarations the servlet writes for its own
+ * <p>The inline <code>const</code> declarations the servlet writes for its own
  * scripts, and the messages it puts inside them.
  *
  * <p>The values are translated strings, and the literal they are written into
@@ -26,23 +26,23 @@ import org.junit.Test;
  */
 public class JSConstEscapingTest {
 
-    /** A double quote, the character that ends the literal. */
+    /** <p>A double quote, the character that ends the literal. */
     private static final String QUOTE = "" + (char) 0x22;
 
-    /** A backslash, which escapes whatever follows it. */
+    /** <p>A backslash, which escapes whatever follows it. */
     private static final String BSLASH = "" + (char) 0x5c;
 
-    /** U+2028, a line terminator to a JS parser and ordinary text in HTML. */
+    /** <p>U+2028, a line terminator to a JS parser and ordinary text in HTML. */
     private static final String LINE_SEP = "" + (char) 0x2028;
 
-    /** U+2029, the other JS line terminator. */
+    /** <p>U+2029, the other JS line terminator. */
     private static final String PARA_SEP = "" + (char) 0x2029;
 
-    /** Builds the declarations; it holds no state. */
+    /** <p>Builds the declarations; it holds no state. */
     public JSConstEscapingTest() {}
 
     /**
-     * The declaration shape the page's scripts expect: two spaces, the keyword,
+     * <p>The declaration shape the page's scripts expect: two spaces, the keyword,
      * the name, a double-quoted literal, a semicolon and a newline.
      */
     @Test
@@ -52,7 +52,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * A message with nothing to escape is written exactly as the catalog holds
+     * <p>A message with nothing to escape is written exactly as the catalog holds
      * it, which is the case for most of the translations of the five messages
      * now, non-ASCII text included.
      */
@@ -64,7 +64,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * The defect: a double quote in a translation ends the literal, and what
+     * <p>The defect: a double quote in a translation ends the literal, and what
      * follows it is no longer JavaScript.
      */
     @Test
@@ -79,7 +79,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * A backslash is the other character that breaks a literal - left alone it
+     * <p>A backslash is the other character that breaks a literal - left alone it
      * escapes the closing quote and the statement runs on into the next line.
      */
     @Test
@@ -92,7 +92,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * A newline inside the literal is a syntax error in JavaScript, so it has
+     * <p>A newline inside the literal is a syntax error in JavaScript, so it has
      * to reach the page as an escape.
      */
     @Test
@@ -103,7 +103,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * U+2028 and U+2029 end a JavaScript line even though they are ordinary
+     * <p>U+2028 and U+2029 end a JavaScript line even though they are ordinary
      * text in HTML, so neither is written to the page raw.
      */
     @Test
@@ -122,7 +122,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * Markup in a message survives: the angle brackets are escaped so a closing
+     * <p>Markup in a message survives: the angle brackets are escaped so a closing
      * script tag in a translation cannot end the block, and they decode back to
      * the markup the page's script inserts.
      */
@@ -135,7 +135,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * The residue a translation pipeline leaves behind - a backslash written
+     * <p>The residue a translation pipeline leaves behind - a backslash written
      * before a quote the JS parser was already swallowing - is escaped rather
      * than dropped, so the text on the page does not change.
      */
@@ -146,7 +146,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * How many times a character appears.
+     * <p>How many times a character appears.
      *
      * @param s the string to scan
      * @param c the character to count
@@ -163,7 +163,7 @@ public class JSConstEscapingTest {
     }
 
     /**
-     * Reads the literal back the way a JS parser would, for the escapes this
+     * <p>Reads the literal back the way a JS parser would, for the escapes this
      * escaper emits, and returns the value the declaration declares.
      *
      * @param decl one declaration as written to the page

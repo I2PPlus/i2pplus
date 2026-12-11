@@ -33,7 +33,7 @@ import org.cybergarage.xml.Parser;
 import org.cybergarage.xml.ParserException;
 
 /**
- * An UPnP service, described by an SCPD document and reached through its
+ * <p>An UPnP service, described by an SCPD document and reached through its
  * containing device.
  */
 public class Service {
@@ -41,7 +41,7 @@ public class Service {
     //	Constants
     ////////////////////////////////////////////////
 
-    /** XML element name for service nodes. */
+    /** <p>XML element name for service nodes. */
     public static final String ELEM_NAME = "service";
 
     ////////////////////////////////////////////////
@@ -51,7 +51,7 @@ public class Service {
     private Node serviceNode;
 
     /**
-     * Gets the XML node representing this service.
+     * <p>Gets the XML node representing this service.
      *
      * @return the service XML node
      */
@@ -59,29 +59,29 @@ public class Service {
         return serviceNode;
     }
 
-    /** Root node name for service control point documents. */
+    /** <p>Root node name for service control point documents. */
     public static final String SCPD_ROOTNODE = "scpd";
 
-    /** Namespace for service control point documents. */
+    /** <p>Namespace for service control point documents. */
     public static final String SCPD_ROOTNODE_NS = "urn:schemas-upnp-org:service-1-0";
 
-    /** XML element name for specification version. */
+    /** <p>XML element name for specification version. */
     public static final String SPEC_VERSION = "specVersion";
 
-    /** XML element name for major version. */
+    /** <p>XML element name for major version. */
     public static final String MAJOR = "major";
 
-    /** Default major version value. */
+    /** <p>Default major version value. */
     public static final String MAJOR_VALUE = "1";
 
-    /** XML element name for minor version. */
+    /** <p>XML element name for minor version. */
     public static final String MINOR = "minor";
 
-    /** Default minor version value. */
+    /** <p>Default minor version value. */
     public static final String MINOR_VALUE = "0";
 
     /**
-     * Creates a new empty Service instance. This constructor creates a service with default SCPD
+     * <p>Creates a new empty Service instance. This constructor creates a service with default SCPD
      * specification version 1.0 and initializes the required XML structure.
      */
     public Service() {
@@ -105,7 +105,7 @@ public class Service {
     }
 
     /**
-     * Creates a Service instance from an existing XML node.
+     * <p>Creates a Service instance from an existing XML node.
      *
      * @param node XML node representing the service
      */
@@ -119,12 +119,12 @@ public class Service {
 
     private Mutex mutex = new Mutex();
 
-    /** Acquires exclusive lock on this service for thread-safe operations. */
+    /** <p>Acquires exclusive lock on this service for thread-safe operations. */
     public void lock() {
         mutex.lock();
     }
 
-    /** Releases exclusive lock on this service. */
+    /** <p>Releases exclusive lock on this service. */
     public void unlock() {
         mutex.unlock();
     }
@@ -134,7 +134,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the given XML node represents a service.
+     * <p>Checks if the given XML node represents a service.
      *
      * @param node the XML node to check
      * @return true if the node is a service node, false otherwise
@@ -148,7 +148,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the device node containing this service.
+     * <p>Gets the device node containing this service.
      *
      * @return the device node, or null if not found
      */
@@ -159,7 +159,7 @@ public class Service {
     }
 
     /**
-     * Gets the root node of the device description.
+     * <p>Gets the root node of the device description.
      *
      * @return the root node
      */
@@ -172,7 +172,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the device containing this service.
+     * <p>Gets the device containing this service.
      *
      * @return the parent device
      */
@@ -181,7 +181,7 @@ public class Service {
     }
 
     /**
-     * Gets the root device containing this service.
+     * <p>Gets the root device containing this service.
      *
      * @return the root device
      */
@@ -193,11 +193,11 @@ public class Service {
     //	serviceType
     ////////////////////////////////////////////////
 
-    /** XML element name for service type. */
+    /** <p>XML element name for service type. */
     private static final String SERVICE_TYPE = "serviceType";
 
     /**
-     * Sets service type of this service.
+     * <p>Sets service type of this service.
      *
      * @param value service type string to set
      */
@@ -206,7 +206,7 @@ public class Service {
     }
 
     /**
-     * Gets the service type of this service.
+     * <p>Gets the service type of this service.
      *
      * @return service type string, or empty string if not set
      */
@@ -218,11 +218,11 @@ public class Service {
     //	serviceID
     ////////////////////////////////////////////////
 
-    /** XML element name for service ID. */
+    /** <p>XML element name for service ID. */
     private static final String SERVICE_ID = "serviceId";
 
     /**
-     * Sets service ID of this service.
+     * <p>Sets service ID of this service.
      *
      * @param value service ID string to set
      */
@@ -231,7 +231,7 @@ public class Service {
     }
 
     /**
-     * Gets the service ID of this service.
+     * <p>Gets the service ID of this service.
      *
      * @return service ID string, or empty string if not set
      */
@@ -243,10 +243,10 @@ public class Service {
     //	configID
     ////////////////////////////////////////////////
 
-    /** XML attribute name for configuration ID. */
+    /** <p>XML attribute name for configuration ID. */
     private static final String CONFIG_ID = "configId";
 
-    /** Updates the configuration ID for this service based on its SCPD XML. */
+    /** <p>Updates the configuration ID for this service based on its SCPD XML. */
     public void updateConfigId() {
         Node scpdNode = getSCPDNode();
         if (scpdNode == null) return;
@@ -257,7 +257,7 @@ public class Service {
     }
 
     /**
-     * Gets the configuration ID for this service.
+     * <p>Gets the configuration ID for this service.
      *
      * @return the configuration ID, or 0 if not set
      */
@@ -272,7 +272,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the given URL matches the reference URL, considering both absolute and relative
+     * <p>Checks if the given URL matches the reference URL, considering both absolute and relative
      * URLs.
      *
      * @param referenceUrl the reference URL to compare against
@@ -293,11 +293,11 @@ public class Service {
     //	SCPDURL
     ////////////////////////////////////////////////
 
-    /** XML element name for service control point document URL. */
+    /** <p>XML element name for service control point document URL. */
     private static final String SCPDURL = "SCPDURL";
 
     /**
-     * Sets the SCPD URL for this service.
+     * <p>Sets the SCPD URL for this service.
      *
      * @param value the SCPD URL to set
      */
@@ -306,7 +306,7 @@ public class Service {
     }
 
     /**
-     * Gets the SCPD URL for this service.
+     * <p>Gets the SCPD URL for this service.
      *
      * @return the SCPD URL
      */
@@ -315,7 +315,7 @@ public class Service {
     }
 
     /**
-     * Checks if the given URL matches this service's SCPD URL.
+     * <p>Checks if the given URL matches this service's SCPD URL.
      *
      * @param url the URL to check
      * @return true if the URL matches the SCPD URL, false otherwise
@@ -328,11 +328,11 @@ public class Service {
     //	controlURL
     ////////////////////////////////////////////////
 
-    /** XML element name for control URL. */
+    /** <p>XML element name for control URL. */
     private static final String CONTROL_URL = "controlURL";
 
     /**
-     * Sets the control URL for this service.
+     * <p>Sets the control URL for this service.
      *
      * @param value the control URL to set
      */
@@ -341,7 +341,7 @@ public class Service {
     }
 
     /**
-     * Gets the control URL for this service.
+     * <p>Gets the control URL for this service.
      *
      * @return the control URL
      */
@@ -350,7 +350,7 @@ public class Service {
     }
 
     /**
-     * Checks if the given URL matches this service's control URL.
+     * <p>Checks if the given URL matches this service's control URL.
      *
      * @param url the URL to check
      * @return true if the URL matches the control URL, false otherwise
@@ -363,11 +363,11 @@ public class Service {
     //	eventSubURL
     ////////////////////////////////////////////////
 
-    /** XML element name for event subscription URL. */
+    /** <p>XML element name for event subscription URL. */
     private static final String EVENT_SUB_URL = "eventSubURL";
 
     /**
-     * Sets the event subscription URL for this service.
+     * <p>Sets the event subscription URL for this service.
      *
      * @param value the event subscription URL to set
      */
@@ -376,7 +376,7 @@ public class Service {
     }
 
     /**
-     * Gets the event subscription URL for this service.
+     * <p>Gets the event subscription URL for this service.
      *
      * @return the event subscription URL
      */
@@ -385,7 +385,7 @@ public class Service {
     }
 
     /**
-     * Checks if the given URL matches this service's event subscription URL.
+     * <p>Checks if the given URL matches this service's event subscription URL.
      *
      * @param url the URL to check
      * @return true if the URL matches the event subscription URL, false otherwise
@@ -399,7 +399,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Loads service control point description (SCPD) from a string.
+     * <p>Loads service control point description (SCPD) from a string.
      *
      * @param scpdStr the SCPD XML string to load
      * @return true if SCPD was loaded successfully, false otherwise
@@ -420,7 +420,7 @@ public class Service {
     }
 
     /**
-     * Loads service control point description (SCPD) from a file.
+     * <p>Loads service control point description (SCPD) from a file.
      *
      * @param file file containing SCPD XML
      * @return true if SCPD was loaded successfully, false otherwise
@@ -438,7 +438,7 @@ public class Service {
     }
 
     /**
-     * Loads service description (SCPD) from an input stream.
+     * <p>Loads service description (SCPD) from an input stream.
      *
      * @param input input stream containing SCPD XML
      * @return true if SCPD was loaded successfully, false otherwise
@@ -456,7 +456,7 @@ public class Service {
     }
 
     /**
-     * Sets the description URL for this service.
+     * <p>Sets the description URL for this service.
      *
      * @param value the description URL to set
      */
@@ -465,7 +465,7 @@ public class Service {
     }
 
     /**
-     * Gets the description URL for this service.
+     * <p>Gets the description URL for this service.
      *
      * @return the description URL
      */
@@ -474,7 +474,7 @@ public class Service {
     }
 
     /**
-     * Gets the SCPD node by parsing from a URL.
+     * <p>Gets the SCPD node by parsing from a URL.
      *
      * @param scpdUrl the URL to parse SCPD from
      * @return the parsed SCPD node
@@ -486,7 +486,7 @@ public class Service {
     }
 
     /**
-     * Gets the SCPD node for this service, loading it if necessary.
+     * <p>Gets the SCPD node for this service, loading it if necessary.
      *
      * @return the SCPD node, or null if not available
      */
@@ -516,7 +516,7 @@ public class Service {
     }
 
     /**
-     * Gets the SCPD data for this service as a byte array.
+     * <p>Gets the SCPD data for this service as a byte array.
      *
      * @return the SCPD XML data as bytes, or empty array if not available
      */
@@ -535,7 +535,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Gets the list of actions provided by this service.
+     * <p>Gets the list of actions provided by this service.
      *
      * @return ActionList containing all actions of this service, empty list if no actions
      */
@@ -556,7 +556,7 @@ public class Service {
     }
 
     /**
-     * Finds an action by name in this service.
+     * <p>Finds an action by name in this service.
      *
      * @param actionName name of action to find
      * @return Action matching specified name, or null if not found
@@ -574,7 +574,7 @@ public class Service {
     }
 
     /**
-     * Adds an action to this service.
+     * <p>Adds an action to this service.
      *
      * <p>This method sets service reference for all arguments in action and adds action to the
      * service's SCPD structure.
@@ -602,7 +602,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Builds the state variable table for this service from its SCPD document.
+     * <p>Builds the state variable table for this service from its SCPD document.
      *
      * @return the state table, empty if the SCPD document declares none
      */
@@ -622,7 +622,7 @@ public class Service {
     }
 
     /**
-     * Looks up a state variable in this service's state table.
+     * <p>Looks up a state variable in this service's state table.
      *
      * @param name the state variable name, matched exactly
      * @return the state variable, or null if the service declares no such name
@@ -640,7 +640,7 @@ public class Service {
     }
 
     /**
-     * Test whether this service publishes the named state variable.
+     * <p>Test whether this service publishes the named state variable.
      *
      * @param name the state variable name to look for
      * @return true if the service declares a state variable with that name
@@ -654,7 +654,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Test whether the given name identifies this service, either by its
+     * <p>Test whether the given name identifies this service, either by its
      * service type or by its service ID.
      *
      * @param name the service type or service ID to match; a null value returns false
@@ -672,7 +672,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Parses the service node.
+     * <p>Parses the service node.
      *
      * @return the parsed data of the service node
      */
@@ -692,7 +692,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Gives the service type as sent in notify messages.
+     * <p>Gives the service type as sent in notify messages.
      *
      * @return the service type as sent in notify messages
      */
@@ -701,7 +701,7 @@ public class Service {
     }
 
     /**
-     * Builds the search target string for notifications.
+     * <p>Builds the search target string for notifications.
      *
      * @return the USN string
      */
@@ -710,7 +710,7 @@ public class Service {
     }
 
     /**
-     * Announces this service to the network using SSDP.
+     * <p>Announces this service to the network using SSDP.
      *
      * <p>This method sends SSDP NOTIFY messages to announce the service's presence. The
      * announcement includes the service type, unique service identifier, and location of the root
@@ -746,7 +746,7 @@ public class Service {
     }
 
     /**
-     * Announces this service as gone to the network using SSDP.
+     * <p>Announces this service as gone to the network using SSDP.
      *
      * @param bindAddr bind address to send the announcement from
      */
@@ -772,7 +772,7 @@ public class Service {
     }
 
     /**
-     * Answer an SSDP M-SEARCH that names this service.
+     * <p>Answer an SSDP M-SEARCH that names this service.
      *
      * @param ssdpPacket the search request, whose ST header selects the target
      * @return false if the request carries no ST header, true once any matching
@@ -804,7 +804,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Register the listener invoked when any of this service's state
+     * <p>Register the listener invoked when any of this service's state
      * variables is queried.
      *
      * @param queryListener the listener to attach to every state variable
@@ -823,7 +823,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Get the subscribers registered for this service.
+     * <p>Get the subscribers registered for this service.
      *
      * @return the service's subscriber list, empty if it has no subscribers
      */
@@ -832,7 +832,7 @@ public class Service {
     }
 
     /**
-     * Register a subscriber to receive event notifications for this service.
+     * <p>Register a subscriber to receive event notifications for this service.
      *
      * @param sub the subscriber to add to the service's subscriber list
      */
@@ -841,7 +841,7 @@ public class Service {
     }
 
     /**
-     * Deregister a subscriber so it stops receiving event notifications.
+     * <p>Deregister a subscriber so it stops receiving event notifications.
      *
      * @param sub the subscriber to remove from the service's subscriber list
      */
@@ -850,7 +850,7 @@ public class Service {
     }
 
     /**
-     * Look up a subscriber by its subscription ID.
+     * <p>Look up a subscriber by its subscription ID.
      *
      * @param name the subscription ID to match
      * @return the matching subscriber, or null if no subscriber carries that SID
@@ -869,7 +869,7 @@ public class Service {
     }
 
     /**
-     * Sends a state variable's new value to one subscriber.
+     * <p>Sends a state variable's new value to one subscriber.
      *
      * @param sub the subscriber to notify
      * @param stateVar the variable whose value changed
@@ -894,7 +894,7 @@ public class Service {
     }
 
     /**
-     * Send an event for one state variable to every current subscriber,
+     * <p>Send an event for one state variable to every current subscriber,
      * dropping any that have expired first.
      *
      * @param stateVar the state variable whose name and value are announced
@@ -930,7 +930,7 @@ public class Service {
     }
 
     /**
-     * Send an event for every state variable that is flagged to send events.
+     * <p>Send an event for every state variable that is flagged to send events.
      */
     public void notifyAllStateVariables() {
         ServiceStateTable stateTable = getServiceStateTable();
@@ -946,7 +946,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Get this service's subscription ID.
+     * <p>Get this service's subscription ID.
      *
      * @return the subscription ID assigned to this service's subscriber
      */
@@ -955,7 +955,7 @@ public class Service {
     }
 
     /**
-     * Set this service's subscription ID.
+     * <p>Set this service's subscription ID.
      *
      * @param id the subscription ID to record
      */
@@ -964,7 +964,7 @@ public class Service {
     }
 
     /**
-     * Discard the subscription ID and zero the timeout, marking the service
+     * <p>Discard the subscription ID and zero the timeout, marking the service
      * as no longer subscribed.
      */
     public void clearSID() {
@@ -973,7 +973,7 @@ public class Service {
     }
 
     /**
-     * Test whether a subscription ID is currently recorded for this service.
+     * <p>Test whether a subscription ID is currently recorded for this service.
      *
      * @return true if a non-empty subscription ID is set
      */
@@ -982,7 +982,7 @@ public class Service {
     }
 
     /**
-     * Test whether this service currently holds a subscription.
+     * <p>Test whether this service currently holds a subscription.
      *
      * @return true if a subscription ID is set
      */
@@ -995,7 +995,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Get the subscription timeout in seconds.
+     * <p>Get the subscription timeout in seconds.
      *
      * @return the number of seconds this service's subscription remains valid
      */
@@ -1004,7 +1004,7 @@ public class Service {
     }
 
     /**
-     * Set the subscription timeout.
+     * <p>Set the subscription timeout.
      *
      * @param value the subscription lifetime in seconds; 0 expires it at once
      */
@@ -1017,7 +1017,7 @@ public class Service {
     ////////////////////////////////////////////////
 
     /**
-     * Register the listener invoked when one of this service's actions is invoked.
+     * <p>Register the listener invoked when one of this service's actions is invoked.
      *
      * @param listener the listener to attach to every action in the service
      */
@@ -1031,7 +1031,7 @@ public class Service {
     }
 
     /**
-     * Add the StateVariable to the service.<br>
+     * <p>Add the StateVariable to the service.<br>
      * <br>
      * Note: This method should be used to create a dynamic<br>
      * Device withtout writing any XML that describe the device<br>
@@ -1062,7 +1062,7 @@ public class Service {
     private Object userData = null;
 
     /**
-     * Attach an application object to this service, for retrieval by getUserData.
+     * <p>Attach an application object to this service, for retrieval by getUserData.
      *
      * @param data the object to record; may be null
      */
@@ -1071,7 +1071,7 @@ public class Service {
     }
 
     /**
-     * Get the application object attached to this service.
+     * <p>Get the application object attached to this service.
      *
      * @return the object passed to setUserData, or null if none has been set
      */

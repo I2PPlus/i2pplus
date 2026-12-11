@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.router.Tuner.ThreadCpuTable;
 
 /**
- * Tests the thread-id keyed sample table behind {@code Tuner.sampleStageCpu()}.
+ * <p>Tests the thread-id keyed sample table behind {@code Tuner.sampleStageCpu()}.
  *
  * <p>Every 5s cycle the sampler rebuilds this table from the live id list, reads
  * the stage each thread was classified into, and updates the CPU baseline. The
@@ -32,7 +32,7 @@ import net.i2p.router.Tuner.ThreadCpuTable;
 public class TunerThreadCpuTableTest {
 
     /**
-     * JUnit creates one instance per test method; every case builds its own
+     * <p>JUnit creates one instance per test method; every case builds its own
      * table, so the instance holds no state.
      */
     public TunerThreadCpuTableTest() {
@@ -41,7 +41,7 @@ public class TunerThreadCpuTableTest {
     private static final long NS = 1_000_000_000L;
 
     /**
-     * One sampling pass, mirroring the loop in {@code Tuner.sampleStageCpu()}
+     * <p>One sampling pass, mirroring the loop in {@code Tuner.sampleStageCpu()}
      * with the MXBean calls replaced by the supplied arrays.
      *
      * @param table  table under test
@@ -83,7 +83,7 @@ public class TunerThreadCpuTableTest {
     // ---- stage classification ----
 
     /**
-     * Every stem the transports name threads with, in both its bare and its
+     * <p>Every stem the transports name threads with, in both its bare and its
      * suffixed form, resolves to a tracked stage.
      */
     @Test
@@ -100,7 +100,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * Names outside the tracked families - a bare word, a queue processor, a
+     * <p>Names outside the tracked families - a bare word, a queue processor, a
      * near-miss stem, the empty name - match no stage.
      */
     @Test
@@ -113,7 +113,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * A stem matches its threads however the pool counter is appended, so the
+     * <p>A stem matches its threads however the pool counter is appended, so the
      * bare stem and a numbered worker resolve to the same stage.
      */
     @Test
@@ -126,7 +126,7 @@ public class TunerThreadCpuTableTest {
     // ---- carry-forward across a cycle ----
 
     /**
-     * A thread still live next cycle keeps its stage and its CPU baseline, so
+     * <p>A thread still live next cycle keeps its stage and its CPU baseline, so
      * the next pass can attribute a delta against it.
      */
     @Test
@@ -146,7 +146,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * A thread classified as matching no stage stays classified, not unresolved,
+     * <p>A thread classified as matching no stage stays classified, not unresolved,
      * so it never re-enters the expensive name lookup.
      */
     @Test
@@ -162,7 +162,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * Setting a stage for an id the cycle did not see inserts it rather than
+     * <p>Setting a stage for an id the cycle did not see inserts it rather than
      * dropping the write, so a stage resolved after the id list is built still
      * lands in the table.
      */
@@ -178,7 +178,7 @@ public class TunerThreadCpuTableTest {
     // ---- dead threads drop out ----
 
     /**
-     * A thread absent from the new live list loses its stage and baseline, so a
+     * <p>A thread absent from the new live list loses its stage and baseline, so a
      * later thread reusing the id starts clean.
      */
     @Test
@@ -197,7 +197,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * An id that disappeared for a cycle and came back is unresolved with no
+     * <p>An id that disappeared for a cycle and came back is unresolved with no
      * baseline - the generation swap, not the id, decides what survives.
      */
     @Test
@@ -214,7 +214,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * A younger thread handed an id that never left the list is caught by the
+     * <p>A younger thread handed an id that never left the list is caught by the
      * backwards CPU delta: nothing is attributed and the carried stage is
      * dropped for re-reading.
      */
@@ -237,7 +237,7 @@ public class TunerThreadCpuTableTest {
     // ---- attribution matches the pre-table sampler ----
 
     /**
-     * The per-thread attribution the table produces sums to the same stage CPU
+     * <p>The per-thread attribution the table produces sums to the same stage CPU
      * the pre-table sampler computed directly.
      */
     @Test
@@ -257,7 +257,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * A thread that used no CPU between two passes contributes nothing - the
+     * <p>A thread that used no CPU between two passes contributes nothing - the
      * zero delta is not a baseline reset and not a stat sample.
      */
     @Test
@@ -271,7 +271,7 @@ public class TunerThreadCpuTableTest {
     }
 
     /**
-     * A delta larger than the wall window - more CPU than elapsed time - is
+     * <p>A delta larger than the wall window - more CPU than elapsed time - is
      * clamped to the 1,000% ceiling rather than reported as an impossible
      * core count.
      */
@@ -288,7 +288,7 @@ public class TunerThreadCpuTableTest {
     // ---- capacity ----
 
     /**
-     * Rehashing to grow past the initial capacity preserves every stage and
+     * <p>Rehashing to grow past the initial capacity preserves every stage and
      * baseline across the generation swap.
      */
     @Test

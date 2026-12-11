@@ -13,7 +13,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Share important TCP Control Block parameters across Connections
+ * <p>Share important TCP Control Block parameters across Connections
  * to the same remote peer.
  * This is intended for "temporal" sharing at connection open/close time,
  * not "ensemble" sharing during a connection. Ref. RFC 2140.
@@ -23,41 +23,41 @@ import net.i2p.util.SimpleTimer2;
  * same router.
  */
 class TCBShare {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the streaming congestion cache. */
+    /** <p>Logger for the streaming congestion cache. */
     private final Log _log;
-    /** Congestion control entries, by destination. */
+    /** <p>Congestion control entries, by destination. */
     private final Map<Destination, Entry> _cache;
-    /** Timer cleaning expired entries. */
+    /** <p>Timer cleaning expired entries. */
     private final CleanEvent _cleaner;
-    /** Dampening factor applied to the round trip time. */
+    /** <p>Dampening factor applied to the round trip time. */
     private final double _rttDampening;
-    /** Dampening factor applied to the window. */
+    /** <p>Dampening factor applied to the window. */
     private final double _wdwDampening;
-    /** Dampening factor applied to the RTT deviation. */
+    /** <p>Dampening factor applied to the RTT deviation. */
     private final double _rttDevDampening;
 
-    /** Time an unused entry stays in the cache. */
+    /** <p>Time an unused entry stays in the cache. */
     private static final long EXPIRE_TIME = 10 * (long) 60 * 1000;
-    /** Interval between cache cleanups. */
+    /** <p>Interval between cache cleanups. */
     private static final long CLEAN_TIME = 5 * (long) 60 * 1000;
     ///// constants defined in rfc 2140
     ///// do not change unless you know what you're doing
     private static final double RTT_DAMPENING = 0.75;
-    /** Default dampening for the RTT deviation. */
+    /** <p>Default dampening for the RTT deviation. */
     private static final double RTTDEV_DAMPENING = 0.75;
-    /** Default dampening for the window. */
+    /** <p>Default dampening for the window. */
     private static final double WDW_DAMPENING = 0.75;
-    /** Config key for the round trip time dampening. */
+    /** <p>Config key for the round trip time dampening. */
     private static final String RTT_DAMP_PROP="i2p.streaming.tcbcache.rttDampening";
-    /** Config key for the window dampening. */
+    /** <p>Config key for the window dampening. */
     private static final String WDW_DAMP_PROP="i2p.streaming.tcbcache.wdwDampening";
-    /** Config key for the RTT deviation dampening. */
+    /** <p>Config key for the RTT deviation dampening. */
     private static final String RTTDEV_DAMP_PROP="i2p.streaming.tcbcache.rttdevDampening";
     /////
     /**
-     * Ceiling on a shared RTT estimate, in ms: half the live resend-delay ceiling
+     * <p>Ceiling on a shared RTT estimate, in ms: half the live resend-delay ceiling
      * the streaming stack clamps a computed RTO to.
      * <p>Read live, not cached in a static final: the Tuner moves that ceiling
      * every few minutes, and a constant froze it to whatever the Tuner had
@@ -72,7 +72,7 @@ class TCBShare {
     }
 
     /**
-     * Ceiling on a shared RTT deviation estimate, in ms — 1.5x {@link #maxRttMs()},
+     * <p>Ceiling on a shared RTT deviation estimate, in ms — 1.5x {@link #maxRttMs()},
      * the rfc 2140 ratio.
      *
      * @return the ceiling in ms
@@ -83,7 +83,7 @@ class TCBShare {
     }
 
     /**
-     * Maximum window size for TCB sharing from config.
+     * <p>Maximum window size for TCB sharing from config.
      * Tunable via {@code i2p.streaming.maxSlowStartWindow} (default: 64).
      *
      * @return the maximum window size
@@ -93,7 +93,7 @@ class TCBShare {
     }
 
     /**
-     * Creates a new TCB share cache.
+     * <p>Creates a new TCB share cache.
      *
      * @param ctx the application context
      * @param timer the timer the cache's expiration sweep is scheduled on
@@ -121,7 +121,7 @@ class TCBShare {
     }
 
     /**
-     * Cannot be restarted.
+     * <p>Cannot be restarted.
      */
     public void stop() {
         _cleaner.cancel();
@@ -129,7 +129,7 @@ class TCBShare {
     }
 
     /**
-     * Retrieve cached TCB parameters and apply them to the connection's options.
+     * <p>Retrieve cached TCB parameters and apply them to the connection's options.
      *
      * @param con the connection to update from the cache
      */
@@ -163,7 +163,7 @@ class TCBShare {
     }
 
     /**
-     * Store the connection's current TCB parameters into the cache.
+     * <p>Store the connection's current TCB parameters into the cache.
      *
      * @param con the connection whose parameters to cache
      */
@@ -215,20 +215,20 @@ class TCBShare {
     }
 
     /**
-     * A cached entry holding dampened TCB parameters for a remote peer.
+     * <p>A cached entry holding dampened TCB parameters for a remote peer.
      */
     private class Entry {
-        /** The round trip time estimate, in ms. */
+        /** <p>The round trip time estimate, in ms. */
         int _rtt;
-        /** The congestion window estimate. */
+        /** <p>The congestion window estimate. */
         int _wdw;
-        /** The RTT deviation estimate. */
+        /** <p>The RTT deviation estimate. */
         int _rttDev;
-        /** When the entry was last updated. */
+        /** <p>When the entry was last updated. */
         long _updated;
 
         /**
-         * Creates a new entry with the given initial values.
+         * <p>Creates a new entry with the given initial values.
          *
          * @param ms the initial RTT in milliseconds
          * @param wdw the initial window size
@@ -241,13 +241,13 @@ class TCBShare {
             _updated = _context.clock().now();
         }
         /**
-         * Returns the round trip time estimate.
+         * <p>Returns the round trip time estimate.
          *
          * @return the estimate, in ms
          */
         public synchronized int getRTT() { return _rtt; }
         /**
-         * Sets the round trip time estimate.
+         * <p>Sets the round trip time estimate.
          *
          * @param ms the estimate, in ms
          */
@@ -258,13 +258,13 @@ class TCBShare {
             _updated = _context.clock().now();
         }
         /**
-         * Returns the RTT deviation estimate.
+         * <p>Returns the RTT deviation estimate.
          *
          * @return the estimate, in ms
          */
         public synchronized int getRTTDev() { return _rttDev; }
         /**
-         * Sets the RTT deviation estimate.
+         * <p>Sets the RTT deviation estimate.
          *
          * @param count the new RTT deviation sample, in ms
          */
@@ -275,13 +275,13 @@ class TCBShare {
             _updated = _context.clock().now();
         }
         /**
-         * Returns the congestion window estimate.
+         * <p>Returns the congestion window estimate.
          *
          * @return the estimate, in bytes
          */
         public synchronized int getWindowSize() { return _wdw; }
         /**
-         * Sets the congestion window estimate.
+         * <p>Sets the congestion window estimate.
          *
          * @param wdw the new window sample, in bytes
          */
@@ -292,7 +292,7 @@ class TCBShare {
             _updated = _context.clock().now();
         }
         /**
-         * Checks whether the entry has gone unused past the expire time.
+         * <p>Checks whether the entry has gone unused past the expire time.
          *
          * @return true if expired
          */
@@ -302,11 +302,11 @@ class TCBShare {
     }
 
     /**
-     * Periodic timer event that removes expired entries from the cache.
+     * <p>Periodic timer event that removes expired entries from the cache.
      */
     private class CleanEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Builds the timer that cleans expired entries.
+         * <p>Builds the timer that cleans expired entries.
          *
          * @param timer the timer to schedule on
          */

@@ -16,7 +16,7 @@ import net.i2p.data.SessionKey;
 import net.i2p.data.TunnelId;
 
 /**
- * Contains the delivery instructions for garlic cloves.
+ * <p>Contains the delivery instructions for garlic cloves.
  * Generic "delivery instructions" are used both in tunnel messages and in
  * garlic cloves, with slight differences. However, the tunnel message generator
  * TrivialPreprocessor and reader FragmentHandler do not use this class,
@@ -24,58 +24,58 @@ import net.i2p.data.TunnelId;
  *
  */
 public class DeliveryInstructions extends DataStructureImpl {
-    /** 0-3, set by delivery mode constants. */
+    /** <p>0-3, set by delivery mode constants. */
     private int _deliveryMode;
     /**
-     * Delivery mode keeping the message on this router.
+     * <p>Delivery mode keeping the message on this router.
      */
     public final static int DELIVERY_MODE_LOCAL = 0;
     /**
-     * Delivery mode sending the message to a destination's client.
+     * <p>Delivery mode sending the message to a destination's client.
      */
     public final static int DELIVERY_MODE_DESTINATION = 1;
     /**
-     * Delivery mode sending the message to a router's transport.
+     * <p>Delivery mode sending the message to a router's transport.
      */
     public final static int DELIVERY_MODE_ROUTER = 2;
     /**
-     * Delivery mode sending the message into a named tunnel.
+     * <p>Delivery mode sending the message into a named tunnel.
      */
     public final static int DELIVERY_MODE_TUNNEL = 3;
-    /** Hash of the destination for DESTINATION mode. */
+    /** <p>Hash of the destination for DESTINATION mode. */
     private Hash _destinationHash;
-    /** Hash of the router for ROUTER or TUNNEL mode. */
+    /** <p>Hash of the router for ROUTER or TUNNEL mode. */
     private Hash _routerHash;
-    /** Tunnel ID for TUNNEL mode. */
+    /** <p>Tunnel ID for TUNNEL mode. */
     private TunnelId _tunnelId;
-    /** Whether a delivery delay was requested. */
+    /** <p>Whether a delivery delay was requested. */
     private boolean _delayRequested;
-    /** Delay duration in seconds (obsolete, not implemented). */
+    /** <p>Delay duration in seconds (obsolete, not implemented). */
     private long _delaySeconds;
 
-    /** Flag bit pattern for local delivery mode. */
+    /** <p>Flag bit pattern for local delivery mode. */
     private final static int FLAG_MODE_LOCAL = 0;
-    /** Flag bit pattern for destination delivery mode. */
+    /** <p>Flag bit pattern for destination delivery mode. */
     private final static int FLAG_MODE_DESTINATION = 1;
-    /** Flag bit pattern for router delivery mode. */
+    /** <p>Flag bit pattern for router delivery mode. */
     private final static int FLAG_MODE_ROUTER = 2;
-    /** Flag bit pattern for tunnel delivery mode. */
+    /** <p>Flag bit pattern for tunnel delivery mode. */
     private final static int FLAG_MODE_TUNNEL = 3;
 
-    /** Bitmask isolating the mode field in the flag byte. */
+    /** <p>Bitmask isolating the mode field in the flag byte. */
     private final static int FLAG_MODE = 96;
-    /** Bitmask for the delay-requested flag. */
+    /** <p>Bitmask for the delay-requested flag. */
     private final static int FLAG_DELAY = 16;
 
     /**
-     * Immutable local instructions, no options.
+     * <p>Immutable local instructions, no options.
      *
      * @since 0.9.9
      */
     public static final DeliveryInstructions LOCAL = new LocalInstructions();
 
     /**
-     * Returns immutable local instructions, or new.
+     * <p>Returns immutable local instructions, or new.
      *
      * @param data the buffer holding the encoded delivery instructions
      * @param offset the index within data of the flags byte starting the instructions
@@ -91,84 +91,84 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Creates instructions with an unset delivery mode of -1.
+     * <p>Creates instructions with an unset delivery mode of -1.
      */
     public DeliveryInstructions() {
         _deliveryMode = -1;
     }
 
     /**
-     * For cloves only (not tunnels), default null
+     * <p>For cloves only (not tunnels), default null
      * Unused — always returns null, feature not implemented.
      * @return the encryption key
      */
     public SessionKey getEncryptionKey() { return /* _encryptionKey */ null; }
 
     /**
-     * Default -1.
+     * <p>Default -1.
      *
      * @return the delivery mode, 0 through 3, or -1 when no mode has been set
      */
     public int getDeliveryMode() { return _deliveryMode; }
 
     /**
-     * Delivery mode of the message.
+     * <p>Delivery mode of the message.
      *
      * @param mode 0-3
      */
     public void setDeliveryMode(int mode) { _deliveryMode = mode; }
 
     /**
-     * Default null.
+     * <p>Default null.
      *
      * @return the destination hash, or null unless the mode is DESTINATION
      */
     public Hash getDestination() { return _destinationHash; }
 
     /**
-     * Required for DESTINATION.
+     * <p>Required for DESTINATION.
      *
      * @param dest the destination to deliver to
      */
     public void setDestination(Hash dest) { _destinationHash = dest; }
 
     /**
-     * Default null.
+     * <p>Default null.
      *
      * @return the router hash, or null unless the mode is ROUTER or TUNNEL
      */
     public Hash getRouter() { return _routerHash; }
 
     /**
-     * Required for ROUTER or TUNNEL.
+     * <p>Required for ROUTER or TUNNEL.
      *
      * @param router the router to deliver to
      */
     public void setRouter(Hash router) { _routerHash = router; }
 
     /**
-     * Default null.
+     * <p>Default null.
      *
      * @return the tunnel to deliver to, or null unless the mode is TUNNEL
      */
     public TunnelId getTunnelId() { return _tunnelId; }
 
     /**
-     * Required for TUNNEL.
+     * <p>Required for TUNNEL.
      *
      * @param id the tunnel to deliver to
      */
     public void setTunnelId(TunnelId id) { _tunnelId = id; }
 
     /**
-     * Defaults to false.
+     * <p>Defaults to false.
      * Obsolete — delay not implemented in this release.
      * @return the delay requested
      */
     public boolean getDelayRequested() { return _delayRequested; }
 
     /**
-     * Defaults to false.
+     * <p>Defaults to false.
      * Obsolete — delay not implemented in this release.
      *
      * @param req true to request delayed delivery; the request is stored but never acted on
@@ -176,14 +176,14 @@ public class DeliveryInstructions extends DataStructureImpl {
     public void setDelayRequested(boolean req) { _delayRequested = req; }
 
     /**
-     * Defaults to 0.
+     * <p>Defaults to 0.
      * Obsolete — delay not implemented in this release.
      * @return the delay seconds
      */
     public long getDelaySeconds() { return _delaySeconds; }
 
     /**
-     * Defaults to 0.
+     * <p>Defaults to 0.
      * Obsolete — delay not implemented in this release.
      *
      * @param seconds the delay to request, in seconds; stored but never acted on
@@ -191,7 +191,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     public void setDelaySeconds(long seconds) { _delaySeconds = seconds; }
 
     /**
-     * Not supported, use readBytes(byte[], int).
+     * <p>Not supported, use readBytes(byte[], int).
      * @throws UnsupportedOperationException always; the stream form is not implemented
      */
     public void readBytes(InputStream in) {
@@ -199,7 +199,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Populate the delivery instructions from the byte array, starting at the given offset.
+     * <p>Populate the delivery instructions from the byte array, starting at the given offset.
      *
      * @param data the buffer holding the encoded delivery instructions
      * @param offset the index within data of the flags byte starting the instructions
@@ -251,7 +251,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Extract the delivery mode from the flags byte.
+     * <p>Extract the delivery mode from the flags byte.
      *
      * @param flags the raw flags byte from the wire
      * @return the delivery mode, 0-3, held in the two high bits
@@ -263,7 +263,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Whether the delay flag is set in the flags byte.
+     * <p>Whether the delay flag is set in the flags byte.
      *
      * @param flags the raw flags byte from the wire
      * @return true if the delay bit is set
@@ -273,7 +273,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Encodes the current delivery mode and delay into flag byte.
+     * <p>Encodes the current delivery mode and delay into flag byte.
      *
      * @return the flags byte: the delivery mode in the two high bits, plus the
      *         delay bit set if a delay was requested
@@ -300,7 +300,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Size of the serialized additional delivery info in bytes.
+     * <p>Size of the serialized additional delivery info in bytes.
      *
      * @return the total size of the destination or router hash, tunnel ID and
      *         delay fields required by the current delivery mode
@@ -333,7 +333,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Serializes additional delivery info (hash, tunnel ID, delay) into buffer.
+     * <p>Serializes additional delivery info (hash, tunnel ID, delay) into buffer.
      *
      * @param rv the buffer to write into, large enough for the current mode
      * @param offset where in the buffer to start writing
@@ -371,7 +371,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Not supported, use writeBytes(byte[], int).
+     * <p>Not supported, use writeBytes(byte[], int).
      * @throws UnsupportedOperationException always; the stream form is not implemented
      */
     public void writeBytes(OutputStream out) {
@@ -379,7 +379,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Serialize the delivery instructions into the byte array, starting at the given offset.
+     * <p>Serialize the delivery instructions into the byte array, starting at the given offset.
      *
      * @param target the buffer to serialize into
      * @param offset the index within target of the first byte written
@@ -395,7 +395,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Size of the serialized delivery instructions in bytes.
+     * <p>Size of the serialized delivery instructions in bytes.
      * @return the flags byte plus any mode-specific fields
      */
     public int getSize() {
@@ -403,7 +403,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Compare the delivery instructions for equality, including mode, delay, and target fields.
+     * <p>Compare the delivery instructions for equality, including mode, delay, and target fields.
      */
     @Override
     public boolean equals(Object obj) {
@@ -420,7 +420,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * Hash code combining the delay, mode, and target fields.
+     * <p>Hash code combining the delay, mode, and target fields.
      * @return the hash code
      */
     @Override
@@ -434,7 +434,7 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * String form for debugging, showing the mode and any delay or target fields.
+     * <p>String form for debugging, showing the mode and any delay or target fields.
      */
     @Override
     public String toString() {
@@ -461,26 +461,26 @@ public class DeliveryInstructions extends DataStructureImpl {
     }
 
     /**
-     * An immutable local delivery instructions with no options
+     * <p>An immutable local delivery instructions with no options
      * for efficiency.
      *
      * @since 0.9.9
      */
     private static final class LocalInstructions extends DeliveryInstructions {
         /**
-         * Local delivery with no options, the mode fixed to LOCAL.
+         * <p>Local delivery with no options, the mode fixed to LOCAL.
          */
         private LocalInstructions() {}
 
         /**
-         * Delivery mode for this local delivery.
+         * <p>Delivery mode for this local delivery.
          * @return the delivery mode
          */
         @Override
         public int getDeliveryMode() { return DELIVERY_MODE_LOCAL; }
 
         /**
-         * Throws, as local delivery instructions are immutable.
+         * <p>Throws, as local delivery instructions are immutable.
          */
         @Override
         public void setDeliveryMode(int mode) {
@@ -488,7 +488,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Throws, as local delivery instructions are immutable.
+         * <p>Throws, as local delivery instructions are immutable.
          */
         @Override
         public void setDestination(Hash dest) {
@@ -496,7 +496,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Throws, as local delivery instructions are immutable.
+         * <p>Throws, as local delivery instructions are immutable.
          */
         @Override
         public void setRouter(Hash router) {
@@ -504,7 +504,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Throws, as local delivery instructions are immutable.
+         * <p>Throws, as local delivery instructions are immutable.
          */
         @Override
         public void setTunnelId(TunnelId id) {
@@ -512,7 +512,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Throws, as local delivery instructions are immutable.
+         * <p>Throws, as local delivery instructions are immutable.
          */
         @Override
         public void setDelayRequested(boolean req) {
@@ -520,7 +520,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Throws, as local delivery instructions are immutable.
+         * <p>Throws, as local delivery instructions are immutable.
          */
         @Override
         public void setDelaySeconds(long seconds) {
@@ -528,7 +528,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Throws, as local delivery instructions are immutable.
+         * <p>Throws, as local delivery instructions are immutable.
          */
         @Override
         public int readBytes(byte[] data, int offset) {
@@ -536,7 +536,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Writes the zero flag byte, as local delivery has no additional info.
+         * <p>Writes the zero flag byte, as local delivery has no additional info.
          */
         @Override
         public int writeBytes(byte[] target, int offset) {
@@ -545,7 +545,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * Local delivery serializes to a single flag byte.
+         * <p>Local delivery serializes to a single flag byte.
          * @return always 1
          */
         @Override
@@ -554,7 +554,7 @@ public class DeliveryInstructions extends DataStructureImpl {
         }
 
         /**
-         * String form for debugging.
+         * <p>String form for debugging.
          */
         @Override
         public String toString() {

@@ -1,12 +1,12 @@
 package com.mpatric.mp3agic;
 
-/** Creates the tag implementation a version calls for. */
+/** <p>Creates the tag implementation a version calls for. */
 public final class ID3v2TagFactory {
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ID3v2TagFactory() {}
 
     /**
-     * Creates an appropriate ID3v2 tag object based on the tag version in the byte data.
+     * <p>Creates an appropriate ID3v2 tag object based on the tag version in the byte data.
      *
      * @param bytes the byte array containing the ID3v2 tag data
      * @return an AbstractID3v2Tag implementation appropriate for the tag version
@@ -30,7 +30,7 @@ public final class ID3v2TagFactory {
     }
 
     /**
-     * Makes an ID3v2.2 tag from the bytes of a file's header.
+     * <p>Makes an ID3v2.2 tag from the bytes of a file's header.
      *
      * @param bytes the header bytes
      * @return the new tag
@@ -48,7 +48,7 @@ public final class ID3v2TagFactory {
     }
 
     /**
-     * Performs a sanity check on the ID3v2 tag data to ensure it's valid and supported.
+     * <p>Performs a sanity check on the ID3v2 tag data to ensure it's valid and supported.
      *
      * @param bytes the byte array containing the ID3v2 tag data
      * @throws NoSuchTagException if no valid ID3v2 tag identifier is found or the buffer is too short

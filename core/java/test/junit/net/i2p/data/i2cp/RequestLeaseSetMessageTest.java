@@ -17,7 +17,7 @@ import net.i2p.data.TunnelIdTest;
 import java.util.Date;
 
 /**
- * Test harness for loading / storing RequestLeaseSetMessage objects.
+ * <p>Test harness for loading / storing RequestLeaseSetMessage objects.
  *
  */
 public class RequestLeaseSetMessageTest extends I2CPTstBase {

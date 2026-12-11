@@ -8,24 +8,24 @@ import net.i2p.client.naming.HostTxtEntry;
 import net.i2p.util.PortMapper;
 
 /**
- * An iterator over the subscriptions in a SubscriptionList.  Note that this iterator
+ * <p>An iterator over the subscriptions in a SubscriptionList.  Note that this iterator
  * returns AddressBook objects, and not Subscription objects.
  * Yes, the EepGet fetch() is done in here in {@link #next()}.
  *
  */
 class SubscriptionIterator implements Iterator<AddressBook> {
 
-    /** The subscriptions being walked. */
+    /** <p>The subscriptions being walked. */
     private final Iterator<Subscription> subIterator;
-    /** Proxy to fetch the subscription through, if any. */
+    /** <p>Proxy to fetch the subscription through, if any. */
     private final String proxyHost;
-    /** Port of that proxy. */
+    /** <p>Port of that proxy. */
     private final int proxyPort;
-    /** Pause between fetches, in ms. */
+    /** <p>Pause between fetches, in ms. */
     private final long delay;
 
     /**
-     * Construct a SubscriptionIterator using the Subscriptions in List subscriptions.
+     * <p>Construct a SubscriptionIterator using the Subscriptions in List subscriptions.
      *
      * @param subscriptions
      *            List of Subscription objects that represent address books.
@@ -41,7 +41,7 @@ class SubscriptionIterator implements Iterator<AddressBook> {
     }
 
     /**
-     * {@inheritDoc}
+     * <p>{@inheritDoc}
      * @return whether next is present
      */
     @Override
@@ -50,7 +50,7 @@ class SubscriptionIterator implements Iterator<AddressBook> {
     }
 
     /**
-     * Fetch the next subscription's address book, if the delay has been met.
+     * <p>Fetch the next subscription's address book, if the delay has been met.
      *
      * @return non-null AddressBook (empty if the minimum delay has not been met,
      *         or there is no proxy tunnel, or the fetch otherwise fails)
@@ -70,7 +70,7 @@ class SubscriptionIterator implements Iterator<AddressBook> {
     }
 
     /**
-     * Not supported.
+     * <p>Not supported.
      *
      * @throws UnsupportedOperationException if {@link #remove()} is called on this iterator
      */

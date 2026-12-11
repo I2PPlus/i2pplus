@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests the pure storm gate {@link PacketLocal#isNackStorm}, the first half of
+ * <p>Tests the pure storm gate {@link PacketLocal#isNackStorm}, the first half of
  * the fast-retransmit decision.
  *
  * <p>The decision itself is the most consequential branch in loss recovery, and
@@ -24,14 +24,14 @@ import org.junit.Test;
 public class PacketNackStormTest {
 
     /**
-     * The storm-gate cases. Every case calls the static predicate, so the
+     * <p>The storm-gate cases. Every case calls the static predicate, so the
      * instance holds no state and needs no packet, connection or session.
      */
     public PacketNackStormTest() {
     }
 
     /**
-     * Below the threshold there is no storm and nothing to decide. The old code
+     * <p>Below the threshold there is no storm and nothing to decide. The old code
      * logged "not resending on the NACK storm" for these, about a storm that
      * had not happened, and counted them as if a decision had been made.
      */
@@ -44,7 +44,7 @@ public class PacketNackStormTest {
     }
 
     /**
-     * The boundary sits on the threshold itself, read from its declaration so
+     * <p>The boundary sits on the threshold itself, read from its declaration so
      * the case cannot drift from it.
      */
     @Test
@@ -55,7 +55,7 @@ public class PacketNackStormTest {
     }
 
     /**
-     * A packet already fast-retransmitted cannot trigger a second storm: the
+     * <p>A packet already fast-retransmitted cannot trigger a second storm: the
      * trigger is one-shot per packet, and re-counting later NACKs as declines
      * would make the declined stat track the peer's NACK rate instead of our
      * decisions.
@@ -68,7 +68,7 @@ public class PacketNackStormTest {
     }
 
     /**
-     * With the connection gone there is nothing to retransmit through, and the
+     * <p>With the connection gone there is nothing to retransmit through, and the
      * RTT the trust test needs is not readable either.
      */
     @Test
@@ -79,7 +79,7 @@ public class PacketNackStormTest {
     }
 
     /**
-     * A storm stays a storm as the NACK count climbs - the peer keeps asking
+     * <p>A storm stays a storm as the NACK count climbs - the peer keeps asking
      * and the decision is still owed until the packet is retransmitted.
      */
     @Test

@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The cooldown a peer serves after it fails to acknowledge our SYN-ACK.
+ * <p>The cooldown a peer serves after it fails to acknowledge our SYN-ACK.
  * <p>A peer that never ACKs retries as soon as we close, and every retry buys the
  * whole handshake window again: measured on a live router, 1,036 SYN-ACK give-ups
  * in 30 minutes, 62 of them from a single peer, each one 8 sends over 16s, with
@@ -25,24 +25,24 @@ import org.junit.Test;
  */
 public class ConnectionSynAckCooldownTest {
 
-    /** The configured base: {@code i2p.streaming.synAckCooldownMs}. */
+    /** <p>The configured base: {@code i2p.streaming.synAckCooldownMs}. */
     private static final long BASE_MS = 30 * 1000L;
 
-    /** The ceiling the escalating window may reach. */
+    /** <p>The ceiling the escalating window may reach. */
     private static final long CEILING_MS = 10 * 60 * 1000L;
 
-    /** The measured handshake window a give-up spends. */
+    /** <p>The measured handshake window a give-up spends. */
     private static final long MEASURED_WINDOW_MS = 16 * 1000L;
 
     private static final long NOW = 1_764_000_000_000L;
 
-    /** A peer with no failure record is never refused. */
+    /** <p>A peer with no failure record is never refused. */
     @Test
     public void aPeerThatHasNeverFailedIsAllowed() {
         assertFalse(ConnectionManager.synAckCooldownActive(null, NOW, BASE_MS));
     }
 
-    /** A disabled cooldown allows every handshake, whatever the record says. */
+    /** <p>A disabled cooldown allows every handshake, whatever the record says. */
     @Test
     public void aDisabledCooldownAllowsEveryHandshake() {
         long[] record = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
@@ -53,7 +53,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * One give-up is a path problem, not a peer problem, so it refuses nothing:
+     * <p>One give-up is a path problem, not a peer problem, so it refuses nothing:
      * the peer gets a full handshake window again on its next SYN.
      */
     @Test
@@ -67,7 +67,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * The second spaced give-up arms the cooldown for the base window, and the
+     * <p>The second spaced give-up arms the cooldown for the base window, and the
      * refusal expires by itself at the end of it.
      */
     @Test
@@ -84,7 +84,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * Two give-ups inside one spacing window are one event, and one event must not
+     * <p>Two give-ups inside one spacing window are one event, and one event must not
      * refuse anybody: a browser whose six asset streams all died in the same stall
      * is a demonstrably alive peer.
      */
@@ -99,7 +99,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * The arm threshold is two, not one and not three: one punishes a temporary
+     * <p>The arm threshold is two, not one and not three: one punishes a temporary
      * hole on our own side, and three makes a peer buy three full handshake
      * windows before the refusal starts.
      */
@@ -109,7 +109,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * The base has to cover the window the failure cost, or the cooldown is paid
+     * <p>The base has to cover the window the failure cost, or the cooldown is paid
      * back in full by the very next attempt and nothing is saved.
      */
     @Test
@@ -118,7 +118,7 @@ public class ConnectionSynAckCooldownTest {
                    BASE_MS > MEASURED_WINDOW_MS);
     }
 
-    /** Consecutive failures double the window, up to the ceiling. */
+    /** <p>Consecutive failures double the window, up to the ceiling. */
     @Test
     public void consecutiveGiveUpsDoubleTheWindow() {
         long[] first = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
@@ -135,7 +135,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * A burst of give-ups is one failure, not several: six browser assets from one
+     * <p>A burst of give-ups is one failure, not several: six browser assets from one
      * page all die in the same stall, and counting each one would lock a
      * demonstrably alive peer out for minutes.
      */
@@ -151,7 +151,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * The record must stop being worth keeping once it can no longer arm any
+     * <p>The record must stop being worth keeping once it can no longer arm any
      * window, or a peer that moved on is refused forever.
      */
     @Test
@@ -163,7 +163,7 @@ public class ConnectionSynAckCooldownTest {
     }
 
     /**
-     * A handshake failure is not a stream death: the third element of the record
+     * <p>A handshake failure is not a stream death: the third element of the record
      * says a later connect success may forget it, which is what keeps one bad
      * handshake from pricing every future connect to that peer.
      */

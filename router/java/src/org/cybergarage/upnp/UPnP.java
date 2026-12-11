@@ -12,7 +12,7 @@ import org.cybergarage.util.Debug;
 import org.cybergarage.xml.Parser;
 
 /**
- * Global utility class for UPnP framework configuration and operations.
+ * <p>Global utility class for UPnP framework configuration and operations.
  *
  * <p>This class provides static methods and constants for configuring the UPnP framework, including
  * network settings, XML parser configuration, and utility functions for UUID generation, server
@@ -25,7 +25,7 @@ import org.cybergarage.xml.Parser;
  */
 public class UPnP {
     /**
-     * Every constant, version string and protocol singleton below is static, so an
+     * <p>Every constant, version string and protocol singleton below is static, so an
      * instance carries nothing.
      */
     public UPnP() {}
@@ -35,27 +35,27 @@ public class UPnP {
     ////////////////////////////////////////////////
 
     /**
-     * Name of the system properties used to identifies the default XML Parser.<br>
+     * <p>Name of the system properties used to identifies the default XML Parser.<br>
      * The value of the properties MUST BE the fully qualified class name of<br>
      * XML Parser which CyberLink should use.
      */
     public static final String XML_CLASS_PROPERTTY = "cyberlink.upnp.xml.parser";
 
-    /** Framework name used in server identification. */
+    /** <p>Framework name used in server identification. */
     public static final String NAME = "CyberLinkJava";
 
-    /** Framework version used in server identification. */
+    /** <p>Framework version used in server identification. */
     public static final String VERSION = "3.0";
 
-    /** Number of retry attempts for server operations. */
+    /** <p>Number of retry attempts for server operations. */
     // I2P was 100
     public static final int SERVER_RETRY_COUNT = 4;
 
-    /** Default extra time in seconds before considering a device expired. */
+    /** <p>Default extra time in seconds before considering a device expired. */
     public static final int DEFAULT_EXPIRED_DEVICE_EXTRA_TIME = 60;
 
     /**
-     * Generates the server identification string for UPnP operations.
+     * <p>Generates the server identification string for UPnP operations.
      *
      * @return a server identification string in the format "OS/Version UPnP/1.0
      *         FrameworkName/FrameworkVersion"
@@ -66,54 +66,54 @@ public class UPnP {
         return osName + "/" + osVer + " UPnP/1.0 " + NAME + "/" + VERSION;
     }
 
-    /** INMPR03 protocol identifier. */
+    /** <p>INMPR03 protocol identifier. */
     public static final String INMPR03 = "INMPR03";
 
-    /** INMPR03 protocol version. */
+    /** <p>INMPR03 protocol version. */
     public static final String INMPR03_VERSION = "1.0";
 
-    /** Number of discovery attempts over wireless interfaces for INMPR03. */
+    /** <p>Number of discovery attempts over wireless interfaces for INMPR03. */
     public static final int INMPR03_DISCOVERY_OVER_WIRELESS_COUNT = 4;
 
-    /** Standard XML declaration for UPnP documents. */
+    /** <p>Standard XML declaration for UPnP documents. */
     public static final String XML_DECLARATION = "<?xml version=\"1.0\" encoding=\"utf-8\"?>";
 
-    /** Maximum value for UPnP.org configuration IDs. */
+    /** <p>Maximum value for UPnP.org configuration IDs. */
     public static final int CONFIGID_UPNP_ORG_MAX = 16777215;
 
     ////////////////////////////////////////////////
     //	Enable / Disable
     ////////////////////////////////////////////////
 
-    /** Enable IPv6-only addressing mode. */
+    /** <p>Enable IPv6-only addressing mode. */
     public static final int USE_ONLY_IPV6_ADDR = 1;
 
-    /** Enable loopback address usage. */
+    /** <p>Enable loopback address usage. */
     public static final int USE_LOOPBACK_ADDR = 2;
 
-    /** Enable IPv6 link-local scope addresses. */
+    /** <p>Enable IPv6 link-local scope addresses. */
     public static final int USE_IPV6_LINK_LOCAL_SCOPE = 3;
 
-    /** Enable IPv6 subnet scope addresses. */
+    /** <p>Enable IPv6 subnet scope addresses. */
     public static final int USE_IPV6_SUBNET_SCOPE = 4;
 
-    /** Enable IPv6 administrative scope addresses. */
+    /** <p>Enable IPv6 administrative scope addresses. */
     public static final int USE_IPV6_ADMINISTRATIVE_SCOPE = 5;
 
-    /** Enable IPv6 site-local scope addresses. */
+    /** <p>Enable IPv6 site-local scope addresses. */
     public static final int USE_IPV6_SITE_LOCAL_SCOPE = 6;
 
-    /** Enable IPv6 global scope addresses. */
+    /** <p>Enable IPv6 global scope addresses. */
     public static final int USE_IPV6_GLOBAL_SCOPE = 7;
 
-    /** Enable SSDP search responses on multiple interfaces. */
+    /** <p>Enable SSDP search responses on multiple interfaces. */
     public static final int USE_SSDP_SEARCHRESPONSE_MULTIPLE_INTERFACES = 8;
 
-    /** Enable IPv4-only addressing mode. */
+    /** <p>Enable IPv4-only addressing mode. */
     public static final int USE_ONLY_IPV4_ADDR = 9;
 
     /**
-     * Enables a specific UPnP framework feature or configuration option.
+     * <p>Enables a specific UPnP framework feature or configuration option.
      *
      * @param value the feature to enable (one of the USE_* constants)
      */
@@ -163,7 +163,7 @@ public class UPnP {
     }
 
     /**
-     * Disables a specific UPnP framework feature or configuration option.
+     * <p>Disables a specific UPnP framework feature or configuration option.
      *
      * @param value the feature to disable (one of the USE_* constants)
      */
@@ -188,7 +188,7 @@ public class UPnP {
     }
 
     /**
-     * Checks if a specific UPnP framework feature or configuration option is enabled.
+     * <p>Checks if a specific UPnP framework feature or configuration option is enabled.
      *
      * @param value the feature to check (one of the USE_* constants)
      * @return true if the feature is enabled, false otherwise
@@ -216,7 +216,7 @@ public class UPnP {
     ////////////////////////////////////////////////
 
     /**
-     * Formats a seed as a uuid-like string.
+     * <p>Formats a seed as a uuid-like string.
      *
      * @param seed the number to format
      * @return the uuid string
@@ -231,7 +231,7 @@ public class UPnP {
     }
 
     /**
-     * Creates a unique UUID for UPnP device identification.
+     * <p>Creates a unique UUID for UPnP device identification.
      *
      * @return a UUID string in the standard UPnP format
      */
@@ -252,7 +252,7 @@ public class UPnP {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a boot ID for UPnP device identification.
+     * <p>Creates a boot ID for UPnP device identification.
      *
      * @return a boot ID based on the current system time in seconds
      */
@@ -265,7 +265,7 @@ public class UPnP {
     ////////////////////////////////////////////////
 
     /**
-     * Calculates a configuration ID from the given XML configuration.
+     * <p>Calculates a configuration ID from the given XML configuration.
      *
      * @param configXml the XML configuration string
      * @return the calculated configuration ID
@@ -289,7 +289,7 @@ public class UPnP {
     private static Parser xmlParser;
 
     /**
-     * Sets the XML parser to be used by the UPnP framework.
+     * <p>Sets the XML parser to be used by the UPnP framework.
      *
      * @param parser the XML parser implementation
      */
@@ -299,7 +299,7 @@ public class UPnP {
     }
 
     /**
-     * Gets the XML parser used by the UPnP framework.
+     * <p>Gets the XML parser used by the UPnP framework.
      *
      * @return the XML parser implementation
      * @throws RuntimeException if no XML parser is available
@@ -317,7 +317,7 @@ public class UPnP {
     }
 
     /**
-     * This method loads the default XML Parser using the following behavior: - First if present
+     * <p>This method loads the default XML Parser using the following behavior: - First if present
      * loads the parsers specified by the system property {@link UPnP#XML_CLASS_PROPERTTY}<br>
      * - Second by a fall-back technique, it tries to load the XMLParser from one<br>
      * of the following classes: {@link org.cybergarage.xml.parser.JaxpParser}, {@code kXML2Parser}, {@code XercesParser}
@@ -357,14 +357,14 @@ public class UPnP {
     //	TTL
     ////////////////////////////////////////////////
 
-    /** Default time-to-live value for multicast packets. */
+    /** <p>Default time-to-live value for multicast packets. */
     public static final int DEFAULT_TTL = 4;
 
-    /** Hops a search message may cross. */
+    /** <p>Hops a search message may cross. */
     private static int timeToLive = DEFAULT_TTL;
 
     /**
-     * Sets the time-to-live value for multicast packets.
+     * <p>Sets the time-to-live value for multicast packets.
      *
      * @param value the TTL value to set
      */
@@ -373,7 +373,7 @@ public class UPnP {
     }
 
     /**
-     * Gets the current time-to-live value for multicast packets.
+     * <p>Gets the current time-to-live value for multicast packets.
      *
      * @return the current TTL value
      */
@@ -406,7 +406,7 @@ public class UPnP {
     }
 
     /**
-     * Initializes the UPnP framework. This method ensures the static initialization block is
+     * <p>Initializes the UPnP framework. This method ensures the static initialization block is
      * executed.
      */
     public static final void initialize() {

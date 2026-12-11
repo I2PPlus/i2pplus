@@ -10,27 +10,27 @@ package net.i2p.router;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Base implementation of a Job
+ * <p>Base implementation of a Job
  * <p>
  * For use by the router only. Not to be used by applications or plugins.
  */
 public abstract class JobImpl implements Job {
-    /** The router context the job runs in. */
+    /** <p>The router context the job runs in. */
     private final RouterContext _context;
-    /** When the job was scheduled and ran. */
+    /** <p>When the job was scheduled and ran. */
     private final JobTiming _timing;
-    /** Hands out the next job id. */
+    /** <p>Hands out the next job id. */
     private static final AtomicLong _idSrc = new AtomicLong();
     /**
-     * Unique job identifier. Public so the job number can be referenced for
+     * <p>Unique job identifier. Public so the job number can be referenced for
      * tunnel builds on /jobs.
      */
     public final long _id;
-    /** When the job was last made ready, in ms. */
+    /** <p>When the job was last made ready, in ms. */
     private volatile long _madeReadyOn;
 
     /**
-     * Create a new JobImpl.
+     * <p>Create a new JobImpl.
      *
      * @param context the router context that will run this job
      */
@@ -41,28 +41,28 @@ public abstract class JobImpl implements Job {
     }
 
     /**
-     * The unique job ID for this job.
+     * <p>The unique job ID for this job.
      *
      * @return the unique job identifier
      */
     public long getJobId() { return _id; }
 
     /**
-     * The timing object for this job.
+     * <p>The timing object for this job.
      *
      * @return the JobTiming object controlling when this job runs
      */
     public JobTiming getTiming() { return _timing; }
 
     /**
-     * The router context that this job belongs to.
+     * <p>The router context that this job belongs to.
      *
      * @return the RouterContext for this job
      */
     public final RouterContext getContext() { return _context; }
 
     /**
-     * What this job is, for a log line: its id and its class, unbracketed.
+     * <p>What this job is, for a log line: its id and its class, unbracketed.
      * Square brackets are the one form the console log viewer parses as a hash,
      * and a job id is not one, so the old {@code [Job 12345] ClassName} rendered
      * as a broken link.
@@ -76,14 +76,14 @@ public abstract class JobImpl implements Job {
     }
 
     /**
-     * The timestamp when this job was last made ready for execution.
+     * <p>The timestamp when this job was last made ready for execution.
      *
      * @return timestamp in milliseconds when job was made ready, or 0 if not yet ready
      */
     public long getMadeReadyOn() { return _madeReadyOn; }
 
     /**
-     * For JobQueue only, not for external use.
+     * <p>For JobQueue only, not for external use.
      *
      * @param now the current time in milliseconds
      * @since 0.9.55
@@ -92,14 +92,14 @@ public abstract class JobImpl implements Job {
 
 
     /**
-     * Default implementation does nothing.
+     * <p>Default implementation does nothing.
      * Called when the job is dropped due to router overload.
      * Subclasses can override to perform cleanup or requeueing of other tasks.
      */
     public void dropped() {}
 
     /**
-     * Requeue this job to run after the specified delay.
+     * <p>Requeue this job to run after the specified delay.
      * Warning - only call this from runJob() or if the Job is not already queued,
      * otherwise it may get the job queue out of order.
      *

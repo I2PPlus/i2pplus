@@ -19,7 +19,7 @@ import net.i2p.util.Clock;
 import org.junit.Test;
 
 /**
- * Tests for the restart/shutdown drain of the batched first-test subsystem:
+ * <p>Tests for the restart/shutdown drain of the batched first-test subsystem:
  * batch state is isolated per router context ({@link TestJob#batchState}),
  * {@link TestJob#beginBatchReset} empties everything a restart would
  * otherwise outlive (buffer, key set, pump flag, gauges, live instances)

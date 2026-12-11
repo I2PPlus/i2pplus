@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * {@link I2PTunnelRunner#browserWriteStalled} — the arming decision for the
+ * <p>{@link I2PTunnelRunner#browserWriteStalled} — the arming decision for the
  * browser-write stall watchdog.
  *
  * <p>Only an in-flight write may ever trip the watchdog: an idle tunnel —
@@ -22,25 +22,25 @@ public class BrowserWriteStallTest {
     private static final long START_MS = 2_000_000L;
     private static final long THRESHOLD_MS = I2PTunnelRunner.BROWSER_WRITE_STALL_MS;
 
-    /** No write in flight (stamp 0): never stalled, no matter how idle. */
+    /** <p>No write in flight (stamp 0): never stalled, no matter how idle. */
     @Test
     public void testIdleNeverStalled() {
         assertFalse(I2PTunnelRunner.browserWriteStalled(0, START_MS + 10 * THRESHOLD_MS, THRESHOLD_MS));
     }
 
-    /** Write in flight but under the threshold: still patient. */
+    /** <p>Write in flight but under the threshold: still patient. */
     @Test
     public void testInProgressBelowThreshold() {
         assertFalse(I2PTunnelRunner.browserWriteStalled(START_MS, START_MS + THRESHOLD_MS - 1, THRESHOLD_MS));
     }
 
-    /** Write in flight exactly at the threshold: stalled (inclusive boundary). */
+    /** <p>Write in flight exactly at the threshold: stalled (inclusive boundary). */
     @Test
     public void testStalledAtThreshold() {
         assertTrue(I2PTunnelRunner.browserWriteStalled(START_MS, START_MS + THRESHOLD_MS, THRESHOLD_MS));
     }
 
-    /** Non-positive threshold disables the watchdog entirely. */
+    /** <p>Non-positive threshold disables the watchdog entirely. */
     @Test
     public void testDisabledWithNonPositiveThreshold() {
         assertFalse(I2PTunnelRunner.browserWriteStalled(START_MS, START_MS + 10 * THRESHOLD_MS, 0));
@@ -48,7 +48,7 @@ public class BrowserWriteStallTest {
     }
 
     /**
-     * The write threshold must not be tighter than the I2P-side body-stall
+     * <p>The write threshold must not be tighter than the I2P-side body-stall
      * read timeout: a transfer whose I2P side is merely slow (not stalled)
      * can legitimately take that long per chunk toward a slow browser.
      */

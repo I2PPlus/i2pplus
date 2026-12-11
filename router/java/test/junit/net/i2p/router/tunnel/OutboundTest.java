@@ -17,7 +17,7 @@ import net.i2p.data.TunnelId;
 import net.i2p.router.RouterContext;
 
 /**
- * Quick unit test for base functionality of outbound tunnel
+ * <p>Quick unit test for base functionality of outbound tunnel
  * operation.
  *
  */

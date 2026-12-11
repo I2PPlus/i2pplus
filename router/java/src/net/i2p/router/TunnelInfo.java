@@ -11,11 +11,11 @@ import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 
 /**
- * Defines the information associated with a tunnel.
+ * <p>Defines the information associated with a tunnel.
  */
 public interface TunnelInfo {
     /**
-     * The tunnel's own name for log output - the nickname and short destination
+     * <p>The tunnel's own name for log output - the nickname and short destination
      * in brackets, with no role or class prefix, for a sentence that already
      * says what kind of tunnel it is.
      *
@@ -26,7 +26,7 @@ public interface TunnelInfo {
     public String toShortName();
 
     /**
-     * The nickname the operator gave the destination this tunnel belongs to, if
+     * <p>The nickname the operator gave the destination this tunnel belongs to, if
      * any. A log line names a tunnel by this rather than by its destination when
      * the destination is our own - a reply going back out the tunnel it arrived
      * on belongs to us, and our own hash in a shared log is a permanent
@@ -38,14 +38,14 @@ public interface TunnelInfo {
     public String getDestinationNickname();
 
     /**
-     * How many peers are there in the tunnel (including the creator)?
+     * <p>How many peers are there in the tunnel (including the creator)?
      *
      * @return the number of hops, counting ourselves if we are the gateway
      */
     public int getLength();
 
     /**
-     * The tunnelId that the given hop receives messages on.
+     * <p>The tunnelId that the given hop receives messages on.
      * The gateway is hop 0.
      *
      * @param hop zero-based position in the tunnel, 0 being the gateway
@@ -53,7 +53,7 @@ public interface TunnelInfo {
      */
     public TunnelId getReceiveTunnelId(int hop);
     /**
-     * The tunnelId that the given hop sends messages on.
+     * <p>The tunnelId that the given hop sends messages on.
      * The gateway is hop 0.
      *
      * @param hop zero-based position in the tunnel, 0 being the gateway
@@ -62,7 +62,7 @@ public interface TunnelInfo {
     public TunnelId getSendTunnelId(int hop);
 
     /**
-     * The peer at the given hop. The gateway is hop 0.
+     * <p>The peer at the given hop. The gateway is hop 0.
      *
      * @param hop zero-based position in the tunnel, 0 being the gateway
      * @return the router hash at that position
@@ -70,7 +70,7 @@ public interface TunnelInfo {
     public Hash getPeer(int hop);
 
     /**
-     * For convenience.
+     * <p>For convenience.
      *
      * @return getPeer(0)
      * @since 0.8.9
@@ -78,7 +78,7 @@ public interface TunnelInfo {
     public Hash getGateway();
 
     /**
-     * For convenience.
+     * <p>For convenience.
      *
      * @return getPeer({@link #getLength()} - 1)
      * @since 0.8.9
@@ -86,7 +86,7 @@ public interface TunnelInfo {
     public Hash getEndpoint();
 
     /**
-     * For convenience.
+     * <p>For convenience.
      *
      * @return {@link #isInbound()} ? getGateway() : getEndpoint()
      * @since 0.8.9
@@ -94,56 +94,56 @@ public interface TunnelInfo {
     public Hash getFarEnd();
 
     /**
-     * Is this an inbound tunnel?
+     * <p>Is this an inbound tunnel?
      *
      * @return true if peers at the far end send to us through this tunnel
      */
     public boolean isInbound();
 
     /**
-     * If this is a client tunnel, what destination is it for?
+     * <p>If this is a client tunnel, what destination is it for?
      *
      * @return the destination hash this tunnel serves, or null for a router tunnel
      */
     public Hash getDestination();
 
     /**
-     * The tunnel's expiration time.
+     * <p>The tunnel's expiration time.
      *
      * @return expiration time in milliseconds since epoch
      */
     public long getExpiration();
 
     /**
-     * Record that the tunnel successfully processed a test with the given response time.
+     * <p>Record that the tunnel successfully processed a test with the given response time.
      *
      * @param responseTime the response time in milliseconds
      */
     public void testSuccessful(int responseTime);
 
     /**
-     * The count of messages that have been processed through this tunnel.
+     * <p>The count of messages that have been processed through this tunnel.
      *
      * @return the number of processed messages
      */
     public int getProcessedMessagesCount();
 
     /**
-     * Number of bytes known to have travelled through the tunnel in its lifetime.
+     * <p>Number of bytes known to have travelled through the tunnel in its lifetime.
      *
      * @return the verified byte total accumulated over the tunnel's lifetime
      */
     public long getVerifiedBytesTransferred();
 
     /**
-     * Increment the verified byte count for data successfully sent through the tunnel.
+     * <p>Increment the verified byte count for data successfully sent through the tunnel.
      *
      * @param numBytes the number of bytes to add to the verified total
      */
     public void incrementVerifiedBytesTransferred(int numBytes);
 
     /**
-     * Record that the tunnel carried real (non-test) traffic.  Updated only
+     * <p>Record that the tunnel carried real (non-test) traffic.  Updated only
      * at the real traffic delivery sites. Inbound data arrival
      * (InboundEndpointProcessor) and outbound message dispatch
      * (OutboundClientMessageOneShotJob) — never by TestJob, so test traffic
@@ -153,14 +153,14 @@ public interface TunnelInfo {
     public void recordRealTraffic();
 
     /**
-     * When the tunnel last carried real traffic.
+     * <p>When the tunnel last carried real traffic.
      * @return the timestamp, or 0 if it never carried real traffic
      * @since 0.9.71+
      */
     public long getLastRealTraffic();
 
     /**
-     * Did we reuse this tunnel?
+     * <p>Did we reuse this tunnel?
      *
      * @return true if the tunnel came from an existing pool rather than a fresh build
      * @since 0.8.11
@@ -168,14 +168,14 @@ public interface TunnelInfo {
     public boolean wasReused();
 
     /**
-     * Note that we reused this tunnel.
+     * <p>Note that we reused this tunnel.
      *
      * @since 0.8.11
      */
     public void setReused();
 
     /**
-     * Has the tunnel failed completely?
+     * <p>Has the tunnel failed completely?
      *
      * @return the tunnel failed
      * @since 0.9.53 copied from TunnelCreatorConfig
@@ -183,7 +183,7 @@ public interface TunnelInfo {
     public boolean getTunnelFailed();
 
     /**
-     * The current test status of this tunnel for UI display.
+     * <p>The current test status of this tunnel for UI display.
      *
      * @return the current test status (UNTESTED, TESTING, GOOD, FAILING, or FAILED)
      * @since 0.9.68+
@@ -191,7 +191,7 @@ public interface TunnelInfo {
     public TunnelTestStatus getTestStatus();
 
     /**
-     * The test status when a test is started.
+     * <p>The test status when a test is started.
      * Called by TestJob when beginning a tunnel test.
      *
      * @since 0.9.68+
@@ -199,7 +199,7 @@ public interface TunnelInfo {
     public void setTestStarted();
 
     /**
-     * The test status when a test fails.
+     * <p>The test status when a test fails.
      * Called by TestJob when a tunnel test fails.
      *
      * @since 0.9.68+
@@ -207,7 +207,7 @@ public interface TunnelInfo {
     public void setTestFailed();
 
     /**
-     * Mark this tunnel FAILING without consulting the hard-failure counter.
+     * <p>Mark this tunnel FAILING without consulting the hard-failure counter.
      * Used when a tunnel is retained in the pool on a basis that does not
      * increment {@link #getConsecutiveFailures} — soft send timeouts, for
      * example — so {@link #setTestFailed} would still report GOOD. Without
@@ -218,7 +218,7 @@ public interface TunnelInfo {
     public void setTestFailing();
 
     /**
-     * The number of consecutive test failures.
+     * <p>The number of consecutive test failures.
      *
      * @return the count of consecutive failures
      * @since 0.9.68+
@@ -226,7 +226,7 @@ public interface TunnelInfo {
     public int getConsecutiveFailures();
 
     /**
-     * Increment the failure count without triggering pool removal or reuse flag.
+     * <p>Increment the failure count without triggering pool removal or reuse flag.
      * Used when a previously GOOD tunnel fails a retest or a data-phase send —
      * we want to track the failure for selection deprioritization but keep the
      * tunnel alive for further testing and data delivery.
@@ -236,7 +236,7 @@ public interface TunnelInfo {
     public void incrementTestFailures();
 
     /**
-     * Increment the soft (best-effort timeout) failure count only.
+     * <p>Increment the soft (best-effort timeout) failure count only.
      * Soft status-3 timeouts must not touch the hard/test counter that
      * drives {@link #getTunnelFailed} and selection gates.
      *
@@ -245,7 +245,7 @@ public interface TunnelInfo {
     public void incrementSoftFailures();
 
     /**
-     * Soft best-effort timeout count (status 3). Independent of
+     * <p>Soft best-effort timeout count (status 3). Independent of
      * {@link #getConsecutiveFailures}.
      *
      * @return the soft failure count
@@ -254,7 +254,7 @@ public interface TunnelInfo {
     public int getSoftFailures();
 
     /**
-     * The latency of the last tunnel test.
+     * <p>The latency of the last tunnel test.
      *
      * @return latency in milliseconds, or -1 if not available
      * @since 0.9.68+
@@ -262,7 +262,7 @@ public interface TunnelInfo {
     public int getLastLatency();
 
     /**
-     * The tunnel's expiration time.
+     * <p>The tunnel's expiration time.
      * Allows proactive tunnel cleanup by marking tunnels for expiry.
      *
      * @param when expiration time in milliseconds since epoch
@@ -271,7 +271,7 @@ public interface TunnelInfo {
     public void setExpiration(long when);
 
     /**
-     * Whether this tunnel held a transport session to its local hop when it was
+     * <p>Whether this tunnel held a transport session to its local hop when it was
      * built, recorded once when the tunnel entered the pool.
      * <p>A tunnel cannot complete a build without a session to the peer it sends
      * through, so a true here means the session has since gone away rather than
@@ -288,7 +288,7 @@ public interface TunnelInfo {
     public boolean hadLocalHopSession();
 
     /**
-     * When this tunnel's local transport session was first seen missing, or 0 when
+     * <p>When this tunnel's local transport session was first seen missing, or 0 when
      * it is present or was never observed missing.
      *
      * <p>A zombie tunnel — one whose local session is gone but which is still in the
@@ -309,7 +309,7 @@ public interface TunnelInfo {
     public long getLocalHopMissingSince();
 
     /**
-     * Record or clear when this tunnel's local transport session was first seen
+     * <p>Record or clear when this tunnel's local transport session was first seen
      * missing.
      *
      * @param when the time in ms the session was first seen missing, or 0 to mark
@@ -319,7 +319,7 @@ public interface TunnelInfo {
     public void setLocalHopMissingSince(long when);
 
     /**
-     * Record whether this tunnel held a transport session to its local hop at build
+     * <p>Record whether this tunnel held a transport session to its local hop at build
      * time. Called once, by the pool, as the tunnel is added.
      *
      * @param established the session state observed when the tunnel entered the pool

@@ -7,7 +7,7 @@ import net.i2p.router.transport.FIFOBandwidthRefiller;
 import net.i2p.router.web.FormHandler;
 
 /**
- * The new user wizard.
+ * <p>The new user wizard.
  * <p>
  * This handler has request scope (as all FormHandlers must), so it controls
  * the test via the helper, which has session scope.
@@ -17,16 +17,16 @@ import net.i2p.router.web.FormHandler;
 public class WizardHandler extends FormHandler {
 
     /**
-     * No session-scoped helper is bound yet; {@link #setWizardHelper} supplies it before
+     * <p>No session-scoped helper is bound yet; {@link #setWizardHelper} supplies it before
      * {@link #processForm()} runs.
      */
     public WizardHandler() {}
 
-    /** Holds the wizard's state between requests. */
+    /** <p>Holds the wizard's state between requests. */
     private WizardHelper _helper;
 
     /**
-     * Bind the helper (scope session) to this handler (scope request).
+     * <p>Bind the helper (scope session) to this handler (scope request).
      * @param helper session-scoped WizardHelper holding the wizard state this
      * request handler drives
      */
@@ -72,7 +72,7 @@ public class WizardHandler extends FormHandler {
     }
 
     /**
-     * Modified from {@link ConfigNetHandler}.
+     * <p>Modified from {@link ConfigNetHandler}.
      *
      * @param changes the map of config key-value pairs to be saved; each rate
      *                setting that changed is added to it
@@ -126,14 +126,14 @@ public class WizardHandler extends FormHandler {
         return updated;
     }
 
-    /** Start the test. */
+    /** <p>Start the test. */
     private void startNDT() {
         if (_helper == null) {addFormError(_t("Bad state for test"));}
         else if (_helper.startNDT()) {addFormNotice(_t("Bandwidth test started"));}
         else {addFormError(_t("Bandwidth test is already running"));}
     }
 
-    /** Cancel the test. */
+    /** <p>Cancel the test. */
     private void cancelNDT() {
         if (_helper == null) {addFormError(_t("Bad state for test"));}
         else if (_helper.cancelNDT()) {addFormError(_t("Bandwidth test cancelled"));}

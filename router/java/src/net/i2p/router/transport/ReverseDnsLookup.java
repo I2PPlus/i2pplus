@@ -38,7 +38,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
 
 /**
- * Reverse-DNS resolver and cache for the comm system.
+ * <p>Reverse-DNS resolver and cache for the comm system.
  * <p>
  * Owns all reverse-DNS state that previously lived in
  * {@link CommSystemFacadeImpl}: the size-limited in-memory IP-to-hostname
@@ -60,48 +60,48 @@ import net.i2p.util.Translate;
  * @since 0.9.71
  */
 public class ReverseDnsLookup {
-    /** Logger for the reverse DNS lookups. */
+    /** <p>Logger for the reverse DNS lookups. */
     private static final Log _slog = I2PAppContext.getGlobalContext().logManager().getLog(ReverseDnsLookup.class);
 
-    /** Rate-stat aggregation periods for the executor signals. */
+    /** <p>Rate-stat aggregation periods for the executor signals. */
     private static final long[] RATES = {60*1000L, 10*60*1000L, 60*60*1000L};
 
-    /** Translation bundle used for the localized "unknown" marker. */
+    /** <p>Translation bundle used for the localized "unknown" marker. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
-    /** Property that enables reverse lookups; the single source of truth. */
+    /** <p>Property that enables reverse lookups; the single source of truth. */
     static final String PROP_ENABLE_REVERSE_LOOKUPS = "routerconsole.enableReverseLookups";
 
-    /** Name of the file caching the reverse DNS results. */
+    /** <p>Name of the file caching the reverse DNS results. */
     private static final String RDNS_CACHE_NAME = "rdnscache.txt";
     /**
-     * The cache file, in the cache directory. An install that still has it loose in
+     * <p>The cache file, in the cache directory. An install that still has it loose in
      * the data directory keeps using it there, so a router that has not run the
      * layout pass does not start its lookups from an empty cache.
      */
     private static final File RDNS_CACHE_FILE =
             I2PAppContext.getGlobalContext().cacheFile(RDNS_CACHE_NAME);
-    /** Interval between cache file writes. */
+    /** <p>Interval between cache file writes. */
     private static final int RDNS_WRITE_INTERVAL = 15 * 60 * 1000 + 30;
-    /** True if the JVM has at least 512 MB. */
+    /** <p>True if the JVM has at least 512 MB. */
     private static final boolean HAS_512_MB = SystemVersion.getMaxMemory() >= 512 * 1024 * 1024;
-    /** True if the JVM has at least 1 GB. */
+    /** <p>True if the JVM has at least 1 GB. */
     private static final boolean HAS_1_GB = SystemVersion.getMaxMemory() >= 1024 * 1024 * 1024;
 
-    /** In-memory entry lifetime, e.g. 24/36/48 hours depending on memory. */
+    /** <p>In-memory entry lifetime, e.g. 24/36/48 hours depending on memory. */
     private static final long EXPIRE_TIME = expireHours(HAS_512_MB, HAS_1_GB) * 60L * 60 * 1000;
 
-    /** Age beyond which a disk-cache entry is not reloaded at startup. */
+    /** <p>Age beyond which a disk-cache entry is not reloaded at startup. */
     private static final long EVICT_THRESHOLD = 3L * 24 * 60 * 60 * 1000; // 3 day
 
-    /** "unknown" entries expire after 15 minutes — no point keeping dead lookups. */
+    /** <p>"unknown" entries expire after 15 minutes — no point keeping dead lookups. */
     private static final long UNKNOWN_ENTRY_EXPIRE_MS = 15L * 60 * 1000;
 
-    /** Entries kept in the reverse DNS cache. */
+    /** <p>Entries kept in the reverse DNS cache. */
     private static final int MAX_RDNS_CACHE_SIZE = maxCacheSize(HAS_512_MB, HAS_1_GB);
 
     /**
-     * How many cache entries the map may exceed its cap by before a sweep
+     * <p>How many cache entries the map may exceed its cap by before a sweep
      * runs immediately. Trades a few hundred surplus entries (CHM node wins
      * are negligible) for avoiding a synchronous full-map sweep on every put.
      *
@@ -110,7 +110,7 @@ public class ReverseDnsLookup {
     static final int MAX_SLACK = 512;
 
     /**
-     * Cleanup frequency once the cache is at or over its cap: a full sweep
+     * <p>Cleanup frequency once the cache is at or over its cap: a full sweep
      * runs on every 1&lt;&lt;CLEANUP_BITS puts that happen while over/at the cap,
      * instead of on every put.
      *
@@ -118,31 +118,31 @@ public class ReverseDnsLookup {
      */
     static final int CLEANUP_BITS = 10;
 
-    /** Mask counting the periodic cache cleanups. */
+    /** <p>Mask counting the periodic cache cleanups. */
     private static final int CLEANUP_MASK = (1 << CLEANUP_BITS) - 1;
-    /** Lookups since the last cache cleanup. */
+    /** <p>Lookups since the last cache cleanup. */
     private static int _rdnsCleanupCounter;
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The GeoIP service the results feed. */
+    /** <p>The GeoIP service the results feed. */
     private final GeoIP _geoIP;
 
-    /** In-flight background lookups; guards against duplicate submissions. */
+    /** <p>In-flight background lookups; guards against duplicate submissions. */
     private final Set<String> _pendingLookups = ConcurrentHashMap.newKeySet();
 
-    /** Pool running the lookups. */
+    /** <p>Pool running the lookups. */
     private ExecutorService _executor;
-    /** Lock for the lookup pool. */
+    /** <p>Lock for the lookup pool. */
     private final Object _executorLock = new Object();
 
-    /** Threads kept in the lookup pool. */
+    /** <p>Threads kept in the lookup pool. */
     private static volatile int _corePoolSize = 2;
-    /** Threads allowed in the lookup pool. */
+    /** <p>Threads allowed in the lookup pool. */
     private static volatile int _maxPoolSize = 8;
 
     /**
-     * In-memory reverse DNS cache storing IP-to-hostname mappings.
+     * <p>In-memory reverse DNS cache storing IP-to-hostname mappings.
      * Backed by {@link ConcurrentHashMap} for lock-free reads. Entries are
      * periodically flushed to disk and expired entries are cleaned up.
      * <p>
@@ -151,14 +151,14 @@ public class ReverseDnsLookup {
      */
     private static final ConcurrentHashMap<String, CacheEntry> rdnsCache = new ConcurrentHashMap<>(MAX_RDNS_CACHE_SIZE);
 
-    /** Flag set after the first normalize sweep to avoid re-processing every 15 minutes. */
+    /** <p>Flag set after the first normalize sweep to avoid re-processing every 15 minutes. */
     private static volatile boolean _normalizeSweepDone;
 
-    /** Timer writing the cache file. */
+    /** <p>Timer writing the cache file. */
     private static Timer _rdnsTimer;
 
     /**
-     * RDNS cache entry lifetime in hours, based on available memory.
+     * <p>RDNS cache entry lifetime in hours, based on available memory.
      * <p>
      * Routers with less than 512 MB keep entries for 24 h; routers with at
      * least 1 GB keep them for 48 h; everything else for 36 h. This bounds
@@ -181,7 +181,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Maximum rDNS cache size, based on available memory.
+     * <p>Maximum rDNS cache size, based on available memory.
      * <p>
      * Caches 8000 entries on very limited routers, 24000 on routers with at
      * least 1 GB, and 16000 otherwise. The bound prevents the persistence
@@ -204,7 +204,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Whether a full cache should evict entries at an accelerated rate.
+     * <p>Whether a full cache should evict entries at an accelerated rate.
      * <p>
      * When the cache exceeds 90% of its maximum size, the TTL applied by
      * {@link #entryExpired(long, long, boolean)} is halved so eviction keeps
@@ -222,7 +222,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Whether a cache entry has outlived its permitted lifetime.
+     * <p>Whether a cache entry has outlived its permitted lifetime.
      * <p>
      * "unknown" entries (failed lookups) expire after a short fixed window so
      * dead IPs are re-probed; all other entries use the caller-supplied base
@@ -239,7 +239,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Whether an entry read from the persistence file is fresh enough to reuse.
+     * <p>Whether an entry read from the persistence file is fresh enough to reuse.
      * <p>
      * Applies only at startup when the file is loaded. Entries older than the
      * eviction threshold are skipped so a long-idle router does not resurrect
@@ -255,7 +255,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Create the resolver and its background executor.
+     * <p>Create the resolver and its background executor.
      * <p>
      * The executor is started eagerly so the queue-size rate stat is ready
      * before the first lookup, avoiding a first-hit initialization stall on
@@ -276,21 +276,21 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Whether reverse lookups are enabled.
+     * <p>Whether reverse lookups are enabled.
      * @return true if reverse lookups are enabled
      * @since 0.9.71
      */
     public boolean enableReverseLookups() {return _context.getBooleanProperty(PROP_ENABLE_REVERSE_LOOKUPS);}
 
     /**
-     * The rDNS executor core pool size.
+     * <p>The rDNS executor core pool size.
      * @return the core pool size, bounded 2-8
      * @since 0.9.71
      */
     public static int getCorePoolSize() { return _corePoolSize; }
 
     /**
-     * The rDNS executor core pool size, bounded 2-8.
+     * <p>The rDNS executor core pool size, bounded 2-8.
      * @param size the new core pool size
      * @since 0.9.71
      */
@@ -299,14 +299,14 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * The rDNS executor max pool size.
+     * <p>The rDNS executor max pool size.
      * @return the max pool size, bounded 2-8
      * @since 0.9.71
      */
     public static int getMaxPoolSize() { return _maxPoolSize; }
 
     /**
-     * The rDNS executor max pool size, bounded 2-8.
+     * <p>The rDNS executor max pool size, bounded 2-8.
      * @param size the new max pool size
      * @since 0.9.71
      */
@@ -315,7 +315,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * The size of the rDNS cache file, in KB.
+     * <p>The size of the rDNS cache file, in KB.
      * @return the file size in KB, suffixed with "KB"
      * @since 0.9.71
      */
@@ -325,7 +325,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * The path of the rDNS cache file, in the cache directory. Public so the console
+     * <p>The path of the rDNS cache file, in the cache directory. Public so the console
      * names the file the lookups actually read and write, not the one it assumes.
      *
      * @return the absolute path
@@ -336,7 +336,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * The number of entries in the rDNS cache.
+     * <p>The number of entries in the rDNS cache.
      * @return the number of cached IP address to host name mappings
      * @since 0.9.71
      */
@@ -345,7 +345,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Cache statistics for monitoring.
+     * <p>Cache statistics for monitoring.
      * @return formatted string with cache stats
      * @since 0.9.71
      */
@@ -357,7 +357,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * The maximum rDNS cache size, computed from the memory available.
+     * <p>The maximum rDNS cache size, computed from the memory available.
      *
      * @return the entries the cache holds
      * @since 0.9.71
@@ -367,7 +367,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Reverse DNS executor, initializing it if necessary.
+     * <p>Reverse DNS executor, initializing it if necessary.
      * @return the reverse dns executor
      */
     private ExecutorService getExecutor() {
@@ -390,7 +390,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Adjust the running rDNS executor pool sizes.
+     * <p>Adjust the running rDNS executor pool sizes.
      * Called by the Tuner when queue depth signals scaling.
      *
      * @param coreSize new core pool size (bounded 2-8)
@@ -415,7 +415,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Returns rDNS executor pending lookup count, or 0 if not running.
+     * <p>Returns rDNS executor pending lookup count, or 0 if not running.
      *
      * @return the rdns queue size
      * @since 0.9.71
@@ -433,7 +433,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Returns rDNS executor active thread count, or 0 if not running.
+     * <p>Returns rDNS executor active thread count, or 0 if not running.
      *
      * @return the rdns active count
      * @since 0.9.71
@@ -451,7 +451,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Returns rDNS executor total thread count, or 0 if not running.
+     * <p>Returns rDNS executor total thread count, or 0 if not running.
      *
      * @return the rdns pool size
      * @since 0.9.71
@@ -469,7 +469,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Returns rDNS executor utilization as a ratio (0.0-1.0),
+     * <p>Returns rDNS executor utilization as a ratio (0.0-1.0),
      * or {@link Double#NaN} if not running.
      *
      * @return the rdns utilization
@@ -489,7 +489,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Stop the periodic cache writer and shut down the lookup executor.
+     * <p>Stop the periodic cache writer and shut down the lookup executor.
      * <p>
      * Cancels the background cache-file timer and the rDNS executor, waiting
      * up to 5 seconds for in-flight lookups to drain before force-interrupting
@@ -520,18 +520,18 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Cache entry for IP address and hostname mappings.
+     * <p>Cache entry for IP address and hostname mappings.
      */
     public static class CacheEntry {
-        /** The IP address looked up. */
+        /** <p>The IP address looked up. */
         private final String ipAddress;
-        /** The host name found for it. */
+        /** <p>The host name found for it. */
         private final String hostname;
-        /** When the entry was cached, in ms. */
+        /** <p>When the entry was cached, in ms. */
         private final long timestamp; // epoch millis when entry was cached
 
         /**
-         * Creates an entry cached at the current time.
+         * <p>Creates an entry cached at the current time.
          *
          * @param ipAddress the IP address the entry describes
          * @param hostname the resolved host name, stored as "unknown" when null
@@ -541,7 +541,7 @@ public class ReverseDnsLookup {
         }
 
         /**
-         * Creates an entry with the given cache timestamp.
+         * <p>Creates an entry with the given cache timestamp.
          *
          * @param ipAddress the IP address the entry describes
          * @param hostname the resolved host name, stored as "unknown" when null
@@ -554,7 +554,7 @@ public class ReverseDnsLookup {
         }
 
         /**
-         * The cached IP address of the entry.
+         * <p>The cached IP address of the entry.
          * @return the IP address
          */
         public String getIpAddress() {
@@ -562,7 +562,7 @@ public class ReverseDnsLookup {
         }
 
         /**
-         * The cached hostname for the entry.
+         * <p>The cached hostname for the entry.
          * @return the resolved host name, or {@code "unknown"} if the lookup
          *         resolved none
          */
@@ -571,7 +571,7 @@ public class ReverseDnsLookup {
         }
 
         /**
-         * The timestamp when the entry was cached.
+         * <p>The timestamp when the entry was cached.
          * @return the epoch milliseconds at which the entry was cached, used to
          *         expire it
          */
@@ -580,7 +580,7 @@ public class ReverseDnsLookup {
         }
 
         /**
-         * The formatted rDNS cache entry.
+         * <p>The formatted rDNS cache entry.
          * @return the rDNS entry
          * @since 0.9.71
          */
@@ -590,7 +590,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Load the persistence file into the in-memory cache at startup.
+     * <p>Load the persistence file into the in-memory cache at startup.
      * <p>
      * Skips "#" comment lines and entries older than the eviction threshold,
      * then schedules the periodic cache-file writer task ({@code RDNSCacheFileWriter}).
@@ -632,7 +632,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Serialize a cache entry for persistence.
+     * <p>Serialize a cache entry for persistence.
      * <p>
      * Format is "ip,hostname,timestamp". One line per entry. The timestamp
      * enables expiration and startup filtering, and distinguishes the current
@@ -647,7 +647,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Parse a persisted line back into a cache entry.
+     * <p>Parse a persisted line back into a cache entry.
      * <p>
      * Three-part lines carry an explicit timestamp. Two-part lines are the
      * pre-timestamp legacy format and are migrated with the current time.
@@ -678,7 +678,7 @@ public class ReverseDnsLookup {
         return null;
     }
 
-    /** Writes the reverse DNS cache to disk. */
+    /** <p>Writes the reverse DNS cache to disk. */
     private static synchronized void createRdnsCacheFile() {
         File cacheFile = RDNS_CACHE_FILE;
         if (!cacheFile.exists()) {
@@ -692,17 +692,17 @@ public class ReverseDnsLookup {
         }
     }
 
-    /** Timer writing the cache file periodically. */
+    /** <p>Timer writing the cache file periodically. */
     private static class RDNSCacheFileWriter extends TimerTask {
         /**
-         * Creates a writer task for flushing the cache to disk.
+         * <p>Creates a writer task for flushing the cache to disk.
          */
         public RDNSCacheFileWriter() {
             // Intentionally empty - default constructor
         }
 
         /**
-         * Clean up and write the rDNS cache to disk.
+         * <p>Clean up and write the rDNS cache to disk.
          */
         @Override
         public void run() {
@@ -721,7 +721,7 @@ public class ReverseDnsLookup {
         }
     }
 
-    /** Drops the stale reverse DNS cache entries. */
+    /** <p>Drops the stale reverse DNS cache entries. */
     private static void cleanupRDNSCache() {
         long now = System.currentTimeMillis();
         int removed = 0;
@@ -787,7 +787,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Decide whether a cache insert must run a full-cache cleanup sweep.
+     * <p>Decide whether a cache insert must run a full-cache cleanup sweep.
      * See {@link #needRdnscacheSweep(int, int, int)} for the amortization rule.
      * <p>
      * Sweeping on every put when the cache sits at its cap is O(n) per insert
@@ -819,7 +819,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Insert into the rdns cache with budget enforcement.
+     * <p>Insert into the rdns cache with budget enforcement.
      * Evicts expired entries first, then oldest entries if still over budget.
      * The cleanup sweep is amortized to at most one full map pass per
      * {@link #CLEANUP_BITS} inserts while at the cap; see
@@ -842,7 +842,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Canonical hostname for the given IP address from cache or DNS.
+     * <p>Canonical hostname for the given IP address from cache or DNS.
      * If RDNS is enabled, performs a reverse DNS lookup first.
      * Falls back to local ASN database if DNS fails, returning the org name.
      *
@@ -874,7 +874,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Background RDNS/ASN resolution task submitted to the reverse-DNS executor.
+     * <p>Background RDNS/ASN resolution task submitted to the reverse-DNS executor.
      * Performs a reverse lookup, falling back to the local ASN database when the
      * result is the IP itself or unknown. Always clears the in-flight marker.
      *
@@ -905,7 +905,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Background ASN-first resolution task submitted to the reverse-DNS executor.
+     * <p>Background ASN-first resolution task submitted to the reverse-DNS executor.
      * Prefers the local ASN organization database, falling back to reverse DNS.
      * Always clears the in-flight marker.
      *
@@ -938,7 +938,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * The canonical host name for the given IP address, resolved synchronously.
+     * <p>The canonical host name for the given IP address, resolved synchronously.
      * @param ipAddress the peer IP address to resolve, a null or literal "null" yields "unknown"
      * @return the canonical host name
      * @since 0.9.58+
@@ -979,7 +979,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Fast hostname lookup that never blocks on I/O (MMDB or network).
+     * <p>Fast hostname lookup that never blocks on I/O (MMDB or network).
      * Returns cached result if available and useful.
      * On cache miss, queues a background job that does ASN org name lookup
      * (MMDB file read + regex normalization) and optional RDNS, then
@@ -1029,7 +1029,7 @@ public class ReverseDnsLookup {
     }
 
     /**
-     * Localized string for the given key using the router console bundle.
+     * <p>Localized string for the given key using the router console bundle.
      * @param key the translation key
      * @return the translated string, or the key itself if no translation exists
      */

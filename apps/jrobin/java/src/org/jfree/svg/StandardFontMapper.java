@@ -6,17 +6,17 @@ import java.util.Map;
 import org.jfree.svg.util.Args;
 
 /**
- * A default implementation of the {@link FontMapper} interface. This implementation will map the
+ * <p>A default implementation of the {@link FontMapper} interface. This implementation will map the
  * Java logical fonts to equivalent SVG generic fonts. You can add your own mappings if you need to.
  *
  * @since 1.5
  */
 public class StandardFontMapper implements FontMapper {
 
-    /** Storage for the alternates. */
+    /** <p>Storage for the alternates. */
     private final Map<String, String> alternates;
 
-    /** Creates a new instance with mappings for the Java logical fonts. */
+    /** <p>Creates a new instance with mappings for the Java logical fonts. */
     public StandardFontMapper() {
         this.alternates = new HashMap<>();
         this.alternates.put(Font.DIALOG, "sans-serif");
@@ -27,7 +27,7 @@ public class StandardFontMapper implements FontMapper {
     }
 
     /**
-     * Returns the mapped (alternate) font family name.
+     * <p>Returns the mapped (alternate) font family name.
      *
      * @param family the font family ({@code null} not permitted).
      * @return The alternate font family name (possibly {@code null}).
@@ -38,6 +38,7 @@ public class StandardFontMapper implements FontMapper {
     }
 
     /**
+     * <p>
      * Adds a font family mapping (if the specified alternate is {@code null} it has the effect of
      * clearing any existing mapping).
      *
@@ -50,6 +51,7 @@ public class StandardFontMapper implements FontMapper {
     }
 
     /**
+     * <p>
      * Maps the specified font family name to an alternative, or else returns the same family name.
      *
      * @param family the font family name ({@code null} not permitted).

@@ -19,7 +19,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The store jobs one publish starts aim at different floodfills,
+ * <p>The store jobs one publish starts aim at different floodfills,
  * {@link FloodfillNetworkDatabaseFacade#sharedSkipSet(Set)}.
  * <p>Publication starts two store jobs for one LeaseSet, and each job asks for
  * the floodfill nearest the entry's routing key and finishes as soon as that
@@ -40,14 +40,14 @@ public class PublishSkipSharingTest {
     private RouterContext _ctx;
 
     /**
-     * Test case carrying the publish-spread cases. The context is only there to
+     * <p>Test case carrying the publish-spread cases. The context is only there to
      * give a store state a clock, so nothing here needs a running router.
      */
     public PublishSkipSharingTest() {
     }
 
     /**
-     * A mocked context supplying only a clock, so a store state can be built
+     * <p>A mocked context supplying only a clock, so a store state can be built
      * without a running router.
      */
     @Before
@@ -59,7 +59,7 @@ public class PublishSkipSharingTest {
     }
 
     /**
-     * A floodfill hash told apart only by its first byte.
+     * <p>A floodfill hash told apart only by its first byte.
      *
      * @param id the first byte of the hash
      * @return a fresh 32-byte hash
@@ -72,7 +72,7 @@ public class PublishSkipSharingTest {
     }
 
     /**
-     * A store state over the given skip set, standing in for one store job.
+     * <p>A store state over the given skip set, standing in for one store job.
      *
      * @param skip the set the job shares, or null for a job of its own
      * @return a state that has not attempted anything yet
@@ -82,7 +82,7 @@ public class PublishSkipSharingTest {
     }
 
     /**
-     * A caller that passes no set gets one, and two calls get two different
+     * <p>A caller that passes no set gets one, and two calls get two different
      * ones - a publish's jobs share, unrelated publishes do not.
      */
     @Test
@@ -94,7 +94,7 @@ public class PublishSkipSharingTest {
     }
 
     /**
-     * A caller that passes a set keeps it, so the documented behaviour that
+     * <p>A caller that passes a set keeps it, so the documented behaviour that
      * every attempted peer is added to the caller's set still holds.
      */
     @Test
@@ -104,7 +104,7 @@ public class PublishSkipSharingTest {
     }
 
     /**
-     * The spread itself: once one job has tried the nearest floodfill, the job
+     * <p>The spread itself: once one job has tried the nearest floodfill, the job
      * sharing its skip set sees that peer and moves on to the next nearest.
      * With separate sets - what every job got before - the second job names the
      * same floodfill again and the second copy lands on the same peer.
@@ -130,7 +130,7 @@ public class PublishSkipSharingTest {
     }
 
     /**
-     * The set a publish shares is written from several job threads, so adding
+     * <p>The set a publish shares is written from several job threads, so adding
      * from two of them at once has to hold both peers and throw nothing. A
      * plain HashSet here is the defect this case checks for.
      *

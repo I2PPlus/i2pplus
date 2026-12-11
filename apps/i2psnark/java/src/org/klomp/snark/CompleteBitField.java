@@ -3,14 +3,14 @@ package org.klomp.snark;
 import java.util.Arrays;
 
 /**
- * A full bitfield, immutable, to save memory and time. Overrides all methods except size().
+ * <p>A full bitfield, immutable, to save memory and time. Overrides all methods except size().
  *
  * @since 0.9.71
  */
 public class CompleteBitField extends BitField {
 
     /**
-     * Creates a new CompleteBitField that represents {@code size} set bits.
+     * <p>Creates a new CompleteBitField that represents {@code size} set bits.
      *
      * @param size the number of bits in the bit field
      */

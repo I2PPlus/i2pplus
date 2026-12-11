@@ -20,7 +20,7 @@ import org.cybergarage.xml.Node;
 import org.cybergarage.xml.ParserException;
 
 /**
- * Parser for I2P news feeds in Atom format with security filtering.
+ * <p>Parser for I2P news feeds in Atom format with security filtering.
  * <p>
  * Processes news.xml files following RFC4287 Atom specification
  * using the UPnP XML parser library with enhanced security
@@ -35,22 +35,22 @@ import org.cybergarage.xml.ParserException;
  * @since 0.9.17
  */
 public class NewsXMLParser {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the news parser. */
+    /** <p>Logger for the news parser. */
     private final Log _log;
-    /** The news entries parsed from the feed. */
+    /** <p>The news entries parsed from the feed. */
     private List<NewsEntry> _entries;
-    /** The CRL entries parsed from the feed. */
+    /** <p>The CRL entries parsed from the feed. */
     private List<CRLEntry> _crlEntries;
-    /** The blocklist entries parsed from the feed. */
+    /** <p>The blocklist entries parsed from the feed. */
     private BlocklistEntries _blocklistEntries;
-    /** The feed metadata parsed from the feed. */
+    /** <p>The feed metadata parsed from the feed. */
     private NewsMetadata _metadata;
-    /** The XHTML sanitizing mode of the parser. */
+    /** <p>The XHTML sanitizing mode of the parser. */
     private XHTMLMode _mode;
 
-    /** The XHTML tags allowed in feed content. */
+    /** <p>The XHTML tags allowed in feed content. */
     private static final Set<String> xhtmlWhitelist = new HashSet<>(Arrays.asList(new String[] {
         "a", "b", "br", "div", "i", "p", "span", "font", "blockquote", "hr",
         "del", "ins", "em", "strong", "mark", "sub", "sup", "tt", "code", "strike", "s", "u",
@@ -62,7 +62,7 @@ public class NewsXMLParser {
     }));
 
     /**
-     * The HTML attributes stripped from feed content.
+     * <p>The HTML attributes stripped from feed content.
      * See also: <a href="http://www.w3.org/TR/html-markup/global-attributes.html#common.attrs.event-handler">global HTML attributes</a>
      */
     private static final Set<String> attributeBlacklist = new HashSet<>(Arrays.asList(new String[] {
@@ -79,24 +79,24 @@ public class NewsXMLParser {
     }));
 
     /**
-     * The action taken when encountering a non-whitelisted
+     * <p>The action taken when encountering a non-whitelisted
      * XHTML element or blacklisted attribute in the feed content.
      */
     public enum XHTMLMode {
-        /** Abort the parsing on any non-whitelisted element or blacklisted attribute. */
+        /** <p>Abort the parsing on any non-whitelisted element or blacklisted attribute. */
         ABORT,
-        /** Remove only the non-whitelisted element, or element containing a blacklisted attribute.  */
+        /** <p>Remove only the non-whitelisted element, or element containing a blacklisted attribute.  */
         REMOVE_ELEMENT,
-        /** Remove only the non-whitelisted element, remove only the blacklisted attribute.  */
+        /** <p>Remove only the non-whitelisted element, remove only the blacklisted attribute.  */
         REMOVE_ATTRIBUTE,
-        /** Skip the feed entry containing the non-whitelisted element or blacklisted attribute. */
+        /** <p>Skip the feed entry containing the non-whitelisted element or blacklisted attribute. */
         SKIP_ENTRY,
-        /** Disable all whitelist and blacklist checks. */
+        /** <p>Disable all whitelist and blacklist checks. */
         ALLOW_ALL
     }
 
     /**
-     * Creates a new NewsXMLParser with the given context.
+     * <p>Creates a new NewsXMLParser with the given context.
      * @param ctx the application context supplying the log manager and property lookups
      */
     public NewsXMLParser(I2PAppContext ctx) {
@@ -106,7 +106,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Sets the action taken when encountering a non-whitelisted
+     * <p>Sets the action taken when encountering a non-whitelisted
      * XHTML element in the feed content.
      * Must be set before {@link #parse}.
      * Default REMOVE_ELEMENT.
@@ -118,7 +118,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Process the XML file.
+     * <p>Process the XML file.
      *
      * @param file XML content only. Any su3 or gunzip handling must have
      *             already happened.
@@ -130,7 +130,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Process the XML input stream.
+     * <p>Process the XML input stream.
      *
      * @param in XML content only. Any su3 or gunzip handling must have
      *           already happened.
@@ -151,7 +151,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * The news entries.
+     * <p>The news entries.
      * Must call parse() first.
      *
      * @return sorted, newest first, null if parse failed
@@ -161,7 +161,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * The news metatdata.
+     * <p>The news metatdata.
      * Must call parse() first.
      *
      * @return null if parse failed
@@ -171,7 +171,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * The news CRL entries.
+     * <p>The news CRL entries.
      * Must call parse() first.
      *
      * @return unsorted, null if none
@@ -182,7 +182,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * The blocklist entries.
+     * <p>The blocklist entries.
      * Must call parse() first.
      *
      * @return null if none
@@ -193,7 +193,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Extracts the feed contents from the root node.
+     * <p>Extracts the feed contents from the root node.
      *
      * @param root the feed's root node
      * @throws I2PParserException if the feed structure is invalid
@@ -208,7 +208,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Extracts the metadata of the feed.
+     * <p>Extracts the metadata of the feed.
      *
      * @param feed the feed node
      * @return the parsed metadata
@@ -343,7 +343,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * This does not check for any missing values.
+     * <p>This does not check for any missing values.
      * Any field in any NewsEntry may be null.
      *
      * @param feed the feed node containing the entry elements
@@ -448,7 +448,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * This does not check for any missing values.
+     * <p>This does not check for any missing values.
      * Any field in any CRLEntry may be null.
      *
      * @param feed the feed node containing the i2p:revocations element
@@ -483,7 +483,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * This does not check for any missing values.
+     * <p>This does not check for any missing values.
      * Any field in a BlocklistEntry may be null.
      * Signature is verified here.
      *
@@ -534,7 +534,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Helper to get all Nodes matching the name.
+     * <p>Helper to get all Nodes matching the name.
      *
      * @param node the parent node to search
      * @param name the element name a child node must carry to be returned
@@ -552,7 +552,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Validate an XML node, throwing if it is invalid.
+     * <p>Validate an XML node, throwing if it is invalid.
      *
      * @param node the node to check against the XHTML whitelist
      * @return true if node was removed from parent (only for REMOVE_ELEMENT mode)
@@ -613,11 +613,11 @@ public class NewsXMLParser {
     }
 
     /**
-     * Extend IOE since cybergarage ParserException extends Exception.
+     * <p>Extend IOE since cybergarage ParserException extends Exception.
      */
     private static class I2PParserException extends IOException {
         /**
-         * Builds the exception with a message.
+         * <p>Builds the exception with a message.
          *
          * @param s the error message
          */
@@ -626,7 +626,7 @@ public class NewsXMLParser {
         }
 
         /**
-         * Builds the exception from a cause.
+         * <p>Builds the exception from a cause.
          *
          * @param t the cause of the failure
          */
@@ -636,7 +636,7 @@ public class NewsXMLParser {
     }
 
     /**
-     * Command-line entry point for testing.
+     * <p>Command-line entry point for testing.
      * @param args the feed file to parse, optionally followed by an XHTMLMode name
      */
     public static void main(String[] args) {

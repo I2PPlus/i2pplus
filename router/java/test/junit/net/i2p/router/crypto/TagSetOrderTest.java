@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Ordering of tag sets on the session-key-manager debug page (C-4). The
+ * <p>Ordering of tag sets on the session-key-manager debug page (C-4). The
  * comparator used to subtract the two dates and cast the result to int, and
  * subtracted the tie-break hashes as well. A date gap wider than
  * Integer.MAX_VALUE ms - 24.9 days, well inside the range of absolute
@@ -15,7 +15,7 @@ import org.junit.Test;
 public class TagSetOrderTest {
 
     /**
-     * Earliest first, the order the page is meant to show.
+     * <p>Earliest first, the order the page is meant to show.
      */
     @Test
     public void testEarliestFirst() {
@@ -27,7 +27,7 @@ public class TagSetOrderTest {
     }
 
     /**
-     * Two sets a month apart. Cast to int, that difference comes back with the
+     * <p>Two sets a month apart. Cast to int, that difference comes back with the
      * opposite sign, and the page sorts the older set last.
      */
     @Test
@@ -40,7 +40,7 @@ public class TagSetOrderTest {
     }
 
     /**
-     * Same date, so the hash decides. Those hashes straddle the sign boundary,
+     * <p>Same date, so the hash decides. Those hashes straddle the sign boundary,
      * and subtracting them wraps to the wrong sign.
      */
     @Test

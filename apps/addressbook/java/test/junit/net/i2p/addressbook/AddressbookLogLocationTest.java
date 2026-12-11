@@ -16,7 +16,7 @@ import org.junit.rules.TemporaryFolder;
 import net.i2p.I2PAppContext;
 
 /**
- * Where the addressbook's files go. Its log used to be written into the addressbook
+ * <p>Where the addressbook's files go. Its log used to be written into the addressbook
  * directory, among the host files, while the daemon's own logger wrote beside the
  * router's data files - two files, and the console page read the first of them. The
  * log now goes in the log directory under one name, the lifecycle lines the daemon
@@ -32,18 +32,18 @@ import net.i2p.I2PAppContext;
 public class AddressbookLogLocationTest {
 
     /**
-     * Runs the location cases; it holds no state.
+     * <p>Runs the location cases; it holds no state.
      */
     public AddressbookLogLocationTest() {}
 
     /**
-     * Stands in for the data directory.
+     * <p>Stands in for the data directory.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * A context whose config dir, and therefore whose log dir, is the scratch
+     * <p>A context whose config dir, and therefore whose log dir, is the scratch
      * folder.
      *
      * @return a context with its directories under the scratch folder
@@ -57,7 +57,7 @@ public class AddressbookLogLocationTest {
     }
 
     /**
-     * The default is a name, so the log directory is what places the file.
+     * <p>The default is a name, so the log directory is what places the file.
      */
     @Test
     public void defaultIsANameNotAPath() {
@@ -66,7 +66,7 @@ public class AddressbookLogLocationTest {
     }
 
     /**
-     * The log lands in the log directory, not the addressbook directory.
+     * <p>The log lands in the log directory, not the addressbook directory.
      */
     @Test
     public void logIsInTheLogDir() {
@@ -76,7 +76,7 @@ public class AddressbookLogLocationTest {
     }
 
     /**
-     * A configured value that carries a directory - the <code>log.txt</code> an
+     * <p>A configured value that carries a directory - the <code>log.txt</code> an
      * older install has stored in its addressbook config - is reduced to its name,
      * so the writer and the console page still agree on one file.
      */
@@ -89,7 +89,7 @@ public class AddressbookLogLocationTest {
     }
 
     /**
-     * The addressbook directory is a directory of its own under the data directory,
+     * <p>The addressbook directory is a directory of its own under the data directory,
      * and it is created when something first asks for it - the addressbook app, or a
      * client reading a book.
      */
@@ -103,7 +103,7 @@ public class AddressbookLogLocationTest {
     }
 
     /**
-     * A bare book name - the database or one of the address books - resolves in the
+     * <p>A bare book name - the database or one of the address books - resolves in the
      * addressbook directory, which is where they live now.
      */
     @Test
@@ -116,7 +116,7 @@ public class AddressbookLogLocationTest {
     }
 
     /**
-     * A book still loose in the data directory - an install the layout pass has not
+     * <p>A book still loose in the data directory - an install the layout pass has not
      * run on - keeps resolving where it is, and a value that carries a path of its
      * own is used as given, which is how the published book in the eepsite docroot
      * stays put.

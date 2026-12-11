@@ -4,19 +4,20 @@ import java.awt.*;
 import org.rrd4j.core.Util;
 
 /**
+ * <p>
  * Represents MRTG-style value axis (y-axis) in RRD graphs. Provides MRTG-compatible axis formatting
  * with quadrant-based scaling.
  */
 class ValueAxisMrtg extends Axis {
-    /** Colours and fonts for the rendered graph. */
+    /** <p>Colours and fonts for the rendered graph. */
     private final ImageParameters im;
-    /** Where the drawing happens. */
+    /** <p>Where the drawing happens. */
     private final ImageWorker worker;
-    /** The graph definition being drawn. */
+    /** <p>The graph definition being drawn. */
     private final RrdGraphDef gdef;
 
     /**
-     * Sets up the axis from a graph already rendered by the image worker.
+     * <p>Sets up the axis from a graph already rendered by the image worker.
      *
      * @param rrdGraph the graph whose image and definition set up this axis
      * @param worker the image worker painting the graph
@@ -28,7 +29,7 @@ class ValueAxisMrtg extends Axis {
     }
 
     /**
-     * Sets up the axis from a graph still being built by the generator.
+     * <p>Sets up the axis from a graph still being built by the generator.
      *
      * @param generator the generator whose image, definition and worker set up this axis
      */
@@ -38,7 +39,7 @@ class ValueAxisMrtg extends Axis {
         this.worker = generator.worker;
     }
     /**
-     * True if axis labels were drawn.
+     * <p>True if axis labels were drawn.
      * @return true if labels were drawn, false for a NaN range
      */
     boolean draw() {

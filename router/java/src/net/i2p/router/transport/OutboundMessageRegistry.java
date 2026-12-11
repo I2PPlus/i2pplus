@@ -8,7 +8,7 @@ package net.i2p.router.transport;
  */
 
 /**
- * Tracks the status of outbound messages.
+ * <p>Tracks the status of outbound messages.
  */
 
 import java.util.ArrayList;
@@ -28,17 +28,17 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Tracks outbound messages.
+ * <p>Tracks outbound messages.
  */
 public class OutboundMessageRegistry {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** List of currently active MessageSelector instances. */
+    /** <p>List of currently active MessageSelector instances. */
     private final List<MessageSelector> _selectors;
-    /** Map of active MessageSelector to either an OutNetMessage or a List of OutNetMessages causing it (for quick removal). */
+    /** <p>Map of active MessageSelector to either an OutNetMessage or a List of OutNetMessages causing it (for quick removal). */
     private final Map<MessageSelector, Object> _selectorToMessage;
     /**
-     * Set of active OutNetMessage (for quick removal and selector fetching).
+     * <p>Set of active OutNetMessage (for quick removal and selector fetching).
      * Apparently only used for dup detection in {@link #registerPending(OutNetMessage, boolean)}.
      * Changed to concurrent, but it could perhaps be removed completely,
      * It would seem difficult to add a dup since every OutNetMessage is different,
@@ -47,13 +47,13 @@ public class OutboundMessageRegistry {
      * allowRequeue=true.
      */
     private final Set<OutNetMessage> _activeMessages;
-    /** Timer removing stale entries. */
+    /** <p>Timer removing stale entries. */
     private final CleanupTask _cleanupTask;
-    /** The router sending the messages. */
+    /** <p>The router sending the messages. */
     private final RouterContext _context;
 
     /**
-     * Builds the empty selector tables and creates the expiry cleanup task.
+     * <p>Builds the empty selector tables and creates the expiry cleanup task.
      *
      * @param context router context, retained for later message creation
      */
@@ -67,7 +67,7 @@ public class OutboundMessageRegistry {
     }
 
     /**
-     * Does something @since 0.8.8.
+     * <p>Does something @since 0.8.8.
      */
     public void shutdown() {
         synchronized (_selectors) {
@@ -82,7 +82,7 @@ public class OutboundMessageRegistry {
     }
 
     /**
-     * Clears the registry, for a transport that is restarting: nothing that was
+     * <p>Clears the registry, for a transport that is restarting: nothing that was
      * awaiting a reply can still be answered, so the pending messages are dropped.
      *
      * @since 0.8.8
@@ -92,7 +92,7 @@ public class OutboundMessageRegistry {
     }
 
     /**
-     * Retrieve all messages that are waiting for the specified message.  In
+     * <p>Retrieve all messages that are waiting for the specified message.  In
      * addition, those matches may include instructions to either continue or not
      * continue waiting for further replies - if it should continue, the matched
      * message remains in the registry, but if it shouldn't continue, the matched
@@ -166,7 +166,7 @@ public class OutboundMessageRegistry {
     }
 
     /**
-     * Registers a new, empty OutNetMessage, with the reply and timeout jobs specified.
+     * <p>Registers a new, empty OutNetMessage, with the reply and timeout jobs specified.
      * The onTimeout job is called at replySelector.getExpiration() (if no reply is received by then).
      *
      * @param replySelector non-null; The same selector may be used for more than one message.
@@ -187,7 +187,7 @@ public class OutboundMessageRegistry {
     }
 
     /**
-     * Register the message. Each message must have a non-null
+     * <p>Register the message. Each message must have a non-null
      * selector at msg.getReplySelector().
      * The same selector may be used for more than one message.
      *
@@ -196,7 +196,7 @@ public class OutboundMessageRegistry {
     public void registerPending(OutNetMessage msg) { registerPending(msg, false); }
 
     /**
-     * Add a message to the pending registry, optionally allowing a null payload.
+     * <p>Add a message to the pending registry, optionally allowing a null payload.
      *
      * @param msg the message to register; its reply selector must be non-null
      * @param allowEmpty is msg.getMessage() allowed to be null?
@@ -236,7 +236,7 @@ public class OutboundMessageRegistry {
     }
 
     /**
-     * Removes a message that is no longer waiting for a reply, so a later reply
+     * <p>Removes a message that is no longer waiting for a reply, so a later reply
      * that still arrives is not handed to a cancelled request. A message whose
      * selector still carries other waiters stays registered.
      *
@@ -263,13 +263,13 @@ public class OutboundMessageRegistry {
         _activeMessages.remove(msg);
     }
 
-    /** Periodically removes entries that were never answered. */
+    /** <p>Periodically removes entries that were never answered. */
     private class CleanupTask extends SimpleTimer2.TimedEvent {
-        /** LOCKING: _selectors. */
+        /** <p>LOCKING: _selectors. */
         private long _nextExpire;
 
         /**
-         * Registers with the router's SimpleTimer2 and primes the next-expiry cursor.
+         * <p>Registers with the router's SimpleTimer2 and primes the next-expiry cursor.
          */
         public CleanupTask() {
             super(_context.simpleTimer2());
@@ -277,7 +277,7 @@ public class OutboundMessageRegistry {
         }
 
         /**
-         * Run the scheduled cleanup of expired selectors.
+         * <p>Run the scheduled cleanup of expired selectors.
          */
         @SuppressWarnings("unchecked")
         public void timeReached() {
@@ -351,7 +351,7 @@ public class OutboundMessageRegistry {
         }
 
         /**
-         * Reschedule the cleanup for the given selector's expiration.
+         * <p>Reschedule the cleanup for the given selector's expiration.
          *
          * @param sel the selector whose expiration to schedule
          */

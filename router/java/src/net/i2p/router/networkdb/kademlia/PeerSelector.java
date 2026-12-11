@@ -17,18 +17,18 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Abstract base class for peer selection in Kademlia routing tables.
+ * <p>Abstract base class for peer selection in Kademlia routing tables.
  * <p>All peer selection logic is implemented in {@link FloodfillPeerSelector}.
  * This class only provides common constructor and logging functionality.</p>
  */
 abstract class PeerSelector {
-    /** _log. /. */
+    /** <p>_log. /. */
     protected final Log _log;
-    /** _context. /. */
+    /** <p>_context. /. */
     protected final RouterContext _context;
 
     /**
-     * PeerSelector. /.
+     * <p>PeerSelector. /.
      *
      * @param ctx the router context whose log and profile organizer this selector uses
      */
@@ -38,7 +38,7 @@ abstract class PeerSelector {
     }
 
     /**
-     * Peers nearest to the key in routing space.
+     * <p>Peers nearest to the key in routing space.
      *
      * @param key the routing key to search for
      * @param maxNumRouters the most hashes to return, zero or less meaning no limit
@@ -48,7 +48,7 @@ abstract class PeerSelector {
      */
     abstract List<Hash> selectNearest(Hash key, int maxNumRouters, Set<Hash> peersToIgnore, KBucketSet<Hash> kbuckets);
     /**
-     * Peers nearest to the key, floodfills first, then sorted by Kademlia distance.
+     * <p>Peers nearest to the key, floodfills first, then sorted by Kademlia distance.
      *
      * @param key the routing key to search for
      * @param maxNumRouters the most hashes to return, zero or less meaning no limit

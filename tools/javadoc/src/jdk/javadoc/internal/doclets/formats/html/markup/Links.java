@@ -35,14 +35,14 @@ import jdk.javadoc.internal.html.HtmlTree;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Factory for HTML A elements: links (with a {@code href} attribute).
+ * <p>Factory for HTML A elements: links (with a {@code href} attribute).
  */
 public class Links {
 
     private final DocPath file;
 
     /**
-     * Creates a {@code Links} object for a specific file.
+     * <p>Creates a {@code Links} object for a specific file.
      * Links to other files will be made relative to this file where possible.
      *
      * @param file the file
@@ -52,7 +52,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="#id">label</a>}.
+     * <p>Creates a link of the form {@code <a href="#id">label</a>}.
      *
      * @param id    the position of the link in the file
      * @param label the content for the link
@@ -64,7 +64,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="#id" title="title">label</a>}.
+     * <p>Creates a link of the form {@code <a href="#id" title="title">label</a>}.
      *
      * @param id     the id to which the link will be created
      * @param label  the content for the link
@@ -78,7 +78,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="path">label</a>}.
+     * <p>Creates a link of the form {@code <a href="path">label</a>}.
      *
      * @param path   the path for the link
      * @param label  the content for the link
@@ -89,7 +89,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="path">label</a>}.
+     * <p>Creates a link of the form {@code <a href="path">label</a>}.
      *
      * @param path   the path for the link
      * @param label  the content for the link
@@ -100,7 +100,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="path" title="title">label</a>}.
+     * <p>Creates a link of the form {@code <a href="path" title="title">label</a>}.
      * If {@code style} is not null, it will be added as {@code class="style"} to the link.
      *
      * @param path      the path for the link
@@ -114,7 +114,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="path" title="title">label</a>}.
+     * <p>Creates a link of the form {@code <a href="path" title="title">label</a>}.
      *
      * @param path      the path for the link
      * @param label     the content for the link
@@ -126,7 +126,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="link">label</a>}.
+     * <p>Creates a link of the form {@code <a href="link">label</a>}.
      *
      * @param link      the details for the link
      * @param label     the content for the link
@@ -137,7 +137,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="path" title="title">label</a>}.
+     * <p>Creates a link of the form {@code <a href="path" title="title">label</a>}.
      *
      * @param link      the details for the link
      * @param label     the content for the link
@@ -153,7 +153,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="link" title="title" >label</a>}.
+     * <p>Creates a link of the form {@code <a href="link" title="title" >label</a>}.
      * If {@code style} is not null, it will be added as {@code class="style"} to the link.
      *
      * @param link      the details for the link
@@ -168,7 +168,7 @@ public class Links {
     }
 
     /**
-     * Creates a link of the form {@code <a href="link" title="title">label</a>}.
+     * <p>Creates a link of the form {@code <a href="link" title="title">label</a>}.
      * If {@code style} is not null, it will be added as {@code class="style"} to the link.
      *
      * @param link       the details for the link
@@ -195,7 +195,7 @@ public class Links {
     }
 
     /**
-     * Creates an external link.
+     * <p>Creates an external link.
      *
      * @param link       the details for the link
      * @param label      the content for the link

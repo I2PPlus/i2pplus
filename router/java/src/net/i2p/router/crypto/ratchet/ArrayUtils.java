@@ -2,15 +2,15 @@
 package net.i2p.router.crypto.ratchet;
 
 /**
- * Utility methods for creating unpadded arrays with optimal growth sizing.
+ * <p>Utility methods for creating unpadded arrays with optimal growth sizing.
  */
 class ArrayUtils {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ArrayUtils() { /* cannot be instantiated */ }
 
     /**
-     * Return a new char array of the specified minimum length.
+     * <p>Return a new char array of the specified minimum length.
      *
      * @param minLen the minimum length
      * @return the new array
@@ -20,7 +20,7 @@ class ArrayUtils {
     }
 
     /**
-     * Return a new Object array of the specified minimum length.
+     * <p>Return a new Object array of the specified minimum length.
      *
      * @param minLen the minimum length
      * @return the new array
@@ -30,7 +30,7 @@ class ArrayUtils {
     }
 
     /**
-     * Return a new typed array of the specified minimum length.
+     * <p>Return a new typed array of the specified minimum length.
      *
      * @param <T> the component type
      * @param clazz the class of the component type

@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.data.Hash;
 
 /**
- * Decides whether a soft data-phase send failure is evidence against the tunnel
+ * <p>Decides whether a soft data-phase send failure is evidence against the tunnel
  * that carried it, or against the destination it was sent to — the I2CP status
  * in question is 3, a best-effort send that was never ACKed.
  * <p>
@@ -51,7 +51,7 @@ import net.i2p.data.Hash;
 class SoftFailureAttribution {
 
     /**
-     * How many soft failures one destination may contribute to tunnel
+     * <p>How many soft failures one destination may contribute to tunnel
      * condemnation inside {@link #WINDOW_MS}. Low enough that a tunnel failing
      * against several destinations is still retired promptly, high enough that
      * one dead peer cannot spend a whole pool.
@@ -59,7 +59,7 @@ class SoftFailureAttribution {
     static final int DEST_CONTRIBUTION_CAP = 3;
 
     /**
-     * How long a destination stays in the tally, and how long a quiet
+     * <p>How long a destination stays in the tally, and how long a quiet
      * destination's history is forgotten so a peer that came back can charge
      * tunnels again. Matches {@code TunnelCreatorConfig.SOFT_FAILURE_WINDOW_MS}
      * so the two counters decay on the same clock.
@@ -67,7 +67,7 @@ class SoftFailureAttribution {
     static final long WINDOW_MS = 10 * 60 * 1000L;
 
     /**
-     * Ceiling on tracked destinations. A busy router sends to far more
+     * <p>Ceiling on tracked destinations. A busy router sends to far more
      * destinations than this in ten minutes, and the tally only has to cover
      * the ones failing often enough to matter, so the map is pruned to the
      * most recent entries rather than allowed to grow with the address book.
@@ -75,7 +75,7 @@ class SoftFailureAttribution {
     static final int MAX_TRACKED_DESTINATIONS = 256;
 
     /**
-     * Destination-exempt soft failures one tunnel hop may carry before the
+     * <p>Destination-exempt soft failures one tunnel hop may carry before the
      * tunnel carrying them is charged again.
      * <p>Higher than {@link #DEST_CONTRIBUTION_CAP}, because these are failures
      * that were already excused once: the point is to catch the pile-up, not to
@@ -86,7 +86,7 @@ class SoftFailureAttribution {
     static final int HOP_EXEMPT_CAP = 8;
 
     /**
-     * Distinct destinations an exempt pile-up has to span before it is evidence
+     * <p>Distinct destinations an exempt pile-up has to span before it is evidence
      * against the hop rather than the destinations.
      * <p>Two, not more. One destination is what {@link #DEST_CONTRIBUTION_CAP}
      * already excuses; two different destinations timing out through the same
@@ -95,7 +95,7 @@ class SoftFailureAttribution {
     static final int HOP_DISTINCT_DESTS = 2;
 
     /**
-     * Distinct destinations remembered per hop. The decision only needs to know
+     * <p>Distinct destinations remembered per hop. The decision only needs to know
      * whether the pile-up spans {@link #HOP_DISTINCT_DESTS} of them, so the
      * set is capped rather than allowed to hold every destination the hop ever
      * carried.
@@ -103,7 +103,7 @@ class SoftFailureAttribution {
     static final int HOP_DESTS_TRACKED = 8;
 
     /**
-     * Ceiling on tracked hops, sized from the working set rather than guessed at
+     * <p>Ceiling on tracked hops, sized from the working set rather than guessed at
      * it. A pool keeps a dozen tunnels and rebuilds them every few minutes, so
      * the hops it has sent through inside one window are a multiple of the pool
      * size: the 2026-11-25 audit window saw 133 distinct first hops across the
@@ -114,17 +114,17 @@ class SoftFailureAttribution {
     static final int MAX_TRACKED_HOPS = 256;
 
     /**
-     * The part of a tally entry the decay and the prune both need: when the key
+     * <p>The part of a tally entry the decay and the prune both need: when the key
      * last produced a failure. Mutated only inside
      * {@link ConcurrentHashMap#compute}, which holds the bin lock, so the field
      * needs no volatile.
      */
     private static class Tracked {
-        /** When this key last produced a failure, in ms. */
+        /** <p>When this key last produced a failure, in ms. */
         long _lastSeen;
 
         /**
-         * A tally entry that has not produced a failure yet. Package-private so
+         * <p>A tally entry that has not produced a failure yet. Package-private so
          * the two entry kinds below can build on it.
          */
         Tracked() {
@@ -132,55 +132,55 @@ class SoftFailureAttribution {
     }
 
     /**
-     * One destination's recent soft-failure history.
+     * <p>One destination's recent soft-failure history.
      */
     private static final class History extends Tracked {
-        /** Failures attributed to this destination in the current window. */
+        /** <p>Failures attributed to this destination in the current window. */
         int _count;
 
         /**
-         * A destination with nothing recorded against it yet.
+         * <p>A destination with nothing recorded against it yet.
          */
         private History() {
         }
     }
 
     /**
-     * One hop's recent history of destination-exempt soft failures.
+     * <p>One hop's recent history of destination-exempt soft failures.
      */
     private static final class HopHistory extends Tracked {
-        /** Exempt failures carried in the current window. */
+        /** <p>Exempt failures carried in the current window. */
         int _exempt;
-        /** Which destinations those failures were addressed to, capped. */
+        /** <p>Which destinations those failures were addressed to, capped. */
         final Set<Hash> _dests = new HashSet<Hash>(4);
 
         /**
-         * A hop with nothing recorded against it yet.
+         * <p>A hop with nothing recorded against it yet.
          */
         private HopHistory() {
         }
     }
 
-    /** Recent soft failures per destination, the first dimension of the attribution. */
+    /** <p>Recent soft failures per destination, the first dimension of the attribution. */
     private final ConcurrentHashMap<Hash, History> _histories =
             new ConcurrentHashMap<Hash, History>();
 
     /**
-     * Recent destination-exempt soft failures per tunnel hop, the second
+     * <p>Recent destination-exempt soft failures per tunnel hop, the second
      * dimension of the attribution.
      */
     private final ConcurrentHashMap<Hash, HopHistory> _hops =
             new ConcurrentHashMap<Hash, HopHistory>();
 
     /**
-     * One pool's tally of recent soft send failures per destination. Starts
+     * <p>One pool's tally of recent soft send failures per destination. Starts
      * empty: no destination is exempt from blame until it has timed out often
      * enough to be the common factor rather than the tunnel it was sent through.
      */
     SoftFailureAttribution() {}
 
     /**
-     * Record one soft send failure and decide whether it counts against the
+     * <p>Record one soft send failure and decide whether it counts against the
      * tunnel that carried it.
      *
      * @param dest destination the failed message was addressed to; null when
@@ -195,7 +195,7 @@ class SoftFailureAttribution {
     }
 
     /**
-     * Record one soft send failure, naming the tunnel hop it rode, and decide
+     * <p>Record one soft send failure, naming the tunnel hop it rode, and decide
      * whether it counts against the tunnel that carried it.
      * <p>The hop is what makes the destination exemption safe on its own. A
      * destination past {@link #DEST_CONTRIBUTION_CAP} is excused for the rest of
@@ -233,7 +233,7 @@ class SoftFailureAttribution {
     }
 
     /**
-     * Record an exempt failure against the hop that carried it, and say whether
+     * <p>Record an exempt failure against the hop that carried it, and say whether
      * the hop has become the common factor.
      *
      * @param hop hop adjacent to us on the carrying tunnel, may be null
@@ -267,7 +267,7 @@ class SoftFailureAttribution {
     }
 
     /**
-     * How many destination-exempt soft failures this hop has carried in the
+     * <p>How many destination-exempt soft failures this hop has carried in the
      * current window, for logging. This is the count the hop dimension decides
      * on, and it is invisible in the destination tally, which reports the
      * destination's own total instead.
@@ -284,7 +284,7 @@ class SoftFailureAttribution {
     }
 
     /**
-     * How many soft failures this destination has produced in the current
+     * <p>How many soft failures this destination has produced in the current
      * window, for logging.
      *
      * @param dest destination to look up, may be null
@@ -298,14 +298,14 @@ class SoftFailureAttribution {
     }
 
     /**
-     * Number of destinations currently tracked, for tests and diagnostics.
+     * <p>Number of destinations currently tracked, for tests and diagnostics.
      *
      * @return the map size
      */
     int trackedDestinations() {return _histories.size();}
 
     /**
-     * Number of hops currently tracked, for tests and diagnostics.
+     * <p>Number of hops currently tracked, for tests and diagnostics.
      *
      * @return the map size
      * @since 0.9.72+
@@ -313,7 +313,7 @@ class SoftFailureAttribution {
     int trackedHops() {return _hops.size();}
 
     /**
-     * Prune a tally that has grown past its ceiling, with a slack band above the
+     * <p>Prune a tally that has grown past its ceiling, with a slack band above the
      * ceiling so the prune is not paid on every failure once the map is sitting
      * at the ceiling. Without the band, a working set at the ceiling means one
      * insert, one prune, one sort, per failure, for as long as the burst lasts.
@@ -331,7 +331,7 @@ class SoftFailureAttribution {
     }
 
     /**
-     * Drop tally entries whose history decayed, and if the map is still over its
+     * <p>Drop tally entries whose history decayed, and if the map is still over its
      * ceiling, the quietest ones. Only reached once a map passes its ceiling plus
      * the slack band, so the sort is not on the hot path.
      *

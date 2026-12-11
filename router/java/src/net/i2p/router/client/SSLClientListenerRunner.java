@@ -24,25 +24,25 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
 
 /**
- * SSL version of ClientListenerRunner.
+ * <p>SSL version of ClientListenerRunner.
  *
  * @since 0.8.3
  */
 class SSLClientListenerRunner extends ClientListenerRunner {
 
-    /** Factory for the encrypted listener's sockets. */
+    /** <p>Factory for the encrypted listener's sockets. */
     private SSLServerSocketFactory _factory;
 
-    /** Property holding the keystore's password. */
+    /** <p>Property holding the keystore's password. */
     private static final String PROP_KEYSTORE_PASSWORD = "i2cp.keystorePassword";
-    /** Property holding the key's password. */
+    /** <p>Property holding the key's password. */
     private static final String PROP_KEY_PASSWORD = "i2cp.keyPassword";
-    /** Alias of the key in the keystore. */
+    /** <p>Alias of the key in the keystore. */
     private static final String KEY_ALIAS = "i2cp";
-    /** File the certificate is written out as text. */
+    /** <p>File the certificate is written out as text. */
     private static final String ASCII_KEYFILE = "i2cp.local.crt";
     /**
-     * Creates an SSL listener on the given port, opening the client manager.
+     * <p>Creates an SSL listener on the given port, opening the client manager.
      *
      * @param context the router context
      * @param manager the client manager to attach to the listener
@@ -53,7 +53,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     }
 
     /**
-     * Verify the keystore exists and is usable, creating it if necessary.
+     * <p>Verify the keystore exists and is usable, creating it if necessary.
      *
      * @param ks the keystore file to verify
      * @return success if it exists and we have a password, or it was created successfully.
@@ -83,7 +83,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     }
 
     /**
-     * Call out to keytool to create a new keystore with a keypair in it.
+     * <p>Call out to keytool to create a new keystore with a keypair in it.
      * Trying to do this programatically is a nightmare, requiring either BouncyCastle
      * libs or using proprietary Sun libs, and it's a huge mess.
      * If successful, stores the keystore password and key password in {@code router.config}.
@@ -122,7 +122,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     }
 
     /**
-     * Pull the cert back OUT of the keystore and save it as ascii
+     * <p>Pull the cert back OUT of the keystore and save it as ascii
      * so the clients can get to it.
      *
      * @param ks the keystore to export the certificate from
@@ -141,7 +141,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     }
 
     /**
-     * The SSLContext and socket factory set up from the given keystore.
+     * <p>The SSLContext and socket factory set up from the given keystore.
      *
      * @param ks the keystore to read the key material from
      * @return true if the factory was built and stored, false if the keystore could not be read
@@ -173,7 +173,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     }
 
     /**
-     * A SSLServerSocket from the configured socket factory.
+     * <p>A SSLServerSocket from the configured socket factory.
      * @return the server socket
      */
     @Override
@@ -195,7 +195,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     }
 
     /**
-     * Create (if necessary) and load the key store, then run.
+     * <p>Create (if necessary) and load the key store, then run.
      */
     @Override
     protected void runServer() {
@@ -208,7 +208,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     }
 
     /**
-     * Overridden because SSL handshake may need more time,
+     * <p>Overridden because SSL handshake may need more time,
      * and available() in super doesn't work.
      * The handshake doesn't start until a read().
      */

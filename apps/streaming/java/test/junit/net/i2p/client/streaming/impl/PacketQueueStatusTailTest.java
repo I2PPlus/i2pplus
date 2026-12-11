@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 import org.junit.Test;
 
 /**
- * The continuation line every {@code messageStatus()} row carries.
+ * <p>The continuation line every {@code messageStatus()} row carries.
  *
  * <p>Written with {@code " on "} ahead of the connection pair, the tail read as
  * a broken segment - "MsgID: 11058 on From: [x] * To: [y]" - and pushed the
@@ -16,7 +16,7 @@ import org.junit.Test;
 public class PacketQueueStatusTailTest {
 
     /**
-     * A mocked connection labelled the way {@link Connection#shortLabel()}
+     * <p>A mocked connection labelled the way {@link Connection#shortLabel()}
      * labels one.
      *
      * @param label the label to return, in the {@code From: [x] * To: [y]} form
@@ -29,7 +29,7 @@ public class PacketQueueStatusTailTest {
     }
 
     /**
-     * The tail opens its own continuation line and carries the message ID and
+     * <p>The tail opens its own continuation line and carries the message ID and
      * the connection beside it.
      */
     @Test
@@ -39,7 +39,7 @@ public class PacketQueueStatusTailTest {
     }
 
     /**
-     * Joined to a subject, the connection must not land on the subject's line:
+     * <p>Joined to a subject, the connection must not land on the subject's line:
      * the outcome the row reports stays there instead, and no " on " connector
      * survives the join.
      */

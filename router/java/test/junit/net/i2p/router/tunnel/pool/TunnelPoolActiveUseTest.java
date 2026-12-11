@@ -24,7 +24,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * What counts as a live data path, and what that protects from a prune.
+ * <p>What counts as a live data path, and what that protects from a prune.
  * <p>Every prune path asks the same question about a tunnel: is it something the
  * destination is using right now? A tunnel that built GOOD and has moved data
  * keeps working for the rest of its lease, and a lease is ten minutes, so the
@@ -37,14 +37,14 @@ import org.junit.Test;
  */
 public class TunnelPoolActiveUseTest {
 
-    /** Minute, for lease and grace arithmetic. */
+    /** <p>Minute, for lease and grace arithmetic. */
     private static final long MINUTE = 60 * 1000L;
 
-    /** Shared router context, from {@link RouterTestHelper}. */
+    /** <p>Shared router context, from {@link RouterTestHelper}. */
     private static RouterContext _ctx;
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -53,7 +53,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * Builds the router context every test in this class reads.
+     * <p>Builds the router context every test in this class reads.
      */
     @BeforeClass
     public static void setUp() {
@@ -61,7 +61,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A client inbound pool - a server pool, so it advertises a LeaseSet.
+     * <p>A client inbound pool - a server pool, so it advertises a LeaseSet.
      *
      * @param quantity the LeaseSet target, i.e. the pool's configured quantity
      * @return a pool over the shared context
@@ -75,7 +75,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A one-hop inbound tunnel with a distinct lease identity, promoted to GOOD
+     * <p>A one-hop inbound tunnel with a distinct lease identity, promoted to GOOD
      * and holding {@code remaining} ms of life.
      *
      * @param pool the pool the fixture belongs to, carried by the config
@@ -97,7 +97,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A gateway hash built from an ordinal, so each fixture tunnel is distinct.
+     * <p>A gateway hash built from an ordinal, so each fixture tunnel is distinct.
      *
      * @param ordinal written into the hash's first four bytes, big-endian
      * @return a hash whose first four bytes are the ordinal and the rest zero
@@ -112,7 +112,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A published LeaseSet holding one lease per tunnel, in the order given.
+     * <p>A published LeaseSet holding one lease per tunnel, in the order given.
      *
      * @param tunnels the tunnels the leases name
      * @return a LeaseSet carrying exactly those leases, never null
@@ -130,7 +130,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A tunnel whose local transport session was seen gone at the given time.
+     * <p>A tunnel whose local transport session was seen gone at the given time.
      *
      * @param cfg the fixture tunnel to stamp, modified in place
      * @param missingSince wall-clock time the session was first seen missing, in ms
@@ -143,7 +143,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A tunnel demoted to the given test status, the way the test cycle does it.
+     * <p>A tunnel demoted to the given test status, the way the test cycle does it.
      *
      * @param cfg the fixture tunnel to demote, modified in place
      * @param status the status to record
@@ -162,7 +162,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A list of tunnels, for the candidate calls.
+     * <p>A list of tunnels, for the candidate calls.
      *
      * @param tunnels the tunnels to list
      * @return a mutable list of those tunnels
@@ -177,7 +177,7 @@ public class TunnelPoolActiveUseTest {
 
     // ---- what counts as carrying traffic ----
 
-    /** A byte received inside the window is a live path. */
+    /** <p>A byte received inside the window is a live path. */
     @Test
     public void bytesWithinTheWindowCountAsTraffic() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -188,7 +188,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * The same tunnel, read one window later, is not. This is the whole point of
+     * <p>The same tunnel, read one window later, is not. This is the whole point of
      * the window: the protection is for a transfer, not forever.
      */
     @Test
@@ -202,7 +202,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A download stamps the inbound half with every block and leaves the
+     * <p>A download stamps the inbound half with every block and leaves the
      * outbound half's own stamp stale, because the client sends little. The
      * pair's newest stamp still speaks for an outbound tunnel that has itself
      * carried bytes - killing it closes the reply leg under the stream.
@@ -218,7 +218,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * The pair's traffic does not speak for a tunnel that has never carried
+     * <p>The pair's traffic does not speak for a tunnel that has never carried
      * anything itself, so a fresh unused tunnel stays prunable while the pool
      * is busy.
      */
@@ -233,7 +233,7 @@ public class TunnelPoolActiveUseTest {
 
     // ---- what counts as advertised ----
 
-    /** A lease naming this tunnel's gateway and receive id advertises it. */
+    /** <p>A lease naming this tunnel's gateway and receive id advertises it. */
     @Test
     public void aLeaseWePublishedNamesThisTunnel() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -242,7 +242,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * The same receive id behind a different gateway is a different tunnel, so
+     * <p>The same receive id behind a different gateway is a different tunnel, so
      * the other lease does not protect it.
      */
     @Test
@@ -254,7 +254,7 @@ public class TunnelPoolActiveUseTest {
         assertFalse(TunnelPool.isAdvertisedLease(cfg, leaseSetOf(other)));
     }
 
-    /** A pool that publishes nothing advertises nothing. */
+    /** <p>A pool that publishes nothing advertises nothing. */
     @Test
     public void noPublishedLeaseSetAdvertisesNothing() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -264,7 +264,7 @@ public class TunnelPoolActiveUseTest {
 
     // ---- when a busy tunnel is still out of service ----
 
-    /** A failed config cannot serve the destination whatever its counters say. */
+    /** <p>A failed config cannot serve the destination whatever its counters say. */
     @Test
     public void aFailedTunnelIsOutOfService() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -274,7 +274,7 @@ public class TunnelPoolActiveUseTest {
         assertTrue(TunnelPool.trulyDead(cfg, _ctx.clock().now()));
     }
 
-    /** A lease that has run out is over, however recently it carried bytes. */
+    /** <p>A lease that has run out is over, however recently it carried bytes. */
     @Test
     public void aLeaseThatHasRunOutIsOutOfService() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -285,7 +285,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * With no session at the local hop, nothing can arrive through this lease,
+     * <p>With no session at the local hop, nothing can arrive through this lease,
      * so it is out of service once the health grace has passed - the same grace
      * the pool's own health counts use.
      */
@@ -300,7 +300,7 @@ public class TunnelPoolActiveUseTest {
         assertTrue(TunnelPool.trulyDead(cfg, now));
     }
 
-    /** Inside the grace a flapped session is not evidence, and the tunnel lives. */
+    /** <p>Inside the grace a flapped session is not evidence, and the tunnel lives. */
     @Test
     public void aSessionInsideTheGraceIsNotOutOfService() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -311,7 +311,7 @@ public class TunnelPoolActiveUseTest {
         assertFalse(TunnelPool.trulyDead(cfg, now));
     }
 
-    /** A GOOD tunnel with a live lease and its session is worth protecting. */
+    /** <p>A GOOD tunnel with a live lease and its session is worth protecting. */
     @Test
     public void aLiveGoodTunnelIsNotOutOfService() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -320,7 +320,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * Slow is not dead: a tunnel the tests have marked TOO_SLOW that is still
+     * <p>Slow is not dead: a tunnel the tests have marked TOO_SLOW that is still
      * moving megabytes is delivering, and delivering is the proof that matters
      * mid-transfer.
      */
@@ -336,7 +336,7 @@ public class TunnelPoolActiveUseTest {
     // ---- the lease surge's candidates, under the same rule ----
 
     /**
-     * The surge wants fresher leases. A tunnel past the lease floor that is
+     * <p>The surge wants fresher leases. A tunnel past the lease floor that is
      * carrying a transfer is still not its to take - the case a 190 MB download
      * hits, where the sweep traded a live path for a lease that could not be
      * advertised for another three minutes.
@@ -352,7 +352,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * A tunnel the network is still sending this destination's traffic to stays,
+     * <p>A tunnel the network is still sending this destination's traffic to stays,
      * even with its lease below the mint floor: dropping it strands every peer
      * holding that lease until the next publish lands.
      */
@@ -368,7 +368,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * An advertised lease whose local hop has no session delivers nothing, so
+     * <p>An advertised lease whose local hop has no session delivers nothing, so
      * the surge does take it - the only thing keeping it in the pool was the
      * advertisement, and the advertisement is a lie.
      */
@@ -388,7 +388,7 @@ public class TunnelPoolActiveUseTest {
     }
 
     /**
-     * The control: an idle tunnel past the floor, advertised by nobody, is still
+     * <p>The control: an idle tunnel past the floor, advertised by nobody, is still
      * given up. The rule protects what is in use, not every old tunnel.
      */
     @Test

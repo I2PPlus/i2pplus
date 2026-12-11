@@ -6,7 +6,7 @@
 package org.cybergarage.xml;
 
 /**
- * Represents an XML attribute with name and value.
+ * <p>Represents an XML attribute with name and value.
  *
  * <p>This class provides a simple container for XML attribute name-value pairs. Attributes can be
  * created independently or copied from existing attributes.
@@ -14,16 +14,16 @@ package org.cybergarage.xml;
  * @since 1.0
  */
 public class Attribute {
-    /** The attribute's name. */
+    /** <p>The attribute's name. */
     private String name = new String();
-    /** The attribute's value. */
+    /** <p>The attribute's value. */
     private String value = new String();
 
-    /** Creates an empty Attribute with empty name and value. */
+    /** <p>Creates an empty Attribute with empty name and value. */
     public Attribute() {}
 
     /**
-     * Creates an Attribute with the specified name and value.
+     * <p>Creates an Attribute with the specified name and value.
      *
      * @param name the attribute name
      * @param value the attribute value
@@ -35,7 +35,7 @@ public class Attribute {
     }
 
     /**
-     * Creates a copy of an existing Attribute.
+     * <p>Creates a copy of an existing Attribute.
      *
      * @param otherAttr the attribute to copy
      */
@@ -49,7 +49,7 @@ public class Attribute {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the name of this attribute.
+     * <p>Sets the name of this attribute.
      *
      * @param name the attribute name
      */
@@ -58,7 +58,7 @@ public class Attribute {
     }
 
     /**
-     * Gets the name of this attribute.
+     * <p>Gets the name of this attribute.
      *
      * @return the attribute name
      */
@@ -71,7 +71,7 @@ public class Attribute {
     ////////////////////////////////////////////////
 
     /**
-     * Sets the value of this attribute.
+     * <p>Sets the value of this attribute.
      *
      * @param value the attribute value
      */
@@ -80,7 +80,7 @@ public class Attribute {
     }
 
     /**
-     * Gets the value of this attribute.
+     * <p>Gets the value of this attribute.
      *
      * @return the attribute value
      */
@@ -93,7 +93,7 @@ public class Attribute {
     ////////////////////////////////////////////////
 
     /**
-     * Copies the name and value from another attribute to this attribute.
+     * <p>Copies the name and value from another attribute to this attribute.
      *
      * @param otherAttr the attribute to copy from
      */

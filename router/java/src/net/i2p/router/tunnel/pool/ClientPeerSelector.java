@@ -33,21 +33,21 @@ import net.i2p.stat.StatManager;
 import net.i2p.util.ArraySet;
 
 /**
- * Pick peers randomly out of the fast pool, and put them into tunnels
+ * <p>Pick peers randomly out of the fast pool, and put them into tunnels
  * ordered by XOR distance from a random key.
  */
 class ClientPeerSelector extends TunnelPeerSelector {
 
-    /** Build success ratio entering severe attack mode. */
+    /** <p>Build success ratio entering severe attack mode. */
     private static final double SEVERE_ATTACK_THRESHOLD = 0.30;
-    /** Startup grace period: strict first-hop gates and soft fallbacks are relaxed for the first 15 minutes. */
+    /** <p>Startup grace period: strict first-hop gates and soft fallbacks are relaxed for the first 15 minutes. */
     private static final long STARTUP_GRACE_MS = 15 * 60 * 1000L;
-    /** First-hop quality attempts before preferring connecting peers. */
+    /** <p>First-hop quality attempts before preferring connecting peers. */
     private static final int ESTABLISHED_PREF_ATTEMPTS = 3;
-    /** First-hop quality attempts before accepting any tier-passing peer. */
+    /** <p>First-hop quality attempts before accepting any tier-passing peer. */
     private static final int CONNECTING_PREF_ATTEMPTS = 5;
     /**
-     * How many first-hop candidates to fetch at once.
+     * <p>How many first-hop candidates to fetch at once.
      * <p>The quality loop can only iterate while it has a candidate to reject, so asking the
      * tiers for exactly one left it a single attempt per refill and the 16-attempt budget went
      * largely unspent. A small batch lets one tier scan serve several attempts. Only the
@@ -57,7 +57,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     private static final int FIRST_HOP_CANDIDATES = 4;
     /**
-     * Build success below which the first hop draws on both the Fast and HighCapacity tiers.
+     * <p>Build success below which the first hop draws on both the Fast and HighCapacity tiers.
      * <p>The two tiers hold different peers: Fast is speed-ranked, HighCapacity is
      * proven-reliability. Below this the network is not delivering often enough for the
      * distinction to earn its cost, and taking from only one of them needlessly halves the
@@ -67,7 +67,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     static final double WIDEN_BUILD_SUCCESS = 0.50;
     /**
-     * Fast-tier size below which the first hop draws on both tiers regardless of build success.
+     * <p>Fast-tier size below which the first hop draws on both tiers regardless of build success.
      * <p>A small Fast tier cannot supply {@link #FIRST_HOP_CANDIDATES} candidates however
      * healthy the network looks, so the batch is worth completing from the other tier even when
      * success is high. The same 300 marks the point where cross-pool diversity engages, so both
@@ -77,7 +77,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     static final int WIDEN_FAST_PEERS = 300;
     /**
-     * Build success below which the first-hop quality loop starts one tier lower, accepting
+     * <p>Build success below which the first-hop quality loop starts one tier lower, accepting
      * peers with only a connecting transport session rather than requiring an established one.
      * <p>Distinct from {@link #WIDEN_BUILD_SUCCESS}: this widens the <em>transport</em>
      * requirement, which costs build latency, so it waits until success is closer to healthy.
@@ -86,7 +86,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     static final double CONNECTING_PREF_BUILD_SUCCESS = 0.60;
     /**
-     * Every Nth first hop is spent on a peer we have no build record for, so the
+     * <p>Every Nth first hop is spent on a peer we have no build record for, so the
      * records keep growing instead of freezing at whatever was learned in the
      * first hour of the session.
      * <p>Ranking first hops by their build record without this ossifies them onto
@@ -101,7 +101,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     static final int FIRST_HOP_PROBE_EVERY = 5;
     /**
-     * Stat: the confidence-adjusted build record of the first hop we chose,
+     * <p>Stat: the confidence-adjusted build record of the first hop we chose,
      * 0-100. Its mean over a session is the direct test of whether profiling
      * compounds - it should climb as records fill in.
      *
@@ -109,66 +109,66 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     static final String STAT_FIRST_HOP_SCORE = "tunnel.firstHopAnswerScore";
     /**
-     * Stat: first hops taken deliberately to probe a peer with no build record.
+     * <p>Stat: first hops taken deliberately to probe a peer with no build record.
      *
      * @since 0.9.72+
      */
     static final String STAT_FIRST_HOP_PROBE = "tunnel.firstHopProbe";
     /**
-     * First-hop selections since startup, to space the probe budget across every
+     * <p>First-hop selections since startup, to space the probe budget across every
      * client pool rather than once per pool.
      *
      * @since 0.9.72+
      */
     private static final AtomicInteger _firstHopSelections = new AtomicInteger();
-    /** How often the accepted-first-hop tier line may be written, per tier. @since 0.9.71+. */
+    /** <p>How often the accepted-first-hop tier line may be written, per tier. @since 0.9.71+. */
     private static final long TIER_LOG_INTERVAL_MS = 60L * 1000;
-    /** Last write time per accepted tier key, for rate limiting. @since 0.9.71+. */
+    /** <p>Last write time per accepted tier key, for rate limiting. @since 0.9.71+. */
     private final Map<String, Long> _tierLogTime = new ConcurrentHashMap<>(8);
-    /** Accepts per tier since the last log line, so volume is visible. @since 0.9.71+. */
+    /** <p>Accepts per tier since the last log line, so volume is visible. @since 0.9.71+. */
     private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
-    /** How often one first-hop rejection reason may be written at info. @since 0.9.72+. */
+    /** <p>How often one first-hop rejection reason may be written at info. @since 0.9.72+. */
     static final long FIRST_HOP_LOG_INTERVAL_MS = 60L * 1000;
-    /** Last info write time per first-hop rejection reason, for rate limiting. @since 0.9.72+. */
+    /** <p>Last info write time per first-hop rejection reason, for rate limiting. @since 0.9.72+. */
     private final Map<String, Long> _firstHopLogTime = new ConcurrentHashMap<>(4);
-    /** How often one pool may warn that its first hop came from the fallback. @since 0.9.72+. */
+    /** <p>How often one pool may warn that its first hop came from the fallback. @since 0.9.72+. */
     static final long NO_FIRST_HOP_WARN_INTERVAL_MS = 60L * 1000;
-    /** Silent in the first 3 minutes: peers are still being discovered. @since 0.9.72+. */
+    /** <p>Silent in the first 3 minutes: peers are still being discovered. @since 0.9.72+. */
     static final long NO_FIRST_HOP_WARN_SILENCE_MS = 3L * 60 * 1000;
-    /** Last WARN time per pool for the no-first-hop line, for rate limiting. @since 0.9.72+. */
+    /** <p>Last WARN time per pool for the no-first-hop line, for rate limiting. @since 0.9.72+. */
     private final Map<String, Long> _noFirstHopWarnTime = new ConcurrentHashMap<>(4);
-    /** Pre-connect cooldown: peers connected within this window don't need pre-connect again. */
+    /** <p>Pre-connect cooldown: peers connected within this window don't need pre-connect again. */
     private static final long PRECONNECT_COOLDOWN_MS = 5 * 60 * 1000L;
     /**
-     * Soft ceiling on {@link #_lastPreConnect}. Once exceeded, entries past the
+     * <p>Soft ceiling on {@link #_lastPreConnect}. Once exceeded, entries past the
      * cooldown are swept, so the map cannot grow without bound across a long
      * uptime as the router pre-connects to ever more distinct peers.
      * @since 0.9.71+
      */
     static final int MAX_PRECONNECT_MAP_SIZE = 1024;
-    /** Property to enable/disable conditional pre-connect in selectFirstHop. */
+    /** <p>Property to enable/disable conditional pre-connect in selectFirstHop. */
     static final String PROP_PRECONNECT_OPTIMIZE = "i2p.tunnel.preConnect.optimize";
-    /** Default: true. */
+    /** <p>Default: true. */
     private static final boolean PROP_PRECONNECT_OPTIMIZE_DEFAULT = true;
     /**
-     * The default above as a String, so the per-candidate property read allocates
+     * <p>The default above as a String, so the per-candidate property read allocates
      * nothing when the property is unset (the common case).
      *
      * @since 0.9.72+
      */
     private static final String PROP_PRECONNECT_OPTIMIZE_DEFAULT_S = Boolean.toString(PROP_PRECONNECT_OPTIMIZE_DEFAULT);
-    /** Cross-pool diversity: when fast tier exceeds this count, exclude peers in ANY
+    /** <p>Cross-pool diversity: when fast tier exceeds this count, exclude peers in ANY
      * active tunnel across ALL pools to force each pool to use different fast peers. */
     static final int CROSS_POOL_DIVERSITY_THRESHOLD = 300;
     /**
-     * Cross-pool diversity is only active when build success is above this threshold.
+     * <p>Cross-pool diversity is only active when build success is above this threshold.
      * Higher than {@link TunnelPeerSelector#ATTACK_THRESHOLD} because cross-pool
      * exclusion is far more aggressive (excludes ALL active peers across ALL pools)
      * and can starve builds when most fast peers are in active tunnels.
      */
     static final double CROSS_POOL_BUILD_SUCCESS_MIN = 0.60;
     /**
-     * Cross-pool exclusion may not consume more than this fraction of the fast tier.
+     * <p>Cross-pool exclusion may not consume more than this fraction of the fast tier.
      * When most fast peers are in active tunnels, natural pool-local diversity
      * already provides enough variability — explicit exclusion risks starvation.
      */
@@ -176,7 +176,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
 
 
     /**
-     * Returns the configured peer selection strategy.
+     * <p>Returns the configured peer selection strategy.
      *
      * @return the strategy name
      */
@@ -185,21 +185,21 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
 
-    /** Config key for the legacy selection code. */
+    /** <p>Config key for the legacy selection code. */
     private static final String PROP_LEGACY_SELECTION = "router.tunnel.useLegacyPeerSelection";
 
-    /** Config key naming the selection strategy. */
+    /** <p>Config key naming the selection strategy. */
     private static final String PROP_STRATEGY = "i2p.tunnel.peerSelector.clientStrategy";
 
-    /** Strategy name of the default selection. */
+    /** <p>Strategy name of the default selection. */
     private static final String STRATEGY_DEFAULT = "default";
-    /** Strategy name of the reliability selection. */
+    /** <p>Strategy name of the reliability selection. */
     private static final String STRATEGY_RELIABILITY = "reliability";
-    /** Strategy name of the diversity selection. */
+    /** <p>Strategy name of the diversity selection. */
     private static final String STRATEGY_DIVERSITY = "diversity";
 
     /**
-     * Creates the selector over the given router context.
+     * <p>Creates the selector over the given router context.
      *
      * @param context the router context
      */
@@ -208,7 +208,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Returns ENDPOINT FIRST, GATEWAY LAST!!!!
+     * <p>Returns ENDPOINT FIRST, GATEWAY LAST!!!!
      * In: us .. closest .. middle .. IBGW
      * Out: OBGW .. middle .. closest .. us.
      *
@@ -222,7 +222,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Select peers for a new tunnel, excluding given peers from first-hop
+     * <p>Select peers for a new tunnel, excluding given peers from first-hop
      * selection.  Used by the build executor's dispatch loop to ensure
      * concurrent builds in the same batch target diverse first-hop peers —
      * stacking multiple build requests on one peer floods it and makes the
@@ -256,7 +256,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Maximum first-hop diversity retries when concurrent builds exclude
+     * <p>Maximum first-hop diversity retries when concurrent builds exclude
      * already-selected first hops.  Bounded so a near-total exclusion set
      * cannot turn selection into a long loop.
      * @since 0.9.71+
@@ -264,7 +264,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     private static final int MAX_DIVERSITY_RETRIES = 3;
 
     /**
-     * One selection pass for a new tunnel. Delegates from
+     * <p>One selection pass for a new tunnel. Delegates from
      * {@link #selectPeers(TunnelPoolSettings, Set)}; the busy first hops are
      * carried into {@link #buildExclusions} and enforced at the first hop, so
      * a peer already carrying a build is never handed back as the gateway.
@@ -390,7 +390,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Minimum non-self hops a selection needs to be buildable at all: the peer
+     * <p>Minimum non-self hops a selection needs to be buildable at all: the peer
      * adjacent to us (IBGW for inbound, our first hop for outbound) and the far
      * endpoint. Matches the {@code keepAtLeast} floor
      * {@link #dropUnreliable} already uses.
@@ -400,7 +400,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     static final int MIN_STRUCTURAL_NON_SELF_HOPS = 2;
 
     /**
-     * Whether a post-finalize selection is too short to build and must be
+     * <p>Whether a post-finalize selection is too short to build and must be
      * discarded for a redraw.
      * <p>Pure decision helper for the shortfall guard in {@code selectPeers()},
      * extracted for unit testing. A selection is discarded only when it holds
@@ -424,7 +424,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Draws every hop, drops unsuitable peers (ghost and banlisted), and
+     * <p>Draws every hop, drops unsuitable peers (ghost and banlisted), and
      * redraws once from a fresh exclusion set when filtering emptied the
      * selection.  The retry is what turns "all chosen peers were unusable"
      * from a wasted build cycle into a usable tunnel.
@@ -456,7 +456,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Single-hop or multi-hop selection for one tunnel length. Never null.
+     * <p>Single-hop or multi-hop selection for one tunnel length. Never null.
      *
      * @param settings the pool's settings, deciding the single- or multi-hop path
      * @param length tunnel length being built; 1 selects a single hop
@@ -475,7 +475,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Compute the shared selection parameters: tier priority, closest-hop checks,
+     * <p>Compute the shared selection parameters: tier priority, closest-hop checks,
      * hidden flags and the IP restriction.
      *
      * @param settings the pool's settings, source of the configured IP restriction
@@ -527,7 +527,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * The subnet-diversity mask in force for one tunnel build: the number of
+     * <p>The subnet-diversity mask in force for one tunnel build: the number of
      * leading address bytes compared when rejecting a peer that shares a subnet,
      * port or family with a hop already chosen. 0 disables the gate.
      * <p>
@@ -558,7 +558,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Build the lazy Excluder with client/shared cooldowns, first/last peer and pool
+     * <p>Build the lazy Excluder with client/shared cooldowns, first/last peer and pool
      * diversity exclusions.
      *
      * @param settings the pool's settings, source of the destination and of the
@@ -673,7 +673,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether an exclusion set takes too much of a peer tier to be worth applying.
+     * <p>Whether an exclusion set takes too much of a peer tier to be worth applying.
      * <p>The exclusions are built from state shared across every pool: one pool's
      * failed tunnel test cools a peer for all of them, and every pool's active
      * tunnels are candidates for a diversity exclusion. A set that removes half
@@ -692,7 +692,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether shared peer cooldowns should be relaxed to a first-hop-only
+     * <p>Whether shared peer cooldowns should be relaxed to a first-hop-only
      * filter: when the pool cannot fill half its target, excluding
      * checkTunnel-cooled peers from every hop can leave no selectable path at
      * all.  The cooled peers stay filtered at first-hop selection
@@ -714,7 +714,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Select the single hop of a 1-hop tunnel (with hidden-inbound special case).
+     * <p>Select the single hop of a 1-hop tunnel (with hidden-inbound special case).
      *
      * @param settings the pool's settings; not consulted on this path
      * @param length tunnel length, used as the draw size for the fallback tiers
@@ -777,7 +777,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Select all hops of a multi-hop tunnel: last hop, middle hops, then first
+     * <p>Select all hops of a multi-hop tunnel: last hop, middle hops, then first
      * hop.  rv ends up [endpoint .. first hop]. The vetted first hop is recorded
      * on {@code ex} so a shortfall fill inserts middles before it instead of
      * shifting roles.  A missing first hop is logged and left for that fill —
@@ -832,7 +832,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Build the last-hop exclusion set: closest-hop wrapped for inbound, OBEP
+     * <p>Build the last-hop exclusion set: closest-hop wrapped for inbound, OBEP
      * wrapped for outbound.
      *
      * @param params shared selection parameters, deciding the wrapper and whether the
@@ -862,7 +862,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Select the last hop (hidden-inbound closest hop, hidden-outbound OBEP, or
+     * <p>Select the last hop (hidden-inbound closest hop, hidden-outbound OBEP, or
      * normal OBEP).
      *
      * @param settings the pool's settings, source of the destination whose inbound pool
@@ -1041,7 +1041,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Select the middle hop(s) of a tunnel longer than 2 hops, subtiers 2-3,
+     * <p>Select the middle hop(s) of a tunnel longer than 2 hops, subtiers 2-3,
      * quality-ordered.
      *
      * @param length tunnel length; the middle count is length minus two
@@ -1135,7 +1135,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether this candidate is a first hop the executor is already building to.
+     * <p>Whether this candidate is a first hop the executor is already building to.
      * <p>Kept out of gateway selection only: the guard exists so two build
      * requests do not stack on one peer and slow each other down, so the same
      * peer stays eligible for the middle and last slots of the tunnel. Pure and
@@ -1152,7 +1152,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Select the first hop, IBGW for inbound and the closest outbound peer otherwise,
+     * <p>Select the first hop, IBGW for inbound and the closest outbound peer otherwise,
      * with a quality loop and pre-connect.
      *
      * @param length tunnel length, not consulted on this path
@@ -1419,7 +1419,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Reduce a first-hop candidate batch to the single peer the quality loop accepted.
+     * <p>Reduce a first-hop candidate batch to the single peer the quality loop accepted.
      * <p>When the loop accepted a candidate it is the one to keep, identified by
      * value - the loop tries candidates in build-record order, so it is not the
      * head of the set. When nothing was accepted the loop has already ejected
@@ -1448,7 +1448,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether the first hop should draw candidates from both the Fast and HighCapacity tiers.
+     * <p>Whether the first hop should draw candidates from both the Fast and HighCapacity tiers.
      * <p>True when the network is struggling, or when the Fast tier is too small to fill the
      * candidate batch on its own. Either way, taking from one tier alone needlessly shrinks the
      * pool the quality loop chooses from.
@@ -1469,7 +1469,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Add Fast-tier candidates until the batch is full, used when the first hop is widening
+     * <p>Add Fast-tier candidates until the batch is full, used when the first hop is widening
      * past the HighCapacity tier it started from.
      * <p>Passes the batch's full size and lets the selector compute the shortfall — the
      * same accounting {@link ProfileOrganizer#remainingToSelect} does for every other
@@ -1485,7 +1485,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Add HighCapacity-tier candidates until the batch is full.
+     * <p>Add HighCapacity-tier candidates until the batch is full.
      * See {@link #topUpFromFastTier}.
      *
      * @param params shared selection parameters, source of the IP restriction and set
@@ -1497,7 +1497,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Refill the first-hop candidate batch after a quality-loop ejection.
+     * <p>Refill the first-hop candidate batch after a quality-loop ejection.
      * Tries the same tier cascade as selectFirstHop (HighCap → Fast →
      * Active → NotFailing) with the ejected peer excluded, so the slot
      * isn't wasted.  At most 3 refills per build cycle.
@@ -1539,7 +1539,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether the router is still in the startup grace period (first
+     * <p>Whether the router is still in the startup grace period (first
      * {@code STARTUP_GRACE_MS} ms of uptime). The startup grace
      * relaxes the number of quality attempts (fewer candidates
      * early on) but does not skip hard-fail gates: first-hop-failing
@@ -1557,7 +1557,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Determines whether preConnectTo() should be called for a first-hop
+     * <p>Determines whether preConnectTo() should be called for a first-hop
      * candidate.  Returns false (skip pre-connect) when the build timeout
      * is sufficient to survive the ~8.5s SSU2 handshake, the peer was
      * recently connected, or the feature is disabled.  Returns true when
@@ -1607,7 +1607,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Check whether the peer was connected within the cooldown window.
+     * <p>Check whether the peer was connected within the cooldown window.
      *
      * @param ctx the router context
      * @param peer the peer to check
@@ -1621,7 +1621,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Records that preConnectTo was called for the peer at the given time.
+     * <p>Records that preConnectTo was called for the peer at the given time.
      * @param peer the peer that was pre-connected
      * @param time the router clock value to store as the peer's last pre-connect
      */
@@ -1629,16 +1629,16 @@ class ClientPeerSelector extends TunnelPeerSelector {
         _lastPreConnect.put(peer, time);
     }
 
-    /** Clears the pre-connect history (for testing). */
+    /** <p>Clears the pre-connect history (for testing). */
     static void clearPreConnectHistory() {
         _lastPreConnect.clear();
     }
 
-    /** Tracks the last time preConnectTo was successfully called per peer. */
+    /** <p>Tracks the last time preConnectTo was successfully called per peer. */
     private static final ConcurrentHashMap<Hash, Long> _lastPreConnect = new ConcurrentHashMap<>();
 
     /**
-     * Drop pre-connect records older than the cooldown window. An entry is only
+     * <p>Drop pre-connect records older than the cooldown window. An entry is only
      * ever read as "connected within the last {@link #PRECONNECT_COOLDOWN_MS}"
      * (see {@link #wasRecentlyConnected}), so once it ages past that window it
      * can never change a decision again — it is dead weight. Without this sweep
@@ -1658,7 +1658,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * The record for a first-hop candidate the quality loop threw away: the peer,
+     * <p>The record for a first-hop candidate the quality loop threw away: the peer,
      * why, and what we do next. All three rejections do the same thing - drop the
      * candidate and re-select - so the outcome is stated once, in the same words,
      * and only the reason varies. The peer hash keeps its brackets because it is
@@ -1676,7 +1676,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * The progress record for one pass of peer selection: which hop the pass is
+     * <p>The progress record for one pass of peer selection: which hop the pass is
      * filling, what it prefers, and the peers already excluded, on continuation
      * lines. The role names are here in one place because the same roles appear in
      * every selection record; the forms they replace were camel-cased compounds
@@ -1699,7 +1699,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Writes one first-hop rejection record. Every rejection is written at debug;
+     * <p>Writes one first-hop rejection record. Every rejection is written at debug;
      * the info tier sees at most one line per reason per
      * {@link #FIRST_HOP_LOG_INTERVAL_MS}, because one pass of the quality loop can
      * reject a dozen candidates and the same reason repeats across passes - the
@@ -1719,7 +1719,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether the info tier should see this first-hop rejection reason now, and
+     * <p>Whether the info tier should see this first-hop rejection reason now, and
      * when it last did. Package-visible and map-taking so the limiter is testable
      * without a selector, a pool or a router.
      * <p>Uses {@code compute} rather than {@code replace(k, old, new)}:
@@ -1737,7 +1737,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether to write a rate-limited line for one key now, and when it was last
+     * <p>Whether to write a rate-limited line for one key now, and when it was last
      * written. Package-visible and map-taking so the limiter is testable without
      * a selector, a pool or a router.
      * <p>Uses {@code compute} rather than {@code replace(k, old, new)}:
@@ -1763,7 +1763,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether the no-first-hop WARN may be written for this pool now, and when
+     * <p>Whether the no-first-hop WARN may be written for this pool now, and when
      * it last was. Package-visible and map-taking so the limiter is testable
      * without a selector, a pool or a router.
      * <p>The line is written on every selection that falls back to the
@@ -1786,7 +1786,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Log the quality tier that actually produced this build's first hop.
+     * <p>Log the quality tier that actually produced this build's first hop.
      * <p>The first-hop quality ladder relaxes its reachability requirement as
      * attempts accumulate: tiers 0 and 1 require the peer to be established or
      * connecting, tier 2 requires neither.  A gateway taken at tier 2 is
@@ -1844,7 +1844,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * The record for the first hop a build actually took, and how many accepts
+     * <p>The record for the first hop a build actually took, and how many accepts
      * this tier has had since the line was last written. The count is what makes
      * the rate limit honest: a line that appears once a minute reads as one accept
      * a minute, when the quality loop may have accepted forty.
@@ -1871,7 +1871,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Build first-hop quality tier.  Pure so the ladder is testable.
+     * <p>Build first-hop quality tier.  Pure so the ladder is testable.
      * <p>Tier 0 and 1 require an established or connecting peer; tier 2
      * requires neither.  The ladder reaches tier 2 after
      * {@link #CONNECTING_PREF_ATTEMPTS} rejections, which is the point where
@@ -1893,7 +1893,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Pick which candidate the first-hop quality loop tries next.
+     * <p>Pick which candidate the first-hop quality loop tries next.
      * <p>The tiers hand back their batch in their own order, and the loop used to
      * take the head of it, so a peer's build record decided nothing: one that has
      * answered forty builds and one we have never asked were the same candidate
@@ -1937,7 +1937,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Fetch the build records for a first-hop candidate batch. Called once per
+     * <p>Fetch the build records for a first-hop candidate batch. Called once per
      * quality-loop attempt so a refill's new candidates are covered; the batch is
      * at most {@link #FIRST_HOP_CANDIDATES} entries, and a profile lookup is a
      * map read.
@@ -1959,7 +1959,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether this selection should spend its first hop probing a peer we have
+     * <p>Whether this selection should spend its first hop probing a peer we have
      * no build record for.
      * <p>Only when the network is building well enough to afford the ask: under
      * stress the marginal build is worth more to the pool than it is worth to the
@@ -1981,7 +1981,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Record how much evidence stood behind the first hop we settled on.
+     * <p>Record how much evidence stood behind the first hop we settled on.
      * <p>The mean of {@link #STAT_FIRST_HOP_SCORE} is the only way to see whether
      * ranking by build record is doing anything: it should climb across a session
      * as records fill in, and sit flat if the tiers keep handing back peers nobody
@@ -2005,7 +2005,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Register the first-hop evidence stats.
+     * <p>Register the first-hop evidence stats.
      * <p>{@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up in the stat table and drops the sample when the name was never created,
      * so a stat that is written but not registered answers no question at all.
@@ -2023,7 +2023,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Builds the soft-fallback exclusion set: a copy of the first-hop
+     * <p>Builds the soft-fallback exclusion set: a copy of the first-hop
      * exclusion set without no-signal-excluded peers whose build record proves
      * they answer build requests and that have at least one successful test,
      * giving them a chance when all standard tiers fail.  No side effects.
@@ -2051,7 +2051,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Whether the selection may use the progressive stress fallbacks and
+     * <p>Whether the selection may use the progressive stress fallbacks and
      * the shortened-tunnel allowance: network stress (build success below
      * the attack threshold) or HighCap-primary mode, with at least one peer
      * already selected.  Pure decision — no side effects.
@@ -2067,7 +2067,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Progressive fallbacks when the selected peers are short of the requested length.
+     * <p>Progressive fallbacks when the selected peers are short of the requested length.
      *
      * @param settings the pool's settings, source of the minimum acceptable length
      * @param rv the hops chosen so far, ordered endpoint first
@@ -2144,7 +2144,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Tops {@code rv} up to {@code min} hops from the tier ladder, inserting
+     * <p>Tops {@code rv} up to {@code min} hops from the tier ladder, inserting
      * new middle hops before the vetted first hop so rv keeps its
      * [endpoint .. first hop] order.
      * <p>The ladder only ever widens on genuine scarcity: banlisted, ghost,
@@ -2183,7 +2183,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * One cascading tier selection.  The ProfileOrganizer tiers fall through to wider
+     * <p>One cascading tier selection.  The ProfileOrganizer tiers fall through to wider
      * tiers internally (Fast -&gt; HighCap -&gt; NotFailing -&gt; all peers), so a
      * single call with the right entry tier covers the whole ladder.
      *
@@ -2214,7 +2214,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Pulls connected peers, which are not reachable through the profile tier
+     * <p>Pulls connected peers, which are not reachable through the profile tier
      * cascade at all: a peer with an established transport session but no
      * usable profile still builds fast.
      *
@@ -2238,7 +2238,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Index at which a missing middle hop must be inserted: just before the
+     * <p>Index at which a missing middle hop must be inserted: just before the
      * vetted first hop, or at the end when there is none yet.
      *
      * @param rv the hop list being filled
@@ -2253,7 +2253,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Adds up to {@code need} peers from {@code picked} that are not already in
+     * <p>Adds up to {@code need} peers from {@code picked} that are not already in
      * {@code rv}, inserting them at {@code index} so the surrounding order is
      * untouched.  Mutates only {@code rv}.
      *
@@ -2283,7 +2283,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Smallest tunnel the pool will accept: the configured length minus any
+     * <p>Smallest tunnel the pool will accept: the configured length minus any
      * negative variance, never below zero.  Pure decision — no side effects.
      *
      * @param settings the pool's settings, supplying tunnel length, variance,
@@ -2299,7 +2299,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Insert self, ghost-filter, strategy post-processing, duplicate re-check,
+     * <p>Insert self, ghost-filter, strategy post-processing, duplicate re-check,
      * and cooldowns.  The keyed order the selection built is preserved: the
      * first hop is the last element of {@code rv} and it was chosen with its
      * own role and quality checks, so nothing here re-sorts the hops.
@@ -2439,30 +2439,30 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Immutable selection parameters computed once per
+     * <p>Immutable selection parameters computed once per
      * {@link #selectPeers(TunnelPoolSettings)} call.
      */
     private static final class SelectionParams {
-        /** True when selecting for an inbound pool. */
+        /** <p>True when selecting for an inbound pool. */
         final boolean isInbound;
-        /** Build success ratio cached for this pass. */
+        /** <p>Build success ratio cached for this pass. */
         final double buildSuccess;
-        /** True to prefer high capacity peers. */
+        /** <p>True to prefer high capacity peers. */
         final boolean useHighCapPrimary;
-        /** True to check the closest hop constraint. */
+        /** <p>True to check the closest hop constraint. */
         final boolean checkClosestHop;
-        /** True in hidden mode. */
+        /** <p>True in hidden mode. */
         final boolean hidden;
-        /** True for hidden inbound tunnels only. */
+        /** <p>True for hidden inbound tunnels only. */
         final boolean hiddenInbound;
-        /** True for hidden outbound tunnels only. */
+        /** <p>True for hidden outbound tunnels only. */
         final boolean hiddenOutbound;
-        /** IP restriction level of the pool. */
+        /** <p>IP restriction level of the pool. */
         final int ipRestriction;
-        /** Masked IPs allowed by the restriction. */
+        /** <p>Masked IPs allowed by the restriction. */
         final MaskedIPSet ipSet;
         /**
-         * Records the selection settings shared by one pass.
+         * <p>Records the selection settings shared by one pass.
          *
          * @param isInbound true when selecting for an inbound pool
          * @param buildSuccess the build success ratio for this pass
@@ -2489,7 +2489,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * The first-hop segment of the selection's debug record - how the first-hop
+     * <p>The first-hop segment of the selection's debug record - how the first-hop
      * guards shaped this pass. The fails count is the recent first-hop failures
      * still being held against peers; the skipped count is how many candidates
      * were held back from the first hop only, so a second build request is not
@@ -2513,31 +2513,31 @@ class ClientPeerSelector extends TunnelPeerSelector {
         return " * First-hop: " + fails + " fails, " + skips + " skipped";
     }
 
-    /** Excluder + exclusion counts gathered once per selectPeers() call; exclude is wrapped by the hop helpers. */
+    /** <p>Excluder + exclusion counts gathered once per selectPeers() call; exclude is wrapped by the hop helpers. */
     private static final class SelectionExclusions {
-        /** Excluder of pool and session peers. */
+        /** <p>Excluder of pool and session peers. */
         final Excluder excluder;
-        /** Peers explicitly excluded from the selection. */
+        /** <p>Peers explicitly excluded from the selection. */
         Set<Hash> exclude;
-        /** The vetted first hop already in rv, or null when the slot is empty. */
+        /** <p>The vetted first hop already in rv, or null when the slot is empty. */
         Hash firstHop;
-        /** Peers skipped for a fresh cooldown. */
+        /** <p>Peers skipped for a fresh cooldown. */
         final int peerCooldownExcluded;
-        /** Recent first-hop failures counted. */
+        /** <p>Recent first-hop failures counted. */
         final int firstHopFailCount;
-        /** Peers to skip at the first hop. */
+        /** <p>Peers to skip at the first hop. */
         final Set<Hash> firstPeerExclusions;
-        /** Fresh shared-cooldown peers, first-hop-only filter (null when cooldowns are in the base exclude set). */
+        /** <p>Fresh shared-cooldown peers, first-hop-only filter (null when cooldowns are in the base exclude set). */
         final Set<Hash> firstHopCooldowns;
         /**
-         * First hops the executor is already building to, a first-hop-only
+         * <p>First hops the executor is already building to, a first-hop-only
          * filter. They stay eligible for the middle and last slots - the guard
          * is about not stacking a second build request on one peer, not about
          * the peer being unusable.
          */
         final Set<Hash> busyFirstHops;
         /**
-         * Records what must not be selected in one pass.
+         * <p>Records what must not be selected in one pass.
          *
          * @param excluder the excluder of pool and session peers
          * @param exclude the peers explicitly excluded
@@ -2561,7 +2561,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
         }
     }
     /**
-     * Filter candidates through the reliability gate: a peer must have an
+     * <p>Filter candidates through the reliability gate: a peer must have an
      * adequate acceptance ratio and at least one recent activity or
      * connection signal to remain. The input order is preserved. This is a
      * gate only, it never ranks, so each reliability signal plays a single
@@ -2594,7 +2594,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Filter out ghost peers from the selected peer list.
+     * <p>Filter out ghost peers from the selected peer list.
      * Ghost peers are those with consistent tunnel build timeouts.
      *
      * @param peers the list of selected peers (excluding self)
@@ -2629,7 +2629,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * Drop banlisted peers from a selection so builds do not dispatch
+     * <p>Drop banlisted peers from a selection so builds do not dispatch
      * requests that BuildHandler will reject with "Next peer is banned".
      * Mirrors {@link #filterGhostPeers}: an all-banned selection returns
      * empty so the caller can redraw from usable candidates instead of
@@ -2664,7 +2664,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * A Set of Hashes that automatically adds to the
+     * <p>A Set of Hashes that automatically adds to the
      * Set in the {@link #contains(Object)} check.
      * <p>
      * So we don't need to generate the exclude set up front.
@@ -2674,7 +2674,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     private class IBGWExcluder extends ExcluderBase {
 
         /**
-         * Local cache of peers that passed the IBGW check.  These are NOT
+         * <p>Local cache of peers that passed the IBGW check.  These are NOT
          * added to the exclusion set {@code s} (they are allowed), but
          * caching them here avoids re-calling allowAsIBGW on every
          * contains() check.  The check is delegated to TunnelPeerSelector's
@@ -2686,7 +2686,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
         private final Set<Hash> _allowed = new HashSet<>();
 
         /**
-         * Automatically check if peer is connected
+         * <p>Automatically check if peer is connected
          * and add the Hash to the set if not.
          *
          * @param set not copied, contents will be modified by all methods
@@ -2694,7 +2694,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
         public IBGWExcluder(Set<Hash> set) {super(set);}
 
         /**
-         * Automatically check if peer is connected
+         * <p>Automatically check if peer is connected
          * and add the Hash to the set if not.
          * Passing peers are cached in {@code _allowed} so subsequent
          * contains() calls for the same Hash skip the global cache lookup.
@@ -2721,7 +2721,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * A Set of Hashes that automatically adds to the
+     * <p>A Set of Hashes that automatically adds to the
      * Set in the contains() check.
      * <p>
      * So we don't need to generate the exclude set up front.
@@ -2731,14 +2731,14 @@ class ClientPeerSelector extends TunnelPeerSelector {
     private class OBEPExcluder extends ExcluderBase {
 
         /**
-         * Local cache of peers that passed the OBEP check — same lifecycle
+         * <p>Local cache of peers that passed the OBEP check — same lifecycle
          * and rationale as {@link IBGWExcluder#_allowed}.
          * @since 0.9.71+
          */
         private final Set<Hash> _allowed = new HashSet<>();
 
         /**
-         * Automatically check if peer is connected
+         * <p>Automatically check if peer is connected
          * and add the Hash to the set if not.
          *
          * @param set not copied, contents will be modified by all methods
@@ -2746,7 +2746,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
         public OBEPExcluder(Set<Hash> set) {super(set);}
 
         /**
-         * Automatically check if peer is connected
+         * <p>Automatically check if peer is connected
          * and add the Hash to the set if not.
          * Passing peers are cached in {@code _allowed} so subsequent
          * contains() calls for the same Hash skip the global cache lookup.

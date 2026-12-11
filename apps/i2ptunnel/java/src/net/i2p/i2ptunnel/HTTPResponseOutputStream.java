@@ -20,7 +20,7 @@ import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
 
 /**
- * HTTP response stream with transparent gzip decompression (client side).
+ * <p>HTTP response stream with transparent gzip decompression (client side).
  * <p>
  * Extended in {@link I2PTunnelHTTPServer} for server-side compression.
  * Simple filtered response stream ensuring "Connection: close" header.
@@ -29,71 +29,71 @@ import net.i2p.util.Log;
  * encoding is trivial, but chunked transfer encoding adds complexity.
  */
 class HTTPResponseOutputStream extends FilterOutputStream {
-    /** Logger for the HTTP response stream. */
+    /** <p>Logger for the HTTP response stream. */
     private final Log _log;
-    /** Pooled buffer holding the response header block while it is parsed, null once emitted or closed. Volatile: close() nulls it from a teardown thread while the writer reads it. */
+    /** <p>Pooled buffer holding the response header block while it is parsed, null once emitted or closed. Volatile: close() nulls it from a teardown thread while the writer reads it. */
     protected volatile ByteArray _headerBuffer;
-    /** True once the header was written. */
+    /** <p>True once the header was written. */
     private volatile boolean _headerWritten;
-    /** Buffer for single byte writes. */
+    /** <p>Buffer for single byte writes. */
     private final byte[] _buf1;
-    /** Set when the response carries Content-Encoding: x-i2p-gzip, so the body is gunzipped. */
+    /** <p>Set when the response carries Content-Encoding: x-i2p-gzip, so the body is gunzipped. */
     protected volatile boolean _gzip;
-    /** Content-Length of the body in bytes, -1 if unknown or chunked, 0 for a bodyless response. */
+    /** <p>Content-Length of the body in bytes, -1 if unknown or chunked, 0 for a bodyless response. */
     protected volatile long _dataExpected = -1;
-    /** True when filtering the response to a HEAD request: no body follows, so a carried Content-Length must not re-arm size or compression accounting. */
+    /** <p>True when filtering the response to a HEAD request: no body follows, so a carried Content-Length must not re-arm size or compression accounting. */
     private volatile boolean _isHead;
-    /** True if the outproxy (I2P) side connection may be reused after this response. */
+    /** <p>True if the outproxy (I2P) side connection may be reused after this response. */
     protected volatile boolean _keepAliveIn;
-    /** True if the browser side socket may be reused after this response. */
+    /** <p>True if the browser side socket may be reused after this response. */
     protected volatile boolean _keepAliveOut;
-    /** True if the response body is chunked, set during header parsing. */
+    /** <p>True if the response body is chunked, set during header parsing. */
     private boolean _chunked;
-    /** True once the Connection header has been sent, set during header parsing. */
+    /** <p>True once the Connection header has been sent, set during header parsing. */
     private boolean _connectionSent;
-    /** Response Content-Type header value, lower-case and trimmed. */
+    /** <p>Response Content-Type header value, lower-case and trimmed. */
     protected String _contentType;
-    /** Response Content-Encoding header value, lower-case and trimmed. */
+    /** <p>Response Content-Encoding header value, lower-case and trimmed. */
     protected String _contentEncoding;
-    /** Callback invoked when the stream finishes. */
+    /** <p>Callback invoked when the stream finishes. */
     private final DoneCallback _callback;
     /**
-     * Entity-body bytes delivered after the first header block
+     * <p>Entity-body bytes delivered after the first header block
      * (Range resume offset).
      * <p>One writer: only {@code writeBody()} adds, and one response is copied by
      * one thread, so the compound update cannot lose bytes. The {@code volatile}
      * is for the readers - the resume and stall paths on the other forwarder.
      */
     private volatile long _bodyReceived;
-    /** Swallow the next header block (mid-body Range resume); do not emit to the browser. */
+    /** <p>Swallow the next header block (mid-body Range resume); do not emit to the browser. */
     private volatile boolean _suppressHeaderOutput;
-    /** Content-Length from the first response; preserved across a resume header parse. */
+    /** <p>Content-Length from the first response; preserved across a resume header parse. */
     private long _savedDataExpected = -1;
-    /** HTTP status of the response currently being parsed. */
+    /** <p>HTTP status of the response currently being parsed. */
     private int _statusCode;
-    /** Body bytes to drop from the next response before forwarding (200 after Range). */
+    /** <p>Body bytes to drop from the next response before forwarding (200 after Range). */
     private long _resumeSkipBytes;
     /**
-     * True when a transient status (408/502/503/504) aborted a Range resume —
+     * <p>True when a transient status (408/502/503/504) aborted a Range resume —
      * next attempt must re-request from byte 0 without Range.
      */
     private volatile boolean _transientResumeFailure;
 
-    /** Size of the cached buffers. */
+    /** <p>Size of the cached buffers. */
     private static final int CACHE_SIZE = 16*1024;
-    /** Cache supplying the write buffers. */
+    /** <p>Cache supplying the write buffers. */
     private static final ByteCache _cache = ByteCache.getInstance(8, CACHE_SIZE);
-    /** Largest header buffered before sending, to stop an OOM denial of service. */
+    /** <p>Largest header buffered before sending, to stop an OOM denial of service. */
     private static final int MAX_HEADER_SIZE = 64*1024;
-    /** We ignore any potential \r, since we trim it on write anyway. */
+    /** <p>We ignore any potential \r, since we trim it on write anyway. */
     private static final byte NL = '\n';
-    /** The Connection close header line. */
+    /** <p>The Connection close header line. */
     private static final byte[] CONNECTION_CLOSE = DataHelper.getASCII("Connection: close\r\n");
-    /** The bare CRLF line. */
+    /** <p>The bare CRLF line. */
     private static final byte[] CRLF = DataHelper.getASCII("\r\n");
 
     /**
-     * Construct a response filter with no callback and no keepalive.
+     * <p>Construct a response filter with no callback and no keepalive.
      *
      * @param raw the stream the filtered response is written to
      */
@@ -102,7 +102,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Optionally call callback when we're done.
+     * <p>Optionally call callback when we're done.
      *
      * @param raw the underlying output stream
      * @param cb may be null
@@ -118,7 +118,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Optionally keep sockets alive and call callback when we're done.
+     * <p>Optionally keep sockets alive and call callback when we're done.
      *
      * @param raw the socket stream that the response headers and body are written to
      * @param allowKeepAliveIn We may, but are not required to, keep the input socket alive.
@@ -144,7 +144,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Should we keep the input stream alive when done?
+     * <p>Should we keep the input stream alive when done?
      *
      * @return false before the headers are written
      * @since 0.9.62
@@ -154,7 +154,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Should we keep the output stream alive when done?
+     * <p>Should we keep the output stream alive when done?
      * Only supported for the browser socket side.
      * I2P socket on server side not supported yet.
      *
@@ -166,7 +166,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Whether the first response header block has been written to the browser.
+     * <p>Whether the first response header block has been written to the browser.
      *
      * @return true once response headers have been emitted
      * @since 0.9.71+
@@ -174,7 +174,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     public boolean getHeaderWritten() { return _headerWritten; }
 
     /**
-     * Original response Content-Length, or -1 if unknown/chunked/HEAD-empty.
+     * <p>Original response Content-Length, or -1 if unknown/chunked/HEAD-empty.
      * Preserved across a mid-body Range resume so completion checks stay stable
      * when the second response reports a shorter (206) length.
      *
@@ -184,7 +184,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     public long getDataExpected() { return _dataExpected; }
 
     /**
-     * Entity-body bytes forwarded to the browser after the first headers.
+     * <p>Entity-body bytes forwarded to the browser after the first headers.
      * This is the HTTP Range start offset for a mid-body resume.
      *
      * @return body bytes delivered; 0 before any body byte
@@ -193,7 +193,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     public long getBodyReceived() { return _bodyReceived; }
 
     /**
-     * Whether a Content-Length body can be safely spliced with Range resume:
+     * <p>Whether a Content-Length body can be safely spliced with Range resume:
      * headers written, a positive Content-Length, some body still missing,
      * and no transparent gzip decode (which would desync the Range offset
      * from wire bytes).
@@ -208,7 +208,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * True when a transient status (408/502/503/504) aborted a Range resume.
+     * <p>True when a transient status (408/502/503/504) aborted a Range resume.
      * The resume loop should fall back to a non-Range reconnect and refund the
      * ResumeBudget charge for this attempt.
      *
@@ -218,7 +218,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     public boolean isTransientResumeFailure() { return _transientResumeFailure; }
 
     /**
-     * Clear the transient-failure flag after the resume loop has observed it
+     * <p>Clear the transient-failure flag after the resume loop has observed it
      * (budget refund / non-Range fallback decided).
      *
      * @since 0.9.71+
@@ -226,7 +226,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     public void clearTransientResumeFailure() { _transientResumeFailure = false; }
 
     /**
-     * Enter mid-body resume mode: the next header block parsed from a fresh
+     * <p>Enter mid-body resume mode: the next header block parsed from a fresh
      * tunnel is consumed for bookkeeping only and must not be written to the
      * browser (the original status line and Content-Length were already sent).
      *
@@ -244,7 +244,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Write a single byte, buffering it until the header block is complete.
+     * <p>Write a single byte, buffering it until the header block is complete.
      */
     @Override
     public void write(int c) throws IOException {
@@ -253,7 +253,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Buffer bytes into the header block until the blank line arrives, then write
+     * <p>Buffer bytes into the header block until the blank line arrives, then write
      * the header out and forward the remaining bytes as the entity body.
      *
      * @param buf source buffer holding header bytes, then body bytes
@@ -297,7 +297,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Forward entity-body bytes, applying any Range-resume skip of a
+     * <p>Forward entity-body bytes, applying any Range-resume skip of a
      * full-body (200) re-send that duplicates an already-delivered prefix.
      *
      * @param buf buffer holding the bytes already read from the peer
@@ -319,7 +319,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Grow (and free) the header buffer as necessary.
+     * <p>Grow (and free) the header buffer as necessary.
      *
      * @throws IOException if the headers are too big
      */
@@ -343,7 +343,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Are the headers finished?
+     * <p>Are the headers finished?
      *
      * @return true if the buffered data ends with a blank line, \n\r\n or \n\n,
      *         so the response headers are complete
@@ -364,7 +364,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Parse the received header, adjust it as needed, and write it to the client.
+     * <p>Parse the received header, adjust it as needed, and write it to the client.
      *
      * @throws IOException if a suppressed resume response cannot be spliced, or
      *                     writing to the client fails
@@ -407,7 +407,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Complete a suppressed (resume) header block: restore the original
+     * <p>Complete a suppressed (resume) header block: restore the original
      * Content-Length, decide how many body bytes to skip, and free the
      * header buffer. Throws if the second response cannot be spliced.
      *
@@ -458,7 +458,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Split the header buffer into lines and process each one.
+     * <p>Split the header buffer into lines and process each one.
      * Sets the response-scoped _chunked and _connectionSent flags.
      *
      * @throws IOException on malformed headers
@@ -480,7 +480,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Write the first line of the response, validating it is an
+     * <p>Write the first line of the response, validating it is an
      * HTTP/x.x response and disabling persistence for non-1.1 or
      * zero-data responses.
      *
@@ -533,7 +533,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Parse and write out one header line, stripping hop-by-hop
+     * <p>Parse and write out one header line, stripping hop-by-hop
      * headers and saving the fields needed for the keepalive and
      * compress decisions.
      *
@@ -647,7 +647,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Disable keepalive where the data length cannot be determined,
+     * <p>Disable keepalive where the data length cannot be determined,
      * so the end of the response would be ambiguous.
      */
     private void finalizeKeepAlive() {
@@ -662,7 +662,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Set up the filter streams to count the data or look for the
+     * <p>Set up the filter streams to count the data or look for the
      * end of a chunked transfer, so the callback fires when the
      * response is done.
      *
@@ -699,14 +699,14 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Whether the response body should be compressed before it is forwarded.
+     * <p>Whether the response body should be compressed before it is forwarded.
      *
      * @return true if the body should be compressed
      */
     protected boolean shouldCompress() { return _gzip; }
 
     /**
-     * Terminate the header block by writing the blank line that ends it.
+     * <p>Terminate the header block by writing the blank line that ends it.
      *
      * @throws IOException if the underlying stream cannot be written
      */
@@ -715,7 +715,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Release the pooled header buffer and close the underlying stream.
+     * <p>Release the pooled header buffer and close the underlying stream.
      */
     @Override
     public void close() throws IOException {
@@ -736,7 +736,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Start decoding the body, wrapping the output so x-i2p-gzip data is gunzipped.
+     * <p>Start decoding the body, wrapping the output so x-i2p-gzip data is gunzipped.
      *
      * @throws IOException if the gunzip wrapper cannot be created
      */

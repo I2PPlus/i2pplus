@@ -13,7 +13,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 
 /**
- * What the router says about a first-hop candidate the quality loop threw away.
+ * <p>What the router says about a first-hop candidate the quality loop threw away.
  *
  * <p>The three rejections each worded the same action differently - two said
  * "Selecting a replacement", one said "Retrying selection" - and the stale one
@@ -27,22 +27,22 @@ import net.i2p.data.Hash;
 public class FirstHopRejectionLineTest {
 
     /**
-     * Runs the cases. The line builder and the limiter are static and take the
+     * <p>Runs the cases. The line builder and the limiter are static and take the
      * peer, the reason and the clock directly, so no selector, pool or router is
      * needed.
      */
     public FirstHopRejectionLineTest() {
     }
 
-    /** A peer hash with predictable bytes. */
+    /** <p>A peer hash with predictable bytes. */
     private static final Hash PEER = peerHash();
 
-    /** The three reasons the quality loop rejects a candidate for. */
+    /** <p>The three reasons the quality loop rejects a candidate for. */
     private static final String[] REASONS = {"It failed as a first hop before",
                                              "It is on shared selection cooldown",
                                              "No contact in the last 1h"};
 
-    /** A router hash with fixed bytes. */
+    /** <p>A router hash with fixed bytes. */
     private static Hash peerHash() {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) i;}
@@ -50,7 +50,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * The reason is the arrow's target and the action is a segment beside it, for
+     * <p>The reason is the arrow's target and the action is a segment beside it, for
      * every reason, so the three records scan the same way.
      */
     @Test
@@ -64,7 +64,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * The window in the stale reason is the one the branch holds, not a constant:
+     * <p>The window in the stale reason is the one the branch holds, not a constant:
      * a narrow window and a wide one render differently, and neither is the fixed
      * four hours the old line claimed.
      */
@@ -85,7 +85,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * The stale reason as the call site builds it, from a window in milliseconds.
+     * <p>The stale reason as the call site builds it, from a window in milliseconds.
      *
      * @param window the activity window, already formatted
      * @return the reason for a stale candidate
@@ -95,7 +95,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * The peer hash keeps its brackets because the log viewer resolves it; nothing
+     * <p>The peer hash keeps its brackets because the log viewer resolves it; nothing
      * else on the line is bracketed.
      */
     @Test
@@ -108,7 +108,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * Every emitted line fits the log budget and no arrow dangles at the end of a
+     * <p>Every emitted line fits the log budget and no arrow dangles at the end of a
      * line, including the widest window the activity window can take.
      */
     @Test
@@ -124,7 +124,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * The first rejection for a reason is written, and the ones right after it are
+     * <p>The first rejection for a reason is written, and the ones right after it are
      * not - the quality loop can reject a dozen candidates in one pass.
      */
     @Test
@@ -138,7 +138,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * The interval is measured from the last write, not from the first, and each
+     * <p>The interval is measured from the last write, not from the first, and each
      * reason is limited on its own - a burst of cooldown rejections must not
      * silence the stale ones beside it.
      */
@@ -159,7 +159,7 @@ public class FirstHopRejectionLineTest {
     // ---------- shouldLogWithinInterval ----------
 
     /**
-     * The limiter takes its interval: the same key at a 10s interval writes
+     * <p>The limiter takes its interval: the same key at a 10s interval writes
      * again 10s later, not 60s later.
      */
     @Test
@@ -174,7 +174,7 @@ public class FirstHopRejectionLineTest {
     // ---------- shouldWarnNoFirstHop ----------
 
     /**
-     * Nothing is written during the startup silence, and the silence does not
+     * <p>Nothing is written during the startup silence, and the silence does not
      * consume the slot - the first line after it is written at once.
      */
     @Test
@@ -188,7 +188,7 @@ public class FirstHopRejectionLineTest {
     }
 
     /**
-     * One line per pool per interval, and a second pool is limited on its own -
+     * <p>One line per pool per interval, and a second pool is limited on its own -
      * the measured 24,000 lines in two hours came from nine pools each writing
      * on every selection.
      */

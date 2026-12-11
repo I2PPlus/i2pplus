@@ -28,15 +28,15 @@
 package net.i2p.apache.http.util;
 
 /**
- * Utility class for method argument validation.
+ * <p>Utility class for method argument validation.
  */
 public class Args {
 
-    /** Utility class, no instances. */
+    /** <p>Utility class, no instances. */
     private Args() {}
 
     /**
-     * Check that an argument is not null.
+     * <p>Check that an argument is not null.
      *
      * @param argument the argument to check
      * @param name the argument name

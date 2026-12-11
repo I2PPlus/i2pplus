@@ -20,7 +20,7 @@ import org.rrd4j.core.RrdDef;
 import org.rrd4j.core.Sample;
 
 /**
- * How many values the value axis prints, and how that count follows the height of the plot.
+ * <p>How many values the value axis prints, and how that count follows the height of the plot.
  *
  * <p>The grid step is chosen for the value range, so the spacing between printed values used to
  * depend on the range and not at all on the height available: the console's graphs page draws
@@ -46,14 +46,14 @@ public class ValueAxisLabelCountTest {
     private static final int ROWS = 120;
     private static final long END = 1_700_000_000L;
 
-    /** The factors an axis definition offers, ascending - the shape {@code YLabel} uses. */
+    /** <p>The factors an axis definition offers, ascending - the shape {@code YLabel} uses. */
     private static final int[] FACTS = {1, 2, 5, 10};
 
-    /** The console's axis font size for a graph narrower than 800px. */
+    /** <p>The console's axis font size for a graph narrower than 800px. */
     private static final int AXIS_FONT_PX = 10;
 
     /**
-     * The case from the console: a 100K-600K bandwidth window 34 pixels tall, the spacing
+     * <p>The case from the console: a 100K-600K bandwidth window 34 pixels tall, the spacing
      * rule having settled on a factor of 5, leaves only the 500K position inside the window.
      * The largest smaller factor that reaches two labels, without printing them on top of
      * each other, is 2.
@@ -67,7 +67,7 @@ public class ValueAxisLabelCountTest {
                    ValueAxis.countLabels(100_000, 600_000, 100_000, fact) >= 2);
     }
 
-    /** A factor that already puts two or more labels in the window is left alone. */
+    /** <p>A factor that already puts two or more labels in the window is left alone. */
     @Test
     public void aFactorThatAlreadyReachesTwoLabelsIsLeftAlone() {
         assertEquals(2, ValueAxis.keepTwoLabels(2, FACTS, 100_000, 600_000, 50_000, 12, 12));
@@ -75,7 +75,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * A smaller factor that would print labels on top of each other is refused: the single
+     * <p>A smaller factor that would print labels on top of each other is refused: the single
      * label it replaces is the lesser defect, and the spacing rule that produced it still
      * stands.
      */
@@ -88,7 +88,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * A window holding fewer than two grid positions at any factor cannot be fixed, and the
+     * <p>A window holding fewer than two grid positions at any factor cannot be fixed, and the
      * chosen factor is returned rather than a factor that still draws one label.
      */
     @Test
@@ -97,7 +97,7 @@ public class ValueAxisLabelCountTest {
         assertEquals(1, ValueAxis.keepTwoLabels(1, FACTS, 250_000, 350_000, 100_000, 40, 12));
     }
 
-    /** The count is exact, including a window that straddles zero, where position 0 counts once. */
+    /** <p>The count is exact, including a window that straddles zero, where position 0 counts once. */
     @Test
     public void countLabelsCountsThePositionsInsideTheWindow() {
         assertEquals(1, ValueAxis.countLabels(100_000, 600_000, 100_000, 5));
@@ -108,7 +108,7 @@ public class ValueAxisLabelCountTest {
         assertEquals(1, ValueAxis.countLabels(-100, 100, 50, 10));
     }
 
-    /** A degenerate window or step counts nothing rather than looping or dividing by zero. */
+    /** <p>A degenerate window or step counts nothing rather than looping or dividing by zero. */
     @Test
     public void countLabelsHandlesADegenerateWindow() {
         assertEquals(0, ValueAxis.countLabels(0, 0, 0, 1));
@@ -119,7 +119,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * A label row costs its own text height plus a gap of the same height, the same spacing
+     * <p>A label row costs its own text height plus a gap of the same height, the same spacing
      * rule the axis already uses to choose its label factor.
      */
     @Test
@@ -131,7 +131,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * Two numbers with nothing readable between them are not a scale, so a plot that cannot
+     * <p>Two numbers with nothing readable between them are not a scale, so a plot that cannot
      * hold three rows prints its top value alone.
      */
     @Test
@@ -147,7 +147,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * The console's sizes: a 296x60 mini-graph printed {@code 200 400 600 800} in rows 14px
+     * <p>The console's sizes: a 296x60 mini-graph printed {@code 200 400 600 800} in rows 14px
      * apart. It now prints the top value, and the grid lines still divide the plot.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
@@ -164,7 +164,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * The count follows the height, and never falls as the plot grows: the same series prints
+     * <p>The count follows the height, and never falls as the plot grows: the same series prints
      * one value at 60px, three at 80px, six at 120px and eleven at 350px.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
@@ -183,7 +183,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * No graph, at any height the console draws, leaves two value labels closer together than
+     * <p>No graph, at any height the console draws, leaves two value labels closer together than
      * two rows of text: that crowding is the defect, and it is what the thinning enforces.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
@@ -200,7 +200,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * The MRTG axis divides its plot at the quarters on every graph, so its grid lines stay
+     * <p>The MRTG axis divides its plot at the quarters on every graph, so its grid lines stay
      * where they are; only its printed values thin out, down to the top value alone.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
@@ -221,7 +221,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * A graph tall enough for its quarters is left exactly as MRTG draws them, so the thinning
+     * <p>A graph tall enough for its quarters is left exactly as MRTG draws them, so the thinning
      * cannot change a console graph that was already readable.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
@@ -233,21 +233,21 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * The labels, their rows and the grid lines of one rendered graph.
+     * <p>The labels, their rows and the grid lines of one rendered graph.
      */
     private static final class Rendered {
 
-        /** The value-axis label texts, top to bottom. */
+        /** <p>The value-axis label texts, top to bottom. */
         final List<String> labels;
 
-        /** Horizontal grid lines drawn across the plot. */
+        /** <p>Horizontal grid lines drawn across the plot. */
         final int gridLines;
 
-        /** Least vertical distance between two printed labels, 0 with fewer than two. */
+        /** <p>Least vertical distance between two printed labels, 0 with fewer than two. */
         final int minGap;
 
         /**
-         * Holds what was read back out of a rendered document.
+         * <p>Holds what was read back out of a rendered document.
          *
          * @param labels the value-axis label texts, top to bottom
          * @param gridLines the horizontal grid lines drawn across the plot
@@ -261,7 +261,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * Renders the console's rule for a count-like stat over a series in the 120K-510K band.
+     * <p>Renders the console's rule for a count-like stat over a series in the 120K-510K band.
      *
      * @param w graph width in pixels
      * @param h graph height in pixels
@@ -274,7 +274,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * Renders a graph and reads its value axis back out of the document.
+     * <p>Renders a graph and reads its value axis back out of the document.
      *
      * @param w graph width in pixels
      * @param h graph height in pixels
@@ -322,7 +322,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * Pick out what the value axis drew. Its labels are the texts made of digits and a
+     * <p>Pick out what the value axis drew. Its labels are the texts made of digits and a
      * magnitude suffix; the time axis labels carry a colon and the legend and title carry
      * words. Grid lines are the horizontal lines drawn with the theme's grid opacity.
      *
@@ -366,7 +366,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * The y attribute of an opening tag.
+     * <p>The y attribute of an opening tag.
      *
      * @param tag the tag text, without the leading &lt;
      * @return the row, or 0 when the tag carries none
@@ -377,7 +377,7 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * Reads one quoted attribute out of a tag.
+     * <p>Reads one quoted attribute out of a tag.
      *
      * @param tag the tag text to search
      * @param name the attribute name

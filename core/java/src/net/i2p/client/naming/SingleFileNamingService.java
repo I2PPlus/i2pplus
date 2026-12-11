@@ -34,7 +34,7 @@ import net.i2p.util.SecureFileOutputStream;
 
 import java.nio.charset.StandardCharsets;
 /**
- * A naming service based on a single file using the "hosts.txt" format.
+ * <p>A naming service based on a single file using the "hosts.txt" format.
  * Supports adds, removes, and listeners.
  * <p>
  * All methods here are case-sensitive.
@@ -49,27 +49,27 @@ import java.nio.charset.StandardCharsets;
  */
 public class SingleFileNamingService extends NamingService {
 
-    /** The hosts file being read. */
+    /** <p>The hosts file being read. */
     private final File _file;
-    /** Guards reads and writes of the file. */
+    /** <p>Guards reads and writes of the file. */
     private final ReentrantReadWriteLock _fileLock;
 
-    /** Cached number of entries. */
+    /** <p>Cached number of entries. */
     private volatile int _size;
 
-    /** Last write time. */
+    /** <p>Last write time. */
     private long _lastWrite;
 
-    /** Hostname to base64 key cache, guarded by _fileLock; valid when _cacheStamp &gt;= file mtime. */
+    /** <p>Hostname to base64 key cache, guarded by _fileLock; valid when _cacheStamp &gt;= file mtime. */
     private final Map<String, String> _keyCache = new HashMap<>(64);
-    /** File timestamp the current cache was read at. */
+    /** <p>File timestamp the current cache was read at. */
     private volatile long _cacheStamp;
 
-    /** True once the service is closed. */
+    /** <p>True once the service is closed. */
     private volatile boolean _isClosed;
 
     /**
-     * Application context.
+     * <p>Application context.
      * @param context the application context
      * @param filename the hosts file name
      */
@@ -82,7 +82,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Return the file's absolute path.
+     * <p>Return the file's absolute path.
      *
      * @return the file's absolute path
      */
@@ -92,7 +92,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Will strip a "www." prefix and retry if lookup fails.
+     * <p>Will strip a "www." prefix and retry if lookup fails.
      *
      * @param hostname case-sensitive; caller should convert to lower case
      * @param lookupOptions unused, may be null
@@ -117,7 +117,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Reverse lookup a destination to a hostname.
+     * <p>Reverse lookup a destination to a hostname.
      *
      * @param options unused, may be null
      */
@@ -145,7 +145,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Better than {@code DataHelper.loadProps()}, doesn't load the whole file into memory,
+     * <p>Better than {@code DataHelper.loadProps()}, doesn't load the whole file into memory,
      * and stops when it finds a match.
      *
      * @param host case-sensitive; caller should convert to lower case
@@ -167,7 +167,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Full-scan parse of the hosts file into _keyCache (hostname -&gt; base64 key).
+     * <p>Full-scan parse of the hosts file into _keyCache (hostname -&gt; base64 key).
      * Caller must hold the read lock. Sets _cacheStamp on success.
      *
      * @throws IOException if the hosts file exists but could not be read
@@ -194,7 +194,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Store a hostname-destination mapping.
+     * <p>Store a hostname-destination mapping.
      *
      * @param hostname case-sensitive; caller should convert to lower case
      * @param options if non-null, any prefixed with '=' will be appended
@@ -245,7 +245,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Store a hostname-destination mapping if not already present.
+     * <p>Store a hostname-destination mapping if not already present.
      *
      * @param hostname case-sensitive; caller should convert to lower case
      * @param options if non-null, any prefixed with '=' will be appended
@@ -290,7 +290,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Write the subscription options part of the line (including the #!).
+     * <p>Write the subscription options part of the line (including the #!).
      * Only options starting with '=' (if any) are written (with the '=' stripped).
      * Does not write a newline.
      *
@@ -319,7 +319,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Remove a hostname from the naming service.
+     * <p>Remove a hostname from the naming service.
      *
      * @param hostname case-sensitive; caller should convert to lower case
      * @param options unused, may be null
@@ -367,7 +367,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Return all entries matching the options.
+     * <p>Return all entries matching the options.
      *
      * @param options null OK, or as follows:
      *                Key "search": return only those matching substring
@@ -448,7 +448,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Overridden since we store base64 natively.
+     * <p>Overridden since we store base64 natively.
      *
      * @param options null OK, or as follows:
      *                Key "search": return only those matching substring
@@ -507,7 +507,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Overridden for efficiency.
+     * <p>Overridden for efficiency.
      * Output is not sorted.
      *
      * @param options unused, may be null
@@ -535,7 +535,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Return all known host names.
+     * <p>Return all known host names.
      *
      * @param options unused, may be null
      * @return all known host names, unsorted
@@ -565,7 +565,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Return the number of entries.
+     * <p>Return the number of entries.
      *
      * @param options unused, may be null
      */
@@ -604,18 +604,18 @@ public class SingleFileNamingService extends NamingService {
         }
     }
 
-    /** Takes the file read lock. */
+    /** <p>Takes the file read lock. */
     private void getReadLock() {
         _fileLock.readLock().lock();
     }
 
-    /** Releases the file read lock. */
+    /** <p>Releases the file read lock. */
     private void releaseReadLock() {
         _fileLock.readLock().unlock();
     }
 
     /**
-     * Try to acquire the write lock.
+     * <p>Try to acquire the write lock.
      * @return true if the lock was acquired
      */
     private boolean getWriteLock() {
@@ -629,13 +629,13 @@ public class SingleFileNamingService extends NamingService {
         return false;
     }
 
-    /** Releases the file write lock. */
+    /** <p>Releases the file write lock. */
     private void releaseWriteLock() {
         _fileLock.writeLock().unlock();
     }
 
     /**
-     * Strip an end-of-line comment and trim surrounding whitespace.
+     * <p>Strip an end-of-line comment and trim surrounding whitespace.
      *
      * @param line a raw hosts file line
      * @return the line up to (and not including) the first '#', trimmed
@@ -646,7 +646,7 @@ public class SingleFileNamingService extends NamingService {
     }
 
     /**
-     * Whether the file ends with a newline.
+     * <p>Whether the file ends with a newline.
      *
      * @param file the file to inspect
      * @return true if the file exists, is non-empty and ends with a newline

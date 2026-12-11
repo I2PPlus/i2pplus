@@ -28,7 +28,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Carrying a mailbox across a change of the mailbox password.
+ * <p>Carrying a mailbox across a change of the mailbox password.
  *
  * <p>The defect: the disk cache is sealed with a key derived from the password the
  * user types at login, so changing it on the server leaves every cached message
@@ -45,31 +45,31 @@ import org.junit.rules.TemporaryFolder;
  */
 public class MailCacheRekeyTest {
 
-    /** The message body written into the fixture cache files. */
+    /** <p>The message body written into the fixture cache files. */
     private static final String MARKER = "Subject: SUBJECT-MARKER\r\n\r\nthe body BODY-MARKER\r\n";
-    /** Key the fixtures start out sealed with. */
+    /** <p>Key the fixtures start out sealed with. */
     private static final SecretKey OLD = new SecretKeySpec(new byte[32], "AES");
-    /** Key the pass is asked to re-seal them under. */
+    /** <p>Key the pass is asked to re-seal them under. */
     private static final SecretKey NEW = new SecretKeySpec(filled((byte) 0x5a), "AES");
-    /** A key that was never used for these fixtures. */
+    /** <p>A key that was never used for these fixtures. */
     private static final SecretKey OTHER = new SecretKeySpec(filled((byte) 0xa5), "AES");
-    /** Log the re-seal pass reports through. */
+    /** <p>Log the re-seal pass reports through. */
     private static final Log LOG = I2PAppContext.getGlobalContext().logManager()
                                  .getLog(PersistentMailCache.class);
 
-    /** Scratch cache directories. */
+    /** <p>Scratch cache directories. */
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
 
     /**
-     * A fixture group for the cache re-key pass; it holds no state.
+     * <p>A fixture group for the cache re-key pass; it holds no state.
      *
      * @since 0.9.72+
      */
     public MailCacheRekeyTest() {}
 
     /**
-     * A 32-byte key value.
+     * <p>A 32-byte key value.
      *
      * @param b the byte to fill it with
      * @return a fresh array
@@ -81,7 +81,7 @@ public class MailCacheRekeyTest {
     }
 
     /**
-     * The defect: a file sealed with the old password's key does not open with the new
+     * <p>The defect: a file sealed with the old password's key does not open with the new
      * one, which is what empties the mailbox at login. After the pass it opens with the
      * new key, no longer opens with the old one, and still holds the same message.
      *
@@ -111,7 +111,7 @@ public class MailCacheRekeyTest {
     }
 
     /**
-     * A second pass re-seals nothing, which is what makes an interrupted one resume
+     * <p>A second pass re-seals nothing, which is what makes an interrupted one resume
      * rather than double-encrypt a file.
      *
      * @throws IOException if a fixture file cannot be written
@@ -129,7 +129,7 @@ public class MailCacheRekeyTest {
     }
 
     /**
-     * The pass must never destroy what it cannot open: a file sealed under some other
+     * <p>The pass must never destroy what it cannot open: a file sealed under some other
      * key is left byte for byte as it was, and is not counted. It may be the only copy
      * of that message.
      *
@@ -151,7 +151,7 @@ public class MailCacheRekeyTest {
     }
 
     /**
-     * A plain gzip file an earlier release wrote is the legacy pass's job, not this
+     * <p>A plain gzip file an earlier release wrote is the legacy pass's job, not this
      * one's: it is left unsealed and uncounted.
      *
      * @throws IOException if a fixture file cannot be written
@@ -172,7 +172,7 @@ public class MailCacheRekeyTest {
     }
 
     /**
-     * Only cache files are touched: the salt and a stray file beside them stay as
+     * <p>Only cache files are touched: the salt and a stray file beside them stay as
      * they are, and every folder of the account is reached, not just the one whose
      * login triggered the pass.
      *
@@ -201,7 +201,7 @@ public class MailCacheRekeyTest {
     }
 
     /**
-     * The defect end to end: a message cached under one password is still there after
+     * <p>The defect end to end: a message cached under one password is still there after
      * the password changes, with no re-fetch and no server to re-fetch it from. The
      * previous key is handed over once, so the other four folders of the same login do
      * not walk the account again.
@@ -237,7 +237,7 @@ public class MailCacheRekeyTest {
     }
 
     /**
-     * The case the re-key pass cannot reach: the mailbox password changed while the
+     * <p>The case the re-key pass cannot reach: the mailbox password changed while the
      * router was stopped, so no previous key is in memory and every cached file fails
      * its tag. The folder still has to load, the files have to survive untouched, what
      * does open still has to be listed, and the count the page shows has to say how many

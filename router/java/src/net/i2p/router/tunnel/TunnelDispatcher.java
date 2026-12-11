@@ -31,7 +31,7 @@ import net.i2p.util.SyntheticREDQueue;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Handle the actual processing and forwarding of messages through the various tunnels.
+ * <p>Handle the actual processing and forwarding of messages through the various tunnels.
  * <pre>
  * For each type of tunnel, it creates a chain of handlers, as follows:
  *
@@ -70,16 +70,16 @@ import net.i2p.util.SimpleTimer2;
  * </pre>
  */
 public class TunnelDispatcher implements Service {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the tunnel dispatcher. */
+    /** <p>Logger for the tunnel dispatcher. */
     private final Log _log;
 
-    /** Map of outbound gateways we created. */
+    /** <p>Map of outbound gateways we created. */
     private final ConcurrentHashMap<TunnelId, TunnelGateway> _outboundGateways = new ConcurrentHashMap<>();
 
 /**
- * Whether an outbound gateway exists for the given TunnelId.
+ * <p>Whether an outbound gateway exists for the given TunnelId.
  * Lets callers avoid dispatching to a tunnel that is not ready yet.
  *
  * @param tid the tunnel ID
@@ -90,47 +90,47 @@ public class TunnelDispatcher implements Service {
         return _outboundGateways.containsKey(tid);
     }
 
-    /** Map of outbound endpoints we joined. */
+    /** <p>Map of outbound endpoints we joined. */
     private final ConcurrentHashMap<TunnelId, OutboundTunnelEndpoint> _outboundEndpoints = new ConcurrentHashMap<>();
 
-    /** Map of tunnel participants (either IBEP or middle hop). */
+    /** <p>Map of tunnel participants (either IBEP or middle hop). */
     private final ConcurrentHashMap<TunnelId, TunnelParticipant> _participants = new ConcurrentHashMap<>();
 
-    /** Map of inbound gateways (IBGW or zero-hop tunnels). */
+    /** <p>Map of inbound gateways (IBGW or zero-hop tunnels). */
     private final ConcurrentHashMap<TunnelId, TunnelGateway> _inboundGateways = new ConcurrentHashMap<>();
 
-    /** Configurations for tunnels we are participating in but not creating. */
+    /** <p>Configurations for tunnels we are participating in but not creating. */
     private final ConcurrentHashMap<TunnelId, HopConfig> _participatingConfig = new ConcurrentHashMap<>();
 
-    /** Timestamp of the last expiration of a participating tunnel. */
+    /** <p>Timestamp of the last expiration of a participating tunnel. */
     private volatile long _lastParticipatingExpiration;
 
 /**
- * Cached transit throttle factors, refreshed by
+ * <p>Cached transit throttle factors, refreshed by
  * {@link #updateThrottleFactors} on the cleanup timer.
  *
  * @since 0.9.70+
  */
     private volatile float _transitThrottleFactor = 0.95f;
-    /** Throttle applied to inbound transit bandwidth. */
+    /** <p>Throttle applied to inbound transit bandwidth. */
     private volatile float _inboundTransitThrottleFactor = 0.0f;
 
     /**
-     * Tuned transit throttle factor, -1.0 = use router config.
+     * <p>Tuned transit throttle factor, -1.0 = use router config.
      * Set by the Tuner when autotuning {@code router.transitThrottleFactor}.
      * @since 0.9.71+
      */
     private static volatile float _tunedTransitThrottleFactor = -1.0f;
 
     /**
-     * Set the transit throttle factor (called by Tuner).
+     * <p>Set the transit throttle factor (called by Tuner).
      * @param f the transit throttle factor
      * @since 0.9.71+
      */
     public static void setTransitThrottleFactor(float f) { _tunedTransitThrottleFactor = f; }
 
     /**
-     * The transit throttle factor in effect, tuned value if set else config.
+     * <p>The transit throttle factor in effect, tuned value if set else config.
      * @param ctx the router context
      * @param def fallback when neither tuned nor configured (0.95f outbound, 0.0f inbound)
      * @return the transit throttle factor
@@ -146,18 +146,18 @@ public class TunnelDispatcher implements Service {
         return def;
     }
 
-    /** Tuner override for the per tunnel bandwidth divisor. */
+    /** <p>Tuner override for the per tunnel bandwidth divisor. */
     private static volatile int _tunedPerTunnelBweDivisor = -1;
 
     /**
-     * Set the per-tunnel bandwidth divisor (called by Tuner).
+     * <p>Set the per-tunnel bandwidth divisor (called by Tuner).
      * @param div the per-tunnel bandwidth divisor
      * @since 0.9.71+
      */
     public static void setPerTunnelBweDivisor(int div) { _tunedPerTunnelBweDivisor = div; }
 
     /**
-     * The per-tunnel bandwidth divisor in effect, tuned value if set else
+     * <p>The per-tunnel bandwidth divisor in effect, tuned value if set else
      * {@code router.tunnel.perTunnelBweDivisor} config, else the derived
      * default of min(max tunnels, 100).
      * @param ctx the router context
@@ -174,11 +174,11 @@ public class TunnelDispatcher implements Service {
         return Math.min(maxTunnels, 100);
     }
 
-    /** Validator used for tunnel IVs. */
+    /** <p>Validator used for tunnel IVs. */
     private BloomFilterIVValidator _validator;
 
 /**
- * Cached handles for the three per-transit-message counters reported by
+ * <p>Cached handles for the three per-transit-message counters reported by
  * {@link #dispatch(TunnelDataMessage, Hash)} and
  * {@link #dispatch(TunnelGatewayMessage)}.
  * <p>These cannot be batched: N calls of {@code addRateData(name, 1)} give a
@@ -194,20 +194,20 @@ public class TunnelDispatcher implements Service {
  */
     private final RateStat _dispatchParticipantStat;
     /**
-     * Stat for messages we process as a tunnel participant.
+     * <p>Stat for messages we process as a tunnel participant.
      *
      * @see #_dispatchParticipantStat
      */
     private final RateStat _dispatchEndpointStat;
     /**
-     * Stat for messages we process as a tunnel endpoint.
+     * <p>Stat for messages we process as a tunnel endpoint.
      *
      * @see #_dispatchParticipantStat
      */
     private final RateStat _dispatchInboundStat;
 
     /**
-     * The tunnel IV validator, so the Tuner can retune its size. Null before
+     * <p>The tunnel IV validator, so the Tuner can retune its size. Null before
      * setup and after shutdown.
      *
      * @return the validator, or null
@@ -215,49 +215,49 @@ public class TunnelDispatcher implements Service {
      */
     public BloomFilterIVValidator getIVValidator() { return _validator; }
 
-    /** Job to expire tunnels we are participating in. */
+    /** <p>Job to expire tunnels we are participating in. */
     private final LeaveTunnel _leaveJob;
 
-    /** Pumper used to drive tunnel message processing. */
+    /** <p>Pumper used to drive tunnel message processing. */
     private final TunnelGatewayPumper _pumper;
 
-    /** Recently expired tunnel IDs to suppress warnings. */
+    /** <p>Recently expired tunnel IDs to suppress warnings. */
     private final ConcurrentHashMap<TunnelId, Long> _recentlyExpired = new ConcurrentHashMap<>();
 
-    /** Time window (in ms) for suppressing warnings on recently expired tunnels. */
+    /** <p>Time window (in ms) for suppressing warnings on recently expired tunnels. */
     private static final long RECENT_EXPIRY_WINDOW_MS = 5_000;
 
-    /** Base interval for periodic cleanup of expired tunnels. */
+    /** <p>Base interval for periodic cleanup of expired tunnels. */
     private static final long CLEANUP_INTERVAL_MIN = 5 * 60 * 1000L;
 
-    /** Max interval for cleanup when few tunnels. */
+    /** <p>Max interval for cleanup when few tunnels. */
     private static final long CLEANUP_INTERVAL_MAX = 10 * 60 * 1000L;
 
-    /** Tunnel count thresholds for scaling cleanup interval. */
+    /** <p>Tunnel count thresholds for scaling cleanup interval. */
     private static final int CLEANUP_THRESHOLD_HIGH = 2000;
-    /** Job queue depth treated as medium stress. */
+    /** <p>Job queue depth treated as medium stress. */
     private static final int CLEANUP_THRESHOLD_MED = 1000;
 
-    /** Fudge factor for tunnel expiration check - simplifies complex calculation. */
+    /** <p>Fudge factor for tunnel expiration check - simplifies complex calculation. */
     private static final long TUNNEL_EXPIRY_FUDGE = (3 * Router.CLOCK_FUDGE_FACTOR / 2) + 1000;
 
-    /** Configs currently being removed - prevents duplicate removal calls. */
+    /** <p>Configs currently being removed - prevents duplicate removal calls. */
     private final Set<HopConfig> _configsBeingRemoved = ConcurrentHashMap.newKeySet();
 
     /**
-     * Location in the tunnel for RED (Random Early Discard) logic.
+     * <p>Location in the tunnel for RED (Random Early Discard) logic.
      * Determines which throttle factor and bandwidth estimator to apply.
      */
     public enum Location {
-        /** Outbound endpoint. */
+        /** <p>Outbound endpoint. */
         OBEP,
-        /** Transit (middle) hop. */
+        /** <p>Transit (middle) hop. */
         PARTICIPANT,
-        /** Inbound gateway. */
+        /** <p>Inbound gateway. */
         IBGW;
 
         /**
-         * The role in words, for a log reader with no source open. The enum
+         * <p>The role in words, for a log reader with no source open. The enum
          * names are shorthand that reads as jargon mid-sentence.
          *
          * @return "outbound endpoint", "transit hop" or "inbound gateway"
@@ -272,20 +272,20 @@ public class TunnelDispatcher implements Service {
         }
     }
 
-    /** Rate stat periods for the tunnel statistics. */
+    /** <p>Rate stat periods for the tunnel statistics. */
     private static final long[] RATES = { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
-    /** Lock used when joining tunnels as participant, endpoint, or gateway. */
+    /** <p>Lock used when joining tunnels as participant, endpoint, or gateway. */
     private final Object _joinParticipantLock = new Object();
 
-    /** Total bandwidth allocated for participating tunnels. */
+    /** <p>Total bandwidth allocated for participating tunnels. */
     private final AtomicInteger _allocatedBW = new AtomicInteger();
 
-    /** High for now, just to prevent long-lived-message attacks. */
+    /** <p>High for now, just to prevent long-lived-message attacks. */
     private static final long MAX_FUTURE_EXPIRATION = 3 * 60 * 1000L + Router.CLOCK_FUDGE_FACTOR;
 
     /**
-     * Creates a new instance of TunnelDispatcher.
+     * <p>Creates a new instance of TunnelDispatcher.
      *
      * @param ctx the router context
      */
@@ -318,7 +318,7 @@ public class TunnelDispatcher implements Service {
     }
 
     /**
-     * The cleanup interval scaled to the tunnel count.
+     * <p>The cleanup interval scaled to the tunnel count.
      * More tunnels = more frequent cleanup.
      *
      * @return cleanup interval in milliseconds
@@ -331,13 +331,13 @@ public class TunnelDispatcher implements Service {
     }
 
     /**
-     * Periodic cleanup task to remove expired tunnels from all maps.
+     * <p>Periodic cleanup task to remove expired tunnels from all maps.
      * This is a safety net in case LeaveTunnel job fails to remove them.
      */
     private class PeriodicCleanup extends SimpleTimer2.TimedEvent {
-        /** Schedule the first cleanup pass. */
+        /** <p>Schedule the first cleanup pass. */
         public PeriodicCleanup() { super(_context.simpleTimer2()); }
-        /** Run cleanup and reschedule. */
+        /** <p>Run cleanup and reschedule. */
         public void timeReached() {
             updateThrottleFactors();
             cleanupExpiredTunnels();
@@ -346,13 +346,13 @@ public class TunnelDispatcher implements Service {
         }
     }
 
-    /** Tunnel joins since the last stats log, a transit pool trend counter. */
+    /** <p>Tunnel joins since the last stats log, a transit pool trend counter. */
     private final AtomicLong _joinsSinceLast = new AtomicLong();
-    /** Tunnel expirations since the last stats log. */
+    /** <p>Tunnel expirations since the last stats log. */
     private final AtomicLong _expiresSinceLast = new AtomicLong();
 
 /**
- * Per-minute transit pool summary, so a transition from growth to decline
+ * <p>Per-minute transit pool summary, so a transition from growth to decline
  * is visible in the log trace without the stats graphing framework.
  */
     private void logTransitSummary() {
@@ -366,7 +366,7 @@ public class TunnelDispatcher implements Service {
     }
 
     /**
-     * Clean up expired tunnels from all dispatcher maps.
+     * <p>Clean up expired tunnels from all dispatcher maps.
      * This is a defensive measure to remove tunnels that may have been orphaned
      * due to race conditions or missed expirations.
      * <p>
@@ -475,7 +475,7 @@ public class TunnelDispatcher implements Service {
     }
 
 /**
- * Single pass over the expiration queue that both recomputes
+ * <p>Single pass over the expiration queue that both recomputes
  * {@link #_lastParticipatingExpiration} and drops entries the maps no
  * longer hold.
  * <p>Ordering is deliberate: the running maximum is folded in <em>before</em>
@@ -516,7 +516,7 @@ public class TunnelDispatcher implements Service {
     }
 
     /**
-     * Initializes all stats tracked by this class.
+     * <p>Initializes all stats tracked by this class.
      */
     private void initializeStats() {
         _context.statManager().createRequiredRateStat("tunnel.participatingTunnels", "Tunnels routed for others", "Tunnels [Participating]", RATES);
@@ -574,7 +574,7 @@ public class TunnelDispatcher implements Service {
     }
 
 /**
- * Declare the counters written by the message distributors and receivers -
+ * <p>Declare the counters written by the message distributors and receivers -
  * {@link InboundGatewayReceiver}, {@link OutboundReceiver},
  * {@link TunnelParticipant}, {@link OutboundMessageDistributor},
  * {@link InboundMessageDistributor} and {@link OutboundTunnelEndpoint}. Each of
@@ -628,7 +628,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
 }
 
 /**
- * Declare the rate stats emitted by {@link FragmentHandler} on the endpoint
+ * <p>Declare the rate stats emitted by {@link FragmentHandler} on the endpoint
  * side. They must be declared as <em>required</em>: {@code createRateStat} is
  * a no-op unless {@code stat.full} is set, and StatManager discards
  * {@code addRateData} for an unregistered stat, so these failure and abuse
@@ -652,7 +652,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Create a preprocessor for an inbound tunnel gateway.
+     * <p>Create a preprocessor for an inbound tunnel gateway.
      *
      * @param cfg the hop configuration for the inbound gateway
      * @return a preprocessor batching the gateway's outbound sends
@@ -662,7 +662,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Create a preprocessor for an outbound tunnel gateway.
+     * <p>Create a preprocessor for an outbound tunnel gateway.
      *
      * @param cfg the tunnel creator configuration for the outbound gateway
      * @return a preprocessor batching the gateway's outbound sends
@@ -672,7 +672,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Returns the timestamp of the last participating tunnel expiration.
+     * <p>Returns the timestamp of the last participating tunnel expiration.
      *
      * @return last expiration in milliseconds since epoch, or -1 if none
      */
@@ -681,7 +681,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Update the last participating expiration to reflect the maximum
+     * <p>Update the last participating expiration to reflect the maximum
      * expiration of all tunnels in the queue.
      */
     private void updateLastParticipatingExpiration() {
@@ -696,7 +696,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * We are the outbound gateway - we created this tunnel.
+     * <p>We are the outbound gateway - we created this tunnel.
      *
      * @param cfg config for the outbound tunnel we created
      * @return true if successful, false if tunnel ID is a duplicate
@@ -731,7 +731,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * We are the inbound endpoint - we created this tunnel.
+     * <p>We are the inbound endpoint - we created this tunnel.
      *
      * @param cfg config for the inbound tunnel we created
      * @return true if successful, false if tunnel ID is a duplicate
@@ -759,7 +759,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * We are a participant in this tunnel, but not as the endpoint or gateway.
+     * <p>We are a participant in this tunnel, but not as the endpoint or gateway.
      *
      * @param cfg config for the tunnel we're joining as participant
      * @return true if successful, false if tunnel ID is a duplicate
@@ -795,7 +795,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * We are the outbound endpoint in this tunnel, and did not create it.
+     * <p>We are the outbound endpoint in this tunnel, and did not create it.
      *
      * @param cfg config for the tunnel we're joining as outbound endpoint
      * @return true if successful, false if tunnel ID is a duplicate
@@ -828,7 +828,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * We are the inbound gateway in this tunnel, and did not create it.
+     * <p>We are the inbound gateway in this tunnel, and did not create it.
      *
      * @param cfg config for the tunnel we're joining as inbound gateway
      * @return true if successful, false if tunnel ID is a duplicate
@@ -864,7 +864,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The total bandwidth allocated for participating tunnels.
+     * <p>The total bandwidth allocated for participating tunnels.
      * @return the allocated b w
      */
     public int getAllocatedBW() {
@@ -872,7 +872,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The number of participating tunnels.
+     * <p>The number of participating tunnels.
      * @return the participating count
      */
     public int getParticipatingCount() {
@@ -880,7 +880,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * A random send tunnel ID that isn't a duplicate.
+     * <p>A random send tunnel ID that isn't a duplicate.
      * @return the new o b g w i d
      */
     public TunnelId getNewOBGWID() {
@@ -894,7 +894,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * A random receive tunnel ID that isn't a duplicate.
+     * <p>A random receive tunnel ID that isn't a duplicate.
      * @return the new i b e p i d
      */
     public TunnelId getNewIBEPID() {
@@ -908,7 +908,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * A random receive tunnel ID that isn't a duplicate (zero hop).
+     * <p>A random receive tunnel ID that isn't a duplicate (zero hop).
      * @return the new i b zero hop i d
      */
     public TunnelId getNewIBZeroHopID() {
@@ -922,7 +922,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Remove a tunnel we created.
+     * <p>Remove a tunnel we created.
      *
      * @param cfg the tunnel being dropped, whose direction picks the outbound
      * gateway or inbound participant map it is removed from, and
@@ -966,7 +966,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Remove a tunnel we're participating in.
+     * <p>Remove a tunnel we're participating in.
      *
      * @param cfg the tunnel being dropped, identified by its receive tunnel;
      * releases its allocated bandwidth, null is ignored, and a
@@ -1024,7 +1024,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Records a tunnel id as recently expired.
+     * <p>Records a tunnel id as recently expired.
      *
      * @param id the tunnel that expired
      */
@@ -1033,7 +1033,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Free allocated bandwidth for a tunnel.
+     * <p>Free allocated bandwidth for a tunnel.
      * <p>
      * Only remove() may decrement this counter. A second decrement path let
      * IdleTunnelMonitor double-free and drift the transit total negative.
@@ -1047,7 +1047,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Dispatch a TunnelDataMessage to the appropriate participant or endpoint.
+     * <p>Dispatch a TunnelDataMessage to the appropriate participant or endpoint.
      *
      * @param msg transit message to deliver, routed by its tunnel ID
      * @param recvFrom hash of the peer that sent it, recorded in the dispatch
@@ -1092,7 +1092,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Dispatch a TunnelGatewayMessage to the appropriate gateway.
+     * <p>Dispatch a TunnelGatewayMessage to the appropriate gateway.
      *
      * @param msg gateway message wrapping the I2NP message to forward; both its
      * own and the wrapped expiration must fall within
@@ -1148,7 +1148,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * A message's expiration as prose - when it is still coming up, or how long
+     * <p>A message's expiration as prose - when it is still coming up, or how long
      * ago it passed. Every site that prints an expiration is printing it because
      * the expiration is wrong, so the raw difference is usually negative, and
      * "expires in -45s" says nothing to a reader.
@@ -1167,7 +1167,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Dispatch an outbound message through a tunnel.
+     * <p>Dispatch an outbound message through a tunnel.
      *
      * @param msg message to send; one expired over the 60s clock fudge is
      *            dropped; a shorter expiration is raised to 20s for transit
@@ -1182,7 +1182,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Dispatch an outbound message through a tunnel.
+     * <p>Dispatch an outbound message through a tunnel.
      *
      * @param msg message to send; one expired over the 60s clock fudge is
      *            dropped; a shorter expiration is raised to 20s for transit
@@ -1266,7 +1266,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The line for an outbound gateway that refused a message. The refusal
+     * <p>The line for an outbound gateway that refused a message. The refusal
      * reason moves from a parenthetical to the arrow, where the reader finds it,
      * and the tunnel id becomes a bare segment: the old line wrapped it in square
      * brackets, the one form the console log viewer parses as a hash.
@@ -1280,7 +1280,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The line for a TunnelGatewayMessage no outbound gateway will take: the
+     * <p>The line for a TunnelGatewayMessage no outbound gateway will take: the
      * tunnel it asked for, how many gateways are registered, and at debug the ids
      * those gateways hold, which is what tells a reader whether the tunnel
      * expired or never existed.
@@ -1309,7 +1309,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The participating tunnels for console display.
+     * <p>The participating tunnels for console display.
      * Filters out tunnels that are &gt; 30 seconds past expiration.
      *
      * @return snapshot list of the participating tunnel configs still within
@@ -1329,7 +1329,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Update stats for participating tunnels.
+     * <p>Update stats for participating tunnels.
      *
      * @param ms length in ms of the coalescing interval the counters cover;
      * also the averaging period applied to the message rates, so the
@@ -1371,7 +1371,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
 /**
- * Update cached transit throttle factors from router properties.
+ * <p>Update cached transit throttle factors from router properties.
  *
  * @since 0.9.70+
  */
@@ -1381,7 +1381,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Implement RED (Random Early Discard) to enforce bandwidth limits.
+     * <p>Implement RED (Random Early Discard) to enforce bandwidth limits.
      * Only active when queue size &gt; minThreshold (congestion).
      * When queue &gt; maxThreshold, ALL messages are dropped - but the whole
      * drop path is skipped when the factor is 0, so a 0 factor disables the
@@ -1422,7 +1422,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * What was dropped, and where we stand in the tunnel, as log segments, so
+     * <p>What was dropped, and where we stand in the tunnel, as log segments, so
      * all four drop paths report the same facts in the same order.
      * <p>
      * The role used to print as the enum name (IBGW or OBEP) and the type as a
@@ -1443,7 +1443,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The transit throttle factor as a log segment, in the percent form the
+     * <p>The transit throttle factor as a log segment, in the percent form the
      * Tuner sets it in.
      * <p>
      * The factor scales the RED drop probability - 100% is the standard
@@ -1464,7 +1464,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Check if we should drop an inbound participating tunnel message.
+     * <p>Check if we should drop an inbound participating tunnel message.
      * Symmetric with {@link #shouldDropParticipatingMessage(Location, int, int, SyntheticREDQueue)}:
      * both read the one {@code router.transitThrottleFactor} knob, so throttling
      * inbound and outbound transit equally is what happens whenever that knob
@@ -1506,7 +1506,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The max bandwidth per transit tunnel.
+     * <p>The max bandwidth per transit tunnel.
      * Scales with allocation: higher share = higher per-tunnel cap.
      * Uses outbound bandwidth only. On floodfill routers inbound is far
      * smaller than outbound and would create an artificial bottleneck.
@@ -1532,14 +1532,14 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         }
 
     /**
-     * Start up the TunnelDispatcher.
+     * <p>Start up the TunnelDispatcher.
      */
     public synchronized void startup() {
         _validator = new BloomFilterIVValidator(_context, getShareBandwidth(_context));
     }
 
     /**
-     * Shut down TunnelDispatcher.
+     * <p>Shut down TunnelDispatcher.
      */
     public synchronized void shutdown() {
         if (_validator != null) {
@@ -1561,7 +1561,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Restart the TunnelDispatcher.
+     * <p>Restart the TunnelDispatcher.
      */
     public void restart() {
         shutdown();
@@ -1569,14 +1569,14 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Required by {@link Service}; status rendering moved to routerconsole.
+     * <p>Required by {@link Service}; status rendering moved to routerconsole.
      */
     public void renderStatusHTML(Writer out) throws IOException {
         // Deprecated - moved to routerconsole
     }
 
     /**
-     * The current bandwidth share in KBps.
+     * <p>The current bandwidth share in KBps.
      *
      * @param ctx router context whose bandwidth limiter and share percentage
      *            are read
@@ -1590,7 +1590,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * The queued configs whose expiration, plus the expiry fudge, has already
+     * <p>The queued configs whose expiration, plus the expiry fudge, has already
      * passed.
      * <p>
      * The whole queue is scanned. The entries are not held in expiration order,
@@ -1612,10 +1612,10 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         return rv;
     }
 
-    /** Job removing hops from a tunnel. */
+    /** <p>Job removing hops from a tunnel. */
     private class LeaveTunnel extends JobImpl {
         /**
-         * The hop configs to remove. A set, not a queue: nothing here reads the
+         * <p>The hop configs to remove. A set, not a queue: nothing here reads the
          * configs in join order - the expiry pass walks every entry precisely
          * because join order is not expiration order - and each config is queued
          * exactly once, by the join that created it. A linked queue made that
@@ -1628,7 +1628,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         private final Set<HopConfig> _configs = ConcurrentHashMap.newKeySet();
 
         /**
-         * Builds the leave tunnel job.
+         * <p>Builds the leave tunnel job.
          *
          * @param ctx the router context
          */
@@ -1639,7 +1639,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         }
 
         /**
-         * Queues one hop to remove.
+         * <p>Queues one hop to remove.
          *
          * @param cfg the hop config to remove
          */
@@ -1647,13 +1647,13 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
             _configs.add(cfg);
         }
 
-        /** Drops all queued hop configs. */
+        /** <p>Drops all queued hop configs. */
         public void clear() {
             _configs.clear();
         }
 
         /**
-         * Dequeues one hop config.
+         * <p>Dequeues one hop config.
          *
          * @param cfg the hop config to drop
          */
@@ -1662,7 +1662,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         }
 
         /**
-         * Returns the queued hop configs.
+         * <p>Returns the queued hop configs.
          *
          * @return the hops waiting to be removed
          */
@@ -1726,7 +1726,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
 
 
     /**
-     * The delay before an idle gateway pumper is requeued.
+     * <p>The delay before an idle gateway pumper is requeued.
      *
      * @return the requeue delay in ms
      * @since 0.9.70+
@@ -1734,7 +1734,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static long getRequeueTime() { return TunnelGatewayPumper.getRequeueTime(); }
 
     /**
-     * The delay before an idle gateway pumper is requeued.
+     * <p>The delay before an idle gateway pumper is requeued.
      *
      * @param ms delay in ms, clamped to [10, 200]
      * @since 0.9.70+
@@ -1742,7 +1742,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static void setRequeueTime(long ms) { TunnelGatewayPumper.setRequeueTime(ms); }
 
     /**
-     * The cap on messages a single outbound pump pass may handle.
+     * <p>The cap on messages a single outbound pump pass may handle.
      *
      * @return the max outbound messages per pump
      * @since 0.9.70+
@@ -1750,7 +1750,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static int getMaxObMsgsPerPump() { return PumpedTunnelGateway.getMaxObMsgsPerPump(); }
 
     /**
-     * The capacity given to each gateway pumper's queue.
+     * <p>The capacity given to each gateway pumper's queue.
      *
      * @return the per-pumper queue capacity
      * @since 0.9.70+
@@ -1758,7 +1758,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static int getPumperQueueCapacity() { return TunnelGatewayPumper.getQueueCapacity(); }
 
     /**
-     * The capacity given to each gateway pumper's queue.
+     * <p>The capacity given to each gateway pumper's queue.
      *
      * @param value capacity, clamped to [64, 4096]; takes effect on the next
      *              pumper, existing queues are untouched
@@ -1767,7 +1767,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static void setPumperQueueCapacity(int value) { TunnelGatewayPumper.setQueueCapacity(value); }
 
     /**
-     * Apply a new capacity to the running pumper instance's queue.
+     * <p>Apply a new capacity to the running pumper instance's queue.
      *
      * @param value capacity to resize to
      * @since 0.9.70+
@@ -1775,7 +1775,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static void resizePumperQueue(int value) { TunnelGatewayPumper.resizeRunningQueue(value); }
 
     /**
-     * The cap on how many gateway pumper threads may run.
+     * <p>The cap on how many gateway pumper threads may run.
      *
      * @return the max pumper threads
      * @since 0.9.70+
@@ -1783,7 +1783,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static int getPumperMaxThreads() { return TunnelGatewayPumper.getMaxPumpers(); }
 
     /**
-     * The pumper pool utilization as a ratio (0.0-1.0).
+     * <p>The pumper pool utilization as a ratio (0.0-1.0).
      * Returns NaN if not started.
      *
      * @return the pumper utilization
@@ -1792,7 +1792,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static double getPumperUtilization() { return TunnelGatewayPumper.getUtilization(); }
 
     /**
-     * The cap on how many gateway pumper threads may run.
+     * <p>The cap on how many gateway pumper threads may run.
      *
      * @param value thread count, clamped to [2, 16]
      * @since 0.9.70+
@@ -1800,7 +1800,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static void setPumperMaxThreads(int value) { TunnelGatewayPumper.setMaxPumpers(value); }
 
     /**
-     * Change the thread count of the running pumper instance.
+     * <p>Change the thread count of the running pumper instance.
      *
      * @param value desired thread count, applied to the live instance
      * @since 0.9.70+
@@ -1808,7 +1808,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static void adjustPumperThreads(int value) { TunnelGatewayPumper.adjustRunningThreads(value); }
 
     /**
-     * The cap on messages a single outbound pump pass may handle.
+     * <p>The cap on messages a single outbound pump pass may handle.
      *
      * @param val messages per pump, clamped to [8, 1024]
      * @since 0.9.70+
@@ -1816,7 +1816,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static void setMaxObMsgsPerPump(int val) { PumpedTunnelGateway.setMaxObMsgsPerPump(val); }
 
     /**
-     * The cap on messages a single inbound pump pass may handle.
+     * <p>The cap on messages a single inbound pump pass may handle.
      *
      * @return the max inbound messages per pump
      * @since 0.9.70+
@@ -1824,7 +1824,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public static int getMaxIbMsgsPerPump() { return PumpedTunnelGateway.getMaxIbMsgsPerPump(); }
 
     /**
-     * The cap on messages a single inbound pump pass may handle.
+     * <p>The cap on messages a single inbound pump pass may handle.
      *
      * @param val messages per pump, clamped to [8, 1024]
      * @since 0.9.70+

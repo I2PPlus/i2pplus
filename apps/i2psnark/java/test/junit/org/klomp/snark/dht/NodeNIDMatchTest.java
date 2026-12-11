@@ -17,7 +17,7 @@ import org.junit.Test;
 import org.klomp.snark.bencode.BEValue;
 
 /**
- * A node id a peer named itself with is tested against the sender's own hash and port,
+ * <p>A node id a peer named itself with is tested against the sender's own hash and port,
  * rather than thrown at.
  *
  * <p>The sender's destination is authenticated by the session that carried the datagram,
@@ -36,18 +36,18 @@ import org.klomp.snark.bencode.BEValue;
 public class NodeNIDMatchTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public NodeNIDMatchTest() {}
 
-    /** Supplies the random bytes a generated NID fills past the hash and port. */
+    /** <p>Supplies the random bytes a generated NID fills past the hash and port. */
     private static final I2PAppContext CTX = I2PAppContext.getGlobalContext();
 
-    /** The DHT query port used by the cases that are not about the port. */
+    /** <p>The DHT query port used by the cases that are not about the port. */
     private static final int PORT = 23060;
 
     /**
-     * A destination hash with distinct bytes, so a one-byte change anywhere in it or in a
+     * <p>A destination hash with distinct bytes, so a one-byte change anywhere in it or in a
      * node id is visible to the checks.
      *
      * @param b the first byte, the rest counting up from it
@@ -61,7 +61,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * The id the routing table would hold for a hash and port matches that hash and port,
+     * <p>The id the routing table would hold for a hash and port matches that hash and port,
      * and the constructor accepts the same pair.
      */
     @Test
@@ -73,7 +73,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * An id made for one port is not the id for another, and the port it does name is
+     * <p>An id made for one port is not the id for another, and the port it does name is
      * reported rather than lost. Both halves of the port matter: the low byte alone, and
      * a port that reaches into the high byte.
      */
@@ -94,7 +94,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * An id made for another destination does not match, and the mismatch is visible in
+     * <p>An id made for another destination does not match, and the mismatch is visible in
      * the four bytes that carry the hash, not in the port.
      */
     @Test
@@ -109,7 +109,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * A single byte changed in the part of the id that carries the hash breaks the match,
+     * <p>A single byte changed in the part of the id that carries the hash breaks the match,
      * at the first byte and at the last of the four.
      */
     @Test
@@ -130,7 +130,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * The constructor still refuses a pair the predicate refuses, so moving the check out
+     * <p>The constructor still refuses a pair the predicate refuses, so moving the check out
      * of it did not loosen what a node may hold.
      */
     @Test
@@ -153,7 +153,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * Generates a destination to be somebody else's sender, so the query under test is
+     * <p>Generates a destination to be somebody else's sender, so the query under test is
      * never the self-echo the routing table filters on its own.
      *
      * @return a fresh destination
@@ -169,7 +169,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * Hands KRPC one query as its receive loop would, with the node id the peer named
+     * <p>Hands KRPC one query as its receive loop would, with the node id the peer named
      * itself with and the destination the session authenticated.
      *
      * @param krpc the instance to query
@@ -192,7 +192,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * The routing table's map, reached by reflection because nothing outside the DHT holds
+     * <p>The routing table's map, reached by reflection because nothing outside the DHT holds
      * it.
      *
      * @param krpc the instance to look inside
@@ -205,7 +205,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * A query whose node id belongs to another destination is refused where it arrives,
+     * <p>A query whose node id belongs to another destination is refused where it arrives,
      * not thrown out of the query handler. The live fault: the router logged
      * "Processing a received DHT message failed * Error: NID/Hash mismatch" repeatedly,
      * each with a stack trace ending at the node constructor the query handler calls, and
@@ -231,7 +231,7 @@ public class NodeNIDMatchTest {
     }
 
     /**
-     * The guard does not refuse a query that names itself correctly: the same call with
+     * <p>The guard does not refuse a query that names itself correctly: the same call with
      * the id that destination hashes to reaches the routing table.
      */
     @Test

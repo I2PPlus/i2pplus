@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Decision tests for {@link Connection#restoredWindowOnUnchoke}, the window a
+ * <p>Decision tests for {@link Connection#restoredWindowOnUnchoke}, the window a
  * connection gets back when the remote lifts its choke.
  *
  * <p>The regression: the restore used to be {@code max(saved, ssthresh)} capped
@@ -21,15 +21,15 @@ import org.junit.Test;
  */
 public class ConnectionUnchokeWindowTest {
 
-    /** The ceiling in the reported production configuration. */
+    /** <p>The ceiling in the reported production configuration. */
     private static final int CEILING = 768;
-    /** Ssthresh under the old code when maxSlowStartWindow is 2048. */
+    /** <p>Ssthresh under the old code when maxSlowStartWindow is 2048. */
     private static final int SSTHRESH = 2048;
 
     // ---- the core fix: restore what was demonstrated, nothing more ----
 
     /**
-     * A window that collapsed well below the ceiling must come back collapsed.
+     * <p>A window that collapsed well below the ceiling must come back collapsed.
      * Under the old {@code max(saved, ssthresh)} this returned CEILING.
      */
     @Test
@@ -40,7 +40,7 @@ public class ConnectionUnchokeWindowTest {
     }
 
     /**
-     * The old behaviour, stated as a test so the regression cannot come back:
+     * <p>The old behaviour, stated as a test so the regression cannot come back:
      * with ssthresh above the ceiling every unchoke restored the ceiling.
      */
     @Test
@@ -52,7 +52,7 @@ public class ConnectionUnchokeWindowTest {
                         old, Connection.restoredWindowOnUnchoke(6, CEILING));
     }
 
-    /** A window below the ceiling round-trips unchanged. */
+    /** <p>A window below the ceiling round-trips unchanged. */
     @Test
     public void testSavedWindowRestoredExactly() {
         assertEquals(289, Connection.restoredWindowOnUnchoke(289, CEILING));
@@ -61,7 +61,7 @@ public class ConnectionUnchokeWindowTest {
 
     // ---- the ceiling clamp is preserved ----
 
-    /** A window saved under a more generous ceiling is capped at the current one. */
+    /** <p>A window saved under a more generous ceiling is capped at the current one. */
     @Test
     public void testSavedAboveCeilingIsClamped() {
         assertEquals(CEILING, Connection.restoredWindowOnUnchoke(4096, CEILING));
@@ -74,20 +74,20 @@ public class ConnectionUnchokeWindowTest {
 
     // ---- degenerate inputs ----
 
-    /** A zero or negative ceiling must never yield a zero or negative window. */
+    /** <p>A zero or negative ceiling must never yield a zero or negative window. */
     @Test
     public void testDegenerateCeilingYieldsOne() {
         assertEquals(1, Connection.restoredWindowOnUnchoke(100, 0));
         assertEquals(1, Connection.restoredWindowOnUnchoke(100, -5));
     }
 
-    /** A zero saved window (no capacity demonstrated) floors at one. */
+    /** <p>A zero saved window (no capacity demonstrated) floors at one. */
     @Test
     public void testZeroSavedYieldsOne() {
         assertEquals(1, Connection.restoredWindowOnUnchoke(0, CEILING));
     }
 
-    /** Never above the ceiling, never below one, across the whole range. */
+    /** <p>Never above the ceiling, never below one, across the whole range. */
     @Test
     public void testAlwaysWithinBounds() {
         for (int ceiling = 1; ceiling <= 8192; ceiling *= 2) {
@@ -99,7 +99,7 @@ public class ConnectionUnchokeWindowTest {
         }
     }
 
-    /** Monotonic in the saved window: more demonstrated capacity never restores less. */
+    /** <p>Monotonic in the saved window: more demonstrated capacity never restores less. */
     @Test
     public void testMonotonicInSavedWindow() {
         int prev = 0;

@@ -18,13 +18,13 @@ import net.i2p.data.DataFormatException;
  *
  */
 
-/** SAM version 2 handler. */
+/** <p>SAM version 2 handler. */
 class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramReceiver, SAMStreamReceiver
 {
 
 
 		/**
-		 * Create a new SAM version 2 handler with default I2CP properties.
+		 * <p>Create a new SAM version 2 handler with default I2CP properties.
 		 * This constructor expects that the SAM HELLO message has been still
 		 * answered (and stripped) from the socket input stream.
 		 *
@@ -42,7 +42,7 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
 		}
 
 		/**
-		 * Create a new SAM version 2 handler.  This constructor expects
+		 * <p>Create a new SAM version 2 handler.  This constructor expects
 		 * that the SAM HELLO message has been still answered (and
 		 * stripped) from the socket input stream.
 		 *
@@ -61,19 +61,19 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
 		}
 
 		/**
-		 * Verify the SAM protocol version is supported by this handler.
+		 * <p>Verify the SAM protocol version is supported by this handler.
 		 *
 		 * @return true if the major version matches this handler's version
 		 */
 		@Override
-		/** Verify SAM protocol version. */
+		/** <p>Verify SAM protocol version. */
 		public boolean verifVersion()
 		{
 			return (verMajor == 2);
 		}
 
 		/**
-		 * New SAMv2 stream session.
+		 * <p>New SAMv2 stream session.
 		 *
 		 * @param destKeystream the destination and private key stream of the peer
 		 * @param direction the STREAM connection direction, "INBOUND" or "OUTBOUND"
@@ -91,14 +91,14 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
 
 
 		/**
-		 * Parse and execute a STREAM message.
+		 * <p>Parse and execute a STREAM message.
 		 *
 		 * @param opcode the STREAM sub-command
 		 * @param props the parsed message properties
 		 * @return true if the handler should continue processing commands
 		 */
 		@Override
-		/** Execute STREAM message. */
+		/** <p>Execute STREAM message. */
 		protected boolean execStreamMessage ( String opcode, Properties props )
 		{
 			if ( getStreamSession() == null )
@@ -134,7 +134,7 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
 
 
 		/**
-		 * Execute STREAM RECEIVE message.
+		 * <p>Execute STREAM RECEIVE message.
 		 *
 		 * @param props the parameters parsed from the message
 		 * @return true if the receive was set up, false if the parameters were bad

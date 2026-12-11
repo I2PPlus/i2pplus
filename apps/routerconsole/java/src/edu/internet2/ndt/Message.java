@@ -1,7 +1,7 @@
 package edu.internet2.ndt;
 
 /**
- * A message exchanged with the NDT server, composed of a type and a body.
+ * <p>A message exchanged with the NDT server, composed of a type and a body.
  * Message types include COMM_FAILURE, SRV_QUEUE, MSG_LOGIN and TEST_PREPARE.
  * A message also carries a length; currently two bytes of the body array are
  * often used to store it (for example, the second and third array positions).
@@ -14,37 +14,37 @@ package edu.internet2.ndt;
  */
 public class Message {
 
-    /** Creates a new Message with default type and body. */
+    /** <p>Creates a new Message with default type and body. */
     public Message() {}
 
-    /** Message type byte. */
+    /** <p>Message type byte. */
     byte _yType;
-    /**  Ya body. */
+    /**  <p>Ya body. */
     byte[] _yaBody;
 
     /**
-     * Get Message Type.
+     * <p>Get Message Type.
      *
      * @return byte indicating Message Type
      */
     public byte getType() {return _yType;}
 
     /**
-     * Set Message Type.
+     * <p>Set Message Type.
      *
      * @param bParamType byte indicating Message Type
      */
     public void setType(byte bParamType) {this._yType = bParamType;}
 
     /**
-     * Get Message body as array.
+     * <p>Get Message body as array.
      *
      * @return byte array message body
      */
     public byte[] getBody() {return _yaBody;}
 
     /**
-     * Set Message body, given a byte array input.
+     * <p>Set Message body, given a byte array input.
      *
      * @param baParamBody message body byte array
      */
@@ -56,7 +56,7 @@ public class Message {
     }
 
     /**
-     * Set Message body, given a byte array and a size parameter. This may be
+     * <p>Set Message body, given a byte array and a size parameter. This may be
      * useful if user wants to initialize the message, and then continue to
      * populate it later. This method is unused currently.
      *
@@ -69,7 +69,7 @@ public class Message {
     }
 
     /**
-     * Utility method to initialize Message body.
+     * <p>Utility method to initialize Message body.
      *
      * @param iParamSize byte array size
      */

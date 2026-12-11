@@ -13,12 +13,12 @@ import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.router.RouterIdentity;
 
 /**
- * Handles transport events including message receipt and address changes.
+ * <p>Handles transport events including message receipt and address changes.
  */
 public interface TransportEventListener {
 
     /**
-     * Message received.
+     * <p>Message received.
      *
      * @param message non-null
      * @param fromRouter may be null
@@ -27,7 +27,7 @@ public interface TransportEventListener {
     public void messageReceived(I2NPMessage message, RouterIdentity fromRouter, Hash fromRouterHash);
 
     /**
-     * Notify the listener that the transport's address changed.
+     * <p>Notify the listener that the transport's address changed.
      */
     public void transportAddressChanged();
 }

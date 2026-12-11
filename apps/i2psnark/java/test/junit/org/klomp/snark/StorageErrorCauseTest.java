@@ -8,7 +8,7 @@ import java.nio.file.AccessDeniedException;
 import org.junit.Test;
 
 /**
- * Pins the cause-chain search in {@link StorageError#classify(IOException)} and
+ * <p>Pins the cause-chain search in {@link StorageError#classify(IOException)} and
  * {@link StorageError#describe(IOException)}. The storage layer wraps a failed write
  * or read in its own exception naming the file it was working on, so the errno text
  * the classifier needs sits on the cause, not on the exception that reaches the
@@ -20,7 +20,7 @@ import org.junit.Test;
 public class StorageErrorCauseTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the classifier is static and carries no state.
      *
      * @since 0.9.72+
@@ -28,7 +28,7 @@ public class StorageErrorCauseTest {
     public StorageErrorCauseTest() {}
 
     /**
-     * The wrapper the storage layer builds on a failed write: the file name in the
+     * <p>The wrapper the storage layer builds on a failed write: the file name in the
      * message, the real failure as the cause.
      *
      * @param cause what went wrong at the filesystem
@@ -41,7 +41,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * A full disk behind the write wrapper is NO_SPACE, which is fatal, so the
+     * <p>A full disk behind the write wrapper is NO_SPACE, which is fatal, so the
      * torrent stops with a reason instead of re-downloading the piece forever.
      */
     @Test
@@ -53,7 +53,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * A typed NIO failure two links down is classified by its type, with no message
+     * <p>A typed NIO failure two links down is classified by its type, with no message
      * parsing of the wrapper.
      */
     @Test
@@ -64,7 +64,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * A reason three links down is still found: the storage layer wraps once to name
+     * <p>A reason three links down is still found: the storage layer wraps once to name
      * the file and NIO may wrap again to name the syscall.
      */
     @Test
@@ -76,7 +76,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * The outermost link that says something wins, so a wrapper that already carries
+     * <p>The outermost link that says something wins, so a wrapper that already carries
      * the reason is never overridden by a vaguer cause.
      */
     @Test
@@ -88,7 +88,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * A chain with no reason anywhere stays OTHER and stays transient, so a genuinely
+     * <p>A chain with no reason anywhere stays OTHER and stays transient, so a genuinely
      * odd failure still only drops the request rather than stopping the torrent.
      */
     @Test
@@ -99,7 +99,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * Two exceptions that name each other as each other's cause form a cycle, and
+     * <p>Two exceptions that name each other as each other's cause form a cycle, and
      * the search has to terminate on it rather than spin.
      */
     @Test
@@ -113,7 +113,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * A chain longer than the search bound is not walked to its end, so a pathological
+     * <p>A chain longer than the search bound is not walked to its end, so a pathological
      * chain costs a bounded number of comparisons. The bound is eight links, well
      * past the two or three a real storage failure produces.
      */
@@ -129,7 +129,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * An unclassifiable chain describes itself with the deepest message it has, which
+     * <p>An unclassifiable chain describes itself with the deepest message it has, which
      * is the operating system's reason rather than the file name the wrapper carries.
      */
     @Test
@@ -139,7 +139,7 @@ public class StorageErrorCauseTest {
     }
 
     /**
-     * A chain whose links carry no message at all still describes as the plain
+     * <p>A chain whose links carry no message at all still describes as the plain
      * classification label, with no trailing separator.
      */
     @Test

@@ -5,7 +5,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Timeout handler for flood-only search operations.
+ * <p>Timeout handler for flood-only search operations.
  * <p>
  * Triggers search failure when the overall search timeout expires.
  * Used by {@link FloodOnlySearchJob} to enforce total time limits
@@ -18,11 +18,11 @@ import net.i2p.util.Log;
  */
 class FloodOnlyLookupTimeoutJob extends JobImpl {
 
-    /** The search this timeout belongs to. */
+    /** <p>The search this timeout belongs to. */
     private final FloodSearchJob _search;
 
     /**
-     * Remembers the flood search to fail on timeout.
+     * <p>Remembers the flood search to fail on timeout.
      *
      * @param ctx router context, passed to the JobImpl superclass
      * @param job flood search to fail when the overall lookup timeout expires
@@ -33,7 +33,7 @@ class FloodOnlyLookupTimeoutJob extends JobImpl {
     }
 
     /**
-     * Fail the search job when the lookup times out.
+     * <p>Fail the search job when the lookup times out.
      */
     public void runJob() {
         Log log = getContext().logManager().getLog(getClass());
@@ -43,7 +43,7 @@ class FloodOnlyLookupTimeoutJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return the fixed descriptive name {@code "Timeout NetDb FloodSearch"} of this job
      */

@@ -15,7 +15,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Tests for <code>PeerCoordinator.planWantedPieces</code> and
+ * <p>Tests for <code>PeerCoordinator.planWantedPieces</code> and
  * <code>PeerCoordinator.applyWantedPlan</code>, the two halves of a wanted-piece
  * rebuild. The scan over every piece of the torrent and the shuffle run outside
  * the monitor the per-peer request path takes, and only the swap into the live
@@ -32,16 +32,16 @@ import org.junit.Test;
  */
 public class WantedPiecesPlanTest {
 
-    /** Piece length of the fixture torrents, in bytes. */
+    /** <p>Piece length of the fixture torrents, in bytes. */
     private static final int PIECE_LENGTH = 1024;
 
     /**
-     * A fixture group for the wanted-piece rebuild; it holds no state.
+     * <p>A fixture group for the wanted-piece rebuild; it holds no state.
      */
     public WantedPiecesPlanTest() {}
 
     /**
-     * Build a single-file torrent of the given size.
+     * <p>Build a single-file torrent of the given size.
      *
      * @param pieces how many pieces the torrent has
      * @param length total torrent size in bytes, so the last piece comes out
@@ -56,7 +56,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * Build a two-file torrent whose second file is BEP 47 padding.
+     * <p>Build a two-file torrent whose second file is BEP 47 padding.
      *
      * @param realLength bytes of the real file, which must be a whole number of
      *                   pieces for the padding piece to be padding-only
@@ -78,7 +78,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * The piece ids of a plan, as a set, so the assertions are about membership
+     * <p>The piece ids of a plan, as a set, so the assertions are about membership
      * and not about the shuffle.
      *
      * @param plan the plan to read out
@@ -93,7 +93,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * The piece ids of a live wanted set, in iteration order.
+     * <p>The piece ids of a live wanted set, in iteration order.
      *
      * @param wanted the set to read out
      * @return the ids, in the order the set iterates
@@ -107,7 +107,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * A torrent with no pieces at all, as an empty file's torrent has, plans
+     * <p>A torrent with no pieces at all, as an empty file's torrent has, plans
      * nothing and does not throw - the scan never reads a piece length there, so
      * the short-circuit on the piece count is what keeps it alive.
      */
@@ -120,7 +120,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * Nothing downloaded: every piece is wanted and the byte total is the whole
+     * <p>Nothing downloaded: every piece is wanted and the byte total is the whole
      * torrent, short last piece included.
      */
     @Test
@@ -134,7 +134,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * A completed torrent wants nothing and reports zero bytes, which is what
+     * <p>A completed torrent wants nothing and reports zero bytes, which is what
      * tells the torrent it is a seed.
      */
     @Test
@@ -149,7 +149,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * A resumed download wants only the pieces it is missing, which is the whole
+     * <p>A resumed download wants only the pieces it is missing, which is the whole
      * point of rebuilding from the storage bitfield.
      */
     @Test
@@ -165,7 +165,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * A negative priority means the user do-not-download-ed that file, so its
+     * <p>A negative priority means the user do-not-download-ed that file, so its
      * piece is neither wanted nor counted, and the surviving pieces carry the
      * priority the request path sorts by.
      */
@@ -183,7 +183,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * Null priorities means no file is excluded, so every missing piece is
+     * <p>Null priorities means no file is excluded, so every missing piece is
      * wanted at the default priority - the normal case, since storage only
      * builds a priority array once the user touches a file priority.
      */
@@ -199,7 +199,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * A piece that is entirely BEP 47 padding is never requested: it hashes as
+     * <p>A piece that is entirely BEP 47 padding is never requested: it hashes as
      * zeros, it is always trusted, and it is never written to disk, so
      * requesting it only wastes peer bandwidth and bytes in the wanted total.
      */
@@ -215,7 +215,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * The shuffle reorders the plan, it does not filter it: the same pieces, the
+     * <p>The shuffle reorders the plan, it does not filter it: the same pieces, the
      * same count and the same bytes, whatever the seed. Losing a piece here
      * would silently stall a download, since nothing else rebuilds the set.
      */
@@ -236,7 +236,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * Without a random the plan stays in id order, which is what the fixture
+     * <p>Without a random the plan stays in id order, which is what the fixture
      * above compares against and what makes the shuffle assertion above
      * non-vacuous: an unshuffled 63-piece plan is exactly the id sequence.
      */
@@ -252,7 +252,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * The shuffle actually shuffles a batch built in id order, otherwise every
+     * <p>The shuffle actually shuffles a batch built in id order, otherwise every
      * peer in the swarm would start from piece 0.
      */
     @Test
@@ -273,7 +273,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * The swap must clear what the new plan does not contain. A rebuild that
+     * <p>The swap must clear what the new plan does not contain. A rebuild that
      * shrinks the wanted set - the last piece finished, or a file switched to
      * do-not-download - leaves a stale piece behind otherwise, and the request
      * path then keeps asking peers for a piece we either have or refuse.
@@ -304,7 +304,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * An empty plan empties both structures, the completed-torrent case: a
+     * <p>An empty plan empties both structures, the completed-torrent case: a
      * leftover piece in the id index is a piece the request path can still hand
      * to a peer after the download finished.
      */
@@ -322,7 +322,7 @@ public class WantedPiecesPlanTest {
     }
 
     /**
-     * The set and the id index must hold the same Piece objects after a swap.
+     * <p>The set and the id index must hold the same Piece objects after a swap.
      * The request path picks from the set and the storage callback removes by id,
      * so an entry that is in one and not the same object in the other is a piece
      * that never stops being requested.

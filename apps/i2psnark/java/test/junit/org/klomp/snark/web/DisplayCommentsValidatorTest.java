@@ -10,7 +10,7 @@ import org.klomp.snark.comments.CommentSet;
 import org.junit.Test;
 
 /**
- * Tests for the displayComments value types {@link I2PSnarkServlet.CommentsContext}
+ * <p>Tests for the displayComments value types {@link I2PSnarkServlet.CommentsContext}
  * and {@link I2PSnarkServlet.CommentsHeaderResult}, the state the private
  * {@code renderCommentsHeader()} and {@code renderCommentsSection()} helpers work on.
  *

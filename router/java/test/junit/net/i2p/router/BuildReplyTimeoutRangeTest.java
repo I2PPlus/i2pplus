@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The build reply timeout's tunable range, and the ceiling the ladder independently clamps to.
+ * <p>The build reply timeout's tunable range, and the ceiling the ladder independently clamps to.
  *
  * <p>These are two separate clamps on the same value and they had drifted apart: the ladder
  * allowed the adaptive timeout up to 30s, while every increase path in the Tuner parameter is
@@ -18,11 +18,11 @@ import org.junit.Test;
  */
 public class BuildReplyTimeoutRangeTest {
 
-    /** The floor and ceiling the ladder applies to the adaptive value. */
+    /** <p>The floor and ceiling the ladder applies to the adaptive value. */
     private static final long LADDER_MIN_MS = 10 * 1000L;
     private static final long LADDER_MAX_MS = 30 * 1000L;
 
-    /** What the Tuner parameter now declares. */
+    /** <p>What the Tuner parameter now declares. */
     private static final int TUNER_MIN = 5000;
     private static final int TUNER_MAX = 30000;
     private static final int TUNER_DEFAULT = 15000;
@@ -42,7 +42,7 @@ public class BuildReplyTimeoutRangeTest {
     }
 
     /**
-     * The property that was actually broken: with the ceiling below the ladder's clamp, no value
+     * <p>The property that was actually broken: with the ceiling below the ladder's clamp, no value
      * this parameter could take could let a build reach the budget the ladder permits.
      */
     @Test
@@ -52,7 +52,7 @@ public class BuildReplyTimeoutRangeTest {
     }
 
     /**
-     * It must also be able to reach the durations builds actually take. Recorded live: median
+     * <p>It must also be able to reach the durations builds actually take. Recorded live: median
      * 400ms, p90 12.2s, slowest 25.4s.
      */
     @Test
@@ -63,7 +63,7 @@ public class BuildReplyTimeoutRangeTest {
     }
 
     /**
-     * The floor is unchanged, deliberately. A short deadline is what causes a premature abandon,
+     * <p>The floor is unchanged, deliberately. A short deadline is what causes a premature abandon,
      * so the floor's job is to stop the value being tuned low, and 5s already sits well above the
      * median build of 400ms.
      */
@@ -74,7 +74,7 @@ public class BuildReplyTimeoutRangeTest {
                    TUNER_MIN >= observedMedian * 10);
     }
 
-    /** The step has to divide the widened range, or the ceiling becomes unreachable in practice. */
+    /** <p>The step has to divide the widened range, or the ceiling becomes unreachable in practice. */
     @Test
     public void theStepCanReachTheCeiling() {
         int step = 1000;

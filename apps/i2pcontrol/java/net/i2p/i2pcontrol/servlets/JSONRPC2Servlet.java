@@ -44,54 +44,54 @@ import net.i2p.util.RandomSource;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Provide an JSON-RPC 2.0 API for remote controlling of I2P
+ * <p>Provide an JSON-RPC 2.0 API for remote controlling of I2P
  */
 public class JSONRPC2Servlet extends HttpServlet {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = -45075606818515212L;
-    /** Bytes read at a time from the request. */
+    /** <p>Bytes read at a time from the request. */
     private static final int BUFFER_LENGTH = 2048;
-    /** Service name checked for HTTP access. */
+    /** <p>Service name checked for HTTP access. */
     private static final String SVC_HTTP_I2PCONTROL = "http_i2pcontrol";
-    /** Service name checked for HTTPS access. */
+    /** <p>Service name checked for HTTPS access. */
     private static final String SVC_HTTPS_I2PCONTROL = "https_i2pcontrol";
-    /** Bytes in a password-form nonce, rendered as Base64. */
+    /** <p>Bytes in a password-form nonce, rendered as Base64. */
     private static final int NONCE_BYTES = 16;
     /**
-     * How long a password-form nonce stays usable. Long enough to type two
+     * <p>How long a password-form nonce stays usable. Long enough to type two
      * passwords into the form, short enough that a token left in a page that is
      * still open cannot be replayed for hours.
      */
     private static final long FORM_NONCE_TTL_MS = 10 * 60 * 1000L;
     /**
-     * Password-form nonces this servlet has handed out, nonce -&gt; the time it
+     * <p>Password-form nonces this servlet has handed out, nonce -&gt; the time it
      * stops being usable. Held here rather than in the session because the
      * standalone server has no session manager at all: it wires a plain
      * ServletHandler, so getSession() throws there.
      */
     private final Map<String, Long> _formNonces = new ConcurrentHashMap<String, Long>(8);
-    /** JSON-RPC 2.0 request dispatcher. */
+    /** <p>JSON-RPC 2.0 request dispatcher. */
     private Dispatcher disp;
-    /** Class logger. */
+    /** <p>Class logger. */
     private Log _log;
-    /** Security manager. */
+    /** <p>Security manager. */
     private final SecurityManager _secMan;
-    /** Configuration manager. */
+    /** <p>Configuration manager. */
     private final ConfigurationManager _conf;
-    /** JSON-RPC 2.0 helper. */
+    /** <p>JSON-RPC 2.0 helper. */
     private final JSONRPC2Helper _helper;
-    /** Router context. */
+    /** <p>Router context. */
     private final RouterContext _context;
-    /** Whether running as a webapp. */
+    /** <p>Whether running as a webapp. */
     private final boolean _isWebapp;
-    /** Whether HTTP is available. */
+    /** <p>Whether HTTP is available. */
     private boolean _isHTTP;
-    /** Whether HTTPS is available. */
+    /** <p>Whether HTTPS is available. */
     private boolean _isHTTPS;
 
     /**
-     * Webapp form: requires a router context and builds its own config and
+     * <p>Webapp form: requires a router context and builds its own config and
      * security managers.
      */
     public JSONRPC2Servlet() {
@@ -109,7 +109,7 @@ public class JSONRPC2Servlet extends HttpServlet {
     }
 
     /**
-     * Plugin form: takes the host application's context and security manager,
+     * <p>Plugin form: takes the host application's context and security manager,
      * and creates no config file.
      *
      * @param ctx the router context, may be null when there is none available
@@ -127,7 +127,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         _isWebapp = false;
     }
 
-    /** Register JSON-RPC 2.0 request handlers. */
+    /** <p>Register JSON-RPC 2.0 request handlers. */
     @Override
     public void init() throws ServletException {
         super.init();
@@ -157,7 +157,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         }
     }
 
-    /** Clean up port mappings and stop timed events. */
+    /** <p>Clean up port mappings and stop timed events. */
     @Override
     public void destroy() {
         if (_isWebapp) {
@@ -172,7 +172,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         super.destroy();
     }
 
-    /** Serve the I2PControl status page. */
+    /** <p>Serve the I2PControl status page. */
     @Override
     protected void doGet(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws ServletException, IOException {
         setHeaders(httpServletResponse);
@@ -208,7 +208,7 @@ public class JSONRPC2Servlet extends HttpServlet {
     }
 
     /**
-     * HTTP security headers.
+     * <p>HTTP security headers.
      *
      * @param resp the response to add the security headers to
      */
@@ -224,7 +224,7 @@ public class JSONRPC2Servlet extends HttpServlet {
     }
 
     /**
-     * Handle API password change form submission.
+     * <p>Handle API password change form submission.
      *
      * @param req the form submission carrying the nonce, password, password2 and
      *            password3 fields
@@ -266,7 +266,7 @@ public class JSONRPC2Servlet extends HttpServlet {
     }
 
     /**
-     * Check the three password fields of the change form before any of them is
+     * <p>Check the three password fields of the change form before any of them is
      * compared against the stored password.
      * <p>
      * The current password is required. The form used to hide its field while
@@ -299,7 +299,7 @@ public class JSONRPC2Servlet extends HttpServlet {
     }
 
     /**
-     * Hand out a single-use token for the password form, and drop the tokens no
+     * <p>Hand out a single-use token for the password form, and drop the tokens no
      * browser ever submitted.
      *
      * @return the token to put in the form's hidden field
@@ -319,7 +319,7 @@ public class JSONRPC2Servlet extends HttpServlet {
     }
 
     /**
-     * Is this a token the given store handed out and not yet used? A match is
+     * <p>Is this a token the given store handed out and not yet used? A match is
      * consumed here, so the same submission cannot be replayed.
      *
      * @param nonces the tokens handed out, token -&gt; the time each stops being usable
@@ -336,7 +336,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         return expiry != null && expiry >= now;
     }
 
-    /** Handle JSON-RPC 2.0 requests and password changes. */
+    /** <p>Handle JSON-RPC 2.0 requests and password changes. */
     @Override
     protected void doPost(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws ServletException, IOException {
    if ("/password".equals(httpServletRequest.getServletPath())) {
@@ -373,7 +373,7 @@ public class JSONRPC2Servlet extends HttpServlet {
     }
 
     /**
-     * Reads the whole request body as text.
+     * <p>Reads the whole request body as text.
      *
      * @param sis the stream to read from
      * @return the request body

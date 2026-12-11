@@ -32,7 +32,7 @@ import java.security.GeneralSecurityException;
 import java.util.Properties;
 
 /**
- * Create a new session for doing naming and bandwidth queries only. Do not create a Destination.
+ * <p>Create a new session for doing naming and bandwidth queries only. Do not create a Destination.
  * Don't create a producer. Do not send/receive messages to other Destinations.
  * Cannot handle multiple simultaneous queries atm.
  * Could be expanded to ask the router other things.
@@ -41,10 +41,11 @@ import java.util.Properties;
 @SuppressWarnings("PMD.CloseResource")
 public class I2PSimpleSession extends I2PSessionImpl2 {
 
-    /** Size of the stream copy buffer, in bytes. */
+    /** <p>Size of the stream copy buffer, in bytes. */
     private static final int BUF_SIZE = 1024;
 
     /**
+     * <p>
      * Create a new session for doing naming and bandwidth queries only. Do not create a destination.
      *
      * @param context the application context the session and its message handlers are built around
@@ -56,7 +57,7 @@ public class I2PSimpleSession extends I2PSessionImpl2 {
     }
 
     /**
-     * Connect to the router and establish a session.  This call blocks until
+     * <p>Connect to the router and establish a session.  This call blocks until
      * a session is granted.
      * <p>
      * NOT threadsafe, do not call from multiple threads.
@@ -153,7 +154,7 @@ public class I2PSimpleSession extends I2PSessionImpl2 {
     }
 
     /**
-     * Ignore, does nothing.
+     * <p>Ignore, does nothing.
      *
      * @since 0.8.4
      */
@@ -161,11 +162,11 @@ public class I2PSimpleSession extends I2PSessionImpl2 {
     public void updateOptions(Properties options) { /* nop */ }
 
     /**
-     * Only map message handlers that we will use.
+     * <p>Only map message handlers that we will use.
      */
     private static class SimpleMessageHandlerMap extends I2PClientMessageHandlerMap {
         /**
-         * Registers the handlers a simple session needs.
+         * <p>Registers the handlers a simple session needs.
          *
          * @param context the router context
          */

@@ -12,7 +12,7 @@ import net.i2p.data.Hash;
 import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 
 /**
- * Tests the two gates that decide whether a client send re-probes a missing
+ * <p>Tests the two gates that decide whether a client send re-probes a missing
  * LeaseSet: {@link OutboundClientMessageOneShotJob#leaseSetReprobeWanted}
  * and {@link OutboundClientMessageOneShotJob#storeRejectedOnAnyNetDb}.
  *
@@ -37,21 +37,21 @@ import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 public class OutboundClientMessageLeaseSetReprobeTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
      */
     public OutboundClientMessageLeaseSetReprobeTest() {}
 
-    /** A remote destination whose LeaseSet lapsed moments ago is worth a search. */
+    /** <p>A remote destination whose LeaseSet lapsed moments ago is worth a search. */
     @Test
     public void testARemoteRecentlyValidLeaseSetIsReprobed() {
         assertTrue(OutboundClientMessageOneShotJob.leaseSetReprobeWanted(true, false));
     }
 
     /**
-     * The defect: a destination this router hosts was sent down the same branch,
+     * <p>The defect: a destination this router hosts was sent down the same branch,
      * clearing a cache the lookup never consults for it and announcing a probe
      * that never ran.
      */
@@ -61,7 +61,7 @@ public class OutboundClientMessageLeaseSetReprobeTest {
         assertFalse(OutboundClientMessageOneShotJob.leaseSetReprobeWanted(false, true));
     }
 
-    /** A destination that has been missing a while gets no free search either. */
+    /** <p>A destination that has been missing a while gets no free search either. */
     @Test
     public void testStaleLeaseSetGetsNoFreeSearch() {
         assertFalse(OutboundClientMessageOneShotJob.leaseSetReprobeWanted(false, false));
@@ -70,7 +70,7 @@ public class OutboundClientMessageLeaseSetReprobeTest {
     // ---- the store-rejection window is router-wide ----
 
     /**
-     * The defect: the rejection lands on whichever facade refused the LeaseSet.
+     * <p>The defect: the rejection lands on whichever facade refused the LeaseSet.
      * A LeaseSet that arrives from a search is stored in the main NetDb, so a
      * send that consults only its own client sub-NetDb never sees it - the gate
      * fired 0 times against 102 store rejections in one window.
@@ -85,7 +85,7 @@ public class OutboundClientMessageLeaseSetReprobeTest {
         assertTrue(OutboundClientMessageOneShotJob.storeRejectedOnAnyNetDb(sub, main, key));
     }
 
-    /** A rejection recorded by the sender's own sub-NetDb keeps working. */
+    /** <p>A rejection recorded by the sender's own sub-NetDb keeps working. */
     @Test
     public void testARejectionOnTheClientSubDbStillHolds() {
         Hash key = key();
@@ -94,7 +94,7 @@ public class OutboundClientMessageLeaseSetReprobeTest {
         assertTrue(OutboundClientMessageOneShotJob.storeRejectedOnAnyNetDb(sub, null, key));
     }
 
-    /** Neither side holding a rejection leaves the probe free to run. */
+    /** <p>Neither side holding a rejection leaves the probe free to run. */
     @Test
     public void testNoRejectionAnywhereAllowsTheProbe() {
         Hash key = key();
@@ -106,7 +106,7 @@ public class OutboundClientMessageLeaseSetReprobeTest {
     }
 
     /**
-     * A missing facade or a missing key refuses nothing rather than throwing:
+     * <p>A missing facade or a missing key refuses nothing rather than throwing:
      * this runs on the send path of every client message.
      */
     @Test
@@ -119,7 +119,7 @@ public class OutboundClientMessageLeaseSetReprobeTest {
     }
 
     /**
-     * The branch has to be taken in the pass that starts the lookup: a helper no
+     * <p>The branch has to be taken in the pass that starts the lookup: a helper no
      * caller consults reads green in unit tests and changes nothing in the log.
      *
      * @throws Exception if the job source cannot be read back from disk

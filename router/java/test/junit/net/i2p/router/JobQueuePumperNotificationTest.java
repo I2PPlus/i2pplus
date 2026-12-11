@@ -16,7 +16,7 @@ import org.junit.Test;
 import net.i2p.router.peermanager.PeerTestJob;
 
 /**
- * Tests for job queue backlog fixes:
+ * <p>Tests for job queue backlog fixes:
  * <ul>
  *   <li>P0: QueuePumper notifies runners via _runnerLock when moving
  *       timed jobs to _timedJobsReady</li>
@@ -47,7 +47,7 @@ public class JobQueuePumperNotificationTest {
     }
 
     /**
-     * A minimal job that records the wall-clock time it was picked up
+     * <p>A minimal job that records the wall-clock time it was picked up
      * by a runner and counts down a latch so the test can measure latency.
      */
     private static class TimedRecordJob extends JobImpl {
@@ -69,7 +69,7 @@ public class JobQueuePumperNotificationTest {
         }
 
         /**
-         * When the job was picked up, in nanos.
+         * <p>When the job was picked up, in nanos.
          *
          * @return nanosecond timestamp when this job was executed by a runner
          */
@@ -77,7 +77,7 @@ public class JobQueuePumperNotificationTest {
     }
 
     /**
-     * A job that parks inside runJob() until released. Seeding the
+     * <p>A job that parks inside runJob() until released. Seeding the
      * ready queue with these keeps the runners occupied and the rest
      * of the seed in the queue, so the drop-policy check cannot race
      * against the seed being drained.
@@ -104,7 +104,7 @@ public class JobQueuePumperNotificationTest {
     }
 
     /**
-     * Verify that a job scheduled slightly in the future (going through
+     * <p>Verify that a job scheduled slightly in the future (going through
      * the pumper path: _timedJobs -&gt; _timedJobsReady) is picked up
      * promptly. The lag between scheduled start and runner pickup must
      * be well under the 50ms poll timeout, proving the notification
@@ -138,7 +138,7 @@ public class JobQueuePumperNotificationTest {
     }
 
     /**
-     * Multiple timed jobs scheduled at staggered future times should
+     * <p>Multiple timed jobs scheduled at staggered future times should
      * all be picked up promptly, confirming that the pumper notifies
      * runners each time it moves jobs — not just once.
      *
@@ -175,7 +175,7 @@ public class JobQueuePumperNotificationTest {
     }
 
     /**
-     * A job that is already past its start time when added should go
+     * <p>A job that is already past its start time when added should go
      * directly to _readyJobs (not through the pumper) and be picked
      * up immediately. This confirms the test setup is correct and
      * contrasts with the pumper path.
@@ -199,7 +199,7 @@ public class JobQueuePumperNotificationTest {
     }
 
     /**
-     * Verify that the drop policy counts jobs in _timedJobsReady, not
+     * <p>Verify that the drop policy counts jobs in _timedJobsReady, not
      * just _readyJobs. Uses reflection to seed _timedJobsReady with
      * enough parked jobs to exceed the drop threshold, then adds a
      * droppable PeerTestJob and confirms it gets dropped.

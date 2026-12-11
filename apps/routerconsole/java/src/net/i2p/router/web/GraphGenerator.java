@@ -38,7 +38,7 @@ import org.rrd4j.core.RrdLog;
 import org.rrd4j.core.RrdNioBackendFactory;
 
 /**
- * A thread started by {@link RouterConsoleRunner} that checks the configuration for
+ * <p>A thread started by {@link RouterConsoleRunner} that checks the configuration for
  * stats to be tracked via jrobin, and adds or deletes RRDs as necessary.
  * <p>
  * This also contains methods to generate xml or graph image output.
@@ -47,16 +47,16 @@ import org.rrd4j.core.RrdNioBackendFactory;
  * To control memory, the number of simultaneous renderings is limited.
  */
 public class GraphGenerator implements Runnable, ClientApp {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the graph renderer. */
+    /** <p>Logger for the graph renderer. */
     private final Log _log;
-    /** List of GraphListener instances, preserved for iteration by UI helpers. */
+    /** <p>List of GraphListener instances, preserved for iteration by UI helpers. */
     private final List<GraphListener> _listeners;
-    /** Index of listener by rate for O(1) lookup during rendering. */
+    /** <p>Index of listener by rate for O(1) lookup during rendering. */
     private final Map<Rate, GraphListener> _listenerByRate = new ConcurrentHashMap<>();
     /**
-     * Rates whose listener failed to start, and when to try again.
+     * <p>Rates whose listener failed to start, and when to try again.
      * <p>A rate that fails to open its RRD lands in neither {@link #_listeners} nor
      * {@link #_listenerByRate}, so neither the heal ladder nor the detached-listener
      * revive can see it, and the spec string already names it, so the sync task never
@@ -67,23 +67,23 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @since 0.9.72+
      */
     private final Map<Rate, Retry> _retryByRate = new ConcurrentHashMap<>();
-    /** Graph renders allowed at once. */
+    /** <p>Graph renders allowed at once. */
     private static final int MAX_CONCURRENT_RENDER = SystemVersion.isARM() ? Math.max(2, SystemVersion.getCores() / 2) :
                                                   SystemVersion.getMaxMemory() < 256*1024*1024 ? Math.max(8, SystemVersion.getCores() / 2) :
                                                   Math.max(12, SystemVersion.getCores());
-    /** Permits limiting the concurrent renders. */
+    /** <p>Permits limiting the concurrent renders. */
     private final Semaphore _sem;
-    /** True while the generator runs. */
+    /** <p>True while the generator runs. */
     private volatile boolean _isRunning;
-    /** Scheduler running the periodic renders. */
+    /** <p>Scheduler running the periodic renders. */
     private ScheduledExecutorService _scheduler;
-    /** Health watchdog scheduler, separate from {@link #_scheduler} so a stuck
+    /** <p>Health watchdog scheduler, separate from {@link #_scheduler} so a stuck
      * sync task cannot stop the thing that is meant to notice it is stuck. */
     private volatile ScheduledExecutorService _healthScheduler;
-    /** Guards the watchdog against being scheduled twice; see {@link #startHealthWatchdog}. */
+    /** <p>Guards the watchdog against being scheduled twice; see {@link #startHealthWatchdog}. */
     private boolean _healthStarted;
     /**
-     * Whether this instance configured the shared RRD backend factory.
+     * <p>Whether this instance configured the shared RRD backend factory.
      * <p>{@code RrdBackendFactory.getDefaultFactory()} is a process-wide singleton, so
      * closing it from a {@link Shutdown} that never configured it would pull the
      * backend out from under every other graph listener still recording. Set at the
@@ -93,30 +93,30 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @see #closeBackendFactory()
      */
     private volatile boolean _ownsBackendFactory;
-    /** Throttles the stall report so the watchdog and the sync task cannot double-log it. */
+    /** <p>Throttles the stall report so the watchdog and the sync task cannot double-log it. */
     private final ReportThrottle _stallThrottle = new ReportThrottle();
-    /** Throttles the ledger-drift report independently of the stall report. */
+    /** <p>Throttles the ledger-drift report independently of the stall report. */
     private final ReportThrottle _driftThrottle = new ReportThrottle();
     /**
-     * Set when a stall or drift report is logged, so the matching recovery line is
+     * <p>Set when a stall or drift report is logged, so the matching recovery line is
      * emitted exactly once when the condition clears. Without it a healthy router
      * would log a recovery on every watchdog tick, and a router that never stalled
      * would log one at all.
      */
     private boolean _stallReported;
-    /** True once the rrd drift was logged. */
+    /** <p>True once the rrd drift was logged. */
     private boolean _driftReported;
-    /** Coalesce delta across all tracked listeners at the previous watchdog tick. */
+    /** <p>Coalesce delta across all tracked listeners at the previous watchdog tick. */
     private long _lastCoalesceSum;
-    /** Consecutive watchdog ticks on which no tracked rate coalesced at all. */
+    /** <p>Consecutive watchdog ticks on which no tracked rate coalesced at all. */
     private int _coalesceStalledTicks;
-    /** Thread name of the generator. */
+    /** <p>Thread name of the generator. */
     private static final String NAME = "GraphGen";
 
-    /** Emit a liveness heartbeat every N sync ticks (~27min at the 90s period). */
+    /** <p>Emit a liveness heartbeat every N sync ticks (~27min at the 90s period). */
     private static final int HEARTBEAT_TICKS = 20;
     /**
-     * Watchdog period.
+     * <p>Watchdog period.
      * <p>Short enough that the next occurrence of a silently dead data path names its
      * own cause while somebody is still looking at the log, and long enough that a
      * healthy router does no measurable work. Deliberately separate from the 90s sync
@@ -126,20 +126,20 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @since 0.9.71+
      */
     private static final int HEALTH_INTERVAL_MS = 10_000;
-    /** Longest gap between coalesces on any tracked rate before "the rates stopped". */
+    /** <p>Longest gap between coalesces on any tracked rate before "the rates stopped". */
     private static final long COALESCE_STALL_MS = 120_000L;
-    /** {@link #COALESCE_STALL_MS} expressed in watchdog ticks. */
+    /** <p>{@link #COALESCE_STALL_MS} expressed in watchdog ticks. */
     private static final int COALESCE_STALL_TICKS = (int) (COALESCE_STALL_MS / HEALTH_INTERVAL_MS);
-    /** Upper bound on how many retained samples one backfill is asked for. */
+    /** <p>Upper bound on how many retained samples one backfill is asked for. */
     static final int MAX_BACKFILL_STEPS = 8;
     /**
-     * Repeat period for a report whose numbers have not changed.
+     * <p>Repeat period for a report whose numbers have not changed.
      *
      * @since 0.9.71+
      */
     private static final long REPORT_REPEAT_MS = 120_000L;
     /**
-     * Period of the spec-sync task, in ms.
+     * <p>Period of the spec-sync task, in ms.
      *
      * <p>Also the first delay before a rate whose listener failed to start is tried
      * again, so a failed add is picked up by the task already running rather than by
@@ -150,7 +150,7 @@ public class GraphGenerator implements Runnable, ClientApp {
      */
     static final long SYNC_INTERVAL_MS = 90_000L;
     /**
-     * Ceiling on the delay between retries of a rate whose listener will not start.
+     * <p>Ceiling on the delay between retries of a rate whose listener will not start.
      *
      * <p>Long enough that a rate broken for good does not fill the log, short enough
      * that a fault which clears by itself - a path held by another user, a filesystem
@@ -159,14 +159,14 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @since 0.9.72+
      */
     static final long MAX_RETRY_MS = 30 * 60_000L;
-    /** Wall-clock time when graph generation started; lets the never-yet-written staleness
+    /** <p>Wall-clock time when graph generation started; lets the never-yet-written staleness
      * test distinguish an empty startup window from a genuinely stalled writer. */
     private final long _startedMs = System.currentTimeMillis();
-    /** Renders completed by the current job. */
+    /** <p>Renders completed by the current job. */
     private int _ticks;
 
     /**
-     * Installs the rrd4j log bridge and the shutdown hook. Recording starts in run().
+     * <p>Installs the rrd4j log bridge and the shutdown hook. Recording starts in run().
      *
      * @param ctx the router context, for properties, stats, the log and the app manager
      */
@@ -180,7 +180,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Route rrd4j diagnostics into the router log.
+     * <p>Route rrd4j diagnostics into the router log.
      * <p>The vendored rrd4j in apps/jrobin is built without a classpath, so it
      * cannot log through I2P itself and ships with all of its own logging
      * stripped. That is why a permanently cancelled flush schedule produced no
@@ -200,7 +200,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * The generator registered with the app manager, which only exists while it is running.
+     * <p>The generator registered with the app manager, which only exists while it is running.
      *
      * @param ctx the context whose app manager holds the registration
      * @return null if disabled
@@ -212,7 +212,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Starts graph generation, disabling the app if it fails before registration.
+     * <p>Starts graph generation, disabling the app if it fails before registration.
      */
     @Override
     public void run() {
@@ -230,7 +230,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Body of {@link #run}, separated so any failure before the app registers itself is logged.
+     * <p>Body of {@link #run}, separated so any failure before the app registers itself is logged.
      */
     private void runGenerator() {
         // JRobin 1.5.9 crashes these JVMs
@@ -308,7 +308,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Start the 10s health watchdog, at most once.
+     * <p>Start the 10s health watchdog, at most once.
      * <p>Idempotent on purpose: {@code runGenerator()} is the only caller and runs
      * once, but a second scheduler would mean two threads applying the heal ladder to
      * the same listeners concurrently, which is how a REOPEN ends up racing a REBUILD
@@ -337,7 +337,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Stop the health watchdog if one was started.
+     * <p>Stop the health watchdog if one was started.
      * <p>Never called from a watchdog task: a scheduler that awaits its own
      * termination from inside a task cannot terminate, and the bounded wait would
      * become an unbounded stall.
@@ -364,7 +364,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Sync RRD4J stats to disk on a fixed schedule.
+     * <p>Sync RRD4J stats to disk on a fixed schedule.
      * Stops the generator if the router is no longer alive.
      * @param specsHolder single-element holder for the active specs string
      * @since 0.9.70+
@@ -397,7 +397,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
 /**
- * Why a graph listener is not producing RRD writes.
+ * <p>Why a graph listener is not producing RRD writes.
  * <p>The non-OK values are distinct faults with distinct fixes, so the staleness
  * report names them individually: a single "nothing is being written" count
  * cannot tell an operator which one to go and fix.
@@ -405,16 +405,16 @@ public class GraphGenerator implements Runnable, ClientApp {
  * @since 0.9.71+
  */
     enum StaleCause {
-        /** Not stalled: attached, registered, and writing within 2x its rate period. */
+        /** <p>Not stalled: attached, registered, and writing within 2x its rate period. */
         OK,
         /**
-         * Attached and registered, but no write has ever succeeded. The meaningful age is
+         * <p>Attached and registered, but no write has ever succeeded. The meaningful age is
          * how long the listener instance has existed, since there is no earlier write to
          * measure back from.
          */
         NEVER_WRITTEN,
         /**
-         * Attached, registered, and no write, but the rate itself has not coalesced since
+         * <p>Attached, registered, and no write, but the rate itself has not coalesced since
          * the listener attached, so there was never a sample to write. Nothing is being
          * lost and nothing is broken, which is why this is separated from
          * {@link #NEVER_WRITTEN}: a rate nobody updates is idle by definition, and
@@ -423,19 +423,19 @@ public class GraphGenerator implements Runnable, ClientApp {
          */
         RATE_IDLE,
         /**
-         * Attached to an open RRD, but the Rate no longer points at this listener, so it
+         * <p>Attached to an open RRD, but the Rate no longer points at this listener, so it
          * can never be notified again. Recording is dead with no write error, no detach
          * and no exception: the state a newer listener's registration leaves behind.
          */
         UNREGISTERED,
         /**
-         * Attached, registered, and written to before: writes stopped while every part of
+         * <p>Attached, registered, and written to before: writes stopped while every part of
          * the data path still looks healthy. The meaningful age is time since the last
          * write.
          */
         WRITES_STOPPED,
         /**
-         * The coalesce sweep itself is not running, so no rate is being asked to
+         * <p>The coalesce sweep itself is not running, so no rate is being asked to
          * coalesce and every listener starves at once. This outranks every other
          * cause: it is the only one that explains a whole table stopping together,
          * and it is invisible from inside the stats package because the symptom is
@@ -445,7 +445,7 @@ public class GraphGenerator implements Runnable, ClientApp {
         COALESCE_STALLED;
 
         /**
-         * Whether this cause is a fault that loses recorded data.
+         * <p>Whether this cause is a fault that loses recorded data.
          * <p>Everything except {@link #OK} and {@link #RATE_IDLE}: an idle rate records
          * nothing because nothing is happening, not because recording is broken.
          *
@@ -455,7 +455,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Floor applied to a rate's period when deciding whether its listener is stale.
+     * <p>Floor applied to a rate's period when deciding whether its listener is stale.
      * <p>Sub-minute rates can legitimately go minutes between coalesces, and 2x a few
      * hundred milliseconds would flag them from their first tick onwards.
      *
@@ -464,7 +464,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     static final long MIN_STALENESS_PERIOD_MS = 60000L;
 
     /**
-     * Count and oldest age for one {@link StaleCause}.
+     * <p>Count and oldest age for one {@link StaleCause}.
      * <p>Deliberately free of router context and of synchronization: a tally is built
      * and read entirely within the single-threaded sync task, and keeping it plain lets
      * the report wording be unit tested without a running router.
@@ -472,21 +472,21 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @since 0.9.71+
      */
     static final class CauseTally {
-        /** Why the data source was reported stale. */
+        /** <p>Why the data source was reported stale. */
         private final StaleCause _cause;
-        /** Times this cause was seen. */
+        /** <p>Times this cause was seen. */
         private int _count;
-        /** Largest age recorded, in ms. */
+        /** <p>Largest age recorded, in ms. */
         private long _ageMs;
-        /** Whether {@link #_ageMs} is measured from the last write rather than from graphing start. */
+        /** <p>Whether {@link #_ageMs} is measured from the last write rather than from graphing start. */
         private boolean _sinceLastWrite;
-        /** Names of the listeners in this tally, bounded by {@link #MAX_NAMED}. */
+        /** <p>Names of the listeners in this tally, bounded by {@link #MAX_NAMED}. */
         private final List<String> _names = new ArrayList<>(4);
-        /** Stale sources without a name. */
+        /** <p>Stale sources without a name. */
         private int _unnamed;
 
         /**
-         * An empty tally for one cause.
+         * <p>An empty tally for one cause.
          *
          * @param cause the cause this tally counts
          */
@@ -495,7 +495,7 @@ public class GraphGenerator implements Runnable, ClientApp {
         }
 
         /**
-         * Add one listener to this tally.
+         * <p>Add one listener to this tally.
          *
          * @param ageMs age from {@link GraphGenerator#staleAge}
          * @param sinceLastWrite true if measured from the last successful write
@@ -505,7 +505,7 @@ public class GraphGenerator implements Runnable, ClientApp {
         }
 
         /**
-         * Add one listener to this tally, naming it.
+         * <p>Add one listener to this tally, naming it.
          * <p>The name is what makes the report actionable: a count of stalled listeners
          * with no names leaves the operator to diff every rate on the page against the
          * graphs, which is exactly the work the report exists to save.
@@ -530,14 +530,14 @@ public class GraphGenerator implements Runnable, ClientApp {
         }
 
         /**
-         * How many listeners this cause has been blamed for.
+         * <p>How many listeners this cause has been blamed for.
          *
          * @return number of listeners attributed to this cause
          */
         int count() { return _count; }
 
         /**
-         * Render the names recorded for this cause, or an empty string when none were.
+         * <p>Render the names recorded for this cause, or an empty string when none were.
          *
          * @return the trailing "name[, name]" clause, without a leading separator
          */
@@ -555,7 +555,7 @@ public class GraphGenerator implements Runnable, ClientApp {
         }
 
         /**
-         * Render this cause for the log line.
+         * <p>Render this cause for the log line.
          *
          * @return {@code cause=count} when empty, otherwise {@code cause=count (oldest Ns origin)}
          */
@@ -571,17 +571,17 @@ public class GraphGenerator implements Runnable, ClientApp {
         }
     }
 
-    /** Most listener names a single tally will list before summarising the rest as a count. */
+    /** <p>Most listener names a single tally will list before summarising the rest as a count. */
     static final int MAX_NAMED = 5;
 
     /**
-     * Origin wording for an age measured from the last successful write.
+     * <p>Origin wording for an age measured from the last successful write.
      *
      * @since 0.9.71+
      */
     private static final String staleAgeSinceLastWrite = "since last write";
     /**
-     * Origin wording for an age with no earlier write to measure back from.
+     * <p>Origin wording for an age with no earlier write to measure back from.
      * <p>The listener's own attach time, not the router's graphing start: only the
      * listener knows how long it has had the chance to write.
      *
@@ -590,7 +590,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     private static final String staleAgeSinceLastWriteAttach = "since the listener attached";
 
     /**
-     * Decide whether a listener is stalled, and why, assuming the coalesce sweep has
+     * <p>Decide whether a listener is stalled, and why, assuming the coalesce sweep has
      * run recently enough to have fed these rates.
      *
      * @param detached {@link GraphListener#isDetached} - the RRD is closed
@@ -610,7 +610,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Decide whether a listener is stalled, and why.
+     * <p>Decide whether a listener is stalled, and why.
      * <p>Pure decision logic, split out of the sync task so the thresholds can be pinned
      * by unit tests without a router or an RRD file.
      *
@@ -655,7 +655,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Age of a listener's data path, measured from whichever origin exists.
+     * <p>Age of a listener's data path, measured from whichever origin exists.
      *
      * @param now current wall-clock ms
      * @param startedMs wall-clock ms when graphing began
@@ -668,7 +668,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Wording for a {@link #staleAge} value: which event the age is measured from.
+     * <p>Wording for a {@link #staleAge} value: which event the age is measured from.
      *
      * @param sinceLastWrite true if a successful write has ever happened
      * @return the origin to quote alongside the age
@@ -679,7 +679,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Split "the rate has nothing to say" out of the causes that lose data.
+     * <p>Split "the rate has nothing to say" out of the causes that lose data.
      * <p>A listener that has never written, or has stopped writing, looks identical
      * whether its RRD writes are failing or whether nothing in the router is feeding its
      * rate at all. Only the first loses data. Event count settles it: a rate with no
@@ -707,7 +707,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Compose the write-stall log line.
+     * <p>Compose the write-stall log line.
      * <p>Pure: a function of the three tallies, so both the wording and the count
      * attribution can be unit tested without a router.
      *
@@ -725,7 +725,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Compose the write-stall log line, counting the coalesce fault alongside the
+     * <p>Compose the write-stall log line, counting the coalesce fault alongside the
      * per-listener causes.
      *
      * @param totalListeners number of listeners being tracked
@@ -749,7 +749,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Loud failure for a silently stalled data path: logs an ERROR when any attached
+     * <p>Loud failure for a silently stalled data path: logs an ERROR when any attached
      * listener is not recording, naming the cause per listener class rather than
      * reporting one ambiguous count.
      * <p>Called from both the 90s sync task and the 10s watchdog, so the report is
@@ -865,7 +865,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Whether the coalesce sweep has missed enough cycles that no rate can be recording.
+     * <p>Whether the coalesce sweep has missed enough cycles that no rate can be recording.
      * <p>Pure threshold test, separated from the manager lookup so it can be pinned by
      * unit tests. A sweep is considered stalled once it is older than twice the shortest
      * rate period: the coalesce timer runs every 50s and the shortest period is one
@@ -880,7 +880,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Grace period before a coalesce sweep that has never run counts as a stall.
+     * <p>Grace period before a coalesce sweep that has never run counts as a stall.
      * <p>One coalesce interval ({@code Router.COALESCE_TIME}, 50s) plus one shortest
      * rate period, rounded up to two staleness periods.
      *
@@ -889,7 +889,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     static final long COALESCE_STALL_GRACE_MS = 2 * MIN_STALENESS_PERIOD_MS;
 
     /**
-     * Whether the shared coalesce sweep should be reported as stalled right now.
+     * <p>Whether the shared coalesce sweep should be reported as stalled right now.
      * <p>Separate from {@link #isCoalesceSweepStalled(long)} so the start-up window can
      * be pinned by tests. Until a sweep has ever completed its age is reported as -1,
      * meaning "none ever", which that function quite correctly calls stalled. At
@@ -915,7 +915,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Whether the coalesce sweep is currently stalled, per {@link #isCoalesceStalledNow}.
+     * <p>Whether the coalesce sweep is currently stalled, per {@link #isCoalesceStalledNow}.
      *
      * @param now the current time in ms since the epoch
      * @return true only once a sweep should have come round and has not
@@ -930,7 +930,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * How long the coalesce sweep has been absent, for the report.
+     * <p>How long the coalesce sweep has been absent, for the report.
      * <p>Always a real, non-negative figure: the caller only reaches this once the
      * absence has already exceeded the normal cadence, so any sentinel would be
      * meaningless noise in an operator-facing line. A sweep that has never run has no
@@ -948,7 +948,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Render how long the coalesce sweep has been absent.
+     * <p>Render how long the coalesce sweep has been absent.
      * <p>Pure, so the sentinel handling can be pinned by test. The bug this exists to
      * prevent: the accessor reports an unknown age as {@code -1}, and an earlier
      * version interpolated that straight into the operator-facing ERROR, producing
@@ -970,7 +970,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Does a configured rate need a listener rebuilt?
+     * <p>Does a configured rate need a listener rebuilt?
      * <p>Three distinct faults, each of which leaves the rate unrecorded for the rest of
      * the router's life while every observable state still reads healthy: the RRD was
      * closed after repeated write failures ({@code detached}), the map lost its listener
@@ -988,7 +988,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Re-create any listener that has stopped recording, so neither a transient write
+     * <p>Re-create any listener that has stopped recording, so neither a transient write
      * failure nor a lost Rate registration can silently retire a graph for the
      * remaining life of the router.
      * <p>A detached listener stays in the rate-to-listener map, so it is never rebuilt
@@ -1013,7 +1013,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Replace a listener for a rate, releasing the old one first.
+     * <p>Replace a listener for a rate, releasing the old one first.
      * <p>Shared with the health watchdog's REBUILD step so there is exactly one
      * definition of what retiring a listener means: the old handle is released before
      * the replacement re-opens the same file, and the stale entry leaves the listener
@@ -1042,7 +1042,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Name a rate for a log line, tolerating a Rate with no stat behind it.
+     * <p>Name a rate for a log line, tolerating a Rate with no stat behind it.
      *
      * @param rate the rate to name, which may be null or have no stat behind it
      * @return the rate's stat name and period
@@ -1056,17 +1056,17 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * What the watchdog may do about one rate's listener.
+     * <p>What the watchdog may do about one rate's listener.
      * <p>Ordered by cost, and the order is the whole point: every rung keeps more of
      * the existing recording than the one above it.
      *
      * @since 0.9.71+
      */
     enum HealAction {
-        /** Healthy, or nothing worth doing. */
+        /** <p>Healthy, or nothing worth doing. */
         NONE,
         /**
-         * The Rate no longer points at this listener but the listener itself is fine.
+         * <p>The Rate no longer points at this listener but the listener itself is fine.
          * <p>Never returned: a lost registration is repaired by REBUILD, which also
          * covers a listener that was never attached in the first place. Re-pointing the
          * Rate at a listener another instance may have claimed would make two listeners
@@ -1074,16 +1074,16 @@ public class GraphGenerator implements Runnable, ClientApp {
          * and is deliberately not a rung.
          */
         REARM,
-        /** The handle is closed but the listener, registration and file all survive. */
+        /** <p>The handle is closed but the listener, registration and file all survive. */
         REOPEN,
-        /** Coalesces produced steps this listener never stored, and they are still retained. */
+        /** <p>Coalesces produced steps this listener never stored, and they are still retained. */
         BACKFILL,
-        /** Nothing usable is left; build a fresh listener from the same file. */
+        /** <p>Nothing usable is left; build a fresh listener from the same file. */
         REBUILD
     }
 
     /**
-     * Cheapest action that can restore recording for one rate.
+     * <p>Cheapest action that can restore recording for one rate.
      * <p>Pure decision logic, ordered cheapest first, so the cost ordering is pinned by
      * unit tests rather than by reading the ladder at the call site.
      * <p>The first row is also the spec-churn guard: a listener that is mapped, attached
@@ -1114,7 +1114,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * How many retained samples one backfill attempt should ask for.
+     * <p>How many retained samples one backfill attempt should ask for.
      * <p>Bounded by the drift, since asking for more steps than are missing wastes a
      * list copy every tick, and capped at {@link #MAX_BACKFILL_STEPS} so a listener
      * that fell thousands of steps behind does not ask for a list that long - the
@@ -1130,22 +1130,22 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Why coalesces are turning into samples that never reach a listener.
+     * <p>Why coalesces are turning into samples that never reach a listener.
      *
      * @since 0.9.71+
      */
     enum DriftCause {
-        /** The counters say the data path is fine; the loss is in the write itself. */
+        /** <p>The counters say the data path is fine; the loss is in the write itself. */
         WRITE_PATH,
-        /** Samples are queuing and the oldest has been waiting longer than a tick. */
+        /** <p>Samples are queuing and the oldest has been waiting longer than a tick. */
         DELIVERY_BACKED_UP,
-        /** The queue hit its hard cap, so samples were evicted outright. */
+        /** <p>The queue hit its hard cap, so samples were evicted outright. */
         DELIVERY_OVERRUN,
-        /** No tracked rate coalesced at all, so nothing is being produced to lose. */
+        /** <p>No tracked rate coalesced at all, so nothing is being produced to lose. */
         COALESCING_STOPPED;
 
         /**
-         * Name this mechanism for the operator.
+         * <p>Name this mechanism for the operator.
          *
          * @return the wording to put in the report for this mechanism
          */
@@ -1164,7 +1164,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Name the mechanism behind positive ledger drift.
+     * <p>Name the mechanism behind positive ledger drift.
      * <p>These are the three candidates that were indistinguishable from the console
      * during the incident this exists for: a coalesce that never happened, a sample
      * that queued and never drained, and a sample that arrived and was not written.
@@ -1194,7 +1194,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Compose the ledger-drift log line.
+     * <p>Compose the ledger-drift log line.
      * <p>Pure and single-line, so the wording and the six StatManager counters can be
      * asserted in a unit test. The counters are the point of the line: an operator
      * reading "pending climbing with oldest-pending-age climbing" knows the consumer is
@@ -1234,7 +1234,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * One watchdog tick: report a stalled data path, then apply the heal ladder.
+     * <p>One watchdog tick: report a stalled data path, then apply the heal ladder.
      * <p>Holds no lock across I/O and does no RRD work itself beyond the backfill the
      * ladder asks for. Wrapped in a Throwable catch because an escaping exception
      * silences a fixed-rate scheduled task permanently, which would remove the very
@@ -1255,7 +1255,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Walk every listener, heal what can be healed, and report what could not be.
+     * <p>Walk every listener, heal what can be healed, and report what could not be.
      * <p>Iterates {@link #_listeners} rather than the rate map so that "mapped" is a
      * real question: a listener that is alive but has lost its map entry is exactly the
      * REBUILD case the ladder exists for, and iterating the map would never see it.
@@ -1346,7 +1346,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Track whether the tracked rates are still coalescing at all.
+     * <p>Track whether the tracked rates are still coalescing at all.
      * <p>Tested over a window rather than a single tick: a 60s rate coalesces on one
      * tick in six, so comparing against the previous tick alone would report "the rates
      * stopped" five times out of six.
@@ -1369,7 +1369,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Decide whether a repeated report is due, and remember the decision.
+     * <p>Decide whether a repeated report is due, and remember the decision.
      * <p>Pure enough to unit test and free of router context, so the "first report is
      * never throttled, a changed one is never delayed, an unchanged one repeats on a
      * timer" rule is pinned by tests rather than by reading the caller.
@@ -1377,16 +1377,16 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @since 0.9.71+
      */
     static final class ReportThrottle {
-        /** One per reported condition, so each carries its own last report and signature. */
+        /** <p>One per reported condition, so each carries its own last report and signature. */
         ReportThrottle() {}
 
-        /** Render time of the last graph, in ms. */
+        /** <p>Render time of the last graph, in ms. */
         private long _lastMs;
-        /** Signature of the last rendered data. */
+        /** <p>Signature of the last rendered data. */
         private long _lastSignature;
 
         /**
-         * Decide whether this report is due, and remember the decision.
+         * <p>Decide whether this report is due, and remember the decision.
          * <p>Synchronized because the stall report is reached from the 90s sync task and
          * the 10s watchdog, which run on different threads.
          *
@@ -1406,7 +1406,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Shuts down the health watchdog and the scheduler, unregistering the app.
+     * <p>Shuts down the health watchdog and the scheduler, unregistering the app.
      * <p>The watchdog goes first: it is the task that would notice the sync task
      * hanging, so it has to be shut down before the thing it watches, not after.
      */
@@ -1430,7 +1430,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Whether graph generation is currently switched off.
+     * <p>Whether graph generation is currently switched off.
      *
      * @param ctx the context whose app manager holds the registration
      * @return true if no generator is registered, so nothing is being recorded
@@ -1441,7 +1441,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Disable graph generation until restart.
+     * <p>Disable graph generation until restart.
      * @param ctx the context whose registered generator is stopped
      * @since 0.9.6
      */
@@ -1451,7 +1451,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Disable graph generation until restart.
+     * <p>Disable graph generation until restart.
      * @since 0.9.38
      */
     synchronized void setDisabled() {
@@ -1462,7 +1462,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Does nothing, we aren't tracked.
+     * <p>Does nothing, we aren't tracked.
      * @since 0.9.38
      */
     @Override
@@ -1470,7 +1470,7 @@ public class GraphGenerator implements Runnable, ClientApp {
         // TODO
     }
     /**
-     * Does nothing, we aren't tracked.
+     * <p>Does nothing, we aren't tracked.
      * @since 0.9.38
      */
     @Override
@@ -1478,7 +1478,7 @@ public class GraphGenerator implements Runnable, ClientApp {
         // TODO
     }
     /**
-     * Always RUNNING.
+     * <p>Always RUNNING.
      *
      * @since 0.9.38
      */
@@ -1486,7 +1486,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     public ClientAppState getState() {return ClientAppState.RUNNING;}
 
     /**
-     * The app's internal name.
+     * <p>The app's internal name.
      *
      * @since 0.9.38
      */
@@ -1494,7 +1494,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     public String getName() {return NAME;}
 
     /**
-     * The app's display name.
+     * <p>The app's display name.
      *
      * @since 0.9.38
      */
@@ -1502,14 +1502,14 @@ public class GraphGenerator implements Runnable, ClientApp {
     public String getDisplayName() {return "I2P+ Graph Generator";}
 
     /**
-     * List of GraphListener instances.
+     * <p>List of GraphListener instances.
      * @return the registered listeners, empty if none
      * @since 0.9.33
      */
     public List<GraphListener> getListeners() { return _listeners; }
 
     /**
-     * The stats graphed when {@code stat.summaries} is unset, as statName.period pairs.
+     * <p>The stats graphed when {@code stat.summaries} is unset, as statName.period pairs.
      *
      * @since 0.9.33
      */
@@ -1543,7 +1543,7 @@ public class GraphGenerator implements Runnable, ClientApp {
                                                    ",ntcp.sendFinisher.threads.60000";
 
     /**
-     * How many stats are being recorded right now.
+     * <p>How many stats are being recorded right now.
      *
      * @return the number of live listeners
      * @since 0.9.62+
@@ -1551,7 +1551,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     public int countGraphs() {return _listeners.size();}
 
     /**
-     * Rewrites the rrd file paths in a data source spec.
+     * <p>Rewrites the rrd file paths in a data source spec.
      *
      * @param oldSpecs the specs as configured
      * @return the specs with the paths adjusted
@@ -1584,7 +1584,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Remove a rate from tracking and stop its listener.
+     * <p>Remove a rate from tracking and stop its listener.
      *
      * @param r the rate to remove
      */
@@ -1598,7 +1598,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Start tracking a rate by creating a new GraphListener for it.
+     * <p>Start tracking a rate by creating a new GraphListener for it.
      * <p>Single choke point for every listener creation, so it is also where "one live
      * listener per rate" is enforced. Both the 90s sync task and the 10s watchdog can
      * decide to rebuild the same rate within one interval; without this the second
@@ -1644,7 +1644,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Records a rate whose listener failed, and when it is due to be tried again.
+     * <p>Records a rate whose listener failed, and when it is due to be tried again.
      *
      * <p>The update is done inside {@code compute} because the sync task and the watchdog can
      * both fail the same rate within one interval, and two lost increments would each shorten the
@@ -1667,7 +1667,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * How long to wait before re-attempting a rate whose listener failed to start.
+     * <p>How long to wait before re-attempting a rate whose listener failed to start.
      *
      * <p>Geometric with a ceiling: the first retry comes round quickly enough to ride out
      * a fault that clears by itself, while a rate that is broken for good is asked again
@@ -1686,7 +1686,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Try again the rates whose listener failed to start, once their delay has passed.
+     * <p>Try again the rates whose listener failed to start, once their delay has passed.
      *
      * <p>Runs on the sync tick rather than the watchdog: the heal ladder walks live
      * listeners, and a rate that never got one is invisible to it. {@link #addDb(Rate)}
@@ -1705,19 +1705,19 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * One rate waiting to be tracked again.
+     * <p>One rate waiting to be tracked again.
      *
      * <p>Written by whichever thread found the failure and read by the sync task, so both
      * fields are published rather than left to the map's own visibility guarantees.
      */
     private static class Retry {
-        /** Failures so far, which sets the delay before the next attempt. */
+        /** <p>Failures so far, which sets the delay before the next attempt. */
         volatile int attempts;
-        /** Wall-clock ms when the next attempt is due. */
+        /** <p>Wall-clock ms when the next attempt is due. */
         volatile long nextMs;
 
         /**
-         * A rate whose first failure has just been seen: no attempts counted yet
+         * <p>A rate whose first failure has just been seen: no attempts counted yet
          * and due at once, so the delay is set by the caller that creates it.
          */
         Retry() {
@@ -1725,7 +1725,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Render a single-data graph with the specified options.
+     * <p>Render a single-data graph with the specified options.
      * For the two-data bandwidth graph see {@link #renderCombinedGraph}.
      * Synchronized to conserve memory.
      *
@@ -1753,7 +1753,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * A single stat's metadata, as JSON.
+     * <p>A single stat's metadata, as JSON.
      *
      * @param rate the rate to graph
      * @param out the output stream to write the metadata to
@@ -1780,7 +1780,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * As {@link #renderGraph}, but emitting the plot geometry and series as JSON.
+     * <p>As {@link #renderGraph}, but emitting the plot geometry and series as JSON.
      *
      * @param rate the rate to graph
      * @param out the output stream to write the image or the metadata to
@@ -1837,7 +1837,7 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * Render a single-data graph under the semaphore lock.
+     * <p>Render a single-data graph under the semaphore lock.
      *
      * @param rate the rate to graph
      * @param out the output stream to write to
@@ -1882,7 +1882,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Export rate data as XML.
+     * <p>Export rate data as XML.
      *
      * @param rate the rate to export
      * @param out the output stream to write the XML to
@@ -1898,7 +1898,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Export rate data as XML under the semaphore lock.
+     * <p>Export rate data as XML under the semaphore lock.
      *
      * @param rate the rate to export
      * @param out the output stream to write to
@@ -1917,7 +1917,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Render the two-data bandwidth graph with the specified options.
+     * <p>Render the two-data bandwidth graph with the specified options.
      * For all other graphs see {@link #renderGraph} above.
      * Synchronized to conserve memory.
      *
@@ -1942,7 +1942,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Render the two-data bandwidth graph with the specified options.
+     * <p>Render the two-data bandwidth graph with the specified options.
      *
      * @param out the output stream to write to
      * @param width image width in pixels
@@ -1967,7 +1967,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * The two-data bandwidth graph's metadata, as JSON.
+     * <p>The two-data bandwidth graph's metadata, as JSON.
      *
      * @param out the output stream to write the metadata to
      * @param width image width in pixels
@@ -1993,7 +1993,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * As {@link #renderCombinedGraph}, but emitting the plot geometry and series as JSON.
+     * <p>As {@link #renderCombinedGraph}, but emitting the plot geometry and series as JSON.
      *
      * @param out the output stream to write the image or the metadata to
      * @param width image width in pixels
@@ -2045,7 +2045,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Render the two-data bandwidth graph under the semaphore lock.
+     * <p>Render the two-data bandwidth graph under the semaphore lock.
      *
      * @param out the output stream to write to
      * @param width image width in pixels
@@ -2099,7 +2099,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Resolve a {@code stat.summaries} string to the Rates it names.
+     * <p>Resolve a {@code stat.summaries} string to the Rates it names.
      * <p>A token that is not statName.period, names an unknown stat or carries a
      * non-numeric period is skipped rather than failing the sync tick.
      *
@@ -2132,7 +2132,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Collect the listeners for the enabled members of a graph group.
+     * <p>Collect the listeners for the enabled members of a graph group.
      * <p>Members are returned in the group's legend order, not in listener order, so the
      * colours and legend entries stay put as stats are enabled and disabled. Members whose
      * RRD has not been created yet are skipped: a stat that has never been sampled has no
@@ -2159,7 +2159,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Render a combined graph for one group.
+     * <p>Render a combined graph for one group.
      *
      * @param out the output stream to write the graph image to
      * @param groupId a group id from {@link GraphGroups}
@@ -2189,7 +2189,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * A grouped graph's metadata, as JSON.
+     * <p>A grouped graph's metadata, as JSON.
      *
      * @param out the output stream to write the metadata to
      * @param groupId a group id from {@link GraphGroups}
@@ -2219,7 +2219,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * As {@link #renderGroupedGraph}, but emitting the plot geometry and series as JSON.
+     * <p>As {@link #renderGroupedGraph}, but emitting the plot geometry and series as JSON.
      *
      * @param out the output stream to write the image or the metadata to
      * @param groupId a group id from {@link GraphGroups}
@@ -2264,7 +2264,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Delete the rrd dir if we are no longer persistent - the same directory the
+     * <p>Delete the rrd dir if we are no longer persistent - the same directory the
      * databases are written to, so turning the graphs off removes them instead of
      * leaving them under the cache directory to be drawn again if it is turned back on.
      *
@@ -2275,11 +2275,11 @@ GraphListener lsnr = _listenerByRate.get(rate);
         FileUtil.rmdir(rrdDir, false);
     }
 
-    /** True when running on Windows. */
+    /** <p>True when running on Windows. */
     private static final boolean IS_WIN = SystemVersion.isWindows();
 
     /**
-     * Translate a string for display on graphs.
+     * <p>Translate a string for display on graphs.
      * Falls back to the original string for CJK on Windows where fonts may lack glyphs.
      *
      * @param s the string to translate
@@ -2293,15 +2293,15 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Make sure any persistent RRDs are closed.
+     * <p>Make sure any persistent RRDs are closed.
      * @since 0.8.7
      */
     private class Shutdown implements Runnable {
-        /** Stops the generators when the router exits. */
+        /** <p>Stops the generators when the router exits. */
         private Shutdown() {}
 
         /**
-         * Close all persistent RRDs and clean up.
+         * <p>Close all persistent RRDs and clean up.
          * <p>Ordered: watchdog, sync task, listeners, backend factory. The factory is
          * last because closing it while a listener still holds a handle leaves that
          * handle half-closed, and it is only closed at all by the instance that
@@ -2327,7 +2327,7 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Close the shared RRD backend factory, but only if this instance configured it.
+     * <p>Close the shared RRD backend factory, but only if this instance configured it.
      * <p>{@code RrdBackendFactory.getDefaultFactory()} is a singleton, so a second
      * {@link GraphGenerator} shutting down after the one that configured it would
      * otherwise stop the flush pool out from under every listener still recording.

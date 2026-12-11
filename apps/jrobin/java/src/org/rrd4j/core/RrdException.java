@@ -3,17 +3,17 @@ package org.rrd4j.core;
 import java.io.IOException;
 
 /**
- * A general purpose RRD4J exception.
+ * <p>A general purpose RRD4J exception.
  *
  * @since 3.4
  */
 public class RrdException extends IOException {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
     /**
-     * Creates a new RRD exception with the specified message.
+     * <p>Creates a new RRD exception with the specified message.
      *
      * @param message the error message
      */
@@ -22,7 +22,7 @@ public class RrdException extends IOException {
     }
 
     /**
-     * Creates a new RRD exception with the specified message and cause.
+     * <p>Creates a new RRD exception with the specified message and cause.
      *
      * @param message the error message
      * @param cause the cause of the exception

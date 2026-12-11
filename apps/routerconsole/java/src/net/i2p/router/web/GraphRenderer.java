@@ -43,44 +43,44 @@ import org.rrd4j.graph.RrdGraphMeta;
 import org.rrd4j.graph.SVGImageWorker;
 
 /**
- * Generate the RRD graph png images,
+ * <p>Generate the RRD graph png images,
  * including the combined rate graph.
  */
 class GraphRenderer {
-    /** Logger for graph rendering. */
+    /** <p>Logger for graph rendering. */
     private final Log _log;
-    /** Source of the stat data being graphed. */
+    /** <p>Source of the stat data being graphed. */
     private final GraphListener _listener;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Config key for the console theme. */
+    /** <p>Config key for the console theme. */
     private static final String PROP_THEME_NAME = "routerconsole.theme";
 
 
-    /** Theme assumed when none is configured. */
+    /** <p>Theme assumed when none is configured. */
     private static final String DEFAULT_THEME = "dark";
 
     /**
-     * Nothing drawn: the canvas margin, the chrome-less sidebar tiles' axes and the grid a
+     * <p>Nothing drawn: the canvas margin, the chrome-less sidebar tiles' axes and the grid a
      * tile too small for one cannot show anything against whatever the page puts behind.
      */
     private static final Color TRANSPARENT = new Color(0, 0, 0, 0);
 
-    /** Minor grid colour for a tile with no room for a grid, which hides it outright. */
+    /** <p>Minor grid colour for a tile with no room for a grid, which hides it outright. */
     private static final Color GRID_COLOR_HIDDEN = new Color(0, 0, 0, 0);
 
-    /** The plot border, which no theme draws; the gridlines carry the frame instead. */
+    /** <p>The plot border, which no theme draws; the gridlines carry the frame instead. */
     private static final Color FRAME_COLOR = new Color(0, 0, 0, 0);
 
     /**
-     * Fill for the wide, chrome-less sidebar sparkline.
+     * <p>Fill for the wide, chrome-less sidebar sparkline.
      * <p>Neutral on purpose: that tile carries no legend and no labels, so its colour must
      * not read as a first plot from the themed palette.
      */
     private static final Color SPARKLINE_AREA_COLOR = new Color(128, 128, 128, 128);
 
     /**
-     * Stroke width for the line overlaid on a filled plot.
+     * <p>Stroke width for the line overlaid on a filled plot.
      * <p>The line drawn over a filled area is not the plot line, so
      * {@code --graph_plotLineWidth} and its plain, wide and condensed siblings do not apply to
      * it; it has {@code --graph_plotLineWidthFilled}. It used to be half the plot width, which
@@ -108,88 +108,88 @@ class GraphRenderer {
     }
 
     /**
-     * Stroke width for the sidebar sparkline.
+     * <p>Stroke width for the sidebar sparkline.
      * <p>A legibility decision: at 250x50 with nothing else drawn, a hairline nearly vanishes.
      * See {@link #lineWidth}.
      */
     private static final float SPARKLINE_LINE_WIDTH = 3f;
 
     /**
-     * Stroke width for a tile carrying enough periods that a heavier line would merge them.
+     * <p>Stroke width for a tile carrying enough periods that a heavier line would merge them.
      * <p>A legibility decision, and the reason a theme's width is not obeyed unconditionally.
      * See {@link #lineWidth}.
      */
     private static final float CROWDED_LINE_WIDTH = 1f;
 
-    /** Whether to render every series as a filled path under a thin line. @since 0.9.71+. */
+    /** <p>Whether to render every series as a filled path under a thin line. @since 0.9.71+. */
     private static final String PROP_FILL = "routerconsole.graphFill";
 
     /**
-     * The arrow on an axis break, which no theme draws.
+     * <p>The arrow on an axis break, which no theme draws.
      * <p>Already rrd4j's own default, so setting it is stating the intent rather than
      * changing anything - which is the point: it used to be set for two of the four themes
      * only, implying the arrow was a dark-theme decision when it never was.
      */
     private static final Color ARROW_COLOR = new Color(0, 0, 0, 0);
 
-    /** Whether we are running on Windows. */
+    /** <p>Whether we are running on Windows. */
     private static final boolean IS_WIN = SystemVersion.isWindows();
-    /** Config key for line smoothing. */
+    /** <p>Config key for line smoothing. */
     private static final String PROP_SMOOTH = "routerconsole.graphSmooth";
     /**
-     * Keep the historical zero-floored y-axis even when the window's data lives in a
+     * <p>Keep the historical zero-floored y-axis even when the window's data lives in a
      * narrow band far from zero. Off by default, so the data-driven floor applies.
      *
      * @since 0.9.71+
      */
     private static final String PROP_ZERO_BASE = "routerconsole.graphZeroBase";
-    /** Config key for the unit label font. */
+    /** <p>Config key for the unit label font. */
     private static final String PROP_FONT_MONO = "routerconsole.graphFont.unit";
-    /** Config key for the legend font. */
+    /** <p>Config key for the legend font. */
     private static final String PROP_FONT_LEGEND = "routerconsole.graphFont.legend";
-    /** Config key for the title font. */
+    /** <p>Config key for the title font. */
     private static final String PROP_FONT_TITLE = "routerconsole.graphFont.title";
-    /** Default unit label font size. */
+    /** <p>Default unit label font size. */
     private static final int SIZE_MONO = 10;
-    /** Default legend font size. */
+    /** <p>Default legend font size. */
     private static final int SIZE_LEGEND = 11;
-    /** Default title font size. */
+    /** <p>Default title font size. */
     private static final int SIZE_TITLE = 12;
     /**
-     * Headroom left under the data minimum, as a fraction of the window's data range.
+     * <p>Headroom left under the data minimum, as a fraction of the window's data range.
      * <p>Proportional rather than absolute, so it behaves the same for a rate that
      * hovers around 0.05 and one that sits at 100,000.
      *
      * @since 0.9.71+
      */
     private static final double AXIS_FLOOR_MARGIN = 0.1d;
-    /** The stroke drawing the graph grid lines. */
+    /** <p>The stroke drawing the graph grid lines. */
     private static final Stroke GRID_STROKE =
             new BasicStroke(1, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] {1, 1}, 0);
-    /** Matches the start of a camel case word in a stat name. */
+    /** <p>Matches the start of a camel case word in a stat name. */
     private static final Pattern CAMEL_CASE_PATTERN = Pattern.compile("(?<=[a-z])([A-Z])");
 
     /**
-     * SimpleDateFormats are expensive to construct and not thread-safe, so
+     * <p>SimpleDateFormats are expensive to construct and not thread-safe, so
      * cache one per thread for each timezone variant instead of allocating
      * new ones on every {@link #render(OutputStream)} call.
      */
     private static final ThreadLocal<SimpleDateFormat> LOCAL_DATE_FMT =
             ThreadLocal.withInitial(() -> new SimpleDateFormat("dd MMM HH:mm", Locale.US));
-    /** Per-thread UTC date format for the graph labels. */
+    /** <p>Per-thread UTC date format for the graph labels. */
     private static final ThreadLocal<SimpleDateFormat> UTC_DATE_FMT = ThreadLocal.withInitial(() -> {
         SimpleDateFormat sdf = new SimpleDateFormat("dd MMM HH:mm", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
         return sdf;
     });
 
-    /** Graphics environment holding the available fonts. */
+    /** <p>Graphics environment holding the available fonts. */
     private static final GraphicsEnvironment GE = GraphicsEnvironment.getLocalGraphicsEnvironment();
-    /** Font families available on this system. */
+    /** <p>Font families available on this system. */
     private static final List<String> FONTLIST = Arrays.asList(GE.getAvailableFontFamilyNames());
 
     /**
-     * Binds a renderer to the listener whose RRD it draws.
+     * <p>Binds a renderer to the listener whose RRD it draws.
      *
      * @param ctx the app context, for console properties, logging and translations
      * @param lsnr the listener supplying the RRD, the rate and the router clock
@@ -201,7 +201,7 @@ class GraphRenderer {
     }
 
     /**
-     * Renders the whole archive at the default size, with legend, grid and title.
+     * <p>Renders the whole archive at the default size, with legend, grid and title.
      *
      * @param out where the SVG is written
      * @throws IOException if the graph cannot be produced
@@ -211,7 +211,7 @@ class GraphRenderer {
     }
 
     /**
-     * Single graph, drawn as a filled area under a line.
+     * <p>Single graph, drawn as a filled area under a line.
      *
      * @param out where the SVG is written
      * @param width image width in pixels
@@ -254,7 +254,7 @@ class GraphRenderer {
     }
 
     /**
-     * Single or two-data-source graph.
+     * <p>Single or two-data-source graph.
      *
      * @param out where the SVG is written
      * @param width image width in pixels
@@ -292,7 +292,7 @@ class GraphRenderer {
     }
 
     /**
-     * As {@link #render}, but optionally emitting the plot metadata rather than the image.
+     * <p>As {@link #render}, but optionally emitting the plot metadata rather than the image.
      *
      * @param out where the SVG is written
      * @param width image width in pixels
@@ -352,7 +352,7 @@ class GraphRenderer {
     }
 
     /**
-     * Render a graph with any number of extra series overlaid. All series share
+     * <p>Render a graph with any number of extra series overlaid. All series share
      * one axis, so they must measure the same thing; see {@link GraphGroups}.
      * The primary is drawn first and supplies the axis range; each extra is
      * drawn as a line, never an area, and is named in the legend.
@@ -393,7 +393,7 @@ class GraphRenderer {
     }
 
     /**
-     * As {@link #render}, but optionally emitting the plot metadata rather than the image.
+     * <p>As {@link #render}, but optionally emitting the plot metadata rather than the image.
      *
      * @param out where the SVG is written
      * @param width image width in pixels
@@ -450,7 +450,7 @@ class GraphRenderer {
     }
 
     /**
-     * Render a graph with every series, including the primary, drawn as a line.
+     * <p>Render a graph with every series, including the primary, drawn as a line.
      * <p>Used for combined graphs. Filling the primary would put a solid block behind the
      * other series and hide any that cross it, which defeats the point of overlaying them.
      *
@@ -480,7 +480,7 @@ class GraphRenderer {
     }
 
     /**
-     * As {@link #renderLines}, but optionally emitting the plot metadata rather than the image.
+     * <p>As {@link #renderLines}, but optionally emitting the plot metadata rather than the image.
      *
      * @param out where the SVG is written
      * @param width image width in pixels
@@ -525,7 +525,7 @@ class GraphRenderer {
     }
 
     /**
-     * Assemble the render settings for one graph.
+     * <p>Assemble the render settings for one graph.
      *
      * @param width image width in pixels
      * @param height image height in pixels
@@ -602,7 +602,7 @@ class GraphRenderer {
     }
 
     /**
-     * Caps how many points are plotted so that each has room to be drawn.
+     * <p>Caps how many points are plotted so that each has room to be drawn.
      * <p>Uncapped, the renderer is handed roughly one point per pixel, and once
      * points are closer together than a pixel a value change falls inside a
      * single column with no width to draw across. The cap is derived from the
@@ -627,7 +627,7 @@ class GraphRenderer {
     }
 
     /**
-     * Sets the graph's time zone.
+     * <p>Sets the graph's time zone.
      *
      * @param def the graph definition
      * @param useUtc whether to use UTC
@@ -639,7 +639,7 @@ class GraphRenderer {
     }
 
     /**
-     * Sets the graph's fonts from the config.
+     * <p>Sets the graph's fonts from the config.
      *
      * @param def the graph definition
      * @param cfg the render configuration
@@ -673,7 +673,7 @@ class GraphRenderer {
     }
 
     /**
-     * Derives the unit base and decimal places for the stat.
+     * <p>Derives the unit base and decimal places for the stat.
      *
      * @param cfg the render configuration to update
      */
@@ -719,7 +719,7 @@ class GraphRenderer {
     }
 
     /**
-     * Choose the y-axis floor for a window, so a series that lives in a narrow band far
+     * <p>Choose the y-axis floor for a window, so a series that lives in a narrow band far
      * from zero is not flattened against a zero baseline.
      * <p>Only the floor is ever returned. The ceiling and the tick rounding are left to
      * rrd4j, which snaps the floor down to cover any value that does not fit and
@@ -749,7 +749,7 @@ class GraphRenderer {
     }
 
 /**
- * Measure the window's data range so {@link #axisFloor} has something to scale.
+ * <p>Measure the window's data range so {@link #axisFloor} has something to scale.
  * <p>The values cannot be taken off the definition before the graph is built:
  * rrd4j computes them internally, while rendering. So this reads the same window
  * from the listener's already-open RRD - the read {@link RrdGraph} performs a
@@ -790,7 +790,7 @@ class GraphRenderer {
     }
 
     /**
-     * Files one series under the archive it has to be read from.
+     * <p>Files one series under the archive it has to be read from.
      * <p>{@link FetchRequest#fetchData()} reads a whole archive window at once, so
      * the right unit of work is the archive, not the series: two series of one
      * archive are measured by one read. A name already planned for that archive
@@ -815,14 +815,14 @@ class GraphRenderer {
     }
 
     /**
-     * Reads the datasources of one archive over the render window.
+     * <p>Reads the datasources of one archive over the render window.
      *
      * @param <K> what the read plan is filed by
      * @since 0.9.72+
      */
     interface WindowReader<K> {
         /**
-         * Read the named series out of one archive.
+         * <p>Read the named series out of one archive.
          *
          * @param db the archive to read
          * @param dsNames the datasources to read, in plot order
@@ -832,7 +832,7 @@ class GraphRenderer {
     }
 
     /**
-     * Read every archive in the plan once and fold every series it holds into the
+     * <p>Read every archive in the plan once and fold every series it holds into the
      * axis range the graph is scaled against.
      * <p>An archive that cannot be read is skipped rather than failing the graph:
      * the axis then falls back to the zero floor {@link #axisFloor} describes.
@@ -856,7 +856,7 @@ class GraphRenderer {
     }
 
     /**
-     * Read one set of datasources over the render window.
+     * <p>Read one set of datasources over the render window.
      * <p>The archive is asked for those columns only. Every stat archive also holds
      * an event count, and the axis needs neither the count nor the columns of the
      * series it is not scaling, so the filter halves what the read brings in.
@@ -893,7 +893,7 @@ class GraphRenderer {
     }
 
     /**
-     * Open one read of the archive window.
+     * <p>Open one read of the archive window.
      *
      * @param db the archive to read
      * @param filter the datasources to bring back, or null for every column
@@ -911,7 +911,7 @@ class GraphRenderer {
     }
 
     /**
-     * Pick the planned series out of what was read, in plan order.
+     * <p>Pick the planned series out of what was read, in plan order.
      * <p>A name the archive does not hold maps to null: that series has no range
      * to contribute, and the others still get theirs.
      *
@@ -934,7 +934,7 @@ class GraphRenderer {
     }
 
     /**
-     * Fold one series into the running range, ignoring missing and infinite points.
+     * <p>Fold one series into the running range, ignoring missing and infinite points.
      * <p>One pass over a primitive array: no boxing, no sorting, nothing
      * allocated per point.
      *
@@ -971,7 +971,7 @@ class GraphRenderer {
     }
 
     /**
-     * Whether rrd4j scales the value axis itself, ignoring a floor set on the definition.
+     * <p>Whether rrd4j scales the value axis itself, ignoring a floor set on the definition.
      * <p>With {@link RrdGraphDef#setAltYMrtg(boolean)} on, rrd4j's MRTG range expansion
      * rebuilds the y range from the maximum alone and pins the floor at zero, so a floor
      * set on the definition cannot move it. Small graphs turn the option off, which is why
@@ -989,19 +989,19 @@ class GraphRenderer {
     }
 
     /**
-     * Explicit metadata for stat rendering behavior.
+     * <p>Explicit metadata for stat rendering behavior.
      * Replaces fragile string-index heuristics with typed lookups.
      */
     private static final class StatMeta {
-        /** Unit base for the stat, 1000 or 1024. */
+        /** <p>Unit base for the stat, 1000 or 1024. */
         final int base;              // 1000 or 1024
-        /** True when the stat shows no decimal places. */
+        /** <p>True when the stat shows no decimal places. */
         final boolean noDecimalPlace; // true for integer-only metrics
-        /** True for one decimal place, false for two. */
+        /** <p>True for one decimal place, false for two. */
         final boolean singleDecimalPlace; // true for single decimal, false for two
 
         /**
-         * Holds the display metadata for one stat.
+         * <p>Holds the display metadata for one stat.
          *
          * @param base the unit base
          * @param noDecimalPlace whether decimals are dropped
@@ -1014,7 +1014,7 @@ class GraphRenderer {
         }
     }
 
-    /** Known stat metadata — add entries for new stats instead of extending heuristics. */
+    /** <p>Known stat metadata — add entries for new stats instead of extending heuristics. */
     private static final Map<String, StatMeta> STAT_META;
     static {
         Map<String, StatMeta> m = new java.util.HashMap<>();
@@ -1062,7 +1062,7 @@ class GraphRenderer {
     }
 
     /**
-     * Sets the graph title and vertical label.
+     * <p>Sets the graph title and vertical label.
      *
      * @param def the graph definition
      * @param cfg the render configuration
@@ -1096,7 +1096,7 @@ class GraphRenderer {
     }
 
     /**
-     * Adds the stat's data sources to the graph.
+     * <p>Adds the stat's data sources to the graph.
      *
      * @param def the graph definition
      * @param cfg the render configuration
@@ -1136,7 +1136,7 @@ class GraphRenderer {
     }
 
     /**
-     * Draw the primary as a filled area, which is how a single-value graph has always
+     * <p>Draw the primary as a filled area, which is how a single-value graph has always
      * been rendered.
      * <p>The one exception is the wide, chrome-less sparkline used in the sidebar, which
      * stays a neutral grey: it is drawn small and unlabelled, so it takes a colour from
@@ -1168,16 +1168,16 @@ class GraphRenderer {
     }
 
     /**
-     * One value of the summary block the legend prints for a series.
+     * <p>One value of the summary block the legend prints for a series.
      */
     static final class SummaryField {
-        /** Datasource id, also the prefix of the id used for an extra series. */
+        /** <p>Datasource id, also the prefix of the id used for an extra series. */
         final String key;
-        /** Translatable label, kept as the msgid so the order can be checked untranslated. */
+        /** <p>Translatable label, kept as the msgid so the order can be checked untranslated. */
         final String label;
 
         /**
-         * Names one printed summary value.
+         * <p>Names one printed summary value.
          *
          * @param key the datasource id suffix, e.g. {@code min}
          * @param label the translatable label msgid, e.g. {@code Min}
@@ -1189,7 +1189,7 @@ class GraphRenderer {
     }
 
     /**
-     * The summary block's fields, in the one order every legend uses: min, max, average,
+     * <p>The summary block's fields, in the one order every legend uses: min, max, average,
      * now. The combined-graph block once led with the maximum, so the same page read two
      * ways, and the order is a house convention rather than anything rrd4j asks for, so
      * both call sites take it from here and {@code GraphRendererLegendOrderTest} pins it.
@@ -1203,11 +1203,11 @@ class GraphRenderer {
         new SummaryField("last", "Now"),
     };
 
-    /** rrd4j's line terminator, ending the legend line the summary block is drawn on. */
+    /** <p>rrd4j's line terminator, ending the legend line the summary block is drawn on. */
     private static final String LINE_END = "\\l";
 
     /**
-     * Adds the summary block to the legend, one line per {@link #SUMMARY_FIELDS} entry.
+     * <p>Adds the summary block to the legend, one line per {@link #SUMMARY_FIELDS} entry.
      *
      * @param def the graph definition
      * @param cfg the render configuration
@@ -1225,7 +1225,7 @@ class GraphRenderer {
     }
 
     /**
-     * Render a combined graph of several stats as overlaid lines.
+     * <p>Render a combined graph of several stats as overlaid lines.
      *
      * @param out where the SVG is written
      * @param width image width in pixels
@@ -1259,7 +1259,7 @@ class GraphRenderer {
     }
 
     /**
-     * Declare and plot every extra series of a combined graph.
+     * <p>Declare and plot every extra series of a combined graph.
      * <p>Each member becomes its own datasource drawn as a line, never an area,
      * with a per-series colour and its description in the legend. Areas are
      * reserved for the primary series: filling several overlaid series hides
@@ -1313,7 +1313,7 @@ class GraphRenderer {
     }
 
     /**
-     * Emit the summary block for one extra series, keeping the field order of
+     * <p>Emit the summary block for one extra series, keeping the field order of
      * {@link #SUMMARY_FIELDS}.
      *
      * @param def the graph definition being built
@@ -1335,7 +1335,7 @@ class GraphRenderer {
     }
 
     /**
-     * The rrd4j variable that reads one summary field off a series.
+     * <p>The rrd4j variable that reads one summary field off a series.
      *
      * @param key one of the {@link #SUMMARY_FIELDS} ids
      * @return the variable computing that value
@@ -1357,7 +1357,7 @@ class GraphRenderer {
     }
 
     /**
-     * Stroke width for a plotted series.
+     * <p>Stroke width for a plotted series.
      * <p>Three cases are decided here rather than by the theme, because each is a fact about
      * one layout rather than a look the console wants:
      * <ul>
@@ -1396,7 +1396,7 @@ class GraphRenderer {
     }
 
     /**
-     * Whether a frame is the wide, chrome-less sidebar sparkline.
+     * <p>Whether a frame is the wide, chrome-less sidebar sparkline.
      * <p>Identified by its exact size with every other element hidden, which is the only
      * combination the console requests and the only one drawn unlabelled.
      *
@@ -1410,7 +1410,7 @@ class GraphRenderer {
     }
 
     /**
-     * Whether a tile is carrying enough periods that a thicker line would merge them.
+     * <p>Whether a tile is carrying enough periods that a thicker line would merge them.
      * <p>A wide tile keeps the thicker line because it has room to show the crowding; the
      * narrow form is what needs thinning.
      *
@@ -1423,7 +1423,7 @@ class GraphRenderer {
     }
 
     /**
-     * Whether a tile is narrow and carrying condensed data, and so takes the theme's condensed
+     * <p>Whether a tile is narrow and carrying condensed data, and so takes the theme's condensed
      * plot width.
      * <p>Separate from {@link #isCrowdedTile} because the two answer different questions.
      * A crowded tile has enough periods that any width merges the series, so it takes a fixed
@@ -1444,14 +1444,14 @@ class GraphRenderer {
     }
 
     /**
-     * Periods at or above which a narrow unsmoothed tile counts as condensed.
+     * <p>Periods at or above which a narrow unsmoothed tile counts as condensed.
      * <p>The graphs page's narrow variant packs a few hundred minutes into a sub-400px frame;
      * well below this a narrow tile has room for its points to separate.
      */
     private static final int CONDENSED_PERIODS = 180;
 
 /**
- * The colour for an extra series: plot ordinal 1, i.e. the theme's second hue.
+ * <p>The colour for an extra series: plot ordinal 1, i.e. the theme's second hue.
  * <p>A frame carries at most two plots ({@link GraphGroups#MAX_SERIES}), so
  * "which colour is the extra series" has exactly one answer and it is a
  * themeable one. The two-series bandwidth graph predates grouping and keeps the
@@ -1467,7 +1467,7 @@ class GraphRenderer {
     }
 
     /**
-     * Which plot slot an extra series occupies.
+     * <p>Which plot slot an extra series occupies.
      * <p>The primary always takes slot 0, so extras start at 1 and, since a frame carries at
      * most two plots, every extra past the first clamps onto slot 1.
      * <p>Every per-plot lookup for an extra series goes through here. Its stroke colour, its
@@ -1482,7 +1482,7 @@ class GraphRenderer {
     }
 
     /**
-     * Which plot slot an extra series occupies. Package-visible so a test can pin it.
+     * <p>Which plot slot an extra series occupies. Package-visible so a test can pin it.
      *
      * @param extraIndex zero-based position among the extra series
      * @return the plot ordinal, never less than 1
@@ -1492,7 +1492,7 @@ class GraphRenderer {
     }
 
     /**
-     * The value-shade stops an extra series would be drawn with.
+     * <p>The value-shade stops an extra series would be drawn with.
      * <p>Exposed so a test can check that the extra series asks for its own plot's stops rather
      * than a neighbouring plot's. Comparing colours could not catch that, because every shipped
      * theme draws both plots flat and a flat plot has no stops to compare.
@@ -1507,7 +1507,7 @@ class GraphRenderer {
 
 
     /**
-     * The stroke colour for a plot on a frame, from the theme's CSS variables or the
+     * <p>The stroke colour for a plot on a frame, from the theme's CSS variables or the
      * built-in palette.
      *
      * @param theme console theme name
@@ -1520,7 +1520,7 @@ class GraphRenderer {
     }
 
     /**
-     * The fill for a plot as something to paint with: the theme's colour, or a gradient
+     * <p>The fill for a plot as something to paint with: the theme's colour, or a gradient
      * between two of them.
      *
      * @param theme console theme name
@@ -1535,7 +1535,7 @@ class GraphRenderer {
     }
 
     /**
-     * The stops that shade one plot line by its value, or null for a flat line.
+     * <p>The stops that shade one plot line by its value, or null for a flat line.
      * <p>Passed per line rather than set once on the definition, so two plots on one axis are
      * shaded independently - the same independence their colours have.
      *
@@ -1548,7 +1548,7 @@ class GraphRenderer {
     }
 
     /**
-     * Package-visible accessor so tests can compare a series against the primary.
+     * <p>Package-visible accessor so tests can compare a series against the primary.
      *
      * @param theme console theme name
      * @return the first plot's stroke colour, never null
@@ -1558,7 +1558,7 @@ class GraphRenderer {
     }
 
     /**
-     * Adds the router restart markers to the graph.
+     * <p>Adds the router restart markers to the graph.
      *
      * @param def the graph definition
      * @param cfg the render configuration
@@ -1585,7 +1585,7 @@ class GraphRenderer {
     }
 
     /**
-     * Adds the comments and signature text to the graph.
+     * <p>Adds the comments and signature text to the graph.
      *
      * @param def the graph definition
      * @param cfg the render configuration
@@ -1614,7 +1614,7 @@ class GraphRenderer {
     }
 
     /**
-     * Sets the grid style and rendering options.
+     * <p>Sets the grid style and rendering options.
      *
      * @param def the graph definition
      * @param cfg the render configuration
@@ -1647,7 +1647,7 @@ class GraphRenderer {
     }
 
     /**
-     * Renders the graph and writes the image.
+     * <p>Renders the graph and writes the image.
      *
      * @param def the graph definition
      * @param out where the image is written
@@ -1678,7 +1678,7 @@ class GraphRenderer {
     }
 
     /**
-     * Hand the theme's dot pattern to the renderer.
+     * <p>Hand the theme's dot pattern to the renderer.
      * <p>A theme may state only the dot length, in which case jrobin derives the gap from
      * the stroke width. When it states a gap too, that value is used unless it would merge
      * the dots, which is decided in {@code RrdGraphConstants.minimumDashGap}. A dot length
@@ -1698,7 +1698,7 @@ class GraphRenderer {
     }
 
     /**
-     * Apply the theme's colours to the graph definition.
+     * <p>Apply the theme's colours to the graph definition.
      * <p>Every one of them is the theme's to state in its own {@code console.css}; this class
      * holds only the fallbacks for a stylesheet that declares nothing, so a frame reads as
      * part of the page it is drawn on.
@@ -1755,7 +1755,7 @@ class GraphRenderer {
     }
 
     /**
-     * The stroke gridlines are drawn with, from a theme's stated dot and gap.
+     * <p>The stroke gridlines are drawn with, from a theme's stated dot and gap.
      *
      * @param dot ink length of one dot; zero asks for solid gridlines
      * @param gap space after the dot, or zero to derive it from the stroke width
@@ -1766,7 +1766,7 @@ class GraphRenderer {
     }
 
     /**
-     * Title replacement rules, ordered by key length descending (longest first)
+     * <p>Title replacement rules, ordered by key length descending (longest first)
      * so that longer prefixes are matched before their shorter ancestors.
      * Each entry: key maps to replacement.
      */
@@ -1812,7 +1812,7 @@ class GraphRenderer {
     }
 
     /**
-     * Post-processing replacements applied after prefix rules.
+     * <p>Post-processing replacements applied after prefix rules.
      * These fix artifacts created by earlier replacements (e.g., "[Tunnel] [Tunnel]").
      */
     private static final List<Map.Entry<String, String>> TITLE_POST_REPLACEMENTS;
@@ -1829,7 +1829,7 @@ class GraphRenderer {
     }
 
     /**
-     * Derive a human-readable graph title from the rate stat name.
+     * <p>Derive a human-readable graph title from the rate stat name.
      * Pure function — no side effects — uses ordered prefix map for deterministic results.
      *
      * @param name the raw rate stat name, e.g. tunnel.buildClient
@@ -1862,21 +1862,21 @@ class GraphRenderer {
     }
 
     /**
-     * Font family configuration for a specific language.
+     * <p>Font family configuration for a specific language.
      * Ordered by preference: first available font in the list is used.
      */
     private static final class FontConfig {
-        /** Font names tried for titles, in order. */
+        /** <p>Font names tried for titles, in order. */
         final List<String> titleCandidates;
-        /** Font names tried for unit labels, in order. */
+        /** <p>Font names tried for unit labels, in order. */
         final List<String> monoCandidates;
-        /** Font used for titles when no candidate exists. */
+        /** <p>Font used for titles when no candidate exists. */
         final String fallbackTitle;
-        /** Font used for unit labels when no candidate exists. */
+        /** <p>Font used for unit labels when no candidate exists. */
         final String fallbackMono;
 
         /**
-         * Holds the font choices for the graphs.
+         * <p>Holds the font choices for the graphs.
          *
          * @param titleCandidates the fonts tried for titles
          * @param monoCandidates the fonts tried for mono text
@@ -1892,7 +1892,7 @@ class GraphRenderer {
         }
     }
 
-    /** Per-language font configuration. Legend uses title candidates. */
+    /** <p>Per-language font configuration. Legend uses title candidates. */
     private static final Map<String, FontConfig> FONT_CONFIGS;
     static {
         Map<String, FontConfig> m = new java.util.HashMap<>();
@@ -1912,7 +1912,7 @@ class GraphRenderer {
     }
 
     /**
-     * Per-language font family selection for graph rendering.
+     * <p>Per-language font family selection for graph rendering.
      * Pure function — no side effects — so it is safe to call from any thread.
      *
      * @param lang the active UI language code (e.g. "en", "zh", "jp", "ko")
@@ -1943,17 +1943,17 @@ class GraphRenderer {
         return new FontNames("Monospaced", "SansSerif", "SansSerif");
     }
 
-    /** Resolved font family names for a render pass. */
+    /** <p>Resolved font family names for a render pass. */
     private static final class FontNames {
-        /** Font chosen for the unit labels. */
+        /** <p>Font chosen for the unit labels. */
         final String mono;
-        /** Font chosen for the legend. */
+        /** <p>Font chosen for the legend. */
         final String legend;
-        /** Font chosen for the title. */
+        /** <p>Font chosen for the title. */
         final String title;
 
         /**
-         * Holds the fonts chosen for one graph.
+         * <p>Holds the fonts chosen for one graph.
          *
          * @param mono the unit label font
          * @param legend the legend font
@@ -1967,114 +1967,114 @@ class GraphRenderer {
     }
 
     /**
-     * Immutable configuration for a single graph render pass.
+     * <p>Immutable configuration for a single graph render pass.
      * Built by {@link #buildRenderConfig} and consumed by the various configure* methods.
      */
     static final class GraphRenderConfig {
-        /** Window start, in wall-clock ms. */
+        /** <p>Window start, in wall-clock ms. */
         final long start;
-        /** Window end, in wall-clock ms: now, less the render offset and any endp. */
+        /** <p>Window end, in wall-clock ms: now, less the render offset and any endp. */
         final long end;
-        /** The rate's period in ms, which is also the archive step. */
+        /** <p>The rate's period in ms, which is also the archive step. */
         final long period;
-        /** Frame width in pixels, which the downsampling budget is derived from. */
+        /** <p>Frame width in pixels, which the downsampling budget is derived from. */
         final int width;
-        /** Frame height in pixels, which a value gradient spans. */
+        /** <p>Frame height in pixels, which a value gradient spans. */
         final int height;
-        /** Periods in the window, already clamped to the number the archive holds. */
+        /** <p>Periods in the window, already clamped to the number the archive holds. */
         final int periodCount;
-        /** Console theme name every colour, font and width is read from. */
+        /** <p>Console theme name every colour, font and width is read from. */
         final String theme;
-        /** True to omit the legend, and with it the summary block and the restart markers. */
+        /** <p>True to omit the legend, and with it the summary block and the restart markers. */
         final boolean hideLegend;
-        /** True to omit the grid lines. */
+        /** <p>True to omit the grid lines. */
         final boolean hideGrid;
-        /** True to omit the title derived from the stat name. */
+        /** <p>True to omit the title derived from the stat name. */
         final boolean hideTitle;
-        /** True to plot the event count instead of the stat itself. */
+        /** <p>True to plot the event count instead of the stat itself. */
         final boolean showEvents;
-        /** True to keep rrd4j's signature line. */
+        /** <p>True to keep rrd4j's signature line. */
         final boolean showCredit;
-        /** True to rule off each router restart inside the window. */
+        /** <p>True to rule off each router restart inside the window. */
         final boolean showRestarts;
-        /** Title to draw, or null to derive one from the stat name. */
+        /** <p>Title to draw, or null to derive one from the stat name. */
         final String titleOverride;
-        /** The tracked rate, for its period, stat name and description. */
+        /** <p>The tracked rate, for its period, stat name and description. */
         final Rate rate;
-        /** Extra series of a combined graph, in legend order; empty for a single-stat graph. */
+        /** <p>Extra series of a combined graph, in legend order; empty for a single-stat graph. */
         final List<GraphListener> extras;
 
         /**
-         * Draw the primary series as a line rather than a filled area. Set for combined
+         * <p>Draw the primary series as a line rather than a filled area. Set for combined
          * graphs: a filled primary hides whichever series crosses it, so every member of a
          * group is drawn the same way.
          */
         final boolean allLines;
-        /** Render every series as a translucent filled path under a thin line. @since 0.9.71+. */
+        /** <p>Render every series as a translucent filled path under a thin line. @since 0.9.71+. */
         final boolean fillSeries;
-        /** True to label the axis and the dates in UTC. */
+        /** <p>True to label the axis and the dates in UTC. */
         final boolean useUtc;
-        /** True to interpolate between samples instead of stepping. */
+        /** <p>True to interpolate between samples instead of stepping. */
         final boolean smooth;
-        /** True to keep the historical zero-floored y-axis ({@link #PROP_ZERO_BASE}). */
+        /** <p>True to keep the historical zero-floored y-axis ({@link #PROP_ZERO_BASE}). */
         final boolean forceZero;
-        /** Emit the plot geometry and series as JSON instead of drawing. @since 0.9.71+. */
+        /** <p>Emit the plot geometry and series as JSON instead of drawing. @since 0.9.71+. */
         final boolean meta;
-        /** Active UI language code, which selects the fonts and the translated title. */
+        /** <p>Active UI language code, which selects the fonts and the translated title. */
         final String lang;
-        /** The listener holding the RRD: the datasource, the archive rows and the clock. */
+        /** <p>The listener holding the RRD: the datasource, the archive rows and the clock. */
         final GraphListener listener;
 
-        /** Title derived from the rate stat name. */
+        /** <p>Title derived from the rate stat name. */
         String derivedTitle;
-        /** True to format values with no decimals, for counts and percentages. */
+        /** <p>True to format values with no decimals, for counts and percentages. */
         boolean noDecimalPlace;
-        /** True to format values with one decimal; two when both decimal flags are false. */
+        /** <p>True to format values with one decimal; two when both decimal flags are false. */
         boolean singleDecimalPlace;
-        /** 1000 or 1024, the divisor the stat's value format scales by. */
+        /** <p>1000 or 1024, the divisor the stat's value format scales by. */
         int base;
-        /** Font for the axis ticks and the unit text. */
+        /** <p>Font for the axis ticks and the unit text. */
         Font small;
-        /** Font for the legend rows. */
+        /** <p>Font for the legend rows. */
         Font legend;
-        /** Font for the title. */
+        /** <p>Font for the title. */
         Font title;
-        /** RRD4j format string the legend's min/max/avg/now figures are printed with. */
+        /** <p>RRD4j format string the legend's min/max/avg/now figures are printed with. */
         String numberFormat;
-        /** Theme colour of the restart rules. */
+        /** <p>Theme colour of the restart rules. */
         Color restartColor;
-        /** Date format for the legend and signature lines, UTC-aware when useUtc is set. */
+        /** <p>Date format for the legend and signature lines, UTC-aware when useUtc is set. */
         SimpleDateFormat legendSdf;
-        /** Date suffix for the legend/signature; " UTC" when rendering in UTC.
+        /** <p>Date suffix for the legend/signature; " UTC" when rendering in UTC.
          * Derived from useUtc here so every path prints a consistent label,
          * never a literal "null".
          */
         String timeLabel;
-        /** Datasource id plotted as the primary series. */
+        /** <p>Datasource id plotted as the primary series. */
         String plotName;
-        /** Legend description of the primary series. */
+        /** <p>Legend description of the primary series. */
         String descr;
-        /** Path of the primary listener's RRD file. */
+        /** <p>Path of the primary listener's RRD file. */
         String path;
-        /** The primary listener's datasource ids: index 0 is the stat, 1 the event count. */
+        /** <p>The primary listener's datasource ids: index 0 is the stat, 1 the event count. */
         String[] dsNames;
-        /** Unused; the extra series of a combined graph are configured from {@link #extras}. */
+        /** <p>Unused; the extra series of a combined graph are configured from {@link #extras}. */
         String plotName2;
-        /** Unused; the extra series take their legend description from their own listeners. */
+        /** <p>Unused; the extra series take their legend description from their own listeners. */
         String descr2;
-        /** Unused; the extra series take their RRD path from their own listeners. */
+        /** <p>Unused; the extra series take their RRD path from their own listeners. */
         String path2;
-        /** Unused; the extra series read their datasource ids from their own listeners. */
+        /** <p>Unused; the extra series read their datasource ids from their own listeners. */
         String[] dsNames2;
-        /** Unused; each series takes its stroke width from the theme at draw time. */
+        /** <p>Unused; each series takes its stroke width from the theme at draw time. */
         int linewidth;
-        /** Smallest finite value in the plotted window, NaN until resolved. */
+        /** <p>Smallest finite value in the plotted window, NaN until resolved. */
         double dataMin;
-        /** Largest finite value in the plotted window, NaN until resolved. */
+        /** <p>Largest finite value in the plotted window, NaN until resolved. */
         double dataMax;
 
         /**
-         * Builds the render configuration from its builder.
+         * <p>Builds the render configuration from its builder.
          *
          * @param b the builder holding the settings
          */
@@ -2109,7 +2109,7 @@ class GraphRenderer {
         }
 
         /**
-         * Starts the configuration for one render pass.
+         * <p>Starts the configuration for one render pass.
          *
          * @return an empty builder
          */
@@ -2117,62 +2117,62 @@ class GraphRenderer {
             return new Builder();
         }
 
-        /** Mutable counterpart of {@link GraphRenderConfig}; every setter returns itself. */
+        /** <p>Mutable counterpart of {@link GraphRenderConfig}; every setter returns itself. */
         static final class Builder {
-            /** Obtained from {@link GraphRenderConfig#builder}, the only place one is made. */
+            /** <p>Obtained from {@link GraphRenderConfig#builder}, the only place one is made. */
             Builder() {}
 
-            /** Window start, in wall-clock ms. */
+            /** <p>Window start, in wall-clock ms. */
             long start;
-            /** Window end, in wall-clock ms. */
+            /** <p>Window end, in wall-clock ms. */
             long end;
-            /** The rate's period in ms, which is also the archive step. */
+            /** <p>The rate's period in ms, which is also the archive step. */
             long period;
-            /** Frame width in pixels. */
+            /** <p>Frame width in pixels. */
             int width;
-            /** Frame height in pixels. */
+            /** <p>Frame height in pixels. */
             int height;
-            /** Periods in the window. */
+            /** <p>Periods in the window. */
             int periodCount;
-            /** Console theme name every colour, font and width is read from. */
+            /** <p>Console theme name every colour, font and width is read from. */
             String theme;
-            /** True to omit the legend, and with it the summary block and the restart markers. */
+            /** <p>True to omit the legend, and with it the summary block and the restart markers. */
             boolean hideLegend;
-            /** True to omit the grid lines. */
+            /** <p>True to omit the grid lines. */
             boolean hideGrid;
-            /** True to omit the title derived from the stat name. */
+            /** <p>True to omit the title derived from the stat name. */
             boolean hideTitle;
-            /** True to plot the event count instead of the stat itself. */
+            /** <p>True to plot the event count instead of the stat itself. */
             boolean showEvents;
-            /** True to keep rrd4j's signature line. */
+            /** <p>True to keep rrd4j's signature line. */
             boolean showCredit;
-            /** True to rule off each router restart inside the window. */
+            /** <p>True to rule off each router restart inside the window. */
             boolean showRestarts;
-            /** Title to draw, or null to derive one from the stat name. */
+            /** <p>Title to draw, or null to derive one from the stat name. */
             String titleOverride;
-            /** The tracked rate, for its period, stat name and description. */
+            /** <p>The tracked rate, for its period, stat name and description. */
             Rate rate;
-            /** Extra series of a combined graph, in legend order. */
+            /** <p>Extra series of a combined graph, in legend order. */
             List<GraphListener> extras;
-            /** True to draw the primary as a line rather than a filled area. */
+            /** <p>True to draw the primary as a line rather than a filled area. */
             boolean allLines;
-            /** True to render every series as a filled path under a thin line. */
+            /** <p>True to render every series as a filled path under a thin line. */
             boolean fillSeries;
-            /** True to label the axis and the dates in UTC. */
+            /** <p>True to label the axis and the dates in UTC. */
             boolean useUtc;
-            /** True to interpolate between samples instead of stepping. */
+            /** <p>True to interpolate between samples instead of stepping. */
             boolean smooth;
-            /** Emit the plot geometry and series as JSON instead of drawing the image. */
+            /** <p>Emit the plot geometry and series as JSON instead of drawing the image. */
             boolean meta;
-            /** True to keep the historical zero-floored y-axis. */
+            /** <p>True to keep the historical zero-floored y-axis. */
             boolean forceZero;
-            /** Active UI language code, which selects the fonts and the translated title. */
+            /** <p>Active UI language code, which selects the fonts and the translated title. */
             String lang;
-            /** The listener holding the RRD: the datasource, the archive rows and the clock. */
+            /** <p>The listener holding the RRD: the datasource, the archive rows and the clock. */
             GraphListener listener;
 
             /**
-             * Sets when the plotted window begins.
+             * <p>Sets when the plotted window begins.
              *
              * @param v window start, in wall-clock ms
              * @return this builder, for chaining calls
@@ -2180,7 +2180,7 @@ class GraphRenderer {
             Builder start(long v) { start = v; return this; }
 
             /**
-             * Sets when the plotted window ends.
+             * <p>Sets when the plotted window ends.
              *
              * @param v window end, in wall-clock ms
              * @return this builder, for chaining calls
@@ -2188,7 +2188,7 @@ class GraphRenderer {
             Builder end(long v) { end = v; return this; }
 
             /**
-             * Sets the archive step the window is measured in.
+             * <p>Sets the archive step the window is measured in.
              *
              * @param v the rate's period in ms, which is also the archive step
              * @return this builder, for chaining calls
@@ -2196,7 +2196,7 @@ class GraphRenderer {
             Builder period(long v) { period = v; return this; }
 
             /**
-             * Sets the frame width.
+             * <p>Sets the frame width.
              *
              * @param v frame width in pixels
              * @return this builder, for chaining calls
@@ -2204,7 +2204,7 @@ class GraphRenderer {
             Builder width(int v) { width = v; return this; }
 
             /**
-             * Sets the frame height.
+             * <p>Sets the frame height.
              *
              * @param v frame height in pixels
              * @return this builder, for chaining calls
@@ -2212,7 +2212,7 @@ class GraphRenderer {
             Builder height(int v) { height = v; return this; }
 
             /**
-             * Sets how many periods the window covers.
+             * <p>Sets how many periods the window covers.
              *
              * @param v periods in the window
              * @return this builder, for chaining calls
@@ -2220,7 +2220,7 @@ class GraphRenderer {
             Builder periodCount(int v) { periodCount = v; return this; }
 
             /**
-             * Selects the theme the frame is drawn in.
+             * <p>Selects the theme the frame is drawn in.
              *
              * @param v console theme name every colour, font and width is read from
              * @return this builder, for chaining calls
@@ -2228,7 +2228,7 @@ class GraphRenderer {
             Builder theme(String v) { theme = v; return this; }
 
             /**
-             * Chooses whether the legend, and everything drawn with it, is omitted.
+             * <p>Chooses whether the legend, and everything drawn with it, is omitted.
              *
              * @param v true to omit the legend and everything drawn with it
              * @return this builder, for chaining calls
@@ -2236,7 +2236,7 @@ class GraphRenderer {
             Builder hideLegend(boolean v) { hideLegend = v; return this; }
 
             /**
-             * Chooses whether the grid lines are omitted.
+             * <p>Chooses whether the grid lines are omitted.
              *
              * @param v true to omit the grid lines
              * @return this builder, for chaining calls
@@ -2244,7 +2244,7 @@ class GraphRenderer {
             Builder hideGrid(boolean v) { hideGrid = v; return this; }
 
             /**
-             * Chooses whether the title derived from the stat name is omitted.
+             * <p>Chooses whether the title derived from the stat name is omitted.
              *
              * @param v true to omit the title derived from the stat name
              * @return this builder, for chaining calls
@@ -2252,7 +2252,7 @@ class GraphRenderer {
             Builder hideTitle(boolean v) { hideTitle = v; return this; }
 
             /**
-             * Chooses whether the event count is plotted instead of the stat.
+             * <p>Chooses whether the event count is plotted instead of the stat.
              *
              * @param v true to plot the event count instead of the stat itself
              * @return this builder, for chaining calls
@@ -2260,7 +2260,7 @@ class GraphRenderer {
             Builder showEvents(boolean v) { showEvents = v; return this; }
 
             /**
-             * Chooses whether rrd4j's signature line is kept.
+             * <p>Chooses whether rrd4j's signature line is kept.
              *
              * @param v true to keep rrd4j's signature line
              * @return this builder, for chaining calls
@@ -2268,7 +2268,7 @@ class GraphRenderer {
             Builder showCredit(boolean v) { showCredit = v; return this; }
 
             /**
-             * Chooses whether each router restart is ruled off.
+             * <p>Chooses whether each router restart is ruled off.
              *
              * @param v true to rule off each router restart inside the window
              * @return this builder, for chaining calls
@@ -2276,7 +2276,7 @@ class GraphRenderer {
             Builder showRestarts(boolean v) { showRestarts = v; return this; }
 
             /**
-             * Sets the title, replacing the one derived from the stat name.
+             * <p>Sets the title, replacing the one derived from the stat name.
              *
              * @param v title to draw, or null to derive one from the stat name
              * @return this builder, for chaining calls
@@ -2284,7 +2284,7 @@ class GraphRenderer {
             Builder titleOverride(String v) { titleOverride = v; return this; }
 
             /**
-             * Sets the rate this pass plots.
+             * <p>Sets the rate this pass plots.
              *
              * @param v the tracked rate, for its period, stat name and description
              * @return this builder, for chaining calls
@@ -2292,7 +2292,7 @@ class GraphRenderer {
             Builder rate(Rate v) { rate = v; return this; }
 
             /**
-             * Plot a list of extra series alongside the primary.
+             * <p>Plot a list of extra series alongside the primary.
              *
              * @param v extra series to plot on the same graph, or null/empty for none
              * @return this builder, for chaining calls
@@ -2301,7 +2301,7 @@ class GraphRenderer {
             Builder extras(List<GraphListener> v) { extras = v; return this; }
 
             /**
-             * Draw the primary as a line rather than as a filled area.
+             * <p>Draw the primary as a line rather than as a filled area.
              *
              * @param v true to draw the primary as a line instead of a filled area
              * @return this builder, for chaining calls
@@ -2310,7 +2310,7 @@ class GraphRenderer {
             Builder allLines(boolean v) { allLines = v; return this; }
 
             /**
-             * Draw every series as a filled path under a thin line.
+             * <p>Draw every series as a filled path under a thin line.
              *
              * @param v render every series as a filled path under a thin line
              * @return this builder, for chaining calls
@@ -2319,7 +2319,7 @@ class GraphRenderer {
             Builder fillSeries(boolean v) { fillSeries = v; return this; }
 
             /**
-             * Plot one extra series alongside the primary, wrapped into the extras list.
+             * <p>Plot one extra series alongside the primary, wrapped into the extras list.
              *
              * @param v single extra series to plot on the same graph, or null
              * @return this builder, for chaining calls
@@ -2330,7 +2330,7 @@ class GraphRenderer {
             }
 
             /**
-             * Label the axis and the dates in UTC.
+             * <p>Label the axis and the dates in UTC.
              *
              * @param v true to label the axis and the dates in UTC
              * @return this builder, for chaining calls
@@ -2338,7 +2338,7 @@ class GraphRenderer {
             Builder useUtc(boolean v) { useUtc = v; return this; }
 
             /**
-             * Interpolate between samples instead of stepping.
+             * <p>Interpolate between samples instead of stepping.
              *
              * @param v true to interpolate between samples instead of stepping
              * @return this builder, for chaining calls
@@ -2346,7 +2346,7 @@ class GraphRenderer {
             Builder smooth(boolean v) { smooth = v; return this; }
 
             /**
-             * Ask for the plot metadata rather than a drawing.
+             * <p>Ask for the plot metadata rather than a drawing.
              *
              * @param v true to emit JSON
              * @return this builder, for chaining calls
@@ -2354,7 +2354,7 @@ class GraphRenderer {
             Builder meta(boolean v) { meta = v; return this; }
 
             /**
-             * Keep the historical zero-floored y-axis.
+             * <p>Keep the historical zero-floored y-axis.
              *
              * @param v true to keep the historical zero-floored y-axis
              * @return this builder, for chaining calls
@@ -2362,7 +2362,7 @@ class GraphRenderer {
             Builder forceZero(boolean v) { forceZero = v; return this; }
 
             /**
-             * Select the fonts and the translated title for one language.
+             * <p>Select the fonts and the translated title for one language.
              *
              * @param v active UI language code
              * @return this builder, for chaining calls
@@ -2370,7 +2370,7 @@ class GraphRenderer {
             Builder lang(String v) { lang = v; return this; }
 
             /**
-             * Name the listener whose RRD this pass plots.
+             * <p>Name the listener whose RRD this pass plots.
              *
              * @param v the listener holding the RRD to plot
              * @return this builder, for chaining calls
@@ -2378,7 +2378,7 @@ class GraphRenderer {
             Builder listener(GraphListener v) { listener = v; return this; }
 
             /**
-             * Freeze what has been set so far.
+             * <p>Freeze what has been set so far.
              *
              * @return the immutable configuration this builder has accumulated
              */
@@ -2389,7 +2389,7 @@ class GraphRenderer {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the message key to translate
      * @return the translated string; returned untranslated on Windows with a
@@ -2405,7 +2405,7 @@ class GraphRenderer {
     }
 
     /**
-     * Translate a string with a parameter.
+     * <p>Translate a string with a parameter.
      *
      * @param s the message key, with the value substituted for {0}
      * @param o the value replacing the {0} placeholder

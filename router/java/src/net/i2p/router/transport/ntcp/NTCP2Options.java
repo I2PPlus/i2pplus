@@ -4,32 +4,32 @@ import net.i2p.data.DataHelper;
 
 /**
  *
- * NTCP2 Padding/Dummy/Delay configuration for data phase.
+ * <p>NTCP2 Padding/Dummy/Delay configuration for data phase.
  * Any other options TBD.
  *
  * @since 0.9.36
  */
 class NTCP2Options {
 
-    /** Lowest padding ratio we will send at. */
+    /** <p>Lowest padding ratio we will send at. */
     private final float _sendMin;
-    /** Highest padding ratio we will send at. */
+    /** <p>Highest padding ratio we will send at. */
     private final float _sendMax;
-    /** Lowest padding ratio we will accept. */
+    /** <p>Lowest padding ratio we will accept. */
     private final float _recvMin;
-    /** Highest padding ratio we will accept. */
+    /** <p>Highest padding ratio we will accept. */
     private final float _recvMax;
-    /** Dummy data rate we send, in bytes per second. */
+    /** <p>Dummy data rate we send, in bytes per second. */
     private final int _sendDummy;
-    /** Dummy data rate we accept, in bytes per second. */
+    /** <p>Dummy data rate we accept, in bytes per second. */
     private final int _recvDummy;
-    /** Delay we ask the peer to apply, in milliseconds. */
+    /** <p>Delay we ask the peer to apply, in milliseconds. */
     private final int _sendDelay;
-    /** Delay we apply ourselves, in milliseconds. */
+    /** <p>Delay we apply ourselves, in milliseconds. */
     private final int _recvDelay;
 
     /**
-     * All params are as named.
+     * <p>All params are as named.
      *
      * @param sendMin the lowest padding ratio we will send at, 0.0 to 1.0
      * @param sendMax the highest padding ratio we will send at, 0.0 to 1.0
@@ -53,48 +53,48 @@ class NTCP2Options {
     }
 
     /**
-     * The send padding min.
+     * <p>The send padding min.
      * @return the send min
      */
     public float getSendMin() { return _sendMin; }
     /**
-     * The send padding max.
+     * <p>The send padding max.
      * @return the send max
      */
     public float getSendMax() { return _sendMax; }
     /**
-     * The receive padding min.
+     * <p>The receive padding min.
      * @return the recv min
      */
     public float getRecvMin() { return _recvMin; }
     /**
-     * The receive padding max.
+     * <p>The receive padding max.
      * @return the recv max
      */
     public float getRecvMax() { return _recvMax; }
     /**
-     * The send dummy data rate in bytes per second.
+     * <p>The send dummy data rate in bytes per second.
      * @return the send dummy
      */
     public int getSendDummy() { return _sendDummy; }
     /**
-     * The receive dummy data rate in bytes per second.
+     * <p>The receive dummy data rate in bytes per second.
      * @return the recv dummy
      */
     public int getRecvDummy() { return _recvDummy; }
     /**
-     * The send delay in milliseconds.
+     * <p>The send delay in milliseconds.
      * @return the send delay
      */
     public int getSendDelay() { return _sendDelay; }
     /**
-     * The receive delay in milliseconds.
+     * <p>The receive delay in milliseconds.
      * @return the recv delay
      */
     public int getRecvDelay() { return _recvDelay; }
 
     /**
-     * Merge our options with the peer's options.
+     * <p>Merge our options with the peer's options.
      * @param his the peer's advertised options, whose send values are clamped
      *            against our receive values and vice versa
      *  @return new merged options
@@ -120,7 +120,7 @@ class NTCP2Options {
     }
 
     /**
-     * Padding bytes per side, two dummy-rate bytes and two delay bytes.
+     * <p>Padding bytes per side, two dummy-rate bytes and two delay bytes.
      *
      * @param options the 12 byte options block from the peer's OBWH, as two
      * @return null on error
@@ -142,7 +142,7 @@ class NTCP2Options {
     }
 
     /**
-     * String representation of these padding options.
+     * <p>String representation of these padding options.
      */
     @Override
     public String toString() {

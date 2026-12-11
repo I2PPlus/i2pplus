@@ -3,7 +3,7 @@ package net.i2p.router.web.helpers;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Reusable SVG ring chart generator for health-ring dashboards.
+ * <p>Reusable SVG ring chart generator for health-ring dashboards.
  * Produces inline SVG markup compatible with the ring CSS in shared.css.
  *
  * @since 0.9.70+
@@ -11,60 +11,60 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class RingRenderer {
 
     /**
-     * Every {@link #renderRing} entry point and every arc and colour constant is static, so an
+     * <p>Every {@link #renderRing} entry point and every arc and colour constant is static, so an
      * instance carries nothing.
      */
     public RingRenderer() {}
 
-    /** Diameter of the ring gauge, in pixels. */
+    /** <p>Diameter of the ring gauge, in pixels. */
     private static final int RING_SIZE = 90;
-    /** Width of the ring band, in pixels. */
+    /** <p>Width of the ring band, in pixels. */
     private static final int RING_STROKE = 8;
-    /** Radius of the ring band's centre line, in pixels. */
+    /** <p>Radius of the ring band's centre line, in pixels. */
     private static final int RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
-    /** Circumference of that centre line, for the dash pattern. */
+    /** <p>Circumference of that centre line, for the dash pattern. */
     private static final double RING_CIRCUM = 2 * Math.PI * RING_RADIUS;
 
-    /** Mode: health (green/yellow/red), activity (blue/cyan). */
+    /** <p>Mode: health (green/yellow/red), activity (blue/cyan). */
     public static final String MODE_HEALTH = "health";
     /**
-     * Ring mode colouring the arc by how recently the peer was seen.
+     * <p>Ring mode colouring the arc by how recently the peer was seen.
      */
     public static final String MODE_ACTIVITY = "activity";
     /**
-     * Ring mode colouring the arc by the peer's transport latency.
+     * <p>Ring mode colouring the arc by the peer's transport latency.
      */
     public static final String MODE_LATENCY = "latency";
-    /** Mode: dual-arc ratio (green + red arcs showing a proportion). */
+    /** <p>Mode: dual-arc ratio (green + red arcs showing a proportion). */
     public static final String MODE_RATIO = "ratio";
-    /** Mode: neutral (green/yellow/cyan, never red — for uptime, metrics that aren't inherently bad). */
+    /** <p>Mode: neutral (green/yellow/cyan, never red — for uptime, metrics that aren't inherently bad). */
     public static final String MODE_NEUTRAL = "neutral";
-    /** Mode: anomaly — color by deviation from the router's own baseline, not an absolute cap. */
+    /** <p>Mode: anomaly — color by deviation from the router's own baseline, not an absolute cap. */
     public static final String MODE_ANOMALY = "anomaly";
 
     /**
-     * In anomaly mode, a stat above its baseline stays green while it is at
+     * <p>In anomaly mode, a stat above its baseline stays green while it is at
      * most this much higher than the baseline (a quarter), measured as
      * (current - baseline) / baseline.
      */
     static final double ANOMALY_GREEN_BAND = 0.25;
     /**
-     * In anomaly mode, a stat above its baseline stays yellow while it is at
+     * <p>In anomaly mode, a stat above its baseline stays yellow while it is at
      * most this much higher than the baseline (three quarters); beyond that
      * it is red.
      */
     static final double ANOMALY_YELLOW_BAND = 0.75;
 
-    /** Plot type: mini bars at the bottom of the ring. */
+    /** <p>Plot type: mini bars at the bottom of the ring. */
     public static final String PLOT_BARS = "bars";
-    /** Plot type: line chart clipped to the inner circle area. */
+    /** <p>Plot type: line chart clipped to the inner circle area. */
     public static final String PLOT_LINE = "line";
 
-    /** Counts the clip paths so each ring gets a unique id. */
+    /** <p>Counts the clip paths so each ring gets a unique id. */
     private static final AtomicInteger _clipId = new AtomicInteger();
 
     /**
-     * Render a single SVG ring chart.
+     * <p>Render a single SVG ring chart.
      *
      * @param score  0.0–1.0 fill level, or &lt; 0 for "collecting" (gray)
      * @param label  short label displayed below the percentage
@@ -76,7 +76,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a single SVG ring chart with a specified color mode.
+     * <p>Render a single SVG ring chart with a specified color mode.
      *
      * @param score  0.0–1.0 fill level, or &lt; 0 for "collecting" (gray)
      * @param label  short label displayed below the percentage
@@ -90,7 +90,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a single SVG ring chart with sparkline history.
+     * <p>Render a single SVG ring chart with sparkline history.
      *
      * @param score   0.0–1.0 fill level, or &lt; 0 for "collecting" (gray)
      * @param label   short label displayed below the percentage
@@ -105,7 +105,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a single SVG ring chart with sparkline history and configurable plot type.
+     * <p>Render a single SVG ring chart with sparkline history and configurable plot type.
      *
      * @param score    0.0–1.0 fill level, or &lt; 0 for "collecting" (gray)
      * @param label    short label displayed below the percentage
@@ -121,7 +121,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a ring with an explicit color class override.
+     * <p>Render a ring with an explicit color class override.
      * When {@code forcedColor} is non-null it is used for the arc/text/plot color
      * instead of the score-derived class (used by MODE_ANOMALY, where color reflects
      * deviation from baseline rather than the raw fill level).
@@ -188,7 +188,7 @@ public class RingRenderer {
     }
 
     /**
-     * Appends the SVG defs shared by the line plots.
+     * <p>Appends the SVG defs shared by the line plots.
      *
      * @param buf where the markup is written
      */
@@ -202,7 +202,7 @@ public class RingRenderer {
     }
 
     /**
-     * Appends one sparkline plot to the markup.
+     * <p>Appends one sparkline plot to the markup.
      *
      * @param buf where the markup is written
      * @param history the values to plot
@@ -265,7 +265,7 @@ public class RingRenderer {
     }
 
     /**
-     * Append sparkline bar chart to the SVG buffer.
+     * <p>Append sparkline bar chart to the SVG buffer.
      * Histogram bars rendered at the bottom of the ring area.
      *
      * @param buf the SVG buffer to append the bars to
@@ -308,7 +308,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a ring cell (ring + optional tooltip) for use inside a grid.
+     * <p>Render a ring cell (ring + optional tooltip) for use inside a grid.
      *
      * @param score   0.0–1.0 fill level
      * @param label   short label
@@ -321,7 +321,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a ring cell with a specified color mode.
+     * <p>Render a ring cell with a specified color mode.
      *
      * @param score   0.0–1.0 fill level
      * @param label   short label
@@ -336,7 +336,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a ring cell with sparkline history bars.
+     * <p>Render a ring cell with sparkline history bars.
      *
      * @param score   0.0–1.0 fill level
      * @param label   short label
@@ -352,7 +352,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a ring cell with an explicit color class override.
+     * <p>Render a ring cell with an explicit color class override.
      * When {@code forcedColor} is non-null it is used for the arc/text/plot color
      * instead of the score-derived class (used by MODE_ANOMALY).
      *
@@ -384,20 +384,21 @@ public class RingRenderer {
     }
 
     /**
-     * A section of a multi-section ring with a proportion and color class.
+     * <p>A section of a multi-section ring with a proportion and color class.
      * Values are normalized to sum to 1.0 at render time.
      */
     public static class RingSection {
-        /** proportion (0.0–1.0). */
+        /** <p>proportion (0.0–1.0). */
         public final double value;
         /**
+         * <p>
          * CSS color class: &quot;green&quot;, &quot;red&quot;, &quot;yellow&quot;, &quot;blue&quot;,
          * &quot;cyan&quot;, &quot;gray&quot;.
          */
         public final String cssClass;
 
         /**
-         * Holds one arc's share of the ring and the CSS class colouring it.
+         * <p>Holds one arc's share of the ring and the CSS class colouring it.
          *
          * @param value the proportion of the ring this arc covers, normalized with
          *              the other sections to sum to 1.0 at render time
@@ -410,7 +411,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a multi-section ring SVG with proportional colored arcs.
+     * <p>Render a multi-section ring SVG with proportional colored arcs.
      *
      * @param sections array of sections (values normalized to sum 1.0)
      * @param value    center text (e.g. &quot;70%&quot;)
@@ -454,7 +455,7 @@ public class RingRenderer {
     }
 
     /**
-     * Render a multi-section ring cell.
+     * <p>Render a multi-section ring cell.
      *
      * @param sections array of sections (values normalized to sum 1.0)
      * @param value    the text drawn in the center of the ring, HTML-escaped
@@ -480,7 +481,7 @@ public class RingRenderer {
     }
 
     /**
-     * Determine the CSS color class based on score, collecting state, and mode.
+     * <p>Determine the CSS color class based on score, collecting state, and mode.
      *
      * @param score      0.0–1.0 (never negative here)
      * @param collecting true if data is still being gathered
@@ -507,7 +508,7 @@ public class RingRenderer {
     }
 
     /**
-     * HTML-escape a string.
+     * <p>HTML-escape a string.
      *
      * @param s the text to escape, may be null
      * @return the text with &amp;, &lt;, &gt;, quotes and apostrophes escaped,

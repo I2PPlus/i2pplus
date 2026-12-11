@@ -16,29 +16,29 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Request wrapper to prevent XSS attacks.
+ * <p>Request wrapper to prevent XSS attacks.
  *
  * @since 0.9.14
  */
 public class XSSRequestWrapper extends HttpServletRequestWrapper {
     /**
-     * Whitelist of characters allowed in a parameter value, adapted from the
+     * <p>Whitelist of characters allowed in a parameter value, adapted from the
      * OWASP ESAPI validation patterns.
      *
      * See also: <a href="https://github.com/ESAPI/esapi-java-legacy/blob/develop/configuration/esapi/ESAPI.properties">ESAPI.properties</a>
      */
     private static final String NON_WIN_PATTERN = "^[\\p{L}\\p{Nd}.,:\\-\\/+=~\\[\\]?@_ \r\n]*$";
-    /** As above, with backslash added for Windows paths. */
+    /** <p>As above, with backslash added for Windows paths. */
     private static final String WIN_PATTERN     = "^[\\p{L}\\p{Nd}.,:\\-\\/+=~\\[\\]?@_ \r\n\\\\]*$";
-    /** Compiled whitelist for parameter values. */
+    /** <p>Compiled whitelist for parameter values. */
     private static final Pattern parameterValuePattern = Pattern.compile(SystemVersion.isWindows() ? WIN_PATTERN : NON_WIN_PATTERN);
-    /** Whitelist for header values, ASCII letters and common punctuation. */
+    /** <p>Whitelist for header values, ASCII letters and common punctuation. */
     private static final Pattern headerValuePattern = Pattern.compile("^[a-zA-Z0-9()\\-=\\*\\.\\?;,+\\/:&_ \"]*$");
-    /** Parameter prefix marking a value to pass through unfiltered. */
+    /** <p>Parameter prefix marking a value to pass through unfiltered. */
     private static final String NOFILTER = "nofilter_";
 
     /**
-     * Wraps a request so its parameters and headers are filtered of XSS payloads.
+     * <p>Wraps a request so its parameters and headers are filtered of XSS payloads.
      *
      * @param servletRequest the request being wrapped, whose parameters and headers are filtered
      */
@@ -47,7 +47,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * Parameter names starting with "nofilter_" will not be filtered.
+     * <p>Parameter names starting with "nofilter_" will not be filtered.
      * @return the parameter values
      */
     @Override
@@ -88,7 +88,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * Parameter names starting with "nofilter_" will not be filtered.
+     * <p>Parameter names starting with "nofilter_" will not be filtered.
      * @return the value submitted for this parameter once it has been checked
      *         against the whitelist, or null if the parameter is absent or its
      *         value did not match and was dropped
@@ -110,7 +110,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * The parameter names that still have a value.
+     * <p>The parameter names that still have a value.
      * <p>
      * A value that fails the whitelist is dropped, so a name can be present in the
      * request and have nothing to read. Enumerating it and then reading it gives
@@ -135,7 +135,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * Whether a parameter still has a usable value once the whitelist has run.
+     * <p>Whether a parameter still has a usable value once the whitelist has run.
      * Checked without the warning the accessor logs, so listing the names does not
      * report the same dropped parameter twice.
      *
@@ -154,7 +154,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * Parameter names starting with "nofilter_" will not be filtered.
+     * <p>Parameter names starting with "nofilter_" will not be filtered.
      * @return the parameter map
      */
     @Override
@@ -170,7 +170,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * Header with XSS patterns stripped.
+     * <p>Header with XSS patterns stripped.
      *
      * @return the value of the named header once it has been checked against the
      * whitelist, or null if the header is absent or its value did not
@@ -188,7 +188,7 @@ public class XSSRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * Removes cross-site scripting constructs from a value.
+     * <p>Removes cross-site scripting constructs from a value.
      *
      * @param value the value to clean
      * @param whitelistPattern characters that are always safe

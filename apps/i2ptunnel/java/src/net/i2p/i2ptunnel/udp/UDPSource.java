@@ -8,22 +8,22 @@ import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 
 /**
- * UDP source implementation for streaming data.
+ * <p>UDP source implementation for streaming data.
  */
 public class UDPSource implements Source, Runnable {
-    /** The socket datagrams are read from. */
+    /** <p>The socket datagrams are read from. */
     protected final DatagramSocket sock;
-    /** The consumer each received datagram is passed to. */
+    /** <p>The consumer each received datagram is passed to. */
     protected Sink sink;
-    /** The thread that reads from the socket and forwards to the sink. */
+    /** <p>The thread that reads from the socket and forwards to the sink. */
     protected final Thread thread;
-    /** The local port this source is bound to. */
+    /** <p>The local port this source is bound to. */
     private final int port;
-    /** Maximum UDP packet size. */
+    /** <p>Maximum UDP packet size. */
     public static final int MAX_SIZE = 15360;
 
     /**
-     * Creates a source listening on the specified port.
+     * <p>Creates a source listening on the specified port.
      *
      * @param port the local UDP port to listen on
      * @throws RuntimeException if the DatagramSocket cannot be opened
@@ -39,7 +39,7 @@ public class UDPSource implements Source, Runnable {
     }
 
     /**
-     * Creates a source using an existing socket (e.g., from {@link UDPSink}).
+     * <p>Creates a source using an existing socket (e.g., from {@link UDPSink}).
      *
      * @param sock the DatagramSocket to receive on
      */
@@ -50,7 +50,7 @@ public class UDPSource implements Source, Runnable {
     }
 
     /**
-     * Sets the sink for received UDP datagrams.
+     * <p>Sets the sink for received UDP datagrams.
      *
      * @param sink the sink to receive processed datagrams
      * @since 0.9.53
@@ -61,7 +61,7 @@ public class UDPSource implements Source, Runnable {
     }
 
     /**
-     * Starts the source thread to begin receiving UDP datagrams.
+     * <p>Starts the source thread to begin receiving UDP datagrams.
      *
      * @since 0.9.53
      */
@@ -70,7 +70,7 @@ public class UDPSource implements Source, Runnable {
     }
 
     /**
-     * Receives UDP datagrams in a loop and forwards them to the configured sink.
+     * <p>Receives UDP datagrams in a loop and forwards them to the configured sink.
      */
     public void run() {
         byte[] buf = new byte[MAX_SIZE];
@@ -98,7 +98,7 @@ public class UDPSource implements Source, Runnable {
     }
 
     /**
-     * Local port of the DatagramSocket we are receiving on.
+     * <p>Local port of the DatagramSocket we are receiving on.
      *
      * @return the local port of the DatagramSocket we are receiving on
      * @since 0.9.53
@@ -108,7 +108,7 @@ public class UDPSource implements Source, Runnable {
     }
 
     /**
-     * Stops the source thread and closes the socket.
+     * <p>Stops the source thread and closes the socket.
      *
      * @since 0.9.53
      */

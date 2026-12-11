@@ -6,7 +6,7 @@
 package org.cybergarage.upnp.device;
 
 /**
- * Utility class for SSDP NTS (Notification Sub-Type) header values.
+ * <p>Utility class for SSDP NTS (Notification Sub-Type) header values.
  *
  * <p>This class provides constants and utility methods for handling NTS header used in SSDP NOTIFY
  * messages. The NTS header specifies the sub-type of notification being sent.
@@ -27,18 +27,18 @@ package org.cybergarage.upnp.device;
  * @since 1.0
  */
 public class NTS {
-    /** default constructor */
+    /** <p>default constructor */
     public NTS() {}
 
-    /** Alive notification */
+    /** <p>Alive notification */
     public static final String ALIVE = "ssdp:alive";
-    /** Bye-bye notification */
+    /** <p>Bye-bye notification */
     public static final String BYEBYE = "ssdp:byebye";
-    /** Property change notification */
+    /** <p>Property change notification */
     public static final String PROPCHANGE = "upnp:propchange";
 
     /**
-     * Test whether an NTS header names an ssdp:alive notification.
+     * <p>Test whether an NTS header names an ssdp:alive notification.
      * @param ntsValue the NTS value to check
      * @return true if the value is non-null and begins with the "ssdp:alive" prefix
      */
@@ -48,7 +48,7 @@ public class NTS {
     }
 
     /**
-     * Test whether an NTS header names an ssdp:byebye notification.
+     * <p>Test whether an NTS header names an ssdp:byebye notification.
      * @param ntsValue the NTS value to check
      * @return true if the value is non-null and begins with the "ssdp:byebye" prefix
      */

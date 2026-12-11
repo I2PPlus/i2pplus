@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Which of the files the HTTP proxy serves for its own pages may be read
+ * <p>Which of the files the HTTP proxy serves for its own pages may be read
  * cross-origin.
  *
  * <p>The proxy serves its theme out of docs/themes under the reserved host
@@ -23,23 +23,23 @@ import org.junit.Test;
  */
 public class ThemeCorsDecisionTest {
 
-    /** Runs the decisions; it holds no state. */
+    /** <p>Runs the decisions; it holds no state. */
     public ThemeCorsDecisionTest() {}
 
-    /** The stylesheet is the file the lab read - 33,961 bytes of proxy.css. */
+    /** <p>The stylesheet is the file the lab read - 33,961 bytes of proxy.css. */
     @Test
     public void cssIsNotReadableCrossOrigin() {
         assertFalse(permitsAnyOrigin(headers("console/dark/proxy.css", "text/css; charset=UTF-8")));
         assertFalse(permitsAnyOrigin(headers("console/default/proxy.css", "text/css; charset=UTF-8")));
     }
 
-    /** A script tag is a no-CORS fetch, so a script needs no grant either. */
+    /** <p>A script tag is a no-CORS fetch, so a script needs no grant either. */
     @Test
     public void scriptsAreNotReadableCrossOrigin() {
         assertFalse(permitsAnyOrigin(headers("console/shared.js", "text/javascript")));
     }
 
-    /** Images and icons, including the SVG favicon, are no-CORS too. */
+    /** <p>Images and icons, including the SVG favicon, are no-CORS too. */
     @Test
     public void imagesAreNotReadableCrossOrigin() {
         assertFalse(permitsAnyOrigin(headers("console/default/images/i2plogo.png", "image/png")));
@@ -50,7 +50,7 @@ public class ThemeCorsDecisionTest {
     }
 
     /**
-     * A web font is the one asset the browser fetches in CORS mode, and the page
+     * <p>A web font is the one asset the browser fetches in CORS mode, and the page
      * that names it sits at the destination's host while the font sits at
      * proxy.i2p, so without the grant the theme falls back to a system font.
      */
@@ -62,7 +62,7 @@ public class ThemeCorsDecisionTest {
     }
 
     /**
-     * The grant follows the content type, not the name, so a file served as a
+     * <p>The grant follows the content type, not the name, so a file served as a
      * font is treated as one whatever it is called.
      */
     @Test
@@ -71,7 +71,7 @@ public class ThemeCorsDecisionTest {
         assertFalse(permitsAnyOrigin(headers("fonts/notafont.css", "text/css; charset=UTF-8")));
     }
 
-    /** A document, a PDF or a text file is not readable cross-origin either. */
+    /** <p>A document, a PDF or a text file is not readable cross-origin either. */
     @Test
     public void documentsAreNotReadableCrossOrigin() {
         assertFalse(permitsAnyOrigin(headers("docs/help.xhtml", "application/xhtml+xml")));
@@ -80,7 +80,7 @@ public class ThemeCorsDecisionTest {
         assertFalse(permitsAnyOrigin(headers("docs/index.html", "text/html; charset=UTF-8")));
     }
 
-    /** Every response still starts with the status line and its content type. */
+    /** <p>Every response still starts with the status line and its content type. */
     @Test
     public void theStatusAndTypeAreUnchanged() {
         String hdr = headers("console/dark/proxy.css", "text/css; charset=UTF-8");
@@ -88,7 +88,7 @@ public class ThemeCorsDecisionTest {
         assertTrue(hdr.contains("Content-Type: text/css; charset=UTF-8\r\n"));
     }
 
-    /** The block ends with the blank line that separates headers from body. */
+    /** <p>The block ends with the blank line that separates headers from body. */
     @Test
     public void theBlockEndsAtTheHeaderEnd() {
         String hdr = headers("console/dark/proxy.css", "text/css; charset=UTF-8");
@@ -97,7 +97,7 @@ public class ThemeCorsDecisionTest {
     }
 
     /**
-     * The caching rules are untouched by the CORS change: the theme is
+     * <p>The caching rules are untouched by the CORS change: the theme is
      * immutable, and everything else stays private.
      */
     @Test
@@ -111,13 +111,13 @@ public class ThemeCorsDecisionTest {
         assertFalse(permitsImmutable(headers("docs/manual.pdf", "application/pdf")));
     }
 
-    /** The connection is closed after one response, as this server does no pipelining. */
+    /** <p>The connection is closed after one response, as this server does no pipelining. */
     @Test
     public void theConnectionIsClosed() {
         assertTrue(headers("console/dark/proxy.css", "text/css; charset=UTF-8").contains("Connection: close\r\n"));
     }
 
-    /** The exact block for the file the lab read, pinned end to end. */
+    /** <p>The exact block for the file the lab read, pinned end to end. */
     @Test
     public void theCssBlockIsExact() {
         assertEquals("HTTP/1.1 200 OK\r\nContent-Type: text/css; charset=UTF-8\r\n" +
@@ -126,7 +126,7 @@ public class ThemeCorsDecisionTest {
     }
 
     /**
-     * The headers for one theme file.
+     * <p>The headers for one theme file.
      *
      * @param filename the path under docs/themes, as the request named it
      * @param type the content type chosen for it
@@ -137,7 +137,7 @@ public class ThemeCorsDecisionTest {
     }
 
     /**
-     * Whether the response lets any origin read it.
+     * <p>Whether the response lets any origin read it.
      *
      * @param hdr the header block under test
      * @return true if it carries the wildcard CORS grant
@@ -147,7 +147,7 @@ public class ThemeCorsDecisionTest {
     }
 
     /**
-     * Whether the response is the long-lived immutable one.
+     * <p>Whether the response is the long-lived immutable one.
      *
      * @param hdr the header block under test
      * @return true if it carries the immutable cache directive

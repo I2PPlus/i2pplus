@@ -4,7 +4,7 @@ import java.util.concurrent.atomic.LongAdder;
 import net.i2p.router.RouterContext;
 
 /**
- * Accumulates samples of a <em>mean</em> rate stat and emits one
+ * <p>Accumulates samples of a <em>mean</em> rate stat and emits one
  * {@code addRateData} per flush, so a hot path that samples a level once per
  * message or per 1KB fragment pays one stat lookup and one monitor per rate
  * period instead of one per sample.
@@ -44,18 +44,18 @@ import net.i2p.router.RouterContext;
  */
 class RateStatMeanBatch {
 
-    /** Sum of the values recorded. */
+    /** <p>Sum of the values recorded. */
     private final LongAdder _valueSum = new LongAdder();
-    /** Sum of the durations recorded, in ms. */
+    /** <p>Sum of the durations recorded, in ms. */
     private final LongAdder _durationSum = new LongAdder();
-    /** How many values were recorded. */
+    /** <p>How many values were recorded. */
     private final LongAdder _count = new LongAdder();
 
-    /** Start with no pending samples. */
+    /** <p>Start with no pending samples. */
     RateStatMeanBatch() {}
 
     /**
-     * Sample a level with no event duration.
+     * <p>Sample a level with no event duration.
      *
      * @param value the sampled level
      */
@@ -64,7 +64,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * Sample a level together with an event duration (the weight the rate
+     * <p>Sample a level together with an event duration (the weight the rate
      * counts alongside the value).
      *
      * @param value the sampled level
@@ -77,7 +77,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * Samples accumulated since the last flush.
+     * <p>Samples accumulated since the last flush.
      *
      * @return the number of unflushed samples
      */
@@ -86,7 +86,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * Mean of the values sampled since the last flush, truncated toward zero.
+     * <p>Mean of the values sampled since the last flush, truncated toward zero.
      *
      * @return the mean sampled value, 0 when nothing is pending
      */
@@ -95,7 +95,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * Mean of the durations sampled since the last flush, truncated toward zero.
+     * <p>Mean of the durations sampled since the last flush, truncated toward zero.
      *
      * @return the mean event duration, 0 when nothing is pending
      */
@@ -104,7 +104,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * Divide, guarding the empty batch.
+     * <p>Divide, guarding the empty batch.
      * <p>Integer division, so a mean is truncated toward zero: the error is
      * always in [0, 1) of a unit. Under one unit, never a unit in the
      * over-reporting direction — on a quantity that was never more precise
@@ -120,7 +120,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * Emit one sample covering everything accumulated so far and start over.
+     * <p>Emit one sample covering everything accumulated so far and start over.
      * Emits nothing when no sample is pending, because a zero-valued sample
      * would still raise the rate's event count and pull its average down.
      *
@@ -140,7 +140,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * As {@link #flush(RouterContext, String)}, but records the accumulated
+     * <p>As {@link #flush(RouterContext, String)}, but records the accumulated
      * event durations against the rate as well.  Use only where the call sites
      * being collapsed passed a duration, so the rate's event time keeps the
      * same meaning.
@@ -161,7 +161,7 @@ class RateStatMeanBatch {
     }
 
     /**
-     * Drop everything accumulated so far.
+     * <p>Drop everything accumulated so far.
      *
      * @since 0.9.71+
      */

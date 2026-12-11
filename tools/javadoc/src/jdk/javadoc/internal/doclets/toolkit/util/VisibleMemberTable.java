@@ -63,7 +63,7 @@ import jdk.javadoc.internal.doclets.toolkit.BaseOptions;
 import jdk.javadoc.internal.doclets.toolkit.PropertyUtils;
 
 /**
- * This class computes the main data structure for the doclet's
+ * <p>This class computes the main data structure for the doclet's
  * operations. Essentially, the implementation encapsulating the
  * javax.lang.model's view of what can be documented about a
  * type element's members.
@@ -117,7 +117,7 @@ public class VisibleMemberTable {
                 FIELDS, ANNOTATION_TYPE_MEMBER);
 
         /**
-         * {@return the set of possible member kinds for the summaries section of a type element}
+         * <p>{@return the set of possible member kinds for the summaries section of a type element}
          * @param kind the kind of type element being documented
          */
         public static Set<Kind> forSummariesOf(ElementKind kind) {
@@ -129,7 +129,7 @@ public class VisibleMemberTable {
         }
 
         /**
-         * {@return the set of possible member kinds for the details section of a type element}
+         * <p>{@return the set of possible member kinds for the details section of a type element}
          * @param kind the kind of type element being documented
          */
         public static Set<Kind> forDetailsOf(ElementKind kind) {
@@ -141,10 +141,10 @@ public class VisibleMemberTable {
         }
     }
 
-    /** The class or interface described by this table. */
+    /** <p>The class or interface described by this table. */
     private final TypeElement te;
     /**
-     * The superclass of {@link #te} or null if {@code te} is an
+     * <p>The superclass of {@link #te} or null if {@code te} is an
      * interface or {@code java.lang.Object}.
      */
     private final TypeElement parent;
@@ -155,21 +155,21 @@ public class VisibleMemberTable {
     private final VisibleMemberCache mcache;
 
     /**
-     * Tables for direct and indirect superclasses.
+     * <p>Tables for direct and indirect superclasses.
      *
      * Tables for superclasses must be unique: no class can appear multiple
      * times in the inheritance hierarchy for some other class.
      */
     private final Set<VisibleMemberTable> allSuperclasses;
     /**
-     * Tables for direct and indirect superinterfaces.
+     * <p>Tables for direct and indirect superinterfaces.
      *
      * Tables for superinterfaces might not be unique (i.e. an interface
      * may be added from different lineages).
      */
     private final List<VisibleMemberTable> allSuperinterfaces;
     /**
-     * Tables for direct superclass and direct superinterfaces.
+     * <p>Tables for direct superclass and direct superinterfaces.
      *
      * The position of a table for the superclass in the list is unspecified.
      */
@@ -180,7 +180,7 @@ public class VisibleMemberTable {
 
     //  FIXME: Figure out why it is one-one and not one-to-many.
     /**
-     * Maps a method m declared in {@code te} to a visible method m' in a
+     * <p>Maps a method m declared in {@code te} to a visible method m' in a
      * {@code te}'s supertype such that m overrides m'.
      */
     private final Map<ExecutableElement, OverrideInfo> overriddenMethodTable
@@ -222,7 +222,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns a list of all visible enclosed members of a type element,
+     * <p>Returns a list of all visible enclosed members of a type element,
      * and inherited members.
      * <p>
      * Notes:
@@ -245,7 +245,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns a list of visible enclosed members of a specified kind,
+     * <p>Returns a list of visible enclosed members of a specified kind,
      * filtered by the specified predicate.
      * @param kind the member kind
      * @param p the predicate used to filter the output
@@ -259,7 +259,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns a list of all enclosed members including any extra members.
+     * <p>Returns a list of all enclosed members including any extra members.
      * Typically called by various builders.
      *
      * @param kind the member kind
@@ -274,7 +274,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns a list of visible enclosed members of given kind,
+     * <p>Returns a list of visible enclosed members of given kind,
      * declared in this type element, and does not include
      * any inherited members or extra members.
      *
@@ -286,7 +286,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns the method overridden by the provided method, or {@code null}.
+     * <p>Returns the method overridden by the provided method, or {@code null}.
      *
      * Sometimes it's not possible to link to a method that a link, linkplain,
      * or see tag mentions. This is because the method is a "simple override"
@@ -314,7 +314,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * {@return true if the specified method is NOT a simple override of some
+     * <p>{@return true if the specified method is NOT a simple override of some
      * other method, otherwise false}
      *
      * @param e the method to check
@@ -327,7 +327,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns a set of visible type elements in this type element's lineage.
+     * <p>Returns a set of visible type elements in this type element's lineage.
      * <p>
      * This method returns the supertypes in the inheritance
      * order C, B, A, j.l.O. The superinterfaces however are
@@ -357,7 +357,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns true if this table contains visible members of
+     * <p>Returns true if this table contains visible members of
      * any kind, including inherited members.
      *
      * @return true if visible members are present.
@@ -371,7 +371,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns true if this table contains visible members of
+     * <p>Returns true if this table contains visible members of
      * the specified kind, including inherited members.
      *
      * @return true if visible members are present.
@@ -383,7 +383,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns the field for a property identified by any of the methods
+     * <p>Returns the field for a property identified by any of the methods
      * for that property.
      *
      * @param ee the method
@@ -396,7 +396,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns the getter method for a property identified by any of the methods
+     * <p>Returns the getter method for a property identified by any of the methods
      * for that property.
      *
      * @param ee the method
@@ -409,7 +409,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns the setter method for a property identified by any of the methods
+     * <p>Returns the setter method for a property identified by any of the methods
      * for that property.
      *
      * @param ee the method
@@ -422,7 +422,7 @@ public class VisibleMemberTable {
     }
 
     /**
-     * Returns the property method for a property identified by any of the methods
+     * <p>Returns the property method for a property identified by any of the methods
      * for that property.
      *
      * @param ee the method
@@ -1073,7 +1073,7 @@ public class VisibleMemberTable {
         }
 
         /**
-         * Returns a collection of interface methods which the method passed in the
+         * <p>Returns a collection of interface methods which the method passed in the
          * constructor is implementing. The search/build order is as follows:
          * <pre>
          * 1. Search in all the immediate interfaces which this method's class is

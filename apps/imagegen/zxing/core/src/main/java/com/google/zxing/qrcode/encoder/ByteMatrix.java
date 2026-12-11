@@ -19,21 +19,21 @@ package com.google.zxing.qrcode.encoder;
 import java.util.Arrays;
 
 /**
- * A mutable 2D matrix of byte-valued modules, used while assembling a QR code.
+ * <p>A mutable 2D matrix of byte-valued modules, used while assembling a QR code.
  * The upstream original was a 2D array of ints, but the cells only ever hold
  * -1, 0, and 1, so this keeps the memory smaller with bytes.
  */
 public final class ByteMatrix {
 
-  /** internal 2D array of bytes */
+  /** <p>internal 2D array of bytes */
   private final byte[][] bytes;
-  /** width of the matrix */
+  /** <p>width of the matrix */
   private final int width;
-  /** height of the matrix */
+  /** <p>height of the matrix */
   private final int height;
 
   /**
-   * Creates a new ByteMatrix with the specified dimensions.
+   * <p>Creates a new ByteMatrix with the specified dimensions.
    * @param width the width of the matrix
    * @param height the height of the matrix
    */
@@ -44,7 +44,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Returns the height of the matrix.
+   * <p>Returns the height of the matrix.
    *
    * @return the height of the matrix
    */
@@ -53,7 +53,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Returns the width of the matrix.
+   * <p>Returns the width of the matrix.
    *
    * @return the width of the matrix
    */
@@ -62,7 +62,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Gets the value at the specified coordinates.
+   * <p>Gets the value at the specified coordinates.
    * @param x the x coordinate
    * @param y the y coordinate
    * @return the byte value at the specified position
@@ -72,7 +72,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Returns the internal representation as bytes, in row-major order.
+   * <p>Returns the internal representation as bytes, in row-major order.
    *
    * @return an internal representation as bytes, in row-major order. array[y][x] represents point (x,y)
    */
@@ -81,7 +81,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Sets the value at the specified coordinates.
+   * <p>Sets the value at the specified coordinates.
    * @param x the x coordinate
    * @param y the y coordinate
    * @param value the byte value to set
@@ -91,7 +91,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Sets the value at the specified coordinates using an int value.
+   * <p>Sets the value at the specified coordinates using an int value.
    * @param x the x coordinate
    * @param y the y coordinate
    * @param value the int value to set (will be cast to byte)
@@ -101,7 +101,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Sets the value at the specified coordinates using a boolean value.
+   * <p>Sets the value at the specified coordinates using a boolean value.
    * @param x the x coordinate
    * @param y the y coordinate
    * @param value the boolean value to set (true = 1, false = 0)
@@ -111,7 +111,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Clears all cells in the matrix to the specified value.
+   * <p>Clears all cells in the matrix to the specified value.
    * @param value the byte value to set all cells to
    */
   public void clear(byte value) {
@@ -121,7 +121,7 @@ public final class ByteMatrix {
   }
 
   /**
-   * Matrix as text for debugging.
+   * <p>Matrix as text for debugging.
    *
    * @return a string representation of this ByteMatrix
    */

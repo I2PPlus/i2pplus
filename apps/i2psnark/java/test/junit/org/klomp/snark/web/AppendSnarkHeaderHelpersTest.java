@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for I2PSnarkServlet torrent-list header helpers extracted from
+ * <p>Tests for I2PSnarkServlet torrent-list header helpers extracted from
  * appendSnarkHeader: sort-cycle ladders and the shared URL joiner that
  * replaced six hand-rolled separator compositions (double-'?' bug).
  *

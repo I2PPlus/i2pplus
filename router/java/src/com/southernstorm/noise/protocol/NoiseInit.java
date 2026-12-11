@@ -6,101 +6,101 @@ import java.util.Arrays;
 import net.i2p.data.DataHelper;
 
 /**
- * I2P refactor to make Pattern IDs enums
+ * <p>I2P refactor to make Pattern IDs enums
  * Pulled out from HandshakeState and SymmetricState
  *
  * @since 0.9.70
  */
 public class NoiseInit {
 
-        /** Prevents instantiating the utility class. */
+        /** <p>Prevents instantiating the utility class. */
         private NoiseInit() {}
 
-        /** NTCP2 */
+        /** <p>NTCP2 */
         private static final String protocolName = "Noise_XKaesobfse+hs2+hs3_25519_ChaChaPoly_SHA256";
-        /** Ratchet */
+        /** <p>Ratchet */
         private static final String protocolName2 = "Noise_IKelg2+hs2_25519_ChaChaPoly_SHA256";
-        /** Tunnels */
+        /** <p>Tunnels */
         private static final String protocolName3 = "Noise_N_25519_ChaChaPoly_SHA256";
-        /** SSU2 */
+        /** <p>SSU2 */
         private static final String protocolName4 = "Noise_XKchaobfse+hs1+hs2+hs3_25519_ChaChaPoly_SHA256";
         /**
-         * Hybrid Ratchet MLKEM512
+         * <p>Hybrid Ratchet MLKEM512
          */
         private static final String protocolName5 = "Noise_IKhfselg2_25519+MLKEM512_ChaChaPoly_SHA256";
-        /** Hybrid Ratchet MLKEM768 */
+        /** <p>Hybrid Ratchet MLKEM768 */
         private static final String protocolName6 = "Noise_IKhfselg2_25519+MLKEM768_ChaChaPoly_SHA256";
-        /** Hybrid Ratchet MLKEM1024 */
+        /** <p>Hybrid Ratchet MLKEM1024 */
         private static final String protocolName7 = "Noise_IKhfselg2_25519+MLKEM1024_ChaChaPoly_SHA256";
         /**
-         * Hybrid NTCP2 MLKEM512
+         * <p>Hybrid NTCP2 MLKEM512
          */
         private static final String protocolName8 = "Noise_XKhfsaesobfse+hs2+hs3_25519+MLKEM512_ChaChaPoly_SHA256";
-        /** Hybrid NTCP2 MLKEM768 */
+        /** <p>Hybrid NTCP2 MLKEM768 */
         private static final String protocolName9 = "Noise_XKhfsaesobfse+hs2+hs3_25519+MLKEM768_ChaChaPoly_SHA256";
-        /** Hybrid NTCP2 MLKEM1024 */
+        /** <p>Hybrid NTCP2 MLKEM1024 */
         private static final String protocolName10 = "Noise_XKhfsaesobfse+hs2+hs3_25519+MLKEM1024_ChaChaPoly_SHA256";
         /**
-         * Hybrid SSU2 MLKEM512
+         * <p>Hybrid SSU2 MLKEM512
          */
         private static final String protocolName11 = "Noise_XKhfschaobfse+hs1+hs2+hs3_25519+MLKEM512_ChaChaPoly_SHA256";
-        /** Hybrid SSU2 MLKEM768 */
+        /** <p>Hybrid SSU2 MLKEM768 */
         private static final String protocolName12 = "Noise_XKhfschaobfse+hs1+hs2+hs3_25519+MLKEM768_ChaChaPoly_SHA256";
 
-        /** NTCP2 */
+        /** <p>NTCP2 */
         private static final String PATTERN_ID_XK = "XK";
         /**
-         * Pattern identifiers for Noise protocol handshake patterns.
+         * <p>Pattern identifiers for Noise protocol handshake patterns.
          */
         public enum PatternID {
-            /** NTCP2 */
+            /** <p>NTCP2 */
             XK(PATTERN_ID_XK, protocolName),
-            /** Ratchet */
+            /** <p>Ratchet */
             IK(PATTERN_ID_XK, protocolName2),
-            /** Tunnels */
+            /** <p>Tunnels */
             N(PATTERN_ID_XK, protocolName3),
-            /** Tunnels, no response expected */
+            /** <p>Tunnels, no response expected */
             N_NO_RESPONSE(PATTERN_ID_XK, protocolName3),
-            /** SSU2 */
+            /** <p>SSU2 */
             XK_SSU2(PATTERN_ID_XK, protocolName4),
-            /** Hybrid Ratchet MLKEM512 */
+            /** <p>Hybrid Ratchet MLKEM512 */
             IKHFS_512(PATTERN_ID_XK, protocolName5),
-            /** Hybrid Ratchet MLKEM768 */
+            /** <p>Hybrid Ratchet MLKEM768 */
             IKHFS_768(PATTERN_ID_XK, protocolName6),
-            /** Hybrid Ratchet MLKEM1024 */
+            /** <p>Hybrid Ratchet MLKEM1024 */
             IKHFS_1024(PATTERN_ID_XK, protocolName7),
-            /** Hybrid NTCP2 MLKEM512 */
+            /** <p>Hybrid NTCP2 MLKEM512 */
             XKHFS_512(PATTERN_ID_XK, protocolName8),
-            /** Hybrid NTCP2 MLKEM768 */
+            /** <p>Hybrid NTCP2 MLKEM768 */
             XKHFS_768(PATTERN_ID_XK, protocolName9),
-            /** Hybrid NTCP2 MLKEM1024 */
+            /** <p>Hybrid NTCP2 MLKEM1024 */
             XKHFS_1024(PATTERN_ID_XK, protocolName10),
-            /** Hybrid SSU2 MLKEM512 */
+            /** <p>Hybrid SSU2 MLKEM512 */
             XKHFS_512_SSU2(PATTERN_ID_XK, protocolName11),
-            /** Hybrid SSU2 MLKEM768 */
+            /** <p>Hybrid SSU2 MLKEM768 */
             XKHFS_768_SSU2(PATTERN_ID_XK, protocolName12);
 
-            /** The name prefix of the pattern. */
+            /** <p>The name prefix of the pattern. */
             private final String prefix;
-            /** The name identifying the pattern. */
+            /** <p>The name identifying the pattern. */
             private final String patternId;
-            /** The protocol name for the handshake. */
+            /** <p>The protocol name for the handshake. */
             private final String protoName;
-            /** The Diffie-Hellman cipher name. */
+            /** <p>The Diffie-Hellman cipher name. */
             private final String dh;
-            /** The symmetric cipher name. */
+            /** <p>The symmetric cipher name. */
             private final String scipher;
-            /** The hash algorithm name. */
+            /** <p>The hash algorithm name. */
             private final String shash;
-            /** The token list of the pattern. */
+            /** <p>The token list of the pattern. */
             private short[] pattern;
-            /** The initial chaining key. */
+            /** <p>The initial chaining key. */
             private final byte[] ck;
-            /** The initial handshake hash. */
+            /** <p>The initial handshake hash. */
             private final byte[] h;
 
             /**
-             * Parse the protocol name into its components, validate,
+             * <p>Parse the protocol name into its components, validate,
              * lookup the Pattern,
              * and generate initial CK and H
              *
@@ -145,43 +145,43 @@ public class NoiseInit {
             }
 
             /**
-             * Reports whether this is the Noise or NoisePSK family.
+             * <p>Reports whether this is the Noise or NoisePSK family.
              * @return the noise protocol family prefix, "Noise" or "NoisePSK"
              */
             public String getPrefix() { return prefix; }
             /**
-             * Reports which handshake pattern this protocol name selected.
+             * <p>Reports which handshake pattern this protocol name selected.
              * @return the pattern name as it appeared in the protocol name, e.g. "XX" or "XK"
              */
             public String getPatternID() { return patternId; }
             /**
-             * Reports the full protocol name this entry was parsed from.
+             * <p>Reports the full protocol name this entry was parsed from.
              * @return the full underscore-separated protocol name, e.g. "Noise_XKaes2gcm"
              */
             public String getProtocolName() { return protoName; }
             /**
-             * Reports which Diffie-Hellman method this protocol uses.
+             * <p>Reports which Diffie-Hellman method this protocol uses.
              * @return the Diffie-Hellman method named by the protocol name, e.g. "25519" or "MLKEM768"
              */
             public String getDH() { return dh; }
             /**
-             * Reports which AEAD cipher this protocol uses.
+             * <p>Reports which AEAD cipher this protocol uses.
              * @return the AEAD cipher named by the protocol name, e.g. "chacha20poly1305"
              */
             public String getCipher() { return scipher; }
             /**
-             * Reports which hash function this protocol uses.
+             * <p>Reports which hash function this protocol uses.
              * @return the hash function named by the protocol name, e.g. "SHA256" or "SHA512"
              */
             public String getHash() { return shash; }
             /**
-             * Reports the message and flag tokens of the handshake pattern.
+             * <p>Reports the message and flag tokens of the handshake pattern.
              * @return the message and flag tokens making up the handshake pattern
              */
             public short[] getPattern() { return pattern; }
 
             /**
-             * The chaining key every handshake of this pattern starts from, made by
+             * <p>The chaining key every handshake of this pattern starts from, made by
              * hashing the protocol name. Returned as a copy so a restarted handshake
              * cannot corrupt the state this pattern holds for the next one.
              *
@@ -191,7 +191,7 @@ public class NoiseInit {
             public byte[] getInitialCK() { return Arrays.copyOf(ck, ck.length); }
 
             /**
-             * The hash of the initial chaining key: the value the handshake's hash
+             * <p>The hash of the initial chaining key: the value the handshake's hash
              * chain starts from, before any handshake message is mixed in. Returned
              * as a copy so a restarted handshake cannot corrupt this pattern's state.
              *
@@ -201,7 +201,7 @@ public class NoiseInit {
             public byte[] getInitialH() { return Arrays.copyOf(h, h.length); }
 
             /**
-             * Lookup PatternID by string pattern ID
+             * <p>Lookup PatternID by string pattern ID
              * @param pid the pattern name to look up, e.g. "XK"
              * @return the enum constant whose pattern name equals pid
              * @throws IllegalArgumentException if not found
@@ -217,7 +217,7 @@ public class NoiseInit {
         }
 
         /**
-         * Moved from SymmetricState
+         * <p>Moved from SymmetricState
          *
          * @param protocolName the protocol name to hash, e.g. Noise_XK_25519_AESGCM_SHA256
          * @param shash the hash algorithm to use if the name is longer than 32 bytes

@@ -112,7 +112,7 @@ public class CryptixAESEngineTest extends TestCase {
     }
 
     /**
-     * Round trip through the JVM (system-AES) path, which only engages for
+     * <p>Round trip through the JVM (system-AES) path, which only engages for
      * payloads of at least 640 bytes on AES-NI/unlimited-policy JVMs. On
      * other JVMs this exercises the Cryptix fallback path, which is fine — the
      * test's job is a large-payload round trip.
@@ -133,7 +133,7 @@ public class CryptixAESEngineTest extends TestCase {
     }
 
     /**
-     * decrypt()'s contract tolerates a length that is not a multiple of 16: it
+     * <p>decrypt()'s contract tolerates a length that is not a multiple of 16: it
      * rounds the block count up and overruns the tail rather than rejecting the
      * call. encrypt() has a mod-16 guard and decrypt() deliberately does not, so
      * adding one would break this. The aligned prefix must still come out right.
@@ -158,7 +158,7 @@ public class CryptixAESEngineTest extends TestCase {
                                  java.util.Arrays.copyOfRange(orig, 0, 992)));
     }
 
-    /** Same session key object must reuse the memoized key spec. */
+    /** <p>Same session key object must reuse the memoized key spec. */
     public void testKeySpecReusedForSameSessionKey() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         SessionKey key = ctx.keyGenerator().generateSessionKey();
@@ -168,7 +168,7 @@ public class CryptixAESEngineTest extends TestCase {
         assertTrue("same key must reuse the same SecretKeySpec instance", a == b);
     }
 
-    /** A SessionKey's equals is value-based, so a new object with equal bytes must share the entry. */
+    /** <p>A SessionKey's equals is value-based, so a new object with equal bytes must share the entry. */
     public void testKeySpecSharesAcrossEqualKeyObjects() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         byte[] raw = ctx.keyGenerator().generateSessionKey().getData();
@@ -180,7 +180,7 @@ public class CryptixAESEngineTest extends TestCase {
         assertTrue("value-equal keys must share the memoized spec", a == b);
     }
 
-    /** Distinct keys must not collide in the cache. */
+    /** <p>Distinct keys must not collide in the cache. */
     public void testKeySpecDistinctForDistinctKeys() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         SessionKey k1 = ctx.keyGenerator().generateSessionKey();
@@ -191,7 +191,7 @@ public class CryptixAESEngineTest extends TestCase {
         assertTrue("distinct keys must not share a spec", a != b);
     }
 
-    /** The LRU must evict the least-recently-used entry once the bound is reached. */
+    /** <p>The LRU must evict the least-recently-used entry once the bound is reached. */
     public void testKeySpecCacheBoundedByLru() {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         CryptixAESEngine aes = new CryptixAESEngine(ctx);

@@ -10,7 +10,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests the metadata a graph hands to a client that wants a cursor readout.
+ * <p>Tests the metadata a graph hands to a client that wants a cursor readout.
  *
  * <p>A graph is served as an {@code <img>}, which makes the SVG an isolated document: script
  * does not run inside it and the page cannot read its DOM. The plot geometry and the series
@@ -22,7 +22,7 @@ import static org.junit.Assert.*;
 public class RrdGraphMetaTest {
 
     /**
-     * Image parameters as a completed render would leave them.
+     * <p>Image parameters as a completed render would leave them.
      *
      * @param magfact value-axis divisor applied to every plotted value; 0 or NaN reads as one
      * @param minval bottom of the y-axis range, in pre-scaling units
@@ -44,7 +44,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * A sourced plot element carrying the given values, bypassing the data processor.
+     * <p>A sourced plot element carrying the given values, bypassing the data processor.
      *
      * <p>Each call gets its own source name. A shared one would be folded away by the
      * deduplication in {@link RrdGraphMeta#populate}, so asking for "two series" this way would
@@ -57,11 +57,11 @@ public class RrdGraphMetaTest {
         return series("src" + (distinctSource++), Color.ORANGE, values);
     }
 
-    /** Source names for the no-argument-name fixture, so each is a series of its own. */
+    /** <p>Source names for the no-argument-name fixture, so each is a series of its own. */
     private static int distinctSource;
 
     /**
-     * A sourced plot element with an explicit name and paint, so a test can model two elements
+     * <p>A sourced plot element with an explicit name and paint, so a test can model two elements
      * over one source the way filled-path mode does.
      *
      * @param srcName source name the element reports, the key the metadata deduplicates on
@@ -84,7 +84,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * The plot rectangle must survive verbatim: it is what maps cursor pixels.
+     * <p>The plot rectangle must survive verbatim: it is what maps cursor pixels.
      *
      * <p>It is emitted as a conventional (left, top, width, height). ImageParameters carries
      * the *bottom* edge as yOrigin because SVG y grows downward and the value axis runs upward
@@ -99,7 +99,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * The regression, stated as arithmetic rather than as a rendering: the emitted top must be
+     * <p>The regression, stated as arithmetic rather than as a rendering: the emitted top must be
      * the top, so a cursor inside the rendered image can land inside the plot.
      */
     @Test
@@ -113,7 +113,7 @@ public class RrdGraphMetaTest {
                    top < 311);
     }
 
-    /** The time window must survive verbatim, in epoch seconds. */
+    /** <p>The time window must survive verbatim, in epoch seconds. */
     @Test
     public void theTimeWindowIsCarriedThrough() {
         RrdGraphMeta meta = metaOf(params(1D, 0, 100), series(1, 2, 3));
@@ -123,7 +123,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * The axis prints {@code axisval / magfact}, so both the bounds and the series are
+     * <p>The axis prints {@code axisval / magfact}, so both the bounds and the series are
      * divided by the same factor. If only one were, a client inverting linearly would place
      * the readout off the line it is describing.
      */
@@ -137,7 +137,7 @@ public class RrdGraphMetaTest {
         assertTrue(json, json.contains("series\":[[0.0,100.0,200.0]]"));
     }
 
-    /** A magfact of zero or NaN would divide every value away; fall back to unscaled. */
+    /** <p>A magfact of zero or NaN would divide every value away; fall back to unscaled. */
     @Test
     public void aMissingMagnitudeIsTreatedAsOne() {
         RrdGraphMeta meta = metaOf(params(0D, 0, 100), series(5, 6));
@@ -145,7 +145,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * A gap in a series is a null sample, not a value. Emitting it as NaN would produce a
+     * <p>A gap in a series is a null sample, not a value. Emitting it as NaN would produce a
      * document that is not valid JSON and a client that reports a number the series never took.
      */
     @Test
@@ -154,14 +154,14 @@ public class RrdGraphMetaTest {
         assertTrue(meta.toJson(), meta.toJson().contains("series\":[[1.0,null,3.0]]"));
     }
 
-    /** Several series come back in plot order, so a client can label each. */
+    /** <p>Several series come back in plot order, so a client can label each. */
     @Test
     public void everySeriesIsCarriedInOrder() {
         RrdGraphMeta meta = metaOf(params(1D, 0, 100), series(1, 2), series(3, 4));
         assertTrue(meta.toJson(), meta.toJson().contains("series\":[[1.0,2.0],[3.0,4.0]]"));
     }
 
-    /** Non-sourced plot elements (horizontal rules, vertical rules) carry no series. */
+    /** <p>Non-sourced plot elements (horizontal rules, vertical rules) carry no series. */
     @Test
     public void rulesAndOtherUnsourcedElementsAreSkipped() {
         List<PlotElement> pes = new ArrayList<>();
@@ -173,7 +173,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * A flat or empty graph has a zero-height range; dividing by it would produce infinities,
+     * <p>A flat or empty graph has a zero-height range; dividing by it would produce infinities,
      * so it must report itself unusable rather than hand out a domain.
      */
     @Test
@@ -190,13 +190,13 @@ public class RrdGraphMetaTest {
         assertFalse("no series", noSeries.isInvertible());
     }
 
-    /** A usable graph must say so, or every client skips it. */
+    /** <p>A usable graph must say so, or every client skips it. */
     @Test
     public void aUsableDomainIsInvertible() {
         assertTrue(metaOf(params(1D, 0, 100), series(1, 2, 3)).isInvertible());
     }
     /**
-     * The swatch colour is the line's own colour, taken from the element that drew it, so it
+     * <p>The swatch colour is the line's own colour, taken from the element that drew it, so it
      * cannot drift from the graph's legend when a theme changes.
      */
     @Test
@@ -208,7 +208,7 @@ public class RrdGraphMetaTest {
         assertTrue(json, json.contains("\"colors\":[\"#0cc0c0\",\"#ff4400\"]"));
     }
 
-    /** A translucent line keeps its alpha, so a swatch over the graph is not opaque by accident. */
+    /** <p>A translucent line keeps its alpha, so a swatch over the graph is not opaque by accident. */
     @Test
     public void aTranslucentColourKeepsItsAlpha() {
         RrdGraphMeta meta = metaOf(params(1D, 0, 100), series("a", new Color(0, 0, 0, 0x80), 1));
@@ -216,7 +216,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * A gradient fill has no single colour to put in a square, so it yields null and the client
+     * <p>A gradient fill has no single colour to put in a square, so it yields null and the client
      * falls back to the stylesheet's own colour rather than inventing one.
      */
     @Test
@@ -227,7 +227,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * Filled-path mode plots an area and then a line over one source, so iterating the elements
+     * <p>Filled-path mode plots an area and then a line over one source, so iterating the elements
      * verbatim would report that source twice and a readout would print the number twice. The
      * line wins: it is added last, is drawn on top, and is the one carrying the legend.
      */
@@ -244,7 +244,7 @@ public class RrdGraphMetaTest {
     }
 
     /**
-     * Order follows first appearance, so the series stay in legend order; the values and colour
+     * <p>Order follows first appearance, so the series stay in legend order; the values and colour
      * come from the last element seen for that source, which is the line drawn over the fill.
      */
     @Test

@@ -1,24 +1,24 @@
 package freenet.support.CPUInformation;
 
 /**
- * Moved out of CPUID.java
+ * <p>Moved out of CPUID.java
  * @since 0.8.7
  */
 class VIAInfoImpl extends CPUIDCPUInfo implements VIACPUInfo {
 
     /**
-     * The model string and the C3 and Nano flags are computed once by the static
+     * <p>The model string and the C3 and Nano flags are computed once by the static
      * initialiser, so an instance adds nothing to them.
      */
     VIAInfoImpl() {}
 
-    /** True if the CPU takes C3 instructions. */
+    /** <p>True if the CPU takes C3 instructions. */
     private static boolean isC3Compatible;
-    /** True if the CPU takes Nano instructions. */
+    /** <p>True if the CPU takes Nano instructions. */
     private static boolean isNanoCompatible;
 
     /**
-     * The CPU's model string, null if it could not be read; a non-null model
+     * <p>The CPU's model string, null if it could not be read; a non-null model
      * means the CPU was correctly identified as a VIA.
      */
     private static final String smodel = identifyCPU();
@@ -43,7 +43,7 @@ class VIAInfoImpl extends CPUIDCPUInfo implements VIACPUInfo {
 
 
     /**
-     * Reads the CPU's model string from /proc.
+     * <p>Reads the CPU's model string from /proc.
      *
      * @return the model, null if it cannot be read
      */

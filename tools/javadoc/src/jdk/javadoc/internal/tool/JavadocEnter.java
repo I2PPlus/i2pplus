@@ -39,7 +39,7 @@ import static com.sun.tools.javac.code.Kinds.Kind.*;
 import com.sun.tools.javac.main.JavaCompiler;
 
 /**
- * Javadoc's own enter phase does a few things above and beyond that
+ * <p>Javadoc's own enter phase does a few things above and beyond that
  * done by javac.
  */
 public class JavadocEnter extends Enter {
@@ -98,7 +98,7 @@ public class JavadocEnter extends Enter {
         }
     }
 
-    /** Don't complain about a duplicate class. */
+    /** <p>Don't complain about a duplicate class. */
     @Override
     protected void duplicateClass(DiagnosticPosition pos, ClassSymbol c) {}
 

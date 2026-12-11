@@ -8,7 +8,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Processes DatabaseSearchReplyMessage responses during iterative searches.
+ * <p>Processes DatabaseSearchReplyMessage responses during iterative searches.
  * <p>
  * Handles the followup lookups for RouterInfo entries returned in DSRM messages
  * during iterative Kademlia searches. For each peer hash in the reply, determines
@@ -27,17 +27,17 @@ import net.i2p.util.Log;
  */
 
 class IterativeLookupJob extends JobImpl {
-    /** One hour's duration, in ms. */
+    /** <p>One hour's duration, in ms. */
     private static final long ONE_HOUR_MS = 60 * 60 * 1000L;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The reply being explored. */
+    /** <p>The reply being explored. */
     private final DatabaseSearchReplyMessage _dsrm;
-    /** The search this reply belongs to. */
+    /** <p>The search this reply belongs to. */
     private final IterativeSearchJob _search;
 
     /**
-     * Chase the hashes from the received DatabaseSearchReplyMessage,
+     * <p>Chase the hashes from the received DatabaseSearchReplyMessage,
      * starting a followup search for each.
      * @param ctx the router context, used for logging and for scheduling the followup jobs
      * @param dsrm the search reply being chased, supplying the hashes to look up
@@ -132,7 +132,7 @@ class IterativeLookupJob extends JobImpl {
     }
 
     /**
-     * The line for a search reply that has been taken apart: who sent it, what
+     * <p>The line for a search reply that has been taken apart: who sent it, what
      * we were looking for, and what came of the hashes it named.
      * <p>
      * The line used to name the I2NP message type instead of saying what the

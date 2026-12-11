@@ -1,19 +1,19 @@
 package org.bouncycastle.pqc.crypto.mlkem;
 
 /**
- * Number Theoretic Transform (NTT) implementation for ML-KEM operations.
+ * <p>Number Theoretic Transform (NTT) implementation for ML-KEM operations.
  * Provides efficient polynomial multiplication using number theoretic transforms.
  */
 class Ntt
 {
     /**
-     * Create an instance. Every operation in this class is static, so the
+     * <p>Create an instance. Every operation in this class is static, so the
      * instance carries no state.
      */
     public Ntt() {}
 
     /**
-     * Zeta multipliers for the forward transform, one per butterfly stage.
+     * <p>Zeta multipliers for the forward transform, one per butterfly stage.
      */
     public static final short[] nttZetas = new short[]{
         2285, 2571, 2970, 1812, 1493, 1422, 287, 202, 3158, 622, 1577, 182, 962,
@@ -28,7 +28,7 @@ class Ntt
         478, 3221, 3021, 996, 991, 958, 1869, 1522, 1628};
 
     /**
-     * Zeta multipliers for the inverse transform, in the reverse of the forward order.
+     * <p>Zeta multipliers for the inverse transform, in the reverse of the forward order.
      */
     public static final short[] nttZetasInv = new short[]{
         1701, 1807, 1460, 2371, 2338, 2333, 308, 108, 2851, 870, 854, 1510, 2535,
@@ -43,7 +43,7 @@ class Ntt
         3127, 3042, 1907, 1836, 1517, 359, 758, 1441};
 
     /**
-     * Apply the forward number theoretic transform to a degree-254 polynomial.
+     * <p>Apply the forward number theoretic transform to a degree-254 polynomial.
      * @param inp the 256 coefficients to transform in place
      * @return a new array holding the forward number theoretic transform of inp
      */
@@ -72,7 +72,7 @@ class Ntt
     }
 
     /**
-     * Apply the inverse number theoretic transform to a transformed polynomial.
+     * <p>Apply the inverse number theoretic transform to a transformed polynomial.
      * @param inp the 256 coefficients to transform back
      * @return a new array holding the inverse number theoretic transform of inp
      */
@@ -107,7 +107,7 @@ class Ntt
     }
 
     /**
-     * Multiply two coefficients modulo q, in Montgomery form.
+     * <p>Multiply two coefficients modulo q, in Montgomery form.
      * @param a the first multiplicand, a signed short coefficient
      * @param b the second multiplicand, a signed short coefficient
      * @return the Montgomery reduction of the product of a and b, modulo q
@@ -118,7 +118,7 @@ class Ntt
     }
 
     /**
-     * Multiply two degree-1 polynomials, scaling the leading product by a stage zeta.
+     * <p>Multiply two degree-1 polynomials, scaling the leading product by a stage zeta.
      * @param outPoly the polynomial receiving the two computed coefficients
      * @param outIndex the index in outPoly at which to store them
      * @param a0 the first coefficient of the left operand polynomial

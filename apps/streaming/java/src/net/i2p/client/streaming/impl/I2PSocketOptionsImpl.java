@@ -5,35 +5,35 @@ import net.i2p.client.streaming.I2PSocketOptions;
 import net.i2p.util.SystemVersion;
 
 /**
- * Define the configuration for streaming and verifying data on the socket.
+ * <p>Define the configuration for streaming and verifying data on the socket.
  * Use {@link net.i2p.client.streaming.I2PSocketManager#buildOptions} to get one of these.
  */
 class I2PSocketOptionsImpl implements I2PSocketOptions {
-    /** How long a connect may wait, in ms. */
+    /** <p>How long a connect may wait, in ms. */
     private long _connectTimeout;
     /**
-     * Absolute cap on the connect wait, in ms; 0 means use the router-wide
+     * <p>Absolute cap on the connect wait, in ms; 0 means use the router-wide
      * {@link I2PSocketOptions#PROP_MAX_CONNECT_TIMEOUT} default.
      */
     private long _maxConnectTimeout;
-    /** How long a read may wait, in ms. */
+    /** <p>How long a read may wait, in ms. */
     private long _readTimeout;
-    /** How long a write may wait, in ms. */
+    /** <p>How long a write may wait, in ms. */
     private long _writeTimeout;
-    /** Largest send or receive buffer allowed, in bytes. */
+    /** <p>Largest send or receive buffer allowed, in bytes. */
     private int _maxBufferSize;
-    /** The local port of the socket. */
+    /** <p>The local port of the socket. */
     private int _localPort;
-    /** The remote port of the socket. */
+    /** <p>The remote port of the socket. */
     private int _remotePort;
     /**
-     * True when a connect using these options ignores the escalating
+     * <p>True when a connect using these options ignores the escalating
      * per-destination connect cooldown, see {@link #PROP_SKIP_CONNECT_COOLDOWN}.
      */
     private boolean _skipConnectCooldown;
 
     /**
-     * Default max buffer size.  Platform-dependent: a slow system, or one
+     * <p>Default max buffer size.  Platform-dependent: a slow system, or one
      * reporting less than 512 MB of memory, gets 512 KB, everything else 1 MB
      * (see the sizing below).
      */
@@ -42,12 +42,12 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
         512*1024 :
         // Normal systems: 1730 * (1.5*384 + 2) = 998KB, rounded to 1MB for safety margin
         1024*1024;
-    /** Default read timeout in ms; -1 means block forever. */
+    /** <p>Default read timeout in ms; -1 means block forever. */
     public static final int DEFAULT_READ_TIMEOUT = -1;
-    /** Default write timeout in ms; -1 means never time out. */
+    /** <p>Default write timeout in ms; -1 means never time out. */
     public static final int DEFAULT_WRITE_TIMEOUT = -1;
     /**
-     * Default base connect timeout in ms (30 seconds).  This is the pre-scaling
+     * <p>Default base connect timeout in ms (30 seconds).  This is the pre-scaling
      * window only: the effective window is scaled by the connect timeout
      * multiplier and capped at the absolute max connect timeout (75 seconds
      * by default), so a caller setting a longer value still waits no longer
@@ -56,7 +56,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     public static final int DEFAULT_CONNECT_TIMEOUT = 30*1000;
 
     /**
-     * Max buffer size, connect timeout, read timeout, and write timeout
+     * <p>Max buffer size, connect timeout, read timeout, and write timeout
      * from System properties. Does not set local port or remote port.
      */
     public I2PSocketOptionsImpl() {
@@ -64,7 +64,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Initializes from System properties then copies over all options.
+     * <p>Initializes from System properties then copies over all options.
      * @param opts may be null
      */
     public I2PSocketOptionsImpl(I2PSocketOptions opts) {
@@ -82,7 +82,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Max buffer size, connect timeout, read timeout, and write timeout
+     * <p>Max buffer size, connect timeout, read timeout, and write timeout
      * from properties. Does not set local port or remote port.
      * <p>
      * A property absent from opts, or one that does not parse as an integer,
@@ -95,7 +95,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Max buffer size, connect timeout, read timeout, and write timeout
+     * <p>Max buffer size, connect timeout, read timeout, and write timeout
      * from properties. Does not set local port or remote port.
      * <p>
      * Only the properties present in opts are applied. Anything absent from
@@ -119,7 +119,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Max buffer size, connect timeout, read timeout, and write timeout
+     * <p>Max buffer size, connect timeout, read timeout, and write timeout
      * from properties. Does not set local port or remote port.
      *
      * @param opts options properties to read the four settings from
@@ -133,7 +133,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Parse a boolean property value, with a default on failure. Only "true"
+     * <p>Parse a boolean property value, with a default on failure. Only "true"
      * (case-insensitive) enables; anything else is the default.
      *
      * @param opts properties to read from, null yields the default
@@ -148,7 +148,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Parse an integer property value, with a default on failure.
+     * <p>Parse an integer property value, with a default on failure.
      *
      * @param opts properties to read from, null yields the default
      * @param name the property name to look up
@@ -170,7 +170,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Not part of the API, not for external use.
+     * <p>Not part of the API, not for external use.
      *
      * @param opts properties to read from, null yields the default
      * @param name the property name to look up
@@ -192,7 +192,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Base time to wait for the ACK from a SYN, in milliseconds.
+     * <p>Base time to wait for the ACK from a SYN, in milliseconds.
      * <p>
      * The stored value is un-scaled; the effective connect window adds the
      * connect delay on the delayed-SYN path, is scaled by the connect timeout
@@ -210,7 +210,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Define how long we will wait for the ACK from a SYN, in milliseconds.
+     * <p>Define how long we will wait for the ACK from a SYN, in milliseconds.
      * <p>
      * The value is stored un-scaled; see {@link #getConnectTimeout}.
      * <p>
@@ -224,7 +224,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Absolute cap on the time an outbound connect waits for a SYN ACK, in ms.
+     * <p>Absolute cap on the time an outbound connect waits for a SYN ACK, in ms.
      * <p>
      * 0 (the default) is not a real cap: the router-wide
      * {@link I2PSocketOptions#PROP_MAX_CONNECT_TIMEOUT} value is used instead.
@@ -242,7 +242,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Set an absolute cap on the time an outbound connect waits for a SYN ACK.
+     * <p>Set an absolute cap on the time an outbound connect waits for a SYN ACK.
      * Overrides the router-wide {@link I2PSocketOptions#PROP_MAX_CONNECT_TIMEOUT}
      * value for this socket.
      *
@@ -255,7 +255,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * What is the longest we'll block on the input stream while waiting
+     * <p>What is the longest we'll block on the input stream while waiting
      * for more data.  If this value is exceeded, the read() throws
      * SocketTimeoutException.
      * <p>
@@ -269,7 +269,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * What is the longest we'll block on the input stream while waiting
+     * <p>What is the longest we'll block on the input stream while waiting
      * for more data.  If this value is exceeded, the read() throws
      * SocketTimeoutException.
      * <p>
@@ -283,7 +283,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * How much data will we accept that hasn't been written out yet.  After
+     * <p>How much data will we accept that hasn't been written out yet.  After
      * this amount has been exceeded, subsequent .write calls will block until
      * either some data is removed or the connection is closed.  If this is
      * less than or equal to zero, there is no limit (warning: can eat ram)
@@ -298,7 +298,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * How much data will we accept that hasn't been written out yet.  After
+     * <p>How much data will we accept that hasn't been written out yet.  After
      * this amount has been exceeded, subsequent .write calls will block until
      * either some data is removed or the connection is closed.  If this is
      * less than or equal to zero, there is no limit (warning: can eat ram)
@@ -313,7 +313,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * What is the longest we'll block on the output stream while waiting
+     * <p>What is the longest we'll block on the output stream while waiting
      * for the data to flush.  If this value is exceeded, the write() throws
      * InterruptedIOException.  If this is less than or equal to zero, there
      * is no timeout.
@@ -327,7 +327,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * What is the longest we'll block on the output stream while waiting
+     * <p>What is the longest we'll block on the output stream while waiting
      * for the data to flush.  If this value is exceeded, the write() throws
      * InterruptedIOException.  If this is less than or equal to zero, there
      * is no timeout.
@@ -341,7 +341,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * The remote port.
+     * <p>The remote port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
@@ -350,7 +350,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * The remote port.
+     * <p>The remote port.
      * @param port 0 - 65535
      * @throws IllegalArgumentException if port is outside 0 - 65535
      * @since 0.8.9
@@ -363,7 +363,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * The local port.
+     * <p>The local port.
      * @return Default I2PSession.PORT_UNSPECIFIED (0) or PORT_ANY (0)
      * @since 0.8.9
      */
@@ -372,7 +372,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * The local port.
+     * <p>The local port.
      * Zero (default) means you will receive traffic on all ports.
      * Nonzero means you will get traffic ONLY for that port, use with care,
      * as most applications do not specify a remote port.
@@ -387,7 +387,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Is a connect using these options exempt from the escalating
+     * <p>Is a connect using these options exempt from the escalating
      * per-destination connect cooldown?
      *
      * @return true when a running cooldown does not refuse the connect
@@ -398,7 +398,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     }
 
     /**
-     * Exempt a connect using these options from the escalating per-destination
+     * <p>Exempt a connect using these options from the escalating per-destination
      * connect cooldown. Set it for the later legs of a tunnel-failover walk,
      * whose whole purpose is to reach this destination over another outbound
      * tunnel; leave it false for a caller retrying over the same path.

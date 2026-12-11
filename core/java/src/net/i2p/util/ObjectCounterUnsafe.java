@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Non-thread-safe counter for tracking occurrences of objects.
+ * <p>Non-thread-safe counter for tracking occurrences of objects.
  * <p>This class provides a lightweight alternative to ObjectCounter for
  * single-threaded scenarios. It offers better performance with reduced
  * object churn by using primitive integers instead of AtomicInteger.</p>
@@ -26,17 +26,17 @@ import java.util.Set;
  * @since 0.9.58
  */
 public class ObjectCounterUnsafe<K> {
-    /** Counts by key. */
+    /** <p>Counts by key. */
     private final HashMap<K, Int> map = new HashMap<>();
 
     /**
-     * A counter holding no entries; the backing map starts empty and is filled only
+     * <p>A counter holding no entries; the backing map starts empty and is filled only
      * by {@link #increment(Object)} and {@link #add(Object, int)}.
      */
     public ObjectCounterUnsafe() {}
 
     /**
-     * Add one.
+     * <p>Add one.
      *
      * @param h the object whose count is raised by one
      * @return count after increment
@@ -51,7 +51,7 @@ public class ObjectCounterUnsafe<K> {
     }
 
     /**
-     * Add a value.
+     * <p>Add a value.
      *
      * @param h the object whose count is raised
      * @param val the number to add, which may be negative
@@ -68,7 +68,7 @@ public class ObjectCounterUnsafe<K> {
     }
 
     /**
-     * Look up the current count for one key.
+     * <p>Look up the current count for one key.
      *
      * @param h the object whose count is looked up
      * @return the count recorded for the key, or 0 if it has never been added
@@ -80,7 +80,7 @@ public class ObjectCounterUnsafe<K> {
     }
 
     /**
-     * The tracked keys, in no particular order.
+     * <p>The tracked keys, in no particular order.
      *
      * @return set of objects with counts &gt; 0
      */
@@ -89,7 +89,7 @@ public class ObjectCounterUnsafe<K> {
     }
 
     /**
-     * The tracked keys ordered by descending count, so the most-used come first.
+     * <p>The tracked keys ordered by descending count, so the most-used come first.
      *
      * @return list of objects reverse sorted by count, highest to lowest
      */
@@ -100,14 +100,14 @@ public class ObjectCounterUnsafe<K> {
     }
 
     /**
-     * Start over. Reset the count for all keys to zero.
+     * <p>Start over. Reset the count for all keys to zero.
      */
     public void clear() {
         map.clear();
     }
 
     /**
-     * Reset the count for this key to zero.
+     * <p>Reset the count for this key to zero.
      * @param h the object to drop from the map
      */
     public void clear(K h) {
@@ -115,14 +115,14 @@ public class ObjectCounterUnsafe<K> {
     }
 
     /**
-     * Modifiable integer.
+     * <p>Modifiable integer.
      */
     private static class Int {
-        /** How many times the key was seen. */
+        /** <p>How many times the key was seen. */
         int c;
 
         /**
-         * Starts the count at a given value.
+         * <p>Starts the count at a given value.
          *
          * @param i the initial count
          */
@@ -132,10 +132,10 @@ public class ObjectCounterUnsafe<K> {
     }
 
     /**
-     * Reverse sort.
+     * <p>Reverse sort.
      */
     private class ObjComparator implements Comparator<K> {
-        /** Orders keys by how often they were seen. */
+        /** <p>Orders keys by how often they were seen. */
         private ObjComparator() {}
         @Override
         public int compare(K l, K r) {

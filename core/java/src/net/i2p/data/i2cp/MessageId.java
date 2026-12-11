@@ -16,25 +16,25 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Defines the message ID of a message delivered between a router and a client
+ * <p>Defines the message ID of a message delivered between a router and a client
  * in a particular session.  These IDs are not globally unique.
  * <p>
  * As of 0.9.48, does NOT extend DataStructureImpl.
  *
  */
 public class MessageId {
-    /** The message's 64-bit identifier. */
+    /** <p>The message's 64-bit identifier. */
     private long _messageId;
 
     /**
-     * Create an unset message ID, stored as -1.
+     * <p>Create an unset message ID, stored as -1.
      */
     public MessageId() {
         _messageId = -1;
     }
 
     /**
-     * Create a message ID wrapping the given value.
+     * <p>Create a message ID wrapping the given value.
      *
      * @param id the message ID
      */
@@ -43,7 +43,7 @@ public class MessageId {
     }
 
     /**
-     * Read the wrapped message ID.
+     * <p>Read the wrapped message ID.
      *
      * @return the message ID
      */
@@ -52,7 +52,7 @@ public class MessageId {
     }
 
     /**
-     * Set the message ID.
+     * <p>Set the message ID.
      *
      * @param id the message ID
      */
@@ -61,7 +61,7 @@ public class MessageId {
     }
 
     /**
-     * Read the message ID from a stream.
+     * <p>Read the message ID from a stream.
      *
      * @param in the input stream to read from
      * @throws DataFormatException if the data is invalid
@@ -72,7 +72,7 @@ public class MessageId {
     }
 
     /**
-     * Write the message ID to a stream.
+     * <p>Write the message ID to a stream.
      *
      * @param out the output stream to write to
      * @throws DataFormatException if the message ID is invalid
@@ -83,7 +83,7 @@ public class MessageId {
         DataHelper.writeLong(out, 4, _messageId);
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public boolean equals(Object object) {
         if ((object == null) || !(object instanceof MessageId)) {
@@ -92,13 +92,13 @@ public class MessageId {
         return _messageId == ((MessageId) object).getMessageId();
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public int hashCode() {
         return (int) _messageId;
     }
 
-    /** {@inheritDoc} */
+    /** <p>{@inheritDoc} */
     @Override
     public String toString() {
         return "(MsgID " + _messageId + ")";

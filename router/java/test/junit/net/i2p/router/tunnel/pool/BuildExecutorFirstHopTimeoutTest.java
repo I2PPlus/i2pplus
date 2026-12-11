@@ -16,7 +16,7 @@ import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelPoolSettings;
 
 /**
- * The expiry sweep's charge against the first-hop failure history - the record
+ * <p>The expiry sweep's charge against the first-hop failure history - the record
  * the recently-failed-first-hop gate reads before it lets a build dispatch to a
  * peer.
  * <p>
@@ -33,18 +33,18 @@ import net.i2p.router.TunnelPoolSettings;
  */
 public class BuildExecutorFirstHopTimeoutTest {
 
-    /** Shared context for the tests that need a live pool over a real context. */
+    /** <p>Shared context for the tests that need a live pool over a real context. */
     private static RouterContext _ctx;
 
     /**
-     * Holds no state of its own; the executor and pool are built inside each
+     * <p>Holds no state of its own; the executor and pool are built inside each
      * case so no failure history carries between them.
      */
     public BuildExecutorFirstHopTimeoutTest() {
     }
 
     /**
-     * Build the shared context once for the class. It is null when the test
+     * <p>Build the shared context once for the class. It is null when the test
      * environment cannot create one, which every case treats as a skip.
      */
     @BeforeClass
@@ -53,7 +53,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * A distinct peer hash, made unique among this class's hops by its first
+     * <p>A distinct peer hash, made unique among this class's hops by its first
      * byte.
      *
      * @param b the first byte of the hash
@@ -66,7 +66,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * Real client pool over a real context; manager and peer selector are mocks,
+     * <p>Real client pool over a real context; manager and peer selector are mocks,
      * never touched by an expiry.
      *
      * @param inbound whether the pool builds inbound tunnels
@@ -78,7 +78,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * A three-hop build over {@code pool}, with this router in its own hop slot
+     * <p>A three-hop build over {@code pool}, with this router in its own hop slot
      * and distinct peers in the rest.
      *
      * @param pool the pool the build belongs to
@@ -98,7 +98,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * The executor's private in-flight-or-failing gate, over {@code cfg}.
+     * <p>The executor's private in-flight-or-failing gate, over {@code cfg}.
      *
      * @param exec the executor to ask
      * @param cfg the prospective build
@@ -113,7 +113,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * Three unanswered builds to the same first hop gate that hop; two do not.
+     * <p>Three unanswered builds to the same first hop gate that hop; two do not.
      * The sweep, not the reply path, is what makes the charge, so this is the
      * only path by which the dominant build failure reaches the gate.
      *
@@ -142,7 +142,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * The charge goes to the peer the build request was actually dispatched to.
+     * <p>The charge goes to the peer the build request was actually dispatched to.
      * For an inbound tunnel that is hop 0, not hop 1: charging the wrong slot
      * would penalise a peer that never received the request and leave the silent
      * one in the candidate set.
@@ -168,7 +168,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * The executor's private first-hop failure history.
+     * <p>The executor's private first-hop failure history.
      *
      * @param exec the executor whose private {@code _firstHopFailureHistory} is
      *             read
@@ -185,7 +185,7 @@ public class BuildExecutorFirstHopTimeoutTest {
     }
 
     /**
-     * A hop that failed once long enough ago is offered again: the history
+     * <p>A hop that failed once long enough ago is offered again: the history
      * decays instead of holding a peer out of the candidate set for the
      * router's uptime, which is what keeps a transient no-reply event from
      * permanently shrinking the pool. The record is also dropped, so a peer that

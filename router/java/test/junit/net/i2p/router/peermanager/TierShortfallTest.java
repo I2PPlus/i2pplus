@@ -18,7 +18,7 @@ import net.i2p.util.ArraySet;
 import org.junit.Test;
 
 /**
- * The shortfall arithmetic the tier cascade is built on.
+ * <p>The shortfall arithmetic the tier cascade is built on.
  *
  * <p>{@link ProfileOrganizer}'s tier selectors fall through fast &rarr; high-capacity
  * &rarr; not-failing, and each one hands the next the <em>remaining</em> slots rather
@@ -36,7 +36,7 @@ import org.junit.Test;
 public class TierShortfallTest {
 
     /**
-     * {@code n} hashes built from the loop counter, to fill a candidate set.
+     * <p>{@code n} hashes built from the loop counter, to fill a candidate set.
      *
      * @param n how many hashes to build, 0 for an empty list
      * @return a list of {@code n} distinct hashes, in counter order
@@ -55,7 +55,7 @@ public class TierShortfallTest {
     }
 
     /**
-     * The first {@code n} hashes as a set, standing in for a partially filled candidate set.
+     * <p>The first {@code n} hashes as a set, standing in for a partially filled candidate set.
      *
      * @param n how many hashes to include, 0 for an empty set
      * @return a set holding the same hashes the counter-built list would produce
@@ -65,7 +65,7 @@ public class TierShortfallTest {
     }
 
     /**
-     * {@code count} distinct hashes starting at {@code offset}, so a tier can be given a
+     * <p>{@code count} distinct hashes starting at {@code offset}, so a tier can be given a
      * pool that does not overlap what an earlier tier already supplied.
      *
      * @param offset the value written into the first hash's four leading bytes
@@ -86,21 +86,21 @@ public class TierShortfallTest {
         return list;
     }
 
-    /** An empty destination still needs everything that was asked for. */
+    /** <p>An empty destination still needs everything that was asked for. */
     @Test
     public void emptySetNeedsTheWholeRequest() {
         assertEquals(3, remainingToSelect(3, first(0)));
         assertTrue(stillSelecting(3, first(0)));
     }
 
-    /** A partly filled set needs only the gap — the whole point of the helper. */
+    /** <p>A partly filled set needs only the gap — the whole point of the helper. */
     @Test
     public void partlyFilledSetNeedsOnlyTheGap() {
         assertEquals(1, remainingToSelect(4, first(3)));
         assertTrue(stillSelecting(4, first(3)));
     }
 
-    /** Once the request is met there is nothing left, and the cascade must stop. */
+    /** <p>Once the request is met there is nothing left, and the cascade must stop. */
     @Test
     public void fullSetNeedsNothingAndStopsTheCascade() {
         assertEquals(0, remainingToSelect(3, first(3)));
@@ -108,7 +108,7 @@ public class TierShortfallTest {
     }
 
     /**
-     * An over-filled set must never ask for a negative number: a negative shortfall
+     * <p>An over-filled set must never ask for a negative number: a negative shortfall
      * reaching a capacity-sized list or a loop bound is how an off-by-one becomes an
      * exception rather than a silently short result.
      */
@@ -121,7 +121,7 @@ public class TierShortfallTest {
     }
 
     /**
-     * The shape of the reported crash: a capacity-4 {@link ArraySet}, three slots
+     * <p>The shape of the reported crash: a capacity-4 {@link ArraySet}, three slots
      * already taken, and a cascade that hands the next tier 4 again. The shortfall
      * is what keeps the fourth write inside the array.
      */
@@ -140,7 +140,7 @@ public class TierShortfallTest {
     }
 
     /**
-     * The reported crash, reproduced end to end: the caller sizes an
+     * <p>The reported crash, reproduced end to end: the caller sizes an
      * {@link ArraySet} to exactly what it wants, the first tier fills only part of it, and
      * the later tiers are handed the <em>shortfall</em>. Before the cascade arithmetic was
      * centralised, the later tiers asked for the original {@code howMany} again and wrote
@@ -186,7 +186,7 @@ public class TierShortfallTest {
         }
     }
 
-    /** The pre-fill behaviour the cascade must tolerate: zero need, zero writes. */
+    /** <p>The pre-fill behaviour the cascade must tolerate: zero need, zero writes. */
     @Test
     public void zeroShortfallWritesNothing() {
         ArraySet<Hash> matches = new ArraySet<>(2);

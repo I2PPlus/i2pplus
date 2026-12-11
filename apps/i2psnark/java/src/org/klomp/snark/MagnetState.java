@@ -11,7 +11,7 @@ import org.klomp.snark.bencode.BDecoder;
 import org.klomp.snark.bencode.BEValue;
 
 /**
- * Simple state for the download of the metainfo, shared between Peer and ExtensionHandler.
+ * <p>Simple state for the download of the metainfo, shared between Peer and ExtensionHandler.
  *
  * <p>Nothing is synchronized here! Caller must synchronize on this for everything!
  *
@@ -21,42 +21,42 @@ import org.klomp.snark.bencode.BEValue;
  */
 class MagnetState {
     /**
-     * Chunk size for magnet metadata fetches (16 KB).
+     * <p>Chunk size for magnet metadata fetches (16 KB).
      */
     public static final int CHUNK_SIZE = 16 * 1024;
 
-    /** The torrent's info hash. */
+    /** <p>The torrent's info hash. */
     private final byte[] infohash;
-    /** True once the metadata is fully fetched. */
+    /** <p>True once the metadata is fully fetched. */
     private boolean complete;
 
-    /** If false, nothing below is valid. */
+    /** <p>If false, nothing below is valid. */
     private boolean isInitialized;
 
-    /** Total size of the metadata, in bytes. */
+    /** <p>Total size of the metadata, in bytes. */
     private int metaSize;
-    /** Number of metadata pieces. */
+    /** <p>Number of metadata pieces. */
     private int totalChunks;
 
-    /** Bitfield for the metainfo chunks; remains null if we start out complete. */
+    /** <p>Bitfield for the metainfo chunks; remains null if we start out complete. */
     private BitField requested;
 
-    /** Which metadata pieces have arrived. */
+    /** <p>Which metadata pieces have arrived. */
     private BitField have;
 
     /**
-     * The bencoded info dictionary. For a magnet fetch in progress this is the
+     * <p>The bencoded info dictionary. For a magnet fetch in progress this is the
      * accumulator the received chunks are copied into. For a torrent that started
      * out complete it is null until a peer asks for a metadata chunk, and
      * {@link #release()} drops it again while the torrent is stopped.
      */
     private byte[] metainfoBytes;
 
-    /** Only valid when finished. */
+    /** <p>Only valid when finished. */
     private MetaInfo metainfo;
 
     /**
-     * Creates a new MagnetState for the given info hash.
+     * <p>Creates a new MagnetState for the given info hash.
      *
      * @param iHash the 20-byte info hash
      * @param meta the MetaInfo if already available, or null for a new magnet download
@@ -71,7 +71,7 @@ class MagnetState {
     }
 
     /**
-     * Initializes the magnet state with the given metadata size. Must only be called once.
+     * <p>Initializes the magnet state with the given metadata size. Must only be called once.
      *
      * @param size the metadata size in bytes
      * @throws IllegalArgumentException if already initialized
@@ -93,7 +93,7 @@ class MagnetState {
     }
 
     /**
-     * Store the MetaInfo for a completed magnet download.
+     * <p>Store the MetaInfo for a completed magnet download.
      *
      * @param meta the completed MetaInfo
      */
@@ -102,7 +102,7 @@ class MagnetState {
     }
 
     /**
-     * Returns the MetaInfo for this magnet state.
+     * <p>Returns the MetaInfo for this magnet state.
      *
      * @return the MetaInfo built from the gathered pieces
      * @throws IllegalArgumentException if not complete
@@ -113,7 +113,7 @@ class MagnetState {
     }
 
     /**
-     * Returns the total metadata size in bytes.
+     * <p>Returns the total metadata size in bytes.
      *
      * @return the metadata size
      * @throws IllegalArgumentException if not initialized
@@ -124,7 +124,7 @@ class MagnetState {
     }
 
     /**
-     * Check if the magnet state has been initialized.
+     * <p>Check if the magnet state has been initialized.
      *
      * @return true if initialized, false otherwise
      */
@@ -133,7 +133,7 @@ class MagnetState {
     }
 
     /**
-     * Check if the magnet download is complete.
+     * <p>Check if the magnet download is complete.
      *
      * @return true if complete, false otherwise
      */
@@ -142,7 +142,7 @@ class MagnetState {
     }
 
     /**
-     * The size of a specific chunk.
+     * <p>The size of a specific chunk.
      *
      * @param chunk the chunk number
      * @return the size of the chunk in bytes
@@ -152,7 +152,7 @@ class MagnetState {
     }
 
     /**
-     * The number of chunks remaining to be downloaded.
+     * <p>The number of chunks remaining to be downloaded.
      *
      * @return the number of chunks remaining
      * @throws IllegalArgumentException if not initialized
@@ -164,7 +164,7 @@ class MagnetState {
     }
 
     /**
-     * The next chunk number to request. Uses a random selection algorithm to avoid requesting
+     * <p>The next chunk number to request. Uses a random selection algorithm to avoid requesting
      * the same chunks repeatedly.
      *
      * @return the next chunk number to request
@@ -190,7 +190,7 @@ class MagnetState {
     }
 
     /**
-     * The data for a specific chunk.
+     * <p>The data for a specific chunk.
      *
      * @param chunk the chunk number to retrieve
      * @return the chunk data as a byte array
@@ -207,7 +207,7 @@ class MagnetState {
     }
 
     /**
-     * The bencoded info dictionary the chunks are cut from, derived from the
+     * <p>The bencoded info dictionary the chunks are cut from, derived from the
      * MetaInfo when the cached copy is not held. The caller holds this object's
      * monitor.
      *
@@ -222,7 +222,7 @@ class MagnetState {
     }
 
     /**
-     * Drop the cached copy of the bencoded info dictionary, leaving the accumulator
+     * <p>Drop the cached copy of the bencoded info dictionary, leaving the accumulator
      * of a magnet fetch that is still in progress alone. A stopped torrent keeps
      * this object alive, and for a large torrent the copy is 20 bytes of piece hash
      * per piece; {@link #getChunk} rebuilds it from the MetaInfo when a peer asks
@@ -237,7 +237,7 @@ class MagnetState {
     }
 
     /**
-     * Save a chunk of data to the magnet state.
+     * <p>Save a chunk of data to the magnet state.
      *
      * @param chunk the chunk number to save
      * @param data the byte array containing the chunk data
@@ -265,7 +265,7 @@ class MagnetState {
     }
 
     /**
-     * Builds a MetaInfo from the collected metadata bytes and marks this
+     * <p>Builds a MetaInfo from the collected metadata bytes and marks this
      * state complete. Call after {@link #saveChunk} returns true, outside
      * the monitor used for the chunk copies.
      *

@@ -4,7 +4,7 @@ import java.lang.reflect.*;
 import java.util.*;
 
 /**
- * This class implements the main GNU libintl functions in Java.
+ * <p>This class implements the main GNU libintl functions in Java.
  * <P>
  * Using the GNU gettext approach, compiled message catalogs are normal
  * Java ResourceBundle classes and are thus interoperable with standard
@@ -42,23 +42,23 @@ import java.util.*;
  *
  */
 /**
- * GettextResource Extends ResourceBundle.
+ * <p>GettextResource Extends ResourceBundle.
  */
 public abstract class GettextResource extends ResourceBundle {
     /**
-     * Constructor for ResourceBundle subclasses that hold translated strings.
+     * <p>Constructor for ResourceBundle subclasses that hold translated strings.
      */
 
     public GettextResource() {}
 
 
     /**
-     * Set true to trace catalog lookup decisions to standard output.
+     * <p>Set true to trace catalog lookup decisions to standard output.
      */
     public static boolean verbose = false;
 
   /**
-   * Like gettext(catalog,msgid), except that it returns <CODE>null</CODE>
+   * <p>Like gettext(catalog,msgid), except that it returns <CODE>null</CODE>
    * when no translation was found.
    * @param catalog the ResourceBundle holding the translated message catalogs
    * @param msgid the key string to be translated, an ASCII string
@@ -73,14 +73,14 @@ public abstract class GettextResource extends ResourceBundle {
     }
 
   /**
-   * Returns the translation of <VAR>msgid</VAR>.
+   * <p>Returns the translation of <VAR>msgid</VAR>.
    * @param catalog the ResourceBundle holding the translated message catalogs
    * @param msgid the key string to be translated, an ASCII string
    * @return the translation of <VAR>msgid</VAR>, or <VAR>msgid</VAR> if
    *         none is found
    */
     /**
-     * Look up a translated string.
+     * <p>Look up a translated string.
      * @param catalog the ResourceBundle holding the translated message catalogs
      * @param msgid the untranslated key, echoed back when no translation exists
      * @return the translation of msgid, or msgid itself when none exists
@@ -93,7 +93,7 @@ public abstract class GettextResource extends ResourceBundle {
     }
 
   /**
-   * Like ngettext(catalog,msgid,msgid_plural,n), except that it returns
+   * <p>Like ngettext(catalog,msgid,msgid_plural,n), except that it returns
    * <CODE>null</CODE> when no translation was found.
    * @param catalog the ResourceBundle holding the translated message catalogs
    * @param msgid the singular key string to be translated, an ASCII string
@@ -215,7 +215,7 @@ public abstract class GettextResource extends ResourceBundle {
     }
 
   /**
-   * Returns the plural form for <VAR>n</VAR> of the translation of
+   * <p>Returns the plural form for <VAR>n</VAR> of the translation of
    * <VAR>msgid</VAR>.
    * @param catalog the ResourceBundle holding the translated message catalogs
    * @param msgid the key string to be translated, an ASCII string
@@ -232,11 +232,11 @@ public abstract class GettextResource extends ResourceBundle {
         return (n != 1 ? msgid_plural : msgid);
     }
 
-  /** The separator between msgctxt and msgid.  */
+  /** <p>The separator between msgctxt and msgid.  */
     private static final String CONTEXT_GLUE = "\u0004";
 
   /**
-   * Returns the translation of <VAR>msgid</VAR> in the context of
+   * <p>Returns the translation of <VAR>msgid</VAR> in the context of
    * <VAR>msgctxt</VAR>.
    * @param catalog the ResourceBundle holding the translated message catalogs
    * @param msgctxt the context for the key string, an ASCII string
@@ -252,7 +252,7 @@ public abstract class GettextResource extends ResourceBundle {
     }
 
   /**
-   * Returns the plural form for <VAR>n</VAR> of the translation of
+   * <p>Returns the plural form for <VAR>n</VAR> of the translation of
    * <VAR>msgid</VAR> in the context of <VAR>msgctxt</VAR>.
    * @param catalog the ResourceBundle holding the translated message catalogs
    * @param msgctxt the context for the key string, an ASCII string

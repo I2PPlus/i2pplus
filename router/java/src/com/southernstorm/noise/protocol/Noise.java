@@ -8,7 +8,7 @@ import javax.crypto.BadPaddingException;
 import net.i2p.crypto.SHA256Generator;
 
 /**
- * Utility functions for the Noise protocol library.
+ * <p>Utility functions for the Noise protocol library.
  *
  * <p>Provides factory methods for creating Noise protocol cipher and hash instances,
  * along with internal utility functions for byte array management.</p>
@@ -16,7 +16,7 @@ import net.i2p.crypto.SHA256Generator;
 public final class Noise {
 
     /**
-     * Every member here is static and the class holds no fields, so an instance carries
+     * <p>Every member here is static and the class holds no fields, so an instance carries
      * nothing; it exists only to give the utility class a documented entry point.
      */
     public Noise()
@@ -24,12 +24,12 @@ public final class Noise {
     }
 
     /**
-     * Maximum length for Noise packets.
+     * <p>Maximum length for Noise packets.
      */
     public static final int MAX_PACKET_LEN = 65535;
 
     /**
-     * Creates a cipher object from its Noise protocol name.
+     * <p>Creates a cipher object from its Noise protocol name.
      *
      * @param name The name of the cipher algorithm; e.g. "AESGCM", "ChaChaPoly", etc.
      *
@@ -48,7 +48,7 @@ public final class Noise {
     }
 
     /**
-     * Creates a hash object from its Noise protocol name.
+     * <p>Creates a hash object from its Noise protocol name.
      *
      * @param name The name of the hash algorithm; e.g. "SHA256", "BLAKE2s", etc.
      *
@@ -67,7 +67,7 @@ public final class Noise {
     }
 
     /**
-     * Release a hash object back to the pool. The remainder of this class
+     * <p>Release a hash object back to the pool. The remainder of this class
      * consists of internal utility functions that are not part of the
      * public API.
      *
@@ -82,7 +82,7 @@ public final class Noise {
     }
 
     /**
-     * Destroys the contents of a byte array.
+     * <p>Destroys the contents of a byte array.
      *
      * @param array The array whose contents should be destroyed.
      */
@@ -92,7 +92,7 @@ public final class Noise {
     }
 
     /**
-     * Makes a copy of part of an array.
+     * <p>Makes a copy of part of an array.
      *
      * @param data The buffer containing the data to copy.
      * @param offset Offset of the first byte to copy.
@@ -108,7 +108,7 @@ public final class Noise {
     }
 
     /**
-     * Throws an instance of AEADBadTagException.
+     * <p>Throws an instance of AEADBadTagException.
      *
      * @throws BadPaddingException The AEAD exception.
      *

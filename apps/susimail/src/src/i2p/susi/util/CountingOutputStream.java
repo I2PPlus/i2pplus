@@ -5,17 +5,17 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
- * OutputStream that counts bytes written.
+ * <p>OutputStream that counts bytes written.
  *
  * @since 0.9.34
  */
 public class CountingOutputStream extends FilterOutputStream {
 
-    /** Bytes written so far. */
+    /** <p>Bytes written so far. */
     private long count;
 
     /**
-     * Create a CountingOutputStream wrapping the given output stream.
+     * <p>Create a CountingOutputStream wrapping the given output stream.
      *
      * @param out the underlying output stream
      */
@@ -24,7 +24,7 @@ public class CountingOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Get the total number of bytes written so far.
+     * <p>Get the total number of bytes written so far.
      *
      * @return total bytes written
      */
@@ -33,7 +33,7 @@ public class CountingOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Write a single byte and count it.
+     * <p>Write a single byte and count it.
      *
      * @param val the byte to write
      * @throws IOException on I/O error
@@ -45,7 +45,7 @@ public class CountingOutputStream extends FilterOutputStream {
     }
 
     /**
-     * Write bytes from a buffer and count them.
+     * <p>Write bytes from a buffer and count them.
      *
      * @param src the buffer to write from
      * @param off the start offset in the buffer

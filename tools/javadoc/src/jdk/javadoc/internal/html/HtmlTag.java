@@ -37,7 +37,7 @@ import javax.lang.model.element.Name;
 import static jdk.javadoc.internal.html.HtmlAttr.*;
 
 /**
- * Enum representing HTML tags.
+ * <p>Enum representing HTML tags.
  *
  * The intent of this class is to embody the semantics of the current HTML standard,
  * to the extent supported/used by javadoc.
@@ -408,7 +408,7 @@ public enum HtmlTag {
     VAR(BlockType.INLINE, EndKind.REQUIRED);
 
     /**
-     * Enum representing the supportability of HTML element.
+     * <p>Enum representing the supportability of HTML element.
      */
     public enum ElemKind {
         OK,
@@ -418,7 +418,7 @@ public enum HtmlTag {
     }
 
     /**
-     * Enum representing the type of HTML element.
+     * <p>Enum representing the type of HTML element.
      */
     // See JDK-8337586 for suggestions
     public enum BlockType {
@@ -430,7 +430,7 @@ public enum HtmlTag {
     }
 
     /**
-     * Enum representing HTML end tag requirement.
+     * <p>Enum representing HTML end tag requirement.
      */
     public enum EndKind {
         NONE,

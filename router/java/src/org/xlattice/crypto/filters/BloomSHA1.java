@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 
 /**
- * A Bloom filter for sets of SHA1 digests.  A Bloom filter uses a set
+ * <p>A Bloom filter for sets of SHA1 digests.  A Bloom filter uses a set
  * of k hash functions to determine set membership.  Each hash function
  * produces a value in the range 0..M-1.  The filter is of size M.  To
  * add a member to the set, apply each function to the new member and
@@ -42,40 +42,40 @@ import java.util.Arrays;
  */
 
 public class BloomSHA1 {
-    /** Bits in the filter. */
+    /** <p>Bits in the filter. */
     private final int m;
-    /** Keys set per added item. */
+    /** <p>Keys set per added item. */
     private final int k;
-    /** Items added to the filter. */
+    /** <p>Items added to the filter. */
     private int count;
 
-    /** The words holding the filter bits. */
+    /** <p>The words holding the filter bits. */
     private int[] filter;
-    /** Selector of the hash keys for an item. */
+    /** <p>Selector of the hash keys for an item. */
     private final KeySelector ks;
 
-    /** Bits in the filter array. */
+    /** <p>Bits in the filter array. */
     private final int filterBits;
-    /** Words holding the filter bits. */
+    /** <p>Words holding the filter bits. */
     private final int filterWords;
 
     /**
-     *  Maximum scratch arrays retained per thread.
-     *  @since 0.9.71+
+     * <p>Maximum scratch arrays retained per thread.
+     * @since 0.9.71+
      */
     private static final int POOL_DEPTH = 4;
     /**
-     *  Per-thread pool of offset scratch arrays, so that hashing a key does not
-     *  allocate its scratch space or contend on a shared queue. Thread
-     *  confined, so no locking is needed: a FilterKey is always created and
-     *  released by the same thread. Deques rather than single slots so nested
-     *  use stays correct. The FilterKey itself is still allocated per
-     *  getFilterKey() call, which is a small object holding the two arrays.
+     * <p>Per-thread pool of offset scratch arrays, so that hashing a key does not
+     * allocate its scratch space or contend on a shared queue. Thread
+     * confined, so no locking is needed: a FilterKey is always created and
+     * released by the same thread. Deques rather than single slots so nested
+     * use stays correct. The FilterKey itself is still allocated per
+     * getFilterKey() call, which is a small object holding the two arrays.
      */
     private final ThreadLocal<ArrayDeque<int[]>> bufPool;
 
     /**
-     *  Creates a filter with 2^m bits and k 'hash functions', where
+     * <p>Creates a filter with 2^m bits and k 'hash functions', where
      * each hash function is portion of the 160-bit SHA1 hash.
      *
      * @param m determines number of bits in filter
@@ -99,7 +99,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Creates a filter of 2^m bits, with the number of 'hash functions"
+     * <p>Creates a filter of 2^m bits, with the number of 'hash functions"
      * k defaulting to 8.
      * @param m determines size of filter
      */
@@ -108,31 +108,31 @@ public class BloomSHA1 {
     }
 
     /**
-     * Creates a filter of 2^20 bits with k defaulting to 8.
+     * <p>Creates a filter of 2^20 bits with k defaulting to 8.
      */
     public BloomSHA1 () {
         this (20, 8);
     }
 
     /**
-     *  Allocate a zeroed bit array of this filter's size, away from whatever
-     *  lock protects the filter. Zeroing is the expensive part of a reset, so
-     *  doing it here keeps a decay from stalling every concurrent insert.
+     * <p>Allocate a zeroed bit array of this filter's size, away from whatever
+     * lock protects the filter. Zeroing is the expensive part of a reset, so
+     * doing it here keeps a decay from stalling every concurrent insert.
      *
-     *  <p>Pair with {@link #applyReset(Reset)}, which is O(1).
+     * <p>Pair with {@link #applyReset(Reset)}, which is O(1).
      *
-     *  <p>Tradeoff: this allocates a whole filter's worth of array per reset
-     *  rather than reusing it, so it costs more total work than an in-place
-     *  fill on a cache-resident filter, and leaves the collector a large
-     *  short-lived array to account for. That is the right trade at the sizes
-     *  where the stall would hurt: measured at m=29 an in-place fill under the
-     *  lock runs about 2.6ms against about 1.4ms to allocate, and the ordering
-     *  only reverses below m=28, where the whole operation is already under
-     *  0.6ms. Reusing the array on a background thread would avoid both costs,
-     *  but needs a spare buffer held permanently, which is another 50% of the
-     *  filter's memory.
+     * <p>Tradeoff: this allocates a whole filter's worth of array per reset
+     * rather than reusing it, so it costs more total work than an in-place
+     * fill on a cache-resident filter, and leaves the collector a large
+     * short-lived array to account for. That is the right trade at the sizes
+     * where the stall would hurt: measured at m=29 an in-place fill under the
+     * lock runs about 2.6ms against about 1.4ms to allocate, and the ordering
+     * only reverses below m=28, where the whole operation is already under
+     * 0.6ms. Reusing the array on a background thread would avoid both costs,
+     * but needs a spare buffer held permanently, which is another 50% of the
+     * filter's memory.
      *
-     *  @return a reset token holding a fresh zeroed array
+     * @return a reset token holding a fresh zeroed array
      * @since 0.9.71+
      */
     public Reset prepareReset() {
@@ -140,7 +140,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Install a prepared reset. O(1), because the caller has already paid for
+     * <p>Install a prepared reset. O(1), because the caller has already paid for
      * the zeroed array. The caller must hold exclusive access to this filter,
      * which for the decaying filters means holding their write lock.
      *
@@ -156,7 +156,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Clears the filter, synchronized.
+     * <p>Clears the filter, synchronized.
      *
      * <p>On a latency path prefer {@link #prepareReset} plus
      * {@link #applyReset(Reset)}, which moves the memset off the lock.
@@ -168,17 +168,17 @@ public class BloomSHA1 {
     }
 
     /**
-     *  A pre-zeroed bit array waiting to be installed, so the memset can happen
-     *  away from the lock that guards the filter.
+     * <p>A pre-zeroed bit array waiting to be installed, so the memset can happen
+     * away from the lock that guards the filter.
      *
-     *  @since 0.9.71+
+     * @since 0.9.71+
      */
     public static final class Reset {
-        /** The filter words to restore. */
+        /** <p>The filter words to restore. */
         private final int[] bits;
 
         /**
-         * Builds the job restoring the filter.
+         * <p>Builds the job restoring the filter.
          *
          * @param bits the filter words to restore
          */
@@ -188,7 +188,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Returns the number of keys which have been inserted.  This
+     * <p>Returns the number of keys which have been inserted.  This
      * class (BloomSHA1) does not guarantee uniqueness in any sense; if the
      * same key is added N times, the number of set members reported
      * will increase by N.
@@ -202,7 +202,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Returns the number of bits in the filter.
+     * <p>Returns the number of bits in the filter.
      *
      * @return number of bits in filter
      */
@@ -211,7 +211,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Add a key to the set represented by the filter.
+     * <p>Add a key to the set represented by the filter.
      *
      * This version does not maintain 4-bit counters, it is not
      * a counting Bloom filter.
@@ -221,7 +221,7 @@ public class BloomSHA1 {
     public void insert (byte[]b) { insert(b, 0, b.length); }
 
     /**
-     * Add a key to the set represented by the filter.
+     * <p>Add a key to the set represented by the filter.
      *
      * This version does not maintain 4-bit counters, it is not
      * a counting Bloom filter.
@@ -237,14 +237,14 @@ public class BloomSHA1 {
     }
 
     /**
-     * Add a key to the filter without synchronization.
+     * <p>Add a key to the filter without synchronization.
      *
      * @param b byte array representing a key (SHA1 digest)
      */
     public final void locked_insert(byte[]b) { locked_insert(b, 0, b.length); }
 
     /**
-     * Add a key to the filter without synchronization.
+     * <p>Add a key to the filter without synchronization.
      *
      * @param b byte array representing a key (SHA1 digest)
      * @param offset starting offset in the byte array
@@ -263,7 +263,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Checks if a key is in the filter. Sets up the bit and word offset arrays.
+     * <p>Checks if a key is in the filter. Sets up the bit and word offset arrays.
      *
      * @param b byte array representing a key (SHA1 digest)
      * @return true if b is in the filter
@@ -271,7 +271,7 @@ public class BloomSHA1 {
     private final boolean isMember(byte[] b) { return isMember(b, 0, b.length); }
 
     /**
-     * Checks if a key is in the filter. Sets up the bit and word offset arrays.
+     * <p>Checks if a key is in the filter. Sets up the bit and word offset arrays.
      *
      * @param b byte array representing a key (SHA1 digest)
      * @param offset starting offset in the byte array
@@ -295,7 +295,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Checks if a key is in the filter without synchronization.
+     * <p>Checks if a key is in the filter without synchronization.
      *
      * @param b byte array representing a key (SHA1 digest)
      * @return true if b is in the filter
@@ -303,7 +303,7 @@ public class BloomSHA1 {
     public final boolean locked_member(byte[]b) { return isMember(b); }
 
     /**
-     * Checks if a key is in the filter without synchronization.
+     * <p>Checks if a key is in the filter without synchronization.
      *
      * @param b byte array representing a key (SHA1 digest)
      * @param offset starting offset in the byte array
@@ -313,7 +313,7 @@ public class BloomSHA1 {
     public final boolean locked_member(byte[]b, int offset, int len) { return isMember(b, offset, len); }
 
     /**
-     * Is a key in the filter.  External interface, internally synchronized.
+     * <p>Is a key in the filter.  External interface, internally synchronized.
      *
      * @param b byte array representing a key (SHA1 digest)
      * @return true if b is in the filter
@@ -321,7 +321,7 @@ public class BloomSHA1 {
     public final boolean member(byte[]b) { return member(b, 0, b.length); }
 
     /**
-     * Is a key in the filter.  External interface, internally synchronized.
+     * <p>Is a key in the filter.  External interface, internally synchronized.
      *
      * @param b byte array representing a key (SHA1 digest)
      * @param offset starting offset in the byte array
@@ -335,7 +335,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Get the bloom filter offsets for reuse.
+     * <p>Get the bloom filter offsets for reuse.
      * Caller should call release(rv) when done with it.
      *
      * @param b byte array representing a key (SHA1 digest)
@@ -352,7 +352,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Add the key to the filter.
+     * <p>Add the key to the filter.
      *
      * @param fk filter key containing offsets
      * @since 0.8.11
@@ -366,7 +366,7 @@ public class BloomSHA1 {
 
 
     /**
-     * Is the key in the filter.
+     * <p>Is the key in the filter.
      *
      * @param fk filter key containing offsets
      * @return true if the key is in the filter
@@ -381,7 +381,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Acquires offset arrays from the buffer pool.
+     * <p>Acquires offset arrays from the buffer pool.
      *
      * @return int array of size k containing bit offsets
      * @since 0.8.11
@@ -394,7 +394,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Returns a scratch array to this thread's pool, dropping it if the pool
+     * <p>Returns a scratch array to this thread's pool, dropping it if the pool
      * is already full so that a burst cannot retain an unbounded number.
      *
      * @param arr the array to recycle
@@ -407,7 +407,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Releases filter key arrays back to the buffer pool.
+     * <p>Releases filter key arrays back to the buffer pool.
      *
      * @param fk filter key to release
      * @since 0.8.11
@@ -418,19 +418,19 @@ public class BloomSHA1 {
     }
 
     /**
-     * Stores the (opaque) bloom filter offsets for reuse.
+     * <p>Stores the (opaque) bloom filter offsets for reuse.
      *
      * @since 0.8.11
      */
     public static class FilterKey {
 
-        /** Bit offsets of the key in the filter. */
+        /** <p>Bit offsets of the key in the filter. */
         private final int[] bitOffset;
-        /** Word offsets of the key in the filter. */
+        /** <p>Word offsets of the key in the filter. */
         private final int[] wordOffset;
 
         /**
-         * Records one key's bit positions.
+         * <p>Records one key's bit positions.
          *
          * @param bitOffset the bit offsets of the key
          * @param wordOffset the word offsets of the key
@@ -442,7 +442,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Calculates the approximate false positive rate for a given number of set members.
+     * <p>Calculates the approximate false positive rate for a given number of set members.
      *
      * @param n number of set members
      * @return approximate false positive rate
@@ -454,7 +454,7 @@ public class BloomSHA1 {
     }
 
     /**
-     * Calculates the approximate false positive rate for the current number of set members.
+     * <p>Calculates the approximate false positive rate for the current number of set members.
      *
      * @return approximate false positive rate
      */

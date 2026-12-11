@@ -12,23 +12,23 @@ import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
 
 /**
- * SAM v3 raw session implementation.
+ * <p>SAM v3 raw session implementation.
  */
 class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
 
-    /** Name the client gave this session. */
+    /** <p>Name the client gave this session. */
     private final String nick;
-    /** The handler that created this session. */
+    /** <p>The handler that created this session. */
     private final SAMv3Handler handler;
-    /** The UDP server the session is registered with. */
+    /** <p>The UDP server the session is registered with. */
     private final SAMv3DatagramServer server;
-    /** Where the client's datagrams come from. */
+    /** <p>Where the client's datagrams come from. */
     private final SocketAddress clientAddress;
-    /** True to prefix replies with the destination's key. */
+    /** <p>True to prefix replies with the destination's key. */
     private final boolean _sendHeader;
 
     /**
-     * Get the session nickname.
+     * <p>Get the session nickname.
      *
      * @return the nickname this session was registered under
      */
@@ -37,7 +37,7 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
     }
 
     /**
-     * Build a Raw Datagram Session according to information
+     * <p>Build a Raw Datagram Session according to information
      * registered with the given nickname
      * <p>
      * Caller MUST call start().
@@ -67,7 +67,7 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
     }
 
     /**
-     * Look up the registered session record for the given nickname,
+     * <p>Look up the registered session record for the given nickname,
      * throwing if it has already disappeared.
      *
      * @param nick the registered session nickname to look up
@@ -82,7 +82,7 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
     }
 
     /**
-     * Build a Raw Session on an existing i2p session
+     * <p>Build a Raw Session on an existing i2p session
      * registered with the given nickname
      * <p>
      * Caller MUST call start().
@@ -119,7 +119,7 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
     }
 
     /**
-     * Get the socket address from session properties.
+     * <p>Get the socket address from session properties.
      *
      * @param props the session properties containing PORT and optionally HOST
      * @param handler the SAM handler for client IP fallback
@@ -146,7 +146,7 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
     }
 
     /**
-     * Receive raw data from I2P and forward to the SAM client.
+     * <p>Receive raw data from I2P and forward to the SAM client.
      *
      * @param data the raw data payload
      * @param proto the I2CP protocol
@@ -181,7 +181,7 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
     }
 
     /**
-     * Stop receiving raw data.
+     * <p>Stop receiving raw data.
      */
     public void stopRawReceiving() { /* no-op */ }
 }

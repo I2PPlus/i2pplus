@@ -10,20 +10,20 @@ package net.i2p.client.datagram;
  */
 
 /**
- * Exception thrown when I2P repliable datagram signature verification fails.
+ * <p>Exception thrown when I2P repliable datagram signature verification fails.
  *
  */
 public class I2PInvalidDatagramException extends Exception {
 
     /**
-     * Creates a new I2PInvalidDatagramException without a detail message.
+     * <p>Creates a new I2PInvalidDatagramException without a detail message.
      */
     public I2PInvalidDatagramException() {
         super();
     }
 
     /**
-     * Creates a new I2PInvalidDatagramException with a detail message.
+     * <p>Creates a new I2PInvalidDatagramException with a detail message.
      *
      * @param s the detail message
      */

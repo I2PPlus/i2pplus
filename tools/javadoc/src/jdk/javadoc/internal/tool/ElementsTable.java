@@ -84,7 +84,7 @@ import static jdk.javadoc.internal.tool.JavadocTool.isValidClassName;
 
 
 /**
- * This class manages elements specified on the command line, and
+ * <p>This class manages elements specified on the command line, and
  * produces "specified" and "included" data sets, needed by the
  * doclet environment, as well as querying an elements' visibility
  * or inclusion.
@@ -197,7 +197,7 @@ public class ElementsTable {
     final boolean xclasses;
 
     /**
-     * Creates the table to manage included and excluded elements.
+     * <p>Creates the table to manage included and excluded elements.
      *
      * @param context the context to locate commonly used objects
      * @param options the tool options
@@ -234,7 +234,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns the module documentation level mode.
+     * <p>Returns the module documentation level mode.
      * @return the module documentation level mode
      */
     public ModuleMode getModuleMode() {
@@ -246,7 +246,7 @@ public class ElementsTable {
 
     private Set<Element> specifiedElements = null;
     /**
-     * Returns a set of elements specified on the
+     * <p>Returns a set of elements specified on the
      * command line, including any inner classes.
      *
      * @return the set of elements specified on the command line
@@ -264,7 +264,7 @@ public class ElementsTable {
 
     private Set<Element> includedElements = null;
     /**
-     * Returns a set of elements included elements. The inclusion is as
+     * <p>Returns a set of elements included elements. The inclusion is as
      * follows:
      * A module is fully included,
      *   - is specified on the command line --module
@@ -275,9 +275,9 @@ public class ElementsTable {
      * specified on the command line.
      *
      * A package is fully included,
-     *  - is specified on the command line
-     *  - is derived from expanding -subpackages
-     *  - can be documented in a fully included module based on --show-packages
+     * - is specified on the command line
+     * - is derived from expanding -subpackages
+     * - can be documented in a fully included module based on --show-packages
      *
      * A package is included, if an enclosed package or a type is specified on
      * the command line.
@@ -286,11 +286,11 @@ public class ElementsTable {
      * to be documented.
      *
      * A type is fully included if
-     *  - is specified on the command line with -sourcepath
-     *  - is visible with --show-types filter
+     * - is specified on the command line with -sourcepath
+     * - is visible with --show-types filter
      * A nested type is fully included if
-     *  - is visible with --show-types filter
-     *  - is enclosed in a fully included type
+     * - is visible with --show-types filter
+     * - is enclosed in a fully included type
      * @return the set of elements specified on the command line
      */
     public Set<? extends Element> getIncludedElements() {
@@ -307,11 +307,11 @@ public class ElementsTable {
     private IncludedVisitor includedVisitor = null;
 
     /**
-     * Returns true if the given element is included for consideration.
+     * <p>Returns true if the given element is included for consideration.
      * This method accumulates elements in the cache as enclosed elements of
      * fully included elements are tested.
      * A member (constructor, method, field) is included if
-     *  - it is visible in a fully included type (--show-members)
+     * - it is visible in a fully included type (--show-members)
      *
      * @param e the element in question
      *
@@ -330,7 +330,7 @@ public class ElementsTable {
     }
 
     /**
-     * Performs the final computation and freezes the collections.
+     * <p>Performs the final computation and freezes the collections.
      * This is a terminal operation, thus no further modifications
      * are allowed to the specified data sets.
      *
@@ -464,7 +464,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns the includes table after setting a class names specified on the command line.
+     * <p>Returns the includes table after setting a class names specified on the command line.
      *
      * @param classList
      * @return the include table
@@ -475,7 +475,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns the includes table after setting the parsed class names.
+     * <p>Returns the includes table after setting the parsed class names.
      *
      * @param classesDecList
      * @return the include table
@@ -486,7 +486,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns an includes table after setting the specified package
+     * <p>Returns an includes table after setting the specified package
      * names.
      * @param packageNames packages on the command line
      * @return the includes table after setting the specified package
@@ -553,7 +553,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns the "requires" modules for the target module.
+     * <p>Returns the "requires" modules for the target module.
      * @param mdle the target module element
      * @param onlyTransitive true gets all the requires transitive, otherwise
      *                 gets all the non-transitive requires
@@ -768,7 +768,7 @@ public class ElementsTable {
     }
 
     /**
-     * Adds all classes as well as inner classes, to the specified
+     * <p>Adds all classes as well as inner classes, to the specified
      * list.
      */
     private void computeSpecifiedTypes() throws ToolException {
@@ -808,7 +808,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns an aggregated list of java file objects from the items
+     * <p>Returns an aggregated list of java file objects from the items
      * specified on the command line. The packages specified should not
      * recurse, however subpackages should recurse into the subdirectories.
      * @return a list of java file objects
@@ -822,7 +822,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns the set of source files for a package.
+     * <p>Returns the set of source files for a package.
      *
      * @param modpkg the specified package
      * @return the set of file objects for the specified package
@@ -941,7 +941,7 @@ public class ElementsTable {
     }
 
     /**
-     * Adds all inner classes of this class, and their inner classes recursively, to the list
+     * <p>Adds all inner classes of this class, and their inner classes recursively, to the list
      */
     private void addAllClasses(Collection<TypeElement> list, TypeElement typeElement, boolean filtered) {
         ClassSymbol klass = (ClassSymbol)typeElement;
@@ -967,7 +967,7 @@ public class ElementsTable {
     }
 
     /**
-     * Returns a list of all classes contained in this package, including
+     * <p>Returns a list of all classes contained in this package, including
      * member classes of those classes, and their member classes, etc.
      */
     private void addAllClasses(Collection<TypeElement> list, PackageElement pkg) {
@@ -983,7 +983,7 @@ public class ElementsTable {
 
     SimpleElementVisitor14<Boolean, Void> visibleElementVisitor = null;
     /**
-     * Returns true if the element is selected, by applying
+     * <p>Returns true if the element is selected, by applying
      * the access filter checks. Special treatment is applied to
      * types, for a top level type the access filter applies completely,
      * however if is a nested type then it is allowed either  if
@@ -1131,7 +1131,7 @@ public class ElementsTable {
     }
 
     /**
-     * A container class to retrieve the module and package pair
+     * <p>A container class to retrieve the module and package pair
      * from a parsed qualified package name.
      */
     static class ModulePackage {
@@ -1184,14 +1184,14 @@ public class ElementsTable {
     }
 
     /**
-     * A class which filters the access flags on classes, fields, methods, etc.
+     * <p>A class which filters the access flags on classes, fields, methods, etc.
      *
      * @see javax.lang.model.element.Modifier
      */
 
     static class ModifierFilter {
         /**
-         * The allowed ElementKind that can be stored.
+         * <p>The allowed ElementKind that can be stored.
          */
         static final EnumSet<ElementKind> ALLOWED_KINDS = EnumSet.of(ElementKind.METHOD,
                                                     ElementKind.CLASS,
@@ -1203,7 +1203,7 @@ public class ElementsTable {
                 new EnumMap<>(ElementKind.class);
 
         /**
-         * Constructor - Specify a filter.
+         * <p>Constructor - Specify a filter.
          *
          * @param options the tool options
          */
@@ -1228,7 +1228,7 @@ public class ElementsTable {
         }
 
         /**
-         * Returns true if access is allowed.
+         * <p>Returns true if access is allowed.
          *
          * @param e the element in question
          * @return whether the modifiers pass this filter

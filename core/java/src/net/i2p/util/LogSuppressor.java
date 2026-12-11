@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Collapses repeated occurrences of the same log message.
+ * <p>Collapses repeated occurrences of the same log message.
  * <p>Some conditions repeat thousands of times a minute - a peer resetting a connection,
  * a tunnel failing to build - and each occurrence is individually uninteresting while
  * the volume hides the messages that matter. At a few thousand lines a minute the log
@@ -29,27 +29,27 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class LogSuppressor {
 
-    /** Repeats to accumulate before writing again, unless the window expires first. */
+    /** <p>Repeats to accumulate before writing again, unless the window expires first. */
     public static final int DEFAULT_BURST = 1000;
 
-    /** Longest a repeat can stay hidden once the first occurrence has been written. */
+    /** <p>Longest a repeat can stay hidden once the first occurrence has been written. */
     public static final long DEFAULT_WINDOW_MS = 60 * 1000;
 
     /**
-     * Upper bound on tracked keys. Pruned down to the live window past this size, so a
+     * <p>Upper bound on tracked keys. Pruned down to the live window past this size, so a
      * caller keying per-occurrence cannot grow the table without bound.
      */
     static final int MAX_KEYS = 4096;
 
-    /** What the caller should do with one occurrence. */
+    /** <p>What the caller should do with one occurrence. */
     public static final class Decision {
-        /** True if this occurrence should be written. */
+        /** <p>True if this occurrence should be written. */
         public final boolean log;
-        /** Occurrences collapsed since the previous write; zero when none. */
+        /** <p>Occurrences collapsed since the previous write; zero when none. */
         public final long suppressed;
 
         /**
-         * Record what the caller should do with one occurrence.
+         * <p>Record what the caller should do with one occurrence.
          *
          * @param log true if this occurrence should be written
          * @param suppressed how many repeats this write stands in for, 0 for the first
@@ -60,15 +60,15 @@ public class LogSuppressor {
         }
     }
 
-    /** Per-key bookkeeping. Replaced wholesale so readers never see a torn value. */
+    /** <p>Per-key bookkeeping. Replaced wholesale so readers never see a torn value. */
     private static final class State {
-        /** Occurrence count when this key was last written. */
+        /** <p>Occurrence count when this key was last written. */
         final long lastReportCount;
-        /** Wall-clock ms when this key was last written. */
+        /** <p>Wall-clock ms when this key was last written. */
         final long lastReportMs;
 
         /**
-         * Records when a key was last reported.
+         * <p>Records when a key was last reported.
          *
          * @param lastReportCount the message count at that report
          * @param lastReportMs when that report was made, in ms
@@ -79,17 +79,17 @@ public class LogSuppressor {
         }
     }
 
-    /** Messages seen per key since the last report. */
+    /** <p>Messages seen per key since the last report. */
     private final ConcurrentHashMap<String, AtomicLong> _counts = new ConcurrentHashMap<>();
-    /** When each key was last reported. */
+    /** <p>When each key was last reported. */
     private final ConcurrentHashMap<String, State> _reported = new ConcurrentHashMap<>();
-    /** Messages allowed per key before suppression. */
+    /** <p>Messages allowed per key before suppression. */
     private final int _burst;
-    /** How long a key stays suppressed, in ms. */
+    /** <p>How long a key stays suppressed, in ms. */
     private final long _windowMs;
 
     /**
-     * Create a suppressor with the default burst and window.
+     * <p>Create a suppressor with the default burst and window.
      * <p>
      * A suppressor allows {@code _burst} messages through before suppressing for
      * {@code _windowMs}, so a repeated error is logged without flooding the log.
@@ -99,7 +99,7 @@ public class LogSuppressor {
     }
 
     /**
-     * Construct a suppressor with an explicit burst size and window.
+     * <p>Construct a suppressor with an explicit burst size and window.
      *
      * @param burst repeats to accumulate before writing again, forced to at least 1
      * @param windowMs longest a repeat may stay hidden, in ms, forced to at least 1
@@ -110,7 +110,7 @@ public class LogSuppressor {
     }
 
     /**
-     * Decide whether one occurrence of {@code key} should be written.
+     * <p>Decide whether one occurrence of {@code key} should be written.
      * <p>Pure, so the policy can be pinned by test without a clock or a logger. The
      * first occurrence of a key always reports; afterwards a report is due once the
      * repeats since the last one reach {@code burst}, or once {@code windowMs} have
@@ -137,7 +137,7 @@ public class LogSuppressor {
     }
 
     /**
-     * Record one occurrence of {@code key} and say whether to write it.
+     * <p>Record one occurrence of {@code key} and say whether to write it.
      *
      * @param key stable identifier for the condition being repeated
      * @return whether to write, and how many occurrences were collapsed since the last write
@@ -147,7 +147,7 @@ public class LogSuppressor {
     }
 
     /**
-     * Record one occurrence at an explicit time.
+     * <p>Record one occurrence at an explicit time.
      *
      * @param key stable identifier for the condition being repeated
      * @param nowMs current wall-clock ms
@@ -168,7 +168,7 @@ public class LogSuppressor {
     }
 
     /**
-     * Drop bookkeeping for keys that can no longer report.
+     * <p>Drop bookkeeping for keys that can no longer report.
      * <p>Called on every recorded occurrence once the table is over its cap, so a caller
      * that keys per-occurrence settles at the cap instead of growing forever. Cheap
      * because it only runs when the table is already large.
@@ -201,7 +201,7 @@ public class LogSuppressor {
     }
 
     /**
-     * Forget all bookkeeping, so every key starts counting from scratch again.
+     * <p>Forget all bookkeeping, so every key starts counting from scratch again.
      *
      * @since 0.9.71+
      */
@@ -211,7 +211,7 @@ public class LogSuppressor {
     }
 
     /**
-     * How many distinct keys are being tracked.
+     * <p>How many distinct keys are being tracked.
      *
      * @return current key count
      * @since 0.9.71+

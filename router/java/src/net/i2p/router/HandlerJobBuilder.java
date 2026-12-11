@@ -13,7 +13,7 @@ import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.router.RouterIdentity;
 
 /**
- * Builds jobs to handle a particular message type.
+ * <p>Builds jobs to handle a particular message type.
  * Implementations are registered with the InNetMessagePool for various I2NP
  * message types, allowing immediate queueing of a handler job rather than
  * waiting for a polling job to come pick it up.
@@ -21,7 +21,7 @@ import net.i2p.data.router.RouterIdentity;
  */
 public interface HandlerJobBuilder {
     /**
-     * Create a new job to handle the received message.
+     * <p>Create a new job to handle the received message.
      *
      * @param receivedMessage I2NP message received
      * @param from router that sent the message (if available)

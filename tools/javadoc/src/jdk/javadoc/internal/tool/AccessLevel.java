@@ -29,7 +29,7 @@ import java.util.Set;
 import javax.lang.model.element.Modifier;
 
 /**
- * The access levels.
+ * <p>The access levels.
  *
  * These constants are ordered by their access limiting power. The bigger the
  * {@link #ordinal() ordinal} of a constant, the more limiting power that
@@ -42,13 +42,13 @@ import javax.lang.model.element.Modifier;
  */
 public enum AccessLevel implements Comparable<AccessLevel> {
 
-    /** Does not limit access */
+    /** <p>Does not limit access */
     PRIVATE,
-    /** Limits access to entities that are public, protected, or declared with package access */
+    /** <p>Limits access to entities that are public, protected, or declared with package access */
     PACKAGE,
-    /** Limits access to public and protected entities */
+    /** <p>Limits access to public and protected entities */
     PROTECTED,
-    /** Limits access to public entities */
+    /** <p>Limits access to public entities */
     PUBLIC;
 
     public static AccessLevel of(Set<Modifier> mods) {

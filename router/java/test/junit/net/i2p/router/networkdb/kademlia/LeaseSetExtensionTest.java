@@ -12,7 +12,7 @@ import net.i2p.data.TunnelId;
 import org.junit.Test;
 
 /**
- * Whether the pool's copy of a LeaseSet is worth publishing over the copy the
+ * <p>Whether the pool's copy of a LeaseSet is worth publishing over the copy the
  * network already holds.
  *
  * <p>The test used to compare one number each: the earliest lease of the pool copy
@@ -32,10 +32,10 @@ public class LeaseSetExtensionTest {
     private static final long MINUTE = 60_000L;
     private static final long MARGIN = RepublishLeaseSetJob.REMINT_EXTENSION_MARGIN_MS;
 
-    /** Any gateway; these tests read lease dates, not who owns the route. */
+    /** <p>Any gateway; these tests read lease dates, not who owns the route. */
     private static final Hash GATEWAY = hashOf("lease-extension-test");
 
-    /** A Hash from a short label, zero-padded to the 32 bytes a Hash requires. */
+    /** <p>A Hash from a short label, zero-padded to the 32 bytes a Hash requires. */
     private static Hash hashOf(String label) {
         byte[] data = new byte[32];
         byte[] seed = label.getBytes();
@@ -44,13 +44,13 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * Builds nothing; the rules under test are static and this class holds no
+     * <p>Builds nothing; the rules under test are static and this class holds no
      * state.
      */
     public LeaseSetExtensionTest() {
     }
 
-    /** A LeaseSet holding leases with the given absolute end times. */
+    /** <p>A LeaseSet holding leases with the given absolute end times. */
     private static LeaseSet setWith(long... endTimes) {
         LeaseSet ls = new LeaseSet();
         for (int i = 0; i < endTimes.length; i++) {
@@ -69,7 +69,7 @@ public class LeaseSetExtensionTest {
 
     // ---- leaseEndDates ----
 
-    /** A null set or an empty one has no dates. */
+    /** <p>A null set or an empty one has no dates. */
     @Test
     public void noSetNoDates() {
         assertArrayEquals(new long[0], RepublishLeaseSetJob.leaseEndDates(null));
@@ -77,7 +77,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * The dates come back earliest first, whatever order the set was assembled
+     * <p>The dates come back earliest first, whatever order the set was assembled
      * in: the comparison walks from the first route to go.
      */
     @Test
@@ -90,7 +90,7 @@ public class LeaseSetExtensionTest {
 
     // ---- extendsAdvertisedLifetime ----
 
-    /** Nothing to publish, nothing to extend. */
+    /** <p>Nothing to publish, nothing to extend. */
     @Test
     public void anEmptyPoolCopyNeverExtends() {
         assertFalse(extendsBy(new long[0], new long[] {NOW + 3 * MINUTE}));
@@ -98,7 +98,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * The case the single-date test refused: the first lease is unchanged, every
+     * <p>The case the single-date test refused: the first lease is unchanged, every
      * later route lives longer. The pool built a long tunnel and still holds the
      * short one, and publishing it moves the second and later route losses from
      * 3m out to 10m.
@@ -109,7 +109,7 @@ public class LeaseSetExtensionTest {
                              new long[] {NOW + 3 * MINUTE, NOW + 4 * MINUTE}));
     }
 
-    /** The same set, date for date, is a no-op, not an extension. */
+    /** <p>The same set, date for date, is a no-op, not an extension. */
     @Test
     public void identicalDatesDoNotExtend() {
         assertFalse(extendsBy(new long[] {NOW + 3 * MINUTE, NOW + 8 * MINUTE},
@@ -117,7 +117,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * A copy that loses the first route earlier is refused even when its other
+     * <p>A copy that loses the first route earlier is refused even when its other
      * routes are longer: the first route loss is what a peer holding that lease
      * feels, and this is the anti-clobber rule the single-date test enforced.
      */
@@ -128,7 +128,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * An improvement smaller than the margin is not worth a publish and a flood:
+     * <p>An improvement smaller than the margin is not worth a publish and a flood:
      * a lease extended by 30s still lapses inside a 3m rebuild window.
      */
     @Test
@@ -140,7 +140,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * A route shortened by less than the margin does not veto the copy either, so
+     * <p>A route shortened by less than the margin does not veto the copy either, so
      * the margin cuts noise in both directions rather than only excusing gains.
      */
     @Test
@@ -150,7 +150,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * More routes at the same dates is an extension: the network can reach the
+     * <p>More routes at the same dates is an extension: the network can reach the
      * destination through any of them, and a peer picks one at random.
      */
     @Test
@@ -159,7 +159,7 @@ public class LeaseSetExtensionTest {
                              new long[] {NOW + 3 * MINUTE, NOW + 4 * MINUTE}));
     }
 
-    /** Fewer routes, all at the same dates, is not: the set lost a way in. */
+    /** <p>Fewer routes, all at the same dates, is not: the set lost a way in. */
     @Test
     public void fewerRoutesAtTheSameDatesDoNotExtend() {
         assertFalse(extendsBy(new long[] {NOW + 3 * MINUTE, NOW + 4 * MINUTE},
@@ -167,7 +167,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * The first difference decides, in order: a longer second route cannot pay for
+     * <p>The first difference decides, in order: a longer second route cannot pay for
      * a first route that dies sooner.
      */
     @Test
@@ -179,7 +179,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * A lease with no end date reads as the worst possible date, so a half-built
+     * <p>A lease with no end date reads as the worst possible date, so a half-built
      * copy is never credited with an extension it does not have.
      */
     @Test
@@ -190,7 +190,7 @@ public class LeaseSetExtensionTest {
     }
 
     /**
-     * A published copy that is missing entirely is extended by anything viable,
+     * <p>A published copy that is missing entirely is extended by anything viable,
      * whether the caller holds an empty set or no set at all - the two read the
      * same way, and the caller's own helper returns an empty array for null.
      */
@@ -200,7 +200,7 @@ public class LeaseSetExtensionTest {
         assertTrue(extendsBy(new long[] {NOW + MINUTE}, null));
     }
 
-    /** The deferral counter is recorded under the name the NetDb registers. */
+    /** <p>The deferral counter is recorded under the name the NetDb registers. */
     @Test
     public void theDeferralStatIsNamed() {
         assertTrue(RepublishLeaseSetJob.STAT_REMINT_DEFERRED.startsWith("netDb.republishLeaseSet"));

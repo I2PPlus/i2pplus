@@ -15,7 +15,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Points the command-line launchers shipped in the install directory at that
+ * <p>Points the command-line launchers shipped in the install directory at that
  * directory.
  *
  * <p>Every update payload stages {@code eepget}, {@code eephead},
@@ -34,13 +34,13 @@ import net.i2p.util.Log;
 public class LauncherPaths {
 
     /**
-     * Set to false to leave the launchers alone, for a distribution that owns
+     * <p>Set to false to leave the launchers alone, for a distribution that owns
      * these files.
      */
     public static final String PROP_ENABLED = "i2p.router.fillLauncherPaths";
 
     /**
-     * The launchers an update ships with an empty install path.
+     * <p>The launchers an update ships with an empty install path.
      * {@code i2prouter} and {@code runplain.sh} are not listed: the installer
      * substitutes their path when it installs them, and an update does not
      * re-stage them.
@@ -48,7 +48,7 @@ public class LauncherPaths {
     static final String[] LAUNCHERS = {"eepget", "eephead", "i2ping", "hostping"};
 
     /**
-     * The Windows launchers an update ships with the installer's placeholder still
+     * <p>The Windows launchers an update ships with the installer's placeholder still
      * in them. {@code i2prouter.bat} is not listed: the installer substitutes its
      * path when it installs it, and an update does not re-stage it.
      * <p>An update payload copies these three straight into the install directory,
@@ -58,31 +58,31 @@ public class LauncherPaths {
     static final String[] WIN_LAUNCHERS = {"eepget.bat", "eephead.bat", "i2ping.bat"};
 
     /**
-     * The placeholder a shipped {@code .bat} launcher assigns to nothing - the same
+     * <p>The placeholder a shipped {@code .bat} launcher assigns to nothing - the same
      * defect as {@link #EMPTY_ASSIGNMENT}, in the other platform's form.
      */
     private static final String WIN_PLACEHOLDER = "%INSTALL_PATH%";
 
     /**
-     * The placeholder line as shipped - the variable assigned to nothing. A
+     * <p>The placeholder line as shipped - the variable assigned to nothing. A
      * launcher whose variable holds anything else needs no change.
      */
     private static final String EMPTY_ASSIGNMENT = "I2P=\"\"";
 
     /**
-     * The start of the assignment, used to tell a real assignment from a comment
+     * <p>The start of the assignment, used to tell a real assignment from a comment
      * or a mention of the variable further into a line.
      */
     private static final String ASSIGNMENT = "I2P=";
 
-    /** Context the install directory and the log come from. */
+    /** <p>Context the install directory and the log come from. */
     private final I2PAppContext _context;
 
-    /** Logger for the rows this helper writes. */
+    /** <p>Logger for the rows this helper writes. */
     private final Log _log;
 
     /**
-     * Find and repair the launcher scripts for this install.
+     * <p>Find and repair the launcher scripts for this install.
      *
      * @param ctx the context, for the install directory and the log
      */
@@ -92,7 +92,7 @@ public class LauncherPaths {
     }
 
     /**
-     * Fills the install directory into every launcher that still carries the
+     * <p>Fills the install directory into every launcher that still carries the
      * shipped placeholder.
      *
      * @return the launcher names this call rewrote, empty if none needed it
@@ -126,7 +126,7 @@ public class LauncherPaths {
     }
 
     /**
-     * Rewrites the launchers of one platform that still carry their placeholder.
+     * <p>Rewrites the launchers of one platform that still carry their placeholder.
      *
      * @param base the install directory
      * @param names the launcher file names to try
@@ -155,7 +155,7 @@ public class LauncherPaths {
     }
 
     /**
-     * Pure: fill the install path into one {@code .bat} launcher, replacing only
+     * <p>Pure: fill the install path into one {@code .bat} launcher, replacing only
      * the assignment that still holds the installer's placeholder.
      *
      * @param text the launcher's contents, CRLF or LF
@@ -187,7 +187,7 @@ public class LauncherPaths {
     }
 
     /**
-     * Pure: fill the install path into one launcher's text, replacing only the
+     * <p>Pure: fill the install path into one launcher's text, replacing only the
      * empty placeholder assignment.
      *
      * @param text the script's contents
@@ -215,7 +215,7 @@ public class LauncherPaths {
     }
 
     /**
-     * Whether the path can go between double quotes in a shell script without
+     * <p>Whether the path can go between double quotes in a shell script without
      * being expanded or ending the string early.
      *
      * @param path the directory to check
@@ -231,7 +231,7 @@ public class LauncherPaths {
     }
 
     /**
-     * Replaces the launcher in one step, keeping the mode bits so the file stays
+     * <p>Replaces the launcher in one step, keeping the mode bits so the file stays
      * executable, and leaving the original in place if the write fails partway.
      *
      * @param launcher the file to replace
@@ -259,13 +259,13 @@ public class LauncherPaths {
     }
 
     /**
-     * Log marker class for this helper - it names the rows above and carries no
+     * <p>Log marker class for this helper - it names the rows above and carries no
      * behaviour of its own.
      */
     private static class RouterPathsMarker {
 
         /**
-         * The object a log row from this helper is attributed to; nothing about
+         * <p>The object a log row from this helper is attributed to; nothing about
          * it varies, and nothing constructs it.
          */
         private RouterPathsMarker() {

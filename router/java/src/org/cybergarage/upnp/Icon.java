@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import org.cybergarage.xml.Node;
 
 /**
- * Represents a UPnP device icon with its associated metadata and image data.
+ * <p>Represents a UPnP device icon with its associated metadata and image data.
  *
  * <p>This class encapsulates the properties of a UPnP device icon as defined in the UPnP Device
  * Architecture specification. Each icon has properties such as MIME type, width, height, color
@@ -24,7 +24,7 @@ public class Icon {
     //	Constants
     ////////////////////////////////////////////////
 
-    /** XML element name for icon nodes. */
+    /** <p>XML element name for icon nodes. */
     public static final String ELEM_NAME = "icon";
 
     ////////////////////////////////////////////////
@@ -34,7 +34,7 @@ public class Icon {
     private Node iconNode;
 
     /**
-     * Gets the underlying XML node for this icon.
+     * <p>Gets the underlying XML node for this icon.
      *
      * @return the XML node containing icon data
      */
@@ -47,7 +47,7 @@ public class Icon {
     ////////////////////////////////////////////////
 
     /**
-     * Creates an Icon from an existing XML node.
+     * <p>Creates an Icon from an existing XML node.
      *
      * @param node the XML node containing icon data
      */
@@ -55,7 +55,7 @@ public class Icon {
         iconNode = node;
     }
 
-    /** Creates a new Icon with a default XML node structure. */
+    /** <p>Creates a new Icon with a default XML node structure. */
     public Icon() {
         this(new Node(ELEM_NAME));
     }
@@ -65,7 +65,7 @@ public class Icon {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the given XML node represents an icon.
+     * <p>Checks if the given XML node represents an icon.
      *
      * @param node the XML node to check
      * @return true if the node is an icon node, false otherwise
@@ -81,7 +81,7 @@ public class Icon {
     private static final String MIME_TYPE = "mimeType";
 
     /**
-     * Sets the MIME type of the icon.
+     * <p>Sets the MIME type of the icon.
      *
      * @param value the MIME type (e.g., "image/png", "image/jpeg")
      */
@@ -90,7 +90,7 @@ public class Icon {
     }
 
     /**
-     * Gets the MIME type of the icon.
+     * <p>Gets the MIME type of the icon.
      *
      * @return the MIME type of the icon
      */
@@ -99,7 +99,7 @@ public class Icon {
     }
 
     /**
-     * Checks if the icon has a valid MIME type set.
+     * <p>Checks if the icon has a valid MIME type set.
      *
      * @return true if a MIME type is set and not empty, false otherwise
      */
@@ -116,7 +116,7 @@ public class Icon {
     private static final String WIDTH = "width";
 
     /**
-     * Sets the width of the icon as a string.
+     * <p>Sets the width of the icon as a string.
      *
      * @param value the width as a string
      */
@@ -125,7 +125,7 @@ public class Icon {
     }
 
     /**
-     * Sets the width of the icon as an integer.
+     * <p>Sets the width of the icon as an integer.
      *
      * @param value the width in pixels
      */
@@ -138,7 +138,7 @@ public class Icon {
     }
 
     /**
-     * Gets the width of the icon.
+     * <p>Gets the width of the icon.
      *
      * @return the width in pixels, or 0 if not set or invalid
      */
@@ -157,7 +157,7 @@ public class Icon {
     private static final String HEIGHT = "height";
 
     /**
-     * Sets the height of the icon as a string.
+     * <p>Sets the height of the icon as a string.
      *
      * @param value the height as a string
      */
@@ -166,7 +166,7 @@ public class Icon {
     }
 
     /**
-     * Sets the height of the icon as an integer.
+     * <p>Sets the height of the icon as an integer.
      *
      * @param value the height in pixels
      */
@@ -179,7 +179,7 @@ public class Icon {
     }
 
     /**
-     * Gets the height of the icon.
+     * <p>Gets the height of the icon.
      *
      * @return the height in pixels, or 0 if not set or invalid
      */
@@ -198,7 +198,7 @@ public class Icon {
     private static final String DEPTH = "depth";
 
     /**
-     * Sets the color depth of the icon as a string.
+     * <p>Sets the color depth of the icon as a string.
      *
      * @param value the color depth as a string
      */
@@ -207,7 +207,7 @@ public class Icon {
     }
 
     /**
-     * Sets the color depth of the icon as an integer.
+     * <p>Sets the color depth of the icon as an integer.
      *
      * @param value the color depth in bits per pixel
      */
@@ -220,7 +220,7 @@ public class Icon {
     }
 
     /**
-     * Gets the color depth of the icon.
+     * <p>Gets the color depth of the icon.
      *
      * @return the color depth in bits per pixel, or 0 if not set or invalid
      */
@@ -239,7 +239,7 @@ public class Icon {
     private static final String URL = "url";
 
     /**
-     * Sets the URL where the icon image can be retrieved.
+     * <p>Sets the URL where the icon image can be retrieved.
      *
      * @param value the URL of the icon image
      */
@@ -248,7 +248,7 @@ public class Icon {
     }
 
     /**
-     * Gets the URL where the icon image can be retrieved.
+     * <p>Gets the URL where the icon image can be retrieved.
      *
      * @return the URL of the icon image
      */
@@ -257,7 +257,7 @@ public class Icon {
     }
 
     /**
-     * Checks if the icon has a valid URL set.
+     * <p>Checks if the icon has a valid URL set.
      *
      * @return true if a URL is set and not empty, false otherwise
      */
@@ -268,7 +268,7 @@ public class Icon {
     }
 
     /**
-     * Checks if the given URL matches this icon's URL.
+     * <p>Checks if the given URL matches this icon's URL.
      *
      * @param url the URL to compare
      * @return true if the URLs match, false otherwise
@@ -287,7 +287,7 @@ public class Icon {
     private Object userData = null;
 
     /**
-     * Sets user-defined data associated with this icon.
+     * <p>Sets user-defined data associated with this icon.
      *
      * @param data the user data object to associate
      */
@@ -296,7 +296,7 @@ public class Icon {
     }
 
     /**
-     * Gets the user-defined data associated with this icon.
+     * <p>Gets the user-defined data associated with this icon.
      *
      * @return the user data object, or null if not set
      */
@@ -311,7 +311,7 @@ public class Icon {
     private byte[] bytes = null;
 
     /**
-     * Sets the raw image data for this icon.
+     * <p>Sets the raw image data for this icon.
      *
      * @param data the byte array containing the icon image data
      */
@@ -320,7 +320,7 @@ public class Icon {
     }
 
     /**
-     * Checks if this icon has raw image data set.
+     * <p>Checks if this icon has raw image data set.
      *
      * @return true if image data is available, false otherwise
      */
@@ -329,7 +329,7 @@ public class Icon {
     }
 
     /**
-     * Gets the raw image data for this icon.
+     * <p>Gets the raw image data for this icon.
      *
      * @return the byte array containing the icon image data, or null if not set
      */

@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Handles the reception and decryption of GarlicMessages. Decrypts the garlic message using
+ * <p>Handles the reception and decryption of GarlicMessages. Decrypts the garlic message using
  * the appropriate keys, validates each garlic clove, and passes valid cloves to the configured
  * {@link CloveReceiver} for dispatch.
  * <p>
@@ -36,17 +36,17 @@ import java.util.concurrent.atomic.AtomicLong;
  * and tunnel settings to be applied accordingly.
  */
 public class GarlicMessageReceiver {
-    /** The router receiving the message. */
+    /** <p>The router receiving the message. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Where the opened cloves are handed on. */
+    /** <p>Where the opened cloves are handed on. */
     private final CloveReceiver _receiver;
-    /** The client the message is for. */
+    /** <p>The client the message is for. */
     private final Hash _clientDestination;
 
     /**
-     * Decrypt failures since the last summary, reset when the summary is logged,
+     * <p>Decrypt failures since the last summary, reset when the summary is logged,
      * so the summary counts one window instead of a total that is only
      * meaningful next to the previous summary. Individual failures are logged
      * at DEBUG.
@@ -54,22 +54,22 @@ public class GarlicMessageReceiver {
      * @since 0.9.71+
      */
     private static final AtomicInteger _decryptFailCount = new AtomicInteger();
-    /** Start of the current summary window, set when the first receiver is built. */
+    /** <p>Start of the current summary window, set when the first receiver is built. */
     private static final AtomicLong _decryptWindowStart = new AtomicLong();
     /**
-     * Milliseconds between summary warnings. Time-based, not count-based: the
+     * <p>Milliseconds between summary warnings. Time-based, not count-based: the
      * failure rate on a loaded router runs at tens per second, so a count-based
      * throttle emits a line every few seconds no matter how it is tuned.
      */
     private static final long FAIL_WARN_MS = 10 * 60 * 1000L;
 
     /**
-     * Interface for handling decrypted garlic cloves. Implementations should process or dispatch
+     * <p>Interface for handling decrypted garlic cloves. Implementations should process or dispatch
      * the cloves as needed.
      */
     public interface CloveReceiver {
         /**
-         * Handles a decrypted garlic clove.
+         * <p>Handles a decrypted garlic clove.
          *
          * @param instructions Delivery instructions associated with the clove.
          * @param data         The I2NPMessage data carried by the clove.
@@ -77,7 +77,7 @@ public class GarlicMessageReceiver {
         void handleClove(DeliveryInstructions instructions, I2NPMessage data);
 
         /**
-         * Handles a decrypted garlic clove found at a given nesting level.
+         * <p>Handles a decrypted garlic clove found at a given nesting level.
          * <p>
          * A clove may itself carry a garlic message, and whoever opens it hands it
          * back to the code that opened the outer one, so the nesting depth is set
@@ -97,7 +97,7 @@ public class GarlicMessageReceiver {
     }
 
     /**
-     * Garlic message receiver that does not target a specific client destination.
+     * <p>Garlic message receiver that does not target a specific client destination.
      *
      * @param context  The router context containing necessary services.
      * @param receiver The non-null CloveReceiver to handle valid cloves.
@@ -107,7 +107,7 @@ public class GarlicMessageReceiver {
     }
 
     /**
-     * Garlic message receiver targeting a specific client destination.
+     * <p>Garlic message receiver targeting a specific client destination.
      *
      * @param context           The router context containing necessary services.
      * @param receiver          The non-null CloveReceiver to handle valid cloves.
@@ -124,7 +124,7 @@ public class GarlicMessageReceiver {
     }
 
     /**
-     * Processes a received GarlicMessage by attempting to decrypt it with the appropriate keys.
+     * <p>Processes a received GarlicMessage by attempting to decrypt it with the appropriate keys.
      * Valid cloves are passed to the configured CloveReceiver. If decryption fails, statistics and
      * message history are updated accordingly.
      *
@@ -135,7 +135,7 @@ public class GarlicMessageReceiver {
     }
 
     /**
-     * Processes a received GarlicMessage found at a given nesting level.
+     * <p>Processes a received GarlicMessage found at a given nesting level.
      * <p>
      * The level is handed to the CloveReceiver with every clove, so a receiver
      * that opens a clove carrying another garlic message knows how deep it is and
@@ -250,7 +250,7 @@ public class GarlicMessageReceiver {
     }
 
     /**
-     * Records one decrypt failure and returns the window summary once the window
+     * <p>Records one decrypt failure and returns the window summary once the window
      * has run out, resetting the count so each summary counts its own window.
      * Shared across receivers, since the counter is.
      *
@@ -270,7 +270,7 @@ public class GarlicMessageReceiver {
     }
 
     /**
-     * Validates a GarlicClove and, if valid, passes it to the configured receiver.
+     * <p>Validates a GarlicClove and, if valid, passes it to the configured receiver.
      *
      * @param clove The garlic clove to validate and handle.
      * @param depth how many garlic messages enclose this clove, passed on so the
@@ -284,7 +284,7 @@ public class GarlicMessageReceiver {
     }
 
     /**
-     * Checks if the given clove is valid according to expiration and message validation rules.
+     * <p>Checks if the given clove is valid according to expiration and message validation rules.
      * Logs debug or warning messages if invalid.
      *
      * @param clove The garlic clove to validate.

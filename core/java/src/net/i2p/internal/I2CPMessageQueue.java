@@ -7,7 +7,7 @@ import net.i2p.util.Log;
 import java.io.Closeable;
 
 /**
- * Contains the methods to talk to a router or client via I2CP,
+ * <p>Contains the methods to talk to a router or client via I2CP,
  * when both are in the same JVM.
  * This interface contains methods to access two queues,
  * one for transmission and one for receiving.
@@ -20,14 +20,14 @@ import java.io.Closeable;
  */
 public abstract class I2CPMessageQueue implements Closeable {
     /**
-     * Constructor for implementations, which configure the queue after construction.
+     * <p>Constructor for implementations, which configure the queue after construction.
      */
 
     public I2CPMessageQueue() {}
 
 
     /**
-     * Send a message, nonblocking.
+     * <p>Send a message, nonblocking.
      *
      * @param msg the message to enqueue for the router to read
      * @return success (false if no space available)
@@ -35,7 +35,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract boolean offer(I2CPMessage msg);
 
     /**
-     * Send a message, blocking.
+     * <p>Send a message, blocking.
      *
      * @param msg the message to enqueue for the router to read
      * @param timeout how long to wait for space (ms)
@@ -47,7 +47,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract boolean offer(I2CPMessage msg, long timeout) throws InterruptedException;
 
 /**
- * Receive a message, non-blocking.
+ * <p>Receive a message, non-blocking.
  * Unused for now.
  *
  * @return message or null if none available
@@ -55,7 +55,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract I2CPMessage poll();
 
     /**
-     * How many messages are waiting for this end to read, for diagnostics.
+     * <p>How many messages are waiting for this end to read, for diagnostics.
      * <p>This is the read side, not the side {@link #offer(I2CPMessage)} writes to. An
      * implementation with a reader of its own keeps this near zero however badly its peer
      * is falling behind, so it never explains an offer failure - {@link #writeBacklog()}
@@ -67,7 +67,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract int pending();
 
     /**
-     * How many more messages this queue will accept, for diagnostics.
+     * <p>How many more messages this queue will accept, for diagnostics.
      *
      * @return remaining capacity on the side {@link #offer(I2CPMessage)} writes to;
      *         {@link Integer#MAX_VALUE} when unbounded
@@ -76,7 +76,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract int remainingCapacity();
 
     /**
-     * How many messages this end has queued for the peer to read, for diagnostics.
+     * <p>How many messages this end has queued for the peer to read, for diagnostics.
      * <p>Unlike {@link #pending()}, which counts what this end has not read yet, this counts
      * what this end has written and the peer has not taken. It is therefore the number that
      * explains an {@link #offer(I2CPMessage)} failure: a value at the capacity says the peer
@@ -88,7 +88,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract int writeBacklog();
 
     /**
-     * Whether this queue is closed, so no reader will ever take another message from it.
+     * <p>Whether this queue is closed, so no reader will ever take another message from it.
      * <p>A closed queue and a full one look identical to a writer - {@link #offer(I2CPMessage)}
      * returns false either way - and the difference matters: one is temporary backpressure and
      * the other is permanent. The default is false, for implementations with no close state of
@@ -100,7 +100,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public boolean isClosed() {return false;}
 
     /**
-     * Register the callback a writer runs after it queues a message for this end to read.
+     * <p>Register the callback a writer runs after it queues a message for this end to read.
      * <p>The reader registers itself here so the dispatcher is handed the reader as soon as
      * work arrives, rather than rediscovering it on a later sweep. The callback runs on the
      * writer's thread, so it must not block and must not throw.
@@ -112,7 +112,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public void setWakeHook(Runnable hook) {}
 
     /**
-     * Send a message, blocking until space is available.
+     * <p>Send a message, blocking until space is available.
      * Unused for now.
      *
      * @param msg the message to enqueue for the router to read
@@ -122,7 +122,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract void put(I2CPMessage msg) throws InterruptedException;
 
     /**
-     * Receive a message, blocking until one is available.
+     * <p>Receive a message, blocking until one is available.
      *
      * @return the next message from the router, waiting indefinitely if none is queued
      * @throws InterruptedException if the calling thread is interrupted while
@@ -131,7 +131,7 @@ public abstract class I2CPMessageQueue implements Closeable {
     public abstract I2CPMessage take() throws InterruptedException;
 
     /**
-     * == offer(new PoisonI2CPMessage());
+     * <p>== offer(new PoisonI2CPMessage());
      */
     @Override
     public void close() {

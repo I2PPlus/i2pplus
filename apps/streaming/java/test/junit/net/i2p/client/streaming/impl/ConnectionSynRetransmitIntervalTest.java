@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the evidence-gated, RTT-aware SYN retransmit interval decision in
+ * <p>Tests the evidence-gated, RTT-aware SYN retransmit interval decision in
  * {@link Connection#computeSynRetransmitInterval(int, int)}.
  *
  * <p>SYN retransmission uses a fixed interval (no backoff — there is no
@@ -32,7 +32,7 @@ import org.junit.Test;
  */
 public class ConnectionSynRetransmitIntervalTest {
 
-    /** No RTT evidence is returned unchanged (cold start / blackholed peer). */
+    /** <p>No RTT evidence is returned unchanged (cold start / blackholed peer). */
     @Test
     public void testNoEvidenceKeepsConfiguredRto() {
         assertEquals(5000, Connection.computeSynRetransmitInterval(-1, 5000));
@@ -40,7 +40,7 @@ public class ConnectionSynRetransmitIntervalTest {
         assertEquals(500, Connection.computeSynRetransmitInterval(0, 500));
     }
 
-    /** Fast measured path scales the interval down toward the RTT floor. */
+    /** <p>Fast measured path scales the interval down toward the RTT floor. */
     @Test
     public void testFastPathScalesBelowDefault() {
         // 1.5 * 1000 = 1500
@@ -52,7 +52,7 @@ public class ConnectionSynRetransmitIntervalTest {
                      Connection.computeSynRetransmitInterval(300, 5000));
     }
 
-    /** A slow measured path is capped at the configured RTO, never lengthened. */
+    /** <p>A slow measured path is capped at the configured RTO, never lengthened. */
     @Test
     public void testSlowPathCappedAtConfiguredRto() {
         assertEquals(5000, Connection.computeSynRetransmitInterval(5000, 5000));
@@ -62,7 +62,7 @@ public class ConnectionSynRetransmitIntervalTest {
         assertEquals(15000, Connection.computeSynRetransmitInterval(10000, 30000));
     }
 
-    /** Exact 1.5x headroom boundary. */
+    /** <p>Exact 1.5x headroom boundary. */
     @Test
     public void testHeadroomBoundary() {
         assertEquals(1500, Connection.computeSynRetransmitInterval(1000, 5000));
@@ -73,28 +73,28 @@ public class ConnectionSynRetransmitIntervalTest {
                      Connection.computeSynRetransmitInterval(500, 5000));
     }
 
-    /** Integer headroom truncation: 1.5 * 999 -&gt; 1498 (integer division), still sane. */
+    /** <p>Integer headroom truncation: 1.5 * 999 -&gt; 1498 (integer division), still sane. */
     @Test
     public void testHeadroomTruncation() {
         assertEquals(1498, Connection.computeSynRetransmitInterval(999, 5000));
         assertTrue(Connection.computeSynRetransmitInterval(999, 5000) < 5000);
     }
 
-    /** Non-positive configured RTO passes through unchanged. */
+    /** <p>Non-positive configured RTO passes through unchanged. */
     @Test
     public void testNonPositiveConfiguredRto() {
         assertEquals(0, Connection.computeSynRetransmitInterval(1000, 0));
         assertEquals(-5, Connection.computeSynRetransmitInterval(1000, -5));
     }
 
-    /** A capped configured RTO at/below the floor is left alone, never forced shorter than the ceiling. */
+    /** <p>A capped configured RTO at/below the floor is left alone, never forced shorter than the ceiling. */
     @Test
     public void testConfiguredBelowFloorRespected() {
         // configured 700 < floor 750 -> return configured unchanged (can't go below what's configured)
         assertEquals(700, Connection.computeSynRetransmitInterval(10000, 700));
     }
 
-    /** Large measured RTT must not overflow; result is capped at the configured RTO. */
+    /** <p>Large measured RTT must not overflow; result is capped at the configured RTO. */
     @Test
     public void testLargeValuesNoOverflow() {
         assertEquals(5000, Connection.computeSynRetransmitInterval(Integer.MAX_VALUE, 5000));

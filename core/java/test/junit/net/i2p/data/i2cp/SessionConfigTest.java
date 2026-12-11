@@ -22,7 +22,7 @@ import net.i2p.data.StructureTest;
 import java.util.Properties;
 
 /**
- * Tests SessionConfig serialization and option handling.
+ * <p>Tests SessionConfig serialization and option handling.
  *
  */
 public class SessionConfigTest extends StructureTest {

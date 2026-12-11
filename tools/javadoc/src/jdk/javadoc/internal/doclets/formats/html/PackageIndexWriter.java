@@ -39,17 +39,17 @@ import jdk.javadoc.internal.html.ContentBuilder;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * Generate the package index page "index.html".
+ * <p>Generate the package index page "index.html".
  */
 public class PackageIndexWriter extends AbstractOverviewIndexWriter {
 
     /**
-     * The Set of Packages to be documented.
+     * <p>The Set of Packages to be documented.
      */
     protected SortedSet<PackageElement> packages;
 
     /**
-     * Construct the PackageIndexWriter. Also constructs the grouping
+     * <p>Construct the PackageIndexWriter. Also constructs the grouping
      * information as provided on the command line by "-group" option. Stores
      * the order of groups specified by the user.
      *
@@ -72,7 +72,7 @@ public class PackageIndexWriter extends AbstractOverviewIndexWriter {
     }
 
     /**
-     * Adds the packages list to the documentation tree.
+     * <p>Adds the packages list to the documentation tree.
      *
      * @param target the content to which the packages list will be added
      */

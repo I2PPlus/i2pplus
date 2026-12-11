@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Bounding of the RouterInfo refreshes issued on behalf of promotion-held peers.
+ * <p>Bounding of the RouterInfo refreshes issued on behalf of promotion-held peers.
  *
  * <p>A peer held out of the tiers for want of a usable address cannot be refreshed directly -
  * that is why it is held - so the only route back is an iterative lookup. Those lookups are
@@ -39,7 +39,7 @@ public class RouterInfoRefresherBoundTest {
         assertEquals(1, r.getAddressRefreshPending());
     }
 
-    /** The batch cap is what stops one large scan from enqueueing thousands of lookups. */
+    /** <p>The batch cap is what stops one large scan from enqueueing thousands of lookups. */
     @Test
     public void theQueueIsCapped() {
         RouterInfoRefresher r = new RouterInfoRefresher();
@@ -52,7 +52,7 @@ public class RouterInfoRefresherBoundTest {
         assertEquals(RouterInfoRefresher.MAX_ADDRESS_REFRESHES, r.getAddressRefreshPending());
     }
 
-    /** Overflow is counted, not silently discarded, so the size of the loss is visible. */
+    /** <p>Overflow is counted, not silently discarded, so the size of the loss is visible. */
     @Test
     public void overflowIsCounted() {
         RouterInfoRefresher r = new RouterInfoRefresher();
@@ -67,7 +67,7 @@ public class RouterInfoRefresherBoundTest {
         assertEquals(0, r.getAddressRefreshPending());
     }
 
-    /** The same peer scanned repeatedly must not queue the same lookup twice. */
+    /** <p>The same peer scanned repeatedly must not queue the same lookup twice. */
     @Test
     public void duplicateRequestsAreIgnored() {
         RouterInfoRefresher r = new RouterInfoRefresher();
@@ -86,14 +86,14 @@ public class RouterInfoRefresherBoundTest {
                      0, r.takeAddressRefreshBatch(2_000_000L).size());
     }
 
-    /** First drain is always allowed, whatever the clock says. */
+    /** <p>First drain is always allowed, whatever the clock says. */
     @Test
     public void theFirstDrainIsAllowed() {
         RouterInfoRefresher r = new RouterInfoRefresher();
         assertTrue(r.mayDrainAddressRefreshes(1_000L));
     }
 
-    /** The interval is what stops a burst of demotions stacking batches. */
+    /** <p>The interval is what stops a burst of demotions stacking batches. */
     @Test
     public void repeatedDrainsAreBlockedWithinTheInterval() {
         RouterInfoRefresher r = new RouterInfoRefresher();
@@ -113,7 +113,7 @@ public class RouterInfoRefresherBoundTest {
                    r.mayDrainAddressRefreshes(base + RouterInfoRefresher.ADDRESS_REFRESH_MIN_INTERVAL_MS));
     }
 
-    /** The batch can never exceed the cap however full the queue was. */
+    /** <p>The batch can never exceed the cap however full the queue was. */
     @Test
     public void aBatchNeverExceedsTheCap() {
         RouterInfoRefresher r = new RouterInfoRefresher();

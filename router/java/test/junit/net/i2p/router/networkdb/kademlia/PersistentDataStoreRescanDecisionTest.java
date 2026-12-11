@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Pins which sub-directories of the netdb the periodic rescan lists and reads.
+ * <p>Pins which sub-directories of the netdb the periodic rescan lists and reads.
  * <p>
  * The rescan runs every five minutes for the life of the router, under the same
  * monitor the netdb writer takes per entry, and it walks all 64 base-64
@@ -35,14 +35,14 @@ import org.junit.Test;
  */
 public class PersistentDataStoreRescanDecisionTest {
 
-    /** Scratch directory for the placeholder files the sort tests stat. */
+    /** <p>Scratch directory for the placeholder files the sort tests stat. */
     private static final String TMP_DIR = "/tmp/test-i2p/netdb-rescan-test";
 
-    /** The count the reseed check is satisfied with, as the read job uses it. */
+    /** <p>The count the reseed check is satisfied with, as the read job uses it. */
     private static final int MIN_ROUTERS = 50;
 
     /**
-     * Only a directory modified strictly after the previous scan holds files that
+     * <p>Only a directory modified strictly after the previous scan holds files that
      * have not been read; an unchanged one must be skipped, and a vanished one
      * (reported as 0) is never newer than anything.
      */
@@ -59,7 +59,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * A directory is listed to read its new files, or to top up the count for the
+     * <p>A directory is listed to read its new files, or to top up the count for the
      * reseed check while that count is still short. Past both, it is left alone.
      */
     @Test
@@ -79,7 +79,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * A directory that has not moved reports the count taken at that same time;
+     * <p>A directory that has not moved reports the count taken at that same time;
      * one that has moved, or that is gone, has to be listed again.
      */
     @Test
@@ -96,7 +96,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * The sort keeps every candidate file - dropping one would silently leave
+     * <p>The sort keeps every candidate file - dropping one would silently leave
      * that router out of the netdb - and orders them strictly newest modified
      * time first.
      *
@@ -119,7 +119,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * A file that vanished after being listed reports modified time 0 and must
+     * <p>A file that vanished after being listed reports modified time 0 and must
      * sort last, never first as a negative or unset time would.
      *
      * @throws Exception if a placeholder file cannot be created or stamped
@@ -139,7 +139,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * An empty and a single-element candidate list survive the sort unchanged.
+     * <p>An empty and a single-element candidate list survive the sort unchanged.
      */
     @Test
     public void testSortHandlesEmptyAndSingle() {
@@ -154,7 +154,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * A large candidate set comes through complete and in non-increasing
+     * <p>A large candidate set comes through complete and in non-increasing
      * modified-time order - the sort must not lose or duplicate entries when
      * the capped startup read walks the result.
      *
@@ -178,7 +178,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * A placeholder file under the test directory with a specific modified time.
+     * <p>A placeholder file under the test directory with a specific modified time.
      * Times are whole seconds spaced far apart, so no filesystem timestamp
      * granularity can reorder them.
      *
@@ -198,7 +198,7 @@ public class PersistentDataStoreRescanDecisionTest {
     }
 
     /**
-     * A list of placeholder files, named so that their natural order is the
+     * <p>A list of placeholder files, named so that their natural order is the
      * order they are listed in.
      *
      * @param count how many files to build

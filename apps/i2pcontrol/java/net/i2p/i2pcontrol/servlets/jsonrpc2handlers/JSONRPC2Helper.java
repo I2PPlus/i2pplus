@@ -16,24 +16,24 @@ import net.i2p.i2pcontrol.security.SecurityManager;
  */
 
 /**
- * Helper utility class for I2PControl JSON-RPC2 handlers.
+ * <p>Helper utility class for I2PControl JSON-RPC2 handlers.
  * Provides common functionality for parameter validation and authentication token verification.
  */
 public class JSONRPC2Helper {
     /**
-     * Token value marking a handler call as needing no authentication.
+     * <p>Token value marking a handler call as needing no authentication.
  */
     public final static Boolean USE_NO_AUTH = false;
     /**
-     * Token value marking a handler call as needing authentication.
+     * <p>Token value marking a handler call as needing authentication.
      */
     public final static Boolean USE_AUTH = true;
 
-    /** The manager consulted to validate the token a request carries. */
+    /** <p>The manager consulted to validate the token a request carries. */
     private final SecurityManager _secMan;
 
     /**
-     * JSONRPC2Helper.
+     * <p>JSONRPC2Helper.
      *
      * @param secMan SecurityManager consulted when a request carries an authentication token
      */
@@ -42,7 +42,7 @@ public class JSONRPC2Helper {
     }
 
     /**
-     * Check incoming request for required arguments, to make sure they are valid.
+     * <p>Check incoming request for required arguments, to make sure they are valid.
      * @param requiredArgs - Array of names of required arguments. If null don't check for any parameters.
      * @param req - Incoming JSONRPC2 request
      * @param useAuth - If true, will validate authentication token.
@@ -81,6 +81,7 @@ public class JSONRPC2Helper {
     }
 
     /**
+     * <p>
      * Check incoming request for required arguments, to make sure they are valid. Will authenticate req.
      * @param requiredArgs - Array of names of required arguments. If null don't check for any parameters.
      * @param req - Incoming JSONRPC2 request
@@ -92,7 +93,7 @@ public class JSONRPC2Helper {
 
 
     /**
-     * Will check incoming parameters to make sure they contain a valid token.
+     * <p>Will check incoming parameters to make sure they contain a valid token.
      * @param params - Parameters of incoming request
      * @return null if everything is fine, JSONRPC2Error for any corresponding error.
      */

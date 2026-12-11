@@ -10,7 +10,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * The repeat-suppression in front of a next-hop lookup.
+ * <p>The repeat-suppression in front of a next-hop lookup.
  *
  * <p>A build request naming a hop we cannot resolve is rejected either way, so
  * the only thing the hold changes is what it costs: an unresolved search runs
@@ -23,19 +23,19 @@ import net.i2p.data.Hash;
 public class BuildHandlerNextHopFailTest {
 
     /**
-     * Holds the next-hop suppression decisions under test; JUnit instantiates one
+     * <p>Holds the next-hop suppression decisions under test; JUnit instantiates one
      * per test method and no router context is built.
      */
     public BuildHandlerNextHopFailTest() {}
 
-    /** A hop, by its hash bytes - the map is keyed on Hash identity. */
+    /** <p>A hop, by its hash bytes - the map is keyed on Hash identity. */
     private static Hash hop(int b) {
         byte[] buf = new byte[32];
         buf[0] = (byte) b;
         return new Hash(buf);
     }
 
-    /** One entry, failed at {@code atMs}. */
+    /** <p>One entry, failed at {@code atMs}. */
     private static Map<Hash, Long> fails(Hash h, long atMs) {
         Map<Hash, Long> m = new ConcurrentHashMap<>(4);
         m.put(h, Long.valueOf(atMs));
@@ -43,7 +43,7 @@ public class BuildHandlerNextHopFailTest {
     }
 
     /**
-     * A failure inside the hold suppresses the search and reports when it
+     * <p>A failure inside the hold suppresses the search and reports when it
      * happened, so the row can say how long ago.
      */
     @Test
@@ -56,7 +56,7 @@ public class BuildHandlerNextHopFailTest {
     }
 
     /**
-     * Past the hold the hop is searched for again: the suppression is a
+     * <p>Past the hold the hop is searched for again: the suppression is a
      * repeat-suppression, not a verdict, and a hop whose RouterInfo arrives by
      * flood in the meantime is taken by the local check ahead of this one.
      */
@@ -70,7 +70,7 @@ public class BuildHandlerNextHopFailTest {
     }
 
     /**
-     * A hop that has never failed a lookup is looked up, and one hop's failure
+     * <p>A hop that has never failed a lookup is looked up, and one hop's failure
      * does not hold another's - the map is keyed per hop, so a burst of dead
      * next hops cannot suppress a healthy one.
      */
@@ -85,7 +85,7 @@ public class BuildHandlerNextHopFailTest {
     }
 
     /**
-     * The age printed beside the reason is the age of the failure, and a clock
+     * <p>The age printed beside the reason is the age of the failure, and a clock
      * that stepped backwards reports zero rather than a negative duration.
      */
     @Test
@@ -95,7 +95,7 @@ public class BuildHandlerNextHopFailTest {
     }
 
     /**
-     * The hold is one minute: long enough to cover the requester retrying the
+     * <p>The hold is one minute: long enough to cover the requester retrying the
      * same dead hop through several builds, short enough that a hop which
      * becomes reachable is tried again within a minute.
      */
@@ -105,7 +105,7 @@ public class BuildHandlerNextHopFailTest {
     }
 
     /**
-     * The map is bounded, so a router seeing thousands of distinct dead hops
+     * <p>The map is bounded, so a router seeing thousands of distinct dead hops
      * cannot grow it without limit. The cap sits above the observed distinct
      * failure count of 554 in 162 minutes.
      */

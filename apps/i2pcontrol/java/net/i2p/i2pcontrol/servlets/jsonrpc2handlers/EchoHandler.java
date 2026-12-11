@@ -9,18 +9,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * JSON-RPC2 handler for the Echo method.
+ * <p>JSON-RPC2 handler for the Echo method.
  * Returns the provided echo string as a simple test mechanism for the I2PControl API.
  */
 public class EchoHandler implements RequestHandler {
 
-    /** The argument names this method requires. */
+    /** <p>The argument names this method requires. */
     private static final String[] requiredArgs = {"Echo"};
-    /** Checks the token a request carries. */
+    /** <p>Checks the token a request carries. */
     private final JSONRPC2Helper _helper;
 
     /**
-     * Retains the shared helper used to validate Echo request parameters.
+     * <p>Retains the shared helper used to validate Echo request parameters.
      *
      * @param helper shared I2PControl helper used to validate request parameters
      */
@@ -29,7 +29,7 @@ public class EchoHandler implements RequestHandler {
     }
 
     /**
-     * Method names this handler services.
+     * <p>Method names this handler services.
      *
      * @return method names handled by this handler
      */
@@ -38,7 +38,7 @@ public class EchoHandler implements RequestHandler {
         return new String[] {"Echo"};
     }
 
-    /** Process an Echo request */
+    /** <p>Process an Echo request */
     @Override
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
         if (req.getMethod().equals("Echo")) {

@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 /**
- * Singleton set with removable element support and iterator functionality.
+ * <p>Singleton set with removable element support and iterator functionality.
  * <p>
  * Similar to {@code Collections.singleton()} but provides the ability to
  * remove the single element and clear the set. Iterator supports
@@ -21,11 +21,11 @@ import java.util.NoSuchElementException;
  * @since 0.9.7
  */
 public class RemovableSingletonSet<E> extends AbstractSet<E> {
-    /** The one element, null when the set is empty. */
+    /** <p>The one element, null when the set is empty. */
     private volatile E _elem;
 
     /**
-     * Rejects a null element, then holds it as the set's only member.
+     * <p>Rejects a null element, then holds it as the set's only member.
      *
      * @param element the sole element to hold, may not be null
      */
@@ -36,7 +36,7 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
     }
 
     /**
-     * Remove the single element.
+     * <p>Remove the single element.
      */
     @Override
     public void clear() {
@@ -44,7 +44,7 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
     }
 
     /**
-     * Whether the set contains the given element.
+     * <p>Whether the set contains the given element.
      */
     @Override
     public boolean contains(Object o) {
@@ -52,7 +52,7 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
     }
 
     /**
-     * Whether the set is empty.
+     * <p>Whether the set is empty.
      *
      * @return true once the sole element has been removed or cleared
      */
@@ -62,7 +62,7 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
     }
 
     /**
-     * Remove the element if it matches.
+     * <p>Remove the element if it matches.
      */
     @Override
     public boolean remove(Object o) {
@@ -73,7 +73,7 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
     }
 
     /**
-     * Number of elements, 0 or 1.
+     * <p>Number of elements, 0 or 1.
      */
     @Override
     public int size() {
@@ -81,21 +81,21 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
     }
 
     /**
-     * Iterator over the single element.
+     * <p>Iterator over the single element.
      */
     public Iterator<E> iterator() {
         return new RSSIterator();
     }
 
-    /** Walks the set's single element. */
+    /** <p>Walks the set's single element. */
     private class RSSIterator implements Iterator<E> {
-        /** Walks the set's single element. */
+        /** <p>Walks the set's single element. */
         private RSSIterator() {}
-        /** True once the element has been returned. */
+        /** <p>True once the element has been returned. */
         boolean done;
 
         /**
-         * Whether the next element is present.
+         * <p>Whether the next element is present.
          *
          * @return whether next is present
          */
@@ -105,7 +105,7 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
         }
 
         /**
-         * Return the single element.
+         * <p>Return the single element.
          */
         public E next() {
             if (!hasNext())
@@ -115,7 +115,7 @@ public class RemovableSingletonSet<E> extends AbstractSet<E> {
         }
 
         /**
-         * Remove the single element after {@link #next()} has been called.
+         * <p>Remove the single element after {@link #next()} has been called.
          */
         public void remove() {
             if (_elem == null || !done)

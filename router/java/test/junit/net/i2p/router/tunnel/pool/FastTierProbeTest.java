@@ -19,7 +19,7 @@ import net.i2p.stat.StatManager;
 import net.i2p.util.Clock;
 
 /**
- * Tests for the fast-tier reachability sweep and the probe-failure response.
+ * <p>Tests for the fast-tier reachability sweep and the probe-failure response.
  *
  * <p>These cover the gap that let unconnectable peers persist in the fast tier:
  * selection samples a bounded slice of the high-capacity set, so a peer that
@@ -66,7 +66,7 @@ public class FastTierProbeTest {
     }
 
     /**
-     * A probe we cannot deliver is recorded as a failed first hop, and is not a
+     * <p>A probe we cannot deliver is recorded as a failed first hop, and is not a
      * tier eviction. The sweep probes 128 peers a pass — every peer in the tier
      * over its sweep period — and it deliberately targets the idle ones, which
      * are exactly the fill candidates a starved tier needs. Evicting on a probe
@@ -80,7 +80,7 @@ public class FastTierProbeTest {
         verify(_po, never()).demoteIfNoTunnel(any(Hash.class));
     }
 
-    /** The failure is counted, so the rate is visible without log scraping. */
+    /** <p>The failure is counted, so the rate is visible without log scraping. */
     @Test
     public void probeFailureIsCounted() {
         TunnelPeerSelector.applyProbeFailure(_ctx, hash(1));
@@ -88,7 +88,7 @@ public class FastTierProbeTest {
     }
 
     /**
-     * A peer we have successfully reached very recently is skipped: the sweep
+     * <p>A peer we have successfully reached very recently is skipped: the sweep
      * budget is better spent on peers whose state is actually stale.
      */
     @Test
@@ -100,7 +100,7 @@ public class FastTierProbeTest {
     }
 
     /**
-     * Inbound hearing must NOT count as evidence. It advances on DHT replies,
+     * <p>Inbound hearing must NOT count as evidence. It advances on DHT replies,
      * explore traffic and transit acknowledgments, so keying on it marked most
      * of the tier as recently active and starved the sweep of budget. A peer
      * heard from constantly but never successfully sent to is exactly the
@@ -114,7 +114,7 @@ public class FastTierProbeTest {
             TunnelPoolManager.FastTierProbeJob.isRecentlyActive(_ctx, hash(1), NOW));
     }
 
-    /** Inside the window we skip, outside it we probe. */
+    /** <p>Inside the window we skip, outside it we probe. */
     @Test
     public void windowBoundaryIsInclusiveOfSkip() {
         setTraffic(NOW - ONE_MIN, 0);
@@ -122,7 +122,7 @@ public class FastTierProbeTest {
             TunnelPoolManager.FastTierProbeJob.isRecentlyActive(_ctx, hash(1), NOW));
     }
 
-    /** Stale in both directions means probe it. */
+    /** <p>Stale in both directions means probe it. */
     @Test
     public void stalePeerIsProbed() {
         setTraffic(NOW - ELEVEN_MIN, NOW - ELEVEN_MIN);
@@ -131,7 +131,7 @@ public class FastTierProbeTest {
             TunnelPoolManager.FastTierProbeJob.isRecentlyActive(_ctx, hash(1), NOW));
     }
 
-    /** Never-contacted peers have no evidence, so they are probed. */
+    /** <p>Never-contacted peers have no evidence, so they are probed. */
     @Test
     public void neverContactedIsProbed() {
         setTraffic(0, 0);
@@ -140,7 +140,7 @@ public class FastTierProbeTest {
     }
 
     /**
-     * A peer we hold no profile for is skipped rather than probed: without an
+     * <p>A peer we hold no profile for is skipped rather than probed: without an
      * address there is nothing to connect to, and probing it would spend the
      * budget on a peer that cannot be fixed by reachability evidence.
      */
@@ -152,7 +152,7 @@ public class FastTierProbeTest {
     }
 
     /**
-     * The window widens the skip set, so it must stay a documented constant
+     * <p>The window widens the skip set, so it must stay a documented constant
      * rather than drifting upward silently.
      */
     @Test
@@ -163,7 +163,7 @@ public class FastTierProbeTest {
 
     // ---- cadence ----
 
-    /** Young routers probe harder, because nothing has been measured yet. */
+    /** <p>Young routers probe harder, because nothing has been measured yet. */
     @Test
     public void youngRouterProbesHarder() {
         org.junit.Assert.assertEquals(TunnelPoolManager.FastTierProbeJob.PROBE_BATCH_FAST,
@@ -172,7 +172,7 @@ public class FastTierProbeTest {
             TunnelPoolManager.FastTierProbeJob.probeBatchFor(3 * 60 * 60 * 1000L));
     }
 
-    /** After the fast window it backs off. */
+    /** <p>After the fast window it backs off. */
     @Test
     public void steadyStateProbesLess() {
         org.junit.Assert.assertEquals(TunnelPoolManager.FastTierProbeJob.PROBE_BATCH_STEADY,
@@ -183,7 +183,7 @@ public class FastTierProbeTest {
             TunnelPoolManager.FastTierProbeJob.PROBE_BATCH_STEADY);
     }
 
-    /** A young pass must cover the whole tier faster than a steady one. */
+    /** <p>A young pass must cover the whole tier faster than a steady one. */
     @Test
     public void youngIntervalIsShorterThanSteady() {
         int band = 1000;
@@ -196,7 +196,7 @@ public class FastTierProbeTest {
     }
 
     /**
-     * The whole point of deriving the interval from the band size: a full pass
+     * <p>The whole point of deriving the interval from the band size: a full pass
      * takes roughly the target wall clock whatever the population. Without this
      * a 4000 peer tier would take four times as long as a 1000 peer one.
      */
@@ -217,7 +217,7 @@ public class FastTierProbeTest {
         }
     }
 
-    /** Degenerate inputs must not produce a zero or negative interval. */
+    /** <p>Degenerate inputs must not produce a zero or negative interval. */
     @Test
     public void degenerateInputsAreClamped() {
         org.junit.Assert.assertEquals(TunnelPoolManager.FastTierProbeJob.MAX_PROBE_INTERVAL_MS,
@@ -226,7 +226,7 @@ public class FastTierProbeTest {
             TunnelPoolManager.FastTierProbeJob.probeIntervalFor(0, 1000, 0));
     }
 
-    /** A huge tier must not push the interval beyond the ceiling. */
+    /** <p>A huge tier must not push the interval beyond the ceiling. */
     @Test
     public void intervalIsCappedForHugeTiers() {
         long interval = TunnelPoolManager.FastTierProbeJob.probeIntervalFor(0, 500000, 256);

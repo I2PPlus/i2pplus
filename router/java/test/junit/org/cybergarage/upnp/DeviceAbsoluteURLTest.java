@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for relative and absolute URL resolution in Device.getAbsoluteURL().
+ * <p>Tests for relative and absolute URL resolution in Device.getAbsoluteURL().
  *
  * Replaces the commented-out main()/test() in Device, which printed the
  * resolved URLs for a handful of path/base combinations but asserted
@@ -20,7 +20,7 @@ public class DeviceAbsoluteURLTest {
 
     private static final String HOST = "http://aa:123";
 
-    /** A root-relative path resolves against the host root, ignoring the base path. */
+    /** <p>A root-relative path resolves against the host root, ignoring the base path. */
     @Test
     public void testAbsolutePathIgnoresBasePath() {
         String[] bases = { HOST + "/", HOST + "/bar/", HOST + "/bar/baz" };
@@ -30,7 +30,7 @@ public class DeviceAbsoluteURLTest {
         }
     }
 
-    /** A relative path resolves against the base directory. */
+    /** <p>A relative path resolves against the base directory. */
     @Test
     public void testRelativePathResolvesAgainstBase() {
         Device d = new Device();
@@ -40,7 +40,7 @@ public class DeviceAbsoluteURLTest {
         assertEquals(HOST + "/bar/foo/x", d.getAbsoluteURL("foo/x", HOST + "/bar/baz", ""));
     }
 
-    /** The location and base parameters agree for these cases. */
+    /** <p>The location and base parameters agree for these cases. */
     @Test
     public void testLocationAndBaseAgree() {
         String[] bases = { HOST + "/", HOST + "/bar/", HOST + "/bar/baz" };
@@ -55,27 +55,27 @@ public class DeviceAbsoluteURLTest {
         }
     }
 
-    /** An already absolute URL is returned unchanged. */
+    /** <p>An already absolute URL is returned unchanged. */
     @Test
     public void testAbsoluteUrlUnchanged() {
         assertEquals("http://z:9/q", new Device().getAbsoluteURL("http://z:9/q", "", ""));
         assertEquals("http://z:9/q", new Device().getAbsoluteURL("http://z:9/q", HOST + "/", ""));
     }
 
-    /** An empty path resolves to an empty string. */
+    /** <p>An empty path resolves to an empty string. */
     @Test
     public void testEmptyPath() {
         assertEquals("", new Device().getAbsoluteURL("", "", ""));
         assertEquals("", new Device().getAbsoluteURL("", HOST + "/", ""));
     }
 
-    /** A null path resolves to an empty string. */
+    /** <p>A null path resolves to an empty string. */
     @Test
     public void testNullPath() {
         assertEquals("", new Device().getAbsoluteURL(null, "", ""));
     }
 
-    /** With no base and no location an unresolvable path is returned as-is. */
+    /** <p>With no base and no location an unresolvable path is returned as-is. */
     @Test
     public void testNoBaseReturnsInput() {
         assertEquals("foo/x", new Device().getAbsoluteURL("foo/x", "", ""));
@@ -83,7 +83,7 @@ public class DeviceAbsoluteURLTest {
     }
 
     /**
-     * A parent-relative path is concatenated, not normalized: the ".."
+     * <p>A parent-relative path is concatenated, not normalized: the ".."
      * segment is left in place. This pins the current behaviour rather than
      * RFC 3986 normalization, which HTTP.getAbsoluteURL() does not do.
      */

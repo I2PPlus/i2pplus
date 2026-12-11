@@ -10,7 +10,7 @@ import net.i2p.util.SimpleTimer2;
 import org.xlattice.crypto.filters.BloomSHA1;
 
 /**
- * Time-decaying Bloom filter series for efficient data management.
+ * <p>Time-decaying Bloom filter series for efficient data management.
  * <p>
  * Provides a series of Bloom filters with automatic time-based decay
  * to handle time-sensitive data with minimal false positive rates.
@@ -38,52 +38,52 @@ import org.xlattice.crypto.filters.BloomSHA1;
  * @since 0.8.8
  */
 public class DecayingBloomFilter {
-    /** The I2P app context. */
+    /** <p>The I2P app context. */
     protected final I2PAppContext _context;
-    /** The logger. */
+    /** <p>The logger. */
     protected final Log _log;
-    /** Filter size exponent: each buffer holds 2^m bits. */
+    /** <p>Filter size exponent: each buffer holds 2^m bits. */
     private final int _m;
     /**
-     * Entries seen in the most recently completed decay window, written under
+     * <p>Entries seen in the most recently completed decay window, written under
      * the write lock. This is the quantity a filter has to be sized against,
      * and {@link #decay()} already computes it, so tracking it is free.
      */
     private volatile int _lastWindowCount;
-    /** Current bloom filter. */
+    /** <p>Current bloom filter. */
     private BloomSHA1 _current;
-    /** Previous bloom filter. */
+    /** <p>Previous bloom filter. */
     private BloomSHA1 _previous;
-    /** Duration of each filter in ms. */
+    /** <p>Duration of each filter in ms. */
     protected final int _durationMs;
-    /** Size of entries in bytes. */
+    /** <p>Size of entries in bytes. */
     protected final int _entryBytes;
-    /** Extender arrays for small entries. */
+    /** <p>Extender arrays for small entries. */
     private final byte[][] _extenders;
-    /** Mask for converting longs to entries. */
+    /** <p>Mask for converting longs to entries. */
     private final long _longToEntryMask;
-    /** Thread-local buffer for extended entries. */
+    /** <p>Thread-local buffer for extended entries. */
     private final ThreadLocal<byte[]> _extendedBuf;
     /**
-     * Thread-local buffer for the long-to-entry conversion, sized _entryBytes.
+     * <p>Thread-local buffer for the long-to-entry conversion, sized _entryBytes.
      * Only the long overloads of add()/{@link #isKnown(long)} use it, so it is null when the
      * entries are too wide to hold a long.
      * @since 0.9.71+
      */
     private final ThreadLocal<byte[]> _longToEntryBuf;
-    /** Counter for current duplicates. */
+    /** <p>Counter for current duplicates. */
     protected final AtomicLong _currentDuplicates = new AtomicLong();
-    /** Whether decay is still running. */
+    /** <p>Whether decay is still running. */
     protected volatile boolean _keepDecaying;
-    /** The decay timer event. */
+    /** <p>The decay timer event. */
     protected final SimpleTimer2.TimedEvent _decayEvent;
-    /** Name for logging. */
+    /** <p>Name for logging. */
     protected final String _name;
-    /** Synchronize against this lock when switching double buffers. */
+    /** <p>Synchronize against this lock when switching double buffers. */
     protected final ReentrantReadWriteLock _reorganizeLock = new ReentrantReadWriteLock();
 
     /**
-     * Default sizing rationale.
+     * <p>Default sizing rationale.
      * <p>
      * The rates below are theoretical false positive rates for a filter of
      * 2^m bits with k hash functions, (1 - e^(-k*n/m))^k, evaluated at
@@ -120,13 +120,13 @@ public class DecayingBloomFilter {
      * </pre>
      */
     private static final int DEFAULT_M = 23;
-    /** Hash functions used per entry by default. */
+    /** <p>Hash functions used per entry by default. */
     private static final int DEFAULT_K = 11;
-    /** True for debugging. */
+    /** <p>True for debugging. */
     private static final boolean ALWAYS_MISS = false;
 
     /**
-     * Validate an entry size for a bloom filter. Entries are stretched to
+     * <p>Validate an entry size for a bloom filter. Entries are stretched to
      * exactly 32 bytes for hashing, in uniform blocks of entryBytes, so only
      * sizes that can reach 32 bytes without overrunning are usable: 1-16, and
      * 32 itself. Sizes 17-31 would need a partial trailing block, which the
@@ -145,7 +145,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * How many extender blocks are needed to stretch an entryBytes entry out
+     * <p>How many extender blocks are needed to stretch an entryBytes entry out
      * to the 32 bytes that are hashed. This is the largest count that still
      * fits without overrunning the buffer, so a non-divisor size such as 6
      * yields the most extenders that are safe (4, using 30 of the 32 bytes).
@@ -160,7 +160,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Only for extension by {@link DecayingHashSet}, which validates entryBytes itself
+     * <p>Only for extension by {@link DecayingHashSet}, which validates entryBytes itself
      * and never stretches entries, so it is deliberately not checked here.
      *
      * @param durationMs entries last for at least this long
@@ -192,7 +192,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Create a bloom filter that will decay its entries over time.
+     * <p>Create a bloom filter that will decay its entries over time.
      * Uses default m of 23, memory usage is 2 MB.
      *
      * @param context the I2P app context
@@ -209,7 +209,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Uses default m of 23, memory usage is 2 MB.
+     * <p>Uses default m of 23, memory usage is 2 MB.
      *
      * @param context the I2P app context
      * @param durationMs entries last for at least this long
@@ -225,7 +225,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Memory usage is 2 * (2**m) bits or 2**(m-2) bytes, allocated up front for
+     * <p>Memory usage is 2 * (2**m) bits or 2**(m-2) bytes, allocated up front for
      * both buffers, so it does not grow with traffic.
      *
      * @param context the I2P app context
@@ -290,16 +290,16 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Saves filter state when the router shuts down.
+     * <p>Saves filter state when the router shuts down.
      *
      * @since 0.8.8
      */
     private class Shutdown implements Runnable {
-        /** Stops the filter's decay thread when the JVM exits. */
+        /** <p>Stops the filter's decay thread when the JVM exits. */
         private Shutdown() {}
 
         /**
-         * Clear on shutdown.
+         * <p>Clear on shutdown.
          */
         @Override
         public void run() {
@@ -308,14 +308,14 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Current number of duplicates detected.
+     * <p>Current number of duplicates detected.
      *
      * @return the current duplicate count
      */
     public long getCurrentDuplicateCount() { return _currentDuplicates.get(); }
 
     /**
-     * Filter size exponent. Each of the two buffers holds 2^m bits, so the
+     * <p>Filter size exponent. Each of the two buffers holds 2^m bits, so the
      * pair occupies 2^(m-2) bytes.
      *
      * @return the exponent this filter was built with, 0 if it keeps no bits
@@ -324,7 +324,7 @@ public class DecayingBloomFilter {
     public int getM() { return _m; }
 
     /**
-     * Bytes of memory this filter occupies, for both buffers.
+     * <p>Bytes of memory this filter occupies, for both buffers.
      *
      * @return 2^(m-2), or 0 for a subclass that keeps no bits
      * @since 0.9.71+
@@ -334,7 +334,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Entries seen in the most recently completed decay window, which is the
+     * <p>Entries seen in the most recently completed decay window, which is the
      * count this filter has to be sized against. Zero until the first decay.
      *
      * @return entries in the last window, or 0 if none has completed
@@ -343,7 +343,7 @@ public class DecayingBloomFilter {
     public int getLastWindowCount() { return _lastWindowCount; }
 
     /**
-     * Smallest exponent whose false positive rate stays at or under the target
+     * <p>Smallest exponent whose false positive rate stays at or under the target
      * for the given number of entries, at the optimal k for that exponent.
      * <p>Uses p ~= exp(-(ln2)^2/2 * 2^m / n), which is the standard optimal-k
      * Bloom bound. It reproduces the table in {@link #DEFAULT_M}: for
@@ -364,7 +364,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Largest exponent whose pair of buffers fits in the given byte budget,
+     * <p>Largest exponent whose pair of buffers fits in the given byte budget,
      * capped at the largest a 32 byte key can be hashed into.
      *
      * @param budgetBytes memory available for the filter, non-negative
@@ -379,13 +379,13 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Largest exponent usable for a 32 byte key. Above this the offset
+     * <p>Largest exponent usable for a 32 byte key. Above this the offset
      * arithmetic in KeySelector runs past the end of the key.
      */
     public static final int MAX_M = 29;
 
     /**
-     * Unsynchronized; DecayingHashSet also reads this on the add() path.
+     * <p>Unsynchronized; DecayingHashSet also reads this on the add() path.
      *
      * @return how many entries are held across both generations of the filter
      */
@@ -394,7 +394,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Estimated chance that a lookup of an entry never added reports a hit.
+     * <p>Estimated chance that a lookup of an entry never added reports a hit.
      *
      * @return a probability from 0.0 to 1.0, computed for the current generation
      */
@@ -403,7 +403,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Add a byte array entry to the filter.
+     * <p>Add a byte array entry to the filter.
      *
      * @param entry the entry to add
      * @return true if the entry added is a duplicate
@@ -413,7 +413,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Add a byte array entry at the specified offset and length.
+     * <p>Add a byte array entry at the specified offset and length.
      *
      * @param entry the entry data
      * @param off index in entry of the first byte to filter
@@ -434,7 +434,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Encode a long entry into the byte array that gets hashed. Negative
+     * <p>Encode a long entry into the byte array that gets hashed. Negative
      * values are stored as their magnitude with the top bit of the first byte
      * set as the sign, so a long and its negation stay distinct.
      * <p>
@@ -477,7 +477,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Add a long entry to the filter. The number of low order
+     * <p>Add a long entry to the filter. The number of low order
      * bits used is determined by the entryBytes parameter used on creation of the
      * filter.
      * <p>
@@ -497,7 +497,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Check if an entry is already known without adding it
+     * <p>Check if an entry is already known without adding it
      * <p>
      * Only for filters built with 8 or fewer bytes per entry, since a long
      * cannot be encoded any wider.
@@ -516,7 +516,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Check whether a byte array entry is already known, without adding it.
+     * <p>Check whether a byte array entry is already known, without adding it.
      *
      * @param entry the entry data
      * @param off index in entry of the first byte to filter
@@ -539,7 +539,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Adds or tests an entry with the lock already held.
+     * <p>Adds or tests an entry with the lock already held.
      *
      * @param entry the entry bytes
      * @param offset where the entry starts
@@ -597,7 +597,7 @@ public class DecayingBloomFilter {
         }
     }
 
-    /** Clear all filters and reset counts. */
+    /** <p>Clear all filters and reset counts. */
     public void clear() {
         // prepare both replacements before taking the write lock, for the same
         // reason decay() does
@@ -612,14 +612,14 @@ public class DecayingBloomFilter {
         } finally { releaseWriteLock(); }
     }
 
-    /** Stop the decay process. */
+    /** <p>Stop the decay process. */
     public void stopDecaying() {
         _keepDecaying = false;
         _decayEvent.cancel();
     }
 
     /**
-     * Decay the filter, moving the current buffer to the previous.
+     * <p>Decay the filter, moving the current buffer to the previous.
      * <p>The buffer that becomes the new current one is reset to a freshly
      * allocated array rather than zeroed in place. Zeroing in place is a memset
      * of the whole filter held under the write lock, and every add() takes the
@@ -654,17 +654,17 @@ public class DecayingBloomFilter {
                        + " * False positive rate: " + fpr);
     }
 
-    /** Rotates the filter to a fresh hour on a schedule. */
+    /** <p>Rotates the filter to a fresh hour on a schedule. */
     private class DecayEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Caller MUST schedule.
+         * <p>Caller MUST schedule.
          */
         DecayEvent() {
             super(_context.simpleTimer2());
         }
 
         /**
-         * Decay and re-schedule the next event.
+         * <p>Decay and re-schedule the next event.
          */
         @Override
         public void timeReached() {
@@ -676,21 +676,21 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Decays at 5 minutes after the top of the hour.
+     * <p>Decays at 5 minutes after the top of the hour.
      * This ignores leap seconds.
      *
      * @since 0.9.24
      */
     private class DecayHourlyEvent extends SimpleTimer2.TimedEvent {
-        /** One hour, in ms. */
+        /** <p>One hour, in ms. */
         private static final long HOUR = 60 * 60 * 1000L;
-        /** How long past the hour rotation may wait: 5 minutes. */
+        /** <p>How long past the hour rotation may wait: 5 minutes. */
         private static final long LAG = 5 * 60 * 1000L;
-        /** The hour the current filter covers. */
+        /** <p>The hour the current filter covers. */
         private volatile long _currentHour;
 
         /**
-         * Schedules itself. Caller MUST NOT schedule.
+         * <p>Schedules itself. Caller MUST NOT schedule.
          */
         DecayHourlyEvent() {
             super(_context.simpleTimer2());
@@ -698,7 +698,7 @@ public class DecayingBloomFilter {
         }
 
         /**
-         * Decay at the next hour, if the hour has changed.
+         * <p>Decay at the next hour, if the hour has changed.
          */
         public void timeReached() {
             if (_keepDecaying) {
@@ -715,7 +715,7 @@ public class DecayingBloomFilter {
         }
 
         /**
-         * Side effect: sets the current hour.
+         * <p>Side effect: sets the current hour.
          *
          * @return the milliseconds until the next hour
          */
@@ -729,7 +729,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Acquire the read lock.
+     * <p>Acquire the read lock.
      * @since 0.8.11 moved from DecayingHashSet
      */
     protected void getReadLock() {
@@ -737,7 +737,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Release the read lock.
+     * <p>Release the read lock.
      * @since 0.8.11 moved from DecayingHashSet
      */
     protected void releaseReadLock() {
@@ -745,7 +745,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Acquire the write lock.
+     * <p>Acquire the write lock.
      *
      * @return true if the lock was acquired
      * @since 0.8.11 moved from DecayingHashSet
@@ -764,7 +764,7 @@ public class DecayingBloomFilter {
     }
 
     /**
-     * Release the write lock.
+     * <p>Release the write lock.
      * @since 0.8.11 moved from DecayingHashSet
      */
     protected void releaseWriteLock() {

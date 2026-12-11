@@ -21,20 +21,20 @@ import net.i2p.i2ptunnel.ui.GeneralHelper;
 import net.i2p.util.Addresses;
 
 /**
- * Web interface bean for editing and configuring I2P tunnel settings.
+ * <p>Web interface bean for editing and configuring I2P tunnel settings.
  * <p>Warning - This class is not part of the i2ptunnel API,
  * it has been moved from the jar to the war.
  * Usage by classes outside of {@code i2ptunnel.war} is deprecated.</p>
  */
 public class EditBean extends IndexBean {
     /**
-     * Constructs the edit-page bean.
+     * <p>Constructs the edit-page bean.
      * @since 0.8.3
      */
     public EditBean() { super(); }
 
     /**
-     * Is it a client or server in the UI and I2P side?
+     * <p>Is it a client or server in the UI and I2P side?
      * Note that a streamr client is a UI and I2P client but a server on the localhost side.
      * Note that a streamr server is a UI and I2P server but a client on the localhost side.
      *
@@ -53,7 +53,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The target host for the tunnel.
+     * <p>The target host for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the host, escaped for html
      * @since 0.8.3
@@ -63,7 +63,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The target port for the tunnel, or empty string if none.
+     * <p>The target port for the tunnel, or empty string if none.
      * @param tunnel index of the tunnel in the configured list
      * @return the target port, or "" if none
      * @since 0.8.3
@@ -74,7 +74,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The private key file for the tunnel.
+     * <p>The private key file for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the private key file
      * @since 0.8.3
@@ -84,7 +84,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The alternate private key file for the tunnel.
+     * <p>The alternate private key file for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return path or ""
      * @since 0.9.30
@@ -94,7 +94,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The signing private key for the tunnel.
+     * <p>The signing private key for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return key or null
      * @since 0.9.26
@@ -113,7 +113,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the tunnel is configured to start when the router starts.
+     * <p>Whether the tunnel is configured to start when the router starts.
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the tunnel starts automatically
      * @since 0.8.3
@@ -123,7 +123,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The minimum startup delay in seconds for server tunnels.
+     * <p>The minimum startup delay in seconds for server tunnels.
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the minimum startup delay in seconds
      * @since 0.9.68+
@@ -135,7 +135,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The maximum startup delay in seconds for server tunnels.
+     * <p>The maximum startup delay in seconds for server tunnels.
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the maximum startup delay in seconds
      * @since 0.9.68+
@@ -147,7 +147,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The minimum shutdown delay in seconds for server tunnels.
+     * <p>The minimum shutdown delay in seconds for server tunnels.
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the minimum shutdown delay in seconds
      * @since 0.9.68+
@@ -159,7 +159,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The maximum shutdown delay in seconds for server tunnels.
+     * <p>The maximum shutdown delay in seconds for server tunnels.
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the maximum shutdown delay in seconds
      * @since 0.9.68+
@@ -171,7 +171,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the tunnel connection should be delayed until the first client connects.
+     * <p>Whether the tunnel connection should be delayed until the first client connects.
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the connection is delayed
      * @since 0.8.3
@@ -181,7 +181,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the tunnel is interactive (requires immediate response).
+     * <p>Whether the tunnel is interactive (requires immediate response).
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the tunnel is interactive
      * @since 0.8.3
@@ -191,7 +191,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Gets the tunnel depth (number of hops) for inbound tunnels.
+     * <p>Gets the tunnel depth (number of hops) for inbound tunnels.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultLength the default depth if not configured
@@ -202,7 +202,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Gets the tunnel quantity for inbound or both in/out.
+     * <p>Gets the tunnel quantity for inbound or both in/out.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultQuantity the default quantity if not configured
@@ -213,7 +213,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Gets the backup tunnel quantity for inbound or both in/out.
+     * <p>Gets the backup tunnel quantity for inbound or both in/out.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultBackupQuantity the default backup quantity if not configured
@@ -224,7 +224,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Gets the tunnel variance for inbound or both in/out.
+     * <p>Gets the tunnel variance for inbound or both in/out.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultVariance the default variance if not configured
@@ -235,7 +235,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured hop count for the tunnel's outbound (client-side) tunnels.
+     * <p>Configured hop count for the tunnel's outbound (client-side) tunnels.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultLength the default depth if not configured
@@ -247,7 +247,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured number of primary outbound tunnels.
+     * <p>Configured number of primary outbound tunnels.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultQuantity the default quantity if not configured
@@ -259,7 +259,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured number of backup outbound tunnels.
+     * <p>Configured number of backup outbound tunnels.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultBackupQuantity the default backup quantity if not configured
@@ -271,7 +271,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured length variance allowed for outbound tunnels.
+     * <p>Configured length variance allowed for outbound tunnels.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param defaultVariance the default variance if not configured
@@ -283,7 +283,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the tunnel should reduce on idle.
+     * <p>Whether the tunnel should reduce on idle.
      * @param tunnel index of the tunnel in the configured list
      * @return true if the tunnel should reduce on idle
      * @since 0.8.3
@@ -293,7 +293,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The reduce count for the tunnel.
+     * <p>The reduce count for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the count, 1 if unset
      * @since 0.8.3
@@ -303,7 +303,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The reduce time in minutes for the tunnel.
+     * <p>The reduce time in minutes for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the time, 20 if unset
      * @since 0.8.3
@@ -313,7 +313,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The certificate for the tunnel.
+     * <p>The certificate for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the certificate type number
      * @since 0.8.3
@@ -323,7 +323,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The encryption effort for the tunnel.
+     * <p>The encryption effort for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the configured effort level
      * @since 0.8.3
@@ -333,7 +333,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The signer for the tunnel.
+     * <p>The signer for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the signing key file name, empty if default
      * @since 0.8.3
@@ -343,7 +343,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether encryption is enabled for the tunnel.
+     * <p>Whether encryption is enabled for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return true if encryption is enabled for the tunnel
      * @since 0.8.3
@@ -353,7 +353,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured encryption mode for the tunnel, as a numeric string.
+     * <p>Configured encryption mode for the tunnel, as a numeric string.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the encryption mode as a string
@@ -364,7 +364,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured blinded password used to authenticate to the tunnel peer.
+     * <p>Configured blinded password used to authenticate to the tunnel peer.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the blinded password, or empty string if none
@@ -375,7 +375,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * List of b64 name : b64key
+     * <p>List of b64 name : b64key
      * Pubkeys for DH, privkeys for PSK.
      * @param tunnel index of the tunnel in the configured list
      * @param isDH true for DH, false for PSK
@@ -387,7 +387,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured signature type for the tunnel's destination.
+     * <p>Configured signature type for the tunnel's destination.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param newTunnelType used if tunnel &lt; 0
@@ -399,7 +399,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether the given signature type is available.
+     * <p>Returns whether the given signature type is available.
      *
      * @param code the signature type code
      * @return true if available
@@ -410,7 +410,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether the tunnel signature type can be changed.
+     * <p>Returns whether the tunnel signature type can be changed.
      * The type is fixed if the tunnel has an existing destination.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
@@ -424,7 +424,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether the tunnel encryption type can be changed.
+     * <p>Returns whether the tunnel encryption type can be changed.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the encryption type can be changed
@@ -436,7 +436,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether the tunnel port setting can be changed.
+     * <p>Returns whether the tunnel port setting can be changed.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the port can be changed
@@ -448,7 +448,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether the tunnel supports the specified encryption type.
+     * <p>Returns whether the tunnel supports the specified encryption type.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @param encType the encryption type code
@@ -460,7 +460,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns the encrypted inbound random key, hidden in forms.
+     * <p>Returns the encrypted inbound random key, hidden in forms.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the encrypted inbound random key
@@ -472,7 +472,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The encrypted outbound random key.
+     * <p>The encrypted outbound random key.
      * @param tunnel index of the tunnel in the configured list
      * @return the key as base64, empty or null if unset
      * @since 0.8.3
@@ -483,7 +483,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The encrypted lease set signing private key.
+     * <p>The encrypted lease set signing private key.
      * @param tunnel index of the tunnel in the configured list
      * @return the key as base64, empty or null if unset
      * @since 0.8.3
@@ -494,7 +494,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The encrypted lease set private key.
+     * <p>The encrypted lease set private key.
      * @param tunnel index of the tunnel in the configured list
      * @return the key as base64, empty or null if unset
      * @since 0.8.3
@@ -505,7 +505,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether DCC is enabled for the tunnel.
+     * <p>Whether DCC is enabled for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return true if DCC is enabled for the tunnel
      * @since 0.8.9
@@ -515,7 +515,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The encryption key for the tunnel.
+     * <p>The encryption key for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the key, escaped for html, empty if unset
      * @since 0.8.3
@@ -525,7 +525,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The access mode for the tunnel.
+     * <p>The access mode for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the mode as a decimal string
      * @since 0.8.3
@@ -535,7 +535,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The access list for the tunnel.
+     * <p>The access list for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the client hosts, escaped for html
      * @since 0.8.3
@@ -545,7 +545,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Configured peer filter definition for the tunnel.
+     * <p>Configured peer filter definition for the tunnel.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return the filter definition, or empty string if none
@@ -556,7 +556,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The jump list for the tunnel.
+     * <p>The jump list for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the jump routers, escaped for html
      * @since 0.8.3
@@ -566,7 +566,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the tunnel should close on idle.
+     * <p>Whether the tunnel should close on idle.
      * @param tunnel index of the tunnel in the configured list
      * @return true if the tunnel should close on idle
      * @since 0.8.3
@@ -576,7 +576,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The close time in minutes for the tunnel.
+     * <p>The close time in minutes for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the time, 30 if unset
      * @since 0.8.3
@@ -586,7 +586,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether a new destination should be created.
+     * <p>Whether a new destination should be created.
      * @param tunnel index of the tunnel in the configured list
      * @return true if a new destination should be created
      * @since 0.8.3
@@ -596,7 +596,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the client key should be persistent.
+     * <p>Whether the client key should be persistent.
      * @param tunnel index of the tunnel in the configured list
      * @return true if the client key should be persistent
      * @since 0.8.3
@@ -606,7 +606,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the tunnel open should be delayed.
+     * <p>Whether the tunnel open should be delayed.
      * @param tunnel index of the tunnel in the configured list
      * @return true if the tunnel open should be delayed
      * @since 0.8.3
@@ -616,7 +616,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether User-Agent header passthrough is allowed.
+     * <p>Returns whether User-Agent header passthrough is allowed.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if User-Agent passthrough is allowed
@@ -627,7 +627,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether Referer header passthrough is allowed.
+     * <p>Returns whether Referer header passthrough is allowed.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if Referer passthrough is allowed
@@ -638,7 +638,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether Accept header passthrough is allowed.
+     * <p>Returns whether Accept header passthrough is allowed.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if Accept passthrough is allowed
@@ -649,7 +649,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether the HTTP client blocks cross-network sub-resource loads.
+     * <p>Returns whether the HTTP client blocks cross-network sub-resource loads.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if the block is on, which is also the default for a new tunnel
@@ -660,7 +660,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Returns whether internal SSL connections are allowed.
+     * <p>Returns whether internal SSL connections are allowed.
      *
      * @param tunnel index of the tunnel in the configured list, or -1 for a new tunnel
      * @return true if internal SSL is allowed
@@ -671,7 +671,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether multihoming is enabled.
+     * <p>Whether multihoming is enabled.
      * @param tunnel index of the tunnel in the configured list
      * @return true if multihoming is enabled
      * @since 0.9.18
@@ -681,7 +681,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The user agents string.
+     * <p>The user agents string.
      * @param tunnel index of the tunnel in the configured list
      * @return the user agent strings, escaped for html
      * @since 0.9.25
@@ -691,7 +691,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether proxy authentication is enabled.
+     * <p>Whether proxy authentication is enabled.
      * @param tunnel index of the tunnel in the configured list
      * @return true if proxy authentication is enabled
      * @since 0.8.2
@@ -700,7 +700,7 @@ public class EditBean extends IndexBean {
         return !_helper.getProxyAuth(tunnel).equals("false");
     }
     /**
-     * Whether outproxy authentication is enabled.
+     * <p>Whether outproxy authentication is enabled.
      * @param tunnel index of the tunnel in the configured list
      * @return true if outproxy authentication is enabled
      * @since 0.8.3
@@ -712,7 +712,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The outproxy username.
+     * <p>The outproxy username.
      * @param tunnel index of the tunnel in the configured list
      * @return the username, or empty string if none
      * @since 0.8.3
@@ -722,7 +722,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The outproxy password.
+     * <p>The outproxy password.
      * @param tunnel index of the tunnel in the configured list
      * @return the password, or empty string if none
      * @since 0.8.3
@@ -732,7 +732,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The SSL proxies string.
+     * <p>The SSL proxies string.
      * @param tunnel index of the tunnel in the configured list
      * @return the outbound proxies, escaped for html
      * @since 0.9.11
@@ -742,7 +742,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether the outproxy plugin should be used.
+     * <p>Whether the outproxy plugin should be used.
      * @param tunnel index of the tunnel in the configured list
      * @return true if the outproxy plugin should be used
      * @since 0.9.11
@@ -752,7 +752,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The outproxy type.
+     * <p>The outproxy type.
      * @param tunnel index of the tunnel in the configured list
      * @return the proxy type as configured for the tunnel
      * @since 0.9.57
@@ -762,7 +762,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The per-minute limit for the tunnel.
+     * <p>The per-minute limit for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the maximum connections per source, per minute
      * @since 0.8.3
@@ -772,7 +772,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The per-hour limit for the tunnel.
+     * <p>The per-hour limit for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the maximum connections per source, per hour
      * @since 0.8.3
@@ -782,7 +782,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The per-day limit for the tunnel.
+     * <p>The per-day limit for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the maximum connections per source, per day
      * @since 0.8.3
@@ -792,7 +792,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The per-minute total for the tunnel.
+     * <p>The per-minute total for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the connections allowed from all sources, per minute
      * @since 0.8.3
@@ -802,7 +802,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The per-hour total for the tunnel.
+     * <p>The per-hour total for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the connections allowed from all sources, per hour
      * @since 0.8.3
@@ -812,7 +812,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The per-day total for the tunnel.
+     * <p>The per-day total for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the connections allowed from all sources, per day
      * @since 0.8.3
@@ -822,7 +822,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The maximum number of streams for the tunnel.
+     * <p>The maximum number of streams for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the stream limit
      * @since 0.8.3
@@ -832,7 +832,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * POST limits.
+     * <p>POST limits.
      * @param tunnel index of the tunnel in the configured list
      * @return the post max
      * @since 0.9.9
@@ -842,7 +842,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The POST total max for the tunnel.
+     * <p>The POST total max for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the posts allowed from all sources in the window
      * @since 0.9.9
@@ -852,7 +852,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The POST check time for the tunnel.
+     * <p>The POST check time for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the window the posts are counted over, in minutes
      * @since 0.9.9
@@ -862,7 +862,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The POST ban time for the tunnel.
+     * <p>The POST ban time for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the ban length for the offending source, in minutes
      * @since 0.9.9
@@ -872,7 +872,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The POST total ban time for the tunnel.
+     * <p>The POST total ban time for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the ban length for all sources, in minutes
      * @since 0.9.9
@@ -882,7 +882,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether unique local addresses should be used.
+     * <p>Whether unique local addresses should be used.
      * @param tunnel index of the tunnel in the configured list
      * @return true if unique local addresses should be used
      * @since 0.9.13
@@ -892,7 +892,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether running in router context.
+     * <p>Whether running in router context.
      * @return true if running in router context
      * @since 0.8.3
      */
@@ -901,7 +901,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The set of network interfaces.
+     * <p>The set of network interfaces.
      * @return the usable addresses, excluding ipv6 temporaries
      * @since 0.8.3
      */
@@ -911,7 +911,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * Whether advanced mode is enabled.
+     * <p>Whether advanced mode is enabled.
      * @return true if advanced mode is enabled
      * @since 0.9.12
      */
@@ -920,7 +920,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The I2CP host for the tunnel.
+     * <p>The I2CP host for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the host, or "internal" on the router
      * @since 0.8.3
@@ -933,7 +933,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The I2CP port for the tunnel.
+     * <p>The I2CP port for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the port, or "internal" on the router
      * @since 0.8.3
@@ -946,7 +946,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The custom options string for the tunnel.
+     * <p>The custom options string for the tunnel.
      * @param tunnel index of the tunnel in the configured list
      * @return the options as url parameters, escaped for html, empty if none
      * @since 0.8.3
@@ -955,21 +955,21 @@ public class EditBean extends IndexBean {
         return _helper.getCustomOptionsString(tunnel);
     }
 
-    /** Property showing the advanced tunnel options. */
+    /** <p>Property showing the advanced tunnel options. */
     private static final String PROP_ADVANCED = "routerconsole.advanced";
-    /** Default hops in a tunnel. */
+    /** <p>Default hops in a tunnel. */
     private static final int DFLT_LENGTH = 3;
-    /** Default tunnels of a kind. */
+    /** <p>Default tunnels of a kind. */
     private static final int DFLT_QUANTITY = 2;
-    /** Most tunnels the advanced page offers. */
+    /** <p>Most tunnels the advanced page offers. */
     private static final int MAX_ADVANCED_QUANTITY = 16;
-    /** Most client tunnels the page offers. */
+    /** <p>Most client tunnels the page offers. */
     private static final int MAX_CLIENT_QUANTITY = 8;
-    /** Most server tunnels the page offers. */
+    /** <p>Most server tunnels the page offers. */
     private static final int MAX_SERVER_QUANTITY = 8;
 
     /**
-     * The quantity options for the tunnel, as HTML.
+     * <p>The quantity options for the tunnel, as HTML.
      * @param tunnel index of the tunnel in the configured list
      * @param mode 0=both, 1=in, 2=out
      * @return the quantity options
@@ -1017,7 +1017,7 @@ public class EditBean extends IndexBean {
     }
 
     /**
-     * The translated string wrapped in parentheses, or empty in advanced mode.
+     * <p>The translated string wrapped in parentheses, or empty in advanced mode.
      * @param s the string to translate
      * @return translated s or ""
      * @since 0.9.47

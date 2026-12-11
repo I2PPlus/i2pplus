@@ -1,7 +1,7 @@
 package net.i2p.client;
 
 /**
- * Listener for tunnel status changes.
+ * <p>Listener for tunnel status changes.
  * Implemented by streaming library to react to tunnel test failures and removals.
  *
  * @since 0.9.69
@@ -9,7 +9,7 @@ package net.i2p.client;
 public interface TunnelStatusListener {
 
     /**
-     * Called when a tunnel has failed completely (max consecutive test failures reached).
+     * <p>Called when a tunnel has failed completely (max consecutive test failures reached).
      * The listener should trigger connection failover to new tunnels.
      *
      * @param poolName the name of the tunnel pool (e.g., "I2P HTTP Proxy", "I2P IRC Network")
@@ -18,7 +18,7 @@ public interface TunnelStatusListener {
     void tunnelFailed(String poolName, boolean isInbound);
 
     /**
-     * Called when a tunnel is removed from a client tunnel pool.
+     * <p>Called when a tunnel is removed from a client tunnel pool.
      * The listener should gracefully handle connection migration to remaining tunnels.
      *
      * @param event the tunnel removal event containing details about the removed tunnel
@@ -27,7 +27,7 @@ public interface TunnelStatusListener {
     void tunnelRemoved(TunnelRemovalEvent event);
 
     /**
-     * Called when a tunnel pool is being shut down (all tunnels being removed).
+     * <p>Called when a tunnel pool is being shut down (all tunnels being removed).
      * The listener should prepare for connection termination or failover.
      *
      * @param poolName the name of the tunnel pool

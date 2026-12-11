@@ -16,7 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the pure decision helpers extracted from I2PSnarkServlet's
+ * <p>Tests for the pure decision helpers extracted from I2PSnarkServlet's
  * getListHTML: POST action resolution, padding-directory filtering,
  * file-list wrapping, and the Directory column sort cycle.
  *
@@ -271,7 +271,7 @@ public class GetListHTMLHelpersTest {
         assertEquals("", sink.toString());
     }
 
-    /** Writer that fails on every write/flush, standing in for a gone client. */
+    /** <p>Writer that fails on every write/flush, standing in for a gone client. */
     private static class FailingWriter extends java.io.Writer {
         @Override public void write(char[] cbuf, int off, int len) throws java.io.IOException {throw new java.io.IOException("client gone");}
         @Override public void flush() throws java.io.IOException {throw new java.io.IOException("client gone");}

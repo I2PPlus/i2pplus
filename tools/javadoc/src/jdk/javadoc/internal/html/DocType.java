@@ -26,7 +26,7 @@
 package jdk.javadoc.internal.html;
 
 /**
- * Supported DOCTYPE declarations.
+ * <p>Supported DOCTYPE declarations.
  */
 public enum DocType {
     HTML5("<!DOCTYPE HTML>");

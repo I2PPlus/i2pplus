@@ -81,21 +81,21 @@ import net.i2p.util.Translate;
 import net.i2p.util.VersionComparator;
 
 /**
- * Renders the network database (netdb) information for the router console.
+ * <p>Renders the network database (netdb) information for the router console.
  * Handles router and leaseset listings, search, and statistics.
  * Optimized for performance with parallel rendering and optional reverse DNS lookups.
  */
 class NetDbRenderer {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Cache of router infos for the display. */
+    /** <p>Cache of router infos for the display. */
     private final NetDbRouterCache _routerCache;
-    /** Logger for the netdb page. */
+    /** <p>Logger for the netdb page. */
     private final Log _log;
-    /** Formatter for numbers with two decimals. */
+    /** <p>Formatter for numbers with two decimals. */
     private static final DecimalFormat TWO_DECIMALS = new DecimalFormat("#0.00");
     /**
-     * Formats a number with two decimals.
+     * <p>Formats a number with two decimals.
      *
      * @param val the number to format
      * @return the formatted text
@@ -103,7 +103,7 @@ class NetDbRenderer {
     private static String fmt(double val) { synchronized (TWO_DECIMALS) { return TWO_DECIMALS.format(val); } }
 
     /**
-     * Create a renderer bound to the given context.
+     * <p>Create a renderer bound to the given context.
      *
      * @param ctx the router context
      */
@@ -113,42 +113,42 @@ class NetDbRenderer {
         _organizer = ctx.profileOrganizer();
         _routerCache = new NetDbRouterCache(ctx);
     }
-    /** Splits a comma or space separated list. */
+    /** <p>Splits a comma or space separated list. */
     private static final Pattern COMMA_SPACE_SPLIT = Pattern.compile("[, ]+");
     /**
-     * How long to wait for a router lookup before giving up.
+     * <p>How long to wait for a router lookup before giving up.
      */
     public static final int LOOKUP_WAIT = 3 * 1000;
     /**
-     * How long to wait for a remote lease set lookup.
+     * <p>How long to wait for a remote lease set lookup.
      * @since 0.9.70+
      */
     public static final int LS_LOOKUP_WAIT = 10 * 1000;
     /**
-     * Whether the router is a floodfill.
+     * <p>Whether the router is a floodfill.
      * @return true if this router is a floodfill
      */
     public boolean isFloodfill() {return _context.netDb().floodfillEnabled();}
     /**
-     * Number of local lease sets, set during lease set rendering.
+     * <p>Number of local lease sets, set during lease set rendering.
      */
     public int localLSCount;
 /**
- * LeaseSet keys already rendered for this request, so a LeaseSet stored in
+ * <p>LeaseSet keys already rendered for this request, so a LeaseSet stored in
  * more than one facade is shown only once. A fresh NetDbRenderer is created
  * per request, so no reset is needed.
  */
     private final Set<Hash> _renderedLeaseSetKeys = new HashSet<>();
-    /** Source of the peer profiles. */
+    /** <p>Source of the peer profiles. */
     private final ProfileOrganizer _organizer;
-    /** Router lookups run per batch. */
+    /** <p>Router lookups run per batch. */
     private final int BATCH_SIZE = SystemVersion.isSlow() ? 8 : Math.max(SystemVersion.getCores() - 2, 16);
-    /** Bound on a single parallel render task so a stalled render thread cannot hang the netdb page. */
+    /** <p>Bound on a single parallel render task so a stalled render thread cannot hang the netdb page. */
     private static final long RENDER_TASK_TIMEOUT = 30 * 1000L;
-    /** Sequence for the render pool thread names. */
+    /** <p>Sequence for the render pool thread names. */
     private static final AtomicInteger _renderSeq = new AtomicInteger();
     /**
-     * The threads a parallel netdb render runs on. Its own pool, not
+     * <p>The threads a parallel netdb render runs on. Its own pool, not
      * ForkJoinPool.commonPool(): the common pool is shared with every other
      * parallel task in the JVM, its threads render as
      * ForkJoinPool.commonPool-worker-N in the log, and a page render that
@@ -164,23 +164,23 @@ class NetDbRenderer {
             return t;
         },
         new ThreadPoolExecutor.CallerRunsPolicy());
-    /** Filtered router lists of the /netdb search pages, shared by every request. @since 0.9.72+ */
+    /** <p>Filtered router lists of the /netdb search pages, shared by every request. @since 0.9.72+ */
     private static final FilterMemo _filterMemo = new FilterMemo();
-    /** Memo for the "{0} ago" renders of {@link #renderRouterInfo}, one per renderer. */
+    /** <p>Memo for the "{0} ago" renders of {@link #renderRouterInfo}, one per renderer. */
     private final AgoMemo _agoMemo = new AgoMemo();
-    /** Expensive translator behind {@link #agoMemo(String)}, bound once so the memo never sees a fresh lambda. */
+    /** <p>Expensive translator behind {@link #agoMemo(String)}, bound once so the memo never sees a fresh lambda. */
     private final Function<String, String> _agoFormat = duration -> _t("{0} ago", duration);
-    /** Memoized result of {@link #memoryUsedMB}, -1 until first use. */
+    /** <p>Memoized result of {@link #memoryUsedMB}, -1 until first use. */
     private volatile long _memoryUsedMB = -1;
-    /** Whether {@link #_memoryUsedMB} holds a value for this render pass. */
+    /** <p>Whether {@link #_memoryUsedMB} holds a value for this render pass. */
     private volatile boolean _memoryUsedValid;
-    /** Memoized capability tooltip for this render pass, null until first use. */
+    /** <p>Memoized capability tooltip for this render pass, null until first use. */
     private volatile String _capTooltip;
-    /** The current time for the age calculations. */
+    /** <p>The current time for the age calculations. */
     private long now;
 
 /**
- * Memoized "{0} ago" translations.
+ * <p>Memoized "{0} ago" translations.
  * <p>{@link Translate#getString} rebuilds a {@code MessageFormat} and
  * re-parses the pattern on every call, and a full /netdb page asks for this
  * text once or twice per router row. Keying on the already-formatted duration
@@ -192,21 +192,21 @@ class NetDbRenderer {
  * @since 0.9.72+
  */
     static class AgoMemo {
-        /** Upper bound on retained durations; formatDuration2() yields far fewer distinct strings. */
+        /** <p>Upper bound on retained durations; formatDuration2() yields far fewer distinct strings. */
         private static final int MAX_ENTRIES = 1024;
-        /** UI language the entries were produced under; a change invalidates them all. */
+        /** <p>UI language the entries were produced under; a change invalidates them all. */
         private String _lang;
-        /** Duration string to formatted text, for {@link #_lang} only. */
+        /** <p>Duration string to formatted text, for {@link #_lang} only. */
         private final Map<String, String> _byDuration = new ConcurrentHashMap<>();
 
         /**
-         * A memo table holding nothing; _lang stays null until the first {@link #ago} call,
+         * <p>A memo table holding nothing; _lang stays null until the first {@link #ago} call,
          * which compares it against the current UI language and clears the table.
          */
         AgoMemo() {}
 
         /**
-         * Render an age as a localized "duration ago" string.
+         * <p>Render an age as a localized "duration ago" string.
          *
          * @param duration the age, already run through {@link DataHelper#formatDuration2}
          * @param lang the current UI language
@@ -228,7 +228,7 @@ class NetDbRenderer {
     }
 
 /**
- * Memo of the router lists the /netdb search pages filter out of the cached
+ * <p>Memo of the router lists the /netdb search pages filter out of the cached
  * snapshot, keyed by the filter settings and stamped with the snapshot they were
  * built from.
  * <p>A filtered list is only usable while it was filtered out of the very list
@@ -247,26 +247,26 @@ class NetDbRenderer {
  * @since 0.9.72+
  */
     static final class FilterMemo {
-        /** How long a filtered list is reused - the /netdb auto-refresh period. */
+        /** <p>How long a filtered list is reused - the /netdb auto-refresh period. */
         static final long MEMO_PERIOD = 10 * 1000L;
-        /** Sets of filter settings retained at once; each entry is one page's worth of routers. */
+        /** <p>Sets of filter settings retained at once; each entry is one page's worth of routers. */
         static final int MEMO_MAX = 8;
-        /** Filtered routers by filter settings, guarded by itself. */
+        /** <p>Filtered routers by filter settings, guarded by itself. */
         private final Map<String, List<RouterInfo>> _byFilter = new LHMCache<>(MEMO_MAX);
-        /** The sorted list every entry here was filtered out of, null once the entries are stale. */
+        /** <p>The sorted list every entry here was filtered out of, null once the entries are stale. */
         private List<RouterInfo> _source;
-        /** When the entries here stop being usable. */
+        /** <p>When the entries here stop being usable. */
         private long _until;
 
         /**
-         * A memo with nothing kept yet: no snapshot is recorded, so the first
+         * <p>A memo with nothing kept yet: no snapshot is recorded, so the first
          * lookup against any list reports a miss and the caller filters it.
          */
         FilterMemo() {
         }
 
         /**
-         * Look up the routers one set of settings kept from the current snapshot.
+         * <p>Look up the routers one set of settings kept from the current snapshot.
          *
          * @param sorted the snapshot the caller would filter
          * @param key the settings' key from {@link #filterKey}
@@ -287,7 +287,7 @@ class NetDbRenderer {
         }
 
         /**
-         * Keep the routers a set of settings matched, for as long as the snapshot
+         * <p>Keep the routers a set of settings matched, for as long as the snapshot
          * they came out of stays current.
          *
          * @param sorted the snapshot the routers were filtered out of
@@ -311,7 +311,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Whether the router matches all capability characters in the filter.
+     * <p>Whether the router matches all capability characters in the filter.
      *
      * @param ri the router to check
      * @param capabilities capability characters that must all be present (e.g. "fK")
@@ -328,7 +328,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders router information matching search criteria to the given writer.
+     * <p>Renders router information matching search criteria to the given writer.
      * Supports filtering by version, country, family, capabilities, IP, port, etc.
      * Streams results to reduce memory pressure on low-memory systems.
      * Performs reverse DNS lookups in parallel if enabled.
@@ -451,7 +451,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Appends a URL parameter to the given StringBuilder if the value is not null.
+     * <p>Appends a URL parameter to the given StringBuilder if the value is not null.
      *
      * @param sb StringBuilder to append to
      * @param key URL parameter name
@@ -464,7 +464,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Key for {@link FilterMemo}: the settings that decide which routers a request
+     * <p>Key for {@link FilterMemo}: the settings that decide which routers a request
      * keeps, and nothing that only labels the page.
      * <p>MTU, IPv6 prefix, SSU capabilities, cost and the Sybil flag arrive here as
      * display text that {@link #renderRouterInfoHTML} filters on none of, so they
@@ -504,7 +504,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Append one filter setting to a memo key, framed by its length so settings
+     * <p>Append one filter setting to a memo key, framed by its length so settings
      * cannot run into each other's value.
      *
      * @param buf the key being built
@@ -519,7 +519,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Keep the routers every filter matches, in the order they were given.
+     * <p>Keep the routers every filter matches, in the order they were given.
      * <p>Keeping the order is the point: the caller hands over the sorted snapshot
      * of {@link NetDbRouterCache}, and dropping routers cannot reorder what stays,
      * so the filtered page is already in display order and needs no sort.
@@ -603,7 +603,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Whether one of the router's addresses is on the given host.
+     * <p>Whether one of the router's addresses is on the given host.
      *
      * @param ri the router to check
      * @param ipAddress the host prefix to match
@@ -620,7 +620,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Whether one of the router's addresses falls in the port range.
+     * <p>Whether one of the router's addresses falls in the port range.
      *
      * @param ri the router to check
      * @param transport the transport style to insist on, or null to allow any
@@ -643,7 +643,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Writes a message indicating no routers matched the search criteria.
+     * <p>Writes a message indicating no routers matched the search criteria.
      *
      * @param buf buffer the "no routers matched" HTML is appended to
      * @param routerPrefix optional router hash prefix
@@ -689,7 +689,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders pagination controls.
+     * <p>Renders pagination controls.
      *
      * @param buf buffer the pagination HTML is appended to
      * @param ubuf URL parameters for links
@@ -735,7 +735,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Checks whether the router is marked unreachable.
+     * <p>Checks whether the router is marked unreachable.
      *
      * @param ri the router info to check
      * @return true if unreachable
@@ -746,18 +746,18 @@ class NetDbRenderer {
     }
 
     /**
-     * Job used to wait for a router lookup.
+     * <p>Job used to wait for a router lookup.
      * @since 0.9.48
      */
     private class LookupWaiter extends JobImpl {
-        /** Job that waits for a router lookup to finish. */
+        /** <p>Job that waits for a router lookup to finish. */
         public LookupWaiter() {super(_context);}
         public void runJob() {synchronized(this) {notifyAll();}}
         public String getName() {return "Console NetDb Lookup";}
     }
 
     /**
-     * Looks up a RouterInfo by its hash with a timeout.
+     * <p>Looks up a RouterInfo by its hash with a timeout.
      * Tries local lookup first, then remote, then local again.
      *
      * @param networkDatabase the network database facade
@@ -782,31 +782,31 @@ class NetDbRenderer {
     }
 
     /**
-     * Interval between background reverse DNS lookups.
+     * <p>Interval between background reverse DNS lookups.
      * 100ms = 10 lookups/second. Gentle on the system, no burst.
      */
     private static final long LOOKUP_INTERVAL_MS = 100;
 
     /**
-     * Pause after this many lookups to let the system breathe.
+     * <p>Pause after this many lookups to let the system breathe.
      * 500 lookups at 10/sec = 50 seconds, then 1 second pause.
      */
     private static final int LOOKUPS_BEFORE_PAUSE = 500;
 
-    /** Pause between lookup batches, in ms. */
+    /** <p>Pause between lookup batches, in ms. */
     private static final long PAUSE_AFTER_BATCH_MS = 1000;
 
-    /** Pending IPs for background reverse DNS resolution. */
+    /** <p>Pending IPs for background reverse DNS resolution. */
     private static final Queue<String> _rdnsQueue = new ConcurrentLinkedQueue<>();
 
-    /** Dedup set — prevents the same IP from being queued multiple times. */
+    /** <p>Dedup set — prevents the same IP from being queued multiple times. */
     private static final Set<String> _rdnsQueued = ConcurrentHashMap.newKeySet();
 
-    /** Guards against multiple concurrent background workers. */
+    /** <p>Guards against multiple concurrent background workers. */
     private static final AtomicBoolean _rdnsWorkerRunning = new AtomicBoolean(false);
 
     /**
-     * Pre-resolves reverse DNS for the given routers, returning the cached
+     * <p>Pre-resolves reverse DNS for the given routers, returning the cached
      * results and queuing the rest for background staggered lookups.
      *
      * @param routers routers whose primary IPs to resolve
@@ -849,7 +849,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Queue uncached IPs for background staggered reverse DNS lookup.
+     * <p>Queue uncached IPs for background staggered reverse DNS lookup.
      * The background worker processes one lookup every {@link #LOOKUP_INTERVAL_MS},
      * with a pause after every {@link #LOOKUPS_BEFORE_PAUSE} lookups.
      * Results accumulate in rdnsCache for future page loads.
@@ -867,7 +867,7 @@ class NetDbRenderer {
     }
 
 /**
- * Start the background staggered rdns worker if not already running.
+ * <p>Start the background staggered rdns worker if not already running.
  * Uses the async getCanonicalHostName() to avoid blocking on DNS/WHOIS.
  */
     private void startRdnsWorker() {
@@ -880,7 +880,7 @@ class NetDbRenderer {
     }
 
 /**
- * Staggered reverse-DNS worker: drains the RDNS queue one lookup per
+ * <p>Staggered reverse-DNS worker: drains the RDNS queue one lookup per
  * {@link #LOOKUP_INTERVAL_MS}, pausing after every
  * {@link #LOOKUPS_BEFORE_PAUSE}. Runs on a daemon thread.
  * @since 0.9.70+
@@ -913,7 +913,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders all leasesets.
+     * <p>Renders all leasesets.
      *
      * @param out Writer to output HTML
      * @param debug if true, sort by distance and show debug info
@@ -1032,7 +1032,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the leaseset listing and keyspace estimate for the contentonly
+     * <p>Renders the leaseset listing and keyspace estimate for the contentonly
      * fragment mode of the netdb page, reusing the full lease list render.
      *
      * @param out the writer that receives the leaseset listing HTML
@@ -1045,7 +1045,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the local (per-client) leaseset listing, wrapping the lease
+     * <p>Renders the local (per-client) leaseset listing, wrapping the lease
      * tables in the #lsWrapper div so the netdb page refreshes them with the
      * same contentonly fragment path as the remote listing. The summary table
      * is emitted before the div, mirroring the remote layout. Used by both the
@@ -1064,11 +1064,11 @@ class NetDbRenderer {
         out.append("</div>\n");
     }
 
-    /** True once the summary was rendered. */
+    /** <p>True once the summary was rendered. */
     private boolean isRendered = false;
 
     /**
-     * Renders the local leaseset summary header (hidden until JS shows it).
+     * <p>Renders the local leaseset summary header (hidden until JS shows it).
      *
      * @param out where the HTML is written
      * @throws IOException if the writer fails
@@ -1089,7 +1089,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders a single leaseset by hostname or b32.
+     * <p>Renders a single leaseset by hostname or b32.
      *
      * @param out Writer to output HTML
      * @param hostname the destination b32, full hash, or hostname
@@ -1136,7 +1136,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders a single LeaseSet as HTML.
+     * <p>Renders a single LeaseSet as HTML.
      *
      * @param buf buffer the LeaseSet HTML is appended to
      * @param ls the LeaseSet to render
@@ -1315,7 +1315,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Local client nickname for a destination hash.
+     * <p>Local client nickname for a destination hash.
      *
      * @param key the destination hash
      * @return the nickname or a truncated base64 hash
@@ -1334,7 +1334,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the network database status page.
+     * <p>Renders the network database status page.
      *
      * @param out Writer to output HTML
      * @param pageSize number of routers per page
@@ -1413,7 +1413,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders a list of RouterInfo objects to the given Writer.
+     * <p>Renders a list of RouterInfo objects to the given Writer.
      * Uses parallel rendering for sets up to 100 routers, streams for larger sets.
      *
      * @param routers the routers to render
@@ -1428,7 +1428,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders a list of RouterInfo objects to the given Writer.
+     * <p>Renders a list of RouterInfo objects to the given Writer.
      * Uses parallel rendering for sets up to 100 routers, streams for larger sets.
      *
      * @param routers the routers to render
@@ -1474,7 +1474,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the summary tables (versions, bandwidth, transports, countries).
+     * <p>Renders the summary tables (versions, bandwidth, transports, countries).
      *
      * @param buf buffer the table HTML is appended to
      * @param versions router counts keyed by the router.version option string
@@ -1499,7 +1499,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the router versions table, highest version first, with one row per
+     * <p>Renders the router versions table, highest version first, with one row per
      * version present in the router list.
      *
      * @param buf buffer the table HTML is appended to
@@ -1521,7 +1521,7 @@ class NetDbRenderer {
         buf.append("</tbody>\n</table>\n");
     }
 
-    /** Symbols marking the bandwidth tiers. */
+    /** <p>Symbols marking the bandwidth tiers. */
     private static final char[] BW_CAPS = {
         FloodfillNetworkDatabaseFacade.CAPABILITY_BW12,
         FloodfillNetworkDatabaseFacade.CAPABILITY_BW32,
@@ -1531,18 +1531,18 @@ class NetDbRenderer {
         FloodfillNetworkDatabaseFacade.CAPABILITY_BW512,
         FloodfillNetworkDatabaseFacade.CAPABILITY_BW_UNLIMITED
     };
-    /** Labels for the bandwidth tiers. */
+    /** <p>Labels for the bandwidth tiers. */
     private static final String[] BW_LABELS = {
         "K", "L", "M", "N", "O", "P", "X"
     };
-    /** Descriptions of the bandwidth tiers. */
+    /** <p>Descriptions of the bandwidth tiers. */
     private static final String[] BW_DESCRIPTIONS = {
         _x("Under 12 KB/s"), "12 - 48 KB/s", "49 - 65 KB/s",
         "66 - 130 KB/s", "131 - 261 KB/s", "262 - 2047 KB/s", _x("Over 2048 KB/s")
     };
 
     /**
-     * Renders the bandwidth tiers table, one row per tier that has peers.
+     * <p>Renders the bandwidth tiers table, one row per tier that has peers.
      *
      * @param buf buffer the table HTML is appended to
      */
@@ -1571,7 +1571,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the congestion capabilities table, or nothing at all when no router
+     * <p>Renders the congestion capabilities table, or nothing at all when no router
      * in the NetDb advertises one of the three congestion capabilities.
      *
      * @param buf buffer the table HTML is appended to
@@ -1607,7 +1607,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the transports table, one row per transport combination that at
+     * <p>Renders the transports table, one row per transport combination that at
      * least one router uses.
      *
      * @param buf buffer the table HTML is appended to
@@ -1628,7 +1628,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders the country list table with the X-tier, floodfill and total counts
+     * <p>Renders the country list table with the X-tier, floodfill and total counts
      * for each country; countries whose total drops to zero are left out.
      *
      * @param buf buffer the table HTML is appended to
@@ -1678,20 +1678,20 @@ class NetDbRenderer {
     }
 
     /**
-     * Summary tallies for the /netdb overview, all read-only once built.
+     * <p>Summary tallies for the /netdb overview, all read-only once built.
      * @since 0.9.72+
      */
     private static class RouterTallies {
-        /** Router.version option value to count. */
+        /** <p>Router.version option value to count. */
         final ObjectCounterUnsafe<String> versions;
-        /** Country code to count. */
+        /** <p>Country code to count. */
         final ObjectCounterUnsafe<String> countries;
-        /** Transport class index to count, sized for TNAMES. */
+        /** <p>Transport class index to count, sized for TNAMES. */
         final int[] transportCount;
-        /** Country code to [X-tier count, floodfill count]. */
+        /** <p>Country code to [X-tier count, floodfill count]. */
         final Map<String, int[]> countryTiers;
 
-        /** Builds the tally of routers by category. */
+        /** <p>Builds the tally of routers by category. */
         RouterTallies() {
             versions = new ObjectCounterUnsafe<>();
             countries = new ObjectCounterUnsafe<>();
@@ -1701,20 +1701,20 @@ class NetDbRenderer {
     }
 
 /**
- * How long cached overview tallies stay valid. Well under the ten second
+ * <p>How long cached overview tallies stay valid. Well under the ten second
  * /netdb auto-refresh, so it only bounds how long a hash whose country
  * resolves late stays uncounted.
  */
     private static final long TALLIES_CACHE_MS = 3 * 1000L;
-    /** Tally source list the cached tallies were computed from. */
+    /** <p>Tally source list the cached tallies were computed from. */
     private static volatile List<RouterInfo> _cachedTalliesSource;
-    /** Cached tallies, valid only for {@link #_cachedTalliesSource}. */
+    /** <p>Cached tallies, valid only for {@link #_cachedTalliesSource}. */
     private static volatile RouterTallies _cachedTallies;
-    /** Expiry for {@link #_cachedTallies}. */
+    /** <p>Expiry for {@link #_cachedTallies}. */
     private static volatile long _cachedTalliesUntil;
 
 /**
- * Overview tallies for the sorted router list, memoized for a few seconds.
+ * <p>Overview tallies for the sorted router list, memoized for a few seconds.
  * <p>Counting costs a country lookup, an option read and a transport
  * classification per known router, and the sorted list is only replaced on
  * its own expiry. So the list's identity is the stamp the tallies belong
@@ -1739,7 +1739,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Counts the summary statistics for the /netdb overview in a single
+     * <p>Counts the summary statistics for the /netdb overview in a single
      * pass: versions, countries, transports, and per-country X-tier /
      * floodfill totals.
      *
@@ -1773,7 +1773,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Translated country name for the given country code.
+     * <p>Translated country name for the given country code.
      *
      * @param code the two-letter country code to resolve
      * @return the country name translated into the console language, or the
@@ -1786,15 +1786,15 @@ class NetDbRenderer {
     }
 
     /**
-     * Internal class to hold reverse DNS cache entries with expiration time.
+     * <p>Internal class to hold reverse DNS cache entries with expiration time.
      */
     private static class CacheEntry {
-        /** The cached value of a display cache entry. */
+        /** <p>The cached value of a display cache entry. */
         String value;
-        /** When the cache entry expires. */
+        /** <p>When the cache entry expires. */
         long expiresAt;
         /**
-         * Builds one display cache entry.
+         * <p>Builds one display cache entry.
          *
          * @param value the value to cache
          * @param ttlMillis how long the entry stays valid
@@ -1804,7 +1804,7 @@ class NetDbRenderer {
             this.expiresAt = System.currentTimeMillis() + ttlMillis;
         }
         /**
-         * Checks whether the entry is past its expiry.
+         * <p>Checks whether the entry is past its expiry.
          *
          * @return true if expired
          */
@@ -1814,15 +1814,15 @@ class NetDbRenderer {
     }
 
     /**
-     * Reverse DNS cache with TTL (24 hours).
+     * <p>Reverse DNS cache with TTL (24 hours).
      * Small cache since we rely on file-backed rdnsCache in {@link CommSystemFacadeImpl}.
      */
     private final LHMCache<String, CacheEntry> reverseLookupCache = new LHMCache<>(50);
-    /** Cache lifetime of 24 hours, in ms. */
+    /** <p>Cache lifetime of 24 hours, in ms. */
     private static final long TTL_24_HOURS = 24 * 60 * (long) 60 * 1000; // 24 hours
 
     /**
-     * Cached reverse DNS hostname for the IP, or null if absent or expired.
+     * <p>Cached reverse DNS hostname for the IP, or null if absent or expired.
      *
      * @param ip the address whose cached hostname is wanted
      * @return the hostname cached for the IP, or null if it was never cached or
@@ -1839,7 +1839,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Caches a reverse DNS result for 24 hours. A result that repeats the IP or
+     * <p>Caches a reverse DNS result for 24 hours. A result that repeats the IP or
      * is the literal "unknown" is not worth caching and is dropped.
      *
      * @param ip the address the hostname was resolved for
@@ -1853,7 +1853,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders a single RouterInfo as HTML.
+     * <p>Renders a single RouterInfo as HTML.
      *
      * @param buf buffer the router HTML is appended to
      * @param routerInfo the router to render
@@ -1864,7 +1864,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders a single RouterInfo as HTML with optional pre-resolved reverse DNS lookups.
+     * <p>Renders a single RouterInfo as HTML with optional pre-resolved reverse DNS lookups.
      *
      * @param buf buffer the router HTML is appended to
      * @param routerInfo the router to render
@@ -2241,7 +2241,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders a single RouterInfo, isolating any failure to this one entry.
+     * <p>Renders a single RouterInfo, isolating any failure to this one entry.
      * <p>The netdb listing streams progressively, so an exception escaping a
      * single render would truncate the rest of the page with no way to re-render.
      *
@@ -2266,7 +2266,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Renders multiple RouterInfo objects in parallel, in ordered chunks
+     * <p>Renders multiple RouterInfo objects in parallel, in ordered chunks
      * of BATCH_SIZE. Falls back to synchronous rendering when the set is
      * larger than one batch, to bound peak memory.
      *
@@ -2327,7 +2327,7 @@ class NetDbRenderer {
     }
 
     /**
-     * True if the needle is a prefix of the haystack.
+     * <p>True if the needle is a prefix of the haystack.
      *
      * @param haystack the data to check, never null
      * @param needle non-empty prefix to find
@@ -2341,15 +2341,15 @@ class NetDbRenderer {
         return true;
     }
 
-    /** Filter bit for SSU routers. */
+    /** <p>Filter bit for SSU routers. */
     private static final int SSU = 1;
-    /** Filter bit for SSU introducers. */
+    /** <p>Filter bit for SSU introducers. */
     private static final int SSUI = 2;
-    /** Filter bit for NTCP routers. */
+    /** <p>Filter bit for NTCP routers. */
     private static final int NTCP = 4;
-    /** Filter bit for IPv6 routers. */
+    /** <p>Filter bit for IPv6 routers. */
     private static final int IPV6 = 8;
-    /** Display names of the transport filter bits. */
+    /** <p>Display names of the transport filter bits. */
     private static final String[] TNAMES = { _x("Hidden or starting up"), _x("SSU"), _x("SSU with Introducers"), "",
                                              _x("NTCP"), _x("NTCP &amp; SSU"), _x("NTCP &amp; SSU with Introducers"), "",
                                              "", _x("SSU [IPv6]"), _x("SSU [IPv6 Only] with Introducers"), _x("SSU [IPv6] with Introducers"),
@@ -2358,7 +2358,7 @@ class NetDbRenderer {
                                            };
 
     /**
-     * Classifies router transports into bit flags.
+     * <p>Classifies router transports into bit flags.
      *
      * @param info the router whose transport addresses and their options are read
      * @return an index into the transport name table for the router's addresses,
@@ -2386,23 +2386,23 @@ class NetDbRenderer {
         return rv;
     }
 
-    /** Tier index for the local router, the first tier checked. @since 0.9.72+ */
+    /** <p>Tier index for the local router, the first tier checked. @since 0.9.72+ */
     static final int TIER_LOCAL = 0;
 
-    /** Tier index for a peer in the fast tier. @since 0.9.72+ */
+    /** <p>Tier index for a peer in the fast tier. @since 0.9.72+ */
     static final int TIER_FAST = 1;
 
-    /** Tier index for a peer in the high capacity tier. @since 0.9.72+ */
+    /** <p>Tier index for a peer in the high capacity tier. @since 0.9.72+ */
     static final int TIER_HIGH_CAP = 2;
 
-    /** Tier index for a peer in the well integrated tier. @since 0.9.72+ */
+    /** <p>Tier index for a peer in the well integrated tier. @since 0.9.72+ */
     static final int TIER_INTEGRATED = 3;
 
-    /** Tier index for a peer in no tier at all, the fallback. @since 0.9.72+ */
+    /** <p>Tier index for a peer in no tier at all, the fallback. @since 0.9.72+ */
     static final int TIER_STANDARD = 4;
 
     /**
-     * Peer profile tier index, in the order the tiers are checked. Resolving it
+     * <p>Peer profile tier index, in the order the tiers are checked. Resolving it
      * once per rendered row, instead of once per attribute of the row, is what
      * keeps a netdb page from taking the ProfileOrganizer read lock three times
      * per router.
@@ -2422,7 +2422,7 @@ class NetDbRenderer {
     }
 
     /**
-     * Peer profile tier name or CSS class for a tier index.
+     * <p>Peer profile tier name or CSS class for a tier index.
      *
      * @param tierIndex the tier from {@link #profileTierIndex}
      * @param fullname if true, return full name; else CSS class
@@ -2440,14 +2440,14 @@ class NetDbRenderer {
     }
 
     /**
-     * Translate a string via the router console messages bundle.
+     * <p>Translate a string via the router console messages bundle.
      *
      * @param s the string to look up in the bundle
      * @return the translated string, or s itself when no translation exists
      */
     private String _t(String s) {return Messages.getString(s, _context);}
     /**
-     * Mark a string for translation extraction, a no-op at runtime.
+     * <p>Mark a string for translation extraction, a no-op at runtime.
      *
      * @param s the string to mark for extraction
      * @return the same string, unchanged, ready for the extractor to find it
@@ -2455,7 +2455,7 @@ class NetDbRenderer {
     private static final String _x(String s) {return s;}
 
     /**
-     * Translate a string with a parameter via the router console messages bundle.
+     * <p>Translate a string with a parameter via the router console messages bundle.
      *
      * @param s string to be translated containing {0}
      * @param o parameter, not translated
@@ -2464,7 +2464,7 @@ class NetDbRenderer {
     private String _t(String s, Object o) {return Messages.getString(s, o, _context);}
 
     /**
-     * Translate and memoize "{0} ago" for one rendered row.
+     * <p>Translate and memoize "{0} ago" for one rendered row.
      *
      * @param duration the age, already run through {@link DataHelper#formatDuration2}
      * @return the localized "&lt;duration&gt; ago"
@@ -2475,7 +2475,7 @@ class NetDbRenderer {
     }
 
   /**
-   * Resident memory in whole megabytes, for the local row's "Memory usage" cell.
+   * <p>Resident memory in whole megabytes, for the local row's "Memory usage" cell.
    * <p>Memoized because {@code renderRoutersToWriter} hands every row in a list
    * the same isLocal flag, so this would otherwise run once per row rather than
    * once per page. The rate itself averages over a minute, longer than any
@@ -2497,7 +2497,7 @@ class NetDbRenderer {
     }
 
   /**
-   * The capability link tooltip, resolved once per render pass. The value
+   * <p>The capability link tooltip, resolved once per render pass. The value
    * depends only on the UI language and a renderer is created per request, so
    * the memo cannot go stale within a pass.
    *

@@ -17,25 +17,25 @@
 package com.google.zxing;
 
 /**
- * Thrown when a barcode was successfully detected, but some aspect of
+ * <p>Thrown when a barcode was successfully detected, but some aspect of
  * the content did not conform to the barcode's format rules. This could have
  * been due to a mis-detection.
  *
  */
 public final class FormatException extends ReaderException {
 
-  /** Shared instance, as the exception carries no message. */
+  /** <p>Shared instance, as the exception carries no message. */
   private static final FormatException INSTANCE = new FormatException();
   static {
     INSTANCE.setStackTrace(NO_TRACE); // since it's meaningless
   }
 
-  /** Creates the shared instance. */
+  /** <p>Creates the shared instance. */
   private FormatException() {
   }
 
   /**
-   * Records what went wrong.
+   * <p>Records what went wrong.
    *
    * @param cause the underlying failure
    */
@@ -44,7 +44,7 @@ public final class FormatException extends ReaderException {
   }
 
   /**
-   * Get the shared instance, or a fresh one when stack traces are enabled.
+   * <p>Get the shared instance, or a fresh one when stack traces are enabled.
    *
    * @return the format instance
    */
@@ -53,7 +53,7 @@ public final class FormatException extends ReaderException {
   }
 
   /**
-   * Get an instance wrapping the given cause.
+   * <p>Get an instance wrapping the given cause.
    *
    * @param cause underlying throwable wrapped by the new exception
    * @return the format instance

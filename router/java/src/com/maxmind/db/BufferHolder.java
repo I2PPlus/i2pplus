@@ -11,18 +11,18 @@ import java.nio.channels.FileChannel;
 import java.nio.channels.FileChannel.MapMode;
 
 /**
- * Holds a ByteBuffer for MaxMind database access.
+ * <p>Holds a ByteBuffer for MaxMind database access.
  * Provides thread-safe access to database data either memory-mapped or loaded into memory.
  */
 final class BufferHolder {
     /**
-     * The buffer backing the reads. Do not pass it outside this class - doing
+     * <p>The buffer backing the reads. Do not pass it outside this class - doing
      * so removes the thread safety.
      */
     private final ByteBuffer buffer;
 
     /**
-     * Create a BufferHolder from a database file.
+     * <p>Create a BufferHolder from a database file.
      *
      * @param database the database file
      * @param mode the file mode
@@ -60,7 +60,7 @@ final class BufferHolder {
     }
 
     /**
-     * Construct a ThreadBuffer from the provided URL.
+     * <p>Construct a ThreadBuffer from the provided URL.
      *
      * @param stream the source of my bytes.
      * @throws IOException          if unable to read from your source.
@@ -80,7 +80,7 @@ final class BufferHolder {
     }
 
     /**
-     * Create a BufferHolder from a ByteBuffer.
+     * <p>Create a BufferHolder from a ByteBuffer.
      * This is just to ease unit testing.
      *
      * @param buffer the byte buffer
@@ -90,7 +90,7 @@ final class BufferHolder {
     }
 
     /**
-     * Returns a duplicate of the underlying ByteBuffer. The returned ByteBuffer
+     * <p>Returns a duplicate of the underlying ByteBuffer. The returned ByteBuffer
      * should not be shared between threads.
      *
      * @return a duplicate of the underlying ByteBuffer

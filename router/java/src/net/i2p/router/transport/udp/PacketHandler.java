@@ -14,7 +14,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Pull inbound packets from the inbound receiver's queue, figure out what
+ * <p>Pull inbound packets from the inbound receiver's queue, figure out what
  * peer session they belong to (if any), authenticate and decrypt them
  * with the appropriate keys, and push them to the appropriate handler.
  * Data and ACK packets go to the peer state that owns them, the various
@@ -27,41 +27,41 @@ import net.i2p.util.ThreadNames;
  * @since 0.9.14 (dynamic resizing since 0.9.70+)
  */
 class PacketHandler {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the packet handler. */
+    /** <p>Logger for the packet handler. */
     private final Log _log;
-    /** The transport the packets belong to. */
+    /** <p>The transport the packets belong to. */
     private final UDPTransport _transport;
-    /** Handler of the peer setup packets. */
+    /** <p>Handler of the peer setup packets. */
     private final EstablishmentManager _establisher;
-    /** Handler of the peer test packets. */
+    /** <p>Handler of the peer test packets. */
     private final PeerTestManager _testManager;
-    /** True while the handler threads keep reading. */
+    /** <p>True while the handler threads keep reading. */
     private volatile boolean _keepReading;
-    /** The running handler threads. */
+    /** <p>The running handler threads. */
     private final CopyOnWriteArrayList<Handler> _handlers;
-    /** Handler threads currently reading. */
+    /** <p>Handler threads currently reading. */
     private final AtomicInteger _activeHandlers = new AtomicInteger();
-    /** Packets being processed right now. */
+    /** <p>Packets being processed right now. */
     private final AtomicInteger _processingCount = new AtomicInteger();
-    /** Packets waiting to be processed. */
+    /** <p>Packets waiting to be processed. */
     private final BlockingQueue<UDPPacket> _inboundQueue;
-    /** Network id the packets must match. */
+    /** <p>Network id the packets must match. */
     private final int _networkID;
 
-    /** Queue entry type that stops a handler. */
+    /** <p>Queue entry type that stops a handler. */
     private static final int TYPE_POISON = -99999;
-    /** Smallest packet queue allowed. */
+    /** <p>Smallest packet queue allowed. */
     private static final int MIN_QUEUE_SIZE = SystemVersion.isSlow() ? 16 : 64;
-    /** Largest packet queue allowed. */
+    /** <p>Largest packet queue allowed. */
     private static final int MAX_QUEUE_SIZE = SystemVersion.isSlow() ? 64 : 512;
-    /** Most handler threads allowed. */
+    /** <p>Most handler threads allowed. */
     private static volatile int _maxHandlers = Math.max(SystemVersion.getCores() / 2, 4);
-    /** Numbers for the handler threads, harvested back when a handler stops. */
+    /** <p>Numbers for the handler threads, harvested back when a handler stops. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
     /**
-     * Stem of every handler thread's name. The Tuner attributes CPU time to
+     * <p>Stem of every handler thread's name. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, and it
      * scales this pool from that figure, so the stem here and the Tuner's stage
      * table are one fact, not two that can drift.
@@ -69,13 +69,13 @@ class PacketHandler {
      * @since 0.9.72+
      */
     public static final String THREAD_NAME_PREFIX = "UDPPktH";
-    /** Oldest SSU version accepted. */
+    /** <p>Oldest SSU version accepted. */
     private static final int MIN_VERSION = 2;
-    /** Newest SSU version accepted. */
+    /** <p>Newest SSU version accepted. */
     private static final int MAX_VERSION = 4;
 
     /**
-     * Counter for an inbound packet that did not decrypt as a session request.
+     * <p>Counter for an inbound packet that did not decrypt as a session request.
      * The write site and the registration below share this name, because
      * {@link StatManager#addRateData} drops a write to a name it cannot find.
      *
@@ -84,7 +84,7 @@ class PacketHandler {
     static final String STAT_NOT_SESSION_REQUEST = "udp.notSessionRequest";
 
     /**
-     * Create a new packet handler.
+     * <p>Create a new packet handler.
      *
      * @param ctx the router context
      * @param transport the UDP transport
@@ -113,7 +113,7 @@ class PacketHandler {
     }
 
     /**
-     * Register the counters the packet handlers write to. Both are required
+     * <p>Register the counters the packet handlers write to. Both are required
      * rate stats, so they reach the stats page at zero instead of disappearing.
      * <p>
      * {@code udp.notSessionRequest} is the aggregate behind the record for a
@@ -134,7 +134,7 @@ class PacketHandler {
     }
 
     /**
-     * Returns the current max packet handler threads.
+     * <p>Returns the current max packet handler threads.
      *
      * @return the max handlers
      * @since 0.9.70+
@@ -142,7 +142,7 @@ class PacketHandler {
     public static int getMaxHandlers() { return _maxHandlers; }
 
     /**
-     * The target max packet handler threads.
+     * <p>The target max packet handler threads.
      * Takes effect immediately via {@link #adjustThreads}.
      *
      * @param handlers the new max handlers
@@ -153,7 +153,7 @@ class PacketHandler {
     }
 
     /**
-     * Returns the current number of active handler threads.
+     * <p>Returns the current number of active handler threads.
      *
      * @return the active handler count
      * @since 0.9.70+
@@ -161,7 +161,7 @@ class PacketHandler {
     public int getActiveHandlers() { return _activeHandlers.get(); }
 
     /**
-     * Returns the number of handlers actively processing packets (not parked on take()).
+     * <p>Returns the number of handlers actively processing packets (not parked on take()).
      *
      * @return the processing count
      * @since 0.9.70+
@@ -169,7 +169,7 @@ class PacketHandler {
     public int getProcessingCount() { return _processingCount.get(); }
 
     /**
-     * Packet handler pool utilization as a ratio (0.0-1.0).
+     * <p>Packet handler pool utilization as a ratio (0.0-1.0).
      * Returns NaN if not started.
      *
      * @return the utilization ratio
@@ -180,20 +180,20 @@ class PacketHandler {
         return max > 0 ? (double) _processingCount.get() / max : Double.NaN;
     }
 
-    /** Start the packet handler. */
+    /** <p>Start the packet handler. */
     public synchronized void startup() {
         _keepReading = true;
         adjustThreads();
     }
 
-    /** Shut down the packet handler. */
+    /** <p>Shut down the packet handler. */
     public synchronized void shutdown() {
         _keepReading = false;
         stopQueue();
     }
 
     /**
-     * Dynamically adjust handler thread count to match the target.
+     * <p>Dynamically adjust handler thread count to match the target.
      * Handlers are added or removed one at a time. Excess handlers
      * receive a poison packet and exit cleanly.
      * @since 0.9.70+
@@ -227,7 +227,7 @@ class PacketHandler {
     }
 
     /**
-     * The handler status string.
+     * <p>The handler status string.
      *
      * @return a summary listing how many handlers are currently active, followed
      *         by one "handler i" entry per handler in the pool
@@ -242,7 +242,7 @@ class PacketHandler {
     }
 
     /**
-     * Queue a received packet for processing.
+     * <p>Queue a received packet for processing.
      *
      * @param packet the received packet to hand to the inbound thread
      * @throws InterruptedException if interrupted while waiting
@@ -253,7 +253,7 @@ class PacketHandler {
     }
 
     /**
-     * Blocking for a while.
+     * <p>Blocking for a while.
      */
     private void stopQueue() {
         _inboundQueue.clear();
@@ -274,7 +274,7 @@ class PacketHandler {
     }
 
     /**
-     * Blocking call to retrieve the next inbound packet, or null if we have
+     * <p>Blocking call to retrieve the next inbound packet, or null if we have
      * shut down.
      *
      * @return the next packet, or null if shut down
@@ -294,11 +294,11 @@ class PacketHandler {
         return rv;
     }
 
-    /** Thread processing the queued packets. */
+    /** <p>Thread processing the queued packets. */
     private class Handler implements Runnable {
 
         /**
-         * The packet-reading task run by each UDP receive handler thread.
+         * <p>The packet-reading task run by each UDP receive handler thread.
          */
         private Handler() {}
 
@@ -332,7 +332,7 @@ class PacketHandler {
         }
 
         /**
-         * Initial handling, called for every packet.
+         * <p>Initial handling, called for every packet.
          * Find the state and call the correct receivePacket() variant.
          * <p>
          * Classify the packet by source IP/port, into 4 groups:
@@ -381,7 +381,7 @@ class PacketHandler {
     }
 
     /**
-     * Decrypt the header and hand off to the state for processing.
+     * <p>Decrypt the header and hand off to the state for processing.
      * Packet is trial-decrypted, so fallback
      * processing is possible if this returns false.
      * <p>
@@ -580,7 +580,7 @@ class PacketHandler {
     }
 
     /**
-     * Decrypt the header and hand off to the state for processing.
+     * <p>Decrypt the header and hand off to the state for processing.
      * Packet is trial-decrypted, so fallback
      * processing is possible if this returns false.
      * But that's probably not necessary.
@@ -665,7 +665,7 @@ class PacketHandler {
     }
 
     /**
-     * The line for an inbound packet from a host we have no session with, whose
+     * <p>The line for an inbound packet from a host we have no session with, whose
      * header decrypted with the intro key but did not read as a session request.
      * The caller tries the long-header keys next, so the record says what
      * happens to the packet rather than only that something failed.
@@ -697,7 +697,7 @@ class PacketHandler {
     }
 
     /**
-     * Count a malformed/unrecognized SSU2 packet from a source that has no
+     * <p>Count a malformed/unrecognized SSU2 packet from a source that has no
      * established or pending session (e.g. a BAD-Destination-ConnectionID
      * flood). Feeds the optional {@link Banlist#badPacket(String, String)}
      * offender tracker, which auto-blocklists an IP once it exceeds

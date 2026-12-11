@@ -5,7 +5,7 @@ import java.nio.channels.SelectableChannel;
 import net.i2p.I2PException;
 
 /**
- * As this does not (yet) extend ServerSocketChannel it cannot be returned by
+ * <p>As this does not (yet) extend ServerSocketChannel it cannot be returned by
  * {@code StandardServerSocket#getChannel}, until we implement an I2P SocketAddress
  * class.
  *
@@ -18,7 +18,7 @@ import net.i2p.I2PException;
 public abstract class AcceptingChannel extends SelectableChannel {
 
     /**
-     * Accept an incoming connection.
+     * <p>Accept an incoming connection.
      *
      * @return the accepted I2P socket
      * @throws I2PException if an I2P error occurs
@@ -26,11 +26,11 @@ public abstract class AcceptingChannel extends SelectableChannel {
      */
     protected abstract I2PSocket accept() throws I2PException, ConnectException;
 
-    /** Socket manager for this channel. */
+    /** <p>Socket manager for this channel. */
     protected final I2PSocketManager _socketManager;
 
     /**
-     * Create a new accepting channel.
+     * <p>Create a new accepting channel.
      *
      * @param manager the socket manager
      */

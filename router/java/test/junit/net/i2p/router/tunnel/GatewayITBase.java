@@ -36,11 +36,11 @@ public abstract class GatewayITBase extends RouterITBase {
         _gw = new PumpedTunnelGateway(_context, _preprocessor, _sender, _receiver, _pumper);
     }
 
-    /** Creates the sender and receiver.  Subclasses must override. */
+    /** <p>Creates the sender and receiver.  Subclasses must override. */
     protected abstract void setupSenderAndReceiver();
 
     /**
-     * The hop at which the tunnel data starts being decrypted.
+     * <p>The hop at which the tunnel data starts being decrypted.
      *
      * @return at which hop to start the decryption process
      */
@@ -186,7 +186,7 @@ public abstract class GatewayITBase extends RouterITBase {
         }
 
         /**
-         * Intentional no-op: this receiver only ever consumes, it never sends,
+         * <p>Intentional no-op: this receiver only ever consumes, it never sends,
          * so there is no next hop to report.
          *
          * @return null, always

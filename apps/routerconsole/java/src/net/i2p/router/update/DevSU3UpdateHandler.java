@@ -26,13 +26,13 @@ import net.i2p.update.*;
  * @since 0.9.20
  */
 class DevSU3UpdateHandler implements Checker, Updater {
-    /** The router context the handler runs in. */
+    /** <p>The router context the handler runs in. */
     private final RouterContext _context;
-    /** The manager that installs the update. */
+    /** <p>The manager that installs the update. */
     private final ConsoleUpdateManager _mgr;
 
     /**
-     * DevSU3UpdateHandler.
+     * <p>DevSU3UpdateHandler.
      * @param ctx the router context supplying the dev SU3 URL property and the log
      * @param mgr the update manager that runs the checker and reports its progress
      */
@@ -42,7 +42,7 @@ class DevSU3UpdateHandler implements Checker, Updater {
     }
 
     /**
-     * Returns the dev SU3 download location as a single-element list. The URL comes from the
+     * <p>Returns the dev SU3 download location as a single-element list. The URL comes from the
      * console property set by the user, so it is null when that property is unset and also when
      * its value does not parse as a URI, leaving the checker with nothing to fetch.
      * @return null if none
@@ -60,7 +60,7 @@ class DevSU3UpdateHandler implements Checker, Updater {
     }
 
     /**
-     * Look for a dev SU3 update.
+     * <p>Look for a dev SU3 update.
      *
      * @param currentVersion ignored, we use current router version
      * @return active task or null if unable to check
@@ -87,7 +87,7 @@ class DevSU3UpdateHandler implements Checker, Updater {
     }
 
     /**
-     * Start a download and return a handle to the download task.
+     * <p>Start a download and return a handle to the download task.
      * Should not block.
      *
      * @param id plugin name or ignored

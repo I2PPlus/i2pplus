@@ -76,7 +76,7 @@ import java.nio.charset.StandardCharsets;
 import net.i2p.desktopgui.Main;
 import static net.i2p.util.Log.WARN;
 /**
- * Start the router console.
+ * <p>Start the router console.
  */
 public class RouterConsoleRunner implements RouterApp {
 
@@ -89,94 +89,94 @@ public class RouterConsoleRunner implements RouterApp {
         }
     }
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Manager starting and stopping the app. */
+    /** <p>Manager starting and stopping the app. */
     private final ClientAppManager _mgr;
-    /** Logger for the console. */
+    /** <p>Logger for the console. */
     private final Log _log;
-    /** Helper building the navigation menu. */
+    /** <p>Helper building the navigation menu. */
     private final NavHelper _navHelper;
-    /** Current state of the console app. */
+    /** <p>Current state of the console app. */
     private volatile ClientAppState _state = UNINITIALIZED;
-    /** The Jetty server, null until started. */
+    /** <p>The Jetty server, null until started. */
     private Server _server;
-    /** Shared Jetty timer thread. */
+    /** <p>Shared Jetty timer thread. */
     private static ScheduledExecutorScheduler _jettyTimer;
-    /** HTTP port the console listens on. */
+    /** <p>HTTP port the console listens on. */
     private String _listenPort;
-    /** Host addresses the console listens on. */
+    /** <p>Host addresses the console listens on. */
     private String _listenHost;
-    /** HTTPS port the console listens on. */
+    /** <p>HTTPS port the console listens on. */
     private String _sslListenPort;
-    /** Host addresses the HTTPS listener uses. */
+    /** <p>Host addresses the HTTPS listener uses. */
     private String _sslListenHost;
-    /** Directory holding the webapps to deploy. */
+    /** <p>Directory holding the webapps to deploy. */
     private String _webAppsDir;
 
-    /** File listing the webapps to deploy. */
+    /** <p>File listing the webapps to deploy. */
     private static final String DEFAULT_WEBAPP_CONFIG_FILENAME = "webapps.config";
 
-    /** Jetty authenticator for the console login. */
+    /** <p>Jetty authenticator for the console login. */
     private static final DigestAuthenticator authenticator = new DigestAuthenticator();
     static {
         // default changed from 0 (forever) in Jetty 6 to 60*1000 ms in Jetty 7
         // reduced from 7 days to 1 hour for security (reported by bottomlineit.za)
         authenticator.setMaxNonceAge(60*60*1000L);
     }
-    /** Name of this client app. */
+    /** <p>Name of this client app. */
     private static final String NAME = "console";
-    /** Realm name for console authentication. */
+    /** <p>Realm name for console authentication. */
     public static final String JETTY_REALM = "i2prouter";
-    /** Jetty role required by the protected pages. */
+    /** <p>Jetty role required by the protected pages. */
     private static final String JETTY_ROLE = "routerAdmin";
-    /** Property name for the console authentication password. */
+    /** <p>Property name for the console authentication password. */
     public static final String PROP_CONSOLE_PW = "routerconsole.auth." + JETTY_REALM;
-    /** Property name for enabling console authentication. */
+    /** <p>Property name for enabling console authentication. */
     public static final String PROP_PW_ENABLE = "routerconsole.auth.enable";
-    /** From Jetty Credential.java. */
+    /** <p>From Jetty Credential.java. */
     private static final String MD5_CREDENTIAL_TYPE = "MD5:";
 
-    /** Name of the root console webapp. */
+    /** <p>Name of the root console webapp. */
     public static final String ROUTERCONSOLE = "routerconsole";
-    /** Property prefix for webapp enable flags. */
+    /** <p>Property prefix for webapp enable flags. */
     public static final String PREFIX = "webapps.";
-    /** Property suffix for webapp enable flags. */
+    /** <p>Property suffix for webapp enable flags. */
     public static final String ENABLED = ".startOnLoad";
-    /** Property name for the console keystore password. */
+    /** <p>Property name for the console keystore password. */
     public static final String PROP_KEYSTORE_PASSWORD = "routerconsole.keystorePassword";
-    /** Property name for the console SSL key password. */
+    /** <p>Property name for the console SSL key password. */
     public static final String PROP_KEY_PASSWORD = "routerconsole.keyPassword";
-    /** Default HTTP listen port for the console. */
+    /** <p>Default HTTP listen port for the console. */
     public static final int DEFAULT_LISTEN_PORT = PortMapper.DEFAULT_CONSOLE_PORT;
-    /** Default webapps directory. */
+    /** <p>Default webapps directory. */
     private static final String DEFAULT_WEBAPPS_DIR = "./webapps/";
-    /** Text shown for bad console arguments. */
+    /** <p>Text shown for bad console arguments. */
     private static final String USAGE = "Bad RouterConsoleRunner arguments, check clientApp.0.args in your clients.config file! " +
                                         "Usage: [[port host[,host]] [-s sslPort [host[,host]]] [webAppsDir]]";
 
-    /** Handler thread counts, adjusted for connectors and acceptors in {@link #startConsole()}. */
+    /** <p>Handler thread counts, adjusted for connectors and acceptors in {@link #startConsole()}. */
     private static final int MIN_THREADS = 0;
-    /** Handler thread counts, adjusted for connectors and acceptors in startConsole(). */
+    /** <p>Handler thread counts, adjusted for connectors and acceptors in startConsole(). */
     private static final int MAX_THREADS = 48;
 
-    /** Idle time before Jetty closes a connection. */
+    /** <p>Idle time before Jetty closes a connection. */
     private static final int MAX_IDLE_TIME = 30*1000;
-    /** Name of the console's app thread. */
+    /** <p>Name of the console's app thread. */
     private static final String THREAD_NAME = "Console";
-    /** Property name for the desktop GUI enable flag. */
+    /** <p>Property name for the desktop GUI enable flag. */
     public static final String PROP_DTG_ENABLED = "desktopgui.enabled";
-    /** Property name for hosts allowed to access the console. */
+    /** <p>Property name for hosts allowed to access the console. */
     static final String PROP_ALLOWED_HOSTS = "routerconsole.allowedHosts";
     /**
-     * Accepts every .war file in the webapps directory except {@code routerconsole.war},
+     * <p>Accepts every .war file in the webapps directory except {@code routerconsole.war},
      * which is the root context rather than a plugin webapp.
      * @since 0.9.34
      */
     static final FileFilter WAR_FILTER = new WarFilenameFilter();
 
     /**
-     * Construct and start the console, parsing command-line arguments.
+     * <p>Construct and start the console, parsing command-line arguments.
      * Usage:
      * <pre>
      *  non-SSL:
@@ -252,7 +252,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Start the console against the first running router context.
+     * <p>Start the console against the first running router context.
      *
      * @param args the console options, in the order documented on the constructor
      */
@@ -266,7 +266,7 @@ public class RouterConsoleRunner implements RouterApp {
 
 
     /**
-     * Start the console web server.
+     * <p>Start the console web server.
      *
      * @since 0.9.4
      */
@@ -280,7 +280,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Stop the console web server.
+     * <p>Stop the console web server.
      *
      * @since 0.9.4
      */
@@ -316,7 +316,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Current console state.
+     * <p>Current console state.
      *
      * @since 0.9.4
      */
@@ -326,7 +326,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * The console's internal name.
+     * <p>The console's internal name.
      *
      * @since 0.9.4
      */
@@ -336,7 +336,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * The console's display name.
+     * <p>The console's display name.
      *
      * @since 0.9.4
      */
@@ -348,7 +348,7 @@ public class RouterConsoleRunner implements RouterApp {
     /////// end ClientApp methods
 
     /**
-     * Records the new app state and notifies the app manager.
+     * <p>Records the new app state and notifies the app manager.
      *
      * @param state the state to move to
      */
@@ -359,7 +359,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * The Jetty server backing the console.
+     * <p>The Jetty server backing the console.
      *
      * @return the server, may be null or stopped
      */
@@ -368,7 +368,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * To get to Jetty.
+     * <p>To get to Jetty.
      * Warning, this will NOT work during shutdown, because
      * changeState(STOPPING) will unregister us first.
      *
@@ -383,7 +383,7 @@ public class RouterConsoleRunner implements RouterApp {
 
 
     /**
-     * The Tomcat release the Jasper jars we ship are built from, as shown on the
+     * <p>The Tomcat release the Jasper jars we ship are built from, as shown on the
      * router information page. Jetty reports its own version at run time, but the
      * Jasper jars are merged out of the checked-in apache-tomcat tree by
      * apps/jetty/build.xml, which discards the upstream manifest, so nothing at
@@ -395,7 +395,7 @@ public class RouterConsoleRunner implements RouterApp {
     public static final String TOMCAT_VERSION = "9.0.125";
 
     /**
-     * The version string of the Jetty server library the console runs on.
+     * <p>The version string of the Jetty server library the console runs on.
      * @return the Jetty version, as reported by Jetty itself
      * @since 0.8.13, moved from LogsHelper in 0.9.33
      */
@@ -404,7 +404,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Package private for ConfigServiceHandler.
+     * <p>Package private for ConfigServiceHandler.
      * @param context the context to read the desktopgui.enabled property from
      * @return true if the desktop GUI tray icon is enabled, false if not or on a headless box
      * @since 0.9.48 pulled out of startTrayApp
@@ -413,7 +413,7 @@ public class RouterConsoleRunner implements RouterApp {
         return context.getProperty(PROP_DTG_ENABLED, false);
     }
 
-    /** Starts the system tray icon if enabled. */
+    /** <p>Starts the system tray icon if enabled. */
     private void startTrayApp() {
         // if no permissions, don't even try
         // isLaunchedAsService() always returns true on Linux
@@ -438,7 +438,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Warn if the JVM is too old.
+     * <p>Warn if the JVM is too old.
      *
      * @since 0.9.17
      */
@@ -473,7 +473,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Handler tree:
+     * <p>Handler tree:
      * <pre>
      * Server
      *     HandlerCollection
@@ -610,7 +610,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Add the HTTP listeners for the configured hosts, testing each bind before
+     * <p>Add the HTTP listeners for the configured hosts, testing each bind before
      * the connector is added, and register the console service with the port mapper.
      *
      * @param connectors the list to add the created connectors to
@@ -687,7 +687,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Add the HTTPS listeners for the configured hosts, creating the self-signed
+     * <p>Add the HTTPS listeners for the configured hosts, creating the self-signed
      * keystore if needed and testing each bind before the connector is added,
      * and register the HTTPS console service with the port mapper.
      *
@@ -801,7 +801,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Expand the listen-host set with the local addresses and the allowed-hosts
+     * <p>Expand the listen-host set with the local addresses and the allowed-hosts
      * property, and hand it to the host check handler.
      *
      * @param listenHosts the addresses the console bound to, not modified
@@ -813,7 +813,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Start the server, then add and start each connector one at a time so a
+     * <p>Start the server, then add and start each connector one at a time so a
      * failing bind does not take down the console.
      *
      * @param connectors the connectors to add, started in list order
@@ -856,7 +856,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Start the other webapps in the webapps directory once the server is up,
+     * <p>Start the other webapps in the webapps directory once the server is up,
      * since Jetty starts the connector before the router console is ready;
      * this makes startup faster and keeps one bad webapp from breaking the console.
      * Enable-property rewrites are persisted here.
@@ -925,7 +925,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Map each not-started webapp to the no-webapp error page.
+     * <p>Map each not-started webapp to the no-webapp error page.
      *
      * @param rootServletHandler the root servlet handler to add the mappings to
      * @param notStarted the names of the webapps that did not start
@@ -950,7 +950,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Start the graph generator, update manager, news manager, and plugin
+     * <p>Start the graph generator, update manager, news manager, and plugin
      * starter threads, and register the shutdown and signal handlers.
      */
     private void startBackgroundServices() {
@@ -976,7 +976,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Check the console keystore, creating one with a self-signed keypair if needed.
+     * <p>Check the console keystore, creating one with a self-signed keypair if needed.
      *
      * @param ks the keystore file to check
      * @param altNames the Subject Alternative Names if a new keystore is created, may be null
@@ -997,7 +997,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Create a new keystore with a keypair in it.
+     * <p>Create a new keystore with a keypair in it.
      *
      * @param ks the keystore file to create
      * @param altNames the Subject Alternative Names for the new certificate, may be null
@@ -1043,7 +1043,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Set up basic security constraints for the webapp.
+     * <p>Set up basic security constraints for the webapp.
      * Add all users and passwords.
      *
      * @param ctx the router context, supplying the config directory and password store
@@ -1158,15 +1158,15 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * For logging authentication failures.
+     * <p>For logging authentication failures.
      * @since 0.9.28
      */
     private static class CustomHashLoginService extends HashLoginService {
-        /** Logger for the login service. */
+        /** <p>Logger for the login service. */
         private final Log _log;
 
         /**
-         * Builds the console login service.
+         * <p>Builds the console login service.
          *
          * @param realm the authentication realm
          * @param webapp the webapp name used for the config
@@ -1188,12 +1188,12 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Stops the web server when the router shuts down.
+     * <p>Stops the web server when the router shuts down.
      *
      * @since 0.8.8
      */
     private class ServerShutdown implements Runnable {
-        /** Stops the console's server. */
+        /** <p>Stops the console's server. */
         private ServerShutdown() {}
         @Override
         public void run() {
@@ -1202,7 +1202,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Loads the webapps config file.
+     * <p>Loads the webapps config file.
      *
      * @return the properties read, empty if missing
      */
@@ -1211,7 +1211,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Webapp enable properties from the router config directory.
+     * <p>Webapp enable properties from the router config directory.
      *
      * @param ctx the context whose config directory holds the webapp config file
      * @return the webapp enable properties, empty if the file does not exist yet
@@ -1222,7 +1222,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Webapp enable properties from the given directory.
+     * <p>Webapp enable properties from the given directory.
      *
      * @param dir the directory holding the webapp config file
      * @return the webapp enable properties, empty if the file does not exist or cannot be read
@@ -1242,7 +1242,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Persist the webapp enable properties to the config directory.
+     * <p>Persist the webapp enable properties to the config directory.
      * A config directory that cannot be written is logged and otherwise ignored,
      * so the flags are simply re-derived on the next start.
      *
@@ -1261,7 +1261,7 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Stops all but the root webapp ({@code routerconsole.war})
+     * <p>Stops all but the root webapp ({@code routerconsole.war})
      * In Jetty 9, stopping the server doesn't stop the non-root webapps,
      * so we must do it here.
      * There should be a better way to do this, possibly by
@@ -1293,12 +1293,12 @@ public class RouterConsoleRunner implements RouterApp {
         }
     }
 
-    /** Filter selecting the war files to deploy. */
+    /** <p>Filter selecting the war files to deploy. */
     private static class WarFilenameFilter extends FileSuffixFilter {
-        /** File name of the router console war. */
+        /** <p>File name of the router console war. */
         private static final String RCWAR = ROUTERCONSOLE + ".war";
 
-        /** Matches files ending in .war. */
+        /** <p>Matches files ending in .war. */
         public WarFilenameFilter() { super(".war"); }
 
         @Override
@@ -1308,11 +1308,11 @@ public class RouterConsoleRunner implements RouterApp {
     }
 
     /**
-     * Put IPv4 first.
+     * <p>Put IPv4 first.
      * @since 0.9.24
      */
     private static class HostComparator implements Comparator<String>, Serializable {
-        /** Orders console host names. */
+        /** <p>Orders console host names. */
         private HostComparator() {}
         @Override
         public int compare(String l, String r) {

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the refusal a destination gets from the streaming tunnel filter, and
+ * <p>Pins the refusal a destination gets from the streaming tunnel filter, and
  * what that refusal costs when the destination keeps trying.
  *
  * <p>A live router refused 11,745 inbound connections from two destinations
@@ -24,28 +24,28 @@ import org.junit.Test;
 public class TunnelFilterRefusalTest {
 
     /**
-     * Refusals counted in the live log for the destinations the tunnel filter
+     * <p>Refusals counted in the live log for the destinations the tunnel filter
      * blocked, over the window they were counted in.
      */
     private static final int MEASURED_REFUSALS = 11_745;
 
-    /** The destinations those refusals came from. */
+    /** <p>The destinations those refusals came from. */
     private static final int MEASURED_DESTS = 2;
 
-    /** Length of the measured window, in minutes. */
+    /** <p>Length of the measured window, in minutes. */
     private static final int MEASURED_MINUTES = 133;
 
-    /** The production default of i2p.streaming.tempBanMinutes. */
+    /** <p>The production default of i2p.streaming.tempBanMinutes. */
     private static final int DEFAULT_BAN_MINUTES = 5;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the refusal is built by a pure helper, so nothing is set up.
      */
     public TunnelFilterRefusalTest() {}
 
     /**
-     * The defect: 0 seconds means the reject response carries no Retry-After
+     * <p>The defect: 0 seconds means the reject response carries no Retry-After
      * at all, so nothing tells the peer to back off. A refusal that will be
      * repeated has to name a wait.
      */
@@ -57,7 +57,7 @@ public class TunnelFilterRefusalTest {
     }
 
     /**
-     * The wait has to be bounded. MAX_TIME is what the blacklist refusals use
+     * <p>The wait has to be bounded. MAX_TIME is what the blacklist refusals use
      * and it means "do not come back"; the tunnel filter is configuration a
      * user can change, so a blocked destination has to be told to try again
      * well inside a day.
@@ -71,7 +71,7 @@ public class TunnelFilterRefusalTest {
     }
 
     /**
-     * The first refusal must stay visible: it is how an operator learns that
+     * <p>The first refusal must stay visible: it is how an operator learns that
      * the filter, not a rate limit, is what stopped a peer. The silent flag is
      * reserved for repeats of an already-banned destination.
      */
@@ -81,7 +81,7 @@ public class TunnelFilterRefusalTest {
     }
 
     /**
-     * The text is the greppable identifier in the log, and it has to name the
+     * <p>The text is the greppable identifier in the log, and it has to name the
      * subsystem responsible rather than a generic "refused".
      */
     @Test
@@ -91,7 +91,7 @@ public class TunnelFilterRefusalTest {
     }
 
     /**
-     * What the ban costs the flood. Walking the measured run at the measured
+     * <p>What the ban costs the flood. Walking the measured run at the measured
      * rate, with the ban armed on the first refusal and checked before the
      * filter as the code does, the log can hold at most one refusal per ban
      * window per destination.
@@ -108,7 +108,7 @@ public class TunnelFilterRefusalTest {
     }
 
     /**
-     * Without the ban, every attempt is logged - the pre-fix behaviour this
+     * <p>Without the ban, every attempt is logged - the pre-fix behaviour this
      * test exists to keep from coming back.
      */
     @Test
@@ -119,7 +119,7 @@ public class TunnelFilterRefusalTest {
     }
 
     /**
-     * Counts the refusals that reach the log for one destination over
+     * <p>Counts the refusals that reach the log for one destination over
      * {@code minutes}, at an even rate, when a refusal arms a ban that hides
      * later ones.
      *

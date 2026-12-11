@@ -6,7 +6,7 @@ import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
 
 /**
- * Quantify how fast the peer is based on advertised bandwidth tier,
+ * <p>Quantify how fast the peer is based on advertised bandwidth tier,
  * measured latency, congestion capability, and actual tunnel throughput.
  * <p>
  * Scoring:
@@ -19,36 +19,36 @@ import net.i2p.router.RouterContext;
  */
 class SpeedCalculator {
 
-    /** Not called, the calculator class is never instantiated. */
+    /** <p>Not called, the calculator class is never instantiated. */
     private SpeedCalculator() {}
 
-    /** Base scores for profiled bandwidth tiers. */
+    /** <p>Base scores for profiled bandwidth tiers. */
     private static final double BASE_X = 10000;
-    /** Base speed score of a tier P peer. */
+    /** <p>Base speed score of a tier P peer. */
     private static final double BASE_P = 5000;
-    /** Base speed score of a tier O peer. */
+    /** <p>Base speed score of a tier O peer. */
     private static final double BASE_O = 2500;
-    /** Base speed score of a tier N peer. */
+    /** <p>Base speed score of a tier N peer. */
     private static final double BASE_N = 1250;
-    /** Base speed score of a tier M peer. */
+    /** <p>Base speed score of a tier M peer. */
     private static final double BASE_M = 625;
-    /** Base speed score of a tier L peer. */
+    /** <p>Base speed score of a tier L peer. */
     private static final double BASE_L = 312;
-    /** Base speed score of a tier K peer. */
+    /** <p>Base speed score of a tier K peer. */
     private static final double BASE_K = 125;
-    /** Base speed score of an untracked peer. */
+    /** <p>Base speed score of an untracked peer. */
     private static final double BASE_UNKNOWN = 100;
 
-    /** RTT threshold where speed is fully penalized (16s). */
+    /** <p>RTT threshold where speed is fully penalized (16s). */
     private static final double MAX_RTT = 16000;
 
-    /** Congestion capability multipliers. */
+    /** <p>Congestion capability multipliers. */
     private static final double CONGESTION_D = 0.75;
-    /** Factor penalizing a congested peer. */
+    /** <p>Factor penalizing a congested peer. */
     private static final double CONGESTION_E = 0.50;
 
     /**
-     * Calculate the estimated speed score for the given peer.
+     * <p>Calculate the estimated speed score for the given peer.
      *
      * @param profile the peer to score, read for its bandwidth tier, average RTT and peak 1-minute tunnel throughput
      * @return the score in bytes per second, never negative
@@ -79,7 +79,7 @@ class SpeedCalculator {
     }
 
     /**
-     * The base speed score of the peer.
+     * <p>The base speed score of the peer.
      *
      * @param context the router context
      * @param profile the peer's profile
@@ -104,7 +104,7 @@ class SpeedCalculator {
     }
 
     /**
-     * Factor scaling the score by the round trip time.
+     * <p>Factor scaling the score by the round trip time.
      *
      * @param profile the peer's profile
      * @return the factor, one if unknown
@@ -118,7 +118,7 @@ class SpeedCalculator {
     }
 
     /**
-     * Factor scaling the score by the network congestion.
+     * <p>Factor scaling the score by the network congestion.
      *
      * @param context the router context
      * @param profile the peer's profile

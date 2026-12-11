@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for round scoping: one {@link TestJob.RoundToken} per dispatch, and
+ * <p>Tests for round scoping: one {@link TestJob.RoundToken} per dispatch, and
  * completion claimed exactly once for exactly that round.  A TestJob instance
  * is reused for retests, so a delayed reply or timeout from an earlier round
  * must not complete, release, or clear a later one.

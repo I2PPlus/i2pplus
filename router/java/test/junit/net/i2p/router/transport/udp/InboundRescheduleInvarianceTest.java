@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The inbound establishment next-send schedule must not outrun its own deadline.
+ * <p>The inbound establishment next-send schedule must not outrun its own deadline.
  *
  * <p>The retry path used to schedule the next send at a flat five retransmit delays from the
  * start of the attempt. That happened to coincide with the deadline while the deadline was
@@ -29,7 +29,7 @@ public class InboundRescheduleInvarianceTest {
     private static final long FIVE_RETRANSMITS = 3750L;
 
     /**
-     * The regression: the next-send time is derived from the same budget the expiry uses, so a
+     * <p>The regression: the next-send time is derived from the same budget the expiry uses, so a
      * state can never be due for a resend before it is due to be abandoned.
      */
     @Test
@@ -43,7 +43,7 @@ public class InboundRescheduleInvarianceTest {
     }
 
     /**
-     * The concrete collision that produced the flood. Under the old deadline the base and the
+     * <p>The concrete collision that produced the flood. Under the old deadline the base and the
      * retry budget resolved to the retry budget, matching the five-retransmit-delay schedule, so
      * there was no gap. Correcting the deadline to the later of the two opened one.
      */
@@ -57,7 +57,7 @@ public class InboundRescheduleInvarianceTest {
     }
 
     /**
-     * With next-send scheduled at the deadline, an attempt is never simultaneously due and
+     * <p>With next-send scheduled at the deadline, an attempt is never simultaneously due and
      * unexpired. That is the property the establisher's loop depends on: it checks expiry before
      * it checks whether a send is due, so if the two instants match, the state is always removed on
      * the pass where it becomes due.
@@ -79,7 +79,7 @@ public class InboundRescheduleInvarianceTest {
         }
     }
 
-    /** A non-retried attempt keeps the plain base deadline and so cannot spin either. */
+    /** <p>A non-retried attempt keeps the plain base deadline and so cannot spin either. */
     @Test
     public void nonRetriedAttemptsUseTheBaseDeadline() {
         long deadline = EstablishmentManager.inboundEstablishBudget(false, BASE, FIVE_RETRANSMITS);
@@ -91,7 +91,7 @@ public class InboundRescheduleInvarianceTest {
         }
     }
 
-    /** The accessors the state machine now schedules from must expose the live values. */
+    /** <p>The accessors the state machine now schedules from must expose the live values. */
     @Test
     public void accessorsAreConsistentWithWhatThePredicateUses() {
         assertEquals(EstablishmentManager.getMaxIbEstablishTime(),

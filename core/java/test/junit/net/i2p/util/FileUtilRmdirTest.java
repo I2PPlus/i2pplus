@@ -10,7 +10,7 @@ import java.nio.file.Files;
 import org.junit.Test;
 
 /**
- * Tests for {@link FileUtil#rmdir(File, boolean)}, the recursive delete helper.
+ * <p>Tests for {@link FileUtil#rmdir(File, boolean)}, the recursive delete helper.
  *
  * <p>This replaces the {@code testRmdir()} helper that used to sit commented out
  * at the bottom of {@code FileUtil}. That helper built a nested tree and printed
@@ -26,12 +26,12 @@ import org.junit.Test;
 public class FileUtilRmdirTest {
 
     /**
-     * Runs the recursive-delete cases; it holds no state.
+     * <p>Runs the recursive-delete cases; it holds no state.
      */
     public FileUtilRmdirTest() {}
 
     /**
-     * Build {@code root/a/b/c} and return {@code root}. Every directory in the
+     * <p>Build {@code root/a/b/c} and return {@code root}. Every directory in the
      * chain is created, so the test fails loudly if the fixture is malformed
      * rather than silently testing a shallower tree than intended.
      *
@@ -59,7 +59,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * The original scenario: a nested tree disappears completely, and the
+     * <p>The original scenario: a nested tree disappears completely, and the
      * deepest leaf - which is deleted before any of its parents - is gone too.
      *
      * @throws Exception on temp-directory creation or cleanup failure
@@ -85,7 +85,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * A plain file is deleted directly rather than descended into; this is the
+     * <p>A plain file is deleted directly rather than descended into; this is the
      * {@code !target.isDirectory()} branch.
      *
      * @throws Exception on temp-file creation or cleanup failure
@@ -108,7 +108,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * {@code failIfNotEmpty=true} must refuse a populated directory and leave it
+     * <p>{@code failIfNotEmpty=true} must refuse a populated directory and leave it
      * fully intact. The original commented helper never passed {@code true},
      * so nothing pinned this behaviour.
      *
@@ -137,7 +137,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * An empty directory is removable even when failIfNotEmpty is set.
+     * <p>An empty directory is removable even when failIfNotEmpty is set.
      *
      * @throws Exception on temp-directory creation or cleanup failure
      */
@@ -155,7 +155,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * A path that does not exist reports success. This keeps repeated cleanup
+     * <p>A path that does not exist reports success. This keeps repeated cleanup
      * idempotent, which is what lets callers use it without checking first.
      *
      * @throws Exception on temp-directory path setup failure
@@ -170,7 +170,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * A link to a directory is removed as a link. Following it instead deletes
+     * <p>A link to a directory is removed as a link. Following it instead deletes
      * what is on the other side - in a world-writable parent that directory may
      * be somebody else's, or our own config directory somebody linked here.
      *
@@ -204,7 +204,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * A link to something that is not there is removed too. A dangling link
+     * <p>A link to something that is not there is removed too. A dangling link
      * reports that it does not exist, so the old code counted it as already
      * deleted and then failed to remove the directory holding it.
      *
@@ -230,7 +230,7 @@ public class FileUtilRmdirTest {
     }
 
     /**
-     * Makes {@code link} a symbolic link to {@code target}, or skips the test on
+     * <p>Makes {@code link} a symbolic link to {@code target}, or skips the test on
      * a platform or filesystem that will not make one - Windows without the
      * privilege, some container filesystems.
      *

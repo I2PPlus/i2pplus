@@ -13,7 +13,7 @@ import net.i2p.util.OrderedProperties;
 import org.junit.Test;
 
 /**
- * The transport-address-validity gate on tier promotion.
+ * <p>The transport-address-validity gate on tier promotion.
  *
  * <p>{@code ProfileOrganizer.lockedPromoteProfileToTiers} refuses to promote a peer whose
  * RouterInfo has no usable address, because such a peer cannot be selected for a build or
@@ -48,14 +48,14 @@ public class UsableTransportAddressTest {
 
     // ---- per-address rules --------------------------------------------------
 
-    /** SSU v2 with a reachable IP/port is the normal case and must stay usable. */
+    /** <p>SSU v2 with a reachable IP/port is the normal case and must stay usable. */
     @Test
     public void ssu2WithIpAndPortIsUsable() {
         assertTrue(TransportUtil.isUsableRouterAddress(
             address("SSU", "1.2.3.4", "4567", null, "2")));
     }
 
-    /** SSU v1 is retired; promoting a peer we can only reach over SSU1 wastes a slot. */
+    /** <p>SSU v1 is retired; promoting a peer we can only reach over SSU1 wastes a slot. */
     @Test
     public void ssu1IsNotUsable() {
         assertFalse(TransportUtil.isUsableRouterAddress(
@@ -68,7 +68,7 @@ public class UsableTransportAddressTest {
             address("SSU", "1.2.3.4", "4567", null, null)));
     }
 
-    /** An introducer is a legitimate way to reach a peer behind NAT. */
+    /** <p>An introducer is a legitimate way to reach a peer behind NAT. */
     @Test
     public void ssu2WithIntroducerIsUsable() {
         assertTrue(TransportUtil.isUsableRouterAddress(
@@ -99,7 +99,7 @@ public class UsableTransportAddressTest {
         assertFalse(TransportUtil.isUsableRouterAddress(address("NTCP2", null, null, null, null)));
     }
 
-    /** An out-of-range port is not a usable address even with a host. */
+    /** <p>An out-of-range port is not a usable address even with a host. */
     @Test
     public void invalidPortIsNotUsable() {
         assertFalse(TransportUtil.isUsableRouterAddress(
@@ -115,7 +115,7 @@ public class UsableTransportAddressTest {
     // ---- the RouterInfo-level decision the promotion gate uses ----------------
 
     /**
-     * The treadmill case: every address expired or unusable, so the peer must be held out
+     * <p>The treadmill case: every address expired or unusable, so the peer must be held out
      * of the tiers rather than promoted and then demoted by the pre-connect probe.
      */
     @Test
@@ -133,7 +133,7 @@ public class UsableTransportAddressTest {
     }
 
     /**
-     * An introducer-only peer must not be swept up by this gate: it genuinely is reachable,
+     * <p>An introducer-only peer must not be swept up by this gate: it genuinely is reachable,
      * and rejecting it would shrink the pool for the wrong reason.
      */
     @Test
@@ -142,13 +142,13 @@ public class UsableTransportAddressTest {
         assertTrue(TransportUtil.hasUsableTransportAddress(ri));
     }
 
-    /** A RouterInfo with no addresses at all is the purest form of the treadmill case. */
+    /** <p>A RouterInfo with no addresses at all is the purest form of the treadmill case. */
     @Test
     public void emptyRouterInfoIsHeld() {
         assertFalse(TransportUtil.hasUsableTransportAddress(infoWith()));
     }
 
-    /** Mixed transports: one good address is enough, we pick one and use it. */
+    /** <p>Mixed transports: one good address is enough, we pick one and use it. */
     @Test
     public void anyUsableTransportSuffices() {
         // A bad address of a different transport style must not veto a good one of another.

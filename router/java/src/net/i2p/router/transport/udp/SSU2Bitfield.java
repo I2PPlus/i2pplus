@@ -4,7 +4,7 @@ import java.util.Arrays;
 import net.i2p.router.transport.udp.SSU2Payload.AckBlock;
 
 /**
- * Container of a long array representing set and unset bits.
+ * <p>Container of a long array representing set and unset bits.
  * When a bit higher than the current size + offset is set,
  * the offset shifts up and the lowest set bits are lost.
  * <p>
@@ -18,7 +18,7 @@ import net.i2p.router.transport.udp.SSU2Payload.AckBlock;
 class SSU2Bitfield {
 
     /**
-     * Largest message-number span (in bits) we will build from a received ACK
+     * <p>Largest message-number span (in bits) we will build from a received ACK
      * block. A peer's own receive bitfield is 512 bits and shifts up by at most
      * max_shift (4096) before starting over, so a live peer can legitimately
      * describe a span of under 512 + 4096 bits. Anything beyond that is a
@@ -31,21 +31,21 @@ class SSU2Bitfield {
      */
     static final int MAX_ACK_SPAN = 8192;
 
-    /** Bit storage. */
+    /** <p>Bit storage. */
     private final long[] bitfield;
-    /** Bitfield size. */
+    /** <p>Bitfield size. */
     private final int size;
-    /** Maximum shift. */
+    /** <p>Maximum shift. */
     private final int max_shift;
-    /** Minimum shift. */
+    /** <p>Minimum shift. */
     private final int min_shift;
-    /** Current offset. */
+    /** <p>Current offset. */
     private long offset;
-    /** Highest set bit before offset, -1 if none. */
+    /** <p>Highest set bit before offset, -1 if none. */
     private int highestSet = -1;
 
     /**
-     * Creates a new SSU2Bitfield that represents <code>size</code> unset bits.
+     * <p>Creates a new SSU2Bitfield that represents <code>size</code> unset bits.
      *
      * @param size the bitfield width in bits, rounded up to a multiple of 256
      * @param offset the message number the first bit represents, non-negative
@@ -61,21 +61,21 @@ class SSU2Bitfield {
     }
 
     /**
-     * The size in bits.
+     * <p>The size in bits.
      *
      * @return the bitfield width in bits
      */
     public int size() {return size;}
 
     /**
-     * The current offset.
+     * <p>The current offset.
      *
      * @return the message number the lowest bit represents
      */
     public long getOffset() {return offset;}
 
     /**
-     * Mark the given bit as set.
+     * <p>Mark the given bit as set.
      * When a bit higher than the current size + offset is set,
      * the offset shifts up and the lowest set bits are lost.
      *
@@ -92,7 +92,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Return true if the bit is set or false if it is not.
+     * <p>Return true if the bit is set or false if it is not.
      *
      * @param bit the absolute message number to test, non-negative
      * @return true if the bit is set, false if unset or already shifted out
@@ -108,7 +108,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Return the highest set bit, or -1 if none.
+     * <p>Return the highest set bit, or -1 if none.
      * @return the highest set
      */
     public synchronized long getHighestSet() {
@@ -117,7 +117,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Count consecutive set bits starting at relative bit {@code rel} going
+     * <p>Count consecutive set bits starting at relative bit {@code rel} going
      * down, capped at {@code cap} and stopping at the offset. The walk runs
      * over whole words, not one synchronized {@link #get} per bit: the caller
      * holds the lock, so the words are read directly.
@@ -132,7 +132,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Count consecutive unset bits starting at relative bit {@code rel} going
+     * <p>Count consecutive unset bits starting at relative bit {@code rel} going
      * down, capped at {@code cap} and stopping at the offset. The word-walking
      * twin of {@link #countSetDown}, with the set and unset roles swapped.
      *
@@ -146,7 +146,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Shared word walk behind {@link #countSetDown} and
+     * <p>Shared word walk behind {@link #countSetDown} and
      * {@link #countUnsetDown}. {@code want} is the bits counted, set or unset:
      * each word contributes its run of {@code want} bits ending at the current
      * position, found by locating the highest opposite bit below it.
@@ -183,7 +183,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Walk the (nack, ack) ranges below the top run, top-down.
+     * <p>Walk the (nack, ack) ranges below the top run, top-down.
      *
      * @param curRel the relative bit to start from, inclusive; negative means
      *               no range below the top run
@@ -211,7 +211,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Render the set bits as an ACK block, collapsing the top acnt bits into
+     * <p>Render the set bits as an ACK block, collapsing the top acnt bits into
      * the ACK count and the rest into at most maxRanges ranges.
      *
      * @param maxRanges may be 0
@@ -234,7 +234,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Compute the number of message numbers (bits) the bitfield for an ACK block
+     * <p>Compute the number of message numbers (bits) the bitfield for an ACK block
      * must cover, without allocating one.
      * <p>
      * Pure and package-visible so the hostile-input case can be tested directly.
@@ -261,7 +261,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Mark the given bit as set without entering the monitor - this is the
+     * <p>Mark the given bit as set without entering the monitor - this is the
      * body {@link #set} runs inside its lock. For use on a bitfield that is
      * not published yet ({@link #fromACKBlock}), where there is nobody to
      * exclude. The shift path is kept because {@link #set} reaches it too,
@@ -311,7 +311,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Rebuild a bitfield from a received ACK block, rejecting a block whose
+     * <p>Rebuild a bitfield from a received ACK block, rejecting a block whose
      * implied span would push the offset below zero or exceed
      * {@link #MAX_ACK_SPAN}.
      *
@@ -357,12 +357,12 @@ class SSU2Bitfield {
     }
 
     /**
-     * Callback interface for bitfield operations.
+     * <p>Callback interface for bitfield operations.
      * Called when a bit is set in the bitfield.
      */
     public interface Callback {
         /**
-         * Called when a bit is set.
+         * <p>Called when a bit is set.
          *
          * @param bit the absolute message number that was newly set
          */
@@ -370,7 +370,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Callback for all bits set in this bitfield but not set in bf2.
+     * <p>Callback for all bits set in this bitfield but not set in bf2.
      * <p>
      * If this offset is greater than bf2's highest bit set, i.e. this bitfield
      * is completely newer, calls back for all bits in this bitfield.
@@ -430,7 +430,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * Pretty print an ACK block.
+     * <p>Pretty print an ACK block.
      *
      * @param thru the highest acked message number
      * @param acnt number of contiguous acks below thru, 0-255
@@ -468,7 +468,7 @@ class SSU2Bitfield {
     }
 
     /**
-     * String representation of this bitfield, with consecutive set bits written
+     * <p>String representation of this bitfield, with consecutive set bits written
      * as one range. A window that is fully acked - the normal state of a busy
      * peer - is a handful of ranges instead of one number per bit, so the
      * diagnostic stays readable at {@link #MAX_ACK_SPAN} bits.

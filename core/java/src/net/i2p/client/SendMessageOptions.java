@@ -3,7 +3,7 @@ package net.i2p.client;
 import net.i2p.data.DateAndFlags;
 
 /**
- * Advanced options attached to a single outgoing I2CP message.
+ * <p>Advanced options attached to a single outgoing I2CP message.
  * <p>
  * Note that the packing of options into the 16-bit flags field is
  * is subject to change. Therefore, for now, this is only recommended
@@ -18,22 +18,22 @@ import net.i2p.data.DateAndFlags;
 public class SendMessageOptions extends DateAndFlags {
 
     /**
-     * A message carrying default options: gzip is left at GzipOption.DEFAULT and the
+     * <p>A message carrying default options: gzip is left at GzipOption.DEFAULT and the
      * inherited date and flag fields are unset.
      */
     public SendMessageOptions() {}
 
-    /** Gzip compression option for this message. */
+    /** <p>Gzip compression option for this message. */
     private GzipOption _gzip = GzipOption.DEFAULT;
 
-    /** 1 means don't send, 0 means default. */
+    /** <p>1 means don't send, 0 means default. */
     private static final int LS_MASK = 0x0100;
 
-    /** Tags to send field, see below for possible values. */
+    /** <p>Tags to send field, see below for possible values. */
     private static final int TAGS_SEND_MASK = 0x000f;
 
     /**
-     * Possible values. Configured values will be rounded down.
+     * <p>Possible values. Configured values will be rounded down.
      * Note that ElGamalAESEngine enforces a max of 200 on receive.
      */
     private static final int[] TAGS_SEND = {
@@ -41,39 +41,39 @@ public class SendMessageOptions extends DateAndFlags {
         32, 40, 51, 64, 80, 100, 125, 160
     };
 
-    /** Tags threshold field, see below for possible values. */
+    /** <p>Tags threshold field, see below for possible values. */
     private static final int TAGS_REQD_MASK = 0x00f0;
 
-    /** Possible values. Configured values will be rounded down. */
+    /** <p>Possible values. Configured values will be rounded down. */
     private static final int[] TAGS_REQD = {
         0, 2, 3, 6, 9, 14, 20, 27,
         35, 45, 57, 72, 92, 117, 147, 192
     };
 
-    /** Reliability bits 9-10. */
+    /** <p>Reliability bits 9-10. */
     public enum Reliability {
-        /** No reliability preference. */
+        /** <p>No reliability preference. */
         DEFAULT,
-        /** Best effort delivery, no acknowledgment. */
+        /** <p>Best effort delivery, no acknowledgment. */
         BEST_EFFORT,
-        /** Guaranteed delivery with acknowledgment. */
+        /** <p>Guaranteed delivery with acknowledgment. */
         GUARANTEED,
-        /** Reliability not specified. */
+        /** <p>Reliability not specified. */
         UNDEFINED
     }
 
-    /** Best effort delivery mask. */
+    /** <p>Best effort delivery mask. */
     private static final int BEST_EFFORT_MASK = 0x0200;
-    /** Guaranteed delivery mask. */
+    /** <p>Guaranteed delivery mask. */
     private static final int GUARANTEED_MASK = 0x0400;
-    /** Reliability mask. */
+    /** <p>Reliability mask. */
     private static final int RELIABILITY_MASK = BEST_EFFORT_MASK | GUARANTEED_MASK;
 
-    /** Mask for "first packet of a new connection" (streaming SYN first send). */
+    /** <p>Mask for "first packet of a new connection" (streaming SYN first send). */
     private static final int FRESH_CONNECTION_MASK = 0x0800;
 
     /**
-     * Send the lease set with the message; defaults to true.
+     * <p>Send the lease set with the message; defaults to true.
      * @param yes true to include the lease set, false to suppress it
      */
     public void setSendLeaseSet(boolean yes) {
@@ -82,7 +82,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Whether the lease set is sent with the message; defaults to true.
+     * <p>Whether the lease set is sent with the message; defaults to true.
      * @return true unless the flag suppressing the lease set has been set
      */
     public boolean getSendLeaseSet() {
@@ -90,7 +90,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Whether the lease set is sent with the message; defaults to true.
+     * <p>Whether the lease set is sent with the message; defaults to true.
      *
      * @param flags the packed flags word
      * @return true unless the flag suppressing the lease set has been set
@@ -100,7 +100,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * If we are low on tags, send this many.
+     * <p>If we are low on tags, send this many.
      * Power of 2 recommended - rounds down.
      * default 0, meaning unset, use the SKM config (default 40).
      *
@@ -113,7 +113,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * If we are low on tags, send this many.
+     * <p>If we are low on tags, send this many.
      *
      * @return default 0, meaning unset, use the SKM config (default 40)
      */
@@ -122,7 +122,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * If we are low on tags, send this many.
+     * <p>If we are low on tags, send this many.
      *
      * @param flags the packed flags word
      * @return default 0, meaning unset, use the SKM config (default 40)
@@ -133,7 +133,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Low tag threshold. If less than this many, send more.
+     * <p>Low tag threshold. If less than this many, send more.
      * Power of 2 recommended - rounds down.
      * default 0, meaning unset, use the SKM config (default 30).
      *
@@ -146,7 +146,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Low tag threshold. If less than this many, send more.
+     * <p>Low tag threshold. If less than this many, send more.
      *
      * @return default 0, meaning unset, use the SKM config (default 30)
      */
@@ -155,7 +155,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Low tag threshold. If less than this many, send more.
+     * <p>Low tag threshold. If less than this many, send more.
      *
      * @param flags the packed flags word
      * @return default 0, meaning unset, use the SKM config (default 30)
@@ -166,7 +166,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Round the value down to the nearest code in the array.
+     * <p>Round the value down to the nearest code in the array.
      *
      * @param val the value to round; a positive value at or below codes[1] rounds up to 1
      *            so it does not become the default
@@ -184,7 +184,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * The priority value stored at an index of the options table.
+     * <p>The priority value stored at an index of the options table.
      *
      * @param code the index to read
      * @param codes the table of values
@@ -195,7 +195,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Message delivery reliability.
+     * <p>Message delivery reliability.
      * @param r reliability (default DEFAULT)
      */
     public void setReliability(Reliability r) {
@@ -220,7 +220,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Message delivery reliability.
+     * <p>Message delivery reliability.
      * @return reliability (default DEFAULT)
      */
     public Reliability getReliability() {
@@ -228,7 +228,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Mark this message as the first packet of a brand-new connection
+     * <p>Mark this message as the first packet of a brand-new connection
      * (the first transmission of a streaming SYN).  Router-side only:
      * OutboundClientMessageOneShotJob decodes it and prefers a different
      * outbound tunnel, so a retry does not ride whatever tunnel stalled the
@@ -244,7 +244,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Whether this message is the first packet of a new connection.
+     * <p>Whether this message is the first packet of a new connection.
      *
      * @return true if this message opens a new connection
      * @since 0.9.71+
@@ -254,7 +254,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Decode the fresh-connection marker from the raw flags field (router side).
+     * <p>Decode the fresh-connection marker from the raw flags field (router side).
      *
      * @param flags the raw flags field from the I2CP message header
      * @return true if the message opens a new connection
@@ -265,7 +265,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Message delivery reliability from raw flags.
+     * <p>Message delivery reliability from raw flags.
      *
      * @param flags the raw flags field from the I2CP message header
      * @return reliability (default DEFAULT)
@@ -287,18 +287,18 @@ public class SendMessageOptions extends DateAndFlags {
         }
     }
 
-    /** Overrides {@code i2cp.gzip} session option and size threshold for this message only. */
+    /** <p>Overrides {@code i2cp.gzip} session option and size threshold for this message only. */
     public enum GzipOption {
-        /** Use the session's gzip setting. */
+        /** <p>Use the session's gzip setting. */
         DEFAULT,
-        /** Send without gzip compression. */
+        /** <p>Send without gzip compression. */
         GZIP_OFF,
-        /** Send with gzip compression. */
+        /** <p>Send with gzip compression. */
         GZIP_ON
     }
 
     /**
-     * Gzip compression setting.
+     * <p>Gzip compression setting.
      * @return non-null, DEFAULT unless {@link #setGzip} was called
      */
     public GzipOption getGzip() {
@@ -306,7 +306,7 @@ public class SendMessageOptions extends DateAndFlags {
     }
 
     /**
-     * Enable or disable gzip compression.
+     * <p>Enable or disable gzip compression.
      * @param yes GZIP_ON if true, GZIP_OFF if false
      */
     public void setGzip(boolean yes) {

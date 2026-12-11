@@ -7,7 +7,7 @@ import java.util.Date;
 import org.junit.Test;
 
 /**
- * Pins how {@link InNetMessagePool} renders a dropped message's expiry.
+ * <p>Pins how {@link InNetMessagePool} renders a dropped message's expiry.
  *
  * <p>Both drop lines printed {@code new Date(messageExpiration)}, so a reader
  * saw {@code * Expires: Sat Nov 21 14:23:59 GMT 2026} and had to subtract the
@@ -20,17 +20,17 @@ import org.junit.Test;
  */
 public class InNetMessagePoolExpiryTest {
 
-    /** A wall-clock instant in the measured window, for both directions. */
+    /** <p>A wall-clock instant in the measured window, for both directions. */
     private static final long NOW = 1_760_000_000_000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the segment builder is pure, so nothing is set up.
      */
     public InNetMessagePoolExpiryTest() {}
 
     /**
-     * A message that has not expired yet is described by how long it has left,
+     * <p>A message that has not expired yet is described by how long it has left,
      * not by the instant it dies.
      */
     @Test
@@ -42,7 +42,7 @@ public class InNetMessagePoolExpiryTest {
     }
 
     /**
-     * A message already past its expiry is described by how long ago that was
+     * <p>A message already past its expiry is described by how long ago that was
      * - the direction the reader actually needs when the reason is "Expired".
      */
     @Test
@@ -54,7 +54,7 @@ public class InNetMessagePoolExpiryTest {
     }
 
     /**
-     * The boundary is not a special case: an expiry exactly now is a remaining
+     * <p>The boundary is not a special case: an expiry exactly now is a remaining
      * time of zero, and the formatter supplies the unit.
      */
     @Test
@@ -64,7 +64,7 @@ public class InNetMessagePoolExpiryTest {
     }
 
     /**
-     * The defect, stated as the assertion that keeps it out: the old segment
+     * <p>The defect, stated as the assertion that keeps it out: the old segment
      * was a wall-clock date, which is what a reader cannot use.
      */
     @Test
@@ -78,7 +78,7 @@ public class InNetMessagePoolExpiryTest {
     }
 
     /**
-     * The segment is a house {@code key: value} pair on the continuation line,
+     * <p>The segment is a house {@code key: value} pair on the continuation line,
      * so it sits beside {@code MsgID} rather than in front of it.
      */
     @Test

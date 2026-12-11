@@ -7,20 +7,20 @@ import java.util.Locale;
 import net.i2p.data.DataHelper;
 
 /**
- * File name encoding utilities for cross-platform compatibility.
+ * <p>File name encoding utilities for cross-platform compatibility.
  *
  * @since 0.9.34 pulled out of WebMail
  */
 public class FilenameUtil {
 
 	/**
-	 * Constructor. The sanitizers below are static functions of the name they
+	 * <p>Constructor. The sanitizers below are static functions of the name they
 	 * are given, so an instance carries no state.
 	 */
 	public FilenameUtil() {}
 
 	/**
-	 * Convert the UTF-8 to ASCII suitable for inclusion in a header
+	 * <p>Convert the UTF-8 to ASCII suitable for inclusion in a header
 	 * and for use as a cross-platform filename.
 	 * Replace chars likely to be illegal in filenames,
 	 * and non-ASCII chars, with _.
@@ -49,7 +49,7 @@ public class FilenameUtil {
 	}
 
 	/**
-	 * Encode the UTF-8 suitable for inclusion in a header
+	 * <p>Encode the UTF-8 suitable for inclusion in a header
 	 * as a RFC 5987/6266 filename* value, and for use as a cross-platform filename.
 	 * Replace chars likely to be illegal in filenames with _.
 	 *
@@ -100,7 +100,7 @@ public class FilenameUtil {
 	}
 
 	/**
-	 * Decode an RFC 5987 encoded filename back to a string.
+	 * <p>Decode an RFC 5987 encoded filename back to a string.
 	 *
 	 * @param name the RFC 5987 encoded filename
 	 * @return the decoded filename, or name on error

@@ -54,12 +54,12 @@ import jdk.javadoc.internal.doclets.toolkit.util.DocPaths;
 import jdk.javadoc.internal.doclets.toolkit.util.ResourceIOException;
 
 /**
- * The class with "start" method, calls individual Writers.
+ * <p>The class with "start" method, calls individual Writers.
  */
 public class HtmlDoclet extends AbstractDoclet {
 
     /**
-     * Creates a doclet to generate HTML documentation,
+     * <p>Creates a doclet to generate HTML documentation,
      * specifying the "initiating doclet" to be used when
      * initializing any taglets for this doclet.
      * An initiating doclet is one that delegates to
@@ -77,24 +77,24 @@ public class HtmlDoclet extends AbstractDoclet {
     }
 
     /**
-     * The initiating doclet, to be specified when creating
+     * <p>The initiating doclet, to be specified when creating
      * the configuration.
      */
     private final Doclet initiatingDoclet;
 
     /**
-     * The global configuration information for this run.
+     * <p>The global configuration information for this run.
      * Initialized in {@link #init(Locale, Reporter)}.
      */
     private HtmlConfiguration configuration;
 
     /**
-     * Object for generating messages and diagnostics.
+     * <p>Object for generating messages and diagnostics.
      */
     private Messages messages;
 
     /**
-     * Factory for page- and member-writers.
+     * <p>Factory for page- and member-writers.
      */
     private WriterFactory writerFactory;
 
@@ -106,7 +106,7 @@ public class HtmlDoclet extends AbstractDoclet {
     }
 
     /**
-     * Create the configuration instance.
+     * <p>Create the configuration instance.
      * Override this method to use a different
      * configuration.
      *
@@ -163,7 +163,7 @@ public class HtmlDoclet extends AbstractDoclet {
     }
 
     /**
-     * Generates the pages that are neither a class page nor a package page: the
+     * <p>Generates the pages that are neither a class page nor a package page: the
      * constant and serialized-form summaries, the class-use pages, the type trees,
      * the all-classes and all-packages indexes with their search files, and the
      * stylesheets, scripts and images the site is built from.

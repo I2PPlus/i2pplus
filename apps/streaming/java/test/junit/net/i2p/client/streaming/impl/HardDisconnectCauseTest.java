@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Whether the hard-disconnect line can be left without a reason (§R-03).
+ * <p>Whether the hard-disconnect line can be left without a reason (§R-03).
  * The line used to read {@code Hard disconnecting from [x] -> Removed from
  * Connection Manager} - the arrow pointed at what the router did next and never
  * said why the stream was being killed, although the give-up path had usually
@@ -17,13 +17,13 @@ import org.junit.Test;
 public class HardDisconnectCauseTest {
 
     /**
-     * Runs the cause-selection cases; the helper under test is static and pure.
+     * <p>Runs the cause-selection cases; the helper under test is static and pure.
      */
     public HardDisconnectCauseTest() {
     }
 
     /**
-     * A give-up path that recorded nothing says so instead of leaving the arrow
+     * <p>A give-up path that recorded nothing says so instead of leaving the arrow
      * pointing at the connection-manager clause.
      */
     @Test
@@ -35,7 +35,7 @@ public class HardDisconnectCauseTest {
     }
 
     /**
-     * The error recorded on the connection is the reason when the caller does not
+     * <p>The error recorded on the connection is the reason when the caller does not
      * name one - every retransmit, SYN and connect-timeout path records it just
      * before it disconnects.
      */
@@ -52,7 +52,7 @@ public class HardDisconnectCauseTest {
     }
 
     /**
-     * A caller that decided the reason - a pooled stream evicted for age, the
+     * <p>A caller that decided the reason - a pooled stream evicted for age, the
      * manager shutting down - names it, and that name wins over whatever error is
      * still on the connection, because the error is what the application sees and
      * may predate this decision.
@@ -67,7 +67,7 @@ public class HardDisconnectCauseTest {
     }
 
     /**
-     * A reason that is not one of the four constants passes through unchanged -
+     * <p>A reason that is not one of the four constants passes through unchanged -
      * the message-status paths record an {@code I2PSocketException} message, whose
      * words are already the finding.
      */
@@ -78,7 +78,7 @@ public class HardDisconnectCauseTest {
     }
 
     /**
-     * No mapped reason repeats the word "connection" - the subject of the line
+     * <p>No mapped reason repeats the word "connection" - the subject of the line
      * already says the connection is being disconnected, so a mapped reason that
      * restated it would spend the arrow on the same fact twice.
      */
@@ -98,7 +98,7 @@ public class HardDisconnectCauseTest {
     }
 
     /**
-     * The entry itself is the cause and the peer, and nothing else: the RESET is
+     * <p>The entry itself is the cause and the peer, and nothing else: the RESET is
      * what a hard disconnect <em>is</em>, and dropping the connection is what
      * every caller but ConnectionManager does, so neither is a finding.
      */
@@ -109,7 +109,7 @@ public class HardDisconnectCauseTest {
                                                    "Data received after local close", true));
     }
 
-    /** The one caller that kept the connection is the exception worth a row. */
+    /** <p>The one caller that kept the connection is the exception worth a row. */
     @Test
     public void aKeptConnectionSaysSo() {
         assertTrue(Connection.hardDisconnectLine("[abcdefgh]", "Timed out while connecting", false)
@@ -117,7 +117,7 @@ public class HardDisconnectCauseTest {
     }
 
     /**
-     * The entry and its suppression tally have to fit one row - the point of
+     * <p>The entry and its suppression tally have to fit one row - the point of
      * dropping the implied segments is that a page of these stays readable.
      */
     @Test

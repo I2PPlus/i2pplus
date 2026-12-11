@@ -14,7 +14,7 @@ import net.i2p.data.TunnelId;
 import net.i2p.router.Router;
 
 /**
- * Whether a LeaseSet we hold can still carry a message.
+ * <p>Whether a LeaseSet we hold can still carry a message.
  *
  * <p>The rule these pin is that a send must not go out on a lease whose tunnel
  * has ended. The code used to try twice: first with a quarter of
@@ -29,17 +29,17 @@ import net.i2p.router.Router;
  */
 public class StaleLeaseSetDecisionTest {
 
-    /** Base time for the fixtures, far from 0 so a zero default cannot pass. */
+    /** <p>Base time for the fixtures, far from 0 so a zero default cannot pass. */
     private static final long NOW = 1_700_000_000_000L;
 
     /**
-     * Runs the cases. Each builds its own LeaseSet, so the fixture holds nothing.
+     * <p>Runs the cases. Each builds its own LeaseSet, so the fixture holds nothing.
      */
     public StaleLeaseSetDecisionTest() {
     }
 
     /**
-     * A lease a few seconds past its end still counts, because our clock and the
+     * <p>A lease a few seconds past its end still counts, because our clock and the
      * destination's clock disagree.
      */
     @Test
@@ -50,7 +50,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * A lease past the skew allowance is not live - even though the widened
+     * <p>A lease past the skew allowance is not live - even though the widened
      * second pass this replaces accepted it for up to 30 seconds.
      */
     @Test
@@ -62,7 +62,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * Only the live leases come back, and in the order the LeaseSet lists them,
+     * <p>Only the live leases come back, and in the order the LeaseSet lists them,
      * so the caller's shuffle of a multi-lease set stays a shuffle of the usable
      * ones.
      */
@@ -79,7 +79,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * A LeaseSet with no leases at all has no live lease, so the caller fails the
+     * <p>A LeaseSet with no leases at all has no live lease, so the caller fails the
      * send rather than selecting from an empty list.
      */
     @Test
@@ -89,7 +89,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * Staleness is measured against the newest lease: it is the only one that
+     * <p>Staleness is measured against the newest lease: it is the only one that
      * could still be usable, so a set is stale only once that one has ended.
      */
     @Test
@@ -105,7 +105,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * The allowance is a clock-skew allowance, not a licence to use a dead
+     * <p>The allowance is a clock-skew allowance, not a licence to use a dead
      * tunnel: it stays a quarter of the router's 30 second LeaseSet fudge, which
      * is what the lease cache and the LeaseSet currency test both use.
      */
@@ -117,7 +117,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * Runs the decision under test with the shipped allowance.
+     * <p>Runs the decision under test with the shipped allowance.
      *
      * @param ls the LeaseSet held for the destination
      * @return the leases that can still carry a message
@@ -128,7 +128,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * A one-lease LeaseSet whose only lease ends at endDate.
+     * <p>A one-lease LeaseSet whose only lease ends at endDate.
      *
      * @param endDate the lease's end date in ms
      * @return a LeaseSet holding that lease
@@ -140,7 +140,7 @@ public class StaleLeaseSetDecisionTest {
     }
 
     /**
-     * One lease.
+     * <p>One lease.
      *
      * @param endDate the lease's end date in ms
      * @param id the tunnel id the lease names

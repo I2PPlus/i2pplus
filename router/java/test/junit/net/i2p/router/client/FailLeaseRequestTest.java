@@ -30,7 +30,7 @@ import net.i2p.util.RandomSource;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * failLeaseRequest() must tolerate every null state before it dereferences
+ * <p>failLeaseRequest() must tolerate every null state before it dereferences
  * anything: RequestLeaseSetJob calls it on early-failure paths with a null
  * requested LeaseSet or a LeaseSet without a destination.
  */
@@ -64,7 +64,7 @@ public class FailLeaseRequestTest {
         deleteRecursively(_tmpDir);
     }
 
-    /** A null request must be ignored, not dereferenced. */
+    /** <p>A null request must be ignored, not dereferenced. */
     @Test
     public void nullRequestIsIgnored() {
         _runner.failLeaseRequest(null);
@@ -72,7 +72,7 @@ public class FailLeaseRequestTest {
     }
 
     /**
-     * The live RequestLeaseSetJob path: requested LeaseSet is null, so
+     * <p>The live RequestLeaseSetJob path: requested LeaseSet is null, so
      * bookkeeping must clear slots without dereferencing it.
      */
     @Test
@@ -82,7 +82,7 @@ public class FailLeaseRequestTest {
         assertNull(_runner.getLeaseRequest(Hash.FAKE_HASH));
     }
 
-    /** A requested set with no destination takes the clear-slots path quietly. */
+    /** <p>A requested set with no destination takes the clear-slots path quietly. */
     @Test
     public void destinationlessLeaseSetClearsQuietly() {
         LeaseRequestState req = new LeaseRequestState(null, null, 0, 0, new LeaseSet());

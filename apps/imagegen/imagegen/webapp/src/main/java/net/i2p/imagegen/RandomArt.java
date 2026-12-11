@@ -5,7 +5,7 @@ package net.i2p.imagegen;
 import net.i2p.data.DataHelper;
 
 /**
- * Draw an ASCII-Art representing the fingerprint so human brain can
+ * <p>Draw an ASCII-Art representing the fingerprint so human brain can
  * profit from its built-in pattern recognition ability.
  * This technique is called "random art" and can be found in some
  * scientific publications like this original paper.
@@ -32,61 +32,61 @@ import net.i2p.data.DataHelper;
 public class RandomArt {
 
     /**
-     * The field geometry, the glyph strings and the render() entry points are all
+     * <p>The field geometry, the glyph strings and the render() entry points are all
      * static, so an instance carries no state of its own.
      */
     public RandomArt() {}
 
-    /** Base of the symbol field values. */
+    /** <p>Base of the symbol field values. */
     private static final int    FLDBASE     = 11;
-    /** Height of the symbol field. */
+    /** <p>Height of the symbol field. */
     private static final int    FLDSIZE_Y   = FLDBASE;
-    /** Width of the symbol field. */
+    /** <p>Width of the symbol field. */
     private static final int    FLDSIZE_X   = FLDBASE;
-    /** Characters of the ASCII symbol field. */
+    /** <p>Characters of the ASCII symbol field. */
     private static final String A_augmentation_string = " .o+=*BOX@%&#/^SE";
-    /** Characters of the Unicode symbol field. */
+    /** <p>Characters of the Unicode symbol field. */
     private static final String U_augmentation_string = " \u265a\u265e\u265c\u2618" +
                                                          "\u2665\u2605\u2622\u265f" +
                                                          "\u2666\u2685\u262f\u263b" +
                                                          "\u2691\u265b\u2663\u2660";
 
-    /** ASCII box border, top. */
+    /** <p>ASCII box border, top. */
     private static final char A_BOX_TOP = ' ';
-    /** ASCII box border, bottom. */
+    /** <p>ASCII box border, bottom. */
     private static final char A_BOX_BOTTOM = ' ';
-    /** ASCII box border, left. */
+    /** <p>ASCII box border, left. */
     private static final char A_BOX_LEFT = ' ';
-    /** ASCII box border, right. */
+    /** <p>ASCII box border, right. */
     private static final char A_BOX_RIGHT = ' ';
-    /** ASCII box border, top left. */
+    /** <p>ASCII box border, top left. */
     private static final char A_BOX_TL = ' ';
-    /** ASCII box border, top right. */
+    /** <p>ASCII box border, top right. */
     private static final char A_BOX_TR = ' ';
-    /** ASCII box border, bottom left. */
+    /** <p>ASCII box border, bottom left. */
     private static final char A_BOX_BL = ' ';
-    /** ASCII box border, bottom right. */
+    /** <p>ASCII box border, bottom right. */
     private static final char A_BOX_BR = ' ';
 
-    /** Unicode box border, top. */
+    /** <p>Unicode box border, top. */
     private static final char U_BOX_TOP = '\u0020';
-    /** Unicode box border, bottom. */
+    /** <p>Unicode box border, bottom. */
     private static final char U_BOX_BOTTOM = '\u0020';
-    /** Unicode box border, left. */
+    /** <p>Unicode box border, left. */
     private static final char U_BOX_LEFT = '\u0020';
-    /** Unicode box border, right. */
+    /** <p>Unicode box border, right. */
     private static final char U_BOX_RIGHT = '\u0020';
-    /** Unicode box border, top left. */
+    /** <p>Unicode box border, top left. */
     private static final char U_BOX_TL = '\u0020';
-    /** Unicode box border, top right. */
+    /** <p>Unicode box border, top right. */
     private static final char U_BOX_TR = '\u0020';
-    /** Unicode box border, bottom left. */
+    /** <p>Unicode box border, bottom left. */
     private static final char U_BOX_BL = '\u0020';
-    /** Unicode box border, bottom right. */
+    /** <p>Unicode box border, bottom right. */
     private static final char U_BOX_BR = '\u0020';
 
     /**
-     * Render a digest as the dr randomness "random art" block.
+     * <p>Render a digest as the dr randomness "random art" block.
      *
      * @param dgst_raw the data to be visualized, recommend 64 bytes or less
      * @param key_type output in the first line, recommend 6 chars or less
@@ -228,7 +228,7 @@ public class RandomArt {
     }
 
     /**
-     * Chooses the color for a value.
+     * <p>Chooses the color for a value.
      *
      * @param base the value to color
      * @param mod the modulus applied first
@@ -244,7 +244,7 @@ public class RandomArt {
         }
 
         /**
-         * Print a sample random art rendering, as an HTML page.
+         * <p>Print a sample random art rendering, as an HTML page.
          *
          * @param args ignored; the sample digest is fixed in the body
          */

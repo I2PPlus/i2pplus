@@ -7,14 +7,14 @@ import net.i2p.client.I2PSession;
 import org.junit.Test;
 
 /**
- * Tests for {@link ConnectionManager} subsession-aware ping overloads.
+ * <p>Tests for {@link ConnectionManager} subsession-aware ping overloads.
  *
  * @since 0.9.71+
  */
 public class ConnectionManagerPingTest {
 
     /**
-     * Verify the subsession ping overloads exist and are callable.
+     * <p>Verify the subsession ping overloads exist and are callable.
      *
      * @throws Exception if reflection cannot resolve one of the ping overloads on ConnectionManager
      */

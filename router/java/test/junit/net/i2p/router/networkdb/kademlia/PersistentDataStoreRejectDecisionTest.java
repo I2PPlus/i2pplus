@@ -9,7 +9,7 @@ import net.i2p.router.networkdb.kademlia.PersistentDataStore.RiFlags;
 import org.junit.Test;
 
 /**
- * What a RouterInfo the store will not persist earns: a ban, a disconnect, a
+ * <p>What a RouterInfo the store will not persist earns: a ban, a disconnect, a
  * deleted file, or nothing.
  * <p>
  * The ban switches - {@code router.banlistInvalidVersion} and
@@ -28,24 +28,24 @@ import org.junit.Test;
  */
 public class PersistentDataStoreRejectDecisionTest {
 
-    /** How long after the rejection the session is dropped, as the store schedules it. */
+    /** <p>How long after the rejection the session is dropped, as the store schedules it. */
     private static final long DISCONNECT_DELAY = 11L*60*1000;
 
-    /** The fabricated-version ban. */
+    /** <p>The fabricated-version ban. */
     private static final long INVALID_VERSION_BAN = 24L*60*60*1000;
 
-    /** The low-tier-unreachable ban, mirroring {@code Banlist.BANLIST_DURATION_LU}. */
+    /** <p>The low-tier-unreachable ban, mirroring {@code Banlist.BANLIST_DURATION_LU}. */
     private static final long LU_BAN = 8L*60*60*1000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PersistentDataStoreRejectDecisionTest() {}
 
     /**
-     * With the fabricated-version ban off the RouterInfo is still rejected and the
+     * <p>With the fabricated-version ban off the RouterInfo is still rejected and the
      * session is still dropped - the switch is about the banlist, not the session.
      */
     @Test
@@ -61,7 +61,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * With the switch on, the same peer also takes the 24-hour ban.
+     * <p>With the switch on, the same peer also takes the 24-hour ban.
      */
     @Test
     public void testAFabricatedVersionIsBannedWithTheSwitchOn() {
@@ -74,7 +74,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * The same for a low-tier unreachable peer: the ban is switched off, the
+     * <p>The same for a low-tier unreachable peer: the ban is switched off, the
      * disconnect is not. It used to fall through to the plain unreachable rule,
      * which deletes the file and never drops the session.
      */
@@ -92,7 +92,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * With the LU ban on, both low tiers are banned for eight hours as well, and a
+     * <p>With the LU ban on, both low tiers are banned for eight hours as well, and a
      * peer that publishes no reachability flag at all counts as unreachable.
      */
     @Test
@@ -109,7 +109,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * A peer that is merely unreachable, and not in a low bandwidth tier, is not
+     * <p>A peer that is merely unreachable, and not in a low bandwidth tier, is not
      * disconnected by this path - it is only left off disk. That is the rule the
      * low-tier case used to be mistaken for.
      */
@@ -124,7 +124,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * A slow tier and an old RouterInfo are left off disk and nothing else.
+     * <p>A slow tier and an old RouterInfo are left off disk and nothing else.
      */
     @Test
     public void testSlowTierAndOldAreOnlyLeftOffDisk() {
@@ -144,7 +144,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * A RouterInfo older than the one on disk earns nothing at all: the file stays.
+     * <p>A RouterInfo older than the one on disk earns nothing at all: the file stays.
      */
     @Test
     public void testANewerLocalCopyKeepsTheFile() {
@@ -157,7 +157,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * The K tier on its own, the bandwidth class the unified predicate newly
+     * <p>The K tier on its own, the bandwidth class the unified predicate newly
      * covers and the one the luBanKTier count is keyed on. A peer publishing both
      * low tiers is not counted, or the widening would be counted twice.
      */
@@ -174,7 +174,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * The store's decision, named short so each case fits on its own line.
+     * <p>The store's decision, named short so each case fits on its own line.
      *
      * @param f the classification flags for the peer
      * @param invalidVersionBanOn {@code router.banlistInvalidVersion}
@@ -186,7 +186,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * The classification flags for a peer, with only what the decision reads set.
+     * <p>The classification flags for a peer, with only what the decision reads set.
      *
      * @param caps the capability string, null for none
      * @param unreachable true if the peer was marked unreachable

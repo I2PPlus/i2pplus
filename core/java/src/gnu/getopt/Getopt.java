@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 
 /**
- * This is a Java port of GNU getopt, a class for parsing command line
+ * <p>This is a Java port of GNU getopt, a class for parsing command line
  * arguments passed to programs.  It it based on the C {@link #getopt()} functions
  * in glibc 2.0.6 and should parse options in a 100% compatible manner.
  * If it does not, that is a bug.  The programmer's interface is also
@@ -351,7 +351,7 @@ public class Getopt extends Object
  */
 
 /**
- * Describe how to deal with options that follow non-option ARGV-elements.
+ * <p>Describe how to deal with options that follow non-option ARGV-elements.
  *
  * If the caller did not specify anything,
  * the default is REQUIRE_ORDER if the property
@@ -371,7 +371,7 @@ public class Getopt extends Object
     protected static final int REQUIRE_ORDER = 1;
 
 /**
- * PERMUTE is the default.  We permute the contents of ARGV as we scan,
+ * <p>PERMUTE is the default.  We permute the contents of ARGV as we scan,
  * so that eventually all the non-options are at the end.  This allows options
  * to be given in any order, even with programs that were not written to
  * expect this.
@@ -379,7 +379,7 @@ public class Getopt extends Object
     protected static final int PERMUTE = 2;
 
 /**
- * RETURN_IN_ORDER is an option available to programs that were written
+ * <p>RETURN_IN_ORDER is an option available to programs that were written
  * to expect options and other ARGV-elements in any order and that care about
  * the ordering of the two.  We describe each non-option ARGV-element
  * as if it were the argument of an option with character code 1.
@@ -393,7 +393,7 @@ public class Getopt extends Object
  */
 
 /**
- * For communication from `getopt' to the caller.
+ * <p>For communication from `getopt' to the caller.
  * When `getopt' finds an option that takes an argument,
  * the argument value is returned here.
  * Also, when `ordering' is RETURN_IN_ORDER,
@@ -402,7 +402,7 @@ public class Getopt extends Object
     protected String optarg;
 
 /**
- * Index in ARGV of the next element to be scanned.
+ * <p>Index in ARGV of the next element to be scanned.
  * This is used for communication to and from the caller
  * and for communication between successive calls to `getopt'.
  *
@@ -417,19 +417,19 @@ public class Getopt extends Object
     protected int optind = 0;
 
 /**
- * Callers store false here to inhibit the error message
+ * <p>Callers store false here to inhibit the error message
  * for unrecognized options.
  */
     protected boolean opterr = true;
 
 /**
- * When an unrecognized option is encountered, getopt will return a '?'
+ * <p>When an unrecognized option is encountered, getopt will return a '?'
  * and store the value of the invalid option here.
  */
     protected int optopt = '?';
 
 /**
- * The next char to be scanned in the option-element
+ * <p>The next char to be scanned in the option-element
  * in which the last option character we returned was found.
  * This allows us to pick up the scan where we left off.
  *
@@ -439,71 +439,71 @@ public class Getopt extends Object
     protected String nextchar;
 
 /**
- * This is the string describing the valid short options.
+ * <p>This is the string describing the valid short options.
  */
     protected String optstring;
 
 /**
- * This is an array of LongOpt objects which describe the valid long
+ * <p>This is an array of LongOpt objects which describe the valid long
  * options.
  */
     protected LongOpt[] long_options;
 
 /**
- * This flag determines whether or not we are parsing only long args
+ * <p>This flag determines whether or not we are parsing only long args
  */
     protected boolean long_only;
 
 /**
- * Stores the index into the long_options array of the long option found
+ * <p>Stores the index into the long_options array of the long option found
  */
     protected int longind;
 
 /**
- * The flag determines whether or not we operate in strict POSIX compliance
+ * <p>The flag determines whether or not we operate in strict POSIX compliance
  */
     protected boolean posixly_correct;
 
 /**
- * A flag which communicates whether or not {@link #checkLongOption()} did all
+ * <p>A flag which communicates whether or not {@link #checkLongOption()} did all
  * necessary processing for the current option
  */
     protected boolean longopt_handled;
 
 /**
- * The index of the first non-option in argv[]
+ * <p>The index of the first non-option in argv[]
  */
     protected int first_nonopt = 1;
 
 /**
- * The index of the last non-option in argv[]
+ * <p>The index of the last non-option in argv[]
  */
     protected int last_nonopt = 1;
 
 /**
- * Flag to tell getopt to immediately return -1 the next time it is
+ * <p>Flag to tell getopt to immediately return -1 the next time it is
  * called.
  */
     private boolean endparse = false;
 
 /**
- * Saved argument list passed to the program
+ * <p>Saved argument list passed to the program
  */
     protected String[] argv;
 
 /**
- * Determines whether we permute arguments or not
+ * <p>Determines whether we permute arguments or not
  */
     protected int ordering;
 
 /**
- * Name to print as the program name in error messages.  This is necessary
+ * <p>Name to print as the program name in error messages.  This is necessary
  * since Java does not place the program name in argv[0]
  */
     protected String progname;
 
     /**
-     * The localized strings are kept in a separate file.
+     * <p>The localized strings are kept in a separate file.
      * This is the ResourceBundle holding the localized error and usage strings.
      */
     private ResourceBundle _messages = ResourceBundle.getBundle(
@@ -514,7 +514,7 @@ public class Getopt extends Object
  */
 
 /**
- * Construct a basic Getopt instance with the given input data.  Note that
+ * <p>Construct a basic Getopt instance with the given input data.  Note that
  * this handles "short" options only.
  *
  * @param progname The name to display as the program name when printing errors
@@ -528,7 +528,7 @@ public class Getopt extends Object
     }
 
 /**
- * Construct a Getopt instance with given input data that is capable of
+ * <p>Construct a Getopt instance with given input data that is capable of
  * parsing long options as well as short.
  *
  * @param progname The name to display as the program name when printing errors
@@ -544,7 +544,7 @@ public class Getopt extends Object
     }
 
 /**
- * Construct a Getopt instance with given input data that is capable of
+ * <p>Construct a Getopt instance with given input data that is capable of
  * parsing long options and short options.  Contrary to what you might
  * think, the flag 'long_only' does not determine whether or not we
  * scan for only long arguments.  Instead, a value of true here allows
@@ -611,7 +611,7 @@ public class Getopt extends Object
  */
 
 /**
- * In GNU getopt, it is possible to change the string containing valid options
+ * <p>In GNU getopt, it is possible to change the string containing valid options
  * on the fly because it is passed as an argument to getopt() each time.  In
  * this version we do not pass the string on every call.  In order to allow
  * dynamic option string changing, this method is provided.
@@ -628,7 +628,7 @@ public class Getopt extends Object
     }
 
 /**
- * Optind is the index in ARGV of the next element to be scanned.
+ * <p>Optind is the index in ARGV of the next element to be scanned.
  * This is used for communication to and from the caller
  * and for communication between successive calls to `getopt'.
  *
@@ -647,7 +647,7 @@ public class Getopt extends Object
     }
 
 /**
- * This method allows the optind index to be set manually.  Normally this
+ * <p>This method allows the optind index to be set manually.  Normally this
  * is not necessary (and incorrect usage of this method can lead to serious
  * lossage), but optind is a public symbol in GNU getopt, so this method
  * was added to allow it to be modified by the caller if desired.
@@ -661,7 +661,7 @@ public class Getopt extends Object
     }
 
 /**
- * Since in GNU getopt() the argument vector is passed back in to the
+ * <p>Since in GNU getopt() the argument vector is passed back in to the
  * function every time, the caller can swap out argv on the fly.  Since
  * passing argv is not required in the Java version, this method allows
  * the user to override argv.  Note that incorrect use of this method can
@@ -676,7 +676,7 @@ public class Getopt extends Object
     }
 
 /**
- * For communication from `getopt' to the caller.
+ * <p>For communication from `getopt' to the caller.
  * When `getopt' finds an option that takes an argument,
  * the argument value is returned here.
  * Also, when `ordering' is RETURN_IN_ORDER,
@@ -692,7 +692,7 @@ public class Getopt extends Object
     }
 
 /**
- * Normally Getopt will print a message to the standard error when an
+ * <p>Normally Getopt will print a message to the standard error when an
  * invalid option is encountered.  This can be suppressed (or re-enabled)
  * by calling this method.  There is no get method for this variable
  * because if you can't remember the state you set this to, why should I?
@@ -706,7 +706,7 @@ public class Getopt extends Object
     }
 
 /**
- * When getopt() encounters an invalid option, it stores the value of that
+ * <p>When getopt() encounters an invalid option, it stores the value of that
  * option in optopt which can be retrieved with this method.  There is
  * no corresponding set method because setting this variable has no effect.
  *
@@ -719,7 +719,7 @@ public class Getopt extends Object
     }
 
 /**
- * Returns the index into the array of long options (NOT argv) representing
+ * <p>Returns the index into the array of long options (NOT argv) representing
  * the long option that was found.
  *
  * @return the index into the long options array, or -1 if no long option was matched
@@ -731,7 +731,7 @@ public class Getopt extends Object
     }
 
 /**
- * Exchange the shorter segment with the far end of the longer segment.
+ * <p>Exchange the shorter segment with the far end of the longer segment.
  * That puts the shorter segment into the right place.
  * It leaves the longer segment in the right place overall,
  * but it consists of two parts that need to be swapped next.
@@ -790,7 +790,7 @@ public class Getopt extends Object
     }
 
 /**
- * Check to see if an option is a valid long option.  Called by getopt().
+ * <p>Check to see if an option is a valid long option.  Called by getopt().
  * Put in a separate method because this needs to be done twice.  (The
  * C getopt authors just copy-pasted the code!).
  *
@@ -948,7 +948,7 @@ public class Getopt extends Object
     }
 
 /**
- * This method returns a char that is the current option that has been
+ * <p>This method returns a char that is the current option that has been
  * parsed from the command line.  If the option takes an argument, then
  * the internal variable 'optarg' is set which is a String representing
  * the the value of the argument.  This value can be retrieved by the

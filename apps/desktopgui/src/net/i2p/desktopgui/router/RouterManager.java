@@ -7,7 +7,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Handle communications with the router instance.
+ * <p>Handle communications with the router instance.
  *
  * See ConfigServiceHandler for best practices on stopping the router.
  * We don't bother notifying any Wrapper instance here.
@@ -15,13 +15,13 @@ import net.i2p.util.Log;
 public class RouterManager {
 
     /**
-     * The router is reached through the global I2PAppContext rather than through a
+     * <p>The router is reached through the global I2PAppContext rather than through a
      * field, so an instance holds nothing and {@link #start()} is the only entry point.
      */
     public RouterManager() {}
 
     /**
-     * The running router's context, if any.
+     * <p>The running router's context, if any.
      *
      * @return non-null
      */
@@ -30,7 +30,7 @@ public class RouterManager {
     }
 
     /**
-     * Start an I2P router instance.
+     * <p>Start an I2P router instance.
      * This method has limited knowledge
      * (there is no I2P instance running to collect information from).
      *
@@ -50,7 +50,7 @@ public class RouterManager {
     }
 
     /**
-     * Restart the running I2P instance immediately.
+     * <p>Restart the running I2P instance immediately.
      *
      * @param ctx the router context
      */
@@ -59,7 +59,7 @@ public class RouterManager {
     }
 
     /**
-     * Stop the running I2P instance immediately.
+     * <p>Stop the running I2P instance immediately.
      *
      * @param ctx the router context
      */
@@ -68,7 +68,7 @@ public class RouterManager {
     }
 
     /**
-     * Restart the running I2P instance gracefully.
+     * <p>Restart the running I2P instance gracefully.
      *
      * @param ctx the router context
      * @since 0.9.26
@@ -78,7 +78,7 @@ public class RouterManager {
     }
 
     /**
-     * Stop the running I2P instance gracefully.
+     * <p>Stop the running I2P instance gracefully.
      *
      * @param ctx the router context
      * @since 0.9.26
@@ -88,7 +88,7 @@ public class RouterManager {
     }
 
     /**
-     * Cancel a graceful shutdown or restart.
+     * <p>Cancel a graceful shutdown or restart.
      *
      * @param ctx the router context
      * @since 0.9.26
@@ -98,7 +98,7 @@ public class RouterManager {
     }
 
     /**
-     * Is a graceful shutdown or restart in progress?
+     * <p>Is a graceful shutdown or restart in progress?
      *
      * @param ctx the router context
      * @return true if a graceful shutdown or restart is in progress
@@ -109,7 +109,7 @@ public class RouterManager {
     }
 
     /**
-     * Get time until shutdown.
+     * <p>Get time until shutdown.
      *
      * @param ctx the router context
      * @return -1 if no shutdown in progress, otherwise milliseconds until shutdown
@@ -120,7 +120,7 @@ public class RouterManager {
     }
 
     /**
-     * Get network status, untranslated.
+     * <p>Get network status, untranslated.
      *
      * @param ctx the router context
      * @return the current network status string

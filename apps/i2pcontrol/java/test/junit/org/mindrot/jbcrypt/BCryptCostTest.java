@@ -8,7 +8,7 @@ import static org.junit.Assert.fail;
 import org.junit.Test;
 
 /**
- * The cost field of a bcrypt hash, and the bound that keeps it honest.
+ * <p>The cost field of a bcrypt hash, and the bound that keeps it honest.
  * <p>
  * CVE-2015-0886 is an integer overflow in jBCrypt before 0.4: the round count
  * is {@code 1 << log_rounds}, so a cost of 31 or more shifts into negative
@@ -25,17 +25,17 @@ import org.junit.Test;
 public class BCryptCostTest {
 
     /**
-     * A 22-character salt body - the bcrypt base64 encoding of 16 salt bytes,
+     * <p>A 22-character salt body - the bcrypt base64 encoding of 16 salt bytes,
      * and one that survives decode/encode unchanged, so the hash comes back
      * with the same body it was given.
      */
     private static final String SALT = "If6bvum7DFjUnE9p2uDeDu";
 
-    /** Runs the cost cases; it holds no state. */
+    /** <p>Runs the cost cases; it holds no state. */
     public BCryptCostTest() {}
 
     /**
-     * Builds a hash prefix for a cost, e.g. {@code $2a$31$} plus the salt body.
+     * <p>Builds a hash prefix for a cost, e.g. {@code $2a$31$} plus the salt body.
      *
      * @param cost the two-digit cost field to put in the hash
      * @return a full bcrypt string to hand to {@code hashpw}
@@ -45,7 +45,7 @@ public class BCryptCostTest {
     }
 
     /**
-     * The CVE case: a cost of 31 is the first value whose shift overflows, and
+     * <p>The CVE case: a cost of 31 is the first value whose shift overflows, and
      * it is refused before any work is done.
      */
     @Test
@@ -58,7 +58,7 @@ public class BCryptCostTest {
         }
     }
 
-    /** A cost far past the bound is refused by the same guard, not by luck. */
+    /** <p>A cost far past the bound is refused by the same guard, not by luck. */
     @Test
     public void costFarPastTheBoundIsRefused() {
         try {
@@ -69,7 +69,7 @@ public class BCryptCostTest {
         }
     }
 
-    /** The lower bound is part of the same contract - a 3 is refused too. */
+    /** <p>The lower bound is part of the same contract - a 3 is refused too. */
     @Test
     public void costBelowTheBoundIsRefused() {
         try {
@@ -81,7 +81,7 @@ public class BCryptCostTest {
     }
 
     /**
-     * A cost inside the range still hashes, still verifies, and echoes the cost
+     * <p>A cost inside the range still hashes, still verifies, and echoes the cost
      * it was hashed with - the guard must not break the normal path.
      */
     @Test
@@ -93,7 +93,7 @@ public class BCryptCostTest {
     }
 
     /**
-     * {@code gensalt()} refuses a cost above 30 but still emits one below 10,
+     * <p>{@code gensalt()} refuses a cost above 30 but still emits one below 10,
      * so a small cost can be generated and only fails when it is used. That
      * asymmetry is upstream's; pinning it here means a re-vendor that changes
      * either half shows up as a failing case rather than a silent one.

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the tunnel test failure window ({@link TestJob#computeTestPeriod}).
+ * <p>Tests the tunnel test failure window ({@link TestJob#computeTestPeriod}).
  *
  * The window is how long a tunnel test may run before the tunnel is declared
  * failed. Measured successful tests (~2.3s on a typical router) must not be
@@ -40,17 +40,17 @@ import org.junit.Test;
  */
 public class TestJobPeriodTest {
 
-    /** A failure share below the bar, so the success sample is trusted. */
+    /** <p>A failure share below the bar, so the success sample is trusted. */
     private static final double PASSING = 0.1d;
 
-    /** A failure share above the bar, so the failing population sizes the window. */
+    /** <p>A failure share above the bar, so the failing population sizes the window. */
     private static final double FAILING = 0.49d;
 
-    /** No window on record yet, so nothing can be read as the deadline quoting itself. */
+    /** <p>No window on record yet, so nothing can be read as the deadline quoting itself. */
     private static final double NO_WINDOW = Double.NaN;
 
     /**
-     * Runs the tunnel test window rules over a fixed set of samples.
+     * <p>Runs the tunnel test window rules over a fixed set of samples.
      *
      * @since 0.9.72+
      */
@@ -62,7 +62,7 @@ public class TestJobPeriodTest {
     // Measured-success path: window = 2x average success time
     // =====================================================================
 
-    /** A measured network sizes the window at 2x the successful-test average. */
+    /** <p>A measured network sizes the window at 2x the successful-test average. */
     @Test
     public void testWindowIsTwoTimesMeasuredSuccess() {
         // observed avg ~2.3s -> ~4.6s window, within the default [3s, 15s] range
@@ -71,14 +71,14 @@ public class TestJobPeriodTest {
         assertEquals(4516, period);
     }
 
-    /** A fractional average is rounded to a whole millisecond, not truncated. */
+    /** <p>A fractional average is rounded to a whole millisecond, not truncated. */
     @Test
     public void testWindowRoundsToNearestMs() {
         assertEquals(2001, TestJob.computeTestPeriod(1000.4, Double.NaN, NO_WINDOW,
                                                       PASSING, 500, 3, 3, 1000, 15000));
     }
 
-    /** A slow measured network is capped by maxTestPeriod, not widened forever. */
+    /** <p>A slow measured network is capped by maxTestPeriod, not widened forever. */
     @Test
     public void testWindowScalesUpOnSlowNetwork() {
         // 8s measured success -> 16s window, capped by the 15s max
@@ -87,7 +87,7 @@ public class TestJobPeriodTest {
                                                       3000, 15000));
     }
 
-    /** A fast measured network is held at minTestPeriod, not collapsed further. */
+    /** <p>A fast measured network is held at minTestPeriod, not collapsed further. */
     @Test
     public void testWindowFlooredByMinPeriod() {
         // 1.2s measured success -> 2.4s target, below the 3s floor
@@ -97,7 +97,7 @@ public class TestJobPeriodTest {
     }
 
     /**
-     * An unmeasured ratio is not a failing cycle, it is no ratio at all, and the
+     * <p>An unmeasured ratio is not a failing cycle, it is no ratio at all, and the
      * success average is the only signal there is.
      */
     @Test
@@ -106,7 +106,7 @@ public class TestJobPeriodTest {
                                                      Double.NaN, 1241, 4, 4, 3000, 15000));
     }
 
-    /** The bar is inclusive: exactly 25% failing is still a passing cycle. */
+    /** <p>The bar is inclusive: exactly 25% failing is still a passing cycle. */
     @Test
     public void testFailureRatioAtTheBarIsStillRepresentative() {
         assertTrue(TestJob.representativeSample(2258, TestJob.UNREPRESENTATIVE_FAILURE_RATIO));
@@ -120,7 +120,7 @@ public class TestJobPeriodTest {
     // =====================================================================
 
     /**
-     * The live signature that motivated this branch: successes at 373ms, 49% of
+     * <p>The live signature that motivated this branch: successes at 373ms, 49% of
      * rounds failing, and failures recorded at 2.1s - under the 3s floor those
      * rounds ran under, so the duration is a measured latency and not the
      * deadline quoting itself. Sizing from the success mean keeps the window at
@@ -135,7 +135,7 @@ public class TestJobPeriodTest {
         assertTrue("the window must leave the deadline it was missing", period > 2144);
     }
 
-    /** The failing population cannot widen the window past maxTestPeriod. */
+    /** <p>The failing population cannot widen the window past maxTestPeriod. */
     @Test
     public void testFailingPathStillCappedByMaxPeriod() {
         assertEquals(15000, TestJob.computeTestPeriod(373, 9000, 15000, FAILING,
@@ -143,7 +143,7 @@ public class TestJobPeriodTest {
     }
 
     /**
-     * A failing cycle with no usable failure average cannot say how much room
+     * <p>A failing cycle with no usable failure average cannot say how much room
      * the failures need, so the configured floor is what applies — not the
      * survivor mean, and not the hop formula, which is for an unmeasured network.
      */
@@ -154,7 +154,7 @@ public class TestJobPeriodTest {
     }
 
     /**
-     * The window quoting itself, the live signature of 2026-11-25: passes at
+     * <p>The window quoting itself, the live signature of 2026-11-25: passes at
      * 2.0s, failures recorded at 19.3s, and the window in force at its 15s
      * ceiling - so every failure was timed out at the deadline and its duration
      * is the deadline, not a reply time. Sizing from it asks for 38.5s, the
@@ -171,7 +171,7 @@ public class TestJobPeriodTest {
     }
 
     /**
-     * The other side of the same bar: a failure average below the window in
+     * <p>The other side of the same bar: a failure average below the window in
      * force was recorded before its deadline, so it is a measured latency and
      * the failing population does get a wider window.
      */
@@ -186,7 +186,7 @@ public class TestJobPeriodTest {
     }
 
     /**
-     * A failing cycle whose failures carry no usable duration cannot fall back
+     * <p>A failing cycle whose failures carry no usable duration cannot fall back
      * on the survivor mean either: the configured floor is what applies.
      */
     @Test
@@ -195,7 +195,7 @@ public class TestJobPeriodTest {
                                                      1241, 3, 3, 3000, 15000));
     }
 
-    /** The window is sized from whichever population is slower, not the faster. */
+    /** <p>The window is sized from whichever population is slower, not the faster. */
     @Test
     public void testWorseLatencyPicksTheFailingPopulation() {
         assertEquals(2144d, TestJob.worseLatency(373, 2144), 0.001);
@@ -205,7 +205,7 @@ public class TestJobPeriodTest {
         assertEquals(1200d, TestJob.worseLatency(-1, 1200), 0.001);
     }
 
-    /** A failing or unusable success sample is never trusted to size the window. */
+    /** <p>A failing or unusable success sample is never trusted to size the window. */
     @Test
     public void testUnrepresentativeSampleIsNotTrusted() {
         assertFalse(TestJob.representativeSample(373, FAILING));
@@ -218,13 +218,13 @@ public class TestJobPeriodTest {
     // The pass/fail ratio
     // =====================================================================
 
-    /** The ratio the live router was running at: 102 failures against 106 passes. */
+    /** <p>The ratio the live router was running at: 102 failures against 106 passes. */
     @Test
     public void testFailureRatioOfTheLivePopulation() {
         assertEquals(0.49d, TestJob.testFailureRatio(106, 102), 0.001);
     }
 
-    /** Too few rounds to judge is NaN, not a ratio that widens the window on noise. */
+    /** <p>Too few rounds to judge is NaN, not a ratio that widens the window on noise. */
     @Test
     public void testFailureRatioNeedsEnoughRounds() {
         assertTrue(Double.isNaN(TestJob.testFailureRatio(2, 17)));
@@ -237,7 +237,7 @@ public class TestJobPeriodTest {
     // Fallback path: no measurements yet
     // =====================================================================
 
-    /** Before any test has completed, mainline's transport formula applies. */
+    /** <p>Before any test has completed, mainline's transport formula applies. */
     @Test
     public void testFallbackUsesTransportFormula() {
         // mainline formula: 3x sendProcessing + 2.5s per hop
@@ -246,7 +246,7 @@ public class TestJobPeriodTest {
                                                       Double.NaN, 1241, 4, 4, 3000, 15000));
     }
 
-    /** With neither a test measurement nor a transport stat, the 15s base applies. */
+    /** <p>With neither a test measurement nor a transport stat, the 15s base applies. */
     @Test
     public void testFallbackWithoutTransportStat() {
         // no transport stat -> 15s base + per-hop allowance, clamped to max
@@ -255,7 +255,7 @@ public class TestJobPeriodTest {
                                                       Double.NaN, 4, 4, 3000, 15000));
     }
 
-    /** A short tunnel pair on a fast transport lands inside the configured range. */
+    /** <p>A short tunnel pair on a fast transport lands inside the configured range. */
     @Test
     public void testFallbackWithinRangeOnShortTunnel() {
         // 3*100 + 2500*2 = 5300, inside [3000, 15000]
@@ -267,7 +267,7 @@ public class TestJobPeriodTest {
     // No-tunnel path and robust clamps
     // =====================================================================
 
-    /** A round with no tunnel pair to measure is not timed by a measured window. */
+    /** <p>A round with no tunnel pair to measure is not timed by a measured window. */
     @Test
     public void testNoTunnelsUsesFifteenSeconds() {
         assertEquals(15000, TestJob.computeTestPeriod(2258, 2400, NO_WINDOW,
@@ -278,7 +278,7 @@ public class TestJobPeriodTest {
                                                       Double.NaN, -1, 0, 3000, 15000));
     }
 
-    /** A crossed min/max config cannot force a fast net into a 20s window. */
+    /** <p>A crossed min/max config cannot force a fast net into a 20s window. */
     @Test
     public void testCrossedConfigFloorsAtSmallerValue() {
         // min(20000) > max(5000): effective floor is the smaller value, so a
@@ -288,7 +288,7 @@ public class TestJobPeriodTest {
                                                      20000, 5000));
     }
 
-    /** A crossed min/max config still cannot exceed the larger of the two. */
+    /** <p>A crossed min/max config still cannot exceed the larger of the two. */
     @Test
     public void testCrossedConfigCapsAtLargerValue() {
         // min(10000) > max(7000): effective range [7000, 10000], floor wins here
@@ -297,7 +297,7 @@ public class TestJobPeriodTest {
                                                      10000, 7000));
     }
 
-    /** A stat that reads 0 is not a measurement, and must not collapse the window. */
+    /** <p>A stat that reads 0 is not a measurement, and must not collapse the window. */
     @Test
     public void testZeroSuccessTimeFallsBack() {
         // measured stat exists but is 0 -> fall back to the transport formula
@@ -305,7 +305,7 @@ public class TestJobPeriodTest {
                                                       3000, 15000));
     }
 
-    /** A negative average (a cross-clock artifact) is discarded, not used. */
+    /** <p>A negative average (a cross-clock artifact) is discarded, not used. */
     @Test
     public void testNegativeSuccessTimeFallsBack() {
         assertEquals(15000, TestJob.computeTestPeriod(-1, -1, NO_WINDOW,
@@ -318,7 +318,7 @@ public class TestJobPeriodTest {
     // =====================================================================
 
     /**
-     * The pool multiplier is applied after {@link TestJob#computeTestPeriod}
+     * <p>The pool multiplier is applied after {@link TestJob#computeTestPeriod}
      * clamps, so without a second clamp the window in use leaves the configured
      * range — at the 2.0 ceiling, twice the maxTestPeriod.
      */
@@ -329,7 +329,7 @@ public class TestJobPeriodTest {
         assertEquals(4500, TestJob.clampTestPeriod(4500, 3000, 15000));
     }
 
-    /** A crossed config gives the range [smaller, larger], as in computeTestPeriod. */
+    /** <p>A crossed config gives the range [smaller, larger], as in computeTestPeriod. */
     @Test
     public void testAdaptedClampHandlesCrossedConfig() {
         assertEquals(20000, TestJob.clampTestPeriod(30000, 20000, 5000));
@@ -342,7 +342,7 @@ public class TestJobPeriodTest {
     // =====================================================================
 
     /**
-     * With no exploratory rounds the client mean is used as measured, so the
+     * <p>With no exploratory rounds the client mean is used as measured, so the
      * common case does not move.
      */
     @Test
@@ -352,7 +352,7 @@ public class TestJobPeriodTest {
     }
 
     /**
-     * The fold is by event count, not an average of the two means: 90 rounds at
+     * <p>The fold is by event count, not an average of the two means: 90 rounds at
      * 6s beside 2 rounds at 1s is a population of 92 rounds at 5.9s, and
      * averaging the means would report 3.5s - a window half the size the
      * measured rounds need.
@@ -362,7 +362,7 @@ public class TestJobPeriodTest {
         assertEquals(5891.3d, TestJob.combineTestFailureAverage(90, 6000d, 2, 1000d), 0.1d);
     }
 
-    /** A side with rounds but no usable mean contributes nothing, and vice versa. */
+    /** <p>A side with rounds but no usable mean contributes nothing, and vice versa. */
     @Test
     public void testFailureAverageIgnoresAnUnmeasuredSide() {
         assertEquals(20000d,
@@ -371,7 +371,7 @@ public class TestJobPeriodTest {
                      TestJob.combineTestFailureAverage(7, 6000d, 3, Double.NaN), 0.0001d);
     }
 
-    /** No failed rounds is not a measurement, and must not read as a zero mean. */
+    /** <p>No failed rounds is not a measurement, and must not read as a zero mean. */
     @Test
     public void testNoFailedRoundsIsNotAMeasurement() {
         double none = TestJob.combineTestFailureAverage(0, Double.NaN, 0, Double.NaN);
@@ -380,7 +380,7 @@ public class TestJobPeriodTest {
     }
 
     /**
-     * The defect the fold closes: passes are counted for every pool while
+     * <p>The defect the fold closes: passes are counted for every pool while
      * failures are filed under two statistics, so comparing all the passes
      * against only the client failures can keep the ratio under the threshold
      * that makes the sample worth sizing from, with the exploratory rounds

@@ -29,7 +29,7 @@ import java.io.IOException;
 import java.io.Writer;
 
 /**
- * A representation of HTML entities.
+ * <p>A representation of HTML entities.
  */
 public class Entity extends Content {
     public static final Entity LESS_THAN = new Entity("&lt;");
@@ -40,7 +40,7 @@ public class Entity extends Content {
     public final String text;
 
     /**
-     * Creates an entity with a given name or numeric value.
+     * <p>Creates an entity with a given name or numeric value.
      *
      * @param name the name, or numeric value
      * @return the entity
@@ -75,7 +75,7 @@ public class Entity extends Content {
     }
 
     /**
-     * Escapes the special HTML characters in a given string using the appropriate
+     * <p>Escapes the special HTML characters in a given string using the appropriate
      * entities.
      *
      * @param s the string to escape
@@ -99,7 +99,7 @@ public class Entity extends Content {
     }
 
     /**
-     * Escapes the special HTML characters in a given string using the appropriate
+     * <p>Escapes the special HTML characters in a given string using the appropriate
      * entities, appending the results into a string builder.
      *
      * @param s the string

@@ -34,7 +34,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Implement the session key management, but keep everything in memory (don't write to disk).
+ * <p>Implement the session key management, but keep everything in memory (don't write to disk).
  * However, this being java, we cannot guarantee that the keys aren't swapped out to disk so
  * this should not be considered secure in that sense.
  * <p>
@@ -71,38 +71,38 @@ import net.i2p.util.SimpleTimer2;
  * Todo: Switch to ConcurrentHashMaps and ReadWriteLocks, only get write lock during cleanup.
  */
 public class TransientSessionKeyManager extends SessionKeyManager {
-    /** Logger for transient session management. */
+    /** <p>Logger for transient session management. */
     private final Log _log;
-    /** Map allowing us to go from the targeted PublicKey to the OutboundSession used. */
+    /** <p>Map allowing us to go from the targeted PublicKey to the OutboundSession used. */
     private final Map<PublicKey, OutboundSession> _outboundSessions;
     /**
-     * Map allowing us to go from a SessionTag to the containing TagSet.
+     * <p>Map allowing us to go from a SessionTag to the containing TagSet.
      * Concurrent: a decrypt takes a tag out of it on every inbound message, so
      * the map itself is not a lock. What a TagSet's own contents are guarded by
      * is the TagSet - see consumeTag().
      */
     private final Map<SessionTag, TagSet> _inboundTagSets;
-    /** The router context. */
+    /** <p>The router context. */
     protected final I2PAppContext _context;
-    /** False once the manager has shut down. */
+    /** <p>False once the manager has shut down. */
     private volatile boolean _alive;
-    /** For debugging. */
+    /** <p>For debugging. */
     private final AtomicInteger _rcvTagSetID = new AtomicInteger();
-    /** Counter handing out sent tag set ids. */
+    /** <p>Counter handing out sent tag set ids. */
     private final AtomicInteger _sentTagSetID = new AtomicInteger();
-    /** Tags included in each tag set sent. */
+    /** <p>Tags included in each tag set sent. */
     private final int _tagsToSend;
-    /** Tag count below which more tag sets are sent. */
+    /** <p>Tag count below which more tag sets are sent. */
     private final int _lowThreshold;
 
     /**
-     * Let outbound session tags sit around for this long before expiring them.
+     * <p>Let outbound session tags sit around for this long before expiring them.
      * Inbound tag expiration is set by SESSION_LIFETIME_MAX_MS.
      */
     private static final long SESSION_TAG_DURATION_MS = 12 * 60 * 1000L;
 
     /**
-     * Keep unused inbound session tags around for this long (a few minutes longer than
+     * <p>Keep unused inbound session tags around for this long (a few minutes longer than
      * session tags are used on the outbound side so that no reasonable network lag
      * can cause failed decrypts)
      * <p>
@@ -111,12 +111,12 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     private static final long SESSION_LIFETIME_MAX_MS = SESSION_TAG_DURATION_MS + 2 * 60 * 1000L;
 
     /**
-     * Time to send more if we are this close to expiration.
+     * <p>Time to send more if we are this close to expiration.
      */
     private static final long SESSION_TAG_EXPIRATION_WINDOW = 90 * 1000L;
 
     /**
-     * Maximum number of entries in _inboundTagSets.
+     * <p>Maximum number of entries in _inboundTagSets.
      * <p>
      * This is a memory bound, not a count target. Measured on a 64-bit JVM with
      * compressed oops, an entry costs about 126 bytes - the 32-byte tag and its
@@ -127,7 +127,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     public static final int MAX_INBOUND_SESSION_TAGS = 800 * 1000;
 
     /**
-     * This was 100 since 0.6.1.10 (50 before that). It's important because:
+     * <p>This was 100 since 0.6.1.10 (50 before that). It's important because:
      *  <pre>
      *  - Tags are 32 bytes. So it previously added 3200 bytes to an initial message.
      *  - Too many tags adds a huge overhead to short-duration connections
@@ -160,11 +160,11 @@ public class TransientSessionKeyManager extends SessionKeyManager {
      * @since 0.9.2 moved from GarlicMessageBuilder to per-SKM config
      */
     public static final int DEFAULT_TAGS = 40;
-    /** Same as DEFAULT_RECHECK_INTERVAL. */
+    /** <p>Same as DEFAULT_RECHECK_INTERVAL. */
     public static final int LOW_THRESHOLD = 30;
 
     /**
-     * The session key manager should only be constructed and accessed through the
+     * <p>The session key manager should only be constructed and accessed through the
      * application context.  This constructor should only be used by the
      * appropriate application context itself.
      *
@@ -176,7 +176,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Log manager supplies the logger.
+     * <p>Log manager supplies the logger.
      *
      * @param context the application context this manager is a service of, whose
      * @param tagsToSend how many to send at a time, may be lower or higher than lowThreshold. 1-128
@@ -198,7 +198,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Marks the manager dead and drops every tracked session and tag set.
+     * <p>Marks the manager dead and drops every tracked session and tag set.
      */
     @Override
     public void shutdown() {
@@ -207,11 +207,11 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         synchronized (_outboundSessions) {_outboundSessions.clear();}
     }
 
-    /** Periodically cleans up stale tag sets. */
+    /** <p>Periodically cleans up stale tag sets. */
     private class CleanupEvent extends SimpleTimer2.TimedEvent {
-        /** Creates cleanup timer running recurring maintenance on sessions. */
+        /** <p>Creates cleanup timer running recurring maintenance on sessions. */
         public CleanupEvent() { super(_context.simpleTimer2()); }
-        /** Perform recurring maintenance. */
+        /** <p>Perform recurring maintenance. */
         public void timeReached() {
             if (!_alive) {return;}
             aggressiveExpire();
@@ -222,7 +222,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Snapshot of all inbound tag sets.
+     * <p>Snapshot of all inbound tag sets.
      *
      * @return a new set, safe to iterate
      */
@@ -231,7 +231,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * OutboundSession - used only by HTML.
+     * <p>OutboundSession - used only by HTML.
      *
      * @return a snapshot of all outbound sessions
      */
@@ -242,7 +242,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Retrieve the session key currently associated with encryption to the target,
+     * <p>Retrieve the session key currently associated with encryption to the target,
      * or null if a new session key should be generated.
      * <p>
      * Warning - don't generate a new session if this returns null, it's racy, use {@link #getCurrentOrNewKey}.
@@ -266,7 +266,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Retrieve the session key currently associated with encryption to the target.
+     * <p>Retrieve the session key currently associated with encryption to the target.
      * Generates a new session and session key if not previously existing.
      *
      * @param target public key to which the data should be encrypted, must be ELGAMAL_2048.
@@ -292,7 +292,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Associate a new session key with the specified target.  Metrics to determine
+     * <p>Associate a new session key with the specified target.  Metrics to determine
      * when to expire that key begin with this call.
      * <p>
      * Racy if called after {@link #getCurrentKey} to check for a current session;
@@ -307,7 +307,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Same as above but for internal use, returns OutboundSession so we don't have
+     * <p>Same as above but for internal use, returns OutboundSession so we don't have
      * to do a subsequent {@link #getSession(PublicKey)}.
      *
      * @param target the peer's public key, must be ElGamal 2048
@@ -326,7 +326,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Retrieve the next available session tag for identifying the use of the given
+     * <p>Retrieve the next available session tag for identifying the use of the given
      * key when communicating with the target.  If this returns null, no tags are
      * available so ElG should be used with the given key (a new sessionKey should
      * NOT be used).
@@ -349,7 +349,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * How many to send, IF we need to.
+     * <p>How many to send, IF we need to.
      *
      * @return the configured value (not adjusted for current available)
      * @since 0.9.2
@@ -358,7 +358,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     public int getTagsToSend() { return _tagsToSend; }
 
     /**
-     * Tag count below which new tags are sent.
+     * <p>Tag count below which new tags are sent.
      *
      * @return the configured value
      * @since 0.9.2
@@ -367,7 +367,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     public int getLowThreshold() { return _lowThreshold; }
 
     /**
-     * Whether to send a new tag set to the target.
+     * <p>Whether to send a new tag set to the target.
      *
      * @return true if we have less than the threshold or what we have is about to expire
      * @since 0.9.2
@@ -379,7 +379,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Determine (approximately) how many available session tags for the current target
+     * <p>Determine (approximately) how many available session tags for the current target
      * have been confirmed and are available.
      *
      * @return the available tags
@@ -395,7 +395,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Determine how long the available tags will be available for before expiring, in
+     * <p>Determine how long the available tags will be available for before expiring, in
      * milliseconds.
      * @return the available time left
      */
@@ -414,7 +414,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Take note of the fact that the given sessionTags associated with the key for
+     * <p>Take note of the fact that the given sessionTags associated with the key for
      * encryption to the target have been sent.
      * <p>Delivered tags are never usable straight away: every tag set starts
      * unacked and only moves into the usable set when the peer acks it through
@@ -446,7 +446,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Mark all of the tags delivered to the target up to this point as invalid, since the peer
+     * <p>Mark all of the tags delivered to the target up to this point as invalid, since the peer
      * has failed to respond when they should have.  This call essentially lets the system recover
      * from corrupted tag sets and crashes.
      *
@@ -459,7 +459,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Mark these tags as invalid, since the peer
+     * <p>Mark these tags as invalid, since the peer
      * has failed to ack them in time.
      */
     @Override
@@ -481,7 +481,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Mark these tags as acked, start to use them (if we haven't already)
+     * <p>Mark these tags as acked, start to use them (if we haven't already)
      * If the set was previously failed, it will be added back in.
      */
     @Override
@@ -503,7 +503,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Accept the given tags and associate them with the given key for decryption.
+     * <p>Accept the given tags and associate them with the given key for decryption.
      *
      * @param sessionTags modifiable; NOT copied
      */
@@ -513,7 +513,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Accept the given tags and associate them with the given key for decryption.
+     * <p>Accept the given tags and associate them with the given key for decryption.
      *
      * @param sessionTags modifiable; NOT copied. Non-null, non-empty.
      * @param expire time from now
@@ -563,7 +563,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Remove a bunch of arbitrarily selected tags, then drop all of
+     * <p>Remove a bunch of arbitrarily selected tags, then drop all of
      * the associated tag sets.  This is very time consuming - iterating
      * across the entire _inboundTagSets map, but it should be very rare,
      * and the stats we can gather can hopefully reduce the frequency of
@@ -624,7 +624,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Determine if we have received a session key associated with the given session tag,
+     * <p>Determine if we have received a session key associated with the given session tag,
      * and if so, discard it (but keep track for frequent dups) and return the decryption
      * key it was received with (via tagsReceived(...)).  returns null if no session key
      * matches.
@@ -654,7 +654,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Returns the pending session for a target key.
+     * <p>Returns the pending session for a target key.
      *
      * @param target the peer's public key
      * @return the session, or null if none is pending
@@ -666,7 +666,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * The session for a target with its current key brought up to date, or a new
+     * <p>The session for a target with its current key brought up to date, or a new
      * one built under key if there is none yet.
      * <p>
      * Lookup and insert are one step under the session-map monitor, the same
@@ -694,7 +694,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Registers a new outbound session.
+     * <p>Registers a new outbound session.
      *
      * @param sess the session to add
      */
@@ -705,7 +705,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Drops the pending session for a target key.
+     * <p>Drops the pending session for a target key.
      *
      * @param target the peer's public key
      */
@@ -722,7 +722,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Aggressively expire inbound tag sets and outbound sessions.
+     * <p>Aggressively expire inbound tag sets and outbound sessions.
      *
      * @return number of tag sets expired (bogus as it overcounts inbound)
      */
@@ -798,7 +798,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Return a map of session key to a set of inbound TagSets for that SessionKey.
+     * <p>Return a map of session key to a set of inbound TagSets for that SessionKey.
      *
      * @return the inbound tag sets by session key
      * @since 0.9.33 split out from {@link #renderStatusHTML(Writer)}
@@ -818,7 +818,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         return inboundSets;
     }
 
-    /** Renders inbound/outbound ElGamal session state as debug HTML tables. */
+    /** <p>Renders inbound/outbound ElGamal session state as debug HTML tables. */
     @Override
     public void renderStatusHTML(Writer out) throws IOException {
         StringBuilder buf = new StringBuilder(1024);
@@ -896,7 +896,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * For debugging.
+     * <p>For debugging.
      *
      * @param target the key to render, null allowed
      * @return the key in Base64, or the string null
@@ -908,20 +908,20 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * Just for the HTML method above so we can see what's going on easier
+     * <p>Just for the HTML method above so we can see what's going on easier
      * Earliest first.
      */
     private static class TagSetComparator implements Comparator<TagSet>, Serializable {
-         /** Orders tag sets by how full they are. */
+         /** <p>Orders tag sets by how full they are. */
          private TagSetComparator() {}
-         /** Compare two entries for ordering. */
+         /** <p>Compare two entries for ordering. */
          public int compare(TagSet l, TagSet r) {
              return compareTagSets(l.getDate(), r.getDate(), l.hashCode(), r.hashCode());
         }
     }
 
     /**
-     * Orders two tag sets by the two values the debug page sorts on: earliest
+     * <p>Orders two tag sets by the two values the debug page sorts on: earliest
      * date first, ties broken by hash.
      * <p>
      * Compares instead of subtracting. A date gap over {@code Integer.MAX_VALUE}
@@ -942,23 +942,23 @@ public class TransientSessionKeyManager extends SessionKeyManager {
     }
 
     /**
-     * The state for a crypto session to a single public key.
+     * <p>The state for a crypto session to a single public key.
      */
     private static class OutboundSession {
-        /** The app context. */
+        /** <p>The app context. */
         private final I2PAppContext _context;
-        /** Logger for this session. */
+        /** <p>Logger for this session. */
         private final Log _log;
-        /** The peer's public key. */
+        /** <p>The peer's public key. */
         private final PublicKey _target;
-        /** Key for the most recently sent tag set. */
+        /** <p>Key for the most recently sent tag set. */
         private SessionKey _currentKey;
-        /** When the session was created. */
+        /** <p>When the session was created. */
         private final long _established;
-        /** When a tag was last consumed. */
+        /** <p>When a tag was last consumed. */
         private long _lastUsed;
         /**
-         * Before the first ack, all tagsets go here. These are never expired, we rely
+         * <p>Before the first ack, all tagsets go here. These are never expired, we rely
          * on the callers to call failTags() or ackTags() to remove them from this list.
          * Actually we now do a failsafe expire.
          * Synch on _tagSets to access this.
@@ -966,28 +966,28 @@ public class TransientSessionKeyManager extends SessionKeyManager {
          */
         private final Set<TagSet> _unackedTagSets;
         /**
-         * As tagsets are acked, they go here.
+         * <p>As tagsets are acked, they go here.
          * After the first ack, new tagsets go here (i.e. presumed acked)
          * In order, earliest first.
          */
         private final List<TagSet> _tagSets;
         /**
-         * Set to true after first tagset is acked.
+         * <p>Set to true after first tagset is acked.
          * Upon repeated failures, we may revert back to false.
          * This prevents us getting "stuck" forever, using tags that weren't acked
          * to deliver the next set of tags.
          */
         private volatile boolean _acked;
         /**
-         * Fail count
+         * <p>Fail count
          * Synch on _tagSets to access this.
          */
         private int _consecutiveFailures;
 
-        /** Failed tag sets before the session is dropped. */
+        /** <p>Failed tag sets before the session is dropped. */
         private static final int MAX_FAILS = 2;
         /**
-         * Creates state for tracking one outbound ElGamal session to a
+         * <p>Creates state for tracking one outbound ElGamal session to a
          * single target.
          *
          * @param ctx the app context
@@ -1007,7 +1007,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * All tag sets currently held, for tests.
+         * <p>All tag sets currently held, for tests.
          *
          * @return list of TagSet objects
          * This is used only by renderStatusHTML().
@@ -1023,7 +1023,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Got an ack for these tags
+         * <p>Got an ack for these tags
          * For tagsets delivered after the session was acked, this is a nop
          * because the tagset was originally placed directly on the acked list.
          * If the set was previously failed, it will be added back in.
@@ -1051,7 +1051,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Didn't get an ack for these tags.
+         * <p>Didn't get an ack for these tags.
          *
          * @param set the tag set that failed
          */
@@ -1084,7 +1084,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
             }
         }
         /**
-         * The peer this session goes to.
+         * <p>The peer this session goes to.
          *
          * @return the target's public key
          */
@@ -1092,7 +1092,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
             return _target;
         }
         /**
-         * The session key in use now.
+         * <p>The session key in use now.
          *
          * @return the current key
          */
@@ -1100,7 +1100,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
             return _currentKey;
         }
         /**
-         * Replaces the session key, dropping the old tags when it changes.
+         * <p>Replaces the session key, dropping the old tags when it changes.
          *
          * @param key the new session key
          */
@@ -1124,7 +1124,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
 
         }
         /**
-         * When the session was established.
+         * <p>When the session was established.
          *
          * @return the time, in epoch ms
          */
@@ -1132,7 +1132,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
             return _established;
         }
         /**
-         * When a tag from the session was last used.
+         * <p>When a tag from the session was last used.
          *
          * @return the time, in epoch ms
          */
@@ -1141,7 +1141,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Expires the old tags.
+         * <p>Expires the old tags.
          *
          * @return the number of tag sets removed
          */
@@ -1169,7 +1169,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
             return removed;
         }
         /**
-         * Consumes the next available tag and advances.
+         * <p>Consumes the next available tag and advances.
          *
          * @return the tag, null if none are left
          */
@@ -1207,7 +1207,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Total number of tags in acked TagSets not yet expired.
+         * <p>Total number of tags in acked TagSets not yet expired.
          *
          * @return the total number of tags in acked TagSets
          */
@@ -1232,7 +1232,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * The furthest tag set expiration date, after which all of the
+         * <p>The furthest tag set expiration date, after which all of the
          * tags will have expired.
          *
          * @return the last expiration date
@@ -1252,7 +1252,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Records a tag set as sent but not yet acked.
+         * <p>Records a tag set as sent but not yet acked.
          *
          * @param set the tag set to add to the unacked sets
          */
@@ -1264,7 +1264,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Whether the outbound tag set has been acknowledged.
+         * <p>Whether the outbound tag set has been acknowledged.
          * @return the ack received
          */
         public boolean getAckReceived() {
@@ -1272,23 +1272,23 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
     }
 
-    /** One set of session tags sent to a peer. */
+    /** <p>One set of session tags sent to a peer. */
     private static class TagSet implements TagSetHandle {
-        /** The tags in this set. */
+        /** <p>The tags in this set. */
         private final Set<SessionTag> _sessionTags;
-        /** Key the tags were encrypted with. */
+        /** <p>Key the tags were encrypted with. */
         private final SessionKey _key;
-        /** When the set was created. */
+        /** <p>When the set was created. */
         private final long _date;
-        /** Id identifying the set among those sent. */
+        /** <p>Id identifying the set among those sent. */
         private final int _id;
-        /** Tag count when the set was created. */
+        /** <p>Tag count when the set was created. */
         private final int _origSize;
-        /** Did we get an ack for this tagset? Only for outbound tagsets. */
+        /** <p>Did we get an ack for this tagset? Only for outbound tagsets. */
         private boolean _acked;
 
         /**
-         * Creates a tag set with its key and expiry.
+         * <p>Creates a tag set with its key and expiry.
          *
          * @param date For inbound: when the TagSet will expire; for outbound: creation time
          * @param tags the session tags in the set
@@ -1306,7 +1306,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * For inbound: when the TagSet will expire; for outbound: creation time.
+         * <p>For inbound: when the TagSet will expire; for outbound: creation time.
          * @return that timestamp in milliseconds since the epoch, as passed to
          * the constructor
          */
@@ -1315,7 +1315,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Original number of tags in this set before any were consumed.
+         * <p>Original number of tags in this set before any were consumed.
          * @return the original size
          * @since 0.9.3 for debugging
          */
@@ -1324,7 +1324,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * The tags still available.
+         * <p>The tags still available.
          *
          * @return the unconsumed tags of the set
          */
@@ -1332,7 +1332,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
             return _sessionTags;
         }
         /**
-         * The session key the set belongs to.
+         * <p>The session key the set belongs to.
          *
          * @return the key for the tags
          */
@@ -1341,7 +1341,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * Marks the tag as used. Caller must synch.
+         * <p>Marks the tag as used. Caller must synch.
          *
          * @param tag the tag to remove from the set
          */
@@ -1350,7 +1350,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * For outbound only.
+         * <p>For outbound only.
          * Caller must synch.
          *
          * @return a tag or null
@@ -1365,25 +1365,25 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         }
 
         /**
-         * For outbound only.
+         * <p>For outbound only.
          */
         public void setAcked() { _acked = true; }
 
         /**
-         * For outbound only.
+         * <p>For outbound only.
          * @return true if {@link #setAcked()} has been called, meaning the peer has
          *         acknowledged using these tags
          */
         public boolean getAcked() { return _acked; }
 
         /**
-         * Unique identifier for this tag set.
+         * <p>Unique identifier for this tag set.
          * @return the i d
          */
         public int getID() {return _id;}
 
         /**
-         * Debug string with ID, size, ack status, creation time, and key size.
+         * <p>Debug string with ID, size, ack status, creation time, and key size.
          *
          * @return the formatted text
          */

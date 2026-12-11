@@ -9,7 +9,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 
 /**
- * Tests for the removal-bar guards in {@link TestJob}:
+ * <p>Tests for the removal-bar guards in {@link TestJob}:
  * {@link TestJob#removalThreshold(int, int)} and
  * {@link TestJob#shouldDeferFailingRetest(int, int, boolean)} — thin-pool guards that
  * raise the consecutive-failure removal bar and defer ASAP retests while the
@@ -24,7 +24,7 @@ import net.i2p.stat.StatManager;
 public class TestJobRemovalThresholdTest {
 
     /**
-     * JUnit fixture object; every test here drives a static helper of
+     * <p>JUnit fixture object; every test here drives a static helper of
      * {@link TestJob}, so the instance carries no state.
      */
     public TestJobRemovalThresholdTest() {
@@ -32,13 +32,13 @@ public class TestJobRemovalThresholdTest {
 
     // ---------- baseRemovalThreshold ----------
 
-    /** A healthy pool removes a failing tunnel after 3 failures. */
+    /** <p>A healthy pool removes a failing tunnel after 3 failures. */
     @Test
     public void testBaseThresholdHealthy() {
         assertEquals(3, TestJob.baseRemovalThreshold(false));
     }
 
-    /** A pool with low build success waits for 5, sparing scarce builds. */
+    /** <p>A pool with low build success waits for 5, sparing scarce builds. */
     @Test
     public void testBaseThresholdDegraded() {
         assertEquals(5, TestJob.baseRemovalThreshold(true));
@@ -46,7 +46,7 @@ public class TestJobRemovalThresholdTest {
 
     // ---------- removalThreshold ----------
 
-    /** A pool down to two tunnels gets two extra failures of grace each. */
+    /** <p>A pool down to two tunnels gets two extra failures of grace each. */
     @Test
     public void testThinPoolRaisesBarByTwo() {
         assertEquals(5, TestJob.removalThreshold(3, 2));
@@ -56,7 +56,7 @@ public class TestJobRemovalThresholdTest {
         assertEquals(5, TestJob.removalThreshold(3, -1));
     }
 
-    /** A pool with tunnels to spare keeps the ordinary bar. */
+    /** <p>A pool with tunnels to spare keeps the ordinary bar. */
     @Test
     public void testAdequatePoolKeepsBaseBar() {
         assertEquals(3, TestJob.removalThreshold(3, 3));
@@ -68,7 +68,7 @@ public class TestJobRemovalThresholdTest {
 
     // ---------- shouldDeferFailingRetest ----------
 
-    /** A thin pool must not waste retest slots on a failing tunnel. */
+    /** <p>A thin pool must not waste retest slots on a failing tunnel. */
     @Test
     public void testDeferWhenThinAndFailing() {
         assertTrue(TestJob.shouldDeferFailingRetest(2, 1, false));
@@ -76,7 +76,7 @@ public class TestJobRemovalThresholdTest {
         assertTrue(TestJob.shouldDeferFailingRetest(0, 1, false));
     }
 
-    /** A healthy pool retests at the usual urgency. */
+    /** <p>A healthy pool retests at the usual urgency. */
     @Test
     public void testNoDeferWhenHealthyPool() {
         assertFalse(TestJob.shouldDeferFailingRetest(3, 1, false));
@@ -84,7 +84,7 @@ public class TestJobRemovalThresholdTest {
     }
 
     /**
-     * A thin pool still tests a failing tunnel that is carrying traffic: the
+     * <p>A thin pool still tests a failing tunnel that is carrying traffic: the
      * passing round is how the pool gets a working tunnel back, cheaper than the
      * replacement build it would otherwise wait behind.
      */
@@ -94,7 +94,7 @@ public class TestJobRemovalThresholdTest {
         assertFalse(TestJob.shouldDeferFailingRetest(0, 3, true));
     }
 
-    /** A tunnel with no failures has nothing to slow down. */
+    /** <p>A tunnel with no failures has nothing to slow down. */
     @Test
     public void testNoDeferWhenNoFailures() {
         assertFalse(TestJob.shouldDeferFailingRetest(2, 0, false));
@@ -105,7 +105,7 @@ public class TestJobRemovalThresholdTest {
     // ---------- dataCarryingDropAt ----------
 
     /**
-     * A verified-traffic tunnel whose drop is held gets
+     * <p>A verified-traffic tunnel whose drop is held gets
      * {@link TestJob#UNCORROBORATED_DROP_GRACE} more rounds than the pool's
      * bar; one that is not held is dropped at the pool's own bar.
      */
@@ -118,7 +118,7 @@ public class TestJobRemovalThresholdTest {
     }
 
     /**
-     * The grace only ever raises the bar, and it is bounded: the failure
+     * <p>The grace only ever raises the bar, and it is bounded: the failure
      * count still climbs past it, so a dead tunnel is dropped later rather
      * than never.
      */
@@ -137,7 +137,7 @@ public class TestJobRemovalThresholdTest {
     // ---------- holdDataCarryingDrop ----------
 
     /**
-     * The grace is for the one case where the tunnel's own leg is known good
+     * <p>The grace is for the one case where the tunnel's own leg is known good
      * right now: production traffic inside the trust window, and nothing
      * independent saying the tunnel is bad.
      */
@@ -147,7 +147,7 @@ public class TestJobRemovalThresholdTest {
     }
 
     /**
-     * Either independent signal ends the grace: a confirming round through a
+     * <p>Either independent signal ends the grace: a confirming round through a
      * different partner rules out one bad reply path; a far endpoint known
      * unreachable is a data-path fault the tunnel owns outright.
      */
@@ -159,7 +159,7 @@ public class TestJobRemovalThresholdTest {
     }
 
     /**
-     * Stale proof earns nothing. Every one of the 18 tunnels dropped from
+     * <p>Stale proof earns nothing. Every one of the 18 tunnels dropped from
      * this branch in the hour before a stalled download had last carried
      * traffic 9 to 12 minutes ago, against a 30-second trust window - they
      * fell because the proof had gone stale, and a 12-minute-old delivery is
@@ -175,7 +175,7 @@ public class TestJobRemovalThresholdTest {
     // ---------- the hold is visible ----------
 
     /**
-     * The hold must be counted, in both directions, or a pool that is
+     * <p>The hold must be counted, in both directions, or a pool that is
      * holding its data-carrying tunnels reads in the stats exactly like one
      * that is not dropping anything at all.
      */
@@ -193,7 +193,7 @@ public class TestJobRemovalThresholdTest {
     }
 
     /**
-     * The held line names both bars - the pool bar that was passed and the
+     * <p>The held line names both bars - the pool bar that was passed and the
      * higher one it is being held to - the difference between them is the
      * whole message. It also keeps the house log shape.
      */
@@ -215,7 +215,7 @@ public class TestJobRemovalThresholdTest {
     }
 
     /**
-     * The drop site must actually consult the corroboration-aware bar, and
+     * <p>The drop site must actually consult the corroboration-aware bar, and
      * the far-end verdict must reach the decision. A helper nobody calls
      * reads green in unit tests and changes nothing in the router - that
      * split is the regression this file has been bitten by once before.

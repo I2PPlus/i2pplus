@@ -12,47 +12,47 @@ import net.i2p.util.SimpleTimer2;
 import org.klomp.snark.comments.CommentSet;
 
 /**
- * The downloader for router signed updates.
+ * <p>The downloader for router signed updates.
  *
  * @since 0.9.4
  */
 class UpdateRunner implements UpdateTask, CompleteListener {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the plugin update. */
+    /** <p>Logger for the plugin update. */
     private final Log _log;
-    /** The update manager that started us. */
+    /** <p>The update manager that started us. */
     private final UpdateManager _umgr;
-    /** The snark manager being updated. */
+    /** <p>The snark manager being updated. */
     private final SnarkManager _smgr;
-    /** The type of update being run. */
+    /** <p>The type of update being run. */
     private final UpdateType _type;
-    /** The URLs to download from. */
+    /** <p>The URLs to download from. */
     private final List<URI> _urls;
-    /** True while the runner is running. */
+    /** <p>True while the runner is running. */
     private volatile boolean _isRunning;
-    /** True once the metainfo has been fetched. */
+    /** <p>True once the metainfo has been fetched. */
     private volatile boolean _hasMetaInfo;
-    /** True once the download is complete. */
+    /** <p>True once the download is complete. */
     private volatile boolean _isComplete;
-    /** The new version string being fetched. */
+    /** <p>The new version string being fetched. */
     private final String _newVersion;
-    /** The URL being fetched now. */
+    /** <p>The URL being fetched now. */
     private URI _currentURI;
-    /** The download doing the work. */
+    /** <p>The download doing the work. */
     private Snark _snark;
 
-    /** Largest update download accepted, in bytes. */
+    /** <p>Largest update download accepted, in bytes. */
     private static final long MAX_LENGTH = 128 * (long) 1024 * 1024;
-    /** Time allowed to fetch the metainfo. */
+    /** <p>Time allowed to fetch the metainfo. */
     private static final long METAINFO_TIMEOUT = 60 * (long) 60 * 1000;
-    /** Time allowed for the download to complete. */
+    /** <p>Time allowed for the download to complete. */
     private static final long COMPLETE_TIMEOUT = 12 * 60 * (long) 60 * 1000;
-    /** Interval between progress checks. */
+    /** <p>Interval between progress checks. */
     private static final long CHECK_INTERVAL = 3 * (long) 60 * 1000;
 
     /**
-     * Update runner.
+     * <p>Update runner.
      *
      * @param ctx the application context, whose log manager supplies the log
      * @param umgr the update manager, told when the download completes or fails
@@ -79,7 +79,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
 
 
     /**
-     * Whether the runner is running.
+     * <p>Whether the runner is running.
      *
      * @return true while the update task is in progress, false once it has
      *         finished or been shut down
@@ -90,7 +90,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Shut down the runner.
+     * <p>Shut down the runner.
      */
     @Override
     public void shutdown() {
@@ -99,7 +99,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * The type.
+     * <p>The type.
      *
      * @return the {@link UpdateType} this runner was created for, telling the
      *         manager which kind of update the torrent delivers
@@ -110,7 +110,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * The method.
+     * <p>The method.
      *
      * @return {@link UpdateMethod#TORRENT}, the only method this runner uses
      */
@@ -120,7 +120,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * The URI.
+     * <p>The URI.
      *
      * @return the u r i
      */
@@ -130,7 +130,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * The ID.
+     * <p>The ID.
      *
      * @return the i d
      */
@@ -141,7 +141,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
 
 
     /**
-     * Start the runner.
+     * <p>Start the runner.
      */
     @Override
     public void start() {
@@ -150,7 +150,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Loop through the entire list of update URLs. For each one, first get the version from the
+     * <p>Loop through the entire list of update URLs. For each one, first get the version from the
      * first 56 bytes and see if it is newer than what we are running now. If it is, get the whole
      * thing.
      */
@@ -203,14 +203,14 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Timeout timer for metainfo and complete deadlines.
+     * <p>Timeout timer for metainfo and complete deadlines.
      * Runs twice, once at the metainfo timeout and once at the complete timeout.
      */
     private class Timeout extends SimpleTimer2.TimedEvent {
-        /** When the timer was created. */
+        /** <p>When the timer was created. */
         private final long _start = _context.clock().now();
 
-        /** Builds the update timeout event. */
+        /** <p>Builds the update timeout event. */
         public Timeout() {
             super(_context.simpleTimer2(), METAINFO_TIMEOUT);
         }
@@ -230,14 +230,14 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Periodic watcher for torrent completion.
+     * <p>Periodic watcher for torrent completion.
      * Rarely used - only if the user added the torrent, so we aren't a complete listener.
      */
     private class Watcher extends SimpleTimer2.TimedEvent {
-        /** When the timer was created. */
+        /** <p>When the timer was created. */
         private final long _start = _context.clock().now();
 
-        /** Builds the update progress watcher. */
+        /** <p>Builds the update progress watcher. */
         public Watcher() {
             super(_context.simpleTimer2(), CHECK_INTERVAL);
         }
@@ -260,7 +260,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Marks the update as failed.
+     * <p>Marks the update as failed.
      *
      * @param error the error message to show
      */
@@ -295,7 +295,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Handles a completed update download.
+     * <p>Handles a completed update download.
      *
      * @param snark the finished download
      */
@@ -308,7 +308,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
         _isComplete = true;
     }
 
-    /** Reports the download progress to the manager. */
+    /** <p>Reports the download progress to the manager. */
     private void notifyProgress() {
         if (_hasMetaInfo) {
             long total = _snark.getTotalLength();
@@ -320,7 +320,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
 
 
     /**
-     * Handle torrent completion.
+     * <p>Handle torrent completion.
      */
     @Override
     public void torrentComplete(Snark snark) {
@@ -328,7 +328,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
         _smgr.torrentComplete(snark);
     }
 
-    /** This is called by stopTorrent() among others. */
+    /** <p>This is called by stopTorrent() among others. */
     @Override
     public void updateStatus(Snark snark) {
         if (snark.isStopped() && !_isComplete) fatal("stopped by user");
@@ -336,7 +336,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Handle received metainfo.
+     * <p>Handle received metainfo.
      */
     @Override
     public String gotMetaInfo(Snark snark) {
@@ -360,7 +360,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Handle a fatal error.
+     * <p>Handle a fatal error.
      */
     @Override
     public void fatal(Snark snark, String error) {
@@ -369,7 +369,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Add a message to the console.
+     * <p>Add a message to the console.
      */
     @Override
     public void addMessage(Snark snark, String message) {
@@ -377,7 +377,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Handle a received piece.
+     * <p>Handle a received piece.
      */
     @Override
     public void gotPiece(Snark snark) {
@@ -386,7 +386,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * The saved torrent time.
+     * <p>The saved torrent time.
      *
      * @return the last saved torrent time, ms since epoch
      */
@@ -396,7 +396,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * The saved torrent bit field.
+     * <p>The saved torrent bit field.
      *
      * @return the saved completion state, or null if none
      */
@@ -406,7 +406,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * The saved uploaded bytes.
+     * <p>The saved uploaded bytes.
      *
      * @return the saved uploaded
      */
@@ -416,7 +416,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Add a message from the torrent to the console.
+     * <p>Add a message from the torrent to the console.
      *
      * @param snark the Snark instance whose saved comments are returned
      */
@@ -426,7 +426,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Save comments for the torrent.
+     * <p>Save comments for the torrent.
      *
      * @param snark the Snark instance whose torrent lock is held
      * @param comments the comment set to write out while the lock is held
@@ -436,13 +436,13 @@ class UpdateRunner implements UpdateTask, CompleteListener {
         _smgr.locked_saveComments(snark, comments);
     }
 
-    /** Whether to auto-start. */
+    /** <p>Whether to auto-start. */
     @Override
     public boolean shouldAutoStart() {
         return _smgr.shouldAutoStart();
     }
 
-    /** The bandwidth listener. */
+    /** <p>The bandwidth listener. */
     @Override
     public BandwidthListener getBandwidthListener() {
         return _smgr.getBandwidthListener();
@@ -450,7 +450,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
 
 
     /**
-     * Convert a URL to an HTML link.
+     * <p>Convert a URL to an HTML link.
      *
      * @param url the address to link to, escaped for the href and shown in full if 28 characters or shorter
      * @return the HTML link
@@ -465,7 +465,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * Updates the status message shown in the console.
+     * <p>Updates the status message shown in the console.
      *
      * @param s the status text
      */
@@ -474,7 +474,7 @@ class UpdateRunner implements UpdateTask, CompleteListener {
     }
 
     /**
-     * String form of the runner.
+     * <p>String form of the runner.
      */
     @Override
     public String toString() {

@@ -4,16 +4,16 @@ import java.io.IOException;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Provide a cache of reusable GZIP unzipper streams.
+ * <p>Provide a cache of reusable GZIP unzipper streams.
  * This provides stream output only, and therefore can handle unlimited size.
  */
 public class ReusableGZIPInputStream extends ResettableGZIPInputStream {
     /**
-     * False on Apache Harmony 5.0M13 and on Android, where the deflater does not
+     * <p>False on Apache Harmony 5.0M13 and on Android, where the deflater does not
      * work after reset().
      */
     private static final boolean ENABLE_CACHING = !(SystemVersion.isApache() || SystemVersion.isAndroid());
-    /** Streams ready for reuse. */
+    /** <p>Streams ready for reuse. */
     private static final LinkedBlockingQueue<ReusableGZIPInputStream> _available;
 
     static {
@@ -22,7 +22,7 @@ public class ReusableGZIPInputStream extends ResettableGZIPInputStream {
     }
 
     /**
-     * Pull a cached instance.
+     * <p>Pull a cached instance.
      * @return a pooled instance if one is free, otherwise a newly constructed one
      */
     public static ReusableGZIPInputStream acquire() {
@@ -36,7 +36,7 @@ public class ReusableGZIPInputStream extends ResettableGZIPInputStream {
     }
 
     /**
-     * Release an instance back into the cache (this will reset the
+     * <p>Release an instance back into the cache (this will reset the
      * state).
      * @param released the instance being handed back; destroyed instead when the
                                pool is full or caching is disabled
@@ -55,13 +55,13 @@ public class ReusableGZIPInputStream extends ResettableGZIPInputStream {
         }
     }
 
-    /** Makes a stream with an empty buffer. */
+    /** <p>Makes a stream with an empty buffer. */
     private ReusableGZIPInputStream() {
         super();
     }
 
     /**
-     * Clear the cache.
+     * <p>Clear the cache.
      *
      * @since 0.9.21
      */

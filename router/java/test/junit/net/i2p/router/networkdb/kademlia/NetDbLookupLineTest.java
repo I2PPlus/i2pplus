@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * What the router says about a NetDb lookup it ran.
+ * <p>What the router says about a NetDb lookup it ran.
  *
  * <p>The outcome record read {@code Search for key [qkdh3rxw] found locally}, 861
  * times in eleven minutes, for a lookup whose entry arrived from a peer - the
@@ -24,24 +24,24 @@ import net.i2p.data.Hash;
 public class NetDbLookupLineTest {
 
     /**
-     * Runs the cases. The line builders are static and take the tags and the
+     * <p>Runs the cases. The line builders are static and take the tags and the
      * numbers directly, so no search job, facade or router is needed.
      */
     public NetDbLookupLineTest() {
     }
 
-    /** A key with predictable bytes. */
+    /** <p>A key with predictable bytes. */
     private static Hash key() {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) (i + 3);}
         return new Hash(data);
     }
 
-    /** The peer tag the call sites pass in, as the log viewer renders it. */
+    /** <p>The peer tag the call sites pass in, as the log viewer renders it. */
     private static final String PEER = "[hn3m0h]";
 
     /**
-     * A RouterInfo key is tagged in the six character Base 64 form. The viewer
+     * <p>A RouterInfo key is tagged in the six character Base 64 form. The viewer
      * parses an eight character Base 32 string as a lease set, so the other form
      * links the record to an entry that does not exist.
      */
@@ -53,7 +53,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * A LeaseSet key is tagged in the eight character Base 32 form, the one the
+     * <p>A LeaseSet key is tagged in the eight character Base 32 form, the one the
      * viewer resolves as a destination.
      */
     @Test
@@ -64,7 +64,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * The two forms differ - a single tag length cannot link both kinds of entry.
+     * <p>The two forms differ - a single tag length cannot link both kinds of entry.
      */
     @Test
     public void theTwoKeyFormsDiffer() {
@@ -72,7 +72,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * A successful lookup says an entry arrived from a peer. "found locally"
+     * <p>A successful lookup says an entry arrived from a peer. "found locally"
      * described the opposite of what happens: the entry comes in over a tunnel.
      */
     @Test
@@ -83,7 +83,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * A failed lookup says what the router does next, instead of ending on the
+     * <p>A failed lookup says what the router does next, instead of ending on the
      * word "failed" with no outcome, as the old failure half did.
      */
     @Test
@@ -94,7 +94,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * Both halves use the same subject and the same arrow position, so a reader
+     * <p>Both halves use the same subject and the same arrow position, so a reader
      * grepping one finds the other.
      */
     @Test
@@ -109,7 +109,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * A lookup that went out carries how long the router will wait, with the unit
+     * <p>A lookup that went out carries how long the router will wait, with the unit
      * the formatter supplies - the timeout is a duration, not a bare number.
      */
     @Test
@@ -120,7 +120,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * A lookup dropped for want of exploratory tunnels is recorded at all, and says
+     * <p>A lookup dropped for want of exploratory tunnels is recorded at all, and says
      * why: nothing else in the log shows the attempt was made and abandoned.
      */
     @Test
@@ -130,7 +130,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * The search's own detail line names its timings with units instead of
+     * <p>The search's own detail line names its timings with units instead of
      * printing two bare numbers, and a deadline that had already passed says so
      * rather than reporting a negative time left.
      */
@@ -148,7 +148,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * The success detail carries the elapsed time and the callbacks it releases, so
+     * <p>The success detail carries the elapsed time and the callbacks it releases, so
      * the info outcome above it does not have to.
      */
     @Test
@@ -159,7 +159,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * Only hashes are bracketed - a bracketed number or class name reads as a
+     * <p>Only hashes are bracketed - a bracketed number or class name reads as a
      * broken link in the console log viewer.
      */
     @Test
@@ -181,7 +181,7 @@ public class NetDbLookupLineTest {
     }
 
     /**
-     * Every emitted line fits the log budget, with the widest values the fields
+     * <p>Every emitted line fits the log budget, with the widest values the fields
      * carry, and no arrow dangles at the end of a line.
      */
     @Test

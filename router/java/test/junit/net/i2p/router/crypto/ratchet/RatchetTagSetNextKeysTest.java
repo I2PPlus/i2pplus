@@ -12,7 +12,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.transport.crypto.X25519KeyFactory;
 
 /**
- * Where the XDHE key pair for a next forward key comes from (A-1). The lookup
+ * <p>Where the XDHE key pair for a next forward key comes from (A-1). The lookup
  * used to cast the global context straight to RouterContext on the ratchet
  * handshake path, which is a ClassCastException anywhere the global context is
  * not a running router - a test, a tool, or a tagset built before the router is
@@ -21,7 +21,7 @@ import net.i2p.router.transport.crypto.X25519KeyFactory;
 public class RatchetTagSetNextKeysTest {
 
     /**
-     * A plain context, with no router behind it, still produces a usable pair.
+     * <p>A plain context, with no router behind it, still produces a usable pair.
      */
     @Test
     public void testNextKeysWithoutARouter() {
@@ -31,7 +31,7 @@ public class RatchetTagSetNextKeysTest {
     }
 
     /**
-     * With a running router, its precalculated pair is the one that gets used -
+     * <p>With a running router, its precalculated pair is the one that gets used -
      * the whole point of the factory is to keep key generation off the
      * handshake path.
      */
@@ -49,7 +49,7 @@ public class RatchetTagSetNextKeysTest {
     }
 
     /**
-     * A router whose comm system has no XDHE factory still gets a pair,
+     * <p>A router whose comm system has no XDHE factory still gets a pair,
      * generated on the spot rather than a null dereference.
      */
     @Test

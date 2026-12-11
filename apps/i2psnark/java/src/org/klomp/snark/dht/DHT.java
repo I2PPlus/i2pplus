@@ -9,28 +9,28 @@ import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 
 /**
- * Stub for KRPC.
+ * <p>Stub for KRPC.
  *
  * @since 0.8.4
  */
 public interface DHT {
 
     /**
-     * The UDP query port.
+     * <p>The UDP query port.
      *
      * @return The UDP query port
      */
     public int getPort();
 
     /**
-     * The UDP response port.
+     * <p>The UDP response port.
      *
      * @return The UDP response port
      */
     public int getRPort();
 
     /**
-     * Ping. We don't have a NID yet so the node is presumed to be absent from our DHT.
+     * <p>Ping. We don't have a NID yet so the node is presumed to be absent from our DHT.
      * Non-blocking, does not wait for pong. If and when the pong is received the node will be
      * inserted in our DHT.
      *
@@ -40,7 +40,7 @@ public interface DHT {
     public void ping(Destination dest, int port);
 
     /**
-     * Fetch peers for a torrent, and announce to the closest annMax nodes we find. Blocking!
+     * <p>Fetch peers for a torrent, and announce to the closest annMax nodes we find. Blocking!
      * Caller should run in a thread.
      *
      * @param ih the Info Hash (torrent)
@@ -63,7 +63,7 @@ public interface DHT {
             boolean noSeeds);
 
     /**
-     * Fetch peers for a torrent without announcing us to the swarm - the same lookup as
+     * <p>Fetch peers for a torrent without announcing us to the swarm - the same lookup as
      * {@link #getPeersAndAnnounce}, minus the announce that follows it. For a torrent that
      * is only looking the metadata up and has no data to hand on. Blocking! Caller should
      * run in a thread.
@@ -78,7 +78,7 @@ public interface DHT {
     public Collection<Hash> getPeers(byte[] ih, int max, long maxWait, boolean noSeeds);
 
     /**
-     * Announce to ourselves. Non-blocking.
+     * <p>Announce to ourselves. Non-blocking.
      *
      * @param ih the Info Hash (torrent)
      * @param isSeed true if seed, false if leech
@@ -86,7 +86,7 @@ public interface DHT {
     public void announce(byte[] ih, boolean isSeed);
 
     /**
-     * Announce somebody else we know about to ourselves. Non-blocking.
+     * <p>Announce somebody else we know about to ourselves. Non-blocking.
      *
      * @param ih the Info Hash (torrent)
      * @param peerHash the peer's Hash
@@ -95,7 +95,7 @@ public interface DHT {
     public void announce(byte[] ih, byte[] peerHash, boolean isSeed);
 
     /**
-     * Remove reference to ourselves in the local tracker. Use when shutting down the torrent
+     * <p>Remove reference to ourselves in the local tracker. Use when shutting down the torrent
      * locally. Non-blocking.
      *
      * @param ih the Info Hash (torrent)
@@ -103,7 +103,7 @@ public interface DHT {
     public void unannounce(byte[] ih);
 
     /**
-     * Announce to the closest DHT peers. Blocking unless maxWait &lt;= 0 Caller should run in a
+     * <p>Announce to the closest DHT peers. Blocking unless maxWait &lt;= 0 Caller should run in a
      * thread. This also automatically announces ourself to our local tracker. For best results do a
      * getPeers() first so we have tokens.
      *
@@ -116,18 +116,18 @@ public interface DHT {
      */
     public int announce(byte[] ih, int max, long maxWait, boolean isSeed);
 
-    /** Stop everything. */
+    /** <p>Stop everything. */
     public void stop();
 
     /**
-     * Known nodes, not estimated total network size.
+     * <p>Known nodes, not estimated total network size.
      *
      * @return the number of known nodes in the DHT
      */
     public int size();
 
     /**
-     * Debug info, HTML formatted.
+     * <p>Debug info, HTML formatted.
      *
      * @return HTML string with DHT status information
      */

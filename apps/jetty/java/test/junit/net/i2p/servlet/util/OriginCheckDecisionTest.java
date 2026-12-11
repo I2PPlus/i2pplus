@@ -19,7 +19,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 
 /**
- * Origin-check decisions for POST CSRF protection, for the rule the console and
+ * <p>Origin-check decisions for POST CSRF protection, for the rule the console and
  * every webapp share. The load-bearing case is DNS rebinding: a hostname whose A
  * record points at 127.0.0.1 must NOT be treated as loopback, so the localhost
  * allowance cannot be turned into a CSRF bypass. That only holds because the
@@ -29,17 +29,17 @@ import org.mockito.ArgumentCaptor;
  */
 public class OriginCheckDecisionTest {
 
-    /** Runs the origin decisions; it holds no state. */
+    /** <p>Runs the origin decisions; it holds no state. */
     public OriginCheckDecisionTest() {}
 
-    /** A same-origin POST, host and port identical, is allowed. */
+    /** <p>A same-origin POST, host and port identical, is allowed. */
     @Test
     public void testSameOriginAllowed() {
         assertTrue(OriginCheck.isAllowed("http://127.0.0.1:7657", "127.0.0.1:7657", false));
     }
 
     /**
-     * The spelling a browser actually sends for the console's own forms: the
+     * <p>The spelling a browser actually sends for the console's own forms: the
      * address book, SusiMail and I2PSnark all post to the name in their Host
      * header, so a rule that refused this pair locked every webapp's forms out.
      */
@@ -49,14 +49,14 @@ public class OriginCheckDecisionTest {
         assertTrue(OriginCheck.isAllowed("https://localhost:7667", "localhost:7667", true));
     }
 
-    /** A cross-origin POST is rejected. */
+    /** <p>A cross-origin POST is rejected. */
     @Test
     public void testCrossOriginRejected() {
         assertFalse(OriginCheck.isAllowed("http://evil.example:80", "127.0.0.1:7657", false));
     }
 
     /**
-     * The rebinding case: evil.example resolves to 127.0.0.1, so a check that
+     * <p>The rebinding case: evil.example resolves to 127.0.0.1, so a check that
      * resolved the header would see both sides as loopback and allow the POST.
      * Textually it is not loopback, so it is rejected.
      */
@@ -67,7 +67,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * Same as above with a name that really does resolve to 127.0.0.1 on this
+     * <p>Same as above with a name that really does resolve to 127.0.0.1 on this
      * host, so the distinction being tested is resolution versus literal
      * comparison, not whether the name happens to exist.
      */
@@ -80,13 +80,13 @@ public class OriginCheckDecisionTest {
         assertFalse(OriginCheck.isLoopbackName("localhost.localdomain"));
     }
 
-    /** One side loopback is not enough - both must be. */
+    /** <p>One side loopback is not enough - both must be. */
     @Test
     public void testLoopbackOriginWithExternalHostRejected() {
         assertFalse(OriginCheck.isAllowed("http://localhost:7657", "myrouter.example:7657", false));
     }
 
-    /** A POST to an eepsite host must not be unlocked by a loopback Origin. */
+    /** <p>A POST to an eepsite host must not be unlocked by a loopback Origin. */
     @Test
     public void testLoopbackOriginAgainstEepsiteHostRejected() {
         assertFalse(OriginCheck.isAllowed("http://localhost:7657",
@@ -94,21 +94,21 @@ public class OriginCheckDecisionTest {
                                           false));
     }
 
-    /** localhost to localhost is the intended allowance. */
+    /** <p>localhost to localhost is the intended allowance. */
     @Test
     public void testLocalhostToLoopbackAllowed() {
         assertTrue(OriginCheck.isAllowed("http://localhost:7657", "localhost:7657", false));
         assertTrue(OriginCheck.isAllowed("http://localhost:7657", "127.0.0.1:7657", false));
     }
 
-    /** Any address in 127/8 counts as loopback, per the existing policy. */
+    /** <p>Any address in 127/8 counts as loopback, per the existing policy. */
     @Test
     public void testLoopbackRangeAllowed() {
         assertTrue(OriginCheck.isAllowed("http://127.0.0.53:7657", "127.4.4.4:7657", false));
     }
 
     /**
-     * The allowance is for an address written out in full inside 127/8, not for
+     * <p>The allowance is for an address written out in full inside 127/8, not for
      * any name that begins with those three digits. Somebody else's domain
      * called "127.somewhere.example" passed beside a real "127.0.0.1" with the
      * ports matching, and it is the name in the header that is compared here -
@@ -126,33 +126,33 @@ public class OriginCheckDecisionTest {
                                          "127.somewhere.example:7657", false));
     }
 
-    /** IPv6 loopback in its written forms, including the bracketed form. */
+    /** <p>IPv6 loopback in its written forms, including the bracketed form. */
     @Test
     public void testIPv6LoopbackAllowed() {
         assertTrue(OriginCheck.isAllowed("http://[::1]:7657", "[::1]:7657", false));
         assertTrue(OriginCheck.isAllowed("http://[::1]:7657", "[0:0:0:0:0:0:0:1]:7657", false));
     }
 
-    /** A non-loopback IPv6 address is not loopback. */
+    /** <p>A non-loopback IPv6 address is not loopback. */
     @Test
     public void testIPv6NonLoopbackRejected() {
         assertFalse(OriginCheck.isAllowed("http://[fd00::1]:7657", "[::1]:7657", false));
     }
 
-    /** Hostname comparison ignores case. */
+    /** <p>Hostname comparison ignores case. */
     @Test
     public void testHostnameComparisonIsCaseInsensitive() {
         assertTrue(OriginCheck.isAllowed("http://LocalHost:7657", "localhost:7657", false));
     }
 
-    /** Same host but a different port is not same-origin. */
+    /** <p>Same host but a different port is not same-origin. */
     @Test
     public void testPortMismatchRejected() {
         assertFalse(OriginCheck.isAllowed("http://localhost:7657", "localhost:7777", false));
     }
 
     /**
-     * Both sides are loopback but the ports differ, so a page served from some
+     * <p>Both sides are loopback but the ports differ, so a page served from some
      * other local port must not be able to drive the console. The localhost
      * allowance covers differing spellings of the same host, not differing ports.
      */
@@ -162,7 +162,7 @@ public class OriginCheckDecisionTest {
         assertFalse(OriginCheck.isAllowed("http://127.0.0.1:631/", "localhost:7657", false));
     }
 
-    /** An absent Origin is a plain form POST and is allowed. */
+    /** <p>An absent Origin is a plain form POST and is allowed. */
     @Test
     public void testNoOriginAllowed() {
         assertTrue(OriginCheck.isAllowed(null, "127.0.0.1:7657", false));
@@ -170,7 +170,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * Origin: null names no origin. A sandboxed frame, a data: URL or a blob: page
+     * <p>Origin: null names no origin. A sandboxed frame, a data: URL or a blob: page
      * sends it, and so does a privacy-hardened browser on a plain same-origin form
      * POST - LibreWolf with uMatrix, and Firefox's tracking-protection origin
      * string cleanup, both send it for a request to the console's own host. It is
@@ -186,33 +186,33 @@ public class OriginCheckDecisionTest {
         assertTrue(OriginCheck.isAllowed("null", "localhost:7657", false));
     }
 
-    /** An absent Host header cannot be judged, and is allowed as before. */
+    /** <p>An absent Host header cannot be judged, and is allowed as before. */
     @Test
     public void testNoHostHeaderAllowed() {
         assertTrue(OriginCheck.isAllowed("http://evil.example", null, false));
     }
 
-    /** An unknown Origin scheme is rejected rather than waved through. */
+    /** <p>An unknown Origin scheme is rejected rather than waved through. */
     @Test
     public void testUnknownSchemeRejected() {
         assertFalse(OriginCheck.isAllowed("javascript://localhost", "localhost:7657", false));
         assertFalse(OriginCheck.isAllowed("ftp://localhost:7657", "localhost:7657", false));
     }
 
-    /** A malformed port does not throw its way past the check. */
+    /** <p>A malformed port does not throw its way past the check. */
     @Test
     public void testMalformedPortRejectedNotThrown() {
         assertFalse(OriginCheck.isAllowed("http://localhost:notaport", "localhost:7657", false));
     }
 
-    /** The secure flag only supplies the default port when Host omits one. */
+    /** <p>The secure flag only supplies the default port when Host omits one. */
     @Test
     public void testSecureDefaultPort() {
         assertTrue(OriginCheck.isAllowed("https://localhost", "localhost", true));
         assertFalse(OriginCheck.isAllowed("https://localhost", "localhost", false));
     }
 
-    /** isLoopbackName() is textual: a name that resolves to loopback is not loopback. */
+    /** <p>isLoopbackName() is textual: a name that resolves to loopback is not loopback. */
     @Test
     public void testLoopbackNameIsLiteralNotResolved() {
         assertTrue(OriginCheck.isLoopbackName("localhost"));
@@ -227,7 +227,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * The entry point the webapps call, read off the request: the same decision
+     * <p>The entry point the webapps call, read off the request: the same decision
      * as the three-argument form, with the headers and the TLS flag taken from
      * the request being guarded.
      */
@@ -240,7 +240,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * A refusal is reported as a throttled warning, with the pair that failed
+     * <p>A refusal is reported as a throttled warning, with the pair that failed
      * beside it, so an operator can tell a browser from a proxy from a foreign
      * page without the source open. Not an error: one line per refused POST is a
      * rate the sender sets, and error is the level an operator watches.
@@ -258,7 +258,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * The headers are attacker-chosen, so they are stripped of markup before
+     * <p>The headers are attacker-chosen, so they are stripped of markup before
      * they reach the console's log page, and an absent header is named rather
      * than printed as the word null.
      */
@@ -273,7 +273,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * The collapse is keyed on the sending address, not on the Origin: the
+     * <p>The collapse is keyed on the sending address, not on the Origin: the
      * Origin is attacker-chosen, so a sender that varies it would name a new
      * condition per request and defeat the suppression altogether, leaving the
      * ERROR-rate flood this replaced.
@@ -292,7 +292,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * Two senders are collapsed apart from each other, so one page flooding a
+     * <p>Two senders are collapsed apart from each other, so one page flooding a
      * tunnel cannot hide another sender's refusal.
      */
     @Test
@@ -309,7 +309,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * A request carrying the three values the check reads, from the default
+     * <p>A request carrying the three values the check reads, from the default
      * sending address.
      *
      * @param origin the Origin header, null for a header that was not sent
@@ -322,7 +322,7 @@ public class OriginCheckDecisionTest {
     }
 
     /**
-     * A request carrying the three values the check reads, from a given address.
+     * <p>A request carrying the three values the check reads, from a given address.
      *
      * @param origin the Origin header, null for a header that was not sent
      * @param host the Host header

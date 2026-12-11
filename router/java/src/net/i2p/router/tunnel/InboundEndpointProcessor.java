@@ -5,7 +5,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Receive the inbound tunnel message, removing all of the layers
+ * <p>Receive the inbound tunnel message, removing all of the layers
  * added by earlier hops to recover the preprocessed data sent
  * by the gateway.  This delegates the crypto to the
  * OutboundGatewayProcessor, since the tunnel creator does the
@@ -13,17 +13,17 @@ import net.i2p.util.Log;
  *
  */
 class InboundEndpointProcessor {
-    /** The router ending the tunnel. */
+    /** <p>The router ending the tunnel. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The tunnel's configuration. */
+    /** <p>The tunnel's configuration. */
     private final TunnelCreatorConfig _config;
-    /** Rejects reused initialization vectors. */
+    /** <p>Rejects reused initialization vectors. */
     private final IVValidator _validator;
 
     /**
-     * Binds the router context, tunnel creator config, and IV validator.
+     * <p>Binds the router context, tunnel creator config, and IV validator.
      *
      * @param ctx the router context supplying the log and network database
      * @param cfg the tunnel creator config describing the inbound tunnel
@@ -37,14 +37,14 @@ class InboundEndpointProcessor {
     }
 
     /**
-     * The destination this inbound tunnel was created for.
+     * <p>The destination this inbound tunnel was created for.
      *
      * @return the destination hash this inbound tunnel serves, or null for
      *         exploratory tunnels
      */
     public Hash getDestination() { return _config.getDestination(); }
     /**
-     * The tunnel creator config for this endpoint.
+     * <p>The tunnel creator config for this endpoint.
      *
      * @return the config passed to the constructor, describing the inbound
      *         tunnel this processor belongs to
@@ -52,7 +52,7 @@ class InboundEndpointProcessor {
     public TunnelCreatorConfig getConfig() { return _config; }
 
     /**
-     * Undo all of the encryption done by the peers in the tunnel, recovering the
+     * <p>Undo all of the encryption done by the peers in the tunnel, recovering the
      * preprocessed data sent by the gateway.
      *
      * @param orig original data with an extra 16 byte IV prepended.
@@ -100,7 +100,7 @@ class InboundEndpointProcessor {
     }
 
     /**
-     * Iteratively undo the crypto that the various layers in the tunnel added.
+     * <p>Iteratively undo the crypto that the various layers in the tunnel added.
      *
      * @param ctx the router context, passed on to each layer's decryption
      * @param cfg the tunnel's configuration, supplying the crypto settings of every

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the effective connect-timeout window and the scaled SYN give-up budget
+ * <p>Tests the effective connect-timeout window and the scaled SYN give-up budget
  * in {@link Connection#computeEffectiveConnectTimeout(long, int, long)} and
  * {@link Connection#computeSynResendBudget(int, int, long)}.
  *
@@ -29,14 +29,14 @@ public class ConnectionSynBudgetTest {
     // computeEffectiveConnectTimeout
     // --------------------------------------------------------------------
 
-    /** Default path: 100% multiplier leaves the base window unchanged. */
+    /** <p>Default path: 100% multiplier leaves the base window unchanged. */
     @Test
     public void testEffectiveTimeoutDefaultMultiplier() {
         assertEquals(30150, Connection.computeEffectiveConnectTimeout(30150, 100, 75000));
         assertEquals(30000, Connection.computeEffectiveConnectTimeout(30000, 100, 75000));
     }
 
-    /** Fast-network multiplier scales down, floored at CONNECT_TIMEOUT_FLOOR_MS. */
+    /** <p>Fast-network multiplier scales down, floored at CONNECT_TIMEOUT_FLOOR_MS. */
     @Test
     public void testEffectiveTimeoutFloorApplied() {
         // 30150 * 30 / 100 = 9045, below the 10000 floor
@@ -47,7 +47,7 @@ public class ConnectionSynBudgetTest {
                      Connection.computeEffectiveConnectTimeout(5000, 100, 75000));
     }
 
-    /** Slow-network multiplier scales up but is capped at the absolute maximum. */
+    /** <p>Slow-network multiplier scales up but is capped at the absolute maximum. */
     @Test
     public void testEffectiveTimeoutCapApplied() {
         // 30150 * 200 / 100 = 60300 (below the 75000 cap)
@@ -58,7 +58,7 @@ public class ConnectionSynBudgetTest {
     }
 
     /**
-     * A cap below the floor cannot take the window under the handshake patience
+     * <p>A cap below the floor cannot take the window under the handshake patience
      * both ends commit to. A failover leg caps each connect at its own time
      * budget, so a short leg produced a short window and the SYN phase died at
      * 9s with the peer's server still answering: measured live on 2026-12-06,
@@ -77,7 +77,7 @@ public class ConnectionSynBudgetTest {
     }
 
     /**
-     * The send budget is sized from the window the caller actually gets, so a
+     * <p>The send budget is sized from the window the caller actually gets, so a
      * floored window buys enough probes to fill it: 12 sends at a 900ms interval
      * would end a 16s handshake at 10.8s.
      */
@@ -89,7 +89,7 @@ public class ConnectionSynBudgetTest {
         assertTrue(budget * 900L >= window);
     }
 
-    /** No configured timeout means no window at all. */
+    /** <p>No configured timeout means no window at all. */
     @Test
     public void testEffectiveTimeoutNoTimeout() {
         assertEquals(0, Connection.computeEffectiveConnectTimeout(0, 100, 75000));
@@ -97,7 +97,7 @@ public class ConnectionSynBudgetTest {
         assertEquals(0, Connection.computeEffectiveConnectTimeout(-5, 100, 75000));
     }
 
-    /** Large bases must not overflow the long arithmetic. */
+    /** <p>Large bases must not overflow the long arithmetic. */
     @Test
     public void testEffectiveTimeoutNoOverflow() {
         long huge = Long.MAX_VALUE / 2;
@@ -108,7 +108,7 @@ public class ConnectionSynBudgetTest {
     // computeSynResendBudget
     // --------------------------------------------------------------------
 
-    /** The classic dead-path budget (12 sends) fills the window, unchanged. */
+    /** <p>The classic dead-path budget (12 sends) fills the window, unchanged. */
     @Test
     public void testBudgetConfiguredWinsWhenSufficient() {
         // 30150ms window / 5000ms interval = 7 sends needed < 12 configured
@@ -117,7 +117,7 @@ public class ConnectionSynBudgetTest {
         assertEquals(12, Connection.computeSynResendBudget(12, 5000, 60000));
     }
 
-    /** At the default 9s initial RTO the fallback budget covers even the 75s cap. */
+    /** <p>At the default 9s initial RTO the fallback budget covers even the 75s cap. */
     @Test
     public void testBudgetDefaultIntervalCoversMaxWindow() {
         // 30150ms window / 9000ms interval = 4 sends needed < 12 configured
@@ -126,7 +126,7 @@ public class ConnectionSynBudgetTest {
         assertEquals(12, Connection.computeSynResendBudget(12, 9000, 75000));
     }
 
-    /** RTT-evidence interval at the 750ms floor MUST scale past the configured count. */
+    /** <p>RTT-evidence interval at the 750ms floor MUST scale past the configured count. */
     @Test
     public void testBudgetScalesToCoverWindow() {
         // The regression: 12 * 750ms = 9s < 10s floor window.
@@ -137,13 +137,13 @@ public class ConnectionSynBudgetTest {
         assertEquals(81, Connection.computeSynResendBudget(12, 750, 60300));
     }
 
-    /** Minimum configured count from the tuner clamp (3) still scales. */
+    /** <p>Minimum configured count from the tuner clamp (3) still scales. */
     @Test
     public void testBudgetScalesFromFloorClamp() {
         assertEquals(41, Connection.computeSynResendBudget(3, 750, 30150));
     }
 
-    /** Give-up boundary: budget must cover the window, one-ms over is enough to trigger the next send count. */
+    /** <p>Give-up boundary: budget must cover the window, one-ms over is enough to trigger the next send count. */
     @Test
     public void testBudgetBoundary() {
         // ceil to always cover: 60001/5000 -> 13
@@ -154,7 +154,7 @@ public class ConnectionSynBudgetTest {
         assertEquals(12, Connection.computeSynResendBudget(12, 1000, 10001));
     }
 
-    /** Degenerate inputs pass the configured count through unchanged. */
+    /** <p>Degenerate inputs pass the configured count through unchanged. */
     @Test
     public void testBudgetDegeneratesToConfigured() {
         assertEquals(12, Connection.computeSynResendBudget(12, 0, 30150));
@@ -168,21 +168,21 @@ public class ConnectionSynBudgetTest {
     // computeConnectBase (delayed-SYN base assembly)
     // --------------------------------------------------------------------
 
-    /** No connect delay: the base is just the connect timeout. */
+    /** <p>No connect delay: the base is just the connect timeout. */
     @Test
     public void testConnectBaseNoDelay() {
         assertEquals(30000, Connection.computeConnectBase(30000, 0));
         assertEquals(30000, Connection.computeConnectBase(30000, -1));
     }
 
-    /** Delayed-SYN path: connect delay is added so the handshake is not cut short. */
+    /** <p>Delayed-SYN path: connect delay is added so the handshake is not cut short. */
     @Test
     public void testConnectBaseWithDelay() {
         // IRC forces connectDelay=150, default connectTimeout=30s.
         assertEquals(30150, Connection.computeConnectBase(30000, 150));
     }
 
-    /** No configured timeout means no base window regardless of connect delay. */
+    /** <p>No configured timeout means no base window regardless of connect delay. */
     @Test
     public void testConnectBaseNoTimeout() {
         assertEquals(0, Connection.computeConnectBase(0, 150));
@@ -190,7 +190,7 @@ public class ConnectionSynBudgetTest {
     }
 
     /**
-     * The effective connect window that the scheduler, waitForConnect and the SYN
+     * <p>The effective connect window that the scheduler, waitForConnect and the SYN
      * budget share must:
      * - grow (never shrink) the base on slow paths (multiplier &gt; 100), which is
      *   exactly the case that used to let the scheduler tear the SYN down early;
@@ -234,7 +234,7 @@ public class ConnectionSynBudgetTest {
                      Connection.computeEffectiveConnectTimeout(10000, 30, 75000));
     }
 
-    /** Invariant sweep: for any sane interval/window, budget * interval covers the window. */
+    /** <p>Invariant sweep: for any sane interval/window, budget * interval covers the window. */
     @Test
     public void testBudgetInvariantCoversWindow() {
         for (int interval : new int[] {750, 1000, 1500, 3000, 5000}) {
@@ -246,7 +246,7 @@ public class ConnectionSynBudgetTest {
         }
     }
 
-    /** Full IRC-path simulation: effective window enters the budget and covers it. */
+    /** <p>Full IRC-path simulation: effective window enters the budget and covers it. */
     @Test
     public void testIrcPathWindowFullyCovered() {
         // IRC forces connectDelay=150, default connectTimeout=30s -> base 30150ms.

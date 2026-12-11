@@ -10,7 +10,7 @@ import org.cybergarage.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Thread for advertising UPnP device presence on the network.
+ * <p>Thread for advertising UPnP device presence on the network.
  *
  * <p>This class extends ThreadCore to provide periodic device advertisement through SSDP NOTIFY
  * messages. It manages the announcement cycle for device presence and implements NMPR (Network
@@ -37,7 +37,7 @@ public class Advertiser extends ThreadCore {
     ////////////////////////////////////////////////
 
     /**
-     * Constructor for advertiser.
+     * <p>Constructor for advertiser.
      *
      * @param dev device to advertise
      */
@@ -49,11 +49,11 @@ public class Advertiser extends ThreadCore {
     //	Member
     ////////////////////////////////////////////////
 
-    /** Device being advertised */
+    /** <p>Device being advertised */
     private Device device;
 
     /**
-     * Sets the device to advertise.
+     * <p>Sets the device to advertise.
      *
      * @param dev device to advertise
      */
@@ -62,7 +62,7 @@ public class Advertiser extends ThreadCore {
     }
 
     /**
-     * Gets the device being advertised.
+     * <p>Gets the device being advertised.
      *
      * @return the device being advertised
      */

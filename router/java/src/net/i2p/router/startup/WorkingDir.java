@@ -18,7 +18,7 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
 
 /**
- * Provides the working directory for i2p.
+ * <p>Provides the working directory for i2p.
  * <p>
  * For the location, first try the system property {@code i2p.dir.config}
  * Next try $HOME/.i2p on linux or %LOCALAPPDATA%\I2P on Windows.
@@ -46,30 +46,30 @@ import net.i2p.util.SystemVersion;
  */
 public class WorkingDir {
 
-    /** Not called, the class is only a collection of static methods. */
+    /** <p>Not called, the class is only a collection of static methods. */
     private WorkingDir() {}
 
-    /** Config key of the base directory. */
+    /** <p>Config key of the base directory. */
     private static final String PROP_BASE_DIR = "i2p.dir.base";
-    /** Config key of the working directory. */
+    /** <p>Config key of the working directory. */
     private static final String PROP_WORKING_DIR = "i2p.dir.config";
-    /** Default working directory on Windows. */
+    /** <p>Default working directory on Windows. */
     private static final String WORKING_DIR_DEFAULT_WINDOWS = "I2P";
-    /** Default working directory on Mac. */
+    /** <p>Default working directory on Mac. */
     private static final String WORKING_DIR_DEFAULT_MAC = "i2p";
-    /** Default working directory on other systems. */
+    /** <p>Default working directory on other systems. */
     private static final String WORKING_DIR_DEFAULT = ".i2p";
-    /** Default working directory in daemon mode. */
+    /** <p>Default working directory in daemon mode. */
     private static final String WORKING_DIR_DEFAULT_DAEMON = "i2p-config";
-    /** We do a couple of things differently if this is the username. */
+    /** <p>We do a couple of things differently if this is the username. */
     private static final String PROP_WRAPPER_LOG = "wrapper.logfile";
-    /** Default wrapper log file name. */
+    /** <p>Default wrapper log file name. */
     private static final String DEFAULT_WRAPPER_LOG = "wrapper.log";
-    /** Feb 16 2006. */
+    /** <p>Feb 16 2006. */
     private static final long EEPSITE_TIMESTAMP = 1140048000000L;
 
     /**
-     * Only call this once on router invocation.
+     * <p>Only call this once on router invocation.
      * Caller should store the return value for future reference.
      * <p>
      * This also redirects stdout and stderr to a wrapper.log file if there is no wrapper present,
@@ -280,7 +280,7 @@ public class WorkingDir {
     }
 
     /**
-     * Tests if <code>dir</code> has been set up as an I2P working directory.<br>
+     * <p>Tests if <code>dir</code> has been set up as an I2P working directory.<br>
      * Returns <code>false</code> if a directory is empty, or contains nothing that
      * is usually migrated from the base install.
      * This allows to pre-install plugins before the first router start.
@@ -305,7 +305,7 @@ public class WorkingDir {
     }
 
     /**
-     * Redirect stdout and stderr to a wrapper.log file if there is no wrapper,
+     * <p>Redirect stdout and stderr to a wrapper.log file if there is no wrapper,
      * unless system property I2P_DISABLE_OUTPUT_OVERRIDE is set.
      * <p>
      * If there is no -Dwrapper.log=/path/to/wrapper.log on the java command line
@@ -340,7 +340,7 @@ public class WorkingDir {
     }
 
     /**
-     * The file stdout and stderr go to when there is no wrapper. A data directory
+     * <p>The file stdout and stderr go to when there is no wrapper. A data directory
      * keeps its logs in a logs/ directory of its own, so that is where this file
      * goes; with no data directory, the Java temp dir, as before. A wrapper.log
      * already sitting in the current directory is left where it is.
@@ -359,7 +359,7 @@ public class WorkingDir {
     }
 
     /**
-     * Files and directories from the base install to copy over.
+     * <p>Files and directories from the base install to copy over.
      * None of these should be included in i2pupdate.zip
      * <p>
      * The user should not delete these in the old location, leave them as templates for new users.
@@ -381,14 +381,14 @@ public class WorkingDir {
         "logger.config,router.config,susimail.config,systray.config,webapps.config";
 
     /**
-     * The base install's default address book, copied into the addressbook directory
+     * <p>The base install's default address book, copied into the addressbook directory
      * instead of loose in the data directory - that is where the naming service and
      * the addressbook app read their books from.
      */
     private static final String ADDRESSBOOK_BOOK = "hosts.txt";
 
     /**
-     * Copies the base install's default address book into the addressbook directory
+     * <p>Copies the base install's default address book into the addressbook directory
      * of the new data directory.
      *
      * @param olddir the directory holding the unmodified copy
@@ -401,7 +401,7 @@ public class WorkingDir {
     }
 
     /**
-     * Moves the listed files to the new directory.
+     * <p>Moves the listed files to the new directory.
      *
      * @param list the file names to move
      * @param olddir the directory to move from
@@ -422,7 +422,7 @@ public class WorkingDir {
     }
 
     /**
-     * Copy over the {@code clients.config} file with modifications.
+     * <p>Copy over the {@code clients.config} file with modifications.
      *
      * @param olddir the directory holding the unmodified copy
      * @param todir the directory to write the modified copy to
@@ -461,7 +461,7 @@ public class WorkingDir {
     }
 
     /**
-     * Copy over the jetty.xml file with modifications
+     * <p>Copy over the jetty.xml file with modifications
      * It was already copied over once in {@link #migrate}, throw that out and
      * do it again with modifications.
      *
@@ -488,7 +488,7 @@ public class WorkingDir {
     }
 
     /**
-     * Copy over a XML file with modifications.
+     * <p>Copy over a XML file with modifications.
      * Will overwrite any existing newFile.
      *
      * @param oldFile the source XML file to read
@@ -522,7 +522,7 @@ public class WorkingDir {
     }
 
     /**
-     * Recursive copy a file or dir to a dir.
+     * <p>Recursive copy a file or dir to a dir.
      *
      * @param src file or directory, need not exist
      * @param targetDir the directory to copy to, will be created if it doesn't exist
@@ -563,7 +563,7 @@ public class WorkingDir {
     }
 
     /**
-     * Copy a file with secure permissions.
+     * <p>Copy a file with secure permissions.
      *
      * @param src not a directory, must exist
      * @param dst not a directory, will be overwritten if existing, will be mode 600
@@ -589,7 +589,7 @@ public class WorkingDir {
     }
 
     /**
-     * Recursive touch all files in a dir to a given time.
+     * <p>Recursive touch all files in a dir to a given time.
      *
      * @param target the directory or file to touch, must exist
      * @param time the modification time in milliseconds since the epoch

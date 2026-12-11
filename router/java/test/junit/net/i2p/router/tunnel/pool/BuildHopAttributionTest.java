@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests for per-hop expiry attribution.
+ * <p>Tests for per-hop expiry attribution.
  *
  * <p>The failure these guard against is silent misattribution in both directions:
  * counting a hop that cannot explain the expiry (this router, a hop that was never
@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 public class BuildHopAttributionTest {
 
     /**
-     * Hop0 is this router only for an outbound build. For an inbound one it is the
+     * <p>Hop0 is this router only for an outbound build. For an inbound one it is the
      * remote gateway we asked, so the classification, not the index, decides.
      */
     @Test
@@ -93,7 +93,7 @@ public class BuildHopAttributionTest {
     }
 
     /**
-     * Every classification the generator can emit must yield a legal stat name.
+     * <p>Every classification the generator can emit must yield a legal stat name.
      *
      * <p>addRateData drops unregistered names silently, so a classification the
      * registration set forgot would record nothing with no error at all -- which
@@ -110,7 +110,7 @@ public class BuildHopAttributionTest {
     }
 
     /**
-     * A registered classification that {@code isPeerFailure} rejects would register
+     * <p>A registered classification that {@code isPeerFailure} rejects would register
      * a stat that can never fire.
      */
     @Test
@@ -122,7 +122,7 @@ public class BuildHopAttributionTest {
     }
 
     /**
-     * A hop the request was never sent to explains nothing about this build, whatever
+     * <p>A hop the request was never sent to explains nothing about this build, whatever
      * its connection state, so it must not be counted as a peer failure.
      */
     @Test
@@ -131,7 +131,7 @@ public class BuildHopAttributionTest {
     }
 
     /**
-     * Our own placement at a non-gateway index is a selection fault, not a peer
+     * <p>Our own placement at a non-gateway index is a selection fault, not a peer
      * failure, and belongs in the log report rather than in a peer stat.
      */
     @Test
@@ -141,7 +141,7 @@ public class BuildHopAttributionTest {
     }
 
     /**
-     * Both positions a build is ever dispatched to must be registered: Hop0 is the
+     * <p>Both positions a build is ever dispatched to must be registered: Hop0 is the
      * contacted gateway of an inbound build, Hop1 the contacted next hop of an
      * outbound one. Registering only Hop1 left every inbound expiry unrecorded.
      */
@@ -155,7 +155,7 @@ public class BuildHopAttributionTest {
     }
 
     /**
-     * The registration set must cover every classification a remote hop can be
+     * <p>The registration set must cover every classification a remote hop can be
      * counted as, so no attributable state goes unrecorded. It must not register
      * the states {@code isPeerFailure} rejects, or it registers a stat that can
      * never fire.

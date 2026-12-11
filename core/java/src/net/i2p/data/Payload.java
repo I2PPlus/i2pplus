@@ -14,7 +14,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 /**
- * Message payload container for I2P communications with encryption support.
+ * <p>Message payload container for I2P communications with encryption support.
  * <p>Payload provides message content delivery in I2P:</p>
  * <ul>
  * <li><strong>Message Content:</strong> Contains actual data being delivered</li>
@@ -67,19 +67,19 @@ import java.util.Arrays;
  *
  */
 public class Payload extends DataStructureImpl {
-    /** Encrypted payload data. */
+    /** <p>Encrypted payload data. */
     private byte[] _encryptedData;
-    /** Unencrypted payload data. */
+    /** <p>Unencrypted payload data. */
     private byte[] _unencryptedData;
 
-    /** So we don't OOM on I2CP protocol errors. Actual max is smaller. */
+    /** <p>So we don't OOM on I2CP protocol errors. Actual max is smaller. */
     private static final int MAX_LENGTH = 64 * 1024;
 
-    /** Required for deserialization. */
+    /** <p>Required for deserialization. */
     public Payload() { /* required for deserialization */ }
 
     /**
-     * Retrieve the unencrypted body of the message.
+     * <p>Retrieve the unencrypted body of the message.
      * <p>
      * Deprecated.
      * Unless you are doing encryption, use getEncryptedData() instead.
@@ -92,7 +92,7 @@ public class Payload extends DataStructureImpl {
     }
 
     /**
-     * Populate the message body with data.  This does not automatically encrypt
+     * <p>Populate the message body with data.  This does not automatically encrypt
      * yet.
      * <p>
      * Deprecated.
@@ -107,7 +107,7 @@ public class Payload extends DataStructureImpl {
     }
 
     /**
-     * Encrypted data, or null.
+     * <p>Encrypted data, or null.
      * @return the encrypted data, or null
      */
     public byte[] getEncryptedData() {
@@ -115,7 +115,7 @@ public class Payload extends DataStructureImpl {
     }
 
      /**
-      * The encrypted data.
+      * <p>The encrypted data.
       *
       * @param data the encrypted message body, at most 64KB
       * @throws IllegalArgumentException if bigger than 64KB
@@ -126,7 +126,7 @@ public class Payload extends DataStructureImpl {
     }
 
     /**
-     * Size in bytes.
+     * <p>Size in bytes.
      * @return the size in bytes
      */
     public int getSize() {
@@ -135,7 +135,7 @@ public class Payload extends DataStructureImpl {
         else return 0;
     }
 
-    /** Reads this payload from an input stream (4-byte length-prefixed data). */
+    /** <p>Reads this payload from an input stream (4-byte length-prefixed data). */
     @Override
     public void readBytes(InputStream in) throws DataFormatException, IOException {
         int size = (int) DataHelper.readLong(in, 4);
@@ -145,7 +145,7 @@ public class Payload extends DataStructureImpl {
         if (read != size) throw new DataFormatException("Incorrect number of bytes read in the payload structure");
     }
 
-    /** Writes this payload to an output stream (4-byte length-prefixed data). */
+    /** <p>Writes this payload to an output stream (4-byte length-prefixed data). */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if (_encryptedData == null) throw new DataFormatException("Not yet encrypted.  Please set the encrypted data");
@@ -154,7 +154,7 @@ public class Payload extends DataStructureImpl {
     }
 
     /**
-     * Writes the encrypted payload to the target array.
+     * <p>Writes the encrypted payload to the target array.
      *
      * @param target the array to write the 4-byte length prefix and encrypted body into
      * @param offset the index in target where the 4-byte length prefix is written
@@ -168,7 +168,7 @@ public class Payload extends DataStructureImpl {
         return 4 + _encryptedData.length;
     }
 
-    /** Compares this payload with another object for equality. */
+    /** <p>Compares this payload with another object for equality. */
     @Override
     public boolean equals(Object object) {
         if (object == this) return true;
@@ -177,13 +177,13 @@ public class Payload extends DataStructureImpl {
         return Arrays.equals(_unencryptedData, p.getUnencryptedData()) && Arrays.equals(_encryptedData, p.getEncryptedData());
     }
 
-    /** Hash code based on the encrypted or unencrypted data. */
+    /** <p>Hash code based on the encrypted or unencrypted data. */
     @Override
     public int hashCode() {
         return DataHelper.hashCode(_encryptedData != null ? _encryptedData : _unencryptedData);
     }
 
-    /** Returns a string representation of this payload. */
+    /** <p>Returns a string representation of this payload. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(32); // NOPMD - AvoidUnnecessaryStringBuilderCreation

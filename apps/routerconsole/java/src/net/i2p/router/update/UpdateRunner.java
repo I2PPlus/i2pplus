@@ -22,52 +22,52 @@ import net.i2p.util.SSLEepGet;
 import net.i2p.util.VersionComparator;
 
 /**
- * The downloader for router signed updates,
+ * <p>The downloader for router signed updates,
  * and the base class for all the other Checkers and Runners.
  *
  * @since 0.9.4 moved from {@link UpdateHandler}
  */
 class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusListener {
-    /** Router context. */
+    /** <p>Router context. */
     protected final RouterContext _context;
-    /** Class logger. */
+    /** <p>Class logger. */
     protected final Log _log;
-    /** Update manager. */
+    /** <p>Update manager. */
     protected final ConsoleUpdateManager _mgr;
-    /** Update type. */
+    /** <p>Update type. */
     protected final UpdateType _type;
-    /** Update method. */
+    /** <p>Update method. */
     protected final UpdateMethod _method;
-    /** List of update URIs. */
+    /** <p>List of update URIs. */
     protected final List<URI> _urls;
-    /** Temporary file for the update download. */
+    /** <p>Temporary file for the update download. */
     protected final String _updateFile;
-    /** Whether the runner is currently running. */
+    /** <p>Whether the runner is currently running. */
     protected volatile boolean _isRunning;
-    /** Whether the update completed. */
+    /** <p>Whether the update completed. */
     protected boolean done;
-    /** The current EepGet instance. */
+    /** <p>The current EepGet instance. */
     protected EepGet _get;
-    /** Tells the listeners what mode we are in - set to true in extending classes for checks. */
+    /** <p>Tells the listeners what mode we are in - set to true in extending classes for checks. */
     protected boolean _isPartial;
-    /** Set by the listeners on completion. */
+    /** <p>Set by the listeners on completion. */
     protected String _newVersion;
-    /** 56 byte header, only used for suds. */
+    /** <p>56 byte header, only used for suds. */
     protected final ByteArrayOutputStream _baos;
-    /** Current URI being fetched. */
+    /** <p>Current URI being fetched. */
     protected URI _currentURI;
-    /** Current router version for comparison. */
+    /** <p>Current router version for comparison. */
     private final String _currentVersion;
 
-    /** Connect timeout in ms. */
+    /** <p>Connect timeout in ms. */
     protected static final long CONNECT_TIMEOUT = (long) 55*1000;
-    /** Inactivity timeout with proxy in ms. */
+    /** <p>Inactivity timeout with proxy in ms. */
     protected static final long INACTIVITY_TIMEOUT = 5 * (long) 60 * 1000;
-    /** Inactivity timeout without proxy in ms. */
+    /** <p>Inactivity timeout without proxy in ms. */
     protected static final long NOPROXY_INACTIVITY_TIMEOUT = (long) 60*1000;
 
     /**
-     * Uses router version for partial checks.
+     * <p>Uses router version for partial checks.
      *
      * @param ctx the router context supplying the logger and temp directory
      * @param mgr the update manager notified of progress and results
@@ -79,7 +79,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * Uses router version for partial checks.
+     * <p>Uses router version for partial checks.
      *
      * @param ctx the router context supplying the logger and temp directory
      * @param mgr the update manager notified of progress and results
@@ -94,7 +94,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * Constructor with explicit current version.
+     * <p>Constructor with explicit current version.
      *
      * @param ctx the router context supplying the logger and temp directory
      * @param mgr the update manager notified of progress and results
@@ -109,7 +109,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * Full constructor.
+     * <p>Full constructor.
      *
      * @param ctx the router context supplying the logger and temp directory
      * @param mgr the update manager notified of progress and results
@@ -137,13 +137,13 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     // begin UpdateTask methods
 
     /**
-     * Whether running.
+     * <p>Whether running.
      * @return true while an update is in progress
      */
     public boolean isRunning() { return _isRunning; }
 
     /**
-     * Clears the running flag and interrupts any update in progress.
+     * <p>Clears the running flag and interrupts any update in progress.
      */
     public void shutdown() {
         _isRunning = false;
@@ -151,25 +151,25 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * Returns what kind of update this runner handles.
+     * <p>Returns what kind of update this runner handles.
      * @return the UpdateType this runner was created for
      */
     public UpdateType getType() { return _type; }
 
     /**
-     * Returns how the update is fetched, such as HTTP or torrent.
+     * <p>Returns how the update is fetched, such as HTTP or torrent.
      * @return the UpdateMethod this runner was created for
      */
     public UpdateMethod getMethod() { return _method; }
 
     /**
-     * U r i.
+     * <p>U r i.
      * @return the u r i
      */
     public URI getURI() { return _currentURI; }
 
     /**
-     * I d.
+     * <p>I d.
      * @return the i d
      */
     public String getID() { return ""; }
@@ -177,7 +177,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     // end UpdateTask methods
 
     /**
-     * Runs the update, reporting any failure to the update manager.
+     * <p>Runs the update, reporting any failure to the update manager.
      */
     @Override
     public void run() {
@@ -192,7 +192,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * Loop through the entire list of update URLs.
+     * <p>Loop through the entire list of update URLs.
      * For each one, first get the version from the first 56 bytes and see if
      * it is newer than what we are running now.
      * If it is, get the whole thing.
@@ -300,7 +300,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * An attempt failed. We do not abort here - EepGet retries on its own -
+     * <p>An attempt failed. We do not abort here - EepGet retries on its own -
      * so this only reports the failure to the user.
      * <p>
      * First of the EepGet listeners below; the same listeners are used for
@@ -313,7 +313,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * Download progress callback; updates the console status line with the
+     * <p>Download progress callback; updates the console status line with the
      * bytes transferred so far. Ignored in partial-update mode, where the
      * byte counts cover the whole archive, not the pending range.
      */
@@ -329,7 +329,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * Download finished. In partial-update mode extracts the new version
+     * <p>Download finished. In partial-update mode extracts the new version
      * from the downloaded data and compares it with what we have now,
      * returning without an update if it is not newer; otherwise hands the
      * update off to the update manager, which verifies the signature.
@@ -358,7 +358,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * One download attempt failed for good; EepGet retries on its own, so
+     * <p>One download attempt failed for good; EepGet retries on its own, so
      * this reports the failure to the update manager for the console.
      */
     public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {
@@ -372,32 +372,32 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     }
 
     /**
-     * HTTP response headers are not used to determine the update version.
+     * <p>HTTP response headers are not used to determine the update version.
      */
     public void headerReceived(String url, int attemptNum, String key, String val) { /* nop */ }
 
     /**
-     * A retry is starting. Retries are counted by {@link EepGet}, which reports the
+     * <p>A retry is starting. Retries are counted by {@link EepGet}, which reports the
      * final failure through {@link #transferFailed}, so there is nothing to do.
      */
     public void attempting(String url) { /* nop */ }
 
     /**
-     * Report progress to the user.
+     * <p>Report progress to the user.
      *
      * @param s the progress line to show, already translated
      */
     protected void updateStatus(String s) {_mgr.notifyProgress(this, s);}
 
     /**
-     * Wrap a URL in an anchor tag for display.
+     * <p>Wrap a URL in an anchor tag for display.
      * @param url the URL to link to
      * @return the anchor-tagged HTML for that URL
      */
     protected static String linkify(String url) {return ConsoleUpdateManager.linkify(url);}
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the message key to look up
      * @return the translated text, or the key itself if there is no translation
@@ -405,7 +405,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     protected String _t(String s) {return _mgr._t(s);}
 
     /**
-     * Translate a string with a parameter.
+     * <p>Translate a string with a parameter.
      *
      * @param s the message key to look up
      * @param o substituted for {0} in the message
@@ -414,7 +414,7 @@ class UpdateRunner extends I2PAppThread implements UpdateTask, EepGet.StatusList
     protected String _t(String s, Object o) {return _mgr._t(s, o);}
 
     /**
-     * Handler summary for log messages.
+     * <p>Handler summary for log messages.
      *
      * @return the class name, type, ID, method and URI
      */

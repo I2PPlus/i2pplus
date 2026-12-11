@@ -12,18 +12,18 @@ package edu.internet2.ndt;
  */
 
 /**
- * Utility class for parsing user agent strings to extract browser and OS information.
+ * <p>Utility class for parsing user agent strings to extract browser and OS information.
  */
 public class UserAgentTools {
 
     /**
-     * The parsers below are static and hold no configuration, so an instance carries
+     * <p>The parsers below are static and hold no configuration, so an instance carries
      * nothing.
      */
     public UserAgentTools() {}
 
     /**
-     * Bundle three parsed fields into the fixed-shape result array callers expect.
+     * <p>Bundle three parsed fields into the fixed-shape result array callers expect.
      *
      * @param a the browser name, or "?" when it could not be determined
      * @param b the browser version, or "?" when it could not be determined
@@ -39,7 +39,7 @@ public class UserAgentTools {
     }
 
     /**
-     * Extract the browser and OS fields from a User-Agent header.
+     * <p>Extract the browser and OS fields from a User-Agent header.
      *
      * @param userAgent the raw header value, which is ignored here because NDT
      *                  reports unknown for every field it does not recognize

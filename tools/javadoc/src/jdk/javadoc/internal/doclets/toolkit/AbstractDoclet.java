@@ -47,12 +47,12 @@ import jdk.javadoc.internal.doclets.toolkit.util.Utils;
 import static javax.tools.Diagnostic.Kind.*;
 
 /**
- * An abstract implementation of a Doclet.
+ * <p>An abstract implementation of a Doclet.
  */
 public abstract class AbstractDoclet implements Doclet {
 
     /**
-     * The global configuration information for this run.
+     * <p>The global configuration information for this run.
      */
     private BaseConfiguration configuration;
 
@@ -64,7 +64,7 @@ public abstract class AbstractDoclet implements Doclet {
     protected Utils utils;
 
     /**
-     * The method that starts the execution of the doclet.
+     * <p>The method that starts the execution of the doclet.
      *
      * @param docEnv   the {@link DocletEnvironment}.
      * @return true if the doclet executed without error.  False otherwise.
@@ -136,7 +136,7 @@ public abstract class AbstractDoclet implements Doclet {
     }
 
     /**
-     * Returns the SourceVersion indicating the features supported by this doclet.
+     * <p>Returns the SourceVersion indicating the features supported by this doclet.
      *
      * @return SourceVersion
      */
@@ -146,14 +146,14 @@ public abstract class AbstractDoclet implements Doclet {
     }
 
     /**
-     * Create the configuration instance and returns it.
+     * <p>Create the configuration instance and returns it.
      *
      * @return the configuration of the doclet.
      */
     public abstract BaseConfiguration getConfiguration();
 
     /**
-     * Generates the documentation: the class pages, then the element-list file,
+     * <p>Generates the documentation: the class pages, then the element-list file,
      * then the package pages, then everything a subclass doclet adds. The class
      * pages come first because the index is filled as they are written, and the
      * index files are among the last things written.
@@ -185,7 +185,7 @@ public abstract class AbstractDoclet implements Doclet {
     }
 
     /**
-     * Generate additional documentation that is added to the API documentation.
+     * <p>Generate additional documentation that is added to the API documentation.
      *
      * @param classTree the data structure representing the class tree
      * @throws DocletException if there is a problem while generating the documentation
@@ -193,7 +193,7 @@ public abstract class AbstractDoclet implements Doclet {
     protected void generateOtherFiles(ClassTree classTree) throws DocletException { }
 
     /**
-     * Generate the package documentation.
+     * <p>Generate the package documentation.
      *
      * @param classTree the data structure representing the class tree
      * @throws DocletException if there is a problem while generating the documentation
@@ -201,7 +201,7 @@ public abstract class AbstractDoclet implements Doclet {
     protected abstract void generatePackageFiles(ClassTree classTree) throws DocletException;
 
     /**
-     * Generate the class documentation.
+     * <p>Generate the class documentation.
      *
      * @param arr the set of types to be documented
      * @param classTree the data structure representing the class tree
@@ -211,7 +211,7 @@ public abstract class AbstractDoclet implements Doclet {
             throws DocletException;
 
     /**
-     * Iterate through all classes and construct documentation for them.
+     * <p>Iterate through all classes and construct documentation for them.
      *
      * @param classTree the data structure representing the class tree
      * @throws DocletException if there is a problem while generating the documentation

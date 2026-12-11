@@ -1,25 +1,25 @@
 package net.i2p.i2ptunnel.access;
 
 /**
- * Connection threshold definition.
+ * <p>Connection threshold definition.
  * <p>
  * Defined by maximum connection attempts over a time period in seconds.
  *
  */
 class Threshold {
 
-    /** A Threshold that is never breached. */
+    /** <p>A Threshold that is never breached. */
     static final Threshold ALLOW = new Threshold(Integer.MAX_VALUE, 1);
-    /** A Threshold that is always breached. */
+    /** <p>A Threshold that is always breached. */
     static final Threshold DENY = new Threshold(0, 1);
 
-    /** Connections allowed in the window. */
+    /** <p>Connections allowed in the window. */
     private final int connections;
-    /** Length of the window, in seconds. */
+    /** <p>Length of the window, in seconds. */
     private final int seconds;
 
     /**
-     * Pairs an access count with the sliding window it is measured over,
+     * <p>Pairs an access count with the sliding window it is measured over,
      * rejecting a negative count or a window under one second.
      *
      * @param connections the number of accesses allowed in the window, not negative
@@ -35,7 +35,7 @@ class Threshold {
     }
 
     /**
-     * The connection count that defines a breach of this threshold.
+     * <p>The connection count that defines a breach of this threshold.
      *
      * @return the maximum connections permitted within the window
      */
@@ -44,7 +44,7 @@ class Threshold {
     }
 
     /**
-     * The sliding window over which connecting attempts are counted.
+     * <p>The sliding window over which connecting attempts are counted.
      *
      * @return the window length in seconds, always at least 1
      */
@@ -53,7 +53,7 @@ class Threshold {
     }
 
     /**
-     * Two thresholds are equal when both the connection count and the window
+     * <p>Two thresholds are equal when both the connection count and the window
      * length match, so the access-filter reload can tell whether a listed
      * destination's rule actually changed and rebuild its tracker if so.
      *
@@ -71,7 +71,7 @@ class Threshold {
     }
 
     /**
-     * Hash code consistent with {@link #equals}.
+     * <p>Hash code consistent with {@link #equals}.
      *
      * @return hash of the count and window pair
      */

@@ -6,7 +6,7 @@
 package org.cybergarage.upnp.event;
 
 /**
- * Interface for receiving UPnP event notifications.
+ * <p>Interface for receiving UPnP event notifications.
  *
  * <p>This interface defines the contract for objects that wish to receive event notifications from
  * UPnP services. It provides a callback mechanism for handling incoming event messages containing
@@ -29,7 +29,7 @@ package org.cybergarage.upnp.event;
  */
 public interface EventListener {
     /**
-     * Called when an event notification is received from a UPnP service.
+     * <p>Called when an event notification is received from a UPnP service.
      *
      * @param uuid the subscription UUID identifying the subscription
      * @param seq the sequence number of this event notification

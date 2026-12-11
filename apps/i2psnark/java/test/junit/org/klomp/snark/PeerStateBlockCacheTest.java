@@ -11,7 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The pooled block buffers, and what happens to them when the chunk size changes
+ * <p>The pooled block buffers, and what happens to them when the chunk size changes
  * under a running download.
  *
  * <p>The hazard the caching introduces: the pool is kept in a field instead of being
@@ -28,36 +28,36 @@ import org.junit.Test;
  */
 public class PeerStateBlockCacheTest {
 
-    /** A chunk size to start at, well away from the other one used here. */
+    /** <p>A chunk size to start at, well away from the other one used here. */
     private static final int CHUNK_A = 16 * 1024;
 
-    /** The chunk size a running download is moved to. */
+    /** <p>The chunk size a running download is moved to. */
     private static final int CHUNK_B = 32 * 1024;
 
-    /** The per-request cap both cases run under. */
+    /** <p>The per-request cap both cases run under. */
     private static final int MAX_PART = 1024 * 1024;
 
-    /** Pipeline floor to put back afterwards. */
+    /** <p>Pipeline floor to put back afterwards. */
     private int _savedMin;
 
-    /** Pipeline ceiling to put back afterwards. */
+    /** <p>Pipeline ceiling to put back afterwards. */
     private int _savedMax;
 
-    /** Chunk size to put back afterwards. */
+    /** <p>Chunk size to put back afterwards. */
     private int _savedPartsize;
 
-    /** Per-request cap to put back afterwards. */
+    /** <p>Per-request cap to put back afterwards. */
     private int _savedMaxPartsize;
 
     /**
-     * A fixture group for the block buffer pool; it holds no state of its own.
+     * <p>A fixture group for the block buffer pool; it holds no state of its own.
      *
      * @since 0.9.72+
      */
     public PeerStateBlockCacheTest() {}
 
     /**
-     * Remembers the pipeline settings every case changes, so the suite is left with
+     * <p>Remembers the pipeline settings every case changes, so the suite is left with
      * the chunk size it expects.
      */
     @Before
@@ -69,7 +69,7 @@ public class PeerStateBlockCacheTest {
     }
 
     /**
-     * Puts the pipeline settings, and with them the pool the block path uses, back
+     * <p>Puts the pipeline settings, and with them the pool the block path uses, back
      * as the suite had them.
      */
     @After
@@ -78,7 +78,7 @@ public class PeerStateBlockCacheTest {
     }
 
     /**
-     * The pool the block path acquires from is the size the chunk size says it is,
+     * <p>The pool the block path acquires from is the size the chunk size says it is,
      * and the buffer it hands out is really that long.
      */
     @Test
@@ -91,7 +91,7 @@ public class PeerStateBlockCacheTest {
     }
 
     /**
-     * Moving the chunk size moves the pool the block path uses, and the size a
+     * <p>Moving the chunk size moves the pool the block path uses, and the size a
      * buffer was acquired at still resolves to a pool that takes it back: a block in
      * flight across the change is pooled, not dropped as the wrong size.
      */
@@ -112,7 +112,7 @@ public class PeerStateBlockCacheTest {
     }
 
     /**
-     * The pool for the chunk size in force is the same object every time it is
+     * <p>The pool for the chunk size in force is the same object every time it is
      * asked for - the point of caching it is that the per-block path never goes
      * looking for it again.
      */

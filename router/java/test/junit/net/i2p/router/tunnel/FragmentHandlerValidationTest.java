@@ -20,7 +20,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests that a fragment which cannot be stored leaves no reassembly slot behind.
+ * <p>Tests that a fragment which cannot be stored leaves no reassembly slot behind.
  *
  * <p>Both parsers used to insert a {@link FragmentedMessage} into the reassembly
  * map before they knew the fragment was usable, and they only armed the 45 second
@@ -42,19 +42,19 @@ import org.junit.Test;
  */
 public class FragmentHandlerValidationTest {
 
-    /** Where the fragments begin: the IV, the checksum and the padding terminator. */
+    /** <p>Where the fragments begin: the IV, the checksum and the padding terminator. */
     private static final int FRAGMENTS = HopProcessor.IV_LENGTH + 4 + 1;
 
-    /** The delivery instruction's tunnel id, fixed so the delivery can be checked. */
+    /** <p>The delivery instruction's tunnel id, fixed so the delivery can be checked. */
     private static final long TUNNEL_ID = 42;
 
-    /** The delivery instruction's target router. */
+    /** <p>The delivery instruction's target router. */
     private static final Hash TARGET = target();
 
     private static RouterContext _context;
 
     /**
-     * A bare context is enough: the handler needs the log, the digest pool, the
+     * <p>A bare context is enough: the handler needs the log, the digest pool, the
      * stat manager and the timer, all of which a RouterContext builds itself.
      */
     @BeforeClass
@@ -64,14 +64,14 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A fixture group for the fragment parsers; it holds no state.
+     * <p>A fixture group for the fragment parsers; it holds no state.
      *
      * @since 0.9.72+
      */
     public FragmentHandlerValidationTest() {}
 
     /**
-     * An initial fragment that declares no payload at all is refused, and it
+     * <p>An initial fragment that declares no payload at all is refused, and it
      * never reaches the reassembly map.
      */
     @Test
@@ -83,7 +83,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * An initial fragment declaring more than the message holds is refused too.
+     * <p>An initial fragment declaring more than the message holds is refused too.
      * The declared size is what the reassembly would size itself to, so a peer
      * that sends 128 of these used to own the map.
      */
@@ -96,7 +96,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A follow-on fragment numbered 0 is not a follow-on fragment at all - that
+     * <p>A follow-on fragment numbered 0 is not a follow-on fragment at all - that
      * number belongs to the initial one - so it is refused without opening a slot
      * for the message it claims to continue.
      */
@@ -109,7 +109,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A follow-on fragment whose header is cut short by the end of the message is
+     * <p>A follow-on fragment whose header is cut short by the end of the message is
      * refused before any of its fields are read: here the size field is not in
      * the message at all.
      */
@@ -122,7 +122,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * Refusals do not close the map: 320 of them, twice the cap, and a real
+     * <p>Refusals do not close the map: 320 of them, twice the cap, and a real
      * two-fragment message still reassembles and is delivered, with the
      * map-full counter never incremented.
      */
@@ -152,7 +152,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A fragment that gets past the parser and is then rejected by the
+     * <p>A fragment that gets past the parser and is then rejected by the
      * reassembly - here one over the 996 byte fragment ceiling the message class
      * enforces - still has its slot taken out again, because the removal is
      * armed before the fragment is stored. An entry with no event behind it is
@@ -171,7 +171,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A two-fragment message reassembles, is delivered to the receiver with the
+     * <p>A two-fragment message reassembles, is delivered to the receiver with the
      * delivery instructions of the initial fragment, and leaves the map empty
      * with its removal cancelled.
      */
@@ -192,7 +192,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A buffer in the form the endpoint verifies: IV, the first four bytes of
+     * <p>A buffer in the form the endpoint verifies: IV, the first four bytes of
      * H(payload+IV), the padding terminator, then the fragments.
      *
      * @param fragments the fragment encodings, in order
@@ -222,7 +222,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * An initial fragment: the delivery instruction for a tunnel, the target
+     * <p>An initial fragment: the delivery instruction for a tunnel, the target
      * router, the message id, the declared size, then the payload.
      *
      * @param msgId the fragmented message id
@@ -242,7 +242,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A follow-on fragment: its number and the last flag, the message id, the
+     * <p>A follow-on fragment: its number and the last flag, the message id, the
      * declared size, then the payload.
      *
      * @param msgId the fragmented message id
@@ -262,7 +262,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * An I2NP message body the outbound endpoint can parse: type, id, expiration,
+     * <p>An I2NP message body the outbound endpoint can parse: type, id, expiration,
      * body length, checksum, then the body.
      *
      * @param body the message body to carry
@@ -280,7 +280,7 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * A fixed target router for the delivery instructions, so the delivery can be
+     * <p>A fixed target router for the delivery instructions, so the delivery can be
      * compared against it.
      *
      * @return a hash of 20 known bytes
@@ -293,20 +293,20 @@ public class FragmentHandlerValidationTest {
     }
 
     /**
-     * Counts what the endpoint hands on, and keeps the delivery instructions it
+     * <p>Counts what the endpoint hands on, and keeps the delivery instructions it
      * came with.
      */
     private static class RecordingReceiver implements FragmentHandler.DefragmentedReceiver {
 
-        /** Messages handed on so far. */
+        /** <p>Messages handed on so far. */
         private int _delivered;
-        /** The target router of the last message delivered. */
+        /** <p>The target router of the last message delivered. */
         private Hash _router;
-        /** The target tunnel of the last message delivered. */
+        /** <p>The target tunnel of the last message delivered. */
         private TunnelId _tunnel;
 
         /**
-         * Records one delivery.
+         * <p>Records one delivery.
          *
          * @param msg the reassembled I2NP message
          * @param toRouter where we are told to send the message, null means locally

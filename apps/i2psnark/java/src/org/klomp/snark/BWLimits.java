@@ -12,6 +12,7 @@ import net.i2p.client.I2PSessionException;
 import net.i2p.client.I2PSimpleClient;
 
 /**
+ * <p>
  * Retrieves bandwidth limits from an I2P router via I2CP. Caches results and updates at most once
  * every 10 minutes.
  *
@@ -23,20 +24,20 @@ import net.i2p.client.I2PSimpleClient;
  */
 public class BWLimits {
     /**
-     * Constructor. The cached limits and their timestamp are static, so an
+     * <p>Constructor. The cached limits and their timestamp are static, so an
      * instance carries no state of its own; only the static accessor is used.
      */
     public BWLimits() {}
 
-    /** The limits last read, reused until the next update. */
+    /** <p>The limits last read, reused until the next update. */
     private static int[] cachedResult = null;
-    /** When the limits were last read, in ms */
+    /** <p>When the limits were last read, in ms */
     private static long lastUpdateTime = 0L; // store time in milliseconds
-    /** Milliseconds between reads of the router's limits */
+    /** <p>Milliseconds between reads of the router's limits */
     private static final long UPDATE_INTERVAL = 10 * (long) 60 * 1000;
 
     /**
-     * Retrieves the bandwidth limits from the I2P router at the given host and port.
+     * <p>Retrieves the bandwidth limits from the I2P router at the given host and port.
      *
      * @param host the I2CP host to connect to
      * @param port the I2CP port to connect to

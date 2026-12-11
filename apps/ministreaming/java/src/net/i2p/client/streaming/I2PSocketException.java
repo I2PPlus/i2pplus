@@ -7,28 +7,28 @@ import net.i2p.data.i2cp.MessageStatusMessage;
 import net.i2p.util.Translate;
 
 /**
- * An I2P-specific IOException thrown from input and output streams,
+ * <p>An I2P-specific IOException thrown from input and output streams,
  * with a stored status code to be used for programmatic responses.
  *
  * @since 0.9.14
  */
 public class I2PSocketException extends SocketException {
 
-    /** Status code for the exception. */
+    /** <p>Status code for the exception. */
     private final int _status;
-    /** Sentinel for custom message exceptions. */
+    /** <p>Sentinel for custom message exceptions. */
     private static final int CUSTOM = -1;
-    /** Bundle name. */
+    /** <p>Bundle name. */
     private static final String BUNDLE_NAME = "net.i2p.client.streaming.messages";
 
     /**
-     * Router and I2CP status codes are 0 - 511. Start ours at 512.
+     * <p>Router and I2CP status codes are 0 - 511. Start ours at 512.
      * @since 0.9.19
      */
     public static final int STATUS_CONNECTION_RESET = 512;
 
     /**
-     * Use canned message for this status code.
+     * <p>Use canned message for this status code.
      *
      * Standard codes from the router are 0-255, defined in MessageStatusMessage.
      * Standard codes from client-side I2CP are 256-511, defined in SendMessageStatusListener.
@@ -42,7 +42,7 @@ public class I2PSocketException extends SocketException {
     }
 
     /**
-     * Use message provided.
+     * <p>Use message provided.
      *
      * @param message the detail message
      */
@@ -52,7 +52,7 @@ public class I2PSocketException extends SocketException {
     }
 
     /**
-     * For programmatic action based on specific failure code.
+     * <p>For programmatic action based on specific failure code.
      *
      * @return the failure code, either a {@code MessageStatusMessage} status
      * supplied to the integer constructor or {@code -1} when the
@@ -63,7 +63,7 @@ public class I2PSocketException extends SocketException {
     }
 
     /**
-     * For programmatic action based on specific failure code.
+     * <p>For programmatic action based on specific failure code.
      *
      * @return canned message based on status in int constructor or message from String constructor
      */
@@ -142,7 +142,7 @@ public class I2PSocketException extends SocketException {
     }
 
     /**
-     * Looks up the message in the exception's translation bundle.
+     * <p>Looks up the message in the exception's translation bundle.
      * @return the localized message
      */
     @Override
@@ -154,7 +154,7 @@ public class I2PSocketException extends SocketException {
     }
 
     /**
-     * Looks a string up in this class's translation bundle.
+     * <p>Looks a string up in this class's translation bundle.
      *
      * @param s the string to look up
      * @return the localized string, or s itself when no translation exists
@@ -164,7 +164,7 @@ public class I2PSocketException extends SocketException {
     }
 
     /**
-     * Tag for translation.
+     * <p>Tag for translation.
      *
      * @param s the string to mark for extraction
      * @return the string, unchanged and untranslated

@@ -1,7 +1,7 @@
 package net.i2p.router.util;
 
 /**
- * Interface for priority queue entries with sequence tracking.
+ * <p>Interface for priority queue entries with sequence tracking.
  * <p>
  * Defines the contract for elements stored in priority-based
  * blocking queues. Provides methods for accessing priority
@@ -17,21 +17,21 @@ package net.i2p.router.util;
 public interface PQEntry {
 
     /**
-     * Higher is higher priority.
+     * <p>Higher is higher priority.
      *
      * @return the priority value
      */
     public int getPriority();
 
     /**
-     * Set the sequence number for FIFO ordering.
+     * <p>Set the sequence number for FIFO ordering.
      *
      * @param num the sequence number
      */
     public void setSeqNum(long num);
 
     /**
-     * Needed to ensure FIFO ordering within a single priority.
+     * <p>Needed to ensure FIFO ordering within a single priority.
      *
      * @return the sequence number
      */

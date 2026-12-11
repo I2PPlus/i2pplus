@@ -15,7 +15,7 @@ import org.cybergarage.xml.Parser;
 import org.cybergarage.xml.ParserException;
 
 /**
- * Represents a SOAP (Simple Object Access Protocol) request message.
+ * <p>Represents a SOAP (Simple Object Access Protocol) request message.
  *
  * <p>This class extends HTTPRequest to handle SOAP protocol messages used in UPnP control
  * operations. It provides functionality for creating and parsing SOAP requests with proper XML
@@ -36,7 +36,7 @@ import org.cybergarage.xml.ParserException;
  *
  */
 public class SOAPRequest extends HTTPRequest {
-    /** Header naming the action a SOAP request carries. */
+    /** <p>Header naming the action a SOAP request carries. */
     private static final String SOAPACTION = HTTP.SOAP_ACTION;
 
     ////////////////////////////////////////////////
@@ -44,7 +44,7 @@ public class SOAPRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Creates a POST request carrying the SOAP content type.
+     * <p>Creates a POST request carrying the SOAP content type.
      */
     public SOAPRequest() {
         setContentType(SOAP.CONTENT_TYPE);
@@ -52,7 +52,7 @@ public class SOAPRequest extends HTTPRequest {
     }
 
     /**
-     * Adopts the headers and body of an existing HTTP request.
+     * <p>Adopts the headers and body of an existing HTTP request.
      *
      * @param httpReq the HTTP request whose headers and body this SOAP request copies
      */
@@ -65,7 +65,7 @@ public class SOAPRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Set the SOAP action header.
+     * <p>Set the SOAP action header.
      *
      * @param action the SOAP action to set
      */
@@ -74,7 +74,7 @@ public class SOAPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the SOAP action header value.
+     * <p>Return the SOAP action header value.
      *
      * @return the SOAP action header value
      */
@@ -83,7 +83,7 @@ public class SOAPRequest extends HTTPRequest {
     }
 
     /**
-     * Check if the SOAP action matches the given value.
+     * <p>Check if the SOAP action matches the given value.
      *
      * @param value value to compare
      * @return true if the SOAP action matches the given value
@@ -102,7 +102,7 @@ public class SOAPRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Post a SOAP message to the target host and port.
+     * <p>Post a SOAP message to the target host and port.
      *
      * @param host the target host
      * @param port the target port
@@ -135,7 +135,7 @@ public class SOAPRequest extends HTTPRequest {
     private Node rootNode;
 
     /**
-     * Records the parsed body of the request.
+     * <p>Records the parsed body of the request.
      *
      * @param node the root of the SOAP body
      */
@@ -144,7 +144,7 @@ public class SOAPRequest extends HTTPRequest {
     }
 
     /**
-     * Parses and caches the body if it has not been parsed.
+     * <p>Parses and caches the body if it has not been parsed.
      *
      * @return the root of the SOAP body
      */
@@ -168,7 +168,7 @@ public class SOAPRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Set the SOAP envelope node.
+     * <p>Set the SOAP envelope node.
      *
      * @param node the envelope node to set
      */
@@ -177,7 +177,7 @@ public class SOAPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the SOAP envelope node.
+     * <p>Return the SOAP envelope node.
      *
      * @return the envelope node
      */
@@ -186,7 +186,7 @@ public class SOAPRequest extends HTTPRequest {
     }
 
     /**
-     * Return the SOAP body node.
+     * <p>Return the SOAP body node.
      *
      * @return the body node, or null if not available
      */
@@ -202,7 +202,7 @@ public class SOAPRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Set the XML content from a node.
+     * <p>Set the XML content from a node.
      *
      * @param node the node to set as content
      */
@@ -219,7 +219,7 @@ public class SOAPRequest extends HTTPRequest {
     ////////////////////////////////////////////////
 
     /**
-     * Writes the request and its root element to the debug log.
+     * <p>Writes the request and its root element to the debug log.
      */
     public void print() {
         Debug.message(toString());

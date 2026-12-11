@@ -30,18 +30,18 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Abstract base class for managing system tray icons and menus for I2P.
+ * <p>Abstract base class for managing system tray icons and menus for I2P.
  * Handles tray icon lifecycle, notifications, and provides platform-specific
  * menu creation for both AWT and Swing implementations.
  */
 abstract class TrayManager {
 
     /**
-     * The router context the tray manager runs in.
+     * <p>The router context the tray manager runs in.
      */
     protected final I2PAppContext _appContext;
     /**
-     * True to build Swing menu items, false for plain AWT.
+     * <p>True to build Swing menu items, false for plain AWT.
      */
     protected final boolean _useSwing;
     ///The tray area, or null if unsupported
@@ -49,41 +49,41 @@ abstract class TrayManager {
     ///Our tray icon, or null if unsupported
     protected TrayIcon trayIcon;
     /**
-     * Whether tray notifications are currently shown, defaults to true.
+     * <p>Whether tray notifications are currently shown, defaults to true.
      */
     protected volatile boolean _showNotifications;
     /**
-     * _notificationItem1.
+     * <p>_notificationItem1.
      */
     protected MenuItem  _notificationItem1;
     /**
-     * _notificationItem2.
+     * <p>_notificationItem2.
      */
     protected MenuItem  _notificationItem2;
     /**
-     * _jnotificationItem1.
+     * <p>_jnotificationItem1.
      */
     protected JMenuItem _jnotificationItem1;
     /**
-     * _jnotificationItem2.
+     * <p>_jnotificationItem2.
      */
     protected JMenuItem _jnotificationItem2;
 
-    /** Where the tray icons are loaded from. */
+    /** <p>Where the tray icons are loaded from. */
     private static final String PNG_DIR = "/desktopgui/resources/images/";
-    /** Icon used on macOS. */
+    /** <p>Icon used on macOS. */
     private static final String MAC_ICON = "itoopie_black_24.png";
-    /** Icon used on Windows. */
+    /** <p>Icon used on Windows. */
     private static final String WIN_ICON = "itoopie_white_24.png";
-    /** Icon used on Linux. */
+    /** <p>Icon used on Linux. */
     private static final String LIN_ICON = "logo.png";
     /**
-     * Config key holding the tray notification preference.
+     * <p>Config key holding the tray notification preference.
      */
     protected static final String PROP_NOTIFICATIONS = "desktopgui.showNotifications";
 
     /**
-     * Create a new tray manager.
+     * <p>Create a new tray manager.
      *
      * @param ctx the I2P application context
      * @param useSwing true to use Swing components, false for AWT
@@ -94,7 +94,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Add the tray icon to the system tray and start everything up.
+     * <p>Add the tray icon to the system tray and start everything up.
      *
      * @throws AWTException if the system tray is not supported
      */
@@ -116,7 +116,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Create an AWT tray icon with popup menu.
+     * <p>Create an AWT tray icon with popup menu.
      *
      * @param tooltip the tooltip text
      * @return the tray icon
@@ -138,7 +138,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Create a Swing tray icon with {@link JPopupMenu}.
+     * <p>Create a Swing tray icon with {@link JPopupMenu}.
      *
      * @param tooltip the tooltip text
      * @return the tray icon
@@ -206,7 +206,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Remove the tray icon from the system tray.
+     * <p>Remove the tray icon from the system tray.
      *
      * @since 0.9.26
      */
@@ -219,7 +219,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Update the tray menu when the language changes.
+     * <p>Update the tray menu when the language changes.
      */
     public synchronized void languageChanged() {
         if (trayIcon != null && !_useSwing)
@@ -227,26 +227,26 @@ abstract class TrayManager {
     }
 
     /**
-     * Build a popup menu, adding callbacks to the different items.
+     * <p>Build a popup menu, adding callbacks to the different items.
      * @return the AWT menu to install on the tray icon
      */
     protected abstract PopupMenu getMainMenu();
 
     /**
-     * Build a popup menu, adding callbacks to the different items.
+     * <p>Build a popup menu, adding callbacks to the different items.
      * @return the Swing menu to install, for the headless-capable path
      * @since 0.9.26
      */
     protected abstract JPopupMenu getSwingMainMenu();
 
     /**
-     * Update the menu.
+     * <p>Update the menu.
      * @since 0.9.26
      */
     protected abstract void updateMenu();
 
     /**
-     * Get tray icon image from the desktopgui resources in the jar file.
+     * <p>Get tray icon image from the desktopgui resources in the jar file.
      * @return image used for the tray icon
      * @throws AWTException if image not found
      */
@@ -266,7 +266,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Send a notification to the user.
+     * <p>Send a notification to the user.
      *
      * @param priority severity of the message, tested against the Log level constants to pick the tray balloon type
      * @param title for the popup, translated
@@ -297,7 +297,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Does not save. See InternalTrayManager.
+     * <p>Does not save. See InternalTrayManager.
      *
      * @param enable true to display notifications, false to suppress them
      * @since 0.9.58 moved up from {@link InternalTrayManager}
@@ -307,7 +307,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Initializes _notificationItem 1 and 2.
+     * <p>Initializes _notificationItem 1 and 2.
      *
      * @since 0.9.58 pulled out of InternalTrayManager
      */
@@ -344,7 +344,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Initializes _jnotificationItem 1 and 2.
+     * <p>Initializes _jnotificationItem 1 and 2.
      *
      * @since 0.9.58 pulled out of InternalTrayManager
      */
@@ -381,7 +381,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the string to translate
      * @return the translated string
@@ -391,7 +391,7 @@ abstract class TrayManager {
     }
 
     /**
-     * Translate a string with one parameter.
+     * <p>Translate a string with one parameter.
      *
      * @param s the string to translate
      * @param o the parameter to insert

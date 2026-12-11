@@ -8,23 +8,23 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Authentication token for I2PControl API access.
+ * <p>Authentication token for I2PControl API access.
  * Provides time-limited authentication tokens for secure API access.
  */
 public class AuthToken {
-    /** The VALIDITY_TIME. */
+    /** <p>The VALIDITY_TIME. */
     static final int VALIDITY_TIME = 1; // Measured in days
-    /** Format for writing and reading the expiry date. */
+    /** <p>Format for writing and reading the expiry date. */
     private static final ThreadLocal<DateFormat> EXPIRY_FORMAT = ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US));
-    /** The manager that issued this token. */
+    /** <p>The manager that issued this token. */
     private final SecurityManager _secMan;
-    /** Identifies the user the token belongs to. */
+    /** <p>Identifies the user the token belongs to. */
     private final String id;
-    /** When the token stops being accepted. */
+    /** <p>When the token stops being accepted. */
     private final Date expiry;
 
     /**
-     * Creates a token from a password hash.
+     * <p>Creates a token from a password hash.
      *
      * @param secMan the security manager
      * @param password the password to hash
@@ -37,7 +37,7 @@ public class AuthToken {
     }
 
     /**
-     * The unique token ID.
+     * <p>The unique token ID.
      *
      * @return the token ID
      */
@@ -46,7 +46,7 @@ public class AuthToken {
     }
 
     /**
-     * Checks whether the AuthToken has expired.
+     * <p>Checks whether the AuthToken has expired.
      *
      * @return True if AuthToken hasn't expired. False in any other case.
      */
@@ -55,7 +55,7 @@ public class AuthToken {
     }
 
     /**
-     * The expiry time as a formatted string.
+     * <p>The expiry time as a formatted string.
      *
      * @return the expiry time string
      */
@@ -64,7 +64,7 @@ public class AuthToken {
     }
 
     /**
-     * The token ID as a string.
+     * <p>The token ID as a string.
      *
      * @return the token ID
      */
@@ -74,7 +74,7 @@ public class AuthToken {
     }
 
     /**
-     * Hash code based on the token ID.
+     * <p>Hash code based on the token ID.
      *
      * @return the hash code
      */
@@ -84,7 +84,7 @@ public class AuthToken {
     }
 
     /**
-     * Equality based on the token ID.
+     * <p>Equality based on the token ID.
      *
      * @param o the object to compare
      * @return true if equal

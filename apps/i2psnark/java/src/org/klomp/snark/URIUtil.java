@@ -21,6 +21,7 @@ package org.klomp.snark;
 import net.i2p.data.DataHelper;
 
 /**
+ * <p>
  * URI Holder. This class assists with the decoding and encoding or HTTP URI's. It differs from the
  * java.net.URL class as it does not provide communications ability, but it does assist with query
  * string formatting.
@@ -35,12 +36,12 @@ import net.i2p.data.DataHelper;
 public class URIUtil {
 
     /**
-     * The encode and decode helpers below are static, so an instance carries nothing.
+     * <p>The encode and decode helpers below are static, so an instance carries nothing.
      */
     public URIUtil() {}
 
     /**
-     * Encode a URI path. This is the same encoding offered by URLEncoder, except that the '/'
+     * <p>Encode a URI path. This is the same encoding offered by URLEncoder, except that the '/'
      * character is not encoded.
      *
      * @param path The path the encode
@@ -55,7 +56,7 @@ public class URIUtil {
     }
 
     /**
-     * Encode a URI path.
+     * <p>Encode a URI path.
      *
      * <p>Somewhat oddly, this encodes all chars &gt;= 0x80 if buf is null, (strict RFC 2396) but
      * only the control, space, and special chars if buf is non-null.
@@ -234,7 +235,7 @@ public class URIUtil {
     }
 
     /**
-     * Modded from Jetty TypeUtil.
+     * <p>Modded from Jetty TypeUtil.
      *
      * @param b the byte to encode
      * @param buf the builder to append the %XX escape to
@@ -248,7 +249,7 @@ public class URIUtil {
     }
 
     /**
-     * Append the character as one or more %XX escapes, UTF-8 encoded.
+     * <p>Append the character as one or more %XX escapes, UTF-8 encoded.
      *
      * @param c the character to encode
      * @param buf the builder to append the escapes to

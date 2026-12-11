@@ -8,7 +8,7 @@ package org.cybergarage.upnp;
 import org.cybergarage.xml.Node;
 
 /**
- * Represents an allowed value range constraint for UPnP state variables.
+ * <p>Represents an allowed value range constraint for UPnP state variables.
  *
  * <p>This class encapsulates allowed value range definitions from UPnP service descriptions. It
  * provides XML node management for state variables that have numeric ranges defined as allowed
@@ -34,18 +34,18 @@ public class AllowedValueRange {
     //  Constants
     ////////////////////////////////////////////////
 
-    /** XML element name for allowed value range in UPnP descriptions. */
+    /** <p>XML element name for allowed value range in UPnP descriptions. */
     public static final String ELEM_NAME = "allowedValueRange";
 
     ////////////////////////////////////////////////
     //  Member
     ////////////////////////////////////////////////
 
-    /** The underlying XML node containing the allowed value range data. */
+    /** <p>The underlying XML node containing the allowed value range data. */
     private Node allowedValueRangeNode;
 
     /**
-     * Get the underlying XML node.
+     * <p>Get the underlying XML node.
      * @return the underlying XML node
      */
     public Node getAllowedValueRangeNode() {
@@ -57,7 +57,7 @@ public class AllowedValueRange {
     ////////////////////////////////////////////////
 
     /**
-     * Creates an AllowedValueRange from an XML node.
+     * <p>Creates an AllowedValueRange from an XML node.
      *
      * @param node the XML node containing the allowed value range data
      */
@@ -66,7 +66,7 @@ public class AllowedValueRange {
     }
 
     /**
-     * Creates an empty AllowedValueRange with a new node structure.
+     * <p>Creates an empty AllowedValueRange with a new node structure.
      */
     public AllowedValueRange() {
         // TODO Test
@@ -78,7 +78,7 @@ public class AllowedValueRange {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the given node is an allowedValueRange element.
+     * <p>Checks if the given node is an allowedValueRange element.
      *
      * @param node the XML node to check
      * @return true if the node is an allowedValueRange element
@@ -91,11 +91,11 @@ public class AllowedValueRange {
     //  minimum
     ////////////////////////////////////////////////
 
-    /** XML node name for minimum value. */
+    /** <p>XML node name for minimum value. */
     private static final String MINIMUM = "minimum";
 
     /**
-     * Sets the minimum value for this allowed value range.
+     * <p>Sets the minimum value for this allowed value range.
      *
      * @param value the minimum value string to set
      */
@@ -104,7 +104,7 @@ public class AllowedValueRange {
     }
 
     /**
-     * Gets the minimum value for this allowed value range.
+     * <p>Gets the minimum value for this allowed value range.
      *
      * @return the minimum value as a string
      */
@@ -116,11 +116,11 @@ public class AllowedValueRange {
     //  maximum
     ////////////////////////////////////////////////
 
-    /** XML node name for maximum value. */
+    /** <p>XML node name for maximum value. */
     private static final String MAXIMUM = "maximum";
 
     /**
-     * Sets the maximum value for this allowed value range.
+     * <p>Sets the maximum value for this allowed value range.
      *
      * @param value the maximum value string to set
      */
@@ -129,7 +129,7 @@ public class AllowedValueRange {
     }
 
     /**
-     * Gets the maximum value for this allowed value range.
+     * <p>Gets the maximum value for this allowed value range.
      *
      * @return the maximum value as a string
      */
@@ -141,11 +141,11 @@ public class AllowedValueRange {
     //  width
     ////////////////////////////////////////////////
 
-    /** XML node name for step value. */
+    /** <p>XML node name for step value. */
     private static final String STEP = "step";
 
     /**
-     * Sets the step value for this allowed value range.
+     * <p>Sets the step value for this allowed value range.
      *
      * @param value the step value string to set
      */
@@ -154,7 +154,7 @@ public class AllowedValueRange {
     }
 
     /**
-     * Gets the step value for this allowed value range.
+     * <p>Gets the step value for this allowed value range.
      *
      * @return the step value as a string
      */

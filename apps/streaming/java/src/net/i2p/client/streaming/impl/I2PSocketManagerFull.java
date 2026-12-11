@@ -45,7 +45,7 @@ import net.i2p.util.ConvertToHash;
 import net.i2p.util.Log;
 
 /**
- * Centralize the coordination and multiplexing of the local client's streaming.
+ * <p>Centralize the coordination and multiplexing of the local client's streaming.
  * There should be one I2PSocketManager for each I2PSession, and if an application
  * is sending and receiving data through the streaming library using an
  * I2PSocketManager, it should not attempt to call {@link I2PSession}'s setSessionListener
@@ -55,39 +55,39 @@ import net.i2p.util.Log;
  * Direct instantiation by others is deprecated.
  */
 public class I2PSocketManagerFull implements I2PSocketManager {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the socket manager. */
+    /** <p>Logger for the socket manager. */
     private final Log _log;
-    /** The session serving this manager. */
+    /** <p>The session serving this manager. */
     private final I2PSession _session;
-    /** Extra sessions opened for bandwidth. */
+    /** <p>Extra sessions opened for bandwidth. */
     private final Set<I2PSession> _subsessions;
-    /** Options each subsession was opened with. */
+    /** <p>Options each subsession was opened with. */
     private final Map<I2PSession, ConnectionOptions> _subsessionsOptions;
-    /** The server socket wrapper for this manager. */
+    /** <p>The server socket wrapper for this manager. */
     private final I2PServerSocketFull _serverSocket;
-    /** The real server socket, null until bound. */
+    /** <p>The real server socket, null until bound. */
     private StandardServerSocket _realServerSocket;
-    /** Default options for new connections. */
+    /** <p>Default options for new connections. */
     private final ConnectionOptions _defaultOptions;
-    /** Time accept() waits, in ms. */
+    /** <p>Time accept() waits, in ms. */
     private long _acceptTimeout;
-    /** Name of this manager, for the logs. */
+    /** <p>Name of this manager, for the logs. */
     private String _name;
-    /** Counter numbering the managers. */
+    /** <p>Counter numbering the managers. */
     private static final AtomicInteger _managerId = new AtomicInteger();
-    /** The manager of the streaming connections. */
+    /** <p>The manager of the streaming connections. */
     private final ConnectionManager _connectionManager;
-    /** True once the manager is destroyed. */
+    /** <p>True once the manager is destroyed. */
     private final AtomicBoolean _isDestroyed = new AtomicBoolean();
 
     /**
-     * Does not support EC.
+     * <p>Does not support EC.
      * @since 0.9.21
      */
     private static final Set<Hash> _ecUnsupported = new HashSet<>(16);
-    /** Signature types an EC destination cannot use. */
+    /** <p>Signature types an EC destination cannot use. */
     private static final String[] EC_UNSUPPORTED_HASHES = {
         // list from http://zzz.i2p/topics/1682?page=1#p8414
         // bzr.welterde.i2p
@@ -121,11 +121,11 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     };
 
     /**
-     * Does not support Ed.
+     * <p>Does not support Ed.
      * @since 0.9.23
      */
     private static final Set<Hash> _edUnsupported = new HashSet<>(16);
-    /** Signature types an EdDSA destination cannot use. */
+    /** <p>Signature types an EdDSA destination cannot use. */
     private static final String[] ED_UNSUPPORTED_HASHES = {
         // list from http://zzz.i2p/topics/1682?page=1#p8414
         // minus those tested to support Ed
@@ -173,21 +173,21 @@ public class I2PSocketManagerFull implements I2PSocketManager {
         }
     }
 
-    /** Cached property value to detect changes. */
+    /** <p>Cached property value to detect changes. */
     private static volatile String userDsaList = "";
-    /** Destinations pinned to DSA by configuration. */
+    /** <p>Destinations pinned to DSA by configuration. */
     private static final Set<Hash> _userDsaOnly = new ConcurrentHashSet<>(4);
-    /** Config key listing the DSA-only destinations. */
+    /** <p>Config key listing the DSA-only destinations. */
     private static final String PROP_DSALIST = "i2p.streaming.dsalist";
 
     /**
-     * How long to wait for the client app to accept() before sending back CLOSE?
+     * <p>How long to wait for the client app to accept() before sending back CLOSE?
      * This includes the time waiting in the queue.  Set to 10 seconds.
      */
     private static final long ACCEPT_TIMEOUT_DEFAULT = (long) 10*1000;
 
     /**
-     * No longer supported, throws UnsupportedOperationException.
+     * <p>No longer supported, throws UnsupportedOperationException.
      *
      * @param context ignored, the call always throws
      * @param session ignored, the call always throws
@@ -203,6 +203,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
+     * <p>
      * This is what {@link net.i2p.client.streaming.I2PSocketManagerFactory#createManager} returns.
      * Direct instantiation by others is deprecated.
      *
@@ -260,7 +261,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * The properties the manager was created with, restricted to the ones that
+     * <p>The properties the manager was created with, restricted to the ones that
      * change how it connects, as {@code \n* key: value} continuation lines.
      * <p>An application may hand over its entire property set - I2PSnark passes
      * the router's own config - so the unfiltered dump re-printed router.config
@@ -291,14 +292,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Create a copy of the current options, to be used in a {@link #setDefaultOptions} call.
+     * <p>Create a copy of the current options, to be used in a {@link #setDefaultOptions} call.
      *
      * @return a copy of the current default options
      */
     public I2PSocketOptions buildOptions() { return buildOptions(null); }
 
     /**
-     * Create a modified copy of the current options, to be used in a setDefaultOptions() call.
+     * <p>Create a modified copy of the current options, to be used in a setDefaultOptions() call.
      * <p>
      * Defaults in opts are honored: a property absent from opts keeps its
      * current value rather than reverting to the default.
@@ -313,7 +314,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * The I2P session for this socket manager.
+     * <p>The I2P session for this socket manager.
      * @return the session, non-null
      */
     public I2PSession getSession() {
@@ -321,7 +322,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * For a server, you must call {@link #connect} on the returned object.
+     * <p>For a server, you must call {@link #connect} on the returned object.
      * Connecting the primary session does NOT connect any subsessions.
      * If the primary session is not connected, connecting a subsession will connect the primary session first.
      *
@@ -379,7 +380,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Sig type from the options, or the default if unset or unsupported.
+     * <p>Sig type from the options, or the default if unset or unsupported.
      * @param opts may be null
      * @return the sig type
      * @throws I2PSessionException if the options name a sig type that is
@@ -402,7 +403,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Remove the subsession.
+     * <p>Remove the subsession.
      *
      * @since 0.9.21
      */
@@ -420,7 +421,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Short base32 tag of a session's local destination, for log lines that have
+     * <p>Short base32 tag of a session's local destination, for log lines that have
      * to say which manager or subsession they are about and stay on one line.
      * {@code I2PSession.toString()} is a multi-line dump.
      *
@@ -433,7 +434,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Subsession list, not including the primary session.
+     * <p>Subsession list, not including the primary session.
      * @return a list of subsessions, non-null, does not include the primary session
      * @since 0.9.21
      */
@@ -442,7 +443,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Connection manager for this socket manager.
+     * <p>Connection manager for this socket manager.
      * @return the connection manager
      */
     public ConnectionManager getConnectionManager() {
@@ -450,7 +451,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * The accept() call.
+     * <p>The accept() call.
      * <p>
      * This only listens on the primary session. There is no way to get
      * incoming connections on a subsession.
@@ -470,7 +471,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
      /**
-      * Ping the specified peer, returning true if they replied to the ping within
+      * <p>Ping the specified peer, returning true if they replied to the ping within
       * the timeout specified, false otherwise.  This call blocks.
       * <p>
       * Uses the ports from the default options.
@@ -488,7 +489,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Ping the specified peer, returning true if they replied to the ping within
+      * <p>Ping the specified peer, returning true if they replied to the ping within
       * the timeout specified, false otherwise.  This call blocks.
       * <p>
       * Uses the ports specified.
@@ -511,7 +512,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Ping the specified peer through a specific subsession, returning true
+      * <p>Ping the specified peer through a specific subsession, returning true
       * if they replied to the ping within the timeout specified, false otherwise.
       * This call blocks.
       *
@@ -534,7 +535,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Ping the specified peer, returning true if they replied to the ping within
+      * <p>Ping the specified peer, returning true if they replied to the ping within
       * the timeout specified, false otherwise.  This call blocks.
       * <p>
       * Uses the ports specified.
@@ -558,7 +559,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Ping the specified peer through a specific subsession, returning true
+      * <p>Ping the specified peer through a specific subsession, returning true
       * if they replied to the ping within the timeout specified, false otherwise.
       * This call blocks.
       *
@@ -582,7 +583,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Set the accept timeout in milliseconds.
+      * <p>Set the accept timeout in milliseconds.
       * @param ms the accept timeout in milliseconds
       */
      public void setAcceptTimeout(long ms) {
@@ -591,14 +592,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Time accept() waits for an incoming connection.
+      * <p>Time accept() waits for an incoming connection.
       *
       * @return the timeout, in ms
       */
      public long getAcceptTimeout() { return _acceptTimeout; }
 
      /**
-      * Update the options on a running socket manager.
+      * <p>Update the options on a running socket manager.
       * Parameters in the I2PSocketOptions interface may be changed directly
       * with the setters; no need to use this method for those.
       * This does NOT update the underlying I2CP or tunnel options; use {@link #getSession()}.updateOptions() for that.
@@ -629,7 +630,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Update the options on a running subsession.
+      * <p>Update the options on a running subsession.
       * Parameters in the I2PSocketOptions interface may be changed directly
       * with the setters; no need to use this method for those.
       * This does NOT update the underlying I2CP or tunnel options, and it does not
@@ -663,7 +664,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Returns the current default options.
+      * <p>Returns the current default options.
       * This does NOT update the underlying I2CP or tunnel options;
       * use getSession().updateOptions() for that.
       * @return the default options
@@ -673,7 +674,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
      /**
-      * Returns non-null socket.
+      * <p>Returns non-null socket.
       * This method does not throw exceptions, but methods on the returned socket
       * may throw exceptions if the socket or socket manager is closed.
       * <p>
@@ -688,7 +689,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
      }
 
     /**
-     * Like getServerSocket but returns a real ServerSocket for easier porting of apps.
+     * <p>Like getServerSocket but returns a real ServerSocket for easier porting of apps.
      * <p>
      * This only listens on the primary session. There is no way to get
      * incoming connections on a subsession.
@@ -704,7 +705,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Verify the session is connected, reconnecting if needed.
+     * <p>Verify the session is connected, reconnecting if needed.
      * @throws I2PException if session is closed; this is an I2PSessionException which extends I2PException
      */
     private void verifySession() throws I2PException {
@@ -712,7 +713,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Throw unless the session is alive and ready.
+     * <p>Throw unless the session is alive and ready.
      *
      * @param session the session to check, reconnected if it is closed
      * @throws I2PException if this manager is destroyed or the closed session
@@ -728,7 +729,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Create a new connected socket. Blocks until the socket is created,
+     * <p>Create a new connected socket. Blocks until the socket is created,
      * unless the connectDelay option ({@code i2p.streaming.connectDelay}) is
      * set and greater than zero. If so this will return immediately,
      * and the client may quickly write initial data to the socket and
@@ -808,7 +809,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Update the global user DSA-only list.
+     * <p>Update the global user DSA-only list.
      * This does not affect the hardcoded Ex_UNSUPPORTED_HASHES lists above,
      * the user can only add, not remove.
      *
@@ -842,7 +843,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Create a new connected socket. Blocks until the socket is created,
+     * <p>Create a new connected socket. Blocks until the socket is created,
      * unless the connectDelay option ({@code i2p.streaming.connectDelay}) is
      * set and greater than zero in the default options. If so this will return immediately,
      * and the client may quickly write initial data to the socket and
@@ -859,7 +860,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Like connect() but returns a real Socket, and throws only IOE,
+     * <p>Like connect() but returns a real Socket, and throws only IOE,
      * for easier porting of apps.
      * @since 0.8.4
      */
@@ -868,7 +869,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Like connect() but returns a real Socket, and throws only IOE,
+     * <p>Like connect() but returns a real Socket, and throws only IOE,
      * for easier porting of apps.
      * @param timeout ms if &gt; 0, forces blocking (disables connectDelay)
      * @since 0.8.4
@@ -882,7 +883,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Like connect() but returns a real Socket, and throws only IOE,
+     * <p>Like connect() but returns a real Socket, and throws only IOE,
      * for easier porting of apps.
      *
      * @param peer the destination to connect to
@@ -903,7 +904,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Destroy the socket manager, freeing all the associated resources.  This
+     * <p>Destroy the socket manager, freeing all the associated resources.  This
      * method will block until all the managed sockets are closed.
      * <p>
      * CANNOT be restarted.
@@ -942,7 +943,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Has the socket manager been destroyed?
+     * <p>Has the socket manager been destroyed?
      *
      * @return true once {@link #destroySocketManager()} has completed; the flag is set at
      *         the start of that method, so it also guards against a second destroy
@@ -953,7 +954,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Retrieve a set of currently connected I2PSockets, either initiated locally or remotely.
+     * <p>Retrieve a set of currently connected I2PSockets, either initiated locally or remotely.
      *
      * @return set of currently connected I2PSockets
      */
@@ -968,20 +969,20 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * For logging / diagnostics only.
+     * <p>For logging / diagnostics only.
      * @return the name this manager was constructed with, suffixed with a sequence number
      * that distinguishes concurrent managers
      */
     public String getName() { return _name; }
 
     /**
-     * For logging / diagnostics only.
+     * <p>For logging / diagnostics only.
      */
     public void setName(String name) { _name = name; }
 
 
     /**
-     * Add a disconnect listener.
+     * <p>Add a disconnect listener.
      * @param lsnr the disconnect listener to add
      */
     public void addDisconnectListener(I2PSocketManager.DisconnectListener lsnr) {
@@ -989,26 +990,26 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Remove a disconnect listener.
+     * <p>Remove a disconnect listener.
      * @param lsnr the disconnect listener to remove
      */
     public void removeDisconnectListener(I2PSocketManager.DisconnectListener lsnr) {
         _connectionManager.getMessageHandler().removeDisconnectListener(lsnr);
     }
 
-    /** Lock for the pcap initialization. */
+    /** <p>Lock for the pcap initialization. */
     private static final Object _pcapInitLock = new Object();
-    /** True once the pcap writer is set up. */
+    /** <p>True once the pcap writer is set up. */
     private static boolean pcapInitialized;
-    /** The PCAP writer. */
+    /** <p>The PCAP writer. */
     static PcapWriter pcapWriter;
-    /** The PCAP property. */
+    /** <p>The PCAP property. */
     static final String PROP_PCAP = "i2p.streaming.pcap";
-    /** File name of the streaming pcap capture. */
+    /** <p>File name of the streaming pcap capture. */
     private static final String PCAP_FILE = "streaming.pcap";
 
     /**
-     * Initialize PCAP logging if the property is set.
+     * <p>Initialize PCAP logging if the property is set.
      * @param ctx the I2P application context
      */
     private static void debugInit(I2PAppContext ctx) {
@@ -1027,7 +1028,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Initial window size, Tuner delegation to ConnectionOptions.
+     * <p>Initial window size, Tuner delegation to ConnectionOptions.
      *
      * @return the initial window size
      * @since 0.9.70+
@@ -1035,14 +1036,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getInitialWindowSize() { return ConnectionOptions.getInitialWindowSize(); }
 
     /**
-     * Initial window size.
+     * <p>Initial window size.
      * @param val the new initial window size
      * @since 0.9.70+
      */
     public static void setInitialWindowSize(int val) { ConnectionOptions.setInitialWindowSize(val); }
 
     /**
-     * Initial retransmission timeout used for new connections.
+     * <p>Initial retransmission timeout used for new connections.
      *
      * @return the timeout, in ms
      * @since 0.9.70+
@@ -1050,14 +1051,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getInitialRTO() { return ConnectionOptions.getInitialRTO(); }
 
     /**
-     * Initial retransmission timeout.
+     * <p>Initial retransmission timeout.
      * @param val the new initial retransmission timeout
      * @since 0.9.70+
      */
     public static void setInitialRTO(int val) { ConnectionOptions.setInitialRTO(val); }
 
     /**
-     * Default delay before the first ACK is sent.
+     * <p>Default delay before the first ACK is sent.
      *
      * @return the delay, in ms
      * @since 0.9.70+
@@ -1065,14 +1066,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getDefaultInitialAckDelay() { return ConnectionOptions.getDefaultInitialAckDelay(); }
 
     /**
-     * Default initial ACK delay.
+     * <p>Default initial ACK delay.
      * @param val the new default initial ACK delay
      * @since 0.9.70+
      */
     public static void setDefaultInitialAckDelay(int val) { ConnectionOptions.setDefaultInitialAckDelay(val); }
 
     /**
-     * Default delay before a passive stream is flushed.
+     * <p>Default delay before a passive stream is flushed.
      *
      * @return the delay, in ms
      * @since 0.9.70+
@@ -1080,14 +1081,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getDefaultPassiveFlushDelay() { return MessageOutputStream.getDefaultPassiveFlushDelay(); }
 
     /**
-     * Default passive flush delay.
+     * <p>Default passive flush delay.
      * @param val the new default passive flush delay
      * @since 0.9.70+
      */
     public static void setDefaultPassiveFlushDelay(int val) { MessageOutputStream.setDefaultPassiveFlushDelay(val); }
 
     /**
-     * Default time an idle connection is kept before closing.
+     * <p>Default time an idle connection is kept before closing.
      *
      * @return the timeout, in ms
      * @since 0.9.70+
@@ -1095,28 +1096,28 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getDefaultInactivityTimeout() { return ConnectionOptions.getDefaultInactivityTimeout(); }
 
     /**
-     * Default inactivity timeout.
+     * <p>Default inactivity timeout.
      * @param val the new default inactivity timeout
      * @since 0.9.70+
      */
     public static void setDefaultInactivityTimeout(int val) { ConnectionOptions.setDefaultInactivityTimeout(val); }
 
     /**
-     * Maximum inbound buffer cap.
+     * <p>Maximum inbound buffer cap.
      * @return the maximum inbound buffer cap (bytes)
      * @since 0.9.70+
      */
     public static int getMaxInboundBuffer() { return ConnectionOptions.getMaxInboundBufferStatic(); }
 
     /**
-     * Maximum inbound buffer cap.
+     * <p>Maximum inbound buffer cap.
      * @param val the new maximum inbound buffer cap (bytes)
      * @since 0.9.70+
      */
     public static void setMaxInboundBuffer(int val) { ConnectionOptions.setMaxInboundBufferStatic(val); }
 
     /**
-     * The Tuner's reactive cap on concurrent streams; 0 = not armed (each manager
+     * <p>The Tuner's reactive cap on concurrent streams; 0 = not armed (each manager
      * uses its own configured {@code maxConcurrentStreams}).
      * @return the current override, or 0 if disabled
      * @since 0.9.71+
@@ -1124,7 +1125,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getMaxStreamsOverride() { return ConnectionOptions.getMaxConcurrentStreamsOverride(); }
 
     /**
-     * Arm or clear the Tuner's reactive stream-cap override. Clamped to
+     * <p>Arm or clear the Tuner's reactive stream-cap override. Clamped to
      * {@code [0, maxMaxConcurrentStreams]}; a manager enforces
      * {@code min(config, override)}.
      * @param val the new override cap, or 0 to disable
@@ -1133,7 +1134,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static void setMaxStreamsOverride(int val) { ConnectionOptions.setMaxConcurrentStreamsOverride(val); }
 
     /**
-     * The Tuner-managed default for inbound packet receive workers; 0 = no
+     * <p>The Tuner-managed default for inbound packet receive workers; 0 = no
      * override (each manager uses its configured value or the core count).
      * @return the current default worker count, or 0 if disabled
      * @since 0.9.71+
@@ -1141,7 +1142,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getReceiveWorkerThreads() { return ConnectionOptions.getReceiveWorkerThreads(); }
 
     /**
-     * Set the Tuner-managed default for inbound packet receive workers.
+     * <p>Set the Tuner-managed default for inbound packet receive workers.
      * Clamped to {@code [0, 8]}; 0 disables the override.
      * @param val the new default worker count, or 0 to disable
      * @since 0.9.71+
@@ -1149,7 +1150,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static void setReceiveWorkerThreads(int val) { ConnectionOptions.setReceiveWorkerThreads(val); }
 
     /**
-     * Apply a new receive-worker default and resize every live dispatcher to
+     * <p>Apply a new receive-worker default and resize every live dispatcher to
      * match, so existing managers (not just ones created afterwards) follow the
      * Tuner. The resize drains each dispatcher's shard queues before rebuilding,
      * so per-connection ordering and the never-drop guarantee are preserved.
@@ -1164,7 +1165,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * The operator-tunable ceiling for the Tuner's stream-cap override.
+     * <p>The operator-tunable ceiling for the Tuner's stream-cap override.
      * Reads from {@code i2p.streaming.maxMaxConcurrentStreams} in {@code router.config}.
      * @return the current ceiling
      * @since 0.9.71+
@@ -1172,14 +1173,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getMaxMaxConcurrentStreams() { return ConnectionOptions.getMaxMaxConcurrentStreams(); }
 
     /**
-     * Set the operator-tunable ceiling for the Tuner's stream-cap override.
+     * <p>Set the operator-tunable ceiling for the Tuner's stream-cap override.
      * @param val the new ceiling, clamped to [64, 8192]
      * @since 0.9.71+
      */
     public static void setMaxMaxConcurrentStreams(int val) { ConnectionOptions.setMaxMaxConcurrentStreams(val); }
 
     /**
-     * Largest SYN queue allowed, as an override set through this API.
+     * <p>Largest SYN queue allowed, as an override set through this API.
      * <p>The Tuner has no parameter for the SYN queue size, so nothing writes this
      * in a running router: it stays 0 and {@link ConnectionHandler#getMaxQueueSize}
      * falls through to {@code i2p.streaming.maxQueueSize}. The javadoc here used to
@@ -1189,7 +1190,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     private static volatile int _maxSYNQueueSize;
 
     /**
-     * Max SYN queue size override, 0 for none. See
+     * <p>Max SYN queue size override, 0 for none. See
      * {@link #_maxSYNQueueSize} for why this is 0 in a running router.
      * @return the current max SYN queue size override, or 0 if none
      * @since 0.9.71+
@@ -1197,17 +1198,17 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getMaxSYNQueueSize() { return _maxSYNQueueSize; }
 
     /**
-     * Max SYN queue size override. See {@link #_maxSYNQueueSize}.
+     * <p>Max SYN queue size override. See {@link #_maxSYNQueueSize}.
      * @param val the new max SYN queue size, 0 to fall back to the config property
      * @since 0.9.71+
      */
     public static void setMaxSYNQueueSize(int val) { _maxSYNQueueSize = val; }
 
-    /** SYN timeout scale, Tuner override. */
+    /** <p>SYN timeout scale, Tuner override. */
     private static volatile int _rttSynTimeoutScale;
 
     /**
-     * Scale factor applied to a sampled recent round-trip time when computing
+     * <p>Scale factor applied to a sampled recent round-trip time when computing
      * the adaptive SYN accept-queue timeout under tunnel stress. A slow-but-alive
      * fabric (high RTT) must keep a longer window than a fast one so that SYNs
      * aren't expired before the handshake completes. Dynamically adjustable by
@@ -1221,14 +1222,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getRttSynTimeoutScale() { return _rttSynTimeoutScale; }
 
     /**
-     * Multiplier applied to recent RTT when sizing the adaptive SYN timeout.
+     * <p>Multiplier applied to recent RTT when sizing the adaptive SYN timeout.
      * @param val the new scale factor; 0 or a negative value selects the built-in default (4)
      * @since 0.9.71+
      */
     public static void setRttSynTimeoutScale(int val) { _rttSynTimeoutScale = val; }
 
     /**
-     * SYN expiry threshold, as an override set through this API. The Tuner has no
+     * <p>SYN expiry threshold, as an override set through this API. The Tuner has no
      * parameter for it, so a running router leaves it 0 and
      * {@link ConnectionHandler#getAdaptiveSynTimeout} falls back to
      * {@link ConnectionHandler#SYN_EXPIRE_THRESHOLD_DEFAULT}.
@@ -1236,7 +1237,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     private static volatile int _synExprExpireThresh;
 
     /**
-     * Fraction (percent) of recent SYN-queue entries that must expire un-accepted
+     * <p>Fraction (percent) of recent SYN-queue entries that must expire un-accepted
      * before the adaptive timeout clamp is armed, in addition to low tunnel build
      * success. Requiring positive stall evidence keeps a slow-but-alive server from
      * being punished by its own latency.
@@ -1249,14 +1250,14 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     public static int getSynExprExpireThresh() { return _synExprExpireThresh; }
 
     /**
-     * Fraction of recent SYNs that must expire un-accepted to arm the clamp.
+     * <p>Fraction of recent SYNs that must expire un-accepted to arm the clamp.
      * @param val the new threshold percent; 100 disables the clamp entirely
      * @since 0.9.71+
      */
     public static void setSynExprExpireThresh(int val) { _synExprExpireThresh = val; }
 
     /**
-     * The accept-worker override set through this API; 0 = no override, so each
+     * <p>The accept-worker override set through this API; 0 = no override, so each
      * manager's configured {@code i2p.streaming.acceptWorkerThreads} applies.
      * The Tuner has no parameter for it, so a running router uses the config value.
      * @return the current override worker count, or 0 if disabled
@@ -1267,7 +1268,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     }
 
     /**
-     * Set the accept-worker override. Clamped to {@code [0, 16]}; 0 removes the
+     * <p>Set the accept-worker override. Clamped to {@code [0, 16]}; 0 removes the
      * override. Not Tuner-driven — see {@link #getAcceptWorkerThreads()}.
      * @param val the new override worker count, or 0 to disable
      * @since 0.9.71+

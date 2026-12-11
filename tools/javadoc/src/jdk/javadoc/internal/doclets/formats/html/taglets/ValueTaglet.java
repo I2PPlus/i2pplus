@@ -45,7 +45,7 @@ import jdk.javadoc.internal.html.Content;
 import jdk.javadoc.internal.html.Text;
 
 /**
- * An inline taglet representing the value tag. This tag should only be used with
+ * <p>An inline taglet representing the value tag. This tag should only be used with
  * constant fields that have a value.  It is used to access the value of constant
  * fields.  This inline tag has an optional field name parameter.  If the name is
  * specified, the constant value is retrieved from the specified field.  A link
@@ -60,7 +60,7 @@ public class ValueTaglet extends BaseTaglet {
     }
 
     /**
-     * Returns the referenced field or a null if the value tag
+     * <p>Returns the referenced field or a null if the value tag
      * is empty or the reference is invalid.
      *
      * @param holder the tag holder.
@@ -126,7 +126,7 @@ public class ValueTaglet extends BaseTaglet {
     }
 
     /**
-     * Returns the output for a {@code {@value}} tag.
+     * <p>Returns the output for a {@code {@value}} tag.
      *
      * @param field       the constant field that holds the value tag
      * @param constantVal the constant value to document

@@ -33,7 +33,7 @@ import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 
 /**
- * General helper functions used by all UIs.
+ * <p>General helper functions used by all UIs.
  * <p>
  * This class is also used by Android.
  * Maintain as a stable API and take care not to break Android.
@@ -41,30 +41,30 @@ import net.i2p.util.Log;
  * @since 0.9.19
  */
 public class GeneralHelper {
-    /** Tunnel is fully operational. */
+    /** <p>Tunnel is fully operational. */
     public static final int RUNNING = 1;
-    /** Tunnel is in the process of starting up. */
+    /** <p>Tunnel is in the process of starting up. */
     public static final int STARTING = 2;
-    /** Tunnel is not running. */
+    /** <p>Tunnel is not running. */
     public static final int NOT_RUNNING = 3;
-    /** Tunnel is alive but idle, ready for activity. */
+    /** <p>Tunnel is alive but idle, ready for activity. */
     public static final int STANDBY = 4;
 
-    /** Property key for enabling access list filtering. */
+    /** <p>Property key for enabling access list filtering. */
     protected static final String PROP_ENABLE_ACCESS_LIST = "i2cp.enableAccessList";
-    /** Property key for enabling blacklist filtering. */
+    /** <p>Property key for enabling blacklist filtering. */
     protected static final String PROP_ENABLE_BLACKLIST = "i2cp.enableBlackList";
 
-    /** Prefix of a tunnel option's property name. */
+    /** <p>Prefix of a tunnel option's property name. */
     private static final String OPT = TunnelController.PFX_OPTION;
 
-    /** The context the tunnel settings live in. */
+    /** <p>The context the tunnel settings live in. */
     private final I2PAppContext _context;
-    /** The group of tunnel controllers, or null if the helper was constructed without one. */
+    /** <p>The group of tunnel controllers, or null if the helper was constructed without one. */
     protected final TunnelControllerGroup _group;
 
     /**
-     * Construct a new helper with the global context.
+     * <p>Construct a new helper with the global context.
      *
      * @param tcg the group of tunnel controllers, may be null
      */
@@ -73,7 +73,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Construct a new helper with a specific context.
+     * <p>Construct a new helper with a specific context.
      *
      * @param context the I2P app context to use
      * @param tcg the group of tunnel controllers, may be null
@@ -84,7 +84,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Retrieve a tunnel controller by index.
+     * <p>Retrieve a tunnel controller by index.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the controller, or null if not found
@@ -94,7 +94,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Get the controller for the given tunnel index.
+     * <p>Get the controller for the given tunnel index.
      * @param tcg may be null
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return null if not found or tcg is null
@@ -108,7 +108,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Save the configuration for a new or existing tunnel to disk.
+     * <p>Save the configuration for a new or existing tunnel to disk.
      * For new tunnels, adds to controller and (if configured) starts it.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
@@ -120,7 +120,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Save the configuration for a new or existing tunnel to disk.
+     * <p>Save the configuration for a new or existing tunnel to disk.
      * For new tunnels, adds to controller and (if configured) starts it.
      *
      * @param context unused, taken from tcg
@@ -137,7 +137,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Update the config and if shared, adjust and save the config of other shared clients.
+     * <p>Update the config and if shared, adjust and save the config of other shared clients.
      * If a new tunnel, this will call tcg.addController(), and start it if so configured.
      * This does NOT save this tunnel's config. Caller must call {@link #saveConfig} also.
      *
@@ -153,7 +153,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Update the config and if shared, adjust and save the config of other shared clients.
+     * <p>Update the config and if shared, adjust and save the config of other shared clients.
      * If a new tunnel, this will call tcg.addController(), and start it if so configured.
      * This does NOT save this tunnel's config. Caller must call saveConfig() also.
      *
@@ -235,7 +235,7 @@ public class GeneralHelper {
     }
 
     /**
-     * I2CP/Dest/LS options affecting shared client tunnels.
+     * <p>I2CP/Dest/LS options affecting shared client tunnels.
      * Streaming options should not be here, each client gets its own SocketManger.
      * All must be prefixed with "option.".
      * @since 0.9.46
@@ -252,7 +252,7 @@ public class GeneralHelper {
     };
 
     /**
-     * Copy relevant options over.
+     * <p>Copy relevant options over.
      *
      * @param fromConfig source tunnel config, supplies the tunnel quantities
      * @param from source properties holding the option.* keys to copy
@@ -278,7 +278,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Save the configuration for an existing tunnel to disk.
+     * <p>Save the configuration for an existing tunnel to disk.
      * New tunnels must use saveConfig(..., TunnelController).
      *
      * @param context unused, taken from tcg
@@ -298,7 +298,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Save the configuration to disk.
+     * <p>Save the configuration to disk.
      * For new and existing tunnels.
      * Does NOT call tcg.addController() for new tunnels. See udpateConfig().
      *
@@ -322,7 +322,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Stop and delete the tunnel, remove its configuration, and rename
+     * <p>Stop and delete the tunnel, remove its configuration, and rename
      * the private key file if it uses a default name in the default directory.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
@@ -334,7 +334,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Stop the tunnel, delete from config,
+     * <p>Stop the tunnel, delete from config,
      * rename the private key file if in the default directory.
      *
      * @param context the I2P app context, used to locate the config directory for the key file rename
@@ -397,7 +397,7 @@ public class GeneralHelper {
     //
 
     /**
-     * Return the tunnel type string (e.g. &quot;httpclient&quot;, &quot;httpserver&quot;).
+     * <p>Return the tunnel type string (e.g. &quot;httpclient&quot;, &quot;httpserver&quot;).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the type string, or empty string if tunnel not found
@@ -408,7 +408,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the tunnel name.
+     * <p>Return the tunnel name.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return null if unset
@@ -418,7 +418,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the tunnel name from a specific group.
+     * <p>Return the tunnel name from a specific group.
      *
      * @param tcg the controller group, may be null
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
@@ -430,7 +430,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the tunnel description.
+     * <p>Return the tunnel description.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the description, or empty string if not found
@@ -441,7 +441,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the target host for the tunnel.
+     * <p>Return the target host for the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the target host, defaults to &quot;127.0.0.1&quot;
@@ -452,7 +452,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the target port for the tunnel.
+     * <p>Return the target port for the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the port number, or -1 if unset or invalid
@@ -466,7 +466,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the spoofed HTTP host header.
+     * <p>Return the spoofed HTTP host header.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the spoofed host, or empty string if not set
@@ -477,7 +477,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the private key file for the tunnel, a name in the key directory.
+     * <p>Return the private key file for the tunnel, a name in the key directory.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return name, non-null, non-empty
@@ -487,7 +487,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the private key file, computing a default name if none is configured.
+     * <p>Return the private key file, computing a default name if none is configured.
      * The value is a name in the key directory, not a path.
      *
      * @param tcg the controller group, may be null
@@ -514,7 +514,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the alternate private key file path.
+     * <p>Return the alternate private key file path.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return path or &quot;&quot;
@@ -525,7 +525,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the alternate private key file path from a specific group.
+     * <p>Return the alternate private key file path from a specific group.
      *
      * @param tcg the controller group, may be null
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
@@ -542,7 +542,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the interface address the client tunnel listens on.
+     * <p>Return the interface address the client tunnel listens on.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the interface address, defaults to &quot;127.0.0.1&quot;
@@ -556,7 +556,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the port the client tunnel listens on.
+     * <p>Return the port the client tunnel listens on.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the port number, or -1 if unset or invalid
@@ -570,7 +570,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the operational status of the tunnel.
+     * <p>Return the operational status of the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return RUNNING, STARTING, NOT_RUNNING, or STANDBY
@@ -586,7 +586,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Get the remaining startup delay time for tunnels with delayed startup.
+     * <p>Get the remaining startup delay time for tunnels with delayed startup.
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return remaining delay in seconds, or 0 if not applicable
      * @since 0.9.68+
@@ -598,7 +598,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the client destination (base64) or proxy list for the tunnel.
+     * <p>Return the client destination (base64) or proxy list for the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the destination string or proxy list, never null
@@ -616,7 +616,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Retrieve the tunnel Destination, reading from the key file if the tunnel is not running.
+     * <p>Retrieve the tunnel Destination, reading from the key file if the tunnel is not running.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return Destination or null
@@ -642,7 +642,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Retrieve the alternate tunnel Destination from the key file.
+     * <p>Retrieve the alternate tunnel Destination from the key file.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return Destination or null
@@ -667,7 +667,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel uses offline keys.
+     * <p>Check whether the tunnel uses offline keys.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if offline keys
@@ -688,7 +688,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel is configured to start automatically.
+     * <p>Check whether the tunnel is configured to start automatically.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if auto-start is enabled
@@ -699,7 +699,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether this tunnel shares its I2CP session with other clients.
+     * <p>Check whether this tunnel shares its I2CP session with other clients.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if it is a shared client
@@ -710,7 +710,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel has a streaming connect delay configured.
+     * <p>Check whether the tunnel has a streaming connect delay configured.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if connect delay is positive
@@ -720,7 +720,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel is configured for interactive streaming (small window).
+     * <p>Check whether the tunnel is configured for interactive streaming (small window).
      * True for the legacy maxWindowSize of 16 or the interactive streaming profile (2),
      * so a profile-saved tunnel reopens with the right radio button.
      *
@@ -733,7 +733,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the inbound tunnel depth (applies to both in/out if not split).
+     * <p>Return the inbound tunnel depth (applies to both in/out if not split).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultLength default value if not configured
@@ -744,7 +744,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the inbound tunnel quantity (applies to both in/out if not split).
+     * <p>Return the inbound tunnel quantity (applies to both in/out if not split).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultQuantity default value if not configured
@@ -755,7 +755,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the inbound backup tunnel quantity (applies to both in/out if not split).
+     * <p>Return the inbound backup tunnel quantity (applies to both in/out if not split).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultBackupQuantity default value if not configured
@@ -766,7 +766,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the inbound tunnel length variance (applies to both in/out if not split).
+     * <p>Return the inbound tunnel length variance (applies to both in/out if not split).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultVariance default value if not configured
@@ -777,7 +777,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outbound tunnel depth.
+     * <p>Return the outbound tunnel depth.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultLength default value if not configured
@@ -789,7 +789,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outbound tunnel quantity.
+     * <p>Return the outbound tunnel quantity.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultQuantity default value if not configured
@@ -801,7 +801,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outbound backup tunnel quantity.
+     * <p>Return the outbound backup tunnel quantity.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultBackupQuantity default value if not configured
@@ -813,7 +813,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outbound tunnel length variance.
+     * <p>Return the outbound tunnel length variance.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param defaultVariance default value if not configured
@@ -825,7 +825,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether I2CP session reduction on idle is enabled.
+     * <p>Check whether I2CP session reduction on idle is enabled.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param def default value if not configured
@@ -836,7 +836,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the I2CP reduce quantity (target number of tunnels when idle).
+     * <p>Return the I2CP reduce quantity (target number of tunnels when idle).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param def default value if not configured
@@ -847,7 +847,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the I2CP idle reduction time threshold.
+     * <p>Return the I2CP idle reduction time threshold.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param def default idle time in minutes
@@ -858,28 +858,28 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the certificate type for the tunnel (currently unused, always 0).
+     * <p>Return the certificate type for the tunnel (currently unused, always 0).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return 0, since the certificate type is not configurable
      */
     public int getCert(int tunnel) {return 0;}
     /**
-     * Return the proof-of-work effort for blinded leases (currently unused, always 23).
+     * <p>Return the proof-of-work effort for blinded leases (currently unused, always 23).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return 23, since the proof-of-work effort is not configurable
      */
     public int getEffort(int tunnel) {return 23;}
     /**
-     * Return the signer for blinded leases (currently unused, always empty).
+     * <p>Return the signer for blinded leases (currently unused, always empty).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the empty string, since the signer is not configurable
      */
     public String getSigner(int tunnel) {return "";}
     /**
-     * Check whether the lease set should be encrypted.
+     * <p>Check whether the lease set should be encrypted.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if encryption is enabled
@@ -887,7 +887,7 @@ public class GeneralHelper {
     public boolean getEncrypt(int tunnel) {return getBooleanProperty(tunnel, "i2cp.encryptLeaseSet");}
 
     /**
-     * Determine the encryption mode for the tunnel's lease set.
+     * <p>Determine the encryption mode for the tunnel's lease set.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return encryption mode code (0=none, 1=full, 2=blinded, etc.)
@@ -913,7 +913,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the blinded password for the tunnel's lease set.
+     * <p>Return the blinded password for the tunnel's lease set.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the decoded blinded password, or empty string
@@ -927,7 +927,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the list of authorized client authentications for the lease set.
+     * <p>Return the list of authorized client authentications for the lease set.
      * Each entry is a base64-encoded name:key pair.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
@@ -948,7 +948,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the signature type code for the tunnel.
+     * <p>Return the signature type code for the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param newTunnelType used if tunnel &lt; 0 to determine default
@@ -990,7 +990,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel supports a given encryption type.
+     * <p>Check whether the tunnel supports a given encryption type.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param encType encryption type code
@@ -1011,7 +1011,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the inbound random key (used for testing LS encryption).
+     * <p>Return the inbound random key (used for testing LS encryption).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the key, or empty string if not set
@@ -1021,7 +1021,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outbound random key (used for testing LS encryption).
+     * <p>Return the outbound random key (used for testing LS encryption).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the key, or empty string if not set
@@ -1031,7 +1031,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the lease set signing private key.
+     * <p>Return the lease set signing private key.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the key, or empty string if not set
@@ -1041,7 +1041,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the lease set private key (for encrypted LS).
+     * <p>Return the lease set private key (for encrypted LS).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the key, or empty string if not set
@@ -1051,7 +1051,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether DCC (direct client-to-client) is enabled for IRC tunnels.
+     * <p>Check whether DCC (direct client-to-client) is enabled for IRC tunnels.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if DCC is enabled
@@ -1061,7 +1061,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether SSL is enabled for the server tunnel.
+     * <p>Check whether SSL is enabled for the server tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if SSL is enabled
@@ -1071,7 +1071,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the lease set encryption key.
+     * <p>Return the lease set encryption key.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the key, or empty string if not set
@@ -1081,7 +1081,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the access control mode for the tunnel.
+     * <p>Return the access control mode for the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return 0=none, 1=whitelist, 2=blacklist
@@ -1093,7 +1093,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the access control list (comma-separated destinations), newline-delimited.
+     * <p>Return the access control list (comma-separated destinations), newline-delimited.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the access list entries, one per line
@@ -1103,7 +1103,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the connect filter definition for the tunnel.
+     * <p>Return the connect filter definition for the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the filter definition, or empty string if not set
@@ -1120,7 +1120,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the jump server list for HTTP clients (one per line).
+     * <p>Return the jump server list for HTTP clients (one per line).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the jump server list, newline-delimited
@@ -1131,7 +1131,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether I2CP close-on-idle is enabled.
+     * <p>Check whether I2CP close-on-idle is enabled.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param def default value if not configured
@@ -1142,7 +1142,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the I2CP close-on-idle timeout in minutes.
+     * <p>Return the I2CP close-on-idle timeout in minutes.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @param def default value in minutes
@@ -1153,7 +1153,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel should get a new destination on resume.
+     * <p>Check whether the tunnel should get a new destination on resume.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if a new destination will be created on resume
@@ -1165,7 +1165,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel uses a persistent client key file.
+     * <p>Check whether the tunnel uses a persistent client key file.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if the key is persistent
@@ -1175,7 +1175,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether I2CP delay-open is enabled.
+     * <p>Check whether I2CP delay-open is enabled.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if delay-open is enabled
@@ -1185,7 +1185,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the HTTP client allows custom User-Agent headers.
+     * <p>Check whether the HTTP client allows custom User-Agent headers.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if custom User-Agent is allowed
@@ -1195,7 +1195,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the HTTP client allows custom Referer headers.
+     * <p>Check whether the HTTP client allows custom Referer headers.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if custom Referer is allowed
@@ -1205,7 +1205,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the HTTP client allows custom Accept headers.
+     * <p>Check whether the HTTP client allows custom Accept headers.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if custom Accept is allowed
@@ -1215,7 +1215,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the HTTP client refuses a sub-resource that a page on the other
+     * <p>Check whether the HTTP client refuses a sub-resource that a page on the other
      * network asked the browser to load. As of 0.9.72, defaults to true unless
      * explicitly disabled, so an old config keeps the block.
      *
@@ -1228,7 +1228,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether internal SSL connections are allowed through the HTTP client.
+     * <p>Check whether internal SSL connections are allowed through the HTTP client.
      * As of 0.9.35, defaults to true unless explicitly disabled.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
@@ -1240,7 +1240,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the tunnel should bundle reply information (multihome mode).
+     * <p>Check whether the tunnel should bundle reply information (multihome mode).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if bundling is enabled
@@ -1250,7 +1250,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the proxy authentication mode.
+     * <p>Return the proxy authentication mode.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return &quot;false&quot;, &quot;true&quot;, or &quot;basic&quot;
@@ -1260,7 +1260,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether outproxy authentication is required.
+     * <p>Check whether outproxy authentication is required.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if outproxy auth is enabled
@@ -1270,7 +1270,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outproxy username.
+     * <p>Return the outproxy username.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the username, or empty string
@@ -1280,7 +1280,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outproxy password (only if a username is set).
+     * <p>Return the outproxy password (only if a username is set).
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the password, or empty string
@@ -1292,7 +1292,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the list of SSL outproxies.
+     * <p>Return the list of SSL outproxies.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return comma-separated SSL outproxy list
@@ -1302,7 +1302,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the outproxy plugin is enabled.
+     * <p>Check whether the outproxy plugin is enabled.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if the outproxy plugin is used, defaults to true
@@ -1312,7 +1312,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the outproxy connection type.
+     * <p>Return the outproxy connection type.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return &quot;connect&quot; or &quot;socks&quot;, default depends on tunnel type
@@ -1325,7 +1325,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the per-minute connection limit.
+     * <p>Return the per-minute connection limit.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max connections per minute
@@ -1336,7 +1336,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the per-hour connection limit.
+     * <p>Return the per-hour connection limit.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max connections per hour
@@ -1347,7 +1347,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the per-day connection limit.
+     * <p>Return the per-day connection limit.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max connections per day
@@ -1358,7 +1358,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the per-minute total connection limit across all sources.
+     * <p>Return the per-minute total connection limit across all sources.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max total connections per minute
@@ -1369,7 +1369,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the per-hour total connection limit across all sources.
+     * <p>Return the per-hour total connection limit across all sources.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max total connections per hour
@@ -1380,7 +1380,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the per-day total connection limit across all sources.
+     * <p>Return the per-day total connection limit across all sources.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max total connections per day
@@ -1391,7 +1391,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the maximum concurrent streams for the tunnel.
+     * <p>Return the maximum concurrent streams for the tunnel.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the maximum concurrent streams, or the tunnel default if unconfigured
@@ -1402,7 +1402,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the maximum POST request size in bytes.
+     * <p>Return the maximum POST request size in bytes.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max POST size in bytes
@@ -1413,7 +1413,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the maximum total POST request size for the window.
+     * <p>Return the maximum total POST request size for the window.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return max total POST size in bytes
@@ -1424,7 +1424,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the POST check window size in minutes.
+     * <p>Return the POST check window size in minutes.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return check window in minutes
@@ -1435,7 +1435,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the POST ban duration in minutes.
+     * <p>Return the POST ban duration in minutes.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return ban time in minutes
@@ -1446,7 +1446,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the total POST ban duration in minutes.
+     * <p>Return the total POST ban duration in minutes.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return total ban time in minutes
@@ -1457,7 +1457,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether inproxy connections are rejected.
+     * <p>Check whether inproxy connections are rejected.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if inproxy connections are rejected
@@ -1468,7 +1468,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether connections with a Referer header are rejected.
+     * <p>Check whether connections with a Referer header are rejected.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if Referer connections are rejected
@@ -1479,7 +1479,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether connections with known bad User-Agents are rejected.
+     * <p>Check whether connections with known bad User-Agents are rejected.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if User-Agent rejection is enabled
@@ -1490,7 +1490,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the blocked User-Agent list.
+     * <p>Return the blocked User-Agent list.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return comma-separated user agents to block
@@ -1501,7 +1501,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Check whether the server tunnel uses unique local addresses for each client.
+     * <p>Check whether the server tunnel uses unique local addresses for each client.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return true if unique local addressing is enabled
@@ -1512,7 +1512,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the custom client options as a single URL-parameter-style string.
+     * <p>Return the custom client options as a single URL-parameter-style string.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
      * @return the options string, HTML-escaped, or empty string
@@ -1557,7 +1557,7 @@ public class GeneralHelper {
     //
 
     /**
-     * Reads one numeric tunnel option.
+     * <p>Reads one numeric tunnel option.
      *
      * @param tunnel which tunnel's option to read
      * @param prop the option's name
@@ -1579,7 +1579,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Reads one text tunnel option.
+     * <p>Reads one text tunnel option.
      *
      * @param tunnel which tunnel's option to read
      * @param prop the option's name
@@ -1599,7 +1599,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Default is false.
+     * <p>Default is false.
      *
      * @param tunnel the tunnel number whose client options are read
      * @param prop the client option key to parse
@@ -1610,7 +1610,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Reads one true/false tunnel option.
+     * <p>Reads one true/false tunnel option.
      *
      * @param tunnel which tunnel's option to read
      * @param prop the option's name
@@ -1634,7 +1634,7 @@ public class GeneralHelper {
     }
 
     /**
-     * Translate a string using the given context.
+     * <p>Translate a string using the given context.
      *
      * @param key the untranslated string
      * @param context the app context for translation

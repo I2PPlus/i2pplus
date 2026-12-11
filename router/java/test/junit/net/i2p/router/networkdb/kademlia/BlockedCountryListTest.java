@@ -10,7 +10,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * The country codes of router.blockCountries, as the set the NetDb blocking
+ * <p>The country codes of router.blockCountries, as the set the NetDb blocking
  * check looks a peer's country up in.
  *
  * <p>The GeoIP answer that is tested against the set is lower case, so the
@@ -24,11 +24,11 @@ import org.junit.Test;
  */
 public class BlockedCountryListTest {
 
-    /** The parsing is a static one over the property; no router needed. */
+    /** <p>The parsing is a static one over the property; no router needed. */
     public BlockedCountryListTest() {}
 
     /**
-     * The codes are folded and the spaces around the separators dropped, so the
+     * <p>The codes are folded and the spaces around the separators dropped, so the
      * set holds what the lookup can answer.
      */
     @Test
@@ -40,7 +40,7 @@ public class BlockedCountryListTest {
     }
 
     /**
-     * Empty fields from a sloppy list - a trailing comma, two commas together -
+     * <p>Empty fields from a sloppy list - a trailing comma, two commas together -
      * are dropped rather than kept as a code nothing matches.
      */
     @Test
@@ -52,7 +52,7 @@ public class BlockedCountryListTest {
     }
 
     /**
-     * No list configured is an empty set, not a set holding the empty string,
+     * <p>No list configured is an empty set, not a set holding the empty string,
      * and never null - the caller tests the set for every RouterInfo it stores.
      */
     @Test
@@ -62,7 +62,7 @@ public class BlockedCountryListTest {
     }
 
     /**
-     * Under a Turkish default locale the codes have to fold to the ASCII the
+     * <p>Under a Turkish default locale the codes have to fold to the ASCII the
      * lookup answers with, or the configured ban matches nothing at all.
      */
     @Test

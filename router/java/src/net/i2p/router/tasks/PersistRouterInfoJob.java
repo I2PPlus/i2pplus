@@ -20,7 +20,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * Router information persistence and synchronization job.
+ * <p>Router information persistence and synchronization job.
  * <p>
  * This job is responsible for persisting the router's RouterInfo
  * to disk whenever it changes. The RouterInfo contains critical
@@ -62,7 +62,7 @@ import net.i2p.util.SecureFileOutputStream;
  */
 public class PersistRouterInfoJob extends JobImpl {
     /**
-     * Create a new router info persistence job.
+     * <p>Create a new router info persistence job.
      *
      * @param ctx router context for accessing router services
      * @since 0.8.12 moved from Router.java
@@ -72,14 +72,14 @@ public class PersistRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return job name for logging and identification
      */
     public String getName() { return "Store Updated Router Information"; }
 
     /**
-     * Save the current router information to disk.
+     * <p>Save the current router information to disk.
      * <p>
      * This job writes the router's RouterInfo to the {@code router.info} file
      * in the router directory. It uses a synchronized block to ensure

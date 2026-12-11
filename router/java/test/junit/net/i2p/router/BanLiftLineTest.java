@@ -12,7 +12,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * How the banlist reports a ban ending - by expiry, by a lift, or by the cleanup
+ * <p>How the banlist reports a ban ending - by expiry, by a lift, or by the cleanup
  * pass that clears a whole sweep of them at once.
  *
  * <p>{@code Removing expired ban from [t~LroL]} was the second largest source of
@@ -27,32 +27,32 @@ import org.junit.Test;
 public class BanLiftLineTest {
 
     /**
-     * Runs the cases. The line builders are static and take the tag, the reason
+     * <p>Runs the cases. The line builders are static and take the tag, the reason
      * and the durations directly, so no banlist or router is needed.
      */
     public BanLiftLineTest() {
     }
 
-    /** The peer tag as the log viewer renders it. */
+    /** <p>The peer tag as the log viewer renders it. */
     private static final String PEER = "[t~LroL]";
 
-    /** A reason in the form the banlist stores them. */
+    /** <p>A reason in the form the banlist stores them. */
     private static final String REASON = "LU Router (0.9.68)";
 
-    /** A ban entry with a stored reason. */
+    /** <p>A ban entry with a stored reason. */
     private static Banlist.Entry entry(String cause) {
         Banlist.Entry e = new Banlist.Entry();
         e.cause = cause;
         return e;
     }
 
-    /** A set of transport names. */
+    /** <p>A set of transport names. */
     private static Set<String> transports(String... names) {
         return new HashSet<>(Arrays.asList(names));
     }
 
     /**
-     * An expiry names the reason the peer was banned and how long the banlist
+     * <p>An expiry names the reason the peer was banned and how long the banlist
      * actually held them - the old record named neither.
      */
     @Test
@@ -63,7 +63,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * A lift is not an expiry: the ban still had time to run, and the record says
+     * <p>A lift is not an expiry: the ban still had time to run, and the record says
      * how much.
      */
     @Test
@@ -75,7 +75,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * A ban that had already run out has no time left, and "none" is what the
+     * <p>A ban that had already run out has no time left, and "none" is what the
      * reader needs - not a negative duration.
      */
     @Test
@@ -86,7 +86,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * A lift of one transport's ban says which transport went and which still
+     * <p>A lift of one transport's ban says which transport went and which still
      * bans the peer - the old record wrote "transport" with no scope at all, so a
      * partial lift read as a release.
      */
@@ -98,7 +98,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * Lifting the last transport's ban says so, lifting a ban stored with no
+     * <p>Lifting the last transport's ban says so, lifting a ban stored with no
      * transport list covers every transport, and a lift with no transport named
      * lists the ones it cleared.
      */
@@ -115,7 +115,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * An entry with no reason stored says so instead of printing null or an empty
+     * <p>An entry with no reason stored says so instead of printing null or an empty
      * label.
      */
     @Test
@@ -127,7 +127,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * A cause written for translation carries {@code {0}} and keeps the value in
+     * <p>A cause written for translation carries {@code {0}} and keeps the value in
      * the entry's code, so a log line or a build-rejection diagnostic fills it
      * the way the console's banlist page does - the operator does not read
      * {@code {0}}. A cause stored across two lines is collapsed onto one.
@@ -146,7 +146,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * The cleanup pass reports what it did to the list as a whole - how many bans
+     * <p>The cleanup pass reports what it did to the list as a whole - how many bans
      * it cleared and how many stand - with both counts naming what they count.
      * This one record replaces the 754 the pass used to write.
      */
@@ -160,7 +160,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * The peer hash is the only bracketed value on every record - the one value
+     * <p>The peer hash is the only bracketed value on every record - the one value
      * the console log viewer resolves.
      */
     @Test
@@ -174,7 +174,7 @@ public class BanLiftLineTest {
     }
 
     /**
-     * Every emitted line fits the log budget, with the widest values the fields
+     * <p>Every emitted line fits the log budget, with the widest values the fields
      * carry, one arrow per record, and no arrow dangling at the end of a line.
      */
     @Test

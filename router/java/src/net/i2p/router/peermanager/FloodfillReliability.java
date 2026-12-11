@@ -1,7 +1,7 @@
 package net.i2p.router.peermanager;
 
 /**
- * Reliability classification for floodfill peers based on proven request-handling history.
+ * <p>Reliability classification for floodfill peers based on proven request-handling history.
  * <p>Floodfills start as {@link #UNKNOWN} when they advertise the floodfill capability
  * but have no verified lookup/store handling history. They are promoted through
  * {@link #OK} to {@link #GOOD} based on successful lookup responses tracked in
@@ -13,23 +13,23 @@ package net.i2p.router.peermanager;
  */
 public enum FloodfillReliability {
     /**
-     * Has demonstrated repeated failures to respond to lookups or stores.
+     * <p>Has demonstrated repeated failures to respond to lookups or stores.
      * Excluded from tunnel building and lookup routing.
      */
     BAD,
     /**
-     * Advertises the floodfill capability but has no proven request-handling history.
+     * <p>Advertises the floodfill capability but has no proven request-handling history.
      * Lookups are sent only sporadically (1 in N) to probe reliability.
      */
     UNKNOWN,
     /**
-     * Has been probed and shown to respond to lookups reliably enough,
+     * <p>Has been probed and shown to respond to lookups reliably enough,
      * but has not yet accumulated sufficient history for full trust.
      * Receives a moderate share of lookups.
      */
     OK,
     /**
-     * Has a proven track record of handling lookups and stores reliably.
+     * <p>Has a proven track record of handling lookups and stores reliably.
      * Treated as a trusted floodfill; eligible for full lookup routing.
      */
     GOOD

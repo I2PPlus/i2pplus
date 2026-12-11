@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that every theme's graph text is painted in that theme's own colour.
+ * <p>Tests that every theme's graph text is painted in that theme's own colour.
  *
  * <p>The serialiser emits one {@code <style>} block per image and fills in the theme's text
  * colour from a table keyed by theme name. Midnight had no entry, so its labels, legend and
@@ -18,7 +18,7 @@ import static org.junit.Assert.*;
  */
 public class ThemeTextColorTest {
 
-    /** The text colour each theme must write, matching the ink its page draws with. */
+    /** <p>The text colour each theme must write, matching the ink its page draws with. */
     private static final String[][] THEMES = {
         { "light", "#33333f" },
         { "classic", "#33333f" },
@@ -27,7 +27,7 @@ public class ThemeTextColorTest {
     };
 
     /**
-     * Every theme must name a text colour.
+     * <p>Every theme must name a text colour.
      *
      * <p>This is the check that was missing. Midnight's absence was invisible in a render on
      * any other theme, because only the missing rule is a problem and only midnight had one.
@@ -48,7 +48,7 @@ public class ThemeTextColorTest {
     }
 
     /**
-     * The axis rules are text's neighbour and carry the same ink on every theme.
+     * <p>The axis rules are text's neighbour and carry the same ink on every theme.
      *
      * <p>Checked for equality, not just presence: {@code --graph_axisColor} is the theme's
      * statement of this colour, so a rule that softened it would be the serialiser
@@ -73,7 +73,7 @@ public class ThemeTextColorTest {
     }
 
     /**
-     * Midnight's text must be the ink its own stylesheet declares.
+     * <p>Midnight's text must be the ink its own stylesheet declares.
      *
      * <p>Pinned separately because midnight is the theme that broke: the ink lives in the
      * theme and the serialiser's table must agree with it.
@@ -88,7 +88,7 @@ public class ThemeTextColorTest {
     }
 
     /**
-     * Render one empty frame in the given theme and return just its {@code <style>} block.
+     * <p>Render one empty frame in the given theme and return just its {@code <style>} block.
      *
      * @param theme theme name handed to the SVG worker, e.g. "midnight"
      * @return the SVG from the {@code <style>} opener up to, but not including, the

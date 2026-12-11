@@ -21,7 +21,7 @@ import net.i2p.router.crypto.ratchet.RatchetSKM;
 import net.i2p.util.Translate;
 
 /**
- * Renders every client ratchet session key manager as one table, with a
+ * <p>Renders every client ratchet session key manager as one table, with a
  * thead/tbody/tfoot section per client as on the update manager page, so
  * the columns align across all clients. Inbound tag sets, outbound
  * sessions and outbound tag sets share the column grid. Cells that do not
@@ -34,17 +34,17 @@ import net.i2p.util.Translate;
 public class ClientSKMDebugHelper {
 
     /**
-     * Static helpers only, no instances.
+     * <p>Static helpers only, no instances.
      */
     private ClientSKMDebugHelper() {}
 
-    /** The column headers of the debug page's tables */
+    /** <p>The column headers of the debug page's tables */
     private static final String COLUMNS =
         "<tr><th>Kind</th><th>Peer</th><th>Set</th><th>Acked</th><th>Created</th><th>Established</th>" +
         "<th>Last Used</th><th>Last Rcvd</th><th>Expires in</th><th>Tags</th><th>Remaining</th><th>NK sent</th></tr>\n";
 
     /**
-     * The column header row, translated.
+     * <p>The column header row, translated.
      *
      * @param ctx the router context for the translation bundle
      * @return the header row html
@@ -62,7 +62,7 @@ public class ClientSKMDebugHelper {
     }
 
     /**
-     * Write the consolidated table, one section per distinct client ratchet
+     * <p>Write the consolidated table, one section per distinct client ratchet
      * SKM (unwrapping the muxed variants), plus the legacy status section
      * for each client whose SKM has no ratchet part (plain ElGamal).
      *
@@ -108,7 +108,7 @@ public class ClientSKMDebugHelper {
     }
 
     /**
-     * Appends one ratchet's debug rows under a title.
+     * <p>Appends one ratchet's debug rows under a title.
      *
      * @param ctx the router context
      * @param sections the page sections being built
@@ -121,7 +121,7 @@ public class ClientSKMDebugHelper {
     }
 
     /**
-     * Turns a base64 key-hash cell into a destination reference: the peer of
+     * <p>Turns a base64 key-hash cell into a destination reference: the peer of
      * a client session is a destination, never a router, so no router-info
      * markup (flag, bandwidth) applies and there is nothing to look up.
      * Shows the short hash with the full hash as title. Falls back to the
@@ -139,7 +139,7 @@ public class ClientSKMDebugHelper {
     }
 
     /**
-     * Pre-ratchet SKMs keep their own tag-status rendering.
+     * <p>Pre-ratchet SKMs keep their own tag-status rendering.
      *
      * @param out where the section HTML is written
      * @param title the client title, already HTML-escaped, used in the heading
@@ -153,7 +153,7 @@ public class ClientSKMDebugHelper {
     }
 
     /**
-     * The client's nickname when its inbound tunnel has one, otherwise the
+     * <p>The client's nickname when its inbound tunnel has one, otherwise the
      * base32 destination.
      *
      * @param ctx the router context whose tunnel manager is asked for the settings
@@ -171,7 +171,7 @@ public class ClientSKMDebugHelper {
     }
 
     /**
-     * Build one thead/tbody/tfoot section with the default english columns
+     * <p>Build one thead/tbody/tfoot section with the default english columns
      * and no peer rendering. Package-visible for testing.
      *
      * @param title the client title html
@@ -184,7 +184,7 @@ public class ClientSKMDebugHelper {
     }
 
     /**
-     * Build one thead/tbody/tfoot section. The title is pre-escaped html.
+     * <p>Build one thead/tbody/tfoot section. The title is pre-escaped html.
      * The cell at peerCol is passed through peerRenderer (trusted html,
      * e.g. a router-info reference) instead of being escaped.
      * Package-visible for testing.

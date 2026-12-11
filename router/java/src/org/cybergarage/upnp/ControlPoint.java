@@ -43,7 +43,7 @@ import org.cybergarage.xml.Parser;
 import org.cybergarage.xml.ParserException;
 
 /**
- * Main UPnP control point implementation for device discovery and control.
+ * <p>Main UPnP control point implementation for device discovery and control.
  *
  * <p>This class implements HTTPRequestListener to provide comprehensive UPnP control point
  * functionality including device discovery, service enumeration, action invocation, and event
@@ -66,17 +66,17 @@ import org.cybergarage.xml.ParserException;
  *
  */
 public class ControlPoint implements HTTPRequestListener {
-    /** Default port for the event subscription callback. */
+    /** <p>Default port for the event subscription callback. */
     private static final int DEFAULT_EVENTSUB_PORT = 8058;
-    /** Default port for SSDP discovery. */
+    /** <p>Default port for SSDP discovery. */
     private static final int DEFAULT_SSDP_PORT = 8008;
-    /** Default expired device check interval, in seconds. */
+    /** <p>Default expired device check interval, in seconds. */
     private static final int DEFAULT_EXPIRED_DEVICE_MONITORING_INTERVAL = 60;
 
-    /** Default URI for the event subscription callback. */
+    /** <p>Default URI for the event subscription callback. */
     private static final String DEFAULT_EVENTSUB_URI = "/evetSub";
 
-    /** True to allow IPv6 location URLs. */
+    /** <p>True to allow IPv6 location URLs. */
     private static final boolean ALLOW_IPV6_LOCATION = true;
 
     ////////////////////////////////////////////////
@@ -84,11 +84,11 @@ public class ControlPoint implements HTTPRequestListener {
     ////////////////////////////////////////////////
 
     private SSDPNotifySocketList ssdpNotifySocketList;
-    /** Sockets receiving the SSDP search responses. */
+    /** <p>Sockets receiving the SSDP search responses. */
     private SSDPSearchResponseSocketList ssdpSearchResponseSocketList;
 
     /**
-     * Get the SSDP notify socket list.
+     * <p>Get the SSDP notify socket list.
      *
      * @return the SSDP notify socket list
      */
@@ -97,7 +97,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Get the SSDP search response socket list.
+     * <p>Get the SSDP search response socket list.
      *
      * @return the SSDP search response socket list
      */
@@ -115,7 +115,7 @@ public class ControlPoint implements HTTPRequestListener {
 
 
     /**
-     * Create a control point with specified ports and network bindings.
+     * <p>Create a control point with specified ports and network bindings.
      *
      * @param ssdpPort the SSDP port
      * @param httpPort the HTTP port
@@ -138,7 +138,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Create a control point with specified SSDP and HTTP ports.
+     * <p>Create a control point with specified SSDP and HTTP ports.
      *
      * @param ssdpPort the SSDP port
      * @param httpPort the HTTP port
@@ -147,7 +147,7 @@ public class ControlPoint implements HTTPRequestListener {
         this(ssdpPort, httpPort, null);
     }
 
-    /** Default constructor using default ports */
+    /** <p>Default constructor using default ports */
     public ControlPoint() {
         this(DEFAULT_SSDP_PORT, DEFAULT_EVENTSUB_PORT);
     }
@@ -162,12 +162,12 @@ public class ControlPoint implements HTTPRequestListener {
 
     private Mutex mutex = new Mutex();
 
-    /** Lock the mutex */
+    /** <p>Lock the mutex */
     public void lock() {
         mutex.lock();
     }
 
-    /** Unlock the mutex */
+    /** <p>Unlock the mutex */
     public void unlock() {
         mutex.unlock();
     }
@@ -179,7 +179,7 @@ public class ControlPoint implements HTTPRequestListener {
     private int ssdpPort = 0;
 
     /**
-     * Get the SSDP port.
+     * <p>Get the SSDP port.
      *
      * @return the port the SSDP search response sockets bind to
      */
@@ -188,7 +188,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Set the SSDP port.
+     * <p>Set the SSDP port.
      *
      * @param port the port the SSDP search response sockets bind to
      */
@@ -203,7 +203,7 @@ public class ControlPoint implements HTTPRequestListener {
     private int httpPort = 0;
 
     /**
-     * Get the HTTP port.
+     * <p>Get the HTTP port.
      *
      * @return the port the event subscription HTTP server is reached on
      */
@@ -212,7 +212,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Set the HTTP port.
+     * <p>Set the HTTP port.
      *
      * @param port the port the event subscription HTTP server is reached on
      */
@@ -227,7 +227,7 @@ public class ControlPoint implements HTTPRequestListener {
     private boolean nmprMode;
 
     /**
-     * Set the NMPR mode flag.
+     * <p>Set the NMPR mode flag.
      *
      * @param flag true to enable NMPR mode
      */
@@ -236,7 +236,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Check if NMPR mode is enabled.
+     * <p>Check if NMPR mode is enabled.
      *
      * @return true if NMPR mode is enabled
      */
@@ -251,7 +251,7 @@ public class ControlPoint implements HTTPRequestListener {
     private NodeList devNodeList = new NodeList();
 
     /**
-     * Adds a device described by the node.
+     * <p>Adds a device described by the node.
      *
      * @param rootNode the device description node
      */
@@ -260,7 +260,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Adds a device found in an SSDP packet.
+     * <p>Adds a device found in an SSDP packet.
      *
      * @param ssdpPacket the SSDP packet announcing the device
      */
@@ -355,7 +355,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Finds the device matching the description node.
+     * <p>Finds the device matching the description node.
      *
      * @param rootNode the device description node
      * @return the device, null if absent
@@ -368,7 +368,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Get the list of discovered devices.
+     * <p>Get the list of discovered devices.
      *
      * @return the list of discovered devices
      */
@@ -392,7 +392,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Get a device by its name or UDN.
+     * <p>Get a device by its name or UDN.
      *
      * @param name the device name or UDN
      * @return the device, or null
@@ -418,7 +418,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Check if a device with the given name or UDN exists.
+     * <p>Check if a device with the given name or UDN exists.
      *
      * @param name the device name or UDN
      * @return true if a device with that name exists
@@ -428,7 +428,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Removes the device matching the description node.
+     * <p>Removes the device matching the description node.
      *
      * @param rootNode the device description node
      */
@@ -443,7 +443,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Remove a device from the device list.
+     * <p>Remove a device from the device list.
      *
      * @param dev the device to remove
      */
@@ -453,7 +453,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Remove a device by its name or UDN.
+     * <p>Remove a device by its name or UDN.
      *
      * @param name the name or UDN of the device to remove
      */
@@ -463,7 +463,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Removes the device announced in an SSDP packet.
+     * <p>Removes the device announced in an SSDP packet.
      *
      * @param packet the SSDP packet announcing the device
      */
@@ -479,10 +479,10 @@ public class ControlPoint implements HTTPRequestListener {
     ////////////////////////////////////////////////
 
     private Disposer deviceDisposer;
-    /** Interval between the expired device checks. */
+    /** <p>Interval between the expired device checks. */
     private long expiredDeviceMonitoringInterval;
 
-    /** Remove all expired devices */
+    /** <p>Remove all expired devices */
     public void removeExpiredDevices() {
         DeviceList devList = getDeviceList();
         int devCnt = devList.size();
@@ -497,7 +497,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Set the expired device monitoring interval.
+     * <p>Set the expired device monitoring interval.
      *
      * @param interval the seconds the disposer waits between expiry checks
      */
@@ -506,7 +506,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Get the expired device monitoring interval.
+     * <p>Get the expired device monitoring interval.
      *
      * @return the seconds the disposer waits between expiry checks
      */
@@ -515,7 +515,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Set the device disposer.
+     * <p>Set the device disposer.
      *
      * @param disposer the thread that periodically removes expired devices
      */
@@ -524,7 +524,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Get the device disposer.
+     * <p>Get the device disposer.
      *
      * @return the thread that periodically removes expired devices
      */
@@ -539,7 +539,7 @@ public class ControlPoint implements HTTPRequestListener {
     private ListenerList deviceNotifyListenerList = new ListenerList();
 
     /**
-     * Add a notify listener.
+     * <p>Add a notify listener.
      *
      * @param listener the notify listener to add
      */
@@ -548,7 +548,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Remove a notify listener.
+     * <p>Remove a notify listener.
      *
      * @param listener the notify listener to remove
      */
@@ -557,7 +557,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Notify all registered notify listeners of a received SSDP packet.
+     * <p>Notify all registered notify listeners of a received SSDP packet.
      *
      * @param ssdpPacket the received SSDP packet
      */
@@ -580,7 +580,7 @@ public class ControlPoint implements HTTPRequestListener {
     private ListenerList deviceSearchResponseListenerList = new ListenerList();
 
     /**
-     * Add a search response listener.
+     * <p>Add a search response listener.
      *
      * @param listener the search response listener to add
      */
@@ -589,7 +589,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Remove a search response listener.
+     * <p>Remove a search response listener.
      *
      * @param listener the search response listener to remove
      */
@@ -598,7 +598,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Notify all registered search response listeners of a received SSDP packet.
+     * <p>Notify all registered search response listeners of a received SSDP packet.
      *
      * @param ssdpPacket the received SSDP packet
      */
@@ -625,7 +625,7 @@ public class ControlPoint implements HTTPRequestListener {
     ListenerList deviceChangeListenerList = new ListenerList();
 
     /**
-     * Add a device change listener.
+     * <p>Add a device change listener.
      *
      * @param listener the device change listener to add
      */
@@ -634,7 +634,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Remove a device change listener.
+     * <p>Remove a device change listener.
      *
      * @param listener the device change listener to remove
      */
@@ -643,7 +643,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Notify all registered device change listeners of an added device.
+     * <p>Notify all registered device change listeners of an added device.
      *
      * @param dev the device that was added
      */
@@ -656,7 +656,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Notify all registered device change listeners of a removed device.
+     * <p>Notify all registered device change listeners of a removed device.
      *
      * @param dev the device that was removed
      */
@@ -670,7 +670,7 @@ public class ControlPoint implements HTTPRequestListener {
 
 
     /**
-     * Handle a received SSDP notification packet.
+     * <p>Handle a received SSDP notification packet.
      *
      * @param packet the received SSDP packet
      */
@@ -686,7 +686,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Handle a received SSDP search response packet.
+     * <p>Handle a received SSDP search response packet.
      *
      * @param packet the search response packet
      */
@@ -702,7 +702,7 @@ public class ControlPoint implements HTTPRequestListener {
     private int searchMx = SSDP.DEFAULT_MSEARCH_MX;
 
     /**
-     * Get the search MX value.
+     * <p>Get the search MX value.
      *
      * @return the seconds devices are given to answer a search
      */
@@ -711,7 +711,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Set the search MX value.
+     * <p>Set the search MX value.
      *
      * @param mx the seconds devices are given to answer a search
      */
@@ -720,7 +720,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Broadcast an M-SEARCH for devices matching a target.
+     * <p>Broadcast an M-SEARCH for devices matching a target.
      *
      * @param target the search target
      * @param mx the maximum wait time in seconds
@@ -733,7 +733,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Broadcast an M-SEARCH for devices matching a target.
+     * <p>Broadcast an M-SEARCH for devices matching a target.
      *
      * @param target the search target
      */
@@ -741,7 +741,7 @@ public class ControlPoint implements HTTPRequestListener {
         search(target, SSDP.DEFAULT_MSEARCH_MX);
     }
 
-    /** Search for all root devices */
+    /** <p>Search for all root devices */
     public void search() {
         search(ST.ROOT_DEVICE, SSDP.DEFAULT_MSEARCH_MX);
     }
@@ -753,7 +753,7 @@ public class ControlPoint implements HTTPRequestListener {
     private HTTPServerList httpServerList = new HTTPServerList();
 
     /**
-     * I2P was private
+     * <p>I2P was private
      *
      * @return the HTTP server list
      */
@@ -790,7 +790,7 @@ public class ControlPoint implements HTTPRequestListener {
     private ListenerList eventListenerList = new ListenerList();
 
     /**
-     * Add an event listener.
+     * <p>Add an event listener.
      *
      * @param listener the event listener to add
      */
@@ -799,7 +799,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Remove an event listener.
+     * <p>Remove an event listener.
      *
      * @param listener the event listener to remove
      */
@@ -808,7 +808,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Notify all registered event listeners of a state variable change.
+     * <p>Notify all registered event listeners of a state variable change.
      *
      * @param uuid the subscription ID
      * @param seq the sequence number
@@ -830,7 +830,7 @@ public class ControlPoint implements HTTPRequestListener {
     private String eventSubURI = DEFAULT_EVENTSUB_URI;
 
     /**
-     * Get the event subscription URI.
+     * <p>Get the event subscription URI.
      *
      * @return the event subscription URI
      */
@@ -839,7 +839,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Set the event subscription URI.
+     * <p>Set the event subscription URI.
      *
      * @param url the URI path on this control point that devices notify
      */
@@ -848,7 +848,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * The callback URL for event subscriptions.
+     * <p>The callback URL for event subscriptions.
      *
      * @param host the local host name
      * @return the callback URL
@@ -858,7 +858,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Subscribe to a service, renewing an existing subscription if there is one.
+     * <p>Subscribe to a service, renewing an existing subscription if there is one.
      *
      * @param service the UPnP service whose subscription is being renewed to subscribe to
      * @param timeout the requested lifetime in seconds
@@ -886,7 +886,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Subscribe to a service with an infinite lifetime.
+     * <p>Subscribe to a service with an infinite lifetime.
      *
      * @param service the UPnP service whose subscription is being renewed to subscribe to
      * @return true if successful
@@ -896,7 +896,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Renew an existing subscription to a service.
+     * <p>Renew an existing subscription to a service.
      *
      * @param service the UPnP service whose subscription is being renewed
      * @param uuid the subscription ID
@@ -919,7 +919,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Renew an existing subscription to a service with an infinite lifetime.
+     * <p>Renew an existing subscription to a service with an infinite lifetime.
      *
      * @param service the UPnP service whose subscription is being renewed
      * @param uuid the subscription ID
@@ -930,7 +930,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Check whether this control point holds a subscription to a service.
+     * <p>Check whether this control point holds a subscription to a service.
      *
      * @param service the UPnP service whose subscription is being renewed
      * @return true if subscribed
@@ -941,7 +941,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Cancel a subscription to a service.
+     * <p>Cancel a subscription to a service.
      *
      * @param service the UPnP service whose subscription is being renewed
      * @return true if successful
@@ -958,7 +958,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Cancel the subscriptions of a device and of its embedded devices.
+     * <p>Cancel the subscriptions of a device and of its embedded devices.
      *
      * @param device the device to unsubscribe
      */
@@ -978,7 +978,7 @@ public class ControlPoint implements HTTPRequestListener {
         }
     }
 
-    /** Unsubscribe from all services */
+    /** <p>Unsubscribe from all services */
     public void unsubscribe() {
         DeviceList devList = getDeviceList();
         int devCnt = devList.size();
@@ -990,7 +990,7 @@ public class ControlPoint implements HTTPRequestListener {
 
 
     /**
-     * Find the service holding a subscription.
+     * <p>Find the service holding a subscription.
      *
      * @param uuid the subscription ID
      * @return the service with that subscription, or null
@@ -1008,7 +1008,7 @@ public class ControlPoint implements HTTPRequestListener {
 
 
     /**
-     * Renew the subscriptions of a device and of its embedded devices.
+     * <p>Renew the subscriptions of a device and of its embedded devices.
      *
      * @param dev the device whose subscriptions to renew
      * @param timeout the requested lifetime in seconds
@@ -1033,7 +1033,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Renew the subscriptions of every discovered device.
+     * <p>Renew the subscriptions of every discovered device.
      *
      * @param timeout the requested lifetime in seconds
      */
@@ -1046,7 +1046,7 @@ public class ControlPoint implements HTTPRequestListener {
         }
     }
 
-    /** Renew all subscriber services with infinite timeout */
+    /** <p>Renew all subscriber services with infinite timeout */
     public void renewSubscriberService() {
         renewSubscriberService(Subscription.INFINITE_VALUE);
     }
@@ -1058,7 +1058,7 @@ public class ControlPoint implements HTTPRequestListener {
     private RenewSubscriber renewSubscriber;
 
     /**
-     * Set the renew subscriber.
+     * <p>Set the renew subscriber.
      *
      * @param sub the thread that periodically renews subscriptions
      */
@@ -1067,7 +1067,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Get the renew subscriber.
+     * <p>Get the renew subscriber.
      *
      * @return the thread that periodically renews subscriptions
      */
@@ -1077,7 +1077,7 @@ public class ControlPoint implements HTTPRequestListener {
 
 
     /**
-     * Start the listening sockets and search for devices.
+     * <p>Start the listening sockets and search for devices.
      *
      * @param target the search target
      * @param mx the maximum wait time for responses
@@ -1168,7 +1168,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Start listening and search for devices of the given target.
+     * <p>Start listening and search for devices of the given target.
      *
      * @param target the search target
      * @return true if started successfully
@@ -1178,7 +1178,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Start with default search target
+     * <p>Start with default search target
      *
      * @return true if started successfully
      */
@@ -1187,7 +1187,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Stop listening, release the ports and cancel all subscriptions.
+     * <p>Stop listening, release the ports and cancel all subscriptions.
      *
      * @return true if stopped successfully
      */
@@ -1246,7 +1246,7 @@ public class ControlPoint implements HTTPRequestListener {
     private Object userData = null;
 
     /**
-     * Set the user-defined data.
+     * <p>Set the user-defined data.
      *
      * @param data the object to store and hand back from {@code getUserData()},
      *             may be null
@@ -1256,7 +1256,7 @@ public class ControlPoint implements HTTPRequestListener {
     }
 
     /**
-     * Get the user-defined data.
+     * <p>Get the user-defined data.
      *
      * @return whatever was passed to {@code setUserData()}, or null if unset
      */

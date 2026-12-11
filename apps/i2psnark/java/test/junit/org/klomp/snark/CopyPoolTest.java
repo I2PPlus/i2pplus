@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests for the bounded staging-copy pool: <code>Storage.copyThreads</code>
+ * <p>Tests for the bounded staging-copy pool: <code>Storage.copyThreads</code>
  * sizes it, <code>Storage.newCopyExecutor</code> builds it, and
  * <code>Storage.CopyThreadFactory</code> names its threads. A torrent with many
  * files used to start one thread per completed file, and they all competed for
@@ -26,18 +26,18 @@ import org.junit.Test;
 public class CopyPoolTest {
 
     /**
-     * A fixture group for the bounded staging-copy pool; it holds no state.
+     * <p>A fixture group for the bounded staging-copy pool; it holds no state.
      */
     public CopyPoolTest() {}
 
-    /** The shipped ceiling on concurrent copies, pinned here as the contract. */
+    /** <p>The shipped ceiling on concurrent copies, pinned here as the contract. */
     private static final int CEILING = 3;
 
-    /** A task that does nothing. */
+    /** <p>A task that does nothing. */
     private static final Runnable NOOP = () -> {};
 
     /**
-     * The pool size follows the file count up to the ceiling: a one-file torrent
+     * <p>The pool size follows the file count up to the ceiling: a one-file torrent
      * gets one thread, a many-file torrent gets the ceiling, and an empty file
      * list still gets a thread so a copy is never left with nowhere to go.
      */
@@ -52,7 +52,7 @@ public class CopyPoolTest {
     }
 
     /**
-     * The pool size is always in [1, ceiling], so no torrent configures zero
+     * <p>The pool size is always in [1, ceiling], so no torrent configures zero
      * copy threads and none configures an unbounded pool.
      */
     @Test
@@ -65,7 +65,7 @@ public class CopyPoolTest {
     }
 
     /**
-     * The pool runs at most its own number of copies at once, which is the whole
+     * <p>The pool runs at most its own number of copies at once, which is the whole
      * point of the change: 12 completed files on a 3-thread pool never put more
      * than 3 copies on the disk, and every one of the 12 still runs.
      *
@@ -107,7 +107,7 @@ public class CopyPoolTest {
     }
 
     /**
-     * Every completed file queued is accepted and run, so a 200-file torrent
+     * <p>Every completed file queued is accepted and run, so a 200-file torrent
      * finishing at once loses no copies to a full queue.
      *
      * @throws Exception if a copy task does not finish in time
@@ -129,7 +129,7 @@ public class CopyPoolTest {
     }
 
     /**
-     * A closed pool rejects, which is the contract <code>startCopy</code> relies
+     * <p>A closed pool rejects, which is the contract <code>startCopy</code> relies
      * on to release its claim on the file and keep the exception out of the
      * piece-write path.
      */
@@ -146,7 +146,7 @@ public class CopyPoolTest {
     }
 
     /**
-     * The pool's threads are daemons with a unique, greppable name: a daemon
+     * <p>The pool's threads are daemons with a unique, greppable name: a daemon
      * never keeps the JVM up on exit, and the name is what shows up in a thread
      * dump while a copy is stuck.
      */
@@ -162,7 +162,7 @@ public class CopyPoolTest {
     }
 
     /**
-     * The pool built for a torrent runs its work on a daemon thread named by the
+     * <p>The pool built for a torrent runs its work on a daemon thread named by the
      * factory, so the threads a real Storage creates are the ones tested above.
      *
      * @throws Exception if the task does not finish in time

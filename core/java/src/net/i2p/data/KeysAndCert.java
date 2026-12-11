@@ -21,7 +21,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 /**
- * Container for cryptographic keys and certificate as used by I2P identities.
+ * <p>Container for cryptographic keys and certificate as used by I2P identities.
  * <p>KeysAndCert provides the fundamental cryptographic identity components:</p>
  * <ul>
  * <li><strong>Public Key:</strong> Encryption key for encrypted communication</li>
@@ -66,48 +66,48 @@ import java.util.Arrays;
  */
 public class KeysAndCert extends DataStructureImpl {
     /**
-     * Constructor. An empty key and certificate set, ready for {@link #readBytes} or for
+     * <p>Constructor. An empty key and certificate set, ready for {@link #readBytes} or for
      * the subclasses to populate field by field.
      */
     public KeysAndCert() {}
 
-    /** Public encryption key. */
+    /** <p>Public encryption key. */
     protected PublicKey _publicKey;
-    /** Public signing key. */
+    /** <p>Public signing key. */
     protected SigningPublicKey _signingKey;
-    /** Certificate specifying key types and metadata. */
+    /** <p>Certificate specifying key types and metadata. */
     protected Certificate _certificate;
-    /** Cached calculated hash value. */
+    /** <p>Cached calculated hash value. */
     private Hash __calculatedHash;
     /**
-     * Cached key certificate, created lazily from {@link #_certificate} when
+     * <p>Cached key certificate, created lazily from {@link #_certificate} when
      * that is a plain CERTIFICATE_TYPE_KEY Certificate. null when there is
      * nothing to cache. Volatile so a racy double-creation is harmless.
      */
     private volatile KeyCertificate __keyCertificate;
-    /** If compressed, 32 bytes only. */
+    /** <p>If compressed, 32 bytes only. */
     private byte[] _padding;
 
     /**
-     * If compressed, the padding size / 32, else 0.
+     * <p>If compressed, the padding size / 32, else 0.
      *
      * @since 0.9.62
      */
     protected int _paddingBlocks;
 
-    /** Compressed padding block length in bytes. */
+    /** <p>Compressed padding block length in bytes. */
     private static final int PAD_COMP_LEN = 32;
     /**
-     * Hash bytes needed for the 8-char b32 hash prefix in {@link #toString()}.
+     * <p>Hash bytes needed for the 8-char b32 hash prefix in {@link #toString()}.
      * 8 b32 chars carry 40 bits, and 5 bytes is the smallest input that
      * produces a full 8 chars.
      */
     private static final int B32_PREFIX_BYTES = 5;
-    /** Logger instance. */
+    /** <p>Logger instance. */
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(KeysAndCert.class);
 
     /**
-     * Certificate for this identity.
+     * <p>Certificate for this identity.
      *
      * @return the certificate authorizing this identity's keys
      */
@@ -116,7 +116,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Certificate to set.
+     * <p>Certificate to set.
      *
      * @param cert the certificate to store, which also supplies the signature and encryption types
      * @throws IllegalStateException if was already set
@@ -127,7 +127,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Signature type from the certificate.
+     * <p>Signature type from the certificate.
      *
      * @return null if not set or unknown
      * @since 0.9.17
@@ -140,7 +140,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Encryption type from the certificate.
+     * <p>Encryption type from the certificate.
      *
      * @return null if not set or unknown
      * @since 0.9.42
@@ -153,7 +153,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Up-convert the certificate to a KeyCertificate, caching the result.
+     * <p>Up-convert the certificate to a KeyCertificate, caching the result.
      * The cache avoids a new KeyCertificate allocation on every identity-type
      * query for identities holding a plain CERTIFICATE_TYPE_KEY Certificate
      * ({@link net.i2p.data.KeyCertificate#toKeyCertificate} already returns itself).
@@ -177,7 +177,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Valid for RouterIdentities. May contain random padding for Destinations.
+     * <p>Valid for RouterIdentities. May contain random padding for Destinations.
      *
      * @return the public key
      * @since 0.9.42
@@ -187,7 +187,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Public key to set.
+     * <p>Public key to set.
      *
      * @param key the public key to store
      * @throws IllegalStateException if was already set
@@ -198,7 +198,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Signing public key for this identity.
+     * <p>Signing public key for this identity.
      *
      * @return the signing public key
      */
@@ -207,7 +207,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Signing public key to set.
+     * <p>Signing public key to set.
      *
      * @param key the signing public key to store
      * @throws IllegalStateException if was already set
@@ -218,7 +218,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Padding bytes for key alignment.
+     * <p>Padding bytes for key alignment.
      *
      * @return the stored padding, null when none was set, otherwise the
      *         compressed form when more than one block was stored
@@ -236,7 +236,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Padding bytes to set.
+     * <p>Padding bytes to set.
      *
      * @param padding the padding to store, whose length must be 32 or a multiple of 32 for
      * {@link #isCompressible} to become true
@@ -252,7 +252,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Is there compressible padding?
+     * <p>Is there compressible padding?
      *
      * @return true when more than one padding block was stored, so the padding
      *         can be recompressed on write
@@ -263,7 +263,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Reads the keys and certificate from an input stream.
+     * <p>Reads the keys and certificate from an input stream.
      *
      * @throws IllegalStateException if data already set
      */
@@ -291,7 +291,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Combines two padding arrays.
+     * <p>Combines two padding arrays.
      *
      * @param pad1 the first padding array, whose bytes lead the result
      * @param pad2 the second padding array, whose bytes follow those of pad1
@@ -308,7 +308,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * This only does the padding, does not compress the unused 256 byte LS public key.
+     * <p>This only does the padding, does not compress the unused 256 byte LS public key.
      * Savings is 288 bytes for RI and 64 bytes for LS.
      *
      * @since 0.9.62
@@ -332,7 +332,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * For {@code Destination.writeBytes()}.
+     * <p>For {@code Destination.writeBytes()}.
      *
      * @param target the buffer receiving the padding
      * @param off the offset in target at which to start writing
@@ -353,7 +353,7 @@ public class KeysAndCert extends DataStructureImpl {
         return off;
     }
 
-    /** Writes the keys and certificate to an output stream. */
+    /** <p>Writes the keys and certificate to an output stream. */
     @Override
     public void writeBytes(OutputStream out) throws DataFormatException, IOException {
         if ((_certificate == null) || (_publicKey == null) || (_signingKey == null)) throw new DataFormatException("Not enough data to format the router identity");
@@ -373,7 +373,7 @@ public class KeysAndCert extends DataStructureImpl {
         _certificate.writeBytes(out);
     }
 
-    /** Compares this KeysAndCert with another object for equality. */
+    /** <p>Compares this KeysAndCert with another object for equality. */
     @Override
     public boolean equals(Object object) {
         if (object == this) return true;
@@ -385,7 +385,7 @@ public class KeysAndCert extends DataStructureImpl {
                         ((_paddingBlocks > 1 || ident._paddingBlocks > 1) && Arrays.equals(getPadding(), ident.getPadding())));
     }
 
-    /** The signing key has enough randomness in it to use it by itself for speed. */
+    /** <p>The signing key has enough randomness in it to use it by itself for speed. */
     @Override
     public int hashCode() {
         // don't use public key, some app devs thinking of using
@@ -396,7 +396,7 @@ public class KeysAndCert extends DataStructureImpl {
         return _signingKey.hashCode();
     }
 
-    /** Returns a string representation of this KeysAndCert. */
+    /** <p>Returns a string representation of this KeysAndCert. */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(256);
@@ -435,7 +435,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Throws IllegalStateException if keys and cert are not initialized,
+     * <p>Throws IllegalStateException if keys and cert are not initialized,
      * as of 0.9.12. Prior to that, returned null.
      *
      * @throws IllegalStateException if keys and cert are not initialized
@@ -446,7 +446,7 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * Throws IllegalStateException if keys and cert are not initialized,
+     * <p>Throws IllegalStateException if keys and cert are not initialized,
      * as of 0.9.12. Prior to that, returned null.
      *
      * @return the SHA-256 of the serialized keys and cert, cached after the

@@ -12,21 +12,21 @@ import net.i2p.util.Log;
  *
  * @since 0.7.9
  */
-/** Listens for in-JVM connections on internal socket. */
+/** <p>Listens for in-JVM connections on internal socket. */
 class InternalSocketRunner extends I2PAppThread {
-    /** The tunnel client the socket serves. */
+    /** <p>The tunnel client the socket serves. */
     private final I2PTunnelClientBase client;
-    /** The local port being listened on. */
+    /** <p>The local port being listened on. */
     private final int port;
-    /** Name shown in the logs for this tunnel. */
+    /** <p>Name shown in the logs for this tunnel. */
     private final String label;
-    /** The listening socket, null once closed. */
+    /** <p>The listening socket, null once closed. */
     private ServerSocket ss;
-    /** False once the socket has been closed. */
+    /** <p>False once the socket has been closed. */
     private volatile boolean open;
 
     /**
-     * Does not start the runner, caller must call start().
+     * <p>Does not start the runner, caller must call start().
      *
      * @param client the tunnel client that handles each socket accepted internally
      */
@@ -35,7 +35,7 @@ class InternalSocketRunner extends I2PAppThread {
     }
 
     /**
-     * Does not start the runner, caller must call start().
+     * <p>Does not start the runner, caller must call start().
      *
      * @param client the tunnel client that handles each socket accepted internally
      * @param label service name shown for this port on the debug page
@@ -49,7 +49,7 @@ class InternalSocketRunner extends I2PAppThread {
     }
 
     /**
-     * Accepts internal sockets in a loop until closed, handing each to the tunnel client.
+     * <p>Accepts internal sockets in a loop until closed, handing each to the tunnel client.
      */
     @Override
     public final void run() {
@@ -69,7 +69,7 @@ class InternalSocketRunner extends I2PAppThread {
         }
     }
 
-    /** Stop the server socket and mark as closed. */
+    /** <p>Stop the server socket and mark as closed. */
     void stopRunning() {
         if (this.open) {
             this.open = false;

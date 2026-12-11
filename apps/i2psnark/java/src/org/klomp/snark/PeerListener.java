@@ -12,24 +12,24 @@ import net.i2p.data.ByteArray;
 import net.i2p.data.Hash;
 import org.klomp.snark.comments.Comment;
 
-/** Listener for Peer events. */
+/** <p>Listener for Peer events. */
 interface PeerListener {
     /**
-     * Called when the connection to the peer has started and the handshake was successful.
+     * <p>Called when the connection to the peer has started and the handshake was successful.
      *
      * @param peer the Peer that just got connected.
      */
     void connected(Peer peer);
 
     /**
-     * Called when the connection to the peer was terminated or the connection handshake failed.
+     * <p>Called when the connection to the peer was terminated or the connection handshake failed.
      *
      * @param peer the Peer that just got disconnected.
      */
     void disconnected(Peer peer);
 
     /**
-     * Called when a choke message is received.
+     * <p>Called when a choke message is received.
      *
      * @param peer the Peer that got the message.
      * @param choke true when the peer got a choke message, false when the peer got an unchoke
@@ -38,7 +38,7 @@ interface PeerListener {
     void gotChoke(Peer peer, boolean choke);
 
     /**
-     * Called when an interested message is received.
+     * <p>Called when an interested message is received.
      *
      * @param peer the Peer that got the message.
      * @param interest true when the peer got a interested message, false when the peer got an
@@ -47,6 +47,7 @@ interface PeerListener {
     void gotInterest(Peer peer, boolean interest);
 
     /**
+     * <p>
      * Called when a have piece message is received. If the method returns true and the peer has not
      * yet received a interested message or we indicated earlier to be not interested then an
      * interested message will be send.
@@ -58,7 +59,7 @@ interface PeerListener {
     boolean gotHave(Peer peer, int piece);
 
     /**
-     * Called when a bitmap message is received. If this method returns true a interested message
+     * <p>Called when a bitmap message is received. If this method returns true a interested message
      * will be send back to the peer.
      *
      * @param peer the Peer that got the message.
@@ -68,6 +69,7 @@ interface PeerListener {
     boolean gotBitField(Peer peer, BitField bitfield);
 
     /**
+     * <p>
      * Called when a piece is received from the peer. The piece must be requested by {@code Peer.request()}
      * first. Returning false means the peer provided a corrupted piece, so the caller clears its
      * claim to that piece and stops requesting it from that peer; the connection is kept.
@@ -83,6 +85,7 @@ interface PeerListener {
     boolean gotPiece(Peer peer, PartialPiece piece);
 
     /**
+     * <p>
      * Called when the peer wants (part of) a piece from us. Only called when the peer is not choked
      * by us (<code>peer.choke(false)</code> was called).
      *
@@ -96,7 +99,7 @@ interface PeerListener {
     ByteArray gotRequest(Peer peer, int piece, int off, int len);
 
     /**
-     * Called when we are downloading from the peer and may need to ask for a new piece. Returns
+     * <p>Called when we are downloading from the peer and may need to ask for a new piece. Returns
      * true if wantPiece() or getPartialPiece() would return a piece.
      *
      * @param peer the Peer that will be asked to provide the piece.
@@ -107,6 +110,7 @@ interface PeerListener {
     boolean needPiece(Peer peer, BitField bitfield);
 
     /**
+     * <p>
      * Called when the peer has disconnected and the peer task may have a partially downloaded piece
      * that the PeerCoordinator can save.
      *
@@ -117,7 +121,7 @@ interface PeerListener {
     void savePartialPieces(Peer peer, List<Request> pcs);
 
     /**
-     * Called when a peer has connected and there may be a partially downloaded piece that the
+     * <p>Called when a peer has connected and there may be a partially downloaded piece that the
      * coordinatorator can give the peer task.
      *
      * @param peer the peer that just connected
@@ -128,7 +132,7 @@ interface PeerListener {
     PartialPiece getPartialPiece(Peer peer, BitField havePieces);
 
     /**
-     * Called when a peer has connected and there may be a partially downloaded piece that the
+     * <p>Called when a peer has connected and there may be a partially downloaded piece that the
      * coordinator can give the peer task. May be called while the peer chokes us, to request a
      * BEP 6 allowed fast piece.
      *
@@ -141,7 +145,7 @@ interface PeerListener {
     PartialPiece getPartialPiece(Peer peer, BitField havePieces, Set<Integer> allowed);
 
     /**
-     * Called when the peer suggests a specific piece via a BEP 6 suggest message. Returns a
+     * <p>Called when the peer suggests a specific piece via a BEP 6 suggest message. Returns a
      * PartialPiece for that piece if we want it and it is not already being fetched from another
      * peer, null otherwise.
      *
@@ -153,7 +157,7 @@ interface PeerListener {
     PartialPiece getPartialPiece(Peer peer, int piece);
 
     /**
-     * Called when an extension message is received.
+     * <p>Called when an extension message is received.
      *
      * @param peer the Peer that got the message.
      * @param id the message ID
@@ -163,7 +167,7 @@ interface PeerListener {
     void gotExtension(Peer peer, int id, byte[] bs);
 
     /**
-     * Called when a DHT port message is received.
+     * <p>Called when a DHT port message is received.
      *
      * @param peer the Peer that got the message.
      * @param port the query port
@@ -173,7 +177,7 @@ interface PeerListener {
     void gotPort(Peer peer, int port, int rport);
 
     /**
-     * Called when peers are received via PEX.
+     * <p>Called when peers are received via PEX.
      *
      * @param peer the Peer that got the message.
      * @param pIDList the peer IDs (dest hashes)
@@ -182,7 +186,7 @@ interface PeerListener {
     void gotPeers(Peer peer, List<PeerID> pIDList);
 
     /**
-     * Retrieves the shared torrent utility.
+     * <p>Retrieves the shared torrent utility.
      *
      * @return the shared {@link I2PSnarkUtil} for this torrent, used to reach
      *         the context and the peer banning and comment settings
@@ -191,7 +195,7 @@ interface PeerListener {
     public I2PSnarkUtil getUtil();
 
     /**
-     * Called when comments are requested via ut_comment.
+     * <p>Called when comments are requested via ut_comment.
      *
      * @param peer the Peer that got the message.
      * @param num the number of comments asked for
@@ -200,7 +204,7 @@ interface PeerListener {
     public void gotCommentReq(Peer peer, int num);
 
     /**
-     * Called when comments are received via ut_comment.
+     * <p>Called when comments are received via ut_comment.
      *
      * @param peer the Peer that got the message.
      * @param comments the comments carried by the message
@@ -209,7 +213,7 @@ interface PeerListener {
     public void gotComments(Peer peer, List<Comment> comments);
 
     /**
-     * Is the given hash banned?
+     * <p>Is the given hash banned?
      *
      * @param h the torrent's info hash, checked against the ban list
      * @return true if banned
@@ -218,7 +222,7 @@ interface PeerListener {
     public boolean isBanned(Hash h);
 
     /**
-     * Ban the given hash.
+     * <p>Ban the given hash.
      *
      * @param h the torrent's info hash to add to the ban list
      * @since 0.9.71

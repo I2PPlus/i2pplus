@@ -12,7 +12,7 @@ import java.util.Random;
 import org.junit.Test;
 
 /**
- * Test the multi-dest auto-start delay and persisted running-state
+ * <p>Test the multi-dest auto-start delay and persisted running-state
  * filter in SnarkManager.
  *
  * @since 0.9.71+
@@ -42,7 +42,7 @@ public class SnarkManagerTest {
     }
 
     /**
-     * CountRealFiles excludes top-level BEP 47 padding files (.pad/_pad) from
+     * <p>CountRealFiles excludes top-level BEP 47 padding files (.pad/_pad) from
      * the max files per torrent count, so a padded torrent is not rejected
      * because of its synthetic zero files. Padding nested below the root is a
      * regular file.
@@ -69,7 +69,7 @@ public class SnarkManagerTest {
     }
 
     /**
-     * ParseShouldPadFiles reads the config property with a false default,
+     * <p>ParseShouldPadFiles reads the config property with a false default,
      * so an absent or unparsable value disables padding.
      */
     @Test
@@ -87,7 +87,7 @@ public class SnarkManagerTest {
     }
 
     /**
-     * WasPreviouslyRunning decodes the persisted PROP_META_RUNNING flag.
+     * <p>WasPreviouslyRunning decodes the persisted PROP_META_RUNNING flag.
      * null (missing entry) counts as previously running to match the
      * auto-start default; explicit "false" means the torrent was stopped.
      * The round-trip contract: locked_saveTorrentStatus writes "true"

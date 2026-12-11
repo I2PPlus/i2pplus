@@ -14,7 +14,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * Base interface defining standard binary representation for I2P data structures.
+ * <p>Base interface defining standard binary representation for I2P data structures.
  * <p>DataStructure provides the foundation for all I2P protocol data:</p>
  * <ul>
  *   <li><strong>Binary Protocol:</strong> Defines exact bit-level representation</li>
@@ -77,7 +77,7 @@ import java.io.OutputStream;
 public interface DataStructure /* extends Serializable */ {
 
     /**
-     * Load up the current object with data from the given stream.  Data loaded
+     * <p>Load up the current object with data from the given stream.  Data loaded
      * this way must match the I2P data structure specification.
      * <p>
      * Warning - many classes will throw IllegalStateException if data is already set.
@@ -89,7 +89,7 @@ public interface DataStructure /* extends Serializable */ {
     public void readBytes(InputStream in) throws DataFormatException, IOException;
 
     /**
-     * Write out the data structure to the stream, using the format defined in the
+     * <p>Write out the data structure to the stream, using the format defined in the
      * I2P data structure specification.
      *
      * @param out stream to write to
@@ -99,14 +99,14 @@ public interface DataStructure /* extends Serializable */ {
     public void writeBytes(OutputStream out) throws DataFormatException, IOException;
 
     /**
-     * Render the structure into modified base 64 notation.
+     * <p>Render the structure into modified base 64 notation.
      *
      * @return null on error
      */
     public String toBase64();
 
     /**
-     * Load the structure from the provided base64 string.
+     * <p>Load the structure from the provided base64 string.
      * <p>
      * Warning - many classes will throw IllegalStateException if data is already set.
      * Warning - many classes will throw IllegalArgumentException if data is the wrong size.
@@ -117,14 +117,14 @@ public interface DataStructure /* extends Serializable */ {
     public void fromBase64(String data) throws DataFormatException;
 
     /**
-     * Convert the structure to a byte array.
+     * <p>Convert the structure to a byte array.
      *
      * @return may be null if data is not set
      */
     public byte[] toByteArray();
 
     /**
-     * Loads structure from the data provided
+     * <p>Loads structure from the data provided
      * <p>
      * Warning - many classes will throw IllegalStateException if data is already set.
      * Warning - many classes will throw IllegalArgumentException if data is the wrong size.
@@ -135,7 +135,7 @@ public interface DataStructure /* extends Serializable */ {
     public void fromByteArray(byte[] data) throws DataFormatException;
 
     /**
-     * Calculate the SHA256 value of this object (useful for a few scenarios).
+     * <p>Calculate the SHA256 value of this object (useful for a few scenarios).
      *
      * @return SHA256 hash, or null if there were problems (data format or io errors)
      */

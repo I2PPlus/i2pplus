@@ -21,7 +21,7 @@ import net.i2p.router.TunnelTestStatus;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
- * Tests the pool-state counts attached to the "No tunnels available" warning.
+ * <p>Tests the pool-state counts attached to the "No tunnels available" warning.
  *
  * <p>The warning used to be the same string whether the pool was empty or merely
  * full of tunnels the pool would not use. Those are opposite problems -- build
@@ -48,7 +48,7 @@ public class TunnelPoolPoolStateTest {
     }
 
     /**
-     * A pooled config with the given remaining life and test status, idle.
+     * <p>A pooled config with the given remaining life and test status, idle.
      *
      * @param remaining milliseconds of life left, measured from the context clock,
      *                  negative meaning the tunnel has already expired
@@ -98,7 +98,7 @@ public class TunnelPoolPoolStateTest {
     // ---- the case the old warning could not express ----
 
     /**
-     * A full pool with nothing selectable in it. This is the diagnostic that
+     * <p>A full pool with nothing selectable in it. This is the diagnostic that
      * matters: it is distinguishable from empty only because the counts are
      * reported.
      */
@@ -115,7 +115,7 @@ public class TunnelPoolPoolStateTest {
     }
 
     /**
-     * "Usable" here means selectable for a send, NOT lease-worthy: the gates use
+     * <p>"Usable" here means selectable for a send, NOT lease-worthy: the gates use
      * plain expiry, so a tunnel with seconds left still counts. Anyone reading
      * these counts must not mistake them for lease adequacy, which is
      * {@code countLeaseViableTunnels} and the lease admission floor.
@@ -140,7 +140,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals(0, state.backlogged);
     }
 
-    /** The constant used by the empty-pool call site agrees with a real scan. */
+    /** <p>The constant used by the empty-pool call site agrees with a real scan. */
     @Test
     public void emptyConstantMatchesAnEmptyScan() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -149,7 +149,7 @@ public class TunnelPoolPoolStateTest {
                                                   neverBacklogged()).toString());
     }
 
-    /** A null tunnel list is treated as empty rather than throwing. */
+    /** <p>A null tunnel list is treated as empty rather than throwing. */
     @Test
     public void nullListIsTolerated() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -159,7 +159,7 @@ public class TunnelPoolPoolStateTest {
 
     // ---- classification ----
 
-    /** Fresh, viable, idle tunnels are usable. */
+    /** <p>Fresh, viable, idle tunnels are usable. */
     @Test
     public void viableTunnelsCountAsUsable() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -171,7 +171,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals(2, state.usable);
     }
 
-    /** Expired tunnels are in the pool but not usable. */
+    /** <p>Expired tunnels are in the pool but not usable. */
     @Test
     public void expiredTunnelsAreNotUsable() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -182,7 +182,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals(0, state.usable);
     }
 
-    /** A FAILED tunnel is unusable however fresh it is. */
+    /** <p>A FAILED tunnel is unusable however fresh it is. */
     @Test
     public void failedTunnelsAreNotUsable() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -193,7 +193,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals(0, state.usable);
     }
 
-    /** UNTESTED tunnels clear the gates; the pool may still promote them. */
+    /** <p>UNTESTED tunnels clear the gates; the pool may still promote them. */
     @Test
     public void untestedTunnelsClearTheGates() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -204,7 +204,7 @@ public class TunnelPoolPoolStateTest {
     }
 
     /**
-     * Last-resort tunnels are reported in their own bucket, not as usable. They
+     * <p>Last-resort tunnels are reported in their own bucket, not as usable. They
      * clear every gate, so without the isLastResort() branch they would be
      * counted as usable and this case would be invisible.
      */
@@ -220,7 +220,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals("a held-back tunnel is not offered for a new send", 0, state.usable);
     }
 
-    /** Without the flag the very same tunnel is usable, pinning the branch. */
+    /** <p>Without the flag the very same tunnel is usable, pinning the branch. */
     @Test
     public void unflaggedTunnelIsUsableNotLastResort() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -231,7 +231,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals(0, state.lastResort);
     }
 
-    /** A backlogged next peer moves a tunnel from usable to backlogged. */
+    /** <p>A backlogged next peer moves a tunnel from usable to backlogged. */
     @Test
     public void backloggedTunnelsAreCountedSeparately() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -245,7 +245,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals(2, state.backlogged);
     }
 
-    /** A null predicate means no backlog filter, so everything usable counts. */
+    /** <p>A null predicate means no backlog filter, so everything usable counts. */
     @Test
     public void nullPredicateSkipsTheBacklogCheck() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -256,7 +256,7 @@ public class TunnelPoolPoolStateTest {
         assertEquals(0, state.backlogged);
     }
 
-    /** The rendering must name every bucket, since that is the whole point. */
+    /** <p>The rendering must name every bucket, since that is the whole point. */
     @Test
     public void renderingNamesEveryBucket() {
         String s = new TunnelPool.PoolState(3, 1, 1, 1).toString();

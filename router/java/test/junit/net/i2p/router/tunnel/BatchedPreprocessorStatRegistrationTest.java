@@ -18,7 +18,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The batching counters are registered, not just written, and registered as
+ * <p>The batching counters are registered, not just written, and registered as
  * required ones.
  * <p>
  * {@link StatManager#addRateData(String, long)} looks the name up and drops the
@@ -38,7 +38,7 @@ import net.i2p.stat.StatManager;
  */
 public class BatchedPreprocessorStatRegistrationTest {
 
-    /** Every counter name the preprocessor writes. */
+    /** <p>Every counter name the preprocessor writes. */
     private static final String[] WRITTEN = {
         BatchedPreprocessor.STAT_BATCH_COUNT,
         BatchedPreprocessor.STAT_BATCH_DELAY,
@@ -53,7 +53,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     };
 
     /**
-     * Test case carrying the batching-counter registration cases. Every case
+     * <p>Test case carrying the batching-counter registration cases. Every case
      * calls the preprocessor's static registration, so the instance holds no
      * state and needs no router.
      */
@@ -61,7 +61,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     }
 
     /**
-     * A manager holding the stats as the registration leaves them.
+     * <p>A manager holding the stats as the registration leaves them.
      *
      * @return a manager with the ten batching counters registered
      */
@@ -72,7 +72,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     }
 
     /**
-     * Every name a write site uses is registered. This is the invariant the
+     * <p>Every name a write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write sites and the registration
      * share the same constants.
      */
@@ -85,7 +85,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     }
 
     /**
-     * A write to a registered batching counter is counted. Registering names the
+     * <p>A write to a registered batching counter is counted. Registering names the
      * write sites do not use would pass the lookup cases and still report
      * nothing.
      */
@@ -100,7 +100,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     }
 
     /**
-     * The names stay the ones the stats page, the graphs and any saved URL
+     * <p>The names stay the ones the stats page, the graphs and any saved URL
      * search for. A rename at one write site alone recreates the unregistered-
      * name fault this pins.
      */
@@ -119,7 +119,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     }
 
     /**
-     * The counters sit in the tunnel group and carry the periods the console
+     * <p>The counters sit in the tunnel group and carry the periods the console
      * graphs - a stat in the wrong group is a stat nobody looks for.
      */
     @Test
@@ -135,7 +135,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     }
 
     /**
-     * Every counter is declared through the required variant. The plain
+     * <p>Every counter is declared through the required variant. The plain
      * {@code createRateStat()} returns without creating anything unless
      * <code>stat.full</code> is set, and that property defaults to false, so a
      * plain declaration is the same silence under a different name.
@@ -151,7 +151,7 @@ public class BatchedPreprocessorStatRegistrationTest {
     }
 
     /**
-     * Registering twice keeps the first stat. The registration runs once per
+     * <p>Registering twice keeps the first stat. The registration runs once per
      * router today, but a second pass that replaced the stat would discard the
      * samples the first one collected.
      */

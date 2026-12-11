@@ -28,7 +28,7 @@ import com.google.zxing.qrcode.encoder.QRCode;
 import java.util.Map;
 
 /**
- * This object renders a QR Code as a BitMatrix 2D array of greyscale values.
+ * <p>This object renders a QR Code as a BitMatrix 2D array of greyscale values.
  *
  * <p>Encodes text content into a QR Code barcode using the ZXing library's encoder,
  * supporting various error correction levels and encoding hint types.</p>
@@ -37,12 +37,12 @@ import java.util.Map;
 public final class QRCodeWriter implements Writer {
 
   /**
-   * A stateless writer: everything it needs arrives with the encode() arguments,
+   * <p>A stateless writer: everything it needs arrives with the encode() arguments,
    * so a bare instance is ready to use.
    */
   public QRCodeWriter() {}
 
-  /** Blank modules left around the symbol */
+  /** <p>Blank modules left around the symbol */
   private static final int QUIET_ZONE_SIZE = 4;
 
   @Override
@@ -88,7 +88,7 @@ public final class QRCodeWriter implements Writer {
   }
 
   /**
-   * Renders the QR code as a bit matrix, padding with the quiet zone. Note
+   * <p>Renders the QR code as a bit matrix, padding with the quiet zone. Note
    * that the input matrix uses 0 == white, 1 == black, while the output
    * matrix uses 0 == black, 255 == white (i.e. an 8 bit greyscale bitmap).
    *

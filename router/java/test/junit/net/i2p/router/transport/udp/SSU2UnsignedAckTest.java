@@ -12,7 +12,7 @@ import org.junit.Test;
 import net.i2p.router.transport.udp.SSU2Payload.AckBlock;
 
 /**
- * SSU2 packet numbers are unsigned 32-bit values, so an ACK block at an offset
+ * <p>SSU2 packet numbers are unsigned 32-bit values, so an ACK block at an offset
  * above 0x7fffffff has to stay in long arithmetic end to end. Truncating the
  * block's thru value to an int makes it negative, and every bit of a high
  * window then misses.
@@ -21,11 +21,11 @@ import net.i2p.router.transport.udp.SSU2Payload.AckBlock;
  */
 public class SSU2UnsignedAckTest {
 
-    /** Offsets straddling the sign bit of a 32-bit packet number. */
+    /** <p>Offsets straddling the sign bit of a 32-bit packet number. */
     private static final long[] OFFSETS = {0, 0x7fffff00L, 0x80000000L, 0xffffff00L};
 
     /**
-     * A block with no ranges, at every offset: the bits it names are set, the
+     * <p>A block with no ranges, at every offset: the bits it names are set, the
      * one below the run is not.
      */
     @Test
@@ -41,7 +41,7 @@ public class SSU2UnsignedAckTest {
     }
 
     /**
-     * The same across a range pair, where the nack and ack counts are walked
+     * <p>The same across a range pair, where the nack and ack counts are walked
      * down from thru - the loop counter is where the truncation bit first bit us.
      */
     @Test
@@ -59,7 +59,7 @@ public class SSU2UnsignedAckTest {
     }
 
     /**
-     * The diagnostic text prints the unsigned values, not their signed
+     * <p>The diagnostic text prints the unsigned values, not their signed
      * reinterpretation.
      */
     @Test
@@ -69,7 +69,7 @@ public class SSU2UnsignedAckTest {
     }
 
     /**
-     * A bitfield at each offset, serialised as an ACK block and rebuilt from
+     * <p>A bitfield at each offset, serialised as an ACK block and rebuilt from
      * those bytes, must read back identically.
      */
     @Test
@@ -95,7 +95,7 @@ public class SSU2UnsignedAckTest {
     }
 
     /**
-     * The span guard is arithmetic on the same numbers, so it has to keep
+     * <p>The span guard is arithmetic on the same numbers, so it has to keep
      * working at the top of the range: a block claiming a 64 KiB span near
      * 0xffffffff must be refused, not wrapped into a small size.
      */

@@ -29,20 +29,20 @@ import java.io.IOException;
 import java.io.Writer;
 
 /**
- * A builder for HTML script elements.
+ * <p>A builder for HTML script elements.
  */
 public class Script  {
     private final StringBuilder sb;
 
     /**
-     * Creates an empty script.
+     * <p>Creates an empty script.
      */
     public Script() {
         sb = new StringBuilder();
     }
 
     /**
-     * Creates a new script containing the specified code.
+     * <p>Creates a new script containing the specified code.
      *
      * @param code the code
      */
@@ -52,7 +52,7 @@ public class Script  {
     }
 
     /**
-     * Appends the given code to the script.
+     * <p>Appends the given code to the script.
      *
      * @param code the code
      * @return this object
@@ -63,7 +63,7 @@ public class Script  {
     }
 
     /**
-     * Appends the given text as a string constant to the string.
+     * <p>Appends the given text as a string constant to the string.
      * Characters within the string will be escaped as needed.
      *
      * @param text the text
@@ -75,7 +75,7 @@ public class Script  {
     }
 
     /**
-     * Appends the given text as a string constant to the string.
+     * <p>Appends the given text as a string constant to the string.
      * Characters within the string will be escaped as needed.
      *
      * @param text the text
@@ -91,7 +91,7 @@ public class Script  {
     }
 
     /**
-     * Returns a "live" view of the script as a {@code Content} object.
+     * <p>Returns a "live" view of the script as a {@code Content} object.
      * Any later modifications to the script will be reflected in the
      * object that is returned.
      * @return the script
@@ -113,7 +113,7 @@ public class Script  {
     }
 
     /**
-     * Returns a JavaScript string literal containing a specified string,
+     * <p>Returns a JavaScript string literal containing a specified string,
      * escaping the characters of that string as needed.
      *
      * @param s the string
@@ -124,7 +124,7 @@ public class Script  {
     }
 
     /**
-     * Returns a JavaScript string literal containing a specified string,
+     * <p>Returns a JavaScript string literal containing a specified string,
      * escaping the characters of that string as needed.
      *
      * @param s the string

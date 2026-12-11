@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the per-URL fetch budget a reseed host is given. EepGet has no total
+ * <p>Tests the per-URL fetch budget a reseed host is given. EepGet has no total
  * timeout of its own, so one silent host used to hold up the whole reseed
  * attempt; the budget has to be tight enough to move on, and loose enough for a
  * 1 MB download over a slow tunnel.
@@ -14,7 +14,7 @@ import org.junit.Test;
  */
 public class ReseedFetchBudgetTest {
 
-    /** EepGet's own connect timeout, in ms - the budget has to be tighter. */
+    /** <p>EepGet's own connect timeout, in ms - the budget has to be tighter. */
     private static final int EEPGET_CONNECT_TIMEOUT = 90 * 1000;
 
     @Test
@@ -35,7 +35,7 @@ public class ReseedFetchBudgetTest {
     }
 
     /**
-     * A reseed tries a list of hosts in sequence, so the per-host budget is what
+     * <p>A reseed tries a list of hosts in sequence, so the per-host budget is what
      * decides whether a bad day of hosts still finishes in time for the next
      * reseed. Ten stalled hosts must still leave hours of headroom.
      */
@@ -46,7 +46,7 @@ public class ReseedFetchBudgetTest {
     }
 
     /**
-     * The HTTPS path is capped with the same ceiling as the HTTP path, which is
+     * <p>The HTTPS path is capped with the same ceiling as the HTTP path, which is
      * the size the SU3 signature is checked against.
      */
     @Test

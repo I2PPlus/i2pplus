@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNotEquals;
 import org.junit.Test;
 
 /**
- * Names the reply a send was waiting for, for the line that reports its reply
+ * <p>Names the reply a send was waiting for, for the line that reports its reply
  * timeout firing.
  *
  * <p>The timeout job exists only under {@code wantACK}, so the event is never a
@@ -21,7 +21,7 @@ import org.junit.Test;
 public class ReplyTimeoutNamingTest {
 
     /**
-     * Declares the no-arg constructor the class would otherwise inherit, so
+     * <p>Declares the no-arg constructor the class would otherwise inherit, so
      * the test class itself is documented.
      *
      * @since 0.9.72+
@@ -29,7 +29,7 @@ public class ReplyTimeoutNamingTest {
     public ReplyTimeoutNamingTest() {}
 
     /**
-     * A ratchet send awaits a ratchet reply, and that holds even if tags were
+     * <p>A ratchet send awaits a ratchet reply, and that holds even if tags were
      * somehow registered too - the ratchet reply is what the callback is waiting
      * on, so naming the tags instead would point at a reply that never existed.
      */
@@ -42,7 +42,7 @@ public class ReplyTimeoutNamingTest {
     }
 
     /**
-     * An ElGamal2 send that registered session tags awaits proof they were
+     * <p>An ElGamal2 send that registered session tags awaits proof they were
      * delivered, which is a different failure from a send that went unanswered:
      * the peer decrypted nothing.
      */
@@ -53,7 +53,7 @@ public class ReplyTimeoutNamingTest {
     }
 
     /**
-     * With no tags registered there is nothing to prove, so what is awaited is a
+     * <p>With no tags registered there is nothing to prove, so what is awaited is a
      * plain receipt that the message arrived.
      */
     @Test
@@ -63,7 +63,7 @@ public class ReplyTimeoutNamingTest {
     }
 
     /**
-     * The three cases must be distinguishable by grepping the log, which is the
+     * <p>The three cases must be distinguishable by grepping the log, which is the
      * whole point of naming them, and none may come back blank.
      */
     @Test

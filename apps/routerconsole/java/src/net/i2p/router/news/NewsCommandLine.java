@@ -7,7 +7,7 @@ import net.i2p.router.RouterCommandLine;
 import net.i2p.router.RouterVersion;
 
 /**
- * Command line interface for news and blocklist management utilities.
+ * <p>Command line interface for news and blocklist management utilities.
  * <p>
  * Provides access to various news processing and blocklist management
  * tools through a unified command interface. Not intended as
@@ -22,7 +22,7 @@ import net.i2p.router.RouterVersion;
  */
 public class NewsCommandLine extends RouterCommandLine {
 
-    /** Additional command classes for news and blocklist management. */
+    /** <p>Additional command classes for news and blocklist management. */
     protected static final List<String> NCLASSES = Arrays.asList(new String[] {
         "com.vuze.plugins.mlab.MLabRunner",
         "net.i2p.router.news.BlocklistEntries",
@@ -30,11 +30,11 @@ public class NewsCommandLine extends RouterCommandLine {
         "net.i2p.router.update.NewsHandler"
     });
 
-    /** Protected constructor to prevent instantiation. */
+    /** <p>Protected constructor to prevent instantiation. */
     protected NewsCommandLine() {}
 
     /**
-     * Main entry point.
+     * <p>Main entry point.
      *
      * @param args command line arguments
      */
@@ -51,7 +51,7 @@ public class NewsCommandLine extends RouterCommandLine {
     }
 
     /**
-     * Print usage information.
+     * <p>Print usage information.
      *
      * @param classes the list of available command classes
      */

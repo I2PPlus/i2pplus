@@ -21,42 +21,42 @@ import net.i2p.util.SecureDirectory;
 import net.i2p.util.SystemVersion;
 
 /**
- * Main class of addressbook.  Performs updates, and runs the main loop.
+ * <p>Main class of addressbook.  Performs updates, and runs the main loop.
  * As of 0.9.30, package private, run with {@link DaemonThread}.
  *
  */
 public class Daemon {
     /**
-     * Constructor. The subscription sources are static defaults, so a bare
+     * <p>Constructor. The subscription sources are static defaults, so a bare
      * instance is what DaemonThread runs; the loop is driven by start().
      */
     public Daemon() {}
 
-    /** Version string. */
+    /** <p>Version string. */
     public static final String VERSION = "2.0.4";
-    /** Cleared to stop the subscription checks. */
+    /** <p>Cleared to stop the subscription checks. */
     private volatile boolean _running;
-    /** Checks the hosts the service will answer for. */
+    /** <p>Checks the hosts the service will answer for. */
     private static HostChecker hostChecker;
     /**
-     * The router's log for the daemon's own failures. The host checker's lifecycle
+     * <p>The router's log for the daemon's own failures. The host checker's lifecycle
      * used to be written to a file of its own beside the data directory; the
      * checker logs through the log manager, so that file was only ever a second copy
      * of what the router log already holds.
      */
     private final net.i2p.util.Log _log = I2PAppContext.getGlobalContext().logManager().getLog(Daemon.class);
 
-    /** Config key naming the addressbook's log file. */
+    /** <p>Config key naming the addressbook's log file. */
     public static final String LOG_FILE_PROP = "log";
 
     /**
-     * The addressbook log file's name, used when the config does not name one.
+     * <p>The addressbook log file's name, used when the config does not name one.
      * It is a name, not a path - the log directory supplies the directory.
      */
     public static final String DEFAULT_LOG_FILE = "addressbook.log";
 
     /**
-     * The addressbook's log file: the one the daemon writes and the console's
+     * <p>The addressbook's log file: the one the daemon writes and the console's
      * addressbook log page reads. The configured value names the file and the log
      * directory supplies the directory, so a value that carries a directory of its
      * own - the <code>log.txt</code> that used to sit in the addressbook directory
@@ -70,12 +70,12 @@ public class Daemon {
     public static File logFile(I2PAppContext ctx, String name) {
         return new File(ctx.getLogDir(), new File(name).getName());
     }
-    /** Subscriptions added on a first run. Keep in step with SubscriptionBean. */
+    /** <p>Subscriptions added on a first run. Keep in step with SubscriptionBean. */
     private static final String DEFAULT_SUB = "http://stats.i2p/cgi-bin/newhosts.txt" + "\n" +
                                               "http://skank.i2p/hosts.txt" + "\n" +
                                               "http://notbob.i2p/hosts.txt";
     /**
-     * The single-host subscription that releases before 0.9.12 used to ship as
+     * <p>The single-host subscription that releases before 0.9.12 used to ship as
      * the hardcoded default. It is retained only so ConfigParser can recognize
      * and drop the entry when migrating an old config file to the multi-host
      * DEFAULT_SUB list.
@@ -84,7 +84,7 @@ public class Daemon {
      */
     static final String OLD_DEFAULT_SUB = "http://www.i2p2.i2p/hosts.txt";
     /**
-     * Any properties we receive from the subscription, we store to the
+     * <p>Any properties we receive from the subscription, we store to the
      * addressbook with this prefix, so it knows it's part of the signature.
      * This is also chosen so that it can't be spoofed.
      */
@@ -92,7 +92,7 @@ public class Daemon {
 
 
     /**
-     * Update the router and published address books using remote data from the
+     * <p>Update the router and published address books using remote data from the
      * subscribed address books listed in subscriptions.
      *
      * @param master
@@ -125,7 +125,7 @@ public class Daemon {
     }
 
     /**
-     * Update the router and published address books using remote data from the
+     * <p>Update the router and published address books using remote data from the
      * subscribed address books listed in subscriptions.
      * Merging of the "master" addressbook is NOT supported.
      *
@@ -181,7 +181,7 @@ public class Daemon {
     }
 
     /**
-     * Add, update or remove subscriptions in the router naming service.
+     * <p>Add, update or remove subscriptions in the router naming service.
      *
      * @param router the router's naming service to add, change or delete entries in
      * @param knownNames only non-null if router book is a text file
@@ -676,7 +676,7 @@ public class Daemon {
     }
 
     /**
-     * Log an addressbook change.
+     * <p>Log an addressbook change.
      *
      * @param log where to append the message, or null to skip logging
      * @param action the subscription action that was attempted
@@ -694,7 +694,7 @@ public class Daemon {
     }
 
     /**
-     * Log a subscription missing from the router.
+     * <p>Log a subscription missing from the router.
      *
      * @param log where to append the message, or null to skip logging
      * @param action the subscription action that was attempted
@@ -711,7 +711,7 @@ public class Daemon {
     }
 
     /**
-     * Log a destination mismatch with the router.
+     * <p>Log a destination mismatch with the router.
      *
      * @param log where to append the message, or null to skip logging
      * @param action the subscription action that was attempted
@@ -741,7 +741,7 @@ public class Daemon {
     }
 
     /**
-     * Run an update, using the Map settings to provide the parameters.
+     * <p>Run an update, using the Map settings to provide the parameters.
      *
      * @param settings
      *                 A Map containg the parameters needed by update.
@@ -804,7 +804,7 @@ public class Daemon {
     }
 
     /**
-     * Depth-first search of the naming service tree.
+     * <p>Depth-first search of the naming service tree.
      *
      * @param ns the naming service node to search, including its children
      * @param srch the name to find, matched against the full name or the last
@@ -827,7 +827,7 @@ public class Daemon {
     }
 
     /**
-     * Find the configured NamingService, or return the root.
+     * <p>Find the configured NamingService, or return the root.
      *
      * @param srch the naming service name to search for in the tree
      * @return the configured NamingService, or the root NamingService
@@ -839,7 +839,7 @@ public class Daemon {
     }
 
     /**
-     * Load the settings, set the proxy, then enter into the main loop. The main
+     * <p>Load the settings, set the proxy, then enter into the main loop. The main
      * loop performs an immediate update, and then an update every number of
      * hours, as configured in the settings file.
      *
@@ -855,7 +855,7 @@ public class Daemon {
     }
 
     /**
-     * Run a self-test: create a context, run one update cycle, and flush logs.
+     * <p>Run a self-test: create a context, run one update cycle, and flush logs.
      * @since 0.9.26
      */
     public static void test() {
@@ -872,7 +872,7 @@ public class Daemon {
     }
 
     /**
-     * Start the addressbook daemon: resolve the home directory, load or create
+     * <p>Start the addressbook daemon: resolve the home directory, load or create
      * config.txt there, and run the update loop until shutdown. Called on its own
      * thread by DaemonThread.
      *
@@ -963,7 +963,7 @@ public class Daemon {
     }
 
     /**
-     * Call this to get the addressbook to reread its config and
+     * <p>Call this to get the addressbook to reread its config and
      * refetch its subscriptions.
      */
     public void wakeup() {
@@ -971,7 +971,7 @@ public class Daemon {
     }
 
     /**
-     * Stop the daemon.
+     * <p>Stop the daemon.
      */
     public void stop() {
         synchronized (this) {
@@ -989,7 +989,7 @@ public class Daemon {
     }
 
     /**
-     * Get the HostChecker instance for use by web applications.
+     * <p>Get the HostChecker instance for use by web applications.
      * @return HostChecker instance or null if not initialized
      */
     public static HostChecker getHostChecker() {

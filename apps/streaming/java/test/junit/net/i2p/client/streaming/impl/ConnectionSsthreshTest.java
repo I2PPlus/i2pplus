@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Decision tests for {@link Connection#initialSsthresh}, the clamp that keeps a
+ * <p>Decision tests for {@link Connection#initialSsthresh}, the clamp that keeps a
  * new connection's slow-start threshold at or below its window ceiling.
  *
  * <p>The invariant matters because {@code ConnectionPacketHandler.adjustWindow()}
@@ -21,7 +21,7 @@ public class ConnectionSsthreshTest {
 
     // ---- the reported production configuration ----
 
-    /** maxWindowSize=768 (the {@link net.i2p.util.SystemVersion#isSlow} default), initialWindowSize=128. */
+    /** <p>maxWindowSize=768 (the {@link net.i2p.util.SystemVersion#isSlow} default), initialWindowSize=128. */
     @Test
     public void testSlowStartCapAboveCeilingIsClamped() {
         // maxSlowStartWindow=2048, maxWindowSize=768, initialWindowSize=128
@@ -29,7 +29,7 @@ public class ConnectionSsthreshTest {
     }
 
     /**
-     * The regression this clamp exists for: without it ssthresh (2048) exceeds
+     * <p>The regression this clamp exists for: without it ssthresh (2048) exceeds
      * the ceiling (768), so {@code window < ssthresh} is permanently true.
      */
     @Test
@@ -41,19 +41,19 @@ public class ConnectionSsthreshTest {
 
     // ---- the ceiling base is max(globalMax, initialWindowSize) ----
 
-    /** InitialWindowSize above the Tuner global raises the base, not lowers it. */
+    /** <p>InitialWindowSize above the Tuner global raises the base, not lowers it. */
     @Test
     public void testInitialWindowSizeLargerThanGlobalRaisesBase() {
         assertEquals(1024, Connection.initialSsthresh(2048, 768, 1024));
     }
 
-    /** With no BDP headroom the cap itself is below the base and wins. */
+    /** <p>With no BDP headroom the cap itself is below the base and wins. */
     @Test
     public void testCapWinsWhenBelowBase() {
         assertEquals(256, Connection.initialSsthresh(256, 2048, 128));
     }
 
-    /** Equal inputs leave the value unchanged. */
+    /** <p>Equal inputs leave the value unchanged. */
     @Test
     public void testEqualInputsUnchanged() {
         assertEquals(768, Connection.initialSsthresh(768, 768, 128));
@@ -62,7 +62,7 @@ public class ConnectionSsthreshTest {
     // ---- degenerate inputs must never yield a non-positive threshold ----
 
     /**
-     * A zero threshold would put the connection straight into linear congestion
+     * <p>A zero threshold would put the connection straight into linear congestion
      * avoidance at window=1, where the deficit multiplier is ~1 and the window
      * can never ramp.
      */
@@ -76,13 +76,13 @@ public class ConnectionSsthreshTest {
         assertEquals(1, Connection.initialSsthresh(-5, -5, -5));
     }
 
-    /** A zero global window must not clamp below the initial window. */
+    /** <p>A zero global window must not clamp below the initial window. */
     @Test
     public void testZeroGlobalKeepsInitialWindow() {
         assertEquals(128, Connection.initialSsthresh(2048, 0, 128));
     }
 
-    /** An absent initial window must not clamp below the Tuner global. */
+    /** <p>An absent initial window must not clamp below the Tuner global. */
     @Test
     public void testZeroInitialKeepsGlobal() {
         assertEquals(768, Connection.initialSsthresh(2048, 768, 0));

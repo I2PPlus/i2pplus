@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * Pins the lazy info-dictionary copy in {@link MagnetState}. A torrent that starts
+ * <p>Pins the lazy info-dictionary copy in {@link MagnetState}. A torrent that starts
  * out complete used to hold a second full copy of its bencoded info dictionary for
  * the whole life of the torrent, 20 bytes of piece hash per piece, and it survived
  * stopping the torrent. Now the copy is made only when a peer asks for a metadata
@@ -19,21 +19,21 @@ import org.junit.Test;
  */
 public class MagnetStateReleaseTest {
 
-    /** Enough pieces that the info dictionary spans more than one metadata chunk. */
+    /** <p>Enough pieces that the info dictionary spans more than one metadata chunk. */
     private static final int PIECES = 1000;
 
-    /** Piece length in bytes, chosen so the piece hashes dominate the dictionary. */
+    /** <p>Piece length in bytes, chosen so the piece hashes dominate the dictionary. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public MagnetStateReleaseTest() {}
 
     /**
-     * A bencoded torrent with the given number of pieces, whose info dictionary is
+     * <p>A bencoded torrent with the given number of pieces, whose info dictionary is
      * dominated by the 20-byte piece hashes.
      *
      * @param pieces how many pieces the torrent has
@@ -64,7 +64,7 @@ public class MagnetStateReleaseTest {
     }
 
     /**
-     * The fixture torrent's info dictionary, big enough to need two metadata chunks.
+     * <p>The fixture torrent's info dictionary, big enough to need two metadata chunks.
      *
      * @return a parsed MetaInfo
      * @throws Throwable on bencode parse failure
@@ -74,7 +74,7 @@ public class MagnetStateReleaseTest {
     }
 
     /**
-     * A torrent that starts out complete serves the same chunk bytes as the
+     * <p>A torrent that starts out complete serves the same chunk bytes as the
      * dictionary MetaInfo holds, whether or not the copy has been released, so
      * making the copy lazy does not change what peers receive.
      *
@@ -98,7 +98,7 @@ public class MagnetStateReleaseTest {
     }
 
     /**
-     * A completed magnet keeps its metadata chunks serving after release(), which is
+     * <p>A completed magnet keeps its metadata chunks serving after release(), which is
      * what lets a stopped torrent free the copy and a restarted one keep answering
      * peers without re-fetching the metadata.
      *
@@ -120,7 +120,7 @@ public class MagnetStateReleaseTest {
     }
 
     /**
-     * release() leaves the accumulator of a fetch that is still in progress alone, so
+     * <p>release() leaves the accumulator of a fetch that is still in progress alone, so
      * a stopped torrent mid-magnet-fetch does not lose the chunks it has already paid
      * to download.
      *
@@ -146,7 +146,7 @@ public class MagnetStateReleaseTest {
     }
 
     /**
-     * Compare one metadata chunk against the slice of the info dictionary it must hold.
+     * <p>Compare one metadata chunk against the slice of the info dictionary it must hold.
      *
      * @param info the whole bencoded info dictionary
      * @param chunk the chunk number to compare

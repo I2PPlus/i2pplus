@@ -8,7 +8,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Message selector for flood-only database lookup operations.
+ * <p>Message selector for flood-only database lookup operations.
  * <p>
  * Matches incoming DatabaseStoreMessage and DatabaseSearchReplyMessage responses
  * to specific flood-only search jobs. Handles response validation,
@@ -21,17 +21,17 @@ import net.i2p.util.Log;
  * with profile management and search lifecycle coordination.
  */
 class FloodOnlyLookupSelector implements MessageSelector {
-    /** The router running the lookup. */
+    /** <p>The router running the lookup. */
     private final RouterContext _context;
-    /** The search choosing these peers. */
+    /** <p>The search choosing these peers. */
     private final FloodOnlySearchJob _search;
-    /** True once a peer holding the key answered. */
+    /** <p>True once a peer holding the key answered. */
     private boolean _matchFound;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * Binds the selector to the search whose replies it matches.
+     * <p>Binds the selector to the search whose replies it matches.
      *
      * @param ctx the router context whose netDb and job queue the search drives
      * @param search the flood-only search whose replies this selector matches
@@ -43,14 +43,14 @@ class FloodOnlyLookupSelector implements MessageSelector {
     }
 
     /**
-     * Continue matching while lookups remain and the match is not yet found.
+     * <p>Continue matching while lookups remain and the match is not yet found.
      */
     public boolean continueMatching() {
         return _search.getLookupsRemaining() > 0 && !_matchFound && _context.clock().now() < getExpiration();
     }
 
     /**
-     * Absolute time when the search expires, or -1 once a match is found.
+     * <p>Absolute time when the search expires, or -1 once a match is found.
      *
      * @return the number of milliseconds since the context clock's epoch at
      *         which the search expires, or -1 once a match has been found
@@ -58,7 +58,7 @@ class FloodOnlyLookupSelector implements MessageSelector {
     public long getExpiration() { return (_matchFound ? -1 : _search.getExpiration()); }
 
     /**
-     * Whether the message is a store for the searched key.
+     * <p>Whether the message is a store for the searched key.
      *
      * @return true if the message carries the key being searched for; the match is
      *         recorded and the remaining lookup count is decremented
@@ -110,7 +110,7 @@ class FloodOnlyLookupSelector implements MessageSelector {
     }
 
     /**
-     * Returns a string representation of this selector.
+     * <p>Returns a string representation of this selector.
      *
      * @since 0.9.12
      */

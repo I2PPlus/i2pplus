@@ -9,45 +9,45 @@ package net.i2p.router.transport;
  */
 
 /**
- * Represents a transport's bid for message delivery cost.
+ * <p>Represents a transport's bid for message delivery cost.
  * Provide a bid for how much it would "cost" to transfer a message of a
  * particular peer.
  *
  */
 public class TransportBid {
-    /** Latency the transport promises, in milliseconds. */
+    /** <p>Latency the transport promises, in milliseconds. */
     private int _latencyMs;
-    /** The transport making this bid. */
+    /** <p>The transport making this bid. */
     private Transport _transport;
     /**
-     * Sentinel cost a transport bids when it cannot deliver the message right now.
+     * <p>Sentinel cost a transport bids when it cannot deliver the message right now.
      */
     public static final int TRANSIENT_FAIL = 999999;
     /**
-     * Creates a bid with no latency cost yet, marked by a negative bid value.
+     * <p>Creates a bid with no latency cost yet, marked by a negative bid value.
      */
     public TransportBid() {_latencyMs = -1;}
 
     /**
-     * How long this transport thinks it would take to send the message
+     * <p>How long this transport thinks it would take to send the message
      * This is the actual bid value, lower is better, and it doesn't really have
      * anything to do with latency.
      * @return the latency ms
      */
     public int getLatencyMs() {return _latencyMs;}
     /**
-     * The latency bid value in milliseconds.
+     * <p>The latency bid value in milliseconds.
      * @param milliseconds the delivery cost this transport is bidding, in milliseconds; lower is better, and negative means no bid was made
      */
     public void setLatencyMs(int milliseconds) {_latencyMs = milliseconds;}
 
     /**
-     * Specifies the transport that offered this bid.
+     * <p>Specifies the transport that offered this bid.
      * @return the transport making the bid, or null if not yet recorded
      */
     public Transport getTransport() {return _transport;}
     /**
-     * The transport that offered this bid.
+     * <p>The transport that offered this bid.
      * @param transport the transport making the bid, recorded so the cost can be attributed when the message is assigned
      */
     public void setTransport(Transport transport) {_transport = transport;}

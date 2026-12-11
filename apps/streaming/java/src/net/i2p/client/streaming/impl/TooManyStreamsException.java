@@ -3,12 +3,12 @@ package net.i2p.client.streaming.impl;
 import net.i2p.I2PException;
 
 /**
- * We attempted to have more open streams than we are willing to put up with.
+ * <p>We attempted to have more open streams than we are willing to put up with.
  *
  */
 public class TooManyStreamsException extends I2PException {
     /**
-     * Creates a new TooManyStreamsException with a message and a cause.
+     * <p>Creates a new TooManyStreamsException with a message and a cause.
      *
      * @param message the detail message
      * @param parent the underlying failure that led to the stream limit being hit
@@ -18,7 +18,7 @@ public class TooManyStreamsException extends I2PException {
     }
 
     /**
-     * Creates a new TooManyStreamsException with a message.
+     * <p>Creates a new TooManyStreamsException with a message.
      *
      * @param message the detail message
      */
@@ -27,7 +27,7 @@ public class TooManyStreamsException extends I2PException {
     }
 
     /**
-     * Creates an exception with no detail message.
+     * <p>Creates an exception with no detail message.
      */
     public TooManyStreamsException() {
         super();

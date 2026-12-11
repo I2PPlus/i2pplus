@@ -8,7 +8,7 @@ import net.i2p.crypto.SHA1Hash;
 import org.klomp.snark.I2PSnarkUtil;
 
 /**
- * Represents a BitTorrent info hash used for DHT operations.
+ * <p>Represents a BitTorrent info hash used for DHT operations.
  *
  * <p>An info hash is a 20-byte SHA1 hash that uniquely identifies a torrent. In the DHT context,
  * info hashes are used as keys to locate peers and track torrent participation across the
@@ -27,7 +27,7 @@ import org.klomp.snark.I2PSnarkUtil;
 public class InfoHash extends SHA1Hash {
 
     /**
-     * Creates a new info hash from the specified 20-byte data.
+     * <p>Creates a new info hash from the specified 20-byte data.
      *
      * @param data the 20-byte SHA1 hash data representing the torrent info hash
      */
@@ -36,7 +36,7 @@ public class InfoHash extends SHA1Hash {
     }
 
     /**
-     * Returns a string representation of the info hash for debugging and logging.
+     * <p>Returns a string representation of the info hash for debugging and logging.
      *
      * <p>Formats the info hash as hexadecimal within brackets for easy identification in log files
      * and debug output. This provides a more readable representation than the default SHA1Hash

@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the coalescing decision {@code SnarkManager.saveMetadata()} applies to a
+ * <p>Pins the coalescing decision {@code SnarkManager.saveMetadata()} applies to a
  * metadata mutation. Every metadata mutation used to serialize the whole metadata
  * file, which holds the config of every torrent, and a lookup torrent mutates it
  * twice, once when it starts and once when it is purged. Over the measured window
@@ -16,11 +16,11 @@ import org.junit.Test;
  */
 public class SnarkManagerMetadataSaveTest {
 
-    /** A wall-clock base, so the arithmetic is the arithmetic of a running router. */
+    /** <p>A wall-clock base, so the arithmetic is the arithmetic of a running router. */
     private static final long BASE = 1_700_000_000_000L;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one;
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one;
      * the decision under test is static and carries no state.
      *
      * @since 0.9.72+
@@ -28,7 +28,7 @@ public class SnarkManagerMetadataSaveTest {
     public SnarkManagerMetadataSaveTest() {}
 
     /**
-     * The first mutation of all writes at once, so a lone config change is durable
+     * <p>The first mutation of all writes at once, so a lone config change is durable
      * immediately rather than waiting for a timer that may never come.
      */
     @Test
@@ -38,7 +38,7 @@ public class SnarkManagerMetadataSaveTest {
     }
 
     /**
-     * A mutation shortly after a write does not rewrite the file again, which is the
+     * <p>A mutation shortly after a write does not rewrite the file again, which is the
      * whole point of the interval.
      */
     @Test
@@ -49,7 +49,7 @@ public class SnarkManagerMetadataSaveTest {
     }
 
     /**
-     * Once the interval has passed, the next mutation writes, so a steady stream of
+     * <p>Once the interval has passed, the next mutation writes, so a steady stream of
      * changes still reaches the file at a bounded rate rather than never.
      */
     @Test
@@ -59,7 +59,7 @@ public class SnarkManagerMetadataSaveTest {
     }
 
     /**
-     * While a trailing write is already scheduled, no further write is started: one
+     * <p>While a trailing write is already scheduled, no further write is started: one
      * queued write covers the whole burst, and two timers racing to rewrite the same
      * file is what the queue exists to avoid.
      */
@@ -70,7 +70,7 @@ public class SnarkManagerMetadataSaveTest {
     }
 
     /**
-     * A storm of mutations two seconds apart, the measured lookup cadence, costs one
+     * <p>A storm of mutations two seconds apart, the measured lookup cadence, costs one
      * rewrite per interval rather than one per mutation.
      */
     @Test

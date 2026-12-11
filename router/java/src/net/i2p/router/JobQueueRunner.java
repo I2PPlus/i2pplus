@@ -8,25 +8,25 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Worker thread that executes jobs from the router job queue.
+ * <p>Worker thread that executes jobs from the router job queue.
  * Handles job execution, timing collection, error handling,
  * and performance monitoring for individual job processing threads.
  */
 class JobQueueRunner extends I2PThread {
-    /** The log for the runner. */
+    /** <p>The log for the runner. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** True while the runner should keep running. */
+    /** <p>True while the runner should keep running. */
     private volatile boolean _keepRunning;
-    /** The id of this runner. */
+    /** <p>The id of this runner. */
     private final int _id;
-    /** The job running right now. Only this runner's own thread reads or writes it. */
+    /** <p>The job running right now. Only this runner's own thread reads or writes it. */
     private volatile Job _currentJob;
-    /** The job that ran last. */
+    /** <p>The job that ran last. */
     private volatile Job _lastJob;
     /**
-     * The job being executed and the instant its run began, published as one
+     * <p>The job being executed and the instant its run began, published as one
      * immutable value in a single volatile write. Every other thread reads the
      * in-flight job and its start time through this field, so it can never pair
      * a job with the start time of an earlier run. Publishing the job and the
@@ -39,10 +39,10 @@ class JobQueueRunner extends I2PThread {
      * @since 0.9.72+
      */
     private volatile JobQueue.InFlight _inFlight;
-    /** When the last job ended, stats update included. */
+    /** <p>When the last job ended, stats update included. */
     private volatile long _lastEnd;
     /**
-     * How many runner threads are inside their loop right now, across every
+     * <p>How many runner threads are inside their loop right now, across every
      * JobQueue in this JVM. The registry's size says how many runners the queue
      * believes it has; this says how many threads are actually running, and the
      * difference is a runner that lost its registry slot, or never got one, and
@@ -55,7 +55,7 @@ class JobQueueRunner extends I2PThread {
     private static final AtomicInteger _liveThreads = new AtomicInteger();
 
     /**
-     * Cached "{@code jobQueue.jobRun}" handle, resolved on first use.
+     * <p>Cached "{@code jobQueue.jobRun}" handle, resolved on first use.
      * Null until resolved, and it stays null when {@code stat.full} is off (in which
      * case JobQueue's createRateStat() is a no-op). Resolution is idempotent,
      * so a benign race can only assign the same handle twice.
@@ -63,13 +63,13 @@ class JobQueueRunner extends I2PThread {
      * @since 0.9.71+
      */
     private volatile RateStat _jobRunStat;
-    /** Cached "{@code jobQueue.jobLag}" handle, resolved on first use. @since 0.9.71+. */
+    /** <p>Cached "{@code jobQueue.jobLag}" handle, resolved on first use. @since 0.9.71+. */
     private volatile RateStat _jobLagStat;
-    /** Cached "{@code jobQueue.jobWait}" handle, resolved on first use. @since 0.9.71+. */
+    /** <p>Cached "{@code jobQueue.jobWait}" handle, resolved on first use. @since 0.9.71+. */
     private volatile RateStat _jobWaitStat;
 
     /**
-     * Create a new job queue runner.
+     * <p>Create a new job queue runner.
      *
      * @param context the router context
      * @param id the runner id
@@ -84,7 +84,7 @@ class JobQueueRunner extends I2PThread {
     }
 
     /**
-     * The job currently being executed.
+     * <p>The job currently being executed.
      *
      * @return the current job, null while this runner is idle
      */
@@ -94,7 +94,7 @@ class JobQueueRunner extends I2PThread {
     }
 
     /**
-     * How many runner threads are inside their loop right now, in every job
+     * <p>How many runner threads are inside their loop right now, in every job
      * queue this JVM holds. Read beside {@link JobQueue#getActiveRunnerCount()}
      * to see whether the registry and the threads agree: a count above the
      * registry's is a runner that lost its slot, or never had one, and is still
@@ -107,23 +107,23 @@ class JobQueueRunner extends I2PThread {
         return _liveThreads.get();
     }
     /**
-     * The most recently completed job.
+     * <p>The most recently completed job.
      *
      * @return the last job
      */
     public Job getLastJob() {return _lastJob;}
     /**
-     * Identifier for this runner.
+     * <p>Identifier for this runner.
      *
      * @return the runner id
      */
     public int getRunnerId() {return _id;}
-    /** Stop the runner. */
+    /** <p>Stop the runner. */
     public void stopRunning() {_keepRunning = false;}
-    /** Start the runner. */
+    /** <p>Start the runner. */
     public void startRunning() {_keepRunning = true;}
     /**
-     * The in-flight job and the instant its run began, as one consistent value.
+     * <p>The in-flight job and the instant its run began, as one consistent value.
      * Callers that need both take them here, from a single read.
      *
      * @return the snapshot, null while this runner is idle
@@ -132,7 +132,7 @@ class JobQueueRunner extends I2PThread {
     public JobQueue.InFlight getInFlight() {return _inFlight;}
 
     /**
-     * When the job being executed right now began. This is read together with
+     * <p>When the job being executed right now began. This is read together with
      * {@link #getCurrentJob()} from {@link JobQueue.InFlight}, one value, so a
      * caller cannot see a job alongside a timestamp from an earlier run.
      *
@@ -145,14 +145,14 @@ class JobQueueRunner extends I2PThread {
         return f != null ? f._beganOn : -1;
     }
     /**
-     * When the job that ran most recently finished, stats update included.
+     * <p>When the job that ran most recently finished, stats update included.
      *
      * @return adjusted time in ms, 0 until the first job has finished
      */
     public long getLastEnd() {return _lastEnd;}
 
     /**
-     * Resolve the cached RateStat handles for the three per-job stats.
+     * <p>Resolve the cached RateStat handles for the three per-job stats.
      * <p>
      * Every job used to pay three string-keyed ConcurrentHashMap lookups in
      * StatManager, and each handle then fans out to a synchronized Rate per
@@ -276,7 +276,7 @@ class JobQueueRunner extends I2PThread {
         _context.jobQueue().removeRunner(_id, this);
     }
 
-    /** Runs the job taken from the queue. */
+    /** <p>Runs the job taken from the queue. */
     private void runCurrentJob() {
         try {
             if (_currentJob != null) {_currentJob.runJob();}

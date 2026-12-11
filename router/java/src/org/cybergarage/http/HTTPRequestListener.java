@@ -6,12 +6,12 @@
 package org.cybergarage.http;
 
 /**
- * Interface for receiving HTTP request notifications. Classes implementing this interface can
+ * <p>Interface for receiving HTTP request notifications. Classes implementing this interface can
  * handle incoming HTTP requests when registered with an HTTPServer.
  */
 public interface HTTPRequestListener {
     /**
-     * Called when an HTTP request is received.
+     * <p>Called when an HTTP request is received.
      *
      * @param httpReq the received HTTP request
      */

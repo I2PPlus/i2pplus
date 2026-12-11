@@ -14,7 +14,7 @@ import org.junit.rules.TemporaryFolder;
 import net.i2p.I2PAppContext;
 
 /**
- * Where the router's own identity files are read and written. They are the key file
+ * <p>Where the router's own identity files are read and written. They are the key file
  * and the router info built from it, and both live in the identity directory, so that
  * directory is the thing an operator copies to move the identity or removes to force a
  * new one. A file still loose in the router directory is found there as well, since a
@@ -30,18 +30,18 @@ import net.i2p.I2PAppContext;
 public class RouterKeysFileTest {
 
     /**
-     * Runs the identity-file cases; it holds no state.
+     * <p>Runs the identity-file cases; it holds no state.
      */
     public RouterKeysFileTest() {}
 
     /**
-     * Stands in for the data directory.
+     * <p>Stands in for the data directory.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * A context whose config, router and key directories are under the temporary
+     * <p>A context whose config, router and key directories are under the temporary
      * folder.
      *
      * @return a context with its directories under the scratch folder
@@ -51,7 +51,7 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * A context under the temporary folder, with extra properties.
+     * <p>A context under the temporary folder, with extra properties.
      *
      * @param extra additional properties, may be null
      * @return a context with its directories under the scratch folder
@@ -65,7 +65,7 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * With nothing on disk, the identity directory is chosen - that is where a fresh
+     * <p>With nothing on disk, the identity directory is chosen - that is where a fresh
      * router writes both of its identity files, and it exists before they are written.
      */
     @Test
@@ -81,7 +81,7 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * The two files resolve in the same directory, which is what makes the directory a
+     * <p>The two files resolve in the same directory, which is what makes the directory a
      * copyable unit: a copy of one is a copy of both.
      */
     @Test
@@ -92,7 +92,7 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * The file in the identity directory is the one read, which is where every install
+     * <p>The file in the identity directory is the one read, which is where every install
      * that has run the pass keeps it.
      *
      * @throws IOException when a fixture file cannot be created
@@ -106,7 +106,7 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * A key file still loose in the router directory - an installation whose pass has
+     * <p>A key file still loose in the router directory - an installation whose pass has
      * not run - is read there, so the router keeps its identity instead of building a
      * new one.
      *
@@ -121,7 +121,7 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * Once the identity directory has a file, the loose one is not read: the identity
+     * <p>Once the identity directory has a file, the loose one is not read: the identity
      * directory wins when both are present, so a half-finished pass resolves to the
      * directory the operator copies.
      *
@@ -140,7 +140,7 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * A configured identity directory is used, which is how a router keeps its identity
+     * <p>A configured identity directory is used, which is how a router keeps its identity
      * on a mount only it can reach.
      *
      * @throws IOException when a scratch folder cannot be created

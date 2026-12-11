@@ -10,7 +10,7 @@ import net.i2p.crypto.SHA256Generator;
 import net.i2p.data.Hash;
 
 /**
- * Unit tests for the severe-send-latency report -
+ * <p>Unit tests for the severe-send-latency report -
  * {@link TransportImpl#severeLatencyHead(long, Hash, Hash, String, int, long, long)}
  * and {@link TransportImpl#severeLatencyKey(Hash)}.
  * <p>A live router logged 476 of these in 5h 17m and not one of them named the
@@ -24,21 +24,21 @@ import net.i2p.data.Hash;
  */
 public class TransportSevereLatencyTest {
 
-    /** The peer a stalled send went to. */
+    /** <p>The peer a stalled send went to. */
     private static final Hash PEER =
         SHA256Generator.getInstance().calculateHash("the slow peer".getBytes());
 
-    /** This router's own ident hash. */
+    /** <p>This router's own ident hash. */
     private static final Hash US =
         SHA256Generator.getInstance().calculateHash("our own router".getBytes());
 
     /**
-     * Tests the severe-latency line and its per-peer throttle key.
+     * <p>Tests the severe-latency line and its per-peer throttle key.
      */
     public TransportSevereLatencyTest() {}
 
     /**
-     * The line names the peer in the house form for a router: six characters of
+     * <p>The line names the peer in the house form for a router: six characters of
      * Base 64, bracketed, so the console links it to that peer's netdb page.
      */
     @Test
@@ -49,7 +49,7 @@ public class TransportSevereLatencyTest {
     }
 
     /**
-     * A stall against ourselves is named as {@code [Us]}, the same stand-in the
+     * <p>A stall against ourselves is named as {@code [Us]}, the same stand-in the
      * tunnel and transport logs use, so a shared log carries no permanent
      * identifier for this router.
      */
@@ -62,7 +62,7 @@ public class TransportSevereLatencyTest {
     }
 
     /**
-     * The throttle key is one per peer, so the collapsed count the suppressor
+     * <p>The throttle key is one per peer, so the collapsed count the suppressor
      * prints attributes the stall to that peer - the per-peer visibility the
      * router-wide queue stats do not give.
      */
@@ -76,7 +76,7 @@ public class TransportSevereLatencyTest {
     }
 
     /**
-     * Every emitted line stays inside the log width, and the peer rides the same
+     * <p>Every emitted line stays inside the log width, and the peer rides the same
      * row as the type and message id rather than earning a continuation of its own.
      */
     @Test
@@ -89,7 +89,7 @@ public class TransportSevereLatencyTest {
     }
 
     /**
-     * The type, the message id and the durations all stay on the line, so naming
+     * <p>The type, the message id and the durations all stay on the line, so naming
      * the peer did not displace what the report already carried.
      */
     @Test

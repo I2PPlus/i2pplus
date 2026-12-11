@@ -9,23 +9,23 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Slightly modified version of FloodOnlyLookupSelector.
+ * <p>Slightly modified version of FloodOnlyLookupSelector.
  * Always follows the DSRM entries.
  *
  * @since 0.8.9
  */
 class IterativeLookupSelector implements MessageSelector {
-    /** The router running the lookup. */
+    /** <p>The router running the lookup. */
     private final RouterContext _context;
-    /** The search choosing these peers. */
+    /** <p>The search choosing these peers. */
     private final IterativeSearchJob _search;
-    /** True once a peer holding the key answered. */
+    /** <p>True once a peer holding the key answered. */
     private boolean _matchFound;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * Binds the selector to the iterative search whose replies it matches.
+     * <p>Binds the selector to the iterative search whose replies it matches.
      *
      * @param ctx router context used for the job queue and logging
      * @param search the job whose key and expiration this selector matches on
@@ -37,7 +37,7 @@ class IterativeLookupSelector implements MessageSelector {
     }
 
     /**
-     * Continue matching until a match is found or the search expires.
+     * <p>Continue matching until a match is found or the search expires.
      */
     @Override
     public boolean continueMatching() {
@@ -46,14 +46,14 @@ class IterativeLookupSelector implements MessageSelector {
     }
 
     /**
-     * Absolute time when the search expires, or -1 once a match is found.
+     * <p>Absolute time when the search expires, or -1 once a match is found.
      *
      * @return milliseconds since the epoch, or -1 after a match
      */
     public long getExpiration() { return (_matchFound ? -1 : _search.getExpiration()); }
 
     /**
-     * This only returns true for DSMs, not for DSRMs.
+     * <p>This only returns true for DSMs, not for DSRMs.
      * @return true if the message carries the key being searched for; a DSRM
      *         naming the key only returns false
      */
@@ -89,7 +89,7 @@ class IterativeLookupSelector implements MessageSelector {
     }
 
     /**
-     * The line for a search reply that has been handed off for processing: who
+     * <p>The line for a search reply that has been handed off for processing: who
      * sent it and what we were looking for.
      * <p>
      * This is the same event as the one {@link IterativeLookupJob} reports at
@@ -108,7 +108,7 @@ class IterativeLookupSelector implements MessageSelector {
     }
 
     /**
-     * Returns a string representation of this selector.
+     * <p>Returns a string representation of this selector.
      *
      * @since 0.9.12
      */

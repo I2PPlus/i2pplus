@@ -5,13 +5,13 @@ import org.rrd4j.ConsolFun;
 import org.rrd4j.DsType;
 import org.rrd4j.core.jrrd.RRDatabase;
 
-/** Reader for RRDTool format RRD files. */
+/** <p>Reader for RRDTool format RRD files. */
 class RrdToolReader extends DataImporter {
-    /** The database being read, set when one is opened. */
+    /** <p>The database being read, set when one is opened. */
     private RRDatabase rrd;
 
     /**
-     * Creates a new RRDTool reader.
+     * <p>Creates a new RRDTool reader.
      *
      * @param rrdPath path to the RRDTool file
      * @throws java.io.IOException if an I/O error occurs
@@ -103,7 +103,7 @@ class RrdToolReader extends DataImporter {
     }
 
     /**
-     * Releases the RRDTool reader and closes the underlying RRD database.
+     * <p>Releases the RRDTool reader and closes the underlying RRD database.
      *
      * @throws java.io.IOException if an I/O error occurs
      */

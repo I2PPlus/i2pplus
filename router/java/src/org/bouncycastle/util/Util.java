@@ -4,20 +4,20 @@ import java.util.Arrays;
 import net.i2p.data.DataHelper;
 
 /**
- * Utility class for byte array operations and cryptographic helper functions.
+ * <p>Utility class for byte array operations and cryptographic helper functions.
  * Provides methods for cloning, concatenating, and comparing byte arrays.
  */
 public class Util
 {
     /**
-     * Every helper below is static, so an instance carries nothing.
+     * <p>Every helper below is static, so an instance carries nothing.
      */
     public Util()
     {
     }
 
     /**
-     * Copy an array into an independent one.
+     * <p>Copy an array into an independent one.
      *
      * @param a the array to copy
      * @return an independent copy of the array
@@ -28,7 +28,7 @@ public class Util
     }
 
     /**
-     * Join several arrays back to back into a new one.
+     * <p>Join several arrays back to back into a new one.
      *
      * @param arrays the arrays to join, in order
      * @return a new array holding every input array back to back
@@ -54,7 +54,7 @@ public class Util
     }
 
     /**
-     * Join two arrays back to back into a new one.
+     * <p>Join two arrays back to back into a new one.
      *
      * @param a the array placed first
      * @param b the array placed second
@@ -68,7 +68,7 @@ public class Util
     }
 
     /**
-     * Extend an array by one byte at the end.
+     * <p>Extend an array by one byte at the end.
      *
      * @param a the array to extend
      * @param b the byte to place in the new last position
@@ -82,7 +82,7 @@ public class Util
     }
 
     /**
-     * Compare two arrays without leaking where they differ.
+     * <p>Compare two arrays without leaking where they differ.
      *
      * @param a the first array to compare
      * @param b the second array to compare

@@ -28,6 +28,7 @@ import org.eclipse.jetty.util.log.Log;
 import java.nio.charset.StandardCharsets;
 import java.io.Writer;
 /**
+ * <p>
  * This {@link RequestLog} implementation outputs logs in the pseudo-standard NCSA common log format.
  * Configuration options allow a choice between the standard Common Log Format (as used in the 3 log format)
  * and the Combined Log Format (single log format).
@@ -45,54 +46,54 @@ import java.io.Writer;
  */
 public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
 {
-    /** File name of the request log. */
+    /** <p>File name of the request log. */
     private String _filename;
-    /** True for the extended log format. */
+    /** <p>True for the extended log format. */
     private boolean _extended;
-    /** True to append to an existing log file. */
+    /** <p>True to append to an existing log file. */
     private boolean _append;
-    /** Days of rotated log files kept. */
+    /** <p>Days of rotated log files kept. */
     private int _retainDays;
-    /** True to log a final entry when closing. */
+    /** <p>True to log a final entry when closing. */
     private boolean _closeOut;
-    /** True to prefer the proxied remote address. */
+    /** <p>True to prefer the proxied remote address. */
     private boolean _preferProxiedForAddress;
-    /** Date format of the log entries. */
+    /** <p>Date format of the log entries. */
     private String _logDateFormat="dd/MMM/yyyy:HH:mm:ss Z";
-    /** Date format appended to the log file name. */
+    /** <p>Date format appended to the log file name. */
     private String _filenameDateFormat = null;
-    /** Locale used for the log dates. */
+    /** <p>Locale used for the log dates. */
     private Locale _logLocale = Locale.getDefault();
-    /** Time zone of the log dates. */
+    /** <p>Time zone of the log dates. */
     private String _logTimeZone = "GMT";
-    /** Request paths excluded from the log. */
+    /** <p>Request paths excluded from the log. */
     private String[] _ignorePaths;
-    /** True to log the request latency. */
+    /** <p>True to log the request latency. */
     private boolean _logLatency = false;
-    /** True to log the request cookies. */
+    /** <p>True to log the request cookies. */
     private boolean _logCookies = false;
-    /** True to log the server name and port. */
+    /** <p>True to log the server name and port. */
     private boolean _logServer = false;
-    /** True to write the log entries base64 encoded. */
+    /** <p>True to write the log entries base64 encoded. */
     private boolean _b64;
 
-    /** Stream the log entries are written to. */
+    /** <p>Stream the log entries are written to. */
     private transient OutputStream _out;
-    /** The underlying file stream. */
+    /** <p>The underlying file stream. */
     private transient OutputStream _fileOut;
-    /** Cache of the formatted request dates. */
+    /** <p>Cache of the formatted request dates. */
     private transient DateCache _logDateCache;
-    /** Mappings of the ignored request paths. */
+    /** <p>Mappings of the ignored request paths. */
     private transient PathMappings<String> _ignorePathMap;
-    /** Writer for the formatted log entries. */
+    /** <p>Writer for the formatted log entries. */
     private transient Writer _writer;
-    /** Buffers holding the log entry fields. */
+    /** <p>Buffers holding the log entry fields. */
     private transient ArrayList<Utf8StringBuilder> _buffers;
-    /** Scratch buffer for copying between buffers. */
+    /** <p>Scratch buffer for copying between buffers. */
     private transient char[] _copy;
 
     /**
-     * I2PRequestLog.
+     * <p>I2PRequestLog.
      */
     public I2PRequestLog() {
         _extended = true;
@@ -101,7 +102,7 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * Create a request log writing to the named file.
+     * <p>Create a request log writing to the named file.
      *
      * @param filename the file to write to, in any format {@link RolloverFileOutputStream} accepts
      */
@@ -113,7 +114,7 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * Redirect the log to another file.
+     * <p>Redirect the log to another file.
      *
      * @param filename the file to write to, in any format {@link RolloverFileOutputStream} accepts; null is ignored
      */
@@ -126,14 +127,14 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * The file the log is currently writing to.
+     * <p>The file the log is currently writing to.
      *
      * @return the log filename
      */
     public String getFilename() {return _filename;}
 
     /**
-     * The log filename with any date tokens expanded.
+     * <p>The log filename with any date tokens expanded.
      *
      * @return the filename in use right now, or the undated name when the log is
      *         not rolling over
@@ -146,135 +147,135 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * If not set, the pre-formated request timestamp is used.
+     * <p>If not set, the pre-formated request timestamp is used.
      *
      * @param format Format for the timestamps in the log file.
      */
     public void setLogDateFormat(String format) {_logDateFormat = format;}
     /**
-     * The format used to timestamp each entry.
+     * <p>The format used to timestamp each entry.
      *
      * @return the date format, or null to use the timestamp jetty already
      *         formatted
      */
     public String getLogDateFormat() {return _logDateFormat;}
     /**
-     * Set the locale timestamps are rendered in.
+     * <p>Set the locale timestamps are rendered in.
      *
      * @param logLocale the locale, or null for the platform default
      */
     public void setLogLocale(Locale logLocale) {_logLocale = logLocale;}
     /**
-     * The locale timestamps are rendered in.
+     * <p>The locale timestamps are rendered in.
      *
      * @return the locale, or null for the platform default
      */
     public Locale getLogLocale() {return _logLocale;}
     /**
-     * Set the time zone timestamps are rendered in.
+     * <p>Set the time zone timestamps are rendered in.
      *
      * @param tz the time zone ID, or null for the platform default
      */
     public void setLogTimeZone(String tz) {_logTimeZone = tz;}
     /**
-     * The time zone timestamps are rendered in.
+     * <p>The time zone timestamps are rendered in.
      *
      * @return the time zone ID, or null for the platform default
      */
     public String getLogTimeZone() {return _logTimeZone;}
     /**
-     * Set how many days of rotated logs are kept.
+     * <p>Set how many days of rotated logs are kept.
      *
      * @param retainDays the retention period in days
      */
     public void setRetainDays(int retainDays) {_retainDays = retainDays;}
     /**
-     * How many days of rotated logs are kept.
+     * <p>How many days of rotated logs are kept.
      *
      * @return the retention period in days
      */
     public int getRetainDays() {return _retainDays;}
     /**
-     * Select the extended, combined log format.
+     * <p>Select the extended, combined log format.
      *
      * @param extended true for the extended format
      */
     public void setExtended(boolean extended) {_extended = extended;}
     /**
-     * Whether the extended, combined log format is in use.
+     * <p>Whether the extended, combined log format is in use.
      *
      * @return true when the extended format is selected
      */
     public boolean isExtended() {return _extended;}
     /**
-     * Choose whether output appends to or replaces an existing file.
+     * <p>Choose whether output appends to or replaces an existing file.
      *
      * @param append true to append
      */
     public void setAppend(boolean append) {_append = append;}
     /**
-     * Whether output is appended to an existing file rather than replacing it.
+     * <p>Whether output is appended to an existing file rather than replacing it.
      *
      * @return true when appending
      */
     public boolean isAppend() {return _append;}
     /**
-     * Set the request paths to leave out of the log.
+     * <p>Set the request paths to leave out of the log.
      *
      * @param ignorePaths the paths to exclude, or null to log everything
      */
     public void setIgnorePaths(String[] ignorePaths) {_ignorePaths = ignorePaths;}
     /**
-     * The request paths left out of the log.
+     * <p>The request paths left out of the log.
      *
      * @return the ignored paths, or null when nothing is excluded
      */
     public String[] getIgnorePaths() {return _ignorePaths;}
     /**
-     * Record whether cookie headers are logged.
+     * <p>Record whether cookie headers are logged.
      *
      * @param logCookies true to log cookies
      */
     public void setLogCookies(boolean logCookies) {_logCookies = logCookies;}
     /**
-     * Whether cookie headers are recorded.
+     * <p>Whether cookie headers are recorded.
      *
      * @return true when cookies are logged
      */
     public boolean getLogCookies() {return _logCookies;}
     /**
-     * Whether the server identity is recorded in each entry.
+     * <p>Whether the server identity is recorded in each entry.
      *
      * @return true when the server field is logged
      */
     public boolean getLogServer() {return _logServer;}
     /**
-     * Record whether the server field is logged.
+     * <p>Record whether the server field is logged.
      *
      * @param logServer true to log the server identity
      */
     public void setLogServer(boolean logServer) {_logServer=logServer;}
     /**
-     * Record whether request latency is logged.
+     * <p>Record whether request latency is logged.
      *
      * @param logLatency true to log latency
      */
     public void setLogLatency(boolean logLatency) {_logLatency = logLatency;}
     /**
-     * Whether request latency is recorded.
+     * <p>Whether request latency is recorded.
      *
      * @return true when latency is logged
      */
     public boolean getLogLatency() {return _logLatency;}
     /**
-     * Record whether proxied destinations are preferred for an address.
+     * <p>Record whether proxied destinations are preferred for an address.
      *
      * @param preferProxiedForAddress true to prefer the proxied destination
      */
     public void setPreferProxiedForAddress(boolean preferProxiedForAddress) {_preferProxiedForAddress = preferProxiedForAddress;}
 
     /**
-     * Choose the base used to encode destination hashes in the log.
+     * <p>Choose the base used to encode destination hashes in the log.
      *
      * @param b64 true to log in base 64, false for base 32
      * @since 0.9.24
@@ -282,7 +283,7 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     public void setB64(boolean b64) {_b64 = b64;}
 
     /**
-     * Write one request out in the configured format.
+     * <p>Write one request out in the configured format.
      *
      * @param request the request being logged
      * @param response the response being logged
@@ -432,7 +433,7 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * Write the extended fields: the referrer and the user agent.
+     * <p>Write the extended fields: the referrer and the user agent.
      *
      * @param request the request being logged
      * @param writer where the log entry is written
@@ -458,7 +459,7 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * Open the log file and build the timestamp cache.
+     * <p>Open the log file and build the timestamp cache.
      *
      * @throws Exception if the log file cannot be opened
      */
@@ -489,7 +490,7 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * Flush and close the log file.
+     * <p>Flush and close the log file.
      *
      * @throws Exception if the log file cannot be closed
      */
@@ -517,14 +518,14 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
     }
 
     /**
-     * The date pattern used to name rotated files.
+     * <p>The date pattern used to name rotated files.
      *
      * @return the filename date format
      */
     public String getFilenameDateFormat() {return _filenameDateFormat;}
 
     /**
-     * Set the log file date format.
+     * <p>Set the log file date format.
      * See RolloverFileOutputStream(String, boolean, int, TimeZone, String, String)
      *
      * Set the date pattern used to name rotated files.

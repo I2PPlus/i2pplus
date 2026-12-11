@@ -6,7 +6,7 @@ import java.nio.channels.FileLock;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Backend which is used to store RRD data to ordinary files on the disk, using locking. This
+ * <p>Backend which is used to store RRD data to ordinary files on the disk, using locking. This
  * backend is SAFE: it locks the underlying RRD file during update/fetch operations, and caches only
  * static parts of a RRD file in memory. Therefore, this backend is safe to be used when RRD files
  * should be shared between several JVMs at the same time. However, this backend is a little bit
@@ -14,14 +14,14 @@ import java.util.concurrent.atomic.AtomicLong;
  * class).
  */
 public class RrdSafeFileBackend extends RrdRandomAccessFileBackend {
-    /** Lock counts shared by every backend. */
+    /** <p>Lock counts shared by every backend. */
     private static final Counters counters = new Counters();
 
-    /** The lock held on the file, null when unlocked. */
+    /** <p>The lock held on the file, null when unlocked. */
     private FileLock lock;
 
     /**
-     * Creates RrdFileBackend object for the given file path, backed by RandomAccessFile object.
+     * <p>Creates RrdFileBackend object for the given file path, backed by RandomAccessFile object.
      *
      * @param path Path to a file
      * @param lockWaitTime lock waiting time in milliseconds.
@@ -40,7 +40,7 @@ public class RrdSafeFileBackend extends RrdRandomAccessFileBackend {
     }
 
     /**
-     * Takes an exclusive lock, retrying until the wait ends.
+     * <p>Takes an exclusive lock, retrying until the wait ends.
      *
      * @param lockWaitTime ms to keep retrying
      * @param lockRetryPeriod ms between attempts
@@ -77,7 +77,7 @@ public class RrdSafeFileBackend extends RrdRandomAccessFileBackend {
     }
 
     /**
-     * Releases the exclusive file lock, if held, then closes the underlying file.
+     * <p>Releases the exclusive file lock, if held, then closes the underlying file.
      *
      * @throws java.io.IOException if the lock cannot be released or the file cannot be closed.
      */
@@ -95,7 +95,7 @@ public class RrdSafeFileBackend extends RrdRandomAccessFileBackend {
     }
 
     /**
-     * Returns a human readable summary of the file locking counters.
+     * <p>Returns a human readable summary of the file locking counters.
      *
      * @return a {@link java.lang.String} object.
      */
@@ -104,56 +104,56 @@ public class RrdSafeFileBackend extends RrdRandomAccessFileBackend {
     }
 
     /**
-     * Internal counters for tracking file locking operations.
+     * <p>Internal counters for tracking file locking operations.
      *
      * <p>This class maintains statistics about file locking operations including total locks, quick
      * locks, unlocks, currently locked files, and errors. These counters are used for monitoring
      * and debugging the file locking behavior.
      */
     static class Counters {
-        /** Lock count */
+        /** <p>Lock count */
         final AtomicLong locks = new AtomicLong(0);
-        /** Quick lock count */
+        /** <p>Quick lock count */
         final AtomicLong quickLocks = new AtomicLong(0);
-        /** Unlock count */
+        /** <p>Unlock count */
         final AtomicLong unlocks = new AtomicLong(0);
-        /** Locked count */
+        /** <p>Locked count */
         final AtomicLong locked = new AtomicLong(0);
-        /** Error count */
+        /** <p>Error count */
         final AtomicLong errors = new AtomicLong(0);
 
         /**
-         * All five counters start at zero and are raised only by the register methods
+         * <p>All five counters start at zero and are raised only by the register methods
          * below, so a fresh set describes an idle backend.
          */
         Counters() {}
 
-        /** Registers a quick lock operation. */
+        /** <p>Registers a quick lock operation. */
         void registerQuickLock() {
             locks.getAndIncrement();
             quickLocks.getAndIncrement();
             locked.getAndIncrement();
         }
 
-        /** Registers a delayed lock operation. */
+        /** <p>Registers a delayed lock operation. */
         void registerDelayedLock() {
             locks.getAndIncrement();
             locked.getAndIncrement();
         }
 
-        /** Registers an unlock operation. */
+        /** <p>Registers an unlock operation. */
         void registerUnlock() {
             unlocks.getAndIncrement();
             locked.getAndDecrement();
         }
 
-        /** Registers an error operation. */
+        /** <p>Registers an error operation. */
         void registerError() {
             errors.getAndIncrement();
         }
 
         /**
-         * Gets formatted information about the counters.
+         * <p>Gets formatted information about the counters.
          *
          * @return a formatted string with counter statistics
          */

@@ -12,7 +12,7 @@ import java.util.jar.JarOutputStream;
 import junit.framework.TestCase;
 
 /**
- * Bounds the reader puts on the cp_Utf8 bands.
+ * <p>Bounds the reader puts on the cp_Utf8 bands.
  *
  * <p>A prefix is the run of characters a constant shares with the previous
  * constant, so it cannot be longer than that previous constant, and JVMS 4.4.7
@@ -24,14 +24,14 @@ import junit.framework.TestCase;
 public class Utf8BandLimitTest extends TestCase {
 
     /**
-     * A test over the two UTF8 constant-pool checks in {@link PackageReader}.
+     * <p>A test over the two UTF8 constant-pool checks in {@link PackageReader}.
      * The checks are static, so the case holds no state of its own.
      */
     public Utf8BandLimitTest() {
     }
 
     /**
-     * The shape a real packer produces: a prefix no longer than the string it
+     * <p>The shape a real packer produces: a prefix no longer than the string it
      * is shared with, and a total within the class file's own limit.
      *
      * @throws IOException if a run written this way is rejected, which is the
@@ -49,7 +49,7 @@ public class Utf8BandLimitTest extends TestCase {
     }
 
     /**
-     * The attack: a prefix longer than the string the buffer still holds. The
+     * <p>The attack: a prefix longer than the string the buffer still holds. The
      * rebuild copies that prefix out of the buffer, so it is paid for even
      * though the pack never carries those characters.
      */
@@ -63,7 +63,7 @@ public class Utf8BandLimitTest extends TestCase {
     }
 
     /**
-     * A UTF8 constant cannot exceed the class file's own limit, so a pack that
+     * <p>A UTF8 constant cannot exceed the class file's own limit, so a pack that
      * names a longer one cannot be unpacked into anything a JVM would load.
      */
     public void testRejectsAStringPastTheClassFileLimit() {
@@ -73,7 +73,7 @@ public class Utf8BandLimitTest extends TestCase {
     }
 
     /**
-     * A band value decoded from a delta can come out negative, and a negative
+     * <p>A band value decoded from a delta can come out negative, and a negative
      * length is not a length.
      */
     public void testRejectsNegativeLengths() {
@@ -82,7 +82,7 @@ public class Utf8BandLimitTest extends TestCase {
     }
 
     /**
-     * The total budget has to sit well above the largest class file we ship, or
+     * <p>The total budget has to sit well above the largest class file we ship, or
      * a routine update starts failing on a legitimate pack.
      */
     public void testTotalBudgetIsAboveAnyRealClassFile() {
@@ -92,7 +92,7 @@ public class Utf8BandLimitTest extends TestCase {
     }
 
     /**
-     * A real class file, with the shared prefixes its neighbours give it, still
+     * <p>A real class file, with the shared prefixes its neighbours give it, still
      * packs and unpacks. This is what shows the checks above are not rejecting
      * legitimate packs. The unpacked class is not byte-identical to the input:
      * the packer reorders the constant pool, so the checks here are that a
@@ -130,7 +130,7 @@ public class Utf8BandLimitTest extends TestCase {
     }
 
     /**
-     * The bytes of a compiled class already on the test classpath.
+     * <p>The bytes of a compiled class already on the test classpath.
      *
      * @param name slash-separated class name
      * @return the class file contents
@@ -149,7 +149,7 @@ public class Utf8BandLimitTest extends TestCase {
     }
 
     /**
-     * A jar holding one entry.
+     * <p>A jar holding one entry.
      *
      * @param name the entry name
      * @param data the entry contents

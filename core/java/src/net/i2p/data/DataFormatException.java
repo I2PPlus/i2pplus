@@ -12,13 +12,13 @@ package net.i2p.data;
 import net.i2p.I2PException;
 
 /**
- * Thrown when the data was not available to read or write a DataStructure.
+ * <p>Thrown when the data was not available to read or write a DataStructure.
  *
  */
 public class DataFormatException extends I2PException {
 
     /**
-     * Detail message.
+     * <p>Detail message.
      * @param msg the detail message
      * @param t the cause, retrievable with {@link #getCause}
      */
@@ -27,7 +27,7 @@ public class DataFormatException extends I2PException {
     }
 
     /**
-     * Detail message.
+     * <p>Detail message.
      * @param msg the detail message
      */
     public DataFormatException(String msg) {
@@ -35,7 +35,7 @@ public class DataFormatException extends I2PException {
     }
 
     /**
-     * Detail message, deciding whether this exception captures a stack
+     * <p>Detail message, deciding whether this exception captures a stack
      * trace of its own - see
      * {@link I2PException#I2PException(String, Throwable, boolean)}.
      *

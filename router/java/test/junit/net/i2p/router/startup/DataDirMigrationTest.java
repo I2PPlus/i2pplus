@@ -30,7 +30,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.I2PClientFactory;
 
 /**
- * The one-time pass that moves the loose files of a data directory into the
+ * <p>The one-time pass that moves the loose files of a data directory into the
  * directories they belong to. The two decisions that decide what moves are tested
  * here: whether a file is really a private key file, so a <code>.dat</code> file in
  * some other format is never moved; and how a config value that named a moved file
@@ -43,18 +43,18 @@ import net.i2p.client.I2PClientFactory;
 public class DataDirMigrationTest {
 
     /**
-     * Runs the migration cases; it holds no state.
+     * <p>Runs the migration cases; it holds no state.
      */
     public DataDirMigrationTest() {}
 
     /**
-     * Stands in for the data directory.
+     * <p>Stands in for the data directory.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * The pass runs for an installation that never recorded a layout, and never
+     * <p>The pass runs for an installation that never recorded a layout, and never
      * again once it has recorded the current one.
      */
     @Test
@@ -66,7 +66,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A file written by the destination-key generator is a private key file.
+     * <p>A file written by the destination-key generator is a private key file.
      *
      * @throws Exception if the key file cannot be generated or written
      */
@@ -77,7 +77,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A <code>.dat</code> file in another format is not key material, and neither is
+     * <p>A <code>.dat</code> file in another format is not key material, and neither is
      * a file too small to hold keys - the transient session keys file and stray
      * scratch files are the cases this keeps in place.
      *
@@ -102,7 +102,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A value that named a moved file by absolute path inside the data directory
+     * <p>A value that named a moved file by absolute path inside the data directory
      * becomes the bare name the key directory resolves; a value that was already a
      * bare name needs nothing.
      *
@@ -125,7 +125,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A key file kept outside the data directory is not the migration's to move, so
+     * <p>A key file kept outside the data directory is not the migration's to move, so
      * the value that names it is not rewritten either - and a value naming a file
      * that did not move stays as it was.
      *
@@ -144,7 +144,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A bare name that matches a moved file is already correct - the key directory
+     * <p>A bare name that matches a moved file is already correct - the key directory
      * supplies the directory - so the file is not rewritten for it.
      *
      * @throws Exception if the config file cannot be written
@@ -158,7 +158,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The config files the pass rewrites are the <code>*.config</code> files in the
+     * <p>The config files the pass rewrites are the <code>*.config</code> files in the
      * data directory and in each <code>*.config.d</code> directory beside it - not
      * the addressbook's text configs, and not a directory that merely ends in the
      * right suffix.
@@ -182,7 +182,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The whole pass on a data directory laid out the way an installation that
+     * <p>The whole pass on a data directory laid out the way an installation that
      * predates the split directories has it: keys, key backups, the event log, the
      * ban log and the addressbook log all loose. Everything ends up under the key
      * directory or the log directory, the config values that named them by absolute
@@ -337,7 +337,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * An installation that has already run the cache round holds the blocked-client
+     * <p>An installation that has already run the cache round holds the blocked-client
      * list under the cache directory, where that round's build wrote it. It moves to
      * the blocklist directory under the name the tunnels now use.
      *
@@ -360,7 +360,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A path that points outside this data directory is a file the operator put
+     * <p>A path that points outside this data directory is a file the operator put
      * somewhere else: it is not rewritten, and neither is the value that names it.
      *
      * @throws Exception if a fixture cannot be created
@@ -388,7 +388,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A cache or feed path written into a config file follows the file it names, so a
+     * <p>A cache or feed path written into a config file follows the file it names, so a
      * value that pointed at the data directory points at the directory the file is in
      * now.
      *
@@ -419,7 +419,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The <code>docs/</code> directory the feed files came out of is removed only when
+     * <p>The <code>docs/</code> directory the feed files came out of is removed only when
      * it is empty - an operator's own file under it keeps the directory it sits in.
      *
      * @throws Exception if a fixture cannot be created
@@ -445,7 +445,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The pass runs once: once the layout version is recorded - the caller writes
+     * <p>The pass runs once: once the layout version is recorded - the caller writes
      * it to the router config after the pass returns - a second call does nothing,
      * so the data directory is not rescanned on every startup.
      *
@@ -465,7 +465,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A context whose data, key and log directories are the given folder and the
+     * <p>A context whose data, key and log directories are the given folder and the
      * directories the context creates under it.
      *
      * @param data the folder to use as the data directory
@@ -476,7 +476,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A context whose data, key and log directories are the given folder and the
+     * <p>A context whose data, key and log directories are the given folder and the
      * directories the context creates under it, with extra properties merged in.
      *
      * @param data the folder to use as the data directory
@@ -492,7 +492,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * Writes a destination key file in the scratch folder.
+     * <p>Writes a destination key file in the scratch folder.
      *
      * @return the key file, holding a freshly generated destination
      * @throws Exception if the destination cannot be generated or written
@@ -507,7 +507,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * Writes a file with the given lines, for a fixture that only needs content.
+     * <p>Writes a file with the given lines, for a fixture that only needs content.
      *
      * @param f the file to write
      * @param lines the lines to write, joined with line terminators
@@ -522,7 +522,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A build between the key directory's introduction and this one moved the
+     * <p>A build between the key directory's introduction and this one moved the
      * router's own key file into it. The pass takes it out of the key directory and
      * into the identity directory, where the router info is - the two are one
      * identity, and a copy of one without the other is not an identity.
@@ -548,7 +548,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The whole identity moves as a set: the key file, the router info, and the
+     * <p>The whole identity moves as a set: the key file, the router info, and the
      * old-format key file of an installation old enough to still have one. A custom
      * identity directory is where they land, so an operator who moves the directory
      * before the first start of the new build gets one identity, in one place.
@@ -578,7 +578,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The pid file a launcher wrote for this start is live: the script reads it to
+     * <p>The pid file a launcher wrote for this start is live: the script reads it to
      * stop or verify the service, and moving it out from under a running wrapper is
      * what makes a restart report a service that never came up. So when the loose
      * file names the wrapper that started this JVM it stays where it is, and the run
@@ -620,7 +620,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A start whose launcher wrote the process files in the data directory, followed
+     * <p>A start whose launcher wrote the process files in the data directory, followed
      * by a start whose launcher writes them in the run directory: the loose files are
      * leftovers then, and the run directory holds the live ones. The loose copies are
      * removed rather than moved over them.
@@ -646,7 +646,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A router started without the service wrapper has no <code>wrapper.pid</code>
+     * <p>A router started without the service wrapper has no <code>wrapper.pid</code>
      * property, so its loose process files are leftovers like any other and move into
      * the run directory.
      *
@@ -671,7 +671,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The service wrapper holds its own log open and rotates it, so a loose
+     * <p>The service wrapper holds its own log open and rotates it, so a loose
      * <code>wrapper.log</code> stays where a running wrapper is writing it. Moving it
      * mid-run splits one log across two files: the half the wrapper still has open in
      * the log directory, and a new file at the old path.
@@ -700,7 +700,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * An older launcher script is pointed at the run and logs directories. Everything
+     * <p>An older launcher script is pointed at the run and logs directories. Everything
      * else in it stays exactly as it is: the script carries the account the service runs
      * as, the install and data directory paths and the JVM options, and none of those
      * belong to the router.
@@ -723,7 +723,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The service account is filled in only where the script still holds the shipped
+     * <p>The service account is filled in only where the script still holds the shipped
      * default. A user who set it by hand keeps their choice - they may run the router
      * under another account on purpose - and an install running as root names no account,
      * since that is what the commented line already means.
@@ -744,7 +744,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * A script that already names the subdirectories needs nothing, and neither does
+     * <p>A script that already names the subdirectories needs nothing, and neither does
      * one whose directories someone chose: a path that is not the shipped default is a
      * decision, not an old value waiting to be updated.
      */
@@ -761,7 +761,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The patched script keeps the mode it had. A launcher that loses its execute bit
+     * <p>The patched script keeps the mode it had. A launcher that loses its execute bit
      * does not start the service at all, and a script the operator gave a mode of their
      * own keeps it.
      *
@@ -786,7 +786,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The reconciliation rewrites the script of the install it was started from, so an
+     * <p>The reconciliation rewrites the script of the install it was started from, so an
      * upgraded installation converges on the layout without the operator hunting for a
      * file to edit.
      *
@@ -809,7 +809,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * The old key mirror is removed only when it holds what the router wrote there.
+     * <p>The old key mirror is removed only when it holds what the router wrote there.
      * A directory of that name holding anything else belongs to the operator and
      * stays.
      *
@@ -830,7 +830,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * Writes a config file with the given lines.
+     * <p>Writes a config file with the given lines.
      *
      * @param name the file name
      * @param lines the lines to write
@@ -848,7 +848,7 @@ public class DataDirMigrationTest {
     }
 
     /**
-     * Reads a file back as lines, for comparing a rewrite against what should have
+     * <p>Reads a file back as lines, for comparing a rewrite against what should have
      * changed.
      *
      * @param f the file to read

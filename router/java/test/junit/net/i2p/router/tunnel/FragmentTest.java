@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Simple test to see if the fragmentation is working, testing the preprocessor,
+ * <p>Simple test to see if the fragmentation is working, testing the preprocessor,
  * FragmentHandler, and FragmentedMessage operation.
  *
  */
@@ -51,7 +51,7 @@ public class FragmentTest {
     }
 
     /**
-     * Send a message that fits inside a single fragment through.
+     * <p>Send a message that fits inside a single fragment through.
      *
      */
     @Test
@@ -74,7 +74,7 @@ public class FragmentTest {
     }
 
     /**
-     * Send a message with two fragments through with no delay.
+     * <p>Send a message with two fragments through with no delay.
      *
      * @throws Exception not expected; preprocessQueue declares no checked exceptions, and the
      *                   UnsupportedOperationException it raises is caught in the body
@@ -144,7 +144,7 @@ public class FragmentTest {
         }
 
         /**
-         * Intentional no-op: this receiver only ever consumes, it never sends,
+         * <p>Intentional no-op: this receiver only ever consumes, it never sends,
          * so there is no next hop to report.
          *
          * @return null, always

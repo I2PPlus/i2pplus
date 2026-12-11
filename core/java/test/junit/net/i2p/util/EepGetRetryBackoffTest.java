@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * How long eepget waits before each retry.
+ * <p>How long eepget waits before each retry.
  *
  * <p>Pins {@link EepGet#retryDelayMs}: the wait has to grow with the number of
  * attempts in a row that transferred nothing, so a fixed retry budget spans the
@@ -19,24 +19,24 @@ import org.junit.Test;
  */
 public class EepGetRetryBackoffTest {
 
-    /** The shipped base and cap, so the pins move only if the policy does. */
+    /** <p>The shipped base and cap, so the pins move only if the policy does. */
     private static final long BASE = 5_000;
     private static final long CAP = 30_000;
     private static final long JITTER = 10_000;
 
     /**
-     * Jitter source - the doubling pins pass 0 for the jitter, so this only feeds
+     * <p>Jitter source - the doubling pins pass 0 for the jitter, so this only feeds
      * the band test.
      */
     private final RandomSource _rand = RandomSource.getInstance();
 
     /**
-     * Builds nothing - the decision under test is static.
+     * <p>Builds nothing - the decision under test is static.
      */
     public EepGetRetryBackoffTest() {
     }
 
-    /** The first retry waits the base, with no growth to apply. */
+    /** <p>The first retry waits the base, with no growth to apply. */
     @Test
     public void testFirstRetryWaitsTheBase() {
         assertEquals(BASE, EepGet.retryDelayMs(1, BASE, CAP, 0, _rand));
@@ -46,7 +46,7 @@ public class EepGetRetryBackoffTest {
     }
 
     /**
-     * The base doubles per round and stops at the cap: 5 s, 10 s, 20 s, then the
+     * <p>The base doubles per round and stops at the cap: 5 s, 10 s, 20 s, then the
      * cap. The point is the span covered - eleven flat 5-15 s waits cover 1-3 min
      * of a multi-minute outage, these cover about five.
      */
@@ -61,7 +61,7 @@ public class EepGetRetryBackoffTest {
                      30_000, EepGet.retryDelayMs(4_000, BASE, CAP, 0, _rand));
     }
 
-    /** Eleven rounds of the shipped policy wait about five minutes between them. */
+    /** <p>Eleven rounds of the shipped policy wait about five minutes between them. */
     @Test
     public void testElevenRoundsWaitAboutFiveMinutes() {
         long total = 0;
@@ -78,7 +78,7 @@ public class EepGetRetryBackoffTest {
     }
 
     /**
-     * The base never shrinks as the round count grows. The jittered value does
+     * <p>The base never shrinks as the round count grows. The jittered value does
      * move around inside its band, and that is the point of the jitter.
      */
     @Test
@@ -91,7 +91,7 @@ public class EepGetRetryBackoffTest {
         }
     }
 
-    /** The jitter moves the wait around, but only inside its band. */
+    /** <p>The jitter moves the wait around, but only inside its band. */
     @Test
     public void testAJitteredWaitStaysAboveItsBase() {
         for (int round = 1; round <= 60; round++) {
@@ -104,7 +104,7 @@ public class EepGetRetryBackoffTest {
         }
     }
 
-    /** The jitter stays inside its band and keeps concurrent fetches out of step. */
+    /** <p>The jitter stays inside its band and keeps concurrent fetches out of step. */
     @Test
     public void testJitterStaysInsideItsBand() {
         int distinct = 0;
@@ -119,7 +119,7 @@ public class EepGetRetryBackoffTest {
     }
 
     /**
-     * A cap below the base cannot shorten the first wait, and a zero base cannot
+     * <p>A cap below the base cannot shorten the first wait, and a zero base cannot
      * grow: both are configuration the Tuner or a caller can hand in, and neither
      * may produce a negative or a shrinking delay.
      */

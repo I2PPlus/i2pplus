@@ -29,7 +29,7 @@ import java.io.PrintStream;
 import java.util.Arrays;
 
 /**
- * Histogram derived from an integer array of events (int[]).
+ * <p>Histogram derived from an integer array of events (int[]).
  */
 final class Histogram {
     // Compact histogram representation:  4 bytes per distinct value,
@@ -45,7 +45,7 @@ final class Histogram {
     private static final long LOW32 = (long)-1 >>> 32;
 
     /**
-     * Build a histogram given a sequence of values.
+     * <p>Build a histogram given a sequence of values.
      * To save work, the input should be sorted, but need not be.
      *
      * @param valueSequence the event values to count, in any order
@@ -65,7 +65,7 @@ final class Histogram {
     }
 
     /**
-     * Build a histogram given a compact matrix of counts and values.
+     * <p>Build a histogram given a compact matrix of counts and values.
      *
      * @param matrix the rows to build from, each row an occurrence count
      *               followed by the values occurring at that frequency
@@ -100,7 +100,7 @@ final class Histogram {
     }
 
     /**
-     * Histogram of int values, reported compactly as a ragged matrix,
+     * <p>Histogram of int values, reported compactly as a ragged matrix,
      * indexed by descending frequency rank.
      * <p>
      * Format of matrix:
@@ -176,7 +176,7 @@ final class Histogram {
         }
     };
     /**
-     * Bit-length is negative entropy: -H(matrix).
+     * <p>Bit-length is negative entropy: -H(matrix).
      *
      * @return the bits needed to encode every event under this histogram's own
      *         coding
@@ -192,7 +192,7 @@ final class Histogram {
     }
 
     /**
-     * Bit-length of this histogram's events measured in another coding, the
+     * <p>Bit-length of this histogram's events measured in another coding, the
      * cross-entropy against that coding.
      *
      * @param len the coding to measure the events against
@@ -216,7 +216,7 @@ final class Histogram {
     }
 
     /**
-     * Sort rows and columns.
+     * <p>Sort rows and columns.
      * Merge adjacent rows with the same key element [0].
      * Make a fresh copy of all of it.
      *
@@ -325,7 +325,7 @@ final class Histogram {
     }
 
     /**
-     * Print a report of this histogram, under the default name "hist".
+     * <p>Print a report of this histogram, under the default name "hist".
      *
      * @param out where to write the report
      */
@@ -335,7 +335,7 @@ final class Histogram {
     }
 
     /**
-     * Print a report of this histogram.
+     * <p>Print a report of this histogram.
      *
      * @param name the label to put on each row of the report
      * @param out where to write the report
@@ -346,7 +346,7 @@ final class Histogram {
     }
 
     /**
-     * Print a report of this histogram using row titles computed elsewhere.
+     * <p>Print a report of this histogram using row titles computed elsewhere.
      *
      * @param name the label to put on each row of the report
      * @param histTitles one title per matrix row, as from getRowTitles(), or
@@ -427,7 +427,7 @@ final class Histogram {
     }
 
     /**
-     * Simple two-column histogram.  Contains repeated counts.
+     * <p>Simple two-column histogram.  Contains repeated counts.
      * Assumes input is sorted.  Does not sort output columns.
      * <p>
      * Format of result:
@@ -489,7 +489,7 @@ final class Histogram {
         return hist;
     }
     /**
-     * Slice and sort the given input array.
+     * <p>Slice and sort the given input array.
      *
      * @param valueSequence the array to take the slice from
      * @param start the index of the first element of the slice, inclusive
@@ -511,7 +511,7 @@ final class Histogram {
     }
 
     /**
-     * Tell if an array is sorted.
+     * <p>Tell if an array is sorted.
      *
      * @param values the array to test
      * @param from the index of the first element to compare; the elements
@@ -532,7 +532,7 @@ final class Histogram {
     }
 
     /**
-     * Clone and sort the array, if not already sorted.
+     * <p>Clone and sort the array, if not already sorted.
      *
      * @param values the array to sort; it is not modified
      * @return the values in ascending order, either the array itself or a

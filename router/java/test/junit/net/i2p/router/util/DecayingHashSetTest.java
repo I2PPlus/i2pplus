@@ -12,7 +12,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests for the entry/lookup semantics of DecayingHashSet.
+ * <p>Tests for the entry/lookup semantics of DecayingHashSet.
  *
  * Replaces the benchmark scaffolding that was previously commented out in
  * DecayingHashSet: the old main()/testByLong()/testByBytes() only timed
@@ -39,27 +39,27 @@ public class DecayingHashSetTest {
             set.stopDecaying();
     }
 
-    /** A new entry is not reported as a duplicate, and is then known. */
+    /** <p>A new entry is not reported as a duplicate, and is then known. */
     @Test
     public void testAddIsKnown() {
         assertFalse("first add is not a duplicate", set.add(12345L));
         assertTrue(set.isKnown(12345L));
     }
 
-    /** An entry never added is not known. */
+    /** <p>An entry never added is not known. */
     @Test
     public void testUnaddedIsNotKnown() {
         set.add(12345L);
         assertFalse(set.isKnown(999L));
     }
 
-    /** A freshly built set knows nothing. */
+    /** <p>A freshly built set knows nothing. */
     @Test
     public void testEmptySetKnowsNothing() {
         assertFalse(set.isKnown(1L));
     }
 
-    /** Re-adding an existing entry reports a duplicate, and keeps it known. */
+    /** <p>Re-adding an existing entry reports a duplicate, and keeps it known. */
     @Test
     public void testDuplicateAdd() {
         assertFalse(set.add(777L));
@@ -67,14 +67,14 @@ public class DecayingHashSetTest {
         assertTrue(set.isKnown(777L));
     }
 
-    /** isKnown() must not add the entry as a side effect. */
+    /** <p>isKnown() must not add the entry as a side effect. */
     @Test
     public void testIsKnownDoesNotAdd() {
         assertFalse(set.isKnown(31337L));
         assertFalse("still not present, so adding is not a duplicate", set.add(31337L));
     }
 
-    /** Many distinct entries are all remembered. */
+    /** <p>Many distinct entries are all remembered. */
     @Test
     public void testManyEntries() {
         int count = 500;
@@ -85,7 +85,7 @@ public class DecayingHashSetTest {
             assertTrue("entry " + i + " should be known", set.isKnown((long) i));
     }
 
-    /** Negative and extreme long values round-trip too. */
+    /** <p>Negative and extreme long values round-trip too. */
     @Test
     public void testEdgeValues() {
         long[] vals = { 0L, -1L, Long.MIN_VALUE, Long.MAX_VALUE, 1L << 40 };
@@ -96,7 +96,7 @@ public class DecayingHashSetTest {
     }
 
     /**
-     * A read-only probe must not be counted as a duplicate. isKnown() used to
+     * <p>A read-only probe must not be counted as a duplicate. isKnown() used to
      * increment the duplicate counter, which then got logged at decay as a
      * false positive count.
      */
@@ -113,7 +113,7 @@ public class DecayingHashSetTest {
     }
 
     /**
-     * DecayingHashSet hashes entries directly rather than stretching them to
+     * <p>DecayingHashSet hashes entries directly rather than stretching them to
      * 32 bytes, so unlike DecayingBloomFilter it accepts the whole 1-32 range
      * including 17-31, and only refuses sizes outside it.
      */
@@ -136,7 +136,7 @@ public class DecayingHashSetTest {
     }
 
     /**
-     * Exceeding the soft cap must not forget entries that have not expired.
+     * <p>Exceeding the soft cap must not forget entries that have not expired.
      * The forced decay used to run as soon as the cap was crossed, and its
      * swap dropped the previous buffer, so a flood of unique values could
      * evict entries that were still well inside their lifetime.
@@ -151,7 +151,7 @@ public class DecayingHashSetTest {
     }
 
     /**
-     * The byte[] overload is the one {@code BloomFilterIVValidator} uses, and
+     * <p>The byte[] overload is the one {@code BloomFilterIVValidator} uses, and
      * it reaches {@code forceDecayIfOverCap()} through a different branch than
      * the long overload, so pin the same guarantee for it.
      *
@@ -199,7 +199,7 @@ public class DecayingHashSetTest {
         }
     }
 
-    /** clear() forgets everything. */
+    /** <p>clear() forgets everything. */
     @Test
     public void testClear() {
         set.add(4242L);
@@ -208,7 +208,7 @@ public class DecayingHashSetTest {
         assertFalse(set.isKnown(4242L));
     }
 
-    /** stopDecaying() is safe to call more than once. */
+    /** <p>stopDecaying() is safe to call more than once. */
     @Test
     public void testStopDecayingIdempotent() {
         set.add(1L);
@@ -217,7 +217,7 @@ public class DecayingHashSetTest {
     }
 
     /**
-     * byte[] isKnown(): check-only lookup for the ratchet NS pre-decode
+     * <p>byte[] isKnown(): check-only lookup for the ratchet NS pre-decode
      * replay gate. It must not add the entry, so a second isKnown of an
      * un-added entry stays false.
      */

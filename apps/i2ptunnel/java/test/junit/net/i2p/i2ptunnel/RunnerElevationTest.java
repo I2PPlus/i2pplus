@@ -6,7 +6,7 @@ import org.junit.After;
 import org.junit.Test;
 
 /**
- * Contract tests for the runner-pool ceiling, its demand-driven elevation, and the
+ * <p>Contract tests for the runner-pool ceiling, its demand-driven elevation, and the
  * elevation's release.
  *
  * <p>Four properties are pinned, three of which were found by reading the field
@@ -47,7 +47,7 @@ public class RunnerElevationTest {
     }
 
     /**
-     * The default must move the derived ceiling. A frozen ceiling is invisible until
+     * <p>The default must move the derived ceiling. A frozen ceiling is invisible until
      * the default rises, at which point the pool keeps its startup size forever.
      */
     @Test
@@ -66,7 +66,7 @@ public class RunnerElevationTest {
     }
 
     /**
-     * An explicit cap wins over the default, so a tunnel that configured its own
+     * <p>An explicit cap wins over the default, so a tunnel that configured its own
      * limit keeps it whatever the Tuner does.
      */
     @Test
@@ -78,7 +78,7 @@ public class RunnerElevationTest {
     }
 
     /**
-     * The elevation survives a ceiling that would otherwise pull the pool back, and
+     * <p>The elevation survives a ceiling that would otherwise pull the pool back, and
      * does not block a later rise in the default.
      */
     @Test
@@ -106,7 +106,7 @@ public class RunnerElevationTest {
     }
 
     /**
-     * The elevation ladder is bounded: one step past the ceiling, of half the
+     * <p>The elevation ladder is bounded: one step past the ceiling, of half the
      * ceiling or 32, whichever is larger. Unbounded growth would let one tunnel
      * claim an arbitrary share of the thread budget.
      */
@@ -123,7 +123,7 @@ public class RunnerElevationTest {
     }
 
     /**
-     * Elevation requires a genuinely backed-up queue, not momentary saturation.
+     * <p>Elevation requires a genuinely backed-up queue, not momentary saturation.
      *
      * <p>This is a live-measured regression: on a tracker, every elevation fired
      * with {@code queued 1} — a submit that finds every worker busy plus one task
@@ -153,7 +153,7 @@ public class RunnerElevationTest {
     }
 
     /**
-     * The floor is released once the pool has done as much work while quiet as it
+     * <p>The floor is released once the pool has done as much work while quiet as it
      * had threads at the peak — and not before.
      */
     @Test
@@ -170,7 +170,7 @@ public class RunnerElevationTest {
     }
 
     /**
-     * A pool that was never elevated never releases, and a baseline that has been
+     * <p>A pool that was never elevated never releases, and a baseline that has been
      * cleared (demand restarted) re-arms the measurement rather than releasing.
      */
     @Test

@@ -7,7 +7,7 @@ import org.junit.Test;
 import net.i2p.i2ptunnel.TunnelController.TunnelState;
 
 /**
- * Tests the pure destroy-gate decision {@link TunnelController#mayDestroy}.
+ * <p>Tests the pure destroy-gate decision {@link TunnelController#mayDestroy}.
  * A half-started tunnel still holds sessions, tasks and the private-key
  * checker, so destroy must proceed from any started state, not only RUNNING.
  *

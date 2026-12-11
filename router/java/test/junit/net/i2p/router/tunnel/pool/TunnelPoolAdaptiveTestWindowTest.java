@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pool-owned adaptive test-window policy in
+ * <p>Tests the pool-owned adaptive test-window policy in
  * {@link TunnelPool#updatedAvgTestDuration(long, long)},
  * {@link TunnelPool#decayedAvgTestDuration(long)} and
  * {@link TunnelPool#updatedAdaptiveTestMultiplier(double, long)}.
@@ -23,25 +23,25 @@ import org.junit.Test;
 public class TunnelPoolAdaptiveTestWindowTest {
 
     /**
-     * Holds nothing: every case feeds the policy helpers their own average,
+     * <p>Holds nothing: every case feeds the policy helpers their own average,
      * sample and multiplier.
      */
     public TunnelPoolAdaptiveTestWindowTest() {
     }
 
-    /** The first sample seeds the average outright. */
+    /** <p>The first sample seeds the average outright. */
     @Test
     public void testFirstSampleSeedsAverage() {
         assertEquals(3000L, TunnelPool.updatedAvgTestDuration(0, 3000));
     }
 
-    /** A negative or absent sample cannot poison the average. */
+    /** <p>A negative or absent sample cannot poison the average. */
     @Test
     public void testDegenerateFirstSample() {
         assertEquals(0L, TunnelPool.updatedAvgTestDuration(0, -5));
     }
 
-    /** Subsequent samples move the average toward the new value, weighted 0.1. */
+    /** <p>Subsequent samples move the average toward the new value, weighted 0.1. */
     @Test
     public void testAverageIsSmoothed() {
         // 1000*0.9 + 3000*0.1 = 900 + 300 = 1200
@@ -50,7 +50,7 @@ public class TunnelPoolAdaptiveTestWindowTest {
     }
 
     /**
-     * The multiplier is floored at 1.0, so a fast average cannot shrink a
+     * <p>The multiplier is floored at 1.0, so a fast average cannot shrink a
      * window that is already at the floor. It only decays a window that was
      * previously widened.
      */
@@ -66,7 +66,7 @@ public class TunnelPoolAdaptiveTestWindowTest {
     }
 
     /**
-     * A slow average widens the window, but the cap is what stops a dead tunnel
+     * <p>A slow average widens the window, but the cap is what stops a dead tunnel
      * from being masked indefinitely.
      */
     @Test
@@ -80,20 +80,20 @@ public class TunnelPoolAdaptiveTestWindowTest {
                      TunnelPool.MAX_ADAPTIVE_TEST_MULTIPLIER, m, 0.0001);
     }
 
-    /** A mid-range average leaves the window alone. */
+    /** <p>A mid-range average leaves the window alone. */
     @Test
     public void testMidRangeAverageLeavesWindowUnchanged() {
         assertEquals(1.5, TunnelPool.updatedAdaptiveTestMultiplier(1.5, 1500), 0.0001);
     }
 
-    /** The cap itself is a real bound, not a growing target. */
+    /** <p>The cap itself is a real bound, not a growing target. */
     @Test
     public void testCapIsFinite() {
         assertTrue(TunnelPool.MAX_ADAPTIVE_TEST_MULTIPLIER > 1.0);
         assertTrue(TunnelPool.MAX_ADAPTIVE_TEST_MULTIPLIER <= 2.0);
     }
 
-    /** The pre-emergency burst is a named constant, not a bare literal. */
+    /** <p>The pre-emergency burst is a named constant, not a bare literal. */
     @Test
     public void testPreEmergencyBurstIsNamed() {
         assertTrue(TunnelPool.PRE_EMERGENCY_BURST > 0);
@@ -105,7 +105,7 @@ public class TunnelPoolAdaptiveTestWindowTest {
     }
 
     /**
-     * A round that never answered is timed out at the window, so its duration
+     * <p>A round that never answered is timed out at the window, so its duration
      * <em>is</em> the window. Read as a latency it holds the average above
      * {@link TunnelPool#SLOW_TEST_AVG_MS} and the window at its widened ceiling
      * - the same loop that pinned the test window on 2026-11-25. Pulling the
@@ -125,7 +125,7 @@ public class TunnelPoolAdaptiveTestWindowTest {
                      TunnelPool.decayedAvgTestDuration(1));
     }
 
-    /** No average, and a negative one, decay to nothing - never to a negative duration. */
+    /** <p>No average, and a negative one, decay to nothing - never to a negative duration. */
     @Test
     public void testDecayCannotGoNegative() {
         assertEquals(0L, TunnelPool.decayedAvgTestDuration(0));
@@ -133,7 +133,7 @@ public class TunnelPoolAdaptiveTestWindowTest {
     }
 
     /**
-     * The decay and the smoother pull the same distance, so the difference
+     * <p>The decay and the smoother pull the same distance, so the difference
      * between a silent round and an instant one is what the multiplier learns
      * from the average, not how hard either one moves it.
      */
@@ -144,7 +144,7 @@ public class TunnelPoolAdaptiveTestWindowTest {
     }
 
     /**
-     * The consequence the change exists for: a pool whose rounds time out keeps
+     * <p>The consequence the change exists for: a pool whose rounds time out keeps
      * its window at the ceiling while their deadlines are being fed in as
      * latency, and walks it back to the floor once they are read as silence.
      */

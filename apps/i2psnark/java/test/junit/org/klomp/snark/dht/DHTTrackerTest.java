@@ -8,7 +8,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Tests the DHT tracker BEP 33 bloom filter caching: filters are built once per torrent and
+ * <p>Tests the DHT tracker BEP 33 bloom filter caching: filters are built once per torrent and
  * reused until they age out, the seed/non-seed split matches the stored peers, and torrents
  * without peers yield no filters.
  */
@@ -17,12 +17,12 @@ public class DHTTrackerTest {
     private static final InfoHash IH = new InfoHash(new byte[20]);
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      */
     public DHTTrackerTest() {}
 
     /**
-     * An InfoHash distinct from {@link #IH}.
+     * <p>An InfoHash distinct from {@link #IH}.
      *
      * @return a fresh info hash differing from {@link #IH} in the first byte
      */
@@ -33,7 +33,7 @@ public class DHTTrackerTest {
     }
 
     /**
-     * Filters are built from the stored seed/peer split and cached until they age out.
+     * <p>Filters are built from the stored seed/peer split and cached until they age out.
      *
      * @throws Exception if the 200 ms ageing sleep is interrupted
      */
@@ -62,7 +62,7 @@ public class DHTTrackerTest {
         assertNotSame(filters[0], rebuilt[0]);
     }
 
-    /** Torrents without stored peers yield no filters and no cached entry. */
+    /** <p>Torrents without stored peers yield no filters and no cached entry. */
     @Test
     public void testBloomFilterEmpty() {
         DHTTracker tracker = new DHTTracker(I2PAppContext.getGlobalContext(), 60000);
@@ -75,7 +75,7 @@ public class DHTTrackerTest {
         assertNull(tracker.getBloomFilters(otherHash()));
     }
 
-    /** Global cap is a base allowance plus a per-torrent budget. */
+    /** <p>Global cap is a base allowance plus a per-torrent budget. */
     @Test
     public void testGetMaxPeers() {
         assertEquals(DHTTracker.MAX_PEERS, DHTTracker.getMaxPeers(0));
@@ -86,7 +86,7 @@ public class DHTTrackerTest {
         assertTrue(DHTTracker.getMaxPeers(200) > DHTTracker.MAX_PEERS);
     }
 
-    /** Expiry longens the sparser the store: more headroom, less churn. */
+    /** <p>Expiry longens the sparser the store: more headroom, less churn. */
     @Test
     public void testGetMaxExpireTimeTiers() {
         long minute = 60 * 1000L;
@@ -100,7 +100,7 @@ public class DHTTrackerTest {
     }
 
     /**
-     * getPeers() returns a mutable list even when empty: KRPC removes the
+     * <p>getPeers() returns a mutable list even when empty: KRPC removes the
      * requesting peer from the result, and an immutable emptyList() threw
      * UnsupportedOperationException on every inbound get_peers for a torrent
      * with no stored peers.
@@ -124,7 +124,7 @@ public class DHTTrackerTest {
     }
 
     /**
-     * A peer the checker re-announces every pass stays one entry, and its seed flag only
+     * <p>A peer the checker re-announces every pass stays one entry, and its seed flag only
      * ever moves one way. The checker announces us on every pass, so the same peer with
      * the same seed flag is not news and is not logged; the announce only says anything
      * when the peer joins the torrent's list or starts seeding it, and both of those

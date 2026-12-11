@@ -2,15 +2,15 @@
 package net.i2p.router.crypto.ratchet;
 
 /**
- * Binary search utilities for array operations without argument validation overhead.
+ * <p>Binary search utilities for array operations without argument validation overhead.
  */
 class ContainerHelpers {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ContainerHelpers() {}
 
     /**
-     * This is {@code Arrays.binarySearch()}, but doesn't do any argument validation.
+     * <p>This is {@code Arrays.binarySearch()}, but doesn't do any argument validation.
      *
      * @param array the sorted array; only the first size entries are examined
      * @param size how many leading elements of array are sorted and searchable

@@ -29,18 +29,18 @@ import net.i2p.stat.RateStat;
  */
 
 /**
- * JSON-RPC2 handler for the GetRate method.
+ * <p>JSON-RPC2 handler for the GetRate method.
  * Retrieves statistical rate data from the router for the specified statistic and time period.
  */
 public class GetRateHandler implements RequestHandler {
 
-    /** The argument names this method requires. */
+    /** <p>The argument names this method requires. */
     private static final String[] requiredArgs = {"Stat", "Period"};
-    /** Checks the token a request carries. */
+    /** <p>Checks the token a request carries. */
     private final JSONRPC2Helper _helper;
 
     /**
-     * Retains the shared request helper.
+     * <p>Retains the shared request helper.
      * @param helper the shared helper that validates the named parameters of an incoming request
      */
     public GetRateHandler(JSONRPC2Helper helper) {
@@ -48,7 +48,7 @@ public class GetRateHandler implements RequestHandler {
     }
 
     /**
-     * Method names this handler services.
+     * <p>Method names this handler services.
      *
      * @return method names handled by this handler
      */
@@ -57,7 +57,7 @@ public class GetRateHandler implements RequestHandler {
         return new String[] {"GetRate"};
     }
 
-    /** Process a GetRate request */
+    /** <p>Process a GetRate request */
     @Override
     public JSONRPC2Response process(JSONRPC2Request req, MessageContext ctx) {
         if (req.getMethod().equals("GetRate")) {

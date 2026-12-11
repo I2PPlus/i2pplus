@@ -9,6 +9,7 @@ import java.util.StringTokenizer;
 import org.cybergarage.util.Debug;
 
 /**
+ * <p>
  * Represents an HTTP status line with version, status code, and reason phrase. This class provides
  * methods to parse and manipulate HTTP status responses, including common status code constants and
  * utility methods.
@@ -18,25 +19,25 @@ public class HTTPStatus {
     //	Code
     ////////////////////////////////////////////////
 
-    /** HTTP 100 Continue */
+    /** <p>HTTP 100 Continue */
     public static final int CONTINUE = 100;
-    /** HTTP 200 OK */
+    /** <p>HTTP 200 OK */
     public static final int OK = 200;
-    /** HTTP 206 Partial Content */
+    /** <p>HTTP 206 Partial Content */
     public static final int PARTIAL_CONTENT = 206;
-    /** HTTP 400 Bad Request */
+    /** <p>HTTP 400 Bad Request */
     public static final int BAD_REQUEST = 400;
-    /** HTTP 404 Not Found */
+    /** <p>HTTP 404 Not Found */
     public static final int NOT_FOUND = 404;
-    /** HTTP 412 Precondition Failed */
+    /** <p>HTTP 412 Precondition Failed */
     public static final int PRECONDITION_FAILED = 412;
-    /** HTTP 416 Invalid Range */
+    /** <p>HTTP 416 Invalid Range */
     public static final int INVALID_RANGE = 416;
-    /** HTTP 500 Internal Server Error */
+    /** <p>HTTP 500 Internal Server Error */
     public static final int INTERNAL_SERVER_ERROR = 500;
 
     /**
-     * Converts an HTTP status code to its corresponding reason phrase string.
+     * <p>Converts an HTTP status code to its corresponding reason phrase string.
      *
      * <p>This method provides the standard HTTP reason phrases for common status codes. If the
      * status code is not recognized, an empty string is returned.
@@ -70,7 +71,7 @@ public class HTTPStatus {
     //	Constructor
     ////////////////////////////////////////////////
 
-    /** Creates a new empty HTTPStatus with default values. */
+    /** <p>Creates a new empty HTTPStatus with default values. */
     public HTTPStatus() {
         setVersion("");
         setStatusCode(0);
@@ -78,7 +79,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Creates a new HTTPStatus with the specified version, code, and reason.
+     * <p>Creates a new HTTPStatus with the specified version, code, and reason.
      *
      * @param ver the HTTP version (e.g., "HTTP/1.1")
      * @param code the status code
@@ -91,7 +92,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Creates a new HTTPStatus by parsing a status line string. The line should be in the format
+     * <p>Creates a new HTTPStatus by parsing a status line string. The line should be in the format
      * "HTTP/1.1 200 OK".
      *
      * @param lineStr the status line to parse
@@ -105,13 +106,13 @@ public class HTTPStatus {
     ////////////////////////////////////////////////
 
     private String version = "";
-    /** Numeric status of the response. */
+    /** <p>Numeric status of the response. */
     private int statusCode = 0;
-    /** Text reason for the status code. */
+    /** <p>Text reason for the status code. */
     private String reasonPhrase = "";
 
     /**
-     * Sets the HTTP version.
+     * <p>Sets the HTTP version.
      *
      * @param value the HTTP version (e.g., "HTTP/1.1")
      */
@@ -120,7 +121,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Sets the status code.
+     * <p>Sets the status code.
      *
      * @param value the status code
      */
@@ -129,7 +130,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Sets the reason phrase.
+     * <p>Sets the reason phrase.
      *
      * @param value the reason phrase
      */
@@ -138,7 +139,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Gets the HTTP version.
+     * <p>Gets the HTTP version.
      *
      * @return the HTTP version
      */
@@ -147,7 +148,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Gets the status code.
+     * <p>Gets the status code.
      *
      * @return the status code
      */
@@ -156,7 +157,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Gets the reason phrase.
+     * <p>Gets the reason phrase.
      *
      * @return the reason phrase
      */
@@ -169,7 +170,7 @@ public class HTTPStatus {
     ////////////////////////////////////////////////
 
     /**
-     * Checks if the given status code represents a successful response (2xx range).
+     * <p>Checks if the given status code represents a successful response (2xx range).
      *
      * @param statCode the status code to check
      * @return true if the status code is in the 200-299 range
@@ -180,7 +181,7 @@ public class HTTPStatus {
     }
 
     /**
-     * Checks if this status represents a successful response (2xx range).
+     * <p>Checks if this status represents a successful response (2xx range).
      *
      * @return true if the status code is in the 200-299 range
      */
@@ -193,6 +194,7 @@ public class HTTPStatus {
     ////////////////////////////////////////////////
 
     /**
+     * <p>
      * Parses a status line string and sets the version, code, and reason phrase. The line should be
      * in the format "HTTP/1.1 200 OK".
      *

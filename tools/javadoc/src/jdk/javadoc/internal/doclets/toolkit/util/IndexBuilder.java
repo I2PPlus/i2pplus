@@ -39,7 +39,7 @@ import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 import static jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable.Kind.*;
 
 /**
- * An alphabetical index of elements, search tags, and other items.
+ * <p>An alphabetical index of elements, search tags, and other items.
  * Two tables are maintained:
  * one is indexed by the first character of each item's name;
  * the other is indexed by the item's category, indicating the JavaScript
@@ -48,19 +48,19 @@ import static jdk.javadoc.internal.doclets.toolkit.util.VisibleMemberTable.Kind.
 public abstract class IndexBuilder {
 
     /**
-     * Sets of items keyed by the first character of the names (labels)
+     * <p>Sets of items keyed by the first character of the names (labels)
      * of the items in those sets.
      */
     private final Map<Character, SortedSet<IndexItem>> itemsByFirstChar;
 
     /**
-     * Sets of items keyed by the {@link IndexItem.Category category}
+     * <p>Sets of items keyed by the {@link IndexItem.Category category}
      * of the items in those sets.
      */
     private final Map<IndexItem.Category, SortedSet<IndexItem>> itemsByCategory;
 
     /**
-     * Don't generate deprecated information if true.
+     * <p>Don't generate deprecated information if true.
      */
     private final boolean noDeprecated;
 
@@ -68,13 +68,13 @@ public abstract class IndexBuilder {
     protected final Utils utils;
 
     /**
-     * The comparator used for the sets in {@code itemsByFirstChar}.
+     * <p>The comparator used for the sets in {@code itemsByFirstChar}.
      */
     private final Comparator<IndexItem> mainComparator;
 
 
     /**
-     * Creates a new {@code IndexBuilder}.
+     * <p>Creates a new {@code IndexBuilder}.
      *
      * @param configuration the current configuration of the doclet
      */
@@ -91,7 +91,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Adds all the selected modules, packages, types and their members to the index.
+     * <p>Adds all the selected modules, packages, types and their members to the index.
      */
     public void addElements() {
         Set<TypeElement> classes = configuration.getIncludedTypeElements();
@@ -116,7 +116,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Adds an individual item to the two collections of items.
+     * <p>Adds an individual item to the two collections of items.
      *
      * @param item the item to add
      */
@@ -139,7 +139,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Returns a sorted list of items whose names start with the
+     * <p>Returns a sorted list of items whose names start with the
      * provided character.
      *
      * @param key index key
@@ -150,14 +150,14 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Returns a sorted list of the first characters of the labels of index items.
+     * <p>Returns a sorted list of the first characters of the labels of index items.
      */
     public List<Character> getFirstCharacters() {
         return new ArrayList<>(itemsByFirstChar.keySet());
     }
 
     /**
-     * Returns a sorted list of items in a given category.
+     * <p>Returns a sorted list of items in a given category.
      *
      * @param cat the category
      * @return list of items keyed by the provided character
@@ -168,7 +168,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Returns a sorted list of items with a given kind of doc tree.
+     * <p>Returns a sorted list of items with a given kind of doc tree.
      *
      * @param kind the kind
      * @return list of items keyed by the provided character
@@ -181,7 +181,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Indexes all the members (fields, methods, constructors, etc.) of the
+     * <p>Indexes all the members (fields, methods, constructors, etc.) of the
      * provided type element.
      *
      * @param te TypeElement whose members are to be indexed
@@ -197,7 +197,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Indexes the provided elements.
+     * <p>Indexes the provided elements.
      *
      * @param members a collection of elements
      */
@@ -210,7 +210,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Index the given type elements.
+     * <p>Index the given type elements.
      *
      * @param elements type elements
      */
@@ -223,7 +223,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Indexes all the modules.
+     * <p>Indexes all the modules.
      */
     private void indexModules() {
         for (ModuleElement m : configuration.modules) {
@@ -232,7 +232,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Index the given package element.
+     * <p>Index the given package element.
      *
      * @param packageElement the package element
      */
@@ -243,7 +243,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Should this element be added to the index?
+     * <p>Should this element be added to the index?
      */
     private boolean shouldIndex(Element element) {
         if (utils.isHidden(element)) {
@@ -276,7 +276,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Returns a comparator for the {@code IndexItem}s in the index page.
+     * <p>Returns a comparator for the {@code IndexItem}s in the index page.
      * This is a composite comparator that must be able to compare all kinds of items:
      * for element items, tag items, and others.
      *
@@ -336,7 +336,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Returns a Comparator for IndexItems in the types category of the search index.
+     * <p>Returns a Comparator for IndexItems in the types category of the search index.
      * Items are compared by short name, falling back to the main comparator if names are equal.
      *
      * @return a Comparator
@@ -348,7 +348,7 @@ public abstract class IndexBuilder {
     }
 
     /**
-     * Returns a Comparator for IndexItems in the modules, packages, members, and search tags
+     * <p>Returns a Comparator for IndexItems in the modules, packages, members, and search tags
      * categories of the search index.
      * Items are compared by label, falling back to the main comparator if names are equal.
      *

@@ -9,65 +9,66 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Reads and writes MP3 files with their ID3 tags. */
+/** <p>Reads and writes MP3 files with their ID3 tags. */
 public class Mp3File extends FileWrapper {
 
-    /** Default read buffer size, in bytes. */
+    /** <p>Default read buffer size, in bytes. */
     private static final int DEFAULT_BUFFER_LENGTH = 65536;
-    /** Smallest read buffer size allowed. */
+    /** <p>Smallest read buffer size allowed. */
     private static final int MINIMUM_BUFFER_LENGTH = 40;
-    /** First candidate offset of the Xing marker. */
+    /** <p>First candidate offset of the Xing marker. */
     private static final int XING_MARKER_OFFSET_1 = 13;
-    /** Second candidate offset of the Xing marker. */
+    /** <p>Second candidate offset of the Xing marker. */
     private static final int XING_MARKER_OFFSET_2 = 21;
-    /** Third candidate offset of the Xing marker. */
+    /** <p>Third candidate offset of the Xing marker. */
     private static final int XING_MARKER_OFFSET_3 = 36;
 
-    /** Read buffer size, in bytes. */
+    /** <p>Read buffer size, in bytes. */
     protected int bufferLength;
-    /** Offset of the Xing header, -1 if absent. */
+    /** <p>Offset of the Xing header, -1 if absent. */
     private int xingOffset = -1;
-    /** Offset of the first MPEG frame. */
+    /** <p>Offset of the first MPEG frame. */
     private int startOffset = -1;
-    /** Offset just past the last MPEG frame. */
+    /** <p>Offset just past the last MPEG frame. */
     private int endOffset = -1;
-    /** Number of MPEG frames found. */
+    /** <p>Number of MPEG frames found. */
     private int frameCount = 0;
-    /** Counts of frames at each bitrate. */
+    /** <p>Counts of frames at each bitrate. */
     private Map<Integer, MutableInteger> bitrates = new HashMap<>();
-    /** Bitrate reported by the Xing header. */
+    /** <p>Bitrate reported by the Xing header. */
     private int xingBitrate;
-    /** Average bitrate of the file, in bps. */
+    /** <p>Average bitrate of the file, in bps. */
     private double bitrate = 0;
-    /** Channel mode of the first frame. */
+    /** <p>Channel mode of the first frame. */
     private String channelMode;
-    /** Emphasis setting of the first frame. */
+    /** <p>Emphasis setting of the first frame. */
     private String emphasis;
-    /** MPEG layer of the first frame. */
+    /** <p>MPEG layer of the first frame. */
     private String layer;
-    /** Mode extension of the first frame. */
+    /** <p>Mode extension of the first frame. */
     private String modeExtension;
-    /** Sample rate of the first frame, in Hz. */
+    /** <p>Sample rate of the first frame, in Hz. */
     private int sampleRate;
-    /** Whether the frames are marked copyrighted. */
+    /** <p>Whether the frames are marked copyrighted. */
     private boolean copyright;
-    /** Whether the frames are marked original. */
+    /** <p>Whether the frames are marked original. */
     private boolean original;
-    /** MPEG version of the first frame. */
+    /** <p>MPEG version of the first frame. */
     private String version;
-    /** The ID3v1 tag, if present. */
+    /** <p>The ID3v1 tag, if present. */
     private ID3v1 id3v1Tag;
-    /** The ID3v2 tag, if present. */
+    /** <p>The ID3v2 tag, if present. */
     private ID3v2 id3v2Tag;
-    /** Bytes of a custom tag, if present. */
+    /** <p>Bytes of a custom tag, if present. */
     private byte[] customTag;
-    /** Whether every frame is scanned on load. */
+    /** <p>Whether every frame is scanned on load. */
     private boolean scanFile;
 
-    /** Constructor leaving the file unloaded. */
+    /** <p>Constructor leaving the file unloaded. */
     protected Mp3File() {}
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified filename with default buffer length and scanning enabled.
      *
      * @param filename the path to the MP3 file
@@ -81,6 +82,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified filename with custom buffer length and scanning enabled.
      *
      * @param filename the path to the MP3 file
@@ -95,6 +97,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified filename with default buffer length and optional scanning.
      *
      * @param filename the path to the MP3 file
@@ -109,6 +112,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified filename with custom buffer length and scanning option.
      *
      * @param filename the path to the MP3 file
@@ -125,6 +129,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified File object with default buffer length and scanning enabled.
      *
      * @param file the MP3 file to read
@@ -137,6 +142,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified File object with custom buffer length and scanning enabled.
      *
      * @param file the MP3 file to read
@@ -151,6 +157,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified File object with custom buffer length and scanning option.
      *
      * @param file the MP3 file to read
@@ -167,6 +174,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified Path object with default buffer length and scanning enabled.
      *
      * @param path the path to the MP3 file
@@ -179,6 +187,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified Path object with custom buffer length and scanning enabled.
      *
      * @param path the path to the MP3 file
@@ -193,6 +202,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
+     * <p>
      * Creates an Mp3File instance from the specified Path object with custom buffer length and scanning option.
      *
      * @param path the path to the MP3 file
@@ -209,7 +219,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Reads the header and the tags of the file.
+     * <p>Reads the header and the tags of the file.
      *
      * @param bufferLength the size of the read buffer
      * @param scanFile true to scan the whole file for frames
@@ -240,7 +250,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Finds where the MPEG frames start after any tags.
+     * <p>Finds where the MPEG frames start after any tags.
      *
      * @param seekableByteChannel the file to scan
      * @return the offset of the first frame area
@@ -272,7 +282,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Scans the whole file for mpeg frames.
+     * <p>Scans the whole file for mpeg frames.
      *
      * @param seekableByteChannel the file to scan
      * @throws IOException if the file cannot be read
@@ -327,7 +337,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Finds the first valid frame in a block.
+     * <p>Finds the first valid frame in a block.
      *
      * @param bytes the block read
      * @param bytesRead the valid byte count in the block
@@ -375,7 +385,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Scans one block for mpeg frames.
+     * <p>Scans one block for mpeg frames.
      *
      * @param bytes the bytes of the block
      * @param bytesRead how many bytes are valid
@@ -405,7 +415,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the largest offset a frame scan can reach.
+     * <p>Returns the largest offset a frame scan can reach.
      *
      * @return the end offset limit
      */
@@ -416,7 +426,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Checks whether the frame holds a Xing header.
+     * <p>Checks whether the frame holds a Xing header.
      *
      * @param bytes the block read
      * @param offset the position within the block
@@ -457,7 +467,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Checks a frame against the first frame's properties.
+     * <p>Checks a frame against the first frame's properties.
      *
      * @param frame the frame to check
      * @param offset the frame's file offset
@@ -475,7 +485,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Counts one frame at the given bitrate.
+     * <p>Counts one frame at the given bitrate.
      *
      * @param bitrate the frame bitrate, in bps
      */
@@ -490,7 +500,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Reads the ID3v1 tag from the end of the file.
+     * <p>Reads the ID3v1 tag from the end of the file.
      *
      * @param seekableByteChannel the file to read
      * @throws IOException if the file cannot be read
@@ -509,7 +519,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Reads the ID3v2 tag at the file start.
+     * <p>Reads the ID3v2 tag at the file start.
      *
      * @param seekableByteChannel the file to read
      * @throws IOException if the file cannot be read
@@ -538,7 +548,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Reads any custom tag before the MPEG frames.
+     * <p>Reads any custom tag before the MPEG frames.
      *
      * @param seekableByteChannel the file to read
      * @throws IOException if the file cannot be read
@@ -559,7 +569,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the number of MPEG frames in the MP3 file.
+     * <p>Returns the number of MPEG frames in the MP3 file.
      *
      * @return the frame count
      */
@@ -568,7 +578,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the byte offset of the first MPEG frame in the file.
+     * <p>Returns the byte offset of the first MPEG frame in the file.
      *
      * @return the start offset in bytes
      */
@@ -577,7 +587,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the byte offset of the last MPEG frame in the file.
+     * <p>Returns the byte offset of the last MPEG frame in the file.
      *
      * @return the end offset in bytes
      */
@@ -586,7 +596,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the duration of the MP3 file in milliseconds.
+     * <p>Returns the duration of the MP3 file in milliseconds.
      *
      * @return the duration in milliseconds
      */
@@ -595,7 +605,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the duration of the MP3 file in seconds.
+     * <p>Returns the duration of the MP3 file in seconds.
      *
      * @return the duration in seconds
      */
@@ -604,7 +614,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns whether the MP3 file uses variable bitrate (VBR).
+     * <p>Returns whether the MP3 file uses variable bitrate (VBR).
      *
      * @return true if the file is VBR, false if CBR
      */
@@ -613,7 +623,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the average bitrate of the MP3 file.
+     * <p>Returns the average bitrate of the MP3 file.
      *
      * @return the average bitrate in kbps
      */
@@ -622,7 +632,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns a map of all bitrates found in the file and their occurrence counts.
+     * <p>Returns a map of all bitrates found in the file and their occurrence counts.
      *
      * @return a map where keys are bitrates and values are occurrence counts
      */
@@ -631,7 +641,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the channel mode of the MP3 file.
+     * <p>Returns the channel mode of the MP3 file.
      *
      * @return the channel mode (e.g., "Stereo", "Joint Stereo", "Mono", etc.)
      */
@@ -640,7 +650,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns whether the MP3 file is marked as copyrighted.
+     * <p>Returns whether the MP3 file is marked as copyrighted.
      *
      * @return true if the file is copyrighted, false otherwise
      */
@@ -649,7 +659,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the emphasis used in the MP3 file.
+     * <p>Returns the emphasis used in the MP3 file.
      *
      * @return the emphasis type (e.g., "None", "50/15 ms", etc.)
      */
@@ -658,7 +668,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the MPEG layer of the MP3 file.
+     * <p>Returns the MPEG layer of the MP3 file.
      *
      * @return the layer (e.g., "Layer I", "Layer II", "Layer III")
      */
@@ -667,7 +677,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the mode extension for joint stereo channels.
+     * <p>Returns the mode extension for joint stereo channels.
      *
      * @return the mode extension
      */
@@ -676,7 +686,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns whether the MP3 file is marked as original.
+     * <p>Returns whether the MP3 file is marked as original.
      *
      * @return true if the file is original, false otherwise
      */
@@ -685,7 +695,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the sample rate of the MP3 file.
+     * <p>Returns the sample rate of the MP3 file.
      *
      * @return the sample rate in Hz
      */
@@ -694,7 +704,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the MPEG version of the MP3 file.
+     * <p>Returns the MPEG version of the MP3 file.
      *
      * @return the version (e.g., "MPEG Version 1", "MPEG Version 2", "MPEG Version 2.5")
      */
@@ -703,7 +713,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns whether the MP3 file contains a Xing frame.
+     * <p>Returns whether the MP3 file contains a Xing frame.
      *
      * @return true if the file has a Xing frame, false otherwise
      */
@@ -712,7 +722,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the byte offset of the Xing frame in the file.
+     * <p>Returns the byte offset of the Xing frame in the file.
      *
      * @return the Xing frame offset in bytes, or -1 if no Xing frame exists
      */
@@ -721,7 +731,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the bitrate from the Xing frame.
+     * <p>Returns the bitrate from the Xing frame.
      *
      * @return the Xing frame bitrate in kbps
      */
@@ -730,7 +740,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns whether the MP3 file contains an ID3v1 tag.
+     * <p>Returns whether the MP3 file contains an ID3v1 tag.
      *
      * @return true if the file has an ID3v1 tag, false otherwise
      */
@@ -739,7 +749,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the ID3v1 tag from the MP3 file.
+     * <p>Returns the ID3v1 tag from the MP3 file.
      *
      * @return the ID3v1 tag, or null if no ID3v1 tag exists
      */
@@ -748,7 +758,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Sets the ID3v1 tag for the MP3 file.
+     * <p>Sets the ID3v1 tag for the MP3 file.
      *
      * @param id3v1Tag the ID3v1 tag to set, or null to remove
      */
@@ -757,14 +767,14 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Removes the ID3v1 tag from the MP3 file.
+     * <p>Removes the ID3v1 tag from the MP3 file.
      */
     public void removeId3v1Tag() {
         this.id3v1Tag = null;
     }
 
     /**
-     * Returns whether the MP3 file contains an ID3v2 tag.
+     * <p>Returns whether the MP3 file contains an ID3v2 tag.
      *
      * @return true if the file has an ID3v2 tag, false otherwise
      */
@@ -773,7 +783,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the ID3v2 tag from the MP3 file.
+     * <p>Returns the ID3v2 tag from the MP3 file.
      *
      * @return the ID3v2 tag, or null if no ID3v2 tag exists
      */
@@ -782,7 +792,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Sets the ID3v2 tag for the MP3 file.
+     * <p>Sets the ID3v2 tag for the MP3 file.
      *
      * @param id3v2Tag the ID3v2 tag to set, or null to remove
      */
@@ -791,14 +801,14 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Removes the ID3v2 tag from the MP3 file.
+     * <p>Removes the ID3v2 tag from the MP3 file.
      */
     public void removeId3v2Tag() {
         this.id3v2Tag = null;
     }
 
     /**
-     * Returns whether the MP3 file contains a custom tag.
+     * <p>Returns whether the MP3 file contains a custom tag.
      *
      * @return true if the file has a custom tag, false otherwise
      */
@@ -807,7 +817,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Returns the custom tag data from the MP3 file.
+     * <p>Returns the custom tag data from the MP3 file.
      *
      * @return the custom tag as a byte array, or null if no custom tag exists
      */
@@ -816,7 +826,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Sets the custom tag for the MP3 file.
+     * <p>Sets the custom tag for the MP3 file.
      *
      * @param customTag the custom tag data as a byte array, or null to remove
      */
@@ -825,14 +835,14 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Removes the custom tag from the MP3 file.
+     * <p>Removes the custom tag from the MP3 file.
      */
     public void removeCustomTag() {
         this.customTag = null;
     }
 
     /**
-     * Saves the MP3 file with its current tags to a new filename.
+     * <p>Saves the MP3 file with its current tags to a new filename.
      *
      * @param newFilename the filename to save the MP3 file to
      * @throws IOException if an I/O error occurs while writing the file
@@ -871,7 +881,7 @@ public class Mp3File extends FileWrapper {
     }
 
     /**
-     * Copies the MPEG frames to the save file.
+     * <p>Copies the MPEG frames to the save file.
      *
      * @param saveFile the file to write
      * @throws IOException if the file cannot be written

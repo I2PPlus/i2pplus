@@ -23,28 +23,28 @@ import net.i2p.util.FileSuffixFilter;
 import net.i2p.util.FileUtil;
 
 /**
- * Dump info on jars and wars.
+ * <p>Dump info on jars and wars.
  *
  * @since 0.8.13
  */
 public class FileDumpHelper extends HelperBase {
     /**
-     * Constructor. The console builds this helper per page render and the jar
+     * <p>Constructor. The console builds this helper per page render and the jar
      * scanning below reads its arguments from the request, so a bare instance
      * is all that is needed.
      */
     public FileDumpHelper() {}
 
-    /** Matches the revision dash in a dump line. */
+    /** <p>Matches the revision dash in a dump line. */
     private static final Pattern DUMP_DASH = Pattern.compile("-.*? ");
 
-    /** Base URL for linking a dumped file to our source tree. */
+    /** <p>Base URL for linking a dumped file to our source tree. */
     private static final String LINK = "http://git.skank.i2p/i2pplus/I2P.Plus/src/commit/";
-    /** Base URL for linking a dumped file to the upstream source tree. */
+    /** <p>Base URL for linking a dumped file to the upstream source tree. */
     private static final String UPSTREAMLINK = "https://github.com/i2p/i2p.i2p/tree/";
 
     /**
-     * Build the HTML table summarising the jars in this distribution.
+     * <p>Build the HTML table summarising the jars in this distribution.
      *
      * @return the file summary
      */
@@ -112,7 +112,7 @@ public class FileDumpHelper extends HelperBase {
     }
 
     /**
-     * Lists the files of a directory into the dump.
+     * <p>Lists the files of a directory into the dump.
      *
      * @param buf where the listing is written
      * @param dir the directory to list
@@ -127,7 +127,7 @@ public class FileDumpHelper extends HelperBase {
     }
 
     /**
-     * Writes one file's size, date and hash into the dump.
+     * <p>Writes one file's size, date and hash into the dump.
      *
      * @param buf where the entry is written
      * @param f the file to describe
@@ -199,7 +199,7 @@ public class FileDumpHelper extends HelperBase {
     }
 
     /**
-     * Hashes a file for the dump.
+     * <p>Hashes a file for the dump.
      *
      * @param f the file to hash
      * @return the hash, null if the file cannot be read
@@ -223,7 +223,7 @@ public class FileDumpHelper extends HelperBase {
     }
 
     /**
-     * Read the manifest attributes from the given jar file.
+     * <p>Read the manifest attributes from the given jar file.
      *
      * @param f the jar whose META-INF/MANIFEST.MF main attributes to read
      * @return null if not found
@@ -245,7 +245,7 @@ public class FileDumpHelper extends HelperBase {
     }
 
     /**
-     * Get a manifest attribute value with HTML stripped.
+     * <p>Get a manifest attribute value with HTML stripped.
      *
      * @param atts non-null
      * @param s the attribute name

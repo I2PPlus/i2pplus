@@ -13,7 +13,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Where the context puts the router's own identity - the key file holding its private
+ * <p>Where the context puts the router's own identity - the key file holding its private
  * keys and the published router info built from them. They used to sit loose in the
  * data directory, where an operator had to know two filenames to copy an identity or
  * remove one; they are in a directory of their own now, and both the default and the
@@ -26,18 +26,18 @@ import org.junit.rules.TemporaryFolder;
 public class IdentityDirTest {
 
     /**
-     * Runs the identity-directory cases; it holds no state.
+     * <p>Runs the identity-directory cases; it holds no state.
      */
     public IdentityDirTest() {}
 
     /**
-     * Holds the directory used as the config dir.
+     * <p>Holds the directory used as the config dir.
      */
     @Rule
     public final TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * With nothing configured, the identity directory is a routerId/ under the router
+     * <p>With nothing configured, the identity directory is a routerId/ under the router
      * dir, and it exists before anything writes into it - the router-info job writes
      * both files there, and the directory has to be there for it to do it.
      */
@@ -53,7 +53,7 @@ public class IdentityDirTest {
     }
 
     /**
-     * The directory's name is one thing and the property that moves it another, and
+     * <p>The directory's name is one thing and the property that moves it another, and
      * neither is the router directory: {@code i2p.dir.router} holds the network
      * database and the profiles, not the identity.
      */
@@ -64,7 +64,7 @@ public class IdentityDirTest {
     }
 
     /**
-     * A configured location wins, which is how a router keeps its identity on a mount
+     * <p>A configured location wins, which is how a router keeps its identity on a mount
      * only it can reach - and how a test harness points it somewhere harmless.
      *
      * @throws IOException if a scratch folder cannot be created
@@ -79,7 +79,7 @@ public class IdentityDirTest {
     }
 
     /**
-     * A bare name resolves in the identity directory, a path is used as given - so an
+     * <p>A bare name resolves in the identity directory, a path is used as given - so an
      * installation that keeps its identity elsewhere stays there - and no name resolves
      * to nothing at all.
      *
@@ -99,7 +99,7 @@ public class IdentityDirTest {
     }
 
     /**
-     * The identity directory is not the key directory: the router's own identity is
+     * <p>The identity directory is not the key directory: the router's own identity is
      * kept apart from the destination keys, so removing one does not destroy the
      * other.
      */
@@ -114,7 +114,7 @@ public class IdentityDirTest {
     }
 
     /**
-     * A context whose data directory is the temporary folder, with the logger pointed
+     * <p>A context whose data directory is the temporary folder, with the logger pointed
      * at a file that does not exist so no log is written next to the fixtures.
      *
      * @param extra additional properties, may be null

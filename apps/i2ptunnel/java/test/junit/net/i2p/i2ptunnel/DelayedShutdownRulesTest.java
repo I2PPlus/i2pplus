@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins the two rules that decide how long a graceful restart defers, and for
+ * <p>Pins the two rules that decide how long a graceful restart defers, and for
  * which servers.
  *
  * <p>The console's restart button renders its countdown from
@@ -25,7 +25,7 @@ import org.junit.Test;
 public class DelayedShutdownRulesTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for
+     * <p>One instance per test method, as JUnit builds a fresh test object for
      * each one; the rules under test are static and carry no state.
      */
     public DelayedShutdownRulesTest() {}
@@ -33,7 +33,7 @@ public class DelayedShutdownRulesTest {
     // ---------- which servers defer the shutdown ----------
 
     /**
-     * A server with a range to pick from stops on a timer, so the shutdown
+     * <p>A server with a range to pick from stops on a timer, so the shutdown
      * defers for it.
      */
     @Test
@@ -44,7 +44,7 @@ public class DelayedShutdownRulesTest {
     }
 
     /**
-     * A server with no range stops at once, so it is not part of the delayed
+     * <p>A server with no range stops at once, so it is not part of the delayed
      * shutdown and the router does not defer for it.
      */
     @Test
@@ -55,7 +55,7 @@ public class DelayedShutdownRulesTest {
     }
 
     /**
-     * A server with no delay configured reports negative bounds, and is not
+     * <p>A server with no delay configured reports negative bounds, and is not
      * part of the delayed shutdown.
      */
     @Test
@@ -66,7 +66,7 @@ public class DelayedShutdownRulesTest {
 
     // ---------- how long the group waits ----------
 
-    /** The floor is a 30 second margin, so a zero delay is not a zero wait. */
+    /** <p>The floor is a 30 second margin, so a zero delay is not a zero wait. */
     @Test
     public void testWaitHasAMargin() {
         assertEquals(30 * 1000L, TunnelControllerGroup.maxWaitMs(0));
@@ -74,7 +74,7 @@ public class DelayedShutdownRulesTest {
     }
 
     /**
-     * A delay inside the cap is honoured in full, plus the margin: the servers
+     * <p>A delay inside the cap is honoured in full, plus the margin: the servers
      * get the time the user configured for them.
      */
     @Test
@@ -85,7 +85,7 @@ public class DelayedShutdownRulesTest {
     }
 
     /**
-     * The cap is five minutes. It bounds the wait for a shutdown sequence that
+     * <p>The cap is five minutes. It bounds the wait for a shutdown sequence that
      * has to finish, so a delay of hours cannot stall a restart.
      */
     @Test
@@ -95,7 +95,7 @@ public class DelayedShutdownRulesTest {
         assertEquals(300 * 1000L, TunnelControllerGroup.maxWaitMs(Integer.MAX_VALUE));
     }
 
-    /** The wait is never negative, whatever the delay is. */
+    /** <p>The wait is never negative, whatever the delay is. */
     @Test
     public void testWaitIsNeverNegative() {
         assertTrue(TunnelControllerGroup.maxWaitMs(0) > 0);

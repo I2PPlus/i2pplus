@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
- * Like ByteCache but works directly with byte arrays, not ByteArrays.
+ * <p>Like ByteCache but works directly with byte arrays, not ByteArrays.
  * These are designed to be small caches. Unlike ByteCache, the arrays are
  * not zeroed before being returned to the cache, so a caller that needs
  * cleanup must zero the array itself.
@@ -22,19 +22,19 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
 public final class SimpleByteCache {
 
     /**
-     * The caches, keyed by array size. An int-keyed table rather than a
+     * <p>The caches, keyed by array size. An int-keyed table rather than a
      * ConcurrentHashMap&lt;Integer, SimpleByteCache&gt;, so the hot acquire and
      * release lookups neither hash an Integer nor box the size.
      */
     private static final IntCacheMap _caches = new IntCacheMap(8);
 
-    /** Default number of buffers cached. */
+    /** <p>Default number of buffers cached. */
     private static final int DEFAULT_SIZE = 64;
 
-    /** How often do we cleanup all caches. */
+    /** <p>How often do we cleanup all caches. */
     private static final int CLEANUP_FREQUENCY = 60 * 1000; // 1 minute
 
-    /** If we haven't exceeded the cache size in 90 seconds, cut our cache in half. */
+    /** <p>If we haven't exceeded the cache size in 90 seconds, cut our cache in half. */
     private static final long EXPIRE_PERIOD = (long) 90 * 1000;
 
     static {
@@ -43,11 +43,11 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Global cleanup task that iterates over all caches.
+     * <p>Global cleanup task that iterates over all caches.
      */
     private static class GlobalCleanup extends SimpleTimer2.TimedEvent {
         /**
-         * Timer task that periodically cleans up every byte cache.
+         * <p>Timer task that periodically cleans up every byte cache.
          */
         private GlobalCleanup() {}
 
@@ -66,7 +66,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Cleanup this specific cache - shrink if underutilized.
+     * <p>Cleanup this specific cache - shrink if underutilized.
      */
     private void cleanup() {
         int origsz = _available.size();
@@ -77,7 +77,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Cache responsible for arrays of the given size, using the default size.
+     * <p>Cache responsible for arrays of the given size, using the default size.
      *
      * @param size how large should the objects cached be?
      * @return the shared cache holding arrays of {@code size} bytes
@@ -88,7 +88,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Cache responsible for objects of the given size.
+     * <p>Cache responsible for objects of the given size.
      * <p>
      * There is one cache per size for the life of the JVM, and cacheSize is
      * (re)applied to it whenever it differs from the size the cache already
@@ -124,7 +124,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Clear everything (memory pressure).
+     * <p>Clear everything (memory pressure).
      */
     public static void clearAll() {
         for (SimpleByteCache bc : _caches.values()) {
@@ -132,22 +132,22 @@ public final class SimpleByteCache {
         }
     }
 
-    /** The buffers available for reuse. */
+    /** <p>The buffers available for reuse. */
     private final TryCache<byte[]> _available;
-    /** Size of each cached buffer. */
+    /** <p>Size of each cached buffer. */
     private final int _entrySize;
 
     /**
-     * Factory for cached byte arrays.
+     * <p>Factory for cached byte arrays.
      *
      * @since 0.9.36
      */
     private static class ByteArrayFactory implements TryCache.ObjectFactory<byte[]> {
-        /** Size of the arrays this factory makes. */
+        /** <p>Size of the arrays this factory makes. */
         private final int sz;
 
         /**
-         * Builds the array factory.
+         * <p>Builds the array factory.
          *
          * @param entrySize the size of the arrays to make
          */
@@ -162,7 +162,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Builds a cache of byte arrays.
+     * <p>Builds a cache of byte arrays.
      *
      * @param maxCachedEntries most buffers cached
      * @param entrySize the size of each buffer
@@ -173,7 +173,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Apply a new object count to the existing cache. Shrinking evicts the
+     * <p>Apply a new object count to the existing cache. Shrinking evicts the
      * excess immediately; growing only raises the ceiling for future
      * releases. Concurrent acquire/release calls are unaffected.
      *
@@ -184,7 +184,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Current object count ceiling.
+     * <p>Current object count ceiling.
      *
      * @return the maximum number of entries currently held
      */
@@ -193,7 +193,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Next available array, either from the cache or a brand new one.
+     * <p>Next available array, either from the cache or a brand new one.
      *
      * @param size how large should the object be?
      * @return a byte array of exactly that length, taken from the cache when one
@@ -204,7 +204,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Next available array, either from the cache or a brand new one.
+     * <p>Next available array, either from the cache or a brand new one.
      *
      * @return an array of this cache's entry size, never null
      */
@@ -213,7 +213,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Put this array back onto the available cache for reuse.
+     * <p>Put this array back onto the available cache for reuse.
      * @param entry the array to recycle; ignored if null, or if no cache exists for its length
      */
     public static void release(byte[] entry) {
@@ -225,7 +225,7 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Put this array back onto the available cache for reuse.
+     * <p>Put this array back onto the available cache for reuse.
      *
      * @param entry the array to recycle; ignored if its length does not match
      *              this cache's entry size
@@ -240,14 +240,14 @@ public final class SimpleByteCache {
     }
 
     /**
-     * Clear everything (memory pressure).
+     * <p>Clear everything (memory pressure).
      */
     private void clear() {
         _available.clear();
     }
 
 /**
- * A set of {@link SimpleByteCache}, keyed by array size. Open addressed with
+ * <p>A set of {@link SimpleByteCache}, keyed by array size. Open addressed with
  * linear probing: lookups are lock-free and unboxed, and only putIfAbsent and
  * the occasional growth take the lock.
  * <p>Values are read through an AtomicReferenceArray, which both marks the
@@ -258,17 +258,17 @@ public final class SimpleByteCache {
  */
     private static final class IntCacheMap {
 
-        /** Replaced wholesale on growth, so a reader always sees a complete one. */
+        /** <p>Replaced wholesale on growth, so a reader always sees a complete one. */
         private static final class Table {
-            /** Mask hashing keys into the table. */
+            /** <p>Mask hashing keys into the table. */
             private final int mask;
-            /** The keys stored in the table. */
+            /** <p>The keys stored in the table. */
             private final int[] keys;
-            /** The caches stored in the table. */
+            /** <p>The caches stored in the table. */
             private final AtomicReferenceArray<SimpleByteCache> vals;
 
             /**
-             * Builds an empty hash table.
+             * <p>Builds an empty hash table.
              *
              * @param capacity slots in the table
              */
@@ -279,14 +279,14 @@ public final class SimpleByteCache {
             }
         }
 
-        /** The current hash table. */
+        /** <p>The current hash table. */
         private volatile Table _table;
 
-        /** Occupied slots in the current table. Guarded by this. */
+        /** <p>Occupied slots in the current table. Guarded by this. */
         private int _size;
 
         /**
-         * Builds the map of caches by size.
+         * <p>Builds the map of caches by size.
          *
          * @param expectedSize entries expected in the map
          */
@@ -297,7 +297,7 @@ public final class SimpleByteCache {
         }
 
         /**
-         * Mixes the key, so that nearby sizes land in different slots.
+         * <p>Mixes the key, so that nearby sizes land in different slots.
          *
          * @param key the array size being cached
          * @param mask table capacity minus one
@@ -310,7 +310,7 @@ public final class SimpleByteCache {
         }
 
         /**
-         * The cached array for the key, creating it if needed.
+         * <p>The cached array for the key, creating it if needed.
          *
          * @param key the array size
          * @return the cache for the key, or null
@@ -328,7 +328,7 @@ public final class SimpleByteCache {
         }
 
         /**
-         * Store a cache unless the key is already present.
+         * <p>Store a cache unless the key is already present.
          *
          * @param key the array size
          * @param val the cache to store if the key is free
@@ -355,7 +355,7 @@ public final class SimpleByteCache {
         }
 
         /**
-         * Double the table. Caller must synchronize on this.
+         * <p>Double the table. Caller must synchronize on this.
          *
          * @return the new table, twice the size, already rehashed
          */
@@ -376,7 +376,7 @@ public final class SimpleByteCache {
         }
 
         /**
-         * Snapshot of the caches, for the cleanup task and {@link #clearAll}.
+         * <p>Snapshot of the caches, for the cleanup task and {@link #clearAll}.
          *
          * @return never null
          */

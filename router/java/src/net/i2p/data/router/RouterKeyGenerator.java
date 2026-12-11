@@ -27,7 +27,7 @@ import net.i2p.util.HexDump;
 import net.i2p.util.Log;
 
 /**
- * Generates routing keys from hashes using date-based modification to prevent Sybil attacks.
+ * <p>Generates routing keys from hashes using date-based modification to prevent Sybil attacks.
  * Transforms input hashes by appending current GMT date (yyyyMMdd format) and computing SHA256.
  * The modification data changes daily at midnight GMT to randomize routing keys consistently.
  * <p>
@@ -41,11 +41,12 @@ import net.i2p.util.Log;
  * @since 0.9.16 moved from net.i2p.data.RoutingKeyGenerator
  */
 public class RouterKeyGenerator extends RoutingKeyGenerator {
-    /** The log for the key generator. */
+    /** <p>The log for the key generator. */
     private final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
     /**
+     * <p>
      * Constructor that initializes GMT date formatter and generates current routing key modifier data.
      * @param context the application context supplying the log and clock
      */
@@ -56,22 +57,22 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
         generateDateBasedModData();
     }
 
-    /** The modulus data of the current key. */
+    /** <p>The modulus data of the current key. */
     private volatile byte[] _currentModData;
-    /** The modulus data of the next key. */
+    /** <p>The modulus data of the next key. */
     private volatile byte[] _nextModData;
-    /** When the keys change next. */
+    /** <p>When the keys change next. */
     private volatile long _nextMidnight;
-    /** When the keys last changed. */
+    /** <p>When the keys last changed. */
     private volatile long _lastChanged;
 
-    /** The time zone of the key dates. */
+    /** <p>The time zone of the key dates. */
     private static final ZoneId GMT = ZoneId.of("GMT");
-    /** Date format of the key modulus. */
+    /** <p>Date format of the key modulus. */
     private static final String FORMAT = "yyyyMMdd";
-    /** Length of the formatted key date. */
+    /** <p>Length of the formatted key date. */
     private static final int LENGTH = FORMAT.length();
-    /** The per-thread date format. */
+    /** <p>The per-thread date format. */
     private final ThreadLocal<DateFormat> _fmt = new ThreadLocal<DateFormat>() {
         @Override
         protected DateFormat initialValue() {
@@ -82,7 +83,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     };
 
     /**
-     * The current (today's) mod data.
+     * <p>The current (today's) mod data.
      * Warning - not a copy, do not corrupt.
      *
      * @return non-null, 8 bytes
@@ -92,7 +93,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Tomorrow's mod data.
+     * <p>Tomorrow's mod data.
      * Warning - not a copy, do not corrupt.
      * For debugging use only.
      *
@@ -104,7 +105,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Time the routing key modifier data was last regenerated.
+     * <p>Time the routing key modifier data was last regenerated.
      * @return the last changed
      */
     @Override
@@ -113,7 +114,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * How long until midnight (ms).
+     * <p>How long until midnight (ms).
      *
      * @return could be slightly negative
      * @since 0.9.10 moved from UpdateRoutingKeyModifierJob
@@ -123,7 +124,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Previous midnight (GMT) for the time given.
+     * <p>Previous midnight (GMT) for the time given.
      * Caller must synch.
      *
      * @param now the time in milliseconds since the epoch
@@ -135,7 +136,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Generate mod data from the given GMT day.
+     * <p>Generate mod data from the given GMT day.
      * Caller must synch.
      *
      * @param day the GMT day to derive the modifier from
@@ -153,7 +154,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Update the current modifier data with some bytes derived from the current
+     * <p>Update the current modifier data with some bytes derived from the current
      * date (yyyyMMdd in GMT).
      *
      * @return true if changed
@@ -181,7 +182,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Generate a modified (yet consistent) hash from the origKey by generating the
+     * <p>Generate a modified (yet consistent) hash from the origKey by generating the
      * SHA256 of the targetKey with the current modData appended to it
      * <p>
      * This makes Sybil's job a lot harder, as she needs to essentially take over the
@@ -196,7 +197,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Routing key using tomorrow's modData, not today's.
+     * <p>Routing key using tomorrow's modData, not today's.
      *
      * @param origKey the key to be modified into a routing key
      * @return the next routing key
@@ -207,7 +208,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Routing key for the specified date, not today's.
+     * <p>Routing key for the specified date, not today's.
      *
      * @param origKey the key to be modified into a routing key
      * @param time epoch milliseconds naming the day to derive the key for
@@ -226,7 +227,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Generate a modified (yet consistent) hash from the origKey by generating the
+     * <p>Generate a modified (yet consistent) hash from the origKey by generating the
      * SHA256 of the targetKey with the specified modData appended to it.
      *
      * @param origKey the original routing key to modify
@@ -243,7 +244,7 @@ public class RouterKeyGenerator extends RoutingKeyGenerator {
     }
 
     /**
-     * Command-line entry point: converts routing keys to their -offset and
+     * <p>Command-line entry point: converts routing keys to their -offset and
      * +offset day forms, reading a hash, hostname or destination per argument.
      *
      * @param args the routing keys to convert, optionally preceded by an offset in days

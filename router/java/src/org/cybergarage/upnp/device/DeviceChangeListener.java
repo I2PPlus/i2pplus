@@ -8,7 +8,7 @@ package org.cybergarage.upnp.device;
 import org.cybergarage.upnp.Device;
 
 /**
- * Interface for receiving UPnP device change notifications.
+ * <p>Interface for receiving UPnP device change notifications.
  *
  * <p>This interface defines the contract for objects that wish to receive notifications when UPnP
  * devices are added to or removed from a control point's device list. It provides callbacks for
@@ -31,14 +31,14 @@ import org.cybergarage.upnp.Device;
  */
 public interface DeviceChangeListener {
     /**
-     * Called when a UPnP device is added to the control point.
+     * <p>Called when a UPnP device is added to the control point.
      *
      * @param dev the device that was added
      */
     public void deviceAdded(Device dev);
 
     /**
-     * Called when a UPnP device is removed from the control point.
+     * <p>Called when a UPnP device is removed from the control point.
      *
      * @param dev the device that was removed
      */

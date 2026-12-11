@@ -14,7 +14,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /**
- * Where the context puts its private keys. The key files used to be loose in the
+ * <p>Where the context puts its private keys. The key files used to be loose in the
  * data directory, mixed in with the config files and the netDb; they are in a
  * directory of their own now, and both ways of choosing it - the
  * {@code i2p.dir.keys} property and the default under the router dir - have to
@@ -27,18 +27,18 @@ import org.junit.rules.TemporaryFolder;
 public class KeyDirTest {
 
     /**
-     * Runs the key-directory cases; it holds no state.
+     * <p>Runs the key-directory cases; it holds no state.
      */
     public KeyDirTest() {}
 
     /**
-     * Holds the directory used as the config dir.
+     * <p>Holds the directory used as the config dir.
      */
     @Rule
     public TemporaryFolder _tmp = new TemporaryFolder();
 
     /**
-     * With nothing configured, the key dir is a PrivateKeys/ under the router dir,
+     * <p>With nothing configured, the key dir is a PrivateKeys/ under the router dir,
      * the router dir is still the config dir, and the directory exists before any
      * key is written - the context creates it at construction.
      */
@@ -58,7 +58,7 @@ public class KeyDirTest {
     }
 
     /**
-     * The property still wins over the default, which is what a packager or a
+     * <p>The property still wins over the default, which is what a packager or a
      * test harness that keeps keys elsewhere relies on.
      */
     @Test
@@ -75,7 +75,7 @@ public class KeyDirTest {
     }
 
     /**
-     * The keystores are a directory of their own under the key directory, made on
+     * <p>The keystores are a directory of their own under the key directory, made on
      * first use and not at construction - only a router with an HTTPS console, a
      * certificate-authenticating tunnel or a family needs them.
      */
@@ -92,7 +92,7 @@ public class KeyDirTest {
     }
 
     /**
-     * A keystore named by a config value is a name in the keystore directory, a
+     * <p>A keystore named by a config value is a name in the keystore directory, a
      * value with path data in it is used exactly as given, and a keystore still in
      * the data directory's keystore directory is found there, so an install whose
      * migration has not run keeps its TLS endpoints working.

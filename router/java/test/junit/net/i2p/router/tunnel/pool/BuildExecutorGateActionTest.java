@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 import org.junit.Test;
 
 /**
- * Pins the executor's decision when a build's first hop is gated: keep the
+ * <p>Pins the executor's decision when a build's first hop is gated: keep the
  * build and ask the pool for another hop, or give up on it. The guard only
  * says one thing about one peer - it already carries a build, or it has been
  * failing as a first hop, or it was sent a request inside the dispatch spacing
@@ -20,18 +20,18 @@ import org.junit.Test;
  */
 public class BuildExecutorGateActionTest {
 
-    /** The re-select ceiling the executor runs with. */
+    /** <p>The re-select ceiling the executor runs with. */
     private static final int LIMIT = BuildExecutor.FIRST_HOP_RESELECT_LIMIT;
 
     /**
-     * Holds no state between cases: each one feeds the decision its own gate
+     * <p>Holds no state between cases: each one feeds the decision its own gate
      * reason, pool, attempt count and ceiling.
      */
     public BuildExecutorGateActionTest() {
     }
 
     /**
-     * A clear hop means dispatch - the guard must not disturb a build that
+     * <p>A clear hop means dispatch - the guard must not disturb a build that
      * nothing is wrong with, whatever pool or attempt count it carries.
      */
     @Test
@@ -44,7 +44,7 @@ public class BuildExecutorGateActionTest {
     }
 
     /**
-     * All three gate reasons re-select. A busy hop, a hop that has been failing
+     * <p>All three gate reasons re-select. A busy hop, a hop that has been failing
      * as a first hop, and a hop that was sent a request a moment ago are equally
      * uninformative about the rest of the peer set, so none of them ends the
      * build while another hop can still be asked for.
@@ -63,7 +63,7 @@ public class BuildExecutorGateActionTest {
     }
 
     /**
-     * The walk is bounded: once the re-selects are spent the build is dropped,
+     * <p>The walk is bounded: once the re-selects are spent the build is dropped,
      * so a pool whose whole candidate set is busy cannot loop here.
      */
     @Test
@@ -80,7 +80,7 @@ public class BuildExecutorGateActionTest {
     }
 
     /**
-     * Without a pool there is nobody to ask for another hop, so even the first
+     * <p>Without a pool there is nobody to ask for another hop, so even the first
      * pass drops - the build must not be dispatched onto the gated hop just
      * because the re-select path is unavailable.
      */
@@ -92,7 +92,7 @@ public class BuildExecutorGateActionTest {
     }
 
     /**
-     * A ceiling of zero means no re-selection at all: the first gated pass
+     * <p>A ceiling of zero means no re-selection at all: the first gated pass
      * drops, which is the pre-2026-11 behaviour, kept reachable so the walk is
      * testable at both settings.
      */
@@ -103,7 +103,7 @@ public class BuildExecutorGateActionTest {
     }
 
     /**
-     * The ceiling the router runs with has to leave room to try a second and
+     * <p>The ceiling the router runs with has to leave room to try a second and
      * third peer - one retry would only be worth having if it were measured to
      * be enough, and it is not.
      */

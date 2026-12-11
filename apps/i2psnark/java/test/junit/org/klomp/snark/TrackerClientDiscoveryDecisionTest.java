@@ -7,7 +7,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for the peer-discovery decisions that decide how fast a magnet hears from someone.
+ * <p>Tests for the peer-discovery decisions that decide how fast a magnet hears from someone.
  *
  * <p>Context these pin. On a default-configured router every tracker announce failed
  * immediately: the announce path required a per-torrent destination that is only created

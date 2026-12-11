@@ -30,7 +30,7 @@ import com.sun.tools.javac.util.*;
 import com.sun.tools.javac.util.Context.Factory;
 
 /**
- * Javadoc's own todo queue doesn't queue its inputs, as javadoc
+ * <p>Javadoc's own todo queue doesn't queue its inputs, as javadoc
  * doesn't perform attribution of method bodies or semantic checking.
  */
 public class JavadocTodo extends Todo {

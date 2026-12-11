@@ -14,34 +14,34 @@ import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 
 /**
- * Interface for database storage operations in the network database.
+ * <p>Interface for database storage operations in the network database.
  * <p>
  * Provides methods for storing, retrieving, and managing database entries
  * including RouterInfo and LeaseSet objects with optional persistence control.
  */
 public interface DataStore {
     /**
-     * Check if the data store has been initialized.
+     * <p>Check if the data store has been initialized.
      *
      * @return true if the store is ready for operations
      */
     public boolean isInitialized();
     /**
-     * Check if the given key exists in the data store.
+     * <p>Check if the given key exists in the data store.
      *
      * @param key the hash key to look up
      * @return true if the key is known and stored
      */
     public boolean isKnown(Hash key);
     /**
-     * Retrieve the database entry for the given key.
+     * <p>Retrieve the database entry for the given key.
      *
      * @param key the hash key to look up
      * @return the database entry, or null if not found
      */
     public DatabaseEntry get(Hash key);
     /**
-     * Retrieve the database entry for the given key with optional persistence control.
+     * <p>Retrieve the database entry for the given key with optional persistence control.
      *
      * @param key the hash key to look up
      * @param persist if true, keep the entry in persistent storage
@@ -49,7 +49,7 @@ public interface DataStore {
      */
     public DatabaseEntry get(Hash key, boolean persist);
     /**
-     * Store a database entry with the given key.
+     * <p>Store a database entry with the given key.
      *
      * @param key the hash key to store under
      * @param data the database entry to store
@@ -57,7 +57,7 @@ public interface DataStore {
      */
     public boolean put(Hash key, DatabaseEntry data);
     /**
-     * Store a database entry with the given key and persistence control.
+     * <p>Store a database entry with the given key and persistence control.
      *
      * @param key the hash key to store under
      * @param data the database entry to store
@@ -67,7 +67,7 @@ public interface DataStore {
     public boolean put(Hash key, DatabaseEntry data, boolean persist);
 
     /**
-     * Unconditionally store, bypass all newer/older checks.
+     * <p>Unconditionally store, bypass all newer/older checks.
      *
      * @param key non-null
      * @param data non-null
@@ -77,14 +77,14 @@ public interface DataStore {
     public boolean forcePut(Hash key, DatabaseEntry data);
 
     /**
-     * Remove the entry for the given key.
+     * <p>Remove the entry for the given key.
      *
      * @param key the hash key to remove
      * @return the removed database entry, or null if not found
      */
     public DatabaseEntry remove(Hash key);
     /**
-     * Remove the entry for the given key with optional persistence control.
+     * <p>Remove the entry for the given key with optional persistence control.
      *
      * @param key the hash key to remove
      * @param persist if true, also remove from persistent storage
@@ -92,13 +92,13 @@ public interface DataStore {
      */
     public DatabaseEntry remove(Hash key, boolean persist);
     /**
-     * All keys stored in the data store.
+     * <p>All keys stored in the data store.
      *
      * @return set of all hash keys
      */
     public Set<Hash> getKeys();
     /**
-     * All entries in the data store.
+     * <p>All entries in the data store.
      *
      * @return every entry currently held, as a live collection
      * @since 0.8.3
@@ -106,29 +106,29 @@ public interface DataStore {
     public Collection<DatabaseEntry> getEntries();
 
     /**
-     * All map entries in the data store.
+     * <p>All map entries in the data store.
      *
      * @return the map entries
      * @since 0.8.3
      */
     public Set<Map.Entry<Hash, DatabaseEntry>> getMapEntries();
     /**
-     * Stop the data store and release resources.
+     * <p>Stop the data store and release resources.
      */
     public void stop();
     /**
-     * Rescan the storage for any changes.
+     * <p>Rescan the storage for any changes.
      */
     public void rescan();
     /**
-     * Count the number of LeaseSet entries in the store.
+     * <p>Count the number of LeaseSet entries in the store.
      *
      * @return the number of LeaseSets stored
      */
     public int countLeaseSets();
 
     /**
-     * Total number of entries in the store, RouterInfos and LeaseSets together.
+     * <p>Total number of entries in the store, RouterInfos and LeaseSets together.
      *
      * @return total size (RI and LS)
      * @since 0.8.8

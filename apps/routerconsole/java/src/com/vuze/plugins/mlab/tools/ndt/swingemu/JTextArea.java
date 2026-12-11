@@ -16,7 +16,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * Emulation of javax.swing.JTextArea for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JTextArea for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a functional text area component that captures text output
  * from the NDT tool and logs it to the I2P logging system. Unlike other components
@@ -31,13 +31,13 @@ public class
 JTextArea
 	extends Component
 {
-	/** Logger for this class. */
+	/** <p>Logger for this class. */
 	private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(Tcpbw100.class);
-	/** The text held by the area. */
+	/** <p>The text held by the area. */
 	private final StringBuilder text = new StringBuilder();
 
 	/**
-	 * Append the initial text to the log at construction.
+	 * <p>Append the initial text to the log at construction.
 	 *
 	 * @param str the initial text
 	 * @param a ignored, present only to match the JTextArea constructor signature
@@ -53,7 +53,7 @@ JTextArea
 	}
 
 	/**
-	 * Log the text at WARN and append it to the accumulated text.
+	 * <p>Log the text at WARN and append it to the accumulated text.
 	 *
 	 * @param str the text to append
 	 */
@@ -67,7 +67,7 @@ JTextArea
 	}
 
 	/**
-	 * Read everything appended so far.
+	 * <p>Read everything appended so far.
 	 *
 	 * @return the accumulated text
 	 */
@@ -77,7 +77,7 @@ JTextArea
 		return text.toString();
 	}
 
-	/** no-op */
+	/** <p>no-op */
 	public void
 	selectAll()
 	{

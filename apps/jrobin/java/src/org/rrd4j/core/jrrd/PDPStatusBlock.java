@@ -1,33 +1,33 @@
 package org.rrd4j.core.jrrd;
 
 /**
- * Instances of this class model the primary data point status from an RRD file.
+ * <p>Instances of this class model the primary data point status from an RRD file.
  *
  * @version $Revision: 1.1 $
  */
 public class PDPStatusBlock {
 
-    /** Where the status block starts in the file. */
+    /** <p>Where the status block starts in the file. */
     private final long offset;
-    /** Size of the status block, in bytes. */
+    /** <p>Size of the status block, in bytes. */
     private final long size;
-    /** the last reading from the data source */
+    /** <p>the last reading from the data source */
     final String lastReading;
-    /** number of seconds of unknown data */
+    /** <p>number of seconds of unknown data */
     final int unknownSeconds;
-    /** the current value of the primary data point */
+    /** <p>the current value of the primary data point */
     final double value;
 
-    /** Indexes the fields of a primary data point's status block. */
+    /** <p>Indexes the fields of a primary data point's status block. */
     private enum pdp_par_en {
-        /** Seconds of unknown data accumulated so far. */
+        /** <p>Seconds of unknown data accumulated so far. */
         PDP_unkn_sec_cnt,
-        /** The consolidated value so far. */
+        /** <p>The consolidated value so far. */
         PDP_val
     }
 
     /**
-     * Reads a PDPStatusBlock from the header of an RRD file.
+     * <p>Reads a PDPStatusBlock from the header of an RRD file.
      *
      * @param file the RRD file to read from
      */
@@ -43,7 +43,7 @@ public class PDPStatusBlock {
     }
 
     /**
-     * Returns the last reading from the data source.
+     * <p>Returns the last reading from the data source.
      *
      * @return the last reading from the data source.
      */
@@ -52,7 +52,7 @@ public class PDPStatusBlock {
     }
 
     /**
-     * Returns the current value of the primary data point.
+     * <p>Returns the current value of the primary data point.
      *
      * @return the current value of the primary data point.
      */
@@ -61,7 +61,7 @@ public class PDPStatusBlock {
     }
 
     /**
-     * Returns the number of seconds of the current primary data point is unknown data.
+     * <p>Returns the number of seconds of the current primary data point is unknown data.
      *
      * @return the number of seconds of the current primary data point is unknown data.
      */
@@ -70,7 +70,7 @@ public class PDPStatusBlock {
     }
 
     /**
-     * Returns a summary the contents of this PDP status block.
+     * <p>Returns a summary the contents of this PDP status block.
      *
      * @return a summary of the information contained in this PDP status block.
      */

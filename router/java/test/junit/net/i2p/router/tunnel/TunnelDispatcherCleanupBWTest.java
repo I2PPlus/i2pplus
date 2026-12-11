@@ -13,7 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The periodic sweep that drops expired transit tunnels. It used to delete the
+ * <p>The periodic sweep that drops expired transit tunnels. It used to delete the
  * dispatcher map entries by hand instead of going through remove(), which is the
  * single owner of the allocated-bandwidth accounting - so every tunnel the sweep
  * caught left its bandwidth counted as allocated for the rest of the run, and
@@ -45,7 +45,7 @@ public class TunnelDispatcherCleanupBWTest {
     }
 
     /**
-     * A participant joined with a bandwidth allocation and an expiry an hour out.
+     * <p>A participant joined with a bandwidth allocation and an expiry an hour out.
      *
      * @param id the receive tunnel id to join with, unique among the test's participants
      * @return the config that was joined, for the caller to expire or charge later
@@ -62,7 +62,7 @@ public class TunnelDispatcherCleanupBWTest {
     }
 
     /**
-     * What the dispatcher actually charged for a joined tunnel. TunnelParticipant
+     * <p>What the dispatcher actually charged for a joined tunnel. TunnelParticipant
      * raises a small allocation to its own per-tunnel estimate during the join,
      * so the requested BW is not what ends up in the total.
      *
@@ -74,7 +74,7 @@ public class TunnelDispatcherCleanupBWTest {
     }
 
     /**
-     * Move a joined tunnel well past expiration + fudge.
+     * <p>Move a joined tunnel well past expiration + fudge.
      *
      * @param cfg the joined config to push 10 minutes into the past
      */
@@ -82,7 +82,7 @@ public class TunnelDispatcherCleanupBWTest {
         cfg.setExpiration(_now - 10 * MIN);
     }
 
-    /** The join itself allocates the bandwidth - the baseline the leak is measured against. */
+    /** <p>The join itself allocates the bandwidth - the baseline the leak is measured against. */
     @Test
     public void testJoinAllocatesBandwidth() {
         HopConfig cfg = join(1);
@@ -91,7 +91,7 @@ public class TunnelDispatcherCleanupBWTest {
     }
 
     /**
-     * The leak: the sweep removed the maps entries without giving the bandwidth
+     * <p>The leak: the sweep removed the maps entries without giving the bandwidth
      * back, so getAllocatedBW() kept the expired tunnel's allocation forever.
      */
     @Test
@@ -103,7 +103,7 @@ public class TunnelDispatcherCleanupBWTest {
                      0, _dispatcher.getAllocatedBW());
     }
 
-    /** The sweep also drops the tunnel from the participating count. */
+    /** <p>The sweep also drops the tunnel from the participating count. */
     @Test
     public void testSweepClearsParticipatingCount() {
         HopConfig cfg = join(1);
@@ -112,7 +112,7 @@ public class TunnelDispatcherCleanupBWTest {
         assertEquals(0, _dispatcher.getParticipatingCount());
     }
 
-    /** A tunnel that has not expired keeps its allocation. */
+    /** <p>A tunnel that has not expired keeps its allocation. */
     @Test
     public void testLiveTunnelKeepsItsBandwidth() {
         HopConfig cfg = join(1);
@@ -122,7 +122,7 @@ public class TunnelDispatcherCleanupBWTest {
     }
 
     /**
-     * Inside the expiry fudge window the config sweep leaves the tunnel alone, so
+     * <p>Inside the expiry fudge window the config sweep leaves the tunnel alone, so
      * its bandwidth stays allocated - the sweep must not free early. Note that the
      * separate _participants sweep below it compares expiration to the cutoff with
      * no fudge at all, so it does count this tunnel; that asymmetry is recorded as
@@ -139,7 +139,7 @@ public class TunnelDispatcherCleanupBWTest {
         assertEquals(charged(cfg), _dispatcher.getAllocatedBW());
     }
 
-    /** Running the sweep twice must not free the bandwidth twice. */
+    /** <p>Running the sweep twice must not free the bandwidth twice. */
     @Test
     public void testSweepIsIdempotent() {
         HopConfig cfg = join(1);
@@ -150,7 +150,7 @@ public class TunnelDispatcherCleanupBWTest {
     }
 
     /**
-     * remove() after the sweep must be a no-op, not a second decrement - the
+     * <p>remove() after the sweep must be a no-op, not a second decrement - the
      * sweep now goes through the same single-owner path.
      */
     @Test
@@ -162,7 +162,7 @@ public class TunnelDispatcherCleanupBWTest {
         assertEquals(0, _dispatcher.getAllocatedBW());
     }
 
-    /** Several expired tunnels all release, and the total lands exactly on zero. */
+    /** <p>Several expired tunnels all release, and the total lands exactly on zero. */
     @Test
     public void testMultipleExpiredTunnelsAllRelease() {
         int total = 0;
@@ -177,7 +177,7 @@ public class TunnelDispatcherCleanupBWTest {
         assertEquals(0, _dispatcher.getParticipatingCount());
     }
 
-    /** A mix: only the expired ones are swept and only their bandwidth is freed. */
+    /** <p>A mix: only the expired ones are swept and only their bandwidth is freed. */
     @Test
     public void testMixedLiveAndExpired() {
         HopConfig live = join(1);

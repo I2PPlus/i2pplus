@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the per-pool rate limit on data-phase failure and condemnation log
+ * <p>Tests the per-pool rate limit on data-phase failure and condemnation log
  * lines, {@link TunnelPool#shouldLogSendFailure(long, long)}.
  *
  * <p>One congestion event can time out on every tunnel a client races, and

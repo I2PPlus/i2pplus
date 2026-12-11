@@ -29,7 +29,7 @@ import net.i2p.util.VersionComparator;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Swiss army knife tester.
+ * <p>Swiss army knife tester.
  * Saves our transient b64 destination to myKeyFile where SAMStreamSend can get it.
  * Saves received data to a file (in sinkDir).
  * <p>
@@ -42,54 +42,54 @@ import java.nio.charset.StandardCharsets;
  *
  */
 public class SAMStreamSink {
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the SAM client. */
+    /** <p>Logger for the SAM client. */
     private final Log _log;
-    /** Host of the SAM bridge. */
+    /** <p>Host of the SAM bridge. */
     private final String _samHost;
-    /** Port of the SAM bridge. */
+    /** <p>Port of the SAM bridge. */
     private final String _samPort;
-    /** File holding our destination. */
+    /** <p>File holding our destination. */
     private final String _destFile;
-    /** Directory the received files are written to. */
+    /** <p>Directory the received files are written to. */
     private final String _sinkDir;
-    /** Extra connection options from the command line. */
+    /** <p>Extra connection options from the command line. */
     private String _conOptions;
-    /** Reader for the SAM session replies. */
+    /** <p>Reader for the SAM session replies. */
     private SAMReader _reader;
-    /** Reader for the second master session stream. */
+    /** <p>Reader for the second master session stream. */
     private SAMReader _reader2;
-    /** Whether SAM version 3 is used. */
+    /** <p>Whether SAM version 3 is used. */
     private boolean _isV3;
-    /** Whether SAM version 3.2 or later is used. */
+    /** <p>Whether SAM version 3.2 or later is used. */
     private boolean _isV32;
-    /** Session id used with SAM version 3. */
+    /** <p>Session id used with SAM version 3. */
     private String _v3ID;
-    /** Connection id (Integer) to peer (Flooder). */
+    /** <p>Connection id (Integer) to peer (Flooder). */
     private final Map<String, Sink> _remotePeers;
-    /** Factory for the SSL bridge connections. */
+    /** <p>Factory for the SSL bridge connections. */
     private static I2PSSLSocketFactory sslSocketFactory;
 
-    /** Mode number for stream receive. */
+    /** <p>Mode number for stream receive. */
     private static final int STREAM=0;
-    /** Mode number for datagram receive. */
+    /** <p>Mode number for datagram receive. */
     private static final int DG=1;
-    /** Mode number for version 1 datagram receive. */
+    /** <p>Mode number for version 1 datagram receive. */
     private static final int V1DG=2;
-    /** Mode number for raw receive. */
+    /** <p>Mode number for raw receive. */
     private static final int RAW=3;
-    /** Mode number for version 1 raw receive. */
+    /** <p>Mode number for version 1 raw receive. */
     private static final int V1RAW=4;
-    /** Mode number for raw receive with headers. */
+    /** <p>Mode number for raw receive with headers. */
     private static final int RAWHDR = 5;
-    /** Mode number for stream forwarding. */
+    /** <p>Mode number for stream forwarding. */
     private static final int FORWARD = 6;
-    /** Mode number for SSL stream forwarding. */
+    /** <p>Mode number for SSL stream forwarding. */
     private static final int FORWARDSSL=7;
-    /** Mode number for a master session. */
+    /** <p>Mode number for a master session. */
     private static final int MASTER=8;
-    /** The usage message printed on bad arguments. */
+    /** <p>The usage message printed on bad arguments. */
     private static final String USAGE = "Usage: SAMStreamSink [-s] [-m mode] [-v version] [-b samHost] [-p samPort]\n" +
                                         "                     [-o opt=val] [-u user] [-w password] myDestFile sinkDir\n" +
                                         "       modes: stream: 0; datagram: 1; v1datagram: 2;\n" +
@@ -99,13 +99,13 @@ public class SAMStreamSink {
                                         "       -s: use SSL to connect to bridge\n" +
                                         "       -x: use master session (forces -v 3.3)\n" +
                                         "       multiple -o session options are allowed";
-    /** Default forward port for SAM version 3. */
+    /** <p>Default forward port for SAM version 3. */
     private static final int V3FORWARDPORT=9998;
-    /** Default datagram port for SAM version 3. */
+    /** <p>Default datagram port for SAM version 3. */
     private static final int V3DGPORT=9999;
 
     /**
-     * Command line entry point, connecting to a SAM bridge and writing streams to disk.
+     * <p>Command line entry point, connecting to a SAM bridge and writing streams to disk.
      * @param args the command line: getopt flags, then the destination file and sink dir
      */
     public static void main(String[] args) {
@@ -201,7 +201,7 @@ public class SAMStreamSink {
     }
 
     /**
-     * Holds the SAM bridge connection that received streams are written from.
+     * <p>Holds the SAM bridge connection that received streams are written from.
      * @param ctx the I2P context
      * @param samHost the hostname of the SAM bridge
      * @param samPort the port of the SAM bridge
@@ -220,7 +220,7 @@ public class SAMStreamSink {
     }
 
     /**
-     * Connects to the bridge, handshakes, and starts the receiving threads.
+     * <p>Connects to the bridge, handshakes, and starts the receiving threads.
      * @param version the SAM protocol version to handshake with, e.g. "3.3"
      * @param isSSL true to use TLS when connecting to the SAM bridge
      * @param mode the stream mode constant, optionally plus MASTER
@@ -295,13 +295,13 @@ public class SAMStreamSink {
         }
     }
 
-    /** Receives datagram or raw messages and writes them to files. */
+    /** <p>Receives datagram or raw messages and writes them to files. */
     private class DGRcvr extends I2PAppThread {
-        /** The receive mode to run. */
+        /** <p>The receive mode to run. */
         private final int _mode;
 
         /**
-         * Thread receiving datagrams sent to the SAM datagram port.
+         * <p>Thread receiving datagrams sent to the SAM datagram port.
          *
          * @param mode the receive mode, DG or RAWHDR
          */
@@ -311,7 +311,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Receives datagrams and writes them to the first active sink.
+         * <p>Receives datagrams and writes them to the first active sink.
          */
         public void run() {
             DatagramSocket dg = null;
@@ -361,15 +361,15 @@ public class SAMStreamSink {
         }
     }
 
-    /** Forwards received messages to a local port. */
+    /** <p>Forwards received messages to a local port. */
     private class FwdRcvr extends I2PAppThread {
-        /** Whether the forward connection uses SSL. */
+        /** <p>Whether the forward connection uses SSL. */
         private final boolean _isSSL;
-        /** SSL options for the forward connection. */
+        /** <p>SSL options for the forward connection. */
         private final Properties _opts;
 
         /**
-         * Thread accepting forwarded connections from the SAM forwarding port.
+         * <p>Thread accepting forwarded connections from the SAM forwarding port.
          *
          * @param isSSL true to accept the forwarded connection over SSL
          * @param opts SSL connection options, used only when isSSL is true
@@ -381,7 +381,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Accepts forwarded connections and streams their data to the sink.
+         * <p>Accepts forwarded connections and streams their data to the sink.
          */
         public void run() {
             try {
@@ -443,13 +443,13 @@ public class SAMStreamSink {
         }
     }
 
-    /** Sends periodic ping messages on the stream. */
+    /** <p>Sends periodic ping messages on the stream. */
     private static class Pinger extends I2PAppThread {
-        /** Stream the pings are written to. */
+        /** <p>Stream the pings are written to. */
         private final OutputStream _out;
 
         /**
-         * Thread sending the SAM keepalive PING to the bridge.
+         * <p>Thread sending the SAM keepalive PING to the bridge.
          *
          * @param out the bridge output stream to write PING commands to
          */
@@ -460,7 +460,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Sends a PING to the bridge about every 127 seconds.
+         * <p>Sends a PING to the bridge about every 127 seconds.
          */
         public void run() {
             while (true) {
@@ -480,16 +480,16 @@ public class SAMStreamSink {
         }
     }
 
-    /** Handles session events and writes received messages to files. */
+    /** <p>Handles session events and writes received messages to files. */
     private class SinkEventHandler extends SAMEventHandler {
 
         /**
-         * Stream to the SAM bridge, used to answer keepalives.
+         * <p>Stream to the SAM bridge, used to answer keepalives.
          */
         protected final OutputStream _out;
 
         /**
-         * Remember the bridge output stream for the event replies.
+         * <p>Remember the bridge output stream for the event replies.
          *
          * @param ctx the application context for the event handler
          * @param out the bridge output stream, used to answer keepalives
@@ -500,7 +500,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Closes the sink file and records the connection lifetime.
+         * <p>Closes the sink file and records the connection lifetime.
          */
         @Override
         public void streamClosedReceived(String result, String id, String message) {
@@ -518,7 +518,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Appends the received stream data to the sink file.
+         * <p>Appends the received stream data to the sink file.
          */
         @Override
         public void streamDataReceived(String id, byte[] data, int offset, int length) {
@@ -534,7 +534,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Opens a sink file for a newly connected stream.
+         * <p>Opens a sink file for a newly connected stream.
          */
         @Override
         public void streamConnectedReceived(String dest, String id) {
@@ -552,7 +552,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Answers a bridge keepalive with a matching PONG.
+         * <p>Answers a bridge keepalive with a matching PONG.
          */
         @Override
         public void pingReceived(String data) {
@@ -569,7 +569,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Appends the received datagram to the first open sink.
+         * <p>Appends the received datagram to the first open sink.
          */
         @Override
         public void datagramReceived(String dest, byte[] data, int offset, int length, int fromPort, int toPort) {
@@ -586,7 +586,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Appends the received raw datagram to the first open sink.
+         * <p>Appends the received raw datagram to the first open sink.
          */
         @Override
         public void rawReceived(byte[] data, int offset, int length, int fromPort, int toPort, int protocol) {
@@ -603,14 +603,14 @@ public class SAMStreamSink {
         }
     }
 
-    /** Handler for the second master session stream. */
+    /** <p>Handler for the second master session stream. */
     private class SinkEventHandler2 extends SinkEventHandler {
 
-        /** Stream the second session's messages arrive on. */
+        /** <p>Stream the second session's messages arrive on. */
         private final InputStream _in;
 
         /**
-         * SinkEventHandler2.
+         * <p>SinkEventHandler2.
          *
          * @param ctx the application context for the event handler
          * @param in the forwarded connection's input stream, read for the
@@ -623,7 +623,7 @@ public class SAMStreamSink {
         }
 
         /**
-         * Opens the sink once the bridge confirms the stream connection.
+         * <p>Opens the sink once the bridge confirms the stream connection.
          */
         @Override
         public void streamStatusReceived(String result, String id, String message) {
@@ -687,7 +687,7 @@ public class SAMStreamSink {
     }
 
     /**
-     * Opens the connection to the SAM bridge.
+     * <p>Opens the connection to the SAM bridge.
      *
      * @param isSSL whether to connect over SSL
      * @return the connected socket
@@ -718,7 +718,7 @@ public class SAMStreamSink {
     }
 
     /**
-     * Send the HELLO and log in.
+     * <p>Send the HELLO and log in.
      *
      * @param samOut where to write the HELLO and session commands
      * @param version maximum SAM protocol version to request, e.g. "3.3"
@@ -915,7 +915,7 @@ public class SAMStreamSink {
     }
 
     /**
-     * Writes our destination to the destination file.
+     * <p>Writes our destination to the destination file.
      *
      * @param dest the destination to write
      * @return true on success
@@ -938,23 +938,23 @@ public class SAMStreamSink {
         return true;
     }
 
-    /** One open SAM session receiving messages. */
+    /** <p>One open SAM session receiving messages. */
     private class Sink {
-        /** The SAM connection id. */
+        /** <p>The SAM connection id. */
         private final String _connectionId;
-        /** The remote destination, for datagram modes. */
+        /** <p>The remote destination, for datagram modes. */
         private final String _remoteDestination;
-        /** Whether the session has been closed. */
+        /** <p>Whether the session has been closed. */
         private volatile boolean _closed;
-        /** When the session opened. */
+        /** <p>When the session opened. */
         private final long _started;
-        /** When the last message arrived. */
+        /** <p>When the last message arrived. */
         private long _lastReceivedOn;
-        /** Stream for sending through this session. */
+        /** <p>Stream for sending through this session. */
         private final OutputStream _out;
 
         /**
-         * Opens the sink file and starts the connection lifetime statistics.
+         * <p>Opens the sink file and starts the connection lifetime statistics.
          *
          * @param conId connection id, names the sink file and the stats
          * @param remDest remote destination name recorded in the stats
@@ -981,13 +981,13 @@ public class SAMStreamSink {
         }
 
         /**
-         * SAM connection id.
+         * <p>SAM connection id.
          *
          * @return the connection id
          */
         public String getConnectionId() { return _connectionId; }
         /**
-         * Remote destination of the stream.
+         * <p>Remote destination of the stream.
          *
          * @return the remote destination string reported when this connection was
          * established, which is used only for logging
@@ -995,7 +995,7 @@ public class SAMStreamSink {
         public String getDestination() { return _remoteDestination; }
 
         /**
-         * Marks the sink closed and closes its output file.
+         * <p>Marks the sink closed and closes its output file.
          */
         public void closed() {
             if (_closed) return;
@@ -1009,7 +1009,7 @@ public class SAMStreamSink {
             }
         }
         /**
-         * Appends incoming data to the sink file.
+         * <p>Appends incoming data to the sink file.
          *
          * @param data the received bytes
          * @param offset start of the data to write within data

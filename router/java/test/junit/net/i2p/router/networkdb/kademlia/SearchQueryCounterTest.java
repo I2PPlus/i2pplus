@@ -16,7 +16,7 @@ import net.i2p.router.RouterTestHelper;
 import org.junit.Test;
 
 /**
- * Concurrency pin for the counter that records how many lookups one search
+ * <p>Concurrency pin for the counter that records how many lookups one search
  * actually put on a tunnel.
  *
  * <p>That count is not bookkeeping. It is what the query budget in
@@ -38,11 +38,11 @@ public class SearchQueryCounterTest {
     private static final int QUERIES = 2000;
     private static final long TIMEOUT_MS = 30000;
 
-    /** Runs the contention cases; the search it hammers is built per case. */
+    /** <p>Runs the contention cases; the search it hammers is built per case. */
     public SearchQueryCounterTest() {}
 
     /**
-     * Every concurrent claim is counted, and no two claims are told they sent
+     * <p>Every concurrent claim is counted, and no two claims are told they sent
      * the same number of queries.
      *
      * @throws Exception if a worker never finishes
@@ -84,7 +84,7 @@ public class SearchQueryCounterTest {
     }
 
     /**
-     * The count starts at zero and advances by one per query, which is the
+     * <p>The count starts at zero and advances by one per query, which is the
      * sequence the budget check reads.
      *
      * @throws Exception if the search cannot be built
@@ -97,7 +97,7 @@ public class SearchQueryCounterTest {
     }
 
     /**
-     * A search with the counters the production constructor builds, on a context
+     * <p>A search with the counters the production constructor builds, on a context
      * with dummy subsystems.
      *
      * @return a search nobody has run

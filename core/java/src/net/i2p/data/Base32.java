@@ -14,7 +14,7 @@ import java.io.OutputStream;
 import java.util.Locale;
 
 /**
- * Encodes and decodes to and from Base32 notation.
+ * <p>Encodes and decodes to and from Base32 notation.
  * Ref: RFC 3548
  * <p>
  * Don't bother with '=' padding characters on encode or
@@ -28,11 +28,11 @@ import java.util.Locale;
 public class Base32 {
 
 
-    /** The 32 valid Base32 values. */
+    /** <p>The 32 valid Base32 values. */
     private static final char[] ALPHABET = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '2', '3', '4', '5', '6', '7'};
 
     /**
-     * Translates a Base32 value to either its 5-bit reconstruction value
+     * <p>Translates a Base32 value to either its 5-bit reconstruction value
      * or a negative number indicating some other meaning.
      * Allow upper or lower case.
      */
@@ -117,15 +117,15 @@ public class Base32 {
         -9 // Decimal 123 - 127
     };
 
-    /** Value marking an invalid encoding character. */
+    /** <p>Value marking an invalid encoding character. */
     private static final byte BAD_ENCODING = -9; // Indicates error in encoding
 
-    /** Defeats instantiation. */
+    /** <p>Defeats instantiation. */
     private Base32() { // nop
     }
 
     /**
-     * Run the Base32 command-line utility.
+     * <p>Run the Base32 command-line utility.
      * @param args the subcommand and its operands, as documented by the usage
      *             message printed when args is empty
      */
@@ -138,7 +138,7 @@ public class Base32 {
     }
 
     /**
-     * Runs the command-line encoder or decoder.
+     * <p>Runs the command-line encoder or decoder.
      *
      * @param args the command-line arguments
      */
@@ -166,7 +166,7 @@ public class Base32 {
     }
 
     /**
-     * Reads a stream fully.
+     * <p>Reads a stream fully.
      *
      * @param in the stream to read
      * @return the bytes read
@@ -179,7 +179,7 @@ public class Base32 {
     }
 
     /**
-     * Writes the stream base32-encoded.
+     * <p>Writes the stream base32-encoded.
      *
      * @param in the bytes to encode
      * @param out where the text is written
@@ -191,7 +191,7 @@ public class Base32 {
     }
 
     /**
-     * Writes the base32 text decoded.
+     * <p>Writes the base32 text decoded.
      *
      * @param in the text to decode
      * @param out where the bytes are written
@@ -206,7 +206,7 @@ public class Base32 {
         out.write(decoded);
     }
 
-    /** Prints the command-line usage. */
+    /** <p>Prints the command-line usage. */
     private static void help() {
         System.out.println("Syntax: Base32 encode <inFile> <outFile>");
         System.out.println("or    : Base32 encode <inFile>");
@@ -218,7 +218,7 @@ public class Base32 {
     }
 
     /**
-     * Returns lower case.
+     * <p>Returns lower case.
      * Does not add trailing '='.
      *
      * @param source if null will return ""
@@ -229,7 +229,7 @@ public class Base32 {
     }
 
     /**
-     * Returns lower case.
+     * <p>Returns lower case.
      * Does not add trailing '='.
      *
      * @param source The data to convert non-null
@@ -241,11 +241,11 @@ public class Base32 {
         return buf.toString();
     }
 
-    /** Bit masks for pulling groups out of a byte. */
+    /** <p>Bit masks for pulling groups out of a byte. */
     private static final byte[] emask = {(byte) 0x1f, (byte) 0x01, (byte) 0x03, (byte) 0x07, (byte) 0x0f};
 
     /**
-     * Encodes a byte array into Base32 notation.
+     * <p>Encodes a byte array into Base32 notation.
      *
      * @param source The data to convert non-null
      * @param out the output buffer
@@ -272,7 +272,7 @@ public class Base32 {
     }
 
     /**
-     * Decodes data from Base32 notation and
+     * <p>Decodes data from Base32 notation and
      * returns it as a string.
      * Case-insensitive.
      * Does not allow trailing '='.
@@ -287,7 +287,7 @@ public class Base32 {
     }
 
     /**
-     * Case-insensitive.
+     * <p>Case-insensitive.
      * Does not allow trailing '='.
      *
      * @param s non-null
@@ -297,14 +297,14 @@ public class Base32 {
         return decode(DataHelper.getASCII(s));
     }
 
-    /** Bit masks for reassembling bytes from groups. */
+    /** <p>Bit masks for reassembling bytes from groups. */
     private static final byte[] dmask = {
         (byte) 0xf8, (byte) 0x7c, (byte) 0x3e, (byte) 0x1f,
         (byte) 0x0f, (byte) 0x07, (byte) 0x03, (byte) 0x01
     };
 
     /**
-     * Decodes Base32 content in byte array format and returns
+     * <p>Decodes Base32 content in byte array format and returns
      * the decoded byte array.
      *
      * @param source The Base32 encoded data non-null

@@ -15,7 +15,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Try to keep key pairs at the ready.
+ * <p>Try to keep key pairs at the ready.
  * It's important to do this in a separate thread, because if we run out,
  * the pairs are generated other threads,
  * and it can fall behind.
@@ -26,39 +26,39 @@ import net.i2p.util.SystemVersion;
  */
 public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
 
-    /** The factory created last, for reuse. */
+    /** <p>The factory created last, for reuse. */
     private static volatile MLKEMKeyFactory lastInstance;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the key precalculation. */
+    /** <p>Logger for the key precalculation. */
     private final Log _log;
-    /** Keys kept in the queue at least. */
+    /** <p>Keys kept in the queue at least. */
     private volatile int _minSize;
-    /** Keys kept in the queue at most. */
+    /** <p>Keys kept in the queue at most. */
     private volatile int _maxSize;
-    /** Delay between precalculation batches. */
+    /** <p>Delay between precalculation batches. */
     private volatile int _calcDelay;
-    /** Queue of the precalculated key pairs. */
+    /** <p>Queue of the precalculated key pairs. */
     private final LinkedBlockingQueue<KeyPair> _keys;
-    /** The ML-KEM parameter set generated. */
+    /** <p>The ML-KEM parameter set generated. */
     private final EncType _type;
-    /** True while the factory thread runs. */
+    /** <p>True while the factory thread runs. */
     private volatile boolean _isRunning;
-    /** Delay before checking the queue again. */
+    /** <p>Delay before checking the queue again. */
     private long _checkDelay = 10 * 1000L;
-    /** Times the queue was found empty. */
+    /** <p>Times the queue was found empty. */
     private final AtomicInteger _emptyCount = new AtomicInteger();
-    /** Keys taken from the queue. */
+    /** <p>Keys taken from the queue. */
     private final AtomicInteger _usedCount = new AtomicInteger();
 
-    /** Config key for the minimum queue size. */
+    /** <p>Config key for the minimum queue size. */
     private static final String PROP_MLKEM_PRECALC_MIN = "crypto.mlkem.precalc.min";
-    /** Config key for the maximum queue size. */
+    /** <p>Config key for the maximum queue size. */
     private static final String PROP_MLKEM_PRECALC_MAX = "crypto.mlkem.precalc.max";
-    /** Config key for the precalculation delay. */
+    /** <p>Config key for the precalculation delay. */
     private static final String PROP_MLKEM_PRECALC_DELAY = "crypto.mlkem.precalc.delay";
     /**
-     * Approximate heap size of one pooled ML-KEM-768 keypair, in bytes. The
+     * <p>Approximate heap size of one pooled ML-KEM-768 keypair, in bytes. The
      * pool scales with cores and memory, so the scaled defaults are capped by
      * the byte budget below - an uncapped count scale can reach 100+ MB on
      * high-core boxes.
@@ -66,20 +66,20 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
      */
     static final int BYTES_PER_PAIR = 4 * 1024;
     /**
-     * Ceiling on the whole pool, in bytes.
+     * <p>Ceiling on the whole pool, in bytes.
      * @since 0.9.72+
      */
     static final long MAX_POOL_BYTES = 16L * 1024 * 1024;
-    /** Default minimum queue size. */
+    /** <p>Default minimum queue size. */
     private static final int DEFAULT_MLKEM_PRECALC_MIN = 64;
-    /** Default maximum queue size. */
+    /** <p>Default maximum queue size. */
     private static final int DEFAULT_MLKEM_PRECALC_MAX = 256;
-    /** Default precalculation delay, in ms. */
+    /** <p>Default precalculation delay, in ms. */
     private static final int DEFAULT_MLKEM_PRECALC_DELAY = 25;
-    /** Largest queue size allowed. */
+    /** <p>Largest queue size allowed. */
     private static final int HARD_MAX = 32768;
     /**
-     * The byte budget expressed in keypairs. This, not {@link #HARD_MAX}, is
+     * <p>The byte budget expressed in keypairs. This, not {@link #HARD_MAX}, is
      * what bounds the pool - HARD_MAX alone would allow 32768 pairs, about
      * 128 MB, which is what the demand-driven resize used to be able to reach.
      * @since 0.9.72+
@@ -87,7 +87,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     static final int BYTE_CAP = (int) Math.min(HARD_MAX, MAX_POOL_BYTES / BYTES_PER_PAIR);
 
     /**
-     * The pool ceiling in keypairs that {@link #setMinSize} will accept.
+     * <p>The pool ceiling in keypairs that {@link #setMinSize} will accept.
      *
      * <p>Public because the auto-tuner declares a range for this pool and must not
      * propose a floor the setter silently rewrites; a target above this cap lands
@@ -99,7 +99,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     public static int getByteCap() { return BYTE_CAP; }
 
     /**
-     * Alice side only.
+     * <p>Alice side only.
      *
      * @param ctx the application context whose log, stat and system info are used
      * @param type must be one of the internal types MLKEM*_INT
@@ -147,7 +147,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * The most recently constructed factory.
+     * <p>The most recently constructed factory.
      *
      * @return the most recently constructed factory, or null if none has been created yet
      * @since 0.9.70+
@@ -155,7 +155,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     public static MLKEMKeyFactory getInstance() { return lastInstance; }
 
     /**
-     * Lower bound on the precalculated key queue size.
+     * <p>Lower bound on the precalculated key queue size.
      *
      * @return the min size
      * @since 0.9.70+
@@ -163,7 +163,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     public int getMinSize() { return _minSize; }
 
     /**
-     * Minimum precalc queue size.
+     * <p>Minimum precalc queue size.
      *
      * @param min the floor on the queue, clamped into [1, {@link #BYTE_CAP}] so a
      *            Tuner value cannot lift the floor past the byte budget
@@ -172,7 +172,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     public void setMinSize(int min) { _minSize = Math.min(BYTE_CAP, Math.max(1, min)); }
 
     /**
-     * Upper bound on the precalculated key queue size.
+     * <p>Upper bound on the precalculated key queue size.
      *
      * @return the max size
      * @since 0.9.70+
@@ -180,7 +180,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     public int getMaxSize() { return _maxSize; }
 
     /**
-     * Maximum precalc queue size.
+     * <p>Maximum precalc queue size.
      *
      * @param max the ceiling on the queue, raised to the minimum if it is lower
      * @since 0.9.70+
@@ -188,7 +188,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     public void setMaxSize(int max) { _maxSize = boundedPoolSize(_minSize, max, BYTE_CAP); }
 
     /**
-     * Returns the current number of precalc keys queued.
+     * <p>Returns the current number of precalc keys queued.
      *
      * @return the number of prebuilt keypairs currently waiting in the pool
      * @since 0.9.70+
@@ -196,7 +196,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     public int getSize() { return _keys.size(); }
 
     /**
-     * Bound a pool size: at least four above the floor, never above the cap.
+     * <p>Bound a pool size: at least four above the floor, never above the cap.
      * <p>
      * The floor is capped too, so a configured minimum larger than the cap
      * cannot smuggle the pool past the byte budget by way of the floor.
@@ -216,7 +216,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * The smallest size the pool may be driven to: its floor, never above the
+     * <p>The smallest size the pool may be driven to: its floor, never above the
      * cap. A floor set at the cap pins the pool there instead of letting every
      * "at least min + 4" margin push it past the byte budget.
      *
@@ -230,7 +230,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Called by the Tuner every 15 seconds. Adjusts max pool size
+     * <p>Called by the Tuner every 15 seconds. Adjusts max pool size
      * based on demand.
      * <p>
      * Demand is bounded by the byte budget, not by {@link #HARD_MAX}: the
@@ -253,7 +253,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Shrink the pool ceiling under memory pressure, without letting the shrink
+     * <p>Shrink the pool ceiling under memory pressure, without letting the shrink
      * raise it past the byte budget on its way back down.
      * <p>
      * The floor of each shrink goes through {@link #poolFloor}, so a floor set
@@ -278,7 +278,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Note that this stops the singleton precalc thread.
+     * <p>Note that this stops the singleton precalc thread.
      * You don't want to do this if there are multiple routers in the JVM.
      * Fix this if you care. See {@link net.i2p.router.Router#shutdown}.
      */
@@ -302,7 +302,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Runs the precalculation loop.
+     * <p>Runs the precalculation loop.
      *
      * @throws GeneralSecurityException if a key pair cannot be generated
      */
@@ -353,7 +353,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Pulls a prebuilt keypair from the queue,
+     * <p>Pulls a prebuilt keypair from the queue,
      * or if not available, construct a new one.
      * @return an ML-KEM keypair, taken from the prebuilt pool when one was
      *         available and generated on demand otherwise, never null
@@ -378,7 +378,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Generates one key pair.
+     * <p>Generates one key pair.
      *
      * @return the new key pair
      * @throws GeneralSecurityException if the generation fails
@@ -388,7 +388,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Return an unused key pair
+     * <p>Return an unused key pair
      * to be put back onto the queue for reuse.
      *
      * @param kp the pair that was taken from the queue but never used
@@ -399,7 +399,7 @@ public class MLKEMKeyFactory extends I2PThread implements KeyFactory {
     }
 
     /**
-     * Adds a precomputed key pair to the pool.
+     * <p>Adds a precomputed key pair to the pool.
      *
      * @param kp the key pair to add
      * @return true if successful, false if full

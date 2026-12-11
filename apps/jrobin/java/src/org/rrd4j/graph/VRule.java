@@ -4,15 +4,15 @@ import java.awt.BasicStroke;
 import java.awt.Paint;
 
 /**
- * Represents a vertical rule in RRD graphs. Draws a vertical line at a specific timestamp across
+ * <p>Represents a vertical rule in RRD graphs. Draws a vertical line at a specific timestamp across
  * the graph with optional legend.
  */
 class VRule extends Rule {
-    /** The timestamp at which to draw the vertical rule */
+    /** <p>The timestamp at which to draw the vertical rule */
     final long timestamp;
 
     /**
-     * Creates a vertical rule at the specified timestamp.
+     * <p>Creates a vertical rule at the specified timestamp.
      *
      * @param timestamp timestamp in seconds for the rule
      * @param color color for the rule line
@@ -25,7 +25,7 @@ class VRule extends Rule {
     }
 
     /**
-     * Sets legend visibility based on timestamp range and force setting.
+     * <p>Sets legend visibility based on timestamp range and force setting.
      *
      * @param minval minimum timestamp range
      * @param maxval maximum timestamp range

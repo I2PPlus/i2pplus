@@ -12,7 +12,7 @@ import java.util.TreeSet;
 import org.junit.Test;
 
 /**
- * The Tuner's CPU stage table names the threads it samples by their name stem,
+ * <p>The Tuner's CPU stage table names the threads it samples by their name stem,
  * so every entry must be the stem the owning transport class actually gives its
  * workers - and every stem a transport class uses must be in the table.
  *
@@ -32,7 +32,7 @@ import org.junit.Test;
  */
 public class TunerCpuStageNamesTest {
 
-    /** The classes that name threads the Tuner samples, by stem. */
+    /** <p>The classes that name threads the Tuner samples, by stem. */
     private static final String[] OWNERS = {
         "net.i2p.router.transport.udp.PacketHandler",
         "net.i2p.router.transport.udp.PacketPusher",
@@ -46,14 +46,14 @@ public class TunerCpuStageNamesTest {
     };
 
     /**
-     * JUnit creates one instance per test method; everything under test is
+     * <p>JUnit creates one instance per test method; everything under test is
      * static - the Tuner's stage table and the transport classes' name stems.
      */
     public TunerCpuStageNamesTest() {
     }
 
     /**
-     * The Tuner's stage table, as it stands in the class.
+     * <p>The Tuner's stage table, as it stands in the class.
      *
      * @return the registered stems, in declaration order
      */
@@ -68,7 +68,7 @@ public class TunerCpuStageNamesTest {
     }
 
     /**
-     * The stem one transport class gives its worker threads.
+     * <p>The stem one transport class gives its worker threads.
      *
      * @param owner the fully qualified class that names those threads
      * @return its {@code THREAD_NAME_PREFIX}
@@ -85,7 +85,7 @@ public class TunerCpuStageNamesTest {
     }
 
     /**
-     * The stems the transport classes actually use are exactly the stems the
+     * <p>The stems the transport classes actually use are exactly the stems the
      * Tuner samples - a stem missing from the table is CPU nobody sees, and an
      * entry no class uses is a stage that matches no thread.
      */
@@ -100,7 +100,7 @@ public class TunerCpuStageNamesTest {
     }
 
     /**
-     * Every stem in the table matches the names its threads carry - bare for a
+     * <p>Every stem in the table matches the names its threads carry - bare for a
      * singleton thread, and with the pool's {@code .NN} suffix for a pooled
      * one - and resolves to its own entry, not to an earlier entry that happens
      * to prefix it.
@@ -121,7 +121,7 @@ public class TunerCpuStageNamesTest {
     }
 
     /**
-     * The socket pair names its two threads with a space and a counter, not the
+     * <p>The socket pair names its two threads with a space and a counter, not the
      * pool's dot suffix, and both still resolve.
      */
     @Test
@@ -131,7 +131,7 @@ public class TunerCpuStageNamesTest {
     }
 
     /**
-     * A stem that is a near-miss of a real one - shorter, or one letter off -
+     * <p>A stem that is a near-miss of a real one - shorter, or one letter off -
      * matches nothing, so a thread cannot be folded into the wrong stage.
      */
     @Test

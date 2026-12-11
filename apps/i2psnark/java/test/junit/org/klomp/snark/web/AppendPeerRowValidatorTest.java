@@ -10,7 +10,7 @@ import org.klomp.snark.PeerID;
 import org.junit.Test;
 
 /**
- * Tests for I2PSnarkServlet appendPeerRow static helpers:
+ * <p>Tests for I2PSnarkServlet appendPeerRow static helpers:
  * {@link I2PSnarkServlet#classifyPeerStatus},
  * {@link I2PSnarkServlet.PeerStatus}.
  *

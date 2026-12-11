@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the per-connection cache in front of NTCP's ban and blocklist check.
+ * <p>Tests the per-connection cache in front of NTCP's ban and blocklist check.
  * <p>
  * isBanned() runs on every data-phase frame, and each call copies the remote IP
  * and binary-searches the blocklist's range array before looking the peer up in
@@ -23,7 +23,7 @@ public class NTCPBanCheckThrottleTest {
     private static final long T = 1_700_000_000_000L;
 
     /**
-     * A connection that has never checked must check, so establishment still
+     * <p>A connection that has never checked must check, so establishment still
      * rejects a banned peer on the first frame rather than after the window.
      */
     @Test
@@ -32,7 +32,7 @@ public class NTCPBanCheckThrottleTest {
     }
 
     /**
-     * Inside the window the cached verdict stands - that is the whole saving.
+     * <p>Inside the window the cached verdict stands - that is the whole saving.
      */
     @Test
     public void testVerdictHeldInsideTheWindow() {
@@ -42,7 +42,7 @@ public class NTCPBanCheckThrottleTest {
     }
 
     /**
-     * The deadline is inclusive: the verdict is re-read exactly at the end of
+     * <p>The deadline is inclusive: the verdict is re-read exactly at the end of
      * the window, not one ms later.
      */
     @Test
@@ -53,7 +53,7 @@ public class NTCPBanCheckThrottleTest {
     }
 
     /**
-     * The window has to stay short enough that a ban applied while a connection
+     * <p>The window has to stay short enough that a ban applied while a connection
      * is up takes effect promptly, and non-zero, or the cache buys nothing.
      */
     @Test

@@ -12,7 +12,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The counter for a reply LeaseSet the peer never acknowledges.
+ * <p>The counter for a reply LeaseSet the peer never acknowledges.
  *
  * <p>The resend itself is the retry working, so its log line dropped to debug and
  * the stat beside it is what keeps the volume visible - 520 rows in 28 minutes
@@ -26,14 +26,14 @@ import net.i2p.stat.StatManager;
 public class ReplyLeaseSetResendStatTest {
 
     /**
-     * JUnit creates one instance per test method; the state under test is the
+     * <p>JUnit creates one instance per test method; the state under test is the
      * context's stat manager, not this instance.
      */
     public ReplyLeaseSetResendStatTest() {
     }
 
     /**
-     * The startup registration creates the counter, and a write to it is
+     * <p>The startup registration creates the counter, and a write to it is
      * counted. Registration without a counted write, or a write with no
      * registration, both report nothing.
      */
@@ -53,7 +53,7 @@ public class ReplyLeaseSetResendStatTest {
     }
 
     /**
-     * The name the write site uses is the one the console and the audit trail
+     * <p>The name the write site uses is the one the console and the audit trail
      * cite, so a rename on one side cannot turn the counter back into a phantom.
      */
     @Test

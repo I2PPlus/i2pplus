@@ -8,13 +8,13 @@ import net.i2p.i2ptunnel.udpTunnel.I2PTunnelUDPServerBase;
 import net.i2p.util.EventDispatcher;
 
 /**
- * Streamr producer that acts as an I2P server and UDP client,
+ * <p>Streamr producer that acts as an I2P server and UDP client,
  * receiving UDP data on a configured port and forwarding it through I2P.
  */
 public class StreamrProducer extends I2PTunnelUDPServerBase {
 
     /**
-     * Creates a Streamr producer that receives UDP data and forwards it through I2P.
+     * <p>Creates a Streamr producer that receives UDP data and forwards it through I2P.
      *
      * @param port local UDP port to listen on
      * @param privkey I2P private key file for the destination
@@ -43,7 +43,7 @@ public class StreamrProducer extends I2PTunnelUDPServerBase {
     }
 
     /**
-     * Starts the UDP server and begins forwarding data.
+     * <p>Starts the UDP server and begins forwarding data.
      * @since 0.9.53
      */
     @Override
@@ -54,7 +54,7 @@ public class StreamrProducer extends I2PTunnelUDPServerBase {
     }
 
     /**
-     * Stops the server and releases resources.
+     * <p>Stops the server and releases resources.
      * @param forced if true, forces immediate close
      * @return true if closed successfully
      * @since 0.9.53
@@ -66,8 +66,8 @@ public class StreamrProducer extends I2PTunnelUDPServerBase {
         return super.close(forced);
     }
 
-    /** Hands the incoming feed to this tunnel's listeners. */
+    /** <p>Hands the incoming feed to this tunnel's listeners. */
     private final MultiSource multi;
-    /** The UDP socket the feed arrives on. */
+    /** <p>The UDP socket the feed arrives on. */
     private final UDPSource server;
 }

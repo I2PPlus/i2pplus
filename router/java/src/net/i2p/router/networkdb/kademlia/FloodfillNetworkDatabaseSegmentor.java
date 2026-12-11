@@ -6,7 +6,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Default implementation of the SegmentedNetworkDatabaseFacade.
+ * <p>Default implementation of the SegmentedNetworkDatabaseFacade.
  * <p>
  * This is a datastructure which manages (3+Clients) "sub-netDbs" on behalf of an
  * I2P router, each representing it's own view of the network. Normally, these sub-netDb's
@@ -37,20 +37,20 @@ import net.i2p.util.Log;
  * @since 0.9.61
  */
 public class FloodfillNetworkDatabaseSegmentor extends SegmentedNetworkDatabaseFacade {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The router context the segments live in. */
+    /** <p>The router context the segments live in. */
     private final RouterContext _context;
     /**
-     * Database id of the special main netDb, deliberately null so it is never
+     * <p>Database id of the special main netDb, deliberately null so it is never
      * confused with a client's hash-keyed id.
      */
     public static final Hash MAIN_DBID = null;
-    /** The facade holding the main database. */
+    /** <p>The facade holding the main database. */
     private final FloodfillNetworkDatabaseFacade _mainDbid;
 
     /**
-     * New segmentor with the given RouterContext, containing a default,
+     * <p>New segmentor with the given RouterContext, containing a default,
      * main netDb and prepared to add client netDbs.
      *
      * @param context the router context supplying the log manager and the client netDb facades this segmentor creates and queries
@@ -63,7 +63,7 @@ public class FloodfillNetworkDatabaseSegmentor extends SegmentedNetworkDatabaseF
     }
 
     /**
-     * Retrieves the FloodfillNetworkDatabaseFacade object for the specified ID.
+     * <p>Retrieves the FloodfillNetworkDatabaseFacade object for the specified ID.
      * If the ID is null, the main database is returned.
      *
      * @param  id  the ID of the FloodfillNetworkDatabaseFacade object to retrieve
@@ -75,7 +75,7 @@ public class FloodfillNetworkDatabaseSegmentor extends SegmentedNetworkDatabaseF
 
 
     /**
-     * If we are floodfill, turn it off and tell everybody for the _mainDbid.
+     * <p>If we are floodfill, turn it off and tell everybody for the _mainDbid.
      *
      * @since 0.9.61
      */
@@ -87,7 +87,7 @@ public class FloodfillNetworkDatabaseSegmentor extends SegmentedNetworkDatabaseF
     }
 
     /**
-     * Start up the _mainDbid.
+     * <p>Start up the _mainDbid.
      *
      * @since 0.9.61
      */
@@ -99,7 +99,7 @@ public class FloodfillNetworkDatabaseSegmentor extends SegmentedNetworkDatabaseF
     }
 
     /**
-     * The main netDb, the one we will use if we are a floodfill.
+     * <p>The main netDb, the one we will use if we are a floodfill.
      *
      * @return may be null
      * @since 0.9.61
@@ -110,7 +110,7 @@ public class FloodfillNetworkDatabaseSegmentor extends SegmentedNetworkDatabaseF
     }
 
     /**
-     * The client netDb for the given id. Will return the "main" netDb if
+     * <p>The client netDb for the given id. Will return the "main" netDb if
      * the dbid is null.
      *
      * @return non-null, the main netDb if the client netDb does not exist

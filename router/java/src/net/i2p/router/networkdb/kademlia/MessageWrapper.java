@@ -25,22 +25,22 @@ import net.i2p.router.message.PayloadGarlicConfig;
 import net.i2p.router.util.RemovableSingletonSet;
 
 /**
- * Method and class for garlic encrypting outbound netdb traffic,
+ * <p>Method and class for garlic encrypting outbound netdb traffic,
  * and sending keys and tags for others to encrypt inbound netdb traffic,
  * including management of the ElGamal/AES tags.
  */
 public class MessageWrapper {
 
-    /** Wraps an I2NP message with metadata. */
+    /** <p>Wraps an I2NP message with metadata. */
     private MessageWrapper() {}
 
-    /** Number of tags to deliver with a garlic wrap. */
+    /** <p>Number of tags to deliver with a garlic wrap. */
     private static final int NETDB_TAGS_TO_DELIVER = 6;
-    /** Low threshold for delivered tags. */
+    /** <p>Low threshold for delivered tags. */
     private static final int NETDB_LOW_THRESHOLD = 3;
 
     /**
-     * Garlic wrap a message from a client or this router, destined for a router,
+     * <p>Garlic wrap a message from a client or this router, destined for a router,
      * to hide the contents from the OBEP.
      * Caller must call acked() or fail() on the returned object.
      * <p>
@@ -85,21 +85,21 @@ public class MessageWrapper {
         return new WrappedMessage(msg, skm, sentTo, sentKey, tsh);
     }
 
-    /** Wrapper so that we can keep track of the key and tags  for later notification to the SKM.  */
+    /** <p>Wrapper so that we can keep track of the key and tags  for later notification to the SKM.  */
     static class WrappedMessage {
-        /** The wrapped GarlicMessage. */
+        /** <p>The wrapped GarlicMessage. */
         private GarlicMessage msg;
-        /** The session key manager used for wrapping. */
+        /** <p>The session key manager used for wrapping. */
         private SessionKeyManager skm;
-        /** The recipient's public key. */
+        /** <p>The recipient's public key. */
         private PublicKey sentTo;
-        /** The session key used for wrapping. */
+        /** <p>The session key used for wrapping. */
         private SessionKey sessionKey;
-        /** Handle for the delivered tags. */
+        /** <p>Handle for the delivered tags. */
         private TagSetHandle tsh;
 
         /**
-         * Wrapped message.
+         * <p>Wrapped message.
          *
          * @param msg the garlic message that was built, to be sent as-is
          * @param skm the session key manager that owns the session key, notified
@@ -118,7 +118,7 @@ public class MessageWrapper {
         }
 
         /**
-         * The wrapped I2NP message.
+         * <p>The wrapped I2NP message.
          *
          * @return the garlic message to hand to the transport for delivery
          */
@@ -126,14 +126,14 @@ public class MessageWrapper {
             return this.msg;
         }
 
-        /** Delivered tags (if any) were acked. */
+        /** <p>Delivered tags (if any) were acked. */
         void acked() {
             if (this.tsh != null) {
                 this.skm.tagsAcked(this.sentTo, this.sessionKey, this.tsh);
             }
         }
 
-        /** Delivered tags (if any) were not acked. */
+        /** <p>Delivered tags (if any) were not acked. */
         void fail() {
             if (this.tsh != null) {
                 this.skm.failTags(this.sentTo, this.sessionKey, this.tsh);
@@ -142,7 +142,7 @@ public class MessageWrapper {
     }
 
     /**
-     * Garlic wrap a message from nobody, destined for a router,
+     * <p>Garlic wrap a message from nobody, destined for a router,
      * to hide the contents from the OBEP.
      * Forces full asymmetric encryption.
      *
@@ -175,17 +175,17 @@ public class MessageWrapper {
         return msg;
     }
 
-    /** A single key and tag, for receiving a single message.  */
+    /** <p>A single key and tag, for receiving a single message.  */
     public static class OneTimeSession {
-        /** ElG or ratchet. */
+        /** <p>ElG or ratchet. */
         public final SessionKey key;
-        /** Non-null for ElG. */
+        /** <p>Non-null for ElG. */
         public final SessionTag tag;
-        /** Non-null for ratchet. */
+        /** <p>Non-null for ratchet. */
         public final RatchetSessionTag rtag;
 
         /**
-         * Builds an ElGamal session, leaving the ratchet tag null.
+         * <p>Builds an ElGamal session, leaving the ratchet tag null.
          *
          * @param key the session key
          * @param tag the session tag for ElGamal
@@ -196,7 +196,7 @@ public class MessageWrapper {
         }
 
         /**
-         * Creates a new one-time session with a ratchet tag.
+         * <p>Creates a new one-time session with a ratchet tag.
          *
          * @param key the session key
          * @param tag the ratchet session tag
@@ -208,7 +208,7 @@ public class MessageWrapper {
     }
 
     /**
-     * Create a single key and tag, for receiving a single encrypted message,
+     * <p>Create a single key and tag, for receiving a single encrypted message,
      * and register it with our router's session key manager, to expire in the time specified.
      * The recipient can then send us an AES- or ChaCha- encrypted message,
      * avoiding full ElGamal or ECIES.
@@ -222,7 +222,7 @@ public class MessageWrapper {
     }
 
     /**
-     * Create a single key and tag, for receiving a single encrypted message,
+     * <p>Create a single key and tag, for receiving a single encrypted message,
      * and register it with the client's session key manager, to expire in the time specified.
      * The recipient can then send us an AES- or ChaCha- encrypted message,
      * avoiding full ElGamal or ECIES.
@@ -242,7 +242,7 @@ public class MessageWrapper {
     }
 
     /**
-     * Create a single key and tag, for receiving a single encrypted message,
+     * <p>Create a single key and tag, for receiving a single encrypted message,
      * and register it with the client's session key manager, to expire in the time specified.
      * The recipient can then send us an AES- or ChaCha- encrypted message,
      * avoiding full ElGamal or ECIES.
@@ -279,7 +279,7 @@ public class MessageWrapper {
     }
 
     /**
-     * Garlic wrap a message from nobody, destined for an unknown router,
+     * <p>Garlic wrap a message from nobody, destined for an unknown router,
      * to hide the contents from the IBGW.
      * Uses a supplied one-time session key tag for AES or AEAD encryption,
      * avoiding ElGamal or X25519.
@@ -298,7 +298,7 @@ public class MessageWrapper {
     }
 
     /**
-     * Garlic wrap a message from nobody, destined for an unknown router,
+     * <p>Garlic wrap a message from nobody, destined for an unknown router,
      * to hide the contents from the IBGW.
      * Uses a supplied session key and session tag for AES encryption,
      * avoiding ElGamal.
@@ -321,7 +321,7 @@ public class MessageWrapper {
     }
 
     /**
-     * Garlic wrap a message from nobody, destined for an unknown router,
+     * <p>Garlic wrap a message from nobody, destined for an unknown router,
      * to hide the contents from the IBGW.
      * Uses a supplied session key and session tag for ratchet encryption,
      * avoiding full ECIES.

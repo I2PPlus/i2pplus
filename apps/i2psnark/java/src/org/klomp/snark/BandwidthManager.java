@@ -6,7 +6,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SyntheticREDQueue;
 
 /**
- * Bandwidth and bandwidth limits.
+ * <p>Bandwidth and bandwidth limits.
  *
  * <p>Maintain three bandwidth estimators: Sent, received, and requested.
  *
@@ -42,19 +42,19 @@ import net.i2p.util.SyntheticREDQueue;
  */
 public class BandwidthManager implements BandwidthListener {
 
-    /** The context the limiter runs in. */
+    /** <p>The context the limiter runs in. */
     private final I2PAppContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Gate for uploads. */
+    /** <p>Gate for uploads. */
     private SyntheticREDQueue _up;
-    /** Gate for downloads. */
+    /** <p>Gate for downloads. */
     private SyntheticREDQueue _down;
-    /** Gate for metadata requests. */
+    /** <p>Gate for metadata requests. */
     private SyntheticREDQueue _req;
 
     /**
-     * Create the bandwidth manager.
+     * <p>Create the bandwidth manager.
      *
      * @param ctx the app context
      * @param upLimit the upload limit in Bps
@@ -75,7 +75,7 @@ public class BandwidthManager implements BandwidthListener {
     }
 
     /**
-     * Current limit in Bps.
+     * <p>Current limit in Bps.
      *
      * @param upLimit the new upload limit in Bps, truncated to Integer.MAX_VALUE
      */
@@ -85,7 +85,7 @@ public class BandwidthManager implements BandwidthListener {
     }
 
     /**
-     * Current limit in Bps.
+     * <p>Current limit in Bps.
      *
      * @param downLimit the new download limit in Bps, truncated to Integer.MAX_VALUE
      */
@@ -98,7 +98,7 @@ public class BandwidthManager implements BandwidthListener {
     }
 
     /**
-     * The average rate in Bps.
+     * <p>The average rate in Bps.
      *
      * @return the estimated rate at which peers request data from us, in Bps
      */
@@ -108,31 +108,31 @@ public class BandwidthManager implements BandwidthListener {
 
     // begin BandwidthListener interface
 
-    /** The average rate in Bps. */
+    /** <p>The average rate in Bps. */
     @Override
     public long getUploadRate() {
         return (long) (1000f * _up.getBandwidthEstimate());
     }
 
-    /** The average rate in Bps. */
+    /** <p>The average rate in Bps. */
     @Override
     public long getDownloadRate() {
         return (long) (1000f * _down.getBandwidthEstimate());
     }
 
-    /** We unconditionally sent this many bytes. */
+    /** <p>We unconditionally sent this many bytes. */
     @Override
     public void uploaded(int size) {
         _up.addSample(size);
     }
 
-    /** We received this many bytes. */
+    /** <p>We received this many bytes. */
     @Override
     public void downloaded(int size) {
         _down.addSample(size);
     }
 
-    /** Should we send this many bytes? Do NOT call {@link #uploaded} if this returns true. */
+    /** <p>Should we send this many bytes? Do NOT call {@link #uploaded} if this returns true. */
     @Override
     public boolean shouldSend(int size) {
         boolean rv = _up.offer(size, 1.0f);
@@ -143,7 +143,7 @@ public class BandwidthManager implements BandwidthListener {
     }
 
     /**
-     * Should we request this many bytes?
+     * <p>Should we request this many bytes?
      *
      * @param peer ignored; both rate limiters are consulted regardless
      * @return true if both the request and download limiters accept it
@@ -163,31 +163,31 @@ public class BandwidthManager implements BandwidthListener {
         return rv;
     }
 
-    /** Current limit in BPS. */
+    /** <p>Current limit in BPS. */
     @Override
     public long getUpBWLimit() {
         return _up.getMaxBandwidth();
     }
 
-    /** Current limit in BPS. */
+    /** <p>Current limit in BPS. */
     @Override
     public long getDownBWLimit() {
         return _down.getMaxBandwidth();
     }
 
-    /** Are we currently over the limit? */
+    /** <p>Are we currently over the limit? */
     @Override
     public boolean overUpBWLimit() {
         return getUploadRate() > getUpBWLimit();
     }
 
-    /** Are we currently over the limit? */
+    /** <p>Are we currently over the limit? */
     @Override
     public boolean overDownBWLimit() {
         return getDownloadRate() > getDownBWLimit();
     }
 
-    /** In HTML for debug page. */
+    /** <p>In HTML for debug page. */
     @Override
     public String toString() {
         String separator = " <span class=bullet>&nbsp;&bullet;&nbsp;</span> ";

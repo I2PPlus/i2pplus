@@ -36,14 +36,14 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Prioritizes and executes router jobs with preference for earlier scheduled tasks.
+ * <p>Prioritizes and executes router jobs with preference for earlier scheduled tasks.
  * Manages job queues, timing, and thread pool execution for router-internal operations only.
  * <p>
  * For use by the router only. Not to be used by applications or plugins.
  */
 public class JobQueue {
     /**
-     * A job and the instant its run began, as one immutable value, so that a
+     * <p>A job and the instant its run began, as one immutable value, so that a
      * reader taking both cannot observe a torn pair. A runner publishes one of
      * these in a single volatile write when it takes a job, and null when the
      * job is done, so a reader never sees a job alongside the start time of an
@@ -52,13 +52,13 @@ public class JobQueue {
      * @since 0.9.72+
      */
     public static final class InFlight {
-        /** The job being executed, non-null. */
+        /** <p>The job being executed, non-null. */
         public final Job _job;
-        /** The adjusted millisecond timestamp the run began at, never 0. */
+        /** <p>The adjusted millisecond timestamp the run began at, never 0. */
         public final long _beganOn;
 
         /**
-         * Record one runner's job and the instant its run began, as the two
+         * <p>Record one runner's job and the instant its run began, as the two
          * values the runner publishes together.
          *
          * @param job the job being executed, non-null
@@ -70,37 +70,37 @@ public class JobQueue {
         }
     }
 
-    /** Logger for the job queue. */
+    /** <p>Logger for the job queue. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
 
-    /** Integer (runnerId) to JobQueueRunner for created runners. */
+    /** <p>Integer (runnerId) to JobQueueRunner for created runners. */
     private final Map<Integer, JobQueueRunner> _queueRunners;
     /**
-     * Highest runner key the allocator probes for a free slot. Keys are reused
+     * <p>Highest runner key the allocator probes for a free slot. Keys are reused
      * as runners retire and are replaced, so a dense run of occupied keys below
      * this ceiling means the pool is at its practical size, and probing far past
      * it would mint keys nothing else in the class expects to find. Package
      * visible so the allocator's tests can pin where its probe stops.
      */
     static final int MAX_RUNNER_KEY = 10000;
-    /** Counter to identify a job runner. */
+    /** <p>Counter to identify a job runner. */
     private static final AtomicInteger _runnerId = new AtomicInteger(0);
-    /** List of jobs that are ready to run ASAP. */
+    /** <p>List of jobs that are ready to run ASAP. */
     private final BlockingQueue<Job> _readyJobs;
-    /** List of high priority jobs that should run before others. */
+    /** <p>List of high priority jobs that should run before others. */
     private final BlockingQueue<Job> _highPriorityJobs;
     /**
-     * SortedSet of jobs that are scheduled for running in the future, earliest first.
+     * <p>SortedSet of jobs that are scheduled for running in the future, earliest first.
      * Typed as the concrete skip list because the pumper reads {@code first()}
      * as the minimum start time rather than re-deriving one per pass.
      */
     private final ConcurrentSkipListSet<Job> _timedJobs;
-    /** Queue of timed jobs that are ready to run (moved from _timedJobs when ready). */
+    /** <p>Queue of timed jobs that are ready to run (moved from _timedJobs when ready). */
     private final BlockingQueue<Job> _timedJobsReady;
     /**
-     * Membership index over the three ready queues, so duplicate detection is O(1).
+     * <p>Membership index over the three ready queues, so duplicate detection is O(1).
      * Maintained exclusively through {@link #offerReady}, {@link #removeReady},
      * {@link #takeReady}, {@link #addTimed} and {@link #removeTimed} so that no
      * queue mutation can leave it stale.
@@ -111,7 +111,7 @@ public class JobQueue {
      */
     private final Set<Job> _readyIndex;
     /**
-     * TestJob instances sitting in one of the ready queues or in
+     * <p>TestJob instances sitting in one of the ready queues or in
      * {@code _timedJobs}, i.e. what {@link #getTestJobCount} reports.
      * Maintained by the same helpers, so the pumper can sample it at 100 Hz
      * without walking three collections under _jobLock.
@@ -131,20 +131,20 @@ public class JobQueue {
      * @since 0.9.72+
      */
     private final Set<Job> _queuedTestJobs;
-    /** Job name to JobStat for that job. */
+    /** <p>Job name to JobStat for that job. */
     private final ConcurrentHashMap<String, JobStats> _jobStats;
-    /** Thread pumping the ready jobs to the runners. */
+    /** <p>Thread pumping the ready jobs to the runners. */
     private final QueuePumper _pumper;
-    /** Will we allow the # job runners to grow beyond 1? */
+    /** <p>Will we allow the # job runners to grow beyond 1? */
     private volatile boolean _allowParallelOperation;
-    /** Have we been killed or are we alive? */
+    /** <p>Have we been killed or are we alive? */
     private volatile boolean _alive;
-    /** Lock for the job queues. */
+    /** <p>Lock for the job queues. */
     private final Object _jobLock;
-    /** When the pumper wakes next. */
+    /** <p>When the pumper wakes next. */
     private volatile long _nextPumperRun;
 
-    /** How many when we go parallel. */
+    /** <p>How many when we go parallel. */
     static int runners;
     static {
         int cores = SystemVersion.getCores();
@@ -153,38 +153,38 @@ public class JobQueue {
         if (runners > maxRunners) {runners = maxRunners;}
     }
 
-    /** Router.config parameter to override the max runners. */
+    /** <p>Router.config parameter to override the max runners. */
     static final String PROP_MAX_RUNNERS = "router.maxJobRunners";
-    /** If a job is this lagged, spit out a warning, but keep going. */
+    /** <p>If a job is this lagged, spit out a warning, but keep going. */
     private static final long DEFAULT_LAG_WARNING = 5*1000L;
-    /** Job delay that logs a warning. */
+    /** <p>Job delay that logs a warning. */
     private long _lagWarning = DEFAULT_LAG_WARNING;
-    /** If a job is this lagged, the router is hosed, so spit out a warning (don't shut it down). */
+    /** <p>If a job is this lagged, the router is hosed, so spit out a warning (don't shut it down). */
     private static final long DEFAULT_LAG_FATAL = 30*1000L;
-    /** Job delay that restarts the router. */
+    /** <p>Job delay that restarts the router. */
     private long _lagFatal = DEFAULT_LAG_FATAL;
-    /** If a job takes this long to run, spit out a warning, but keep going. */
+    /** <p>If a job takes this long to run, spit out a warning, but keep going. */
     private static final long DEFAULT_RUN_WARNING = 5*1000L;
-    /** Job run time that logs a warning. */
+    /** <p>Job run time that logs a warning. */
     private long _runWarning = DEFAULT_RUN_WARNING;
-    /** If a job takes this long to run, the router is hosed, so spit out a warning (don't shut it down). */
+    /** <p>If a job takes this long to run, the router is hosed, so spit out a warning (don't shut it down). */
     private static final long DEFAULT_RUN_FATAL = 30*1000L;
-    /** Job run time that logs an error. */
+    /** <p>Job run time that logs an error. */
     private long _runFatal = DEFAULT_RUN_FATAL;
-    /** Don't enforce fatal limits until the router has been up for this long. */
+    /** <p>Don't enforce fatal limits until the router has been up for this long. */
     private static final long DEFAULT_WARMUP_TIME = 15*60*1000L;
-    /** Startup time the lag checks ignore. */
+    /** <p>Startup time the lag checks ignore. */
     private long _warmupTime = DEFAULT_WARMUP_TIME;
-    /** Max ready and waiting jobs before we start dropping 'em - scale with runner count. */
+    /** <p>Max ready and waiting jobs before we start dropping 'em - scale with runner count. */
     private static final int DEFAULT_MAX_WAITING_JOBS = SystemVersion.isSlow() ? 24 : 48;
     /**
-     * Resolved once from {@link #PROP_MAX_WAITING_JOBS} at construction.
+     * <p>Resolved once from {@link #PROP_MAX_WAITING_JOBS} at construction.
      * {@link #shouldDrop(Job, int)} read it per addJob() that could exceed the cap.  A
      * non-positive value disables dropping.
      */
     private final int _maxWaitingJobs;
     /**
-     * Minimum lag (ms) before the drop policy activates.
+     * <p>Minimum lag (ms) before the drop policy activates.
      * Must be high enough to avoid drops during normal processing jitter;
      * low enough to shed load before queue saturation causes cascading failure.
      * 500ms means the drop gate is meaningful: with 48+ queued jobs AND
@@ -193,26 +193,26 @@ public class JobQueue {
     private static final long MIN_LAG_TO_DROP = 500;
 
     /**
-     * Config key limiting how many jobs may wait for a job thread.
+     * <p>Config key limiting how many jobs may wait for a job thread.
      *
      * @since 0.9.52+
      */
     private static final String PROP_MAX_WAITING_JOBS = "router.maxWaitingJobs";
 
     /**
-     * Queue runners wait on this whenever they're not doing anything, and
+     * <p>Queue runners wait on this whenever they're not doing anything, and
      * this gets notified *once* whenever there are ready jobs.
      */
     private final Object _runnerLock = new Object();
 
-    /** Dynamic scaling controller for adjusting runner count based on load. */
+    /** <p>Dynamic scaling controller for adjusting runner count based on load. */
     private final JobQueueScaler _scaler;
 
-    /** Rate stat periods for the job statistics. */
+    /** <p>Rate stat periods for the job statistics. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Handle for the {@code jobQueue.readyJobs} stat, resolved once from the stat
+     * <p>Handle for the {@code jobQueue.readyJobs} stat, resolved once from the stat
      * created in the constructor.
      * <p>{@link #addJob(Job)} runs on every job enqueue, and looking the stat up
      * by name there costs a string-keyed {@code ConcurrentHashMap} read per
@@ -221,17 +221,17 @@ public class JobQueue {
      */
     private final RateStat _readyJobsStat;
     /**
-     * Handle for the {@code jobQueue.queuedJobs} stat, resolved once from the
+     * <p>Handle for the {@code jobQueue.queuedJobs} stat, resolved once from the
      * stat created in the constructor, for the same reason as
      * {@link #_readyJobsStat}.
      */
     private final RateStat _queuedJobsStat;
 
-    /** Track dropped jobs for UI display. */
+    /** <p>Track dropped jobs for UI display. */
     private final AtomicInteger _droppedJobsCount = new AtomicInteger();
 
     /**
-     * Does not start the pumper. Caller MUST call startup.
+     * <p>Does not start the pumper. Caller MUST call startup.
      *
      * @param context the router context supplying properties, logs and stat manager
      */
@@ -283,7 +283,7 @@ public class JobQueue {
     }
 
     /**
-     * Claim the job in {@code _readyIndex} before {@code offer()} publishes it,
+     * <p>Claim the job in {@code _readyIndex} before {@code offer()} publishes it,
      * so a concurrent {@link #addJob(Job)} sees it as already queued in that window.
      *
      * @param job the job being published
@@ -296,7 +296,7 @@ public class JobQueue {
     }
 
     /**
-     * Remove from a ready queue, releasing the index and TestJob claims only if
+     * <p>Remove from a ready queue, releasing the index and TestJob claims only if
      * the job was actually present.
      *
      * @param job the job to remove
@@ -311,7 +311,7 @@ public class JobQueue {
     }
 
     /**
-     * Dispatch from a ready queue, releasing the index claim here rather than at
+     * <p>Dispatch from a ready queue, releasing the index claim here rather than at
      * completion.
      *
      * @param queue the ready queue to dispatch from
@@ -326,7 +326,7 @@ public class JobQueue {
     }
 
     /**
-     * Add to the future-scheduled skip list, keeping {@link #_queuedTestJobs} in step.
+     * <p>Add to the future-scheduled skip list, keeping {@link #_queuedTestJobs} in step.
      *
      * @param job the job scheduled for a future time
      */
@@ -336,7 +336,7 @@ public class JobQueue {
     }
 
     /**
-     * Remove from the future-scheduled skip list.
+     * <p>Remove from the future-scheduled skip list.
      *
      * @param job the job to unschedule
      * @return true if the job was scheduled and has been removed
@@ -348,7 +348,7 @@ public class JobQueue {
     }
 
     /**
-     * Enqueue the specified job for normal processing.
+     * <p>Enqueue the specified job for normal processing.
      *
      * @param job job to add to the queue
      */
@@ -462,7 +462,7 @@ public class JobQueue {
     }
 
     /**
-     * Enqueue the specified job at the top of the queue, ahead of all
+     * <p>Enqueue the specified job at the top of the queue, ahead of all
      * normal-priority jobs.  The job is exempt from the drop policy and its
      * scheduled start time is overridden to run immediately.  Any existing
      * copy in the timed or ready queues is removed first, so promotion can
@@ -502,7 +502,7 @@ public class JobQueue {
     }
 
     /**
-     * Remove a job from the job queue.
+     * <p>Remove a job from the job queue.
      *
      * @param job the job to remove from the queue
      */
@@ -516,7 +516,7 @@ public class JobQueue {
     }
 
     /**
-     * Number of jobs ready to be executed.
+     * <p>Number of jobs ready to be executed.
      *
      * @return count of ready jobs in normal, high priority, and timed-ready queues
      */
@@ -525,7 +525,7 @@ public class JobQueue {
     }
 
     /**
-     * Dropped jobs count (resets on read).
+     * <p>Dropped jobs count (resets on read).
      *
      * @return number of jobs dropped since last call
      */
@@ -534,7 +534,7 @@ public class JobQueue {
     }
 
     /**
-     * Maximum lag time for jobs waiting in the queue.
+     * <p>Maximum lag time for jobs waiting in the queue.
      * This is the delay between when the earliest job was supposed to start
      * and the current time.  Uses peek() on each FIFO queue — the head
      * element is the oldest and therefore has the highest lag.
@@ -576,7 +576,7 @@ public class JobQueue {
     }
 
     /**
-     * Maximum duration of currently running jobs.
+     * <p>Maximum duration of currently running jobs.
      * This measures how long active jobs have been executing,
      * which is important when all runners are busy but queue is empty.
      *
@@ -601,7 +601,7 @@ public class JobQueue {
     }
 
     /**
-     * Average lag time for jobs waiting in the queue.
+     * <p>Average lag time for jobs waiting in the queue.
      * This is the average delay between when jobs were supposed to start
      * and the current time across all ready jobs.
      * <p>
@@ -657,7 +657,7 @@ public class JobQueue {
     }
 
     /**
-     * Checks whether a late job should be dropped.
+     * <p>Checks whether a late job should be dropped.
      *
      * @param job the job being considered
      * @param numReady the jobs already waiting to run
@@ -703,7 +703,7 @@ public class JobQueue {
     }
 
     /**
-     * Enable parallel job execution and start additional queue runner threads.
+     * <p>Enable parallel job execution and start additional queue runner threads.
      * After calling this, multiple jobs may execute concurrently.
      */
     public void allowParallelOperation() {
@@ -719,7 +719,7 @@ public class JobQueue {
     }
 
     /**
-     * Initialize and start the job queue pumper thread.
+     * <p>Initialize and start the job queue pumper thread.
      * Does not start the job runner threads.
      */
     public void startup() {
@@ -731,7 +731,7 @@ public class JobQueue {
     }
 
     /**
-     * Shutdown the job queue, stopping all runners and clearing all jobs.
+     * <p>Shutdown the job queue, stopping all runners and clearing all jobs.
      */
     void shutdown() {
         _alive = false;
@@ -762,7 +762,7 @@ public class JobQueue {
     }
 
     /**
-     * Check if the job queue is currently alive and processing jobs.
+     * <p>Check if the job queue is currently alive and processing jobs.
      * Public so subsystems that queue long-lived work, notably
      * {@link TestJob}'s batch dispatch, can refuse to hand it new jobs once
      * the queue is gone — addJob() silently discards then, which would leave
@@ -773,7 +773,7 @@ public class JobQueue {
     public boolean isAlive() {return _alive;}
 
     /**
-     * The in-flight job that has been running longest, with the instant its run
+     * <p>The in-flight job that has been running longest, with the instant its run
      * began, read as one consistent value.
      * <p>Each runner publishes its in-flight job and that job's start time in a
      * single write, and a runner that is idle contributes nothing, so an idle
@@ -799,7 +799,7 @@ public class JobQueue {
     }
 
     /**
-     * When the in-flight job that has been running longest began.
+     * <p>When the in-flight job that has been running longest began.
      *
      * @return timestamp in milliseconds, or -1 when no job is in flight
      */
@@ -809,7 +809,7 @@ public class JobQueue {
     }
 
     /**
-     * Timestamp of when the last job finished execution.
+     * <p>Timestamp of when the last job finished execution.
      *
      * @return timestamp in milliseconds when the last job ended, or -1 if no jobs have run
      */
@@ -823,7 +823,7 @@ public class JobQueue {
     }
 
     /**
-     * The in-flight job that has been running longest - the one worth naming
+     * <p>The in-flight job that has been running longest - the one worth naming
      * when the queue looks stuck.
      *
      * @return the job, null when no job is in flight
@@ -834,7 +834,7 @@ public class JobQueue {
     }
 
     /**
-     * Next job in queue.
+     * <p>Next job in queue.
      *
      * @return the next runnable job in priority order, or null once the queue
      *         has been shut down
@@ -877,7 +877,7 @@ public class JobQueue {
     }
 
     /**
-     * Start the job queue with the specified number of runner threads.
+     * <p>Start the job queue with the specified number of runner threads.
      * Does nothing if parallel operation is not enabled and runners already exist.
      *
      * @param numThreads the number of runner threads to start
@@ -910,7 +910,7 @@ public class JobQueue {
     }
 
     /**
-     * Removes an exiting runner from the registry, and only while it still
+     * <p>Removes an exiting runner from the registry, and only while it still
      * holds the slot its key names.
      *
      * A runner key names a reusable slot, not permanent ownership. Scale-down
@@ -933,7 +933,7 @@ public class JobQueue {
     }
 
     /**
-     * The runner holding a registry slot, if any. Package-private so a test can
+     * <p>The runner holding a registry slot, if any. Package-private so a test can
      * name the object that owns a key, which is what separates an owner's own
      * cleanup from a stale runner deleting its replacement.
      *
@@ -944,7 +944,7 @@ public class JobQueue {
     JobQueueRunner registeredRunner(int id) {return _queueRunners.get(Integer.valueOf(id));}
 
     /**
-     * Current number of active job runners.
+     * <p>Current number of active job runners.
      * Package-private for use by {@link JobQueueScaler}.
      *
      * @return the number of active runners
@@ -955,7 +955,7 @@ public class JobQueue {
     }
 
     /**
-     * How many runner threads are inside their loop right now, in every job
+     * <p>How many runner threads are inside their loop right now, in every job
      * queue this JVM holds. Read beside {@link #getActiveRunnerCount()}: the
      * registry's size is what the queue believes it has and what the scaler
      * sizes from, this is what is really running. A count above the registry's
@@ -970,7 +970,7 @@ public class JobQueue {
     }
 
     /**
-     * Current maximum number of job runners allowed.
+     * <p>Current maximum number of job runners allowed.
      * Returns the RAM-adjusted limit if scaler is active and RAM is constrained,
      * otherwise returns the hard limit (2× configured).
      *
@@ -991,7 +991,7 @@ public class JobQueue {
     }
 
     /**
-     * Request additional job runners for an anticipated burst.
+     * <p>Request additional job runners for an anticipated burst.
      * Delegates to JobQueueScaler, which holds the request as a lease that
      * expires on its own. Repeated calls under one reason accumulate, so a
      * caller with a standing request should use {@link #setJobRunners} instead.
@@ -1006,7 +1006,7 @@ public class JobQueue {
     }
 
     /**
-     * Release previously requested job runners.
+     * <p>Release previously requested job runners.
      *
      * @param count  number of runners to release
      * @param reason  must match the reason used in requestJobRunners
@@ -1017,7 +1017,7 @@ public class JobQueue {
     }
 
     /**
-     * Set the runners a subsystem is holding, replacing any previous request
+     * <p>Set the runners a subsystem is holding, replacing any previous request
      * under the same reason. A caller that wants to keep a standing request
      * refreshes it here on each pass, in one call, so the floor never
      * transiently drops to zero the way a release-then-request pair allows.
@@ -1032,7 +1032,7 @@ public class JobQueue {
     }
 
     /**
-     * Add additional job runners to the pool. Fewer than requested may start
+     * <p>Add additional job runners to the pool. Fewer than requested may start
      * when no free registry keys are left below {@link #MAX_RUNNER_KEY}.
      * Package-private for use by JobQueueScaler.
      *
@@ -1065,7 +1065,7 @@ public class JobQueue {
     }
 
     /**
-     * Picks registry keys that no runner currently holds.
+     * <p>Picks registry keys that no runner currently holds.
      *
      * Scale-down retires whichever runners happen to be idle, so the free keys
      * are normally holes through the live range rather than a block above it. An
@@ -1095,7 +1095,7 @@ public class JobQueue {
     }
 
     /**
-     * Count one runner thread creation. A scale event used to create or destroy
+     * <p>Count one runner thread creation. A scale event used to create or destroy
      * OS threads, and the only trace was an INFO line that the default log level
      * hides, so the thread traffic was invisible and unmeasurable. Read the add
      * count of the stat, not its average.
@@ -1107,7 +1107,7 @@ public class JobQueue {
     }
 
     /**
-     * Remove idle job runners from the pool.
+     * <p>Remove idle job runners from the pool.
      * Package-private for use by JobQueueScaler.
      * Only removes runners that are not currently processing a job.
      *
@@ -1135,23 +1135,23 @@ public class JobQueue {
         return removed;
     }
 
-    /** Thread pumping the ready jobs to the runners. */
+    /** <p>Thread pumping the ready jobs to the runners. */
     private final class QueuePumper implements Runnable, Clock.ClockUpdateListener, RouterClock.ClockShiftListener {
         /**
-         * Scratch buffer for the jobs a single pass promotes out of _timedJobs,
+         * <p>Scratch buffer for the jobs a single pass promotes out of _timedJobs,
          * reused across passes so a 100 Hz pumper does not allocate per pass.
          * Emptied after the move so it never retains Job references between passes.
          */
         private final List<Job> _toMove = new ArrayList<>();
 
-        /** Builds the queue pumper thread. */
+        /** <p>Builds the queue pumper thread. */
         public QueuePumper() {
             _context.clock().addUpdateListener(this);
             ((RouterClock) _context.clock()).addShiftListener(this);
         }
 
         /**
-         * Pump jobs from the scheduling queue to the runner queue.
+         * <p>Pump jobs from the scheduling queue to the runner queue.
          * <p>
          * The iteration and removal of _timedJobs happens outside the lock
          * because ConcurrentSkipListSet supports safe concurrent iteration.
@@ -1249,13 +1249,13 @@ public class JobQueue {
                 ((RouterClock) _context.clock()).removeShiftListener(this);
             }
         }
-        /** Handle a clock offset change. */
+        /** <p>Handle a clock offset change. */
 
         public void offsetChanged(long delta) {
             updateJobTimings(delta);
             synchronized (_jobLock) {_jobLock.notifyAll();}
         }
-        /** Handle a clock shift event. */
+        /** <p>Handle a clock shift event. */
 
         public void clockShift(long delta) {
             if (delta < 0) offsetChanged(delta);
@@ -1266,7 +1266,7 @@ public class JobQueue {
     }
 
     /**
-     * Shifts the scheduled job times by a clock change.
+     * <p>Shifts the scheduled job times by a clock change.
      * <p>
      * One shift per timing. A recurring job that requeued itself inside runJob()
      * sits in a queue and in its runner at the same moment, and the pumper may
@@ -1317,7 +1317,7 @@ public class JobQueue {
     }
 
     /**
-     * Update stats.
+     * <p>Update stats.
      *
      * @param job the job that just finished a run, used for its name and timing
      * @param doStart the millisecond timestamp when the job actually began
@@ -1365,13 +1365,13 @@ public class JobQueue {
         }
     }
 
-    /** Job id that stops the pumper. */
+    /** <p>Job id that stops the pumper. */
     private static final int POISON_ID = -99999;
 
-    /** Queue entry that stops the pumper. */
+    /** <p>Queue entry that stops the pumper. */
     private static class PoisonJob implements Job {
         /**
-         * Sentinel job that ends a runner thread when dequeued.
+         * <p>Sentinel job that ends a runner thread when dequeued.
          */
         private PoisonJob() {}
 
@@ -1387,10 +1387,10 @@ public class JobQueue {
         public void dropped() { /* No-op - poison sentinel, not a real job */ }
     }
 
-    /** Orders the jobs by their next run time. */
+    /** <p>Orders the jobs by their next run time. */
     private static class JobComparator implements Comparator<Job>, Serializable {
         /**
-         * Orders jobs by scheduled start time, then by job ID.
+         * <p>Orders jobs by scheduled start time, then by job ID.
          */
         private JobComparator() {}
 
@@ -1407,7 +1407,7 @@ public class JobQueue {
      }
 
     /**
-     * Collect statistics about jobs currently in the queue.
+     * <p>Collect statistics about jobs currently in the queue.
      * This includes jobs that are ready, timed, active, and just finished.
      *
      * @param readyJobs collection to populate with ready jobs
@@ -1436,7 +1436,7 @@ public class JobQueue {
     }
 
     /**
-     * All job statistics collected by the queue.
+     * <p>All job statistics collected by the queue.
      *
      * @return unmodifiable collection of JobStats for all job types
      */
@@ -1445,7 +1445,7 @@ public class JobQueue {
     }
 
     /**
-     * Count the number of TestJob instances currently queued in the job queue.
+     * <p>Count the number of TestJob instances currently queued in the job queue.
      * This includes both ready jobs and timed jobs waiting to be executed.
      * <p>
      * O(1): maintained by the queue-mutation helpers, because the pumper samples
@@ -1467,7 +1467,7 @@ public class JobQueue {
     }
 
     /**
-     * Count TestJob instances that are ready to run or currently running
+     * <p>Count TestJob instances that are ready to run or currently running
      * (excluding future-scheduled timed jobs). Used by the scaler to determine
      * whether TestJobs are dominating runner resources right now.
      *
@@ -1492,7 +1492,7 @@ public class JobQueue {
     }
 
     /**
-     * Count TestJob instances sitting in {@code _timedJobs} with a start time in
+     * <p>Count TestJob instances sitting in {@code _timedJobs} with a start time in
      * the future — a retest round re-armed to wait out a delay rather than a
      * round waiting to run.
      * <p>

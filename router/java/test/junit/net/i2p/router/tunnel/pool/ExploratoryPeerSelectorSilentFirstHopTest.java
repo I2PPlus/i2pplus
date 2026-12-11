@@ -36,7 +36,7 @@ import net.i2p.util.LogManager;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Peers that recently failed to carry a build request, as the exploratory
+ * <p>Peers that recently failed to carry a build request, as the exploratory
  * selector sees them.
  * <p>
  * The executor already records that a peer did not carry a build - a timeout, a
@@ -55,7 +55,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     private static final long NOW = 1_000_000_000L;
 
     /**
-     * Runs the checks on the silent-first-hop exclusion in exploratory
+     * <p>Runs the checks on the silent-first-hop exclusion in exploratory
      * selection; it holds no state.
      */
     public ExploratoryPeerSelectorSilentFirstHopTest() {
@@ -67,13 +67,13 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     private File _tmpDir;
 
     /**
-     * The exclusion set each select call was given, snapshotted at the call, in
+     * <p>The exclusion set each select call was given, snapshotted at the call, in
      * call order.
      */
     private final List<Set<Hash>> _excludeSeen = new ArrayList<>();
 
     /**
-     * A context with a router that publishes a dialable address, a comm system
+     * <p>A context with a router that publishes a dialable address, a comm system
      * with spare capacity in both directions, a profile organizer holding enough
      * peers to afford the penalty, and two not-failing peers to select; and the
      * shared first-hop failure map emptied so each test starts from a clean pool.
@@ -167,7 +167,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
         _selector = new ExploratoryPeerSelector(_ctx);
     }
 
-    /** Leaves no cooldown behind for the next test, and no log files on disk. */
+    /** <p>Leaves no cooldown behind for the next test, and no log files on disk. */
     @After
     public void tearDown() {
         TunnelPeerSelector._peerCooldowns.clear();
@@ -192,7 +192,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * A two-hop exploratory pool.
+     * <p>A two-hop exploratory pool.
      *
      * @param isInbound true for the inbound pool
      * @return the settings for that pool
@@ -204,7 +204,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * The exclusion sets the selection handed to the profile organizer, one per
+     * <p>The exclusion sets the selection handed to the profile organizer, one per
      * select call it made.
      *
      * @return the snapshots, in call order; empty if no select ran
@@ -215,7 +215,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * Records a peer as having just failed to carry a build request, the way the
+     * <p>Records a peer as having just failed to carry a build request, the way the
      * build executor does on a timeout or an undeliverable build message.
      *
      * @param peer the peer that failed
@@ -226,7 +226,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * An outbound exploratory build request lands on the hop next to us, so a
+     * <p>An outbound exploratory build request lands on the hop next to us, so a
      * peer that just failed there must not be selected again.
      */
     @Test
@@ -240,7 +240,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * The inbound request lands on the inbound gateway, whose slot is only
+     * <p>The inbound request lands on the inbound gateway, whose slot is only
      * decided by the ordering at the end of selection, so the peer has to be kept
      * out of the whole selection to keep it out of that slot.
      */
@@ -255,7 +255,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * Once the cooldown has run out the peer is selectable again: the record is a
+     * <p>Once the cooldown has run out the peer is selectable again: the record is a
      * short penalty, not a verdict.
      */
     @Test
@@ -268,7 +268,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
         }
     }
 
-    /** A peer that never failed is selectable. */
+    /** <p>A peer that never failed is selectable. */
     @Test
     public void nothingFailedExcludesNobody() {
         _selector.selectPeers(settings(false));
@@ -278,7 +278,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * A router short of peers keeps its options: the penalty is skipped rather
+     * <p>A router short of peers keeps its options: the penalty is skipped rather
      * than leaving the pool with nothing to build from.
      */
     @Test
@@ -292,7 +292,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
         }
     }
 
-    /** A pool at the minimum can afford the penalty. */
+    /** <p>A pool at the minimum can afford the penalty. */
     @Test
     public void theMinimumPoolAppliesThePenalty() {
         when(_po.getProfileCount()).thenReturn(ExploratoryPeerSelector.SILENT_FIRST_HOP_MIN_PROFILES);
@@ -301,7 +301,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * The penalty stops being worth it once it reaches a quarter of the pool: the
+     * <p>The penalty stops being worth it once it reaches a quarter of the pool: the
      * exclusions then cost more candidates than the builds they save.
      */
     @Test
@@ -313,7 +313,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
     }
 
     /**
-     * The live shape: the failure map is capped at 128 peers, and a router with
+     * <p>The live shape: the failure map is capped at 128 peers, and a router with
      * over a thousand profiled peers can afford to drop all of them.
      */
     @Test
@@ -321,7 +321,7 @@ public class ExploratoryPeerSelectorSilentFirstHopTest {
         assertTrue(ExploratoryPeerSelector.mayExcludeSilentFirstHops(1200, TunnelPeerSelector.FAILURE_MAP_MAX_SIZE));
     }
 
-    /** No profiles at all means no penalty - there is nothing to choose from. */
+    /** <p>No profiles at all means no penalty - there is nothing to choose from. */
     @Test
     public void noProfilesMeansNoPenalty() {
         assertFalse(ExploratoryPeerSelector.mayExcludeSilentFirstHops(0, 0));

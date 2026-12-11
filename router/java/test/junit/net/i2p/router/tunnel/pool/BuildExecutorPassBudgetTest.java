@@ -18,7 +18,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.stat.StatManager;
 
 /**
- * What one dispatch pass could spend, and what asked for it.
+ * <p>What one dispatch pass could spend, and what asked for it.
  * <p>
  * The per-iteration cap is the throughput ceiling for the whole tunnel
  * subsystem, and until now nothing recorded the demand beside it: the only row
@@ -37,11 +37,11 @@ import net.i2p.stat.StatManager;
  */
 public class BuildExecutorPassBudgetTest {
 
-    /** Runs the budget writer; it holds no state. */
+    /** <p>Runs the budget writer; it holds no state. */
     public BuildExecutorPassBudgetTest() {}
 
     /**
-     * A context whose stat manager records every write.
+     * <p>A context whose stat manager records every write.
      *
      * @return a context mock wired to a stat manager mock
      */
@@ -52,7 +52,7 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * A counter written without its registration reports nothing while looking
+     * <p>A counter written without its registration reports nothing while looking
      * like a working one, so the registration is part of the contract.
      */
     @Test
@@ -68,7 +68,7 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * The measured shape: 3 slots against 272 build requests queued by 20 pools,
+     * <p>The measured shape: 3 slots against 272 build requests queued by 20 pools,
      * so 269 requests asked for a build this pass and went without.
      */
     @Test
@@ -80,7 +80,7 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * The urgency behind the cap is recorded beside it. The cap spends up to
+     * <p>The urgency behind the cap is recorded beside it. The cap spends up to
      * {@link BuildExecutor#MAX_URGENT_PASS_BUILDS} on pools that cannot wait, and
      * slots and starvation alone cannot show whether that allowance was what bound
      * the pass: 8 slots against 260 queued builds reads identically whether 8 of
@@ -98,7 +98,7 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * Urgent demand beyond the cap is still demand: a pass with 40 queued builds it
+     * <p>Urgent demand beyond the cap is still demand: a pass with 40 queued builds it
      * called urgent reports 40, not the 8 it was allowed to spend, or the counter
      * would read as a ceiling rather than as a shortfall.
      */
@@ -109,7 +109,7 @@ public class BuildExecutorPassBudgetTest {
         verify(stats).addRateData(BuildExecutor.STAT_PASS_URGENT, 40);
     }
 
-    /** A pass with more slots than demand spent nothing on rationing. */
+    /** <p>A pass with more slots than demand spent nothing on rationing. */
     @Test
     public void surplusSlotsStarveNobody() {
         StatManager stats = mock(StatManager.class);
@@ -119,7 +119,7 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * Zero slots is the worst case for the pools, not a missing sample: every
+     * <p>Zero slots is the worst case for the pools, not a missing sample: every
      * queued build is starved, and the ceiling being at zero is itself the finding.
      */
     @Test
@@ -131,7 +131,7 @@ public class BuildExecutorPassBudgetTest {
         verify(stats).addRateData(BuildExecutor.STAT_PASS_URGENT, 5);
     }
 
-    /** A pass that queued nothing and a negative input both report zero. */
+    /** <p>A pass that queued nothing and a negative input both report zero. */
     @Test
     public void nothingAskedAndNegativeInputsReportZero() {
         StatManager stats = mock(StatManager.class);
@@ -146,7 +146,7 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * The stat names are the ones the tuning pages and the log rows quote, so a
+     * <p>The stat names are the ones the tuning pages and the log rows quote, so a
      * rename has to be deliberate rather than a typo in one of the two places.
      * <p>The starvation counter is named for builds, not pools: the wanted list
      * carries one entry per build a pool wants, and reading its size as a pool
@@ -160,7 +160,7 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * A pool that wants six tunnels in each direction is twelve entries and one
+     * <p>A pool that wants six tunnels in each direction is twelve entries and one
      * pool: the measured 272 entries came from 20 pools, and the two numbers have
      * to be reported apart or a thin pool reads as a missing pool.
      */
@@ -174,14 +174,14 @@ public class BuildExecutorPassBudgetTest {
                      BuildExecutor.distinctPools(wanted));
     }
 
-    /** An empty wanted list is no pools, not an unknown count. */
+    /** <p>An empty wanted list is no pools, not an unknown count. */
     @Test
     public void noRequestsMeansNoPools() {
         assertEquals(0, BuildExecutor.distinctPools(new ArrayList<>()));
     }
 
     /**
-     * Folding is by {@code hashCode()} and {@code equals()} together, and
+     * <p>Folding is by {@code hashCode()} and {@code equals()} together, and
      * {@link TunnelPool} overrides neither, so pool entries fold only when they
      * are the same object. Pinned both ways against stand-ins so the rule is
      * written down: a pool that ever grew value equality would start folding two
@@ -191,24 +191,24 @@ public class BuildExecutorPassBudgetTest {
     @Test
     public void distinctPoolsFoldsOnHashAndEqualsTogether() {
         Object first = new Object() {
-            /** Compares equal to anything, to show folding follows equals. */
+            /** <p>Compares equal to anything, to show folding follows equals. */
             @Override public boolean equals(Object o) {return true;}
-            /** Matches anything, to show folding follows the hash as well. */
+            /** <p>Matches anything, to show folding follows the hash as well. */
             @Override public int hashCode() {return 0;}
         };
         Object same = new Object() {
-            /** Compares equal to anything, to show folding follows equals. */
+            /** <p>Compares equal to anything, to show folding follows equals. */
             @Override public boolean equals(Object o) {return true;}
-            /** Matches anything, to show folding follows the hash as well. */
+            /** <p>Matches anything, to show folding follows the hash as well. */
             @Override public int hashCode() {return 0;}
         };
         assertEquals("entries agreeing on hash and equals fold", 1,
                      BuildExecutor.distinctPools(Arrays.asList(first, same)));
 
         Object otherHash = new Object() {
-            /** Compares equal to anything, to show a differing hash still splits. */
+            /** <p>Compares equal to anything, to show a differing hash still splits. */
             @Override public boolean equals(Object o) {return true;}
-            /** Deliberately unlike the first, to show the hash is consulted first. */
+            /** <p>Deliberately unlike the first, to show the hash is consulted first. */
             @Override public int hashCode() {return 7;}
         };
         assertEquals("a differing hash keeps them apart", 2,

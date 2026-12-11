@@ -1,7 +1,7 @@
 package net.i2p.router.news;
 
 /**
- * Represents a single news entry with content and metadata.
+ * <p>Represents a single news entry with content and metadata.
  * <p>
  * Encapsulates news item data including title, link, identifier,
  * update timestamp, summary, content, and author information.
@@ -16,45 +16,45 @@ package net.i2p.router.news;
  */
 public class NewsEntry implements Comparable<NewsEntry> {
     /**
-     * Every field is left at its default - null Strings and a zero update timestamp -
+     * <p>Every field is left at its default - null Strings and a zero update timestamp -
      * for the Atom parser to fill in as it reads the entry.
      */
     public NewsEntry() {}
 
     /**
-     * Headline text of the news item.
+     * <p>Headline text of the news item.
      */
     public String title;
     /**
-     * URL the headline links to.
+     * <p>URL the headline links to.
      */
     public String link;
     /**
-     * Feed-assigned identifier for the item.
+     * <p>Feed-assigned identifier for the item.
      */
     public String id;
     /**
-     * Publication time in milliseconds since the epoch.
+     * <p>Publication time in milliseconds since the epoch.
      */
     public long updated;
     /**
-     * Short synopsis shown in the headline list.
+     * <p>Short synopsis shown in the headline list.
      */
     public String summary;
     /**
-     * Body text of the item, in the markup named by contentType.
+     * <p>Body text of the item, in the markup named by contentType.
      */
     public String content;
     /**
-     * Markup language of the content field, as an attribute of it.
+     * <p>Markup language of the content field, as an attribute of it.
      */
     public String contentType; // attribute of content
     /**
-     * Display name of the item's author, a subnode of the author node.
+     * <p>Display name of the item's author, a subnode of the author node.
      */
     public String authorName;  // subnode of author
 
-    /** Newest first. */
+    /** <p>Newest first. */
     @Override
     public int compareTo(NewsEntry e) {
         if (updated > e.updated)
@@ -65,7 +65,7 @@ public class NewsEntry implements Comparable<NewsEntry> {
     }
 
     /**
-     * Treats two entries as equal when they share an update time.
+     * <p>Treats two entries as equal when they share an update time.
      */
     @Override
     public boolean equals(Object o) {
@@ -81,7 +81,7 @@ public class NewsEntry implements Comparable<NewsEntry> {
     }
 
     /**
-     * Hash by the updated timestamp.
+     * <p>Hash by the updated timestamp.
      *
      * @return whether h code is present
      */

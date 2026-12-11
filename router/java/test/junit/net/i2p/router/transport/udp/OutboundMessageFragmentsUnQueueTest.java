@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Test;
 
 /**
- * The one window where {@code PeerPool} had two views that could disagree: a
+ * <p>The one window where {@code PeerPool} had two views that could disagree: a
  * peer un-queueing itself while a batched removal was part way through applying
  * itself.
  *
@@ -36,18 +36,18 @@ import org.junit.Test;
  */
 public class OutboundMessageFragmentsUnQueueTest {
 
-    /** How long a test waits for the flush to reach, or leave, its window, in ms. */
+    /** <p>How long a test waits for the flush to reach, or leave, its window, in ms. */
     private static final int ARRIVE_MS = 2000;
 
     /**
-     * Test case carrying the interleaving cases. None needs a router context -
+     * <p>Test case carrying the interleaving cases. None needs a router context -
      * the pool is a stand-alone class.
      */
     public OutboundMessageFragmentsUnQueueTest() {
     }
 
     /**
-     * An un-queue that starts while a flush is between its two steps must not be
+     * <p>An un-queue that starts while a flush is between its two steps must not be
      * applied in that gap: it has to wait for the monitor the flush holds.
      *
      * <p>When the un-queue sat outside that monitor it cancelled the queued
@@ -121,7 +121,7 @@ public class OutboundMessageFragmentsUnQueueTest {
     }
 
     /**
-     * A peer that gets work after being drained survives the next batched
+     * <p>A peer that gets work after being drained survives the next batched
      * removal, so the fix is not simply a flush that stopped removing anything.
      */
     @Test
@@ -141,7 +141,7 @@ public class OutboundMessageFragmentsUnQueueTest {
     }
 
     /**
-     * A removal the pusher queued and never un-queued is still applied to both
+     * <p>A removal the pusher queued and never un-queued is still applied to both
      * views by the next flush.
      */
     @Test

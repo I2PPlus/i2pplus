@@ -9,7 +9,7 @@ import static org.junit.Assert.*;
 import net.i2p.router.Tuner.ThreadCpuTable;
 
 /**
- * Unit tests for the batch of thread ids the Tuner hands to
+ * <p>Unit tests for the batch of thread ids the Tuner hands to
  * {@link java.lang.management.ThreadMXBean#getThreadInfo(long[], int)} to name
  * newly seen threads - {@link Tuner#nameBatch(long[], int, ThreadCpuTable)}.
  * <p>The bean validates the whole array before it resolves any of it: one id of
@@ -23,12 +23,12 @@ import net.i2p.router.Tuner.ThreadCpuTable;
 public class TunerThreadCpuBatchTest {
 
     /**
-     * Tests the batch of thread ids the Tuner hands to the thread bean.
+     * <p>Tests the batch of thread ids the Tuner hands to the thread bean.
      */
     public TunerThreadCpuBatchTest() {}
 
     /**
-     * Every id the cycle has not classified yet is in the batch, in input order,
+     * <p>Every id the cycle has not classified yet is in the batch, in input order,
      * and the batch is exactly as long as the ids it holds - no padding for the
      * bean to trip over.
      */
@@ -41,7 +41,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * An id the bean would reject never enters the batch. A 0 or a negative id
+     * <p>An id the bean would reject never enters the batch. A 0 or a negative id
      * in the sample would void the whole pass, and the cycle would attribute no
      * CPU to any stage.
      */
@@ -56,7 +56,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * A thread whose stage is already known is not looked up again - the whole
+     * <p>A thread whose stage is already known is not looked up again - the whole
      * point of the table is one {@code ThreadInfo} per thread id per life.
      */
     @Test
@@ -70,7 +70,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * Two cycles of different sizes, back to back, on the same table: the second
+     * <p>Two cycles of different sizes, back to back, on the same table: the second
      * batch holds only the second cycle's ids. This is the shape that broke when
      * the batch was a field grown to the high-water mark - a cycle whose count
      * happened to equal the buffer's length handed the bean the whole buffer,
@@ -93,7 +93,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * Only the valid prefix of the sample is read - {@code count} is how many
+     * <p>Only the valid prefix of the sample is read - {@code count} is how many
      * entries the caller guarantees, and anything past it is untouched scratch.
      */
     @Test
@@ -105,7 +105,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * Two cycles never share one batch array.
+     * <p>Two cycles never share one batch array.
      * <p>The bean call is not the end of the story: while one cycle sits inside
      * {@code getThreadInfo}, another cycle can be filling the same buffer, and
      * the first then resolves ids the second wrote - or slots nobody wrote, which
@@ -123,7 +123,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * A cycle with nothing to name asks the bean for nothing - an empty batch,
+     * <p>A cycle with nothing to name asks the bean for nothing - an empty batch,
      * not a zero-length call that would still cost a bean round trip.
      */
     @Test
@@ -136,7 +136,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * Two cycles running at once never see each other's batch.
+     * <p>Two cycles running at once never see each other's batch.
      * <p>This is the case a contents check cannot show on its own: the defect
      * only appears while a second pass is filling the same buffer, so the test
      * runs the two passes concurrently and looks for a batch that holds an id of
@@ -194,7 +194,7 @@ public class TunerThreadCpuBatchTest {
     }
 
     /**
-     * A run of consecutive thread ids, as one cycle's sample.
+     * <p>A run of consecutive thread ids, as one cycle's sample.
      *
      * @param from the lowest thread id in the run, 1-based as the MXBean reports
      *             them

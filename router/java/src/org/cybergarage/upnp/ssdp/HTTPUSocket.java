@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import org.cybergarage.util.Debug;
 
 /**
- * UDP socket implementation for SSDP (Simple Service Discovery Protocol) communication.
+ * <p>UDP socket implementation for SSDP (Simple Service Discovery Protocol) communication.
  *
  * <p>This class provides UDP socket functionality specifically designed for SSDP operations in UPnP
  * networks. It handles both unicast and multicast UDP communication for device discovery and
@@ -39,11 +39,11 @@ public class HTTPUSocket {
     //	Member
     ////////////////////////////////////////////////
 
-    /** Socket the SSDP datagrams are sent and received on, null when not open. */
+    /** <p>Socket the SSDP datagrams are sent and received on, null when not open. */
     private DatagramSocket ssdpUniSock = null;
 
     /**
-     * Open a datagram socket on an ephemeral port, for SSDP unicast traffic.
+     * <p>Open a datagram socket on an ephemeral port, for SSDP unicast traffic.
      *
      * @return the socket SSDP datagrams are sent and received on, null if none is open
      */
@@ -56,14 +56,14 @@ public class HTTPUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Open a socket bound to any free local port.
+     * <p>Open a socket bound to any free local port.
      */
     public HTTPUSocket() {
         open();
     }
 
     /**
-     * Open a socket bound to a given local address and port.
+     * <p>Open a socket bound to a given local address and port.
      *
      * @param bindAddr the local address to bind the socket to, resolved by name
      * @param bindPort the local UDP port to bind, 0 for any free port
@@ -73,7 +73,7 @@ public class HTTPUSocket {
     }
 
     /**
-     * Open a socket bound to a given local port on any address.
+     * <p>Open a socket bound to a given local port on any address.
      *
      * @param bindPort the local UDP port to bind, 0 for any free port
      */
@@ -82,7 +82,7 @@ public class HTTPUSocket {
     }
 
     /**
-     * Close the socket when the object is garbage collected.
+     * <p>Close the socket when the object is garbage collected.
      */
     protected void finalize() {
         close();
@@ -95,7 +95,7 @@ public class HTTPUSocket {
     private String localAddr = "";
 
     /**
-     * Override the address this socket reports as its own.
+     * <p>Override the address this socket reports as its own.
      *
      * @param addr the address to report for this socket instead of the one it bound to
      */
@@ -104,7 +104,7 @@ public class HTTPUSocket {
     }
 
     /**
-     * Return the underlying datagram socket, for callers that need it directly.
+     * <p>Return the underlying datagram socket, for callers that need it directly.
      *
      * @return the open {@link DatagramSocket}, or null if the socket is closed
      * @since 1.8
@@ -114,7 +114,7 @@ public class HTTPUSocket {
     }
 
     /**
-     * Return the local address this socket reports.
+     * <p>Return the local address this socket reports.
      *
      * @return the address set by {@link #setLocalAddress}, else the bound address, or "" if closed
      */
@@ -130,7 +130,7 @@ public class HTTPUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Open a datagram socket on an ephemeral port, replacing any open socket.
+     * <p>Open a datagram socket on an ephemeral port, replacing any open socket.
      *
      * @return true if the socket was created, false if the bind failed
      */
@@ -148,7 +148,7 @@ public class HTTPUSocket {
     }
 
     /**
-     * Open a datagram socket bound to a local address and port.
+     * <p>Open a datagram socket bound to a local address and port.
      *
      * @param bindAddr the local address to bind the socket to, resolved by name
      * @param bindPort the local UDP port to bind, 0 for any free port
@@ -173,7 +173,7 @@ public class HTTPUSocket {
     }
 
     /**
-     * Open a datagram socket bound to a local port with address reuse allowed.
+     * <p>Open a datagram socket bound to a local port with address reuse allowed.
      *
      * @param bindPort the local UDP port to bind, 0 for any free port
      * @return true if the socket bound with address reuse, false if the bind failed
@@ -199,7 +199,7 @@ public class HTTPUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Close the socket and clear the reference to it.
+     * <p>Close the socket and clear the reference to it.
      *
      * @return true if the socket is now closed, false if closing it failed
      */
@@ -222,7 +222,7 @@ public class HTTPUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Send one SSDP message as a UDP datagram.
+     * <p>Send one SSDP message as a UDP datagram.
      *
      * @param addr the address to send to, resolved by name
      * @param port the UDP port to send to
@@ -254,7 +254,7 @@ public class HTTPUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Block until one datagram arrives, then wrap it as an SSDP packet.
+     * <p>Block until one datagram arrives, then wrap it as an SSDP packet.
      *
      * @return the packet that arrived, or null if the receive failed
      */
@@ -282,7 +282,7 @@ public class HTTPUSocket {
     ////////////////////////////////////////////////
 
     /**
-     * Return the local address this socket reports.
+     * <p>Return the local address this socket reports.
      *
      * @return the address set by setLocalAddress(), which is empty when unset
      */

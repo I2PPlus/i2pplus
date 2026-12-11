@@ -19,7 +19,7 @@ import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
 
 /**
- * Event logging utility with caching and file-based persistence.
+ * <p>Event logging utility with caching and file-based persistence.
  * <p>
  * Provides simple event logging for occasional router events
  * with efficient caching for read operations and file-based
@@ -40,107 +40,107 @@ import net.i2p.util.SystemVersion;
  */
 public class EventLog {
 
-    /** The router context the log belongs to. */
+    /** <p>The router context the log belongs to. */
     private final I2PAppContext _context;
-    /** File the events are appended to. */
+    /** <p>File the events are appended to. */
     private final File _file;
-    /** Event to cached map. */
+    /** <p>Event to cached map. */
     private final Map<String, SortedMap<Long, String>> _cache;
-    /** Event to starting time of cached map. */
+    /** <p>Event to starting time of cached map. */
     private final Map<String, Long> _cacheTime;
 
-    /** Max entries per cache type. */
+    /** <p>Max entries per cache type. */
     private static final int MAX_CACHE_ENTRIES = 32;
 
-    /** For convenience, not required. */
+    /** <p>For convenience, not required. */
     public static final String ABORTED = "aborted";
     /**
-     * Event recorded when floodfill is enabled on this router.
+     * <p>Event recorded when floodfill is enabled on this router.
      */
     public static final String BECAME_FLOODFILL = "becameFloodfill";
     /**
-     * Event recorded when the externally visible IP address changed.
+     * <p>Event recorded when the externally visible IP address changed.
      */
     public static final String CHANGE_IP = "changeIP";
     /**
-     * Event recorded when the externally visible port changed.
+     * <p>Event recorded when the externally visible port changed.
      */
     public static final String CHANGE_PORT = "changePort";
     /**
-     * Event recorded when the clock moved by over a minute, with the offset in ms.
+     * <p>Event recorded when the clock moved by over a minute, with the offset in ms.
      */
     public static final String CLOCK_SHIFT = "clockShift";
     /**
-     * Event recorded when the previous run ended in a crash.
+     * <p>Event recorded when the previous run ended in a crash.
      */
     public static final String CRASHED = "crashed";
     /**
-     * Event recorded for a critical router error.
+     * <p>Event recorded for a critical router error.
      */
     public static final String CRITICAL = "critical";
     /**
-     * Event recorded when the deadlock detector finds blocked threads.
+     * <p>Event recorded when the deadlock detector finds blocked threads.
      */
     public static final String DEADLOCK = "deadlock";
     /**
-     * Event recorded when a new router version is installed.
+     * <p>Event recorded when a new router version is installed.
      */
     public static final String INSTALLED = "installed";
     /**
-     * Event recorded when an update install attempt fails.
+     * <p>Event recorded when an update install attempt fails.
      */
     public static final String INSTALL_FAILED = "installFailed";
     /**
-     * Event recorded when the router gains or loses connectivity to the network.
+     * <p>Event recorded when the router gains or loses connectivity to the network.
      */
     public static final String NETWORK = "network";
     /**
-     * Event recorded when a new router identity is created.
+     * <p>Event recorded when a new router identity is created.
      */
     public static final String NEW_IDENT = "newIdent";
     /**
-     * Event recorded when floodfill is disabled on this router.
+     * <p>Event recorded when floodfill is disabled on this router.
      */
     public static final String NOT_FLOODFILL = "disabledFloodfill";
     /**
-     * Event recorded when the JVM runs out of memory.
+     * <p>Event recorded when the JVM runs out of memory.
      */
     public static final String OOM = "oom";
     /**
-     * Event recorded when reachability changes, as old then new status.
+     * <p>Event recorded when reachability changes, as old then new status.
      */
     public static final String REACHABILITY = "reachability";
     /**
-     * Event recorded when the router identity is rekeyed, with its new hash.
+     * <p>Event recorded when the router identity is rekeyed, with its new hash.
      */
     public static final String REKEYED = "rekeyed";
     /**
-     * Event recorded when reseeding acquires router infos, with the count.
+     * <p>Event recorded when reseeding acquires router infos, with the count.
      */
     public static final String RESEED = "reseed";
     /**
-     * Event recorded when the router performs a soft restart.
+     * <p>Event recorded when the router performs a soft restart.
      */
     public static final String SOFT_RESTART = "softRestart";
     /**
-     * Event recorded at startup with the running version.
+     * <p>Event recorded at startup with the running version.
      */
     public static final String STARTED = "started";
     /**
-     * Event recorded at shutdown with the exit reason.
+     * <p>Event recorded at shutdown with the exit reason.
      */
     public static final String STOPPED = "stopped";
     /**
-     * Event recorded at startup when the version differs from the last run.
+     * <p>Event recorded at startup when the version differs from the last run.
      */
     public static final String UPDATED = "updated";
     /**
-     * Event recorded when the watchdog warns of a stall.
+     * <p>Event recorded when the watchdog warns of a stall.
      */
     public static final String WATCHDOG = "watchdog";
 
     /**
-     * Evict oldest entries if cache exceeds limit.
+     * <p>Evict oldest entries if cache exceeds limit.
      */
     private synchronized void evictIfNeeded() {
         if (_cache.size() <= MAX_CACHE_ENTRIES)
@@ -161,7 +161,7 @@ public class EventLog {
     }
 
     /**
-     * Event log for the given file, which should be absolute.
+     * <p>Event log for the given file, which should be absolute.
      *
      * @param ctx router context, supplying the clock used to timestamp each event
      * @param file should be absolute
@@ -174,7 +174,7 @@ public class EventLog {
     }
 
     /**
-     * Append an event. Fails silently.
+     * <p>Append an event. Fails silently.
      *
      * @param event no spaces, e.g. "started"
      * @throws IllegalArgumentException if event contains a space or newline
@@ -184,7 +184,7 @@ public class EventLog {
     }
 
     /**
-     * Append an event. Fails silently.
+     * <p>Append an event. Fails silently.
      *
      * @param event no spaces or newlines, e.g. "started"
      * @param info no newlines, may be blank or null
@@ -209,7 +209,7 @@ public class EventLog {
     }
 
     /**
-     * Caches.
+     * <p>Caches.
      * Fails silently.
      *
      * @param event matching this event only, case sensitive
@@ -249,7 +249,7 @@ public class EventLog {
     }
 
     /**
-     * All events since a given time.
+     * <p>All events since a given time.
      * Does not cache. Fails silently.
      * Values in the returned map have the format "event[ info]".
      * Events do not contain spaces.
@@ -281,7 +281,7 @@ public class EventLog {
     }
 
     /**
-     * Timestamp of last event.
+     * <p>Timestamp of last event.
      *
      * @param event matching this event, case sensitive
      * @param since since this time, 0 for all

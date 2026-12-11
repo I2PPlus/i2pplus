@@ -4,7 +4,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Translate;
 
 /**
- * Configuration helper for I2PSnark standalone application user interface.
+ * <p>Configuration helper for I2PSnark standalone application user interface.
  *
  * <p>This class provides language selection functionality for the I2PSnark web interface when
  * running in standalone mode (with its own app context). It is a simplified version of the router
@@ -26,14 +26,14 @@ import net.i2p.util.Translate;
  */
 public class ConfigUIHelper {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ConfigUIHelper() {}
 
-    /** Marks a form control as already selected. */
+    /** <p>Marks a form control as already selected. */
     private static final String CHECKED = " selected ";
 
     /**
-     * Each language has the ISO code, the flag, the name, and the optional country name.
+     * <p>Each language has the ISO code, the flag, the name, and the optional country name.
      * Alphabetical by the English language name please (not by the ISO code). See
      * http://en.wikipedia.org/wiki/ISO_639-1 . Any language-specific flag added to the icon set
      * must be added to the top-level build.xml for the updater. As of 0.9.12, ISO 639-2
@@ -91,7 +91,7 @@ public class ConfigUIHelper {
     };
 
     /**
-     * Generates HTML select dropdown for language selection in I2PSnark standalone mode.
+     * <p>Generates HTML select dropdown for language selection in I2PSnark standalone mode.
      *
      * <p>Creates a &lt;select&gt; element containing all available languages with their display
      * names. The current language is pre-selected based on the I2P app context configuration.
@@ -165,7 +165,7 @@ public class ConfigUIHelper {
     }
 
     /**
-     * Determines if advanced mode features should be enabled.
+     * <p>Determines if advanced mode features should be enabled.
      *
      * <p>Currently hardcoded to return false, meaning advanced features like the "Debug: Find
      * untagged strings" language option are hidden. This method exists for future extensibility if

@@ -7,7 +7,7 @@ import java.io.ByteArrayOutputStream;
 import org.junit.Test;
 
 /**
- * Tests for the HTTP client proxy robustness helpers:
+ * <p>Tests for the HTTP client proxy robustness helpers:
  * the 503 service-unavailable response and the tunnel-pool fail-fast check.
  *
  * @since 0.9.70+

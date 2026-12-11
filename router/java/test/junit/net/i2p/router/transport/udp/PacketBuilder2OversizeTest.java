@@ -8,7 +8,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * When the SSU2 packet builder says a packet is larger than the peer's MTU.
+ * <p>When the SSU2 packet builder says a packet is larger than the peer's MTU.
  *
  * <p>The debug arm asked the question - {@code packet + header > MTU} - and the
  * info arm did not ask it at all. It sat in an {@code else if} on the same
@@ -25,13 +25,13 @@ import org.junit.Test;
 public class PacketBuilder2OversizeTest {
 
     /**
-     * Runs the cases. The helper under test is static and holds nothing, so no
+     * <p>Runs the cases. The helper under test is static and holds nothing, so no
      * session or peer is needed.
      */
     public PacketBuilder2OversizeTest() {
     }
 
-    /** A packet that fits the peer's MTU is not reported at all. */
+    /** <p>A packet that fits the peer's MTU is not reported at all. */
     @Test
     public void aPacketThatFitsReportsNothing() {
         assertNull(PacketBuilder2.oversizeLine(1400, 28, 1428, 1372, 1, true));
@@ -39,7 +39,7 @@ public class PacketBuilder2OversizeTest {
     }
 
     /**
-     * The boundary is inclusive: a packet whose bytes plus header equal the MTU
+     * <p>The boundary is inclusive: a packet whose bytes plus header equal the MTU
      * fit exactly and is not oversize. One byte more is.
      */
     @Test
@@ -50,7 +50,7 @@ public class PacketBuilder2OversizeTest {
     }
 
     /**
-     * The line says what the router did with the packet - it sends it, and the
+     * <p>The line says what the router did with the packet - it sends it, and the
      * peer retransmits what it cannot take - rather than leaving the reader to
      * work that out.
      */
@@ -64,7 +64,7 @@ public class PacketBuilder2OversizeTest {
     }
 
     /**
-     * The MTU is a value on the house separator, not a parenthetical glued to the
+     * <p>The MTU is a value on the house separator, not a parenthetical glued to the
      * sentence, and the only brackets on the line are the leading transport tag.
      */
     @Test
@@ -76,7 +76,7 @@ public class PacketBuilder2OversizeTest {
     }
 
     /**
-     * The payload breakdown belongs to the lower level only - the two levels
+     * <p>The payload breakdown belongs to the lower level only - the two levels
      * report the same event, and only one of them carries the fragments.
      */
     @Test

@@ -9,7 +9,7 @@ import java.util.Map;
 import org.junit.Test;
 
 /**
- * Conformance tests for the {@link TuningHelper} param label and description tables.
+ * <p>Conformance tests for the {@link TuningHelper} param label and description tables.
  *
  * <p>The console falls back to the raw param name when a label is absent and to an empty
  * description when one is absent, so a {@code Tuner} param added without matching entries
@@ -30,7 +30,7 @@ import org.junit.Test;
 public class TuningHelperParamConformanceTest {
 
     /**
-     * Maximum length, in characters, of any single param description.
+     * <p>Maximum length, in characters, of any single param description.
      *
      * <p>These strings render beside a control on the tuning page, so a longer one
      * visibly stretches the row. The existing table's longest entry is 67 and the
@@ -47,7 +47,7 @@ public class TuningHelperParamConformanceTest {
         return rv;
     }
 
-    /** A label without a description renders as an unexplained slider. */
+    /** <p>A label without a description renders as an unexplained slider. */
     @Test
     public void testEveryLabelHasADescription() {
         List<String> missing = keysMissingFrom(TuningHelper.PARAM_DESCRIPTIONS,
@@ -55,7 +55,7 @@ public class TuningHelperParamConformanceTest {
         assertTrue("labels with no description: " + missing, missing.isEmpty());
     }
 
-    /** A description with no label is unreachable from the console. */
+    /** <p>A description with no label is unreachable from the console. */
     @Test
     public void testEveryDescriptionHasALabel() {
         List<String> missing = keysMissingFrom(TuningHelper.DISPLAY_NAMES,
@@ -63,13 +63,13 @@ public class TuningHelperParamConformanceTest {
         assertTrue("descriptions with no label: " + missing, missing.isEmpty());
     }
 
-    /** The tables must describe the same number of params. */
+    /** <p>The tables must describe the same number of params. */
     @Test
     public void testTableSizesMatch() {
         assertEquals(TuningHelper.DISPLAY_NAMES.size(), TuningHelper.PARAM_DESCRIPTIONS.size());
     }
 
-    /** Blank labels render as an empty control. */
+    /** <p>Blank labels render as an empty control. */
     @Test
     public void testNoBlankLabels() {
         for (Map.Entry<String, String> e : TuningHelper.DISPLAY_NAMES.entrySet()) {
@@ -78,7 +78,7 @@ public class TuningHelperParamConformanceTest {
         }
     }
 
-    /** Blank descriptions are worse than none: they look intentional. */
+    /** <p>Blank descriptions are worse than none: they look intentional. */
     @Test
     public void testNoBlankDescriptions() {
         for (Map.Entry<String, String> e : TuningHelper.PARAM_DESCRIPTIONS.entrySet()) {
@@ -87,7 +87,7 @@ public class TuningHelperParamConformanceTest {
         }
     }
 
-    /** A description longer than the house limit distorts the tuning page layout. */
+    /** <p>A description longer than the house limit distorts the tuning page layout. */
     @Test
     public void testDescriptionsWithinLengthLimit() {
         List<String> tooLong = new ArrayList<>();
@@ -100,7 +100,7 @@ public class TuningHelperParamConformanceTest {
                    tooLong.isEmpty());
     }
 
-    /** A description that runs to several sentences has the same effect as being too long. */
+    /** <p>A description that runs to several sentences has the same effect as being too long. */
     @Test
     public void testDescriptionsAreSingleSentence() {
         List<String> multi = new ArrayList<>();
@@ -116,7 +116,7 @@ public class TuningHelperParamConformanceTest {
     }
 
     /**
-     * A label identical to the raw param name means the entry was added but never
+     * <p>A label identical to the raw param name means the entry was added but never
      * humanized, which is the same user-visible result as no label at all.
      */
     @Test
@@ -129,7 +129,7 @@ public class TuningHelperParamConformanceTest {
     }
 
     /**
-     * The streaming params whose values this build changed behaviour for. Pinning them
+     * <p>The streaming params whose values this build changed behaviour for. Pinning them
      * here means a future rename cannot silently drop their console labelling.
      */
     @Test
@@ -148,7 +148,7 @@ public class TuningHelperParamConformanceTest {
     }
 
     /**
-     * The two edges of the build-concurrency hysteresis band. They are a pair - the
+     * <p>The two edges of the build-concurrency hysteresis band. They are a pair - the
      * ceiling is cut above the throttle edge and climbs back below the restore edge -
      * and only the throttle one had a label until the restore edge became a Tuner
      * parameter, so an operator looking at the tuning page saw one edge of a band and
@@ -163,7 +163,7 @@ public class TuningHelperParamConformanceTest {
         }
     }
 
-    /** Lowering the restore edge holds build slots cut longer, so say which way. */
+    /** <p>Lowering the restore edge holds build slots cut longer, so say which way. */
     @Test
     public void testRestoreEdgeDescriptionStatesDirection() {
         String d = TuningHelper.PARAM_DESCRIPTIONS.get("tunnel.build.concurrencyRestore");
@@ -172,7 +172,7 @@ public class TuningHelperParamConformanceTest {
                    d.toLowerCase().contains("lower") || d.toLowerCase().contains("higher"));
     }
 
-    /** The two growth factors invert the Tuner scale, so the label must say which way is faster. */
+    /** <p>The two growth factors invert the Tuner scale, so the label must say which way is faster. */
     @Test
     public void testGrowthFactorDescriptionsStateDirection() {
         String ss = TuningHelper.PARAM_DESCRIPTIONS.get("i2p.streaming.slowStartGrowthRateFactor");

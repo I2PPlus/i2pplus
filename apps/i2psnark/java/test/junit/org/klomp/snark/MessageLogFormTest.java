@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins how a protocol message renders in a log line: the protocol name on its own,
+ * <p>Pins how a protocol message renders in a log line: the protocol name on its own,
  * and what it carried as {@code key: value} pairs with units. The form the log used
  * to print, {@code Sending [peer]: REQUEST(27,0,16384)}, names nothing a reader can
  * act on, and its brackets are the form the console log viewer parses as a
@@ -16,12 +16,12 @@ import org.junit.Test;
 public class MessageLogFormTest {
 
     /**
-     * Test instance; every test builds a message and reads its form back.
+     * <p>Test instance; every test builds a message and reads its form back.
      */
     public MessageLogFormTest() {
     }
 
-    /** A request names the piece, the offset and the size, each with its unit. */
+    /** <p>A request names the piece, the offset and the size, each with its unit. */
     @Test
     public void requestFieldsBecomeKeyValuesWithUnits() {
         Message m = new Message(Message.REQUEST, 1044, 28672, 16384);
@@ -29,7 +29,7 @@ public class MessageLogFormTest {
         assertEquals(" -> Piece: 1044 * Offset: 28672 bytes * Size: 16384 bytes", m.logArgs());
     }
 
-    /** The other three block messages render the same way, so one reading covers all. */
+    /** <p>The other three block messages render the same way, so one reading covers all. */
     @Test
     public void blockMessagesShareOneForm() {
         assertEquals("PIECE", new Message(Message.PIECE, 27, 0, 16384).typeName());
@@ -41,7 +41,7 @@ public class MessageLogFormTest {
         }
     }
 
-    /** A have names the piece and nothing else. */
+    /** <p>A have names the piece and nothing else. */
     @Test
     public void haveNamesOnlyItsPiece() {
         assertEquals(" -> Piece: 27", new Message(Message.HAVE, 27).logArgs());
@@ -50,7 +50,7 @@ public class MessageLogFormTest {
     }
 
     /**
-     * A PORT message keeps the UDP port in the field the other messages use for the
+     * <p>A PORT message keeps the UDP port in the field the other messages use for the
      * piece index, and the log has to say port, not piece.
      */
     @Test
@@ -60,7 +60,7 @@ public class MessageLogFormTest {
         assertEquals(" -> Port: 8765", m.logArgs());
     }
 
-    /** A message with no fields gets no arrow and no segments. */
+    /** <p>A message with no fields gets no arrow and no segments. */
     @Test
     public void fieldlessMessagesCarryNothing() {
         for (byte type : new byte[] {Message.CHOKE, Message.UNCHOKE, Message.INTERESTED,
@@ -72,7 +72,7 @@ public class MessageLogFormTest {
         }
     }
 
-    /** An extension message names the payload size, never the payload. */
+    /** <p>An extension message names the payload size, never the payload. */
     @Test
     public void extensionNamesItsSizeNotItsPayload() {
         Message m = new Message(15, new byte[] {1, 2, 3, 4});
@@ -81,7 +81,7 @@ public class MessageLogFormTest {
     }
 
     /**
-     * The old comma-tuple form of {@code toString()} is unchanged, so anything that
+     * <p>The old comma-tuple form of {@code toString()} is unchanged, so anything that
      * parses or prints a message outside the log keeps what it had.
      */
     @Test
@@ -91,7 +91,7 @@ public class MessageLogFormTest {
         assertEquals("CHOKE", new Message(Message.CHOKE).toString());
     }
 
-    /** An unrecognised type is named in prose with its number, never as an empty name. */
+    /** <p>An unrecognised type is named in prose with its number, never as an empty name. */
     @Test
     public void unknownTypeIsNamedWithItsNumber() {
         Message m = new Message((byte) 99);

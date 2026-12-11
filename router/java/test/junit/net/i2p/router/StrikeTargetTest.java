@@ -16,7 +16,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * A bad-packet or port-hop strike from an established peer is charged to the
+ * <p>A bad-packet or port-hop strike from an established peer is charged to the
  * address the packet was received from. The hosts a peer publishes in its own
  * RouterInfo are the peer's to write, and the first of them is not where the
  * packets came from, so a strike counted against a published address lets the
@@ -27,21 +27,21 @@ import org.junit.Test;
  */
 public class StrikeTargetTest {
 
-    /** The context every case runs on, with the two strike bans turned on. */
+    /** <p>The context every case runs on, with the two strike bans turned on. */
     private static RouterContext _context;
-    /** The banlist under test, built after the strike bans were enabled. */
+    /** <p>The banlist under test, built after the strike bans were enabled. */
     private static Banlist _banlist;
-    /** The blocklist a third strike writes to. */
+    /** <p>The blocklist a third strike writes to. */
     private static Blocklist _blocklist;
-    /** Counts up so each case uses its own pair of addresses. */
+    /** <p>Counts up so each case uses its own pair of addresses. */
     private static int _case;
-    /** The two switches the strike counters are gated on. */
+    /** <p>The two switches the strike counters are gated on. */
     private static final String[] PROPS = {"router.banlist.enableBadPacketBan", "router.banlist.enablePortHoppingBan"};
-    /** What those switches were set to before this class ran, null where unset. */
+    /** <p>What those switches were set to before this class ran, null where unset. */
     private static String[] _saved;
 
     /**
-     * Turns both strike bans on, builds the shared context and a banlist that
+     * <p>Turns both strike bans on, builds the shared context and a banlist that
      * reads those switches, and skips the class when no context can be created.
      */
     @BeforeClass
@@ -57,7 +57,7 @@ public class StrikeTargetTest {
         _blocklist = _context.blocklist();
     }
 
-    /** Puts the two strike bans back as the rest of the suite left them. */
+    /** <p>Puts the two strike bans back as the rest of the suite left them. */
     @AfterClass
     public static void tearDownClass() {
         for (int i = 0; i < PROPS.length; i++) {
@@ -66,11 +66,11 @@ public class StrikeTargetTest {
         }
     }
 
-    /** Holds no state of its own; the state is the shared context. */
+    /** <p>Holds no state of its own; the state is the shared context. */
     public StrikeTargetTest() {}
 
     /**
-     * A fresh peer hash for the case being built, and the case counter every
+     * <p>A fresh peer hash for the case being built, and the case counter every
      * address helper below reads. Never the all-zeros or FAKE hash the banlist
      * bans forever at construction.
      *
@@ -83,7 +83,7 @@ public class StrikeTargetTest {
     }
 
     /**
-     * The address the misbehaving packets are actually seen on, unique per case.
+     * <p>The address the misbehaving packets are actually seen on, unique per case.
      *
      * @return a TEST-NET-2 address
      */
@@ -92,7 +92,7 @@ public class StrikeTargetTest {
     }
 
     /**
-     * The address the peer publishes first in its RouterInfo, belonging to
+     * <p>The address the peer publishes first in its RouterInfo, belonging to
      * someone else, unique per case.
      *
      * @return a TEST-NET-1 address
@@ -102,7 +102,7 @@ public class StrikeTargetTest {
     }
 
     /**
-     * Puts a RouterInfo for the peer in the local netdb whose first published
+     * <p>Puts a RouterInfo for the peer in the local netdb whose first published
      * address names {@link #publishedIP()} - the shape the attack takes, an
      * address of someone else listed ahead of the peer's own.
      *
@@ -122,7 +122,7 @@ public class StrikeTargetTest {
     }
 
     /**
-     * Three bad-packet strikes block the address they were received from, and
+     * <p>Three bad-packet strikes block the address they were received from, and
      * leave the address the peer published alone.
      */
     @Test
@@ -141,7 +141,7 @@ public class StrikeTargetTest {
     }
 
     /**
-     * Three port-hop strikes block the address the path response was received
+     * <p>Three port-hop strikes block the address the path response was received
      * from, and leave the address the peer published alone.
      */
     @Test
@@ -160,7 +160,7 @@ public class StrikeTargetTest {
     }
 
     /**
-     * A peer whose RouterInfo is not in the local netdb still has the address it
+     * <p>A peer whose RouterInfo is not in the local netdb still has the address it
      * was seen on blocked - the strike does not depend on the netdb at all.
      */
     @Test
@@ -174,7 +174,7 @@ public class StrikeTargetTest {
     }
 
     /**
-     * One strike short of the threshold blocks nothing, so the counter, and not
+     * <p>One strike short of the threshold blocks nothing, so the counter, and not
      * the address choice, is what decides the ban.
      */
     @Test

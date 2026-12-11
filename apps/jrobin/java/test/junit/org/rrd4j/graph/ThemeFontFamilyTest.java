@@ -9,7 +9,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Tests that graph text takes its face from the console's font variables.
+ * <p>Tests that graph text takes its face from the console's font variables.
  *
  * <p>The serialiser collapses {@code font-family:monospace} and {@code font-family:sans-serif}
  * into the classes {@code .mono} and {@code .sans}. Those classes used to name a face outright
@@ -26,11 +26,11 @@ import static org.junit.Assert.*;
  */
 public class ThemeFontFamilyTest {
 
-    /** A family that is not a CSS generic name, so the extraction leaves it alone. */
+    /** <p>A family that is not a CSS generic name, so the extraction leaves it alone. */
     private static final String NAMED_FAMILY = "DejaVu Sans Mono";
 
     /**
-     * Both classes must read the console's variables rather than naming a face.
+     * <p>Both classes must read the console's variables rather than naming a face.
      *
      * <p>This is the check that was missing. It fails on the old behaviour, and it keeps
      * failing if the hardcoded stacks are ever pasted back in.
@@ -54,7 +54,7 @@ public class ThemeFontFamilyTest {
     }
 
     /**
-     * Each variable needs a fallback, for a document that failed to load the stylesheet.
+     * <p>Each variable needs a fallback, for a document that failed to load the stylesheet.
      *
      * <p>An unresolved {@code var()} makes the whole declaration invalid at computed-value
      * time, so a missing stylesheet would leave the text with no family at all rather than a
@@ -73,7 +73,7 @@ public class ThemeFontFamilyTest {
     }
 
     /**
-     * The stylesheet carrying those variables has to be linked, or the vars are unset.
+     * <p>The stylesheet carrying those variables has to be linked, or the vars are unset.
      *
      * <p>This is what makes the whole approach work, and it is a link rather than an inherited
      * property precisely because the document is isolated.
@@ -89,7 +89,7 @@ public class ThemeFontFamilyTest {
     }
 
     /**
-     * A family that is not generic survives on the element itself.
+     * <p>A family that is not generic survives on the element itself.
      *
      * <p>The extraction only rewrites the two generic spellings, so naming a physical face
      * keeps it - which is the escape hatch for a graph that wants to differ from the page.
@@ -105,7 +105,7 @@ public class ThemeFontFamilyTest {
     }
 
     /**
-     * The body of one rule from the emitted style block, or "" when it is absent.
+     * <p>The body of one rule from the emitted style block, or "" when it is absent.
      *
      * @param style the style block to search, as emitted by the SVG serializer
      * @param selector the rule to look for, with its leading dot, e.g. {@code .mono}
@@ -119,7 +119,7 @@ public class ThemeFontFamilyTest {
     }
 
     /**
-     * The whole style block of a graph drawn in the monospace family.
+     * <p>The whole style block of a graph drawn in the monospace family.
      *
      * @return the opening style tag and the rules that follow it, stopping just
      *         before the closing style tag
@@ -135,7 +135,7 @@ public class ThemeFontFamilyTest {
     }
 
     /**
-     * Render a graph carrying one text element in one family.
+     * <p>Render a graph carrying one text element in one family.
      *
      * @param family the family to ask for, in the form {@code new Font} would take
      * @return the SVG as a string

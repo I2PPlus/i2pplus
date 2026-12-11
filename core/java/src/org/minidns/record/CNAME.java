@@ -17,13 +17,13 @@ import java.io.DataInputStream;
 import java.io.IOException;
 
 /**
- * DNS CNAME (Canonical Name) record payload.<br>
+ * <p>DNS CNAME (Canonical Name) record payload.<br>
  * Maps an alias domain name to a canonical domain name for DNS resolution.
  */
 public class CNAME extends RRWithTarget {
 
     /**
-     * Parse a CNAME record from a data stream.
+     * <p>Parse a CNAME record from a data stream.
      *
      * @param dis the data input stream
      * @param data the raw record data
@@ -36,7 +36,7 @@ public class CNAME extends RRWithTarget {
     }
 
     /**
-     * Create a CNAME record from a string target.
+     * <p>Create a CNAME record from a string target.
      *
      * @param target the target domain name
      */
@@ -45,7 +45,7 @@ public class CNAME extends RRWithTarget {
     }
 
     /**
-     * Create a CNAME record from a DnsName target.
+     * <p>Create a CNAME record from a DnsName target.
      *
      * @param target the target domain name
      */

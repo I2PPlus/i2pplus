@@ -17,7 +17,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 
 /**
- * A file from a torrent is data, not a page of the console.
+ * <p>A file from a torrent is data, not a page of the console.
  *
  * <p>Snark serves the download directory from the console's own host and port, so
  * an index.html inside a torrent is a same-origin document: its script can read the
@@ -30,21 +30,21 @@ import org.mockito.ArgumentCaptor;
  */
 public class DownloadedFileIsolationTest {
 
-    /** The type every active document is demoted to. */
+    /** <p>The type every active document is demoted to. */
     private static final String INERT = "application/octet-stream";
 
-    /** The servlet whose MIME table and header writer are under test. */
+    /** <p>The servlet whose MIME table and header writer are under test. */
     private static BasicServlet _servlet;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public DownloadedFileIsolationTest() {}
 
     /**
-     * A servlet to ask about MIME types and to write headers with. No war and no
+     * <p>A servlet to ask about MIME types and to write headers with. No war and no
      * context beyond the global one.
      */
     @BeforeClass
@@ -53,7 +53,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * The content type a file of that name is served as, before isolation.
+     * <p>The content type a file of that name is served as, before isolation.
      *
      * @param name the file name, extension decides the type
      * @return the MIME type the servlet maps that name to
@@ -64,7 +64,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * Content for one downloaded file. FileContent is private to the servlet, so it
+     * <p>Content for one downloaded file. FileContent is private to the servlet, so it
      * is built by reflection rather than by widening its visibility for the tests.
      *
      * @param name the file name; only the name matters, the file need not exist
@@ -83,7 +83,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * Content that did not come from a torrent - the webapp's own resource shape -
+     * <p>Content that did not come from a torrent - the webapp's own resource shape -
      * so the isolation must not touch it.
      *
      * @param type the type it reports
@@ -112,7 +112,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * A response that records nothing but what the writer puts on it.
+     * <p>A response that records nothing but what the writer puts on it.
      *
      * @return a mocked response with no content type set in advance
      */
@@ -123,7 +123,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * The types that run as documents or scripts all come back inert, whatever the
+     * <p>The types that run as documents or scripts all come back inert, whatever the
      * charset or the parameter list after them.
      */
     @Test
@@ -136,7 +136,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * The types the console displays inline stay themselves: snark's own pages show
+     * <p>The types the console displays inline stay themselves: snark's own pages show
      * images, video, audio and text from the torrent.
      */
     @Test
@@ -149,7 +149,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * A downloaded HTML file is served as bytes with an attachment disposition, so
+     * <p>A downloaded HTML file is served as bytes with an attachment disposition, so
      * it cannot render, and under a policy that allows it no script at all.
      *
      * @throws IOException on a reflection or MIME lookup failure
@@ -169,7 +169,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * A downloaded image keeps its type and stays inline - only the isolation
+     * <p>A downloaded image keeps its type and stays inline - only the isolation
      * headers go on it.
      *
      * @throws IOException on a reflection or MIME lookup failure
@@ -184,7 +184,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * A downloaded file is not immutable: the same name in the download directory
+     * <p>A downloaded file is not immutable: the same name in the download directory
      * can belong to the next torrent, and a pinned copy would come back with the
      * old type and the old isolation.
      *
@@ -203,7 +203,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * The webapp's own resources are not files from a torrent: they keep their type,
+     * <p>The webapp's own resources are not files from a torrent: they keep their type,
      * their scripts and their caching, and take none of the isolation headers.
      *
      * @throws IOException on a reflection or MIME lookup failure
@@ -219,7 +219,7 @@ public class DownloadedFileIsolationTest {
     }
 
     /**
-     * A revalidated download answers 304 after a response.reset(), which took the
+     * <p>A revalidated download answers 304 after a response.reset(), which took the
      * isolation headers off with everything else - and the browser keeps the copy it
      * is being told to reuse, so they have to go back on.
      *

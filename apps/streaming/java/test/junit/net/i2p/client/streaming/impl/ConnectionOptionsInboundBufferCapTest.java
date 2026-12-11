@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests for the bound applied to the router-wide inbound buffer cap,
+ * <p>Tests for the bound applied to the router-wide inbound buffer cap,
  * {@link ConnectionOptions#inboundBufferCap(int, long)}. The cap is per inbound
  * stream, and the ceiling used to be a constant, so the same 64 MiB was allowed
  * to a 4 GiB router and to a 128 MiB one.
@@ -13,7 +13,7 @@ import org.junit.Test;
 public class ConnectionOptionsInboundBufferCapTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The class holds no per-test state; every case calls the static
      * decision with its own heap reading.
      *
@@ -22,7 +22,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     public ConnectionOptionsInboundBufferCapTest() {}
 
     /**
-     * A request inside both bounds is taken as written, at both ends of the
+     * <p>A request inside both bounds is taken as written, at both ends of the
      * ladder the Tuner walks.
      */
     @Test
@@ -35,7 +35,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * On a router with heap to spare, the absolute bound still applies, so the
+     * <p>On a router with heap to spare, the absolute bound still applies, so the
      * heap share cannot buy a buffer larger than the parameter has ever allowed.
      */
     @Test
@@ -48,7 +48,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * The measured case: this router runs a 4 GiB heap, and the cap sat on its
+     * <p>The measured case: this router runs a 4 GiB heap, and the cap sat on its
      * 64 MiB ceiling - half the heap for one inbound stream, with 1,024 stream
      * slots behind it. The heap share bounds it at 64 MiB there, which is where
      * it already was, so a large heap changes nothing.
@@ -61,7 +61,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * A small router is where the constant was wrong: a 128 MiB heap allowed one
+     * <p>A small router is where the constant was wrong: a 128 MiB heap allowed one
      * inbound stream to buffer half of it, so the cap now follows the heap.
      */
     @Test
@@ -75,7 +75,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * Below the floor the share is not the answer: a router whose heap cannot
+     * <p>Below the floor the share is not the answer: a router whose heap cannot
      * cover the share still gets the smallest workable buffer, so a stream is
      * never starved below a window's worth of messages.
      */
@@ -90,7 +90,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * A small heap binds the cap well before the floor is reached: a 64 MiB heap
+     * <p>A small heap binds the cap well before the floor is reached: a 64 MiB heap
      * allows 1 MiB a stream, where the constant allowed 64 MiB - the whole heap.
      */
     @Test
@@ -100,7 +100,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * A request below the floor is raised to it, whichever way the Tuner walked
+     * <p>A request below the floor is raised to it, whichever way the Tuner walked
      * the parameter, so a mis-set value cannot leave a stream unable to hold its
      * own window.
      */
@@ -116,7 +116,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * A runtime that cannot report a heap - zero or less from
+     * <p>A runtime that cannot report a heap - zero or less from
      * {@link net.i2p.util.SystemVersion#getMaxMemory()} - keeps the absolute
      * bound rather than collapsing every cap to the floor.
      */
@@ -130,7 +130,7 @@ public class ConnectionOptionsInboundBufferCapTest {
     }
 
     /**
-     * The bounds are consistent: the floor never exceeds the ceiling, and the
+     * <p>The bounds are consistent: the floor never exceeds the ceiling, and the
      * decision is monotonic in the request, so the Tuner's hill-climb cannot
      * oscillate between two readings of the same value.
      */

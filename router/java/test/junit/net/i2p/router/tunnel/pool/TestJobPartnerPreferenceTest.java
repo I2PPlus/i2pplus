@@ -10,7 +10,7 @@ import net.i2p.router.TunnelTestStatus;
 import org.junit.Test;
 
 /**
- * Contract tests for {@link TunnelPool#partnerPreferenceTier(TunnelInfo)}.
+ * <p>Contract tests for {@link TunnelPool#partnerPreferenceTier(TunnelInfo)}.
  *
  * <p>A test round is a composite of the tunnel under test and the partner its
  * reply arrives through, and one pass/fail bit cannot separate them.  Choosing
@@ -35,7 +35,7 @@ public class TestJobPartnerPreferenceTest {
         return t;
     }
 
-    /** GOOD plus real traffic is the only tier that proves the tunnel works. */
+    /** <p>GOOD plus real traffic is the only tier that proves the tunnel works. */
     @Test
     public void goodAndLiveIsTheBestTier() {
         assertEquals(0, TunnelPool.partnerPreferenceTier(
@@ -55,7 +55,7 @@ public class TestJobPartnerPreferenceTest {
     }
 
     /**
-     * The floor must be the previous behaviour: anything passing the scan
+     * <p>The floor must be the previous behaviour: anything passing the scan
      * gates is still selectable.  If a candidate can score no worse than the
      * old uniform-random choice, this preference cannot reject a working
      * partner and therefore cannot make the round trip worse.
@@ -69,7 +69,7 @@ public class TestJobPartnerPreferenceTest {
     }
 
     /**
-     * Receiving traffic is the strongest available proof, so a tunnel that has
+     * <p>Receiving traffic is the strongest available proof, so a tunnel that has
      * received some outranks one that has only sent.  Both count as live: for
      * an inbound partner, receiving data means its gateway is delivering, which
      * is precisely the property the status gates cannot see.
@@ -82,7 +82,7 @@ public class TestJobPartnerPreferenceTest {
                 tunnel(TunnelTestStatus.UNTESTED, 0L, 5_000L)));
     }
 
-    /** A FAILING tunnel should not outrank an untested one purely on traffic. */
+    /** <p>A FAILING tunnel should not outrank an untested one purely on traffic. */
     @Test
     public void failingIsNotPromotedToTheTopTier() {
         assertTrue(TunnelPool.partnerPreferenceTier(

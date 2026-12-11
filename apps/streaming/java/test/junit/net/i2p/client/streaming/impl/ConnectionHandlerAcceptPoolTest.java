@@ -17,7 +17,7 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
 /**
- * Tests that a listening period actually has the accept pool it asks for.
+ * <p>Tests that a listening period actually has the accept pool it asks for.
  *
  * <p>The accept worker loop tests whether the handler is active as its first
  * instruction, and {@code setActive(true)} used to start the pool before it
@@ -40,22 +40,22 @@ import org.mockito.stubbing.Answer;
  */
 public class ConnectionHandlerAcceptPoolTest {
 
-    /** Where the handler's own source sits in the tree, for the wiring assertions. */
+    /** <p>Where the handler's own source sits in the tree, for the wiring assertions. */
     private static final String HANDLER_PATH =
         "apps/streaming/java/src/net/i2p/client/streaming/impl/ConnectionHandler.java";
-    /** The same file as seen from a test run rooted inside the module. */
+    /** <p>The same file as seen from a test run rooted inside the module. */
     private static final String HANDLER_PATH_SHORT =
         "src/net/i2p/client/streaming/impl/ConnectionHandler.java";
 
-    /** Context supplying the log and the clock. */
+    /** <p>Context supplying the log and the clock. */
     private I2PAppContext _ctx;
-    /** Manager the handler hands SYNs to. */
+    /** <p>Manager the handler hands SYNs to. */
     private ConnectionManager _mgr;
-    /** Timer the handler arms its sweeper on; nothing is run from it here. */
+    /** <p>Timer the handler arms its sweeper on; nothing is run from it here. */
     private SimpleTimer2 _timer;
 
     /**
-     * Collaborators bare enough to run an accept worker against: the timer is
+     * <p>Collaborators bare enough to run an accept worker against: the timer is
      * never executed, the manager only ever sees the SYN handed to it.
      */
     @Before
@@ -72,7 +72,7 @@ public class ConnectionHandlerAcceptPoolTest {
     }
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
@@ -80,7 +80,7 @@ public class ConnectionHandlerAcceptPoolTest {
     public ConnectionHandlerAcceptPoolTest() {}
 
     /**
-     * The workers a period starts stay alive for the period.
+     * <p>The workers a period starts stay alive for the period.
      *
      * <p>They are counted the instant they are started, so the count alone is
      * not enough: what the defect left behind was a pool that had already
@@ -110,7 +110,7 @@ public class ConnectionHandlerAcceptPoolTest {
     }
 
     /**
-     * A SYN that arrives during a listening period is taken by that period's own
+     * <p>A SYN that arrives during a listening period is taken by that period's own
      * pool, with no queue pressure needed to provoke a worker.
      *
      * @throws Exception if the hand-off does not happen
@@ -140,7 +140,7 @@ public class ConnectionHandlerAcceptPoolTest {
     }
 
     /**
-     * A worker still holding a SYN from the previous listening period is still a
+     * <p>A worker still holding a SYN from the previous listening period is still a
      * live worker, and the next period has to count it.
      *
      * <p>The shutdown interrupts it and drops it from the thread list, but it
@@ -199,7 +199,7 @@ public class ConnectionHandlerAcceptPoolTest {
     }
 
     /**
-     * The line that opens a listening period names the pool it opened and the
+     * <p>The line that opens a listening period names the pool it opened and the
      * cap the queue will stop at.
      */
     @Test
@@ -214,7 +214,7 @@ public class ConnectionHandlerAcceptPoolTest {
     }
 
     /**
-     * The report is actually made when the period opens, not just available.
+     * <p>The report is actually made when the period opens, not just available.
      */
     @Test
     public void theListeningPeriodReportsItsPool() {
@@ -225,7 +225,7 @@ public class ConnectionHandlerAcceptPoolTest {
     }
 
     /**
-     * Reads the handler's own source, for the assertions that pin wiring rather
+     * <p>Reads the handler's own source, for the assertions that pin wiring rather
      * than behaviour.
      *
      * @return the source text, or null if it is not where this test run can see it
@@ -242,7 +242,7 @@ public class ConnectionHandlerAcceptPoolTest {
     }
 
     /**
-     * Waits for the live-worker count to fall to the given value.
+     * <p>Waits for the live-worker count to fall to the given value.
      *
      * @param handler the handler to watch
      * @param wanted the count to wait for

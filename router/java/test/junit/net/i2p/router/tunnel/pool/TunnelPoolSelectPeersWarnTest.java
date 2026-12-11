@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Rate-limit semantics for the selectPeers-failure WARN: silent before
+ * <p>Rate-limit semantics for the selectPeers-failure WARN: silent before
  * 3 minutes of uptime (peers still being discovered), at most one WARN
  * per 60s interval per pool afterwards.
  *

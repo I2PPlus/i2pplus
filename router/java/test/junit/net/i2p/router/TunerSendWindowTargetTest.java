@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure CWIN growth/shrink decision {@link Tuner#sendWindowTarget},
+ * <p>Tests the pure CWIN growth/shrink decision {@link Tuner#sendWindowTarget},
  * extracted from {@code MaxSendWindowParam#computeTarget}.
  *
  * <p>Covers priority ordering (memory-critical shrink beats growth; death
@@ -26,7 +26,7 @@ public class TunerSendWindowTargetTest {
     private static final int BASE = 512 * 1024;
 
     /**
-     * Neat defaults: everything healthy, no signal.
+     * <p>Neat defaults: everything healthy, no signal.
      *
      * @param current the CWIN being adjusted, in bytes
      * @param observed the {@code udp.avgSendWindow} usage in bytes, also fed to the

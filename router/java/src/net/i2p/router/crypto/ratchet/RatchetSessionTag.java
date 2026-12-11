@@ -4,19 +4,20 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 
 /**
+ * <p>
  * 8-byte session tag for ratchet protocol messages with efficient long-based storage representation for memory optimization
  * Does not extend SessionTag or DataStructure to save space.
  *
  * @since 0.9.44
  */
 public class RatchetSessionTag {
-    /** Length of the tag in bytes. */
+    /** <p>Length of the tag in bytes. */
     public static final int LENGTH = 8;
 
-    /** The 64-bit session tag value. */
+    /** <p>The 64-bit session tag value. */
     private final long _data;
     /**
-     * Tag from a long value for compact 8-byte storage.
+     * <p>Tag from a long value for compact 8-byte storage.
      *
      * @param val the 64-bit tag value, stored as-is
      */
@@ -26,7 +27,7 @@ public class RatchetSessionTag {
     }
 
     /**
-     * First 8 bytes of the given value are copied; the reference is not kept.
+     * <p>First 8 bytes of the given value are copied; the reference is not kept.
      *
      * @param val will copy the first 8 bytes. Reference will not be kept.
      */
@@ -37,7 +38,7 @@ public class RatchetSessionTag {
     }
 
     /**
-     * The tag as a byte array.
+     * <p>The tag as a byte array.
      *
      * @return data as a byte array
      */
@@ -48,7 +49,7 @@ public class RatchetSessionTag {
     }
 
     /**
-     * The tag as a long value.
+     * <p>The tag as a long value.
      *
      * @return data as a long value
      * @since 0.9.46
@@ -57,7 +58,7 @@ public class RatchetSessionTag {
         return _data;
     }
     /**
-     * Return the fixed length of the tag.
+     * <p>Return the fixed length of the tag.
      *
      * @return 8, the same as {@link #LENGTH}
      */
@@ -66,7 +67,7 @@ public class RatchetSessionTag {
     }
 
     /**
-     * 12 chars.
+     * <p>12 chars.
      * @return the tag encoded with the I2P base64 alphabet, 12 characters ending in '='
      */
     public String toBase64() {
@@ -81,7 +82,7 @@ public class RatchetSessionTag {
     }
 
     /**
-     * The tag as eight characters of its Base 64, enough to match one tag across
+     * <p>The tag as eight characters of its Base 64, enough to match one tag across
      * log lines. Use this instead of the tag itself: the tag is the symmetric
      * key of a single message, so all twelve characters of it in a log line put
      * a live key where anyone with console access can read it.
@@ -99,7 +100,7 @@ public class RatchetSessionTag {
     }
 
     /**
-     * We assume the data has enough randomness in it, so use 4 bytes for speed.
+     * <p>We assume the data has enough randomness in it, so use 4 bytes for speed.
      * @return the hash code
      */
     @Override
@@ -107,7 +108,7 @@ public class RatchetSessionTag {
         return (int) _data;
     }
 
-    /** Compares by long value for fast identity. */
+    /** <p>Compares by long value for fast identity. */
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;
@@ -116,7 +117,7 @@ public class RatchetSessionTag {
     }
 
     /**
-     * Describe the tag for log messages.
+     * <p>Describe the tag for log messages.
      *
      * @return "RatchetSessionTag: " followed by the 12-character base64 tag
      */

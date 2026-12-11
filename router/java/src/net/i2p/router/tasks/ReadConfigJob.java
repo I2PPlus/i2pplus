@@ -14,7 +14,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Simply read the router config periodically,
+ * <p>Simply read the router config periodically,
  * so that the user may make config changes externally.
  * This isn't advertised as a feature,
  * but it could be used, for example, to change bandwidth limits
@@ -27,15 +27,15 @@ import net.i2p.util.Log;
  * to set {@code routerconsole.advanced}=true without restarting.
  */
 public class ReadConfigJob extends JobImpl {
-    /** How often the config is reread - every minute. */
+    /** <p>How often the config is reread - every minute. */
     private static final long DELAY = 60*1000L; // reread every minute
-    /** When the config file was last read, in ms. */
+    /** <p>When the config file was last read, in ms. */
     private volatile long _lastRead;
-    /** Property the advanced settings live under. */
+    /** <p>Property the advanced settings live under. */
     private static final String PROP_ADVANCED = "routerconsole.advanced";
 
     /**
-     * Create a new configuration reader job.
+     * <p>Create a new configuration reader job.
      *
      * @param ctx router context for accessing configuration and clock
      */
@@ -45,7 +45,7 @@ public class ReadConfigJob extends JobImpl {
     }
 
     /**
-     * Check if advanced console mode is enabled.
+     * <p>Check if advanced console mode is enabled.
      *
      * @return true if {@code routerconsole.advanced} property is true
      */
@@ -54,14 +54,14 @@ public class ReadConfigJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return job name for logging and identification
      */
     public String getName() { return "Read Router Configuration"; }
 
     /**
-     * Check for and reload router configuration if file has changed.
+     * <p>Check for and reload router configuration if file has changed.
      * <p>
      * This job runs periodically to detect external configuration changes.
      * If the {@code router.config} file has been modified since last check, it will
@@ -92,7 +92,7 @@ public class ReadConfigJob extends JobImpl {
     }
 
     /**
-     * Checks whether the config file changed since the last read.
+     * <p>Checks whether the config file changed since the last read.
      *
      * @param configFile the config file to check
      * @return true if it is newer than the last read

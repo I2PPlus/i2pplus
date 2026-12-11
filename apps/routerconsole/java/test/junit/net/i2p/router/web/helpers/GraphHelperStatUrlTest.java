@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Pins how a stat or group name is escaped on the way into a graph URL.
+ * <p>Pins how a stat or group name is escaped on the way into a graph URL.
  * <p>Stat names are not identifiers: a per-tunnel stat is named after the user's
  * nickname as registered, "[nickname] InBps", and the nickname may hold &amp;, +, =
  * or %. Only the space was escaped, so those characters were emitted raw and the
@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
  */
 public class GraphHelperStatUrlTest {
 
-    /** The names the console already links must come back unchanged, byte for byte. */
+    /** <p>The names the console already links must come back unchanged, byte for byte. */
     @Test
     public void plainNamesAreByteIdentical() {
         assertEquals("bw.sendRate", GraphHelper.urlStatName("bw.sendRate"));
@@ -31,7 +31,7 @@ public class GraphHelperStatUrlTest {
         assertEquals("peerCaps", GraphHelper.urlStatName("peerCaps"));
     }
 
-    /** The one escape the old code did, done the same way, so no URL changes. */
+    /** <p>The one escape the old code did, done the same way, so no URL changes. */
     @Test
     public void spaceBecomesPercent20() {
         assertEquals("tunnel.participating%20InBps",
@@ -41,7 +41,7 @@ public class GraphHelperStatUrlTest {
     }
 
     /**
-     * A per-tunnel stat is bracketed by the nickname. Brackets are not allowed in a
+     * <p>A per-tunnel stat is bracketed by the nickname. Brackets are not allowed in a
      * query value unescaped, and a browser's tolerance is not a contract.
      */
     @Test
@@ -50,7 +50,7 @@ public class GraphHelperStatUrlTest {
     }
 
     /**
-     * The actual defect: a nickname holding a query delimiter ended the parameter
+     * <p>The actual defect: a nickname holding a query delimiter ended the parameter
      * where it sat, so the rest of the URL was read as further parameters.
      */
     @Test
@@ -64,7 +64,7 @@ public class GraphHelperStatUrlTest {
     }
 
     /**
-     * Whatever the encoder emits, the console's request.getParameter() must read the
+     * <p>Whatever the encoder emits, the console's request.getParameter() must read the
      * registered name back - otherwise the graph would be drawn for nothing.
      *
      * @throws Exception if UTF-8 is not available as a charset name for the decoder
@@ -81,7 +81,7 @@ public class GraphHelperStatUrlTest {
         }
     }
 
-    /** A non-ASCII nickname is escaped as UTF-8 bytes, not mangled into '?'. */
+    /** <p>A non-ASCII nickname is escaped as UTF-8 bytes, not mangled into '?'. */
     @Test
     public void nonAsciiNicknameBecomesUtf8Escapes() {
         assertEquals("%E3%83%88%E3%83%B3%E3%83%8D%E3%83%AB%20InBps",
@@ -89,7 +89,7 @@ public class GraphHelperStatUrlTest {
     }
 
     /**
-     * Re-encoding an already-safe name changes nothing, so a caller that wraps a
+     * <p>Re-encoding an already-safe name changes nothing, so a caller that wraps a
      * value twice cannot corrupt it. A name that needed escaping is not safe to
      * double-encode, and nothing does so - the encoder is applied only at emission.
      */
@@ -99,7 +99,7 @@ public class GraphHelperStatUrlTest {
         assertEquals(once, GraphHelper.urlStatName(once));
     }
 
-    /** An empty name stays empty rather than becoming a stray escape. */
+    /** <p>An empty name stays empty rather than becoming a stray escape. */
     @Test
     public void emptyNameStaysEmpty() {
         assertEquals("", GraphHelper.urlStatName(""));

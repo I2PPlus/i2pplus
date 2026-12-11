@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The pinned-parameter report - detecting that a value the Tuner owns is being
+ * <p>The pinned-parameter report - detecting that a value the Tuner owns is being
  * held by its range rather than by its measurement, and saying so once.
  *
  * <p>Each parameter hill-climbs inside its own {@code [min, max]} band. Nothing
@@ -30,17 +30,17 @@ import org.junit.Test;
 public class TunerPinnedParamTest {
 
     /**
-     * JUnit creates one instance per test method; every value under test is
+     * <p>JUnit creates one instance per test method; every value under test is
      * passed in, so the instance holds no state.
      */
     public TunerPinnedParamTest() {
     }
 
-    /** The minimum gap between tally rows, as Tuner sets it. */
+    /** <p>The minimum gap between tally rows, as Tuner sets it. */
     private static final long INTERVAL_MS = 30L * 60 * 1000;
 
     /**
-     * A value inside its range is not pinned, and one at either end is - the
+     * <p>A value inside its range is not pinned, and one at either end is - the
      * report distinguishes which end, because a value pinned at its floor and one
      * pinned at its ceiling are opposite failures needing opposite fixes.
      */
@@ -52,7 +52,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A value outside its range counts as pinned at that end. The Tuner clamps
+     * <p>A value outside its range counts as pinned at that end. The Tuner clamps
      * targets into the range, but a param's runtime value is whatever the code it
      * drives holds, and that code has its own clamp - so a runtime value can sit
      * outside the Tuner's band, and that is the same failure, harder.
@@ -64,7 +64,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A degenerate band with one value in it is pinned, not free: a param whose
+     * <p>A degenerate band with one value in it is pinned, not free: a param whose
      * floor equals its ceiling cannot be tuned at all.
      */
     @Test
@@ -73,7 +73,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * The first pinned set is reported at once - a router that starts up with
+     * <p>The first pinned set is reported at once - a router that starts up with
      * values already against their bounds should say so without waiting out the
      * rate limit.
      */
@@ -83,7 +83,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * An unchanged pinned set is not re-announced every cycle: 92 params pinned
+     * <p>An unchanged pinned set is not re-announced every cycle: 92 params pinned
      * is one finding, and repeating it every 15s is 240 rows an hour about a
      * state nobody changed.
      */
@@ -95,7 +95,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A pinned set that grew or shrank is news - the count moving is the only
+     * <p>A pinned set that grew or shrank is news - the count moving is the only
      * signal that a range change or a load change did something.
      */
     @Test
@@ -106,7 +106,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * Nothing pinned is worth one row, and only one - the row that says the
+     * <p>Nothing pinned is worth one row, and only one - the row that says the
      * router stopped pinning things. After that the report goes silent, so a
      * healthy Tuner costs no log volume.
      */
@@ -118,7 +118,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A router that has never pinned anything stays silent: no first row, and no
+     * <p>A router that has never pinned anything stays silent: no first row, and no
      * row about an empty set.
      */
     @Test
@@ -128,7 +128,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * The cycle count a pin must reach before it counts as settled has to be
+     * <p>The cycle count a pin must reach before it counts as settled has to be
      * long enough that a value still walking its range is not reported, and short
      * enough to be seen within one console session.
      */
@@ -143,14 +143,14 @@ public class TunerPinnedParamTest {
 
     // ---- the window a pin is judged over ----
 
-    /** An unbroken streak at a bound clears the requirement, as it always did. */
+    /** <p>An unbroken streak at a bound clears the requirement, as it always did. */
     @Test
     public void aStreakAtOneBoundIsPinned() {
         long streak = (1L << Tuner.PINNED_REPORT_CYCLES) - 1;
         assertTrue(Tuner.BaseParam.pinnedInWindow(streak, 0, Tuner.PINNED_REPORT_CYCLES));
     }
 
-    /** One cycle short of the requirement is not settled yet. */
+    /** <p>One cycle short of the requirement is not settled yet. */
     @Test
     public void oneCycleShortIsNotPinned() {
         long streak = (1L << (Tuner.PINNED_REPORT_CYCLES - 1)) - 1;
@@ -158,7 +158,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * The state the old rule could never report: a value at a bound every other
+     * <p>The state the old rule could never report: a value at a bound every other
      * cycle, because its stat moves and the clamp puts it back. Thirty-two pinned
      * cycles of sixty-four is a parameter the range is holding, and an unbroken
      * streak of twenty is a condition it can never satisfy. This is what kept the
@@ -172,7 +172,7 @@ public class TunerPinnedParamTest {
                                                   Tuner.PINNED_REPORT_CYCLES));
     }
 
-    /** A value that spends most of the window inside its range is not pinned. */
+    /** <p>A value that spends most of the window inside its range is not pinned. */
     @Test
     public void aValueMostlyInsideItsRangeIsNotPinned() {
         long rare = 0x0000_0000_0000_FFFF0L;
@@ -180,7 +180,7 @@ public class TunerPinnedParamTest {
         assertFalse(Tuner.BaseParam.pinnedInWindow(rare, 0, Tuner.PINNED_REPORT_CYCLES));
     }
 
-    /** Either end counts on its own; the two ends are not added together. */
+    /** <p>Either end counts on its own; the two ends are not added together. */
     @Test
     public void theTwoEndsAreNotPooled() {
         long atMin = (1L << 12) - 1;
@@ -190,7 +190,7 @@ public class TunerPinnedParamTest {
                                                    Tuner.PINNED_REPORT_CYCLES));
     }
 
-    /** The report names the bound to widen - whichever end the window favours. */
+    /** <p>The report names the bound to widen - whichever end the window favours. */
     @Test
     public void theDominantBoundIsTheOneReported() {
         long atMin = (1L << 25) - 1;
@@ -199,14 +199,14 @@ public class TunerPinnedParamTest {
         assertEquals(1, Tuner.BaseParam.dominantBound(atMax << 8, atMin));
     }
 
-    /** A window with no pinned cycle at all has no bound to name. */
+    /** <p>A window with no pinned cycle at all has no bound to name. */
     @Test
     public void anEmptyWindowHasNoBound() {
         assertEquals(0, Tuner.BaseParam.dominantBound(0, 0));
     }
 
     /**
-     * A tie between the ends is reported at the floor. The row exists to say which
+     * <p>A tie between the ends is reported at the floor. The row exists to say which
      * bound to widen, and a param that visits both ends is a range that is too
      * tight at both - naming one of them consistently is better than an arbitrary
      * choice that changes between cycles.
@@ -218,7 +218,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * The requirement has to be reachable inside the window: a threshold at or
+     * <p>The requirement has to be reachable inside the window: a threshold at or
      * above the window length would put the streak rule back in through the side
      * door, since a value that spends one cycle inside its range per few cycles
      * could never satisfy it.
@@ -230,7 +230,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A parameter with a signal that has never produced a number is pinned by the
+     * <p>A parameter with a signal that has never produced a number is pinned by the
      * missing signal, not by its range, and the row has to say so - widening the
      * range of such a parameter changes nothing.
      */
@@ -239,7 +239,7 @@ public class TunerPinnedParamTest {
         assertTrue(Tuner.BaseParam.pinnedWithoutSignal("jobQueue.loadRecoveryTime", 0));
     }
 
-    /** A parameter that did read its signal is pinned by its range. */
+    /** <p>A parameter that did read its signal is pinned by its range. */
     @Test
     public void aPinWithEvidenceIsAttributedToTheRange() {
         assertFalse(Tuner.BaseParam.pinnedWithoutSignal("stream.rtt", 1));
@@ -247,7 +247,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A parameter with no signal of its own - one sized by CPU load or memory - is
+     * <p>A parameter with no signal of its own - one sized by CPU load or memory - is
      * not blind. It is not trying to read anything, and counting it as blind would
      * bury the parameters whose signal is actually missing.
      */
@@ -258,7 +258,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A pin counts when it has settled and sits at an end the shipped default
+     * <p>A pin counts when it has settled and sits at an end the shipped default
      * would not sit on. Measured live, the streaming receive pool was held at 2
      * threads of a 2-8 band with a default of 8 - the band, not the measurement,
      * was holding it.
@@ -270,7 +270,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A value still walking its range is not a pin. It spends cycles at an end on
+     * <p>A value still walking its range is not a pin. It spends cycles at an end on
      * the way across, and a tally that counted those would report every parameter
      * that moves.
      */
@@ -281,7 +281,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A parameter parked at the end its default already sits on is holding the
+     * <p>A parameter parked at the end its default already sits on is holding the
      * value it ships with, not one the band stopped it from leaving.
      */
     @Test
@@ -291,7 +291,7 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * A default outside the band is a finding of its own, reported separately, so
+     * <p>A default outside the band is a finding of its own, reported separately, so
      * a pin at the end it falls to is not counted twice.
      */
     @Test

@@ -18,7 +18,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * A concurrent implementation using {@link ConcurrentHashSet}.
+ * <p>A concurrent implementation using {@link ConcurrentHashSet}.
  * The max size (K) may be temporarily exceeded due to concurrency,
  * a pending split, or the behavior of the supplied trimmer,
  * as explained below.
@@ -54,39 +54,39 @@ import java.util.Set;
  */
 class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     /**
-     * The peers in the kbucket, stored in a set.
+     * <p>The peers in the kbucket, stored in a set.
      */
     private final Set<T> _entries;
 
-    /** Include if any bits equal or higher to this bit (in big endian order). */
+    /** <p>Include if any bits equal or higher to this bit (in big endian order). */
     private final int _begin;
 
-    /** Include if no bits higher than this bit (inclusive) are set. */
+    /** <p>Include if no bits higher than this bit (inclusive) are set. */
     private final int _end;
 
-    /** Contacts the bucket holds before splitting. */
+    /** <p>Contacts the bucket holds before splitting. */
     private final int _max;
-    /** Chooses which contact to drop when the bucket is full. */
+    /** <p>Chooses which contact to drop when the bucket is full. */
     private final KBucketTrimmer<T> _trimmer;
 
     /**
-     * Kademlia replacement cache — newcomers rejected by a full bucket,
+     * <p>Kademlia replacement cache — newcomers rejected by a full bucket,
      * insertion-ordered, oldest dropped when over capacity. Guarded by its
      * own monitor; never exposed outside this class except for the test hook.
      */
     private final LinkedHashSet<T> _replacements;
 
-    /** Replacement cache capacity, bounded so 2048 buckets stay cheap. */
+    /** <p>Replacement cache capacity, bounded so 2048 buckets stay cheap. */
     private final int _replacementMax;
 
-    /** When did we last shake things up. */
+    /** <p>When did we last shake things up. */
     private long _lastChanged;
 
-    /** Supplies the clock and the random. */
+    /** <p>Supplies the clock and the random. */
     private final I2PAppContext _context;
 
     /**
-     * All entries in this bucket will have at least one bit different
+     * <p>All entries in this bucket will have at least one bit different
      * from us in the range [begin, end] inclusive.
      *
      * @param context the router context
@@ -123,7 +123,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * Unmodifiable view of the entries in this bucket.
+     * <p>Unmodifiable view of the entries in this bucket.
      *
      * @return an unmodifiable view; not a copy
      */
@@ -148,7 +148,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * Updates last-changed if rv is true OR if the peer is already present.
+     * <p>Updates last-changed if rv is true OR if the peer is already present.
      * Calls the trimmer if begin == end and we are full.
      * If the trimmer rejects the newcomer it is kept in the replacement
      * cache for promotion when a slot frees up.
@@ -175,7 +175,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * Remove the peer from this bucket. If a slot frees up, the newest
+     * <p>Remove the peer from this bucket. If a slot frees up, the newest
      * replacement candidate (if any) is promoted into the bucket.
      *
      * @return if removed. Does NOT set lastChanged.
@@ -194,7 +194,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * Hold a rejected newcomer as a future slot-filler, dropping the oldest
+     * <p>Hold a rejected newcomer as a future slot-filler, dropping the oldest
      * candidate when over capacity.
      *
      * @param peer the rejected newcomer to hold for a future free slot
@@ -212,7 +212,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * Take the newest replacement candidate, or null if the cache is empty.
+     * <p>Take the newest replacement candidate, or null if the cache is empty.
      *
      * @return the most recently held candidate, removed from the cache, or null if it was empty
      */
@@ -228,7 +228,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * Number of held replacement candidates. Package private for testing.
+     * <p>Number of held replacement candidates. Package private for testing.
      *
      * @return the count of candidates currently in the replacement cache
      */
@@ -239,7 +239,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * Update the last-changed timestamp to now.
+     * <p>Update the last-changed timestamp to now.
      */
     @Override
     public void setLastChanged() {
@@ -247,7 +247,7 @@ class KBucketImpl<T extends SimpleDataStructure> implements KBucket<T> {
     }
 
     /**
-     * The last-changed timestamp, which actually indicates last-added or last-seen.
+     * <p>The last-changed timestamp, which actually indicates last-added or last-seen.
      * @return the last changed
      */
     @Override

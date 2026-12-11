@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import net.i2p.router.OutNetMessage;
 
 /**
- * Priority-aware bounded send pool for NTCP transport.
+ * <p>Priority-aware bounded send pool for NTCP transport.
  * <p>Client messages (PRIORITY_MY_DATA=1000) are always dequeued before
  * transit messages (PRIORITY_PARTICIPATING=200). When the pool is full
  * and a higher-priority message arrives, the lowest-priority message
@@ -28,36 +28,36 @@ import net.i2p.router.OutNetMessage;
 public final class PrioritySendPool {
 
     /**
-     * Guards every field below.  Deliberately not {@code _messages}: compaction
+     * <p>Guards every field below.  Deliberately not {@code _messages}: compaction
      * swaps the backing list, and a monitor has to outlive the object it guards.
      */
     private final Object _lock = new Object();
     /**
-     * Sorted live region is {@code [_head, size)}; {@code [0, _head)} is
+     * <p>Sorted live region is {@code [_head, size)}; {@code [0, _head)} is
      * dequeued-but-not-yet-discarded.  Replaced wholesale by compaction.
      */
     private ArrayList<OutNetMessage> _messages;
-    /** Index of the highest-priority live message; guarded by {@link #_lock}. */
+    /** <p>Index of the highest-priority live message; guarded by {@link #_lock}. */
     private int _head;
-    /** Dead prefix length above which the backing array is compacted. */
+    /** <p>Dead prefix length above which the backing array is compacted. */
     private static final int COMPACT_MIN_HEAD = 64;
-    /** Hands out the ordering sequence number. */
+    /** <p>Hands out the ordering sequence number. */
     private final AtomicLong _seqNum = new AtomicLong();
-    /** Most messages the pool holds. */
+    /** <p>Most messages the pool holds. */
     private volatile int _capacity;
 
     /**
-     * Messages added since startup; a monotonically increasing counter,
+     * <p>Messages added since startup; a monotonically increasing counter,
      * callers read the difference over an interval.
      */
     private volatile int _addedCount;
-    /** Messages evicted for a higher priority one. */
+    /** <p>Messages evicted for a higher priority one. */
     private volatile int _evictedCount;
-    /** Messages dropped because the pool was full. */
+    /** <p>Messages dropped because the pool was full. */
     private volatile int _droppedCount;
 
     /**
-     * Sets the capacity, never below one, and sizes the backing list to match.
+     * <p>Sets the capacity, never below one, and sizes the backing list to match.
      *
      * @param capacity the maximum number of live messages, clamped up to a minimum of 1
      */
@@ -67,7 +67,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Non-blocking offer with priority eviction.
+     * <p>Non-blocking offer with priority eviction.
      * <p>If the pool has room, the message is inserted in sorted position
      * and the method returns {@code true}. If the pool is full and the
      * incoming message has strictly higher priority than the lowest-priority
@@ -101,7 +101,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Return the highest-priority message, or null if empty.
+     * <p>Return the highest-priority message, or null if empty.
      * Highest priority first, FIFO within same priority.
      *
      * @return the head of the live region, or null if the pool holds nothing
@@ -131,7 +131,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Move the live region to the front of a freshly sized backing list.
+     * <p>Move the live region to the front of a freshly sized backing list.
      * Only called with {@link #_lock} held and the live region non-empty.
      */
     private void compact() {
@@ -143,7 +143,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Drain all messages into the target list (for resize).
+     * <p>Drain all messages into the target list (for resize).
      *
      * @param target the list that receives the live messages; the pool is left empty afterwards
      */
@@ -156,7 +156,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Number of messages currently in the pool.
+     * <p>Number of messages currently in the pool.
      *
      * @return the live count, excluding the dequeued-but-not-yet-compacted prefix
      */
@@ -167,7 +167,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Free capacity remaining in the pool.
+     * <p>Free capacity remaining in the pool.
      *
      * @return how many further messages fit before offers start evicting
      */
@@ -178,7 +178,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * The configured pool capacity.
+     * <p>The configured pool capacity.
      * @return how many messages the pool holds before further offers start evicting
      */
     public int getCapacity() {
@@ -186,7 +186,7 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Resize the pool. New capacity takes effect immediately;
+     * <p>Resize the pool. New capacity takes effect immediately;
      * if the pool currently exceeds the new capacity, excess
      * low-priority messages are evicted on the next {@link #offer}.
      *
@@ -197,24 +197,24 @@ public final class PrioritySendPool {
     }
 
     /**
-     * Snapshot of added/evicted/dropped counters since construction.
+     * <p>Snapshot of added/evicted/dropped counters since construction.
      * Callers compute deltas over a time window.
      * @return the added count
      */
     public int getAddedCount() { return _addedCount; }
     /**
-     * The number of messages evicted since construction.
+     * <p>The number of messages evicted since construction.
      * @return the evicted count
      */
     public int getEvictedCount() { return _evictedCount; }
     /**
-     * The number of messages dropped since construction.
+     * <p>The number of messages dropped since construction.
      * @return the dropped count
      */
     public int getDroppedCount() { return _droppedCount; }
 
     /**
-     * Binary search for the insertion point — highest priority first, FIFO
+     * <p>Binary search for the insertion point — highest priority first, FIFO
      * within same priority (lower seqnum first).  The caller performs the
      * insertion, so both call sites share the comparison but keep their own
      * bookkeeping.

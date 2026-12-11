@@ -9,7 +9,7 @@ import java.util.TreeMap;
 import org.junit.Test;
 
 /**
- * Tests for {@link MetaInfo#keyNames}, the compact stand-in for the bencoded
+ * <p>Tests for {@link MetaInfo#keyNames}, the compact stand-in for the bencoded
  * dictionary dump in the torrent parse log: sorted key names, comma separated,
  * and an empty string rather than "null" or "[]" when there is nothing to show.
  *

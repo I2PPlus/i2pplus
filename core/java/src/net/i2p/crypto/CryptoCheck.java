@@ -6,14 +6,14 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Moved from {@link CryptixAESEngine} and net.i2p.router.tasks.CryptoChecker.
+ * <p>Moved from {@link CryptixAESEngine} and net.i2p.router.tasks.CryptoChecker.
  * This class does not do any logging. See CryptoChecker for the logging.
  *
  * @since 0.9.23
  */
 public class CryptoCheck {
 
-    /** True when the unlimited strength policy is installed. */
+    /** <p>True when the unlimited strength policy is installed. */
     private static final boolean _isUnlimited;
 
     static {
@@ -61,11 +61,11 @@ public class CryptoCheck {
         _isUnlimited = unlimited;
     }
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private CryptoCheck() {}
 
     /**
-     * Return whether unlimited strength is available.
+     * <p>Return whether unlimited strength is available.
      * @return true if the JCE permits AES keys of 256 bits or more
      */
     public static boolean isUnlimited() {
@@ -73,7 +73,7 @@ public class CryptoCheck {
     }
 
     /**
-     * Print whether unlimited strength crypto is available.
+     * <p>Print whether unlimited strength crypto is available.
      * @param args ignored; the result comes from the static initializer
      */
     public static void main(String[] args) {

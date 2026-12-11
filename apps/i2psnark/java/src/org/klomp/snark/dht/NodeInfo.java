@@ -14,7 +14,7 @@ import net.i2p.util.RandomSource;
 import org.klomp.snark.SnarkLogFormatter;
 
 /**
- * Comprehensive node information container for DHT operations.
+ * <p>Comprehensive node information container for DHT operations.
  *
  * <p>This class encapsulates all essential information about a DHT node including its Node ID
  * (NID), destination hash, port, and optionally the full I2P destination. It serves as the primary
@@ -38,22 +38,22 @@ import org.klomp.snark.SnarkLogFormatter;
  */
 class NodeInfo extends SimpleDataStructure {
 
-    /** The node's DHT id. */
+    /** <p>The node's DHT id. */
     private final NID nID;
-    /** The node's router hash. */
+    /** <p>The node's router hash. */
     private final Hash hash;
-    /** The node's destination, resolved when needed. */
+    /** <p>The node's destination, resolved when needed. */
     private Destination dest;
-    /** The KRPC port the node listens on. */
+    /** <p>The KRPC port the node listens on. */
     private final int port;
 
     /**
-     * Serialized length in bytes (NID + Hash + 2).
+     * <p>Serialized length in bytes (NID + Hash + 2).
      */
     public static final int LENGTH = NID.HASH_LENGTH + Hash.HASH_LENGTH + 2;
 
     /**
-     * With a fake NID used for pings.
+     * <p>With a fake NID used for pings.
      *
      * @param dest the destination that will be resolved when the node is contacted
      * @param port the DHT query port, or 0 if unknown
@@ -68,7 +68,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * Use this if we have the full destination.
+     * <p>Use this if we have the full destination.
      *
      * @param nID the node identifier
      * @param dest the full I2P destination
@@ -86,7 +86,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * No Destination yet available.
+     * <p>No Destination yet available.
      *
      * @param nID the node identifier
      * @param hash the destination hash
@@ -103,7 +103,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * No Destination yet available. Creates from compact node info.
+     * <p>No Destination yet available. Creates from compact node info.
      *
      * @param compactInfo 20 byte node ID, 32 byte destHash, 2 byte port
      * @param offset starting at this offset in compactInfo
@@ -125,6 +125,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
+     * <p>
      * Create from persistent storage string. Format: NID:Hash:Destination:port. First 3 in base 64;
      * Destination may be empty string.
      *
@@ -152,7 +153,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * Creates 54-byte compact info from the current fields.
+     * <p>Creates 54-byte compact info from the current fields.
      *
      * @throws IllegalArgumentException if port is invalid
      */
@@ -166,6 +167,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
+     * <p>
      * Generate a secure NID that matches the Hash and port. Rules: First 4 bytes must match Hash.
      * Next 2 bytes must match Hash ^ port. Remaining bytes may be random.
      *
@@ -184,7 +186,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * Whether a node id is the one {@link #generateNID(Hash, int, RandomSource)} would
+     * <p>Whether a node id is the one {@link #generateNID(Hash, int, RandomSource)} would
      * have made for a destination hash and a port: the first four bytes equal to the
      * hash, the next two equal to the hash XOR the port. {@link #verify()} asks the same
      * question and throws; a caller deciding what to do with a node id a peer named
@@ -207,7 +209,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * The port a node id claims, decoded from the two bytes {@link #generateNID} XORs it
+     * <p>The port a node id claims, decoded from the two bytes {@link #generateNID} XORs it
      * into. Where an id matches a hash but not the port the query arrived from, this is
      * the port the peer computed its id from, and the only half of the answer a reader
      * can act on.
@@ -224,6 +226,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
+     * <p>
      * Verify the NID matches the Hash. See {@link #generateNID(Hash, int, RandomSource)} for requirements.
      *
      * @throws IllegalArgumentException if the NID does not match the hash, per generateNID()
@@ -238,7 +241,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * The node ID.
+     * <p>The node ID.
      *
      * @return the n i d
      */
@@ -247,7 +250,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * The destination, may be null if we don't have it.
+     * <p>The destination, may be null if we don't have it.
      *
      * @return may be null if we don't have it
      */
@@ -256,7 +259,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * The hash.
+     * <p>The hash.
      *
      * @return the hash this node is identified by
      */
@@ -265,7 +268,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * Calculate the hash.
+     * <p>Calculate the hash.
      */
     @Override
     public Hash calculateHash() {
@@ -273,7 +276,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * This can come in later but the hash must match.
+     * <p>This can come in later but the hash must match.
      *
      * @param dest the destination to attach, which must hash to the current hash
      * @throws IllegalArgumentException if hash of dest doesn't match previous hash
@@ -289,7 +292,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * The port.
+     * <p>The port.
      *
      * @return the UDP port this node was last heard from on
      */
@@ -298,7 +301,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * When this node was last successfully heard from, taken from the node ID.
+     * <p>When this node was last successfully heard from, taken from the node ID.
      *
      * @return the timestamp in milliseconds since epoch, or 0 if never seen
      */
@@ -307,7 +310,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * Whether hash code is present.
+     * <p>Whether hash code is present.
      *
      * @return whether h code is present
      */
@@ -317,7 +320,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * Whether this node equals the other.
+     * <p>Whether this node equals the other.
      */
     @Override
     public boolean equals(Object o) {
@@ -331,7 +334,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * String form of the node: its short id. The port is left off - a node id is what
+     * <p>String form of the node: its short id. The port is left off - a node id is what
      * identifies a node in a log, and the same node is named by the same eight characters
      * whether it is reached on its query port or its reply port. Whether the destination is
      * known is deliberately not part of this either - every message that names a node would
@@ -347,7 +350,7 @@ class NodeInfo extends SimpleDataStructure {
     }
 
     /**
-     * To persistent storage string. Format: NID:Hash:Destination:port First 3 in base 64;
+     * <p>To persistent storage string. Format: NID:Hash:Destination:port First 3 in base 64;
      * Destination may be empty string.
      *
      * @return the colon-separated persistence form, with an empty destination

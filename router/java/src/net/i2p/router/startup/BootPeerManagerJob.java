@@ -11,11 +11,11 @@ package net.i2p.router.startup;
 import net.i2p.router.JobImpl;
 import net.i2p.router.RouterContext;
 
-/** Start up the peer manager. */
+/** <p>Start up the peer manager. */
 class BootPeerManagerJob extends JobImpl {
 
     /**
-     * Create a new BootPeerManagerJob.
+     * <p>Create a new BootPeerManagerJob.
      * @param ctx the router context
      */
     public BootPeerManagerJob(RouterContext ctx) {

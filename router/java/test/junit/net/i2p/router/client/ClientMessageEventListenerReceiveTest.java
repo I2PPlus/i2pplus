@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Contract tests for the receive-path validation in
+ * <p>Contract tests for the receive-path validation in
  * {@link ClientMessageEventListener}.
  *
  * <p>The router retains payloads in a map that is keyed per connection, not per
@@ -27,7 +27,7 @@ public class ClientMessageEventListenerReceiveTest {
     }
 
     /**
-     * A live session on the connection.
+     * <p>A live session on the connection.
      *
      * @return a non-null SessionConfig, what the listener finds when the message
      *         names an open session
@@ -37,7 +37,7 @@ public class ClientMessageEventListenerReceiveTest {
     }
 
     /**
-     * A retained, non-null payload.
+     * <p>A retained, non-null payload.
      *
      * @return a Payload with four bytes of encrypted data set, standing in for a
      *         payload retained for a message id
@@ -61,7 +61,7 @@ public class ClientMessageEventListenerReceiveTest {
     }
 
     /**
-     * The unknown-session check must run before the payload check, so a bogus
+     * <p>The unknown-session check must run before the payload check, so a bogus
      * session cannot be masked by an absent payload.
      */
     @Test
@@ -89,7 +89,7 @@ public class ClientMessageEventListenerReceiveTest {
     }
 
     /**
-     * A duplicate ReceiveMessageEndMessage, or one for a message that was never
+     * <p>A duplicate ReceiveMessageEndMessage, or one for a message that was never
      * retained, must be a no-op rather than an error or a repeat removal.
      */
     @Test

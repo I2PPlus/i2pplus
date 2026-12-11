@@ -8,18 +8,18 @@ import java.io.StringWriter;
 import net.i2p.util.Log;
 
 /**
- * Helper for fastest participating tunnels page rendering and form processing.
+ * <p>Helper for fastest participating tunnels page rendering and form processing.
  * The context is supplied by the base class, so there is nothing to do here.
  * @since 0.9.33
  */
 public class TunnelParticipatingFastestHelper extends HelperBase {
     /**
-     * Nothing to initialize; the router context arrives with the base class.
+     * <p>Nothing to initialize; the router context arrives with the base class.
      */
     public TunnelParticipatingFastestHelper() { /* nop */ }
 
     /**
-     * Render the list of the fastest participating tunnels. The markup goes
+     * <p>Render the list of the fastest participating tunnels. The markup goes
      * straight to the response writer when the helper has one, otherwise it is
      * returned for the caller to place. A rendering failure is logged, not
      * thrown, and yields an empty string.
@@ -44,7 +44,7 @@ public class TunnelParticipatingFastestHelper extends HelperBase {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode of the
+     * <p>Render a single named element for the contentonly fragment mode of the
      * fastest participating tunnels page.
      *
      * @param id the element id

@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Tests how the regex replacement values are written to the log. They are HTML
+ * <p>Tests how the regex replacement values are written to the log. They are HTML
  * fragments of several hundred characters, and one per replacement would bury
  * the message the reader is scanning for.
  *

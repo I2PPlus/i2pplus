@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests the per-tunnel concurrent-connection admission gate in
+ * <p>Tests the per-tunnel concurrent-connection admission gate in
  * I2PTunnelServer: acquireConnectionSlot() / releaseConnectionSlot().
  *
  * @since 0.9.71+
@@ -15,7 +15,7 @@ import org.junit.Test;
 public class ConnectionGateTest {
 
     /**
-     * Null/empty config falls back to the built-in default cap.
+     * <p>Null/empty config falls back to the built-in default cap.
      */
     @Test
     public void testResolveDefaultWhenUnset() {
@@ -24,7 +24,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * A valid positive integer config is honored verbatim.
+     * <p>A valid positive integer config is honored verbatim.
      */
     @Test
     public void testResolveHonorsPositiveConfig() {
@@ -33,7 +33,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Zero/negative/garbage config is rejected so a typo or an explicit "disable"
+     * <p>Zero/negative/garbage config is rejected so a typo or an explicit "disable"
      * cannot turn the flood-shedding cap off (an unbounded cap is the bug we are fixing).
      */
     @Test
@@ -47,7 +47,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Cap of 0 (unlimited) always admits and never touches the counter.
+     * <p>Cap of 0 (unlimited) always admits and never touches the counter.
      */
     @Test
     public void testUnlimitedAlwaysAdmits() {
@@ -59,7 +59,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Negative cap behaves like unlimited (defensive clamp on config parse).
+     * <p>Negative cap behaves like unlimited (defensive clamp on config parse).
      */
     @Test
     public void testNegativeCapUnlimited() {
@@ -69,7 +69,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Under the cap every acquire succeeds and the active count tracks reservations.
+     * <p>Under the cap every acquire succeeds and the active count tracks reservations.
      */
     @Test
     public void testAcquireUpToCap() {
@@ -81,7 +81,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * The (cap+1)th acquire is rejected and leaves the count at the cap.
+     * <p>The (cap+1)th acquire is rejected and leaves the count at the cap.
      */
     @Test
     public void testRejectOverCap() {
@@ -95,7 +95,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Releasing a slot makes room for the next acquire.
+     * <p>Releasing a slot makes room for the next acquire.
      */
     @Test
     public void testReleaseFreesSlot() {
@@ -110,7 +110,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * The gate tolerates an unbalanced release (e.g. a cap configured on mid-flight
+     * <p>The gate tolerates an unbalanced release (e.g. a cap configured on mid-flight
      * while unlimited connections are live): the counter clamps, never goes negative.
      */
     @Test
@@ -124,7 +124,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Full cycle: admit, use, release, repeat stays balanced at the cap.
+     * <p>Full cycle: admit, use, release, repeat stays balanced at the cap.
      */
     @Test
     public void testCycleBalanced() {
@@ -142,7 +142,7 @@ public class ConnectionGateTest {
     // Queue-depth admission gate (shouldRejectOnQueue)
     // =====================================================================
 
-    /** Disabled gate (capacity or threads &lt;= 0) never rejects. */
+    /** <p>Disabled gate (capacity or threads &lt;= 0) never rejects. */
     @Test
     public void testQueueGateDisabled() {
         assertFalse(I2PTunnelServer.shouldRejectOnQueue(10000, 0, 0, 8));
@@ -152,7 +152,7 @@ public class ConnectionGateTest {
         assertFalse(I2PTunnelServer.shouldRejectOnQueue(10000, 0, 16, 8, 5000));
     }
 
-    /** Free handler threads: admit even with a deep backlog (drain starts immediately). */
+    /** <p>Free handler threads: admit even with a deep backlog (drain starts immediately). */
     @Test
     public void testQueueGateAdmitsWhenPoolHasFreeThreads() {
         assertFalse(I2PTunnelServer.shouldRejectOnQueue(0, 2048, 4, 8));
@@ -164,7 +164,7 @@ public class ConnectionGateTest {
         assertFalse(I2PTunnelServer.shouldRejectOnQueue(42, 2048, 5, 9, 4600));
     }
 
-    /** Queue at/over 90% of capacity: reject regardless of free threads (AbortPolicy). */
+    /** <p>Queue at/over 90% of capacity: reject regardless of free threads (AbortPolicy). */
     @Test
     public void testQueueGateRejectsNearCapacity() {
         assertTrue(I2PTunnelServer.shouldRejectOnQueue(1844, 2048, 4, 8));  // 90%
@@ -174,7 +174,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Fully busy pool whose backlog drains within the budget: admit (queued
+     * <p>Fully busy pool whose backlog drains within the budget: admit (queued
      * requests are served promptly instead of dropped).
      */
     @Test
@@ -188,7 +188,7 @@ public class ConnectionGateTest {
     }
 
     /**
-     * Fully busy pool whose estimated drain exceeds the budget: reject
+     * <p>Fully busy pool whose estimated drain exceeds the budget: reject
      * (hopeless backlog fails fast rather than pinning sockets for minutes).
      */
     @Test
@@ -201,7 +201,7 @@ public class ConnectionGateTest {
         assertTrue(I2PTunnelServer.shouldRejectOnQueue(50, 2048, 16, 16, 60_000));
     }
 
-    /** parseServerThreadOverride: null / garbage / below-floor -&gt; -1; valid passthrough. */
+    /** <p>parseServerThreadOverride: null / garbage / below-floor -&gt; -1; valid passthrough. */
     @Test
     public void testParseServerThreadOverride() {
         assertEquals(-1, I2PTunnelServer.parseServerThreadOverride(null));

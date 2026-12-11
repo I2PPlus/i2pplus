@@ -8,7 +8,7 @@ import net.i2p.stat.StatManager;
 import org.junit.Test;
 
 /**
- * Unit tests for the batch-gate gauges ({@link TestJob#recordGateGauges}) and
+ * <p>Unit tests for the batch-gate gauges ({@link TestJob#recordGateGauges}) and
  * their registration.  The values the admission gate compares against the
  * caps were not exported at all, so a denial counter in the thousands could
  * not be attributed to a cap; these tests pin that each value is sampled,
@@ -20,7 +20,7 @@ import org.junit.Test;
  */
 public class TestJobGateGaugeTest {
 
-    /** The gauge names, in the order they are sampled. */
+    /** <p>The gauge names, in the order they are sampled. */
     private static final String[] GAUGES = {
         "tunnel.testInstanceCount",
         "tunnel.testInFlightCount",
@@ -29,7 +29,7 @@ public class TestJobGateGaugeTest {
     };
 
     /**
-     * Every gauge is written with the value the state currently holds, so the
+     * <p>Every gauge is written with the value the state currently holds, so the
      * exported number is the number the gate compared.
      */
     @Test
@@ -50,7 +50,7 @@ public class TestJobGateGaugeTest {
     }
 
     /**
-     * An empty state samples zeros rather than nothing at all — a pass with
+     * <p>An empty state samples zeros rather than nothing at all — a pass with
      * no work is the evidence that the gate is not what bound.
      */
     @Test
@@ -66,7 +66,7 @@ public class TestJobGateGaugeTest {
     }
 
     /**
-     * The instance count and the parked count are separate samples, so a
+     * <p>The instance count and the parked count are separate samples, so a
      * bound full of rounds waiting out a retest delay is distinguishable from
      * one full of rounds on the wire.
      */

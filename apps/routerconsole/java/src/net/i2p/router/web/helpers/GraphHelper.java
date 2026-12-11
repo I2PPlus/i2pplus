@@ -21,7 +21,7 @@ import net.i2p.router.web.HelperBase;
 import net.i2p.stat.Rate;
 
 /**
- * Renders the graphs list (/graphs.jsp) and the single-stat page (/graph.jsp),
+ * <p>Renders the graphs list (/graphs.jsp) and the single-stat page (/graph.jsp),
  * plus the graph display configuration form.
  * <p>
  * Stateless across requests except for per-request form state set via the
@@ -30,128 +30,128 @@ import net.i2p.stat.Rate;
 public class GraphHelper extends FormHandler {
 
     /**
-     * Leaves the form state unset; {@link #setContextId} supplies the context and preferences.
+     * <p>Leaves the form state unset; {@link #setContextId} supplies the context and preferences.
      */
     public GraphHelper() {}
 
-    /** Number of stat periods shown on the graph. */
+    /** <p>Number of stat periods shown on the graph. */
     private int _periodCount;
-    /** Whether event markers are drawn. */
+    /** <p>Whether event markers are drawn. */
     private boolean _showEvents;
-    /** Graph width in pixels. */
+    /** <p>Graph width in pixels. */
     private int _width;
-    /** Graph height in pixels. */
+    /** <p>Graph height in pixels. */
     private int _height;
     /**
-     * Single-graph width in pixels. Kept apart from {@link #_width} because the graphs
+     * <p>Single-graph width in pixels. Kept apart from {@link #_width} because the graphs
      * page draws two dozen small images from the same settings and one big image from
      * these: sizing the big one must not turn the grid into a wall of the same size.
      */
     private int _singleWidth;
-    /** Single-graph height in pixels, see {@link #_singleWidth}. */
+    /** <p>Single-graph height in pixels, see {@link #_singleWidth}. */
     private int _singleHeight;
-    /** Seconds between graph refreshes. */
+    /** <p>Seconds between graph refreshes. */
     private int _refreshDelaySeconds;
-    /** Whether the settings are saved to the config. */
+    /** <p>Whether the settings are saved to the config. */
     private boolean _persistent;
-    /** Whether the legend is hidden. */
+    /** <p>Whether the legend is hidden. */
     private boolean _graphHideLegend;
-    /** Whether restart markers are hidden. */
+    /** <p>Whether restart markers are hidden. */
     private boolean _graphHideRestarts;
-    /** Whether the graph line glows. */
+    /** <p>Whether the graph line glows. */
     private boolean _graphGlow;
-    /** Whether the graph line is smoothed. */
+    /** <p>Whether the graph line is smoothed. */
     private boolean _graphSmooth;
-    /** Whether the area under the line is filled. */
+    /** <p>Whether the area under the line is filled. */
     private boolean _graphFill;
-    /** Whether in and out rates share one line. */
+    /** <p>Whether in and out rates share one line. */
     private boolean _graphCombine;
-    /** Whether graph times are shown in UTC. */
+    /** <p>Whether graph times are shown in UTC. */
     private boolean _useUtc;
-    /** The stat name being graphed. */
+    /** <p>The stat name being graphed. */
     private String _stat;
-    /** Which of the two stat values to graph, -1 for both. */
+    /** <p>Which of the two stat values to graph, -1 for both. */
     private int _end;
-    /** Config key for the graph width. */
+    /** <p>Config key for the graph width. */
     private static final String PROP_X = "routerconsole.graphX";
-    /** Config key for the graph height. */
+    /** <p>Config key for the graph height. */
     private static final String PROP_Y = "routerconsole.graphY";
-    /** Config key for the single-graph page's width. */
+    /** <p>Config key for the single-graph page's width. */
     private static final String PROP_SINGLE_X = "routerconsole.graphSingleX";
-    /** Config key for the single-graph page's height. */
+    /** <p>Config key for the single-graph page's height. */
     private static final String PROP_SINGLE_Y = "routerconsole.graphSingleY";
-    /** Config key for the refresh delay. */
+    /** <p>Config key for the refresh delay. */
     private static final String PROP_REFRESH = "routerconsole.graphRefresh";
-    /** Config key for the period count. */
+    /** <p>Config key for the period count. */
     private static final String PROP_PERIODS = "routerconsole.graphPeriods";
-    /** Config key for showing event markers. */
+    /** <p>Config key for showing event markers. */
     private static final String PROP_EVENTS = "routerconsole.graphEvents";
-    /** Config key for hiding the legend. */
+    /** <p>Config key for hiding the legend. */
     private static final String PROP_HIDE_LEGEND = "routerconsole.graphHideLegend";
-    /** Config key for hiding restart markers. */
+    /** <p>Config key for hiding restart markers. */
     private static final String PROP_HIDE_RESTARTS = "routerconsole.graphHideRestarts";
-    /** Config key for the glow effect. */
+    /** <p>Config key for the glow effect. */
     private static final String PROP_GLOW = "routerconsole.graphGlow";
-    /** Config key for line smoothing. */
+    /** <p>Config key for line smoothing. */
     private static final String PROP_SMOOTH = "routerconsole.graphSmooth";
-    /** Config key for area filling. */
+    /** <p>Config key for area filling. */
     private static final String PROP_FILL = "routerconsole.graphFill";
-    /** Config key for combining the rates. */
+    /** <p>Config key for combining the rates. */
     private static final String PROP_COMBINE = "routerconsole.graphCombine";
-    /** Config key for UTC graph times. */
+    /** <p>Config key for UTC graph times. */
     private static final String PROP_UTC = "routerconsole.graphUtc";
-    /** Default refresh delay, in seconds. */
+    /** <p>Default refresh delay, in seconds. */
     private static final int DEFAULT_REFRESH = 1*60;
     /**
-     * Default single-graph width in pixels. This is the size the page's own
+     * <p>Default single-graph width in pixels. This is the size the page's own
      * Larger/Wider/Narrower links are scaled from, so it is what the page has always
      * looked like, not a new look.
      */
     private static final int DEFAULT_SINGLE_X = 1000;
-    /** Default single-graph height in pixels, see {@link #DEFAULT_SINGLE_X}. */
+    /** <p>Default single-graph height in pixels, see {@link #DEFAULT_SINGLE_X}. */
     private static final int DEFAULT_SINGLE_Y = 280;
-    /** Default number of stat periods shown. */
+    /** <p>Default number of stat periods shown. */
     private static final int DEFAULT_PERIODS = 60;
-    /** The legend is shown by default. */
+    /** <p>The legend is shown by default. */
     private static final boolean DEFAULT_HIDE_LEGEND = false;
-    /** Restart markers are shown by default. */
+    /** <p>Restart markers are shown by default. */
     private static final boolean DEFAULT_HIDE_RESTARTS = false;
-    /** Smallest graph width accepted. */
+    /** <p>Smallest graph width accepted. */
     private static final int MIN_X = 160;
-    /** Smallest graph height accepted. */
+    /** <p>Smallest graph height accepted. */
     private static final int MIN_Y = 40;
-    /** Smallest period count accepted. */
+    /** <p>Smallest period count accepted. */
     private static final int MIN_C = 5; // minimum period (minutes)
-    /** Largest period count accepted. */
+    /** <p>Largest period count accepted. */
     private static final int MAX_C = GraphListener.MAX_ROWS;
-    /** Smallest refresh delay accepted, in seconds. */
+    /** <p>Smallest refresh delay accepted, in seconds. */
     private static final int MIN_REFRESH = 5;
 
-    /** Escaped ampersand reused in the graph links. */
+    /** <p>Escaped ampersand reused in the graph links. */
     private static final String AMP = "&amp;";
-    /** Query parameter for the event markers. */
+    /** <p>Query parameter for the event markers. */
     private static final String SHOW_EVENTS_PARAM = AMP + "showEvents=";
-    /** Query parameter for the legend. */
+    /** <p>Query parameter for the legend. */
     private static final String HIDE_LEGEND_PARAM = AMP + "hideLegend=";
-    /** Query parameter for the restart markers. */
+    /** <p>Query parameter for the restart markers. */
     private static final String HIDE_RESTARTS_PARAM = AMP + "hideRestarts=";
-    /** Query parameter for the period count. */
+    /** <p>Query parameter for the period count. */
     private static final String PERIOD_COUNT_PARAM = AMP + "periodCount=";
-    /** Query parameter for the graph width. */
+    /** <p>Query parameter for the graph width. */
     private static final String WIDTH_PARAM = AMP + "width=";
-    /** Query parameter for the graph height. */
+    /** <p>Query parameter for the graph height. */
     private static final String HEIGHT_PARAM = AMP + "height=";
-    /** Query parameter for the graph end time. */
+    /** <p>Query parameter for the graph end time. */
     private static final String TIME_PARAM = AMP + "time=";
-    /** Link prefix to the stat detail page. */
+    /** <p>Link prefix to the stat detail page. */
     private static final String STAT_PARAM = "/viewstat.jsp?stat=";
-    /** Link prefix to the graph page. */
+    /** <p>Link prefix to the graph page. */
     private static final String GRAPH_HREF = "/graph?stat=";
 
-    /** Hex digits for the percent-escapes urlStatName() emits. */
+    /** <p>Hex digits for the percent-escapes urlStatName() emits. */
     private static final char[] HEX = "0123456789ABCDEF".toCharArray();
 
-    /** Set the defaults after we have a context. */
+    /** <p>Set the defaults after we have a context. */
     @Override
     public void setContextId(String contextId) {
         super.setContextId(contextId);
@@ -177,7 +177,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * This must be output in the jsp since &lt;meta&gt; must be in the &lt;head&gt;.
+     * <p>This must be output in the jsp since &lt;meta&gt; must be in the &lt;head&gt;.
      * @return the refresh meta
      * @since 0.8.7
      */
@@ -190,7 +190,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * The refresh delay the current render should actually use, in seconds.
+     * <p>The refresh delay the current render should actually use, in seconds.
      *
      * @return the delay in seconds, or -1 when graph generation is unavailable
      */
@@ -199,7 +199,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * The auto-refresh delay a page render should actually use.
+     * <p>The auto-refresh delay a page render should actually use.
      * <p>Refreshing is pointless while graph generation is unavailable, and hammering a console
      * that cannot render is worse than showing nothing, so the delay is suppressed for that one
      * render. It is deliberately not persisted: graph generation can come back, and writing the
@@ -217,7 +217,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Sets how many periods the graph spans.
+     * <p>Sets how many periods the graph spans.
      *
      * @param str period count in minutes; non-numeric text is ignored and numbers
      *            are clamped to MIN_C..MAX_C
@@ -227,7 +227,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Ends the view window that many periods before the most recent one.
+     * <p>Ends the view window that many periods before the most recent one.
      *
      * @param str how many periods back to end, so 0 ends at the latest period;
      *            non-numeric text is ignored
@@ -238,7 +238,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Shorter form of {@link #setPeriodCount} bound to the c= URL parameter.
+     * <p>Shorter form of {@link #setPeriodCount} bound to the c= URL parameter.
      *
      * @param str period count in minutes; non-numeric text is ignored and numbers
      *            are clamped to MIN_C..MAX_C
@@ -249,7 +249,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Chooses between plotting individual events and plotting averages.
+     * <p>Chooses between plotting individual events and plotting averages.
      *
      * @param b true to plot individual events, false to plot averages; an absent,
      *          empty or unrecognised value leaves the current mode in force
@@ -259,7 +259,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Resolves the requested events mode against the mode in force.
+     * <p>Resolves the requested events mode against the mode in force.
      * <p>An absent or empty parameter means "not specified", and the mode already in force -
      * which came from {@code routerconsole.graphEvents} - stands. It must not be read as a
      * request for events: the enlarged-graph link only emits {@code showEvents} when events
@@ -286,7 +286,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Sets the image height in pixels, from the graphs page's form.
+     * <p>Sets the image height in pixels, from the graphs page's form.
      *
      * <p>This is the size of the two dozen small images on that page. The single-graph
      * page has its own size, {@link #setSingleH}, so making one graph big does not turn
@@ -301,7 +301,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Short form of {@link #setHeight}, bound to the h= URL parameter.
+     * <p>Short form of {@link #setHeight}, bound to the h= URL parameter.
      *
      * <p>Unlike the form's height=, this one also sizes the single graph: on that page
      * h= is how the page's own Taller/Shorter links carry the size from click to click.
@@ -315,7 +315,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Sets the single-graph height in pixels, from the singleW/singleH form fields the
+     * <p>Sets the single-graph height in pixels, from the singleW/singleH form fields the
      * console's pan-and-zoom module posts.
      *
      * @param str height in pixels; non-numeric text is ignored and numbers are clamped
@@ -328,7 +328,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Sets the image width in pixels, from the graphs page's form. See
+     * <p>Sets the image width in pixels, from the graphs page's form. See
      * {@link #setHeight} for why this is kept apart from the single graph's width.
      *
      * @param str image width in pixels; non-numeric text is ignored and numbers
@@ -340,7 +340,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Short form of {@link #setWidth}, bound to the w= URL parameter, and like
+     * <p>Short form of {@link #setWidth}, bound to the w= URL parameter, and like
      * {@link #setH} it sizes the single graph as well.
      *
      * @param str image width in pixels; non-numeric text is ignored and numbers
@@ -352,7 +352,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Sets the single-graph width in pixels, from the singleW/singleH form fields the
+     * <p>Sets the single-graph width in pixels, from the singleW/singleH form fields the
      * console's pan-and-zoom module posts.
      *
      * @param str width in pixels; non-numeric text is ignored and numbers are clamped
@@ -365,7 +365,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Sets how often the graph refreshes, in seconds.
+     * <p>Sets how often the graph refreshes, in seconds.
      *
      * @param str refresh delay in seconds; a positive value is raised to
      *            MIN_REFRESH, zero or negative selects never refresh, and
@@ -380,7 +380,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Enables storing graph data on disk; the submitted value is not examined.
+     * <p>Enables storing graph data on disk; the submitted value is not examined.
      *
      * @param foo the persistent checkbox value, ignored
      * @since 0.8.7
@@ -388,7 +388,7 @@ public class GraphHelper extends FormHandler {
     public void setPersistent(String foo) {_persistent = true;}
 
     /**
-     * Sets the glow effect drawn around graph lines.
+     * <p>Sets the glow effect drawn around graph lines.
      *
      * @param foo only the exact text {@code false} turns the glow off; any other
      *            value enables it
@@ -397,7 +397,7 @@ public class GraphHelper extends FormHandler {
     public void setGraphGlow(String foo) {_graphGlow = !"false".equals(foo);}
 
     /**
-     * Sets bezier curves in place of a staircase plot.
+     * <p>Sets bezier curves in place of a staircase plot.
      *
      * @param foo only the exact text {@code false} turns smoothing off; any other
      *            value enables it
@@ -405,7 +405,7 @@ public class GraphHelper extends FormHandler {
     public void setGraphSmooth(String foo) {_graphSmooth = !"false".equals(foo);}
 
     /**
-     * Sets whether graphs are drawn with filled areas.
+     * <p>Sets whether graphs are drawn with filled areas.
      *
      * @param foo only the exact text {@code false} turns filling off; any other
      *            value enables it
@@ -413,7 +413,7 @@ public class GraphHelper extends FormHandler {
     public void setGraphFill(String foo) {_graphFill = !"false".equals(foo);}
 
     /**
-     * Sets whether related stats are merged into one overlaid plot.
+     * <p>Sets whether related stats are merged into one overlaid plot.
      *
      * @param foo only the exact text {@code false} turns combining off; any other
      *            value enables it
@@ -422,7 +422,7 @@ public class GraphHelper extends FormHandler {
     public void setGraphCombine(String foo) {_graphCombine = !"false".equals(foo);}
 
     /**
-     * Sets whether graph axes are labelled in UTC instead of local time.
+     * <p>Sets whether graph axes are labelled in UTC instead of local time.
      *
      * @param foo only the exact text {@code false} turns UTC off; any other
      *            value enables it
@@ -431,7 +431,7 @@ public class GraphHelper extends FormHandler {
     public void setUseUtc(String foo) {_useUtc = !"false".equals(foo);}
 
     /**
-     * Sets whether the legend is suppressed on graphs.
+     * <p>Sets whether the legend is suppressed on graphs.
      *
      * @param foo {@code true} hides the legend and {@code false} shows it; any
      *            other value leaves the current setting alone
@@ -448,7 +448,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Sets whether restart markers are suppressed on graphs.
+     * <p>Sets whether restart markers are suppressed on graphs.
      *
      * @param foo {@code true} suppresses them and {@code false} restores them;
      *            any other value leaves the current setting alone
@@ -463,13 +463,13 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * For single stat page.
+     * <p>For single stat page.
      * @param stat the rate name to plot, or a group id when combining is on
      */
     public void setStat(String stat) {_stat = stat;}
 
     /**
-     * The thumbnail list for the graphs page, one anchor-wrapped image per enabled
+     * <p>The thumbnail list for the graphs page, one anchor-wrapped image per enabled
      * stat plus a tile per active group.
      *
      * @return the markup for the thumbnails, or the empty string when graphs
@@ -576,7 +576,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Emit one tile per active group, each plotting its members as overlaid lines.
+     * <p>Emit one tile per active group, each plotting its members as overlaid lines.
      * <p>A group appears only when at least two members are enabled and carry data, so
      * enabling a single stat is never silently turned into a combined plot.
      *
@@ -639,7 +639,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * The stat names the user has switched on for graphing.
+     * <p>The stat names the user has switched on for graphing.
      *
      * @param ss the graph generator
      * @return enabled stat names, without period suffixes
@@ -654,7 +654,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * How many graphs the configured listeners will draw.
+     * <p>How many graphs the configured listeners will draw.
      *
      * @return the number of configured graph listeners, or 0 if graphs are disabled
      */
@@ -665,7 +665,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * For single stat page;
+     * <p>For single stat page;
      * stat = "bw.combined" treated specially.
      *
      * @return the single stat
@@ -802,11 +802,11 @@ public class GraphHelper extends FormHandler {
         return buf.toString();
     }
 
-    /** Whether this graph hides its legend. */
+    /** <p>Whether this graph hides its legend. */
     private boolean _hideLegend;
 
     /**
-     * Percent-encode a stat or group name for use as a URL query value.
+     * <p>Percent-encode a stat or group name for use as a URL query value.
      *
      * <p>Only the space was escaped before, so a tunnel nickname carrying &amp;, +, =
      * or % silently split or corrupted the graph link, since per-tunnel stats are
@@ -838,7 +838,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * The size parameters of a link from the graphs page to the single-graph page.
+     * <p>The size parameters of a link from the graphs page to the single-graph page.
      *
      * <p>The single graph's own saved size, not a fixed one: a graph opened from the grid
      * opens at the size it was last left at, so a resize made on the single-graph page
@@ -853,7 +853,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Link to the graph page for a stat.
+     * <p>Link to the graph page for a stat.
      *
      * @param stat the stat name to link to
      * @param showEvents true to ask the graph page for event markers
@@ -881,11 +881,11 @@ public class GraphHelper extends FormHandler {
                + "\">";
     }
 
-    /** Period lengths offered on the graph page. */
+    /** <p>Period lengths offered on the graph page. */
     private static final int[] times = { 5, 10, 15, 30, 60, 2*60, 5*60, 10*60, 30*60, 60*60, -1 };
 
     /**
-     * The graph display configuration form posted to /graphs.
+     * <p>The graph display configuration form posted to /graphs.
      *
      * @return the form markup, or the empty string when graphs are not
      *         available
@@ -1022,6 +1022,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
+     * <p>
      * We have to do this here because {@link #processForm()} isn't called unless the nonces are good.
      * @return the all messages
      * @since 0.8.7
@@ -1043,7 +1044,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * This was a HelperBase but now it's a FormHandler.
+     * <p>This was a HelperBase but now it's a FormHandler.
      * @since 0.8.2
      */
     @Override
@@ -1054,7 +1055,7 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Silently save settings if changed, no indication of success or failure.
+     * <p>Silently save settings if changed, no indication of success or failure.
      * @since 0.7.10
      */
     private void saveSettings() {
@@ -1103,15 +1104,15 @@ public class GraphHelper extends FormHandler {
     }
 
     /**
-     * Orders graphs for display: "Router" group first, then remaining groups
+     * <p>Orders graphs for display: "Router" group first, then remaining groups
      * alphabetically, then by stat name and period.
      */
     private static class AlphaComparator implements Comparator<GraphListener>, Serializable {
-        /** Orders graph listeners by name. */
+        /** <p>Orders graph listeners by name. */
         private AlphaComparator() {}
 
         /**
-         * Orders listeners by rate group name, with Router first.
+         * <p>Orders listeners by rate group name, with Router first.
          */
         @Override
         public int compare(GraphListener l, GraphListener r) {

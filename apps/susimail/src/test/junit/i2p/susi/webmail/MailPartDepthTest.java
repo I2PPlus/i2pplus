@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * Tests what a message with an unreasonable MIME structure does, and what happens
+ * <p>Tests what a message with an unreasonable MIME structure does, and what happens
  * to its bytes.
  *
  * <p>The defect: the parser builds one part per nesting level and one per boundary
@@ -31,23 +31,23 @@ import org.junit.Test;
 public class MailPartDepthTest {
 
     /**
-     * How deeply a crafted message wraps itself: far past the limit, and past what
+     * <p>How deeply a crafted message wraps itself: far past the limit, and past what
      * the parser's own stack survives without one.
      */
     private static final int TOO_DEEP = 5000;
 
-    /** Part count a crafted message asks for, past the 1024 the parser allows. */
+    /** <p>Part count a crafted message asks for, past the 1024 the parser allows. */
     private static final int TOO_MANY_PARTS = 1100;
 
     /**
-     * A fixture group for the MIME structure limits; it holds no state.
+     * <p>A fixture group for the MIME structure limits; it holds no state.
      *
      * @since 0.9.72+
      */
     public MailPartDepthTest() {}
 
     /**
-     * The regression: a message wrapped deeper than the limit is cut at the limit
+     * <p>The regression: a message wrapped deeper than the limit is cut at the limit
      * rather than refused outright. Without a limit the parser recursed as deep as
      * the message asked and raised a StackOverflowError - an Error, so none of the
      * callers' catches fired and the thread parsing died partway through its queue.
@@ -73,7 +73,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * The limits themselves, so the constants are what the parser enforces: the
+     * <p>The limits themselves, so the constants are what the parser enforces: the
      * deepest allowed level and the last part that still fits parse, and one past
      * either does not.
      */
@@ -88,7 +88,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * A message nested the way real messages are - a signed or forwarded mail is a
+     * <p>A message nested the way real messages are - a signed or forwarded mail is a
      * few levels deep - still parses down to its text part.
      */
     @Test
@@ -108,7 +108,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * A message that repeats its own boundary line, rather than nesting, is the
+     * <p>A message that repeats its own boundary line, rather than nesting, is the
      * other way to make the parser build parts forever: it is cut by the part count,
      * and the parts that fit are kept.
      */
@@ -125,7 +125,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * A message with many parts, but under the limit, keeps them all - the count is
+     * <p>A message with many parts, but under the limit, keeps them all - the count is
      * a ceiling on a remote message, not a cap on what the user may see.
      */
     @Test
@@ -138,7 +138,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * The mail-loss half: a message whose parts were cut short is kept on the
+     * <p>The mail-loss half: a message whose parts were cut short is kept on the
      * server, because the parts past the cut exist nowhere else, while one that
      * parsed in full is offered for deletion as usual.
      */
@@ -163,7 +163,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * A message whose top-level part and each of whose children down to
+     * <p>A message whose top-level part and each of whose children down to
      * {@code levels} are multipart/mixed, with a text/plain leaf at the bottom.
      *
      * @param levels how many multipart levels, counting the message itself, at
@@ -188,7 +188,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * A chain of {@code levels} message/rfc822 wrappers around a text part, the
+     * <p>A chain of {@code levels} message/rfc822 wrappers around a text part, the
      * shape that makes the parser recurse exactly {@code levels} deep: each wrapper
      * is one more part with no boundary lines to confuse the reader.
      *
@@ -208,7 +208,7 @@ public class MailPartDepthTest {
     }
 
     /**
-     * A single multipart/mixed message with {@code count} text parts, the shape a
+     * <p>A single multipart/mixed message with {@code count} text parts, the shape a
      * message gets by repeating one boundary line.
      *
      * @param count how many parts, at least one

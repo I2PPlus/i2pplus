@@ -13,7 +13,7 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
 
 /**
- * Pool of running threads which will transform the next I2NP message into
+ * <p>Pool of running threads which will transform the next I2NP message into
  * something ready to be transferred over an NTCP connection, including encryption of the data read.
  * Provides efficient message serialization and connection lifecycle coordination.
  * Supports dynamic thread count adjustment via {@link #adjustThreads}.
@@ -21,26 +21,26 @@ import net.i2p.util.ThreadNames;
  * @since 0.9.16 (dynamic resizing since 0.9.70+)
  */
 public class Writer {
-    /** Logger for the NTCP writer. */
+    /** <p>Logger for the NTCP writer. */
     private final Log _log;
-    /** Connections waiting for a runner. */
+    /** <p>Connections waiting for a runner. */
     private final Set<NTCPConnection> _pendingConnections;
-    /** Connections being written by a runner. */
+    /** <p>Connections being written by a runner. */
     private final Set<NTCPConnection> _liveWrites;
-    /** Connections to write after the live ones. */
+    /** <p>Connections to write after the live ones. */
     private final Set<NTCPConnection> _writeAfterLive;
-    /** The running writer threads. */
+    /** <p>The running writer threads. */
     private final CopyOnWriteArrayList<Runner> _runners;
-    /** Number of writer threads. */
+    /** <p>Number of writer threads. */
     private static volatile int _threadCount = SystemVersion.isSlow() ? 2 : Math.max(SystemVersion.getCores() / 2, 3);
-    /** Fewest writer threads allowed. */
+    /** <p>Fewest writer threads allowed. */
     private static final int MIN_THREADS = 2;
-    /** Most writer threads allowed. */
+    /** <p>Most writer threads allowed. */
     private static final int MAX_THREADS = 16;
-    /** Numbers for the writer threads, harvested back when a runner stops. */
+    /** <p>Numbers for the writer threads, harvested back when a runner stops. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
     /**
-     * Stem of every writer thread's name. The Tuner attributes CPU time to
+     * <p>Stem of every writer thread's name. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, and it
      * scales this pool from that figure, so the stem here and the Tuner's stage
      * table are one fact, not two that can drift.
@@ -48,11 +48,11 @@ public class Writer {
      * @since 0.9.72+
      */
     public static final String THREAD_NAME_PREFIX = "NTCPTX";
-    /** Tracks how many runner threads are actively processing (not parked). */
+    /** <p>Tracks how many runner threads are actively processing (not parked). */
     private final AtomicInteger _activeCount = new AtomicInteger();
 
     /**
-     * Writer thread pool for the given context.
+     * <p>Writer thread pool for the given context.
      *
      * @param ctx the router context whose log manager supplies this pool's logger
      */
@@ -65,7 +65,7 @@ public class Writer {
     }
 
     /**
-     * Writer thread count.
+     * <p>Writer thread count.
      *
      * @return the configured number of writer threads, always within
      *         MIN_THREADS to MAX_THREADS
@@ -73,7 +73,7 @@ public class Writer {
     public static int getThreadCount() { return _threadCount; }
 
     /**
-     * Number of threads currently processing (not parked).
+     * <p>Number of threads currently processing (not parked).
      *
      * @return how many of the pooled writer threads are running rather than
      *         parked waiting for a connection
@@ -81,7 +81,7 @@ public class Writer {
     public int getActiveCount() { return _activeCount.get(); }
 
     /**
-     * Writer pool utilization as a ratio (0.0-1.0).
+     * <p>Writer pool utilization as a ratio (0.0-1.0).
      * NaN if no writers are active (pool not started).
      *
      * @return the fraction of the pooled writer threads that are running rather than parked
@@ -92,7 +92,7 @@ public class Writer {
     }
 
     /**
-     * Writer thread count, bounded by MIN_THREADS-MAX_THREADS.
+     * <p>Writer thread count, bounded by MIN_THREADS-MAX_THREADS.
      *
      * @param count the requested thread count, clamped into the MIN_THREADS to
      *              MAX_THREADS range before being stored
@@ -100,7 +100,7 @@ public class Writer {
     public static void setThreadCount(int count) { _threadCount = Math.max(MIN_THREADS, Math.min(MAX_THREADS, count)); }
 
     /**
-     * Starts the given number of writer threads.
+     * <p>Starts the given number of writer threads.
      *
      * @param numWriters how many additional writer threads to spin up; each one
      *                   is added to the pool without stopping or replacing an existing runner
@@ -111,7 +111,7 @@ public class Writer {
         }
     }
 
-    /** Starts one more writer thread if needed. */
+    /** <p>Starts one more writer thread if needed. */
     private void startRunner() {
         Runner r = new Runner();
         _runners.add(r);
@@ -119,7 +119,7 @@ public class Writer {
     }
 
     /**
-     * Dynamically adjust thread count to match the target.
+     * <p>Dynamically adjust thread count to match the target.
      * @since 0.9.70+
      */
     public void adjustThreads() {
@@ -141,7 +141,7 @@ public class Writer {
         }
     }
 
-    /** Stops all writer threads. */
+    /** <p>Stops all writer threads. */
     public synchronized void stopWriting() {
         while (!_runners.isEmpty()) {
             Runner r = _runners.remove(0);
@@ -154,7 +154,7 @@ public class Writer {
     }
 
     /**
-     * Registers a connection to be written. High-frequency per-buffer path.
+     * <p>Registers a connection to be written. High-frequency per-buffer path.
      *
      * @param con the connection whose next outbound buffer must be serialized
      *            and sent by this pool
@@ -184,7 +184,7 @@ public class Writer {
     }
 
     /**
-     * Removes a closed connection from the queues.
+     * <p>Removes a closed connection from the queues.
      *
      * @param con the connection that has closed and must no longer be drained
      *            or written
@@ -198,24 +198,24 @@ public class Writer {
         }
     }
 
-    /** Thread writing the assigned connections. */
+    /** <p>Thread writing the assigned connections. */
     private class Runner implements Runnable {
 
-        /** A scratch space to serialize and encrypt messages. */
+        /** <p>A scratch space to serialize and encrypt messages. */
         private final NTCPConnection.PrepBuffer _prepBuffer;
 
-        /** True to stop the runner after the current pass. */
+        /** <p>True to stop the runner after the current pass. */
         private volatile boolean _stop;
 
-        /** Writer runner with its own scratch buffer. */
+        /** <p>Writer runner with its own scratch buffer. */
         public Runner() {
             _prepBuffer = new NTCPConnection.PrepBuffer();
         }
 
-        /** Stops this runner. */
+        /** <p>Stops this runner. */
         public void stop() { _stop = true; }
 
-        /** Writer processing loop. */
+        /** <p>Writer processing loop. */
         public void run() {
             if (_log.shouldInfo()) _log.info("Starting writer");
             NTCPConnection con = null;

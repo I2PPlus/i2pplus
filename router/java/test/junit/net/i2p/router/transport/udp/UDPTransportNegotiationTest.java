@@ -8,7 +8,7 @@ import net.i2p.data.Base64;
 import org.junit.Test;
 
 /**
- * Tests how an SSU2 handshake version is negotiated from the options a remote
+ * <p>Tests how an SSU2 handshake version is negotiated from the options a remote
  * address advertises.
  *
  * <p>Two ways to get that wrong are invisible until the handshake fails. A
@@ -26,24 +26,24 @@ import org.junit.Test;
  */
 public class UDPTransportNegotiationTest {
 
-    /** A base64 key of the length the i option must decode to. */
+    /** <p>A base64 key of the length the i option must decode to. */
     private static final String INTRO_KEY = Base64.encode(new byte[SSU2Util.INTRO_KEY_LEN]);
 
-    /** A base64 key of the length the s option must decode to. */
+    /** <p>A base64 key of the length the s option must decode to. */
     private static final String STATIC_KEY = Base64.encode(new byte[SSU2Util.KEY_LEN]);
 
-    /** An MTU large enough for either post-quantum hybrid, either family. */
+    /** <p>An MTU large enough for either post-quantum hybrid, either family. */
     private static final int BIG_MTU = PeerState2.MIN_MLKEM768_IPV6_MTU;
 
     /**
-     * A fixture group for the negotiation; it holds no state.
+     * <p>A fixture group for the negotiation; it holds no state.
      *
      * @since 0.9.72+
      */
     public UDPTransportNegotiationTest() {}
 
     /**
-     * A version option matches a whole comma-delimited entry, not a substring of
+     * <p>A version option matches a whole comma-delimited entry, not a substring of
      * one, and a trailing comma still matches.
      */
     @Test
@@ -59,7 +59,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * A two-digit hybrid number is not two one-digit ones: pq=14, pq=34 and
+     * <p>A two-digit hybrid number is not two one-digit ones: pq=14, pq=34 and
      * pq=43 advertise no hybrid we know, and must not talk us into a handshake
      * the peer never offered.
      */
@@ -73,7 +73,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * A real hybrid list is read entry by entry, in either order, and the
+     * <p>A real hybrid list is read entry by entry, in either order, and the
      * larger hybrid wins when both are offered.
      */
     @Test
@@ -87,7 +87,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * The family decides which MTU floor the MLKEM768 hybrid has, so the same
+     * <p>The family decides which MTU floor the MLKEM768 hybrid has, so the same
      * address negotiates 4 over IPv4 and falls back to 3 over IPv6 at an MTU
      * between the two floors.
      */
@@ -100,7 +100,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * An address advertising an MTU below the SSU2 minimum, or one we cannot
+     * <p>An address advertising an MTU below the SSU2 minimum, or one we cannot
      * carry at our own minimum, negotiates no SSU2 version at all - not even the
      * plain one.
      */
@@ -114,7 +114,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * A malformed key option makes the address unusable now, rather than
+     * <p>A malformed key option makes the address unusable now, rather than
      * throwing part-way through the handshake we selected it for.
      */
     @Test
@@ -132,7 +132,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * The version option is read as a list, so an address advertising a list that
+     * <p>The version option is read as a list, so an address advertising a list that
      * starts with something else is not SSU2, and one that carries 2 anywhere in
      * the list is.
      */
@@ -146,7 +146,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * Runs the negotiation with the given keys, no hybrid advertised, and no
+     * <p>Runs the negotiation with the given keys, no hybrid advertised, and no
      * MTU advertised by either side.
      *
      * @param introKey the i option, base64
@@ -158,7 +158,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * Runs the negotiation with valid keys, no MTU advertised by either side, and
+     * <p>Runs the negotiation with valid keys, no MTU advertised by either side, and
      * an IPv4 address.
      *
      * @param v the v option
@@ -170,7 +170,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * Runs the negotiation with valid keys and both MTUs advertised.
+     * <p>Runs the negotiation with valid keys and both MTUs advertised.
      *
      * @param v the v option
      * @param pq the pq option
@@ -183,7 +183,7 @@ public class UDPTransportNegotiationTest {
     }
 
     /**
-     * Runs the negotiation with valid keys.
+     * <p>Runs the negotiation with valid keys.
      *
      * @param v the v option
      * @param pq the pq option

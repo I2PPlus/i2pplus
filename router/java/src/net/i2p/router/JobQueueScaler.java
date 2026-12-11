@@ -14,7 +14,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Dynamic job runner scaling controller for the JobQueue.
+ * <p>Dynamic job runner scaling controller for the JobQueue.
  * <p>
  * Monitors queue metrics (ready job count, lag) and automatically scales
  * the number of JobQueueRunner threads up or down based on load conditions.
@@ -111,130 +111,130 @@ import net.i2p.util.SystemVersion;
  * @since 0.9.68+
  */
 class JobQueueScaler implements Runnable {
-    /** Logger for scaling decisions. */
+    /** <p>Logger for scaling decisions. */
     private final Log _log;
-    /** The queue whose runners are scaled. */
+    /** <p>The queue whose runners are scaled. */
     private final JobQueue _jobQueue;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** True while the scaler job is scheduled. */
+    /** <p>True while the scaler job is scheduled. */
     private volatile boolean _isRunning;
-    /** False once the scaler has shut down. */
+    /** <p>False once the scaler has shut down. */
     private volatile boolean _isAlive;
 
-    /** Checks in a row that wanted to scale up. */
+    /** <p>Checks in a row that wanted to scale up. */
     private int _consecutiveScaleUpChecks;
-    /** Checks in a row that wanted to scale down. */
+    /** <p>Checks in a row that wanted to scale down. */
     private int _consecutiveScaleDownChecks;
-    /** When the last scale event happened. */
+    /** <p>When the last scale event happened. */
     private long _lastScaleTime;
-    /** True when the last scale event added runners. */
+    /** <p>True when the last scale event added runners. */
     private boolean _lastScaleWasUp;
     /**
-     * Runners added by the last scale-up. The ceiling for the next scale-down,
+     * <p>Runners added by the last scale-up. The ceiling for the next scale-down,
      * so a scale-down cannot remove more than the scale-up put in and drive the
      * count below the level the scale-up judged necessary.
      */
     private int _lastScaleUpCount;
-    /** Post-scale checks in a row that judged the last scale-up a failure. */
+    /** <p>Post-scale checks in a row that judged the last scale-up a failure. */
     private int _degradedFeedbackChecks;
     /**
-     * Runner limit from the config, re-read every tenth check so a change to
+     * <p>Runner limit from the config, re-read every tenth check so a change to
      * {@code router.maxJobRunners} takes effect without a restart.
      */
     private volatile int _configuredMaxRunners;
     /**
-     * Runner limit in effect right now. Written by the scaler thread and read by
+     * <p>Runner limit in effect right now. Written by the scaler thread and read by
      * {@link JobQueue#getMaxRunnerCount()} from whatever thread asks, so it is
      * volatile.
      */
     private volatile int _currentMaxRunners;
 
-    /** State captured before the last scale, for feedback. */
+    /** <p>State captured before the last scale, for feedback. */
     private PreScaleSnapshot _preScaleSnapshot;
-    /** Checks run since the last scale event. */
+    /** <p>Checks run since the last scale event. */
     private int _checksSinceLastScale;
-    /** Total checks run, never reset by scale events. */
+    /** <p>Total checks run, never reset by scale events. */
     private int _periodicCheckCount; // monotonic counter for periodic tasks (not reset by scale events)
-    /** Scale-ups in a row that did not help. */
+    /** <p>Scale-ups in a row that did not help. */
     private int _consecutiveFailedScaleUps;
-    /** True while the failure cooldown runs. */
+    /** <p>True while the failure cooldown runs. */
     private boolean _isInExtendedCooldown;
-    /** Circuit breaker set after repeated failures. */
+    /** <p>Circuit breaker set after repeated failures. */
     private boolean _scalingUpDisabled; // Circuit breaker after repeated failures
 
     /**
-     * Config string the cached ratio was parsed from, kept to avoid
+     * <p>Config string the cached ratio was parsed from, kept to avoid
      * re-parsing on the hot path.
      */
     private String _cachedScaleJobsRatioProp;
-    /** Backlog ratio needed to scale up. */
+    /** <p>Backlog ratio needed to scale up. */
     private double _cachedScaleJobsRatio = DEFAULT_SCALE_UP_JOBS_RATIO;
 
-    /** Ready jobs seen at the previous check. */
+    /** <p>Ready jobs seen at the previous check. */
     private int _previousReadyJobs;
     /**
-     * Dropped-job events counted at the previous check, or -1 before the first.
+     * <p>Dropped-job events counted at the previous check, or -1 before the first.
      * The stat's lifetime count only ever rises, so the difference against it is
      * the jobs shed in one check interval.
      */
     private long _previousDroppedEvents = -1;
-    /** Transport send delay seen at the previous check. */
+    /** <p>Transport send delay seen at the previous check. */
     private long _previousMessageDelay;
     /**
-     * Recent transport send delay samples, feeding the load-episode limit only.
+     * <p>Recent transport send delay samples, feeding the load-episode limit only.
      * The scaling triggers read the handoff history below instead, because this
      * measurement is the message's whole lifetime and not something a runner
      * can shorten on its own.
      */
     private long[] _messageDelayHistory;
-    /** Write index into the delay history. */
+    /** <p>Write index into the delay history. */
     private int _msgDelayHistoryIndex;
-    /** Samples held in the delay history. */
+    /** <p>Samples held in the delay history. */
     private int _msgDelayHistoryCount;
 
     /**
-     * Pre-transport send delay seen at the previous check, from
+     * <p>Pre-transport send delay seen at the previous check, from
      * {@code transport.preTransportDelay} — the part of a message's lifetime
      * before a transport took it.
      */
     private long _previousHandoffDelay;
-    /** Recent pre-transport delay samples, feeding the spike trigger. */
+    /** <p>Recent pre-transport delay samples, feeding the spike trigger. */
     private long[] _handoffDelayHistory;
-    /** Write index into the handoff history. */
+    /** <p>Write index into the handoff history. */
     private int _handoffHistoryIndex;
-    /** Samples held in the handoff history. */
+    /** <p>Samples held in the handoff history. */
     private int _handoffHistoryCount;
 
-    /** Runner floor requested by subsystems. */
+    /** <p>Runner floor requested by subsystems. */
     private final AtomicInteger _externalFloor = new AtomicInteger(0);
     /**
-     * Runner requests by subsystem name. Each entry is a lease with an expiry,
+     * <p>Runner requests by subsystem name. Each entry is a lease with an expiry,
      * so a request that is never released expires on its own and the floor is
      * recomputed from live leases only.
      */
     private final ConcurrentHashMap<String, Lease> _externalRequests = new ConcurrentHashMap<>(4);
 
-    /** When the current overload episode began. */
+    /** <p>When the current overload episode began. */
     private long _loadEpisodeStart;
 
-    /** Checks after a scale before judging its result. */
+    /** <p>Checks after a scale before judging its result. */
     private static final int FEEDBACK_CHECKS_AFTER_SCALE = 2; // Check 2 times after scaling (faster response)
-    /** Failed scale-ups before the circuit breaker opens. */
+    /** <p>Failed scale-ups before the circuit breaker opens. */
     private static final int MAX_CONSECUTIVE_FAILED_SCALES = 5; // Reduced from 10 - circuit breaker opens sooner
-    /** Cooldown multiplier after a failed scale. */
+    /** <p>Cooldown multiplier after a failed scale. */
     private static final long EXTENDED_COOLDOWN_MULTIPLIER = 2; // 2x normal cooldown (reduced from 3x)
     /**
-     * Heap use percent at which a scale-up is judged to have failed. Adding
+     * <p>Heap use percent at which a scale-up is judged to have failed. Adding
      * runners into a nearly-full heap trades one pressure for another.
      */
     private static final int MEMORY_CRITICAL_PERCENT = 85;
-    /** Lag growth tolerated after a scale before rollback. */
+    /** <p>Lag growth tolerated after a scale before rollback. */
     private static final double LAG_INCREASE_THRESHOLD = 1.5; // Allow 50% lag increase before rollback (was 2.0 = 100%)
-    /** Backlog growth tolerated after a scale before rollback. */
+    /** <p>Backlog growth tolerated after a scale before rollback. */
     private static final double READY_JOBS_INCREASE_THRESHOLD = 1.5; // Allow 50% increase before rollback (was 2.0 = 100%)
     /**
-     * Share of a pre-scale metric a scale-up has to remove for the change to
+     * <p>Share of a pre-scale metric a scale-up has to remove for the change to
      * count as an effect at all. The feedback check only asks whether things got
      * worse, so a scale-up that left every number where it found it is judged
      * fine, costs its runner threads, and appears in no stat. A quarter is well
@@ -243,12 +243,12 @@ class JobQueueScaler implements Runnable {
      */
     private static final double EFFECT_MIN_IMPROVEMENT = 0.25;
 
-    /** Delay samples kept, a 12 second window at 2s checks. */
+    /** <p>Delay samples kept, a 12 second window at 2s checks. */
     private static final int MSG_DELAY_HISTORY_SIZE = 6; // samples, 12s window at 2s interval
-    /** Delay over the baseline median that triggers action. */
+    /** <p>Delay over the baseline median that triggers action. */
     private static final double BASELINE_MULTIPLIER = 2.0; // trigger when current > 2x baseline median
     /**
-     * Median send delay below which the spike signal stays off. A median of 0 or
+     * <p>Median send delay below which the spike signal stays off. A median of 0 or
      * 1ms doubles to a number any check passes, so without a floor an idle router
      * with no measurable delay reports a step change every time it jitters.
      * <p>
@@ -257,10 +257,10 @@ class JobQueueScaler implements Runnable {
      * both, and a millisecond is not a wait a runner can drain.
      */
     private static final long DELAY_BASELINE_NOISE_FLOOR = 5; // ms
-    /** Jobs added per check that count as backlog growth. */
+    /** <p>Jobs added per check that count as backlog growth. */
     private static final int QUEUE_GROWTH_RATE_THRESHOLD = 2; // jobs/check interval
     /**
-     * Jobs dropped per check per extra runner the drop signal adds. The signal
+     * <p>Jobs dropped per check per extra runner the drop signal adds. The signal
      * used to be a boolean and added a flat two runners, so a queue shedding
      * four jobs a check and one shedding four hundred got the same answer. The
      * divisor sizes the step from the severity; the floor of two keeps the
@@ -269,32 +269,32 @@ class JobQueueScaler implements Runnable {
     private static final int DROPPED_JOBS_PER_RUNNER = 10;
 
     /**
-     * Multiple of the router's own average lag at which a load episode starts.
+     * <p>Multiple of the router's own average lag at which a load episode starts.
      * Floored at the scale-up lag threshold, so a router that normally runs at
      * under a millisecond of lag does not take a few milliseconds of jitter for
      * an overload.
      */
     private static final int LOAD_EPISODE_LAG_MULTIPLIER = 2;
     /**
-     * Multiple of the 12s median send delay at which a load episode starts,
+     * <p>Multiple of the 12s median send delay at which a load episode starts,
      * floored at the configured load-episode send delay threshold.
      */
     private static final double LOAD_EPISODE_MSG_DELAY_MULTIPLIER = 1.25;
 
-    /** One megabyte, for the memory limits. */
+    /** <p>One megabyte, for the memory limits. */
     private static final long MB = 1024 * 1024L;
-    /** A runner thread is estimated at 2 MB of heap. */
+    /** <p>A runner thread is estimated at 2 MB of heap. */
     private static final long RUNNER_MEMORY_ESTIMATE = 2 * MB; // ~2MB per thread (stack + overhead)
-    /** Share of the heap allowed for runner threads. */
+    /** <p>Share of the heap allowed for runner threads. */
     private static final double MAX_MEMORY_PERCENTAGE = 0.10; // Use max 10% of heap for runners
     /**
-     * Share of the heap still free that runners may claim. Half, so a scale-up
+     * <p>Share of the heap still free that runners may claim. Half, so a scale-up
      * cannot take the heap to the edge on the strength of a reading taken before
      * the last allocation burst.
      */
     private static final double FREE_MEMORY_SHARE = 0.5;
     /**
-     * Runners the CPU ceiling allows on a machine with few cores. Two per core
+     * <p>Runners the CPU ceiling allows on a machine with few cores. Two per core
      * is roughly where context switching starts costing more than the extra
      * thread earns; the floor keeps a small machine at a workable count and
      * matches the core cap in {@link JobQueue#getMaxRunnerCount()}, so the two
@@ -302,61 +302,61 @@ class JobQueueScaler implements Runnable {
      */
     private static final int MIN_CPU_BASED_RUNNERS = 16;
 
-    /** The default interval between checks is 2 seconds. */
+    /** <p>The default interval between checks is 2 seconds. */
     private static final long DEFAULT_SCALE_CHECK_INTERVAL = 2000; // 2 seconds (less frequent checks reduce overhead)
-    /** The default wait between scale events is 10 seconds. */
+    /** <p>The default wait between scale events is 10 seconds. */
     private static final long DEFAULT_SCALE_COOLDOWN = 10000; // 10 seconds (cooldown between scale events)
-    /** The default lag that justifies scaling up is 10 ms. */
+    /** <p>The default lag that justifies scaling up is 10 ms. */
     private static final int DEFAULT_SCALE_UP_LAG_THRESHOLD = 10; // 10ms (scale up only when lag is significant)
     /**
-     * Send delay that starts a load episode when the router has no baseline of
+     * <p>Send delay that starts a load episode when the router has no baseline of
      * its own to compare against, floored at 1 ms so the episode limit stays a
      * multiple of something. It is no longer a scale-up trigger on its own.
      */
     private static final int DEFAULT_SCALE_UP_MESSAGE_DELAY_THRESHOLD = 200; // 200ms
-    /** The default lag low enough to scale down is 5 ms. */
+    /** <p>The default lag low enough to scale down is 5 ms. */
     private static final int DEFAULT_SCALE_DOWN_LAG_THRESHOLD = 5; // 5ms (scale down when lag is moderate)
-    /** Default backlog ratio needed to scale up. */
+    /** <p>Default backlog ratio needed to scale up. */
     private static final double DEFAULT_SCALE_UP_JOBS_RATIO = 2.0; // 2x (require real backlog, not just 1 extra job)
     /**
-     * Multiple of that ratio at which the backlog is severe rather than merely
+     * <p>Multiple of that ratio at which the backlog is severe rather than merely
      * high: the queue is not jittering, it is behind, and the scale-up acts on
      * the first check that sees it instead of waiting out the sustained count.
      */
     private static final int SEVERE_BACKLOG_MULTIPLIER = 2;
-    /** Runners added per scale-up. */
+    /** <p>Runners added per scale-up. */
     private static final int DEFAULT_SCALE_UP_STEP = 1;
     /**
-     * Most runners one scale-up pass may add, however many backlog signals
+     * <p>Most runners one scale-up pass may add, however many backlog signals
      * fired. Each scale event creates OS threads and the feedback check can
      * only roll the pass back after it has run, so the cap keeps one bad check
      * from doubling the pool.
      */
     private static final int MAX_SCALE_UP_STEP = 8;
     /**
-     * Minimum runners removed per scale-down. A floor, not a target: the
+     * <p>Minimum runners removed per scale-down. A floor, not a target: the
      * removal is bounded by half the excess above the minimum and by what the
      * last scale-up added, so a scale-down no longer shrinks faster than we
      * grow.
      */
     private static final int DEFAULT_SCALE_DOWN_STEP = 2;
-    /** Checks that must want a scale-up before acting. */
+    /** <p>Checks that must want a scale-up before acting. */
     private static final int SUSTAINED_CHECKS_REQUIRED = 3;
     /**
-     * Checks that must want a scale-down before acting. Equal to the scale-up
+     * <p>Checks that must want a scale-down before acting. Equal to the scale-up
      * requirement: an asymmetric pair (3 up, 2 down) lets one quiet interval
      * undo a scale-up that took three checks to justify, and that sawtooth is
      * where the runner-thread churn came from.
      */
     private static final int SUSTAINED_CHECKS_REQUIRED_DOWN = 3;
     /**
-     * Cooldowns that must pass after a scale-up before a scale-down may run.
+     * <p>Cooldowns that must pass after a scale-up before a scale-down may run.
      * One cooldown is not enough for the lag signal to respond to the runners
      * that were just added.
      */
     private static final long DWELL_AFTER_SCALE_UP_COOLDOWNS = 2;
     /**
-     * Cooldowns inside which a scale-down counts as undoing the scale-up that
+     * <p>Cooldowns inside which a scale-down counts as undoing the scale-up that
      * preceded it, rather than answering a change in the queue. The window has
      * to start past {@link #DWELL_AFTER_SCALE_UP_COOLDOWNS}, because the dwell
      * is what makes an earlier scale-down impossible; six is three times the
@@ -365,7 +365,7 @@ class JobQueueScaler implements Runnable {
      */
     private static final int FLAP_WINDOW_COOLDOWNS = 6;
     /**
-     * Runners a routine scale-up may add while something other than the runner
+     * <p>Runners a routine scale-up may add while something other than the runner
      * count is the limit — a congested network, or the bandwidth limiter holding
      * work. The backlog is still served, one runner per pass instead of the two
      * to six an uncongested router gets, so the response is bounded instead of
@@ -373,7 +373,7 @@ class JobQueueScaler implements Runnable {
      */
     private static final int CAPPED_SCALE_UP_STEP = 1;
     /**
-     * Requests the bandwidth limiter must be holding before its queue depth
+     * <p>Requests the bandwidth limiter must be holding before its queue depth
      * bounds a scale-up's step. The pending-depth stats are written only when
      * the count is above zero, so any value at all means the limiter held work
      * at some check in the last minute; one parked request is ordinary jitter
@@ -381,39 +381,39 @@ class JobQueueScaler implements Runnable {
      */
     private static final int BANDWIDTH_PENDING_CAP = 2;
     /**
-     * Degraded post-scale checks in a row needed to roll back a scale-up. A
+     * <p>Degraded post-scale checks in a row needed to roll back a scale-up. A
      * single sample pair is a coin flip on instantaneous queue depth, and a
      * rollback destroys threads the scale-up had just created.
      */
     private static final int FEEDBACK_DEGRADED_CHECKS_REQUIRED = 2;
 
-    /** Config key turning dynamic scaling on or off. */
+    /** <p>Config key turning dynamic scaling on or off. */
     private static final String PROP_DYNAMIC_SCALING = "router.dynamicJobScaling";
-    /** Config key for the lag that justifies scaling up. */
+    /** <p>Config key for the lag that justifies scaling up. */
     private static final String PROP_SCALE_UP_LAG = "router.scaleUpLagThreshold";
-    /** Config key for the lag low enough to scale down. */
+    /** <p>Config key for the lag low enough to scale down. */
     private static final String PROP_SCALE_DOWN_LAG = "router.scaleDownLagThreshold";
-    /** Config key for the backlog ratio needed to scale up. */
+    /** <p>Config key for the backlog ratio needed to scale up. */
     private static final String PROP_SCALE_JOBS_RATIO = "router.scaleUpJobsRatio";
-    /** Config key for the interval between checks. */
+    /** <p>Config key for the interval between checks. */
     private static final String PROP_SCALE_CHECK_INTERVAL = "router.scaleCheckInterval";
-    /** Config key for the wait between scale events. */
+    /** <p>Config key for the wait between scale events. */
     private static final String PROP_SCALE_COOLDOWN = "router.scaleCooldown";
     /**
-     * Config key for the send delay that starts a load episode. The name says
+     * <p>Config key for the send delay that starts a load episode. The name says
      * "scale up" because it used to be a scale-up trigger as well; the key is
      * kept for compatibility with existing router.config entries.
      */
     private static final String PROP_SCALE_UP_MSG_DELAY = "router.scaleUpMessageDelayThreshold";
-    /** Config key for the minimum runner count. */
+    /** <p>Config key for the minimum runner count. */
     private static final String PROP_MIN_RUNNERS = "router.minJobRunners";
-    /** Config key turning the post-scale feedback check on or off. */
+    /** <p>Config key turning the post-scale feedback check on or off. */
     private static final String PROP_FEEDBACK_ENABLED = "router.scaleFeedbackEnabled";
 
-    /** CPU percent above which scale-up is skipped. */
+    /** <p>CPU percent above which scale-up is skipped. */
     private static final int CPU_SATURATION_THRESHOLD = 85; // % — skip scale-up if CPU saturated
     /**
-     * GC collection time per minute above which scale-up is refused as
+     * <p>GC collection time per minute above which scale-up is refused as
      * machine-bound. The number is the stat the coalesce job publishes:
      * {@code CoalesceStatsEvent.getGcPauseTime()} sums
      * {@code GarbageCollectorMXBean.getCollectionTime()} across the collectors
@@ -428,43 +428,43 @@ class JobQueueScaler implements Runnable {
      */
     private static final long GC_STORM_THRESHOLD = 5000; // ms/min
     /**
-     * Average outbound bandwidth delay, in ms, above which the queue is
+     * <p>Average outbound bandwidth delay, in ms, above which the queue is
      * bandwidth-bound and scale-up is skipped: the jobs are waiting on the
      * limiter, not on a runner.
      */
     private static final long BANDWIDTH_DELAY_THRESHOLD = 500;
 
     /**
-     * The queue state captured before a scale-up, for the feedback check that
+     * <p>The queue state captured before a scale-up, for the feedback check that
      * decides whether the scale helped. Only the values the verdict reads are
      * captured. Package-visible so the degradation decision can be tested on a
      * snapshot built directly, without driving a scale event through a live
      * queue.
      */
     static final class PreScaleSnapshot {
-        /** Average job lag at the capture, in ms. */
+        /** <p>Average job lag at the capture, in ms. */
         final long avgLag;
-        /** Runners added by the scale event. */
+        /** <p>Runners added by the scale event. */
         final int runnersAdded;
-        /** Pre-transport send wait at the capture, in ms. */
+        /** <p>Pre-transport send wait at the capture, in ms. */
         final long handoffDelay;
-        /** Ready jobs in the queue at the capture, before any smoothing. */
+        /** <p>Ready jobs in the queue at the capture, before any smoothing. */
         final int readyJobs;
-        /** Worst ready-job lag at the capture, in ms, before any smoothing. */
+        /** <p>Worst ready-job lag at the capture, in ms, before any smoothing. */
         final long maxLag;
-        /** 1-minute average ready jobs at the capture. */
+        /** <p>1-minute average ready jobs at the capture. */
         final long smoothReadyJobs;
-        /** 1-minute average worst job lag at the capture, in ms. */
+        /** <p>1-minute average worst job lag at the capture, in ms. */
         final long smoothMaxLag;
         /**
-         * Dropped-job events counted when the scale event was taken. The stat's
+         * <p>Dropped-job events counted when the scale event was taken. The stat's
          * event count only ever rises, so the difference against it is the jobs
          * dropped after the scale — the ones that say something about it.
          */
         final long droppedEvents;
 
         /**
-         * Captures the queue values a scale-up verdict is judged against.
+         * <p>Captures the queue values a scale-up verdict is judged against.
          *
          * @param avgLag the average job lag at the capture, in milliseconds
          * @param runnersAdded the runners the scale event adds
@@ -496,7 +496,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * A subsystem's standing claim on job runners: how many it is holding, and
+     * <p>A subsystem's standing claim on job runners: how many it is holding, and
      * the adjusted instant the claim stops counting. A lease expires on its own,
      * so a subsystem that stops calling leaves the floor by decaying, not by
      * being released, and the floor is always the sum of live leases.
@@ -505,13 +505,13 @@ class JobQueueScaler implements Runnable {
      * @since 0.9.72+
      */
     static final class Lease {
-        /** Runners held under this lease. */
+        /** <p>Runners held under this lease. */
         final int _count;
-        /** Adjusted ms instant the lease stops counting; 0 means it never expires. */
+        /** <p>Adjusted ms instant the lease stops counting; 0 means it never expires. */
         final long _expiresOn;
 
         /**
-         * Holds a subsystem's claim on job runners until the lease expires.
+         * <p>Holds a subsystem's claim on job runners until the lease expires.
          *
          * @param count runners held under this lease
          * @param expiresOn adjusted ms instant the lease stops counting, 0 for never
@@ -522,7 +522,7 @@ class JobQueueScaler implements Runnable {
         }
 
         /**
-         * Is the lease still in force?
+         * <p>Is the lease still in force?
          *
          * @param now the current adjusted time in ms
          * @return true while the lease counts toward the floor
@@ -533,7 +533,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Create a new JobQueueScaler.
+     * <p>Create a new JobQueueScaler.
      *
      * @param context the router context
      * @param jobQueue the job queue to scale
@@ -635,7 +635,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * The runner ceiling for the heap and CPU this router has right now. Logged
+     * <p>The runner ceiling for the heap and CPU this router has right now. Logged
      * by {@link #recalculateMaxRunners()} only when it changes: this runs every
      * tenth check, and logging it every time put an INFO line in the log every
      * 20 seconds for the life of the router.
@@ -650,7 +650,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: the most runners this router may have. Four ceilings, and
+     * <p>Pure decision: the most runners this router may have. Four ceilings, and
      * the lowest of them wins — twice what the operator configured, the share of
      * the heap a runner thread may take, half the heap still free, and twice the
      * CPU cores, past which the context switches cost more than the threads
@@ -676,7 +676,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Recalculate the runner ceiling from the current configuration and memory
+     * <p>Recalculate the runner ceiling from the current configuration and memory
      * conditions. Run every tenth check, so a change to
      * {@code router.maxJobRunners} takes effect within 20 seconds of being
      * written — the configured value used to be read once in the constructor and
@@ -696,7 +696,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Current used memory in bytes.
+     * <p>Current used memory in bytes.
      * @return the used memory
      */
     private long getUsedMemory() {
@@ -705,7 +705,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Memory usage percentage.
+     * <p>Memory usage percentage.
      * @return the memory usage percent
      */
     private double getMemoryUsagePercent() {
@@ -715,7 +715,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Median of a delay history ring buffer. The buffer is filled from index 0
+     * <p>Median of a delay history ring buffer. The buffer is filled from index 0
      * and only wrapped once it is full, so the first {@code count} entries are
      * the samples in both phases. An even count takes the upper of the two
      * middle samples, which is the conservative choice for a spike threshold:
@@ -734,7 +734,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Median of the transport send delay history, feeding the load-episode limit.
+     * <p>Median of the transport send delay history, feeding the load-episode limit.
      *
      * @return the median send delay in ms, or 0 with no samples yet
      */
@@ -743,7 +743,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Median of the pre-transport delay history, feeding the spike trigger.
+     * <p>Median of the pre-transport delay history, feeding the spike trigger.
      *
      * @return the median handoff wait in ms, or 0 with no samples yet
      */
@@ -752,7 +752,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Read the 60s rolling average of tunnel build success rate (0-100 scale).
+     * <p>Read the 60s rolling average of tunnel build success rate (0-100 scale).
      * NaN if no data available.
      *
      * @return the average tunnel build success percentage for the last minute, or
@@ -767,7 +767,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Start the scaler thread.
+     * <p>Start the scaler thread.
      */
     public void startup() {
         if (!isDynamicScalingEnabled()) {
@@ -791,7 +791,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Shutdown the scaler gracefully.
+     * <p>Shutdown the scaler gracefully.
      */
     public void shutdown() {
         _isRunning = false;
@@ -799,7 +799,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Check if dynamic scaling is enabled.
+     * <p>Check if dynamic scaling is enabled.
      * @return whether dynamic scaling enabled
      */
     private boolean isDynamicScalingEnabled() {
@@ -807,7 +807,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Check if feedback mechanism is enabled.
+     * <p>Check if feedback mechanism is enabled.
      * @return whether feedback enabled
      */
     private boolean isFeedbackEnabled() {
@@ -815,7 +815,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Minimum number of runners (floor), dynamic - reads property each time.
+     * <p>Minimum number of runners (floor), dynamic - reads property each time.
      * On router startup, returns more runners to handle startup load.
      * @return the configured minimum, floored at 1, raised to 8 in the first 3 minutes
      */
@@ -831,7 +831,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Check interval in milliseconds, floored at 100 ms. A 0 or negative
+     * <p>Check interval in milliseconds, floored at 100 ms. A 0 or negative
      * interval would spin the scaler thread against a queue it cannot drain any
      * faster by looking at it more often.
      *
@@ -842,7 +842,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Cooldown period between scale events.
+     * <p>Cooldown period between scale events.
      * @return the cooldown period
      */
     private long getCooldownPeriod() {
@@ -854,7 +854,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Lag threshold for scaling up, floored at 1 ms. Every lag trigger is a
+     * <p>Lag threshold for scaling up, floored at 1 ms. Every lag trigger is a
      * multiple of this value, so a 0 in the config puts them all at zero and
      * any non-zero lag, and any job that ran at all, reads as an overload.
      *
@@ -865,7 +865,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Send delay that starts a load episode when the router has no baseline of
+     * <p>Send delay that starts a load episode when the router has no baseline of
      * its own to compare against. It is no longer a scale-up trigger on its own.
      *
      * @return the load-episode send delay threshold, at least 1
@@ -875,7 +875,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Lag threshold for scaling down, floored at 1 ms. A 0 asks for an average
+     * <p>Lag threshold for scaling down, floored at 1 ms. A 0 asks for an average
      * lag below zero, which no check has, and the pool would never come back
      * down from a burst.
      *
@@ -886,7 +886,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Jobs-to-runners ratio threshold for scaling up.
+     * <p>Jobs-to-runners ratio threshold for scaling up.
      * @return the scale up jobs ratio
      */
     private double getScaleUpJobsRatio() {
@@ -909,7 +909,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Main scaling loop.
+     * <p>Main scaling loop.
      */
     @Override
     public void run() {
@@ -954,7 +954,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Check current conditions and scale if necessary.
+     * <p>Check current conditions and scale if necessary.
      */
     private void checkAndScale() {
         int activeRunners = _jobQueue.getActiveRunnerCount();
@@ -1401,7 +1401,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Check if we should scale down.
+     * <p>Check if we should scale down.
      *
      * @param activeRunners the current number of JobQueueRunner threads
      * @param readyJobs jobs ready to run now, used for the job-to-runner ratio
@@ -1469,7 +1469,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: may this check add runners at all?
+     * <p>Pure decision: may this check add runners at all?
      * <p>
      * The cooldown and the circuit breaker both hold scale-ups back, and jobs
      * being dropped outranks both: the breaker exists because scale-ups were not
@@ -1497,7 +1497,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is the bottleneck the machine rather than the runner
+     * <p>Pure decision: is the bottleneck the machine rather than the runner
      * count? Too little CPU left, a GC storm masquerading as lag, and a queue
      * held up by the bandwidth limiter are all conditions where a further
      * runner makes them worse, not better.
@@ -1520,7 +1520,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is the bandwidth limiter holding jobs rather than the
+     * <p>Pure decision: is the bandwidth limiter holding jobs rather than the
      * runner count being short? Either direction on its own is enough.
      * <p>
      * Only the outbound wait was read until now. The limiter keeps separate
@@ -1544,7 +1544,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is the collector competing with the jobs for the machine?
+     * <p>Pure decision: is the collector competing with the jobs for the machine?
      * <p>
      * This gate refuses a scale-up outright, so its level decides whether the
      * queue can ever be answered at all. Read as 50 ms/min it was below this
@@ -1567,7 +1567,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is the queue's own work behind? Every input is a number the
+     * <p>Pure decision: is the queue's own work behind? Every input is a number the
      * queue reports about itself — ready depth against the pool that serves it,
      * how long a ready job has waited, how long the running jobs are taking,
      * whether work is being shed at all.
@@ -1600,7 +1600,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: did the transport send delay open this scale-up with no
+     * <p>Pure decision: did the transport send delay open this scale-up with no
      * help from the queue's own numbers?
      * <p>
      * This is the state the idle-state flap is made of, and the one whose
@@ -1624,7 +1624,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: does something other than the runner count bound this
+     * <p>Pure decision: does something other than the runner count bound this
      * scale-up's step?
      * <p>
      * Neither condition refuses a scale-up, because the exploratory, profile and
@@ -1661,7 +1661,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is the bandwidth limiter queueing work rather than keeping
+     * <p>Pure decision: is the bandwidth limiter queueing work rather than keeping
      * up with it?
      * <p>
      * The limiter's delay stat says a request already waited; its pending depth
@@ -1687,7 +1687,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: does this scale-down undo the scale-up that preceded it,
+     * <p>Pure decision: does this scale-down undo the scale-up that preceded it,
      * rather than answer a change in the queue?
      * <p>
      * The dwell already makes the pair impossible inside
@@ -1710,7 +1710,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: has the pre-transport send wait stepped past its own recent
+     * <p>Pure decision: has the pre-transport send wait stepped past its own recent
      * level? Twice the median of the last six checks, and only once that median
      * is itself past {@link #DELAY_BASELINE_NOISE_FLOOR}.
      * <p>
@@ -1739,7 +1739,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: does this check report the queue behind now, rather than
+     * <p>Pure decision: does this check report the queue behind now, rather than
      * trending that way, in a way more runners would answer?
      * <p>
      * These are the signals that act on the first check instead of waiting out
@@ -1771,7 +1771,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: how many runners one scale-up pass adds, from the backlog
+     * <p>Pure decision: how many runners one scale-up pass adds, from the backlog
      * signals that justified it. The oldest job's delay sets the size on its own
      * scale, and each other signal adds to it, all bounded by
      * {@link #MAX_SCALE_UP_STEP}.
@@ -1843,7 +1843,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is the ready queue growing early enough, and deep enough,
+     * <p>Pure decision: is the ready queue growing early enough, and deep enough,
      * to be worth runners before the backlog-ratio gate opens?
      * <p>
      * Growth on its own is noise on a shallow queue: measured on a running
@@ -1863,7 +1863,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: the worst ready-job lag that still counts as a healthy
+     * <p>Pure decision: the worst ready-job lag that still counts as a healthy
      * queue. Twice the router's own 1-minute average, but never below twice the
      * lag that justifies scaling up. A router averaging 1ms of lag would
      * otherwise record an overload episode for a 3ms jitter, and 207 of those,
@@ -1880,7 +1880,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: the transport send delay that still counts as a healthy
+     * <p>Pure decision: the transport send delay that still counts as a healthy
      * queue. 1.25 times the 12s median of the delay, but never below 1.25 times
      * the delay that justifies scaling up: an unthrottled router reports no
      * send delay at all, so a baseline of nothing would put the limit at a
@@ -1898,7 +1898,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: has a ready job waited long enough to be an emergency? Ten
+     * <p>Pure decision: has a ready job waited long enough to be an emergency? Ten
      * times the lag that justifies an ordinary scale-up.
      * <p>
      * Ready-job lag alone. The transport send delay used to be able to reach
@@ -1917,7 +1917,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is the backlog far past the depth the runner pool can
+     * <p>Pure decision: is the backlog far past the depth the runner pool can
      * serve? Twice the ratio that opens the ordinary backlog trigger. At that
      * depth the queue is not jittering, it is behind, and waiting out the
      * sustained checks costs the whole queue the delay that the extra runners
@@ -1935,7 +1935,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: has the backlog wanted runners for long enough to act on,
+     * <p>Pure decision: has the backlog wanted runners for long enough to act on,
      * or is this check an emergency that cannot wait?
      * <p>
      * The sustained count used to be waived for any trend signal, and a trend
@@ -1964,7 +1964,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: does this check's load look low enough to want a
+     * <p>Pure decision: does this check's load look low enough to want a
      * scale-down? The ready-job depth is not required to reach zero: with the
      * timed jobs a running router keeps queued, it never does. What matters is
      * the job-to-runner ratio staying under 1, with the average lag under the
@@ -1982,7 +1982,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: is a scale-down still inside the dwell that must follow a
+     * <p>Pure decision: is a scale-down still inside the dwell that must follow a
      * scale-up? Only a scale-up earns the dwell — after a scale-down the queue
      * is already on its way down and there is nothing to undo.
      *
@@ -2000,7 +2000,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: how many runners to remove in one scale-down. Half the
+     * <p>Pure decision: how many runners to remove in one scale-down. Half the
      * excess above the floor, at least the step, and never more than the last
      * scale-up added. Removing more than the scale-up put in drives the count
      * below the level the scale-up judged necessary, and the next scale-up
@@ -2025,7 +2025,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: how many of the runners a failed scale-up added may be
+     * <p>Pure decision: how many of the runners a failed scale-up added may be
      * taken back? No more than it added, and never past the floor — which
      * counts the runners other subsystems hold under lease. The rollback used to
      * floor itself at the configured minimum alone and so took back a runner a
@@ -2043,7 +2043,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Evaluate whether the last scale-up actually helped, and roll it back if
+     * <p>Evaluate whether the last scale-up actually helped, and roll it back if
      * it did not.
      * <p>
      * The verdict is taken on smoothed values, and only after
@@ -2163,7 +2163,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: did the last scale-up make things worse?
+     * <p>Pure decision: did the last scale-up make things worse?
      * <p>
      * Ready jobs and worst lag are compared as 1-minute averages on both sides
      * of the scale event. The send wait is compared with the send wait captured
@@ -2198,7 +2198,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: did the last scale-up leave every queue number where it
+     * <p>Pure decision: did the last scale-up leave every queue number where it
      * found it?
      * <p>
      * The degradation check asks only whether things got worse, so a scale-up
@@ -2255,7 +2255,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: did one metric drop far enough after a scale-up to count as
+     * <p>Pure decision: did one metric drop far enough after a scale-up to count as
      * an effect? A metric that was already at zero had nothing to drop, so it
      * cannot on its own prove the scale-up did something.
      *
@@ -2270,7 +2270,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * The 1-minute average of a rate, so a signal can be compared across a
+     * <p>The 1-minute average of a rate, so a signal can be compared across a
      * scale event on a smoothed value instead of on one instantaneous sample.
      *
      * @param name the rate stat's name
@@ -2285,7 +2285,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * The number of events a rate has recorded since the process started. It
+     * <p>The number of events a rate has recorded since the process started. It
      * only ever rises, so a difference between two readings is the events that
      * happened between them — which is what a windowed rate cannot give, because
      * its window still holds the events from before the point being measured.
@@ -2300,7 +2300,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: has the queue dropped jobs since the scale-up being judged?
+     * <p>Pure decision: has the queue dropped jobs since the scale-up being judged?
      * <p>
      * The trigger reads a 1-minute window, and the drops that justified the
      * scale-up are still inside it when the verdict is taken two checks later —
@@ -2319,7 +2319,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Scale up by adding runners, and snapshot the current queue metrics so the
+     * <p>Scale up by adding runners, and snapshot the current queue metrics so the
      * feedback check can judge whether the change helped.
      *
      * @param count runners to add, already capped at the maximum by the caller
@@ -2357,7 +2357,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Scale down by removing runners. The queue retires idle runners only, so
+     * <p>Scale down by removing runners. The queue retires idle runners only, so
      * fewer than requested may be removed.
      *
      * @param count runners to remove
@@ -2393,7 +2393,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * The caller's reason label as it is printed, with its first letter
+     * <p>The caller's reason label as it is printed, with its first letter
      * capitalised.  Callers pass a free-form subsystem label, and the house form
      * for the words after an arrow is a capitalised phrase, so the log site
      * normalises it rather than trusting every caller.
@@ -2408,7 +2408,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Request additional runners for an anticipated burst.
+     * <p>Request additional runners for an anticipated burst.
      * Called by subsystems (e.g., Tuner) that know demand is imminent.
      * The floor prevents the scaler from reducing below active + requested
      * until the lease expires or is released explicitly.
@@ -2438,7 +2438,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Release previously requested runners. Idempotent — releasing more
+     * <p>Release previously requested runners. Idempotent — releasing more
      * than requested just floors the per-reason count at 0.
      *
      * @param count  number of runners to release
@@ -2461,7 +2461,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Set the runners held under one reason, replacing whatever was claimed
+     * <p>Set the runners held under one reason, replacing whatever was claimed
      * before. A caller with a standing request refreshes it here on each pass,
      * in a single call, so the floor never transiently drops to zero the way a
      * release-then-request pair allows: the scaler's check landing between the
@@ -2488,7 +2488,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * The runners subsystems are currently holding, expired leases excluded.
+     * <p>The runners subsystems are currently holding, expired leases excluded.
      *
      * @return the external floor
      * @since 0.9.72+
@@ -2499,7 +2499,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * When a lease taken now stops counting.
+     * <p>When a lease taken now stops counting.
      *
      * @param ttlMs how long the lease lasts, 0 for no expiry
      * @return the adjusted ms instant the lease expires, 0 for never
@@ -2509,7 +2509,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Recalculate the external floor from the live leases, dropping the expired
+     * <p>Recalculate the external floor from the live leases, dropping the expired
      * ones as it goes. Pruning at read time is what retires a lease from a
      * subsystem that stopped calling, and the scaler's own check pass drives it,
      * so no timer event is needed for the expiry.
@@ -2529,7 +2529,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Effective minimum runners including external requests.
+     * <p>Effective minimum runners including external requests.
      *
      * @return base min runners + external floor
      */
@@ -2540,7 +2540,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Check if the scaler is currently running.
+     * <p>Check if the scaler is currently running.
      * @return true between {@link #startup} and {@link #shutdown}, and false when dynamic
      * scaling is disabled, so {@link #startup()} may leave it false
      */
@@ -2549,7 +2549,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Current maximum runner limit (may be up to 2x configured or RAM-limited).
+     * <p>Current maximum runner limit (may be up to 2x configured or RAM-limited).
      * @return the current max runners
      */
     public int getCurrentMaxRunners() {

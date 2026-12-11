@@ -11,7 +11,7 @@ import org.cybergarage.net.*;
 import org.cybergarage.upnp.*;
 
 /**
- * A list of SSDP search response sockets for handling SSDP search responses.<br>
+ * <p>A list of SSDP search response sockets for handling SSDP search responses.<br>
  * This class manages multiple {@link SSDPSearchResponseSocket} instances to send SSDP search
  * requests and receive responses across different network interfaces.
  *
@@ -25,12 +25,12 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     private InetAddress[] binds = null;
 
     /**
-     * Creates an empty list of SSDP search response sockets.
+     * <p>Creates an empty list of SSDP search response sockets.
      */
     public SSDPSearchResponseSocketList() {}
 
     /**
-     * Create a socket list bound to the given addresses.
+     * <p>Create a socket list bound to the given addresses.
      *
      * @param binds The host to bind.Use <code>null</code> for the default behavior
      */
@@ -46,7 +46,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     ////////////////////////////////////////////////
 
     /**
-     * Sets the control point every socket in the list reports to.
+     * <p>Sets the control point every socket in the list reports to.
      * @param ctrlPoint the control point every socket in the list reports to
      */
     public void setControlPoint(ControlPoint ctrlPoint) {
@@ -62,7 +62,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     ////////////////////////////////////////////////
 
     /**
-     * Gets the response socket at a position in the list.
+     * <p>Gets the response socket at a position in the list.
      * @param n the zero-based position in the list
      * @return the response socket at that position
      */
@@ -75,7 +75,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     ////////////////////////////////////////////////
 
     /**
-     * Opens a response socket per bound interface on the given port.
+     * <p>Opens a response socket per bound interface on the given port.
      * @param port the port every response socket is opened on
      * @return false if a socket could not be opened, after closing and clearing the list
      */
@@ -110,7 +110,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     }
 
     /**
-     * Opens a response socket per bound interface on the default port.
+     * <p>Opens a response socket per bound interface on the default port.
      * @return false if a socket could not be opened, after closing and clearing the list
      */
     public boolean open() {
@@ -118,7 +118,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     }
 
     /**
-     * Closes every response socket and empties the list.
+     * <p>Closes every response socket and empties the list.
      */
     public void close() {
         int nSockets = size();
@@ -134,7 +134,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     ////////////////////////////////////////////////
 
     /**
-     * Starts the listener thread of every response socket.
+     * <p>Starts the listener thread of every response socket.
      */
     public void start() {
         int nSockets = size();
@@ -145,7 +145,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     }
 
     /**
-     * Stops the listener thread of every response socket.
+     * <p>Stops the listener thread of every response socket.
      */
     public void stop() {
         int nSockets = size();
@@ -160,7 +160,7 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
     ////////////////////////////////////////////////
 
     /**
-     * Sends an M-SEARCH request from all sockets in the list.
+     * <p>Sends an M-SEARCH request from all sockets in the list.
      *
      * @param req the search request to broadcast
      * @return true if all sends succeeded

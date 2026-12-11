@@ -17,7 +17,7 @@ import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
 
 /**
- * The three NetDb counters that were written without ever being created.
+ * <p>The three NetDb counters that were written without ever being created.
  *
  * <p>{@link StatManager#addRateData(String, long)} looks the name up and drops
  * the write when no such stat exists, so each of these reported nothing while
@@ -36,7 +36,7 @@ import net.i2p.stat.StatManager;
  */
 public class NetDbStatRegistrationTest {
 
-    /** The three names the write sites use. */
+    /** <p>The three names the write sites use. */
     private static final String[] WRITTEN = {
         FloodfillVerifyStoreJob.STAT_PHASE2_DELAY,
         HandleFloodfillDatabaseStoreMessageJob.STAT_LOCAL_LS_TO_LOCAL_CLIENT,
@@ -44,7 +44,7 @@ public class NetDbStatRegistrationTest {
     };
 
     /**
-     * Test case carrying the three registration cases. Every case calls one of
+     * <p>Test case carrying the three registration cases. Every case calls one of
      * the static registrations, so the instance holds no state and needs no
      * router.
      */
@@ -52,7 +52,7 @@ public class NetDbStatRegistrationTest {
     }
 
     /**
-     * A manager holding all three counters as the registrations leave them.
+     * <p>A manager holding all three counters as the registrations leave them.
      *
      * @return a manager with the three counters created
      */
@@ -65,7 +65,7 @@ public class NetDbStatRegistrationTest {
     }
 
     /**
-     * Every name a write site uses is registered. This is the invariant the
+     * <p>Every name a write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write sites and the registrations
      * share the same constants.
      */
@@ -78,7 +78,7 @@ public class NetDbStatRegistrationTest {
     }
 
     /**
-     * A write to a registered counter is counted. Registering names the write
+     * <p>A write to a registered counter is counted. Registering names the write
      * sites do not use would pass the lookup cases and still report nothing.
      */
     @Test
@@ -92,7 +92,7 @@ public class NetDbStatRegistrationTest {
     }
 
     /**
-     * The blind-cache counter carries the group's capitalisation. The lower-case
+     * <p>The blind-cache counter carries the group's capitalisation. The lower-case
      * spelling put it outside the <code>netDb.</code> group the console and the
      * Tuner rules select on, which is how a written counter stayed invisible
      * even where it was registered.
@@ -103,7 +103,7 @@ public class NetDbStatRegistrationTest {
     }
 
     /**
-     * The counters sit in the group the other NetDb counters use, and the
+     * <p>The counters sit in the group the other NetDb counters use, and the
      * blind-cache size carries the day-long period - it is written once, at
      * netdb shutdown, so a shorter period would have forgotten it before the
      * console next asked.
@@ -123,7 +123,7 @@ public class NetDbStatRegistrationTest {
     }
 
     /**
-     * All three are declared through the required variant. The plain
+     * <p>All three are declared through the required variant. The plain
      * {@code createRateStat()} returns without creating anything unless
      * <code>stat.full</code> is set, and that property defaults to false, so a
      * plain declaration is the same silence under a different name.
@@ -146,7 +146,7 @@ public class NetDbStatRegistrationTest {
     }
 
     /**
-     * Registering twice keeps the first stat. The verification job registers on
+     * <p>Registering twice keeps the first stat. The verification job registers on
      * every job it builds, so a second pass that replaced the stat would discard
      * the samples the first pass collected.
      */

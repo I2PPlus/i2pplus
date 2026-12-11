@@ -11,7 +11,7 @@ import net.i2p.data.i2np.TunnelDataMessage;
 import org.junit.Test;
 
 /**
- * The fragments a dropped transit message is built from: how far a message's
+ * <p>The fragments a dropped transit message is built from: how far a message's
  * expiration sits from now, what the message and our role in the tunnel are
  * called in plain words, and the throttle factor that produced the drop. All
  * of it is printed only when a message is already being thrown away, and all
@@ -25,16 +25,16 @@ import org.junit.Test;
 public class TunnelDispatcherLogSegmentsTest {
 
     /**
-     * Runs the cases; each calls a static helper directly, so there is no
+     * <p>Runs the cases; each calls a static helper directly, so there is no
      * dispatcher or router context to build.
      */
     public TunnelDispatcherLogSegmentsTest() {}
 
-    /** One minute, to build values above the sub-second threshold. */
+    /** <p>One minute, to build values above the sub-second threshold. */
     private static final long MINUTE = 60 * 1000L;
 
     /**
-     * A future expiration is reported as a countdown, and a past one as an age,
+     * <p>A future expiration is reported as a countdown, and a past one as an age,
      * never as a signed difference the reader has to subtract.
      */
     @Test
@@ -46,7 +46,7 @@ public class TunnelDispatcherLogSegmentsTest {
     }
 
     /**
-     * The unit comes from the house formatter, so the wording carries no unit
+     * <p>The unit comes from the house formatter, so the wording carries no unit
      * of its own and a sub-second value is not rounded away to nothing.
      */
     @Test
@@ -61,7 +61,7 @@ public class TunnelDispatcherLogSegmentsTest {
     }
 
     /**
-     * The throttle factor is printed as the percentage the Tuner sets it in,
+     * <p>The throttle factor is printed as the percentage the Tuner sets it in,
      * the same way on both drop paths.
      */
     @Test
@@ -73,7 +73,7 @@ public class TunnelDispatcherLogSegmentsTest {
     }
 
     /**
-     * A dropped message is named, with the number kept beside it because that
+     * <p>A dropped message is named, with the number kept beside it because that
      * is what the wire and the stat names use.
      */
     @Test
@@ -85,7 +85,7 @@ public class TunnelDispatcherLogSegmentsTest {
     }
 
     /**
-     * Our role in the tunnel is spelled out - the enum shorthand reads as
+     * <p>Our role in the tunnel is spelled out - the enum shorthand reads as
      * jargon mid-sentence, and a reader cannot tell IBGW from OBEP at a glance.
      */
     @Test
@@ -96,7 +96,7 @@ public class TunnelDispatcherLogSegmentsTest {
     }
 
     /**
-     * Every drop path reports the same facts in the same order, so the two
+     * <p>Every drop path reports the same facts in the same order, so the two
      * limits and the two directions differ only in the line above them.
      */
     @Test

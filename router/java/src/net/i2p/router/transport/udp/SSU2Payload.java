@@ -21,93 +21,93 @@ import net.i2p.data.router.RouterInfo;
 import net.i2p.util.Log;
 
 /**
- * SSU2 Payload generation and parsing utilities.
+ * <p>SSU2 Payload generation and parsing utilities.
  *
  * @since 0.9.54
  */
 class SSU2Payload {
 
     /**
-     * The block writers and parsers below are static, and the only fields are
+     * <p>The block writers and parsers below are static, and the only fields are
      * block-type constants, so an instance carries nothing.
      */
     private SSU2Payload() {}
 
-    /** SSU2 block type: ACK. */
+    /** <p>SSU2 block type: ACK. */
     static final int BLOCK_ACK = 12;
-    /** SSU2 block type: ADDRESS. */
+    /** <p>SSU2 block type: ADDRESS. */
     static final int BLOCK_ADDRESS = 13;
-    /** SSU2 block type: DATETIME (must be the first block of a handshake). */
+    /** <p>SSU2 block type: DATETIME (must be the first block of a handshake). */
     static final int BLOCK_DATETIME = 0;
-    /** SSU2 block type: FIRSTFRAG. */
+    /** <p>SSU2 block type: FIRSTFRAG. */
     static final int BLOCK_FIRSTFRAG = 4;
-    /** SSU2 block type: FOLLOWONFRAG. */
+    /** <p>SSU2 block type: FOLLOWONFRAG. */
     static final int BLOCK_FOLLOWONFRAG = 5;
-    /** SSU2 block type: I2NP. */
+    /** <p>SSU2 block type: I2NP. */
     static final int BLOCK_I2NP = 3;
-    /** SSU2 block type: NEWTOKEN. */
+    /** <p>SSU2 block type: NEWTOKEN. */
     static final int BLOCK_NEWTOKEN = 17;
-    /** SSU2 block type: OPTIONS. */
+    /** <p>SSU2 block type: OPTIONS. */
     static final int BLOCK_OPTIONS = 1;
     /**
-     * Least number of option bytes an OPTIONS block may carry: the four padding
+     * <p>Least number of option bytes an OPTIONS block may carry: the four padding
      * limits plus the send and receive dummy rates and intra-message delays. The
      * specification states the block's size field as "12 bytes minimum".
      *
      * @since 0.9.72+
      */
     static final int OPTIONS_MIN_BYTES = 12;
-    /** SSU2 block type: PADDING (must end the block list). */
+    /** <p>SSU2 block type: PADDING (must end the block list). */
     static final int BLOCK_PADDING = 254;
-    /** SSU2 block type: PATHCHALLENGE. */
+    /** <p>SSU2 block type: PATHCHALLENGE. */
     static final int BLOCK_PATHCHALLENGE = 18;
-    /** SSU2 block type: PATHRESP. */
+    /** <p>SSU2 block type: PATHRESP. */
     static final int BLOCK_PATHRESP = 19;
-    /** SSU2 block type: PEERTEST. */
+    /** <p>SSU2 block type: PEERTEST. */
     static final int BLOCK_PEERTEST = 10;
-    /** SSU2 block type: RELAYINTRO. */
+    /** <p>SSU2 block type: RELAYINTRO. */
     static final int BLOCK_RELAYINTRO = 9;
-    /** SSU2 block type: RELAYREQ. */
+    /** <p>SSU2 block type: RELAYREQ. */
     static final int BLOCK_RELAYREQ = 7;
-    /** SSU2 block type: RELAYRESP. */
+    /** <p>SSU2 block type: RELAYRESP. */
     static final int BLOCK_RELAYRESP = 8;
-    /** SSU2 block type: RELAYTAG. */
+    /** <p>SSU2 block type: RELAYTAG. */
     static final int BLOCK_RELAYTAG = 16;
-    /** SSU2 block type: RELAYTAGREQ. */
+    /** <p>SSU2 block type: RELAYTAGREQ. */
     static final int BLOCK_RELAYTAGREQ = 15;
-    /** SSU2 block type: ROUTERINFO. */
+    /** <p>SSU2 block type: ROUTERINFO. */
     static final int BLOCK_ROUTERINFO = 2;
     /**
-     * Bytes of type-and-length prefix that precede the data of every block.
+     * <p>Bytes of type-and-length prefix that precede the data of every block.
      */
     public static final int BLOCK_HEADER_SIZE = 3;
     /**
-     * SSU2 block type: TERMINATION.
+     * <p>SSU2 block type: TERMINATION.
      */
     public static final int BLOCK_TERMINATION = 6;
 
     /**
-     * For all callbacks, recommend throwing exceptions only from the handshake.
+     * <p>For all callbacks, recommend throwing exceptions only from the handshake.
      * Exceptions will get thrown out of {@link #processPayload} and prevent
      * processing of succeeding blocks.
      */
     public interface PayloadCallback {
         /**
-         * Receive a date/time synchronization block.
+         * <p>Receive a date/time synchronization block.
          * @param time time in milliseconds since epoch
          * @throws DataFormatException if the block is malformed
          */
         public void gotDateTime(long time) throws DataFormatException;
 
         /**
-         * Receive an I2NP message block.
+         * <p>Receive an I2NP message block.
          * @param msg the parsed I2NP message
          * @throws I2NPMessageException if the message cannot be handled
          */
         public void gotI2NP(I2NPMessage msg) throws I2NPMessageException;
 
         /**
-         * Receive a fragment of a fragmented message.
+         * <p>Receive a fragment of a fragmented message.
          * Data must be copied out in this method.
          * Data starts at the 9 byte header for fragment 0.
          *
@@ -122,7 +122,7 @@ class SSU2Payload {
         public void gotFragment(byte[] data, int off, int len, long messageID, int frag, boolean isLast) throws DataFormatException;
 
         /**
-         * Receive an acknowledgment block.
+         * <p>Receive an acknowledgment block.
          * @param ackThru highest contiguous sequence number acknowledged
          * @param acks number of additional acknowledgments beyond ackThru
          * @param ranges null if none
@@ -130,7 +130,7 @@ class SSU2Payload {
         public void gotACK(long ackThru, int acks, byte[] ranges);
 
         /**
-         * Receive a session options block.
+         * <p>Receive a session options block.
          * @param options the option data
          * @param isHandshake true only for message 3 part 2
          * @throws DataFormatException if the options are malformed
@@ -138,7 +138,7 @@ class SSU2Payload {
         public void gotOptions(byte[] options, boolean isHandshake) throws DataFormatException;
 
         /**
-         * Receive a complete RouterInfo block.
+         * <p>Receive a complete RouterInfo block.
          * @param ri will already be validated
          * @param isHandshake true only for message 3 part 2
          * @param flood true if this is a floodfill router
@@ -147,7 +147,7 @@ class SSU2Payload {
         public void gotRI(RouterInfo ri, boolean isHandshake, boolean flood) throws DataFormatException;
 
         /**
-         * Receive a fragment of a RouterInfo block.
+         * <p>Receive a fragment of a RouterInfo block.
          * @param data is first gzipped and then fragmented
          * @param isHandshake true only for message 3 part 2
          * @param flood true if this is a floodfill router
@@ -158,45 +158,45 @@ class SSU2Payload {
         public void gotRIFragment(byte[] data, boolean isHandshake, boolean flood, boolean isGzipped, int frag, int totalFrags);
 
         /**
-         * Receive an address block.
+         * <p>Receive an address block.
          * @param ip IP address bytes
          * @param port the port number to send
          */
         public void gotAddress(byte[] ip, int port);
 
         /**
-         * Receive a relay tag request.
+         * <p>Receive a relay tag request.
          */
         public void gotRelayTagRequest();
 
         /**
-         * Receive a relay tag.
+         * <p>Receive a relay tag.
          * @param tag the relay tag
          */
         public void gotRelayTag(long tag);
 
         /**
-         * Receive a relay request.
+         * <p>Receive a relay request.
          * @param data excludes flag, includes signature
          */
         public void gotRelayRequest(byte[] data);
 
         /**
-         * Receive a relay response.
+         * <p>Receive a relay response.
          * @param status 0 = accept, 1-255 = reject
          * @param data excludes flag, includes signature
          */
         public void gotRelayResponse(int status, byte[] data);
 
         /**
-         * Receive a relay introduction.
+         * <p>Receive a relay introduction.
          * @param aliceHash hash of the introducer
          * @param data excludes flag, includes signature
          */
         public void gotRelayIntro(Hash aliceHash, byte[] data);
 
         /**
-         * Receive a peer test block.
+         * <p>Receive a peer test block.
          * @param msg 1-7
          * @param status 0 = accept, 1-255 = reject
          * @param h Alice or Charlie hash for msg 2 and 4, null for msg 1, 3, 5-7
@@ -205,21 +205,21 @@ class SSU2Payload {
         public void gotPeerTest(int msg, int status, Hash h, byte[] data);
 
         /**
-         * Receive a new session token.
+         * <p>Receive a new session token.
          * @param token the session token to attach to the next peer test
          * @param expires token expiration time in milliseconds
          */
         public void gotToken(long token, long expires);
 
         /**
-         * Receive a session termination block.
+         * <p>Receive a session termination block.
          * @param reason termination reason code
          * @param lastReceived in theory could wrap around to negative, but very unlikely
          */
         public void gotTermination(int reason, long lastReceived);
 
         /**
-         * Receive a path challenge block.
+         * <p>Receive a path challenge block.
          * @param from null if unknown
          * @param data the challenge bytes, which must be copied out
          * @since 0.9.55
@@ -227,7 +227,7 @@ class SSU2Payload {
         public void gotPathChallenge(RemoteHostId from, byte[] data);
 
         /**
-         * Receive a path response block.
+         * <p>Receive a path response block.
          * @param from null if unknown
          * @param data the response bytes, which must be copied out
          * @since 0.9.55
@@ -236,7 +236,7 @@ class SSU2Payload {
     }
 
     /**
-     * Incoming payload. Calls the callback for each received block.
+     * <p>Incoming payload. Calls the callback for each received block.
      *
      * @param ctx the application context
      * @param cb called once per received block
@@ -295,7 +295,7 @@ class SSU2Payload {
     }
 
     /**
-     * Order-rule guard for the incoming-block scan.
+     * <p>Order-rule guard for the incoming-block scan.
      * Padding must terminate the block list; only padding may follow a
      * termination block; a handshake must start with a DATETIME block.
      * Each violation is a protocol error, thrown as an IOException.
@@ -319,7 +319,7 @@ class SSU2Payload {
     }
 
     /**
-     * Guard that a handshake frame carries at least one block.
+     * <p>Guard that a handshake frame carries at least one block.
      *
      * @param isHandshake true if this is a handshake frame
      * @param blocks the total number of blocks processed in the frame
@@ -332,7 +332,7 @@ class SSU2Payload {
     }
 
     /**
-     * Guard that a block's declared length fits inside the frame.
+     * <p>Guard that a block's declared length fits inside the frame.
      * Offsets in the error message are byte positions relative to the frame.
      * The frame contents are deliberately not included, they may be
      * decrypted data. Callers that want a dump log it at DEBUG.
@@ -354,7 +354,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a DATETIME block of exactly 4 bytes.
+     * <p>Parse a DATETIME block of exactly 4 bytes.
      * @param cb callback
      * @param payload the whole frame
      * @param i offset of the block data
@@ -371,7 +371,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse an OPTIONS block, copying the option bytes for the callback.
+     * <p>Parse an OPTIONS block, copying the option bytes for the callback.
      * @param cb callback
      * @param payload the whole frame
      * @param i offset of the block data
@@ -390,7 +390,7 @@ class SSU2Payload {
     }
 
     /**
-     * What is wrong with the contents of an OPTIONS block, or null if the block is
+     * <p>What is wrong with the contents of an OPTIONS block, or null if the block is
      * readable.
      * <p>
      * The specification fixes the block as a 2-byte size followed by at least 12
@@ -415,7 +415,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a ROUTERINFO block: one- or two-byte header, then either a single
+     * <p>Parse a ROUTERINFO block: one- or two-byte header, then either a single
      * (possibly compressed) RouterInfo or a fragment piece.
      *
      * @param ctx context for decompression and logging
@@ -466,7 +466,7 @@ class SSU2Payload {
     }
 
     /**
-     * Read a complete RouterInfo from the stream, falling back to an
+     * <p>Read a complete RouterInfo from the stream, falling back to an
      * alternate signature verification when the strict parse fails.
      *
      * @param ctx context for logging
@@ -486,7 +486,7 @@ class SSU2Payload {
     }
 
     /**
-     * Alternate verification of a RouterInfo whose strict parse failed: if the
+     * <p>Alternate verification of a RouterInfo whose strict parse failed: if the
      * signed prefix is valid, return a partially filled-in RI (published = -1)
      * so the session layer can still act on the identity.
      *
@@ -538,7 +538,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse an I2NP block (data blocks only, never in handshakes).
+     * <p>Parse an I2NP block (data blocks only, never in handshakes).
      * @param ctx context for I2NP parsing
      * @param cb callback
      * @param payload the whole frame
@@ -560,7 +560,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse the first fragment of a fragmented message (data blocks only).
+     * <p>Parse the first fragment of a fragmented message (data blocks only).
      * The 1-byte flag and 4-byte message ID precede the fragment data; the
      * callback receives the raw payload slice.
      * @param cb callback
@@ -583,7 +583,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a follow-on fragment block (data blocks only).
+     * <p>Parse a follow-on fragment block (data blocks only).
      * The low bit of the flag byte marks the last fragment; the remaining bits
      * carry the fragment number.
      * @param cb callback
@@ -610,7 +610,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse an ACK block (data blocks only).
+     * <p>Parse an ACK block (data blocks only).
      * Odd block length: 4-byte ack ID, 1-byte fragment count, then the ACK
      * range bitmap (possibly zero length).
      * @param cb callback
@@ -640,7 +640,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse an ADDRESS block of 4 bytes IPv4 or 16 bytes IPv6.
+     * <p>Parse an ADDRESS block of 4 bytes IPv4 or 16 bytes IPv6.
      * @param cb callback
      * @param payload the whole frame
      * @param i offset of the block data
@@ -662,7 +662,7 @@ class SSU2Payload {
     }
 
     /**
-     * What is wrong with the value of an ADDRESS block, or null if the value can
+     * <p>What is wrong with the value of an ADDRESS block, or null if the value can
      * be sent to.
      * <p>
      * Only the two values that cannot mean anything are faults. An all-zeros IP
@@ -690,7 +690,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a RELAYTAG block of at least 4 bytes.
+     * <p>Parse a RELAYTAG block of at least 4 bytes.
      * @param cb callback
      * @param payload the whole frame
      * @param i offset of the block data
@@ -706,7 +706,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a RELAYREQ block (data blocks only): 1 flag byte then the relay
+     * <p>Parse a RELAYREQ block (data blocks only): 1 flag byte then the relay
      * request (IPv4 address + DSA signature).
      * @param cb callback
      * @param payload the whole frame
@@ -728,7 +728,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a RELAYRESP block (data blocks only): 1 flag byte, 1 response
+     * <p>Parse a RELAYRESP block (data blocks only): 1 flag byte, 1 response
      * code byte, and the remaining response data.
      * @param cb callback
      * @param payload the whole frame
@@ -751,7 +751,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a RELAYINTRO block (data blocks only): 1 flag byte, the 32-byte
+     * <p>Parse a RELAYINTRO block (data blocks only): 1 flag byte, the 32-byte
      * introducer hash, then the intro data.
      * @param cb callback
      * @param payload the whole frame
@@ -774,7 +774,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a PEERTEST block (data blocks only): message number, response
+     * <p>Parse a PEERTEST block (data blocks only): message number, response
      * code, an optional 32-byte hash for questions 2/4, and the data payload.
      * @param cb callback
      * @param payload the whole frame
@@ -817,7 +817,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a NEWTOKEN block of at least 12 bytes: 4-byte expiry, 8-byte token.
+     * <p>Parse a NEWTOKEN block of at least 12 bytes: 4-byte expiry, 8-byte token.
      * @param cb callback
      * @param payload the whole frame
      * @param i offset of the block data
@@ -834,7 +834,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a TERMINATION block of at least 9 bytes: 8-byte receive time, 1
+     * <p>Parse a TERMINATION block of at least 9 bytes: 8-byte receive time, 1
      * byte reason code. The caller must flag the frame as terminated.
      * @param cb callback
      * @param payload the whole frame
@@ -852,7 +852,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a PATHCHALLENGE block (data blocks only), passing the challenge
+     * <p>Parse a PATHCHALLENGE block (data blocks only), passing the challenge
      * array up with the originating address.
      * @param cb callback
      * @param payload the whole frame
@@ -873,7 +873,7 @@ class SSU2Payload {
     }
 
     /**
-     * Parse a PATHRESP block (data blocks only), passing the response array
+     * <p>Parse a PATHRESP block (data blocks only), passing the response array
      * up with the originating address.
      * @param cb callback
      * @param payload the whole frame
@@ -894,7 +894,7 @@ class SSU2Payload {
     }
 
     /**
-     * Unknown block type: warn once per occurrence and skip the block.
+     * <p>Unknown block type: warn once per occurrence and skip the block.
      * @param ctx context for logging
      * @param cb callback, included in the message for context
      * @param type the unknown block type byte
@@ -908,7 +908,7 @@ class SSU2Payload {
     }
 
     /**
-     * Serialize a list of blocks into a payload.
+     * <p>Serialize a list of blocks into a payload.
      *
      * @param payload writes to it starting at off
      * @param off offset in payload to start writing at
@@ -923,15 +923,15 @@ class SSU2Payload {
     }
 
     /**
-     * Base class for blocks to be transmitted.
+     * <p>Base class for blocks to be transmitted.
      * Not used for receive; we use callbacks instead.
      */
     public abstract static class Block {
-        /** The payload block type number. */
+        /** <p>The payload block type number. */
         private final int type;
 
         /**
-         * Create a new block of the given type.
+         * <p>Create a new block of the given type.
          * @param ttype the block type identifier
          */
         public Block(int ttype) {
@@ -939,7 +939,7 @@ class SSU2Payload {
         }
 
         /**
-         * The block type.
+         * <p>The block type.
          *
          * @return the block type code this block was parsed from
          * @since 0.9.55
@@ -947,7 +947,7 @@ class SSU2Payload {
         public int getType() { return type; }
 
         /**
-         * Write the block to the target array, returning the new offset.
+         * <p>Write the block to the target array, returning the new offset.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -969,7 +969,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the total size of the block, including the 3 byte header.
+         * <p>Return the total size of the block, including the 3 byte header.
          * @return the size of the block, including the 3 byte header (type and size)
          */
         public int getTotalLength() {
@@ -977,13 +977,13 @@ class SSU2Payload {
         }
 
         /**
-         * Return the size of the block data, excluding the 3 byte header.
+         * <p>Return the size of the block data, excluding the 3 byte header.
          * @return the size of the block, NOT including the 3 byte header (type and size)
          */
         public abstract int getDataLength();
 
         /**
-         * Write the block data to the target array, returning the new offset.
+         * <p>Write the block data to the target array, returning the new offset.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -991,7 +991,7 @@ class SSU2Payload {
         public abstract int writeData(byte[] tgt, int off);
 
         /**
-         * String representation of this block.
+         * <p>String representation of this block.
          */
         @Override
         public String toString() {
@@ -1000,27 +1000,27 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing router information data.
+     * <p>Block containing router information data.
      * Used to exchange router information during session establishment.
      */
     public static class RIBlock extends Block {
-        /** The router info bytes. */
+        /** <p>The router info bytes. */
         private final byte[] data;
-        /** Offset of the router info in the block. */
+        /** <p>Offset of the router info in the block. */
         private final int doff;
-        /** Length of the router info bytes. */
+        /** <p>Length of the router info bytes. */
         private final int dlen;
-        /** Flag bits of the block. */
+        /** <p>Flag bits of the block. */
         private final boolean f;
-        /** Whether the router info is gzipped. */
+        /** <p>Whether the router info is gzipped. */
         private final boolean gz;
-        /** Fragment number of the block. */
+        /** <p>Fragment number of the block. */
         private final int fr;
-        /** Fragment total of the block. */
+        /** <p>Fragment total of the block. */
         private final int frt;
 
         /**
-         * Create a complete (non-fragmented) RouterInfo block.
+         * <p>Create a complete (non-fragmented) RouterInfo block.
          * @param ridata the raw RouterInfo data
          * @param flood true if this is a floodfill router
          * @param gzipped true if data is gzipped
@@ -1030,7 +1030,7 @@ class SSU2Payload {
         }
 
         /**
-         * Create a fragment of a RouterInfo block.
+         * <p>Create a fragment of a RouterInfo block.
          * @param ridata the raw RouterInfo data
          * @param off offset in the data
          * @param len length of the fragment
@@ -1051,7 +1051,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the data length including the 2 byte header.
+         * <p>Return the data length including the 2 byte header.
          * @return the data length
          */
         public int getDataLength() {
@@ -1059,7 +1059,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the RouterInfo block data to the target array.
+         * <p>Write the RouterInfo block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1077,15 +1077,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing I2NP message data.
+     * <p>Block containing I2NP message data.
      * Used to transport I2NP messages over SSU2.
      */
     public static class I2NPBlock extends Block {
-        /** The message state being tracked, if any. */
+        /** <p>The message state being tracked, if any. */
         private OutboundMessageState m;
 
         /**
-         * Create an I2NP message block.
+         * <p>Create an I2NP message block.
          * @param msg the outbound message state containing the I2NP message
          */
         public I2NPBlock(OutboundMessageState msg) {
@@ -1094,7 +1094,7 @@ class SSU2Payload {
         }
 
         /**
-         * Repurpose this block for a new message. Only for pooling.
+         * <p>Repurpose this block for a new message. Only for pooling.
          * @param msg the outbound message state
          * @since 0.9.71+
          */
@@ -1103,7 +1103,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the full I2NP message size (9 byte header vs. 16).
+         * <p>Return the full I2NP message size (9 byte header vs. 16).
          * @return the message size
          */
         public int getDataLength() {
@@ -1112,7 +1112,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the I2NP block data to the target array.
+         * <p>Write the I2NP block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1123,14 +1123,14 @@ class SSU2Payload {
     }
 
     /**
-     * Same format as I2NPBlock.
+     * <p>Same format as I2NPBlock.
      */
     public static class FirstFragBlock extends Block {
-        /** The message state being tracked, if any. */
+        /** <p>The message state being tracked, if any. */
         private OutboundMessageState m;
 
         /**
-         * Create a first fragment block.
+         * <p>Create a first fragment block.
          * @param msg the outbound message state
          */
         public FirstFragBlock(OutboundMessageState msg) {
@@ -1139,7 +1139,7 @@ class SSU2Payload {
         }
 
         /**
-         * Repurpose this block for a new message. Only for pooling.
+         * <p>Repurpose this block for a new message. Only for pooling.
          * @param msg the outbound message state
          * @since 0.9.71+
          */
@@ -1148,7 +1148,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the fragment size including the 9 byte header.
+         * <p>Return the fragment size including the 9 byte header.
          * @return the fragment data length
          */
         public int getDataLength() {
@@ -1157,7 +1157,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the first fragment block data to the target array.
+         * <p>Write the first fragment block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1168,16 +1168,16 @@ class SSU2Payload {
     }
 
     /**
-     * Follow-on fragment block for SSU2 payload.
+     * <p>Follow-on fragment block for SSU2 payload.
      */
     public static class FollowFragBlock extends Block {
-        /** The message state being tracked, if any. */
+        /** <p>The message state being tracked, if any. */
         private OutboundMessageState m;
-        /** Flag bits of the block. */
+        /** <p>Flag bits of the block. */
         private int f;
 
         /**
-         * Create a follow-on fragment block.
+         * <p>Create a follow-on fragment block.
          * @param msg the outbound message state
          * @param frag the fragment number (must be &gt; 0)
          */
@@ -1190,7 +1190,7 @@ class SSU2Payload {
         }
 
         /**
-         * Repurpose this block for a new fragment. Only for pooling.
+         * <p>Repurpose this block for a new fragment. Only for pooling.
          * @param msg the outbound message state
          * @param frag the fragment number (must be &gt; 0)
          * @since 0.9.71+
@@ -1203,7 +1203,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the fragment data length including the 5 byte header.
+         * <p>Return the fragment data length including the 5 byte header.
          * @return the fragment data length
          */
         public int getDataLength() {
@@ -1211,7 +1211,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the follow-on fragment block data to the target array.
+         * <p>Write the follow-on fragment block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1228,17 +1228,17 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing padding data.
+     * <p>Block containing padding data.
      * Used to pad messages to required sizes.
      */
     public static class PaddingBlock extends Block {
-        /** Length of the padding, in bytes. */
+        /** <p>Length of the padding, in bytes. */
         private final int sz;
-        /** The app context for the padding size. */
+        /** <p>The app context for the padding size. */
         private final I2PAppContext ctx;
 
         /**
-         * Create a padding block with zero-filled data.
+         * <p>Create a padding block with zero-filled data.
          * @param size the padding size
          */
         public PaddingBlock(int size) {
@@ -1246,7 +1246,7 @@ class SSU2Payload {
         }
 
         /**
-         * Create a padding block with random data.
+         * <p>Create a padding block with random data.
          * @param context the I2P context for random data generation
          * @param size the padding size
          */
@@ -1257,7 +1257,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the padding size.
+         * <p>Return the padding size.
          * @return the padding size
          */
         public int getDataLength() {
@@ -1265,7 +1265,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the padding block data to the target array.
+         * <p>Write the padding block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1280,15 +1280,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing the current date and time.
+     * <p>Block containing the current date and time.
      * Used for time synchronization between peers.
      */
     public static class DateTimeBlock extends Block {
-        /** The sender's current time. */
+        /** <p>The sender's current time. */
         private final long now;
 
         /**
-         * Create a date/time block with the current clock time.
+         * <p>Create a date/time block with the current clock time.
          * @param ctx the I2P context for reading the clock
          */
         public DateTimeBlock(I2PAppContext ctx) {
@@ -1297,7 +1297,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the 4 byte date/time data length.
+         * <p>Return the 4 byte date/time data length.
          * @return the data length
          */
         public int getDataLength() {
@@ -1305,7 +1305,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the date/time block data to the target array.
+         * <p>Write the date/time block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1317,15 +1317,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing session options.
+     * <p>Block containing session options.
      * Used to negotiate session parameters.
      */
     public static class OptionsBlock extends Block {
-        /** The advertised option bytes. */
+        /** <p>The advertised option bytes. */
         private final byte[] opts;
 
         /**
-         * Create an options block.
+         * <p>Create an options block.
          * @param options the option data
          */
         public OptionsBlock(byte[] options) {
@@ -1334,7 +1334,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the options data length.
+         * <p>Return the options data length.
          * @return the options data length
          */
         public int getDataLength() {
@@ -1342,7 +1342,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the options block data to the target array.
+         * <p>Write the options block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1354,17 +1354,17 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing session termination data.
+     * <p>Block containing session termination data.
      * Used to signal session termination.
      */
     public static class TerminationBlock extends Block {
-        /** The termination reason number. */
+        /** <p>The termination reason number. */
         private final byte rsn;
-        /** Count of messages received, if known. */
+        /** <p>Count of messages received, if known. */
         private final long rcvd;
 
         /**
-         * Create a session termination block.
+         * <p>Create a session termination block.
          * @param reason termination reason code (0-255)
          * @param lastReceived highest sequence number received
          */
@@ -1375,7 +1375,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the 9 byte termination data length.
+         * <p>Return the 9 byte termination data length.
          * @return the data length
          */
         public int getDataLength() {
@@ -1383,7 +1383,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the termination block data to the target array.
+         * <p>Write the termination block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1396,21 +1396,21 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing acknowledgment data.
+     * <p>Block containing acknowledgment data.
      * Used to acknowledge receipt of packets.
      */
     public static class AckBlock extends Block {
-        /** The message id being acked. */
+        /** <p>The message id being acked. */
         private final long t;
-        /** Bytes of capacity being acked. */
+        /** <p>Bytes of capacity being acked. */
         private final int a;
-        /** Extra data of the ack, if any. */
+        /** <p>Extra data of the ack, if any. */
         private final byte[] r;
-        /** Receive time of the acked message. */
+        /** <p>Receive time of the acked message. */
         private final int rc;
 
         /**
-         * Create an acknowledgment block.
+         * <p>Create an acknowledgment block.
          * @param thru highest contiguous sequence number
          * @param acnt number of additional acks (max 255)
          * @param ranges the ack ranges, two bytes per range, alternating ack and nack
@@ -1427,7 +1427,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the ACK data length (5 byte header + 2 bytes per range).
+         * <p>Return the ACK data length (5 byte header + 2 bytes per range).
          * @return the data length
          */
         public int getDataLength() {
@@ -1435,7 +1435,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the ACK block data to the target array.
+         * <p>Write the ACK block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1449,7 +1449,7 @@ class SSU2Payload {
         }
 
         /**
-         * String representation of this ACK block.
+         * <p>String representation of this ACK block.
          */
         @Override
         public String toString() {
@@ -1458,17 +1458,17 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing IP address and port information.
+     * <p>Block containing IP address and port information.
      * Used to exchange transport addresses.
      */
     public static class AddressBlock extends Block {
-        /** The advertised IP address bytes. */
+        /** <p>The advertised IP address bytes. */
         private final byte[] i;
-        /** The advertised port. */
+        /** <p>The advertised port. */
         private final int p;
 
         /**
-         * Create an address block.
+         * <p>Create an address block.
          * @param ip the IP address bytes (IPv4 = 4 bytes, IPv6 = 16 bytes)
          * @param port the port number
          */
@@ -1479,7 +1479,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the address data length (2 byte port + IP bytes).
+         * <p>Return the address data length (2 byte port + IP bytes).
          * @return the data length
          */
         public int getDataLength() {
@@ -1487,7 +1487,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the address block data to the target array.
+         * <p>Write the address block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1501,20 +1501,20 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing relay tag request data.
+     * <p>Block containing relay tag request data.
      * Used to request relay tags for session establishment.
      */
     public static class RelayTagRequestBlock extends Block {
 
         /**
-         * Create a relay tag request block (no data payload).
+         * <p>Create a relay tag request block (no data payload).
          */
         public RelayTagRequestBlock() {
             super(BLOCK_RELAYTAGREQ);
         }
 
         /**
-         * Return zero (no data payload).
+         * <p>Return zero (no data payload).
          * @return the data length
          */
         public int getDataLength() {
@@ -1522,7 +1522,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the relay tag request block data to the target array.
+         * <p>Write the relay tag request block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1533,15 +1533,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing relay tag data.
+     * <p>Block containing relay tag data.
      * Used to identify relay sessions.
      */
     public static class RelayTagBlock extends Block {
-        /** The relay tag being introduced. */
+        /** <p>The relay tag being introduced. */
         private final long t;
 
         /**
-         * Create a relay tag block.
+         * <p>Create a relay tag block.
          * @param tag the relay tag value
          */
         public RelayTagBlock(long tag) {
@@ -1550,7 +1550,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the 4 byte relay tag data length.
+         * <p>Return the 4 byte relay tag data length.
          * @return the data length
          */
         public int getDataLength() {
@@ -1558,7 +1558,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the relay tag block data to the target array.
+         * <p>Write the relay tag block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1570,15 +1570,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing relay request data.
+     * <p>Block containing relay request data.
      * Used to request relay services from a peer.
      */
     public static class RelayRequestBlock extends Block {
-        /** The relay request payload. */
+        /** <p>The relay request payload. */
         private final byte[] d;
 
         /**
-         * Create a relay request block.
+         * <p>Create a relay request block.
          * @param data the relay request data (excludes flag, includes signature)
          */
         public RelayRequestBlock(byte[] data) {
@@ -1587,7 +1587,7 @@ class SSU2Payload {
         }
 
         /**
-         * Return the relay request data length.
+         * <p>Return the relay request data length.
          * @return the data length
          */
         public int getDataLength() {
@@ -1595,7 +1595,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write the relay request block data to the target array.
+         * <p>Write the relay request block data to the target array.
          * @param tgt target array to write to
          * @param off offset in the target array
          * @return the new offset after writing
@@ -1607,15 +1607,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing relay response data.
+     * <p>Block containing relay response data.
      * Used to respond to relay requests.
      */
     public static class RelayResponseBlock extends Block {
-        /** The relay response payload. */
+        /** <p>The relay response payload. */
         private final byte[] d;
 
         /**
-         * Wrap relay response data as a block.
+         * <p>Wrap relay response data as a block.
          *
          * @param data the response bytes, which must be copied out
          */
@@ -1625,7 +1625,7 @@ class SSU2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          *
          * @return the data length
          */
@@ -1634,7 +1634,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write this block's data to the target array.
+         * <p>Write this block's data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             System.arraycopy(d, 0, tgt, off, d.length);
@@ -1643,15 +1643,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing relay introduction data.
+     * <p>Block containing relay introduction data.
      * Used to introduce peers for relayed connections.
      */
     public static class RelayIntroBlock extends Block {
-        /** The introduction payload. */
+        /** <p>The introduction payload. */
         private final byte[] d;
 
         /**
-         * Wrap relay introduction data as a block.
+         * <p>Wrap relay introduction data as a block.
          *
          * @param data the introduction bytes, which must be copied out
          */
@@ -1661,7 +1661,7 @@ class SSU2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          *
          * @return the data length
          */
@@ -1670,7 +1670,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write this block's data to the target array.
+         * <p>Write this block's data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             System.arraycopy(d, 0, tgt, off, d.length);
@@ -1679,21 +1679,21 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing peer test data.
+     * <p>Block containing peer test data.
      * Used for network reachability testing.
      */
     public static class PeerTestBlock extends Block {
-        /** The peer test nonce. */
+        /** <p>The peer test nonce. */
         private final int n;
-        /** The peer test counter. */
+        /** <p>The peer test counter. */
         private final int c;
-        /** The hash echoed in the test. */
+        /** <p>The hash echoed in the test. */
         private final Hash h;
-        /** Extra data of the test. */
+        /** <p>Extra data of the test. */
         private final byte[] d;
 
         /**
-         * Wrap a peer test as a block.
+         * <p>Wrap a peer test as a block.
          *
          * @param msgNum the message number the test answers
          * @param code the test result code
@@ -1709,7 +1709,7 @@ class SSU2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          *
          * @return the data length
          */
@@ -1721,7 +1721,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write this block's data to the target array.
+         * <p>Write this block's data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             tgt[off++] = (byte) n;
@@ -1737,15 +1737,15 @@ class SSU2Payload {
     }
 
     /**
-     * Block containing a new session token.
+     * <p>Block containing a new session token.
      * Used to provide tokens for future session establishment.
      */
     public static class NewTokenBlock extends Block {
-        /** The new token being sent. */
+        /** <p>The new token being sent. */
         private final EstablishmentManager.Token tok;
 
         /**
-         * Wrap a session token as a block.
+         * <p>Wrap a session token as a block.
          *
          * @param token the token to offer the peer
          */
@@ -1755,7 +1755,7 @@ class SSU2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          *
          * @return the data length
          */
@@ -1764,7 +1764,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write this block's data to the target array.
+         * <p>Write this block's data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             DataHelper.toLong(tgt, off, 4, tok.getExpiration() / 1000);
@@ -1775,15 +1775,15 @@ class SSU2Payload {
     }
 
     /**
-     * Path challenge block for SSU2 payload.
+     * <p>Path challenge block for SSU2 payload.
      * @since 0.9.55
      */
     public static class PathChallengeBlock extends Block {
-        /** The path challenge data. */
+        /** <p>The path challenge data. */
         private final byte[] d;
 
         /**
-         * Wrap path challenge data as a block.
+         * <p>Wrap path challenge data as a block.
          *
          * @param data the challenge bytes
          */
@@ -1793,7 +1793,7 @@ class SSU2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          *
          * @return the data length
          */
@@ -1802,7 +1802,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write this block's data to the target array.
+         * <p>Write this block's data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             System.arraycopy(d, 0, tgt, off, d.length);
@@ -1811,15 +1811,15 @@ class SSU2Payload {
     }
 
     /**
-     * Path response block for SSU2 payload.
+     * <p>Path response block for SSU2 payload.
      * @since 0.9.55
      */
     public static class PathResponseBlock extends Block {
-        /** The path response data. */
+        /** <p>The path response data. */
         private final byte[] d;
 
         /**
-         * Wrap path response data as a block.
+         * <p>Wrap path response data as a block.
          *
          * @param data the response bytes
          */
@@ -1829,7 +1829,7 @@ class SSU2Payload {
         }
 
         /**
-         * The data length of this block.
+         * <p>The data length of this block.
          *
          * @return the data length
          */
@@ -1838,7 +1838,7 @@ class SSU2Payload {
         }
 
         /**
-         * Write this block's data to the target array.
+         * <p>Write this block's data to the target array.
          */
         public int writeData(byte[] tgt, int off) {
             System.arraycopy(d, 0, tgt, off, d.length);

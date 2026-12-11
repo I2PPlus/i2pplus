@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 import org.junit.Test;
 
 /**
- * Unit tests for the adaptive absolute-RTT ceiling used to keep clearly-slow
+ * <p>Unit tests for the adaptive absolute-RTT ceiling used to keep clearly-slow
  * peers out of fast-tier selection.
  *
  * <p>The fast tier is a relative ranking (top N% by speed), so on a degraded

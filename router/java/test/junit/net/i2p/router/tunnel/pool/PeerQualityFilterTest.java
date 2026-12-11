@@ -16,7 +16,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests the symmetric hop quality pre-filter: proven responders replace
+ * <p>Tests the symmetric hop quality pre-filter: proven responders replace
  * unproven hops in place (protected slots untouched, no duplicates), and
  * unreliable hops are dropped only while surplus hops remain.
  *
@@ -28,7 +28,7 @@ public class PeerQualityFilterTest {
     private static final long WINDOW = TunnelPeerSelector.PROVEN_RESPONDER_WINDOW_MS;
 
     /**
-     * Deterministic 32-byte hash seeded from the given string, built
+     * <p>Deterministic 32-byte hash seeded from the given string, built
      * without an I2PAppContext: {@link net.i2p.data.Hash#create} routes through SDSCache,
      * which requires a live context and fails standalone.
      *

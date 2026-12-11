@@ -10,7 +10,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Receives raw UDP datagrams off the wire as fast as possible, controlled by
+ * <p>Receives raw UDP datagrams off the wire as fast as possible, controlled by
  * the bandwidth limiter and the router's throttle. Pushes received packets
  * into the PacketHandler queue.
  * <p>
@@ -20,7 +20,7 @@ import net.i2p.util.SystemVersion;
 class UDPReceiver {
 
     /**
-     * Stem of the receiver thread's name. The Tuner attributes CPU time to
+     * <p>Stem of the receiver thread's name. The Tuner attributes CPU time to
      * transport stages by matching live thread names against this stem, so the
      * name here and the Tuner's stage table are one fact, not two that can
      * drift.
@@ -29,34 +29,34 @@ class UDPReceiver {
      */
     static final String THREAD_NAME_PREFIX = "UDPReceiver";
 
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for the UDP receiver. */
+    /** <p>Logger for the UDP receiver. */
     private final Log _log;
-    /** The socket being read. */
+    /** <p>The socket being read. */
     private final DatagramSocket _socket;
-    /** Thread name of the receiver. */
+    /** <p>Thread name of the receiver. */
     private String _name;
-    /** True while the receiver should run. */
+    /** <p>True while the receiver should run. */
     private volatile boolean _keepRunning;
-    /** The thread reading the socket. */
+    /** <p>The thread reading the socket. */
     private final Runner _runner;
-    /** The transport that owns this receiver. */
+    /** <p>The transport that owns this receiver. */
     private final UDPTransport _transport;
-    /** Handler of the received packets. */
+    /** <p>Handler of the received packets. */
     private final PacketHandler _handler;
-    /** Listener for the socket events. */
+    /** <p>Listener for the socket events. */
     private final SocketListener _endpoint;
-    /** Reused inbound bandwidth request, only touched on the runner thread. */
+    /** <p>Reused inbound bandwidth request, only touched on the runner thread. */
     private FIFOBandwidthLimiter.Request _bandwidthRequest;
 
-    /** True when running on Android. */
+    /** <p>True when running on Android. */
     private static final boolean IS_ANDROID = SystemVersion.isAndroid();
-    /** How long to sleep between throttle checks while inbound is throttled. */
+    /** <p>How long to sleep between throttle checks while inbound is throttled. */
     private static final int THROTTLE_WAIT_MS = 10;
 
     /**
-     * Constructor name parameter.
+     * <p>Constructor name parameter.
      * @param ctx the router context supplying the log and rate statistics
      * @param transport the transport whose PacketHandler queue receives the inbound packets
      * @param socket the bound datagram socket the receiver thread reads from
@@ -78,7 +78,7 @@ class UDPReceiver {
         _context.statManager().createRateStat("udp.receiveFailsafe", "How often we failed to receive a UDP packet", "Transport [UDP]", UDPTransport.RATES);
     }
 
-    /** Cannot be restarted (socket is final). */
+    /** <p>Cannot be restarted (socket is final). */
     public synchronized void startup() {
         _keepRunning = true;
         I2PThread t = new I2PThread(_runner, _name, true);
@@ -86,14 +86,14 @@ class UDPReceiver {
         t.start();
     }
 
-    /** Stop the receiver thread and cease reading from the socket. */
+    /** <p>Stop the receiver thread and cease reading from the socket. */
     public synchronized void shutdown() {
         _keepRunning = false;
     }
 
 
     /**
-     * Receive a UDP packet.
+     * <p>Receive a UDP packet.
      *
      * @param packet the received packet to process
      * @return zero (was queue size)
@@ -101,7 +101,7 @@ class UDPReceiver {
     private int receive(UDPPacket packet) {return doReceive(packet);}
 
     /**
-     * BLOCKING if queue between here and PacketHandler is full.
+     * <p>BLOCKING if queue between here and PacketHandler is full.
      *
      * @param packet the received packet, queued for processing or released if
      *               it is invalid or from a drop-listed peer
@@ -145,14 +145,14 @@ class UDPReceiver {
         return 0;
     }
 
-    /** Thread reading packets off the socket. */
+    /** <p>Thread reading packets off the socket. */
     private class Runner implements Runnable {
 
-        /** Reads packets from the socket. */
+        /** <p>Reads packets from the socket. */
         private Runner() {}
 
         /**
-         * Main receive loop: throttle-check, acquire packet, wait for datagram, push to handler.
+         * <p>Main receive loop: throttle-check, acquire packet, wait for datagram, push to handler.
          */
         @Override
         public void run() {

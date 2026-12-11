@@ -20,7 +20,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Tests for the two byte ranges {@link FragmentHandler#hashRanges} hands to
+ * <p>Tests for the two byte ranges {@link FragmentHandler#hashRanges} hands to
  * the digest, for the payload-then-IV order they must be hashed in, and for a
  * full preprocess/verify round trip.
  *
@@ -35,12 +35,12 @@ public class VerifyPreprocessedDigestTest {
 
     private static final int IV_LEN = HopProcessor.IV_LENGTH;
     private static final int MAX_SIZE = TrivialPreprocessor.PREPROCESSED_SIZE;
-    /** IV, the 4 byte hash segment, then the terminating 0x00: no padding. */
+    /** <p>IV, the 4 byte hash segment, then the terminating 0x00: no padding. */
     private static final int NO_PADDING = IV_LEN + 4 + 1;
 
     private static RouterContext _context;
 
-    /** The context argument is unused, so a bare instance is all that is needed. */
+    /** <p>The context argument is unused, so a bare instance is all that is needed. */
     private final SHA256Generator _sha = new SHA256Generator(null);
 
     @BeforeClass
@@ -64,7 +64,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * A padding-only message is allowed by the spec, so a zero length payload
+     * <p>A padding-only message is allowed by the spec, so a zero length payload
      * has to come out as zero rather than as a negative length.
      */
     @Test
@@ -74,7 +74,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * The IV range stays at the head of the buffer while the payload range
+     * <p>The IV range stays at the head of the buffer while the payload range
      * follows the message's own offset.
      */
     @Test
@@ -90,7 +90,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * A full size message with the least padding the spec allows, i.e. the
+     * <p>A full size message with the least padding the spec allows, i.e. the
      * largest payload that is ever hashed.
      */
     @Test
@@ -102,7 +102,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * The helper must agree with the valid length arithmetic
+     * <p>The helper must agree with the valid length arithmetic
      * verifyPreprocessed() derives it from, so that the two range lengths
      * always add back up to the number of bytes the sender hashed.
      */
@@ -130,7 +130,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * Hashing the IV before the payload gives a different digest, which is what
+     * <p>Hashing the IV before the payload gives a different digest, which is what
      * makes a reversal of the two updates detectable rather than invisible.
      *
      * @throws Exception if the digest provider fails while hashing either ordering
@@ -145,7 +145,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * A message preprocessed by the sending side's own code must pass
+     * <p>A message preprocessed by the sending side's own code must pass
      * verification, so the receiver's digest matches the sender's over the
      * same bytes in the same order.
      */
@@ -161,7 +161,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * Tampering with a byte of either hashed range must fail verification, which
+     * <p>Tampering with a byte of either hashed range must fail verification, which
      * only holds if both the payload and the IV really are inside it.  The
      * padding is deliberately left alone: it sits outside the digest.
      */
@@ -181,7 +181,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * Hash the same bytes two ways and require agreement: once as a single
+     * <p>Hash the same bytes two ways and require agreement: once as a single
      * payload||IV buffer through calculateHash(), and once as the pair of
      * {@link java.security.MessageDigest#update} calls verifyPreprocessed() makes.
      *
@@ -206,7 +206,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * The update sequence verifyPreprocessed() uses, including the acquire and
+     * <p>The update sequence verifyPreprocessed() uses, including the acquire and
      * release of the pooled digest.
      *
      * @param buf the buffer holding the message
@@ -228,7 +228,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * Build { IV + H[0:3] + padding + payload } the way verifyPreprocessed sees
+     * <p>Build { IV + H[0:3] + padding + payload } the way verifyPreprocessed sees
      * one, without the hash segment being meaningful.
      *
      * @param offset where the message starts inside the returned array
@@ -246,7 +246,7 @@ public class VerifyPreprocessedDigestTest {
     }
 
     /**
-     * Run a real I2NP message through the sender side's preprocessing, giving
+     * <p>Run a real I2NP message through the sender side's preprocessing, giving
      * the buffer verifyPreprocessed() will later be handed.
      *
      * @param dataLength payload length of the message

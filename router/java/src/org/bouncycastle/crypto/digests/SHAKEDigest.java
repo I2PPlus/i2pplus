@@ -5,6 +5,7 @@ import org.bouncycastle.crypto.CryptoServicePurpose;
 import org.bouncycastle.crypto.Xof;
 
 /**
+ * <p>
  * Implementation of SHAKE based on following KeccakNISTInterface.c from <a href="https://keccak.team/">keccak.team</a>
  * <p>
  * Following the naming conventions used in the C source code to enable easy review of the implementation.
@@ -14,7 +15,7 @@ public class SHAKEDigest
     implements Xof
 {
     /**
-     * Rejects a bit strength that is not a multiple of 8.
+     * <p>Rejects a bit strength that is not a multiple of 8.
      *
      * @param bitStrength the strength to check
      * @return the strength, if valid
@@ -32,7 +33,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Creates a SHAKE digest with 128 bits of security strength.
+     * <p>Creates a SHAKE digest with 128 bits of security strength.
      */
     public SHAKEDigest()
     {
@@ -40,7 +41,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Creates a 128-bit SHAKE digest bound to a declared purpose.
+     * <p>Creates a 128-bit SHAKE digest bound to a declared purpose.
      *
      * @param purpose the use the digest is declared to serve, which callers must match
      */
@@ -50,7 +51,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Base constructor.
+     * <p>Base constructor.
      *
      * @param bitStrength the security strength in bits of the XOF.
      */
@@ -60,7 +61,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Base constructor.
+     * <p>Base constructor.
      *
      * @param bitStrength the security strength in bits of the XOF.
      * @param purpose the purpose of the digest will be used for.
@@ -71,7 +72,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Clone constructor
+     * <p>Clone constructor
      *
      * @param source the other digest to be copied.
      */
@@ -81,7 +82,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Names the algorithm as SHAKE followed by its bit strength.
+     * <p>Names the algorithm as SHAKE followed by its bit strength.
      */
     public String getAlgorithmName()
     {
@@ -89,7 +90,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Gets the default output size in bytes, a quarter of the bit strength.
+     * <p>Gets the default output size in bytes, a quarter of the bit strength.
      */
     public int getDigestSize()
     {
@@ -97,7 +98,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Squeezes the default digest size and resets the sponge.
+     * <p>Squeezes the default digest size and resets the sponge.
      */
     public int doFinal(byte[] out, int outOff)
     {
@@ -105,7 +106,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Squeezes outLen bytes, then resets the sponge.
+     * <p>Squeezes outLen bytes, then resets the sponge.
      */
     public int doFinal(byte[] out, int outOff, int outLen)
     {
@@ -117,7 +118,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Squeezes outLen bytes without resetting, so output can be streamed.
+     * <p>Squeezes outLen bytes without resetting, so output can be streamed.
      */
     public int doOutput(byte[] out, int outOff, int outLen)
     {
@@ -135,7 +136,7 @@ public class SHAKEDigest
      * TODO Possible API change to support partial-byte suffixes.
      */
     /**
-     * Squeezes the default digest size after a partial trailing byte.
+     * <p>Squeezes the default digest size after a partial trailing byte.
      */
     protected int doFinal(byte[] out, int outOff, byte partialByte, int partialBits)
     {
@@ -146,7 +147,7 @@ public class SHAKEDigest
      * TODO Possible API change to support partial-byte suffixes.
      */
     /**
-     * Squeezes outLen bytes after a partial trailing byte.
+     * <p>Squeezes outLen bytes after a partial trailing byte.
      *
      * @param out the buffer the squeezed output is written to
      * @param outOff the index in out at which output starts
@@ -185,7 +186,7 @@ public class SHAKEDigest
     }
 
     /**
-     * Returns null, as SHAKE declares no crypto service properties.
+     * <p>Returns null, as SHAKE declares no crypto service properties.
      */
     protected CryptoServiceProperties cryptoServiceProperties()
     {

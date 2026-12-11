@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Unit tests for the profile-cap predicates extracted from
+ * <p>Unit tests for the profile-cap predicates extracted from
  * {@link net.i2p.router.peermanager.ProfileOrganizer#enforceProfileCap}.
  *
  * @since 0.9.71+
@@ -61,14 +61,14 @@ public class ProfileOrganizerCapTest {
 
     // ---- maxProfilesForHeap ----
 
-    /** A gigabyte of heap: 6% of it at 10 KB a profile, well inside the clamp. */
+    /** <p>A gigabyte of heap: 6% of it at 10 KB a profile, well inside the clamp. */
     @Test
     public void testCapForOneGigabyteHeap() {
         assertEquals(6291, ProfileOrganizer.maxProfilesForHeap(1024L * 1024 * 1024));
     }
 
     /**
-     * A big heap is capped by the absolute ceiling, not by the heap: the ceiling
+     * <p>A big heap is capped by the absolute ceiling, not by the heap: the ceiling
      * is what stops the store growing past the point where the peer population
      * stops being useful.
      */
@@ -79,7 +79,7 @@ public class ProfileOrganizerCapTest {
     }
 
     /**
-     * A small heap gets the 2000-profile floor, not the heap-derived number:
+     * <p>A small heap gets the 2000-profile floor, not the heap-derived number:
      * below that the tier minimums cannot be filled from the store at all.
      */
     @Test
@@ -87,7 +87,7 @@ public class ProfileOrganizerCapTest {
         assertEquals(2000, ProfileOrganizer.maxProfilesForHeap(256L * 1024 * 1024));
     }
 
-    /** A missing or bogus heap size falls back to the minimum, never to zero. */
+    /** <p>A missing or bogus heap size falls back to the minimum, never to zero. */
     @Test
     public void testCapForDegenerateHeapSize() {
         assertEquals(ProfileOrganizer.MIN_MAX_PROFILES, ProfileOrganizer.maxProfilesForHeap(0));
@@ -95,7 +95,7 @@ public class ProfileOrganizerCapTest {
     }
 
     /**
-     * The cap must grow monotonically with the heap. A cap that shrank as the
+     * <p>The cap must grow monotonically with the heap. A cap that shrank as the
      * heap grew would starve a router that was given more memory.
      */
     @Test
@@ -113,7 +113,7 @@ public class ProfileOrganizerCapTest {
 
     // ---- evictionDeficit ----
 
-    /** Under the cap, evict nothing, degraded or not. */
+    /** <p>Under the cap, evict nothing, degraded or not. */
     @Test
     public void testEvictionDeficitUnderCap() {
         assertEquals(0, ProfileOrganizer.evictionDeficit(1000, 1000, false));
@@ -121,14 +121,14 @@ public class ProfileOrganizerCapTest {
         assertEquals(0, ProfileOrganizer.evictionDeficit(900, 1000, true));
     }
 
-    /** Over the cap, evict the whole deficit when the network is healthy. */
+    /** <p>Over the cap, evict the whole deficit when the network is healthy. */
     @Test
     public void testEvictionDeficitHealthy() {
         assertEquals(500, ProfileOrganizer.evictionDeficit(1500, 1000, false));
     }
 
     /**
-     * Degraded evicts at half rate, and not zero: the wholesale skip this
+     * <p>Degraded evicts at half rate, and not zero: the wholesale skip this
      * replaced left the store unpruned for as long as the condition held.
      */
     @Test

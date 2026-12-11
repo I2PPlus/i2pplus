@@ -33,7 +33,7 @@ import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 
 /**
- * Data for a new connection being established, where we initiated the
+ * <p>Data for a new connection being established, where we initiated the
  * connection with a remote peer.  In other words, we are Alice and
  * they are Bob.
  * <p>
@@ -42,103 +42,103 @@ import net.i2p.util.Log;
  * @since 0.9.54
  */
 class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payload.PayloadCallback {
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
-    /** Bob's socket address. */
+    /** <p>Bob's socket address. */
     private InetSocketAddress _bobSocketAddress;
-    /** The SSU transport we serve. */
+    /** <p>The SSU transport we serve. */
     private final UDPTransport _transport;
-    /** Connection id we send with. */
+    /** <p>Connection id we send with. */
     private final long _sendConnID;
-    /** Connection id we receive with. */
+    /** <p>Connection id we receive with. */
     private final long _rcvConnID;
-    /** The router address being connected to. */
+    /** <p>The router address being connected to. */
     private final RouterAddress _routerAddress;
-    /** Introduction states, by introducer hash. */
+    /** <p>Introduction states, by introducer hash. */
     private final Map<Hash, IntroState> _introducers;
-    /** The handshake token echoed by Bob. */
+    /** <p>The handshake token echoed by Bob. */
     private long _token;
-    /** Handshake state for the ratchet keys. */
+    /** <p>Handshake state for the ratchet keys. */
     private HandshakeState _handshakeState;
-    /** Version of the handshake. */
+    /** <p>Version of the handshake. */
     private final int _version;
     /**
-     * First header encryption key, Bob's introduction key, used for
+     * <p>First header encryption key, Bob's introduction key, used for
      * sending and receiving alike.
      */
     private final byte[] _headerEncryptKey1;
-    /** Second header encryption key for sending. */
+    /** <p>Second header encryption key for sending. */
     private byte[] _sendHeaderEncryptKey2;
-    /** Second header encryption key for receiving. */
+    /** <p>Second header encryption key for receiving. */
     private byte[] _rcvHeaderEncryptKey2;
-    /** Retry key for the second receive header. */
+    /** <p>Retry key for the second receive header. */
     private final byte[] _rcvRetryHeaderEncryptKey2;
-    /** The MTU agreed for the new peer. */
+    /** <p>The MTU agreed for the new peer. */
     private final int _mtu;
-    /** Session Request packet held for retransmission. */
+    /** <p>Session Request packet held for retransmission. */
     private byte[] _sessReqForReTX;
-    /** Session Confirmed fragments for retransmission. */
+    /** <p>Session Confirmed fragments for retransmission. */
     private byte[][] _sessConfForReTX;
-    /** When the handshake started. */
+    /** <p>When the handshake started. */
     private long _timeReceived;
-    /** Our clock skew to Bob, in ms, not adjusted for RTT. */
+    /** <p>Our clock skew to Bob, in ms, not adjusted for RTT. */
     private long _skew;
-    /** The peer state being built, once created. */
+    /** <p>The peer state being built, once created. */
     private PeerState2 _pstate;
 
-    /** Maximum clock skew accepted in a handshake. */
+    /** <p>Maximum clock skew accepted in a handshake. */
     private static final long MAX_SKEW = 2*60*1000L;
 
     /**
-     * Per-introducer introduction states.
+     * <p>Per-introducer introduction states.
      * @since 0.9.55
      */
     public enum IntroState {
 
-        /** Nothing happened yet. */
+        /** <p>Nothing happened yet. */
         INTRO_STATE_INIT,
-        /** Lookup for the introducer RI was sent. */
+        /** <p>Lookup for the introducer RI was sent. */
         INTRO_STATE_LOOKUP_SENT,
-        /** We have the introducer RI. */
+        /** <p>We have the introducer RI. */
         INTRO_STATE_HAS_RI,
-        /** We are connecting to the introducer. */
+        /** <p>We are connecting to the introducer. */
         INTRO_STATE_CONNECTING,
-        /** We are connected to this introducer. */
+        /** <p>We are connected to this introducer. */
         INTRO_STATE_CONNECTED,
-        /** We sent the relay request to this introducer. */
+        /** <p>We sent the relay request to this introducer. */
         INTRO_STATE_RELAY_REQUEST_SENT,
-        /** We got a good relay response via this introducer. */
+        /** <p>We got a good relay response via this introducer. */
         INTRO_STATE_RELAY_CHARLIE_ACCEPTED,
 
 
-        /** Introducer has expired. */
+        /** <p>Introducer has expired. */
         INTRO_STATE_EXPIRED,
-        /** We tried to lookup the introducer RI, no luck. */
+        /** <p>We tried to lookup the introducer RI, no luck. */
         INTRO_STATE_LOOKUP_FAILED,
-        /** We rejected this introducer for some reason. */
+        /** <p>We rejected this introducer for some reason. */
         INTRO_STATE_REJECTED,
-        /** We failed to connect to the introducer. */
+        /** <p>We failed to connect to the introducer. */
         INTRO_STATE_CONNECT_FAILED,
-        /** He disconnected from us along the way. */
+        /** <p>He disconnected from us along the way. */
         INTRO_STATE_DISCONNECTED,
-        /** We failed to get a relay response from this introducer. */
+        /** <p>We failed to get a relay response from this introducer. */
         INTRO_STATE_RELAY_RESPONSE_TIMEOUT,
-        /** We got a rejection from this introducer. */
+        /** <p>We got a rejection from this introducer. */
         INTRO_STATE_BOB_REJECT,
-        /** We got a rejection from Charlie via this introducer. */
+        /** <p>We got a rejection from Charlie via this introducer. */
         INTRO_STATE_CHARLIE_REJECT,
-        /** Unspecified failure. */
+        /** <p>Unspecified failure. */
         INTRO_STATE_FAILED,
-        /** This peer is not an introducer. */
+        /** <p>This peer is not an introducer. */
         INTRO_STATE_INVALID,
-        /** This peer is us. */
+        /** <p>This peer is us. */
         INTRO_STATE_US,
-        /** We got an accept from Charlie via this introducer. */
+        /** <p>We got an accept from Charlie via this introducer. */
         INTRO_STATE_SUCCESS
     }
 
     /**
-     * Prepare to start a new handshake with the given peer.
+     * <p>Prepare to start a new handshake with the given peer.
      * <p>
      * Caller must then check {@link #getState()} and build a
      * Token Request or Session Request to send to the peer.
@@ -253,7 +253,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * After introduction.
+     * <p>After introduction.
      *
      * @param ip the IP address bytes
      * @param port the port number
@@ -274,7 +274,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Re-points an introduced handshake at the source a validated HolePunch
+     * <p>Re-points an introduced handshake at the source a validated HolePunch
      * came from, when the RelayResponse named a different port than the peer's
      * NAT mapped for us. The noise state, the keys and the token do not depend
      * on the endpoint, so the handshake is not restarted; where it is sent, and
@@ -300,7 +300,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * The peer's SSU2 static public key, from the {@code s} option of the
+     * <p>The peer's SSU2 static public key, from the {@code s} option of the
      * RouterAddress we hold for it.
      *
      * <p>A fault here is ours, not the peer's doing on the wire: the option is
@@ -328,7 +328,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * This will be called 0 times if we don't have a token and never get a retry;
+     * <p>This will be called 0 times if we don't have a token and never get a retry;
      * once if we have a token;
      * and twice if the token we had was bad and we got a retry.
      * We must regenerate the handshake state if we get a new token, because
@@ -375,7 +375,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Processes one handshake payload.
+     * <p>Processes one handshake payload.
      *
      * @param payload the packet payload
      * @param offset where the handshake data starts
@@ -551,7 +551,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Overridden from SSU1 to destroy the handshake state.
+     * <p>Overridden from SSU1 to destroy the handshake state.
      *
      * @since 0.9.56
      */
@@ -570,7 +570,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Overridden because we don't have to wait for Relay Response first.
+     * <p>Overridden because we don't have to wait for Relay Response first.
      *
      * @return true if we should send the SessionRequest now
      * @since 0.9.55
@@ -593,25 +593,25 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     @Override
     public int getVersion() { return _version; }
     /**
-     * Connection ID we use when sending.
+     * <p>Connection ID we use when sending.
      *
      * @return the send connection ID
      */
     public long getSendConnID() { return _sendConnID; }
     /**
-     * Connection ID we receive from the peer.
+     * <p>Connection ID we receive from the peer.
      *
      * @return the receive connection ID
      */
     public long getRcvConnID() { return _rcvConnID; }
     /**
-     * Current session token.
+     * <p>Current session token.
      *
      * @return the current token
      */
     public long getToken() { return _token; }
     /**
-     * Get the next token for this connection.
+     * <p>Get the next token for this connection.
      *
      * @return may be null
      */
@@ -621,50 +621,50 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         return _transport.getEstablisher().getInboundToken(_remoteHostId);
     }
     /**
-     * Current handshake state.
+     * <p>Current handshake state.
      *
      * @return the handshake state
      */
     public HandshakeState getHandshakeState() { return _handshakeState; }
     /**
-     * Header encryption key 1 for sending.
+     * <p>Header encryption key 1 for sending.
      *
      * @return the send header encrypt key 1
      */
     public byte[] getSendHeaderEncryptKey1() { return _headerEncryptKey1; }
     /**
-     * Header encryption key 1 for receiving.
+     * <p>Header encryption key 1 for receiving.
      *
      * @return the receive header encrypt key 1
      */
     public byte[] getRcvHeaderEncryptKey1() { return _headerEncryptKey1; }
     /**
-     * Header encryption key 2 for sending.
+     * <p>Header encryption key 2 for sending.
      *
      * @return the send header encrypt key 2
      */
     public byte[] getSendHeaderEncryptKey2() { return _sendHeaderEncryptKey2; }
     /**
-     * Header encryption key 2 for receiving.
+     * <p>Header encryption key 2 for receiving.
      *
      * @return null before Session Request is sent (i.e. we sent a Token Request first)
      */
     public byte[] getRcvHeaderEncryptKey2() { return _rcvHeaderEncryptKey2; }
     /**
-     * Retry header encryption key 2 for receiving.
+     * <p>Retry header encryption key 2 for receiving.
      *
      * @return the retry header encrypt key 2
      */
     public byte[] getRcvRetryHeaderEncryptKey2() { return _rcvRetryHeaderEncryptKey2; }
     /**
-     * Socket address we sent the session request to.
+     * <p>Socket address we sent the session request to.
      *
      * @return the Bob socket address
      */
     public InetSocketAddress getSentAddress() { return _bobSocketAddress; }
 
     /**
-     * What is the largest packet we can send to the peer? His MTU, capped by
+     * <p>What is the largest packet we can send to the peer? His MTU, capped by
      * ours. Only used for Session Confirmed packets.
      * Session Request is very small, except for MLKEM768.
      *
@@ -676,7 +676,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * The MTU to size a packet to this peer against: his MTU, capped by our own
+     * <p>The MTU to size a packet to this peer against: his MTU, capped by our own
      * for that address family. IPv6, and a peer whose address family we do not
      * know, is held to {@link PeerState2#MIN_MTU} to avoid PMTU problems on
      * brokered IPv6 tunnels - the data phase probes and increases if possible.
@@ -698,7 +698,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Receive a retry packet.
+     * <p>Receive a retry packet.
      *
      * @param packet the UDP packet received
      * @throws GeneralSecurityException if the packet does not match the pending
@@ -718,7 +718,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Process a Retry packet, with the lock held.
+     * <p>Process a Retry packet, with the lock held.
      *
      * @param packet the Retry packet from the peer
      * @throws GeneralSecurityException if the source address does not match the
@@ -795,7 +795,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Receive a SessionCreated packet.
+     * <p>Receive a SessionCreated packet.
      *
      * @param packet the UDP packet received
      * @throws GeneralSecurityException if the packet does not match the pending
@@ -820,7 +820,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Process SessionCreated, with the lock held.
+     * <p>Process SessionCreated, with the lock held.
      *
      * @param packet the SessionCreated packet from the peer
      * @throws GeneralSecurityException if the source address does not match or
@@ -907,7 +907,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Note that we just sent a token request packet
+     * <p>Note that we just sent a token request packet
      * and save it for retransmission.
      *
      * @param packet the datagram packet sent
@@ -921,7 +921,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Note that we just sent the SessionRequest packet
+     * <p>Note that we just sent the SessionRequest packet
      * and save it for retransmission.
      *
      * @param pkt the datagram packet sent
@@ -950,7 +950,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Note that we just sent the SessionConfirmed packets
+     * <p>Note that we just sent the SessionConfirmed packets
      * and save them for retransmission.
      *
      * @param packets the UDP packets sent
@@ -1031,7 +1031,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * A packet to retransmit the SessionRequest.
+     * <p>A packet to retransmit the SessionRequest.
      *
      * @return null if not sent or already got the session created
      */
@@ -1051,7 +1051,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * The peer state for this connection.
+     * <p>The peer state for this connection.
      *
      * @return null if we have not sent the session confirmed
      */
@@ -1061,7 +1061,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * The current state for the SSU2 introducer specified.
+     * <p>The current state for the SSU2 introducer specified.
      *
      * @param h the introducer hash
      * @return non-null current state for the SSU2 introducer specified,
@@ -1079,7 +1079,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * The current state for the SSU2 introducer specified.
+     * <p>The current state for the SSU2 introducer specified.
      *
      * @param h the introducer hash
      * @param state the new state
@@ -1095,7 +1095,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * A relay request was sent to the SSU2 introducer specified.
+     * <p>A relay request was sent to the SSU2 introducer specified.
      *
      * @param h the introducer hash
      * @since 0.9.55
@@ -1106,7 +1106,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Compact one-line establish-state identifier for log output: peer
+     * <p>Compact one-line establish-state identifier for log output: peer
      * hash and current state. No lifetime or introducer details, no newlines.
      *
      * @return the peer hash and state, on one line
@@ -1127,7 +1127,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Number of current introducers.
+     * <p>Number of current introducers.
      *
      * @return the number of introducers
      */
@@ -1136,7 +1136,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      *

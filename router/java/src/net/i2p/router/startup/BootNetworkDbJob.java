@@ -11,11 +11,11 @@ package net.i2p.router.startup;
 import net.i2p.router.JobImpl;
 import net.i2p.router.RouterContext;
 
-/** Start up the network database. */
+/** <p>Start up the network database. */
 class BootNetworkDbJob extends JobImpl {
 
     /**
-     * Create a new BootNetworkDbJob.
+     * <p>Create a new BootNetworkDbJob.
      *
      * @param ctx the router context
      */

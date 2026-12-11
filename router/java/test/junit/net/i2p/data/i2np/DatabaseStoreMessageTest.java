@@ -23,7 +23,7 @@ import net.i2p.util.Clock;
 import org.junit.Test;
 
 /**
- * Test harness for loading / storing I2NP DatabaseStore message objects.
+ * <p>Test harness for loading / storing I2NP DatabaseStore message objects.
  *
  */
 public class DatabaseStoreMessageTest extends StructureTest {

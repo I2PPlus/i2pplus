@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Unit tests for the SSU2 response-code wordings used in the logs:
+ * <p>Unit tests for the SSU2 response-code wordings used in the logs:
  * {@link SSU2Util#testCodeToString(int)}, {@link SSU2Util#relayCodeToString(int)},
  * {@link EstablishmentManager#holePunchReason(int)} and
  * {@link PeerTestManager#statusCode(int)}.
@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 public class SSU2CodeLabelTest {
 
     /**
-     * Every peer-test code this router defines has words, and they name the actor
+     * <p>Every peer-test code this router defines has words, and they name the actor
      * that refused.
      */
     @Test
@@ -49,7 +49,7 @@ public class SSU2CodeLabelTest {
     }
 
     /**
-     * Every relay code this router defines has words.
+     * <p>Every relay code this router defines has words.
      */
     @Test
     public void testEveryRelayCodeHasWords() {
@@ -83,7 +83,7 @@ public class SSU2CodeLabelTest {
     }
 
     /**
-     * The two families share their numbering but not their meanings: 5 is Bob
+     * <p>The two families share their numbering but not their meanings: 5 is Bob
      * having no relay tag in a hole punch and Bob's address mismatching in a peer
      * test. Mapping them with one table would print the wrong reason for one of
      * them, so the mapping is pinned to disagree.
@@ -96,7 +96,7 @@ public class SSU2CodeLabelTest {
     }
 
     /**
-     * A code this router does not define is named as undefined, and the raw byte
+     * <p>A code this router does not define is named as undefined, and the raw byte
      * stays in the line for grepping.
      */
     @Test
@@ -108,7 +108,7 @@ public class SSU2CodeLabelTest {
     }
 
     /**
-     * A defined code keeps its number beside the words, so a log line stays
+     * <p>A defined code keeps its number beside the words, so a log line stays
      * greppable by the value on the wire.
      */
     @Test
@@ -120,7 +120,7 @@ public class SSU2CodeLabelTest {
     }
 
     /**
-     * The hole-punch sentinel is reported as the absence of a reason, not as a
+     * <p>The hole-punch sentinel is reported as the absence of a reason, not as a
      * code the peer sent.
      */
     @Test
@@ -132,7 +132,7 @@ public class SSU2CodeLabelTest {
     }
 
     /**
-     * The peer-test sentinel likewise says the message carried no status.
+     * <p>The peer-test sentinel likewise says the message carried no status.
      */
     @Test
     public void testPeerTestSentinel() {

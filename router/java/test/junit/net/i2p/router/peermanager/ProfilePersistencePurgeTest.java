@@ -7,7 +7,7 @@ import java.util.Properties;
 import org.junit.Test;
 
 /**
- * Tests for {@link ProfilePersistenceHelper#purgeCapacityBonus} — the
+ * <p>Tests for {@link ProfilePersistenceHelper#purgeCapacityBonus} — the
  * on-load removal of persisted capacity-bonus keys, so a manual bonus
  * never survives a router restart and stale values from old profile
  * files cannot be revived.

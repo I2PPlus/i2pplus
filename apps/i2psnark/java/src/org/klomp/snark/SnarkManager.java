@@ -77,7 +77,7 @@ import org.klomp.snark.dht.DHT;
 import org.klomp.snark.dht.KRPC;
 
 /**
- * Central manager for multiple torrent downloads and the I2PSnark application.
+ * <p>Central manager for multiple torrent downloads and the I2PSnark application.
  *
  * <p>This class is the core controller that manages:
  *
@@ -98,139 +98,139 @@ import org.klomp.snark.dht.KRPC;
 public class SnarkManager implements CompleteListener, ClientApp, DisconnectListener {
 
     /**
-     * Map of (canonical) filename of the .torrent file to Snark instance. This is a CHM so
+     * <p>Map of (canonical) filename of the .torrent file to Snark instance. This is a CHM so
      * {@link #listTorrentFiles()} need not be synced, but all adds, deletes, and the DirMonitor should sync
      * on it.
      */
     private final Map<String, Snark> _snarks;
 
-    /** Snarks by info hash; synchronize on _snarks. */
+    /** <p>Snarks by info hash; synchronize on _snarks. */
     private final Map<SHA1Hash, Snark> _infoHashToSnark;
-    /** Snarks by filtered base name; synchronize on _snarks. */
+    /** <p>Snarks by filtered base name; synchronize on _snarks. */
     private final Map<String, Snark> _filteredBaseNameToSnark;
 
-    /** Prevents DirMonitor from deleting torrents that don't have a torrent file yet. */
+    /** <p>Prevents DirMonitor from deleting torrents that don't have a torrent file yet. */
     private final Set<String> _magnets;
 
-    /** Lock keeping concurrent snark adds from duplicating work. */
+    /** <p>Lock keeping concurrent snark adds from duplicating work. */
     private final Object _addSnarkLock;
-    /** File holding the global snark config. */
+    /** <p>File holding the global snark config. */
     private File _configFile;
-    /** Directory holding the per-torrent config files. */
+    /** <p>Directory holding the per-torrent config files. */
     private File _configDir;
-    /** File holding the global metadata. */
+    /** <p>File holding the global metadata. */
     private File _metadataFile;
-    /** The loaded global metadata. */
+    /** <p>The loaded global metadata. */
     private Properties _metadata;
-    /** When the metadata file was last written, 0 before the first write. */
+    /** <p>When the metadata file was last written, 0 before the first write. */
     private long _metadataWritten;
-    /** True while a metadata change is waiting for the queued write. */
+    /** <p>True while a metadata change is waiting for the queued write. */
     private boolean _metadataDirty;
-    /** The queued write of the metadata file, null when none is pending. */
+    /** <p>The queued write of the metadata file, null when none is pending. */
     private volatile ScheduledFuture<?> _metadataSave;
 
-    /** One lock for all config, files for simplicity. */
+    /** <p>One lock for all config, files for simplicity. */
     private final Object _configLock = new Object();
 
-    /** The loaded global config. */
+    /** <p>The loaded global config. */
     private Properties _config;
     /**
-     * What we remember about the BEP 15 (udp) support of the trackers we
+     * <p>What we remember about the BEP 15 (udp) support of the trackers we
      * announce to over http, with the probe that finds it out. Null until the
      * config is loaded.
      */
     private TrackerProbe _trackerProbe;
-    /** The application context. */
+    /** <p>The application context. */
     private final I2PAppContext _context;
-    /** Webapp context path used in links. */
+    /** <p>Webapp context path used in links. */
     private final String _contextPath;
-    /** Display name of the webapp. */
+    /** <p>Display name of the webapp. */
     private final String _contextName;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Translated strings for the web UI. */
+    /** <p>Translated strings for the web UI. */
     private final UIMessages _messages;
-    /** Shared utilities and settings for the torrents. */
+    /** <p>Shared utilities and settings for the torrents. */
     private final I2PSnarkUtil _util;
-    /** Peer coordinators shared between torrents. */
+    /** <p>Peer coordinators shared between torrents. */
     private final PeerCoordinatorSet _peerCoordinatorSet;
-    /** Accepts incoming peer connections. */
+    /** <p>Accepts incoming peer connections. */
     private final ConnectionAcceptor _connectionAcceptor;
-    /** Shares bandwidth between the torrents. */
+    /** <p>Shares bandwidth between the torrents. */
     private final BandwidthManager _bwManager;
-    /** Thread monitoring the running torrents. */
+    /** <p>Thread monitoring the running torrents. */
     private Thread _monitor;
-    /** True while the manager is running. */
+    /** <p>True while the manager is running. */
     private volatile boolean _running;
-    /** True while the manager shuts down. */
+    /** <p>True while the manager shuts down. */
     private volatile boolean _stopping;
-    /** Trackers by URL. */
+    /** <p>Trackers by URL. */
     private final Map<String, Tracker> _trackerMap;
-    /** Torrent create filters by name. */
+    /** <p>Torrent create filters by name. */
     private final Map<String, TorrentCreateFilter> _torrentCreateFilterMap;
     /**
-     * The update manager we registered our torrents with, null until we do.
+     * <p>The update manager we registered our torrents with, null until we do.
      * Volatile: written by the registration timer, read by stop() from the
      * webapp's shutdown thread.
      */
     private volatile UpdateManager _umgr;
     /**
-     * The handler we registered with {@link #_umgr}, null until we do. Volatile,
+     * <p>The handler we registered with {@link #_umgr}, null until we do. Volatile,
      * for the same reason.
      */
     private volatile UpdateHandler _uhandler;
     /**
-     * The pending update-manager registration event, kept so stop() can cancel
+     * <p>The pending update-manager registration event, kept so stop() can cancel
      * it and so a re-armed event can be told from a stale one. Volatile: armed
      * by start(), cancelled by stop() from another thread.
      */
     private volatile Register _registerEvent;
     /**
-     * Whether the "no update manager" warning has been logged since the last
+     * <p>Whether the "no update manager" warning has been logged since the last
      * successful registration, kept so the retry does not repeat it every minute.
      */
     private boolean _registerWarned;
     /**
-     * The state reported to the ClientAppManager, tracked so the console and the
+     * <p>The state reported to the ClientAppManager, tracked so the console and the
      * app manager can tell a running I2PSnark from a stopped one.
      */
     private volatile ClientAppState _state = ClientAppState.INITIALIZED;
-    /** Timer stopping idle torrents. */
+    /** <p>Timer stopping idle torrents. */
     private SimpleTimer2.TimedEvent _idleChecker;
     /**
-     * The destination cycling event, kept so stop() can cancel its chain.
+     * <p>The destination cycling event, kept so stop() can cancel its chain.
      * Volatile: written by start(), cancelled by stop() from another thread.
      */
     private volatile SimpleTimer2.TimedEvent _destCycle;
 
     /**
-     * Max concurrent DHT lookup threads (zzzot lookups).
+     * <p>Max concurrent DHT lookup threads (zzzot lookups).
      * @since 0.9.71+
      */
     private static final int MAX_LOOKUP_CONCURRENCY = 16;
     /**
-     * Age past which a lookup torrent is swept. Package-visible so the boundary can be
+     * <p>Age past which a lookup torrent is swept. Package-visible so the boundary can be
      * pinned by test rather than restated as a literal.
      */
     static final long LOOKUP_STALE_MS = 10 * 60 * 1000;
-    /** Marker in the display name of a torrent created by a metadata lookup. */
+    /** <p>Marker in the display name of a torrent created by a metadata lookup. */
     private static final String LOOKUP_NAME_PREFIX = "Lookup [";
-    /** Marker in the storage path of a torrent created by a metadata lookup. */
+    /** <p>Marker in the storage path of a torrent created by a metadata lookup. */
     private static final String LOOKUP_PATH_MARKER = "zzzot-lookup";
-    /** Caps concurrent magnet and torrent lookups. */
+    /** <p>Caps concurrent magnet and torrent lookups. */
     private final Semaphore _lookupSemaphore = new Semaphore(MAX_LOOKUP_CONCURRENCY, true);
-    /** Infohash to time (ms) when the lookup was created, for stale cleanup. */
+    /** <p>Infohash to time (ms) when the lookup was created, for stale cleanup. */
     private final Map<SHA1Hash, Long> _lookupCreationTimes = new ConcurrentHashMap<>(16);
 
     /**
-     * First hold-off applied to an info hash whose metadata lookup timed out, in millis.
+     * <p>First hold-off applied to an info hash whose metadata lookup timed out, in millis.
      *
      * @since 0.9.72+
      */
     static final long LOOKUP_BACKOFF_INITIAL_MS = 5 * 60 * 1000L;
 
     /**
-     * Ceiling on that hold-off, in millis. A hash nobody in the swarm can serve stays quiet for
+     * <p>Ceiling on that hold-off, in millis. A hash nobody in the swarm can serve stays quiet for
      * two hours instead of being re-spawned as a full magnet torrent - destination, announce
      * loop, DHT rounds and a metadata-file rewrite - every hour.
      *
@@ -239,7 +239,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     static final long LOOKUP_BACKOFF_MAX_MS = 2 * 60 * 60 * 1000L;
 
     /**
-     * Shortest gap between two lookup attempts for one key, in millis, whatever the previous
+     * <p>Shortest gap between two lookup attempts for one key, in millis, whatever the previous
      * attempt returned: zzzot re-asks on every page refresh.
      *
      * @since 0.9.72+
@@ -247,26 +247,26 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     static final long LOOKUP_MIN_GAP_MS = 5 * 1000L;
 
     /**
-     * Entries {@link #_lookupRetries} holds before the ones whose hold-off has expired are
+     * <p>Entries {@link #_lookupRetries} holds before the ones whose hold-off has expired are
      * swept, so a router shown a long tail of dead hashes does not grow the map for ever.
      */
     private static final int LOOKUP_RETRY_MAP_MAX = 1024;
 
     /**
-     * Per-key metadata-lookup failure state: timeouts so far, and the earliest time the next
+     * <p>Per-key metadata-lookup failure state: timeouts so far, and the earliest time the next
      * attempt may start. Never persisted - a router restart is a fair chance to ask again.
      */
     private final Map<SHA1Hash, LookupRetry> _lookupRetries = new ConcurrentHashMap<>(16);
-    /** How often one torrent may be told every lookup slot is taken, in ms. */
+    /** <p>How often one torrent may be told every lookup slot is taken, in ms. */
     private static final long LOOKUP_BUSY_LOG_MS = 5 * 60 * 1000L;
-    /** When a busy-slot rejection was last named for each torrent. */
+    /** <p>When a busy-slot rejection was last named for each torrent. */
     private final Map<SHA1Hash, Long> _lookupBusyLogged = new ConcurrentHashMap<>(16);
-    /** Busy-slot rejections folded into the next named line instead of logged. */
+    /** <p>Busy-slot rejections folded into the next named line instead of logged. */
     private final AtomicLong _lookupBusySuppressed = new AtomicLong();
-    /** True while stale lookups are being cleaned up. */
+    /** <p>True while stale lookups are being cleaned up. */
     private volatile boolean _staleLookupCleanupRunning;
     /**
-     * Snark's own scheduler for periodic chores, deliberately not {@link SimpleTimer2}.
+     * <p>Snark's own scheduler for periodic chores, deliberately not {@link SimpleTimer2}.
      *
      * <p>{@code SimpleTimer2} has two worker threads shared by every periodic event in
      * the router, including the stats coalesce sweep. A Snark chore that contends for a
@@ -282,35 +282,35 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      */
     private final ScheduledExecutorService _snarkScheduler;
 
-    /** True to randomize each torrent's startup delay. */
+    /** <p>True to randomize each torrent's startup delay. */
     private volatile boolean _randomizeStartupDelay = true;
-    /** True to serve the browser API. */
+    /** <p>True to serve the browser API. */
     private volatile boolean _browserApiEnabled;
-    /** Raw comma-separated config value, for the config form. */
+    /** <p>Raw comma-separated config value, for the config form. */
     private volatile String _browserApiHosts = "";
-    /** Resolved allowed hosts (excluding loopback, which is always allowed). */
+    /** <p>Resolved allowed hosts (excluding loopback, which is always allowed). */
     private volatile Set<InetAddress> _browserApiHostSet = new HashSet<>();
 
-    /** I2CP host to connect to the router on. */
+    /** <p>I2CP host to connect to the router on. */
     public static final String PROP_I2CP_HOST = "i2psnark.i2cpHost";
-    /** I2CP port to connect to the router on. */
+    /** <p>I2CP port to connect to the router on. */
     public static final String PROP_I2CP_PORT = "i2psnark.i2cpPort";
-    /** Extra session options, "name=value" space-separated. */
+    /** <p>Extra session options, "name=value" space-separated. */
     public static final String PROP_I2CP_OPTS = "i2psnark.i2cpOptions";
-    /** Uploader limit summed across all torrents. */
+    /** <p>Uploader limit summed across all torrents. */
     public static final String PROP_UPLOADERS_TOTAL = "i2psnark.uploaders.total";
-    /** Upload bandwidth cap across all torrents, in KBps. */
+    /** <p>Upload bandwidth cap across all torrents, in KBps. */
     public static final String PROP_UPBW_MAX = "i2psnark.upbw.max";
 
     /**
-     * Download bandwidth cap across all torrents, in KBps.
+     * <p>Download bandwidth cap across all torrents, in KBps.
      *
      * @since 0.9.62
      */
     public static final String PROP_DOWNBW_MAX = "i2psnark.downbw.max";
 
     /**
-     * Take the bandwidth caps from the router snark is connected to instead of snark's own
+     * <p>Take the bandwidth caps from the router snark is connected to instead of snark's own
      * <code>i2psnark.upbw.max</code> and <code>i2psnark.downbw.max</code>, so snark stops
      * queueing bytes the router will not move. Config only, no UI control, off by default.
      *
@@ -319,50 +319,50 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     public static final String PROP_BW_FROM_ROUTER = "i2psnark.bwFromRouter";
 
     /**
-     * Minimum request pipeline depth for outbound requests.
+     * <p>Minimum request pipeline depth for outbound requests.
      *
      * @since 0.9.71+
      */
     public static final String PROP_MIN_PIPELINE = "i2psnark.pipeline.min";
     /**
-     * Maximum request pipeline depth for outbound requests.
+     * <p>Maximum request pipeline depth for outbound requests.
      *
      * @since 0.9.71+
      */
     public static final String PROP_MAX_PIPELINE = "i2psnark.pipeline.max";
     /**
-     * Chunk size for outbound piece requests.
+     * <p>Chunk size for outbound piece requests.
      *
      * @since 0.9.71+
      */
     public static final String PROP_PARTSIZE = "i2psnark.pipeline.partsize";
     /**
-     * Cap on a single piece request from a peer.
+     * <p>Cap on a single piece request from a peer.
      *
      * @since 0.9.71+
      */
     public static final String PROP_MAX_PARTSIZE = "i2psnark.pipeline.maxPartsize";
 
     /**
-     * Max uncompleted piece prefetches per uploading peer. Bounds pinned buffers
+     * <p>Max uncompleted piece prefetches per uploading peer. Bounds pinned buffers
      * to this many times the request part size on each connection.
      *
      * @since 0.9.72+
      */
     public static final String PROP_PREFETCH_INFLIGHT = "i2psnark.prefetch.inflight";
     /**
-     * Ceiling on the shared piece-prefetch thread pool, i.e. how many piece
+     * <p>Ceiling on the shared piece-prefetch thread pool, i.e. how many piece
      * blocks may be read from disk at once across all torrents.
      *
      * @since 0.9.72+
      */
     public static final String PROP_PREFETCH_THREADS = "i2psnark.prefetch.threads";
 
-    /** Directory the downloaded torrent data is stored in. */
+    /** <p>Directory the downloaded torrent data is stored in. */
     public static final String PROP_DIR = "i2psnark.dir";
 
     /**
-     * Configuration key for the staging directory where incomplete files are
+     * <p>Configuration key for the staging directory where incomplete files are
      * written until a file's pieces are all downloaded, at which point the
      * file is copied into the data directory. Unset or empty disables the
      * feature.
@@ -372,7 +372,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     public static final String PROP_TEMP_DIR = "i2psnark.tempDir";
 
     /**
-     * Configuration key for the directory where .torrent files are stored,
+     * <p>Configuration key for the directory where .torrent files are stored,
      * separate from the data directory. Unset or empty falls back to the
      * data directory.
      *
@@ -380,242 +380,242 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      */
     public static final String PROP_TORRENT_DIR = "i2psnark.torrentDir";
 
-    /** Config prefix for per-torrent metadata. */
+    /** <p>Config prefix for per-torrent metadata. */
     private static final String PROP_META_PREFIX = "i2psnark.zmeta.";
-    /** Per-torrent key marking whether the torrent runs at startup; absent means run it. */
+    /** <p>Per-torrent key marking whether the torrent runs at startup; absent means run it. */
     static final String PROP_META_RUNNING = "running";
-    /** Metadata key for the last-save time. */
+    /** <p>Metadata key for the last-save time. */
     private static final String PROP_META_STAMP = "stamp";
-    /** Metadata key for the torrent's data directory. */
+    /** <p>Metadata key for the torrent's data directory. */
     private static final String PROP_META_BASE = "base";
-    /** Metadata key for the downloaded pieces. */
+    /** <p>Metadata key for the downloaded pieces. */
     private static final String PROP_META_BITFIELD = "bitfield";
-    /** Metadata key for the file priorities. */
+    /** <p>Metadata key for the file priorities. */
     private static final String PROP_META_PRIORITY = "priority";
-    /** Metadata key for the bytes uploaded. */
+    /** <p>Metadata key for the bytes uploaded. */
     private static final String PROP_META_UPLOADED = "uploaded";
-    /** Metadata key for when the torrent was added. */
+    /** <p>Metadata key for when the torrent was added. */
     private static final String PROP_META_ADDED = "added";
-    /** Metadata key for when the torrent completed. */
+    /** <p>Metadata key for when the torrent completed. */
     private static final String PROP_META_COMPLETED = "completed";
-    /** Metadata key for the magnet URI. */
+    /** <p>Metadata key for the magnet URI. */
     private static final String PROP_META_MAGNET = "magnet";
-    /** Metadata key for the magnet's display name. */
+    /** <p>Metadata key for the magnet's display name. */
     private static final String PROP_META_MAGNET_DN = "magnet_dn";
-    /** Metadata key for the magnet's trackers. */
+    /** <p>Metadata key for the magnet's trackers. */
     private static final String PROP_META_MAGNET_TR = "magnet_tr";
-    /** Metadata key for the magnet's target directory. */
+    /** <p>Metadata key for the magnet's target directory. */
     private static final String PROP_META_MAGNET_DIR = "magnet_dir";
-    /** Config prefix for remembered magnet URIs. */
+    /** <p>Config prefix for remembered magnet URIs. */
     private static final String PROP_META_MAGNET_PREFIX = "i2psnark.magnet.";
 
     /**
-     * Torrent meta key for comments.
+     * <p>Torrent meta key for comments.
      *
      * @since 0.9.31
      */
     private static final String PROP_META_COMMENTS = "comments";
 
     /**
-     * Torrent meta key for activity level.
+     * <p>Torrent meta key for activity level.
      *
      * @since 0.9.42
      */
     private static final String PROP_META_ACTIVITY = "activity";
 
     /**
-     * Deprecated per-torrent keys removed in 0.9.71+.
+     * <p>Deprecated per-torrent keys removed in 0.9.71+.
      * preserveFileNames is now global; inOrder was removed entirely.
      * Stripped on load and migration.
      *
      * @since 0.9.71+
      */
     private static final String DEPRECATED_PRESERVE_FILE_NAMES = "preserveFileNames";
-    /** Retired config key for in-order downloading. */
+    /** <p>Retired config key for in-order downloading. */
     private static final String DEPRECATED_IN_ORDER = "inOrder";
 
-    /** Suffix of each torrent's config file. */
+    /** <p>Suffix of each torrent's config file. */
     private static final String CONFIG_FILE_SUFFIX = ".config";
-    /** Config file name within the config directory; the webapp's name only selects the directory. */
+    /** <p>Config file name within the config directory; the webapp's name only selects the directory. */
     public static final String CONFIG_FILE = "i2psnark" + CONFIG_FILE_SUFFIX;
-    /** Suffix of each torrent's gzipped comments file. */
+    /** <p>Suffix of each torrent's gzipped comments file. */
     private static final String COMMENT_FILE_SUFFIX = ".comments.txt.gz";
-    /** Name of the global metadata file. */
+    /** <p>Name of the global metadata file. */
     private static final String METADATA_FILE = "i2psnark.metadata";
-    /** Prefix of metadata keys inside a config. */
+    /** <p>Prefix of metadata keys inside a config. */
     private static final String META_PREFIX = "zmeta.";
-    /** Whether files in the data directory are world-readable. */
+    /** <p>Whether files in the data directory are world-readable. */
     public static final String PROP_FILES_PUBLIC = "i2psnark.filesPublic";
 
     /**
-     * Preallocate the storage of new torrents.
+     * <p>Preallocate the storage of new torrents.
      *
      * @since 0.9.66+
      */
     public static final String PROP_PREALLOCATE_FILES = "i2psnark.preallocateFiles";
 
-    /** {@code true}: preallocate new torrents' storage. */
+    /** <p>{@code true}: preallocate new torrents' storage. */
     public static final String DEFAULT_PREALLOCATE_FILES = "true";
 
     /**
-     * Add BEP 47 padding files to new torrents.
+     * <p>Add BEP 47 padding files to new torrents.
      *
      * @since 0.9.71+
      */
     public static final String PROP_SHOULD_PAD_FILES = "i2psnark.shouldPadFiles";
 
-    /** {@code false}: leave new torrents unpadded. */
+    /** <p>{@code false}: leave new torrents unpadded. */
     public static final String DEFAULT_SHOULD_PAD_FILES = "false";
 
     /**
-     * Hide the transient zzzot metadata lookups from the torrent list. Config
+     * <p>Hide the transient zzzot metadata lookups from the torrent list. Config
      * only, no config-page control.
      *
      * @since 0.9.72+
      */
     public static final String PROP_HIDE_LOOKUPS = "i2psnark.hideLookups";
 
-    /** {@code false}: show zzzot lookups in the torrent list. */
+    /** <p>{@code false}: show zzzot lookups in the torrent list. */
     public static final String DEFAULT_HIDE_LOOKUPS = "false";
 
     /**
-     * Disconnect peers that cancel most of what they request. On by default; conservative
+     * <p>Disconnect peers that cancel most of what they request. On by default; conservative
      * thresholds and a minimum-volume guard protect legitimate peers under congestion.
      *
      * @since 0.9.71+
      */
     public static final String PROP_BAN_DISCARD_RATIO = "i2psnark.banDiscardRatio";
 
-    /** {@code true}: auto-ban peers with an excessive discard ratio. */
+    /** <p>{@code true}: auto-ban peers with an excessive discard ratio. */
     public static final String DEFAULT_BAN_DISCARD_RATIO = "true";
 
     /**
-     * Duration of the ban applied to peers with an excessive discard ratio, in minutes.
+     * <p>Duration of the ban applied to peers with an excessive discard ratio, in minutes.
      *
      * @since 0.9.71+
      */
     public static final String PROP_BAN_DISCARD_PERIOD = "i2psnark.banDiscardPeriod";
 
-    /** Discard-ratio bans last an hour. */
+    /** <p>Discard-ratio bans last an hour. */
     public static final int DEFAULT_BAN_DISCARD_PERIOD = 60;
-    /** Ancient "i2snark" typo in old configs, migrated to {@link #PROP_AUTO_START}. */
+    /** <p>Ancient "i2snark" typo in old configs, migrated to {@link #PROP_AUTO_START}. */
     public static final String PROP_OLD_AUTO_START = "i2snark.autoStart"; // oops
-    /** Auto-start saved torrents on startup. */
+    /** <p>Auto-start saved torrents on startup. */
     public static final String PROP_AUTO_START =
             "i2psnark.autoStart"; // convert in migration to new config file
-    /** Whether torrents start on add by default. */
+    /** <p>Whether torrents start on add by default. */
     private final boolean DEFAULT_AUTO_START;
     /**
-     * Old single-value startup delay, kept for migration.
+     * <p>Old single-value startup delay, kept for migration.
      *
      * @deprecated since 2.13.0 replaced by PROP_STARTUP_DELAY_MIN/MAX
      */
     public static final String PROP_STARTUP_DELAY = "i2psnark.startupDelay";
-    /** Shortest delay before an auto-started torrent, in minutes. */
+    /** <p>Shortest delay before an auto-started torrent, in minutes. */
     public static final String PROP_STARTUP_DELAY_MIN = "i2psnark.startupDelayMin";
-    /** Longest delay before an auto-started torrent, in minutes. */
+    /** <p>Longest delay before an auto-started torrent, in minutes. */
     public static final String PROP_STARTUP_DELAY_MAX = "i2psnark.startupDelayMax";
-    /** Seconds between automatic page refreshes. */
+    /** <p>Seconds between automatic page refreshes. */
     public static final String PROP_REFRESH_DELAY = "i2psnark.refreshSeconds";
-    /** Torrents listed per page. */
+    /** <p>Torrents listed per page. */
     public static final String PROP_PAGE_SIZE = "i2psnark.pageSize";
-    /** Router console property holding the theme shared by all webapps. */
+    /** <p>Router console property holding the theme shared by all webapps. */
     public static final String RC_PROP_THEME = "routerconsole.theme";
-    /** Router console property applying one theme to all webapps. */
+    /** <p>Router console property applying one theme to all webapps. */
     public static final String RC_PROP_UNIVERSAL_THEMING = "routerconsole.universal.theme";
-    /** Theme I2PSnark uses when universal theming is off. */
+    /** <p>Theme I2PSnark uses when universal theming is off. */
     public static final String PROP_THEME = "i2psnark.theme";
-    /** Theme used until the user picks one. */
+    /** <p>Theme used until the user picks one. */
     public static final String DEFAULT_THEME = "ubergine";
 
     /**
-     * Start the page panels collapsed.
+     * <p>Start the page panels collapsed.
      *
      * @since 0.9.32
      */
     public static final String PROP_COLLAPSE_PANELS = "i2psnark.collapsePanels";
 
     /**
-     * Show the torrents-page status filter.
+     * <p>Show the torrents-page status filter.
      *
      * @since 0.9.34
      */
     public static final String PROP_SHOW_STATUSFILTER = "i2psnark.showStatusFilter";
 
-    /** {@code false}: hide the status filter. */
+    /** <p>{@code false}: hide the status filter. */
     public static final String DEFAULT_SHOW_STATUSFILTER = "false";
 
     /**
-     * Load the image lightbox viewer.
+     * <p>Load the image lightbox viewer.
      *
      * @since 0.9.34
      */
     public static final String PROP_ENABLE_LIGHTBOX = "i2psnark.enableLightbox";
 
-    /** {@code true}: load the lightbox viewer. */
+    /** <p>{@code true}: load the lightbox viewer. */
     public static final String DEFAULT_ENABLE_LIGHTBOX = "true";
 
     /**
-     * Keep the add-torrent and create-torrent forms on every page, not just page one.
+     * <p>Keep the add-torrent and create-torrent forms on every page, not just page one.
      *
      * @since 0.9.38
      */
     public static final String PROP_ENABLE_ADDCREATE = "i2psnark.enableAddCreate";
 
-    /** {@code false}: show the add/create forms only on page one. */
+    /** <p>{@code false}: show the add/create forms only on page one. */
     public static final String DEFAULT_ENABLE_ADDCREATE = "false";
-    /** Config property enabling opentracker lists. */
+    /** <p>Config property enabling opentracker lists. */
     private static final String PROP_USE_OPENTRACKERS = "i2psnark.useOpentrackers";
-    /** Announce URLs of the open trackers, used as backups. */
+    /** <p>Announce URLs of the open trackers, used as backups. */
     public static final String PROP_OPENTRACKERS = "i2psnark.opentrackers";
-    /** Announce URLs offered per torrent for private trackers. */
+    /** <p>Announce URLs offered per torrent for private trackers. */
     public static final String PROP_PRIVATETRACKERS = "i2psnark.privatetrackers";
-    /** Config property enabling DHT lookups. */
+    /** <p>Config property enabling DHT lookups. */
     private static final String PROP_USE_DHT = "i2psnark.enableDHT";
-    /** Config property enabling smart piece sorting. */
+    /** <p>Config property enabling smart piece sorting. */
     private static final String PROP_SMART_SORT = "i2psnark.smartSort";
-    /** Config property selecting the UI language. */
+    /** <p>Config property selecting the UI language. */
     private static final String PROP_LANG = "i2psnark.lang";
-    /** Config property selecting the country. */
+    /** <p>Config property selecting the country. */
     private static final String PROP_COUNTRY = "i2psnark.country";
 
     /**
-     * Config key enabling ratings display.
+     * <p>Config key enabling ratings display.
      *
      * @since 0.9.31
      */
     private static final String PROP_RATINGS = "i2psnark.ratings";
 
     /**
-     * Config key enabling comments display.
+     * <p>Config key enabling comments display.
      *
      * @since 0.9.31
      */
     private static final String PROP_COMMENTS = "i2psnark.comments";
 
     /**
-     * Config key for the comments author name.
+     * <p>Config key for the comments author name.
      *
      * @since 0.9.31
      */
     private static final String PROP_COMMENTS_NAME = "i2psnark.commentsName";
 
     /**
-     * Ceiling on the number of files one torrent may contain.
+     * <p>Ceiling on the number of files one torrent may contain.
      *
      * @since 0.9.58
      */
     public static final String PROP_MAX_FILES_PER_TORRENT = "i2psnark.maxFilesPerTorrent";
 
     /**
-     * Config key prefix for API keys.
+     * <p>Config key prefix for API keys.
      *
      * @since 0.9.67
      */
     private static final String PROP_API_PREFIX = "i2psnark.apikey.";
 
     /**
-     * Whether to preserve original file names from the torrent.
+     * <p>Whether to preserve original file names from the torrent.
      * When false (default), filenames are filtered to remove illegal filesystem characters.
      * When true, original filenames are used but may cause errors on some filesystems;
      * a per-file fallback to safe names occurs with a warning message.
@@ -625,51 +625,51 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     static final String PROP_PRESERVE_FILE_NAMES = "i2psnark.preserveFileNames";
 
     /**
-     * Whether the nonce-free browser API (magnet/torrent add) is enabled.
+     * <p>Whether the nonce-free browser API (magnet/torrent add) is enabled.
      * @since 0.9.71+
      */
     public static final String PROP_BROWSER_API = "i2psnark.browserApi";
 
     /**
-     * Comma-separated hosts (IPs or hostnames) allowed to use the browser API
+     * <p>Comma-separated hosts (IPs or hostnames) allowed to use the browser API
      * without a nonce, in addition to loopback. Ignored when PROP_BROWSER_API is false.
      * @since 0.9.71+
      */
     public static final String PROP_BROWSER_API_HOSTS = "i2psnark.browserApiHosts";
 
     /**
-     * Configured cap on the number of log messages.
+     * <p>Configured cap on the number of log messages.
      *
      * @since 0.9.61+
      */
     public static final String PROP_MAX_MESSAGES = "i2psnark.maxLogMessages";
 
     /**
-     * Randomize the hop count of inbound torrent tunnels.
+     * <p>Randomize the hop count of inbound torrent tunnels.
      *
      * @since 0.9.64+
      */
     public static final String PROP_VARY_INBOUND_HOPS = "i2psnark.varyInboundHops";
 
-    /** Randomize the hop count of outbound torrent tunnels. */
+    /** <p>Randomize the hop count of outbound torrent tunnels. */
     public static final String PROP_VARY_OUTBOUND_HOPS = "i2psnark.varyOutboundHops";
 
     /**
-     * Whether each torrent runs on its own destination.
+     * <p>Whether each torrent runs on its own destination.
      *
      * @since 0.9.71+
      */
     public static final String PROP_MULTI_DEST = "i2psnark.multiDest";
 
     /**
-     * Maximum number of destinations in multi-dest mode, 0 for one per torrent.
+     * <p>Maximum number of destinations in multi-dest mode, 0 for one per torrent.
      *
      * @since 0.9.71+
      */
     public static final String PROP_MULTI_DEST_MAX = "i2psnark.multiDestMax";
 
     /**
-     * Client identity spoofing: empty (default) to identify as I2PSnark,
+     * <p>Client identity spoofing: empty (default) to identify as I2PSnark,
      * "random" to pick a random known client profile per destination per run,
      * or the name of a known client (e.g. "Vuze") to always impersonate it.
      * Applies to the tracker peer ID and User-Agent, the BT handshake peer ID,
@@ -680,7 +680,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     public static final String PROP_CLIENT_ID = "i2psnark.clientId";
 
     /**
-     * Optional comma-separated subset of client names, see
+     * <p>Optional comma-separated subset of client names, see
      * {@link org.klomp.snark.ClientID#profiles}, to choose from when
      * {@link #PROP_CLIENT_ID} is "random"; unknown names are ignored.
      *
@@ -689,7 +689,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     public static final String PROP_CLIENT_IDS = "i2psnark.clientIds";
 
     /**
-     * Whether running torrents are periodically stopped and restarted so their
+     * <p>Whether running torrents are periodically stopped and restarted so their
      * destinations rotate to fresh identities, breaking long-lived linkage
      * between the router's IP and the torrents' destinations at trackers and in
      * the DHT. Destinations are ephemeral anyway, changing on every router
@@ -701,23 +701,23 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      */
     public static final String PROP_DEST_CYCLE = "i2psnark.destCycle";
 
-    /** Destinations cycle every this long, plus a random jitter. */
+    /** <p>Destinations cycle every this long, plus a random jitter. */
     private static final long DEST_CYCLE_INTERVAL = 3 * (long) 60 * 60 * 1000;
 
-    /** Random jitter added to each destination cycle, so routers do not rotate in lockstep. */
+    /** <p>Random jitter added to each destination cycle, so routers do not rotate in lockstep. */
     private static final int DEST_CYCLE_JITTER = 60 * 60 * 1000;
 
-    /** Delay after the stop-all before restarting, long enough for the Disconnector to close the old session. */
+    /** <p>Delay after the stop-all before restarting, long enough for the Disconnector to close the old session. */
     private static final long DEST_CYCLE_RESTART_DELAY = 70 * 1000;
 
     /**
-     * Delay before the first attempt to register the torrents with the update
+     * <p>Delay before the first attempt to register the torrents with the update
      * manager, so the router is up and the routerconsole has registered it.
      */
     private static final long REGISTER_INITIAL_DELAY = 4 * (long) 60 * 1000;
 
     /**
-     * How often that registration is re-checked afterwards. The update manager is
+     * <p>How often that registration is re-checked afterwards. The update manager is
      * registered by the router's own app manager, and a routerconsole redeploy
      * replaces that instance, so one attempt at start-up can find nothing at all,
      * or hold on to a manager that is no longer the live one. A re-check is one
@@ -727,7 +727,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     private static final long REGISTER_INTERVAL = 60 * 1000L;
 
     /**
-     * Stagger batched starts with a random delay, so torrents that start together
+     * <p>Stagger batched starts with a random delay, so torrents that start together
      * cannot be correlated by trackers or DHT peers, and tunnel builds are spread
      * out. Disable to start all torrents in a batch immediately.
      *
@@ -735,45 +735,45 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      */
     public static final String PROP_RANDOMIZE_STARTUP = "i2psnark.randomizeStartupDelay";
 
-    /** Default cap on destinations so many torrents share destinations instead of exhausting memory. */
+    /** <p>Default cap on destinations so many torrents share destinations instead of exhausting memory. */
     public static final int DEFAULT_MULTI_DEST_MAX = 50;
-    /** Absolute maximum for the destination cap. */
+    /** <p>Absolute maximum for the destination cap. */
     public static final int MAX_MULTI_DEST = 1000;
 
-    /** Lowest upload bandwidth limit the configuration accepts, in KBps. */
+    /** <p>Lowest upload bandwidth limit the configuration accepts, in KBps. */
     public static final int MIN_UP_BW = 5;
-    /** Lowest download bandwidth limit the configuration accepts, in KBps. */
+    /** <p>Lowest download bandwidth limit the configuration accepts, in KBps. */
     public static final int MIN_DOWN_BW = 2 * MIN_UP_BW;
-    /** Initial upload bandwidth cap across all torrents, in KBps. */
+    /** <p>Initial upload bandwidth cap across all torrents, in KBps. */
     public static final int DEFAULT_MAX_UP_BW = 1024;
-    /** Default download bandwidth cap, in KB/s. */
+    /** <p>Default download bandwidth cap, in KB/s. */
     static final int DEFAULT_MAX_DOWN_BW = 1024;
 
     /**
-     * Characters one line of the I2CP option dump may use before the next option
+     * <p>Characters one line of the I2CP option dump may use before the next option
      * wraps onto a continuation line. The logging guide's limit is 100 columns for
      * an emitted line, and the dump leads with the host it is connecting to, so the
      * options get less than half of it - all six of them on one line ran to 207
      * characters, which no reader can scan or compare against i2cp.opts.
      */
     private static final int OPT_LINE_LIMIT = 70;
-    /** Initial shortest delay before an auto-started torrent, in minutes. */
+    /** <p>Initial shortest delay before an auto-started torrent, in minutes. */
     public static final int DEFAULT_STARTUP_DELAY_MIN = 3;
-    /** Initial longest delay before an auto-started torrent, in minutes. */
+    /** <p>Initial longest delay before an auto-started torrent, in minutes. */
     public static final int DEFAULT_STARTUP_DELAY_MAX = 10;
-    /** Initial seconds between automatic page refreshes. */
+    /** <p>Initial seconds between automatic page refreshes. */
     public static final int DEFAULT_REFRESH_DELAY_SECS = 5;
-    /** Default number of torrents per page. */
+    /** <p>Default number of torrents per page. */
     private static final int DEFAULT_PAGE_SIZE = 50;
-    /** Tunnel quantity the default I2CP options ask for, in each direction. */
+    /** <p>Tunnel quantity the default I2CP options ask for, in each direction. */
     public static final int DEFAULT_TUNNEL_QUANTITY = 16;
-    /** Delay between per-destination torrent starts, allowing each destination's tunnels to build. */
+    /** <p>Delay between per-destination torrent starts, allowing each destination's tunnels to build. */
     private static final long MULTI_DEST_STAGGER_MS = 8 * 1000;
-    /** Initial ceiling on the number of files one torrent may contain. */
+    /** <p>Initial ceiling on the number of files one torrent may contain. */
     public static final int DEFAULT_MAX_FILES_PER_TORRENT = 2000;
 
     /**
-     * Wait before the next auto-started torrent in a batch when multi-destination mode is
+     * <p>Wait before the next auto-started torrent in a batch when multi-destination mode is
      * on, once per pool, spreading out tunnel builds and decoupling start times from batch
      * order. No wait in single-dest mode, where all torrents share the one session, or
      * when randomize startup delay is disabled.
@@ -793,7 +793,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Random delay between auto-started torrents in multi-dest mode, 30-90 seconds.
+     * <p>Random delay between auto-started torrents in multi-dest mode, 30-90 seconds.
      *
      * @param rnd source of randomness
      * @return delay in milliseconds
@@ -804,7 +804,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Sleep, restoring the interrupt flag on interruption so callers' stop
+     * <p>Sleep, restoring the interrupt flag on interruption so callers' stop
      * checks (and any later sleep) end the wait early instead of sleeping
      * out the full delay during shutdown.
      *
@@ -819,21 +819,21 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         }
     }
 
-    /** Appended to the old flat config file name to form the config directory name. */
+    /** <p>Appended to the old flat config file name to form the config directory name. */
     public static final String CONFIG_DIR_SUFFIX = ".d";
-    /** Prefix of the per-torrent data subdirectories. */
+    /** <p>Prefix of the per-torrent data subdirectories. */
     private static final String SUBDIR_PREFIX = "s";
-    /** Alphabet used in the subdirectory names. */
+    /** <p>Alphabet used in the subdirectory names. */
     private static final String B64 = Base64.ALPHABET_I2P;
-    /** Characters stripped from comment text. */
+    /** <p>Characters stripped from comment text. */
     private static final Pattern COMMENT_CLEANUP = Pattern.compile("[\n\r<>#;]");
-    /** Trailing .torrent suffix stripped from display names. */
+    /** <p>Trailing .torrent suffix stripped from display names. */
     private static final Pattern TORRENT_SUFFIX = Pattern.compile("\\.torrent$");
-    /** Default messages kept per torrent. */
+    /** <p>Default messages kept per torrent. */
     private static final int DEFAULT_MAX_MESSAGES = 50;
 
     /**
-     * "name", "announceURL=websiteURL" pairs '=' in announceURL must be escaped as &#44;
+     * <p>"name", "announceURL=websiteURL" pairs '=' in announceURL must be escaped as &#44;
      *
      * <p>Please use host name, not b32 or full dest, in announce URL. Ensure in default hosts.txt.
      * Please use host name, not b32 or full dest, in website URL. Ensure in default hosts.txt.
@@ -859,10 +859,10 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         "YetAnother", "http://yet-another-public-tracker.i2p/announce=http://yet-another-public-tracker.i2p/",
     };
 
-    /** URL. This is our equivalent to {@code router.utorrent.com} for bootstrap. */
+    /** <p>URL. This is our equivalent to {@code router.utorrent.com} for bootstrap. */
     public static final String DEFAULT_BACKUP_TRACKER = "udp://opentracker.dg2.i2p:6969/";
 
-    /** URLs, comma-separated. Used for "announce to open trackers also". */
+    /** <p>URLs, comma-separated. Used for "announce to open trackers also". */
     private static final String DEFAULT_OPENTRACKERS =
         "http://opentracker.bt.i2p/a," +
         "http://opentracker.dg2.i2p/a," +
@@ -879,11 +879,11 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         "http://yet-another-public-tracker.i2p/announce";
 
     /**
-     * Default set of tracker announce URLs to use when no torrent trackers are configured.
+     * <p>Default set of tracker announce URLs to use when no torrent trackers are configured.
      */
     public static final Set<String> DEFAULT_TRACKER_ANNOUNCES;
 
-    /** Host names for config form. */
+    /** <p>Host names for config form. */
     static final Set<String> KNOWN_OPENTRACKERS = new HashSet<>(Arrays.asList(new String[] {
         "opentracker.bt.i2p", "ev5dpxvcmshi6mil7gaon3b2wbplwylzraxs4wtz7dd5lzdsc2dq.b32.i2p",
         "opentracker.dg2.i2p", "w7tpbzncbcocrqtwwm3nezhnnsw4ozadvi2hmvzdhrqzfxfum7wa.b32.i2p",
@@ -900,7 +900,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         "yet-another-public-tracker.i2p", "ybi4axxg4bduwsenutmsynz2plfdb4jzr2vhapvprvzcxskx2foa.b32.i2p",
     }));
 
-    /** Filters blocking torrent creation by default. */
+    /** <p>Filters blocking torrent creation by default. */
     private static final String[] DEFAULT_TORRENT_CREATE_FILTERS = {
         ".backup files", ".backup", "ends_with",
         ".bak files", ".bak", "ends_with",
@@ -925,20 +925,20 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         DEFAULT_TRACKER_ANNOUNCES = Collections.unmodifiableSet(ann);
     }
 
-    /** Comma delimited list of name=announceURL=baseURL for the trackers to be displayed. */
+    /** <p>Comma delimited list of name=announceURL=baseURL for the trackers to be displayed. */
     public static final String PROP_TRACKERS = "i2psnark.trackers";
 
     /**
-     * Comma delimited list of name=filterPattern for torrent create filters. Deprecated. If
+     * <p>Comma delimited list of name=filterPattern for torrent create filters. Deprecated. If
      * detected, filters will be converted to new storage and then this config will be removed.
      */
     public static final String PROP_TORRENT_CREATE_FILTERS = "i2psnark.torrent_create_filters";
 
-    /** Filename for serialized torrent filters config. */
+    /** <p>Filename for serialized torrent filters config. */
     public static final String PROP_TORRENT_FILTERS_CONFIG = "filters.conf";
 
     /**
-     * For embedded.
+     * <p>For embedded.
      *
      * @param ctx the I2P context to run in
      */
@@ -947,7 +947,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * For webapp.
+     * <p>For webapp.
      *
      * @param ctx the I2P context to run in
      * @param ctxPath generally "/i2psnark"
@@ -1004,6 +1004,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
+     * <p>
      * Caller _must_ call loadConfig(file) before this if setting new values for i2cp host/port or
      * i2psnark.dir. Idempotent: a second call while running does nothing, so the
      * app manager starting us and the webapp starting us cannot leave two
@@ -1056,16 +1057,16 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Only used in app context.
+     * <p>Only used in app context.
      *
      * @since 0.9.27
      */
     private static class TempDeleter implements Runnable {
-        /** The file to delete. */
+        /** <p>The file to delete. */
         private final File file;
 
         /**
-         * Deletes one file when it goes out of scope.
+         * <p>Deletes one file when it goes out of scope.
          *
          * @param f the file to delete
          */
@@ -1079,7 +1080,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The update manager the torrents can be registered with, if there is one.
+     * <p>The update manager the torrents can be registered with, if there is one.
      * The registered app of that name is not necessarily an update manager, and
      * the cast used to be unchecked, which threw on the timer thread.
      *
@@ -1097,7 +1098,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Drop our registration from whichever update manager we hold, if any, and
+     * <p>Drop our registration from whichever update manager we hold, if any, and
      * forget both it and our handler.
      *
      * @since 0.9.72+
@@ -1114,7 +1115,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Registers the torrents with the update manager, then re-checks every
+     * <p>Registers the torrents with the update manager, then re-checks every
      * REGISTER_INTERVAL that it is still the live one. The update manager is
      * registered by the router's own app manager and a routerconsole redeploy
      * replaces that instance, so a single attempt at start-up can find nothing at
@@ -1123,7 +1124,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      * @since 0.9.4
      */
     private class Register extends SimpleTimer2.TimedEvent {
-        /** Re-arms itself, so it is not the one-shot it used to be. */
+        /** <p>Re-arms itself, so it is not the one-shot it used to be. */
         private Register() {}
 
         @Override
@@ -1153,7 +1154,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * DisconnectListener interface.
+     * <p>DisconnectListener interface.
      *
      * @since 0.9.53
      */
@@ -1165,7 +1166,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Called by the webapp at Jetty shutdown.
+     * <p>Called by the webapp at Jetty shutdown.
      * Stops all torrents. Does not close the tunnel, so the announces have a chance.
      * Fix this so an individual webapp stop will close the tunnel.
      * Runs inline. Idempotent: the app manager shutting us down after the webapp
@@ -1227,7 +1228,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether the manager is in the process of stopping.
+     * <p>Whether the manager is in the process of stopping.
      *
      * @return true from the moment {@link #stop} is entered, false while still running
      * @since 0.9.1
@@ -1237,7 +1238,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * ClientApp method. Starts the manager, so the app manager can start I2PSnark
+     * <p>ClientApp method. Starts the manager, so the app manager can start I2PSnark
      * the way it starts any other client app. Idempotent with the webapp having
      * started us already.
      *
@@ -1249,7 +1250,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * ClientApp method. Stops the manager. The arguments are those a client app
+     * <p>ClientApp method. Stops the manager. The arguments are those a client app
      * started by the app manager is shut down with, and I2PSnark takes none.
      *
      * @param args the arguments the app manager shuts a client app down with,
@@ -1262,7 +1263,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * ClientApp method. The state the manager is actually in, so the console and
+     * <p>ClientApp method. The state the manager is actually in, so the console and
      * the app manager can tell a running I2PSnark from a stopped one.
      *
      * @return INITIALIZED before it has been started or stopped, then STARTING or
@@ -1275,7 +1276,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Record a state change and tell the app manager about it.
+     * <p>Record a state change and tell the app manager about it.
      *
      * @param state the new state
      * @since 0.9.72+
@@ -1285,7 +1286,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Record a state change and tell the app manager about it, so the client apps
+     * <p>Record a state change and tell the app manager about it, so the client apps
      * page and any listener see what this app is doing.
      *
      * @param state the new state
@@ -1302,7 +1303,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * ClientApp method.
+     * <p>ClientApp method.
      *
      * @return "i2psnark", identifying this client app in logs and to the
      *         router console
@@ -1314,7 +1315,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * ClientApp method.
+     * <p>ClientApp method.
      *
      * @return the display name
      * @since 0.9.30
@@ -1325,7 +1326,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The I2PSnarkUtil instance for this manager.
+     * <p>The I2PSnarkUtil instance for this manager.
      *
      * @return I2PSnarkUtil instance
      */
@@ -1334,7 +1335,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether batched torrent starts are staggered with a random delay, so torrents
+     * <p>Whether batched torrent starts are staggered with a random delay, so torrents
      * starting together cannot be correlated, and tunnel builds are spread out.
      *
      * @return true to stagger batched starts (default)
@@ -1345,7 +1346,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether running torrents are periodically restarted with fresh
+     * <p>Whether running torrents are periodically restarted with fresh
      * destinations.
      *
      * @return true to cycle destinations (default)
@@ -1356,7 +1357,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The bandwidth listener for this manager.
+     * <p>The bandwidth listener for this manager.
      *
      * @return bandwidth listener
      */
@@ -1366,18 +1367,18 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * When the last add message arrived.
+     * <p>When the last add message arrived.
      *
      * @since 0.9.64+
      */
     private long lastAddedMessageTimestamp;
-    /** Text of the last status message added. */
+    /** <p>Text of the last status message added. */
     private String lastAddedMessage;
-    /** Guards the dedupe pair above; addMessage is called from many threads. */
+    /** <p>Guards the dedupe pair above; addMessage is called from many threads. */
     private final Object _messageDedupeLock = new Object();
 
     /**
-     * Update the duplicate-suppression state and report whether this message
+     * <p>Update the duplicate-suppression state and report whether this message
      * should be queued: the same text within the same second is suppressed.
      * The check and the update must be atomic, or concurrent callers both
      * see "different" and queue the message twice, or leave a torn pair.
@@ -1398,7 +1399,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Escape a message for HTML display, preserving intentional '&nbsp;' spacers.
+     * <p>Escape a message for HTML display, preserving intentional '&nbsp;' spacers.
      *
      * <p>Escaping is {@link Escapes#html}, the tree's one escaper, so quotes and
      * the backtick go as well as the ampersand and the angles. The literal
@@ -1415,7 +1416,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether a screen message belongs to a transient metadata lookup rather than a user
+     * <p>Whether a screen message belongs to a transient metadata lookup rather than a user
      * torrent. The message text carries the torrent's name, and a lookup torrent is named
      * "Lookup [hash8]" or "lookup-*" and lives under a "zzzot-lookup" directory, so the
      * same markers that identify the torrent identify its messages.
@@ -1432,7 +1433,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether this message is kept out of the screen log. A lookup is a probe, not a torrent
+     * <p>Whether this message is kept out of the screen log. A lookup is a probe, not a torrent
      * the user added, and it is deleted minutes after it resolves, so with the torrent list
      * hiding lookups its messages are noise that pushes the traffic about real torrents off
      * the visible log - the router log still carries them. With the list showing lookups the
@@ -1448,7 +1449,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Use if it does not include a link. Escapes '&lt;' and '&gt;' before queueing.
+     * <p>Use if it does not include a link. Escapes '&lt;' and '&gt;' before queueing.
      *
      * @param message text to queue for the messages page
      */
@@ -1463,7 +1464,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Use if it includes a link. Does not escape '&lt;' and '&gt;' before queueing.
+     * <p>Use if it includes a link. Does not escape '&lt;' and '&gt;' before queueing.
      *
      * @param message HTML to queue for the messages page, unescaped
      * @since 0.9.14.1
@@ -1480,7 +1481,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Queue a message and, when running standalone, print it to stdout.
+     * <p>Queue a message and, when running standalone, print it to stdout.
      *
      * @param message the message to queue
      * @since 0.9.71+
@@ -1491,7 +1492,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Queue a message and, when running standalone, print possibly different text to stdout.
+     * <p>Queue a message and, when running standalone, print possibly different text to stdout.
      *
      * @param message the message to queue
      * @param print the text to print, or null for no output
@@ -1503,7 +1504,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Queue a message and, when running standalone, print it to stdout.
+     * <p>Queue a message and, when running standalone, print it to stdout.
      *
      * @param message the message to queue
      * @since 0.9.71+
@@ -1514,7 +1515,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Queue a message and, when running standalone, print possibly different text to stdout.
+     * <p>Queue a message and, when running standalone, print possibly different text to stdout.
      *
      * @param message the message to queue
      * @param print the text to print, or null for no output
@@ -1526,7 +1527,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Queue an unescaped message for the messages page, and print it standalone,
+     * <p>Queue an unescaped message for the messages page, and print it standalone,
      * without the INFO mirror the addMessage methods write. Use for an action
      * that already logs its own line, so the log does not carry the same event
      * twice - the messages page and the standalone output still get it.
@@ -1545,7 +1546,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Print a message to stdout when running standalone, replacing any HTML
+     * <p>Print a message to stdout when running standalone, replacing any HTML
      * nbsp entities so the console output is readable.
      *
      * @param msg the text to print, or null for no output
@@ -1558,7 +1559,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Date format for recent messages.
+     * <p>Date format for recent messages.
      */
     private static final ThreadLocal<DateFormat> DATE_FORMAT = new ThreadLocal<DateFormat>() {
         @Override
@@ -1570,7 +1571,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     };
 
     /**
-     * The current time as bold UTC "dd/MM HH:mm:ss" HTML, prefixed to each queued message.
+     * <p>The current time as bold UTC "dd/MM HH:mm:ss" HTML, prefixed to each queued message.
      *
      * @return the formatted time in bold HTML, not a bare number
      */
@@ -1581,7 +1582,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The list of recent UI messages for display on the web page.
+     * <p>The list of recent UI messages for display on the web page.
      *
      * @return list of recent messages
      */
@@ -1590,14 +1591,14 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Discard every queued UI message.
+     * <p>Discard every queued UI message.
      */
     public void clearMessages() {
         _messages.clear();
     }
 
     /**
-     * Clear through this id.
+     * <p>Clear through this id.
      *
      * @param id discard messages up to and including this one
      * @since 0.9.33
@@ -1607,7 +1608,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether the files in the data directory are world-readable.
+     * <p>Whether the files in the data directory are world-readable.
      *
      * @return default false
      * @since 0.8.9
@@ -1617,7 +1618,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether new torrents preallocate their storage files.
+     * <p>Whether new torrents preallocate their storage files.
      *
      * @return default true
      * @since 0.9.66+
@@ -1628,7 +1629,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether newly added torrents should be started automatically.
+     * <p>Whether newly added torrents should be started automatically.
      *
      * @return true if newly added torrents should be started automatically
      */
@@ -1639,7 +1640,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether smart sort is enabled in the web interface.
+     * <p>Whether smart sort is enabled in the web interface.
      *
      * @return default false
      * @since 0.9.23
@@ -1653,7 +1654,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether the web interface collapses panels by default.
+     * <p>Whether the web interface collapses panels by default.
      *
      * @return default true
      * @since 0.9.32
@@ -1667,7 +1668,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether the status filter bar is shown in the web interface.
+     * <p>Whether the status filter bar is shown in the web interface.
      *
      * @return default false
      * @since 0.9.34
@@ -1681,7 +1682,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether the lightbox is used to display large images in the web interface.
+     * <p>Whether the lightbox is used to display large images in the web interface.
      *
      * @return default true
      * @since 0.9.34
@@ -1695,7 +1696,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether hops are randomly varied for inbound torrent tunnels.
+     * <p>Whether hops are randomly varied for inbound torrent tunnels.
      *
      * @return default false
      * @since 0.9.64+
@@ -1709,7 +1710,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether hops are randomly varied for outbound torrent tunnels.
+     * <p>Whether hops are randomly varied for outbound torrent tunnels.
      *
      * @return default false
      * @since 0.9.64+
@@ -1723,7 +1724,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * How often the web page refreshes itself.
+     * <p>How often the web page refreshes itself.
      *
      * @return -1 for never
      * @since 0.8.9
@@ -1733,7 +1734,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Maximum number of files a torrent may contain.
+     * <p>Maximum number of files a torrent may contain.
      *
      * @return the max files per torrent
      * @since 0.9.46 (I2P+)
@@ -1743,7 +1744,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Maximum number of messages kept for display on the web page.
+     * <p>Maximum number of messages kept for display on the web page.
      *
      * @return the max log messages
      * @since 0.9.61+ (I2P+)
@@ -1753,7 +1754,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * For GUI.
+     * <p>For GUI.
      *
      * @return the page size
      * @since 0.9.6
@@ -1763,7 +1764,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * A random startup delay in minutes, uniformly between the configured
+     * <p>A random startup delay in minutes, uniformly between the configured
      * minimum and maximum, to avoid correlating auto-starts across routers.
      *
      * @return delay in minutes, 0 when not running inside the router
@@ -1783,7 +1784,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The configured torrent data directory.
+     * <p>The configured torrent data directory.
      *
      * @return the directory, from the config or the webapp name
      */
@@ -1806,7 +1807,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Return the configured torrent file directory, or the data directory
+     * <p>Return the configured torrent file directory, or the data directory
      * if not set. Torrent metadata (.torrent) files are stored here when
      * configured separately from downloaded data.
      *
@@ -1827,7 +1828,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * For RPC.
+     * <p>For RPC.
      *
      * @return the config dir
      * @since 0.9.30
@@ -1837,7 +1838,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Migrate the old flat config file to the new config dir. Extracts per-torrent
+     * <p>Migrate the old flat config file to the new config dir. Extracts per-torrent
      * zmeta entries into the metadata file and writes the remaining config.
      * Caller must synch.
      *
@@ -1951,25 +1952,25 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         return dir;
     }
 
-    /** How long to cache a per-torrent config before reloading, covers manual file edits. */
+    /** <p>How long to cache a per-torrent config before reloading, covers manual file edits. */
     private static final long CONFIG_CACHE_TTL = 60 * 1000;
 
-    /** Guarded by _configLock. */
+    /** <p>Guarded by _configLock. */
     private final Map<SHA1Hash, ConfigCacheEntry> _configCache = new HashMap<>(8);
 
     /**
-     * A cached per-torrent config.
+     * <p>A cached per-torrent config.
      *
      * @since 0.9.68+
      */
     private static class ConfigCacheEntry {
-        /** The config read for one torrent. */
+        /** <p>The config read for one torrent. */
         private final Properties props;
-        /** Time the config was read. */
+        /** <p>Time the config was read. */
         private final long loaded;
 
         /**
-         * Caches one torrent's config read.
+         * <p>Caches one torrent's config read.
          *
          * @param props the properties that were read
          */
@@ -1980,7 +1981,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The config for a torrent.
+     * <p>The config for a torrent.
      *
      * @param snark the torrent whose config properties are wanted
      * @return non-null, possibly empty
@@ -1991,7 +1992,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The config for a torrent.
+     * <p>The config for a torrent.
      *
      * @param ih 20-byte infohash
      * @return non-null, possibly empty
@@ -2019,7 +2020,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Build a metadata key for a torrent property.
+     * <p>Build a metadata key for a torrent property.
      *
      * @param ih the 20-byte infohash of the torrent the property belongs to
      * @param prop the property name to store under that torrent's prefix
@@ -2032,7 +2033,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Load the metadata file into _metadata.
+     * <p>Load the metadata file into _metadata.
      * Called once at startup, under _configLock.
      *
      * @since 0.9.71+
@@ -2050,7 +2051,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Remove deprecated per-torrent keys from metadata.
+     * <p>Remove deprecated per-torrent keys from metadata.
      * preserveFileNames is now global; inOrder was removed entirely.
      *
      * @since 0.9.71+
@@ -2073,7 +2074,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Shortest spacing between two full rewrites of the metadata file, in ms. A
+     * <p>Shortest spacing between two full rewrites of the metadata file, in ms. A
      * lookup torrent mutates the metadata when it starts and again when it is
      * purged, and the file is one serialization of every torrent's config, so
      * without a floor a burst of lookups rewrites the whole file every couple of
@@ -2082,7 +2083,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     static final long METADATA_SAVE_MIN_INTERVAL_MS = 30 * 1000;
 
     /**
-     * Decide whether a metadata mutation writes the file on the spot or leaves it to
+     * <p>Decide whether a metadata mutation writes the file on the spot or leaves it to
      * the queued write. The first mutation of a burst writes at once, so a lone
      * change is durable immediately; later mutations inside the interval are covered
      * by one trailing write, which is what a lookup purge storm needs.
@@ -2099,7 +2100,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Record a metadata mutation: write the file now, or leave it dirty for the
+     * <p>Record a metadata mutation: write the file now, or leave it dirty for the
      * trailing write scheduled here.
      * Called under _configLock after every mutation.
      *
@@ -2132,7 +2133,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Write the metadata file if a mutation left it dirty, and clear the queued flag
+     * <p>Write the metadata file if a mutation left it dirty, and clear the queued flag
      * first so a mutation made during the write schedules the next write. Runs on
      * Snark's own scheduler rather than SimpleTimer2 for the reason given at
      * {@link #_snarkScheduler}: this takes the config lock and does disk I/O.
@@ -2150,7 +2151,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Write the whole metadata file out. Called with _configLock held.
+     * <p>Write the whole metadata file out. Called with _configLock held.
      */
     private void writeMetadata() {
         try {
@@ -2162,7 +2163,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Migrate per-torrent config files into the single metadata file.
+     * <p>Migrate per-torrent config files into the single metadata file.
      * One-time operation at startup: scans sX/ subdirs and flat/grouped
      * files, merges them into _metadata, then deletes the old files.
      *
@@ -2219,7 +2220,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Recursively scan for .config files and migrate them.
+     * <p>Recursively scan for .config files and migrate them.
      * Skips the root config dir itself (only scans children).
      *
      * @param dir the directory to scan, its subdirectories included
@@ -2272,7 +2273,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Merge per-torrent properties into _metadata.
+     * <p>Merge per-torrent properties into _metadata.
      *
      * @param ih the 20-byte infohash of the torrent the properties belong to
      * @param props the per-torrent properties to copy in; the internal infohash
@@ -2295,7 +2296,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Move a comment file from legacy/subdir location to config dir root.
+     * <p>Move a comment file from legacy/subdir location to config dir root.
      *
      * @param configConf the legacy config file whose companion comment file is moved
      * @param ih the 20-byte infohash, unused: the comment name comes from the file name
@@ -2317,7 +2318,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The comment file for a torrent, stored alongside the config.
+     * <p>The comment file for a torrent, stored alongside the config.
      *
      * @param ih 20-byte infohash
      * @return the path the comment file would be at, whether or not it exists
@@ -2329,7 +2330,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The comments for a torrent.
+     * <p>The comments for a torrent.
      *
      * @return null if none
      * @since 0.9.31
@@ -2350,7 +2351,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Save the comments for a torrent. Caller must synchronize on comments.
+     * <p>Save the comments for a torrent. Caller must synchronize on comments.
      *
      * @param comments non-null
      * @since 0.9.31
@@ -2368,7 +2369,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Extract the info hash from a config file name.
+     * <p>Extract the info hash from a config file name.
      *
      * @param file the config file whose name is the hex infohash
      * @return the infohash parsed from the name, null if the name is not 40 hex
@@ -2394,7 +2395,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The cap for one direction when snark follows the router's own limit instead of its own.
+     * <p>The cap for one direction when snark follows the router's own limit instead of its own.
      * A router that publishes no limit for a direction - a standalone snark JVM, or a router set
      * to unlimited - leaves snark's configured cap in place.
      *
@@ -2408,7 +2409,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Load the config from the given file.
+     * <p>Load the config from the given file.
      *
      * @param filename null to set initial defaults
      */
@@ -2420,7 +2421,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Load the config from the given file. Caller must hold _configLock.
+     * <p>Load the config from the given file. Caller must hold _configLock.
      *
      * @param filename null to set initial defaults
      */
@@ -2569,7 +2570,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether themes are applied across all applications.
+     * <p>Whether themes are applied across all applications.
      *
      * @return the universal theming
      * @since 0.9.31
@@ -2579,7 +2580,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The current theme for this web interface.
+     * <p>The current theme for this web interface.
      *
      * @return String -- the current theme
      */
@@ -2613,7 +2614,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * All themes available for this web interface.
+     * <p>All themes available for this web interface.
      *
      * @return String[] -- Array of all the themes found, non-null, unsorted
      */
@@ -2651,7 +2652,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether a theme name is one of the available themes. Config ingress
+     * <p>Whether a theme name is one of the available themes. Config ingress
      * only: the value is rendered into a JS string literal and a class
      * attribute, so a name outside the available set must never be stored.
      *
@@ -2673,7 +2674,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Call from DirMonitor since {@link #loadConfig(String)} is called before
+     * <p>Call from DirMonitor since {@link #loadConfig(String)} is called before
      * router I2CP is up. We also use this as a test that the router is there for
      * standalone.
      *
@@ -2689,7 +2690,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         return true;
     }
 
-    /** Re-reads the config file if it changed on disk. */
+    /** <p>Re-reads the config file if it changed on disk. */
     private void updateConfig() {
         String i2cpHost = _config.getProperty(PROP_I2CP_HOST);
         int i2cpPort = getInt(PROP_I2CP_PORT, I2PClient.DEFAULT_LISTEN_PORT);
@@ -2831,7 +2832,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Re-reads the entire config file from disk and activates any settings
+     * <p>Re-reads the entire config file from disk and activates any settings
      * that differ from the applied ones, so edits to i2psnark.config take
      * effect without a restart. Called by the directory monitor on its
      * periodic scan. Changed values are re-applied through the same
@@ -2876,7 +2877,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Parses the {@link #PROP_SHOULD_PAD_FILES} value from the given
+     * <p>Parses the {@link #PROP_SHOULD_PAD_FILES} value from the given
      * properties, applying the default when absent or unparsable.
      *
      * @param props the config properties
@@ -2889,7 +2890,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Parses the {@link #PROP_HIDE_LOOKUPS} value from the given properties,
+     * <p>Parses the {@link #PROP_HIDE_LOOKUPS} value from the given properties,
      * applying the default when absent or unparsable. Pure decision, separated
      * from the config read so it can be pinned by test.
      *
@@ -2903,7 +2904,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Reads the {@link #PROP_TEMP_DIR} property, trimming whitespace and
+     * <p>Reads the {@link #PROP_TEMP_DIR} property, trimming whitespace and
      * stripping surrounding double quotes (so the value may contain spaces).
      * An unset, blank, or quoted-empty value disables the staging feature.
      *
@@ -2915,7 +2916,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Trims whitespace and strips surrounding double quotes, so the value may
+     * <p>Trims whitespace and strips surrounding double quotes, so the value may
      * contain spaces. An unset, blank, or quoted-empty value disables the
      * staging feature.
      *
@@ -2937,7 +2938,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Validates the staging directory: creates it if missing, checks write
+     * <p>Validates the staging directory: creates it if missing, checks write
      * permission, and warns (returning null) when it is unusable.
      *
      * @param tempDir the raw configured value, or null
@@ -2964,7 +2965,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Checks a torrent's target directory is usable.
+     * <p>Checks a torrent's target directory is usable.
      *
      * @param torrentDir the directory to check
      * @return the error to show, null if the directory is fine
@@ -2990,7 +2991,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Reads an int from the config.
+     * <p>Reads an int from the config.
      *
      * @param prop the property to read
      * @param defaultVal the value when unset or malformed
@@ -3005,7 +3006,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Parse the destination cap, clamping invalid and out-of-range values to zero, which
+     * <p>Parse the destination cap, clamping invalid and out-of-range values to zero, which
      * restores one destination per torrent.
      *
      * @param s the raw property value, or null
@@ -3023,7 +3024,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * All params may be null or need trimming.
+     * <p>All params may be null or need trimming.
      *
      * @param dataDir absolute path for the data directory, or null to leave it alone;
      *                changing it stops and removes every non-magnet torrent
@@ -3149,7 +3150,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Applies the settings form under the config lock.
+     * <p>Applies the settings form under the config lock.
      *
      * @param dataDir the new data directory
      * @param filesPublic true to serve files publicly
@@ -3820,7 +3821,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The configured private tracker list.
+     * <p>The configured private tracker list.
      *
      * @return non-null, fixed size, may be empty or unmodifiable
      * @since 0.9.1
@@ -3830,7 +3831,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether the nonce-free browser API for adding torrents is enabled.
+     * <p>Whether the nonce-free browser API for adding torrents is enabled.
      *
      * @return whether the browser api is enabled
      * @since 0.9.71+
@@ -3840,7 +3841,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The raw comma-separated browser API allowed hosts config, for the config form.
+     * <p>The raw comma-separated browser API allowed hosts config, for the config form.
      * @return non-null, may be empty
      * @since 0.9.71+
      */
@@ -3849,7 +3850,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Set and persist the browser API enable flag and allowed hosts list.
+     * <p>Set and persist the browser API enable flag and allowed hosts list.
      * The change takes effect immediately; no restart required.
      *
      * @param enable whether the browser API is enabled at all
@@ -3876,7 +3877,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Set and persist the API key for remote access, mirroring the apiKey/apiTarget
+     * <p>Set and persist the API key for remote access, mirroring the apiKey/apiTarget
      * handling in updateConfig. Empty key clears nothing (existing behavior).
      *
      * @param target the API target base path
@@ -3901,7 +3902,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Whether the given remote address may use the browser API without a nonce.
+     * <p>Whether the given remote address may use the browser API without a nonce.
      * Loopback is always allowed; otherwise the host must be listed in the
      * PROP_BROWSER_API_HOSTS config. Does not check the enable flag.
      *
@@ -3924,7 +3925,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Parse a comma-separated host list into resolved addresses.
+     * <p>Parse a comma-separated host list into resolved addresses.
      * Unresolvable or malformed entries are skipped; loopback entries are
      * redundant (always allowed) and skipped.
      *
@@ -3952,7 +3953,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * IPv4 loopback (127/8), IPv6 loopback, and "localhost".
+     * <p>IPv4 loopback (127/8), IPv6 loopback, and "localhost".
      *
      * @param host remote address string from the request
      * @return whether the host is a loopback address
@@ -3968,7 +3969,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Save the given open tracker list.
+     * <p>Save the given open tracker list.
      *
      * @param ot null to restore default
      * @since 0.9.1
@@ -3985,7 +3986,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Save the given private tracker list.
+     * <p>Save the given private tracker list.
      *
      * @param pt null ok, default is none
      * @since 0.9.1
@@ -3998,7 +3999,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Deserialize the given list property from the config.
+     * <p>Deserialize the given list property from the config.
      *
      * @param prop the config property holding a comma-separated list
      * @param dflt default or null
@@ -4018,7 +4019,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Serialize the given list into the config for the given property, does NOT save it.
+     * <p>Serialize the given list into the config for the given property, does NOT save it.
      *
      * @param prop the config property to write to, removed when values is empty
      * @param values may be null or empty
@@ -4043,7 +4044,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Write the config to the config file, queueing a message on failure.
+     * <p>Write the config to the config file, queueing a message on failure.
      */
     public void saveConfig() {
         try {
@@ -4057,7 +4058,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Set or clear one property of the global config, in memory. The caller
+     * <p>Set or clear one property of the global config, in memory. The caller
      * saves the file. Used for the machine's own records, such as the learned
      * BEP 15 support of a tracker, not for anything the user edits through a
      * page.
@@ -4077,7 +4078,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * What we know about the BEP 15 (udp) support of the trackers we announce
+     * <p>What we know about the BEP 15 (udp) support of the trackers we announce
      * to over http, and the probe that finds it out.
      *
      * @return the probe, never null once the manager is constructed
@@ -4088,7 +4089,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Canonical .torrent filenames that we are dealing with. An unsynchronized copy.
+     * <p>Canonical .torrent filenames that we are dealing with. An unsynchronized copy.
      *
      * @return the filenames, a copy that may change under the caller
      */
@@ -4097,7 +4098,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Grab the torrent given the (canonical) filename of the .torrent file.
+     * <p>Grab the torrent given the (canonical) filename of the .torrent file.
      *
      * @param filename canonical .torrent filename
      * @return Snark or null
@@ -4109,7 +4110,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Snapshot of the loaded torrents as an unmodifiable collection.
+     * <p>Snapshot of the loaded torrents as an unmodifiable collection.
      *
      * @return a live unmodifiable view of the loaded torrents, empty if none are loaded
      * @since 0.9.4
@@ -4119,7 +4120,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Grab the torrent given the base name of the storage.
+     * <p>Grab the torrent given the base name of the storage.
      *
      * @param filename must be the filtered name, which may be different than the metainfo's name
      * @return Snark or null
@@ -4132,7 +4133,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Grab the torrent given the info hash.
+     * <p>Grab the torrent given the info hash.
      *
      * @param infohash the torrent's info hash
      * @return Snark or null
@@ -4145,7 +4146,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add the snark. Caller must sync on _snarks.
+     * <p>Add the snark. Caller must sync on _snarks.
      *
      * @param torrentFile the torrent file path used as the map key
      * @param snark the torrent to register under that path, its infohash and its
@@ -4162,7 +4163,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Remove the snark. Caller must sync on _snarks.
+     * <p>Remove the snark. Caller must sync on _snarks.
      *
      * @param snark the torrent to drop from the name, infohash and base-name maps
      * @since 0.9.42
@@ -4177,7 +4178,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Remove the snark. Caller must sync on _snarks.
+     * <p>Remove the snark. Caller must sync on _snarks.
      *
      * @param torrentFile the path the snark was registered under
      * @return the removed Snark or null
@@ -4196,7 +4197,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Rename the torrent file to add a .BAD suffix, log messages.
+     * <p>Rename the torrent file to add a .BAD suffix, log messages.
      *
      * @param torrentFile the bad torrent file to delete, or rename with a .BAD suffix
      * @since 0.9.42
@@ -4222,7 +4223,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Caller must verify this torrent is not already added.
+     * <p>Caller must verify this torrent is not already added.
      *
      * @param filename the absolute path to save the metainfo to, generally ending in ".torrent"
      * @param baseFile may be null, if so look in dataDir
@@ -4236,7 +4237,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Caller must verify this torrent is not already added.
+     * <p>Caller must verify this torrent is not already added.
      *
      * @param filename the absolute path to save the metainfo to, generally ending in ".torrent"
      * @param baseFile may be null, if so look in dataDir
@@ -4519,7 +4520,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add a torrent with the info hash alone (magnet / maggot).
+     * <p>Add a torrent with the info hash alone (magnet / maggot).
      *
      * @param name hex or b32 name from the magnet link
      * @param ih 20 byte info hash
@@ -4535,7 +4536,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add a torrent with the info hash alone (magnet / maggot).
+     * <p>Add a torrent with the info hash alone (magnet / maggot).
      *
      * @param name hex or b32 name from the magnet link
      * @param ih 20 byte info hash
@@ -4553,7 +4554,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add a torrent with the info hash alone (magnet / maggot) External use is for UpdateRunner.
+     * <p>Add a torrent with the info hash alone (magnet / maggot) External use is for UpdateRunner.
      *
      * @param name hex or b32 name from the magnet link
      * @param ih 20 byte info hash
@@ -4629,7 +4630,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Stop and delete a torrent running in magnet mode.
+     * <p>Stop and delete a torrent running in magnet mode.
      *
      * @param snark a torrent with a fake file name ("Magnet xxxx")
      * @since 0.8.4
@@ -4645,19 +4646,19 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Result of a DHT metadata lookup — name plus combined size of data files.
+     * <p>Result of a DHT metadata lookup — name plus combined size of data files.
      * Size is {@code MetaInfo.getDataLength()} (excludes BEP47 padding), i.e. the
      * sum of {@code getLengths()} for non-padding files; for single-file torrents
      * equal to {@code getTotalLength()}. Zero if metadata unavailable.
      * @since 0.9.71+
      */
     public static class TorrentInfo {
-        /** Torrent display name ({@code MetaInfo.getName()}). */
+        /** <p>Torrent display name ({@code MetaInfo.getName()}). */
         public final String name;
-        /** Combined size of data files in bytes (excludes padding). */
+        /** <p>Combined size of data files in bytes (excludes padding). */
         public final long size;
         /**
-         * Assemble the name and size resolved by a metadata lookup.
+         * <p>Assemble the name and size resolved by a metadata lookup.
          *
          * @param name torrent display name
          * @param size combined size of the data files in bytes, zero if unknown
@@ -4671,7 +4672,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Reports that a metadata lookup was rejected because every lookup slot is
+     * <p>Reports that a metadata lookup was rejected because every lookup slot is
      * taken. A herd of console requests for one torrent all hit the same full
      * pool, and each used to log its own pair of lines - 36,000 in a day, 5,197
      * of them byte-identical on adjacent lines - so one torrent is named at most
@@ -4703,18 +4704,18 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Per-key metadata-lookup failure state, kept in {@link #_lookupRetries}.
+     * <p>Per-key metadata-lookup failure state, kept in {@link #_lookupRetries}.
      */
     private static class LookupRetry {
 
-        /** Timeouts this key has had so far. */
+        /** <p>Timeouts this key has had so far. */
         int failures;
 
-        /** Earliest time the next lookup attempt for this key may start, in millis. */
+        /** <p>Earliest time the next lookup attempt for this key may start, in millis. */
         long retryAt;
 
         /**
-         * A key that has never timed out: no failures and no hold-off, so its next
+         * <p>A key that has never timed out: no failures and no hold-off, so its next
          * lookup may start at once.
          */
         LookupRetry() {
@@ -4722,7 +4723,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * How long to hold a key off after this many metadata-lookup timeouts: five minutes,
+     * <p>How long to hold a key off after this many metadata-lookup timeouts: five minutes,
      * doubling, capped at two hours. A hash no peer in the swarm can serve gets asked about
      * again and again by the console, and every attempt is a full magnet torrent - destination,
      * announce loop, DHT get_peers rounds, peer dials, and a rewrite of the metadata file when
@@ -4744,7 +4745,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The earliest time a key may be looked up again after this many timeouts, never sooner
+     * <p>The earliest time a key may be looked up again after this many timeouts, never sooner
      * than the floor between attempts.
      *
      * @param now the current time, in millis
@@ -4757,7 +4758,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * True while a key is inside its hold-off window, so the lookup is refused here instead of
+     * <p>True while a key is inside its hold-off window, so the lookup is refused here instead of
      * by starting a torrent that times out again. The window expires: a hash that finally has
      * peers willing to serve it is asked about again, at worst two hours later. A hash that is
      * already running as a torrent never reaches this check.
@@ -4770,7 +4771,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The hold-off check with the clock supplied, for the tests.
+     * <p>The hold-off check with the clock supplied, for the tests.
      *
      * @param infoHash the torrent being asked about
      * @param now the current time, in millis
@@ -4782,7 +4783,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * When the next lookup attempt for a key is allowed, or -1 if the key is not being held
+     * <p>When the next lookup attempt for a key is allowed, or -1 if the key is not being held
      * off. Package-private for the tests.
      *
      * @param infoHash the torrent being asked about
@@ -4794,7 +4795,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Records what one lookup attempt returned. A resolved hash stops being held off; a timeout
+     * <p>Records what one lookup attempt returned. A resolved hash stops being held off; a timeout
      * pushes the next attempt back by the doubling window and says so once, as the attempt
      * itself already logged its own lines.
      *
@@ -4806,7 +4807,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * The same, with the clock supplied, for the tests.
+     * <p>The same, with the clock supplied, for the tests.
      *
      * @param infoHash the torrent that was asked about
      * @param found true if the metadata was resolved
@@ -4838,7 +4839,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Self-contained DHT lookup for torrent name without persisting torrent data.
+     * <p>Self-contained DHT lookup for torrent name without persisting torrent data.
      * Creates a temporary magnet in a temp directory under the I2P temp dir,
      * waits for metadata via DHT, extracts the torrent name, then deletes the
      * magnet and temp directory. Does not store the .torrent file in the
@@ -5054,7 +5055,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Hex string overload for convenience.
+     * <p>Hex string overload for convenience.
      *
      * @param hex 40-char hex infohash (case-insensitive)
      * @param timeoutMs max time to wait for metadata (e.g. 60_000 for 1 min, 3_600_000 for 60 min)
@@ -5076,7 +5077,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Self-contained DHT lookup for torrent name and size without persisting torrent data.
+     * <p>Self-contained DHT lookup for torrent name and size without persisting torrent data.
      * Same semantics as {@link #lookupTorrentName(byte[], long)} but also returns
      * the combined size of data files (excludes BEP47 padding) via
      * {@code MetaInfo.getDataLength()}. This is the value zzzot hashlist should
@@ -5249,7 +5250,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Hex overload for {@link #lookupTorrentInfo(byte[], long)}.
+     * <p>Hex overload for {@link #lookupTorrentInfo(byte[], long)}.
      *
      * @param hex 40-character hex infohash
      * @param timeoutMs max wait as for {@code lookupTorrentInfo}
@@ -5271,7 +5272,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Schedule a one-shot cleanup of stale lookup torrents (if not already scheduled).
+     * <p>Schedule a one-shot cleanup of stale lookup torrents (if not already scheduled).
      * Scans _snarks for lookup-* torrents that have been running longer than
      * {@link #LOOKUP_STALE_MS} and removes them. They will be resubmitted by
      * the caller (zzzot) on the next request.
@@ -5294,7 +5295,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Is this one of our own metadata-lookup torrents, as opposed to a user's?
+     * <p>Is this one of our own metadata-lookup torrents, as opposed to a user's?
      *
      * <p>Pure decision, separated from {@link #cleanupStaleLookupTorrents} so it can be
      * pinned by test: the sweep deletes torrents, and the only thing standing between a
@@ -5314,7 +5315,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Should this lookup torrent be swept now?
+     * <p>Should this lookup torrent be swept now?
      *
      * @param name display name, or null if it could not be read
      * @param basePath storage base path, or null if unknown
@@ -5328,7 +5329,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Should this torrent appear in the console at all?
+     * <p>Should this torrent appear in the console at all?
      *
      * <p>A zzzot metadata lookup is a probe for a torrent's name and size, not
      * a download the user started, so with {@link #PROP_HIDE_LOOKUPS} on it is
@@ -5347,7 +5348,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Remove lookup torrents from _snarks that have been running longer than
+     * <p>Remove lookup torrents from _snarks that have been running longer than
      * {@link #LOOKUP_STALE_MS}. Called periodically after a lookup is submitted.
      *
      * @since 0.9.71+
@@ -5413,7 +5414,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add and start a FetchAndAdd task. Remove it with {@link #deleteMagnet}.
+     * <p>Add and start a FetchAndAdd task. Remove it with {@link #deleteMagnet}.
      *
      * @param torrent must be instanceof FetchAndAdd
      * @throws RuntimeException if the downloader cannot reach I2P
@@ -5435,7 +5436,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add a torrent from a MetaInfo. Save the MetaInfo data to filename. Serialized on the add
+     * <p>Add a torrent from a MetaInfo. Save the MetaInfo data to filename. Serialized on the add
      * lock to prevent interference from the DirMonitor. This verifies that a torrent with this
      * infohash is not already added. This may take a LONG time to create or check the storage, so
      * the global snarks lock is only held for the duplicate checks.
@@ -5529,6 +5530,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
+     * <p>
      * Add a torrent from a file not in the torrent directory. Copy the file to filename. Holds the
      * snarks lock to prevent interference from the DirMonitor. Caller must verify this torrent is
      * not already added. This may take a LONG time to create or check the storage.
@@ -5563,7 +5565,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Write the metainfo to the file, caller must hold the snarks lock to prevent
+     * <p>Write the metainfo to the file, caller must hold the snarks lock to prevent
      * interference from the DirMonitor.
      *
      * @param metainfo The metainfo for the torrent
@@ -5589,7 +5591,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         }
     }
 
-    /** Timestamp for a torrent from the metadata file. A Snark.CompleteListener method. */
+    /** <p>Timestamp for a torrent from the metadata file. A Snark.CompleteListener method. */
     @Override
     public long getSavedTorrentTime(Snark snark) {
         Properties config = getConfig(snark);
@@ -5601,7 +5603,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Saved bitfield for a torrent from the metadata file. Convert "." to a full bitfield. A
+     * <p>Saved bitfield for a torrent from the metadata file. Convert "." to a full bitfield. A
      * Snark.CompleteListener method.
      *
      * @return the saved torrent bit field
@@ -5636,7 +5638,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Saved priorities for a torrent from the metadata file.
+     * <p>Saved priorities for a torrent from the metadata file.
      *
      * @param snark the torrent to load the per-file priorities into
      * @since 0.8.1
@@ -5666,7 +5668,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Base location for a torrent from the metadata file.
+     * <p>Base location for a torrent from the metadata file.
      *
      * @param ih the 20-byte infohash of the torrent
      * @return the saved base location, null if not stored, and it need not exist
@@ -5682,7 +5684,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Setting for a torrent from the metadata file.
+     * <p>Setting for a torrent from the metadata file.
      *
      * @param snark the torrent whose saved upload total is wanted
      * @return total bytes uploaded, 0 if not found
@@ -5698,7 +5700,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Setting for a torrent from the metadata file.
+     * <p>Setting for a torrent from the metadata file.
      *
      * @param snark the torrent to read the times of
      * @return non-null, rv[0] is added time or 0; rv[1] is completed time or 0
@@ -5715,7 +5717,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Setting for comments enabled from the metadata file. Caller must first check global
+     * <p>Setting for comments enabled from the metadata file. Caller must first check global
      * {@link org.klomp.snark.I2PSnarkUtil#commentsEnabled} Default true.
      *
      * @param snark the torrent to read the setting of
@@ -5735,7 +5737,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Setting for comments enabled in the metadata file.
+     * <p>Setting for comments enabled in the metadata file.
      *
      * @param snark the torrent to record the setting for
      * @param yes the setting to store
@@ -5746,7 +5748,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Save the completion status of a torrent and other data in the metadata file.
+     * <p>Save the completion status of a torrent and other data in the metadata file.
      * Does nothing for magnets.
      *
      * @param snark the torrent to record
@@ -5757,7 +5759,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Save the completion status of a torrent and other data in the metadata file.
+     * <p>Save the completion status of a torrent and other data in the metadata file.
      * Does nothing for magnets.
      *
      * @param snark the torrent to save; a magnet, with no metainfo or storage, is skipped
@@ -5782,7 +5784,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Save the completion status of a torrent and the current time in the metadata file.
+     * <p>Save the completion status of a torrent and the current time in the metadata file.
      * The time is a standard long converted to string. The status is either a bitfield
      * converted to Base64 or "." for a completed torrent to save space in the metadata file
      * and in memory.
@@ -5820,7 +5822,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Writes one torrent's progress into its config.
+     * <p>Writes one torrent's progress into its config.
      *
      * @param metainfo the torrent's metadata
      * @param bitfield the downloaded pieces
@@ -5913,7 +5915,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Save per-torrent config to the single metadata file.
+     * <p>Save per-torrent config to the single metadata file.
      *
      * @param ih the 20-byte infohash whose metadata entries are replaced
      * @param config the properties to store, without the per-torrent prefix
@@ -5945,7 +5947,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Remove the status of a torrent from the metadata file.
+     * <p>Remove the status of a torrent from the metadata file.
      *
      * @param snark the torrent whose metadata entries and comment file are dropped
      * @since 0.9.20
@@ -5976,7 +5978,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Remove metadata entries for torrents no longer loaded.
+     * <p>Remove metadata entries for torrents no longer loaded.
      * Run once at startup.
      *
      * @since 0.9.20
@@ -6037,7 +6039,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Just remember we have it. Stores the magnet info in the metadata file
+     * <p>Just remember we have it. Stores the magnet info in the metadata file
      * so we can remember the directory, tracker, etc.
      *
      * @param ih the magnet's info hash, which keys the stored marker
@@ -6075,7 +6077,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Remove the magnet marker from the config.
+     * <p>Remove the magnet marker from the config.
      *
      * @param ih the magnet's info hash, whose marker to remove
      * @since 0.8.4
@@ -6089,7 +6091,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Count the files in a metainfo file list for the max files per torrent
+     * <p>Count the files in a metainfo file list for the max files per torrent
      * check, excluding BEP 47 padding files (.pad) and parse-renamed padding
      * (_pad); a padded torrent must not be rejected because of its synthetic
      * zero files. Padding is only recognized at the top level, matching the
@@ -6112,7 +6114,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Does not really delete on failure, that's the caller's responsibility. Warning - does not
+     * <p>Does not really delete on failure, that's the caller's responsibility. Warning - does not
      * validate announce URL - use {@link org.klomp.snark.TrackerClient#isValidAnnounce}.
      *
      * @param info the parsed metainfo to check against the configured limits
@@ -6158,7 +6160,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Stop the torrent, leaving it on the list of torrents unless told to remove it. If
+     * <p>Stop the torrent, leaving it on the list of torrents unless told to remove it. If
      * shouldRemove is true, removes the torrent's metadata entries also.
      *
      * @param filename canonical .torrent filename of the torrent to stop
@@ -6200,7 +6202,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Stop the torrent, leaving it on the list of torrents unless told to remove it. If
+     * <p>Stop the torrent, leaving it on the list of torrents unless told to remove it. If
      * shouldRemove is true, removes the torrent's metadata entries also.
      *
      * @param torrent the torrent to stop, may be null
@@ -6225,7 +6227,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Stop the torrent only, leaving it on the list of torrents.
+     * <p>Stop the torrent only, leaving it on the list of torrents.
      *
      * @param torrent the torrent to stop, may be null
      * @since 0.9.67+
@@ -6243,7 +6245,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Stop the torrent and delete the torrent file itself, but leaving the data behind. Removes
+     * <p>Stop the torrent and delete the torrent file itself, but leaving the data behind. Removes
      * saved metadata entries also. Holds the snarks lock to prevent interference from the DirMonitor.
      *
      * @param filename canonical .torrent filename of the torrent to remove
@@ -6265,13 +6267,13 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * This calls {@link #monitorTorrents(File)} once a minute. It also gets the
+     * <p>This calls {@link #monitorTorrents(File)} once a minute. It also gets the
      * bandwidth limits and loads magnets on first run. For standalone, it also
      * handles checking that the external router is there, and restarting
      * torrents once the router appears.
      */
     private class DirMonitor implements Runnable {
-        /** Watches the download directory for added files. */
+        /** <p>Watches the download directory for added files. */
         private DirMonitor() {}
         public void run() {
             File dataDir = getDataDir();
@@ -6472,7 +6474,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Logs the free space of a directory in human units.
+     * <p>Logs the free space of a directory in human units.
      *
      * @param dir the directory to measure
      */
@@ -6519,7 +6521,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Checks free space on the partition containing the staging (temp)
+     * <p>Checks free space on the partition containing the staging (temp)
      * directory and warns when it is low. Incomplete files are written there,
      * so a full temp partition stalls all downloads.
      *
@@ -6563,7 +6565,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
 
-    /** A Snark.CompleteListener method. */
+    /** <p>A Snark.CompleteListener method. */
     @Override
     public void torrentComplete(Snark snark) {
         MetaInfo meta = snark.getMetaInfo();
@@ -6602,7 +6604,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         }
     }
 
-    /** A Snark.CompleteListener method. */
+    /** <p>A Snark.CompleteListener method. */
     @Override
     public void updateStatus(Snark snark) {
         MetaInfo meta = snark.getMetaInfo();
@@ -6630,7 +6632,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * We transitioned from magnet mode, we have now initialized our metainfo and storage. The
+     * <p>We transitioned from magnet mode, we have now initialized our metainfo and storage. The
      * listener should now call getMetaInfo() and save the data to disk. A Snark.CompleteListener
      * method.
      *
@@ -6720,7 +6722,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * A Snark.CompleteListener method.
+     * <p>A Snark.CompleteListener method.
      */
     @Override
     public void fatal(Snark snark, String error) {
@@ -6728,7 +6730,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * A Snark.CompleteListener method.
+     * <p>A Snark.CompleteListener method.
      *
      * @since 0.9.2
      */
@@ -6738,7 +6740,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * A Snark.CompleteListener method.
+     * <p>A Snark.CompleteListener method.
      *
      * @since 0.9.4
      */
@@ -6747,7 +6749,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
 
 
     /**
-     * The path that browses a torrent's files in the webapp, percent-encoded so
+     * <p>The path that browses a torrent's files in the webapp, percent-encoded so
      * every character a real file name can hold survives it: a space, '#', '%',
      * '&amp;', '[', and a name outside ASCII. Ends with a slash for a multi-file
      * torrent or one still downloading, where the path is a directory.
@@ -6778,6 +6780,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
+     * <p>
      * An HTML link to the file if complete and a single file, to the directory if not complete or
      * not a single file, or simply the unlinkified name of the snark if a magnet.
      *
@@ -6800,7 +6803,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Returns the Snark name with URL-encoded spaces replaced by regular spaces. This method is
+     * <p>Returns the Snark name with URL-encoded spaces replaced by regular spaces. This method is
      * intended for use when sending the Snark name to a terminal log (standalone).
      *
      * @param snark The Snark object to retrieve the name from.
@@ -6813,7 +6816,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add all magnets from the config file.
+     * <p>Add all magnets from the config file.
      *
      * @param autostart true to start each magnet as it is added, in randomized
      *                  pool order with start delays, false to only add them
@@ -6893,7 +6896,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Add torrents found in the given directory. Caller must synchronize on
+     * <p>Add torrents found in the given directory. Caller must synchronize on
      * _snarks, and must keep the critical section short - the returned batch
      * is started by the caller AFTER releasing the lock, since starting
      * staggers pools with long sleeps.
@@ -6973,7 +6976,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Translate the given string.
+     * <p>Translate the given string.
      *
      * @param s the English text to look up in the I2PSnark bundle
      * @return the localized text from the bundle
@@ -6983,7 +6986,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Translate the given string with one substitution.
+     * <p>Translate the given string with one substitution.
      *
      * @param s the text to translate, containing a {0} placeholder; single quotes
      *          must be doubled
@@ -6995,7 +6998,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Translate the given string with two substitutions.
+     * <p>Translate the given string with two substitutions.
      *
      * @param s the text to translate, containing {0} and {1} placeholders; single
      *          quotes must be doubled
@@ -7008,7 +7011,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Unsorted map of name to Tracker object Modifiable, not a copy.
+     * <p>Unsorted map of name to Tracker object Modifiable, not a copy.
      *
      * @return the tracker map
      * @since 0.9.1
@@ -7018,7 +7021,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Unsorted map of name to TorrentCreateFilter object Modifiable, not a copy.
+     * <p>Unsorted map of name to TorrentCreateFilter object Modifiable, not a copy.
      *
      * @return the torrent create filter map
      * @since 0.9.62+
@@ -7028,7 +7031,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Returns the current number of configured file filters.
+     * <p>Returns the current number of configured file filters.
      *
      * @return the create filter count
      * @since 0.9.62+
@@ -7038,7 +7041,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Unsorted, do not modify.
+     * <p>Unsorted, do not modify.
      *
      * @return the configured trackers, a live view of the tracker map
      */
@@ -7047,7 +7050,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Unsorted, do not modify.
+     * <p>Unsorted, do not modify.
      *
      * @return the torrent create filter strings
      * @since 0.9.62+
@@ -7057,7 +7060,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Sorted copy.
+     * <p>Sorted copy.
      *
      * @return the sorted trackers
      * @since 0.9.1
@@ -7077,7 +7080,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Sorted copy.
+     * <p>Sorted copy.
      *
      * @return the sorted torrent create filter strings
      * @since 0.9.62+
@@ -7090,7 +7093,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Has the default tracker list been modified?
+     * <p>Has the default tracker list been modified?
      *
      * @return whether modified trackers is present
      * @since 0.9.35
@@ -7099,7 +7102,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         return _config.containsKey(PROP_TRACKERS);
     }
 
-    /** Builds the shared tracker map from the config. */
+    /** <p>Builds the shared tracker map from the config. */
     private void initTrackerMap() {
         String trackers = _config.getProperty(PROP_TRACKERS);
         if ((trackers == null) || (trackers.trim().length() <= 0))
@@ -7121,7 +7124,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Convert old filter settings to the new config.
+     * <p>Convert old filter settings to the new config.
      *
      * @since 0.9.62+
      */
@@ -7145,7 +7148,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Load the torrent-create filter map.
+     * <p>Load the torrent-create filter map.
      *
      * @since 0.9.62+
      */
@@ -7186,14 +7189,14 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Replace the tracker map with the built-in defaults, clearing the config key.
+     * <p>Replace the tracker map with the built-in defaults, clearing the config key.
      */
     public void setDefaultTrackerMap() {
         setDefaultTrackerMap(true);
     }
 
     /**
-     * Replace the torrent create filter map with the built-in defaults and persist it.
+     * <p>Replace the torrent create filter map with the built-in defaults and persist it.
      *
      * @since 0.9.62+
      */
@@ -7202,7 +7205,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Restore the default tracker map.
+     * <p>Restore the default tracker map.
      *
      * @param save true to save the config, and only if a custom tracker list was set
      * @since 0.9.1
@@ -7224,7 +7227,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Restore the default torrent-create filter map.
+     * <p>Restore the default torrent-create filter map.
      *
      * @param save true to write the restored filters to the config
      * @since 0.9.62+
@@ -7244,7 +7247,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Write the tracker map to the config and save it.
+     * <p>Write the tracker map to the config and save it.
      */
     public void saveTrackerMap() {
         StringBuilder buf = new StringBuilder(2048);
@@ -7268,7 +7271,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Serialize the torrent create filter map to its config file.
+     * <p>Serialize the torrent create filter map to its config file.
      *
      * @since 0.9.62+
      */
@@ -7286,7 +7289,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * If not connected, thread it, otherwise inline.
+     * <p>If not connected, thread it, otherwise inline.
      *
      * @param infoHash info hash of the torrent to start
      * @throws RuntimeException if the torrent cannot be started; {@link org.klomp.snark.Snark#fatal}
@@ -7305,7 +7308,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * If not connected, thread it, otherwise inline.
+     * <p>If not connected, thread it, otherwise inline.
      *
      * @param snark the stopped torrent to start
      * @throws RuntimeException if the torrent cannot be started; {@link org.klomp.snark.Snark#fatal}
@@ -7350,7 +7353,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Always thread it.
+     * <p>Always thread it.
      *
      * @since 0.9.1
      */
@@ -7368,7 +7371,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Start all currently-stopped torrents of the given batch in the
+     * <p>Start all currently-stopped torrents of the given batch in the
      * background using the same pool-aware staggering and parallel pool
      * startup as {@link #startBatch}. Returns immediately so the caller's request
      * thread is never blocked by tunnel builds.
@@ -7395,16 +7398,16 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Use null constructor param for all.
+     * <p>Use null constructor param for all.
      *
      * @since 0.9.1
      */
     private class ThreadedStarter implements Runnable {
-        /** The torrent to start. */
+        /** <p>The torrent to start. */
         private final Snark snark;
 
         /**
-         * Starts one torrent on its own thread.
+         * <p>Starts one torrent on its own thread.
          *
          * @param s the torrent to start
          */
@@ -7427,7 +7430,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Starts every stopped torrent, staggering the tunnel builds when pools share a destination.
+     * <p>Starts every stopped torrent, staggering the tunnel builds when pools share a destination.
      *
      * @since 0.9.1
      */
@@ -7484,7 +7487,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Filters a candidate start batch down to the torrents that were running
+     * <p>Filters a candidate start batch down to the torrents that were running
      * when last saved. A torrent whose per-torrent config has no
      * {@link #PROP_META_RUNNING} entry counts as previously running, matching
      * the auto-start default; one explicitly saved as stopped stays stopped.
@@ -7509,7 +7512,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Returns true if the torrent's persisted config indicates it was running
+     * <p>Returns true if the torrent's persisted config indicates it was running
      * when last saved. A missing entry counts as previously running, matching
      * the auto-start default; an explicitly false entry means it was stopped.
      *
@@ -7523,7 +7526,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Start a batch of torrents, keeping pool-mates together. All torrents in
+     * <p>Start a batch of torrents, keeping pool-mates together. All torrents in
      * the batch are already known when this is called, so the destinations can
      * be computed up front: pool-mates are started back-to-back, and only the
      * first torrent of each subsequent pool waits, letting that destination's
@@ -7607,17 +7610,17 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Start the torrents of one pool on its own thread, so each pool's session
+     * <p>Start the torrents of one pool on its own thread, so each pool's session
      * and tunnel builds proceed in parallel with the other pools.
      *
      * @since 0.9.71+
      */
     private class PoolStarter implements Runnable {
-        /** The torrents to start in sequence. */
+        /** <p>The torrents to start in sequence. */
         private final List<Snark> _members;
 
         /**
-         * Starts a pool of torrents one at a time.
+         * <p>Starts a pool of torrents one at a time.
          *
          * @param members the torrents to start
          */
@@ -7676,7 +7679,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Stop one torrent, notifying trackers per finalShutdown, and adding the
+     * <p>Stop one torrent, notifying trackers per finalShutdown, and adding the
      * "stopping all" message on the first stop.
      *
      * @param snark the torrent to stop
@@ -7696,7 +7699,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Stop all running torrents, and close the tunnel after a delay to allow for announces. If
+     * <p>Stop all running torrents, and close the tunnel after a delay to allow for announces. If
      * called at router shutdown via Jetty shutdown hook -&gt; webapp destroy() -&gt; {@link #stop()}, the
      * tunnel won't actually be closed as the SimpleTimer2 is already shutdown or will be soon, so
      * we delay a few seconds inline.
@@ -7779,12 +7782,12 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Disconnects the I2P tunnel when the router shuts down.
+     * <p>Disconnects the I2P tunnel when the router shuts down.
      *
      * @since 0.9.1
      */
     private class Disconnector extends SimpleTimer2.TimedEvent {
-        /** Drops trackers that have stopped answering. */
+        /** <p>Drops trackers that have stopped answering. */
         private Disconnector() {}
         public void timeReached() {
             if (_util.connected()) {
@@ -7796,7 +7799,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Restart all running torrents on fresh destinations: stop them all, which
+     * <p>Restart all running torrents on fresh destinations: stop them all, which
      * destroys their sessions and schedules the Disconnector to close the main
      * session too, then restart only the torrents that were running when the
      * cycle fired, once the old session is gone. Skipped while any torrent is
@@ -7845,14 +7848,14 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Periodically cycle destinations: stop all running torrents and restart
+     * <p>Periodically cycle destinations: stop all running torrents and restart
      * them so their sessions - and with them their destinations - are recreated
      * fresh. Self-reschedules with a random jitter.
      *
      * @since 0.9.71+
      */
     private class DestCycle extends SimpleTimer2.TimedEvent {
-        /** Rotates the destination used for announces. */
+        /** <p>Rotates the destination used for announces. */
         private DestCycle() {}
         public void timeReached() {
             // stop() ends the chain; without this the self-reschedule keeps
@@ -7869,7 +7872,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Restart the torrents that were running when the cycle fired, once the
+     * <p>Restart the torrents that were running when the cycle fired, once the
      * stop-all's Disconnector has closed the old session, so the new session -
      * and with it the new destinations - is created on start. Multi-dest pools
      * restart in random order with the startup stagger.
@@ -7877,11 +7880,11 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      * @since 0.9.71+
      */
     private class DestCycleRestart extends SimpleTimer2.TimedEvent {
-        /** The torrents to restart. */
+        /** <p>The torrents to restart. */
         private final List<Snark> _running;
 
         /**
-         * Restarts the torrents sharing a cycled destination.
+         * <p>Restarts the torrents sharing a cycled destination.
          *
          * @param running the torrents to restart
          */
@@ -7915,7 +7918,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Threaded. Torrent must be stopped.
+     * <p>Threaded. Torrent must be stopped.
      *
      * @param snark the stopped torrent to recheck
      * @since 0.9.23
@@ -7938,16 +7941,16 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Rechecks one torrent in a background thread.
+     * <p>Rechecks one torrent in a background thread.
      *
      * @since 0.9.23
      */
     private class ThreadedRechecker implements Runnable {
-        /** The torrent to recheck. */
+        /** <p>The torrent to recheck. */
         private final Snark snark;
 
         /**
-         * Must have non-null storage.
+         * <p>Must have non-null storage.
          *
          * @param s the torrent to recheck
          */
@@ -8008,14 +8011,14 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Compare ignoring case, current locale.
+     * <p>Compare ignoring case, current locale.
      */
     private static class IgnoreCaseComparator implements Comparator<Tracker>, Serializable {
-        /** Orders trackers by name, ignoring case. */
+        /** <p>Orders trackers by name, ignoring case. */
         private IgnoreCaseComparator() {}
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
-        /** Orders torrent names by locale collation. */
+        /** <p>Orders torrent names by locale collation. */
         private final Collator coll = Collator.getInstance();
 
         public int compare(Tracker l, Tracker r) {
@@ -8024,17 +8027,17 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Compare ignoring case, current locale.
+     * <p>Compare ignoring case, current locale.
      *
      * @since 0.9.62+
      */
     private static class IgnoreCaseComparatorF
             implements Comparator<TorrentCreateFilter>, Serializable {
-        /** Orders trackers by name, ignoring case, newest first. */
+        /** <p>Orders trackers by name, ignoring case, newest first. */
         private IgnoreCaseComparatorF() {}
-        /** Fixed id, the comparator is never serialized across versions. */
+        /** <p>Fixed id, the comparator is never serialized across versions. */
         private static final long serialVersionUID = 1L;
-        /** Orders torrent names by locale collation. */
+        /** <p>Orders torrent names by locale collation. */
         private final Collator coll = Collator.getInstance();
 
         public int compare(TorrentCreateFilter l, TorrentCreateFilter r) {
@@ -8042,15 +8045,15 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         }
     }
 
-    /** How long to cache the disk usage string, avoids a statfs per render. */
+    /** <p>How long to cache the disk usage string, avoids a statfs per render. */
     private static final long DISK_USAGE_TTL = 30 * 1000;
-    /** Last time the disk usage string was computed. */
+    /** <p>Last time the disk usage string was computed. */
     private long _diskUsageCheckedAt;
-    /** Cached disk usage string. */
+    /** <p>Cached disk usage string. */
     private String _diskUsageCached;
 
     /**
-     * The cached disk usage string for display.
+     * <p>The cached disk usage string for display.
      *
      * @return the disk usage
      * @since 0.9.64+

@@ -10,7 +10,7 @@ import net.i2p.data.router.RouterAddress;
 import net.i2p.util.OrderedProperties;
 
 /**
- * Tests the length checks an out-of-session peer test message has to pass before
+ * <p>Tests the length checks an out-of-session peer test message has to pass before
  * it is read, and the intro key taken from a remote RouterInfo's address options.
  * Both values come off the wire, so a short one used to throw out of the peer
  * test path instead of being dropped.
@@ -25,7 +25,7 @@ public class PeerTestManagerLengthTest {
     }
 
     /**
-     * The declared address length is a claim, so the minimum message length grows
+     * <p>The declared address length is a claim, so the minimum message length grows
      * with it: 6 for an IPv4 address plus port, 18 for IPv6 plus port.
      */
     @Test
@@ -36,7 +36,7 @@ public class PeerTestManagerLengthTest {
     }
 
     /**
-     * A message exactly at the minimum is readable, and one byte less is not -
+     * <p>A message exactly at the minimum is readable, and one byte less is not -
      * the copy of a declared IPv6 address used to run off the end.
      */
     @Test
@@ -70,7 +70,7 @@ public class PeerTestManagerLengthTest {
     }
 
     /**
-     * The "i" option of a remote SSU2 address is not necessarily a key. SessionKey
+     * <p>The "i" option of a remote SSU2 address is not necessarily a key. SessionKey
      * rejects any other size, so a short or long option used to throw out of the
      * relay and peer-test paths.
      */
@@ -93,7 +93,7 @@ public class PeerTestManagerLengthTest {
     }
 
     /**
-     * An SSU2 router address carrying the intro key option.
+     * <p>An SSU2 router address carrying the intro key option.
      *
      * @param key the key to base64 into the "i" option, or null to omit the option
      * @return a UDP router address with the "i" option set as asked

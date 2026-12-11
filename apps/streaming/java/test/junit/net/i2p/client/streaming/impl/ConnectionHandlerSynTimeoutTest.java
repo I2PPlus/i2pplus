@@ -7,7 +7,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Tests the stress-adaptive SYN accept-queue timeout decision in
+ * <p>Tests the stress-adaptive SYN accept-queue timeout decision in
  * {@link ConnectionHandler#getAdaptiveSynTimeout(int, double, int, int)}.
  *
  * <p>A queued SYN is reset via the periodic reaper (formerly a {@code TimeoutSyn}
@@ -33,7 +33,7 @@ public class ConnectionHandlerSynTimeoutTest {
 
     private static final int CONFIGURED = 60 * 1000;
 
-    /** Healthy build success never clamps regardless of expire rate. */
+    /** <p>Healthy build success never clamps regardless of expire rate. */
     @Test
     public void testHealthyKeepsConfiguredTimeout() {
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 1.0, 100, 10000));
@@ -41,14 +41,14 @@ public class ConnectionHandlerSynTimeoutTest {
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.4, 100, 10000));
     }
 
-    /** Low expire rate (queue draining) keeps configured timeout even under stress — the #4 gate. */
+    /** <p>Low expire rate (queue draining) keeps configured timeout even under stress — the #4 gate. */
     @Test
     public void testLowExpireRateDoesNotClamp() {
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.0, 0, 10000));
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.1, 59, 10000));
     }
 
-    /** Exactly at the expire threshold arms the clamp. */
+    /** <p>Exactly at the expire threshold arms the clamp. */
     @Test
     public void testExpireThresholdBoundary() {
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.0, 59, 0));
@@ -59,14 +59,14 @@ public class ConnectionHandlerSynTimeoutTest {
                      ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.0, 100, 0));
     }
 
-    /** Unknown expire rate (no history yet) is "no evidence" and must not clamp — no startup false-positive. */
+    /** <p>Unknown expire rate (no history yet) is "no evidence" and must not clamp — no startup false-positive. */
     @Test
     public void testUnknownExpireRateTreatedAsNoEvidence() {
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.0, -1, 9000));
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.0, Integer.MIN_VALUE, 9000));
     }
 
-    /** Genuine stall on a fast fabric keeps the minimum floor (true fast-fail). */
+    /** <p>Genuine stall on a fast fabric keeps the minimum floor (true fast-fail). */
     @Test
     public void testFastFabricClampsToMinimumFloor() {
         assertEquals(ConnectionHandler.SYN_STRESS_MIN_TIMEOUT,
@@ -75,7 +75,7 @@ public class ConnectionHandlerSynTimeoutTest {
                      ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.0, 100, 1000));
     }
 
-    /** Genuine stall on a slow fabric extends the floor with RTT, capped at configured (#2). */
+    /** <p>Genuine stall on a slow fabric extends the floor with RTT, capped at configured (#2). */
     @Test
     public void testSlowFabricFloorScalesWithRtt() {
         int scale = ConnectionHandler.SYN_RTT_SCALE_DEFAULT;
@@ -90,27 +90,27 @@ public class ConnectionHandlerSynTimeoutTest {
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, 0.0, 100, Integer.MAX_VALUE / 4));
     }
 
-    /** A configured timeout already below the floor is left alone; never lengthened by the clamp. */
+    /** <p>A configured timeout already below the floor is left alone; never lengthened by the clamp. */
     @Test
     public void testClampNeverLengthensShortConfiguredTimeout() {
         assertEquals(5 * 1000, ConnectionHandler.getAdaptiveSynTimeout(5 * 1000, 0.0, 100, 10000));
         assertEquals(1000, ConnectionHandler.getAdaptiveSynTimeout(1000, 0.0, 100, 100000));
     }
 
-    /** Missing stats (NaN build success) never clamp — early startup / stand-alone streaming. */
+    /** <p>Missing stats (NaN build success) never clamp — early startup / stand-alone streaming. */
     @Test
     public void testNoDataKeepsConfiguredTimeout() {
         assertEquals(CONFIGURED, ConnectionHandler.getAdaptiveSynTimeout(CONFIGURED, Double.NaN, 100, 10000));
     }
 
-    /** A non-positive configured timeout is returned unchanged. */
+    /** <p>A non-positive configured timeout is returned unchanged. */
     @Test
     public void testNonPositiveConfiguredTimeout() {
         assertEquals(0, ConnectionHandler.getAdaptiveSynTimeout(0, 0.0, 100, 10000));
         assertEquals(-1, ConnectionHandler.getAdaptiveSynTimeout(-1, 0.0, 100, 10000));
     }
 
-    /** Tuner disabling the expire threshold (&gt;=100) turns the clamp off entirely. */
+    /** <p>Tuner disabling the expire threshold (&gt;=100) turns the clamp off entirely. */
     @Test
     public void testDisableClampViaThreshold100() {
         I2PSocketManagerFull.setSynExprExpireThresh(100);
@@ -121,7 +121,7 @@ public class ConnectionHandlerSynTimeoutTest {
         }
     }
 
-    /** Tuner scale 0 (never set) means "use the built-in default RTT scale", so the RTT-aware floor
+    /** <p>Tuner scale 0 (never set) means "use the built-in default RTT scale", so the RTT-aware floor
      * stays active — a slow fabric still extends its window rather than dropping to the flat minimum. */
     @Test
     public void testScaleUnalteredFallsBackToDefaultScale() {

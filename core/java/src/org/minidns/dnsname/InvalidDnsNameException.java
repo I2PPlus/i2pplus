@@ -13,18 +13,18 @@ package org.minidns.dnsname;
 import org.minidns.dnslabel.DnsLabel;
 
 /**
- * Exception for invalid DNS names.
+ * <p>Exception for invalid DNS names.
  */
 public abstract class InvalidDnsNameException extends IllegalStateException {
 
-    /** Pinned for serialized-form compatibility. */
+    /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
 
-    /** the ACE-encoded domain name */
+    /** <p>the ACE-encoded domain name */
     protected final String ace;
 
     /**
-     * Remember the offending name so the message can quote it.
+     * <p>Remember the offending name so the message can quote it.
      *
      * @param ace the ASCII-encoded domain name
      */
@@ -33,18 +33,18 @@ public abstract class InvalidDnsNameException extends IllegalStateException {
     }
 
     /**
-     * Exception thrown when a DNS label exceeds the maximum allowed length.<br>
+     * <p>Exception thrown when a DNS label exceeds the maximum allowed length.<br>
      * DNS labels are limited to 63 characters according to DNS specifications.
      */
     public static class LabelTooLongException extends InvalidDnsNameException {
-        /** Pinned for serialized-form compatibility. */
+        /** <p>Pinned for serialized-form compatibility. */
         private static final long serialVersionUID = 1L;
 
-        /** The specific label that exceeds the maximum length */
+        /** <p>The specific label that exceeds the maximum length */
         private final String label;
 
         /**
-         * Creates a new LabelTooLongException.
+         * <p>Creates a new LabelTooLongException.
          *
          * @param ace the ASCII-encoded domain name
          * @param label the specific label that is too long
@@ -55,7 +55,7 @@ public abstract class InvalidDnsNameException extends IllegalStateException {
         }
 
         /**
-         * The specific label that was too long, with the ACE-encoded name and
+         * <p>The specific label that was too long, with the ACE-encoded name and
          * the maximum length in octets.
          */
         @Override
@@ -65,18 +65,18 @@ public abstract class InvalidDnsNameException extends IllegalStateException {
     }
 
     /**
-     * Exception thrown when a DNS name exceeds the maximum allowed length.<br>
+     * <p>Exception thrown when a DNS name exceeds the maximum allowed length.<br>
      * DNS names are limited to 255 octets according to DNS specifications.
      */
     public static class DNSNameTooLongException extends InvalidDnsNameException {
-        /** Serial version UID for serialization */
+        /** <p>Serial version UID for serialization */
         private static final long serialVersionUID = 1L;
 
-        /** The byte representation of the DNS name that exceeds the maximum length */
+        /** <p>The byte representation of the DNS name that exceeds the maximum length */
         private final byte[] bytes;
 
         /**
-         * Creates a new DNSNameTooLongException.
+         * <p>Creates a new DNSNameTooLongException.
          *
          * @param ace the ASCII-encoded domain name
          * @param bytes the byte representation of the DNS name
@@ -87,7 +87,7 @@ public abstract class InvalidDnsNameException extends IllegalStateException {
         }
 
         /**
-         * The ACE-encoded name and its octet length against the maximum name
+         * <p>The ACE-encoded name and its octet length against the maximum name
          * length.
          */
         @Override

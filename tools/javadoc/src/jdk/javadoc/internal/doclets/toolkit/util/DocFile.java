@@ -48,51 +48,51 @@ import jdk.javadoc.internal.doclets.toolkit.BaseConfiguration;
 import jdk.javadoc.internal.doclets.toolkit.Resources;
 
 /**
- * Abstraction for handling files, which may be specified directly
+ * <p>Abstraction for handling files, which may be specified directly
  * (e.g. via a path on the command line) or relative to a Location.
  */
 public abstract class DocFile {
 
     /**
-     * The line separator for the current platform.
+     * <p>The line separator for the current platform.
      * Use this when writing to external files.
      */
     public static final String PLATFORM_LINE_SEPARATOR = System.getProperty("line.separator");
 
-    /** Create a DocFile for a directory. */
+    /** <p>Create a DocFile for a directory. */
     public static DocFile createFileForDirectory(BaseConfiguration configuration, String file) {
         return DocFileFactory.getFactory(configuration).createFileForDirectory(file);
     }
 
-    /** Create a DocFile for a file that will be opened for reading. */
+    /** <p>Create a DocFile for a file that will be opened for reading. */
     public static DocFile createFileForInput(BaseConfiguration configuration, String file) {
         return DocFileFactory.getFactory(configuration).createFileForInput(file);
     }
 
-    /** Create a DocFile for a file that will be opened for reading. */
+    /** <p>Create a DocFile for a file that will be opened for reading. */
     public static DocFile createFileForInput(BaseConfiguration configuration, Path file) {
         return DocFileFactory.getFactory(configuration).createFileForInput(file);
     }
 
-    /** Create a DocFile for a file that will be opened for writing. */
+    /** <p>Create a DocFile for a file that will be opened for writing. */
     public static DocFile createFileForOutput(BaseConfiguration configuration, DocPath path) {
         return DocFileFactory.getFactory(configuration).createFileForOutput(path);
     }
 
     /**
-     * The location for this file. Maybe null if the file was created without
+     * <p>The location for this file. Maybe null if the file was created without
      * a location or path.
      */
     protected final Location location;
 
     /**
-     * The path relative to the (output) location. Maybe null if the file was
+     * <p>The path relative to the (output) location. Maybe null if the file was
      * created without a location or path.
      */
     protected final DocPath path;
 
     /**
-     * List the directories and files found in subdirectories along the
+     * <p>List the directories and files found in subdirectories along the
      * elements of the given location.
      * @param configuration the doclet configuration
      * @param location currently, only {@link StandardLocation#SOURCE_PATH} is supported.
@@ -103,26 +103,26 @@ public abstract class DocFile {
         return DocFileFactory.getFactory(configuration).list(location, path);
     }
 
-    /** Create a DocFile without a location or path */
+    /** <p>Create a DocFile without a location or path */
     protected DocFile() {
         this.location = null;
         this.path = null;
     }
 
-    /** Create a DocFile for a given location and relative path. */
+    /** <p>Create a DocFile for a given location and relative path. */
     protected DocFile(Location location, DocPath path) {
         this.location = location;
         this.path = path;
     }
 
     /**
-     * Returns a file object for the file.
+     * <p>Returns a file object for the file.
      * @return a file object
      */
     public abstract FileObject getFileObject();
 
     /**
-     * Open an input stream for the file.
+     * <p>Open an input stream for the file.
      *
      * @return an open input stream for the file
      * @throws DocFileIOException if there is a problem opening the stream
@@ -130,7 +130,7 @@ public abstract class DocFile {
     public abstract InputStream openInputStream() throws DocFileIOException;
 
     /**
-     * Open an output stream for the file.
+     * <p>Open an output stream for the file.
      * The file must have been created with a location of
      * {@link DocumentationTool.Location#DOCUMENTATION_OUTPUT}
      * and a corresponding relative path.
@@ -142,7 +142,7 @@ public abstract class DocFile {
     public abstract OutputStream openOutputStream() throws DocFileIOException, UnsupportedEncodingException;
 
     /**
-     * Open an writer for the file, using the encoding (if any) given in the
+     * <p>Open an writer for the file, using the encoding (if any) given in the
      * doclet configuration.
      * The file must have been created with a location of
      * {@link DocumentationTool.Location#DOCUMENTATION_OUTPUT} and a corresponding relative path.
@@ -154,7 +154,7 @@ public abstract class DocFile {
     public abstract Writer openWriter() throws DocFileIOException, UnsupportedEncodingException;
 
     /**
-     * Open a reader for a stream of bytes, using the encoding (if any) given in
+     * <p>Open a reader for a stream of bytes, using the encoding (if any) given in
      * the doclet configuration - the same one {@link #openWriter()} encodes
      * with, so that a resource copied through {@link #copyResource} cannot have
      * its characters changed on the way through.
@@ -166,7 +166,7 @@ public abstract class DocFile {
     public abstract Reader openReader(InputStream in) throws UnsupportedEncodingException;
 
     /**
-     * Copy the contents of another file directly to this file.
+     * <p>Copy the contents of another file directly to this file.
      *
      * @param fromFile the file to be copied
      * @throws DocFileIOException if there is a problem file copying the file
@@ -188,7 +188,7 @@ public abstract class DocFile {
     }
 
     /**
-     * Copy the contents of a resource file to this file.
+     * <p>Copy the contents of a resource file to this file.
      *
      * @param resource the path of the resource
      * @param url the URL of the resource
@@ -205,7 +205,7 @@ public abstract class DocFile {
     }
 
     /**
-     * Copy the contents of a resource file to this file.
+     * <p>Copy the contents of a resource file to this file.
      *
      * @param resource the path of the resource
      * @param url the URL of the resource
@@ -219,6 +219,7 @@ public abstract class DocFile {
     }
 
     /**
+     * <p>
      * Copy the contents of a resource file to this file while transforming and filtering its lines.
      *
      * @param resource the path of the resource
@@ -298,45 +299,45 @@ public abstract class DocFile {
         }
     }
 
-    /** Return true if the file can be read. */
+    /** <p>Return true if the file can be read. */
     public abstract boolean canRead();
 
-    /** Return true if the file can be written. */
+    /** <p>Return true if the file can be written. */
     public abstract boolean canWrite();
 
-    /** Return true if the file exists. */
+    /** <p>Return true if the file exists. */
     public abstract boolean exists();
 
-    /** Return the base name (last component) of the file name. */
+    /** <p>Return the base name (last component) of the file name. */
     public abstract String getName();
 
-    /** Return the file system path for this file. */
+    /** <p>Return the file system path for this file. */
     public abstract String getPath();
 
-    /** Return true if file has an absolute path name. */
+    /** <p>Return true if file has an absolute path name. */
     public abstract boolean isAbsolute();
 
-    /** Return true if file identifies a directory. */
+    /** <p>Return true if file identifies a directory. */
     public abstract boolean isDirectory();
 
-    /** Return true if file identifies a file. */
+    /** <p>Return true if file identifies a file. */
     public abstract boolean isFile();
 
-    /** Return true if this file is the same as another. */
+    /** <p>Return true if this file is the same as another. */
     public abstract boolean isSameFile(DocFile other);
 
-    /** If the file is a directory, list its contents.
+    /** <p>If the file is a directory, list its contents.
      *
      * @return the contents of the directory
      * @throws DocFileIOException if there is a problem while listing the directory
      */
     public abstract Iterable<DocFile> list() throws DocFileIOException;
 
-    /** Create the file as a directory, including any parent directories. */
+    /** <p>Create the file as a directory, including any parent directories. */
     public abstract boolean mkdirs();
 
     /**
-     * Derive a new file by resolving a relative path against this file.
+     * <p>Derive a new file by resolving a relative path against this file.
      * The new file will inherit the configuration and location of this file
      * If this file has a path set, the new file will have a corresponding
      * new path.
@@ -344,7 +345,7 @@ public abstract class DocFile {
     public abstract DocFile resolve(DocPath p);
 
     /**
-     * Derive a new file by resolving a relative path against this file.
+     * <p>Derive a new file by resolving a relative path against this file.
      * The new file will inherit the configuration and location of this file
      * If this file has a path set, the new file will have a corresponding
      * new path.
@@ -352,7 +353,7 @@ public abstract class DocFile {
     public abstract DocFile resolve(String p);
 
     /**
-     * Resolve a relative file against the given output location.
+     * <p>Resolve a relative file against the given output location.
      * @param locn Currently, only
      * {@link DocumentationTool.Location#DOCUMENTATION_OUTPUT} is supported.
      */
@@ -360,7 +361,7 @@ public abstract class DocFile {
 
 
     /**
-     * Reads from an input stream opened from a given file into a given buffer.
+     * <p>Reads from an input stream opened from a given file into a given buffer.
      * If an {@code IOException} occurs, it is wrapped in a {@code DocFileIOException}.
      *
      * @param inFile the file for the stream
@@ -379,7 +380,7 @@ public abstract class DocFile {
     }
 
     /**
-     * Writes to an output stream for a given file from a given buffer.
+     * <p>Writes to an output stream for a given file from a given buffer.
      * If an {@code IOException} occurs, it is wrapped in a {@code DocFileIOException}.
      *
      * @param outFile the file for the stream
@@ -397,7 +398,7 @@ public abstract class DocFile {
     }
 
     /**
-     * Writes text to an output stream for a given file from a given buffer.
+     * <p>Writes text to an output stream for a given file from a given buffer.
      * If an {@code IOException} occurs, it is wrapped in a {@code DocFileIOException}.
      *
      * @param outFile the file for the stream
@@ -415,7 +416,7 @@ public abstract class DocFile {
     }
 
     /**
-     * Reads from an input stream opened from a given resource into a given buffer.
+     * <p>Reads from an input stream opened from a given resource into a given buffer.
      * If an {@code IOException} occurs, it is wrapped in a {@code ResourceIOException}.
      *
      * @param docPath the resource for the stream
@@ -434,7 +435,7 @@ public abstract class DocFile {
     }
 
     /**
-     * Reads a line of characters from an input stream opened from a given resource.
+     * <p>Reads a line of characters from an input stream opened from a given resource.
      * If an {@code IOException} occurs, it is wrapped in a {@code ResourceIOException}.
      *
      * @param docPath the resource for the stream

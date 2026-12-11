@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents an attribute in a class-file.
+ * <p>Represents an attribute in a class-file.
  * Takes care to remember where constant pool indexes occur.
  * Implements the "little language" of Pack200 for describing
  * attribute layouts.
@@ -335,7 +335,7 @@ class Attribute implements Comparable<Attribute> {
     }
 
     /**
-     * Base class for any attributed object (Class, Field, Method, Code).
+     * <p>Base class for any attributed object (Class, Field, Method, Code).
      * Flags are included because they are used to help transmit the
      * presence of attributes.  That is, flags are a mix of modifier
      * bits and attribute indicators.
@@ -343,7 +343,7 @@ class Attribute implements Comparable<Attribute> {
     public abstract static
     class Holder {
         /**
-         * Creates a holder with no flags or attributes set.
+         * <p>Creates a holder with no flags or attributes set.
          */
         public Holder() {}
 
@@ -466,7 +466,7 @@ class Attribute implements Comparable<Attribute> {
     public abstract static
     class ValueStream {
         /**
-         * Creates a stream; the read and write methods must be overridden.
+         * <p>Creates a stream; the read and write methods must be overridden.
          */
         public ValueStream() {}
         public int getInt(int bandIndex) { throw undef(); }
@@ -500,7 +500,7 @@ class Attribute implements Comparable<Attribute> {
     static final int NO_BAND_INDEX = -1;
 
     /**
-     * A "class" of attributes, characterized by a context-type, name
+     * <p>A "class" of attributes, characterized by a context-type, name
      * and format.  The formats are specified in a "little language".
      */
     public static
@@ -691,7 +691,7 @@ class Attribute implements Comparable<Attribute> {
         }
 
         /**
-         * Return a sequence of tokens from the given attribute bytes.
+         * <p>Return a sequence of tokens from the given attribute bytes.
          * Sequence elements will be 1-1 correspondent with my layout tokens.
          *
          * @param holder the attributed object whose constant pool resolves the refs
@@ -709,7 +709,7 @@ class Attribute implements Comparable<Attribute> {
                 throw new InternalError("layout parsed "+(end-pos)+" out of "+len+" bytes");
         }
         /**
-         * Given a sequence of tokens, return the attribute bytes.
+         * <p>Given a sequence of tokens, return the attribute bytes.
          * Sequence elements must be 1-1 correspondent with my layout tokens.
          * The returned object is a cookie for Fixups.finishRefs, which
          * must be used to harden any references into integer indexes.
@@ -783,7 +783,7 @@ class Attribute implements Comparable<Attribute> {
     }
 
     /**
-     * Parse the bytes of this attribute, putting values into bands.
+     * <p>Parse the bytes of this attribute, putting values into bands.
      *
      * @param holder the attributed object whose constant pool resolves the refs
      * @param bytes the attribute bytes to tokenize
@@ -796,7 +796,7 @@ class Attribute implements Comparable<Attribute> {
         def.parse(holder, bytes, pos, len, out);
     }
     /**
-     * Format the bytes of this attribute, drawing values from bands.
+     * <p>Format the bytes of this attribute, drawing values from bands.
      *
      * @param in the stream the layout tokens are read from
      * @param out the stream the attribute bytes are written to
@@ -814,7 +814,7 @@ class Attribute implements Comparable<Attribute> {
     }
 
     /**
-     * Remove any informal "pretty printing" from the layout string.
+     * <p>Remove any informal "pretty printing" from the layout string.
      * Removes blanks and control chars.
      * Removes '#' comments (to end of line).
      * Replaces '\c' by the decimal code of the character c.
@@ -876,7 +876,7 @@ class Attribute implements Comparable<Attribute> {
     /// Subroutines for parsing and unparsing:
 
     /**
-     * Parse the attribute layout language.
+     * <p>Parse the attribute layout language.
 <pre>
   attribute_layout:
         ( layout_element )* | ( callable )+
@@ -1226,7 +1226,7 @@ class Attribute implements Comparable<Attribute> {
     }
 
     /**
-     * Find an occurrence of hyphen '-' between two numerals.
+     * <p>Find an occurrence of hyphen '-' between two numerals.
      *
      * @param layout the layout text to scan
      * @param fromIndex the index to start the scan at; values below 1 are raised to 1
@@ -1277,7 +1277,7 @@ class Attribute implements Comparable<Attribute> {
         return Integer.parseInt(layout.substring(beg, end));
     }
     /**
-     * For compatibility with 1.5 pack, expand 1-5 into 1,2,3,4,5.
+     * <p>For compatibility with 1.5 pack, expand 1-5 into 1,2,3,4,5.
      *
      * @param layout the layout text, which may contain case ranges like 1-5
      * @return the layout with each case range expanded, or the input if it has no dashes

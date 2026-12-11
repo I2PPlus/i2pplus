@@ -18,7 +18,7 @@ import net.i2p.router.TunnelPoolSettings;
 import org.junit.Test;
 
 /**
- * Unit tests for pure decision helpers extracted from
+ * <p>Unit tests for pure decision helpers extracted from
  * {@link net.i2p.router.tunnel.pool.ClientPeerSelector#selectFirstHop}.
  *
  * @since 0.9.71+

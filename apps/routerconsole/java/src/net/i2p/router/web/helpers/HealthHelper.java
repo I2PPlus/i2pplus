@@ -23,22 +23,22 @@ import net.i2p.stat.RateConstants;
 import net.i2p.util.Log;
 
 /**
- * Helper for the /health page - renders router health rings
+ * <p>Helper for the /health page - renders router health rings
  * using {@link RingRenderer} for a quick visual overview.
  *
  * @since 0.9.70+
  */
 public class HealthHelper extends HelperBase {
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private Log _log;
 
     /**
-     * Creates a helper bound to the currently selected router context.
+     * <p>Creates a helper bound to the currently selected router context.
      */
     public HealthHelper() {}
 
     /**
-     * Whether this router is a floodfill with floodfill enabled.
+     * <p>Whether this router is a floodfill with floodfill enabled.
      *
      * @return true if the network database is a floodfill that is currently
      *         publishing, false if there is no context or it is not a floodfill
@@ -51,7 +51,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Render every health ring - performance, transport, network and, on a floodfill,
+     * <p>Render every health ring - performance, transport, network and, on a floodfill,
      * floodfill - as one block of HTML.
      *
      * @return the rendered HTML, or an empty string if the page has a writer to write
@@ -77,7 +77,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Render the performance and load rings as HTML.
+     * <p>Render the performance and load rings as HTML.
      *
      * @return the rendered HTML, or an empty string if rendering failed
      * @since 0.9.70+
@@ -97,7 +97,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Render the transport and connectivity rings as HTML.
+     * <p>Render the transport and connectivity rings as HTML.
      *
      * @return the rendered HTML, or an empty string if rendering failed
      * @since 0.9.70+
@@ -117,7 +117,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Render the network and participation rings as HTML.
+     * <p>Render the network and participation rings as HTML.
      *
      * @return the rendered HTML, or an empty string if rendering failed
      * @since 0.9.70+
@@ -137,7 +137,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Render the floodfill and NetDB rings as HTML.
+     * <p>Render the floodfill and NetDB rings as HTML.
      *
      * @return the rendered HTML, or an empty string if rendering failed
      * @since 0.9.70+
@@ -157,7 +157,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Return a rate stat's current value: the current partial period average
+     * <p>Return a rate stat's current value: the current partial period average
      * if available, else the last full period.
      *
      * @param name the RateStat name, e.g. "udp.avgRTO"
@@ -196,7 +196,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Return a rate stat's event count from the narrowest 1-minute window
+     * <p>Return a rate stat's event count from the narrowest 1-minute window
      * only, for throughput calculations.
      *
      * @param name the RateStat name, e.g. "transport.messagesDelivered"
@@ -211,7 +211,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Evaluate a stat against the router's own baseline (10m and 1h averages).
+     * <p>Evaluate a stat against the router's own baseline (10m and 1h averages).
      * A value near the router's normal range is green. Progressively larger
      * deviations go yellow then red. When no baseline can be formed yet the
      * result is "gray" (collecting) with a null detail.
@@ -258,18 +258,18 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Baseline-vs-current evaluation result for a single stat.
+     * <p>Baseline-vs-current evaluation result for a single stat.
      *
      * @since 0.9.70+
      */
     private static final class Anomaly {
-        /** "green", "yellow", "red", or "gray". */
+        /** <p>"green", "yellow", "red", or "gray". */
         final String color;
-        /** Tooltip detail line (e.g. "vs baseline 12% ↑"), or null when collecting. */
+        /** <p>Tooltip detail line (e.g. "vs baseline 12% ↑"), or null when collecting. */
         final String detail;
 
         /**
-         * Holds one evaluation result.
+         * <p>Holds one evaluation result.
          *
          * @param color the colour to show
          * @param detail the tooltip line, or null
@@ -281,7 +281,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Return the last 5 history data points for a stat, trying wider windows
+     * <p>Return the last 5 history data points for a stat, trying wider windows
      * if needed.
      *
      * @param name the RateStat name, e.g. "bw.sendBps"
@@ -304,7 +304,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Legacy: renders all rings in a single div.
+     * <p>Legacy: renders all rings in a single div.
      * Kept for backward compat with {@link #getHealthContent()} / storeWriter path.
      *
      * @param out the writer receiving the ring sections
@@ -321,7 +321,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Section 1 – Performance &amp; Load (8 rings)
+     * <p>Section 1 – Performance &amp; Load (8 rings)
      * Resource: Bandwidth, CPU, Memory | Latency: BW Delay, Job Lag, Msg Lag | Job: Job Queue, Threads.
      *
      * @param out the writer receiving the ring cells
@@ -423,7 +423,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Section 2 – Transport &amp; Connectivity (8 rings)
+     * <p>Section 2 – Transport &amp; Connectivity (8 rings)
      * NTCP: NTCP Estab | SSU: SSU Estab, SSU RTO | Throughput: Conns/s, Msgs/s | Quality: RTT, Timeout%,
      * Tunnel Build.
      *
@@ -506,7 +506,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Section 3 – Network &amp; Participation (8 rings)
+     * <p>Section 3 – Network &amp; Participation (8 rings)
      * Peers: Active Peers, Known Peers | Role: Clients, Transit | Health: Build Success, NetDB, Uptime |
      * Security: Banned.
      *
@@ -588,7 +588,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Section 4 – Floodfill / NetDB (8 rings, shown when floodfill enabled)
+     * <p>Section 4 – Floodfill / NetDB (8 rings, shown when floodfill enabled)
      * Capacity: LeaseSets | Perf: Cache Hit, Flood Verify, NetDB ACK | Throughput: Lookups/s,
      * Requests/s, Stores/s | Errors: LS Timeout.
      *
@@ -677,7 +677,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Count active I2P streaming connections across all tunnel controllers.
+     * <p>Count active I2P streaming connections across all tunnel controllers.
      *
      * @return a two-element array, open sockets in server (inbound) tunnels at
      *         index 0 and client (outbound) sockets at index 1; zeros if there
@@ -712,7 +712,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Build a details array from a base description plus an optional anomaly
+     * <p>Build a details array from a base description plus an optional anomaly
      * detail line.
      *
      * @param desc the base tooltip description
@@ -726,7 +726,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Bandwidth utilization: the worst of the two directions, each measured against
+     * <p>Bandwidth utilization: the worst of the two directions, each measured against
      * its own cap, so a saturated outbound link reads 100% even with an idle inbound
      * one. A direction with a 0 cap (unlimited) contributes 0.
      *
@@ -744,7 +744,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Element-wise ratio of two history arrays, NaN where the denominator is
+     * <p>Element-wise ratio of two history arrays, NaN where the denominator is
      * missing or non-positive, so the sparkline plots the same quantity the
      * ring shows.
      *
@@ -764,7 +764,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Format a byte count as whole megabytes.
+     * <p>Format a byte count as whole megabytes.
      *
      * @param bytes the byte count, e.g. a JVM memory size
      * @return the count truncated to whole megabytes with a " MB" suffix
@@ -774,7 +774,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Format a duration compactly: 230s, 24m, 3h, 2d, 1mo, plain text with no HTML.
+     * <p>Format a duration compactly: 230s, 24m, 3h, 2d, 1mo, plain text with no HTML.
      *
      * @param ms the duration in milliseconds
      * @return the duration in whole units: seconds under a minute, minutes under
@@ -793,7 +793,7 @@ public class HealthHelper extends HelperBase {
     }
 
     /**
-     * Format bytes as B/s, KB/s or MB/s.
+     * <p>Format bytes as B/s, KB/s or MB/s.
      *
      * @param bytes the rate in bytes per second
      * @return the rate with a unit chosen by magnitude: B/s under 1000, KB/s up

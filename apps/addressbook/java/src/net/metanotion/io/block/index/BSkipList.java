@@ -9,7 +9,7 @@ import net.metanotion.io.block.BlockFile;
 import net.metanotion.util.skiplist.*;
 
 /**
- * On-disk SkipList implementation for persistent key-value storage.
+ * <p>On-disk SkipList implementation for persistent key-value storage.
  *
  * <p>Provides efficient indexed storage with logarithmic search performance.
  * Supports multiple spans and levels for scalable data organization.</p>
@@ -31,31 +31,31 @@ import net.metanotion.util.skiplist.*;
  */
 public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V> implements Closeable {
     /**
-     * Written first in a persisted list, so a wrong file is
+     * <p>Written first in a persisted list, so a wrong file is
      * recognised
      */
     private static final long MAGIC = 0x536b69704c697374L;  // "SkipList"
-    /** Page number of the first span */
+    /** <p>Page number of the first span */
     public int firstSpanPage = 0;
-    /** Page number of the first level */
+    /** <p>Page number of the first level */
     public int firstLevelPage = 0;
-    /** Page number of this skiplist header */
+    /** <p>Page number of this skiplist header */
     public int skipPage = 0;
-    /** Reference to the BlockFile */
+    /** <p>Reference to the BlockFile */
     public final BlockFile bf;
-    /** Whether this skiplist is closed */
+    /** <p>Whether this skiplist is closed */
     private boolean isClosed;
 
-    /** Span cache */
+    /** <p>Span cache */
     final HashMap<Integer, BSkipSpan<K, V>> spanHash = new HashMap<>();
-    /** Level cache */
+    /** <p>Level cache */
     final HashMap<Integer, SkipLevels<K, V>> levelHash = new HashMap<>();
 
-    /** True when the list is stored entirely on disk. */
+    /** <p>True when the list is stored entirely on disk. */
     private final boolean fileOnly;
 
     /**
-     * Create a BSkipList from a BlockFile.
+     * <p>Create a BSkipList from a BlockFile.
      *
      * @param spanSize the size of spans
      * @param bf the backing file; the skiplist header and spans are read
@@ -70,7 +70,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Create a BSkipList from a BlockFile.
+     * <p>Create a BSkipList from a BlockFile.
      *
      * @param spanSize the size of spans
      * @param bf the backing file; the skiplist header and spans are read
@@ -123,7 +123,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Close this skiplist and flush all data to disk.
+     * <p>Close this skiplist and flush all data to disk.
      */
     public void close() {
         flush();
@@ -133,7 +133,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Flush all data to disk.
+     * <p>Flush all data to disk.
      */
     @Override
     public void flush() {
@@ -156,7 +156,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Delete this skiplist and free all its pages.
+     * <p>Delete this skiplist and free all its pages.
      * Must be open (do not call {@link #close()} first).
      *
      * @throws IOException if an I/O error occurs
@@ -187,7 +187,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Initialize a new skiplist on disk.
+     * <p>Initialize a new skiplist on disk.
      *
      * @param bf the backing file; the skiplist header and spans are read
      *           from and written to its pages
@@ -212,7 +212,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Calculate the maximum number of levels for this skiplist.
+     * <p>Calculate the maximum number of levels for this skiplist.
      *
      * @return log2(span count), minimum 4
      */
@@ -230,7 +230,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Get an iterator over all entries in this skiplist.
+     * <p>Get an iterator over all entries in this skiplist.
      *
      * @return a cached iterator when {@code fileOnly} is false, otherwise an
      *         {@link IBSkipIterator} that reads spans from disk
@@ -243,7 +243,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Find the entry with the given key.
+     * <p>Find the entry with the given key.
      *
      * @param key the key to look up
      * @return a SkipIterator pointing to the entry, or end if not found
@@ -259,7 +259,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Run an integrity check on the skiplist and all the levels in it.
+     * <p>Run an integrity check on the skiplist and all the levels in it.
      *
      * @param fix if true, attempt to fix any corruption found
      * @param isMeta if true, this is a metaindex skiplist
@@ -279,7 +279,7 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
     }
 
     /**
-     * Get a string representation of this skiplist.
+     * <p>Get a string representation of this skiplist.
      *
      * @return a string representation
      */

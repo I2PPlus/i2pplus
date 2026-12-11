@@ -80,210 +80,211 @@ import net.i2p.util.SimpleTimer2;
 
 
 /**
- * Main Applet class that creates UI, defines tests and interprets results from the tests.
+ * <p>Main Applet class that creates UI, defines tests and interprets results from the tests.
  */
 public class Tcpbw100 extends JApplet implements ActionListener {
 
     /**
+     * <p>
      * Compiler generated UID that does not follow naming convention, and is not related to functionality itself.
      */
     private static final long serialVersionUID = -2030725073538492542L;
 
-    /**  Txt diagnosis. */
+    /**  <p>Txt diagnosis. */
     JTextArea _txtDiagnosis, _txtStatistics;
-    /**  Results txt pane. */
+    /**  <p>Results txt pane. */
     ResultsTextPane _resultsTxtPane;
-    /** Error message shown when a test fails. */
+    /** <p>Error message shown when a test fails. */
     String _sErrMsg;
-    /**  Button start test. */
+    /**  <p>Button start test. */
     JButton _buttonStartTest;
-    /**  Button details. */
+    /**  <p>Button details. */
     JButton _buttonDetails;
-    /**  Button statistics. */
+    /**  <p>Button statistics. */
     JButton _buttonStatistics;
-    /**  Chkbox default test. */
+    /**  <p>Chkbox default test. */
     JCheckBox _chkboxDefaultTest, _chkboxPreferIPv6;
-    /**  Spinner test count. */
+    /**  <p>Spinner test count. */
     JSpinner _spinnerTestCount = new JSpinner();
-    /**  Sa delays. */
+    /**  <p>Sa delays. */
     String[] _saDelays = { "immediate", "1min", "5mins", "10mins", "30mins", "2hours", "12hours", "1day" };
 
-    /** Set when the current test run failed. */
+    /** <p>Set when the current test run failed. */
     boolean _bFailed;
-    /**  Frame web100 vars. */
+    /**  <p>Frame web100 vars. */
     NewFrame _frameWeb100Vars, _frameDetailedStats;
-    /** Elapsed test time in seconds. */
+    /** <p>Elapsed test time in seconds. */
     double _dTime;
-    /** How often, in ms, the down and up speed displays are refreshed. */
+    /** <p>How often, in ms, the down and up speed displays are refreshed. */
     int _s2cspdUpdateTime = 500, _c2sspdUpdateTime = 500; // ms
-    /** TCP feature flags: ECN, Nagle, and the MSS sent and received. */
+    /** <p>TCP feature flags: ECN, Nagle, and the MSS sent and received. */
     int _iECNEnabled, _iNagleEnabled, MSSSent, MSSRcvd;
-    /** TCP feature flags: SACK, timestamps, and window scaling sent and received. */
+    /** <p>TCP feature flags: SACK, timestamps, and window scaling sent and received. */
     int _iSACKEnabled, _iTimestampsEnabled, _iWinScaleRcvd, _iWinScaleSent;
-    /** Congestion-control state: fast retransmits, ACKs out, smoothed RTT, and congestion window. */
+    /** <p>Congestion-control state: fast retransmits, ACKs out, smoothed RTT, and congestion window. */
     int _iFastRetran, _iAckPktsOut, _iSmoothedRTT, _iCurrentCwnd, _iMaxCwnd;
-    /** Seconds spent send-limited by receive window, congestion window, and sender. */
+    /** <p>Seconds spent send-limited by receive window, congestion window, and sender. */
     int _iSndLimTimeRwin, _iSndLimTimeCwnd, _iSndLimTimeSender;
-    /** Send-limited transfer counts for rwin, cwnd, and sender, plus max slow-start threshold. */
+    /** <p>Send-limited transfer counts for rwin, cwnd, and sender, plus max slow-start threshold. */
     int _iSndLimTransRwin, _iSndLimTransCwnd, _iSndLimTransSender, _iMaxSsthresh;
-    /** RTT totals and counts, current MSS, timeouts, and retransmitted packets. */
+    /** <p>RTT totals and counts, current MSS, timeouts, and retransmitted packets. */
     int _iSumRTT, _iCountRTT, _iCurrentMSS, _iTimeouts, _iPktsRetrans;
-    /** SACKs received, duplicate ACKs in, and max receive window sent and received. */
+    /** <p>SACKs received, duplicate ACKs in, and max receive window sent and received. */
     int _iSACKsRcvd, _iDupAcksIn, _iMaxRwinRcvd, _iMaxRwinSent;
-    /** Data packets out, socket buffer sizes, and ACKs in. */
+    /** <p>Data packets out, socket buffer sizes, and ACKs in. */
     int _iDataPktsOut, _iRcvbuf, _iSndbuf, _iAckPktsIn;
-    /** Total data bytes sent to the client. */
+    /** <p>Total data bytes sent to the client. */
     long _iDataBytesOut;
-    /** Packets out, congestion signals, and receive-window scale. */
+    /** <p>Packets out, congestion signals, and receive-window scale. */
     int _iPktsOut, _iCongestionSignals, _iRcvWinScale;
-    /** Packet count, buffer length, and current retransmission timeout. */
+    /** <p>Packet count, buffer length, and current retransmission timeout. */
     int _iPkts, _iLength = NDTConstants.PREDEFINED_BUFFER_SIZE, _iCurrentRTO;
-    /** Message counts: client-to-server data and ACKs, server-to-client data and ACKs. */
+    /** <p>Message counts: client-to-server data and ACKs, server-to-client data and ACKs. */
     int _iC2sData, _iC2sAck, _iS2cData, _iS2cAck;
-    /** Server flavour, "web100" or "web10g", selects which messages the server understands. */
+    /** <p>Server flavour, "web100" or "web10g", selects which messages the server understands. */
     String _sServerType = "web100"; // Lowercase string either web100 or web10g used to select Message based upon server type
-    /** Measured speeds: server-to-client, client-to-server, and their slow-start phases. */
+    /** <p>Measured speeds: server-to-client, client-to-server, and their slow-start phases. */
     double _dS2cspd, _dC2sspd, _dSc2sspd, _dSs2cspd;
-    /** Server send-queue length. */
+    /** <p>Server send-queue length. */
     int _iSsndqueue;
-    /** Total bytes sent by the server. */
+    /** <p>Total bytes sent by the server. */
     double _dSbytes;
-    /** Scratch buffer for writing test data to the client. */
+    /** <p>Scratch buffer for writing test data to the client. */
     byte[] _yabuff2Write;
 
-    /** Locale selected for the test display. */
+    /** <p>Locale selected for the test display. */
     private Locale _localeObj;
-    /** Bundle of translated test messages. */
+    /** <p>Bundle of translated test messages. */
     private ResourceBundle _resBundDisplayMsgs;
-    /** Language code for the display messages. */
+    /** <p>Language code for the display messages. */
     private String _sLang = "en";
-    /** Country code for the display messages. */
+    /** <p>Country code for the display messages. */
     private String _sCountry = "US";
-    /** Client type reported to the test server. */
+    /** <p>Client type reported to the test server. */
     private String _sClient = "applet";
 
-    /** Half duplex. */
+    /** <p>Half duplex. */
     int half_duplex, congestion, bad_cable, mismatch;
-    /** Measured link speed. */
+    /** <p>Measured link speed. */
     double mylink;
-    /** Packet loss rate. */
+    /** <p>Packet loss rate. */
     double loss, estimate, avgrtt, spd, waitsec, timesec, rttsec;
-    /** Packet ordering metric. */
+    /** <p>Packet ordering metric. */
     double order, rwintime, sendtime, cwndtime, rwin, swin, cwin;
-    /** Achievable speed. */
+    /** <p>Achievable speed. */
     double aspd;
 
-    /** Set when the client is a native application rather than a browser. */
+    /** <p>Set when the client is a native application rather than a browser. */
     boolean _bIsApplication = false;
-    /** True while a bandwidth test is running. */
+    /** <p>True while a bandwidth test is running. */
     private final AtomicBoolean _bTestInProgress = new AtomicBoolean();
-    /** Server host name used for the test. */
+    /** <p>Server host name used for the test. */
     String sHostName = null;
-    /** Host address. */
+    /** <p>Host address. */
     InetAddress hostAddress = null;
-    /** Accumulated human-readable test results and diagnostics. */
+    /** <p>Accumulated human-readable test results and diagnostics. */
     String _sTestResults = "";
-    /** Bit mask of the tests to run: C2S, S2C, status and meta. */
+    /** <p>Bit mask of the tests to run: C2S, S2C, status and meta. */
     byte _yTests = NDTConstants.TEST_C2S | NDTConstants.TEST_S2C | NDTConstants.TEST_STATUS | NDTConstants.TEST_META;
-    /** Middlebox (firewall) verdict for the client-to-server test. */
+    /** <p>Middlebox (firewall) verdict for the client-to-server test. */
     int _iC2sSFWResult = NDTConstants.SFW_NOTTESTED;
-    /** Middlebox (firewall) verdict for the server-to-client test. */
+    /** <p>Middlebox (firewall) verdict for the server-to-client test. */
     int _iS2cSFWResult = NDTConstants.SFW_NOTTESTED;
 
-    /** Upload speed from client to server, in Kbps. */
+    /** <p>Upload speed from client to server, in Kbps. */
     private double pub_c2sspd = 0.0;
-    /** Download speed from server to client, in Kbps. */
+    /** <p>Download speed from server to client, in Kbps. */
     private double pub_s2cspd = 0.0;
-    /** Current receive window advertised by the server. */
+    /** <p>Current receive window advertised by the server. */
     private int pub_CurRwinRcvd = 0; // source variable does not exist
-    /** Largest receive window advertised by the server. */
+    /** <p>Largest receive window advertised by the server. */
     private int pub_MaxRwinRcvd = 0;
-    /** Shortest round trip time during the test, in ms. */
+    /** <p>Shortest round trip time during the test, in ms. */
     private int pub_MinRTT = 0; // source variable does not exist
-    /** Longest round trip time during the test, in ms. */
+    /** <p>Longest round trip time during the test, in ms. */
     private int pub_MaxRTT = 0; // source variable does not exist
-    /** Packet loss during the test, as a fraction. */
+    /** <p>Packet loss during the test, as a fraction. */
     private double pub_loss = 0.0;
-    /** Average round trip time during the test, in ms. */
+    /** <p>Average round trip time during the test, in ms. */
     private double pub_avgrtt = 0.0;
-    /** Shortest retransmission timeout during the test. */
+    /** <p>Shortest retransmission timeout during the test. */
     private int pub_MinRTO = 0; // source variable does not exist
-    /** Longest retransmission timeout during the test. */
+    /** <p>Longest retransmission timeout during the test. */
     private int pub_MaxRTO = 0; // source variable does not exist
-    /** Current retransmission timeout during the test. */
+    /** <p>Current retransmission timeout during the test. */
     private int pub_CurRTO = 0;
-    /** Selective acknowledgements received during the test. */
+    /** <p>Selective acknowledgements received during the test. */
     private int pub_SACKsRcvd = 0;
-    /** Client OS version reported by the plugin. */
+    /** <p>Client OS version reported by the plugin. */
     private String pub_osVer = "unknown";
-    /** Client plugin version reported to the server. */
+    /** <p>Client plugin version reported to the server. */
     private String pub_pluginVer = "unknown";
-    /** Client host name reported to the server. */
+    /** <p>Client host name reported to the server. */
     private String pub_host = "unknown";
-    /** Client OS name reported to the server. */
+    /** <p>Client OS name reported to the server. */
     private String pub_osName = "unknown";
-    /** Client OS architecture reported to the server. */
+    /** <p>Client OS architecture reported to the server. */
     private String pub_osArch = "unknown";
-    /** Flag for a client-server version mismatch. */
+    /** <p>Flag for a client-server version mismatch. */
     private int pub_mismatch = 0;
-    /** Flag for a bad cable modem condition. */
+    /** <p>Flag for a bad cable modem condition. */
     private int pub_Bad_cable = 0;
-    /** Flag for network congestion during the test. */
+    /** <p>Flag for network congestion during the test. */
     private int pub_congestion = 0;
-    /** Share of the test spent in congestion window growth. */
+    /** <p>Share of the test spent in congestion window growth. */
     private double pub_cwndtime = 0.0;
-    /** Share of the test limited by the receiver. */
+    /** <p>Share of the test limited by the receiver. */
     private double pub_pctRcvrLimited = 0.0;
-    /** Client access technology, such as cable or DSL. */
+    /** <p>Client access technology, such as cable or DSL. */
     private String pub_AccessTech = "unknown";
-    /** Client NAT box type reported by the plugin. */
+    /** <p>Client NAT box type reported by the plugin. */
     private String pub_natBox = "unknown";
-    /** Duplicate acknowledgements sent during the test. */
+    /** <p>Duplicate acknowledgements sent during the test. */
     private int pub_DupAcksOut = 0;
-    /** Duplicate acknowledgements received during the test. */
+    /** <p>Duplicate acknowledgements received during the test. */
     private int pub_DupAcksIn = 0;
-    /** When the test finished. */
+    /** <p>When the test finished. */
     private Date pub_TimeStamp;
-    /** Client IP address as seen by the server. */
+    /** <p>Client IP address as seen by the server. */
     private String pub_clientIP = "unknown";
-    /** Retransmission timeouts during the test. */
+    /** <p>Retransmission timeouts during the test. */
     private int pub_Timeouts = 0;
-    /** Error message from the test, if it failed. */
+    /** <p>Error message from the test, if it failed. */
     private String pub_errmsg = "Test not run.";
-    /** Diagnosis of what limited the test result. */
+    /** <p>Diagnosis of what limited the test result. */
     private String pub_diagnosis = "Test not run.";
-    /** Test statistics formatted for display. */
+    /** <p>Test statistics formatted for display. */
     private String pub_statistics = "Test not run.";
-    /** Status string shown to the test UI. */
+    /** <p>Status string shown to the test UI. */
     private String pub_status = "notStarted";
-    /** Elapsed time of the test, in seconds. */
+    /** <p>Elapsed time of the test, in seconds. */
     private double pub_time = 0.0;
-    /** Bytes transferred during the test. */
+    /** <p>Bytes transferred during the test. */
     private long pub_bytes = 0;
-    /** Parameter telling the applet to run automatically. */
+    /** <p>Parameter telling the applet to run automatically. */
     private String _sIsAutoRun;
-    /** Browser user agent string, if supplied. */
+    /** <p>Browser user agent string, if supplied. */
     private String _sUserAgent = null;
-    /** Whether the server supports JSON results. */
+    /** <p>Whether the server supports JSON results. */
     private boolean jsonSupport = true;
-    /** Whether to retry a failed test. */
+    /** <p>Whether to retry a failed test. */
     private boolean retry = false;
 
-    /** Status text shown in the applet. */
+    /** <p>Status text shown in the applet. */
     private String _displayStatus = "";
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context = I2PAppContext.getGlobalContext();
-    /** Logger for the test. */
+    /** <p>Logger for the test. */
     private final Log _log = _context.logManager().getLog(Tcpbw100.class);
-    /** Whether the test connects over SSL. */
+    /** <p>Whether the test connects over SSL. */
     private final boolean _useSSL;
-    /** Factory for the SSL test sockets. */
+    /** <p>Factory for the SSL test sockets. */
     private final I2PSSLSocketFactory _sslFactory;
-    /** Panel showing the test status. */
+    /** <p>Panel showing the test status. */
     private StatusPanel _sPanel;
 
     /**
-     * Tcpbw100.
+     * <p>Tcpbw100.
      *
      * @param useSSL true to run the test over SSL, loading the certificates/ndt keystore
      */
@@ -299,7 +300,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Public static void main for invoking as an Application.
+     * <p>Public static void main for invoking as an Application.
      * @param args String array of command line arguments
      * @throws IllegalArgumentException on bad hostname
      */
@@ -309,7 +310,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Builds and shows the applet in a 700x320 window from the command line.
+     * <p>Builds and shows the applet in a 700x320 window from the command line.
      *
      * @param args -s to use SSL, then the hostname and an optional client id
      * @return the started applet, already shown in its own window
@@ -337,98 +338,98 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
 
     /**
-     * Measured upload (client-to-server) speed as a plain decimal string.
+     * <p>Measured upload (client-to-server) speed as a plain decimal string.
      *
      * @return the outbound throughput in MiB using base 10, 0 until a test runs
      */
     public String get_c2sspd() {return Double.toString((pub_c2sspd));} // Expressed as MiB using base 10
     /**
-     * Measured download (server-to-client) speed as a plain decimal string.
+     * <p>Measured download (server-to-client) speed as a plain decimal string.
      *
      * @return the inbound throughput in MiB using base 10, 0 until a test runs
      */
     public String get_s2cspd() {return Double.toString(pub_s2cspd);} // Expressed as MiB using base 10
     /**
-     * Returns the current TCP receive window the server reported, in bytes.
+     * <p>Returns the current TCP receive window the server reported, in bytes.
      *
      * @return the current TCP receive window in bytes, 0 until the server reports it
      */
     public String get_CurRwinRcvd() {return Integer.toString(pub_CurRwinRcvd);}
     /**
-     * Returns the largest receive window the server reported, in bytes.
+     * <p>Returns the largest receive window the server reported, in bytes.
      *
      * @return the largest receive window seen in bytes, 0 until the server reports it
      */
     public String get_MaxRwinRcvd() {return Integer.toString(pub_MaxRwinRcvd);}
     /**
-     * Returns the minimum round trip time the server reported, in milliseconds.
+     * <p>Returns the minimum round trip time the server reported, in milliseconds.
      *
      * @return the minimum round trip time in milliseconds, 0 until the server reports it
      */
     public String get_Ping() {return Integer.toString(pub_MinRTT);}
     /**
-     * Returns the largest round trip time the server reported, in milliseconds.
+     * <p>Returns the largest round trip time the server reported, in milliseconds.
      *
      * @return the maximum round trip time in milliseconds, 0 until the server reports it
      */
     public String get_MaxRTT() {return Integer.toString(pub_MaxRTT);}
     /**
-     * Returns the packet loss the server reported, as a fraction from 0 to 1.
+     * <p>Returns the packet loss the server reported, as a fraction from 0 to 1.
      *
      * @return the packet loss as a fraction from 0 to 1, 0 until the server reports it
      */
     public String get_loss() {return Double.toString(pub_loss);}
     /**
-     * Returns the average round trip time the server reported, in milliseconds.
+     * <p>Returns the average round trip time the server reported, in milliseconds.
      *
      * @return the average round trip time in milliseconds, 0 until the server reports it
      */
     public String get_avgrtt() {return Double.toString(pub_avgrtt);}
     /**
-     * Returns the current retransmission timeout the server reported, in milliseconds.
+     * <p>Returns the current retransmission timeout the server reported, in milliseconds.
      *
      * @return the current retransmission timeout in milliseconds, 0 until reported
      */
     public String get_CurRTO() {return Integer.toString(pub_CurRTO);}
     /**
-     * Returns the count of selective acknowledgement packets the client received.
+     * <p>Returns the count of selective acknowledgement packets the client received.
      *
      * @return the number of selective acknowledgement packets received
      */
     public String get_SACKsRcvd() {return Integer.toString(pub_SACKsRcvd);}
     /**
-     * Returns the operating system version the client reported.
+     * <p>Returns the operating system version the client reported.
      *
      * @return the client OS version, "unknown" until the client reports it
      */
     public String get_osVer() {return pub_osVer;}
     /**
-     * Returns the plugin version the client reported.
+     * <p>Returns the plugin version the client reported.
      *
      * @return the client plugin version, "unknown" until the client reports it
      */
     public String get_pluginVer() {return pub_pluginVer;}
     /**
-     * Returns the host name this applet is pointed at.
+     * <p>Returns the host name this applet is pointed at.
      *
      * @return the host the test ran against, "unknown" until set
      */
     public String get_host() {return pub_host;}
     /**
-     * Returns the operating system name the client reported.
+     * <p>Returns the operating system name the client reported.
      *
      * @return the client OS name, "unknown" until the client reports it
      */
     public String get_osName() {return pub_osName;}
     /**
-     * Returns the operating system architecture the client reported.
+     * <p>Returns the operating system architecture the client reported.
      *
      * @return the client OS architecture, "unknown" until the client reports it
      */
     public String get_osArch() {return pub_osArch;}
 
     /**
-     * Reports whether the server saw a speed mismatch between the two directions.
+     * <p>Reports whether the server saw a speed mismatch between the two directions.
      *
      * @return "yes" if the server reported a speed mismatch, otherwise "no"
      */
@@ -440,7 +441,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Reports whether the server flagged the link as a bad cable.
+     * <p>Reports whether the server flagged the link as a bad cable.
      *
      * @return "yes" if the server flagged a bad cable, otherwise "no"
      */
@@ -452,7 +453,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Reports whether the server flagged congestion on the link.
+     * <p>Reports whether the server flagged congestion on the link.
      *
      * @return "yes" if the server flagged congestion, otherwise "no"
      */
@@ -464,26 +465,26 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Returns the fraction of the run limited by the congestion window.
+     * <p>Returns the fraction of the run limited by the congestion window.
      *
      * @return the fraction of the run spent limited by the congestion window
      */
     public String get_cwndtime() {return Double.toString(pub_cwndtime);}
     /**
-     * Returns the access technology the server detected for the link.
+     * <p>Returns the access technology the server detected for the link.
      *
      * @return the access technology the server detected, "unknown" until reported
      */
     public String get_AccessTech() {return pub_AccessTech;}
     /**
-     * Returns the percentage of the run the receive buffer was too small.
+     * <p>Returns the percentage of the run the receive buffer was too small.
      *
      * @return the percentage of the run the receive buffer was too small
      */
     public String get_rcvrLimiting() {return Double.toString(pub_pctRcvrLimited);}
 
     /**
-     * Suggests a receive buffer size in KiB, derived from the largest window seen.
+     * <p>Suggests a receive buffer size in KiB, derived from the largest window seen.
      *
      * @return the largest receive window scaled by 1024, the suggested buffer size in KiB
      */
@@ -492,32 +493,32 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Returns the client address the server saw, as text.
+     * <p>Returns the client address the server saw, as text.
      *
      * @return the client IP as the server saw it, "unknown" until reported
      */
     public String get_clientIP() {return pub_clientIP;}
     /**
-     * Returns the NAT type the server detected for this client.
+     * <p>Returns the NAT type the server detected for this client.
      *
      * @return the NAT type the server detected, "unknown" until reported
      */
     public String get_natStatus() {return pub_natBox;}
     /**
-     * Returns the count of duplicate acknowledgements the client sent.
+     * <p>Returns the count of duplicate acknowledgements the client sent.
      *
      * @return the number of duplicate acknowledgements sent
      */
     public String get_DupAcksOut() {return Integer.toString(pub_DupAcksOut);}
     /**
-     * Returns the count of duplicate acknowledgements the client received.
+     * <p>Returns the count of duplicate acknowledgements the client received.
      *
      * @return the number of duplicate acknowledgements received
      */
     public String get_DupAcksIn() {return Integer.toString(pub_DupAcksIn);}
 
     /**
-     * Returns the clock stamp the server sent, or the word unknown when absent.
+     * <p>Returns the clock stamp the server sent, or the word unknown when absent.
      *
      * @return the server timestamp, or "unknown" if it sent none
      */
@@ -528,50 +529,50 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Returns the throughput ceiling the receive window over round trip time sets.
+     * <p>Returns the throughput ceiling the receive window over round trip time sets.
      *
      * @return the throughput ceiling the local receive buffer imposes, in bytes per second
      */
     public String get_PcBuffSpdLimit() {return Double.toString(rwin / rttsec);}
     /**
-     * Returns the spread between the largest and smallest round trip times, in milliseconds.
+     * <p>Returns the spread between the largest and smallest round trip times, in milliseconds.
      *
      * @return the spread between the maximum and minimum round trip times, in milliseconds
      */
     public String get_jitter() {return Integer.toString((pub_MaxRTT - pub_MinRTT));}
     /**
-     * Estimates the stall time in seconds from the current timeout and its count.
+     * <p>Estimates the stall time in seconds from the current timeout and its count.
      *
      * @return the estimated stall time in seconds, the current RTO times the timeout count
      */
     public String get_WaitSec() {return Integer.toString((pub_CurRTO * pub_Timeouts) / 1000);}
     /**
-     * Returns the error text left behind by the most recent run.
+     * <p>Returns the error text left behind by the most recent run.
      *
      * @return the error from the last run, "Test not run." if there was none
      */
     public String get_errmsg() {return pub_errmsg;}
     /**
-     * Returns the diagnosis text left behind by the most recent run.
+     * <p>Returns the diagnosis text left behind by the most recent run.
      *
      * @return the diagnosis from the last run, "Test not run." if there was none
      */
     public String get_diagnosis() {return pub_diagnosis;}
     /**
-     * Returns the statistics summary left behind by the most recent run.
+     * <p>Returns the statistics summary left behind by the most recent run.
      *
      * @return the statistics from the last run, "Test not run." if there was none
      */
     public String get_statistics() {return pub_statistics;}
     /**
-     * Returns the current run state, notStarted until a test begins.
+     * <p>Returns the current run state, notStarted until a test begins.
      *
      * @return the test status, "notStarted" until the run begins
      */
     public String get_status() {return pub_status;}
 
     /**
-     * Returns the speed measured since the last sample, in bits per millisecond.
+     * <p>Returns the speed measured since the last sample, in bits per millisecond.
      *
      * @return the speed since the last sample, in bits per millisecond
      */
@@ -581,7 +582,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Set UserAgent String containing browser details.
+     * <p>Set UserAgent String containing browser details.
      *
      * @return String UserAgent details set locally
      * @see UserAgentTools
@@ -589,7 +590,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     public String getUserAgent() {return _sUserAgent;}
 
     /**
-     * Set UserAgent String.
+     * <p>Set UserAgent String.
      *
      * @param paramStrUserAgent UserAgent String to be set locally
      * @see UserAgentTools
@@ -597,28 +598,28 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     public void setUserAgent(String paramStrUserAgent) {this._sUserAgent = paramStrUserAgent;}
 
     /**
-     * Get Client-&gt;Server fire-wall test results.
+     * <p>Get Client-&gt;Server fire-wall test results.
      *
      * @return integer indicating C-&gt;S test results
      */
     public int getC2sSFWTestResults() {return this._iC2sSFWResult;}
 
     /**
-     * Set Client-&gt;Server fire-wall test results.
+     * <p>Set Client-&gt;Server fire-wall test results.
      *
      * @param iParamC2SRes integer indicating C-&gt;S test results
      */
     public void setC2sSFWTestResults(int iParamC2SRes) {this._iC2sSFWResult = iParamC2SRes;}
 
     /**
-     * Get Server-&gt;Client fire-wall test results.
+     * <p>Get Server-&gt;Client fire-wall test results.
      *
      * @return integer indicating C-&gt;S test results
      */
     public int getS2cSFWTestResults() {return this._iS2cSFWResult;}
 
     /**
-     * Set server-&gt;Client fire-wall test results.
+     * <p>Set server-&gt;Client fire-wall test results.
      *
      * @param iParamS2CRes integer indicating C-&gt;S test results
      */
@@ -627,13 +628,14 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
 
     /**
-     * Reports whether a test run is currently in progress.
+     * <p>Reports whether a test run is currently in progress.
      *
      * @return whether a test run is in progress right now
      */
     public boolean isTestInProgress() {return _bTestInProgress.get();}
 
     /**
+     * <p>
      * Class to start tests in a thread. Starts by disabling all buttons, and invokes the {@link #dottcp} method.
      * This thread is stopped when the number of tests that was configured to be run have all completed,
      * or if the user stops it by interrupting from the GUI. Once the tests have been run, the buttons are
@@ -642,11 +644,11 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     class TestWorker implements Runnable {
 
         /**
-         * Creates a worker that runs the configured number of tests in sequence.
+         * <p>Creates a worker that runs the configured number of tests in sequence.
          */
         TestWorker() {}
         /**
-         * I2P: Runs the tests, refusing to start a second run while one is active.
+         * <p>I2P: Runs the tests, refusing to start a second run while one is active.
          */
         public void run() {
             if (_bTestInProgress.compareAndSet(false, true)) {
@@ -655,7 +657,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             } else {_log.warn("Test in progress, not running another one");}
         }
 
-        /** Runs the bandwidth test from connection to results. */
+        /** <p>Runs the bandwidth test from connection to results. */
         private void run2() {
             int testNo = 1;
             int testsNum = ((Integer) _spinnerTestCount.getValue()).intValue();
@@ -735,7 +737,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     } // end inner class
 
     /**
-     * "Remote Control" function - invoke NDT' {@link #runtest()} method from the API.
+     * <p>"Remote Control" function - invoke NDT' {@link #runtest()} method from the API.
      */
     public void run_test() {
         pub_errmsg = "Test in progress.";
@@ -743,7 +745,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Initialize the base NDT window Applet {@link #init()} method.
+     * <p>Initialize the base NDT window Applet {@link #init()} method.
      */
     public void init() {
         if (getParameter("country") != null) {_sCountry = getParameter("country");}
@@ -778,7 +780,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Initialize the "main" window. The main window is composed of 1. The
+     * <p>Initialize the "main" window. The main window is composed of 1. The
      * results pane, which describes the process and displays their results 2.
      * The buttons pane, which houses all the buttons for various options.
      */
@@ -842,7 +844,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     } // createDiagnoseWindow() ends
 
     /**
-     * Create the "More details" window.
+     * <p>Create the "More details" window.
      */
     public void createDiagnoseWindow() {
         // create new frame
@@ -863,7 +865,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     } // createDiagnoseWindow() ends
 
     /**
-     * Create the "Statistics" window.
+     * <p>Create the "Statistics" window.
      */
     public void createStatsWindow() {
         // create new frame
@@ -884,7 +886,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     } // createStatsWindow()
 
     /**
-     * Run the Thread that calls the "dottcp" method to run tests. This method
+     * <p>Run the Thread that calls the "dottcp" method to run tests. This method
      * is called by the Applet's init method if user selected an "autorun"
      * option, is run individually if user presses the "start button", or, is
      * internally invoked by the API call.
@@ -895,7 +897,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Action handler method called when an associated action is performed.
+     * <p>Action handler method called when an associated action is performed.
      *
      * @param paramEventObj Event object that prompted the call
      */
@@ -928,7 +930,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     } // actionPerformed()
 
     /**
-     * Display current status in Applet window.
+     * <p>Display current status in Applet window.
      *
      * @param msg String value of status
      * */
@@ -938,7 +940,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * I2P
+     * <p>I2P
      * Translated status, not HTML escaped.
      *
      * @return the current status line, localized and not HTML escaped
@@ -946,7 +948,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     public synchronized String getStatus() {return _displayStatus;}
 
     /**
-     * Placeholder for the mid-link test; returns false without contacting the server.
+     * <p>Placeholder for the mid-link test; returns false without contacting the server.
      *
      * @param paramProtoObj Protocol Object used to exchange messages
      * @return boolean, true if test was not completed, false if test was completed.
@@ -954,7 +956,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
      */
     public boolean test_mid(Protocol paramProtoObj) throws IOException {return false;}
     /**
-     * Placeholder for the SFW firewall test; returns false without contacting the server.
+     * <p>Placeholder for the SFW firewall test; returns false without contacting the server.
      *
      * @param protocolObj Protocol Object used to exchange messages
      * @return boolean, true if test was not completed, false if test was completed.
@@ -963,7 +965,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     public boolean test_sfw(Protocol protocolObj) throws IOException {return false;}
 
     /**
-     * Client to server throughput test. This test performs 10 seconds
+     * <p>Client to server throughput test. This test performs 10 seconds
      * memory-to-memory data transfer to test achievable network bandwidth.
      *
      * @param paramProtoObj Protocol Object used to exchange messages
@@ -1048,7 +1050,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             new I2PAppThread("NDTSleeper") {
 
                 /**
-                 * Waits out the ten second transfer, then closes the output stream and socket.
+                 * <p>Waits out the ten second transfer, then closes the output stream and socket.
                  */
                 public void run() {
                     try {Thread.sleep(10000);} // sleep for 10s
@@ -1069,7 +1071,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
             PeriodicTimer c2sspdUpdateTimer = new PeriodicTimer() {
                 /**
-                 * Recomputes the client-to-server throughput and re-arms the update timer.
+                 * <p>Recomputes the client-to-server throughput and re-arms the update timer.
                  */
                 @Override
                 public void timeReached() {
@@ -1161,7 +1163,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * S2C throughput test to measure network bandwidth from server to client.
+     * <p>S2C throughput test to measure network bandwidth from server to client.
      *
      * @param paramProtoObj Protocol Object used to exchange messages
      * @param paramSocketObj Socket Object to write/read NDTProtocol control messages
@@ -1236,7 +1238,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
             PeriodicTimer s2cspdUpdateTimer = new PeriodicTimer() {
                 /**
-                 * Recomputes the server-to-client throughput and re-arms the update timer.
+                 * <p>Recomputes the server-to-client throughput and re-arms the update timer.
                  */
                 @Override
                 public void timeReached() {
@@ -1377,6 +1379,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
+     * <p>
      * The META test allows the Client to send an additional information to the Server that basically
      * gets included along with the overall set of test results.
      *
@@ -1459,7 +1462,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Method to run tests and interpret the results sent by the server.
+     * <p>Method to run tests and interpret the results sent by the server.
      *
      * @param sPanel StatusPanel object to describe status of tests
      * @throws IOException When sending/receiving messages from server fails
@@ -1848,7 +1851,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Return a SSL or standard socket depending on config.
+     * <p>Return a SSL or standard socket depending on config.
      *
      * @param hostAddress the host to connect to
      * @param ctlPort the control port to connect to
@@ -1872,7 +1875,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Method that interprets test results. This routine extracts the key-value pairs of results
+     * <p>Method that interprets test results. This routine extracts the key-value pairs of results
      * of various categories and assigns these to the correct variables.
      *
      * These values are then interpreted to make decisions about various measurement items and
@@ -2330,7 +2333,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
 
     /**
-     * Save double values of various keys from the test results string.
+     * <p>Save double values of various keys from the test results string.
      *
      * @param sSysvarParam key name (e.g. "bw:", "loss:")
      * @param dSysvalParam parsed double value
@@ -2360,7 +2363,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     } // save_dbl_values()
 
     /**
-     * Save long values of various keys from the test results string.
+     * <p>Save long values of various keys from the test results string.
      *
      * @param sSysvarParam key name (e.g. "DataBytesOut:")
      * @param lSysvalParam parsed long value
@@ -2370,7 +2373,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Save integer values of various keys from the test results string.
+     * <p>Save integer values of various keys from the test results string.
      *
      * @param sSysvarParam key name (e.g. "MSSSent:", "Timeouts:")
      * @param iSysvalParam parsed integer value
@@ -2454,7 +2457,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     } // save_int_values()
 
     /**
-     * Check if the given key is one whose value is saved by
+     * <p>Check if the given key is one whose value is saved by
      * {@link #save_int_values(String, int)}, save_dbl_values(), or save_long_values().
      *
      * @param sSysvarParam key name string from test results
@@ -2476,7 +2479,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Utility method to get parameter value.
+     * <p>Utility method to get parameter value.
      *
      * @param paramStrName Key String whose value has to be found
      * @return String Value of key requested for
@@ -2487,7 +2490,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Sets the host name of the test server.
+     * <p>Sets the host name of the test server.
      *
      * @param sHostName the server host name
      */
@@ -2514,7 +2517,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Function that returns a variable corresponding to the parameter passed to it as a request.
+     * <p>Function that returns a variable corresponding to the parameter passed to it as a request.
      * @param varName {String} The parameter which the caller is seeking.
      * @return {String} The value of the desired parameter.
      */
@@ -2546,7 +2549,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Parse a message body string to an integer using base 10.
+     * <p>Parse a message body string to an integer using base 10.
      *
      * @param msg string to parse
      * @return parsed value, or 0 on failure
@@ -2554,7 +2557,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     private int parseMsgBodyToInt(String msg) {return parseMsgBodyToInt(msg, 10);}
 
     /**
-     * Parse a message body string to an integer using the given radix.
+     * <p>Parse a message body string to an integer using the given radix.
      *
      * @param msg string to parse
      * @param radix numeric base (e.g. 10 or 16)
@@ -2570,11 +2573,11 @@ public class Tcpbw100 extends JApplet implements ActionListener {
         }
     }
 
-    /** Thread group holding the test threads. */
+    /** <p>Thread group holding the test threads. */
     private ThreadGroup _thread_group;
 
     /**
-     * Stop the test and kill its thread group. Only valid after the test
+     * <p>Stop the test and kill its thread group. Only valid after the test
      * was started via {@link #main} or runIt().
      */
     @SuppressWarnings("deprecation")
@@ -2628,7 +2631,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Runs the configured tests on a daemon thread in a private daemon thread group,
+     * <p>Runs the configured tests on a daemon thread in a private daemon thread group,
      * so an uncaught error is logged rather than reaching the default handler.
      */
     public synchronized void runIt() {
@@ -2642,7 +2645,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
         _thread_group.setDaemon(true);
         Thread t = new I2PAppThread(_thread_group, new Runnable() {
             /**
-             * Runs the test worker, logging any throwable other than a ThreadDeath.
+             * <p>Runs the test worker, logging any throwable other than a ThreadDeath.
              */
             @Override
             public void run() {
@@ -2657,13 +2660,13 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
-     * Timer base for periodic NDT phases.
+     * <p>Timer base for periodic NDT phases.
      *
      * @since 0.9.46 to replace Java Timer and TimerTask
      */
     private abstract class PeriodicTimer extends SimpleTimer2.TimedEvent {
         /**
-         * Creates a timer that re-arms every 100 milliseconds.
+         * <p>Creates a timer that re-arms every 100 milliseconds.
          */
         public PeriodicTimer() {super(_context.simpleTimer2(), 100);}
     }

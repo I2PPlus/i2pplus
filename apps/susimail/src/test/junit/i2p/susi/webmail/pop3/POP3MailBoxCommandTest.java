@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.Test;
 
 /**
- * Tests that a POP3 command is refused before a byte of it reaches the server.
+ * <p>Tests that a POP3 command is refused before a byte of it reaches the server.
  *
  * <p>The defect: the writer appends its own terminator and writes the command
  * through an 8-bit truncation without looking at what is in it, and the USER and
@@ -31,14 +31,14 @@ import org.junit.Test;
 public class POP3MailBoxCommandTest {
 
     /**
-     * A fixture group for the POP3 command writer; it holds no state.
+     * <p>A fixture group for the POP3 command writer; it holds no state.
      *
      * @since 0.9.72+
      */
     public POP3MailBoxCommandTest() {}
 
     /**
-     * A command carrying a line break is refused before anything is written.
+     * <p>A command carrying a line break is refused before anything is written.
      *
      * @throws Exception if the private writer or the socket field cannot be
      *                   reached
@@ -57,7 +57,7 @@ public class POP3MailBoxCommandTest {
     }
 
     /**
-     * A carriage return breaks the command just as a line feed does, and a
+     * <p>A carriage return breaks the command just as a line feed does, and a
      * credential that merely contains a non-ASCII character is still sent.
      *
      * @throws Exception if the private writer or the socket field cannot be
@@ -82,7 +82,7 @@ public class POP3MailBoxCommandTest {
     }
 
     /**
-     * A command that passes the check goes out with its terminator, so the
+     * <p>A command that passes the check goes out with its terminator, so the
      * refusal above is not simply every write failing.
      *
      * @throws Exception if the private writer or the socket field cannot be
@@ -96,7 +96,7 @@ public class POP3MailBoxCommandTest {
     }
 
     /**
-     * Drive the private writer over a socket that only counts what it is given.
+     * <p>Drive the private writer over a socket that only counts what it is given.
      *
      * @param cmd the command to write
      * @param written where the socket collects what was written
@@ -114,16 +114,16 @@ public class POP3MailBoxCommandTest {
     }
 
     /**
-     * A socket that is never connected and hands out one byte sink, so a write can
+     * <p>A socket that is never connected and hands out one byte sink, so a write can
      * be seen without a server.
      */
     private static class CountingSocket extends Socket {
 
-        /** Where this socket collects what the writer sends. */
+        /** <p>Where this socket collects what the writer sends. */
         private final ByteArrayOutputStream _written;
 
         /**
-         * Hands out the sink the test inspects.
+         * <p>Hands out the sink the test inspects.
          *
          * @param written where writes are collected
          */

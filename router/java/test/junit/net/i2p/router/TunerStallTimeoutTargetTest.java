@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure I/O stall window policy {@link Tuner#nextStallTimeoutMs},
+ * <p>Tests the pure I/O stall window policy {@link Tuner#nextStallTimeoutMs},
  * extracted from {@code I2PTunnelServerIOStallTimeoutParam#computeTarget}.
  *
  * <p>The regression this pins: the window defaulted to 5s, which is shorter

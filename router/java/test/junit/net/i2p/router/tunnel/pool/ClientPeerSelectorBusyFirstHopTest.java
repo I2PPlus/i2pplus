@@ -12,7 +12,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The first-hop busy guard in {@link ClientPeerSelector#isBusyFirstHop}.
+ * <p>The first-hop busy guard in {@link ClientPeerSelector#isBusyFirstHop}.
  *
  * <p>The executor will not dispatch two build requests onto one first hop, so
  * it asks the pool for the same tunnel behind a different gateway. Until the
@@ -26,14 +26,14 @@ import static org.junit.Assert.assertTrue;
 public class ClientPeerSelectorBusyFirstHopTest {
 
     /**
-     * Runs the checks on the guard that keeps a peer already carrying a build
+     * <p>Runs the checks on the guard that keeps a peer already carrying a build
      * out of gateway selection.
      */
     public ClientPeerSelectorBusyFirstHopTest() {
     }
 
     /**
-     * A distinct, well-formed Hash per index; the content is never inspected.
+     * <p>A distinct, well-formed Hash per index; the content is never inspected.
      *
      * @param i index identifying the peer, written into the last four bytes so
      *          each index gives a different key
@@ -46,13 +46,13 @@ public class ClientPeerSelectorBusyFirstHopTest {
         return Hash.create(buf.array());
     }
 
-    /** Nothing was reported busy, so every candidate stays eligible. */
+    /** <p>Nothing was reported busy, so every candidate stays eligible. */
     @Test
     public void nullBusySetRejectsNobody() {
         assertFalse(ClientPeerSelector.isBusyFirstHop(null, peer(1)));
     }
 
-    /** An empty set is the same answer, reached without a lookup. */
+    /** <p>An empty set is the same answer, reached without a lookup. */
     @Test
     public void emptyBusySetRejectsNobody() {
         Set<Hash> none = Collections.emptySet();
@@ -60,7 +60,7 @@ public class ClientPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * The peer the executor is building to is the one peer that is rejected.
+     * <p>The peer the executor is building to is the one peer that is rejected.
      */
     @Test
     public void busyPeerIsRejected() {
@@ -70,7 +70,7 @@ public class ClientPeerSelectorBusyFirstHopTest {
     }
 
     /**
-     * The guard is about the first hop, not the peer: a peer busy as a gateway
+     * <p>The guard is about the first hop, not the peer: a peer busy as a gateway
      * is still eligible for a middle slot, so only the reported peer is
      * rejected and its neighbours are untouched.
      */

@@ -10,7 +10,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.SecureFileOutputStream;
 
 /**
- * The <code>readme.txt</code> that says what the private key directory holds.
+ * <p>The <code>readme.txt</code> that says what the private key directory holds.
  * The directory is the one place a user has to get right when backing I2P up or
  * moving it, and its contents - one file per destination, plus two backup
  * directories - are not self-explanatory, so the directory describes itself.
@@ -23,13 +23,13 @@ import net.i2p.util.SecureFileOutputStream;
 public class KeyDirReadme {
 
     /**
-     * Name of the file describing the key directory, written in the directory
+     * <p>Name of the file describing the key directory, written in the directory
      * itself so it travels with a backup of it.
      */
     static final String README = "readme.txt";
 
     /**
-     * The lines of the readme, each short enough to read in a terminal. Package
+     * <p>The lines of the readme, each short enough to read in a terminal. Package
      * visible so a test can pin the width and the names it documents.
      */
     static final String[] TEXT = {
@@ -71,7 +71,7 @@ public class KeyDirReadme {
     };
 
     /**
-     * Writes the key directory's readme if it is not there yet. Called on every
+     * <p>Writes the key directory's readme if it is not there yet. Called on every
      * start, so an installation that predates the key directory gets it too.
      *
      * @param ctx the context whose key directory is described
@@ -83,7 +83,7 @@ public class KeyDirReadme {
     }
 
     /**
-     * Writes the readme into one directory, leaving an existing file alone.
+     * <p>Writes the readme into one directory, leaving an existing file alone.
      *
      * @param dir the directory to describe
      * @return true if the readme was written
@@ -105,7 +105,7 @@ public class KeyDirReadme {
     }
 
     /**
-     * Nothing to construct - this is the readme's text and the one call that writes it.
+     * <p>Nothing to construct - this is the readme's text and the one call that writes it.
      */
     private KeyDirReadme() {}
 }

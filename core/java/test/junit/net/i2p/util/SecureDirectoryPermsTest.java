@@ -10,7 +10,7 @@ import java.util.Set;
 import org.junit.Test;
 
 /**
- * Tests for log-directory and log-file permission handling.
+ * <p>Tests for log-directory and log-file permission handling.
  *
  * <p>{@code SecureDirectory} forces a newly created directory to 700, which
  * silently defeated group-readable logs: {@code FileLogWriter} applied 660 to the
@@ -34,7 +34,7 @@ public class SecureDirectoryPermsTest {
     }
 
     /**
-     * A private log directory stays owner-only: the default must not change.
+     * <p>A private log directory stays owner-only: the default must not change.
      *
      * @throws Exception on temp-directory creation or permission readback failure
      */
@@ -60,7 +60,7 @@ public class SecureDirectoryPermsTest {
     }
 
     /**
-     * The regression: a group-accessible log directory must be created 770,
+     * <p>The regression: a group-accessible log directory must be created 770,
      * including the group execute bit that makes the files inside reachable.
      *
      * @throws Exception on temp-directory creation or permission readback failure
@@ -91,7 +91,7 @@ public class SecureDirectoryPermsTest {
     }
 
     /**
-     * mkdirs() must apply the same mode as mkdir().
+     * <p>mkdirs() must apply the same mode as mkdir().
      *
      * @throws Exception on temp-directory creation or permission readback failure
      */
@@ -111,7 +111,7 @@ public class SecureDirectoryPermsTest {
     }
 
     /**
-     * The parent/child constructor overloads must honour the flag too.
+     * <p>The parent/child constructor overloads must honour the flag too.
      *
      * @throws Exception on temp-directory creation or permission readback failure
      */
@@ -131,7 +131,7 @@ public class SecureDirectoryPermsTest {
     }
 
     /**
-     * A 770 parent is exactly what makes a 660 log file reachable by the group,
+     * <p>A 770 parent is exactly what makes a 660 log file reachable by the group,
      * which is the pairing the writer depends on.
      *
      * @throws Exception on temp-directory creation or permission readback failure
@@ -158,7 +158,7 @@ public class SecureDirectoryPermsTest {
     }
 
     /**
-     * A group-readable file inside a 770 directory is genuinely group-openable.
+     * <p>A group-readable file inside a 770 directory is genuinely group-openable.
      *
      * @throws Exception on temp-file creation or permission readback failure
      */

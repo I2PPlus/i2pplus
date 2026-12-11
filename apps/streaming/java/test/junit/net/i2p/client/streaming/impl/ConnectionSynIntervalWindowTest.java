@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins {@link Connection#fitSynBudgetToWindow(int, long, int)}, the sizing of
+ * <p>Pins {@link Connection#fitSynBudgetToWindow(int, long, int)}, the sizing of
  * the SYN retransmit interval on a path with no RTT evidence.
  *
  * <p>A connect with no measurement for its peer keeps the configured initial
@@ -34,17 +34,17 @@ import org.junit.Test;
  */
 public class ConnectionSynIntervalWindowTest {
 
-    /** The production SYN send budget, as shipped. */
+    /** <p>The production SYN send budget, as shipped. */
     private static final int CONFIGURED_SENDS = 12;
 
-    /** The production initial RTO, as shipped. */
+    /** <p>The production initial RTO, as shipped. */
     private static final int INITIAL_RTO = 9000;
 
-    /** The connect window the I2P HTTP proxy measured on a live router. */
+    /** <p>The connect window the I2P HTTP proxy measured on a live router. */
     private static final long PROXY_WINDOW_MS = 57950;
 
     /**
-     * The blind interval must be short enough that the configured probes all
+     * <p>The blind interval must be short enough that the configured probes all
      * fit the window the caller set.
      */
     @Test
@@ -58,7 +58,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * The sizing divides the window by the probe count, rounded up so the last
+     * <p>The sizing divides the window by the probe count, rounded up so the last
      * probe still starts inside the window.
      */
     @Test
@@ -69,7 +69,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * A window long enough to pay for a configured interval that is already
+     * <p>A window long enough to pay for a configured interval that is already
      * plausible for the fabric leaves it alone: this only ever shortens the
      * spacing, never makes the handshake louder.
      */
@@ -81,7 +81,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * A long window buys patience, not silence between probes: the spacing is a
+     * <p>A long window buys patience, not silence between probes: the spacing is a
      * property of the path, so it is capped at
      * {@link Connection#SYN_RTO_NO_EVIDENCE_MAX} however long the window is, and
      * the configured initial RTO is no longer what a long window ends up using.
@@ -106,7 +106,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * The cap is what makes the phase end sooner rather than the probes thin out:
+     * <p>The cap is what makes the phase end sooner rather than the probes thin out:
      * the wall-clock budget is eight probes at the live spacing, so a capped 2s
      * spacing puts all eight on the fabric inside 16s where the window-derived 4s
      * spacing needed 32s, and the caller's retry loop gets its fresh outbound
@@ -129,7 +129,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * A short window cannot push the cadence below the fabric's own round-trip
+     * <p>A short window cannot push the cadence below the fabric's own round-trip
      * floor; the SYN budget then simply runs out before the window does, which
      * is what a caller asking for a third of a second deserves.
      */
@@ -142,7 +142,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * No window, no budget, or a non-positive interval leaves the value
+     * <p>No window, no budget, or a non-positive interval leaves the value
      * untouched — there is nothing to size against.
      */
     @Test
@@ -154,7 +154,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * A smaller configured budget does not stretch the spacing past what the
+     * <p>A smaller configured budget does not stretch the spacing past what the
      * fabric can round trip: sizing for three probes against the proxy's 58s
      * window would say 19s, and the cap holds it to
      * {@link Connection#SYN_RTO_NO_EVIDENCE_MAX}. A configured interval already
@@ -170,7 +170,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * The defect, pinned: the shipped 9s interval against the proxy's 58s
+     * <p>The defect, pinned: the shipped 9s interval against the proxy's 58s
      * window starts only seven probes, so five of the twelve configured sends
      * never happen and the handshake reaches barely two outbound tunnels
      * (rotation is every third send) before the caller gives up.
@@ -183,7 +183,7 @@ public class ConnectionSynIntervalWindowTest {
     }
 
     /**
-     * The capped spacing is shorter than the window, so
+     * <p>The capped spacing is shorter than the window, so
      * {@link Connection#computeSynResendBudget} inflates the send count to cover
      * the window - and that count is not what ends the handshake anyway. The
      * wall-clock budget of {@link Connection#SYN_PHASE_BUDGET_MIN_PROBES} probes

@@ -17,7 +17,7 @@ import net.i2p.update.*;
 import net.i2p.util.EepGet;
 
 /**
- * Task to periodically look for updates to the news.xml, and to keep
+ * <p>Task to periodically look for updates to the news.xml, and to keep
  * track of whether that has an announcement for a new version.
  * <p>
  * Overrides UpdateRunner for convenience, this is not an Updater.
@@ -26,13 +26,13 @@ import net.i2p.util.EepGet;
  */
 public class NewsHandler extends UpdateHandler implements Checker {
 
-    /** Fallback news feed URL for SU3 updates. */
+    /** <p>Fallback news feed URL for SU3 updates. */
     private static final String DEFAULT_BACKUP_NEWS_URL_SU3 = "http://dn3tvalnjz432qkqsvpfdqrwpqkw3ye4n4i2uyfr4jexvo3sp5ka.b32.i2p/news/news.su3";
-    /** Property overriding the fallback news feed URL */
+    /** <p>Property overriding the fallback news feed URL */
     private static final String PROP_BACKUP_NEWS_URL_SU3 = "router.backupNewsURL";
 
     /**
-     * Creates the news update checker for the given update manager.
+     * <p>Creates the news update checker for the given update manager.
      *
      * @param ctx the router context for the news fetcher
      * @param mgr the update manager that runs the fetched update tasks
@@ -42,7 +42,7 @@ public class NewsHandler extends UpdateHandler implements Checker {
     }
 
     /**
-     * This will check for news or router updates (it does the same thing).
+     * <p>This will check for news or router updates (it does the same thing).
      * Should not block.
      * @param currentVersion ignored, stored locally
      */
@@ -58,7 +58,7 @@ public class NewsHandler extends UpdateHandler implements Checker {
     }
 
     /**
-     * CLI fetch.
+     * <p>CLI fetch.
      *
      * @param args command line arguments: -p proxy port, -l language, -u override news URL
      * @since 0.9.57
@@ -122,7 +122,7 @@ public class NewsHandler extends UpdateHandler implements Checker {
     }
 
     /**
-     * CLI fetch.
+     * <p>CLI fetch.
      *
      * @param ctx the context for the HTTP client
      * @param phost the proxy host, or null for no proxy

@@ -24,28 +24,28 @@ import net.i2p.data.DataHelper;
 import net.i2p.util.Translate;
 
 /**
- * Renders the three forms of the /configure page - main settings, torrent
+ * <p>Renders the three forms of the /configure page - main settings, torrent
  * creation filters, and tracker management - and applies submitted settings
  * back to SnarkManager. Extracted wholesale from {@link I2PSnarkServlet}; bodies are
  * verbatim moves qualified for servlet access via {@code srv}.
  */
 class I2PSnarkConfigure {
 
-    /** The servlet whose settings are being edited. */
+    /** <p>The servlet whose settings are being edited. */
     private final I2PSnarkServlet srv;
 
     /**
-     * Bind to the servlet whose protected helpers and settings this renderer calls.
+     * <p>Bind to the servlet whose protected helpers and settings this renderer calls.
      *
      * @param srv the owning servlet, reached for its manager, context path and translation
      */
     I2PSnarkConfigure(I2PSnarkServlet srv) {this.srv = srv;}
 
-    /** Refresh intervals offered on the page, in seconds. */
+    /** <p>Refresh intervals offered on the page, in seconds. */
     private static final int[] times = { 5, 15, 30, 60, 2*60, 5*60, 10*60, 30*60, 60*60, -1 };
 
     /**
-     * Writes the HTML configuration form with all I2PSnark settings.
+     * <p>Writes the HTML configuration form with all I2PSnark settings.
      *
      * @param out the PrintWriter to write the HTML output
      * @param req the HTTP request containing query parameters
@@ -76,7 +76,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * User Interface panel: theme, refresh interval, page size, language,
+     * <p>User Interface panel: theme, refresh interval, page size, language,
      * collapsible panels, filter bar, lightbox, Add/Create persistence.
      *
      * @param buf the HTML of the panel is appended to
@@ -213,7 +213,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Comments &amp; Ratings panel: global toggles and the author name.
+     * <p>Comments &amp; Ratings panel: global toggles and the author name.
      *
      * @param buf the HTML of the panel is appended to
      */
@@ -248,7 +248,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Torrent Options panel: bandwidth, uploaders, open trackers, DHT, auto-start.
+     * <p>Torrent Options panel: bandwidth, uploaders, open trackers, DHT, auto-start.
      *
      * @param buf the HTML of the panel is appended to
      */
@@ -328,7 +328,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Data Storage panel: directories, permissions, preallocation, file cap.
+     * <p>Data Storage panel: directories, permissions, preallocation, file cap.
      *
      * @param buf the HTML of the panel is appended to
      */
@@ -386,7 +386,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Tunnel Configuration panel: destination, hop settings, multi-dest, I2CP.
+     * <p>Tunnel Configuration panel: destination, hop settings, multi-dest, I2CP.
      *
      * @param buf the HTML of the panel is appended to
      */
@@ -529,7 +529,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Browser Integration panel: nonce-free adds, allowed hosts, API key.
+     * <p>Browser Integration panel: nonce-free adds, allowed hosts, API key.
      *
      * @param buf the HTML of the panel is appended to
      * @param req unused, kept for symmetry with the other panel methods
@@ -566,7 +566,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Browser-handler install/update control plus the Save row.
+     * <p>Browser-handler install/update control plus the Save row.
      *
      * @param buf the HTML of the row is appended to
      * @param req the request whose User-Agent decides whether the browser-handler row is shown
@@ -612,7 +612,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * The API key target for the Browser API panel, defaulting to the context name.
+     * <p>The API key target for the Browser API panel, defaulting to the context name.
      *
      * @return the configured target, or the servlet's context name when none is set
      */
@@ -623,7 +623,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Writes the HTML form for managing torrent creation file filters.
+     * <p>Writes the HTML form for managing torrent creation file filters.
      *
      * @param out the PrintWriter to which the HTML output will be written
      * @param req the HttpServletRequest containing the current request parameters
@@ -712,7 +712,7 @@ class I2PSnarkConfigure {
     }
 
     /**
-     * Writes the HTML form for managing trackers with optimized string building.
+     * <p>Writes the HTML form for managing trackers with optimized string building.
      * Minimizes append() calls by batching HTML fragments, and caches collections for efficient lookups.
      *
      * @param out the PrintWriter to which the HTML output will be written
@@ -849,18 +849,18 @@ class I2PSnarkConfigure {
         buf.setLength(0);
     }
 
-    /** Copied from ConfigTunnelsHelper. */
+    /** <p>Copied from ConfigTunnelsHelper. */
     private static final String HOP = "hop";
-    /** Form value naming the tunnel settings section. */
+    /** <p>Form value naming the tunnel settings section. */
     private static final String TUNNEL = "tunnel";
 
-    /** Dummies for translation; prevents the ngettext line below from getting tagged. */
+    /** <p>Dummies for translation; prevents the ngettext line below from getting tagged. */
     private static final String DUMMY0 = "{0} ";
-    /** Placeholder option so a select is never empty. */
+    /** <p>Placeholder option so a select is never empty. */
     private static final String DUMMY1 = "1 ";
 
     /**
-     * Generates HTML for a dropdown selection menu.
+     * <p>Generates HTML for a dropdown selection menu.
      *
      * @param min the minimum value for the dropdown options
      * @param max the maximum value for the dropdown options
@@ -893,7 +893,7 @@ class I2PSnarkConfigure {
         return buf.toString();
     }
     /**
-     * Parses the configuration form POST parameters and applies them via
+     * <p>Parses the configuration form POST parameters and applies them via
      * SnarkManager.
      *
      * @param req the configure-page POST request
@@ -945,11 +945,11 @@ class I2PSnarkConfigure {
                 maxFiles, preallocateFiles, tempDir, torrentDir, preserveFileNames);
     }
 
-    /** Tunnel parameters shown on the config page. */
+    /** <p>Tunnel parameters shown on the config page. */
     private static final String[] iopts = {"inbound.length", "inbound.quantity", "outbound.length", "outbound.quantity" };
 
     /**
-     * Builds the I2CP options string from the individual tunnel quantity and length form
+     * <p>Builds the I2CP options string from the individual tunnel quantity and length form
      * parameters, appended to the free-form "i2cpOpts" value.
      *
      * @param req the HTTP request containing tunnel configuration parameters

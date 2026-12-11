@@ -24,33 +24,33 @@ import net.i2p.data.router.RouterInfo;
 
 // TODO: Don't decompress and recompress RouterInfos at the OBEP and IBGW.
 /**
- * Defines the message a router sends to another router to test the network
+ * <p>Defines the message a router sends to another router to test the network
  * database reachability, as well as the reply message sent back.
  * <p>
  * Could this even change the message length or corrupt things?
 */
 public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     /**
-     * I2NP message type ID for a database store request.
+     * <p>I2NP message type ID for a database store request.
      */
     public final static int MESSAGE_TYPE = 1;
-    /** The key being stored. */
+    /** <p>The key being stored. */
     private Hash _key;
-    /** The entry being stored. */
+    /** <p>The entry being stored. */
     private DatabaseEntry _dbEntry;
-    /** Cached serialization of the message. */
+    /** <p>Cached serialization of the message. */
     private byte[] _byteCache;
-    /** Token identifying the reply to send back. */
+    /** <p>Token identifying the reply to send back. */
     private long _replyToken;
-    /** Tunnel the reply should go back through. */
+    /** <p>Tunnel the reply should go back through. */
     private TunnelId _replyTunnel;
-    /** Gateway the reply should go back to. */
+    /** <p>Gateway the reply should go back to. */
     private Hash _replyGateway;
-    /** True if this message arrived as someone's reply. */
+    /** <p>True if this message arrived as someone's reply. */
     private boolean _receivedAsReply;
 
     /**
-     * Creates a new DatabaseStoreMessage.
+     * <p>Creates a new DatabaseStoreMessage.
      *
      * @param context the I2P app context
      */
@@ -59,7 +59,7 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Defines the key in the network database being stored.
+     * <p>Defines the key in the network database being stored.
      *
      * @return the key, or null if not set
      */
@@ -70,14 +70,14 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Defines the entry in the network database being stored.
+     * <p>Defines the entry in the network database being stored.
      *
      * @return the database entry
      */
     public DatabaseEntry getEntry() {return _dbEntry;}
 
     /**
-     * This also sets the key.
+     * <p>This also sets the key.
      *
      * @param entry the entry to store
      * @throws IllegalStateException if data previously set, to protect saved checksum
@@ -88,7 +88,7 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * If a reply is desired, this token specifies the message ID that should
+     * <p>If a reply is desired, this token specifies the message ID that should
      * be used for a DeliveryStatusMessage to be sent to the reply tunnel on the
      * reply gateway.
      *
@@ -97,7 +97,7 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     public long getReplyToken() {return _replyToken;}
 
     /**
-     * Update the reply token.
+     * <p>Update the reply token.
      *
      * @param token message ID to correlate a DeliveryStatusMessage with, 0 if no reply is needed
      * @throws IllegalArgumentException if the token is out of range (min=0, max=I2NPMessage.MAX_ID_VALUE)
@@ -110,32 +110,32 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The tunnel to send the reply through, or null if no reply is requested.
+     * <p>The tunnel to send the reply through, or null if no reply is requested.
      *
      * @return the reply tunnel, or null
      */
     public TunnelId getReplyTunnel() {return _replyTunnel;}
     /**
-     * Assigns the tunnel to send the reply through.
+     * <p>Assigns the tunnel to send the reply through.
      *
      * @param id the reply tunnel
      */
     public void setReplyTunnel(TunnelId id) {_replyTunnel = id;}
     /**
-     * The gateway to send the reply to, or null if no reply is requested.
+     * <p>The gateway to send the reply to, or null if no reply is requested.
      *
      * @return the reply gateway, or null
      */
     public Hash getReplyGateway() {return _replyGateway;}
     /**
-     * Assigns the gateway to send the reply to.
+     * <p>Assigns the gateway to send the reply to.
      *
      * @param peer the reply gateway
      */
     public void setReplyGateway(Hash peer) {_replyGateway = peer;}
 
     /**
-     * If true, we received this by searching for it.
+     * <p>If true, we received this by searching for it.
      * Note that searches may query multiple peers in parallel;
      * only the first reply may have this set, and a reply
      * received after the reply job times out will not have this set.
@@ -147,14 +147,14 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     public boolean getReceivedAsReply() {return _receivedAsReply;}
 
     /**
-     * Records that this message was received by searching for it.
+     * <p>Records that this message was received by searching for it.
      *
      * @since 0.9.58
      */
     public void setReceivedAsReply() {_receivedAsReply = true;}
 
     /**
-     * Reads the message fields from the byte array.
+     * <p>Reads the message fields from the byte array.
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         if (type != MESSAGE_TYPE) throw new I2NPMessageException("Message type is incorrect for this message");
@@ -221,7 +221,7 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Calculate the message body's length (not including the header and footer).
+     * <p>Calculate the message body's length (not including the header and footer).
      *
      * @return the length of the message body
      * @throws IllegalStateException if the entry is not set
@@ -246,7 +246,7 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
         return len;
     }
 
-    /** Write the message body to the output array, starting at the given index. */
+    /** <p>Write the message body to the output array, starting at the given index. */
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
         if (_dbEntry == null) {throw new I2NPMessageException("Missing entry");}
         int type = _dbEntry.getType();
@@ -281,14 +281,14 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * The message type.
+     * <p>The message type.
      *
      * @return the I2NP message type ID, {@link #MESSAGE_TYPE}
      */
     public int getType() {return MESSAGE_TYPE;}
 
     /**
-     * Hash code calculated from the message fields.
+     * <p>Hash code calculated from the message fields.
      *
      * @return the hash code
      */
@@ -302,7 +302,7 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * Compares this message to another for equality of all fields.
+     * <p>Compares this message to another for equality of all fields.
      */
     @Override
     public boolean equals(Object object) {
@@ -317,7 +317,7 @@ public class DatabaseStoreMessage extends FastI2NPMessageImpl {
     }
 
     /**
-     * String form of the message, suitable for debugging.
+     * <p>String form of the message, suitable for debugging.
      */
     @Override
     public String toString() {

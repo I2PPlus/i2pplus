@@ -14,7 +14,7 @@ import org.junit.Test;
 import net.i2p.data.Hash;
 
 /**
- * Tests that an access list read failure keeps the last good list in force, and
+ * <p>Tests that an access list read failure keeps the last good list in force, and
  * that the reload decision is driven by the file's own timestamp rather than the
  * wall clock.
  *
@@ -22,21 +22,21 @@ import net.i2p.data.Hash;
  */
 public class AccessListReloadTest {
 
-    /** One valid destination entry for the test list. */
+    /** <p>One valid destination entry for the test list. */
     private static final String B32_ONE = "gbbkv6ordyceofn542c2aa2o24s77mbis3pzio77yegf4glqsmwq.b32.i2p";
 
-    /** A second valid entry, differing from the first in its leading character. */
+    /** <p>A second valid entry, differing from the first in its leading character. */
     private static final String B32_TWO = "hbbkv6ordyceofn542c2aa2o24s77mbis3pzio77yegf4glqsmwq.b32.i2p";
 
     /**
-     * A fixture group for reading an access list; it holds no state.
+     * <p>A fixture group for reading an access list; it holds no state.
      *
      * @since 0.9.72+
      */
     public AccessListReloadTest() {}
 
     /**
-     * The entries in the file are the entries the filter enforces.
+     * <p>The entries in the file are the entries the filter enforces.
      *
      * @throws Exception if the temporary list file cannot be created or written
      */
@@ -55,7 +55,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * The defect this guards: the list was cleared and the "already loaded" stamp
+     * <p>The defect this guards: the list was cleared and the "already loaded" stamp
      * advanced before the file was opened, so one failed read left the filter with
      * no entries and made the empty result look current.
      *
@@ -93,7 +93,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * A list that has never been read is a policy that did not load, so the
+     * <p>A list that has never been read is a policy that did not load, so the
      * failure is reported to the caller and the tunnel startup path can fail
      * closed instead of running with nothing denied.
      *
@@ -119,7 +119,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * The defect: a list that was read once and then disappeared - a volume not
+     * <p>The defect: a list that was read once and then disappeared - a volume not
      * mounted yet, a mv-away by a job that regenerates it - contributed nothing to
      * the reload, which then dropped every entry it owned, so the deny entry was
      * let through and the throttle entry unthrottled for as long as the file was
@@ -156,7 +156,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * A list that has never existed is not a policy that went missing: a
+     * <p>A list that has never existed is not a policy that went missing: a
      * recorder's file is only written once something breaches, so an empty result
      * is the right answer and nothing is thrown.
      *
@@ -173,7 +173,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * A file rewritten with an older timestamp than the clock must still be
+     * <p>A file rewritten with an older timestamp than the clock must still be
      * re-read: stamping the load with the wall clock made the file look newer than
      * it was and skipped the change.
      *
@@ -201,7 +201,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * An unchanged file is served from the snapshot rather than re-read, which is
+     * <p>An unchanged file is served from the snapshot rather than re-read, which is
      * what keeps the 5 second sync cycle cheap.
      *
      * @throws Exception if the temporary list file cannot be created or written
@@ -227,7 +227,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * A list edited on Windows ends its lines with a CR, and the entry parser
+     * <p>A list edited on Windows ends its lines with a CR, and the entry parser
      * wants exactly 60 characters, so entries are trimmed and comments and blank
      * lines are skipped rather than logged as invalid.
      *
@@ -251,7 +251,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * Write a new access list file holding the given entries.
+     * <p>Write a new access list file holding the given entries.
      *
      * @param entries destination entries to write, one per line
      * @return the temporary file, which the caller deletes when done
@@ -264,7 +264,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * Replace the contents of the access list file.
+     * <p>Replace the contents of the access list file.
      *
      * @param file file to write
      * @param entries destination entries to write, one per line
@@ -279,7 +279,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * Whether the file can still be opened for reading.
+     * <p>Whether the file can still be opened for reading.
      *
      * @param file file to try
      * @return true if opening it succeeded
@@ -293,7 +293,7 @@ public class AccessListReloadTest {
     }
 
     /**
-     * The hash a destination entry parses to.
+     * <p>The hash a destination entry parses to.
      *
      * @param b32 the entry as written in the list file
      * @return the destination hash

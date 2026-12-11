@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 
 /**
- * Tests the counters behind the slow-decrypt ordering.
+ * <p>Tests the counters behind the slow-decrypt ordering.
  * <p>
  * preferRatchet() both decides and rolls the sampling window over, and it did
  * both without a shadow of a doubt: read both counters, then set both to zero.
@@ -27,7 +27,7 @@ import org.junit.Test;
 public class MuxedDecryptOrderCountersTest {
 
     /**
-     * A hybrid with mocked delegates - the counters live in the muxer itself.
+     * <p>A hybrid with mocked delegates - the counters live in the muxer itself.
      *
      * @return a fresh MuxedPQSKM
      */
@@ -36,7 +36,7 @@ public class MuxedDecryptOrderCountersTest {
     }
 
     /**
-     * Read one of the muxer's counters.
+     * <p>Read one of the muxer's counters.
      *
      * @param muxed the instance to read
      * @param name the counter's field name
@@ -51,7 +51,7 @@ public class MuxedDecryptOrderCountersTest {
     }
 
     /**
-     * A window is only restarted when both paths have said something and the
+     * <p>A window is only restarted when both paths have said something and the
      * pair has actually filled up. A one-sided flood must not wipe a window that
      * still describes the other path.
      */
@@ -71,7 +71,7 @@ public class MuxedDecryptOrderCountersTest {
     }
 
     /**
-     * The ordering discounts the slower path by its factor, at the boundary.
+     * <p>The ordering discounts the slower path by its factor, at the boundary.
      */
     @Test
     public void testOrderingBoundaryPerFactor() {
@@ -89,7 +89,7 @@ public class MuxedDecryptOrderCountersTest {
     }
 
     /**
-     * Rolling a counter over only takes if nothing was recorded since the value
+     * <p>Rolling a counter over only takes if nothing was recorded since the value
      * the decision was taken on. This is the lost-count fix: the old set(0)
      * discarded whatever a concurrent decrypt had added in the meantime.
      */
@@ -105,7 +105,7 @@ public class MuxedDecryptOrderCountersTest {
     }
 
     /**
-     * The same contract on the PQ muxer, whose counters are the ones the ratio
+     * <p>The same contract on the PQ muxer, whose counters are the ones the ratio
      * log line used to reset.
      */
     @Test
@@ -118,7 +118,7 @@ public class MuxedDecryptOrderCountersTest {
     }
 
     /**
-     * Reporting the current preference must not consume the rollover. A log line
+     * <p>Reporting the current preference must not consume the rollover. A log line
      * that reset the counters both lost the window and printed a decision the
      * next decrypt would not make.
      *
@@ -149,7 +149,7 @@ public class MuxedDecryptOrderCountersTest {
     }
 
     /**
-     * The real decision does roll the window over, so the ordering keeps
+     * <p>The real decision does roll the window over, so the ordering keeps
      * tracking recent traffic instead of a session-total ratio.
      *
      * @throws Exception if reading the muxer's private counters by reflection

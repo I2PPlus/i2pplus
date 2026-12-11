@@ -18,23 +18,24 @@ import java.util.StringTokenizer;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * A naming service of multiple naming services.
+ * <p>A naming service of multiple naming services.
  * Supports .b32.i2p and {b64} lookups.
  * Supports caching.
  */
 public class MetaNamingService extends DummyNamingService {
 
-    /** Property naming the naming services to use. */
+    /** <p>Property naming the naming services to use. */
     private static final String PROP_NAME_SERVICES = "i2p.nameservicelist";
-    /** The services used when the property is unset. */
+    /** <p>The services used when the property is unset. */
     private static final String DEFAULT_NAME_SERVICES = "net.i2p.client.naming.HostsTxtNamingService";
 
     /**
-     * Chained naming services, in order.
+     * <p>Chained naming services, in order.
      */
     protected final List<NamingService> _services;
 
     /**
+     * <p>
      * Adds the services from the {@code i2p.nameservicelist} property, in order, as chained services.
      *
      * @param context the application context
@@ -54,7 +55,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * Create a new meta naming service with the specified services.
+     * <p>Create a new meta naming service with the specified services.
      *
      * @param context the app context every wrapped naming service reads its
      *                configuration from
@@ -134,7 +135,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * Stores in the last service.
+     * <p>Stores in the last service.
      */
     @Override
     public boolean put(String hostname, Destination d, Properties options) {
@@ -146,7 +147,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * Stores in the last service.
+     * <p>Stores in the last service.
      */
     @Override
     public boolean putIfAbsent(String hostname, Destination d, Properties options) {
@@ -157,7 +158,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * Removes from all services.
+     * <p>Removes from all services.
      */
     @Override
     public boolean remove(String hostname, Properties options) {
@@ -170,7 +171,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * All services aggregated.
+     * <p>All services aggregated.
      * @return the hostname to destination mapping merged from every delegate service
      */
     @Override
@@ -183,7 +184,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * All services aggregated.
+     * <p>All services aggregated.
      *
      * @return the base64 entries
      * @since 0.9.20
@@ -198,7 +199,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * All services aggregated.
+     * <p>All services aggregated.
      * @return the hostnames known to every delegate service, merged into one set
      */
     @Override
@@ -211,7 +212,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * All services aggregated.
+     * <p>All services aggregated.
      * Duplicates not removed (for efficiency).
      *
      * @since 0.9.20
@@ -224,7 +225,7 @@ public class MetaNamingService extends DummyNamingService {
     }
 
     /**
-     * All services aggregated.
+     * <p>All services aggregated.
      */
     @Override
     public int size(Properties options) {

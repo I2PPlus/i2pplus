@@ -13,7 +13,7 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The throttled entry for a delivery instruction that names tunnel 0.
+ * <p>The throttled entry for a delivery instruction that names tunnel 0.
  *
  * <p>It is throttled to one line per window, so the fields it carries are the
  * whole finding. Two of them did not say what they claimed: the {@code Type:}
@@ -26,24 +26,24 @@ import org.junit.Test;
  */
 public class FragmentHandlerLogFormatTest {
 
-    /** Runs the cases; it holds no state of its own. */
+    /** <p>Runs the cases; it holds no state of its own. */
     public FragmentHandlerLogFormatTest() {}
 
-    /** A router hash with a fixed short form, so the entry can be pinned exactly. */
+    /** <p>A router hash with a fixed short form, so the entry can be pinned exactly. */
     private static final Hash ROUTER = filled((byte) 0x11);
 
-    /** Any bracketed run in the entry, of which there must be exactly one. */
+    /** <p>Any bracketed run in the entry, of which there must be exactly one. */
     private static final Pattern BRACKET = Pattern.compile("\\[([^\\]]+)\\]");
 
-    /** The alphabet a router hash is written in, as the log viewer parses it. */
+    /** <p>The alphabet a router hash is written in, as the log viewer parses it. */
     private static final Pattern ROUTER_FORM = Pattern.compile("[A-Za-z0-9~\\-]{6}");
 
-    /** The entry's first line, which the fix left alone. */
+    /** <p>The entry's first line, which the fix left alone. */
     private static final String FIRST_LINE =
         "Dropping messages at the tunnel endpoint -> Delivery instruction to tunnel 0";
 
     /**
-     * The entry, in full, for a fragmented instruction at an inbound gateway.
+     * <p>The entry, in full, for a fragmented instruction at an inbound gateway.
      */
     @Test
     public void fragmentedEntryAtAnInboundGateway() {
@@ -54,7 +54,7 @@ public class FragmentHandlerLogFormatTest {
     }
 
     /**
-     * An outbound endpoint is delivering to a destination, not on behalf of a
+     * <p>An outbound endpoint is delivering to a destination, not on behalf of a
      * gateway, and the entry says which.
      */
     @Test
@@ -65,7 +65,7 @@ public class FragmentHandlerLogFormatTest {
     }
 
     /**
-     * The one bracketed value is the router in the 6-character base64 form. The
+     * <p>The one bracketed value is the router in the 6-character base64 form. The
      * 8-character base32 form is what the console linkifier reads as a lease set,
      * and that is what this entry used to print.
      */
@@ -81,7 +81,7 @@ public class FragmentHandlerLogFormatTest {
     }
 
     /**
-     * A message id is a value, not a link, so it is a plain segment - a bracketed
+     * <p>A message id is a value, not a link, so it is a plain segment - a bracketed
      * {@code [MsgID 12]} squats on the one form the log viewer parses.
      */
     @Test
@@ -92,7 +92,7 @@ public class FragmentHandlerLogFormatTest {
     }
 
     /**
-     * An unfragmented instruction has no message id at all, so none is printed -
+     * <p>An unfragmented instruction has no message id at all, so none is printed -
      * the -1 the parser leaves behind is not a measurement.
      */
     @Test
@@ -105,7 +105,7 @@ public class FragmentHandlerLogFormatTest {
     }
 
     /**
-     * The delivery type is fixed by the branch that logs this, and the byte that
+     * <p>The delivery type is fixed by the branch that logs this, and the byte that
      * used to be printed there is payload. Neither belongs in the entry.
      */
     @Test
@@ -116,7 +116,7 @@ public class FragmentHandlerLogFormatTest {
     }
 
     /**
-     * Every emitted line stays inside the log line budget.
+     * <p>Every emitted line stays inside the log line budget.
      */
     @Test
     public void everyLineFitsTheBudget() {

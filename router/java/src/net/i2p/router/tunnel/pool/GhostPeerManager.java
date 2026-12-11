@@ -13,7 +13,7 @@ import net.i2p.router.peermanager.ProfileOrganizer;
 import net.i2p.util.Log;
 
 /**
- * Temporarily excludes unresponsive peers from tunnel build selection.
+ * <p>Temporarily excludes unresponsive peers from tunnel build selection.
  * <p>A peer is excluded only after
  * {@code i2p.tunnel.ghostPeer.timeoutThreshold} consecutive timeouts
  * (strikes); earlier timeouts are tracked but do not exclude the peer on their
@@ -55,15 +55,15 @@ import net.i2p.util.Log;
  * @since 0.9.68+
  */
 public class GhostPeerManager {
-    /** Logger for the ghost peer manager. */
+    /** <p>Logger for the ghost peer manager. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The marked peers, by hash. */
+    /** <p>The marked peers, by hash. */
     private final ConcurrentHashMap<Hash, GhostMark> _ghostMarks;
 
 /**
- * Default exclusion length. Long enough to sit out the burst of builds that
+ * <p>Default exclusion length. Long enough to sit out the burst of builds that
  * follows one failure, short enough that a peer proven live by a later
  * success is back in tier rotation within a minute or two.
  *
@@ -72,7 +72,7 @@ public class GhostPeerManager {
 static final int DEFAULT_COOLDOWN_MS = 90 * 1000;
 
 /**
- * Reads the timeout count that marks a peer.
+ * <p>Reads the timeout count that marks a peer.
  * <p>Two consecutive timeouts, not one. A build timeout is the commonest
  * transient outcome of asking a peer for a tunnel on a congested path — a
  * router measured at 52% build success times out on roughly half of its
@@ -91,7 +91,7 @@ private static int getTimeoutThreshold(RouterContext ctx) {
     }
 
 /**
- * Least strikes that exclude a peer on ambiguous evidence alone.
+ * <p>Least strikes that exclude a peer on ambiguous evidence alone.
  * <p>Higher than {@code i2p.tunnel.ghostPeer.timeoutThreshold} by design. A peer
  * with an established session that took a build request and never answered it may
  * be at fault, or the request may have died inside the peer, or the reply may have
@@ -110,7 +110,7 @@ private static int getAmbiguousTimeoutThreshold(RouterContext ctx) {
     }
 
 /**
- * Strikes a peer needs before ambiguous no-replies exclude it. Package-visible so
+ * <p>Strikes a peer needs before ambiguous no-replies exclude it. Package-visible so
  * tests can pin it against the unambiguous threshold of 2.
  *
  * @since 0.9.72+
@@ -118,7 +118,7 @@ private static int getAmbiguousTimeoutThreshold(RouterContext ctx) {
 static final int AMBIGUOUS_THRESHOLD_DEFAULT = 4;
 
 /**
- * Reads the ghost peer cooldown time.
+ * <p>Reads the ghost peer cooldown time.
  *
  * @param ctx the router context
  * @return the cooldown, in ms, clamped to a sane range
@@ -128,7 +128,7 @@ private static long getCooldownMs(RouterContext ctx) {
     }
 
 /**
- * Checks whether the build success rate means an attack.
+ * <p>Checks whether the build success rate means an attack.
  *
  * @param buildSuccess the cached tunnel build success rate
  * @return true if the rate is below the attack threshold
@@ -138,13 +138,13 @@ private static boolean isUnderAttack(double buildSuccess) {
     }
 
     /**
-     * Hard bound on tracked marks; package-visible so tests can pin the
+     * <p>Hard bound on tracked marks; package-visible so tests can pin the
      * eviction bound against it.
      */
     static final int MAX_TRACKED_PEERS = 1024;
 
     /**
- * Window in which repeat timeouts keep counting toward
+ * <p>Window in which repeat timeouts keep counting toward
  * {@code i2p.tunnel.ghostPeer.timeoutThreshold}. After this long without a
  * fresh timeout the strike count resets, so a peer that recovered and later has
  * one bad day starts the count over rather than being excluded on its first
@@ -157,14 +157,14 @@ private static boolean isUnderAttack(double buildSuccess) {
  */
 static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
 
-    /** Silence between the ghost peer warning logs. */
+    /** <p>Silence between the ghost peer warning logs. */
     private static final long GHOST_WARN_INTERVAL_MS = 60 * 1000L;
 
-    /** When the ghost peer warning was last logged. */
+    /** <p>When the ghost peer warning was last logged. */
     private volatile long _lastGhostWarnTime;
 
     /**
-     * Immutable (active count, sweep deadline) pair written under
+     * <p>Immutable (active count, sweep deadline) pair written under
      * {@code synchronized (this)} and read lock-free, so the two fields can
      * never be observed torn.  The deadline is the earliest expiry among
      * active marks (Long.MAX_VALUE when none), which makes it the validity
@@ -173,15 +173,15 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
      */
     private volatile CountSnapshot _activeSnapshot = new CountSnapshot(0, 0L);
 
-    /** Counts captured at one point in time. */
+    /** <p>Counts captured at one point in time. */
     private static final class CountSnapshot {
-        /** Marks active at the snapshot. */
+        /** <p>Marks active at the snapshot. */
         final int active;
-        /** Marks expiring by the snapshot time. */
+        /** <p>Marks expiring by the snapshot time. */
         final long due;
 
         /**
-         * Records one count snapshot.
+         * <p>Records one count snapshot.
          *
          * @param active the marks active at the snapshot
          * @param due the marks expiring by the snapshot time
@@ -193,13 +193,13 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Marks evicted above {@link #MAX_TRACKED_PEERS} go down to this headroom
+     * <p>Marks evicted above {@link #MAX_TRACKED_PEERS} go down to this headroom
      * so a burst of new timeouts does not force a full evict pass per mark.
      */
     private static final int EVICTION_HEADROOM = 32;
 
     /**
-     * Hard bound on *active* exclusions.  Excluded peers are also gated out of
+     * <p>Hard bound on *active* exclusions.  Excluded peers are also gated out of
      * tier selection, so an unbounded active set starves the candidate pool:
      * observed as hundreds of "Skipping ghost peer" lines and "All selected
      * peers were ghosts" build failures.  Keeping the active set well below the
@@ -210,7 +210,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     static final int MAX_ACTIVE_GHOSTS = 128;
 
     /**
-     * Active exclusions are evicted down to this headroom, mirroring
+     * <p>Active exclusions are evicted down to this headroom, mirroring
      * {@link #EVICTION_HEADROOM}, so a sustained timeout storm pays for a full
      * count rescan every few marks rather than on every mark.
      * @since 0.9.71+
@@ -218,7 +218,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     private static final int ACTIVE_EVICTION_HEADROOM = 16;
 
     /**
-     * Sweep deadlines are rounded up to this many milliseconds.  Marks expire
+     * <p>Sweep deadlines are rounded up to this many milliseconds.  Marks expire
      * at whatever offset the timeout landed on; without bucketing, a hundred
      * staggered expiries would force a full map rescan per distinct millisecond
      * as {@link #getGhostCount} is polled.  Bucketing costs at most this much
@@ -229,20 +229,20 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     static final long COUNT_GRANULARITY_MS = 1000L;
 
     /**
-     * One ghost mark: exclusion expiry (snapshotted at mark time), the repeat
+     * <p>One ghost mark: exclusion expiry (snapshotted at mark time), the repeat
      * offense count that produced it, and when it was written so the count can
      * decay.
      */
     private static final class GhostMark {
-        /** When the mark expires. */
+        /** <p>When the mark expires. */
         final long until;
-        /** Times the peer was marked. */
+        /** <p>Times the peer was marked. */
         final int offenses;
-        /** When the mark was applied. */
+        /** <p>When the mark was applied. */
         final long markedAt;
 
         /**
-         * Records one peer mark.
+         * <p>Records one peer mark.
          *
          * @param until when the mark expires
          * @param offenses the number of times the peer was marked
@@ -256,7 +256,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Eviction order by expiry ascending: expired marks sort first (oldest
+     * <p>Eviction order by expiry ascending: expired marks sort first (oldest
      * expiry first, so they go in the order they lapsed), followed by active
      * marks nearest to lapsing.  Keying on the expiry rather than the mark time
      * keeps whichever exclusions have the most protection left. A 4× escalated
@@ -267,7 +267,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
         Comparator.comparingLong((Map.Entry<Hash, GhostMark> e) -> e.getValue().until);
 
     /**
-     * Create a ghost peer manager.
+     * <p>Create a ghost peer manager.
      *
      * @param context the router context
      */
@@ -278,7 +278,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Record that a peer timed out during tunnel build.
+     * <p>Record that a peer timed out during tunnel build.
      * <p>The peer is excluded only once its strike count reaches the
      * configured threshold ({@code i2p.tunnel.ghostPeer.timeoutThreshold},
      * at least 1). Earlier strikes are recorded without excluding it, so the
@@ -296,7 +296,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Count a no-reply from a peer the evidence does not indict - it had a
+     * <p>Count a no-reply from a peer the evidence does not indict - it had a
      * session, it took the request, and the reply is missing for reasons that may
      * be nobody's fault at all.
      * <p>Counted, not dropped. The strike is recorded against the peer, and the
@@ -313,7 +313,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Count one no-reply against a peer and exclude it once the strikes reach
+     * <p>Count one no-reply against a peer and exclude it once the strikes reach
      * {@code threshold}. See {@link #recordTimeout(Hash)} for what a strike does.
      *
      * @param peer the router hash of the peer that did not answer; our own hash is ignored
@@ -374,7 +374,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Offense count for a repeat timeout: previous count plus one, reset to
+     * <p>Offense count for a repeat timeout: previous count plus one, reset to
      * zero when the previous mark is older than the decay window (or the
      * clock moved backwards).  Pure decision helper.
      *
@@ -394,7 +394,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Debug detail plus the once-per-minute warn summary.  Caller must hold
+     * <p>Debug detail plus the once-per-minute warn summary.  Caller must hold
      * {@code this} — the warn path both reads and writes the rate-limit stamp,
      * and callers are already inside the section that owns the map mutation, so
      * folding it in avoids a second acquisition per marked peer.
@@ -423,7 +423,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Apply one mark insertion to the cached active count: +1 when the peer
+     * <p>Apply one mark insertion to the cached active count: +1 when the peer
      * becomes newly excluded, −1 when it stops being excluded, and no change
      * when it was and still is (or was not and still is not).  The deadline
      * only ever moves earlier — pushing it out would risk serving a stale count
@@ -448,7 +448,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Round a sweep deadline up to the next {@link #COUNT_GRANULARITY_MS}
+     * <p>Round a sweep deadline up to the next {@link #COUNT_GRANULARITY_MS}
      * boundary, so the cache is recomputed at most once per bucket instead of
      * once per distinct expiry millisecond.  Idempotent; {@code Long.MAX_VALUE}
      * (no active marks) passes through untouched.
@@ -466,7 +466,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Enforce {@link #MAX_ACTIVE_GHOSTS}: a burst of timeouts that excludes
+     * <p>Enforce {@link #MAX_ACTIVE_GHOSTS}: a burst of timeouts that excludes
      * enough of the reachable set makes tier selection return nothing. The
      * exclusion intended to protect the build instead starves it (seen as
      * "All selected peers were ghosts").  Deactivate the excess, dropping the
@@ -507,7 +507,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Enforce {@link #MAX_TRACKED_PEERS} as a hard bound.  Triggered only once
+     * <p>Enforce {@link #MAX_TRACKED_PEERS} as a hard bound.  Triggered only once
      * the bound is actually reached, then evicted down to the headroom, so the
      * headroom really is the number of inserts absorbed before the next pass
      * rather than the point the pass starts at.  Eviction order is
@@ -533,7 +533,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Record successful tunnel participation by a peer.
+     * <p>Record successful tunnel participation by a peer.
      * Clears ghost status immediately, including its offense history. A peer
      * that just routed a tunnel is proven live.
      * <p>Called for every peer on every successful build, so the overwhelming
@@ -557,7 +557,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Check if a peer should be excluded from tunnel selection.
+     * <p>Check if a peer should be excluded from tunnel selection.
      * Expired marks are left in place (not evicted) so their strike count
      * survives toward {@code i2p.tunnel.ghostPeer.timeoutThreshold}; they
      * report {@code false} here and count as inactive in {@link #getGhostCount}.
@@ -573,7 +573,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * The configured timeout threshold: consecutive strikes required
+     * <p>The configured timeout threshold: consecutive strikes required
      * before a peer is excluded (values below 1 are treated as 1 by
      * {@link #recordTimeout}).
      *
@@ -584,7 +584,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Clear ghost status for a peer (manual intervention).
+     * <p>Clear ghost status for a peer (manual intervention).
      *
      * @param peer the router hash whose ghost mark should be removed
      */
@@ -598,7 +598,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Count of currently excluded ghost peers (active marks only — expired
+     * <p>Count of currently excluded ghost peers (active marks only — expired
      * or sub-threshold entries retained for offense history are not counted).
      * A single volatile read while the cached count is within its deadline;
      * an exact rescan only once the bucketed deadline passes.  Deliberately
@@ -620,7 +620,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Count of active ghost exclusions whose peer sits in the fast or
+     * <p>Count of active ghost exclusions whose peer sits in the fast or
      * high-capacity tier, a peer in both tiers counted once.
      * <p>Needed to pair with {@link ProfileOrganizer#getFastOrHighCapCount}: an
      * all-tier ghost count divided by a tier size overstates, because most marks
@@ -646,7 +646,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Number of tracked marks, active or not (exposed for tests).
+     * <p>Number of tracked marks, active or not (exposed for tests).
      * Bounded by {@link #MAX_TRACKED_PEERS} plus in-flight inserts.
      *
      * @return the size of the mark map
@@ -657,7 +657,7 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
     }
 
     /**
-     * Recompute and publish the active count; caller must hold {@code this}.
+     * <p>Recompute and publish the active count; caller must hold {@code this}.
      * The deadline is the earliest expiry among active marks, bucketed up to
      * {@link #COUNT_GRANULARITY_MS}, so the cache is self-invalidating within
      * one bucket of the soonest exclusion lapsing without forcing a rescan per

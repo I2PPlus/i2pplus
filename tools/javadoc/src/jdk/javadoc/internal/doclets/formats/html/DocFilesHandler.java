@@ -54,7 +54,7 @@ import jdk.javadoc.internal.html.HtmlTag;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * A class to handle any files, including HTML files, found in the {@code doc-files}
+ * <p>A class to handle any files, including HTML files, found in the {@code doc-files}
  * subdirectory for any given package.
  */
 public class DocFilesHandler {
@@ -68,7 +68,7 @@ public class DocFilesHandler {
     private final WriterFactory writerFactory;
 
     /**
-     * Constructor to construct the DocFilesHandler object.
+     * <p>Constructor to construct the DocFilesHandler object.
      *
      * @param configuration the configuration of this doclet.
      * @param element the containing element of the doc-files.
@@ -104,7 +104,7 @@ public class DocFilesHandler {
     }
 
     /**
-     * Copy doc-files directory and its contents from the source
+     * <p>Copy doc-files directory and its contents from the source
      * elements directory to the generated documentation directory.
      *
      * @throws DocletException if there is a problem while copying
@@ -196,6 +196,7 @@ public class DocFilesHandler {
     }
 
     /**
+     * <p>
      * A writer to write out the processed form of an HTML file found in the {@code doc-files} subdirectory
      * for a module or package.
      */
@@ -203,7 +204,7 @@ public class DocFilesHandler {
         private final DocFileElement dfElement;
 
         /**
-         * Constructor.
+         * <p>Constructor.
          *
          * @param configuration the configuration of this doclet
          * @param path          the file to be generated

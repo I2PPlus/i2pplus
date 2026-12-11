@@ -10,19 +10,20 @@
 package freenet.support.CPUInformation;
 
 /**
- * An interface for classes that provide lowlevel information about Intel CPU's
+ * <p>An interface for classes that provide lowlevel information about Intel CPU's
  *
  */
 public interface IntelCPUInfo extends CPUInfo {
 
     /**
-     * Returns whether the CPU is at least a Pentium CPU.
+     * <p>Returns whether the CPU is at least a Pentium CPU.
      *
      * @return true if the CPU is at least a Pentium CPU
      */
     public boolean IsPentiumCompatible();
 
     /**
+     * <p>
      * Returns whether the CPU is at least a Pentium which implements the MMX instruction/feature set.
      *
      * @return true if the CPU is at least a Pentium MMX compatible CPU
@@ -30,7 +31,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsPentiumMMXCompatible();
 
     /**
-     * Returns whether the CPU implements at least the p6 instruction set (Pentium II or better).
+     * <p>Returns whether the CPU implements at least the p6 instruction set (Pentium II or better).
      * Please note that an PentimPro CPU causes/should cause this method to return false (due to that CPU using a
      * very early implementation of the p6 instruction set. No MMX etc.)
      *
@@ -39,6 +40,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsPentium2Compatible();
 
     /**
+     * <p>
      * Returns whether the CPU implements at least a Pentium III level of the p6 instruction/feature set.
      *
      * @return true if the CPU implements at least a Pentium III level
@@ -46,7 +48,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsPentium3Compatible();
 
     /**
-     * Returns whether the CPU implements at least a Pentium IV level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a Pentium IV level instruction/feature set.
      * Supports the SSE 2 instructions. Does not necessarily support SSE 3.
      *
      * @return true if the CPU implements at least a Pentium IV level
@@ -54,14 +56,14 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsPentium4Compatible();
 
     /**
-     * Returns whether the CPU implements at least a Pentium M level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a Pentium M level instruction/feature set.
      *
      * @return true if the CPU implements at least a Pentium M level
      */
     public boolean IsPentiumMCompatible();
 
     /**
-     * Returns whether the CPU implements at least an Atom level instruction/feature set.
+     * <p>Returns whether the CPU implements at least an Atom level instruction/feature set.
      * Supports the SSE 2 and SSE 3 instructions.
      *
      * @return true if the CPU implements at least an Atom level instruction/feature set
@@ -69,7 +71,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsAtomCompatible();
 
     /**
-     * Returns whether the CPU implements at least a Core2 level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a Core2 level instruction/feature set.
      * Supports the SSE 3 instructions.
      *
      * @return true if the CPU implements at least a Core2 level instruction/feature set
@@ -77,7 +79,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsCore2Compatible();
 
     /**
-     * Returns whether the CPU implements at least a Corei level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a Corei level instruction/feature set.
      * Supports the SSE 3, 4.1, 4.2 instructions.
      * In general, this requires 45nm or smaller process.
      *
@@ -88,7 +90,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsCoreiCompatible();
 
     /**
-     * Returns whether the CPU implements at least a SandyBridge level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a SandyBridge level instruction/feature set.
      * Supports the SSE 3, 4.1, 4.2 instructions.
      * Supports the AVX 1 instructions.
      * In general, this requires 32nm or smaller process.
@@ -99,7 +101,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsSandyCompatible();
 
     /**
-     * Returns whether the CPU implements at least a IvyBridge level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a IvyBridge level instruction/feature set.
      * Supports the SSE 3, 4.1, 4.2 instructions.
      * Supports the AVX 1 instructions.
      * In general, this requires 22nm or smaller process.
@@ -114,7 +116,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsIvyCompatible();
 
     /**
-     * Returns whether the CPU implements at least a Haswell level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a Haswell level instruction/feature set.
      * Supports the SSE 3, 4.1, 4.2 instructions.
      * Supports the AVX 1, 2 instructions.
      * Supports the BMI 1, 2 instructions.
@@ -135,7 +137,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsHaswellCompatible();
 
     /**
-     * Returns whether the CPU implements at least a Broadwell level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a Broadwell level instruction/feature set.
      * Supports the SSE 3, 4.1, 4.2 instructions.
      * Supports the AVX 1, 2 instructions.
      * In general, this requires 14nm or smaller process.
@@ -157,7 +159,7 @@ public interface IntelCPUInfo extends CPUInfo {
     public boolean IsBroadwellCompatible();
 
     /**
-     * Returns whether the CPU implements at least a Skylake level instruction/feature set.
+     * <p>Returns whether the CPU implements at least a Skylake level instruction/feature set.
      * Supports the AVX-512 instructions.
      *
      * @return true if the CPU implements at least a Skylake level instruction/feature set

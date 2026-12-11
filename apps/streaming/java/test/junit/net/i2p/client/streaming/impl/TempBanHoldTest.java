@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Pins which expiry {@link ConnectionManager} stores when a ban trigger fires.
+ * <p>Pins which expiry {@link ConnectionManager} stores when a ban trigger fires.
  *
  * <p>A hold already in force is never re-timed, but the map entry outlives the
  * hold: {@code BanExpiry} prunes lapsed entries once a minute. Until that sweep
@@ -19,14 +19,14 @@ import org.junit.Test;
  */
 public class TempBanHoldTest {
 
-    /** A clock far from "now" so a stored expiry is unmistakable. */
+    /** <p>A clock far from "now" so a stored expiry is unmistakable. */
     private static final long NOW = 1_760_000_000_000L;
 
-    /** A five-minute hold, the configured first-offense length. */
+    /** <p>A five-minute hold, the configured first-offense length. */
     private static final long FIVE_MIN = 5 * 60 * 1000L;
 
     /**
-     * No entry at all: the new hold is stored.
+     * <p>No entry at all: the new hold is stored.
      */
     @Test
     public void noEntryTakesTheNewHold() {
@@ -34,7 +34,7 @@ public class TempBanHoldTest {
     }
 
     /**
-     * A hold still running keeps its own expiry - a shorter trigger must not
+     * <p>A hold still running keeps its own expiry - a shorter trigger must not
      * shorten it and a longer one must not lengthen it.
      */
     @Test
@@ -46,7 +46,7 @@ public class TempBanHoldTest {
     }
 
     /**
-     * A lapsed entry is not a hold in force, so the new one replaces it. This is
+     * <p>A lapsed entry is not a hold in force, so the new one replaces it. This is
      * the case the old putIfAbsent() got wrong.
      */
     @Test
@@ -56,7 +56,7 @@ public class TempBanHoldTest {
     }
 
     /**
-     * An entry expiring in this very instant counts as lapsed - the same
+     * <p>An entry expiring in this very instant counts as lapsed - the same
      * boundary {@link ConnectionManager#banActive} uses, so the row and the
      * admission check cannot disagree about whether a peer is held out.
      */
@@ -68,7 +68,7 @@ public class TempBanHoldTest {
     }
 
     /**
-     * One millisecond of life left is still a hold in force, and the remaining
+     * <p>One millisecond of life left is still a hold in force, and the remaining
      * time printed beside the row is positive for every entry installHold()
      * keeps - never the negative value the sweep gap used to produce.
      */

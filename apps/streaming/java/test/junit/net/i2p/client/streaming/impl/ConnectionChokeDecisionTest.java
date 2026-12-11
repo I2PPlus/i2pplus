@@ -13,7 +13,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 /**
- * Tests the unchoking decision logic in {@link ConnectionPacketHandler}.
+ * <p>Tests the unchoking decision logic in {@link ConnectionPacketHandler}.
  *
  * <p>Regression tests for the subsession unchoking fix:
  * <ul>
@@ -36,7 +36,7 @@ public class ConnectionChokeDecisionTest {
         when(_con.getInputStream()).thenReturn(_inputStream);
     }
 
-    /** Contiguous packet with payload &gt; 512 must unchoke. */
+    /** <p>Contiguous packet with payload &gt; 512 must unchoke. */
     @Test
     public void testContiguousBigPacketUnchokes() {
         when(_inputStream.getHighestReadyBlockId()).thenReturn(9L);
@@ -44,7 +44,7 @@ public class ConnectionChokeDecisionTest {
         assertFalse(ConnectionPacketHandler.shouldRemainChoked(_con, 10, 600));
     }
 
-    /** Out-of-order packet (hole-filling) must NOT unchoke unless enough data. */
+    /** <p>Out-of-order packet (hole-filling) must NOT unchoke unless enough data. */
     @Test
     public void testOutOfOrderPacketDoesNotUnchoke() {
         when(_inputStream.getHighestReadyBlockId()).thenReturn(10L);
@@ -52,7 +52,7 @@ public class ConnectionChokeDecisionTest {
         assertTrue(ConnectionPacketHandler.shouldRemainChoked(_con, 15, 600));
     }
 
-    /** Out-of-order packet with sufficient accumulated data must unchoke. */
+    /** <p>Out-of-order packet with sufficient accumulated data must unchoke. */
     @Test
     public void testOutOfOrderWithEnoughDataUnchokes() {
         when(_inputStream.getHighestReadyBlockId()).thenReturn(10L);
@@ -60,7 +60,7 @@ public class ConnectionChokeDecisionTest {
         assertFalse(ConnectionPacketHandler.shouldRemainChoked(_con, 15, 600));
     }
 
-    /** Small packet (&lt; 512) always stays choked regardless of contiguity. */
+    /** <p>Small packet (&lt; 512) always stays choked regardless of contiguity. */
     @Test
     public void testSmallPacketStaysChoked() {
         when(_inputStream.getHighestReadyBlockId()).thenReturn(9L);
@@ -68,7 +68,7 @@ public class ConnectionChokeDecisionTest {
         assertTrue(ConnectionPacketHandler.shouldRemainChoked(_con, 10, 400));
     }
 
-    /** When ready data is exactly 512, out-of-order packet unchokes. */
+    /** <p>When ready data is exactly 512, out-of-order packet unchokes. */
     @Test
     public void testExactThresholdUnchokes() {
         when(_inputStream.getHighestReadyBlockId()).thenReturn(10L);

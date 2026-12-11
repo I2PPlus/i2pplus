@@ -68,7 +68,7 @@ import jdk.javadoc.internal.doclets.toolkit.util.DocPath;
 import jdk.javadoc.internal.doclets.toolkit.util.DocPaths;
 
 /**
- * Configure the output based on the command-line options.
+ * <p>Configure the output based on the command-line options.
  * <p>
  * Also determine the length of the command-line option. For example,
  * for a option "-header" there will be a string argument associated, then the
@@ -83,20 +83,20 @@ import jdk.javadoc.internal.doclets.toolkit.util.DocPaths;
 public class HtmlConfiguration extends BaseConfiguration {
 
     /**
-     * Default charset for HTML.
+     * <p>Default charset for HTML.
      */
     public static final String HTML_DEFAULT_CHARSET = "utf-8";
 
     public final Resources docResources;
 
     /**
-     * First file to appear in the right-hand frame in the generated
+     * <p>First file to appear in the right-hand frame in the generated
      * documentation.
      */
     public DocPath topFile = DocPath.empty;
 
     /**
-     * The collections of items for the main index.
+     * <p>The collections of items for the main index.
      * This field is only initialized if {@code options.createIndex()}
      * is {@code true}.
      * This index is populated somewhat lazily:
@@ -118,14 +118,14 @@ public class HtmlConfiguration extends BaseConfiguration {
     public Map<Element, List<DocPath>> localStylesheetMap = new HashMap<>();
 
     /**
-     * The one factory that builds this run's page- and member-writers. It holds
+     * <p>The one factory that builds this run's page- and member-writers. It holds
      * nothing but this configuration, so every writer can share it; the doclet used
      * to build a fresh one for each call.
      */
     private final WriterFactory writerFactory;
 
     /**
-     * Writes the pages this run produces, on several threads when the machine has
+     * <p>Writes the pages this run produces, on several threads when the machine has
      * cores to spare for them.
      */
     final PageRenderer pageRenderer;
@@ -133,12 +133,12 @@ public class HtmlConfiguration extends BaseConfiguration {
     private final HtmlOptions options;
 
     /**
-     * The taglet manager.
+     * <p>The taglet manager.
      */
     public TagletManager tagletManager;
 
     /**
-     * Kinds of conditional pages.
+     * <p>Kinds of conditional pages.
      */
     // Note: this should (eventually) be merged with Navigation.PageMode,
     // which performs a somewhat similar role
@@ -147,7 +147,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * A set of values indicating which conditional pages should be generated.
+     * <p>A set of values indicating which conditional pages should be generated.
      *
      * The set is computed lazily, although values must (obviously) be set before
      * they are required, such as when deciding whether to generate links
@@ -160,23 +160,23 @@ public class HtmlConfiguration extends BaseConfiguration {
     public final Set<ConditionalPage> conditionalPages;
 
     /**
-     * The build date, to be recorded in generated files.
+     * <p>The build date, to be recorded in generated files.
      */
     private ZonedDateTime buildDate;
 
     /**
-     * The set of packages for which we have copied the doc files.
+     * <p>The set of packages for which we have copied the doc files.
      */
     private final Set<PackageElement> containingPackagesSeen;
 
     /**
-     * The scripts named by {@code --add-script}, each with the way it must be
+     * <p>The scripts named by {@code --add-script}, each with the way it must be
      * loaded.
      */
     private List<JavaScriptFile> additionalScripts;
 
     /**
-     * A script named by {@code --add-script}, and how it has to be loaded.
+     * <p>A script named by {@code --add-script}, and how it has to be loaded.
      *
      * @param path     the script's file name, resolved against the assets
      *                 directory of each page
@@ -185,7 +185,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     public record JavaScriptFile(DocPath path, boolean isModule) {}
 
     /**
-     * Constructs the full configuration needed by the doclet, including
+     * <p>Constructs the full configuration needed by the doclet, including
      * the format-specific part, defined in this class, and the format-independent
      * part, defined in the supertype.
      *
@@ -259,7 +259,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * Returns a utility object providing commonly used fragments of content.
+     * <p>Returns a utility object providing commonly used fragments of content.
      *
      * @return a utility object providing commonly used fragments of content
      */
@@ -278,7 +278,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * {@return the packages for which we have copied the doc files}
+     * <p>{@return the packages for which we have copied the doc files}
      *
      * @see ClassWriter#copyDocFiles()
      */
@@ -319,7 +319,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * Works out how a script named by {@code --add-script} has to be loaded, and
+     * <p>Works out how a script named by {@code --add-script} has to be loaded, and
      * records it with the file's name.
      *
      * <p>A file named {@code .mjs} is a module by its name alone; any other file
@@ -354,14 +354,14 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * {@return the date to be recorded in generated files}
+     * <p>{@return the date to be recorded in generated files}
      */
     public ZonedDateTime getBuildDate() {
         return buildDate;
     }
 
     /**
-     * Decide the page which will appear first in the right-hand frame. It will
+     * <p>Decide the page which will appear first in the right-hand frame. It will
      * be "overview-summary.html" if "-overview" option is used or no
      * "-overview" but the number of packages is more than one. It will be
      * "package-summary.html" of the respective package if there is only one
@@ -391,7 +391,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * Generate "overview.html" page if option "-overview" is used or number of
+     * <p>Generate "overview.html" page if option "-overview" is used or number of
      * packages is more than one. Sets {@code HtmlOptions.createOverview} field to true.
      */
     protected void setCreateOverview() {
@@ -416,7 +416,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * Return the path of the overview file or null if it does not exist.
+     * <p>Return the path of the overview file or null if it does not exist.
      *
      * @return the path of the overview file or null if it does not exist.
      */
@@ -439,7 +439,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * The packages configured as first-party applications even though they live
+     * <p>The packages configured as first-party applications even though they live
      * in a foreign namespace, so the sidebar files them under the applications
      * rather than third-party. Configured with {@code --app-package}.
      *
@@ -450,7 +450,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * The packages configured as bundled code even though they sit in I2P's own
+     * <p>The packages configured as bundled code even though they sit in I2P's own
      * namespace, so the sidebar files them under third-party rather than with
      * the applications that share their source directory. Configured with
      * {@code --bundled-package}.
@@ -462,7 +462,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * Splits a colon-separated package list as both package options expect it,
+     * <p>Splits a colon-separated package list as both package options expect it,
      * so the two cannot drift apart over trimming or blank entries.
      *
      * @param value the raw option argument
@@ -519,7 +519,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * Initialize the taglet manager.  The strings to initialize the simple custom tags should
+     * <p>Initialize the taglet manager.  The strings to initialize the simple custom tags should
      * be in the following format:  "[tag name]:[location str]:[heading]".
      *
      * @param customTagStrs the set two-dimensional arrays of strings.  These arrays contain
@@ -574,7 +574,7 @@ public class HtmlConfiguration extends BaseConfiguration {
     }
 
     /**
-     * Given a string, return an array of tokens, separated by ':'.
+     * <p>Given a string, return an array of tokens, separated by ':'.
      * The separator character can be escaped with the '\' character.
      * The '\' character may also be escaped with the '\' character.
      *

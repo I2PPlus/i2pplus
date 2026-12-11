@@ -12,12 +12,12 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- *  Tests for CoalesceStatsEvent, the periodic stats aggregation job.
- *  Verifies that construction creates the required rate stats and
- *  that a full timeReached() pass completes without error and
- *  populates the coalesced rates.
+ * <p>Tests for CoalesceStatsEvent, the periodic stats aggregation job.
+ * Verifies that construction creates the required rate stats and
+ * that a full timeReached() pass completes without error and
+ * populates the coalesced rates.
  *
- *  @since 0.8.12
+ * @since 0.8.12
  */
 public class CoalesceStatsEventTest {
 

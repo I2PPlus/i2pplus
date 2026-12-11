@@ -25,32 +25,32 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 /**
- * Class for creating I2P repliable datagrams.  Note that objects of this class
+ * <p>Class for creating I2P repliable datagrams.  Note that objects of this class
  * are NOT THREAD SAFE!
  *
  */
 public final class I2PDatagramMaker {
 
-    /** Starting size of the datagram buffer, in bytes. */
+    /** <p>Starting size of the datagram buffer, in bytes. */
     private static final int INIT_DGRAM_BUFSIZE = 2*1024;
-    /** Largest datagram that can be made, in bytes. */
+    /** <p>Largest datagram that can be made, in bytes. */
     private static final int MAX_DGRAM_BUFSIZE = 61*1024;
 
-    /** Hashes the datagram contents. */
+    /** <p>Hashes the datagram contents. */
     private final SHA256Generator hashGen = SHA256Generator.getInstance();
-    /** Signs the datagram. */
+    /** <p>Signs the datagram. */
     private final DSAEngine dsaEng = DSAEngine.getInstance();
 
-    /** Key that signs the datagrams. */
+    /** <p>Key that signs the datagrams. */
     private SigningPrivateKey sxPrivKey;
-    /** This maker's destination, embedded in each datagram. */
+    /** <p>This maker's destination, embedded in each datagram. */
     private byte[] sxDestBytes;
 
-    /** Buffer the datagram is assembled in. */
+    /** <p>Buffer the datagram is assembled in. */
     private final ByteArrayOutputStream sxDGram = new ByteArrayOutputStream(INIT_DGRAM_BUFSIZE);
 
     /**
-     * An I2PDatagramMaker able to create I2P repliable datagrams going to be
+     * <p>An I2PDatagramMaker able to create I2P repliable datagrams going to be
      * sent through the specified I2PSession.
      * <p>
      * Does NOT support LS2 offline keys!
@@ -63,7 +63,7 @@ public final class I2PDatagramMaker {
     }
 
     /**
-     * An I2PDatagramMaker with no session yet;
+     * <p>An I2PDatagramMaker with no session yet;
      * use setI2PDatagramMaker to set the parameters.
      */
     public I2PDatagramMaker() {
@@ -71,7 +71,7 @@ public final class I2PDatagramMaker {
     }
 
     /**
-     * Does NOT support LS2 offline keys!
+     * <p>Does NOT support LS2 offline keys!
      *
      * @param session I2PSession used to send I2PDatagrams through
      * @throws IllegalArgumentException if session has offline keys
@@ -83,7 +83,7 @@ public final class I2PDatagramMaker {
     }
 
     /**
-     * Make a repliable I2P datagram containing the specified payload.
+     * <p>Make a repliable I2P datagram containing the specified payload.
      * <p>
      * Format is:
      * <ol>

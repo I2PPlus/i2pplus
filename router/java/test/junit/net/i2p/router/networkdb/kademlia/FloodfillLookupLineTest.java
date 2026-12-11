@@ -9,7 +9,7 @@ import org.junit.Test;
 import net.i2p.data.TunnelId;
 
 /**
- * What the floodfill says about a lookup it accepted. The line put the reply
+ * <p>What the floodfill says about a lookup it accepted. The line put the reply
  * tunnel in square brackets - <code>[TunnelId 1234567890]</code> - squatting on
  * the one bracketed form the console log viewer parses as a hash, and it named
  * the outcome ("Replying to ...") without saying how the reply was going out,
@@ -20,20 +20,20 @@ import net.i2p.data.TunnelId;
 public class FloodfillLookupLineTest {
 
     /**
-     * Runs the cases. The helper under test is static and takes the labels
+     * <p>Runs the cases. The helper under test is static and takes the labels
      * directly, so no floodfill or lookup message is needed.
      */
     public FloodfillLookupLineTest() {
     }
 
-    /** Six characters, the form the log viewer links as a router. */
+    /** <p>Six characters, the form the log viewer links as a router. */
     private static final String PEER = "AbCdEf";
 
-    /** Eight characters, the form the log viewer links as a lease set. */
+    /** <p>Eight characters, the form the log viewer links as a lease set. */
     private static final String KEY = "abcdefgh";
 
     /**
-     * The tunnel id is a bare segment, not a bracketed group: brackets are
+     * <p>The tunnel id is a bare segment, not a bracketed group: brackets are
      * reserved for the hashes the log viewer links, and a tunnel id is not one.
      */
     @Test
@@ -46,7 +46,7 @@ public class FloodfillLookupLineTest {
     }
 
     /**
-     * Both hashes stay bracketed and truncated to the lengths the log viewer
+     * <p>Both hashes stay bracketed and truncated to the lengths the log viewer
      * links - six for the router, eight for the lease set - so a reader can
      * click through to the netdb page for either.
      */
@@ -59,7 +59,7 @@ public class FloodfillLookupLineTest {
     }
 
     /**
-     * A RouterInfo search shows six characters of the search key, the router
+     * <p>A RouterInfo search shows six characters of the search key, the router
      * form, so the link it produces points at a router rather than a lease set.
      */
     @Test
@@ -71,7 +71,7 @@ public class FloodfillLookupLineTest {
     }
 
     /**
-     * Each branch says how the reply is going out - back on the tunnel the
+     * <p>Each branch says how the reply is going out - back on the tunnel the
      * lookup arrived on, or straight to the peer. The old line only said
      * "Replying", which is the same for both.
      */
@@ -87,7 +87,7 @@ public class FloodfillLookupLineTest {
     }
 
     /**
-     * One arrow, pointing at the outcome, with the values on a continuation
+     * <p>One arrow, pointing at the outcome, with the values on a continuation
      * line under the house separator - and no trailing separator when there is
      * no tunnel.
      */
@@ -107,7 +107,7 @@ public class FloodfillLookupLineTest {
     }
 
     /**
-     * Neither emitted line runs past the log budget.
+     * <p>Neither emitted line runs past the log budget.
      */
     @Test
     public void everyEmittedLineFitsTheBudget() {

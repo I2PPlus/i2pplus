@@ -1,66 +1,66 @@
 package com.maxmind.geoip;
 
 /**
- * Represents geographical location data including coordinates and address information.
+ * <p>Represents geographical location data including coordinates and address information.
  */
 public class Location {
 
     /**
-     * Constructs an empty record; LookupService fills the public fields directly
+     * <p>Constructs an empty record; LookupService fills the public fields directly
      * from the database bytes, so the defaults are only a starting point.
      */
     public Location() {}
 
     /**
-     * Two-letter ISO country code of the queried address.
+     * <p>Two-letter ISO country code of the queried address.
      */
     public String countryCode;
     /**
-     * Country name of the queried address.
+     * <p>Country name of the queried address.
      */
     public String countryName;
     /**
-     * State, province or region name of the queried address.
+     * <p>State, province or region name of the queried address.
      */
     public String region;
     /**
-     * City name of the queried address.
+     * <p>City name of the queried address.
      */
     public String city;
     /**
-     * Postal code of the queried address.
+     * <p>Postal code of the queried address.
      */
     public String postalCode;
     /**
-     * Latitude of the queried address, in degrees.
+     * <p>Latitude of the queried address, in degrees.
      */
     public float latitude;
     /**
-     * Longitude of the queried address, in degrees.
+     * <p>Longitude of the queried address, in degrees.
      */
     public float longitude;
     /**
-     * Designated market area code of the queried address.
+     * <p>Designated market area code of the queried address.
      */
     public int dma_code;
     /**
-     * Telephone area code of the queried address.
+     * <p>Telephone area code of the queried address.
      */
     public int area_code;
     /**
-     * Metro area code of the queried address.
+     * <p>Metro area code of the queried address.
      */
     public int metro_code;
 
-    /** Earth's diameter, in km, for the distance formula. */
+    /** <p>Earth's diameter, in km, for the distance formula. */
     private final static double EARTH_DIAMETER = 2 * 6378.2;
-    /** Pi, to the precision the formula needs. */
+    /** <p>Pi, to the precision the formula needs. */
     private final static double PI = 3.14159265;
-    /** Multiplies degrees to get radians. */
+    /** <p>Multiplies degrees to get radians. */
     private final static double RAD_CONVERT = PI / 180;
 
     /**
-     * Great-circle distance from this location to another.
+     * <p>Great-circle distance from this location to another.
      *
      * @param loc the other endpoint, supplying the latitude and longitude the
      * @return approximate great-circle distance in km

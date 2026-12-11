@@ -10,7 +10,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of javax.swing.JOptionPane for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of javax.swing.JOptionPane for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of standard dialog boxes
  * to allow the NDT tool to run in headless environments. All dialog methods are
@@ -25,7 +25,7 @@ public class
 JOptionPane
 {
 	/**
-	 * Constructor. The dialog methods below are all no-ops that discard their
+	 * <p>Constructor. The dialog methods below are all no-ops that discard their
 	 * arguments, so an instance is only needed to sit behind a static call.
 	 */
 	public JOptionPane()
@@ -33,12 +33,12 @@ JOptionPane
 	}
 
 	/**
-	 * Option pane message type: an unadorned informational dialog.
+	 * <p>Option pane message type: an unadorned informational dialog.
 	 */
 	public static final int INFORMATION_MESSAGE = 0;
 
 	/**
-	 * Show a message dialog (no-op).
+	 * <p>Show a message dialog (no-op).
 	 *
 	 * @param wha the parent component the dialog would be centred on; unused
 	 * @param str the message text; unused
@@ -51,7 +51,7 @@ JOptionPane
 	}
 
 	/**
-	 * Show a message dialog with title and type (no-op).
+	 * <p>Show a message dialog with title and type (no-op).
 	 *
 	 * @param wha the parent component the dialog would be centred on; unused
 	 * @param str1 the message text; unused

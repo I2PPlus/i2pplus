@@ -20,7 +20,7 @@ import net.i2p.data.i2cp.MessageStatusMessage;
 import org.junit.Test;
 
 /**
- * The words the send-failure log line is built from.
+ * <p>The words the send-failure log line is built from.
  *
  * <p>A rejected send to a peer whose LeaseSet is already in hand used to read
  * "Unsupported encryption? (Failure code: 17)" — a question mark where the reason
@@ -33,7 +33,7 @@ import org.junit.Test;
 public class SendFailureCopyTest {
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state.
      *
      * @since 0.9.72+
@@ -41,7 +41,7 @@ public class SendFailureCopyTest {
     public SendFailureCopyTest() {}
 
     /**
-     * Every failure code {@code getNextLease()} can return is mapped to prose, so
+     * <p>Every failure code {@code getNextLease()} can return is mapped to prose, so
      * the log never prints a bare integer where the words already exist in the
      * tree.
      */
@@ -68,7 +68,7 @@ public class SendFailureCopyTest {
     }
 
     /**
-     * An unmapped code still gets prose rather than nothing, and no mapping is
+     * <p>An unmapped code still gets prose rather than nothing, and no mapping is
      * just the number spelled out.
      */
     @Test
@@ -81,7 +81,7 @@ public class SendFailureCopyTest {
     }
 
     /**
-     * A LeaseSet we hold whose leases are all past their end date is an expired
+     * <p>A LeaseSet we hold whose leases are all past their end date is an expired
      * destination, not a malformed entry. The two codes reach the client through
      * its own strings — "Destination lease set expired" against "Local router
      * failure" — so reporting the stale case as malformed told the user our router
@@ -107,7 +107,7 @@ public class SendFailureCopyTest {
                                 MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET));
     }
 
-    /** A v1 lease set carries one key, and its type is what gets printed. */
+    /** <p>A v1 lease set carries one key, and its type is what gets printed. */
     @Test
     public void testV1LeaseSetSingleType() {
         LeaseSet ls = new LeaseSet();
@@ -116,7 +116,7 @@ public class SendFailureCopyTest {
     }
 
     /**
-     * A v2 lease set can carry several keys; all of them are printed, in the
+     * <p>A v2 lease set can carry several keys; all of them are printed, in the
      * order the lease set holds them, so a peer that publishes both a legacy and
      * a modern type is visible as such.
      */
@@ -129,14 +129,14 @@ public class SendFailureCopyTest {
                      OutboundClientMessageOneShotJob.encryptionTypes(ls));
     }
 
-    /** A lease set with no key at all reads as "none", never an empty segment. */
+    /** <p>A lease set with no key at all reads as "none", never an empty segment. */
     @Test
     public void testLeaseSetWithoutKeysReadsAsNone() {
         assertEquals("none", OutboundClientMessageOneShotJob.encryptionTypes(new LeaseSet()));
         assertEquals("none", OutboundClientMessageOneShotJob.encryptionTypes(new LeaseSet2()));
     }
 
-    /** Our own accepted set is printed the same way, so both sides line up. */
+    /** <p>Our own accepted set is printed the same way, so both sides line up. */
     @Test
     public void testSetOfTypes() {
         Set<EncType> both = EnumSet.of(EncType.ELGAMAL_2048, EncType.ECIES_X25519);
@@ -150,7 +150,7 @@ public class SendFailureCopyTest {
     }
 
     /**
-     * Our own destination is named beside the mismatch, in the bracketed eight-character
+     * <p>Our own destination is named beside the mismatch, in the bracketed eight-character
      * form the console linkifier parses. The peer is named on the first line; without
      * our side the reader cannot tell which of the router's destinations is walled out
      * of an ElGamal-only peer. A destination with no readable hash degrades to a word,

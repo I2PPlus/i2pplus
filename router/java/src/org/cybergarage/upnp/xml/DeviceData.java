@@ -15,9 +15,9 @@ import org.cybergarage.upnp.device.*;
 import org.cybergarage.upnp.ssdp.*;
 import org.cybergarage.util.*;
 
-/** I2P added multiple location support */
+/** <p>I2P added multiple location support */
 /**
- * Data container for UPnP device information and metadata.
+ * <p>Data container for UPnP device information and metadata.
  *
  * <p>This class extends NodeData to represent device definitions from UPnP device descriptions. It
  * encapsulates metadata about devices including description files, locations, and advertisement
@@ -39,7 +39,7 @@ import org.cybergarage.util.*;
  * @since 1.0
  */
 public class DeviceData extends NodeData {
-    /** Creates an empty device data holder. */
+    /** <p>Creates an empty device data holder. */
     public DeviceData() {}
 
     ////////////////////////////////////////////////
@@ -47,11 +47,11 @@ public class DeviceData extends NodeData {
     ////////////////////////////////////////////////
 
     private String descriptionURI = null;
-    /** The device description file. */
+    /** <p>The device description file. */
     private File descriptionFile = null;
 
     /**
-     * Fetches the file this description was parsed from.
+     * <p>Fetches the file this description was parsed from.
      *
      * @return the local file backing the description, or null if this device was not registered from a file
      */
@@ -60,7 +60,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Fetches the URL this description was fetched from.
+     * <p>Fetches the URL this description was fetched from.
      *
      * @return the URL the description was fetched from, or null if it was parsed from a file
      */
@@ -69,7 +69,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Records the file this description was parsed from.
+     * <p>Records the file this description was parsed from.
      *
      * @param descriptionFile the local file this description was parsed from, or null when it was fetched over the network
      */
@@ -78,7 +78,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Records the URL this description was fetched from.
+     * <p>Records the URL this description was fetched from.
      *
      * @param descriptionURI the URL this description was fetched from, or null when it was parsed from a file
      */
@@ -91,11 +91,11 @@ public class DeviceData extends NodeData {
     ////////////////////////////////////////////////
 
     private String location = "";
-    /** The IPv6 location url of the device. */
+    /** <p>The IPv6 location url of the device. */
     private String location_ipv6 = "";
 
     /**
-     * Fetches the control URL this device advertises.
+     * <p>Fetches the control URL this device advertises.
      *
      * @return the control URL of this device, preferring the IPv4 form
      */
@@ -104,7 +104,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * I2P for multiple location support.
+     * <p>I2P for multiple location support.
      *
      * @param preferIPv6 whether to prefer IPv6 address
      * @return the location string
@@ -121,7 +121,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Records the control URL, filing a bracketed host as the IPv6 location.
+     * <p>Records the control URL, filing a bracketed host as the IPv6 location.
      *
      * @param location the control URL to advertise; a host in brackets is filed as the IPv6 location, and a malformed URL is rejected with a warning
      */
@@ -149,7 +149,7 @@ public class DeviceData extends NodeData {
     private int leaseTime = Device.DEFAULT_LEASE_TIME;
 
     /**
-     * Fetches the advertised lease duration in seconds.
+     * <p>Fetches the advertised lease duration in seconds.
      *
      * @return the advertised lease duration in seconds
      */
@@ -158,7 +158,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Records the lease duration advertised in seconds.
+     * <p>Records the lease duration advertised in seconds.
      *
      * @param val the advertised lease duration in seconds
      */
@@ -173,7 +173,7 @@ public class DeviceData extends NodeData {
     private HTTPServerList httpServerList = null;
 
     /**
-     * Fetches the HTTP server list, building it on first use.
+     * <p>Fetches the HTTP server list, building it on first use.
      *
      * @return the HTTP server list, lazily created on first use from the bind addresses and port
      */
@@ -184,11 +184,11 @@ public class DeviceData extends NodeData {
         return this.httpServerList;
     }
 
-    /** The addresses the http server binds to. */
+    /** <p>The addresses the http server binds to. */
     private InetAddress[] httpBinds = null;
 
     /**
-     * Records which addresses the embedded HTTP server binds to.
+     * <p>Records which addresses the embedded HTTP server binds to.
      *
      * @param inets the addresses the embedded HTTP server binds to, or null for the default behaviour
      */
@@ -197,7 +197,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Fetches the addresses the embedded HTTP server binds to.
+     * <p>Fetches the addresses the embedded HTTP server binds to.
      *
      * @return the addresses the embedded HTTP server binds to, or null when the default behaviour applies
      */
@@ -212,7 +212,7 @@ public class DeviceData extends NodeData {
     private int httpPort = Device.HTTP_DEFAULT_PORT;
 
     /**
-     * Fetches the port the embedded HTTP server listens on.
+     * <p>Fetches the port the embedded HTTP server listens on.
      *
      * @return the port the embedded HTTP server listens on
      */
@@ -221,7 +221,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Records the port the embedded HTTP server should listen on.
+     * <p>Records the port the embedded HTTP server should listen on.
      *
      * @param port the port the embedded HTTP server should listen on
      */
@@ -236,7 +236,7 @@ public class DeviceData extends NodeData {
     private ListenerList controlActionListenerList = new ListenerList();
 
     /**
-     * Fetches the listeners notified when a control action arrives.
+     * <p>Fetches the listeners notified when a control action arrives.
      *
      * @return the list notified when a control action message arrives
      */
@@ -249,17 +249,17 @@ public class DeviceData extends NodeData {
     ////////////////////////////////////////////////
 
     private SSDPSearchSocketList ssdpSearchSocketList = null;
-    /** The IPv4 multicast address for SSDP. */
+    /** <p>The IPv4 multicast address for SSDP. */
     private String ssdpMulticastIPv4 = SSDP.ADDRESS;
-    /** The IPv6 multicast address for SSDP. */
+    /** <p>The IPv6 multicast address for SSDP. */
     private String ssdpMulticastIPv6 = SSDP.getIPv6Address();
-    /** The port used for SSDP. */
+    /** <p>The port used for SSDP. */
     private int ssdpPort = SSDP.PORT;
-    /** The addresses SSDP binds to. */
+    /** <p>The addresses SSDP binds to. */
     private InetAddress[] ssdpBinds = null;
 
     /**
-     * Fetches the SSDP search sockets, building them on first use.
+     * <p>Fetches the SSDP search sockets, building them on first use.
      *
      * @return the SSDP search socket list, lazily created on first use from the bind addresses, port and multicast addresses
      */
@@ -273,7 +273,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Sets the SSDP port for binding.
+     * <p>Sets the SSDP port for binding.
      *
      * @param port The port to use for binding the SSDP service. The port will be used as source
      *             port for all SSDP messages
@@ -284,7 +284,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Returns the SSDP port used for binding.
+     * <p>Returns the SSDP port used for binding.
      *
      * @return The port used for binding the SSDP service. The port will be used as source port for
      *         all SSDP messages
@@ -294,7 +294,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Sets the SSDP bind addresses.
+     * <p>Sets the SSDP bind addresses.
      *
      * @param inets The <code>InetAddress</code> that will be bound for listing this service. Use
      *              <code>null</code> for the default behavior.
@@ -308,7 +308,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Returns the SSDP bind addresses.
+     * <p>Returns the SSDP bind addresses.
      *
      * @return The <code>InetAddress</code> that will be bound for this service <code>null
      *         </code> means that default behavior will be used
@@ -319,7 +319,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Sets the IPv4 multicast address.
+     * <p>Sets the IPv4 multicast address.
      *
      * @param ip The IPv4 address used as destination address for Multicast communication
      * @since 1.8
@@ -329,7 +329,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Returns the IPv4 multicast address.
+     * <p>Returns the IPv4 multicast address.
      *
      * @return The IPv4 address used for Multicast communication
      */
@@ -338,7 +338,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Sets the IPv6 multicast address.
+     * <p>Sets the IPv6 multicast address.
      *
      * @param ip The IPv6 address used as destination address for Multicast communication
      * @since 1.8
@@ -348,7 +348,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Returns the IPv6 multicast address.
+     * <p>Returns the IPv6 multicast address.
      *
      * @return The IPv6 address used as destination address for Multicast communication
      * @since 1.8
@@ -362,11 +362,11 @@ public class DeviceData extends NodeData {
     ////////////////////////////////////////////////
 
     private SSDPPacket ssdpPacket = null;
-    /** The IPv6 SSDP packet received. */
+    /** <p>The IPv6 SSDP packet received. */
     private SSDPPacket ssdpPacket_ipv6 = null;
 
     /**
-     * Fetches the packet advertising this device.
+     * <p>Fetches the packet advertising this device.
      *
      * @return the packet describing this device, preferring the IPv4 form
      */
@@ -375,7 +375,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * I2P for multiple location support.
+     * <p>I2P for multiple location support.
      *
      * @param preferIPv6 whether to prefer IPv6 address
      * @return the SSDP packet
@@ -392,7 +392,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Records the advertisement packet, filing a bracketed host as the IPv6 one.
+     * <p>Records the advertisement packet, filing a bracketed host as the IPv6 one.
      *
      * @param packet the packet to advertise; a bracketed host in its location is filed as the IPv6 packet, and a malformed URL is rejected with a warning
      */
@@ -421,7 +421,7 @@ public class DeviceData extends NodeData {
     private Advertiser advertiser = null;
 
     /**
-     * Records the advertiser that schedules this device's announcements.
+     * <p>Records the advertiser that schedules this device's announcements.
      *
      * @param adv the advertiser to schedule this device's SSDP announcements with
      */
@@ -430,7 +430,7 @@ public class DeviceData extends NodeData {
     }
 
     /**
-     * Fetches the advertiser scheduling this device's announcements.
+     * <p>Fetches the advertiser scheduling this device's announcements.
      *
      * @return the advertiser scheduling this device's SSDP announcements, or null when none has been set
      */

@@ -10,7 +10,7 @@ import net.i2p.router.tunnel.TunnelCreatorConfig;
 import net.i2p.router.util.PeerLogFormatter;
 
 /**
- * The width of a pool or tunnel identity. A torrent client names its pool after
+ * <p>The width of a pool or tunnel identity. A torrent client names its pool after
  * the torrent, and that name is the subject of every pool row, so an unbounded
  * nickname pushes the row off the end of the line - the widest row in a live
  * ring was 183 characters, and the nickname was all but the last few of them.
@@ -29,7 +29,7 @@ public class TunnelPoolIdentityWidthTest {
     }
 
     /**
-     * A pool prefix is "Client pool " plus the name, and the name is capped, so
+     * <p>A pool prefix is "Client pool " plus the name, and the name is capped, so
      * the prefix leaves room on the line for the sentence it heads.
      */
     @Test
@@ -41,14 +41,14 @@ public class TunnelPoolIdentityWidthTest {
         assertFalse("[" + prefix + "]", prefix.contains("..."));
     }
 
-    /** A short nickname is shown as the client sent it, and no hash is added. */
+    /** <p>A short nickname is shown as the client sent it, and no hash is added. */
     @Test
     public void testPoolPrefixKeepsAShortNickname() {
         assertEquals("Client pool ZzzOTtra", TunnelPool.poolPrefix("ZzzOTtra", DEST));
     }
 
     /**
-     * With no nickname the prefix names the destination, bracketed, because
+     * <p>With no nickname the prefix names the destination, bracketed, because
      * there the console link is the right one.
      */
     @Test
@@ -58,7 +58,7 @@ public class TunnelPoolIdentityWidthTest {
     }
 
     /**
-     * The tunnel's own name brackets the hash alone. A pair holding a nickname
+     * <p>The tunnel's own name brackets the hash alone. A pair holding a nickname
      * and a hash is read by the linkifier as one lease set that does not exist,
      * which is the shape the old form used.
      */
@@ -73,7 +73,7 @@ public class TunnelPoolIdentityWidthTest {
     }
 
     /**
-     * A long nickname in a tunnel name is capped too, and the hash still fits
+     * <p>A long nickname in a tunnel name is capped too, and the hash still fits
      * beside it - the identity a reader greps for survives the cut.
      */
     @Test
@@ -88,14 +88,14 @@ public class TunnelPoolIdentityWidthTest {
         assertTrue("[" + name + "]", name.endsWith("[" + DEST.toShortBase32() + "]"));
     }
 
-    /** An exploratory tunnel has no destination to name, so it says nothing. */
+    /** <p>An exploratory tunnel has no destination to name, so it says nothing. */
     @Test
     public void testExploratoryTunnelNamesNothing() {
         assertEquals("", new TunnelCreatorConfig(null, 3, false, null) {}.toShortName());
     }
 
     /**
-     * The prefixed form carries the same name, so the two cannot drift apart,
+     * <p>The prefixed form carries the same name, so the two cannot drift apart,
      * and it stays inside the guide's width with a 70-character nickname.
      */
     @Test
@@ -109,7 +109,7 @@ public class TunnelPoolIdentityWidthTest {
     }
 
     /**
-     * The settings form the pool prefix is built from carries the nickname as
+     * <p>The settings form the pool prefix is built from carries the nickname as
      * sent - the cap belongs to the formatter, not to the stored setting, so a
      * client's own name is never rewritten.
      */

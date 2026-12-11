@@ -5,27 +5,27 @@ import org.bouncycastle.crypto.AsymmetricCipherKeyPair;
 import org.bouncycastle.crypto.KeyGenerationParameters;
 
 /**
- * Generator for ML-KEM (Module-Lattice Key Encapsulation Mechanism) key pairs.
+ * <p>Generator for ML-KEM (Module-Lattice Key Encapsulation Mechanism) key pairs.
  * Creates public/private key pairs for post-quantum cryptographic operations.
  */
 public class MLKEMKeyPairGenerator
 {
     /**
-     * Constructs an uninitialised generator; call {@link #init(KeyGenerationParameters)}
+     * <p>Constructs an uninitialised generator; call {@link #init(KeyGenerationParameters)}
      * before {@link #generateKeyPair}, which reads the parameters that init() stores.
      */
     public MLKEMKeyPairGenerator()
     {
     }
 
-    /** The parameter set keys are generated for. */
+    /** <p>The parameter set keys are generated for. */
     private MLKEMParameters mlkemParams;
 
-    /** Random used during generation. */
+    /** <p>Random used during generation. */
     private SecureRandom random;
 
     /**
-     * Sets the parameters used for generating.
+     * <p>Sets the parameters used for generating.
      *
      * @param param the parameter set to generate with
      */
@@ -38,7 +38,7 @@ public class MLKEMKeyPairGenerator
     }
 
     /**
-     * Generates a key pair for the set parameters.
+     * <p>Generates a key pair for the set parameters.
      *
      * @return the new key pair
      */
@@ -57,7 +57,7 @@ public class MLKEMKeyPairGenerator
     }
 
     /**
-     * Initialize the key pair generator.
+     * <p>Initialize the key pair generator.
      *
      * @param param the key generation parameters
      */
@@ -67,7 +67,7 @@ public class MLKEMKeyPairGenerator
     }
 
     /**
-     * Generate a new ML-KEM key pair.
+     * <p>Generate a new ML-KEM key pair.
      *
      * @return the generated key pair
      */
@@ -77,7 +77,7 @@ public class MLKEMKeyPairGenerator
     }
 
     /**
-     * Generate a key pair using the specified seed values.
+     * <p>Generate a key pair using the specified seed values.
      *
      * @param d the seed for the key generation
      * @param z the additional seed for the key generation

@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What stops eepget from retrying.
+ * <p>What stops eepget from retrying.
  *
  * <p>Pins {@link EepGet#unproductiveAttempts(int, boolean)} and
  * {@link EepGet#retryBudgetExhausted(int, int, int, long)}. The old rule counted
@@ -21,26 +21,26 @@ import org.junit.Test;
  */
 public class EepGetRetryBudgetTest {
 
-    /** The shipped complete-fails cap, so the pins move only if the policy does. */
+    /** <p>The shipped complete-fails cap, so the pins move only if the policy does. */
     private static final int COMPLETE_FAILS = EepGet.DEFAULT_MAX_COMPLETE_FAILS;
 
-    /** The shipped rounds ceiling, same reason. */
+    /** <p>The shipped rounds ceiling, same reason. */
     private static final int ROUNDS = EepGet.MAX_PRODUCTIVE_ROUNDS;
 
     /**
-     * Builds nothing - the decisions under test are static.
+     * <p>Builds nothing - the decisions under test are static.
      */
     public EepGetRetryBudgetTest() {
     }
 
-    /** An attempt that moved body bytes never counts against the budget. */
+    /** <p>An attempt that moved body bytes never counts against the budget. */
     @Test
     public void testAnAttemptThatMovedBytesResetsTheCount() {
         assertEquals(0, EepGet.unproductiveAttempts(0, true));
         assertEquals("a long streak is wiped out by one resume", 0, EepGet.unproductiveAttempts(9, true));
     }
 
-    /** An attempt that moved nothing is one step toward giving up. */
+    /** <p>An attempt that moved nothing is one step toward giving up. */
     @Test
     public void testAnAttemptThatMovedNothingCounts() {
         assertEquals(1, EepGet.unproductiveAttempts(0, false));
@@ -49,7 +49,7 @@ public class EepGetRetryBudgetTest {
     }
 
     /**
-     * The measured 185 MB run: 11 attempts, three of which moved the file
+     * <p>The measured 185 MB run: 11 attempts, three of which moved the file
      * (58.9 MB, 30 KB and 30.9 MB), so the longest streak without data was six
      * and the fetch should have kept going instead of stopping at 89.9 MB with
      * 104 MB left.
@@ -71,7 +71,7 @@ public class EepGetRetryBudgetTest {
         assertEquals("the last attempt moved bytes, so the streak is clear", 0, unproductive);
     }
 
-    /** A streak longer than the budget ends the fetch even while resuming works. */
+    /** <p>A streak longer than the budget ends the fetch even while resuming works. */
     @Test
     public void testAStreakPastTheBudgetEndsTheFetch() {
         int numRetries = 10;
@@ -80,7 +80,7 @@ public class EepGetRetryBudgetTest {
     }
 
     /**
-     * Productive attempts do not count against the budget, so a second ceiling
+     * <p>Productive attempts do not count against the budget, so a second ceiling
      * bounds the loop: {@value EepGet#MAX_PRODUCTIVE_ROUNDS} budgets worth of
      * attempts, however good each one is.
      */
@@ -95,7 +95,7 @@ public class EepGetRetryBudgetTest {
     }
 
     /**
-     * With nothing on disk, the older complete-fails cap applies even when the
+     * <p>With nothing on disk, the older complete-fails cap applies even when the
      * retry budget is larger - a server that never answered is not a download
      * worth an hour of attempts.
      */
@@ -108,7 +108,7 @@ public class EepGetRetryBudgetTest {
         assertFalse(EepGet.retryBudgetExhausted(1, COMPLETE_FAILS + 1, numRetries, 1L));
     }
 
-    /** A budget of zero means one attempt, with or without progress. */
+    /** <p>A budget of zero means one attempt, with or without progress. */
     @Test
     public void testZeroRetriesMeansOneAttempt() {
         assertTrue(EepGet.retryBudgetExhausted(1, 1, 0, 0L));

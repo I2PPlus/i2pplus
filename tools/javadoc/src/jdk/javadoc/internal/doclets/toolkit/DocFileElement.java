@@ -35,7 +35,7 @@ import javax.tools.FileObject;
 import jdk.javadoc.internal.doclets.toolkit.util.Utils;
 
 /**
- * This is a pseudo-element wrapper for doc-files html contents, essentially to
+ * <p>This is a pseudo-element wrapper for doc-files html contents, essentially to
  * associate the doc-files' html documentation's {@code DocCommentTree} to an element.
  */
 public class DocFileElement implements DocletElement {
@@ -45,7 +45,7 @@ public class DocFileElement implements DocletElement {
     private final FileObject fo;
 
     /**
-     * Creates a pseudo-element that wraps a {@code doc-files} documentation file.
+     * <p>Creates a pseudo-element that wraps a {@code doc-files} documentation file.
      *
      * @param utils the standard utilities class
      * @param element the module element or package element that "owns" the {@code doc-files} subdirectory
@@ -71,7 +71,7 @@ public class DocFileElement implements DocletElement {
     }
 
     /**
-     * {@return the element that "owns" the {@code doc-files} directory}
+     * <p>{@return the element that "owns" the {@code doc-files} directory}
      */
     public Element getElement() {
         return element;

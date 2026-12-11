@@ -37,7 +37,7 @@ import jdk.javadoc.internal.doclets.toolkit.BaseOptions;
 import jdk.javadoc.internal.doclets.toolkit.Resources;
 
 /**
- * Provides methods for creating an array of class, method and
+ * <p>Provides methods for creating an array of class, method and
  * field names to be included as meta keywords in the HTML header
  * of class pages.  These keywords improve search results
  * on browsers that look for keywords.
@@ -49,7 +49,7 @@ public class MetaKeywords {
     private final Utils utils;
 
     /**
-     * Constructor
+     * <p>Constructor
      */
     public MetaKeywords(BaseConfiguration configuration) {
         options = configuration.getOptions();
@@ -58,7 +58,7 @@ public class MetaKeywords {
     }
 
     /**
-     * Returns an array of strings where each element
+     * <p>Returns an array of strings where each element
      * is a class, method or field name.  This array is
      * used to create one meta keyword tag for each element.
      * Method parameter lists are converted to "()" and
@@ -83,7 +83,7 @@ public class MetaKeywords {
     }
 
     /**
-     * Get the current class for a meta tag keyword, as a singleton list.
+     * <p>Get the current class for a meta tag keyword, as a singleton list.
      */
     protected List<String> getClassKeyword(TypeElement typeElement) {
         String cltypelower = utils.isPlainInterface(typeElement) ? "interface" : "class";
@@ -91,7 +91,7 @@ public class MetaKeywords {
     }
 
     /**
-     * Get the package keywords.
+     * <p>Get the package keywords.
      */
     public List<String> getMetaKeywords(PackageElement packageElement) {
         if (options.keywords()) {
@@ -102,7 +102,7 @@ public class MetaKeywords {
     }
 
     /**
-     * Get the module keywords.
+     * <p>Get the module keywords.
      *
      * @param mdle the module being documented
      */
@@ -115,7 +115,7 @@ public class MetaKeywords {
     }
 
     /**
-     * Get the overview keywords.
+     * <p>Get the overview keywords.
      */
     public List<String> getOverviewMetaKeywords(String title, String docTitle) {
         if (options.keywords()) {
@@ -131,7 +131,7 @@ public class MetaKeywords {
     }
 
     /**
-     * Get members for meta tag keywords as an array,
+     * <p>Get members for meta tag keywords as an array,
      * where each member name is a string element of the array.
      * The parameter lists are not included in the keywords;
      * therefore all overloaded methods are combined.<br>

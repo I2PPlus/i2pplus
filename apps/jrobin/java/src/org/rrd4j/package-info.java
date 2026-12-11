@@ -1,4 +1,5 @@
 /**
+ * <p>
  * RRD4J is a high performance data logging and graphing system for time series data, implementing
  * RRDTool's functionality in Java. It follows much of the same logic and uses the same data
  * sources, archive types and definitions as RRDTool does.

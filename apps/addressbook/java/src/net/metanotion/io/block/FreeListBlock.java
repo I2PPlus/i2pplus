@@ -7,7 +7,7 @@ import net.i2p.util.Log;
 import net.metanotion.io.RandomAccessInterface;
 
 /**
- * Manages free pages in a block file.
+ * <p>Manages free pages in a block file.
  *
  * <p>Tracks available pages for allocation using a linked list of blocks.
  * Each block contains multiple free page references and fits on a single disk page.</p>
@@ -26,28 +26,28 @@ import net.metanotion.io.RandomAccessInterface;
  * </pre>
  */
 class FreeListBlock {
-/** Magic tag of a free list block, "#frList#". */
+/** <p>Magic tag of a free list block, "#frList#". */
 private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
-    /** Magic tag of a freed block, "~!FREE!~". */
+    /** <p>Magic tag of a freed block, "~!FREE!~". */
     private static final long MAGIC_FREE = 0x7e2146524545217eL;  // "~!FREE!~"
-    /** Header size of the block, in bytes. */
+    /** <p>Header size of the block, in bytes. */
     private static final int HEADER_LEN = 16;
-    /** Most free pages one block holds. */
+    /** <p>Most free pages one block holds. */
     private static final int MAX_SIZE = (BlockFile.PAGESIZE - HEADER_LEN) / 4;
 
-    /** Page number of this free list block. */
+    /** <p>Page number of this free list block. */
     public final int page;
-    /** The next block in the free list chain. */
+    /** <p>The next block in the free list chain. */
     private int nextPage;
-    /** Free pages held in this block. */
+    /** <p>Free pages held in this block. */
     private int len;
-    /** The free pages stored in this block. */
+    /** <p>The free pages stored in this block. */
     private final int[] branches;
-    /** The file the block is read and written through. */
+    /** <p>The file the block is read and written through. */
     private final RandomAccessInterface file;
 
     /**
-     * Reads the free list recorded on disk and caches its branch offsets.
+     * <p>Reads the free list recorded on disk and caches its branch offsets.
      *
      * @param file the backing store holding this block's disk page
      * @param startPage the disk page on which this block is stored
@@ -83,7 +83,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Write this block's data to disk.
+     * <p>Write this block's data to disk.
      *
      * @throws IOException if the seek or write to this block's page fails
      */
@@ -96,7 +96,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Write the length only
+     * <p>Write the length only
      *
      * @throws IOException if the seek or write to this block's page fails
      */
@@ -107,7 +107,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Get the page number of the next block in the free list chain.
+     * <p>Get the page number of the next block in the free list chain.
      *
      * @return the disk page of the next block, or 0 when this is the last one
      */
@@ -116,7 +116,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Set and write the next page only
+     * <p>Set and write the next page only
      *
      * @param nxt the disk page of the next block in the free list chain, 0 to end the chain
      * @throws IOException if the seek or write to this block's page fails
@@ -129,7 +129,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Write the length and new page only
+     * <p>Write the length and new page only
      *
      * @throws IOException if the seek or write to this block's page fails
      */
@@ -143,7 +143,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Report whether this block has no free page references left.
+     * <p>Report whether this block has no free page references left.
      *
      * @return true when no free page references remain, so the block holds no
      *         space that could be handed out by {@link #takePage()}
@@ -153,7 +153,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Report whether this block already holds as many free page references as
+     * <p>Report whether this block already holds as many free page references as
      * fit on one disk page.
      *
      * @return true once the free page references fill the block's share of the
@@ -164,7 +164,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Adds free page and writes new len to disk
+     * <p>Adds free page and writes new len to disk
      *
      * @param freePage the disk page to add to this block's free list
      * @throws IOException if the page cannot be marked free, or if the updated
@@ -185,7 +185,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Takes next page and writes new len to disk
+     * <p>Takes next page and writes new len to disk
      *
      * @return the disk page at the head of this block's free list, released for
      *         the caller to allocate
@@ -210,7 +210,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Marks the free block as freed.
+     * <p>Marks the free block as freed.
      *
      * @param freePage the page to mark
      * @throws IOException if the writing fails
@@ -221,7 +221,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Reads the magic tag of the block.
+     * <p>Reads the magic tag of the block.
      *
      * @param freePage the page to read
      * @return the magic tag
@@ -234,7 +234,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Initialize a new free list block page with default values.
+     * <p>Initialize a new free list block page with default values.
      *
      * @param file the backing store to initialize in
      * @param page the disk page to initialize as an empty free list block
@@ -248,7 +248,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Log this block and then, following the next-page chain, every block
+     * <p>Log this block and then, following the next-page chain, every block
      * after it in the free list. Used for diagnostics; it never repairs
      * anything and always reports success.
      *
@@ -266,7 +266,7 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
     }
 
     /**
-     * Summarise this block for log and diagnostic output.
+     * <p>Summarise this block for log and diagnostic output.
      *
      * @return the block identity, its free page count against the block
      *         capacity, its disk page and the next block in the chain

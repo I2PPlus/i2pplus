@@ -31,7 +31,7 @@ import java.util.Locale;
 
 
 /**
- * An abstraction for the type-safe representation and use of HTML attributes.
+ * <p>An abstraction for the type-safe representation and use of HTML attributes.
  *
  * @apiNote
  * Attributes are used when performing simple validity checks on HTML in
@@ -176,17 +176,17 @@ public enum HtmlAttr {
     WRITINGSUGGESTIONS(true);
 
     /**
-     * The "external" name of this attribute.
+     * <p>The "external" name of this attribute.
      */
     private final String name;
 
     /**
-     * Whether this is a global attribute, that can be used with all HTML tags.
+     * <p>Whether this is a global attribute, that can be used with all HTML tags.
      */
     private final boolean isGlobal;
 
     /**
-     * An abstraction for the type-safe representation and use of ARIA roles.
+     * <p>An abstraction for the type-safe representation and use of ARIA roles.
      *
      * @see HtmlTree#setRole(Role)
      */
@@ -210,7 +210,7 @@ public enum HtmlAttr {
     }
 
     /**
-     * An abstraction for the type-safe representation and use of "input" types.
+     * <p>An abstraction for the type-safe representation and use of "input" types.
      *
      * @see HtmlTree#INPUT(InputType, HtmlId)
      * @see HtmlTree#INPUT(InputType, HtmlStyle)
@@ -234,7 +234,7 @@ public enum HtmlAttr {
     }
 
     /**
-     * An abstraction for the kind of an attribute in the context of an HTML tag.
+     * <p>An abstraction for the kind of an attribute in the context of an HTML tag.
      *
      * @see HtmlTag#attrs(AttrKind,HtmlAttr...)
      */
@@ -255,7 +255,7 @@ public enum HtmlAttr {
     }
 
     /**
-     * {@return the "external" name of this attribute}
+     * <p>{@return the "external" name of this attribute}
      * The external name is the name of the enum member in lower case with {@code _} replaced by {@code -}.
      */
     public String getName() {
@@ -263,7 +263,7 @@ public enum HtmlAttr {
     }
 
     /**
-     * {@return whether this attribute is a global attribute, that may appear on all tags}
+     * <p>{@return whether this attribute is a global attribute, that may appear on all tags}
      */
     public boolean isGlobal() {
         return isGlobal;
@@ -281,6 +281,7 @@ public enum HtmlAttr {
     }
 
     /**
+     * <p>
      * {@return the attribute with the given name, or {@code null} if there is no known attribute}
      *
      * @param name the name

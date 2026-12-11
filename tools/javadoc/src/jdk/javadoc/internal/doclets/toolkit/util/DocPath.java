@@ -31,20 +31,20 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Abstraction for immutable relative paths.
+ * <p>Abstraction for immutable relative paths.
  * Paths always use '/' as a separator, and never begin or end with '/'.
  */
 public class DocPath {
     private final String path;
 
-    /** The empty path. */
+    /** <p>The empty path. */
     public static final DocPath empty = new DocPath("");
 
-    /** The empty path. */
+    /** <p>The empty path. */
     public static final DocPath parent = new DocPath("..");
 
     /**
-     * Creates a path from a string.
+     * <p>Creates a path from a string.
      * @param p the string
      * @return the path
      */
@@ -77,7 +77,7 @@ public class DocPath {
     }
 
     /**
-     * Returns the path formed by appending the specified string to the current path.
+     * <p>Returns the path formed by appending the specified string to the current path.
      * @param p the string
      * @return the path
      */
@@ -90,7 +90,7 @@ public class DocPath {
     }
 
     /**
-     * Returns the path by appending the specified path to the current path.
+     * <p>Returns the path by appending the specified path to the current path.
      * @param p the path
      * @return the path
      */
@@ -103,7 +103,7 @@ public class DocPath {
     }
 
     /**
-     * Return the inverse path for this path.
+     * <p>Return the inverse path for this path.
      * For example, if the path is a/b/c, the inverse path is ../../..
      * @return the path
      */
@@ -112,7 +112,7 @@ public class DocPath {
     }
 
     /**
-     * Returns the path formed by eliminating empty components,
+     * <p>Returns the path formed by eliminating empty components,
      * '.' components, and redundant name/.. components.
      * @return the path
      */
@@ -152,7 +152,7 @@ public class DocPath {
     }
 
     /**
-     * Normalize and relativize a path against this path,
+     * <p>Normalize and relativize a path against this path,
      * assuming that this path is for a file (not a directory),
      * in which the other path will appear.
      *
@@ -192,7 +192,7 @@ public class DocPath {
     }
 
     /**
-     * Return true if this path is empty.
+     * <p>Return true if this path is empty.
      * @return true if this path is empty
      */
     public boolean isEmpty() {
@@ -200,7 +200,7 @@ public class DocPath {
     }
 
     /**
-     * Creates a DocLink formed from this path and a fragment identifier.
+     * <p>Creates a DocLink formed from this path and a fragment identifier.
      * @param fragment the fragment
      * @return the link
      */
@@ -209,7 +209,7 @@ public class DocPath {
     }
 
     /**
-     * Returns this path as a string.
+     * <p>Returns this path as a string.
      * @return the path
      */
     // This is provided instead of using toString() to help catch

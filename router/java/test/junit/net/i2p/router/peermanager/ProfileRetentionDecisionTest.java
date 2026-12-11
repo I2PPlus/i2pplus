@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * When a stored peer profile may be deleted.
+ * <p>When a stored peer profile may be deleted.
  *
  * <p>The policy under test: staleness decides <em>whether</em> a profile file may
  * be deleted, and the store size decides only <em>how many</em>. Below the
@@ -23,10 +23,10 @@ import org.junit.Test;
  */
 public class ProfileRetentionDecisionTest {
 
-    /** Mirrors ProfileOrganizer.MAX_STORED_PROFILE_FILES. */
+    /** <p>Mirrors ProfileOrganizer.MAX_STORED_PROFILE_FILES. */
     private static final int FLOOR = ProfileOrganizer.MAX_STORED_PROFILE_FILES;
 
-    /** One week, the stale age the purge applies. */
+    /** <p>One week, the stale age the purge applies. */
     private static final long STALE_AGE = ProfilePersistenceHelper.STALE_PROFILE_AGE_MS;
 
     private static final long NOW = 1_700_000_000_000L;
@@ -34,7 +34,7 @@ public class ProfileRetentionDecisionTest {
     // ---- genuinely stale: necessary for deletion at any size ----------------
 
     /**
-     * Absent from the network database and untouched for the stale age. This is
+     * <p>Absent from the network database and untouched for the stale age. This is
      * the only condition under which a profile goes below the floor.
      */
     @Test
@@ -44,7 +44,7 @@ public class ProfileRetentionDecisionTest {
     }
 
     /**
-     * Absence alone is not staleness. A RouterInfo expires routinely while a peer
+     * <p>Absence alone is not staleness. A RouterInfo expires routinely while a peer
      * is offline for an hour, and such a profile is exactly the one worth keeping.
      */
     @Test
@@ -54,7 +54,7 @@ public class ProfileRetentionDecisionTest {
     }
 
     /**
-     * Long silence alone is not staleness either: a peer absent from the network
+     * <p>Long silence alone is not staleness either: a peer absent from the network
      * database is still expected to be heard from as it comes back.
      */
     @Test
@@ -69,7 +69,7 @@ public class ProfileRetentionDecisionTest {
             true, NOW - STALE_AGE + 1, NOW, STALE_AGE));
     }
 
-    /** A profile that records no activity at all is the oldest state there is. */
+    /** <p>A profile that records no activity at all is the oldest state there is. */
     @Test
     public void neverActiveIsStaleOnceAbsent() {
         assertTrue(ProfilePersistenceHelper.isGenuinelyStale(true, 0, NOW, STALE_AGE));
@@ -79,7 +79,7 @@ public class ProfileRetentionDecisionTest {
 
     // ---- the floor: how much surplus gets trimmed --------------------------
 
-    /** Below the floor, surplus trimming is zero however many files there are. */
+    /** <p>Below the floor, surplus trimming is zero however many files there are. */
     @Test
     public void belowTheFloorNothingSurplusIsTrimmed() {
         assertEquals(0, ProfilePersistenceHelper.surplusToDelete(0, FLOOR, 4000));
@@ -87,20 +87,20 @@ public class ProfileRetentionDecisionTest {
         assertEquals(0, ProfilePersistenceHelper.surplusToDelete(FLOOR - 1, FLOOR, 4000));
     }
 
-    /** Above the floor, trim the overage, oldest first. */
+    /** <p>Above the floor, trim the overage, oldest first. */
     @Test
     public void aboveTheFloorTrimsBackToTheFloor() {
         assertEquals(200, ProfilePersistenceHelper.surplusToDelete(FLOOR + 200, FLOOR, 4000));
     }
 
-    /** Never delete more surplus exists than files to delete. */
+    /** <p>Never delete more surplus exists than files to delete. */
     @Test
     public void trimmingIsCappedByWhatIsAvailable() {
         assertEquals(5, ProfilePersistenceHelper.surplusToDelete(FLOOR + 500, FLOOR, 5));
     }
 
     /**
-     * The combined rule at the size that was actually observed: 3104 files, well
+     * <p>The combined rule at the size that was actually observed: 3104 files, well
      * under the floor. Only genuinely stale files may go, and surplus survives.
      */
     @Test
@@ -113,7 +113,7 @@ public class ProfileRetentionDecisionTest {
     }
 
     /**
-     * Stale files still go when the store is over the floor, and the overage is
+     * <p>Stale files still go when the store is over the floor, and the overage is
      * then computed against what remains, so trimming is not double-counted.
      */
     @Test
@@ -133,7 +133,7 @@ public class ProfileRetentionDecisionTest {
     // ---- the constants themselves ------------------------------------------
 
     /**
-     * The floor and the memory ceiling are separate concerns, and the floor is
+     * <p>The floor and the memory ceiling are separate concerns, and the floor is
      * the larger of the two. If this fails, a future edit has merged them, which
      * would silently shorten disk retention whenever the memory ceiling moves.
      * <p>The floor sits above the ceiling on purpose: a profile evicted from the
@@ -150,7 +150,7 @@ public class ProfileRetentionDecisionTest {
     }
 
     /**
-     * A week, not a day. The previous logic used 24 hours and deleted low-bandwidth
+     * <p>A week, not a day. The previous logic used 24 hours and deleted low-bandwidth
      * peers at any age, so a peer merely quiet overnight lost its learned history.
      */
     @Test
@@ -161,7 +161,7 @@ public class ProfileRetentionDecisionTest {
     // ---- profile creation: low bandwidth peers are never profiled ----------
 
     /**
-     * The exclusion that matters most is at creation, not at persistence: a peer
+     * <p>The exclusion that matters most is at creation, not at persistence: a peer
      * advertising a tier it will not usefully host a tunnel on gets no profile, so
      * it costs no RAM and nothing is written for it.
      */
@@ -172,7 +172,7 @@ public class ProfileRetentionDecisionTest {
         }
     }
 
-    /** Peers that will host tunnels usefully are profiled as before. */
+    /** <p>Peers that will host tunnels usefully are profiled as before. */
     @Test
     public void usefulBandwidthPeersAreProfiled() {
         for (String tier : new String[] {"N", "O", "I", "L2", ""}) {
@@ -180,14 +180,14 @@ public class ProfileRetentionDecisionTest {
         }
     }
 
-    /** The no-tunnels capability excludes regardless of an otherwise good tier. */
+    /** <p>The no-tunnels capability excludes regardless of an otherwise good tier. */
     @Test
     public void noTunnelsCapabilityExcludes() {
         assertTrue(ProfileOrganizer.isExcludedFromProfiling("Gf", "N"));
         assertFalse(ProfileOrganizer.isExcludedFromProfiling("Xf", "N"));
     }
 
-    /** No RouterInfo means nothing can be claimed about the peer, so no profile. */
+    /** <p>No RouterInfo means nothing can be claimed about the peer, so no profile. */
     @Test
     public void noRouterInfoMeansNoProfile() {
         assertTrue(ProfileOrganizer.isExcludedFromProfiling((String) null, null));
@@ -196,7 +196,7 @@ public class ProfileRetentionDecisionTest {
     // ---- where the low-bandwidth exclusion actually lives ------------------
 
     /**
-     * Low-bandwidth peers must never be persisted, which is a property of the write
+     * <p>Low-bandwidth peers must never be persisted, which is a property of the write
      * path rather than of this purge. Nothing in the retention rules reproduces the
      * old "delete K/L/M immediately" behaviour: that check ran before the age test,
      * so a peer heard from minutes earlier lost its file at any store size.
@@ -219,7 +219,7 @@ public class ProfileRetentionDecisionTest {
     // ---- recovering profiles we chose to keep -------------------------------
 
     /**
-     * Keeping a profile whose peer has no RouterInfo only pays off if the RouterInfo is
+     * <p>Keeping a profile whose peer has no RouterInfo only pays off if the RouterInfo is
      * fetched again, so the load records those peers and a timer requests them. These
      * pin the accounting the drain depends on: the batch size, the interval that sets
      * the rate, and the ceiling that stops the recovery list becoming a backlog.
@@ -232,7 +232,7 @@ public class ProfileRetentionDecisionTest {
     }
 
     /**
-     * The recovery list is bounded. A router returning from long downtime can hold
+     * <p>The recovery list is bounded. A router returning from long downtime can hold
      * thousands of profiles whose RouterInfo has expired, and working through every one
      * would spend lookups on peers the netdb has stopped advertising.
      */
@@ -246,7 +246,7 @@ public class ProfileRetentionDecisionTest {
     }
 
     /**
-     * Startup catch-up has its own budget. The held-peer refresher is sized for a
+     * <p>Startup catch-up has its own budget. The held-peer refresher is sized for a
      * trickle of promotion candidates, and sharing its cap would make both paths
      * contend for one drain.
      */

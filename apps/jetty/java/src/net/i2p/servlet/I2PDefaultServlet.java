@@ -26,40 +26,40 @@ import org.eclipse.jetty.util.resource.ResourceCollection;
 
 import java.nio.charset.StandardCharsets;
 /**
- * Extends DefaultServlet to set locale for the displayed time of directory listings,
+ * <p>Extends DefaultServlet to set locale for the displayed time of directory listings,
  * to prevent leaking of the locale.
  *
  * @since 0.9.31
  */
 public class I2PDefaultServlet extends DefaultServlet {
     /**
-     * Constructor. Jetty instantiates the servlet itself and {@link #init()} picks up the
+     * <p>Constructor. Jetty instantiates the servlet itself and {@link #init()} picks up the
      * context handler and resource base, so a bare instance is the starting state.
      */
     public I2PDefaultServlet() {}
 
-    /** Our own logger; the Jetty superclass exposes none we can reach. */
+    /** <p>Our own logger; the Jetty superclass exposes none we can reach. */
     private static final Log _log = new Log(I2PDefaultServlet.class);
 
     /**
-     * The context handler, a shadow of a private field in the superclass.
+     * <p>The context handler, a shadow of a private field in the superclass.
      */
     private ContextHandler _contextHandler;
-    /** Whether directory listing is allowed */
+    /** <p>Whether directory listing is allowed */
     private boolean _dirAllowed = true;
-    /** Whether ETags are enabled */
+    /** <p>Whether ETags are enabled */
     private boolean _etags = true;
-    /** The resource base */
+    /** <p>The resource base */
     private Resource _resourceBase;
-    /** The stylesheet resource */
+    /** <p>The stylesheet resource */
     private Resource _stylesheet;
-    /** Date format for directory listing */
+    /** <p>Date format for directory listing */
     private static final String FORMAT = "dd MMM yyyy HH:mm";
-    /** Date format for Last-Modified header */
+    /** <p>Date format for Last-Modified header */
     private static final String LAST_MODIFIED_FORMAT = "EEE, dd MMM yyyy HH:mm:ss zzz";
 
     /**
-     * Overridden to save local copies of dirAllowed, locale, resourceBase, and stylesheet.
+     * <p>Overridden to save local copies of dirAllowed, locale, resourceBase, and stylesheet.
      * Calls super.
      */
     @Override
@@ -89,7 +89,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Overridden to save the result
+     * <p>Overridden to save the result
      * Calls super.
      */
     @Override
@@ -108,7 +108,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Reads an init parameter as a true/false value, copied from Tomcat's
+     * <p>Reads an init parameter as a true/false value, copied from Tomcat's
      * DefaultServlet unchanged.
      *
      * @param name the parameter's name
@@ -126,7 +126,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Copied and modified from {@link DefaultServlet}.java.
+     * <p>Copied and modified from {@link DefaultServlet}.java.
      * Overridden to set the Locale for the dates.
      *
      * Get the resource list as a HTML directory listing.
@@ -166,7 +166,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Copied and modified from Resource.java
+     * <p>Copied and modified from Resource.java
      * Modified to set the Locale for the dates.
      *
      * Get the resource list as a HTML directory listing.
@@ -270,18 +270,18 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Compares files in directory listing, directories before files.
+     * <p>Compares files in directory listing, directories before files.
      *
      * @since 0.9.51
      */
     private static class FileComparator implements Comparator<String> {
-        /** Order to apply to the file names. */
+        /** <p>Order to apply to the file names. */
         private final Comparator<Object> _coll;
-        /** The directory whose contents are compared. */
+        /** <p>The directory whose contents are compared. */
         private final Resource _base;
 
         /**
-         * Compares files against the base resource.
+         * <p>Compares files against the base resource.
          *
          * @param base the resource base for resolving file entries
          */
@@ -291,7 +291,7 @@ public class I2PDefaultServlet extends DefaultServlet {
         }
 
         /**
-         * Compare two file or directory names, directories first.
+         * <p>Compare two file or directory names, directories first.
          */
         public int compare(String a, String b) {
             try {
@@ -307,7 +307,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Copied unchanged from Resource.java
+     * <p>Copied unchanged from Resource.java
      *
      * Encode any characters that could break the URI string in an HREF.
      * Such as &lt;a href="/path/to;&lt;script&gt;Window.alert("XSS"+'%20'+"here");&lt;/script&gt;"&gt;Link&lt;/a&gt;
@@ -360,7 +360,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Copied unchanged from Resource.java
+     * <p>Copied unchanged from Resource.java
      *
      * @param raw the text to strip XML markup from
      * @return the sanitized text, safe to embed in the directory listing
@@ -368,7 +368,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     private static String deTag(String raw) {return StringUtil.sanitizeXmlString(raw);}
 
     /**
-     * Whether every percent sign in a raw query string is followed by two hex
+     * <p>Whether every percent sign in a raw query string is followed by two hex
      * digits, which is the encoding Jetty's parameter parser requires. It throws
      * BadMessageException on anything else, from inside the welcome-file forward,
      * and logs the stack. Package-visible so the rule is testable without a request.
@@ -389,7 +389,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Whether a character is a hexadecimal digit, upper or lower case.
+     * <p>Whether a character is a hexadecimal digit, upper or lower case.
      *
      * @param c the character to test
      * @return true for 0-9, a-f and A-F
@@ -399,7 +399,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * Handle GET request, set Last-Modified header, delegate to super.
+     * <p>Handle GET request, set Last-Modified header, delegate to super.
      */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -441,7 +441,7 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
-     * The cached resource for the path, if any.
+     * <p>The cached resource for the path, if any.
      *
      * @return the resource for the path, or the first extension alias that
      * resolves when the aliases init parameter is "true", else null

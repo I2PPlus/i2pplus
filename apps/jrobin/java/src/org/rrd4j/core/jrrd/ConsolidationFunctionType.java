@@ -3,15 +3,15 @@ package org.rrd4j.core.jrrd;
 import org.rrd4j.ConsolFun;
 
 /**
- * Class ConsolidationFunctionType
+ * <p>Class ConsolidationFunctionType
  *
  * @version $Revision: 1.1 $
  */
 public enum ConsolidationFunctionType {
-    /** Average consolidation function. */
+    /** <p>Average consolidation function. */
     AVERAGE {
         /**
-         * Returns the averaging consolidation function.
+         * <p>Returns the averaging consolidation function.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -19,10 +19,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Minimum consolidation function. */
+    /** <p>Minimum consolidation function. */
     MIN {
         /**
-         * Returns the minimum consolidation function.
+         * <p>Returns the minimum consolidation function.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -30,10 +30,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Maximum consolidation function. */
+    /** <p>Maximum consolidation function. */
     MAX {
         /**
-         * Returns the maximum consolidation function.
+         * <p>Returns the maximum consolidation function.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -41,10 +41,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Last value consolidation function. */
+    /** <p>Last value consolidation function. */
     LAST {
         /**
-         * Returns the last recorded value as the consolidation function.
+         * <p>Returns the last recorded value as the consolidation function.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -52,10 +52,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Holt-Winters prediction consolidation function. */
+    /** <p>Holt-Winters prediction consolidation function. */
     HWPREDICT {
         /**
-         * The Holt-Winters predictor has no consolidation function; always throws.
+         * <p>The Holt-Winters predictor has no consolidation function; always throws.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -63,10 +63,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Seasonal consolidation function. */
+    /** <p>Seasonal consolidation function. */
     SEASONAL {
         /**
-         * The seasonal predictor has no consolidation function; always throws.
+         * <p>The seasonal predictor has no consolidation function; always throws.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -74,10 +74,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Deviation prediction consolidation function. */
+    /** <p>Deviation prediction consolidation function. */
     DEVPREDICT {
         /**
-         * The deviation predictor has no consolidation function; always throws.
+         * <p>The deviation predictor has no consolidation function; always throws.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -85,10 +85,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Deviation seasonal consolidation function. */
+    /** <p>Deviation seasonal consolidation function. */
     DEVSEASONAL {
         /**
-         * The seasonal deviation predictor has no consolidation function; always throws.
+         * <p>The seasonal deviation predictor has no consolidation function; always throws.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -96,10 +96,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Failures consolidation function. */
+    /** <p>Failures consolidation function. */
     FAILURES {
         /**
-         * The failure predictor has no consolidation function; always throws.
+         * <p>The failure predictor has no consolidation function; always throws.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -107,10 +107,10 @@ public enum ConsolidationFunctionType {
         }
     },
 
-    /** Multiply Holt-Winters prediction consolidation function. */
+    /** <p>Multiply Holt-Winters prediction consolidation function. */
     MHWPREDICT {
         /**
-         * The modified Holt-Winters predictor has no consolidation function; always throws.
+         * <p>The modified Holt-Winters predictor has no consolidation function; always throws.
          */
         @Override
         public ConsolFun getConsolFun() {
@@ -119,7 +119,7 @@ public enum ConsolidationFunctionType {
     };
 
     /**
-     * Returns the I2P JRobin consolidation function this type stands for.
+     * <p>Returns the I2P JRobin consolidation function this type stands for.
      * @return the I2P JRobin ConsolFun this type stands for, or an implementation that throws UnsupportedOperationException for types JRobin does not support
      */
     public abstract ConsolFun getConsolFun();

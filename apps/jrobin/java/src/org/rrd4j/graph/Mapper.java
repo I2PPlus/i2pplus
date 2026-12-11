@@ -1,19 +1,19 @@
 package org.rrd4j.graph;
 
 /**
- * Maps data coordinates to pixel coordinates for RRD graph rendering. Handles conversion between
+ * <p>Maps data coordinates to pixel coordinates for RRD graph rendering. Handles conversion between
  * time/value coordinates and screen pixel positions.
  */
 class Mapper {
-    /** The graph being drawn. */
+    /** <p>The graph being drawn. */
     private final RrdGraphDef gdef;
-    /** Where the drawing happens. */
+    /** <p>Where the drawing happens. */
     private final ImageParameters im;
-    /** Pixels per data unit, in each direction. */
+    /** <p>Pixels per data unit, in each direction. */
     private final double pixieX, pixieY;
 
     /**
-     * Creates a new mapper for the specified graph definition and image parameters.
+     * <p>Creates a new mapper for the specified graph definition and image parameters.
      *
      * @param gdef the graph definition containing scaling information
      * @param im the image parameters with dimensions and ranges
@@ -30,7 +30,7 @@ class Mapper {
     }
 
     /**
-     * Converts time coordinate to pixel x-coordinate.
+     * <p>Converts time coordinate to pixel x-coordinate.
      *
      * @param mytime timestamp in seconds
      * @return x pixel position
@@ -40,6 +40,7 @@ class Mapper {
     }
 
     /**
+     * <p>
      * Converts value coordinate to pixel y-coordinate. Handles both linear and logarithmic scaling
      * with rigid bounds.
      *

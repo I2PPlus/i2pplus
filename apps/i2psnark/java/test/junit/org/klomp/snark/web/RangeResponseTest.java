@@ -20,7 +20,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.junit.Test;
 
 /**
- * A range answer has to say how much body it sends.
+ * <p>A range answer has to say how much body it sends.
  *
  * <p>Snark serves the download directory straight from the console's origin, and a
  * resume-capable downloader asks for a piece of it. When the answer is 416 the
@@ -33,29 +33,29 @@ import org.junit.Test;
  */
 public class RangeResponseTest {
 
-    /** The bytes the fixture file holds. */
+    /** <p>The bytes the fixture file holds. */
     private static final byte[] FILE = "0123456789".getBytes(StandardCharsets.US_ASCII);
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public RangeResponseTest() {}
 
     /**
-     * Content of a known length that records whether its stream was closed.
+     * <p>Content of a known length that records whether its stream was closed.
      */
     private static class TrackedContent implements BasicServlet.HttpContent {
 
-        /** The body to hand out. */
+        /** <p>The body to hand out. */
         private final byte[] _data;
 
-        /** Whether getInputStream() has been closed. */
+        /** <p>Whether getInputStream() has been closed. */
         private boolean _closed;
 
         /**
-         * Content over the given bytes.
+         * <p>Content over the given bytes.
          *
          * @param data the bytes the fixture file holds
          */
@@ -64,7 +64,7 @@ public class RangeResponseTest {
         }
 
         /**
-         * The type the file is served as.
+         * <p>The type the file is served as.
          *
          * @return a generic binary type
          */
@@ -74,7 +74,7 @@ public class RangeResponseTest {
         }
 
         /**
-         * When the file changed.
+         * <p>When the file changed.
          *
          * @return no modification time
          */
@@ -84,7 +84,7 @@ public class RangeResponseTest {
         }
 
         /**
-         * How long the browser may keep it.
+         * <p>How long the browser may keep it.
          *
          * @return no cache time, so the servlet writes no Cache-Control max-age
          */
@@ -94,7 +94,7 @@ public class RangeResponseTest {
         }
 
         /**
-         * How many bytes the whole file holds.
+         * <p>How many bytes the whole file holds.
          *
          * @return the length of the body
          */
@@ -104,7 +104,7 @@ public class RangeResponseTest {
         }
 
         /**
-         * The body, with a stream that says when it was closed.
+         * <p>The body, with a stream that says when it was closed.
          *
          * @return a stream over the whole body
          */
@@ -113,7 +113,7 @@ public class RangeResponseTest {
             return new ByteArrayInputStream(_data) {
 
                 /**
-                 * Records the close so the test can require it.
+                 * <p>Records the close so the test can require it.
                  */
                 @Override
                 public void close() throws IOException {
@@ -123,7 +123,7 @@ public class RangeResponseTest {
         }
 
         /**
-         * Whether the stream handed out by getInputStream() was closed.
+         * <p>Whether the stream handed out by getInputStream() was closed.
          *
          * @return true if closed
          */
@@ -133,7 +133,7 @@ public class RangeResponseTest {
     }
 
     /**
-     * A request asking for one range header.
+     * <p>A request asking for one range header.
      *
      * @param range the Range header value, null for no header at all
      * @return the request to answer
@@ -148,7 +148,7 @@ public class RangeResponseTest {
     }
 
     /**
-     * A response whose body is captured and whose headers are recorded.
+     * <p>A response whose body is captured and whose headers are recorded.
      *
      * @param out where the body bytes land
      * @return the response to write to
@@ -166,7 +166,7 @@ public class RangeResponseTest {
     }
 
     /**
-     * The defect: an unsatisfiable range promised the whole file and sent nothing.
+     * <p>The defect: an unsatisfiable range promised the whole file and sent nothing.
      *
      * @throws IOException on a stream error in the fixture
      */
@@ -184,7 +184,7 @@ public class RangeResponseTest {
     }
 
     /**
-     * A multi-range request is punted to the same 416, so a request with nothing
+     * <p>A multi-range request is punted to the same 416, so a request with nothing
      * wrong with it gets the malformed answer too.
      *
      * @throws IOException on a stream error in the fixture
@@ -202,7 +202,7 @@ public class RangeResponseTest {
     }
 
     /**
-     * A satisfiable range still gets its four bytes and the length of those bytes,
+     * <p>A satisfiable range still gets its four bytes and the length of those bytes,
      * so a resume keeps working.
      *
      * @throws IOException on a stream error in the fixture
@@ -220,7 +220,7 @@ public class RangeResponseTest {
     }
 
     /**
-     * Every range answer closes the file it opened. The 416 branch returns without
+     * <p>Every range answer closes the file it opened. The 416 branch returns without
      * ever reaching copy(), which is what closes the streams on the other two paths,
      * so it needs a close of its own.
      *
@@ -239,7 +239,7 @@ public class RangeResponseTest {
     }
 
     /**
-     * Answers one range request over the fixture file and throws the answer away.
+     * <p>Answers one range request over the fixture file and throws the answer away.
      *
      * @param range the Range header value, null for no header at all
      * @return the content that was served, to ask whether its file was closed

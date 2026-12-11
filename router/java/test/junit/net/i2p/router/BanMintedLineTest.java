@@ -14,7 +14,7 @@ import org.junit.Test;
 import net.i2p.util.Log;
 
 /**
- * How the banlist reports a ban it has just recorded.
+ * <p>How the banlist reports a ban it has just recorded.
  *
  * <p>{@code Banning [x] for 60 minutes LU Router (0.9.68)} ran 232 times in an
  * eleven-minute log ring with no arrow and the cause glued to the duration; a
@@ -27,25 +27,25 @@ import net.i2p.util.Log;
 public class BanMintedLineTest {
 
     /**
-     * Runs the cases. The line builder is static and takes the transports, the
+     * <p>Runs the cases. The line builder is static and takes the transports, the
      * duration and the reason directly, so no banlist or router is needed.
      */
     public BanMintedLineTest() {
     }
 
-    /** The peer tag as the log viewer renders it. */
+    /** <p>The peer tag as the log viewer renders it. */
     private static final String PEER = "[t~LroL]";
 
-    /** A reason in the form the banlist stores them. */
+    /** <p>A reason in the form the banlist stores them. */
     private static final String REASON = "LU Router (0.9.68)";
 
-    /** A set of transport names. */
+    /** <p>A set of transport names. */
     private static Set<String> transports(String... names) {
         return new HashSet<>(Arrays.asList(names));
     }
 
     /**
-     * The duration carries its units from the house formatter - the old record
+     * <p>The duration carries its units from the house formatter - the old record
      * divided the ms difference twice and printed minutes, so 181 days read as
      * 260,640 of them.
      */
@@ -59,7 +59,7 @@ public class BanMintedLineTest {
     }
 
     /**
-     * The cause is labelled, not glued to what comes before it - the old record
+     * <p>The cause is labelled, not glued to what comes before it - the old record
      * wrote "for 60 minutes LU Router (0.9.68)", and with a transport named it
      * wrote "on transport SSU2Blocklist: 172.218.32.81".
      */
@@ -72,7 +72,7 @@ public class BanMintedLineTest {
     }
 
     /**
-     * A transport ban says which transport it stands on, and several transports
+     * <p>A transport ban says which transport it stands on, and several transports
      * are all listed.
      */
     @Test
@@ -84,7 +84,7 @@ public class BanMintedLineTest {
     }
 
     /**
-     * A ban with no transport list covers every transport, and so does one whose
+     * <p>A ban with no transport list covers every transport, and so does one whose
      * list came out empty - and saying so is not worth a segment. Every ban this
      * row is written for covers every transport except the rare transport-named
      * one, so the scope clause is dropped and the cause takes the arrow's slot.
@@ -100,7 +100,7 @@ public class BanMintedLineTest {
     }
 
     /**
-     * A re-ban of a peer already on the list gets the same record as a fresh one.
+     * <p>A re-ban of a peer already on the list gets the same record as a fresh one.
      * Minting is idempotent - the standing ban's expiry and cause are what the
      * peer is serving either way - so the only thing a re-ban row could add is a
      * clause saying the ban was already there, and that is a line spent saying
@@ -115,7 +115,7 @@ public class BanMintedLineTest {
     }
 
     /**
-     * The peer hash is the only bracketed value - the one value the console log
+     * <p>The peer hash is the only bracketed value - the one value the console log
      * viewer resolves.
      */
     @Test
@@ -126,7 +126,7 @@ public class BanMintedLineTest {
     }
 
     /**
-     * Every emitted line fits the log budget, one arrow per record, and no arrow
+     * <p>Every emitted line fits the log budget, one arrow per record, and no arrow
      * dangles at the end of a line - with the widest values the fields carry. The
      * ordinary record is one line; only a record that has to name both a scope and
      * a cause wraps, and it wraps at the segment boundary.
@@ -149,7 +149,7 @@ public class BanMintedLineTest {
     }
 
     /**
-     * The row is written through a throttled call, so the collapsed-repeats
+     * <p>The row is written through a throttled call, so the collapsed-repeats
      * tally rides its end. The budget is measured with that tally on, at the
      * largest count one window has carried - 15,320 bans in a single ring file.
      */

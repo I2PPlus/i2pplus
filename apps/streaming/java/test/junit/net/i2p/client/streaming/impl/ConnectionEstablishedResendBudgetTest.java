@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the established-stream per-packet retransmit budget: how the ceiling is
+ * <p>Tests the established-stream per-packet retransmit budget: how the ceiling is
  * derived and how it is applied.
  *
  * <p>{@link Connection#budgetExhaustionClosesConnection(boolean, boolean)} lets a
@@ -35,11 +35,11 @@ import org.junit.Test;
  */
 public class ConnectionEstablishedResendBudgetTest {
 
-    /** Tuner-default connect-phase budget, the value the established cap derives from. */
+    /** <p>Tuner-default connect-phase budget, the value the established cap derives from. */
     private static final int CONNECT_MAX = 30;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the send counts the pure
      * decisions are called with.
      *
@@ -49,7 +49,7 @@ public class ConnectionEstablishedResendBudgetTest {
 
     // ---- effectiveEstablishedMaxResends ----
 
-    /** The default derives four times the connect-phase budget. */
+    /** <p>The default derives four times the connect-phase budget. */
     @Test
     public void testDerivedFromConnectBudget() {
         assertEquals(120, Connection.effectiveEstablishedMaxResends(0, CONNECT_MAX));
@@ -57,7 +57,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The derived ceiling has to clear the stall that recovers. In one live
+     * <p>The derived ceiling has to clear the stall that recovers. In one live
      * window a stream was acknowledged again after 30 resends of its
      * head-of-line packet, while every established-cap kill in that window
      * landed at 61 or 62 sends.
@@ -69,7 +69,7 @@ public class ConnectionEstablishedResendBudgetTest {
         assertTrue("the ceiling that killed streams sat at 61-62 sends", cap > 62);
     }
 
-    /** A configured value replaces the derived one, including when it is smaller. */
+    /** <p>A configured value replaces the derived one, including when it is smaller. */
     @Test
     public void testConfiguredOverride() {
         assertEquals(100, Connection.effectiveEstablishedMaxResends(100, CONNECT_MAX));
@@ -77,7 +77,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * A budget of at least one send is always returned: a 0 maxResends (an app
+     * <p>A budget of at least one send is always returned: a 0 maxResends (an app
      * that wants no resends at all) must not make every established resend fatal.
      */
     @Test
@@ -87,7 +87,7 @@ public class ConnectionEstablishedResendBudgetTest {
         assertEquals(1, Connection.effectiveEstablishedMaxResends(-1, 0));
     }
 
-    /** A negative override is not a way to disable the ceiling - it derives. */
+    /** <p>A negative override is not a way to disable the ceiling - it derives. */
     @Test
     public void testNegativeOverrideDerives() {
         assertEquals(120, Connection.effectiveEstablishedMaxResends(-1, CONNECT_MAX));
@@ -96,7 +96,7 @@ public class ConnectionEstablishedResendBudgetTest {
     // ---- the per-connection option ----
 
     /**
-     * A copy carries the configured budget: the option is set per socket and
+     * <p>A copy carries the configured budget: the option is set per socket and
      * copied onto the connection, so losing it in the copy would silently fall
      * back to the derived cap.
      */
@@ -108,7 +108,7 @@ public class ConnectionEstablishedResendBudgetTest {
         assertEquals(45, new ConnectionOptions(opts).getEstablishedMaxResends());
     }
 
-    /** Unset means derive, and a negative set clamps to unset rather than -N. */
+    /** <p>Unset means derive, and a negative set clamps to unset rather than -N. */
     @Test
     public void testUnsetAndClampedValues() {
         ConnectionOptions opts = new ConnectionOptions();
@@ -119,20 +119,20 @@ public class ConnectionEstablishedResendBudgetTest {
 
     // ---- establishedResendBudgetExceeded ----
 
-    /** Exactly the derived cap is not exceeded; one send past it is. */
+    /** <p>Exactly the derived cap is not exceeded; one send past it is. */
     @Test
     public void testBoundaryAtTheCap() {
         assertFalse(Connection.establishedResendBudgetExceeded(120, 0, 0, CONNECT_MAX));
         assertTrue(Connection.establishedResendBudgetExceeded(121, 0, 0, CONNECT_MAX));
     }
 
-    /** The measured live case: 181 sends of one packet is far past the cap. */
+    /** <p>The measured live case: 181 sends of one packet is far past the cap. */
     @Test
     public void testMeasuredStallIsExceeded() {
         assertTrue(Connection.establishedResendBudgetExceeded(181, 0, 0, CONNECT_MAX));
     }
 
-    /** Soft-failure resends are excluded, exactly as in the connect-phase budget. */
+    /** <p>Soft-failure resends are excluded, exactly as in the connect-phase budget. */
     @Test
     public void testSoftResendsDoNotCount() {
         assertFalse(Connection.establishedResendBudgetExceeded(130, 10, 0, CONNECT_MAX));
@@ -140,14 +140,14 @@ public class ConnectionEstablishedResendBudgetTest {
         assertFalse(Connection.establishedResendBudgetExceeded(100, 100, 0, CONNECT_MAX));
     }
 
-    /** More soft resends than sends clamp to zero rather than going negative. */
+    /** <p>More soft resends than sends clamp to zero rather than going negative. */
     @Test
     public void testSoftResendsAboveTotal() {
         assertFalse(Connection.establishedResendBudgetExceeded(5, 20, 0, CONNECT_MAX));
         assertFalse(Connection.establishedResendBudgetExceeded(-5, 0, 0, CONNECT_MAX));
     }
 
-    /** A configured cap binds instead of the derived one. */
+    /** <p>A configured cap binds instead of the derived one. */
     @Test
     public void testConfiguredCapBounds() {
         assertFalse(Connection.establishedResendBudgetExceeded(40, 0, 40, CONNECT_MAX));
@@ -157,7 +157,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The established cap is never below the connect-phase one, so a stream that
+     * <p>The established cap is never below the connect-phase one, so a stream that
      * was allowed to resume past the connect budget is not closed by the very
      * next send.
      */
@@ -172,14 +172,14 @@ public class ConnectionEstablishedResendBudgetTest {
 
     // ---- what the exhausted ceiling actually ends ----
 
-    /** The remote-silence window the ceiling is gated on, as configured. */
+    /** <p>The remote-silence window the ceiling is gated on, as configured. */
     private static final int SILENCE_WINDOW = 120000;
 
-    /** A clock reading all the gate cases are measured from. */
+    /** <p>A clock reading all the gate cases are measured from. */
     private static final long NOW = 1_700_000_000_000L;
 
     /**
-     * A remote that is still sending keeps the stream: the ceiling borrowed its
+     * <p>A remote that is still sending keeps the stream: the ceiling borrowed its
      * patience from the connect phase, and once data has been acknowledged the
      * remote's own packets are the evidence about the path.
      */
@@ -193,7 +193,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * A remote silent for the full window is a dead path, and the ceiling ends
+     * <p>A remote silent for the full window is a dead path, and the ceiling ends
      * the stream exactly where the stall backstop would.
      */
     @Test
@@ -207,7 +207,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The boundary is the same exact-inequality one the rest of the liveness
+     * <p>The boundary is the same exact-inequality one the rest of the liveness
      * code uses: a remote on the edge of the window is still a live peer.
      */
     @Test
@@ -219,7 +219,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * A stream that has never received a packet has no live peer to wait for, so
+     * <p>A stream that has never received a packet has no live peer to wait for, so
      * the ceiling still ends it - the hold must not make the backstop
      * unreachable.
      */
@@ -230,7 +230,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The measured window: 33 streams died at this ceiling in 57 minutes, every
+     * <p>The measured window: 33 streams died at this ceiling in 57 minutes, every
      * one at 121 or 122 sends of a cap of 120. Run the same sends against a peer
      * that was audible a few seconds earlier - the state a download is in while
      * it streams - and none of them closes.
@@ -250,7 +250,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The hold row says what was passed, how deep the hole is, how long the
+     * <p>The hold row says what was passed, how deep the hole is, how long the
      * packet has held the head of line, how long the remote has been silent and how
      * much longer that silence may run - and stays inside the log's width on every
      * line it renders.
@@ -270,7 +270,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The close row prints all three bounds' measurements, so the reader can
+     * <p>The close row prints all three bounds' measurements, so the reader can
      * tell which one ended the stream: sends past the cap is the count bound,
      * held past the deadline is the clock bound, and peer silence past the
      * silence bound is the third.
@@ -289,7 +289,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The silence bound is the stall grace plus one recovery envelope, floored at
+     * <p>The silence bound is the stall grace plus one recovery envelope, floored at
      * twice the grace so a rotation gets a full window to prove itself, and capped
      * at the clock bound so it can only ever release a stream sooner.
      */
@@ -315,7 +315,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The live case: a peer silent 91s against a 60s bound ends the hold, and the
+     * <p>The live case: a peer silent 91s against a 60s bound ends the hold, and the
      * same stream held open at 59s. A stream that has never heard from its peer has
      * no silence to measure - the clock and count bounds end that one.
      */
@@ -333,7 +333,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The clock bound is the deadline, inclusive: a packet that has held the head
+     * <p>The clock bound is the deadline, inclusive: a packet that has held the head
      * of line for exactly the deadline is expired, one millisecond short is not.
      */
     @Test
@@ -345,7 +345,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * A packet with no clock, and a disabled deadline, are never expired by the
+     * <p>A packet with no clock, and a disabled deadline, are never expired by the
      * clock - the count bound still applies to them, and a stack with the bound
      * turned off must not close a stream on a zero comparison.
      */
@@ -359,7 +359,7 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The clock bound sits after the retransmit-stall grace period, so the stall
+     * <p>The clock bound sits after the retransmit-stall grace period, so the stall
      * rotation onto a different outbound tunnel is offered first, and it is far
      * shorter than the count bound at the live defaults - 512 sends at a
      * backed-off RTO runs past any caller's patience.

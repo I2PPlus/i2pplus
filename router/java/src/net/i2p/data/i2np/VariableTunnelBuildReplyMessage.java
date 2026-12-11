@@ -3,18 +3,18 @@ package net.i2p.data.i2np;
 import net.i2p.I2PAppContext;
 
 /**
- * Transmitted from the new outbound endpoint to the creator through a
+ * <p>Transmitted from the new outbound endpoint to the creator through a
  * reply tunnel.
  * Variable number of records.
  *
  * @since 0.7.12
  */
 public class VariableTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
-    /** Message type ID for this I2NP message. */
+    /** <p>Message type ID for this I2NP message. */
     public static final int MESSAGE_TYPE = 24;
 
     /**
-     * Zero record count, will be set with {@link #readMessage}.
+     * <p>Zero record count, will be set with {@link #readMessage}.
      *
      * @param context the I2P app context used to read and write the message
      */
@@ -22,7 +22,7 @@ public class VariableTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
         super(context, 0);
     }
     /**
-     * Constructor with the given number of build reply records.
+     * <p>Constructor with the given number of build reply records.
      *
      * @param context the I2P app context used to read and write the message
      * @param records how many encrypted build reply records to allocate
@@ -33,20 +33,20 @@ public class VariableTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Length including record count byte plus all encrypted records.
+     * <p>Length including record count byte plus all encrypted records.
      */
     @Override
     protected int calculateWrittenLength() { return 1 + super.calculateWrittenLength(); }
 
     /**
-     * I2NP message type 24 for variable-record tunnel build replies.
+     * <p>I2NP message type 24 for variable-record tunnel build replies.
      * @return the message type constant, 24
      */
     @Override
     public int getType() { return MESSAGE_TYPE; }
 
     /**
-     * Parse record count from first byte, then delegate to parent for record data.
+     * <p>Parse record count from first byte, then delegate to parent for record data.
      */
     @Override
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
@@ -62,7 +62,7 @@ public class VariableTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Write record count byte followed by all encrypted build records.
+     * <p>Write record count byte followed by all encrypted build records.
      */
     @Override
     protected int writeMessageBody(byte[] out, int curIndex) throws I2NPMessageException {
@@ -81,7 +81,7 @@ public class VariableTunnelBuildReplyMessage extends TunnelBuildReplyMessage {
     }
 
     /**
-     * Label with unique ID and record count for logging.
+     * <p>Label with unique ID and record count for logging.
      */
     @Override
     public String toString() {

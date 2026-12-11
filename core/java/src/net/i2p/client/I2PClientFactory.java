@@ -12,18 +12,18 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.impl.I2PClientImpl;
 
 /**
- * Provide a means of hooking into an appropriate I2PClient implementation.
+ * <p>Provide a means of hooking into an appropriate I2PClient implementation.
  *
  */
 public class I2PClientFactory {
     /**
-     * Constructor. Clients are always built by the static {@link #createClient()} for a
+     * <p>Constructor. Clients are always built by the static {@link #createClient()} for a
      * given context, so an instance carries no state.
      */
     public I2PClientFactory() {}
 
     /**
-     * Create a new instance of the appropriate I2PClient with a specific context.
+     * <p>Create a new instance of the appropriate I2PClient with a specific context.
      *
      * @param context the I2PAppContext to use
      * @return a new {@link I2PClientImpl} bound to that context
@@ -36,7 +36,7 @@ public class I2PClientFactory {
     }
 
     /**
-     * Create a new instance of the appropriate I2PClient.
+     * <p>Create a new instance of the appropriate I2PClient.
      *
      * @return a new {@link I2PClientImpl} bound to the global context
      */

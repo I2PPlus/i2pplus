@@ -15,7 +15,7 @@ import net.i2p.util.Log;
 
 
 /**
- * Update the routing Key modifier every day at midnight (plus on startup).
+ * <p>Update the routing Key modifier every day at midnight (plus on startup).
  * This is done here because we want to make sure the key is updated before anyone
  * uses it.
  *
@@ -23,16 +23,16 @@ import net.i2p.util.Log;
  */
 public class UpdateRoutingKeyModifierJob extends JobImpl {
     /**
-     * Longest the job may be delayed, 15 min. It runs about that often, in case
+     * <p>Longest the job may be delayed, 15 min. It runs about that often, in case
      * of a time zone change or clock skew.
      */
     private static final long MAX_DELAY_FAILSAFE = 15*60*1000L;
 
-    /** Where a failed key update is recorded. */
+    /** <p>Where a failed key update is recorded. */
     private final Log _log;
 
     /**
-     * Create a new routing key modifier update job.
+     * <p>Create a new routing key modifier update job.
      *
      * @param ctx the router context for accessing router services
      * @since 0.8.12 moved from Router.java
@@ -43,7 +43,7 @@ public class UpdateRoutingKeyModifierJob extends JobImpl {
     }
 
     /**
-     * Name of this job.
+     * <p>Name of this job.
      *
      * @return job name for logging and identification
      */
@@ -51,7 +51,7 @@ public class UpdateRoutingKeyModifierJob extends JobImpl {
     public String getName() { return "Update Routing Key Modifier"; }
 
     /**
-     * Update the routing key modifier if needed.
+     * <p>Update the routing key modifier if needed.
      * <p>
      * This job runs periodically (every 15 minutes maximum) to ensure
      * the routing key modifier is updated daily at midnight. The routing

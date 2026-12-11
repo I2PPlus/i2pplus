@@ -8,7 +8,7 @@ import org.junit.Test;
 import net.i2p.util.SimpleTimer2.WatchdogDecision;
 
 /**
- * Tests the saturation watchdog decision logic in {@link SimpleTimer2}.
+ * <p>Tests the saturation watchdog decision logic in {@link SimpleTimer2}.
  *
  * <p>The watchdog exists because a ScheduledThreadPoolExecutor never grows past
  * its core size: two blocked events stop every periodic event on the timer and
@@ -26,13 +26,13 @@ public class SimpleTimer2WatchdogDecisionTest {
 
     private static final int POOL = 2;
     private static final int BACKLOG = SimpleTimer2.WATCHDOG_MIN_QUEUE;
-    /** Deeper than any backlog worth reporting: only occupancy can make it a signal. */
+    /** <p>Deeper than any backlog worth reporting: only occupancy can make it a signal. */
     private static final int DEEP_QUEUE = SimpleTimer2.WATCHDOG_MIN_QUEUE + 4;
     private static final int SAT_THRESHOLD = SimpleTimer2.WATCHDOG_SATURATION_SAMPLES;
     private static final int STALL_THRESHOLD = SimpleTimer2.WATCHDOG_STALL_SAMPLES;
 
     /**
-     * Replay a sample sequence through the same bookkeeping
+     * <p>Replay a sample sequence through the same bookkeeping
      * {@code SimpleTimer2.SaturationWatchdog.checkSaturation()} performs, and count the
      * samples that report. The pure function alone cannot express the throttle,
      * since "was this episode reported" is state; this is the state machine.
@@ -62,7 +62,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * Replay a sequence of completed-task counts through the bookkeeping
+     * <p>Replay a sequence of completed-task counts through the bookkeeping
      * {@code SimpleTimer2.SaturationWatchdog.checkStall()} performs, and count the
      * samples that report.
      *
@@ -94,20 +94,20 @@ public class SimpleTimer2WatchdogDecisionTest {
 
     // saturation: what counts as a signal
 
-    /** An idle pool is never saturated, whatever the streak says. */
+    /** <p>An idle pool is never saturated, whatever the streak says. */
     @Test
     public void testIdlePoolIsNotSaturated() {
         assertEquals(WatchdogDecision.OK, SimpleTimer2.evaluateSaturation(0, POOL, DEEP_QUEUE, 100, SAT_THRESHOLD, false));
     }
 
-    /** One busy worker of two is ordinary concurrency, not a wedge. */
+    /** <p>One busy worker of two is ordinary concurrency, not a wedge. */
     @Test
     public void testPartlyBusyPoolIsNotSaturated() {
         assertEquals(WatchdogDecision.OK, SimpleTimer2.evaluateSaturation(POOL - 1, POOL, DEEP_QUEUE, 100, SAT_THRESHOLD, false));
     }
 
     /**
-     * A full pool with only a trivial queue is a coincidence, not a backlog -
+     * <p>A full pool with only a trivial queue is a coincidence, not a backlog -
      * and the queue normally holds delayed events that are not due yet anyway.
      * This is the boundary just below {@link SimpleTimer2#WATCHDOG_MIN_QUEUE}.
      */
@@ -117,7 +117,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * The other half of the boundary: a full pool with exactly the required
+     * <p>The other half of the boundary: a full pool with exactly the required
      * backlog is a signal, but not yet a reportable one.
      */
     @Test
@@ -126,7 +126,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * A worker can be counted above the pool size while one is being replaced,
+     * <p>A worker can be counted above the pool size while one is being replaced,
      * and that is still a full pool.
      */
     @Test
@@ -135,7 +135,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * A shut-down executor reports a pool size of zero. Reporting that as
+     * <p>A shut-down executor reports a pool size of zero. Reporting that as
      * saturation would fire on every stopped timer.
      */
     @Test
@@ -145,7 +145,7 @@ public class SimpleTimer2WatchdogDecisionTest {
 
     // saturation: the threshold
 
-    /** Every sample short of the threshold only accumulates the streak. */
+    /** <p>Every sample short of the threshold only accumulates the streak. */
     @Test
     public void testNotReportedBelowThreshold() {
         for (int samples = 0; samples < SAT_THRESHOLD; samples++)
@@ -155,7 +155,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * The threshold is exact: "more than N samples" reports on the N+1th, so a
+     * <p>The threshold is exact: "more than N samples" reports on the N+1th, so a
      * streak of exactly N preceding samples is the first that reports.
      */
     @Test
@@ -164,7 +164,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * A permanently wedged pool must produce one WARN, not one per sample. This
+     * <p>A permanently wedged pool must produce one WARN, not one per sample. This
      * is the throttle edge the episode bookkeeping exists for.
      */
     @Test
@@ -175,7 +175,7 @@ public class SimpleTimer2WatchdogDecisionTest {
                          SimpleTimer2.evaluateSaturation(POOL, POOL, BACKLOG, samples, SAT_THRESHOLD, true));
     }
 
-    /** A long saturation episode reports exactly once. */
+    /** <p>A long saturation episode reports exactly once. */
     @Test
     public void testOneReportPerSaturationEpisode() {
         boolean[] wedged = new boolean[1000];
@@ -184,7 +184,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * A burst that clears before the threshold is reached never reports, which
+     * <p>A burst that clears before the threshold is reached never reports, which
      * is what keeps ordinary concurrency chatter out of the log. The threshold
      * is "more than N samples", so N samples is the longest silent burst.
      */
@@ -195,7 +195,7 @@ public class SimpleTimer2WatchdogDecisionTest {
         assertEquals(0, countSaturationReports(burst));
     }
 
-    /** One sample longer than the threshold is reportable: that is the boundary. */
+    /** <p>One sample longer than the threshold is reportable: that is the boundary. */
     @Test
     public void testOneSampleLongerThanThresholdReports() {
         boolean[] burst = new boolean[SAT_THRESHOLD + 1];
@@ -203,7 +203,7 @@ public class SimpleTimer2WatchdogDecisionTest {
         assertEquals(1, countSaturationReports(burst));
     }
 
-    /** A healthy pool that is briefly full reports nothing at all. */
+    /** <p>A healthy pool that is briefly full reports nothing at all. */
     @Test
     public void testHealthyPoolNeverReports() {
         boolean[] busy = new boolean[1000];
@@ -213,7 +213,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * One healthy sample ends the episode, so a second wedge reports again - a
+     * <p>One healthy sample ends the episode, so a second wedge reports again - a
      * pool that wedges twice must not be reported once.
      */
     @Test
@@ -225,7 +225,7 @@ public class SimpleTimer2WatchdogDecisionTest {
         assertEquals(2, countSaturationReports(twoEpisodes));
     }
 
-    /** A wedge followed by a healthy pool reports once, and the healthy tail adds nothing. */
+    /** <p>A wedge followed by a healthy pool reports once, and the healthy tail adds nothing. */
     @Test
     public void testRecoveryEndsEpisode() {
         boolean[] wedgeThenHealthy = new boolean[(SAT_THRESHOLD + 1) + 100];
@@ -235,14 +235,14 @@ public class SimpleTimer2WatchdogDecisionTest {
 
     // stall: nothing finishing at all
 
-    /** Progress ends the episode immediately, however long it was. */
+    /** <p>Progress ends the episode immediately, however long it was. */
     @Test
     public void testProgressEndsStallEpisode() {
         assertEquals(WatchdogDecision.OK, SimpleTimer2.evaluateStall(11, 10, 100, STALL_THRESHOLD, true, 10_000L));
     }
 
     /**
-     * A timer that has never run anything is idle, not wedged. Reporting it
+     * <p>A timer that has never run anything is idle, not wedged. Reporting it
      * would fire on every timer with nothing scheduled and bury the real
      * reports.
      */
@@ -251,7 +251,7 @@ public class SimpleTimer2WatchdogDecisionTest {
         assertEquals(WatchdogDecision.OK, SimpleTimer2.evaluateStall(0, 0, 100, STALL_THRESHOLD, false, 10_000L));
     }
 
-    /** No progress short of the threshold only accumulates the streak. */
+    /** <p>No progress short of the threshold only accumulates the streak. */
     @Test
     public void testStallNotReportedBelowThreshold() {
         for (int samples = 0; samples < STALL_THRESHOLD; samples++)
@@ -260,13 +260,13 @@ public class SimpleTimer2WatchdogDecisionTest {
                          SimpleTimer2.evaluateStall(10, 10, samples, STALL_THRESHOLD, false, 10_000L));
     }
 
-    /** The stall threshold is exact, as the saturation threshold is. */
+    /** <p>The stall threshold is exact, as the saturation threshold is. */
     @Test
     public void testStallReportedAtExactThreshold() {
         assertEquals(WatchdogDecision.REPORT, SimpleTimer2.evaluateStall(10, 10, STALL_THRESHOLD, STALL_THRESHOLD, false, 10_000L));
     }
 
-    /** A stall already reported in this episode is not reported again. */
+    /** <p>A stall already reported in this episode is not reported again. */
     @Test
     public void testStallReportedOnceThenThrottled() {
         for (int samples = STALL_THRESHOLD; samples < STALL_THRESHOLD + 1000; samples++)
@@ -274,7 +274,7 @@ public class SimpleTimer2WatchdogDecisionTest {
                          SimpleTimer2.evaluateStall(10, 10, samples, STALL_THRESHOLD, true, 10_000L));
     }
 
-    /** A long stall reports exactly once. */
+    /** <p>A long stall reports exactly once. */
     @Test
     public void testOneReportPerStallEpisode() {
         long[] frozen = new long[1000];
@@ -283,7 +283,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * The stall check must not double-report the wedge the saturation check has
+     * <p>The stall check must not double-report the wedge the saturation check has
      * already reported: a pool that is blocked but still finishes the odd task
      * is one incident, and the stall threshold is set above the saturation
      * threshold precisely so it stays quiet until the freeze is total.
@@ -300,7 +300,7 @@ public class SimpleTimer2WatchdogDecisionTest {
 
     // duration reported to the log
 
-    /** A single sample says nothing about duration, so it reports zero. */
+    /** <p>A single sample says nothing about duration, so it reports zero. */
     @Test
     public void testEpisodeForMsNeedsTwoSamples() {
         assertEquals(0, SimpleTimer2.episodeForMs(0));
@@ -308,7 +308,7 @@ public class SimpleTimer2WatchdogDecisionTest {
     }
 
     /**
-     * N samples are at least one interval apart, so the reported duration is the
+     * <p>N samples are at least one interval apart, so the reported duration is the
      * lower bound (N-1) intervals. Overstating it would send whoever reads the
      * WARN looking for a longer outage than actually happened.
      */
@@ -321,7 +321,7 @@ public class SimpleTimer2WatchdogDecisionTest {
         assertEquals(10 * interval, SimpleTimer2.episodeForMs(11));
     }
 
-    /** The threshold must be reachable in a couple of minutes, not hours. */
+    /** <p>The threshold must be reachable in a couple of minutes, not hours. */
     @Test
     public void testThresholdIsReachableInMinutes() {
         assertTrue("a wedge must be reported within a couple of minutes",

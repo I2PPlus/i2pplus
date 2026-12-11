@@ -11,7 +11,7 @@ import org.junit.Test;
 import net.i2p.I2PAppContext;
 
 /**
- * Pins how many peers a discovery round asks for. Both the tracker announce and the DHT
+ * <p>Pins how many peers a discovery round asks for. Both the tracker announce and the DHT
  * fetch asked for {@code I2PSnarkUtil.MAX_CONNECTIONS}, 300, while a torrent's own
  * connection cap is 4, 10 or 16 by piece count, so the rest of the reply was parsed into
  * peer ids, each with a blocking destination lookup behind it, and never used.
@@ -20,18 +20,18 @@ import net.i2p.I2PAppContext;
  */
 public class PeerListWantTest {
 
-    /** Piece length in bytes for the fixtures. */
+    /** <p>Piece length in bytes for the fixtures. */
     private static final int PIECE_LENGTH = 16 * 1024;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each one.
+     * <p>One instance per test method, as JUnit builds a fresh test object for each one.
      *
      * @since 0.9.72+
      */
     public PeerListWantTest() {}
 
     /**
-     * A bencoded single-file torrent with the given number of pieces.
+     * <p>A bencoded single-file torrent with the given number of pieces.
      *
      * @param pieces how many pieces the torrent has
      * @return the bencoded torrent bytes
@@ -58,7 +58,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * A coordinator over a torrent with nothing on disk. The caller must halt it to
+     * <p>A coordinator over a torrent with nothing on disk. The caller must halt it to
      * stop the checker timer.
      *
      * @param pieces how many pieces the fixture torrent has
@@ -74,7 +74,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * A bandwidth listener that reports no limit, so the connection cap is set by the
+     * <p>A bandwidth listener that reports no limit, so the connection cap is set by the
      * torrent's piece count alone.
      */
     private static class NullBWL implements BandwidthListener {
@@ -127,7 +127,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * The peer count asked for follows the torrent's own connection cap, which is set by
+     * <p>The peer count asked for follows the torrent's own connection cap, which is set by
      * piece count: four for a tiny torrent, ten for a small one, sixteen for a modest
      * one.
      *
@@ -141,7 +141,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * The ask never exceeds the global maximum, and never falls to zero for a torrent
+     * <p>The ask never exceeds the global maximum, and never falls to zero for a torrent
      * with no pieces, so a tracker or DHT reply is always asked for.
      *
      * @throws Throwable on coordinator construction failure
@@ -159,7 +159,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * The ask is far below the global maximum the code used before, which is the whole
+     * <p>The ask is far below the global maximum the code used before, which is the whole
      * point: the addresses past the torrent's own cap cost a peer id and a destination
      * lookup each and are never connected to.
      *
@@ -177,7 +177,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * Ask for the given count for a torrent of the given piece count.
+     * <p>Ask for the given count for a torrent of the given piece count.
      *
      * @param want the peer count expected from {@code peerListWant()}
      * @param pieces how many pieces the fixture torrent has
@@ -193,7 +193,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * A torrent that cannot use another peer still asks for one spare, because the DHT
+     * <p>A torrent that cannot use another peer still asks for one spare, because the DHT
      * fetch reads a count of one back as "non-seeds only" and a count of zero would
      * lose that.
      */
@@ -205,7 +205,7 @@ public class PeerListWantTest {
     }
 
     /**
-     * When peers are wanted the torrent's own cap is the ask, and a cap of zero or less
+     * <p>When peers are wanted the torrent's own cap is the ask, and a cap of zero or less
      * still asks for one rather than nothing.
      */
     @Test

@@ -6,26 +6,26 @@ import net.i2p.data.i2cp.I2CPMessageImpl;
 import java.io.InputStream;
 
 /**
- * For marking end-of-queues in a standard manner.
+ * <p>For marking end-of-queues in a standard manner.
  * Don't actually send it.
  *
  * @since 0.8.3
  */
 public class PoisonI2CPMessage extends I2CPMessageImpl {
     /**
-     * I2CP type number reserved for the never-to-be-sent poison marker.
+     * <p>I2CP type number reserved for the never-to-be-sent poison marker.
      */
     public static final int MESSAGE_TYPE = 999999;
 
     /**
-     * Creates the marker used to terminate a queue.
+     * <p>Creates the marker used to terminate a queue.
      */
     public PoisonI2CPMessage() {
         super();
     }
 
     /**
-     * Reading this message always fails.
+     * <p>Reading this message always fails.
      *
      * @deprecated don't do this
      * @throws I2CPMessageException always, as reading this message is not supported
@@ -37,7 +37,7 @@ public class PoisonI2CPMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Writing this message always fails.
+     * <p>Writing this message always fails.
      *
      * @deprecated don't do this
      * @throws I2CPMessageException always, as writing this message is not supported
@@ -49,7 +49,7 @@ public class PoisonI2CPMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Type of this message.
+     * <p>Type of this message.
      *
      * @return the PoisonI2CPMessage type
      */
@@ -59,7 +59,7 @@ public class PoisonI2CPMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Hash code for this message.
+     * <p>Hash code for this message.
      *
      * @return whether h code is present
      */
@@ -69,7 +69,7 @@ public class PoisonI2CPMessage extends I2CPMessageImpl {
     }
 
     /**
-     * Whether this message equals the given object.
+     * <p>Whether this message equals the given object.
      */
     @Override
     public boolean equals(Object object) {
@@ -81,7 +81,7 @@ public class PoisonI2CPMessage extends I2CPMessageImpl {
     }
 
     /**
-     * String representation of this message.
+     * <p>String representation of this message.
      */
     @Override
     public String toString() {

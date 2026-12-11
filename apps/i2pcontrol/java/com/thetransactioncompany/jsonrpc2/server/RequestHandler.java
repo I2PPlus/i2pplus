@@ -5,14 +5,14 @@ import com.thetransactioncompany.jsonrpc2.JSONRPC2Request;
 import com.thetransactioncompany.jsonrpc2.JSONRPC2Response;
 
 /**
- * Interface for handling JSON-RPC 2.0 requests.
+ * <p>Interface for handling JSON-RPC 2.0 requests.
  *
  */
 public interface RequestHandler {
 
 
 	/**
-	 * Gets the names of the handled JSON-RPC 2.0 request methods.
+	 * <p>Gets the names of the handled JSON-RPC 2.0 request methods.
 	 *
 	 * @return The names of the handled JSON-RPC 2.0 request methods.
 	 */
@@ -20,7 +20,7 @@ public interface RequestHandler {
 
 
 	/**
-	 * Processes a JSON-RPC 2.0 request.
+	 * <p>Processes a JSON-RPC 2.0 request.
 	 *
 	 * @param request    A valid JSON-RPC 2.0 request instance. Must not be
 	 *                   {@code null}.

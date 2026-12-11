@@ -17,7 +17,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * A build reply that lands after its deadline must not leave the hop that
+ * <p>A build reply that lands after its deadline must not leave the hop that
  * answered sitting under a first-hop strike.
  *
  * <p>The expiry sweep charges the hop a build was dispatched to as a first-hop
@@ -32,14 +32,14 @@ import net.i2p.router.RouterTestHelper;
  */
 public class BuildExecutorLateReplyTest {
 
-    /** Context for the executor's clock, stats and logging. */
+    /** <p>Context for the executor's clock, stats and logging. */
     private static RouterContext _ctx;
 
-    /** The deadline the measured late replies missed, 20s. */
+    /** <p>The deadline the measured late replies missed, 20s. */
     private static final long DEADLINE_MS = 20 * 1000L;
 
     /**
-     * Holds the executor fixtures; JUnit instantiates one per test method and no
+     * <p>Holds the executor fixtures; JUnit instantiates one per test method and no
      * executor is built by the class itself.
      *
      * @since 0.9.72+
@@ -47,7 +47,7 @@ public class BuildExecutorLateReplyTest {
     public BuildExecutorLateReplyTest() {}
 
     /**
-     * A context to build executors over.
+     * <p>A context to build executors over.
      */
     @BeforeClass
     public static void setUp() {
@@ -58,7 +58,7 @@ public class BuildExecutorLateReplyTest {
     // ---------- the decision ----------
 
     /**
-     * A reply that lands after the deadline its build was expired at is late; one
+     * <p>A reply that lands after the deadline its build was expired at is late; one
      * that lands on or before it is not. The boundary belongs to the reply, so a
      * build that answered exactly at the deadline is not charged twice.
      */
@@ -70,7 +70,7 @@ public class BuildExecutorLateReplyTest {
         assertFalse(BuildExecutor.replyArrivedLate(1, DEADLINE_MS));
     }
 
-    /** A deadline of zero or less is switched off, so nothing can miss it. */
+    /** <p>A deadline of zero or less is switched off, so nothing can miss it. */
     @Test
     public void testNoDeadlineIsNeverLate() {
         assertFalse(BuildExecutor.replyArrivedLate(10 * 60 * 1000L, 0));
@@ -80,7 +80,7 @@ public class BuildExecutorLateReplyTest {
     // ---------- the clear ----------
 
     /**
-     * A strike recorded against a hop is cleared once, and the record is left in
+     * <p>A strike recorded against a hop is cleared once, and the record is left in
      * place at zero so the next failure starts from one rather than resurrecting
      * the count that was just cleared.
      *
@@ -97,7 +97,7 @@ public class BuildExecutorLateReplyTest {
     }
 
     /**
-     * A hop with no record, or a null hop, clears nothing - the late reply is not
+     * <p>A hop with no record, or a null hop, clears nothing - the late reply is not
      * allowed to invent a history entry for a peer that was never struck.
      *
      * @throws Exception if the private history map cannot be reached
@@ -112,7 +112,7 @@ public class BuildExecutorLateReplyTest {
     }
 
     /**
-     * The clear has to survive the same lock the strike is written under: a strike
+     * <p>The clear has to survive the same lock the strike is written under: a strike
      * landing while the clear runs must not be lost or half-applied.
      *
      * @throws Exception if the private history map cannot be reached
@@ -149,7 +149,7 @@ public class BuildExecutorLateReplyTest {
     }
 
     /**
-     * The executor's private first-hop failure history.
+     * <p>The executor's private first-hop failure history.
      *
      * @param exec the executor whose private {@code _firstHopFailureHistory} is read
      * @return the live map, so a case can seed a peer or read what was recorded

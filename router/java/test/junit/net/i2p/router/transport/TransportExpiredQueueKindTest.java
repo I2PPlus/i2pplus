@@ -23,7 +23,7 @@ import net.i2p.data.i2np.VariableTunnelBuildReplyMessage;
 import org.junit.Test;
 
 /**
- * Which per-kind statistic a message that expired in the outbound queue counts
+ * <p>Which per-kind statistic a message that expired in the outbound queue counts
  * under.
  * <p>
  * Pins {@link TransportImpl#expiredQueueStatName(int)}: the totals say that a
@@ -38,13 +38,13 @@ import org.junit.Test;
 public class TransportExpiredQueueKindTest {
 
     /**
-     * Calls the classifier and holds nothing of its own.
+     * <p>Calls the classifier and holds nothing of its own.
      */
     public TransportExpiredQueueKindTest() {
     }
 
     /**
-     * The three build request forms are one kind: all three are our own tunnel
+     * <p>The three build request forms are one kind: all three are our own tunnel
      * being built, and all three starving means the pool is not refilling.
      */
     @Test
@@ -54,7 +54,7 @@ public class TransportExpiredQueueKindTest {
     }
 
     /**
-     * The three reply forms are a separate kind: an expired reply delays a
+     * <p>The three reply forms are a separate kind: an expired reply delays a
      * stranger's tunnel build, not ours, and is not evidence about our own pool.
      */
     @Test
@@ -65,7 +65,7 @@ public class TransportExpiredQueueKindTest {
     }
 
     /**
-     * Payload kinds together: what a client or transit stream is carrying, which
+     * <p>Payload kinds together: what a client or transit stream is carrying, which
      * is what a transport that cannot drain its queue is really dropping.
      */
     @Test
@@ -75,7 +75,7 @@ public class TransportExpiredQueueKindTest {
     }
 
     /**
-     * NetDb traffic is its own kind: an expired Lookup or Store is our own
+     * <p>NetDb traffic is its own kind: an expired Lookup or Store is our own
      * routing work losing the queue, and it competes with the payload above.
      */
     @Test
@@ -85,7 +85,7 @@ public class TransportExpiredQueueKindTest {
     }
 
     /**
-     * Anything else - a DeliveryStatus, a Blame, a PeerTest, a type this router
+     * <p>Anything else - a DeliveryStatus, a Blame, a PeerTest, a type this router
      * does not know - is counted rather than dropped, so the buckets add up to
      * the total the count stat reports.
      */
@@ -95,7 +95,7 @@ public class TransportExpiredQueueKindTest {
     }
 
     /**
-     * Every type id a message can carry is classified, and the classifier only
+     * <p>Every type id a message can carry is classified, and the classifier only
      * ever returns names the constructor registers. A sixth bucket added here
      * without a matching createRequiredRateStat() shows up as a mismatch.
      */
@@ -117,7 +117,7 @@ public class TransportExpiredQueueKindTest {
     }
 
     /**
-     * Asserts each given type id classifies under the named stat.
+     * <p>Asserts each given type id classifies under the named stat.
      *
      * @param expected the stat name the kinds must feed
      * @param types the I2NP message type ids to check

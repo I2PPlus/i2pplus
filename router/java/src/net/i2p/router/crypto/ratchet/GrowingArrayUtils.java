@@ -2,7 +2,7 @@
 package net.i2p.router.crypto.ratchet;
 
 /**
- * Helper methods for efficient primitive array growth and insertion.
+ * <p>Helper methods for efficient primitive array growth and insertion.
  * All methods assume that an array's length is its capacity, NOT its element
  * count; the current size is always passed in as a parameter.
  *
@@ -10,7 +10,7 @@ package net.i2p.router.crypto.ratchet;
 final class GrowingArrayUtils {
 
     /**
-     * Appends an element to the end of the array, growing the array if there is no more room.
+     * <p>Appends an element to the end of the array, growing the array if there is no more room.
      *
      * @param <T> the element type held by the array
      * @param array The array to which to append the element. This must NOT be null.
@@ -36,7 +36,7 @@ final class GrowingArrayUtils {
     }
 
     /**
-     * Primitive char version of {@link #append(Object[], int, Object)}.
+     * <p>Primitive char version of {@link #append(Object[], int, Object)}.
      *
      * @param array The array to which to append the element. This must NOT be null.
      * @param currentSize Number of elements in the array, at most array.length.
@@ -56,7 +56,7 @@ final class GrowingArrayUtils {
     }
 
     /**
-     * Inserts an element into the array at the specified index, growing the array if there is no
+     * <p>Inserts an element into the array at the specified index, growing the array if there is no
      * more room.
      *
      * @param <T> the element type held by the array
@@ -87,7 +87,7 @@ final class GrowingArrayUtils {
     }
 
     /**
-     * Primitive char version of {@link #insert(Object[], int, int, Object)}.
+     * <p>Primitive char version of {@link #insert(Object[], int, int, Object)}.
      *
      * @param array The array to insert into. This must NOT be null.
      * @param currentSize Number of elements in the array, at most array.length.
@@ -112,7 +112,7 @@ final class GrowingArrayUtils {
     }
 
     /**
-     * Given the current size of an array, returns an ideal size to which the array should grow.
+     * <p>Given the current size of an array, returns an ideal size to which the array should grow.
      * This is typically double the given size, but should not be relied upon to do so in the
      * future.
      *
@@ -123,6 +123,6 @@ final class GrowingArrayUtils {
         return currentSize <= 4 ? 8 : currentSize * 2;
     }
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private GrowingArrayUtils() {}
 }

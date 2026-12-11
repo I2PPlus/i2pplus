@@ -48,7 +48,7 @@ import jdk.javadoc.internal.html.ContentBuilder;
 import jdk.javadoc.internal.html.HtmlTree;
 
 /**
- * A taglet that represents the {@code @return} and {@code {@return }} tags.
+ * <p>A taglet that represents the {@code @return} and {@code {@return }} tags.
  */
 public class ReturnTaglet extends BaseTaglet implements InheritableTaglet {
     private final Contents contents;
@@ -113,7 +113,7 @@ public class ReturnTaglet extends BaseTaglet implements InheritableTaglet {
     }
 
     /**
-     * Returns the output for a {@code @return} tag.
+     * <p>Returns the output for a {@code @return} tag.
      *
      * @param element   the element that owns the doc comment
      * @param returnTag the return tag to document

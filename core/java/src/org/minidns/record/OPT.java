@@ -21,7 +21,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * DNS OPT record payload for EDNS0 extensions.<br>
+ * <p>DNS OPT record payload for EDNS0 extensions.<br>
  * Enables extended DNS features and options beyond original DNS protocol.
  * Carries EDNS options and UDP payload size information.
  *
@@ -30,19 +30,19 @@ import java.util.List;
 public class OPT extends Data {
 
     /**
-     * EDNS options this record carries, stored unmodifiable.
+     * <p>EDNS options this record carries, stored unmodifiable.
      */
     public final List<EdnsOption> variablePart;
 
     /**
-     * Creates an OPT pseudo-record carrying no options.
+     * <p>Creates an OPT pseudo-record carrying no options.
      */
     public OPT() {
         this(Collections.<EdnsOption>emptyList());
     }
 
     /**
-     * Creates an OPT pseudo-record carrying the given EDNS options.
+     * <p>Creates an OPT pseudo-record carrying the given EDNS options.
      *
      * @param variablePart the EDNS options this record carries, stored unmodifiable
      */
@@ -51,7 +51,7 @@ public class OPT extends Data {
     }
 
     /**
-     * Reads the EDNS options from a bounded stretch of the message.
+     * <p>Reads the EDNS options from a bounded stretch of the message.
      *
      * @param dis the stream to read the option payload from
      * @param payloadLength the number of option payload bytes the record declares, which bounds the reads
@@ -82,7 +82,7 @@ public class OPT extends Data {
     }
 
     /**
-     * Reports this record as the OPT pseudo-record type.
+     * <p>Reports this record as the OPT pseudo-record type.
      */
     @Override
     public TYPE getType() {
@@ -90,7 +90,7 @@ public class OPT extends Data {
     }
 
     /**
-     * Writes each EDNS option to the wire in order.
+     * <p>Writes each EDNS option to the wire in order.
      */
     @Override
     protected void serialize(DataOutputStream dos) throws IOException {

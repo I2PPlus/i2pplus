@@ -18,7 +18,7 @@ import java.io.Writer;
 import java.util.Map;
 
 /**
- * A hostname, b64 destination, and optional properties.
+ * <p>A hostname, b64 destination, and optional properties.
  * Includes methods to sign and verify the entry.
  * Used by addressbook to parse subscription data,
  * and by i2ptunnel to generate signed metadata.
@@ -27,60 +27,60 @@ import java.util.Map;
  */
 public class HostTxtEntry {
 
-    /** The subscription's name. */
+    /** <p>The subscription's name. */
     private final String name;
-    /** The destination, as text. */
+    /** <p>The destination, as text. */
     private final String dest;
-    /** Timing and other properties of the entry. */
+    /** <p>Timing and other properties of the entry. */
     private final OrderedProperties props;
-    /** True once the entry has been checked. */
+    /** <p>True once the entry has been checked. */
     private boolean isValidated;
-    /** False if the line was malformed. */
+    /** <p>False if the line was malformed. */
     private boolean isValid;
 
-    /** Separator between name and destination in the hosts.txt line. */
+    /** <p>Separator between name and destination in the hosts.txt line. */
     public static final char KV_SEPARATOR = '=';
-    /** Separator between the destination part and the properties part. */
+    /** <p>Separator between the destination part and the properties part. */
     public static final String PROPS_SEPARATOR = "#!";
-    /** Separator between individual properties. */
+    /** <p>Separator between individual properties. */
     public static final char PROP_SEPARATOR = '#';
-    /** Property key for the action type (e.g. adddest, remove). */
+    /** <p>Property key for the action type (e.g. adddest, remove). */
     public static final String PROP_ACTION = "action";
-    /** Property key for the date timestamp (seconds since epoch). */
+    /** <p>Property key for the date timestamp (seconds since epoch). */
     public static final String PROP_DATE = "date";
-    /** Property key for the destination Base64 string. */
+    /** <p>Property key for the destination Base64 string. */
     public static final String PROP_DEST = "dest";
-    /** Property key for the expiry time. */
+    /** <p>Property key for the expiry time. */
     public static final String PROP_EXPIRES = "expires";
-    /** Property key for the hostname. */
+    /** <p>Property key for the hostname. */
     public static final String PROP_NAME = "name";
-    /** Property key for the old destination (used in change operations). */
+    /** <p>Property key for the old destination (used in change operations). */
     public static final String PROP_OLDDEST = "olddest";
-    /** Property key for the old hostname (used in rename operations). */
+    /** <p>Property key for the old hostname (used in rename operations). */
     public static final String PROP_OLDNAME = "oldname";
-    /** Property key for the old signature for inner verification. */
+    /** <p>Property key for the old signature for inner verification. */
     public static final String PROP_OLDSIG = "oldsig";
-    /** Property key for the signature. */
+    /** <p>Property key for the signature. */
     public static final String PROP_SIG = "sig";
-    /** Action value: add a new destination. */
+    /** <p>Action value: add a new destination. */
     public static final String ACTION_ADDDEST = "adddest";
-    /** Action value: add a new hostname. */
+    /** <p>Action value: add a new hostname. */
     public static final String ACTION_ADDNAME = "addname";
-    /** Action value: add a subdomain entry. */
+    /** <p>Action value: add a subdomain entry. */
     public static final String ACTION_ADDSUBDOMAIN = "addsubdomain";
-    /** Action value: change an existing destination. */
+    /** <p>Action value: change an existing destination. */
     public static final String ACTION_CHANGEDEST = "changedest";
-    /** Action value: change an existing hostname. */
+    /** <p>Action value: change an existing hostname. */
     public static final String ACTION_CHANGENAME = "changename";
-    /** Action value: remove an entry. */
+    /** <p>Action value: remove an entry. */
     public static final String ACTION_REMOVE = "remove";
-    /** Action value: remove all entries. */
+    /** <p>Action value: remove all entries. */
     public static final String ACTION_REMOVEALL = "removeall";
-    /** Action value: update an existing entry. */
+    /** <p>Action value: update an existing entry. */
     public static final String ACTION_UPDATE = "update";
 
     /**
-     * Create a new host text entry with name and destination, no properties.
+     * <p>Create a new host text entry with name and destination, no properties.
      *
      * @param name the hostname, null for a 'remove' entry
      * @param dest the Base64 destination
@@ -90,7 +90,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Create a new host text entry with name, destination, and serialized properties.
+     * <p>Create a new host text entry with name, destination, and serialized properties.
      *
      * @param name the hostname, null for a 'remove' entry
      * @param dest the Base64 destination
@@ -102,7 +102,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * A 'remove' entry. Name and Dest will be null.
+     * <p>A 'remove' entry. Name and Dest will be null.
      *
      * @param sprops line part after the #!, non-null
      * @throws IllegalArgumentException on dup key in sprops and other errors
@@ -112,7 +112,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Create a new host text entry with optional properties.
+     * <p>Create a new host text entry with optional properties.
      *
      * @param name the hostname, null for a 'remove' entry
      * @param dest the Base64 destination
@@ -125,7 +125,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * The hostname mapped by this entry, or null for a 'remove' entry.
+     * <p>The hostname mapped by this entry, or null for a 'remove' entry.
      *
      * @return the hostname, or null for a 'remove' entry
      */
@@ -134,7 +134,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Return the Base64 destination.
+     * <p>Return the Base64 destination.
      *
      * @return the Base64 destination
      */
@@ -143,7 +143,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Return the properties, or null.
+     * <p>Return the properties, or null.
      *
      * @return the properties, or null
      */
@@ -152,7 +152,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Part after the #!.
+     * <p>Part after the #!.
      * @param line part after the #!
      * @return the parsed properties
      * @throws IllegalArgumentException on dup key and other errors
@@ -174,7 +174,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Write as a standard line name=dest[#!k1=v1#k2=v2...]
+     * <p>Write as a standard line name=dest[#!k1=v1#k2=v2...]
      * Includes newline.
      *
      * @param out the writer to write to
@@ -186,7 +186,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Write as a standard line name=dest[#!k1=v1#k2=v2...]
+     * <p>Write as a standard line name=dest[#!k1=v1#k2=v2...]
      * Does not include newline.
      *
      * @param out the writer to write to
@@ -202,7 +202,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Write as a "remove" line #!dest=dest#name=name#k1=v1#sig=sig...]
+     * <p>Write as a "remove" line #!dest=dest#name=name#k1=v1#sig=sig...]
      * This works whether constructed with name and dest, or just properties.
      * Includes newline.
      * Must have been constructed with non-null properties.
@@ -216,7 +216,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Write as a "remove" line #!dest=dest#name=name#k1=v1#sig=sig...]
+     * <p>Write as a "remove" line #!dest=dest#name=name#k1=v1#sig=sig...]
      * This works whether constructed with name and dest, or just properties.
      * Does not include newline.
      * Must have been constructed with non-null properties.
@@ -238,7 +238,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Write the props part (if any) only, without newline.
+     * <p>Write the props part (if any) only, without newline.
      *
      * @param out the writer to write to
      * @throws IOException if writing fails
@@ -248,7 +248,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Write the props part (if any) only, without newline.
+     * <p>Write the props part (if any) only, without newline.
      *
      * @param out the writer to write to
      * @param omitSig true to skip the "sig" property
@@ -276,7 +276,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Verify with the dest public key using the "sig" property.
+     * <p>Verify with the dest public key using the "sig" property.
      * @return whether valid sig is present
      */
     public boolean hasValidSig() {
@@ -318,7 +318,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Verify with the "olddest" property's public key using the "oldsig" property.
+     * <p>Verify with the "olddest" property's public key using the "oldsig" property.
      * @return whether valid inner sig is present
      */
     public boolean hasValidInnerSig() {
@@ -360,7 +360,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Verify with the "dest" property's public key using the "sig" property.
+     * <p>Verify with the "dest" property's public key using the "sig" property.
      * @return whether valid remove sig is present
      */
     public boolean hasValidRemoveSig() {
@@ -404,7 +404,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Compares Destination only, not properties.
+     * <p>Compares Destination only, not properties.
      */
     @Override
     public boolean equals(Object o) {
@@ -415,7 +415,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Sign and set the "sig" property
+     * <p>Sign and set the "sig" property
      * Must have been constructed with non-null properties.
      *
      * @param spk the signing key the entry's destination is signed with, so a
@@ -426,7 +426,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Sign and set the "oldsig" property
+     * <p>Sign and set the "oldsig" property
      * Must have been constructed with non-null properties.
      *
      * @param spk the signing key used for the "oldsig" signature, which covers
@@ -438,7 +438,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Sign as a "remove" line #!dest=dest#name=name#k1=v1#sig=sig...]
+     * <p>Sign as a "remove" line #!dest=dest#name=name#k1=v1#sig=sig...]
      * Must have been constructed with non-null properties.
      *
      * @param spk the signing key the removal line is signed with, identifying
@@ -464,7 +464,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Sign the entry and set the specified signature property.
+     * <p>Sign the entry and set the specified signature property.
      *
      * @param spk the signing private key
      * @param sigprop The signature property to set
@@ -488,7 +488,7 @@ public class HostTxtEntry {
     }
 
     /**
-     * Usage: HostTxtEntry [-i] [-x] [hostname.i2p] [key=val]...
+     * <p>Usage: HostTxtEntry [-i] [-x] [hostname.i2p] [key=val]...
      */
 
 }

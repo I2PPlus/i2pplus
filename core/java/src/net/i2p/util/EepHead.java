@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import net.i2p.I2PAppContext;
 
 /**
- * This is a quick hack to get a working EepHead, primarily for the following usage:
+ * <p>This is a quick hack to get a working EepHead, primarily for the following usage:
  * <pre>
  * EepHead foo = new EepHead(...);
  * if (foo.fetch()) {
@@ -32,7 +32,7 @@ import net.i2p.I2PAppContext;
  * @since 0.7.7
  */
 public class EepHead extends EepGet {
-    /** EepGet needs either a non-null file or a stream... shouldn't actually be written to... */
+    /** <p>EepGet needs either a non-null file or a stream... shouldn't actually be written to... */
     private static final OutputStream _dummyStream = new OutputStream() {
         @Override
         public void write(int b) {}
@@ -41,7 +41,7 @@ public class EepHead extends EepGet {
     };
 
     /**
-     * Create a new EepHead to fetch HTTP response headers from the given URL.
+     * <p>Create a new EepHead to fetch HTTP response headers from the given URL.
      *
      * @param ctx         I2P app context
      * @param proxyHost   hostname of the eepproxy to fetch through; empty for no proxy
@@ -54,7 +54,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * CLI entry point: fetch and display HTTP response headers for a URL.
+     * <p>CLI entry point: fetch and display HTTP response headers for a URL.
      * Usage: EepHead [-p 127.0.0.1:4444] [-n #retries] url.
      *
      * @param args the command line arguments, with options set by -p host:port,
@@ -152,7 +152,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * Print all available response headers.
+     * <p>Print all available response headers.
      *
      * @param get  the EepHead instance after fetch
      * @param url  the original request URL
@@ -203,7 +203,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * Try to identify the server software from the response headers.
+     * <p>Try to identify the server software from the response headers.
      * Uses known header fingerprints when the Server header is absent.
      *
      * @param server  Server header value (may be null)
@@ -232,7 +232,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * Return the command-line usage text for eephead.
+     * <p>Return the command-line usage text for eephead.
      *
      * @return CLI usage string
      */
@@ -245,7 +245,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * Read the response headers and notify listeners.
+     * <p>Read the response headers and notify listeners.
      *
      * @param timeout may be null as of 0.9.49
      */
@@ -337,7 +337,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * Should we read the body of the response?
+     * <p>Should we read the body of the response?
      *
      * @return false always
      * @since 0.9.50
@@ -348,7 +348,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * Build the HTTP HEAD request, including headers for Host, User-Agent, and proxy auth.
+     * <p>Build the HTTP HEAD request, including headers for Host, User-Agent, and proxy auth.
      *
      * @return the full HTTP 1.1 request string
      */
@@ -398,7 +398,7 @@ public class EepHead extends EepGet {
     }
 
     /**
-     * We don't decrement the variable (unlike in {@link EepGet}), so this is valid.
+     * <p>We don't decrement the variable (unlike in {@link EepGet}), so this is valid.
      *
      * @return the Content-Length reported by the server, in bytes
      */

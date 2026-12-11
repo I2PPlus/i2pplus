@@ -8,7 +8,7 @@ package org.cybergarage.upnp.device;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Utility class for SSDP USN (Unique Service Name) header values and parsing.
+ * <p>Utility class for SSDP USN (Unique Service Name) header values and parsing.
  *
  * <p>This class provides constants and utility methods for handling USN header used in SSDP
  * messages. The USN header provides a unique identifier for devices and services in UPnP networks.
@@ -31,18 +31,18 @@ import java.nio.charset.StandardCharsets;
  */
 public class USN {
     /**
-     * The USN constants and the {@link #isRootDevice} test below are static, so an instance
+     * <p>The USN constants and the {@link #isRootDevice} test below are static, so an instance
      * carries nothing.
      */
     public USN() {}
 
     /**
-     * The USN suffix naming the root device.
+     * <p>The USN suffix naming the root device.
      */
     public static final String ROOTDEVICE = "upnp:rootdevice";
 
     /**
-     * Tests whether a USN string names the root device.
+     * <p>Tests whether a USN string names the root device.
      *
      * @param usnValue a USN string of the form "uuid::upnp:rootdevice"
      * @return true if the value names the root device, false for a null value or another device type
@@ -53,7 +53,7 @@ public class USN {
     }
 
     /**
-     * Extracts the UDN portion of a USN string, the part before the "::" separator.
+     * <p>Extracts the UDN portion of a USN string, the part before the "::" separator.
      *
      * @param usnValue a USN string of the form "uuid::&lt;type&gt;"
      * @return the UDN portion before the "::" separator, or the trimmed whole value when there is none

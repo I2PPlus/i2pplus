@@ -7,7 +7,7 @@
 package net.i2p.i2ptunnel.socks;
 
 /**
- * Factory for creating appropriate SOCKS server implementations.
+ * <p>Factory for creating appropriate SOCKS server implementations.
  * <p>
  * This class examines incoming connections to determine the SOCKS protocol
  * version (SOCKS4/4a or SOCKS5) and creates the corresponding
@@ -31,17 +31,17 @@ import net.i2p.i2ptunnel.I2PTunnelHTTPClientBase;
 import net.i2p.socks.SOCKSException;
 
 /**
- * Factory class for creating SOCKS forwarders through I2P.
+ * <p>Factory class for creating SOCKS forwarders through I2P.
  */
 class SOCKSServerFactory {
 
     /**
-     * {@link #createSOCKSServer} is static and the only field is the HTTP-rejection text, so an
+     * <p>{@link #createSOCKSServer} is static and the only field is the HTTP-rejection text, so an
      * instance carries nothing.
      */
     SOCKSServerFactory() {}
 
-    /** SOCKS5 reply refusing the request. */
+    /** <p>SOCKS5 reply refusing the request. */
     private final static String ERR_REQUEST_DENIED =
         "HTTP/1.1 403 Access Denied - This is a SOCKS proxy, not a HTTP proxy\r\n" +
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
@@ -52,7 +52,7 @@ class SOCKSServerFactory {
         "</body></html>";
 
     /**
-     * Create a new SOCKS server, using the provided socket (that must
+     * <p>Create a new SOCKS server, using the provided socket (that must
      * be connected to a client) to select the proper SOCKS protocol
      * version.  This method wil strip the SOCKS VER field from the
      * provided sockets's input stream.

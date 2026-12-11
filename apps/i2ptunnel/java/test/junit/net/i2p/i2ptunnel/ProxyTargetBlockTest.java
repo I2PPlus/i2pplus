@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * Unit tests for the proxy target blocklist in I2PTunnelHTTPClientBase.
+ * <p>Unit tests for the proxy target blocklist in I2PTunnelHTTPClientBase.
  * Non-.i2p targets are handed to the outproxy plugin, which opens a raw
  * socket from this machine, so a request for 127.0.0.1 or 10.x would
  * otherwise reach the router itself or the LAN.
@@ -90,7 +90,7 @@ public class ProxyTargetBlockTest {
     }
 
     /**
-     * The SOCKS4a and SOCKS5 servers used to carry their own narrower copy of
+     * <p>The SOCKS4a and SOCKS5 servers used to carry their own narrower copy of
      * this policy, refusing only "localhost", "127.0.0.1", "*.localhost",
      * "192.168.*" and "[::1]". That left 127.0.0.2, 10/8, 172.16/12,
      * 169.254.169.254 and bare "::1" reachable through the outproxy plugin.

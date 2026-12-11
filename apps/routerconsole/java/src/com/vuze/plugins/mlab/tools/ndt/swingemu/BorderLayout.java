@@ -12,7 +12,7 @@
 package com.vuze.plugins.mlab.tools.ndt.swingemu;
 
 /**
- * Emulation of java.awt.BorderLayout for the NDT (Network Diagnostic Tool) plugin.
+ * <p>Emulation of java.awt.BorderLayout for the NDT (Network Diagnostic Tool) plugin.
  *
  * <p>This class provides a minimal stub implementation of a border layout manager
  * to allow the NDT tool to run in headless environments. The layout provides
@@ -24,12 +24,12 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
  */
 public class BorderLayout {
 
-	/** Default constructor. All region constants are no-ops. */
+	/** <p>Default constructor. All region constants are no-ops. */
 	public BorderLayout() {}
 
-	/** North region constant */
+	/** <p>North region constant */
 	public static final int NORTH = 1;
-	/** South region constant */
+	/** <p>South region constant */
 	public static final int SOUTH = 2;
 
 }

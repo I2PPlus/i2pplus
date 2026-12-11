@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the pure streaming inactivity-timeout policy
+ * <p>Tests the pure streaming inactivity-timeout policy
  * {@link Tuner#nextInactivityTimeoutMs(int, double, boolean, int, int, int)},
  * extracted from {@code InactivityTimeoutParam#computeTarget}.
  *
@@ -21,13 +21,13 @@ import org.junit.Test;
  */
 public class TunerInactivityTimeoutTargetTest {
 
-    /** The param's own bracket: 120s floor, 600s ceiling, 30s per cycle. */
+    /** <p>The param's own bracket: 120s floor, 600s ceiling, 30s per cycle. */
     private static final int MIN = 120_000;
     private static final int MAX = 600_000;
     private static final int STEP = 30_000;
 
     /**
-     * One instance per test method, as JUnit builds a fresh test object for each
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one. The policy under test is static and holds no state.
      *
      * @since 0.9.72+
@@ -35,7 +35,7 @@ public class TunerInactivityTimeoutTargetTest {
     public TunerInactivityTimeoutTargetTest() {}
 
     /**
-     * The shipped bracket is the multiple: the floor, the default and the ceiling
+     * <p>The shipped bracket is the multiple: the floor, the default and the ceiling
      * are {@value Tuner#INACTIVITY_RTT_ROUNDS} round trips at 1.2s, 3s and 6s, the
      * range of stream RTTs this router reports.
      */
@@ -47,7 +47,7 @@ public class TunerInactivityTimeoutTargetTest {
     }
 
     /**
-     * No completed stream is no signal. The old code fell back to the transport
+     * <p>No completed stream is no signal. The old code fell back to the transport
      * send-confirm time here, and that fallback is what pinned the timeout.
      */
     @Test
@@ -60,7 +60,7 @@ public class TunerInactivityTimeoutTargetTest {
     }
 
     /**
-     * The live case: 1,407ms streams imply 140,700ms, one step away from the floor
+     * <p>The live case: 1,407ms streams imply 140,700ms, one step away from the floor
      * it had been pinned at, so the cycle holds instead of pressing it down.
      */
     @Test
@@ -70,7 +70,7 @@ public class TunerInactivityTimeoutTargetTest {
         assertEquals(MIN, Tuner.nextInactivityTimeoutMs(MIN, 1_000, false, MIN, MAX, STEP));
     }
 
-    /** A slow stream relaxes the timeout one step per cycle. */
+    /** <p>A slow stream relaxes the timeout one step per cycle. */
     @Test
     public void slowStreamsRelaxTheTimeoutOneStep() {
         // 3s streams imply the 300s default
@@ -78,7 +78,7 @@ public class TunerInactivityTimeoutTargetTest {
     }
 
     /**
-     * Repeated cycles land on the implied target rather than walking past it or
+     * <p>Repeated cycles land on the implied target rather than walking past it or
      * stopping short of it.
      */
     @Test
@@ -89,7 +89,7 @@ public class TunerInactivityTimeoutTargetTest {
         assertEquals(300_000, value);
     }
 
-    /** A fast stream tightens, but never below the floor the setter enforces. */
+    /** <p>A fast stream tightens, but never below the floor the setter enforces. */
     @Test
     public void fastStreamsTightenToTheFloorAndStop() {
         int value = 300_000;
@@ -100,7 +100,7 @@ public class TunerInactivityTimeoutTargetTest {
     }
 
     /**
-     * The dead zone is strictly under one step, so a target exactly one step away
+     * <p>The dead zone is strictly under one step, so a target exactly one step away
      * is landed on: without that, the bracket's own floor would be unreachable
      * from above.
      */
@@ -112,7 +112,7 @@ public class TunerInactivityTimeoutTargetTest {
                                                                  MIN, MAX, STEP));
     }
 
-    /** A stream RTT past the bracket's ceiling still cannot exceed the ceiling. */
+    /** <p>A stream RTT past the bracket's ceiling still cannot exceed the ceiling. */
     @Test
     public void targetIsClampedToTheCeiling() {
         assertEquals(MAX, Tuner.nextInactivityTimeoutMs(MAX, 60_000, false, MIN, MAX, STEP));
@@ -121,7 +121,7 @@ public class TunerInactivityTimeoutTargetTest {
     }
 
     /**
-     * Retransmitting streams hold the cycle: the RTT sample is inflated by the
+     * <p>Retransmitting streams hold the cycle: the RTT sample is inflated by the
      * retransmit waits themselves, so it cannot say which way to move.
      */
     @Test
@@ -130,7 +130,7 @@ public class TunerInactivityTimeoutTargetTest {
         assertEquals(300_000, Tuner.nextInactivityTimeoutMs(300_000, 500, true, MIN, MAX, STEP));
     }
 
-    /** One cycle never moves more than one step, whatever the RTT. */
+    /** <p>One cycle never moves more than one step, whatever the RTT. */
     @Test
     public void movementIsBoundedByOneStep() {
         for (int rtt = 100; rtt <= 30_000; rtt += 100) {
@@ -141,7 +141,7 @@ public class TunerInactivityTimeoutTargetTest {
     }
 
     /**
-     * The old policy's shape, for contrast: on the transport RTT it had one
+     * <p>The old policy's shape, for contrast: on the transport RTT it had one
      * direction, so any value at the floor stayed there and any value above it
      * walked down. The new policy moves up on the same router.
      */

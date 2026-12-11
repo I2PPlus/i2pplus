@@ -5,16 +5,16 @@ import java.util.Arrays;
 import org.rrd4j.data.DataProcessor;
 
 /**
- * Represents an area plot element with a constant value in RRD graphs. Extends Area to provide
+ * <p>Represents an area plot element with a constant value in RRD graphs. Extends Area to provide
  * filled areas with fixed values across all data points. Useful for showing reference levels,
  * thresholds, or baseline areas.
  */
 public class ConstantArea extends Area {
-    /** The constant value for this area */
+    /** <p>The constant value for this area */
     private final double value;
 
     /**
-     * Creates a constant area with the specified value, color, and parent.
+     * <p>Creates a constant area with the specified value, color, and parent.
      *
      * @param value the constant value for all data points
      * @param color the fill color for the area
@@ -26,7 +26,7 @@ public class ConstantArea extends Area {
     }
 
     /**
-     * Assigns constant values to all data points, optionally stacking with parent values.
+     * <p>Assigns constant values to all data points, optionally stacking with parent values.
      *
      * @param dproc the data processor for value assignment
      */

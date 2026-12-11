@@ -11,7 +11,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.PublicKey;
 
 /**
- * What the router says about the garlic config it builds for a client message.
+ * <p>What the router says about the garlic config it builds for a client message.
  *
  * <p>The line used to print the recipient's public key in full, at info, once
  * per message: 17,950 records in an 18-minute ring on a router whose messages
@@ -24,27 +24,27 @@ import net.i2p.data.PublicKey;
 public class GarlicConfigLineTest {
 
     /**
-     * Runs the cases. The helper under test is static and holds nothing, so no
+     * <p>Runs the cases. The helper under test is static and holds nothing, so no
      * job or router is needed.
      */
     public GarlicConfigLineTest() {
     }
 
-    /** A 32-byte hash, the form {@link Hash} requires. */
+    /** <p>A 32-byte hash, the form {@link Hash} requires. */
     private static Hash hash() {
         byte[] data = new byte[Hash.HASH_LENGTH];
         for (int i = 0; i < data.length; i++) {data[i] = (byte) i;}
         return new Hash(data);
     }
 
-    /** A key of a known encryption type, sized for that type. */
+    /** <p>A key of a known encryption type, sized for that type. */
     private static PublicKey key(String type) {
         EncType et = EncType.parseEncType(type);
         return new PublicKey(et, new byte[et.getPubkeyLen()]);
     }
 
     /**
-     * The line names the encryption type, not the key bytes, and names the
+     * <p>The line names the encryption type, not the key bytes, and names the
      * destination by its short hash.
      */
     @Test
@@ -58,7 +58,7 @@ public class GarlicConfigLineTest {
     }
 
     /**
-     * The clove count is a value on the house separator, so a reader can tell a
+     * <p>The clove count is a value on the house separator, so a reader can tell a
      * bare data clove from a bundled ack or lease set.
      */
     @Test
@@ -70,7 +70,7 @@ public class GarlicConfigLineTest {
     }
 
     /**
-     * A key of a type this router does not know is named by its code rather than
+     * <p>A key of a type this router does not know is named by its code rather than
      * rendered as the whole key or as a bare null.
      */
     @Test
@@ -82,7 +82,7 @@ public class GarlicConfigLineTest {
     }
 
     /**
-     * A destination whose hash could not be computed is reported as unknown
+     * <p>A destination whose hash could not be computed is reported as unknown
      * rather than throwing on the way to the log line.
      */
     @Test
@@ -92,7 +92,7 @@ public class GarlicConfigLineTest {
     }
 
     /**
-     * The only brackets on the line are the ones around the destination hash -
+     * <p>The only brackets on the line are the ones around the destination hash -
      * the form the console linkifier turns into a link.
      */
     @Test

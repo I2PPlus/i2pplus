@@ -14,19 +14,19 @@ import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 
 /**
- * Wrap up the client settings specifying their tunnel criteria.
+ * <p>Wrap up the client settings specifying their tunnel criteria.
  *
  */
 public class ClientTunnelSettings {
-    /** I2CP session option naming the LeaseSet format the client publishes. */
+    /** <p>I2CP session option naming the LeaseSet format the client publishes. */
     private static final String PROP_LS_TYPE = "i2cp.leaseSetType";
-    /** Settings for the client's inbound tunnels. */
+    /** <p>Settings for the client's inbound tunnels. */
     private final TunnelPoolSettings _inboundSettings;
-    /** Settings for the client's outbound tunnels. */
+    /** <p>Settings for the client's outbound tunnels. */
     private final TunnelPoolSettings _outboundSettings;
 
     /**
-     * Create tunnel settings for the given destination.
+     * <p>Create tunnel settings for the given destination.
      *
      * @param dest the destination hash
      */
@@ -36,20 +36,20 @@ public class ClientTunnelSettings {
     }
 
     /**
-     * Get the settings for the client's inbound tunnel pool.
+     * <p>Get the settings for the client's inbound tunnel pool.
      *
      * @return the settings, created with the destination and never null
      */
     public TunnelPoolSettings getInboundSettings() { return _inboundSettings; }
     /**
-     * Get the settings for the client's outbound tunnel pool.
+     * <p>Get the settings for the client's outbound tunnel pool.
      *
      * @return the settings, created with the destination and never null
      */
     public TunnelPoolSettings getOutboundSettings() { return _outboundSettings; }
 
     /**
-     * Load settings from the given properties, including which LeaseSet format
+     * <p>Load settings from the given properties, including which LeaseSet format
      * this client publishes.
      *
      * @param props the properties to load from
@@ -63,7 +63,7 @@ public class ClientTunnelSettings {
     }
 
     /**
-     * The LeaseSet format the client will publish for this destination, read
+     * <p>The LeaseSet format the client will publish for this destination, read
      * from the I2CP session option {@code i2cp.leaseSetType}.
      * <p>An LS2 is what a modern client publishes: the option is absent for the
      * common case, and a client that asks for the legacy format is overridden to
@@ -92,7 +92,7 @@ public class ClientTunnelSettings {
     }
 
     /**
-     * Writes both pools' settings into the properties.
+     * <p>Writes both pools' settings into the properties.
      *
      * @param props where the settings are written
      */

@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Base (abstract) backend factory class which holds references to all concrete backend factories
+ * <p>Base (abstract) backend factory class which holds references to all concrete backend factories
  * and defines abstract methods which must be implemented in all concrete factory implementations.
  *
  * <p>Factory classes are used to create concrete {@link org.rrd4j.core.RrdBackend} implementations.
@@ -74,11 +74,11 @@ import java.util.stream.Stream;
  */
 public abstract class RrdBackendFactory implements Closeable {
 
-    /** Holds the registered backend factories. */
+    /** <p>Holds the registered backend factories. */
     private static final class Registry {
-        /** Holds the backends registered by name. */
+        /** <p>Holds the backends registered by name. */
         private Registry() {}
-        /** The registered factories, by name. */
+        /** <p>The registered factories, by name. */
         private static final Map<String, RrdBackendFactory> factories = new HashMap<>();
 
         static {
@@ -93,19 +93,19 @@ public abstract class RrdBackendFactory implements Closeable {
             defaultFactory = factories.get(DEFAULTFACTORY);
         }
 
-        /** The factory used when none is named. */
+        /** <p>The factory used when none is named. */
         private static final RrdBackendFactory defaultFactory;
     }
 
-    /** The default factory type. It will also put in the active factories list. */
-    /** Default backend factory name. */
+    /** <p>The default factory type. It will also put in the active factories list. */
+    /** <p>Default backend factory name. */
     public static final String DEFAULTFACTORY = "NIO";
 
-    /** The factories with backends currently open. */
+    /** <p>The factories with backends currently open. */
     private static final List<RrdBackendFactory> activeFactories = new ArrayList<>();
 
     /**
-     * Returns backend factory for the given backend factory name.
+     * <p>Returns backend factory for the given backend factory name.
      *
      * @param name Backend factory name. Initially supported names are:
      *             <ul>
@@ -140,7 +140,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Returns the default backend factory. This factory is used to construct {@link
+     * <p>Returns the default backend factory. This factory is used to construct {@link
      * org.rrd4j.core.RrdDb} objects if no factory is specified in the RrdDb constructor.
      *
      * @return Default backend factory.
@@ -154,7 +154,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Set the list of active factories, i.e. the factory used to resolve URI.
+     * <p>Set the list of active factories, i.e. the factory used to resolve URI.
      *
      * @param newFactories the new active factories.
      */
@@ -164,7 +164,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Return the current active factories as a stream.
+     * <p>Return the current active factories as a stream.
      *
      * @return a stream over the active factories, in registration order
      * @since 3.7
@@ -174,7 +174,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Add factories to the list of active factories, i.e. the factory used to resolve URI.
+     * <p>Add factories to the list of active factories, i.e. the factory used to resolve URI.
      *
      * @param newFactories active factories to add.
      */
@@ -183,7 +183,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * For a given URI, try to find a factory that can manage it in the list of active factories.
+     * <p>For a given URI, try to find a factory that can manage it in the list of active factories.
      *
      * @param uri URI to try.
      * @return a {@link RrdBackendFactory} that can manage that URI.
@@ -203,12 +203,13 @@ public abstract class RrdBackendFactory implements Closeable {
         }
     }
 
-    /** Parses a backend URI into scheme, authority, path, query and fragment. */
+    /** <p>Parses a backend URI into scheme, authority, path, query and fragment. */
     private static final Pattern URIPATTERN =
             Pattern.compile(
                     "^(?:(?<scheme>[a-zA-Z][a-zA-Z0-9+-\\.]*):)?(?://(?<authority>[^/\\?#]*))?(?<path>[^\\?#]*)(?:\\?(?<query>[^#]*))?(?:#(?<fragment>.*))?$");
 
     /**
+     * <p>
      * Try to detect an URI from a path. It's needed because of Microsoft Windows path that look's
      * like an URI and to URL-encode the path.
      *
@@ -244,13 +245,13 @@ public abstract class RrdBackendFactory implements Closeable {
         throw new IllegalArgumentException("Not an URI pattern");
     }
 
-    /** Phantom reference that closes the backend when the RRD database is garbage collected. */
+    /** <p>Phantom reference that closes the backend when the RRD database is garbage collected. */
     private static class ClosingReference extends PhantomReference<RrdDb> {
-        /** The backend to close, null once it has been closed. */
+        /** <p>The backend to close, null once it has been closed. */
         private RrdBackend backend;
 
         /**
-         * Creates a new closing reference.
+         * <p>Creates a new closing reference.
          *
          * @param db the RRD database to reference
          * @param backend the backend to close
@@ -262,7 +263,7 @@ public abstract class RrdBackendFactory implements Closeable {
         }
 
         /**
-         * Closes the wrapped backend before clearing the cached instance.
+         * <p>Closes the wrapped backend before clearing the cached instance.
          */
         @Override
         public void clear() {
@@ -274,28 +275,28 @@ public abstract class RrdBackendFactory implements Closeable {
         }
     }
 
-    /** Queue the closing references enqueue themselves on. */
+    /** <p>Queue the closing references enqueue themselves on. */
     private final ReferenceQueue<RrdDb> refQueue = new ReferenceQueue<>();
 
     /**
-     * Storage name this factory reports to RrdDb.
+     * <p>Storage name this factory reports to RrdDb.
      */
     protected final String name;
     /**
-     * Whether this factory's backends may cache data in memory.
+     * <p>Whether this factory's backends may cache data in memory.
      */
     protected final boolean cachingAllowed;
     /**
-     * URI scheme this factory's storage URIs start with.
+     * <p>URI scheme this factory's storage URIs start with.
      */
     protected final String scheme;
     /**
-     * Whether opened files must carry the RRD header.
+     * <p>Whether opened files must carry the RRD header.
      */
     protected final boolean validateHeader;
 
     /**
-     * Reads the storage settings off the subclass's backend annotation.
+     * <p>Reads the storage settings off the subclass's backend annotation.
      */
     protected RrdBackendFactory() {
         RrdBackendAnnotation annotation = getClass().getAnnotation(RrdBackendAnnotation.class);
@@ -316,7 +317,7 @@ public abstract class RrdBackendFactory implements Closeable {
         }
     }
 
-    /** Check that all phantom reference are indeed safely closed. */
+    /** <p>Check that all phantom reference are indeed safely closed. */
     public void checkClosing() {
         while (true) {
             ClosingReference ref = (ClosingReference) refQueue.poll();
@@ -331,7 +332,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * The URI scheme that selects this backend, used to build every RRD URI the
+     * <p>The URI scheme that selects this backend, used to build every RRD URI the
      * factory hands out.
      *
      * @return the scheme name for URI, default to {@link #getName()}.toLowerCase()
@@ -341,7 +342,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Builds the root URI for this factory's scheme.
+     * <p>Builds the root URI for this factory's scheme.
      *
      * @return the root URI formed from this factory's scheme, or an exception if
      *         the scheme is not a legal URI scheme
@@ -355,7 +356,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Tests whether this factory recognises a storage URI.
+     * <p>Tests whether this factory recognises a storage URI.
      *
      * @param uri the candidate storage URI to test against this factory
      * @return false unless a subclass overrides this to recognise its own URIs
@@ -365,7 +366,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Try to match an URI against a root URI using a few rules:
+     * <p>Try to match an URI against a root URI using a few rules:
      *
      * <ul>
      *   <li>scheme must match if they are given.
@@ -430,7 +431,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Ensure that an URI is returned in a non-ambiguous way.
+     * <p>Ensure that an URI is returned in a non-ambiguous way.
      *
      * @param uri a valid URI for this backend.
      * @return the canonized URI.
@@ -440,7 +441,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Transform an path in a valid URI for this backend.
+     * <p>Transform an path in a valid URI for this backend.
      *
      * @param path a path local to the current backend.
      * @return an URI that the current backend can handle.
@@ -459,7 +460,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Extract the local path from an URI.
+     * <p>Extract the local path from an URI.
      *
      * @param uri The URI to parse.
      * @return the local path from the URI.
@@ -474,7 +475,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Opens the backend serving a storage path.
+     * <p>Opens the backend serving a storage path.
      *
      * @param path the storage path, relative to this factory's root URI
      * @param readOnly true to open the storage for reading only, false to allow
@@ -485,7 +486,7 @@ public abstract class RrdBackendFactory implements Closeable {
     protected abstract RrdBackend open(String path, boolean readOnly) throws IOException;
 
     /**
-     * Creates RrdBackend object for the given storage path.
+     * <p>Creates RrdBackend object for the given storage path.
      *
      * @param rrdDb the pool database the backend is registered against, so it can
      *              be told when the backend is closed
@@ -502,7 +503,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Creates RrdBackend object for the given storage path.
+     * <p>Creates RrdBackend object for the given storage path.
      *
      * @param rrdDb the pool database the backend is registered against, so it
      *              can be told when the backend is closed
@@ -519,7 +520,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Determines if a storage with the given path already exists.
+     * <p>Determines if a storage with the given path already exists.
      *
      * @param path File system path to probe for.
      * @return true if a storage already exists at the given path
@@ -528,7 +529,7 @@ public abstract class RrdBackendFactory implements Closeable {
     protected abstract boolean exists(String path) throws IOException;
 
     /**
-     * Determines if a storage with the given URI already exists.
+     * <p>Determines if a storage with the given URI already exists.
      *
      * @param uri Storage URI, resolved to a path by {@link #getPath(URI)}.
      * @return true if a storage already exists at the path the URI resolves to
@@ -539,7 +540,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Determines if the header should be validated.
+     * <p>Determines if the header should be validated.
      *
      * @param path File system path the decision applies to; the answer does not
      *             depend on it.
@@ -550,7 +551,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Determines if the header should be validated.
+     * <p>Determines if the header should be validated.
      *
      * @param uri Storage URI, resolved to a path before the check.
      * @return true if the RRD header should be validated, as decided for the
@@ -561,7 +562,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * Returns the name (primary ID) for the factory.
+     * <p>Returns the name (primary ID) for the factory.
      *
      * @return Name of the factory.
      */
@@ -570,7 +571,7 @@ public abstract class RrdBackendFactory implements Closeable {
     }
 
     /**
-     * A generic close handle, default implementation does nothing.
+     * <p>A generic close handle, default implementation does nothing.
      *
      * @throws IOException if the close fails
      * @since 3.4

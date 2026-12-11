@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.data.Hash;
 
 /**
- * Records which destinations had a streaming stall, so the router can prefer a
+ * <p>Records which destinations had a streaming stall, so the router can prefer a
  * different outbound tunnel when sending to them again.
  * <p>The signal lives in core because the two layers that need it cannot see
  * each other: {@code apps/streaming} is compiled against core and
@@ -32,27 +32,27 @@ import net.i2p.data.Hash;
 public class StallRegistry {
 
     /**
-     * Upper bound on tracked destinations. Entries are tiny, but the key space
+     * <p>Upper bound on tracked destinations. Entries are tiny, but the key space
      * is every destination this router streams to, so the map is capped and
      * pruned rather than allowed to grow with that count.
      */
     private static final int MAX_ENTRIES = 4096;
 
     /**
-     * Marks older than this are dropped on the next prune. Must exceed the
+     * <p>Marks older than this are dropped on the next prune. Must exceed the
      * longest cooldown a caller may ask about, or a mark still in effect would
      * be collected.
      */
     private static final long PRUNE_AGE_MS = 30 * 60 * 1000L;
 
-    /** Last stall time for each peer */
+    /** <p>Last stall time for each peer */
     private static final Map<Hash, Long> _stalls = new ConcurrentHashMap<>(256, 0.9f, 16);
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private StallRegistry() {}
 
     /**
-     * Note that a stream to this destination stopped making progress.
+     * <p>Note that a stream to this destination stopped making progress.
      *
      * @param remote the remote destination hash; ignored when null
      * @param now    current time in ms
@@ -65,7 +65,7 @@ public class StallRegistry {
     }
 
     /**
-     * Whether this destination was marked within the cooldown, meaning a
+     * <p>Whether this destination was marked within the cooldown, meaning a
      * caller may prefer a different outbound tunnel.
      *
      * @param remote     the remote destination hash; ignored when null
@@ -79,7 +79,7 @@ public class StallRegistry {
     }
 
     /**
-     * How long ago this destination was marked, clamped to the cooldown.
+     * <p>How long ago this destination was marked, clamped to the cooldown.
      *
      * @param remote     the remote destination hash; ignored when null
      * @param now        current time in ms
@@ -97,7 +97,7 @@ public class StallRegistry {
     }
 
     /**
-     * Drop marks that can no longer be in effect for any cooldown a caller may
+     * <p>Drop marks that can no longer be in effect for any cooldown a caller may
      * use, so the map stays bounded without discarding a live signal. A
      * pathological set of marks all younger than the prune age would survive,
      * so the excess is dropped too rather than growing without bound.
@@ -117,7 +117,7 @@ public class StallRegistry {
     }
 
     /**
-     * Number of tracked destinations. For tests and diagnostics.
+     * <p>Number of tracked destinations. For tests and diagnostics.
      *
      * @return current entry count
      * @since 0.9.71+
@@ -125,7 +125,7 @@ public class StallRegistry {
     public static int size() {return _stalls.size();}
 
     /**
-     * Drop all marks. For tests.
+     * <p>Drop all marks. For tests.
      *
      * @since 0.9.71+
      */

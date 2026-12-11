@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Thread pool used by {@link org.rrd4j.core.RrdNioBackend} instances to periodically sync the
+ * <p>Thread pool used by {@link org.rrd4j.core.RrdNioBackend} instances to periodically sync the
  * mapped file to disk. Note that instances of RrdSyncThreadPool must be disposed of by calling
  * {@link #shutdown}.
  *
@@ -21,14 +21,14 @@ import java.util.concurrent.atomic.AtomicReference;
  * @since 2.2
  */
 public class RrdSyncThreadPool {
-    /** The reference to the shutdown hook, or null. */
+    /** <p>The reference to the shutdown hook, or null. */
     private final AtomicReference<Thread> shutdownHook = new AtomicReference<>();
 
-    /** Runs the periodic write-back of changed rrd files. */
+    /** <p>Runs the periodic write-back of changed rrd files. */
     private final ScheduledExecutorService syncExecutor;
 
     /**
-     * Creates a new RrdSyncThreadPool with a default pool size of {@value
+     * <p>Creates a new RrdSyncThreadPool with a default pool size of {@value
      * org.rrd4j.core.RrdNioBackendFactory#DEFAULT_SYNC_CORE_POOL_SIZE}.
      */
     public RrdSyncThreadPool() {
@@ -36,7 +36,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
-     * Creates a new RrdSyncThreadPool with a user-provided ScheduledExecutorService.
+     * <p>Creates a new RrdSyncThreadPool with a user-provided ScheduledExecutorService.
      *
      * @param syncExecutor the ScheduledExecutorService to use for sync'ing mapped files to disk
      */
@@ -49,7 +49,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
-     * Creates a new RrdSyncThreadPool with the given pool size.
+     * <p>Creates a new RrdSyncThreadPool with the given pool size.
      *
      * @param syncPoolSize the number of threads to use to sync the mapped file to disk
      */
@@ -58,6 +58,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
+     * <p>
      * Creates a new RrdSyncThreadPool with the given pool size. Threads will be created by {@code
      * threadFactory}.
      *
@@ -74,6 +75,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
+     * <p>
      * Registers a shutdown hook that destroys the underlying thread pool when when the JVM is about
      * to quit.
      *
@@ -94,7 +96,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
-     * Unregisters the shutdown hook installed by {@link #registerShutdownHook}. Has no effect if
+     * <p>Unregisters the shutdown hook installed by {@link #registerShutdownHook}. Has no effect if
      * the hook is not currently installed.
      *
      * @see #unregisterShutdownHook()
@@ -108,6 +110,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
+     * <p>
      * Shuts down this thread pool in an orderly manner. Has no effect if it has already been called
      * previously.
      */
@@ -117,7 +120,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
-     * Run a sync task repeatedly, waiting between the end of one run and the start of the next
+     * <p>Run a sync task repeatedly, waiting between the end of one run and the start of the next
      * @param command the sync runnable to run repeatedly
      * @param initialDelay the wait before the first run
      * @param delay the wait between the end of one run and the start of the next
@@ -130,7 +133,7 @@ public class RrdSyncThreadPool {
     }
 
     /**
-     * Daemon thread factory used by the monitor executors.
+     * <p>Daemon thread factory used by the monitor executors.
      *
      * <p>This factory creates all new threads used by an Executor in the same ThreadGroup. If there
      * is a SecurityManager, it uses the group of System.getSecurityManager(), else the group of the
@@ -140,15 +143,15 @@ public class RrdSyncThreadPool {
      * this factory.
      */
     static class DaemonThreadFactory implements ThreadFactory {
-        /** Thread group */
+        /** <p>Thread group */
         final ThreadGroup group;
-        /** Thread number */
+        /** <p>Thread number */
         final AtomicInteger threadNumber = new AtomicInteger(1);
-        /** Pool name */
+        /** <p>Pool name */
         final String poolName;
 
         /**
-         * Create a factory naming the threads it produces.
+         * <p>Create a factory naming the threads it produces.
          *
          * @param poolName the name prefixed to each created thread's name
          */
@@ -159,7 +162,7 @@ public class RrdSyncThreadPool {
         }
 
         /**
-         * Create a daemon thread in this factory's group, with the next number in sequence.
+         * <p>Create a daemon thread in this factory's group, with the next number in sequence.
          *
          * @param r the task the new thread will run
          * @return the created thread, not yet started
@@ -177,10 +180,10 @@ public class RrdSyncThreadPool {
         }
     }
 
-    /** Shutdown hook thread */
+    /** <p>Shutdown hook thread */
     private class ShutdownThread extends Thread {
         /**
-         * Create the shutdown hook, named for the pool it tears down.
+         * <p>Create the shutdown hook, named for the pool it tears down.
          */
         public ShutdownThread() {
             // the pool's toString is a 60-character object name, and a thread
@@ -189,7 +192,7 @@ public class RrdSyncThreadPool {
         }
 
         /**
-         * Shut the sync executor down when the JVM is quitting.
+         * <p>Shut the sync executor down when the JVM is quitting.
          */
         @Override
         public void run() {

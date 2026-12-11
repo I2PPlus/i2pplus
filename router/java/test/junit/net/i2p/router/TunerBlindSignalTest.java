@@ -18,7 +18,7 @@ import net.i2p.stat.StatManager;
 import net.i2p.util.LogManager;
 
 /**
- * Tests that a Tuner parameter knows the difference between a network that gave
+ * <p>Tests that a Tuner parameter knows the difference between a network that gave
  * it no reason to move and a signal that never told it anything.
  * <p>Every parameter reads its signal through a {@code RateStat}, and the read
  * returns NaN when the stat name is not registered or when it registered but
@@ -39,14 +39,14 @@ import net.i2p.util.LogManager;
  */
 public class TunerBlindSignalTest {
 
-    /** The grace window Tuner waits out before judging a signal dead. */
+    /** <p>The grace window Tuner waits out before judging a signal dead. */
     private static final long GRACE_MS = Tuner.BLIND_GRACE_MS;
 
-    /** The period {@code BaseParam.getAdditionalStat()} reads. */
+    /** <p>The period {@code BaseParam.getAdditionalStat()} reads. */
     private static final long STAT_PERIOD = 60 * 1000L;
 
     /**
-     * JUnit creates one instance per test method, and the router context is
+     * <p>JUnit creates one instance per test method, and the router context is
      * rebuilt for each, so the instance carries nothing between tests.
      */
     public TunerBlindSignalTest() {
@@ -56,7 +56,7 @@ public class TunerBlindSignalTest {
     private File _tmpDir;
 
     /**
-     * Builds a router context with a real {@code StatManager} and a real
+     * <p>Builds a router context with a real {@code StatManager} and a real
      * {@code LogManager}, the two the signal helpers dereference. Both are real
      * rather than mocks so that registering a stat and reading it back exercises
      * the same path production takes.
@@ -82,7 +82,7 @@ public class TunerBlindSignalTest {
         when(_ctx.statManager()).thenReturn(stats);
     }
 
-    /** Removes the autotune file the params wrote under the temp dir. */
+    /** <p>Removes the autotune file the params wrote under the temp dir. */
     @After
     public void tearDown() {
         File[] children = _tmpDir.listFiles();
@@ -93,19 +93,19 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * A parameter shaped like the ones that went unnoticed: it reads a signal,
+     * <p>A parameter shaped like the ones that went unnoticed: it reads a signal,
      * and any number it is handed moves the value, so whether it moved says
      * directly whether it saw evidence.
      */
     private static class SignalParam extends Tuner.BaseParam {
 
-        /** What the signal yields this cycle; NaN stands for "nothing recorded". */
+        /** <p>What the signal yields this cycle; NaN stands for "nothing recorded". */
         double _signal = Double.NaN;
 
-        /** How many times a target was pushed into the subsystem. */
+        /** <p>How many times a target was pushed into the subsystem. */
         int _applied;
 
-        /** The value the last applied target carried. */
+        /** <p>The value the last applied target carried. */
         int _lastApplied = -1;
 
         /**
@@ -144,7 +144,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * A signal that never fires is counted as no evidence, cycle after cycle, and
+     * <p>A signal that never fires is counted as no evidence, cycle after cycle, and
      * the parameter is reported blind rather than settled.
      */
     @Test
@@ -157,7 +157,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * A signal that produced a number is evidence, and the count follows the
+     * <p>A signal that produced a number is evidence, and the count follows the
      * cycles that read it. Without this the blind report would name every working
      * parameter on the tree.
      */
@@ -172,7 +172,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * The real dead-signal path, read through the shared stat helper rather than
+     * <p>The real dead-signal path, read through the shared stat helper rather than
      * simulated: a stat that is registered and has recorded nothing yields NaN,
      * which is the same reading the Tuner gets on a live router an hour into a
      * session where the event never happened.
@@ -193,7 +193,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * A signal name StatManager has never heard of is a different finding from a
+     * <p>A signal name StatManager has never heard of is a different finding from a
      * registered signal that has not fired yet: the first is a defect in the
      * Tuner and can never produce a number, the second may be an event this
      * router has not had - a stall counter on a router that has not stalled.
@@ -210,7 +210,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * The action the report exists to explain: a parameter with no evidence keeps
+     * <p>The action the report exists to explain: a parameter with no evidence keeps
      * the value it has. The rule is not run on a NaN, so a missing stat cannot
      * walk a value to whichever bound its else-branch points at.
      */
@@ -222,7 +222,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * The same parameter does move once its signal produces a number, so the
+     * <p>The same parameter does move once its signal produces a number, so the
      * freeze above is the absence of evidence and not a broken parameter.
      */
     @Test
@@ -235,7 +235,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * The grace window holds the report off until the slowest signal bucket - one
+     * <p>The grace window holds the report off until the slowest signal bucket - one
      * hour - has had a chance to fill. Judging earlier would name every parameter
      * on a freshly started router.
      */
@@ -247,7 +247,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * The grace window has to be at least as long as the widest stat period any
+     * <p>The grace window has to be at least as long as the widest stat period any
      * parameter reads. A shorter window reports parameters whose only crime is
      * that the router has been up for less time than their stat covers.
      */
@@ -264,7 +264,7 @@ public class TunerBlindSignalTest {
     }
 
     /**
-     * The blind counter is a stat the console can graph, so it has to be created
+     * <p>The blind counter is a stat the console can graph, so it has to be created
      * the way the pinned counter is: StatManager drops an unknown name with only a
      * DEBUG line, and a counter that records nothing looks like a counter reading
      * zero.

@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * SendMessageOptions fresh-connection marker: set/get round trip and the
+ * <p>SendMessageOptions fresh-connection marker: set/get round trip and the
  * router-side static decode of the packed flags field.
  *
  * @since 0.9.71+

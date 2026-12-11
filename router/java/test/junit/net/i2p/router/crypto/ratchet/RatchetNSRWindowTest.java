@@ -22,7 +22,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 
 /**
- * The look-ahead window of tags a New Session Reply is matched by.
+ * <p>The look-ahead window of tags a New Session Reply is matched by.
  * <p>
  * Alice registers a window of tags for the handshake and Bob answers with
  * New Session Reply messages until her first Existing Session message reaches
@@ -40,24 +40,24 @@ import net.i2p.router.RouterTestHelper;
  */
 public class RatchetNSRWindowTest {
 
-    /** Tags registered for one handshake, the size the ratchet's NSR window is set to. */
+    /** <p>Tags registered for one handshake, the size the ratchet's NSR window is set to. */
     private static final int WINDOW = 12;
 
-    /** Context the key managers and tag sets are built on. */
+    /** <p>Context the key managers and tag sets are built on. */
     private static RouterContext _ctx;
 
-    /** Builds the context once for the class. */
+    /** <p>Builds the context once for the class. */
     @BeforeClass
     public static void makeContext() {
         _ctx = RouterTestHelper.getContext();
         Assume.assumeTrue("No RouterContext available", _ctx != null);
     }
 
-    /** Runs the window decisions; it holds no state. */
+    /** <p>Runs the window decisions; it holds no state. */
     public RatchetNSRWindowTest() {}
 
     /**
-     * Every tag of the window still resolves after the first one is spent,
+     * <p>Every tag of the window still resolves after the first one is spent,
      * which is what lets the second and third reply of a session decrypt.
      */
     @Test
@@ -79,7 +79,7 @@ public class RatchetNSRWindowTest {
     }
 
     /**
-     * Spending a tag refills the window, and the fresh tag resolves too: the
+     * <p>Spending a tag refills the window, and the fresh tag resolves too: the
      * responder may keep replying for as long as the handshake is open.
      */
     @Test
@@ -101,7 +101,7 @@ public class RatchetNSRWindowTest {
     }
 
     /**
-     * A tag the manager never minted resolves to nothing and leaves the window
+     * <p>A tag the manager never minted resolves to nothing and leaves the window
      * whole — a message injected with a made-up tag costs the session nothing.
      */
     @Test
@@ -122,7 +122,7 @@ public class RatchetNSRWindowTest {
     }
 
     /**
-     * A key manager with nothing registered in it yet.
+     * <p>A key manager with nothing registered in it yet.
      *
      * @return a fresh ratchet key manager
      */
@@ -131,7 +131,7 @@ public class RatchetNSRWindowTest {
     }
 
     /**
-     * A fresh inbound NSR tag set, with its whole window of tags registered in
+     * <p>A fresh inbound NSR tag set, with its whole window of tags registered in
      * the given key manager.
      *
      * @param skm the manager to register the tags in

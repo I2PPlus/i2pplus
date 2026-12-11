@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * What the two SSU2 ACK descriptions say.
+ * <p>What the two SSU2 ACK descriptions say.
  * <p>
  * The static form renders an ACK block as it arrived on the wire, and the
  * instance form renders a bitfield. Both are printed from the per-ACK-block
@@ -19,7 +19,7 @@ import org.junit.Test;
 public class SSU2BitfieldDescriptionTest {
 
     /**
-     * The description cases. Each one calls a formatter directly, so the
+     * <p>The description cases. Each one calls a formatter directly, so the
      * instance holds no state and needs no peer or router.
      *
      * @since 0.9.72+
@@ -27,7 +27,7 @@ public class SSU2BitfieldDescriptionTest {
     public SSU2BitfieldDescriptionTest() {}
 
     /**
-     * Consecutive set bits are one range, and a gap starts a new one. The
+     * <p>Consecutive set bits are one range, and a gap starts a new one. The
      * single-bit case stays a single number, with no dangling dash.
      */
     @Test
@@ -40,7 +40,7 @@ public class SSU2BitfieldDescriptionTest {
     }
 
     /**
-     * A window that is entirely acked - the normal state of a busy peer - costs
+     * <p>A window that is entirely acked - the normal state of a busy peer - costs
      * one range, whatever its size.
      */
     @Test
@@ -51,7 +51,7 @@ public class SSU2BitfieldDescriptionTest {
     }
 
     /**
-     * A run that reaches the top of the window is closed off, and a window with
+     * <p>A run that reaches the top of the window is closed off, and a window with
      * nothing set is an empty pair of brackets, not a stray separator.
      */
     @Test
@@ -65,7 +65,7 @@ public class SSU2BitfieldDescriptionTest {
     }
 
     /**
-     * The description of a bitfield at the ACK-block span cap is a fraction of
+     * <p>The description of a bitfield at the ACK-block span cap is a fraction of
      * the field's size, which is the point of the ranges: one number per bit is
      * tens of kilobytes in a DEBUG line.
      */
@@ -80,7 +80,7 @@ public class SSU2BitfieldDescriptionTest {
     }
 
     /**
-     * The wire form of an ACK block names both halves of every range: the acked
+     * <p>The wire form of an ACK block names both halves of every range: the acked
      * run and the gap below it, each as a from-to pair.
      */
     @Test
@@ -93,7 +93,7 @@ public class SSU2BitfieldDescriptionTest {
     }
 
     /**
-     * A block with no ranges is just the contiguous run, and a zero ack count is
+     * <p>A block with no ranges is just the contiguous run, and a zero ack count is
      * a single number rather than a range that repeats it.
      */
     @Test

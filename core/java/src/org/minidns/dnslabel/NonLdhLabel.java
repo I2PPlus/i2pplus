@@ -11,13 +11,13 @@
 package org.minidns.dnslabel;
 
 /**
- * A DNS label which contains more than just letters, digits and a hyphen.
+ * <p>A DNS label which contains more than just letters, digits and a hyphen.
  *
  */
 public abstract class NonLdhLabel extends DnsLabel {
 
     /**
-     * Creates a label of this flavour, validating the text against the IDN rules.
+     * <p>Creates a label of this flavour, validating the text against the IDN rules.
      *
      * @param label the label text this instance represents, checked against the IDN rules
      */
@@ -26,7 +26,7 @@ public abstract class NonLdhLabel extends DnsLabel {
     }
 
     /**
-     * Chooses the concrete label class matching a non-LDH label's flavour.
+     * <p>Chooses the concrete label class matching a non-LDH label's flavour.
      *
      * @param label the internal label form to classify
      * @return the UnderscoreLabel, LeadingOrTrailingHyphenLabel or OtherNonLdhLabel for that text

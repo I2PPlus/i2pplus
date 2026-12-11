@@ -6,17 +6,17 @@ import net.i2p.router.web.FormHandler;
 import net.i2p.stat.StatManager;
 
 /**
- * Handler to deal with form submissions from the stats config form and act
+ * <p>Handler to deal with form submissions from the stats config form and act
  * upon the values.
  *
  */
 public class ConfigStatsHandler extends FormHandler {
-    /** The graphs the page asks for. */
+    /** <p>The graphs the page asks for. */
     private String _graphs;
-    /** Set when the full version of the page is shown. */
+    /** <p>Set when the full version of the page is shown. */
     private boolean _isFull;
 
-    /** ConfigStatsHandler default constructor. */
+    /** <p>ConfigStatsHandler default constructor. */
     public ConfigStatsHandler() {
         super();
         _graphs = "";
@@ -31,7 +31,7 @@ public class ConfigStatsHandler extends FormHandler {
     }
 
     /**
-     * Records the stat names to graph, as a comma-separated list.
+     * <p>Records the stat names to graph, as a comma-separated list.
      * @param stats the stat names to graph
      */
     public void setGraphList(String[] stats) {
@@ -52,13 +52,13 @@ public class ConfigStatsHandler extends FormHandler {
     }
 
     /**
-     * Turns on full statistics collection; the argument is the form's checkbox value.
+     * <p>Turns on full statistics collection; the argument is the form's checkbox value.
      * @param foo the form's checkbox value; only its presence matters here
      */
     public void setIsFull(String foo) { _isFull = true; }
 
     /**
-     * The user made changes to the config and wants to save them, so
+     * <p>The user made changes to the config and wants to save them, so
      * lets go ahead and do so.
      *
      */

@@ -1,14 +1,14 @@
 package net.i2p.router.crypto.ratchet;
 
 /**
- * Interface for managing session tag lifecycle in ratchet tag sets.
+ * <p>Interface for managing session tag lifecycle in ratchet tag sets.
  *
  * @since 0.9.44
  */
 interface SessionTagListener {
 
     /**
-     * Map the tag to this tagset.
+     * <p>Map the tag to this tagset.
      *
      * @param tag the session tag
      * @param ts the tag set
@@ -17,7 +17,7 @@ interface SessionTagListener {
     public boolean addTag(RatchetSessionTag tag, RatchetTagSet ts);
 
     /**
-     * Remove the tag associated with this tagset.
+     * <p>Remove the tag associated with this tagset.
      *
      * @param tag the session tag
      * @param ts the tag set

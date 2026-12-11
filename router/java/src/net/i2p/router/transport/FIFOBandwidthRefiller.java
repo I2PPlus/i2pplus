@@ -11,7 +11,7 @@ import net.i2p.util.SyntheticREDQueue;
 import net.i2p.util.SystemVersion;
 
 /**
- * Bandwidth token refiller for FIFO-based bandwidth limiting.
+ * <p>Bandwidth token refiller for FIFO-based bandwidth limiting.
  * <p>
  * This thread periodically refills bandwidth token buckets
  * for the FIFOBandwidthLimiter. It runs independently
@@ -51,81 +51,81 @@ import net.i2p.util.SystemVersion;
  * Public only for properties and defaults.
  */
 public class FIFOBandwidthRefiller implements Runnable {
-    /** Logger for the bandwidth refiller. */
+    /** <p>Logger for the bandwidth refiller. */
     private final Log _log;
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** The limiter whose queues are refilled. */
+    /** <p>The limiter whose queues are refilled. */
     private final FIFOBandwidthLimiter _limiter;
-    /** Queue estimating the outbound share. */
+    /** <p>Queue estimating the outbound share. */
     private volatile SyntheticREDQueue _partBWE;
-    /** Queue estimating the inbound share. */
+    /** <p>Queue estimating the inbound share. */
     private volatile SyntheticREDQueue _partBWEIn;
 
-    /** How many KBps to allow. */
+    /** <p>How many KBps to allow. */
     private volatile int _inboundKBytesPerSecond;
-    /** How many KBps to allow. */
+    /** <p>How many KBps to allow. */
     private volatile int _outboundKBytesPerSecond;
-    /** How many KBps to allow during burst. */
+    /** <p>How many KBps to allow during burst. */
     private volatile int _inboundBurstKBytesPerSecond;
-    /** How many KBps to allow during burst. */
+    /** <p>How many KBps to allow during burst. */
     private volatile int _outboundBurstKBytesPerSecond;
-    /** When we last replenished the queue. */
+    /** <p>When we last replenished the queue. */
     private volatile long _lastRefillTime;
     /**
-     * The rates the refill loop last wrote its status dump with, so an
+     * <p>The rates the refill loop last wrote its status dump with, so an
      * unchanged configuration is not written again. Null until the first pass,
      * and read only from the refill thread.
      */
     private String _lastStatusRates;
-    /** Whether the last status dump was written while the allowance was behind its rate. */
+    /** <p>Whether the last status dump was written while the allowance was behind its rate. */
     private boolean _lastStatusBacklogged;
-    /** When we last checked the config for updates. */
+    /** <p>When we last checked the config for updates. */
     private volatile long _lastCheckConfigTime;
-    /** How frequently we check the config for updates. */
+    /** <p>How frequently we check the config for updates. */
     private volatile long _configCheckPeriodMs = 60*1000L;
-    /** True while the refiller runs. */
+    /** <p>True while the refiller runs. */
     private volatile boolean _isRunning;
 
-    /** Property for inbound bandwidth. */
+    /** <p>Property for inbound bandwidth. */
     public static final String PROP_INBOUND_BANDWIDTH = "i2np.bandwidth.inboundKBytesPerSecond";
-    /** Property for outbound bandwidth. */
+    /** <p>Property for outbound bandwidth. */
     public static final String PROP_OUTBOUND_BANDWIDTH = "i2np.bandwidth.outboundKBytesPerSecond";
-    /** Property for inbound burst bandwidth. */
+    /** <p>Property for inbound burst bandwidth. */
     public static final String PROP_INBOUND_BURST_BANDWIDTH = "i2np.bandwidth.inboundBurstKBytesPerSecond";
-    /** Property for outbound burst bandwidth. */
+    /** <p>Property for outbound burst bandwidth. */
     public static final String PROP_OUTBOUND_BURST_BANDWIDTH = "i2np.bandwidth.outboundBurstKBytesPerSecond";
-    /** Property for inbound bandwidth peak. */
+    /** <p>Property for inbound bandwidth peak. */
     public static final String PROP_INBOUND_BANDWIDTH_PEAK = "i2np.bandwidth.inboundBurstKBytes";
-    /** Property for outbound bandwidth peak. */
+    /** <p>Property for outbound bandwidth peak. */
     public static final String PROP_OUTBOUND_BANDWIDTH_PEAK = "i2np.bandwidth.outboundBurstKBytes";
-    /** Default inbound bandwidth, in KBps, unlimited is not allowed. */
+    /** <p>Default inbound bandwidth, in KBps, unlimited is not allowed. */
     public static final int DEFAULT_INBOUND_BANDWIDTH = 1024;
     /**
-     * Caution, do not make DEFAULT_OUTBOUND_BANDWIDTH * DEFAULT_SHARE_PCT &gt; 32
+     * <p>Caution, do not make DEFAULT_OUTBOUND_BANDWIDTH * DEFAULT_SHARE_PCT &gt; 32
      * without thinking about the implications (default connection limits, for example)
      * of moving the default bandwidth class from L to M, or maybe
      * adjusting bandwidth class boundaries.
      */
     public static final int DEFAULT_OUTBOUND_BANDWIDTH = 128;
-    /** Default inbound burst bandwidth. */
+    /** <p>Default inbound burst bandwidth. */
     public static final int DEFAULT_INBOUND_BURST_BANDWIDTH = 1024;
-    /** Default outbound burst bandwidth. */
+    /** <p>Default outbound burst bandwidth. */
     public static final int DEFAULT_OUTBOUND_BURST_BANDWIDTH = 128;
 
-    /** Default burst seconds. */
+    /** <p>Default burst seconds. */
     public static final int DEFAULT_BURST_SECONDS = 60;
 
-    /** For now, until there is some tuning and safe throttling, we set the floor at this inbound (KBps). */
+    /** <p>For now, until there is some tuning and safe throttling, we set the floor at this inbound (KBps). */
     public static final int MIN_INBOUND_BANDWIDTH = 32;
-    /** For now, until there is some tuning and safe throttling, we set the floor at this outbound (KBps). */
+    /** <p>For now, until there is some tuning and safe throttling, we set the floor at this outbound (KBps). */
     public static final int MIN_OUTBOUND_BANDWIDTH = 32;
-    /** For now, until there is some tuning and safe throttling, we set the floor at this during burst (KBps). */
+    /** <p>For now, until there is some tuning and safe throttling, we set the floor at this during burst (KBps). */
     public static final int MIN_INBOUND_BANDWIDTH_PEAK = 32;
-    /** For now, until there is some tuning and safe throttling, we set the floor at this during burst (KBps). */
+    /** <p>For now, until there is some tuning and safe throttling, we set the floor at this during burst (KBps). */
     public static final int MIN_OUTBOUND_BANDWIDTH_PEAK = 32;
     /**
-     * Max for reasonable Bloom filter false positive rate.
+     * <p>Max for reasonable Bloom filter false positive rate.
      * Do not increase without adding a new Bloom filter size!
      * See util/DecayingBloomFilter and tunnel/BloomFilterIVValidator.
      */
@@ -135,31 +135,31 @@ public class FIFOBandwidthRefiller implements Runnable {
                                                      SystemVersion.getCores() >= 8 && SystemVersion.getMaxMemory() >= 4096*1024*1024L ? 262144 :
                                                      131072;
 
-    /** Largest share of the capacity we take. */
+    /** <p>Largest share of the capacity we take. */
     private static final float MAX_SHARE_PERCENTAGE = 0.90f;
-    /** Share of the limit the refill stays under. */
+    /** <p>Share of the limit the refill stays under. */
     private static final float SHARE_LIMIT_FACTOR = 0.95f;
 
     /**
-     * How often we replenish the queues.
+     * <p>How often we replenish the queues.
      * The bandwidth limiter will get an update this often (ms).
      */
     private static volatile long _replenishFrequency = SystemVersion.isSlow() || SystemVersion.getCPULoadAvg() > 80 ? 100 : 20;
 
     /**
-     * How often the queues are replenished.
+     * <p>How often the queues are replenished.
      * @return the replenish frequency in ms
      */
     public static long getReplenishFrequency() { return _replenishFrequency; }
 
     /**
-     * Set the replenish frequency, bounded to 5..200 ms.
+     * <p>Set the replenish frequency, bounded to 5..200 ms.
      * @param ms requested interval between queue replenishments, in milliseconds
      */
     public static void setReplenishFrequency(long ms) { _replenishFrequency = Math.max(5, Math.min(200, ms)); }
 
     /**
-     * Refiller keeping the given limiter's queues full.
+     * <p>Refiller keeping the given limiter's queues full.
      * @param context the router context supplying the log and the stats
      * @param limiter the limiter whose queues are replenished
      */
@@ -174,7 +174,7 @@ public class FIFOBandwidthRefiller implements Runnable {
         _isRunning = true;
     }
 
-    /** Shut down the bandwidth refiller. */
+    /** <p>Shut down the bandwidth refiller. */
     synchronized void shutdown() {
         _isRunning = false;
     }
@@ -204,7 +204,7 @@ public class FIFOBandwidthRefiller implements Runnable {
         }
     }
 
-    /** Reset refill timing and reload configuration. */
+    /** <p>Reset refill timing and reload configuration. */
     synchronized void reinitialize() {
         _lastRefillTime = _limiter.now();
         checkConfig();
@@ -212,7 +212,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Refills the queues and reports any change.
+     * <p>Refills the queues and reports any change.
      *
      * @param buffer the queues to refill
      * @param now the current time, in ms
@@ -245,7 +245,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Writes the bandwidth status, but only when something an operator could
+     * <p>Writes the bandwidth status, but only when something an operator could
      * act on has changed: a configured rate, or the allowance going behind or
      * back in front of its rate.
      */
@@ -275,7 +275,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Whether the refill loop should write its status dump. The loop runs at the
+     * <p>Whether the refill loop should write its status dump. The loop runs at the
      * replenish frequency - five ms on a router with the Tuner at its floor -
      * while the rates it reports change only when the config is re-read once a
      * minute, so writing it on every pass put 273,572 dumps, 1.64M lines and 56%
@@ -295,7 +295,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * In Bytes per second.
+     * <p>In Bytes per second.
      * @return the share bandwidth
      */
     private int getShareBandwidth() {
@@ -308,7 +308,7 @@ public class FIFOBandwidthRefiller implements Runnable {
         return (int) (maxKBps * share * 1024f * SHARE_LIMIT_FACTOR);
     }
 
-    /** Re-reads the bandwidth settings if they changed. */
+    /** <p>Re-reads the bandwidth settings if they changed. */
     private void checkConfig() {
         updateInboundRate();
         updateOutboundRate();
@@ -327,7 +327,7 @@ public class FIFOBandwidthRefiller implements Runnable {
 
     }
 
-    /** Refills the inbound bandwidth queue. */
+    /** <p>Refills the inbound bandwidth queue. */
     private void updateInboundRate() {
         int in = _context.getProperty(PROP_INBOUND_BANDWIDTH, DEFAULT_INBOUND_BANDWIDTH);
         if (in != _inboundKBytesPerSecond) {
@@ -344,7 +344,7 @@ public class FIFOBandwidthRefiller implements Runnable {
             _inboundKBytesPerSecond = DEFAULT_INBOUND_BANDWIDTH;
     }
 
-    /** Refills the outbound bandwidth queue. */
+    /** <p>Refills the outbound bandwidth queue. */
     private void updateOutboundRate() {
         int out = _context.getProperty(PROP_OUTBOUND_BANDWIDTH, DEFAULT_OUTBOUND_BANDWIDTH);
         if (out != _outboundKBytesPerSecond) {
@@ -363,7 +363,7 @@ public class FIFOBandwidthRefiller implements Runnable {
             _outboundKBytesPerSecond = DEFAULT_OUTBOUND_BANDWIDTH;
     }
 
-    /** Refills the inbound burst queue. */
+    /** <p>Refills the inbound burst queue. */
     private void updateInboundBurstRate() {
         int in = _context.getProperty(PROP_INBOUND_BURST_BANDWIDTH, DEFAULT_INBOUND_BURST_BANDWIDTH);
         if (in != _inboundBurstKBytesPerSecond) {
@@ -383,7 +383,7 @@ public class FIFOBandwidthRefiller implements Runnable {
         _limiter.setInboundBurstKBps(_inboundBurstKBytesPerSecond);
     }
 
-    /** Refills the outbound burst queue. */
+    /** <p>Refills the outbound burst queue. */
     private void updateOutboundBurstRate() {
         int out = _context.getProperty(PROP_OUTBOUND_BURST_BANDWIDTH, DEFAULT_OUTBOUND_BURST_BANDWIDTH);
         if (out != _outboundBurstKBytesPerSecond) {
@@ -404,7 +404,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Converts a burst peak from KB to bytes, the unit the limiter holds it in.
+     * <p>Converts a burst peak from KB to bytes, the unit the limiter holds it in.
      * The net config page and the setup wizard both write the peak as KB, and
      * the default is {@code DEFAULT_BURST_SECONDS} times the burst rate, so any
      * router above about 35 MB/s asks for more than {@link Integer#MAX_VALUE}
@@ -427,7 +427,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Picks one direction's burst peak in bytes from what the config check has
+     * <p>Picks one direction's burst peak in bytes from what the config check has
      * on hand. A peak below the floor is treated as unset, and the burst rate
      * is the floor under the peak either way, so the peak never ends below what
      * one second of burst traffic needs.
@@ -445,7 +445,7 @@ public class FIFOBandwidthRefiller implements Runnable {
         return burstBytes(Math.max(kb, burstKBps));
     }
 
-    /** Updates the peak inbound rate estimate, in bytes, from the KB property. */
+    /** <p>Updates the peak inbound rate estimate, in bytes, from the KB property. */
     private void updateInboundPeak() {
         int peak = _context.getProperty(PROP_INBOUND_BANDWIDTH_PEAK,
                                         DEFAULT_BURST_SECONDS * _inboundBurstKBytesPerSecond);
@@ -458,7 +458,7 @@ public class FIFOBandwidthRefiller implements Runnable {
         }
     }
 
-    /** Updates the peak outbound rate estimate, in bytes, from the KB property. */
+    /** <p>Updates the peak outbound rate estimate, in bytes, from the KB property. */
     private void updateOutboundPeak() {
         int peak = _context.getProperty(PROP_OUTBOUND_BANDWIDTH_PEAK,
                                         DEFAULT_BURST_SECONDS * _outboundBurstKBytesPerSecond);
@@ -469,28 +469,28 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Configured outbound bandwidth.
+     * <p>Configured outbound bandwidth.
      * @return the configured outbound bandwidth in KBps
      */
     int getOutboundKBytesPerSecond() { return _outboundKBytesPerSecond; }
     /**
-     * Configured inbound bandwidth.
+     * <p>Configured inbound bandwidth.
      * @return the configured inbound bandwidth in KBps
      */
     int getInboundKBytesPerSecond() { return _inboundKBytesPerSecond; }
     /**
-     * Configured outbound burst bandwidth.
+     * <p>Configured outbound burst bandwidth.
      * @return the configured outbound burst bandwidth in KBps
      */
     int getOutboundBurstKBytesPerSecond() { return _outboundBurstKBytesPerSecond; }
     /**
-     * Configured inbound burst bandwidth.
+     * <p>Configured inbound burst bandwidth.
      * @return the configured inbound burst bandwidth in KBps
      */
     int getInboundBurstKBytesPerSecond() { return _inboundBurstKBytesPerSecond; }
 
     /**
-     * We intend to send traffic for a participating tunnel
+     * <p>We intend to send traffic for a participating tunnel
      * with the given size and adjustment factor.
      * Returns true if the message can be sent within the current
      * share bandwidth limits, or false if it should be dropped.
@@ -505,7 +505,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * We intend to receive traffic for a participating tunnel
+     * <p>We intend to receive traffic for a participating tunnel
      * with the given size and adjustment factor.
      * Returns true if the message can be accepted within the current
      * share bandwidth limits, or false if it should be dropped.
@@ -519,7 +519,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Out bandwidth. Actual bandwidth, not smoothed, not bucketed.
+     * <p>Out bandwidth. Actual bandwidth, not smoothed, not bucketed.
      *
      * @return Bps in recent period (a few seconds)
      * @since 0.8.12
@@ -529,7 +529,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * In bandwidth. Actual bandwidth, not smoothed, not bucketed.
+     * <p>In bandwidth. Actual bandwidth, not smoothed, not bucketed.
      *
      * @return Bps in recent period (a few seconds)
      */
@@ -538,7 +538,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Cap on bytes per second available to participating tunnels.
+     * <p>Cap on bytes per second available to participating tunnels.
      *
      * @return the cap in Bps, or the outbound default before the queue exists
      * @since 0.9.68
@@ -548,7 +548,7 @@ public class FIFOBandwidthRefiller implements Runnable {
     }
 
     /**
-     * Call a few times a minute to update the stats.
+     * <p>Call a few times a minute to update the stats.
      *
      * @param now the current time in ms; currently unused
      * @since 0.8.12

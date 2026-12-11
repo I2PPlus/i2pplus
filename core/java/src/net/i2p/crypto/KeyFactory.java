@@ -1,7 +1,7 @@
 package net.i2p.crypto;
 
 /**
- * Factory interface for generating I2P cryptographic key pairs.
+ * <p>Factory interface for generating I2P cryptographic key pairs.
  * <p>
  * Implementations of this interface provide methods to create {@link KeyPair} objects
  * containing public and private keys for various cryptographic algorithms supported by I2P.
@@ -13,7 +13,7 @@ package net.i2p.crypto;
 public interface KeyFactory {
 
     /**
-     * The keys for this destination.
+     * <p>The keys for this destination.
      *
      * @return the key pair for the destination being built, a matching public and private key, recycled from the factory's prebuilt queue when one is available
      */

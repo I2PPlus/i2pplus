@@ -10,13 +10,13 @@ import java.util.Set;
 import net.i2p.data.Hash;
 
 /**
- * Tests ExcluderBase Set delegation pattern.
+ * <p>Tests ExcluderBase Set delegation pattern.
  *
  * @since 0.9.70+
  */
 public class ExcluderBaseTest {
 
-    /** Concrete subclass for testing. */
+    /** <p>Concrete subclass for testing. */
     private static class TestExcluder extends ExcluderBase {
         TestExcluder(Set<Hash> set) { super(set); }
         @Override

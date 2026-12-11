@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Decision tests for {@link Tuner#streamCeilingTarget}, the demand-following
+ * <p>Decision tests for {@link Tuner#streamCeilingTarget}, the demand-following
  * stream-cap ceiling. These exercise the pure static decision method directly and
  * need no live RouterContext (unlike the class-level setup in {@link TunerTest}).
  *
@@ -19,7 +19,7 @@ import org.junit.Test;
  */
 public class StreamCeilingDecisionTest {
 
-    /** Baseline Tuner config for MAX_STREAMS. */
+    /** <p>Baseline Tuner config for MAX_STREAMS. */
     private static final int MIN = 16;
     private static final int MAX = 512;
     private static final int STEP = 32;
@@ -36,7 +36,7 @@ public class StreamCeilingDecisionTest {
         assertEquals(MAX, Tuner.streamCeilingTarget(Double.NaN, 480, MIN, MAX, STEP, true, false));
     }
 
-    /** Refusals never raise a box already in distress. */
+    /** <p>Refusals never raise a box already in distress. */
     @Test
     public void testRefusingUnderDistressDoesNotRaise() {
         int target = Tuner.streamCeilingTarget(Double.NaN, 256, MIN, MAX, STEP, true, true);
@@ -58,7 +58,7 @@ public class StreamCeilingDecisionTest {
         assertEquals(288 + STEP, Tuner.streamCeilingTarget(288, 288, MIN, MAX, STEP, false, false));
     }
 
-    /** Demand well under the ceiling falls to the relax-up path. */
+    /** <p>Demand well under the ceiling falls to the relax-up path. */
     @Test
     public void testDemandLowRelaxesUp() {
         assertEquals(320, Tuner.streamCeilingTarget(16, 288, MIN, MAX, STEP, false, false));

@@ -13,7 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Who may empty a registry slot when a runner thread ends.
+ * <p>Who may empty a registry slot when a runner thread ends.
  *
  * <p>A runner key names a reusable slot, not permanent ownership. Scale-down
  * unregisters an idle runner, a later scale-up hands that same key to a
@@ -28,17 +28,17 @@ import org.junit.Test;
  */
 public class JobQueueRunnerOwnershipTest {
 
-    /** A throwaway router context, or null when one cannot be built. */
+    /** <p>A throwaway router context, or null when one cannot be built. */
     private RouterContext _ctx;
 
-    /** The queue whose runner registry the cases read and edit. */
+    /** <p>The queue whose runner registry the cases read and edit. */
     private JobQueue _queue;
 
-    /** How many runners the queue started, so the tests count relative to it. */
+    /** <p>How many runners the queue started, so the tests count relative to it. */
     private int _started;
 
     /**
-     * The registry-ownership cases. Each one drives a real job queue, because
+     * <p>The registry-ownership cases. Each one drives a real job queue, because
      * what is being pinned is which runner object the registry holds under a
      * key, not a decision that could be called on its own.
      */
@@ -46,7 +46,7 @@ public class JobQueueRunnerOwnershipTest {
     }
 
     /**
-     * A context with runners allowed and started, which leaves a dense block of
+     * <p>A context with runners allowed and started, which leaves a dense block of
      * keys the cases can name. The scaler's first pass is minutes away, so
      * nothing else moves the registry while a case is looking at it.
      */
@@ -61,7 +61,7 @@ public class JobQueueRunnerOwnershipTest {
     }
 
     /**
-     * Stops the runners and the pumper this class started, so a case that
+     * <p>Stops the runners and the pumper this class started, so a case that
      * unregistered a runner does not leave its thread behind.
      */
     @After
@@ -70,7 +70,7 @@ public class JobQueueRunnerOwnershipTest {
     }
 
     /**
-     * A runner that still holds its own key unregisters itself, which is the
+     * <p>A runner that still holds its own key unregisters itself, which is the
      * case the identity test must not break.
      */
     @Test
@@ -85,7 +85,7 @@ public class JobQueueRunnerOwnershipTest {
     }
 
     /**
-     * The retired thread reaching its cleanup after its key was reused must
+     * <p>The retired thread reaching its cleanup after its key was reused must
      * leave the replacement registered.
      */
     @Test
@@ -114,7 +114,7 @@ public class JobQueueRunnerOwnershipTest {
     }
 
     /**
-     * A scale-up that wants more runners than the holes left below the live
+     * <p>A scale-up that wants more runners than the holes left below the live
      * range must not land on a runner that is still working.
      */
     @Test
@@ -142,7 +142,7 @@ public class JobQueueRunnerOwnershipTest {
     }
 
     /**
-     * Cleaning up a key nothing holds removes nothing.
+     * <p>Cleaning up a key nothing holds removes nothing.
      */
     @Test
     public void removingAnAbsentKeyLeavesTheRegistryAlone() {

@@ -18,7 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 
 /**
- * Test harness for loading / storing PublicKey objects.
+ * <p>Test harness for loading / storing PublicKey objects.
  *
  */
 public class PublicKeyTest extends StructureTest {

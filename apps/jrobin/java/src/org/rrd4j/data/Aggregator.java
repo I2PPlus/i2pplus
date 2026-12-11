@@ -1,22 +1,22 @@
 package org.rrd4j.data;
 
 /**
- * Aggregates RRD data values over specified time periods.<br>
+ * <p>Aggregates RRD data values over specified time periods.<br>
  * Provides statistical aggregation functions for time-series data with configurable time steps and
  * value arrays.
  */
 class Aggregator {
-    /** Timestamps for data points */
+    /** <p>Timestamps for data points */
     private final long[] timestamps;
 
-    /** Time step between data points */
+    /** <p>Time step between data points */
     private final long step;
 
-    /** Data values */
+    /** <p>Data values */
     private final double[] values;
 
     /**
-     * Array of timestamps.
+     * <p>Array of timestamps.
      * @param timestamps array of timestamps
      * @param values array of data values, same length as timestamps
      */
@@ -30,7 +30,7 @@ class Aggregator {
     }
 
     /**
-     * Calculates aggregations for time range.
+     * <p>Calculates aggregations for time range.
      *
      * @param tStart start of the range, in seconds since the Unix epoch
      * @param tEnd end of the range, in seconds since the Unix epoch

@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import javax.servlet.http.HttpServletRequest;
 
 /**
- * Per-request utility for the opt-in console fragment mode. When a page is
+ * <p>Per-request utility for the opt-in console fragment mode. When a page is
  * requested with a contentonly request parameter, only the named elements
  * are rendered and the shared head/sidebar chrome is skipped, so auto-refresh
  * ticks transfer and parse a fraction of the full page. Full-page requests
@@ -21,16 +21,16 @@ import javax.servlet.http.HttpServletRequest;
  */
 public class ContentOnly {
 
-    /** Utility class, not intended for instantiation. */
+    /** <p>Utility class, not intended for instantiation. */
     private ContentOnly() {}
 
-    /** Splits the contentonly parameter on commas and whitespace. */
+    /** <p>Splits the contentonly parameter on commas and whitespace. */
     private static final Pattern SPLIT = Pattern.compile("[,\\s]+");
-    /** Element ids are [A-Za-z0-9_-] runs. */
+    /** <p>Element ids are [A-Za-z0-9_-] runs. */
     private static final Pattern ELEMENT_ID = Pattern.compile("[A-Za-z0-9_-]+");
 
     /**
-     * True when the request asks for fragment rendering.
+     * <p>True when the request asks for fragment rendering.
      *
      * @param req request whose contentonly parameter is inspected
      * @return true iff the contentonly parameter is present and non-empty
@@ -41,7 +41,7 @@ public class ContentOnly {
     }
 
     /**
-     * The sanitized set of requested element ids. Splits the parameter on
+     * <p>The sanitized set of requested element ids. Splits the parameter on
      * commas and whitespace and keeps only ids matching [A-Za-z0-9_-].
      *
      * @param req request whose contentonly parameter supplies the ids
@@ -61,7 +61,7 @@ public class ContentOnly {
     }
 
     /**
-     * Whether the named element must be rendered for this request.
+     * <p>Whether the named element must be rendered for this request.
      *
      * @param req request whose contentonly parameter gates the rendering
      * @param id the element id

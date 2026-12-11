@@ -34,22 +34,22 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
 
 /**
- * Reseed handler that fetches router infos from configured seed URLs.
+ * <p>Reseed handler that fetches router infos from configured seed URLs.
  * Uses the built-in URL list unless "{@code i2p.reseedURL}" is overridden.
  * Writes results to ./netDb/. Logs to console, router log, and wrapper log.
  * <p>
  * Moved from ReseedHandler in routerconsole; see {@link ReseedChecker} for additional validation.
  */
 public class Reseeder {
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for reseeding. */
+    /** <p>Logger for reseeding. */
     private final Log _log;
-    /** Checker watching for reseed updates. */
+    /** <p>Checker watching for reseed updates. */
     private final ReseedChecker _checker;
 
     /**
-     * Largest SU3 download accepted, in bytes. Package-visible so the reseed
+     * <p>Largest SU3 download accepted, in bytes. Package-visible so the reseed
      * tests can pin that the HTTPS path is capped with the same ceiling as HTTP.
      *
      * @since 0.9.72+
@@ -57,7 +57,7 @@ public class Reseeder {
     static final long MAX_SU3_RESPONSE_SIZE = 1024 * 1024L;
 
     /**
-     * How long one reseed URL gets for its response status line and headers, in
+     * <p>How long one reseed URL gets for its response status line and headers, in
      * ms. Shorter than EepGet's own 90 s connect timeout because a reseed tries
      * several hosts in sequence and a silent one must not hold the whole attempt.
      * Package-visible so the reseed tests can pin the budget ordering.
@@ -67,7 +67,7 @@ public class Reseeder {
     static final int RESEED_HEADER_TIMEOUT = 45 * 1000;
 
     /**
-     * How long one reseed URL gets in total, headers and body, in ms. A 1 MB SU3
+     * <p>How long one reseed URL gets in total, headers and body, in ms. A 1 MB SU3
      * over a slow tunnel fits well inside this; a host that stalls past it is
      * dropped and the next URL is tried.
      * Package-visible so the reseed tests can pin the budget ordering.
@@ -77,25 +77,25 @@ public class Reseeder {
     static final int RESEED_TOTAL_TIMEOUT = 5 * 60 * 1000;
 
     /**
-     * How long a reseed host may go without sending any byte, in ms.
+     * <p>How long a reseed host may go without sending any byte, in ms.
      * Package-visible so the reseed tests can pin the budget ordering.
      *
      * @since 0.9.72+
      */
     static final int RESEED_INACTIVITY_TIMEOUT = 30 * 1000;
-    /** Limit per host to avoid getting stuck on one that is seriously overloaded. */
+    /** <p>Limit per host to avoid getting stuck on one that is seriously overloaded. */
     private static final long MAX_FILE_AGE = 3*24*60*60*1000L;
-    /** Don't disable this! */
+    /** <p>Don't disable this! */
     private static final boolean ENABLE_SU3 = true;
-    /** If false, use SU3 only; disable fallback to directory index and individual dat files. */
+    /** <p>If false, use SU3 only; disable fallback to directory index and individual dat files. */
     private static final int MIN_RI_WANTED = 800;
-    /** Reseed URLs required before downloading. */
+    /** <p>Reseed URLs required before downloading. */
     private static final int MIN_RESEED_SERVERS = 12;
-    /** URL parameter carrying the network id. */
+    /** <p>URL parameter carrying the network id. */
     private static final String NETID_PARAM = "?netid=";
 
     /**
-     * NOTE - URLs that are in both the standard and SSL groups must use the same hostname,
+     * <p>NOTE - URLs that are in both the standard and SSL groups must use the same hostname,
      * so the reseed process will not download from both.
      * Ports are supported as of 0.9.14.
      * <p>
@@ -106,7 +106,7 @@ public class Reseeder {
     public static final String DEFAULT_SEED_URL = ""; // Disable due to misconfiguation (ticket #1466)
 
     /**
-     * The I2P reseed servers are managed by backup (backup@mail.i2p).
+     * <p>The I2P reseed servers are managed by backup (backup@mail.i2p).
      * Please contact him for support, change requests, or issues.
      * See also the reseed forum http://zzz.i2p/forums/18
      * and the reseed setup and testing guide
@@ -140,60 +140,60 @@ public class Reseeder {
         "https://spiral.likogan.dev/"               + ',' +   // admin_at_likogan.dev.crt          CA
         "https://www2.mk16.de/";                              // i2p-reseed_at_mk16.de.crt         CA
 
-    /** Name of the downloaded reseed file. */
+    /** <p>Name of the downloaded reseed file. */
     private static final String SU3_FILENAME = "i2pseeds.su3";
 
-    /** Host for the HTTP proxy used during reseed. */
+    /** <p>Host for the HTTP proxy used during reseed. */
     public static final String PROP_PROXY_HOST = "router.reseedProxyHost";
-    /** Port for the HTTP proxy used during reseed. */
+    /** <p>Port for the HTTP proxy used during reseed. */
     public static final String PROP_PROXY_PORT = "router.reseedProxyPort";
-    /** If true, route reseed fetches through the HTTP proxy. */
+    /** <p>If true, route reseed fetches through the HTTP proxy. */
     public static final String PROP_PROXY_ENABLE = "router.reseedProxyEnable";
-    /** If true, do not attempt SSL when fetching a reseed URL. */
+    /** <p>If true, do not attempt SSL when fetching a reseed URL. */
     public static final String PROP_SSL_DISABLE = "router.reseedSSLDisable";
-    /** If true, only fetch reseed URLs over SSL. */
+    /** <p>If true, only fetch reseed URLs over SSL. */
     public static final String PROP_SSL_REQUIRED = "router.reseedSSLRequired";
-    /** Comma-separated list of reseed URLs to try in order. */
+    /** <p>Comma-separated list of reseed URLs to try in order. */
     public static final String PROP_RESEED_URL = "i2p.reseedURL";
-    /** Username for HTTP proxy authentication. */
+    /** <p>Username for HTTP proxy authentication. */
     public static final String PROP_PROXY_USERNAME = "router.reseedProxy.username";
-    /** Password for HTTP proxy authentication. */
+    /** <p>Password for HTTP proxy authentication. */
     public static final String PROP_PROXY_PASSWORD = "router.reseedProxy.password";
-    /** If true, enable HTTP proxy authentication. */
+    /** <p>If true, enable HTTP proxy authentication. */
     public static final String PROP_PROXY_AUTH_ENABLE = "router.reseedProxy.authEnable";
-    /** Host for the SSL proxy used during reseed. */
+    /** <p>Host for the SSL proxy used during reseed. */
     public static final String PROP_SPROXY_HOST = "router.reseedSSLProxyHost";
-    /** Port for the SSL proxy used during reseed. */
+    /** <p>Port for the SSL proxy used during reseed. */
     public static final String PROP_SPROXY_PORT = "router.reseedSSLProxyPort";
-    /** If true, enable SSL proxy for reseed. */
+    /** <p>If true, enable SSL proxy for reseed. */
     public static final String PROP_SPROXY_ENABLE = "router.reseedSSLProxyEnable";
-    /** Username for SSL proxy authentication. */
+    /** <p>Username for SSL proxy authentication. */
     public static final String PROP_SPROXY_USERNAME = "router.reseedSSLProxy.username";
-    /** Password for SSL proxy authentication. */
+    /** <p>Password for SSL proxy authentication. */
     public static final String PROP_SPROXY_PASSWORD = "router.reseedSSLProxy.password";
-    /** If true, enable SSL proxy authentication. */
+    /** <p>If true, enable SSL proxy authentication. */
     public static final String PROP_SPROXY_AUTH_ENABLE = "router.reseedSSLProxy.authEnable";
-    /** Type of SSL proxy to use, e.g. HTTP or SOCKS. */
+    /** <p>Type of SSL proxy to use, e.g. HTTP or SOCKS. */
     public static final String PROP_SPROXY_TYPE = "router.reseedSSLProxyType";
-    /** If true, skip reseeding entirely. */
+    /** <p>If true, skip reseeding entirely. */
     public static final String PROP_DISABLE = "router.reseedDisable";
 
-    /** Filename prefix of router infos. */
+    /** <p>Filename prefix of router infos. */
     private static final String ROUTERINFO_PREFIX = "routerInfo-";
-    /** Filename suffix of router infos. */
+    /** <p>Filename suffix of router infos. */
     private static final String ROUTERINFO_SUFFIX = ".dat";
-    /** Matches a parenthesised comment in a reseed URL list. */
+    /** <p>Matches a parenthesised comment in a reseed URL list. */
     private static final Pattern PAREN_PATTERN = Pattern.compile("\\([^)]*\\)");
-    /** Matches a signature verification failure line. */
+    /** <p>Matches a signature verification failure line. */
     private static final Pattern VERIFY_FAIL_PATTERN = Pattern.compile("verification failed for .*");
-    /** Splits the reseed URL list entries. */
+    /** <p>Splits the reseed URL list entries. */
     private static final Pattern URL_SPLIT_PATTERN = Pattern.compile("[ ,]+");
 
-    /** The proxy types a reseed fetch can be configured to use. */
+    /** <p>The proxy types a reseed fetch can be configured to use. */
     private static final String RESEED_PROXY_TYPES = "HTTP, SOCKS4, SOCKS5, INTERNAL, NONE";
 
     /**
-     * Resolves the configured reseed proxy type to one the fetch can actually use.
+     * <p>Resolves the configured reseed proxy type to one the fetch can actually use.
      * <p>
      * {@code SSLEepGet.ProxyType} has seven values and a reseed can use five of them.
      * HTTPS and TRANSPARENT are the other two, and neither is a choice a reseed can
@@ -230,7 +230,7 @@ public class Reseeder {
     }
 
     /**
-     * Whether {@link #reseedProxyType(String)} had to replace what was configured,
+     * <p>Whether {@link #reseedProxyType(String)} had to replace what was configured,
      * i.e. whether the substitution is worth a log line.
      * <p>
      * An unset property is the documented HTTP default, not a bad value, and this
@@ -248,7 +248,7 @@ public class Reseeder {
     }
 
     /**
-     * Holds context and checker references for reseed operations.
+     * <p>Holds context and checker references for reseed operations.
      *
      * @param ctx the router context
      * @param rc  status and error reporting
@@ -260,7 +260,7 @@ public class Reseeder {
     }
 
     /**
-     * Start a reseed using the default reseed URLs.
+     * <p>Start a reseed using the default reseed URLs.
      * Supports su3 and directories.
      * Threaded, nonblocking.
      */
@@ -272,7 +272,7 @@ public class Reseeder {
     }
 
     /**
-     * Start a reseed from a single zip or su3 URL only.
+     * <p>Start a reseed from a single zip or su3 URL only.
      * Threaded, nonblocking.
      *
      * @param url the zip or su3 resource to fetch; must end with .zip or .su3
@@ -287,7 +287,7 @@ public class Reseeder {
     }
 
     /**
-     * Start a reseed from a zip or su3 input stream.
+     * <p>Start a reseed from a zip or su3 input stream.
      * Blocking, inline. Should be fast.
      * This will close the stream.
      *
@@ -336,7 +336,7 @@ public class Reseeder {
     }
 
     /**
-     * Whether the current JVM supports Server Name Indication (SNI).
+     * <p>Whether the current JVM supports Server Name Indication (SNI).
      * True for Java 7+ and Android 2.3+ (API 9).
      * Not guaranteed on all platforms, e.g. FreeBSD:
      * https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=201446
@@ -347,7 +347,7 @@ public class Reseeder {
     private static boolean isSNISupported() {return SystemVersion.isJava7() || SystemVersion.isAndroid();}
 
     /**
-     * Whether the configured https reseed proxy can carry proxy credentials at
+     * <p>Whether the configured https reseed proxy can carry proxy credentials at
      * all.
      * <p>
      * SOCKS 4 has no credential exchange: SSLEepGet refuses to connect through a
@@ -366,43 +366,44 @@ public class Reseeder {
         return authEnabled && "SOCKS4".equalsIgnoreCase(proxyType);
     }
 
-    /** Runs one reseed download attempt. */
+    /** <p>Runs one reseed download attempt. */
     private class ReseedRunner implements Runnable, EepGet.StatusListener {
-        /** True while this attempt is running. */
+        /** <p>True while this attempt is running. */
         private boolean _isRunning;
-        /** Proxy host for HTTP fetches. */
+        /** <p>Proxy host for HTTP fetches. */
         private final String _proxyHost;
-        /** Proxy host for HTTPS fetches. */
+        /** <p>Proxy host for HTTPS fetches. */
         private final String _sproxyHost;
-        /** Proxy port for HTTP fetches. */
+        /** <p>Proxy port for HTTP fetches. */
         private final int _proxyPort;
-        /** Proxy port for HTTPS fetches. */
+        /** <p>Proxy port for HTTPS fetches. */
         private final int _sproxyPort;
-        /** True to route HTTP fetches through the proxy. */
+        /** <p>True to route HTTP fetches through the proxy. */
         private final boolean _shouldProxyHTTP;
-        /** True to route HTTPS fetches through the proxy. */
+        /** <p>True to route HTTPS fetches through the proxy. */
         private final boolean _shouldProxySSL;
-        /** Proxy type used for HTTPS fetches. */
+        /** <p>Proxy type used for HTTPS fetches. */
         private final SSLEepGet.ProxyType _sproxyType;
-        /** SSL result of the fetch, for the stats. */
+        /** <p>SSL result of the fetch, for the stats. */
         private SSLEepGet.SSLState _sslState;
-        /** Nonzero once a reseed date was seen. */
+        /** <p>Nonzero once a reseed date was seen. */
         private int _gotDate;
-        /** When the current attempt started. */
+        /** <p>When the current attempt started. */
         private long _attemptStarted;
-        /** Bytes per second for each SU3 download. */
+        /** <p>Bytes per second for each SU3 download. */
         private final List<Long> _bandwidths;
-        /** Distinct reseed dates accepted per attempt. */
+        /** <p>Distinct reseed dates accepted per attempt. */
         private static final int MAX_DATE_SETS = 4;
-        /** The reseed URL being fetched. */
+        /** <p>The reseed URL being fetched. */
         private final URI _url;
 
         /**
-         * Start a reseed from the default URL list.
+         * <p>Start a reseed from the default URL list.
          */
         public ReseedRunner() {this(null);}
 
         /**
+         * <p>
          * Start a reseed from this URL only, or null for trying one or more from the default list.
          *
          * @param url if non-null, must be a zip or su3 URL, NOT a directory
@@ -440,7 +441,7 @@ public class Reseeder {
         }
 
         /**
-         * Rejects a reseed URL that is not HTTPS.
+         * <p>Rejects a reseed URL that is not HTTPS.
          *
          * @param url the URL to validate
          */
@@ -453,7 +454,7 @@ public class Reseeder {
         }
 
         /**
-         * Checks the URL host and port are acceptable.
+         * <p>Checks the URL host and port are acceptable.
          *
          * @param host the URL host
          * @param port the URL port
@@ -463,7 +464,7 @@ public class Reseeder {
             return host != null && !host.isEmpty() && port > 0;
         }
 
-        /** Run the reseed sequence. */
+        /** <p>Run the reseed sequence. */
         public void run() {
             try {run2();}
             finally {
@@ -472,7 +473,7 @@ public class Reseeder {
             }
         }
 
-        /** Runs one reseed download and apply attempt. */
+        /** <p>Runs one reseed download and apply attempt. */
         private void run2() {
             _isRunning = true;
             _checker.setError("");
@@ -537,7 +538,7 @@ public class Reseeder {
             }
         }
 
-        /** Record and log download bandwidth samples. @since 0.9.18. */
+        /** <p>Record and log download bandwidth samples. @since 0.9.18. */
         private void processBandwidths() {
             if (_bandwidths.isEmpty()) {return;}
             long tot = 0;
@@ -550,7 +551,7 @@ public class Reseeder {
         }
 
         /**
-         * Log and report a failed reseed attempt.
+         * <p>Log and report a failed reseed attempt.
          * readURL() runs an EepGet with 0 retries, so errors arrive here
          * with the failure cause (unlike {@link #transferFailed}).
          * @param url the full URL that failed
@@ -574,16 +575,16 @@ public class Reseeder {
             }
         }
 
-        /** Progress not tracked here. @see #attemptFailed. */
+        /** <p>Progress not tracked here. @see #attemptFailed. */
         @Override
         public void bytesTransferred(long alreadyTransferred, int currentWrite, long bytesTransferred, long bytesRemaining, String url) {}
-        /** Completion handled in caller. */
+        /** <p>Completion handled in caller. */
         public void transferComplete(long alreadyTransferred, long bytesTransferred, long bytesRemaining, String url, String outputFile, boolean notModified) {}
-        /** Failure handled in {@link #attemptFailed}. */
+        /** <p>Failure handled in {@link #attemptFailed}. */
         public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {}
 
         /**
-         * Use the Date header as a backup time source.
+         * <p>Use the Date header as a backup time source.
          * May be called multiple times; the first call has lower stratum
          * than subsequent refinements.
          */
@@ -620,7 +621,7 @@ public class Reseeder {
             }
         }
 
-        /** Record the attempt start time for RTT-based clock adjustment. */
+        /** <p>Record the attempt start time for RTT-based clock adjustment. */
         @Override
         public void attempting(String url) {
             if (_gotDate < MAX_DATE_SETS)
@@ -629,7 +630,7 @@ public class Reseeder {
 
 
         /**
-         * Performs reseed operation using configured URLs or defaults.
+         * <p>Performs reseed operation using configured URLs or defaults.
          * <p>
          * &lt;p&gt;Builds a list of URIs to use for reseeding based on current
          * configuration and SSL settings, then delegates to the reseed method
@@ -649,7 +650,7 @@ public class Reseeder {
         }
 
         /**
-         * Builds the list of URIs to use for reseed based on configured properties and defaults.
+         * <p>Builds the list of URIs to use for reseed based on configured properties and defaults.
          * <p>
          * &lt;p&gt;Handles default URLs, SSL enablement/disablement, shuffling,
          * and filtering based on SNI support.
@@ -703,7 +704,7 @@ public class Reseeder {
         }
 
         /**
-         * Parses a comma/space separated list of URLs into a list of URIs,
+         * <p>Parses a comma/space separated list of URLs into a list of URIs,
          * ensuring each ends with a trailing slash.
          *
          * @param urls String containing the URLs to parse
@@ -721,7 +722,7 @@ public class Reseeder {
         }
 
         /**
-         * Safely converts a string to a URI, returning null if invalid.
+         * <p>Safely converts a string to a URI, returning null if invalid.
          *
          * @param u URL string to convert
          * @return corresponding URI, or null if syntax invalid
@@ -735,7 +736,7 @@ public class Reseeder {
         }
 
         /**
-         * Removes specific URLs from the list if Server Name Indication (SNI) is not supported.
+         * <p>Removes specific URLs from the list if Server Name Indication (SNI) is not supported.
          *
          * @param urlList list of URIs to filter
          */
@@ -752,7 +753,7 @@ public class Reseeder {
         }
 
         /**
-         * Attempts to fetch router information files from the specified list of URIs.
+         * <p>Attempts to fetch router information files from the specified list of URIs.
          * <p>
          * &lt;p&gt;Tracks the number of routerinfos successfully fetched and stops
          * when minimum targets are met or when shutdown in progress.
@@ -796,7 +797,7 @@ public class Reseeder {
         }
 
         /**
-         * Fetch an su3 file containing routerInfo files.
+         * <p>Fetch an su3 file containing routerInfo files.
          * Updates status on the checker.
          *
          * @param seedURL the URL of the SU3 file
@@ -809,7 +810,7 @@ public class Reseeder {
         }
 
         /**
-         * Fetch a zip file containing routerInfo files.
+         * <p>Fetch a zip file containing routerInfo files.
          * Updates status on the checker.
          *
          * @param seedURL the URL of the zip file
@@ -822,7 +823,7 @@ public class Reseeder {
         }
 
         /**
-         * Fetch an su3 or zip file containing routerInfo files.
+         * <p>Fetch an su3 or zip file containing routerInfo files.
          * Updates status on the checker.
          *
          * @param seedURL the URL of the SU3 or zip file
@@ -880,7 +881,7 @@ public class Reseeder {
 
 
         /**
-         * Verify and extract router infos from a downloaded SU3 bundle.
+         * <p>Verify and extract router infos from a downloaded SU3 bundle.
          *
          * @param contentRaw the downloaded file holding the SU3 bundle
          * @return 2 ints: number successful and number of errors
@@ -932,7 +933,7 @@ public class Reseeder {
         }
 
         /**
-         * Extract and validate router info files from a zip bundle.
+         * <p>Extract and validate router info files from a zip bundle.
          *
          * @param zip the downloaded file holding the zip bundle
          * @return 2 ints: number successful and number of errors
@@ -1000,7 +1001,7 @@ public class Reseeder {
         }
 
         /**
-         * Fetch a URL to a temporary file.
+         * <p>Fetch a URL to a temporary file.
          *
          * @param url the URL to fetch
          * @return temp file with content, or null on error
@@ -1072,7 +1073,7 @@ public class Reseeder {
         }
 
         /**
-         * Resolve the SSL proxy type from configuration.
+         * <p>Resolve the SSL proxy type from configuration.
          *
          * @return non-null proxy type, never one {@link SSLEepGet} refuses to connect with
          * @since 0.9.33
@@ -1090,7 +1091,7 @@ public class Reseeder {
         }
 
         /**
-         * Display string for what we're fetching.
+         * <p>Display string for what we're fetching.
          * Untranslated, for logs only.
          *
          * @param url if null, returns ""
@@ -1103,7 +1104,7 @@ public class Reseeder {
         }
 
         /**
-         * Display string for what we're fetching.
+         * <p>Display string for what we're fetching.
          * Untranslated, for logs only.
          *
          * @param url if null, returns ""
@@ -1130,7 +1131,7 @@ public class Reseeder {
         }
 
         /**
-         * Display string for what we're fetching.
+         * <p>Display string for what we're fetching.
          * Untranslated, for logs only.
          *
          * @param type the proxy type being fetched
@@ -1154,11 +1155,11 @@ public class Reseeder {
         }
     }
 
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Look up a localized string from the router console bundle.
+     * <p>Look up a localized string from the router console bundle.
      *
      * @param key the message key in the bundle
      * @return the localized string for the key
@@ -1168,7 +1169,7 @@ public class Reseeder {
     }
 
     /**
-     * Look up a localized string with one {0} substitution.
+     * <p>Look up a localized string with one {0} substitution.
      *
      * @param s the message key, with {0} where the argument goes
      * @param o the argument substituted for {0}
@@ -1179,7 +1180,7 @@ public class Reseeder {
     }
 
     /**
-     * Look up a localized string with {0} and {1} substitutions.
+     * <p>Look up a localized string with {0} and {1} substitutions.
      *
      * @param s the message key, with {0} and {1} where the arguments go
      * @param o the argument substituted for {0}
@@ -1191,7 +1192,7 @@ public class Reseeder {
     }
 
     /**
-     * Look up a localized string with singular/plural forms.
+     * <p>Look up a localized string with singular/plural forms.
      *
      * @param s the singular form, may contain {0} for the count
      * @param p the plural form, may contain {0} for the count

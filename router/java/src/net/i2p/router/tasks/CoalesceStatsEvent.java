@@ -25,7 +25,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Periodic statistics collection and aggregation system.
+ * <p>Periodic statistics collection and aggregation system.
  * <p>
  * This event runs every minute to collect, aggregate, and coalesce
  * router performance statistics. It gathers metrics from all major
@@ -57,23 +57,23 @@ import net.i2p.util.SystemVersion;
  * @since 0.8.12 moved from Router.java
  */
 public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
-    /** The router whose stats are coalesced. */
+    /** <p>The router whose stats are coalesced. */
     private final RouterContext _ctx;
-    /** Heap the JVM will use, in bytes. */
+    /** <p>Heap the JVM will use, in bytes. */
     private final long _maxMemory;
-    /** Free heap that counts as low: 5 MB. */
+    /** <p>Free heap that counts as low: 5 MB. */
     private static final long LOW_MEMORY_THRESHOLD = 5 * 1024 * 1024L;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
 
     /**
-     * Cumulative GC pause time, in ms, observed at the previous coalesce
+     * <p>Cumulative GC pause time, in ms, observed at the previous coalesce
      * cycle, used to derive per-minute GC latency; -1 means uninitialized.
      */
     private long _lastGcPauseTime = -1;
 
     /**
-     * Create a new stats coalescence event.
+     * <p>Create a new stats coalescence event.
      * Initializes all required rate statistics for monitoring router performance.
      *
      * @param ctx the router context for accessing statistics manager
@@ -135,7 +135,7 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Collect and coalesce router statistics.
+     * <p>Collect and coalesce router statistics.
      * <p>
      * This method is called periodically to gather various router metrics
      * including network statistics, peer counts, memory usage, and tunnel performance.
@@ -174,7 +174,7 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Gather this cycle's statistics and coalesce them into the Rates.
+     * <p>Gather this cycle's statistics and coalesce them into the Rates.
      * <p>
      * Called every Router.COALESCE_TIME by {@link #timeReached()}, which guarantees the
      * reschedule and contains any exception this throws, so nothing here needs
@@ -286,7 +286,7 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      *
@@ -299,7 +299,7 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Cumulative GC pause time (ms) across all collectors since JVM start.
+     * <p>Cumulative GC pause time (ms) across all collectors since JVM start.
      * Returns -1 if GC beans are unavailable.
      * @return the cumulative gc pause time
      */
@@ -320,7 +320,7 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * GC pause time (ms) elapsed since the previous coalesce cycle.
+     * <p>GC pause time (ms) elapsed since the previous coalesce cycle.
      * Returns -1 on the first call (no baseline) or if GC data is unavailable.
      * @return the gc pause time
      */

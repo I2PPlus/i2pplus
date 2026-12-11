@@ -8,7 +8,7 @@ package org.cybergarage.xml;
 import java.util.Vector;
 
 /**
- * A vector-based collection of XML attributes.
+ * <p>A vector-based collection of XML attributes.
  *
  * <p>This class extends Vector to provide specialized methods for managing collections of Attribute
  * objects. It includes methods for finding attributes by name.
@@ -16,11 +16,11 @@ import java.util.Vector;
  * @since 1.0
  */
 public class AttributeList extends Vector<Attribute> {
-    /** Creates an empty AttributeList. */
+    /** <p>Creates an empty AttributeList. */
     public AttributeList() {}
 
     /**
-     * Gets the attribute at the specified index.
+     * <p>Gets the attribute at the specified index.
      *
      * @param n the index of the attribute to retrieve
      * @return the attribute at the specified index
@@ -30,7 +30,7 @@ public class AttributeList extends Vector<Attribute> {
     }
 
     /**
-     * Gets the first attribute with the specified name.
+     * <p>Gets the first attribute with the specified name.
      *
      * @param name the name of the attribute to find
      * @return the first attribute with the specified name, or null if not found

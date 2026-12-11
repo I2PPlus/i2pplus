@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Tests the 32-bit sequence-number wrap handling.
+ * <p>Tests the 32-bit sequence-number wrap handling.
  *
  * <p>The on-wire sequence field is 4 bytes unsigned while the in-memory
  * counter is an unbounded long. Past 2^32 packets on one stream, a raw
@@ -22,7 +22,7 @@ public class ConnectionSeqUnwrapTest {
 
     // ---- unwrapSeq ----
 
-    /** Nothing seen yet (negative reference): the wire value is taken as-is. */
+    /** <p>Nothing seen yet (negative reference): the wire value is taken as-is. */
     @Test
     public void testNegativeRefPassesThrough() {
         assertEquals(0, Connection.unwrapSeq(0, -1));
@@ -30,14 +30,14 @@ public class ConnectionSeqUnwrapTest {
         assertEquals(0xffffffffL, Connection.unwrapSeq(0xffffffffL, -1));
     }
 
-    /** Before the wrap point the mapping is the identity. */
+    /** <p>Before the wrap point the mapping is the identity. */
     @Test
     public void testIdentityBeforeWrap() {
         assertEquals(1, Connection.unwrapSeq(1, 5));
         assertEquals(0xffffffffL - 10, Connection.unwrapSeq(0xffffffffL - 10, 0xffffffffL - 2));
     }
 
-    /** A small wire value with a large reference resolves to the next epoch. */
+    /** <p>A small wire value with a large reference resolves to the next epoch. */
     @Test
     public void testWrapForward() {
         long ref = Connection.SEQ_MOD + 3;
@@ -45,7 +45,7 @@ public class ConnectionSeqUnwrapTest {
         assertEquals(Connection.SEQ_MOD, Connection.unwrapSeq(0, ref));
     }
 
-    /** A large wire value with a small reference resolves to the previous epoch. */
+    /** <p>A large wire value with a small reference resolves to the previous epoch. */
     @Test
     public void testWrapBackward() {
         long ref = 2;
@@ -53,7 +53,7 @@ public class ConnectionSeqUnwrapTest {
         assertEquals(wire - Connection.SEQ_MOD, Connection.unwrapSeq(wire, ref));
     }
 
-    /** The half-modulus window is half-open: exactly SEQ_HALF ahead stays. */
+    /** <p>The half-modulus window is half-open: exactly SEQ_HALF ahead stays. */
     @Test
     public void testHalfWindowBoundary() {
         long ref = Connection.SEQ_MOD + 1000;
@@ -70,7 +70,7 @@ public class ConnectionSeqUnwrapTest {
         assertEquals(nearer, Connection.unwrapSeq(nearer & 0xffffffffL, ref));
     }
 
-    /** Round trip: unwrap(wire(x), ref) == x for in-window values. */
+    /** <p>Round trip: unwrap(wire(x), ref) == x for in-window values. */
     @Test
     public void testRoundTripAcrossWrap() {
         for (long x = Connection.SEQ_MOD - 5; x <= Connection.SEQ_MOD + 5; x++) {
@@ -82,7 +82,7 @@ public class ConnectionSeqUnwrapTest {
     // ---- the wire-zero skip rule ----
 
     /**
-     * The stream starts at block 0: the SYN/SYN-ACK consumes it, and the
+     * <p>The stream starts at block 0: the SYN/SYN-ACK consumes it, and the
      * receiver only promotes the first data block when the SYN registered 0
      * (MessageInputStream's in-order gate is _highestReadyBlockId + 1 ==
      * messageId, with the ready id starting at -1). The skip rule must not
@@ -97,7 +97,7 @@ public class ConnectionSeqUnwrapTest {
     }
 
     /**
-     * A wrapped raw counter value congruent to 0 mod 2^32 must never be
+     * <p>A wrapped raw counter value congruent to 0 mod 2^32 must never be
      * handed out: wire sequence 0 means "ack-only" and the payload would be
      * stripped. getNextOutboundPacketNum() skips such values atomically; the
      * pure predicate and the pure step pin the rule.
